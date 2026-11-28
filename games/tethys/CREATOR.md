@@ -379,6 +379,39 @@ far out — resolved from the knots at build, the drop and the drag a ray onto t
 3. Configs per part, later: a placed part clicked opens its configs — templates, as pictures beside it (*"you should eventually be able to click, get a
    dropdown and then find templates per part … good idea"*).
 
+## Ninth round (28 Nov 2026, v11.251): clarity — every piece on its body
+
+The person, 28 Nov 2026: *"go ahead with the clarity pass"* — after *"there are still plenty of animals that have strange eye parts or mouth parts
+that disconnect from the rest of the body (or were never remotely close to being touching). I want to be able to drag the parts and have 100%
+stick to where it should be, it's still incredibly easy to make a clipping animal that has impossible geometry."*
+
+**What was wrong**, measured per piece (`node test/gaps.js`, rewritten: a part's meshes cut into their primitives, each joined to the body through
+touching ones): 70 clusters of the roster's primitives off their bodies by 1% of the length or more. The hose's tail fan trailed behind it in loose
+plates (30%), the flicker's eye stalks stood in front of its valves on nothing (25%), the arrow's beak and eyes hung between its mantle and its arms
+(21%), the picker's, the cinder's and the plough's legs hung beside their bodies, the watcher's and the lurker's collar eyes off their heads, the
+crusher's barbels, a stone's eyes. And three species had no eyes to see: the darter's, the hoop's and the glim's rings of eyes were sunk whole in
+their heads. The cause is one: a part is built from its numbers in the core's frame, and nothing held a piece to the skin.
+
+**Built: the seat** (creatures_spec.js `seatParts`, `seatRun`, `SEAT`). After the parts are built and ride the bend, every piece — a part's
+primitives that touch, a mesh of its own (a fin's group, a tail), or the primitives merged inside one (a side's legs, swung as one: moved by their
+vertices) — is checked against the core's own triangles:
+- one with a corner on the skin (within `eps`, 0.6% of the body's length), or through it, or touching a piece already held, is **held** where it is;
+- one wholly inside is **pushed out** till its middle is on the skin (the sunk eyes) — but a mouth may sit inside (`SEAT.inner`: a beak in its ring,
+  the slowbloods' cap behind their tentacles);
+- the rest, nearest first, are **pulled** straight to the nearest thing held — the skin, or a held piece, so a chain of plates stays a chain — and
+  sunk `embed` of their least extent into it (at most twice eps).
+The rigs (arms, lines, tentacles) are not moved and hold nothing: their skins are posed each frame (the arrow's arms stand a little ahead of its
+mantle still). It reads the primitives' geometry, so it is decided on a kind's first build and its meshes' moves go on the build's tape (one entry a
+compile); a replay applies them (`test/registry.js`: 440 bodies replayed to the bit). `SEAT.on` false builds as before.
+
+**What it did:** 70 clusters past 1% → 6, the largest 2.7% (the arrow's beak, in its mantle's open front, which a mouth may be); the darter, the
+hoop and the glim have their eyes. **The drag:** nothing new in the hand — a part dragged or dropped anywhere is seated when the body is built
+again, so it slides on the skin and does not float or sink (`test/seat.js` throws every part of a body of each core a body's length up, half of it
+aside and past the nose, 87 parts, and finds each back on its body). Letting go of a part off the body still takes it off (round seven).
+
+**Not done:** the rigs (an arm crown ahead of its mantle stays there); a piece through another part (a leg through a fin) is held, not parted; the
+seat holds a piece where it touches, not where it would look best (a ring of eyes pulled in sits where its nearest corner met the skin).
+
 ## The ganglion (21 Sep 2026) — a design note for later, the person's
 
 Abilities are to come from a **universal ganglion model**: a neuron cluster that drives a motor cortex, which contracts muscles — or communicates —

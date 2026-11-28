@@ -397,6 +397,10 @@ diversity, believability, review) · `CHANGELOG.md` history · `HANDOFF.md` now 
   is built by the same arithmetic (test/spine.js holds every species to the bit, and fails on a core with no adapter). A new core gets an adapter
   whose handles come from its numbers and go back through `spKeep`; a part that moves geometry the core bends reads the frame's `wAt`/`hAt`, and
   is moved by `ride` after it is built — never reads a knot itself.
+- **Every piece is seated** (creatures_spec.js `seatParts`, v11.251): after the parts are built, a piece off the body is pulled onto it and one sunk
+  whole in it pushed out, decided on a kind's first build and taped. A builder never needs to place a piece exactly on the skin; a mouth may sit
+  inside (`SEAT.inner`). The seat reads places from position, turn and scale (`seatMat`): `matrixWorld` is stale at build (and the stub never sets
+  it). A new mesh a part adds is a piece like any other; one that must float (none yet) needs a way out of `seatRun`. `test/seat.js` holds it.
 - **Capsules.** No hit capsule ends past the nose (`compile` clamps at `F.nose − r`; a hand-written list that reaches past it is cut back
   silently). A spec's own `hit` list puts the shell's capsule first and marks a part's own capsule `own` (the tails), or the covering reads the core's. A lost part is hidden and
   struck from the live spec, but the kind's shared far bake still has it past `lodNear`.
