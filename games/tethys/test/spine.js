@@ -17,7 +17,7 @@ const fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..');
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
-js+='\nglobal.__sp={SPINE_BEND,spineBend,SPECS,compile,rigRest,derive,fillSpec,spineOf,spineMove,spineSize,spineAdd,spineDel,spineAxis,simSeed,tapeBuild,BUILD_TAPE};';
+js+='\nglobal.__sp={SEAT,SPINE_BEND,spineBend,SPECS,compile,rigRest,derive,fillSpec,spineOf,spineMove,spineSize,spineAdd,spineDel,spineAxis,simSeed,tapeBuild,BUILD_TAPE};';
 const tmp=path.join(require('os').tmpdir(),'tethys_spine_'+process.pid+'.js');
 fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
 process.env.PICK='0';
@@ -57,7 +57,9 @@ for(const id in X.SPECS){const sp0=X.SPECS[id],base=sig(sp0),S=X.spineOf(sp0);if
   const ax=X.spineAxis(S),Ch=S.H.filter(q=>q.chain);
   for(let j=1;j<Ch.length;j++){if(Ch[j][ax]-Ch[j-1][ax]<1e-6)continue; // two rings at one height (a bell's flat underside): nothing between them
     const sp=J(sp0),v=(Ch[j-1][ax]+Ch[j][ax])/2,H=X.spineAdd(sp,v);if(!H){fail(id,'a knot refused between',j-1,'and',j);continue;}
-    const s=sig(sp),d=bnd(s,base);if(d>1e-5||s.nan)fail(id,'a knot put in moved the body',d.toExponential(2),s.nan?'NaN':'');
+    // the body without the seat (v11.251): a knot put in cuts the skin's facets anew, and a piece the seat pushes onto them (the darter's eyes)
+    // rests on the new ones — the shape is what is held here, the seat by test/seat.js
+    X.SEAT.on=false;const b0=sig(sp0),s=sig(sp);X.SEAT.on=true;const d=bnd(s,b0);if(d>1e-5||s.nan)fail(id,'a knot put in moved the body',d.toExponential(2),s.nan?'NaN':'');
     const k=H.findIndex(q=>q.role==='k'&&Math.abs(q[ax]-v)<1e-7);if(k<0){fail(id,'the knot put in is not among the handles');continue;}
     X.spineDel(sp,k);if(!same(sig(sp),base))fail(id,'a knot put in and taken out: not the very body',JSON.stringify(sp.core).slice(0,160));C.add++;}
   const mid=Ch[Math.floor(Ch.length/2)],mi=S.H.indexOf(mid);
