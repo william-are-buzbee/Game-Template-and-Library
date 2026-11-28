@@ -5,9 +5,13 @@
 // "smokeShards" splits them across that many CI jobs (tools/lib/jobs.ts: tethys-browser-1 … -n), each given SHARD=k/n, as "shards" splits the suite.
 //   node test/browsers.js            every run, in order (what `npm run smoke` is locally)
 //   SHARD=k/n node test/browsers.js  the k-th of n parts: the runs dealt longest first to the part with the least, by their seconds below
+//   DRY=1 …                         the runs it would make, and their seconds, without making them
 // Every run in the part runs even when one fails; exit 1 if any did.
+// test/horizon_page.js runs on a machine of its own (28 Nov 2026): twice in a row on main its part's machine was lost under it (once "the runner
+// has received a shutdown signal" mid-run, once no log at all after 55 minutes), the other parts green. While each run goes the machine's free
+// memory and load are printed every 15 s, and the least free beside its result, so the next loss says whether memory went first.
 'use strict';
-const {spawnSync}=require('child_process'),path=require('path');
+const {spawn}=require('child_process'),path=require('path');
 const {PLACES}=require('./benchpage.js');
 const ROOT=path.join(__dirname,'..');
 // [the script and its arguments, its environment, its seconds on a CI machine (27 Nov 2026), for the dealing]
@@ -17,17 +21,24 @@ const ROOT=path.join(__dirname,'..');
 const MIXES=Object.keys(PLACES).filter(n=>n!=='at').concat(['vent']);
 const RUNS=Object.keys(PLACES).map(p=>[['test/gpu.js','--check'],{ONLY:p},176]) // gpu.js's 1,235 s over its seven places
   .concat([[['test/sound.js','--check'],{ONLY:'shots,noise,beds'},100]],MIXES.map(p=>[['test/sound.js','--check'],{ONLY:'mix',PLACES:p,JOBS:'1'},200]))
-  .concat([[['test/boot.js'],{},119],[['test/wcache_page.js'],{},124],[['test/three187.js'],{},93],[['test/horizon_page.js'],{},260]]);
+  .concat([[['test/boot.js'],{},119],[['test/wcache_page.js'],{},124],[['test/three187.js'],{},93],[['test/horizon_page.js'],{},260,'alone']]);
 const SH=/^(\d+)\/(\d+)$/.exec(process.env.SHARD||'');
 if(process.env.SHARD&&!(SH&&+SH[1]>=1&&+SH[1]<=+SH[2])){console.error('SHARD is k/n with 1 <= k <= n, not '+process.env.SHARD);process.exit(1);}
 let mine=RUNS;
-if(SH){const n=+SH[2],load=new Array(n).fill(0),part=new Map();for(const r of RUNS.slice().sort((a,b)=>b[2]-a[2])){let k=0;for(let i=1;i<n;i++)if(load[i]<load[k])k=i;load[k]+=r[2];part.set(r,k+1);}
+if(SH){const n=+SH[2],load=new Array(n).fill(0),part=new Map(),alone=RUNS.filter(r=>r[3]==='alone');
+  alone.forEach((r,i)=>{if(i<n-1){part.set(r,i+1);load[i]=Infinity;}}); // each in a part of its own, the first parts (while one is left for the rest)
+  for(const r of RUNS.slice().sort((a,b)=>b[2]-a[2])){if(part.has(r))continue;let k=0;for(let i=1;i<n;i++)if(load[i]<load[k])k=i;if(load[k]===Infinity)k=n-1;load[k]+=r[2];part.set(r,k+1);}
   mine=RUNS.filter(r=>part.get(r)===+SH[1]);}
 const name=r=>r[0].join(' ')+(r[1].ONLY?' (ONLY='+r[1].ONLY+(r[1].PLACES?' PLACES='+r[1].PLACES:'')+')':'');
 console.log('browser tests'+(SH?' (part '+SH[1]+' of '+SH[2]+', SHARD)':'')+': '+mine.map(name).join('; '));
+if(process.env.DRY){console.log('  (DRY: the list only; ~'+mine.reduce((a,r)=>a+r[2],0)+' s on CI)');process.exit(0);}
+const os=require('os'),GB=b=>(b/1073741824).toFixed(1);
 const failed=[],t0=Date.now();
-for(const r of mine){const t=Date.now();
-  const res=spawnSync(process.execPath,r[0],{cwd:ROOT,stdio:'inherit',env:Object.assign({},process.env,{SHARD:''},r[1])}); // SHARD is this runner's: the scripts below never see it
-  const s=Math.round((Date.now()-t)/1000);console.log((res.status===0?'ok':'FAILED')+'  '+s+' s  '+name(r));if(res.status!==0)failed.push(name(r));}
-console.log('\n'+(failed.length?'BROWSER TESTS FAILED: '+failed.join('; '):'browser tests: all ok')+' ('+Math.round((Date.now()-t0)/1000)+' s)');
-process.exit(failed.length?1:0);
+(async()=>{
+  for(const r of mine){const t=Date.now();let least=os.freemem();
+    const watch=setInterval(()=>{const f=os.freemem();least=Math.min(least,f);console.log('  [machine] '+Math.round((Date.now()-t)/1000)+' s: '+GB(f)+' of '+GB(os.totalmem())+' GB free, load '+os.loadavg()[0].toFixed(1)+' on '+os.cpus().length+' cores');},15000);
+    const status=await new Promise(res=>{const c=spawn(process.execPath,r[0],{cwd:ROOT,stdio:'inherit',env:Object.assign({},process.env,{SHARD:''},r[1])});c.on('exit',code=>res(code));c.on('error',()=>res(1));}); // SHARD is this runner's: the scripts below never see it
+    clearInterval(watch);least=Math.min(least,os.freemem());
+    const s=Math.round((Date.now()-t)/1000);console.log((status===0?'ok':'FAILED')+'  '+s+' s  '+name(r)+'  (free memory at least '+GB(least)+' GB)');if(status!==0)failed.push(name(r));}
+  console.log('\n'+(failed.length?'BROWSER TESTS FAILED: '+failed.join('; '):'browser tests: all ok')+' ('+Math.round((Date.now()-t0)/1000)+' s)');
+  process.exit(failed.length?1:0);})();
