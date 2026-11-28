@@ -1387,11 +1387,13 @@ function seatShift(geo, tri, dx, dy, dz) { // a mesh's triangles moved (a piece 
   geo.boundingBox = null;
 }
 function seatNodes(built, rigMeshes) {const out = []; for (const r of built) if (r) for (const o of r.nodes) if (rigMeshes.indexOf(o) < 0) out.push(o); return out;}
-// the distinct corners of a triangle list (a closed primitive's corner is in six triangles)
+// the distinct corners of a triangle list (a closed primitive's corner is in six triangles), by a number made of the corner rounded to 10 µm
+// (two corners that share it by chance: one fewer point looked at)
+function seatKey(x, y, z) {return Math.round(x * 1e5) * 73856093.1 + Math.round(y * 1e5) * 19349663.7 + Math.round(z * 1e5);}
 function seatPts(T) {
   const seen = new Set(), out = [];
   for (let i = 0; i < T.length; i += 3) {
-    const k = Math.round(T[i] * 1e5) + ',' + Math.round(T[i + 1] * 1e5) + ',' + Math.round(T[i + 2] * 1e5);
+    const k = seatKey(T[i], T[i + 1], T[i + 2]);
     if (seen.has(k)) continue;
     seen.add(k);
     out.push(T[i], T[i + 1], T[i + 2]);
@@ -1447,7 +1449,7 @@ function seatRun(P, nCore, built, rigMeshes, rec, kinds, root) {
         const E = seatMat(o, root);
         const n = pa.count / 3 | 0, par = new Int32Array(n), key = new Map(), f = i => {while (par[i] !== i) i = par[i] = par[par[i]]; return i;};
         for (let i = 0; i < n; i++) par[i] = i;
-        for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) {const w = i * 3 + k, kk = Math.round(pa.getX(w) * 1e5) + ',' + Math.round(pa.getY(w) * 1e5) + ',' + Math.round(pa.getZ(w) * 1e5), j = key.get(kk); if (j === undefined) key.set(kk, i); else par[f(i)] = f(j);}
+        for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) {const w = i * 3 + k, kk = seatKey(pa.getX(w), pa.getY(w), pa.getZ(w)), j = key.get(kk); if (j === undefined) key.set(kk, i); else par[f(i)] = f(j);}
         const grp = new Map();
         for (let i = 0; i < n; i++) {const g = f(i); if (!grp.has(g)) grp.set(g, []); grp.get(g).push(i);}
         for (const tri of grp.values()) {
@@ -1467,8 +1469,8 @@ function seatRun(P, nCore, built, rigMeshes, rec, kinds, root) {
     const grp = new Map();
     at.forEach((x, i) => {const g = f(i); if (!grp.has(g)) grp.set(g, []); grp.get(g).push(x);});
     for (const xs of grp.values()) {
-      let mem0 = [], t = [], u = [];
-      for (const x of xs) {mem0 = mem0.concat(x.mem); t = t.concat(x.t); u = u.concat(x.u);}
+      const mem0 = [], t = [], u = [];
+      for (const x of xs) {for (const m of x.mem) mem0.push(m); for (let i = 0; i < x.t.length; i++) t.push(x.t[i]); for (let i = 0; i < x.u.length; i++) u.push(x.u[i]);}
       // a mesh all of whose primitives are in this piece moves whole, by its place (its pivot with it: a fin, a side's legs)
       const mem = [], cnt = new Map();
       for (const m of mem0) if (m.tri) cnt.set(m.node, (cnt.get(m.node) || 0) + m.tri.length);
