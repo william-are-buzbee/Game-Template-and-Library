@@ -4,6 +4,13 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.251 (28 Nov 2026): clarity — every piece on its body** (creatures_spec.js `seatParts`, `SEAT`; test/seat.js, test/gaps.js; CREATOR.md
+Ninth round; DESIGN; CHANGELOG). The person: *"drag the parts and have 100% stick to where it should be"*. After a body's parts are built, every
+piece off it is pulled onto the nearest thing held (the skin or a held piece) and one sunk whole is pushed out (not a mouth); decided on a kind's
+first build and taped. The roster's 70 loose clusters → 6 under 3%; the darter, hoop and glim have eyes; anything dropped or dragged in the creator
+stays on the skin. Cost: a kind's first build ×1.46 (once a session). **Next:** the creator's style and stage (the person's images); configs per
+part. **Ask:** the roster in the zoo; the arrow's arms (a rig, not seated).
+
 **v11.250 (28 Nov 2026): one kit a clade, one tile a part** (creator.js `CRT_STD`, `crtKinds`, `CRT_ON_CORE`, `crtAdd`; test/creator.js; new
 test/gaps.js; CREATOR.md Eighth round; DESIGN; CHANGELOG). The person: *"Every animal of the same clade should have an identical set of tools, parts"*
 and *"one part gets one spot on the left side list"*. The creator's column is the clade's: every kind its cores take, one tile each, dropping the
@@ -30,17 +37,6 @@ test/spine.js; DESIGN The spine; CHANGELOG). The person: *"Absolutely, go for th
 (girth past one rise and fall), a bend (the middle line off straight), a fat rear (widest girth past 0.6 of the way back). Every roster species is at 1
 — none changed speed; a hand-made hump near a finback's tail is ×1.5 drag, 6.1 → 4.8 m/s. The lab's caption says why. **Ask:** the weights' feel
 (lump 0.5, crook 0.5, rear 1.5); whether a body thicker at the front than the roster's should be rewarded.
-
-**v11.246 (26 Nov 2026): the spine — every body a chain of knots, shaped by hand in the lab** (creatures_spec.js `SPINE`, `spineMove/Size/Add/Del`,
-`spineRide`; parts.js `G.loft`, `G.ellK`, `knotV`; lab.js "the body by hand"; line.js the bill; test/spine.js; analysis_creators.md; CREATOR.md Sixth
-round; DESIGN Creatures, The spine; CHANGELOG). The person: a Spore or Sapling style creator, *"they have to look identical but we can do the 'drag'
-feature"*. The investigation is analysis_creators.md. Every core's body is now knots in its own numbers (a lathe's rings, a trunk's taper, a mantle's
-rings, an ellipsoid's five, a bell's rings), so every species builds to the bit as before; in the lab the knots are beads on the body — drag to move
-or bend, the wheel to fatten (shift height, alt width), double-click to add or remove, a trunk pulled longer grows plates; parts drag along it and
-scale by the wheel; ctrl+z. **Ask:** analysis_creators.md's five questions; then in `#lab` the finback, the soft-arm, the sickle and the coilshell
-shaped by hand — whether the beads, the rings and the gestures read. **v11.246.1**, the person's answers: the knots only on hover; the creator without
-the core's sliders; a bend limit per clade (`SPINE_BEND`: hingeshells 25°, slowbloods 50, ringmouths 70, drifters 30 at most). **Ask:** the limits'
-feel; whether the parts' sliders go from the creator too.
 
 ## Open
 

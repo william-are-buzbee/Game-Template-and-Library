@@ -12613,3 +12613,49 @@ every species in the picker (with `LAB_GATE` true it fails: checked). The full s
 
 **Unseen, ask in this order:**
 1. The creator on a fresh profile in the preview: everything there from the start.
+
+## v11.251 — clarity: every piece on its body (28 Nov 2026)
+
+**Worse by more than 10%: a kind's first build** — every kind's first ×1.46 (53.4 → 78.0 ms in all), so the forest's cells, where most kinds
+are first met, ×1.19 (35.9 → 42.5 ms). Worth it: it is paid once a kind a session (a spawn of a kind already built pays the same as before,
+×1.03, and the frame is untouched), and it is what keeps every animal in one piece, the creator's too.
+
+The person (28 Nov 2026): *"go ahead with the clarity pass"* — *"there are still plenty of animals that have strange eye parts or mouth parts that
+disconnect from the rest of the body (or were never remotely close to being touching). I want to be able to drag the parts and have 100% stick to
+where it should be, it's still incredibly easy to make a clipping animal that has impossible geometry."*
+
+**Measured first, per piece** (`test/gaps.js`, rewritten: every part's meshes cut into their primitives, joined to the core through touching ones):
+70 clusters of the roster's primitives off their bodies by 1% of the length or more — the hose's tail fan in loose plates behind it (30%), the
+flicker's eye stalks on nothing in front of its valves (25%), the arrow's beak and eyes between its mantle and its arms (21%), the cinder's, the
+picker's and the plough's legs beside their bodies, the watcher's and the lurker's collar eyes, the crusher's barbels; and the darter's, the hoop's
+and the glim's eyes sunk whole in their heads (no eyes to see).
+
+**The seat** (creatures_spec.js `seatParts`, `seatRun`, `SEAT`; CREATOR.md Ninth round; DESIGN Creatures). In `compile`, after the parts are built
+and ride the bend: every piece — a part's primitives that touch; a mesh of its own (a fin's group, a tail); the primitives merged inside one (a
+side's legs, swung as one, moved by their vertices) — is checked against the core's own triangles. Held where it is if a corner is on the skin
+(within `eps` 0.6% of the length), through it, or touching a held piece; pushed out till its middle is on the skin if wholly inside (not a mouth:
+`SEAT.inner`, a beak in its ring, the slowbloods' cap); else pulled, nearest first, straight onto the nearest thing held — the skin or a held piece,
+so a chain of plates stays a chain — and sunk `embed` (0.15 of its least extent, at most 2 eps) into it. The rigs are not moved. Inside is the
+crossings of a ray straight up and one straight down, both odd, each a hair off the seams (a lathe open at its nose is crossed once from below).
+Places come from position, turn and scale (`seatMat`), never `matrixWorld` (stale at build; the stub never sets it). The decision reads geometry,
+so it is made on a kind's first build and its meshes' moves go on the build's tape (`{seat}`, one entry a compile); a replay applies them.
+- **The creator:** nothing new in the hand. A part dropped or dragged anywhere is seated when the body is built again — it slides on the skin, does
+  not float off or sink in. Letting go off the body still takes it off.
+- **Result:** 70 clusters past 1% → 6, the largest 2.7% (the arrow's beak in its mantle's open front, which a mouth may be). The darter, the hoop and
+  the glim have eyes. The roster looks otherwise as it did (a sheet of the eight most changed before and after was sent with the pull request).
+
+**Tests:** `test/seat.js` (new, `--test`): through test/gaps.js's own arithmetic, every species within 3% of its body and none with most of its eyes
+sunk; every part of a body of each core and blank thrown a body's length up, half of it aside and past the nose (87) and found back on its body (a
+mouth within 6%: a beak's two open jaws are one piece to the seat's rays, two to the measure's); with the seat off, the hose's fan off and the
+darter's eyes sunk (the measure sees them). `test/registry.js`: 440 bodies replayed from the tape to the bit. build.js and build.py byte-identical.
+
+**What it cost** (`node test/perf.js` against main): the creatures' frame ×1.01 / p95 ×1.00, the simulation the same to the bit; every kind's build
+again ×1.03; first ×1.46, a cell at the forest ×1.19, the atoll ×1.03, platform ×1.04, sea ×0.99, giant ×1.00. What a frame asks of the GPU the
+same at every place, every count. The bodies not the same (they moved: that is the change). The seat itself, in Node: 25 → 58 ms for all 45
+species' first builds (the picker the dearest, 2.4 ms; 45 ms before it was made faster — corners by number, the slices stamped, a nearest looked
+for only within the best so far).
+
+**Unseen, ask in this order:**
+1. The roster in play and in the zoo (`z`): the hose's tail, the arrow's head, the darter's eyes, the flicker's stalks, the legs of the walkers.
+2. The creator: a part dragged along a body and dropped anywhere on it stays on the skin.
+3. The arrow's arms still stand a little ahead of its mantle (a rig: not seated). Whether that reads wrong.

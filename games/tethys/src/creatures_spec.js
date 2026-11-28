@@ -1232,6 +1232,331 @@ function spineRide(ride, P, n0, nodes, rigMeshes) {
     o.position.y += d[0]; o.position.z += d[1];
   }
 }
+// ---------- the seat: every piece on the body (v11.251, CREATOR.md Ninth round) ----------
+// The person, 28 Nov 2026: animals "that have strange eye parts or mouth parts that disconnect from the rest of the body (or were never remotely
+// close to being touching). I want to be able to drag the parts and have 100% stick to where it should be". A part is built from its own numbers
+// in the core's frame, so nothing held a piece to the skin: a ring of eyes wider than the head there, a tail fan's plates past the body's end, a
+// dragged part in the water or inside the body. After the parts are built (and ride the bend), every piece — a part's primitives that touch,
+// clustered, or a mesh of its own (a fin, a tail) — is checked against the body: one inside the core or within `eps` of its skin, or touching a
+// piece already held, is held; one wholly inside is pushed out till its middle is on the skin (but a mouth's may sit inside: a beak in its ring, a cap); the rest, nearest first, are pulled
+// straight to the nearest thing held (the skin, or a held piece: a chain of plates stays a chain) and sunk `embed` of their own least extent into
+// it (at most twice eps). The rigs (arms, lines, tentacles) are not moved and hold nothing. The decision reads the primitives' geometry, so it is made on a kind's
+// first build and its mesh moves go on the build's tape (one entry a compile: {n: the mesh, tri: its triangles moved or null for all of it, d}); a replay applies them (parts.js GEO_TAPE).
+const SEAT = {on: true, eps: 0.006, embed: 0.15, inner: ['mouth']}; // on: false builds as before v11.251; eps: touching, of the body's length; embed: a pulled piece sunk, of its least extent (at most 2 eps); inner: the kinds a piece of which may sit wholly inside
+function seatTri(px, py, pz, T, o, out) { // the squared distance from a point to the triangle at T[o..o+9]; out: the nearest point
+  const ax = T[o], ay = T[o + 1], az = T[o + 2], abx = T[o + 3] - ax, aby = T[o + 4] - ay, abz = T[o + 5] - az, acx = T[o + 6] - ax, acy = T[o + 7] - ay, acz = T[o + 8] - az;
+  const apx = px - ax, apy = py - ay, apz = pz - az, d1 = abx * apx + aby * apy + abz * apz, d2 = acx * apx + acy * apy + acz * apz;
+  let u = 0, v = 0;
+  if (d1 <= 0 && d2 <= 0) {u = 0; v = 0;}
+  else {
+    const bpx = px - ax - abx, bpy = py - ay - aby, bpz = pz - az - abz, d3 = abx * bpx + aby * bpy + abz * bpz, d4 = acx * bpx + acy * bpy + acz * bpz;
+    if (d3 >= 0 && d4 <= d3) {u = 1; v = 0;}
+    else {
+      const vc = d1 * d4 - d3 * d2;
+      if (vc <= 0 && d1 >= 0 && d3 <= 0) {u = d1 / (d1 - d3); v = 0;}
+      else {
+        const cpx = px - ax - acx, cpy = py - ay - acy, cpz = pz - az - acz, d5 = abx * cpx + aby * cpy + abz * cpz, d6 = acx * cpx + acy * cpy + acz * cpz;
+        if (d6 >= 0 && d5 <= d6) {u = 0; v = 1;}
+        else {
+          const vb = d5 * d2 - d1 * d6;
+          if (vb <= 0 && d2 >= 0 && d6 <= 0) {u = 0; v = d2 / (d2 - d6);}
+          else {
+            const va = d3 * d6 - d5 * d4;
+            if (va <= 0 && d4 - d3 >= 0 && d5 - d6 >= 0) {const w = (d4 - d3) / (d4 - d3 + (d5 - d6)); u = 1 - w; v = w;}
+            else {const den = 1 / (va + vb + vc); u = vb * den; v = vc * den;}
+          }
+        }
+      }
+    }
+  }
+  const qx = ax + abx * u + acx * v, qy = ay + aby * u + acy * v, qz = az + abz * u + acz * v;
+  if (out) {out[0] = qx; out[1] = qy; out[2] = qz;}
+  return (px - qx) * (px - qx) + (py - qy) * (py - qy) + (pz - qz) * (pz - qz);
+}
+// a list of triangles (9 numbers each) and their boxes, filed in slices along z
+function seatMesh(T) {
+  const n = T.length / 9, B = new Float64Array(n * 6);
+  let z0 = Infinity, z1 = -Infinity;
+  for (let i = 0; i < n; i++) {
+    const o = i * 9;
+    for (let k = 0; k < 3; k++) {B[i * 6 + k] = Math.min(T[o + k], T[o + 3 + k], T[o + 6 + k]); B[i * 6 + 3 + k] = Math.max(T[o + k], T[o + 3 + k], T[o + 6 + k]);}
+    z0 = Math.min(z0, B[i * 6 + 2]); z1 = Math.max(z1, B[i * 6 + 5]);
+  }
+  const ns = Math.max(1, Math.min(48, Math.ceil(n / 24))), dz = (z1 - z0) / ns || 1, S = [];
+  for (let k = 0; k < ns; k++) S.push([]);
+  for (let i = 0; i < n; i++) {const a = Math.max(0, Math.floor((B[i * 6 + 2] - z0) / dz)), b = Math.min(ns - 1, Math.floor((B[i * 6 + 5] - z0) / dz)); for (let k = a; k <= b; k++) S[k].push(i);}
+  return {T: T, B: B, n: n, z0: z0, z1: z1, dz: dz, S: S, mark: new Int32Array(n), stamp: 0};
+}
+function seatSlices(M, za, zb, f) { // every triangle whose slice meets [za, zb], once (a stamp a query, no set)
+  const a = Math.max(0, Math.floor((za - M.z0) / M.dz)), b = Math.min(M.S.length - 1, Math.floor((zb - M.z0) / M.dz));
+  if (b < a) return;
+  if (a === b) {const S = M.S[a]; for (let j = 0; j < S.length; j++) f(S[j]); return;}
+  const st = ++M.stamp, mk = M.mark;
+  for (let k = a; k <= b; k++) {const S = M.S[k]; for (let j = 0; j < S.length; j++) {const i = S[j]; if (mk[i] !== st) {mk[i] = st; f(i);}}}
+}
+// whether a point is inside the mesh: the crossings of a ray straight up and of one straight down both odd (a body open at its ends — a lathe
+// whose profile starts off the axis — is crossed once from below its open nose, upward only), each from a point a hair aside (a ray along a
+// seam, a lathe's vertices at x 0, meets two triangles at their shared edge, or none)
+function seatInside(M, px, py, pz) {return seatOdd(M, px + 1.37e-6, py, pz + 2.91e-6, 1) && seatOdd(M, px - 2.23e-6, py, pz + 1.13e-6, -1);}
+function seatOdd(M, px, py, pz, dir) {
+  let c = 0;
+  seatSlices(M, pz, pz, i => {
+    const B = M.B, o = i * 6;
+    if (px < B[o] || px > B[o + 3] || pz < B[o + 2] || pz > B[o + 5] || (dir > 0 ? py > B[o + 4] : py < B[o + 1])) return;
+    const T = M.T, t = i * 9, ax = T[t], az = T[t + 2], bx = T[t + 3], bz = T[t + 5], cx = T[t + 6], cz = T[t + 8];
+    const d = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz);
+    if (Math.abs(d) < 1e-14) return;
+    const l1 = ((bz - cz) * (px - cx) + (cx - bx) * (pz - cz)) / d, l2 = ((cz - az) * (px - cx) + (ax - cx) * (pz - cz)) / d, l3 = 1 - l1 - l2;
+    if (l1 < 0 || l2 < 0 || l3 < 0) return;
+    const y = l1 * T[t + 1] + l2 * T[t + 4] + l3 * T[t + 7];
+    if (dir > 0 ? y > py : y < py) c++;
+  });
+  return (c & 1) === 1;
+}
+// the nearest point of the mesh to p within r (Infinity: anywhere); its squared distance, the point in out
+function seatNear(M, px, py, pz, r, out) {
+  let best = Infinity;
+  const q = [0, 0, 0], f = i => {
+    const B = M.B, o = i * 6;
+    if (r < Infinity && (px < B[o] - r || px > B[o + 3] + r || py < B[o + 1] - r || py > B[o + 4] + r)) return;
+    const d = seatTri(px, py, pz, M.T, i * 9, q);
+    if (d < best) {best = d; if (out) {out[0] = q[0]; out[1] = q[1]; out[2] = q[2];}}
+  };
+  if (r < Infinity) seatSlices(M, pz - r, pz + r, f);
+  else for (let i = 0; i < M.n; i++) f(i);
+  return best;
+}
+// an object's place in the creature's frame (its root g's), from its own and its parents' position, turn and scale — not matrixWorld, which
+// three brings up to date only when it draws (and the headless stub never)
+function seatMat(o, root) {
+  const q = new THREE.Quaternion(), e = o2 => {const r = o2.quaternion; return new THREE.Matrix4().compose(o2.position, r.x === 0 && r.y === 0 && r.z === 0 && r.w === 1 ? q.setFromEuler(o2.rotation) : r, o2.scale).elements.slice();};
+  let m = e(o);
+  for (let p = o.parent; p && p !== root; p = p.parent) {
+    const a = e(p), b = m, c = new Array(16);
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) c[j * 4 + i] = a[i] * b[j * 4] + a[4 + i] * b[j * 4 + 1] + a[8 + i] * b[j * 4 + 2] + a[12 + i] * b[j * 4 + 3];
+    m = c;
+  }
+  return m;
+}
+// a move in the creature's frame as the object's own: the inverse of its place's turn and scale, applied to it
+function seatLocal(e, dx, dy, dz) {
+  const a = e[0], b = e[4], c = e[8], d = e[1], f = e[5], g = e[9], h = e[2], i = e[6], k = e[10];
+  const A = f * k - g * i, B = -(d * k - g * h), C = d * i - f * h, det = a * A + b * B + c * C;
+  if (Math.abs(det) < 1e-12) return [dx, dy, dz];
+  const r = 1 / det;
+  return [(A * dx + (c * i - b * k) * dy + (b * g - c * f) * dz) * r, (B * dx + (a * k - c * h) * dy + (c * d - a * g) * dz) * r, (C * dx + (b * h - a * i) * dy + (a * f - b * d) * dz) * r];
+}
+// a primitive's or a mesh's triangles, as the body's frame has them (m: a Matrix4 or its elements)
+function seatTris(g, m, out) {
+  const pa = g.attributes && g.attributes.position;
+  if (!pa) return;
+  const ix = g.index, n = ix ? ix.count : pa.count, e = m.elements || m;
+  for (let i = 0; i + 2 < n; i += 3) for (let k = 0; k < 3; k++) {const j = ix ? ix.getX(i + k) : i + k, x = pa.getX(j), y = pa.getY(j), z = pa.getZ(j); out.push(e[0] * x + e[4] * y + e[8] * z + e[12], e[1] * x + e[5] * y + e[9] * z + e[13], e[2] * x + e[6] * y + e[10] * z + e[14]);}
+}
+function seatBox(T) {
+  const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+  for (let i = 0; i < T.length; i += 3) for (let k = 0; k < 3; k++) {lo[k] = Math.min(lo[k], T[i + k]); hi[k] = Math.max(hi[k], T[i + k]);}
+  return {lo: lo, hi: hi};
+}
+function seatGap(a, b) { // the separation of two boxes, axis by axis (0 where they overlap), from a to b
+  return [0, 1, 2].map(k => (b.lo[k] > a.hi[k] ? b.lo[k] - a.hi[k] : a.lo[k] > b.hi[k] ? b.hi[k] - a.lo[k] : 0));
+}
+function seatParts(P, nCore, built, rigMeshes, kinds, root) {
+  const T = GEO_TAPE;
+  if (T !== null && T.play) { // a replay: the primitives' moves are in the merges; the meshes' are on the tape
+    const r = T.list[T.i++];
+    if (!r || !r.seat) throw new Error('the build tape: the seat ' + (T.i - 1) + ' does not match its recording');
+    const nodes = seatNodes(built, rigMeshes);
+    for (const m of r.seat) {
+      const o = nodes[m.n];
+      if (!o) continue;
+      if (m.tri) seatShift(/** @type {import('three').Mesh} */ (o).geometry, m.tri, m.d[0], m.d[1], m.d[2]);
+      else {o.position.x += m.d[0]; o.position.y += m.d[1]; o.position.z += m.d[2];}
+    }
+    return;
+  }
+  const rec = [];
+  if (SEAT.on) seatRun(P, nCore, built, rigMeshes, rec, kinds, root);
+  if (T !== null) T.list.push({seat: rec});
+}
+function seatShift(geo, tri, dx, dy, dz) { // a mesh's triangles moved (a piece of merged primitives)
+  const a = geo.attributes.position.array;
+  for (const i of tri) for (let k = 0; k < 3; k++) {const o = (i * 3 + k) * 3; a[o] += dx; a[o + 1] += dy; a[o + 2] += dz;}
+  geo.attributes.position.needsUpdate = true;
+  geo.boundingSphere = null;
+  geo.boundingBox = null;
+}
+function seatNodes(built, rigMeshes) {const out = []; for (const r of built) if (r) for (const o of r.nodes) if (rigMeshes.indexOf(o) < 0) out.push(o); return out;}
+// the distinct corners of a triangle list (a closed primitive's corner is in six triangles), by a number made of the corner rounded to 10 µm
+// (two corners that share it by chance: one fewer point looked at)
+function seatKey(x, y, z) {return Math.round(x * 1e5) * 73856093.1 + Math.round(y * 1e5) * 19349663.7 + Math.round(z * 1e5);}
+function seatPts(T) {
+  const seen = new Set(), out = [];
+  for (let i = 0; i < T.length; i += 3) {
+    const k = seatKey(T[i], T[i + 1], T[i + 2]);
+    if (seen.has(k)) continue;
+    seen.add(k);
+    out.push(T[i], T[i + 1], T[i + 2]);
+  }
+  return out;
+}
+// the nearest point of a mesh, looked for within r and then twice as far until found
+function seatNearest(M, px, py, pz, r0, out) {
+  for (let r = r0; ; r *= 2) {
+    const d = seatNear(M, px, py, pz, r, out);
+    if (d <= r * r || r > 4 * (M.z1 - M.z0 + 1)) return d;
+  }
+}
+function seatRun(P, nCore, built, rigMeshes, rec, kinds, root) {
+  const CT = [];
+  for (let q = 0; q < nCore; q++) if (P[q].m && P[q].g && !P[q].g.lazy) seatTris(P[q].g, P[q].m, CT);
+  if (CT.length < 27) return;
+  const M = seatMesh(CT), L = Math.max(1e-6, M.z1 - M.z0), eps = SEAT.eps * L;
+  const meshOf = pc => pc.M || (pc.M = seatMesh(pc.t));
+  const inBox = (x, y, z, b, e) => x >= b.lo[0] - e && x <= b.hi[0] + e && y >= b.lo[1] - e && y <= b.hi[1] + e && z >= b.lo[2] - e && z <= b.hi[2] + e;
+  // a piece touches another: a corner within eps of its faces, or inside it
+  const touches = (a, b) => {
+    const g = seatGap(a.b, b.b);
+    if (Math.abs(g[0]) > eps || Math.abs(g[1]) > eps || Math.abs(g[2]) > eps) return false;
+    for (const [x, y] of [[a, b], [b, a]]) {
+      let My = null;
+      for (let i = 0; i < x.u.length; i += 3) {
+        const px = x.u[i], py = x.u[i + 1], pz = x.u[i + 2];
+        if (!inBox(px, py, pz, y.b, eps)) continue;
+        My = My || meshOf(y);
+        if (seatNear(My, px, py, pz, eps, null) <= eps * eps || seatInside(My, px, py, pz)) return true;
+      }
+    }
+    return false;
+  };
+  const atom = (mem, t) => ({mem: mem, t: t, u: seatPts(t), b: seatBox(t), M: null});
+  const pcs = [], nodes = seatNodes(built, rigMeshes);
+  built.forEach((r, pi) => {
+    if (!r) return;
+    // the part's atoms: each primitive; each mesh of its own split into the primitives merged in it (a side's legs, swung as one); a group whole
+    const at = [];
+    for (let q = r.P[0]; q < r.P[1]; q++) {
+      const p = P[q];
+      if (!p.m || !p.g || p.g.lazy) continue;
+      const t = [];
+      seatTris(p.g, p.m, t);
+      if (t.length) at.push(atom([{q: q, node: null, tri: null}], t));
+    }
+    for (const o of r.nodes) {
+      if (rigMeshes.indexOf(o) >= 0) continue;
+      const om = /** @type {import('three').Mesh} */ (o), pa = om.isMesh && !o.children.length && om.geometry && !om.geometry.index && om.geometry.attributes && om.geometry.attributes.position;
+      if (pa) {
+        const E = seatMat(o, root);
+        const n = pa.count / 3 | 0, par = new Int32Array(n), key = new Map(), f = i => {while (par[i] !== i) i = par[i] = par[par[i]]; return i;};
+        for (let i = 0; i < n; i++) par[i] = i;
+        for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) {const w = i * 3 + k, kk = seatKey(pa.getX(w), pa.getY(w), pa.getZ(w)), j = key.get(kk); if (j === undefined) key.set(kk, i); else par[f(i)] = f(j);}
+        const grp = new Map();
+        for (let i = 0; i < n; i++) {const g = f(i); if (!grp.has(g)) grp.set(g, []); grp.get(g).push(i);}
+        for (const tri of grp.values()) {
+          const t = [];
+          for (const i of tri) for (let k = 0; k < 3; k++) {const j = i * 3 + k, x = pa.getX(j), y = pa.getY(j), z = pa.getZ(j); t.push(E[0] * x + E[4] * y + E[8] * z + E[12], E[1] * x + E[5] * y + E[9] * z + E[13], E[2] * x + E[6] * y + E[10] * z + E[14]);}
+          at.push(atom([{q: -1, node: o, tri: tri}], t));
+        }
+        continue;
+      }
+      const t = [];
+      o.traverse(m0 => {const m = /** @type {import('three').Mesh} */ (m0); if (m.isMesh && m.geometry && rigMeshes.indexOf(m) < 0) seatTris(m.geometry, seatMat(m, root), t);});
+      if (t.length) at.push(atom([{q: -1, node: o, tri: null}], t));
+    }
+    // one piece: the atoms that touch, whatever holds them (each pair once, joined through a union)
+    const par = at.map((x, i) => i), f = i => {while (par[i] !== i) i = par[i] = par[par[i]]; return i;};
+    for (let i = 0; i < at.length; i++) for (let j = i + 1; j < at.length; j++) if (f(i) !== f(j) && touches(at[i], at[j])) par[f(j)] = f(i);
+    const grp = new Map();
+    at.forEach((x, i) => {const g = f(i); if (!grp.has(g)) grp.set(g, []); grp.get(g).push(x);});
+    for (const xs of grp.values()) {
+      const mem0 = [], t = [], u = [];
+      for (const x of xs) {for (const m of x.mem) mem0.push(m); for (let i = 0; i < x.t.length; i++) t.push(x.t[i]); for (let i = 0; i < x.u.length; i++) u.push(x.u[i]);}
+      // a mesh all of whose primitives are in this piece moves whole, by its place (its pivot with it: a fin, a side's legs)
+      const mem = [], cnt = new Map();
+      for (const m of mem0) if (m.tri) cnt.set(m.node, (cnt.get(m.node) || 0) + m.tri.length);
+      for (const m of mem0) {
+        if (!m.tri) {mem.push(m); continue;}
+        const all = /** @type {import('three').Mesh} */ (m.node).geometry.attributes.position.count / 3 | 0, c = cnt.get(m.node);
+        if (c === all) {mem.push({q: -1, node: m.node, tri: null}); cnt.set(m.node, -1);}
+        else if (c !== -1) mem.push(m);
+      }
+      pcs.push({part: pi, kind: kinds[pi], mem: mem, t: t, u: u, b: seatBox(t), held: false, M: null, near: Infinity, nv: null});
+    }
+  });
+  const move = (pc, dx, dy, dz) => {
+    for (const A of [pc.t, pc.u]) for (let i = 0; i < A.length; i += 3) {A[i] += dx; A[i + 1] += dy; A[i + 2] += dz;}
+    pc.M = null;
+    for (let k = 0; k < 3; k++) {pc.b.lo[k] += [dx, dy, dz][k]; pc.b.hi[k] += [dx, dy, dz][k];}
+    for (const m of pc.mem) {
+      if (m.q >= 0) {const e = P[m.q].m.elements; e[12] += dx; e[13] += dy; e[14] += dz;}
+      else if (m.tri) { // some of a mesh's vertices: the move in the mesh's own frame
+        const o = /** @type {import('three').Mesh} */ (m.node), d = seatLocal(seatMat(o, root), dx, dy, dz);
+        seatShift(o.geometry, m.tri, d[0], d[1], d[2]);
+        rec.push({n: nodes.indexOf(o), tri: m.tri, d: d});
+      } else { // its place: in its parent's frame (a fin's group turned round the body: the move turned back)
+        const d = m.node.parent && m.node.parent !== root ? seatLocal(seatMat(m.node.parent, root), dx, dy, dz) : [dx, dy, dz];
+        m.node.position.x += d[0]; m.node.position.y += d[1]; m.node.position.z += d[2];
+        rec.push({n: nodes.indexOf(m.node), tri: null, d: d});
+      }
+    }
+  };
+  const least = pc => Math.max(1e-6, Math.min(pc.b.hi[0] - pc.b.lo[0], pc.b.hi[1] - pc.b.lo[1], pc.b.hi[2] - pc.b.lo[2]));
+  // held by the body: a corner on its skin, or some inside it and some out (through it); wholly inside, pushed out till its middle is on the skin
+  // (the darter's, the hoop's and the glim's eyes were sunk whole in the head) — but a mouth may sit inside (a beak in its ring, a cap)
+  for (const pc of pcs) {
+    let inN = 0, outN = 0;
+    for (let i = 0; i < pc.u.length && !pc.held; i += 3) {
+      if (seatInside(M, pc.u[i], pc.u[i + 1], pc.u[i + 2])) inN++;
+      else if (seatNear(M, pc.u[i], pc.u[i + 1], pc.u[i + 2], eps, null) <= eps * eps) pc.held = true;
+      else outN++;
+      if (inN && outN) pc.held = true;
+    }
+    if (pc.held || !inN) continue;
+    pc.held = true;
+    if (SEAT.inner.indexOf(pc.kind) >= 0) continue;
+    const c = [0, 1, 2].map(k => (pc.b.lo[k] + pc.b.hi[k]) / 2), q = [0, 0, 0];
+    seatNearest(M, c[0], c[1], c[2], eps, q);
+    move(pc, q[0] - c[0], q[1] - c[1], q[2] - c[2]);
+  }
+  // held by a held piece: one touches the other
+  for (let grew = true; grew; ) {
+    grew = false;
+    for (const pc of pcs) if (!pc.held && pcs.some(o => o.held && o !== pc && touches(pc, o))) {pc.held = true; grew = true;}
+  }
+  // the rest, nearest first: pulled to the nearest thing held and sunk into it. Each one's nearest is the skin's (found once: the body does not
+  // move) or a held piece's, brought up to date as each piece comes to be held
+  const q = [0, 0, 0];
+  const nearTo = (pc, o) => { // pc's nearest approach to the held piece o, if nearer than pc's best so far
+    const g = seatGap(pc.b, o.b);
+    if (g[0] * g[0] + g[1] * g[1] + g[2] * g[2] >= pc.near) return;
+    const Mo = meshOf(o), Mp = meshOf(pc);
+    for (let i = 0; i < pc.u.length; i += 3) { // only what is nearer than the best so far is looked for
+      const d = seatNear(Mo, pc.u[i], pc.u[i + 1], pc.u[i + 2], Math.sqrt(pc.near), q);
+      if (d < pc.near) {pc.near = d; pc.nv = [q[0] - pc.u[i], q[1] - pc.u[i + 1], q[2] - pc.u[i + 2]];}
+    }
+    for (let i = 0; i < o.u.length; i += 3) {
+      const d = seatNear(Mp, o.u[i], o.u[i + 1], o.u[i + 2], Math.sqrt(pc.near), q);
+      if (d < pc.near) {pc.near = d; pc.nv = [o.u[i] - q[0], o.u[i + 1] - q[1], o.u[i + 2] - q[2]];}
+    }
+  };
+  const loose = pcs.filter(pc => !pc.held);
+  for (const pc of loose) {
+    for (let i = 0; i < pc.u.length; i += 3) {
+      const d = pc.near < Infinity ? seatNear(M, pc.u[i], pc.u[i + 1], pc.u[i + 2], Math.sqrt(pc.near), q) : seatNearest(M, pc.u[i], pc.u[i + 1], pc.u[i + 2], eps, q);
+      if (d < pc.near) {pc.near = d; pc.nv = [q[0] - pc.u[i], q[1] - pc.u[i + 1], q[2] - pc.u[i + 2]];}
+    }
+    for (const o of pcs) if (o.held) nearTo(pc, o);
+  }
+  for (;;) {
+    let best = null;
+    for (const pc of loose) if (!pc.held && pc.nv && (!best || pc.near < best.near)) best = pc;
+    if (!best) break;
+    const bv = best.nv, l = Math.sqrt(best.near), k = l > eps ? (l + Math.min(SEAT.embed * least(best), 2 * eps)) / l : 0; // within eps it touches already: held where it is
+    if (k) move(best, bv[0] * k, bv[1] * k, bv[2] * k);
+    best.held = true;
+    for (const pc of loose) if (!pc.held) nearTo(pc, best);
+  }
+}
 // ---------- the surface: where a part sits ----------
 // A part that snaps asks the body where its surface is at (x,z): the core's shape (an ellipse section for the round bodies, the
 // box for a trunk) raised by whatever armour covers that spot — a part's `cover(F,core,p)` returns {top(x,z), bottom(x,z)} in
@@ -3064,6 +3389,7 @@ function compile(spec, s, pal, opt) {
     if (r.anim) hooks.push(r.anim);
   }
   if (F.ride) spineRide(F.ride, P, nCore, [].concat(...built.map(r => (r ? r.nodes : []))), rigs.map(r => r.mesh)); // the spine bent (v11.246): the parts ride it
+  if (!F.finish) seatParts(P, nCore, built, rigs.map(r => r.mesh), spec.parts.map(p => p.kind), g); // every piece on the body (v11.251): the floating pulled in
   const split = !!(opt && opt.split) && !F.finish; // the lab: every part's static geometry as its own mesh, so a part can be lit up under the cursor (not on a chain body: its parts ride the root segment)
   let body;
   if (F.finish) {

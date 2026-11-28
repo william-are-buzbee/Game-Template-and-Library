@@ -2135,6 +2135,12 @@ far LOD), `setLOD`, steering, one `updateX` per role, `updateCreatures()`.
   through `coatFill`); a kind the core carries itself turns the core's own on (`CRT_ON_CORE`: the chain's dorsal fin and lobes); `crtCan`/`crtAdd`
   are the drop. `test/gaps.js` lists the parts that float off their bodies. v11.250.1: the creator's gate off (lab.js `LAB_GATE` false, the person
   28 Nov 2026): `labOk` and `labStyles` offer everything in the creator as in the dev lab.
+  v11.251, the seat (CREATOR.md Ninth round; creatures_spec.js `seatParts`, `seatRun`, `SEAT` {on, eps 0.006 of the length, embed 0.15 of a piece's
+  least extent and at most 2 eps, inner ['mouth']}): after the parts are built and ride the bend, every piece (touching primitives; a mesh of its
+  own; the primitives merged inside one) is held if it touches the core's triangles or a held piece, pushed out if wholly inside (not a mouth),
+  else pulled, nearest first, onto the nearest held thing. Places are composed from position, turn and scale (`seatMat`), never `matrixWorld`. A
+  kind's first build decides and its meshes' moves go on the build's tape (`{seat: [{n, tri, d}]}`, one entry a compile). `test/seat.js` holds the
+  roster within 3% and every part thrown off a body of each core back on it; `test/gaps.js` lists what is left.
 - **Roles:** hunter (chases prey; `strike {tell, dur, speed, range}` for one that cocks and lunges — the tell slows it, turns it to
   the prey and drives `st.tell`, then a burst at `speed` with `st.strike` on and one bite within `reach`; `burst {on, off}`
   for burst-and-coast: speed and accel on a duty cycle, full for `on` s then a third for `off` s, in the chase and the wander
