@@ -12726,7 +12726,10 @@ as its usable configs and the part itself, no word, the last one taken (the styl
 **Seen** (headless Chromium, the menu's creator at night: the hour drawn 15, noon): the soft-arm's mouth clicked, its two configs and itself beside
 the column; the sickle's eyes, 17 and itself, the trap's stalks taken and on its head; Esc closing it. No page error.
 
-**What it cost:** see the pull request (test/perf.js: main.js's frame gained one call, the lab's clock, a mode check out of the lab).
+**What it cost:** main.js's frame gained one call (`labClock`: a mode check out of the lab). `node test/perf.js` against main: the creatures'
+frame ×0.97 / p95 ×0.80, the simulation the same to the bit, what a frame asks of the GPU the same at every place, every count, the pictures the same
+pixel for pixel. The CPU's side of drawing (renderFrame, which the change does not touch) read ×1.56 / ×1.32 / ×1.33 at the forest, shore and canopy,
+and on a second run (N=5) ×0.89 / ×1.30 / ×1.23: the column's noise (v11.250's read ×0.57–×1.21 on unchanged code).
 
 **Unseen, ask in this order:**
 1. Whether the configs read as what they are at 48 px (the hingeshells' eyes: seventeen dark pictures).
