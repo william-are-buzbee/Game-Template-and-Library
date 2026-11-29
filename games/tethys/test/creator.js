@@ -48,6 +48,10 @@ for(const sp of all){
     for(const k of want)if(h.indexOf('data-kind="'+k+'"')<0)fail(id,'with nothing seen, no tile for '+k);
     for(const sid in X.SPECS)if(h.indexOf('data-load="'+sid+'"')<0)fail(id,'with nothing seen, '+sid+' is not in the picker');}
   X.CRT.pick=false;for(const k in S){S[k].length=0;for(const v of keep[k])S[k].push(v);}}
+// the parts breathe with the body (v11.252): in the lab every part's own mesh hangs from the body's, so a mantle's pulse or a coil's breath moves it
+// as the merged body moves it in play — beside the body, the flesh swelled over the eyes
+for(const id of ['soft','plumb','coil','sickle','fin']){X.labLoad(X.SPECS[id]);const b=X.lab.b;b.built.forEach((r,i)=>{if(!r||!r.meshes)return;const m=r.meshes[r.meshes.length-1];
+  if(r.P[1]>r.P[0]&&m.parent!==b.body)fail(id,X.lab.v.parts[i].kind,'its mesh does not hang from the body');});}
 // undo and redo: back and forth to the very spec
 {X.labLoad(X.SPECS.sickle);const a=JSON.stringify(X.lab.spec);X.labUndoPush();const S=X.spineOf(X.lab.spec);X.spineSize(X.lab.spec,S.H.findIndex(h=>h.role==='k'),1.4,1.4);X.labBuild();const b=JSON.stringify(X.lab.spec);
   X.labUndo();if(JSON.stringify(X.lab.spec)!==a)fail('sickle','undo is not the spec before');X.labRedo();if(JSON.stringify(X.lab.spec)!==b)fail('sickle','redo is not the spec after');}
@@ -56,6 +60,6 @@ for(const sp of all){
   if(h.indexOf('class="budget')<0)fail('conception','no budget bar');if(h.indexOf('data-crt="close"')<0||h.indexOf('data-crt="done"')<0)fail('conception','no lay and decline');if(h.indexOf('data-crt="new"')>=0)fail('conception','a child cannot start from another species');
   X.lab.conceive=null;}
 X.labLeave();if(X.lab.player)fail('the creator left as the player\'s');
-console.log('creator: '+n+' bodies in the creator, '+tiles+' part tiles (one a part, the same column through each clade, each dropped and built, all of them with nothing seen), the icons, the coats and the name on each; undo and redo; the conception\'s bar');
+console.log('creator: '+n+' bodies in the creator, '+tiles+' part tiles (one a part, the same column through each clade, each dropped and built, all of them with nothing seen), the parts\' meshes on the body\'s (they breathe with it), the icons, the coats and the name on each; undo and redo; the conception\'s bar');
 if(bad.length){console.log('CREATOR FAILED '+bad.length+'\n  '+bad.slice(0,30).join('\n  '));process.exit(1);}
 console.log('OK');

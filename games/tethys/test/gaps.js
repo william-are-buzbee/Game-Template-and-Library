@@ -33,7 +33,7 @@ function place(o,root,THREE){const q=new THREE.Quaternion();let M=null;
   for(let p=o;p&&p!==root;p=p.parent){const r=p.quaternion,e=new THREE.Matrix4().compose(p.position,r.x===0&&r.y===0&&r.z===0&&r.w===1?q.setFromEuler(p.rotation):r,p.scale).elements.slice();
     if(!M){M=e;continue;}const c=new Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++){let s=0;for(let k=0;k<4;k++)s+=e[k*4+i]*M[j*4+k];c[j*4+i]=s;}M=c;}
   return M||[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];}
-function prims(objs,owner,THREE,root){const out=[];for(const r of objs)r.traverse(o=>{if(!o.isMesh||!o.geometry||!o.geometry.attributes.position||!o.visible)return;
+function prims(objs,owner,THREE,root,only){const out=[];for(const r of objs)r.traverse(o=>{if(!o.isMesh||!o.geometry||!o.geometry.attributes.position||!o.visible||(only&&o!==r))return; // only: the object itself (the body: since v11.252 the parts' meshes hang from it in the lab)
   const g=o.geometry,pa=g.attributes.position,ix=g.index,n=ix?ix.count:pa.count,E=place(o,root,THREE);const P=k=>{const x=pa.getX(k),y=pa.getY(k),z=pa.getZ(k);return[E[0]*x+E[4]*y+E[8]*z+E[12],E[1]*x+E[5]*y+E[9]*z+E[13],E[2]*x+E[6]*y+E[10]*z+E[14]];};
   const tris=[];for(let i=0;i+2<n;i+=3)tris.push([P(ix?ix.getX(i):i),P(ix?ix.getX(i+1):i+1),P(ix?ix.getX(i+2):i+2)]);
   const par=tris.map((_,i)=>i),f=i=>{while(par[i]!==i)i=par[i]=par[par[i]];return i;},key=p=>p.map(x=>Math.round(x*1e4)).join(','),seen=new Map();
@@ -49,7 +49,7 @@ const near=(A,B,e)=>!(A.lo[0]>B.hi[0]+e||B.lo[0]>A.hi[0]+e||A.lo[1]>B.hi[1]+e||B
 function measure(X,spec,EPS){
   const THREE=global.THREE,sp=X.validate(spec).spec,b=X.compile(sp,1,undefined,{split:true});
   if(b.rigs)for(const r of b.rigs)if(r.mesh)r.mesh.visible=false;
-  const C=prims([b.body],-1,THREE,b.g);let z0=1e9,z1=-1e9;for(const c of C){z0=Math.min(z0,c.lo[2]);z1=Math.max(z1,c.hi[2]);}const L=z1-z0,eps=(EPS||0.01)*L,nc=C.length;
+  const C=prims([b.body],-1,THREE,b.g,true);let z0=1e9,z1=-1e9;for(const c of C){z0=Math.min(z0,c.lo[2]);z1=Math.max(z1,c.hi[2]);}const L=z1-z0,eps=(EPS||0.01)*L,nc=C.length;
   b.built.forEach((r,i)=>{if(r&&r.meshes)C.push(...prims(r.meshes,i,THREE,b.g));});
   const on=C.map(c=>c.owner<0);for(let grew=true;grew;){grew=false;for(let i=0;i<C.length;i++){if(on[i])continue;for(let j=0;j<C.length;j++){if(!on[j]||!near(C[i],C[j],eps))continue;if(dist(C[i],C[j])<=eps){on[i]=true;grew=true;break;}}}}
   const off=C.map((c,i)=>i).filter(i=>!on[i]),par={},f=i=>{while(par[i]!==i)i=par[i]=par[par[i]];return i;};for(const i of off)par[i]=i;
