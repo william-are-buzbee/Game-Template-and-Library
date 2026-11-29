@@ -4,6 +4,12 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.252 (29 Nov 2026): the creator's hand, its breath and its stage** (lab.js `labFar`, `LAB_STAGE`; creatures_spec.js compile's split;
+test/creator.js; CREATOR.md Tenth round; CHANGELOG). The person, after playing v11.251: a part dragged off the body now goes only when pulled well
+clear (gone from sight out there); in the lab the parts' meshes hang from the body's, so a mantle's pulse or a coil's breath no longer swells over
+them; the creator's stage is open water 12 m down. **Ask:** how the plumb → finback switch that lost the parts was made (not reproduced); the stage;
+whether fins and tails should ride the breath too.
+
 **v11.251 (28 Nov 2026): clarity — every piece on its body** (creatures_spec.js `seatParts`, `SEAT`; test/seat.js, test/gaps.js; CREATOR.md
 Ninth round; DESIGN; CHANGELOG). The person: *"drag the parts and have 100% stick to where it should be"*. After a body's parts are built, every
 piece off it is pulled onto the nearest thing held (the skin or a held piece) and one sunk whole is pushed out (not a mouth); decided on a kind's
@@ -31,12 +37,6 @@ CREATOR.md Seventh round; DESIGN; CHANGELOG). The person: *"remove 95% of the te
 The creator (the menu's word and the conception) has no panel: the parts are pictures in a column, dragged onto the body and off it; a bar of icons
 (undo, redo, turn, swim, act, start from another, keep, done; lay and decline at conception); colour swatches; the name with three thin bars. Only the
 name is a word. The dev lab keeps its panel. **Next:** the person's images for the style and the stage.
-
-**v11.247 (26 Nov 2026): the shape's drag, The Sapling's** (creatures_spec.js `SPINE_FORM`, `spineForm`, derive's `form`/`formWhy`; lab.js the caption;
-test/spine.js; DESIGN The spine; CHANGELOG). The person: *"Absolutely, go for that."* A swimmer's drag coefficient × `form`, read off its knots: a lump
-(girth past one rise and fall), a bend (the middle line off straight), a fat rear (widest girth past 0.6 of the way back). Every roster species is at 1
-— none changed speed; a hand-made hump near a finback's tail is ×1.5 drag, 6.1 → 4.8 m/s. The lab's caption says why. **Ask:** the weights' feel
-(lump 0.5, crook 0.5, rear 1.5); whether a body thicker at the front than the roster's should be rewarded.
 
 ## Open
 

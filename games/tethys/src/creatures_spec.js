@@ -3408,7 +3408,7 @@ function compile(spec, s, pal, opt) {
       r.meshes = g.children.slice(r.C[0], r.C[1]).concat(bf.children.slice(r.D[0], r.D[1]));
       if (r.P[1] > r.P[0]) {
         const m = new THREE.Mesh(merge(P.slice(r.P[0], r.P[1])), mat);
-        (soft || bf).add(m);
+        body.add(m); // v11.252: a child of the body, so it breathes with it (a mantle's pulse, a coil's breath) as the merged body does in play — beside it, the flesh swelled over it
         r.meshes.push(m);
       }
     }

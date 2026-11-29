@@ -12659,3 +12659,37 @@ for only within the best so far).
 1. The roster in play and in the zoo (`z`): the hose's tail, the arrow's head, the darter's eyes, the flicker's stalks, the legs of the walkers.
 2. The creator: a part dragged along a body and dropped anywhere on it stays on the skin.
 3. The arrow's arms still stand a little ahead of its mantle (a rig: not seated). Whether that reads wrong.
+
+## v11.252 — the creator's hand, its breath and its stage (29 Nov 2026)
+
+The person (29 Nov 2026), after playing with v11.251: *"the attempted fix helped me reveal the issues with the creator."* CREATOR.md Tenth round.
+
+- **A part goes only when pulled well clear** (lab.js `labFar`, `LAB_FAR`): *"Some parts get deleted because you move them and then happen to drop
+  them with your mouse off the animal's body … make it so you have to drag it far enough away that it deletes, but otherwise snaps back."* While a
+  part is dragged, past the body's box on the screen by 90 px (or 0.35 of the box's larger side, if more) it is gone from sight and the cursor says
+  so; let go there and it goes. Anywhere nearer it follows the hand on the body and stays where it was last on it.
+- **The parts breathe with the body in the lab** (creatures_spec.js, compile's `split`): *"It's the breathing … the player needs to be able to place
+  eyes without them getting swamped by the inhaling/exhaling."* In play a body's parts are merged into its mesh, so a mantle's pulse (±5%), a coil's
+  breath and a hingeshell's tell move them with the flesh; the lab built each part as a mesh beside the body, so the flesh swelled over them and fell
+  away. Each part's mesh now hangs from the body's. Not done: the parts that are meshes of their own in play too (fins, skirts, tails, legs, rigs)
+  do not ride the breath (±5% of a mantle's girth at their roots); the next step if it shows.
+- **The stage is open water** (lab.js `LAB_STAGE`): *"I would rather see one where you're out in open ocean for now. Just to see what it's like."* The
+  lab and the creator from the menu stand 12 m down over the deep floor (at 20–30 m the water closed in green; looked at), `p` places beside them.
+  `LAB_STAGE.open` false puts it back at the peak; the conception's window stays where the parent is.
+- **Not reproduced:** *"If I start out as a plumb and then move to finback I don't think I get access to new parts."* "Start from another" from the
+  plumb to the finback gives the slowbloods' eight parts. Asked how the switch was made.
+
+**Tests:** `test/creator.js`: every part's mesh of the soft-arm, the plumb, the coil, the sickle and the finback hangs from the body's (fails with
+the old parenting: checked). test/gaps.js reads the body's own mesh alone (the parts now hang from it). The full suite on both tiers, `node test/types.js`,
+`npm run check`.
+
+**Seen** (headless Chromium, the menu's creator): the stage at 30, 20 and 12 m; a finback's chevrons let go 70 px off the body kept (5 parts), at 330
+px gone (4); the plumb's eyes on its body's mesh; the menu as before after leaving. No page error.
+
+**What it cost:** nothing in play — the only change outside the lab is compile's `split`, which play never asks for (`node test/perf.js --only
+creatures` against main: every body the same).
+
+**Unseen, ask in this order:**
+1. How the switch from the plumb to the finback was made (item 1).
+2. The open-water stage: keep it, go back to the peak, or something else (the person's images).
+3. Whether the fins and tails on a breathing body need to ride the breath too.

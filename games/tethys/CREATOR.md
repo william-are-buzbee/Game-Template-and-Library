@@ -412,6 +412,28 @@ aside and past the nose, 87 parts, and finds each back on its body). Letting go 
 **Not done:** the rigs (an arm crown ahead of its mantle stays there); a piece through another part (a leg through a fin) is held, not parted; the
 seat holds a piece where it touches, not where it would look best (a ring of eyes pulled in sits where its nearest corner met the skin).
 
+## Tenth round (29 Nov 2026, v11.252): the hand, the breath, the stage
+
+The person, 29 Nov 2026, after playing with v11.251: *"the attempted fix helped me reveal the issues with the creator."*
+1. *"If you change from one type to another, you need to get the new type's parts … If I start out as a plumb and then move to finback I don't
+   think I get access to new parts."* Not reproduced: "start from another" from the plumb to the finback gives the slowbloods' eight parts (headless
+   Chromium, the menu's creator). Asked which way the switch was made. Open.
+2. *"Some parts get deleted because you move them and then happen to drop them with your mouse off the animal's body … make it so you have to drag
+   it far enough away that it deletes, but otherwise snaps back."* Built (lab.js `labFar`, `LAB_FAR` {px 90, k 0.35}): a part goes only when let go
+   past the body's box on the screen by 90 px, or 0.35 of the box's larger side if more; out there it is gone from sight (it comes back when the hand
+   does). Let go anywhere nearer it stays where it was last on the body (the seat holds it to the skin).
+3. *"It's the breathing. It causes the flesh to never sit right as it's always expanding … the player needs to be able to place eyes without them
+   getting swamped by the inhaling/exhaling … allow for that kind of animated living feeling while also leaving the attachments not clipped
+   through."* The cause was the lab's alone: in play a body's parts are merged into its mesh and breathe with it (a mantle's pulse, a coil's breath,
+   a hingeshell's tell are the body mesh's scale), but the lab builds each part as a mesh of its own beside the body, so the flesh swelled over the
+   eyes and shrank from them. Built (creatures_spec.js, compile's split): each part's mesh hangs from the body's, so it breathes as in play. The
+   parts with meshes of their own in play too (fins, skirts, tails, legs, the rigs) do not ride the breath; on a pulsing mantle that is ±5% of its
+   girth at their roots. If it shows, the next step is to move their roots with the breath (their place scaled as the body is), not their shape.
+4. *"As for the background, the current one is awesome. I would rather see one where you're out in open ocean for now. Just to see what it's
+   like."* Built (lab.js `LAB_STAGE` {open, x 20000, y −12, z 40000}): the lab and the creator from the menu stand in open water over the deep floor,
+   12 m down (at 20–30 m the water closed in green and dim); `p` places beside it. `open` false puts it back at the peak. The conception's window
+   stays where the parent is.
+
 ## The ganglion (21 Sep 2026) — a design note for later, the person's
 
 Abilities are to come from a **universal ganglion model**: a neuron cluster that drives a motor cortex, which contracts muscles — or communicates —
