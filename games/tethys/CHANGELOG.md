@@ -12835,7 +12835,12 @@ pairs and a feeler pair placed round it — the petals curl in over the mouth at
 mandibles, palps and antennae; the soft-arm's tentacle and feeder pairs (the tentacles blend into its ring). Dropped from the panel on the finback's
 head: the pairs land on the side let go, mirrored. No page error.
 
-COST_PLACEHOLDER
+**What it cost:** `node test/perf.js` against main: what a frame asks of the GPU the same at every place, every count; the creatures' frame ×1.00
+(node, p95 ×1.01) and ×1.01 (Chromium); every kind's build ×1.01 (again ×1.02); a cell ×0.99–×1.02. The simulation, the posed bodies and the
+pictures moved (the forest 193,938 pixels, the shore 1,885, the canopy 2,218): the breath's ride moves every breathing ringmouth's arms, so their
+contacts move and the run parts from main's. With `BREATH_RIDE.on` false the simulation and every body, built and posed, are main's to the bit — the
+ride is the whole of it. The CPU's side of drawing (renderFrame, untouched) read ×1.47 / ×0.59 / ×0.90: the column's noise (v11.254: ×0.61–×1.69
+main against main). A placed appendage costs no draw (one rig a body for all of them); none of the roster wears one.
 
 **Unseen, ask in this order:**
 1. Whether appendages read as mouthparts round a mouth — their sizes as dropped (a share of the body's girth), their curl and lean.
