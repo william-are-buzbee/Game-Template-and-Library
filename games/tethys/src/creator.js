@@ -1,15 +1,19 @@
 // creator.js — the creator as the player sees it (v11.248): the lab with its words taken away. The person, 27 Nov 2026: "we should be able to
 // remove 95% of the text on the left side of the screen and have a perfectly functional creature creator … a tasteful, minimalist thing my dad
 // can use to make a creature." Spore's editor is the model (analysis_creators.md): parts as pictures in a column, dragged onto the body and off it
-// again; the body shaped on itself (lab.js, "the body by hand"); a row of colours; a few icons. The dev lab (#lab, l) keeps its panel; this
+// again (v11.254: in tabs by kind, the variants under them); the body shaped on itself (lab.js, "the body by hand"); a row of colours; a few icons. The dev lab (#lab, l) keeps its panel; this
 // overlay is lab.player's — the menu's creator and the conception's window. Words only where a picture cannot say it: the name, and a tooltip.
 // The style and the stage are the person's next (images to come).
 const crtEl = document.getElementById('crt');
 const CRT = {
   icons: new Map(), // key → data URL: a part or a body drawn as a flat-shaded silhouette (crtIcon)
   queue: [], // icons still to draw, a few a frame
-  key: '', // what the overlay was drawn for (clade, core, coat): drawn again when it moves (the palette's pictures are the clade's, cached)
-  ghost: null, // a part on its way from the palette: {kind, style, el}
+  key: '', // what the overlay was drawn for (clade, core, coat): drawn again when it moves (the panel's pictures are cached)
+  ghost: null, // a variant on its way from the panel: {kind, j (its place in crtConfigs), el, moved (px)}
+  dragged: false, // the last press on a variant was a drag, not a click
+  tab: '', // the panel's open tab: a part kind (v11.254)
+  sel: -1, // the part picked on the body (a click on it), −1 none
+  scroll: {}, // each tab's variants as scrolled
   pick: false // the species' pictures open
 };
 // ---------- the pictures: a body or one part drawn flat on a 2D canvas, in the game's own facets ----------
@@ -84,7 +88,7 @@ function crtIconsStep() {
     const q = CRT.queue.shift(), url = crtIcon(q.key, q.spec, q.which);
     if (crtEl.querySelectorAll) for (const im of /** @type {NodeListOf<HTMLImageElement>} */ (crtEl.querySelectorAll('img[data-key="' + q.key + '"]'))) {
       if (url) im.src = url;
-      else if (url === '' && im.parentElement && im.parentElement.parentElement && im.parentElement.parentElement.id === 'crt-cfg') im.parentElement.style.display = 'none'; // a config with nothing of its own to draw (eyes on the valves): not offered
+      else if (url === '' && q.key.indexOf('v|') === 0) {const id = q.key.split('|')[1]; im.dataset.key = 'b|' + id; im.src = crtIconFor('b|' + id, SPECS[id], -1) || '';} // a variant with no mesh of its own (eyes on the valves): its species whole
     }
   }
   if (CRT.queue.length) setTimeout(crtIconsStep, 16);
@@ -111,19 +115,19 @@ const CRT_SVG = {
 };
 function crtBtn(act, tip, on) {return '<button data-crt="' + act + '" title="' + tip + '"' + (on ? ' class="on"' : '') + '><svg viewBox="0 0 24 24">' + CRT_SVG[act] + '</svg></button>';}
 // ---------- the overlay ----------
-// One tile a part, the same for the whole clade (the person, 28 Nov 2026: "Every animal of the same clade should have an identical set of tools,
-// parts … none of them go away or come back unless you pick an entirely new clade", and "one part gets one spot on the left side list"; a part's
-// configs — the ortho's mouth and the soft-arm's as one part, two configs — come later). A tile drops its clade's standard style, below: the
-// commonest the roster wears, or the blank's where that is the clade's own (the soft-arm's jet arms). The other styles stay what the roster
-// wears and what the dev lab offers; a body keeps whatever it has.
+// The parts' panel (v11.254; the person, 29 Nov 2026, with a picture of Spore's: "there are tabs for the types of parts, then the variants below.
+// That way you don't have to click"): a tab for each kind the clade has (v11.250: the same tabs for every body of a clade, "none of them go away
+// or come back unless you pick an entirely new clade"), each its standard style's picture; under the open tab every variant of that kind (crtConfigs:
+// each shape the clade's species wear, sizes aside, then each style none wears), dragged onto the body to add one, or clicked to give the part
+// picked on the body that shape (a click on a part picks it and opens its tab; v11.253's list beside the column is gone into this).
 const CRT_STD = {
   ringmouths: {eyes: 'collar', mouth: 'beak', arms: 'jet', shell: 'coil', ridge: 'gladius', skirt: 'trio', head: 'turret'},
   slowbloods: {eyes: 'ring', mouth: 'tentacles', chevrons: 'rows', spines: 'row', barbels: 'cone', plates: 'rows', fins: 'trio', tail: 'lathe'},
   hingeshells: {eyes: 'stalks', mouth: 'plates', spines: 'thorns', comb: 'rake', tailplate: 'spine', legs: 'walk', keel: 'ventral', valves: 'placed', flaps: 'sides', weapon: 'claws'},
   drifters: {arms: 'hang'}
 };
-// A part the clade has but this core carries itself (the eel's chain is its own tail and its own dorsal fin): the tile is there all the same,
-// and dropped it turns the core's own on (CREATOR.md, Eighth round)
+// A part the clade has but this core carries itself (the eel's chain is its own tail and its own dorsal fin): the tab is there all the same,
+// and any of its variants dropped turns the core's own on (CREATOR.md, Eighth round)
 const CRT_ON_CORE = {chain: {fins: c => {c.fin = true;}, tail: c => {if (!(c.lobes >= 1)) c.lobes = CORES.chain.params.lobes.d;}}};
 // the clade's parts, in the registry's order: every kind any of its cores takes (with the gate on, in the creator, a kind once any of its styles has been seen: LAB_GATE)
 function crtKinds(clade) {return Object.keys(PARTS).filter(k => CRT_STD[clade] && CRT_STD[clade][k] && stylesFor(k, clade).length && stylesFor(k, clade).some(s => labOk('pt', k + ':' + s)));}
@@ -131,14 +135,34 @@ function crtSpecOf(kind, style, clade) { // a part alone on the clade's blank, i
   const b = SPEC_BLANK[clade];
   return {id: 'icon', clade: clade, size: b.size, s: 1, coat: coatFill(b.coat, clade, true), core: Object.assign({}, b.core), parts: [{kind: kind, style: style}]};
 }
-function crtPalette() {
-  const cl = lab.v.clade;
-  let h = '';
+function crtTab() { // the open tab: the part picked's kind, else the last opened, else the clade's first
+  const ks = crtKinds(lab.v.clade), p = CRT.sel >= 0 && lab.v.parts[CRT.sel];
+  if (!p) CRT.sel = -1;
+  if (ks.indexOf(CRT.tab) < 0) CRT.tab = ks[0] || '';
+  return CRT.tab;
+}
+// a variant's picture: the part alone as the species that wears it has it (cached for the session), or a style none wears on the clade's blank
+function crtVarImg(c, clade) {
+  if (c.from && CRT.icons.get('v|' + c.from + '|' + c.k) === '') return '<img data-key="b|' + crtEsc(c.from) + '" src="' + crtIconFor('b|' + c.from, SPECS[c.from], -1) + '" draggable="false">'; // a part with no mesh of its own (eyes on the valves): its species whole
+  const key = c.from ? 'v|' + c.from + '|' + c.k : 'p|' + clade + '|' + c.p.kind + '|' + c.style;
+  return '<img data-key="' + crtEsc(key) + '" src="' + (c.from ? crtIconFor(key, SPECS[c.from], c.k) : crtIconFor(key, crtSpecOf(c.p.kind, c.style, clade), 0)) + '" draggable="false">';
+}
+function crtPanel() {
+  const v = lab.v, cl = v.clade, tab = crtTab();
+  let h = '<div id="crt-tabs">';
   for (const kind of crtKinds(cl)) {
-    const style = CRT_STD[cl][kind], key = 'p|' + cl + '|' + kind + '|' + style, url = crtIconFor(key, crtSpecOf(kind, style, cl), 0);
-    h += '<div class="tile" data-kind="' + kind + '" data-style="' + style + '" title="' + kind + '"><img data-key="' + crtEsc(key) + '" src="' + url + '" draggable="false"></div>';
+    const style = CRT_STD[cl][kind], key = 'p|' + cl + '|' + kind + '|' + style;
+    h += '<div class="tab' + (kind === tab ? ' on' : '') + '" data-tab="' + kind + '" title="' + kind + '"><img data-key="' + crtEsc(key) + '" src="' + crtIconFor(key, crtSpecOf(kind, style, cl), 0) + '" draggable="false"></div>';
   }
-  return h;
+  h += '</div><div id="crt-vars">';
+  if (tab) {
+    const all = crtConfigs(tab, cl, v.core.kind), ok = crtUsable(tab), sp = CRT.sel >= 0 && v.parts[CRT.sel].kind === tab && lab.spec.parts[CRT.sel] ? crtShape(lab.spec.parts[CRT.sel]) : null; // the part as written (lab.spec), as the species' are: the build's defaults would make every shape differ
+    all.forEach((c, j) => {
+      const use = ok.indexOf(j) >= 0;
+      h += '<div class="tile' + (sp !== null && crtShape(c.p) === sp ? ' on' : '') + (use ? '' : ' off') + '"' + (use ? ' data-kind="' + tab + '" data-v="' + j + '"' : '') + ' title="' + crtEsc(c.from ? c.style + ': the ' + c.also.join(', the ') : c.style) + '">' + crtVarImg(c, cl) + '</div>';
+    });
+  }
+  return h + '</div>';
 }
 function crtCoats() {
   const v = lab.v, keys = [];
@@ -166,13 +190,12 @@ function crtPicker() {
   for (const id in SPECS) if (labOk('sp', id) && (!lab.conceive || SPECS[id].clade === lab.conceive.parent.clade)) add('b|' + id, SPECS[id], id, id);
   return h + '</div>';
 }
-// ---------- a part's configs (v11.253) ----------
-// The person, 29 Nov 2026: "create the dropdown menu for each part when you click on it" — the configs the Eighth round set aside ("I could make
-// the ortho and the soft-arm mouth parts the same 'part' but have two separate configs"). A click on a part on the body (a press and a release
-// that did not move it) opens its configs beside the parts' column, at its height, as pictures: the part as each species of the clade wears it, and each style no species does
-// at its defaults — those that build on this body only (crtCfgUsable). A picture takes the part over: its style and its numbers, the lengths scaled from that species'
-// body to this one (by their girths, crtGirth), the place (x, y, z) kept; ctrl+z undoes it. A click elsewhere or Esc closes it.
-const CRT_CFG = {i: -1, x: 0, y: 0, L: new Map(), ok: new Map()}; // the part open (−1: none), where it opened, each species' girth
+// ---------- a part's variants (v11.253 its configs; v11.254 the panel's) ----------
+// The configs the Eighth round set aside (the person: "I could make the ortho and the soft-arm mouth parts the same 'part' but have two separate
+// configs"): the part as each species of the clade wears it, and each style no species does at its defaults — those that build on this body only
+// (crtUsable). Taken onto a part, a variant brings its style and its numbers, the lengths scaled from that species' body to this one (by their
+// girths, crtGirth), the part's place (x, y, z) kept; ctrl+z undoes it.
+const CRT_CFG = {L: new Map(), ok: new Map()}; // each species' girth; the variants that build, by body
 // a body's girth, its widest half width or height along it (frame's wAt, hAt from tail to nose): the scale its parts are made to (F.L is not one
 // measure across cores: a coilbody's is its soft body, not its shell)
 function crtGirth(F) {
@@ -186,83 +209,100 @@ function crtLOf(id) { // a species' girth, its lengths' scale
   if (!CRT_CFG.L.has(id)) {let L = 1; try {L = crtGirth(compile(validate(SPECS[id]).spec, 1).F);} catch (e) {L = 1;} CRT_CFG.L.set(id, L);}
   return CRT_CFG.L.get(id);
 }
-// the configs of a kind on a core: one for each shape the clade's species wear — two that differ only in their lengths and their place are one (a
-// size is the wheel's: the soft-arm's beak and the ortho's are one beak), named for all who wear it — then each style no species does
+// a part's shape: its style and the numbers that are not a size or a place (two shapes alike are one variant: a size is the wheel's)
+function crtShape(p) {
+  const q = PARTS[p.kind].params, shape = {style: p.style || PARTS[p.kind].styles[0]};
+  for (const key of Object.keys(p).sort()) if (key !== 'kind' && key !== 'style' && key !== 'x' && key !== 'y' && key !== 'z' && !(q[key] && (q[key].k === 'len' || q[key].k === 'z'))) shape[key] = p[key];
+  return JSON.stringify(shape);
+}
+// the variants of a kind on a core: one for each shape the clade's species wear — named for all who wear it, `k` its place in the first's parts —
+// then each style no species does
 function crtConfigs(kind, clade, coreKind) {
-  const ok = stylesFor(kind, clade, coreKind), out = [], by = new Map(), styles = new Set(), q = PARTS[kind].params;
+  const ok = stylesFor(kind, clade, coreKind), out = [], by = new Map(), styles = new Set();
   for (const id in SPECS) {
     const sp = SPECS[id];
     if (sp.clade !== clade) continue;
-    for (const p of sp.parts) {
-      if (p.kind !== kind) continue;
+    sp.parts.forEach((p, k) => {
+      if (p.kind !== kind) return;
       const style = p.style || PARTS[kind].styles[0];
-      if (ok.indexOf(style) < 0) continue;
-      const shape = {style: style};
-      for (const key of Object.keys(p).sort()) if (key !== 'kind' && key !== 'style' && key !== 'x' && key !== 'y' && key !== 'z' && !(q[key] && (q[key].k === 'len' || q[key].k === 'z'))) shape[key] = p[key];
-      const k = JSON.stringify(shape);
+      if (ok.indexOf(style) < 0) return;
+      const key = crtShape(p);
       styles.add(style);
-      if (by.has(k)) {by.get(k).also.push(id); continue;}
-      const c = {style: style, p: Object.assign({}, p, {style: style}), from: id, also: [id]};
-      by.set(k, c);
+      if (by.has(key)) {by.get(key).also.push(id); return;}
+      const c = {style: style, p: Object.assign({}, p, {style: style}), from: id, k: k, also: [id]};
+      by.set(key, c);
       out.push(c);
-    }
+    });
   }
-  for (const st of ok) if (!styles.has(st)) out.push({style: st, p: {kind: kind, style: st}, from: null, also: []});
+  for (const st of ok) if (!styles.has(st)) out.push({style: st, p: {kind: kind, style: st}, from: null, k: 0, also: []});
   return out.sort((a, b) => ok.indexOf(a.style) - ok.indexOf(b.style));
 }
-// the configs of part i that build on this body (a valve's eyes want the valves; a picture of one that does not is empty): tried once a body
-function crtCfgUsable(i) {
-  const v = lab.v, p = v.parts[i], key = hashStr(JSON.stringify(v)) + '|' + i;
+// the variants of a kind that build on this body (a valve's eyes want the valves), each tried added to it in the clade's filled coat (as labBuild
+// does when a coat lacks a colour): once a body's make-up (its core and its parts' kinds and styles, not their numbers, so a drag tries nothing)
+function crtUsable(kind) {
+  const v = lab.v, key = kind + '|' + v.core.kind + '|' + v.parts.map(p => p.kind + ':' + p.style).join(',');
   if (CRT_CFG.ok.has(key)) return CRT_CFG.ok.get(key);
-  const out = [];
-  crtConfigs(p.kind, v.clade, v.core.kind).forEach((c, j) => {
+  const out = [], coat = coatFill(v.coat, v.clade, true);
+  crtConfigs(kind, v.clade, v.core.kind).forEach((c, j) => {
     const sp = JSON.parse(JSON.stringify(v));
-    sp.parts[i] = Object.assign({}, c.p);
+    sp.coat = coat;
+    sp.parts.push(Object.assign({}, c.p));
     try {const b = compile(validate(sp).spec, 1); if (b && b.g) out.push(j); b.g.traverse(o => {const m = /** @type {import('three').Mesh} */ (o); if (m.geometry) m.geometry.dispose();});} catch (e) {}
   });
   if (CRT_CFG.ok.size > 64) CRT_CFG.ok.clear();
   CRT_CFG.ok.set(key, out);
   return out;
 }
-function crtCfgApply(i, c) {
-  const pv = lab.v.parts[i], q = PARTS[c.p.kind].params, Lc = crtGirth(lab.b && lab.b.F), k = c.from ? Lc / crtLOf(c.from) : 1, np = {kind: c.p.kind, style: c.style}, ks = paramsFor(c.p.kind, c.style);
+// a variant's numbers for this body: its lengths and places scaled from its species' girth to this one's
+function crtCfgPart(c) {
+  const q = PARTS[c.p.kind].params, k = c.from ? crtGirth(lab.b && lab.b.F) / crtLOf(c.from) : 1, np = {kind: c.p.kind, style: c.style};
   for (const key in c.p) {
     if (key === 'kind' || key === 'style') continue;
     const v = c.p[key], d = q[key];
     np[key] = typeof v === 'number' && d && (d.k === 'len' || d.k === 'z') ? +(v * k).toFixed(4) : JSON.parse(JSON.stringify(v));
   }
+  return np;
+}
+// part i takes variant c: its shape and size, its place kept
+function crtCfgApply(i, c) {
+  const pv = lab.v.parts[i], np = crtCfgPart(c), ks = paramsFor(c.p.kind, c.style);
   for (const key of ['x', 'y', 'z']) if (ks.indexOf(key) >= 0 && typeof pv[key] === 'number') np[key] = pv[key];
   labUndoPush();
   lab.spec.parts[i] = np;
   labBuild();
   labRender();
 }
-function crtCfgOpen(i, x, y) {CRT_CFG.i = i; CRT_CFG.x = x; CRT_CFG.y = y; crtRender();}
-function crtCfgClose() {if (CRT_CFG.i < 0) return; CRT_CFG.i = -1; crtRender();}
-function crtCfgHtml() {
-  const i = CRT_CFG.i, v = lab.v, p = v && v.parts[i];
-  if (i < 0 || !p) {CRT_CFG.i = -1; return '';}
-  const all = crtConfigs(p.kind, v.clade, v.core.kind), ok = crtCfgUsable(i), H = innerHeight || 800, n = ok.length + 1, cols = Math.min(5, n), w = cols * 60 + 24, h = Math.min(H * 0.6, Math.ceil(n / cols) * 60 + 24);
-  const left = 84, top = Math.max(12, Math.min(H - h - 90, CRT_CFG.y - h / 2)); // beside the parts' column, at the height it was opened: off the body
-  const body = hashStr(JSON.stringify(v)); // the pictures are of the part on this very body (a valve's eyes need its valves): the part alone drawn
-  const pic = (key, part) => {const sp = JSON.parse(JSON.stringify(v)); sp.parts[i] = part; return '<img data-key="' + crtEsc(key + '|' + body) + '" src="' + crtIconFor(key + '|' + body, sp, i) + '" draggable="false">';};
-  let h2 = '<div id="crt-cfg" style="left:' + Math.round(left) + 'px;top:' + Math.round(top) + 'px;width:' + w + 'px">';
-  h2 += '<div class="tile on" data-cfg="-1" title="as it is">' + pic('cur|' + v.clade + '|' + hashStr(JSON.stringify(p)), Object.assign({}, p)) + '</div>';
-  for (const j of ok) {const c = all[j]; if (CRT.icons.get('cfg|' + v.clade + '|' + p.kind + '|' + (c.from || '') + '|' + hashStr(JSON.stringify(c.p)) + '|' + body) === '') continue; h2 += '<div class="tile" data-cfg="' + j + '" title="' + crtEsc(c.from ? c.style + ': the ' + c.also.join(', the ') : c.style) + '">' + pic('cfg|' + v.clade + '|' + p.kind + '|' + (c.from || '') + '|' + hashStr(JSON.stringify(c.p)), Object.assign({}, c.p)) + '</div>';}
-  return h2 + '</div>';
+// a variant added to the body: a part of its own (the core's own turned on, CRT_ON_CORE), its numbers this body's; false when the body cannot take it
+function crtAddCfg(spec, c) {
+  if (stylesFor(c.p.kind, spec.clade, spec.core.kind).indexOf(c.style) < 0) {
+    if (!(CRT_ON_CORE[spec.core.kind] && CRT_ON_CORE[spec.core.kind][c.p.kind])) return false;
+    CRT_ON_CORE[spec.core.kind][c.p.kind](spec.core);
+    return true;
+  }
+  spec.parts.push(crtCfgPart(c));
+  return true;
+}
+// the part picked on the body (a click on it, v11.254): its tab opens, its variant is lit, a variant clicked becomes its shape; −1 none
+function crtSelect(i) {
+  if (i === CRT.sel && (i < 0 || (lab.v && lab.v.parts[i] && CRT.tab === lab.v.parts[i].kind))) return;
+  CRT.sel = i;
+  if (i >= 0 && lab.v && lab.v.parts[i]) CRT.tab = lab.v.parts[i].kind;
+  crtRender();
 }
 function crtRender() {
   if (!lab.player || !lab.v) return;
   const key = lab.v.clade + '|' + lab.v.core.kind + '|' + (typeof lab.v.coat === 'string' ? lab.v.coat : 'own');
   crtEl.innerHTML =
-    '<div id="crt-parts">' + crtPalette() + '</div>' +
+    '<div id="crt-parts">' + crtPanel() + '</div>' +
     '<div id="crt-top"><input id="crt-name" value="' + crtEsc(lab.spec.id || '') + '" spellcheck="false" maxlength="40"><div id="crt-bars">' + crtBars() + '</div>' + crtBudget() + '</div>' +
     '<div id="crt-tools">' + crtBtn('undo', 'undo (ctrl+z)') + crtBtn('redo', 'redo') + '<span class="gap"></span>' + crtBtn('turn', 'turn it', lab.spin) + crtBtn('swim', 'swim', lab.cruise) + crtBtn('act', 'the action (space)') + '<span class="gap"></span>' +
       (lab.conceive ? '' : crtBtn('new', 'start from another') + crtBtn('keep', 'keep it')) + crtBtn('done', lab.conceive ? 'lay the clutch' : 'done') + (lab.conceive ? crtBtn('close', 'decline: a copy of the parent') : '') + '</div>' +
-    '<div id="crt-coat">' + crtCoats() + '</div>' + crtPicker() + crtCfgHtml();
+    '<div id="crt-coat">' + crtCoats() + '</div>' + crtPicker();
+  const vs = crtEl.querySelector && crtEl.querySelector('#crt-vars');
+  if (vs && CRT.scroll[CRT.tab]) vs.scrollTop = CRT.scroll[CRT.tab]; // the panel drawn again (after every edit) where it was scrolled
   CRT.key = key;
 }
-// the parts of the overlay that follow the body without a rebuild of the palette (its pictures are dear): the bars, the budget, the name
+// the parts of the overlay that follow the body without a rebuild of the panel (its pictures are dear): the bars, the budget, the name
 function crtUpdate() {
   if (!lab.player || !lab.v) return;
   const key = lab.v.clade + '|' + lab.v.core.kind + '|' + (typeof lab.v.coat === 'string' ? lab.v.coat : 'own');
@@ -272,37 +312,45 @@ function crtUpdate() {
   const top = crtEl.querySelector('#crt-top'), old = top && top.querySelector('.budget');
   if (old) old.outerHTML = crtBudget();
 }
-// ---------- the hand: a part from the palette onto the body ----------
-// the tile's part onto a spec at fore–aft z: a part of its own, or the core's own turned on (CRT_ON_CORE); false when the body cannot take it
-function crtCan(spec, kind, style) {return stylesFor(kind, spec.clade, spec.core.kind).indexOf(style) >= 0 || !!(CRT_ON_CORE[spec.core.kind] && CRT_ON_CORE[spec.core.kind][kind]);}
-function crtAdd(spec, kind, style, z) {
-  if (!crtCan(spec, kind, style)) return false;
-  if (stylesFor(kind, spec.clade, spec.core.kind).indexOf(style) < 0) {
-    CRT_ON_CORE[spec.core.kind][kind](spec.core);
-    return true;
-  }
-  const part = {kind: kind, style: style};
-  if (paramsFor(kind, style).indexOf('z') >= 0 && isFinite(z)) part.z = +(+z).toFixed(3);
-  spec.parts.push(part);
-  return true;
+// ---------- the hand: a variant from the panel onto the body ----------
+// where the hand let go on the body: the skin under it, else the body's middle plane
+function crtDropAt(e) {
+  if (!LAB_RC) LAB_RC = new THREE.Raycaster();
+  const r = canvas.getBoundingClientRect();
+  LAB_RC.setFromCamera({x: ((e.clientX - r.left) / r.width) * 2 - 1, y: -(((e.clientY - r.top) / r.height) * 2 - 1)}, camera);
+  const hit = LAB_RC.intersectObject(lab.b.body, false)[0];
+  return hit ? lab.b.g.worldToLocal(hit.point.clone()) : labPlaneHit(e, V3(0, 0, 0));
 }
 function crtDrop(e) {
   const g = CRT.ghost;
   CRT.ghost = null;
   if (g && g.el && g.el.parentNode) g.el.parentNode.removeChild(g.el);
-  if (!g || !lab.b || mode !== 'lab') return;
+  CRT.dragged = !!g && g.moved > 4;
+  if (!g || !lab.b || mode !== 'lab' || !CRT.dragged) return;
   if (!labOnBody(e) && labPickPart(e) < 0) return; // dropped in the water: nothing
-  const p = labPlaneHit(e, V3(0, 0, 0));
-  if (!crtCan(lab.spec, g.kind, g.style)) return; // the eel's tail on the eel: nothing to add
+  const v = lab.v, c = crtConfigs(g.kind, v.clade, v.core.kind)[g.j], at = crtDropAt(e);
+  if (!c) return;
   labUndoPush();
-  crtAdd(lab.spec, g.kind, g.style, p.z);
+  const n = lab.spec.parts.length;
+  if (!crtAddCfg(lab.spec, c)) {LAB_SP.undo.pop(); return;}
+  // the new part put where it was let go (v11.254): by its own place's numbers (labPlaceKeys), which are where each part meets the body — an eye's
+  // middle, an arm crown's ring, a tail's root, a cone's open front (so a long cone runs back from the hand, as the ortho wears it); the rest of its
+  // place moved with them, and the seat holds it to the skin. Its numbers as built first, the defaults that place it filled.
+  const i = lab.spec.parts.length - 1;
+  if (i >= n) {
+    labBuild();
+    const pv = lab.v.parts[i], p = lab.spec.parts[i], K = pv ? labPlaceKeys(pv) : {z: [], y: []}, dz = K.z.length && typeof pv[K.z[0]] === 'number' ? at.z - pv[K.z[0]] : 0, dy = K.y.length && typeof pv[K.y[0]] === 'number' ? at.y - pv[K.y[0]] : 0;
+    for (const k of K.z) if (typeof pv[k] === 'number') p[k] = +(pv[k] + dz).toFixed(4);
+    for (const k of K.y) if (typeof pv[k] === 'number') p[k] = +(pv[k] + dy).toFixed(4);
+  }
   labBuild();
+  CRT.sel = i >= n ? i : -1;
   labRender();
 }
 crtEl.addEventListener('mousedown', e => {
   let t = /** @type {HTMLElement} */ (e.target);
-  while (t && t !== crtEl && !(t.dataset && (t.dataset.kind || t.dataset.crt || t.dataset.coat || t.dataset.load))) t = /** @type {HTMLElement} */ (t.parentNode);
-  if (!t || t === crtEl || !t.dataset.kind) return;
+  while (t && t !== crtEl && !(t.dataset && (t.dataset.v || t.dataset.crt || t.dataset.coat || t.dataset.load || t.dataset.tab))) t = /** @type {HTMLElement} */ (t.parentNode);
+  if (!t || t === crtEl || t.dataset.v === undefined) return;
   e.preventDefault();
   const im = document.createElement('img');
   const ti = /** @type {HTMLImageElement|null} */ (t.querySelector ? t.querySelector('img') : null);
@@ -310,24 +358,33 @@ crtEl.addEventListener('mousedown', e => {
   im.className = 'crt-ghost';
   im.style.left = e.clientX + 'px';
   im.style.top = e.clientY + 'px';
+  im.style.display = 'none'; // shown once the hand moves: a click is not a drag
   document.body.appendChild(im);
-  CRT.ghost = {kind: t.dataset.kind, style: t.dataset.style, el: im};
+  CRT.ghost = {kind: t.dataset.kind, j: +t.dataset.v, el: im, moved: 0};
 });
 addEventListener('mousemove', e => {
   if (!CRT.ghost) return;
+  CRT.ghost.moved += Math.abs(e.movementX || 0) + Math.abs(e.movementY || 0);
+  if (CRT.ghost.moved > 4) CRT.ghost.el.style.display = '';
   CRT.ghost.el.style.left = e.clientX + 'px';
   CRT.ghost.el.style.top = e.clientY + 'px';
 });
 addEventListener('mouseup', e => {if (CRT.ghost) crtDrop(e);});
 crtEl.addEventListener('click', e => {
   let t = /** @type {HTMLElement} */ (e.target);
-  while (t && t !== crtEl && !(t.dataset && (t.dataset.crt || t.dataset.coat || t.dataset.load || t.dataset.cfg))) t = /** @type {HTMLElement} */ (t.parentNode);
+  while (t && t !== crtEl && !(t.dataset && (t.dataset.crt || t.dataset.coat || t.dataset.load || t.dataset.v || t.dataset.tab))) t = /** @type {HTMLElement} */ (t.parentNode);
   if (!t || t === crtEl) return;
-  if (t.dataset.cfg) { // a config taken (v11.253): the part's own picture ("as it is") closes the list
-    const j = +t.dataset.cfg, i = CRT_CFG.i, v = lab.v;
-    if (j < 0 || i < 0 || !v || !v.parts[i]) {crtCfgClose(); return;}
-    const c = crtConfigs(v.parts[i].kind, v.clade, v.core.kind)[j];
-    if (c) crtCfgApply(i, c);
+  if (t.dataset.tab) {CRT.tab = t.dataset.tab; crtRender(); return;}
+  if (t.dataset.v !== undefined) { // a variant clicked, not dragged: the part picked takes its shape; with none of that kind picked, it is added where it sits on its species
+    if (CRT.dragged) {CRT.dragged = false; return;}
+    const v = lab.v, c = crtConfigs(t.dataset.kind, v.clade, v.core.kind)[+t.dataset.v];
+    if (!c) return;
+    if (CRT.sel >= 0 && v.parts[CRT.sel] && v.parts[CRT.sel].kind === c.p.kind) {crtCfgApply(CRT.sel, c); return;}
+    labUndoPush();
+    if (!crtAddCfg(lab.spec, c)) {LAB_SP.undo.pop(); return;}
+    CRT.sel = lab.spec.parts.length > v.parts.length ? lab.spec.parts.length - 1 : -1;
+    labBuild();
+    labRender();
     return;
   }
   const a = t.dataset.crt;
@@ -356,6 +413,7 @@ crtEl.addEventListener('input', e => {
   const t = /** @type {HTMLInputElement} */ (e.target);
   if (t && t.id === 'crt-name') {lab.spec.id = t.value; if (lab.v) lab.v.id = t.value;}
 });
+crtEl.addEventListener('scroll', e => {const t = /** @type {HTMLElement} */ (e.target); if (t && t.id === 'crt-vars') CRT.scroll[CRT.tab] = t.scrollTop;}, true);
 crtEl.addEventListener('keydown', e => {e.stopPropagation();});
-addEventListener('keydown', e => {if (e.key === 'Escape' && CRT_CFG.i >= 0 && mode === 'lab') {crtCfgClose(); e.stopPropagation();}}, true); // Esc closes a part's configs first
+addEventListener('keydown', e => {if (e.key === 'Escape' && CRT.sel >= 0 && mode === 'lab') {crtSelect(-1); e.stopPropagation();}}, true); // Esc lets go of the part picked first
 crtEl.addEventListener('wheel', e => {e.stopPropagation();}, {passive: true});

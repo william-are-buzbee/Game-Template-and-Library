@@ -12735,3 +12735,61 @@ and on a second run (N=5) ×0.89 / ×1.30 / ×1.23: the column's noise (v11.250'
 1. Whether the configs read as what they are at 48 px (the hingeshells' eyes: seventeen dark pictures).
 2. Configs the player makes (a part kept as shaped, offered with the rest), and across clades — wanted?
 3. Whether the plumb → finback trouble was the conception's grid (now the parent's clade only).
+
+## v11.254 — the parts in tabs, and every part moves (29 Nov 2026)
+
+The person (29 Nov 2026), with a picture of Spore's creature editor: *"there are tabs for the types of parts, then the variants below. That way you
+don't have to click."* And: *"When placing parts like a shell, right now it's extremely buggy and I basically can't put it anywhere. I should be able
+to add a large cone to whatever ringmouth I'm building. Right now it feels stuck when trying to drag it anywhere."* CREATOR.md Twelfth round.
+
+**The panel** (creator.js `crtPanel`, `crtTab`, `crtVarImg`, `crtUsable`, `crtAddCfg`, `crtSelect`, `CRT.tab`/`sel`/`scroll`; shell.html `#crt-tabs`,
+`#crt-vars`). The 72 px column of one tile a kind is a 300 px panel: tabs along its top, one a kind the clade has (the same for every body of a clade,
+each its standard style's picture), and the open tab's variants under them, four to a row — v11.253's configs, always in view: each shape the
+clade's species wear (sizes aside), then each style none wears. One that does not build on this body is dimmed (`crtUsable`: each tried added to
+the body in the clade's filled coat, once a make-up — core and parts' kinds and styles, not their numbers, so a drag tries nothing). Each is
+pictured as the part alone on the species that wears it (`v|id|k`, drawn once a session; v11.253 drew each again on the open body after every edit),
+one with no mesh of its own (the hose's eyes, drawn into its valves) as that species whole.
+- dragged onto the body, a variant is added, its numbers scaled to this body by the girths (`crtCfgPart`), put where it was let go by its own place
+  (below) — an eye's middle, a crown's ring, a tail's root, a cone's open front, so a long cone runs back from the hand as the ortho wears it — and
+  picked;
+- clicked, it gives the part picked its shape, the place kept (`crtCfgApply`); with none of that kind picked, it is added where its species wears it;
+- a click on a part on the body picks it: its tab opens, its variant lit; a part dragged is picked too. Delete takes the part picked out (one the
+  clade must have stays), Esc lets go of it. v11.253's list beside the column (`crtCfgHtml`, `#crt-cfg`) is gone into the panel; `crtAdd`/`crtCan`
+  with it.
+
+**Every part moves** (lab.js `labPlaceKeys`, `labPartAt`, `labPartMove`). The hand moved a part's `z` and `y` and nothing else, and a part's place is
+often other numbers: a coiled shell's `cz` and `cy`, the cone's `z0`, the chevrons', valves' and flaps' `z0`–`z1`, the plates' and spines' `z0`, the
+tailplates' `sz`/`pz`, the crawling, raised and hanging crowns' `y0`, the collar's `y0`. All of those stood still under the hand: the shell's
+"stuck". A part's place is now its style's own: fore–aft `z`, or else every number of kind `z` (moved together); up `y`, or else `cy` or `y0` (a
+snapped part's up is still the surface's).
+
+**The cone has a height** (creatures_spec.js `PARTS.shell` `y`, label "y (up)", bands −0.5…1, extreme −3…3, default 0): on the ortho's axis it
+always was; on a soft-arm it can be dragged up onto the back. Default 0: every body wearing one builds to the bit (`test/registry.js`, `test/spine.js`).
+
+**A shell on any ringmouth.** It always built in the lab (labBuild fills a coat that lacks a shell's colours from the clade's), but v11.253's check of
+what builds compiled without the fill, so it would have offered no shell on a soft-arm. `crtUsable` fills it: every shell offered on every ringmouth
+core that takes one.
+
+**Tests:** `test/creator.js`: the tabs (one a kind, the same through each clade, each standard dropped and built); on six bodies every part picked —
+its tab open, the panel offering its usable variants and showing all, its own lit, no word — its last variant taken and undone to the very spec, let
+go; every usable variant of every kind added to each of the six and built (258); every ringmouth that takes a shell offered all six; every placed part
+of eight bodies dragged 0.3 up and 0.4 back by its own place's numbers and built (40). The full suite, `node test/types.js` (the baseline held).
+
+**Seen** (headless Chromium, the menu's creator, 1600×900 and 900×600): the soft-arm, the shell tab, the ortho's cone dragged from the panel onto
+the mantle — it wraps the mantle as the ortho's does, its variant lit — then taken by its rim and dragged up and forward onto the back (`z0` 0.23 → 1.73,
+`y` 0.23 → 0.85); the sickle's ten tabs in two rows, its 17 eyes, the comb's stalks dropped and dragged onto the back; the soft-arm's eyes clicked,
+the cluster clicked in the panel and taken; Esc. No page error. The tabs' pictures of the eyes and the mouth read as dots and a dark shape at 36 px.
+
+**What it cost:** nothing that runs a frame changed but the creator's own clicks; creatures_spec.js gained the cone's `y` (a build reads it once).
+`node test/perf.js` against main: what a frame asks of the GPU the same at every place, every count; every body the same to the bit, built and posed;
+the simulation the same to the bit; the pictures the same pixel for pixel; every kind's build ×1.00, a cell ×1.00–×1.02; the creatures' frame ×0.86
+(node) and ×0.99 (Chromium). The CPU's side of drawing (renderFrame, untouched) read ×0.64 / ×0.67 / ×1.20 at the forest, shore and canopy, and a second run (N=5) ×1.24 / ×1.58 / ×1.22: the
+column's noise on code the change does not touch (v11.253 read ×1.56 / ×1.32 / ×1.33 then ×0.89 / ×1.30 / ×1.23 on unchanged code).
+In the creator: the variants' check (`crtUsable`) is one build a variant, once a body's make-up — 2–45 ms a tab on the soft-arm, 2–71 ms on the sickle
+(the eyes' 17) in headless Chromium's CPU — paid when a tab opens or a part is added or taken out, never during a drag.
+
+**Unseen, ask in this order:**
+1. The panel: its size, and whether the variants read at 64 px.
+2. The cone on a soft-arm: dropped, it wraps the mantle like the ortho's (9 m on a 3 m body: the ortho's proportion); the wheel sizes it.
+3. A click on a variant with nothing picked adds it where its species wears it — or should a click only ever reshape?
+4. At a narrow window the panel covers the body's left: move the camera off it?

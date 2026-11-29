@@ -2170,7 +2170,7 @@ const PARTS = {
   shell: {
     reg:{
       coil:{clades:['ringmouths'],params:['n','R0','R1','cy','cz','k','carry','spines']},
-      cone:{clades:['ringmouths'],params:['L','z0','r0','segs','turns']}
+      cone:{clades:['ringmouths'],params:['L','z0','y','r0','segs','turns']}
     },
     cost: 5,
     params: {
@@ -2187,7 +2187,8 @@ const PARTS = {
       z0: {label: 'first z', k: 'z', b: [1, 5], x: [-4, 8], d: 3.4},
       r0: {label: 'front radius', k: 'len', b: [0.3, 1], x: [0.1, 2], d: 0.62},
       segs: {label: 'segments', k: 'n', b: [5, 9], x: [3, 14], d: 7},
-      turns: {label: 'helix turns', k: 'k', b: [2, 5], x: [0, 12], d: 3.5}
+      turns: {label: 'helix turns', k: 'k', b: [2, 5], x: [0, 12], d: 3.5},
+      y: {label: 'y (up)', k: 'len', b: [-0.5, 1], x: [-3, 3], d: 0} // the cone's height off the body's axis (v11.254: on the ortho's axis it was; on another body it is dragged up onto the back)
     },
     build: (ctx, p) => {
       const pal = ctx.pal,
@@ -2224,14 +2225,14 @@ const PARTS = {
         z -= dz;
         r = r2;
       }
-      ctx.P.push(part(helix(merge(C), pal.shell, pal.band, p.z0 - p.L - 0.1, p.z0 + 0.1, p.turns), 0, 0, 0, [1, 1, 1]));
+      ctx.P.push(part(helix(merge(C), pal.shell, pal.band, p.z0 - p.L - 0.1, p.z0 + 0.1, p.turns), 0, p.y, 0, [1, 1, 1]));
       return {
         mass: ((Math.PI * p.r0 * p.r0 * p.L) / 3) * 0.6 * GRAMMAR.ringmouths.shell,
         area: 0,
         chambered: true,
         streamline: 0.6,
         extent: [p.z0 - p.L, p.z0],
-        hit: [{a: [0, 0, p.z0 - p.L], b: [0, 0, p.z0], r: p.r0 * 0.8}]
+        hit: [{a: [0, p.y, p.z0 - p.L], b: [0, p.y, p.z0], r: p.r0 * 0.8}]
       };
     }
   },
