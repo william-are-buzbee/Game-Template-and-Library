@@ -4,12 +4,19 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
-**v11.253 (29 Nov 2026): a part's configs, the stage at noon** (creator.js `crtConfigs`, `crtCfgApply`, `crtCfgHtml`; lab.js the click, `labClock`;
-shell.html `#crt-cfg`; test/creator.js; CREATOR.md Eleventh round). The person: *"create the dropdown menu for each part when you click on it."* A
-click on a part opens its configs as pictures beside the column: the shapes the clade's species wear (sizes aside — they are the wheel's), then the
-styles none wears; a picture takes the part over, scaled to this body, its place kept, undoable. The stage is lit at noon whatever the world's hour.
-At conception the grid offers the parent's clade only. **Ask:** the configs at 48 px; configs the player makes; whether the plumb → finback trouble
-was the conception's grid.
+**v11.254 (29 Nov 2026): the parts in tabs, and every part moves** (creator.js `crtPanel`, `crtUsable`, `crtSelect`, `crtDrop`; lab.js
+`labPlaceKeys`; the cone's `y`; shell.html; test/creator.js; CREATOR.md Twelfth round). The person, with Spore's editor: *"tabs for the types of parts,
+then the variants below"*, and the shell *"feels stuck when trying to drag it anywhere."* The column is a panel: a tab a kind, every variant of the open
+kind under it, dragged on to add (put by its own attach point), clicked to reshape the part picked; a click on a part picks it and opens its tab
+(v11.253's list beside the column is gone into it); Delete removes the part picked. The drag moved only `z` and `y`, and a shell's place is `cz`/`cy`
+or `z0` — now a part moves by its style's own place numbers, and the cone has a height. **Ask:** the panel's size; a shell on the soft-arm; whether a
+narrow window wants the camera moved off the panel.
+
+**v11.253 (29 Nov 2026): a part's configs, the stage at noon** (creator.js `crtConfigs`, `crtCfgApply`; lab.js `labClock`; test/creator.js;
+CREATOR.md Eleventh round). The person: *"create the dropdown menu for each part when you click on it."* A part's configs: the shapes the clade's
+species wear (sizes aside — they are the wheel's), then the styles none wears; one takes the part over, scaled to this body, its place kept, undoable
+(v11.254 put them in the panel). The stage is lit at noon whatever the world's hour. At conception the grid offers the parent's clade only.
+**Ask:** configs the player makes; whether the plumb → finback trouble was the conception's grid.
 
 **v11.252 (29 Nov 2026): the creator's hand, its breath and its stage** (lab.js `labFar`, `LAB_STAGE`; creatures_spec.js compile's split;
 test/creator.js; CREATOR.md Tenth round; CHANGELOG). The person, after playing v11.251: a part dragged off the body now goes only when pulled well
@@ -31,13 +38,6 @@ clade's standard style, drawn on the clade's blank — the finback, the ridge an
 own on). Configs per part are later. `node test/gaps.js` lists the parts that float off their bodies for the clarity pass (36 of 228 by 1% or more;
 the veil's skirt, the crusher's tail, the flicker's eye stalks worst). **Next:** clarity — parts anchored to the skin. **v11.250.1:** the person's answers — every part,
 species and coat free in the creator (`LAB_GATE` off); the standard styles stand until a play-test; configs per part later, a click on a placed part.
-
-**v11.249 (27 Nov 2026): the ear's instruments — the audio overhaul's first step** (src/audio.js `auGraph`; src/bench.js `bnGraph`, `bnBed`, `bnMix`;
-test/sound.js, test/sound.json; test/spectro.js LUFS; listen.html; pages.yml; AUDIO.md "The overhaul", "The ear's instruments"). Every sound rendered
-headless and offline — one-shots, beds, the whole mix at eight places — measured (LUFS) and held in CI (`npm run smoke`); on every preview
-`listen.html` plays each sound that differs from main's blind, and copies the verdicts as a comment. Nothing heard changed. The person's answers:
-headphones, creature voices in scope, music theirs, a blind pass per audio PR, the network opened later. First finding: the mix is quiet (−30 to
-−41 LUFS) and below 2 kHz everywhere. **Next:** phase 2, the engine (AUDIO.md). **Ask:** the mixes on the preview's listen.html; CI's 7–10 minutes.
 
 ## Open
 

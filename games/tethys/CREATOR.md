@@ -460,6 +460,35 @@ Built (creator.js `crtConfigs`, `crtCfgUsable`, `crtCfgApply`, `crtCfgHtml`; lab
 
 Next, if wanted: configs the player makes (keep a part as you shaped it, offered with the rest), and configs across clades (the person's call).
 
+## Twelfth round (29 Nov 2026, v11.254): the parts in tabs, and every part moves
+
+The person, 29 Nov 2026, with a picture of Spore's creature editor: *"there are tabs for the types of parts, then the variants below. That way you
+don't have to click."* And: *"When placing parts like a shell, right now it's extremely buggy and I basically can't put it anywhere. I should be
+able to add a large cone to whatever ringmouth I'm building. Right now it feels stuck when trying to drag it anywhere."*
+
+Built (creator.js `crtPanel`, `crtTab`, `crtUsable`, `crtAddCfg`, `crtSelect`, `crtDrop`; lab.js `labPlaceKeys`, `labPartAt`, `labPartMove`;
+creatures_spec.js the cone's `y`; shell.html `#crt-tabs`, `#crt-vars`):
+- **The panel.** The column of one tile a kind became a panel on the left: a row of tabs, one a kind the clade has (the same for every body of the
+  clade, each its standard style's picture), and under the open tab every variant of that kind — the Eleventh round's configs, now always in view:
+  each shape the clade's species wear (sizes aside), then each style none wears. A variant that does not build on this body (eyes made for valves on
+  a body with none) is dimmed. Each is pictured as the part alone on the species that wears it (cached for the session; v11.253 drew each again on the
+  open body after every edit); one with no mesh of its own (the hose's eyes, drawn into its valves) as its species whole.
+- **The hand.** A variant dragged onto the body is added there, its numbers scaled to this body by the girths, put by its own place where it was let
+  go — an eye's middle, an arm crown's ring, a tail's root, a cone's open front, so a long cone runs back from the hand as the ortho wears it — and
+  then picked. A variant clicked gives the part picked its shape (its place kept), or with none of that kind picked is added where its species wears
+  it. A click on a part on the body picks it: its tab opens and its variant is lit. Delete takes the part picked out, as dragging it off does; Esc lets
+  go of it. v11.253's list beside the column is gone into the panel.
+- **Every part moves.** The drag moved a part's `z` and `y` only, and many parts keep their place in other numbers: a coiled shell's `cz` and `cy`, the
+  cone's `z0` (and no height at all), the chevrons' and the valves' `z0`–`z1`, the plates' and the spines' `z0`, the crawling and hanging crowns'
+  `y0`. Those stood still under the hand — the shell's "stuck". `labPlaceKeys` reads a part's place from its style: fore–aft `z`, or else every number
+  that is a place along the body (moved together); up `y`, or else `cy` or `y0`. The cone has a height of its own now (`y`, default 0: every body
+  wearing one builds to the bit), so it can sit on a soft-arm's back.
+- **A shell on any ringmouth.** It always built (the lab fills a coat that lacks a shell's colours from the clade's); v11.253's check of what builds
+  did not fill it, so it would have offered no shell on the soft-arm. Every shell variant is offered on every ringmouth core that takes one.
+
+Not built: the panel does not move the camera (at a narrow window it covers the body's left); a part is not turned (Spore's rotate); the variant on
+its way is a picture, not the part on the body; the part picked is not marked on the body (its tab and variant are).
+
 ## The ganglion (21 Sep 2026) — a design note for later, the person's
 
 Abilities are to come from a **universal ganglion model**: a neuron cluster that drives a motor cortex, which contracts muscles — or communicates —

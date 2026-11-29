@@ -2146,6 +2146,11 @@ far LOD), `setLOD`, steering, one `updateX` per role, `updateCreatures()`.
   v11.253 (CREATOR.md Eleventh round): a click on a part opens its configs (`crtConfigs`: the clade's species' shapes of the kind on the core, one a
   shape bar lengths and place, then the unworn styles; `crtCfgUsable`: those that build on this body), a picture taking it over (`crtCfgApply`: style
   and numbers, lengths × this body's girth over the source's, `crtGirth`; x, y, z kept); the stage lit at the day's noon (`labClock` after the steps).
+  v11.254 (CREATOR.md Twelfth round): the column became a panel — tabs by kind (`crtTab`), the open kind's variants under them (`crtPanel`:
+  `crtConfigs`, those that build here `crtUsable`, tried once a body's make-up in the clade's filled coat), each pictured on its species (`v|id|k`);
+  a variant dragged on is added at the hand by its own place (`crtDrop`, `crtAddCfg`), clicked it reshapes the part picked (`crtSelect`, `CRT.sel`).
+  A part's place is its style's own numbers (lab.js `labPlaceKeys`: `z` or every `k:'z'` number; `y`, `cy` or `y0`): a shell, a row, a crawling
+  crown moved under the hand for the first time. The cone shell has a `y` (0).
 - **Roles:** hunter (chases prey; `strike {tell, dur, speed, range}` for one that cocks and lunges — the tell slows it, turns it to
   the prey and drives `st.tell`, then a burst at `speed` with `st.strike` on and one bite within `reach`; `burst {on, off}`
   for burst-and-coast: speed and accel on a duty cycle, full for `on` s then a third for `off` s, in the chase and the wander

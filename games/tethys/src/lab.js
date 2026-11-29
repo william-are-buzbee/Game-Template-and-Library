@@ -475,7 +475,7 @@ function labLoad(spec) {
     labMsg('a child never changes clade');
     return;
   }
-  CRT_CFG.i = -1; // another body: no part's configs open
+  CRT.sel = -1; // another body: no part picked
   lab.spec = labClone(spec);
   if (!lab.spec.core.beat) lab.spec.core.beat = [1.5, 0.9];
   lab.pend = true;
@@ -913,11 +913,18 @@ function labFar(e) {
   return e.clientX < x0 - m || e.clientX > x1 + m || e.clientY < y0 - m || e.clientY > y1 + m;
 }
 // a part's numbers as the build read them (lab.v: defaults filled), written into the working spec
-function labPartGet(i, k) {const p = lab.v.parts[i]; return p ? p[k] : undefined;}
+// where a part sits, in its own numbers (v11.254): fore–aft its z, or else every number of it that is a place along the body (a coiled shell's cz, a
+// cone's z0, a row's z0 and z1: moved together); up its y, or else cy or y0. Only z and y were moved before, so a shell, a row of plates or a
+// crawling crown stood still under the hand (the person, 29 Nov 2026: "it feels stuck when trying to drag it anywhere")
+function labPlaceKeys(pv) {
+  const ks = paramsFor(pv.kind, pv.style), q = PARTS[pv.kind].params;
+  return {z: ks.indexOf('z') >= 0 ? ['z'] : ks.filter(k => q[k] && q[k].k === 'z'), y: pv.snap && labHidden(pv, 'y') ? [] : ['y', 'cy', 'y0'].filter(k => ks.indexOf(k) >= 0).slice(0, 1)};
+}
+function labPartAt(i) {const pv = lab.v.parts[i], at = {}; if (!pv) return at; const K = labPlaceKeys(pv); for (const k of K.z.concat(K.y)) if (typeof pv[k] === 'number') at[k] = pv[k]; return at;} // its place as the build read it (lab.v: defaults filled)
 function labPartMove(i, dy, dz) {
-  const d = LAB_SP.drag, p = lab.spec.parts[i], pv = lab.v.parts[i], ks = paramsFor(pv.kind, pv.style);
-  if (ks.indexOf('z') >= 0 && typeof d.z0 === 'number') p.z = d.z0 + dz;
-  if (ks.indexOf('y') >= 0 && typeof d.y0 === 'number' && !(pv.snap && labHidden(pv, 'y'))) p.y = d.y0 + dy;
+  const d = LAB_SP.drag, p = lab.spec.parts[i], K = labPlaceKeys(lab.v.parts[i]);
+  for (const k of K.z) if (typeof d.at[k] === 'number') p[k] = +(d.at[k] + dz).toFixed(4);
+  for (const k of K.y) if (typeof d.at[k] === 'number') p[k] = +(d.at[k] + dy).toFixed(4);
 }
 function labPartSize(i, k) {
   const pv = lab.v.parts[i], ks = paramsFor(pv.kind, pv.style);
@@ -1133,6 +1140,14 @@ addEventListener('keydown', e => {
     labUndoPush();
     if (spineDel(lab.spec, LAB_SP.hov)) {LAB_SP.hov = -1; labBuild(); labRender();}
     else LAB_SP.undo.pop();
+  } else if ((e.code === 'Delete' || e.code === 'Backspace') && lab.player && CRT.sel >= 0 && lab.v.parts[CRT.sel] && !labIsReq(lab.v.parts[CRT.sel], GRAMMAR[lab.v.clade], CORES[lab.v.core.kind])) { // the part picked taken out (v11.254), as dragging it off does
+    e.preventDefault();
+    labUndoPush();
+    lab.spec.parts.splice(CRT.sel, 1);
+    CRT.sel = -1;
+    LAB_SP.part = -1;
+    labBuild();
+    labRender();
   }
 });
 // a double-click on the body puts a knot in where it was clicked; on a knot, takes it out (v11.246)
@@ -1155,18 +1170,18 @@ canvas.addEventListener('dblclick', e => {
 });
 canvas.addEventListener('mousedown', e => {
   if (mode !== 'lab' || e.button !== 0) return;
-  if (CRT_CFG.i >= 0 && !(LAB_SP.part >= 0)) crtCfgClose(); // a click on the water or a knot closes a part's configs (v11.253)
+  if (CRT.sel >= 0 && !(LAB_SP.part >= 0)) crtSelect(-1); // a click on the water or a knot lets go of the part picked (v11.254)
   if (lab.b && LAB_SP.hov >= 0 && LAB_SP.H && LAB_SP.H[LAB_SP.hov]) { // a knot taken up (v11.246)
     const h = LAB_SP.H[LAB_SP.hov], q = labHandleAt(h);
-    if (h.move) {labUndoPush(); LAB_SP.drag = {kind: 'knot', i: LAB_SP.hov, off: q.clone().sub(labPlaneHit(e, q)), gone: false, moved: 0, p0: null, y0: 0, z0: 0};}
-    else LAB_SP.drag = {kind: 'none', i: LAB_SP.hov, off: null, gone: false, moved: 0, p0: null, y0: 0, z0: 0};
+    if (h.move) {labUndoPush(); LAB_SP.drag = {kind: 'knot', i: LAB_SP.hov, off: q.clone().sub(labPlaneHit(e, q)), gone: false, moved: 0, p0: null, at: null};}
+    else LAB_SP.drag = {kind: 'none', i: LAB_SP.hov, off: null, gone: false, moved: 0, p0: null, at: null};
     canvas.style.cursor = 'grabbing';
     return;
   }
   if (lab.b && LAB_SP.part >= 0 && lab.v.parts[LAB_SP.part]) { // a part taken up
-    const i = LAB_SP.part, pv = lab.v.parts[i], q = V3(0, isFinite(pv.y) ? pv.y : 0, isFinite(pv.z) ? pv.z : 0);
+    const i = LAB_SP.part, pv = lab.v.parts[i], K = labPlaceKeys(pv), at = labPartAt(i), q = V3(0, K.y.length && isFinite(at[K.y[0]]) ? at[K.y[0]] : 0, K.z.length && isFinite(at[K.z[0]]) ? at[K.z[0]] : 0);
     labUndoPush();
-    LAB_SP.drag = {kind: 'part', i: i, off: null, gone: false, moved: 0, p0: labPlaneHit(e, q), y0: labPartGet(i, 'y'), z0: labPartGet(i, 'z')};
+    LAB_SP.drag = {kind: 'part', i: i, off: null, gone: false, moved: 0, p0: labPlaneHit(e, q), at: at};
     canvas.style.cursor = 'grabbing';
     return;
   }
@@ -1217,7 +1232,7 @@ addEventListener('mouseup', e => {
     LAB_SP.drag = null;
     if (D.kind === 'part' && D.gone) { // let go well clear of the body: the part is taken out (v11.248; v11.252 the distance, labFar)
       lab.spec.parts.splice(D.i, 1);
-      CRT_CFG.i = -1;
+      CRT.sel = -1;
       LAB_SP.part = -1;
       lab.hi = -1;
       lab.open = {};
@@ -1226,8 +1241,8 @@ addEventListener('mouseup', e => {
       labRender();
       return;
     }
-    if (D.kind !== 'none' && D.moved < 3) {LAB_SP.undo.pop(); if (D.kind === 'part' && lab.player) crtCfgOpen(D.i, e.clientX, e.clientY);} // a click on a part, not a drag: its configs (v11.253, the creator)
-    else if (D.kind !== 'none') labRenderSoon();
+    if (D.kind !== 'none' && D.moved < 3) {LAB_SP.undo.pop(); if (D.kind === 'part' && lab.player) crtSelect(D.i);} // a click on a part, not a drag: picked, its tab open (v11.254; v11.253 its configs beside the column)
+    else if (D.kind !== 'none') {labRenderSoon(); if (D.kind === 'part' && lab.player && lab.v.parts[D.i]) {CRT.sel = D.i; CRT.tab = lab.v.parts[D.i].kind;}} // a part dragged is the part picked
     canvas.style.cursor = LAB_SP.hov >= 0 || LAB_SP.part >= 0 ? 'grab' : '';
     labSpineDraw();
     return;
