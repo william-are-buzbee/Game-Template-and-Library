@@ -206,4 +206,7 @@ which found four repositories sharing no code, copying it instead (the same rand
     time in the same runner, and Tethys's parts went to eight. On 28 Nov 2026 the part with `test/horizon_page.js` lost its machine
     twice running on main (a shutdown signal mid-run; then no log at all after 55 minutes), every other part green: a run may be marked
     to go alone (`'alone'` in browsers.js's list: a part of its own), horizon_page is, and while each run goes the machine's free memory
-    and load are printed every 15 s, so the next loss says whether memory went first.
+    and load are printed every 15 s, so the next loss says whether memory went first. It went a third time on 29 Nov 2026 (after #230), alone
+    on its machine, still running at 25 minutes with no log written, green on its pull request in 6: a run is now killed — its process group,
+    the browser with it — when it runs past three times its seconds (at least 300) or leaves the machine under 1 GB (or 8%) free, and run once
+    more; a second kill fails it, and the log says which.

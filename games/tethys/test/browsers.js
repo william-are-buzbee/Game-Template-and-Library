@@ -9,7 +9,8 @@
 // Every run in the part runs even when one fails; exit 1 if any did.
 // test/horizon_page.js runs on a machine of its own (28 Nov 2026): twice in a row on main its part's machine was lost under it (once "the runner
 // has received a shutdown signal" mid-run, once no log at all after 55 minutes), the other parts green. While each run goes the machine's free
-// memory and load are printed every 15 s, and the least free beside its result, so the next loss says whether memory went first.
+// memory and load are printed every 15 s, and the least free beside its result, so the next loss says whether memory went first. A run that
+// hangs is killed and run once more (below).
 'use strict';
 const {spawn}=require('child_process'),path=require('path');
 const {PLACES}=require('./benchpage.js');
@@ -32,13 +33,27 @@ if(SH){const n=+SH[2],load=new Array(n).fill(0),part=new Map(),alone=RUNS.filter
 const name=r=>r[0].join(' ')+(r[1].ONLY?' (ONLY='+r[1].ONLY+(r[1].PLACES?' PLACES='+r[1].PLACES:'')+')':'');
 console.log('browser tests'+(SH?' (part '+SH[1]+' of '+SH[2]+', SHARD)':'')+': '+mine.map(name).join('; '));
 if(process.env.DRY){console.log('  (DRY: the list only; ~'+mine.reduce((a,r)=>a+r[2],0)+' s on CI)');process.exit(0);}
+// A run that hangs (28–29 Nov 2026: horizon_page three times on main, its part's machine lost under it or still running at 55 minutes, green on
+// every re-run and every pull request) is killed — its whole process group, the browser too — at LIMIT× its seconds (at least LIMIT_MIN), and run
+// once more; a second hang fails it. A run that fails outright is not run again.
 const os=require('os'),GB=b=>(b/1073741824).toFixed(1);
+const LIMIT=3,LIMIT_MIN=300,LIMIT_S=+(process.env.LIMIT_S||0); // LIMIT_S: every run's limit in seconds, to try the kill
+// And one that leaves the machine less than MEM_FLOOR of its memory (1 GB, or 8% if more) is killed the same way and run once more: the machine
+// is kept alive, and its log says what the memory was (a machine that runs out goes silent: twice its log was never written).
+const MEM_FLOOR=process.env.MEM_FLOOR_GB?+process.env.MEM_FLOOR_GB*1073741824:Math.max(1073741824,0.08*os.totalmem()); // MEM_FLOOR_GB: another floor, to try it
+const runOnce=(r,limit)=>new Promise(res=>{let done=false;
+  const c=spawn(process.execPath,r[0],{cwd:ROOT,stdio:'inherit',detached:true,env:Object.assign({},process.env,{SHARD:''},r[1])}); // SHARD is this runner's: the scripts below never see it
+  const stop=(why,msg)=>{if(done)return;done=true;clearTimeout(kill);clearInterval(mem);console.log('  [machine] '+name(r)+': '+msg+', killed');try{process.kill(-c.pid,'SIGKILL');}catch(e){try{c.kill('SIGKILL');}catch(e2){}}res(why);};
+  const kill=setTimeout(()=>stop('hung','no end after '+limit+' s'),limit*1000);
+  const mem=setInterval(()=>{const f=os.freemem();if(f<MEM_FLOOR)stop('starved','free memory '+GB(f)+' of '+GB(os.totalmem())+' GB');},2000);
+  c.on('exit',code=>{if(done)return;done=true;clearTimeout(kill);clearInterval(mem);res(code);});c.on('error',()=>{if(done)return;done=true;clearTimeout(kill);clearInterval(mem);res(1);});});
 const failed=[],t0=Date.now();
 (async()=>{
-  for(const r of mine){const t=Date.now();let least=os.freemem();
+  for(const r of mine){const t=Date.now(),limit=LIMIT_S||Math.max(LIMIT_MIN,Math.round(LIMIT*r[2]));let least=os.freemem();
     const watch=setInterval(()=>{const f=os.freemem();least=Math.min(least,f);console.log('  [machine] '+Math.round((Date.now()-t)/1000)+' s: '+GB(f)+' of '+GB(os.totalmem())+' GB free, load '+os.loadavg()[0].toFixed(1)+' on '+os.cpus().length+' cores');},15000);
-    const status=await new Promise(res=>{const c=spawn(process.execPath,r[0],{cwd:ROOT,stdio:'inherit',env:Object.assign({},process.env,{SHARD:''},r[1])});c.on('exit',code=>res(code));c.on('error',()=>res(1));}); // SHARD is this runner's: the scripts below never see it
+    let status=await runOnce(r,limit);
+    if(status==='hung'||status==='starved'){const first=status;console.log('  [machine] '+name(r)+': once more');status=await runOnce(r,limit);if(typeof status==='string')status=first+', then '+status;}
     clearInterval(watch);least=Math.min(least,os.freemem());
-    const s=Math.round((Date.now()-t)/1000);console.log((status===0?'ok':'FAILED')+'  '+s+' s  '+name(r)+'  (free memory at least '+GB(least)+' GB)');if(status!==0)failed.push(name(r));}
+    const s=Math.round((Date.now()-t)/1000);console.log((status===0?'ok':'FAILED'+(typeof status==='string'?' ('+status+')':''))+'  '+s+' s  '+name(r)+'  (free memory at least '+GB(least)+' GB)');if(status!==0)failed.push(name(r));}
   console.log('\n'+(failed.length?'BROWSER TESTS FAILED: '+failed.join('; '):'browser tests: all ok')+' ('+Math.round((Date.now()-t0)/1000)+' s)');
   process.exit(failed.length?1:0);})();
