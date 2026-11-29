@@ -4,6 +4,13 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.253 (29 Nov 2026): a part's configs, the stage at noon** (creator.js `crtConfigs`, `crtCfgApply`, `crtCfgHtml`; lab.js the click, `labClock`;
+shell.html `#crt-cfg`; test/creator.js; CREATOR.md Eleventh round). The person: *"create the dropdown menu for each part when you click on it."* A
+click on a part opens its configs as pictures beside the column: the shapes the clade's species wear (sizes aside — they are the wheel's), then the
+styles none wears; a picture takes the part over, scaled to this body, its place kept, undoable. The stage is lit at noon whatever the world's hour.
+At conception the grid offers the parent's clade only. **Ask:** the configs at 48 px; configs the player makes; whether the plumb → finback trouble
+was the conception's grid.
+
 **v11.252 (29 Nov 2026): the creator's hand, its breath and its stage** (lab.js `labFar`, `LAB_STAGE`; creatures_spec.js compile's split;
 test/creator.js; CREATOR.md Tenth round; CHANGELOG). The person, after playing v11.251: a part dragged off the body now goes only when pulled well
 clear (gone from sight out there); in the lab the parts' meshes hang from the body's, so a mantle's pulse or a coil's breath no longer swells over
@@ -31,12 +38,6 @@ headless and offline — one-shots, beds, the whole mix at eight places — meas
 `listen.html` plays each sound that differs from main's blind, and copies the verdicts as a comment. Nothing heard changed. The person's answers:
 headphones, creature voices in scope, music theirs, a blind pass per audio PR, the network opened later. First finding: the mix is quiet (−30 to
 −41 LUFS) and below 2 kHz everywhere. **Next:** phase 2, the engine (AUDIO.md). **Ask:** the mixes on the preview's listen.html; CI's 7–10 minutes.
-
-**v11.248 (27 Nov 2026): the creator as a picture — the words taken away** (new src/creator.js; shell.html `#crt`; lab.js `labRedo`; test/creator.js;
-CREATOR.md Seventh round; DESIGN; CHANGELOG). The person: *"remove 95% of the text … a tasteful, minimalist thing my dad can use to make a creature."*
-The creator (the menu's word and the conception) has no panel: the parts are pictures in a column, dragged onto the body and off it; a bar of icons
-(undo, redo, turn, swim, act, start from another, keep, done; lay and decline at conception); colour swatches; the name with three thin bars. Only the
-name is a word. The dev lab keeps its panel. **Next:** the person's images for the style and the stage.
 
 ## Open
 

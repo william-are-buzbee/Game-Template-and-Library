@@ -2143,6 +2143,9 @@ far LOD), `setLOD`, steering, one `updateX` per role, `updateCreatures()`.
   roster within 3% and every part thrown off a body of each core back on it; `test/gaps.js` lists what is left.
   v11.252 (CREATOR.md Tenth round): in the lab each part's own mesh hangs from the body's (it breathes with it, as the merged body does in play);
   a part goes only when let go well clear of the body (`labFar`, `LAB_FAR`), unseen while it is out there; the stage is open water (`LAB_STAGE`).
+  v11.253 (CREATOR.md Eleventh round): a click on a part opens its configs (`crtConfigs`: the clade's species' shapes of the kind on the core, one a
+  shape bar lengths and place, then the unworn styles; `crtCfgUsable`: those that build on this body), a picture taking it over (`crtCfgApply`: style
+  and numbers, lengths × this body's girth over the source's, `crtGirth`; x, y, z kept); the stage lit at the day's noon (`labClock` after the steps).
 - **Roles:** hunter (chases prey; `strike {tell, dur, speed, range}` for one that cocks and lunges — the tell slows it, turns it to
   the prey and drives `st.tell`, then a burst at `speed` with `st.strike` on and one bite within `reach`; `burst {on, off}`
   for burst-and-coast: speed and accel on a duty cycle, full for `on` s then a third for `off` s, in the chase and the wander

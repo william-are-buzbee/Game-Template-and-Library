@@ -50,7 +50,11 @@ function labStyles(kind,clade,cur,core){const st=stylesFor(kind,clade,core);retu
 // The stage (v11.252; the person, 29 Nov 2026: "the current one is awesome. I would rather see one where you're out in open ocean for now. Just to
 // see what it's like"): open, the lab and the creator stand in open water over the deep floor (test/benchpage.js's open water, the
 // floor far below: the water, its snow and its light alone; 12 m down, where the sun still reaches it — at 20–30 the water closes in green); open false, at the peak as before. From play (the conception) it is where you are.
-const LAB_STAGE = {open: true, x: 20000, y: -12, z: 40000};
+const LAB_STAGE = {open: true, x: 20000, y: -12, z: 40000, noon: true}; // noon (v11.253; the person: "do the pin"): the stage is lit at the day's noon
+// the stage's light pinned to noon (v11.253): the world's clock and its tide run on underneath (a slot's world, the ledger's clocks), but what is
+// drawn reads clockH, set to this day's local noon after the frame's steps (main.js) while the lab is on the stage
+function labNoonH(h) {return h - (((h + SOLAR_H0) % DAY_H) + DAY_H) % DAY_H + DAY_H / 2;}
+function labClock() {if (mode === 'lab' && lab.from !== 'play' && LAB_STAGE.open && LAB_STAGE.noon) clockH = labNoonH(clockH);}
 const LAB_CLADES = ['ringmouths', 'slowbloods', 'hingeshells', 'drifters'],
   LAB_SECS = ['species', 'core', 'parts', 'coat', 'readout', 'save'];
 const MAT_HI = addTint(new THREE.MeshLambertMaterial({vertexColors: true, emissive: new THREE.Color(0.55, 0.32, 0.08)}), 'lam', true, undefined, undefined, 'body'); // the part under the cursor
@@ -471,6 +475,7 @@ function labLoad(spec) {
     labMsg('a child never changes clade');
     return;
   }
+  CRT_CFG.i = -1; // another body: no part's configs open
   lab.spec = labClone(spec);
   if (!lab.spec.core.beat) lab.spec.core.beat = [1.5, 0.9];
   lab.pend = true;
@@ -994,7 +999,7 @@ function labEnter(spec, asPlayer) {
     lab.yaw = player.yaw + Math.PI * 0.75;
   } else {
     menuPage('none');
-    if (LAB_STAGE.open) player.pos.set(LAB_STAGE.x, LAB_STAGE.y, LAB_STAGE.z);
+    if (LAB_STAGE.open) {player.pos.set(LAB_STAGE.x, LAB_STAGE.y, LAB_STAGE.z); eyeSnap = true; hazeSnap = true;} // the eye and the haze at the noon light at once
     else player.pos.set(0, dispY, 0); // the cells stream round player.pos: the peak, where the creature is shown (v11.47.2: the menu's camera may be anywhere)
   }
   hintEl.textContent = isTouch
@@ -1150,6 +1155,7 @@ canvas.addEventListener('dblclick', e => {
 });
 canvas.addEventListener('mousedown', e => {
   if (mode !== 'lab' || e.button !== 0) return;
+  if (CRT_CFG.i >= 0 && !(LAB_SP.part >= 0)) crtCfgClose(); // a click on the water or a knot closes a part's configs (v11.253)
   if (lab.b && LAB_SP.hov >= 0 && LAB_SP.H && LAB_SP.H[LAB_SP.hov]) { // a knot taken up (v11.246)
     const h = LAB_SP.H[LAB_SP.hov], q = labHandleAt(h);
     if (h.move) {labUndoPush(); LAB_SP.drag = {kind: 'knot', i: LAB_SP.hov, off: q.clone().sub(labPlaneHit(e, q)), gone: false, moved: 0, p0: null, y0: 0, z0: 0};}
@@ -1211,6 +1217,7 @@ addEventListener('mouseup', e => {
     LAB_SP.drag = null;
     if (D.kind === 'part' && D.gone) { // let go well clear of the body: the part is taken out (v11.248; v11.252 the distance, labFar)
       lab.spec.parts.splice(D.i, 1);
+      CRT_CFG.i = -1;
       LAB_SP.part = -1;
       lab.hi = -1;
       lab.open = {};
@@ -1219,7 +1226,7 @@ addEventListener('mouseup', e => {
       labRender();
       return;
     }
-    if (D.kind !== 'none' && D.moved < 3) LAB_SP.undo.pop();
+    if (D.kind !== 'none' && D.moved < 3) {LAB_SP.undo.pop(); if (D.kind === 'part' && lab.player) crtCfgOpen(D.i, e.clientX, e.clientY);} // a click on a part, not a drag: its configs (v11.253, the creator)
     else if (D.kind !== 'none') labRenderSoon();
     canvas.style.cursor = LAB_SP.hov >= 0 || LAB_SP.part >= 0 ? 'grab' : '';
     labSpineDraw();
