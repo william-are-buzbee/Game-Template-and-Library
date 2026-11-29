@@ -209,4 +209,7 @@ which found four repositories sharing no code, copying it instead (the same rand
     and load are printed every 15 s, so the next loss says whether memory went first. It went a third time on 29 Nov 2026 (after #230), alone
     on its machine, still running at 25 minutes with no log written, green on its pull request in 6: a run is now killed — its process group,
     the browser with it — when it runs past three times its seconds (at least 300) or leaves the machine under 1 GB (or 8%) free, and run once
-    more; a second kill fails it, and the log says which.
+    more; a second kill fails it, and the log says which. Its first run after said it: memory — 13.4 GB free to 7.9 by the end of the
+    first view, to 1.3 within 15 s of the second, killed; the retry killed at once (the kill had missed the browser, playwright's own
+    process group). Since: each of horizon_page's three views runs in a browser and a machine of its own (`HZ=k`; Tethys's parts ten), the
+    kill takes every process under the run, and a retry waits for half the machine's memory back (at most 60 s).

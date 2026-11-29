@@ -22,7 +22,7 @@ const ROOT=path.join(__dirname,'..');
 const MIXES=Object.keys(PLACES).filter(n=>n!=='at').concat(['vent']);
 const RUNS=Object.keys(PLACES).map(p=>[['test/gpu.js','--check'],{ONLY:p},176]) // gpu.js's 1,235 s over its seven places
   .concat([[['test/sound.js','--check'],{ONLY:'shots,noise,beds'},100]],MIXES.map(p=>[['test/sound.js','--check'],{ONLY:'mix',PLACES:p,JOBS:'1'},200]))
-  .concat([[['test/boot.js'],{},119],[['test/wcache_page.js'],{},124],[['test/three187.js'],{},93],[['test/horizon_page.js'],{},260,'alone']]);
+  .concat([[['test/boot.js'],{},119],[['test/wcache_page.js'],{},124],[['test/three187.js'],{},93]],[0,1,2].map(k=>[['test/horizon_page.js'],{HZ:String(k)},150,'alone'])); // a view a browser and a machine each (29 Nov 2026: three in one ran a CI machine out of memory)
 const SH=/^(\d+)\/(\d+)$/.exec(process.env.SHARD||'');
 if(process.env.SHARD&&!(SH&&+SH[1]>=1&&+SH[1]<=+SH[2])){console.error('SHARD is k/n with 1 <= k <= n, not '+process.env.SHARD);process.exit(1);}
 let mine=RUNS;
@@ -30,7 +30,7 @@ if(SH){const n=+SH[2],load=new Array(n).fill(0),part=new Map(),alone=RUNS.filter
   alone.forEach((r,i)=>{if(i<n-1){part.set(r,i+1);load[i]=Infinity;}}); // each in a part of its own, the first parts (while one is left for the rest)
   for(const r of RUNS.slice().sort((a,b)=>b[2]-a[2])){if(part.has(r))continue;let k=0;for(let i=1;i<n;i++)if(load[i]<load[k])k=i;if(load[k]===Infinity)k=n-1;load[k]+=r[2];part.set(r,k+1);}
   mine=RUNS.filter(r=>part.get(r)===+SH[1]);}
-const name=r=>r[0].join(' ')+(r[1].ONLY?' (ONLY='+r[1].ONLY+(r[1].PLACES?' PLACES='+r[1].PLACES:'')+')':'');
+const name=r=>r[0].join(' ')+(r[1].ONLY?' (ONLY='+r[1].ONLY+(r[1].PLACES?' PLACES='+r[1].PLACES:'')+')':'')+(r[1].HZ!==undefined?' (HZ='+r[1].HZ+')':'');
 console.log('browser tests'+(SH?' (part '+SH[1]+' of '+SH[2]+', SHARD)':'')+': '+mine.map(name).join('; '));
 if(process.env.DRY){console.log('  (DRY: the list only; ~'+mine.reduce((a,r)=>a+r[2],0)+' s on CI)');process.exit(0);}
 // A run that hangs (28–29 Nov 2026: horizon_page three times on main, its part's machine lost under it or still running at 55 minutes, green on
@@ -41,9 +41,17 @@ const LIMIT=3,LIMIT_MIN=300,LIMIT_S=+(process.env.LIMIT_S||0); // LIMIT_S: every
 // And one that leaves the machine less than MEM_FLOOR of its memory (1 GB, or 8% if more) is killed the same way and run once more: the machine
 // is kept alive, and its log says what the memory was (a machine that runs out goes silent: twice its log was never written).
 const MEM_FLOOR=process.env.MEM_FLOOR_GB?+process.env.MEM_FLOOR_GB*1073741824:Math.max(1073741824,0.08*os.totalmem()); // MEM_FLOOR_GB: another floor, to try it
+// every process under pid, then pid: the browser playwright starts is in a process group of its own (29 Nov 2026: killed by group, CI's
+// cleanup found its chrome-headless-shell still there, holding the memory the run after it needed)
+function killTree(pid){let kids=[];try{const t=require('child_process').execSync('ps -A -o pid=,ppid=',{encoding:'utf8'}).trim().split('\n').map(l=>l.trim().split(/\s+/).map(Number));
+    const all=[pid];for(let i=0;i<all.length;i++)for(const [p,pp] of t)if(pp===all[i]&&all.indexOf(p)<0)all.push(p);kids=all.slice(1);}catch(e){}
+  for(const p of kids.reverse())try{process.kill(p,'SIGKILL');}catch(e){}
+  try{process.kill(-pid,'SIGKILL');}catch(e){try{process.kill(pid,'SIGKILL');}catch(e2){}}}
+// before a run goes again: the memory back (half the machine free, or 60 s)
+const recover=()=>new Promise(res=>{const t=Date.now(),k=setInterval(()=>{if(os.freemem()>os.totalmem()*0.5||Date.now()-t>60000){clearInterval(k);console.log('  [machine] '+GB(os.freemem())+' GB free after '+Math.round((Date.now()-t)/1000)+' s');res();}},1000);});
 const runOnce=(r,limit)=>new Promise(res=>{let done=false;
   const c=spawn(process.execPath,r[0],{cwd:ROOT,stdio:'inherit',detached:true,env:Object.assign({},process.env,{SHARD:''},r[1])}); // SHARD is this runner's: the scripts below never see it
-  const stop=(why,msg)=>{if(done)return;done=true;clearTimeout(kill);clearInterval(mem);console.log('  [machine] '+name(r)+': '+msg+', killed');try{process.kill(-c.pid,'SIGKILL');}catch(e){try{c.kill('SIGKILL');}catch(e2){}}res(why);};
+  const stop=(why,msg)=>{if(done)return;done=true;clearTimeout(kill);clearInterval(mem);console.log('  [machine] '+name(r)+': '+msg+', killed');killTree(c.pid);res(why);};
   const kill=setTimeout(()=>stop('hung','no end after '+limit+' s'),limit*1000);
   const mem=setInterval(()=>{const f=os.freemem();if(f<MEM_FLOOR)stop('starved','free memory '+GB(f)+' of '+GB(os.totalmem())+' GB');},2000);
   c.on('exit',code=>{if(done)return;done=true;clearTimeout(kill);clearInterval(mem);res(code);});c.on('error',()=>{if(done)return;done=true;clearTimeout(kill);clearInterval(mem);res(1);});});
@@ -52,7 +60,7 @@ const failed=[],t0=Date.now();
   for(const r of mine){const t=Date.now(),limit=LIMIT_S||Math.max(LIMIT_MIN,Math.round(LIMIT*r[2]));let least=os.freemem();
     const watch=setInterval(()=>{const f=os.freemem();least=Math.min(least,f);console.log('  [machine] '+Math.round((Date.now()-t)/1000)+' s: '+GB(f)+' of '+GB(os.totalmem())+' GB free, load '+os.loadavg()[0].toFixed(1)+' on '+os.cpus().length+' cores');},15000);
     let status=await runOnce(r,limit);
-    if(status==='hung'||status==='starved'){const first=status;console.log('  [machine] '+name(r)+': once more');status=await runOnce(r,limit);if(typeof status==='string')status=first+', then '+status;}
+    if(status==='hung'||status==='starved'){const first=status;console.log('  [machine] '+name(r)+': once more, when the memory is back');await recover();status=await runOnce(r,limit);if(typeof status==='string')status=first+', then '+status;}
     clearInterval(watch);least=Math.min(least,os.freemem());
     const s=Math.round((Date.now()-t)/1000);console.log((status===0?'ok':'FAILED'+(typeof status==='string'?' ('+status+')':''))+'  '+s+' s  '+name(r)+'  (free memory at least '+GB(least)+' GB)');if(status!==0)failed.push(name(r));}
   console.log('\n'+(failed.length?'BROWSER TESTS FAILED: '+failed.join('; '):'browser tests: all ok')+' ('+Math.round((Date.now()-t0)/1000)+' s)');
