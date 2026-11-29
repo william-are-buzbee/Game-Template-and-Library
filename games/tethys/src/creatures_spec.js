@@ -1598,6 +1598,7 @@ function prepCtx(ctx, F, spec) {
   return ctx;
 }
 const DEG = Math.PI / 180;
+const BREATH_RIDE = {on: true, rate: 3}; // v11.255: a rig's roots move with the body's breath (compile's anim) — on false they stand still beside a breathing body as to v11.254; rate, per s, the low-pass the body's scale goes through first (the breath passes, the jet's squeeze does not)
 // which styles belong to which clade, and stand on which core: the registry's word (PARTS[kind].reg, v11.70; STYLE_CLADES to v11.69, which listed
 // only eyes, mouth and arms and let every unlisted style through to every clade of its kind). The lab offers only these, validate corrects the
 // rest (answer 1 of the second round). core: a core kind, where the asker has one — a style with `cores` stands only on those, and a kind the
@@ -1688,6 +1689,61 @@ const PLANS = {
     {phi: 2.4, len: 0.7, w: 1.2}
   ]
 };
+// ---------- the appendage (v11.255): one chain placed by hand ----------
+// each style's job and its look: feed (blooms on the bite, closes in), arm (swims, holds), feel (sways). h the box's height over its width,
+// tip a pointed last segment, and the defaults the lab places it with
+const LIMB_JOB = {tentacle: 'arm', feeder: 'feed', petal: 'feed', feeler: 'feel', mandible: 'feed', palp: 'feed', antenna: 'feel'};
+const LIMB_STYLE = {
+  tentacle: {segs: 5, taper: 0.8, fw: 0.7, curl: 0.15, gape: 0, amp: 0.25, col: 'arm', h: 1, tip: false, shade: true, len: 0.9, w: 0.35, at: 'ring'},
+  feeder: {segs: 3, taper: 0.72, fw: 0.85, curl: 0.7, gape: 0.7, amp: 0, col: 'arm', h: 1, tip: false, shade: true, len: 0.35, w: 0.2, at: 'mouth'},
+  petal: {segs: 2, taper: 0.68, fw: 0.9, curl: 0.6, gape: 0.6, amp: 0, col: 'top', h: 1, tip: false, shade: true, len: 0.3, w: 0.18, at: 'mouth'},
+  feeler: {segs: 4, taper: 0.7, fw: 0.6, curl: -0.2, gape: 0, amp: 0.12, col: 'belly', h: 1, tip: true, shade: false, len: 0.5, w: 0.06, at: 'mouth'},
+  mandible: {segs: 3, taper: 0.62, fw: 0.9, curl: 0.9, gape: 0.6, amp: 0, col: 'claw', h: 0.6, tip: true, shade: false, len: 0.45, w: 0.2, at: 'mouth'},
+  palp: {segs: 3, taper: 0.75, fw: 0.6, curl: 0.5, gape: 0.4, amp: 0, col: 'joint', h: 1, tip: false, shade: false, len: 0.35, w: 0.1, at: 'mouth'},
+  antenna: {segs: 6, taper: 0.82, fw: 0.85, curl: -0.25, gape: 0, amp: 0.1, col: 'claw', h: 1, tip: true, shade: false, len: 1.2, w: 0.05, at: 'nose'}
+};
+// where the lab puts a new one: at the mouth (or the ring, or the nose), on the side, its size the body's (lengths ×girth: LIMB_STYLE's len and w
+// are shares of the body's widest half width)
+function limbDef(F, p) {
+  const S = LIMB_STYLE[p.style] || LIMB_STYLE.tentacle, A = F.anchors || {}, nose = isFinite(F.nose) ? F.nose : 1;
+  const z = S.at === 'ring' && A.ring ? A.ring.z : S.at === 'mouth' && A.mouth && isFinite(A.mouth.z) ? A.mouth.z : nose - 0.05 * (F.L || 1);
+  const zz = clamp(z, isFinite(F.tail) ? F.tail : -1, nose), rx = Math.max(1e-3, F.wAt(zz) || 0), G0 = Math.max(F.Rmax || 0, rx, 0.05);
+  return {x: rx * 0.7, y: (F.cy || 0) + (F.hAt(zz) || 0) * 0.1, z: z, len: S.len * G0 * 2, w: S.w * G0 * 0.4};
+}
+// the root on the skin: (x, y) at z taken out (or in) along the line from the body's axis to the surface — the ellipse of a round body, the box
+// of a square one — and the surface's outward normal there (nx, ny); past the nose or the tail, where there is no section, as given and facing out
+function limbRoot(F, x, y, z) {
+  const tl = isFinite(F.tail) ? F.tail : -1, ns = isFinite(F.nose) ? F.nose : 1, zz = clamp(z, tl, ns), rx = F.wAt(zz) || 0, ry = F.hAt(zz) || 0, cy = F.cy || 0;
+  if (!(rx > 1e-4) || !(ry > 1e-4)) {const l = Math.hypot(x, y - cy) || 1; return {x: x, y: y, z: z, nx: x / l, ny: (y - cy) / l || 1};}
+  let u = x / rx, v = (y - cy) / ry;
+  if (Math.abs(u) + Math.abs(v) < 1e-6) v = 1;
+  const m = F.round === false ? Math.max(Math.abs(u), Math.abs(v)) : Math.hypot(u, v);
+  u /= m;
+  v /= m;
+  let nx = u / rx, ny = v / ry;
+  const nl = Math.hypot(nx, ny) || 1;
+  return {x: u * rx, y: cy + v * ry, z: z, nx: nx / nl, ny: ny / nl};
+}
+// a chain's rest points (its restL, the creature's frame) from the root: the direction out from the skin leaned forward by fw, turned toward the
+// body's axis by phi over the length (half a step's share a segment), the mirror's x reflected
+function limbPose(c, R, fw, phi, dz) {
+  const a = clamp(fw, -1, 1) * HPI, ca = Math.cos(a), sa = Math.sin(a), sx = c.sx || 1;
+  const d0x = R.nx * ca, d0y = R.ny * ca, d0z = sa; // out along the normal, leaned along z
+  const vd = -ca + 0.5 * sa; // the bend toward a point ahead on the axis (in, and a little forward: straight out from the skin, in alone is no way to turn), square to the direction
+  let bx = -R.nx - d0x * vd, by = -R.ny - d0y * vd, bz = 0.5 - d0z * vd;
+  const bl = Math.hypot(bx, by, bz);
+  if (bl > 1e-6) {bx /= bl; by /= bl; bz /= bl;} else {bx = 0; by = -1; bz = 0;}
+  const P = c.restL;
+  let x = R.x, y = R.y, z = R.z;
+  P[0] = x * sx; P[1] = y; P[2] = z;
+  for (let k = 0; k < c.n; k++) {
+    const f = (phi * (k + 0.5)) / c.n, cf = Math.cos(f), sf = Math.sin(f);
+    x += (d0x * cf + bx * sf) * dz;
+    y += (d0y * cf + by * sf) * dz;
+    z += (d0z * cf + bz * sf) * dz;
+    P[(k + 1) * 3] = x * sx; P[(k + 1) * 3 + 1] = y; P[(k + 1) * 3 + 2] = z;
+  }
+}
 // ---------- the parts ----------
 // A part: reg — the registry (v11.70): every style with the clades it belongs to, the cores it can stand on (`cores`; none listed: any of the
 // clade's) and the params it reads (`params`; none listed: all); the first style is the default; `styles` and `clades` are read off it at
@@ -2327,6 +2383,89 @@ const PARTS = {
           for (const sx of [1, -1]) P.push(part(G.cone(p.r, p.h, 4), sx * p.x, p.y0 - i * p.dy, p.z0 - i * p.dz, col, {r: [p.rx, 0, sx * p.ry]}));
       else for (let i = 0; i < p.n; i++) P.push(part(G.cone(p.r, p.h, 4), 0, p.y0 - i * p.dy, p.z0 - i * p.dz, col, {r: [p.rx, 0, 0]}));
       return {};
+    }
+  },
+  // one appendage (v11.255; CREATOR.md Thirteenth round): a single chain placed by hand on the skin, with its mirror across the midline — the
+  // person, 29 Nov 2026: "make each appendage a thing you can assemble into mouth parts. So each tentacle can be placed individually", in a
+  // mirrored pair ("Mirror pair"), for every clade ("All three"). Its job is its style's (LIMB_JOB): feed — it blooms open on the bite and closes
+  // in, drawn to the struck point like the mouth's petals (c.mouth); arm — it swings with the beat and closes on the jet, and reaches and holds
+  // as the arms do; feel — a slow sway. Root: (x, y, z) taken onto the skin along the line from the body's axis (limbRoot), so a drag slides it
+  // over the body. Pose: out from the skin, leaned forward by fw (−1 back … 0 straight out … 1 forward), curled toward the axis by curl over
+  // its length. In play every limb of a body is one rig (one draw); in the lab one a part, so each is picked by itself.
+  limb: {
+    reg:{
+      tentacle:{clades:['ringmouths']},
+      feeder:{clades:['ringmouths']},
+      petal:{clades:['slowbloods']},
+      feeler:{clades:['slowbloods']},
+      mandible:{clades:['hingeshells']},
+      palp:{clades:['hingeshells']},
+      antenna:{clades:['hingeshells']}
+    },
+    cost: 1,
+    params: {
+      x: {label: 'x (out)', k: 'len', b: [-1, 1], x: [-4, 4], d: (F, p) => limbDef(F, p).x},
+      y: {label: 'y (up)', k: 'len', b: [-1, 1], x: [-4, 4], d: (F, p) => limbDef(F, p).y},
+      z: {label: 'z (fore–aft)', k: 'z', b: [-1, 1.5], x: [-6, 6], d: (F, p) => limbDef(F, p).z},
+      len: {label: 'length', k: 'len', b: [0.05, 4], x: [0.02, 12], d: (F, p) => limbDef(F, p).len},
+      w: {label: 'width', k: 'len', b: [0.005, 0.4], x: [0.002, 1], d: (F, p) => limbDef(F, p).w},
+      segs: {label: 'segments', k: 'n', b: [2, 8], x: [1, 12], d: (F, p) => LIMB_STYLE[p.style].segs},
+      taper: {label: 'taper', k: 'k', b: [0.5, 0.98], x: [0.3, 1], d: (F, p) => LIMB_STYLE[p.style].taper},
+      fw: {label: 'lean forward', k: 'k', b: [-1, 1], x: [-1, 1], d: (F, p) => LIMB_STYLE[p.style].fw},
+      curl: {label: 'curl in', unit: 'rad', k: 'k', b: [-1, 2], x: [-3, 3], d: (F, p) => LIMB_STYLE[p.style].curl},
+      gape: {label: 'opens on the bite', unit: 'rad', k: 'k', b: [0, 1.2], x: [0, 2.5], d: (F, p) => LIMB_STYLE[p.style].gape},
+      amp: {label: 'swing', unit: 'rad', k: 'k', b: [0, 0.6], x: [0, 1.5], d: (F, p) => LIMB_STYLE[p.style].amp},
+      mirror: {label: 'mirrored pair', k: 'b', d: true},
+      col: {label: 'colour', k: 's', opts: ['arm', 'top', 'belly', 'flesh', 'claw', 'joint'], d: (F, p) => LIMB_STYLE[p.style].col}
+    },
+    build: (ctx, p) => {
+      const F = ctx.F, job = LIMB_JOB[p.style], S = LIMB_STYLE[p.style], R = limbRoot(F, p.x, p.y, p.z), two = p.mirror && Math.abs(R.x) > 1e-3,
+        col = palk(ctx.pal, p.col, 'arm', 'flesh', 'top'), segd = [], chains = [], dz = p.len / p.segs,
+        ks = job === 'feed' ? 120 : job === 'feel' ? 40 : 55, damp = job === 'feed' ? 14 : 9, cosMax = job === 'feed' ? 0.8 : 0.55;
+      for (const sx of two ? [1, -1] : [1]) {
+        const c = makeChain(p.segs, 1, sx * R.nx, R.ny, 0, {ks: ks, damp: damp, cosMax: cosMax});
+        c.sx = sx;
+        c.mouth = job === 'feed'; // drawn to the struck point inside the mouth's cone (physics.js), as the petals are
+        let ww = p.w;
+        for (let k = 0; k < p.segs; k++) {
+          const tip = k === p.segs - 1 && S.tip;
+          segd.push({parts: [tip ? part(G.cone(ww * 0.6, dz * 1.06, 4), 0, 0, dz / 2, col, {r: [HPI, 0, 0]}) : part(G.box(ww, ww * S.h, dz * 1.06), 0, 0, dz / 2, col, {c2: S.shade ? ctx.pal.belly : undefined})], chain: c, k: k});
+          c.rl[k] = dz;
+          c.rr[k] = ww * 0.6;
+          ww *= p.taper;
+        }
+        chains.push(c);
+      }
+      const ck = ctx.clock(ctx.beat[0], ctx.beat[1]), jetK = easer(7), L = {segd: segd, chains: chains, rig: null};
+      // the pose: each chain's points from the root, its direction turned toward the axis by the curl as it goes (the mirror's x the other way)
+      const pose = (phi) => {
+        for (const c of chains) limbPose(c, R, p.fw, phi, dz);
+      };
+      pose(p.curl);
+      const anim = (t, spd, st) => {
+        let phi = p.curl;
+        if (job === 'feed') phi -= p.gape * Math.max(st.tell || 0, st.strike || 0, st.pulse || 0); // blooms open on the bite; the hold's pull closes it on the prey
+        else if (job === 'arm') {const j = jetK(t, st.jet ? 1 : 0); phi += p.amp * Math.sin(ck(t, spd)) * (1 - j) - 0.5 * j;} // swings with the beat; on the jet laid back along the body
+        else phi += p.amp * Math.sin(t * 0.7 + R.z * 3);
+        pose(phi);
+      };
+      if (ctx.split) { // the lab: a rig of its own, so the part is picked by itself
+        const rig = makeRig(segd, ctx.mat, chains);
+        rig.limb = true;
+        rig.ride = true;
+        rigRest(rig);
+        ctx.g.add(rig.mesh);
+        L.rig = rig;
+      } else ctx.limbs.push(L); // in play: one rig for every limb of the body (compile, after the parts)
+      const n = chains.length;
+      return {
+        rig: L.rig || undefined,
+        anim: anim,
+        mass: n * p.len * p.w * p.w * 0.6,
+        thrust: job === 'arm' ? n * p.len * p.w * 0.4 : 0,
+        turn: job === 'arm' ? 0.1 * n : 0,
+        reach: job === 'arm' ? p.len : 0
+      };
     }
   },
   barbels: {
@@ -3358,6 +3497,8 @@ function compile(spec, s, pal, opt) {
   ctx.bf = bf;
   const F = core.build(ctx, spec.core);
   prepCtx(ctx, F, spec);
+  ctx.split = !!(opt && opt.split) && !F.finish; // the lab's build (below): an appendage makes its own rig (v11.255)
+  ctx.limbs = []; // in play the appendages' chains, made one rig after the parts
   const hooks = [],
     rigs = [],
     hit = F.hit.slice(),
@@ -3388,6 +3529,14 @@ function compile(spec, s, pal, opt) {
         hitOwn.push(spec.parts.indexOf(p));
       }
     if (r.anim) hooks.push(r.anim);
+  }
+  if (ctx.limbs.length) { // every appendage of the body one rig, one draw (v11.255): its chains posed by each part's own hook
+    const rig = makeRig([].concat(...ctx.limbs.map(L => L.segd)), mat, [].concat(...ctx.limbs.map(L => L.chains)));
+    rig.limb = true;
+    rig.ride = true;
+    rigRest(rig);
+    g.add(rig.mesh);
+    rigs.push(rig);
   }
   if (F.ride) spineRide(F.ride, P, nCore, [].concat(...built.map(r => (r ? r.nodes : []))), rigs.map(r => r.mesh)); // the spine bent (v11.246): the parts ride it
   if (!F.finish) seatParts(P, nCore, built, rigs.map(r => r.mesh), spec.parts.map(p => p.kind), g); // every piece on the body (v11.251): the floating pulled in
@@ -3420,10 +3569,30 @@ function compile(spec, s, pal, opt) {
   const pat=patternOf(spec);g.traverse(o=>{if(o.isMesh&&o.geometry&&o.geometry.attributes.position)patternOn(o.geometry,pat);}); // the texel pattern on every mesh of the body, the rigs' too (v11.41; the far LOD gets it in creatures_ai.js spawn)
   const B = {body: body, soft: soft, frame: bf},
     ca = F.anim;
+  const chainBody = F.finish ? rigs[0] : null; // the eel's chain is its body: it is not on a skin
+  const brX = easer(BREATH_RIDE.rate), brY = easer(BREATH_RIDE.rate), brZ = easer(BREATH_RIDE.rate);
   const anim = (t, spd, st) => {
     st = st || {};
+    if (BREATH_RIDE.on) for (const rig of rigs) for (const c of rig.chains) if (c.bdx !== 0 || c.bdy !== 0 || c.bdz !== 0) {const R = c.restL; for (let k = 0; k <= c.n; k++) {R[k * 3] -= c.bdx; R[k * 3 + 1] -= c.bdy; R[k * 3 + 2] -= c.bdz;} c.bdx = c.bdy = c.bdz = 0;} // last frame's breath off (a hook that poses anew overwrites it anyway)
     if (ca) ca(t, spd, st, B);
     for (const h of hooks) h(t, spd, st, B);
+    // the rigs' roots ride the breath (v11.255, BREATH_RIDE): a mantle's pulse, a coil's breath scale the body's mesh and every part merged into
+    // it (the eyes), but a rig is skinned beside it — the arms stood still while the flesh round their roots swelled and shrank. Each chain is
+    // moved whole by what the body's scale does to its root, so the arm keeps its shape and its root keeps to the skin
+    const bsx = brX(t, body.scale.x), bsy = brY(t, body.scale.y), bsz = brZ(t, body.scale.z); // the scale through a low-pass (BREATH_RIDE.rate): the breath (a 2 s beat) passes, the jet's squeeze (a jolt in a frame or two) does not — it folded the held ring (test/anim.js "nor by the jet")
+    if (BREATH_RIDE.on && (Math.abs(bsx - 1) > 1e-6 || Math.abs(bsy - 1) > 1e-6 || Math.abs(bsz - 1) > 1e-6)) {
+      const ox = body.position.x + (soft ? soft.position.x : 0), oy = body.position.y + (soft ? soft.position.y : 0), oz = body.position.z + (soft ? soft.position.z : 0);
+      for (const rig of rigs) {
+        if (rig === chainBody) continue;
+        const k = 1 - (rig.hold || 0); // a ring held on the jet goes with the body whole (physics.js SIM.hold): it does not ride
+        if (!(k > 0)) continue;
+        for (const c of rig.chains) {
+          const R = c.restL, dx = (R[0] - ox) * (bsx - 1) * k, dy = (R[1] - oy) * (bsy - 1) * k, dz = (R[2] - oz) * (bsz - 1) * k;
+          for (let k = 0; k <= c.n; k++) {R[k * 3] += dx; R[k * 3 + 1] += dy; R[k * 3 + 2] += dz;}
+          c.bdx = dx; c.bdy = dy; c.bdz = dz;
+        }
+      }
+    }
     const yw = bf.rotation.y;
     if (yw !== 0) {
       const cs = Math.cos(yw),

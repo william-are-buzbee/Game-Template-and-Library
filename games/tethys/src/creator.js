@@ -121,9 +121,9 @@ function crtBtn(act, tip, on) {return '<button data-crt="' + act + '" title="' +
 // each shape the clade's species wear, sizes aside, then each style none wears), dragged onto the body to add one, or clicked to give the part
 // picked on the body that shape (a click on a part picks it and opens its tab; v11.253's list beside the column is gone into this).
 const CRT_STD = {
-  ringmouths: {eyes: 'collar', mouth: 'beak', arms: 'jet', shell: 'coil', ridge: 'gladius', skirt: 'trio', head: 'turret'},
-  slowbloods: {eyes: 'ring', mouth: 'tentacles', chevrons: 'rows', spines: 'row', barbels: 'cone', plates: 'rows', fins: 'trio', tail: 'lathe'},
-  hingeshells: {eyes: 'stalks', mouth: 'plates', spines: 'thorns', comb: 'rake', tailplate: 'spine', legs: 'walk', keel: 'ventral', valves: 'placed', flaps: 'sides', weapon: 'claws'},
+  ringmouths: {eyes: 'collar', mouth: 'beak', arms: 'jet', limb: 'feeder', shell: 'coil', ridge: 'gladius', skirt: 'trio', head: 'turret'},
+  slowbloods: {eyes: 'ring', mouth: 'tentacles', limb: 'petal', chevrons: 'rows', spines: 'row', barbels: 'cone', plates: 'rows', fins: 'trio', tail: 'lathe'},
+  hingeshells: {eyes: 'stalks', mouth: 'plates', limb: 'mandible', spines: 'thorns', comb: 'rake', tailplate: 'spine', legs: 'walk', keel: 'ventral', valves: 'placed', flaps: 'sides', weapon: 'claws'},
   drifters: {arms: 'hang'}
 };
 // A part the clade has but this core carries itself (the eel's chain is its own tail and its own dorsal fin): the tab is there all the same,
@@ -342,6 +342,7 @@ function crtDrop(e) {
     const pv = lab.v.parts[i], p = lab.spec.parts[i], K = pv ? labPlaceKeys(pv) : {z: [], y: []}, dz = K.z.length && typeof pv[K.z[0]] === 'number' ? at.z - pv[K.z[0]] : 0, dy = K.y.length && typeof pv[K.y[0]] === 'number' ? at.y - pv[K.y[0]] : 0;
     for (const k of K.z) if (typeof pv[k] === 'number') p[k] = +(pv[k] + dz).toFixed(4);
     for (const k of K.y) if (typeof pv[k] === 'number') p[k] = +(pv[k] + dy).toFixed(4);
+    if (pv.kind === 'limb') p.x = +at.x.toFixed(4); // an appendage goes on the side it was let go on (its root then taken onto the skin; the mirror on the other)
   }
   labBuild();
   CRT.sel = i >= n ? i : -1;

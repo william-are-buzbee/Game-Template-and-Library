@@ -223,7 +223,7 @@ function resolveBodies(list){
 // are drawn to the prey and the shape contact wraps them around it. sign is the direction the geometry's segments run in
 // (+z for arms, -z for a tail behind the head). up is the roll reference in the owner's frame.
 function makeChain(n,sign,upx,upy,upz,o){
-  o=o||{};return {n:n,sign:sign,pts:new Float32Array((n+1)*3),vel:new Float32Array((n+1)*3),restL:new Float32Array((n+1)*3),L:new Float32Array(n),r:new Float32Array(n),rl:new Float32Array(n),rr:new Float32Array(n),up:[upx,upy,upz],ks:o.ks||50,damp:o.damp||9,cosMax:o.cosMax||0.55,fresh:true,touch:0,lastT:-1};
+  o=o||{};return {n:n,sign:sign,pts:new Float32Array((n+1)*3),vel:new Float32Array((n+1)*3),restL:new Float32Array((n+1)*3),L:new Float32Array(n),r:new Float32Array(n),rl:new Float32Array(n),rr:new Float32Array(n),up:[upx,upy,upz],ks:o.ks||50,damp:o.damp||9,cosMax:o.cosMax||0.55,fresh:true,touch:0,lastT:-1,bdx:0,bdy:0,bdz:0};
 }
 // How much of the rest's *own* motion is not carried (v11.80, the person, 22 Sep 2026: "the creature parts do not sway with them when they curve at an
 // angle while moving"). The drag was measured against the whole rest velocity, which carries translation, rotation and the swim stroke alike — so a

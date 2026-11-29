@@ -38,6 +38,7 @@ const lab = {
   hi: -1,
   sec: 'species',
   at: 0, // the body's clock (v11.246): stops while the cursor is on a knot or a part
+  still: false, // the creator's rest pose held (v11.255): nothing swims or acts
   conceive: null, // the editor at conception (v11.72, line.js conceiveOpen): {parent, gen, budget, at, price} while the window is open over a laying
   player: false // the creator (v11.47): opened from the menu's `creator` word; only the species, clades, cores and part styles the profile has seen are offered (save.js PROFILE.seen, labOk)
 };
@@ -753,7 +754,7 @@ const LAB_SP = {
 };
 // what a part's wheel scales: its main proportions (VARY_AUTO's, creatures_defs.js), those its style has
 const LAB_SIZE = {eyes: ['r'], mouth: ['R', 'r', 'len'], arms: ['len', 'w'], shell: ['R1', 'R0', 'L', 'r0', 'r1'], ridge: ['len', 'h', 'w'], skirt: ['len', 'h'], chevrons: ['sz'], spines: ['h'],
-  barbels: ['len'], plates: ['w'], fins: ['len', 'h'], tail: ['L', 'll', 'lh'], comb: ['len'], tailplate: ['w'], legs: ['len', 'll', 'wl'], keel: ['h'], valves: ['w', 'th'], flaps: ['len', 'w'], weapon: ['len', 'w'], head: ['sy']};
+  barbels: ['len'], plates: ['w'], fins: ['len', 'h'], tail: ['L', 'll', 'lh'], comb: ['len'], tailplate: ['w'], legs: ['len', 'll', 'wl'], keel: ['h'], valves: ['w', 'th'], flaps: ['len', 'w'], weapon: ['len', 'w'], head: ['sy'], limb: ['len', 'w']};
 // where a handle is drawn in the body's frame: on its knot, a bell's on its ring's rim (its axis is upright: the rim is what the hand reads)
 function labHandleAt(h) {return LAB_SP.ax === 'y' ? V3(0, h.y, h.w) : V3(0, h.y, h.z);}
 function labSpineDraw() {
@@ -1060,8 +1061,14 @@ function updateLab(dt) {
     st.pulse = st.strike * 0.6;
     st.withdrawn = st.strike > 0.5;
   }
-  const spd = (lab.cruise ? 1.2 : 0.3) + 2.5 * (st.strike || 0);
-  if (!(LAB_SP.hov >= 0 || LAB_SP.part >= 0 || LAB_SP.drag) || lab.act >= 0) lab.at += dt; // v11.246: the body holds still under the hand (a wagging tail would slip from under the cursor); its clock is the lab's
+  // v11.255 (the person, 29 Nov 2026: "Yes, still while editing"): in the creator the body holds its rest pose — no breath, the arms at rest — and
+  // moves only while it swims (the swim icon) or acts (the action); once that stops it is built again at rest, its clocks new (a clock keeps
+  // its phase: the pose it stopped in is not the rest one). The arms swung and the flesh breathed under the hand, and the face could not be judged
+  const still = lab.player && !lab.cruise && a < 0;
+  if (still && !lab.still) {lab.still = true; lab.at = 0; labBuild(); return;}
+  if (!still) lab.still = false;
+  const spd = still ? 0 : (lab.cruise ? 1.2 : 0.3) + 2.5 * (st.strike || 0);
+  if (!still && (!(LAB_SP.hov >= 0 || LAB_SP.part >= 0 || LAB_SP.drag) || lab.act >= 0)) lab.at += dt; // v11.246: the body holds still under the hand (a wagging tail would slip from under the cursor); its clock is the lab's
   b.anim(lab.at, spd, st);
   b.g.updateMatrix();
   worldShapes(b.owner);

@@ -2151,6 +2151,10 @@ far LOD), `setLOD`, steering, one `updateX` per role, `updateCreatures()`.
   a variant dragged on is added at the hand by its own place (`crtDrop`, `crtAddCfg`), clicked it reshapes the part picked (`crtSelect`, `CRT.sel`).
   A part's place is its style's own numbers (lab.js `labPlaceKeys`: `z` or every `k:'z'` number; `y`, `cy` or `y0`): a shell, a row, a crawling
   crown moved under the hand for the first time. The cone shell has a `y` (0).
+  v11.255 (CREATOR.md Thirteenth round): the appendage (`PARTS.limb`): one chain on the skin (`limbRoot`), mirrored, posed out from the skin leaned
+  by `fw` and curled by `curl` (`limbPose`); its job its style's (`LIMB_JOB`: feed blooms by `gape` on the bite and is a mouth chain, arm swings
+  by `amp` and holds, feel sways); in play a body's appendages are one rig (`ctx.limbs`), in the lab one a part; `armsOf` skips them. The creator
+  holds the body at rest unless it swims or acts. `BREATH_RIDE` {on, rate 3}: each chain moved by the body's low-passed scale at its root.
 - **Roles:** hunter (chases prey; `strike {tell, dur, speed, range}` for one that cocks and lunges — the tell slows it, turns it to
   the prey and drives `st.tell`, then a burst at `speed` with `st.strike` on and one bite within `reach`; `burst {on, off}`
   for burst-and-coast: speed and accel on a duty cycle, full for `on` s then a third for `off` s, in the chase and the wander

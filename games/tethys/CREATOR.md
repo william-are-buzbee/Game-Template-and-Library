@@ -489,6 +489,41 @@ creatures_spec.js the cone's `y`; shell.html `#crt-tabs`, `#crt-vars`):
 Not built: the panel does not move the camera (at a narrow window it covers the body's left); a part is not turned (Spore's rotate); the variant on
 its way is a picture, not the part on the body; the part picked is not marked on the body (its tab and variant are).
 
+## Thirteenth round (29 Nov 2026, v11.255): one appendage at a time, and a body that holds still
+
+The person, 29 Nov 2026, after playing v11.254: *"We need to focus on making the mouths and eye area more careful and easily manipulatable. It's
+pretty much impossible for you to make it perfect without my eyes on it since the arms move and the eyes expand while the arms don't. So sight
+lines are complex and it can look odd trying to figure out how the mouth parts would look — I think we move back to basics and just make each
+appendage a thing you can assemble into mouth parts. So each tentacle can be placed individually, but it would have that classic kind of inverted
+position when placing."*
+
+**The person's answers (29 Nov 2026):** placing — *a mirror pair* (place one, its mirror on the other side; a lone one on the midline);
+scope — *all three clades* in the first pass; the roster — *kept as it is* (every species builds as before, the old rings and petals stay; the
+roster may move over later, one species at a time); the creator — *still while editing* (the rest pose; motion only on the swim and action icons).
+
+Built (creatures_spec.js `PARTS.limb`, `LIMB_JOB`, `LIMB_STYLE`, `limbDef`, `limbRoot`, `limbPose`, compile's `ctx.limbs`, `BREATH_RIDE`;
+lab.js `updateLab`'s still; creator.js the tab and the drop's side; combat.js `armsOf`; physics.js the chain's `bd`):
+- **An appendage is a part** (`limb`): one chain of segments placed by hand, its mirror across the midline (`mirror`, on; a root on the midline
+  is one chain). Its root is (x, y, z) taken onto the skin along the line from the body's axis (`limbRoot`: the ellipse of a round body, the box of a
+  square one), so a drag slides it over the body and the drop puts it on the side it was let go on. It points out from the skin, leaned forward by
+  `fw` and curled toward a point ahead on the axis by `curl` over its length (`limbPose`); `len`, `w`, `segs`, `taper` its size and make.
+- **Its job is its style's** (`LIMB_JOB`): **feed** — it blooms open on the bite by `gape` and closes after, and in a hold it is drawn to the
+  struck point as the petals are (`c.mouth`); **arm** — it swings with the beat by `amp`, lies back on the jet, reaches and holds as the arms do
+  (thrust, reach); **feel** — a slow sway. The styles: ringmouths `tentacle` (arm), `feeder` (feed); slowbloods `petal` (feed), `feeler` (feel);
+  hingeshells `mandible`, `palp` (feed), `antenna` (feel). Upper and lower petal pairs round a small mouth make a jaw that opens on the bite.
+- **One draw however many**: in play every appendage of a body is one rig (compile, after the parts); in the lab each its own, so it is picked
+  alone. Combat's arm ring (`armsOf`) never takes the appendages' rig for the ring.
+- **The creator holds the body still** (lab.js `updateLab`): no breath, the arms at rest, while it neither swims nor acts; when it stops it is
+  built again at rest (a clock keeps its phase).
+- **The arms' roots ride the breath in play** (`BREATH_RIDE` {on, rate 3}): a mantle's pulse scaled the body and the eyes merged into it, while
+  the rigs stood beside it. Each chain now moves whole by what the body's scale does to its root, the scale taken through a low-pass first, so the
+  breath (a 2 s beat) passes and the jet's squeeze (a jolt) does not — ridden whole, it folded the soft-arm's held ring (test/anim.js "nor by the
+  jet": 3.31 m/s at a tip against 1.27). A ring held on the jet does not ride.
+
+Not built: the roster's mouths made of appendages (the person: later, one species at a time, if wanted); an appendage's own capsule (a hold on it,
+its loss and regrowth: the ring's arms have them); a camera that turns the face to you for placing mouthparts; the hingeshells' plate mouth's
+`feed` parts are still its own (an appendage beside them is a second set).
+
 ## The ganglion (21 Sep 2026) — a design note for later, the person's
 
 Abilities are to come from a **universal ganglion model**: a neuron cluster that drives a motor cortex, which contracts muscles — or communicates —
