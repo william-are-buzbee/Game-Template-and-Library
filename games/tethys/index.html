@@ -207,7 +207,7 @@ body.creator #title{opacity:0!important}
 <div id="fade" class="layer"></div>
 <canvas id="spark" class="layer"></canvas>
 <div id="stats"></div>
-<script>window.TETHYS_BUILD={v:"v11.251",wh:"13858adf244fc83a"};</script>
+<script>window.TETHYS_BUILD={v:"v11.252",wh:"892ce97cfccda2e0"};</script>
 <script>
 // loader.js — the page's loader, in tethys.html only, outside the game's bundle and before it: three.js and the world cache fetched side by side, then the
 // game. Since v11.215 (three.js-ready) three.js is loaded as a module — every release after r160 is only that — with import(); its exports are copied onto
@@ -8151,7 +8151,7 @@ function compile(spec, s, pal, opt) {
       r.meshes = g.children.slice(r.C[0], r.C[1]).concat(bf.children.slice(r.D[0], r.D[1]));
       if (r.P[1] > r.P[0]) {
         const m = new THREE.Mesh(merge(P.slice(r.P[0], r.P[1])), mat);
-        (soft || bf).add(m);
+        body.add(m); // v11.252: a child of the body, so it breathes with it (a mantle's pulse, a coil's breath) as the merged body does in play — beside it, the flesh swelled over it
         r.meshes.push(m);
       }
     }
@@ -18184,6 +18184,10 @@ const lab = {
 const LAB_GATE = false;
 function labOk(k,v){return !lab.player||!LAB_GATE||seen(k,v);} // k: 'sp' | 'cl' | 'co' | 'pt'
 function labStyles(kind,clade,cur,core){const st=stylesFor(kind,clade,core);return lab.player&&LAB_GATE?st.filter(s=>s===cur||seen('pt',kind+':'+s)):st;} // the styles offered for a part: all of the clade's that stand on the core (v11.70), or in the creator the seen ones (and the one it wears)
+// The stage (v11.252; the person, 29 Nov 2026: "the current one is awesome. I would rather see one where you're out in open ocean for now. Just to
+// see what it's like"): open, the lab and the creator stand in open water over the deep floor (test/benchpage.js's open water, the
+// floor far below: the water, its snow and its light alone; 12 m down, where the sun still reaches it — at 20–30 the water closes in green); open false, at the peak as before. From play (the conception) it is where you are.
+const LAB_STAGE = {open: true, x: 20000, y: -12, z: 40000};
 const LAB_CLADES = ['ringmouths', 'slowbloods', 'hingeshells', 'drifters'],
   LAB_SECS = ['species', 'core', 'parts', 'coat', 'readout', 'save'];
 const MAT_HI = addTint(new THREE.MeshLambertMaterial({vertexColors: true, emissive: new THREE.Color(0.55, 0.32, 0.08)}), 'lam', true, undefined, undefined, 'body'); // the part under the cursor
@@ -18216,7 +18220,8 @@ function labBuild() {
   lab.floor = floor;
   if (lab.from === 'play') {
     lab.o.y = Math.max(groundAt(lab.o.x, lab.o.z) + size * 0.4, Math.min(lab.o.y, TIDE - 1 - size * 0.4));
-  } else {
+  } else if (LAB_STAGE.open) lab.o.set(LAB_STAGE.x, LAB_STAGE.y, LAB_STAGE.z); // v11.252: in open water, a floor animal too (nothing under it to stand on)
+  else {
     lab.o.set(0, floor ? floor0 + size * 0.35 : clamp(floor0 + 4.5 + size * 0.5, floor0 + 3, TIDE - 2 - size * 0.4), 0);
   }
   b.g.position.copy(lab.o);
@@ -19021,6 +19026,24 @@ function labHover(e) {
   if (p !== LAB_SP.part) {LAB_SP.part = p; labHi(p);}
   canvas.style.cursor = i >= 0 || p >= 0 ? 'grab' : '';
 }
+// the hand well clear of the body (v11.252): outside the body's box on the screen by LAB_FAR's px, or by its share of the box's larger side if more
+const LAB_FAR = {px: 90, k: 0.35};
+function labFar(e) {
+  const b = lab.b && lab.b.body;
+  if (!b || !b.geometry) return true;
+  const g = b.geometry;
+  if (!g.boundingBox) g.computeBoundingBox();
+  const bb = g.boundingBox, r = canvas.getBoundingClientRect(), v = new THREE.Vector3();
+  b.updateMatrixWorld(true);
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (let i = 0; i < 8; i++) {
+    v.set(i & 1 ? bb.max.x : bb.min.x, i & 2 ? bb.max.y : bb.min.y, i & 4 ? bb.max.z : bb.min.z).applyMatrix4(b.matrixWorld).project(camera);
+    const sx = ((v.x + 1) / 2) * r.width + r.left, sy = ((1 - v.y) / 2) * r.height + r.top;
+    x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy);
+  }
+  const m = Math.max(LAB_FAR.px, LAB_FAR.k * Math.max(x1 - x0, y1 - y0));
+  return e.clientX < x0 - m || e.clientX > x1 + m || e.clientY < y0 - m || e.clientY > y1 + m;
+}
 // a part's numbers as the build read them (lab.v: defaults filled), written into the working spec
 function labPartGet(i, k) {const p = lab.v.parts[i]; return p ? p[k] : undefined;}
 function labPartMove(i, dy, dz) {
@@ -19071,7 +19094,7 @@ function labDrop() {
         .applyQuaternion(player.g.quaternion)
         .multiplyScalar(6 + s.size * 2)
         .add(player.pos)
-    : V3(2, floor0 + 4 + s.size * 0.5, -6);
+    : LAB_STAGE.open ? V3(lab.o.x + 2, lab.o.y, lab.o.z - 6) : V3(2, floor0 + 4 + s.size * 0.5, -6); // beside the stage (v11.252: the cells stream round it)
   p.y = Math.max(p.y, groundAt(p.x, p.z) + s.size * 0.4);
   const ch = chunkAt(p.x, p.z);
   if (!ch) {
@@ -19080,7 +19103,7 @@ function labDrop() {
   }
   const c = spawn(ch, 'lab', p, mulberry(lab.placed++));
   c.home.copy(p);
-  labMsg(inPlay ? 'placed ahead of you' : 'placed at the peak: pick a clade to meet it');
+  labMsg(inPlay ? 'placed ahead of you' : LAB_STAGE.open ? 'placed beside the stage' : 'placed at the peak: pick a clade to meet it');
 }
 // ---------- enter, leave, frame ----------
 function labEnter(spec, asPlayer) {
@@ -19108,7 +19131,8 @@ function labEnter(spec, asPlayer) {
     lab.yaw = player.yaw + Math.PI * 0.75;
   } else {
     menuPage('none');
-    player.pos.set(0, dispY, 0); // the cells stream round player.pos: the peak, where the creature is shown (v11.47.2: the menu's camera may be anywhere)
+    if (LAB_STAGE.open) player.pos.set(LAB_STAGE.x, LAB_STAGE.y, LAB_STAGE.z);
+    else player.pos.set(0, dispY, 0); // the cells stream round player.pos: the peak, where the creature is shown (v11.47.2: the menu's camera may be anywhere)
   }
   hintEl.textContent = isTouch
     ? 'drag to turn'
@@ -19291,11 +19315,17 @@ addEventListener('mousemove', e => {
       const p = labPlaneHit(e, labHandleAt(h)).add(D.off);
       if (spineMove(lab.spec, D.i, p.y, LAB_SP.ax === 'y' ? h.z : p.z)) labRebuildSoon(false);
     } else if (D.kind === 'part') {
-      const p = labPlaneHit(e, D.p0);
-      labPartMove(D.i, p.y - D.p0.y, p.z - D.p0.z);
-      D.gone = D.moved > 12 && !labOnBody(e) && !labIsReq(lab.v.parts[D.i], GRAMMAR[lab.v.clade], CORES[lab.v.core.kind]); // v11.248: pulled off the body, it goes when let go (a part the clade must have never does)
+      // v11.252 (the person: "make it so you have to drag it far enough away that it deletes, but otherwise snaps back"): pulled well clear of the
+      // body (labFar) the part is gone from sight, and goes if let go there; anywhere nearer it follows the hand and stays on the body (the seat)
+      const far = D.moved > 12 && labFar(e) && !labIsReq(lab.v.parts[D.i], GRAMMAR[lab.v.clade], CORES[lab.v.core.kind]); // a part the clade must have never goes
+      D.gone = far;
+      {const r = lab.b.built[D.i]; if (r && r.meshes) for (const m of r.meshes) m.visible = !far;} // every move: a rebuild still on its way would show it again
       canvas.style.cursor = D.gone ? 'no-drop' : 'grabbing';
-      labRebuildSoon(false);
+      if (!D.gone) {
+        const p = labPlaneHit(e, D.p0);
+        labPartMove(D.i, p.y - D.p0.y, p.z - D.p0.z);
+        labRebuildSoon(false);
+      }
     }
     return;
   }
@@ -19316,7 +19346,7 @@ addEventListener('mouseup', e => {
   if (LAB_SP.drag) { // a gesture ends: nothing moved, nothing to undo; else the panel follows
     const D = LAB_SP.drag;
     LAB_SP.drag = null;
-    if (D.kind === 'part' && D.gone && e && !labOnBody(e)) { // let go off the body: the part is taken out (v11.248)
+    if (D.kind === 'part' && D.gone) { // let go well clear of the body: the part is taken out (v11.248; v11.252 the distance, labFar)
       lab.spec.parts.splice(D.i, 1);
       LAB_SP.part = -1;
       lab.hi = -1;
