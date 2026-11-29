@@ -212,4 +212,6 @@ which found four repositories sharing no code, copying it instead (the same rand
     more; a second kill fails it, and the log says which. Its first run after said it: memory — 13.4 GB free to 7.9 by the end of the
     first view, to 1.3 within 15 s of the second, killed; the retry killed at once (the kill had missed the browser, playwright's own
     process group). Since: each of horizon_page's three views runs in a browser and a machine of its own (`HZ=k`; Tethys's parts ten), the
-    kill takes every process under the run, and a retry waits for half the machine's memory back (at most 60 s).
+    kill takes every process under the run, and a retry waits for half the machine's memory back (at most 60 s). Its first run after:
+    the view passed, then a turn for a view it was not drawing took 6.5 GB (0.7 here) and starved it; with `HZ` the test now does its own
+    view only, and its peak here fell from 2.3 GB to 1.5.

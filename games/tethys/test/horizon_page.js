@@ -22,9 +22,12 @@ const HZ=process.env.HZ!==undefined&&process.env.HZ!==''?+process.env.HZ:-1; // 
     await page.evaluate(()=>{const rf=window.renderFrame;window.renderFrame=function(){};choose(0,V3(20000,1,40000),Math.PI/4,0);player.fp=true;window.__hold=1; // one game, put there once
       const st=window.__step;window.__step=n=>{for(let i=0;i<n;i++){player.pos.y=window.__hold;player.vel.y=0;st(1);}};window.__step(60);window.renderFrame=rf;
       window.__grab=()=>{const gl=renderer.getContext(),w=gl.drawingBufferWidth,h=gl.drawingBufferHeight,px=new Uint8Array(w*h*4);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,px);return {w,h,px};};});
-    let view=-1;for(const pl of PLACES){const name=pl.yaw===0?'along the grid':'across the grid';
-      await page.evaluate(yaw=>{player.yaw=player.byaw=yaw;faceQ(player);},pl.yaw); // turned where it floats
-      for(const y of pl.y){view++;if(HZ>=0&&view!==HZ)continue;for(let f=0;f<FRAMES;f++){ // a frame at a time: a page that draws many in one call runs out of memory
+    // the views (a place's yaw, an eye height); with HZ only that one, and nothing done for the others — no turn, no step (29 Nov 2026: a turn
+    // for a view not drawn, after the drawn one, took 0.7 GB here and 6.5 on a CI machine)
+    const VIEWS=[];for(const pl of PLACES)for(const y of pl.y)VIEWS.push({pl,y});let yaw=null;
+    for(const {pl,y} of HZ>=0?[VIEWS[HZ]]:VIEWS){const name=pl.yaw===0?'along the grid':'across the grid';
+      if(pl.yaw!==yaw){yaw=pl.yaw;await page.evaluate(yaw=>{player.yaw=player.byaw=yaw;faceQ(player);},pl.yaw);} // turned where it floats
+      {for(let f=0;f<FRAMES;f++){ // a frame at a time: a page that draws many in one call runs out of memory
         const q=await page.evaluate(a=>{window.__hold=a.y;window.__step(a.gap);const above=wasAbove===true;
           const A=window.__grab();waterDome.visible=false;renderFrame();const B=window.__grab();waterDome.visible=true;
           const bg=scene.background;scene.background=new THREE.Color(1,0,0);renderFrame();const C=window.__grab();scene.background=bg;
