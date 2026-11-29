@@ -434,6 +434,32 @@ The person, 29 Nov 2026, after playing with v11.251: *"the attempted fix helped 
    12 m down (at 20–30 m the water closed in green and dim); `p` places beside it. `open` false puts it back at the peak. The conception's window
    stays where the parent is.
 
+**The person's answers (29 Nov 2026):** the creator's light — *"Do the pin"*: built v11.253 (lab.js `LAB_STAGE.noon`, `labClock`, `labNoonH`):
+on the stage the hour the picture is drawn at is the day's local noon, the world's own clock and tide running on underneath (a slot's world and
+its ledger keep their time). Item 1 likely found (v11.253): at conception the "start from another" grid offered the player's saved bodies of every
+clade, and taking one of another clade was refused without a word ("a child never changes clade", a message the creator hides); it now offers the
+parent's clade's only.
+
+## Eleventh round (29 Nov 2026, v11.253): a part's configs
+
+The person, 29 Nov 2026: *"create the dropdown menu for each part when you click on it."* (The Eighth round's configs: *"the ortho and the soft-arm
+mouth parts the same 'part' but have two separate configs … by maybe clicking a drop down menu or just being able to select a 'template' or
+'config' per part."*)
+
+Built (creator.js `crtConfigs`, `crtCfgUsable`, `crtCfgApply`, `crtCfgHtml`; lab.js the click; shell.html `#crt-cfg`):
+- **A click on a part** (a press and a release that did not move it; a drag still drags) opens its configs beside the parts' column, at the click's
+  height, off the body: a panel of pictures, the part as it is first and lit.
+- **The configs** are the shapes the clade's species wear of that kind on this core — two that differ only in their lengths and their place are one
+  (a size is the wheel's: the soft-arm's beak and the ortho's are one beak, its tooltip naming every species that wears it) — then each style no
+  species wears, at its defaults. Only those that build on this body (a valve's eyes need its valves), drawn on this very body (the part alone).
+  The hingeshells' eyes have 17, the ringmouths' mouths 2 (beak, rasp); every kind of every clade has one at least.
+- **A picture takes the part over**: its style and its numbers, the lengths scaled from that species' body to this one by their girths (a body's
+  widest half width or height: F.L is not one measure across cores), the place (x, y, z) kept; the seat puts it on the skin. The panel stays open to
+  try another; ctrl+z undoes each; a click on the water or the part's own picture, or Esc, closes it.
+- **Words:** none; each picture's name is its tooltip.
+
+Next, if wanted: configs the player makes (keep a part as you shaped it, offered with the rest), and configs across clades (the person's call).
+
 ## The ganglion (21 Sep 2026) — a design note for later, the person's
 
 Abilities are to come from a **universal ganglion model**: a neuron cluster that drives a motor cortex, which contracts muscles — or communicates —

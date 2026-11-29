@@ -12693,3 +12693,45 @@ creatures` against main: every body the same).
 1. How the switch from the plumb to the finback was made (item 1).
 2. The open-water stage: keep it, go back to the peak, or something else (the person's images).
 3. Whether the fins and tails on a breathing body need to ride the breath too.
+
+## v11.253 — a part's configs, the stage at noon (29 Nov 2026)
+
+The person (29 Nov 2026): *"Do the pin. And now … create the dropdown menu for each part when you click on it."* CREATOR.md Eleventh round.
+
+**A part's configs** (creator.js `crtConfigs`, `crtCfgUsable`, `crtCfgApply`, `crtCfgOpen`/`Close`, `crtCfgHtml`, `crtGirth`; lab.js the click;
+shell.html `#crt-cfg`). A click on a part on the body (a press and a release that did not move it) opens a panel of pictures beside the parts'
+column at the click's height: the part as it is, then its configs —
+- the shapes the clade's species wear of that kind on this core, two that differ only in their lengths and place counted once (sizes are the wheel's:
+  the soft-arm's, the arrow's, the coil's, the great's, the ortho's … beak is one beak; its tooltip names them all), then each style none wears at its
+  defaults; only those that build on this body (`crtCfgUsable`, tried once a body), each drawn as the part alone on this body;
+- a picture takes the part over: its style and numbers, lengths scaled by this body's girth over the source species' (its widest half width or height
+  along it — F.L measures a coilbody's soft body only), its place (x, y, z) kept, the seat putting it on the skin. The panel stays to try another;
+  ctrl+z undoes each; the water, the part's own picture or Esc closes it. A picture with nothing of its own to draw (the hose's eyes, on its
+  valves) is not offered.
+Counts: the hingeshells' eyes 17 configs, the ringmouths' mouths 2, every kind of every clade at least one.
+
+**The stage at noon** (lab.js `LAB_STAGE.noon`, `labClock`, `labNoonH`; main.js after the steps): *"Do the pin."* While the lab is on the open stage
+the hour the picture is drawn at is the day's local noon; the world's clock and tide run on underneath, so a slot's world and its ledger keep their
+time. The eye and the haze snap to it on entering.
+
+**At conception, the parent's clade only** (creator.js `crtPicker`): the "start from another" grid offered the player's saved bodies of every clade,
+and one of another clade was refused without a word ("a child never changes clade", hidden in the creator) — the likeliest reading of *"If I start
+out as a plumb and then move to finback I don't think I get access to new parts."*
+
+**Tests:** `test/creator.js`: on the soft-arm, the ortho, the finback, the sickle, the scuttle and the jelly, every part's configs — the list as long
+as its usable configs and the part itself, no word, the last one taken (the style; x, y, z kept; the body built) and undone to the very spec, closed;
+242 configs; the soft-arm's and the ortho's beaks one config; the hour drawn on the stage is noon of the same day. The full suite, `node test/types.js`,
+`npm run check`.
+
+**Seen** (headless Chromium, the menu's creator at night: the hour drawn 15, noon): the soft-arm's mouth clicked, its two configs and itself beside
+the column; the sickle's eyes, 17 and itself, the trap's stalks taken and on its head; Esc closing it. No page error.
+
+**What it cost:** main.js's frame gained one call (`labClock`: a mode check out of the lab). `node test/perf.js` against main: the creatures'
+frame ×0.97 / p95 ×0.80, the simulation the same to the bit, what a frame asks of the GPU the same at every place, every count, the pictures the same
+pixel for pixel. The CPU's side of drawing (renderFrame, which the change does not touch) read ×1.56 / ×1.32 / ×1.33 at the forest, shore and canopy,
+and on a second run (N=5) ×0.89 / ×1.30 / ×1.23: the column's noise (v11.250's read ×0.57–×1.21 on unchanged code).
+
+**Unseen, ask in this order:**
+1. Whether the configs read as what they are at 48 px (the hingeshells' eyes: seventeen dark pictures).
+2. Configs the player makes (a part kept as shaped, offered with the rest), and across clades — wanted?
+3. Whether the plumb → finback trouble was the conception's grid (now the parent's clade only).
