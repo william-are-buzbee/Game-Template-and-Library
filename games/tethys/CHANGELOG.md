@@ -12784,7 +12784,8 @@ the cluster clicked in the panel and taken; Esc. No page error. The tabs' pictur
 `node test/perf.js` against main: what a frame asks of the GPU the same at every place, every count; every body the same to the bit, built and posed;
 the simulation the same to the bit; the pictures the same pixel for pixel; every kind's build ×1.00, a cell ×1.00–×1.02; the creatures' frame ×0.86
 (node) and ×0.99 (Chromium). The CPU's side of drawing (renderFrame, untouched) read ×0.64 / ×0.67 / ×1.20 at the forest, shore and canopy, and a second run (N=5) ×1.24 / ×1.58 / ×1.22: the
-column's noise on code the change does not touch (v11.253 read ×1.56 / ×1.32 / ×1.33 then ×0.89 / ×1.30 / ×1.23 on unchanged code).
+column's noise on code the change does not touch: main against main (identical sources, N=5) read it ×0.88, ×1.23, ×0.89, ×1.69, ×0.61, ×1.25
+and ×0.85 across the bench's seven readings.
 In the creator: the variants' check (`crtUsable`) is one build a variant, once a body's make-up — 2–45 ms a tab on the soft-arm, 2–71 ms on the sickle
 (the eyes' 17) in headless Chromium's CPU — paid when a tab opens or a part is added or taken out, never during a drag.
 
