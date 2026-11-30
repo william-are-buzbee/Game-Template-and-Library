@@ -21,7 +21,7 @@ js+='\nglobal.__sn={set:(x,y,z)=>{player.pos.set(x,y,z);player.vel.set(0,0,0);ca
 // v11.236: the light at the snow's points by the shader's sum over its uniforms, against the ground's from three's lights (below)
 function snowLit(){const f=(dx,dy,dz,D)=>{const u=Math.max(0,1-Math.sqrt(dx*dx+dy*dy+dz*dz)/D);return u*u;},lum=(r,g,b)=>0.2126*r+0.7152*g+0.0722*b;
   return {pl:on=>{FX.plight=on;},dayl:y=>daylightAt(y),hour:h=>{const now=(clockH+SOLAR_H0)%DAY_H;window.skip(((h-now+DAY_H)%DAY_H)/DAY_H);},
-    src:(x,y,z)=>{const s={x:x,y:y,z:z,color:0x6fe0c8,intensity:1,distance:12,d:0};lightSources.push(s);return s;},unsrc:s=>{const k=lightSources.indexOf(s);if(k>=0)lightSources.splice(k,1);},
+    src:(x,y,z)=>{const s={x:x,y:y,z:z,color:0x6fe0c8,intensity:1,distance:12,d:0};lightSources.push(s);return s;},mid:()=>{for(let i=0;i<PN;i++){if(pk[i]===255||ps[i*2+1]<=0)continue;return {x:ppG[i*3]+ORIGIN.x+1,y:ppG[i*3+1],z:ppG[i*3+2]+ORIGIN.z};}return null;},unsrc:s=>{const k=lightSources.indexOf(s);if(k>=0)lightSources.splice(k,1);},
     eval:s=>{let n=0,maxL=0,maxG=0,worst=0,nearL=0;const ox=ORIGIN.x,oz=ORIGIN.z,L=[0,0,0],G=[0,0,0];
       for(let i=0;i<PN;i++){if(pk[i]===255||ps[i*2+1]<=0)continue;n++;const x=ppG[i*3],y=ppG[i*3+1],z=ppG[i*3+2],wx=x+ox,wz=z+oz,dl=daylightAt(y);
         const pf=f(x-plU.value.x,y-plU.value.y,z-plU.value.z,plight.distance),gf=f(wx-plight.position.x,y-plight.position.y,wz-plight.position.z,plight.distance),C=['r','g','b'];
@@ -91,14 +91,14 @@ ok(sites[15].W.w[0]>sites[16].W.w[0]*1.5&&sh(sites[15],0)>0.15,'the deep maximum
 // from three's own lights (hemi's sky colour, the sun by depth, plight and the pool by the same falloff) × SN_ALB: never over it. To v11.233 the
 // ambient's floor (0.45, 0.75, 0.95) lit the snow at 480 m by day at ~60% of its noon light, where the ground had under 1%.
 {const lt=__lt;
-  const at=(name,x,y,z,hour,pl,src)=>{__sn.set(x,y,z);lt.hour(hour);lt.pl(pl);__step(90);let s=null;if(src){s=lt.src(x+3,y,z+1);__step(3);}const o=lt.eval(src?s:null);if(s)lt.unsrc(s);o.name=name;
+  const at=(name,x,y,z,hour,pl,src)=>{__sn.set(x,y,z);lt.hour(hour);lt.pl(pl);__step(90);let s=null;if(src){const m=lt.mid()||{x:x+3,y:y,z:z+1};s=lt.src(m.x,m.y,m.z);__step(3);} /* v11.262: a metre off a flake that is drawn (the snow is a shell round the camera, which the body's turn places): beside the body, 3 m off, it fell outside the shell once the soft-arm's turn rate moved */const o=lt.eval(src?s:null);if(s)lt.unsrc(s);o.name=name;
     console.log('  '+name+': '+o.n+' points, the snow\'s light up to '+o.maxL.toFixed(4)+' (luminance; the ground\'s facing up × SN_ALB '+o.maxG.toFixed(4)+'), at most '+o.worst.toFixed(3)+' of the ground\'s'+(src?', within 4 m of the light '+o.nearL.toFixed(3):''));return o;};
   const sh=at('the lit shallows at noon (the forest, 8 m)',330,-8,0,15,true);
   const mid=at('mid-water at noon (120 m over the slope)',Math.cos(5.44)*1300,-120,Math.sin(5.44)*1300,15,true);
   const dk=at('the dark deep at noon, 480 m, the own light off',6000,-480,0,15,false);
   const dl=at('the same, the own light on',6000,-480,0,15,true);
   const ng=at('the shallows at midnight, the own light off',330,-8,0,0,false);
-  const ls=at('the dark deep with a light source 3 m off (the pool: a bacterial glow\'s)',6000,-480,0,15,false,true);
+  const ls=at('the dark deep with a light source a metre off a flake (the pool: a bacterial glow\'s)',6000,-480,0,15,false,true);
   lt.pl(true);
   for(const o of [sh,mid,dk,dl,ng,ls])ok(o.n>50&&o.worst<=1+1e-6,o.name+': never brighter than the ground facing up takes ('+o.worst.toFixed(3)+' of it × SN_ALB, '+o.n+' points)');
   ok(dk.maxL<0.015*sh.maxL,'black water with nothing lit leaves the snow dark: its light at 480 m by day '+(100*dk.maxL/sh.maxL).toFixed(2)+'% of the noon shallows\' (the daylight there '+(100*lt.dayl(-480)).toFixed(2)+'%; to v11.233 ~60%)');

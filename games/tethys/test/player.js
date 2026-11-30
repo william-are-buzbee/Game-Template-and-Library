@@ -18,8 +18,9 @@ require('./stub.js');require(tmp);
 const X=global.__pl;let fails=0;
 function check(ok,msg){if(!ok){fails++;console.error('  FAIL '+msg);}else console.log('  ok   '+msg);}
 // ---- 1. the presets (v11.71): speed, accel and turn are derive's, as every animal's; the contact mass is the creatures' rule; the fixed few are the preset's ----
-const FIXED={soft:{jet:true,jetImp:10,cam:6.5,size:1.6,sprint:undefined,venom:undefined,ability:'ink'},fin:{sprint:1.75,cam:7.5,size:1.8,jet:false,jetImp:undefined,venom:undefined,ability:'stun'},
+const FIXED={soft:{jet:true,jetImp:10.3,cam:6.5,size:1.6,sprint:undefined,venom:undefined,ability:'ink'},fin:{sprint:1.75,cam:7.5,size:1.8,jet:false,jetImp:undefined,venom:undefined,ability:'stun'},
   coil:{jet:true,jetImp:7,cam:6.3,size:1.5,sprint:undefined,venom:{kind:'paralyse',t:5,against:{slowbloods:1,ringmouths:1}},ability:'withdraw'}}; // v11.75: the numbers are the build's and the founder's row (player.js): the jet's kick and the sprint derive's terms, the arm the body's length (the coilshell's 6.5 is 6.3), the venom DEFS.coil's, the ability its parts'
+// v11.262: the soft-arm's kick 10 → 10.3 — the jet's kick is derive's share of its top speed, and that went 8.1 → 8.4 with its skirt's hand-drawn drag gone (fins as plates)
 for(const id in FIXED){const C=X.CLADES.find(c=>c.id===id),o=FIXED[id];if(!C){check(false,id+': no preset');continue;}
   const d=X.derive(X.SPECS[id]),bad=Object.keys(o).filter(k=>JSON.stringify(!!o[k]===o[k]?!!C[k]:C[k])!==JSON.stringify(o[k]));
   check(C.speed===d.speed&&C.accel===d.accel&&C.turn===d.turn,id+': speed '+C.speed+' accel '+C.accel+' turn '+C.turn+' off derive ('+d.mode+', '+d.length+' m)');
