@@ -4,6 +4,12 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.261 (30 Nov 2026): the ringmouths' arms as pieces** (creatures_spec.js `PARTS.arms` `each`, `armsPlan`; parts.js `armRing`, `ringCurl`;
+lab.js `labArm*`; creator.js `CRT.arm`, `crtArmAdd`; test/creator.js; CREATOR.md Seventeenth round). Each arm of a ring is an entry (angle, length,
+width, spread, segments, widths, bend, a mirrored pair), picked by a click and shaped by the appendage's handles; one arm pair dropped from the arms tab.
+The ring stays one ring (pose, grab, hold, autotomy as before); the ten planned rings carry their plans written out, the same to the bit. **Ask:**
+whether pieces of the ring (not appendages) is right for the ringmouths; the beak as pieces.
+
 **v11.260 (30 Nov 2026): the petals as mirrored pairs** (creatures_spec.js the twelve petal mouths and the blank; lab.js the strip's split;
 test/creator.js; CREATOR.md Sixteenth round). The person: *"separate appendages is the right call, but still inverted on each side"*. Every petal
 ring is now mirrored pairs, the ring turned until it is its own mirror (1.35°, −6.15°, 16.35°); the split makes a mirror-true ring into pairs.
@@ -24,14 +30,6 @@ lab.js the strip's split; test/creator.js; CREATOR.md Fifteenth round). The pers
 individual pieces"* — the slowbloods first. Every petal mouth is a `hole` and a ring of `petal` appendages, the same to 10 µm and in every derived
 number; the simulation measured against main (CHANGELOG). The strip splits a ring or a pair into appendages of their own. **Next:** the ringmouths'
 arm rings and beaks as pieces. **Ask:** whether rings should stay rings in the roster or be split.
-
-**v11.256 (30 Nov 2026): an appendage of its own shape, put on the skin under the hand** (creatures_spec.js `PARTS.limb`, `limbShape`,
-`limbBloom`, the mouth's `hole`; lab.js `labSkinHit`, `LAB_LH`; creator.js `crtLimbStrip`; test/creator.js; CREATOR.md Fourteenth round). The
-person: placing felt *"strangely on an orb"*, and each appendage needs *"its own characteristics"* — answered: handles on the part, rotation for
-appendages now and every part next, mirror and ring. The root goes on the mesh under the hand and slides over it; each appendage aims (yaw, pitch),
-twists, curves, has a width per segment and a count, and copies as a pair or a ring. Handles: segment balls (wheel width, drag curve), the tip
-(drag aim and length); an icon strip. Every petal mouth in the roster rebuilds from a `hole` and a ring of petals to a micrometre. **Next:**
-rotation for every part. **Ask:** the handles' feel; which species to move onto appendages first.
 
 ## Open
 

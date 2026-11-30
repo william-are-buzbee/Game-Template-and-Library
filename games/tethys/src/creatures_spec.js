@@ -1662,6 +1662,17 @@ function feedParts(P, pal, y0, z0, R, down, kind, n, len) {
 // the arm plans (CLADES: the ring differentiated): 242 the ringmouths' 2-4-2 (creatures_builders PLAN242); fan the lurker's forward
 // fan in two tiers; crawl the rasp's six (the grasp pair forward, four oars); raise the watcher's four held up. An arm's phi: for a
 // ring 0 is the top, for a flat ring 0 is forward; len/w multiply the ring's, sp offsets the pose's spread.
+// the arms' plan: the ring's own pieces (each, a mirror's twin after it) or the plan named (v11.261)
+function armsPlan(p) {
+  if (!Array.isArray(p.each) || !p.each.length) return PLANS[p.plan] || null;
+  const out = [];
+  for (const e of p.each) {
+    const a = {}; for (const k in e) if (k !== 'mirror') a[k] = e[k];
+    out.push(a);
+    if (e.mirror && Math.abs(Math.sin(e.phi || 0)) > 1e-3) out.push(Object.assign({}, a, {phi: -(e.phi || 0)}));
+  }
+  return out;
+}
 const PLANS = {
   242: PLAN242,
   fan: [
@@ -2128,13 +2139,13 @@ const PARTS = {
   // raise) lie on the floor round y: z0 is where an arm starts along its axis, y0 its height, sw the sideways sweep of the pose.
   arms: {
     reg:{
-      jet:{clades:['ringmouths'],params:['n','z','R','len','w','segs','curve','ks','damp','cosMax','plan','phase','taper','col','shade']},
-      cone:{clades:['ringmouths'],params:['n','z','R','len','w','segs','curve','ks','damp','cosMax','plan','phase','taper','col','shade','s0','s1','a0','a1','k0','k1']},
-      withdraw:{clades:['ringmouths'],cores:['coilbody'],params:['n','z','R','len','w','segs','curve','ks','damp','cosMax','plan','phase','taper','col','shade','s0','a0']},
+      jet:{clades:['ringmouths'],params:['each','n','z','R','len','w','segs','curve','ks','damp','cosMax','plan','phase','taper','col','shade']},
+      cone:{clades:['ringmouths'],params:['each','n','z','R','len','w','segs','curve','ks','damp','cosMax','plan','phase','taper','col','shade','s0','s1','a0','a1','k0','k1']},
+      withdraw:{clades:['ringmouths'],cores:['coilbody'],params:['each','n','z','R','len','w','segs','curve','ks','damp','cosMax','plan','phase','taper','col','shade','s0','a0']},
       hold:{clades:['ringmouths'],off:true,params:['n','z','R','len','w','segs','curve','ks','damp','cosMax','plan','phase','taper','col','shade','s0','a0']}, // off (v11.70.1, the person): worn by no species; kept, offered to no one
-      crawl:{clades:['ringmouths'],params:['n','len','w','segs','ks','damp','cosMax','plan','phase','z0','y0','taper','h','col','shade','s0','s1','a0','a1','k0','k1','sw']},
-      raise:{clades:['ringmouths'],params:['n','len','w','segs','ks','damp','cosMax','plan','phase','z0','y0','taper','h','col','shade','s0','a0','wob','wf','f0','sw']},
-      net:{clades:['ringmouths'],params:['n','z','R','len','w','segs','curve','ks','damp','cosMax','plan','phase','taper','col','shade','soft','web','wsp','sieve','s0','s1','a0','wob','wf','f0','jet']},
+      crawl:{clades:['ringmouths'],params:['each','n','len','w','segs','ks','damp','cosMax','plan','phase','z0','y0','taper','h','col','shade','s0','s1','a0','a1','k0','k1','sw']},
+      raise:{clades:['ringmouths'],params:['each','n','len','w','segs','ks','damp','cosMax','plan','phase','z0','y0','taper','h','col','shade','s0','a0','wob','wf','f0','sw']},
+      net:{clades:['ringmouths'],params:['each','n','z','R','len','w','segs','curve','ks','damp','cosMax','plan','phase','taper','col','shade','soft','web','wsp','sieve','s0','s1','a0','wob','wf','f0','jet']},
       hang:{clades:['drifters'],params:['n','R','len','w','segs','ks','damp','cosMax','phase','y0','taper','col','soft','a0','pm']},
       lines:{clades:['drifters'],params:['n','R','len','w','segs','ks','damp','cosMax','phase','y0','taper','col','soft','lean','toff']}
     },
@@ -2151,6 +2162,10 @@ const PARTS = {
       ks: {label: 'stiffness', k: 'k', b: [8, 90], x: [3, 150], d: 55},
       damp: {label: 'damping', k: 'k', b: [4, 12], x: [2, 20], d: 9},
       cosMax: {label: 'joint limit', k: 'k', b: [0.2, 0.9], x: [0.05, 1], d: 0.55},
+      // the arms as pieces (v11.261; CREATOR.md Seventeenth round): an entry an arm — {phi (round the ring; 0 the top, + toward −x), len and w (× the
+      // ring's), sp (its spread past the pose's), and its own segs, curve, ws (each segment's width, root first) where it has them; mirror: and
+      // its twin at −phi}, in the ring's order. Where given it is the plan (n then its count, armsPlan); none: the plan by its name
+      each: {label: 'the arms, each', k: 'l', d: null},
       plan: {label: 'plan', k: 's', opts: ['242', 'equal', 'fan', 'crawl', 'raise'], d: (F, p) => (p.style === 'crawl' ? 'crawl' : p.style === 'raise' ? 'raise' : F.anchors.collar ? '242' : 'equal')},
       phase: {label: 'phase (steps)', k: 'k', b: [0, 1], x: [-2, 2], d: 0.5},
       z0: {label: 'first z', k: 'len', b: [0, 0.6], x: [-1, 1], d: 0},
@@ -2187,7 +2202,8 @@ const PARTS = {
         flat = st0 === 'crawl' || st0 === 'raise',
         down = st0 === 'hang' || st0 === 'lines',
         o = {ks: p.ks, damp: p.damp, cosMax: p.cosMax, mat: ctx.mat, taper: p.taper};
-      if (PLANS[p.plan]) o.plan = PLANS[p.plan];
+      const plan = armsPlan(p);
+      if (plan) o.plan = plan;
       if (p.phase !== 0.5) o.phase = (p.phase * TAU) / Math.max(1, p.n);
       if (flat) o.flat = true;
       if (down) o.down = true;
@@ -2250,7 +2266,7 @@ const PARTS = {
         anim = (t, spd) => {
           ringPose(rig, p.s0, p.a0, ck(t, spd));
         };
-      const pl = PLANS[p.plan],
+      const pl = plan,
         lk = pl ? pl.reduce((a, e) => a + (e.len || 1), 0) / pl.length : 1;
       return {
         rig: rig,
@@ -4266,7 +4282,7 @@ const SPECS = {
       {kind: 'eyes', style: 'cluster', n: 3},
       {kind: 'mouth', style: 'beak'},
       {kind: 'skirt'},
-      {kind: 'arms', style: 'jet', len: 2.1, w: 0.21, segs: 4}
+      {kind: 'arms', style: 'jet', each: [{phi: -0.55, len: 1.35, w: 0.95, mirror: true}, {phi: -1.3, len: 0.5, w: 1.7, sp: 0.7, mirror: true}, {phi: -2.05, len: 0.5, w: 1.7, sp: 0.7, mirror: true}, {phi: -2.9, len: 0.5, w: 1.4, sp: -0.15, mirror: true}], n: 8, len: 2.1, w: 0.21, segs: 4}
     ],
     behaviour: {role: 'player'}
   },
@@ -4283,7 +4299,7 @@ const SPECS = {
       {kind: 'eyes', style: 'cluster', n: 3},
       {kind: 'mouth', style: 'beak'},
       {kind: 'skirt'},
-      {kind: 'arms', style: 'jet', len: 0.8, w: 0.08, segs: 3, ks: 80, damp: 10}
+      {kind: 'arms', style: 'jet', each: [{phi: -0.55, len: 1.35, w: 0.95, mirror: true}, {phi: -1.3, len: 0.5, w: 1.7, sp: 0.7, mirror: true}, {phi: -2.05, len: 0.5, w: 1.7, sp: 0.7, mirror: true}, {phi: -2.9, len: 0.5, w: 1.4, sp: -0.15, mirror: true}], n: 8, len: 0.8, w: 0.08, segs: 3, ks: 80, damp: 10}
     ],
     behaviour: {role: 'hunter'}
   },
@@ -4299,7 +4315,7 @@ const SPECS = {
       {kind: 'eyes', style: 'collar', n: 8},
       {kind: 'eyes', style: 'cluster', n: 3},
       {kind: 'mouth', style: 'beak'},
-      {kind: 'arms', style: 'withdraw', len: 0.95, w: 0.09, segs: 3, ks: 70, damp: 10, s0: 0.26, a0: 0.12}
+      {kind: 'arms', style: 'withdraw', each: [{phi: -0.55, len: 1.35, w: 0.95, mirror: true}, {phi: -1.3, len: 0.5, w: 1.7, sp: 0.7, mirror: true}, {phi: -2.05, len: 0.5, w: 1.7, sp: 0.7, mirror: true}, {phi: -2.9, len: 0.5, w: 1.4, sp: -0.15, mirror: true}], n: 8, len: 0.95, w: 0.09, segs: 3, ks: 70, damp: 10, s0: 0.26, a0: 0.12}
     ],
     hit: [
       {a: [0, 0.65, -1.1], b: [0, 1.1, -1.1], r: 0.8},
@@ -4319,7 +4335,7 @@ const SPECS = {
       {kind: 'eyes', style: 'collar', n: 8},
       {kind: 'eyes', style: 'cluster', n: 5},
       {kind: 'mouth', style: 'beak'},
-      {kind: 'arms', style: 'cone', len: 1.15, w: 0.12, segs: 4, ks: 60, damp: 10, s0: 0.3, s1: 0.1, a0: 0.1, a1: 0.1, k0: 0.6, k1: 1.4}
+      {kind: 'arms', style: 'cone', each: [{phi: -0.55, len: 1.35, w: 0.95, mirror: true}, {phi: -1.3, len: 0.5, w: 1.7, sp: 0.7, mirror: true}, {phi: -2.05, len: 0.5, w: 1.7, sp: 0.7, mirror: true}, {phi: -2.9, len: 0.5, w: 1.4, sp: -0.15, mirror: true}], n: 8, len: 1.15, w: 0.12, segs: 4, ks: 60, damp: 10, s0: 0.3, s1: 0.1, a0: 0.1, a1: 0.1, k0: 0.6, k1: 1.4}
     ],
     hit: [
       {a: [0, 0.7, -1.15], b: [0, 1.2, -1.15], r: 0.9},
@@ -4342,6 +4358,8 @@ const SPECS = {
       {
         kind: 'arms',
         style: 'cone',
+        each: [{phi: -0.55, len: 1.35, w: 0.95, mirror: true}, {phi: -1.3, len: 0.5, w: 1.7, sp: 0.7, mirror: true}, {phi: -2.05, len: 0.5, w: 1.7, sp: 0.7, mirror: true}, {phi: -2.9, len: 0.5, w: 1.4, sp: -0.15, mirror: true}],
+        n: 8,
         z: 3.95,
         R: 0.38,
         len: 2.2,
@@ -4383,6 +4401,8 @@ const SPECS = {
       {
         kind: 'arms',
         style: 'cone',
+        each: [{phi: -0.55, len: 1.35, w: 0.95, mirror: true}, {phi: -1.3, len: 0.5, w: 1.7, sp: 0.7, mirror: true}, {phi: -2.05, len: 0.5, w: 1.7, sp: 0.7, mirror: true}, {phi: -2.9, len: 0.5, w: 1.4, sp: -0.15, mirror: true}],
+        n: 8,
         z: 3.95,
         R: 0.36,
         len: 3.6,
@@ -4421,7 +4441,7 @@ const SPECS = {
       {kind: 'eyes', style: 'collar', n: 8, z: 3.75, R: 0.58, r: 0.08, sy: 0.82, y0: 0},
       {kind: 'eyes', style: 'cluster', n: 3, y: 0.36, z: 3.85, R: 0.26, r: 0.12},
       {kind: 'mouth', style: 'beak', y: -0.05, z: 4.0, R: 0.2},
-      {kind: 'arms', style: 'cone', z: 3.95, R: 0.34, len: 4.2, w: 0.2, segs: 5, curve: 0.04, ks: 55, damp: 9, s0: 0.18, s1: 0.08, a0: 0.2, a1: 0.08, k0: 0.6, k1: 1.5}
+      {kind: 'arms', style: 'cone', each: [{phi: -0.55, len: 1.35, w: 0.95, mirror: true}, {phi: -1.3, len: 0.5, w: 1.7, sp: 0.7, mirror: true}, {phi: -2.05, len: 0.5, w: 1.7, sp: 0.7, mirror: true}, {phi: -2.9, len: 0.5, w: 1.4, sp: -0.15, mirror: true}], n: 8, z: 3.95, R: 0.34, len: 4.2, w: 0.2, segs: 5, curve: 0.04, ks: 55, damp: 9, s0: 0.18, s1: 0.08, a0: 0.2, a1: 0.08, k0: 0.6, k1: 1.5}
     ],
     hit: [
       {a: [0, 0, -5.6], b: [0, 0, 3.4], r: 0.46},
@@ -4895,7 +4915,7 @@ const SPECS = {
       {kind: 'shell', style: 'coil', n: 16, R0: 0.06, R1: 0.4, cy: 0.3, cz: -0.38, k: 0.36, carry: 'up'},
       {kind: 'eyes', style: 'collar', n: 8, z: 0.3, R: 0.21, r: 0.032, sy: 0.8, y0: 0.1},
       {kind: 'mouth', style: 'rasp', y: -0.1, z: 0.44, R: 0.09, h: 0.06},
-      {kind: 'arms', style: 'crawl', n: 6, len: 0.5, w: 0.06, segs: 3, ks: 60, damp: 9, cosMax: 0.45, plan: 'crawl', z0: 0.34, y0: -0.08, taper: 0.78, h: 0.8, col: 'flesh', s0: -0.15, s1: -0.15, a0: 0.06, a1: 0.06, sw: 0.3}
+      {kind: 'arms', style: 'crawl', each: [{phi: -0.35, len: 1.3, mirror: true}, {phi: -1, len: 0.75, w: 1.3, mirror: true}, {phi: -1.7, len: 0.7, w: 1.3, mirror: true}], n: 6, len: 0.5, w: 0.06, segs: 3, ks: 60, damp: 9, cosMax: 0.45, plan: 'crawl', z0: 0.34, y0: -0.08, taper: 0.78, h: 0.8, col: 'flesh', s0: -0.15, s1: -0.15, a0: 0.06, a1: 0.06, sw: 0.3}
     ],
     hit: [
       {a: [0, 0.35, -0.42], b: [0, 0.55, -0.42], r: 0.38},
@@ -4916,7 +4936,7 @@ const SPECS = {
       {kind: 'eyes', style: 'collar', n: 8, z: 0.3, R: 0.95, r: 0.11, sy: 0.6, y0: 0.6},
       {kind: 'eyes', style: 'cluster', n: 3, y: 0.95, z: 0.35, R: 0.36, r: 0.15},
       {kind: 'mouth', style: 'beak', y: 0.2, z: 0.5, R: 0.28},
-      {kind: 'arms', style: 'crawl', n: 8, len: 4.0, w: 0.34, segs: 5, curve: 0, ks: 45, damp: 8, cosMax: 0.45, plan: 'fan', z0: 0.3, y0: 0.12, taper: 0.78, h: 0.8, col: 'top', shade: true, s0: 0, s1: 0.5, a0: 0.04, a1: 0, k0: 1.2, k1: 1.8, sw: 0.15}
+      {kind: 'arms', style: 'crawl', each: [{phi: -0.32, len: 1.25, w: 0.9, mirror: true}, {phi: -0.8, len: 0.62, w: 1.3, mirror: true}, {phi: -1.25, len: 0.6, w: 1.3, mirror: true}, {phi: -1.7, len: 0.45, w: 1.2, mirror: true}], n: 8, len: 4.0, w: 0.34, segs: 5, curve: 0, ks: 45, damp: 8, cosMax: 0.45, plan: 'fan', z0: 0.3, y0: 0.12, taper: 0.78, h: 0.8, col: 'top', shade: true, s0: 0, s1: 0.5, a0: 0.04, a1: 0, k0: 1.2, k1: 1.8, sw: 0.15}
     ],
     hit: [{a: [0, 0.6, -1.0], b: [0, 0.6, -0.3], r: 0.95}],
     behaviour: {role: 'ambush', floor: true}
@@ -4935,7 +4955,7 @@ const SPECS = {
       {kind: 'head', style: 'turret', y: 0.85, z: 0.5, R: 0.5, sy: 0.9, n: 5, er: 0.17, ex: 0.56, ey: 0.24, ez: 0.8},
       {kind: 'mouth', style: 'beak', y: 0.1, z: 0.45, R: 0.14},
       {kind: 'arms', style: 'crawl', n: 4, len: 2.2, w: 0.2, segs: 5, ks: 45, damp: 8, cosMax: 0.45, plan: 'equal', phase: 0.5, z0: 0.35, y0: 0.1, taper: 0.8, h: 0.85, col: 'top', shade: true, s0: -0.32, s1: -0.32, a0: 0.06, a1: 0.06, sw: 0.25},
-      {kind: 'arms', style: 'raise', n: 4, len: 2.0, w: 0.16, segs: 5, ks: 40, damp: 8, cosMax: 0.45, plan: 'raise', z0: 0.35, y0: 0.45, taper: 0.78, h: 0.85, col: 'top', shade: true, s0: 0.8, a0: 0.2, wob: 0.1, wf: 0.9, f0: 0.7, sw: 0.15}
+      {kind: 'arms', style: 'raise', each: [{phi: -0.5, len: 1.3, w: 0.9, mirror: true}, {phi: -2.4, len: 0.7, w: 1.2, mirror: true}], n: 4, len: 2.0, w: 0.16, segs: 5, ks: 40, damp: 8, cosMax: 0.45, plan: 'raise', z0: 0.35, y0: 0.45, taper: 0.78, h: 0.85, col: 'top', shade: true, s0: 0.8, a0: 0.2, wob: 0.1, wf: 0.9, f0: 0.7, sw: 0.15}
     ],
     hit: [{a: [0, 0.35, -1.2], b: [0, 0.6, 0.5], r: 0.65}],
     behaviour: {role: 'watch', floor: true}
@@ -5242,7 +5262,7 @@ const SPEC_BLANK = {
     parts: [
       {kind: 'eyes', style: 'collar', n: 8},
       {kind: 'mouth', style: 'beak'},
-      {kind: 'arms', style: 'jet', len: 2.1, w: 0.21, segs: 4}
+      {kind: 'arms', style: 'jet', each: [{phi: -0.55, len: 1.35, w: 0.95, mirror: true}, {phi: -1.3, len: 0.5, w: 1.7, sp: 0.7, mirror: true}, {phi: -2.05, len: 0.5, w: 1.7, sp: 0.7, mirror: true}, {phi: -2.9, len: 0.5, w: 1.4, sp: -0.15, mirror: true}], n: 8, len: 2.1, w: 0.21, segs: 4}
     ]
   },
   slowbloods: {

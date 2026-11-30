@@ -604,6 +604,35 @@ Built (creatures_spec.js the twelve petal mouths and the blank; lab.js `labLimbA
 Not done: the ringmouths' arm rings and beaks as pieces (next, the person's yes); a ring the strip grows (`ringp`) is laid from where the piece is,
 so it is its own mirror only by chance — its split then gives singles.
 
+## Seventeenth round (30 Nov 2026, v11.261): the ringmouths' arms as pieces
+
+The person, 30 Nov 2026, after v11.260: *"go ahead with the ringmouths."* (Asked before: the ringmouths' arm rings and beaks as pieces, after the
+petals — *"After the separate appendages part, yeah."*)
+
+**Decided here, to be checked with the person:** the ringmouths' arms are pieces *of their ring*, not appendages (`limb`). A ringmouth's ring does
+what the petals never did — it swims (the jet's spread and close, the cone's speed band), walks (the crawl), withdraws under the shell, grabs and holds
+two arms to a prey (`landsOn`, the grip), drops an arm and grows it back (autotomy, `RIG_STUMP`) — all of it reading the ring whole. Moved onto
+appendages, every one of those would have to be rebuilt round a body's loose limbs, and the game would play differently. As pieces of the ring each
+arm is shaped and placed by itself, a pair by default, and every behaviour holds.
+
+Built (creatures_spec.js `PARTS.arms` `each`, `armsPlan`; parts.js `armRing` (an arm's own segs, ws, curl), `ringPose`/`ringCurl`; physics.js the
+chain's `curl`; lab.js `labArmSel`, `labArmWrite`, `labArmAt`, `labArmMove`, `labArmAct`; creator.js `CRT.arm`, the arm's strip, `crtArmAdd`):
+- **The arms as entries.** The arms part takes `each`: an entry an arm — `phi` round the ring, `len` and `w` (× the ring's), `sp` (its spread past
+  the pose's), and its own `segs`, `ws` (each segment's width) and `curl` (a bend along it, in toward the axis: the grasp), `mirror` (and its twin
+  at −phi). It is the ring's plan where given (`armsPlan`); the ring's count follows it.
+- **The roster.** The soft-arm, arrow, coilshell, great, ortho, plumb, quill (the 2-4-2), the rasp (crawl), the lurker (fan), the watcher's raised
+  four and the ringmouths' blank carry their plan written out as pairs: built as before to the bit (the same draws, every point, every vertex, every
+  derived number). Rings of copies alike (the pall's, the veil's, the watcher's crawling four) keep their count until their first edit, when they are
+  written out as pairs.
+- **In the creator.** A click on an arm picks it (the rest of the ring stays; a click elsewhere on the ring picks another). Its handles are the
+  appendage's: the tip dragged turns the arm round the ring, swings it out or in and lengthens it; a segment dragged bends it; the wheel thickens a
+  segment or lengthens the arm. The strip: fewer or more segments, curved or straight, the mirrored pair (off: two arms of their own; on: joined
+  with an arm across from it), another arm beside it, this arm off (Delete). Its twin follows mirrored. The arms tab's first tile is one arm pair:
+  dropped on the body it goes on the ring at the angle where it was let go (on the midline, one arm).
+
+Not done: the beak as pieces (it is one part already, `mouth:beak`, placed by itself); the ring's own radius and place per arm (each arm's root is on
+the ring); the drifters' hanging rings (theirs hang, `kind` 2: no pieces).
+
 ## The ganglion (21 Sep 2026) — a design note for later, the person's
 
 Abilities are to come from a **universal ganglion model**: a neuron cluster that drives a motor cortex, which contracts muscles — or communicates —

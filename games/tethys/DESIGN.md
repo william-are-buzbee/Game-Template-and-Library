@@ -2166,6 +2166,12 @@ far LOD), `setLOD`, steering, one `updateX` per role, `updateCreatures()`.
   v11.260 (CREATOR.md Sixteenth round): the roster's petals are mirrored pairs (`mirror`, `bloom`) — three for a ring of six, four for eight, two
   for four — the ring they make turned until it is its own mirror (six 1.35°, eight −6.15°, four 16.35°). The strip's split makes a ring that is its
   own mirror into pairs, any other into single pieces.
+  v11.261 (CREATOR.md Seventeenth round): the ringmouths' arms as pieces. The ring stays one ring (`armRing`: one rig, its pose, the grab and
+  hold, autotomy and regrowth unchanged); its arms are entries in the arms part's `each` (`armsPlan`): `phi`, `len` and `w` (× the ring's), `sp`,
+  and their own `segs`, `ws`, `curl` (a bend along the arm, toward the axis or the floor: parts.js `ringCurl`; none, ringPose's closed forms),
+  `mirror` (and its twin at −phi). The ten rings with a named plan (242, crawl, fan, raise) carry it written out, built to the bit as before. The
+  creator: a click on an arm picks it (`CRT.arm`), the appendage's handles and strip shape it (the tip: round the ring, out, longer; a segment: the
+  bend; the wheel: a segment's width, the length), its twin mirrored; one arm pair dropped on the ring from the arms tab.
 - **Roles:** hunter (chases prey; `strike {tell, dur, speed, range}` for one that cocks and lunges — the tell slows it, turns it to
   the prey and drives `st.tell`, then a burst at `speed` with `st.strike` on and one bite within `reach`; `burst {on, off}`
   for burst-and-coast: speed and accel on a duty cycle, full for `on` s then a third for `off` s, in the chase and the wander

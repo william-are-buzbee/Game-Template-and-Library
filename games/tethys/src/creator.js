@@ -13,6 +13,7 @@ const CRT = {
   dragged: false, // the last press on a variant was a drag, not a click
   tab: '', // the panel's open tab: a part kind (v11.254)
   sel: -1, // the part picked on the body (a click on it), −1 none
+  arm: -1, // on an arm ring picked: the arm clicked, its chain in the ring's order (v11.261), −1 the whole ring
   scroll: {}, // each tab's variants as scrolled
   pick: false // the species' pictures open
 };
@@ -121,6 +122,8 @@ const CRT_SVG = {
   mir: '<path d="M12 3v18" stroke-dasharray="2 2"/><path d="M9 7 4 12l5 5zM15 7l5 5-5 5z"/>',
   ringm: '<circle cx="12" cy="12" r="7" stroke-dasharray="3 3"/><path d="M9 12h6"/>',
   ringp: '<circle cx="12" cy="12" r="7" stroke-dasharray="3 3"/><path d="M9 12h6M12 9v6"/>',
+  dup: '<path d="M12 5v14M5 12h14"/>',
+  del: '<path d="M5 12h14"/>',
   split: '<circle cx="12" cy="12" r="2"/><path d="M12 5V3M12 21v-2M5 12H3M21 12h-2M7 7 5.5 5.5M17 17l1.5 1.5M17 7l1.5-1.5M7 17l-1.5 1.5"/>'
 };
 function crtBtn(act, tip, on) {return '<button data-crt="' + act + '" title="' + tip + '"' + (on ? ' class="on"' : '') + '><svg viewBox="0 0 24 24">' + CRT_SVG[act] + '</svg></button>';}
@@ -166,6 +169,13 @@ function crtPanel() {
   }
   h += '</div><div id="crt-vars">';
   if (tab) {
+    const ring = tab === 'arms' ? crtRingOf(-1) : -1;
+    if (ring >= 0) { // one arm pair, to put on the ring where it is let go (v11.261; the person: "2 when you drag and drop them")
+      const st = v.parts[ring].style, sp = crtSpecOf('arms', st, cl);
+      sp.parts[0].each = [{phi: -0.7, mirror: true}];
+      sp.parts[0].n = 2;
+      h += '<div class="tile" data-kind="arms" data-v="-1" title="one arm pair"><img data-key="arm|' + cl + '|' + st + '" src="' + crtIconFor('arm|' + cl + '|' + st, sp, 0) + '" draggable="false"></div>';
+    }
     const all = crtConfigs(tab, cl, v.core.kind), ok = crtUsable(tab), sp = CRT.sel >= 0 && v.parts[CRT.sel].kind === tab && lab.spec.parts[CRT.sel] ? crtShape(lab.spec.parts[CRT.sel]) : null; // the part as written (lab.spec), as the species' are: the build's defaults would make every shape differ
     all.forEach((c, j) => {
       const use = ok.indexOf(j) >= 0;
@@ -293,9 +303,11 @@ function crtAddCfg(spec, c) {
   return true;
 }
 // the part picked on the body (a click on it, v11.254): its tab opens, its variant is lit, a variant clicked becomes its shape; −1 none
-function crtSelect(i) {
-  if (i === CRT.sel && (i < 0 || (lab.v && lab.v.parts[i] && CRT.tab === lab.v.parts[i].kind))) return;
+function crtSelect(i, arm) {
+  const a = i >= 0 && arm !== undefined ? arm : -1;
+  if (i === CRT.sel && a === CRT.arm && (i < 0 || (lab.v && lab.v.parts[i] && CRT.tab === lab.v.parts[i].kind))) return;
   CRT.sel = i;
+  CRT.arm = a;
   if (i >= 0 && lab.v && lab.v.parts[i]) CRT.tab = lab.v.parts[i].kind;
   crtRender();
 }
@@ -317,6 +329,7 @@ function crtLimbStrip() {
   const L = typeof labLimbSel === 'function' ? labLimbSel() : null;
   if (!L) return '';
   const p = L.p, on = (k, b) => crtBtn(k, b[0], b[1]).replace('data-crt="' + k + '"', 'data-lh="' + k + '"');
+  if (L.arm) return '<div id="crt-limb">' + on('segm', ['fewer segments']) + on('segp', ['more segments']) + '<span class="gap"></span>' + on('curve', ['curved or straight', Math.abs(p.curl) > 1e-3]) + '<span class="gap"></span>' + on('mir', ['a mirrored pair', p.mirror]) + on('dup', ['another arm beside it']) + on('del', ['this arm off the ring (delete)']) + '</div>'; // an arm of a ring (v11.261)
   return '<div id="crt-limb">' + on('segm', ['fewer segments']) + on('segp', ['more segments']) + '<span class="gap"></span>' + on('twl', ['twist']) + on('twr', ['twist']) + on('curve', ['curved or straight', Math.abs(p.curl) > 1e-3]) + '<span class="gap"></span>' +
     on('mir', ['a mirrored pair', p.mirror && !(p.ring >= 2)]) + on('ringm', ['a smaller ring (' + (p.ring >= 2 ? p.ring : 'none') + ')']) + on('ringp', ['a larger ring', p.ring >= 2]) + ((p.ring >= 2 || p.mirror) ? '<span class="gap"></span>' + on('split', [p.ring >= 2 ? 'the ring as pieces: mirrored pairs where it is its own mirror' : 'each copy a piece of its own']) : '') + '</div>';
 }
@@ -356,6 +369,7 @@ function crtDrop(e) {
   CRT.dragged = !!g && g.moved > 4;
   if (!g || !lab.b || mode !== 'lab' || !CRT.dragged) return;
   if (!labOnBody(e) && labPickPart(e) < 0) return; // dropped in the water: nothing
+  if (g.j === -1) {crtArmAdd(e); return;} // one arm pair onto the ring (v11.261)
   const v = lab.v, c = crtConfigs(g.kind, v.clade, v.core.kind)[g.j], at = crtDropAt(e);
   if (!c) return;
   labUndoPush();
@@ -380,6 +394,33 @@ function crtDrop(e) {
   }
   labBuild();
   CRT.sel = i >= n ? i : -1;
+  labRender();
+}
+// the arm ring one pair is put on: the ring under the hand, else the body's first that takes pieces; −1 none
+function crtRingOf(at) {
+  const ps = lab.v ? lab.v.parts : [];
+  if (at >= 0 && ps[at] && labArmsOwn(ps[at])) return at;
+  return ps.findIndex(p => labArmsOwn(p));
+}
+// one arm pair onto the ring (v11.261): at the angle round the ring where the hand let go (a click: the side, below the grasp), a pair but on the
+// midline, its numbers the ring's own; picked
+function crtArmAdd(e) {
+  const ai = crtRingOf(e ? labPickPart(e) : -1), pv = ai >= 0 && lab.v.parts[ai];
+  if (!pv) return;
+  const each = labArmsEach(pv), n = labArmsMap(each).length, flat = pv.style === 'crawl' || pv.style === 'raise';
+  let phi = -1.0;
+  if (e) {const at = crtDropAt(e); phi = flat ? Math.atan2(at.x, at.z) : Math.atan2(-at.x, at.y);} // a ring's angle from its top toward −x round the body's axis; a flat ring's from forward toward +x
+  const pair = Math.abs(Math.sin(phi)) > 0.12;
+  if (n + (pair ? 2 : 1) > 32) return;
+  labUndoPush();
+  each.push(pair ? {phi: +phi.toFixed(4), mirror: true} : {phi: +(Math.abs(phi) < HPI ? 0 : Math.PI).toFixed(4)});
+  const p = lab.spec.parts[ai];
+  p.each = each;
+  p.n = labArmsMap(each).length;
+  labBuild();
+  CRT.sel = ai;
+  CRT.tab = 'arms';
+  CRT.arm = n;
   labRender();
 }
 crtEl.addEventListener('mousedown', e => {
@@ -413,6 +454,7 @@ crtEl.addEventListener('click', e => {
   if (t.dataset.tab) {CRT.tab = t.dataset.tab; crtRender(); return;}
   if (t.dataset.v !== undefined) { // a variant clicked, not dragged: the part picked takes its shape; with none of that kind picked, it is added where it sits on its species
     if (CRT.dragged) {CRT.dragged = false; return;}
+    if (t.dataset.v === '-1') {crtArmAdd(null); return;} // one arm pair clicked: on the ring's side, below the grasp
     const v = lab.v, c = crtConfigs(t.dataset.kind, v.clade, v.core.kind)[+t.dataset.v];
     if (!c) return;
     if (CRT.sel >= 0 && v.parts[CRT.sel] && v.parts[CRT.sel].kind === c.p.kind) {crtCfgApply(CRT.sel, c); return;}
