@@ -4,6 +4,12 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.262 (30 Nov 2026): fins as plates** (creatures_spec.js `finPlate`, `finForces`, derive, `DERIVE_K` finCf … modeTurn; test/fins.js; CREATOR.md
+Eighteenth round). The person: fins placed anywhere should *"actually affect the physics of movement without being arbitrary"*; answered: convert all,
+split the turn, lift, all three clades. Every fin is a plate; drag, steadiness on each axis (against the body's Munk moment) and lift come from its size,
+place and facing; the hand numbers are gone. Speeds within ±10%; seven turns moved more (basker ×0.56, soft-arm ×0.83, veil ×0.86, plumb ×1.10, flicker
+×1.21, grazer ×1.31, eel ×1.32). **Next:** the placeable fin (v11.263), the two axes and lift in play (v11.264). **Ask:** how the seven feel.
+
 **v11.261 (30 Nov 2026): the ringmouths' arms as pieces** (creatures_spec.js `PARTS.arms` `each`, `armsPlan`; parts.js `armRing`, `ringCurl`;
 lab.js `labArm*`; creator.js `CRT.arm`, `crtArmAdd`; test/creator.js; CREATOR.md Seventeenth round). Each arm of a ring is an entry (angle, length,
 width, spread, segments, widths, bend, a mirrored pair), picked by a click and shaped by the appendage's handles; one arm pair dropped from the arms tab.
@@ -24,12 +30,6 @@ object), and the rows are remade as one literal. Census: creatures 1, spawn rows
 **v11.258 (30 Nov 2026): every chain one shape** (physics.js `makeChain`; test/live.js, test/creator.js). The chains were 5 hidden classes at
 the forest (keys added after `makeChain` by armRing and the appendage, makeRig, the mouth, simChain's `rw`, autotomy): every key is now in its literal
 with a neutral default, the builders assign, and the census's `chains` row reads 1. The simulation the same to the bit. **Ask:** nothing.
-
-**v11.257 (30 Nov 2026): the slowbloods' mouths as pieces** (creatures_spec.js the twelve petal mouths and the blank, `GRAMMAR.slowbloods.req`;
-lab.js the strip's split; test/creator.js; CREATOR.md Fifteenth round). The person: *"making the mouth parts that exist now but implement them as
-individual pieces"* — the slowbloods first. Every petal mouth is a `hole` and a ring of `petal` appendages, the same to 10 µm and in every derived
-number; the simulation measured against main (CHANGELOG). The strip splits a ring or a pair into appendages of their own. **Next:** the ringmouths'
-arm rings and beaks as pieces. **Ask:** whether rings should stay rings in the roster or be split.
 
 ## Open
 

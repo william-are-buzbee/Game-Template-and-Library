@@ -478,7 +478,8 @@ const CORES = {
         L = c.L,
         segd = [],
         ch = makeChain(n, -1, 0, 1, 0, {ks: c.ks, damp: c.damp, cosMax: c.cosMax}),
-        wAtI = c.knots ? i => knotV(c.knots, i / n, 'w') : i => c.w0 + c.w1 * (1 - i / n); // the spine (v11.246): a link's width off knots down the chain, u 0 the head and 1 past the last link
+        wAtI = c.knots ? i => knotV(c.knots, i / n, 'w') : i => c.w0 + c.w1 * (1 - i / n), // the spine (v11.246): a link's width off knots down the chain, u 0 the head and 1 past the last link
+        fins = []; // its dorsal and lobes as plates, for derive (v11.262)
       let vol = 0;
       for (let i = 0; i < n; i++) {
         const w = wAtI(i),
@@ -487,8 +488,8 @@ const CORES = {
         vol += w * w * 1.35 * L;
         if (i === 0) S.push(part(G.box(w * 1.05, w * 1.2, c.hl), 0, -0.02, c.hl * 0.5, pal.top, {c2: pal.belly}));
         else if (i < n - 1) {
-          if (c.fin) S.push(part(G.box(0.05, w * c.fh, L * 0.9), 0, w * 0.95, -L / 2, pal.fin || pal.top));
-        } else tailTrio(S, pal, -L, w * c.lobes, c.ll, pal.fin || pal.top);
+          if (c.fin) {S.push(part(G.box(0.05, w * c.fh, L * 0.9), 0, w * 0.95, -L / 2, pal.fin || pal.top)); if (ctx.fp) fins.push(finPlate(0.05, w * c.fh, L * 0.9, [{p: [0, w * 0.95, -L / 2 - i * L]}]));}
+        } else {tailTrio(S, pal, -L, w * c.lobes, c.ll, pal.fin || pal.top); if (ctx.fp) for (const q of tailTrioFins(-L, w * c.lobes, c.ll, [{p: [0, 0, -i * L]}])) fins.push(q);}
         segd.push({parts: S, chain: ch, k: i});
         ch.rl[i] = L;
         ch.rr[i] = w * 0.62;
@@ -535,7 +536,8 @@ const CORES = {
         volume: vol + w0 * w0 * 1.26 * c.hl,
         area: w0 * w0 * 1.35,
         cd: 0.5,
-        jet: false
+        jet: false,
+        fins: fins
       };
     }
   },
@@ -1662,6 +1664,45 @@ function feedParts(P, pal, y0, z0, R, down, kind, n, len) {
 // the arm plans (CLADES: the ring differentiated): 242 the ringmouths' 2-4-2 (creatures_builders PLAN242); fan the lurker's forward
 // fan in two tiers; crawl the rasp's six (the grasp pair forward, four oars); raise the watcher's four held up. An arm's phi: for a
 // ring 0 is the top, for a flat ring 0 is forward; len/w multiply the ring's, sp offsets the pose's spread.
+// ---------- fins as plates (v11.262; CREATOR.md Eighteenth round) ----------
+// The person, 30 Nov 2026: fins placed on top, on the side, anywhere, "and have it actually affect the physics of movement without being arbitrary".
+// A fin is a thin plate: its area S, span b (the in-plane side more across the flow), chord c, thickness t, its middle (x, y, z) and its normal
+// (nx, ny, nz), in the body's frame before the build's scale. A part's fin is a box drawn under a chain of transforms (inner first: {p, r, o} — a
+// part's place and turn, then its group's): the box's thinnest side is the normal. derive reads every fin by one rule (finForces); `own`: its drag is
+// its part's own (the tail's lobes: lobeF, lobeI), the plate only steadies. Made only for derive (ctx.fp), never in play
+function finPlate(w, h, l, chain, own) {
+  const ax = [V3(1, 0, 0), V3(0, 1, 0), V3(0, 0, 1)], c = V3(0, 0, 0), q = new THREE.Quaternion(), e = new THREE.Euler();
+  for (const T of chain) {
+    if (T.r) {q.setFromEuler(e.set(T.r[0], T.r[1], T.r[2], T.o || 'XYZ')); for (const a of ax) a.applyQuaternion(q); c.applyQuaternion(q);}
+    if (T.p) c.add(V3(T.p[0], T.p[1], T.p[2]));
+  }
+  const d = [w, h, l];
+  let k = 0;
+  if (d[1] < d[k]) k = 1;
+  if (d[2] < d[k]) k = 2;
+  const i = (k + 1) % 3, j = (k + 2) % 3, si = Math.abs(ax[i].z) <= Math.abs(ax[j].z) ? i : j, ci = si === i ? j : i;
+  return {S: d[i] * d[j], b: d[si], c: d[ci], t: d[k], x: c.x, y: c.y, z: c.z, nx: ax[k].x, ny: ax[k].y, nz: ax[k].z, own: !!own};
+}
+// the three lobes of tailTrio (creatures_builders.js) as plates, under the chain `outer`
+function tailTrioFins(z, hgt, len, outer, own) {
+  const out = [];
+  for (let i = 0; i < 3; i++) {const a = HPI + (i * TAU) / 3; out.push(finPlate(0.05, hgt, len, [{p: [Math.cos(a) * hgt * 0.5, Math.sin(a) * hgt * 0.5, z], r: [-0.55, 0, a - HPI], o: 'ZXY'}].concat(outer), own));}
+  return out;
+}
+// a flap rows' flaps (flapRow, creatures_builders.js) as plates, at rest: three phases a side, every flap; the paddles' drag is their own (`area`)
+function flapRowFins(np, p, hw) {
+  const out = [];
+  for (const sx of [1, -1]) for (let k0 = 0; k0 < 3; k0++) {
+    const a = sx * p.rake;
+    for (let k = k0; k < np; k += 3) {
+      const u = (k + 0.5) / np, z = p.z0 + (p.z1 - p.z0) * u, L = p.len * (0.5 + 0.5 * Math.sin(u * Math.PI)), X = (sx * L) / 2, rx = sx * (hw(u) - p.px);
+      const ch = /** @type {{p?: number[], r?: number[], o?: string}[]} */ ([{p: [rx + X * Math.cos(a), 0, z - X * Math.sin(a)], r: [0, a, 0]}, {p: [sx * p.px, p.py, 0]}]); // a transform chain: any of a place, a turn, its order
+      if (p.style === 'vertical') ch.push({r: [0, 0, HPI]});
+      out.push(finPlate(L + 0.2, p.th, p.w * (0.75 + 0.25 * Math.sin(u * Math.PI)), ch, true));
+    }
+  }
+  return out;
+}
 // the arms' plan: the ring's own pieces (each, a mirror's twin after it) or the plan named (v11.261)
 function armsPlan(p) {
   if (!Array.isArray(p.each) || !p.each.length) return PLANS[p.plan] || null;
@@ -2363,7 +2404,7 @@ const PARTS = {
     },
     build: (ctx, p) => {
       ctx.P.push(part(G.box(p.w, p.h, p.len), 0, p.y, p.z, palk(ctx.pal, 'ridge', 'web', 'top')));
-      return {mass: p.w * p.h * p.len * 1.5};
+      return {mass: p.w * p.h * p.len * 1.5, fins: ctx.fp ? [finPlate(p.w, p.h, p.len, [{p: [0, p.y, p.z]}])] : null}; // v11.262: a plate as any fin is
     }
   },
   skirt: {
@@ -2391,8 +2432,7 @@ const PARTS = {
           for (let i = 0; i < 3; i++) lobes[i].rotation.x = fl * (i ? -0.6 : 1);
         },
         thrust: 3 * p.h * p.len * p.amp * Math.sqrt(p.f0 + p.f1) * 0.5,
-        turn: 0.4,
-        area: p.h * p.R * 0.14 * 3
+        fins: ctx.fp ? [0, 1, 2].map(i => finPlate(p.R * 0.14, p.h, p.len, [{p: [0, p.R * 0.45 + p.h / 2, 0]}, {r: [0, 0, (i * TAU) / 3], p: [0, 0, p.z]}])) : null // v11.262: the lobes as plates (was turn 0.4 and their frontal area, by hand)
       };
     }
   },
@@ -2656,9 +2696,8 @@ const PARTS = {
               for (const m of fins) m.rotation.y = m.userData.i ? f * (m.userData.i === 1 ? 1 : -1) : p.dorsal * f;
             }
           : null,
-        turn: p.h * p.len * 3,
         thrust: p.h * p.len * p.amp * 2,
-        area: p.h * p.len * 0.1
+        fins: ctx.fp ? [0, 1, 2].map(i => finPlate(p.R * 0.08, p.h, p.len, [{p: [0, p.R * 0.9 + p.h * 0.45, -p.len * 0.25], r: [0.35, 0, 0]}, {r: [0, 0, (i * TAU) / 3], p: [0, 0, p.z]}])) : null // v11.262: as plates (was turn h × len × 3 and area h × len × 0.1, by hand)
       };
     }
   },
@@ -2725,7 +2764,8 @@ const PARTS = {
         capped: lobe < lobeRaw ? +(lobe / lobeRaw).toFixed(2) : 0, // v11.74: the share of the lobes' thrust the stem's muscle can drive, when it is less than all of it
         mass: stem * stem * 0.5 + p.lh * p.ll * 0.15, // v11.73: the three lobes are boxes 0.05 thick (tailTrio) — their volume, at the clade's density
         area: p.lh * p.ll * DERIVE_K.lobeF + p.ll * p.ll * p.amp * p.amp * DERIVE_K.lobeI, // v11.73: the lobes' skin friction (∝ their area) and their induced drag (∝ chord² × amp², the lift's cost — a tall narrow lobe pays less than a broad one for the same thrust; the beat stays out: it is the animation's number, and the size law is lenExp's). v11.72 found 0.45 points of tail buying +31% speed against no drag at all (0.05 of the lobe)
-        extent: [p.z + p.lz - p.ll * 0.5, p.z]
+        extent: [p.z + p.lz - p.ll * 0.5, p.z],
+        fins: ctx.fp ? tailTrioFins(p.lz, p.lh, p.ll, [{p: [0, 0, p.z]}], true) : null // v11.262: steadying as plates; their drag the tail's own (lobeF, lobeI)
       };
     }
   },
@@ -2841,11 +2881,13 @@ const PARTS = {
             abd.rotation.x = p.amp * Math.sin(ck(t, spd)) - p.flick * (st.strike || 0);
           },
           thrust: p.w0 * p.seg * n * p.flick * 0.5,
-          turn: 0.3,
+          fins: ctx.fp ? [-1, 0, 1].map(i => finPlate(p.w0 * 0.43, 0.01, p.seg, [{p: [i * p.w0 * 0.29, y - 0.02, z - p.seg * 0.5], r: [-a, i * 0.3, 0]}, {p: [0, p.y, p.z]}])) : null, // v11.262: its fan as plates (was turn 0.3)
           extent: [p.z - p.seg * n, p.z]
         };
       } else tailTrio(P, pal, p.pz, p.ph, p.pl, pal.flap || pal.top);
-      return {turn: p.style === 'fan' ? 0.6 : 0.3, thrust: p.style === 'spine' ? 0 : F.w1 * F.w1 * 2};
+      const fins = !ctx.fp ? null : p.style === 'fan' ? [] : p.style === 'plates' ? tailTrioFins(p.pz, p.ph, p.pl, []) : null; // v11.262: as plates (was turn 0.6 a fan, 0.3 else)
+      if (fins && p.style === 'fan') for (const sx of [1, -1]) for (let i = 0; i < 3; i++) fins.push(finPlate(p.w, 0.07, p.l, [{p: [sx * (p.x + i * p.dx), p.y + i * p.dy, p.z - i * p.dz], r: [0, sx * 0.45, sx * 0.35]}]));
+      return {thrust: p.style === 'spine' ? 0 : F.w1 * F.w1 * 2, fins: fins};
     }
   },
   // the legs: rear (the raptors' pairs off the trunk's tail), placed (jointed pairs at (±x, y, z) stepping dz, the knee at +(kx,ky,kz),
@@ -3068,7 +3110,7 @@ const PARTS = {
     build: (ctx, p) => {
       const F = ctx.F;
       ctx.P.push(part(G.box(p.w, p.h, p.l), 0, p.y, p.z, ctx.pal.top, {c2: ctx.pal.belly}));
-      return {streamline: 0.85, turn: -0.2};
+      return {fins: ctx.fp ? [finPlate(p.w, p.h, p.l, [{p: [0, p.y, p.z]}])] : null}; // v11.262: a plate (was streamline 0.85 and turn −0.2, by hand)
     }
   },
   // the bivalved carapace (CLADES): back (the whole trunk), small (the front half), hood (the raptors' hooded head), and since v11.25
@@ -3253,9 +3295,8 @@ const PARTS = {
           flapWave(flaps, ck(t, spd), p.amp, spd);
         },
         thrust: np * 2 * (p.style === 'rear' ? 0.5 : 1) * p.len * p.w * Math.sqrt(ctx.beat[0] + ctx.beat[1]) * 0.5,
-        turn: 0.5,
-        streamline: p.style === 'vertical' ? 0.9 : 1,
-        area: np * p.w * p.th * 2
+        area: np * p.w * p.th * 2,
+        fins: ctx.fp ? flapRowFins(np, p, hw) : null // v11.262: every flap a plate that steadies (was turn 0.5 and streamline 0.9 upright, by hand); its drag the paddles' own, as a tail's lobes' is
       };
     }
   },
@@ -3845,7 +3886,8 @@ function compileFrame(spec) {
 // per m/s² of its acceleration, and the stop on either. 0.22 puts a comb 15° behind through a 1.2 rad/s curve, about where the chains sit at that turn.
 const COMB_LAG={yaw:0.22,acc:0.05,max:0.5};
 const DERIVE_K = {
-  speed: 3.15, // m/s: the top speed of a 2 m body at thrust/drag 1 on a tail. v11.71: the roster's fit — the geometric mean of derived/hand over the ten tailed kinds that swim for their life or their meal (flee where a kind has one, else speed) was 1.21 at the old 3.8, spread ×1.21
+  speed: 3.16, // (3.15 to v11.261: ×1.003, the swimmers' geometric mean with the fins as plates)
+  // m/s: the top speed of a 2 m body at thrust/drag 1 on a tail. v11.71: the roster's fit — the geometric mean of derived/hand over the ten tailed kinds that swim for their life or their meal (flee where a kind has one, else speed) was 1.21 at the old 3.8, spread ×1.21
   tdExp: 0.35, // speed against thrust/drag: a steady body's goes as the square root (drag ∝ v²); the beat slowing under load flattens it, and the roster's tails fit 0.35 from the darter to the abyssal
   lenExp: 0.4, // speed against length: stride per beat ∝ L, beat rate ∝ L^-0.6 (muscle strain rate; Bainbridge's fish sit near L^0.5)
   mode: {undulate: 1, flap: 1, jet: 0.95, drift: 0.4, sail: 0.25}, // the propulsor against a tail at the same thrust/drag: a metachronal row matches it (fit 0.97 over seven paddlers), a jet wastes a little more in its refill (fit 1.00 over four), a bell's pulse and a sail's windage are slow by kind
@@ -3869,8 +3911,48 @@ const DERIVE_K = {
   turnMax: 8, // rad/s: a body under a metre turns as fast as it likes
   burst: {undulate: 1.75, flap: 1.6}, // v11.75: the sprint — an anaerobic burst over the top speed, by the propulsor. A tail's is the finback's hand 1.75 (player.js to v11.74); a metachronal row's from the roster's strikers, whose strike speeds run 0.8–2.2 of their derived top (median 1.6: PLANET, hingeshells — burst and coast, the terror is the strike). A jet has none: the squeeze is its burst (jetImp); a walker's Froude speed is its ceiling; a bell and a sail have no muscle for it
   jetImp: 1.235, // v11.75: a jet's squeeze as a velocity kick, a share of the top speed (the soft-arm's hand 10 at 8.1 m/s: player.js JET_W delivers it over the first 0.18 s of each 0.5 s cycle)
+  // v11.262, fins as plates (finForces; CREATOR.md Eighteenth round): each term a plate's physics, not a part's by hand
+  finCf: 0.005, // a fin side's skin friction: a turbulent flat plate, 0.074 Re^-0.2, at Re ~ 6×10⁵ (0.5 m of chord at 1 m/s)
+  finCn: 1.17, // a plate square to the flow (Hoerner): the drag of a fin turned across the stream goes as sin³ of its angle to it
+  finEdge: 0.1, // a fin's rounded leading edge, on its thickness × its span
+  finTurn: 0.1, // a turn rate's share lost per unit of steadiness margin (finForces: the fins' steadying over the body's volume, less its Munk moment), and gained per unit of instability: exp(−finTurn × margin)
+  modeTurn: {jet: 1.364, flap: 0.933, undulate: 1.496}, // v11.262: a propulsor's own turning, refit with the fins as plates so each mode's roster keeps its geometric mean (the jet was 1.5, a row of paddles 0.7, a tail 1: the fins' old hand bonus, 1 + 0.15 × h × len × 3, gave the tails theirs)
+  finLo: 0.6, // the most a steady body's turn is slowed (a margin past ~5: the hingeshells' paddles in pitch)
+  finHi: 1.4, // the most an unstable body's is quickened
+  liftA: 0.2, // rad: the angle a flat fin is held at for lift before it stalls (CL ≈ CLα × 0.2)
   jetShell: 1.417 // v11.75: × for a chambered body — its top speed is what the shell's drag and buoyancy leave (K.chamber), the squeeze is the muscle's (the coilshell's hand 7 at 4.0)
 };
+// Lamb's added-mass coefficients of a prolate spheroid (Hydrodynamics §373), k2 − k1 by its length over its width: what drives the Munk moment, the
+// turn a body in a sideslip makes toward broadside — every streamlined body is unstable in yaw and pitch alone, and fins behind its middle steady it
+const LAMB_K = [[1, 0], [1.5, 0.316], [2, 0.494], [3, 0.681], [4, 0.778], [6, 0.873], [8, 0.916], [10, 0.959], [100, 1]];
+function lambK(lam) {for (let i = 1; i < LAMB_K.length; i++) if (lam <= LAMB_K[i][0]) {const a = LAMB_K[i - 1], b = LAMB_K[i]; return a[1] + ((b[1] - a[1]) * (Math.max(lam, 1) - a[0])) / (b[0] - a[0]);} return 1;}
+// every fin of a body by one rule (v11.262): plates in the body's frame before the scale, the core's frame F, the body's volume V and length Lb (a
+// shell's run with it: the ortho's cone). A fin is a low wing on a wall
+// (its effective aspect 2b²/S, the body its mirror): its lift slope CLα = 2πA / (2 + √(A² + 4)) (Helmbold). Turned in a sideslip β (the flow from the
+// side) it pushes along its normal by CLα S nx² β — about the body's middle (its volume's centroid, zc) a moment CLα S nx² (zc − z): behind the middle
+// it turns the body back into the flow (steadying), ahead of it away. The body's own Munk moment 2 V (k2 − k1) turns it away. The margin is their sum
+// over V: above 0 steady, below it unstable. Pitch the same with ny. Drag: both sides' friction, the edge, and a plate turned across the stream; lift:
+// a flat fin (ny) held at liftA
+function finForces(fins, F, V, Lb) {
+  const N = 24, tl = isFinite(F.tail) ? F.tail : -1, ns = isFinite(F.nose) ? F.nose : 1;
+  let wz = 0, w = 0, dmax = 0;
+  for (let i = 0; i < N; i++) {const z = tl + ((ns - tl) * (i + 0.5)) / N, a = Math.max(0, F.wAt(z) || 0) * Math.max(0, F.hAt(z) || 0); wz += a * z; w += a; dmax = Math.max(dmax, 2 * Math.sqrt(a));}
+  const zc = w > 0 ? wz / w : (ns + tl) / 2, lam = dmax > 0 ? (Lb || ns - tl) / dmax : 4, km = lambK(lam), K = DERIVE_K, out = {zc: zc, lam: lam, munk: 2 * V * km, drag: 0, yaw: 0, pitch: 0, dYaw: 0, dPitch: 0, lift: 0, n: 0};
+  for (const q of fins) {
+    if (!q || !(q.S > 0)) continue;
+    const A = (2 * q.b * q.b) / q.S, cla = (TAU * A) / (2 + Math.sqrt(A * A + 4)), d = zc - q.z, sz = Math.abs(q.nz);
+    out.yaw += cla * q.S * q.nx * q.nx * d;
+    out.pitch += cla * q.S * q.ny * q.ny * d;
+    out.dYaw += cla * q.S * q.nx * q.nx * d * d;
+    out.dPitch += cla * q.S * q.ny * q.ny * d * d;
+    out.lift += cla * q.S * q.ny * q.ny * K.liftA;
+    if (!q.own) out.drag += q.S * 2 * K.finCf + q.t * q.b * K.finEdge * (1 - sz * sz) + q.S * K.finCn * sz * sz * sz;
+    out.n++;
+  }
+  out.yawM = V > 0 ? (out.yaw - out.munk) / V : 0;
+  out.pitchM = V > 0 ? (out.pitch - out.munk) / V : 0;
+  return out;
+}
 function derive(spec0) {
   const spec = fillSpec(spec0),
     s = spec.s || 1,
@@ -3885,6 +3967,7 @@ function derive(spec0) {
       mat: MAT,
       clocks: [],
       clock: () => () => 0,
+      fp: true, // the parts' fins as plates (v11.262)
       beat: spec.core.beat || [1.5, 0.9]
     };
   const core = CORES[spec.core.kind],
@@ -3909,6 +3992,7 @@ function derive(spec0) {
     filter = 0,
     zmin = F.tail,
     zmax = F.nose;
+  const fins = F.fins ? F.fins.slice() : [];
   for (const p of spec.parts) {
     const def = PARTS[p.kind];
     if (!def) continue;
@@ -3929,6 +4013,7 @@ function derive(spec0) {
     if (r.leg) legLen = Math.max(legLen, r.leg);
     if (r.paddle) flaps = true;
     if (r.reach) reach = Math.max(reach, r.reach);
+    if (r.fins) for (const q of r.fins) fins.push(q);
     if (r.filter) filter += r.filter; // v11.85: the sieve's area (the combs, a webbed net that sieves) — the filter feeder's intake is this × the water it passes (creatures_ai.js filterIntake)
     if (r.streamline) cd *= r.streamline;
     if (r.capped) capped = r.capped;
@@ -3946,6 +4031,7 @@ function derive(spec0) {
   if (F.chambered) chambered = true;
   if (F.mode === 'undulate') tail = true;
   // to the world scale: volume with the cube, areas and thrust (a muscle's cross-section) with the square
+  const FF = finForces(fins, F, vol, zmax - zmin); // v11.262: before the scale (its margins are ratios)
   const s3 = s * s * s,
     s2 = s * s,
     L = (zmax - zmin) * s;
@@ -3959,7 +4045,7 @@ function derive(spec0) {
   if (spec.waste > 0) thrust *= 1 - DERIVE_K.waste * Math.min(1, spec.waste); // v11.74: a wasting body (spec.waste 0..1, a live spec's: line.js) has burnt that share of its muscle
   const SA = SPINE[spec.core.kind], fm = SA ? spineForm(SA.knots(spec.core), SA.axis || 'z') : null; // v11.247: the shape's drag
   if (fm && fm.form !== 1) cd *= fm.form;
-  const drag = Math.max(0.02, area * cd);
+  const drag = Math.max(0.02, area * cd + FF.drag * s2); // v11.262: the fins' own drag (finForces) beside the body's
   const mode = F.mode === 'sail' ? 'sail' : flaps ? 'flap' : tail ? 'undulate' : jet ? 'jet' : legs ? 'walk' : 'drift';
   // speed (v11.71, one calculator for every animal): a swimmer's top speed is K × efficiency(mode) × (thrust/drag)^tdExp × (L/2)^lenExp, under the
   // ceiling; a walker's is Froude's, sqrt(g × leg) — a leg is a pendulum, and drag is not what stops it. Everything is a named term in DERIVE_K.
@@ -3970,15 +4056,17 @@ function derive(spec0) {
   let speed = mode === 'walk' ? K.walk * Math.sqrt(GRAV * Math.max(0.02, legLen * s)) : K.speed * K.mode[mode] * td * Math.pow(Lc / 2, K.lenExp) * ceil;
   if (chambered) speed *= K.chamber;
   const accel = ((K.accel * (mode === 'walk' ? K.walkTD : td)) / Math.pow(Math.max(0.3, mass), K.accMass)) * (mode === 'jet' ? 1.1 : mode === 'flap' ? 1.3 : 1);
-  const turnK = Math.min(
-    K.turnMax,
-    (K.turn / Math.pow(Math.max(0.5, L), K.turnExp)) *
+  const swims = mode === 'undulate' || mode === 'flap' || mode === 'jet', // v11.262: the fins' margins steady a swimmer's turns, each axis by the fins acting on it; a walker pivots on its legs, a drifter does not steer
+    fk = m => (swims ? clamp(Math.exp(-K.finTurn * m), K.finLo, K.finHi) : 1),
+    fy = fk(FF.yawM),
+    fp = fk(FF.pitchM),
+    turn0 =
+      (K.turn / Math.pow(Math.max(0.5, L), K.turnExp)) *
       (1 + 0.15 * turn) *
-      (mode === 'jet' ? 1.5 : 1) *
+      (K.modeTurn[mode] || 1) *
       (chambered ? 0.5 : 1) *
-      (mode === 'flap' ? 0.7 : 1) *
-      (F.mode === 'undulate' ? K.flex : 1)
-  );
+      (F.mode === 'undulate' ? K.flex : 1),
+    turnK = Math.min(K.turnMax, turn0 * Math.sqrt(fy * fp));
   const buoy = chambered ? 'floats' : mass > vol * 1.05 ? 'sinks' : 'neutral';
   const walk = legs ? K.walk * Math.sqrt(GRAV * Math.max(0.02, legLen * s)) : 0, // v11.75: the Froude speed of the legs whatever the mode (a hood swims on its flaps and walks on its legs; player.js landSpeed)
     burst = K.burst[mode] || 1, // v11.75: the sprint over the top speed (player.js sprint), by the propulsor
@@ -3997,6 +4085,11 @@ function derive(spec0) {
     if (A) {const bd = spineBend(A.knots(spec.core), A.axis || 'z'); if (bd > bl) plausible.push('bent ' + Math.round(bd) + '° at a knot, past a ' + spec.clade.replace(/s$/, '') + "'s " + bl + '°');}}
   if (L / 2 > spec.size * 1.6) plausible.push('longer than its size says (' + (L / 2).toFixed(1) + ' m half-length)');
   return {
+    yawM: +FF.yawM.toFixed(2), // v11.262: the steadiness margins (finForces): the fins' steadying over the body's volume less its Munk moment, about the up axis and the side axis
+    pitchM: +FF.pitchM.toFixed(2),
+    liftV: buoy === 'sinks' && FF.lift > 0 ? +Math.sqrt((2 * (mass - vol) * GRAV) / (FF.lift * s2)).toFixed(2) : buoy === 'sinks' ? 999 : 0, // v11.262: m/s at which its flat fins (held at liftA) carry what it weighs in water; 999 a sinker with none, 0 a body that does not sink
+    turnYaw: +Math.min(K.turnMax, turn0 * fy).toFixed(2), // v11.262: about the up axis (left and right) and the side axis (up and down), each by its fins; turn is their mean
+    turnPitch: +Math.min(K.turnMax, turn0 * fp).toFixed(2),
     mass: +mass.toFixed(2),
     volume: +vol.toFixed(2),
     drag: +drag.toFixed(3),

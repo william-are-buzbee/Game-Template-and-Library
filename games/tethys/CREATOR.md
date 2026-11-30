@@ -633,6 +633,22 @@ chain's `curl`; lab.js `labArmSel`, `labArmWrite`, `labArmAt`, `labArmMove`, `la
 Not done: the beak as pieces (it is one part already, `mouth:beak`, placed by itself); the ring's own radius and place per arm (each arm's root is on
 the ring); the drifters' hanging rings (theirs hang, `kind` 2: no pieces).
 
+## Eighteenth round (30 Nov 2026, v11.262): fins that do what their place says
+
+The person, 30 Nov 2026, after v11.261: *"No change for the ring yet or anything."* (The ringmouths' arms stay pieces of their ring; no beak as pieces.)
+And: *"I want to be able to place fins on top, on the side, etc. and have it actually affect the physics of movement without being arbitrary (well you
+used the arm fin as a top fin and that reduced drag by 20% instead of 30%, etc). Open to your thoughts on this."* Proposed: one physical model for every
+fin — a plate whose size, place and facing set its drag, how it steadies or unsteadies each axis, and its lift — then the fin placeable, then the turn
+split and lift in play. Answered (30 Nov 2026): **convert all** (every fin through the model, the roster refit to stay close); **split the turn** into
+yaw and pitch; **lift**, yes; **all three clades** get the placeable fin.
+
+Built in this round (v11.262: the model; DESIGN, Creatures): every fin a part draws is a plate (`finPlate`: the fin trio, the skirt's lobes, the
+keel, the gladius ridge, every flap of a paddle row, the tail's lobes, the tail plates and fan, the chain body's dorsal and lobes), and derive reads them
+by one rule (`finForces`): drag by friction, edge and facing; steadiness about the body's middle on each axis against the body's Munk moment; lift.
+The hand numbers went: the keel's streamline 0.85 and turn −0.2, the vertical paddles' 0.9, the fins' turn h × len × 3, the skirt's 0.4, the paddles'
+0.5, the tail plates' 0.6 and 0.3. Derive now gives `turnYaw`, `turnPitch` (`turn` their mean, as play still reads one), `yawM`, `pitchM` and
+`liftV`, for the next two versions: the placeable fin (v11.263) and the two axes and lift in play (v11.264).
+
 ## The ganglion (21 Sep 2026) — a design note for later, the person's
 
 Abilities are to come from a **universal ganglion model**: a neuron cluster that drives a motor cortex, which contracts muscles — or communicates —
