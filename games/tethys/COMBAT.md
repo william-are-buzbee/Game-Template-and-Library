@@ -49,10 +49,10 @@ between the answer and the outcome.
 |---|---|---|---|
 | beak | `mouth:beak` (ringmouths) | skin; hide only at a held animal's nape; a shell or plate only at a joint | cuts small pieces from what the arms hold; the kill is one placed bite at the nerve cord |
 | rasp | `mouth:rasp` (ringmouths) | skin (latches: the lamprey); shell, given time (drills: the octopus) | feeds on a larger animal that stays alive; no grip today (`compile` gives a rasp none) — it gets a **sucker** grip, weak (`k` low), that the held rarely notices |
-| petals, cutting | `mouth:tentacles` with `edge:'cut'` (v11.54; PLANET: "teeth are the variable" as the petals' inner edges) | skin; hide with a thrash | the clamp then the thrash tears a piece out; the kill is a body wall opened |
-| petals, holding | `mouth:tentacles` with `edge:'hold'` (the default), `comb:teeth` | nothing (holds, does not cut) | a clamp that ends in a swallow or a release; the comb strains |
-| needle | `weapon:spears`, a needle jaw (`mouth:tentacles` with `edge:'point'`) | skin, hide; not plate or shell | a point: the held is **skewered**, the rope of length zero through the capsule; tearing off it costs an open wound; through the core is death |
-| plate jaw | `mouth:tentacles` with `edge:'crush'` (the crusher: PLANET gives it plate jaws) | shell, plate, everything under them | crushes: the kill is the covering broken and the body inside taken |
+| petals, cutting | `mouth:tentacles` or `mouth:hole` (v11.257: the roster's, its petals appendages) with `edge:'cut'` (v11.54; PLANET: "teeth are the variable" as the petals' inner edges) | skin; hide with a thrash | the clamp then the thrash tears a piece out; the kill is a body wall opened |
+| petals, holding | `mouth:tentacles` or `mouth:hole` (v11.257: the roster's, its petals appendages) with `edge:'hold'` (the default), `comb:teeth` | nothing (holds, does not cut) | a clamp that ends in a swallow or a release; the comb strains |
+| needle | `weapon:spears`, a needle jaw (`mouth:tentacles` or `mouth:hole` (v11.257: the roster's, its petals appendages) with `edge:'point'`) | skin, hide; not plate or shell | a point: the held is **skewered**, the rope of length zero through the capsule; tearing off it costs an open wound; through the core is death |
+| plate jaw | `mouth:tentacles` or `mouth:hole` (v11.257: the roster's, its petals appendages) with `edge:'crush'` (the crusher: PLANET gives it plate jaws) | shell, plate, everything under them | crushes: the kill is the covering broken and the body inside taken |
 | mouthparts | `mouth:plates` (every hingeshell) | skin; a joint of a plate | shreds what the claws hold; dismembers at the joints |
 | claws | `weapon:claws`, `fold`, `whips` | skin; a joint of a plate | the hard grip: holds what is slower, dismembers at the joints |
 | ram | `weapon:ram` | nothing — a blow | the stun, as built (v11.53), and a push; the great's |

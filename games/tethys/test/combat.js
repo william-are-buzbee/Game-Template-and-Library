@@ -457,7 +457,7 @@ const groundY=-12;
   check(touchAhead>0||!!ort.hold,'the finback ahead of it, the arms reach and touch ('+touchAhead+' chain contacts'+(ort.hold?', a hold':'')+')');
   clearAll();
   // the edge as a line's step: the mouth's edge changed at conception is priced as one item, BUDGET.edge, and named for what it is
-  {const parent=JSON.parse(JSON.stringify(X.CLADES[1].spec)),child=JSON.parse(JSON.stringify(parent));const m=child.parts.find(p=>p.kind==='mouth'&&p.style==='tentacles');m.edge='cut';
+  {const parent=JSON.parse(JSON.stringify(X.CLADES[1].spec)),child=JSON.parse(JSON.stringify(parent));const m=child.parts.find(p=>p.kind==='mouth'&&(p.style==='tentacles'||p.style==='hole')); /* v11.257: the roster's petal mouths are a hole and a ring of appendages */m.edge='cut';
     const pr=X.conceivePrice(parent,child),it=pr.items.find(x=>/mouth's edge/.test(x.what));
     check(!!it&&it.cost===1.5&&/sawmouths/.test(it.what)&&pr.total<3,'the finback\'s child with a cutting edge: "'+(it?it.what:'-')+'" at '+(it?it.cost:'-')+' of the founder\'s 3 (COMBAT.md §10.10: the sawmouths\' step, a third origin of the saw)');}
   P.dead=false;P.cause='';P.stam=1;

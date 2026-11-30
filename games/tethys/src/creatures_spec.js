@@ -20,7 +20,7 @@ const GRAMMAR = {
     shell: 2.6,
     eye: 'a pale iris with a black pupil'
   },
-  slowbloods: {cores: ['lathe', 'chain'], req: ['eyes:ring', 'mouth:tentacles', 'tail'], density: 1.06, shell: 1.6, eye: 'silver-grey'},
+  slowbloods: {cores: ['lathe', 'chain'], req: ['eyes:ring', 'mouth', 'tail'], density: 1.06, shell: 1.6, eye: 'silver-grey'},
   hingeshells: {cores: ['trunk', 'shield', 'bean', 'arches'], req: ['mouth'], density: 1.12, shell: 1.8, eye: 'black beads', moult: true}, // moult (v11.66, PLANET): the clade sheds its exoskeleton — a soft state and a shed carapace (creatures_ai.js MOULT)
   // the drifters (DRIFTERS.md, v11.16; in the lab since v11.25): the ring kept radial and hung with stinging arms, no eyes, no mouth
   // parts — the bell pulses, the float sails; translucent (spec.mat 'glass')
@@ -1991,7 +1991,7 @@ const PARTS = {
     reg:{
       beak:{clades:['ringmouths'],params:['z','y','R']},
       tentacles:{clades:['slowbloods'],params:['z','r','len','n','w','segs','idle','tell','kk','pulse','edge','sieve']},
-      hole:{clades:['slowbloods'],params:['z','r','len','edge']}, // v11.256: the petals' cap and mouth alone — the petals then appendages (limb), placed one by one or in a ring
+      hole:{clades:['slowbloods'],params:['z','r','len','edge','sieve']}, // v11.256: the petals' cap and mouth alone — the petals then appendages (limb), placed one by one or in a ring; sieve (v11.257): the hoop's, held open by its petals
       plates:{clades:['hingeshells'],params:['where','z','y','R','plen','feed','fn','flen','snap']},
       rasp:{clades:['ringmouths'],params:['z','y','R','h']},
       peck:{clades:['hingeshells'],params:['z','y','len','r','dip','pk','wob']},
@@ -2105,7 +2105,7 @@ const PARTS = {
       }
       if (st === 'hole') {
         mouthCap(ctx.bf, pal, p.z, p.r, p.len);
-        return {mass: p.r * p.r * p.len * 0.5};
+        return {filter: p.sieve ? Math.PI * Math.pow(p.r + p.len * 0.8, 2) * 0.5 : 0}; // the petals' mass is theirs (the limb's); the hoop's sieve the mouth's, as the petals' ring had it
       }
       const snout = mouthArms(ctx.g, pal, p.z, p.r, p.len, p.n, p.w, p.segs, ctx.bf),
         idle = p.idle || 0,
@@ -2463,20 +2463,22 @@ const PARTS = {
       curl: {label: 'curve', unit: 'rad', k: 'k', b: [-1, 2], x: [-3, 3], d: (F, p) => LIMB_STYLE[p.style].curl},
       gape: {label: 'opens on the bite', unit: 'rad', k: 'k', b: [0, 1.2], x: [0, 2.5], d: (F, p) => LIMB_STYLE[p.style].gape},
       rest: {label: 'open at rest', unit: 'rad', k: 'k', b: [0, 0.4], x: [0, 1.5], d: 0}, // a feeder held a little open (the hoop's petals; the mouth's idle)
+      pulse: {label: 'opens on your bite', k: 'b', d: true}, // a feeder on the player's body opens as the player bites (the finback's petals, v11.257: the mouth's pulse)
       tell: {label: 'opens on the cock', unit: 'rad', k: 'k', b: [0, 0.4], x: [0, 1.5], d: 0}, // as the strike is wound up (the mouth's tell)
       amp: {label: 'swing', unit: 'rad', k: 'k', b: [0, 0.6], x: [0, 1.5], d: (F, p) => LIMB_STYLE[p.style].amp},
       mirror: {label: 'mirrored pair', k: 'b', d: true},
       ring: {label: 'ring of', k: 'n', b: [0, 8], x: [0, 16], d: 0}, // copies round the body's axis (2 or more: the mirror is not made)
       ringY: {label: 'ring: its axis up', k: 'len', b: [-1, 1], x: [-4, 4], d: F => F.cy || 0}, // the ring turns about the line along z at this height (the body's middle; a mouth's own centre where it is not)
+      bloom: {label: 'opens about the axis', k: 'b', d: false}, // a feeder that opens about the axis at ringY as a ring's petals do, not at its own root (v11.257: a ring broken into its pieces keeps its bite)
       col: {label: 'colour', k: 's', opts: ['arm', 'top', 'belly', 'flesh', 'claw', 'joint'], d: (F, p) => LIMB_STYLE[p.style].col}
     },
     build: (ctx, p) => {
-      const job = LIMB_JOB[p.style], S = LIMB_STYLE[p.style], cy = p.ring >= 2 && isFinite(p.ringY) ? p.ringY : ctx.F.cy || 0, /* the axis the bend aims at and a ring turns about */ n = Math.max(1, Math.round(p.segs)), dz = p.len / n,
+      const job = LIMB_JOB[p.style], S = LIMB_STYLE[p.style], bl = p.ring >= 2 || p.bloom, cy = bl && isFinite(p.ringY) ? p.ringY : ctx.F.cy || 0, /* the axis the bend aims at and a ring turns about */ n = Math.max(1, Math.round(p.segs)), dz = p.len / n,
         ring = p.ring >= 2 ? Math.round(p.ring) : 0, two = !ring && p.mirror && Math.abs(p.x) > 1e-3, copies = ring || (two ? 2 : 1),
         col = palk(ctx.pal, p.col, 'arm', 'flesh', 'top'), segd = [], chains = [],
         ks = job === 'feed' ? 150 : job === 'feel' ? 40 : 55, damp = job === 'feed' ? 14 : 9, cosMax = job === 'feed' ? 0.85 : 0.55,
         yaw = p.yaw * DEG, pitch = p.pitch * DEG, twist = p.twist * DEG, base = new Float32Array((n + 1) * 3), up = [0, 1, 0];
-      const shape = (phi, open) => {limbShape(base, up, n, p.x, p.y, p.z, yaw, pitch, twist, phi, ring ? 0 : open, dz, cy); if (ring && open) limbBloom(base, n, open, cy);}; // a ring blooms about its centre, one or a pair hinges at the root
+      const shape = (phi, open) => {limbShape(base, up, n, p.x, p.y, p.z, yaw, pitch, twist, phi, bl ? 0 : open, dz, cy); if (bl && open) limbBloom(base, n, open, cy);}; // a ring (or a piece of one, bloom) blooms about its centre; one or a pair hinges at the root
       shape(p.curl, 0);
       for (let j = 0; j < copies; j++) {
         const sx = two && j === 1 ? -1 : 1, th = ring ? (j * TAU) / ring : 0, cu = Math.cos(th), su = Math.sin(th), ux = up[0] * sx;
@@ -2484,10 +2486,11 @@ const PARTS = {
         c.sx = sx;
         c.th = th;
         c.mouth = job === 'feed'; // drawn to the struck point inside the mouth's cone (physics.js), as the petals are
+        c.ph = SIMR() * TAU; // a chain's own phase, drawn as the ring's arms draw theirs (armRing): a body's petals moved onto appendages leave the sim's draws as they were (v11.257)
         for (let k = 0; k < n; k++) {
           const ww = Array.isArray(p.ws) && isFinite(p.ws[k]) ? p.ws[k] : p.w * Math.pow(p.taper, k), tip = k === n - 1 && S.tip;
           segd.push({parts: [tip ? part(G.cone(ww * 0.6, dz * p.fill, 4), 0, 0, dz / 2, col, {r: [HPI, 0, 0]}) : part(G.box(ww, ww * S.h, dz * p.fill), 0, 0, dz / 2, col, {c2: S.shade ? ctx.pal.belly : undefined})], chain: c, k: k});
-          c.rl[k] = dz;
+          c.rl[k] = (dz * p.fill) / 1.06; // a link as long as its box (v11.257: the petals' ring linked its points by their run along the body — the held petals of the ridge folded past their roots on the longer link, test/combat.js)
           c.rr[k] = ww * 0.6;
         }
         chains.push(c);
@@ -2500,7 +2503,7 @@ const PARTS = {
       const ck = ctx.clock(ctx.beat[0], ctx.beat[1]), jetK = easer(7), L = {segd: segd, chains: chains, rig: null}, ph0 = p.z * 3 + p.x;
       const anim = (t, spd, st) => {
         let phi = p.curl, open = 0;
-        if (job === 'feed') open = p.rest + p.tell * (st.tell || 0) + p.gape * Math.max(st.strike || 0, st.pulse || 0); // swung open on the bite (and the cock, and a little at rest); the hold's pull closes it on the prey
+        if (job === 'feed') open = p.rest + p.tell * (st.tell || 0) + p.gape * Math.max(st.strike || 0, p.pulse ? st.pulse || 0 : 0); // swung open on the bite (and the cock, and a little at rest); the hold's pull closes it on the prey
         else if (job === 'arm') {const j = jetK(t, st.jet ? 1 : 0); phi += p.amp * Math.sin(ck(t, spd)) * (1 - j) - 0.5 * j;} // swings with the beat; on the jet laid back along the body
         else phi += p.amp * Math.sin(t * 0.7 + ph0);
         pose(phi, open);
@@ -2512,13 +2515,13 @@ const PARTS = {
         rigRest(rig);
         ctx.g.add(rig.mesh);
         L.rig = rig;
-      } else ctx.limbs.push(L); // in play: one rig for every limb of the body (compile, after the parts)
+      } else if (ctx.limbs) ctx.limbs.push(L); // in play: one rig for every limb of the body (compile, after the parts); derive's dry build has none (v11.257: it threw there, and the petals weighed nothing)
       const m = chains.length;
       return {
         rig: L.rig || undefined,
         anim: anim,
         limb: chains, // the lab's handles (v11.256): the joints of the first chain
-        mass: m * p.len * p.w * p.w * 0.6,
+        mass: m * p.len * p.w * p.w * (job === 'feed' ? 0.5 : 0.6) * (p.fill / 1.06), // by the boxes drawn (v11.257: a feeder's as the petals' ring weighed, n × the run along the body × w² × 0.5)
         thrust: job === 'arm' ? m * p.len * p.w * 0.4 : 0,
         turn: job === 'arm' ? 0.1 * m : 0,
         reach: job === 'arm' ? p.len : 0
@@ -4434,7 +4437,8 @@ const SPECS = {
     parts: [
       {kind: 'eyes', style: 'ring', z: 1.1, R: 0.37, pred: true},
       {kind: 'chevrons', z0: 0.8, z1: -0.5, ds: 0.22, sz: 0.12},
-      {kind: 'mouth', style: 'tentacles', z: 1.38, r: 0.22, len: 0.5, n: 6, w: 0.1, segs: 2, pulse: true},
+      {kind: 'mouth', style: 'hole', z: 1.38, r: 0.22, len: 0.5}, // v11.257: the petals as pieces, the ring below (the mouth was tentacles: {z: 1.38, r: 0.22, len: 0.5, n: 6, w: 0.1, segs: 2, pulse: true})
+      {kind: 'limb', style: 'petal', x: -0.105474, y: 0.193068, z: 1.38, yaw: 11.91175, pitch: -20.697644, twist: 0, len: 0.54626, segs: 2, w: 0.1, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: true, ring: 6, ringY: 0, fill: 0.970234, mirror: false, col: 'top'},
       {kind: 'fins', z: 0.35, R: 0.5, h: 0.55, len: 0.6, amp: 0.25, dorsal: 0.3},
       {kind: 'tail', style: 'lathe', prof: FIN_TPROF, z: -0.55, lz: -1.25, lh: 0.85, ll: 0.5, amp: 0.45, sp0: 0.25, spk: 0.2, body: 0.05}
     ],
@@ -4455,7 +4459,8 @@ const SPECS = {
       {kind: 'eyes', style: 'ring', z: 1.1, R: 0.37, pred: true},
       {kind: 'chevrons', z0: 0.8, z1: -0.5, ds: 0.22, sz: 0.12},
       {kind: 'spines', n: 6, r: 0.08, h: 0.45, z0: 0.5, dz: 0.32, y0: 0.55, dy: 0.02, x: 0, rx: -0.5},
-      {kind: 'mouth', style: 'tentacles', z: 1.38, r: 0.22, len: 0.5, n: 6, w: 0.1, segs: 2, pulse: true, edge: 'cut'},
+      {kind: 'mouth', style: 'hole', z: 1.38, r: 0.22, len: 0.5, edge: 'cut'}, // v11.257: the petals as pieces, the ring below (the mouth was tentacles: {z: 1.38, r: 0.22, len: 0.5, n: 6, w: 0.1, segs: 2, pulse: true, edge: 'cut'})
+      {kind: 'limb', style: 'petal', x: -0.105474, y: 0.193068, z: 1.38, yaw: 11.91175, pitch: -20.697644, twist: 0, len: 0.54626, segs: 2, w: 0.1, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: true, ring: 6, ringY: 0, fill: 0.970234, mirror: false, col: 'top'},
       {kind: 'fins', z: 0.35, R: 0.5, h: 0.55, len: 0.6, amp: 0.25, dorsal: 0.3},
       {kind: 'tail', style: 'lathe', prof: FIN_TPROF, z: -0.55, lz: -1.25, lh: 0.85, ll: 0.5, amp: 0.45, sp0: 0.25, spk: 0.2, body: 0.05}
     ],
@@ -4493,7 +4498,8 @@ const SPECS = {
     parts: [
       {kind: 'eyes', style: 'ring', z: 1.2, R: 0.52},
       {kind: 'chevrons', z0: 0.9, z1: -0.5, ds: 0.24, sz: 0.1},
-      {kind: 'mouth', style: 'tentacles', z: 1.5, r: 0.42, len: 0.85, n: 8, w: 0.1, segs: 3, kk: 1, sieve: true, edge: 'hold'},
+      {kind: 'mouth', style: 'hole', z: 1.5, r: 0.42, len: 0.85, sieve: true}, // v11.257: the petals as pieces, the ring below (the mouth was tentacles: {z: 1.5, r: 0.42, len: 0.85, n: 8, w: 0.1, segs: 3, kk: 1, sieve: true, edge: 'hold'})
+      {kind: 'limb', style: 'petal', x: -0.201359, y: 0.368585, z: 1.5, yaw: 13.327272, pitch: -22.877366, twist: 0, len: 0.948103, segs: 3, w: 0.1, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: false, ring: 8, ringY: 0, fill: 0.950318, mirror: false, col: 'top'},
       {kind: 'fins', z: 0.4, R: 0.62, h: 0.75, len: 0.85, amp: 0.18, dorsal: 0.3},
       {kind: 'tail', style: 'lathe', prof: FIN_TPROF, z: -0.7, lz: -1.4, lh: 0.9, ll: 0.55, amp: 0.35, sp0: 0.25, spk: 0.2, body: 0.05}
     ],
@@ -4539,7 +4545,8 @@ const SPECS = {
         r: 0.05,
         z: 1.9
       },
-      {kind: 'mouth', style: 'tentacles', z: 1.45, r: 0.27, len: 0.7, n: 8, w: 0.1, segs: 2, edge: 'cut'},
+      {kind: 'mouth', style: 'hole', z: 1.45, r: 0.27, len: 0.7, edge: 'cut'}, // v11.257: the petals as pieces, the ring below (the mouth was tentacles: {z: 1.45, r: 0.27, len: 0.7, n: 8, w: 0.1, segs: 2, edge: 'cut'})
+      {kind: 'limb', style: 'petal', x: -0.129445, y: 0.236947, z: 1.45, yaw: 10.476857, pitch: -18.41017, twist: 0, len: 0.750267, segs: 2, w: 0.1, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: false, ring: 8, ringY: 0, fill: 0.988982, mirror: false, col: 'top'},
       {kind: 'fins', z: 0.35, R: 0.62, h: 0.7, len: 0.9, amp: 0.2, dorsal: 0.3},
       {
         kind: 'tail',
@@ -4593,7 +4600,8 @@ const SPECS = {
       {kind: 'eyes', style: 'ring', z: 1.05, R: 0.55, pred: false},
       {kind: 'chevrons', z0: 0.8, z1: -0.85, ds: 0.25, sz: 0.14},
       {kind: 'spines', n: 6, r: 0.07, h: 0.4, z0: 0.6, dz: 0.3, y0: 0.6, dy: 0.02, x: 0, rx: -0.5}, // the grazer's spines (v11.55, COMBAT.md §3b): a herd animal that cannot outrun a holder is a bad thing to hold
-      {kind: 'mouth', style: 'tentacles', z: 1.33, r: 0.36, len: 0.42, n: 8, w: 0.12, segs: 2, idle: 0.15, kk: 0},
+      {kind: 'mouth', style: 'hole', z: 1.33, r: 0.36, len: 0.42}, // v11.257: the petals as pieces, the ring below (the mouth was tentacles: {z: 1.33, r: 0.36, len: 0.42, n: 8, w: 0.12, segs: 2, idle: 0.15, kk: 0})
+      {kind: 'limb', style: 'petal', x: -0.172593, y: 0.31593, z: 1.33, yaw: 22.339534, pitch: -34.828584, twist: 0, len: 0.553173, segs: 2, w: 0.12, taper: 0.68, curl: 0, gape: 0, rest: 0.105, tell: 0, pulse: false, ring: 8, ringY: 0, fill: 0.804812, mirror: false, col: 'top'},
       {kind: 'fins', z: 0.3, R: 0.66, h: 0.45, len: 0.6, amp: 0.35, dorsal: 0.2},
       {
         kind: 'tail',
@@ -4636,7 +4644,8 @@ const SPECS = {
     },
     parts: [
       {kind: 'eyes', style: 'ring', z: 0.17, R: 0.085, pred: false},
-      {kind: 'mouth', style: 'tentacles', z: 0.25, r: 0.055, len: 0.1, n: 4, w: 0.025, segs: 1, kk: 0},
+      {kind: 'mouth', style: 'hole', z: 0.25, r: 0.055, len: 0.1}, // v11.257: the petals as pieces, the ring below (the mouth was tentacles: {z: 0.25, r: 0.055, len: 0.1, n: 4, w: 0.025, segs: 1, kk: 0})
+      {kind: 'limb', style: 'petal', x: -0.026368, y: 0.048267, z: 0.25, yaw: 14.771753, pitch: -25.019298, twist: 0, len: 0.114127, segs: 1, w: 0.025, taper: 0.68, curl: 0, gape: 0, rest: 0, tell: 0, pulse: false, ring: 4, ringY: 0, fill: 0.928789, mirror: false, col: 'top'},
       {kind: 'fins', z: 0.02, R: 0.11, h: 0.11, len: 0.13, amp: 0},
       {kind: 'tail', style: 'lobes', z: -0.26, lz: -0.1, lh: 0.2, ll: 0.14, amp: 0.5, full: true, body: 0}
     ],
@@ -4666,7 +4675,8 @@ const SPECS = {
     parts: [
       {kind: 'eyes', style: 'ring', z: 0.92, R: 0.115, pred: true},
       {kind: 'chevrons', z0: 0.7, z1: -0.5, ds: 0.2, sz: 0.05},
-      {kind: 'mouth', style: 'tentacles', z: 1.1, r: 0.07, len: 0.65, n: 4, w: 0.035, segs: 2, kk: 0.8, edge: 'point'},
+      {kind: 'mouth', style: 'hole', z: 1.1, r: 0.07, len: 0.65, edge: 'point'}, // v11.257: the petals as pieces, the ring below (the mouth was tentacles: {z: 1.1, r: 0.07, len: 0.65, n: 4, w: 0.035, segs: 2, kk: 0.8, edge: 'point'})
+      {kind: 'limb', style: 'petal', x: -0.03356, y: 0.061431, z: 1.1, yaw: 2.955582, pitch: -5.391785, twist: 0, len: 0.653758, segs: 2, w: 0.035, taper: 0.68, curl: 0, gape: 0.56, rest: 0, tell: 0, pulse: false, ring: 4, ringY: 0, fill: 1.053906, mirror: false, col: 'top'},
       {kind: 'fins', z: 0.35, R: 0.15, h: 0.16, len: 0.25, amp: 0},
       {kind: 'tail', style: 'cyl', r0: 0.09, r1: 0.03, L: 0.5, segs: 6, z: -0.7, lz: -0.6, lh: 0.36, ll: 0.2, amp: 0.45, sp0: 0.3, spk: 0.3, body: 0}
     ],
@@ -4699,7 +4709,8 @@ const SPECS = {
       {kind: 'eyes', style: 'ring', z: 2.7, R: 1.0, pred: true},
       {kind: 'chevrons', z0: 2.0, z1: -1.6, ds: 0.5, sz: 0.3},
       {kind: 'spines', n: 7, r: 0.12, h: 0.9, z0: 1.4, dz: 0.6, y0: 1.25, dy: 0.06, x: 0, rx: -0.5}, // the basker's spines (v11.55, COMBAT.md §3b): the slowbloods' defensive venom sits on them
-      {kind: 'mouth', style: 'tentacles', z: 3.25, r: 0.62, len: 1.0, n: 6, w: 0.24, segs: 2, edge: 'cut'},
+      {kind: 'mouth', style: 'hole', z: 3.25, r: 0.62, len: 1, edge: 'cut'}, // v11.257: the petals as pieces, the ring below (the mouth was tentacles: {z: 3.25, r: 0.62, len: 1, n: 6, w: 0.24, segs: 2, edge: 'cut'})
+      {kind: 'limb', style: 'petal', x: -0.297244, y: 0.544101, z: 3.25, yaw: 16.554257, pitch: -27.54422, twist: 0, len: 1.176605, segs: 2, w: 0.24, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: false, ring: 6, ringY: 0, fill: 0.900897, mirror: false, col: 'top'},
       {kind: 'fins', z: 0.9, R: 1.4, h: 1.5, len: 2.0, amp: 0.15, fk: 0.7, dorsal: 0.3, col: 'rust'},
       {
         kind: 'tail',
@@ -4750,7 +4761,8 @@ const SPECS = {
       {kind: 'eyes', style: 'ring', z: 2.8, R: 0.98, pred: true},
       {kind: 'barbels', style: 'cone', x: 0.7, y: -0.5, z: 3.4, len: 0.7, r: 0.05, rx: HPI - 0.5, ry: 0.5},
       {kind: 'plates', rows: 3, n: 6, z0: 2.4, dz: 0.75, w: 0.55, th: 0.12, l: 0.5, spread: 0.62, yk: 0.98, rr: [1.15, 1.15, 1.15, 1.15, 0.9, 0.9]},
-      {kind: 'mouth', style: 'tentacles', z: 3.25, r: 0.7, len: 0.85, n: 6, w: 0.3, segs: 2, tell: 0.12, edge: 'crush'},
+      {kind: 'mouth', style: 'hole', z: 3.25, r: 0.7, len: 0.85, edge: 'crush'}, // v11.257: the petals as pieces, the ring below (the mouth was tentacles: {z: 3.25, r: 0.7, len: 0.85, n: 6, w: 0.3, segs: 2, tell: 0.12, edge: 'crush'})
+      {kind: 'limb', style: 'petal', x: -0.335598, y: 0.614308, z: 3.25, yaw: 21.545149, pitch: -33.909699, twist: 0, len: 1.101136, segs: 2, w: 0.3, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0.084, pulse: false, ring: 6, ringY: 0, fill: 0.818246, mirror: false, col: 'top'},
       {kind: 'fins', z: 1.0, R: 1.2, h: 0.9, len: 1.2, amp: 0.3, dorsal: 0.2},
       {kind: 'tail', style: 'cyl', r0: 0.5, r1: 0.12, L: 1.1, segs: 8, z: -1.5, lz: -1.25, lh: 1.5, ll: 0.8, amp: 0.35, sp0: 0.25, spk: 0.3, body: 0}
     ],
@@ -4973,7 +4985,8 @@ const SPECS = {
     core: {kind: 'chain', n: 11, L: 0.68, w0: 0.16, w1: 0.5, hl: 0.7, fin: true, fh: 0.8, lobes: 2.6, ll: 0.7, amp: 0.3, sp0: 0.25, spk: 0.3, kph: 0.75, ks: 130, damp: 12, cosMax: 0.72, beat: [2.2, 0.8]},
     parts: [
       {kind: 'eyes', style: 'ring', z: 0.5, R: 0.4092, pred: true},
-      {kind: 'mouth', style: 'tentacles', z: 0.7, r: 0.28, len: 0.45, n: 6, w: 0.1, segs: 2, edge: 'cut'}
+      {kind: 'mouth', style: 'hole', z: 0.7, r: 0.28, len: 0.45, edge: 'cut'}, // v11.257: the petals as pieces, the ring below (the mouth was tentacles: {z: 0.7, r: 0.28, len: 0.45, n: 6, w: 0.1, segs: 2, edge: 'cut'})
+      {kind: 'limb', style: 'petal', x: -0.134239, y: 0.245723, z: 0.7, yaw: 16.610327, pitch: -27.621498, twist: 0, len: 0.53, segs: 2, w: 0.1, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: false, ring: 6, ringY: 0, fill: 0.9, mirror: false, col: 'top'}
     ],
     hit: [{a: [0, 0, 0], b: [0, 0, 0.75], r: 0.36}],
     behaviour: {role: 'hunter'}
@@ -5006,7 +5019,8 @@ const SPECS = {
       {kind: 'plates', rows: 3, n: 5, z0: 1.7, dz: 0.9, th: 0.1, l: 0.75, spread: 0.4675, yk: 0.5, wk: 0.35, rr: [1.4754, 1.8554, 1.9486, 1.8, 1.3311]},
       {kind: 'eyes', style: 'ring', z: 1.0, R: 1.5},
       {kind: 'barbels', style: 'cone', x: 0.55, y: -0.85, z: 2.25, len: 0.45, r: 0.05, rx: 1.2708, ry: 0.4},
-      {kind: 'mouth', style: 'tentacles', z: 1.15, r: 0.8, len: 0.75, n: 8, w: 0.3, segs: 2, tell: 0.06},
+      {kind: 'mouth', style: 'hole', z: 1.15, r: 0.8, len: 0.75}, // v11.257: the petals as pieces, the ring below (the mouth was tentacles: {z: 1.15, r: 0.8, len: 0.75, n: 8, w: 0.3, segs: 2, tell: 0.06})
+      {kind: 'limb', style: 'petal', x: -0.38354, y: 0.702066, z: 1.15, yaw: 27.084623, pitch: -39.808907, twist: 0, len: 1.096586, segs: 2, w: 0.3, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0.042, pulse: false, ring: 8, ringY: 0, fill: 0.724978, mirror: false, col: 'top'},
       {kind: 'tail', style: 'stub'}
     ],
     hit: [{a: [0, -0.1, -2.2], b: [0, -0.1, 2.2], r: 1.0}],
@@ -5214,7 +5228,8 @@ const SPEC_BLANK = {
     core: {kind: 'lathe', prof: FIN_PROF, segs: 8, beat: [1.5, 0.9]},
     parts: [
       {kind: 'eyes', style: 'ring', z: 1.1, R: 0.37},
-      {kind: 'mouth', style: 'tentacles', z: 1.38, r: 0.22, len: 0.5, n: 6, w: 0.1, segs: 2},
+      {kind: 'mouth', style: 'hole', z: 1.38, r: 0.22, len: 0.5}, // v11.257: the petals as pieces, the ring below (the mouth was tentacles: {z: 1.38, r: 0.22, len: 0.5, n: 6, w: 0.1, segs: 2})
+      {kind: 'limb', style: 'petal', x: -0.105474, y: 0.193068, z: 1.38, yaw: 11.91175, pitch: -20.697644, twist: 0, len: 0.54626, segs: 2, w: 0.1, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: false, ring: 6, ringY: 0, fill: 0.970234, mirror: false, col: 'top'},
       {kind: 'tail', style: 'lathe', prof: FIN_TPROF, z: -0.55, lz: -1.25, lh: 0.85, ll: 0.5}
     ]
   },

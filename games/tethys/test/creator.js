@@ -9,7 +9,7 @@ const fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..');
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
-js+='\nglobal.__cr={lab,labEnter,labLeave,labLoad,labBuild,labUndo,labRedo,labUndoPush,labStyles,crtEl,crtRender,CRT,CRT_STD,CRT_CFG,crtConfigs,crtUsable,crtCfgApply,crtAddCfg,crtSelect,crtShape,labPlaceKeys,labPartMove,LAB_SP,paramsFor,labNoonH,labClock,LAB_STAGE,SOLAR_H0,DAY_H,getClock:()=>clockH,setClock:h=>{clockH=h;},crtKinds,crtSpecOf,stylesFor,validate,compile,limbRoot,LIMB_JOB,DEG,labLimbSel,labLimbAct,labLimbWheel,labLimbWs,labAimFrom,labAimVec,PROFILE,SPECS,SPEC_BLANK,PARTS,spineOf,spineSize,setMode:m=>{mode=m;}};';
+js+='\nglobal.__cr={lab,labEnter,labLeave,labLoad,labBuild,labUndo,labRedo,labUndoPush,labStyles,crtEl,crtRender,CRT,CRT_STD,CRT_CFG,crtConfigs,crtUsable,crtCfgApply,crtAddCfg,crtSelect,crtShape,labPlaceKeys,labPartMove,LAB_SP,paramsFor,labNoonH,labClock,LAB_STAGE,SOLAR_H0,DAY_H,getClock:()=>clockH,setClock:h=>{clockH=h;},crtKinds,crtSpecOf,stylesFor,validate,compile,derive,limbRoot,LIMB_JOB,DEG,labLimbSel,labLimbAct,labLimbWheel,labLimbWs,labAimFrom,labAimVec,PROFILE,SPECS,SPEC_BLANK,PARTS,spineOf,spineSize,setMode:m=>{mode=m;}};';
 const tmp=path.join(require('os').tmpdir(),'tethys_creator_'+process.pid+'.js');
 fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
 process.env.PICK='0';
@@ -93,7 +93,7 @@ let limbs=0;
 for(const id of ['soft','coil','fin','eel','sickle','scuttle','tread']){const sp=X.SPECS[id];if(!sp)continue;
   for(const st of X.stylesFor('limb',sp.clade,sp.core.kind)){
     for(const lim of [{kind:'limb',style:st},{kind:'limb',style:st,x:0,y:5},{kind:'limb',style:st,mirror:false,x:-0.3}]){
-      const t=JSON.parse(JSON.stringify(sp));t.parts.push(lim);t.parts.push({kind:'limb',style:st,z:0});const v=X.validate(t).spec,n=v.parts.length;
+      const t=JSON.parse(JSON.stringify(sp));t.parts=t.parts.filter(p=>p.kind!=='limb'); /* the body's own appendages (v11.257: the petals) aside: these count their own */t.parts.push(lim);t.parts.push({kind:'limb',style:st,z:0});const v=X.validate(t).spec,n=v.parts.length;
       let b,bs;try{b=X.compile(v,1);bs=X.compile(v,1,undefined,{split:true});}catch(e){fail(id,st,'does not build: '+e.message);continue;}
       const lr=b.rigs.filter(r=>r.limb);if(lr.length!==1)fail(id,st,lr.length+' limb rigs in play, not one');
       const want=[v.parts[n-2],v.parts[n-1]].reduce((a,p)=>a+(p.mirror&&Math.abs(X.limbRoot(b.F,p.x,p.y,p.z).x)>1e-3?2:1),0);
@@ -108,27 +108,41 @@ for(const id of ['soft','coil','fin','eel','sickle','scuttle','tread']){const sp
         const d=(q,r)=>Math.hypot(q[q.length-3]-r[r.length-3],q[q.length-2]-r[r.length-2],q[q.length-1]-r[r.length-1]);/* the tip, at one moment of the body's clock (its sway yaws the points: the limbs ride it) */
         if(!(d(o,a)>1e-4))fail(id,st,'the feeder does not open on the bite');if(d(z,a)>1e-6)fail(id,st,'the feeder does not close after it');}
       limbs++;}}}
-// the in-game mouths rebuilt from appendages (v11.256; the person: "once we can make some fine tuned mouth pieces, we can recreate the ingame
-// mouths accurately"): every species with a ring of petals, its mouth made a `hole` and one `petal` appendage in a ring — aimed from the ring at
-// the point the petals meet, the length their own, the bite's, the cock's and the rest's opening the mouth's (×0.7, ringPose's), the ring's axis at
-// y 0 — has every chain point where the original's is, at rest, cocked, biting and both, to a micrometre
+// the in-game mouths as pieces (v11.256 rebuilt here; v11.257 the roster's own: the person, "lets move onto making the mouth parts that exist now
+// but implement them as individual pieces"): every species whose mouth is a `hole` and a ring of `petal` appendages, built back into the ring of
+// petals it was (v11.256's tentacles: n the ring, idle, tell and kk the rest's, the cock's and the bite's opening over ringPose's 0.7), has every
+// chain point where that ring's is — at rest, cocked, biting, both — to 10 µm (the numbers are written to six places), and the same grip, edge,
+// gape, mass, speed, turn and filter
 let rebuilt=0;
-for(const id in X.SPECS){const sp0=X.SPECS[id],mi=sp0.parts.findIndex(p=>p.kind==='mouth'&&p.style==='tentacles');if(mi<0)continue;
-  const sp=JSON.parse(JSON.stringify(sp0)),m=X.validate(JSON.parse(JSON.stringify(sp0))).spec.parts[mi],ph=0.5,r=m.r,L=m.len,x0=-r*Math.sin(ph),y0=r*Math.cos(ph),dl=Math.hypot(r,L);
-  sp.parts[mi]={kind:'mouth',style:'hole',z:m.z,r:r,len:L,edge:m.edge};
-  sp.parts.push({kind:'limb',style:'petal',x:x0,y:y0,z:m.z,yaw:Math.atan2(-x0/dl,L/dl)/X.DEG,pitch:Math.asin(-y0/dl)/X.DEG,twist:0,len:dl,segs:m.segs,w:m.w,taper:0.68,curl:0,gape:0.7*m.kk,rest:0.7*m.idle,tell:0.7*m.tell,ring:m.n,ringY:0,fill:1.06*L/dl,mirror:false,col:'top'});
-  let a,b;try{a=X.compile(X.validate(JSON.parse(JSON.stringify(sp0))).spec,1);b=X.compile(X.validate(sp).spec,1);}catch(e){fail(id,'the rebuilt mouth threw: '+e.message);continue;}
-  const o=a.rigs.find(q=>q.chains.some(c=>c.mouth)&&!q.limb),l=b.rigs.find(q=>q.limb);if(!o||!l||o.chains.length!==l.chains.length){fail(id,'the rebuilt mouth has not the petals\' chains');continue;}
-  for(const [nm,st] of [['rest',{}],['cock',{tell:1}],['bite',{strike:1}],['both',{tell:1,strike:1}]]){a.anim(1,0,st);b.anim(1,0,st);let worst=0;
+for(const id in X.SPECS){const sp0=X.SPECS[id],hi=sp0.parts.findIndex(p=>p.kind==='mouth'&&p.style==='hole'),lp=sp0.parts[hi+1];if(hi<0||!lp||lp.kind!=='limb'||!(lp.ring>=2))continue;
+  const h=sp0.parts[hi],old=JSON.parse(JSON.stringify(sp0));old.parts.splice(hi,2,Object.assign({kind:'mouth',style:'tentacles',z:h.z,r:h.r,len:h.len,n:lp.ring,w:lp.w,segs:lp.segs,idle:lp.rest/0.7,tell:lp.tell/0.7,kk:lp.gape/0.7,pulse:!!lp.pulse},h.edge?{edge:h.edge}:{},h.sieve?{sieve:true}:{}));
+  let a,b;try{a=X.compile(X.validate(old).spec,1);b=X.compile(X.validate(JSON.parse(JSON.stringify(sp0))).spec,1);}catch(e){fail(id,'the mouth as pieces threw: '+e.message);continue;}
+  const o=a.rigs.find(q=>q.chains.some(c=>c.mouth)&&!q.limb),l=b.rigs.find(q=>q.limb);if(!o||!l||o.chains.length!==l.chains.length){fail(id,'the pieces are not the petals\' chains');continue;}
+  for(const [nm,st] of [['rest',{}],['cock',{tell:1}],['bite',{strike:1}],['both',{tell:1,strike:1}],['your bite',{pulse:1}]]){a.anim(1,0,st);b.anim(1,0,st);let worst=0;
     for(const c of o.chains){let best=1e9;for(const d of l.chains){let e=0;for(let k=0;k<=c.n;k++)e=Math.max(e,Math.hypot(c.restL[k*3]-d.restL[k*3],c.restL[k*3+1]-d.restL[k*3+1],c.restL[k*3+2]-d.restL[k*3+2]));best=Math.min(best,e);}worst=Math.max(worst,best);}
-    if(worst>1e-6)fail(id,'the mouth rebuilt from appendages is '+worst.toExponential(1)+' m from the original\'s '+nm);}
-  if(b.edge!==a.edge&&(a.edge||b.edge))fail(id,'the rebuilt mouth\'s edge is '+b.edge+', not '+a.edge);rebuilt++;}
-if(rebuilt<10)fail('rebuilt','only '+rebuilt+' mouths rebuilt');
+    if(worst>1e-5)fail(id,'the mouth as pieces is '+worst.toExponential(1)+' m from its petals\' ring '+nm);}
+  if(a.edge!==b.edge)fail(id,'the edge is '+b.edge+', was '+a.edge);if(Math.abs(a.gape-b.gape)>1e-9)fail(id,'the gape is '+b.gape+', was '+a.gape);if(JSON.stringify(a.grip)!==JSON.stringify(b.grip))fail(id,'the grip moved: '+JSON.stringify(b.grip));
+  const da=X.derive(X.validate(old).spec),db=X.derive(X.validate(JSON.parse(JSON.stringify(sp0))).spec);
+  for(const k of ['mass','speed','turn','accel','filter'])if(typeof da[k]==='number'&&Math.abs(da[k]-db[k])>Math.max(1e-6,Math.abs(da[k])*1e-4))fail(id,'derive\'s '+k+' is '+db[k]+', was '+da[k]);
+  rebuilt++;}
+if(rebuilt<12)fail('rebuilt','only '+rebuilt+' mouths are pieces');
+// a ring or a pair made pieces of their own (v11.257, the strip's split): the finback's petal ring broken into its six and a mirrored palp pair into
+// its two, every chain where the whole's was, at rest and on the bite (the pieces of a ring open about its axis, `bloom`), each piece its own part
+let split=0;
+for(const [id,pick] of [['fin',p=>p.kind==='limb'&&p.ring>=2],['sickle',null]]){const sp=JSON.parse(JSON.stringify(X.SPECS[id]));if(!pick)sp.parts.push({kind:'limb',style:'palp',x:0.3,y:-0.2,z:1});X.labLoad(sp);
+  const i=pick?X.lab.spec.parts.findIndex(pick):X.lab.spec.parts.length-1,n0=X.lab.spec.parts.length;if(i<0){fail(id,'nothing to split');continue;}
+  const a=X.compile(X.validate(JSON.parse(JSON.stringify(X.lab.spec))).spec,1);X.crtSelect(i);X.labLimbAct('split');
+  const b=X.compile(X.validate(JSON.parse(JSON.stringify(X.lab.spec))).spec,1),want=pick?6:2;
+  if(X.lab.spec.parts.length!==n0+want-1)fail(id,'split into '+(X.lab.spec.parts.length-n0+1)+' pieces, not '+want);
+  const ca=a.rigs.find(r=>r.limb).chains,cb=b.rigs.find(r=>r.limb).chains;if(ca.length!==cb.length){fail(id,'the pieces have '+cb.length+' chains, the whole '+ca.length);continue;}
+  for(const [nm,st] of [['rest',{}],['bite',{strike:1}]]){a.anim(1,0,st);b.anim(1,0,st);let worst=0;ca.forEach((c,k)=>{const d=cb[k];for(let q=0;q<(c.n+1)*3;q++)worst=Math.max(worst,Math.abs(c.restL[q]-d.restL[q]));});
+    if(worst>1e-5)fail(id,'the pieces are '+worst.toExponential(1)+' m from the whole '+nm);}
+  X.labUndo();if(X.lab.spec.parts.length!==n0)fail(id,'undo does not put the whole back');split++;X.crtSelect(-1);}
 // the appendage's handles and strip (v11.256): picked, the strip shows (no word); more and fewer segments keep a width each; the twist steps;
 // the curve goes off and comes back as it was; a ring and the mirror; the wheel on a segment changes that segment alone, on the tip the length;
 // each an undo back to the very spec. The aim off a normal points out of the skin, leaned forward by fw
 let handled=0;
-for(const id of ['fin','soft','sickle']){const sp=JSON.parse(JSON.stringify(X.SPECS[id])),st=X.CRT_STD[sp.clade].limb;sp.parts.push({kind:'limb',style:st});X.labLoad(sp);const i=X.lab.spec.parts.length-1;
+for(const id of ['fin','soft','sickle']){const sp=JSON.parse(JSON.stringify(X.SPECS[id])),st=X.CRT_STD[sp.clade].limb;sp.parts=sp.parts.filter(p=>p.kind!=='limb');sp.parts.push({kind:'limb',style:st});X.labLoad(sp);const i=X.lab.spec.parts.length-1;
   X.crtSelect(i);const L=X.labLimbSel();if(!L){fail(id,'the appendage picked has no handles');continue;}
   const h=X.crtEl.innerHTML||'';if(h.indexOf('id="crt-limb"')<0)fail(id,'no strip beside the appendage');if(words(h))fail(id,'words with the strip: "'+words(h).slice(0,60)+'"');
   const n0=L.c.n,spec0=JSON.stringify(X.lab.spec),pp=()=>X.lab.spec.parts[i],pv=()=>X.lab.v.parts[i];
@@ -156,6 +170,6 @@ for(const id of ['fin','soft','sickle']){const sp=JSON.parse(JSON.stringify(X.SP
   if(h.indexOf('class="budget')<0)fail('conception','no budget bar');if(h.indexOf('data-crt="close"')<0||h.indexOf('data-crt="done"')<0)fail('conception','no lay and decline');if(h.indexOf('data-crt="new"')>=0)fail('conception','a child cannot start from another species');
   X.lab.conceive=null;}
 X.labLeave();if(X.lab.player)fail('the creator left as the player\'s');
-console.log('creator: '+n+' bodies in the creator, '+tiles+' part tabs (one a part, the same through each clade, each standard dropped and built, all of them with nothing seen), the parts\' meshes on the body\'s (they breathe with it), '+cfgN+' variants offered and each part\'s last one taken and undone ('+cfgTaken+' parts), '+cfgAdded+' added and built, '+moved+' parts moved by their own place, '+limbs+' appendage bodies (every style, mirrored, on the midline, alone; play and lab), '+rebuilt+' in-game mouths rebuilt from appendages (to a micrometre at rest, cocked and biting), '+handled+' appendages shaped by the strip and the wheel and undone, the stage at noon, the icons, the coats and the name on each; undo and redo; the conception\'s bar');
+console.log('creator: '+n+' bodies in the creator, '+tiles+' part tabs (one a part, the same through each clade, each standard dropped and built, all of them with nothing seen), the parts\' meshes on the body\'s (they breathe with it), '+cfgN+' variants offered and each part\'s last one taken and undone ('+cfgTaken+' parts), '+cfgAdded+' added and built, '+moved+' parts moved by their own place, '+limbs+' appendage bodies (every style, mirrored, on the midline, alone; play and lab), '+rebuilt+' of the roster\'s mouths as pieces, built back into their petals\' rings (to 10 µm at rest, cocked and biting; the same grip, edge, gape, mass, speed, turn and filter), '+handled+' appendages shaped by the strip and the wheel and undone, '+split+' copies split into pieces (as the whole, at rest and biting), the stage at noon, the icons, the coats and the name on each; undo and redo; the conception\'s bar');
 if(bad.length){console.log('CREATOR FAILED '+bad.length+'\n  '+bad.slice(0,30).join('\n  '));process.exit(1);}
 console.log('OK');
