@@ -12904,3 +12904,44 @@ frame while an appendage is picked.
 3. Placing on the skin: does it follow the face as you expect now?
 4. Rotation for every other part — the next pass, as you said.
 5. Which species' mouth to move onto appendages first (the twelve petal mouths are proven to rebuild exactly).
+
+## v11.258 — every creature one map, every spawn row one (30 Nov 2026)
+
+The shape census (`SHAPES=1 FRAMES=120 N=1 node test/frames.js`) read on main `FAULT creatures 1381 objects 11 shapes` and `FAULT spawn rows 56 objects
+6 shapes`, while `test/live.js` found every creature with its spawn's keys in its spawn's order. So the eleven maps did not differ by keys.
+
+**Why the creatures were eleven** (found with `--allow-natives-syntax`: the creatures grouped by `%HaveSameMap`, each group's fields' value types side
+by side, then `%DebugPrint` of a map from each): not a field's representation. 1371 creatures shared one map; ten had one each — the ten flickers first
+in `creatures`, the first school a load spawns — and those eleven maps had the same 172 fields in the same order, every one a root map (no back
+pointer) with its own descriptors. `spawn`'s literal has **172 keys, past V8's 128 for a literal's shared map** (the native context's map cache): such a
+literal is made a dictionary and then a fast object with a fresh map, and until `spawn` has its feedback vector — V8 allocates it lazily, after the
+function's first calls — no allocation site holds a boilerplate for the later objects to copy. Each of those first ten calls made a map of its own.
+With `--no-lazy-feedback-allocation` the same run read 2. They mattered: every frame's loop over the creatures reads `c.def`, `c.pos`, `c.alive` of each,
+so those sites saw eleven maps, past the four a polymorphic access handles: megamorphic, a lookup a read.
+
+**The fix** (creatures_ai.js `Cr`): a creature is made by a class's constructor, `new Cr(…)` in `spawn`. A class's instances share its initial map from
+the first call, and its constructor's stores walk one transition chain. Its body is the literal it was, made mechanically (every top-level `key:` to
+`this.key=`, the commas to semicolons, the comments kept), so every key is in the same order and every draw from `rng` where it was. All 172 fields now
+sit in the object itself (`inobject properties: 172`; the literal's were all in a backing store, one load more a read). The `Creature` typedef is
+unchanged and the type checker reads `Cr` as one.
+
+**The spawn rows** (creatures_defs.js `spawnRow`): a row names only the keys it uses (`grp`, `crop`, `max`, `land`, `st`, `mid` each on a few), so
+the 56 rows were six maps, read by the ledger's model and every cell's placing. Each is remade right after `SPAWN`, before anything holds one, as one
+literal of the nine keys, the unset ones `undefined` — read as their absence was (every reader tests truthiness or `!==undefined`; nothing asks `in`). A
+key a row has that the literal lacks is kept after them, a shape of its own the census shows.
+
+**The census now:** `creatures 1381 objects 1 shapes`, `spawn rows 56 objects 1 shapes`; the simulation's hash `2ee21fb5`, main's. **Left:** `their st`
+2 shapes, under the rule's four: `tell` and `strike` start at `0`, which V8 keeps as a small integer, and later hold decimals; the field's map is then
+replaced and a state migrates when next touched — the 65 left on the old one are never read until they are. No value of `+0` is stored any other way,
+so it stays. `flora entries` 47 (known, read at a cell's generation) and `schools` 2 are untouched.
+
+**Held in CI:** `test/live.js`, a part 3a (V8's natives turned on before the bundle compiles: `%HaveSameMap`, `%HasFastProperties`): after four game
+days and a minute of play every creature on one map, every spawn row on one, the states at most four. On main's sources it fails (`creatures 1495 objects
+on 11 maps`, `spawn rows 56 objects on 6 maps`); here it reads 1, 2 and 1.
+
+**Seen:** the census and `test/live.js` before and after. Nothing is drawn differently: only how the objects are laid out changed.
+
+**What it cost:** below (the next commit).
+
+**Unseen, ask in this order:**
+1. Nothing to look at: the game should play and look exactly as v11.257. The creatures' frame should be a little lighter at the forest.

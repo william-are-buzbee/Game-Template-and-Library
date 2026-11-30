@@ -11,6 +11,7 @@
 //      state takes later and its spawn does not declare would be a shape of its own, and every read of every creature a lookup by name again.
 // `node test/live.js` (TIER=low for the low tier). Math.random is seeded (v11.168.1), so a run is the same run every time. It says nothing about rendering or sound.
 const fs=require('fs'),path=require('path');
+require('v8').setFlagsFromString('--allow-natives-syntax'); // V8's natives for the bundle compiled below (%HaveSameMap, part 3a; v11.258): it draws nothing more and moves nothing
 const ROOT=path.join(__dirname,'..');
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
@@ -26,6 +27,8 @@ js+='\nglobal.__H={n:0,k:{}};global.__samp=()=>{for(const c of creatures){if(!c.
   +'r.n++;r.hun+=c.hunger;if(c.hunger>0.9)r.hi++;if(c.state===\'chase\'||c.state===\'inspect\'||c.state===\'strike\'||c.state===\'lunge\'||c.state===\'feed\'||c.state===\'filter\')r.ch++;if(bd<1e8){r.near+=bd;r.nn++;}}};';
 js+='\nglobal.__hunt=()=>({kills:POP.kills,chases:POP.chases,stung:POP.stung,starved:+POP.starved.toFixed(1),carcasses:carcasses.length,rows:Object.keys(__H.k).map(k=>{const r=__H.k[k];'
   +'return {kind:k,role:r.role,n:r.n,hunger:r.hun/r.n,hi:100*r.hi/r.n,ch:100*r.ch/r.n,near:r.nn?r.near/r.nn:-1,det:r.det};}).sort((a,b)=>b.hi-a.hi)});';
+// v11.258: the hidden classes themselves, as test/frames.js's census counts them — keys in one order are not one map (spawn's literal of 172 keys gave 11)
+js+='\nglobal.__maps=()=>{const M=L=>{const G=[];let dict=0;for(const o of L){if(!%HasFastProperties(o))dict++;if(!G.some(g=>%HaveSameMap(g,o)))G.push(o);}return {n:L.length,maps:G.length,dict};};return {c:M(creatures),s:M(creatures.map(c=>c.st)),r:M(SPAWN)};};';
 // v11.149 (the creature performance pass): every creature one shape, every def one, every state one — the keys in one order on all of them
 js+='\nglobal.__shape=()=>{const K=o=>Object.keys(o).join(),c0=creatures[0];if(!c0)return null;const k=K(c0),s=K(c0.st),d=K(c0.def),out={n:creatures.length,c:[],s:[],d:[]};for(const c of creatures){if(K(c)!==k)out.c.push(c.kind+": "+Object.keys(c).filter(x=>!(x in c0)).join(" "));if(K(c.st)!==s)out.s.push(c.kind+": "+K(c.st));if(!c.def.line&&K(c.def)!==d)out.d.push(c.kind);}return out;};';
 const tmp=path.join(require('os').tmpdir(),'tethys_live_'+process.pid+'.js'); // v11.168.1: one file a process, as test/frames.js — build.js runs both tiers side by side, and one run could read the other's half-written bundle (a SyntaxError, seen)
@@ -60,6 +63,16 @@ if(H.kills===k0)bad.push('nothing was killed in the '+(HUNT_S+10)+' s of play si
 if(!hunters.some(r=>r.ch>0)&&H.chases===c0)bad.push('no hunter chased anything in '+HUNT_S+' s of play'); // v11.229: or began a hunt between the samples (POP.chases: a chase, a look, a lunge or a strike begun) — a chase is a second or two, and the samples every 2 s missed the low tier's few at its noon (the senses: the shelf's prey still and in the weed, its hunters resting)
 if((H.stung-s0)/HUNT_S*60>6)bad.push('the drifters held '+(H.stung-s0)+' in '+HUNT_S+' s: more than 6 a minute round the player would empty the ribbons (v11.233, DRIFT)');
 if(hi>25)bad.push(hi.toFixed(0)+'% of hunters are starving and not eating (was 13% at v11.31.1)');
+// ---- 3a. one map (v11.258) ----
+// Every creature on one hidden class and every SPAWN row on one, as the census reads them: a creature is made by a constructor (creatures_ai.js Cr), since
+// a literal of more than 128 keys has no shared map and the first ten spawned kept one each (ten maps the frame's every read of c.pos, c.def saw); a row
+// by spawnRow (creatures_defs.js). The states are held to the census's rule, four (tell and strike start at 0, a small integer, and hold decimals later:
+// one state never written since is on the map from before)
+{const M=__maps(),say=(w,o)=>w+' '+o.n+' objects on '+o.maps+' map'+(o.maps>1?'s':'')+(o.dict?', '+o.dict+' in dictionary mode':'');
+  console.log('\n  one map: '+say('creatures',M.c)+'; '+say('their states',M.s)+'; '+say('spawn rows',M.r));
+  if(M.c.maps!==1||M.c.dict)bad.push(say('creatures',M.c)+', not one (creatures_ai.js Cr: a creature made any other way than new Cr is a map of its own)');
+  if(M.s.maps>4||M.s.dict)bad.push(say('creatures\' states',M.s)+', past the census\'s four');
+  if(M.r.maps!==1||M.r.dict)bad.push(say('spawn rows',M.r)+', not one (creatures_defs.js spawnRow: a row key not in its literal)');}
 // ---- 3. one shape (v11.149) ----
 {const S=__shape();if(S){const say=L=>[...new Set(L)].slice(0,6).join('; ');
   console.log('\n  one shape: '+S.n+' creatures after four game days and '+HUNT_S+' s of play — '+(S.c.length+S.s.length+S.d.length?S.c.length+' creatures, '+S.s.length+' states and '+S.d.length+' defs off the spawn\'s keys':'every creature, its state and its def with the spawn\'s keys in the spawn\'s order'));

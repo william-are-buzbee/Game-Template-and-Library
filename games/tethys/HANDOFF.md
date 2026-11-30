@@ -4,6 +4,12 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.258 (30 Nov 2026): every creature one map, every spawn row one** (creatures_ai.js `Cr`; creatures_defs.js `spawnRow`; test/live.js part 3a).
+The census's `creatures` 11 shapes were not keys: spawn's literal of 172 keys is past V8's 128 for a shared literal map, so the first ten spawns (before
+spawn's feedback vector) kept a map each, read by every frame's loop. A class's constructor now makes a creature (one map from the first, all fields in the
+object), and the rows are remade as one literal. Census: creatures 1, spawn rows 1; the simulation the same to the bit. **Open:** `flora entries` 47;
+`their st` 2 (a `0` that later holds decimals: fine under four). **Ask:** nothing.
+
 **v11.256 (30 Nov 2026): an appendage of its own shape, put on the skin under the hand** (creatures_spec.js `PARTS.limb`, `limbShape`,
 `limbBloom`, the mouth's `hole`; lab.js `labSkinHit`, `LAB_LH`; creator.js `crtLimbStrip`; test/creator.js; CREATOR.md Fourteenth round). The
 person: placing felt *"strangely on an orb"*, and each appendage needs *"its own characteristics"* — answered: handles on the part, rotation for
@@ -32,12 +38,6 @@ CREATOR.md Eleventh round). The person: *"create the dropdown menu for each part
 species wear (sizes aside — they are the wheel's), then the styles none wears; one takes the part over, scaled to this body, its place kept, undoable
 (v11.254 put them in the panel). The stage is lit at noon whatever the world's hour. At conception the grid offers the parent's clade only.
 **Ask:** configs the player makes; whether the plumb → finback trouble was the conception's grid.
-
-**v11.252 (29 Nov 2026): the creator's hand, its breath and its stage** (lab.js `labFar`, `LAB_STAGE`; creatures_spec.js compile's split;
-test/creator.js; CREATOR.md Tenth round; CHANGELOG). The person, after playing v11.251: a part dragged off the body now goes only when pulled well
-clear (gone from sight out there); in the lab the parts' meshes hang from the body's, so a mantle's pulse or a coil's breath no longer swells over
-them; the creator's stage is open water 12 m down. **Ask:** how the plumb → finback switch that lost the parts was made (not reproduced); the stage;
-whether fins and tails should ride the breath too.
 
 ## Open
 

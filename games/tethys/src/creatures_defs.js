@@ -266,6 +266,12 @@ const SPAWN=[
   {kind:'quill',n:0.4,st:['lee'],env:{h:[-40,-8],expo:[0,0.6]}}, // and alone over the shallows' still water past the weed — turf, rock, sand: its prey (the ribbons, the needles) is there too; out of the stalks it has no cover
   {kind:'arrow',grp:5,n:1.2,mid:true,env:{h:[-300,-60],nut:[0.5,1],flow:[0.3,1]}} // a pack in the open water over the upwelling, with the sifters it hunts (Earth: most squid are oceanic)
 ];
+// Every row one shape (v11.258; CLAUDE.md "the shape rule"): a row above names only the keys it uses, so the rows were 6 hidden classes (SHAPES=1 node
+// test/frames.js, its spawn rows), read by the ledger's model and every cell's placing. Each is remade here, before anything holds one, as one literal
+// of every key a row may carry, unset ones undefined — read as the key's absence was (nothing asks `in` of a row). A key a row has that is not here is
+// kept, after them: a shape of its own, which the census shows; add it to the literal
+function spawnRow(e){const o={kind:e.kind,grp:e.grp,n:e.n,crop:e.crop,max:e.max,land:e.land,st:e.st,mid:e.mid,env:e.env};for(const k in e)if(!(k in o))/** @type {any} */(o)[k]=e[k];return o;}
+for(let i=0;i<SPAWN.length;i++)SPAWN[i]=spawnRow(SPAWN[i]);
 // a row's stations (v11.230.1): its own (st), else its kind's (DEFS.station)
 function stOf(e){return e.st!==undefined?e.st:DEFS[e.kind].station;}
 // ---------- the stations (v11.223; CLADES, The radiation: habitat at three scales) ----------
