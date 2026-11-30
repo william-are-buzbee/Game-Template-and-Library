@@ -2163,6 +2163,9 @@ far LOD), `setLOD`, steering, one `updateX` per role, `updateCreatures()`.
   v11.257 (CREATOR.md Fifteenth round): the roster's twelve petal mouths (and the slowbloods' blank) are a `hole` and a ring of `petal`
   appendages, built back into their rings to 10 µm with the same derive; `GRAMMAR.slowbloods.req` 'mouth' (any style). An appendage's mass by its
   drawn boxes (`fill`), its chains' phases from `SIMR`; `bloom` (a single appendage opening about `ringY`); the strip's split.
+  v11.260 (CREATOR.md Sixteenth round): the roster's petals are mirrored pairs (`mirror`, `bloom`) — three for a ring of six, four for eight, two
+  for four — the ring they make turned until it is its own mirror (six 1.35°, eight −6.15°, four 16.35°). The strip's split makes a ring that is its
+  own mirror into pairs, any other into single pieces.
 - **Roles:** hunter (chases prey; `strike {tell, dur, speed, range}` for one that cocks and lunges — the tell slows it, turns it to
   the prey and drives `st.tell`, then a burst at `speed` with `st.strike` on and one bite within `reach`; `burst {on, off}`
   for burst-and-coast: speed and accel on a duty cycle, full for `on` s then a third for `off` s, in the chase and the wander

@@ -4439,8 +4439,10 @@ const SPECS = {
     parts: [
       {kind: 'eyes', style: 'ring', z: 1.1, R: 0.37, pred: true},
       {kind: 'chevrons', z0: 0.8, z1: -0.5, ds: 0.22, sz: 0.12},
-      {kind: 'mouth', style: 'hole', z: 1.38, r: 0.22, len: 0.5}, // v11.257: the petals as pieces, the ring below (the mouth was tentacles: {z: 1.38, r: 0.22, len: 0.5, n: 6, w: 0.1, segs: 2, pulse: true})
-      {kind: 'limb', style: 'petal', x: -0.105474, y: 0.193068, z: 1.38, yaw: 11.91175, pitch: -20.697644, twist: 0, len: 0.54626, segs: 2, w: 0.1, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: true, ring: 6, ringY: 0, fill: 0.970234, mirror: false, col: 'top'},
+      {kind: 'mouth', style: 'hole', z: 1.38, r: 0.22, len: 0.5}, // v11.257: the petals as pieces below — v11.260 mirrored pairs, their ring turned until it is its own mirror (the mouth was tentacles: {z: 1.38, r: 0.22, len: 0.5, n: 6, w: 0.1, segs: 2, pulse: true})
+      {kind: 'limb', style: 'petal', x: -0.11, y: 0.190526, z: 1.38, yaw: 12.40738, pitch: -20.41285, twist: 0, len: 0.54626, segs: 2, w: 0.1, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: true, ring: 0, ringY: 0, fill: 0.970234, mirror: true, col: 'top', bloom: true},
+      {kind: 'limb', style: 'petal', x: -0.22, y: 0, z: 1.38, yaw: 23.74949, pitch: 0, twist: 0, len: 0.54626, segs: 2, w: 0.1, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: true, ring: 0, ringY: 0, fill: 0.970234, mirror: true, col: 'top', bloom: true},
+      {kind: 'limb', style: 'petal', x: -0.11, y: -0.190526, z: 1.38, yaw: 12.40746, pitch: 20.4128, twist: 0, len: 0.54626, segs: 2, w: 0.1, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: true, ring: 0, ringY: 0, fill: 0.970234, mirror: true, col: 'top', bloom: true},
       {kind: 'fins', z: 0.35, R: 0.5, h: 0.55, len: 0.6, amp: 0.25, dorsal: 0.3},
       {kind: 'tail', style: 'lathe', prof: FIN_TPROF, z: -0.55, lz: -1.25, lh: 0.85, ll: 0.5, amp: 0.45, sp0: 0.25, spk: 0.2, body: 0.05}
     ],
@@ -4461,8 +4463,10 @@ const SPECS = {
       {kind: 'eyes', style: 'ring', z: 1.1, R: 0.37, pred: true},
       {kind: 'chevrons', z0: 0.8, z1: -0.5, ds: 0.22, sz: 0.12},
       {kind: 'spines', n: 6, r: 0.08, h: 0.45, z0: 0.5, dz: 0.32, y0: 0.55, dy: 0.02, x: 0, rx: -0.5},
-      {kind: 'mouth', style: 'hole', z: 1.38, r: 0.22, len: 0.5, edge: 'cut'}, // v11.257: the petals as pieces, the ring below (the mouth was tentacles: {z: 1.38, r: 0.22, len: 0.5, n: 6, w: 0.1, segs: 2, pulse: true, edge: 'cut'})
-      {kind: 'limb', style: 'petal', x: -0.105474, y: 0.193068, z: 1.38, yaw: 11.91175, pitch: -20.697644, twist: 0, len: 0.54626, segs: 2, w: 0.1, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: true, ring: 6, ringY: 0, fill: 0.970234, mirror: false, col: 'top'},
+      {kind: 'mouth', style: 'hole', z: 1.38, r: 0.22, len: 0.5, edge: 'cut'}, // v11.257: the petals as pieces below — v11.260 mirrored pairs, their ring turned until it is its own mirror (the mouth was tentacles: {z: 1.38, r: 0.22, len: 0.5, n: 6, w: 0.1, segs: 2, pulse: true, edge: 'cut'})
+      {kind: 'limb', style: 'petal', x: -0.11, y: 0.190526, z: 1.38, yaw: 12.40738, pitch: -20.41285, twist: 0, len: 0.54626, segs: 2, w: 0.1, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: true, ring: 0, ringY: 0, fill: 0.970234, mirror: true, col: 'top', bloom: true},
+      {kind: 'limb', style: 'petal', x: -0.22, y: 0, z: 1.38, yaw: 23.74949, pitch: 0, twist: 0, len: 0.54626, segs: 2, w: 0.1, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: true, ring: 0, ringY: 0, fill: 0.970234, mirror: true, col: 'top', bloom: true},
+      {kind: 'limb', style: 'petal', x: -0.11, y: -0.190526, z: 1.38, yaw: 12.40746, pitch: 20.4128, twist: 0, len: 0.54626, segs: 2, w: 0.1, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: true, ring: 0, ringY: 0, fill: 0.970234, mirror: true, col: 'top', bloom: true},
       {kind: 'fins', z: 0.35, R: 0.5, h: 0.55, len: 0.6, amp: 0.25, dorsal: 0.3},
       {kind: 'tail', style: 'lathe', prof: FIN_TPROF, z: -0.55, lz: -1.25, lh: 0.85, ll: 0.5, amp: 0.45, sp0: 0.25, spk: 0.2, body: 0.05}
     ],
@@ -4500,8 +4504,11 @@ const SPECS = {
     parts: [
       {kind: 'eyes', style: 'ring', z: 1.2, R: 0.52},
       {kind: 'chevrons', z0: 0.9, z1: -0.5, ds: 0.24, sz: 0.1},
-      {kind: 'mouth', style: 'hole', z: 1.5, r: 0.42, len: 0.85, sieve: true}, // v11.257: the petals as pieces, the ring below (the mouth was tentacles: {z: 1.5, r: 0.42, len: 0.85, n: 8, w: 0.1, segs: 3, kk: 1, sieve: true, edge: 'hold'})
-      {kind: 'limb', style: 'petal', x: -0.201359, y: 0.368585, z: 1.5, yaw: 13.327272, pitch: -22.877366, twist: 0, len: 0.948103, segs: 3, w: 0.1, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: false, ring: 8, ringY: 0, fill: 0.950318, mirror: false, col: 'top'},
+      {kind: 'mouth', style: 'hole', z: 1.5, r: 0.42, len: 0.85, sieve: true}, // v11.257: the petals as pieces below — v11.260 mirrored pairs, their ring turned until it is its own mirror (the mouth was tentacles: {z: 1.5, r: 0.42, len: 0.85, n: 8, w: 0.1, segs: 3, kk: 1, sieve: true, edge: 'hold'})
+      {kind: 'limb', style: 'petal', x: -0.160727, y: 0.38803, z: 1.5, yaw: 10.70767, pitch: -24.15893, twist: 0, len: 0.948103, segs: 3, w: 0.1, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: false, ring: 0, ringY: 0, fill: 0.950318, mirror: true, col: 'top', bloom: true},
+      {kind: 'limb', style: 'petal', x: -0.38803, y: 0.160727, z: 1.5, yaw: 24.53694, pitch: -9.7602, twist: 0, len: 0.948103, segs: 3, w: 0.1, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: false, ring: 0, ringY: 0, fill: 0.950318, mirror: true, col: 'top', bloom: true},
+      {kind: 'limb', style: 'petal', x: -0.38803, y: -0.160727, z: 1.5, yaw: 24.53695, pitch: 9.76019, twist: 0, len: 0.948103, segs: 3, w: 0.1, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: false, ring: 0, ringY: 0, fill: 0.950318, mirror: true, col: 'top', bloom: true},
+      {kind: 'limb', style: 'petal', x: -0.160727, y: -0.38803, z: 1.5, yaw: 10.70768, pitch: 24.15893, twist: 0, len: 0.948103, segs: 3, w: 0.1, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: false, ring: 0, ringY: 0, fill: 0.950318, mirror: true, col: 'top', bloom: true},
       {kind: 'fins', z: 0.4, R: 0.62, h: 0.75, len: 0.85, amp: 0.18, dorsal: 0.3},
       {kind: 'tail', style: 'lathe', prof: FIN_TPROF, z: -0.7, lz: -1.4, lh: 0.9, ll: 0.55, amp: 0.35, sp0: 0.25, spk: 0.2, body: 0.05}
     ],
@@ -4547,8 +4554,11 @@ const SPECS = {
         r: 0.05,
         z: 1.9
       },
-      {kind: 'mouth', style: 'hole', z: 1.45, r: 0.27, len: 0.7, edge: 'cut'}, // v11.257: the petals as pieces, the ring below (the mouth was tentacles: {z: 1.45, r: 0.27, len: 0.7, n: 8, w: 0.1, segs: 2, edge: 'cut'})
-      {kind: 'limb', style: 'petal', x: -0.129445, y: 0.236947, z: 1.45, yaw: 10.476857, pitch: -18.41017, twist: 0, len: 0.750267, segs: 2, w: 0.1, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: false, ring: 8, ringY: 0, fill: 0.988982, mirror: false, col: 'top'},
+      {kind: 'mouth', style: 'hole', z: 1.45, r: 0.27, len: 0.7, edge: 'cut'}, // v11.257: the petals as pieces below — v11.260 mirrored pairs, their ring turned until it is its own mirror (the mouth was tentacles: {z: 1.45, r: 0.27, len: 0.7, n: 8, w: 0.1, segs: 2, edge: 'cut'})
+      {kind: 'limb', style: 'petal', x: -0.103324, y: 0.249447, z: 1.45, yaw: 8.39658, pitch: -19.41928, twist: 0, len: 0.750267, segs: 2, w: 0.1, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: false, ring: 0, ringY: 0, fill: 0.988982, mirror: true, col: 'top', bloom: true},
+      {kind: 'limb', style: 'petal', x: -0.249447, y: 0.103324, z: 1.45, yaw: 19.6137, pitch: -7.91578, twist: 0, len: 0.750267, segs: 2, w: 0.1, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: false, ring: 0, ringY: 0, fill: 0.988982, mirror: true, col: 'top', bloom: true},
+      {kind: 'limb', style: 'petal', x: -0.249447, y: -0.103324, z: 1.45, yaw: 19.61371, pitch: 7.91575, twist: 0, len: 0.750267, segs: 2, w: 0.1, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: false, ring: 0, ringY: 0, fill: 0.988982, mirror: true, col: 'top', bloom: true},
+      {kind: 'limb', style: 'petal', x: -0.103324, y: -0.249447, z: 1.45, yaw: 8.39661, pitch: 19.41927, twist: 0, len: 0.750267, segs: 2, w: 0.1, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: false, ring: 0, ringY: 0, fill: 0.988982, mirror: true, col: 'top', bloom: true},
       {kind: 'fins', z: 0.35, R: 0.62, h: 0.7, len: 0.9, amp: 0.2, dorsal: 0.3},
       {
         kind: 'tail',
@@ -4602,8 +4612,11 @@ const SPECS = {
       {kind: 'eyes', style: 'ring', z: 1.05, R: 0.55, pred: false},
       {kind: 'chevrons', z0: 0.8, z1: -0.85, ds: 0.25, sz: 0.14},
       {kind: 'spines', n: 6, r: 0.07, h: 0.4, z0: 0.6, dz: 0.3, y0: 0.6, dy: 0.02, x: 0, rx: -0.5}, // the grazer's spines (v11.55, COMBAT.md §3b): a herd animal that cannot outrun a holder is a bad thing to hold
-      {kind: 'mouth', style: 'hole', z: 1.33, r: 0.36, len: 0.42}, // v11.257: the petals as pieces, the ring below (the mouth was tentacles: {z: 1.33, r: 0.36, len: 0.42, n: 8, w: 0.12, segs: 2, idle: 0.15, kk: 0})
-      {kind: 'limb', style: 'petal', x: -0.172593, y: 0.31593, z: 1.33, yaw: 22.339534, pitch: -34.828584, twist: 0, len: 0.553173, segs: 2, w: 0.12, taper: 0.68, curl: 0, gape: 0, rest: 0.105, tell: 0, pulse: false, ring: 8, ringY: 0, fill: 0.804812, mirror: false, col: 'top'},
+      {kind: 'mouth', style: 'hole', z: 1.33, r: 0.36, len: 0.42}, // v11.257: the petals as pieces below — v11.260 mirrored pairs, their ring turned until it is its own mirror (the mouth was tentacles: {z: 1.33, r: 0.36, len: 0.42, n: 8, w: 0.12, segs: 2, idle: 0.15, kk: 0})
+      {kind: 'limb', style: 'petal', x: -0.137766, y: 0.332597, z: 1.33, yaw: 18.16027, pitch: -36.95966, twist: 0, len: 0.553173, segs: 2, w: 0.12, taper: 0.68, curl: 0, gape: 0, rest: 0.105, tell: 0, pulse: false, ring: 0, ringY: 0, fill: 0.804812, mirror: true, col: 'top', bloom: true},
+      {kind: 'limb', style: 'petal', x: -0.332597, y: 0.137766, z: 1.33, yaw: 38.3756, pitch: -14.4211, twist: 0, len: 0.553173, segs: 2, w: 0.12, taper: 0.68, curl: 0, gape: 0, rest: 0.105, tell: 0, pulse: false, ring: 0, ringY: 0, fill: 0.804812, mirror: true, col: 'top', bloom: true},
+      {kind: 'limb', style: 'petal', x: -0.332597, y: -0.137766, z: 1.33, yaw: 38.37558, pitch: 14.42116, twist: 0, len: 0.553173, segs: 2, w: 0.12, taper: 0.68, curl: 0, gape: 0, rest: 0.105, tell: 0, pulse: false, ring: 0, ringY: 0, fill: 0.804812, mirror: true, col: 'top', bloom: true},
+      {kind: 'limb', style: 'petal', x: -0.137766, y: -0.332597, z: 1.33, yaw: 18.1602, pitch: 36.95969, twist: 0, len: 0.553173, segs: 2, w: 0.12, taper: 0.68, curl: 0, gape: 0, rest: 0.105, tell: 0, pulse: false, ring: 0, ringY: 0, fill: 0.804812, mirror: true, col: 'top', bloom: true},
       {kind: 'fins', z: 0.3, R: 0.66, h: 0.45, len: 0.6, amp: 0.35, dorsal: 0.2},
       {
         kind: 'tail',
@@ -4646,8 +4659,9 @@ const SPECS = {
     },
     parts: [
       {kind: 'eyes', style: 'ring', z: 0.17, R: 0.085, pred: false},
-      {kind: 'mouth', style: 'hole', z: 0.25, r: 0.055, len: 0.1}, // v11.257: the petals as pieces, the ring below (the mouth was tentacles: {z: 0.25, r: 0.055, len: 0.1, n: 4, w: 0.025, segs: 1, kk: 0})
-      {kind: 'limb', style: 'petal', x: -0.026368, y: 0.048267, z: 0.25, yaw: 14.771753, pitch: -25.019298, twist: 0, len: 0.114127, segs: 1, w: 0.025, taper: 0.68, curl: 0, gape: 0, rest: 0, tell: 0, pulse: false, ring: 4, ringY: 0, fill: 0.928789, mirror: false, col: 'top'},
+      {kind: 'mouth', style: 'hole', z: 0.25, r: 0.055, len: 0.1}, // v11.257: the petals as pieces below — v11.260 mirrored pairs, their ring turned until it is its own mirror (the mouth was tentacles: {z: 0.25, r: 0.055, len: 0.1, n: 4, w: 0.025, segs: 1, kk: 0})
+      {kind: 'limb', style: 'petal', x: -0.038891, y: 0.038891, z: 0.25, yaw: 21.25161, pitch: -19.92355, twist: 0, len: 0.114127, segs: 1, w: 0.025, taper: 0.68, curl: 0, gape: 0, rest: 0, tell: 0, pulse: false, ring: 0, ringY: 0, fill: 0.928789, mirror: true, col: 'top', bloom: true},
+      {kind: 'limb', style: 'petal', x: -0.038891, y: -0.038891, z: 0.25, yaw: 21.25138, pitch: 19.9238, twist: 0, len: 0.114127, segs: 1, w: 0.025, taper: 0.68, curl: 0, gape: 0, rest: 0, tell: 0, pulse: false, ring: 0, ringY: 0, fill: 0.928789, mirror: true, col: 'top', bloom: true},
       {kind: 'fins', z: 0.02, R: 0.11, h: 0.11, len: 0.13, amp: 0},
       {kind: 'tail', style: 'lobes', z: -0.26, lz: -0.1, lh: 0.2, ll: 0.14, amp: 0.5, full: true, body: 0}
     ],
@@ -4677,8 +4691,9 @@ const SPECS = {
     parts: [
       {kind: 'eyes', style: 'ring', z: 0.92, R: 0.115, pred: true},
       {kind: 'chevrons', z0: 0.7, z1: -0.5, ds: 0.2, sz: 0.05},
-      {kind: 'mouth', style: 'hole', z: 1.1, r: 0.07, len: 0.65, edge: 'point'}, // v11.257: the petals as pieces, the ring below (the mouth was tentacles: {z: 1.1, r: 0.07, len: 0.65, n: 4, w: 0.035, segs: 2, kk: 0.8, edge: 'point'})
-      {kind: 'limb', style: 'petal', x: -0.03356, y: 0.061431, z: 1.1, yaw: 2.955582, pitch: -5.391785, twist: 0, len: 0.653758, segs: 2, w: 0.035, taper: 0.68, curl: 0, gape: 0.56, rest: 0, tell: 0, pulse: false, ring: 4, ringY: 0, fill: 1.053906, mirror: false, col: 'top'},
+      {kind: 'mouth', style: 'hole', z: 1.1, r: 0.07, len: 0.65, edge: 'point'}, // v11.257: the petals as pieces below — v11.260 mirrored pairs, their ring turned until it is its own mirror (the mouth was tentacles: {z: 1.1, r: 0.07, len: 0.65, n: 4, w: 0.035, segs: 2, kk: 0.8, edge: 'point'})
+      {kind: 'limb', style: 'petal', x: -0.049498, y: 0.049498, z: 1.1, yaw: 4.35466, pitch: -4.34215, twist: 0, len: 0.653758, segs: 2, w: 0.035, taper: 0.68, curl: 0, gape: 0.56, rest: 0, tell: 0, pulse: false, ring: 0, ringY: 0, fill: 1.053906, mirror: true, col: 'top', bloom: true},
+      {kind: 'limb', style: 'petal', x: -0.049498, y: -0.049498, z: 1.1, yaw: 4.35467, pitch: 4.34214, twist: 0, len: 0.653758, segs: 2, w: 0.035, taper: 0.68, curl: 0, gape: 0.56, rest: 0, tell: 0, pulse: false, ring: 0, ringY: 0, fill: 1.053906, mirror: true, col: 'top', bloom: true},
       {kind: 'fins', z: 0.35, R: 0.15, h: 0.16, len: 0.25, amp: 0},
       {kind: 'tail', style: 'cyl', r0: 0.09, r1: 0.03, L: 0.5, segs: 6, z: -0.7, lz: -0.6, lh: 0.36, ll: 0.2, amp: 0.45, sp0: 0.3, spk: 0.3, body: 0}
     ],
@@ -4711,8 +4726,10 @@ const SPECS = {
       {kind: 'eyes', style: 'ring', z: 2.7, R: 1.0, pred: true},
       {kind: 'chevrons', z0: 2.0, z1: -1.6, ds: 0.5, sz: 0.3},
       {kind: 'spines', n: 7, r: 0.12, h: 0.9, z0: 1.4, dz: 0.6, y0: 1.25, dy: 0.06, x: 0, rx: -0.5}, // the basker's spines (v11.55, COMBAT.md §3b): the slowbloods' defensive venom sits on them
-      {kind: 'mouth', style: 'hole', z: 3.25, r: 0.62, len: 1, edge: 'cut'}, // v11.257: the petals as pieces, the ring below (the mouth was tentacles: {z: 3.25, r: 0.62, len: 1, n: 6, w: 0.24, segs: 2, edge: 'cut'})
-      {kind: 'limb', style: 'petal', x: -0.297244, y: 0.544101, z: 3.25, yaw: 16.554257, pitch: -27.54422, twist: 0, len: 1.176605, segs: 2, w: 0.24, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: false, ring: 6, ringY: 0, fill: 0.900897, mirror: false, col: 'top'},
+      {kind: 'mouth', style: 'hole', z: 3.25, r: 0.62, len: 1, edge: 'cut'}, // v11.257: the petals as pieces below — v11.260 mirrored pairs, their ring turned until it is its own mirror (the mouth was tentacles: {z: 3.25, r: 0.62, len: 1, n: 6, w: 0.24, segs: 2, edge: 'cut'})
+      {kind: 'limb', style: 'petal', x: -0.31, y: 0.536936, z: 3.25, yaw: 17.22343, pitch: -27.15139, twist: 0, len: 1.176605, segs: 2, w: 0.24, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: false, ring: 0, ringY: 0, fill: 0.900897, mirror: true, col: 'top', bloom: true},
+      {kind: 'limb', style: 'petal', x: -0.62, y: 0, z: 3.25, yaw: 31.79891, pitch: 0, twist: 0, len: 1.176605, segs: 2, w: 0.24, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: false, ring: 0, ringY: 0, fill: 0.900897, mirror: true, col: 'top', bloom: true},
+      {kind: 'limb', style: 'petal', x: -0.31, y: -0.536936, z: 3.25, yaw: 17.22345, pitch: 27.15138, twist: 0, len: 1.176605, segs: 2, w: 0.24, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: false, ring: 0, ringY: 0, fill: 0.900897, mirror: true, col: 'top', bloom: true},
       {kind: 'fins', z: 0.9, R: 1.4, h: 1.5, len: 2.0, amp: 0.15, fk: 0.7, dorsal: 0.3, col: 'rust'},
       {
         kind: 'tail',
@@ -4763,8 +4780,10 @@ const SPECS = {
       {kind: 'eyes', style: 'ring', z: 2.8, R: 0.98, pred: true},
       {kind: 'barbels', style: 'cone', x: 0.7, y: -0.5, z: 3.4, len: 0.7, r: 0.05, rx: HPI - 0.5, ry: 0.5},
       {kind: 'plates', rows: 3, n: 6, z0: 2.4, dz: 0.75, w: 0.55, th: 0.12, l: 0.5, spread: 0.62, yk: 0.98, rr: [1.15, 1.15, 1.15, 1.15, 0.9, 0.9]},
-      {kind: 'mouth', style: 'hole', z: 3.25, r: 0.7, len: 0.85, edge: 'crush'}, // v11.257: the petals as pieces, the ring below (the mouth was tentacles: {z: 3.25, r: 0.7, len: 0.85, n: 6, w: 0.3, segs: 2, tell: 0.12, edge: 'crush'})
-      {kind: 'limb', style: 'petal', x: -0.335598, y: 0.614308, z: 3.25, yaw: 21.545149, pitch: -33.909699, twist: 0, len: 1.101136, segs: 2, w: 0.3, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0.084, pulse: false, ring: 6, ringY: 0, fill: 0.818246, mirror: false, col: 'top'},
+      {kind: 'mouth', style: 'hole', z: 3.25, r: 0.7, len: 0.85, edge: 'crush'}, // v11.257: the petals as pieces below — v11.260 mirrored pairs, their ring turned until it is its own mirror (the mouth was tentacles: {z: 3.25, r: 0.7, len: 0.85, n: 6, w: 0.3, segs: 2, tell: 0.12, edge: 'crush'})
+      {kind: 'limb', style: 'petal', x: -0.35, y: 0.606218, z: 3.25, yaw: 22.38013, pitch: -33.40397, twist: 0, len: 1.101136, segs: 2, w: 0.3, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0.084, pulse: false, ring: 0, ringY: 0, fill: 0.818246, mirror: true, col: 'top', bloom: true},
+      {kind: 'limb', style: 'petal', x: -0.7, y: 0, z: 3.25, yaw: 39.47246, pitch: 0, twist: 0, len: 1.101136, segs: 2, w: 0.3, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0.084, pulse: false, ring: 0, ringY: 0, fill: 0.818246, mirror: true, col: 'top', bloom: true},
+      {kind: 'limb', style: 'petal', x: -0.35, y: -0.606218, z: 3.25, yaw: 22.38014, pitch: 33.40397, twist: 0, len: 1.101136, segs: 2, w: 0.3, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0.084, pulse: false, ring: 0, ringY: 0, fill: 0.818246, mirror: true, col: 'top', bloom: true},
       {kind: 'fins', z: 1.0, R: 1.2, h: 0.9, len: 1.2, amp: 0.3, dorsal: 0.2},
       {kind: 'tail', style: 'cyl', r0: 0.5, r1: 0.12, L: 1.1, segs: 8, z: -1.5, lz: -1.25, lh: 1.5, ll: 0.8, amp: 0.35, sp0: 0.25, spk: 0.3, body: 0}
     ],
@@ -4987,8 +5006,10 @@ const SPECS = {
     core: {kind: 'chain', n: 11, L: 0.68, w0: 0.16, w1: 0.5, hl: 0.7, fin: true, fh: 0.8, lobes: 2.6, ll: 0.7, amp: 0.3, sp0: 0.25, spk: 0.3, kph: 0.75, ks: 130, damp: 12, cosMax: 0.72, beat: [2.2, 0.8]},
     parts: [
       {kind: 'eyes', style: 'ring', z: 0.5, R: 0.4092, pred: true},
-      {kind: 'mouth', style: 'hole', z: 0.7, r: 0.28, len: 0.45, edge: 'cut'}, // v11.257: the petals as pieces, the ring below (the mouth was tentacles: {z: 0.7, r: 0.28, len: 0.45, n: 6, w: 0.1, segs: 2, edge: 'cut'})
-      {kind: 'limb', style: 'petal', x: -0.134239, y: 0.245723, z: 0.7, yaw: 16.610327, pitch: -27.621498, twist: 0, len: 0.53, segs: 2, w: 0.1, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: false, ring: 6, ringY: 0, fill: 0.9, mirror: false, col: 'top'}
+      {kind: 'mouth', style: 'hole', z: 0.7, r: 0.28, len: 0.45, edge: 'cut'}, // v11.257: the petals as pieces below — v11.260 mirrored pairs, their ring turned until it is its own mirror (the mouth was tentacles: {z: 0.7, r: 0.28, len: 0.45, n: 6, w: 0.1, segs: 2, edge: 'cut'})
+      {kind: 'limb', style: 'petal', x: -0.14, y: 0.242487, z: 0.7, yaw: 17.28151, pitch: -27.22737, twist: 0, len: 0.53, segs: 2, w: 0.1, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: false, ring: 0, ringY: 0, fill: 0.9, mirror: true, col: 'top', bloom: true},
+      {kind: 'limb', style: 'petal', x: -0.28, y: 0, z: 0.7, yaw: 31.89079, pitch: 0, twist: 0, len: 0.53, segs: 2, w: 0.1, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: false, ring: 0, ringY: 0, fill: 0.9, mirror: true, col: 'top', bloom: true},
+      {kind: 'limb', style: 'petal', x: -0.14, y: -0.242487, z: 0.7, yaw: 17.28149, pitch: 27.22738, twist: 0, len: 0.53, segs: 2, w: 0.1, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: false, ring: 0, ringY: 0, fill: 0.9, mirror: true, col: 'top', bloom: true}
     ],
     hit: [{a: [0, 0, 0], b: [0, 0, 0.75], r: 0.36}],
     behaviour: {role: 'hunter'}
@@ -5021,8 +5042,11 @@ const SPECS = {
       {kind: 'plates', rows: 3, n: 5, z0: 1.7, dz: 0.9, th: 0.1, l: 0.75, spread: 0.4675, yk: 0.5, wk: 0.35, rr: [1.4754, 1.8554, 1.9486, 1.8, 1.3311]},
       {kind: 'eyes', style: 'ring', z: 1.0, R: 1.5},
       {kind: 'barbels', style: 'cone', x: 0.55, y: -0.85, z: 2.25, len: 0.45, r: 0.05, rx: 1.2708, ry: 0.4},
-      {kind: 'mouth', style: 'hole', z: 1.15, r: 0.8, len: 0.75}, // v11.257: the petals as pieces, the ring below (the mouth was tentacles: {z: 1.15, r: 0.8, len: 0.75, n: 8, w: 0.3, segs: 2, tell: 0.06})
-      {kind: 'limb', style: 'petal', x: -0.38354, y: 0.702066, z: 1.15, yaw: 27.084623, pitch: -39.808907, twist: 0, len: 1.096586, segs: 2, w: 0.3, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0.042, pulse: false, ring: 8, ringY: 0, fill: 0.724978, mirror: false, col: 'top'},
+      {kind: 'mouth', style: 'hole', z: 1.15, r: 0.8, len: 0.75}, // v11.257: the petals as pieces below — v11.260 mirrored pairs, their ring turned until it is its own mirror (the mouth was tentacles: {z: 1.15, r: 0.8, len: 0.75, n: 8, w: 0.3, segs: 2, tell: 0.06})
+      {kind: 'limb', style: 'petal', x: -0.306147, y: 0.739103, z: 1.15, yaw: 22.20509, pitch: -42.37688, twist: 0, len: 1.096586, segs: 2, w: 0.3, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0.042, pulse: false, ring: 0, ringY: 0, fill: 0.724978, mirror: true, col: 'top', bloom: true},
+      {kind: 'limb', style: 'petal', x: -0.739103, y: 0.306147, z: 1.15, yaw: 44.58076, pitch: -16.21136, twist: 0, len: 1.096586, segs: 2, w: 0.3, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0.042, pulse: false, ring: 0, ringY: 0, fill: 0.724978, mirror: true, col: 'top', bloom: true},
+      {kind: 'limb', style: 'petal', x: -0.739103, y: -0.306147, z: 1.15, yaw: 44.58075, pitch: 16.2114, twist: 0, len: 1.096586, segs: 2, w: 0.3, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0.042, pulse: false, ring: 0, ringY: 0, fill: 0.724978, mirror: true, col: 'top', bloom: true},
+      {kind: 'limb', style: 'petal', x: -0.306147, y: -0.739103, z: 1.15, yaw: 22.20505, pitch: 42.3769, twist: 0, len: 1.096586, segs: 2, w: 0.3, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0.042, pulse: false, ring: 0, ringY: 0, fill: 0.724978, mirror: true, col: 'top', bloom: true},
       {kind: 'tail', style: 'stub'}
     ],
     hit: [{a: [0, -0.1, -2.2], b: [0, -0.1, 2.2], r: 1.0}],
@@ -5230,8 +5254,10 @@ const SPEC_BLANK = {
     core: {kind: 'lathe', prof: FIN_PROF, segs: 8, beat: [1.5, 0.9]},
     parts: [
       {kind: 'eyes', style: 'ring', z: 1.1, R: 0.37},
-      {kind: 'mouth', style: 'hole', z: 1.38, r: 0.22, len: 0.5}, // v11.257: the petals as pieces, the ring below (the mouth was tentacles: {z: 1.38, r: 0.22, len: 0.5, n: 6, w: 0.1, segs: 2})
-      {kind: 'limb', style: 'petal', x: -0.105474, y: 0.193068, z: 1.38, yaw: 11.91175, pitch: -20.697644, twist: 0, len: 0.54626, segs: 2, w: 0.1, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: false, ring: 6, ringY: 0, fill: 0.970234, mirror: false, col: 'top'},
+      {kind: 'mouth', style: 'hole', z: 1.38, r: 0.22, len: 0.5}, // v11.257: the petals as pieces below — v11.260 mirrored pairs, their ring turned until it is its own mirror (the mouth was tentacles: {z: 1.38, r: 0.22, len: 0.5, n: 6, w: 0.1, segs: 2})
+      {kind: 'limb', style: 'petal', x: -0.11, y: 0.190526, z: 1.38, yaw: 12.40738, pitch: -20.41285, twist: 0, len: 0.54626, segs: 2, w: 0.1, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: false, ring: 0, ringY: 0, fill: 0.970234, mirror: true, col: 'top', bloom: true},
+      {kind: 'limb', style: 'petal', x: -0.22, y: 0, z: 1.38, yaw: 23.74949, pitch: 0, twist: 0, len: 0.54626, segs: 2, w: 0.1, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: false, ring: 0, ringY: 0, fill: 0.970234, mirror: true, col: 'top', bloom: true},
+      {kind: 'limb', style: 'petal', x: -0.11, y: -0.190526, z: 1.38, yaw: 12.40746, pitch: 20.4128, twist: 0, len: 0.54626, segs: 2, w: 0.1, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: false, ring: 0, ringY: 0, fill: 0.970234, mirror: true, col: 'top', bloom: true},
       {kind: 'tail', style: 'lathe', prof: FIN_TPROF, z: -0.55, lz: -1.25, lh: 0.85, ll: 0.5}
     ]
   },

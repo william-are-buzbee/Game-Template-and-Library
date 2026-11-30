@@ -1093,6 +1093,18 @@ function labLimbAct(a) {
       } else if (j === 1) {q.x = -pv.x; q.yaw = -pv.yaw; q.twist = -(pv.twist || 0);}
       out.push(q);
     }
+    // v11.260 (the person, 30 Nov 2026: "separate appendages is the right call, but still inverted on each side"): a ring that is its own mirror —
+    // every copy off the midline has one across it, the same but for the side — splits into mirrored pairs, the left one of each kept (the one on the
+    // midline alone); a ring that is not (turned off its mirror, or twisted) into single pieces, as before
+    if (ring) {
+      const m = (a, b) => Math.abs(a.x + b.x) < 1e-4 && Math.abs(a.y - b.y) < 1e-4 && Math.abs(a.yaw + b.yaw) < 1e-3 && Math.abs(a.pitch - b.pitch) < 1e-3 && Math.abs((a.twist || 0) + (b.twist || 0)) < 1e-3;
+      if (out.every(q => Math.abs(q.x) < 1e-4 || out.some(r => r !== q && m(q, r)))) {
+        const pr = out.filter(q => q.x < -1e-4 || (Math.abs(q.x) < 1e-4 && !(q.mirror = false)));
+        for (const q of pr) if (q.x < -1e-4) q.mirror = true;
+        out.length = 0;
+        out.push(...pr);
+      }
+    }
     lab.spec.parts.splice(L.i, 1, ...out);
     CRT.sel = L.i;
   }

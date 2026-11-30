@@ -114,30 +114,39 @@ for(const id of ['soft','coil','fin','eel','sickle','scuttle','tread']){const sp
 // but implement them as individual pieces"): every species whose mouth is a `hole` and a ring of `petal` appendages, built back into the ring of
 // petals it was (v11.256's tentacles: n the ring, idle, tell and kk the rest's, the cock's and the bite's opening over ringPose's 0.7), has every
 // chain point where that ring's is — at rest, cocked, biting, both — to 10 µm (the numbers are written to six places), and the same grip, edge,
-// gape, mass, speed, turn and filter
+// gape, mass, speed, turn and filter. v11.260 (the person: "separate appendages is the right call, but still inverted on each side"): the
+// petals are mirrored pairs, so the ring they make is turned until it is its own mirror (by at most half a gap); the ring's chains are turned by as much
 let rebuilt=0;
-for(const id in X.SPECS){const sp0=X.SPECS[id],hi=sp0.parts.findIndex(p=>p.kind==='mouth'&&p.style==='hole'),lp=sp0.parts[hi+1];if(hi<0||!lp||lp.kind!=='limb'||!(lp.ring>=2))continue;
-  const h=sp0.parts[hi],old=JSON.parse(JSON.stringify(sp0));old.parts.splice(hi,2,Object.assign({kind:'mouth',style:'tentacles',z:h.z,r:h.r,len:h.len,n:lp.ring,w:lp.w,segs:lp.segs,idle:lp.rest/0.7,tell:lp.tell/0.7,kk:lp.gape/0.7,pulse:!!lp.pulse},h.edge?{edge:h.edge}:{},h.sieve?{sieve:true}:{}));
-  let a,b;try{a=X.compile(X.validate(old).spec,1);b=X.compile(X.validate(JSON.parse(JSON.stringify(sp0))).spec,1);}catch(e){fail(id,'the mouth as pieces threw: '+e.message);continue;}
-  const o=a.rigs.find(q=>q.chains.some(c=>c.mouth)&&!q.limb),l=b.rigs.find(q=>q.limb);if(!o||!l||o.chains.length!==l.chains.length){fail(id,'the pieces are not the petals\' chains');continue;}
-  for(const [nm,st] of [['rest',{}],['cock',{tell:1}],['bite',{strike:1}],['both',{tell:1,strike:1}],['your bite',{pulse:1}]]){a.anim(1,0,st);b.anim(1,0,st);let worst=0;
-    for(const c of o.chains){let best=1e9;for(const d of l.chains){let e=0;for(let k=0;k<=c.n;k++)e=Math.max(e,Math.hypot(c.restL[k*3]-d.restL[k*3],c.restL[k*3+1]-d.restL[k*3+1],c.restL[k*3+2]-d.restL[k*3+2]));best=Math.min(best,e);}worst=Math.max(worst,best);}
-    if(worst>1e-5)fail(id,'the mouth as pieces is '+worst.toExponential(1)+' m from its petals\' ring '+nm);}
+for(const id in X.SPECS){const sp0=X.SPECS[id],hi=sp0.parts.findIndex(p=>p.kind==='mouth'&&p.style==='hole'),lp=sp0.parts[hi+1];if(hi<0||!lp||lp.kind!=='limb'||lp.style!=='petal')continue;
+  let np=0;while(sp0.parts[hi+1+np]&&sp0.parts[hi+1+np].kind==='limb'&&sp0.parts[hi+1+np].style==='petal'){const q=sp0.parts[hi+1+np];if(!q.mirror||!q.bloom||q.ring>=2)fail(id,'petal '+np+' is not a mirrored piece of the ring');np++;}
+  const N=2*np,cy=lp.ringY||0,step=2*Math.PI/N,a1=Math.atan2(-lp.x,lp.y-cy)-0.5,dl=a1-Math.round(a1/step)*step;/* the ring the pairs are: its petals' (ph 0.5 from the top) turned by dl, v11.260 */
+  if(Math.abs(dl)>Math.PI/8+1e-6)fail(id,'the ring turned '+(dl*180/Math.PI).toFixed(1)+'°');
+  const h=sp0.parts[hi],old=JSON.parse(JSON.stringify(sp0));old.parts.splice(hi,1+np,Object.assign({kind:'mouth',style:'tentacles',z:h.z,r:h.r,len:h.len,n:N,w:lp.w,segs:lp.segs,idle:lp.rest/0.7,tell:lp.tell/0.7,kk:lp.gape/0.7,pulse:!!lp.pulse},h.edge?{edge:h.edge}:{},h.sieve?{sieve:true}:{}));
+  /* two steps, as the body's sway yaws the mouth and a turn about the axis does not commute with it: the pairs are the ring their first piece makes
+     (turned), and that ring turned back by dl is the petals' ring the mouth was */
+  const ringOf=back=>{const sp=JSON.parse(JSON.stringify(sp0)),c=Math.cos(back?-dl:0),sn=Math.sin(back?-dl:0),y=lp.y-cy,D=Math.PI/180,dv=[Math.cos(lp.pitch*D)*Math.sin(lp.yaw*D),Math.sin(lp.pitch*D),Math.cos(lp.pitch*D)*Math.cos(lp.yaw*D)],dx=dv[0]*c-dv[1]*sn,dy=dv[0]*sn+dv[1]*c;
+    sp.parts.splice(hi+1,np,Object.assign({},lp,{x:lp.x*c-y*sn,y:cy+lp.x*sn+y*c,yaw:Math.atan2(dx,dv[2])/D,pitch:Math.asin(Math.max(-1,Math.min(1,dy)))/D,ring:N,mirror:false,bloom:false}));return sp;};
+  let a,b,t,u;try{a=X.compile(X.validate(old).spec,1);b=X.compile(X.validate(JSON.parse(JSON.stringify(sp0))).spec,1);t=X.compile(X.validate(ringOf(false)).spec,1);u=X.compile(X.validate(ringOf(true)).spec,1);}catch(e){fail(id,'the mouth as pieces threw: '+e.message);continue;}
+  const o=a.rigs.find(q=>q.chains.some(c=>c.mouth)&&!q.limb),l=b.rigs.find(q=>q.limb),lt=t.rigs.find(q=>q.limb),lu=u.rigs.find(q=>q.limb);if(!o||!l||o.chains.length!==l.chains.length){fail(id,'the pieces are not the petals\' chains');continue;}
+  const far=(P,Q)=>{let worst=0;for(const c of P.chains){let best=1e9;for(const d of Q.chains){let e=0;for(let k=0;k<=c.n;k++)e=Math.max(e,Math.hypot(c.restL[k*3]-d.restL[k*3],c.restL[k*3+1]-d.restL[k*3+1],c.restL[k*3+2]-d.restL[k*3+2]));best=Math.min(best,e);}worst=Math.max(worst,best);}return worst;};
+  for(const [nm,st] of [['rest',{}],['cock',{tell:1}],['bite',{strike:1}],['both',{tell:1,strike:1}],['your bite',{pulse:1}]]){for(const q of [a,b,t,u])q.anim(1,0,st);
+    const w1=far(o,lu),w2=far(l,lt);if(w1>1e-5)fail(id,'the pairs\' ring turned back is '+w1.toExponential(1)+' m from the petals\' ring '+nm);if(w2>1e-5)fail(id,'the pairs are '+w2.toExponential(1)+' m from their ring '+nm);}
   if(a.edge!==b.edge)fail(id,'the edge is '+b.edge+', was '+a.edge);if(Math.abs(a.gape-b.gape)>1e-9)fail(id,'the gape is '+b.gape+', was '+a.gape);if(JSON.stringify(a.grip)!==JSON.stringify(b.grip))fail(id,'the grip moved: '+JSON.stringify(b.grip));
   const da=X.derive(X.validate(old).spec),db=X.derive(X.validate(JSON.parse(JSON.stringify(sp0))).spec);
   for(const k of ['mass','speed','turn','accel','filter'])if(typeof da[k]==='number'&&Math.abs(da[k]-db[k])>Math.max(1e-6,Math.abs(da[k])*1e-4))fail(id,'derive\'s '+k+' is '+db[k]+', was '+da[k]);
   rebuilt++;}
 if(rebuilt<12)fail('rebuilt','only '+rebuilt+' mouths are pieces');
-// a ring or a pair made pieces of their own (v11.257, the strip's split): the finback's petal ring broken into its six and a mirrored palp pair into
-// its two, every chain where the whole's was, at rest and on the bite (the pieces of a ring open about its axis, `bloom`), each piece its own part
+// a ring or a pair made pieces of their own (v11.257, the strip's split): the finback's petals made a ring again and broken into its three mirrored
+// pairs (v11.260: a ring its own mirror splits into pairs), the same ring twisted (not its own mirror) into its six, and a mirrored palp pair into its two, every chain where the whole's was, at rest and on the bite (the pieces of a ring open about its axis, `bloom`), each piece its own part
 let split=0;
-for(const [id,pick] of [['fin',p=>p.kind==='limb'&&p.ring>=2],['sickle',null]]){const sp=JSON.parse(JSON.stringify(X.SPECS[id]));if(!pick)sp.parts.push({kind:'limb',style:'palp',x:0.3,y:-0.2,z:1});X.labLoad(sp);
+for(const [id,pick,want,tw] of [['fin',p=>p.kind==='limb'&&p.ring>=2,3,0],['fin',p=>p.kind==='limb'&&p.ring>=2,6,15],['sickle',null,2,0]]){const sp=JSON.parse(JSON.stringify(X.SPECS[id]));if(!pick)sp.parts.push({kind:'limb',style:'palp',x:0.3,y:-0.2,z:1});
+  else{const i0=sp.parts.findIndex(p=>p.kind==='limb'&&p.style==='petal');let k=i0+1;while(sp.parts[k]&&sp.parts[k].kind==='limb'&&sp.parts[k].style==='petal')k++;sp.parts.splice(i0,k-i0,Object.assign({},sp.parts[i0],{ring:6,mirror:false,bloom:false,twist:tw}));}X.labLoad(sp);
   const i=pick?X.lab.spec.parts.findIndex(pick):X.lab.spec.parts.length-1,n0=X.lab.spec.parts.length;if(i<0){fail(id,'nothing to split');continue;}
   const a=X.compile(X.validate(JSON.parse(JSON.stringify(X.lab.spec))).spec,1);X.crtSelect(i);X.labLimbAct('split');
-  const b=X.compile(X.validate(JSON.parse(JSON.stringify(X.lab.spec))).spec,1),want=pick?6:2;
-  if(X.lab.spec.parts.length!==n0+want-1)fail(id,'split into '+(X.lab.spec.parts.length-n0+1)+' pieces, not '+want);
+  const b=X.compile(X.validate(JSON.parse(JSON.stringify(X.lab.spec))).spec,1);
+  if(X.lab.spec.parts.length!==n0+want-1)fail(id,'split into '+(X.lab.spec.parts.length-n0+1)+' pieces, not '+want);for(let k=i;k<i+want;k++){const q=X.lab.spec.parts[k];if(!!q.mirror!==(!!pick&&want===3))fail(id,'piece '+(k-i)+(q.mirror?' is':' is not')+' a mirrored pair');}
   const ca=a.rigs.find(r=>r.limb).chains,cb=b.rigs.find(r=>r.limb).chains;if(ca.length!==cb.length){fail(id,'the pieces have '+cb.length+' chains, the whole '+ca.length);continue;}
-  for(const [nm,st] of [['rest',{}],['bite',{strike:1}]]){a.anim(1,0,st);b.anim(1,0,st);let worst=0;ca.forEach((c,k)=>{const d=cb[k];for(let q=0;q<(c.n+1)*3;q++)worst=Math.max(worst,Math.abs(c.restL[q]-d.restL[q]));});
+  for(const [nm,st] of [['rest',{}],['bite',{strike:1}]]){a.anim(1,0,st);b.anim(1,0,st);let worst=0;for(const c of ca){let best=1e9;for(const d of cb){let e=0;for(let q=0;q<(c.n+1)*3;q++)e=Math.max(e,Math.abs(c.restL[q]-d.restL[q]));best=Math.min(best,e);}worst=Math.max(worst,best);}/* the pieces' chains in another order than the ring's */
     if(worst>1e-5)fail(id,'the pieces are '+worst.toExponential(1)+' m from the whole '+nm);}
   X.labUndo();if(X.lab.spec.parts.length!==n0)fail(id,'undo does not put the whole back');split++;X.crtSelect(-1);}
 // the appendage's handles and strip (v11.256): picked, the strip shows (no word); more and fewer segments keep a width each; the twist steps;
