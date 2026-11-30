@@ -9,7 +9,7 @@
 //      the whole of finding 13: the nearest prey is 35-50 m off against a detect of 9-17.
 //   3. one shape (v11.149): every creature with its spawn's keys in its spawn's order, its state's and its def's the same — a key a creature or its
 //      state takes later and its spawn does not declare would be a shape of its own, and every read of every creature a lookup by name again.
-//      And every chain of every rig with makeChain's keys in its order (v11.257).
+//      And every chain of every rig with makeChain's keys in its order (v11.258).
 // `node test/live.js` (TIER=low for the low tier). Math.random is seeded (v11.168.1), so a run is the same run every time. It says nothing about rendering or sound.
 const fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..');
@@ -29,7 +29,7 @@ js+='\nglobal.__hunt=()=>({kills:POP.kills,chases:POP.chases,stung:POP.stung,sta
   +'return {kind:k,role:r.role,n:r.n,hunger:r.hun/r.n,hi:100*r.hi/r.n,ch:100*r.ch/r.n,near:r.nn?r.near/r.nn:-1,det:r.det};}).sort((a,b)=>b.hi-a.hi)});';
 // v11.149 (the creature performance pass): every creature one shape, every def one, every state one — the keys in one order on all of them
 js+='\nglobal.__shape=()=>{const K=o=>Object.keys(o).join(),c0=creatures[0];if(!c0)return null;const k=K(c0),s=K(c0.st),d=K(c0.def),out={n:creatures.length,c:[],s:[],d:[]};for(const c of creatures){if(K(c)!==k)out.c.push(c.kind+": "+Object.keys(c).filter(x=>!(x in c0)).join(" "));if(K(c.st)!==s)out.s.push(c.kind+": "+K(c.st));if(!c.def.line&&K(c.def)!==d)out.d.push(c.kind);}'
-  +'const ck=K(makeChain(1,1,0,1,0));out.ch=[];out.chn=0;for(const c of creatures)if(c.b&&c.b.rigs)for(const r of c.b.rigs)for(const q of r.chains){out.chn++;if(K(q)!==ck)out.ch.push(c.kind+": "+Object.keys(q).filter(x=>ck.split(",").indexOf(x)<0).join(" "));}return out;};'; // v11.257: every chain makeChain's keys in its order
+  +'const ck=K(makeChain(1,1,0,1,0));out.ch=[];out.chn=0;for(const c of creatures)if(c.b&&c.b.rigs)for(const r of c.b.rigs)for(const q of r.chains){out.chn++;if(K(q)!==ck)out.ch.push(c.kind+": "+Object.keys(q).filter(x=>ck.split(",").indexOf(x)<0).join(" "));}return out;};'; // v11.258: every chain makeChain's keys in its order
 const tmp=path.join(require('os').tmpdir(),'tethys_live_'+process.pid+'.js'); // v11.168.1: one file a process, as test/frames.js — build.js runs both tiers side by side, and one run could read the other's half-written bundle (a SyntaxError, seen)
 fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
 process.env.PICK='1';

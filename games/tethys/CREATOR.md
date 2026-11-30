@@ -559,6 +559,32 @@ Built (creatures_spec.js `PARTS.limb` anew, `limbShape`, `limbBloom`, `limbCopy`
 Not built: rotation for every other part (the person: next); the roster moved onto appendages (the person's call, one species at a time); the
 ringmouths' arm rings rebuilt the same way (their plans differ arm by arm: a ring of copies alike is the slowbloods' petals, not the 2-4-2).
 
+## Fifteenth round (30 Nov 2026, v11.257): the slowbloods' mouths as pieces
+
+The person, 30 Nov 2026, after v11.256: *"Controls feel well, lets move onto making the mouth parts that exist now but implement them as individual
+pieces. Lets do the ringmouths first, or slowbloods, whichever you think."* The slowbloods first: their petal rings were already shown to rebuild
+from appendages to a micrometre (Fourteenth round); the ringmouths' arm rings differ arm by arm (the 2-4-2 plan), which wants per-arm pieces.
+
+Built (creatures_spec.js the roster's twelve mouths, `GRAMMAR.slowbloods.req`, the mouth's `hole` sieve, the limb's `pulse`, `bloom`, its mass, its
+draws; lab.js `labLimbAct('split')`; creator.js the strip's split):
+- **The roster's mouths are pieces.** Every slowblood with petals (fin, ridge, hoop, abyssal, grazer, darter and the glim with it, needle, basker,
+  crusher, eel, stone) and the slowbloods' blank wear a `hole` and, right after it, one `petal` appendage in a ring of the petals' count — its root,
+  aim, length, segments, widths, opening (`gape`, `rest`, `tell` the mouth's kk, idle and tell × 0.7), `pulse`, `ringY` 0 and `fill` the old ring's.
+  Each source line keeps the old mouth beside it in a comment. The grammar's required mouth is any mouth (`mouth`, was `mouth:tentacles`: a
+  `hole` alone would have had the petals added back by validate).
+- **The game unchanged.** Built back into the petals' ring it was, each species has every chain point where the ring's is (to 10 µm; the numbers
+  are written to six places), at rest, cocked, biting and on the player's bite, and the same grip, edge, gape, mass, speed, turn and filter. To keep
+  it so: a feeder weighs as the boxes drawn (`fill`: the petals' ring weighed n × its run along the body × w² × 0.5); derive's dry build no longer
+  throws on an appendage (it did, and they weighed nothing); an appendage's chain draws its phase from `SIMR` as the ring's arms do, and the
+  appendage sits where the mouth did in the part list, so the sim's draws come in the same order; the hoop's sieve is the `hole`'s.
+- **Pieces of their own** (the strip's last icon, on a ring or a pair): the copies become appendages of their own, each where its copy was — a
+  ring's turned about its axis and marked `bloom` (it opens about the ring's centre, as the ring did), a pair's mirrored (its twist flipped). Split,
+  the finback's six petals and a palp pair are where the whole was, at rest and biting, to a micrometre; one undo puts the whole back.
+
+Not done: the ringmouths' arm rings and beaks as pieces (the next pass); the hingeshells' plate mouths with their mandibles, palps and feelers;
+an individual's variety for an appendage (`VARY_AUTO` has none: the petals keep their length while the cap's moves ±12%, so every other draw of an
+individual's variety stays as it was).
+
 ## The ganglion (21 Sep 2026) — a design note for later, the person's
 
 Abilities are to come from a **universal ganglion model**: a neuron cluster that drives a motor cortex, which contracts muscles — or communicates —

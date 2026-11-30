@@ -4,10 +4,16 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
-**v11.257 (30 Nov 2026): every chain one shape** (physics.js `makeChain`; test/frames.js's `chains` row; test/live.js, test/creator.js). The chains
-were 5 hidden classes at the forest (keys added after `makeChain` by armRing, makeRig, the mouth ring, simChain's `rw`, the appendage, autotomy): every
-key is now in its literal with a neutral default, the builders assign, and the census reads 1. The simulation the same to the bit. **Open:** the
-census's other faults on main — `creatures` 11 shapes (not keys: live.js finds one order), `spawn rows` 6, `flora entries` 47. **Ask:** nothing.
+**v11.258 (30 Nov 2026): every chain one shape** (physics.js `makeChain`; test/live.js, test/creator.js). The chains were 5 hidden classes at
+the forest (keys added after `makeChain` by armRing and the appendage, makeRig, the mouth, simChain's `rw`, autotomy): every key is now in its literal
+with a neutral default, the builders assign, and the census's `chains` row reads 1. The simulation the same to the bit. **Open:** the census's other
+faults — `creatures` 11 shapes (not keys: live.js finds one order), `spawn rows` 6, `flora entries` 47. **Ask:** nothing.
+
+**v11.257 (30 Nov 2026): the slowbloods' mouths as pieces** (creatures_spec.js the twelve petal mouths and the blank, `GRAMMAR.slowbloods.req`;
+lab.js the strip's split; test/creator.js; CREATOR.md Fifteenth round). The person: *"making the mouth parts that exist now but implement them as
+individual pieces"* — the slowbloods first. Every petal mouth is a `hole` and a ring of `petal` appendages, the same to 10 µm and in every derived
+number; the simulation measured against main (CHANGELOG). The strip splits a ring or a pair into appendages of their own. **Next:** the ringmouths'
+arm rings and beaks as pieces. **Ask:** whether rings should stay rings in the roster or be split.
 
 **v11.256 (30 Nov 2026): an appendage of its own shape, put on the skin under the hand** (creatures_spec.js `PARTS.limb`, `limbShape`,
 `limbBloom`, the mouth's `hole`; lab.js `labSkinHit`, `LAB_LH`; creator.js `crtLimbStrip`; test/creator.js; CREATOR.md Fourteenth round). The
@@ -31,12 +37,6 @@ kind under it, dragged on to add (put by its own attach point), clicked to resha
 (v11.253's list beside the column is gone into it); Delete removes the part picked. The drag moved only `z` and `y`, and a shell's place is `cz`/`cy`
 or `z0` — now a part moves by its style's own place numbers, and the cone has a height. **Ask:** the panel's size; a shell on the soft-arm; whether a
 narrow window wants the camera moved off the panel.
-
-**v11.253 (29 Nov 2026): a part's configs, the stage at noon** (creator.js `crtConfigs`, `crtCfgApply`; lab.js `labClock`; test/creator.js;
-CREATOR.md Eleventh round). The person: *"create the dropdown menu for each part when you click on it."* A part's configs: the shapes the clade's
-species wear (sizes aside — they are the wheel's), then the styles none wears; one takes the part over, scaled to this body, its place kept, undoable
-(v11.254 put them in the panel). The stage is lit at noon whatever the world's hour. At conception the grid offers the parent's clade only.
-**Ask:** configs the player makes; whether the plumb → finback trouble was the conception's grid.
 
 ## Open
 

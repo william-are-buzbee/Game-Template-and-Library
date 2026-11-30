@@ -946,7 +946,7 @@ function labAimFrom(n, fw) {
   return {yaw: +(Math.atan2(d.x, d.z) / DEG).toFixed(2), pitch: +(Math.asin(clamp(d.y, -1, 1)) / DEG).toFixed(2)};
 }
 function labAimVec(yaw, pitch) {const y = yaw * DEG, p = pitch * DEG; return V3(Math.cos(p) * Math.sin(y), Math.sin(p), Math.cos(p) * Math.cos(y));}
-function labAimSet(sp, d) {sp.yaw = +(Math.atan2(d.x, d.z) / DEG).toFixed(2); sp.pitch = +(Math.asin(clamp(d.y, -1, 1)) / DEG).toFixed(2);}
+function labAimSet(sp, d) {sp.yaw = +(Math.atan2(d.x, d.z) / DEG).toFixed(5); sp.pitch = +(Math.asin(clamp(d.y, -1, 1)) / DEG).toFixed(5);} // five places: a ring split into its pieces keeps every point to a micrometre
 // a drag of an appendage: its root where the hand meets the skin, its aim turned as the skin's normal turned from where it was taken up
 function labLimbSlide(D, e) {
   const sk = labSkinHit(e);
@@ -1077,6 +1077,25 @@ function labLimbAct(a) {
   } else if (a === 'twl' || a === 'twr') p.twist = +(((((pv.twist || 0) + (a === 'twr' ? 15 : -15) + 180) % 360) + 360) % 360 - 180).toFixed(1);
   else if (a === 'curve') {if (Math.abs(pv.curl) > 1e-3) {p.curlWas = pv.curl; p.curl = 0;} else p.curl = isFinite(pv.curlWas) && Math.abs(pv.curlWas) > 1e-3 ? pv.curlWas : LIMB_STYLE[pv.style].curl || 0.6;}
   else if (a === 'mir') {p.mirror = !pv.mirror; if (p.mirror) p.ring = 0;}
+  else if (a === 'split') { // the copies made pieces of their own (v11.257; the person: "individual pieces"), each where its copy was: a ring's turned about its axis, a pair's mirrored
+    const ring = pv.ring >= 2 ? Math.round(pv.ring) : 0, two = !ring && pv.mirror && Math.abs(pv.x) > 1e-3;
+    if (!ring && !two) {LAB_SP.undo.pop(); return;}
+    const keep = {}, cy = ring ? pv.ringY : 0;
+    for (const k of Object.keys(PARTS.limb.params)) if (pv[k] !== undefined && pv[k] !== null) keep[k] = Array.isArray(pv[k]) ? pv[k].slice() : pv[k];
+    const out = [];
+    for (let j = 0; j < (ring || 2); j++) {
+      const q = Object.assign({kind: 'limb', style: pv.style}, JSON.parse(JSON.stringify(keep)), {ring: 0, mirror: false});
+      if (ring) {
+        const th = (j * TAU) / ring, c = Math.cos(th), sn = Math.sin(th), y = pv.y - cy, d = labAimVec(pv.yaw, pv.pitch);
+        q.x = +(pv.x * c - y * sn).toFixed(6); q.y = +(cy + pv.x * sn + y * c).toFixed(6);
+        labAimSet(q, V3(d.x * c - d.y * sn, d.x * sn + d.y * c, d.z));
+        q.bloom = true; q.ringY = cy;
+      } else if (j === 1) {q.x = -pv.x; q.yaw = -pv.yaw; q.twist = -(pv.twist || 0);}
+      out.push(q);
+    }
+    lab.spec.parts.splice(L.i, 1, ...out);
+    CRT.sel = L.i;
+  }
   else if (a === 'ringp') p.ring = pv.ring >= 2 ? Math.min(16, pv.ring + 1) : 3;
   else if (a === 'ringm') p.ring = pv.ring > 3 ? pv.ring - 1 : 0;
   labBuild();

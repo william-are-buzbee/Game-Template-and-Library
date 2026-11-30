@@ -222,14 +222,14 @@ function resolveBodies(list){
 // solids, and the body shapes it is given (its owner's, the player's, its prey's). When the owner is grabbing, the tips
 // are drawn to the prey and the shape contact wraps them around it. sign is the direction the geometry's segments run in
 // (+z for arms, -z for a tail behind the head). up is the roll reference in the owner's frame.
-// A chain is one shape (v11.257; CLAUDE.md "the shape rule"): every key any chain is given after this is in the literal, in this order, and its
-// builder assigns it — never adds it. armRing's ring pose (phi … sp0, parts.js), the appendage's copy (sx, th: creatures_spec.js PARTS.limb),
-// makeRig's base, the mouth's flag (mouth), a dropped arm (gone, grow: combat.js autotomy) and simChain's world rest (rw, made at its first step).
-// Each default reads as the key's absence did. To v11.256 they were added after, in five orders: five hidden classes for 3618 chains at the forest
+// A chain is one shape (v11.258; CLAUDE.md "the shape rule"): every key any chain is given after this is in the literal, in this order, and its
+// builder assigns it — never adds it. armRing's ring pose (phi … sp0, parts.js; the appendage's chains take the same, v11.257), makeRig's base,
+// the mouth's flag (mouth), a dropped arm (gone, grow: combat.js autotomy) and simChain's world rest (rw, made at its first step). Each default
+// reads as the key's absence did. To v11.257 they were added after, in several orders: 5 hidden classes for 3618 chains at the forest on v11.256
 // (SHAPES=1 node test/frames.js, its chains row), every read in simChain, rigSkin and the poses past the shape rule's four.
 function makeChain(n,sign,upx,upy,upz,o){
   o=o||{};return {n:n,sign:sign,pts:new Float32Array((n+1)*3),vel:new Float32Array((n+1)*3),restL:new Float32Array((n+1)*3),L:new Float32Array(n),r:new Float32Array(n),rl:new Float32Array(n),rr:new Float32Array(n),up:[upx,upy,upz],ks:o.ks||50,damp:o.damp||9,cosMax:o.cosMax||0.55,fresh:true,touch:0,lastT:-1,bdx:0,bdy:0,bdz:0,
-    phi:0,ph:0,z:0,ringR:0,curve:0,z0:0,y0:0,kind:0,dz:0,i:0,sp0:0,sx:1,th:0,base:0,mouth:false,gone:false,grow:0,rw:null};
+    phi:0,ph:0,z:0,ringR:0,curve:0,z0:0,y0:0,kind:0,dz:0,i:0,sp0:0,base:0,mouth:false,gone:false,grow:0,rw:null};
 }
 // How much of the rest's *own* motion is not carried (v11.80, the person, 22 Sep 2026: "the creature parts do not sway with them when they curve at an
 // angle while moving"). The drag was measured against the whole rest velocity, which carries translation, rotation and the swim stroke alike — so a
