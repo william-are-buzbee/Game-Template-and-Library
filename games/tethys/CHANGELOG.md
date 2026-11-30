@@ -12891,7 +12891,12 @@ hand (1 cm), aimed off it; its tip dragged up (yaw 3.6°, pitch 30°, the length
 segment dragged (curved); the strip — a third segment, a ring of 4, twist 15°; the appendage slid back along the body by its root (z 1.16 → 0.81),
 on the skin at the end. The handles and the strip above it, at 1600×900. No page error.
 
-COST_PLACEHOLDER
+**What it cost:** `node test/perf.js` against main: what a frame asks of the GPU the same at every place, every count; the simulation, every body
+(built and posed) and the three pictures the same to the bit — none of the roster wears an appendage, and the petals' cap is the very mesh it was;
+the creatures' frame ×1.00 (p95 ×0.91; Chromium ×1.01), every kind's build ×1.03 (again ×1.03; the bench's spread is ±2%, the only change on that
+path one function call for the cap), a cell ×0.99–×1.01. The CPU's side of drawing (renderFrame, untouched) read ×0.92 / ×0.96 / ×1.70 at the
+forest, shore and canopy: the column's noise (main against main read ×0.61–×1.69, v11.254). In the creator the handles are a few spheres moved a
+frame while an appendage is picked.
 
 **Unseen, ask in this order:**
 1. The handles' feel: the balls' size, the tip's aim and length in one drag, the curve's direction under the hand.
