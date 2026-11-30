@@ -12969,6 +12969,23 @@ check fails naming the keys added. No test drops an arm, so `gone`/`grow` are he
 
 **Seen:** the census, before and after. Not drawn differently: only the object layout changed (the GPU's counts below).
 
+**What it cost:** `node test/perf.js --only frames,gpu,creatures` against main (a49d5cb): the simulation the same to the bit; every body, built
+and posed, the same to the bit; what a frame asks of the GPU the same at every place, every count. The creatures' frame on node read no change the
+bench can resolve — five runs (best of 3, 6, 5, 8, 8), the mean ×1.03, ×0.97, ×1.06, ×0.89, ×1.01 and the p95 ×1.05, ×0.84, ×1.12, ×0.81, ×0.98,
+main's own mean moving 2.54–2.92 ms between runs; Chromium ×0.97 and ×0.98. The one flag (p95 ×1.12, the third run) is a draw of that spread, not a
+cost: the next two read ×0.81 and ×0.98. Every kind's build ×1.02 (again ×1.00), a cell ×0.96–×1.00. Little to gain was expected: simChain and
+rigSkin read a chain's own keys a few times a call and spend the call in its typed arrays; what the rule buys is that no read of a chain falls to a
+lookup by name, now or when the next builder adds a key.
+
+| measure | before | after | ratio |
+|---|---|---|---|
+| creatures' work a frame at (330, 0), ms (mean; the last of five runs, best of 8) | 2.560 | 2.598 | ×1.01 (the five: ×0.89–×1.06) |
+| the same, p95 | 3.411 | 3.329 | ×0.98 (the five: ×0.81–×1.12) |
+| every kind's build, ms (first) | 111.1 | 113.4 | ×1.02 |
+| every kind's build, ms (again) | 8.9 | 8.9 | ×1.00 |
+| a cell at forest / atoll / platform / sea / giant, ms | 61.7 / 41.1 / 28.2 / 10.0 / 41.8 | 59.5 / 41.1 / 27.9 / 9.9 / 41.4 | ×0.96–×1.00 |
+| creatures' work a frame at the forest (Chromium), ms | 2.325 | 2.277 | ×0.98 |
+
 **Also seen, not touched:** the same census faults `creatures` (11 shapes for 1381, though `test/live.js` finds every creature with its spawn's keys
 in its spawn's order — so the maps differ by a field's representation or a deprecation, not by keys), `spawn rows` (6) and `flora entries` (47,
 known). Each is a pass of its own.
