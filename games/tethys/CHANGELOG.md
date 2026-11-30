@@ -12794,3 +12794,56 @@ In the creator: the variants' check (`crtUsable`) is one build a variant, once a
 2. The cone on a soft-arm: dropped, it wraps the mantle like the ortho's (9 m on a 3 m body: the ortho's proportion); the wheel sizes it.
 3. A click on a variant with nothing picked adds it where its species wears it — or should a click only ever reshape?
 4. At a narrow window the panel covers the body's left: move the camera off it?
+
+## v11.255 — one appendage at a time, and a body that holds still (29 Nov 2026)
+
+The person (29 Nov 2026), after v11.254: *"We need to focus on making the mouths and eye area more careful and easily manipulatable … the arms move
+and the eyes expand while the arms don't … I think we move back to basics and just make each appendage a thing you can assemble into mouth parts.
+So each tentacle can be placed individually, but it would have that classic kind of inverted position when placing."* Asked, they answered: a mirror
+pair; all three clades; the roster kept as it is; still while editing. CREATOR.md Thirteenth round.
+
+**The appendage** (creatures_spec.js `PARTS.limb`, `LIMB_JOB`, `LIMB_STYLE`, `limbDef`, `limbRoot`, `limbPose`; compile's `ctx.split`,
+`ctx.limbs`). One chain dropped on the skin, its mirror across the midline (`mirror`, on; on the midline one chain). The root is (x, y, z) taken onto
+the skin along the line from the body's axis, so a drag slides it over the body; it points out from the skin, leaned forward by `fw` (−1…1) and
+curled by `curl` toward a point ahead on the axis. Its job is its style's: **feed** blooms open by `gape` on the bite and closes after, a mouth chain
+in a hold (drawn to the struck point, as the petals are); **arm** swings by `amp` with the beat, lies back on the jet, adds thrust and reach;
+**feel** sways. Styles: ringmouths `tentacle`, `feeder`; slowbloods `petal`, `feeler`; hingeshells `mandible`, `palp`, `antenna`. Cost 1 (2
+mirrored). In play every appendage of a body is one rig (one draw); in the lab one a part, so each is picked alone. combat.js `armsOf` skips their
+rig (`rig.limb`): the ring is the ring.
+
+**The creator** (creator.js `CRT_STD` limb per clade; `crtDrop`): an appendage tab in each clade's panel, its styles the variants; dropped, it goes on
+the side it was let go on. lab.js `LAB_SIZE.limb` (the wheel: length and width).
+
+**Still while editing** (lab.js `updateLab`, `lab.still`): in the creator the body holds its rest pose — no breath, the arms at rest — unless it
+swims (the icon) or acts; when that stops it is built again at rest (its clocks keep their phase otherwise). Seen: the coilshell's breath held at
+1.000 for 1.5 s, a chain's tip settling by 2 mm; swimming, it moves; stopped, the same rest pose as at first.
+
+**The arms' roots ride the breath in play** (`BREATH_RIDE` {on, rate 3}; physics.js the chain's `bdx`/`bdy`/`bdz`, in makeChain's literal). A
+mantle's pulse scaled the body and the eyes in it; the rigs stood beside it. Each chain is now moved whole by what the body's scale does at its root
+(its shape kept), the scale first through a low-pass so the breath passes and the jet's squeeze does not — taken whole, the squeeze folded the
+soft-arm's held ring (test/anim.js "nor by the jet", 3.31 m/s at a tip against 1.27; with the low-pass 1.27). A ring held on the jet does not ride.
+Last frame's displacement is taken off before the hooks pose, so a rig that does not pose every frame does not drift. The soft-arm's roots move up
+to 13 mm; bodies that do not breathe, not at all.
+
+**Tests:** `test/creator.js`: every appendage style of every clade on seven bodies (soft, coil, fin, eel, sickle, scuttle, tread), mirrored, on the
+midline and alone, built for play (one rig, its chains counted) and for the lab (a rig a limb, among its meshes; not the eel, whose parts ride its
+chain), the root on the skin to 0.1%, the mirror the reflection to 1e-6, a feeder opening on the bite and closing after (51 bodies); the tabs now
+one more a clade. The full suite (`node build.js --test`, both tiers), `node test/types.js` (the baseline held), `node test/lint.js`.
+
+**Seen** (headless Chromium; the creator's own flat pictures at 700 px for the close look): the finback with its mouth cut to a stub and two petal
+pairs and a feeler pair placed round it — the petals curl in over the mouth at rest and open straight on the bite, the feelers whiskers; the sickle's
+mandibles, palps and antennae; the soft-arm's tentacle and feeder pairs (the tentacles blend into its ring). Dropped from the panel on the finback's
+head: the pairs land on the side let go, mirrored. No page error.
+
+**What it cost:** `node test/perf.js` against main: what a frame asks of the GPU the same at every place, every count; the creatures' frame ×1.00
+(node, p95 ×1.01) and ×1.01 (Chromium); every kind's build ×1.01 (again ×1.02); a cell ×0.99–×1.02. The simulation, the posed bodies and the
+pictures moved (the forest 193,938 pixels, the shore 1,885, the canopy 2,218): the breath's ride moves every breathing ringmouth's arms, so their
+contacts move and the run parts from main's. With `BREATH_RIDE.on` false the simulation and every body, built and posed, are main's to the bit — the
+ride is the whole of it. The CPU's side of drawing (renderFrame, untouched) read ×1.47 / ×0.59 / ×0.90: the column's noise (v11.254: ×0.61–×1.69
+main against main). A placed appendage costs no draw (one rig a body for all of them); none of the roster wears one.
+
+**Unseen, ask in this order:**
+1. Whether appendages read as mouthparts round a mouth — their sizes as dropped (a share of the body's girth), their curl and lean.
+2. The still creator: is the rest pose the pose you want to edit in?
+3. The breath on the soft-arm's arms in play (13 mm at the roots): visible, and better?
+4. Moving the roster's mouths onto appendages, one species at a time — which first?

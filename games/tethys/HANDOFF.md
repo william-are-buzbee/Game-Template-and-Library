@@ -4,6 +4,13 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.255 (29 Nov 2026): one appendage at a time, and a body that holds still** (creatures_spec.js `PARTS.limb`, `limbRoot`, `limbPose`,
+`BREATH_RIDE`; lab.js `updateLab`; creator.js; test/creator.js; CREATOR.md Thirteenth round). The person: *"make each appendage a thing you can
+assemble into mouth parts"*, answered: a mirror pair, all three clades, the roster kept, still while editing. A new part, the appendage: one chain
+dropped on the skin with its mirror, its job its style's (feed opens on the bite and closes; arm swims and holds; feel sways), one rig a body in
+play. The creator holds the body at rest unless it swims or acts. In play the arms' roots ride the breath (low-passed, so the jet does not fold
+them). **Ask:** whether appendages read well round a mouth; their sizes at drop; moving the roster's mouths onto them, one species at a time.
+
 **v11.254 (29 Nov 2026): the parts in tabs, and every part moves** (creator.js `crtPanel`, `crtUsable`, `crtSelect`, `crtDrop`; lab.js
 `labPlaceKeys`; the cone's `y`; shell.html; test/creator.js; CREATOR.md Twelfth round). The person, with Spore's editor: *"tabs for the types of parts,
 then the variants below"*, and the shell *"feels stuck when trying to drag it anywhere."* The column is a panel: a tab a kind, every variant of the open
@@ -30,14 +37,6 @@ piece off it is pulled onto the nearest thing held (the skin or a held piece) an
 first build and taped. The roster's 70 loose clusters → 6 under 3%; the darter, hoop and glim have eyes; anything dropped or dragged in the creator
 stays on the skin. Cost: a kind's first build ×1.46 (once a session). **Next:** the creator's style and stage (the person's images); configs per
 part. **Ask:** the roster in the zoo; the arrow's arms (a rig, not seated).
-
-**v11.250 (28 Nov 2026): one kit a clade, one tile a part** (creator.js `CRT_STD`, `crtKinds`, `CRT_ON_CORE`, `crtAdd`; test/creator.js; new
-test/gaps.js; CREATOR.md Eighth round; DESIGN; CHANGELOG). The person: *"Every animal of the same clade should have an identical set of tools, parts"*
-and *"one part gets one spot on the left side list"*. The creator's column is the clade's: every kind its cores take, one tile each, dropping the
-clade's standard style, drawn on the clade's blank — the finback, the ridge and the eel show the very same column (the eel's fins and tail turn its
-own on). Configs per part are later. `node test/gaps.js` lists the parts that float off their bodies for the clarity pass (36 of 228 by 1% or more;
-the veil's skirt, the crusher's tail, the flicker's eye stalks worst). **Next:** clarity — parts anchored to the skin. **v11.250.1:** the person's answers — every part,
-species and coat free in the creator (`LAB_GATE` off); the standard styles stand until a play-test; configs per part later, a click on a placed part.
 
 ## Open
 

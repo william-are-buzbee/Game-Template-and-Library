@@ -9,7 +9,7 @@ const fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..');
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
-js+='\nglobal.__cr={lab,labEnter,labLeave,labLoad,labBuild,labUndo,labRedo,labUndoPush,labStyles,crtEl,crtRender,CRT,CRT_STD,CRT_CFG,crtConfigs,crtUsable,crtCfgApply,crtAddCfg,crtSelect,crtShape,labPlaceKeys,labPartMove,LAB_SP,paramsFor,labNoonH,labClock,LAB_STAGE,SOLAR_H0,DAY_H,getClock:()=>clockH,setClock:h=>{clockH=h;},crtKinds,crtSpecOf,stylesFor,validate,compile,PROFILE,SPECS,SPEC_BLANK,PARTS,spineOf,spineSize,setMode:m=>{mode=m;}};';
+js+='\nglobal.__cr={lab,labEnter,labLeave,labLoad,labBuild,labUndo,labRedo,labUndoPush,labStyles,crtEl,crtRender,CRT,CRT_STD,CRT_CFG,crtConfigs,crtUsable,crtCfgApply,crtAddCfg,crtSelect,crtShape,labPlaceKeys,labPartMove,LAB_SP,paramsFor,labNoonH,labClock,LAB_STAGE,SOLAR_H0,DAY_H,getClock:()=>clockH,setClock:h=>{clockH=h;},crtKinds,crtSpecOf,stylesFor,validate,compile,limbRoot,LIMB_JOB,PROFILE,SPECS,SPEC_BLANK,PARTS,spineOf,spineSize,setMode:m=>{mode=m;}};';
 const tmp=path.join(require('os').tmpdir(),'tethys_creator_'+process.pid+'.js');
 fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
 process.env.PICK='0';
@@ -86,6 +86,26 @@ for(const id of ['soft','ortho','coil','fin','plumb','sickle','scuttle','jelly']
     X.labBuild();if(!X.lab.b)fail(id,pv.kind,'moved, it does not build');moved++;X.labLoad(X.SPECS[id]);});}
 {const K=X.labPlaceKeys({kind:'shell',style:'cone'}),C=X.labPlaceKeys({kind:'shell',style:'coil'});if(K.z.join()!=='z0'||K.y.join()!=='y'||C.z.join()!=='cz'||C.y.join()!=='cy')fail('shell','its place is not its own numbers: cone '+JSON.stringify(K)+', coil '+JSON.stringify(C));}
 {const cs=X.crtConfigs('mouth','ringmouths','mantle');if(!cs.some(c=>c.also.indexOf('ortho')>=0&&c.also.indexOf('soft')>=0))fail('soft','the ortho\'s beak and the soft-arm\'s are not one variant');}
+// one appendage (v11.255): every style of every clade on bodies of each core — built for play (every limb of the body one rig, two chains a
+// mirrored limb, one on the midline) and for the lab (a rig a limb, its own meshes); the root on the skin; the mirror's chain the first's
+// reflected; a feeder blooming open on the bite and closing after; nothing a ring's arm reads (combat's armsOf) taken from the limbs
+let limbs=0;
+for(const id of ['soft','coil','fin','eel','sickle','scuttle','tread']){const sp=X.SPECS[id];if(!sp)continue;
+  for(const st of X.stylesFor('limb',sp.clade,sp.core.kind)){
+    for(const lim of [{kind:'limb',style:st},{kind:'limb',style:st,x:0,y:5},{kind:'limb',style:st,mirror:false,x:-0.3}]){
+      const t=JSON.parse(JSON.stringify(sp));t.parts.push(lim);t.parts.push({kind:'limb',style:st,z:0});const v=X.validate(t).spec,n=v.parts.length;
+      let b,bs;try{b=X.compile(v,1);bs=X.compile(v,1,undefined,{split:true});}catch(e){fail(id,st,'does not build: '+e.message);continue;}
+      const lr=b.rigs.filter(r=>r.limb);if(lr.length!==1)fail(id,st,lr.length+' limb rigs in play, not one');
+      const want=[v.parts[n-2],v.parts[n-1]].reduce((a,p)=>a+(p.mirror&&Math.abs(X.limbRoot(b.F,p.x,p.y,p.z).x)>1e-3?2:1),0);
+      if(lr[0]&&lr[0].chains.length!==want)fail(id,st,JSON.stringify(lim),'chains '+lr[0].chains.length+', not '+want);
+      if(!b.F.finish)for(const i of [n-2,n-1]){const r=bs.built[i];if(!r||!r.rig||!r.rig.limb)fail(id,st,'in the lab a limb has no rig of its own');else if(!r.meshes||r.meshes.indexOf(r.rig.mesh)<0)fail(id,st,'in the lab a limb\'s rig is not among its meshes');}
+      const c0=lr[0]&&lr[0].chains[0],p0=v.parts[n-2],R=X.limbRoot(b.F,p0.x,p0.y,p0.z);
+      if(c0){const zz=Math.max(b.F.tail,Math.min(b.F.nose,R.z)),rx=b.F.wAt(zz),ry=b.F.hAt(zz);
+        if(rx>1e-3&&ry>1e-3){const u=c0.restL[0]/rx,w=(c0.restL[1]-(b.F.cy||0))/ry,e=b.F.round===false?Math.max(Math.abs(u),Math.abs(w)):Math.hypot(u,w);if(Math.abs(e-1)>1e-3)fail(id,st,'the root is off the skin ('+e.toFixed(3)+' of the surface)');}
+        const c1=lr[0].chains[1];if(c1&&c1.sx===-1)for(let k=0;k<=c0.n;k++)if(Math.abs(c1.restL[k*3]+c0.restL[k*3])>1e-6||Math.abs(c1.restL[k*3+1]-c0.restL[k*3+1])>1e-6||Math.abs(c1.restL[k*3+2]-c0.restL[k*3+2])>1e-6){fail(id,st,'the mirror is not the reflection');break;}}
+      if(X.LIMB_JOB[st]==='feed'&&c0){b.anim(0,0,{});const a=Array.from(c0.restL);b.anim(0.5,0,{strike:1});const o=Array.from(c0.restL);b.anim(1,0,{});const z=Array.from(c0.restL);
+        const tip=q=>Math.hypot(q[q.length-3]-q[0],q[q.length-2]-q[1],q[q.length-1]-q[2]);/* the chord, root to tip: the body's sway yaws the points (the limbs ride it) */if(!(tip(o)>tip(a)+1e-4))fail(id,st,'the feeder does not open on the bite');if(Math.abs(tip(z)-tip(a))>1e-6)fail(id,st,'the feeder does not close after it');}
+      limbs++;}}}
 // the stage at noon (v11.253): in the lab from the menu, on the open stage, the hour drawn is the day's local noon; the clock itself runs on
 {const h0=1234.5;X.setClock(h0);X.labClock();const h=X.getClock(),loc=((h+X.SOLAR_H0)%X.DAY_H+X.DAY_H)%X.DAY_H;
   if(Math.abs(loc-X.DAY_H/2)>1e-9)fail('stage','the hour drawn is '+loc.toFixed(2)+', not noon');if(Math.abs(h-h0)>X.DAY_H/2+1e-9)fail('stage','noon is not the same day');}
@@ -97,6 +117,6 @@ for(const id of ['soft','ortho','coil','fin','plumb','sickle','scuttle','jelly']
   if(h.indexOf('class="budget')<0)fail('conception','no budget bar');if(h.indexOf('data-crt="close"')<0||h.indexOf('data-crt="done"')<0)fail('conception','no lay and decline');if(h.indexOf('data-crt="new"')>=0)fail('conception','a child cannot start from another species');
   X.lab.conceive=null;}
 X.labLeave();if(X.lab.player)fail('the creator left as the player\'s');
-console.log('creator: '+n+' bodies in the creator, '+tiles+' part tabs (one a part, the same through each clade, each standard dropped and built, all of them with nothing seen), the parts\' meshes on the body\'s (they breathe with it), '+cfgN+' variants offered and each part\'s last one taken and undone ('+cfgTaken+' parts), '+cfgAdded+' added and built, '+moved+' parts moved by their own place, the stage at noon, the icons, the coats and the name on each; undo and redo; the conception\'s bar');
+console.log('creator: '+n+' bodies in the creator, '+tiles+' part tabs (one a part, the same through each clade, each standard dropped and built, all of them with nothing seen), the parts\' meshes on the body\'s (they breathe with it), '+cfgN+' variants offered and each part\'s last one taken and undone ('+cfgTaken+' parts), '+cfgAdded+' added and built, '+moved+' parts moved by their own place, '+limbs+' appendage bodies (every style, mirrored, on the midline, alone; play and lab), the stage at noon, the icons, the coats and the name on each; undo and redo; the conception\'s bar');
 if(bad.length){console.log('CREATOR FAILED '+bad.length+'\n  '+bad.slice(0,30).join('\n  '));process.exit(1);}
 console.log('OK');
