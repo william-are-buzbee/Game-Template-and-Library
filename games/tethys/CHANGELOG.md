@@ -12927,6 +12927,20 @@ the literal.
 
 **Seen:** the census, before and after. Not drawn differently: only the object layout changed (the GPU's counts below).
 
+**What it cost:** `node test/perf.js --only frames,gpu,creatures` against main: the simulation the same to the bit; every body, built and posed, the
+same to the bit; what a frame asks of the GPU the same at every place, every count. The creatures' frame at the forest ×1.03 on the first run (the
+best of 3), then ×0.97, p95 ×0.84 on the best of 6 (2.753 → 2.664 ms); Chromium ×0.97 (2.233 → 2.169). Every kind's build ×0.96 (again ×0.98), a
+cell ×0.99–×1.00. A small gain, as expected: simChain and rigSkin read a chain's keys a few times a call and spend the call in its typed arrays.
+
+| measure | before | after | ratio |
+|---|---|---|---|
+| creatures' work a frame at (330, 0), ms (mean, best of 6) | 2.753 | 2.664 | ×0.97 |
+| the same, p95 | 3.978 | 3.356 | ×0.84 |
+| every kind's build, ms (first) | 111.6 | 106.7 | ×0.96 |
+| every kind's build, ms (again) | 8.4 | 8.2 | ×0.98 |
+| a cell at forest / atoll / platform / sea / giant, ms | 57.3 / 40.0 / 27.1 / 9.7 / 40.7 | 56.9 / 39.8 / 27.2 / 9.6 / 40.7 | ×0.99–×1.00 |
+| creatures' work a frame at the forest (Chromium), ms | 2.233 | 2.169 | ×0.97 |
+
 **Also seen, not touched:** on main the same census faults `creatures` (11 shapes for 1381, though `test/live.js` finds every creature with its spawn's
 keys in its spawn's order — so the maps differ by a field's representation or a deprecation, not by keys), `spawn rows` (6) and `flora entries` (47,
 known). Each is a pass of its own.
