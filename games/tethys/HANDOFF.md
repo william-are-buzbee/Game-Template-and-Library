@@ -4,7 +4,15 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
-**v11.255 (29 Nov 2026): one appendage at a time, and a body that holds still** (creatures_spec.js `PARTS.limb`, `limbRoot`, `limbPose`,
+**v11.256 (30 Nov 2026): an appendage of its own shape, put on the skin under the hand** (creatures_spec.js `PARTS.limb`, `limbShape`,
+`limbBloom`, the mouth's `hole`; lab.js `labSkinHit`, `LAB_LH`; creator.js `crtLimbStrip`; test/creator.js; CREATOR.md Fourteenth round). The
+person: placing felt *"strangely on an orb"*, and each appendage needs *"its own characteristics"* — answered: handles on the part, rotation for
+appendages now and every part next, mirror and ring. The root goes on the mesh under the hand and slides over it; each appendage aims (yaw, pitch),
+twists, curves, has a width per segment and a count, and copies as a pair or a ring. Handles: segment balls (wheel width, drag curve), the tip
+(drag aim and length); an icon strip. Every petal mouth in the roster rebuilds from a `hole` and a ring of petals to a micrometre. **Next:**
+rotation for every part. **Ask:** the handles' feel; which species to move onto appendages first.
+
+**v11.255 (29 Nov 2026): one appendage at a time, and a body that holds still** (creatures_spec.js `PARTS.limb`, `limbRoot`,
 `BREATH_RIDE`; lab.js `updateLab`; creator.js; test/creator.js; CREATOR.md Thirteenth round). The person: *"make each appendage a thing you can
 assemble into mouth parts"*, answered: a mirror pair, all three clades, the roster kept, still while editing. A new part, the appendage: one chain
 dropped on the skin with its mirror, its job its style's (feed opens on the bite and closes; arm swims and holds; feel sways), one rig a body in
@@ -30,13 +38,6 @@ test/creator.js; CREATOR.md Tenth round; CHANGELOG). The person, after playing v
 clear (gone from sight out there); in the lab the parts' meshes hang from the body's, so a mantle's pulse or a coil's breath no longer swells over
 them; the creator's stage is open water 12 m down. **Ask:** how the plumb → finback switch that lost the parts was made (not reproduced); the stage;
 whether fins and tails should ride the breath too.
-
-**v11.251 (28 Nov 2026): clarity — every piece on its body** (creatures_spec.js `seatParts`, `SEAT`; test/seat.js, test/gaps.js; CREATOR.md
-Ninth round; DESIGN; CHANGELOG). The person: *"drag the parts and have 100% stick to where it should be"*. After a body's parts are built, every
-piece off it is pulled onto the nearest thing held (the skin or a held piece) and one sunk whole is pushed out (not a mouth); decided on a kind's
-first build and taped. The roster's 70 loose clusters → 6 under 3%; the darter, hoop and glim have eyes; anything dropped or dragged in the creator
-stays on the skin. Cost: a kind's first build ×1.46 (once a session). **Next:** the creator's style and stage (the person's images); configs per
-part. **Ask:** the roster in the zoo; the arrow's arms (a rig, not seated).
 
 ## Open
 

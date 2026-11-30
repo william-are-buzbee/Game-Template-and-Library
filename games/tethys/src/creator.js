@@ -111,7 +111,16 @@ const CRT_SVG = {
   new: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
   keep: '<path d="M7 4h10v16l-5-4-5 4z"/>',
   done: '<path d="m5 12 5 5 9-10"/>',
-  close: '<path d="M6 6l12 12M18 6 6 18"/>'
+  close: '<path d="M6 6l12 12M18 6 6 18"/>',
+  // the appendage's strip (v11.256): segments fewer and more, the twist either way, the curve on and off, the mirror, a ring smaller and larger
+  segm: '<rect x="4" y="10" width="5" height="4" rx="1"/><rect x="10" y="10" width="5" height="4" rx="1"/><path d="M17 12h4"/>',
+  segp: '<rect x="3" y="10" width="5" height="4" rx="1"/><rect x="9" y="10" width="5" height="4" rx="1"/><path d="M16 12h5M18.5 9.5v5"/>',
+  twl: '<path d="M7 7a7 7 0 1 1-1 9"/><path d="M7 3v4h4"/>',
+  twr: '<path d="M17 7a7 7 0 1 0 1 9"/><path d="M17 3v4h-4"/>',
+  curve: '<path d="M5 19c0-8 6-14 14-14"/>',
+  mir: '<path d="M12 3v18" stroke-dasharray="2 2"/><path d="M9 7 4 12l5 5zM15 7l5 5-5 5z"/>',
+  ringm: '<circle cx="12" cy="12" r="7" stroke-dasharray="3 3"/><path d="M9 12h6"/>',
+  ringp: '<circle cx="12" cy="12" r="7" stroke-dasharray="3 3"/><path d="M9 12h6M12 9v6"/>'
 };
 function crtBtn(act, tip, on) {return '<button data-crt="' + act + '" title="' + tip + '"' + (on ? ' class="on"' : '') + '><svg viewBox="0 0 24 24">' + CRT_SVG[act] + '</svg></button>';}
 // ---------- the overlay ----------
@@ -297,10 +306,28 @@ function crtRender() {
     '<div id="crt-top"><input id="crt-name" value="' + crtEsc(lab.spec.id || '') + '" spellcheck="false" maxlength="40"><div id="crt-bars">' + crtBars() + '</div>' + crtBudget() + '</div>' +
     '<div id="crt-tools">' + crtBtn('undo', 'undo (ctrl+z)') + crtBtn('redo', 'redo') + '<span class="gap"></span>' + crtBtn('turn', 'turn it', lab.spin) + crtBtn('swim', 'swim', lab.cruise) + crtBtn('act', 'the action (space)') + '<span class="gap"></span>' +
       (lab.conceive ? '' : crtBtn('new', 'start from another') + crtBtn('keep', 'keep it')) + crtBtn('done', lab.conceive ? 'lay the clutch' : 'done') + (lab.conceive ? crtBtn('close', 'decline: a copy of the parent') : '') + '</div>' +
-    '<div id="crt-coat">' + crtCoats() + '</div>' + crtPicker();
+    '<div id="crt-coat">' + crtCoats() + '</div>' + crtPicker() + crtLimbStrip();
   const vs = crtEl.querySelector && crtEl.querySelector('#crt-vars');
   if (vs && CRT.scroll[CRT.tab]) vs.scrollTop = CRT.scroll[CRT.tab]; // the panel drawn again (after every edit) where it was scrolled
   CRT.key = key;
+}
+// the picked appendage's icons (v11.256; the person: "Handles on the part"): beside it on the screen, placed each frame (crtLimbPlace)
+function crtLimbStrip() {
+  const L = typeof labLimbSel === 'function' ? labLimbSel() : null;
+  if (!L) return '';
+  const p = L.p, on = (k, b) => crtBtn(k, b[0], b[1]).replace('data-crt="' + k + '"', 'data-lh="' + k + '"');
+  return '<div id="crt-limb">' + on('segm', ['fewer segments']) + on('segp', ['more segments']) + '<span class="gap"></span>' + on('twl', ['twist']) + on('twr', ['twist']) + on('curve', ['curved or straight', Math.abs(p.curl) > 1e-3]) + '<span class="gap"></span>' +
+    on('mir', ['a mirrored pair', p.mirror && !(p.ring >= 2)]) + on('ringm', ['a smaller ring (' + (p.ring >= 2 ? p.ring : 'none') + ')']) + on('ringp', ['a larger ring', p.ring >= 2]) + '</div>';
+}
+function crtLimbPlace() {
+  const el = crtEl.querySelector && /** @type {HTMLElement|null} */ (crtEl.querySelector('#crt-limb')), L = el && labLimbSel();
+  if (!el || !L || !lab.b) return;
+  const R = L.c.restL, n = L.c.n, v = V3((R[0] + R[n * 3]) / 2, Math.max(R[1], R[n * 3 + 1]), (R[2] + R[n * 3 + 2]) / 2), r = canvas.getBoundingClientRect();
+  lab.b.g.updateMatrixWorld(true);
+  v.applyMatrix4(lab.b.g.matrixWorld).project(camera);
+  const x = ((v.x + 1) / 2) * r.width + r.left, y = ((1 - v.y) / 2) * r.height + r.top, w = el.offsetWidth || 300;
+  el.style.left = Math.round(clamp(x - w / 2, 320, innerWidth - w - 12)) + 'px'; // off the panel, inside the window
+  el.style.top = Math.round(clamp(y - 90, 70, innerHeight - 140)) + 'px'; // above the appendage
 }
 // the parts of the overlay that follow the body without a rebuild of the panel (its pictures are dear): the bars, the budget, the name
 function crtUpdate() {
@@ -342,7 +369,13 @@ function crtDrop(e) {
     const pv = lab.v.parts[i], p = lab.spec.parts[i], K = pv ? labPlaceKeys(pv) : {z: [], y: []}, dz = K.z.length && typeof pv[K.z[0]] === 'number' ? at.z - pv[K.z[0]] : 0, dy = K.y.length && typeof pv[K.y[0]] === 'number' ? at.y - pv[K.y[0]] : 0;
     for (const k of K.z) if (typeof pv[k] === 'number') p[k] = +(pv[k] + dz).toFixed(4);
     for (const k of K.y) if (typeof pv[k] === 'number') p[k] = +(pv[k] + dy).toFixed(4);
-    if (pv.kind === 'limb') p.x = +at.x.toFixed(4); // an appendage goes on the side it was let go on (its root then taken onto the skin; the mirror on the other)
+    if (pv.kind === 'limb') { // an appendage goes where it was let go, on the mesh (v11.256), aimed off the skin there and leaned by its style
+      const sk = labSkinHit(e);
+      if (sk) {
+        p.x = +sk.p.x.toFixed(4); p.y = +sk.p.y.toFixed(4); p.z = +sk.p.z.toFixed(4);
+        if (sk.n) Object.assign(p, labAimFrom(sk.n.normalize(), pv.fw));
+      } else p.x = +at.x.toFixed(4);
+    }
   }
   labBuild();
   CRT.sel = i >= n ? i : -1;
@@ -373,8 +406,9 @@ addEventListener('mousemove', e => {
 addEventListener('mouseup', e => {if (CRT.ghost) crtDrop(e);});
 crtEl.addEventListener('click', e => {
   let t = /** @type {HTMLElement} */ (e.target);
-  while (t && t !== crtEl && !(t.dataset && (t.dataset.crt || t.dataset.coat || t.dataset.load || t.dataset.v || t.dataset.tab))) t = /** @type {HTMLElement} */ (t.parentNode);
+  while (t && t !== crtEl && !(t.dataset && (t.dataset.crt || t.dataset.coat || t.dataset.load || t.dataset.v || t.dataset.tab || t.dataset.lh))) t = /** @type {HTMLElement} */ (t.parentNode);
   if (!t || t === crtEl) return;
+  if (t.dataset.lh) {labLimbAct(t.dataset.lh); return;} // the appendage's strip (v11.256)
   if (t.dataset.tab) {CRT.tab = t.dataset.tab; crtRender(); return;}
   if (t.dataset.v !== undefined) { // a variant clicked, not dragged: the part picked takes its shape; with none of that kind picked, it is added where it sits on its species
     if (CRT.dragged) {CRT.dragged = false; return;}

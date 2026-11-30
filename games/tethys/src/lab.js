@@ -887,6 +887,13 @@ function labOnBody(e) {
   return LAB_RC.intersectObject(lab.b.body, false).length > 0;
 }
 function labHover(e) {
+  const lh = labLimbPick(e); // an appendage's handle first (v11.256)
+  if (lh !== LAB_LH.hov) {LAB_LH.hov = lh; labLimbFrame();}
+  if (lh >= 0) {
+    if (LAB_SP.hov >= 0 || LAB_SP.part >= 0 || LAB_SP.show) {LAB_SP.hov = -1; LAB_SP.part = -1; LAB_SP.show = false; labSpineDraw();}
+    canvas.style.cursor = 'grab';
+    return;
+  }
   const i = labPick(e);
   let p = -1;
   if (i < 0) p = labPickPart(e);
@@ -894,6 +901,186 @@ function labHover(e) {
   if (i !== LAB_SP.hov || show !== LAB_SP.show) {LAB_SP.hov = i; LAB_SP.show = show; labSpineDraw();}
   if (p !== LAB_SP.part) {LAB_SP.part = p; labHi(p);}
   canvas.style.cursor = i >= 0 || p >= 0 ? 'grab' : '';
+}
+// ---------- the appendage under the hand (v11.256) ----------
+// The person, 30 Nov 2026: "It was quite hard getting them to drop on and place correctly, it felt like I was placing them strangely on an orb." An
+// appendage's root was taken onto an ellipse round the body's axis and the hand moved only its y and z: it slid round a cylinder, not over the skin
+// under the cursor. Now the root is the mesh's own point under the hand, and the aim turns with the surface's normal as it slides.
+// the skin under a ray: the body's mesh hit, its point and outward normal in the body's frame (lab.b.g's, at s 1), or null
+function labSkinRay(rc) {
+  lab.b.g.updateMatrixWorld(true); // a body built this moment has not been drawn: its matrices first
+  const h = rc.intersectObject(lab.b.body, false)[0];
+  if (!h) return null;
+  const inv = new THREE.Matrix4().copy(lab.b.g.matrixWorld).invert(), p = h.point.clone().applyMatrix4(inv);
+  let n = null;
+  if (h.face) {
+    n = h.face.normal.clone().transformDirection(lab.b.body.matrixWorld).transformDirection(inv);
+    if (n.dot(rc.ray.direction.clone().transformDirection(inv)) > 0) n.negate(); // the face seen from the ray's side is the outside
+  }
+  return {p: p, n: n};
+}
+function labSkinHit(e) {
+  if (!lab.b || !lab.b.body) return null;
+  if (!LAB_RC) LAB_RC = new THREE.Raycaster();
+  const r = canvas.getBoundingClientRect();
+  LAB_RC.setFromCamera({x: ((e.clientX - r.left) / r.width) * 2 - 1, y: -(((e.clientY - r.top) / r.height) * 2 - 1)}, camera);
+  return labSkinRay(LAB_RC);
+}
+// the skin's normal at a point on it: a ray from outside, along the line to the body's axis (from ahead, past the nose)
+function labSkinAt(q) {
+  if (!lab.b || !lab.b.body) return null;
+  if (!LAB_RC) LAB_RC = new THREE.Raycaster();
+  const F = lab.b.F, cy = F.cy || 0, ux = q.x, uy = q.y - cy, l = Math.hypot(ux, uy), D = 2 * Math.max(F.Rmax || 0.5, 0.5), g = lab.b.g;
+  const d = l > 1e-4 && q.z < (F.nose || 0) ? V3(-ux / l, -uy / l, 0) : V3(0, 0, -1), o = q.clone().addScaledVector(d, -D);
+  g.updateMatrixWorld(true);
+  LAB_RC.set(o.applyMatrix4(g.matrixWorld), d.transformDirection(g.matrixWorld));
+  const s = labSkinRay(LAB_RC);
+  return s && s.n ? s.n : null;
+}
+// an appendage's aim off a surface normal: out along it, leaned forward (along the skin toward the nose) by fw; yaw and pitch in degrees
+function labAimFrom(n, fw) {
+  const a = clamp(fw, -1, 1) * HPI, f = V3(0, 0, 1).addScaledVector(n, -n.z);
+  if (f.lengthSq() < 1e-8) f.set(0, 1, 0).addScaledVector(n, -n.y);
+  f.normalize();
+  const d = n.clone().multiplyScalar(Math.cos(a)).addScaledVector(f, Math.sin(a)).normalize();
+  return {yaw: +(Math.atan2(d.x, d.z) / DEG).toFixed(2), pitch: +(Math.asin(clamp(d.y, -1, 1)) / DEG).toFixed(2)};
+}
+function labAimVec(yaw, pitch) {const y = yaw * DEG, p = pitch * DEG; return V3(Math.cos(p) * Math.sin(y), Math.sin(p), Math.cos(p) * Math.cos(y));}
+function labAimSet(sp, d) {sp.yaw = +(Math.atan2(d.x, d.z) / DEG).toFixed(2); sp.pitch = +(Math.asin(clamp(d.y, -1, 1)) / DEG).toFixed(2);}
+// a drag of an appendage: its root where the hand meets the skin, its aim turned as the skin's normal turned from where it was taken up
+function labLimbSlide(D, e) {
+  const sk = labSkinHit(e);
+  if (!sk) return false;
+  const p = lab.spec.parts[D.i];
+  p.x = +sk.p.x.toFixed(4);
+  p.y = +sk.p.y.toFixed(4);
+  p.z = +sk.p.z.toFixed(4);
+  if (D.n0 && D.a0 && sk.n) labAimSet(p, D.a0.clone().applyQuaternion(new THREE.Quaternion().setFromUnitVectors(D.n0, sk.n.clone().normalize())));
+  return true;
+}
+// ---------- the appendage's handles (v11.256; the person: "Handles on the part") ----------
+// On the appendage picked (CRT.sel): a ball at each segment's middle, as wide as the segment — the wheel over it makes that segment thicker or
+// thinner (ws), a drag curves the appendage (curl); and a ball at the tip — a drag aims it and sets its length (yaw, pitch, len), the wheel its
+// length. Drawn over everything, in the body's frame, following the first chain's pose (the mirror and a ring's copies follow it).
+const LAB_LH = {g: null, n: -1, i: -1, hov: -1, drag: null, ball: new THREE.MeshBasicMaterial({color: 0x9fe0c8, transparent: true, opacity: 0.5, depthTest: false, fog: false}), tip: new THREE.MeshBasicMaterial({color: 0xffd28a, transparent: true, opacity: 0.7, depthTest: false, fog: false}), hot: new THREE.MeshBasicMaterial({color: 0xffffff, transparent: true, opacity: 1, depthTest: false, fog: false})};
+function labLimbSel() { // the appendage picked, and its first chain as the lab built it: {i, p (as built), c} or null
+  const i = lab.player ? CRT.sel : -1, pv = i >= 0 && lab.v && lab.v.parts[i], r = pv && pv.kind === 'limb' && lab.b && lab.b.built && lab.b.built[i];
+  return r && r.limb && r.limb[0] ? {i: i, p: pv, c: r.limb[0]} : null;
+}
+function labLimbWs(pv) {const n = Math.max(1, Math.round(pv.segs)), ws = []; for (let k = 0; k < n; k++) ws.push(+(Array.isArray(pv.ws) && isFinite(pv.ws[k]) ? pv.ws[k] : pv.w * Math.pow(pv.taper, k)).toFixed(4)); return ws;}
+// the balls each frame: made again when the appendage or its count changes, else moved to the chain's points
+function labLimbFrame() {
+  const L = labLimbSel();
+  if (!L) {if (LAB_LH.g) {if (LAB_LH.g.parent) LAB_LH.g.parent.remove(LAB_LH.g); LAB_LH.g = null; LAB_LH.hov = -1;} return;}
+  const c = L.c, n = c.n, ws = labLimbWs(L.p), R = c.restL;
+  if (!LAB_LH.g || LAB_LH.n !== n || LAB_LH.i !== L.i || LAB_LH.g.parent !== lab.b.g) {
+    if (LAB_LH.g && LAB_LH.g.parent) LAB_LH.g.parent.remove(LAB_LH.g);
+    const g = new THREE.Group();
+    for (let k = 0; k <= n; k++) {const m = new THREE.Mesh(G.sph(1, 10, 8), k === n ? LAB_LH.tip : LAB_LH.ball); m.renderOrder = 21; g.add(m);}
+    lab.b.g.add(g);
+    LAB_LH.g = g; LAB_LH.n = n; LAB_LH.i = L.i;
+  }
+  const len = Math.max(1e-3, L.p.len);
+  for (let k = 0; k <= n; k++) {
+    const m = LAB_LH.g.children[k];
+    if (k < n) {m.position.set((R[k * 3] + R[k * 3 + 3]) / 2, (R[k * 3 + 1] + R[k * 3 + 4]) / 2, (R[k * 3 + 2] + R[k * 3 + 5]) / 2); m.scale.setScalar(clamp(ws[k] * 0.4, len * 0.025, len * 0.09));} // as wide as the segment, but never hiding it
+    else {m.position.set(R[n * 3], R[n * 3 + 1], R[n * 3 + 2]); m.scale.setScalar(clamp(len * 0.05, 0.012, 0.3));}
+    m.material = k === LAB_LH.hov || (LAB_LH.drag && LAB_LH.drag.k === k) ? LAB_LH.hot : k === n ? LAB_LH.tip : LAB_LH.ball;
+  }
+}
+// the ball within reach of the cursor (its drawn size, or 10 px), nearest first, or −1
+function labLimbPick(e) {
+  if (!LAB_LH.g || !lab.b) return -1;
+  const r = canvas.getBoundingClientRect(), v = new THREE.Vector3(), v2 = new THREE.Vector3();
+  LAB_LH.g.updateMatrixWorld(true);
+  let best = -1, bd = Infinity;
+  LAB_LH.g.children.forEach((m, k) => {
+    v.setFromMatrixPosition(m.matrixWorld);
+    v2.copy(v).add(camera.up.clone().multiplyScalar(m.scale.x * lab.b.g.scale.x)).project(camera);
+    v.project(camera);
+    if (v.z > 1) return;
+    const sx = ((v.x + 1) / 2) * r.width + r.left, sy = ((1 - v.y) / 2) * r.height + r.top, rad = Math.max(10, Math.abs(v2.y - v.y) * r.height / 2 + 4), d = Math.hypot(sx - e.clientX, sy - e.clientY);
+    if (d < rad && d < bd) {bd = d; best = k;}
+  });
+  return best;
+}
+// a point the hand holds at q's depth: the plane through q facing the eye, in the body's frame
+function labEyeHit(e, q) {
+  const R = labRay(e), n = R.d.clone().negate(), dn = R.d.dot(n);
+  return R.o.clone().addScaledVector(R.d, q.clone().sub(R.o).dot(n) / dn);
+}
+function labLimbDown(e) {
+  const L = labLimbSel(), k = LAB_LH.hov;
+  if (!L || k < 0) return false;
+  const R = L.c.restL, n = L.c.n, root = V3(R[0], R[1], R[2]), tip = V3(R[n * 3], R[n * 3 + 1], R[n * 3 + 2]);
+  const p = lab.spec.parts[L.i];
+  labUndoPush();
+  for (const key of ['x', 'y', 'z', 'yaw', 'pitch', 'len', 'curl', 'segs']) if (typeof L.p[key] === 'number') p[key] = +L.p[key].toFixed(4); // the numbers as built, written down: an edit starts from what is seen
+  const mid = k < n ? V3((R[k * 3] + R[k * 3 + 3]) / 2, (R[k * 3 + 1] + R[k * 3 + 4]) / 2, (R[k * 3 + 2] + R[k * 3 + 5]) / 2) : tip;
+  const chord = tip.clone().sub(root), cl = chord.length() || 1e-6, cu = chord.clone().divideScalar(cl);
+  let b = mid.clone().sub(root).addScaledVector(cu, -mid.clone().sub(root).dot(cu)); // the bend's way: the segment's middle off the chord
+  if (b.lengthSq() < 1e-10) b.set(-L.c.up[0], -L.c.up[1], -L.c.up[2]).addScaledVector(cu, -(-L.c.up[0] * cu.x - L.c.up[1] * cu.y - L.c.up[2] * cu.z)); // straight: the side its back faces away from
+  b.normalize();
+  const h = labEyeHit(e, mid);
+  LAB_LH.drag = {k: k, n: n, root: root, chord: chord, cl: cl, a0: labAimVec(L.p.yaw, L.p.pitch), len0: L.p.len, curl0: L.p.curl, b: b, s0: h.clone().sub(root).dot(b), q: mid, moved: 0};
+  canvas.style.cursor = 'grabbing';
+  return true;
+}
+function labLimbMove(e) {
+  const D = LAB_LH.drag, p = lab.spec.parts[LAB_LH.i];
+  if (!D || !p) return;
+  D.moved += Math.abs(e.movementX || 0) + Math.abs(e.movementY || 0);
+  if (D.moved < 3) return;
+  const h = labEyeHit(e, D.q);
+  if (D.k === D.n) { // the tip: the chord turned onto the hand, the length grown as it grew
+    const c2 = h.clone().sub(D.root), l2 = c2.length();
+    if (l2 < 1e-4) return;
+    labAimSet(p, D.a0.clone().applyQuaternion(new THREE.Quaternion().setFromUnitVectors(D.chord.clone().divideScalar(D.cl), c2.divideScalar(l2))));
+    p.len = +clamp(D.len0 * (l2 / D.cl), 0.02, 12).toFixed(4);
+  } else { // a segment: the curve, as far as the hand pulled it off the chord (an arc's sagitta is its length × its angle / 8)
+    const sag = h.clone().sub(D.root).dot(D.b) - D.s0;
+    p.curl = +clamp(D.curl0 + (8 * sag) / Math.max(1e-3, D.len0), -3, 3).toFixed(3);
+  }
+  labRebuildSoon(false);
+}
+function labLimbUp() {
+  const D = LAB_LH.drag;
+  LAB_LH.drag = null;
+  if (!D) return;
+  if (D.moved < 3) LAB_SP.undo.pop();
+  else labRenderSoon();
+  canvas.style.cursor = LAB_LH.hov >= 0 ? 'grab' : '';
+}
+// the wheel over a ball: a segment thicker or thinner, the tip longer or shorter
+function labLimbWheel(k, f) {
+  const L = labLimbSel(), p = L && lab.spec.parts[L.i];
+  if (!p) return false;
+  if (k >= L.c.n) {p.len = +clamp(L.p.len * f, 0.02, 12).toFixed(4); return true;}
+  const ws = labLimbWs(L.p);
+  ws[k] = +clamp(ws[k] * f, 0.002, 1).toFixed(4);
+  p.ws = ws;
+  return true;
+}
+// the icon strip's acts (creator.js): the segments, the twist, the curve, the copies
+function labLimbAct(a) {
+  const L = labLimbSel(), p = L && lab.spec.parts[L.i];
+  if (!p) return;
+  labUndoPush();
+  const pv = L.p, n = Math.max(1, Math.round(pv.segs)), ws = labLimbWs(pv);
+  if (a === 'segp' || a === 'segm') {
+    const m = clamp(n + (a === 'segp' ? 1 : -1), 1, 12);
+    if (m === n) {LAB_SP.undo.pop(); return;}
+    while (ws.length < m) ws.push(+(ws[ws.length - 1] * (pv.taper || 0.8)).toFixed(4));
+    ws.length = m;
+    p.segs = m;
+    p.ws = ws;
+  } else if (a === 'twl' || a === 'twr') p.twist = +(((((pv.twist || 0) + (a === 'twr' ? 15 : -15) + 180) % 360) + 360) % 360 - 180).toFixed(1);
+  else if (a === 'curve') {if (Math.abs(pv.curl) > 1e-3) {p.curlWas = pv.curl; p.curl = 0;} else p.curl = isFinite(pv.curlWas) && Math.abs(pv.curlWas) > 1e-3 ? pv.curlWas : LIMB_STYLE[pv.style].curl || 0.6;}
+  else if (a === 'mir') {p.mirror = !pv.mirror; if (p.mirror) p.ring = 0;}
+  else if (a === 'ringp') p.ring = pv.ring >= 2 ? Math.min(16, pv.ring + 1) : 3;
+  else if (a === 'ringm') p.ring = pv.ring > 3 ? pv.ring - 1 : 0;
+  labBuild();
+  labRender();
 }
 // the hand well clear of the body (v11.252): outside the body's box on the screen by LAB_FAR's px, or by its share of the box's larger side if more
 const LAB_FAR = {px: 90, k: 0.35};
@@ -1073,6 +1260,8 @@ function updateLab(dt) {
   b.g.updateMatrix();
   worldShapes(b.owner);
   stepRigs(b.owner, null, dt);
+  labLimbFrame(); // the picked appendage's handles follow its pose, its icons beside it (v11.256)
+  crtLimbPlace();
   if (lab.spin && !lab.drag) lab.yaw += 0.18 * dt;
   const cp = Math.cos(lab.pitch),
     sp = Math.sin(lab.pitch),
@@ -1177,18 +1366,20 @@ canvas.addEventListener('dblclick', e => {
 });
 canvas.addEventListener('mousedown', e => {
   if (mode !== 'lab' || e.button !== 0) return;
+  if (LAB_LH.hov >= 0 && labLimbDown(e)) return; // an appendage's handle taken up (v11.256)
   if (CRT.sel >= 0 && !(LAB_SP.part >= 0)) crtSelect(-1); // a click on the water or a knot lets go of the part picked (v11.254)
   if (lab.b && LAB_SP.hov >= 0 && LAB_SP.H && LAB_SP.H[LAB_SP.hov]) { // a knot taken up (v11.246)
     const h = LAB_SP.H[LAB_SP.hov], q = labHandleAt(h);
-    if (h.move) {labUndoPush(); LAB_SP.drag = {kind: 'knot', i: LAB_SP.hov, off: q.clone().sub(labPlaneHit(e, q)), gone: false, moved: 0, p0: null, at: null};}
-    else LAB_SP.drag = {kind: 'none', i: LAB_SP.hov, off: null, gone: false, moved: 0, p0: null, at: null};
+    if (h.move) {labUndoPush(); LAB_SP.drag = {kind: 'knot', i: LAB_SP.hov, off: q.clone().sub(labPlaneHit(e, q)), gone: false, moved: 0, p0: null, at: null, n0: null, a0: null};}
+    else LAB_SP.drag = {kind: 'none', i: LAB_SP.hov, off: null, gone: false, moved: 0, p0: null, at: null, n0: null, a0: null};
     canvas.style.cursor = 'grabbing';
     return;
   }
   if (lab.b && LAB_SP.part >= 0 && lab.v.parts[LAB_SP.part]) { // a part taken up
     const i = LAB_SP.part, pv = lab.v.parts[i], K = labPlaceKeys(pv), at = labPartAt(i), q = V3(0, K.y.length && isFinite(at[K.y[0]]) ? at[K.y[0]] : 0, K.z.length && isFinite(at[K.z[0]]) ? at[K.z[0]] : 0);
     labUndoPush();
-    LAB_SP.drag = {kind: 'part', i: i, off: null, gone: false, moved: 0, p0: labPlaneHit(e, q), at: at};
+    const lim = pv.kind === 'limb', n0 = lim ? labSkinAt(V3(pv.x, pv.y, pv.z)) : null; // an appendage slides over the skin (v11.256): the normal it was taken up at, and its aim
+    LAB_SP.drag = {kind: 'part', i: i, off: null, gone: false, moved: 0, p0: labPlaneHit(e, q), at: at, n0: n0, a0: lim ? labAimVec(pv.yaw, pv.pitch) : null};
     canvas.style.cursor = 'grabbing';
     return;
   }
@@ -1196,6 +1387,7 @@ canvas.addEventListener('mousedown', e => {
 });
 addEventListener('mousemove', e => {
   if (mode !== 'lab') return;
+  if (LAB_LH.drag) {labLimbMove(e); return;}
   const D = LAB_SP.drag;
   if (D) {
     D.moved += Math.abs(e.movementX || 0) + Math.abs(e.movementY || 0);
@@ -1213,9 +1405,12 @@ addEventListener('mousemove', e => {
       {const r = lab.b.built[D.i]; if (r && r.meshes) for (const m of r.meshes) m.visible = !far;} // every move: a rebuild still on its way would show it again
       canvas.style.cursor = D.gone ? 'no-drop' : 'grabbing';
       if (!D.gone) {
-        const p = labPlaneHit(e, D.p0);
-        labPartMove(D.i, p.y - D.p0.y, p.z - D.p0.z);
-        labRebuildSoon(false);
+        if (lab.v.parts[D.i] && lab.v.parts[D.i].kind === 'limb') {if (labLimbSlide(D, e)) labRebuildSoon(false);} // over the skin under the hand (v11.256); off the body it stays where it last was
+        else {
+          const p = labPlaneHit(e, D.p0);
+          labPartMove(D.i, p.y - D.p0.y, p.z - D.p0.z);
+          labRebuildSoon(false);
+        }
       }
     }
     return;
@@ -1234,6 +1429,7 @@ addEventListener('mousemove', e => {
 });
 addEventListener('mouseup', e => {
   if (mode !== 'lab') return;
+  if (LAB_LH.drag) {labLimbUp(); return;}
   if (LAB_SP.drag) { // a gesture ends: nothing moved, nothing to undo; else the panel follows
     const D = LAB_SP.drag;
     LAB_SP.drag = null;
@@ -1266,6 +1462,15 @@ addEventListener(
   'wheel',
   e => {
     if (mode !== 'lab') return;
+    if (lab.b && e.target === canvas && LAB_LH.hov >= 0) { // v11.256: the wheel on an appendage's segment thickens it, on its tip lengthens it
+      const dv = e.deltaY || e.deltaX, now = performance.now();
+      if (!dv) return;
+      if (now - LAB_SP.wheelT > 500) labUndoPush();
+      LAB_SP.wheelT = now;
+      if (labLimbWheel(LAB_LH.hov, dv < 0 ? 1.06 : 1 / 1.06)) labRebuildSoon(false);
+      labRenderSoon();
+      return;
+    }
     if (lab.b && e.target === canvas && (LAB_SP.hov >= 0 || LAB_SP.part >= 0)) { // v11.246: the wheel on a knot fattens it, on a part sizes it
       const dv = e.deltaY || e.deltaX, k = dv < 0 ? 1.06 : 1 / 1.06, now = performance.now();
       if (!dv) return;

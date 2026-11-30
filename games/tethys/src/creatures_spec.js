@@ -1689,29 +1689,30 @@ const PLANS = {
     {phi: 2.4, len: 0.7, w: 1.2}
   ]
 };
-// ---------- the appendage (v11.255): one chain placed by hand ----------
-// each style's job and its look: feed (blooms on the bite, closes in), arm (swims, holds), feel (sways). h the box's height over its width,
-// tip a pointed last segment, and the defaults the lab places it with
+// ---------- the appendage (v11.255; v11.256 its own shape): one chain placed by hand ----------
+// each style's job and its look: feed (swings open on the bite at its root and closes, a mouth chain), arm (swims, holds), feel (sways). h the box's
+// height over its width, tip a pointed last segment, and the defaults the lab places it with (len and w shares of the body's widest half width)
 const LIMB_JOB = {tentacle: 'arm', feeder: 'feed', petal: 'feed', feeler: 'feel', mandible: 'feed', palp: 'feed', antenna: 'feel'};
 const LIMB_STYLE = {
   tentacle: {segs: 5, taper: 0.8, fw: 0.7, curl: 0.15, gape: 0, amp: 0.25, col: 'arm', h: 1, tip: false, shade: true, len: 0.9, w: 0.35, at: 'ring'},
   feeder: {segs: 3, taper: 0.72, fw: 0.85, curl: 0.7, gape: 0.7, amp: 0, col: 'arm', h: 1, tip: false, shade: true, len: 0.35, w: 0.2, at: 'mouth'},
-  petal: {segs: 2, taper: 0.68, fw: 0.9, curl: 0.6, gape: 0.6, amp: 0, col: 'top', h: 1, tip: false, shade: true, len: 0.3, w: 0.18, at: 'mouth'},
+  petal: {segs: 2, taper: 0.68, fw: 0.9, curl: 0.6, gape: 0.7, amp: 0, col: 'top', h: 1, tip: false, shade: true, len: 0.3, w: 0.18, at: 'mouth'},
   feeler: {segs: 4, taper: 0.7, fw: 0.6, curl: -0.2, gape: 0, amp: 0.12, col: 'belly', h: 1, tip: true, shade: false, len: 0.5, w: 0.06, at: 'mouth'},
   mandible: {segs: 3, taper: 0.62, fw: 0.9, curl: 0.9, gape: 0.6, amp: 0, col: 'claw', h: 0.6, tip: true, shade: false, len: 0.45, w: 0.2, at: 'mouth'},
   palp: {segs: 3, taper: 0.75, fw: 0.6, curl: 0.5, gape: 0.4, amp: 0, col: 'joint', h: 1, tip: false, shade: false, len: 0.35, w: 0.1, at: 'mouth'},
   antenna: {segs: 6, taper: 0.82, fw: 0.85, curl: -0.25, gape: 0, amp: 0.1, col: 'claw', h: 1, tip: true, shade: false, len: 1.2, w: 0.05, at: 'nose'}
 };
-// where the lab puts a new one: at the mouth (or the ring, or the nose), on the side, its size the body's (lengths ×girth: LIMB_STYLE's len and w
-// are shares of the body's widest half width)
+// where the lab puts a new one: at the mouth (or the ring, or the nose), on the side, on the skin, its size the body's
 function limbDef(F, p) {
   const S = LIMB_STYLE[p.style] || LIMB_STYLE.tentacle, A = F.anchors || {}, nose = isFinite(F.nose) ? F.nose : 1;
   const z = S.at === 'ring' && A.ring ? A.ring.z : S.at === 'mouth' && A.mouth && isFinite(A.mouth.z) ? A.mouth.z : nose - 0.05 * (F.L || 1);
   const zz = clamp(z, isFinite(F.tail) ? F.tail : -1, nose), rx = Math.max(1e-3, F.wAt(zz) || 0), G0 = Math.max(F.Rmax || 0, rx, 0.05);
-  return {x: rx * 0.7, y: (F.cy || 0) + (F.hAt(zz) || 0) * 0.1, z: z, len: S.len * G0 * 2, w: S.w * G0 * 0.4};
+  const R = limbRoot(F, rx * 0.7, (F.cy || 0) + (F.hAt(zz) || 0) * 0.1, z);
+  return {x: R.x, y: R.y, z: z, len: S.len * G0 * 2, w: S.w * G0 * 0.4};
 }
-// the root on the skin: (x, y) at z taken out (or in) along the line from the body's axis to the surface — the ellipse of a round body, the box
-// of a square one — and the surface's outward normal there (nx, ny); past the nose or the tail, where there is no section, as given and facing out
+// a point (x, y) at z taken onto the skin along the line from the body's axis — the ellipse of a round body, the box of a square one — and the
+// surface's outward normal there (nx, ny); past the nose or the tail, where there is no section, as given and facing out. v11.256: only the lab's
+// default place and its aim use it; a root the hand put down is where it was put (the hand's own hit on the mesh)
 function limbRoot(F, x, y, z) {
   const tl = isFinite(F.tail) ? F.tail : -1, ns = isFinite(F.nose) ? F.nose : 1, zz = clamp(z, tl, ns), rx = F.wAt(zz) || 0, ry = F.hAt(zz) || 0, cy = F.cy || 0;
   if (!(rx > 1e-4) || !(ry > 1e-4)) {const l = Math.hypot(x, y - cy) || 1; return {x: x, y: y, z: z, nx: x / l, ny: (y - cy) / l || 1};}
@@ -1724,24 +1725,59 @@ function limbRoot(F, x, y, z) {
   const nl = Math.hypot(nx, ny) || 1;
   return {x: u * rx, y: cy + v * ry, z: z, nx: nx / nl, ny: ny / nl};
 }
-// a chain's rest points (its restL, the creature's frame) from the root: the direction out from the skin leaned forward by fw, turned toward the
-// body's axis by phi over the length (half a step's share a segment), the mirror's x reflected
-function limbPose(c, R, fw, phi, dz) {
-  const a = clamp(fw, -1, 1) * HPI, ca = Math.cos(a), sa = Math.sin(a), sx = c.sx || 1;
-  const d0x = R.nx * ca, d0y = R.ny * ca, d0z = sa; // out along the normal, leaned along z
-  const vd = -ca + 0.5 * sa; // the bend toward a point ahead on the axis (in, and a little forward: straight out from the skin, in alone is no way to turn), square to the direction
-  let bx = -R.nx - d0x * vd, by = -R.ny - d0y * vd, bz = 0.5 - d0z * vd;
-  const bl = Math.hypot(bx, by, bz);
-  if (bl > 1e-6) {bx /= bl; by /= bl; bz /= bl;} else {bx = 0; by = -1; bz = 0;}
-  const P = c.restL;
-  let x = R.x, y = R.y, z = R.z;
-  P[0] = x * sx; P[1] = y; P[2] = z;
-  for (let k = 0; k < c.n; k++) {
-    const f = (phi * (k + 0.5)) / c.n, cf = Math.cos(f), sf = Math.sin(f);
-    x += (d0x * cf + bx * sf) * dz;
-    y += (d0y * cf + by * sf) * dz;
-    z += (d0z * cf + bz * sf) * dz;
-    P[(k + 1) * 3] = x * sx; P[(k + 1) * 3 + 1] = y; P[(k + 1) * 3 + 2] = z;
+// the aim an appendage is given where none was (the lab's default; a spec from v11.255): out along the skin's normal at its root, leaned forward
+// by fw (−1 back … 1 forward); yaw from +z toward +x and pitch up, in degrees
+function limbAim(F, p) {
+  const R = limbRoot(F, p.x, p.y, p.z), a = clamp(isFinite(p.fw) ? p.fw : (LIMB_STYLE[p.style] || LIMB_STYLE.tentacle).fw, -1, 1) * HPI, ca = Math.cos(a);
+  const dx = R.nx * ca, dy = R.ny * ca, dz = Math.sin(a);
+  return {yaw: Math.atan2(dx, dz) / DEG, pitch: Math.asin(clamp(dy, -1, 1)) / DEG};
+}
+// the chain's shape before its copies, in out (n+1 points): from the root along the aim (yaw, pitch), swung open at the root by `open` away from
+// the bend, curled by phi toward the bend over the length. The bend's way: toward the body's axis from the root (and a little ahead), square to
+// the aim, turned about the aim by twist. Its up (the box's back) is away from the bend; written to up[0..2]
+function limbShape(out, up, n, x, y, z, yaw, pitch, twist, phi, open, dz, cy) {
+  const cyw = Math.cos(yaw), syw = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+  let dx = cp * syw, dy = sp, dzz = cp * cyw;
+  const rl = Math.hypot(x, y - cy);
+  let vx = rl > 1e-4 ? -x / rl : 0, vy = rl > 1e-4 ? (cy - y) / rl : -1, vz = 0.5;
+  const vd = vx * dx + vy * dy + vz * dzz;
+  let bx = vx - dx * vd, by = vy - dy * vd, bz = vz - dzz * vd, bl = Math.hypot(bx, by, bz);
+  if (bl < 1e-5) {bx = 0; by = -dzz; bz = dy; bl = Math.hypot(by, bz) || 1; if (bl < 1e-5) {bx = 1; by = 0; bz = 0; bl = 1;}}
+  bx /= bl; by /= bl; bz /= bl;
+  if (twist) { // about the aim: b cos t + (d × b) sin t
+    const ct = Math.cos(twist), st = Math.sin(twist), cx = dy * bz - dzz * by, cyy = dzz * bx - dx * bz, cz = dx * by - dy * bx;
+    bx = bx * ct + cx * st; by = by * ct + cyy * st; bz = bz * ct + cz * st;
+  }
+  if (open) { // swung open at the root, away from the bend: the aim and the bend turn together
+    const co = Math.cos(open), so = Math.sin(open), ndx = dx * co - bx * so, ndy = dy * co - by * so, ndz = dzz * co - bz * so;
+    bx = bx * co + dx * so; by = by * co + dy * so; bz = bz * co + dzz * so;
+    dx = ndx; dy = ndy; dzz = ndz;
+  }
+  up[0] = -bx; up[1] = -by; up[2] = -bz; // the back faces out of the curve, the belly (countershaded) into it, as the ring's petals have it
+  out[0] = x; out[1] = y; out[2] = z;
+  for (let k = 0; k < n; k++) {
+    const f = (phi * (k + 0.5)) / n, cf = Math.cos(f), sf = Math.sin(f);
+    x += (dx * cf + bx * sf) * dz;
+    y += (dy * cf + by * sf) * dz;
+    z += (dzz * cf + bz * sf) * dz;
+    out[(k + 1) * 3] = x; out[(k + 1) * 3 + 1] = y; out[(k + 1) * 3 + 2] = z;
+  }
+}
+// a ring blooming (v11.256): the chain turned by s in the plane of the body's axis and its root, about the axis at the root's z — the root slides
+// back and in as the tip swings out, a flower opening, as the slowbloods' petals do (ringPose's spread; a single appendage or a pair hinges at its root)
+function limbBloom(P, n, s, cy) {
+  const rx = P[0], ry = P[1] - cy, rl = Math.hypot(rx, ry), ux = rl > 1e-6 ? rx / rl : 0, uy = rl > 1e-6 ? ry / rl : 1, z0 = P[2], c = Math.cos(s), sn = Math.sin(s);
+  for (let k = 0; k <= n; k++) {
+    const x = P[k * 3], y = P[k * 3 + 1] - cy, rho = x * ux + y * uy, qx = x - rho * ux, qy = y - rho * uy, ze = P[k * 3 + 2] - z0, r2 = rho * c + ze * sn, z2 = -rho * sn + ze * c;
+    P[k * 3] = qx + r2 * ux; P[k * 3 + 1] = cy + qy + r2 * uy; P[k * 3 + 2] = z0 + z2;
+  }
+}
+// copy j of an appendage: the mirror's x reflected (sx −1), or a ring's copy turned by th about the body's long axis through (0, cy)
+function limbCopy(dst, src, n, sx, th, cy) {
+  const c = Math.cos(th), s = Math.sin(th);
+  for (let k = 0; k <= n; k++) {
+    const x = src[k * 3] * sx, y = src[k * 3 + 1] - cy;
+    dst[k * 3] = x * c - y * s; dst[k * 3 + 1] = cy + x * s + y * c; dst[k * 3 + 2] = src[k * 3 + 2];
   }
 }
 // ---------- the parts ----------
@@ -1955,6 +1991,7 @@ const PARTS = {
     reg:{
       beak:{clades:['ringmouths'],params:['z','y','R']},
       tentacles:{clades:['slowbloods'],params:['z','r','len','n','w','segs','idle','tell','kk','pulse','edge','sieve']},
+      hole:{clades:['slowbloods'],params:['z','r','len','edge']}, // v11.256: the petals' cap and mouth alone — the petals then appendages (limb), placed one by one or in a ring
       plates:{clades:['hingeshells'],params:['where','z','y','R','plen','feed','fn','flen','snap']},
       rasp:{clades:['ringmouths'],params:['z','y','R','h']},
       peck:{clades:['hingeshells'],params:['z','y','len','r','dip','pk','wob']},
@@ -2065,6 +2102,10 @@ const PARTS = {
           feedParts(P, pal, y, z + pl, R, false, p.feed, p.fn, p.flen);
         }
         return {reach: p.where === 'probe' ? p.plen : 0};
+      }
+      if (st === 'hole') {
+        mouthCap(ctx.bf, pal, p.z, p.r, p.len);
+        return {mass: p.r * p.r * p.len * 0.5};
       }
       const snout = mouthArms(ctx.g, pal, p.z, p.r, p.len, p.n, p.w, p.segs, ctx.bf),
         idle = p.idle || 0,
@@ -2385,13 +2426,15 @@ const PARTS = {
       return {};
     }
   },
-  // one appendage (v11.255; CREATOR.md Thirteenth round): a single chain placed by hand on the skin, with its mirror across the midline — the
-  // person, 29 Nov 2026: "make each appendage a thing you can assemble into mouth parts. So each tentacle can be placed individually", in a
-  // mirrored pair ("Mirror pair"), for every clade ("All three"). Its job is its style's (LIMB_JOB): feed — it blooms open on the bite and closes
-  // in, drawn to the struck point like the mouth's petals (c.mouth); arm — it swings with the beat and closes on the jet, and reaches and holds
-  // as the arms do; feel — a slow sway. Root: (x, y, z) taken onto the skin along the line from the body's axis (limbRoot), so a drag slides it
-  // over the body. Pose: out from the skin, leaned forward by fw (−1 back … 0 straight out … 1 forward), curled toward the axis by curl over
-  // its length. In play every limb of a body is one rig (one draw); in the lab one a part, so each is picked by itself.
+  // one appendage (v11.255; CREATOR.md Thirteenth round): a single chain placed by hand on the skin, with its copies — the person, 29 Nov 2026:
+  // "make each appendage a thing you can assemble into mouth parts. So each tentacle can be placed individually" (a mirrored pair; all three clades).
+  // v11.256 (Fourteenth round; the person, 30 Nov 2026: "it needed each appendage to have its own characteristics … the thickness of each 'rung' …
+  // how many … rotation … if it curves or not", and "it felt like I was placing them strangely on an orb"): the root is where the hand put it on
+  // the mesh, not an ellipse's point; it aims by yaw and pitch, twists its bend by twist, curls by curl (0 straight), each segment its own width
+  // (ws); its copies a mirror pair or a ring of n round the body's axis (ring, "Mirror and ring"). Its job is its style's (LIMB_JOB): feed — it
+  // swings open at its root by gape on the bite and closes, drawn to the struck point in a hold (c.mouth), as the slowbloods' petals do; arm — it
+  // swings with the beat and lies back on the jet, reaching and holding as the arms do; feel — a slow sway. In play every limb of a body is one rig
+  // (one draw); in the lab one a part, so each is picked by itself.
   limb: {
     reg:{
       tentacle:{clades:['ringmouths']},
@@ -2407,47 +2450,60 @@ const PARTS = {
       x: {label: 'x (out)', k: 'len', b: [-1, 1], x: [-4, 4], d: (F, p) => limbDef(F, p).x},
       y: {label: 'y (up)', k: 'len', b: [-1, 1], x: [-4, 4], d: (F, p) => limbDef(F, p).y},
       z: {label: 'z (fore–aft)', k: 'z', b: [-1, 1.5], x: [-6, 6], d: (F, p) => limbDef(F, p).z},
+      fw: {label: 'lean forward', k: 'k', b: [-1, 1], x: [-1, 1], d: (F, p) => LIMB_STYLE[p.style].fw}, // the default aim's lean (v11.255's whole aim)
+      yaw: {label: 'aim: yaw', unit: '°', k: 'k', b: [-180, 180], x: [-180, 180], d: (F, p) => limbAim(F, p).yaw}, // from +z toward +x
+      pitch: {label: 'aim: pitch', unit: '°', k: 'k', b: [-90, 90], x: [-90, 90], d: (F, p) => limbAim(F, p).pitch}, // up
+      twist: {label: 'twist', unit: '°', k: 'k', b: [-180, 180], x: [-180, 180], d: 0}, // the bend's way about the aim (0: toward the body's axis)
       len: {label: 'length', k: 'len', b: [0.05, 4], x: [0.02, 12], d: (F, p) => limbDef(F, p).len},
+      segs: {label: 'segments', k: 'n', b: [1, 8], x: [1, 12], d: (F, p) => LIMB_STYLE[p.style].segs},
       w: {label: 'width', k: 'len', b: [0.005, 0.4], x: [0.002, 1], d: (F, p) => limbDef(F, p).w},
-      segs: {label: 'segments', k: 'n', b: [2, 8], x: [1, 12], d: (F, p) => LIMB_STYLE[p.style].segs},
-      taper: {label: 'taper', k: 'k', b: [0.5, 0.98], x: [0.3, 1], d: (F, p) => LIMB_STYLE[p.style].taper},
-      fw: {label: 'lean forward', k: 'k', b: [-1, 1], x: [-1, 1], d: (F, p) => LIMB_STYLE[p.style].fw},
-      curl: {label: 'curl in', unit: 'rad', k: 'k', b: [-1, 2], x: [-3, 3], d: (F, p) => LIMB_STYLE[p.style].curl},
+      taper: {label: 'taper', k: 'k', b: [0.5, 0.98], x: [0.3, 1.2], d: (F, p) => LIMB_STYLE[p.style].taper},
+      ws: {label: 'segment widths', k: 'l', d: null}, // each segment's own width, root first (v11.256); none: w and the taper
+      fill: {label: 'segment fill', k: 'k', b: [0.5, 1.2], x: [0.2, 1.5], d: 1.06}, // how much of its segment a box covers (the ring's petals: their run along the body over their length)
+      curl: {label: 'curve', unit: 'rad', k: 'k', b: [-1, 2], x: [-3, 3], d: (F, p) => LIMB_STYLE[p.style].curl},
       gape: {label: 'opens on the bite', unit: 'rad', k: 'k', b: [0, 1.2], x: [0, 2.5], d: (F, p) => LIMB_STYLE[p.style].gape},
+      rest: {label: 'open at rest', unit: 'rad', k: 'k', b: [0, 0.4], x: [0, 1.5], d: 0}, // a feeder held a little open (the hoop's petals; the mouth's idle)
+      tell: {label: 'opens on the cock', unit: 'rad', k: 'k', b: [0, 0.4], x: [0, 1.5], d: 0}, // as the strike is wound up (the mouth's tell)
       amp: {label: 'swing', unit: 'rad', k: 'k', b: [0, 0.6], x: [0, 1.5], d: (F, p) => LIMB_STYLE[p.style].amp},
       mirror: {label: 'mirrored pair', k: 'b', d: true},
+      ring: {label: 'ring of', k: 'n', b: [0, 8], x: [0, 16], d: 0}, // copies round the body's axis (2 or more: the mirror is not made)
+      ringY: {label: 'ring: its axis up', k: 'len', b: [-1, 1], x: [-4, 4], d: F => F.cy || 0}, // the ring turns about the line along z at this height (the body's middle; a mouth's own centre where it is not)
       col: {label: 'colour', k: 's', opts: ['arm', 'top', 'belly', 'flesh', 'claw', 'joint'], d: (F, p) => LIMB_STYLE[p.style].col}
     },
     build: (ctx, p) => {
-      const F = ctx.F, job = LIMB_JOB[p.style], S = LIMB_STYLE[p.style], R = limbRoot(F, p.x, p.y, p.z), two = p.mirror && Math.abs(R.x) > 1e-3,
-        col = palk(ctx.pal, p.col, 'arm', 'flesh', 'top'), segd = [], chains = [], dz = p.len / p.segs,
-        ks = job === 'feed' ? 120 : job === 'feel' ? 40 : 55, damp = job === 'feed' ? 14 : 9, cosMax = job === 'feed' ? 0.8 : 0.55;
-      for (const sx of two ? [1, -1] : [1]) {
-        const c = makeChain(p.segs, 1, sx * R.nx, R.ny, 0, {ks: ks, damp: damp, cosMax: cosMax});
+      const job = LIMB_JOB[p.style], S = LIMB_STYLE[p.style], cy = p.ring >= 2 && isFinite(p.ringY) ? p.ringY : ctx.F.cy || 0, /* the axis the bend aims at and a ring turns about */ n = Math.max(1, Math.round(p.segs)), dz = p.len / n,
+        ring = p.ring >= 2 ? Math.round(p.ring) : 0, two = !ring && p.mirror && Math.abs(p.x) > 1e-3, copies = ring || (two ? 2 : 1),
+        col = palk(ctx.pal, p.col, 'arm', 'flesh', 'top'), segd = [], chains = [],
+        ks = job === 'feed' ? 150 : job === 'feel' ? 40 : 55, damp = job === 'feed' ? 14 : 9, cosMax = job === 'feed' ? 0.85 : 0.55,
+        yaw = p.yaw * DEG, pitch = p.pitch * DEG, twist = p.twist * DEG, base = new Float32Array((n + 1) * 3), up = [0, 1, 0];
+      const shape = (phi, open) => {limbShape(base, up, n, p.x, p.y, p.z, yaw, pitch, twist, phi, ring ? 0 : open, dz, cy); if (ring && open) limbBloom(base, n, open, cy);}; // a ring blooms about its centre, one or a pair hinges at the root
+      shape(p.curl, 0);
+      for (let j = 0; j < copies; j++) {
+        const sx = two && j === 1 ? -1 : 1, th = ring ? (j * TAU) / ring : 0, cu = Math.cos(th), su = Math.sin(th), ux = up[0] * sx;
+        const c = makeChain(n, 1, ux * cu - up[1] * su, ux * su + up[1] * cu, up[2], {ks: ks, damp: damp, cosMax: cosMax});
         c.sx = sx;
+        c.th = th;
         c.mouth = job === 'feed'; // drawn to the struck point inside the mouth's cone (physics.js), as the petals are
-        let ww = p.w;
-        for (let k = 0; k < p.segs; k++) {
-          const tip = k === p.segs - 1 && S.tip;
-          segd.push({parts: [tip ? part(G.cone(ww * 0.6, dz * 1.06, 4), 0, 0, dz / 2, col, {r: [HPI, 0, 0]}) : part(G.box(ww, ww * S.h, dz * 1.06), 0, 0, dz / 2, col, {c2: S.shade ? ctx.pal.belly : undefined})], chain: c, k: k});
+        for (let k = 0; k < n; k++) {
+          const ww = Array.isArray(p.ws) && isFinite(p.ws[k]) ? p.ws[k] : p.w * Math.pow(p.taper, k), tip = k === n - 1 && S.tip;
+          segd.push({parts: [tip ? part(G.cone(ww * 0.6, dz * p.fill, 4), 0, 0, dz / 2, col, {r: [HPI, 0, 0]}) : part(G.box(ww, ww * S.h, dz * p.fill), 0, 0, dz / 2, col, {c2: S.shade ? ctx.pal.belly : undefined})], chain: c, k: k});
           c.rl[k] = dz;
           c.rr[k] = ww * 0.6;
-          ww *= p.taper;
         }
         chains.push(c);
       }
-      const ck = ctx.clock(ctx.beat[0], ctx.beat[1]), jetK = easer(7), L = {segd: segd, chains: chains, rig: null};
-      // the pose: each chain's points from the root, its direction turned toward the axis by the curl as it goes (the mirror's x the other way)
-      const pose = (phi) => {
-        for (const c of chains) limbPose(c, R, p.fw, phi, dz);
+      const pose = (phi, open) => {
+        shape(phi, open);
+        for (const c of chains) limbCopy(c.restL, base, n, c.sx, c.th, cy);
       };
-      pose(p.curl);
+      pose(p.curl, job === 'feed' ? p.rest : 0);
+      const ck = ctx.clock(ctx.beat[0], ctx.beat[1]), jetK = easer(7), L = {segd: segd, chains: chains, rig: null}, ph0 = p.z * 3 + p.x;
       const anim = (t, spd, st) => {
-        let phi = p.curl;
-        if (job === 'feed') phi -= p.gape * Math.max(st.tell || 0, st.strike || 0, st.pulse || 0); // blooms open on the bite; the hold's pull closes it on the prey
+        let phi = p.curl, open = 0;
+        if (job === 'feed') open = p.rest + p.tell * (st.tell || 0) + p.gape * Math.max(st.strike || 0, st.pulse || 0); // swung open on the bite (and the cock, and a little at rest); the hold's pull closes it on the prey
         else if (job === 'arm') {const j = jetK(t, st.jet ? 1 : 0); phi += p.amp * Math.sin(ck(t, spd)) * (1 - j) - 0.5 * j;} // swings with the beat; on the jet laid back along the body
-        else phi += p.amp * Math.sin(t * 0.7 + R.z * 3);
-        pose(phi);
+        else phi += p.amp * Math.sin(t * 0.7 + ph0);
+        pose(phi, open);
       };
       if (ctx.split) { // the lab: a rig of its own, so the part is picked by itself
         const rig = makeRig(segd, ctx.mat, chains);
@@ -2457,13 +2513,14 @@ const PARTS = {
         ctx.g.add(rig.mesh);
         L.rig = rig;
       } else ctx.limbs.push(L); // in play: one rig for every limb of the body (compile, after the parts)
-      const n = chains.length;
+      const m = chains.length;
       return {
         rig: L.rig || undefined,
         anim: anim,
-        mass: n * p.len * p.w * p.w * 0.6,
-        thrust: job === 'arm' ? n * p.len * p.w * 0.4 : 0,
-        turn: job === 'arm' ? 0.1 * n : 0,
+        limb: chains, // the lab's handles (v11.256): the joints of the first chain
+        mass: m * p.len * p.w * p.w * 0.6,
+        thrust: job === 'arm' ? m * p.len * p.w * 0.4 : 0,
+        turn: job === 'arm' ? 0.1 * m : 0,
         reach: job === 'arm' ? p.len : 0
       };
     }
@@ -3635,8 +3692,8 @@ function compile(spec, s, pal, opt) {
   const hasPlates = spec.parts.some(p => p.kind === 'plates'), bigValves = spec.parts.some(p => p.kind === 'valves' && (p.style === 'back' || p.style === 'hood' || p.style === 'placed'));
   for (const p of spec.parts) {
     if (p.kind === 'weapon') { if (p.style === 'spears') edge = 'point'; else if (p.style === 'claws' || p.style === 'fold' || p.style === 'whips') edge = 'claws'; else if (p.style === 'ram') edge = 'ram'; }
-    else if (p.kind === 'mouth' && !edge) { if (p.style === 'beak') edge = 'beak'; else if (p.style === 'rasp') edge = 'rasp'; else if (p.style === 'plates') edge = 'shred'; else if (p.style === 'tentacles') edge = p.edge || 'hold'; }
-    if (p.kind === 'mouth' && !gape) gape = (p.style === 'tentacles' ? p.r : p.style === 'peck' ? p.r : p.R) || 0;
+    else if (p.kind === 'mouth' && !edge) { if (p.style === 'beak') edge = 'beak'; else if (p.style === 'rasp') edge = 'rasp'; else if (p.style === 'plates') edge = 'shred'; else if (p.style === 'tentacles' || p.style === 'hole') edge = p.edge || 'hold'; }
+    if (p.kind === 'mouth' && !gape) gape = (p.style === 'tentacles' || p.style === 'hole' ? p.r : p.style === 'peck' ? p.r : p.R) || 0;
   }
   const base = cl === 'slowbloods' ? (hasPlates ? 'plate' : 'hide') : cl === 'hingeshells' ? (bigValves ? 'shell' : 'plate') : 'skin';
   const shellIdx = spec.parts.findIndex(p => p.kind === 'shell');
