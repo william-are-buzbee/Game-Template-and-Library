@@ -13058,3 +13058,14 @@ where the whole's was, at rest and biting; undone. The full suite, `node test/ty
 
 **Seen:** the darter's, the finback's and the hoop's mouths head on (the creator's flat pictures): each left-right symmetric, the darter's four an ×.
 The creator on a finback: a pair picked shows its strip with the mirror lit; the appendage tab 11 variants.
+
+**What it cost** (`node test/perf.js` against main): what a frame asks of the GPU the same at every place, every count; every kind's build ×0.99
+(again ×1.00), a cell ×0.98–×1.03; the creatures' frame ×1.06 (p95 ×1.09) on the first run and ×1.01 (p95 ×1.01) at N=5. The CPU's side of drawing
+(renderFrame) read ×1.13 / ×0.95 / ×1.06, then ×1.15 / ×1.20 / ×1.11 — and **the same sources on both sides** (`--only fill --ref HEAD`) read ×1.20
+/ ×1.58 / ×1.67: the column is this machine's noise, nothing drawn changed. **The simulation is not main's to the bit**, nor the bodies: the petals
+are turned (1.35°–16.35°) and their chains come in another order. The pictures at the three places: 85, 77 and 25 pixels of 1,440,000 apart.
+
+**Unseen, ask in this order:**
+1. A finback in the creator: pick a petal — it and its mirror are one piece; drop a new petal and it comes as a pair.
+2. The darter's and the needle's four petals are an × now (they were a + leaning 28°): does it read right?
+3. Next: the ringmouths' arm rings and beaks as pieces.
