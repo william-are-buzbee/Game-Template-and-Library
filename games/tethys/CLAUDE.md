@@ -352,7 +352,8 @@ diversity, believability, review) · `CHANGELOG.md` history · `HANDOFF.md` now 
   `rgAlong` or over `sc`, never against a world distance directly.
 - **Contact** is physics.js: colliders in a per-cell hash (`addSolid/addCapsule/addPad/addEllipsoid/addRock`, `solidPush`, `bodyPush`),
   capsules (`worldShapes/resolveBodies`), chains and rigs (`makeChain/simChain`, `makeRig/rigSkin/stepRigs`, posed by `ringPose/tailPose`).
-  Chain buffers hold ≤39 points and ≤160 segments a rig. Every species geometry gets a per-cell clone for its instance attributes (`aVar`, `aDip`).
+  Chain buffers hold ≤39 points and ≤160 segments a rig. **A chain is one shape** (v11.258): every key any chain carries is in `makeChain`'s
+  literal and a builder assigns it, never adds one (`test/live.js`, `test/creator.js`; the census's `chains` row). Every species geometry gets a per-cell clone for its instance attributes (`aVar`, `aDip`).
 - **No NaN in a uniform array**: the sway shader's `DIST_A/DIST_B` (`vec4[12]`), the light block's `uSunW`, `uCastA/B` — r128's `flatten()`
   passes a typed array through only if its first element is a number.
 - **The light block** (scene.js `LIGHT_GLSL` in `addTint`): the caustics and the bodies' shadows in every tinted fragment; `LIGHT_FX` false

@@ -12947,3 +12947,31 @@ the appendage's chains wear the ring's shape (no new one); the fix is the chain'
 1. Open a finback in the creator: the mouth is a hole and a ring of six petals — reshape the ring (all six), or split it and shape one.
 2. Should the roster keep its rings (one edit shapes all six), or wear its petals split?
 3. The ringmouths next: the arm rings and the beak as pieces.
+
+## v11.258 — every chain one shape (30 Nov 2026)
+
+The pass v11.257 found and left: the physics chains are a table read every simulation step (`simChain`, `rigSkin`, `ringPose`, `linePose`, the
+breath's ride), and at the forest they came in **5 hidden classes** for 3618 chains, past the shape rule's four (CLAUDE.md "Performance").
+`makeChain` made the literal and the builders added keys after it, in different orders: `armRing`'s ring pose (`phi ph z ringR curve z0 y0 kind dz
+i sp0`, which v11.257 gave the appendage's chains too), `makeRig`'s `base`, the mouth ring's and a feeding appendage's `mouth`, `simChain`'s own `rw`
+at a chain's first step, and — in play only, so the census never shows it — a dropped arm's `gone` and `grow` (combat.js `autotomy`, `regrowTick`).
+
+**The literal** (physics.js `makeChain`): every one of those keys, in one order after `bdz`, each with a default that reads as its absence did —
+`rw: null` (still made at the first step: `c.rw||(c.rw=…)`, so a chain never stepped allocates nothing more), `mouth`/`gone` false, `grow` 0 (read
+only as `c.grow||0` while gone), the rest 0. Every builder now assigns. Nothing else changed.
+
+**The census** (`SHAPES=1 FRAMES=120 N=1 node test/frames.js`, v11.257's `chains` row): main `FAULT chains 3618 objects 5 shapes`; now `chains 3618
+objects 1 shapes`.
+
+**Held in CI:** `test/live.js` (its one-shape part): every chain of every rig, after four game days and 60 s of play, has `makeChain`'s keys in its
+order; `test/creator.js`: the same for every appendage style on every core, in play and in the lab. With the old physics.js put back the creator's
+check fails naming the keys added. No test drops an arm, so `gone`/`grow` are held only by being in the literal.
+
+**Seen:** the census, before and after. Not drawn differently: only the object layout changed (the GPU's counts below).
+
+**Also seen, not touched:** the same census faults `creatures` (11 shapes for 1381, though `test/live.js` finds every creature with its spawn's keys
+in its spawn's order — so the maps differ by a field's representation or a deprecation, not by keys), `spawn rows` (6) and `flora entries` (47,
+known). Each is a pass of its own.
+
+**Unseen, ask in this order:**
+1. Nothing to look at: the game should play and look exactly as v11.257. If anything with arms or petals moves differently, say which.

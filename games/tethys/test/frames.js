@@ -8,7 +8,7 @@
 //                                              alternated so one machine's load moves both alike; the ratio, and whether the simulation is the same
 //   SHAPES=1 node test/frames.js               the shape census: how many hidden classes each table read in a hot loop has (the creatures, their
 //                                              defs and states, the cells, the solids, the island records, the flora entries, the schools, the
-//                                              holds, the falls, the spawn rows) and whether any is in dictionary mode. Past four shapes in a table
+//                                              holds, the falls, the spawn rows, the rigs' chains) and whether any is in dictionary mode. Past four shapes in a table
 //                                              read every frame or every sample an engine drops the read's fast path — a third of the cost each time
 //                                              it was found (v11.148, v11.149), and nothing but this shows it. Exits 1 on a fault
 //   PROF=updateCreatures node test/frames.js   a CPU profile of the run: self and inclusive time by function, over the samples under the one named
@@ -53,7 +53,7 @@ js+='\nglobal.__sim=()=>{const f=new Float64Array(1),u=new Uint32Array(f.buffer)
 js+='\nglobal.__bands=()=>{const B={"under 150":0,"150-360":0,"past 360":0,dead:0};for(const c of creatures){if(!c.alive){B.dead++;continue;}const d=c.pos.distanceTo(player.pos);B[d<150?"under 150":d<360?"150-360":"past 360"]++;}return B;};';
 js+='\nglobal.__count=()=>({creatures:creatures.length,cells:chunks.size});';
 // the tables read in a hot loop (a new one goes here): [name, the objects, where its one shape is made]
-js+='\nglobal.__tables=()=>{const sol=[];for(const ch of chunks.values())for(const s of ch.solids)sol.push(s);return [["creatures",creatures,"creatures_ai.js spawn"],["their defs",creatures.map(c=>c.def),"creatures_defs.js DEF_KEYS"],["their st",creatures.map(c=>c.st),"spawn"],["cells",[...chunks.values()]],["solids",sol,"a shape a kind of solid, t 0-4"],["island records",ISLANDS,"world.js recNew"],["flora entries",FLORA],["schools",schools],["holds",holds],["falls",FALLS],["spawn rows",SPAWN],["chains",creatures.flatMap(c=>c.b&&c.b.rigs?c.b.rigs.flatMap(r=>r.chains):[]),"physics.js makeChain and what a builder adds (armRing; v11.257 the appendage: the same keys in the same order)"]];};';
+js+='\nglobal.__tables=()=>{const sol=[];for(const ch of chunks.values())for(const s of ch.solids)sol.push(s);return [["creatures",creatures,"creatures_ai.js spawn"],["their defs",creatures.map(c=>c.def),"creatures_defs.js DEF_KEYS"],["their st",creatures.map(c=>c.st),"spawn"],["cells",[...chunks.values()]],["solids",sol,"a shape a kind of solid, t 0-4"],["island records",ISLANDS,"world.js recNew"],["flora entries",FLORA],["schools",schools],["holds",holds],["falls",FALLS],["spawn rows",SPAWN],["chains",creatures.flatMap(c=>c.b&&c.b.rigs?c.b.rigs.flatMap(r=>r.chains):[]),"physics.js makeChain: every key in its literal (v11.258)"]];};';
 if(process.env.SHAPES)js+='\nglobal.__shapes=()=>__tables().map(([name,L,note])=>{const G=[];let dict=0,n=0;for(const o of L){if(!o||typeof o!=="object")continue;n++;if(!%HasFastProperties(o))dict++;if(!G.some(g=>%HaveSameMap(g,o)))G.push(o);}return {name,n,maps:G.length,dict,note:note||""};});';
 const tmp=path.join(os.tmpdir(),'tethys_frames_'+process.pid+'.js');
 fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
