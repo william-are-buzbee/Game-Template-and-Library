@@ -13156,3 +13156,16 @@ unsteadies; a flat one steadies pitch and lifts; at 45° half of each; square to
 more for its area; an own plate is not dragged; a finless body is unstable, Lamb's numbers; the finback without its fins less steady, quicker, needing
 more speed to hold itself up; every species' fin numbers finite, its turn between its yaw and its pitch; no fin part with a hand turn or streamline.
 The full suite, `node test/types.js`, `node test/lint.js`.
+
+**What it cost** (`N=5 node test/perf.js` against main): the creatures' frame ×0.95 (p95 ×0.94), in Chromium ×0.99; every kind's build ×0.97 (again
+×0.99), a cell ×0.96–×1.02 (the plates are made only in derive's dry build); what a frame asks of the GPU the same but a uniform at the canopy (1,414 →
+1,415). renderFrame read ×1.24 / ×1.26 / ×0.74 — the column's noise (identical sources read up to ×1.67 in v11.260). **The simulation is not main's**:
+the turn rates moved, so the bodies swim other paths — the forest's picture 154,475 pixels apart (the creatures elsewhere), the shore's 869, the
+canopy's 2,517. **Also fixed in the tests:** `test/snow.js` put its light 3 m beside the body, and the snow is a shell round the camera, which the body's
+turn places — with the soft-arm's new turn rate the light fell outside the shell; it is now a metre off a flake drawn. `test/player.js`: the soft-arm's
+jet kick (derive's share of its top speed) 10 → 10.3, its speed 8.1 → 8.4 with the skirt's hand-drawn drag gone.
+
+**Unseen, ask in this order:**
+1. The soft-arm (the player): it turns 17% slower — its skirt's lobes now steady it. Does it feel sluggish?
+2. The basker turns at half its old rate; the grazer and the eel a third faster. Do they read right?
+3. Next: the placeable fin (v11.263), then the two axes and lift in play (v11.264).
