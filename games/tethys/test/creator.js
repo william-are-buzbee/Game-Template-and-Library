@@ -9,7 +9,7 @@ const fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..');
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
-js+='\nglobal.__cr={lab,labEnter,labLeave,labLoad,labBuild,labUndo,labRedo,labUndoPush,labStyles,crtEl,crtRender,CRT,CRT_STD,CRT_CFG,crtConfigs,crtUsable,crtCfgApply,crtAddCfg,crtSelect,crtShape,labPlaceKeys,labPartMove,LAB_SP,paramsFor,labNoonH,labClock,LAB_STAGE,SOLAR_H0,DAY_H,getClock:()=>clockH,setClock:h=>{clockH=h;},crtKinds,crtSpecOf,stylesFor,validate,compile,limbRoot,LIMB_JOB,DEG,labLimbSel,labLimbAct,labLimbWheel,labLimbWs,labAimFrom,labAimVec,PROFILE,SPECS,SPEC_BLANK,PARTS,spineOf,spineSize,setMode:m=>{mode=m;}};';
+js+='\nglobal.__cr={lab,labEnter,labLeave,labLoad,labBuild,labUndo,labRedo,labUndoPush,labStyles,crtEl,crtRender,CRT,CRT_STD,CRT_CFG,crtConfigs,crtUsable,crtCfgApply,crtAddCfg,crtSelect,crtShape,labPlaceKeys,labPartMove,LAB_SP,paramsFor,labNoonH,labClock,LAB_STAGE,SOLAR_H0,DAY_H,getClock:()=>clockH,setClock:h=>{clockH=h;},crtKinds,crtSpecOf,stylesFor,validate,compile,limbRoot,LIMB_JOB,DEG,labLimbSel,labLimbAct,labLimbWheel,labLimbWs,labAimFrom,labAimVec,PROFILE,SPECS,SPEC_BLANK,PARTS,spineOf,spineSize,setMode:m=>{mode=m;},makeChain};';
 const tmp=path.join(require('os').tmpdir(),'tethys_creator_'+process.pid+'.js');
 fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
 process.env.PICK='0';
@@ -88,8 +88,9 @@ for(const id of ['soft','ortho','coil','fin','plumb','sickle','scuttle','jelly']
 {const cs=X.crtConfigs('mouth','ringmouths','mantle');if(!cs.some(c=>c.also.indexOf('ortho')>=0&&c.also.indexOf('soft')>=0))fail('soft','the ortho\'s beak and the soft-arm\'s are not one variant');}
 // one appendage (v11.255): every style of every clade on bodies of each core — built for play (every limb of the body one rig, two chains a
 // mirrored limb, one on the midline) and for the lab (a rig a limb, its own meshes); the root on the skin; the mirror's chain the first's
-// reflected; a feeder blooming open on the bite and closing after; nothing a ring's arm reads (combat's armsOf) taken from the limbs
-let limbs=0;
+// reflected; a feeder blooming open on the bite and closing after; nothing a ring's arm reads (combat's armsOf) taken from the limbs; every
+// chain, in play and in the lab, with makeChain's keys alone (v11.257)
+let limbs=0;const CHAIN_K=Object.keys(X.makeChain(1,1,0,1,0)).join(); // every chain one shape (v11.257): makeChain's keys in its order, none added by a builder
 for(const id of ['soft','coil','fin','eel','sickle','scuttle','tread']){const sp=X.SPECS[id];if(!sp)continue;
   for(const st of X.stylesFor('limb',sp.clade,sp.core.kind)){
     for(const lim of [{kind:'limb',style:st},{kind:'limb',style:st,x:0,y:5},{kind:'limb',style:st,mirror:false,x:-0.3}]){
@@ -99,6 +100,7 @@ for(const id of ['soft','coil','fin','eel','sickle','scuttle','tread']){const sp
       const want=[v.parts[n-2],v.parts[n-1]].reduce((a,p)=>a+(p.mirror&&Math.abs(X.limbRoot(b.F,p.x,p.y,p.z).x)>1e-3?2:1),0);
       if(lr[0]&&lr[0].chains.length!==want)fail(id,st,JSON.stringify(lim),'chains '+lr[0].chains.length+', not '+want);
       if(!b.F.finish)for(const i of [n-2,n-1]){const r=bs.built[i];if(!r||!r.rig||!r.rig.limb)fail(id,st,'in the lab a limb has no rig of its own');else if(!r.meshes||r.meshes.indexOf(r.rig.mesh)<0)fail(id,st,'in the lab a limb\'s rig is not among its meshes');}
+      for(const r of b.rigs.concat(bs.rigs))for(const c of r.chains)if(Object.keys(c).join()!==CHAIN_K){fail(id,st,'a chain off makeChain\'s keys (v11.257, the shape rule): '+Object.keys(c).filter(k=>CHAIN_K.split(',').indexOf(k)<0).join(' '));break;}
       const c0=lr[0]&&lr[0].chains[0],p0=v.parts[n-2];
       if(c0){const zz=Math.max(b.F.tail,Math.min(b.F.nose,c0.restL[2])),rx=b.F.wAt(zz),ry=b.F.hAt(zz);
         if(lim.x===undefined&&rx>1e-3&&ry>1e-3){const u=c0.restL[0]/rx,w=(c0.restL[1]-(b.F.cy||0))/ry,e=b.F.round===false?Math.max(Math.abs(u),Math.abs(w)):Math.hypot(u,w);if(Math.abs(e-1)>1e-3)fail(id,st,'placed by default, the root is off the skin ('+e.toFixed(3)+' of the surface)');}
