@@ -12905,7 +12905,78 @@ frame while an appendage is picked.
 4. Rotation for every other part — the next pass, as you said.
 5. Which species' mouth to move onto appendages first (the twelve petal mouths are proven to rebuild exactly).
 
-## v11.258 — every creature one map, every spawn row one (30 Nov 2026)
+## v11.257 — the slowbloods' mouths as pieces (30 Nov 2026)
+
+The person (30 Nov 2026), after v11.256: *"Controls feel well, lets move onto making the mouth parts that exist now but implement them as individual
+pieces. Lets do the ringmouths first, or slowbloods, whichever you think."* The slowbloods first: their petal rings rebuild from appendages to a
+micrometre already (v11.256); a ringmouth's arms differ arm by arm (the 2-4-2), which wants pieces per arm. CREATOR.md Fifteenth round.
+
+**The roster's mouths** (creatures_spec.js): fin, ridge, hoop, abyssal, grazer, darter (and the glim, which wears its parts), needle, basker,
+crusher, eel, stone, and the slowbloods' blank each wear `{kind: 'mouth', style: 'hole', …}` and right after it one `petal` appendage in a ring of
+the petals' count, its numbers the old ring's (written by a script from the filled spec, to six places; the old mouth kept in a comment on each
+line). `GRAMMAR.slowbloods.req` is `'mouth'`, any style (it was `'mouth:tentacles'`, and validate added the petals back beside the hole).
+
+**Kept the same** (each found by a test that failed first): the hoop's sieve is the hole's (`sieve`, its filter the ring's); the player's bite opens
+a feeder only where the mouth did (the limb's `pulse`); a feeder weighs as its drawn boxes (× `fill`/1.06: the petals' ring weighed n × its run along
+the body × w² × 0.5); derive's dry build threw on an appendage (no `ctx.limbs`), so they weighed nothing — the finback 1.75 for 1.77; each chain
+draws its phase from `SIMR` as the ring's arms did, and the appendage follows the hole in the part list, so the draws come in the old order.
+
+**Pieces of their own** (lab.js `labLimbAct('split')`; creator.js the strip's last icon, on a ring or a mirrored pair): the copies become appendages
+each where its copy was — a ring's turned about its axis and marked `bloom` (a new flag: it opens about `ringY`, as the ring's petals do), a pair's
+mirrored, its twist flipped. Aims are written to five places (0.01° was 45 µm at a petal's tip). One undo puts the whole back.
+
+**Tests:** `test/creator.js`: each of the twelve, built back into the petals' ring it was, every chain point within 10 µm at rest, cocked, biting,
+both and on the player's bite, the same grip, edge, gape, mass, speed, turn, accel and filter; the finback's ring and a palp pair split, every point
+where the whole's was at rest and biting, undone; the appendage tests take the bodies' own appendages aside before counting. `test/registry.js`
+(the tape replays the twelve to the bit), the full suite, `node test/types.js`, `node test/lint.js`.
+
+**Seen** (the creator's flat pictures, 500 px): the hoop and the crusher, the petal ring against the pieces side by side — the same (400 and 1,341
+of 250,000 pixels apart by more than 24 of 255, in the petals' shading).
+
+**What it cost:** `node test/perf.js` against main: what a frame asks of the GPU the same at every place but one count (the atoll's uniforms 1,529 →
+1,535, ×1.00); every kind's build ×1.02 (again ×1.01), a cell ×0.99–×1.01; the creatures' frame read ×1.13 (p95 ×1.20) on a run straight after the
+full suite, and ×0.99 (p95 ×0.94) on its own at N=5 — the first was the machine. **The simulation is not main's to the bit**, nor are the posed bodies:
+the petals' points are within 3×10⁻⁷ m of the ring's, not bit for bit (another sum: the aim's trigonometry, not ringPose's), and a chain's contact and
+the holds carry a difference that small apart over a run. The pictures at the three places: 44, 17 and 21 pixels of 1,440,000 apart. Every behaviour
+test holds (the full suite; test/combat.js's ridge holding a grazer: 37 of 732 tips behind their roots, the allowance 44). The CPU's side of drawing
+(renderFrame, untouched) ×1.07 / ×0.90 / ×1.53: the column's noise. **Found:** the chains are a table read every step with 5 shapes on main as here
+(armRing's keys added after makeChain, the tails' and the eel's not) — past the shape rule's four; test/frames.js's census counts them now (`chains`),
+the appendage's chains wear the ring's shape (no new one); the fix is the chain's own, for another pass.
+
+**Unseen, ask in this order:**
+1. Open a finback in the creator: the mouth is a hole and a ring of six petals — reshape the ring (all six), or split it and shape one.
+2. Should the roster keep its rings (one edit shapes all six), or wear its petals split?
+3. The ringmouths next: the arm rings and the beak as pieces.
+
+## v11.258 — every chain one shape (30 Nov 2026)
+
+The pass v11.257 found and left: the physics chains are a table read every simulation step (`simChain`, `rigSkin`, `ringPose`, `linePose`, the
+breath's ride), and at the forest they came in **5 hidden classes** for 3618 chains, past the shape rule's four (CLAUDE.md "Performance").
+`makeChain` made the literal and the builders added keys after it, in different orders: `armRing`'s ring pose (`phi ph z ringR curve z0 y0 kind dz
+i sp0`, which v11.257 gave the appendage's chains too), `makeRig`'s `base`, the mouth ring's and a feeding appendage's `mouth`, `simChain`'s own `rw`
+at a chain's first step, and — in play only, so the census never shows it — a dropped arm's `gone` and `grow` (combat.js `autotomy`, `regrowTick`).
+
+**The literal** (physics.js `makeChain`): every one of those keys, in one order after `bdz`, each with a default that reads as its absence did —
+`rw: null` (still made at the first step: `c.rw||(c.rw=…)`, so a chain never stepped allocates nothing more), `mouth`/`gone` false, `grow` 0 (read
+only as `c.grow||0` while gone), the rest 0. Every builder now assigns. Nothing else changed.
+
+**The census** (`SHAPES=1 FRAMES=120 N=1 node test/frames.js`, v11.257's `chains` row): main `FAULT chains 3618 objects 5 shapes`; now `chains 3618
+objects 1 shapes`.
+
+**Held in CI:** `test/live.js` (its one-shape part): every chain of every rig, after four game days and 60 s of play, has `makeChain`'s keys in its
+order; `test/creator.js`: the same for every appendage style on every core, in play and in the lab. With the old physics.js put back the creator's
+check fails naming the keys added. No test drops an arm, so `gone`/`grow` are held only by being in the literal.
+
+**Seen:** the census, before and after. Not drawn differently: only the object layout changed (the GPU's counts below).
+
+**Also seen, not touched:** the same census faults `creatures` (11 shapes for 1381, though `test/live.js` finds every creature with its spawn's keys
+in its spawn's order — so the maps differ by a field's representation or a deprecation, not by keys), `spawn rows` (6) and `flora entries` (47,
+known). Each is a pass of its own.
+
+**Unseen, ask in this order:**
+1. Nothing to look at: the game should play and look exactly as v11.257. If anything with arms or petals moves differently, say which.
+
+## v11.259 — every creature one map, every spawn row one (30 Nov 2026)
 
 The shape census (`SHAPES=1 FRAMES=120 N=1 node test/frames.js`) read on main `FAULT creatures 1381 objects 11 shapes` and `FAULT spawn rows 56 objects
 6 shapes`, while `test/live.js` found every creature with its spawn's keys in its spawn's order. So the eleven maps did not differ by keys.
@@ -12941,7 +13012,7 @@ on 11 maps`, `spawn rows 56 objects on 6 maps`); here it reads 1, 2 and 1.
 
 **Seen:** the census and `test/live.js` before and after. Nothing is drawn differently: only how the objects are laid out changed.
 
-**What it cost:** `node test/perf.js` against main: the simulation the same to the bit (`5f401a72` in Chromium, `2ee21fb5` in Node); every body,
+**What it cost:** `node test/perf.js` against main as it was before v11.257 (9afc89e): the simulation the same to the bit (`5f401a72` in Chromium, `2ee21fb5` in Node); every body,
 built and posed, the same to the bit; what a frame asks of the GPU the same at every place, every count. **The creatures' frame at the forest ×0.67
 in Node (p95 ×0.73), ×0.75 in Chromium** — the megamorphic reads gone, and every field in the object rather than a backing store. A spawn's body ×0.94,
 a cell ×0.97–×1.03 (noise either way: a spawn's literal and its constructor cost alike).
@@ -12958,4 +13029,4 @@ a cell ×0.97–×1.03 (noise either way: a spawn's literal and its constructor 
 Not measured: the GPU's own time (nothing drawn changed).
 
 **Unseen, ask in this order:**
-1. Nothing to look at: the game should play and look exactly as v11.257. The creatures' frame should be a little lighter at the forest.
+1. Nothing to look at: the game should play and look exactly as v11.258. The creatures' frame should be a little lighter at the forest.

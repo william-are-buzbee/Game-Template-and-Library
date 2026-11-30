@@ -1896,7 +1896,7 @@ all missed was `c.grab` — a rigged hunter's arms went on reaching for the play
 
 **The edge and the covering (v11.54, COMBAT.md §2 — pass 1 of injury as states).** Every compiled body has an **edge** beside its grip —
 the weapon's if it has one (spears `point`; claws, fold, whips `claws`; ram `ram`), else the mouth's: `beak`, `rasp`, the hingeshells'
-mouthparts `shred`, the slowbloods' petals by the `mouth:tentacles` param `edge` (`hold` default; `cut` ridge, abyssal, eel, basker; `point`
+mouthparts `shred`, the slowbloods' petals by the `mouth:tentacles` (or, v11.257, `mouth:hole`) param `edge` (`hold` default; `cut` ridge, abyssal, eel, basker; `point`
 needle; `crush` crusher) — and a **covering** per hit capsule by clade (ringmouths skin; slowbloods hide, plate under `plates`; hingeshells
 plate, shell under the big valves; drifters skin; a shell part's capsule shell; a spec's own hit list puts the shell first), plus `gape`, the
 mouth's radius at the world scale. `EDGE` (combat.js) is edge × covering → `yes` / `nape` / `joint` / `thrash` / `time` / `no`. A hold
@@ -2160,6 +2160,9 @@ far LOD), `setLOD`, steering, one `updateX` per role, `updateCreatures()`.
   (at `ringY`; a feeding ring blooms about its centre, `limbBloom`); `rest`, `tell`, `gape`. The handles (`LAB_LH`): segment balls (wheel: width,
   drag: curve) and the tip (drag: aim and length); the strip (creator.js `crtLimbStrip`). The mouth's `hole` (`mouthCap`) and a ring of petals
   rebuild every petal mouth to a micrometre.
+  v11.257 (CREATOR.md Fifteenth round): the roster's twelve petal mouths (and the slowbloods' blank) are a `hole` and a ring of `petal`
+  appendages, built back into their rings to 10 µm with the same derive; `GRAMMAR.slowbloods.req` 'mouth' (any style). An appendage's mass by its
+  drawn boxes (`fill`), its chains' phases from `SIMR`; `bloom` (a single appendage opening about `ringY`); the strip's split.
 - **Roles:** hunter (chases prey; `strike {tell, dur, speed, range}` for one that cocks and lunges — the tell slows it, turns it to
   the prey and drives `st.tell`, then a burst at `speed` with `st.strike` on and one bite within `reach`; `burst {on, off}`
   for burst-and-coast: speed and accel on a duty cycle, full for `on` s then a third for `off` s, in the chase and the wander
