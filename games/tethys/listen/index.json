@@ -1,5 +1,5 @@
 {
- "version": "v11.257",
+ "version": "v11.262",
  "sounds": [
   {
    "name": "bed_body_pass",
@@ -437,17 +437,17 @@
    "name": "mix_coast",
    "group": "mix",
    "what": "the giant's coast from the sea's surface: the horizon pass, the sky, the clouds, the land",
-   "fp": "8d19c6491040",
+   "fp": "77d17875e663",
    "secs": 8,
-   "lufs": -34.8,
-   "stmax": -34,
+   "lufs": -35.1,
+   "stmax": -34.2,
    "peak": -23.5,
-   "centroid": 246,
+   "centroid": 252,
    "bands": [
-    0.25,
-    0.66,
-    0.08,
-    0,
+    0.26,
+    0.64,
+    0.09,
+    0.01,
     0
    ]
   },
@@ -455,7 +455,7 @@
    "name": "mix_forest",
    "group": "mix",
    "what": "the weed forest on the shelf: the heaviest place for creatures and flora",
-   "fp": "6751d7fb3c01",
+   "fp": "c68d595ba4bd",
    "secs": 8,
    "lufs": -36.2,
    "stmax": -35.8,
