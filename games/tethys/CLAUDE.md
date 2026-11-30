@@ -327,7 +327,7 @@ diversity, believability, review) · `CHANGELOG.md` history · `HANDOFF.md` now 
 - **A body is built once per kind and coat, then replayed** (parts.js `GEO_TAPE`, creatures_ai.js `tapeBuild`). A builder is a function of its
   spec, scale and palette; nothing in it reads a primitive's geometry or a part's transform but `merge` (while a tape plays they are not made:
   `G.*` returns `LAZY_G` and `part`'s `m` is null; `test/registry.js` finds a builder that does). A creature's own rigs, clocks and randomness are made as before; `BUILD_TAPE.on` false builds
-  whole. **Every creature, its `st` and its def are one shape**: a key a creature takes as it lives is in spawn's literal (unset) and its
+  whole. **Every creature, its `st` and its def are one shape**: a key a creature takes as it lives is in `Cr`'s constructor (unset; spawn's literal to v11.257 — past 128 keys a literal's map is not shared) and its
   `Creature` typedef, a `DEFS` key is in `DEF_KEYS`, a def is never written after load (`scaledDef` copies it flat); `test/live.js` fails
   otherwise, and the type checker on any typed path. The player is one shape the same way (`Player`, player.js).
 - **A scan of the creatures by distance goes through the grid** (creatures_ai.js `CG`, `cgNear`; v11.238): `for(const o of cgNear(x,z,R)||creatures)`,
