@@ -216,7 +216,7 @@ body.creator #title{opacity:0!important}
 <div id="fade" class="layer"></div>
 <canvas id="spark" class="layer"></canvas>
 <div id="stats"></div>
-<script>window.TETHYS_BUILD={v:"v11.260",wh:"3d06ebe037fba67f"};</script>
+<script>window.TETHYS_BUILD={v:"v11.261",wh:"cc75704d33c97e0d"};</script>
 <script>
 // loader.js — the page's loader, in tethys.html only, outside the game's bundle and before it: three.js and the world cache fetched side by side, then the
 // game. Since v11.215 (three.js-ready) three.js is loaded as a module — every release after r160 is only that — with import(); its exports are copied onto
@@ -2808,7 +2808,7 @@ function resolveBodies(list){
 // (SHAPES=1 node test/frames.js, its chains row), every read in simChain, rigSkin and the poses past the shape rule's four.
 function makeChain(n,sign,upx,upy,upz,o){
   o=o||{};return {n:n,sign:sign,pts:new Float32Array((n+1)*3),vel:new Float32Array((n+1)*3),restL:new Float32Array((n+1)*3),L:new Float32Array(n),r:new Float32Array(n),rl:new Float32Array(n),rr:new Float32Array(n),up:[upx,upy,upz],ks:o.ks||50,damp:o.damp||9,cosMax:o.cosMax||0.55,fresh:true,touch:0,lastT:-1,bdx:0,bdy:0,bdz:0,
-    phi:0,ph:0,z:0,ringR:0,curve:0,z0:0,y0:0,kind:0,dz:0,i:0,sp0:0,base:0,mouth:false,gone:false,grow:0,rw:null};
+    phi:0,ph:0,z:0,ringR:0,curve:0,z0:0,y0:0,kind:0,dz:0,i:0,sp0:0,curl:0,base:0,mouth:false,gone:false,grow:0,rw:null};
 }
 // How much of the rest's *own* motion is not carried (v11.80, the person, 22 Sep 2026: "the creature parts do not sway with them when they curve at an
 // angle while moving"). The drag was measured against the whole rest velocity, which carries translation, rotation and the swim stroke alike — so a
@@ -4268,20 +4268,21 @@ function stalkEye(P,x,y,z,dir,len,rs,re,cs,ce){const d=dir.clone().normalize();P
 // along their axis), phase, taper (0.76), h (box height over width), c2, mat, ks/damp/cosMax (spring, drag, joint limit),
 // r (collision radius over width, 0.6), web ({c, spread}: the arms webbed together, the pall), plan (CLADES, the ring
 // differentiated: an entry per arm {phi: its angle, len/w: multipliers on len and w, sp: a spread offset in the pose} — the
-// 2-4-2 ring of the ringmouths; an arm without an entry is as before). phi: for a ring (kind 0) 0 is the top, positive toward
+// 2-4-2 ring of the ringmouths; an arm without an entry is as before; v11.261, the arms as pieces: an entry's own segs, curve and ws —
+// each segment's width, root first — where it has them). phi: for a ring (kind 0) 0 is the top, positive toward
 // -x; for a flat ring (kind 1) 0 is forward (+z), positive toward +x.
 function armRing(parent,n,z,ringR,len,w,col,segs,curve,o){
   o=o||{};const taper=o.taper!==undefined?o.taper:0.76,chains=[],segd=[];
   for(let i=0;i<n;i++){
-    const pl=(o.plan&&o.plan[i])||{},dz=len*(pl.len||1)/segs;
+    const pl=(o.plan&&o.plan[i])||{},sg=pl.segs>=1?Math.round(pl.segs):segs,dz=len*(pl.len||1)/sg;
     const phi=pl.phi!==undefined?pl.phi:i/n*TAU+(o.phase!==undefined?o.phase:Math.PI/n);
     const up=o.flat?[0,1,0]:o.down?[Math.cos(phi),0,Math.sin(phi)]:[-Math.sin(phi),Math.cos(phi),0];
-    const c=makeChain(segs,1,up[0],up[1],up[2],o);c.phi=phi;c.ph=SIMR()*TAU;c.z=z;c.ringR=ringR;c.curve=curve||0;c.z0=o.z0||0;c.y0=o.y0||0;c.kind=o.flat?1:o.down?2:0;c.dz=dz;c.i=i;c.sp0=pl.sp||0;
-    let ww=w*(pl.w||1);for(let k=0;k<segs;k++){const sp=[part(G.box(ww,ww*(o.h||1),dz*1.06),0,0,dz/2,col,{c2:o.c2})];
+    const c=makeChain(sg,1,up[0],up[1],up[2],o);c.phi=phi;c.ph=SIMR()*TAU;c.z=z;c.ringR=ringR;c.curve=pl.curve!==undefined?pl.curve:curve||0;c.z0=o.z0||0;c.y0=o.y0||0;c.kind=o.flat?1:o.down?2:0;c.dz=dz;c.i=i;c.sp0=pl.sp||0;c.curl=pl.curl||0;
+    let ww=w*(pl.w||1);for(let k=0;k<sg;k++){const wk=pl.ws&&isFinite(pl.ws[k])?pl.ws[k]:ww,sp=[part(G.box(wk,wk*(o.h||1),dz*1.06),0,0,dz/2,col,{c2:o.c2})];
       // web: a quad between this arm and the mid-angle to each neighbour, at the arms' radial distance in the pose o.web.spread
       // (the arm's frame: y radial, x tangential); the halves of neighbouring arms meet in that pose and shear a little off it
-      if(o.web){const wc=Math.cos(o.web.spread),ws=Math.sin(o.web.spread),hc=Math.sin(Math.PI/n),d0=(ringR+(curve||0)*dz*k)*wc+(c.z0+k*dz)*ws,d1=(ringR+(curve||0)*dz*(k+1))*wc+(c.z0+(k+1)*dz)*ws;sp.push(part(G.quad([-d0*hc,0,0],[d0*hc,0,0],[d1*hc,0,dz],[-d1*hc,0,dz]),0,0,0,o.web.c));}
-      segd.push({parts:sp,chain:c,k:k});c.rl[k]=dz;c.rr[k]=ww*(o.r||0.6);ww*=taper;}
+      if(o.web){const wc=Math.cos(o.web.spread),ws=Math.sin(o.web.spread),hc=Math.sin(Math.PI/n),d0=(ringR+c.curve*dz*k)*wc+(c.z0+k*dz)*ws,d1=(ringR+c.curve*dz*(k+1))*wc+(c.z0+(k+1)*dz)*ws;sp.push(part(G.quad([-d0*hc,0,0],[d0*hc,0,0],[d1*hc,0,dz],[-d1*hc,0,dz]),0,0,0,o.web.c));}
+      segd.push({parts:sp,chain:c,k:k});c.rl[k]=dz;c.rr[k]=wk*(o.r||0.6);ww*=taper;}
     chains.push(c);
   }
   const rig=makeRig(segd,o.mat||MAT,chains);rig.solid=!o.soft;
@@ -4304,10 +4305,23 @@ function easer(rate){let v=0,lt=-1;return (t,target)=>{if(lt<0)v=target;else v+=
 function ringPose(rig,spread,amp,tf,sw){
   for(const c of rig.chains){
     const th=-(spread+(c.sp0||0)+amp*Math.sin(tf+c.ph+c.i*0.9)),ct=Math.cos(th),st=Math.sin(th),cp=Math.cos(c.phi),sp=Math.sin(c.phi),R=c.restL;
+    if(c.curl){ringCurl(c,R,ct,st,cp,sp,(sw||0)*Math.sin(tf*0.5+c.ph),rig.zoff||0);continue;} // an arm of its own bend (v11.261): the walk below; none, the closed forms as ever
     if(c.kind===0){for(let k=0;k<=c.n;k++){const y0=c.ringR+c.curve*c.dz*k,z0=c.z0+k*c.dz,y1=y0*ct-z0*st,z1=y0*st+z0*ct;R[k*3]=-y1*sp;R[k*3+1]=y1*cp;R[k*3+2]=z1+c.z+(rig.zoff||0);}}
     else if(c.kind===1){const ps=(sw||0)*Math.sin(tf*0.5+c.ph),cs=Math.cos(ps),ss=Math.sin(ps);
       for(let k=0;k<=c.n;k++){const zz=c.z0+k*c.dz,x=zz*ss,y=-zz*cs*st,z=zz*cs*ct;R[k*3]=x*cp+z*sp;R[k*3+1]=y+c.y0;R[k*3+2]=-x*sp+z*cp;}}
     else{for(let k=0;k<=c.n;k++){const L=k*c.dz;R[k*3]=cp*c.ringR+st*L*cp;R[k*3+1]=c.y0-ct*L;R[k*3+2]=sp*c.ringR+st*L*sp;}}
+  }
+}
+// An arm bent along its length (v11.261, the arms as pieces; the person: "if it curves or not"): each segment turned by curl × (k + ½)/n from
+// the last, toward the ring's axis (a ring) or down toward the floor (a flat ring) — positive curls in, as a grasp — then the pose's spread as
+// ringPose turns the straight arm. A hanging ring (kind 2) is not bent.
+function ringCurl(c,R,ct,st,cp,sp,ps,zoff){
+  let u=c.kind===0?c.ringR:0,v=c.z0;const n=c.n;
+  for(let k=0;k<=n;k++){
+    if(c.kind===0){const y1=u*ct-v*st,z1=u*st+v*ct;R[k*3]=-y1*sp;R[k*3+1]=y1*cp;R[k*3+2]=z1+c.z+zoff;}
+    else if(c.kind===1){const cs=Math.cos(ps),ss=Math.sin(ps),x=v*ss,y=-v*cs*st+u*ct,z=v*cs*ct+u*st;R[k*3]=x*cp+z*sp;R[k*3+1]=y+c.y0;R[k*3+2]=-x*sp+z*cp;}
+    else{const L=k*c.dz;R[k*3]=cp*c.ringR+st*L*cp;R[k*3+1]=c.y0-ct*L;R[k*3+2]=sp*c.ringR+st*L*sp;}
+    if(k<n){const f=c.curl*(k+0.5)/n,cf=Math.cos(f),sf=Math.sin(f),a=c.kind===0?c.curve*c.dz:0,b=c.dz;u+=a*cf-b*sf;v+=a*sf+b*cf;}
   }
 }
 // A tail behind a head (the eel): n segments of length L running -z from the origin, the body wave as a yaw per segment
@@ -6422,6 +6436,17 @@ function feedParts(P, pal, y0, z0, R, down, kind, n, len) {
 // the arm plans (CLADES: the ring differentiated): 242 the ringmouths' 2-4-2 (creatures_builders PLAN242); fan the lurker's forward
 // fan in two tiers; crawl the rasp's six (the grasp pair forward, four oars); raise the watcher's four held up. An arm's phi: for a
 // ring 0 is the top, for a flat ring 0 is forward; len/w multiply the ring's, sp offsets the pose's spread.
+// the arms' plan: the ring's own pieces (each, a mirror's twin after it) or the plan named (v11.261)
+function armsPlan(p) {
+  if (!Array.isArray(p.each) || !p.each.length) return PLANS[p.plan] || null;
+  const out = [];
+  for (const e of p.each) {
+    const a = {}; for (const k in e) if (k !== 'mirror') a[k] = e[k];
+    out.push(a);
+    if (e.mirror && Math.abs(Math.sin(e.phi || 0)) > 1e-3) out.push(Object.assign({}, a, {phi: -(e.phi || 0)}));
+  }
+  return out;
+}
 const PLANS = {
   242: PLAN242,
   fan: [
@@ -6888,13 +6913,13 @@ const PARTS = {
   // raise) lie on the floor round y: z0 is where an arm starts along its axis, y0 its height, sw the sideways sweep of the pose.
   arms: {
     reg:{
-      jet:{clades:['ringmouths'],params:['n','z','R','len','w','segs','curve','ks','damp','cosMax','plan','phase','taper','col','shade']},
-      cone:{clades:['ringmouths'],params:['n','z','R','len','w','segs','curve','ks','damp','cosMax','plan','phase','taper','col','shade','s0','s1','a0','a1','k0','k1']},
-      withdraw:{clades:['ringmouths'],cores:['coilbody'],params:['n','z','R','len','w','segs','curve','ks','damp','cosMax','plan','phase','taper','col','shade','s0','a0']},
+      jet:{clades:['ringmouths'],params:['each','n','z','R','len','w','segs','curve','ks','damp','cosMax','plan','phase','taper','col','shade']},
+      cone:{clades:['ringmouths'],params:['each','n','z','R','len','w','segs','curve','ks','damp','cosMax','plan','phase','taper','col','shade','s0','s1','a0','a1','k0','k1']},
+      withdraw:{clades:['ringmouths'],cores:['coilbody'],params:['each','n','z','R','len','w','segs','curve','ks','damp','cosMax','plan','phase','taper','col','shade','s0','a0']},
       hold:{clades:['ringmouths'],off:true,params:['n','z','R','len','w','segs','curve','ks','damp','cosMax','plan','phase','taper','col','shade','s0','a0']}, // off (v11.70.1, the person): worn by no species; kept, offered to no one
-      crawl:{clades:['ringmouths'],params:['n','len','w','segs','ks','damp','cosMax','plan','phase','z0','y0','taper','h','col','shade','s0','s1','a0','a1','k0','k1','sw']},
-      raise:{clades:['ringmouths'],params:['n','len','w','segs','ks','damp','cosMax','plan','phase','z0','y0','taper','h','col','shade','s0','a0','wob','wf','f0','sw']},
-      net:{clades:['ringmouths'],params:['n','z','R','len','w','segs','curve','ks','damp','cosMax','plan','phase','taper','col','shade','soft','web','wsp','sieve','s0','s1','a0','wob','wf','f0','jet']},
+      crawl:{clades:['ringmouths'],params:['each','n','len','w','segs','ks','damp','cosMax','plan','phase','z0','y0','taper','h','col','shade','s0','s1','a0','a1','k0','k1','sw']},
+      raise:{clades:['ringmouths'],params:['each','n','len','w','segs','ks','damp','cosMax','plan','phase','z0','y0','taper','h','col','shade','s0','a0','wob','wf','f0','sw']},
+      net:{clades:['ringmouths'],params:['each','n','z','R','len','w','segs','curve','ks','damp','cosMax','plan','phase','taper','col','shade','soft','web','wsp','sieve','s0','s1','a0','wob','wf','f0','jet']},
       hang:{clades:['drifters'],params:['n','R','len','w','segs','ks','damp','cosMax','phase','y0','taper','col','soft','a0','pm']},
       lines:{clades:['drifters'],params:['n','R','len','w','segs','ks','damp','cosMax','phase','y0','taper','col','soft','lean','toff']}
     },
@@ -6911,6 +6936,10 @@ const PARTS = {
       ks: {label: 'stiffness', k: 'k', b: [8, 90], x: [3, 150], d: 55},
       damp: {label: 'damping', k: 'k', b: [4, 12], x: [2, 20], d: 9},
       cosMax: {label: 'joint limit', k: 'k', b: [0.2, 0.9], x: [0.05, 1], d: 0.55},
+      // the arms as pieces (v11.261; CREATOR.md Seventeenth round): an entry an arm — {phi (round the ring; 0 the top, + toward −x), len and w (× the
+      // ring's), sp (its spread past the pose's), and its own segs, curve, ws (each segment's width, root first) where it has them; mirror: and
+      // its twin at −phi}, in the ring's order. Where given it is the plan (n then its count, armsPlan); none: the plan by its name
+      each: {label: 'the arms, each', k: 'l', d: null},
       plan: {label: 'plan', k: 's', opts: ['242', 'equal', 'fan', 'crawl', 'raise'], d: (F, p) => (p.style === 'crawl' ? 'crawl' : p.style === 'raise' ? 'raise' : F.anchors.collar ? '242' : 'equal')},
       phase: {label: 'phase (steps)', k: 'k', b: [0, 1], x: [-2, 2], d: 0.5},
       z0: {label: 'first z', k: 'len', b: [0, 0.6], x: [-1, 1], d: 0},
@@ -6947,7 +6976,8 @@ const PARTS = {
         flat = st0 === 'crawl' || st0 === 'raise',
         down = st0 === 'hang' || st0 === 'lines',
         o = {ks: p.ks, damp: p.damp, cosMax: p.cosMax, mat: ctx.mat, taper: p.taper};
-      if (PLANS[p.plan]) o.plan = PLANS[p.plan];
+      const plan = armsPlan(p);
+      if (plan) o.plan = plan;
       if (p.phase !== 0.5) o.phase = (p.phase * TAU) / Math.max(1, p.n);
       if (flat) o.flat = true;
       if (down) o.down = true;
@@ -7010,7 +7040,7 @@ const PARTS = {
         anim = (t, spd) => {
           ringPose(rig, p.s0, p.a0, ck(t, spd));
         };
-      const pl = PLANS[p.plan],
+      const pl = plan,
         lk = pl ? pl.reduce((a, e) => a + (e.len || 1), 0) / pl.length : 1;
       return {
         rig: rig,
@@ -9026,7 +9056,7 @@ const SPECS = {
       {kind: 'eyes', style: 'cluster', n: 3},
       {kind: 'mouth', style: 'beak'},
       {kind: 'skirt'},
-      {kind: 'arms', style: 'jet', len: 2.1, w: 0.21, segs: 4}
+      {kind: 'arms', style: 'jet', each: [{phi: -0.55, len: 1.35, w: 0.95, mirror: true}, {phi: -1.3, len: 0.5, w: 1.7, sp: 0.7, mirror: true}, {phi: -2.05, len: 0.5, w: 1.7, sp: 0.7, mirror: true}, {phi: -2.9, len: 0.5, w: 1.4, sp: -0.15, mirror: true}], n: 8, len: 2.1, w: 0.21, segs: 4}
     ],
     behaviour: {role: 'player'}
   },
@@ -9043,7 +9073,7 @@ const SPECS = {
       {kind: 'eyes', style: 'cluster', n: 3},
       {kind: 'mouth', style: 'beak'},
       {kind: 'skirt'},
-      {kind: 'arms', style: 'jet', len: 0.8, w: 0.08, segs: 3, ks: 80, damp: 10}
+      {kind: 'arms', style: 'jet', each: [{phi: -0.55, len: 1.35, w: 0.95, mirror: true}, {phi: -1.3, len: 0.5, w: 1.7, sp: 0.7, mirror: true}, {phi: -2.05, len: 0.5, w: 1.7, sp: 0.7, mirror: true}, {phi: -2.9, len: 0.5, w: 1.4, sp: -0.15, mirror: true}], n: 8, len: 0.8, w: 0.08, segs: 3, ks: 80, damp: 10}
     ],
     behaviour: {role: 'hunter'}
   },
@@ -9059,7 +9089,7 @@ const SPECS = {
       {kind: 'eyes', style: 'collar', n: 8},
       {kind: 'eyes', style: 'cluster', n: 3},
       {kind: 'mouth', style: 'beak'},
-      {kind: 'arms', style: 'withdraw', len: 0.95, w: 0.09, segs: 3, ks: 70, damp: 10, s0: 0.26, a0: 0.12}
+      {kind: 'arms', style: 'withdraw', each: [{phi: -0.55, len: 1.35, w: 0.95, mirror: true}, {phi: -1.3, len: 0.5, w: 1.7, sp: 0.7, mirror: true}, {phi: -2.05, len: 0.5, w: 1.7, sp: 0.7, mirror: true}, {phi: -2.9, len: 0.5, w: 1.4, sp: -0.15, mirror: true}], n: 8, len: 0.95, w: 0.09, segs: 3, ks: 70, damp: 10, s0: 0.26, a0: 0.12}
     ],
     hit: [
       {a: [0, 0.65, -1.1], b: [0, 1.1, -1.1], r: 0.8},
@@ -9079,7 +9109,7 @@ const SPECS = {
       {kind: 'eyes', style: 'collar', n: 8},
       {kind: 'eyes', style: 'cluster', n: 5},
       {kind: 'mouth', style: 'beak'},
-      {kind: 'arms', style: 'cone', len: 1.15, w: 0.12, segs: 4, ks: 60, damp: 10, s0: 0.3, s1: 0.1, a0: 0.1, a1: 0.1, k0: 0.6, k1: 1.4}
+      {kind: 'arms', style: 'cone', each: [{phi: -0.55, len: 1.35, w: 0.95, mirror: true}, {phi: -1.3, len: 0.5, w: 1.7, sp: 0.7, mirror: true}, {phi: -2.05, len: 0.5, w: 1.7, sp: 0.7, mirror: true}, {phi: -2.9, len: 0.5, w: 1.4, sp: -0.15, mirror: true}], n: 8, len: 1.15, w: 0.12, segs: 4, ks: 60, damp: 10, s0: 0.3, s1: 0.1, a0: 0.1, a1: 0.1, k0: 0.6, k1: 1.4}
     ],
     hit: [
       {a: [0, 0.7, -1.15], b: [0, 1.2, -1.15], r: 0.9},
@@ -9102,6 +9132,8 @@ const SPECS = {
       {
         kind: 'arms',
         style: 'cone',
+        each: [{phi: -0.55, len: 1.35, w: 0.95, mirror: true}, {phi: -1.3, len: 0.5, w: 1.7, sp: 0.7, mirror: true}, {phi: -2.05, len: 0.5, w: 1.7, sp: 0.7, mirror: true}, {phi: -2.9, len: 0.5, w: 1.4, sp: -0.15, mirror: true}],
+        n: 8,
         z: 3.95,
         R: 0.38,
         len: 2.2,
@@ -9143,6 +9175,8 @@ const SPECS = {
       {
         kind: 'arms',
         style: 'cone',
+        each: [{phi: -0.55, len: 1.35, w: 0.95, mirror: true}, {phi: -1.3, len: 0.5, w: 1.7, sp: 0.7, mirror: true}, {phi: -2.05, len: 0.5, w: 1.7, sp: 0.7, mirror: true}, {phi: -2.9, len: 0.5, w: 1.4, sp: -0.15, mirror: true}],
+        n: 8,
         z: 3.95,
         R: 0.36,
         len: 3.6,
@@ -9181,7 +9215,7 @@ const SPECS = {
       {kind: 'eyes', style: 'collar', n: 8, z: 3.75, R: 0.58, r: 0.08, sy: 0.82, y0: 0},
       {kind: 'eyes', style: 'cluster', n: 3, y: 0.36, z: 3.85, R: 0.26, r: 0.12},
       {kind: 'mouth', style: 'beak', y: -0.05, z: 4.0, R: 0.2},
-      {kind: 'arms', style: 'cone', z: 3.95, R: 0.34, len: 4.2, w: 0.2, segs: 5, curve: 0.04, ks: 55, damp: 9, s0: 0.18, s1: 0.08, a0: 0.2, a1: 0.08, k0: 0.6, k1: 1.5}
+      {kind: 'arms', style: 'cone', each: [{phi: -0.55, len: 1.35, w: 0.95, mirror: true}, {phi: -1.3, len: 0.5, w: 1.7, sp: 0.7, mirror: true}, {phi: -2.05, len: 0.5, w: 1.7, sp: 0.7, mirror: true}, {phi: -2.9, len: 0.5, w: 1.4, sp: -0.15, mirror: true}], n: 8, z: 3.95, R: 0.34, len: 4.2, w: 0.2, segs: 5, curve: 0.04, ks: 55, damp: 9, s0: 0.18, s1: 0.08, a0: 0.2, a1: 0.08, k0: 0.6, k1: 1.5}
     ],
     hit: [
       {a: [0, 0, -5.6], b: [0, 0, 3.4], r: 0.46},
@@ -9655,7 +9689,7 @@ const SPECS = {
       {kind: 'shell', style: 'coil', n: 16, R0: 0.06, R1: 0.4, cy: 0.3, cz: -0.38, k: 0.36, carry: 'up'},
       {kind: 'eyes', style: 'collar', n: 8, z: 0.3, R: 0.21, r: 0.032, sy: 0.8, y0: 0.1},
       {kind: 'mouth', style: 'rasp', y: -0.1, z: 0.44, R: 0.09, h: 0.06},
-      {kind: 'arms', style: 'crawl', n: 6, len: 0.5, w: 0.06, segs: 3, ks: 60, damp: 9, cosMax: 0.45, plan: 'crawl', z0: 0.34, y0: -0.08, taper: 0.78, h: 0.8, col: 'flesh', s0: -0.15, s1: -0.15, a0: 0.06, a1: 0.06, sw: 0.3}
+      {kind: 'arms', style: 'crawl', each: [{phi: -0.35, len: 1.3, mirror: true}, {phi: -1, len: 0.75, w: 1.3, mirror: true}, {phi: -1.7, len: 0.7, w: 1.3, mirror: true}], n: 6, len: 0.5, w: 0.06, segs: 3, ks: 60, damp: 9, cosMax: 0.45, plan: 'crawl', z0: 0.34, y0: -0.08, taper: 0.78, h: 0.8, col: 'flesh', s0: -0.15, s1: -0.15, a0: 0.06, a1: 0.06, sw: 0.3}
     ],
     hit: [
       {a: [0, 0.35, -0.42], b: [0, 0.55, -0.42], r: 0.38},
@@ -9676,7 +9710,7 @@ const SPECS = {
       {kind: 'eyes', style: 'collar', n: 8, z: 0.3, R: 0.95, r: 0.11, sy: 0.6, y0: 0.6},
       {kind: 'eyes', style: 'cluster', n: 3, y: 0.95, z: 0.35, R: 0.36, r: 0.15},
       {kind: 'mouth', style: 'beak', y: 0.2, z: 0.5, R: 0.28},
-      {kind: 'arms', style: 'crawl', n: 8, len: 4.0, w: 0.34, segs: 5, curve: 0, ks: 45, damp: 8, cosMax: 0.45, plan: 'fan', z0: 0.3, y0: 0.12, taper: 0.78, h: 0.8, col: 'top', shade: true, s0: 0, s1: 0.5, a0: 0.04, a1: 0, k0: 1.2, k1: 1.8, sw: 0.15}
+      {kind: 'arms', style: 'crawl', each: [{phi: -0.32, len: 1.25, w: 0.9, mirror: true}, {phi: -0.8, len: 0.62, w: 1.3, mirror: true}, {phi: -1.25, len: 0.6, w: 1.3, mirror: true}, {phi: -1.7, len: 0.45, w: 1.2, mirror: true}], n: 8, len: 4.0, w: 0.34, segs: 5, curve: 0, ks: 45, damp: 8, cosMax: 0.45, plan: 'fan', z0: 0.3, y0: 0.12, taper: 0.78, h: 0.8, col: 'top', shade: true, s0: 0, s1: 0.5, a0: 0.04, a1: 0, k0: 1.2, k1: 1.8, sw: 0.15}
     ],
     hit: [{a: [0, 0.6, -1.0], b: [0, 0.6, -0.3], r: 0.95}],
     behaviour: {role: 'ambush', floor: true}
@@ -9695,7 +9729,7 @@ const SPECS = {
       {kind: 'head', style: 'turret', y: 0.85, z: 0.5, R: 0.5, sy: 0.9, n: 5, er: 0.17, ex: 0.56, ey: 0.24, ez: 0.8},
       {kind: 'mouth', style: 'beak', y: 0.1, z: 0.45, R: 0.14},
       {kind: 'arms', style: 'crawl', n: 4, len: 2.2, w: 0.2, segs: 5, ks: 45, damp: 8, cosMax: 0.45, plan: 'equal', phase: 0.5, z0: 0.35, y0: 0.1, taper: 0.8, h: 0.85, col: 'top', shade: true, s0: -0.32, s1: -0.32, a0: 0.06, a1: 0.06, sw: 0.25},
-      {kind: 'arms', style: 'raise', n: 4, len: 2.0, w: 0.16, segs: 5, ks: 40, damp: 8, cosMax: 0.45, plan: 'raise', z0: 0.35, y0: 0.45, taper: 0.78, h: 0.85, col: 'top', shade: true, s0: 0.8, a0: 0.2, wob: 0.1, wf: 0.9, f0: 0.7, sw: 0.15}
+      {kind: 'arms', style: 'raise', each: [{phi: -0.5, len: 1.3, w: 0.9, mirror: true}, {phi: -2.4, len: 0.7, w: 1.2, mirror: true}], n: 4, len: 2.0, w: 0.16, segs: 5, ks: 40, damp: 8, cosMax: 0.45, plan: 'raise', z0: 0.35, y0: 0.45, taper: 0.78, h: 0.85, col: 'top', shade: true, s0: 0.8, a0: 0.2, wob: 0.1, wf: 0.9, f0: 0.7, sw: 0.15}
     ],
     hit: [{a: [0, 0.35, -1.2], b: [0, 0.6, 0.5], r: 0.65}],
     behaviour: {role: 'watch', floor: true}
@@ -10002,7 +10036,7 @@ const SPEC_BLANK = {
     parts: [
       {kind: 'eyes', style: 'collar', n: 8},
       {kind: 'mouth', style: 'beak'},
-      {kind: 'arms', style: 'jet', len: 2.1, w: 0.21, segs: 4}
+      {kind: 'arms', style: 'jet', each: [{phi: -0.55, len: 1.35, w: 0.95, mirror: true}, {phi: -1.3, len: 0.5, w: 1.7, sp: 0.7, mirror: true}, {phi: -2.05, len: 0.5, w: 1.7, sp: 0.7, mirror: true}, {phi: -2.9, len: 0.5, w: 1.4, sp: -0.15, mirror: true}], n: 8, len: 2.1, w: 0.21, segs: 4}
     ]
   },
   slowbloods: {
@@ -18186,6 +18220,7 @@ const CRT = {
   dragged: false, // the last press on a variant was a drag, not a click
   tab: '', // the panel's open tab: a part kind (v11.254)
   sel: -1, // the part picked on the body (a click on it), −1 none
+  arm: -1, // on an arm ring picked: the arm clicked, its chain in the ring's order (v11.261), −1 the whole ring
   scroll: {}, // each tab's variants as scrolled
   pick: false // the species' pictures open
 };
@@ -18294,6 +18329,8 @@ const CRT_SVG = {
   mir: '<path d="M12 3v18" stroke-dasharray="2 2"/><path d="M9 7 4 12l5 5zM15 7l5 5-5 5z"/>',
   ringm: '<circle cx="12" cy="12" r="7" stroke-dasharray="3 3"/><path d="M9 12h6"/>',
   ringp: '<circle cx="12" cy="12" r="7" stroke-dasharray="3 3"/><path d="M9 12h6M12 9v6"/>',
+  dup: '<path d="M12 5v14M5 12h14"/>',
+  del: '<path d="M5 12h14"/>',
   split: '<circle cx="12" cy="12" r="2"/><path d="M12 5V3M12 21v-2M5 12H3M21 12h-2M7 7 5.5 5.5M17 17l1.5 1.5M17 7l1.5-1.5M7 17l-1.5 1.5"/>'
 };
 function crtBtn(act, tip, on) {return '<button data-crt="' + act + '" title="' + tip + '"' + (on ? ' class="on"' : '') + '><svg viewBox="0 0 24 24">' + CRT_SVG[act] + '</svg></button>';}
@@ -18339,6 +18376,13 @@ function crtPanel() {
   }
   h += '</div><div id="crt-vars">';
   if (tab) {
+    const ring = tab === 'arms' ? crtRingOf(-1) : -1;
+    if (ring >= 0) { // one arm pair, to put on the ring where it is let go (v11.261; the person: "2 when you drag and drop them")
+      const st = v.parts[ring].style, sp = crtSpecOf('arms', st, cl);
+      sp.parts[0].each = [{phi: -0.7, mirror: true}];
+      sp.parts[0].n = 2;
+      h += '<div class="tile" data-kind="arms" data-v="-1" title="one arm pair"><img data-key="arm|' + cl + '|' + st + '" src="' + crtIconFor('arm|' + cl + '|' + st, sp, 0) + '" draggable="false"></div>';
+    }
     const all = crtConfigs(tab, cl, v.core.kind), ok = crtUsable(tab), sp = CRT.sel >= 0 && v.parts[CRT.sel].kind === tab && lab.spec.parts[CRT.sel] ? crtShape(lab.spec.parts[CRT.sel]) : null; // the part as written (lab.spec), as the species' are: the build's defaults would make every shape differ
     all.forEach((c, j) => {
       const use = ok.indexOf(j) >= 0;
@@ -18466,9 +18510,11 @@ function crtAddCfg(spec, c) {
   return true;
 }
 // the part picked on the body (a click on it, v11.254): its tab opens, its variant is lit, a variant clicked becomes its shape; −1 none
-function crtSelect(i) {
-  if (i === CRT.sel && (i < 0 || (lab.v && lab.v.parts[i] && CRT.tab === lab.v.parts[i].kind))) return;
+function crtSelect(i, arm) {
+  const a = i >= 0 && arm !== undefined ? arm : -1;
+  if (i === CRT.sel && a === CRT.arm && (i < 0 || (lab.v && lab.v.parts[i] && CRT.tab === lab.v.parts[i].kind))) return;
   CRT.sel = i;
+  CRT.arm = a;
   if (i >= 0 && lab.v && lab.v.parts[i]) CRT.tab = lab.v.parts[i].kind;
   crtRender();
 }
@@ -18490,6 +18536,7 @@ function crtLimbStrip() {
   const L = typeof labLimbSel === 'function' ? labLimbSel() : null;
   if (!L) return '';
   const p = L.p, on = (k, b) => crtBtn(k, b[0], b[1]).replace('data-crt="' + k + '"', 'data-lh="' + k + '"');
+  if (L.arm) return '<div id="crt-limb">' + on('segm', ['fewer segments']) + on('segp', ['more segments']) + '<span class="gap"></span>' + on('curve', ['curved or straight', Math.abs(p.curl) > 1e-3]) + '<span class="gap"></span>' + on('mir', ['a mirrored pair', p.mirror]) + on('dup', ['another arm beside it']) + on('del', ['this arm off the ring (delete)']) + '</div>'; // an arm of a ring (v11.261)
   return '<div id="crt-limb">' + on('segm', ['fewer segments']) + on('segp', ['more segments']) + '<span class="gap"></span>' + on('twl', ['twist']) + on('twr', ['twist']) + on('curve', ['curved or straight', Math.abs(p.curl) > 1e-3]) + '<span class="gap"></span>' +
     on('mir', ['a mirrored pair', p.mirror && !(p.ring >= 2)]) + on('ringm', ['a smaller ring (' + (p.ring >= 2 ? p.ring : 'none') + ')']) + on('ringp', ['a larger ring', p.ring >= 2]) + ((p.ring >= 2 || p.mirror) ? '<span class="gap"></span>' + on('split', [p.ring >= 2 ? 'the ring as pieces: mirrored pairs where it is its own mirror' : 'each copy a piece of its own']) : '') + '</div>';
 }
@@ -18529,6 +18576,7 @@ function crtDrop(e) {
   CRT.dragged = !!g && g.moved > 4;
   if (!g || !lab.b || mode !== 'lab' || !CRT.dragged) return;
   if (!labOnBody(e) && labPickPart(e) < 0) return; // dropped in the water: nothing
+  if (g.j === -1) {crtArmAdd(e); return;} // one arm pair onto the ring (v11.261)
   const v = lab.v, c = crtConfigs(g.kind, v.clade, v.core.kind)[g.j], at = crtDropAt(e);
   if (!c) return;
   labUndoPush();
@@ -18553,6 +18601,33 @@ function crtDrop(e) {
   }
   labBuild();
   CRT.sel = i >= n ? i : -1;
+  labRender();
+}
+// the arm ring one pair is put on: the ring under the hand, else the body's first that takes pieces; −1 none
+function crtRingOf(at) {
+  const ps = lab.v ? lab.v.parts : [];
+  if (at >= 0 && ps[at] && labArmsOwn(ps[at])) return at;
+  return ps.findIndex(p => labArmsOwn(p));
+}
+// one arm pair onto the ring (v11.261): at the angle round the ring where the hand let go (a click: the side, below the grasp), a pair but on the
+// midline, its numbers the ring's own; picked
+function crtArmAdd(e) {
+  const ai = crtRingOf(e ? labPickPart(e) : -1), pv = ai >= 0 && lab.v.parts[ai];
+  if (!pv) return;
+  const each = labArmsEach(pv), n = labArmsMap(each).length, flat = pv.style === 'crawl' || pv.style === 'raise';
+  let phi = -1.0;
+  if (e) {const at = crtDropAt(e); phi = flat ? Math.atan2(at.x, at.z) : Math.atan2(-at.x, at.y);} // a ring's angle from its top toward −x round the body's axis; a flat ring's from forward toward +x
+  const pair = Math.abs(Math.sin(phi)) > 0.12;
+  if (n + (pair ? 2 : 1) > 32) return;
+  labUndoPush();
+  each.push(pair ? {phi: +phi.toFixed(4), mirror: true} : {phi: +(Math.abs(phi) < HPI ? 0 : Math.PI).toFixed(4)});
+  const p = lab.spec.parts[ai];
+  p.each = each;
+  p.n = labArmsMap(each).length;
+  labBuild();
+  CRT.sel = ai;
+  CRT.tab = 'arms';
+  CRT.arm = n;
   labRender();
 }
 crtEl.addEventListener('mousedown', e => {
@@ -18586,6 +18661,7 @@ crtEl.addEventListener('click', e => {
   if (t.dataset.tab) {CRT.tab = t.dataset.tab; crtRender(); return;}
   if (t.dataset.v !== undefined) { // a variant clicked, not dragged: the part picked takes its shape; with none of that kind picked, it is added where it sits on its species
     if (CRT.dragged) {CRT.dragged = false; return;}
+    if (t.dataset.v === '-1') {crtArmAdd(null); return;} // one arm pair clicked: on the ring's side, below the grasp
     const v = lab.v, c = crtConfigs(t.dataset.kind, v.clade, v.core.kind)[+t.dataset.v];
     if (!c) return;
     if (CRT.sel >= 0 && v.parts[CRT.sel] && v.parts[CRT.sel].kind === c.p.kind) {crtCfgApply(CRT.sel, c); return;}
@@ -19592,8 +19668,9 @@ function labLimbSlide(D, e) {
 // thinner (ws), a drag curves the appendage (curl); and a ball at the tip — a drag aims it and sets its length (yaw, pitch, len), the wheel its
 // length. Drawn over everything, in the body's frame, following the first chain's pose (the mirror and a ring's copies follow it).
 const LAB_LH = {g: null, n: -1, i: -1, hov: -1, drag: null, ball: new THREE.MeshBasicMaterial({color: 0x9fe0c8, transparent: true, opacity: 0.5, depthTest: false, fog: false}), tip: new THREE.MeshBasicMaterial({color: 0xffd28a, transparent: true, opacity: 0.7, depthTest: false, fog: false}), hot: new THREE.MeshBasicMaterial({color: 0xffffff, transparent: true, opacity: 1, depthTest: false, fog: false})};
-function labLimbSel() { // the appendage picked, and its first chain as the lab built it: {i, p (as built), c} or null
+function labLimbSel() { // the appendage picked, and its first chain as the lab built it: {i, p (as built), c} or null; an arm of a ring (v11.261): its chain, its numbers, arm
   const i = lab.player ? CRT.sel : -1, pv = i >= 0 && lab.v && lab.v.parts[i], r = pv && pv.kind === 'limb' && lab.b && lab.b.built && lab.b.built[i];
+  if (pv && pv.kind === 'arms' && CRT.arm >= 0) return labArmSel(i, pv);
   return r && r.limb && r.limb[0] ? {i: i, p: pv, c: r.limb[0]} : null;
 }
 function labLimbWs(pv) {const n = Math.max(1, Math.round(pv.segs)), ws = []; for (let k = 0; k < n; k++) ws.push(+(Array.isArray(pv.ws) && isFinite(pv.ws[k]) ? pv.ws[k] : pv.w * Math.pow(pv.taper, k)).toFixed(4)); return ws;}
@@ -19644,14 +19721,15 @@ function labLimbDown(e) {
   const R = L.c.restL, n = L.c.n, root = V3(R[0], R[1], R[2]), tip = V3(R[n * 3], R[n * 3 + 1], R[n * 3 + 2]);
   const p = lab.spec.parts[L.i];
   labUndoPush();
-  for (const key of ['x', 'y', 'z', 'yaw', 'pitch', 'len', 'curl', 'segs']) if (typeof L.p[key] === 'number') p[key] = +L.p[key].toFixed(4); // the numbers as built, written down: an edit starts from what is seen
+  if (!L.arm) for (const key of ['x', 'y', 'z', 'yaw', 'pitch', 'len', 'curl', 'segs']) if (typeof L.p[key] === 'number') p[key] = +L.p[key].toFixed(4); // the numbers as built, written down: an edit starts from what is seen
   const mid = k < n ? V3((R[k * 3] + R[k * 3 + 3]) / 2, (R[k * 3 + 1] + R[k * 3 + 4]) / 2, (R[k * 3 + 2] + R[k * 3 + 5]) / 2) : tip;
   const chord = tip.clone().sub(root), cl = chord.length() || 1e-6, cu = chord.clone().divideScalar(cl);
   let b = mid.clone().sub(root).addScaledVector(cu, -mid.clone().sub(root).dot(cu)); // the bend's way: the segment's middle off the chord
   if (b.lengthSq() < 1e-10) b.set(-L.c.up[0], -L.c.up[1], -L.c.up[2]).addScaledVector(cu, -(-L.c.up[0] * cu.x - L.c.up[1] * cu.y - L.c.up[2] * cu.z)); // straight: the side its back faces away from
+  if (L.arm) {b = L.c.kind === 1 ? V3(0, -1, 0) : V3(-mid.x, -mid.y, 0); b.addScaledVector(cu, -b.dot(cu)); if (b.lengthSq() < 1e-10) b.set(-L.c.up[0], -L.c.up[1], -L.c.up[2]);} // an arm bends toward the ring's axis (or the floor), whichever way it bends now
   b.normalize();
   const h = labEyeHit(e, mid);
-  LAB_LH.drag = {k: k, n: n, root: root, chord: chord, cl: cl, a0: labAimVec(L.p.yaw, L.p.pitch), len0: L.p.len, curl0: L.p.curl, b: b, s0: h.clone().sub(root).dot(b), q: mid, moved: 0};
+  LAB_LH.drag = {k: k, n: n, root: root, chord: chord, cl: cl, a0: L.arm ? null : labAimVec(L.p.yaw, L.p.pitch), len0: L.p.len, curl0: L.p.curl, b: b, s0: h.clone().sub(root).dot(b), q: mid, moved: 0, arm: L.arm ? {i: L.i, ci: L.arm.ci, e0: JSON.parse(JSON.stringify(L.arm.e)), tip: tip, c: L.c} : null};
   canvas.style.cursor = 'grabbing';
   return true;
 }
@@ -19661,6 +19739,7 @@ function labLimbMove(e) {
   D.moved += Math.abs(e.movementX || 0) + Math.abs(e.movementY || 0);
   if (D.moved < 3) return;
   const h = labEyeHit(e, D.q);
+  if (D.arm) {labArmMove(D, h); labRebuildSoon(false); return;}
   if (D.k === D.n) { // the tip: the chord turned onto the hand, the length grown as it grew
     const c2 = h.clone().sub(D.root), l2 = c2.length();
     if (l2 < 1e-4) return;
@@ -19684,6 +19763,11 @@ function labLimbUp() {
 function labLimbWheel(k, f) {
   const L = labLimbSel(), p = L && lab.spec.parts[L.i];
   if (!p) return false;
+  if (L.arm) {
+    const pv = lab.v.parts[L.i];
+    labArmWrite(L, e => {if (k >= L.c.n) e.len = +clamp((e.len || 1) * f, 0.02 / pv.len, 12 / pv.len).toFixed(4); else {const ws = L.p.ws.slice(); ws[k] = +clamp(ws[k] * f, 0.002, 1).toFixed(4); e.ws = ws;}});
+    return true;
+  }
   if (k >= L.c.n) {p.len = +clamp(L.p.len * f, 0.02, 12).toFixed(4); return true;}
   const ws = labLimbWs(L.p);
   ws[k] = +clamp(ws[k] * f, 0.002, 1).toFixed(4);
@@ -19694,6 +19778,7 @@ function labLimbWheel(k, f) {
 function labLimbAct(a) {
   const L = labLimbSel(), p = L && lab.spec.parts[L.i];
   if (!p) return;
+  if (L.arm) {labArmAct(a, L); return;}
   labUndoPush();
   const pv = L.p, n = Math.max(1, Math.round(pv.segs)), ws = labLimbWs(pv);
   if (a === 'segp' || a === 'segm') {
@@ -19739,6 +19824,132 @@ function labLimbAct(a) {
   }
   else if (a === 'ringp') p.ring = pv.ring >= 2 ? Math.min(16, pv.ring + 1) : 3;
   else if (a === 'ringm') p.ring = pv.ring > 3 ? pv.ring - 1 : 0;
+  labBuild();
+  labRender();
+}
+// ---------- the arms as pieces (v11.261; CREATOR.md Seventeenth round) ----------
+// The person, 30 Nov 2026: the ringmouths' mouth parts as "individual pieces", a pair "inverted on each side". The ring stays one ring — its pose, its
+// grab and hold, autotomy and the regrowth read it whole — and each arm is an entry in its `each` (creatures_spec.js armsPlan): a click on an arm picks
+// it (CRT.arm, its chain in the ring's order), and the appendage's handles and strip work on that entry, its twin following mirrored. A ring with no
+// `each` has its plan written out at its first edit, a twin found anywhere at −phi.
+function labArmsOwn(pv) {const R = pv && pv.kind === 'arms' && PARTS.arms.reg[pv.style]; return !!(R && R.params && R.params.indexOf('each') >= 0);}
+function labAng(a) {return a - TAU * Math.round(a / TAU);}
+function labArmsEach(pv) {
+  if (Array.isArray(pv.each) && pv.each.length) return JSON.parse(JSON.stringify(pv.each));
+  const n = Math.max(1, Math.round(pv.n)), pl = PLANS[pv.plan], ph = pv.phase !== 0.5 ? (pv.phase * TAU) / n : Math.PI / n, arms = [], out = [], used = [];
+  for (let i = 0; i < n; i++) {const e = Object.assign({}, (pl && pl[i]) || {}); if (e.phi === undefined) e.phi = +labAng((i / n) * TAU + ph).toFixed(6); arms.push(e);}
+  const same = (a, b) => Object.keys(a).concat(Object.keys(b)).every(k => k === 'phi' || JSON.stringify(a[k]) === JSON.stringify(b[k]));
+  for (let i = 0; i < n; i++) {
+    if (used[i]) continue;
+    used[i] = true;
+    const e = arms[i];
+    if (Math.abs(Math.sin(e.phi)) > 1e-3) for (let j = i + 1; j < n; j++) if (!used[j] && Math.abs(labAng(arms[j].phi + e.phi)) < 1e-6 && same(e, arms[j])) {used[j] = true; e.mirror = true; break;}
+    out.push(e);
+  }
+  return out;
+}
+function labArmsMap(each) {const m = []; each.forEach((e, j) => {m.push({j: j, s: 1}); if (e.mirror && Math.abs(Math.sin(e.phi || 0)) > 1e-3) m.push({j: j, s: -1});}); return m;} // chain → entry: armsPlan's order
+function labArmSel(i, pv) {
+  const r = lab.b && lab.b.built && lab.b.built[i], c = r && r.rig && r.rig.chains[CRT.arm];
+  if (!c || !labArmsOwn(pv)) return null;
+  const each = labArmsEach(pv), m = labArmsMap(each)[CRT.arm];
+  if (!m) return null;
+  const e = each[m.j], n = c.n, ws = [];
+  let ww = pv.w * (e.w || 1);
+  for (let k = 0; k < n; k++) {ws.push(+(Array.isArray(e.ws) && isFinite(e.ws[k]) ? e.ws[k] : ww).toFixed(4)); ww *= pv.taper;}
+  return {i: i, p: {len: pv.len * (e.len || 1), segs: n, ws: ws, w: pv.w * (e.w || 1), taper: pv.taper, curl: e.curl || 0, mirror: !!e.mirror}, c: c, arm: {ci: CRT.arm, j: m.j, s: m.s, e: e, each: each}};
+}
+// an edit of the picked arm's entry (f(entry, side, each)): written to the spec with its count, the arm picked again where its entry now is
+function labArmWrite(L, f) {
+  const p = lab.spec.parts[L.i], each = JSON.parse(JSON.stringify(L.arm.each)), e = each[L.arm.j];
+  const keep = f(e, L.arm.s, each);
+  p.each = each;
+  p.n = labArmsMap(each).length;
+  const j = keep !== undefined ? keep : each.indexOf(e);
+  CRT.arm = j >= 0 ? Math.max(0, labArmsMap(each).findIndex(m => m.j === j && m.s === (j === L.arm.j ? L.arm.s : 1))) : -1;
+}
+// the arm under the hand: the chain nearest the point the ray met the ring, −1 none
+function labArmAt(e, i) {
+  const r = lab.b && lab.b.built && lab.b.built[i];
+  if (!r || !r.rig || !r.meshes) return -1;
+  if (!LAB_RC) LAB_RC = new THREE.Raycaster();
+  const cr = canvas.getBoundingClientRect();
+  LAB_RC.setFromCamera({x: ((e.clientX - cr.left) / cr.width) * 2 - 1, y: -(((e.clientY - cr.top) / cr.height) * 2 - 1)}, camera);
+  let h = null;
+  for (const m of r.meshes) for (const q of LAB_RC.intersectObject(m, true)) if (!h || q.distance < h.distance) h = q;
+  if (!h) return -1;
+  lab.b.g.updateMatrixWorld(true);
+  const p = lab.b.g.worldToLocal(h.point.clone()), a = V3(), b = V3();
+  let best = -1, bd = Infinity;
+  r.rig.chains.forEach((c, ci) => {
+    const R = c.restL;
+    for (let k = 0; k < c.n; k++) {
+      a.set(R[k * 3], R[k * 3 + 1], R[k * 3 + 2]);
+      b.set(R[k * 3 + 3], R[k * 3 + 4], R[k * 3 + 5]);
+      const ab = b.clone().sub(a), t = clamp(p.clone().sub(a).dot(ab) / Math.max(1e-9, ab.lengthSq()), 0, 1), d = a.clone().addScaledVector(ab, t).distanceTo(p);
+      if (d < bd) {bd = d; best = ci;}
+    }
+  });
+  return best;
+}
+// the hand on an arm's handle: the tip turns it round the ring (phi), swings it out or in (sp) and sets its length; a segment bends it (curl)
+function labArmMove(D, h) {
+  const A = D.arm, c = A.c, pv = lab.v.parts[A.i], flat = c.kind === 1;
+  const ang = q => (flat ? Math.atan2(q.x, q.z) : Math.atan2(-q.x, q.y)), spr = q => (flat ? Math.atan2(q.y - c.y0, Math.hypot(q.x, q.z)) : Math.atan2(Math.hypot(q.x, q.y), q.z - c.z));
+  const L = {i: A.i, arm: null};
+  const sel = labArmSel(A.i, pv);
+  if (!sel) return;
+  L.arm = sel.arm;
+  labArmWrite(L, (e, s) => {
+    const e0 = A.e0;
+    if (D.k === D.n) {
+      const l2 = h.distanceTo(D.root);
+      if (l2 < 1e-4) return;
+      e.phi = +labAng((e0.phi || 0) + s * labAng(ang(h) - ang(A.tip))).toFixed(4);
+      e.sp = +clamp((e0.sp || 0) + (flat ? spr(h) - spr(A.tip) : spr(h) - spr(A.tip)), -1.2, 1.5).toFixed(4);
+      e.len = +clamp((e0.len || 1) * (l2 / D.cl), 0.02 / pv.len, 12 / pv.len).toFixed(4);
+    } else {
+      const sag = h.clone().sub(D.root).dot(D.b) - D.s0;
+      e.curl = +clamp((e0.curl || 0) + (8 * sag) / Math.max(1e-3, D.len0), -3, 3).toFixed(3);
+    }
+  });
+}
+// the strip on an arm: its segments, its bend, its twin, another beside it, off the ring
+function labArmAct(a, L) {
+  const pv = lab.v.parts[L.i], n = L.c.n, total = labArmsMap(L.arm.each).length;
+  let ok = true;
+  labUndoPush();
+  labArmWrite(L, (e, s, each) => {
+    const j = each.indexOf(e), twin = e.mirror && Math.abs(Math.sin(e.phi || 0)) > 1e-3;
+    if (a === 'segp' || a === 'segm') {
+      const m = clamp(n + (a === 'segp' ? 1 : -1), 1, 12), ws = L.p.ws.slice(), segsAll = labArmsMap(each).reduce((t, q) => t + (q.j === j ? m : Math.max(1, Math.round(each[q.j].segs || pv.segs))), 0);
+      if (m === n || segsAll > 160) {ok = false; return;} // a rig's segments: at most 160 (physics.js rigSkin)
+      while (ws.length < m) ws.push(+(ws[ws.length - 1] * (pv.taper || 0.8)).toFixed(4));
+      ws.length = m;
+      e.segs = m;
+      e.ws = ws;
+    } else if (a === 'curve') {
+      if (Math.abs(e.curl || 0) > 1e-3) {e.curlWas = e.curl; e.curl = 0;} else e.curl = isFinite(e.curlWas) && Math.abs(e.curlWas) > 1e-3 ? e.curlWas : 0.6;
+    } else if (a === 'mir') {
+      if (twin) {e.mirror = false; each.splice(j + 1, 0, Object.assign({}, JSON.parse(JSON.stringify(e)), {phi: -(e.phi || 0)})); return s < 0 ? j + 1 : j;} // the pair made two arms of their own; the one picked stays picked
+      const k = each.findIndex((q, x) => x !== j && Math.abs(labAng((q.phi || 0) + (e.phi || 0))) < 1e-3);
+      if (Math.abs(Math.sin(e.phi || 0)) <= 1e-3) {ok = false; return;} // on the midline: its own mirror
+      if (k >= 0) each.splice(k, 1);
+      e.mirror = true;
+      return each.indexOf(e);
+    } else if (a === 'dup') {
+      if (total + (twin ? 2 : 1) > 32) {ok = false; return;}
+      const q = JSON.parse(JSON.stringify(e)), side = (e.phi || 0) < 0 ? -1 : 1;
+      q.phi = +clamp(labAng((e.phi || 0) + side * 0.35), -Math.PI + 0.05, Math.PI - 0.05).toFixed(4); // beside it, toward the ring's bottom
+      each.splice(j + 1, 0, q);
+      return j + 1;
+    } else if (a === 'del') {
+      if (total - (twin ? 2 : 1) < 2) {ok = false; return;} // a ring keeps two arms
+      each.splice(j, 1);
+      return -1;
+    }
+  });
+  if (!ok) {lab.spec = JSON.parse(LAB_SP.undo.pop() || JSON.stringify(lab.spec)); CRT.arm = L.arm.ci; return;} // nothing done: the spec as it was
   labBuild();
   labRender();
 }
@@ -19996,6 +20207,9 @@ addEventListener('keydown', e => {
     labUndoPush();
     if (spineDel(lab.spec, LAB_SP.hov)) {LAB_SP.hov = -1; labBuild(); labRender();}
     else LAB_SP.undo.pop();
+  } else if ((e.code === 'Delete' || e.code === 'Backspace') && lab.player && CRT.sel >= 0 && CRT.arm >= 0 && labLimbSel()) { // the arm picked taken off its ring (v11.261), its twin with it
+    e.preventDefault();
+    labLimbAct('del');
   } else if ((e.code === 'Delete' || e.code === 'Backspace') && lab.player && CRT.sel >= 0 && lab.v.parts[CRT.sel] && !labIsReq(lab.v.parts[CRT.sel], GRAMMAR[lab.v.clade], CORES[lab.v.core.kind])) { // the part picked taken out (v11.254), as dragging it off does
     e.preventDefault();
     labUndoPush();
@@ -20104,7 +20318,7 @@ addEventListener('mouseup', e => {
       labRender();
       return;
     }
-    if (D.kind !== 'none' && D.moved < 3) {LAB_SP.undo.pop(); if (D.kind === 'part' && lab.player) crtSelect(D.i);} // a click on a part, not a drag: picked, its tab open (v11.254; v11.253 its configs beside the column)
+    if (D.kind !== 'none' && D.moved < 3) {LAB_SP.undo.pop(); if (D.kind === 'part' && lab.player) crtSelect(D.i, lab.v.parts[D.i] && labArmsOwn(lab.v.parts[D.i]) ? labArmAt(e, D.i) : -1);} // an arm ring: the arm under the click (v11.261) // a click on a part, not a drag: picked, its tab open (v11.254; v11.253 its configs beside the column)
     else if (D.kind !== 'none') {labRenderSoon(); if (D.kind === 'part' && lab.player && lab.v.parts[D.i]) {CRT.sel = D.i; CRT.tab = lab.v.parts[D.i].kind;}} // a part dragged is the part picked
     canvas.style.cursor = LAB_SP.hov >= 0 || LAB_SP.part >= 0 ? 'grab' : '';
     labSpineDraw();
