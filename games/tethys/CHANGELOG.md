@@ -12933,7 +12933,15 @@ where the whole's was at rest and biting, undone; the appendage tests take the b
 **Seen** (the creator's flat pictures, 500 px): the hoop and the crusher, the petal ring against the pieces side by side — the same (400 and 1,341
 of 250,000 pixels apart by more than 24 of 255, in the petals' shading).
 
-COST_PLACEHOLDER
+**What it cost:** `node test/perf.js` against main: what a frame asks of the GPU the same at every place but one count (the atoll's uniforms 1,529 →
+1,535, ×1.00); every kind's build ×1.02 (again ×1.01), a cell ×0.99–×1.01; the creatures' frame read ×1.13 (p95 ×1.20) on a run straight after the
+full suite, and ×0.99 (p95 ×0.94) on its own at N=5 — the first was the machine. **The simulation is not main's to the bit**, nor are the posed bodies:
+the petals' points are within 3×10⁻⁷ m of the ring's, not bit for bit (another sum: the aim's trigonometry, not ringPose's), and a chain's contact and
+the holds carry a difference that small apart over a run. The pictures at the three places: 44, 17 and 21 pixels of 1,440,000 apart. Every behaviour
+test holds (the full suite; test/combat.js's ridge holding a grazer: 37 of 732 tips behind their roots, the allowance 44). The CPU's side of drawing
+(renderFrame, untouched) ×1.07 / ×0.90 / ×1.53: the column's noise. **Found:** the chains are a table read every step with 5 shapes on main as here
+(armRing's keys added after makeChain, the tails' and the eel's not) — past the shape rule's four; test/frames.js's census counts them now (`chains`),
+the appendage's chains wear the ring's shape (no new one); the fix is the chain's own, for another pass.
 
 **Unseen, ask in this order:**
 1. Open a finback in the creator: the mouth is a hole and a ring of six petals — reshape the ring (all six), or split it and shape one.

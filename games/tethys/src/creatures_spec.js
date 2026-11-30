@@ -2477,16 +2477,18 @@ const PARTS = {
         ring = p.ring >= 2 ? Math.round(p.ring) : 0, two = !ring && p.mirror && Math.abs(p.x) > 1e-3, copies = ring || (two ? 2 : 1),
         col = palk(ctx.pal, p.col, 'arm', 'flesh', 'top'), segd = [], chains = [],
         ks = job === 'feed' ? 150 : job === 'feel' ? 40 : 55, damp = job === 'feed' ? 14 : 9, cosMax = job === 'feed' ? 0.85 : 0.55,
-        yaw = p.yaw * DEG, pitch = p.pitch * DEG, twist = p.twist * DEG, base = new Float32Array((n + 1) * 3), up = [0, 1, 0];
+        yaw = p.yaw * DEG, pitch = p.pitch * DEG, twist = p.twist * DEG, base = new Float32Array((n + 1) * 3), up = [0, 1, 0], sxs = [];
       const shape = (phi, open) => {limbShape(base, up, n, p.x, p.y, p.z, yaw, pitch, twist, phi, bl ? 0 : open, dz, cy); if (bl && open) limbBloom(base, n, open, cy);}; // a ring (or a piece of one, bloom) blooms about its centre; one or a pair hinges at the root
       shape(p.curl, 0);
       for (let j = 0; j < copies; j++) {
         const sx = two && j === 1 ? -1 : 1, th = ring ? (j * TAU) / ring : 0, cu = Math.cos(th), su = Math.sin(th), ux = up[0] * sx;
         const c = makeChain(n, 1, ux * cu - up[1] * su, ux * su + up[1] * cu, up[2], {ks: ks, damp: damp, cosMax: cosMax});
-        c.sx = sx;
-        c.th = th;
-        c.mouth = job === 'feed'; // drawn to the struck point inside the mouth's cone (physics.js), as the petals are
-        c.ph = SIMR() * TAU; // a chain's own phase, drawn as the ring's arms draw theirs (armRing): a body's petals moved onto appendages leave the sim's draws as they were (v11.257)
+        // the ring's own keys, in its order (armRing's): a chain is read every step, and a key set otherwise is a new shape (the shape rule;
+        // test/frames.js's census `chains`). phi is the copy's angle, the mirror's side in sxs; the phase drawn from SIMR as the ring's arms draw
+        // theirs, so a body's petals moved onto appendages leave the sim's draws as they were (v11.257)
+        c.phi = th; c.ph = SIMR() * TAU; c.z = p.z; c.ringR = 0; c.curve = 0; c.z0 = 0; c.y0 = 0; c.kind = 3; c.dz = dz; c.i = j; c.sp0 = 0;
+        if (job === 'feed') c.mouth = true; // drawn to the struck point inside the mouth's cone (physics.js), as the petals are
+        sxs.push(sx);
         for (let k = 0; k < n; k++) {
           const ww = Array.isArray(p.ws) && isFinite(p.ws[k]) ? p.ws[k] : p.w * Math.pow(p.taper, k), tip = k === n - 1 && S.tip;
           segd.push({parts: [tip ? part(G.cone(ww * 0.6, dz * p.fill, 4), 0, 0, dz / 2, col, {r: [HPI, 0, 0]}) : part(G.box(ww, ww * S.h, dz * p.fill), 0, 0, dz / 2, col, {c2: S.shade ? ctx.pal.belly : undefined})], chain: c, k: k});
@@ -2497,7 +2499,7 @@ const PARTS = {
       }
       const pose = (phi, open) => {
         shape(phi, open);
-        for (const c of chains) limbCopy(c.restL, base, n, c.sx, c.th, cy);
+        for (let j = 0; j < chains.length; j++) limbCopy(chains[j].restL, base, n, sxs[j], chains[j].phi, cy);
       };
       pose(p.curl, job === 'feed' ? p.rest : 0);
       const ck = ctx.clock(ctx.beat[0], ctx.beat[1]), jetK = easer(7), L = {segd: segd, chains: chains, rig: null}, ph0 = p.z * 3 + p.x;
