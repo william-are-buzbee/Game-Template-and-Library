@@ -13100,3 +13100,13 @@ pairs; one arm pair added and picked; every step undone back to the spec. The fu
 **Seen** (the creator in headless Chromium, 1600×900): every arm of the soft-arm picked by a click at its middle but one, which another arm hides
 (the one in front is picked); the grasp arm's tip dragged up and out (phi −0.55 → −0.61, out 0.18, 1.35 → 1.31) and a segment dragged (a bend of
 1.12 rad), its twin following; one arm pair dropped low on the near side (phi −2.20, its twin at +2.20), picked with its handles.
+
+**What it cost** (`N=5 node test/perf.js` against main): nothing worse by more than 10%. The creatures' frame ×0.92 (p95 ×0.89; one more branch
+an arm a frame in `ringPose`, under the noise), in Chromium ×1.02; every kind's build ×1.01 (again ×0.97), a cell ×0.99–×1.02; what a frame asks of the
+GPU the same at every place, every count; renderFrame ×0.65–×0.87 (the column's noise). **The simulation the same to the bit, every body the same
+built and posed, the pictures at the three places the same pixel for pixel.**
+
+**Unseen, ask in this order:**
+1. A soft-arm in the creator: click an arm, drag its tip round the ring and out, drag a segment to bend it — its twin should follow mirrored.
+2. Drag the arms tab's first tile (one arm pair) onto the body: it goes on the ring where it is let go.
+3. Pieces of the ring rather than appendages, for the ringmouths: right? And the beak as pieces — wanted?
