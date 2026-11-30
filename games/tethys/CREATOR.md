@@ -668,6 +668,19 @@ Built (creatures_spec.js `PARTS.fin`, `FIN_STYLE`, `finDef`, `finFrame`; lab.js 
 
 Next (v11.264): play steers each axis at its own rate, and a sinker's flat fins hold it up at speed.
 
+## Twentieth round (30 Nov 2026, v11.264): the two turns and lift in play
+
+The person, 30 Nov 2026, on v11.263: *"I do want the bar split into those two directions"* and *"I also do want your start on 11.264"*.
+
+Built (player.js `faceToward`, `turnPaceOf`, `liftOf`; creatures_ai.js `seekTurn`; creatures_defs.js `defPhysics`; creator.js `crtBars`):
+- **Two turns.** A body turns left and right at its yaw rate and up and down at its pitch rate, each its fins' (derive's `turnYaw`, `turnPitch`); a
+  turn that is some of each goes at the two rates' ellipse along it. The player, and a creature in its chase. On the roster it shows in the
+  hingeshells (the hose 186°/s left–right, 101°/s up–down; the sickle the other way, 33 and 53) and the eel; the slowbloods' fin trios steady both
+  axes alike, the ringmouths have no fins to speak of, and a walker pivots on its legs.
+- **Lift.** A sinker's flat fins carry it at speed: its sink drift is the share 1 − (v / liftV)² of what it was, none past liftV — the finback holds
+  its depth swimming at anything over 1.6 m/s and settles at rest.
+- **The bars.** Agility is two half bars side by side: left–right, then up–down.
+
 ## The ganglion (21 Sep 2026) — a design note for later, the person's
 
 Abilities are to come from a **universal ganglion model**: a neuron cluster that drives a motor cortex, which contracts muscles — or communicates —

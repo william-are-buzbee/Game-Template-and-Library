@@ -34,7 +34,7 @@ function presetFor(spec){const id=spec.clade==='ringmouths'?(spec.core&&spec.cor
 function playerClade(spec,pre,j){ // the player's clade object from a spec (and its preset, if it is one): what player.js, combat.js and the rest read as player.clade. j: a hatchling's scale (v11.69: ECO.juv until grown; v11.76 a hingeshell's steps at its moults), the numbers scaled as the world's juveniles' are (creatures_ai.js scaledDef)
   pre=pre||presetFor(spec);j=j||1;const st=statsOf(spec),base=SPECS[pre.spec],fd=founderDef(spec),ab=abilitiesOf(spec),sq=Math.sqrt(j);
   return {id:pre.id,name:spec===base?pre.name:(spec.id&&spec.id!==pre.spec?spec.id:pre.name),spec:spec,preset:pre,build:j===1?()=>compile(spec):()=>compile(spec,j*(spec.s||1)),juv:j<1?j:0,
-    speed:st.speed*sq,accel:st.accel,turn:st.turn,mass:+(st.mass*1000*j*j*j).toFixed(1),bite:Math.round(st.mass*3+2)*j*j,size:spec.size*j,jet:!!st.jet,legs:!!st.legs,landSpeed:st.legs?st.walk*sq:undefined, // bite for a spec without the lock: the lab's DEFS rule (specExport, dmg = mass × 3)
+    speed:st.speed*sq,accel:st.accel,turn:st.turn,turnYaw:st.turnYaw,turnPitch:st.turnPitch,liftV:st.liftV*sq,mass:+(st.mass*1000*j*j*j).toFixed(1),bite:Math.round(st.mass*3+2)*j*j,size:spec.size*j,jet:!!st.jet,legs:!!st.legs,landSpeed:st.legs?st.walk*sq:undefined, // bite for a spec without the lock: the lab's DEFS rule (specExport, dmg = mass × 3)
     sprint:st.burst>1?st.burst:undefined,jetImp:st.jet?st.jetImp*sq:undefined,buoy:st.buoyancy,deepY:st.deepY,mode:st.mode,canSwim:st.mode!=='walk',legsBack:legsBackOf(spec),clear:fd&&fd.clear!==undefined?fd.clear*j:spec.size*j*0.35,cam:+(CAM_BODY.at+CAM_BODY.per*st.length*j).toFixed(1),venom:fd?fd.venom:undefined,immune:!!(fd&&fd.immune),founder:founderOf(spec),abilities:ab,ability:ab[0]||null}; // v11.75: every number off the build or the founder's row; a hatchling's arm and kick with its scale. mass (v11.91): derive's, in kg — every body's (combat.js kgOfBody)
 }
 const CLADES=CLADE_PRESETS.map(p=>playerClade(SPECS[p.spec],p));
@@ -112,6 +112,7 @@ const PITCH_MAX=1.54; // rad (88°): the heading's pitch limit — nearly straig
 const HEAD_MAX=1.6; // rad (92°): how far the heading (the mouse, the camera) may run ahead of the body's facing in yaw and in pitch; the body turns toward it at its rate and the mouse drags it round. Past a right angle, so a alone (the body a right angle off the camera) does not drag the camera with it (v11.77.2)
 const STEER={ease:0.3,air:2,rev:{jet:0.6,legs:0.5,swim:0.35},brake:2.5,min:TURN_MIN}; // ease: within this angle (rad) of the heading the turn eases in exponentially (a radian left a slow body settling for seconds, test/steer.js); air: the body follows its arc at this × its turn rate; rev: backing as a share of the top speed where the body can — a jetter turns its funnel, a legged body steps back on the floor (v11.78), a fish cannot; brake: s on a body that cannot back is the coast's decay × this (the fins flared); min: the turn's floor at rest, the world's (TURN_MIN)
 const BUOY_V={sinks:-0.25,neutral:0,floats:0.15};
+function liftOf(C,v){if(C.buoy!=='sinks'||!(C.liftV>0))return 1;const r=v/C.liftV;return r>=1?0:1-r*r;} // v11.264: the share of a sinker's drift its flat fins leave at speed v — lift goes as v², so at derive's liftV (the speed at which they carry what it weighs in water) none; a body with no flat fins (liftV 999) sinks as before
 // Walking on the floor (v11.78, CHANGELOG v11.75's scope on v11.77's model): a legged body on the ground, wet or dry, is a walker — held at the ground
 // plus its kind's clearance (C.clear: the founder's DEFS clear, else 0.35 × size, the world's rule for its own walkers), w and s along its facing at
 // derive's walk speed (the legs' Froude speed), back at STEER.rev.legs by what its legs are (LEGS_BACK, LEGS_AWK), the turn about up only at the full
@@ -124,10 +125,10 @@ const GG={x:0,z:0};
 function groundGrad(x,z,out){out.x=(groundAt(x+1,z)-groundAt(x-1,z))*0.5;out.z=(groundAt(x,z+1)-groundAt(x,z-1))*0.5;return out;} // the ground's slope (dh/dx, dh/dz) over 2 m // m/s: derive's buoyancy as a drift the body trims with its pitch — a dense body settles, a chambered one rises, unless it swims against it
 const _E=new THREE.Euler();
 function wrapA(a){return ((a+Math.PI)%TAU+TAU)%TAU-Math.PI;} // an angle to (−π, π]
-function turnRateOf(P){const C=P.clade;return C.turn*(P.turnK||1)*clamp(P.vel.length()/Math.max(0.1,C.speed),STEER.min,1);} // rad/s: the world's rule for the body's turn (creatures_ai.js, v11.71)
-function faceToward(P,ty,tp,rate,dt){ // the facing toward a yaw and a pitch at a rate: eased within STEER.ease (the angular distance, the yaw's share by the pitch's cosine), capped at the rate past it; angV is this frame's angular speed (audio.js, test/steer.js)
+function turnPaceOf(P){const C=P.clade;return (P.turnK||1)*clamp(P.vel.length()/Math.max(0.1,C.speed),STEER.min,1);} // the share of its turn rates a body has at its pace: the world's rule for the body's turn (creatures_ai.js, v11.71)
+function faceToward(P,ty,tp,ry,rp,dt){ // the facing toward a yaw and a pitch at its rates (v11.264: about the up axis ry, the side axis rp, each derive's by its fins): eased within STEER.ease (the angular distance, the yaw's share by the pitch's cosine), capped at the rate past it — the rate along the way it turns, the two rates' ellipse (a turn half yaw and half pitch takes as long as each would alone); angV is this frame's angular speed (audio.js, test/steer.js)
   const dy=wrapA(ty-P.byaw),dp=tp-P.bpitch,cs=Math.max(0.2,Math.cos(P.bpitch)),d=Math.hypot(dy*cs,dp);if(d<1e-7||!(dt>0)){P.angV=0;return;}
-  const step=Math.min(d,d*(1-Math.exp(-rate*dt/STEER.ease)),rate*dt),k=step/d;P.byaw=wrapA(P.byaw+dy*k);P.bpitch+=dp*k;P.angV=step/dt;}
+  const rate=ry===rp?ry:d/Math.hypot(dy*cs/ry,dp/rp),step=Math.min(d,d*(1-Math.exp(-rate*dt/STEER.ease)),rate*dt),k=step/d;P.byaw=wrapA(P.byaw+dy*k);P.bpitch+=dp*k;P.angV=step/dt;}
 function faceQ(P){P.g.quaternion.setFromEuler(_E.set(-P.bpitch,P.byaw+Math.PI,0,'YXZ'));} // the body's orientation from its facing: forward (−sin byaw·cos bpitch, sin bpitch, −cos byaw·cos bpitch), as the heading's fwd is from yaw and pitch
 function bodyFwd(P,out){const cp=Math.cos(P.bpitch);return out.set(-Math.sin(P.byaw)*cp,Math.sin(P.bpitch),-Math.cos(P.byaw)*cp);}
 function applyCam(){const f=(mode==='play'&&player.fp?CAM_K.fovFP:CAM_K.fov)+(player.fovKickT>0&&FX.camFx?2*player.fovKickT/0.2:0);if(camera.fov===f)return;camera.fov=f;camera.updateProjectionMatrix();if(mode==='menu')layoutMenu();} // v11.48: the field by mode (CAM_K, scene.js); cheap when nothing changed, so every frame may ask
@@ -217,7 +218,7 @@ function updatePlayer(dt){
   P.hopT=Math.max(0,(P.hopT||0)-dt);
   // the heading (v11.77): the mouse's, held within HEAD_MAX of the body's facing (v11.77.1) — the camera looks along it
   const fz=mz>0?1:0,dirK=!still&&!P.dead&&(fz||mx||(my&&!walker)); // a direction key is down (the keys' direction, below)
-  let rate=turnRateOf(P);if(walker||dirK)rate=C.turn*(P.turnK||1); // legs pivot at any pace; and a body thrusting into a turn turns at its full rate whatever its speed (v11.77.3: the sickle at rest turned at 15°/s and a free-look pivot took twelve seconds) — the pace's share is for a body looking round at rest
+  let rk=turnPaceOf(P);if(walker||dirK)rk=P.turnK||1; // legs pivot at any pace; and a body thrusting into a turn turns at its full rate whatever its speed (v11.77.3: the sickle at rest turned at 15°/s and a free-look pivot took twelve seconds) — the pace's share is for a body looking round at rest
   const free=!!FX.freeLook; // v11.77.3 (the person, 22 Sep 2026: "an option to change the camera back to the old version, where you can spin the camera around completely without moving the player at all; only once you hit w you begin to move towards the camera"): the effects list's switch — the heading unclamped, the body holding until a key is down
   if(free)P.pitch=clamp(P.pitch,-PITCH_MAX,PITCH_MAX);else{P.yaw=P.byaw+clamp(wrapA(P.yaw-P.byaw),-HEAD_MAX,HEAD_MAX);P.pitch=clamp(P.bpitch+clamp(P.pitch-P.bpitch,-HEAD_MAX,HEAD_MAX),-PITCH_MAX,PITCH_MAX);}
   // the facing: toward the heading in the water; a walker's yaw to the heading, its pitch and lean the ground's slope under it (v11.78); in the air (and a fish flopping on the strand) along the arc; held while still or lying
@@ -229,9 +230,9 @@ function updatePlayer(dt){
     if(hl>1e-6){tp=Math.asin(clamp(hy/hl,-1,1));ty=hx*hx+hz*hz>1e-8?Math.atan2(-hx,-hz):P.byaw;}}
   else if(free&&!airborne&&!strand){ty=P.byaw;tp=P.bpitch;} // free look: no key, the body holds while the camera goes round it
   if(walker){const hx=-Math.sin(P.byaw),hz=-Math.cos(P.byaw),g=groundGrad(P.pos.x,P.pos.z,GG);tp=Math.atan(g.x*hx+g.z*hz);P.rollBias=Math.atan(g.x*-Math.cos(P.byaw)+g.z*Math.sin(P.byaw))*WALK.lean;} // the slope along the facing, and across it (the body's local +x — its left, facing +z — is (−cos byaw, 0, sin byaw); a positive roll lifts it)
-  else if(airborne||strand){const v=P.vel.length();if(v>1.2){ty=Math.atan2(-P.vel.x,-P.vel.z);tp=Math.asin(clamp(P.vel.y/v,-1,1));rate*=STEER.air;}else{ty=P.byaw;tp=P.bpitch;}}
+  else if(airborne||strand){const v=P.vel.length();if(v>1.2){ty=Math.atan2(-P.vel.x,-P.vel.z);tp=Math.asin(clamp(P.vel.y/v,-1,1));rk*=STEER.air;}else{ty=P.byaw;tp=P.bpitch;}}
   if(still||P.dead){ty=P.byaw;tp=P.bpitch;}
-  faceToward(P,ty,tp,rate,dt);faceQ(P);
+  faceToward(P,ty,tp,(walker?C.turn:C.turnYaw||C.turn)*rk,(walker?C.turn:C.turnPitch||C.turn)*rk,dt);faceQ(P); // a walker pivots on its legs at the build's turn, its fins in the air
   const bf=bodyFwd(P,T3); // the body's own axis: what the thrust runs along (v11.77.2: the keys turn the body, above; the thrust follows the body)
   const rev=walker?STEER.rev.legs*(C.legsBack||0):C.jet?STEER.rev.jet:STEER.rev.swim,swims=walker||C.canSwim||sub<0.5; // s: every body backs now (v11.79, the person: "S needs to be a reverse. You need to be able to swim backwards and use the controls fully … Later on that can be a cognitive capacity — not all animals can swim in reverse") — a jetter's funnel fastest, a sculling body at STEER.rev.swim, legs by what they are (LEGS_AWK); a legs-only body off the floor under water has no thrust
   const al=dirK?clamp(1+Math.cos(P.bpitch)*Math.cos(tp)*Math.cos(wrapA(ty-P.byaw))+Math.sin(P.bpitch)*Math.sin(tp),0,1):1; // the thrust by the body's alignment with where the keys point: full within a right angle, none facing away — facing the camera, it pivots first (v11.77.3: never the old backwards swim toward the camera)
@@ -244,7 +245,7 @@ function updatePlayer(dt){
   spd*=slowOf(P); // bleeding, or stung (combat.js, v11.55)
   P.grabT=Math.max(0,P.grabT-dt);if(P.grabT<=0||(P.grab&&!P.grab.alive))P.grab=null;
   if(still)sprint=false;
-  T2.copy(move).multiplyScalar(spd);if(!walker)T2.y+=((BUOY_V[C.buoy]||0)-(C.canSwim?0:WALK.sink))*sub; // the thrust along the body, and derive's buoyancy as a drift (a sinking body swims a little nose-up to hold its depth); a legs-only body off the floor sinks
+  T2.copy(move).multiplyScalar(spd);if(!walker)T2.y+=((BUOY_V[C.buoy]||0)*liftOf(C,P.vel.length())-(C.canSwim?0:WALK.sink))*sub; // the thrust along the body, and derive's buoyancy as a drift (a sinking body swims a little nose-up to hold its depth); a legs-only body off the floor sinks
   const ak=C.accel*(brake?STEER.brake:1);
   if(walker){const k=1-Math.exp(-WALK.acc*dt);P.vel.x=lerp(P.vel.x,T2.x,k);P.vel.z=lerp(P.vel.z,T2.z,k);if(sub>=0.5)P.vel.y=lerp(P.vel.y,T2.y,k);else P.vel.y-=GRAV*(1-sub)*dt; // along the slope; on the strand gravity holds it down
     if(my>0&&!still&&P.vel.y<=0.1){P.vel.y=sub>=0.5?WALK.hop:(C.jump||5);P.hopT=0.3;}} // the hop off the floor, the jump on the strand

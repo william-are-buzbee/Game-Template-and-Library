@@ -4191,6 +4191,7 @@ function statsOf(spec, locks) {
   const d = derive(spec),
     o = Object.assign({}, d);
   if (locks && spec.stats) for (const k in spec.stats) if (spec.stats[k] !== undefined && spec.stats[k] !== null) o[k] = spec.stats[k];
+  if (o.turn !== d.turn && d.turn > 0) {const k = o.turn / d.turn; o.turnYaw = +(d.turnYaw * k).toFixed(2); o.turnPitch = +(d.turnPitch * k).toFixed(2);} // v11.264: a locked turn moves both its rates, their ratio the fins'
   return o;
 }
 
