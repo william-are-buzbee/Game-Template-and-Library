@@ -13194,3 +13194,13 @@ the mirror, the beat, the tip, the wheel on its tip (span) and its middle (chord
 
 **Seen** (the creator, headless Chromium): a fin dropped on the finback's back — on the midline, one fin upright and swept back (yaw 180°, pitch 65°);
 the bars moved (turn 3.27 → 3.25, its yaw 3.23); its tip dragged up, the fin taller (span 0.79). Its colour is the coat's `fin` (dark on the finback).
+
+**What it cost** (`N=5 node test/perf.js` against main): nothing worse by more than 10%. The creatures' frame ×0.95 (p95 ×0.79), in Chromium ×0.98;
+every kind's build ×1.01, a cell ×0.96–×1.02; what a frame asks of the GPU the same at every place, every count. **The simulation, every body and the
+pictures the same as main's to the bit** — no species wears the new fin; it is the creator's.
+
+**Unseen, ask in this order:**
+1. In the creator, the fin tab: drop a fin on the back behind the middle (one fin), and on the sides (a pair); drag its tip, its middle; twist it.
+   The agility bar should drop for a tall fin far back, rise for one far forward.
+2. Whether the bars should show left–right and up–down apart (they show their mean).
+3. Next: v11.264, each axis at its own rate in play, and a sinker's flat fins holding it up.
