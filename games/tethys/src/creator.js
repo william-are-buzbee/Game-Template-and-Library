@@ -120,7 +120,8 @@ const CRT_SVG = {
   curve: '<path d="M5 19c0-8 6-14 14-14"/>',
   mir: '<path d="M12 3v18" stroke-dasharray="2 2"/><path d="M9 7 4 12l5 5zM15 7l5 5-5 5z"/>',
   ringm: '<circle cx="12" cy="12" r="7" stroke-dasharray="3 3"/><path d="M9 12h6"/>',
-  ringp: '<circle cx="12" cy="12" r="7" stroke-dasharray="3 3"/><path d="M9 12h6M12 9v6"/>'
+  ringp: '<circle cx="12" cy="12" r="7" stroke-dasharray="3 3"/><path d="M9 12h6M12 9v6"/>',
+  split: '<circle cx="12" cy="12" r="2"/><path d="M12 5V3M12 21v-2M5 12H3M21 12h-2M7 7 5.5 5.5M17 17l1.5 1.5M17 7l1.5-1.5M7 17l-1.5 1.5"/>'
 };
 function crtBtn(act, tip, on) {return '<button data-crt="' + act + '" title="' + tip + '"' + (on ? ' class="on"' : '') + '><svg viewBox="0 0 24 24">' + CRT_SVG[act] + '</svg></button>';}
 // ---------- the overlay ----------
@@ -317,7 +318,7 @@ function crtLimbStrip() {
   if (!L) return '';
   const p = L.p, on = (k, b) => crtBtn(k, b[0], b[1]).replace('data-crt="' + k + '"', 'data-lh="' + k + '"');
   return '<div id="crt-limb">' + on('segm', ['fewer segments']) + on('segp', ['more segments']) + '<span class="gap"></span>' + on('twl', ['twist']) + on('twr', ['twist']) + on('curve', ['curved or straight', Math.abs(p.curl) > 1e-3]) + '<span class="gap"></span>' +
-    on('mir', ['a mirrored pair', p.mirror && !(p.ring >= 2)]) + on('ringm', ['a smaller ring (' + (p.ring >= 2 ? p.ring : 'none') + ')']) + on('ringp', ['a larger ring', p.ring >= 2]) + '</div>';
+    on('mir', ['a mirrored pair', p.mirror && !(p.ring >= 2)]) + on('ringm', ['a smaller ring (' + (p.ring >= 2 ? p.ring : 'none') + ')']) + on('ringp', ['a larger ring', p.ring >= 2]) + ((p.ring >= 2 || p.mirror) ? '<span class="gap"></span>' + on('split', ['each copy a piece of its own']) : '') + '</div>';
 }
 function crtLimbPlace() {
   const el = crtEl.querySelector && /** @type {HTMLElement|null} */ (crtEl.querySelector('#crt-limb')), L = el && labLimbSel();
