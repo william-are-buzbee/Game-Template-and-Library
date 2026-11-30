@@ -2155,6 +2155,11 @@ far LOD), `setLOD`, steering, one `updateX` per role, `updateCreatures()`.
   by `fw` and curled by `curl` (`limbPose`); its job its style's (`LIMB_JOB`: feed blooms by `gape` on the bite and is a mouth chain, arm swings
   by `amp` and holds, feel sways); in play a body's appendages are one rig (`ctx.limbs`), in the lab one a part; `armsOf` skips them. The creator
   holds the body at rest unless it swims or acts. `BREATH_RIDE` {on, rate 3}: each chain moved by the body's low-passed scale at its root.
+  v11.256 (CREATOR.md Fourteenth round): an appendage's root is where the hand put it on the mesh (lab.js `labSkinHit`, the face's normal for its
+  aim, `labLimbSlide` over the skin); its shape `yaw`, `pitch`, `twist`, `curl`, `segs`, `ws` (each segment's width), `fill`; `mirror` or `ring`
+  (at `ringY`; a feeding ring blooms about its centre, `limbBloom`); `rest`, `tell`, `gape`. The handles (`LAB_LH`): segment balls (wheel: width,
+  drag: curve) and the tip (drag: aim and length); the strip (creator.js `crtLimbStrip`). The mouth's `hole` (`mouthCap`) and a ring of petals
+  rebuild every petal mouth to a micrometre.
 - **Roles:** hunter (chases prey; `strike {tell, dur, speed, range}` for one that cocks and lunges — the tell slows it, turns it to
   the prey and drives `st.tell`, then a burst at `speed` with `st.strike` on and one bite within `reach`; `burst {on, off}`
   for burst-and-coast: speed and accel on a duty cycle, full for `on` s then a third for `off` s, in the chase and the wander

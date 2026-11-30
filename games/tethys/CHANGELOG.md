@@ -12847,3 +12847,55 @@ main against main). A placed appendage costs no draw (one rig a body for all of 
 2. The still creator: is the rest pose the pose you want to edit in?
 3. The breath on the soft-arm's arms in play (13 mm at the roots): visible, and better?
 4. Moving the roster's mouths onto appendages, one species at a time — which first?
+
+## v11.256 — an appendage of its own shape, put on the skin under the hand (30 Nov 2026)
+
+The person (30 Nov 2026), after building with v11.255: *"It was quite hard getting them to drop on and place correctly, it felt like I was placing
+them strangely on an orb. I made a mockup of mouth parts, but it needed each appendage to have its own characteristics. as in, the thickness of each
+'rung' or segment or whatnot, then how many, then rotation (for all parts, really). Then also if it curves or not. So once we can make some fine tuned
+mouth pieces, we can recreate the ingame mouths accurately."* Asked, they answered: handles on the part; rotation for appendages now, every part next;
+mirror and ring. CREATOR.md Fourteenth round.
+
+**The orb** (lab.js `labSkinRay`, `labSkinHit`, `labSkinAt`, `labAimFrom`, `labLimbSlide`; creator.js the drop). v11.255 took the root onto an
+ellipse round the body's axis — the section's width and height, not the mesh — and the hand moved only its y and z, so a drag slid it round a
+cylinder. Now the drop puts the root on the mesh's own point under the cursor and aims it off the face's normal there (leaned forward by the style's
+`fw`); a drag slides it over the mesh, the aim turned as the normal turns (a quaternion from the normal it was taken up at). The body's matrices are
+brought up to date before the ray: a body built that moment had none (seen: the first drop wrote no aim).
+
+**Its own shape** (creatures_spec.js `PARTS.limb`, `limbShape`, `limbCopy`, `limbBloom`, `limbAim`): `yaw` and `pitch` (degrees), `twist` (the
+bend's way about the aim), `curl` (the curve; 0 straight), `segs`, `ws` (each segment's width, a list; none: `w` and `taper`), `fill` (a box's share
+of its segment, 1.06), `rest` and `tell` (open at rest and on the cock), `ring` and `ringY` (copies round the body's axis), `mirror`. A feeding ring
+blooms about its centre on the bite (`limbBloom`: the roots slide back as the tips swing out, ringPose's spread); one or a pair hinges at its root.
+A box's back faces out of the curve, its countershaded belly into it. The pose is written into a buffer made once; nothing allocates a frame.
+
+**The handles** (lab.js `LAB_LH`, `labLimbFrame`, `labLimbPick`, `labLimbDown`/`Move`/`Up`, `labLimbWheel`, `labLimbAct`; creator.js
+`crtLimbStrip`, `crtLimbPlace`; shell.html `#crt-limb`). On the appendage picked: a ball at each segment's middle, sized to its width (the wheel over
+it: that segment ×1.06; a drag off the chord: the curve, by the arc's sagitta) and a ball at the tip (a drag: the chord turned onto the hand and the
+length grown with it; the wheel: the length). Drawn over everything, half see-through (a first look had them burying a 23 cm petal). The strip,
+icons only, above the appendage: fewer and more segments (a width each, the taper carried on), the twist ±15°, the curve off and back as it was,
+the mirror, a ring smaller and larger. Every gesture is one undo.
+
+**The in-game mouths rebuilt** (the mouth's `hole`; creatures_builders.js `mouthCap`, the petals' cap made its own function, the same mesh): a
+slowblood's mouth can now be a `hole` and a ring of `petal` appendages. Every one of the twelve species with petals (fin, ridge, hoop, abyssal,
+grazer, darter, needle, basker, crusher, eel, stone, glim), so rebuilt, has every chain point where the original's is, at rest, cocked, biting and
+both, within 3×10⁻⁷ m; the finback side by side in the creator's pictures reads the same (1,356 of 250,000 pixels apart by more than 24 of 255, in
+the petals' shading). The edge and the gape the same. The stone's ring sits at y 0 and its body's middle at −0.05: hence `ringY`.
+
+**Tests:** `test/creator.js`: the twelve rebuilt mouths; the appendage's root placed by default on the skin, otherwise exactly where put; the
+strip and the wheel on a finback, a soft-arm and a sickle (segments ±, twist, curve off and back, a ring of 3 then 4 building 4 chains, the wheel on
+segment 0 alone and on the tip) undone to the very spec; the strip says no word; the aim off a normal straight out and leaned forward. The full suite,
+`node test/types.js` (the baseline held), `node test/lint.js`.
+
+**Seen** (headless Chromium, the menu's creator, the finback, by the mouse): a petal dragged from the panel dropped on the cheek at the skin under the
+hand (1 cm), aimed off it; its tip dragged up (yaw 3.6°, pitch 30°, the length 0.23 m); the wheel ×5 on its root segment (0.037 → 0.05 m); its middle
+segment dragged (curved); the strip — a third segment, a ring of 4, twist 15°; the appendage slid back along the body by its root (z 1.16 → 0.81),
+on the skin at the end. The handles and the strip above it, at 1600×900. No page error.
+
+COST_PLACEHOLDER
+
+**Unseen, ask in this order:**
+1. The handles' feel: the balls' size, the tip's aim and length in one drag, the curve's direction under the hand.
+2. The strip: are the icons readable (segments ±, twist, curve, mirror, ring ±)?
+3. Placing on the skin: does it follow the face as you expect now?
+4. Rotation for every other part — the next pass, as you said.
+5. Which species' mouth to move onto appendages first (the twelve petal mouths are proven to rebuild exactly).

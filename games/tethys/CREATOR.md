@@ -524,6 +524,41 @@ Not built: the roster's mouths made of appendages (the person: later, one specie
 its loss and regrowth: the ring's arms have them); a camera that turns the face to you for placing mouthparts; the hingeshells' plate mouth's
 `feed` parts are still its own (an appendage beside them is a second set).
 
+## Fourteenth round (30 Nov 2026, v11.256): an appendage of its own shape, put on the skin under the hand
+
+The person, 30 Nov 2026, after building with v11.255's appendages: *"It was quite hard getting them to drop on and place correctly, it felt like I was
+placing them strangely on an orb. I made a mockup of mouth parts, but it needed each appendage to have its own characteristics. as in, the thickness
+of each 'rung' or segment or whatnot, then how many, then rotation (for all parts, really). Then also if it curves or not. So once we can make some
+fine tuned mouth pieces, we can recreate the ingame mouths accurately to how they are now while also allowing unlimited creative options."*
+
+**The orb, found:** the root was taken onto an ellipse round the body's axis (the section's width and height at its z, not the mesh: not the head,
+the face, the armour), and the hand moved only its y and z — its x held, so a drag slid it round a cylinder.
+
+**The person's answers (30 Nov 2026):** controls — *handles on the part* (Spore's way, no words); rotation — *appendages now, every other part
+next*; copies — *mirror and ring* (a ring of n round the mouth beside the mirrored pair).
+
+Built (creatures_spec.js `PARTS.limb` anew, `limbShape`, `limbBloom`, `limbCopy`, `limbAim`, the mouth's `hole`; creatures_builders.js
+`mouthCap`; lab.js `labSkinRay`, `labSkinHit`, `labSkinAt`, `labAimFrom`, `labLimbSlide`, `LAB_LH` and `labLimb*`; creator.js `crtLimbStrip`,
+`crtLimbPlace`, the drop; shell.html `#crt-limb`):
+- **On the skin under the hand.** The drop puts the root on the mesh's own point under the cursor and aims it off the skin there (the face's
+  normal, leaned forward by the style's `fw`); a drag slides it over the mesh, the aim turning as the normal turns. A root is where it was put; only
+  the lab's default place is still found on the ellipse.
+- **Its own shape.** `yaw` and `pitch` (degrees) aim it; `twist` turns the way it bends about its aim; `curl` is its curve (0 straight); `segs`
+  its count; `ws` each segment's own width, root first (none: `w` and the `taper`); `fill` how much of its segment a box covers.
+- **Copies:** `mirror` (the pair) or `ring` (n round the body's long axis at `ringY`, every copy alike). A feeding ring blooms about its centre on
+  the bite — the roots slide back as the tips swing out, as the in-game petals do (`limbBloom`); one or a pair hinges at its root. `rest` and `tell`
+  open it a little at rest and on the cock.
+- **The handles** (on the appendage picked, `LAB_LH`): a ball at each segment's middle, as wide as it — the wheel over it that segment's width, a
+  drag the curve; a ball at the tip — a drag aims it and sets its length, the wheel its length. **The strip** beside it (icons, no words): fewer and
+  more segments, the twist either way (15°), the curve off and back, the mirror, a ring smaller and larger.
+- **The in-game mouths rebuilt.** The slowbloods' mouth `hole` is the petals' cap and dark mouth alone (`mouthCap`, the very mesh), so a mouth is a
+  hole and a ring of `petal` appendages. Every one of the twelve species with petals, so rebuilt, has every chain point where the original's is —
+  at rest, cocked, biting — to a micrometre (test/creator.js); the finback's picture side by side reads the same. The one difference left: the
+  boxes' length, which `fill` sets to the originals' (their run along the body over the petal's length).
+
+Not built: rotation for every other part (the person: next); the roster moved onto appendages (the person's call, one species at a time); the
+ringmouths' arm rings rebuilt the same way (their plans differ arm by arm: a ring of copies alike is the slowbloods' petals, not the 2-4-2).
+
 ## The ganglion (21 Sep 2026) — a design note for later, the person's
 
 Abilities are to come from a **universal ganglion model**: a neuron cluster that drives a motor cortex, which contracts muscles — or communicates —

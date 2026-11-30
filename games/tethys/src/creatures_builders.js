@@ -130,9 +130,11 @@ function mouthArms(g,pal,z,r,len,n,w,segs,capG){ // capG: where the cap goes (th
   const rig=armRing(g,n,z,r,len,w,pal.top,segs,-r/len,{ks:150,damp:14,cosMax:0.85,c2:pal.belly,taper:0.68,phase:0.5});for(const c of rig.chains)c.mouth=true; // mouth (v11.92): physics.js draws these to the struck point on the prey's surface, and only inside the mouth's cone — never to its centre through the head
   // the nose: a rounded cap the tentacles grow out of (the lathe is open at its front, and single-sided: without it you see into the
   // hull between the arms — seen v11.8.8), with the dark mouth at its centre, seen open
-  (capG||g).add(new THREE.Mesh(merge([part(G.sph(r*1.12,8,6),0,0,z-r*0.15,pal.top,{s:[1,1,0.62],c2:pal.belly}),part(G.sph(r*0.55,6,5),0,0,z+len*0.18,pal.mouth||pal.band,{s:[1,1,0.6]})]),MAT));
+  mouthCap(capG||g,pal,z,r,len);
   return {rig:rig,open:(k,t)=>ringPose(rig,k*0.7,0,t||0)};
 }
+// the petals' nose cap and the dark mouth at its centre, seen open (the mouth style `hole` alone, v11.256: its petals placed as appendages)
+function mouthCap(parent,pal,z,r,len){parent.add(new THREE.Mesh(merge([part(G.sph(r*1.12,8,6),0,0,z-r*0.15,pal.top,{s:[1,1,0.62],c2:pal.belly}),part(G.sph(r*0.55,6,5),0,0,z+len*0.18,pal.mouth||pal.band,{s:[1,1,0.6]})]),MAT));}
 // The slowblood eyes (v11.8.6–7, the person): a ring of six small dark eyes round the head at z (the species' 360° function), and on
 // predators two of them carried forward and made big on lobes of the head's own flesh with room behind (a hammerhead's extension,
 // not a stalk), a darker pupil you see only close. Dark on dark: readable up close, unreadable fuzzed. No band (v11.8.7).

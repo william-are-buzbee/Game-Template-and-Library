@@ -9,7 +9,7 @@ const fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..');
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
-js+='\nglobal.__cr={lab,labEnter,labLeave,labLoad,labBuild,labUndo,labRedo,labUndoPush,labStyles,crtEl,crtRender,CRT,CRT_STD,CRT_CFG,crtConfigs,crtUsable,crtCfgApply,crtAddCfg,crtSelect,crtShape,labPlaceKeys,labPartMove,LAB_SP,paramsFor,labNoonH,labClock,LAB_STAGE,SOLAR_H0,DAY_H,getClock:()=>clockH,setClock:h=>{clockH=h;},crtKinds,crtSpecOf,stylesFor,validate,compile,limbRoot,LIMB_JOB,PROFILE,SPECS,SPEC_BLANK,PARTS,spineOf,spineSize,setMode:m=>{mode=m;}};';
+js+='\nglobal.__cr={lab,labEnter,labLeave,labLoad,labBuild,labUndo,labRedo,labUndoPush,labStyles,crtEl,crtRender,CRT,CRT_STD,CRT_CFG,crtConfigs,crtUsable,crtCfgApply,crtAddCfg,crtSelect,crtShape,labPlaceKeys,labPartMove,LAB_SP,paramsFor,labNoonH,labClock,LAB_STAGE,SOLAR_H0,DAY_H,getClock:()=>clockH,setClock:h=>{clockH=h;},crtKinds,crtSpecOf,stylesFor,validate,compile,limbRoot,LIMB_JOB,DEG,labLimbSel,labLimbAct,labLimbWheel,labLimbWs,labAimFrom,labAimVec,PROFILE,SPECS,SPEC_BLANK,PARTS,spineOf,spineSize,setMode:m=>{mode=m;}};';
 const tmp=path.join(require('os').tmpdir(),'tethys_creator_'+process.pid+'.js');
 fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
 process.env.PICK='0';
@@ -99,13 +99,52 @@ for(const id of ['soft','coil','fin','eel','sickle','scuttle','tread']){const sp
       const want=[v.parts[n-2],v.parts[n-1]].reduce((a,p)=>a+(p.mirror&&Math.abs(X.limbRoot(b.F,p.x,p.y,p.z).x)>1e-3?2:1),0);
       if(lr[0]&&lr[0].chains.length!==want)fail(id,st,JSON.stringify(lim),'chains '+lr[0].chains.length+', not '+want);
       if(!b.F.finish)for(const i of [n-2,n-1]){const r=bs.built[i];if(!r||!r.rig||!r.rig.limb)fail(id,st,'in the lab a limb has no rig of its own');else if(!r.meshes||r.meshes.indexOf(r.rig.mesh)<0)fail(id,st,'in the lab a limb\'s rig is not among its meshes');}
-      const c0=lr[0]&&lr[0].chains[0],p0=v.parts[n-2],R=X.limbRoot(b.F,p0.x,p0.y,p0.z);
-      if(c0){const zz=Math.max(b.F.tail,Math.min(b.F.nose,R.z)),rx=b.F.wAt(zz),ry=b.F.hAt(zz);
-        if(rx>1e-3&&ry>1e-3){const u=c0.restL[0]/rx,w=(c0.restL[1]-(b.F.cy||0))/ry,e=b.F.round===false?Math.max(Math.abs(u),Math.abs(w)):Math.hypot(u,w);if(Math.abs(e-1)>1e-3)fail(id,st,'the root is off the skin ('+e.toFixed(3)+' of the surface)');}
+      const c0=lr[0]&&lr[0].chains[0],p0=v.parts[n-2];
+      if(c0){const zz=Math.max(b.F.tail,Math.min(b.F.nose,c0.restL[2])),rx=b.F.wAt(zz),ry=b.F.hAt(zz);
+        if(lim.x===undefined&&rx>1e-3&&ry>1e-3){const u=c0.restL[0]/rx,w=(c0.restL[1]-(b.F.cy||0))/ry,e=b.F.round===false?Math.max(Math.abs(u),Math.abs(w)):Math.hypot(u,w);if(Math.abs(e-1)>1e-3)fail(id,st,'placed by default, the root is off the skin ('+e.toFixed(3)+' of the surface)');}
+        if(Math.abs(c0.restL[0]-p0.x)>1e-6||Math.abs(c0.restL[1]-p0.y)>1e-6||Math.abs(c0.restL[2]-p0.z)>1e-6)fail(id,st,JSON.stringify(lim),'the root is not where it was put (v11.256: no projection)');
         const c1=lr[0].chains[1];if(c1&&c1.sx===-1)for(let k=0;k<=c0.n;k++)if(Math.abs(c1.restL[k*3]+c0.restL[k*3])>1e-6||Math.abs(c1.restL[k*3+1]-c0.restL[k*3+1])>1e-6||Math.abs(c1.restL[k*3+2]-c0.restL[k*3+2])>1e-6){fail(id,st,'the mirror is not the reflection');break;}}
-      if(X.LIMB_JOB[st]==='feed'&&c0){b.anim(0,0,{});const a=Array.from(c0.restL);b.anim(0.5,0,{strike:1});const o=Array.from(c0.restL);b.anim(1,0,{});const z=Array.from(c0.restL);
-        const tip=q=>Math.hypot(q[q.length-3]-q[0],q[q.length-2]-q[1],q[q.length-1]-q[2]);/* the chord, root to tip: the body's sway yaws the points (the limbs ride it) */if(!(tip(o)>tip(a)+1e-4))fail(id,st,'the feeder does not open on the bite');if(Math.abs(tip(z)-tip(a))>1e-6)fail(id,st,'the feeder does not close after it');}
+      if(X.LIMB_JOB[st]==='feed'&&c0){b.anim(0.5,0,{});const a=Array.from(c0.restL);b.anim(0.5,0,{strike:1});const o=Array.from(c0.restL);b.anim(0.5,0,{});const z=Array.from(c0.restL);
+        const d=(q,r)=>Math.hypot(q[q.length-3]-r[r.length-3],q[q.length-2]-r[r.length-2],q[q.length-1]-r[r.length-1]);/* the tip, at one moment of the body's clock (its sway yaws the points: the limbs ride it) */
+        if(!(d(o,a)>1e-4))fail(id,st,'the feeder does not open on the bite');if(d(z,a)>1e-6)fail(id,st,'the feeder does not close after it');}
       limbs++;}}}
+// the in-game mouths rebuilt from appendages (v11.256; the person: "once we can make some fine tuned mouth pieces, we can recreate the ingame
+// mouths accurately"): every species with a ring of petals, its mouth made a `hole` and one `petal` appendage in a ring — aimed from the ring at
+// the point the petals meet, the length their own, the bite's, the cock's and the rest's opening the mouth's (×0.7, ringPose's), the ring's axis at
+// y 0 — has every chain point where the original's is, at rest, cocked, biting and both, to a micrometre
+let rebuilt=0;
+for(const id in X.SPECS){const sp0=X.SPECS[id],mi=sp0.parts.findIndex(p=>p.kind==='mouth'&&p.style==='tentacles');if(mi<0)continue;
+  const sp=JSON.parse(JSON.stringify(sp0)),m=X.validate(JSON.parse(JSON.stringify(sp0))).spec.parts[mi],ph=0.5,r=m.r,L=m.len,x0=-r*Math.sin(ph),y0=r*Math.cos(ph),dl=Math.hypot(r,L);
+  sp.parts[mi]={kind:'mouth',style:'hole',z:m.z,r:r,len:L,edge:m.edge};
+  sp.parts.push({kind:'limb',style:'petal',x:x0,y:y0,z:m.z,yaw:Math.atan2(-x0/dl,L/dl)/X.DEG,pitch:Math.asin(-y0/dl)/X.DEG,twist:0,len:dl,segs:m.segs,w:m.w,taper:0.68,curl:0,gape:0.7*m.kk,rest:0.7*m.idle,tell:0.7*m.tell,ring:m.n,ringY:0,fill:1.06*L/dl,mirror:false,col:'top'});
+  let a,b;try{a=X.compile(X.validate(JSON.parse(JSON.stringify(sp0))).spec,1);b=X.compile(X.validate(sp).spec,1);}catch(e){fail(id,'the rebuilt mouth threw: '+e.message);continue;}
+  const o=a.rigs.find(q=>q.chains.some(c=>c.mouth)&&!q.limb),l=b.rigs.find(q=>q.limb);if(!o||!l||o.chains.length!==l.chains.length){fail(id,'the rebuilt mouth has not the petals\' chains');continue;}
+  for(const [nm,st] of [['rest',{}],['cock',{tell:1}],['bite',{strike:1}],['both',{tell:1,strike:1}]]){a.anim(1,0,st);b.anim(1,0,st);let worst=0;
+    for(const c of o.chains){let best=1e9;for(const d of l.chains){let e=0;for(let k=0;k<=c.n;k++)e=Math.max(e,Math.hypot(c.restL[k*3]-d.restL[k*3],c.restL[k*3+1]-d.restL[k*3+1],c.restL[k*3+2]-d.restL[k*3+2]));best=Math.min(best,e);}worst=Math.max(worst,best);}
+    if(worst>1e-6)fail(id,'the mouth rebuilt from appendages is '+worst.toExponential(1)+' m from the original\'s '+nm);}
+  if(b.edge!==a.edge&&(a.edge||b.edge))fail(id,'the rebuilt mouth\'s edge is '+b.edge+', not '+a.edge);rebuilt++;}
+if(rebuilt<10)fail('rebuilt','only '+rebuilt+' mouths rebuilt');
+// the appendage's handles and strip (v11.256): picked, the strip shows (no word); more and fewer segments keep a width each; the twist steps;
+// the curve goes off and comes back as it was; a ring and the mirror; the wheel on a segment changes that segment alone, on the tip the length;
+// each an undo back to the very spec. The aim off a normal points out of the skin, leaned forward by fw
+let handled=0;
+for(const id of ['fin','soft','sickle']){const sp=JSON.parse(JSON.stringify(X.SPECS[id])),st=X.CRT_STD[sp.clade].limb;sp.parts.push({kind:'limb',style:st});X.labLoad(sp);const i=X.lab.spec.parts.length-1;
+  X.crtSelect(i);const L=X.labLimbSel();if(!L){fail(id,'the appendage picked has no handles');continue;}
+  const h=X.crtEl.innerHTML||'';if(h.indexOf('id="crt-limb"')<0)fail(id,'no strip beside the appendage');if(words(h))fail(id,'words with the strip: "'+words(h).slice(0,60)+'"');
+  const n0=L.c.n,spec0=JSON.stringify(X.lab.spec),pp=()=>X.lab.spec.parts[i],pv=()=>X.lab.v.parts[i];
+  X.labLimbAct('segp');if(pv().segs!==n0+1||!Array.isArray(pp().ws)||pp().ws.length!==n0+1)fail(id,'more segments: '+pv().segs+', widths '+JSON.stringify(pp().ws));
+  X.labLimbAct('segm');if(pv().segs!==n0||pp().ws.length!==n0)fail(id,'fewer segments: '+pv().segs);
+  X.labLimbAct('twr');if(Math.abs(pv().twist-15)>1e-9)fail(id,'the twist is '+pv().twist+', not 15');
+  const c0=pv().curl;X.labLimbAct('curve');if(Math.abs(pv().curl)>1e-9)fail(id,'the curve did not go off');X.labLimbAct('curve');if(Math.abs(pv().curl-c0)>1e-9)fail(id,'the curve came back '+pv().curl+', not '+c0);
+  X.labLimbAct('ringp');if(pv().ring!==3)fail(id,'a ring of '+pv().ring+', not 3');X.labLimbAct('ringp');if(pv().ring!==4)fail(id,'the ring did not grow');
+  {const lr=X.compile(X.lab.v,1).rigs.find(r=>r.limb);if(!lr||lr.chains.length!==4)fail(id,'a ring of 4 builds '+(lr?lr.chains.length:0)+' chains');}
+  X.labLimbAct('ringm');X.labLimbAct('ringm');if(pv().ring!==0)fail(id,'the ring did not go: '+pv().ring);
+  const w0=X.labLimbWs(pv());X.labLimbWheel(0,1.5);X.labBuild();const w1=X.labLimbWs(pv());if(!(Math.abs(w1[0]-w0[0]*1.5)<1e-3&&w1.slice(1).every((w,k)=>Math.abs(w-w0[k+1])<1e-9)))fail(id,'the wheel on segment 0: '+JSON.stringify(w0)+' → '+JSON.stringify(w1));
+  const l0=pv().len;X.labLimbWheel(n0,1.2);X.labBuild();if(Math.abs(pv().len-l0*1.2)>1e-3)fail(id,'the wheel on the tip: '+l0+' → '+pv().len);
+  for(let k=0;k<9;k++)X.labUndo();if(JSON.stringify(X.lab.spec)!==spec0)fail(id,'undo does not walk back to the spec before the strip');
+  handled++;X.crtSelect(-1);}
+{const n=new (require('./stub.js')&&global.THREE).Vector3(0.6,0.8,0),a=X.labAimFrom(n,0),d=X.labAimVec(a.yaw,a.pitch);if(Math.abs(d.x-0.6)>1e-3||Math.abs(d.y-0.8)>1e-3)fail('aim','straight out of the skin is not the normal: '+JSON.stringify(a));
+  const b=X.labAimFrom(n,1),e=X.labAimVec(b.yaw,b.pitch);if(!(e.z>0.99))fail('aim','leaned all the way forward it does not point forward: '+JSON.stringify(b));}
 // the stage at noon (v11.253): in the lab from the menu, on the open stage, the hour drawn is the day's local noon; the clock itself runs on
 {const h0=1234.5;X.setClock(h0);X.labClock();const h=X.getClock(),loc=((h+X.SOLAR_H0)%X.DAY_H+X.DAY_H)%X.DAY_H;
   if(Math.abs(loc-X.DAY_H/2)>1e-9)fail('stage','the hour drawn is '+loc.toFixed(2)+', not noon');if(Math.abs(h-h0)>X.DAY_H/2+1e-9)fail('stage','noon is not the same day');}
@@ -117,6 +156,6 @@ for(const id of ['soft','coil','fin','eel','sickle','scuttle','tread']){const sp
   if(h.indexOf('class="budget')<0)fail('conception','no budget bar');if(h.indexOf('data-crt="close"')<0||h.indexOf('data-crt="done"')<0)fail('conception','no lay and decline');if(h.indexOf('data-crt="new"')>=0)fail('conception','a child cannot start from another species');
   X.lab.conceive=null;}
 X.labLeave();if(X.lab.player)fail('the creator left as the player\'s');
-console.log('creator: '+n+' bodies in the creator, '+tiles+' part tabs (one a part, the same through each clade, each standard dropped and built, all of them with nothing seen), the parts\' meshes on the body\'s (they breathe with it), '+cfgN+' variants offered and each part\'s last one taken and undone ('+cfgTaken+' parts), '+cfgAdded+' added and built, '+moved+' parts moved by their own place, '+limbs+' appendage bodies (every style, mirrored, on the midline, alone; play and lab), the stage at noon, the icons, the coats and the name on each; undo and redo; the conception\'s bar');
+console.log('creator: '+n+' bodies in the creator, '+tiles+' part tabs (one a part, the same through each clade, each standard dropped and built, all of them with nothing seen), the parts\' meshes on the body\'s (they breathe with it), '+cfgN+' variants offered and each part\'s last one taken and undone ('+cfgTaken+' parts), '+cfgAdded+' added and built, '+moved+' parts moved by their own place, '+limbs+' appendage bodies (every style, mirrored, on the midline, alone; play and lab), '+rebuilt+' in-game mouths rebuilt from appendages (to a micrometre at rest, cocked and biting), '+handled+' appendages shaped by the strip and the wheel and undone, the stage at noon, the icons, the coats and the name on each; undo and redo; the conception\'s bar');
 if(bad.length){console.log('CREATOR FAILED '+bad.length+'\n  '+bad.slice(0,30).join('\n  '));process.exit(1);}
 console.log('OK');
