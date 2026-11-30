@@ -12941,7 +12941,21 @@ on 11 maps`, `spawn rows 56 objects on 6 maps`); here it reads 1, 2 and 1.
 
 **Seen:** the census and `test/live.js` before and after. Nothing is drawn differently: only how the objects are laid out changed.
 
-**What it cost:** below (the next commit).
+**What it cost:** `node test/perf.js` against main: the simulation the same to the bit (`5f401a72` in Chromium, `2ee21fb5` in Node); every body,
+built and posed, the same to the bit; what a frame asks of the GPU the same at every place, every count. **The creatures' frame at the forest ×0.67
+in Node (p95 ×0.73), ×0.75 in Chromium** — the megamorphic reads gone, and every field in the object rather than a backing store. A spawn's body ×0.94,
+a cell ×0.97–×1.03 (noise either way: a spawn's literal and its constructor cost alike).
+
+| measure | before | after | ratio |
+|---|---|---|---|
+| creatures' work a frame at (330, 0), ms (mean) | 2.549 | 1.718 | ×0.67 |
+| the same, p95 | 3.397 | 2.470 | ×0.73 |
+| every kind's build, ms (first) | 93.6 | 92.7 | ×0.99 |
+| every kind's build, ms (again: what a spawn pays) | 7.1 | 6.7 | ×0.94 |
+| a cell at forest / atoll / platform / sea / giant, ms | 49.8 / 29.7 / 20.9 / 7.5 / 29.8 | 49.9 / 29.0 / 21.6 / 7.3 / 30.6 | ×0.97–×1.03 |
+| creatures' work a frame at the forest (Chromium), ms | 2.157 | 1.617 | ×0.75 |
+
+Not measured: the GPU's own time (nothing drawn changed).
 
 **Unseen, ask in this order:**
 1. Nothing to look at: the game should play and look exactly as v11.257. The creatures' frame should be a little lighter at the forest.
