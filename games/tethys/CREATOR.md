@@ -585,6 +585,25 @@ Not done: the ringmouths' arm rings and beaks as pieces (the next pass); the hin
 an individual's variety for an appendage (`VARY_AUTO` has none: the petals keep their length while the cap's moves ±12%, so every other draw of an
 individual's variety stays as it was).
 
+## Sixteenth round (30 Nov 2026, v11.260): the petals as mirrored pairs
+
+Asked after v11.257: should the roster keep its petals as rings (one edit shapes all six) or wear them split? The person, 30 Nov 2026: *"I think
+separate appendages is the right call, but still inverted on each side (aka 2 when you drag and drop them)."* And the ringmouths' arm rings and beaks
+as pieces after this: *"After the separate appendages part, yeah."*
+
+Built (creatures_spec.js the twelve petal mouths and the blank; lab.js `labLimbAct('split')`; creator.js the split's tooltip; test/creator.js):
+- **The roster's petals are mirrored pairs.** Each ring of n petals is n/2 `petal` appendages, each `mirror` and `bloom` (it opens about the
+  ring's centre), one line a pair. A pair is two exact mirrors, so a ring can be pairs only when it is its own mirror: every ring was laid from
+  0.5 rad off the top, which no even ring is, so each is turned to the nearest angle that is — six petals by 1.35°, eight by −6.15°, four (the
+  darter's, the glim's, the needle's) by 16.35°, from a + to an ×. Nothing else moved: every chain point is where that turned ring's is, to 10 µm.
+- **The split makes pairs.** On a ring that is its own mirror (every copy off the midline has one across it, the same but for the side, twist
+  included), the strip's split gives its pairs (one on the midline stays a single piece); on any other ring the singles it gave before.
+- **One variant a shape.** The appendage tab's variants are one for each shape the clade wears; an appendage's aim (yaw, pitch) is now its place,
+  as x, y, z are (`crtShape`), so a finback's three pairs are one variant, not three — the tab would have held 40.
+
+Not done: the ringmouths' arm rings and beaks as pieces (next, the person's yes); a ring the strip grows (`ringp`) is laid from where the piece is,
+so it is its own mirror only by chance — its split then gives singles.
+
 ## The ganglion (21 Sep 2026) — a design note for later, the person's
 
 Abilities are to come from a **universal ganglion model**: a neuron cluster that drives a motor cortex, which contracts muscles — or communicates —

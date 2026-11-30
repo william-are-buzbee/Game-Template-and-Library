@@ -4,6 +4,11 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.260 (30 Nov 2026): the petals as mirrored pairs** (creatures_spec.js the twelve petal mouths and the blank; lab.js the strip's split;
+test/creator.js; CREATOR.md Sixteenth round). The person: *"separate appendages is the right call, but still inverted on each side"*. Every petal
+ring is now mirrored pairs, the ring turned until it is its own mirror (1.35°, −6.15°, 16.35°); the split makes a mirror-true ring into pairs.
+**Next:** the ringmouths' arm rings and beaks as pieces (the person's yes). **Ask:** whether the darter's and needle's four petals read right as an ×.
+
 **v11.259 (30 Nov 2026): every creature one map, every spawn row one** (creatures_ai.js `Cr`; creatures_defs.js `spawnRow`; test/live.js part 3a).
 The census's `creatures` 11 shapes were not keys: spawn's literal of 172 keys is past V8's 128 for a shared literal map, so the first ten spawns (before
 spawn's feedback vector) kept a map each, read by every frame's loop. A class's constructor now makes a creature (one map from the first, all fields in the
@@ -27,13 +32,6 @@ appendages now and every part next, mirror and ring. The root goes on the mesh u
 twists, curves, has a width per segment and a count, and copies as a pair or a ring. Handles: segment balls (wheel width, drag curve), the tip
 (drag aim and length); an icon strip. Every petal mouth in the roster rebuilds from a `hole` and a ring of petals to a micrometre. **Next:**
 rotation for every part. **Ask:** the handles' feel; which species to move onto appendages first.
-
-**v11.255 (29 Nov 2026): one appendage at a time, and a body that holds still** (creatures_spec.js `PARTS.limb`, `limbRoot`,
-`BREATH_RIDE`; lab.js `updateLab`; creator.js; test/creator.js; CREATOR.md Thirteenth round). The person: *"make each appendage a thing you can
-assemble into mouth parts"*, answered: a mirror pair, all three clades, the roster kept, still while editing. A new part, the appendage: one chain
-dropped on the skin with its mirror, its job its style's (feed opens on the bite and closes; arm swims and holds; feel sways), one rig a body in
-play. The creator holds the body at rest unless it swims or acts. In play the arms' roots ride the breath (low-passed, so the jet does not fold
-them). **Ask:** whether appendages read well round a mouth; their sizes at drop; moving the roster's mouths onto them, one species at a time.
 
 ## Open
 

@@ -220,9 +220,9 @@ function crtLOf(id) { // a species' girth, its lengths' scale
   return CRT_CFG.L.get(id);
 }
 // a part's shape: its style and the numbers that are not a size or a place (two shapes alike are one variant: a size is the wheel's)
-function crtShape(p) {
+function crtShape(p) { // v11.260: an appendage's aim is its place, as x, y, z are (the roster's petal pairs, three a finback, one variant)
   const q = PARTS[p.kind].params, shape = {style: p.style || PARTS[p.kind].styles[0]};
-  for (const key of Object.keys(p).sort()) if (key !== 'kind' && key !== 'style' && key !== 'x' && key !== 'y' && key !== 'z' && !(q[key] && (q[key].k === 'len' || q[key].k === 'z'))) shape[key] = p[key];
+  for (const key of Object.keys(p).sort()) if (key !== 'kind' && key !== 'style' && key !== 'x' && key !== 'y' && key !== 'z' && !(p.kind === 'limb' && (key === 'yaw' || key === 'pitch')) && !(q[key] && (q[key].k === 'len' || q[key].k === 'z'))) shape[key] = p[key];
   return JSON.stringify(shape);
 }
 // the variants of a kind on a core: one for each shape the clade's species wear — named for all who wear it, `k` its place in the first's parts —
@@ -318,7 +318,7 @@ function crtLimbStrip() {
   if (!L) return '';
   const p = L.p, on = (k, b) => crtBtn(k, b[0], b[1]).replace('data-crt="' + k + '"', 'data-lh="' + k + '"');
   return '<div id="crt-limb">' + on('segm', ['fewer segments']) + on('segp', ['more segments']) + '<span class="gap"></span>' + on('twl', ['twist']) + on('twr', ['twist']) + on('curve', ['curved or straight', Math.abs(p.curl) > 1e-3]) + '<span class="gap"></span>' +
-    on('mir', ['a mirrored pair', p.mirror && !(p.ring >= 2)]) + on('ringm', ['a smaller ring (' + (p.ring >= 2 ? p.ring : 'none') + ')']) + on('ringp', ['a larger ring', p.ring >= 2]) + ((p.ring >= 2 || p.mirror) ? '<span class="gap"></span>' + on('split', ['each copy a piece of its own']) : '') + '</div>';
+    on('mir', ['a mirrored pair', p.mirror && !(p.ring >= 2)]) + on('ringm', ['a smaller ring (' + (p.ring >= 2 ? p.ring : 'none') + ')']) + on('ringp', ['a larger ring', p.ring >= 2]) + ((p.ring >= 2 || p.mirror) ? '<span class="gap"></span>' + on('split', [p.ring >= 2 ? 'the ring as pieces: mirrored pairs where it is its own mirror' : 'each copy a piece of its own']) : '') + '</div>';
 }
 function crtLimbPlace() {
   const el = crtEl.querySelector && /** @type {HTMLElement|null} */ (crtEl.querySelector('#crt-limb')), L = el && labLimbSel();

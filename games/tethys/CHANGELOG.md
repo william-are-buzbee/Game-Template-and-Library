@@ -13030,3 +13030,31 @@ Not measured: the GPU's own time (nothing drawn changed).
 
 **Unseen, ask in this order:**
 1. Nothing to look at: the game should play and look exactly as v11.258. The creatures' frame should be a little lighter at the forest.
+
+## v11.260 — the petals as mirrored pairs (30 Nov 2026)
+
+Asked after v11.257 whether the roster should keep its petals as rings or wear them split. The person (30 Nov 2026): *"I think separate appendages
+is the right call, but still inverted on each side (aka 2 when you drag and drop them)."* The ringmouths' arm rings and beaks are next (*"After the
+separate appendages part, yeah"*). CREATOR.md Sixteenth round.
+
+**The roster's petals** (creatures_spec.js: fin, ridge, hoop, abyssal, grazer, darter and the glim, needle, basker, crusher, eel, stone, the
+slowbloods' blank): each ring of n petals is n/2 `petal` appendages, each `mirror: true` and `bloom: true` (opening about the ring's centre at `ringY`,
+as the ring did), written by a script from the ring's line. A pair is two exact mirrors, so the ring must be its own mirror; every ring was laid from
+0.5 rad off the top, which no even ring is, so each is turned to the nearest angle that is: six petals 1.35°, eight −6.15°, four (the darter, the
+glim, the needle) 16.35° — a + leaning to one side became an ×. Nothing else moved.
+
+**The split** (lab.js `labLimbAct('split')`; creator.js its tooltip): a ring that is its own mirror — every copy off the midline has one across it,
+the same but for the side, the twist with it — splits into its pairs, the left one of each kept (one on the midline stays single); any other ring
+into single pieces, as before. A pair still splits into two singles.
+
+**One variant a shape** (creator.js `crtShape`): an appendage's aim is its place, as x, y, z are, so a body's pairs are one variant in the tab, not
+one each (40 tiles otherwise).
+
+**Tests:** `test/creator.js`: each of the twelve, its pairs every chain point within 10 µm of the ring their first piece makes, and that ring turned
+back within 10 µm of the petals' ring it was (two steps: the body's sway yaws the mouth, and a turn about the axis does not commute with it), at rest,
+cocked, biting, both and on the player's bite; the turn at most half a gap; the same grip, edge, gape, mass, speed, turn, accel and filter. The split:
+the finback's petals made a ring of six again split into three pairs, the same ring twisted 15° into six singles, a palp pair into two — every point
+where the whole's was, at rest and biting; undone. The full suite, `node test/types.js`, `node test/lint.js`.
+
+**Seen:** the darter's, the finback's and the hoop's mouths head on (the creator's flat pictures): each left-right symmetric, the darter's four an ×.
+The creator on a finback: a pair picked shows its strip with the mirror lit; the appendage tab 11 variants.
