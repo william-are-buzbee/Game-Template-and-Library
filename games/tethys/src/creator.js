@@ -123,6 +123,9 @@ const CRT_SVG = {
   ringm: '<circle cx="12" cy="12" r="7" stroke-dasharray="3 3"/><path d="M9 12h6"/>',
   ringp: '<circle cx="12" cy="12" r="7" stroke-dasharray="3 3"/><path d="M9 12h6M12 9v6"/>',
   dup: '<path d="M12 5v14M5 12h14"/>',
+  beat: '<path d="M3 12c3-6 6 6 9 0s6 6 9 0"/>',
+  tipm: '<path d="M5 7h14l-5 10h-4z"/>',
+  tipp: '<path d="M8 7h8l3 10H5z"/>',
   del: '<path d="M5 12h14"/>',
   split: '<circle cx="12" cy="12" r="2"/><path d="M12 5V3M12 21v-2M5 12H3M21 12h-2M7 7 5.5 5.5M17 17l1.5 1.5M17 7l1.5-1.5M7 17l-1.5 1.5"/>'
 };
@@ -134,9 +137,9 @@ function crtBtn(act, tip, on) {return '<button data-crt="' + act + '" title="' +
 // each shape the clade's species wear, sizes aside, then each style none wears), dragged onto the body to add one, or clicked to give the part
 // picked on the body that shape (a click on a part picks it and opens its tab; v11.253's list beside the column is gone into this).
 const CRT_STD = {
-  ringmouths: {eyes: 'collar', mouth: 'beak', arms: 'jet', limb: 'feeder', shell: 'coil', ridge: 'gladius', skirt: 'trio', head: 'turret'},
-  slowbloods: {eyes: 'ring', mouth: 'tentacles', limb: 'petal', chevrons: 'rows', spines: 'row', barbels: 'cone', plates: 'rows', fins: 'trio', tail: 'lathe'},
-  hingeshells: {eyes: 'stalks', mouth: 'plates', limb: 'mandible', spines: 'thorns', comb: 'rake', tailplate: 'spine', legs: 'walk', keel: 'ventral', valves: 'placed', flaps: 'sides', weapon: 'claws'},
+  ringmouths: {eyes: 'collar', mouth: 'beak', arms: 'jet', limb: 'feeder', fin: 'fold', shell: 'coil', ridge: 'gladius', skirt: 'trio', head: 'turret'},
+  slowbloods: {eyes: 'ring', mouth: 'tentacles', limb: 'petal', fin: 'ray', chevrons: 'rows', spines: 'row', barbels: 'cone', plates: 'rows', fins: 'trio', tail: 'lathe'},
+  hingeshells: {eyes: 'stalks', mouth: 'plates', limb: 'mandible', fin: 'blade', spines: 'thorns', comb: 'rake', tailplate: 'spine', legs: 'walk', keel: 'ventral', valves: 'placed', flaps: 'sides', weapon: 'claws'},
   drifters: {arms: 'hang'}
 };
 // A part the clade has but this core carries itself (the eel's chain is its own tail and its own dorsal fin): the tab is there all the same,
@@ -232,7 +235,7 @@ function crtLOf(id) { // a species' girth, its lengths' scale
 // a part's shape: its style and the numbers that are not a size or a place (two shapes alike are one variant: a size is the wheel's)
 function crtShape(p) { // v11.260: an appendage's aim is its place, as x, y, z are (the roster's petal pairs, three a finback, one variant)
   const q = PARTS[p.kind].params, shape = {style: p.style || PARTS[p.kind].styles[0]};
-  for (const key of Object.keys(p).sort()) if (key !== 'kind' && key !== 'style' && key !== 'x' && key !== 'y' && key !== 'z' && !(p.kind === 'limb' && (key === 'yaw' || key === 'pitch')) && !(q[key] && (q[key].k === 'len' || q[key].k === 'z'))) shape[key] = p[key];
+  for (const key of Object.keys(p).sort()) if (key !== 'kind' && key !== 'style' && key !== 'x' && key !== 'y' && key !== 'z' && !((p.kind === 'limb' || p.kind === 'fin') && (key === 'yaw' || key === 'pitch')) && !(q[key] && (q[key].k === 'len' || q[key].k === 'z'))) shape[key] = p[key];
   return JSON.stringify(shape);
 }
 // the variants of a kind on a core: one for each shape the clade's species wear — named for all who wear it, `k` its place in the first's parts —
@@ -329,6 +332,7 @@ function crtLimbStrip() {
   const L = typeof labLimbSel === 'function' ? labLimbSel() : null;
   if (!L) return '';
   const p = L.p, on = (k, b) => crtBtn(k, b[0], b[1]).replace('data-crt="' + k + '"', 'data-lh="' + k + '"');
+  if (L.fin) return '<div id="crt-limb">' + on('twl', ['twist']) + on('twr', ['twist']) + '<span class="gap"></span>' + on('tipm', ['a narrower tip']) + on('tipp', ['a broader tip']) + '<span class="gap"></span>' + on('mir', ['a mirrored pair', p.mirror]) + on('beat', ['it beats (or holds still)', p.beat > 1e-4]) + '</div>'; // a fin (v11.263)
   if (L.arm) return '<div id="crt-limb">' + on('segm', ['fewer segments']) + on('segp', ['more segments']) + '<span class="gap"></span>' + on('curve', ['curved or straight', Math.abs(p.curl) > 1e-3]) + '<span class="gap"></span>' + on('mir', ['a mirrored pair', p.mirror]) + on('dup', ['another arm beside it']) + on('del', ['this arm off the ring (delete)']) + '</div>'; // an arm of a ring (v11.261)
   return '<div id="crt-limb">' + on('segm', ['fewer segments']) + on('segp', ['more segments']) + '<span class="gap"></span>' + on('twl', ['twist']) + on('twr', ['twist']) + on('curve', ['curved or straight', Math.abs(p.curl) > 1e-3]) + '<span class="gap"></span>' +
     on('mir', ['a mirrored pair', p.mirror && !(p.ring >= 2)]) + on('ringm', ['a smaller ring (' + (p.ring >= 2 ? p.ring : 'none') + ')']) + on('ringp', ['a larger ring', p.ring >= 2]) + ((p.ring >= 2 || p.mirror) ? '<span class="gap"></span>' + on('split', [p.ring >= 2 ? 'the ring as pieces: mirrored pairs where it is its own mirror' : 'each copy a piece of its own']) : '') + '</div>';
@@ -384,11 +388,12 @@ function crtDrop(e) {
     const pv = lab.v.parts[i], p = lab.spec.parts[i], K = pv ? labPlaceKeys(pv) : {z: [], y: []}, dz = K.z.length && typeof pv[K.z[0]] === 'number' ? at.z - pv[K.z[0]] : 0, dy = K.y.length && typeof pv[K.y[0]] === 'number' ? at.y - pv[K.y[0]] : 0;
     for (const k of K.z) if (typeof pv[k] === 'number') p[k] = +(pv[k] + dz).toFixed(4);
     for (const k of K.y) if (typeof pv[k] === 'number') p[k] = +(pv[k] + dy).toFixed(4);
-    if (pv.kind === 'limb') { // an appendage goes where it was let go, on the mesh (v11.256), aimed off the skin there and leaned by its style
+    if (pv.kind === 'limb' || pv.kind === 'fin') { // an appendage (or a fin, v11.263) goes where it was let go, on the mesh (v11.256), aimed off the skin there and leaned by its style (a fin a quarter back)
       const sk = labSkinHit(e);
+      if (sk && pv.kind === 'fin') labFinMid(sk);
       if (sk) {
         p.x = +sk.p.x.toFixed(4); p.y = +sk.p.y.toFixed(4); p.z = +sk.p.z.toFixed(4);
-        if (sk.n) Object.assign(p, labAimFrom(sk.n.normalize(), pv.fw));
+        if (sk.n) Object.assign(p, labAimFrom(sk.n.normalize(), pv.kind === 'fin' ? -0.25 : pv.fw));
       } else p.x = +at.x.toFixed(4);
     }
   }

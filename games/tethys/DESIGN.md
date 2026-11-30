@@ -2052,6 +2052,10 @@ over V. A swimmer's turn on each axis is × exp(−`finTurn` 0.1 × margin) with
 geometric mean), with each propulsor's own factor refit (`modeTurn`: jet 1.364, paddles 0.933, tail 1.496). A sinker's `liftV`: the speed at which its
 flat fins (ny², held at `liftA` 0.2 rad) carry its weight in water. The roster's speeds held within ±10% (`speed` 3.15 → 3.16); seven turns moved more,
 the old fins' bonus (1 + 0.15 × h × len × 3, in metres whatever the body) gone (CHANGELOG v11.262).
+**The placeable fin (v11.263, `PARTS.fin`):** a plate on the skin — root (x, y, z), span along the aim (yaw, pitch), chord turned about the span by
+twist (`finFrame`), outline span, chord, tip, sweep, thickness th (a share of the body's length), mirrored off the midline; still it is merged into
+the body, beating (`beat`) a mesh of its own flapping about its root, with a tail lobe's thrust for its area (lobeT × amp × √beat) and induced drag.
+Its one plate goes through finForces as every fin's.
 top speed = `speed` 3.15 × `mode` (tail 1, paddles 1, jet 0.95, bell 0.4, sail 0.25) × (thrust/drag)^`tdExp` 0.35 ×
 (L/2)^`lenExp` 0.4 × the ceiling `(1+(L/ceilL)^ceilN)^(-lenExp/ceilN)` (`ceilL` 60 m, `ceilN` 4: neutral under 30 m, flat past 60 — a burst's
 anaerobic store against the time to reach speed) × `chamber` 0.8; a jet's thrust is `jet` × volume^(2/3) (the pulse rate falls as 1/length); a

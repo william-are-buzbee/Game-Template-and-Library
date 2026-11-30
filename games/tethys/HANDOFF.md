@@ -4,6 +4,11 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.263 (30 Nov 2026): a fin you place** (creatures_spec.js `PARTS.fin`, `finFrame`; lab.js `labFinSel`; creator.js; test/fins.js, test/creator.js;
+CREATOR.md Nineteenth round). The person, on v11.262: *"it felt right"*. A `fin` for every swimming clade: dropped on the skin (one on the midline, a
+pair off it), aimed, twisted, its span, chord, tip and sweep by handles and strip, still or beating — and what it does is its plate's: drag, steadying
+by its place, lift. **Next:** v11.264, the two axes and lift in play. **Ask:** how placing a fin feels; whether the bars should show left–right and up–down.
+
 **v11.262 (30 Nov 2026): fins as plates** (creatures_spec.js `finPlate`, `finForces`, derive, `DERIVE_K` finCf … modeTurn; test/fins.js; CREATOR.md
 Eighteenth round). The person: fins placed anywhere should *"actually affect the physics of movement without being arbitrary"*; answered: convert all,
 split the turn, lift, all three clades. Every fin is a plate; drag, steadiness on each axis (against the body's Munk moment) and lift come from its size,
@@ -26,10 +31,6 @@ The census's `creatures` 11 shapes were not keys: spawn's literal of 172 keys is
 spawn's feedback vector) kept a map each, read by every frame's loop. A class's constructor now makes a creature (one map from the first, all fields in the
 object), and the rows are remade as one literal. Census: creatures 1, spawn rows 1; the simulation the same to the bit. **Open:** `flora entries` 47;
 `their st` 2 (a `0` that later holds decimals: fine under four). **Ask:** nothing.
-
-**v11.258 (30 Nov 2026): every chain one shape** (physics.js `makeChain`; test/live.js, test/creator.js). The chains were 5 hidden classes at
-the forest (keys added after `makeChain` by armRing and the appendage, makeRig, the mouth, simChain's `rw`, autotomy): every key is now in its literal
-with a neutral default, the builders assign, and the census's `chains` row reads 1. The simulation the same to the bit. **Ask:** nothing.
 
 ## Open
 

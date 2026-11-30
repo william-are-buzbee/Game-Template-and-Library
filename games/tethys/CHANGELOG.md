@@ -13169,3 +13169,28 @@ jet kick (derive's share of its top speed) 10 → 10.3, its speed 8.1 → 8.4 wi
 1. The soft-arm (the player): it turns 17% slower — its skirt's lobes now steady it. Does it feel sluggish?
 2. The basker turns at half its old rate; the grazer and the eel a third faster. Do they read right?
 3. Next: the placeable fin (v11.263), then the two axes and lift in play (v11.264).
+
+## v11.263 — a fin you place (30 Nov 2026)
+
+The person (30 Nov 2026), on v11.262: *"i tried 242 and it felt right"*, and *"go ahead with the fins"*. CREATOR.md Nineteenth round.
+
+**The part** (creatures_spec.js `PARTS.fin`; `FIN_STYLE`, `finDef`, `finFrame`): `fin`, a style for each swimming clade — the slowbloods' `ray` (tip
+0.45 of the root, swept 30°), the ringmouths' `fold` (0.85, 8°), the hingeshells' `blade` (0.7, 18°). A flat plate (a double-sided quad): its root
+(x, y, z) on the skin; its span out along the aim (yaw, pitch, an appendage's); its chord back along the stream, square to the span, turned about it by
+`twist`; `span`, `chord`, `tip`, `sweep` (degrees), `th` (a share of the body's length: the bands for a length scale with it); a mirrored pair off the
+midline. Still, it is merged into the body (no draw of its own); beating (`beat`, rad), it is a mesh of its own flapping about its root's chord on the
+body's beat, its mirror the mirror image. Its plate goes through `finForces`: drag by its facing, steadying by its place, lift lying flat; beating, a
+tail lobe's thrust for its area (`lobeT` × beat × √(the beat's rates)) and the lobes' induced drag; its mass its plate's volume.
+
+**In the creator** (lab.js `labFinSel`, `labFinMid`, the handles' and the strip's fin branches, `LAB_SIZE.fin`; creator.js `CRT_STD`, the fin's strip,
+the drop): the fin tab; dropped on the skin under the hand, aimed out of it and swept a quarter back (`labAimFrom` with −0.25); let go within 6% of
+the body's radius of the midline it is on it, one fin, upright (`labFinMid`) — a pair there was two fins millimetres apart. Dragged, it slides over the
+skin. Handles: the tip (drag: aim and span; wheel: span), the middle (drag: sweep; wheel: chord). The strip: twist ±15°, a narrower or broader tip,
+the mirrored pair, beating or still (new icons `beat`, `tipm`, `tipp`). `crtShape`: a fin's aim is its place, as an appendage's.
+
+**Tests:** `test/fins.js` — on the finback, a dorsal behind the middle slows its yaw and leaves its pitch, ahead of the middle quickens its yaw, a flat
+pair lowers its liftV, beating it swims faster; `test/creator.js` — on a finback, a soft-arm and a sickle, a fin picked: its strip (no word), the twist,
+the mirror, the beat, the tip, the wheel on its tip (span) and its middle (chord), all undone to the spec. The full suite, types, lint.
+
+**Seen** (the creator, headless Chromium): a fin dropped on the finback's back — on the midline, one fin upright and swept back (yaw 180°, pitch 65°);
+the bars moved (turn 3.27 → 3.25, its yaw 3.23); its tip dragged up, the fin taller (span 0.79). Its colour is the coat's `fin` (dark on the finback).
