@@ -13110,3 +13110,49 @@ built and posed, the pictures at the three places the same pixel for pixel.**
 1. A soft-arm in the creator: click an arm, drag its tip round the ring and out, drag a segment to bend it — its twin should follow mirrored.
 2. Drag the arms tab's first tile (one arm pair) onto the body: it goes on the ring where it is let go.
 3. Pieces of the ring rather than appendages, for the ringmouths: right? And the beak as pieces — wanted?
+
+## v11.262 — fins as plates (30 Nov 2026)
+
+The person (30 Nov 2026): *"I want to be able to place fins on top, on the side, etc. and have it actually affect the physics of movement without
+being arbitrary."* Answered: convert every fin, split the turn into yaw and pitch, lift, all three clades (CREATOR.md Eighteenth round). This version
+is the model; the placeable fin is v11.263, the two axes and lift in play v11.264. The person also: *"No change for the ring yet or anything."*
+
+**A fin is a plate** (creatures_spec.js `finPlate`): a box under its chain of transforms (the part's place and turn, then its group's) is a plate —
+the thinnest side its normal, the in-plane side more across the flow its span, the other two its area, its middle and thickness. Every fin the parts
+draw now hands derive its plates (only there: `ctx.fp`, never in play): the slowbloods' fin trio, the ringmouths' skirt lobes and gladius ridge, the
+hingeshells' keel, every flap of a paddle row (`flapRowFins`), the tail plates and the fan and the abdomen's fan, the tail's lobes (`tailTrioFins`)
+and the chain body's dorsal and lobes.
+
+**One rule** (`finForces`, `DERIVE_K` finCf, finEdge, finCn, liftA, finTurn, finLo, finHi, modeTurn): a plate's drag is friction on both sides
+(0.005 × S), its edge (0.1 × t × b) and its facing (1.17 × S × |nz|³: turned across the stream it brakes); an `own` plate's drag is its part's (the
+tail's lobes keep `lobeF` and `lobeI`, the paddle rows their frontal `area`). As a low wing on the body (aspect 2b²/S) its lift slope is Helmbold's
+2πA/(2 + √(A² + 4)); about the body's middle (its volume's centroid) it steadies by CLα S n² (zc − z), nx² on yaw and ny² on pitch — behind the middle
+it turns the body back into the flow, ahead of it away — against the body's own Munk moment, 2V(k2 − k1) by Lamb's added-mass coefficients for its
+length over its width (`LAMB_K`, `lambK`; the length runs over the whole body, a cone shell with it). The margins (`yawM`, `pitchM`) are that over V. A
+swimmer's turn on each axis is × exp(−0.1 × margin), within 0.6 and 1.4 (`turnYaw`, `turnPitch`; `turn` their geometric mean, which play reads until
+v11.264); a walker's and a drifter's are as before. A sinker's `liftV` is the speed at which its flat fins (ny², held at 0.2 rad) carry its weight in
+water (999: none; 0: it does not sink). The plates' drag goes on the body's (`drag` = area × cd + the fins').
+
+**The hand numbers gone:** the keel's streamline 0.85 and turn −0.2, the upright paddles' streamline 0.9, the fin trio's turn h × len × 3 and area
+h × len × 0.1, the skirt's turn 0.4 and area, the paddles' turn 0.5, the tail plates' 0.6 (a fan) and 0.3, the abdomen's 0.3. The fin trio's turn was
+in metres whatever the body — the basker's fins gave it ×2.35, the grazer's ×1.13.
+
+**The refit:** `speed` 3.15 → 3.16 (the swimmers' geometric mean); each propulsor's own turn (`modeTurn`) refit so its roster keeps its geometric mean:
+the jet 1.5 → 1.364, the paddles 0.7 → 0.933, a tail 1 → 1.496. **Every speed within ±10%** (the sickle ×0.94, the eel ×0.95, the soft-arm ×1.04, the
+veil ×1.05). **Seven turns moved more:**
+
+| species | turn before | after | | why |
+|---|---|---|---|---|
+| basker | 2.68 | 1.50 | ×0.56 | its big fins' hand bonus (×2.35) gone; its fins steady it |
+| soft-arm | 5.13 | 4.27 | ×0.83 | the skirt's lobes behind the middle steady it (margin +0.35); the jet's factor refit |
+| veil | 1.17 | 1.01 | ×0.86 | its skirt likewise |
+| plumb | 0.67 | 0.74 | ×1.10 | finless and long: unstable (margin −1.83) |
+| flicker | 6.59 | 8.00 | ×1.21 | unstable in yaw; at the ceiling (8 rad/s) |
+| grazer | 2.35 | 3.09 | ×1.31 | small fins: the least steady slowblood (margin +0.15), and the tail's factor refit |
+| eel | 2.41 | 3.18 | ×1.32 | its dorsal steadies yaw more than pitch; the tail's factor refit |
+
+**Tests:** `test/fins.js` (new, in `--test`): a box is the plate it is; the rule — an upright fin behind the middle steadies yaw alone, ahead of it
+unsteadies; a flat one steadies pitch and lifts; at 45° half of each; square to the stream it drags more than five times as much; a long span steadies
+more for its area; an own plate is not dragged; a finless body is unstable, Lamb's numbers; the finback without its fins less steady, quicker, needing
+more speed to hold itself up; every species' fin numbers finite, its turn between its yaw and its pitch; no fin part with a hand turn or streamline.
+The full suite, `node test/types.js`, `node test/lint.js`.

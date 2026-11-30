@@ -2042,7 +2042,17 @@ believable band and an extreme band, cost, whether it is paired — and `GRAMMAR
 `derive(spec)` is the calculator: mass from volume × the clade's density, drag from the frontal area, thrust from the propulsors
 (fins undulate, a mantle jets, legs crawl, a coil is slow), and **since v11.71 it is the one source of every animal's speed, accel and turn**
 (the person, 21 Sep 2026: "a universal logic of how fast an animal moves based on its size and mass and such"). `DERIVE_K` names every term
-with its reason: top speed = `speed` 3.15 × `mode` (tail 1, paddles 1, jet 0.95, bell 0.4, sail 0.25) × (thrust/drag)^`tdExp` 0.35 ×
+with its reason: **Fins as plates (v11.262, CREATOR.md Eighteenth round; `finPlate`, `finForces`):** every fin a part draws is a thin plate (its box's
+thinnest side the normal, the side across the flow its span), and one rule says what it does — no part's turn or streamline by hand. Each plate:
+friction on both sides `finCf` 0.005 × S, its edge `finEdge` 0.1 × t × b, and `finCn` 1.17 × S × |nz|³ turned across the stream (an `own` plate's
+drag is its part's: the tail's lobes, the paddle rows); a low wing on the body (aspect 2b²/S), lift slope 2πA/(2 + √(A² + 4)) (Helmbold). About the
+body's middle (its volume's centroid) a fin's steadying is CLα S n² (zc − z) — nx² on yaw, ny² on pitch: behind the middle it steadies, ahead it
+unsteadies — against the body's own Munk moment 2V(k2 − k1) (Lamb's coefficients by the length over the width, `LAMB_K`): the margins `yawM`, `pitchM`
+over V. A swimmer's turn on each axis is × exp(−`finTurn` 0.1 × margin) within [`finLo` 0.6, `finHi` 1.4] (`turnYaw`, `turnPitch`; `turn` their
+geometric mean), with each propulsor's own factor refit (`modeTurn`: jet 1.364, paddles 0.933, tail 1.496). A sinker's `liftV`: the speed at which its
+flat fins (ny², held at `liftA` 0.2 rad) carry its weight in water. The roster's speeds held within ±10% (`speed` 3.15 → 3.16); seven turns moved more,
+the old fins' bonus (1 + 0.15 × h × len × 3, in metres whatever the body) gone (CHANGELOG v11.262).
+top speed = `speed` 3.15 × `mode` (tail 1, paddles 1, jet 0.95, bell 0.4, sail 0.25) × (thrust/drag)^`tdExp` 0.35 ×
 (L/2)^`lenExp` 0.4 × the ceiling `(1+(L/ceilL)^ceilN)^(-lenExp/ceilN)` (`ceilL` 60 m, `ceilN` 4: neutral under 30 m, flat past 60 — a burst's
 anaerobic store against the time to reach speed) × `chamber` 0.8; a jet's thrust is `jet` × volume^(2/3) (the pulse rate falls as 1/length); a
 walker's speed is Froude's, `walk` × sqrt(g × leg), the leg's length off the `legs` part; a `tail` part's lobes (v11.73) give thrust `lobeT` 4.3
