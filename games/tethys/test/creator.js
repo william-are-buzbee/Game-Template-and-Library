@@ -9,7 +9,7 @@ const fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..');
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
-js+='\nglobal.__cr={lab,labEnter,labLeave,labLoad,labBuild,labUndo,labRedo,labUndoPush,labStyles,crtEl,crtRender,CRT,CRT_STD,CRT_CFG,crtConfigs,crtUsable,crtCfgApply,crtAddCfg,crtSelect,crtShape,labPlaceKeys,labPartMove,LAB_SP,paramsFor,labNoonH,labClock,LAB_STAGE,SOLAR_H0,DAY_H,getClock:()=>clockH,setClock:h=>{clockH=h;},crtKinds,crtSpecOf,stylesFor,validate,compile,derive,limbRoot,LIMB_JOB,DEG,labLimbSel,labLimbAct,labLimbWheel,labLimbWs,labAimFrom,labAimVec,PROFILE,SPECS,SPEC_BLANK,PARTS,spineOf,spineSize,setMode:m=>{mode=m;},makeChain};';
+js+='\nglobal.__cr={lab,labEnter,labLeave,labLoad,labBuild,labUndo,labRedo,labUndoPush,labStyles,crtEl,crtRender,CRT,CRT_STD,CRT_CFG,crtConfigs,crtUsable,crtCfgApply,crtAddCfg,crtSelect,crtShape,labPlaceKeys,labPartMove,LAB_SP,paramsFor,labNoonH,labClock,LAB_STAGE,SOLAR_H0,DAY_H,getClock:()=>clockH,setClock:h=>{clockH=h;},crtKinds,crtSpecOf,stylesFor,validate,compile,derive,limbRoot,LIMB_JOB,DEG,labLimbSel,labLimbAct,labLimbWheel,labLimbWs,labAimFrom,labAimVec,PROFILE,SPECS,SPEC_BLANK,PARTS,spineOf,spineSize,setMode:m=>{mode=m;},makeChain,simSeed,labArmsEach,labArmsMap,labArmMove,labArmAt,armsPlan,PLANS,crtArmAdd};';
 const tmp=path.join(require('os').tmpdir(),'tethys_creator_'+process.pid+'.js');
 fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
 process.env.PICK='0';
@@ -59,7 +59,7 @@ let cfgN=0,cfgTaken=0,cfgAdded=0;
 for(const id of ['soft','ortho','fin','sickle','scuttle','jelly']){X.labLoad(X.SPECS[id]);const v=X.lab.v;
   v.parts.forEach((p,i)=>{const all=X.crtConfigs(p.kind,v.clade,v.core.kind);if(!all.length){fail(id,p.kind,'no variants');return;}
     const ok=X.crtUsable(p.kind);if(!ok.length)fail(id,p.kind,'no variant builds on it');
-    X.crtSelect(i);if(X.CRT.tab!==p.kind)fail(id,p.kind,'picked, its tab is '+X.CRT.tab);const h=X.crtEl.innerHTML||'',vs=(h.split('<div id="crt-vars">')[1]||'').split('<div id="crt-top">')[0],n=(vs.match(/data-v="/g)||[]).length,t=(vs.match(/class="tile/g)||[]).length;
+    X.crtSelect(i);if(X.CRT.tab!==p.kind)fail(id,p.kind,'picked, its tab is '+X.CRT.tab);const h=X.crtEl.innerHTML||'',vs=(h.split('<div id="crt-vars">')[1]||'').split('<div id="crt-top">')[0],arm=(vs.match(/data-v="-1"/g)||[]).length,n=(vs.match(/data-v="/g)||[]).length-arm,t=(vs.match(/class="tile/g)||[]).length-arm;/* v11.261: the arm pair's tile is not a variant */
     if(n!==ok.length||t!==all.length)fail(id,p.kind,'the panel offers '+n+' of '+ok.length+', shows '+t+' of '+all.length);
     if(!all.some(c=>X.crtShape(c.p)===X.crtShape(X.lab.spec.parts[i])))fail(id,p.kind,'its own shape is not a variant');else if(vs.indexOf('class="tile on')<0)fail(id,p.kind,'the part\'s own variant is not lit');
     if(words(h))fail(id,p.kind,'words on the screen with a part picked: "'+words(h).slice(0,60)+'"');cfgN+=ok.length;
@@ -170,6 +170,37 @@ for(const id of ['fin','soft','sickle']){const sp=JSON.parse(JSON.stringify(X.SP
   handled++;X.crtSelect(-1);}
 {const n=new (require('./stub.js')&&global.THREE).Vector3(0.6,0.8,0),a=X.labAimFrom(n,0),d=X.labAimVec(a.yaw,a.pitch);if(Math.abs(d.x-0.6)>1e-3||Math.abs(d.y-0.8)>1e-3)fail('aim','straight out of the skin is not the normal: '+JSON.stringify(a));
   const b=X.labAimFrom(n,1),e=X.labAimVec(b.yaw,b.pitch);if(!(e.z>0.99))fail('aim','leaned all the way forward it does not point forward: '+JSON.stringify(b));}
+// the arms as pieces (v11.261, CREATOR.md Seventeenth round): every ringmouth whose ring carries `each` builds as its plan by name did, to the bit
+// (the same draws from SIMR); on the soft-arm, an arm picked: the strip (no word); more segments on it and its twin alone; its bend on, the twin its
+// mirror; the pair split into two arms and joined again; another beside it and taken off; the wheel on a segment and the tip; the tip turned round
+// the ring by the hand (its twin the other way); a ring of copies alike (the pall's) written out as pairs at its first edit; each an undo back
+let armsN=0;
+{const sig=b=>{const o=[];for(const r of b.rigs)for(const c of r.chains)o.push(Array.from(c.restL).join(),c.n,Array.from(c.rl).join(),Array.from(c.rr).join());b.g.traverse(m=>{if(m.geometry&&m.geometry.attributes&&m.geometry.attributes.position)o.push(Array.from(m.geometry.attributes.position.array).join());});return o.join('|');};
+  for(const id in X.SPECS){const sp=X.SPECS[id];if(!sp.parts.some(p=>p.kind==='arms'&&p.each))continue;const old=JSON.parse(JSON.stringify(sp));for(const p of old.parts)if(p.kind==='arms'&&p.each){p.plan=p.plan||'242';delete p.each;}
+    X.simSeed(7);const a=X.compile(X.validate(old).spec,1);X.simSeed(7);const b=X.compile(X.validate(JSON.parse(JSON.stringify(sp))).spec,1);
+    for(const t of [0.3,1.7])for(const st of [{},{jet:1}]){a.anim(t,0.5,st,a);b.anim(t,0.5,st,b);}
+    if(sig(a)!==sig(b))fail(id,'its arms as pieces do not build as its plan did');if(JSON.stringify(X.derive(X.validate(old).spec))!==JSON.stringify(X.derive(X.validate(JSON.parse(JSON.stringify(sp))).spec)))fail(id,'its arms as pieces derive another body');armsN++;}
+  if(armsN<10)fail('arms','only '+armsN+' rings are pieces');}
+for(const id of ['soft','pall']){X.labLoad(X.SPECS[id]);const ai=X.lab.spec.parts.findIndex(p=>p.kind==='arms'),spec0=JSON.stringify(X.lab.spec),pv=()=>X.lab.v.parts[ai],pp=()=>X.lab.spec.parts[ai],ch=()=>X.lab.b.built[ai].rig.chains;let undos=0;
+  X.crtSelect(ai,0);const L=X.labLimbSel();if(!L||!L.arm){fail(id,'an arm picked has no handles');continue;}
+  const h=X.crtEl.innerHTML||'';if(h.indexOf('data-lh="dup"')<0||h.indexOf('data-lh="twl"')>=0)fail(id,'the strip beside an arm is not the arm\'s');if(words(h))fail(id,'words with the arm\'s strip: "'+words(h).slice(0,60)+'"');
+  const n0=ch()[0].n,arms0=ch().length;
+  X.labLimbAct('segp');undos++;if(ch()[0].n!==n0+1||ch()[1].n!==n0+1||ch()[2].n!==n0)fail(id,'more segments: '+ch().map(c=>c.n).join());if(id==='pall'&&!(Array.isArray(pp().each)&&pp().each.length===arms0/2))fail(id,'the ring of copies is not written out as pairs: '+JSON.stringify(pp().each));
+  X.labLimbAct('curve');undos++;{const a=ch()[0].restL,b=ch()[1].restL;let w=0;for(let k=0;k<a.length;k+=3)w=Math.max(w,Math.abs(a[k]+b[k]),Math.abs(a[k+1]-b[k+1]),Math.abs(a[k+2]-b[k+2]));if(!(Math.abs(pp().each[0].curl)>0.1))fail(id,'the bend did not come on');if(w>1e-6)fail(id,'the bent twin is not the mirror ('+w.toExponential(1)+')');}
+  X.labLimbAct('mir');undos++;if(pp().each.length!==arms0/2+1||ch().length!==arms0)fail(id,'the pair split: '+pp().each.length+' entries, '+ch().length+' arms');
+  X.labLimbAct('mir');undos++;if(pp().each.length!==arms0/2||ch().length!==arms0)fail(id,'the pair joined: '+pp().each.length+' entries, '+ch().length+' arms');
+  X.labLimbAct('dup');undos++;if(ch().length!==arms0+2||pv().n!==arms0+2)fail(id,'another beside it: '+ch().length+' arms, n '+pv().n);
+  X.crtSelect(ai,0);X.labLimbAct('del');undos++;if(ch().length!==arms0||pv().n!==arms0)fail(id,'taken off: '+ch().length+' arms');
+  X.crtSelect(ai,1);{const L2=X.labLimbSel(),w0=L2.p.ws.slice();X.labUndoPush();undos++;X.labLimbWheel(0,1.5);X.labBuild();const L3=(X.crtSelect(ai,1),X.labLimbSel());if(!(Math.abs(L3.p.ws[0]-w0[0]*1.5)<1e-3)||L3.p.ws.slice(1).some((w,k)=>Math.abs(w-w0[k+1])>1e-9))fail(id,'the wheel on segment 0: '+JSON.stringify(w0)+' → '+JSON.stringify(L3.p.ws));
+    const l0=L3.p.len;X.labUndoPush();undos++;X.labLimbWheel(L3.c.n,1.2);X.labBuild();const L4=(X.crtSelect(ai,1),X.labLimbSel());if(Math.abs(L4.p.len-l0*1.2)>1e-3)fail(id,'the wheel on the tip: '+l0+' → '+L4.p.len);}
+  {X.crtSelect(ai,1);const L5=X.labLimbSel(),c=L5.c,R=c.restL,n=c.n,V=global.THREE.Vector3,root=new V(R[0],R[1],R[2]),tip=new V(R[n*3],R[n*3+1],R[n*3+2]),phi0=L5.arm.e.phi,s=L5.arm.s,q=0.2,h2=new V(tip.x*Math.cos(q)-tip.y*Math.sin(q),tip.x*Math.sin(q)+tip.y*Math.cos(q),tip.z);
+    X.labUndoPush();undos++;X.labArmMove({k:n,n:n,root:root,cl:tip.distanceTo(root),b:null,s0:0,len0:L5.p.len,arm:{i:ai,ci:1,e0:JSON.parse(JSON.stringify(L5.arm.e)),tip:tip,c:c}},h2);X.labBuild();
+    const e=X.lab.spec.parts[ai].each[L5.arm.j],want=phi0+s*(c.kind===1?-q:q);if(Math.abs(Math.atan2(Math.sin(e.phi-want),Math.cos(e.phi-want)))>2e-3)fail(id,'the tip turned 0.2 rad round the axis moves phi '+phi0+' → '+e.phi+', not '+want.toFixed(4));
+    if(Math.abs((e.sp||0)-(L5.arm.e.sp||0))>2e-3||Math.abs((e.len||1)-(L5.arm.e.len||1))>2e-3)fail(id,'turned round the ring the arm swung or grew: '+JSON.stringify(e));}
+  X.crtSelect(ai,-1);X.CRT.tab='arms';X.crtRender();if((X.crtEl.innerHTML||'').indexOf('data-v="-1"')<0)fail(id,'no arm pair in the arms tab');
+  X.crtArmAdd(null);undos++;if(ch().length!==arms0+2||X.CRT.arm!==arms0||!X.labLimbSel()||!X.labLimbSel().arm.e.mirror)fail(id,'one arm pair added: '+ch().length+' arms, picked '+X.CRT.arm);
+  for(let k=0;k<undos;k++)X.labUndo();if(JSON.stringify(X.lab.spec)!==spec0)fail(id,'undo does not walk back to the spec before the arm\'s edits');
+  armsN++;X.crtSelect(-1);}
 // the stage at noon (v11.253): in the lab from the menu, on the open stage, the hour drawn is the day's local noon; the clock itself runs on
 {const h0=1234.5;X.setClock(h0);X.labClock();const h=X.getClock(),loc=((h+X.SOLAR_H0)%X.DAY_H+X.DAY_H)%X.DAY_H;
   if(Math.abs(loc-X.DAY_H/2)>1e-9)fail('stage','the hour drawn is '+loc.toFixed(2)+', not noon');if(Math.abs(h-h0)>X.DAY_H/2+1e-9)fail('stage','noon is not the same day');}
@@ -181,6 +212,6 @@ for(const id of ['fin','soft','sickle']){const sp=JSON.parse(JSON.stringify(X.SP
   if(h.indexOf('class="budget')<0)fail('conception','no budget bar');if(h.indexOf('data-crt="close"')<0||h.indexOf('data-crt="done"')<0)fail('conception','no lay and decline');if(h.indexOf('data-crt="new"')>=0)fail('conception','a child cannot start from another species');
   X.lab.conceive=null;}
 X.labLeave();if(X.lab.player)fail('the creator left as the player\'s');
-console.log('creator: '+n+' bodies in the creator, '+tiles+' part tabs (one a part, the same through each clade, each standard dropped and built, all of them with nothing seen), the parts\' meshes on the body\'s (they breathe with it), '+cfgN+' variants offered and each part\'s last one taken and undone ('+cfgTaken+' parts), '+cfgAdded+' added and built, '+moved+' parts moved by their own place, '+limbs+' appendage bodies (every style, mirrored, on the midline, alone; play and lab), '+rebuilt+' of the roster\'s mouths as pieces, built back into their petals\' rings (to 10 µm at rest, cocked and biting; the same grip, edge, gape, mass, speed, turn and filter), '+handled+' appendages shaped by the strip and the wheel and undone, '+split+' copies split into pieces (as the whole, at rest and biting), the stage at noon, the icons, the coats and the name on each; undo and redo; the conception\'s bar');
+console.log('creator: '+n+' bodies in the creator, '+tiles+' part tabs (one a part, the same through each clade, each standard dropped and built, all of them with nothing seen), the parts\' meshes on the body\'s (they breathe with it), '+cfgN+' variants offered and each part\'s last one taken and undone ('+cfgTaken+' parts), '+cfgAdded+' added and built, '+moved+' parts moved by their own place, '+limbs+' appendage bodies (every style, mirrored, on the midline, alone; play and lab), '+rebuilt+' of the roster\'s mouths as pieces, built back into their petals\' rings (to 10 µm at rest, cocked and biting; the same grip, edge, gape, mass, speed, turn and filter), '+handled+' appendages shaped by the strip and the wheel and undone, '+split+' copies split into pieces (as the whole, at rest and biting), '+armsN+' arm rings as pieces (as their plans to the bit; the soft-arm\'s and the pall\'s arms shaped one by one, twins mirrored, undone), the stage at noon, the icons, the coats and the name on each; undo and redo; the conception\'s bar');
 if(bad.length){console.log('CREATOR FAILED '+bad.length+'\n  '+bad.slice(0,30).join('\n  '));process.exit(1);}
 console.log('OK');

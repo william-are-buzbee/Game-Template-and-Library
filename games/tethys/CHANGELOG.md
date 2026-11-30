@@ -13069,3 +13069,44 @@ are turned (1.35°–16.35°) and their chains come in another order. The pictur
 1. A finback in the creator: pick a petal — it and its mirror are one piece; drop a new petal and it comes as a pair.
 2. The darter's and the needle's four petals are an × now (they were a + leaning 28°): does it read right?
 3. Next: the ringmouths' arm rings and beaks as pieces.
+
+## v11.261 — the ringmouths' arms as pieces (30 Nov 2026)
+
+The person (30 Nov 2026), after v11.260: *"go ahead with the ringmouths."* CREATOR.md Seventeenth round, which also says why the arms are pieces of
+their ring and not appendages: the ring swims, walks, withdraws, grabs and holds, drops an arm and grows it back, all of it reading the ring whole.
+
+**The arms as entries** (creatures_spec.js `PARTS.arms` `each`, `armsPlan`): an entry an arm — `phi`, `len` and `w` (× the ring's), `sp`, and its own
+`segs`, `ws` (each segment's width, root first) and `curl`; `mirror` adds its twin at −phi. Given, it is the ring's plan (the named `plan` otherwise).
+parts.js `armRing` reads an entry's `segs`, `ws` and `curl` (a chain's new `curl` key, in `makeChain`'s literal: the shape rule); `ringPose` bends an arm
+with a curl by walking it (`ringCurl`: each segment turned curl × (k + ½)/n toward the ring's axis, or the floor on a flat ring), and keeps its closed
+forms for every arm without one — every species today.
+
+**The roster:** the ten rings with a named plan carry it written out as mirrored pairs (the soft-arm, arrow, coilshell, great, ortho, plumb, quill —
+the 2-4-2; the rasp's crawl, the lurker's fan, the watcher's raised four) and the ringmouths' blank. Each builds as before, to the bit.
+
+**The creator** (lab.js `labArmSel`, `labArmWrite`, `labArmAt`, `labArmMove`, `labArmAct`; creator.js `CRT.arm`, the arm's strip, `crtArmAdd`): a click
+on an arm picks it (the chain nearest where the ray met the ring). The appendage's handles work on it — the tip turns it round the ring, swings it out
+or in and sets its length; a segment bends it; the wheel a segment's width or the length — and its strip: segments, curved or straight, the mirrored
+pair (split into two arms or joined with the arm across), another arm beside it, this arm off (also Delete). The twin follows mirrored. The arms tab's
+first tile is one arm pair: dropped on the body, it goes on the ring at the angle it was let go (one arm on the midline). A ring of copies alike is
+written out as pairs at its first edit. Limits: 32 arms, 12 segments an arm, 160 a ring (rigSkin's buffer).
+
+**Tests:** `test/creator.js`: the ten rings and the blank built against their plans by name with the same seed — every chain point, link, radius and
+vertex the same, and `derive`'s every number; on the soft-arm and the pall, an arm picked — the strip is the arm's and has no word; more segments on
+it and its twin alone; the bend on, the twin its mirror to 1 µm; the pair split and joined; another beside it and taken off; the wheel on a segment
+and the tip; the tip turned 0.2 rad round the ring moves phi by 0.2 (the twin's the other way) and nothing else; the pall's ring written out as four
+pairs; one arm pair added and picked; every step undone back to the spec. The full suite, `node test/types.js`, `node test/lint.js`.
+
+**Seen** (the creator in headless Chromium, 1600×900): every arm of the soft-arm picked by a click at its middle but one, which another arm hides
+(the one in front is picked); the grasp arm's tip dragged up and out (phi −0.55 → −0.61, out 0.18, 1.35 → 1.31) and a segment dragged (a bend of
+1.12 rad), its twin following; one arm pair dropped low on the near side (phi −2.20, its twin at +2.20), picked with its handles.
+
+**What it cost** (`N=5 node test/perf.js` against main): nothing worse by more than 10%. The creatures' frame ×0.92 (p95 ×0.89; one more branch
+an arm a frame in `ringPose`, under the noise), in Chromium ×1.02; every kind's build ×1.01 (again ×0.97), a cell ×0.99–×1.02; what a frame asks of the
+GPU the same at every place, every count; renderFrame ×0.65–×0.87 (the column's noise). **The simulation the same to the bit, every body the same
+built and posed, the pictures at the three places the same pixel for pixel.**
+
+**Unseen, ask in this order:**
+1. A soft-arm in the creator: click an arm, drag its tip round the ring and out, drag a segment to bend it — its twin should follow mirrored.
+2. Drag the arms tab's first tile (one arm pair) onto the body: it goes on the ring where it is let go.
+3. Pieces of the ring rather than appendages, for the ringmouths: right? And the beak as pieces — wanted?
