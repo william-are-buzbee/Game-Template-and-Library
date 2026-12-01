@@ -4,6 +4,11 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.267 (1 Dec 2026): the painter** (creatures_spec.js `COAT_PIGMENTS`, `coatPigments`, `pigmentRgb`, `coatSlots`; creator.js `crtPaint`; test/creator.js;
+CREATOR.md Twenty-first round). Beside the coats: each colour slot painted by a pigment its clade can make or eat — melanin, carotenoid, ommochrome
+(ringmouths), its blood, structure, pale; a ringmouth's shell by the water's minerals — on a pad of the pigment's ramp and richness; or, free, any
+colour (cosmetic, unmarked). **Ask:** whether the pigments give enough room, and whether the free switch should say more than its rainbow.
+
 **v11.266 (1 Dec 2026): the stat sheet** (creator.js `crtStatRows`, `crtBars`; shell.html `#crt-stats`; test/creator.js; CREATOR.md Twenty-first round).
 The creator's bars as a card in the upper right, each labelled — speed, the two turns, acceleration, mass, length — its number on hover; none under the
 name. **Next:** v11.267, colour by pigment and a free switch. **Ask:** whether the card says enough, or too much.
@@ -22,12 +27,6 @@ creature's chase); a sinker's flat fins carry it at speed (its sink × 1 − (v/
 CREATOR.md Nineteenth round). The person, on v11.262: *"it felt right"*. A `fin` for every swimming clade: dropped on the skin (one on the midline, a
 pair off it), aimed, twisted, its span, chord, tip and sweep by handles and strip, still or beating — and what it does is its plate's: drag, steadying
 by its place, lift. **Next:** v11.264, the two axes and lift in play. **Ask:** how placing a fin feels; whether the bars should show left–right and up–down.
-
-**v11.262 (30 Nov 2026): fins as plates** (creatures_spec.js `finPlate`, `finForces`, derive, `DERIVE_K` finCf … modeTurn; test/fins.js; CREATOR.md
-Eighteenth round). The person: fins placed anywhere should *"actually affect the physics of movement without being arbitrary"*; answered: convert all,
-split the turn, lift, all three clades. Every fin is a plate; drag, steadiness on each axis (against the body's Munk moment) and lift come from its size,
-place and facing; the hand numbers are gone. Speeds within ±10%; seven turns moved more (basker ×0.56, soft-arm ×0.83, veil ×0.86, plumb ×1.10, flicker
-×1.21, grazer ×1.31, eel ×1.32). **Next:** the placeable fin (v11.263), the two axes and lift in play (v11.264). **Ask:** how the seven feel.
 
 ## Open
 
