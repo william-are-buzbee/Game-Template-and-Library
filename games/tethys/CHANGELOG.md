@@ -13244,3 +13244,40 @@ simulation moved, by design**: the hingeshells and the eel turn each axis at its
 2. The finback: swimming level it no longer sinks; stopped, it settles as before.
 3. The creator's split bar: whether two half bars read as left–right and up–down.
 4. Whether the world's sinkers should sink too (only the player drifts with its buoyancy).
+
+## v11.265 — arms round the mouth, bundles, a sticky pick (1 Dec 2026)
+
+The person (1 Dec 2026), on v11.264: *"Makes a huge difference, I love it"*; then the mouth's pieces as *"just a convenience as opposed to a bundle
+you must move together. Perhaps shift allows you to click and bundle items and move them together"*, and *"When you rotate however, it immediately
+loses and you have to re-click. It should be more sticky."* Asked, an arm dragged goes **round its mouth**. CREATOR.md Twenty-first round (with the
+answers for v11.266 and v11.267).
+
+**An arm by itself** (lab.js `labArmAng`, `labArmDrag`; the mousedown's part branch, `LAB_SP.drag.arm`): an arm of a ring taken up (`labArmAt`
+under the hand) is dragged on its own — the hand's angle round the ring's axis on the plane of its root, its entry's phi turned by as much (its
+twin mirrored), and it stays the arm picked. A ring is never pulled off the body this way.
+
+**Bundles** (creator.js `CRT.multi`, `crtBundle`, `crtMultiOk`; lab.js `labBundleTake`, `labBundleMove`, `labBundleSet`, `labSkinPolar`,
+`labHi`/`LAB_LIT`): shift-click puts an appendage, a fin or an arm into the bundle or takes it out (the one already picked joins first; one alone is
+a pick, not a bundle); the bundle's parts are lit. A drag of any member moves every other one from where it stood by the same turn about the body's
+axis (atan2(−x, y − cy)) and, for pieces on the skin, the same step along it: set down on the skin under its new place (a ray from outside toward
+the axis), its aim turned with it; an arm goes round its ring by its side's turn. A plain click, a part removed, another body loaded: the bundle goes.
+
+**Sticky** (lab.js mousedown/mouseup): a press on the water no longer lets go of the part picked; its release does, if it was a click and not a turn
+of the view, and not with shift. A knot taken up still lets go at once.
+
+**Tests:** `test/creator.js` — on the finback, two petal pairs shift-clicked are a bundle, one shift-clicked again leaves a pick, three are three; a
+bundle turned 0.3 rad and moved −0.1 m: each other member turned about the axis and moved along it from where it stood, its aim turned, the piece in
+the hand untouched; a plain pick lets it go; on the soft-arm two arms of the ring bundled, one in the hand: the other round the ring by its side's turn.
+The full suite (ALL OK), types, lint.
+
+**Seen** (the creator, headless Chromium): the soft-arm's first arm pair taken by the arm and dragged — phi −0.55 → 1.58, the pair round the mouth,
+still picked; a drag on the water turned the view and kept it; a click on the water let it go. On the finback two petal pairs shift-clicked
+(bundle 2), one dragged back along the body: both moved together (z 1.38 → 1.14). Not yet: the ring is one mesh, so a picked arm lights the whole
+ring (its handles are the arm's).
+
+**What it cost** (`node test/perf.js`): the creator and the lab only — nothing in play or the world changed; what a frame asks of the GPU the same at
+every place, every count.
+
+**Unseen, ask in this order:**
+1. A ringmouth in the creator: drag an arm itself round the mouth; then shift-click two or three petals, arms or fins and drag one.
+2. Turn the view with an arm picked: it stays picked; a click on the water lets it go.
