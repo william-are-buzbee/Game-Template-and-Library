@@ -228,7 +228,7 @@ body.creator #title{opacity:0!important}
 <div id="fade" class="layer"></div>
 <canvas id="spark" class="layer"></canvas>
 <div id="stats"></div>
-<script>window.TETHYS_BUILD={v:"v11.267.1",wh:"85b459faafab7a29"};</script>
+<script>window.TETHYS_BUILD={v:"v11.267.1",wh:"d34e55953f7011b9"};</script>
 <script>
 // loader.js — the page's loader, in tethys.html only, outside the game's bundle and before it: three.js and the world cache fetched side by side, then the
 // game. Since v11.215 (three.js-ready) three.js is loaded as a module — every release after r160 is only that — with import(); its exports are copied onto
@@ -19149,7 +19149,7 @@ let LAB_LIT = []; // the bundle's parts as last lit
 // one … it just needs the yellow outline when you're hovering over them") ----------
 // A ring of arms is one mesh, so lighting the part lit every arm. An arm's triangles are those whose segment (rig.sg) is one of its chain's: lit, it is
 // drawn again over itself — those triangles alone, an index on the ring's own buffers (so it bends as the ring does), in the lit material drawn a
-// hair toward the eye. The arm under the hand, and the arms in the bundle.
+// hair toward the eye. The arm under the hand, and the arms in the bundle — each with its mirror twin, which moves with it (v11.267.1).
 const MAT_HI_ARM = addTint(new THREE.MeshLambertMaterial({vertexColors: true, emissive: new THREE.Color(0.55, 0.32, 0.08), polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4}), 'lam', true, undefined, undefined, 'body');
 const LAB_AHI = {key: '', hov: null, ov: []}; // hov: the arm under the hand {i, ci} or null; ov: the overlays drawn, [{mesh, g}]
 function labArmOverlay(i, ci) {
@@ -19169,9 +19169,10 @@ function labArmOverlay(i, ci) {
 }
 // the arms lit now: the one under the hand and the bundle's; made again when the set changes or the body was rebuilt (force)
 function labArmLight(force) {
-  const list = [];
-  if (LAB_AHI.hov) list.push(LAB_AHI.hov);
-  for (const m of CRT.multi) if (m.arm >= 0 && !list.some(q => q.i === m.i && q.ci === m.arm)) list.push({i: m.i, ci: m.arm});
+  const list = [], add = (i, ci) => {if (ci >= 0 && !list.some(q => q.i === i && q.ci === ci)) list.push({i: i, ci: ci});};
+  const twin = (i, ci) => {const pv = lab.v && lab.v.parts[i]; if (!pv || !labArmsOwn(pv)) return -1; const M = labArmsMap(labArmsEach(pv)), m = M[ci]; return m ? M.findIndex(q => q.j === m.j && q.s === -m.s) : -1;}; // the mirror twin, which moves with it (the person, 1 Dec 2026: "Yes")
+  if (LAB_AHI.hov) {add(LAB_AHI.hov.i, LAB_AHI.hov.ci); add(LAB_AHI.hov.i, twin(LAB_AHI.hov.i, LAB_AHI.hov.ci));}
+  for (const m of CRT.multi) if (m.arm >= 0) {add(m.i, m.arm); add(m.i, twin(m.i, m.arm));}
   const key = list.map(q => q.i + '|' + q.ci).join(' ');
   if (!force && key === LAB_AHI.key && LAB_AHI.ov.every(o => o.mesh.parent)) return;
   for (const o of LAB_AHI.ov) {if (o.mesh.parent) o.mesh.parent.remove(o.mesh); for (const k of ['position', 'normal', 'color']) delete o.g.attributes[k]; o.g.dispose();} // the ring's own buffers stay its: only the index goes
