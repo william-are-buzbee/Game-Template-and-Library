@@ -13369,3 +13369,38 @@ soft-arm's long pair both lit, nothing else.
 
 **Unseen, ask in this order:**
 1. Hover the soft-arm's or the pall's mouth: one arm and its twin lit at a time.
+
+## v11.268 — colour as tabs of whole palettes (1 Dec 2026)
+
+The person (1 Dec 2026), on v11.267: *"the color pallete idea is very confusing to work with. I think it would be better if right now, there were
+tabs for different colors based on plausibility … when you pick a color, you should be picking a pallete for the entire creature by default. then
+later we can add things like texture or things like counter shading for some and not for others. Or counter shading degree, etc."* CREATOR.md
+Twenty-second round. The v11.267 painter (its slots and pad) is struck.
+
+**Whole palettes** (creatures_spec.js `COAT_ROLE`, `coatFromColour`, `COAT_GRID`, `coatTab`; `coatSlots` struck): one colour makes a coat — the body
+that colour; the belly its countershade (hue +6°, saturation × 0.45, light toward 0.82, or past it for a pale back); the marks (ridge, plate, leg, comb,
+rim, line, core) light × 0.6; a hingeshell's valves light × 0.8; the soft parts (arm, web, fin, flap, float, crest) light × 0.92. Every key the table
+does not name keeps its colour (eyes, pupils, mouths, claws, the gut, the pale joints and jaw); a ringmouth's shell and band stay the water's minerals
+except for a nonsense colour, which paints them too. A tab is twelve: a pigment's ramp at four places by three richnesses (`COAT_GRID`), or the wheel
+every 30°.
+
+**The tabs** (creator.js `CRT.coatTab`, `CRT.coatPick`, `crtCoats`, `crtCoatTabs`, `crtCoatSw`; the painter's `crtPaint*`, `CRT.paint`, the pad struck;
+shell.html `#crt-coat` a card): the coats' card in the lower right — a row of tabs (the coats its kind wears; melanin, carotenoid, ommochrome on a
+ringmouth, the blood but on a drifter, structure, pale; the nonsense rainbow last; the chemistry on hover) and the die, then that tab's twelve
+swatches, each its back over its belly. A swatch taken is one undo.
+
+**Tests:** `test/creator.js` — on the soft-arm, the coilshell, the finback, the hose and the jelly: the tabs are the coats, the clade's pigments, the
+nonsense (ommochrome only on a ringmouth, no blood on a drifter, no minerals as a tab); every palette of every tab (372): twelve to a tab, the body
+built, its belly paler than its back, the eyes, mouths and claws untouched, a ringmouth's shell and band the water's but under the nonsense; no words;
+undone to the spec. The full suite (ALL OK), types, lint.
+
+**Seen** (the creator, headless Chromium): the finback in a carotenoid orange (its pale-bellied fins the belly's cream); the soft-arm in a structural
+blue; the hose in a carotenoid yellow (lime under the stage's green light) and a nonsense violet, its claws the clade's.
+
+**What it cost** (`node test/perf.js`): the simulation, every body and the pictures the same to the bit; the creatures' frame ×1.05 (p95 ×1.00),
+builds ×0.99, a cell ×0.99–×1.04; what a frame asks of the GPU the same at every place, every count. renderFrame ×1.30 at the canopy: noise (nothing
+drawn in play changed).
+
+**Unseen, ask in this order:**
+1. The coats' card: a tab, a swatch — the whole animal in it. Whether twelve a tab is enough, and whether the tabs read without their names.
+2. Next, the person's: countershading on, off or by degree; texture.
