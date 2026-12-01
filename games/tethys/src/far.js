@@ -198,7 +198,7 @@ function* rocksGen(i,j){
       const sc=f.s[0]+rng()*(f.s[1]-f.s[0]),yaw=rng()*TAU;
       if(!settleOn(bigD,f,x,z,h,sc,yaw,bigH,rng))continue; // the one ground rule; a talus block only under a face
       const sx=f.sx?f.sx[0]+rng()*(f.sx[1]-f.sx[0]):1,sz=f.sx?f.sx[0]+rng()*(f.sx[1]-f.sx[0]):1;bigD.scale.set(sc*sx,sc,sc*sz);bigD.updateMatrix();
-      const tc=f.tints[Math.floor(rng()*f.tints.length)];terrainColor(x,z,h,RK_F,sl,RK_TC,0); // the floor's colour where it lies (v11.268): its foot takes it (scene.js ROCK_FOOT); RK_F was fixF'd by the envelope's read
+      const tc=f.tints[Math.floor(rng()*f.tints.length)];terrainColor(x,z,h,RK_F,sl,RK_TC,0); // the floor's colour where it lies (v11.269): its foot takes it (scene.js ROCK_FOOT); RK_F was fixF'd by the envelope's read
       L.push({f:f,m:bigD.matrix.clone(),x:x,y:bigD.position.y,z:z,r:sc*Math.max(sx,sz,1),col:[tc[0]*(0.85+rng()*0.25),tc[1]*(0.85+rng()*0.25),tc[2]*(0.85+rng()*0.25)],fl:[RK_TC[0],RK_TC[1],RK_TC[2],f.sink]});
     }
   }
@@ -379,7 +379,7 @@ function* genRegion(ri,rj){
   yield;
   // the boulders (v11.157): one instanced mesh for the region's blocks (they share one geometry), drawn near and far — the cells draw none
   {const L=[];for(let dj=0;dj<FR;dj++)for(let di=0;di<FR;di++){for(const s of (yield* rocksGen(ci0+di,cj0+dj)))L.push(s);yield;}
-    if(L.length){const g=BOULDER_G.clone(),fa=new Float32Array(L.length*4);for(let i=0;i<L.length;i++)fa.set(L[i].fl,i*4);g.setAttribute('aFloor',new THREE.InstancedBufferAttribute(fa,4)); // v11.268: the region's own copy, for each block's floor (ROCK_FOOT); dropRegion disposes it (ownGeo)
+    if(L.length){const g=BOULDER_G.clone(),fa=new Float32Array(L.length*4);for(let i=0;i<L.length;i++)fa.set(L[i].fl,i*4);g.setAttribute('aFloor',new THREE.InstancedBufferAttribute(fa,4)); // v11.269: the region's own copy, for each block's floor (ROCK_FOOT); dropRegion disposes it (ownGeo)
       const im=new THREE.InstancedMesh(g,MATROCKF,L.length);im.frustumCulled=false;im.userData.ownGeo=true;cutFit(MATROCKF,BOULDER_G);
       for(let i=0;i<L.length;i++){im.setMatrixAt(i,L[i].m);c.setRGB(L[i].col[0],L[i].col[1],L[i].col[2]);im.setColorAt(i,c);}instLocal(im,L,ox,oz,q=>q.m);
       im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;reg.group.add(im);}}

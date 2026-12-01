@@ -4286,7 +4286,7 @@ const COAT_DIET = {
   floor: {hue: 25, sat: -0.05, note: 'a floor dweller: the colour of its floor, mottled'}
 };
 const COAT_BLOOD = {ringmouths: [172, 0.32], slowbloods: [14, 0.55], hingeshells: [58, 0.3], drifters: [200, 0.1]}; // the drifters: no blood pigment to speak of (translucent)
-// ---------- a coat painted by its pigments (v11.267; CREATOR.md Twenty-first round) ----------
+// ---------- a coat by its pigments (v11.267; v11.268 as tabs of whole palettes — CREATOR.md Twenty-first and Twenty-second rounds) ----------
 // The person, 1 Dec 2026: "more color selection, while still being within the 'believable' range. Then … open it up to the non-believable range"; asked,
 // by pigment, and a nonsense colour cosmetic and unmarked. Each pigment is one of the Colour section's sources (CREATOR.md): its ramp t (0..1) through
 // its stops [hue, light], its richness r (0..1) the saturation between its bounds; `clades` who carry it (none: any), `why` its chemistry in a line.
@@ -4301,7 +4301,6 @@ const COAT_PIGMENTS = {
   mineral: {stops: [[0, 0.07], [28, 0.2], [14, 0.33], [40, 0.74]], sat: [0.1, 0.55], clades: null, why: 'mineral: sulfide black, manganese, rust, lime. A shell is the water\'s chemistry'}
 };
 const COAT_MINERAL = {ringmouths: ['shell', 'band']}; // the keys only the water's minerals paint
-const COAT_BACK = ['mantle', 'top', 'flesh']; // one slot: the body's own colour, by whichever names its builders read
 // the pigments a slot (its first key) may take on a clade, in the table's order
 function coatPigments(clade, key) {
   if ((COAT_MINERAL[clade] || []).indexOf(key) >= 0) return ['mineral'];
@@ -4314,11 +4313,24 @@ function pigmentRgb(id, t, r, clade) {
   const x = clamp(t, 0, 1) * (st.length - 1), i = Math.min(st.length - 2, Math.floor(x)), f = x - i;
   return hsl2rgb(lerp(st[i][0], st[i + 1][0], f), lerp(sa[0], sa[1], clamp(r, 0, 1)), lerp(st[i][1], st[i + 1][1], f));
 }
-// the slots a coat offers on a clade: the keys its coats carry (coatFill), the eyes, mouths and claws aside, the body's own names as one
-function coatSlots(clade, coat) {
-  const pal = coatFill(coat, clade), out = [], back = COAT_BACK.filter(k => Array.isArray(pal[k]));
-  if (back.length) out.push({k: back[0], keys: back});
-  for (const k in pal) if (Array.isArray(pal[k]) && !PAL_FIXED[k] && COAT_BACK.indexOf(k) < 0) out.push({k: k, keys: [k]});
+// a whole coat from one colour (v11.268; the person, 1 Dec 2026: "when you pick a color, you should be picking a pallete for the entire creature by
+// default"): the body that colour; the belly the countershade (paler, duller); the marks (ridge, plates, legs, rim, comb, lines, core) a darker step; a hingeshell's valves a half step;
+// the soft parts (arms, web, fins, flaps, float, crest) a softer one. Every key the coat carries and the table does not name keeps its colour (eyes,
+// mouths, claws, the pale joints and jaw — the blood's); a ringmouth's shell and band keep theirs, the water's, unless `all` (a nonsense colour paints
+// every key the table names)
+const COAT_ROLE = {top: 'body', mantle: 'body', flesh: 'body', body: 'body', bell: 'body', belly: 'belly', ridge: 'dark', plate: 'dark', leg: 'dark', comb: 'dark', rim: 'dark', line: 'dark', core: 'dark', arm: 'soft', web: 'soft', fin: 'soft', flap: 'soft', float: 'soft', crest: 'soft', valve: 'mid', shell: 'shell', band: 'shell'}; // valve: a hingeshell's valves, most of what is seen of it
+function coatFromColour(clade, base, rgb, all) {
+  const out = coatFill(base, clade), q = rgb2hsl(rgb), h = q[0], sa = q[1], l = q[2], keep = all ? [] : COAT_MINERAL[clade] || [];
+  const by = {body: rgb, belly: hsl2rgb(h + 6, sa * 0.45, l < 0.82 ? lerp(l, 0.82, 0.6) : lerp(l, 0.97, 0.5)), /* a pale back's belly paler still */ dark: hsl2rgb(h - 6, Math.min(1, sa * 0.9), l * 0.6), soft: hsl2rgb(h + 3, sa * 0.85, Math.min(0.95, l * 0.92 + 0.03)), mid: hsl2rgb(h - 3, sa * 0.85, l * 0.8), shell: hsl2rgb(h, sa * 0.6, lerp(l, 0.75, 0.3))};
+  for (const k in out) {const role = COAT_ROLE[k]; if (!role || !Array.isArray(out[k]) || keep.indexOf(k) >= 0 || (role === 'shell' && !all)) continue; out[k] = by[role].map(x => +clamp(x, 0, 1).toFixed(4));}
+  return out;
+}
+// the palettes a tab offers: a pigment's ramp at four places and three richnesses; the nonsense tab every twelfth of the wheel
+const COAT_GRID = {t: [0.08, 0.36, 0.64, 0.92], r: [0.35, 0.7, 1]};
+function coatTab(clade, base, tab) {
+  if (tab === 'free') {const out = []; for (let i = 0; i < 12; i++) out.push(coatFromColour(clade, base, hsl2rgb(i * 30, 0.75, i % 2 ? 0.42 : 0.56), true)); return out;}
+  const out = [];
+  for (const r of COAT_GRID.r) for (const t of COAT_GRID.t) out.push(coatFromColour(clade, base, pigmentRgb(tab, t, r, clade), false));
   return out;
 }
 // ---------- the coat by the place's chemistry (v11.66) ----------

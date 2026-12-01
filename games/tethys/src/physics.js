@@ -39,7 +39,7 @@ function addEllipsoid(ch,W){
 // plane n.x <= DINR becomes ((W^-T n) . (p - c)) <= DINR, normalised.
 const DN=(function(){const t=(1+Math.sqrt(5))/2,out=[];for(const a of [1,-1])for(const b of [1,-1]){out.push([a,0,b*t]);out.push([0,a*t,b]);out.push([a*t,b,0]);}return out.map(v=>{const l=Math.hypot(v[0],v[1],v[2]);return [v[0]/l,v[1]/l,v[2]/l];});})();
 const DINR=0.7946544723; // the inradius of a dodecahedron of circumradius 1 (flora.js rockGeo builds the drawn rock on the same figure)
-// HEXP (v11.268, flora.js columnsGeo): a hexagonal prism's planes in the same form — corner radius 1, half-height 1: six sides at the apothem
+// HEXP (v11.269, flora.js columnsGeo): a hexagonal prism's planes in the same form — corner radius 1, half-height 1: six sides at the apothem
 // (0.866), the top and the bottom at 1, and those two twice more so the rock loop's twelve planes hold (a plane twice is the same test). R: its
 // circumradius over the dodecahedron's 1, for the bound. A lump `hex` is one (physics addLumps)
 const HEXP=(function(){const n=[],d=[];for(let k=0;k<6;k++){const a=(k+0.5)*TAU/6;n.push([Math.cos(a),0,Math.sin(a)]);d.push(Math.cos(TAU/12));}for(let r=0;r<3;r++){n.push([0,1,0]);d.push(1);n.push([0,-1,0]);d.push(1);}return {n:n,d:d,R:Math.SQRT2};})();

@@ -198,7 +198,7 @@ if(X.FLORA.some(f=>f.pads)){
   X.keys.KeyW=true;let off=false;for(let i=0;i<400;i++){global.__step(1);if(!P.onPad&&P.sub>0.5){off=true;break;}}X.keys.KeyW=false;
   check(off,'flopping forward takes it off the pad into the water');
 }
-// ---- the rock inside its collider (v11.268): every vertex a block, a kit, a pillow or a column draws lies inside the planes it collides with
+// ---- the rock inside its collider (v11.269): every vertex a block, a kit, a pillow or a column draws lies inside the planes it collides with
 // (physics.js addRock: the dodecahedron's twelve, or HEXP's for a column) — the wear only ever pulls in (flora.js rockWear), so a body never
 // sinks into drawn rock nor stops at nothing more than the wear's few percent. A kit's vertex is inside one of its lumps
 {

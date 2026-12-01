@@ -4,17 +4,22 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
-**v11.268 (1 Dec 2026): the worn rock** (flora.js `rockWear`, `rockSilt`, `blocksGeo`, `pillowGeo`, `columnsGeo`; chunks.js `settleOn` `lie`;
+**v11.269 (1 Dec 2026): the worn rock** (flora.js `rockWear`, `rockSilt`, `blocksGeo`, `pillowGeo`, `columnsGeo`; chunks.js `settleOn` `lie`;
 scene.js `ROCK_FOOT`; physics.js `HEXP`; DESIGN "The rock"). The person: the rocks looked like "wafers or frisbees" sticking out of the sand. Every
 rock worn toward round by `ROCK_WEAR` 0.28 (the person's pick; 0 is the old block) inside the same collider, silted on top; a block lies on the
 slope and sits a third buried, not two thirds, its foot taking the floor's colour; the fan's sheets are thick jointed blocks; pillow lava on the
 rift arms under the sea; the cliffs' ledges are basalt columns. **Ask:** the wear (0.28 or the old angular block), the pillows, the columns, the foot.
 
+**v11.268 (1 Dec 2026): colour as tabs** (creatures_spec.js `coatFromColour`, `coatTab`; creator.js `crtCoats`; test/creator.js; CREATOR.md
+Twenty-second round). The person found the painter confusing; now the coats' card has tabs — its kind's coats, each pigment its clade carries, and
+nonsense — each twelve whole-creature palettes: one click colours the whole animal (body, countershaded belly, darker marks, softer fins). The painter
+is struck. **Next, the person's:** countershading by degree, texture. **Ask:** whether twelve a tab is enough.
+
 **v11.267.1 (1 Dec 2026): one arm lit, with its twin** (lab.js `labArmOverlay`, `labArmLight`; CREATOR.md Twenty-first round). The person: the hold on an arm is
 right, but hovering lit the whole mouth. Now the arm under the hand lights alone (its own triangles drawn over in the lit colour), and a bundle's arms
 the same, each with its mirror twin (the person: yes). Bundles stay as the shift-click (the person: nothing more on them).
 
-**v11.267 (1 Dec 2026): the painter** (creatures_spec.js `COAT_PIGMENTS`, `coatPigments`, `pigmentRgb`, `coatSlots`; creator.js `crtPaint`; test/creator.js;
+**v11.267 (1 Dec 2026): the painter** (struck in v11.268 for tabs) (creatures_spec.js `COAT_PIGMENTS`, `coatPigments`, `pigmentRgb`, `coatSlots`; creator.js `crtPaint`; test/creator.js;
 CREATOR.md Twenty-first round). Beside the coats: each colour slot painted by a pigment its clade can make or eat — melanin, carotenoid, ommochrome
 (ringmouths), its blood, structure, pale; a ringmouth's shell by the water's minerals — on a pad of the pigment's ramp and richness; or, free, any
 colour (cosmetic, unmarked). **Ask:** whether the pigments give enough room, and whether the free switch should say more than its rainbow.
@@ -22,11 +27,6 @@ colour (cosmetic, unmarked). **Ask:** whether the pigments give enough room, and
 **v11.266 (1 Dec 2026): the stat sheet** (creator.js `crtStatRows`, `crtBars`; shell.html `#crt-stats`; test/creator.js; CREATOR.md Twenty-first round).
 The creator's bars as a card in the upper right, each labelled — speed, the two turns, acceleration, mass, length — its number on hover; none under the
 name. **Next:** v11.267, colour by pigment and a free switch. **Ask:** whether the card says enough, or too much.
-
-**v11.265 (1 Dec 2026): arms round the mouth, bundles, a sticky pick** (lab.js `labArmDrag`, `labBundleSet`; creator.js `crtBundle`; test/creator.js;
-CREATOR.md Twenty-first round, the person's four answers). An arm of a ring dragged by itself slides round the rim; shift-click bundles appendages,
-fins and arms, and a drag of one moves them all; turning the view keeps the pick. **Next:** v11.266 the stat sheet, v11.267 colour by pigment and a
-free switch. **Ask:** how the arm drag and the bundle feel.
 
 ## Open
 

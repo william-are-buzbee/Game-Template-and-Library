@@ -736,6 +736,23 @@ the hand lights alone — its triangles drawn again over themselves in the lit c
 every other part lights whole as before. Bundles stay the shift-click; nothing more is built on them. Asked whether the arm's mirror twin (which
 moves with it) should light with it: *"Yes. Smart thinking"* (1 Dec 2026) — it does.
 
+## Twenty-second round (1 Dec 2026): colour as tabs of whole palettes
+
+The person, 1 Dec 2026, on v11.267 (the painter): *"the color pallete idea is very confusing to work with. I think it would be better if right now,
+there were tabs for different colors based on plausibility. so just, some red tones for x material, some blue tones for y, etc. and when you pick a
+color, you should be picking a pallete for the entire creature by default. then later we can add things like texture or things like counter shading for
+some and not for others. Or counter shading degree, etc. Open to your thinking."*
+
+Built in v11.268 (creatures_spec.js `COAT_ROLE`, `coatFromColour`, `COAT_GRID`, `coatTab`; creator.js `crtCoats`, `crtCoatTabs`, `crtCoatSw`; shell.html
+`#crt-coat`), the v11.267 painter (slots, pad) struck:
+- **Tabs by where the colour comes from**: the coats its kind wears (the game's own), then each pigment its clade can make or eat — melanin,
+  carotenoid, ommochrome (ringmouths), the blood, structure, pale — and the nonsense tab last (a rainbow). The chemistry on hover.
+- **Each tab twelve whole-creature palettes** (a pigment's ramp at four places, three richnesses; the nonsense every twelfth of the wheel). One click
+  colours the whole animal: the body that colour, the belly its countershade (paler, duller), the marks (ridge, plates, legs, rim, comb, lines) a
+  darker step, a hingeshell's valves a half step, the soft parts (arms, web, fins, flaps, float, crest) a softer one. Eyes, mouths, claws, the gut and
+  the pale joints and jaw stay the clade's; a ringmouth's shell and band stay the water's, except under the nonsense tab.
+- **Later** (the person's): countershading on, off or by degree; texture; per-part colour as a detail step.
+
 ## The ganglion (21 Sep 2026) — a design note for later, the person's
 
 Abilities are to come from a **universal ganglion model**: a neuron cluster that drives a motor cortex, which contracts muscles — or communicates —

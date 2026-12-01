@@ -818,7 +818,7 @@ function ghostBody(g,on){g.traverse(o=>{if(!o.isMesh)return;if(on){if(o.material
 const MAT_HIT=addTint(new THREE.MeshLambertMaterial({vertexColors:true,emissive:0x262626}),'lam',true,undefined,undefined,'body'); // the flush (fx.js flushBody, POLISH 24, v11.53): MAT with a pale emissive for FLUSH_T after a bite; off by default
 const MATBIG=addTint(new THREE.MeshLambertMaterial({vertexColors:true}),'lam',false,undefined,undefined,'body'); // big creatures' far LOD: the full ghost
 const MATLM=addTint(new THREE.MeshLambertMaterial({vertexColors:true}),'lam',false,undefined,'world','rock'); // the landmarks that are not rock (far.js): MATBIG's fog, the de-res on the world grid (v11.40; on MATBIG they took the bodies' texel)
-// The foot of a boulder (v11.13; v11.268). To v11.267 the band where the rock met the sand was darkened by 35% — the occlusion a shadow
+// The foot of a boulder (v11.13; v11.269). To v11.268 the band where the rock met the sand was darkened by 35% — the occlusion a shadow
 // map would give — and with the rock sunk two thirds into the ground it drew a dark outline round a flat cap: the person's "wafers". Now
 // the foot is the floor's: from where the ground meets the block (aFloor.w, its `sink`: the ground's height in the block's own radii,
 // chunks.js settleOn) up over ROCK_FOOT_H of its radius, the block's colour goes toward the floor's own at that place (aFloor.rgb, far.js
@@ -836,7 +836,7 @@ function rockMaterial(far,fade,foot){const m=new THREE.MeshLambertMaterial({vert
   if(foot)sh.vertexShader=sh.vertexShader.replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>'+ROCK_FOOT_N);
   if(foot)sh.fragmentShader='varying vec4 vFloor;\n'+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb=mix(diffuseColor.rgb,vFloor.rgb,vFloor.a);');};
   return m;}
-const MATROCK=addTint(rockMaterial(),'lamrock',true,1,undefined,'rock'); // rock placed by the cell (the ledges, the columns since v11.268; the boulders until v11.157, MATROCKF since): with the tide's band (the foot: the boulders', MATROCKF)
+const MATROCK=addTint(rockMaterial(),'lamrock',true,1,undefined,'rock'); // rock placed by the cell (the ledges, the columns since v11.269; the boulders until v11.157, MATROCKF since): with the tide's band (the foot: the boulders', MATROCKF)
 const MATROCKB=addTint(new THREE.MeshLambertMaterial({vertexColors:true}),'lam',false,1,undefined,'rock'); // structures (far.js): the same with the big-thing fog
 const MATSHELL=addTint(new THREE.MeshLambertMaterial({vertexColors:true}),'lam',false,undefined,undefined,'rock'); // a living structure in the tides' band (v11.182, reef.js `farMat`): MATROCKB without the band — the band is wet rock's stain, and the knolls stand in it by design; with it their tubes were a burnt grey-green beside the same animal's cream alone
 // the boulders (v11.157, far.js rocksGen): drawn by the far layer to ROCK_FAR, fading over ROCK_FADE (farCut) — past ~900 m the veil leaves 3%, and on
