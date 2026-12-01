@@ -194,12 +194,24 @@ function crtCoats() {
   const sw = k => {const p = PAL[k] || {}, c = a => 'rgb(' + (a || [0.5, 0.5, 0.5]).map(x => Math.round(x * 255)).join(',') + ')'; return 'linear-gradient(160deg,' + c(p.top || p.bell || p.float) + ' 50%,' + c(p.belly || p.top || p.core) + ' 50%)';};
   return keys.slice(0, 8).map(k => '<button class="sw' + (v.coat === k ? ' on' : '') + '" data-coat="' + k + '" title="a coat" style="background:' + sw(k) + '"></button>').join('') + crtBtn('dice', 'a coat its chemistry would give it');
 }
+// the stat sheet (v11.266; CREATOR.md Twenty-first round — the person, 1 Dec 2026: "We need some way to communicate what the bars mean … like a stat
+// sheet or something from a bestiary. but Tethys style"; asked, "Labelled bars"): a card in the upper right, a word and a bar a row, the number shown
+// when the row is under the hand. Every number derive's
+function crtStatRows(d) {
+  const ty = d.turnYaw !== undefined ? d.turnYaw : d.turn, tp = d.turnPitch !== undefined ? d.turnPitch : d.turn, deg = r => Math.round(r / DEG) + '° a second', L = d.length || 0;
+  return [
+    ['speed', 'speed', d.speed / 12, d.speed + ' m/s'],
+    ['yaw', 'turn left · right', Math.sqrt(ty / 8), deg(ty)],
+    ['pitch', 'turn up · down', Math.sqrt(tp / 8), deg(tp)],
+    ['accel', 'acceleration', d.accel / 4, d.accel > 0 ? 'to speed in ' + (3 / d.accel).toFixed(1) + ' s' : 'none'],
+    ['mass', 'mass', Math.log10(1 + d.mass) / 2.5, d.mass >= 1 ? d.mass + ' t' : Math.round(d.mass * 1000) + ' kg'],
+    ['length', 'length', Math.log10(1 + L) / Math.log10(31), L + ' m']
+  ];
+}
 function crtBars() {
   const d = lab.d;
   if (!d) return '';
-  const bar = (k, f, tip) => '<div class="bar" data-bar="' + k + '" title="' + tip + '"><i style="width:' + Math.round(100 * clamp(f, 0.04, 1)) + '%"></i></div>';
-  const ty = d.turnYaw !== undefined ? d.turnYaw : d.turn, tp = d.turnPitch !== undefined ? d.turnPitch : d.turn; // v11.264 (the person, 30 Nov 2026: "I do want the bar split into those two directions"): agility as two half bars side by side, left-right and up-down, each by its fins
-  return bar('speed', d.speed / 12, 'speed ' + d.speed + ' m/s') + '<div class="pair" title="turning: left and right ' + ty + ', up and down ' + tp + ' rad/s">' + bar('yaw', Math.sqrt(ty / 8), 'turning left and right ' + ty + ' rad/s') + bar('pitch', Math.sqrt(tp / 8), 'turning up and down ' + tp + ' rad/s') + '</div>' + bar('mass', Math.log10(1 + d.mass) / 2.5, 'mass ' + d.mass + ' t');
+  return crtStatRows(d).map(r => '<div class="st" data-bar="' + r[0] + '"><span class="k">' + r[1] + '</span><span class="v">' + r[3] + '</span><div class="bar"><i style="width:' + Math.round(100 * clamp(r[2], 0.04, 1)) + '%"></i></div></div>').join('');
 }
 function crtBudget() {
   const cv = lab.conceive;
@@ -341,7 +353,7 @@ function crtRender() {
   const key = lab.v.clade + '|' + lab.v.core.kind + '|' + (typeof lab.v.coat === 'string' ? lab.v.coat : 'own');
   crtEl.innerHTML =
     '<div id="crt-parts">' + crtPanel() + '</div>' +
-    '<div id="crt-top"><input id="crt-name" value="' + crtEsc(lab.spec.id || '') + '" spellcheck="false" maxlength="40"><div id="crt-bars">' + crtBars() + '</div>' + crtBudget() + '</div>' +
+    '<div id="crt-top"><input id="crt-name" value="' + crtEsc(lab.spec.id || '') + '" spellcheck="false" maxlength="40">' + crtBudget() + '</div>' + '<div id="crt-stats">' + crtBars() + '</div>' +
     '<div id="crt-tools">' + crtBtn('undo', 'undo (ctrl+z)') + crtBtn('redo', 'redo') + '<span class="gap"></span>' + crtBtn('turn', 'turn it', lab.spin) + crtBtn('swim', 'swim', lab.cruise) + crtBtn('act', 'the action (space)') + '<span class="gap"></span>' +
       (lab.conceive ? '' : crtBtn('new', 'start from another') + crtBtn('keep', 'keep it')) + crtBtn('done', lab.conceive ? 'lay the clutch' : 'done') + (lab.conceive ? crtBtn('close', 'decline: a copy of the parent') : '') + '</div>' +
     '<div id="crt-coat">' + crtCoats() + '</div>' + crtPicker() + crtLimbStrip();
@@ -374,7 +386,7 @@ function crtUpdate() {
   if (!lab.player || !lab.v) return;
   const key = lab.v.clade + '|' + lab.v.core.kind + '|' + (typeof lab.v.coat === 'string' ? lab.v.coat : 'own');
   if (key !== CRT.key || !crtEl.querySelector) {crtRender(); return;}
-  const b = crtEl.querySelector('#crt-bars');
+  const b = crtEl.querySelector('#crt-stats');
   if (b) b.innerHTML = crtBars();
   const top = crtEl.querySelector('#crt-top'), old = top && top.querySelector('.budget');
   if (old) old.outerHTML = crtBudget();

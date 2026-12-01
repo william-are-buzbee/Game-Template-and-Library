@@ -712,6 +712,10 @@ Built in v11.265 (lab.js `labArmAng`, `labArmDrag`, `labBundleTake`, `labBundleM
 - **Sticky.** A drag on the water turns the view and keeps what is picked; only a click on the water lets it go (shift-click on the water keeps it).
 - Not yet: the ring is one mesh, so a picked arm's ring lights whole; its handles are the arm's.
 
+Built in v11.266 (creator.js `crtStatRows`, `crtBars`; shell.html `#crt-stats`): **the stat sheet** — a card in the upper right, like the parts
+panel: speed, turn left · right, turn up · down, acceleration, mass, length, a word and a bar each, the number in its place when the row is under the
+hand (m/s; degrees a second; to speed in so many seconds; t or kg; m). The bars under the name are gone (the conception's budget stays there).
+
 ## The ganglion (21 Sep 2026) — a design note for later, the person's
 
 Abilities are to come from a **universal ganglion model**: a neuron cluster that drives a motor cortex, which contracts muscles — or communicates —

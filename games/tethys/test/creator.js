@@ -22,7 +22,7 @@ for(const id in X.SPECS){const sp=X.SPECS[id],S=X.PROFILE.seen;if(S.sp.indexOf(i
   for(const p of sp.parts){const v=p.kind+':'+(p.style||X.PARTS[p.kind].styles[0]);if(S.pt.indexOf(v)<0)S.pt.push(v);}}
 X.setMode('menu');X.labEnter(X.SPECS.fin,true);
 if(!X.lab.player)fail('the creator did not open as the player\'s');
-const words=h=>h.replace(/<input[^>]*>/g,'').replace(/title="[^"]*"/g,'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim(); // what the screen says: the markup's text, the name's field and the tooltips aside
+const words=h=>h.replace(/<div id="crt-stats">[\s\S]*?<\/div><\/div><\/div>(?!<div class="st")/,'').replace(/<input[^>]*>/g,'').replace(/title="[^"]*"/g,'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim(); // what the screen says: the markup's text, the name's field, the tooltips and the stat sheet (v11.266: its words the person's ask) aside
 let n=0,tiles=0;const cols={};
 // the standard styles: one for every kind a clade's cores take, each a style of that clade
 for(const cl in X.CRT_STD)for(const k of Object.keys(X.PARTS)){const st=X.stylesFor(k,cl),d=X.CRT_STD[cl][k];if(st.length&&!d)fail(cl,'no standard '+k);if(d&&st.indexOf(d)<0)fail(cl,'the standard '+k+' '+d+' is not the clade\'s');
@@ -39,7 +39,7 @@ for(const sp of all){
     try{X.labLoad(t);if(!X.lab.b)fail(sp.id,'with '+kind+' added it does not build');}catch(e){fail(sp.id,'with '+kind+' added the lab threw: '+e.message);}}
   for(const a of ['undo','redo','turn','swim','act','new','keep','done'])if(h.indexOf('data-crt="'+a+'"')<0)fail(sp.id,'no '+a+' icon');
   if(h.indexOf('id="crt-name"')<0)fail(sp.id,'no name');
-  if(X.lab.d&&!['speed','yaw','pitch','mass'].every(k=>h.indexOf('data-bar="'+k+'"')>=0))fail(sp.id,'the bars are not speed, turning left-right and up-down, mass (v11.264)');
+  {const st=(h.split('<div id="crt-stats">')[1]||'');if(X.lab.d&&!['speed','yaw','pitch','accel','mass','length'].every(k=>st.indexOf('data-bar="'+k+'"')>=0&&st.indexOf('class="k"')>=0))fail(sp.id,'the stat sheet is not speed, turning left-right and up-down, acceleration, mass, length, each a word (v11.266)');if((h.split('<div id="crt-top">')[1]||'').split('</div>')[0].indexOf('data-bar')>=0)fail(sp.id,'bars still under the name');}
   if(h.indexOf('data-coat="')<0)fail(sp.id,'no coat swatch');
   const w=words(h);if(w)fail(sp.id,'words on the screen: "'+w.slice(0,80)+'"');
   n++;}
