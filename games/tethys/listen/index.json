@@ -1,5 +1,5 @@
 {
- "version": "v11.263",
+ "version": "v11.264",
  "sounds": [
   {
    "name": "bed_body_pass",
@@ -437,11 +437,11 @@
    "name": "mix_coast",
    "group": "mix",
    "what": "the giant's coast from the sea's surface: the horizon pass, the sky, the clouds, the land",
-   "fp": "77d17875e663",
+   "fp": "8536cbfde3f0",
    "secs": 8,
    "lufs": -35.1,
    "stmax": -34.2,
-   "peak": -23.5,
+   "peak": -23.6,
    "centroid": 252,
    "bands": [
     0.26,
