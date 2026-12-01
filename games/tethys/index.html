@@ -89,16 +89,20 @@ body.creator #title{opacity:0!important}
 #crt-vars::-webkit-scrollbar{display:none}
 #crt-vars .tile{width:64px;height:64px;margin:0}
 #crt-vars .tile img{width:58px;height:58px}
+#crt-vars .tile img[src=""]{visibility:hidden}
 #crt-vars .tile.on{background:rgba(200,220,235,.16);box-shadow:inset 0 0 0 1px rgba(232,238,242,.45)}
 #crt-vars .tile.off{opacity:.22;cursor:default}
 #crt-vars .tile.off:hover{transform:none;background:rgba(200,220,235,.05)}
 #crt-top{position:absolute;top:22px;left:50%;transform:translateX(-50%);text-align:center;pointer-events:auto;width:220px}
 #crt-name{background:none;border:0;border-bottom:1px solid transparent;color:rgba(232,238,242,.95);font:inherit;font-size:20px;letter-spacing:.35em;text-align:center;width:100%;outline:none;text-shadow:0 0 8px rgba(0,0,0,.9);padding:2px 0}
 #crt-name:hover,#crt-name:focus{border-bottom-color:rgba(200,215,225,.3)}
-#crt-bars{display:flex;gap:10px;justify-content:center;margin-top:8px}
-#crt .bar{width:48px;height:3px;background:rgba(200,215,225,.16);border-radius:2px;overflow:hidden}
+#crt-stats{position:absolute;top:14px;right:14px;width:190px;padding:12px 16px 10px;box-sizing:border-box;pointer-events:auto;border-radius:16px;background:rgba(3,8,15,.5);box-shadow:0 4px 22px rgba(0,0,0,.28)}
+#crt-stats .st{position:relative;margin:0 0 9px;cursor:default}
+#crt-stats .k,#crt-stats .v{display:inline-block;font-size:12px;letter-spacing:.12em;color:rgba(222,230,236,.72);text-shadow:0 0 6px rgba(0,0,0,.9);transition:opacity .2s}
+#crt-stats .v{position:absolute;right:0;top:0;opacity:0;color:rgba(240,244,247,.95)}
+#crt-stats .st:hover .k{opacity:0}#crt-stats .st:hover .v{opacity:1}
+#crt .bar{width:100%;height:3px;margin-top:4px;background:rgba(200,215,225,.16);border-radius:2px;overflow:hidden}
 #crt .bar i{display:block;height:100%;background:rgba(232,238,242,.8)}
-#crt .pair{display:flex;gap:3px}#crt .pair .bar{width:22px}
 #crt .budget{height:3px;margin:12px auto 0;width:180px;background:rgba(200,215,225,.16);border-radius:2px;overflow:hidden}
 #crt .budget i{display:block;height:100%;background:#cfe6c8}
 #crt .budget.over i{background:#e39a86}
@@ -217,7 +221,7 @@ body.creator #title{opacity:0!important}
 <div id="fade" class="layer"></div>
 <canvas id="spark" class="layer"></canvas>
 <div id="stats"></div>
-<script>window.TETHYS_BUILD={v:"v11.265",wh:"3ea8dc0f57c71c98"};</script>
+<script>window.TETHYS_BUILD={v:"v11.266",wh:"ddb0ec1a698a2867"};</script>
 <script>
 // loader.js — the page's loader, in tethys.html only, outside the game's bundle and before it: three.js and the world cache fetched side by side, then the
 // game. Since v11.215 (three.js-ready) three.js is loaded as a module — every release after r160 is only that — with import(); its exports are copied onto
@@ -18568,12 +18572,24 @@ function crtCoats() {
   const sw = k => {const p = PAL[k] || {}, c = a => 'rgb(' + (a || [0.5, 0.5, 0.5]).map(x => Math.round(x * 255)).join(',') + ')'; return 'linear-gradient(160deg,' + c(p.top || p.bell || p.float) + ' 50%,' + c(p.belly || p.top || p.core) + ' 50%)';};
   return keys.slice(0, 8).map(k => '<button class="sw' + (v.coat === k ? ' on' : '') + '" data-coat="' + k + '" title="a coat" style="background:' + sw(k) + '"></button>').join('') + crtBtn('dice', 'a coat its chemistry would give it');
 }
+// the stat sheet (v11.266; CREATOR.md Twenty-first round — the person, 1 Dec 2026: "We need some way to communicate what the bars mean … like a stat
+// sheet or something from a bestiary. but Tethys style"; asked, "Labelled bars"): a card in the upper right, a word and a bar a row, the number shown
+// when the row is under the hand. Every number derive's
+function crtStatRows(d) {
+  const ty = d.turnYaw !== undefined ? d.turnYaw : d.turn, tp = d.turnPitch !== undefined ? d.turnPitch : d.turn, deg = r => Math.round(r / DEG) + '° a second', L = d.length || 0;
+  return [
+    ['speed', 'speed', d.speed / 12, d.speed + ' m/s'],
+    ['yaw', 'turn left · right', Math.sqrt(ty / 8), deg(ty)],
+    ['pitch', 'turn up · down', Math.sqrt(tp / 8), deg(tp)],
+    ['accel', 'acceleration', d.accel / 4, d.accel > 0 ? 'to speed in ' + (3 / d.accel).toFixed(1) + ' s' : 'none'],
+    ['mass', 'mass', Math.log10(1 + d.mass) / 2.5, d.mass >= 1 ? d.mass + ' t' : Math.round(d.mass * 1000) + ' kg'],
+    ['length', 'length', Math.log10(1 + L) / Math.log10(31), L + ' m']
+  ];
+}
 function crtBars() {
   const d = lab.d;
   if (!d) return '';
-  const bar = (k, f, tip) => '<div class="bar" data-bar="' + k + '" title="' + tip + '"><i style="width:' + Math.round(100 * clamp(f, 0.04, 1)) + '%"></i></div>';
-  const ty = d.turnYaw !== undefined ? d.turnYaw : d.turn, tp = d.turnPitch !== undefined ? d.turnPitch : d.turn; // v11.264 (the person, 30 Nov 2026: "I do want the bar split into those two directions"): agility as two half bars side by side, left-right and up-down, each by its fins
-  return bar('speed', d.speed / 12, 'speed ' + d.speed + ' m/s') + '<div class="pair" title="turning: left and right ' + ty + ', up and down ' + tp + ' rad/s">' + bar('yaw', Math.sqrt(ty / 8), 'turning left and right ' + ty + ' rad/s') + bar('pitch', Math.sqrt(tp / 8), 'turning up and down ' + tp + ' rad/s') + '</div>' + bar('mass', Math.log10(1 + d.mass) / 2.5, 'mass ' + d.mass + ' t');
+  return crtStatRows(d).map(r => '<div class="st" data-bar="' + r[0] + '"><span class="k">' + r[1] + '</span><span class="v">' + r[3] + '</span><div class="bar"><i style="width:' + Math.round(100 * clamp(r[2], 0.04, 1)) + '%"></i></div></div>').join('');
 }
 function crtBudget() {
   const cv = lab.conceive;
@@ -18715,7 +18731,7 @@ function crtRender() {
   const key = lab.v.clade + '|' + lab.v.core.kind + '|' + (typeof lab.v.coat === 'string' ? lab.v.coat : 'own');
   crtEl.innerHTML =
     '<div id="crt-parts">' + crtPanel() + '</div>' +
-    '<div id="crt-top"><input id="crt-name" value="' + crtEsc(lab.spec.id || '') + '" spellcheck="false" maxlength="40"><div id="crt-bars">' + crtBars() + '</div>' + crtBudget() + '</div>' +
+    '<div id="crt-top"><input id="crt-name" value="' + crtEsc(lab.spec.id || '') + '" spellcheck="false" maxlength="40">' + crtBudget() + '</div>' + '<div id="crt-stats">' + crtBars() + '</div>' +
     '<div id="crt-tools">' + crtBtn('undo', 'undo (ctrl+z)') + crtBtn('redo', 'redo') + '<span class="gap"></span>' + crtBtn('turn', 'turn it', lab.spin) + crtBtn('swim', 'swim', lab.cruise) + crtBtn('act', 'the action (space)') + '<span class="gap"></span>' +
       (lab.conceive ? '' : crtBtn('new', 'start from another') + crtBtn('keep', 'keep it')) + crtBtn('done', lab.conceive ? 'lay the clutch' : 'done') + (lab.conceive ? crtBtn('close', 'decline: a copy of the parent') : '') + '</div>' +
     '<div id="crt-coat">' + crtCoats() + '</div>' + crtPicker() + crtLimbStrip();
@@ -18748,7 +18764,7 @@ function crtUpdate() {
   if (!lab.player || !lab.v) return;
   const key = lab.v.clade + '|' + lab.v.core.kind + '|' + (typeof lab.v.coat === 'string' ? lab.v.coat : 'own');
   if (key !== CRT.key || !crtEl.querySelector) {crtRender(); return;}
-  const b = crtEl.querySelector('#crt-bars');
+  const b = crtEl.querySelector('#crt-stats');
   if (b) b.innerHTML = crtBars();
   const top = crtEl.querySelector('#crt-top'), old = top && top.querySelector('.budget');
   if (old) old.outerHTML = crtBudget();
