@@ -119,6 +119,7 @@ function labBuild() {
   crtUpdate(); // the creator's bars and budget (v11.248)
 }
 // light the part under the cursor: its meshes swap to the lit material (the arms' chains too)
+let LAB_LIT = []; // the bundle's parts as last lit
 function labHi(i, force) {
   if (!force && i === lab.hi) return;
   if (lab.b && lab.b.built) {
@@ -131,6 +132,7 @@ function labHi(i, force) {
         });
     };
     if (lab.hi >= 0 && lab.hi !== i) set(lab.hi, MAT);
+    {const was = LAB_LIT; LAB_LIT = CRT.multi.map(m => m.i); for (const j of was) if (j !== i && LAB_LIT.indexOf(j) < 0) set(j, MAT); for (const j of LAB_LIT) set(j, MAT_HI);} // the bundle lit (v11.265)
     if (i >= 0) set(i, MAT_HI);
   }
   lab.hi = i;
@@ -483,6 +485,7 @@ function labLoad(spec) {
   lab.note = '';
   lab.open = {};
   lab.hi = -1;
+  CRT.multi.length = 0; // the bundle is of the body that was (v11.265)
   LAB_SP.undo = [];
   LAB_SP.redo = [];
   LAB_SP.hov = -1;
@@ -596,6 +599,7 @@ function labOnClick(e) {
     const i = +t.dataset.i;
     lab.spec.parts.splice(i, 1);
     lab.hi = -1;
+    CRT.multi.length = 0;
     const o = {};
     for (const k in lab.open) {
       const j = +k;
@@ -1137,6 +1141,7 @@ function labLimbAct(a) {
       }
     }
     lab.spec.parts.splice(L.i, 1, ...out);
+    CRT.multi.length = 0;
     CRT.sel = L.i;
   }
   else if (a === 'ringp') p.ring = pv.ring >= 2 ? Math.min(16, pv.ring + 1) : 3;
@@ -1238,6 +1243,82 @@ function labArmMove(D, h) {
       e.curl = +clamp((e0.curl || 0) + (8 * sag) / Math.max(1e-3, D.len0), -3, 3).toFixed(3);
     }
   });
+}
+// ---------- an arm moved round its mouth, and bundles (v11.265; CREATOR.md Twenty-first round) ----------
+// The person, 1 Dec 2026: "I would prefer being able to manipulate all the limbs of a mouth 'set,' those are just a convenience as opposed to a
+// bundle you must move together. Perhaps shift allows you to click and bundle items and move them together" — and, asked where an arm goes, "Around
+// its mouth". An arm of a ring taken up by itself slides round the rim (its entry's phi; its twin mirrored), so it still feeds the mouth. A shift-click
+// puts an appendage, a fin or an arm into the bundle (CRT.multi) or takes it out; dragging any member moves them all by the same turn about the body's
+// axis and, for the pieces on the skin, the same step along it — each set down on the skin where it lands, its aim turned with it.
+// the hand's angle round a ring's axis, on the plane of the arm's root (the ring's plane): atan2(−x, y) about the body's axis (a flat ring: atan2(x, z))
+function labArmAng(e, i, ci) {
+  const r = lab.b && lab.b.built && lab.b.built[i], c = r && r.rig && r.rig.chains[ci];
+  if (!c) return 0;
+  const R = labRay(e), flat = c.kind === 1, n = flat ? V3(0, 1, 0) : V3(0, 0, 1), q = V3(c.restL[0], c.restL[1], c.restL[2]), dn = R.d.dot(n);
+  const h = Math.abs(dn) > 1e-3 ? R.o.clone().addScaledVector(R.d, q.clone().sub(R.o).dot(n) / dn) : labEyeHit(e, q);
+  return flat ? Math.atan2(h.x, h.z) : Math.atan2(-h.x, h.y);
+}
+function labArmDrag(D, e) {
+  const pv = lab.v.parts[D.i];
+  if (!pv || !labArmsOwn(pv)) return false;
+  CRT.arm = D.arm;
+  const L = labArmSel(D.i, pv);
+  if (!L) return false;
+  if (!D.e0) D.e0 = {phi: L.arm.e.phi || 0, s: L.arm.s, j: L.arm.j};
+  const dt = labAng(labArmAng(e, D.i, D.arm) - D.ang0);
+  labArmWrite(L, (q, s) => {q.phi = +labAng(D.e0.phi + D.e0.s * dt).toFixed(4);});
+  D.arm = CRT.arm;
+  labBundleSet(D, dt, 0);
+  return true;
+}
+// the bundle as it was when the drag began, if the piece taken up is in it: each member's part as it stood
+function labBundleTake(i, ci) {
+  if (!crtMultiOk().length || !CRT.multi.some(m => m.i === i && m.arm === ci)) return null;
+  return CRT.multi.map(m => {
+    const pv = lab.v.parts[m.i], e = m.arm >= 0 && pv ? labArmsEach(pv) : null, mm = e ? labArmsMap(e)[m.arm] : null;
+    return {i: m.i, arm: m.arm, p: JSON.parse(JSON.stringify(lab.spec.parts[m.i])), e: e, j: mm ? mm.j : -1, s: mm ? mm.s : 1};
+  });
+}
+// an appendage or fin dragged: the turn about the body's axis and the step along it its root has made, given to the rest of the bundle
+function labBundleMove(D) {
+  if (!D.bz) return;
+  const me = D.bz.find(m => m.i === D.i && m.arm < 0), p = lab.spec.parts[D.i];
+  if (!me) return;
+  const cy = (lab.b && lab.b.F && lab.b.F.cy) || 0, a = q => Math.atan2(-q.x, q.y - cy);
+  labBundleSet(D, labAng(a(p) - a(me.p)), p.z - me.p.z);
+}
+// every other member of the bundle turned by dt about the body's axis and moved dz along it from where it stood: an arm round its ring, a piece on
+// the skin set down where it lands, its aim turned with it
+function labBundleSet(D, dt, dz) {
+  if (!D.bz) return;
+  const cy = (lab.b && lab.b.F && lab.b.F.cy) || 0, c = Math.cos(dt), sn = Math.sin(dt), each = {}, dj = D.arm >= 0 && D.e0 ? D.e0.j : -1;
+  for (const m of D.bz) {
+    if (m.i === D.i && (D.arm < 0 ? m.arm < 0 : m.j === dj)) continue; // the piece in the hand
+    const p = lab.spec.parts[m.i], pv = lab.v.parts[m.i];
+    if (!p || !pv) continue;
+    if (m.arm >= 0) { // an arm: its entry round its ring from where it stood, the ring's other entries as they are now
+      if (!each[m.i]) each[m.i] = Array.isArray(p.each) && p.each.length ? JSON.parse(JSON.stringify(p.each)) : labArmsEach(pv);
+      const q = each[m.i][m.j], q0 = m.e && m.e[m.j];
+      if (q && q0) q.phi = +labAng((q0.phi || 0) + m.s * dt).toFixed(4);
+      continue;
+    }
+    if (typeof m.p.x !== 'number') continue;
+    const x = m.p.x * c - (m.p.y - cy) * sn, y = cy + (m.p.y - cy) * c + m.p.x * sn, z = m.p.z + dz, sk = labSkinPolar(Math.atan2(-x, y - cy), z);
+    p.x = +(sk ? sk.p.x : x).toFixed(4);
+    p.y = +(sk ? sk.p.y : y).toFixed(4);
+    p.z = +(sk ? sk.p.z : z).toFixed(4);
+    if (typeof m.p.yaw === 'number') {const v = labAimVec(m.p.yaw, m.p.pitch || 0); labAimSet(p, V3(v.x * c - v.y * sn, v.y * c + v.x * sn, v.z));}
+  }
+  for (const i in each) {lab.spec.parts[+i].each = each[i]; lab.spec.parts[+i].n = labArmsMap(each[i]).length;}
+}
+// the skin at an angle round the body's axis (atan2(−x, y − cy)) and a place along it: a ray from outside toward the axis, or null
+function labSkinPolar(th, z) {
+  if (!lab.b || !lab.b.body || !THREE.Raycaster) return null; // headless (the stub has none): where the turn put it
+  if (!LAB_RC) LAB_RC = new THREE.Raycaster();
+  const F = lab.b.F, cy = F.cy || 0, D = 3 * Math.max(F.Rmax || 0.5, 0.5), g = lab.b.g, d = V3(Math.sin(th), -Math.cos(th), 0), o = V3(0, cy, z).addScaledVector(d, -D);
+  g.updateMatrixWorld(true);
+  LAB_RC.set(o.applyMatrix4(g.matrixWorld), d.transformDirection(g.matrixWorld));
+  return labSkinRay(LAB_RC);
 }
 // the strip on an arm: its segments, its bend, its twin, another beside it, off the ring
 function labArmAct(a, L) {
@@ -1541,6 +1622,7 @@ addEventListener('keydown', e => {
     e.preventDefault();
     labUndoPush();
     lab.spec.parts.splice(CRT.sel, 1);
+    CRT.multi.length = 0;
     CRT.sel = -1;
     LAB_SP.part = -1;
     labBuild();
@@ -1568,7 +1650,7 @@ canvas.addEventListener('dblclick', e => {
 canvas.addEventListener('mousedown', e => {
   if (mode !== 'lab' || e.button !== 0) return;
   if (LAB_LH.hov >= 0 && labLimbDown(e)) return; // an appendage's handle taken up (v11.256)
-  if (CRT.sel >= 0 && !(LAB_SP.part >= 0)) crtSelect(-1); // a click on the water or a knot lets go of the part picked (v11.254)
+  if (CRT.sel >= 0 && !(LAB_SP.part >= 0) && LAB_SP.hov >= 0) crtSelect(-1); // a knot taken up lets go of the part picked (v11.254); a click on the water lets go on its release, and a drag there (turning the view) keeps it (v11.265, the person: "When you rotate however, it immediately loses and you have to re-click. It should be more sticky")
   if (lab.b && LAB_SP.hov >= 0 && LAB_SP.H && LAB_SP.H[LAB_SP.hov]) { // a knot taken up (v11.246)
     const h = LAB_SP.H[LAB_SP.hov], q = labHandleAt(h);
     if (h.move) {labUndoPush(); LAB_SP.drag = {kind: 'knot', i: LAB_SP.hov, off: q.clone().sub(labPlaneHit(e, q)), gone: false, moved: 0, p0: null, at: null, n0: null, a0: null};}
@@ -1580,7 +1662,8 @@ canvas.addEventListener('mousedown', e => {
     const i = LAB_SP.part, pv = lab.v.parts[i], K = labPlaceKeys(pv), at = labPartAt(i), q = V3(0, K.y.length && isFinite(at[K.y[0]]) ? at[K.y[0]] : 0, K.z.length && isFinite(at[K.z[0]]) ? at[K.z[0]] : 0);
     labUndoPush();
     const lim = pv.kind === 'limb' || pv.kind === 'fin', n0 = lim ? labSkinAt(V3(pv.x, pv.y, pv.z)) : null; // an appendage slides over the skin (v11.256): the normal it was taken up at, and its aim
-    LAB_SP.drag = {kind: 'part', i: i, off: null, gone: false, moved: 0, p0: labPlaneHit(e, q), at: at, n0: n0, a0: lim ? labAimVec(pv.yaw, pv.pitch) : null};
+    const ci = labArmsOwn(pv) ? labArmAt(e, i) : -1; // an arm of a ring: it, not the ring (v11.265)
+    LAB_SP.drag = {kind: 'part', i: i, off: null, gone: false, moved: 0, p0: labPlaneHit(e, q), at: at, n0: n0, a0: lim ? labAimVec(pv.yaw, pv.pitch) : null, arm: ci, ang0: ci >= 0 ? labArmAng(e, i, ci) : 0, e0: null, bz: labBundleTake(i, ci)};
     canvas.style.cursor = 'grabbing';
     return;
   }
@@ -1601,12 +1684,13 @@ addEventListener('mousemove', e => {
     } else if (D.kind === 'part') {
       // v11.252 (the person: "make it so you have to drag it far enough away that it deletes, but otherwise snaps back"): pulled well clear of the
       // body (labFar) the part is gone from sight, and goes if let go there; anywhere nearer it follows the hand and stays on the body (the seat)
+      if (D.arm >= 0) {if (labArmDrag(D, e)) labRebuildSoon(false); return;} // an arm round its mouth (v11.265), its bundle with it
       const far = D.moved > 12 && labFar(e) && !labIsReq(lab.v.parts[D.i], GRAMMAR[lab.v.clade], CORES[lab.v.core.kind]); // a part the clade must have never goes
       D.gone = far;
       {const r = lab.b.built[D.i]; if (r && r.meshes) for (const m of r.meshes) m.visible = !far;} // every move: a rebuild still on its way would show it again
       canvas.style.cursor = D.gone ? 'no-drop' : 'grabbing';
       if (!D.gone) {
-        if (lab.v.parts[D.i] && (lab.v.parts[D.i].kind === 'limb' || lab.v.parts[D.i].kind === 'fin')) {if (labLimbSlide(D, e)) labRebuildSoon(false);} // over the skin under the hand (v11.256); off the body it stays where it last was
+        if (lab.v.parts[D.i] && (lab.v.parts[D.i].kind === 'limb' || lab.v.parts[D.i].kind === 'fin')) {if (labLimbSlide(D, e)) {labBundleMove(D); labRebuildSoon(false);}} // over the skin under the hand (v11.256); off the body it stays where it last was; its bundle with it (v11.265)
         else {
           const p = labPlaneHit(e, D.p0);
           labPartMove(D.i, p.y - D.p0.y, p.z - D.p0.z);
@@ -1636,6 +1720,7 @@ addEventListener('mouseup', e => {
     LAB_SP.drag = null;
     if (D.kind === 'part' && D.gone) { // let go well clear of the body: the part is taken out (v11.248; v11.252 the distance, labFar)
       lab.spec.parts.splice(D.i, 1);
+      CRT.multi.length = 0;
       CRT.sel = -1;
       LAB_SP.part = -1;
       lab.hi = -1;
@@ -1645,14 +1730,14 @@ addEventListener('mouseup', e => {
       labRender();
       return;
     }
-    if (D.kind !== 'none' && D.moved < 3) {LAB_SP.undo.pop(); if (D.kind === 'part' && lab.player) crtSelect(D.i, lab.v.parts[D.i] && labArmsOwn(lab.v.parts[D.i]) ? labArmAt(e, D.i) : -1);} // an arm ring: the arm under the click (v11.261) // a click on a part, not a drag: picked, its tab open (v11.254; v11.253 its configs beside the column)
-    else if (D.kind !== 'none') {labRenderSoon(); if (D.kind === 'part' && lab.player && lab.v.parts[D.i]) {CRT.sel = D.i; CRT.tab = lab.v.parts[D.i].kind;}} // a part dragged is the part picked
+    if (D.kind !== 'none' && D.moved < 3) {LAB_SP.undo.pop(); if (D.kind === 'part' && lab.player) {const a = lab.v.parts[D.i] && labArmsOwn(lab.v.parts[D.i]) ? labArmAt(e, D.i) : -1; if (e.shiftKey) crtBundle(D.i, a); else crtSelect(D.i, a);}} // shift: into the bundle or out of it (v11.265) // an arm ring: the arm under the click (v11.261) // a click on a part, not a drag: picked, its tab open (v11.254; v11.253 its configs beside the column)
+    else if (D.kind !== 'none') {labRenderSoon(); if (D.kind === 'part' && lab.player && lab.v.parts[D.i]) {if (!D.bz) CRT.multi.length = 0; CRT.sel = D.i; CRT.arm = D.arm >= 0 ? CRT.arm : -1; CRT.tab = lab.v.parts[D.i].kind;}} // a part dragged is the part picked (an arm dragged, that arm); dragged out of its bundle, the bundle let go
     canvas.style.cursor = LAB_SP.hov >= 0 || LAB_SP.part >= 0 ? 'grab' : '';
     labSpineDraw();
     return;
   }
   if (!lab.drag) return;
-  if (lab.drag.moved < 4 && lab.b) lab.act = 0;
+  if (lab.drag.moved < 4 && lab.b) {lab.act = 0; if (CRT.sel >= 0 && !e.shiftKey) crtSelect(-1);} // a click on the water, not a turn of the view: the part picked let go
   else {
     const c = labPanel.querySelector ? labPanel.querySelector('[data-act=spin]') : null;
     if (c) c.checked = lab.spin;

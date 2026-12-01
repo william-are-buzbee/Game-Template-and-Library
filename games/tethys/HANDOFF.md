@@ -4,6 +4,11 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.265 (1 Dec 2026): arms round the mouth, bundles, a sticky pick** (lab.js `labArmDrag`, `labBundleSet`; creator.js `crtBundle`; test/creator.js;
+CREATOR.md Twenty-first round, the person's four answers). An arm of a ring dragged by itself slides round the rim; shift-click bundles appendages,
+fins and arms, and a drag of one moves them all; turning the view keeps the pick. **Next:** v11.266 the stat sheet, v11.267 colour by pigment and a
+free switch. **Ask:** how the arm drag and the bundle feel.
+
 **v11.264 (30 Nov 2026): two turns and lift in play** (player.js `faceToward`, `turnPaceOf`, `liftOf`; creatures_ai.js `seekTurn`; creator.js `crtBars`;
 test/steer.js, test/creator.js; CREATOR.md Twentieth round). A body turns left–right at derive's `turnYaw` and up–down at `turnPitch` (the player, and a
 creature's chase); a sinker's flat fins carry it at speed (its sink × 1 − (v/liftV)²); the agility bar is two, left–right and up–down (the person, 30 Nov
@@ -25,11 +30,6 @@ lab.js `labArm*`; creator.js `CRT.arm`, `crtArmAdd`; test/creator.js; CREATOR.md
 width, spread, segments, widths, bend, a mirrored pair), picked by a click and shaped by the appendage's handles; one arm pair dropped from the arms tab.
 The ring stays one ring (pose, grab, hold, autotomy as before); the ten planned rings carry their plans written out, the same to the bit. **Ask:**
 whether pieces of the ring (not appendages) is right for the ringmouths; the beak as pieces.
-
-**v11.260 (30 Nov 2026): the petals as mirrored pairs** (creatures_spec.js the twelve petal mouths and the blank; lab.js the strip's split;
-test/creator.js; CREATOR.md Sixteenth round). The person: *"separate appendages is the right call, but still inverted on each side"*. Every petal
-ring is now mirrored pairs, the ring turned until it is its own mirror (1.35°, −6.15°, 16.35°); the split makes a mirror-true ring into pairs.
-**Next:** the ringmouths' arm rings and beaks as pieces (the person's yes). **Ask:** whether the darter's and needle's four petals read right as an ×.
 
 ## Open
 

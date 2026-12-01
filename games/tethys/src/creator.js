@@ -14,6 +14,7 @@ const CRT = {
   tab: '', // the panel's open tab: a part kind (v11.254)
   sel: -1, // the part picked on the body (a click on it), −1 none
   arm: -1, // on an arm ring picked: the arm clicked, its chain in the ring's order (v11.261), −1 the whole ring
+  multi: [], // the bundle (v11.265): shift-clicked appendages, fins and arms {i, arm, kind}, moved together by a drag of any of them
   scroll: {}, // each tab's variants as scrolled
   pick: false // the species' pictures open
 };
@@ -309,12 +310,32 @@ function crtAddCfg(spec, c) {
 // the part picked on the body (a click on it, v11.254): its tab opens, its variant is lit, a variant clicked becomes its shape; −1 none
 function crtSelect(i, arm) {
   const a = i >= 0 && arm !== undefined ? arm : -1;
+  if (CRT.multi.length) {CRT.multi.length = 0; labHi(lab.hi, true);} // a plain click lets the bundle go (v11.265)
   if (i === CRT.sel && a === CRT.arm && (i < 0 || (lab.v && lab.v.parts[i] && CRT.tab === lab.v.parts[i].kind))) return;
   CRT.sel = i;
   CRT.arm = a;
   if (i >= 0 && lab.v && lab.v.parts[i]) CRT.tab = lab.v.parts[i].kind;
   crtRender();
 }
+// a shift-click (v11.265): the piece into the bundle, or out of it; the one picked joins first. Only what slides on the skin or round a ring bundles
+function crtBundle(i, arm) {
+  const ok = j => {const pv = lab.v && lab.v.parts[j]; return !!pv && (pv.kind === 'limb' || pv.kind === 'fin' || labArmsOwn(pv));};
+  crtMultiOk();
+  if (!ok(i)) {crtSelect(i, arm); return;}
+  const a = labArmsOwn(lab.v.parts[i]) ? arm : -1, has = m => m.i === i && m.arm === a;
+  if (!CRT.multi.length && CRT.sel >= 0 && ok(CRT.sel) && !(CRT.sel === i && CRT.arm === a)) CRT.multi.push({i: CRT.sel, arm: labArmsOwn(lab.v.parts[CRT.sel]) ? CRT.arm : -1, kind: lab.v.parts[CRT.sel].kind});
+  const k = CRT.multi.findIndex(has);
+  if (k >= 0) CRT.multi.splice(k, 1); else CRT.multi.push({i: i, arm: a, kind: lab.v.parts[i].kind});
+  const last = CRT.multi[CRT.multi.length - 1];
+  CRT.sel = last ? last.i : -1;
+  CRT.arm = last ? last.arm : -1;
+  if (last) CRT.tab = lab.v.parts[last.i].kind;
+  if (CRT.multi.length < 2) CRT.multi.length = 0; // one is a pick, not a bundle
+  labHi(lab.hi, true);
+  crtRender();
+}
+// the bundle's members still on the body as they were (an undo may have moved the parts under it)
+function crtMultiOk() {const v = lab.v; CRT.multi = CRT.multi.filter(m => v && v.parts[m.i] && v.parts[m.i].kind === m.kind); if (CRT.multi.length < 2) CRT.multi.length = 0; return CRT.multi;}
 function crtRender() {
   if (!lab.player || !lab.v) return;
   const key = lab.v.clade + '|' + lab.v.core.kind + '|' + (typeof lab.v.coat === 'string' ? lab.v.coat : 'own');

@@ -681,6 +681,37 @@ Built (player.js `faceToward`, `turnPaceOf`, `liftOf`; creatures_ai.js `seekTurn
   its depth swimming at anything over 1.6 m/s and settles at rest.
 - **The bars.** Agility is two half bars side by side: left–right, then up–down.
 
+## Twenty-first round (1 Dec 2026): sets as conveniences, the stat sheet, colour
+
+The person, 1 Dec 2026, on v11.264: *"Makes a huge difference, I love it … It feels right too."* Then three asks, and a fourth:
+- *"When the mouth pieces are given to you, you can click on them and mess with each in a great way. But the placement of the mouth parts is not
+  adjustable if you don't place them all yourself. I would prefer being able to manipulate all the limbs of a mouth 'set,' those are just a
+  convenience as opposed to a bundle you must move together. Perhaps shift allows you to click and bundle items and move them together."*
+- *"We need some way to communicate what the bars mean below the name. Might be better to put something in the upper right hand corner, like a
+  stat sheet or something from a bestiary. but Tethys style."*
+- *"We need some way to allow for more color selection, while still being within the 'believable' range. Then we need to open it up to the
+  non-believable range, so you can deliberately pick a nonsense color if you feel but can still choose a color and enjoy that process without
+  breaking believability."*
+- *"When you click on a limb, it selects the entire mouth piece, but shows the correct orbs/nodes for each limb part. When you rotate however, it
+  immediately loses and you have to re-click. It should be more sticky."*
+
+Asked, the person's answers (1 Dec 2026):
+1. **An arm dragged goes round its mouth** (not anywhere on the body: an arm away from the mouth can't feed it); shift-click bundles pieces, and a
+   drag of any of them moves them together.
+2. **The stat sheet is labelled bars**: a small card, a word and a bar each, the number on hover; the bars under the name go.
+3. **Believable colour is chosen by pigment**: each colour slot picks a pigment the clade can make or eat, then a shade within it.
+4. **A nonsense colour is cosmetic and unmarked**: a switch opens the whole wheel; nothing else changes.
+
+Built in v11.265 (lab.js `labArmAng`, `labArmDrag`, `labBundleTake`, `labBundleMove`, `labBundleSet`, `labSkinPolar`, `labHi`; creator.js
+`CRT.multi`, `crtBundle`, `crtMultiOk`):
+- **An arm by itself.** Taking up an arm of a ring (the ringmouths' arms, the soft-arm's to the pall's) takes up that arm: it slides round the rim
+  under the hand (its entry's phi; its twin mirrored), and stays picked. The tip's handle still swings and lengthens it.
+- **Bundles.** Shift-click puts an appendage, a fin or an arm into the bundle, or takes it out (the one picked joins first; one alone is a pick).
+  The bundle is lit. Dragging any member moves them all by the same turn about the body's axis and, for the pieces on the skin, the same step
+  along it — each set down on the skin where it lands, its aim turned with it; an arm in a bundle goes round its ring. A plain click lets it go.
+- **Sticky.** A drag on the water turns the view and keeps what is picked; only a click on the water lets it go (shift-click on the water keeps it).
+- Not yet: the ring is one mesh, so a picked arm's ring lights whole; its handles are the arm's.
+
 ## The ganglion (21 Sep 2026) — a design note for later, the person's
 
 Abilities are to come from a **universal ganglion model**: a neuron cluster that drives a motor cortex, which contracts muscles — or communicates —
