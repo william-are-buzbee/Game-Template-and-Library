@@ -13463,6 +13463,15 @@ hard ground: heaps of ten to twelve near-black loaves in three courses, 2.5–7 
 - Every column's collider is its prism's eight planes (`HEXP`: `addRock` takes a figure now; the dodecahedron's twelve by default). The columns
   draw their own stream (`crng`), so the cell's rng runs through the strata as before.
 
+**The noise buffers' own stream** (audio.js `auRng`, `auNoise`, `auIR`; test/sound.json): CI's sound check failed on this change with no sound
+changed — the crackle buffer's loudness a decibel and its decay 10 → 5. The noise buffers and the impulse responses drew from `Math.random`, and
+the boot's draws before them depend on the world round the start, which the rock changed; main's own sources fail the same check in a session
+for the same reason. Each buffer now draws from its own seeded stream (its kind and its place in the order the buffers are made): the same
+recipes, a different realisation, and none of them moved again by anything that loads first. test/sound.json re-recorded: every number within
+about a decibel of before (the crackle beds −57.5 → −58.4 and −57.8 → −57.1 LUFS, the mixes within 0.4), 41 of 41 the same to the bit on a second run.
+Math.random's draws after the buffers moved with it, and test/snow.js's light "a metre off a flake" took the first flake in the buffer, which was
+now one about to be recycled at the shell's edge (nothing lit within 4 m): it takes the drawn flake nearest the camera now.
+
 **Seen** (headless Chromium, the game, before and after): the start's sandy rise — angular blocks half in the sand with paler tops, their feet
 in its colour; the fan — thick blocks and heaps; the boulder beach north-west of the start, round in the shallows; a band of columns at
 (393, 645) — a level-topped colonnade rising out of the face, the ground nowhere through it; a dike flank at (739, −171) — a honeycomb of
