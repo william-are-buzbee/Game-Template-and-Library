@@ -440,7 +440,8 @@ function clearOf(ch,x,y,z,f,sc,sy){
 // (far.js bigPlace, from sample()). A kit — anything with `lumps`: a heap, a sheet, a stack, the old dome — lies on the ground's
 // tilt measured over its own footprint (`foot` × scale each way; a sheet follows the hummock it lies on, not the grid cell under
 // its centre) and sinks by `sink` of its size plus half of how far the ground falls away round it, so it is *in* the slope it sits
-// on. A single lump (a boulder: `tilt`) or a plant sits any way up, sunk by `sink` and a little more on a slope. Before v10.4
+// on. A block (`lie`, v11.268) lies that share of the way onto the ground's tilt over its own size; a plant (or a crust: `tilt`) sits any
+// way up, sunk by `sink` and a little more on a slope. Before v10.4
 // everything lay level with a random tilt: a 90 m sheet on a 20% slope floated 9 m clear at its downhill edge (the person's
 // screenshots, 8 Sep). Sets d's position and rotation; the caller sets the scale and reads the y back. Returns false where the
 // thing cannot lie (v11.19) and the caller draws nothing: `face` — only under a face (the ground within R rises `rise` above the
@@ -460,6 +461,8 @@ function settleOn(d,f,x,z,h,sc,yaw,hAt,rng){
       for(let k=0;k<8;k++){const dv=FACE_H[k]-(m+gx*FACE_C[k]*R+gz*FACE_S[k]*R);if(dv<lo)lo=dv;else if(dv>hi)hi=dv;}
       if(-lo>gap||hi>bury)return false;}
     lieOn(d,gx,gz,yaw);y-=Math.max(0,h-m)*0.5;}
+  else if(f.lie){const R=Math.max(2,sc),gx=(hAt(x+R,z)-hAt(x-R,z))/(2*R),gz=(hAt(x,z+R)-hAt(x,z-R))/(2*R),tx=(rng()-0.5)*0.12,tz=(rng()-0.5)*0.12; // v11.268: a block lies `lie` of the way onto the ground's tilt over its own size (to v11.267 any way up within ±0.15 rad, sunk more on a slope: its downhill edge stood out of the hill — the person's frisbees), and a little either way; the two draws are the old tilt's, so no stream moves
+    y-=Math.min(1.2,Math.hypot(gx,gz))*sc*0.25*(1-f.lie);lieOn(d,gx*f.lie+tx,gz*f.lie+tz,yaw);}
   else{if(f.sink){const gx=(hAt(x+2,z)-hAt(x-2,z))/4,gz=(hAt(x,z+2)-hAt(x,z-2))/4;y-=Math.min(1.2,Math.hypot(gx,gz))*sc*0.25;}
     d.rotation.set(f.tilt?(rng()-0.5)*0.3:0,yaw,f.tilt?(rng()-0.5)*0.3:0,'XYZ');}
   d.position.set(x,y,z);return true;}
@@ -481,7 +484,7 @@ function placeCliffs(ch,rng){
     if(nearLandmark(x,z,70))continue;
     const sc=clamp(drop*(0.4+rng()*0.3),f.s[0],f.s[1]);
     d.position.set(x+ux*0.12*sc,h+(rng()-0.5)*2,z+uz*0.12*sc);
-    d.rotation.set(0.06+rng()*0.24,Math.atan2(ux,uz),(rng()-0.5)*0.2,'YXZ'); // pitch lifts the downhill lip, yaw lays local x along the contour
+    d.rotation.set((0.06+rng()*0.24)*0.15,Math.atan2(ux,uz),(rng()-0.5)*0.04,'YXZ'); // yaw lays local x along the contour; v11.268: the columns stand near upright (to v11.267 the ledges' pitch, 0.06–0.3, lifted the downhill lip: a frisbee in the face), the same draws
     d.scale.set(sc*(0.8+rng()*0.5),sc,sc*(0.8+rng()*0.4));d.updateMatrix();
     addLumps(ch,f.lumps,d.matrix,sc*0.9);
     const ck=coneK(x,z);if(ck>0){const tt=f.tints[Math.floor(rng()*f.tints.length)];list.push({m:d.matrix.clone(),tint:[lerp(tt[0],0.62,ck),lerp(tt[1],0.50,ck),lerp(tt[2],0.32,ck)]});}else list.push({m:d.matrix.clone()}); // v11.86: on the tuff cone the ledges are tuff — tan, the terrain's own colour (world.js CONE, coneK); the tint's pick is drawn here so the cell's rng runs as before

@@ -1215,9 +1215,10 @@ it warns once and the blades stay opaque.
 (4.5 m; `sample()` beyond the cell's edge so both sides of a boundary agree, 196 samples a cell inside the yields) and two (clamped to
 the grid) is in a gully or at the foot of a wall and darkens by up to 30% (`cav·0.14`); higher — a crest — lightens by up to 12%. The
 far terrain has no cavity term (4% contrast at the boundary). The shade under the canopy (`terrainColor`, so the far terrain matches):
-the floor darker by `0.22·canopyW` above −70. The foot of a boulder (`MATROCK`, `ROCK_FOOT`): the cell's rock sinks 0.35–0.45 of its
-scale (`settleOn`); from that line up over 0.8 of the scale the rock darkens by 35% in the vertex shader — instanced only, the
-structures keep their light.
+the floor darker by `0.22·canopyW` above −70. The foot of a boulder (`MATROCKF`, `ROCK_FOOT`, v11.268; a 35% darkening to v11.267, which drew a dark rim round
+every block): from where the ground meets it (`aFloor.w`, its `sink`) up over `ROCK_FOOT_H` 0.45 of its radius, its colour goes
+`ROCK_FOOT_K` 0.8 of the way to the floor's own there (`aFloor.rgb`, `terrainColor` at the block, far.js `rocksGen`) and its normal
+bends as far toward up (`ROCK_FOOT_N`): sediment banked against it, lit as the floor is. The far layer's blocks only; the structures keep their light.
 
 **Small motions.** The sessile animals breathe (`MATV`, `PULSE_GLSL`): a 2.5% radial pulse of everything above 0.25 m local at 0.4–0.6 Hz,
 phase from the instance's x,z — tubes, cups, lilies, tulips, chains, burrs, loops; crusts don't reach 0.25 m. The far cards sway
@@ -1480,8 +1481,17 @@ jellies and ink use their own materials.
 
 ## Structures, solids and cliffs
 
-**Rock (`flora.js` `rockGeo`, `DODEC`, since v9.3; facet level 2 since v9.6).** Every rock is a dodecahedron because `addRock` makes its exact
-twelve-plane collider. The kits draw it in facets: each pentagon split into five triangles from a centre pushed *inward* by
+**Rock (`flora.js` `rockGeo`, `DODEC`, since v9.3; facet level 2 since v9.6; worn since v11.268).** Every rock is a dodecahedron because `addRock` makes its exact
+twelve-plane collider (the columns since v11.268 a hexagonal prism, `HEXP`'s eight planes). **Worn (v11.268, `rockWear`):** the person
+(1 Dec 2026) saw the blocks as "wafers or frisbees of rock" sticking out of the sand. Every vertex is pulled toward the insphere by `ROCK_WEAR`
+0.28 of the way (the person's pick from a mock-up, 1 Dec; "the one on the left [the old block] may still be the correct choice" — 0 restores it)
+and in by up to `ROCK_NOISE` 0.07 more; only inward, so the rock stays inside its planes (test/physics.js checks every vertex of every form).
+The single block is facet level 1 (60 tris; level 2 put ×2.2–4.5 the triangles in a frame — 31,000 blocks in sight on the giant) and its bed
+is pressed flat at `BOULDER_BED` −0.5. **Silted (`rockSilt`):** a facet's colour × `ROCK_SILT` [1.55, 1.5, 1.3] by
+how much it faces up (cosine 0.35–0.85, × `ROCK_SILT_K` 0.7), × (1 − `ROCK_UNDER` 0.4) facing down. **Seated:** a block lies `lie` 0.75 of the
+way onto the ground's tilt over its own size (to v11.267 any way up ±0.15 rad, its downhill edge out of the hill), and sits higher: `sink`
+(the ground's height in its own radii) −0.3 on the fan, −0.5 on bare rock, −0.1 on sand, −0.4 talus (0.35–0.45 before: two thirds of the
+block under the ground, its visible part a flat cap). The rest of this paragraph is the v9.3–v9.6 facets, unchanged: The kits draw it in facets: each pentagon split into five triangles from a centre pushed *inward* by
 0.4–1 × `ROCK_DENT` (0.035) of the inradius (level 1, 60 tris), and at **level 2** each of those split in four at its edge
 midpoints, every midpoint pulled toward the figure's centre by 0.1–0.6 × `ROCK_DENT` (the figure is convex about its
 centre, so the drawn rock still lies inside its collision planes — the headless check confirms every vertex is inside; an
@@ -1514,12 +1524,13 @@ with the one basalt palette `ROCKT` and `MATROCK`):
 
 | form | kit | entries | where (by the fields, never a place) |
 |---|---|---|---|
-| **block** | one dodecahedron (`boulderGeo`, collider `{d:1}`) | `boulder` 330 a cell on the fan and the arms (`young`), `boulder2` 60 on bare rock (`sub` ≥ 0.72, `maxSlope` 1.2), `boulder3` 12 on sand, **`talus`** 420 tries under a face (`face` [14, 6], off the fan and the arms) | the fan's field, a flow's rubble, and talus at the foot of every face: the risers' boulder beaches, the scarp, the dikes, the rim |
+| **block** | one worn dodecahedron (`BOULDER_G`: `rockGeo` worn by `ROCK_WEAR`, its bed flat, silted; collider `{d:1}`; `lie` 0.75 since v11.268) | `boulder` 330 a cell on the fan and the arms (`young`), `boulder2` 60 on bare rock (`sub` ≥ 0.72, `maxSlope` 1.2), `boulder3` 12 on sand, **`talus`** 420 tries under a face (`face` [14, 6], off the fan and the arms) | the fan's field, a flow's rubble, and talus at the foot of every face: the risers' boulder beaches, the scarp, the dikes, the rim |
 | **heap** | fifteen alike blocks piled two courses (`heapGeo`, 3600 tris) | `crag` 8–20 (h −180..−60), `crag2` 6–14 (h −300..−150), on the fan (`young` ≥ 0.8, `heat` ≤ 0.05), `fit` [0.35, 0.5]; `crag3` 4–10 under a face (`face` [16, 8], `sub` ≥ 0.6) | the fan's hummocks; a rockfall cone at a face's foot |
-| **sheet** | seven flat lumps, shingled (`sheetGeo`, 5.6 wide) | `slab` 6–14 (h −170..−60), `slab2` 5–12 (h −230..−100), on the fan, `fit` [0.3, 0.55] | the slide's coherent blocks (toreva blocks) lying in the fan where it can carry them |
+| **blocks** (v11.268; the sheet to v11.267, seven flat lumps the person saw as wafers) | eight thick jointed blocks on a jittered 3×3 (`blocksGeo`, 0.6–0.85 as thick as wide) | `slab` 6–14 (h −170..−60), `slab2` 5–12 (h −230..−100), on the fan, `fit` [0.3, 0.55], `sink` 0.2 | the slide's coherent blocks (toreva blocks) lying in the fan where it can carry them |
+| **pillows** (v11.268) | ten to twelve loaves worn nearly round (`pillowGeo`, `PILLOW_WEAR` 0.85), three courses | `pillow` 3–7, `pillow2` 2.5–6, `per` 8/6, h −700..−20, `young` 0.5–0.85, `heat` ≤ 0.1, `sub` ≥ 0.4, `field` 0.012, near-black `PILLOWT` | basalt that erupted under water: the rift arms and the flows where they ran on into the sea |
 | **stack** | struck v11.95 with the pit and its seven cairns (the person: a holdover) | — | — |
 | **mound** (v11.98, DEEP §3) | the heap kit (`HEAP_B`) in the deep reef former's pale rubble | `mound` 6–14, `per` 2, h −900..−200 on old (`young` ≤ 0.2), sharply convex (`rel` ≥ 0.85) hard ground, `oxy` ≥ 0.35 | the deep gardens' own rubble on the drowned summits; since v11.107 the reefs' spur crests (38.5 km² in the old square) |
-| **ledge** | three flat lumps in a row (`ledgeGeo`) | `ledge`, `per` 0: `placeCliffs` lays them along the contour on steep faces | strata on a cliff |
+| **columns** (v11.268; the ledge to v11.267, three flat lumps pitched up at the lip) | 21 hexagonal prisms in three rows, the back rows taller (`columnsGeo`, `hex` lumps with `HEXP` colliders, 336 tris) | `ledge` (the id kept), `per` 0: `placeCliffs` stands them along the contour on steep faces, near upright | a lava flow's columnar jointing where a cliff cuts it |
 
 The blocks are per-cell flora; heaps, sheets and stacks are structures (`big:true`: placed once for the whole world by
 `bigsFor`, drawn by the far layer with `MATROCKB`, collision registered by the cell). **The placement rule** (`chunks.js`

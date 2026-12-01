@@ -4,6 +4,12 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.268 (1 Dec 2026): the worn rock** (flora.js `rockWear`, `rockSilt`, `blocksGeo`, `pillowGeo`, `columnsGeo`; chunks.js `settleOn` `lie`;
+scene.js `ROCK_FOOT`; physics.js `HEXP`; DESIGN "The rock"). The person: the rocks looked like "wafers or frisbees" sticking out of the sand. Every
+rock worn toward round by `ROCK_WEAR` 0.28 (the person's pick; 0 is the old block) inside the same collider, silted on top; a block lies on the
+slope and sits a third buried, not two thirds, its foot taking the floor's colour; the fan's sheets are thick jointed blocks; pillow lava on the
+rift arms under the sea; the cliffs' ledges are basalt columns. **Ask:** the wear (0.28 or the old angular block), the pillows, the columns, the foot.
+
 **v11.267.1 (1 Dec 2026): one arm lit, with its twin** (lab.js `labArmOverlay`, `labArmLight`; CREATOR.md Twenty-first round). The person: the hold on an arm is
 right, but hovering lit the whole mouth. Now the arm under the hand lights alone (its own triangles drawn over in the lit colour), and a bundle's arms
 the same, each with its mirror twin (the person: yes). Bundles stay as the shift-click (the person: nothing more on them).
@@ -21,11 +27,6 @@ name. **Next:** v11.267, colour by pigment and a free switch. **Ask:** whether t
 CREATOR.md Twenty-first round, the person's four answers). An arm of a ring dragged by itself slides round the rim; shift-click bundles appendages,
 fins and arms, and a drag of one moves them all; turning the view keeps the pick. **Next:** v11.266 the stat sheet, v11.267 colour by pigment and a
 free switch. **Ask:** how the arm drag and the bundle feel.
-
-**v11.264 (30 Nov 2026): two turns and lift in play** (player.js `faceToward`, `turnPaceOf`, `liftOf`; creatures_ai.js `seekTurn`; creator.js `crtBars`;
-test/steer.js, test/creator.js; CREATOR.md Twentieth round). A body turns left–right at derive's `turnYaw` and up–down at `turnPitch` (the player, and a
-creature's chase); a sinker's flat fins carry it at speed (its sink × 1 − (v/liftV)²); the agility bar is two, left–right and up–down (the person, 30 Nov
-2026). **Ask:** how the hingeshells feel turning up and down (the hose's pitch is half its yaw); whether the world's sinkers should sink too (only the player drifts with its buoyancy; a creature holds its depth).
 
 ## Open
 

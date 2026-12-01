@@ -39,23 +39,27 @@ function addEllipsoid(ch,W){
 // plane n.x <= DINR becomes ((W^-T n) . (p - c)) <= DINR, normalised.
 const DN=(function(){const t=(1+Math.sqrt(5))/2,out=[];for(const a of [1,-1])for(const b of [1,-1]){out.push([a,0,b*t]);out.push([0,a*t,b]);out.push([a*t,b,0]);}return out.map(v=>{const l=Math.hypot(v[0],v[1],v[2]);return [v[0]/l,v[1]/l,v[2]/l];});})();
 const DINR=0.7946544723; // the inradius of a dodecahedron of circumradius 1 (flora.js rockGeo builds the drawn rock on the same figure)
-function addRock(ch,W){
+// HEXP (v11.268, flora.js columnsGeo): a hexagonal prism's planes in the same form — corner radius 1, half-height 1: six sides at the apothem
+// (0.866), the top and the bottom at 1, and those two twice more so the rock loop's twelve planes hold (a plane twice is the same test). R: its
+// circumradius over the dodecahedron's 1, for the bound. A lump `hex` is one (physics addLumps)
+const HEXP=(function(){const n=[],d=[];for(let k=0;k<6;k++){const a=(k+0.5)*TAU/6;n.push([Math.cos(a),0,Math.sin(a)]);d.push(Math.cos(TAU/12));}for(let r=0;r<3;r++){n.push([0,1,0]);d.push(1);n.push([0,-1,0]);d.push(1);}return {n:n,d:d,R:Math.SQRT2};})();
+function addRock(ch,W,P){ // P: a figure's planes ({n,d,R}: HEXP), else the dodecahedron's
   const a=W[0],d=W[1],g=W[2],b=W[4],e=W[5],h=W[6],c=W[8],f=W[9],i=W[10]; // rows (a b c / d e f / g h i) of the 3x3
   const A=e*i-f*h,B=-(d*i-f*g),C=d*h-e*g,det=a*A+b*B+c*C;if(Math.abs(det)<1e-9)return;
   const id=1/det;
   // the inverse, by rows: r0=(A, -(b*i-c*h), (b*f-c*e)) ...; W^-T n = (col0 of Winv . n, col1 . n, col2 . n) = (rows of Winv^T)
   const i00=A*id,i01=-(b*i-c*h)*id,i02=(b*f-c*e)*id,i10=B*id,i11=(a*i-c*g)*id,i12=-(a*f-c*d)*id,i20=C*id,i21=-(a*h-b*g)*id,i22=(a*e-b*d)*id;
   const cx=W[12],cy=W[13],cz=W[14],pl=new Float32Array(48);
-  for(let k=0;k<12;k++){const n=DN[k];let nx=i00*n[0]+i10*n[1]+i20*n[2],ny=i01*n[0]+i11*n[1]+i21*n[2],nz=i02*n[0]+i12*n[1]+i22*n[2];const nl=len3(nx,ny,nz);nx/=nl;ny/=nl;nz/=nl;
-    pl[k*4]=nx;pl[k*4+1]=ny;pl[k*4+2]=nz;pl[k*4+3]=DINR/nl+nx*cx+ny*cy+nz*cz;}
-  const br=Math.max(len3(W[0],W[1],W[2]),len3(W[4],W[5],W[6]),len3(W[8],W[9],W[10]));
+  for(let k=0;k<12;k++){const n=P?P.n[k]:DN[k];let nx=i00*n[0]+i10*n[1]+i20*n[2],ny=i01*n[0]+i11*n[1]+i21*n[2],nz=i02*n[0]+i12*n[1]+i22*n[2];const nl=len3(nx,ny,nz);nx/=nl;ny/=nl;nz/=nl;
+    pl[k*4]=nx;pl[k*4+1]=ny;pl[k*4+2]=nz;pl[k*4+3]=(P?P.d[k]:DINR)/nl+nx*cx+ny*cy+nz*cz;}
+  const br=Math.max(len3(W[0],W[1],W[2]),len3(W[4],W[5],W[6]),len3(W[8],W[9],W[10]))*(P?P.R:1);
   const s={t:4,x:cx,y:cy,z:cz,pl:pl,br:br};ch.solids.push(s);hashAdd(ch,s,cx-br,cx+br,cz-br,cz+br);solidBound(ch,cx,cy,cz,br);
 }
 // Lumps: {x,y,z,r,s,rot} (a rock lump: a dodecahedron of circumradius r, stretched s and tilted rot, through m) or
 // {x,y,z,r} (a plain sphere of radius r*rs through m's translation).
 const LM4=new THREE.Matrix4(),LQ=new THREE.Quaternion(),LE=new THREE.Euler(),LV=new THREE.Vector3(),LS=new THREE.Vector3();
 function lumpMatrix(l,m){LE.set(l.rot[0],l.rot[1],l.rot[2]);LQ.setFromEuler(LE);LV.set(l.x,l.y,l.z);LS.set(l.s[0]*l.r,l.s[1]*l.r,l.s[2]*l.r);LM4.compose(LV,LQ,LS);if(m)LM4.premultiply(m);return LM4.elements;}
-function addLumps(ch,lumps,m,rs){for(const l of lumps){if(l.s)addRock(ch,lumpMatrix(l,m));else{T4.set(l.x,l.y,l.z).applyMatrix4(m);addSolid(ch,T4.x,T4.y,T4.z,l.r*rs);}}}
+function addLumps(ch,lumps,m,rs){for(const l of lumps){if(l.s)addRock(ch,lumpMatrix(l,m),l.hex?HEXP:null);else{T4.set(l.x,l.y,l.z).applyMatrix4(m);addSolid(ch,T4.x,T4.y,T4.z,l.r*rs);}}}
 // A flora instance's colliders from its entry's `col` (local unit space) through the instance matrix. Capsule radii scale
 // with the xz scale, spheres with the mean scale. Pads (rafts) become discs that follow the instance's bob.
 function addFloraSolids(ch,f,m,x,y,z,inst,soft){ // soft: a swaying plant — its solids are flagged fl, so a push against them is a brush, not a knock (audio.js)

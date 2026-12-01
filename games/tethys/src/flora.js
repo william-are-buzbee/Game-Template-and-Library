@@ -585,9 +585,6 @@ function ironB(rg, k) {
 }
 // ---------- kept geometries (one variant each) ----------
 // (vid0, the zero `vid` for a kept geometry on a variant-aware material, went with the bladder's builder, v11.67: nothing kept is drawn that way now)
-function boulderGeo() {
-  return merge([part(new THREE.DodecahedronGeometry(1, 0), 0, 0, 0, W)]);
-}
 function chimneyGeo() {
   return merge([
     part(G.cyl(0.9, 1.7, 4, 7), 0, 2, 0, [0.22, 0.16, 0.12]),
@@ -613,8 +610,8 @@ function bladderB(rg,k){const ex=k/2,P=[part(G.cyl(lerp(0.10,0.17,ex),lerp(0.2,0
 // makes its exact twelve-plane collider. rockGeo draws that same figure with each pentagon split into five facets from a
 // centre pushed a little *inward* (a spalled, chiselled read — the person saw the big single lumps as "only a few faces",
 // low-poly against the boulder-covered ground) and a shade per facet, so a lump shows sixty facets and still stays inside
-// its own collision planes: only the face centres move, and only in. 60 tris against the plain dodecahedron's 36; the small
-// boulders (330-420 a cell) keep the plain one. DODEC: the figure's vertices and its faces as five vertex indices each,
+// its own collision planes: only the face centres move, and only in. 60 tris against the plain dodecahedron's 36 (the small
+// boulders, 330-420 a cell, kept the plain one to v11.267). DODEC: the figure's vertices and its faces as five vertex indices each,
 // ordered round physics.js DN[k] so the triangles wind outward.
 const DODEC = (function () {
   const t = (1 + Math.sqrt(5)) / 2,
@@ -657,10 +654,11 @@ const DODEC = (function () {
 // the lump still stays inside its twelve collision planes (an edge midpoint drawn in makes a crease along the block's edge) — with a
 // shade per facet on top of a shade per face: the coarse planes of a fractured block with fine spall on them (240 tris). The person
 // saw a big single lump as "fewer polygons" beside the boulder-covered ground and wanted the higher-polygon look; the kits and the
-// arches use lvl 2, the ledges (up to ~120 a cell on the massif) lvl 1, and the small boulders keep the plain 36-tri figure.
+// arches use lvl 2, the ledges (up to ~120 a cell on the massif) lvl 1, and the small boulders kept the plain 36-tri figure (to v11.267: since,
+// the worn block at the tier's level, BOULDER_G).
 // Midpoints are cached by edge (shared by two faces) and by spoke (shared by two facets of a face), so the facets meet without cracks.
 // The colour attribute is 1±jit grey, multiplied into the part's colour by merge().
-function rockGeo(r, rg, dent, jit, lvl) {
+function rockGeo(r, rg, dent, jit, lvl, wear, bed) {
   const pos = [],
     col = [],
     mid = {};
@@ -703,20 +701,67 @@ function rockGeo(r, rg, dent, jit, lvl) {
       tri(mab, mbc, mca, sh());
     }
   }
+  if (wear) rockWear(pos, r, rg, wear, bed);
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   return g;
 }
+// rockWear(pos, r, rg, wear, bed) (v11.268): the block worn. The person (1 Dec 2026), on the boulders: "wafers or frisbees of rock" sticking
+// out of the sand — a dodecahedron's flat pentagons, cut by the ground. Every vertex is pulled toward the figure's insphere by `wear` of the
+// way (ROCK_WEAR: 0.28, the person's pick of the mock-up's middle panel, 1 Dec 2026; "the one on the left may still be the correct choice" —
+// 0 is the old block), and in by up to ROCK_NOISE more: the corners and edges round off, the face centres hardly move. Only ever inward, so
+// the lump stays inside its twelve collision planes (physics.js addRock): the collider is unchanged, the rock shows up to ~5% inside it at
+// the corners. bed: the figure's bottom pressed flat toward local y = bed·r (a single block lies on its broadest side; null for a kit's
+// lumps, which turn every way). A vertex shared by facets is moved once (keyed by its place), so they meet without cracks.
+function rockWear(pos, r, rg, wear, bed) {
+  const moved = new Map(), inn = DINR * r * ROCK_WORN;
+  for (let i = 0; i < pos.length; i += 3) {
+    const key = Math.round(pos[i] * 4096) + ',' + Math.round(pos[i + 1] * 4096) + ',' + Math.round(pos[i + 2] * 4096);
+    let q = moved.get(key);
+    if (!q) {
+      const x = pos[i], y = pos[i + 1], z = pos[i + 2], l = Math.hypot(x, y, z);
+      let m = 0;
+      for (const n of DN) m = Math.max(m, (x * n[0] + y * n[1] + z * n[2]) / l);
+      const rd = (DINR * r) / m, t = rd + (inn - rd) * wear, k = (Math.min(l, t) * (1 - ROCK_NOISE * rg())) / l;
+      q = [x * k, y * k, z * k];
+      if (bed !== null && bed !== undefined && q[1] < bed * r) q[1] = bed * r + (q[1] - bed * r) * 0.2;
+      moved.set(key, q);
+    }
+    pos[i] = q[0]; pos[i + 1] = q[1]; pos[i + 2] = q[2];
+  }
+}
+// rockSilt(g) (v11.268): what faces up holds the silt that settles on it, what faces down is in its own shade — the light comes from above, and
+// so does the sediment. The facets' colours (each triangle's own) × ROCK_SILT toward its colour by how much the facet faces up (a cosine
+// from 0.35 to 0.85, × ROCK_SILT_K), × (1 − ROCK_UNDER) toward the underside. Baked into a kit's or a block's geometry in its own frame:
+// placed, its up is the ground's, near enough (chunks.js settleOn lays it on). The colour multiplies the instance's tint, so the silt on
+// basalt [0.34,0.37,0.41] comes out [0.52,0.55,0.53]; the floor's own colour reaches only the foot (scene.js ROCK_FOOT, the boulders).
+function rockSilt(g) {
+  const p = g.attributes.position.array, c = g.attributes.color.array;
+  for (let i = 0; i < p.length; i += 9) {
+    const ax = p[i + 3] - p[i], ay = p[i + 4] - p[i + 1], az = p[i + 5] - p[i + 2], bx = p[i + 6] - p[i], by = p[i + 7] - p[i + 1], bz = p[i + 8] - p[i + 2];
+    const nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx, ln = Math.hypot(nx, ny, nz) || 1, up = ny / ln;
+    const t = smooth(0.35, 0.85, up) * ROCK_SILT_K, u = 1 - ROCK_UNDER * smooth(0, 0.8, -up);
+    for (let v = 0; v < 9; v += 3) for (let k = 0; k < 3; k++) c[i + v + k] *= lerp(1, ROCK_SILT[k], t) * u;
+  }
+  g.attributes.color.needsUpdate = true;
+  return g;
+}
 const ROCK_DENT = 0.035,
   ROCK_JIT = 0.07,
-  ROCK_LVL = Q.rockLvl; // a 30-radius lump's face centres sit at most one unit inside its collider; the shade spread that shows the facets
+  ROCK_LVL = Q.rockLvl, // a 30-radius lump's face centres sit at most one unit inside its collider; the shade spread that shows the facets
+  ROCK_WEAR = 0.28, // v11.268 (rockWear): how far toward round — 0 the old block, 1 its insphere; the person's pick, 1 Dec 2026
+  ROCK_WORN = 1.02, // the insphere the wear heads for, × the inradius (a hair past it: the face centres stay put)
+  ROCK_NOISE = 0.07, // the most a worn vertex is pulled in on top (a share of its radius): no two blocks alike
+  ROCK_SILT = [1.55, 1.5, 1.3], // rockSilt: the colour × on a facet facing straight up (the tint's basalt grey → a pale warm silt)
+  ROCK_SILT_K = 0.7, // how much of the way an upward facet goes to it
+  ROCK_UNDER = 0.4; // the darkening of a facet facing straight down
 // A rock kit: a cluster of lumps with per-lump shade. Returns the geometry and its collision lumps (local units: each
 // lump's centre, circumradius, stretch and tilt — physics.js addLumps makes a twelve-plane rock of each). The facets get their own
 // rng seeded by one draw of the kit's, so the facet level doesn't move the lumps (v9.3-v9.5 drew the facets from the kit's stream:
 // this build's kits are laid out a little differently from theirs, once).
-function rockLump(P, lumps, r, x, y, z, sx, sy, sz, rot, shade, rg, lvl) {
-  const g = rg ? rockGeo(r, mulberry((rg() * 4294967296) >>> 0), ROCK_DENT, ROCK_JIT, lvl || ROCK_LVL) : new THREE.DodecahedronGeometry(r, 0);
+function rockLump(P, lumps, r, x, y, z, sx, sy, sz, rot, shade, rg, lvl, wear) {
+  const g = rg ? rockGeo(r, mulberry((rg() * 4294967296) >>> 0), ROCK_DENT, ROCK_JIT, lvl || ROCK_LVL, wear === undefined ? ROCK_WEAR : wear, null) : new THREE.DodecahedronGeometry(r, 0);
   P.push(part(g, x, y, z, [shade, shade * 1.03, shade * 1.08], {r: rot, s: [sx, sy, sz]}));
   lumps.push({x: x, y: y, z: z, r: r, s: [sx, sy, sz], rot: rot});
 }
@@ -735,7 +780,7 @@ function lumpsTop(lumps) {
     _lp.set(l.x, l.y, l.z);
     _ls.set(l.s[0] * l.r, l.s[1] * l.r, l.s[2] * l.r);
     _lm.compose(_lp, _lq, _ls);
-    for (const v of DODEC.v) {
+    for (const v of l.hex ? HEXV : DODEC.v) {
       _lv.set(v[0], v[1], v[2]).applyMatrix4(_lm);
       if (_lv.y > top) top = _lv.y;
     }
@@ -749,12 +794,12 @@ function lumpsFoot(lumps) {
   return f;
 }
 function kit(P, lumps) {
-  return {geo: merge(P), lumps: lumps, top: lumpsTop(lumps), foot: lumpsFoot(lumps)};
+  return {geo: rockSilt(merge(P)), lumps: lumps, top: lumpsTop(lumps), foot: lumpsFoot(lumps)};
 }
-// ---- the four rock forms (v10.5). Every rock in the world is one of these, at some size, set on the ground by one rule
+// ---- the rock forms (v10.5; v11.268: the sheet is the blocks, the ledge the columns, and the pillows new). Every rock in the world is one of these, at some size, set on the ground by one rule
 // (chunks.js settleOn). There are no place-specific rocks: the fields say where each form is common (young = the collapse's
 // fan, where the rock is broken; sub = bare rock anywhere) and nothing reads a place.
-// block: one lump (boulderGeo, above): talus, a boulder field on the fan, the odd erratic on sand
+// block: one worn lump (BOULDER_G, below): talus, a boulder field on the fan, the odd erratic on sand
 // heap: a hummock's carapace — fifteen blocks of much the same size piled two courses high, wide and low (v11.19; to v11.18 one
 // big lump with four satellites: the person saw it as a videogame rock). A debris-avalanche hummock is a heap of shattered blocks
 // with a size set by the fall, so the blocks are alike; nine on the ground (a ring and a centre), four on their shoulders, two on
@@ -772,75 +817,95 @@ function heapGeo(seed) {
   for (let i = 0; i < 2; i++) blk(0.34 + rg() * 0.12, rg() * 0.22, rg() * TAU, 0.8 + rg() * 0.08, 0.9);
   return kit(P, lumps);
 }
-// sheet: seven wide flat lumps, shingled — the slide's coherent blocks lying in the fan (Earth's proof: the toreva blocks of
-// every big flank slump). What the person liked in the rockfall: rock "completely covering the ground, flat and wide". Flat-lying
-// (tilts ±0.03/±0.06 rad) and thin (0.3): a tilted plate this wide floats at its edge
-function sheetGeo(seed) {
-  const rg = mulberry(seed),
-    P = [],
-    lumps = [];
-  rockLump(P, lumps, 1, 0, 0, 0, 1.35, 0.3, 1.1, [(rg() - 0.5) * 0.06, rg() * TAU, (rg() - 0.5) * 0.06], 0.95 + rg() * 0.1, rg);
-  for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * TAU + rg() * 0.8,
-      d = 0.85 + rg() * 0.55,
-      r = 0.5 + rg() * 0.4;
-    rockLump(
-      P,
-      lumps,
-      r,
-      Math.cos(a) * d,
-      -0.02 + rg() * 0.14,
-      Math.sin(a) * d,
-      1.1 + rg() * 0.45,
-      0.24 + rg() * 0.12,
-      0.9 + rg() * 0.4,
-      [(rg() - 0.5) * 0.12, rg() * TAU, (rg() - 0.5) * 0.12],
-      0.85 + rg() * 0.25,
-      rg
-    );
+// blocks (v11.268; the sheet to v11.267): the slide's coherent blocks lying in the fan (Earth's proof: the toreva blocks of every big flank
+// slump) — a field of thick jointed blocks. To v11.267 seven wide plates 0.24–0.36 as thick as they were wide, "what the person liked in the
+// rockfall: flat and wide" (v9.3); the person, 1 Dec 2026, of the wafers they made: "change that completely". A block that slid is a piece of
+// the flow it was, as thick as the flow: here 0.6–0.85 of its width, eight on a jittered three-by-three with gaps between (the joints), each
+// leaning a little (±0.14 rad) as the slide dropped it, worn as every block is
+function blocksGeo(seed) {
+  const rg = mulberry(seed), P = [], lumps = [];
+  for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) {
+    const skip = rg() < 0.12, r = 0.42 + rg() * 0.14, x = a * 0.78 + (rg() - 0.5) * 0.18, z = b * 0.74 + (rg() - 0.5) * 0.18, sx = 1.05 + rg() * 0.25, sy = 0.6 + rg() * 0.25, sz = 0.95 + rg() * 0.25;
+    const rot = [(rg() - 0.5) * 0.28, rg() * TAU, (rg() - 0.5) * 0.28], sh = 0.86 + rg() * 0.2;
+    if (skip && lumps.length < 8) continue; // a block missing from the field: the slide's gaps
+    rockLump(P, lumps, r, x, -0.04 + rg() * 0.12, z, sx, sy, sz, rot, sh, rg);
   }
   return kit(P, lumps);
 }
-// ledge: three flat lumps in a row with a chunk under them — strata on a steep face, laid along the contour (chunks.js placeCliffs)
-function ledgeGeo(seed) {
-  const rg = mulberry(seed),
-    P = [],
-    lumps = []; // facet level 1: up to ~120 a cell on a cliff
-  for (let i = -1; i <= 1; i++)
-    rockLump(
-      P,
-      lumps,
-      0.95,
-      i * 0.85 + (rg() - 0.5) * 0.2,
-      (rg() - 0.5) * 0.12,
-      (rg() - 0.5) * 0.2,
-      1.0 + rg() * 0.25,
-      0.42 + rg() * 0.15,
-      0.7 + rg() * 0.2,
-      [rg() * 0.3, rg() * TAU, rg() * 0.3],
-      0.88 + rg() * 0.2,
-      rg,
-      1
-    );
-  rockLump(P, lumps, 0.55, (rg() - 0.5) * 0.8, -0.38, 0.25, 1, 0.8, 1, [rg() * TAU, rg() * TAU, rg() * TAU], 0.84, rg, 1);
+// pillows (v11.268): what basalt does when it erupts under water — the crust freezes at once and the lava inside buds through it as a
+// loaf, a pillow, then another from that one, a heap of them down the slope (Earth's proof: every mid-ocean ridge, and Hawaii's lava
+// entering the sea builds them today). Ours is a young shield whose rift arms and flows run on under the water, so they are pillowed there.
+// Ten to twelve loaves, 1.3 × 0.74–0.86 × 0.95 of their size, worn nearly round (PILLOW_WEAR: their crust was never broken, only cracked),
+// piled in three courses (a ring, three on its shoulders, one on top) along one direction with ±0.5 rad between them — the way the lobe
+// flowed; the kit's own yaw is the place's
+function pillowGeo(seed) {
+  const rg = mulberry(seed), P = [], lumps = [], n = 10 + Math.floor(rg() * 3);
+  for (let i = 0; i < n; i++) {
+    const k = i < n - 4 ? 0 : i < n - 1 ? 1 : 2, a = (i / n) * TAU * 2.3 + rg() * 0.7, d = [0.5 + rg() * 0.3, 0.2 + rg() * 0.15, rg() * 0.1][k], r = 0.36 + rg() * 0.12;
+    const rot = [(rg() - 0.5) * 0.24, (rg() - 0.5) * 1.0, (rg() - 0.5) * 0.24], sh = 0.86 + rg() * 0.2;
+    rockLump(P, lumps, r, Math.cos(a) * d * 1.15, [0.04, 0.36, 0.64][k] + rg() * 0.08, Math.sin(a) * d * 0.85, 1.3, 0.74 + rg() * 0.12, 0.95, rot, sh, rg, 0, PILLOW_WEAR);
+  }
+  return kit(P, lumps);
+}
+const PILLOW_WEAR = 0.85; // pillowGeo: a pillow's crust is whole: near the insphere, its faces only shadows of the dodecahedron
+// columns (v11.268; the ledge to v11.267): a cliff cut through a lava flow shows its columns — the flow shrank as it cooled and cracked
+// into prisms, six-sided most often (Earth's proof: the Giant's Causeway, Svartifoss, every thick basalt flow). To v11.267 three flat
+// lumps in a row laid along the contour and pitched up at the lip: the person saw frisbees. Three rows of seven along local x (chunks.js
+// placeCliffs lays x along the contour, +z into the face), packed in a hexagon's step, the back rows taller as the face rises; each column a
+// hexagonal prism (`hex` lumps: their colliders the prism's own eight planes, physics.js HEXP) with its top a little canted, as a cooling
+// surface leaves it. No bottom: it is in the face. 16 triangles a column, 336 a kit
+const HEXV = (function () {
+  const V = [];
+  for (const y of [-1, 1]) for (let k = 0; k < 6; k++) V.push([Math.cos((k * TAU) / 6), y, Math.sin((k * TAU) / 6)]);
+  return V;
+})();
+function hexColumnGeo(rg, cant) {
+  const pos = [], col = [], ca = rg() * TAU, top = k => 1 - cant * (1 + Math.cos((k * TAU) / 6 - ca)), sh = 1 + (rg() - 0.5) * 0.14;
+  const C = k => [Math.cos((k * TAU) / 6), 0, Math.sin((k * TAU) / 6)];
+  const tri = (a, b, c, s) => { pos.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]); for (let m = 0; m < 3; m++) col.push(s, s, s); };
+  for (let k = 0; k < 6; k++) {
+    const a = C(k), b = C((k + 1) % 6), s = sh * (1 + (rg() - 0.5) * 0.12);
+    const a0 = [a[0], -1, a[2]], b0 = [b[0], -1, b[2]], a1 = [a[0], top(k), a[2]], b1 = [b[0], top((k + 1) % 6), b[2]];
+    tri(a0, a1, b1, s); tri(a0, b1, b0, s);
+  }
+  for (let k = 1; k < 5; k++) { const a = C(0), b = C(k + 1), c = C(k); tri([a[0], top(0), a[2]], [b[0], top(k + 1), b[2]], [c[0], top(k), c[2]], sh * 1.04); }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  return g;
+}
+function columnsGeo(seed) {
+  const rg = mulberry(seed), P = [], lumps = [], rc = 0.13, step = rc * Math.sqrt(3);
+  for (let row = 0; row < 3; row++) for (let i = 0; i < 7; i++) {
+    const x = (i - 3) * step + (row % 2 ? step / 2 : 0) + (rg() - 0.5) * 0.02, z = -0.3 + row * rc * 1.5, r = rc * (0.94 + rg() * 0.06);
+    const bot = -1, tp = -0.35 + row * 0.38 + (rg() - 0.5) * 0.3 + (rg() < 0.15 ? -0.3 : 0), hh = (tp - bot) / 2, yc = (tp + bot) / 2, rot = [0, ((rg() - 0.5) * TAU) / 18, 0];
+    P.push(part(hexColumnGeo(rg, 0.03 + rg() * 0.05), x, yc, z, [0.92, 0.95, 1], {r: rot, s: [r, hh, r]}));
+    lumps.push({x: x, y: yc, z: z, r: r, s: [1, hh / r, 1], rot: rot, hex: true});
+  }
   return kit(P, lumps);
 }
 const HEAP_A = heapGeo(7),
   HEAP_B = heapGeo(19),
-  SHEET_A = sheetGeo(41),
-  SHEET_B = sheetGeo(53),
-  LEDGE = ledgeGeo(23);
+  BLOCKS_A = blocksGeo(41),
+  BLOCKS_B = blocksGeo(53),
+  PILLOW_A = pillowGeo(61),
+  PILLOW_B = pillowGeo(67),
+  COLUMNS = columnsGeo(23);
 const ROCKT = [
   [0.34, 0.37, 0.41],
   [0.3, 0.32, 0.34],
   [0.4, 0.39, 0.37]
 ]; // basalt, three greys
+const PILLOWT = [[0.17, 0.18, 0.2], [0.2, 0.2, 0.21], [0.2, 0.19, 0.18]]; // fresh pillow basalt: its glassy rind near black, one a little brown where the glass has begun to alter (palagonite)
 // a rock entry: a kit (geo, lumps, top, foot) or a single block (BOULDER_G with its {d:1} collider), the rock material, the palette. The blocks share
-// one geometry (v11.157): the far layer draws them all as one instanced mesh a region
-const BOULDER_G = boulderGeo();
+// one geometry (v11.157): the far layer draws them all as one instanced mesh a region. v11.268: the block worn (rockWear, its bed flat at
+// BOULDER_BED below its centre — under the ground, as settleOn sets it) and silted on top (rockSilt); `lie` (settleOn): it lies that share of
+// the way onto the ground's tilt instead of any way up — a block on a slope rests on it, not level with its downhill edge in the air
+const BOULDER_BED = -0.5,
+  BOULDER_G = rockSilt(merge([part(rockGeo(1, mulberry(2718), ROCK_DENT, ROCK_JIT, 1, ROCK_WEAR, BOULDER_BED), 0, 0, 0, W)])); // facet level 1 on every tier: 60 triangles (level 2's 240 put 2–4.5× the triangles in a frame — the far layer draws every block to ROCK_FAR, 31,000 of them in sight on the giant)
 function rock(id, k, o) {
   return Object.assign(
-    k ? {id: id, geo: k.geo, lumps: k.lumps, top: k.top, foot: k.foot} : {id: id, geo: BOULDER_G, col: [{d: 1}]},
+    k ? {id: id, geo: k.geo, lumps: k.lumps, top: k.top, foot: k.foot} : {id: id, geo: BOULDER_G, col: [{d: 1}], lie: 0.75},
     {mat: MATROCK, tints: ROCKT, sx: [0.7, 1.3]},
     o
   );
@@ -1350,11 +1415,14 @@ const FLORA = [
   // rock (the four forms above; one placement rule, chunks.js settleOn; DESIGN Structures, "Where rock goes" — v11.19). The block:
   // the fan's boulder field and the rift arms' rubble (young), a scatter on bare rock that a block can rest on (sub; maxSlope 1.2:
   // nothing sits on a face), a few on sand and mud, and talus — blocks at the foot of a face (`face`: the ground rises 6 within 14),
-  // which is where the risers, the scarp, the dike flanks and the rim shed to
-  rock('boulder', null, {farRock: true, s: [1, 4.5], sink: 0.35, tilt: true, maxSlope: 1.9, per: 330, env: {sub: [0.55, 0.78], young: [0.4, 1]}}), // the fan's boulder field (and a ring round the pit)
-  rock('boulder2', null, {farRock: true, s: [1, 4], sink: 0.35, tilt: true, maxSlope: 1.2, per: 60, env: {sub: [0.72, 1]}}), // the odd block on bare rock
-  rock('boulder3', null, {farRock: true, s: [1, 3.5], sink: 0.45, tilt: true, maxSlope: 1.9, per: 12, env: {sub: [0.05, 0.5]}}), // the odd one on sand and mud
-  rock('talus', null, {farRock: true, s: [0.8, 3.2], sink: 0.4, tilt: true, maxSlope: 1.2, per: 420, env: {sub: [0.2, 1], young: [0, 0.5]}, face: [14, 6]}), // at the foot of every face: the terraces' risers, the scarp, the dikes, the rim (the fan and the arms have their own rubble)
+  // which is where the risers, the scarp, the dike flanks and the rim shed to. sink (v11.268): where the ground meets the block, in its own
+  // radii from its centre (0.35–0.45 to v11.267: two thirds of a block's height under the ground, its visible part a low flat cap — the person's
+  // "wafers"); now a fan block a third buried (−0.3), one resting on bare rock a quarter (−0.5, its bed), a block on sand nearly half (−0.1), talus
+  // −0.4. The foot's colour reads the same number (scene.js ROCK_FOOT, far.js rocksGen `fl`)
+  rock('boulder', null, {farRock: true, s: [1, 4.5], sink: -0.3, tilt: true, maxSlope: 1.9, per: 330, env: {sub: [0.55, 0.78], young: [0.4, 1]}}), // the fan's boulder field (and a ring round the pit)
+  rock('boulder2', null, {farRock: true, s: [1, 4], sink: -0.5, tilt: true, maxSlope: 1.2, per: 60, env: {sub: [0.72, 1]}}), // the odd block on bare rock
+  rock('boulder3', null, {farRock: true, s: [1, 3.5], sink: -0.1, tilt: true, maxSlope: 1.9, per: 12, env: {sub: [0.05, 0.5]}}), // the odd one on sand and mud
+  rock('talus', null, {farRock: true, s: [0.8, 3.2], sink: -0.4, tilt: true, maxSlope: 1.2, per: 420, env: {sub: [0.2, 1], young: [0, 0.5]}, face: [14, 6]}), // at the foot of every face: the terraces' risers, the scarp, the dikes, the rim (the fan and the arms have their own rubble)
   // the greens in air (TAXA): the tidal forest, the reed margin, the rain scrub — one line, jointed, relicts of a bigger island
   species(
     'tidetree',
@@ -1408,8 +1476,13 @@ const FLORA = [
   rock('crag', HEAP_A, {s: [8, 20], sink: 0.25, per: 20, env: {h: [-180, -60], young: [0.8, 1], heat: [0, 0.05], sub: [0.5, 0.85]}, field: 0.009, fit: [0.35, 0.5], big: true}), // the fan's hummocks, near the scarp
   rock('crag2', HEAP_B, {s: [6, 14], sink: 0.25, per: 18, env: {h: [-300, -150], young: [0.8, 1], heat: [0, 0.05], sub: [0.5, 0.85]}, field: 0.009, fit: [0.35, 0.5], big: true}), // the same, out toward the apron
   rock('crag3', HEAP_B, {s: [4, 10], sink: 0.25, per: 1.5, env: {h: [-300, 3], sub: [0.6, 1]}, face: [16, 8], fit: [0.4, 0.5], big: true}), // a rockfall cone at the foot of a face: the dikes, the risers, the rim
-  rock('slab', SHEET_A, {s: [6, 14], sink: 0.16, per: 12, env: {h: [-170, -60], young: [0.8, 1], heat: [0, 0.05], sub: [0.5, 0.85]}, field: 0.009, fit: [0.3, 0.55], big: true}), // the slide's coherent blocks, near the scarp
-  rock('slab2', SHEET_B, {s: [5, 12], sink: 0.16, per: 10, env: {h: [-230, -100], young: [0.8, 1], heat: [0, 0.05], sub: [0.5, 0.85]}, field: 0.009, fit: [0.3, 0.55], big: true}),
+  rock('slab', BLOCKS_A, {s: [6, 14], sink: 0.2, per: 12, env: {h: [-170, -60], young: [0.8, 1], heat: [0, 0.05], sub: [0.5, 0.85]}, field: 0.009, fit: [0.3, 0.55], big: true}), // the slide's coherent blocks, near the scarp
+  rock('slab2', BLOCKS_B, {s: [5, 12], sink: 0.2, per: 10, env: {h: [-230, -100], young: [0.8, 1], heat: [0, 0.05], sub: [0.5, 0.85]}, field: 0.009, fit: [0.3, 0.55], big: true}),
+  // the pillows (v11.268, pillowGeo): the rift arms and the flows where they ran on under the water (young 0.5–0.85: the arms are 0.7, a flow
+  // 0.6 × its share; the fan's broken rock, 0.8 and over, is the slide's), below the surf that would have shattered them into glass sand
+  // instead (−20), on hard ground; heaps clustered along the arm as a flow's lobes are. The far layer draws them (big), the rock's material
+  rock('pillow', PILLOW_A, {tints: PILLOWT, s: [3, 7], sink: 0.12, per: 8, env: {h: [-700, -20], young: [0.5, 0.85], heat: [0, 0.1], sub: [0.4, 1]}, field: 0.012, fit: [0.35, 0.5], big: true}),
+  rock('pillow2', PILLOW_B, {tints: PILLOWT, s: [2.5, 6], sink: 0.12, per: 6, env: {h: [-700, -20], young: [0.5, 0.85], heat: [0, 0.1], sub: [0.4, 1]}, field: 0.012, fit: [0.35, 0.5], big: true}),
   // the mounds (v11.98, DEEP §3): the deep reef former's own rubble — dead branches bound by the living, piling where it has had time; a
   // structure with collision, on old (young low), convex hard ground below the light, out of the minimum's core: the drowned summits' rims
   rock('mound', HEAP_B, {tints: [[0.82, 0.8, 0.74], [0.78, 0.72, 0.6], [0.86, 0.84, 0.8]], s: [6, 14], sink: 0.3, per: 2, env: {h: [-900, -200], sub: [0.55, 1], rel: [0.85, 1, 0.05], young: [0, 0.2], oxy: [0.35, 1]}, field: 0.01, fit: [0.35, 0.5], big: true}),
@@ -1434,7 +1507,7 @@ const FLORA = [
     clear: 4.5,
     big: true
   }, // the first flora giant: a structure like the rock. v11.181: a farmer in the light (reef.js, the colonies), 3–9 m, its top at the lowest tide
-  rock('ledge', LEDGE, {s: [5, 26], per: 0}) // never by density: chunks.js placeCliffs lays it on steep faces
+  rock('ledge', COLUMNS, {s: [5, 26], per: 0}) // never by density: chunks.js placeCliffs lays it on steep faces (the columns since v11.268; the id kept, so its stream is)
 ];
 const FLORA_BY_ID = {};
 FLORA.forEach(f => {

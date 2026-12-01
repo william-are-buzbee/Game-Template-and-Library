@@ -13369,3 +13369,80 @@ soft-arm's long pair both lit, nothing else.
 
 **Unseen, ask in this order:**
 1. Hover the soft-arm's or the pall's mouth: one arm and its twin lit at a time.
+
+## v11.268 — the worn rock (1 Dec 2026)
+
+The person (1 Dec 2026): the rocks *"can look jagged which at times looks interesting and cool but in the constant way you see it often times
+looks like wafers or frisbees of rock that can stick out of mounds of sand"*. Asked for a look at how other games do rock, then: *"Go ahead with
+the work from 1-4"* — the block seated on the slope, worn, silted with a foot in the floor, and rock forms from the island's geology; the sheets
+*"change that completely"*; the wear *"the middle panel is good but also the one on the left may still be the correct choice. but for now we
+should experiment with the middle option of 0.28"*.
+
+**Why they were wafers** (seen at the start's sandy rise, the fan, a terrace riser): every boulder was one plain dodecahedron sunk 0.35–0.45 of its
+radius — two thirds of its height under the ground — so what showed was a low flat cap of pentagons; set any way up (±0.15 rad) on a slope, its
+downhill edge stood out of the hill; the 35% darkening at its foot drew a black rim round it on pale sand. The fan's sheets were plates 0.24–0.36
+as thick as they were wide, and the cliffs' ledges three flat lumps pitched up at the lip.
+
+**The block** (flora.js `rockWear`, `rockSilt`, `BOULDER_G`, `ROCK_WEAR`, `ROCK_WORN`, `ROCK_NOISE`, `ROCK_SILT`, `ROCK_SILT_K`, `ROCK_UNDER`,
+`BOULDER_BED`): every rock's vertices pulled toward its insphere by `ROCK_WEAR` 0.28 of the way and in by up to `ROCK_NOISE` 0.07 more — corners
+and edges round, faces stay; only inward, so the collider is the same twelve planes and the drawn rock is inside them (a new check in
+test/physics.js, every vertex of every form). The single block is now `rockGeo`'s facets at level 1 on every tier (60 triangles, the plain figure's
+36 before; level 2's 240 was tried and measured: the far layer draws every block to 900 m, 31,000 in sight on the giant, and the frame's
+triangles went ×2.2–4.5), worn, its bed flat at −0.5. What faces up is silted (× `ROCK_SILT` toward pale warm grey, 0.7 of the way at
+straight up) and what faces down a shade darker (`ROCK_UNDER` 0.4), baked into the geometry: the kits too.
+
+**Seated** (chunks.js `settleOn` `lie`; flora.js `rock()`, the boulders' `sink`): a block lies 0.75 of the way onto the ground's tilt over its own
+size, ±0.06 rad either way (the old tilt's two draws, so no stream moved), and sits higher: `sink` is the ground's height in the block's radii,
+−0.3 on the fan, −0.5 on bare rock (on its bed), −0.1 on sand, −0.4 talus.
+
+**The foot** (scene.js `ROCK_FOOT`, `ROCK_FOOT_N`, `ROCK_FOOT_H` 0.45, `ROCK_FOOT_K` 0.8; far.js `rocksGen` `fl`, the region's `aFloor`): the
+darkening is gone; from where the ground meets a block up 0.45 of its radius its colour goes 0.8 of the way to the floor's own colour there
+(`terrainColor` at the block, a fourth float its `sink`) and its normal bends as far toward up — the sediment banked against it, lit as the
+floor. The far layer's blocks only (`MATROCKF`); each region's block mesh has its own copy of the geometry for the attribute, disposed with it.
+
+**The blocks** (flora.js `blocksGeo`; `slab`, `slab2`, `sink` 0.2): the sheets struck. The slide's coherent blocks as a field of eight thick
+jointed blocks on a jittered three-by-three, 0.6–0.85 as thick as wide, each leaning ±0.14 rad, gaps between.
+
+**The pillows** (flora.js `pillowGeo`, `PILLOW_WEAR` 0.85, `PILLOWT`; `pillow`, `pillow2`): basalt erupting under water freezes into loaves.
+Ours is a young shield whose rift arms and flows run on under the sea (`young` 0.5–0.85; the fan's broken rock is ≥ 0.8), so they are pillowed
+there, below −20 (shallower the surf shatters them), on hard ground: heaps of ten to twelve near-black loaves in three courses, 2.5–7 m kits,
+clustered. 120 in the 81×81 cells round ours; the nearest at (−511, 233).
+
+**The columns** (flora.js `columnsGeo`, `hexColumnGeo`, `HEXV`; physics.js `HEXP`, `addRock`'s figure; chunks.js `placeCliffs`): the ledge
+struck. A cliff cut through a flow shows its columnar jointing: 21 hexagonal prisms in three rows along the contour, the back rows taller,
+their tops canted; stood near upright (the ledges' pitch × 0.15, the same draws). Their colliders are the prisms' own eight planes: `addRock`
+takes a figure (`HEXP`: six sides at the apothem, top and bottom, those two again to fill the loop's twelve), its bound × √2.
+
+**Seen** (headless Chromium, the game at five places, before and after): the start's sandy rise — the flat dark wedges are rounded stones
+with paler tops whose bases fade into the sand; the fan — thick blocks with silted tops, the scarp a colonnade of columns; a terrace riser;
+a pillow mound off the north-west flank at 36 m among the boulders.
+
+**Tests:** `test/physics.js` — the worn block and every rock kit's vertices inside their colliders (dodecahedra and prisms). The full suite (ALL OK), types, lint.
+
+**What it cost** (`node test/perf.js`):
+
+**Triangles up ×1.07–1.41** — the blocks are 60 triangles, not 36, and the far layer draws every one to 900 m; worth it because they are
+what the person asked to change, and nothing else a frame asks moved. What a frame asks of the GPU (test/gpu.js, 1600×900, exact; `gpu.json`
+updated):
+
+| place | triangles before | after | ratio | draws | programs | uploads |
+|---|---|---|---|---|---|---|
+| forest | 2.39M | 2.73M | ×1.14 | 280 → 284 | 30 → 29 | 348 → 319 KB |
+| atoll | 2.93M | 3.12M | ×1.07 | 289 → 286 | 32 | 273 KB |
+| open | 289k | 344k | ×1.19 | 41 | 24 | 85 KB |
+| coast | 1.98M | 2.49M | ×1.26 | 182 → 184 | 33 | 124 → 117 KB |
+| wood (the giant) | 1.78M | 2.52M | ×1.41 | 60 → 61 | 26 → 27 | 62 KB |
+| shore | 2.80M | 3.23M | ×1.15 | 307 → 323 | 30 | 238 → 223 KB |
+| canopy | 2.50M | 2.92M | ×1.17 | 270 → 276 | 30 | 215 → 208 KB |
+
+Nothing compiled at first sight; the boot 46 programs, 31.4 → 32.2 MB to buffers. The GPU's time by the proxy (test/fill.js, SwiftShader,
+two runs): ×1.05 / ×1.05 at the forest, ×1.01 / ×0.93 at the shore, ×1.02 / ×1.05 at the canopy; renderFrame's CPU ×0.69–1.43 in the first
+run and ×0.82–1.02 in the second (noise: the draws did not move). The creatures' frame ×0.94 and ×0.97 (two runs); a cell's generation
+×0.98–1.03 at the five places; the scripts at load 2589 → 2709 ms (the kits' wear, once). The simulation and the bodies are not the same
+as before, by design: the rock moved, so the plants that ask `clearOf` and the creatures placed among them moved with it.
+
+**Unseen, ask in this order:**
+1. The wear: 0.28 (`ROCK_WEAR`) against 0 — the person's experiment. Whether the blocks read as stones now, or the old angular block was right after all.
+2. The pillows: whether the heaps read as pillow lava, and whether there are enough (or too many) on the rift arms.
+3. The columns on the scarp and the risers: whether they read as columnar basalt or as a forest of posts.
+4. The foot: whether the blocks stand in the floor, and whether the silt on their tops is too pale (`ROCK_SILT_K`).

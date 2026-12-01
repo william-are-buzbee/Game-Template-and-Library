@@ -818,19 +818,30 @@ function ghostBody(g,on){g.traverse(o=>{if(!o.isMesh)return;if(on){if(o.material
 const MAT_HIT=addTint(new THREE.MeshLambertMaterial({vertexColors:true,emissive:0x262626}),'lam',true,undefined,undefined,'body'); // the flush (fx.js flushBody, POLISH 24, v11.53): MAT with a pale emissive for FLUSH_T after a bite; off by default
 const MATBIG=addTint(new THREE.MeshLambertMaterial({vertexColors:true}),'lam',false,undefined,undefined,'body'); // big creatures' far LOD: the full ghost
 const MATLM=addTint(new THREE.MeshLambertMaterial({vertexColors:true}),'lam',false,undefined,'world','rock'); // the landmarks that are not rock (far.js): MATBIG's fog, the de-res on the world grid (v11.40; on MATBIG they took the bodies' texel)
-// The foot of a boulder (v11.13): the cell's rock sinks `sink` (0.35–0.45) of its scale into the ground (chunks.js settleOn), and the
-// band where it meets the sand is darkened in the vertex shader — from the sink line up over 0.8 of the scale, by 35% — the
-// occlusion a shadow map would give the one place it shows. Instanced only (the cell's boulders); structures are merged and keep their light.
-const ROCK_FOOT='\n#ifdef USE_INSTANCING\n{float sy=length(instanceMatrix[1].xyz);float wy=(modelMatrix*instanceMatrix*vec4(transformed,1.0)).y;float gy=(modelMatrix*vec4(instanceMatrix[3].xyz,1.0)).y+0.4*sy;vFoot=1.0-0.35*(1.0-smoothstep(gy,gy+0.8*sy,wy));}\n#endif\n';
-function rockMaterial(far,fade){const m=new THREE.MeshLambertMaterial({vertexColors:true});if(far)m.cutAt=[far,fade||FLORA_FADE];m.onBeforeCompile=function(sh){sh.uniforms.uCut=cutUOf(m); // far, fade (v11.155): the instances' fade (farCut, below), FLORA_FAR's by default — read at compile, after FLORA_FAR is declared
-  sh.vertexShader=CUT_V+'varying float vFoot;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>'+farCut()+'\nvFoot=1.0;'+ROCK_FOOT+FAR_FADE);
-  sh.fragmentShader='varying float vFoot;\n'+sh.fragmentShader.replace('#include <fog_fragment>','gl_FragColor.rgb*=vFoot;\n#include <fog_fragment>');};return m;}
-const MATROCK=addTint(rockMaterial(),'lamrock',true,1,undefined,'rock'); // rock placed by the cell (the ledges; the boulders until v11.157, MATROCKF since): with the tide's band and the foot
+// The foot of a boulder (v11.13; v11.268). To v11.267 the band where the rock met the sand was darkened by 35% — the occlusion a shadow
+// map would give — and with the rock sunk two thirds into the ground it drew a dark outline round a flat cap: the person's "wafers". Now
+// the foot is the floor's: from where the ground meets the block (aFloor.w, its `sink`: the ground's height in the block's own radii,
+// chunks.js settleOn) up over ROCK_FOOT_H of its radius, the block's colour goes toward the floor's own at that place (aFloor.rgb, far.js
+// rocksGen: chunks.js terrainColor at the block), by ROCK_FOOT_K — the sediment banked against it, so the block stands in the floor instead
+// of on it. In the block's own frame (`transformed`, before the instance): it lies on the ground's tilt, so its local y is the height off the
+// ground. Instanced and with aFloor only: the far layer's blocks (MATROCKF); the cell's rock (MATROCK: the columns) has no foot.
+// And the foot faces up: the light a facet takes is its normal's, so a block's underside at the ground stayed dark whatever its colour, a
+// dark rim round every block. Over the same band the normal bends toward the block's up (ROCK_FOOT_N, before the lighting): the sediment
+// banked against it is lit as the floor is.
+const ROCK_FOOT_H=0.45,ROCK_FOOT_K=0.8;
+const ROCK_FOOT_N='\n#ifdef USE_INSTANCING\nobjectNormal=normalize(mix(objectNormal,vec3(0.0,1.0,0.0),'+ROCK_FOOT_K.toFixed(2)+'*(1.0-smoothstep(aFloor.w-0.05,aFloor.w+'+ROCK_FOOT_H.toFixed(2)+',position.y))));\n#endif\n';
+const ROCK_FOOT='\n#ifdef USE_INSTANCING\nvFloor=vec4(aFloor.rgb,'+ROCK_FOOT_K.toFixed(2)+'*(1.0-smoothstep(aFloor.w-0.05,aFloor.w+'+ROCK_FOOT_H.toFixed(2)+',transformed.y)));\n#endif\n';
+function rockMaterial(far,fade,foot){const m=new THREE.MeshLambertMaterial({vertexColors:true});if(far)m.cutAt=[far,fade||FLORA_FADE];m.onBeforeCompile=function(sh){sh.uniforms.uCut=cutUOf(m); // far, fade (v11.155): the instances' fade (farCut, below), FLORA_FAR's by default — read at compile, after FLORA_FAR is declared
+  sh.vertexShader=CUT_V+(foot?'attribute vec4 aFloor;varying vec4 vFloor;\n':'')+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>'+farCut()+(foot?'\nvFloor=vec4(0.0);'+ROCK_FOOT:'')+FAR_FADE);
+  if(foot)sh.vertexShader=sh.vertexShader.replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>'+ROCK_FOOT_N);
+  if(foot)sh.fragmentShader='varying vec4 vFloor;\n'+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb=mix(diffuseColor.rgb,vFloor.rgb,vFloor.a);');};
+  return m;}
+const MATROCK=addTint(rockMaterial(),'lamrock',true,1,undefined,'rock'); // rock placed by the cell (the ledges, the columns since v11.268; the boulders until v11.157, MATROCKF since): with the tide's band (the foot: the boulders', MATROCKF)
 const MATROCKB=addTint(new THREE.MeshLambertMaterial({vertexColors:true}),'lam',false,1,undefined,'rock'); // structures (far.js): the same with the big-thing fog
 const MATSHELL=addTint(new THREE.MeshLambertMaterial({vertexColors:true}),'lam',false,undefined,undefined,'rock'); // a living structure in the tides' band (v11.182, reef.js `farMat`): MATROCKB without the band — the band is wet rock's stain, and the knolls stand in it by design; with it their tubes were a burnt grey-green beside the same animal's cream alone
 // the boulders (v11.157, far.js rocksGen): drawn by the far layer to ROCK_FAR, fading over ROCK_FADE (farCut) — past ~900 m the veil leaves 3%, and on
 // the low tier the far cut's start (FOG_CUT0, 620) is the end of anything
-const ROCK_FAR=Math.min(900,FAR*0.62),ROCK_FADE=120,MATROCKF=addTint(rockMaterial(ROCK_FAR,ROCK_FADE),'lamrockf',true,1,undefined,'rock');
+const ROCK_FAR=Math.min(900,FAR*0.62),ROCK_FADE=120,MATROCKF=addTint(rockMaterial(ROCK_FAR,ROCK_FADE,true),'lamrockf',true,1,undefined,'rock');
 // The far cards (v11.13): a sway on uTime by the card's height above its base, so the hand-off at FLORA_FAR is not a forest going still —
 // 1.2 m at 25 m up, on the sway materials' phase from the instance's x,z; the raft discs (y 0) don't move. Thin like the blades (thinLight).
 function farMaterial(){const m=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});m.onBeforeCompile=function(sh){sh.uniforms.uTime=timeU;

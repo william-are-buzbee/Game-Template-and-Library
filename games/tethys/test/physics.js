@@ -5,7 +5,7 @@ const fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..');
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
-js+='\nglobal.__phys={NCELL,chunkIJ,peak(){player.pos.set(0,dispY,0);cellsAround();},get lastPad(){return lastPad;},solidPush,addSolid,addCapsule,addPad,addEllipsoid,addRock,bodyPush,loadPad,updatePads,livePads,chunks,cellOf,creatures,player,DEFS,spawn,stepRigs,worldShapes,resolveBodies,sphereOutOf,flowAt,FLOW,setFlow:(n)=>{flowN=n;},updateDisturbers,DIST_A,DIST_B,groundAt,waveH,choose,V3,CLADES,t:()=>t,setT:(v)=>{t=v;},keys,get mode(){return mode;},FLORA};';
+js+='\nglobal.__phys={FLORA,BOULDER_G,MATROCK,lumpMatrix,DN,DINR,HEXP,NCELL,chunkIJ,peak(){player.pos.set(0,dispY,0);cellsAround();},get lastPad(){return lastPad;},solidPush,addSolid,addCapsule,addPad,addEllipsoid,addRock,bodyPush,loadPad,updatePads,livePads,chunks,cellOf,creatures,player,DEFS,spawn,stepRigs,worldShapes,resolveBodies,sphereOutOf,flowAt,FLOW,setFlow:(n)=>{flowN=n;},updateDisturbers,DIST_A,DIST_B,groundAt,waveH,choose,V3,CLADES,t:()=>t,setT:(v)=>{t=v;},keys,get mode(){return mode;},FLORA};';
 const tmp=path.join(require('os').tmpdir(),'tethys_phys.js');
 fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
 process.env.PICK='0';
@@ -197,6 +197,23 @@ if(X.FLORA.some(f=>f.pads)){
   check(ashore>60,'and counts as ashore there (the readout would say strand; it flops when pushed) ('+ashore+')');
   X.keys.KeyW=true;let off=false;for(let i=0;i<400;i++){global.__step(1);if(!P.onPad&&P.sub>0.5){off=true;break;}}X.keys.KeyW=false;
   check(off,'flopping forward takes it off the pad into the water');
+}
+// ---- the rock inside its collider (v11.268): every vertex a block, a kit, a pillow or a column draws lies inside the planes it collides with
+// (physics.js addRock: the dodecahedron's twelve, or HEXP's for a column) — the wear only ever pulls in (flora.js rockWear), so a body never
+// sinks into drawn rock nor stops at nothing more than the wear's few percent. A kit's vertex is inside one of its lumps
+{
+  const planesOf=(W,P)=>{const a=W[0],d=W[1],g=W[2],b=W[4],e=W[5],h=W[6],c=W[8],f=W[9],i=W[10],A=e*i-f*h,B=-(d*i-f*g),C=d*h-e*g,det=a*A+b*B+c*C,id=1/det;
+    const i00=A*id,i01=-(b*i-c*h)*id,i02=(b*f-c*e)*id,i10=B*id,i11=(a*i-c*g)*id,i12=-(a*f-c*d)*id,i20=C*id,i21=-(a*h-b*g)*id,i22=(a*e-b*d)*id,out=[];
+    for(let k=0;k<12;k++){const n=P?P.n[k]:X.DN[k];let nx=i00*n[0]+i10*n[1]+i20*n[2],ny=i01*n[0]+i11*n[1]+i21*n[2],nz=i02*n[0]+i12*n[1]+i22*n[2];const nl=Math.hypot(nx,ny,nz);nx/=nl;ny/=nl;nz/=nl;
+      out.push([nx,ny,nz,(P?P.d[k]:X.DINR)/nl+nx*W[12]+ny*W[13]+nz*W[14]]);}return out;};
+  const inside=(pl,x,y,z,eps)=>pl.every(q=>q[0]*x+q[1]*y+q[2]*z-q[3]<=eps);
+  const unit=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
+  {const pos=X.BOULDER_G.attributes.position.array,pl=planesOf(unit,null);let out=0,minR=1e9;for(let v=0;v<pos.length;v+=3){if(!inside(pl,pos[v],pos[v+1],pos[v+2],1e-4))out++;minR=Math.min(minR,Math.hypot(pos[v],pos[v+1],pos[v+2]));}
+    check(out===0&&minR>0.5,`the worn block: every one of its ${pos.length/3} vertices inside its twelve planes (${out} out), none deeper than half its radius (nearest ${minR.toFixed(2)})`);}
+  const kits=new Map();for(const f of X.FLORA)if(f.lumps&&f.mat===X.MATROCK&&!kits.has(f.geo))kits.set(f.geo,f); // the rock's (flora.js rock()): the reef's structures (reef.js) are lumps of their own shape
+  for(const [geo,f] of kits){const pls=f.lumps.map(l=>planesOf(Array.from(X.lumpMatrix(l,null)),l.hex?X.HEXP:null)),pos=geo.attributes.position.array;let out=0;
+    for(let v=0;v<pos.length;v+=3)if(!pls.some(pl=>inside(pl,pos[v],pos[v+1],pos[v+2],1e-4)))out++;
+    check(out===0,`${f.id}: every one of its ${pos.length/3} vertices inside one of its ${f.lumps.length} lumps' planes (${out} out)`);}
 }
 console.log(fails?'\nphysics: '+fails+' FAILED':'\nphysics: all ok');
 process.exit(fails?1:0);
