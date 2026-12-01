@@ -89,16 +89,20 @@ body.creator #title{opacity:0!important}
 #crt-vars::-webkit-scrollbar{display:none}
 #crt-vars .tile{width:64px;height:64px;margin:0}
 #crt-vars .tile img{width:58px;height:58px}
+#crt-vars .tile img[src=""]{visibility:hidden}
 #crt-vars .tile.on{background:rgba(200,220,235,.16);box-shadow:inset 0 0 0 1px rgba(232,238,242,.45)}
 #crt-vars .tile.off{opacity:.22;cursor:default}
 #crt-vars .tile.off:hover{transform:none;background:rgba(200,220,235,.05)}
 #crt-top{position:absolute;top:22px;left:50%;transform:translateX(-50%);text-align:center;pointer-events:auto;width:220px}
 #crt-name{background:none;border:0;border-bottom:1px solid transparent;color:rgba(232,238,242,.95);font:inherit;font-size:20px;letter-spacing:.35em;text-align:center;width:100%;outline:none;text-shadow:0 0 8px rgba(0,0,0,.9);padding:2px 0}
 #crt-name:hover,#crt-name:focus{border-bottom-color:rgba(200,215,225,.3)}
-#crt-bars{display:flex;gap:10px;justify-content:center;margin-top:8px}
-#crt .bar{width:48px;height:3px;background:rgba(200,215,225,.16);border-radius:2px;overflow:hidden}
+#crt-stats{position:absolute;top:14px;right:14px;width:190px;padding:12px 16px 10px;box-sizing:border-box;pointer-events:auto;border-radius:16px;background:rgba(3,8,15,.5);box-shadow:0 4px 22px rgba(0,0,0,.28)}
+#crt-stats .st{position:relative;margin:0 0 9px;cursor:default}
+#crt-stats .k,#crt-stats .v{display:inline-block;font-size:12px;letter-spacing:.12em;color:rgba(222,230,236,.72);text-shadow:0 0 6px rgba(0,0,0,.9);transition:opacity .2s}
+#crt-stats .v{position:absolute;right:0;top:0;opacity:0;color:rgba(240,244,247,.95)}
+#crt-stats .st:hover .k{opacity:0}#crt-stats .st:hover .v{opacity:1}
+#crt .bar{width:100%;height:3px;margin-top:4px;background:rgba(200,215,225,.16);border-radius:2px;overflow:hidden}
 #crt .bar i{display:block;height:100%;background:rgba(232,238,242,.8)}
-#crt .pair{display:flex;gap:3px}#crt .pair .bar{width:22px}
 #crt .budget{height:3px;margin:12px auto 0;width:180px;background:rgba(200,215,225,.16);border-radius:2px;overflow:hidden}
 #crt .budget i{display:block;height:100%;background:#cfe6c8}
 #crt .budget.over i{background:#e39a86}

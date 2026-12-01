@@ -4,6 +4,10 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.266 (1 Dec 2026): the stat sheet** (creator.js `crtStatRows`, `crtBars`; shell.html `#crt-stats`; test/creator.js; CREATOR.md Twenty-first round).
+The creator's bars as a card in the upper right, each labelled — speed, the two turns, acceleration, mass, length — its number on hover; none under the
+name. **Next:** v11.267, colour by pigment and a free switch. **Ask:** whether the card says enough, or too much.
+
 **v11.265 (1 Dec 2026): arms round the mouth, bundles, a sticky pick** (lab.js `labArmDrag`, `labBundleSet`; creator.js `crtBundle`; test/creator.js;
 CREATOR.md Twenty-first round, the person's four answers). An arm of a ring dragged by itself slides round the rim; shift-click bundles appendages,
 fins and arms, and a drag of one moves them all; turning the view keeps the pick. **Next:** v11.266 the stat sheet, v11.267 colour by pigment and a
@@ -24,12 +28,6 @@ Eighteenth round). The person: fins placed anywhere should *"actually affect the
 split the turn, lift, all three clades. Every fin is a plate; drag, steadiness on each axis (against the body's Munk moment) and lift come from its size,
 place and facing; the hand numbers are gone. Speeds within ±10%; seven turns moved more (basker ×0.56, soft-arm ×0.83, veil ×0.86, plumb ×1.10, flicker
 ×1.21, grazer ×1.31, eel ×1.32). **Next:** the placeable fin (v11.263), the two axes and lift in play (v11.264). **Ask:** how the seven feel.
-
-**v11.261 (30 Nov 2026): the ringmouths' arms as pieces** (creatures_spec.js `PARTS.arms` `each`, `armsPlan`; parts.js `armRing`, `ringCurl`;
-lab.js `labArm*`; creator.js `CRT.arm`, `crtArmAdd`; test/creator.js; CREATOR.md Seventeenth round). Each arm of a ring is an entry (angle, length,
-width, spread, segments, widths, bend, a mirrored pair), picked by a click and shaped by the appendage's handles; one arm pair dropped from the arms tab.
-The ring stays one ring (pose, grab, hold, autotomy as before); the ten planned rings carry their plans written out, the same to the bit. **Ask:**
-whether pieces of the ring (not appendages) is right for the ringmouths; the beak as pieces.
 
 ## Open
 
