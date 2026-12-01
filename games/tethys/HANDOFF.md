@@ -4,6 +4,10 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.267.1 (1 Dec 2026): one arm lit, with its twin** (lab.js `labArmOverlay`, `labArmLight`; CREATOR.md Twenty-first round). The person: the hold on an arm is
+right, but hovering lit the whole mouth. Now the arm under the hand lights alone (its own triangles drawn over in the lit colour), and a bundle's arms
+the same, each with its mirror twin (the person: yes). Bundles stay as the shift-click (the person: nothing more on them).
+
 **v11.267 (1 Dec 2026): the painter** (creatures_spec.js `COAT_PIGMENTS`, `coatPigments`, `pigmentRgb`, `coatSlots`; creator.js `crtPaint`; test/creator.js;
 CREATOR.md Twenty-first round). Beside the coats: each colour slot painted by a pigment its clade can make or eat — melanin, carotenoid, ommochrome
 (ringmouths), its blood, structure, pale; a ringmouth's shell by the water's minerals — on a pad of the pigment's ramp and richness; or, free, any
@@ -22,11 +26,6 @@ free switch. **Ask:** how the arm drag and the bundle feel.
 test/steer.js, test/creator.js; CREATOR.md Twentieth round). A body turns left–right at derive's `turnYaw` and up–down at `turnPitch` (the player, and a
 creature's chase); a sinker's flat fins carry it at speed (its sink × 1 − (v/liftV)²); the agility bar is two, left–right and up–down (the person, 30 Nov
 2026). **Ask:** how the hingeshells feel turning up and down (the hose's pitch is half its yaw); whether the world's sinkers should sink too (only the player drifts with its buoyancy; a creature holds its depth).
-
-**v11.263 (30 Nov 2026): a fin you place** (creatures_spec.js `PARTS.fin`, `finFrame`; lab.js `labFinSel`; creator.js; test/fins.js, test/creator.js;
-CREATOR.md Nineteenth round). The person, on v11.262: *"it felt right"*. A `fin` for every swimming clade: dropped on the skin (one on the midline, a
-pair off it), aimed, twisted, its span, chord, tip and sweep by handles and strip, still or beating — and what it does is its plate's: drag, steadying
-by its place, lift. **Next:** v11.264, the two axes and lift in play. **Ask:** how placing a fin feels; whether the bars should show left–right and up–down.
 
 ## Open
 

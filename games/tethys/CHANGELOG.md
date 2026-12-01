@@ -13342,3 +13342,30 @@ shore: noise (nothing drawn in play changed).
 **Unseen, ask in this order:**
 1. The palette button beside the coats: pick a slot, a pigment, and drag on the pad; then the rainbow chip for any colour.
 2. Whether the pigments give enough room, and whether the free switch should say more than its rainbow.
+
+## v11.267.1 — one arm lit (1 Dec 2026)
+
+The person (1 Dec 2026), on v11.265–267: *"right now when you hover over the mouth, you should by default be hovering over it and not seeing the entire
+thing in yellow. you should be seeing outlines on the individual tentacles/mouth parts and not the entire one. right now the 'hold' on the particular
+limb is perfect. it just needs the yellow outline when you're hovering over them. we can ignore the whole 'bundle' idea outside of the already
+implemented shift idea which is great."* CREATOR.md Twenty-first round.
+
+**One arm lit** (lab.js `MAT_HI_ARM`, `LAB_AHI`, `labArmOverlay`, `labArmLight`; `labHover`, `labHi`, the rebuild's relight): a ring of arms is one
+mesh, so lighting the part lit the whole mouth. Now the arm under the hand (`labArmAt`) lights alone: its triangles — those whose segment (`rig.sg`) is
+its chain's — drawn again over themselves, an index on the ring's own position, normal and colour buffers (so it bends as the ring bends), in the lit
+material pulled a hair toward the eye (polygon offset). The bundle's arms light the same way; parts that are not rings light whole as before. The
+overlay's own index is all that is thrown away when it goes. Bundles stay the shift-click (the person: nothing more on them).
+
+**Tests:** the full suite (ALL OK), types, lint; `test/creator.js` builds and lights through the overlay headless.
+
+**Seen** (the creator, headless Chromium): the soft-arm's first arm under the hand, it alone yellow; the pall's first fin-arm, it alone yellow, the
+rest of the web dark.
+
+**What it cost** (`node test/perf.js`): the lab only — nothing that runs in play or at load changed.
+
+**Its twin** (the person, 1 Dec 2026, asked whether the twin that moves with it should light too: *"Yes. Smart thinking"*): the arm under the hand
+lights with its mirror twin (`labArmLight`: the chain of the same entry on the other side, `labArmsMap`), and each bundled arm the same. Seen: the
+soft-arm's long pair both lit, nothing else.
+
+**Unseen, ask in this order:**
+1. Hover the soft-arm's or the pall's mouth: one arm and its twin lit at a time.

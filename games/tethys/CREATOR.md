@@ -728,6 +728,14 @@ Built in v11.267 (creatures_spec.js `COAT_PIGMENTS`, `COAT_MINERAL`, `COAT_BACK`
 - **Free** (the rainbow chip, last): the pad becomes every hue across and light up — any colour; cosmetic, unmarked, nothing else changes.
 - The first stroke makes the coat the body's own (a copy of the one it wore, filled from the clade's); the coats beside it still put a preset back.
 
+The person, 1 Dec 2026, on v11.265–267: *"right now when you hover over the mouth, you should by default be hovering over it and not seeing the
+entire thing in yellow. you should be seeing outlines on the individual tentacles/mouth parts and not the entire one. right now the 'hold' on the
+particular limb is perfect. it just needs the yellow outline when you're hovering over them. we can ignore the whole 'bundle' idea outside of the
+already implemented shift idea which is great."* Built in v11.267.1 (lab.js `MAT_HI_ARM`, `LAB_AHI`, `labArmOverlay`, `labArmLight`): the arm under
+the hand lights alone — its triangles drawn again over themselves in the lit colour, on the ring's own moving buffers — and the bundle's arms the same;
+every other part lights whole as before. Bundles stay the shift-click; nothing more is built on them. Asked whether the arm's mirror twin (which
+moves with it) should light with it: *"Yes. Smart thinking"* (1 Dec 2026) — it does.
+
 ## The ganglion (21 Sep 2026) — a design note for later, the person's
 
 Abilities are to come from a **universal ganglion model**: a neuron cluster that drives a motor cortex, which contracts muscles — or communicates —
