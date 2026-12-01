@@ -13281,3 +13281,27 @@ every place, every count.
 **Unseen, ask in this order:**
 1. A ringmouth in the creator: drag an arm itself round the mouth; then shift-click two or three petals, arms or fins and drag one.
 2. Turn the view with an arm picked: it stays picked; a click on the water lets it go.
+
+## v11.266 — the stat sheet (1 Dec 2026)
+
+The person (1 Dec 2026): *"We need some way to communicate what the bars mean below the name. Might be better to put something in the upper right
+hand corner, like a stat sheet or something from a bestiary. but Tethys style, how the rest of our UI is done."* Asked, labelled bars. CREATOR.md
+Twenty-first round.
+
+**The card** (creator.js `crtStatRows`, `crtBars`, `crtUpdate`; shell.html `#crt-stats`): in the upper right, the parts panel's dark card, a row each
+— speed, turn left · right, turn up · down, acceleration, mass, length — a lowercase letterspaced word over a bar; with the row under the hand the word
+gives way to its number (m/s; degrees a second; "to speed in" 3 / accel seconds; t, or kg under a tonne; m). Every number derive's; the bars follow the
+body as it is edited. The bars under the name are gone; the conception's budget stays there. The variants' pictures still being drawn are hidden
+(`#crt-vars .tile img[src=""]`), not white boxes.
+
+**Tests:** `test/creator.js` — every body's sheet has the six rows, each a word; nothing under the name but the budget; the creator's rule of no words
+on the screen holds outside the sheet. The full suite (ALL OK), types, lint.
+
+**Seen** (the creator, headless Chromium): the hose's card — speed, its quick left–right and slower up–down, its acceleration, mass, length; with the
+hand on up · down, "101° a second".
+
+**What it cost** (`node test/perf.js`): what a frame asks of the GPU the same at every place, every count; the pictures the same pixel for pixel.
+renderFrame read ×0.60, ×1.24 and ×1.17 at the three places: noise (nothing drawn in play changed).
+
+**Unseen, ask in this order:**
+1. The creator's card: whether the six rows say what the bars meant, and whether it wants more (the lift speed, the diet) or less.
