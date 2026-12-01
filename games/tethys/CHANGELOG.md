@@ -13305,3 +13305,40 @@ renderFrame read ×0.60, ×1.24 and ×1.17 at the three places: noise (nothing d
 
 **Unseen, ask in this order:**
 1. The creator's card: whether the six rows say what the bars meant, and whether it wants more (the lift speed, the diet) or less.
+
+## v11.267 — the painter (1 Dec 2026)
+
+The person (1 Dec 2026): *"we need some way to allow for more color selection, while still being within the 'believable' range. Then we need to open
+it up to the non-believable range. so you can deliberately pick a nonsense color if you feel but can still choose a color and enjoy that process
+without breaking believability."* Asked, by pigment; and a nonsense colour cosmetic and unmarked. CREATOR.md Twenty-first round.
+
+**The pigments** (creatures_spec.js `COAT_PIGMENTS`, `COAT_MINERAL`, `COAT_BACK`, `coatPigments`, `pigmentRgb`, `coatSlots`): CREATOR.md's Colour
+section as a table, each a ramp (stops of hue and light, t along them) and a richness (r, the saturation between its bounds) — melanin (black, brown,
+tan), carotenoid (red, orange, yellow: food grown in the light), ommochrome (red-brown to yellow: ringmouths only), the blood (the clade's own hue;
+not a drifter's), structure (blue to green), pale (white to cream), and the minerals (sulfide black, manganese, rust, lime) — the only paint for a
+ringmouth's shell and band. The slots are the keys the clade's coats carry (`coatFill`), the body's own colour one slot (`mantle`, `top`, `flesh`),
+the eyes, mouths, claws and gut never (`PAL_FIXED`).
+
+**The painter** (creator.js `CRT.paint`, `crtPaintOpen`, `crtPaint`, `crtPadDraw`, `crtPadAt`, `crtPaintSet`, `crtPaintRgb`; shell.html
+`#crt-paint`): the palette button beside the coats opens a card above them — the slots (swatches of their colours now; names on hover), the slot's
+pigments (chips of their ranges; their chemistry on hover), the free chip (a rainbow, last), and a pad: across, the pigment's ramp, up, its richness
+(free: every hue across, light up, at saturation 0.72). A pigment clicked paints the slot where the pad holds; a hand on the pad paints as it moves,
+one undo a stroke. The first stroke makes the coat the body's own (a copy of what it wore, filled from the clade's); a preset coat clicked puts one
+back.
+
+**Tests:** `test/creator.js` — on the soft-arm, the coilshell, the finback, the hose and the jelly, every slot and every pigment it may take, at the
+ends and the middle of its ramp and richness (486 strokes): the slot's every key that colour, the body built, the colour inside its pigment's
+richness; a ringmouth's shell and band only minerals, no ommochrome off a ringmouth, no blood on a drifter; the free colour (hue 240) blue; no words
+with the painter open; undone back to the spec. The full suite (ALL OK), types, lint.
+
+**Seen** (the creator, headless Chromium): on the finback, the painter's slots (body, belly, band, plates, rust marks, jaw, fins) and pigments
+(melanin, carotenoid, blood, structure, pale, free); carotenoid on the body, an orange-red finback; pale on the belly, cream; the free chip and the
+pad's blue, a blue finback.
+
+**What it cost** (`node test/perf.js`): the simulation, every body and the pictures the same as before to the bit; the creatures' frame ×0.95, builds
+×1.02, a cell ×0.97–×1.02; what a frame asks of the GPU the same at every place, every count. renderFrame read ×1.35 at the canopy and ×0.76 at the
+shore: noise (nothing drawn in play changed).
+
+**Unseen, ask in this order:**
+1. The palette button beside the coats: pick a slot, a pigment, and drag on the pad; then the rainbow chip for any colour.
+2. Whether the pigments give enough room, and whether the free switch should say more than its rainbow.
