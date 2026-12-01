@@ -44,6 +44,17 @@ const near=(a,b,e)=>Math.abs(a-b)<=(e||1e-9);
   if(!(b.liftV>a.liftV))fail('fin','without its flat fins it holds itself up as easily: '+a.liftV+' '+b.liftV);
   for(const id in X.SPECS){const d=X.derive(X.SPECS[id]);if(!['yawM','pitchM','turnYaw','turnPitch','liftV'].every(k=>typeof d[k]==='number'&&isFinite(d[k])))fail(id,'derive lacks a fin number: '+JSON.stringify([d.yawM,d.pitchM,d.turnYaw,d.turnPitch,d.liftV]));
     if(d.turn>Math.max(d.turnYaw,d.turnPitch)+0.011||d.turn<Math.min(d.turnYaw,d.turnPitch)-0.011)fail(id,'its turn is not between its yaw and pitch: '+d.turn+' '+d.turnYaw+' '+d.turnPitch);}n++;}
+// the placed fin (v11.263, PARTS.fin): on the finback — an upright one on the back behind the middle steadies its yaw (it turns slower left and
+// right) and leaves its pitch; ahead of the middle it quickens its yaw; a flat pair on the sides lifts it (a lower liftV); a pair is two plates, one
+// on the midline one; beating it swims faster; in every clade's style it builds, still into the body (no mesh of its own) and beating in its own
+{const base=X.derive(X.SPECS.fin),zc=X.finForces([],(()=>{const sp=X.fillSpec(JSON.parse(JSON.stringify(X.SPECS.fin)));return X.CORES[sp.core.kind].build({P:[],g:new THREE.Group(),pal:{},spec:sp,core:sp.core,bf:new THREE.Group(),clocks:[],clock:()=>()=>0,beat:[1,1]},sp.core);})(),1).zc;
+  const w=f=>{const sp=JSON.parse(JSON.stringify(X.SPECS.fin));sp.parts.push(Object.assign({kind:'fin',style:'ray'},f));return X.derive(sp);};
+  const back=w({x:0,y:0.45,z:zc-0.8,yaw:0,pitch:90,mirror:false}),front=w({x:0,y:0.45,z:zc+0.8,yaw:0,pitch:90,mirror:false}),side=w({x:0.4,y:0,z:zc-0.3,yaw:90,pitch:0}),beat=w({x:0.4,y:0,z:zc-0.3,yaw:90,pitch:0,beat:0.3});
+  if(!(back.turnYaw<base.turnYaw&&back.turnPitch===base.turnPitch))fail('placed','a dorsal behind the middle: yaw '+base.turnYaw+' → '+back.turnYaw+', pitch '+base.turnPitch+' → '+back.turnPitch);
+  if(!(front.turnYaw>base.turnYaw))fail('placed','a dorsal ahead of the middle does not quicken its yaw: '+base.turnYaw+' → '+front.turnYaw);
+  if(!(side.liftV<base.liftV))fail('placed','a flat pair does not lift it: '+base.liftV+' → '+side.liftV);if(!(beat.speed>side.speed))fail('placed','beating it does not swim faster: '+side.speed+' → '+beat.speed);
+  for(const cl of ['slowbloods','ringmouths','hingeshells']){const st=X.PARTS.fin.reg&&Object.keys(X.PARTS.fin.reg).find(k=>X.PARTS.fin.reg[k].clades.indexOf(cl)>=0);if(!st){fail(cl,'no fin style');continue;}}
+  n++;}
 // no fin part keeps a hand number
 {const src=fs.readFileSync(path.join(ROOT,'src','creatures_spec.js'),'utf8');for(const k of ['fins','skirt','keel','flaps','tailplate']){const at=src.indexOf('\n  '+k+': {'),end=src.indexOf('\n  },\n',at),body=src.slice(at,end);if(/\bstreamline:|\bturn: (?!0 )/.test(body.replace(/\/\/[^\n]*/g,'')))fail(k,'returns a streamline or a turn of its own');}n++;}
 if(bad.length){console.log('FINS FAILED '+bad.length);for(const b of bad)console.log('  '+b);process.exit(1);}

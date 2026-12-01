@@ -753,7 +753,7 @@ const LAB_SP = {
   ringHot: new THREE.LineBasicMaterial({color: 0xffffff, transparent: true, opacity: 0.8, depthTest: false, fog: false})
 };
 // what a part's wheel scales: its main proportions (VARY_AUTO's, creatures_defs.js), those its style has
-const LAB_SIZE = {eyes: ['r'], mouth: ['R', 'r', 'len'], arms: ['len', 'w'], shell: ['R1', 'R0', 'L', 'r0', 'r1'], ridge: ['len', 'h', 'w'], skirt: ['len', 'h'], chevrons: ['sz'], spines: ['h'],
+const LAB_SIZE = {fin: ['span', 'chord'], eyes: ['r'], mouth: ['R', 'r', 'len'], arms: ['len', 'w'], shell: ['R1', 'R0', 'L', 'r0', 'r1'], ridge: ['len', 'h', 'w'], skirt: ['len', 'h'], chevrons: ['sz'], spines: ['h'],
   barbels: ['len'], plates: ['w'], fins: ['len', 'h'], tail: ['L', 'll', 'lh'], comb: ['len'], tailplate: ['w'], legs: ['len', 'll', 'wl'], keel: ['h'], valves: ['w', 'th'], flaps: ['len', 'w'], weapon: ['len', 'w'], head: ['sy'], limb: ['len', 'w']};
 // where a handle is drawn in the body's frame: on its knot, a bell's on its ring's rim (its axis is upright: the rim is what the hand reads)
 function labHandleAt(h) {return LAB_SP.ax === 'y' ? V3(0, h.y, h.w) : V3(0, h.y, h.z);}
@@ -948,10 +948,13 @@ function labAimFrom(n, fw) {
 function labAimVec(yaw, pitch) {const y = yaw * DEG, p = pitch * DEG; return V3(Math.cos(p) * Math.sin(y), Math.sin(p), Math.cos(p) * Math.cos(y));}
 function labAimSet(sp, d) {sp.yaw = +(Math.atan2(d.x, d.z) / DEG).toFixed(5); sp.pitch = +(Math.asin(clamp(d.y, -1, 1)) / DEG).toFixed(5);} // five places: a ring split into its pieces keeps every point to a micrometre
 // a drag of an appendage: its root where the hand meets the skin, its aim turned as the skin's normal turned from where it was taken up
+// a fin let go within a whisker of the midline is on it (v11.263): one fin, upright there — not a pair of two a few millimetres apart
+function labFinMid(sk) {const R = (lab.b && lab.b.F && lab.b.F.Rmax) || 0.5; if (Math.abs(sk.p.x) < 0.06 * R) {sk.p.x = 0; if (sk.n) sk.n.x = 0;}}
 function labLimbSlide(D, e) {
   const sk = labSkinHit(e);
   if (!sk) return false;
   const p = lab.spec.parts[D.i];
+  if (p.kind === 'fin') labFinMid(sk);
   p.x = +sk.p.x.toFixed(4);
   p.y = +sk.p.y.toFixed(4);
   p.z = +sk.p.z.toFixed(4);
@@ -966,6 +969,7 @@ const LAB_LH = {g: null, n: -1, i: -1, hov: -1, drag: null, ball: new THREE.Mesh
 function labLimbSel() { // the appendage picked, and its first chain as the lab built it: {i, p (as built), c} or null; an arm of a ring (v11.261): its chain, its numbers, arm
   const i = lab.player ? CRT.sel : -1, pv = i >= 0 && lab.v && lab.v.parts[i], r = pv && pv.kind === 'limb' && lab.b && lab.b.built && lab.b.built[i];
   if (pv && pv.kind === 'arms' && CRT.arm >= 0) return labArmSel(i, pv);
+  if (pv && pv.kind === 'fin') return labFinSel(i, pv);
   return r && r.limb && r.limb[0] ? {i: i, p: pv, c: r.limb[0]} : null;
 }
 function labLimbWs(pv) {const n = Math.max(1, Math.round(pv.segs)), ws = []; for (let k = 0; k < n; k++) ws.push(+(Array.isArray(pv.ws) && isFinite(pv.ws[k]) ? pv.ws[k] : pv.w * Math.pow(pv.taper, k)).toFixed(4)); return ws;}
@@ -1016,15 +1020,17 @@ function labLimbDown(e) {
   const R = L.c.restL, n = L.c.n, root = V3(R[0], R[1], R[2]), tip = V3(R[n * 3], R[n * 3 + 1], R[n * 3 + 2]);
   const p = lab.spec.parts[L.i];
   labUndoPush();
-  if (!L.arm) for (const key of ['x', 'y', 'z', 'yaw', 'pitch', 'len', 'curl', 'segs']) if (typeof L.p[key] === 'number') p[key] = +L.p[key].toFixed(4); // the numbers as built, written down: an edit starts from what is seen
+  if (L.fin) {const pv = lab.v.parts[L.i]; for (const key of ['x', 'y', 'z', 'yaw', 'pitch', 'span', 'chord', 'sweep']) if (typeof pv[key] === 'number') p[key] = +pv[key].toFixed(4);} // a fin's numbers as built, written down
+  else if (!L.arm) for (const key of ['x', 'y', 'z', 'yaw', 'pitch', 'len', 'curl', 'segs']) if (typeof L.p[key] === 'number') p[key] = +L.p[key].toFixed(4); // the numbers as built, written down: an edit starts from what is seen
   const mid = k < n ? V3((R[k * 3] + R[k * 3 + 3]) / 2, (R[k * 3 + 1] + R[k * 3 + 4]) / 2, (R[k * 3 + 2] + R[k * 3 + 5]) / 2) : tip;
   const chord = tip.clone().sub(root), cl = chord.length() || 1e-6, cu = chord.clone().divideScalar(cl);
   let b = mid.clone().sub(root).addScaledVector(cu, -mid.clone().sub(root).dot(cu)); // the bend's way: the segment's middle off the chord
   if (b.lengthSq() < 1e-10) b.set(-L.c.up[0], -L.c.up[1], -L.c.up[2]).addScaledVector(cu, -(-L.c.up[0] * cu.x - L.c.up[1] * cu.y - L.c.up[2] * cu.z)); // straight: the side its back faces away from
+  if (L.fin) b = V3(L.fin.c[0], L.fin.c[1], L.fin.c[2]); // a fin's middle is pulled back along its chord: its sweep
   if (L.arm) {b = L.c.kind === 1 ? V3(0, -1, 0) : V3(-mid.x, -mid.y, 0); b.addScaledVector(cu, -b.dot(cu)); if (b.lengthSq() < 1e-10) b.set(-L.c.up[0], -L.c.up[1], -L.c.up[2]);} // an arm bends toward the ring's axis (or the floor), whichever way it bends now
   b.normalize();
   const h = labEyeHit(e, mid);
-  LAB_LH.drag = {k: k, n: n, root: root, chord: chord, cl: cl, a0: L.arm ? null : labAimVec(L.p.yaw, L.p.pitch), len0: L.p.len, curl0: L.p.curl, b: b, s0: h.clone().sub(root).dot(b), q: mid, moved: 0, arm: L.arm ? {i: L.i, ci: L.arm.ci, e0: JSON.parse(JSON.stringify(L.arm.e)), tip: tip, c: L.c} : null};
+  LAB_LH.drag = {k: k, n: n, root: root, chord: chord, cl: cl, a0: L.arm ? null : labAimVec(L.p.yaw, L.p.pitch), len0: L.p.len, curl0: L.p.curl, sweep0: L.fin ? lab.v.parts[L.i].sweep : 0, fin: !!L.fin, b: b, s0: h.clone().sub(root).dot(b), q: mid, moved: 0, arm: L.arm ? {i: L.i, ci: L.arm.ci, e0: JSON.parse(JSON.stringify(L.arm.e)), tip: tip, c: L.c} : null};
   canvas.style.cursor = 'grabbing';
   return true;
 }
@@ -1039,7 +1045,11 @@ function labLimbMove(e) {
     const c2 = h.clone().sub(D.root), l2 = c2.length();
     if (l2 < 1e-4) return;
     labAimSet(p, D.a0.clone().applyQuaternion(new THREE.Quaternion().setFromUnitVectors(D.chord.clone().divideScalar(D.cl), c2.divideScalar(l2))));
-    p.len = +clamp(D.len0 * (l2 / D.cl), 0.02, 12).toFixed(4);
+    if (D.fin) p.span = +clamp(D.len0 * (l2 / D.cl), 0.01, 6).toFixed(4); // a fin: its span
+    else p.len = +clamp(D.len0 * (l2 / D.cl), 0.02, 12).toFixed(4);
+  } else if (D.fin) { // a fin's middle: swept back or forward by as far as the hand drew it along the chord, over the span
+    const sag = h.clone().sub(D.root).dot(D.b) - D.s0;
+    p.sweep = +clamp(D.sweep0 + (Math.atan2(2 * sag, Math.max(1e-3, D.len0)) / DEG), -75, 75).toFixed(2);
   } else { // a segment: the curve, as far as the hand pulled it off the chord (an arc's sagitta is its length × its angle / 8)
     const sag = h.clone().sub(D.root).dot(D.b) - D.s0;
     p.curl = +clamp(D.curl0 + (8 * sag) / Math.max(1e-3, D.len0), -3, 3).toFixed(3);
@@ -1063,6 +1073,7 @@ function labLimbWheel(k, f) {
     labArmWrite(L, e => {if (k >= L.c.n) e.len = +clamp((e.len || 1) * f, 0.02 / pv.len, 12 / pv.len).toFixed(4); else {const ws = L.p.ws.slice(); ws[k] = +clamp(ws[k] * f, 0.002, 1).toFixed(4); e.ws = ws;}});
     return true;
   }
+  if (L.fin) {const pv = lab.v.parts[L.i]; if (k >= L.c.n) p.span = +clamp(pv.span * f, 0.01, 6).toFixed(4); else p.chord = +clamp(pv.chord * f, 0.01, 6).toFixed(4); return true;} // a fin: the tip its span, the middle its chord
   if (k >= L.c.n) {p.len = +clamp(L.p.len * f, 0.02, 12).toFixed(4); return true;}
   const ws = labLimbWs(L.p);
   ws[k] = +clamp(ws[k] * f, 0.002, 1).toFixed(4);
@@ -1075,6 +1086,17 @@ function labLimbAct(a) {
   if (!p) return;
   if (L.arm) {labArmAct(a, L); return;}
   labUndoPush();
+  if (L.fin) { // a fin's strip (v11.263): its twist, its mirror, its beat, its tip broader or narrower
+    const pv = lab.v.parts[L.i];
+    if (a === 'twl' || a === 'twr') p.twist = +(((((pv.twist || 0) + (a === 'twr' ? 15 : -15) + 180) % 360) + 360) % 360 - 180).toFixed(1);
+    else if (a === 'mir') p.mirror = !pv.mirror;
+    else if (a === 'beat') {if (pv.beat > 1e-4) {p.beatWas = pv.beat; p.beat = 0;} else p.beat = isFinite(p.beatWas) && p.beatWas > 1e-4 ? p.beatWas : 0.3;}
+    else if (a === 'tipm' || a === 'tipp') p.tip = +clamp(pv.tip + (a === 'tipp' ? 0.15 : -0.15), 0.05, 1.5).toFixed(2);
+    else {LAB_SP.undo.pop(); return;}
+    labBuild();
+    labRender();
+    return;
+  }
   const pv = L.p, n = Math.max(1, Math.round(pv.segs)), ws = labLimbWs(pv);
   if (a === 'segp' || a === 'segm') {
     const m = clamp(n + (a === 'segp' ? 1 : -1), 1, 12);
@@ -1153,6 +1175,14 @@ function labArmSel(i, pv) {
   let ww = pv.w * (e.w || 1);
   for (let k = 0; k < n; k++) {ws.push(+(Array.isArray(e.ws) && isFinite(e.ws[k]) ? e.ws[k] : ww).toFixed(4)); ww *= pv.taper;}
   return {i: i, p: {len: pv.len * (e.len || 1), segs: n, ws: ws, w: pv.w * (e.w || 1), taper: pv.taper, curl: e.curl || 0, mirror: !!e.mirror}, c: c, arm: {ci: CRT.arm, j: m.j, s: m.s, e: e, each: each}};
+}
+// a fin picked (v11.263): its handles as an appendage's — a ball at its middle (wheel: its chord; drag: its sweep) and one at its tip's middle (drag:
+// its aim and span; wheel: its span) — on a chain of one link from its root to its tip, as built (the first of a pair)
+function labFinSel(i, pv) {
+  const Fr = finFrame(pv.yaw * DEG, pv.pitch * DEG, pv.twist * DEG), tw = Math.tan(clamp(pv.sweep, -75, 75) * DEG) * pv.span, R = new Float32Array(6);
+  R[0] = pv.x; R[1] = pv.y; R[2] = pv.z;
+  for (let k = 0; k < 3; k++) R[3 + k] = R[k] + Fr.s[k] * pv.span + Fr.c[k] * tw;
+  return {i: i, p: {len: pv.span, segs: 1, ws: [pv.chord * 0.5], w: pv.chord * 0.5, taper: 1, curl: 0, yaw: pv.yaw, pitch: pv.pitch, mirror: !!pv.mirror, beat: pv.beat, twist: pv.twist}, c: {n: 1, restL: R, up: [-Fr.n[0], -Fr.n[1], -Fr.n[2]]}, fin: Fr};
 }
 // an edit of the picked arm's entry (f(entry, side, each)): written to the spec with its count, the arm picked again where its entry now is
 function labArmWrite(L, f) {
@@ -1547,7 +1577,7 @@ canvas.addEventListener('mousedown', e => {
   if (lab.b && LAB_SP.part >= 0 && lab.v.parts[LAB_SP.part]) { // a part taken up
     const i = LAB_SP.part, pv = lab.v.parts[i], K = labPlaceKeys(pv), at = labPartAt(i), q = V3(0, K.y.length && isFinite(at[K.y[0]]) ? at[K.y[0]] : 0, K.z.length && isFinite(at[K.z[0]]) ? at[K.z[0]] : 0);
     labUndoPush();
-    const lim = pv.kind === 'limb', n0 = lim ? labSkinAt(V3(pv.x, pv.y, pv.z)) : null; // an appendage slides over the skin (v11.256): the normal it was taken up at, and its aim
+    const lim = pv.kind === 'limb' || pv.kind === 'fin', n0 = lim ? labSkinAt(V3(pv.x, pv.y, pv.z)) : null; // an appendage slides over the skin (v11.256): the normal it was taken up at, and its aim
     LAB_SP.drag = {kind: 'part', i: i, off: null, gone: false, moved: 0, p0: labPlaneHit(e, q), at: at, n0: n0, a0: lim ? labAimVec(pv.yaw, pv.pitch) : null};
     canvas.style.cursor = 'grabbing';
     return;
@@ -1574,7 +1604,7 @@ addEventListener('mousemove', e => {
       {const r = lab.b.built[D.i]; if (r && r.meshes) for (const m of r.meshes) m.visible = !far;} // every move: a rebuild still on its way would show it again
       canvas.style.cursor = D.gone ? 'no-drop' : 'grabbing';
       if (!D.gone) {
-        if (lab.v.parts[D.i] && lab.v.parts[D.i].kind === 'limb') {if (labLimbSlide(D, e)) labRebuildSoon(false);} // over the skin under the hand (v11.256); off the body it stays where it last was
+        if (lab.v.parts[D.i] && (lab.v.parts[D.i].kind === 'limb' || lab.v.parts[D.i].kind === 'fin')) {if (labLimbSlide(D, e)) labRebuildSoon(false);} // over the skin under the hand (v11.256); off the body it stays where it last was
         else {
           const p = labPlaneHit(e, D.p0);
           labPartMove(D.i, p.y - D.p0.y, p.z - D.p0.z);

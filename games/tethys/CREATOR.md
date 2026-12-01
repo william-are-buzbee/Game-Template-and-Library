@@ -649,6 +649,25 @@ The hand numbers went: the keel's streamline 0.85 and turn −0.2, the vertical 
 0.5, the tail plates' 0.6 and 0.3. Derive now gives `turnYaw`, `turnPitch` (`turn` their mean, as play still reads one), `yawM`, `pitchM` and
 `liftV`, for the next two versions: the placeable fin (v11.263) and the two axes and lift in play (v11.264).
 
+## Nineteenth round (30 Nov 2026, v11.263): a fin you place
+
+The person, 30 Nov 2026, on v11.262 (fins as plates): *"i tried 242 and it felt right"* — and *"go ahead with the fins"*.
+
+Built (creatures_spec.js `PARTS.fin`, `FIN_STYLE`, `finDef`, `finFrame`; lab.js `labFinSel`, `labFinMid`, the handles' and strip's fin branches,
+`LAB_SIZE.fin`; creator.js `CRT_STD` fin, its strip, the drop):
+- **The part.** `fin` in every swimming clade's tab — a slowblood's `ray` (swept, tapering), a ringmouth's `fold` (nearly as broad at its tip), a
+  hingeshell's `blade`. A flat plate: its root on the skin, its span out along the aim (yaw, pitch), its chord turned about the span by twist (0: along
+  the stream); its outline span, chord, tip (over the root) and sweep; its thickness th (a share of the body's length); a mirrored pair unless on the
+  midline; still (merged into the body: no draw of its own) or beating (`beat`: flapping about its root on the body's beat, a mesh of its own).
+- **What it does** is its plate's (v11.262's rule): drag by its facing, steadying by where it is, lift lying flat; beating, a tail lobe's thrust for its
+  area and the lobes' induced drag. On the finback: a dorsal behind the middle slows its left–right turn and leaves up–down alone; ahead of the middle
+  it quickens it; a flat pair on the sides holds it up at a lower speed; beating, it swims faster.
+- **In the creator.** Dropped from the tab it goes on the skin under the hand, aimed out of it and swept a quarter back — on the midline (within 6%
+  of the body's radius) one fin, upright there. It slides over the skin when dragged. Its handles: the tip (drag: aim and span; wheel: span) and its
+  middle (drag: sweep; wheel: chord). Its strip: twist either way, a narrower or broader tip, the mirrored pair, beating or still.
+
+Next (v11.264): play steers each axis at its own rate, and a sinker's flat fins hold it up at speed.
+
 ## The ganglion (21 Sep 2026) — a design note for later, the person's
 
 Abilities are to come from a **universal ganglion model**: a neuron cluster that drives a motor cortex, which contracts muscles — or communicates —

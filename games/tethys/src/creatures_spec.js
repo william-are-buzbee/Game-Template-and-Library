@@ -1745,6 +1745,25 @@ const PLANS = {
 // each style's job and its look: feed (swings open on the bite at its root and closes, a mouth chain), arm (swims, holds), feel (sways). h the box's
 // height over its width, tip a pointed last segment, and the defaults the lab places it with (len and w shares of the body's widest half width)
 const LIMB_JOB = {tentacle: 'arm', feeder: 'feed', petal: 'feed', feeler: 'feel', mandible: 'feed', palp: 'feed', antenna: 'feel'};
+// the placeable fin's styles (v11.263): a slowblood's rayed fin swept back and tapering, a ringmouth's soft fold nearly as broad at its tip as at
+// its root, a hingeshell's stiff blade; the colour each wears
+const FIN_STYLE = {ray: {tip: 0.45, sweep: 30, th: 0.008, col: 'fin'}, fold: {tip: 0.85, sweep: 8, th: 0.014, col: 'mantle'}, blade: {tip: 0.7, sweep: 18, th: 0.01, col: 'flap'}}; // th: over the body's length
+// where the lab puts a new fin: on the side a little ahead of the middle (a pectoral), on the skin, its size the body's, aimed out of the skin there and
+// swept a quarter back
+function finDef(F) {
+  const nose = isFinite(F.nose) ? F.nose : 1, tail = isFinite(F.tail) ? F.tail : -1, z = nose - (nose - tail) * 0.35, rx = Math.max(1e-3, F.wAt(z) || 0), G0 = Math.max(F.Rmax || 0, rx, 0.05);
+  const R = limbRoot(F, rx, F.cy || 0, z), a = -0.25 * HPI, ca = Math.cos(a), dx = R.nx * ca, dy = R.ny * ca, dz = Math.sin(a);
+  return {x: R.x, y: R.y, z: z, yaw: Math.atan2(dx, dz) / DEG, pitch: Math.asin(clamp(dy, -1, 1)) / DEG, span: G0 * 0.9, chord: G0 * 0.8};
+}
+// a fin's frame: its span s (out along the aim), its chord c (back along the stream, square to the span, turned about it by twist), its normal n
+function finFrame(yaw, pitch, twist) {
+  const cp = Math.cos(pitch), sv = [cp * Math.sin(yaw), Math.sin(pitch), cp * Math.cos(yaw)];
+  let c = [sv[0] * sv[2], sv[1] * sv[2], -1 + sv[2] * sv[2]], l = Math.hypot(c[0], c[1], c[2]); // −z less its part along the span
+  if (l < 1e-5) {c = [0, -1, 0]; l = 1;} // a span straight along the stream: the chord down
+  c = [c[0] / l, c[1] / l, c[2] / l];
+  if (twist) {const ct = Math.cos(twist), st = Math.sin(twist), x = [sv[1] * c[2] - sv[2] * c[1], sv[2] * c[0] - sv[0] * c[2], sv[0] * c[1] - sv[1] * c[0]]; c = [c[0] * ct + x[0] * st, c[1] * ct + x[1] * st, c[2] * ct + x[2] * st];}
+  return {s: sv, c: c, n: [sv[1] * c[2] - sv[2] * c[1], sv[2] * c[0] - sv[0] * c[2], sv[0] * c[1] - sv[1] * c[0]]};
+}
 const LIMB_STYLE = {
   tentacle: {segs: 5, taper: 0.8, fw: 0.7, curl: 0.15, gape: 0, amp: 0.25, col: 'arm', h: 1, tip: false, shade: true, len: 0.9, w: 0.35, at: 'ring'},
   feeder: {segs: 3, taper: 0.72, fw: 0.85, curl: 0.7, gape: 0.7, amp: 0, col: 'arm', h: 1, tip: false, shade: true, len: 0.35, w: 0.2, at: 'mouth'},
@@ -2583,6 +2602,57 @@ const PARTS = {
         thrust: job === 'arm' ? m * p.len * p.w * 0.4 : 0,
         turn: job === 'arm' ? 0.1 * m : 0,
         reach: job === 'arm' ? p.len : 0
+      };
+    }
+  },
+  // a fin you place (v11.263; CREATOR.md Nineteenth round — the person, 30 Nov 2026: "place fins on top, on the side, etc. and have it actually
+  // affect the physics of movement"): a flat plate whose root is where the hand put it on the skin, its span out along the aim (yaw, pitch, as an
+  // appendage's), its chord turned about the span by twist (0: along the stream); its outline span, chord, tip (the tip's chord over the root's) and
+  // sweep (the tip back of the root, degrees), its thickness th; a mirrored pair unless told not. Still, it is merged into the body (no draw of its
+  // own); beating (beat: the flap's amplitude on the body's beat) it flaps about its root. What it does is its plate's (finForces, v11.262): drag by
+  // its facing, steadying by its place, lift lying flat; beating, a tail lobe's thrust for its area (lobeT × amp × √beat) and the lobes' induced drag
+  fin: {
+    reg:{
+      ray:{clades:['slowbloods']},
+      fold:{clades:['ringmouths']},
+      blade:{clades:['hingeshells']}
+    },
+    cost: 1,
+    params: {
+      x: {label: 'x (out)', k: 'len', b: [-1, 1], x: [-4, 4], d: F => finDef(F).x},
+      y: {label: 'y (up)', k: 'len', b: [-1, 1], x: [-4, 4], d: F => finDef(F).y},
+      z: {label: 'z (fore–aft)', k: 'z', b: [-1.5, 1.5], x: [-6, 6], d: F => finDef(F).z},
+      yaw: {label: 'aim: yaw', unit: '°', k: 'k', b: [-180, 180], x: [-180, 180], d: F => finDef(F).yaw}, // the span's way, from +z toward +x
+      pitch: {label: 'aim: pitch', unit: '°', k: 'k', b: [-90, 90], x: [-90, 90], d: F => finDef(F).pitch},
+      twist: {label: 'twist', unit: '°', k: 'k', b: [-90, 90], x: [-180, 180], d: 0}, // the chord about the span: 0 along the stream, 90 square to it
+      span: {label: 'span', k: 'len', b: [0.03, 2], x: [0.01, 6], d: F => finDef(F).span},
+      chord: {label: 'chord', k: 'len', b: [0.03, 2], x: [0.01, 6], d: F => finDef(F).chord},
+      tip: {label: 'tip over root', k: 'k', b: [0.2, 1], x: [0.05, 1.5], d: (F, p) => FIN_STYLE[p.style].tip},
+      sweep: {label: 'sweep', unit: '°', k: 'k', b: [-20, 60], x: [-60, 75], d: (F, p) => FIN_STYLE[p.style].sweep},
+      th: {label: 'thickness', k: 'len', b: [0.003, 0.08], x: [0.001, 0.3], d: (F, p) => FIN_STYLE[p.style].th * (F.L || 1)},
+      mirror: {label: 'mirrored pair', k: 'b', d: true},
+      beat: {label: 'beats', unit: 'rad', k: 'k', b: [0, 0.5], x: [0, 1.2], d: 0},
+      col: {label: 'colour', k: 's', opts: ['fin', 'top', 'belly', 'mantle', 'flap', 'flesh'], d: (F, p) => FIN_STYLE[p.style].col}
+    },
+    build: (ctx, p) => {
+      const Fr = finFrame(p.yaw * DEG, p.pitch * DEG, p.twist * DEG), sv = Fr.s, c = Fr.c, n = Fr.n, tw = Math.tan(clamp(p.sweep, -75, 75) * DEG) * p.span,
+        col = palk(ctx.pal, p.col, 'fin', 'top', 'flesh'), two = p.mirror && Math.abs(p.x) > 1e-3, copies = two ? 2 : 1, beat = p.beat > 1e-4,
+        h0 = p.chord / 2, h1 = (p.chord * p.tip) / 2, tc = [sv[0] * p.span + c[0] * tw, sv[1] * p.span + c[1] * tw, sv[2] * p.span + c[2] * tw],
+        Q = [[-c[0] * h0, -c[1] * h0, -c[2] * h0], [c[0] * h0, c[1] * h0, c[2] * h0], [tc[0] + c[0] * h1, tc[1] + c[1] * h1, tc[2] + c[2] * h1], [tc[0] - c[0] * h1, tc[1] - c[1] * h1, tc[2] - c[2] * h1]], // root's leading and trailing edges, the tip's trailing and leading, from the root
+        groups = [], fins = [], lam = p.tip, fr = (1 + 2 * lam) / (3 * (1 + lam)), S = (p.span * p.chord * (1 + lam)) / 2;
+      for (let j = 0; j < copies; j++) {
+        const sx = j ? -1 : 1, q = Q.map(v => [v[0] * sx, v[1], v[2]]);
+        if (!beat) ctx.P.push(part(G.quad(...q.map(v => [v[0] + p.x * sx, v[1] + p.y, v[2] + p.z])), 0, 0, 0, col));
+        else {const g = new THREE.Group(); g.position.set(p.x * sx, p.y, p.z); g.add(new THREE.Mesh(merge([part(G.quad(...q), 0, 0, 0, col)]), ctx.mat)); ctx.g.add(g); groups.push(g);}
+        if (ctx.fp) fins.push({S: S, b: p.span, c: (p.chord * (1 + lam)) / 2, t: p.th, x: (p.x + sv[0] * p.span * fr + c[0] * tw * fr) * sx, y: p.y + sv[1] * p.span * fr + c[1] * tw * fr, z: p.z + sv[2] * p.span * fr + c[2] * tw * fr, nx: n[0] * sx, ny: n[1], nz: n[2], own: false});
+      }
+      const ck = beat ? ctx.clock(ctx.beat[0], ctx.beat[1]) : null, ax = new THREE.Vector3(c[0], c[1], c[2]), bx = new THREE.Vector3(-c[0], c[1], c[2]);
+      return {
+        anim: beat ? (t, spd) => {const a = p.beat * Math.sin(ck(t, spd)); groups[0].quaternion.setFromAxisAngle(ax, a); if (groups[1]) groups[1].quaternion.setFromAxisAngle(bx, -a);} : null, // flapping about its root's chord; the mirror the mirror image
+        mass: copies * S * p.th,
+        thrust: beat ? copies * S * DERIVE_K.lobeT * p.beat * Math.sqrt(ctx.beat[0] + ctx.beat[1]) : 0,
+        area: beat ? copies * Math.pow((p.chord * (1 + lam)) / 2, 2) * p.beat * p.beat * DERIVE_K.lobeI : 0,
+        fins: ctx.fp ? fins : null
       };
     }
   },
