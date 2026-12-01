@@ -4286,6 +4286,41 @@ const COAT_DIET = {
   floor: {hue: 25, sat: -0.05, note: 'a floor dweller: the colour of its floor, mottled'}
 };
 const COAT_BLOOD = {ringmouths: [172, 0.32], slowbloods: [14, 0.55], hingeshells: [58, 0.3], drifters: [200, 0.1]}; // the drifters: no blood pigment to speak of (translucent)
+// ---------- a coat painted by its pigments (v11.267; CREATOR.md Twenty-first round) ----------
+// The person, 1 Dec 2026: "more color selection, while still being within the 'believable' range. Then … open it up to the non-believable range"; asked,
+// by pigment, and a nonsense colour cosmetic and unmarked. Each pigment is one of the Colour section's sources (CREATOR.md): its ramp t (0..1) through
+// its stops [hue, light], its richness r (0..1) the saturation between its bounds; `clades` who carry it (none: any), `why` its chemistry in a line.
+// A ringmouth's shell and band take only the water's minerals (PLANET: a shell's colour is not the animal's choice); the blood is the clade's.
+const COAT_PIGMENTS = {
+  melanin: {stops: [[22, 0.05], [26, 0.2], [34, 0.48]], sat: [0.06, 0.4], clades: null, why: 'melanin: black, brown, tan. Every animal makes it, on any food'},
+  carotenoid: {stops: [[2, 0.34], [22, 0.46], [48, 0.56]], sat: [0.45, 0.85], clades: null, why: 'carotenoid: red, orange, yellow. Only from food grown in the light; red reads black below 15 m'},
+  ommochrome: {stops: [[8, 0.18], [22, 0.34], [42, 0.52]], sat: [0.35, 0.75], clades: ['ringmouths'], why: 'ommochrome: red-brown to yellow. The ringmouths\' own chromatophores, on any food'},
+  blood: {stops: null, sat: null, clades: ['ringmouths', 'slowbloods', 'hingeshells'], why: 'its blood showing through: copper teal, iron rust, vanadium straw'},
+  structure: {stops: [[215, 0.32], [195, 0.45], [168, 0.58]], sat: [0.25, 0.65], clades: null, why: 'structure: blue to green. Thin layers, not a pigment; rare, and blank below 20 m'},
+  pale: {stops: [[38, 0.6], [44, 0.76], [50, 0.92]], sat: [0.02, 0.22], clades: null, why: 'pale: white to cream. Little or no pigment'},
+  mineral: {stops: [[0, 0.07], [28, 0.2], [14, 0.33], [40, 0.74]], sat: [0.1, 0.55], clades: null, why: 'mineral: sulfide black, manganese, rust, lime. A shell is the water\'s chemistry'}
+};
+const COAT_MINERAL = {ringmouths: ['shell', 'band']}; // the keys only the water's minerals paint
+const COAT_BACK = ['mantle', 'top', 'flesh']; // one slot: the body's own colour, by whichever names its builders read
+// the pigments a slot (its first key) may take on a clade, in the table's order
+function coatPigments(clade, key) {
+  if ((COAT_MINERAL[clade] || []).indexOf(key) >= 0) return ['mineral'];
+  return Object.keys(COAT_PIGMENTS).filter(id => id !== 'mineral' && (!COAT_PIGMENTS[id].clades || COAT_PIGMENTS[id].clades.indexOf(clade) >= 0));
+}
+// a pigment's colour at t along its ramp and r of its richness, for a clade (its blood's hue)
+function pigmentRgb(id, t, r, clade) {
+  const P = COAT_PIGMENTS[id], b = COAT_BLOOD[clade] || [0, 0.1];
+  const st = P.stops || [[b[0], 0.2], [b[0], 0.45], [b[0], 0.72]], sa = P.sat || [b[1] * 0.4, Math.min(0.9, b[1] * 1.1)];
+  const x = clamp(t, 0, 1) * (st.length - 1), i = Math.min(st.length - 2, Math.floor(x)), f = x - i;
+  return hsl2rgb(lerp(st[i][0], st[i + 1][0], f), lerp(sa[0], sa[1], clamp(r, 0, 1)), lerp(st[i][1], st[i + 1][1], f));
+}
+// the slots a coat offers on a clade: the keys its coats carry (coatFill), the eyes, mouths and claws aside, the body's own names as one
+function coatSlots(clade, coat) {
+  const pal = coatFill(coat, clade), out = [], back = COAT_BACK.filter(k => Array.isArray(pal[k]));
+  if (back.length) out.push({k: back[0], keys: back});
+  for (const k in pal) if (Array.isArray(pal[k]) && !PAL_FIXED[k] && COAT_BACK.indexOf(k) < 0) out.push({k: k, keys: [k]});
+  return out;
+}
 // ---------- the coat by the place's chemistry (v11.66) ----------
 // PLANET, Cross-clade rules: shell colour is water chemistry, read by place — rust where dissolved iron meets oxygen on the basalt (rock in
 // the lit water), cream calcite on the reef (the lime rind's own ground: the shallows' rock where the surf strikes), black iron sulfide below

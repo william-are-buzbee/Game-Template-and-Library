@@ -716,6 +716,18 @@ Built in v11.266 (creator.js `crtStatRows`, `crtBars`; shell.html `#crt-stats`):
 panel: speed, turn left · right, turn up · down, acceleration, mass, length, a word and a bar each, the number in its place when the row is under the
 hand (m/s; degrees a second; to speed in so many seconds; t or kg; m). The bars under the name are gone (the conception's budget stays there).
 
+Built in v11.267 (creatures_spec.js `COAT_PIGMENTS`, `COAT_MINERAL`, `COAT_BACK`, `coatPigments`, `pigmentRgb`, `coatSlots`; creator.js `CRT.paint`,
+`crtPaint`, `crtPadDraw`, `crtPadAt`, `crtPaintSet`; shell.html `#crt-paint`): **the painter**, the palette button beside the coats.
+- **Slots**: the colours the body's coat carries, each a swatch of its colour now (the body's own colour one slot, by whichever names its builders
+  read; eyes, mouths, claws and the gut never — they are the clade's). The name on hover.
+- **Pigments** (the Colour section above, as a table): melanin (black, brown, tan — anyone, any food), carotenoid (red, orange, yellow — food grown in
+  the light), ommochrome (red-brown to yellow — ringmouths only), the blood showing through (the clade's: copper teal, iron rust, vanadium straw; not a
+  drifter), structure (blue to green — thin layers), pale (white to cream). A ringmouth's shell and its band take only the minerals (sulfide black,
+  manganese, rust, lime): a shell is the water's chemistry. Each pigment a chip showing its range; its chemistry on hover.
+- **The pad**: across, the pigment's ramp; up, its richness. A pigment's colours are the only ones the pad can give.
+- **Free** (the rainbow chip, last): the pad becomes every hue across and light up — any colour; cosmetic, unmarked, nothing else changes.
+- The first stroke makes the coat the body's own (a copy of the one it wore, filled from the clade's); the coats beside it still put a preset back.
+
 ## The ganglion (21 Sep 2026) — a design note for later, the person's
 
 Abilities are to come from a **universal ganglion model**: a neuron cluster that drives a motor cortex, which contracts muscles — or communicates —

@@ -14,6 +14,8 @@ const CRT = {
   tab: '', // the panel's open tab: a part kind (v11.254)
   sel: -1, // the part picked on the body (a click on it), −1 none
   arm: -1, // on an arm ring picked: the arm clicked, its chain in the ring's order (v11.261), −1 the whole ring
+  paint: null, // the painter open (v11.267): {slot (its first key), pig (a pigment, or 'free'), t, r (along the pigment's ramp, its richness), h, l (the free colour's hue and light)}, or null
+  padDown: false, // a hand on the painter's pad
   multi: [], // the bundle (v11.265): shift-clicked appendages, fins and arms {i, arm, kind}, moved together by a drag of any of them
   scroll: {}, // each tab's variants as scrolled
   pick: false // the species' pictures open
@@ -192,7 +194,7 @@ function crtCoats() {
   const v = lab.v, keys = [];
   for (const id in SPECS) {const sp = SPECS[id]; if (sp.clade === v.clade && typeof sp.coat === 'string' && keys.indexOf(sp.coat) < 0 && labOk('sp', id)) keys.push(sp.coat);}
   const sw = k => {const p = PAL[k] || {}, c = a => 'rgb(' + (a || [0.5, 0.5, 0.5]).map(x => Math.round(x * 255)).join(',') + ')'; return 'linear-gradient(160deg,' + c(p.top || p.bell || p.float) + ' 50%,' + c(p.belly || p.top || p.core) + ' 50%)';};
-  return keys.slice(0, 8).map(k => '<button class="sw' + (v.coat === k ? ' on' : '') + '" data-coat="' + k + '" title="a coat" style="background:' + sw(k) + '"></button>').join('') + crtBtn('dice', 'a coat its chemistry would give it');
+  return keys.slice(0, 8).map(k => '<button class="sw' + (v.coat === k ? ' on' : '') + '" data-coat="' + k + '" title="a coat" style="background:' + sw(k) + '"></button>').join('') + crtBtn('paint', 'paint it, pigment by pigment', !!CRT.paint) + crtBtn('dice', 'a coat its chemistry would give it');
 }
 // the stat sheet (v11.266; CREATOR.md Twenty-first round — the person, 1 Dec 2026: "We need some way to communicate what the bars mean … like a stat
 // sheet or something from a bestiary. but Tethys style"; asked, "Labelled bars"): a card in the upper right, a word and a bar a row, the number shown
@@ -212,6 +214,65 @@ function crtBars() {
   const d = lab.d;
   if (!d) return '';
   return crtStatRows(d).map(r => '<div class="st" data-bar="' + r[0] + '"><span class="k">' + r[1] + '</span><span class="v">' + r[3] + '</span><div class="bar"><i style="width:' + Math.round(100 * clamp(r[2], 0.04, 1)) + '%"></i></div></div>').join('');
+}
+// ---------- the painter (v11.267; CREATOR.md Twenty-first round) ----------
+// The person, 1 Dec 2026: more colour, believable first, then a nonsense colour on purpose; asked, by pigment, and the nonsense cosmetic and unmarked.
+// Above the coats: the slots (each a swatch of its colour now), the pigments the slot may take on this clade (each its ramp; its chemistry on hover)
+// and the free colour last (the whole wheel), and a pad: along a pigment's ramp across, its richness up — or, free, every hue across and light up.
+const CRT_SLOT = {top: 'the body', mantle: 'the body', flesh: 'the body', belly: 'the belly', ridge: 'the ridge', arm: 'the arms', web: 'the web', shell: 'the shell', band: 'the shell\'s band', plate: 'the plates', fin: 'the fins', rust: 'the rust marks', jaw: 'the jaw', flap: 'the flaps', joint: 'the joints', leg: 'the legs', rim: 'the rim', comb: 'the comb', bell: 'the bell', core: 'the core', float: 'the float', crest: 'the crest', body: 'the body', line: 'the lines'};
+const CRT_FREE = {s: 0.72}; // the free colour's saturation
+function crtRgbCss(c) {return 'rgb(' + c.map(x => Math.round(clamp(x, 0, 1) * 255)).join(',') + ')';}
+function crtPaintSlots() {return coatSlots(lab.v.clade, lab.v.coat);}
+function crtPaintOpen() {
+  const sl = crtPaintSlots(), pig = sl.length ? coatPigments(lab.v.clade, sl[0].k)[0] : 'free';
+  CRT.paint = {slot: sl.length ? sl[0].k : '', pig: pig, t: 0.5, r: 0.6, h: 30, l: 0.5};
+}
+// the colour the painter holds now
+function crtPaintRgb() {const P = CRT.paint; return P.pig === 'free' ? hsl2rgb(P.h, CRT_FREE.s, P.l) : pigmentRgb(P.pig, P.t, P.r, lab.v.clade);}
+// a colour into a slot's keys: the coat made the body's own first (a copy of the one it wears, filled from the clade's)
+function crtPaintSet(slot, rgb) {
+  const s = crtPaintSlots().find(q => q.k === slot);
+  if (!s) return false;
+  if (!lab.spec.coat || typeof lab.spec.coat !== 'object') lab.spec.coat = coatFill(lab.v.coat, lab.v.clade);
+  for (const k of s.keys) lab.spec.coat[k] = rgb.map(x => +clamp(x, 0, 1).toFixed(4));
+  return true;
+}
+function crtPaint() {
+  const P = CRT.paint;
+  if (!P || !lab.v) return '';
+  const pal = coatFill(lab.v.coat, lab.v.clade), sl = crtPaintSlots(), pigs = coatPigments(lab.v.clade, P.slot);
+  let h = '<div id="crt-paint"><div class="slots">';
+  for (const q of sl) h += '<button class="sl' + (q.k === P.slot ? ' on' : '') + '" data-slot="' + q.k + '" title="' + crtEsc(CRT_SLOT[q.k] || q.k) + '" style="background:' + crtRgbCss(pal[q.k]) + '"></button>';
+  h += '</div><div class="pigs">';
+  for (const id of pigs) h += '<button class="pg' + (P.pig === id ? ' on' : '') + '" data-pig="' + id + '" title="' + crtEsc(COAT_PIGMENTS[id].why) + '" style="background:linear-gradient(90deg,' + [0, 0.5, 1].map(t => crtRgbCss(pigmentRgb(id, t, 0.75, lab.v.clade))).join(',') + ')"></button>';
+  h += '<button class="pg free' + (P.pig === 'free' ? ' on' : '') + '" data-pig="free" title="any colour: outside its chemistry, and nothing else changes" style="background:linear-gradient(90deg,' + [0, 60, 120, 180, 240, 300, 360].map(x => crtRgbCss(hsl2rgb(x, CRT_FREE.s, 0.5))).join(',') + ')"></button>';
+  return h + '</div><canvas id="crt-pad" width="232" height="72"></canvas></div>';
+}
+// the pad drawn: a pigment's ramp across and its richness up, or every hue across and light up; a ring where the painter holds
+function crtPadDraw() {
+  const P = CRT.paint, cv = P && crtEl.querySelector && /** @type {HTMLCanvasElement|null} */ (crtEl.querySelector('#crt-pad'));
+  if (!cv || !cv.getContext) return;
+  const g = cv.getContext('2d'), W = cv.width, H = cv.height, n = 4;
+  if (!g) return;
+  for (let x = 0; x < W; x += n) for (let y = 0; y < H; y += n) {
+    const u = (x + n / 2) / W, v = 1 - (y + n / 2) / H;
+    g.fillStyle = crtRgbCss(P.pig === 'free' ? hsl2rgb(u * 360, CRT_FREE.s, 0.06 + v * 0.88) : pigmentRgb(P.pig, u, v, lab.v.clade));
+    g.fillRect(x, y, n, n);
+  }
+  const cx = P.pig === 'free' ? (P.h / 360) * W : P.t * W, cy = P.pig === 'free' ? (1 - (P.l - 0.06) / 0.88) * H : (1 - P.r) * H;
+  g.strokeStyle = 'rgba(255,255,255,.9)';
+  g.lineWidth = 1.5;
+  g.beginPath();
+  g.arc(cx, cy, 5, 0, Math.PI * 2);
+  g.stroke();
+}
+// the hand on the pad: the painter's place there, its colour into the slot, the body rebuilt
+function crtPadAt(e) {
+  const cv = /** @type {HTMLCanvasElement} */ (e.target && /** @type {HTMLElement} */ (e.target).id === 'crt-pad' ? e.target : crtEl.querySelector('#crt-pad'));
+  if (!cv || !CRT.paint) return;
+  const r = cv.getBoundingClientRect(), u = clamp((e.clientX - r.left) / r.width, 0, 1), v = clamp(1 - (e.clientY - r.top) / r.height, 0, 1), P = CRT.paint;
+  if (P.pig === 'free') {P.h = +(u * 360).toFixed(1); P.l = +(0.06 + v * 0.88).toFixed(3);} else {P.t = +u.toFixed(3); P.r = +v.toFixed(3);}
+  if (crtPaintSet(P.slot, crtPaintRgb())) {labRebuildSoon(false); const b = crtEl.querySelector('#crt-paint .sl.on'); if (b) /** @type {HTMLElement} */ (b).style.background = crtRgbCss(crtPaintRgb()); crtPadDraw();}
 }
 function crtBudget() {
   const cv = lab.conceive;
@@ -356,10 +417,11 @@ function crtRender() {
     '<div id="crt-top"><input id="crt-name" value="' + crtEsc(lab.spec.id || '') + '" spellcheck="false" maxlength="40">' + crtBudget() + '</div>' + '<div id="crt-stats">' + crtBars() + '</div>' +
     '<div id="crt-tools">' + crtBtn('undo', 'undo (ctrl+z)') + crtBtn('redo', 'redo') + '<span class="gap"></span>' + crtBtn('turn', 'turn it', lab.spin) + crtBtn('swim', 'swim', lab.cruise) + crtBtn('act', 'the action (space)') + '<span class="gap"></span>' +
       (lab.conceive ? '' : crtBtn('new', 'start from another') + crtBtn('keep', 'keep it')) + crtBtn('done', lab.conceive ? 'lay the clutch' : 'done') + (lab.conceive ? crtBtn('close', 'decline: a copy of the parent') : '') + '</div>' +
-    '<div id="crt-coat">' + crtCoats() + '</div>' + crtPicker() + crtLimbStrip();
+    '<div id="crt-coat">' + crtCoats() + '</div>' + crtPaint() + crtPicker() + crtLimbStrip();
   const vs = crtEl.querySelector && crtEl.querySelector('#crt-vars');
   if (vs && CRT.scroll[CRT.tab]) vs.scrollTop = CRT.scroll[CRT.tab]; // the panel drawn again (after every edit) where it was scrolled
   CRT.key = key;
+  crtPadDraw();
 }
 // the picked appendage's icons (v11.256; the person: "Handles on the part"): beside it on the screen, placed each frame (crtLimbPlace)
 function crtLimbStrip() {
@@ -463,6 +525,7 @@ function crtArmAdd(e) {
   labRender();
 }
 crtEl.addEventListener('mousedown', e => {
+  if (e.target && /** @type {HTMLElement} */ (e.target).id === 'crt-pad') {labUndoPush(); CRT.padDown = true; crtPadAt(e); e.preventDefault(); return;} // the painter's pad (v11.267)
   let t = /** @type {HTMLElement} */ (e.target);
   while (t && t !== crtEl && !(t.dataset && (t.dataset.v || t.dataset.crt || t.dataset.coat || t.dataset.load || t.dataset.tab))) t = /** @type {HTMLElement} */ (t.parentNode);
   if (!t || t === crtEl || t.dataset.v === undefined) return;
@@ -478,16 +541,17 @@ crtEl.addEventListener('mousedown', e => {
   CRT.ghost = {kind: t.dataset.kind, j: +t.dataset.v, el: im, moved: 0};
 });
 addEventListener('mousemove', e => {
+  if (CRT.padDown) {crtPadAt(e); return;}
   if (!CRT.ghost) return;
   CRT.ghost.moved += Math.abs(e.movementX || 0) + Math.abs(e.movementY || 0);
   if (CRT.ghost.moved > 4) CRT.ghost.el.style.display = '';
   CRT.ghost.el.style.left = e.clientX + 'px';
   CRT.ghost.el.style.top = e.clientY + 'px';
 });
-addEventListener('mouseup', e => {if (CRT.ghost) crtDrop(e);});
+addEventListener('mouseup', e => {if (CRT.padDown) {CRT.padDown = false; crtRender(); return;} if (CRT.ghost) crtDrop(e);});
 crtEl.addEventListener('click', e => {
   let t = /** @type {HTMLElement} */ (e.target);
-  while (t && t !== crtEl && !(t.dataset && (t.dataset.crt || t.dataset.coat || t.dataset.load || t.dataset.v || t.dataset.tab || t.dataset.lh))) t = /** @type {HTMLElement} */ (t.parentNode);
+  while (t && t !== crtEl && !(t.dataset && (t.dataset.crt || t.dataset.coat || t.dataset.load || t.dataset.v || t.dataset.tab || t.dataset.lh || t.dataset.slot || t.dataset.pig))) t = /** @type {HTMLElement} */ (t.parentNode);
   if (!t || t === crtEl) return;
   if (t.dataset.lh) {labLimbAct(t.dataset.lh); return;} // the appendage's strip (v11.256)
   if (t.dataset.tab) {CRT.tab = t.dataset.tab; crtRender(); return;}
@@ -506,6 +570,8 @@ crtEl.addEventListener('click', e => {
   }
   const a = t.dataset.crt;
   if (t.dataset.coat) {labUndoPush(); lab.spec.coat = t.dataset.coat; labBuild(); crtRender(); return;}
+  if (t.dataset.slot && CRT.paint) {CRT.paint.slot = t.dataset.slot; const ps = coatPigments(lab.v.clade, t.dataset.slot); if (CRT.paint.pig !== 'free' && ps.indexOf(CRT.paint.pig) < 0) CRT.paint.pig = ps[0]; crtRender(); return;} // a slot picked; its pigments (a shell takes only minerals)
+  if (t.dataset.pig && CRT.paint) {CRT.paint.pig = t.dataset.pig; labUndoPush(); crtPaintSet(CRT.paint.slot, crtPaintRgb()); labBuild(); crtRender(); return;} // a pigment picked: the slot takes it where the pad holds
   if (t.dataset.load) {
     const v = t.dataset.load;
     CRT.pick = false;
@@ -519,6 +585,7 @@ crtEl.addEventListener('click', e => {
   else if (a === 'turn') lab.spin = !lab.spin;
   else if (a === 'swim') lab.cruise = !lab.cruise;
   else if (a === 'act') {if (lab.b) lab.act = 0;}
+  else if (a === 'paint') {if (CRT.paint) CRT.paint = null; else crtPaintOpen();}
   else if (a === 'dice') {labUndoPush(); lab.spec.coat = coatFor(lab.spec.clade, lab.spec.depth !== undefined ? lab.spec.depth : -30, 'hunter', mulberry(Math.floor(Math.random() * 1e6))); labBuild();}
   else if (a === 'new') CRT.pick = !CRT.pick;
   else if (a === 'keep') {const id = String(lab.v.id || 'new').trim().slice(0, 40) || 'new'; PROFILE.creatures[id] = specToJSON(lab.v); profileSave(); CRT.icons.forEach((u, k) => {if (k.indexOf('s|' + id + '|') === 0) CRT.icons.delete(k);}); t.classList.add('on');}
