@@ -113,6 +113,7 @@ function labBuild() {
   lab.d.tris = Math.round(tris);
   lab.d.draws = draws;
   if (lab.hi >= 0) labHi(lab.hi, true);
+  else labArmLight(true); // the arms lit drawn again on the new body
   labCaption();
   labReadout();
   labSpineDraw(); // the knots on the body (v11.246)
@@ -120,6 +121,40 @@ function labBuild() {
 }
 // light the part under the cursor: its meshes swap to the lit material (the arms' chains too)
 let LAB_LIT = []; // the bundle's parts as last lit
+// ---------- one arm lit (v11.267.1; the person, 1 Dec 2026: "you should be seeing outlines on the individual tentacles/mouth parts and not the entire
+// one … it just needs the yellow outline when you're hovering over them") ----------
+// A ring of arms is one mesh, so lighting the part lit every arm. An arm's triangles are those whose segment (rig.sg) is one of its chain's: lit, it is
+// drawn again over itself — those triangles alone, an index on the ring's own buffers (so it bends as the ring does), in the lit material drawn a
+// hair toward the eye. The arm under the hand, and the arms in the bundle.
+const MAT_HI_ARM = addTint(new THREE.MeshLambertMaterial({vertexColors: true, emissive: new THREE.Color(0.55, 0.32, 0.08), polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4}), 'lam', true, undefined, undefined, 'body');
+const LAB_AHI = {key: '', hov: null, ov: []}; // hov: the arm under the hand {i, ci} or null; ov: the overlays drawn, [{mesh, g}]
+function labArmOverlay(i, ci) {
+  const r = lab.b && lab.b.built && lab.b.built[i], rig = r && r.rig, c = rig && rig.chains[ci];
+  if (!c || !rig.mesh || !rig.sg) return null;
+  const idx = [];
+  for (let v = 0; v < rig.sg.length; v++) if (rig.sg[v] >= c.base && rig.sg[v] < c.base + c.n) idx.push(v);
+  if (!idx.length) return null;
+  const g = new THREE.BufferGeometry();
+  for (const k of ['position', 'normal', 'color']) if (rig.geo.attributes[k]) g.setAttribute(k, rig.geo.attributes[k]);
+  g.setIndex(idx);
+  const m = new THREE.Mesh(g, MAT_HI_ARM);
+  m.frustumCulled = false;
+  m.renderOrder = 1;
+  rig.mesh.add(m);
+  return {mesh: m, g: g};
+}
+// the arms lit now: the one under the hand and the bundle's; made again when the set changes or the body was rebuilt (force)
+function labArmLight(force) {
+  const list = [];
+  if (LAB_AHI.hov) list.push(LAB_AHI.hov);
+  for (const m of CRT.multi) if (m.arm >= 0 && !list.some(q => q.i === m.i && q.ci === m.arm)) list.push({i: m.i, ci: m.arm});
+  const key = list.map(q => q.i + '|' + q.ci).join(' ');
+  if (!force && key === LAB_AHI.key && LAB_AHI.ov.every(o => o.mesh.parent)) return;
+  for (const o of LAB_AHI.ov) {if (o.mesh.parent) o.mesh.parent.remove(o.mesh); for (const k of ['position', 'normal', 'color']) delete o.g.attributes[k]; o.g.dispose();} // the ring's own buffers stay its: only the index goes
+  LAB_AHI.ov = [];
+  LAB_AHI.key = key;
+  for (const q of list) {const o = labArmOverlay(q.i, q.ci); if (o) LAB_AHI.ov.push(o);}
+}
 function labHi(i, force) {
   if (!force && i === lab.hi) return;
   if (lab.b && lab.b.built) {
@@ -132,10 +167,11 @@ function labHi(i, force) {
         });
     };
     if (lab.hi >= 0 && lab.hi !== i) set(lab.hi, MAT);
-    {const was = LAB_LIT; LAB_LIT = CRT.multi.map(m => m.i); for (const j of was) if (j !== i && LAB_LIT.indexOf(j) < 0) set(j, MAT); for (const j of LAB_LIT) set(j, MAT_HI);} // the bundle lit (v11.265)
+    {const was = LAB_LIT; LAB_LIT = CRT.multi.filter(m => m.arm < 0).map(m => m.i); for (const j of was) if (j !== i && LAB_LIT.indexOf(j) < 0) set(j, MAT); for (const j of LAB_LIT) set(j, MAT_HI);} // the bundle lit (v11.265)
     if (i >= 0) set(i, MAT_HI);
   }
   lab.hi = i;
+  labArmLight(force); // the arms lit by themselves (v11.267.1)
 }
 function labCaption() {
   const s = lab.v,
@@ -903,7 +939,8 @@ function labHover(e) {
   if (i < 0) p = labPickPart(e);
   const show = i >= 0 || p >= 0 || labOnBody(e);
   if (i !== LAB_SP.hov || show !== LAB_SP.show) {LAB_SP.hov = i; LAB_SP.show = show; labSpineDraw();}
-  if (p !== LAB_SP.part) {LAB_SP.part = p; labHi(p);}
+  const ai = p >= 0 && lab.v.parts[p] && labArmsOwn(lab.v.parts[p]) ? labArmAt(e, p) : -1, ah = ai >= 0 ? {i: p, ci: ai} : null; // a ring's arm under the hand lights alone (v11.267.1)
+  if (p !== LAB_SP.part || (ah ? !LAB_AHI.hov || LAB_AHI.hov.ci !== ai || LAB_AHI.hov.i !== p : LAB_AHI.hov)) {LAB_SP.part = p; LAB_AHI.hov = ah; labHi(ah ? -1 : p); labArmLight(false);}
   canvas.style.cursor = i >= 0 || p >= 0 ? 'grab' : '';
 }
 // ---------- the appendage under the hand (v11.256) ----------
@@ -1702,7 +1739,7 @@ addEventListener('mousemove', e => {
   }
   if (!lab.drag) {
     if (e.target === canvas && lab.b) labHover(e);
-    else if (LAB_SP.hov >= 0 || LAB_SP.part >= 0 || LAB_SP.show) {LAB_SP.hov = -1; LAB_SP.part = -1; LAB_SP.show = false; labSpineDraw(); canvas.style.cursor = '';} // off the water (the panel): nothing under the hand
+    else if (LAB_SP.hov >= 0 || LAB_SP.part >= 0 || LAB_SP.show || LAB_AHI.hov) {LAB_SP.hov = -1; LAB_SP.part = -1; LAB_SP.show = false; if (LAB_AHI.hov) {LAB_AHI.hov = null; labArmLight(false);} labSpineDraw(); canvas.style.cursor = '';} // off the water (the panel): nothing under the hand
     return;
   }
   const dx = e.movementX || 0,
