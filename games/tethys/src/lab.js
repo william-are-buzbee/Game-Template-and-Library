@@ -1336,6 +1336,8 @@ function labDrop() {
     hp: 100, // a mortal (v11.55: hp is the forage/immortal flag only)
     role: role,
     turn: st.turn,
+    turnYaw: st.turnYaw, // v11.264: its yaw and pitch rates (creatures_ai.js seekTurn)
+    turnPitch: st.turnPitch,
     cruiseF: 0.45,
     home: 20 + s.size * 10,
     prey: ['darter', 'flicker'],

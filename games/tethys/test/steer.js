@@ -8,7 +8,7 @@ const fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..');
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
-js+='\nglobal.__st={player,choose,keys,founderClade,hurtPlayer,waveH,groundAt,cellsAround,STEER,PITCH_MAX,TURN_MIN,camera,creatures,removeCreature,WALK,solidPush,V3,HEAD_MAX,FX,fxToggle,setTouch:(o)=>{tstate.L=o?{id:0,x0:100,y0:400,x:100+70*o.mx,y:400-70*o.mz,t0:0,moved:1}:null;},toggleFP,get t(){return t;},setT:(v)=>{t=v;},get mode(){return mode;},setMode:(m)=>{mode=m;}};';
+js+='\nglobal.__st={player,choose,keys,founderClade,hurtPlayer,waveH,groundAt,cellsAround,STEER,BUOY_V,seekTurn,DEFS,PITCH_MAX,TURN_MIN,camera,creatures,removeCreature,WALK,solidPush,V3,HEAD_MAX,FX,fxToggle,setTouch:(o)=>{tstate.L=o?{id:0,x0:100,y0:400,x:100+70*o.mx,y:400-70*o.mz,t0:0,moved:1}:null;},toggleFP,get t(){return t;},setT:(v)=>{t=v;},get mode(){return mode;},setMode:(m)=>{mode=m;}};';
 const tmp=path.join(require('os').tmpdir(),'tethys_steer.js');
 fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
 process.env.PICK='0';
@@ -48,8 +48,8 @@ function run(C,label){
   if(X.FX.freeLook)X.fxToggle('freeLook'); // v11.79: free look is the default now, so this battery turns it off — it is the clamped mode (HEAD_MAX) that it tests; the free-look block below turns it back on
   place(700,-90,-700); // deep water over the flank (the smoke's clade 5 boots here: ground −151): eight seconds straight up stays under
   P.yaw=0.4;P.pitch=0;P.byaw=P.yaw;P.bpitch=0;global.__step(30);
-  const rate=P.clade.turn*DEG,cap=rate*1.05,capAir=rate*X.STEER.air*1.05; // the turn's cap (deg/s): derive's, and the arc's allowance in the air
-  console.log(label+': turn '+P.clade.turn+' rad/s ('+rate.toFixed(0)+'°/s at its top speed, '+(rate*X.TURN_MIN).toFixed(0)+' at rest), speed '+P.clade.speed+', mode '+P.clade.mode+', buoyancy '+P.clade.buoy);
+  const rate=Math.max(P.clade.turnYaw,P.clade.turnPitch)*DEG,cap=rate*1.05,capAir=rate*X.STEER.air*1.05; // the turn's cap (deg/s): derive's faster axis (v11.264), and the arc's allowance in the air
+  console.log(label+': turn '+P.clade.turn+' rad/s (left-right '+P.clade.turnYaw+', up-down '+P.clade.turnPitch+'; '+rate.toFixed(0)+'°/s at its top speed, '+(rate*X.TURN_MIN).toFixed(0)+' at rest), speed '+P.clade.speed+', mode '+P.clade.mode+', buoyancy '+P.clade.buoy);
   const R=[];
   R.push(phase('settle',120,{KeyW:true},null,cap,capAir));
   R.push(phase('straight up',480,{KeyW:true},i=>{P.pitch=X.PITCH_MAX;},cap,capAir)); // the heading held there every frame, as a mouse would: HEAD_MAX lets it lead the body by 80° at most (v11.77.1)
@@ -63,6 +63,7 @@ function run(C,label){
   const pS=P.pitch;R.push(phase('space and c',90,{KeyW:true,Space:true},null,cap,capAir));const pitchedS=P.pitch-pS,upS=R[R.length-1].vup,bpS=P.bpitch;
   const pC=P.pitch;R.push(phase('c',180,{KeyW:true,KeyC:true},null,cap,capAir));const pitchedC=P.pitch-pC,upC=R[R.length-1].vup,bpC=P.bpitch;
   R.push(phase('s',300,{KeyS:true},i=>{P.pitch=0;},cap,capAir));
+  R.push(phase('up',60,{KeyW:true,Space:true},i=>{P.pitch=0;},cap,capAir)); // v11.264: from the s's level, a climb alone — a pure pitch
   // touch: the left stick sideways turns, up swims
   const yT=P.yaw;R.push(phase('touch',120,null,i=>{X.setTouch(i<119?{mx:1,mz:1,sprint:false}:null);},cap,capAir));X.setTouch(null);const turnedT=P.yaw-yT;
   // the breach: from just under the surface, up at a steep pitch at a sprint — the body follows its arc in the air, and comes back to the heading
@@ -88,6 +89,8 @@ function run(C,label){
   const kb=R.find(r=>r.name==='a knockback');check(kb.off<6&&kb.maxTurn<=cap,label+': a knockback does not turn the body to the knock (off '+kb.off.toFixed(1)+'° after it)');
   check(Math.abs(turnedA)<0.01&&Math.abs(turnedD)<0.01&&Math.abs(sideA*DEG-45)<8&&Math.abs(sideD*DEG+45)<8&&R.find(r=>r.name==='d').strafe<0.2,label+': a and d turn the body into the sidestep — '+(sideA*DEG).toFixed(0)+'° left and '+(sideD*DEG).toFixed(0)+'° right of the heading with w, swimming where it faces, the heading (the camera) untouched');
   check(Math.abs(pitchedS)<0.01&&Math.abs(pitchedC)<0.01&&upS>0.3&&upC<-0.3&&Math.abs(bpS*DEG-39)<8&&Math.abs(bpC*DEG+39)<8,label+': space climbs and c dives with w — the body pitched '+(bpS*DEG).toFixed(0)+'° and '+(bpC*DEG).toFixed(0)+'°, '+(upS*100).toFixed(0)+'% and '+(upC*100).toFixed(0)+'% of the velocity vertical, the heading untouched');
+  {const ad=R.find(r=>r.name==='a and d'),sc=R.find(r=>r.name==='up'),wy=P.clade.turnYaw*DEG,wp=P.clade.turnPitch*DEG; // v11.264: a turn left or right at its yaw rate, up or down at its pitch rate — each its fins' (derive)
+    check(Math.abs(ad.maxAngV/wy-1)<0.03&&Math.abs(sc.maxAngV/wp-1)<0.03,label+': it turns left and right at '+ad.maxAngV.toFixed(0)+'°/s (its yaw rate '+wy.toFixed(0)+') and up and down at '+sc.maxAngV.toFixed(0)+'°/s (its pitch rate '+wp.toFixed(0)+')');}
   const sP=R.find(r=>r.name==='s');const rvK=P.clade.jet?X.STEER.rev.jet:X.STEER.rev.swim,rvW=P.clade.speed*rvK; // v11.79: every body reverses, a jetter fastest
   check(sP.spd>rvW*0.5&&sP.spd<rvW*1.4&&sP.strafe<0.2,label+': s backs it along its own body at STEER.rev ('+sP.spd.toFixed(2)+' m/s of '+rvW.toFixed(2)+', across share '+sP.strafe.toFixed(2)+')');
   const tc=R.find(r=>r.name==='touch');check(Math.abs(turnedT)<0.01&&tc.spd>1&&Math.abs(tc.side*DEG+45)<8,label+': the touch stick swims and turns into its sidestep ('+tc.spd.toFixed(1)+' m/s, '+(tc.side*DEG).toFixed(0)+'° off the heading) on the same model');
@@ -96,9 +99,22 @@ function run(C,label){
 }
 const soft=X.founderClade('soft'),finC=X.founderClade('fin'),coil=X.founderClade('coil'),hose=X.founderClade('hose'),sickle=X.founderClade('sickle');
 run(finC,'finback');run(soft,'soft-arm');run(coil,'coilshell');run(hose,'hose (hingeshell)');run(sickle,'sickle (the slowest hingeshell)');
+// ---- lift (v11.264): a sinker's flat fins carry it at speed — the finback held level at a swim keeps its depth, at rest it settles at BUOY_V; with its lift taken away it settles swimming too ----
+{X.setMode('menu');X.choose(finC);P.dead=false;clearKeys();X.setT(120);if(X.FX.freeLook)X.fxToggle('freeLook');place(700,-90,-700);P.yaw=P.byaw=0.4;P.pitch=P.bpitch=0;global.__step(30);
+  const C=P.clade,cap=Math.max(C.turnYaw,C.turnPitch)*DEG*1.05,lv=C.liftV,vy=()=>P.vel.y;
+  phase('swim',240,{KeyW:true},i=>{P.pitch=0;},cap,cap);const swim=vy(),spd=P.vel.length();phase('rest',360,{},i=>{P.pitch=0;},cap,cap);const rest=vy();
+  C.liftV=999;phase('swim, no lift',240,{KeyW:true},i=>{P.pitch=0;},cap,cap);const none=vy();C.liftV=lv;
+  check(C.buoy==='sinks'&&lv>0&&lv<spd,'finback: sinks, its flat fins carry it from '+lv+' m/s (it swims at '+spd.toFixed(1)+')');
+  check(Math.abs(swim)<0.02&&Math.abs(rest-X.BUOY_V.sinks)<0.03&&Math.abs(none-X.BUOY_V.sinks)<0.03,'finback: swimming level it holds its depth ('+swim.toFixed(3)+' m/s), at rest it settles ('+rest.toFixed(3)+'), swimming without its lift it settles ('+none.toFixed(3)+')');
+  if(!X.FX.freeLook)X.fxToggle('freeLook');}
+// ---- the creatures' chase (v11.264, creatures_ai.js seekTurn): a hose swimming level turns its velocity toward a prey beside it at its yaw rate and toward one above it at its pitch rate; a body with the two equal turns at its turn as before ----
+for(const id of ['hose','fin']){const d=X.DEFS[id],q=P.g.quaternion.clone().set(0,0,0,1);
+  const turned=to=>{const c={def:d,pos:new V(0,0,0),vel:new V(0,0,d.speed),g:{quaternion:q},turnK:1,therm:1,blood:0,stungT:0,sickT:0,speedK:1,held:0,turnedF:0};X.seekTurn(c,to,d.speed,DT,2);return Math.acos(Math.max(-1,Math.min(1,c.vel.z/c.vel.length())))/DT;};
+  const yw=turned(new V(50,0,0)),pt=turned(new V(0,50,0));
+  check(Math.abs(yw/d.turnYaw-1)<0.01&&Math.abs(pt/d.turnPitch-1)<0.01,id+' (a creature): its chase turns '+yw.toFixed(2)+' rad/s toward a prey beside it (its yaw rate '+d.turnYaw+') and '+pt.toFixed(2)+' toward one above (its pitch rate '+d.turnPitch+')');}
 // ---- free look (v11.77.3, the effects list's switch): the mouse spins the camera round a body that holds; w turns it toward the camera — pivoting first when it faces it, the thrust fading in as it comes round ----
 for(const [C,label] of [[finC,'finback'],[sickle,'sickle']]){
-  X.setMode('menu');X.choose(C);P.dead=false;clearKeys();X.setT(120);place(700,-90,-700);P.yaw=P.byaw=0.4;P.pitch=P.bpitch=0;global.__step(30);const cap=P.clade.turn*DEG*1.05;
+  X.setMode('menu');X.choose(C);P.dead=false;clearKeys();X.setT(120);place(700,-90,-700);P.yaw=P.byaw=0.4;P.pitch=P.bpitch=0;global.__step(30);const cap=Math.max(P.clade.turnYaw,P.clade.turnPitch)*DEG*1.05;
   if(!X.FX.freeLook)X.fxToggle('freeLook');check(X.FX.freeLook===true,label+': free look on');
   const y0=P.byaw;P.yaw=y0+Math.PI;const hold=phase('spun round',120,{},null,cap,cap*X.STEER.air);
   check(Math.abs(hold.off-180)<2&&Math.abs(P.byaw-y0)<1e-6&&Math.abs(P.yaw-y0-Math.PI)<1e-9,label+': the camera spun round the back and the body held its facing ('+hold.off.toFixed(0)+'° off, the heading unclamped)');

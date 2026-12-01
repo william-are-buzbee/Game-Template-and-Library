@@ -196,8 +196,9 @@ function crtCoats() {
 function crtBars() {
   const d = lab.d;
   if (!d) return '';
-  const bar = (k, f, tip) => '<div class="bar" title="' + tip + '"><i style="width:' + Math.round(100 * clamp(f, 0.04, 1)) + '%"></i></div>';
-  return bar('speed', d.speed / 12, 'speed ' + d.speed + ' m/s') + bar('turn', Math.sqrt(d.turn / 8), 'agility ' + d.turn) + bar('mass', Math.log10(1 + d.mass) / 2.5, 'mass ' + d.mass + ' t');
+  const bar = (k, f, tip) => '<div class="bar" data-bar="' + k + '" title="' + tip + '"><i style="width:' + Math.round(100 * clamp(f, 0.04, 1)) + '%"></i></div>';
+  const ty = d.turnYaw !== undefined ? d.turnYaw : d.turn, tp = d.turnPitch !== undefined ? d.turnPitch : d.turn; // v11.264 (the person, 30 Nov 2026: "I do want the bar split into those two directions"): agility as two half bars side by side, left-right and up-down, each by its fins
+  return bar('speed', d.speed / 12, 'speed ' + d.speed + ' m/s') + '<div class="pair" title="turning: left and right ' + ty + ', up and down ' + tp + ' rad/s">' + bar('yaw', Math.sqrt(ty / 8), 'turning left and right ' + ty + ' rad/s') + bar('pitch', Math.sqrt(tp / 8), 'turning up and down ' + tp + ' rad/s') + '</div>' + bar('mass', Math.log10(1 + d.mass) / 2.5, 'mass ' + d.mass + ' t');
 }
 function crtBudget() {
   const cv = lab.conceive;

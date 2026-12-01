@@ -13204,3 +13204,43 @@ pictures the same as main's to the bit** — no species wears the new fin; it is
    The agility bar should drop for a tall fin far back, rise for one far forward.
 2. Whether the bars should show left–right and up–down apart (they show their mean).
 3. Next: v11.264, each axis at its own rate in play, and a sinker's flat fins holding it up.
+
+## v11.264 — two turns and lift in play (30 Nov 2026)
+
+The person (30 Nov 2026), on v11.263: *"I do want the bar split into those two directions"* and *"I also do want your start on 11.264"*. CREATOR.md
+Twentieth round.
+
+**Two turns** (player.js `faceToward`, `turnPaceOf` — was `turnRateOf`; creatures_ai.js `seekTurn`, `pivots`; creatures_defs.js `defPhysics`,
+`DEF_KEYS`; lab.js `DEFS.lab`; creatures_spec.js `statsOf`): a body turns left and right at derive's `turnYaw` and up and down at `turnPitch`
+(v11.262's, each by the fins acting on that axis). A turn that is some of each goes at the two rates' ellipse along it — the rate along the way it turns
+is d / √((dy·cos p / ry)² + (dp / rp)²), so a body with the two equal turns exactly as before (the same branch, to the bit). The player's clade carries
+`turnYaw`, `turnPitch`; a walker on the floor pivots on its legs at `turn`; a creature's chase (`seekTurn`) splits its turn by the way's share in the
+vertical plane through its heading, and the pivot's circle (`pivots`) is its yaw's. A locked turn in the lab moves both rates by its ratio. Where it
+shows: the hingeshells (the hose 186°/s left–right and 101°/s up–down; the sickle 33 and 53; the hood, lash, ram, comb, sifter, relict) and the eel;
+the slowbloods' fin trios steady both axes alike (equal), the ringmouths have no fins to speak of, the walkers pivot.
+
+**Lift** (player.js `liftOf`): a sinker's sink drift (`BUOY_V.sinks` −0.25 m/s) × 1 − (v / `liftV`)², none at derive's liftV and past it — lift goes as
+the square of the speed. The finback (liftV 1.59 m/s) holds its depth swimming level, and settles at rest; a sinker with no flat fins (liftV 999)
+sinks as before. A hatchling's liftV × √scale (its fins' area over its weight). Only the player drifts with its buoyancy; the world's creatures hold
+their depth as before.
+
+**The bars** (creator.js `crtBars`; shell.html `#crt .pair`): agility is two half bars side by side, left–right then up–down, each with its rate on
+hover.
+
+**Tests:** `test/steer.js` — every playable body turns left–right at its yaw rate and up–down (a climb from level, a new phase `up`) at its pitch rate,
+within 3%; the cap on a frame's turn is the faster axis; the finback swimming level holds its depth (0.000 m/s), settles at rest (−0.244), and settles
+swimming with its lift taken away (−0.250); a hose's chase turns 3.25 rad/s toward a prey beside it and 1.76 toward one above, the finback's 3.27 both.
+`test/creator.js` — every body's bars are speed, left–right, up–down, mass. The full suite (ALL OK), types, lint.
+
+**Seen** (the creator, headless Chromium): the hose's bars — speed, then the two short turning bars together (64% and 47%), then mass.
+
+**What it cost** (`N=5 node test/perf.js` against main): the creatures' frame ×0.97 (p95 ×0.88), in Chromium ×1.00; every kind's build ×0.99, a cell
+×0.99–×1.01; what a frame asks of the GPU the same at every place, every count; every body and every picture the same to the bit. renderFrame read ×1.24
+at the forest and ×0.76 at the shore: noise — nothing drawn changed (the counts and pictures are exact), and its A/A runs read up to ×1.67. **The
+simulation moved, by design**: the hingeshells and the eel turn each axis at its own rate, and the player's finback holds its depth at speed.
+
+**Unseen, ask in this order:**
+1. A hingeshell in play (the hose, or found the sickle): turning left and right against up and down — the hose's climb is half as quick as its turn.
+2. The finback: swimming level it no longer sinks; stopped, it settles as before.
+3. The creator's split bar: whether two half bars read as left–right and up–down.
+4. Whether the world's sinkers should sink too (only the player drifts with its buoyancy).

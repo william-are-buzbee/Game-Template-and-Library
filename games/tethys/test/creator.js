@@ -39,6 +39,7 @@ for(const sp of all){
     try{X.labLoad(t);if(!X.lab.b)fail(sp.id,'with '+kind+' added it does not build');}catch(e){fail(sp.id,'with '+kind+' added the lab threw: '+e.message);}}
   for(const a of ['undo','redo','turn','swim','act','new','keep','done'])if(h.indexOf('data-crt="'+a+'"')<0)fail(sp.id,'no '+a+' icon');
   if(h.indexOf('id="crt-name"')<0)fail(sp.id,'no name');
+  if(X.lab.d&&!['speed','yaw','pitch','mass'].every(k=>h.indexOf('data-bar="'+k+'"')>=0))fail(sp.id,'the bars are not speed, turning left-right and up-down, mass (v11.264)');
   if(h.indexOf('data-coat="')<0)fail(sp.id,'no coat swatch');
   const w=words(h);if(w)fail(sp.id,'words on the screen: "'+w.slice(0,80)+'"');
   n++;}

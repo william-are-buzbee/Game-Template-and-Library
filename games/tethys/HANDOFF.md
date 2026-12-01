@@ -4,6 +4,11 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.264 (30 Nov 2026): two turns and lift in play** (player.js `faceToward`, `turnPaceOf`, `liftOf`; creatures_ai.js `seekTurn`; creator.js `crtBars`;
+test/steer.js, test/creator.js; CREATOR.md Twentieth round). A body turns left–right at derive's `turnYaw` and up–down at `turnPitch` (the player, and a
+creature's chase); a sinker's flat fins carry it at speed (its sink × 1 − (v/liftV)²); the agility bar is two, left–right and up–down (the person, 30 Nov
+2026). **Ask:** how the hingeshells feel turning up and down (the hose's pitch is half its yaw); whether the world's sinkers should sink too (only the player drifts with its buoyancy; a creature holds its depth).
+
 **v11.263 (30 Nov 2026): a fin you place** (creatures_spec.js `PARTS.fin`, `finFrame`; lab.js `labFinSel`; creator.js; test/fins.js, test/creator.js;
 CREATOR.md Nineteenth round). The person, on v11.262: *"it felt right"*. A `fin` for every swimming clade: dropped on the skin (one on the midline, a
 pair off it), aimed, twisted, its span, chord, tip and sweep by handles and strip, still or beating — and what it does is its plate's: drag, steadying
@@ -25,12 +30,6 @@ whether pieces of the ring (not appendages) is right for the ringmouths; the bea
 test/creator.js; CREATOR.md Sixteenth round). The person: *"separate appendages is the right call, but still inverted on each side"*. Every petal
 ring is now mirrored pairs, the ring turned until it is its own mirror (1.35°, −6.15°, 16.35°); the split makes a mirror-true ring into pairs.
 **Next:** the ringmouths' arm rings and beaks as pieces (the person's yes). **Ask:** whether the darter's and needle's four petals read right as an ×.
-
-**v11.259 (30 Nov 2026): every creature one map, every spawn row one** (creatures_ai.js `Cr`; creatures_defs.js `spawnRow`; test/live.js part 3a).
-The census's `creatures` 11 shapes were not keys: spawn's literal of 172 keys is past V8's 128 for a shared literal map, so the first ten spawns (before
-spawn's feedback vector) kept a map each, read by every frame's loop. A class's constructor now makes a creature (one map from the first, all fields in the
-object), and the rows are remade as one literal. Census: creatures 1, spawn rows 1; the simulation the same to the bit. **Open:** `flora entries` 47;
-`their st` 2 (a `0` that later holds decimals: fine under four). **Ask:** nothing.
 
 ## Open
 

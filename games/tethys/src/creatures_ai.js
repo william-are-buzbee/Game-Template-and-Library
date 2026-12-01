@@ -317,10 +317,11 @@ function seek(c,target,speed,dt,accel){speed*=slowOf(c);accel*=(c.def.accel||ACC
 // 9.5 m/s) and an overshoot is a circle back, nose first. seek's lerp let a hunter reverse in place and wobble on a prey beside its own trunk (the orbit)
 function seekTurn(c,target,speed,dt,accel,turnK){speed*=slowOf(c);const d=c.def,rate=(d.turn||2)*(c.turnK||1)*(turnK||1)*c.therm;T1.copy(target).sub(c.pos);const L=T1.length();if(L<0.001)return;T1.multiplyScalar(1/L);
   const v=c.vel.length();if(v<0.3)T2.set(0,0,1).applyQuaternion(c.g.quaternion);else T2.copy(c.vel).multiplyScalar(1/v);
-  const cs=clamp(T2.dot(T1),-1,1),ang=Math.acos(cs),mx=rate*dt;
-  if(ang>mx){const s=Math.sin(ang);if(s>0.03)T3.copy(T1).addScaledVector(T2,-cs).multiplyScalar(1/s);else{T3.crossVectors(T2,UP);if(T3.lengthSq()<1e-6)T3.set(1,0,0);T3.normalize();} // the unit perpendicular toward the target; dead astern there is none, so any (the body picks a side)
+  const cs=clamp(T2.dot(T1),-1,1),ang=Math.acos(cs),sp2=d.turn&&d.turnYaw!==d.turnPitch&&d.turnYaw>0&&d.turnPitch>0;let mx=rate*dt;
+  if(ang>(sp2?0:mx)){const s=Math.sin(ang);if(s>0.03)T3.copy(T1).addScaledVector(T2,-cs).multiplyScalar(1/s);else{T3.crossVectors(T2,UP);if(T3.lengthSq()<1e-6)T3.set(1,0,0);T3.normalize();} // the unit perpendicular toward the target; dead astern there is none, so any (the body picks a side)
     if(ang>2.3){T4.crossVectors(T2,UP);if(T4.lengthSq()>1e-6){T4.normalize();if(T4.dot(T1)<0)T4.multiplyScalar(-1);T3.add(T4).normalize();}} // turning right round, a swimmer yaws: the turn goes mostly sideways, to the side the target is on — a target astern and a little below is not a dive the floor undoes
-    T3.multiplyScalar(Math.sin(mx));T2.multiplyScalar(Math.cos(mx)).add(T3);}else T2.copy(T1);
+    if(sp2){const h=1-T2.y*T2.y,ps=h>1e-6?Math.min(1,Math.abs(T3.y)/Math.sqrt(h)):1,ys=Math.sqrt(Math.max(0,1-ps*ps));mx/=d.turn*Math.hypot(ys/d.turnYaw,ps/d.turnPitch);} // v11.264: its yaw and pitch at their own rates (derive's, by its fins) — the turn's pitch share is its way's part in the vertical plane through the heading, and the rate along it the two rates' ellipse (d.turn their mean, so a body with them equal turns as before)
+    if(ang>mx){T3.multiplyScalar(Math.sin(mx));T2.multiplyScalar(Math.cos(mx)).add(T3);}else T2.copy(T1);}else T2.copy(T1);
   if(ang>0.5)speed*=clamp(1-TURN_BRAKE*ang/Math.PI,0.3,1); // a tight turn is taken slower (a C-start: the body brakes and comes round) — the circle shrinks with the speed, or a prey inside it is never reached
   const sp=lerp(v,speed,1-Math.exp(-accel*(d.accel||ACC_REF)/ACC_REF*dt));T2.multiplyScalar(sp);c.vel.copy(T2);c.turnedF=frameNo;} // no curComp here: it subtracts the current from an incrementally turned heading every frame and cancels the turn (seen 24 Sep 2026) — the current carries the body by its position drift instead // turnedF: steered by the rate this frame — the facing may follow the velocity fast (updateCreatures)
 const TURN_BRAKE=0.9,TURN_FACE=5,TURN_STRIKE=6; // TURN_FACE: how much faster than its turn rate a steered body's facing follows its velocity; TURN_STRIKE: the facing's rate toward the strike's point, × the turn rate // the share of the speed given up at a full reversal in seekTurn (linear in the angle past 0.5 rad)
@@ -778,7 +779,7 @@ const STARVE_T=1.2; // cycles past hunger 1 before the body dies of it (the 1.2 
 const PIVOT={k:1.5,fast:0.5,crawl:0.2,stand:2,rate:3,max:4,out:1.2};
 function pivots(c,tg,tpos,dist,dt){const d=c.def;
   if(c.pivotT<0){c.pivotT=Math.min(0,c.pivotT+dt);c.face=null;T3.set(0,0,1).applyQuaternion(c.g.quaternion);T2.copy(c.pos).addScaledVector(T3,20);seekTurn(c,T2,d.speed,dt,2.2);return true;} // the pass: out on its heading
-  const tv=tg===player?player.vel:tg.vel,R=d.speed/((d.turn||2)*(c.turnK||1));
+  const tv=tg===player?player.vel:tg.vel,R=d.speed/((d.turnYaw||d.turn||2)*(c.turnK||1)); /* v11.264: the circle it would swim round the prey is a yaw */
   if(tv.length()>PIVOT.fast*d.speed||dist>PIVOT.k*R+noseD(c)||mouthAhead(c,tpos,STRIKE.face)){if(c.pivotT>0)c.face=null;c.pivotT=0;return false;}
   c.pivotT=(c.pivotT||0)+dt;if(c.pivotT>PIVOT.max){c.pivotT=-PIVOT.out;c.face=null;return true;}
   c.face=tpos;const sd=noseD(c)+PIVOT.stand;T2.copy(c.pos).sub(tpos);const l=T2.length()||1;T2.multiplyScalar(sd/l).add(tpos);seek(c,T2,d.speed*PIVOT.crawl,dt,3);return true;}
