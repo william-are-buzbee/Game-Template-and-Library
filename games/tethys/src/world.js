@@ -38,6 +38,7 @@ const WIND_C=Math.cos(WIND_A),WIND_S=Math.sin(WIND_A),CUR_C=Math.cos(CUR_A),CUR_
 const RIFT_A=[2.6,5.6]; // the two rift arms
 const COLL={a:3.9,hw:0.40}; // the flank collapse: the amphitheatre's centre and half-width at the scarp (it widens downslope)
 const DIKE={a:0.35,hw:0.62}; // the oldest flank, wave-cut deepest in the lowstands: its radial dike swarm stands as ridges
+let lastDkr=0; // v11.269: the last sample()'s dike ridge weight (0..1; the islands' `dkr`, not one of the fields FI): the cell keeps it a grid point (chunks.js sampleRow, ch.dk) for the dikes' columns (placeCliffs)
 const RIM_R=245,RIM_W=34; // the caldera rim: crest radius, width
 const FLANK_R=1560,FLANK_W=250,FLANK_S0=0.30,FLANK_S1=0.22,FLANK_A=600,FLANK_B=2600; // the lower flank (sample(), v11.28): the apron's toe, the ramp's width, the slopes (tan) at the top and eased, the easing's span beyond the toe
 const VENT={a:2.6,r0:1200,r1:1420}; // the hydrothermal fissure: the deep end of rift arm 0
@@ -746,7 +747,7 @@ function sample(x,z,out){
   if(bare>0)sub=Math.max(sub,0.9*bare); // a seamount's summit is bare rock (the sill's summits', v11.58, are the model's seamounts' since v11.102)
   const turb=clamp(expo*(1-sub)*0.7+0.4*nut*light+0.5*heat,0,1);
   const rel=clamp(0.5+(h-hSmooth)/40,0,1);
-  f[0]=sub;f[1]=flow;f[2]=expo;f[3]=nut;f[4]=turb;f[5]=Math.min(1,young);f[6]=heat;f[7]=lag;f[8]=rel;
+  f[0]=sub;f[1]=flow;f[2]=expo;f[3]=nut;f[4]=turb;f[5]=Math.min(1,young);f[6]=heat;f[7]=lag;f[8]=rel;lastDkr=dkr;
   return {h:h,f:f};
 }
 // steepness into the substrate: a steep face is bare rock whatever lies around it (sl is |grad h|)

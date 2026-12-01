@@ -5,7 +5,7 @@ const fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..');
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
-js+='\nglobal.__phys={FLORA,BOULDER_G,MATROCK,lumpMatrix,DN,DINR,HEXP,NCELL,chunkIJ,peak(){player.pos.set(0,dispY,0);cellsAround();},get lastPad(){return lastPad;},solidPush,addSolid,addCapsule,addPad,addEllipsoid,addRock,bodyPush,loadPad,updatePads,livePads,chunks,cellOf,creatures,player,DEFS,spawn,stepRigs,worldShapes,resolveBodies,sphereOutOf,flowAt,FLOW,setFlow:(n)=>{flowN=n;},updateDisturbers,DIST_A,DIST_B,groundAt,waveH,choose,V3,CLADES,t:()=>t,setT:(v)=>{t=v;},keys,get mode(){return mode;},FLORA};';
+js+='\nglobal.__phys={FLORA,BOULDER_G,BOULDER_R,COLUMN_G,COLUMN_S,MATROCK,lumpMatrix,DN,DINR,HEXP,NCELL,chunkIJ,peak(){player.pos.set(0,dispY,0);cellsAround();},get lastPad(){return lastPad;},solidPush,addSolid,addCapsule,addPad,addEllipsoid,addRock,bodyPush,loadPad,updatePads,livePads,chunks,cellOf,creatures,player,DEFS,spawn,stepRigs,worldShapes,resolveBodies,sphereOutOf,flowAt,FLOW,setFlow:(n)=>{flowN=n;},updateDisturbers,DIST_A,DIST_B,groundAt,waveH,choose,V3,CLADES,t:()=>t,setT:(v)=>{t=v;},keys,get mode(){return mode;},FLORA};';
 const tmp=path.join(require('os').tmpdir(),'tethys_phys.js');
 fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
 process.env.PICK='0';
@@ -208,8 +208,8 @@ if(X.FLORA.some(f=>f.pads)){
       out.push([nx,ny,nz,(P?P.d[k]:X.DINR)/nl+nx*W[12]+ny*W[13]+nz*W[14]]);}return out;};
   const inside=(pl,x,y,z,eps)=>pl.every(q=>q[0]*x+q[1]*y+q[2]*z-q[3]<=eps);
   const unit=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
-  {const pos=X.BOULDER_G.attributes.position.array,pl=planesOf(unit,null);let out=0,minR=1e9;for(let v=0;v<pos.length;v+=3){if(!inside(pl,pos[v],pos[v+1],pos[v+2],1e-4))out++;minR=Math.min(minR,Math.hypot(pos[v],pos[v+1],pos[v+2]));}
-    check(out===0&&minR>0.5,`the worn block: every one of its ${pos.length/3} vertices inside its twelve planes (${out} out), none deeper than half its radius (nearest ${minR.toFixed(2)})`);}
+  for(const [name,G,P] of [['the block',X.BOULDER_G,null],['the surf\'s block',X.BOULDER_R,null],['a standing column',X.COLUMN_G,X.HEXP],['a dike\'s column',X.COLUMN_S,X.HEXP]]){const pos=G.attributes.position.array,pl=planesOf(unit,P);let out=0,minR=1e9;for(let v=0;v<pos.length;v+=3){if(!inside(pl,pos[v],pos[v+1],pos[v+2],1e-4))out++;minR=Math.min(minR,Math.hypot(pos[v],pos[v+1],pos[v+2]));}
+    check(out===0&&minR>0.4,`${name}: every one of its ${pos.length/3} vertices inside its planes (${out} out), none deeper than 0.4 of its radius (nearest ${minR.toFixed(2)})`);}
   const kits=new Map();for(const f of X.FLORA)if(f.lumps&&f.mat===X.MATROCK&&!kits.has(f.geo))kits.set(f.geo,f); // the rock's (flora.js rock()): the reef's structures (reef.js) are lumps of their own shape
   for(const [geo,f] of kits){const pls=f.lumps.map(l=>planesOf(Array.from(X.lumpMatrix(l,null)),l.hex?X.HEXP:null)),pos=geo.attributes.position.array;let out=0;
     for(let v=0;v<pos.length;v+=3)if(!pls.some(pl=>inside(pl,pos[v],pos[v+1],pos[v+2],1e-4)))out++;

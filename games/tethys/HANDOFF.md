@@ -4,11 +4,12 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
-**v11.269 (1 Dec 2026): the worn rock** (flora.js `rockWear`, `rockSilt`, `blocksGeo`, `pillowGeo`, `columnsGeo`; chunks.js `settleOn` `lie`;
-scene.js `ROCK_FOOT`; physics.js `HEXP`; DESIGN "The rock"). The person: the rocks looked like "wafers or frisbees" sticking out of the sand. Every
-rock worn toward round by `ROCK_WEAR` 0.28 (the person's pick; 0 is the old block) inside the same collider, silted on top; a block lies on the
-slope and sits a third buried, not two thirds, its foot taking the floor's colour; the fan's sheets are thick jointed blocks; pillow lava on the
-rift arms under the sea; the cliffs' ledges are basalt columns. **Ask:** the wear (0.28 or the old angular block), the pillows, the columns, the foot.
+**v11.269 (1 Dec 2026): rock from the geology** (flora.js `BOULDER_R`, `rockSilt`, `blocksGeo`, `pillowGeo`, `strataGeo`, `hexColumnGeo`;
+chunks.js `placeCliffs`, `colBand`, `colonnade`, `dikeStack`, `settleOn` `lie`; scene.js `ROCK_FOOT`; physics.js `HEXP`; DESIGN "The rock").
+The person: the rocks looked like "wafers or frisbees". The old angular block, about half buried, lying on the slope, silted on top, its foot
+in the floor's colour; round only in the surf; the fan's sheets thick jointed blocks; pillow lava on the rift arms under the sea; cliffs of
+strata set into the face, a rare band of columns where a flow ponded thick, a dike's columns lying across it (the person's choices, 1 Dec,
+after a first look at worn rock and columns on every face). **Ask:** the bands (rare enough?), the dikes' ends, the burial, the pillows.
 
 **v11.268 (1 Dec 2026): colour as tabs** (creatures_spec.js `coatFromColour`, `coatTab`; creator.js `crtCoats`; test/creator.js; CREATOR.md
 Twenty-second round). The person found the painter confusing; now the coats' card has tabs — its kind's coats, each pigment its clade carries, and

@@ -24,8 +24,8 @@ function hOut(ch,x,z){return x<ch.x0||x>ch.x0+CELL||z<ch.z0||z>ch.z0+CELL?sample
 // underCanopy (v11.13–v11.80: the water's look, the light, the shafts and the sound under the canopy mask) went with the canopy's paint (v11.81, PLANKTON.md §12).
 
 function makeChunk(i,j){
-  const x0=i*CELL-HALF,z0=j*CELL-HALF,hg=new Float32Array(GR*GR),fg=new Float32Array(GR*GR*NF),[ox,oz]=originOf(x0,z0),group=new THREE.Group();group.position.set(ox,0,oz); // v11.110: the group at the cell's corner, everything in it local to that (ox, oz)
-  return {i:i,j:j,k:ckey(i,j),x0:x0,z0:z0,ox:ox,oz:oz,cx:x0+CELL/2,cz:z0+CELL/2,hg:hg,fg:fg,landN:0,minH:0,maxH:-1e9,tv:null,group:group,creatures:[],schools:[],eggs:[],meshes:[],plumes:[],lightSrc:[],solids:[],seeps:[],hash:makeHash(),solidR:0,sphere:null,terrain:null,shBig:[], // terrain, shBig (v11.30): the ground's mesh and the structures' shadow proxies, casters into the world's map (scene.js updateShadowS)
+  const x0=i*CELL-HALF,z0=j*CELL-HALF,hg=new Float32Array(GR*GR),dk=new Float32Array(GR*GR),fg=new Float32Array(GR*GR*NF),[ox,oz]=originOf(x0,z0),group=new THREE.Group();group.position.set(ox,0,oz); // v11.110: the group at the cell's corner, everything in it local to that (ox, oz)
+  return {i:i,j:j,k:ckey(i,j),x0:x0,z0:z0,ox:ox,oz:oz,cx:x0+CELL/2,cz:z0+CELL/2,hg:hg,dk:dk,fg:fg,landN:0,minH:0,maxH:-1e9,tv:null,group:group,creatures:[],schools:[],eggs:[],meshes:[],plumes:[],lightSrc:[],solids:[],seeps:[],hash:makeHash(),solidR:0,sphere:null,terrain:null,shBig:[], // terrain, shBig (v11.30): the ground's mesh and the structures' shadow proxies, casters into the world's map (scene.js updateShadowS)
     pooled:[],flora:[],near:true,ac:new Float32Array(16),sheds:[], // sheds (v11.66): the cast carapaces dropped in this cell in play (creatures_ai.js dropShed) // pooled (v11.52): the species pools this cell has written a block into (poolAdd); taken out on unload // ac: the swaying flora's height summed in a 4×4 grid of the cell — the forest's sound (audio.js) // flora: the instanced meshes hidden once the cell is past FLORA_FAR (v11.12, cullChunks); near: whether they are drawn now
     h:function(x,z){let fx=clamp((x-x0)/STEP,0,CH_RES-0.001),fz=clamp((z-z0)/STEP,0,CH_RES-0.001);const ix=Math.floor(fx),iz=Math.floor(fz),tx=fx-ix,tz=fz-iz;const a=hg[iz*GR+ix],b=hg[iz*GR+ix+1],c=hg[(iz+1)*GR+ix],d=hg[(iz+1)*GR+ix+1];return a+(b-a)*tx+(c-a)*tz+(a-b-c+d)*tx*tz;},
     f:function(x,z){const ix=clamp(Math.round((x-x0)/STEP),0,CH_RES),iz=clamp(Math.round((z-z0)/STEP),0,CH_RES);return fg.subarray((iz*GR+ix)*NF,(iz*GR+ix+1)*NF);}, // the conditions at the nearest vertex
@@ -38,7 +38,7 @@ function makeChunk(i,j){
   };
 }
 function sampleRow(ch,jj){
-  for(let ii=0;ii<GR;ii++){const x=(ch.i*CH_RES+ii)*STEP-HALF,z=(ch.j*CH_RES+jj)*STEP-HALF;const n=jj*GR+ii,s=sample(x,z,ch.fg.subarray(n*NF,(n+1)*NF));ch.hg[n]=s.h;if(s.h>0.5)ch.landN++;if(s.h<ch.minH)ch.minH=s.h;if(s.h>ch.maxH)ch.maxH=s.h;}
+  for(let ii=0;ii<GR;ii++){const x=(ch.i*CH_RES+ii)*STEP-HALF,z=(ch.j*CH_RES+jj)*STEP-HALF;const n=jj*GR+ii,s=sample(x,z,ch.fg.subarray(n*NF,(n+1)*NF));ch.hg[n]=s.h;ch.dk[n]=lastDkr;if(s.h>0.5)ch.landN++;if(s.h<ch.minH)ch.minH=s.h;if(s.h>ch.maxH)ch.maxH=s.h;}
 }
 function finishGrid(ch){
   for(let jj=0;jj<GR;jj++)for(let ii=0;ii<GR;ii++){const n=jj*GR+ii;fixF(ch.fg.subarray(n*NF,(n+1)*NF),ch.slope((ch.i*CH_RES+ii)*STEP-HALF,(ch.j*CH_RES+jj)*STEP-HALF));} // steep faces are rock
@@ -470,26 +470,71 @@ const FACE_C=[],FACE_S=[],FACE_H=new Float64Array(8);for(let k=0;k<8;k++){FACE_C
 // lieOn(d,gx,gz,yaw): local up = the ground normal, yaw kept. Euler YXZ: yaw first, then the pitch and roll that raise local x and
 // z by the slope along each (gx,gz = dh/dx, dh/dz).
 function lieOn(d,gx,gz,yaw){const c=Math.cos(yaw),sn=Math.sin(yaw),sx=gx*c-gz*sn,sz=gx*sn+gz*c;d.rotation.set(-Math.atan(sz),yaw,Math.atan(sx),'YXZ');}
-// Cliff faces: where the height grid is steep, lay rock ledges along the contour, half buried in the face, pitched up a
-// little at the outer lip so the wall reads as stacked strata with overhangs instead of a stretched sheet of triangles.
+// Cliff faces (v11.269): the face of a shield is its flows cut through, one on another, and three things show there, each from the geology.
+// Strata, the most: where the height grid is steep, slabs laid along the contour and set back into the face (STRATA_IN of their scale), so
+// each shows as a band a little proud of it — to v11.268 the ledges were set out of it with the lip pitched up, a frisbee in every face (the
+// person, 1 Dec 2026). A band of columns where a flow ponded thick (colBand: now and then, in patches, at a flow's level): each column its own
+// instance, standing on the ground where it is, from under it to the band's level top (colonnade), so the terrain cannot cut it. And a dike's
+// columns lying across it on the dike ridges' flanks (dikeStack, by the grid's dike weight ch.dk). The person's answer, 1 Dec 2026: "rare bands
+// + dikes"; to v11.268 every steep face had the strata, and for a day every one had a kit of standing columns in front of it, which the
+// ground sliced through. The columns take their own stream (crng), so the cell's rng runs as before through the strata
+const STRATA_IN=0.7; // the strata set back into the face, × their scale: only the front of the slab stands out of it
+const COLS={r:1.1,g:1.25,m:0.0021,mask:0.7,P:46,T:[8,14],max:900,dr:0.95,dk:0.4,dg:0.7,dn:2,dl:6,pro:0.25,dmax:1200}; // the colonnades: a column's corner radius (m), the least slope a column stands on, the patches' noise scale and the share of it that is a ponded flow (fbm over `mask`), a flow's period in height (m) and its thickness (m), the most a cell; a dike's: its columns' radius, the dike weight they need and the least slope (a ridge's flank is gentler than a cliff), the stack's half-size in columns, their length (m), how far their ends stand proud (m) and the most a cell
+const _cb={top:0,T:0};
+// colBand(x,z,h): is h within a ponded flow here — the patch's noise over its mask, then the flows stacked every COLS.P with a slow offset, the
+// top COLS.T[0..1] of each period the thick one. Writes _cb.top (the flow's top, level but for the slow offset) and _cb.T; false if not
+function colBand(x,z,h){if(fbm(x*COLS.m+11,z*COLS.m+57,2)<COLS.mask)return false;
+  const off=fbm(x*0.0015+3,z*0.0015+9,2)*COLS.P,T=lerp(COLS.T[0],COLS.T[1],fbm(x*0.004+31,z*0.004+5,2)),top=COLS.P*Math.ceil((h+off)/COLS.P)-off;
+  if(top-h>T)return false;_cb.top=top;_cb.T=T;return true;}
+const CQ=new THREE.Quaternion(),CE=new THREE.Euler(),CV=new THREE.Vector3(),CS=new THREE.Vector3(),CM=new THREE.Matrix4();
+// colonnade(ch,crng,list): every point of a hexagonal lattice (the world's, so the cells' columns meet at their line) in the cell whose ground is
+// steep and inside a ponded flow; the column from under its ground (its radius × the slope, and 0.8 m more) to the flow's top ± 0.25 m, turned so
+// its flat sides face its neighbours (π/6), tilted ±0.03 rad
+function colonnade(ch,crng,list){const r=COLS.r,ax=Math.sqrt(3)*r,az=1.5*r;
+  for(let j=Math.ceil(ch.z0/az);j*az<ch.z0+CELL;j++)for(let i=Math.ceil((ch.x0-ax)/ax);i*ax<ch.x0+CELL;i++){
+    const x=i*ax+(j&1?ax/2:0),z=j*az;if(x<ch.x0||x>=ch.x0+CELL)continue;
+    const sl=ch.slope(x,z);if(sl<COLS.g)continue;const gy=ch.h(x,z);if(!colBand(x,z,gy))continue;
+    const rise=_cb.top-gy;if(rise<0.6||nearLandmark(x,z,70))continue;
+    const bot=gy-r*sl-0.8,top=_cb.top+(crng()-0.5)*0.5,hh=(top-bot)/2;
+    CE.set((crng()-0.5)*0.06,Math.PI/6,(crng()-0.5)*0.06,'YXZ');CQ.setFromEuler(CE);CM.compose(CV.set(x,bot+hh,z),CQ,CS.set(r,hh,r));
+    list.push({m:CM.clone()});addRock(ch,CM.elements,HEXP);if(list.length>=COLS.max)return;}}
+// dikeStack(ch,crng,x,z,ux,uz,g,list): a dike's columns lie across it, their ends in its flank (Earth's proof: the dikes of every eroded shield,
+// stacked like cordwood) — a hexagonal stack 2·dn+1 wide along the contour and as many high, each column's end found on the flank at its height
+// (along the slope from the grid point; none where the flank is not near a plane there) and set COLS.pro proud of it, its length COLS.dl into the ridge
+function dikeStack(ch,crng,x,z,ux,uz,g,list){const r=COLS.dr,sp=Math.sqrt(3)*r,tx=-uz,tz=ux,h0=hOut(ch,x,z),L=COLS.dl/2,c=L-COLS.pro;
+  for(let k=-COLS.dn;k<=COLS.dn;k++)for(let i=-COLS.dn;i<=COLS.dn;i++){
+    const s=i*sp+(k&1?sp/2:0),yk=h0+k*1.5*r,bx=x+tx*s,bz=z+tz*s,d=(hOut(ch,bx,bz)-yk)/g;if(Math.abs(d)>8)continue;
+    const px=bx-ux*d,pz=bz-uz*d;if(Math.abs(hOut(ch,px,pz)-yk)>1.2)continue;
+    if(hOut(ch,px+ux*L,pz+uz*L)<yk+r||hOut(ch,px+ux*COLS.dl,pz+uz*COLS.dl)<yk+r)continue; // inside the ridge along its length, or none: at a ridge's foot the floor is flat, and a column there lay on it like a log (test/clock.js's eel rested on one)
+    // the frame by hand: local y out of the flank (−u, its capped end there), x along the contour (t), z down; turned π/6 about y so its flat sides face
+    // its neighbours along the contour; the columns of the matrix are x·r, y·L, z·r
+    const th=Math.PI/6+(crng()-0.5)*0.05,co=Math.cos(th),si=Math.sin(th),e=CM.elements;
+    e[0]=tx*co*r;e[1]=si*r;e[2]=tz*co*r;e[3]=0;e[4]=-ux*L;e[5]=0;e[6]=-uz*L;e[7]=0;e[8]=tx*si*r;e[9]=-co*r;e[10]=tz*si*r;e[11]=0;e[12]=px+ux*c;e[13]=yk;e[14]=pz+uz*c;e[15]=1;
+    list.push({m:CM.clone()});addRock(ch,e,HEXP);}}
 function placeCliffs(ch,rng){
-  const f=FLORA_BY_ID.ledge,list=[],d=new THREE.Object3D();
+  const f=FLORA_BY_ID.ledge,list=[],d=new THREE.Object3D(),crng=mulberry(((ch.i*73856093)^(ch.j*19349663)^0x2c1b3c6d)>>>0),stand=[],lie=[];
   for(let jj=1;jj<GR-1;jj+=2)for(let ii=1;ii<GR-1;ii+=2){
     const n=jj*GR+ii,h=ch.hg[n]; // v11.96: no depth gate — a ledge is rock, and the dark is no longer a reason (to v11.95 none below the chemocline)
     const gx=(ch.hg[n+1]-ch.hg[n-1])/(2*STEP),gz=(ch.hg[n+GR]-ch.hg[n-GR])/(2*STEP),g=Math.hypot(gx,gz);
+    if(ch.dk[n]>COLS.dk&&g>=COLS.dg){if(lie.length<COLS.dmax)dikeStack(ch,crng,ch.x0+ii*STEP,ch.z0+jj*STEP,gx/g,gz/g,g,lie);continue;} // a dike's flank: its columns, not strata
     if(g<1.15)continue;
     const x=ch.x0+ii*STEP,z=ch.z0+jj*STEP,ux=gx/g,uz=gz/g;
     const drop=Math.abs(hOut(ch,x+ux*3*STEP,z+uz*3*STEP)-hOut(ch,x-ux*3*STEP,z-uz*3*STEP)); // local cliff height. v11.31.3: hOut, not groundAt — a probe 13 m out crosses the cell line, and groundAt answered from the neighbour's grid or from sample() by whether that neighbour happened to be loaded, so the same cell laid different ledges on different visits (14 of the 41 cells that have any)
     if(rng()>0.42*Q.flora*Math.min(1,drop/24))continue;
     if(nearLandmark(x,z,70))continue;
     const sc=clamp(drop*(0.4+rng()*0.3),f.s[0],f.s[1]);
-    d.position.set(x+ux*0.12*sc,h+(rng()-0.5)*2,z+uz*0.12*sc);
-    d.rotation.set((0.06+rng()*0.24)*0.15,Math.atan2(ux,uz),(rng()-0.5)*0.04,'YXZ'); // yaw lays local x along the contour; v11.269: the columns stand near upright (to v11.268 the ledges' pitch, 0.06–0.3, lifted the downhill lip: a frisbee in the face), the same draws
+    d.position.set(x+ux*STRATA_IN*sc,h+(rng()-0.5)*2,z+uz*STRATA_IN*sc);
+    d.rotation.set((0.06+rng()*0.24)*0.1,Math.atan2(ux,uz),(rng()-0.5)*0.04,'YXZ'); // yaw lays local x along the contour, level (the draws as before)
     d.scale.set(sc*(0.8+rng()*0.5),sc,sc*(0.8+rng()*0.4));d.updateMatrix();
+    const ck=coneK(x,z),tt=ck>0?f.tints[Math.floor(rng()*f.tints.length)]:null; // v11.86: on the tuff cone the ledges are tuff — tan, the terrain's own colour (world.js CONE, coneK); the tint's pick is drawn here so the cell's rng runs as before
+    if(colBand(x,z,h))continue; // in a ponded flow: its columns stand here (colonnade)
     addLumps(ch,f.lumps,d.matrix,sc*0.9);
-    const ck=coneK(x,z);if(ck>0){const tt=f.tints[Math.floor(rng()*f.tints.length)];list.push({m:d.matrix.clone(),tint:[lerp(tt[0],0.62,ck),lerp(tt[1],0.50,ck),lerp(tt[2],0.32,ck)]});}else list.push({m:d.matrix.clone()}); // v11.86: on the tuff cone the ledges are tuff — tan, the terrain's own colour (world.js CONE, coneK); the tint's pick is drawn here so the cell's rng runs as before
+    if(tt)list.push({m:d.matrix.clone(),tint:[lerp(tt[0],0.62,ck),lerp(tt[1],0.50,ck),lerp(tt[2],0.32,ck)]});else list.push({m:d.matrix.clone()});
   }
+  colonnade(ch,crng,stand);
   if(list.length)makeInstanced(ch,rng,f.geo,f.mat,f.tints,list,false,false,f);
+  if(stand.length){const fc=FLORA_BY_ID.column;makeInstanced(ch,crng,fc.geo,fc.mat,fc.tints,stand,false,false,fc);}
+  if(lie.length){const fc=FLORA_BY_ID.columnside;makeInstanced(ch,crng,fc.geo,fc.mat,fc.tints,lie,false,false,fc);}
 }
 function addLight(ch,x,y,z,color,intensity,distance){const s={x:x,y:y,z:z,color:color,intensity:intensity,distance:distance,d:0};ch.lightSrc.push(s);lightSources.push(s);}
 function addPlume(ch,tops,n,size){

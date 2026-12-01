@@ -59,7 +59,9 @@ ok(G.bactSee(0.9)===0&&G.bactSee(0.035)===1,'shown only in the dark (noon in the
     const n0=G.SPK.n;for(let k=0;k<60;k++)G.updateNightLights(1/60);const nc=G.SPK.n-n0,L=G.BACT_L[0];
     ok(c.glow>0.5&&nc>3,'a '+c.kind+' dead 0.6 days glows '+T(c.glow)+': '+nc+' glow points in a second');ok(L.intensity>0.3&&Math.hypot(L.x-c.pos.x,L.z-c.pos.z)<0.01,'and holds a light ('+T(L.intensity)+')');
     const sc={pos:G.V3(c.pos.x+30,c.pos.y,c.pos.z)};ok(G.findCarcass(sc,20)===c,'a scavenger 30 m off finds it within a 20 m look (the glow carries)');
-    noon();const n1=G.SPK.n;for(let k=0;k<30;k++)G.updateNightLights(1/60);ok(G.SPK.n===n1||G.SKY.skyLw*1<0.3,'at noon none shown (its glow '+T(c.glow)+' is there, the water too bright to see it)');night();}}
+    // at noon in the shallows (v11.269: held at the test's depth, 6 m under the tide, for this check — the nearest creature is wherever the cell put
+    // it, and since the rock moved it is a lurker on a 118 m floor, where noon is dark enough that the game rightly shows its glow)
+    const y0=c.pos.y;c.pos.y=Math.max(y0,fy);noon();const n1=G.SPK.n;for(let k=0;k<30;k++)G.updateNightLights(1/60);ok(G.SPK.n===n1||G.SKY.skyLw*1<0.3,'at noon in the shallows none shown (its glow '+T(c.glow)+' is there, the water too bright to see it)');c.pos.y=y0;night();}}
 console.log('the dusk displays (struck v11.162.1; their window and floor kept as a kit)');
 const deg=d=>Math.sin(d*Math.PI/180);
 ok(G.dspGate(0,0)===0&&G.dspGate(deg(-15),0)>0.99&&G.dspGate(deg(-35),0)===0&&G.dspGate(deg(-15),0.5)===0,'the window: none at sunset, full at −15°, gone by −35°, none under a moon half up');
