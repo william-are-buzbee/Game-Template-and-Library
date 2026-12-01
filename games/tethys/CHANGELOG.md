@@ -13363,5 +13363,9 @@ rest of the web dark.
 
 **What it cost** (`node test/perf.js`): the lab only — nothing that runs in play or at load changed.
 
+**Its twin** (the person, 1 Dec 2026, asked whether the twin that moves with it should light too: *"Yes. Smart thinking"*): the arm under the hand
+lights with its mirror twin (`labArmLight`: the chain of the same entry on the other side, `labArmsMap`), and each bundled arm the same. Seen: the
+soft-arm's long pair both lit, nothing else.
+
 **Unseen, ask in this order:**
-1. Hover the soft-arm's or the pall's mouth: one arm lit at a time. Whether its twin (which moves with it) should light too.
+1. Hover the soft-arm's or the pall's mouth: one arm and its twin lit at a time.

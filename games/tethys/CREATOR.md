@@ -733,7 +733,8 @@ entire thing in yellow. you should be seeing outlines on the individual tentacle
 particular limb is perfect. it just needs the yellow outline when you're hovering over them. we can ignore the whole 'bundle' idea outside of the
 already implemented shift idea which is great."* Built in v11.267.1 (lab.js `MAT_HI_ARM`, `LAB_AHI`, `labArmOverlay`, `labArmLight`): the arm under
 the hand lights alone — its triangles drawn again over themselves in the lit colour, on the ring's own moving buffers — and the bundle's arms the same;
-every other part lights whole as before. Bundles stay the shift-click; nothing more is built on them.
+every other part lights whole as before. Bundles stay the shift-click; nothing more is built on them. Asked whether the arm's mirror twin (which
+moves with it) should light with it: *"Yes. Smart thinking"* (1 Dec 2026) — it does.
 
 ## The ganglion (21 Sep 2026) — a design note for later, the person's
 
