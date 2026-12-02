@@ -41,4 +41,5 @@ bench
 input
 step
 probe
+diorama
 main

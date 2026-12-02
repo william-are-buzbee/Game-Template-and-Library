@@ -13404,3 +13404,32 @@ drawn in play changed).
 **Unseen, ask in this order:**
 1. The coats' card: a tab, a swatch — the whole animal in it. Whether twelve a tab is enough, and whether the tabs read without their names.
 2. Next, the person's: countershading on, off or by degree; texture.
+
+## v11.270 — the rock diorama (2 Dec 2026)
+
+The person (2 Dec 2026), after a day of reshaping the rock (v11.269 on the closed pull request #250): *"I think it all looks worse than the
+blockier style from before. Neither look great but the older rocks look more believable, they cover the sides of the walls more"*, and
+*"trying to change their shape/other characteristics in a vacuum is going to lead to just, it looking odd 15 different ways"*. Asked, the
+person chose generated kits placed by the geology (ROCK.md, new: the problem, what was tried and struck, Subnautica 2's hand-built tufa kit,
+the decision), judged first in a diorama of the scarp and the fan. This version is the diorama; the game's rock is unchanged.
+
+**The diorama** (src/diorama.js, new, in order.txt before main; main.js's loop calls `dioFrame` after the camera): `#dio` in the address
+(`#dio=scarp`, `#dio=fan`, `#dio=edge`) skips the menu, puts the body at the place hidden and held there (the cells and the far layer stream
+round it) and orbits the camera round it: drag to turn, the wheel nearer, **1 2 3** the places, **r** every rock on or off (`MATROCK`,
+`MATROCKF`, `MATROCKB`: the bare ground under it), **n** the light held at local noon or the clock left to run (`dioHold`), **h** the help.
+The mode is `'dio'`, not play: no pointer lock, no save, no sound, none of play's input. The places (`DIO.places`) along the collapse's axis
+(world.js `COLL.a` 3.9 rad), sampled 2 Dec 2026: the headwall drops from −5 to −85 m between 325 and 400 m out, the fan lies beyond at −100
+to −220 — the scarp from its foot (−312, −295), the fan (−406, −385), its edge (−581, −550).
+
+**Seen** (headless Chromium, `#dio=` each place, the rock on and off): the fan's heaps and blocks over smooth terrain swells; the scarp's
+ledges, and under them a headwall of a few huge flat triangles; the edge's scattered blocks over bare mud. The page's only error before the
+mode was its own (choose()'s pointer lock without a click): it starts the body itself now.
+
+**Tests:** the full suite, types, lint (one new top-level file). Nothing the game runs changed without the address.
+
+**What it cost:** nothing in the game: diorama.js is a few inert listeners and a function that returns at once unless the address asks.
+
+**Unseen, ask in this order:**
+1. Whether the diorama is the right place to judge from (its views, its light at noon), and the first kit to make: the scarp's wall or the
+   fan's field (ROCK.md, Open).
+
