@@ -24,11 +24,6 @@ is struck. **Next, the person's:** countershading by degree, texture. **Ask:** w
 right, but hovering lit the whole mouth. Now the arm under the hand lights alone (its own triangles drawn over in the lit colour), and a bundle's arms
 the same, each with its mirror twin (the person: yes). Bundles stay as the shift-click (the person: nothing more on them).
 
-**v11.267 (1 Dec 2026): the painter** (struck in v11.268 for tabs) (creatures_spec.js `COAT_PIGMENTS`, `coatPigments`, `pigmentRgb`, `coatSlots`; creator.js `crtPaint`; test/creator.js;
-CREATOR.md Twenty-first round). Beside the coats: each colour slot painted by a pigment its clade can make or eat — melanin, carotenoid, ommochrome
-(ringmouths), its blood, structure, pale; a ringmouth's shell by the water's minerals — on a pad of the pigment's ramp and richness; or, free, any
-colour (cosmetic, unmarked). **Ask:** whether the pigments give enough room, and whether the free switch should say more than its rainbow.
-
 ## Open
 
 - **The plan** (analysis_project.md, the person's order, 20 Nov 2026): 1 the recorder (v11.191), 2 the docs (v11.192) and 3 the type checker (v11.193)

@@ -13493,6 +13493,13 @@ and tilt give the variety).
 was drawn a region's width off. CLAUDE.md's "a `//` mid-line swallows the rest of the line"; test/lint.js did not catch it (the swallowed
 statement followed a closing parenthesis in the comment's prose). Fixed before anything was measured again.
 
+**The sound bench's own stream** (test/sound.js `bench`; test/sound.json): the wall moved four takes past their tolerance with no sound changed
+(two beds, two one-shots: `bed_deep`, `bed_rain_air`, `shot_breach`, `shot_into_weed`). They draw from the page's `Math.random` as they play (a
+loop's start, a shot's variation), and the boot's draws before them depend on the world streamed round the menu — v11.269 fixed the noise buffers,
+not these. The bench now starts its `Math.random` again after the boot, before the one-shots, the buffers and the beds: a take depends on its own
+recipe and the takes before it, never on the world. test/sound.json's shots, noise and beds re-recorded (every loudness within 0.7 LU of main's);
+the mixes, which stand in the world on purpose, as they were. Two full checks, 41 of 49 the same to the bit (the eight mixes run the game's tick).
+
 **Seen** (headless Chromium, `#dio=scarp`, four views): the headwall from its foot is stacked strata of blocks, a wall of stone; from above the
 strata run round the amphitheatre as layers; close, the blocks' broken fronts and silted treads.
 
