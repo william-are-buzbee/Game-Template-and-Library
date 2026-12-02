@@ -13528,3 +13528,54 @@ The canopy's ×1.27 draws are not the wall's own: with its meshes hidden the pla
 2. The land's cliffs: the wall too (its cost is the question), or the ledges as now.
 3. The next kit: the fan's field, the outcrops, the talus.
 
+## v11.272 — the terraces' risers and the column bands (2 Dec 2026)
+
+The person (2 Dec 2026), of the wall on the preview: *"it looks good in the preview. I checked out the terraces and saw that it has rocks on it now-
+is that how terraces look on earth? and is this the only way that we will see rocks making up a wall?"* Answered: a drowned wave-cut riser does
+show its flows, but notched at its foot, a boulder beach on its platform, softened by time; and there are six other ways rock makes a wall on a
+young volcanic island (ROCK.md "The wall's kinds"). The person: *"Go ahead with your suggestions for the next steps ... I enjoy those ideas, the
+1-6"* — the risers and the column bands now; the rest the plan.
+
+**The risers** (far.js `wallRiser`, `WALL.riser`, `WALL.lip`): the island sank in steps, and at each stillstand the waves cut a cliff into the
+flows with a platform at its foot (PLANET: eight 12 m terraces). A face is a riser when the ground rises less than 22 m between 20 m below and 20 m
+above it, is flat within 3 m 10 m further down, and its foot is above −175 m (the deepest a shore stood: ours sank to −156; the scarp, 75 m, is
+none). On one, the row whose base stands 1.2–7 m over the foot juts 1.8 m further: the lip over the notch the sea cut. Its talus is a boulder beach,
+rolled round before it drowned (far.js `rocksGen` `rd`, flora.js `BOULDER_R`, `rockWear`, `ROCK_WEAR_SURF` 0.55: the block worn toward its
+insphere, only inward, so its collider holds; a second boulder mesh a region): under a face no taller than a riser, under water, above −175.
+
+**The reds' crust** (`WALL.crust`, `crustH`): a block in the reds' depths (−150 to −24, FLORA rind's band, soft at both ends) takes up to 45% of
+their crust's colour (grow.js `pigment(h,'red')` × 0.6) at random — the wall covered the rock the crusts were placed on.
+
+**The column bands** (`WALL.pond`, `colR`, `colS`; flora.js `hexColumnGeo`, `WALL_G[1]`): a flow that ponded thick cooled slowly into columns.
+One flow in seven by its hash (`wallFlow` returns the flow's number now, `WF.n`), at least 4.2 m thick, where a patch noise (scale 0.004) is over
+0.6: its block stands back 1.6 column radii, and across its width a row of hexagonal prisms (corner radius 0.8 m ± 10%, 1.62 radii apart), each
+from under the ground to the flow's top ± 0.35 m, its top canted, colliding as its box (`BOXP`). A second wall mesh a region. 3,474 columns in
+31 of the 361 cells round ours; 24,485 blocks.
+
+**Seen** (the diorama, the wall's lattice round ours found by a headless count): a terrace riser to the south — the lip along it; two column bands
+on the west — a row of columns before the strata.
+
+**Tests:** test/physics.js — the column's vertices inside its box too (`WALL_G[1]`). The full suite, types, lint; test/sound.js --check (41 of 49
+the same to the bit: the bench's own stream held the shots and beds through a change to the world).
+
+**What it cost** (test/gpu.js against v11.271's head; `gpu.json` updated):
+
+| place | draws | triangles |
+|---|---|---|
+| forest | 283 → 297 ×1.05 | ×1.03 |
+| atoll | 289 → 298 ×1.03 | ×1.01 |
+| open | 41 → 41 | ×1.00 |
+| coast | 177 → 185 ×1.05 | ×1.00 (uploads 117 → 134 KB ×1.14) |
+| wood (the giant, land) | 60 → 60 | ×1.00 |
+| shore | 300 → 298 ×0.99 | ×1.05 |
+| canopy | 342 → 356 ×1.04 | ×1.05 |
+
+The boot 1137 → 1249 draws. Nothing compiled at first sight. A first try rounded the talus under the giant's short land cliffs too (wood ×1.20
+draws, ×1.12 triangles): a drowned beach is under water, and the rounding is now.
+
+**Unseen, ask in this order:**
+1. The risers: the lip and the round boulders at the foot, at the terraces south of ours (`tp(0, 820, 10)`).
+2. The column bands: whether one flow in seven in patches is too few or too many (`WALL.pond`), and whether a single row reads as a colonnade.
+3. The reds' crust on the blocks: too much, too little.
+4. Next of the kinds: a dike's columns, pillows, rubble, tuff, reef (ROCK.md).
+

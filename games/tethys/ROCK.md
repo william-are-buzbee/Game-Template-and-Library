@@ -1,7 +1,7 @@
 # ROCK.md — the rock as kits
 
 **Status (2 Dec 2026): the plan, its first tool and its first kit.** Built: the diorama (`#dio`, src/diorama.js, v11.270); the wall
-(v11.271, below: the person's pick of the first kit, 2 Dec). Not built: the outcrops, the talus, the fan's field. The rest of the rock in the game
+(v11.271, below: the person's pick of the first kit, 2 Dec), its risers and column bands (v11.272, "The wall's kinds"). Not built: the outcrops, the talus, the fan's field. The rest of the rock in the game
 is still DESIGN.md's "The rock (v10.5; v11.19)": four forms and the ledges (now only where the wall is not), one placement rule. Read DESIGN.md's Structures section
 for what exists; this file is where it is going and why.
 
@@ -76,9 +76,28 @@ Seen in the diorama: the scarp's headwall from its foot is stacked strata of blo
 layers. The first look was too regular (bricks): widths, relief, turn, tilt and the boundaries' swell were widened then; four geometries became
 one (a draw a region). What it costs: CHANGELOG v11.271.
 
+## The wall's kinds (v11.272; the plan, the person's yes, 2 Dec 2026)
+
+The stacked flows are one of the ways rock makes a wall on a young volcanic island; each comes from a process, and the person liked the list
+(2 Dec 2026: "I enjoy those ideas, the 1-6"). Each is a rule of the wall's, not a new system:
+
+| | the wall | from | where (by the geology, never a place) | status |
+|---|---|---|---|---|
+| 0 | stacked flows | flows piled on flows, cut by a face | every steep face under water | built, v11.271 |
+| 0a | a drowned shoreline's riser | the island sank in steps; at each stillstand the waves cut a cliff into the flows and a platform at its foot | a short face (under 22 m in ±20 m) over a flat platform, its foot above −175 m (`wallRiser`): the row above the foot juts 1.8 m as the wave notch's lip; the talus at its foot is a boulder beach rolled round (`BOULDER_R`) | built, v11.272 |
+| 1 | columns | a flow that ponded thick cooled slowly and cracked into prisms | a band: one flow in seven, at least 4.2 m thick, in patches (`WALL.pond`): its outcrop a row of hexagonal columns in front of its blocks | built, v11.272 |
+| 2 | a dike | one sheet of magma that cooled from its walls: columns lying across it | the dike ridges' flanks (the cell's `dk`, as v11.269 tried) | not built |
+| 3 | pillows | lava that erupted under water piles its loaves into steep fronts | the rift arms and the flows under the surf (`young` 0.5–0.85) | not built |
+| 4 | rubble and breccia | shattered rock and glass cemented, no layering | the collapse's debris, the slide's hummocks | not built |
+| 5 | tuff | ash beds, soft, finely layered, sculpted by the waves, tan | the tuff cone (`coneK`) | the wall tinted tuff there (v11.271); its beds not built |
+| 6 | reef | the wall's top grown over by reef in lit shallow water; an atoll's outer wall | the light and the lime (`CARB`) | not built |
+
+The reds' crust (v11.272): a block in the reds' depths (−150 to −24, FLORA rind's) takes up to 45% of their crust's colour at random — the walls
+covered the rock the crusts grew on.
+
 ## Open, for the person
 
-1. The wall: whether it reads as a cliff of stacked flows, or as terraces.
+1. The wall: whether it reads as a cliff of stacked flows, or as terraces; the risers' lip and beach; the column bands (how often: `WALL.pond`).
 2. The land's cliffs: the wall too, or the ledges as now.
-3. The next kit: the fan's field, the outcrops, the talus.
+3. The next kit: the wall's kinds 2–6 above, the fan's field, the outcrops, the talus.
 4. More places for the diorama, and when.

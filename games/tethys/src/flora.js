@@ -884,7 +884,50 @@ function rockSilt(g) {
 const ROCK_SILT = [1.55, 1.5, 1.3], // rockSilt: the colour × on a facet facing straight up (the tint's basalt grey → a pale warm silt)
   ROCK_SILT_K = 0.7, // how much of the way an upward facet goes to it
   ROCK_UNDER = 0.4, // the darkening of a facet facing straight down
-  WALL_G = [blockGeo(101)]; // the wall's block: one (a draw a region; v11.271 had four, ×1.4 the draws for no variety a block's own width, turn and tilt don't give)
+  WALL_G = [blockGeo(101), rockSilt(merge([part(hexColumnGeo(mulberry(31), 0.05), 0, 0, 0, [0.92, 0.95, 1])]))]; // the wall's pieces, a mesh each a region (far.js wallsGen `k`): 0 the block (one geometry: v11.271's four were ×1.4 the draws for no variety a block's own width, turn and tilt don't give); 1 a column (v11.272) of a ponded flow
+// a column (v11.272): a cliff cut through a flow that ponded thick shows its columnar jointing — the flow shrank as it cooled and cracked into
+// prisms, six-sided most often (Earth's proof: the Giant's Causeway, Svartifoss, Los Órganos). A hexagonal prism, corner radius 1, from y −1 to
+// its canted top near 1 (no bottom: it is in the ground), drawn in front of its flow's block (far.js wallsGen). The person (1 Dec 2026), of a first
+// try that stood a kit of them in front of every steep face: "really, really cool, but it's ruined when the regular ground clips into it"
+function hexColumnGeo(rg, cant) {
+  const pos = [], col = [], ca = rg() * TAU, top = k => 1 - cant * (1 + Math.cos((k * TAU) / 6 - ca)), sh = 1 + (rg() - 0.5) * 0.14;
+  const C = k => [Math.cos((k * TAU) / 6), 0, Math.sin((k * TAU) / 6)];
+  const tri = (a, b, c, s) => { pos.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]); for (let m = 0; m < 3; m++) col.push(s, s, s); };
+  for (let k = 0; k < 6; k++) {
+    const a = C(k), b = C((k + 1) % 6), s = sh * (1 + (rg() - 0.5) * 0.12);
+    const a0 = [a[0], -1, a[2]], b0 = [b[0], -1, b[2]], a1 = [a[0], top(k), a[2]], b1 = [b[0], top((k + 1) % 6), b[2]];
+    tri(a0, a1, b1, s); tri(a0, b1, b0, s);
+  }
+  for (let k = 1; k < 5; k++) { const a = C(0), b = C(k + 1), c = C(k); tri([a[0], top(0), a[2]], [b[0], top(k + 1), b[2]], [c[0], top(k), c[2]], sh * 1.04); }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  return g;
+}
+// rockWear(pos, r, wear, rg, bed) (v11.272; v11.269 on the closed #250): a block worn round — every vertex pulled toward the figure's insphere by
+// `wear` of the way and in by up to ROCK_NOISE more (the corners and edges round off, the face centres hardly move); only inward, so the block
+// stays inside its twelve collision planes. bed: its bottom pressed flat at y = bed·r. Fresh basalt breaks angular and stays so (the person, 1
+// Dec 2026, of every rock worn: "rabbit droppings, little pellets"); only the surf rounds it — a drowned shoreline's boulder beach (BOULDER_R)
+function rockWear(pos, r, wear, rg, bed) {
+  const moved = new Map(), inn = DINR * r * 1.02;
+  for (let i = 0; i < pos.length; i += 3) {
+    const key = Math.round(pos[i] * 4096) + ',' + Math.round(pos[i + 1] * 4096) + ',' + Math.round(pos[i + 2] * 4096);
+    let q = moved.get(key);
+    if (!q) {
+      const x = pos[i], y = pos[i + 1], z = pos[i + 2], l = Math.hypot(x, y, z);
+      let m = 0;
+      for (const n of DN) m = Math.max(m, (x * n[0] + y * n[1] + z * n[2]) / l);
+      const rd = (DINR * r) / m, t = rd + (inn - rd) * wear, k = (Math.min(l, t) * (1 - ROCK_NOISE * rg())) / l;
+      q = [x * k, y * k, z * k];
+      if (q[1] < bed * r) q[1] = bed * r + (q[1] - bed * r) * 0.2;
+      moved.set(key, q);
+    }
+    pos[i] = q[0]; pos[i + 1] = q[1]; pos[i + 2] = q[2];
+  }
+}
+const ROCK_NOISE = 0.07, // rockWear: the most a worn vertex is pulled in on top (a share of its radius): no two blocks alike
+  ROCK_WEAR_SURF = 0.55, // the boulder beach's blocks: how far toward round (0 the broken block, 1 its insphere)
+  BOULDER_R = (function () { const g = rockGeo(1, mulberry(2718), ROCK_DENT, ROCK_JIT, 1); rockWear(g.attributes.position.array, 1, ROCK_WEAR_SURF, mulberry(2719), -0.45); return rockSilt(merge([part(g, 0, 0, 0, W, {s: [1, 0.85, 1]})])); })(); // a drowned shoreline's boulder (far.js rocksGen `rd`): worn round, a little flat, its bed flat; 60 triangles
 function rock(id, k, o) {
   return Object.assign(
     k ? {id: id, geo: k.geo, lumps: k.lumps, top: k.top, foot: k.foot} : {id: id, geo: BOULDER_G, col: [{d: 1}]},

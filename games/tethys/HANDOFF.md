@@ -4,6 +4,10 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.272 (2 Dec 2026): the terraces' risers and the column bands** (far.js `wallRiser`, `WALL.pond`, `rocksGen` `rd`; flora.js `hexColumnGeo`,
+`BOULDER_R`, `rockWear`; ROCK.md "The wall's kinds"). A drowned shoreline's riser: a lip over the wave notch, a boulder beach of round blocks at
+its foot, the reds' crust on its blocks; a ponded flow's outcrop: a row of columns before the strata. **Ask:** the risers, how often the columns.
+
 **v11.271 (2 Dec 2026): the scarp's wall** (far.js `wallsGen`, `wallFlow`; flora.js `blockGeo`; chunks.js `placeWallSolids`; physics.js `BOXP`;
 ROCK.md "The wall"). The person's first kit: every steep face under water laid block by block in level strata, the flows cut by the face; the
 ground cannot cut a block, the ledges stand aside where the wall is. **Ask:** cliff or terraces (`#dio=scarp`); the land's cliffs; the next kit.
@@ -19,10 +23,6 @@ world with no sound changed: the noise buffers drew from Math.random after the b
 Twenty-second round). The person found the painter confusing; now the coats' card has tabs — its kind's coats, each pigment its clade carries, and
 nonsense — each twelve whole-creature palettes: one click colours the whole animal (body, countershaded belly, darker marks, softer fins). The painter
 is struck. **Next, the person's:** countershading by degree, texture. **Ask:** whether twelve a tab is enough.
-
-**v11.267.1 (1 Dec 2026): one arm lit, with its twin** (lab.js `labArmOverlay`, `labArmLight`; CREATOR.md Twenty-first round). The person: the hold on an arm is
-right, but hovering lit the whole mouth. Now the arm under the hand lights alone (its own triangles drawn over in the lit colour), and a bundle's arms
-the same, each with its mirror twin (the person: yes). Bundles stay as the shift-click (the person: nothing more on them).
 
 ## Open
 
