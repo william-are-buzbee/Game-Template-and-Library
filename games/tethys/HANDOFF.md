@@ -4,6 +4,11 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.269 (2 Dec 2026): the noise buffers' own stream** (audio.js `auRng`; test/sound.json, test/snow.js). The sound check broke on a change to the
+world with no sound changed: the noise buffers drew from Math.random after the boot's draws. Each now has its own seeded stream. **Next, the
+person's (2 Dec 2026):** the rock as generated kits (wall, outcrop, talus pieces that interlock and cover rocky ground, placed by the geology),
+judged first in a diorama of the scarp and the fan; the worn-rock pull request was closed unmerged.
+
 **v11.268 (1 Dec 2026): colour as tabs** (creatures_spec.js `coatFromColour`, `coatTab`; creator.js `crtCoats`; test/creator.js; CREATOR.md
 Twenty-second round). The person found the painter confusing; now the coats' card has tabs — its kind's coats, each pigment its clade carries, and
 nonsense — each twelve whole-creature palettes: one click colours the whole animal (body, countershaded belly, darker marks, softer fins). The painter
@@ -21,11 +26,6 @@ colour (cosmetic, unmarked). **Ask:** whether the pigments give enough room, and
 **v11.266 (1 Dec 2026): the stat sheet** (creator.js `crtStatRows`, `crtBars`; shell.html `#crt-stats`; test/creator.js; CREATOR.md Twenty-first round).
 The creator's bars as a card in the upper right, each labelled — speed, the two turns, acceleration, mass, length — its number on hover; none under the
 name. **Next:** v11.267, colour by pigment and a free switch. **Ask:** whether the card says enough, or too much.
-
-**v11.265 (1 Dec 2026): arms round the mouth, bundles, a sticky pick** (lab.js `labArmDrag`, `labBundleSet`; creator.js `crtBundle`; test/creator.js;
-CREATOR.md Twenty-first round, the person's four answers). An arm of a ring dragged by itself slides round the rim; shift-click bundles appendages,
-fins and arms, and a drag of one moves them all; turning the view keeps the pick. **Next:** v11.266 the stat sheet, v11.267 colour by pigment and a
-free switch. **Ask:** how the arm drag and the bundle feel.
 
 ## Open
 
