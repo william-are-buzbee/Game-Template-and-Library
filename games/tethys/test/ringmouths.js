@@ -23,7 +23,7 @@ const dt=1/60,P=X.player,D=X.DEFS;
 function frames(n,each){for(let i=0;i<n;i++){X.setT(X.t+dt);if(X.mode==='play')X.updatePlayer(dt);X.updateSchools(dt);X.updateCreatures(dt);if(X.mode==='play')X.finishPlayer(dt,X.bodies);if(each&&each(i))return i;}return -1;} // the game's creature path, the player's own step in it (its shapes for the contact), as test/plumb.js's
 const hold=()=>{P.vel.set(0,0,0);};
 let noon=0,hi=-2,dark=-1;for(let h=0;h<600;h+=0.05){X.setClock(h);if(h<30&&X.CK.sun>hi){hi=X.CK.sun;noon=h;}if(dark<0&&X.CK.night>0.99&&X.CK.moonK<0.002)dark=h;}
-X.choose(1);P.dead=false;P.pos.set(1e4,-30,1e4);
+X.choose(1);Math.random=X.mulberry(41);P.dead=false; /* v11.269: the test's stream again after choose(), whose audio start drew from it — the noise buffers drew millions (their own stream since, audio.js auRng), so every body the test builds after came from wherever they left it */P.pos.set(1e4,-30,1e4);
 
 // ---- 1. the plumb's night: a wall cell (test/plumb.js's search), a plumb placed at its station ----
 console.log('the plumb\'s night');
