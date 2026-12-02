@@ -13404,3 +13404,32 @@ drawn in play changed).
 **Unseen, ask in this order:**
 1. The coats' card: a tab, a swatch — the whole animal in it. Whether twelve a tab is enough, and whether the tabs read without their names.
 2. Next, the person's: countershading on, off or by degree; texture.
+
+## v11.269 — the noise buffers' own stream (2 Dec 2026)
+
+Found on the rock's pull request (v11.269 there, closed unmerged, 2 Dec 2026: the person, *"I think it all looks worse than the blockier style
+from before"*; the rock goes back to the drawing board as kits judged in a diorama, below): CI's sound check failed with no sound changed — the
+crackle buffer a decibel louder, its decay 10 → 5. The noise buffers and the impulse responses (audio.js `auNoise`, `auIR`) drew from
+`Math.random`, after a boot whose draws depend on the world round the start; any change to what loads there (that pull request's rock) moved
+them. main's own sources fail the same check in a session for the same reason (a different number of draws before them).
+
+**The change** (audio.js `auRng`, `AU_RN`): each buffer draws from its own seeded stream, its kind and its place in the order the buffers are
+made — the same recipes, a different realisation, and nothing that loads first moves them again. `Math.random` stays for what is only heard and
+started live (a loop's start, the vent's boil).
+
+**test/sound.json re-recorded:** every loudness within 0.9 LU of before (the crackle's short-term most −38.1 → −37.2), 41 of 41 the same to the
+bit on a second run; only the hashes and those small numbers moved. **test/snow.js:** its light "a metre off a flake" took the first drawn flake
+in the buffer, which with the draws moved could be one about to be recycled at the snow shell's edge (nothing then lit within 4 m); it takes
+the drawn flake nearest the camera, past 2 m. **test/clock.js, test/ringmouths.js:** each seeds `Math.random` for the bodies it builds and then
+calls `choose()`, whose audio start drew millions of numbers from that stream into the noise buffers; with the buffers on their own stream every
+body after came out of a different place in it, and a resting eel let a darter pass, a lurker kept its post. Each now starts its stream again
+after `choose()` (the same seeds, 31 and 41), so what the audio draws moves nothing. The clock test is marginal to the builds whatever the
+stream: seeds 32 and 34 fail other checks (an eel's station, its take at rest) — open, a task of its own.
+
+**Tests:** test/sound.js --check twice, the same to the bit; the full suite, types, lint.
+
+**What it cost:** nothing a frame runs changed; the buffers are made once at the audio's start, a mulberry draw where a Math.random was.
+
+**Unseen, ask in this order:**
+1. The beds' texture: a fresh random take of the same noise (`listen.html` on the preview); nothing should sound different.
+
