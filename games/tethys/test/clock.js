@@ -24,7 +24,7 @@ function clearAll(){for(const c of X.creatures.slice())X.removeCreature(c);X.sch
 function fish(kind,p){const it=X.makeSchool(ch,kind,p,1,Math.random,{ent:-1});while(!it.next().done);const s=X.schools[X.schools.length-1];s.scanT=1e9;s.t=1e9;s.target.copy(p);const c=s.members[0];c.pos.copy(p);c.home.copy(p);return c;} // a school of one held at p, blind to threats: prey that stays where it is put
 function put(kind,pos,hunger){const c=X.spawn(ch,kind,pos,Math.random,{ent:-1});c.hunger=hunger;c.cool=0;c.scanT=0;c.home.copy(pos);return c;}
 const face=(x,z)=>{const dx=x-P.pos.x,dz=z-P.pos.z,b=Math.atan2(-dx,-dz);P.yaw=P.byaw=b;P.pitch=P.bpitch=0;X.faceQ(P);}; // the player's body toward (x, z) (player.js faceQ: forward −sin byaw, −cos byaw)
-X.choose(1);P.dead=false;P.pos.set(AT[0],-60,AT[1]);
+X.choose(1);Math.random=X.mulberry(31);P.dead=false; /* v11.269: the test's stream again after choose(), whose audio start drew from it — the noise buffers drew millions (their own stream since, audio.js auRng), so every body the test builds after came from wherever they left it */P.pos.set(AT[0],-60,AT[1]);
 // a place in deep enough water among the loaded cells, its floor well under the bodies put on it
 let S=null;for(let r=0;r<160&&!S;r+=20)for(let a=0;a<12&&!S;a++){const x=AT[0]+Math.cos(a*0.52)*r,z=AT[1]+Math.sin(a*0.52)*r,h=X.groundAt(x,z);if(h<-90&&X.groundAt(x+40,z)<-80&&X.groundAt(x-40,z)<-80&&X.groundAt(x,z+40)<-80&&X.groundAt(x,z-40)<-80)S={x,z,h};}
 check(!!S,'a place in open water for the hunts ('+(S?S.x.toFixed(0)+', '+S.z.toFixed(0)+', floor '+S.h.toFixed(0):'none')+')');
