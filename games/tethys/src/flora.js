@@ -838,6 +838,53 @@ const ROCKT = [
 // a rock entry: a kit (geo, lumps, top, foot) or a single block (BOULDER_G with its {d:1} collider), the rock material, the palette. The blocks share
 // one geometry (v11.157): the far layer draws them all as one instanced mesh a region
 const BOULDER_G = boulderGeo();
+// ---- the wall (v11.271; ROCK.md): a face laid in blocks, the flows a shield is built of cut by the face ----
+// The person (2 Dec 2026): of the rock as it was, the ledges read best because packed on a face they "cover the sides of the walls more so it
+// appears as though there is a real wall of stone"; alone on gentler ground the same shapes were frisbees, and reshaping them one by one
+// looked "odd 15 different ways". So the face is built, not scattered on: far.js wallsGen lays a block on every point of a lattice over a
+// steep face, its top at the level of the flow it belongs to (WALL_FLOW: the flows are level across the island, so a face's blocks line up into
+// strata), buried at its foot and back, its front a little proud of the ground — the ground cannot cut it, nothing stands on air. One block is
+// an instance of this geometry: a box (half-size 1 each way; +z into the hill, its front at z −1) whose front is broken into four
+// facets from a centre pushed in and whose corners are pulled in at random, only ever inward so the box's planes (physics.js BOXP) stay its
+// collider; no back, no bottom: they are in the ground. 10 triangles. rockSilt: the treads take the silt, the undersides the shade.
+function blockGeo(seed) {
+  const rg = mulberry(seed), pos = [], col = [], j = (k) => rg() * k;
+  const F00 = [-1, -1, -1 + j(0.12)], F10 = [1, -1, -1 + j(0.12)], F11 = [1, 1 - j(0.2), -1 + j(0.3)], F01 = [-1, 1 - j(0.2), -1 + j(0.3)]; // the front's top corners broken back further: the edge a flow's top spalls from
+  const C = [(rg() - 0.5) * 0.7, (rg() - 0.5) * 0.5, -1 + 0.05 + j(0.2)], B01 = [-1, 1 - j(0.1), 1], B11 = [1, 1 - j(0.1), 1], B00 = [-1, -1, 1], B10 = [1, -1, 1];
+  const tri = (a, b, c, want, sh) => {
+    const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2], nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    const P = nx * want[0] + ny * want[1] + nz * want[2] < 0 ? [a, c, b] : [a, b, c];
+    for (const q of P) { pos.push(q[0], q[1], q[2]); col.push(sh, sh, sh); }
+  };
+  const fs = () => 1 + (rg() - 0.5) * 0.14, FR = [0, 0, -1];
+  tri(C, F00, F10, FR, fs()); tri(C, F10, F11, FR, fs()); tri(C, F11, F01, FR, fs()); tri(C, F01, F00, FR, fs()); // the front: four facets round its centre
+  const ts = fs(); tri(F01, F11, B11, [0, 1, 0], ts); tri(F01, B11, B01, [0, 1, 0], ts); // the tread
+  const ls = fs() * 0.92, rs = fs() * 0.92; tri(F00, F01, B01, [-1, 0, 0], ls); tri(F00, B01, B00, [-1, 0, 0], ls); tri(F10, B10, B11, [1, 0, 0], rs); tri(F10, B11, F11, [1, 0, 0], rs); // the joints' faces
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.computeVertexNormals();
+  return rockSilt(g);
+}
+// rockSilt(g) (v11.271): what faces up holds the silt that settles on it, what faces down is in its own shade — the light comes from above, and so
+// does the sediment. Each triangle's colour × ROCK_SILT by how much it faces up (a cosine from 0.35 to 0.85, × ROCK_SILT_K), × (1 − ROCK_UNDER)
+// toward straight down; baked into the geometry in its own frame (a block stands upright). It multiplies the instance's tint: basalt
+// [0.34,0.37,0.41] comes out [0.52,0.55,0.53] on a tread
+function rockSilt(g) {
+  const p = g.attributes.position.array, c = g.attributes.color.array;
+  for (let i = 0; i < p.length; i += 9) {
+    const ax = p[i + 3] - p[i], ay = p[i + 4] - p[i + 1], az = p[i + 5] - p[i + 2], bx = p[i + 6] - p[i], by = p[i + 7] - p[i + 1], bz = p[i + 8] - p[i + 2];
+    const nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx, up = ny / (Math.hypot(nx, ny, nz) || 1);
+    const t = smooth(0.35, 0.85, up) * ROCK_SILT_K, u = 1 - ROCK_UNDER * smooth(0, 0.8, -up);
+    for (let v = 0; v < 9; v += 3) for (let k = 0; k < 3; k++) c[i + v + k] *= lerp(1, ROCK_SILT[k], t) * u;
+  }
+  g.attributes.color.needsUpdate = true;
+  return g;
+}
+const ROCK_SILT = [1.55, 1.5, 1.3], // rockSilt: the colour × on a facet facing straight up (the tint's basalt grey → a pale warm silt)
+  ROCK_SILT_K = 0.7, // how much of the way an upward facet goes to it
+  ROCK_UNDER = 0.4, // the darkening of a facet facing straight down
+  WALL_G = [blockGeo(101)]; // the wall's block: one (a draw a region; v11.271 had four, ×1.4 the draws for no variety a block's own width, turn and tilt don't give)
 function rock(id, k, o) {
   return Object.assign(
     k ? {id: id, geo: k.geo, lumps: k.lumps, top: k.top, foot: k.foot} : {id: id, geo: BOULDER_G, col: [{d: 1}]},

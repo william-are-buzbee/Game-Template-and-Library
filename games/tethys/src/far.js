@@ -204,6 +204,45 @@ function* rocksGen(i,j){
   }
   rockCache.set(ck,L);return L;
 }
+// ---------- the wall (v11.271; flora.js WALL_G, blockGeo; ROCK.md) ----------
+// A steep face laid in blocks, block by block, as the flows of a shield stand in its cliffs: a lattice over the cell (the world's, so the cells'
+// blocks meet at their line), and on every point of it on a face (slope over WALL.g, and the ground rising WALL.rise[1] m within WALL.rise[0] m along
+// the slope: a face, not a bump) a block of the flow the ground there is in. The flows are level across the island (wallFlow: every WALL.P m on
+// average, each boundary moved by its own hash up to ±WALL.J of that, and all of them by a slow lateral drift), so a face's blocks line up into
+// strata. A block's front is where the ground meets its flow's base, WALL.pro[0..1] proud of it; its foot WALL.bury under the ground there; its top the
+// flow's top (± WALL.ys/2); its back far enough into the hill that the ground there is above its top: the ground cannot cut it, nothing of it stands
+// on air. Only the lower part of a flow's outcrop seeds a block (WALL.low of the flow's thickness), so a flow is one row, not several stacked in
+// each other. Placed from sample() like the boulders (rocksGen), cached a cell, drawn by the region (MATROCKB, a mesh a block geometry), the cell
+// registering their collision (chunks.js placeWallSolids, BOXP) and taking the ledges off the faces they cover (placeCliffs).
+const WALL={g:0.95,rise:[14,10],sp:3.2,w:[0.9,2.3],P:4.6,J:0.28,dip:0.0021,pro:[0.2,1.6],bury:0.8,low:0.72,ys:1.1,tw:0.3,tilt:0.12,und:[0.02,0.9],top:-2,far:1050,max:4000,G:13}, // v11.271 tuned after the first look: blocks of any width from 0.9 to 2.3 lattice steps, standing 0.2–1.6 m proud, their tops ±0.55 m, turned ±0.15 rad and tilted ±0.06 (a flow's top is not a floor); und: the flows' boundaries swell and pinch ±0.9 m over ~50 m (its noise scale), so a stratum is not a contour line; top: the highest ground a block is laid on (m; v11.271 under water only: on the giant's land cliffs the wall was 142,000 blocks in sight and ×1.7 the draws); far: a region's wall is drawn only with its nearest edge within it (cullFar) // WALL: as above; w: a block's width × the lattice's spacing; dip: the drift's noise scale; G: the coarse look's lattice a side
+  wallCache=new Map(),WF={bot:0,top:0};
+// wallFlow(x,z,y): the flow the height y is in at (x,z) — WF.bot and WF.top, its base and its top
+function wallFlow(x,z,y){const P=WALL.P,off=(fbm(x*WALL.dip+7,z*WALL.dip+3,2)-0.5)*P+(fbm(x*WALL.und[0]+19,z*WALL.und[0]+41,2)-0.5)*2*WALL.und[1],b=n=>n*P+off+(hash(n&1023,(n>>10)&1023)-0.5)*2*WALL.J*P;
+  let n=Math.floor((y-off)/P);while(y<b(n))n--;while(y>=b(n+1))n++;WF.bot=b(n);WF.top=b(n+1);return WF;}
+function* wallsGen(i,j){
+  const ck=ckey(i,j);let L=wallCache.get(ck);if(L)return L;L=[];
+  const x0=i*CELL-HALF,z0=j*CELL-HALF,G=WALL.G,gs=CELL/(G-1),H=new Float64Array(G*G),ok=new Uint8Array((G-1)*(G-1));let any=false;
+  for(let b=0;b<G;b++){for(let a=0;a<G;a++)H[b*G+a]=sampleH(x0+a*gs,z0+b*gs);if(b%4===3)yield;}
+  for(let b=0;b<G-1;b++)for(let a=0;a<G-1;a++){const k=b*G+a,s1=Math.abs(H[k+1]-H[k])/gs,s2=Math.abs(H[k+G]-H[k])/gs,s3=Math.abs(H[k+G+1]-H[k+1])/gs,s4=Math.abs(H[k+G+1]-H[k+G])/gs;if(Math.max(s1,s2,s3,s4)>=WALL.g*0.6){ok[b*(G-1)+a]=1;any=true;}} // the coarse look: a quad with no edge near a face's slope has none
+  if(!any){wallCache.set(ck,L);return L;}
+  const rng=mulberry((((i*73856093)^(j*19349663)^0x6b43a9b5)>>>0)),sp=WALL.sp,dz=sp*Math.sqrt(3)/2,R=WALL.rise[0];let tn=0;
+  for(let r=Math.ceil(z0/dz);r*dz<z0+CELL;r++)for(let c=Math.ceil(x0/sp)-1;c*sp<x0+CELL;c++){
+    const x=c*sp+((r&1)?sp/2:0),z=r*dz;if(x<x0||x>=x0+CELL)continue;
+    if(!ok[Math.min(G-2,Math.floor((z-z0)/gs))*(G-1)+Math.min(G-2,Math.floor((x-x0)/gs))])continue;
+    if(++tn%64===0)yield;
+    const h=sampleH(x,z),gx=(sampleH(x+2,z)-sampleH(x-2,z))/4,gz=(sampleH(x,z+2)-sampleH(x,z-2))/4,g=Math.hypot(gx,gz);if(g<WALL.g)continue;
+    const ux=gx/g,uz=gz/g;if(sampleH(x+ux*R,z+uz*R)-sampleH(x-ux*R,z-uz*R)<WALL.rise[1])continue; // a face, not a bump
+    if(h>WALL.top||underChemo(x,h,z)||nearLandmark(x,z,70))continue; // under water only (WALL.top): the land's cliffs keep their ledges for now
+    const F=wallFlow(x,z,h),T=F.top-F.bot;if(h-F.bot>WALL.low*T)continue; // the flow's upper part: the block from its lower part covers it
+    const d0=(h-F.bot)/g,qx=x-ux*d0,qz=z-uz*d0; // down the slope to where the ground meets the flow's base: the block's front
+    const pro=WALL.pro[0]+rng()*(WALL.pro[1]-WALL.pro[0]),bot=F.bot-WALL.bury,top=F.top+(rng()-0.5)*WALL.ys,D=Math.max(3,(top-F.bot+0.8)/g+1.5+pro),w=sp*(WALL.w[0]+rng()*(WALL.w[1]-WALL.w[0])),c0=D/2-pro;
+    const yaw=Math.atan2(ux,uz)+(rng()-0.5)*WALL.tw;bigD.position.set(qx+ux*c0,(bot+top)/2,qz+uz*c0);bigD.rotation.set((rng()-0.5)*WALL.tilt,yaw,(rng()-0.5)*WALL.tilt,'YXZ');bigD.scale.set(w/2,(top-bot)/2,D/2);bigD.updateMatrix();
+    const k=Math.floor(rng()*WALL_G.length),tc=ROCKT[Math.floor(rng()*ROCKT.length)],ck2=coneK(x,z),jt=0.88+rng()*0.2;
+    const col=ck2>0?[lerp(tc[0],0.62,ck2)*jt,lerp(tc[1],0.50,ck2)*jt,lerp(tc[2],0.32,ck2)*jt]:[tc[0]*jt,tc[1]*jt,tc[2]*jt]; // on the tuff cone the wall is tuff, as the ledges were (v11.86)
+    L.push({k:k,m:bigD.matrix.clone(),x:bigD.position.x,y:bigD.position.y,z:bigD.position.z,r:Math.hypot(w/2,D/2,(top-bot)/2),col:col});
+    if(L.length>=WALL.max)break;}
+  wallCache.set(ck,L);return L;
+}
 
 
 // ---------- landmarks ----------
@@ -364,7 +403,7 @@ function* genRegion(ri,rj){
   if(wd){let W=wd;if(P.length/3>FG*FG){W=new Float32Array(P.length/3*4);W.set(wd);for(let v=FG*FG;v<P.length/3;v++)W[v*4+2]=1;}geo.setAttribute('aWood',new THREE.BufferAttribute(W,4));} // the apron's vertices (past the world's edge, the open floor) carry none
   geo.computeVertexNormals();
   const mesh=new THREE.Mesh(geo,TERRAIN_MAT);mesh.frustumCulled=false;
-  const reg={ri:ri,rj:rj,ci0:ci0,cj0:cj0,cx:x0+FR*CELL/2,cz:z0+FR*CELL/2,hg:hg,N:N,geo:geo,group:new THREE.Group(),sphere:null,imps:[],ext:ext};reg.group.position.set(ox,0,oz);
+  const reg={ri:ri,rj:rj,ci0:ci0,cj0:cj0,cx:x0+FR*CELL/2,cz:z0+FR*CELL/2,hg:hg,N:N,geo:geo,group:new THREE.Group(),sphere:null,imps:[],walls:[],ext:ext};reg.group.position.set(ox,0,oz); // walls (v11.271): the wall's meshes, drawn only near (cullFar)
   reg.group.add(mesh);
   const top=Math.max(maxH,0)+120; // structures stand up to ~100 over the ground
   reg.sphere=new THREE.Sphere(new THREE.Vector3(reg.cx,(minH+top)/2,reg.cz),Math.hypot(FR*CELL*0.71+80+ext,(top-minH)/2+(ext?600:0))); // an edge region's sphere takes its apron in (the void floor is ~550 under the apron)
@@ -382,6 +421,12 @@ function* genRegion(ri,rj){
     if(L.length){const im=new THREE.InstancedMesh(BOULDER_G,MATROCKF,L.length);im.frustumCulled=false;cutFit(MATROCKF,BOULDER_G);
       for(let i=0;i<L.length;i++){im.setMatrixAt(i,L[i].m);c.setRGB(L[i].col[0],L[i].col[1],L[i].col[2]);im.setColorAt(i,c);}instLocal(im,L,ox,oz,q=>q.m);
       im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;reg.group.add(im);}}
+  yield;
+  // the wall (v11.271): a mesh a block geometry, near and far — the cells draw none, only register the blocks' collision (chunks.js placeWallSolids)
+  {const L=[];for(let dj=0;dj<FR;dj++)for(let di=0;di<FR;di++){for(const s of (yield* wallsGen(ci0+di,cj0+dj)))L.push(s);yield;}
+    for(let k=0;k<WALL_G.length;k++){const Lk=L.filter(q=>q.k===k);if(!Lk.length)continue;const G=WALL_G[k],im=new THREE.InstancedMesh(G,MATROCKB,Lk.length);im.frustumCulled=false;cutFit(MATROCKB,G);
+      for(let n=0;n<Lk.length;n++){im.setMatrixAt(n,Lk[n].m);c.setRGB(Lk[n].col[0],Lk[n].col[1],Lk[n].col[2]);im.setColorAt(n,c);}instLocal(im,Lk,ox,oz,q=>q.m);
+      im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;reg.group.add(im);reg.walls.push(im);}}
   yield;
   // the impostors, one instanced mesh per kind, instances grouped by cell so a cell's run can be zeroed when it loads
   const cellL=[];for(let dj=0;dj<FR;dj++)for(let di=0;di<FR;di++){cellL.push(yield* impostorsGen(ci0+di,cj0+dj));yield;}
@@ -469,10 +514,10 @@ function manageFar(budgetMs){
 }
 function farPending(){const px=player.pos.x,pz=player.pos.z,L=FR*CELL,a0=Math.max(RX0,Math.floor((px-FAR_R+HALF)/L)),a1=Math.min(RX1,Math.floor((px+FAR_R+HALF)/L)),b0=Math.max(RZ0,Math.floor((pz-FAR_R+HALF)/L)),b1=Math.min(RZ1,Math.floor((pz+FAR_R+HALF)/L));let n=(farGen?1:0)+(wmGen?1:0); // the far regions manageFar still owes within FAR_R, and its maps' window (v11.189: the boot waits for none)
   for(let rj=b0;rj<=b1;rj++)for(let ri=a0;ri<=a1;ri++){if(regions.has(ckey(ri,rj)))continue;const dx=(ri+0.5)*L-HALF-px,dz=(rj+0.5)*L-HALF-pz;if(dx*dx+dz*dz<FAR_R*FAR_R)n++;}return n;}
-function dropRegion(reg){scene.remove(reg.group);reg.geo.dispose();for(let dj=0;dj<FR;dj++)for(let di=0;di<FR;di++)rockCache.delete(ckey(reg.ci0+di,reg.cj0+dj)); // the boulders' lists go with it (v11.157); a loaded cell keeps its own in its hash
+function dropRegion(reg){scene.remove(reg.group);reg.geo.dispose();for(let dj=0;dj<FR;dj++)for(let di=0;di<FR;di++){rockCache.delete(ckey(reg.ci0+di,reg.cj0+dj));wallCache.delete(ckey(reg.ci0+di,reg.cj0+dj));} // the boulders' lists go with it (v11.157); a loaded cell keeps its own in its hash
   for(const o of reg.group.children)if(o.isInstancedMesh)o.dispose();regions.delete(ckey(reg.ri,reg.rj));farList.splice(farList.indexOf(reg),1);farBuilt--;} // the structure and card geometries are shared (FLORA's, FAR_IMP's): only the instance buffers go
 // after cullChunks, which sets the frustum
 function cullFar(){
   visibleRegions=0;
-  for(const reg of farList){const d=Math.hypot(reg.cx-camera.position.x,reg.cz-camera.position.z);const v=d<FAR+FR*CELL*0.71+reg.ext&&frustum.intersectsSphere(reg.sphere);reg.group.visible=v;if(v){visibleRegions++;for(const I of reg.imps){if(I.im.tide)I.im.position.y=TIDE;else if(I.im.reach)I.im.position.y=Math.min(TIDE,0);}}}
+  for(const reg of farList){const d=Math.hypot(reg.cx-camera.position.x,reg.cz-camera.position.z);const v=d<FAR+FR*CELL*0.71+reg.ext&&frustum.intersectsSphere(reg.sphere);reg.group.visible=v;if(v){visibleRegions++;if(reg.walls.length){const wv=d<WALL.far+FR*CELL*0.71;for(const w of reg.walls)w.visible=wv;}for(const I of reg.imps){if(I.im.tide)I.im.position.y=TIDE;else if(I.im.reach)I.im.position.y=Math.min(TIDE,0);}}}
 }

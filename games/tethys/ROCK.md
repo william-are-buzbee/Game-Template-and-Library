@@ -1,7 +1,8 @@
 # ROCK.md — the rock as kits
 
-**Status (2 Dec 2026): the plan, and its first tool.** Built: the diorama (`#dio`, src/diorama.js, v11.270). Not built: the kits. The rock in
-the game is still DESIGN.md's "The rock (v10.5; v11.19)": four forms and the ledges, one placement rule. Read DESIGN.md's Structures section
+**Status (2 Dec 2026): the plan, its first tool and its first kit.** Built: the diorama (`#dio`, src/diorama.js, v11.270); the wall
+(v11.271, below: the person's pick of the first kit, 2 Dec). Not built: the outcrops, the talus, the fan's field. The rest of the rock in the game
+is still DESIGN.md's "The rock (v10.5; v11.19)": four forms and the ledges (now only where the wall is not), one placement rule. Read DESIGN.md's Structures section
 for what exists; this file is where it is going and why.
 
 ## The problem (the person, 1–2 Dec 2026)
@@ -52,7 +53,32 @@ hidden (held there, so the cells and the far layer stream round it), and the cam
 No save, no sound, no pointer lock. The places are `DIO.places` in src/diorama.js: a centre, its height over the ground, the bearing, pitch
 and distance the camera starts at.
 
+## The wall (v11.271)
+
+The person's pick for the first kit (2 Dec 2026): the scarp's wall. A steep face is laid in blocks, block by block, the way the flows of a shield
+stand in its cliffs (far.js `wallsGen`, `wallFlow`, `WALL`; flora.js `blockGeo`, `WALL_G`; chunks.js `placeWallSolids`; physics.js `BOXP`):
+
+- **Where:** a world lattice every 3.2 m; a point is on a face where the slope is over 0.95 and the ground rises 10 m within 14 m along it (a
+  face, not a bump), under water (`WALL.top` −2). Every steep face under water on every island, by that rule alone: the scarp, the terraces'
+  risers, the rim, the hummocks' flanks. The land's cliffs keep the ledges (on the giant's the wall was 142,000 blocks in sight; open).
+- **The flows are level** across the island: a boundary every 4.6 m on average, each moved by its own hash up to ±28% of that, all drifting
+  ±2.3 m over ~500 m and swelling and pinching ±0.9 m over ~50 m (`wallFlow`). So a face's blocks line up into strata, and every face cuts the
+  same flows at the same depths.
+- **A block** is the flow the ground there is in, laid only from the lower part of its outcrop (`WALL.low` 0.72): its front where the ground meets
+  the flow's base, 0.2–1.6 m proud; its foot 0.8 m under the ground there; its top the flow's top ± 0.55 m; its back far enough into the hill that
+  the ground there is above its top. So the ground cannot cut it and nothing of it stands on air. 0.9–2.3 lattice steps wide, turned ±0.15 rad,
+  tilted ±0.06. One geometry (`blockGeo`: a box broken only inward, its front four facets round a centre pushed in, its front's top
+  corners spalled back; no back, no bottom; 10 triangles; the tread silted, `rockSilt`), its collider the box (`BOXP`).
+- **Drawn by the far layer** (a mesh a region, `MATROCKB`, only within `WALL.far` 1050 m: `cullFar`), as the boulders are; the cell registers
+  the collision (no shadow proxies), and the ledges stand aside wherever a block is (`wallNear`). On the tuff cone the wall is tuff, as the ledges were.
+
+Seen in the diorama: the scarp's headwall from its foot is stacked strata of blocks; from above, the strata run round the amphitheatre as
+layers. The first look was too regular (bricks): widths, relief, turn, tilt and the boundaries' swell were widened then; four geometries became
+one (a draw a region). What it costs: CHANGELOG v11.271.
+
 ## Open, for the person
 
-1. The first kit to make: the scarp's wall (where the strata read best today), or the fan's field of blocks.
-2. More places for the diorama, and when.
+1. The wall: whether it reads as a cliff of stacked flows, or as terraces.
+2. The land's cliffs: the wall too, or the ledges as now.
+3. The next kit: the fan's field, the outcrops, the talus.
+4. More places for the diorama, and when.

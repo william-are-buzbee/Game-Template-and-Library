@@ -13433,3 +13433,63 @@ mode was its own (choose()'s pointer lock without a click): it starts the body i
 1. Whether the diorama is the right place to judge from (its views, its light at noon), and the first kit to make: the scarp's wall or the
    fan's field (ROCK.md, Open).
 
+## v11.271 — the scarp's wall (2 Dec 2026)
+
+The person (2 Dec 2026), of the diorama: *"Yes that works"*, and the first kit: *"Go ahead with the scarp's wall."* ROCK.md's plan: the face is
+built, not scattered on — the old ledges read best because packed on a face they *"cover the sides of the walls more so it appears as though
+there is a real wall of stone"*.
+
+**The wall** (far.js `wallsGen`, `wallFlow`, `WALL`, `wallCache`; flora.js `blockGeo`, `WALL_G`, `rockSilt`, `ROCK_SILT`, `ROCK_SILT_K`,
+`ROCK_UNDER`; chunks.js `placeWallSolids`, `wallNear`, the cell's `wallK`; physics.js `BOXP`, `addRock`'s figure): a steep face laid block by
+block, the flows of a shield cut by the face.
+- A world lattice every 3.2 m (`WALL.sp`); a point is on a face where the slope is over 0.95 and the ground rises 10 m within 14 m along it; under
+  water only (`WALL.top` −2: on the giant's land cliffs the first build put 142,000 blocks in sight and ×1.7 the draws; the land keeps its ledges, open).
+- The flows are level across the island (`wallFlow`): a boundary every 4.6 m on average, each moved by its own hash up to ±28%, all drifting ±2.3 m
+  over ~500 m and swelling ±0.9 m over ~50 m. A face's blocks line up into strata; every face cuts the same flows at the same depths.
+- A block is the flow the ground is in, laid from the lower 72% of its outcrop: its front where the ground meets the flow's base, 0.2–1.6 m proud;
+  its foot 0.8 m under; its top the flow's top ± 0.55 m; its back deep enough that the ground there is above its top — the ground cannot cut it and
+  nothing stands on air. 0.9–2.3 lattice steps wide, turned ±0.15 rad, tilted ±0.06.
+- One geometry (`blockGeo`: a box broken only inward, its front four facets round a centre pushed in, its front's top corners spalled back, no
+  back or bottom, 10 triangles; the tread silted and the underside shaded, `rockSilt`); its collider the box (`BOXP`: `addRock` takes a figure's
+  planes now, the dodecahedron's by default).
+- Drawn by the far layer as the boulders are (a mesh a region, `MATROCKB`), and only where a region's nearest edge is within `WALL.far` 1050 m
+  (`cullFar`, `reg.walls`); the cell registers the blocks' collision (no shadow proxies: a block's shadow falls on its own face), and the ledges
+  stand aside wherever a block is (`wallNear`). On the tuff cone the wall is tuff, as the ledges were.
+
+**Tuned after the first look** (the diorama, the scarp): too regular — bricks — so the widths (0.9–2.3 from 1.15–1.5 steps), the relief (0.2–1.6 m
+from 0.35), the turn, the tilt and the boundaries' swell were widened; four geometries became one (a draw a region; the blocks' own width, turn
+and tilt give the variety).
+
+**Caught on the way** (by the diorama's rock switch, r: the rock on and off looked the same): a comment put after the region's literal in
+`genRegion` swallowed the rest of its line — `reg.group.position.set(ox,0,oz)` — and every far region's rock (boulders, structures, the wall)
+was drawn a region's width off. CLAUDE.md's "a `//` mid-line swallows the rest of the line"; test/lint.js did not catch it (the swallowed
+statement followed a closing parenthesis in the comment's prose). Fixed before anything was measured again.
+
+**Seen** (headless Chromium, `#dio=scarp`, four views): the headwall from its foot is stacked strata of blocks, a wall of stone; from above the
+strata run round the amphitheatre as layers; close, the blocks' broken fronts and silted treads.
+
+**Tests:** test/physics.js — every vertex of the block inside its box, the box's faces reached. test/player.js — its hingeshell's open water
+"40 m off" the den: on the 40 m ring every spot was now against the wall on the rim's faces or in the lagoon's shelter, and its fallback (40 m
+east, unchecked) was itself a den; it searches 40–100 m and falls back to the open water it found already. The full suite, types, lint.
+
+**What it cost** (`node test/perf.js --ref` the diorama's commit; test/gpu.js exact, `gpu.json` updated):
+
+| place | draws | instances | triangles |
+|---|---|---|---|
+| forest | 280 → 283 | 24.5k → 41.1k | ×1.06 |
+| atoll | 289 → 289 | ×1.00 | ×1.00 |
+| open | 41 → 41 | ×1.00 | ×1.00 |
+| coast | 182 → 177 | ×1.03 | ×1.00 |
+| wood (the giant, land) | 60 → 60 | ×1.00 | ×1.00 |
+| shore | 307 → 300 | 28.4k → 49.4k | ×1.08 |
+| canopy | 270 → 342 | 27.5k → 49.8k | ×1.10 |
+
+The canopy's ×1.27 draws are not the wall's own: with its meshes hidden the place still draws 336 — the plants placed round the new colliders
+(clearOf) and the animals among them moved, and two more kinds are in sight there (32 programs against 30). The boot 1057 → 1137 draws, 31.4 →
+33.1 MB to buffers; nothing compiled at first sight. A cell's generation (test/bench_creatures.js, the first build, four geometries): ×0.95–1.09.
+
+**Unseen, ask in this order:**
+1. The wall: whether it reads as a cliff of stacked flows or as terraces, from the diorama (`#dio=scarp`) and in play at the scarp.
+2. The land's cliffs: the wall too (its cost is the question), or the ledges as now.
+3. The next kit: the fan's field, the outcrops, the talus.
+

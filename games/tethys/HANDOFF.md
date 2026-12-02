@@ -4,6 +4,10 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.271 (2 Dec 2026): the scarp's wall** (far.js `wallsGen`, `wallFlow`; flora.js `blockGeo`; chunks.js `placeWallSolids`; physics.js `BOXP`;
+ROCK.md "The wall"). The person's first kit: every steep face under water laid block by block in level strata, the flows cut by the face; the
+ground cannot cut a block, the ledges stand aside where the wall is. **Ask:** cliff or terraces (`#dio=scarp`); the land's cliffs; the next kit.
+
 **v11.270 (2 Dec 2026): the rock diorama** (src/diorama.js, `#dio`; ROCK.md). The person: reshaping rocks one at a time "in a vacuum" looks
 odd "15 different ways"; the rock goes to generated kits placed by the geology (ROCK.md), judged first here. `#dio=scarp|fan|edge`: the game
 at the place with an orbit camera, r the rock on and off. The game's rock is unchanged. **Ask:** the diorama's views, and the first kit.
@@ -21,10 +25,6 @@ the same, each with its mirror twin (the person: yes). Bundles stay as the shift
 CREATOR.md Twenty-first round). Beside the coats: each colour slot painted by a pigment its clade can make or eat — melanin, carotenoid, ommochrome
 (ringmouths), its blood, structure, pale; a ringmouth's shell by the water's minerals — on a pad of the pigment's ramp and richness; or, free, any
 colour (cosmetic, unmarked). **Ask:** whether the pigments give enough room, and whether the free switch should say more than its rainbow.
-
-**v11.266 (1 Dec 2026): the stat sheet** (creator.js `crtStatRows`, `crtBars`; shell.html `#crt-stats`; test/creator.js; CREATOR.md Twenty-first round).
-The creator's bars as a card in the upper right, each labelled — speed, the two turns, acceleration, mass, length — its number on hover; none under the
-name. **Next:** v11.267, colour by pigment and a free switch. **Ask:** whether the card says enough, or too much.
 
 ## Open
 

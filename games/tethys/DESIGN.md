@@ -1520,6 +1520,7 @@ with the one basalt palette `ROCKT` and `MATROCK`):
 | **stack** | struck v11.95 with the pit and its seven cairns (the person: a holdover) | — | — |
 | **mound** (v11.98, DEEP §3) | the heap kit (`HEAP_B`) in the deep reef former's pale rubble | `mound` 6–14, `per` 2, h −900..−200 on old (`young` ≤ 0.2), sharply convex (`rel` ≥ 0.85) hard ground, `oxy` ≥ 0.35 | the deep gardens' own rubble on the drowned summits; since v11.107 the reefs' spur crests (38.5 km² in the old square) |
 | **ledge** | three flat lumps in a row (`ledgeGeo`) | `ledge`, `per` 0: `placeCliffs` lays them along the contour on steep faces | strata on a cliff |
+| **wall** (v11.271; ROCK.md "The wall") | one block a lattice point (`blockGeo`, `WALL_G`; collider `BOXP`), in level flows (`wallFlow`) | far.js `wallsGen` (no FLORA entry): every steep face under water (slope ≥ 0.95, rising 10 m within 14 m), the ledges standing aside (`wallNear`) | the flows a shield is built of, cut by the face |
 
 The blocks are per-cell flora; heaps, sheets and stacks are structures (`big:true`: placed once for the whole world by
 `bigsFor`, drawn by the far layer with `MATROCKB`, collision registered by the cell). **The placement rule** (`chunks.js`
