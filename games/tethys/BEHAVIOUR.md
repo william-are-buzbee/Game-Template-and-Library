@@ -84,7 +84,9 @@ What the hours do (`awakeOf` → `c.awake`, read at each scan):
   person found the ortho "frozen" — 0.03 m/s, 0.1 m and 5° in a minute, ~45% of every game day): it drifts round its spot on periods of 37 and 53 s
   and bobs on 9 s (`HOVER.drift` 0.3 of its length, at least 1.5 m; `HOVER.bob` 0.08, at least 0.4 m), faces the way it drifts — into the current
   where it holds against one — and every 20–40 s (`HOVER.every`) shifts its spot 0.8–2 body lengths (at least 3 m, `HOVER.step`) within its home
-  range, at no more than `HOVER.go` (0.1) of its speed: the ortho at noon 0.47 m/s, 12 m net and 287° in a minute, never still;
+  range, at no more than `HOVER.go` (0.1) of its speed over the ground — against the current it works at up to its cruise (v11.269: to v11.268 the 0.1
+  was its effort against the current too, and a needle, 0.65 m/s of it, slipped downstream off its spot all its rest in a 0.7 m/s current): the ortho at
+  noon 0.47 m/s, 12 m net and 287° in a minute, never still;
   *slow* — cruising on at `REST.slow` (0.45) of its cruise. One lying on the floor holds against the current, as one sitting does. A resting hunter takes
   only an easy meal that comes within `REST.see` of its detect (the moray bites the hand put in its hole); a resting grazer still flees.
 - **The schools** settle out of their hours: their marks 0.8–2.5 m over the floor within 12 m of home, the members at `REST.school` (0.45) of their speed.

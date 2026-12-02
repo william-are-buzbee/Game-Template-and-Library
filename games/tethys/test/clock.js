@@ -16,7 +16,6 @@ fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
 process.env.PICK='0';
 require('./stub.js');require(tmp);fs.unlinkSync(tmp);
 const X=global.__ck;let fails=0;const AT=[900,0];X.at(AT[0],AT[1]); // the open water east of the start, its floor ~140 m down (the start's own cells are the lagoon's 22 m)
-Math.random=X.mulberry(31);
 function check(ok,msg){if(!ok){fails++;console.error('  FAIL '+msg);}else console.log('  ok   '+msg);}
 const dt=1/60,P=X.player,ch=X.chunkIJ(X.cellOf(AT[0]),X.cellOf(AT[1]));
 function frames(n,each){for(let i=0;i<n;i++){X.setT(X.t+dt);X.updateSchools(dt);X.updateCreatures(dt);if(each&&each(i))return i;}return -1;}
@@ -24,7 +23,8 @@ function clearAll(){for(const c of X.creatures.slice())X.removeCreature(c);X.sch
 function fish(kind,p){const it=X.makeSchool(ch,kind,p,1,Math.random,{ent:-1});while(!it.next().done);const s=X.schools[X.schools.length-1];s.scanT=1e9;s.t=1e9;s.target.copy(p);const c=s.members[0];c.pos.copy(p);c.home.copy(p);return c;} // a school of one held at p, blind to threats: prey that stays where it is put
 function put(kind,pos,hunger){const c=X.spawn(ch,kind,pos,Math.random,{ent:-1});c.hunger=hunger;c.cool=0;c.scanT=0;c.home.copy(pos);return c;}
 const face=(x,z)=>{const dx=x-P.pos.x,dz=z-P.pos.z,b=Math.atan2(-dx,-dz);P.yaw=P.byaw=b;P.pitch=P.bpitch=0;X.faceQ(P);}; // the player's body toward (x, z) (player.js faceQ: forward −sin byaw, −cos byaw)
-X.choose(1);P.dead=false;P.pos.set(AT[0],-60,AT[1]);
+X.choose(1);Math.random=X.mulberry(+(process.env.SEED||31));P.dead=false; // the bodies' builds, restarted after the start (whose sound drew from Math.random); SEED=n another build of every body put here (v11.269: 31–40 all pass)
+P.pos.set(AT[0],-60,AT[1]);
 // a place in deep enough water among the loaded cells, its floor well under the bodies put on it
 let S=null;for(let r=0;r<160&&!S;r+=20)for(let a=0;a<12&&!S;a++){const x=AT[0]+Math.cos(a*0.52)*r,z=AT[1]+Math.sin(a*0.52)*r,h=X.groundAt(x,z);if(h<-90&&X.groundAt(x+40,z)<-80&&X.groundAt(x-40,z)<-80&&X.groundAt(x,z+40)<-80&&X.groundAt(x,z-40)<-80)S={x,z,h};}
 check(!!S,'a place in open water for the hunts ('+(S?S.x.toFixed(0)+', '+S.z.toFixed(0)+', floor '+S.h.toFixed(0):'none')+')');
@@ -54,8 +54,10 @@ if(S){clearAll();X.setClock(noon);P.pos.set(S.x+150,Y,S.z);hold();
   const thr=X.huntAt(e);check(Math.abs(thr-(X.ECO.hungry+X.REST.k*(1-e.awake)))<1e-9&&thr>0.7,'resting, it hunts only past hunger '+thr.toFixed(2)+' (awake '+e.awake.toFixed(2)+')');
   const far=fish('darter',X.V3(e.pos.x+12,e.pos.y+1,e.pos.z));e.hunger=0.6;e.scanT=0;frames(30);
   check(e.state==='rest','hungry but under that, it lets a darter 12 m off go by');
-  const near=fish('darter',X.V3(e.pos.x+3,e.pos.y+0.5,e.pos.z));e.scanT=0;const tk=frames(30,()=>e.state==='chase'&&e.target===near); // v11.230.1: within the half-second, not at its end — by then a run's chase may have struck already
-  check(tk>=0,'and takes one that comes within '+(D.eel.detect*X.REST.see).toFixed(1)+' m ('+(tk>=0?'in '+(tk/60).toFixed(2)+' s':e.state)+')');
+  const rr=D.eel.detect*X.REST.see*e.therm,near=fish('darter',X.V3(e.pos.x+rr*0.6,e.pos.y+0.5,e.pos.z));e.scanT=0;const tk=frames(30,()=>e.state==='chase'&&e.target===near); // v11.230.1: within the half-second, not at its end — by then a run's chase may have struck already
+  // v11.269: its reach as it is — detect × REST.see × its warmth (findPrey; −131 m is cold for a slowblood, THERM) — and the darter well inside it. To v11.268
+  // it was put 3 m off, inside the 3.5 m a cold eel has by half a metre: one whose start drifted it away was out of reach at the next look (SEED=34, 38)
+  check(tk>=0,'and takes one that comes within its reach at rest, '+rr.toFixed(1)+' m cold ('+(D.eel.detect*X.REST.see).toFixed(1)+' warm): one '+(rr*0.6).toFixed(1)+' m off ('+(tk>=0?'in '+(tk/60).toFixed(2)+' s':e.state)+')');
   clearAll();const e2=put('eel',X.V3(S.x,S.h+6,S.z),0.2);frames(60*3);const dd=fish('darter',X.V3(S.x+10,S.h+6,S.z));e2.hunger=0.95;e2.scanT=0;frames(30);
   check(e2.state==='chase'&&e2.target===dd,'starving, it gets up at noon and hunts a darter 10 m off ('+e2.state+')');
   clearAll();const e3=put('eel',X.V3(S.x,S.h+6,S.z),0.2);frames(60*3);X.setClock(mid);frames(60*1.5);
@@ -70,14 +72,14 @@ if(S){clearAll();X.setClock(noon);P.pos.set(S.x+150,Y,S.z);hold();
 // to nothing — the ortho at noon 0.03 m/s, 0.1 m and 5° in a minute — and the person found it frozen ----
 console.log('the hover');
 if(S){const hov=(kind,h,when,minPath)=>{clearAll();X.setClock(h);const at=()=>{P.pos.set(S.x+120,Y,S.z);hold();};at();const c=put(kind,X.V3(S.x,Y,S.z),0.2),d=D[kind];
-    const r=frames(60*20,()=>{at();return c.state==='rest';});const w0=c.wander.clone(),q=c.pos.clone(),qq=c.g.quaternion.clone();let path=0,run=0,still=0,turn=0,far=0,out=0;
+    const r=frames(60*20,()=>{at();return c.state==='rest';});const w0=c.wander.clone(),q=c.pos.clone(),qq=c.g.quaternion.clone();let path=0,run=0,still=0,turn=0,far=0,out=0,moved=0;
     frames(60*60,()=>{at();const m=c.pos.distanceTo(q);path+=m;q.copy(c.pos);run=m<0.05/60?run+1:0;still=Math.max(still,run);const g=c.g.quaternion,k=Math.abs(qq.x*g.x+qq.y*g.y+qq.z*g.z+qq.w*g.w);turn+=2*Math.acos(Math.min(1,k));qq.copy(g);
-      far=Math.max(far,Math.hypot(c.pos.x-c.home.x,c.pos.z-c.home.z));if(c.state!=='rest')out++;});
+      far=Math.max(far,Math.hypot(c.pos.x-c.home.x,c.pos.z-c.home.z));if(c.state!=='rest')out++;moved=Math.max(moved,c.wander.distanceTo(w0));});
     check(r>=0&&out===0,'a '+kind+' '+when+' rests in the water and stays at rest for the minute ('+c.state+')');
     check(path>=minPath&&still<60&&turn>Math.PI/2,'and keeps station, never still: '+path.toFixed(1)+' m in a minute, still '+(still/60).toFixed(2)+' s at the most, turned '+(turn*57.3).toFixed(0)+'°');
-    const A=Math.max(X.HOVER.drift[1],X.HOVER.drift[0]*d.size); // a shift is a step from where the body is, which drifts up to A off its spot
-    check(c.wander.distanceTo(w0)>=X.HOVER.step[2]-A&&far<=(d.home||30)+A+2,'its spot shifting within its home range ('+c.wander.distanceTo(w0).toFixed(1)+' m from where it began, '+far.toFixed(0)+' m from home at the most)');};
-  hov('ortho',noon,'at noon',15);hov('needle',mid,'at midnight',8);}
+    const A=Math.max(X.HOVER.drift[1],X.HOVER.drift[0]*d.size); // a shift is a step from where the body is, which drifts up to A off its spot; v11.269: the farthest it went, not where it ended (a second shift may step back toward the first spot: SEED=32 ended 0.8 m off)
+    check(moved>=X.HOVER.step[2]-A&&far<=(d.home||30)+A+2,'its spot shifting within its home range ('+moved.toFixed(1)+' m from where it began at the most, '+far.toFixed(0)+' m from home at the most)');};
+  hov('ortho',noon,'at noon',15);hov('needle',mid,'at midnight',15);} // v11.269: the needle's 8 m was what it made swept off its spot by the current there (0.7 m/s against its 0.65; HOVER): holding it, 20–23
 
 // ---- 3. the risk, and the player as any body ----
 console.log('the risk');
