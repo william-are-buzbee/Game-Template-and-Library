@@ -4,6 +4,12 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.276 (3 Dec 2026): what goes to main — the wall's flows parked** (far.js `WALL.flows`; ROCK.md "Parked"). The person kept the terraces'
+shape and plates, the contact blend, the volume lab and every fix, and took out the big blocks: the flows and their columns are not laid (the code
+kept, for a generation that makes a believable underwater face). One pull request holds v11.271–v11.276. Cost against main: instances ×1.4–1.5 on
+the north shore (the plates), the forest's frame ×1.32 under software WebGL. **Ask:** the scarp and the opening area as they are; the plates' cost
+at a `tp()`. The rock's next work is another chat's.
+
 **v11.275 (3 Dec 2026): the volume, an experiment** (src/diorama.js `VOL`, key v; ROCK.md "The volume"). The diorama only: the ground and the
 rock over the cell under the place as one signed distance field, joined by a smooth min, meshed by surface nets at 1 m — no contact line. The
 scarp's strata read well, the fan's blocks turn to mounds, the terrace's plates melt in; ×4–8 the triangles, ~1 s a cell. **Ask:** one surface or
@@ -22,15 +28,7 @@ same rule world-wide is planned. **Ask:** the band (`#dio=terrace`), the apron a
 
 **v11.272 (2 Dec 2026): the terraces' risers and the column bands** (far.js `WALL.pond`, `rocksGen` `rd`; flora.js `hexColumnGeo`,
 `BOULDER_R`, `rockWear`; ROCK.md "The wall's kinds"). A drowned shoreline's riser (its rows and lip struck in v11.273), a boulder beach of round blocks at
-its foot, the reds' crust on its blocks; a ponded flow's outcrop: a row of columns before the strata. **Ask:** how often the columns.
-
-**v11.271 (2 Dec 2026): the scarp's wall** (far.js `wallsGen`, `wallFlow`; flora.js `blockGeo`; chunks.js `placeWallSolids`; physics.js `BOXP`;
-ROCK.md "The wall"). The person's first kit: every steep face under water laid block by block in level strata, the flows cut by the face; the
-ground cannot cut a block, the ledges stand aside where the wall is. **Ask:** cliff or terraces (`#dio=scarp`); the land's cliffs; the next kit.
-
-**v11.270 (2 Dec 2026): the rock diorama** (src/diorama.js, `#dio`; ROCK.md). The person: reshaping rocks one at a time "in a vacuum" looks
-odd "15 different ways"; the rock goes to generated kits placed by the geology (ROCK.md), judged first here. `#dio=scarp|fan|edge`: the game
-at the place with an orbit camera, r the rock on and off. The game's rock is unchanged. **Ask:** the diorama's views, and the first kit.
+its foot, the reds' crust on its blocks; a ponded flow's outcrop: a row of columns before the strata (the columns parked with the flows, v11.276).
 
 ## Open
 

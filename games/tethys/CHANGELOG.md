@@ -13743,3 +13743,44 @@ and through what sank), the far layer meeting it at the loaded line, and a rock 
 2. The fan (`#dio=fan`, v): half-buried mounds against the angular field; which way the person wants the debris.
 3. The terrace (`#dio=terrace`, v): the plates melted in — whether the blend should stop short of the thin plates.
 4. Worth taking further (an adaptive mesh near the player), or the contact blend alone.
+
+## v11.276 — what goes to main: the wall's flows parked (3 Dec 2026)
+
+The person (3 Dec 2026), of the stack v11.271–v11.275: *"I don't exactly want to merge the changes as I don't feel quite comfortable putting the
+new blocky and plate rocks onto main. I enjoy the changes and progress (volume and blending are good directions to keep going in, not just
+volume)"*; and then, choosing what goes: the terraces' new shape, *"and don't mind the flat rocks ... it is arguably more believable than what we
+had before and doesn't look worse"*; every fix; *"I mostly want the big blocky rocks taken out"* — *"we also learned that huge blocky rocks CAN
+work, but we have to be sure that our generation makes believable looking underwater areas."* The rock's next work is another chat's.
+
+**The wall's flows parked** (far.js `WALL.flows`, false): `wallsGen` lays only the terraces' risers' plates (v11.273); the flows' blocks on the
+scarp and every steep face under water (v11.271) and the ponded flows' columns (v11.272) are not laid, and the ledges stand there again as before
+v11.271. The code stays for the work that picks it up (ROCK.md "Parked"). In the 361 cells round ours: v11.275's 24,870 wall pieces → 14,802
+(the plates alone).
+
+**One pull request to main** holds v11.271–v11.276 (the merge of v11.275's branch onto v11.274's, the two diorama keys b and v side by side), so
+nothing the person does not want reaches main on the way; #254, #255, #256, #258 and #259 closed for it.
+
+**Tests:** test/glow.js — the noon check holds the carcass 6 m down: the nearest creature to the flank's site lay in the shallows by chance of the
+world, and with the blocks gone it is 137 m down, where noon is dark enough to show its glow (bactSee, rightly).
+
+**What it cost** — against main (v11.270), all of v11.271–v11.276 together (test/perf.js; `gpu.json` updated):
+
+| place | instances | triangles | draws | the GPU's time (proxy) |
+|---|---|---|---|---|
+| forest | 24,525 → 34,301 **×1.40** | ×1.07 | 280 → 289 | 1,963 → 2,585 ms **×1.32** |
+| shore | 28,377 → 42,021 **×1.48** | **×1.13** | 307 → 292 | ×0.97 |
+| canopy | 27,515 → 42,202 **×1.53** | **×1.13** | 270 → 350 **×1.30** (uniforms ×1.16) | ×0.99 |
+| atoll, coast | ×1.00 | ×1.00–1.01 | ×0.98–1.02 | |
+
+The instances are the terraces' plates (14,802 in the 361 cells round ours, where main has none) and the round talus at their feet (5,447, in
+place of as many dodecahedra). Under software WebGL the rock's own draws are ×1.9–2.3 of main's (the plates, and v11.274's blend); the whole
+frame ×1.32 at the forest, ×0.97–0.99 at the shore and the canopy. The CPU's side of drawing ×0.69–1.11 (the machine). The world's load ×1.02,
+sample() ×0.99–1.03 (`terrRise`). The boot: 31.4 → 33.7 MB to textures (the blend's ground map), 31.4 → 32.7 MB to buffers, 46 programs.
+Nothing compiled at first sight.
+
+Also: the full suite, types, lint; test/sound.js --check.
+
+**Unseen, ask in this order:**
+1. The scarp and the opening area with the flows gone: the ledges as before, the boulders, the blend at their feet (`#dio=scarp`, `#dio=fan`).
+2. The terraces' plates in play, and their cost at a `tp()` on the north shore (the canopy, the shore): the instances ×1.5 there.
+3. The volume (v) at the scarp without the strata: plainer than v11.275's shots.
