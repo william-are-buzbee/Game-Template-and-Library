@@ -227,7 +227,7 @@ body.creator #title{opacity:0!important}
 <div id="fade" class="layer"></div>
 <canvas id="spark" class="layer"></canvas>
 <div id="stats"></div>
-<script>window.TETHYS_BUILD={v:"v11.269",wh:"9c6a38712dc79f84"};</script>
+<script>window.TETHYS_BUILD={v:"v11.278",wh:"c929295e49a8674c"};</script>
 <script>
 // loader.js — the page's loader, in tethys.html only, outside the game's bundle and before it: three.js and the world cache fetched side by side, then the
 // game. Since v11.215 (three.js-ready) three.js is loaded as a module — every release after r160 is only that — with import(); its exports are copied onto
@@ -12375,18 +12375,23 @@ const AU_DIRS=(function(){const d=[[0,1,0],[0,-1,0],[1,0,0],[-1,0,0],[0,0,1],[0,
   d.push([s*s,s,s*s],[-s*s,s,s*s],[s*s,s,-s*s],[-s*s,s,-s*s],[c,-n,0],[-c,-n,0]);return d.map(v=>{const l=Math.hypot(v[0],v[1],v[2]);return [v[0]/l,v[1]/l,v[2]/l];});})();
 const AU={on:false,hit:new Float32Array(12),hitK:new Uint8Array(12),ems:[],voices:[],bodies:[],taps:[],t:0,pt:0,ph:0,jetT:0,rk:0,fl:0,lastH:0,wr:0,occI:0,boil:0.7,bench:false}; // boil and bench in the literal (v11.249): the bench's snapshot (bench.js bnGraph) puts back only the keys that were there
 function auP(p,v,tau){if(p&&isFinite(v))p.setTargetAtTime(v,actx.currentTime,tau||0.08);} // every parameter goes through here: NaN never reaches the graph
+// auRng(tag) (v11.269): a buffer's own stream — seeded by its kind and its place in the order the buffers are made — not Math.random's. A buffer drawn from Math.random came out
+// different whenever the load before it drew more or fewer numbers: a change to the world's rock moved test/sound.js's crackle past its tolerance
+// (its decay 10 → 5, its loudness a decibel) with no sound changed. The same recipes; their noise no longer depends on what loaded first
+const AU_RN={n:0};
+function auRng(tag){AU_RN.n++;return mulberry((hashStr(tag)^Math.imul(AU_RN.n,0x9e3779b9))>>>0);}
 function auNoise(sec,kind){ // one looped buffer per kind: white, brown (the old bed's recipe), crackle (sparse spikes with a two-cycle ring; kind is the rate a second)
-  const sr=actx.sampleRate,n=Math.floor(sec*sr),b=actx.createBuffer(1,n,sr),d=b.getChannelData(0);
-  if(kind==='white'){for(let i=0;i<n;i++)d[i]=Math.random()*2-1;}
-  else if(kind==='brown'){let last=0;for(let i=0;i<n;i++){const w=Math.random()*2-1;last=(last+0.02*w)/1.02;d[i]=last*3.5;}}
-  else if(kind==='pink'){let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;for(let i=0;i<n;i++){const w=Math.random()*2-1;b0=0.99886*b0+w*0.0555179;b1=0.99332*b1+w*0.0750759;b2=0.96900*b2+w*0.1538520;b3=0.86650*b3+w*0.3104856;b4=0.55000*b4+w*0.5329522;b5=-0.7616*b5-w*0.0168980;d[i]=(b0+b1+b2+b3+b4+b5+b6+w*0.5362)*0.11;b6=w*0.115926;}} // Kellet's pink: −3 dB/oct, water's own colour
-  else{let i=0;while(i<n){i+=Math.floor(-Math.log(1-Math.random())*sr/kind)+1;if(i>=n)break;const a=(Math.random()*2-1)*(0.25+0.75*Math.random()*Math.random()),len=4+Math.floor(Math.random()*8);
+  const sr=actx.sampleRate,n=Math.floor(sec*sr),b=actx.createBuffer(1,n,sr),d=b.getChannelData(0),R=auRng('noise:'+kind);
+  if(kind==='white'){for(let i=0;i<n;i++)d[i]=R()*2-1;}
+  else if(kind==='brown'){let last=0;for(let i=0;i<n;i++){const w=R()*2-1;last=(last+0.02*w)/1.02;d[i]=last*3.5;}}
+  else if(kind==='pink'){let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;for(let i=0;i<n;i++){const w=R()*2-1;b0=0.99886*b0+w*0.0555179;b1=0.99332*b1+w*0.0750759;b2=0.96900*b2+w*0.1538520;b3=0.86650*b3+w*0.3104856;b4=0.55000*b4+w*0.5329522;b5=-0.7616*b5-w*0.0168980;d[i]=(b0+b1+b2+b3+b4+b5+b6+w*0.5362)*0.11;b6=w*0.115926;}} // Kellet's pink: −3 dB/oct, water's own colour
+  else{let i=0;while(i<n){i+=Math.floor(-Math.log(1-R())*sr/kind)+1;if(i>=n)break;const a=(R()*2-1)*(0.25+0.75*R()*R()),len=4+Math.floor(R()*8);
     for(let k=0;k<len&&i+k<n;k++)d[i+k]+=a*Math.exp(-k*0.45)*Math.cos(k*1.9);}}
   return b;}
 function auIR(sec,tau,c0,c1,pre){ // an impulse response: stereo noise decaying over tau, lowpassed harder as it goes (c0 → c1 Hz: the water's tail is dull), pre s of silence first; unit energy, so a wet gain means what it says
-  const sr=actx.sampleRate,n=Math.floor(sec*sr),b=actx.createBuffer(2,n,sr),p0=Math.floor(pre*sr);
+  const sr=actx.sampleRate,n=Math.floor(sec*sr),b=actx.createBuffer(2,n,sr),p0=Math.floor(pre*sr),R=auRng('ir'); // v11.269: its own stream (auRng)
   for(let c=0;c<2;c++){const d=b.getChannelData(c);let y=0,e=0;
-    for(let i=p0;i<n;i++){const tt=(i-p0)/sr,a=Math.exp(-TAU*lerp(c0,c1,tt/sec)/sr);y=a*y+(1-a)*(Math.random()*2-1);d[i]=y*Math.exp(-tt/tau);e+=d[i]*d[i];}
+    for(let i=p0;i<n;i++){const tt=(i-p0)/sr,a=Math.exp(-TAU*lerp(c0,c1,tt/sec)/sr);y=a*y+(1-a)*(R()*2-1);d[i]=y*Math.exp(-tt/tau);e+=d[i]*d[i];}
     const g=1/Math.sqrt(e||1);for(let i=0;i<n;i++)d[i]*=g;}
   return b;}
 function auSrc(buf){const s=actx.createBufferSource();s.buffer=buf;s.loop=true;s.start(0,Math.random()*Math.max(0,buf.duration-0.5));return s;} // a loop started somewhere in the buffer: two voices from one buffer don't march in step
@@ -12907,7 +12912,7 @@ function growUp(c){const ch=c.chunk,a=spawn(ch,c.kind,c.pos,SIMR,{ent:c.ent,seed
 // ---------- steering ----------
 const TURN_MIN=0.35; // the least share of its turn rate a slow body keeps (the veil at a fifth of its speed turns at 0.41 rad/s; its hand number was 0.35)
 const ACC_REF=2; // 1/s: the accel the behaviours' urgencies were tuned at (the roster's median derived accel; v11.71) — seek's rate is the behaviour's urgency × the body's accel over this, so the abyssal (0.8) answers at 0.4 of what the needle (3.6) does at 1.8
-function seek(c,target,speed,dt,accel,fight){const k=slowOf(c);speed*=k;accel*=(c.def.accel||ACC_REF)/ACC_REF;T1.copy(target).sub(c.pos);const L=T1.length();if(L<0.001)return;T1.multiplyScalar(speed/L);curComp(c,T1,fight===undefined?speed:Math.max(speed,fight*k));c.vel.lerp(T1,1-Math.exp(-accel*dt));} // fight (v11.269, m/s): the speed it may work at against the current when that is more than the way it goes (the hover's: HOVER)
+function seek(c,target,speed,dt,accel,fight){const k=slowOf(c);speed*=k;accel*=(c.def.accel||ACC_REF)/ACC_REF;T1.copy(target).sub(c.pos);const L=T1.length();if(L<0.001)return;T1.multiplyScalar(speed/L);curComp(c,T1,fight===undefined?speed:Math.max(speed,fight*k));c.vel.lerp(T1,1-Math.exp(-accel*dt));} // fight (v11.278, m/s): the speed it may work at against the current when that is more than the way it goes (the hover's: HOVER)
 // the chase's steering (v11.92, COMBAT.md §10.3): a swimmer turns, it does not flip — its heading (the velocity's, or the body's when still) comes round toward
 // the way it wants at its turn rate (rad/s, derive's; × turnK in the committed lunge), so its turning radius is its speed over that rate (the ridge 7.7 m at
 // 9.5 m/s) and an overshoot is a circle back, nose first. seek's lerp let a hunter reverse in place and wobble on a prey beside its own trunk (the orbit)
@@ -13179,7 +13184,7 @@ const HOVER={drift:[0.3,1.5,37,53], // the drift's reach (× its length, at leas
   every:[20,40], // s between shifts of its spot
   step:[0.8,2,3], // a shift in body lengths, and at least m
   go:0.1}; // the share of its speed it hovers at, at most (the ortho 0.9 m/s, the arrow 0.6) — over the ground: against the current it works at up to its cruise
-// (v11.269; to v11.268 the hover's 0.1 was its effort against the current too, so a needle, 0.65 m/s of it, slipped off its spot in a 0.7 m/s current all its rest)
+// (v11.278; to v11.277 the hover's 0.1 was its effort against the current too, so a needle, 0.65 m/s of it, slipped off its spot in a 0.7 m/s current all its rest)
 const HOVER_P=V3();
 function hoverShift(c){const d=c.def,p=c.wander,R=d.home||30,hx=c.pos.x-c.home.x,hz=c.pos.z-c.home.z,h0=Math.sqrt(hx*hx+hz*hz);c.wanderT=srnd(HOVER.every[0],HOVER.every[1]);
   for(let k=0;k<6;k++){const a=SIMR()*TAU,r=Math.max(HOVER.step[2],srnd(HOVER.step[0],HOVER.step[1])*d.size),x=worldX(c.pos.x+Math.cos(a)*r,30),z=worldZ(c.pos.z+Math.sin(a)*r,30),fh=groundAt(x,z);
@@ -13190,7 +13195,7 @@ function restStep(c,dt){const d=c.def,m=d.rest,p=c.wander;
   if(m==='slow'){c.wanderT-=dt;if(c.wanderT<=0||c.pos.distanceTo(p)<3)setWander(c);seek(c,p,d.speed*(d.cruiseF||0.45)*REST.slow,dt,0.6);return;}
   if(m==='hover'){c.wanderT-=dt;if(c.wanderT<=0)hoverShift(c);const L=d.size,A=Math.max(HOVER.drift[1],HOVER.drift[0]*L),B=Math.max(HOVER.bob[1],HOVER.bob[0]*L),ph=c.t0,q=HOVER_P;
     q.set(p.x+A*Math.sin(TAU*t/HOVER.drift[2]+ph),p.y+B*Math.sin(TAU*t/HOVER.bob[2]+ph*2.3),p.z+A*Math.cos(TAU*t/HOVER.drift[3]+ph*1.7));c.sink=1;
-    seek(c,q,Math.min(d.speed*HOVER.go,0.3+c.pos.distanceTo(q)*0.5),dt,1.2,d.speed*(d.cruiseF||0.45));return;} // v11.269: against the current at up to its cruise (HOVER)
+    seek(c,q,Math.min(d.speed*HOVER.go,0.3+c.pos.distanceTo(q)*0.5),dt,1.2,d.speed*(d.cruiseF||0.45));return;} // v11.278: against the current at up to its cruise (HOVER)
   const dx=p.x-c.pos.x,dz=p.z-c.pos.z,far=Math.sqrt(dx*dx+dz*dz);
   if(far>REST.arrive){c.sink=1;seek(c,p,Math.min(d.speed*REST.go,0.4+far*0.5),dt,1.2);return;}
   c.sink=m==='bury'?REST.bury:1;const k=Math.min(1,2*dt);c.vel.x-=c.vel.x*k;c.vel.z-=c.vel.z*k;c.vel.y+=((p.y-c.pos.y)*0.8-c.vel.y)*k;}
@@ -21195,7 +21200,7 @@ function warmPrep(){const g=new THREE.Group(),g2=new THREE.Group(),geo=new THREE
   for(const m of [MAT,MATROCK,MATROCKF,MATROCKB,MATSHELL,MATFAR,MATTRF,GLOW,...flora,...pulled]){const ig=geo.clone();if(pulled.has(m))ig.deleteAttribute('color');ig.setAttribute('aVar',new THREE.InstancedBufferAttribute(new Float32Array(1),1));ig.setAttribute('aDip',new THREE.InstancedBufferAttribute(new Float32Array(1),1));ig.setAttribute('aCur',new THREE.InstancedBufferAttribute(new Float32Array(2),2));ig.setAttribute('aTide',new THREE.InstancedBufferAttribute(new Float32Array(2),2));const im=new THREE.InstancedMesh(ig,m,1);im.setColorAt(0,c);g.add(im);}
   g2.add(new THREE.Mesh(geo,oneP(new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide}))),new THREE.Points(geo,new THREE.PointsMaterial({transparent:true,depthWrite:false}))); // v11.187: the splash's ring and drops (player.js), made at the first breach
   g.position.set(0,-1e5,0);g2.position.set(0,-1e5,0);let est=0;scene.traverse(o=>{if(o.material&&!Array.isArray(o.material))est++;}); // the scene's own objects, a guess at the steps the rest will take (most share programs already made)
-  return {g:g,items:g.children.concat(g2.children),i:0,k:0,est:Math.min(est,24),rest:false,more:[],passes:false,hz:false,depth:false};}
+  return {g:g,items:g.children.concat(g2.children),i:0,k:0,est:Math.min(est,24),rest:false,more:[],passes:false,hz:false,depth:false,cast:false};}
 function warmOne(sc,cam,o){const kids=sc.children,L=[],en=renderer.shadowMap.enabled;sc.traverse(x=>{if(x.isLight)L.push(x);});sc.children=L.concat([o]);renderer.shadowMap.enabled=FX.shadows&&LIGHT_K[1]>0; // the shadow map as play has it (scene.js updateShadow sets it every frame, after this): three keys every program by it
   try{renderer.compile(sc,cam);}finally{sc.children=kids;renderer.shadowMap.enabled=en;}} // one object's programs, with only its scene's lights beside it (three's compile walks every material in the scene, drawn or not)
 function warmStep(W){ // the next program (or the depth pass); true when there is nothing left
@@ -21208,8 +21213,16 @@ function warmStep(W){ // the next program (or the depth pass); true when there i
     if(!W.hz){W.hz=true;if(wasAbove===true&&!hzTried){hzTried=true;try{hzSeaBuild();hzSetup();}catch(e){console.warn('the horizon tier could not build: '+e.message);}} // the horizon pass's scene, built here as renderFrame would at the first frame in air
       if(hzSea){const sp=sky.parent,tm=new THREE.Mesh(W.g.children[0].geometry,HZ_TERRAIN_MAT);hzScene.add(sky);hzScene.add(tm);renderer.compile(hzScene,hzCam);hzScene.remove(tm);if(sp)sp.add(sky);}return false;} // its programs with its own lights and fog: the sky in it, the sea disc, the members' land (tm: the first member is built later, hzStep)
     if(!W.depth){W.depth=true;if(FX.statics){scene.add(W.g);W.g.traverse(o=>{if(o.isMesh){shadowCaster(o,o.material);o.castShadow=true;o.frustumCulled=false;}});shadowFrame();updateShadowS(0,true);scene.remove(W.g);}} // the depth programs of the world's shadow map (v11.30), one forced pass, only when it is on
-  }catch(e){console.warn('shader warm-up: '+e.message);W.i=W.items.length;W.rest=W.passes=W.hz=W.depth=true;W.more=[];}
-  return W.i>=W.items.length&&W.rest&&!W.more.length&&W.passes&&W.hz&&W.depth;}
+    if(!W.cast){W.cast=true;if(FX.shadows)warmCast(W.g.children[0].geometry);return false;} // the bodies' shadow pass (v11.273)
+  }catch(e){console.warn('shader warm-up: '+e.message);W.i=W.items.length;W.rest=W.passes=W.hz=W.depth=W.cast=true;W.more=[];}
+  return W.i>=W.items.length&&W.rest&&!W.more.length&&W.passes&&W.hz&&W.depth&&W.cast;}
+// warmCast(geo) (v11.273): the bodies' shadow pass's depth program (scene.js updateShadow: a plain mesh's, MeshDepthMaterial's), compiled behind the
+// fade by one pass of a scene of its own — a light that casts and one tiny caster, its own camera turned away from it (so the main pass draws
+// nothing and compiles nothing), into a target of a texel. To v11.272 it compiled the first frame a body cast in sight: the menu's creature at the
+// boot, by chance of the menu's view, until v11.273's terraces moved it (struck in v11.277), and then in play (test/gpu.js `sight`: a stall at every place) — kept: it was chance, not design, that hid it
+function warmCast(geo){const sc=new THREE.Scene(),L=new THREE.DirectionalLight(0xffffff,0),m=new THREE.Mesh(geo,MAT),cam=new THREE.PerspectiveCamera(10,1,1,2),rt=new THREE.WebGLRenderTarget(1,1),prt=renderer.getRenderTarget(),en=renderer.shadowMap.enabled;
+  L.castShadow=true;L.shadow.mapSize.set(16,16);L.position.set(0,10,0);sc.add(L,L.target,m);shCast(m,true);cam.position.set(0,100,0);cam.lookAt(0,200,0);
+  try{renderer.shadowMap.enabled=true;renderer.setRenderTarget(rt);renderer.render(sc,cam);}finally{renderer.setRenderTarget(prt);renderer.shadowMap.enabled=en;rt.dispose();dropShadowMap(L);}}
 function warmShaders(W){W=W||warmPrep();while(!warmStep(W));} // all of it now
 // ---------- the boot (v11.189, analysis_loading.md; the person, 20 Nov 2026) ----------
 // "black screen, tethys + loading, then the scene loads without the tethys name moving"; "the slower the card, the longer you extend the black simple loading
