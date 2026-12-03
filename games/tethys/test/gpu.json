@@ -8,10 +8,10 @@
   "triangles": 24459411,
   "vertices": 73392633,
   "programs": 226,
-  "uniforms": 9153,
+  "uniforms": 9159,
   "passes": 54,
   "bufferBytes": 35542276,
-  "textureBytes": 32898336,
+  "textureBytes": 35356960,
   "copyBytes": 0,
   "readbacks": 0,
   "compiles": 46

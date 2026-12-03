@@ -13652,3 +13652,51 @@ ridges, the hummocks, the land's cliffs. Once the person is happy with the riser
 2. The apron and the crest: too steep, too soft; the band's height (`TERR_P.band`, 43% of the 12 m step).
 3. Whether 12% bare (`WALL.band.skip`) shows enough sand through the band.
 4. The column bands, fewer now (only on the tall faces): enough.
+
+## v11.274 — the rock's foot in the ground (3 Dec 2026)
+
+The person (3 Dec 2026), of v11.273: the terraces' plates read, *"like a patio"*; the large blocks look right only from inside the rocky west,
+and ruin the opening area; *"the rocks that are flat and embedded into the sand do not look bad at all. That's a useful thing to hold onto."*
+And the real complaint: the world is *"a plane + elevation, and then objects to stick onto it"*, the seam *"unnoticeable at best, blatant
+clipping at worst"* — is there a transition logic, rather than shadow, occlusion and art direction? Two answers, the person's go for both (*"Go
+right ahead with 1 ... Go ahead with 3 in parallel"*): this, the contact blend; and v11.275's volume lab (one surface, an SDF).
+
+**The ground map** (scene.js `GM`, `gmPut`; chunks.js): the loaded cells' terrain as it is drawn — each cell's 49×49 heights and vertex
+colours, the same triangles (a quad's diagonal from (0,1) to (1,0)) — in a float texture 392×392 (8×8 cells, a cell's block at its index mod 8;
+each texel height, colour packed in 24 bits, the cell's i and j, so a block not its cell's reads as no ground). Written when a cell's terrain is
+built (one `texSubImage2D` of 49×49), cleared when it unloads. Not `sampleH`: the mesh is 4.5 m quads, and a rock placed by `sampleH` meets the
+drawn ground up to a metre off.
+
+**The blend** (scene.js `groundBlend`, `GB`, on MATROCK, MATROCKF, MATROCKB): a rock's vertices within ~1 m of the drawn ground take its normal
+(up to 70%, the floor's light), its pixels within ~0.9 m its colour (up to 85%, the line wobbled ±0.35 m by a noise): sediment over its foot.
+Both scale with how far the rock stands proud (its top above the ground at its centre against 2.5 m), and **none below ~1 m proud**; and a face
+turned up keeps its own (the sand banks against the sides; a slab's top stays rock). Only near the camera's 8×8 cells, on WebGL2 (a vertex
+texture; WebGL1's sixteen units are full); on r187 Lambert lights by the pixel, so there only the colour blends.
+
+**Seen** (the diorama, the blend on and off, the new key b; the fan, the terrace): the first try took every rock and turned the stones on the
+fan's path and the slabs set in the sand into floor — exactly what the person said to keep. Gated by size first (the half-height alone: no
+change, the slabs are big rocks sunk to their shoulders), then by how far a rock stands proud, its up faces spared, the light's band cut from
+1.6 to 1 m: the stones and slabs as before, the big boulders in a skirt of the floor's colour. On the terraces next to nothing changes (the plates
+are less than a metre proud).
+
+**What it cost:** the rock's own draws, alone, ×1.13–1.38 of the GPU's time under software WebGL (a proxy): each vertex reads the map twice (at
+its own point and the rock's centre), and a pixel within ~2.5 m of the ground once more (the first version read it at every pixel: the frame
+×1.12 at the forest). The frame, all of it (test/fill.js, against v11.273's head, 1600×900):
+
+| place | the GPU's time (proxy) | the CPU's side of drawing |
+|---|---|---|
+| forest | 2,301 → 2,327 ms ×1.01 | 7.5 → 8.6 ms ×1.15 |
+| shore | 2,773 → 2,738 ×0.99 | 8.7 → 7.1 ×0.82 |
+| canopy | 2,312 → 2,302 ×1.00 | 6.0 → 6.8 ×1.13 |
+
+The CPU's side is the shared machine (×0.82 to ×1.15 on a change that adds nothing to it a frame). What a frame asks of the GPU (test/gpu.js,
+exact; `gpu.json` updated): every count the same at the seven places; the boot 31.4 → 33.7 MB to textures (the map, 2.4 MB), 46 programs.
+A cell's load adds one 49×49 upload.
+
+Also: the full suite (ALL OK), types, lint; test/sound.js --check (41 of 49 the same to the bit).
+
+**Unseen, ask in this order:**
+1. Whether the boulders' feet read as sitting in the floor, or as dirty (`#dio=fan`, b on and off; n for noon).
+2. Whether the stones on the fan's path and the slabs in the sand are as they were (they should be).
+3. The cost on the person's GPU: the rock draws, at a `tp()` with the blend on.
+4. A seam where the blend stops: past the 8×8 cells, and a cell loading under a rock already drawn (its foot changes colour as the cell arrives).
