@@ -4,6 +4,11 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.278 (3 Dec 2026; made 2 Dec as a v11.269): the hover holds its station in a current** (creatures_ai.js `seek`'s `fight`, `restStep`; test/clock.js; BEHAVIOUR §2). A
+resting hoverer fought the current at the same 0.1 of its speed it drifts at, so a needle in a 0.7 m/s current slid off its spot all its rest; now it
+works up to its cruise against the current. test/clock.js's three checks that passed or failed by the bodies' builds now test the behaviour (`SEED=n`:
+31–100 pass). **Ask:** whether a resting needle or arrow in a current holds its place.
+
 **v11.277 (3 Dec 2026): the rock work scrapped, the blend and the volume parked** (`parked/`, its README; `archive/ROCK.md`). The island is no
 longer fixed (its generation is being rebuilt in another chat), so v11.271–v11.276's terraces, plates and wall, and v11.270's diorama, are out:
 the game is as it was at v11.269 but for the shader warm-up's fix (main.js `warmCast`). The person kept the contact blend and the volume as code, not in
@@ -21,11 +26,6 @@ is struck. **Next, the person's:** countershading by degree, texture. **Ask:** w
 **v11.267.1 (1 Dec 2026): one arm lit, with its twin** (lab.js `labArmOverlay`, `labArmLight`; CREATOR.md Twenty-first round). The person: the hold on an arm is
 right, but hovering lit the whole mouth. Now the arm under the hand lights alone (its own triangles drawn over in the lit colour), and a bundle's arms
 the same, each with its mirror twin (the person: yes). Bundles stay as the shift-click (the person: nothing more on them).
-
-**v11.267 (1 Dec 2026): the painter** (struck in v11.268 for tabs) (creatures_spec.js `COAT_PIGMENTS`, `coatPigments`, `pigmentRgb`, `coatSlots`; creator.js `crtPaint`; test/creator.js;
-CREATOR.md Twenty-first round). Beside the coats: each colour slot painted by a pigment its clade can make or eat — melanin, carotenoid, ommochrome
-(ringmouths), its blood, structure, pale; a ringmouth's shell by the water's minerals — on a pad of the pigment's ramp and richness; or, free, any
-colour (cosmetic, unmarked). **Ask:** whether the pigments give enough room, and whether the free switch should say more than its rainbow.
 
 ## Open
 

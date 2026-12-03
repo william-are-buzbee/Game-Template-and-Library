@@ -2224,7 +2224,7 @@ far LOD), `setLOD`, steering, one `updateX` per role, `updateCreatures()`.
   `c.awake` at each scan (`awakeOf`); a hunter hunts past `huntAt` = `ECO.hungry` + `REST.k` 0.45 × (1 − awake) — 0.85 at none of its hours, hunger
   getting it up — and out of its hours rests (`rest`: cover, floor, bury, hover, slow; `restBegin`/`restStep`, under `REST.on` 0.35, up over `REST.off`
   0.5; v11.245 a hover keeps station, never still: `HOVER`, `hoverShift`, drifting 0.3 of its length (≥ 1.5 m) round a spot that shifts 0.8–2 lengths every
-  20–40 s, at ≤ 0.1 of its speed), taking only what comes within `REST.see` 0.35 of its detect; an ambusher looks that share of its radius; a trap's reflex rises by half; a school
+  20–40 s, at ≤ 0.1 of its speed over the ground and up to its cruise against the current, v11.278), taking only what comes within `REST.see` 0.35 of its detect; an ambusher looks that share of its radius; a trap's reflex rises by half; a school
   settles over the floor (`s.rest`). What it hunts is weighed (`riskOf`: the mass ratio from `RISK.m` 0.08 to 1, `unarmed` 0.6, `sting` +0.3, × its own
   blood lost, `weak` −0.7 for a failing body): it goes only while its need (`needOf`) is ≥ `RISK.k` 0.9 × the risk (`cap` 0.95), the nearest by distance ×
   (1 + risk) — the player weighed as any body (the 0.7 of v11.227 struck). Prey that watches a hunter that reads it (`insp`: a slowblood `circle`s, a

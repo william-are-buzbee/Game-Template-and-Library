@@ -13816,3 +13816,51 @@ Also: the full suite (ALL OK), types (122, the baseline), lint; test/sound.js --
 
 **Unseen, ask in this order:**
 1. Nothing in play should differ from v11.270 but the diorama's address doing nothing (`#dio`).
+
+## v11.278 — the hover holds its station in a current; test/clock.js tests behaviour, not one build (3 Dec 2026)
+
+Made on 2 Dec as a v11.269, beside the v11.269 that reached main first (the noise buffers' own stream); renumbered on merging, after v11.277.
+
+Found while making the sound's noise draw from its own stream: test/clock.js passed or failed by the builds of the bodies it puts, not by what they do.
+Its `Math.random` (the stream `put` and `fish` build from) restarted after the start, seed 31 passed and other seeds failed three checks. What the seed
+moves here is not the individual's size or speed (the test's bodies are outside the ledger, `ent` −1: no VARIETY) but each body's phase `t0`, its timers,
+whether a darter is a juvenile and the way it starts swimming. Each failure, why:
+
+**A bug: the hover was swept off its station** (creatures_ai.js `seek`'s new `fight`, `restStep`; `HOVER`). The needle's two failures (seed 32: its spot
+"0.8 m from where it began"; 34, 35, 37, 40: 7.6–8.0 m of way in a minute, under 8) were one cause. The hover steered at `HOVER.go` (0.1) of its speed, and
+`seek` let it fight the current at `CUR_FIGHT` 1.2 × that: a needle's 0.65 m/s against 0.7 m/s at the test's place, −60 m. It slipped downstream the
+whole rest (3–4 m off its spot within the minute, against a drift of 1.5), each shift of its spot was a step from wherever it had got to, and over a
+rest of ~18 minutes it would have left its home range. BEHAVIOUR §2 says it faces into the current "where it holds against one". Now `HOVER.go` is its
+pace over the ground and against the current it works at up to its cruise (`d.speed × cruiseF`: the needle 2.7 m/s), as a cruising swimmer does; a current
+faster than that still sweeps it. The needle now makes 19–23 m of way a minute, following its drift (20–25 m), the ortho as before.
+
+**A test placed on an edge: the cold eel** (test/clock.js). Seeds 34 and 38: a resting eel did not take a darter put 3 m off. The check said "within
+5.9 m" (`detect` × `REST.see`), but since v11.231 a slowblood's reach is × its warmth (`findPrey`), and at −131 m the eel's is 0.59: 3.5 m. The darter
+started half a metre inside it, and one whose start swam it outward was past 3.5 m at the eel's next look. Not a bug: the eel is cold. The darter now goes at
+0.6 of the eel's reach as it is, and the check says that reach (3.5 m cold, 5.9 warm).
+
+**A check of the wrong thing: the spot's shift** (test/clock.js). It compared the spot at the minute's end with where it began; a second shift may step back
+toward the first spot. Now the farthest the spot went in the minute.
+
+**Tightened:** the needle's way a minute ≥ 15 m, as the ortho's (its 8 was what it made while swept: it would not have caught this). `SEED=n node
+test/clock.js` builds the bodies from another stream; the stream now restarts after `choose`, so the start's own draws (the sound's) move nothing in it.
+
+**Tests:** `node test/clock.js` for `SEED` 31–100, every one passing; the full suite (ALL OK) on both tiers; types holding.
+
+**What it cost** (`node test/perf.js`):
+
+| measure | before | after | ratio |
+|---|---|---|---|
+| creatures' work a frame at (330, 0), ms (mean; three runs) | 1.380 / 1.522 / 1.381 | 1.490 / 1.582 / 1.395 | ×1.08 / ×1.04 / ×1.01 |
+| the same, p95 | 1.769 / 2.073 / 1.664 | 1.913 / 2.237 / 1.824 | ×1.08 / ×1.08 / ×1.10 |
+| creatures' work a frame at the forest (Chromium), ms | 1.444 | 1.426 | ×0.99 |
+| every kind's build (first / again), ms | 87.3 / 6.7 | 87.2 / 6.8 | ×1.00 / ×1.01 |
+| a cell at forest / atoll / platform / sea / giant, ms | 46.7 / 29.7 / 20.1 / 7.1 / 29.4 | 46.8 / 30.0 / 21.1 / 7.2 / 30.0 | ×1.00–×1.05 |
+
+What a frame asks of the GPU: the same at every place, every count. Every body the same to the bit, built and posed. The simulation not the same, as
+meant: a resting hoverer in a current now swims against it. The code's own cost is one `Math.max` a hovering body a step; the Node frame's spread
+(×1.01–×1.08 between three runs of the same two trees) is the bench's noise round a simulation that moved, and Chromium's ×0.99 agrees.
+
+**Unseen, ask in this order:**
+1. A needle at night or an arrow by day resting in a current (the forest's edge at dusk): it should hold its place facing into the flow, drifting round it,
+   not slide off downstream.
