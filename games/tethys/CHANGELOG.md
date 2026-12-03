@@ -13784,3 +13784,25 @@ Also: the full suite, types, lint; test/sound.js --check.
 1. The scarp and the opening area with the flows gone: the ledges as before, the boulders, the blend at their feet (`#dio=scarp`, `#dio=fan`).
 2. The terraces' plates in play, and their cost at a `tp()` on the north shore (the canopy, the shore): the instances ×1.5 there.
 3. The volume (v) at the scarp without the strata: plainer than v11.275's shots.
+
+## v11.277 — the rock work scrapped; the blend and the volume parked (3 Dec 2026)
+
+The person (3 Dec 2026), before merging: *"in another chat we are working on making some bigger changes to world generation and un-fixing the
+island. So it isn't "fixed" in one spot, it generates like anything else. This means any changes we made to the terraces can be scrapped as we
+will re-create them. I also don't want any changes that make performance worse for a placeholder implementation. I enjoy the blend effect and
+think the volume is an interesting direction we could utilize. So let's leave those effects intact, but not implemented or accessible in-game.
+anything else related to stone, or to the rock diorama- it can all be scrapped."*
+
+**Out of the game:** v11.271–v11.276 whole — the wall and its kinds, the terraces' new shape (`terrRise`) and their plates, the round talus,
+the reds' crust, the contact blend's wiring, the volume — and v11.270's rock diorama (`src/diorama.js`, `#dio`, its line in `order.txt` and its
+call in the frame loop). world.js, far.js, flora.js, chunks.js, physics.js and scene.js are main's again, to the byte; `ISLANDS[0]` is
+bit-identical to main's.
+
+**Kept:** the shader warm-up's fix (main.js `warmCast`, v11.273): the bodies' shadow pass's depth program compiled in play the first time a body
+cast in sight, hidden at the boot only by the chance of the menu's view. **Parked** (`parked/`, not loaded, built or type-checked; its README
+says how each was wired and what it cost): `parked/blend.js` the contact blend (v11.274), `parked/volume.js` the volume (v11.275). `ROCK.md` is
+`archive/ROCK.md`, with a note at its head.
+
+**Tests:** test/glow.js, test/snow.js, test/physics.js, test/player.js, test/sound.js and their baselines (`sound.json`, `gpu.json`) are main's
+again: their changes were for the world v11.271–v11.276 made.
+

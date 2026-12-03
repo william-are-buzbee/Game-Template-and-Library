@@ -1,5 +1,11 @@
 # ROCK.md — the rock as kits
 
+**Archived (3 Dec 2026, v11.277).** The person: the island is no longer fixed (its generation is being rebuilt in another chat), so the
+terraces' plates and the wall are scrapped, with the diorama; *"I enjoy the blend effect and think the volume is an interesting direction we
+could utilize. So let's leave those effects intact, but not implemented or accessible in-game."* Both are in `parked/` (its README). What
+was learned stays below: flat stones set in the sand read; big blocks *can* work, where the generation makes a believable underwater face.
+Nothing of this file is in the game but what main had before v11.270.
+
 **Status (3 Dec 2026): the plan, its first tool, the terraces' rock, and two answers to the contact.** Built: the diorama (`#dio`,
 src/diorama.js, v11.270); the terraces' risers remade from the terrain up, their plates laid in the face (v11.273, "The terraces' risers": the
 slope rule's first use; the rule world-wide is planned, "The slope rule"); the contact blend (v11.274, "The contact"). Parked, its code kept:

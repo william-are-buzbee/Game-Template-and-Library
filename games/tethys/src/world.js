@@ -361,14 +361,6 @@ function sectorW(a,c,hw,fade){const x=a-c;let d=x<TAU&&x>-TAU?x:x%TAU;if(d<0)d+=
 // gives up on a read's fast path: every `R.x` in sample() and islandH was a lookup by name (sample() 30% slower near the islands for it). A key
 // a record lacks reads undefined as before; a new key goes in this list (test/records.js fails on a record with a key outside it, or a key
 // deleted: set it undefined instead)
-// v11.273: a terrace's riser, across one step: t 0 its tread above → 1 the tread below, the drop 0 → 1. The person (2 Dec 2026), of the
-// risers laid in rows of blocks: "it just looks almost like... hadrians wall"; the smooth slope read truer. A drowned sea cliff is not a
-// staircase: what holds sand is the repose angle (~30–35°), so the cliff's foot is buried in its own sand and rubble (the apron: concave,
-// ~37° at its top to ~22°), a short band above it too steep for anything to lie on stays bare rock (~65°, the wall's), its crest rounded,
-// its tread sloping gently seaward. TERR_P: tread the drop each tread takes; c0–c1 the band's span of t and band its share; a0–a1 the
-// apron's and apron its share; cave how concave the apron is (its slope at the top 1+cave, at the foot 1−cave of its mean)
-const TERR_P={tread:0.05,c0:0.34,c1:0.46,band:0.43,a0:0.42,a1:0.8,apron:0.47,cave:0.3};
-function terrRise(t){const P=TERR_P,s=clamp((t-P.a0)/(P.a1-P.a0),0,1);return P.tread*clamp(t/P.c0,0,1)+P.band*smooth(P.c0,P.c1,t)+P.apron*((1+P.cave)*s-P.cave*s*s)+P.tread*clamp((t-P.a1)/(1-P.a1),0,1);}
 /** @typedef {{id:any,x:any,z:any,rot:any,sc:any,ns:any,state:any,age:any,asq:any,sat:any,h0:any,prof:any,terr:any,rimR:any,rimW:any,rimH:any,lagH:any,patch:any,coll:any,dike:any,rifts:any,riftR:any,vent:any,seep:any,isle:any,flank:any,fade:any,reach:any,core:any,land:any,barrier:any,isl:any,apr:any,carb:any,bare:any,knob:any,arm:any,lobe:any,lmax:any,lbR:any,lbG:any,bite:any,btR:any,rdg:any,cny:any,rdgR:any,rdgF:any,hi:any,hiS:any,quiet:any,an:any,rimM:any,sh:any,vly:any,hops:any,rng:any,_c:any,_s:any}} Rec — a record's every key (recNew), closed: the type checker flags a key misspelt or added later (v11.193, test/types.js) */
 /** @returns {Rec} */function recNew(){return {id:undefined,x:undefined,z:undefined,rot:undefined,sc:undefined,ns:undefined,state:undefined,age:undefined,asq:undefined,sat:undefined,h0:undefined,prof:undefined,terr:undefined,rimR:undefined,rimW:undefined,rimH:undefined,lagH:undefined,patch:undefined,coll:undefined,dike:undefined,rifts:undefined,riftR:undefined,vent:undefined,seep:undefined,isle:undefined,flank:undefined,fade:undefined,reach:undefined,core:undefined,land:undefined,barrier:undefined,isl:undefined,apr:undefined,carb:undefined,bare:undefined,knob:undefined,arm:undefined,lobe:undefined,lmax:undefined,lbR:undefined,lbG:undefined,bite:undefined,btR:undefined,rdg:undefined,cny:undefined,rdgR:undefined,rdgF:undefined,hi:undefined,hiS:undefined,quiet:undefined,an:undefined,rimM:undefined,sh:undefined,vly:undefined,hops:undefined,rng:undefined,_c:undefined,_s:undefined};}
 // The records' own data on shapes of their own (v11.197; the person's GC pauses, analysis_project.md). V8 gives an object literal the shape of every
@@ -464,8 +456,8 @@ function islandH(R,x,z,o,plx,plz){
   hb+=hills*(0.5+0.5*smooth(0,270,rw));
   const tAll=T.n*T.step;let hSmooth=hb-tAll*tS;
   // the terraces: the slope between -60 and -156 cut into eight 12 m steps at the stillstands, rings round the whole island,
-  // buried where the collapse debris lies over them (cw); each step's riser as a drowned sea cliff weathers (terrRise, v11.273)
-  const tv=tS*T.n,tf=Math.floor(tv),tfr=tv-tf,tStep=(tf+terrRise(tfr))*T.step;
+  // buried where the collapse debris lies over them (cw)
+  const tv=tS*T.n,tf=Math.floor(tv),tfr=tv-tf,tStep=(tf+smooth(0.36,0.64,tfr))*T.step;
   let h=hb-lerp(tStep,tAll*tS,cw);
   // the dikes: on the oldest flank between the terraces, radial ridges every 2π/22, sharp, 8-34 m, each varying along its length
   let dkr=0;

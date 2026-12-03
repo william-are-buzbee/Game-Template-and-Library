@@ -128,7 +128,7 @@ request says what it cost before the person plays it (the root `docs/decisions.m
 `shell.html` the page (the build puts the scripts at `<!--SCRIPTS-->`); `src/` the game; `build.js`, `build.py`; `loader.js` tethys.html's loader (three.js and the world cache, then the game); `tsconfig.json` and `types/` the
 type checker's; `serve.js` the dev server and
 the sound bench's sink; `test/` the tests, the stub, the benches, the previews (`test/README.md`); `vendor/` `WB`; `tools/` vendor.js and
-dist.js; `archive/` old docs kept whole; the design docs.
+dist.js; `archive/` old docs kept whole; `parked/` code kept out of the game, unloaded and unchecked (v11.277: the contact blend and the volume; its README says how each was wired); the design docs.
 
 | src file | owns |
 |---|---|
@@ -154,14 +154,12 @@ dist.js; `archive/` old docs kept whole; the design docs.
 | effects.js · worldmap.js · save.js | the effects list (`e`) · the world map (`n`) · slots, the profile, `startNew`/`startFrom`, `slotDeath` |
 | step.js | the fixed step (v11.210): `simStep`, the accumulator's constants, the drawing between steps (`lerpSnap`, `lerpApply`, `lerpRestore`) |
 | menu.js zoo.js creator.js lab.js · input.js main.js | the menu, the bestiary, the creator's overlay (v11.248: the lab as pictures for the player), the creature lab · input; the boot `BOOT`, the frame loop, the readout |
-| diorama.js | the rock diorama (`#dio`, v11.270; ROCK.md): the game at a named place with an orbit camera, the rock on and off; inert without the address |
 
 **The docs**, most upstream first (each at length in README.md). When a doc's Open list says a choice is the person's, ask.
 `PLANET.md` the planet, its rules and the roster — the game changes when it conflicts · `TAXA.md`, `FLORA.md`, `REEF.md` the sessile life
 (TAXA wins) · `CLADES.md`, `DRIFTERS.md`, `CREATOR.md` the bodies and the lab, `VARIETY.md` the individual, `BEHAVIOUR.md` what they do · `ARCHIPELAGO.md`, `GLOBE.md`, `DEEP.md`, `SEAFLOOR.md` the
 islands, the region and the deep — read before placing an island or touching `CHEMO` · `PLANKTON.md`, `BIOLUM.md` (before any light on a
 creature), `CLOUDS.md`, `WATER.md`, `PIXEL.md`, `POLISH.md`, `COMBAT.md`, `AUDIO.md` (every number chosen blind), `LINEAGE.md` ·
-`ROCK.md` the rock as kits and its diorama ·
 `DIRECTION.md` the game's loop; its Open list is the person's · **`DESIGN.md` the reference: a section per system, its numbers, knobs and
 reasons** · `analysis_*.md` reviews with the person's answers (project, loading, fog, sessile, creators, archipelago with its working notes, flora
 diversity, believability, review) · `CHANGELOG.md` history · `HANDOFF.md` now · `IDEAS.txt` the person's backlog · `archive/` old docs whole.
@@ -440,7 +438,7 @@ diversity, believability, review) · `CHANGELOG.md` history · `HANDOFF.md` now 
   (what the world map cost); `report()` (F9); `probe()` (F8);
   `machine('home')` (this browser's name in its reports); `tier()` (this start's tier, why, and the machine's verdict; `tier('forget')` judges again).
 - **The URL**: `#low` `#high`, `#zoo`, `#lab` or `#lab=<base64 spec>`, `#bench` (it arms the first click: an audio context needs a gesture),
-  `#creator` (grants the menu's creator word), `#dio` / `#dio=scarp|fan|edge|terrace` (the rock diorama, v11.270: an orbit camera at a place, r the rock on and off, b the contact blend on and off (v11.274), v the volume — the ground and the rock as one surface, v11.275; ROCK.md).
+  `#creator` (grants the menu's creator word).
 - **The menu**: new game, continue — the slot whose world the menu shows, into it at once, and only it: not there after a death that ended the
   line or on a first visit (v11.213, the person's rule) — saves (any slot; in IndexedDB — clear the site's data to start clean; the tests use memory),
   options (the effects list), the creator. Esc in play with the pointer free saves and returns (esc twice when locked). A death writes its cause to the slot.

@@ -199,76 +199,10 @@ function* rocksGen(i,j){
       if(!settleOn(bigD,f,x,z,h,sc,yaw,bigH,rng))continue; // the one ground rule; a talus block only under a face
       const sx=f.sx?f.sx[0]+rng()*(f.sx[1]-f.sx[0]):1,sz=f.sx?f.sx[0]+rng()*(f.sx[1]-f.sx[0]):1;bigD.scale.set(sc*sx,sc,sc*sz);bigD.updateMatrix();
       const tc=f.tints[Math.floor(rng()*f.tints.length)];
-      let rd=false;if(f.face&&h>WALL.riser[2]&&h<WALL.top){let up=-1e9;for(let k=0;k<8;k++)up=Math.max(up,sampleH(x+FACE_C[k]*34,z+FACE_S[k]*34));rd=up-h<WALL.riser[0];} // rd (v11.272): talus under a face no taller than a drowned shoreline's riser is that shore's boulder beach, rolled round by the surf before it drowned (BOULDER_R) — only under the water (WALL.top) and above the deepest shore (WALL.riser[2]); under the scarp, deeper, and on land it is broken rock
-      L.push({f:f,m:bigD.matrix.clone(),x:x,y:bigD.position.y,z:z,r:sc*Math.max(sx,sz,1),col:[tc[0]*(0.85+rng()*0.25),tc[1]*(0.85+rng()*0.25),tc[2]*(0.85+rng()*0.25)],rd:rd});
+      L.push({f:f,m:bigD.matrix.clone(),x:x,y:bigD.position.y,z:z,r:sc*Math.max(sx,sz,1),col:[tc[0]*(0.85+rng()*0.25),tc[1]*(0.85+rng()*0.25),tc[2]*(0.85+rng()*0.25)]});
     }
   }
   rockCache.set(ck,L);return L;
-}
-// ---------- the wall (v11.271; flora.js WALL_G, blockGeo; ROCK.md) ----------
-// A steep face laid in blocks, block by block, as the flows of a shield stand in its cliffs: a lattice over the cell (the world's, so the cells'
-// blocks meet at their line), and on every point of it on a face (slope over WALL.g, and the ground rising WALL.rise[1] m within WALL.rise[0] m along
-// the slope: a face, not a bump) a block of the flow the ground there is in. The flows are level across the island (wallFlow: every WALL.P m on
-// average, each boundary moved by its own hash up to ±WALL.J of that, and all of them by a slow lateral drift), so a face's blocks line up into
-// strata. A block's front is where the ground meets its flow's base, WALL.pro[0..1] proud of it; its foot WALL.bury under the ground there; its top the
-// flow's top (± WALL.ys/2); its back far enough into the hill that the ground there is above its top: the ground cannot cut it, nothing of it stands
-// on air. Only the lower part of a flow's outcrop seeds a block (WALL.low of the flow's thickness), so a flow is one row, not several stacked in
-// each other. Placed from sample() like the boulders (rocksGen), cached a cell, drawn by the region (MATROCKB, a mesh a block geometry), the cell
-// registering their collision (chunks.js placeWallSolids, BOXP) and taking the ledges off the faces they cover (placeCliffs).
-const WALL={flows:false,g:0.95,rise:[14,10],sp:3.2,w:[0.9,2.3],P:4.6,J:0.28,dip:0.0021,pro:[0.2,1.6],bury:0.8,low:0.72,ys:1.1,tw:0.3,tilt:0.12,und:[0.02,0.9],top:-2,far:1050,max:4000,G:25,coarse:0.55,riser:[22,5,-175],band:{skip:0.12,w:[2,5],len:[2.5,6],thk:[1.6,3],pro:[0.05,0.9],slide:1.8,cap:0.3,al:[0.8,1.25],tw:0.45,pj:0.32,roll:0.32,crest:0.7,seed:0x2f6a1c37},crust:0.45,crustH:[-20,-32,-140,-158],pond:[4.2,0.14,0.004,0.6],colR:0.8,colS:1.62}, // v11.273: riser: a drowned shoreline's (wallBand: the rise between 20 m below and 20 m above under [0] and over [1], the foot above [2] m — a shoreline only where the sea once stood: ours sank to its deepest terrace, −156); band: its rough face (wallsGen): skip the share of its points left to the sand; a plate laid in the face, pitched back to the face's own angle (al: clamped to 0.8–1.25 rad, ±pj/2) so it shows no top to stand on: w[0]–w[1] m across, len[0]–len[1] m up the face, thk[0]–thk[1] m into the hill, pro[0]–pro[1] m proud, slid up or down the face ±slide/2 but its upper end cap m under the crest (where the slope eases under crest), turned ±tw/2, rolled ±roll/2, drawn from its own stream (seed) so the flows' blocks elsewhere draw as before; (v11.272's lip, the row over the foot jutting, struck with the risers' rows); crust: the most of the reds' crust colour a block takes, in their depths (crustH: fading in from −20 to −32, out from −140 to −158); pond: a ponded flow — at least [0] m thick, one flow in 1/[1] by its hash, where a patch noise (scale [2]) is over [3]; colR: a column's corner radius (m), colS its spacing × that // v11.271 tuned after the first look: blocks of any width from 0.9 to 2.3 lattice steps, standing 0.2–1.6 m proud, their tops ±0.55 m, turned ±0.15 rad and tilted ±0.06 (a flow's top is not a floor); und: the flows' boundaries swell and pinch ±0.9 m over ~50 m (its noise scale), so a stratum is not a contour line; top: the highest ground a block is laid on (m; v11.271 under water only: on the giant's land cliffs the wall was 142,000 blocks in sight and ×1.7 the draws); far: a region's wall is drawn only with its nearest edge within it (cullFar) // flows (v11.276): the flows' blocks and the ponded flows' columns laid (v11.271–v11.272) or not — parked, off: the person (3 Dec 2026) keeps the terraces' plates but not the big blocks, which can work only where the generation makes a believable underwater face (ROCK.md "Parked"); WALL: as above; w: a block's width × the lattice's spacing; dip: the drift's noise scale; G: the coarse look's lattice a side, coarse the share of WALL.g a quad's edge must reach (v11.273)
-  wallCache=new Map(),WF={bot:0,top:0,n:0};
-// wallFlow(x,z,y): the flow the height y is in at (x,z) — WF.bot and WF.top, its base and its top
-function wallFlow(x,z,y){const P=WALL.P,off=(fbm(x*WALL.dip+7,z*WALL.dip+3,2)-0.5)*P+(fbm(x*WALL.und[0]+19,z*WALL.und[0]+41,2)-0.5)*2*WALL.und[1],b=n=>n*P+off+(hash(n&1023,(n>>10)&1023)-0.5)*2*WALL.J*P;
-  let n=Math.floor((y-off)/P);while(y<b(n))n--;while(y>=b(n+1))n++;WF.bot=b(n);WF.top=b(n+1);WF.n=n;return WF;}
-// wallBand(x,z,ux,uz,h) (v11.273; v11.272's wallRiser): a drowned shoreline's riser — the island sank in steps, and at each stillstand the waves
-// cut a cliff into the flows (PLANET.md: eight 12 m terraces), since buried to its waist in its own sand and rubble (world.js terrRise). A face is
-// one when the ground rises less than WALL.riser[0] m and more than [1] between 20 m below and 20 m above it — one step, not the scarp (75 m) — its
-// foot above [2]
-function wallBand(x,z,ux,uz,h){const hd=sampleH(x-ux*20,z-uz*20);if(hd<WALL.riser[2])return false;const r=sampleH(x+ux*20,z+uz*20)-hd;return r<WALL.riser[0]&&r>WALL.riser[1]&&h>WALL.riser[2];}
-// wallTint(x,z,y,rng): a block's colour — its rock's tint, the tuff's on the cone, the reds' crust in their depths (rk, v11.272: FLORA rind's
-// −150 to −24, a share at random a block; the walls covered the rock the crusts grew on)
-function wallTint(x,z,y,rng){const tc=ROCKT[Math.floor(rng()*ROCKT.length)],ck2=coneK(x,z),jt=0.88+rng()*0.2,rk=WALL.crust*rng()*smooth(WALL.crustH[0],WALL.crustH[1],y)*smooth(WALL.crustH[3],WALL.crustH[2],y),pg=rk>0?pigment(y,'red'):null;
-  let col=ck2>0?[lerp(tc[0],0.62,ck2)*jt,lerp(tc[1],0.50,ck2)*jt,lerp(tc[2],0.32,ck2)*jt]:[tc[0]*jt,tc[1]*jt,tc[2]*jt]; // on the tuff cone the wall is tuff, as the ledges were (v11.86)
-  if(pg)col=[lerp(col[0],pg[0]*0.6,rk),lerp(col[1],pg[1]*0.6,rk),lerp(col[2],pg[2]*0.6,rk)];return col;}
-function* wallsGen(i,j){
-  const ck=ckey(i,j);let L=wallCache.get(ck);if(L)return L;L=[];
-  const x0=i*CELL-HALF,z0=j*CELL-HALF,G=WALL.G,gs=CELL/(G-1),H=new Float64Array(G*G),ok=new Uint8Array((G-1)*(G-1));let any=false;
-  for(let b=0;b<G;b++){for(let a=0;a<G;a++)H[b*G+a]=sampleH(x0+a*gs,z0+b*gs);if(b%4===3)yield;}
-  for(let b=0;b<G-1;b++)for(let a=0;a<G-1;a++){const k=b*G+a,s1=Math.abs(H[k+1]-H[k])/gs,s2=Math.abs(H[k+G]-H[k])/gs,s3=Math.abs(H[k+G+1]-H[k+1])/gs,s4=Math.abs(H[k+G+1]-H[k+G])/gs;if(Math.max(s1,s2,s3,s4)>=WALL.g*WALL.coarse){ok[b*(G-1)+a]=1;any=true;}} // the coarse look: a quad with no edge near a face's slope has none (v11.273: G 25, a quad 9 m, at WALL.coarse 0.55 of the face's slope; to v11.272 G 13 at 0.6 — an 18 m quad, and a riser's band, 5 m in 4, is a third of that: 0.4 at G 13 found them at ×1.9 the time, 25 at 0.55 finds more at ×1.1)
-  if(!any){wallCache.set(ck,L);return L;}
-  const rng=mulberry((((i*73856093)^(j*19349663)^0x6b43a9b5)>>>0)),sp=WALL.sp,dz=sp*Math.sqrt(3)/2,R=WALL.rise[0];let tn=0,rb=null;
-  for(let r=Math.ceil(z0/dz);r*dz<z0+CELL;r++)for(let c=Math.ceil(x0/sp)-1;c*sp<x0+CELL;c++){
-    const x=c*sp+((r&1)?sp/2:0),z=r*dz;if(x<x0||x>=x0+CELL)continue;
-    if(!ok[Math.min(G-2,Math.floor((z-z0)/gs))*(G-1)+Math.min(G-2,Math.floor((x-x0)/gs))])continue;
-    if(++tn%64===0)yield;
-    const h=sampleH(x,z),gx=(sampleH(x+2,z)-sampleH(x-2,z))/4,gz=(sampleH(x,z+2)-sampleH(x,z-2))/4,g=Math.hypot(gx,gz);if(g<WALL.g)continue;
-    const ux=gx/g,uz=gz/g;
-    if(h>WALL.top||underChemo(x,h,z)||nearLandmark(x,z,70))continue; // under water only (WALL.top): the land's cliffs keep their ledges for now
-    if(wallBand(x,z,ux,uz,h)){ // v11.273: a riser's band — one rough face of plates laid in it, of any size, under the crest: no rows, no treads
-      if(!rb)rb=mulberry((((i*83492791)^(j*2654435761)^WALL.band.seed)>>>0));const B=WALL.band;if(rb()<B.skip)continue;
-      let hc=h;for(let d=0.75;d<10;d+=0.75){const y1=sampleH(x+ux*d,z+uz*d);if(y1-hc<B.crest*0.75)break;hc=y1;} // the crest: up the slope until it eases
-      const al=clamp(Math.atan(g),B.al[0],B.al[1]),ca=Math.cos(al),sa=Math.sin(al),len=B.len[0]+rb()*(B.len[1]-B.len[0]),th=B.thk[0]+rb()*(B.thk[1]-B.thk[0]),pro=B.pro[0]+rb()*(B.pro[1]-B.pro[0]),w=B.w[0]+rb()*(B.w[1]-B.w[0]);
-      let sl=(rb()-0.5)*B.slide;const over=h+(sl+len/2)*sa-(hc-B.cap);if(over>0)sl-=over/sa; // up or down the face, its upper end under the crest
-      const n=th/2-pro,top=h+(sl+len/2)*sa; // n: its middle this far in from the face (the face's inward normal is u·sin, −cos)
-      bigD.position.set(x+ux*(sl*ca+n*sa),h+sl*sa-n*ca,z+uz*(sl*ca+n*sa));bigD.rotation.set(Math.PI/2-al+(rb()-0.5)*B.pj,Math.atan2(ux,uz)+(rb()-0.5)*B.tw,(rb()-0.5)*B.roll,'YXZ');bigD.scale.set(w/2,len/2,th/2);bigD.updateMatrix();
-      L.push({k:0,m:bigD.matrix.clone(),x:bigD.position.x,y:bigD.position.y,z:bigD.position.z,r:Math.hypot(w/2,len/2,th/2),col:wallTint(x,z,top,rb)});
-      if(L.length>=WALL.max)break;continue;}
-    if(!WALL.flows)continue; // v11.276: the flows' blocks and columns parked (the person, 3 Dec 2026), the risers' plates only
-    if(sampleH(x+ux*R,z+uz*R)-sampleH(x-ux*R,z-uz*R)<WALL.rise[1])continue; // a face, not a bump
-    const F=wallFlow(x,z,h),T=F.top-F.bot;if(h-F.bot>WALL.low*T)continue; // the flow's upper part: the block from its lower part covers it
-    const d0=(h-F.bot)/g,qx=x-ux*d0,qz=z-uz*d0; // down the slope to where the ground meets the flow's base: the block's front
-    const pond=T>=WALL.pond[0]&&hash(F.n&255,(F.n>>8)&255^131)<WALL.pond[1]&&fbm(x*WALL.pond[2]+5,z*WALL.pond[2]+9,2)>WALL.pond[3]; // v11.272: a flow that ponded thick here — its outcrop columns
-    const pro=WALL.pro[0]+rng()*(WALL.pro[1]-WALL.pro[0]);
-    const bot=F.bot-WALL.bury,top=F.top+(rng()-0.5)*WALL.ys,D=Math.max(3,(top-F.bot+0.8)/g+1.5+pro),w=sp*(WALL.w[0]+rng()*(WALL.w[1]-WALL.w[0])),cr=WALL.colR*(0.9+rng()*0.2),back=pond?1.6*cr:0,c0=D/2-pro+back/2;
-    const yaw=Math.atan2(ux,uz)+(rng()-0.5)*WALL.tw;bigD.position.set(qx+ux*c0,(bot+top)/2,qz+uz*c0);bigD.rotation.set((rng()-0.5)*WALL.tilt,yaw,(rng()-0.5)*WALL.tilt,'YXZ');bigD.scale.set(w/2,(top-bot)/2,(D-back)/2);bigD.updateMatrix(); // a ponded flow's block stands back behind its columns
-    rng();const col=wallTint(x,z,F.top,rng);
-    L.push({k:0,m:bigD.matrix.clone(),x:bigD.position.x,y:bigD.position.y,z:bigD.position.z,r:Math.hypot(w/2,D/2,(top-bot)/2),col:col});
-    if(pond){const n=Math.max(1,Math.round(w/(WALL.colS*cr))),tx=-uz,tz=ux,fx=qx-ux*pro,fz=qz-uz*pro; // its columns: a row across the block's width at its front, each from under the ground to the flow's top ± 0.35 m
-      for(let m=0;m<n;m++){const s=(m-(n-1)/2)*WALL.colS*cr,ct=F.top+(rng()-0.5)*0.7,cx=fx+tx*s+ux*cr,cz=fz+tz*s+uz*cr;
-        bigD.position.set(cx,(bot+ct)/2,cz);bigD.rotation.set((rng()-0.5)*0.04,yaw+(rng()-0.5)*0.1,(rng()-0.5)*0.04,'YXZ');bigD.scale.set(cr,(ct-bot)/2,cr);bigD.updateMatrix();
-        const cj=0.9+rng()*0.16;L.push({k:1,m:bigD.matrix.clone(),x:cx,y:bigD.position.y,z:cz,r:Math.hypot(cr,(ct-bot)/2),col:[col[0]*cj,col[1]*cj,col[2]*cj]});}}
-    if(L.length>=WALL.max)break;}
-  wallCache.set(ck,L);return L;
 }
 
 
@@ -430,7 +364,7 @@ function* genRegion(ri,rj){
   if(wd){let W=wd;if(P.length/3>FG*FG){W=new Float32Array(P.length/3*4);W.set(wd);for(let v=FG*FG;v<P.length/3;v++)W[v*4+2]=1;}geo.setAttribute('aWood',new THREE.BufferAttribute(W,4));} // the apron's vertices (past the world's edge, the open floor) carry none
   geo.computeVertexNormals();
   const mesh=new THREE.Mesh(geo,TERRAIN_MAT);mesh.frustumCulled=false;
-  const reg={ri:ri,rj:rj,ci0:ci0,cj0:cj0,cx:x0+FR*CELL/2,cz:z0+FR*CELL/2,hg:hg,N:N,geo:geo,group:new THREE.Group(),sphere:null,imps:[],walls:[],ext:ext};reg.group.position.set(ox,0,oz); // walls (v11.271): the wall's meshes, drawn only near (cullFar)
+  const reg={ri:ri,rj:rj,ci0:ci0,cj0:cj0,cx:x0+FR*CELL/2,cz:z0+FR*CELL/2,hg:hg,N:N,geo:geo,group:new THREE.Group(),sphere:null,imps:[],ext:ext};reg.group.position.set(ox,0,oz);
   reg.group.add(mesh);
   const top=Math.max(maxH,0)+120; // structures stand up to ~100 over the ground
   reg.sphere=new THREE.Sphere(new THREE.Vector3(reg.cx,(minH+top)/2,reg.cz),Math.hypot(FR*CELL*0.71+80+ext,(top-minH)/2+(ext?600:0))); // an edge region's sphere takes its apron in (the void floor is ~550 under the apron)
@@ -445,15 +379,9 @@ function* genRegion(ri,rj){
   yield;
   // the boulders (v11.157): one instanced mesh for the region's blocks (they share one geometry), drawn near and far — the cells draw none
   {const L=[];for(let dj=0;dj<FR;dj++)for(let di=0;di<FR;di++){for(const s of (yield* rocksGen(ci0+di,cj0+dj)))L.push(s);yield;}
-    for(const [G,Lg] of [[BOULDER_G,L.filter(q=>!q.rd)],[BOULDER_R,L.filter(q=>q.rd)]])if(Lg.length){const im=new THREE.InstancedMesh(G,MATROCKF,Lg.length);im.frustumCulled=false;cutFit(MATROCKF,G); // v11.272: the broken blocks and a drowned beach's round ones, a mesh each
-      for(let i=0;i<Lg.length;i++){im.setMatrixAt(i,Lg[i].m);c.setRGB(Lg[i].col[0],Lg[i].col[1],Lg[i].col[2]);im.setColorAt(i,c);}instLocal(im,Lg,ox,oz,q=>q.m);
+    if(L.length){const im=new THREE.InstancedMesh(BOULDER_G,MATROCKF,L.length);im.frustumCulled=false;cutFit(MATROCKF,BOULDER_G);
+      for(let i=0;i<L.length;i++){im.setMatrixAt(i,L[i].m);c.setRGB(L[i].col[0],L[i].col[1],L[i].col[2]);im.setColorAt(i,c);}instLocal(im,L,ox,oz,q=>q.m);
       im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;reg.group.add(im);}}
-  yield;
-  // the wall (v11.271): a mesh a block geometry, near and far — the cells draw none, only register the blocks' collision (chunks.js placeWallSolids)
-  {const L=[];for(let dj=0;dj<FR;dj++)for(let di=0;di<FR;di++){for(const s of (yield* wallsGen(ci0+di,cj0+dj)))L.push(s);yield;}
-    for(let k=0;k<WALL_G.length;k++){const Lk=L.filter(q=>q.k===k);if(!Lk.length)continue;const G=WALL_G[k],im=new THREE.InstancedMesh(G,MATROCKB,Lk.length);im.frustumCulled=false;cutFit(MATROCKB,G);
-      for(let n=0;n<Lk.length;n++){im.setMatrixAt(n,Lk[n].m);c.setRGB(Lk[n].col[0],Lk[n].col[1],Lk[n].col[2]);im.setColorAt(n,c);}instLocal(im,Lk,ox,oz,q=>q.m);
-      im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;reg.group.add(im);reg.walls.push(im);}}
   yield;
   // the impostors, one instanced mesh per kind, instances grouped by cell so a cell's run can be zeroed when it loads
   const cellL=[];for(let dj=0;dj<FR;dj++)for(let di=0;di<FR;di++){cellL.push(yield* impostorsGen(ci0+di,cj0+dj));yield;}
@@ -541,10 +469,10 @@ function manageFar(budgetMs){
 }
 function farPending(){const px=player.pos.x,pz=player.pos.z,L=FR*CELL,a0=Math.max(RX0,Math.floor((px-FAR_R+HALF)/L)),a1=Math.min(RX1,Math.floor((px+FAR_R+HALF)/L)),b0=Math.max(RZ0,Math.floor((pz-FAR_R+HALF)/L)),b1=Math.min(RZ1,Math.floor((pz+FAR_R+HALF)/L));let n=(farGen?1:0)+(wmGen?1:0); // the far regions manageFar still owes within FAR_R, and its maps' window (v11.189: the boot waits for none)
   for(let rj=b0;rj<=b1;rj++)for(let ri=a0;ri<=a1;ri++){if(regions.has(ckey(ri,rj)))continue;const dx=(ri+0.5)*L-HALF-px,dz=(rj+0.5)*L-HALF-pz;if(dx*dx+dz*dz<FAR_R*FAR_R)n++;}return n;}
-function dropRegion(reg){scene.remove(reg.group);reg.geo.dispose();for(let dj=0;dj<FR;dj++)for(let di=0;di<FR;di++){rockCache.delete(ckey(reg.ci0+di,reg.cj0+dj));wallCache.delete(ckey(reg.ci0+di,reg.cj0+dj));} // the boulders' lists go with it (v11.157); a loaded cell keeps its own in its hash
+function dropRegion(reg){scene.remove(reg.group);reg.geo.dispose();for(let dj=0;dj<FR;dj++)for(let di=0;di<FR;di++)rockCache.delete(ckey(reg.ci0+di,reg.cj0+dj)); // the boulders' lists go with it (v11.157); a loaded cell keeps its own in its hash
   for(const o of reg.group.children)if(o.isInstancedMesh)o.dispose();regions.delete(ckey(reg.ri,reg.rj));farList.splice(farList.indexOf(reg),1);farBuilt--;} // the structure and card geometries are shared (FLORA's, FAR_IMP's): only the instance buffers go
 // after cullChunks, which sets the frustum
 function cullFar(){
   visibleRegions=0;
-  for(const reg of farList){const d=Math.hypot(reg.cx-camera.position.x,reg.cz-camera.position.z);const v=d<FAR+FR*CELL*0.71+reg.ext&&frustum.intersectsSphere(reg.sphere);reg.group.visible=v;if(v){visibleRegions++;if(reg.walls.length){const wv=d<WALL.far+FR*CELL*0.71;for(const w of reg.walls)w.visible=wv;}for(const I of reg.imps){if(I.im.tide)I.im.position.y=TIDE;else if(I.im.reach)I.im.position.y=Math.min(TIDE,0);}}}
+  for(const reg of farList){const d=Math.hypot(reg.cx-camera.position.x,reg.cz-camera.position.z);const v=d<FAR+FR*CELL*0.71+reg.ext&&frustum.intersectsSphere(reg.sphere);reg.group.visible=v;if(v){visibleRegions++;for(const I of reg.imps){if(I.im.tide)I.im.position.y=TIDE;else if(I.im.reach)I.im.position.y=Math.min(TIDE,0);}}}
 }
