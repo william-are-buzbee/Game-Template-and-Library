@@ -610,7 +610,7 @@ function* genChunk(i,j){
   const rng=mulberry(((i*73856093)^(j*19349663)^0x5bd1e995)>>>0);
   const ch=makeChunk(i,j);
   for(let jj=0;jj<GR;jj++){sampleRow(ch,jj);if(jj%2===1)yield;} // two rows a step (v11.12): 98 samples at ~35 µs is 3.4 ms; six rows was 10 against a 6 ms budget
-  finishGrid(ch);yield* buildTerrain(ch);yield;
+  finishGrid(ch);yield* buildTerrain(ch);gmPut(ch,false);yield; // its ground into the rock's map (scene.js GM, v11.274)
   // v11.22, the order: rock first (the structures' collision, the cliffs' ledges, the cell's blocks), then everything that grows, each
   // asking the hash before it stands (clearOf). One rng stream per entry (v11.2), so the order moves nothing
   placeBigSolids(ch);yield;
@@ -625,6 +625,7 @@ function* genChunk(i,j){
 }
 function loadChunkNow(i,j){if(chunks.has(ckey(i,j)))return;const g=genChunk(i,j);while(!g.next().done){}}
 function unloadChunk(ch){
+  gmPut(ch,true); // its ground out of the rock's map (v11.274)
   scene.remove(ch.group);for(const P of ch.pooled)poolRemove(P,ch);ch.pooled.length=0; // the cell's blocks out of the species pools (v11.52)
   for(const m of ch.meshes){if(m.geometry&&!FLORA.some(f=>f.geo===m.geometry||(f.glow&&f.glow.geo===m.geometry)))m.geometry.dispose();if(m.isInstancedMesh)m.dispose();if(m.isPoints&&m.material)m.material.dispose();}
   for(const s of ch.lightSrc){const k=lightSources.indexOf(s);if(k>=0)lightSources.splice(k,1);}

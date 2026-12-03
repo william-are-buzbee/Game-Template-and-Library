@@ -121,6 +121,28 @@ smooth slope as it was, no rock; and the same rule world-wide, for later — bel
 - **Seen** (the diorama, `#dio=terrace`, the fifth step down on ours' south flank): bare, the treads and risers are smooth sand ramps; with the
   rock, each riser a strip of faceted plates along the contour, the sand below and above it, nothing to stand on but the crest.
 
+## The contact (v11.274; the person, 3 Dec 2026)
+
+The person, of v11.273: the terraces' plates read ("like a patio"); the large blocks only from inside the rocky west, and they ruin the
+opening area; *"the rocks that are flat and embedded into the sand do not look bad at all. That's a useful thing to hold onto"*; and the real
+complaint — the world is *"a plane + elevation, and then objects to stick onto it"*, the seam between them *"unnoticeable at best, blatant
+clipping at worst"*: is there a transition logic, rather than hiding it with shadow and art direction? Two answers, run side by side: **the
+contact blend** (this), and a volume lab (one surface for sand and rock, an SDF; its own section when it reports).
+
+- **The ground map** (scene.js `GM`, chunks.js `gmPut`): the loaded cells' terrain grid as it is drawn — the 49×49 heights and vertex colours
+  of each cell, the same triangles — in a float texture of 8×8 cells, a cell's block by its index mod 8, written when its terrain is built and
+  cleared when it unloads (one `texSubImage2D` of 49×49 texels). A rock asks it under each of its points: the drawn ground's height, normal
+  and colour there. Not `sampleH`: the mesh is 4.5 m quads, and a rock placed by `sampleH` meets the mesh up to a metre off.
+- **The blend** (scene.js `groundBlend`, on MATROCK, MATROCKF, MATROCKB): a rock's vertices within ~1 m of the drawn ground take its normal (up
+  to 70%: the floor's light), and its pixels within ~0.9 m its colour (up to 85%, the line wobbled ±0.35 m by a noise): the sediment banked
+  over its foot. Both scale with how far the rock stands above the ground (its top over the ground at its centre; 2.5 m and up the full band,
+  less for a smaller one), and **none at all below ~1 m proud**: the flat stones set in the sand keep their colour and light — the first try
+  turned them into floor. A face turned up keeps them too: the sand banks against a rock's sides, a slab's top stays rock.
+- **Where not:** past the 8×8 cells round the camera (the far layer's rock, as before), and on WebGL1 (a vertex texture, and its sixteen
+  units are full). On r187 (`?r187`) Lambert lights by the pixel, so there only the colour blends.
+- **Seen** (the diorama, the blend on and off, key b): on the fan the big boulders sit in a skirt of the floor's colour instead of on a line;
+  the stones on the path and the slabs in the sand unchanged; the terraces' plates unchanged.
+
 ## The slope rule (the plan; the person, 2 Dec 2026: "plan for 3 eventually once we're happy with 2")
 
 The same rule for every face, not only the risers: **the slope decides** — over the repose angle, rock; under it, sediment where the sediment
@@ -132,7 +154,8 @@ with the risers.
 
 ## Open, for the person
 
-1. The wall: whether it reads as a cliff of stacked flows; the column bands (how often: `WALL.pond`). The risers (v11.273): the band, the apron, the crest (`#dio=terrace`).
-2. The land's cliffs: the wall too, or the ledges as now.
-3. The next kit: the wall's kinds 2–6 above, the fan's field, the outcrops, the talus.
-4. More places for the diorama, and when.
+1. The contact (v11.274): whether the boulders' sandy feet read as sitting in the floor, or as dirty (`#dio=fan`, b to compare).
+2. The wall: whether it reads as a cliff of stacked flows; the column bands (how often: `WALL.pond`). The risers (v11.273): the band, the apron, the crest (`#dio=terrace`).
+3. The land's cliffs: the wall too, or the ledges as now.
+4. The next kit: the wall's kinds 2–6 above, the fan's field, the outcrops, the talus.
+5. More places for the diorama, and when.

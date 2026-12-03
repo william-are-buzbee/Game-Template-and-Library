@@ -3,7 +3,7 @@
 // cells and the far layer stream round it, and the camera orbits it — the real terrain, the real fog and light, the real rock. The person,
 // 2 Dec 2026: changing the rocks' shape "in a vacuum is going to lead to just, it looking odd 15 different ways"; the rock goes to kits
 // judged here first (ROCK.md). Not part of the game: nothing reads DIO unless the address asks for it.
-// Keys: 1–4 the places, drag to turn, the wheel to come nearer, r the rock on and off (the bare ground under it), n noon or as it was, h the help.
+// Keys: 1–4 the places, drag to turn, the wheel to come nearer, r the rock on and off (the bare ground under it), b the rock's foot blended into the ground or not (v11.274), n noon or as it was, h the help.
 const DIO={on:HASH_FLAGS.some(f=>f==='dio'||f.indexOf('dio=')===0),started:false,place:0,yaw:0,pitch:0.35,dist:80,drag:null,rock:true,noon:true,helpEl:null,
   // the scarp and the fan (the person's pick, 2 Dec 2026): the collapse's axis is world.js COLL.a 3.9 rad from ours; the headwall drops from −5 to
   // −85 between 325 and 400 m out along it, the fan lies beyond at −100 to −220 (sampled 2 Dec 2026). x, z the centre the camera turns round,
@@ -34,10 +34,10 @@ function dioRock(on){DIO.rock=on;for(const m of [MATROCK,MATROCKF,MATROCKB])m.vi
 function dioNoon(on){DIO.noon=on;if(on)dioHold(0);dioHelp();}
 function dioHold(tol){let d=((clockH+SOLAR_H0)%DAY_H+DAY_H)%DAY_H-DAY_H/2;if(Math.abs(d)<=tol)return;t=Math.max(0,t-d/CLOCK_RATE);clockH=t*CLOCK_RATE;TIDE=tideAt(clockH);hazeSnap=true;eyeSnap=true;}
 function dioHelp(){if(!DIO.on)return;if(!DIO.helpEl){const e=document.createElement('div');e.id='dio-help';e.style.cssText='position:fixed;left:18px;bottom:16px;color:#cfe;font:12px Georgia,serif;letter-spacing:0.18em;text-transform:lowercase;opacity:0.8;pointer-events:none;text-shadow:0 0 4px #000;white-space:pre';document.body.appendChild(e);DIO.helpEl=e;}
-  const p=DIO.places[DIO.place];DIO.helpEl.textContent=p.what+'\n1–4 the places · drag to turn · wheel nearer · r rock '+(DIO.rock?'on':'off')+' · n '+(DIO.noon?'noon':'the clock')+' · h hide';}
+  const p=DIO.places[DIO.place];DIO.helpEl.textContent=p.what+'\n1–4 the places · drag to turn · wheel nearer · r rock '+(DIO.rock?'on':'off')+' · b blend '+(GBU.value?'on':'off')+' · n '+(DIO.noon?'noon':'the clock')+' · h hide';}
 canvas.addEventListener('mousedown',e=>{if(mode!=='dio')return;DIO.drag={x:e.clientX,y:e.clientY};});
 addEventListener('mouseup',()=>{DIO.drag=null;});
 addEventListener('mousemove',e=>{if(mode!=='dio'||!DIO.drag)return;DIO.yaw-=(e.clientX-DIO.drag.x)*0.005;DIO.pitch=clamp(DIO.pitch+(e.clientY-DIO.drag.y)*0.004,-0.3,1.4);DIO.drag={x:e.clientX,y:e.clientY};});
 canvas.addEventListener('wheel',e=>{if(mode!=='dio')return;DIO.dist=clamp(DIO.dist*Math.exp(e.deltaY*0.001),8,400);},{passive:true});
 addEventListener('keydown',e=>{if(mode!=='dio')return;const k=['Digit1','Digit2','Digit3','Digit4'].indexOf(e.code);if(k>=0&&k<DIO.places.length)dioPlace(k);
-  if(e.code==='KeyR')dioRock(!DIO.rock);if(e.code==='KeyN')dioNoon(!DIO.noon);if(e.code==='KeyH'&&DIO.helpEl)DIO.helpEl.style.display=DIO.helpEl.style.display==='none'?'':'none';});
+  if(e.code==='KeyR')dioRock(!DIO.rock);if(e.code==='KeyB'){GBU.value=GBU.value?0:1;dioHelp();}if(e.code==='KeyN')dioNoon(!DIO.noon);if(e.code==='KeyH'&&DIO.helpEl)DIO.helpEl.style.display=DIO.helpEl.style.display==='none'?'':'none';});
