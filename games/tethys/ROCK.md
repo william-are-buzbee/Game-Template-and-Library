@@ -1,7 +1,8 @@
 # ROCK.md — the rock as kits
 
 **Status (2 Dec 2026): the plan, its first tool and its first kit.** Built: the diorama (`#dio`, src/diorama.js, v11.270); the wall
-(v11.271, below: the person's pick of the first kit, 2 Dec), its risers and column bands (v11.272, "The wall's kinds"). Not built: the outcrops, the talus, the fan's field. The rest of the rock in the game
+(v11.271, below: the person's pick of the first kit, 2 Dec), its risers and column bands (v11.272, "The wall's kinds"), the risers remade from
+the terrain up (v11.273, "The terraces' risers": the slope rule's first use; the rule world-wide is planned, "The slope rule"). Not built: the outcrops, the talus, the fan's field. The rest of the rock in the game
 is still DESIGN.md's "The rock (v10.5; v11.19)": four forms and the ledges (now only where the wall is not), one placement rule. Read DESIGN.md's Structures section
 for what exists; this file is where it is going and why.
 
@@ -43,13 +44,13 @@ where the person composes them. Kept to the island's rule (CLAUDE.md: no place h
   preview.
 
 The diorama's first places, the person's pick (2 Dec 2026): **the scarp and the fan** (the collapse's headwall, its slide's field and its
-edge). Open: more places as the kits reach them (the rise by the start, a terrace riser, a dike ridge were offered).
+edge). Since v11.273 a terrace's riser (`#dio=terrace`). Open: more places as the kits reach them (the rise by the start, a dike ridge were offered).
 
 ## The diorama (v11.270)
 
-`dev.html#dio` (or `tethys.html#dio`, or `#dio=scarp`, `#dio=fan`, `#dio=edge`): the game skips the menu, the body is put at the place and
+`dev.html#dio` (or `tethys.html#dio`, or `#dio=scarp`, `#dio=fan`, `#dio=edge`, `#dio=terrace`): the game skips the menu, the body is put at the place and
 hidden (held there, so the cells and the far layer stream round it), and the camera orbits the place. Drag to turn, the wheel to come nearer,
-**1 2 3** the places, **r** every rock on or off (the bare ground), **n** the light held at noon or the clock left to run, **h** the help.
+**1–4** the places, **r** every rock on or off (the bare ground), **n** the light held at noon or the clock left to run, **h** the help.
 No save, no sound, no pointer lock. The places are `DIO.places` in src/diorama.js: a centre, its height over the ground, the bearing, pitch
 and distance the camera starts at.
 
@@ -84,7 +85,7 @@ The stacked flows are one of the ways rock makes a wall on a young volcanic isla
 | | the wall | from | where (by the geology, never a place) | status |
 |---|---|---|---|---|
 | 0 | stacked flows | flows piled on flows, cut by a face | every steep face under water | built, v11.271 |
-| 0a | a drowned shoreline's riser | the island sank in steps; at each stillstand the waves cut a cliff into the flows and a platform at its foot | a short face (under 22 m in ±20 m) over a flat platform, its foot above −175 m (`wallRiser`): the row above the foot juts 1.8 m as the wave notch's lip; the talus at its foot is a boulder beach rolled round (`BOULDER_R`) | built, v11.272 |
+| 0a | a drowned shoreline's riser | the island sank in steps; at each stillstand the waves cut a cliff into the flows and a platform at its foot | a short face (5–22 m in ±20 m), its foot above −175 m (`wallBand`): since v11.273 a band of plates laid in the face over a sand apron ("The terraces' risers"; v11.272's rows and lip struck); the talus at its foot a boulder beach rolled round (`BOULDER_R`) | built, v11.272; remade v11.273 |
 | 1 | columns | a flow that ponded thick cooled slowly and cracked into prisms | a band: one flow in seven, at least 4.2 m thick, in patches (`WALL.pond`): its outcrop a row of hexagonal columns in front of its blocks | built, v11.272 |
 | 2 | a dike | one sheet of magma that cooled from its walls: columns lying across it | the dike ridges' flanks (the cell's `dk`, as v11.269 tried) | not built |
 | 3 | pillows | lava that erupted under water piles its loaves into steep fronts | the rift arms and the flows under the surf (`young` 0.5–0.85) | not built |
@@ -95,9 +96,43 @@ The stacked flows are one of the ways rock makes a wall on a young volcanic isla
 The reds' crust (v11.272): a block in the reds' depths (−150 to −24, FLORA rind's) takes up to 45% of their crust's colour at random — the walls
 covered the rock the crusts grew on.
 
+## The terraces' risers (v11.273; the person, 2 Dec 2026)
+
+The person, of v11.272's risers laid in rows of blocks: *"it just looks almost like... hadrians wall? But modern day. It was something you could
+jump on"*, and the bare slope before it *"looked more normal"*; then asked how believable a rock wall is on a terrace a few metres high, and at what
+size rock becomes a necessity. What decides it is the slope, not the height: loose sand stands at its angle of repose, ~30–35°, and no steeper; a
+face steeper than that sheds what lands on it and stays bare rock, at any height; a gentler one is buried, given the sediment, and on a shield's
+flank there is plenty (the waves' sand, the rubble the cliff sheds). A drowned sea cliff weathers into three parts: its foot buried in its own
+apron of sand and rubble, a band of bare rock above too steep to hold anything, its crest rounded; the platform above it slopes gently seaward.
+v11.272's risers were 50–70° from foot to crest, so all rock — but laid as level rows with flat tops, a staircase no cliff is. The person's pick
+(2 Dec 2026), of three: **reshape the riser in the terrain itself, and rock only on its steep band, as one rough face** (the other two: the
+smooth slope as it was, no rock; and the same rule world-wide, for later — below).
+
+- **The terrain** (world.js `terrRise`, `TERR_P`): a step's drop across its width, t 0 (its tread) → 1 (the tread below): the tread takes 5%
+  sloping seaward; the band 43% across t 0.34–0.46 (a smoothstep: the crest rounded, ~60° at its steepest on ours' middle steps, where a step is
+  ~25 m wide); the apron 47% across t 0.42–0.80, concave (~37° at its top to ~22° at its foot); the tread below 5%. Every record with terraces
+  takes it (ours and the giant: on the giant's 100 m steps the band is ~33° and no plate is laid). `ISLANDS[0]` is no longer bit-identical over
+  the terraces, by this decision.
+- **The rock** (far.js `wallsGen`'s band, `wallBand`, `WALL.band`): a lattice point on a riser (slope ≥ 0.95, the ground rising 5–22 m between
+  20 m below and 20 m above, its foot above −175) is a plate laid in the face — pitched back to the face's own angle (±0.16 rad), so it has no top
+  to stand on; 2–5 m across, 2.5–6 m up the face, 1.6–3 m into the hill, 0.05–0.9 m proud; slid up or down the face but its upper end 0.3 m under
+  the crest; turned ±0.23, rolled ±0.16; 12% of the points left to the sand. Its own random stream, so the flows' blocks elsewhere are as they
+  were. The coarse look that skips a cell's flat quads is finer: a 9 m quad at a slope of 0.52 (an 18 m quad at 0.57 before: a band 5 m tall in 4 m is a third of that).
+- **Seen** (the diorama, `#dio=terrace`, the fifth step down on ours' south flank): bare, the treads and risers are smooth sand ramps; with the
+  rock, each riser a strip of faceted plates along the contour, the sand below and above it, nothing to stand on but the crest.
+
+## The slope rule (the plan; the person, 2 Dec 2026: "plan for 3 eventually once we're happy with 2")
+
+The same rule for every face, not only the risers: **the slope decides** — over the repose angle, rock; under it, sediment where the sediment
+reaches. So every steep face gets the riser's anatomy at its own scale: an apron at its foot (the talus, sand), the bare band, the crest; the
+scarp's headwall rebuilt that way (its stacked flows as the band, a talus apron at its foot instead of the fan meeting the wall); the dike
+ridges' flanks; the hummocks; and on land the cliffs (the ledges' successor). The terrain is the first half — a face's foot buried in what it
+sheds needs the terrain to carry the apron, as `terrRise` does for the risers — and the rock the second. Not started: once the person is happy
+with the risers.
+
 ## Open, for the person
 
-1. The wall: whether it reads as a cliff of stacked flows, or as terraces; the risers' lip and beach; the column bands (how often: `WALL.pond`).
+1. The wall: whether it reads as a cliff of stacked flows; the column bands (how often: `WALL.pond`). The risers (v11.273): the band, the apron, the crest (`#dio=terrace`).
 2. The land's cliffs: the wall too, or the ledges as now.
 3. The next kit: the wall's kinds 2–6 above, the fan's field, the outcrops, the talus.
 4. More places for the diorama, and when.

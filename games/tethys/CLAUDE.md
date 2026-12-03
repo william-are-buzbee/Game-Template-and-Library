@@ -440,7 +440,7 @@ diversity, believability, review) · `CHANGELOG.md` history · `HANDOFF.md` now 
   (what the world map cost); `report()` (F9); `probe()` (F8);
   `machine('home')` (this browser's name in its reports); `tier()` (this start's tier, why, and the machine's verdict; `tier('forget')` judges again).
 - **The URL**: `#low` `#high`, `#zoo`, `#lab` or `#lab=<base64 spec>`, `#bench` (it arms the first click: an audio context needs a gesture),
-  `#creator` (grants the menu's creator word), `#dio` / `#dio=scarp|fan|edge` (the rock diorama, v11.270: an orbit camera at a place, r the rock on and off; ROCK.md).
+  `#creator` (grants the menu's creator word), `#dio` / `#dio=scarp|fan|edge|terrace` (the rock diorama, v11.270: an orbit camera at a place, r the rock on and off; ROCK.md).
 - **The menu**: new game, continue — the slot whose world the menu shows, into it at once, and only it: not there after a death that ended the
   line or on a first visit (v11.213, the person's rule) — saves (any slot; in IndexedDB — clear the site's data to start clean; the tests use memory),
   options (the effects list), the creator. Esc in play with the pointer free saves and returns (esc twice when locked). A death writes its cause to the slot.

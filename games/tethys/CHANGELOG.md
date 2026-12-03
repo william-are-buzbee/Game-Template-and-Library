@@ -13579,3 +13579,76 @@ draws, ×1.12 triangles): a drowned beach is under water, and the rounding is no
 3. The reds' crust on the blocks: too much, too little.
 4. Next of the kinds: a dike's columns, pillows, rubble, tuff, reef (ROCK.md).
 
+
+## v11.273 — the terraces' risers, from the terrain up (2 Dec 2026)
+
+The person (2 Dec 2026), of v11.272's risers laid in rows of blocks: *"it just looks almost like... hadrians wall? But modern day. It was
+something you could jump on"*; the bare slope *"looked more normal"*; and asked how believable a rock wall is on a terrace a few metres high,
+and at what size rock becomes a necessity. The answer (ROCK.md "The terraces' risers"): the slope decides, not the height — sand stands at its
+angle of repose, ~30–35°, and a face steeper than that stays bare rock at any height. A drowned sea cliff weathers into a sand-and-rubble apron
+at its foot, a bare band above, a rounded crest; the platform above slopes gently seaward. Of three ways on, the person's pick: *"Option 2 sounds
+good, but 3 is just an extension of that work ... let's go through with 2 and plan for 3 eventually once we're happy with 2."*
+
+**The terrain** (world.js `terrRise`, `TERR_P`): a step's drop across its width was one smoothstep over 0.36–0.64 of it — 50–70° from foot to
+crest. Now: the tread 5% sloping seaward; the band 43% over 0.34–0.46 (~60° at its steepest on ours' middle steps, the crest rounded); the
+apron 47% over 0.42–0.80, concave (~37° to ~22°); the tread below 5%. Every record with terraces takes it (ours, the giant). **`ISLANDS[0]` is no
+longer bit-identical over the terraces (700–1000 m out), by the person's decision**; the heights move by up to 3.4 m within a step, every step's
+top and foot where they were.
+
+**The rock** (far.js `wallsGen`, `wallBand`, `WALL.band`, `wallTint`): v11.272's riser rows and the notch's lip are struck. A lattice point on a
+riser (slope ≥ 0.95, the ground rising 5–22 m between 20 m below and 20 m above, its foot above −175) is a plate laid in the face, pitched back
+to the face's own angle (±0.16 rad) so it shows no top to stand on: 2–5 m across, 2.5–6 m up the face, 1.6–3 m into the hill, 0.05–0.9 m proud,
+slid up or down the face but its upper end 0.3 m under the crest, turned ±0.23, rolled ±0.16; 12% of the points left to the sand. The same block
+geometry and collider (`WALL_G[0]`, `BOXP`). Its own random stream (`WALL.band.seed`): the flows' blocks elsewhere draw as before. The coarse
+look that skips a cell's flat quads is finer: a 9 m quad at a slope of 0.52 (`WALL.G` 25, `WALL.coarse` 0.55; an 18 m quad at 0.57 to v11.272,
+and a 5 m band is a third of that — at 0.38 on the old quads it found them at ×1.9 the time). In the 361 cells round ours: 24,485 → 24,870
+blocks; the column bands 3,474 → 1,717 columns in 31 → 17 cells (half stood on the risers, which are plates now); the round talus (`rd`)
+4,905 → 5,447.
+
+**The diorama** (src/diorama.js): a fourth place, `#dio=terrace` (key 4) — the fifth step down on ours' south flank, from the tread below.
+
+**Seen** (the diorama, three views, the rock on and off): bare, the risers are smooth sand ramps; a first try with boxes on the band (tops under
+the crest, pitched seaward) still read as a broken row of steps; the plates read as a strip of faceted rock along each riser, sand below and
+above, nothing to stand on but the crest. From above, the strips run along the contours. The scarp keeps its strata; the rule lays plates
+on the slide's short steep hummock flanks too (a face 5–22 m tall is a band wherever it is).
+
+**The warm-up** (main.js `warmCast`): the bodies' shadow pass's depth program compiled the first frame a body cast in sight — at the boot by the
+menu's creature, by chance of the menu's view. The new terraces moved that view, and it compiled in play instead: test/gpu.js found it at every
+place (`sight` 0 → 1, a stall). Now the warm-up runs one pass of its own: a light, a caster of one tiny triangle, a camera turned away, into a
+target of a texel. The boot links 46 programs as before.
+
+**Tests:** test/glow.js — the scavenger stands 30 m across the current from the carcass, not due east: since v11.229 the smell carries down the
+current, and with the carcass the world's change put elsewhere, due east was upstream and the plume, not the glow, decided. test/snow.js — the
+light is put by the nearest flake again after the three steps it takes into the pool: at 480 m the snow is sparse and the first flake can be gone.
+
+Also: the full suite (ALL OK), types, lint; test/sound.js --check (41 of 49 the same to the bit).
+
+**What it cost:**
+
+Nothing worse by 10%. What a frame asks of the GPU (test/gpu.js against v11.272's head, 1600×900, exact; `gpu.json` updated):
+
+| place | draws | triangles | other |
+|---|---|---|---|
+| forest | 297 → 291 ×0.98 | ×1.02 | uploads 362 → 338 KB ×0.93 |
+| atoll | 298 → 294 ×0.99 | ×1.00 | |
+| open | 41 → 41 | ×1.00 | |
+| coast | 185 → 180 ×0.97 | ×1.00 | uploads 134 → 117 KB ×0.88 |
+| wood (the giant, land) | 60 → 60 | ×1.00 | |
+| shore | 298 → 308 ×1.03 | ×1.02 | |
+| canopy | 356 → 354 ×0.99 | ×1.01 | |
+
+Nothing compiled at first sight (0 → 1 at every place before `warmCast`, above); the boot 46 programs, 1249 → 1250 draws, 33.3 → 33.9 MB to
+buffers. The world (test/bench.js, µs a sample): ×0.98–1.08 over the five windows, the load ×0.98 — `terrRise` is a few more operations than a
+smoothstep, and only inside the terraces' ring; the world is not the same, by design (ours over the terraces). The wall's generation (wallsGen
+over the 361 cells round ours, best of three): 3.05 → 3.38 ms a cell, ×1.11 — the finer coarse look; a region's 16 cells are spread over frames
+by its yields. The sound: every take within its tolerance.
+
+**Planned** (ROCK.md "The slope rule"): the same rule for every face — the apron, the band, the crest at each face's own scale: the scarp, the dike
+ridges, the hummocks, the land's cliffs. Once the person is happy with the risers.
+
+**Unseen, ask in this order:**
+1. The risers (`#dio=terrace`, or `tp(0, 872, 10)` in play): whether the band reads as a rock face over sand, and whether the plates read as
+   rock or as paving leant on a slope.
+2. The apron and the crest: too steep, too soft; the band's height (`TERR_P.band`, 43% of the 12 m step).
+3. Whether 12% bare (`WALL.band.skip`) shows enough sand through the band.
+4. The column bands, fewer now (only on the tall faces): enough.

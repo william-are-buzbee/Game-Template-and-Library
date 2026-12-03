@@ -4,9 +4,14 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
-**v11.272 (2 Dec 2026): the terraces' risers and the column bands** (far.js `wallRiser`, `WALL.pond`, `rocksGen` `rd`; flora.js `hexColumnGeo`,
-`BOULDER_R`, `rockWear`; ROCK.md "The wall's kinds"). A drowned shoreline's riser: a lip over the wave notch, a boulder beach of round blocks at
-its foot, the reds' crust on its blocks; a ponded flow's outcrop: a row of columns before the strata. **Ask:** the risers, how often the columns.
+**v11.273 (2 Dec 2026): the terraces' risers, from the terrain up** (world.js `terrRise`, `TERR_P`; far.js `wallBand`, `WALL.band`; diorama
+`#dio=terrace`; ROCK.md "The terraces' risers", "The slope rule"). The person found v11.272's risers a Hadrian's wall; the slope decides, not the height.
+Each riser is now a sand apron, a bare band of plates laid in the face, a rounded crest; `ISLANDS[0]` moved over the terraces by that decision. The
+same rule world-wide is planned. **Ask:** the band (`#dio=terrace`), the apron and crest, how much sand shows through.
+
+**v11.272 (2 Dec 2026): the terraces' risers and the column bands** (far.js `WALL.pond`, `rocksGen` `rd`; flora.js `hexColumnGeo`,
+`BOULDER_R`, `rockWear`; ROCK.md "The wall's kinds"). A drowned shoreline's riser (its rows and lip struck in v11.273), a boulder beach of round blocks at
+its foot, the reds' crust on its blocks; a ponded flow's outcrop: a row of columns before the strata. **Ask:** how often the columns.
 
 **v11.271 (2 Dec 2026): the scarp's wall** (far.js `wallsGen`, `wallFlow`; flora.js `blockGeo`; chunks.js `placeWallSolids`; physics.js `BOXP`;
 ROCK.md "The wall"). The person's first kit: every steep face under water laid block by block in level strata, the flows cut by the face; the
@@ -18,11 +23,6 @@ at the place with an orbit camera, r the rock on and off. The game's rock is unc
 
 **v11.269 (2 Dec 2026): the noise buffers' own stream** (audio.js `auRng`; test/sound.json, test/snow.js). The sound check broke on a change to the
 world with no sound changed: the noise buffers drew from Math.random after the boot's draws. Each now has its own seeded stream.
-
-**v11.268 (1 Dec 2026): colour as tabs** (creatures_spec.js `coatFromColour`, `coatTab`; creator.js `crtCoats`; test/creator.js; CREATOR.md
-Twenty-second round). The person found the painter confusing; now the coats' card has tabs — its kind's coats, each pigment its clade carries, and
-nonsense — each twelve whole-creature palettes: one click colours the whole animal (body, countershaded belly, darker marks, softer fins). The painter
-is struck. **Next, the person's:** countershading by degree, texture. **Ask:** whether twelve a tab is enough.
 
 ## Open
 
