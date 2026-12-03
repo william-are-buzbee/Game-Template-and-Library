@@ -128,7 +128,7 @@ request says what it cost before the person plays it (the root `docs/decisions.m
 `shell.html` the page (the build puts the scripts at `<!--SCRIPTS-->`); `src/` the game; `build.js`, `build.py`; `loader.js` tethys.html's loader (three.js and the world cache, then the game); `tsconfig.json` and `types/` the
 type checker's; `serve.js` the dev server and
 the sound bench's sink; `test/` the tests, the stub, the benches, the previews (`test/README.md`); `vendor/` `WB`; `tools/` vendor.js and
-dist.js; `archive/` old docs kept whole; the design docs.
+dist.js; `archive/` old docs kept whole; `parked/` code kept out of the game, unloaded and unchecked (v11.277: the contact blend and the volume; its README says how each was wired); the design docs.
 
 | src file | owns |
 |---|---|

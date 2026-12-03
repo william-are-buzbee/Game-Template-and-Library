@@ -311,7 +311,7 @@ function growUp(c){const ch=c.chunk,a=spawn(ch,c.kind,c.pos,SIMR,{ent:c.ent,seed
 // ---------- steering ----------
 const TURN_MIN=0.35; // the least share of its turn rate a slow body keeps (the veil at a fifth of its speed turns at 0.41 rad/s; its hand number was 0.35)
 const ACC_REF=2; // 1/s: the accel the behaviours' urgencies were tuned at (the roster's median derived accel; v11.71) — seek's rate is the behaviour's urgency × the body's accel over this, so the abyssal (0.8) answers at 0.4 of what the needle (3.6) does at 1.8
-function seek(c,target,speed,dt,accel,fight){const k=slowOf(c);speed*=k;accel*=(c.def.accel||ACC_REF)/ACC_REF;T1.copy(target).sub(c.pos);const L=T1.length();if(L<0.001)return;T1.multiplyScalar(speed/L);curComp(c,T1,fight===undefined?speed:Math.max(speed,fight*k));c.vel.lerp(T1,1-Math.exp(-accel*dt));} // fight (v11.269, m/s): the speed it may work at against the current when that is more than the way it goes (the hover's: HOVER)
+function seek(c,target,speed,dt,accel,fight){const k=slowOf(c);speed*=k;accel*=(c.def.accel||ACC_REF)/ACC_REF;T1.copy(target).sub(c.pos);const L=T1.length();if(L<0.001)return;T1.multiplyScalar(speed/L);curComp(c,T1,fight===undefined?speed:Math.max(speed,fight*k));c.vel.lerp(T1,1-Math.exp(-accel*dt));} // fight (v11.278, m/s): the speed it may work at against the current when that is more than the way it goes (the hover's: HOVER)
 // the chase's steering (v11.92, COMBAT.md §10.3): a swimmer turns, it does not flip — its heading (the velocity's, or the body's when still) comes round toward
 // the way it wants at its turn rate (rad/s, derive's; × turnK in the committed lunge), so its turning radius is its speed over that rate (the ridge 7.7 m at
 // 9.5 m/s) and an overshoot is a circle back, nose first. seek's lerp let a hunter reverse in place and wobble on a prey beside its own trunk (the orbit)
@@ -583,7 +583,7 @@ const HOVER={drift:[0.3,1.5,37,53], // the drift's reach (× its length, at leas
   every:[20,40], // s between shifts of its spot
   step:[0.8,2,3], // a shift in body lengths, and at least m
   go:0.1}; // the share of its speed it hovers at, at most (the ortho 0.9 m/s, the arrow 0.6) — over the ground: against the current it works at up to its cruise
-// (v11.269; to v11.268 the hover's 0.1 was its effort against the current too, so a needle, 0.65 m/s of it, slipped off its spot in a 0.7 m/s current all its rest)
+// (v11.278; to v11.277 the hover's 0.1 was its effort against the current too, so a needle, 0.65 m/s of it, slipped off its spot in a 0.7 m/s current all its rest)
 const HOVER_P=V3();
 function hoverShift(c){const d=c.def,p=c.wander,R=d.home||30,hx=c.pos.x-c.home.x,hz=c.pos.z-c.home.z,h0=Math.sqrt(hx*hx+hz*hz);c.wanderT=srnd(HOVER.every[0],HOVER.every[1]);
   for(let k=0;k<6;k++){const a=SIMR()*TAU,r=Math.max(HOVER.step[2],srnd(HOVER.step[0],HOVER.step[1])*d.size),x=worldX(c.pos.x+Math.cos(a)*r,30),z=worldZ(c.pos.z+Math.sin(a)*r,30),fh=groundAt(x,z);
@@ -594,7 +594,7 @@ function restStep(c,dt){const d=c.def,m=d.rest,p=c.wander;
   if(m==='slow'){c.wanderT-=dt;if(c.wanderT<=0||c.pos.distanceTo(p)<3)setWander(c);seek(c,p,d.speed*(d.cruiseF||0.45)*REST.slow,dt,0.6);return;}
   if(m==='hover'){c.wanderT-=dt;if(c.wanderT<=0)hoverShift(c);const L=d.size,A=Math.max(HOVER.drift[1],HOVER.drift[0]*L),B=Math.max(HOVER.bob[1],HOVER.bob[0]*L),ph=c.t0,q=HOVER_P;
     q.set(p.x+A*Math.sin(TAU*t/HOVER.drift[2]+ph),p.y+B*Math.sin(TAU*t/HOVER.bob[2]+ph*2.3),p.z+A*Math.cos(TAU*t/HOVER.drift[3]+ph*1.7));c.sink=1;
-    seek(c,q,Math.min(d.speed*HOVER.go,0.3+c.pos.distanceTo(q)*0.5),dt,1.2,d.speed*(d.cruiseF||0.45));return;} // v11.269: against the current at up to its cruise (HOVER)
+    seek(c,q,Math.min(d.speed*HOVER.go,0.3+c.pos.distanceTo(q)*0.5),dt,1.2,d.speed*(d.cruiseF||0.45));return;} // v11.278: against the current at up to its cruise (HOVER)
   const dx=p.x-c.pos.x,dz=p.z-c.pos.z,far=Math.sqrt(dx*dx+dz*dz);
   if(far>REST.arrive){c.sink=1;seek(c,p,Math.min(d.speed*REST.go,0.4+far*0.5),dt,1.2);return;}
   c.sink=m==='bury'?REST.bury:1;const k=Math.min(1,2*dt);c.vel.x-=c.vel.x*k;c.vel.z-=c.vel.z*k;c.vel.y+=((p.y-c.pos.y)*0.8-c.vel.y)*k;}
