@@ -4,6 +4,11 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.275 (3 Dec 2026): the volume, an experiment** (src/diorama.js `VOL`, key v; ROCK.md "The volume"). The diorama only: the ground and the
+rock over the cell under the place as one signed distance field, joined by a smooth min, meshed by surface nets at 1 m — no contact line. The
+scarp's strata read well, the fan's blocks turn to mounds, the terrace's plates melt in; ×4–8 the triangles, ~1 s a cell. **Ask:** one surface or
+the contact blend; worth an adaptive mesh near the player.
+
 **v11.274 (3 Dec 2026): the rock's foot in the ground** (scene.js `GM`, `groundBlend`, `GB`; chunks.js `gmPut`; diorama key b; ROCK.md
 "The contact"). The person asked for a transition between rock and terrain, not a seam hidden. The loaded cells' drawn ground goes into a float
 texture; near the contact a rock takes the ground's colour (per pixel) and normal (per vertex), so a boulder sits in a skirt of the floor. Only rocks
