@@ -227,7 +227,7 @@ body.creator #title{opacity:0!important}
 <div id="fade" class="layer"></div>
 <canvas id="spark" class="layer"></canvas>
 <div id="stats"></div>
-<script>window.TETHYS_BUILD={v:"v11.276",wh:"bf5536ed013a1092"};</script>
+<script>window.TETHYS_BUILD={v:"v11.277",wh:"606b4fbf515077bb"};</script>
 <script>
 // loader.js — the page's loader, in tethys.html only, outside the game's bundle and before it: three.js and the world cache fetched side by side, then the
 // game. Since v11.215 (three.js-ready) three.js is loaded as a module — every release after r160 is only that — with import(); its exports are copied onto
@@ -1059,14 +1059,6 @@ function sectorW(a,c,hw,fade){const x=a-c;let d=x<TAU&&x>-TAU?x:x%TAU;if(d<0)d+=
 // gives up on a read's fast path: every `R.x` in sample() and islandH was a lookup by name (sample() 30% slower near the islands for it). A key
 // a record lacks reads undefined as before; a new key goes in this list (test/records.js fails on a record with a key outside it, or a key
 // deleted: set it undefined instead)
-// v11.273: a terrace's riser, across one step: t 0 its tread above → 1 the tread below, the drop 0 → 1. The person (2 Dec 2026), of the
-// risers laid in rows of blocks: "it just looks almost like... hadrians wall"; the smooth slope read truer. A drowned sea cliff is not a
-// staircase: what holds sand is the repose angle (~30–35°), so the cliff's foot is buried in its own sand and rubble (the apron: concave,
-// ~37° at its top to ~22°), a short band above it too steep for anything to lie on stays bare rock (~65°, the wall's), its crest rounded,
-// its tread sloping gently seaward. TERR_P: tread the drop each tread takes; c0–c1 the band's span of t and band its share; a0–a1 the
-// apron's and apron its share; cave how concave the apron is (its slope at the top 1+cave, at the foot 1−cave of its mean)
-const TERR_P={tread:0.05,c0:0.34,c1:0.46,band:0.43,a0:0.42,a1:0.8,apron:0.47,cave:0.3};
-function terrRise(t){const P=TERR_P,s=clamp((t-P.a0)/(P.a1-P.a0),0,1);return P.tread*clamp(t/P.c0,0,1)+P.band*smooth(P.c0,P.c1,t)+P.apron*((1+P.cave)*s-P.cave*s*s)+P.tread*clamp((t-P.a1)/(1-P.a1),0,1);}
 /** @typedef {{id:any,x:any,z:any,rot:any,sc:any,ns:any,state:any,age:any,asq:any,sat:any,h0:any,prof:any,terr:any,rimR:any,rimW:any,rimH:any,lagH:any,patch:any,coll:any,dike:any,rifts:any,riftR:any,vent:any,seep:any,isle:any,flank:any,fade:any,reach:any,core:any,land:any,barrier:any,isl:any,apr:any,carb:any,bare:any,knob:any,arm:any,lobe:any,lmax:any,lbR:any,lbG:any,bite:any,btR:any,rdg:any,cny:any,rdgR:any,rdgF:any,hi:any,hiS:any,quiet:any,an:any,rimM:any,sh:any,vly:any,hops:any,rng:any,_c:any,_s:any}} Rec — a record's every key (recNew), closed: the type checker flags a key misspelt or added later (v11.193, test/types.js) */
 /** @returns {Rec} */function recNew(){return {id:undefined,x:undefined,z:undefined,rot:undefined,sc:undefined,ns:undefined,state:undefined,age:undefined,asq:undefined,sat:undefined,h0:undefined,prof:undefined,terr:undefined,rimR:undefined,rimW:undefined,rimH:undefined,lagH:undefined,patch:undefined,coll:undefined,dike:undefined,rifts:undefined,riftR:undefined,vent:undefined,seep:undefined,isle:undefined,flank:undefined,fade:undefined,reach:undefined,core:undefined,land:undefined,barrier:undefined,isl:undefined,apr:undefined,carb:undefined,bare:undefined,knob:undefined,arm:undefined,lobe:undefined,lmax:undefined,lbR:undefined,lbG:undefined,bite:undefined,btR:undefined,rdg:undefined,cny:undefined,rdgR:undefined,rdgF:undefined,hi:undefined,hiS:undefined,quiet:undefined,an:undefined,rimM:undefined,sh:undefined,vly:undefined,hops:undefined,rng:undefined,_c:undefined,_s:undefined};}
 // The records' own data on shapes of their own (v11.197; the person's GC pauses, analysis_project.md). V8 gives an object literal the shape of every
@@ -1162,8 +1154,8 @@ function islandH(R,x,z,o,plx,plz){
   hb+=hills*(0.5+0.5*smooth(0,270,rw));
   const tAll=T.n*T.step;let hSmooth=hb-tAll*tS;
   // the terraces: the slope between -60 and -156 cut into eight 12 m steps at the stillstands, rings round the whole island,
-  // buried where the collapse debris lies over them (cw); each step's riser as a drowned sea cliff weathers (terrRise, v11.273)
-  const tv=tS*T.n,tf=Math.floor(tv),tfr=tv-tf,tStep=(tf+terrRise(tfr))*T.step;
+  // buried where the collapse debris lies over them (cw)
+  const tv=tS*T.n,tf=Math.floor(tv),tfr=tv-tf,tStep=(tf+smooth(0.36,0.64,tfr))*T.step;
   let h=hb-lerp(tStep,tAll*tS,cw);
   // the dikes: on the oldest flank between the terraces, radial ridges every 2π/22, sharp, 8-34 m, each varying along its length
   let dkr=0;
@@ -2637,20 +2629,16 @@ function addEllipsoid(ch,W){
 // plane n.x <= DINR becomes ((W^-T n) . (p - c)) <= DINR, normalised.
 const DN=(function(){const t=(1+Math.sqrt(5))/2,out=[];for(const a of [1,-1])for(const b of [1,-1]){out.push([a,0,b*t]);out.push([0,a*t,b]);out.push([a*t,b,0]);}return out.map(v=>{const l=Math.hypot(v[0],v[1],v[2]);return [v[0]/l,v[1]/l,v[2]/l];});})();
 const DINR=0.7946544723; // the inradius of a dodecahedron of circumradius 1 (flora.js rockGeo builds the drawn rock on the same figure)
-// BOXP (v11.271, flora.js WALL_G; far.js wallsGen): a box's planes in the same form as the dodecahedron's — half-size 1 each way: the six faces at 1,
-// and those six again so the rock loop's twelve hold (a plane twice is the same test). R: its circumradius (√3) over the dodecahedron's 1, for
-// the bound. A wall's block collides as this through its instance's matrix (chunks.js placeWallSolids)
-const BOXP=(function(){const n=[],d=[];for(let r=0;r<2;r++)for(const v of [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]){n.push(v);d.push(1);}return {n:n,d:d,R:Math.sqrt(3)};})();
-function addRock(ch,W,P){ // P (v11.271): a figure's planes ({n,d,R}: BOXP), else the dodecahedron's
+function addRock(ch,W){
   const a=W[0],d=W[1],g=W[2],b=W[4],e=W[5],h=W[6],c=W[8],f=W[9],i=W[10]; // rows (a b c / d e f / g h i) of the 3x3
   const A=e*i-f*h,B=-(d*i-f*g),C=d*h-e*g,det=a*A+b*B+c*C;if(Math.abs(det)<1e-9)return;
   const id=1/det;
   // the inverse, by rows: r0=(A, -(b*i-c*h), (b*f-c*e)) ...; W^-T n = (col0 of Winv . n, col1 . n, col2 . n) = (rows of Winv^T)
   const i00=A*id,i01=-(b*i-c*h)*id,i02=(b*f-c*e)*id,i10=B*id,i11=(a*i-c*g)*id,i12=-(a*f-c*d)*id,i20=C*id,i21=-(a*h-b*g)*id,i22=(a*e-b*d)*id;
   const cx=W[12],cy=W[13],cz=W[14],pl=new Float32Array(48);
-  for(let k=0;k<12;k++){const n=P?P.n[k]:DN[k];let nx=i00*n[0]+i10*n[1]+i20*n[2],ny=i01*n[0]+i11*n[1]+i21*n[2],nz=i02*n[0]+i12*n[1]+i22*n[2];const nl=len3(nx,ny,nz);nx/=nl;ny/=nl;nz/=nl;
-    pl[k*4]=nx;pl[k*4+1]=ny;pl[k*4+2]=nz;pl[k*4+3]=(P?P.d[k]:DINR)/nl+nx*cx+ny*cy+nz*cz;}
-  const br=Math.max(len3(W[0],W[1],W[2]),len3(W[4],W[5],W[6]),len3(W[8],W[9],W[10]))*(P?P.R:1);
+  for(let k=0;k<12;k++){const n=DN[k];let nx=i00*n[0]+i10*n[1]+i20*n[2],ny=i01*n[0]+i11*n[1]+i21*n[2],nz=i02*n[0]+i12*n[1]+i22*n[2];const nl=len3(nx,ny,nz);nx/=nl;ny/=nl;nz/=nl;
+    pl[k*4]=nx;pl[k*4+1]=ny;pl[k*4+2]=nz;pl[k*4+3]=DINR/nl+nx*cx+ny*cy+nz*cz;}
+  const br=Math.max(len3(W[0],W[1],W[2]),len3(W[4],W[5],W[6]),len3(W[8],W[9],W[10]));
   const s={t:4,x:cx,y:cy,z:cz,pl:pl,br:br};ch.solids.push(s);hashAdd(ch,s,cx-br,cx+br,cz-br,cz+br);solidBound(ch,cx,cy,cz,br);
 }
 // Lumps: {x,y,z,r,s,rot} (a rock lump: a dodecahedron of circumradius r, stretched s and tilted rot, through m) or
@@ -3855,57 +3843,6 @@ const MATSHELL=addTint(new THREE.MeshLambertMaterial({vertexColors:true}),'lam',
 // the boulders (v11.157, far.js rocksGen): drawn by the far layer to ROCK_FAR, fading over ROCK_FADE (farCut) — past ~900 m the veil leaves 3%, and on
 // the low tier the far cut's start (FOG_CUT0, 620) is the end of anything
 const ROCK_FAR=Math.min(900,FAR*0.62),ROCK_FADE=120,MATROCKF=addTint(rockMaterial(ROCK_FAR,ROCK_FADE),'lamrockf',true,1,undefined,'rock');
-// ---------- the rock's foot in the ground (v11.274; ROCK.md "The contact") ----------
-// The person (3 Dec 2026): the rocks are not bad in themselves; the line where a rock meets the ground is — "a plane + elevation, and then
-// objects to stick onto it", the seam "unnoticeable at best, blatant clipping at worst". So every rock (the ledges MATROCK, the boulders
-// MATROCKF, the wall and the structures MATROCKB) asks the ground as it is drawn under each of its points: the ground map, GM, the loaded cells'
-// own terrain grid (chunks.js buildTerrain's heights and vertex colours, the same triangles: a quad's diagonal from (0,1) to (1,0)), one block of
-// 49×49 texels a cell in a window of GM_N×GM_N cells by the cell's index mod GM_N, each texel (height, colour packed in 24 bits, the cell's i, j)
-// — a block not its cell's is no ground (unloaded, or a cell past the window: the far layer's rock is as before). Near the ground a rock's
-// vertices take the ground's normal (GB.n m above it, GB.kn of the way at the contact: the light of the floor), and its pixels the ground's
-// colour (GB.h m, GB.k of the way, the line wobbled ±GB.j m by a noise every 1/GB.s m): the sediment over its foot. Only where the rock stands
-// proud: a stone that shows less than GB.lo×GB.ref m keeps its own colour and light (the person: the flat stones set in the sand "do not look
-// bad at all" — a first try blended them into the floor), and a face turned up keeps them too (the sand banks against a rock's sides; a
-// slab's top stays rock). WebGL2 only (a vertex texture, texelFetch; WebGL1's sixteen units are full). r187 lights Lambert by the pixel, so
-// there only the colour blends.
-const GM_G=49,GM_N=8,GM_W=GM_N*GM_G,GB={h:0.9,k:0.85,j:0.35,s:0.75,n:1.0,kn:0.7,ref:2.5,min:0.2,lo:0.4,hi:0.8,f0:0.55,f1:0.85,m:1.5}; // GM_G a cell's grid a side (chunks.js GR, CH_RES 48 + 1: chunks.js loads after this file); GM_N the window in cells a side; GB as above, the bands h and n (and the wobble j) for a rock ref m tall, a smaller one's in proportion down to min of them (a stone in the sand is not buried to its top), and below lo of ref none at all, all of it from hi (a flat stone set in the sand reads already: it keeps its own colour and light); and a face turned up past f0 (the y of its normal) takes less of the colour and of the light, none past f1 (and a pixel asks the map only within the band and m m of it, by its vertices' height above the ground: the most of a rock asks nothing): the sand banks against a rock's sides, and a slab's top stays rock
-const GM=GL2?(function(){const d=new Float32Array(GM_W*GM_W*4);for(let i=0;i<GM_W*GM_W;i++){d[i*4+2]=-1e5;d[i*4+3]=-1e5;}
-  const t=new THREE.DataTexture(d,GM_W,GM_W,THREE.RGBAFormat,THREE.FloatType);t.minFilter=t.magFilter=THREE.NearestFilter;t.generateMipmaps=false;t.needsUpdate=true;return {t:t,d:d,blk:new Float32Array(GM_G*GM_G*4)};})():null;
-const GMU={value:GM?GM.t:null},GBU={value:1}; // GBU: the blend on (1) or off (0): the diorama's b, to judge it
-const GB_S='\nmat3 gbM=mat3(modelMatrix);\n#ifdef USE_INSTANCING\ngbM=gbM*mat3(instanceMatrix);\n#endif\nfloat gbS=length(vec3(gbM[0][1],gbM[1][1],gbM[2][1]));vec4 gbC=vec4(0.0,0.0,0.0,1.0);\n#ifdef USE_INSTANCING\ngbC=instanceMatrix*gbC;\n#endif\ngbC=modelMatrix*gbC;{vec3 cn,cc;vec2 cg=gmAt(gbC.xz,cn,cc);if(cg.y>0.5)gbS=clamp(gbC.y+gbS-cg.x,0.0,2.0*gbS);}gbS/='+GB.ref.toFixed(2)+';float gbK=smoothstep('+GB.lo.toFixed(2)+','+GB.hi.toFixed(2)+',gbS)*uGbOn;gbS=clamp(gbS,'+GB.min.toFixed(2)+',1.0);'; // the rock's size against GB.ref: how far its top stands above the drawn ground at its centre (its half-height in the world — the unit geometry's reach up after every turn and stretch — over its centre's height above the ground; the half-height alone where the ground is not drawn). A big rock sunk to its shoulders is a stone set in the sand, and stays one
-const GM_GLSL='uniform sampler2D uGm;uniform float uGbOn;\n'+
-  // gmAt(p,n,c): the drawn ground under p (world x, z): x its height, y 1 if a loaded cell's; n its triangle's normal, c its colour
-  'vec2 gmAt(vec2 p,out vec3 n,out vec3 c){vec2 q=(p+'+HALF.toFixed(3)+')/'+CELL.toFixed(3)+';vec2 ce=floor(q);vec2 l=(q-ce)*48.0;vec2 f=min(floor(l),vec2(47.0));vec2 t=l-f;'+
-  'ivec2 s=ivec2(mod(ce,'+GM_N.toFixed(1)+'))*49+ivec2(f);vec4 a=texelFetch(uGm,s,0),b=texelFetch(uGm,s+ivec2(1,0),0),e=texelFetch(uGm,s+ivec2(0,1),0),d=texelFetch(uGm,s+ivec2(1,1),0);'+
-  'float ok=(a.z==ce.x&&a.w==ce.y)?1.0:0.0;float st='+(CELL/48).toFixed(5)+';float h;vec3 w;vec4 A,B,C;'+
-  'if(t.x+t.y<=1.0){h=a.x+t.x*(b.x-a.x)+t.y*(e.x-a.x);n=normalize(vec3(-(b.x-a.x)/st,1.0,-(e.x-a.x)/st));w=vec3(1.0-t.x-t.y,t.x,t.y);A=a;B=b;C=e;}'+
-  'else{h=d.x+(1.0-t.x)*(e.x-d.x)+(1.0-t.y)*(b.x-d.x);n=normalize(vec3(-(d.x-e.x)/st,1.0,-(d.x-b.x)/st));w=vec3(t.x+t.y-1.0,1.0-t.y,1.0-t.x);A=d;B=b;C=e;}'+
-  'vec3 ca=vec3(floor(A.y/65536.0),mod(floor(A.y/256.0),256.0),mod(A.y,256.0)),cb=vec3(floor(B.y/65536.0),mod(floor(B.y/256.0),256.0),mod(B.y,256.0)),cc=vec3(floor(C.y/65536.0),mod(floor(C.y/256.0),256.0),mod(C.y,256.0));'+
-  'c=(ca*w.x+cb*w.y+cc*w.z)/255.0;return vec2(h,ok);}\n'+
-  'float gbNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);vec3 q;float v[4];for(int k=0;k<4;k++){vec2 o=vec2(float(k-2*(k/2)),float(k/2));q=fract(vec3((i+o).xyx)*0.1031);q+=dot(q,q.yzx+33.33);v[k]=fract((q.x+q.y)*q.z);}return mix(mix(v[0],v[1],f.x),mix(v[2],v[3],f.x),f.y);}\n';
-// groundBlend(m): the foot in the ground on material m (its program keyed apart: 'gb')
-function groundBlend(m){if(!GM)return m;const prev=m.onBeforeCompile,key=m.customProgramCacheKey;
-  m.onBeforeCompile=function(sh){if(prev)prev.call(m,sh);sh.uniforms.uGm=GMU;sh.uniforms.uGbOn=GBU;const foot=sh.vertexShader.indexOf('varying float vFoot')>=0;
-    sh.vertexShader=GM_GLSL+'varying float vGbS;varying float vGbK;varying float vGbD;\n'+sh.vertexShader.replace('#include <lights_lambert_vertex>','{'+GB_S+'vGbS=gbS;vGbK=gbK;vGbD=1e4;if(gbK>0.0){vec4 gw=vec4(transformed,1.0);\n#ifdef USE_INSTANCING\ngw=instanceMatrix*gw;\n#endif\ngw=modelMatrix*gw;vec3 gn,gc;vec2 g=gmAt(gw.xz,gn,gc);'+
-      'if(g.y>0.5){vGbD=gw.y-g.x;float wn=(1.0-smoothstep(0.0,'+GB.n.toFixed(2)+'*gbS,vGbD))*'+GB.kn.toFixed(2)+'*gbK*(1.0-smoothstep('+GB.f0.toFixed(2)+','+GB.f1.toFixed(2)+',abs(normalize(inverseTransformDirection(normalize(transformedNormal),viewMatrix)).y)));transformedNormal=normalize(mix(normalize(transformedNormal),normalize((viewMatrix*vec4(gn,0.0)).xyz),wn));'+(foot?'vFoot=mix(vFoot,1.0,gbK);':'')+'}}}\n#include <lights_lambert_vertex>');
-    sh.fragmentShader=GM_GLSL+'varying float vGbS;varying float vGbK;varying float vGbD;\n'+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n#ifdef USE_FOG\n{float gf=abs(normalize(cross(dFdx(vFogPos),dFdy(vFogPos))).y);if(vGbK>0.001&&abs(vGbD-'+(GB.h/2).toFixed(2)+'*vGbS)<'+((GB.h/2+GB.j).toFixed(2))+'*vGbS+'+GB.m.toFixed(2)+'){vec3 gn,gc;vec2 g=gmAt(vFogPos.xz,gn,gc);if(g.y>0.5){float wc=(1.0-smoothstep(0.0,'+GB.h.toFixed(2)+'*vGbS,vFogPos.y-g.x+(gbNoise(vFogPos.xz*'+GB.s.toFixed(2)+')-0.5)*'+(2*GB.j).toFixed(2)+'*vGbS))*'+GB.k.toFixed(2)+'*vGbK*(1.0-smoothstep('+GB.f0.toFixed(2)+','+GB.f1.toFixed(2)+',gf));diffuseColor.rgb=mix(diffuseColor.rgb,gc,wc);}}}\n#endif');};
-  m.customProgramCacheKey=function(){return (key?key.call(m):'')+'gb';};return m;}
-groundBlend(MATROCK);groundBlend(MATROCKF);groundBlend(MATROCKB);
-function gmByte(v){return Math.round(clamp(v,0,1)*255);}
-// gmPut(ch,clear): a cell's block into the ground map (its terrain's heights and colours) or out of it (clear: no ground) — the CPU copy, and the GPU's
-// block alone once the texture is up (texSubImage2D, 38 KB), else the whole at its first use
-function gmPut(ch,clear){if(!GM)return;const G=GM_G,ox=(((ch.i%GM_N)+GM_N)%GM_N)*G,oz=(((ch.j%GM_N)+GM_N)%GM_N)*G,b=GM.blk,d=GM.d,o0=(oz*GM_W+ox)*4;
-  if(clear&&(d[o0+2]!==ch.i||d[o0+3]!==ch.j))return; // its block another cell's now
-  const col=!clear&&ch.terrain?ch.terrain.geometry.attributes.color.array:null;
-  for(let jj=0;jj<G;jj++)for(let ii=0;ii<G;ii++){const n=jj*G+ii,k=n*4;
-    if(clear){b[k]=0;b[k+1]=0;b[k+2]=-1e5;b[k+3]=-1e5;}
-    else{b[k]=ch.hg[n];b[k+1]=col?gmByte(col[n*3])*65536+gmByte(col[n*3+1])*256+gmByte(col[n*3+2]):0;b[k+2]=ch.i;b[k+3]=ch.j;}
-    const o=((oz+jj)*GM_W+ox+ii)*4;d[o]=b[k];d[o+1]=b[k+1];d[o+2]=b[k+2];d[o+3]=b[k+3];}
-  const P=renderer.properties&&renderer.properties.get(GM.t);
-  if(!P||!P.__webglTexture||GM.t.needsUpdate){GM.t.needsUpdate=true;return;}
-  try{const gl=renderer.getContext();renderer.state.activeTexture(gl.TEXTURE0);renderer.state.bindTexture(gl.TEXTURE_2D,P.__webglTexture);
-    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.pixelStorei(gl.UNPACK_ALIGNMENT,4);
-    gl.texSubImage2D(gl.TEXTURE_2D,0,ox,oz,G,G,gl.RGBA,gl.FLOAT,b);}catch(e){GM.t.needsUpdate=true;}}
 // The far cards (v11.13): a sway on uTime by the card's height above its base, so the hand-off at FLORA_FAR is not a forest going still —
 // 1.2 m at 25 m up, on the sway materials' phase from the instance's x,z; the raft discs (y 0) don't move. Thin like the blades (thinLight).
 function farMaterial(){const m=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});m.onBeforeCompile=function(sh){sh.uniforms.uTime=timeU;
@@ -11255,96 +11192,6 @@ const ROCKT = [
 // a rock entry: a kit (geo, lumps, top, foot) or a single block (BOULDER_G with its {d:1} collider), the rock material, the palette. The blocks share
 // one geometry (v11.157): the far layer draws them all as one instanced mesh a region
 const BOULDER_G = boulderGeo();
-// ---- the wall (v11.271; ROCK.md): a face laid in blocks, the flows a shield is built of cut by the face ----
-// The person (2 Dec 2026): of the rock as it was, the ledges read best because packed on a face they "cover the sides of the walls more so it
-// appears as though there is a real wall of stone"; alone on gentler ground the same shapes were frisbees, and reshaping them one by one
-// looked "odd 15 different ways". So the face is built, not scattered on: far.js wallsGen lays a block on every point of a lattice over a
-// steep face, its top at the level of the flow it belongs to (WALL_FLOW: the flows are level across the island, so a face's blocks line up into
-// strata), buried at its foot and back, its front a little proud of the ground — the ground cannot cut it, nothing stands on air. One block is
-// an instance of this geometry: a box (half-size 1 each way; +z into the hill, its front at z −1) whose front is broken into four
-// facets from a centre pushed in and whose corners are pulled in at random, only ever inward so the box's planes (physics.js BOXP) stay its
-// collider; no back, no bottom: they are in the ground. 10 triangles. rockSilt: the treads take the silt, the undersides the shade.
-function blockGeo(seed) {
-  const rg = mulberry(seed), pos = [], col = [], j = (k) => rg() * k;
-  const F00 = [-1, -1, -1 + j(0.12)], F10 = [1, -1, -1 + j(0.12)], F11 = [1, 1 - j(0.2), -1 + j(0.3)], F01 = [-1, 1 - j(0.2), -1 + j(0.3)]; // the front's top corners broken back further: the edge a flow's top spalls from
-  const C = [(rg() - 0.5) * 0.7, (rg() - 0.5) * 0.5, -1 + 0.05 + j(0.2)], B01 = [-1, 1 - j(0.1), 1], B11 = [1, 1 - j(0.1), 1], B00 = [-1, -1, 1], B10 = [1, -1, 1];
-  const tri = (a, b, c, want, sh) => {
-    const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2], nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
-    const P = nx * want[0] + ny * want[1] + nz * want[2] < 0 ? [a, c, b] : [a, b, c];
-    for (const q of P) { pos.push(q[0], q[1], q[2]); col.push(sh, sh, sh); }
-  };
-  const fs = () => 1 + (rg() - 0.5) * 0.14, FR = [0, 0, -1];
-  tri(C, F00, F10, FR, fs()); tri(C, F10, F11, FR, fs()); tri(C, F11, F01, FR, fs()); tri(C, F01, F00, FR, fs()); // the front: four facets round its centre
-  const ts = fs(); tri(F01, F11, B11, [0, 1, 0], ts); tri(F01, B11, B01, [0, 1, 0], ts); // the tread
-  const ls = fs() * 0.92, rs = fs() * 0.92; tri(F00, F01, B01, [-1, 0, 0], ls); tri(F00, B01, B00, [-1, 0, 0], ls); tri(F10, B10, B11, [1, 0, 0], rs); tri(F10, B11, F11, [1, 0, 0], rs); // the joints' faces
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-  g.computeVertexNormals();
-  return rockSilt(g);
-}
-// rockSilt(g) (v11.271): what faces up holds the silt that settles on it, what faces down is in its own shade — the light comes from above, and so
-// does the sediment. Each triangle's colour × ROCK_SILT by how much it faces up (a cosine from 0.35 to 0.85, × ROCK_SILT_K), × (1 − ROCK_UNDER)
-// toward straight down; baked into the geometry in its own frame (a block stands upright). It multiplies the instance's tint: basalt
-// [0.34,0.37,0.41] comes out [0.52,0.55,0.53] on a tread
-function rockSilt(g) {
-  const p = g.attributes.position.array, c = g.attributes.color.array;
-  for (let i = 0; i < p.length; i += 9) {
-    const ax = p[i + 3] - p[i], ay = p[i + 4] - p[i + 1], az = p[i + 5] - p[i + 2], bx = p[i + 6] - p[i], by = p[i + 7] - p[i + 1], bz = p[i + 8] - p[i + 2];
-    const nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx, up = ny / (Math.hypot(nx, ny, nz) || 1);
-    const t = smooth(0.35, 0.85, up) * ROCK_SILT_K, u = 1 - ROCK_UNDER * smooth(0, 0.8, -up);
-    for (let v = 0; v < 9; v += 3) for (let k = 0; k < 3; k++) c[i + v + k] *= lerp(1, ROCK_SILT[k], t) * u;
-  }
-  g.attributes.color.needsUpdate = true;
-  return g;
-}
-const ROCK_SILT = [1.55, 1.5, 1.3], // rockSilt: the colour × on a facet facing straight up (the tint's basalt grey → a pale warm silt)
-  ROCK_SILT_K = 0.7, // how much of the way an upward facet goes to it
-  ROCK_UNDER = 0.4, // the darkening of a facet facing straight down
-  WALL_G = [blockGeo(101), rockSilt(merge([part(hexColumnGeo(mulberry(31), 0.05), 0, 0, 0, [0.92, 0.95, 1])]))]; // the wall's pieces, a mesh each a region (far.js wallsGen `k`): 0 the block (one geometry: v11.271's four were ×1.4 the draws for no variety a block's own width, turn and tilt don't give); 1 a column (v11.272) of a ponded flow
-// a column (v11.272): a cliff cut through a flow that ponded thick shows its columnar jointing — the flow shrank as it cooled and cracked into
-// prisms, six-sided most often (Earth's proof: the Giant's Causeway, Svartifoss, Los Órganos). A hexagonal prism, corner radius 1, from y −1 to
-// its canted top near 1 (no bottom: it is in the ground), drawn in front of its flow's block (far.js wallsGen). The person (1 Dec 2026), of a first
-// try that stood a kit of them in front of every steep face: "really, really cool, but it's ruined when the regular ground clips into it"
-function hexColumnGeo(rg, cant) {
-  const pos = [], col = [], ca = rg() * TAU, top = k => 1 - cant * (1 + Math.cos((k * TAU) / 6 - ca)), sh = 1 + (rg() - 0.5) * 0.14;
-  const C = k => [Math.cos((k * TAU) / 6), 0, Math.sin((k * TAU) / 6)];
-  const tri = (a, b, c, s) => { pos.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]); for (let m = 0; m < 3; m++) col.push(s, s, s); };
-  for (let k = 0; k < 6; k++) {
-    const a = C(k), b = C((k + 1) % 6), s = sh * (1 + (rg() - 0.5) * 0.12);
-    const a0 = [a[0], -1, a[2]], b0 = [b[0], -1, b[2]], a1 = [a[0], top(k), a[2]], b1 = [b[0], top((k + 1) % 6), b[2]];
-    tri(a0, a1, b1, s); tri(a0, b1, b0, s);
-  }
-  for (let k = 1; k < 5; k++) { const a = C(0), b = C(k + 1), c = C(k); tri([a[0], top(0), a[2]], [b[0], top(k + 1), b[2]], [c[0], top(k), c[2]], sh * 1.04); }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-  return g;
-}
-// rockWear(pos, r, wear, rg, bed) (v11.272; v11.269 on the closed #250): a block worn round — every vertex pulled toward the figure's insphere by
-// `wear` of the way and in by up to ROCK_NOISE more (the corners and edges round off, the face centres hardly move); only inward, so the block
-// stays inside its twelve collision planes. bed: its bottom pressed flat at y = bed·r. Fresh basalt breaks angular and stays so (the person, 1
-// Dec 2026, of every rock worn: "rabbit droppings, little pellets"); only the surf rounds it — a drowned shoreline's boulder beach (BOULDER_R)
-function rockWear(pos, r, wear, rg, bed) {
-  const moved = new Map(), inn = DINR * r * 1.02;
-  for (let i = 0; i < pos.length; i += 3) {
-    const key = Math.round(pos[i] * 4096) + ',' + Math.round(pos[i + 1] * 4096) + ',' + Math.round(pos[i + 2] * 4096);
-    let q = moved.get(key);
-    if (!q) {
-      const x = pos[i], y = pos[i + 1], z = pos[i + 2], l = Math.hypot(x, y, z);
-      let m = 0;
-      for (const n of DN) m = Math.max(m, (x * n[0] + y * n[1] + z * n[2]) / l);
-      const rd = (DINR * r) / m, t = rd + (inn - rd) * wear, k = (Math.min(l, t) * (1 - ROCK_NOISE * rg())) / l;
-      q = [x * k, y * k, z * k];
-      if (q[1] < bed * r) q[1] = bed * r + (q[1] - bed * r) * 0.2;
-      moved.set(key, q);
-    }
-    pos[i] = q[0]; pos[i + 1] = q[1]; pos[i + 2] = q[2];
-  }
-}
-const ROCK_NOISE = 0.07, // rockWear: the most a worn vertex is pulled in on top (a share of its radius): no two blocks alike
-  ROCK_WEAR_SURF = 0.55, // the boulder beach's blocks: how far toward round (0 the broken block, 1 its insphere)
-  BOULDER_R = (function () { const g = rockGeo(1, mulberry(2718), ROCK_DENT, ROCK_JIT, 1); rockWear(g.attributes.position.array, 1, ROCK_WEAR_SURF, mulberry(2719), -0.45); return rockSilt(merge([part(g, 0, 0, 0, W, {s: [1, 0.85, 1]})])); })(); // a drowned shoreline's boulder (far.js rocksGen `rd`): worn round, a little flat, its bed flat; 60 triangles
 function rock(id, k, o) {
   return Object.assign(
     k ? {id: id, geo: k.geo, lumps: k.lumps, top: k.top, foot: k.foot} : {id: id, geo: BOULDER_G, col: [{d: 1}]},
@@ -14054,7 +13901,7 @@ function hOut(ch,x,z){return x<ch.x0||x>ch.x0+CELL||z<ch.z0||z>ch.z0+CELL?sample
 
 function makeChunk(i,j){
   const x0=i*CELL-HALF,z0=j*CELL-HALF,hg=new Float32Array(GR*GR),fg=new Float32Array(GR*GR*NF),[ox,oz]=originOf(x0,z0),group=new THREE.Group();group.position.set(ox,0,oz); // v11.110: the group at the cell's corner, everything in it local to that (ox, oz)
-  return {i:i,j:j,k:ckey(i,j),x0:x0,z0:z0,ox:ox,oz:oz,cx:x0+CELL/2,cz:z0+CELL/2,hg:hg,fg:fg,landN:0,minH:0,maxH:-1e9,tv:null,wallK:null,group:group,creatures:[],schools:[],eggs:[],meshes:[],plumes:[],lightSrc:[],solids:[],seeps:[],hash:makeHash(),solidR:0,sphere:null,terrain:null,shBig:[], // terrain, shBig (v11.30): the ground's mesh and the structures' shadow proxies, casters into the world's map (scene.js updateShadowS)
+  return {i:i,j:j,k:ckey(i,j),x0:x0,z0:z0,ox:ox,oz:oz,cx:x0+CELL/2,cz:z0+CELL/2,hg:hg,fg:fg,landN:0,minH:0,maxH:-1e9,tv:null,group:group,creatures:[],schools:[],eggs:[],meshes:[],plumes:[],lightSrc:[],solids:[],seeps:[],hash:makeHash(),solidR:0,sphere:null,terrain:null,shBig:[], // terrain, shBig (v11.30): the ground's mesh and the structures' shadow proxies, casters into the world's map (scene.js updateShadowS)
     pooled:[],flora:[],near:true,ac:new Float32Array(16),sheds:[], // sheds (v11.66): the cast carapaces dropped in this cell in play (creatures_ai.js dropShed) // pooled (v11.52): the species pools this cell has written a block into (poolAdd); taken out on unload // ac: the swaying flora's height summed in a 4×4 grid of the cell — the forest's sound (audio.js) // flora: the instanced meshes hidden once the cell is past FLORA_FAR (v11.12, cullChunks); near: whether they are drawn now
     h:function(x,z){let fx=clamp((x-x0)/STEP,0,CH_RES-0.001),fz=clamp((z-z0)/STEP,0,CH_RES-0.001);const ix=Math.floor(fx),iz=Math.floor(fz),tx=fx-ix,tz=fz-iz;const a=hg[iz*GR+ix],b=hg[iz*GR+ix+1],c=hg[(iz+1)*GR+ix],d=hg[(iz+1)*GR+ix+1];return a+(b-a)*tx+(c-a)*tz+(a-b-c+d)*tx*tz;},
     f:function(x,z){const ix=clamp(Math.round((x-x0)/STEP),0,CH_RES),iz=clamp(Math.round((z-z0)/STEP),0,CH_RES);return fg.subarray((iz*GR+ix)*NF,(iz*GR+ix+1)*NF);}, // the conditions at the nearest vertex
@@ -14454,18 +14301,6 @@ function* placeRockSolids(ch){
     for(let i=0;i<own.length;i++){im.setMatrixAt(i,own[i].m);c.setRGB(own[i].col[0],own[i].col[1],own[i].col[2]);im.setColorAt(i,c);}instLocal(im,own,ch.ox,ch.oz,q=>q.m);
     im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;ch.group.add(im);ch.meshes.push(im);ch.shBig.push(im);}
 }
-// The wall's collision (v11.271; far.js wallsGen draws it): the cell's own blocks and its neighbours' that reach over its line, each its box
-// (physics.js BOXP) through its matrix, into the hash — so the plants after it (clearOf) and every body see the same wall on every visit. No
-// shadow proxies (a block's shadow falls on the face it is set in; they were a draw a cell in every shadow pass). ch.wallK: the 8 m squares the cell's own blocks' fronts fall in, for
-// placeCliffs to keep the ledges off the faces the wall covers
-function* placeWallSolids(ch){
-  ch.wallK=new Set();
-  for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){const i=ch.i+di,j=ch.j+dj;if(!gridIn(i,j))continue;const L=yield* wallsGen(i,j);
-    for(const s of L){if(!di&&!dj){addRock(ch,s.m.elements,BOXP);ch.wallK.add(Math.floor(s.x/8)*65536+Math.floor(s.z/8));continue;}
-      if(s.x+s.r<ch.x0||s.x-s.r>ch.x0+CELL||s.z+s.r<ch.z0||s.z-s.r>ch.z0+CELL)continue;addRock(ch,s.m.elements,BOXP);}}
-}
-// wallNear(ch,x,z): a block of the cell's own wall within a square of (x, z) — the ledges stand aside there (v11.271)
-function wallNear(ch,x,z){if(!ch.wallK||!ch.wallK.size)return false;const a=Math.floor(x/8),b=Math.floor(z/8);for(let db=-1;db<=1;db++)for(let da=-1;da<=1;da++)if(ch.wallK.has((a+da)*65536+(b+db)))return true;return false;}
 // clearOf(ch, x,y,z, f, sc, sy): may a plant stand here? Its base (a pad the size of its footprint) and, for a tall one, its middle are
 // asked of the collision hash — this cell's solids so far (the rock went first, then the rigid plants before it in FLORA) and the loaded
 // neighbours'. The same hash the player is pushed by: whatever a body cannot pass through, nothing grows through. ~0.5 µs a query
@@ -14520,7 +14355,6 @@ function placeCliffs(ch,rng){
     const drop=Math.abs(hOut(ch,x+ux*3*STEP,z+uz*3*STEP)-hOut(ch,x-ux*3*STEP,z-uz*3*STEP)); // local cliff height. v11.31.3: hOut, not groundAt — a probe 13 m out crosses the cell line, and groundAt answered from the neighbour's grid or from sample() by whether that neighbour happened to be loaded, so the same cell laid different ledges on different visits (14 of the 41 cells that have any)
     if(rng()>0.42*Q.flora*Math.min(1,drop/24))continue;
     if(nearLandmark(x,z,70))continue;
-    if(wallNear(ch,x,z))continue; // v11.271: the wall is the face here (far.js wallsGen); the ledges only where it is not
     const sc=clamp(drop*(0.4+rng()*0.3),f.s[0],f.s[1]);
     d.position.set(x+ux*0.12*sc,h+(rng()-0.5)*2,z+uz*0.12*sc);
     d.rotation.set(0.06+rng()*0.24,Math.atan2(ux,uz),(rng()-0.5)*0.2,'YXZ'); // pitch lifts the downhill lip, yaw lays local x along the contour
@@ -14639,12 +14473,11 @@ function* genChunk(i,j){
   const rng=mulberry(((i*73856093)^(j*19349663)^0x5bd1e995)>>>0);
   const ch=makeChunk(i,j);
   for(let jj=0;jj<GR;jj++){sampleRow(ch,jj);if(jj%2===1)yield;} // two rows a step (v11.12): 98 samples at ~35 µs is 3.4 ms; six rows was 10 against a 6 ms budget
-  finishGrid(ch);yield* buildTerrain(ch);gmPut(ch,false);yield; // its ground into the rock's map (scene.js GM, v11.274)
+  finishGrid(ch);yield* buildTerrain(ch);yield;
   // v11.22, the order: rock first (the structures' collision, the cliffs' ledges, the cell's blocks), then everything that grows, each
   // asking the hash before it stands (clearOf). One rng stream per entry (v11.2), so the order moves nothing
   placeBigSolids(ch);yield;
   yield* placeRockSolids(ch);yield;
-  yield* placeWallSolids(ch);yield;
   placeCliffs(ch,rng);yield;
   for(const f of FLORA){if(f.mat!==MATROCK||f.farRock)continue;yield* placeFloraType(ch,mulberry((((i*73856093)^(j*19349663)^hashStr(f.id))>>>0)),f);yield;}
   for(const f of FLORA){if(f.mat===MATROCK)continue;yield* placeFloraType(ch,mulberry((((i*73856093)^(j*19349663)^hashStr(f.id))>>>0)),f);yield;}
@@ -14654,7 +14487,6 @@ function* genChunk(i,j){
 }
 function loadChunkNow(i,j){if(chunks.has(ckey(i,j)))return;const g=genChunk(i,j);while(!g.next().done){}}
 function unloadChunk(ch){
-  gmPut(ch,true); // its ground out of the rock's map (v11.274)
   scene.remove(ch.group);for(const P of ch.pooled)poolRemove(P,ch);ch.pooled.length=0; // the cell's blocks out of the species pools (v11.52)
   for(const m of ch.meshes){if(m.geometry&&!FLORA.some(f=>f.geo===m.geometry||(f.glow&&f.glow.geo===m.geometry)))m.geometry.dispose();if(m.isInstancedMesh)m.dispose();if(m.isPoints&&m.material)m.material.dispose();}
   for(const s of ch.lightSrc){const k=lightSources.indexOf(s);if(k>=0)lightSources.splice(k,1);}
@@ -15199,76 +15031,10 @@ function* rocksGen(i,j){
       if(!settleOn(bigD,f,x,z,h,sc,yaw,bigH,rng))continue; // the one ground rule; a talus block only under a face
       const sx=f.sx?f.sx[0]+rng()*(f.sx[1]-f.sx[0]):1,sz=f.sx?f.sx[0]+rng()*(f.sx[1]-f.sx[0]):1;bigD.scale.set(sc*sx,sc,sc*sz);bigD.updateMatrix();
       const tc=f.tints[Math.floor(rng()*f.tints.length)];
-      let rd=false;if(f.face&&h>WALL.riser[2]&&h<WALL.top){let up=-1e9;for(let k=0;k<8;k++)up=Math.max(up,sampleH(x+FACE_C[k]*34,z+FACE_S[k]*34));rd=up-h<WALL.riser[0];} // rd (v11.272): talus under a face no taller than a drowned shoreline's riser is that shore's boulder beach, rolled round by the surf before it drowned (BOULDER_R) — only under the water (WALL.top) and above the deepest shore (WALL.riser[2]); under the scarp, deeper, and on land it is broken rock
-      L.push({f:f,m:bigD.matrix.clone(),x:x,y:bigD.position.y,z:z,r:sc*Math.max(sx,sz,1),col:[tc[0]*(0.85+rng()*0.25),tc[1]*(0.85+rng()*0.25),tc[2]*(0.85+rng()*0.25)],rd:rd});
+      L.push({f:f,m:bigD.matrix.clone(),x:x,y:bigD.position.y,z:z,r:sc*Math.max(sx,sz,1),col:[tc[0]*(0.85+rng()*0.25),tc[1]*(0.85+rng()*0.25),tc[2]*(0.85+rng()*0.25)]});
     }
   }
   rockCache.set(ck,L);return L;
-}
-// ---------- the wall (v11.271; flora.js WALL_G, blockGeo; ROCK.md) ----------
-// A steep face laid in blocks, block by block, as the flows of a shield stand in its cliffs: a lattice over the cell (the world's, so the cells'
-// blocks meet at their line), and on every point of it on a face (slope over WALL.g, and the ground rising WALL.rise[1] m within WALL.rise[0] m along
-// the slope: a face, not a bump) a block of the flow the ground there is in. The flows are level across the island (wallFlow: every WALL.P m on
-// average, each boundary moved by its own hash up to ±WALL.J of that, and all of them by a slow lateral drift), so a face's blocks line up into
-// strata. A block's front is where the ground meets its flow's base, WALL.pro[0..1] proud of it; its foot WALL.bury under the ground there; its top the
-// flow's top (± WALL.ys/2); its back far enough into the hill that the ground there is above its top: the ground cannot cut it, nothing of it stands
-// on air. Only the lower part of a flow's outcrop seeds a block (WALL.low of the flow's thickness), so a flow is one row, not several stacked in
-// each other. Placed from sample() like the boulders (rocksGen), cached a cell, drawn by the region (MATROCKB, a mesh a block geometry), the cell
-// registering their collision (chunks.js placeWallSolids, BOXP) and taking the ledges off the faces they cover (placeCliffs).
-const WALL={flows:false,g:0.95,rise:[14,10],sp:3.2,w:[0.9,2.3],P:4.6,J:0.28,dip:0.0021,pro:[0.2,1.6],bury:0.8,low:0.72,ys:1.1,tw:0.3,tilt:0.12,und:[0.02,0.9],top:-2,far:1050,max:4000,G:25,coarse:0.55,riser:[22,5,-175],band:{skip:0.12,w:[2,5],len:[2.5,6],thk:[1.6,3],pro:[0.05,0.9],slide:1.8,cap:0.3,al:[0.8,1.25],tw:0.45,pj:0.32,roll:0.32,crest:0.7,seed:0x2f6a1c37},crust:0.45,crustH:[-20,-32,-140,-158],pond:[4.2,0.14,0.004,0.6],colR:0.8,colS:1.62}, // v11.273: riser: a drowned shoreline's (wallBand: the rise between 20 m below and 20 m above under [0] and over [1], the foot above [2] m — a shoreline only where the sea once stood: ours sank to its deepest terrace, −156); band: its rough face (wallsGen): skip the share of its points left to the sand; a plate laid in the face, pitched back to the face's own angle (al: clamped to 0.8–1.25 rad, ±pj/2) so it shows no top to stand on: w[0]–w[1] m across, len[0]–len[1] m up the face, thk[0]–thk[1] m into the hill, pro[0]–pro[1] m proud, slid up or down the face ±slide/2 but its upper end cap m under the crest (where the slope eases under crest), turned ±tw/2, rolled ±roll/2, drawn from its own stream (seed) so the flows' blocks elsewhere draw as before; (v11.272's lip, the row over the foot jutting, struck with the risers' rows); crust: the most of the reds' crust colour a block takes, in their depths (crustH: fading in from −20 to −32, out from −140 to −158); pond: a ponded flow — at least [0] m thick, one flow in 1/[1] by its hash, where a patch noise (scale [2]) is over [3]; colR: a column's corner radius (m), colS its spacing × that // v11.271 tuned after the first look: blocks of any width from 0.9 to 2.3 lattice steps, standing 0.2–1.6 m proud, their tops ±0.55 m, turned ±0.15 rad and tilted ±0.06 (a flow's top is not a floor); und: the flows' boundaries swell and pinch ±0.9 m over ~50 m (its noise scale), so a stratum is not a contour line; top: the highest ground a block is laid on (m; v11.271 under water only: on the giant's land cliffs the wall was 142,000 blocks in sight and ×1.7 the draws); far: a region's wall is drawn only with its nearest edge within it (cullFar) // flows (v11.276): the flows' blocks and the ponded flows' columns laid (v11.271–v11.272) or not — parked, off: the person (3 Dec 2026) keeps the terraces' plates but not the big blocks, which can work only where the generation makes a believable underwater face (ROCK.md "Parked"); WALL: as above; w: a block's width × the lattice's spacing; dip: the drift's noise scale; G: the coarse look's lattice a side, coarse the share of WALL.g a quad's edge must reach (v11.273)
-  wallCache=new Map(),WF={bot:0,top:0,n:0};
-// wallFlow(x,z,y): the flow the height y is in at (x,z) — WF.bot and WF.top, its base and its top
-function wallFlow(x,z,y){const P=WALL.P,off=(fbm(x*WALL.dip+7,z*WALL.dip+3,2)-0.5)*P+(fbm(x*WALL.und[0]+19,z*WALL.und[0]+41,2)-0.5)*2*WALL.und[1],b=n=>n*P+off+(hash(n&1023,(n>>10)&1023)-0.5)*2*WALL.J*P;
-  let n=Math.floor((y-off)/P);while(y<b(n))n--;while(y>=b(n+1))n++;WF.bot=b(n);WF.top=b(n+1);WF.n=n;return WF;}
-// wallBand(x,z,ux,uz,h) (v11.273; v11.272's wallRiser): a drowned shoreline's riser — the island sank in steps, and at each stillstand the waves
-// cut a cliff into the flows (PLANET.md: eight 12 m terraces), since buried to its waist in its own sand and rubble (world.js terrRise). A face is
-// one when the ground rises less than WALL.riser[0] m and more than [1] between 20 m below and 20 m above it — one step, not the scarp (75 m) — its
-// foot above [2]
-function wallBand(x,z,ux,uz,h){const hd=sampleH(x-ux*20,z-uz*20);if(hd<WALL.riser[2])return false;const r=sampleH(x+ux*20,z+uz*20)-hd;return r<WALL.riser[0]&&r>WALL.riser[1]&&h>WALL.riser[2];}
-// wallTint(x,z,y,rng): a block's colour — its rock's tint, the tuff's on the cone, the reds' crust in their depths (rk, v11.272: FLORA rind's
-// −150 to −24, a share at random a block; the walls covered the rock the crusts grew on)
-function wallTint(x,z,y,rng){const tc=ROCKT[Math.floor(rng()*ROCKT.length)],ck2=coneK(x,z),jt=0.88+rng()*0.2,rk=WALL.crust*rng()*smooth(WALL.crustH[0],WALL.crustH[1],y)*smooth(WALL.crustH[3],WALL.crustH[2],y),pg=rk>0?pigment(y,'red'):null;
-  let col=ck2>0?[lerp(tc[0],0.62,ck2)*jt,lerp(tc[1],0.50,ck2)*jt,lerp(tc[2],0.32,ck2)*jt]:[tc[0]*jt,tc[1]*jt,tc[2]*jt]; // on the tuff cone the wall is tuff, as the ledges were (v11.86)
-  if(pg)col=[lerp(col[0],pg[0]*0.6,rk),lerp(col[1],pg[1]*0.6,rk),lerp(col[2],pg[2]*0.6,rk)];return col;}
-function* wallsGen(i,j){
-  const ck=ckey(i,j);let L=wallCache.get(ck);if(L)return L;L=[];
-  const x0=i*CELL-HALF,z0=j*CELL-HALF,G=WALL.G,gs=CELL/(G-1),H=new Float64Array(G*G),ok=new Uint8Array((G-1)*(G-1));let any=false;
-  for(let b=0;b<G;b++){for(let a=0;a<G;a++)H[b*G+a]=sampleH(x0+a*gs,z0+b*gs);if(b%4===3)yield;}
-  for(let b=0;b<G-1;b++)for(let a=0;a<G-1;a++){const k=b*G+a,s1=Math.abs(H[k+1]-H[k])/gs,s2=Math.abs(H[k+G]-H[k])/gs,s3=Math.abs(H[k+G+1]-H[k+1])/gs,s4=Math.abs(H[k+G+1]-H[k+G])/gs;if(Math.max(s1,s2,s3,s4)>=WALL.g*WALL.coarse){ok[b*(G-1)+a]=1;any=true;}} // the coarse look: a quad with no edge near a face's slope has none (v11.273: G 25, a quad 9 m, at WALL.coarse 0.55 of the face's slope; to v11.272 G 13 at 0.6 — an 18 m quad, and a riser's band, 5 m in 4, is a third of that: 0.4 at G 13 found them at ×1.9 the time, 25 at 0.55 finds more at ×1.1)
-  if(!any){wallCache.set(ck,L);return L;}
-  const rng=mulberry((((i*73856093)^(j*19349663)^0x6b43a9b5)>>>0)),sp=WALL.sp,dz=sp*Math.sqrt(3)/2,R=WALL.rise[0];let tn=0,rb=null;
-  for(let r=Math.ceil(z0/dz);r*dz<z0+CELL;r++)for(let c=Math.ceil(x0/sp)-1;c*sp<x0+CELL;c++){
-    const x=c*sp+((r&1)?sp/2:0),z=r*dz;if(x<x0||x>=x0+CELL)continue;
-    if(!ok[Math.min(G-2,Math.floor((z-z0)/gs))*(G-1)+Math.min(G-2,Math.floor((x-x0)/gs))])continue;
-    if(++tn%64===0)yield;
-    const h=sampleH(x,z),gx=(sampleH(x+2,z)-sampleH(x-2,z))/4,gz=(sampleH(x,z+2)-sampleH(x,z-2))/4,g=Math.hypot(gx,gz);if(g<WALL.g)continue;
-    const ux=gx/g,uz=gz/g;
-    if(h>WALL.top||underChemo(x,h,z)||nearLandmark(x,z,70))continue; // under water only (WALL.top): the land's cliffs keep their ledges for now
-    if(wallBand(x,z,ux,uz,h)){ // v11.273: a riser's band — one rough face of plates laid in it, of any size, under the crest: no rows, no treads
-      if(!rb)rb=mulberry((((i*83492791)^(j*2654435761)^WALL.band.seed)>>>0));const B=WALL.band;if(rb()<B.skip)continue;
-      let hc=h;for(let d=0.75;d<10;d+=0.75){const y1=sampleH(x+ux*d,z+uz*d);if(y1-hc<B.crest*0.75)break;hc=y1;} // the crest: up the slope until it eases
-      const al=clamp(Math.atan(g),B.al[0],B.al[1]),ca=Math.cos(al),sa=Math.sin(al),len=B.len[0]+rb()*(B.len[1]-B.len[0]),th=B.thk[0]+rb()*(B.thk[1]-B.thk[0]),pro=B.pro[0]+rb()*(B.pro[1]-B.pro[0]),w=B.w[0]+rb()*(B.w[1]-B.w[0]);
-      let sl=(rb()-0.5)*B.slide;const over=h+(sl+len/2)*sa-(hc-B.cap);if(over>0)sl-=over/sa; // up or down the face, its upper end under the crest
-      const n=th/2-pro,top=h+(sl+len/2)*sa; // n: its middle this far in from the face (the face's inward normal is u·sin, −cos)
-      bigD.position.set(x+ux*(sl*ca+n*sa),h+sl*sa-n*ca,z+uz*(sl*ca+n*sa));bigD.rotation.set(Math.PI/2-al+(rb()-0.5)*B.pj,Math.atan2(ux,uz)+(rb()-0.5)*B.tw,(rb()-0.5)*B.roll,'YXZ');bigD.scale.set(w/2,len/2,th/2);bigD.updateMatrix();
-      L.push({k:0,m:bigD.matrix.clone(),x:bigD.position.x,y:bigD.position.y,z:bigD.position.z,r:Math.hypot(w/2,len/2,th/2),col:wallTint(x,z,top,rb)});
-      if(L.length>=WALL.max)break;continue;}
-    if(!WALL.flows)continue; // v11.276: the flows' blocks and columns parked (the person, 3 Dec 2026), the risers' plates only
-    if(sampleH(x+ux*R,z+uz*R)-sampleH(x-ux*R,z-uz*R)<WALL.rise[1])continue; // a face, not a bump
-    const F=wallFlow(x,z,h),T=F.top-F.bot;if(h-F.bot>WALL.low*T)continue; // the flow's upper part: the block from its lower part covers it
-    const d0=(h-F.bot)/g,qx=x-ux*d0,qz=z-uz*d0; // down the slope to where the ground meets the flow's base: the block's front
-    const pond=T>=WALL.pond[0]&&hash(F.n&255,(F.n>>8)&255^131)<WALL.pond[1]&&fbm(x*WALL.pond[2]+5,z*WALL.pond[2]+9,2)>WALL.pond[3]; // v11.272: a flow that ponded thick here — its outcrop columns
-    const pro=WALL.pro[0]+rng()*(WALL.pro[1]-WALL.pro[0]);
-    const bot=F.bot-WALL.bury,top=F.top+(rng()-0.5)*WALL.ys,D=Math.max(3,(top-F.bot+0.8)/g+1.5+pro),w=sp*(WALL.w[0]+rng()*(WALL.w[1]-WALL.w[0])),cr=WALL.colR*(0.9+rng()*0.2),back=pond?1.6*cr:0,c0=D/2-pro+back/2;
-    const yaw=Math.atan2(ux,uz)+(rng()-0.5)*WALL.tw;bigD.position.set(qx+ux*c0,(bot+top)/2,qz+uz*c0);bigD.rotation.set((rng()-0.5)*WALL.tilt,yaw,(rng()-0.5)*WALL.tilt,'YXZ');bigD.scale.set(w/2,(top-bot)/2,(D-back)/2);bigD.updateMatrix(); // a ponded flow's block stands back behind its columns
-    rng();const col=wallTint(x,z,F.top,rng);
-    L.push({k:0,m:bigD.matrix.clone(),x:bigD.position.x,y:bigD.position.y,z:bigD.position.z,r:Math.hypot(w/2,D/2,(top-bot)/2),col:col});
-    if(pond){const n=Math.max(1,Math.round(w/(WALL.colS*cr))),tx=-uz,tz=ux,fx=qx-ux*pro,fz=qz-uz*pro; // its columns: a row across the block's width at its front, each from under the ground to the flow's top ± 0.35 m
-      for(let m=0;m<n;m++){const s=(m-(n-1)/2)*WALL.colS*cr,ct=F.top+(rng()-0.5)*0.7,cx=fx+tx*s+ux*cr,cz=fz+tz*s+uz*cr;
-        bigD.position.set(cx,(bot+ct)/2,cz);bigD.rotation.set((rng()-0.5)*0.04,yaw+(rng()-0.5)*0.1,(rng()-0.5)*0.04,'YXZ');bigD.scale.set(cr,(ct-bot)/2,cr);bigD.updateMatrix();
-        const cj=0.9+rng()*0.16;L.push({k:1,m:bigD.matrix.clone(),x:cx,y:bigD.position.y,z:cz,r:Math.hypot(cr,(ct-bot)/2),col:[col[0]*cj,col[1]*cj,col[2]*cj]});}}
-    if(L.length>=WALL.max)break;}
-  wallCache.set(ck,L);return L;
 }
 
 
@@ -15430,7 +15196,7 @@ function* genRegion(ri,rj){
   if(wd){let W=wd;if(P.length/3>FG*FG){W=new Float32Array(P.length/3*4);W.set(wd);for(let v=FG*FG;v<P.length/3;v++)W[v*4+2]=1;}geo.setAttribute('aWood',new THREE.BufferAttribute(W,4));} // the apron's vertices (past the world's edge, the open floor) carry none
   geo.computeVertexNormals();
   const mesh=new THREE.Mesh(geo,TERRAIN_MAT);mesh.frustumCulled=false;
-  const reg={ri:ri,rj:rj,ci0:ci0,cj0:cj0,cx:x0+FR*CELL/2,cz:z0+FR*CELL/2,hg:hg,N:N,geo:geo,group:new THREE.Group(),sphere:null,imps:[],walls:[],ext:ext};reg.group.position.set(ox,0,oz); // walls (v11.271): the wall's meshes, drawn only near (cullFar)
+  const reg={ri:ri,rj:rj,ci0:ci0,cj0:cj0,cx:x0+FR*CELL/2,cz:z0+FR*CELL/2,hg:hg,N:N,geo:geo,group:new THREE.Group(),sphere:null,imps:[],ext:ext};reg.group.position.set(ox,0,oz);
   reg.group.add(mesh);
   const top=Math.max(maxH,0)+120; // structures stand up to ~100 over the ground
   reg.sphere=new THREE.Sphere(new THREE.Vector3(reg.cx,(minH+top)/2,reg.cz),Math.hypot(FR*CELL*0.71+80+ext,(top-minH)/2+(ext?600:0))); // an edge region's sphere takes its apron in (the void floor is ~550 under the apron)
@@ -15445,15 +15211,9 @@ function* genRegion(ri,rj){
   yield;
   // the boulders (v11.157): one instanced mesh for the region's blocks (they share one geometry), drawn near and far — the cells draw none
   {const L=[];for(let dj=0;dj<FR;dj++)for(let di=0;di<FR;di++){for(const s of (yield* rocksGen(ci0+di,cj0+dj)))L.push(s);yield;}
-    for(const [G,Lg] of [[BOULDER_G,L.filter(q=>!q.rd)],[BOULDER_R,L.filter(q=>q.rd)]])if(Lg.length){const im=new THREE.InstancedMesh(G,MATROCKF,Lg.length);im.frustumCulled=false;cutFit(MATROCKF,G); // v11.272: the broken blocks and a drowned beach's round ones, a mesh each
-      for(let i=0;i<Lg.length;i++){im.setMatrixAt(i,Lg[i].m);c.setRGB(Lg[i].col[0],Lg[i].col[1],Lg[i].col[2]);im.setColorAt(i,c);}instLocal(im,Lg,ox,oz,q=>q.m);
+    if(L.length){const im=new THREE.InstancedMesh(BOULDER_G,MATROCKF,L.length);im.frustumCulled=false;cutFit(MATROCKF,BOULDER_G);
+      for(let i=0;i<L.length;i++){im.setMatrixAt(i,L[i].m);c.setRGB(L[i].col[0],L[i].col[1],L[i].col[2]);im.setColorAt(i,c);}instLocal(im,L,ox,oz,q=>q.m);
       im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;reg.group.add(im);}}
-  yield;
-  // the wall (v11.271): a mesh a block geometry, near and far — the cells draw none, only register the blocks' collision (chunks.js placeWallSolids)
-  {const L=[];for(let dj=0;dj<FR;dj++)for(let di=0;di<FR;di++){for(const s of (yield* wallsGen(ci0+di,cj0+dj)))L.push(s);yield;}
-    for(let k=0;k<WALL_G.length;k++){const Lk=L.filter(q=>q.k===k);if(!Lk.length)continue;const G=WALL_G[k],im=new THREE.InstancedMesh(G,MATROCKB,Lk.length);im.frustumCulled=false;cutFit(MATROCKB,G);
-      for(let n=0;n<Lk.length;n++){im.setMatrixAt(n,Lk[n].m);c.setRGB(Lk[n].col[0],Lk[n].col[1],Lk[n].col[2]);im.setColorAt(n,c);}instLocal(im,Lk,ox,oz,q=>q.m);
-      im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;reg.group.add(im);reg.walls.push(im);}}
   yield;
   // the impostors, one instanced mesh per kind, instances grouped by cell so a cell's run can be zeroed when it loads
   const cellL=[];for(let dj=0;dj<FR;dj++)for(let di=0;di<FR;di++){cellL.push(yield* impostorsGen(ci0+di,cj0+dj));yield;}
@@ -15541,12 +15301,12 @@ function manageFar(budgetMs){
 }
 function farPending(){const px=player.pos.x,pz=player.pos.z,L=FR*CELL,a0=Math.max(RX0,Math.floor((px-FAR_R+HALF)/L)),a1=Math.min(RX1,Math.floor((px+FAR_R+HALF)/L)),b0=Math.max(RZ0,Math.floor((pz-FAR_R+HALF)/L)),b1=Math.min(RZ1,Math.floor((pz+FAR_R+HALF)/L));let n=(farGen?1:0)+(wmGen?1:0); // the far regions manageFar still owes within FAR_R, and its maps' window (v11.189: the boot waits for none)
   for(let rj=b0;rj<=b1;rj++)for(let ri=a0;ri<=a1;ri++){if(regions.has(ckey(ri,rj)))continue;const dx=(ri+0.5)*L-HALF-px,dz=(rj+0.5)*L-HALF-pz;if(dx*dx+dz*dz<FAR_R*FAR_R)n++;}return n;}
-function dropRegion(reg){scene.remove(reg.group);reg.geo.dispose();for(let dj=0;dj<FR;dj++)for(let di=0;di<FR;di++){rockCache.delete(ckey(reg.ci0+di,reg.cj0+dj));wallCache.delete(ckey(reg.ci0+di,reg.cj0+dj));} // the boulders' lists go with it (v11.157); a loaded cell keeps its own in its hash
+function dropRegion(reg){scene.remove(reg.group);reg.geo.dispose();for(let dj=0;dj<FR;dj++)for(let di=0;di<FR;di++)rockCache.delete(ckey(reg.ci0+di,reg.cj0+dj)); // the boulders' lists go with it (v11.157); a loaded cell keeps its own in its hash
   for(const o of reg.group.children)if(o.isInstancedMesh)o.dispose();regions.delete(ckey(reg.ri,reg.rj));farList.splice(farList.indexOf(reg),1);farBuilt--;} // the structure and card geometries are shared (FLORA's, FAR_IMP's): only the instance buffers go
 // after cullChunks, which sets the frustum
 function cullFar(){
   visibleRegions=0;
-  for(const reg of farList){const d=Math.hypot(reg.cx-camera.position.x,reg.cz-camera.position.z);const v=d<FAR+FR*CELL*0.71+reg.ext&&frustum.intersectsSphere(reg.sphere);reg.group.visible=v;if(v){visibleRegions++;if(reg.walls.length){const wv=d<WALL.far+FR*CELL*0.71;for(const w of reg.walls)w.visible=wv;}for(const I of reg.imps){if(I.im.tide)I.im.position.y=TIDE;else if(I.im.reach)I.im.position.y=Math.min(TIDE,0);}}}
+  for(const reg of farList){const d=Math.hypot(reg.cx-camera.position.x,reg.cz-camera.position.z);const v=d<FAR+FR*CELL*0.71+reg.ext&&frustum.intersectsSphere(reg.sphere);reg.group.visible=v;if(v){visibleRegions++;for(const I of reg.imps){if(I.im.tide)I.im.position.y=TIDE;else if(I.im.reach)I.im.position.y=Math.min(TIDE,0);}}}
 }
 
 // player.js — the player as a spec (any species of the roster since v11.75), movement in water / air / on land, camera, bite, abilities, damage and death
@@ -21369,155 +21129,6 @@ function probeEnd(cut,why){const P=PROBE;if(P===null)return;
   console.log('probe at tp('+P.at[0]+','+P.at[2]+'), '+P.buf.join('×')+', '+P.tier+': the GPU '+base+' ms a frame, noise ±'+noise+'\n'+parts.map(x=>'  '+x[0].padEnd(11)+String(x[1]).padStart(7)+' ms  '+x[2]+' draws').join('\n')+'\n'+fx.map(x=>'  '+x[0].padEnd(11)+String(x[1]).padStart(7)+' ms  (effect)').join('\n'));}
 addEventListener('keydown',e=>{if(e&&e.code==='F8'){if(e.preventDefault)e.preventDefault();probe();}});
 
-// diorama.js — the rock diorama (v11.270): the game at a named place with an orbit camera, for judging rock in its setting. `#dio` in the
-// address (`#dio=fan`, `#dio=scarp`, `#dio=edge`, `#dio=terrace` to start at one) skips the menu: the body is put at the place and hidden, held there so the
-// cells and the far layer stream round it, and the camera orbits it — the real terrain, the real fog and light, the real rock. The person,
-// 2 Dec 2026: changing the rocks' shape "in a vacuum is going to lead to just, it looking odd 15 different ways"; the rock goes to kits
-// judged here first (ROCK.md). Not part of the game: nothing reads DIO unless the address asks for it.
-// Keys: 1–4 the places, drag to turn, the wheel to come nearer, r the rock on and off (the bare ground under it), b the rock's foot blended into the ground or not (v11.274), n noon or as it was, v the volume (v11.275, below: the ground and the rock as one surface), h the help.
-const DIO={on:HASH_FLAGS.some(f=>f==='dio'||f.indexOf('dio=')===0),started:false,place:0,yaw:0,pitch:0.35,dist:80,drag:null,rock:true,noon:true,helpEl:null,
-  // the scarp and the fan (the person's pick, 2 Dec 2026): the collapse's axis is world.js COLL.a 3.9 rad from ours; the headwall drops from −5 to
-  // −85 between 325 and 400 m out along it, the fan lies beyond at −100 to −220 (sampled 2 Dec 2026). x, z the centre the camera turns round,
-  // y its height over the ground there, yaw the bearing the camera looks from (0 from +z, the south), pitch above level, dist metres
-  places:[
-    {id:'scarp',what:'the scarp: the collapse\'s headwall from its foot',x:-312,z:-295,y:12,yaw:-2.33,pitch:0.12,dist:75},
-    {id:'fan',what:'the fan: the slide\'s field of broken blocks and hummocks',x:-406,z:-385,y:8,yaw:-2.0,pitch:0.45,dist:95},
-    {id:'edge',what:'the fan\'s edge, out toward the apron',x:-581,z:-550,y:6,yaw:-2.6,pitch:0.35,dist:85},
-    // v11.273: a terrace's riser (world.js terrRise), the fifth step down on ours' south flank (−94 to −105), from the tread below
-    {id:'terrace',what:'a terrace\'s riser: the sand apron, the rock band, the crest',x:0,z:872,y:4,yaw:0.35,pitch:0.22,dist:45}]};
-{const f=HASH_FLAGS.find(f=>f.indexOf('dio=')===0);if(f){const k=DIO.places.findIndex(p=>p.id===f.slice(4));if(k>=0)DIO.place=k;}}
-const DIO_T=new THREE.Vector3();
-// dioPlace(k): the camera to place k, as the place says
-function dioPlace(k){if(VOL.on||VOL.gen)volOff();const p=DIO.places[k];DIO.place=k;DIO.yaw=p.yaw;DIO.pitch=p.pitch;DIO.dist=p.dist;DIO_T.set(p.x,groundAt(p.x,p.z)+p.y,p.z);dioHelp();}
-// dioStart(): once the boot is done, the body at the place and the cells round it, as menu.js choose() makes them — but in the mode 'dio', not
-// play: no pointer lock (it wants a click), no save (a diorama is no game), no sound (an audio context wants a gesture), no hint
-function dioStart(){DIO.started=true;const p=DIO.places[DIO.place];playerBody(CLADES[0],V3(p.x,sampleH(p.x,p.z)+p.y,p.z),0,0);cellsAround();mode='dio';menuEl.classList.add('gone');fxShow(false);
-  dioPlace(DIO.place);dioRock(true);dioNoon(true);}
-// dioFrame(dt) (main.js loop, after the camera's own): the body held at the place, unseen; the camera on its orbit round the centre
-function dioFrame(dt){if(!DIO.on)return;if(!DIO.started){if(BOOT.done)dioStart();return;}if(mode!=='dio')return;
-  const P=player;P.pos.copy(DIO_T);P.vel.set(0,0,0);if(P.g)P.g.visible=false;
-  const cp=Math.cos(DIO.pitch);camera.position.set(DIO_T.x+Math.sin(DIO.yaw)*cp*DIO.dist,DIO_T.y+Math.sin(DIO.pitch)*DIO.dist,DIO_T.z+Math.cos(DIO.yaw)*cp*DIO.dist);
-  const g=groundAt(camera.position.x,camera.position.z)+1.5;if(camera.position.y<g)camera.position.y=g; // never under the ground
-  camera.up.set(0,1,0);camera.lookAt(DIO_T);if(DIO.noon)dioHold(0.25);volStep();}
-// dioRock(on): every rock drawn or none — the boulders (MATROCKF), the structures (MATROCKB), the cliffs' ledges (MATROCK): the bare ground under them
-function dioRock(on){DIO.rock=on;for(const m of [MATROCK,MATROCKF,MATROCKB])m.visible=on;dioHelp();}
-// dioNoon(on): the light held at the local noon the rock is judged in (each frame the clock drifts a quarter hour past it, set back), or left to run
-function dioNoon(on){DIO.noon=on;if(on)dioHold(0);dioHelp();}
-function dioHold(tol){let d=((clockH+SOLAR_H0)%DAY_H+DAY_H)%DAY_H-DAY_H/2;if(Math.abs(d)<=tol)return;t=Math.max(0,t-d/CLOCK_RATE);clockH=t*CLOCK_RATE;TIDE=tideAt(clockH);hazeSnap=true;eyeSnap=true;}
-function dioHelp(){if(!DIO.on)return;if(!DIO.helpEl){const e=document.createElement('div');e.id='dio-help';e.style.cssText='position:fixed;left:18px;bottom:16px;color:#cfe;font:12px Georgia,serif;letter-spacing:0.18em;text-transform:lowercase;opacity:0.8;pointer-events:none;text-shadow:0 0 4px #000;white-space:pre';document.body.appendChild(e);DIO.helpEl=e;}
-  const p=DIO.places[DIO.place];DIO.helpEl.textContent=p.what+'\n1–4 the places · drag to turn · wheel nearer · r rock '+(DIO.rock?'on':'off')+' · b blend '+(GBU.value?'on':'off')+' · n '+(DIO.noon?'noon':'the clock')+' · v volume '+(VOL.gen?'building':VOL.on?'on ('+VOL.stat.tris+' triangles for '+VOL.stat.hidTris+', '+VOL.stat.ms+' ms)':'off')+' · h hide';}
-canvas.addEventListener('mousedown',e=>{if(mode!=='dio')return;DIO.drag={x:e.clientX,y:e.clientY};});
-addEventListener('mouseup',()=>{DIO.drag=null;});
-addEventListener('mousemove',e=>{if(mode!=='dio'||!DIO.drag)return;DIO.yaw-=(e.clientX-DIO.drag.x)*0.005;DIO.pitch=clamp(DIO.pitch+(e.clientY-DIO.drag.y)*0.004,-0.3,1.4);DIO.drag={x:e.clientX,y:e.clientY};});
-canvas.addEventListener('wheel',e=>{if(mode!=='dio')return;DIO.dist=clamp(DIO.dist*Math.exp(e.deltaY*0.001),8,400);},{passive:true});
-addEventListener('keydown',e=>{if(mode!=='dio')return;const k=['Digit1','Digit2','Digit3','Digit4'].indexOf(e.code);if(k>=0&&k<DIO.places.length)dioPlace(k);
-  if(e.code==='KeyR')dioRock(!DIO.rock);if(e.code==='KeyB'){GBU.value=GBU.value?0:1;dioHelp();}if(e.code==='KeyN')dioNoon(!DIO.noon);if(e.code==='KeyH'&&DIO.helpEl)DIO.helpEl.style.display=DIO.helpEl.style.display==='none'?'':'none';
-  if(e.code==='KeyV'){if(VOL.on||VOL.gen)volOff();else volOn();}});
-
-// ---------- the volume (v11.275, an experiment; ROCK.md "The volume") ----------
-// The person, 3 Dec 2026: "there ought to be some way for us to not be so stuck with the tools we have. A plane + elevation, and then objects to
-// stick onto it" — where rock meets sand the line is "unnoticeable at best, blatant clipping at worst". Here the ground and the rock are one surface:
-// a signed distance field — the ground's (y − the ground, over the slope's secant), each wall block and broken block a rounded box from its own
-// matrix, a beach's boulder an ellipsoid, a rock structure its collision's lumps (a block's rounded boxes, the rest spheres) — the rocks joined by a plain min, the rocks and the ground by a smooth one
-// (VOL.k m), so the sand banks up against a rock in a fillet instead of meeting it in a seam; meshed by surface nets on a VOL.vox lattice over the
-// cell under the place. Its colour is the ground's (terrainColor) and the rock's by how much of each the smooth min took, a rock's upward faces under
-// silt (VOL.silt). v builds it (in slices, VOL.budget ms a frame) and hides what it replaces — the cell's terrain, and the far layer's boulders, wall
-// and rock structures centred in the cell; v again puts them back. Drawn only: the collision is the game's as it was. Inert without #dio.
-const VOL={on:false,gen:null,mesh:null,k:1.2,vox:1,pad:2,bucket:4,budget:12,silt:0.55,kr:0.6,ao:0.45,bigs:true,ci:0,cj:0,hid:[],ims:[],stat:null}; // k: the smooth min's reach (m); vox: the lattice's step (m); pad: voxels of band past the ground and the rocks' tops; bucket: the rocks' grid over x, z (m); budget: ms a frame of building; silt: the most of the ground's colour a rock's upward face takes; kr: a rock's own reach over its least half-size (a boulder's fillet in proportion); ao: the most a crease darkens (the field read out along the normal at 0.6, 1.5 and 3 m: what the cell's terrain had as its cavity term, here for the rock's foot too); bigs: the rock structures as their lumps
-const VOL_M=new THREE.Matrix4(),VOL_R=new THREE.Matrix4(),VOL_P=new THREE.Vector3(),VOL_Q=new THREE.Quaternion(),VOL_S=new THREE.Vector3(),VOL_HIT={w:0,q:/** @type {any} */(null)},
-  VOL_E=[0,1,2,3,4,5,6,7,0,2,1,3,4,6,5,7,0,4,1,5,2,6,3,7]; // VOL_HIT: the last field's rock share and its nearest rock; VOL_E: a lattice cell's twelve edges, corner pairs (corner bit 1 x, 2 y, 4 z)
-// volRock(rocks,e,t,k,rr,col): a rock from an instance matrix's elements e — t 0 a rounded box, 1 an ellipsoid; k its half-size over the matrix's
-// scale; rr the box's corner radius (m); r the rotation's columns, so a point's own coordinates are three dot products
-function volRock(rocks,e,t,k,rr,col){VOL_M.fromArray(e);VOL_M.decompose(VOL_P,VOL_Q,VOL_S);const r=VOL_R.makeRotationFromQuaternion(VOL_Q).elements,sx=Math.abs(VOL_S.x)*k,sy=Math.abs(VOL_S.y)*k,sz=Math.abs(VOL_S.z)*k;
-  rocks.push({x:VOL_P.x,y:VOL_P.y,z:VOL_P.z,r:[r[0],r[1],r[2],r[4],r[5],r[6],r[8],r[9],r[10]],sx:sx,sy:sy,sz:sz,t:t,rr:Math.min(rr,0.45*Math.min(sx,sy,sz)),b:Math.hypot(sx,sy,sz),kq:Math.min(VOL.k,VOL.kr*Math.min(sx,sy,sz)),col:col});}
-// volRockD(q,x,y,z): the distance from a point to rock q (an ellipsoid's is a bound: Quilez's k0·(k0−1)/k1)
-function volRockD(q,x,y,z){const dx=x-q.x,dy=y-q.y,dz=z-q.z,R=q.r,lx=R[0]*dx+R[1]*dy+R[2]*dz,ly=R[3]*dx+R[4]*dy+R[5]*dz,lz=R[6]*dx+R[7]*dy+R[8]*dz;
-  if(q.t===1){const k0=Math.hypot(lx/q.sx,ly/q.sy,lz/q.sz),k1=Math.hypot(lx/(q.sx*q.sx),ly/(q.sy*q.sy),lz/(q.sz*q.sz));return k1>1e-9?k0*(k0-1)/k1:-Math.min(q.sx,q.sy,q.sz);}
-  const ax=Math.abs(lx)-(q.sx-q.rr),ay=Math.abs(ly)-(q.sy-q.rr),az=Math.abs(lz)-(q.sz-q.rr);return Math.hypot(Math.max(ax,0),Math.max(ay,0),Math.max(az,0))+Math.min(Math.max(ax,ay,az),0)-q.rr;}
-// volField(L,x,y,z,dg,k): the field at a point whose ground distance is dg, over the rocks L near it — the rocks' min, smooth-min'd with the ground
-// (h the ground's share; the reach the rock's own, kq: a small one's fillet small); VOL_HIT says the rock's share and which rock
-function volField(L,x,y,z,dg,k){let dr=1e9,qq=null;for(let n=0;n<L.length;n++){const q=L[n],cx=x-q.x,cy=y-q.y,cz=z-q.z;if(Math.sqrt(cx*cx+cy*cy+cz*cz)-q.b>=dr)continue;const d=volRockD(q,x,y,z);if(d<dr){dr=d;qq=q;}}
-  VOL_HIT.q=qq;if(!qq){VOL_HIT.w=0;return dg;}const kk=Math.min(k,qq.kq),h=clamp(0.5+0.5*(dr-dg)/kk,0,1);VOL_HIT.w=1-h;return dr+(dg-dr)*h-kk*h*(1-h);}
-// volGeoCol(g): a geometry's mean vertex colour (kept a geometry)
-const VOL_GC=new Map();
-function volGeoCol(g){let c=VOL_GC.get(g);if(c)return c;const a=g.attributes.color?g.attributes.color.array:null;c=[1,1,1];if(a&&a.length){c=[0,0,0];for(let n=0;n<a.length;n+=3){c[0]+=a[n];c[1]+=a[n+1];c[2]+=a[n+2];}for(let k=0;k<3;k++)c[k]/=a.length/3;}VOL_GC.set(g,c);return c;}
-// volBuild(ci,cj): the volume over cell (ci, cj), a generator — the rocks, the ground a lattice column at a time, the field in a band round the
-// ground and the rocks (below it the ground's own distance stands: nothing there crosses), surface nets (a vertex a lattice cell the surface
-// crosses, at its crossings' mean; a quad across every crossed lattice edge), normals from the field's gradient, the colours
-function* volBuild(ci,cj){const T0=performance.now(),vx=VOL.vox,k=VOL.k,cx0=ci*CELL-HALF,cz0=cj*CELL-HALF,x0=cx0-vx,z0=cz0-vx,nx=Math.ceil((CELL+2*vx)/vx),nz=nx,NX=nx+1,NZ=nz+1,NC=NX*NZ,
-    inC=(/** @type {ArrayLike<number>} */e)=>e[12]>=cx0&&e[12]<cx0+CELL&&e[14]>=cz0&&e[14]<cz0+CELL;
-  const rocks=[];let nobig=0;
-  for(const w of (yield* wallsGen(ci,cj)))if(inC(w.m.elements))volRock(rocks,w.m.elements,0,1,w.k===1?WALL.colR:0.35,w.col);
-  for(const b of (yield* rocksGen(ci,cj)))if(inC(b.m.elements))volRock(rocks,b.m.elements,b.rd?1:0,b.rd?0.9:0.72,0.3,b.col); // the dodecahedron (radius 1, 0.8 in): a block of 0.72 rounded 0.3; a beach's round one an ellipsoid of 0.9
-  if(VOL.bigs)for(const s of (yield* bigsGen(ci,cj))){if(!inC(s.m.elements)||(s.f.farMat&&s.f.farMat!==MATROCKB))continue;if(!s.f.lumps){nobig++;continue;}
-    const gc=volGeoCol(s.f.geo),col=[s.col[0]*gc[0],s.col[1]*gc[1],s.col[2]*gc[2]]; // a structure's tint is over its kit's own colours
-    for(const l of s.f.lumps){if(l.s)volRock(rocks,lumpMatrix(l,s.m),0,0.72,0.3,col);else{const p=new THREE.Vector3(l.x,l.y,l.z).applyMatrix4(s.m),r=l.r*s.rs;rocks.push({x:p.x,y:p.y,z:p.z,r:[1,0,0,0,1,0,0,0,1],sx:r,sy:r,sz:r,t:1,rr:0,b:r,kq:Math.min(VOL.k,VOL.kr*r),col:col});}}}
-  yield;
-  // the ground: a column a lattice point, its height and fields from sample(), its slope, its colour as the cell's terrain has it
-  const H=new Float64Array(NC),SC=new Float32Array(NC),COL=new Float32Array(NC*3),FF=new Float32Array(NC*NF);let hMin=1e9,hMax=-1e9;
-  for(let l=0;l<NZ;l++){for(let i=0;i<NX;i++){const c=l*NX+i;H[c]=sample(x0+i*vx,z0+l*vx,FF.subarray(c*NF,c*NF+NF)).h;}if(l%4===3)yield;}
-  for(let l=0;l<NZ;l++){for(let i=0;i<NX;i++){const c=l*NX+i,a=Math.max(i-1,0),b=Math.min(i+1,NX-1),d=Math.max(l-1,0),e=Math.min(l+1,NZ-1),gx=(H[l*NX+b]-H[l*NX+a])/((b-a)*vx),gz=(H[e*NX+i]-H[d*NX+i])/((e-d)*vx),sl=Math.hypot(gx,gz);
-    SC[c]=1/Math.sqrt(1+sl*sl);terrainColor(x0+i*vx,z0+l*vx,H[c],FF.subarray(c*NF,c*NF+NF),sl,COL,c);if(H[c]<hMin)hMin=H[c];if(H[c]>hMax)hMax=H[c];}if(l%16===15)yield;}
-  // the rocks in buckets over x, z (each in every bucket its sphere and the blend's reach touch), each bucket's highest rock top
-  const B=VOL.bucket,BN=Math.ceil((nx+1)*vx/B)+1,BK=/** @type {any[][]} */([]),BT=new Float32Array(BN*BN).fill(-1e9);for(let q=0;q<BN*BN;q++)BK.push([]);let rTop=-1e9;
-  for(const q of rocks){const R=q.b+k,a0=Math.max(0,Math.floor((q.x-R-x0)/B)),a1=Math.min(BN-1,Math.floor((q.x+R-x0)/B)),b0=Math.max(0,Math.floor((q.z-R-z0)/B)),b1=Math.min(BN-1,Math.floor((q.z+R-z0)/B));
-    for(let b=b0;b<=b1;b++)for(let a=a0;a<=a1;a++){BK[b*BN+a].push(q);BT[b*BN+a]=Math.max(BT[b*BN+a],q.y+q.b);}if(a0<=a1&&b0<=b1)rTop=Math.max(rTop,q.y+q.b);}
-  const bkt=(/** @type {number} */x,/** @type {number} */z)=>BK[clamp(Math.floor((z-z0)/B),0,BN-1)*BN+clamp(Math.floor((x-x0)/B),0,BN-1)];
-  // the band: a column's field is computed from under its lowest neighbour's ground to over its highest's and the rocks' tops, by VOL.pad
-  const P=VOL.pad,y0=Math.floor(hMin)-(P+1)*vx,NY=Math.ceil((Math.max(hMax,rTop)+(P+1)*vx-y0)/vx)+1,LO=new Int32Array(NC),HI=new Int32Array(NC),OFF=new Int32Array(NC+1);
-  for(let l=0;l<NZ;l++)for(let i=0;i<NX;i++){const c=l*NX+i;let lo=1e9,hi=-1e9;for(let d=Math.max(l-1,0);d<=Math.min(l+1,NZ-1);d++)for(let a=Math.max(i-1,0);a<=Math.min(i+1,NX-1);a++){lo=Math.min(lo,H[d*NX+a]);hi=Math.max(hi,H[d*NX+a]);}
-    hi=Math.max(hi,BT[clamp(Math.floor(l*vx/B),0,BN-1)*BN+clamp(Math.floor(i*vx/B),0,BN-1)]);LO[c]=clamp(Math.floor((lo-y0)/vx)-P,0,NY-1);HI[c]=clamp(Math.ceil((hi-y0)/vx)+P,LO[c],NY-1);OFF[c+1]=OFF[c]+HI[c]-LO[c]+1;}
-  const F=new Float32Array(OFF[NC]);let ev=0;
-  for(let l=0;l<NZ;l++){for(let i=0;i<NX;i++){const c=l*NX+i,x=x0+i*vx,z=z0+l*vx,L=bkt(x,z),o=OFF[c]-LO[c];
-    for(let j=LO[c];j<=HI[c];j++){const y=y0+j*vx,dg=(y-H[c])*SC[c];if(!L.length||dg<-2*vx){F[o+j]=dg;continue;}F[o+j]=volField(L,x,y,z,dg,k);ev++;}}if(l%8===7)yield;}
-  const fv=(/** @type {number} */i,/** @type {number} */j,/** @type {number} */l)=>{const c=l*NX+i;return j<LO[c]||j>HI[c]?(y0+j*vx-H[c])*SC[c]:F[OFF[c]+j-LO[c]];};
-  // surface nets: a lattice cell's band is its four columns' together
-  const CL=new Int32Array(nx*nz),CH=new Int32Array(nx*nz),COF=new Int32Array(nx*nz+1);
-  for(let l=0;l<nz;l++)for(let i=0;i<nx;i++){const cc=l*nx+i,c=l*NX+i;CL[cc]=Math.min(LO[c],LO[c+1],LO[c+NX],LO[c+NX+1]);CH[cc]=Math.min(NY-2,Math.max(HI[c],HI[c+1],HI[c+NX],HI[c+NX+1]));if(CH[cc]<CL[cc])CH[cc]=CL[cc]-1;COF[cc+1]=COF[cc]+CH[cc]-CL[cc]+1;}
-  const CV=new Int32Array(COF[nx*nz]).fill(-1),pos=[],cv=new Float64Array(8);
-  for(let l=0;l<nz;l++){for(let i=0;i<nx;i++){const cc=l*nx+i;for(let j=CL[cc];j<=CH[cc];j++){let m=0;for(let b=0;b<8;b++){const v=fv(i+(b&1),j+((b>>1)&1),l+((b>>2)&1));cv[b]=v;if(v<0)m|=1<<b;}if(m===0||m===255)continue;
-      let sx=0,sy=0,sz=0,n=0;for(let e=0;e<24;e+=2){const a=VOL_E[e],b=VOL_E[e+1];if(((m>>a)&1)===((m>>b)&1))continue;const t=cv[a]/(cv[a]-cv[b]);sx+=(a&1)+t*((b&1)-(a&1));sy+=((a>>1)&1)+t*(((b>>1)&1)-((a>>1)&1));sz+=((a>>2)&1)+t*(((b>>2)&1)-((a>>2)&1));n++;}
-      CV[COF[cc]+j-CL[cc]]=pos.length/3;pos.push((i+sx/n)*vx,y0+(j+sy/n)*vx,(l+sz/n)*vx);}}if(l%8===7)yield;}
-  const vid=(/** @type {number} */i,/** @type {number} */j,/** @type {number} */l)=>{if(i<0||l<0||i>=nx||l>=nz)return -1;const cc=l*nx+i;return j<CL[cc]||j>CH[cc]?-1:CV[COF[cc]+j-CL[cc]];},idx=[];
-  const quad=(/** @type {number} */a,/** @type {number} */b,/** @type {number} */c,/** @type {number} */d)=>{if(a<0||b<0||c<0||d<0)return;idx.push(a,b,c,a,c,d);};
-  for(let l=0;l<nz;l++){for(let i=0;i<nx;i++){const cc=l*nx+i;for(let j=CL[cc];j<=CH[cc];j++){if(CV[COF[cc]+j-CL[cc]]<0)continue;const s0=fv(i,j,l)<0,v=CV[COF[cc]+j-CL[cc]];
-      if(s0!==(fv(i+1,j,l)<0))quad(v,vid(i,j-1,l),vid(i,j-1,l-1),vid(i,j,l-1)); // the lattice edges from this cell's low corner: along x, y, z
-      if(s0!==(fv(i,j+1,l)<0))quad(v,vid(i-1,j,l),vid(i-1,j,l-1),vid(i,j,l-1));
-      if(s0!==(fv(i,j,l+1)<0))quad(v,vid(i-1,j,l),vid(i-1,j-1,l),vid(i,j-1,l));}}if(l%16===15)yield;}
-  // a vertex's normal (the field's gradient: the ground between the columns bilinear) and colour (the ground's, the nearest rock's by its share)
-  const NV=pos.length/3,PA=new Float32Array(pos),NA=new Float32Array(NV*3),CA=new Float32Array(NV*3),gH=(/** @type {number} */x,/** @type {number} */z)=>{const u=clamp((x-x0)/vx,0,NX-1.001),w=clamp((z-z0)/vx,0,NZ-1.001),i=Math.floor(u),l=Math.floor(w),fu=u-i,fw=w-l,c=l*NX+i;
-      return {h:(H[c]*(1-fu)+H[c+1]*fu)*(1-fw)+(H[c+NX]*(1-fu)+H[c+NX+1]*fu)*fw,s:(SC[c]*(1-fu)+SC[c+1]*fu)*(1-fw)+(SC[c+NX]*(1-fu)+SC[c+NX+1]*fu)*fw,c:c,fu:fu,fw:fw};},
-    fAt=(/** @type {number} */x,/** @type {number} */y,/** @type {number} */z)=>{const g=gH(x,z),L=bkt(x,z),dg=(y-g.h)*g.s;if(!L.length){VOL_HIT.w=0;VOL_HIT.q=null;return dg;}return volField(L,x,y,z,dg,k);};
-  const eps=0.5*vx;
-  for(let v=0;v<NV;v++){const x=x0+PA[v*3],y=PA[v*3+1],z=z0+PA[v*3+2];let gx=fAt(x+eps,y,z)-fAt(x-eps,y,z),gy=fAt(x,y+eps,z)-fAt(x,y-eps,z),gz=fAt(x,y,z+eps)-fAt(x,y,z-eps);const gl=Math.hypot(gx,gy,gz)||1;gx/=gl;gy/=gl;gz/=gl;NA[v*3]=gx;NA[v*3+1]=gy;NA[v*3+2]=gz;
-    let ao=0;for(let m=0;m<3;m++){const dd=[0.6,1.5,3][m];ao+=Math.max(0,dd-fAt(x+gx*dd,y+gy*dd,z+gz*dd))/dd/(1<<m);}ao=1-VOL.ao*Math.min(1,ao/1.75);
-    fAt(x,y,z);const g=gH(x,z),c=g.c,w00=(1-g.fu)*(1-g.fw),w10=g.fu*(1-g.fw),w01=(1-g.fu)*g.fw,w11=g.fu*g.fw,q=VOL_HIT.q,s=q?smooth(0.15,0.85,VOL_HIT.w):0;
-    for(let ch=0;ch<3;ch++){const gr=COL[c*3+ch]*w00+COL[(c+1)*3+ch]*w10+COL[(c+NX)*3+ch]*w01+COL[(c+NX+1)*3+ch]*w11,rk=q?lerp(q.col[ch]*ROCK_COL[ch]/0.31,gr,VOL.silt*smooth(0.55,0.95,gy)):gr;CA[v*3+ch]=lerp(gr,rk,s)*ao;}
-    if(v%4096===4095)yield;}
-  for(let t=0;t<idx.length;t+=3){const a=idx[t]*3,b=idx[t+1]*3,c=idx[t+2]*3,ux=PA[b]-PA[a],uy=PA[b+1]-PA[a+1],uz=PA[b+2]-PA[a+2],wx=PA[c]-PA[a],wy=PA[c+1]-PA[a+1],wz=PA[c+2]-PA[a+2]; // each triangle turned to face out of the rock and the ground
-    const fx=uy*wz-uz*wy,fy=uz*wx-ux*wz,fz=ux*wy-uy*wx;if(fx*(NA[a]+NA[b]+NA[c])+fy*(NA[a+1]+NA[b+1]+NA[c+1])+fz*(NA[a+2]+NA[b+2]+NA[c+2])<0){const s=idx[t+1];idx[t+1]=idx[t+2];idx[t+2]=s;}}
-  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(PA,3));geo.setAttribute('normal',new THREE.BufferAttribute(NA,3));geo.setAttribute('color',new THREE.BufferAttribute(CA,3));
-  geo.setIndex(new THREE.BufferAttribute(NV>65535?new Uint32Array(idx):new Uint16Array(idx),1));geo.computeBoundingSphere();
-  const mesh=shadowCaster(new THREE.Mesh(geo,TERRAIN_MAT),TERRAIN_MAT);mesh.position.set(x0,0,z0);
-  return {mesh:mesh,ms:Math.round(performance.now()-T0),tris:idx.length/3,verts:NV,rocks:rocks.length,nobig:nobig,evals:ev,band:OFF[NC],lattice:NX*NY*NZ};}
-// volOn(): the volume over the cell under the place, built over the next frames (volStep)
-function volOn(){if(VOL.gen||VOL.on)return;VOL.ci=Math.floor((DIO_T.x+HALF)/CELL);VOL.cj=Math.floor((DIO_T.z+HALF)/CELL);VOL.gen=volBuild(VOL.ci,VOL.cj);dioHelp();}
-// volOff(): the volume gone, everything it hid back as it was
-function volOff(){VOL.gen=null;if(VOL.mesh){scene.remove(VOL.mesh);VOL.mesh.geometry.dispose();VOL.mesh=null;}for(const o of VOL.hid)o.visible=true;VOL.hid=[];
-  for(const s of VOL.ims){s.im.instanceMatrix.array.set(s.a);s.im.instanceMatrix.needsUpdate=true;}VOL.ims=[];VOL.on=false;dioHelp();}
-// volHide(): the cell's terrain hidden, and every far boulder, wall piece and rock structure centred in the cell zeroed (its matrices kept to put
-// back); the triangles they drew
-function volHide(){const cx0=VOL.ci*CELL-HALF,cz0=VOL.cj*CELL-HALF,ch=chunks.get(ckey(VOL.ci,VOL.cj));let tris=0;const tr=(/** @type {import('three').BufferGeometry} */g)=>(g.index?g.index.count:g.attributes.position.count)/3;
-  if(ch&&ch.terrain){ch.terrain.visible=false;VOL.hid.push(ch.terrain);tris+=tr(ch.terrain.geometry);}
-  for(const reg of farList)for(const o of reg.group.children){const im=/** @type {import('three').InstancedMesh} */(o);if(!im.isInstancedMesh||(im.material!==MATROCKF&&im.material!==MATROCKB))continue;
-    const a=/** @type {Float32Array} */(im.instanceMatrix.array),ox=reg.group.position.x,oz=reg.group.position.z;let n=0,keep=null;
-    for(let q=0;q<im.count;q++){const x=a[q*16+12]+ox,z=a[q*16+14]+oz;if(x<cx0||x>=cx0+CELL||z<cz0||z>=cz0+CELL)continue;if(!keep)keep=Float32Array.from(a);for(let e=0;e<16;e++)a[q*16+e]=0;n++;}
-    if(keep){VOL.ims.push({im:im,a:keep});im.instanceMatrix.needsUpdate=true;tris+=n*tr(im.geometry);}}
-  return tris;}
-// volStep() (dioFrame): the build's slices, VOL.budget ms a frame; at its end the mesh in, what it replaces out, and what each cost
-function volStep(){if(!VOL.gen)return;const t0=performance.now();let r;do r=VOL.gen.next();while(!r.done&&performance.now()-t0<VOL.budget);if(!r.done)return;
-  const R=r.value;VOL.gen=null;VOL.mesh=R.mesh;scene.add(R.mesh);const hid=volHide();VOL.stat={ms:R.ms,tris:R.tris,verts:R.verts,rocks:R.rocks,nobig:R.nobig,evals:R.evals,band:R.band,lattice:R.lattice,hidTris:hid};VOL.on=true;dioHelp();}
-
 // main.js — boot, the frame loop, the debug readout (backquote) and its fog tuner
 // the readout's hold line (v11.54, COMBAT.md §2): every hold near the player — holder grip/edge on held covering: the edge's verdict there, the hold's age and its struggle
 function holdLine(){let s='',n=0;for(const h of holds){if(n>=3)break;if(!(h.a===player||h.b===player||h.a.pos.distanceTo(player.pos)<95))continue;n++;const nm=o=>o===player?'you':o.kind;s+=(s?'   ':'')+nm(h.a)+' '+h.kind+'/'+(h.edge||'-')+' on '+nm(h.b)+' '+(h.cover||'?')+': '+(h.thru||'-')+' k '+(h.k||0).toFixed(2)+(h.saw>1?'×'+h.saw.toFixed(2):'')+'  '+h.t.toFixed(1)+'s pull '+h.pull.toFixed(2)+(h.pinned?' subdued':' calm '+h.calm.toFixed(1))+(h.swallowT>0?' swallow '+h.swallowT.toFixed(1):'')+(h.tear>0?' tear '+h.tear.toFixed(2):'')+' stam '+stamOf(h.b).toFixed(2);}const P=player,L=P.blood||0;let bl='';if(L>0||P.bleed>1e-5)bl='\nblood '+(L*100).toFixed(1)+'% lost'+(P.bleed>1e-5?'  −'+(P.bleed*100).toFixed(2)+'%/s from '+(P.wounds?P.wounds.length:0)+' wound'+(P.wounds&&P.wounds.length===1?'':'s'):'  clotted')+(L>=BLOOD.collapse?'  collapsing':L>=BLOOD.weak?'  weak':'')+'  ×'+bloodK(P).toFixed(2);return (s?'\nhold '+s:'')+bl;} // v11.91: the blood lost and the rate (combat.js)
@@ -21607,7 +21218,7 @@ function warmStep(W){ // the next program (or the depth pass); true when there i
 // warmCast(geo) (v11.273): the bodies' shadow pass's depth program (scene.js updateShadow: a plain mesh's, MeshDepthMaterial's), compiled behind the
 // fade by one pass of a scene of its own — a light that casts and one tiny caster, its own camera turned away from it (so the main pass draws
 // nothing and compiles nothing), into a target of a texel. To v11.272 it compiled the first frame a body cast in sight: the menu's creature at the
-// boot, by chance of the menu's view, until v11.273's terraces moved it, and then in play (test/gpu.js `sight`: a stall at every place)
+// boot, by chance of the menu's view, until v11.273's terraces moved it (struck in v11.277), and then in play (test/gpu.js `sight`: a stall at every place) — kept: it was chance, not design, that hid it
 function warmCast(geo){const sc=new THREE.Scene(),L=new THREE.DirectionalLight(0xffffff,0),m=new THREE.Mesh(geo,MAT),cam=new THREE.PerspectiveCamera(10,1,1,2),rt=new THREE.WebGLRenderTarget(1,1),prt=renderer.getRenderTarget(),en=renderer.shadowMap.enabled;
   L.castShadow=true;L.shadow.mapSize.set(16,16);L.position.set(0,10,0);sc.add(L,L.target,m);shCast(m,true);cam.position.set(0,100,0);cam.lookAt(0,200,0);
   try{renderer.shadowMap.enabled=true;renderer.setRenderTarget(rt);renderer.render(sc,cam);}finally{renderer.setRenderTarget(prt);renderer.shadowMap.enabled=en;rt.dispose();dropShadowMap(L);}}
@@ -21658,7 +21269,7 @@ function loop(now){
   stepAcc=Math.min(stepAcc+dt,SIM_STEP*SIM_STEP_MAX);while(stepAcc>=SIM_STEP-1e-9){lerpSnap();simStep(SIM_STEP);simSteps++;stepAcc-=SIM_STEP;}if(stepAcc<0)stepAcc=0;labClock(); // the sim (v11.210, step.js): as many whole steps as the frame's time holds (then the lab's stage pins the light's hour, labClock), at most SIM_STEP_MAX
   physMs=performance.now()-p0;const x0=performance.now();
   {const a=stepAcc/SIM_STEP,tr=t-(1-a)*SIM_STEP;timeU.value=tr;FOG_TC[0]=tr;tideU.value=TIDE;tideRU.value=tideRate(clockH);tintU.value.x=TIDE;FOG_W[0]=TIDE; // the shaders' clock at the drawing's moment; the tide's uniforms (FOG_W[0]: the fog chunk's copy, v11.32 — the daylight curve measures depth from it)
-   lerpApply(a);siFrame();if(mode==='play')camFrame(dt);dioFrame(dt);} // the drawing between the last two steps (step.js), the far schools' instances from it (creatures_ai.js), the camera from the body as drawn (player.js)
+   lerpApply(a);siFrame();if(mode==='play')camFrame(dt);} // the drawing between the last two steps (step.js), the far schools' instances from it (creatures_ai.js), the camera from the body as drawn (player.js)
   updateDisturbers(dt);if(FX.snow)updatePlankton(dt);updateInks(dt);updateSplashes(dt);updateBlood(dt);updateDebris(dt);updateSparks(dt);updateFlush(dt); // what is only seen: the plants pushed aside, the snow, ink, splashes, blood, debris, sparks, the flush of a hit (combat.js, v11.31)
   updateAtmosphere(dt);updateSurface();const s0=performance.now();
   camera.updateMatrixWorld();updateFogCamera();cullChunks(dt);cullFar();assignLights();updateShadow();updateShadowS(dt);updateAudio(dt);const h0=performance.now(); // the shadow map's box and casters (v11.23): after everything has moved; the sound (v11.14) last, with the camera where it is
