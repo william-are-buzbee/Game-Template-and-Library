@@ -4,6 +4,11 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.271 (3 Dec 2026): what Tethys is** (TETHYS.md, new; docs only). The rule, the person's: Tethys has Earth's physics and differs from
+Earth only in the givens TETHYS.md lists — anything not on the list is Earth's. Decided: un-pin ours and the giant (the least derived ground in
+the world: the November passes skip them), nothing placed by hand (the vents, the seeps, the cone, the collapse and the dikes go until generators
+bring them back everywhere), Tethys's own sea-level curve with the terraces cut from it, the east kept. **Ask:** TETHYS.md's Open, in order.
+
 **v11.270 (2 Dec 2026): the rock diorama** (src/diorama.js, `#dio`; ROCK.md). The person: reshaping rocks one at a time "in a vacuum" looks
 odd "15 different ways"; the rock goes to generated kits placed by the geology (ROCK.md), judged first here. `#dio=scarp|fan|edge`: the game
 at the place with an orbit camera, r the rock on and off. The game's rock is unchanged. **Ask:** the diorama's views, and the first kit.
@@ -20,11 +25,6 @@ is struck. **Next, the person's:** countershading by degree, texture. **Ask:** w
 right, but hovering lit the whole mouth. Now the arm under the hand lights alone (its own triangles drawn over in the lit colour), and a bundle's arms
 the same, each with its mirror twin (the person: yes). Bundles stay as the shift-click (the person: nothing more on them).
 
-**v11.267 (1 Dec 2026): the painter** (struck in v11.268 for tabs) (creatures_spec.js `COAT_PIGMENTS`, `coatPigments`, `pigmentRgb`, `coatSlots`; creator.js `crtPaint`; test/creator.js;
-CREATOR.md Twenty-first round). Beside the coats: each colour slot painted by a pigment its clade can make or eat — melanin, carotenoid, ommochrome
-(ringmouths), its blood, structure, pale; a ringmouth's shell by the water's minerals — on a pad of the pigment's ramp and richness; or, free, any
-colour (cosmetic, unmarked). **Ask:** whether the pigments give enough room, and whether the free switch should say more than its rainbow.
-
 ## Open
 
 - **The plan** (analysis_project.md, the person's order, 20 Nov 2026): 1 the recorder (v11.191), 2 the docs (v11.192) and 3 the type checker (v11.193)
@@ -39,6 +39,6 @@ colour (cosmetic, unmarked). **Ask:** whether the pigments give enough room, and
   (v11.195) and write (v11.196), and the collector (200–325 ms every minute or two; the heap 1.5 GB in play, 2.9 GB at the list's reads — the old
   list held every slot whole). #144 is `#lod` at another place and size than #143, so no pair yet: one more without `#lod` at tp(-8479,5431,-11)
   in the same window settles it on that card (the work tower's pair still decides).
-- **The person's open lists**, each in its doc: analysis_loading.md §4 (the loading page's look, one wait or two, a cache in the browser);
+- **The person's open lists**, each in its doc: TETHYS.md's Open (first: the un-pinning and the one-offs wait on it); analysis_loading.md §4 (the loading page's look, one wait or two, a cache in the browser);
   analysis_fog.md (its questions); BIOLUM.md §7; WATER.md Part 5 (light across the line, an audit, nothing built); DEEP.md §11 (the
   constructors' place); analysis_archipelago.md §8.4; DIRECTION.md's Open list; LINEAGE.md §11 and §7c.4; SEAFLOOR.md §6; PIXEL.md (ready to build).

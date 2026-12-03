@@ -13,14 +13,17 @@ cdnjs (its module build since v11.215, copied onto the global `THREE`), the game
 countershaded vertex colours; the fog is the look. Text in the game: minimal, lowercase, letterspaced serif, only when needed. 1 unit = 1 m; the
 player is a 3–3.5 m animal.
 
-**The rule (8 Sep 2026): the island is fully believable from its logic — no biomes, no magic, even for gameplay.** If a thing can't be derived
-from a young shield volcano (ours is 3 Ma), a big close moon, 28% oxygen, iron, the silled basins' chemoclines where the region model puts them
-(the person, 10 Nov 2026; GLOBE §9.1; `oxyAt`, `chemoAt` — round ours an oxic deep with an oxygen minimum; `chemoD`: a basin is anoxic only when
-the food raining onto its sill outruns its inflow's oxygen, and none in today's world is) and the founder lines, it goes. No place has a name; every species
-places itself by a tolerance envelope over the condition fields. Nothing glows, floats or moves without a physical reason; eyeshine is a
-reflection; bioluminescence only as events. Earth is reference, never template. **The one exception (the person, 23 Nov 2026; LINEAGE
-§7c, a rough draft): the sparkle**, a parallel ecosystem over the world, marked on everything that carries it, which may excuse physics
-and size where that makes it a better mechanic; everything without the mark stays under this rule.
+**The rule (the person, 3 Dec 2026; `TETHYS.md`): Tethys has Earth's physics and differs from Earth only in the givens `TETHYS.md` lists —
+anything not on the list is Earth's.** It sharpens 8 Sep's "the island is fully believable from its logic — no biomes, no magic, even for
+gameplay": a thing that can't be derived from the givens goes, and a difference from Earth with no given behind it is a holdover. (So round ours
+the deep is oxic with an oxygen minimum, and a basin anoxic only when the food raining onto its sill outruns its inflow's oxygen, none today:
+`oxyAt`, `chemoAt`, `chemoD`; GLOBE §9.1.) **Nothing is pinned or placed by hand** (3 Dec 2026): every island, landform and landmark is a
+generator's output wherever its causes hold — ours and the giant are still pinned, and the vents, the cone, the collapse and the dikes still
+one-offs, until the passes `TETHYS.md` lists. No place has a name; every species places itself by a tolerance envelope over the condition
+fields. Nothing glows, floats or moves without a physical reason; eyeshine is a reflection; bioluminescence only as events. Earth's laws and
+statistics, never its things. **The one exception (the person, 23 Nov 2026; LINEAGE §7c, a rough draft): the sparkle**, a parallel
+ecosystem over the world, marked on everything that carries it, which may excuse physics and size where that makes it a better mechanic;
+everything without the mark stays under this rule.
 
 ## Build, test, run, look
 
@@ -157,7 +160,7 @@ dist.js; `archive/` old docs kept whole; the design docs.
 | diorama.js | the rock diorama (`#dio`, v11.270; ROCK.md): the game at a named place with an orbit camera, the rock on and off; inert without the address |
 
 **The docs**, most upstream first (each at length in README.md). When a doc's Open list says a choice is the person's, ask.
-`PLANET.md` the planet, its rules and the roster — the game changes when it conflicts · `TAXA.md`, `FLORA.md`, `REEF.md` the sessile life
+**`TETHYS.md` what Tethys is: the rule, the givens, what is not derived yet — above everything** · `PLANET.md` the planet, its rules and the roster — the game changes when it conflicts · `TAXA.md`, `FLORA.md`, `REEF.md` the sessile life
 (TAXA wins) · `CLADES.md`, `DRIFTERS.md`, `CREATOR.md` the bodies and the lab, `VARIETY.md` the individual, `BEHAVIOUR.md` what they do · `ARCHIPELAGO.md`, `GLOBE.md`, `DEEP.md`, `SEAFLOOR.md` the
 islands, the region and the deep — read before placing an island or touching `CHEMO` · `PLANKTON.md`, `BIOLUM.md` (before any light on a
 creature), `CLOUDS.md`, `WATER.md`, `PIXEL.md`, `POLISH.md`, `COMBAT.md`, `AUDIO.md` (every number chosen blind), `LINEAGE.md` ·
@@ -171,7 +174,7 @@ diversity, believability, review) · `CHANGELOG.md` history · `HANDOFF.md` now 
 - **The world is a function.** `sample(x,z,out)` (world.js) is the one truth: the ground and nine fields (`FI`: sub, flow, expo, nut, turb,
   young, heat, shel, rel), analytic geology plus fbm; no biome ids anywhere. The height alone is `sampleH(x,z)` (v11.205: no array made for fields nobody reads). The islands are records (`ISLANDS`, `islandH` in each island's own
   frame: ours, the giant and region.js's members) summed by smooth max over the model's floor (two records' meeting filled no higher than
-  `FILL_TOP`, −20), found through the index (`RIX`, `recsAt` — never a loop over every record). `ISLANDS[0]` is ours and stays bit-identical but by a
+  `FILL_TOP`, −20), found through the index (`RIX`, `recsAt` — never a loop over every record). `ISLANDS[0]` is ours and stays bit-identical (until the un-pinning TETHYS.md records, 3 Dec 2026) but by a
   decision with its reason: check any change to `islandH` or `sample` against the last commit's world over the old square. Species and
   structures carry `env` envelopes (`envW`, 0..1). Landmarks: the chimney fixed by the geology, the rest searched at load (`findSpot`, seed
   4242, a fixed sequence — new ones go at the end).

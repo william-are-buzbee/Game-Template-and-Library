@@ -17,7 +17,8 @@ Most upstream first. When a doc's Open list says a choice is the person's, it is
 
 | doc | read it when |
 |---|---|
-| `PLANET.md` | anything about the planet, the geology, the clades' rules, the roster. When the game conflicts with it the game changes |
+| `TETHYS.md` | first, always (3 Dec 2026): the rule — Earth's physics, differing only in the givens it lists — the givens, the chain from the plume to life and which links are derived, pinned or stamped, the one-offs to go, the person's open questions. When anything disagrees with it, that thing changes |
+| `PLANET.md` | anything about the planet, the geology, the clades' rules, the roster, under TETHYS.md. When the game conflicts with it the game changes |
 | `TAXA.md` | the descent of the sessile life: greens, floaters, reds; colonisation order (built v11.15) |
 | `FLORA.md` | the sessile life's grammar and roster by depth band (TAXA wins where they differ) |
 | `REEF.md` | the reef as a landform (v11.20; the coat struck v11.22 — the head note says what stands) |

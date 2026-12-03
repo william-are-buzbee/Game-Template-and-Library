@@ -6,7 +6,8 @@ Read PLANET.md first (the basin, the shield's rules) and DESIGN.md World shape; 
 ## What it is
 
 One hotspot chain. The plate slides over a fixed plume, so age rises in one direction and only the volcano over the plume builds.
-Our island is the eroded, drowning member (a rim awash, terraces recording its sinking, one to two million years old); the sill ridge
+Our island is the eroded, drowning member (a rim awash, terraces recording its sinking, one to two million years old — 3 Ma since GLOBE §9.1,
+and its terraces a stamp to be derived, TETHYS.md); the sill ridge
 north-east is the drowned oldest end; the chain runs **south-west along the rift axis** (2.6 rad) from us, younger with distance.
 Sizes are a hump, not a slope: the newest is a seamount, the active one is still building, the biggest is the one that has just finished
 its shield, and after that they only lose (erosion, subsidence at millimetres a year, reef, atoll, guyot). Feet overlap into one ridge
