@@ -5,7 +5,7 @@ const fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..');
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
-js+='\nglobal.__phys={WALL_G,BOXP,NCELL,chunkIJ,peak(){player.pos.set(0,dispY,0);cellsAround();},get lastPad(){return lastPad;},solidPush,addSolid,addCapsule,addPad,addEllipsoid,addRock,bodyPush,loadPad,updatePads,livePads,chunks,cellOf,creatures,player,DEFS,spawn,stepRigs,worldShapes,resolveBodies,sphereOutOf,flowAt,FLOW,setFlow:(n)=>{flowN=n;},updateDisturbers,DIST_A,DIST_B,groundAt,waveH,choose,V3,CLADES,t:()=>t,setT:(v)=>{t=v;},keys,get mode(){return mode;},FLORA};';
+js+='\nglobal.__phys={NCELL,chunkIJ,peak(){player.pos.set(0,dispY,0);cellsAround();},get lastPad(){return lastPad;},solidPush,addSolid,addCapsule,addPad,addEllipsoid,addRock,bodyPush,loadPad,updatePads,livePads,chunks,cellOf,creatures,player,DEFS,spawn,stepRigs,worldShapes,resolveBodies,sphereOutOf,flowAt,FLOW,setFlow:(n)=>{flowN=n;},updateDisturbers,DIST_A,DIST_B,groundAt,waveH,choose,V3,CLADES,t:()=>t,setT:(v)=>{t=v;},keys,get mode(){return mode;},FLORA};';
 const tmp=path.join(require('os').tmpdir(),'tethys_phys.js');
 fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
 process.env.PICK='0';
@@ -198,10 +198,5 @@ if(X.FLORA.some(f=>f.pads)){
   X.keys.KeyW=true;let off=false;for(let i=0;i<400;i++){global.__step(1);if(!P.onPad&&P.sub>0.5){off=true;break;}}X.keys.KeyW=false;
   check(off,'flopping forward takes it off the pad into the water');
 }
-// ---- the wall's blocks inside their colliders (v11.271): every vertex of every block geometry (flora.js blockGeo) inside the box it collides as
-// (physics.js BOXP: half-size 1 each way) — the block is only ever broken inward, so a body never sinks into drawn rock — and a box (the corners
-// of the collider drawn: its front's corners at the front plane), so the collider is no bigger than the rock seen
-for(let k=0;k<X.WALL_G.length;k++){const p=X.WALL_G[k].attributes.position.array;let out=0,mx=0;for(let v=0;v<p.length;v+=3)for(let a=0;a<3;a++){const q=Math.abs(p[v+a]);if(q>1+1e-6)out++;mx=Math.max(mx,q);}
-  check(out===0&&mx>0.999&&X.BOXP.n.length===12,'the wall\'s block '+k+': every one of its '+p.length/3+' vertices inside its box ('+out+' out), the box\'s faces reached');}
 console.log(fails?'\nphysics: '+fails+' FAILED':'\nphysics: all ok');
 process.exit(fails?1:0);

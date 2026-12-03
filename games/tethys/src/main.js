@@ -87,7 +87,7 @@ function warmStep(W){ // the next program (or the depth pass); true when there i
 // warmCast(geo) (v11.273): the bodies' shadow pass's depth program (scene.js updateShadow: a plain mesh's, MeshDepthMaterial's), compiled behind the
 // fade by one pass of a scene of its own — a light that casts and one tiny caster, its own camera turned away from it (so the main pass draws
 // nothing and compiles nothing), into a target of a texel. To v11.272 it compiled the first frame a body cast in sight: the menu's creature at the
-// boot, by chance of the menu's view, until v11.273's terraces moved it, and then in play (test/gpu.js `sight`: a stall at every place)
+// boot, by chance of the menu's view, until v11.273's terraces moved it (struck in v11.277), and then in play (test/gpu.js `sight`: a stall at every place) — kept: it was chance, not design, that hid it
 function warmCast(geo){const sc=new THREE.Scene(),L=new THREE.DirectionalLight(0xffffff,0),m=new THREE.Mesh(geo,MAT),cam=new THREE.PerspectiveCamera(10,1,1,2),rt=new THREE.WebGLRenderTarget(1,1),prt=renderer.getRenderTarget(),en=renderer.shadowMap.enabled;
   L.castShadow=true;L.shadow.mapSize.set(16,16);L.position.set(0,10,0);sc.add(L,L.target,m);shCast(m,true);cam.position.set(0,100,0);cam.lookAt(0,200,0);
   try{renderer.shadowMap.enabled=true;renderer.setRenderTarget(rt);renderer.render(sc,cam);}finally{renderer.setRenderTarget(prt);renderer.shadowMap.enabled=en;rt.dispose();dropShadowMap(L);}}
@@ -138,7 +138,7 @@ function loop(now){
   stepAcc=Math.min(stepAcc+dt,SIM_STEP*SIM_STEP_MAX);while(stepAcc>=SIM_STEP-1e-9){lerpSnap();simStep(SIM_STEP);simSteps++;stepAcc-=SIM_STEP;}if(stepAcc<0)stepAcc=0;labClock(); // the sim (v11.210, step.js): as many whole steps as the frame's time holds (then the lab's stage pins the light's hour, labClock), at most SIM_STEP_MAX
   physMs=performance.now()-p0;const x0=performance.now();
   {const a=stepAcc/SIM_STEP,tr=t-(1-a)*SIM_STEP;timeU.value=tr;FOG_TC[0]=tr;tideU.value=TIDE;tideRU.value=tideRate(clockH);tintU.value.x=TIDE;FOG_W[0]=TIDE; // the shaders' clock at the drawing's moment; the tide's uniforms (FOG_W[0]: the fog chunk's copy, v11.32 — the daylight curve measures depth from it)
-   lerpApply(a);siFrame();if(mode==='play')camFrame(dt);dioFrame(dt);} // the drawing between the last two steps (step.js), the far schools' instances from it (creatures_ai.js), the camera from the body as drawn (player.js)
+   lerpApply(a);siFrame();if(mode==='play')camFrame(dt);} // the drawing between the last two steps (step.js), the far schools' instances from it (creatures_ai.js), the camera from the body as drawn (player.js)
   updateDisturbers(dt);if(FX.snow)updatePlankton(dt);updateInks(dt);updateSplashes(dt);updateBlood(dt);updateDebris(dt);updateSparks(dt);updateFlush(dt); // what is only seen: the plants pushed aside, the snow, ink, splashes, blood, debris, sparks, the flush of a hit (combat.js, v11.31)
   updateAtmosphere(dt);updateSurface();const s0=performance.now();
   camera.updateMatrixWorld();updateFogCamera();cullChunks(dt);cullFar();assignLights();updateShadow();updateShadowS(dt);updateAudio(dt);const h0=performance.now(); // the shadow map's box and casters (v11.23): after everything has moved; the sound (v11.14) last, with the camera where it is

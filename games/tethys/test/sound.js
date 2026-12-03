@@ -49,10 +49,6 @@ async function pageOf(pw){ // a page booted through to the menu, its audio graph
 async function bench(pw){ // the one-shots, the material and the beds: one page, offline
   const P=await pageOf(pw);
   try{const r=await P.page.evaluate(async g=>{const said=[];bench.log=said;
-      // v11.271: the page's Math.random started again here, after the boot — the one-shots and the beds draw from it as they play (a loop's start, a
-      // shot's variation), and the boot's draws before them depend on the world streamed round the menu: a change to the world's rock (v11.269's
-      // noise buffers, v11.271's wall) moved the takes with no sound changed. Now a take depends on its own recipe and the takes before it
-      {let s=0x50D5EED>>>0;Math.random=()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};}
       if(g.includes('shots'))await bnShots();if(g.includes('noise'))await bnNoises();if(g.includes('beds'))await bnBeds();
       return {shots:BN_SHOTS.map(s=>({id:s.id,c:s.c})),beds:bnChains().map(c=>c.id)};},GROUPS);
     if(GROUPS.includes('shots'))for(const s of r.shots)takes.set('shot_'+s.id,{group:'shot',what:s.c});

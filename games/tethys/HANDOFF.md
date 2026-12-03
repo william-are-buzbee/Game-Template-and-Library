@@ -4,31 +4,28 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
-**v11.276 (3 Dec 2026): what goes to main — the wall's flows parked** (far.js `WALL.flows`; ROCK.md "Parked"). The person kept the terraces'
-shape and plates, the contact blend, the volume lab and every fix, and took out the big blocks: the flows and their columns are not laid (the code
-kept, for a generation that makes a believable underwater face). One pull request holds v11.271–v11.276. Cost against main: instances ×1.4–1.5 on
-the north shore (the plates), the forest's frame ×1.32 under software WebGL. **Ask:** the scarp and the opening area as they are; the plates' cost
-at a `tp()`. The rock's next work is another chat's.
+**v11.277 (3 Dec 2026): the rock work scrapped, the blend and the volume parked** (`parked/`, its README; `archive/ROCK.md`). The island is no
+longer fixed (its generation is being rebuilt in another chat), so v11.271–v11.276's terraces, plates and wall, and v11.270's diorama, are out:
+the game is as it was at v11.269 but for the shader warm-up's fix (main.js `warmCast`). The person kept the contact blend and the volume as code, not in
+the game: `parked/blend.js`, `parked/volume.js`, unloaded and unchecked, each with how it was wired and what it cost. **Ask:** nothing; the rock's
+next work starts from the new world generation.
 
-**v11.275 (3 Dec 2026): the volume, an experiment** (src/diorama.js `VOL`, key v; ROCK.md "The volume"). The diorama only: the ground and the
-rock over the cell under the place as one signed distance field, joined by a smooth min, meshed by surface nets at 1 m — no contact line. The
-scarp's strata read well, the fan's blocks turn to mounds, the terrace's plates melt in; ×4–8 the triangles, ~1 s a cell. **Ask:** one surface or
-the contact blend; worth an adaptive mesh near the player.
+**v11.269 (2 Dec 2026): the noise buffers' own stream** (audio.js `auRng`; test/sound.json, test/snow.js). The sound check broke on a change to the
+world with no sound changed: the noise buffers drew from Math.random after the boot's draws. Each now has its own seeded stream.
 
-**v11.274 (3 Dec 2026): the rock's foot in the ground** (scene.js `GM`, `groundBlend`, `GB`; chunks.js `gmPut`; diorama key b; ROCK.md
-"The contact"). The person asked for a transition between rock and terrain, not a seam hidden. The loaded cells' drawn ground goes into a float
-texture; near the contact a rock takes the ground's colour (per pixel) and normal (per vertex), so a boulder sits in a skirt of the floor. Only rocks
-standing ~1 m proud or more, and not on their up-turned faces: the flat stones set in the sand stay as they were. WebGL2, the loaded cells only.
-**Ask:** whether the feet read as sitting in the floor or as dirty (`#dio=fan`, b). A volume lab (one SDF surface, option 3) runs beside it.
+**v11.268 (1 Dec 2026): colour as tabs** (creatures_spec.js `coatFromColour`, `coatTab`; creator.js `crtCoats`; test/creator.js; CREATOR.md
+Twenty-second round). The person found the painter confusing; now the coats' card has tabs — its kind's coats, each pigment its clade carries, and
+nonsense — each twelve whole-creature palettes: one click colours the whole animal (body, countershaded belly, darker marks, softer fins). The painter
+is struck. **Next, the person's:** countershading by degree, texture. **Ask:** whether twelve a tab is enough.
 
-**v11.273 (2 Dec 2026): the terraces' risers, from the terrain up** (world.js `terrRise`, `TERR_P`; far.js `wallBand`, `WALL.band`; diorama
-`#dio=terrace`; ROCK.md "The terraces' risers", "The slope rule"). The person found v11.272's risers a Hadrian's wall; the slope decides, not the height.
-Each riser is now a sand apron, a bare band of plates laid in the face, a rounded crest; `ISLANDS[0]` moved over the terraces by that decision. The
-same rule world-wide is planned. **Ask:** the band (`#dio=terrace`), the apron and crest, how much sand shows through.
+**v11.267.1 (1 Dec 2026): one arm lit, with its twin** (lab.js `labArmOverlay`, `labArmLight`; CREATOR.md Twenty-first round). The person: the hold on an arm is
+right, but hovering lit the whole mouth. Now the arm under the hand lights alone (its own triangles drawn over in the lit colour), and a bundle's arms
+the same, each with its mirror twin (the person: yes). Bundles stay as the shift-click (the person: nothing more on them).
 
-**v11.272 (2 Dec 2026): the terraces' risers and the column bands** (far.js `WALL.pond`, `rocksGen` `rd`; flora.js `hexColumnGeo`,
-`BOULDER_R`, `rockWear`; ROCK.md "The wall's kinds"). A drowned shoreline's riser (its rows and lip struck in v11.273), a boulder beach of round blocks at
-its foot, the reds' crust on its blocks; a ponded flow's outcrop: a row of columns before the strata (the columns parked with the flows, v11.276).
+**v11.267 (1 Dec 2026): the painter** (struck in v11.268 for tabs) (creatures_spec.js `COAT_PIGMENTS`, `coatPigments`, `pigmentRgb`, `coatSlots`; creator.js `crtPaint`; test/creator.js;
+CREATOR.md Twenty-first round). Beside the coats: each colour slot painted by a pigment its clade can make or eat — melanin, carotenoid, ommochrome
+(ringmouths), its blood, structure, pale; a ringmouth's shell by the water's minerals — on a pad of the pigment's ramp and richness; or, free, any
+colour (cosmetic, unmarked). **Ask:** whether the pigments give enough room, and whether the free switch should say more than its rainbow.
 
 ## Open
 

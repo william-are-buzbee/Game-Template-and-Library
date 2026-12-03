@@ -39,20 +39,16 @@ function addEllipsoid(ch,W){
 // plane n.x <= DINR becomes ((W^-T n) . (p - c)) <= DINR, normalised.
 const DN=(function(){const t=(1+Math.sqrt(5))/2,out=[];for(const a of [1,-1])for(const b of [1,-1]){out.push([a,0,b*t]);out.push([0,a*t,b]);out.push([a*t,b,0]);}return out.map(v=>{const l=Math.hypot(v[0],v[1],v[2]);return [v[0]/l,v[1]/l,v[2]/l];});})();
 const DINR=0.7946544723; // the inradius of a dodecahedron of circumradius 1 (flora.js rockGeo builds the drawn rock on the same figure)
-// BOXP (v11.271, flora.js WALL_G; far.js wallsGen): a box's planes in the same form as the dodecahedron's — half-size 1 each way: the six faces at 1,
-// and those six again so the rock loop's twelve hold (a plane twice is the same test). R: its circumradius (√3) over the dodecahedron's 1, for
-// the bound. A wall's block collides as this through its instance's matrix (chunks.js placeWallSolids)
-const BOXP=(function(){const n=[],d=[];for(let r=0;r<2;r++)for(const v of [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]){n.push(v);d.push(1);}return {n:n,d:d,R:Math.sqrt(3)};})();
-function addRock(ch,W,P){ // P (v11.271): a figure's planes ({n,d,R}: BOXP), else the dodecahedron's
+function addRock(ch,W){
   const a=W[0],d=W[1],g=W[2],b=W[4],e=W[5],h=W[6],c=W[8],f=W[9],i=W[10]; // rows (a b c / d e f / g h i) of the 3x3
   const A=e*i-f*h,B=-(d*i-f*g),C=d*h-e*g,det=a*A+b*B+c*C;if(Math.abs(det)<1e-9)return;
   const id=1/det;
   // the inverse, by rows: r0=(A, -(b*i-c*h), (b*f-c*e)) ...; W^-T n = (col0 of Winv . n, col1 . n, col2 . n) = (rows of Winv^T)
   const i00=A*id,i01=-(b*i-c*h)*id,i02=(b*f-c*e)*id,i10=B*id,i11=(a*i-c*g)*id,i12=-(a*f-c*d)*id,i20=C*id,i21=-(a*h-b*g)*id,i22=(a*e-b*d)*id;
   const cx=W[12],cy=W[13],cz=W[14],pl=new Float32Array(48);
-  for(let k=0;k<12;k++){const n=P?P.n[k]:DN[k];let nx=i00*n[0]+i10*n[1]+i20*n[2],ny=i01*n[0]+i11*n[1]+i21*n[2],nz=i02*n[0]+i12*n[1]+i22*n[2];const nl=len3(nx,ny,nz);nx/=nl;ny/=nl;nz/=nl;
-    pl[k*4]=nx;pl[k*4+1]=ny;pl[k*4+2]=nz;pl[k*4+3]=(P?P.d[k]:DINR)/nl+nx*cx+ny*cy+nz*cz;}
-  const br=Math.max(len3(W[0],W[1],W[2]),len3(W[4],W[5],W[6]),len3(W[8],W[9],W[10]))*(P?P.R:1);
+  for(let k=0;k<12;k++){const n=DN[k];let nx=i00*n[0]+i10*n[1]+i20*n[2],ny=i01*n[0]+i11*n[1]+i21*n[2],nz=i02*n[0]+i12*n[1]+i22*n[2];const nl=len3(nx,ny,nz);nx/=nl;ny/=nl;nz/=nl;
+    pl[k*4]=nx;pl[k*4+1]=ny;pl[k*4+2]=nz;pl[k*4+3]=DINR/nl+nx*cx+ny*cy+nz*cz;}
+  const br=Math.max(len3(W[0],W[1],W[2]),len3(W[4],W[5],W[6]),len3(W[8],W[9],W[10]));
   const s={t:4,x:cx,y:cy,z:cz,pl:pl,br:br};ch.solids.push(s);hashAdd(ch,s,cx-br,cx+br,cz-br,cz+br);solidBound(ch,cx,cy,cz,br);
 }
 // Lumps: {x,y,z,r,s,rot} (a rock lump: a dodecahedron of circumradius r, stretched s and tilted rot, through m) or

@@ -13784,3 +13784,35 @@ Also: the full suite, types, lint; test/sound.js --check.
 1. The scarp and the opening area with the flows gone: the ledges as before, the boulders, the blend at their feet (`#dio=scarp`, `#dio=fan`).
 2. The terraces' plates in play, and their cost at a `tp()` on the north shore (the canopy, the shore): the instances ×1.5 there.
 3. The volume (v) at the scarp without the strata: plainer than v11.275's shots.
+
+## v11.277 — the rock work scrapped; the blend and the volume parked (3 Dec 2026)
+
+#260 was merged at v11.276, so this undoes it on main. The person (3 Dec 2026): *"in another chat we are working on making some bigger changes to world generation and un-fixing the
+island. So it isn't "fixed" in one spot, it generates like anything else. This means any changes we made to the terraces can be scrapped as we
+will re-create them. I also don't want any changes that make performance worse for a placeholder implementation. I enjoy the blend effect and
+think the volume is an interesting direction we could utilize. So let's leave those effects intact, but not implemented or accessible in-game.
+anything else related to stone, or to the rock diorama- it can all be scrapped."*
+
+**Out of the game:** v11.271–v11.276 whole — the wall and its kinds, the terraces' new shape (`terrRise`) and their plates, the round talus,
+the reds' crust, the contact blend's wiring, the volume — and v11.270's rock diorama (`src/diorama.js`, `#dio`, its line in `order.txt` and its
+call in the frame loop). world.js, far.js, flora.js, chunks.js, physics.js and scene.js are v11.270's again, to the byte; `ISLANDS[0]` is
+bit-identical to v11.270's.
+
+**Kept:** the shader warm-up's fix (main.js `warmCast`, v11.273): the bodies' shadow pass's depth program compiled in play the first time a body
+cast in sight, hidden at the boot only by the chance of the menu's view. **Parked** (`parked/`, not loaded, built or type-checked; its README
+says how each was wired and what it cost): `parked/blend.js` the contact blend (v11.274), `parked/volume.js` the volume (v11.275). `ROCK.md` is
+`archive/ROCK.md`, with a note at its head.
+
+**Tests:** test/glow.js, test/snow.js, test/physics.js, test/player.js, test/sound.js and their baselines (`sound.json`, `gpu.json`) are v11.270's
+again: their changes were for the world v11.271–v11.276 made.
+
+**What it cost** — against v11.276 (main): it takes back v11.276's costs, the terraces' plates (instances ×1.4–1.5 at the forest, the shore
+and the canopy) and the forest's GPU proxy ×1.32. Against v11.270, all of v11.271–v11.277 together (test/perf.js): nothing worse. The world the same to the bit (every
+window, 300,000 random points, the region's data); `sample()` ×0.99–1.01, the load ×1.01. What a frame asks of the GPU: every count the same at the
+seven places (`gpu.json` v11.270's). The pictures at the forest, the shore and the canopy the same, pixel for pixel. The GPU's time under software
+WebGL ×0.97–1.03, the CPU's side of drawing ×0.80–1.01 (the machine).
+
+Also: the full suite (ALL OK), types (122, the baseline), lint; test/sound.js --check.
+
+**Unseen, ask in this order:**
+1. Nothing in play should differ from v11.270 but the diorama's address doing nothing (`#dio`).
