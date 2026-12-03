@@ -13652,3 +13652,47 @@ ridges, the hummocks, the land's cliffs. Once the person is happy with the riser
 2. The apron and the crest: too steep, too soft; the band's height (`TERR_P.band`, 43% of the 12 m step).
 3. Whether 12% bare (`WALL.band.skip`) shows enough sand through the band.
 4. The column bands, fewer now (only on the tall faces): enough.
+
+## v11.275 — the volume: the ground and the rock as one surface, in the diorama (3 Dec 2026)
+
+An experiment, the diorama's only (src/diorama.js; ROCK.md "The volume"): nothing in play changes. The person, 3 Dec 2026, after v11.273: the
+terraces look better, the flat plates sunk in the sand "do not look bad at all", the large blocks look fine only inside the rocky west and "totally
+ruin the view of the opening area" — and the real ask: "there ought to be some way for us to not be so stuck with the tools we have. A plane +
+elevation, and then objects to stick onto it. If there was some blend system, or a way to make the clipping lines between things not just
+unnoticeable at best, blatant clipping at worst." Two answers were taken up at once: a shader blend at the contact against the drawn ground (the
+other pull request), and this one — the ground and the rock as one signed distance field, meshed as one surface, so there is no contact line to hide.
+
+**What it is.** `v` at a diorama place builds "the volume" over the cell under the place: the ground's distance (`y − sampleH` over the slope's
+secant, a lattice column at a time from `sample()`), each wall block and broken block a rounded box from its own instance matrix, a beach's boulder
+an ellipsoid, a rock structure its collision's lumps; the rocks joined by a plain min, the rocks and the ground by a polynomial smooth min whose
+reach is `VOL.k` (1.2 m) or a rock's own (`VOL.kr` 0.6 × its least half-size), so sand banks up against a rock in a fillet. Meshed by surface nets
+on a `VOL.vox` (1 m) lattice, the field computed only in a band round the ground and the rocks (`VOL.pad` 2 voxels; 13% of the lattice at the
+scarp), the rocks found through 4 m buckets (`VOL.bucket`). Its colour is the ground's (`terrainColor`, as the cell's terrain) and the nearest
+rock's by the smooth min's share, a rock's upward faces under silt (`VOL.silt` 0.55), every vertex darkened by the field read out along its normal
+at 0.6, 1.5 and 3 m (`VOL.ao` 0.45: the cell terrain's cavity term, here for a rock's foot too). Built in slices (`VOL.budget` 12 ms a frame);
+at its end it hides what it replaces — the cell's terrain mesh and every far boulder, wall piece and rock structure centred in the cell (their
+matrices kept); `v` again, or another place, puts them back as they were. Drawn only: the collision is the game's as it was.
+
+**Seen** (the diorama, the same views volume off and on: the scarp four, the fan two, the terrace two). No contact line anywhere inside the
+patch: the ground runs into every rock. The scarp's headwall reads as stacked strata with sediment lying on every ledge, the foot of the wall
+filleted and darkened — the best of the three. The fan's broken blocks become half-buried mounds with soft edges, their lumps smaller than the
+blocks drawn. The terrace's plates melt nearly flat into the sand (they stand 0.05–0.9 m proud and the fillet takes most of that): the patio the
+person liked is mostly lost. The patch ends at the cell's line: a neighbour's rock and terrain beside it are the old kind, and a rock centred in
+the cell is cut at its edge. The 1 m lattice shows as a stair-stepped edge where the silt meets a rock's face; the high tier's flat shading makes
+the facets plain.
+
+**What it cost** (headless Chromium, the build in one frame for the clock; in the game it is sliced): the scarp's and the fan's cell (118, 118),
+1,607 rocks: 1.0–1.2 s, 240,426 triangles and 120,698 vertices, replacing 56,406 (the cell's terrain 4,608, the instances 51,798) — ×4.3. The
+terrace's cell, 536 rocks: 0.43 s, 133,706 triangles for 16,726 — ×8. Flat ground alone at 1 m is ~92,000 triangles a cell against the
+terrain's 4,608. Play is unchanged: the diorama is inert without `#dio` (test/gpu.js --check passing; `gpu.json` not touched).
+
+**What it would take as the game's ground near the player**, at these numbers: the 25-odd loaded cells would be 3.4–6 M triangles and 11–30 s of
+one thread's building, so not as it is. It wants an adaptive mesh (fine only near rock, the 4.5 m grid's size elsewhere: an octree's dual
+contouring, or transvoxel seams between sizes), the building in a worker, the collision from the same field (a body would swim into the fillets
+and through what sank), the far layer meeting it at the loaded line, and a rock kit made for it (rounded boxes are not the blocks the person liked).
+
+**Unseen, ask in this order:**
+1. At the scarp (`#dio=scarp`, v): whether one surface reads better than blocks on a plane — the strata with sediment on their ledges.
+2. The fan (`#dio=fan`, v): half-buried mounds against the angular field; which way the person wants the debris.
+3. The terrace (`#dio=terrace`, v): the plates melted in — whether the blend should stop short of the thin plates.
+4. Worth taking further (an adaptive mesh near the player), or the contact blend alone.

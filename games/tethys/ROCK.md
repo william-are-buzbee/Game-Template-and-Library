@@ -2,7 +2,8 @@
 
 **Status (2 Dec 2026): the plan, its first tool and its first kit.** Built: the diorama (`#dio`, src/diorama.js, v11.270); the wall
 (v11.271, below: the person's pick of the first kit, 2 Dec), its risers and column bands (v11.272, "The wall's kinds"), the risers remade from
-the terrain up (v11.273, "The terraces' risers": the slope rule's first use; the rule world-wide is planned, "The slope rule"). Not built: the outcrops, the talus, the fan's field. The rest of the rock in the game
+the terrain up (v11.273, "The terraces' risers": the slope rule's first use; the rule world-wide is planned, "The slope rule"). An experiment, the diorama's only: the
+volume (v11.275, "The volume"), the ground and the rock as one surface. Not built: the outcrops, the talus, the fan's field. The rest of the rock in the game
 is still DESIGN.md's "The rock (v10.5; v11.19)": four forms and the ledges (now only where the wall is not), one placement rule. Read DESIGN.md's Structures section
 for what exists; this file is where it is going and why.
 
@@ -130,9 +131,24 @@ ridges' flanks; the hummocks; and on land the cliffs (the ledges' successor). Th
 sheds needs the terrain to carry the apron, as `terrRise` does for the risers — and the rock the second. Not started: once the person is happy
 with the risers.
 
+## The volume (v11.275, an experiment)
+
+The person, 3 Dec 2026: "there ought to be some way for us to not be so stuck with the tools we have. A plane + elevation, and then objects to stick
+onto it." The way that has no contact line to hide: the ground and the rock as one signed distance field, meshed as one surface — what the first
+Subnautica's voxel terrain was. In the diorama only (src/diorama.js `VOL`, key v): over the cell under the place, the ground's distance, every wall
+block and broken block a rounded box from its matrix, a beach's boulder an ellipsoid, a structure its lumps; the rocks by min, rock and ground by a
+smooth min (`VOL.k` 1.2 m, or `VOL.kr` 0.6 of a rock's least half-size), surface nets on a 1 m lattice in a band round the ground and the rocks;
+the ground's colour and the rock's by the blend's share, silt on a rock's upward faces, a crease darkened by the field along the normal.
+
+Seen (v11.275's CHANGELOG): no contact line inside the patch; the scarp's strata with sediment on their ledges read best; the fan's blocks become
+half-buried mounds; the terrace's thin plates melt into the sand. It costs ×4–8 the triangles of what it replaces (240,426 for 56,406 at the scarp),
+and ~1 s a cell to build. As the game's ground near the player it would need an adaptive mesh (fine only near rock), a worker, the collision from
+the same field, a seam with the far layer, and a kit made for it. The person's call whether to go on.
+
 ## Open, for the person
 
 1. The wall: whether it reads as a cliff of stacked flows; the column bands (how often: `WALL.pond`). The risers (v11.273): the band, the apron, the crest (`#dio=terrace`).
 2. The land's cliffs: the wall too, or the ledges as now.
 3. The next kit: the wall's kinds 2–6 above, the fan's field, the outcrops, the talus.
 4. More places for the diorama, and when.
+5. The volume (v11.275): one surface, worth taking toward the game's ground near the player, or the contact blend alone.

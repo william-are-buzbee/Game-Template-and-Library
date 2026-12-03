@@ -4,6 +4,11 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.275 (3 Dec 2026): the volume, an experiment** (src/diorama.js `VOL`, key v; ROCK.md "The volume"). The diorama only: the ground and the
+rock over the cell under the place as one signed distance field, joined by a smooth min, meshed by surface nets at 1 m — no contact line. The
+scarp's strata read well, the fan's blocks turn to mounds, the terrace's plates melt in; ×4–8 the triangles, ~1 s a cell. **Ask:** one surface or
+the contact blend; worth an adaptive mesh near the player.
+
 **v11.273 (2 Dec 2026): the terraces' risers, from the terrain up** (world.js `terrRise`, `TERR_P`; far.js `wallBand`, `WALL.band`; diorama
 `#dio=terrace`; ROCK.md "The terraces' risers", "The slope rule"). The person found v11.272's risers a Hadrian's wall; the slope decides, not the height.
 Each riser is now a sand apron, a bare band of plates laid in the face, a rounded crest; `ISLANDS[0]` moved over the terraces by that decision. The
@@ -20,9 +25,6 @@ ground cannot cut a block, the ledges stand aside where the wall is. **Ask:** cl
 **v11.270 (2 Dec 2026): the rock diorama** (src/diorama.js, `#dio`; ROCK.md). The person: reshaping rocks one at a time "in a vacuum" looks
 odd "15 different ways"; the rock goes to generated kits placed by the geology (ROCK.md), judged first here. `#dio=scarp|fan|edge`: the game
 at the place with an orbit camera, r the rock on and off. The game's rock is unchanged. **Ask:** the diorama's views, and the first kit.
-
-**v11.269 (2 Dec 2026): the noise buffers' own stream** (audio.js `auRng`; test/sound.json, test/snow.js). The sound check broke on a change to the
-world with no sound changed: the noise buffers drew from Math.random after the boot's draws. Each now has its own seeded stream.
 
 ## Open
 
