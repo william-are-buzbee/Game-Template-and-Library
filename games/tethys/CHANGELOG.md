@@ -13806,3 +13806,12 @@ says how each was wired and what it cost): `parked/blend.js` the contact blend (
 **Tests:** test/glow.js, test/snow.js, test/physics.js, test/player.js, test/sound.js and their baselines (`sound.json`, `gpu.json`) are main's
 again: their changes were for the world v11.271–v11.276 made.
 
+**What it cost** — against main (v11.270), all of v11.271–v11.277 together (test/perf.js): nothing worse. The world the same to the bit (every
+window, 300,000 random points, the region's data); `sample()` ×0.99–1.01, the load ×1.01. What a frame asks of the GPU: every count the same at the
+seven places (`gpu.json` main's). The pictures at the forest, the shore and the canopy the same, pixel for pixel. The GPU's time under software
+WebGL ×0.97–1.03, the CPU's side of drawing ×0.80–1.01 (the machine).
+
+Also: the full suite (ALL OK), types (122, the baseline), lint; test/sound.js --check.
+
+**Unseen, ask in this order:**
+1. Nothing in play should differ from main but the diorama's address doing nothing (`#dio`).
