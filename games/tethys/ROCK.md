@@ -1,10 +1,11 @@
 # ROCK.md — the rock as kits
 
-**Status (2 Dec 2026): the plan, its first tool and its first kit.** Built: the diorama (`#dio`, src/diorama.js, v11.270); the wall
-(v11.271, below: the person's pick of the first kit, 2 Dec), its risers and column bands (v11.272, "The wall's kinds"), the risers remade from
-the terrain up (v11.273, "The terraces' risers": the slope rule's first use; the rule world-wide is planned, "The slope rule"). An experiment, the diorama's only: the
-volume (v11.275, "The volume"), the ground and the rock as one surface. Not built: the outcrops, the talus, the fan's field. The rest of the rock in the game
-is still DESIGN.md's "The rock (v10.5; v11.19)": four forms and the ledges (now only where the wall is not), one placement rule. Read DESIGN.md's Structures section
+**Status (3 Dec 2026): the plan, its first tool, the terraces' rock, and two answers to the contact.** Built: the diorama (`#dio`,
+src/diorama.js, v11.270); the terraces' risers remade from the terrain up, their plates laid in the face (v11.273, "The terraces' risers": the
+slope rule's first use; the rule world-wide is planned, "The slope rule"); the contact blend (v11.274, "The contact"). Parked, its code kept:
+the wall's flows and columns (v11.271–v11.272, `WALL.flows` off since v11.276, "Parked"). An experiment, the diorama's only: the volume (v11.275,
+"The volume"), the ground and the rock as one surface. Not built: the outcrops, the talus, the fan's field. The rest of the rock in the game is
+still DESIGN.md's "The rock (v10.5; v11.19)": four forms and the ledges (except under the risers' plates), one placement rule. Read DESIGN.md's Structures section
 for what exists; this file is where it is going and why.
 
 ## The problem (the person, 1–2 Dec 2026)
@@ -166,6 +167,17 @@ Seen (v11.275's CHANGELOG): no contact line inside the patch; the scarp's strata
 half-buried mounds; the terrace's thin plates melt into the sand. It costs ×4–8 the triangles of what it replaces (240,426 for 56,406 at the scarp),
 and ~1 s a cell to build. As the game's ground near the player it would need an adaptive mesh (fine only near rock), a worker, the collision from
 the same field, a seam with the far layer, and a kit made for it. The person's call whether to go on.
+
+## Parked: the wall's flows (v11.276; the person, 3 Dec 2026)
+
+The person, of the stack to v11.275: *"I don't feel quite comfortable putting the new blocky and plate rocks onto main"*; then, choosing: the
+terraces' new shape stays, and their plates — *"arguably more believable than what we had before and doesn't look worse"* — but **the big blocks
+come out**. What was learned stays: some kinds of rock work now (flat stones set in the sand, the risers' plates), and *"huge blocky rocks CAN
+work, but we have to be sure that our generation makes believable looking underwater areas"*. So `WALL.flows` (far.js) is false: `wallsGen`
+lays only the risers' band; the flows' blocks on the scarp and every steep face (v11.271) and the ponded flows' columns (v11.272) are not laid,
+and the ledges stand where they stood before the wall. The code stays, for the work that picks it up: where a face of big blocks is believable
+under water (the scarp's headwall from inside the rocky west, as the person saw it), and where it is not (the opening area). The round talus at
+the risers' feet (v11.272, `rd`) and the reds' crust on the plates stay.
 
 ## Open, for the person
 

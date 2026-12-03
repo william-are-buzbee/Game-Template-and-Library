@@ -60,7 +60,8 @@ ok(G.bactSee(0.9)===0&&G.bactSee(0.035)===1,'shown only in the dark (noon in the
     ok(c.glow>0.5&&nc>3,'a '+c.kind+' dead 0.6 days glows '+T(c.glow)+': '+nc+' glow points in a second');ok(L.intensity>0.3&&Math.hypot(L.x-c.pos.x,L.z-c.pos.z)<0.01,'and holds a light ('+T(L.intensity)+')');
     const cu=G.V3();G.currentAt(c.pos.x,c.pos.z,c.pos.y,cu);const cl=Math.hypot(cu.x,cu.z),px=cl>1e-6?-cu.z/cl:1,pz=cl>1e-6?cu.x/cl:0; /* v11.273: across the current, where the smell neither carries nor is held back (plumeK, v11.229): due east it was upstream of a carcass the world's change put elsewhere, and the plume, not the glow, decided */
     const sc={pos:G.V3(c.pos.x+30*px,c.pos.y,c.pos.z+30*pz)};ok(G.findCarcass(sc,20)===c,'a scavenger 30 m off across the current finds it within a 20 m look (the glow carries)');
-    noon();const n1=G.SPK.n;for(let k=0;k<30;k++)G.updateNightLights(1/60);ok(G.SPK.n===n1||G.SKY.skyLw*1<0.3,'at noon none shown (its glow '+T(c.glow)+' is there, the water too bright to see it)');night();}}
+    const cy=c.pos.y;c.pos.y=fy; /* v11.276: the noon test is the shallows' (bactSee: noon in the shallows none); the nearest creature lay in them by chance of the world, and with the wall's blocks gone it is 137 m down, where noon is dark enough to show it */
+    noon();const n1=G.SPK.n;for(let k=0;k<30;k++)G.updateNightLights(1/60);ok(G.SPK.n===n1||G.SKY.skyLw*1<0.3,'at noon none shown 6 m down (its glow '+T(c.glow)+' is there, the water too bright to see it)');c.pos.y=cy;night();}}
 console.log('the dusk displays (struck v11.162.1; their window and floor kept as a kit)');
 const deg=d=>Math.sin(d*Math.PI/180);
 ok(G.dspGate(0,0)===0&&G.dspGate(deg(-15),0)>0.99&&G.dspGate(deg(-35),0)===0&&G.dspGate(deg(-15),0.5)===0,'the window: none at sunset, full at −15°, gone by −35°, none under a moon half up');
