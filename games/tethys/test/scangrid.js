@@ -1,12 +1,12 @@
 // test/scangrid.js — the scans' grid (v11.238, creatures_ai.js CG, cgNear): a school's look for a threat, a grazer's and a hunter's for prey walk the
 // squares their reach covers instead of every creature, and must choose exactly as the walk over all did. In two processes the game boots against the
-// stub, starts a new game, goes to the weed forest's shelf (330, 0: the most creatures) and lets the cells round it load; then the sim runs 600 steps
+// stub, starts a new game, goes to a stalk forest (test/places.js weed; ours' shelf forest at 330, 0 to v11.279: the most creatures) and lets the cells round it load; then the sim runs 600 steps
 // (10 s) with the grid, and with it off (CG.maxC 0: every scan walks every creature). Every creature and the player must come out the same to the bit.
 // With the grid, every answer it gives is checked as it is given against every creature: every live one filed under the square it is in, none alive
 // within the reach left out, in `creatures`' order, none twice. In --test (build.js SIDE).
 'use strict';
 const fs=require('fs'),path=require('path'),os=require('os'),cp=require('child_process');
-const N=600,PX=330,PZ=0,PY=-12;
+const N=600,[PX,PZ]=require('./places.js').weed,PY=-18;
 if(process.argv[2]==='--child'){const linear=process.argv[3]==='linear';
   const ROOT=path.join(__dirname,'..');
   const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');

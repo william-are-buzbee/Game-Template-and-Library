@@ -48,14 +48,17 @@ async function open(pw,root,opt){opt=opt||{};const server=await serve(root,opt.i
 // places of 19 Nov: plants at the shore and breaching the surface): x, y (absolute: under 0 is under the water), z, the yaw (0 faces north, −z; π/2 west; π
 // south), and whether the camera is above the water; hold: the body kept at y through the bench's frames (test/gpu.js, test/fill.js), for a camera that would
 // otherwise ride the body down to the waterline
+// v11.280: the places on ours and the giant (the forest at (330, 0), ours' shore, the giant's coast and wood) went with them; the same kinds found in
+// the generated world (test/places.js). The atoll's and the open water's are as they were (the east and the deep held to the metre)
+const PL=require('./places.js');
 const PLACES={
-  forest:{x:330,y:-12,z:0,yaw:0,above:false,what:'the weed forest on the shelf: the heaviest place for creatures and flora'},
+  forest:{x:PL.weed[0],y:-18,z:PL.weed[1],yaw:0,above:false,what:'a stalk forest 9 km north of the stage, 10 m over its floor: the heaviest place for creatures and flora (ours\' shelf forest at (330, 0) to v11.279)'},
   atoll:{x:109800,y:-10,z:4000,yaw:Math.PI/2,above:false,what:'the atoll 110 km east, 10 m down on its slope, facing its rim: a dense kelp stand, the most triangles under water'},
   open:{x:20000,y:-30,z:40000,yaw:0,above:false,what:'open water over the deep floor: the water column, the snow and the fog alone'},
-  coast:{x:-7700,y:0.6,z:6000,yaw:Math.PI/2,above:true,what:'the giant\'s coast from the sea\'s surface: the horizon pass, the sky, the clouds, the land'},
-  wood:{x:-10703,y:144,z:10914,yaw:0,above:true,what:'inside the giant\'s windward forest, 3 m over the ground (v11.180, the wood): the platewood stand and the canopy\'s hand-off at 360–450 m'},
-  shore:{x:110,y:0.6,z:-380,yaw:Math.PI,above:true,hold:true,what:'the shore north of ours from the water\'s surface (v11.187): the reeds in the air, the kelp under the camera (the tidewood stood here to v11.233; since v11.234 ours has none — FLORA, the tidewood\'s stands); the body held at 0.6 m (hold, v11.189: left to float it rests 2–3 m down by the world\'s state, and the camera with it at the waterline, above or under by a wave)'},
-  canopy:{x:80,y:-3,z:-360,yaw:Math.PI,above:false,what:'3 m down in the kelp off the same shore (v11.187), facing it: the canopy at the surface (the tidewood above it to v11.233)'},
+  coast:{x:PL.stage[0],y:0.6,z:PL.stage[1],yaw:0.96,above:true,what:'m168\'s coast from the sea\'s surface at the stage, facing the shore 180 m off and the island\'s 2.9 km behind it: the horizon pass, the sky, the clouds, the land (the giant\'s to v11.279)'},
+  wood:{x:PL.wood[0],y:109.5,z:PL.wood[1],yaw:0,above:true,what:'inside m168\'s coast wood above the stage, 3 m over the ground (the giant\'s windward forest to v11.279)'},
+  shore:{x:1719,y:0.6,z:2449,yaw:0.61,above:true,hold:true,what:'a gentle shore 1 km from the stage, from the water\'s surface 1.5 m deep at low water, facing the beach (ours\' north shore to v11.279); the body held at 0.6'},
+  canopy:{x:PL.flats[0],y:-3,z:PL.flats[1],yaw:0.61,above:false,what:'3 m down off the same shore, 60 m out over 6 m of water, facing it'},
 };
 // AT=x,y,z[,yaw] (v11.191): one more place, `at`, where a flight recorder's report says the worst frame was (test/report.js prints the line); the benches
 // then stand there alone (test/gpu.js and test/fill.js take ONLY=at when AT is set and ONLY is not). y absolute as above; the camera above the water at y >= 0,

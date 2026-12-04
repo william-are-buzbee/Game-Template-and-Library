@@ -20,6 +20,10 @@ run it. Run from `games/tethys`. `node build.js --test` runs every test marked i
   formulas and defaults; no triangles) and its geometry transforms and `setFromUnitVectors` are real, so a merged part's bounds are the
   browser's: every species' `top` (the surface cap, `clearOf`'s pad) equals three's to the bit. To v11.120.1 a primitive was `Math.random`
   noise in [0,1) whatever its size, and the flora near the surface was not the game's. `test/geo.js` adds the triangles, for the previews.
+- **Where a test stands** (v11.280): `test/places.js`, every place the tests and the benches stand at (the stage, a stalk forest, open water,
+  the deep, combat's arena, a tidewood stand, …), each found by a scan of the world as generated and saying what it is and how it was found.
+  Nothing in the world is pinned (TETHYS.md), so a world change that moves the ground under one means a new scan, not a looser test. The stub
+  sets the URL's `#stage`, so a new game starts at the stage (player.js `STAGE`) and not in random shallows: a test's start is the same every run.
 
 ## Every test
 

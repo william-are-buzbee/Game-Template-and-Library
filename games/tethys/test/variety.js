@@ -7,7 +7,7 @@ const fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..');
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
-js+='\nglobal.__vy={placeOf,sample,FI,SPAWN,INSTAR,MORPH_PAT,regParam,indiv,variantOf,variantSpec,varKind,VAR_KINDS,VARIETY,VARIETY_CLADE,MORPHS,PARTS,PAL,PAL_FIXED,DEFS,SPECS,derive,palMorph,coatChem,rgb2hsl,creatures,chunkIJ,loadChunkNow,unloadChunk,player,choose,mulberry};';
+js+='\nglobal.__vy={cellOf,placeOf,sample,FI,SPAWN,INSTAR,MORPH_PAT,regParam,indiv,variantOf,variantSpec,varKind,VAR_KINDS,VARIETY,VARIETY_CLADE,MORPHS,PARTS,PAL,PAL_FIXED,DEFS,SPECS,derive,palMorph,coatChem,rgb2hsl,creatures,chunkIJ,loadChunkNow,unloadChunk,player,choose,mulberry};';
 const tmp=path.join(require('os').tmpdir(),'tethys_variety_'+process.pid+'.js');
 fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
 process.env.PICK='0';
@@ -58,8 +58,9 @@ console.log('the place (v11.226.1: a morph\'s odds follow what the animal is see
   const lb=share('grazer','leucistic',bright),ld=share('grazer','leucistic',dark);check(lb>0.01&&lb<0.035&&ld>0.01&&ld<0.035,'its pale one follows nothing: '+(lb*100).toFixed(1)+'% and '+(ld*100).toFixed(1)+'%');
   const ro=share('ridge','melanic',open),r0=share('ridge','melanic',null);const rb=share('ridge','melanic',bright);check(ro>0.35&&rb<0.08,'the black ridge: '+(ro*100).toFixed(1)+'% over the open ocean, '+(rb*100).toFixed(1)+'% in bright water ('+(r0*100).toFixed(1)+'% as written)');
   const sl=share('scuttle','erythristic',bright),sd=share('scuttle','erythristic',dark);check(sl>sd*3,'the scuttle\'s red (a shore diet) follows the lit water: '+(sl*100).toFixed(1)+'% against '+(sd*100).toFixed(1)+'% in the dark');
-  const fake={h:(x,z)=>X.sample(x,z).h,f:(x,z)=>X.sample(x,z).f};let sh=null,dp=null;
-  for(let r=200;r<30000&&!(sh&&dp);r+=97)for(let a=0;a<24&&!(sh&&dp);a++){const x=Math.cos(a/24*6.283)*r,z=Math.sin(a/24*6.283)*r,q=X.sample(x,z);if(!sh&&q.h<-8&&q.h>-25&&q.f[X.FI.sub]<0.3)sh={x:x,y:q.h+2,z:z};if(!dp&&q.h<-500)dp={x:x,y:-300,z:z};}
+  const fake={h:(x,z)=>X.sample(x,z).h,f:(x,z)=>X.sample(x,z).f},PL=require('./places.js');let sh=null,dp=null;
+  {const [x,z]=PL.sand,q=X.sample(x,z);if(q.h<-8&&q.h>-25&&q.f[X.FI.sub]<0.3)sh={x:x,y:q.h+2,z:z};}{const [x,z]=PL.deep;dp={x:x,y:-300,z:z};} // test/places.js: the sand, and the deep (−300 over a floor under −650)
+  check(!!sh,'sand in the shallows at ('+PL.sand+')');if(!sh)sh=dp;
   const ps=X.placeOf(fake,sh),pd=X.placeOf(fake,dp);
   check(ps.dark<0.3&&ps.lit>0.6&&pd.dark>0.7&&pd.lit===0,'read off the ground: the shallow sand '+ps.dark.toFixed(2)+' dark, '+ps.lit.toFixed(2)+' lit; mid-water over the deep '+pd.dark.toFixed(2)+' dark');}
 
@@ -73,10 +74,10 @@ console.log('the palettes');
   check(JSON.stringify(C.shell)!==JSON.stringify(X.PAL.rasp.shell)&&JSON.stringify(C.flesh)===JSON.stringify(X.PAL.rasp.flesh),'a ringmouth\'s shell takes the place\'s chemistry (rust), its flesh does not');}
 
 console.log('stable in the world');
-{X.choose(1);X.player.pos.set(1e4,-30,1e4);const i=118,j=118;
+{X.choose(1);X.player.pos.set(1e4,-30,1e4);const PW=require('./places.js').weed,i=X.cellOf(PW[0]),j=X.cellOf(PW[1]); // a stalk forest's cell (v11.280: the cell by the origin, (118, 118), is m168's hill)
   const take=()=>{X.loadChunkNow(i,j);const ch=X.chunkIJ(i,j);return ch.creatures.filter(c=>X.VARIETY[c.kind]&&c.seed!==undefined).map(c=>c.kind+' '+c.seed+' '+c.vk+' '+c.g.scale.x.toFixed(4)).sort();};
   const a=take();X.unloadChunk(X.chunkIJ(i,j));const b=take();
-  check(a.length>0,'the busiest wall near the centre has individuals ('+a.length+': '+a.slice(0,3).join(', ')+(a.length>3?'…':'')+')');
+  check(a.length>0,'a stalk forest\'s cell has individuals ('+a.length+': '+a.slice(0,3).join(', ')+(a.length>3?'…':'')+')');
   check(JSON.stringify(a)===JSON.stringify(b),'and shows the same ones when it loads again');}
 
 if(fails){console.error('variety: '+fails+' FAILED');process.exit(1);}console.log('variety: ok');

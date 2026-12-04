@@ -27,7 +27,7 @@ function zooShow(i){
   b.owner={b:b,pos:b.g.position,grab:null,reach:0,shapesW:null};
   const size=d.size,floor=r.floor||d.floor;
   zoo.floor=!!floor;zoo.cy=floor?floor0+size*0.35:d.upright?Math.min(floor0+(d.clear||0)+1,TIDE-2-size*HANG.above):clamp(floor0+4.5+size*0.5,floor0+3,TIDE-2-size*0.4);
-  b.g.position.set(0,zoo.cy,0);b.g.rotation.set(d.upright?Math.PI/2:0,0,0);castOn(b.g);scene.add(b.g);zoo.b=b; // upright (v11.223): the plumb hangs nose-down, as in the world
+  b.g.position.set(STAGE.x,zoo.cy,STAGE.z);b.g.rotation.set(d.upright?Math.PI/2:0,0,0);castOn(b.g);scene.add(b.g);zoo.b=b; // upright (v11.223): the plumb hangs nose-down, as in the world
   zoo.radius=Math.max(0.6,zooRadius(b.g));zoo.dist=Math.max(4,zoo.radius*2.0+1.5);zoo.act=-1;
   zooNameEl.textContent=r.name||r.id;
   // a species with a spec (creatures_spec.js) shows the calculator's numbers beside DEFS's, so the scale can be tuned (CREATOR.md)
@@ -37,7 +37,7 @@ function zooShow(i){
     (dv?'<br><i>derived: '+dv.mode+', speed '+dv.speed+' (defs '+(d.speed||'–')+'), turn '+dv.turn+' ('+(d.turn||'–')+'), '+dv.mass+' t, '+dv.cost+' points — l to edit</i>':'<br><i>a hand builder, no spec</i>');
 }
 function zooEnter(){
-  if(mode!=='menu')return;mode='zoo';menuPage('none');zooEl.classList.add('on');player.pos.set(0,dispY,0); // the cells stream round player.pos: the peak, where the creature is shown (v11.47.2: the menu's camera may be anywhere)
+  if(mode!=='menu')return;mode='zoo';menuPage('none');zooEl.classList.add('on');player.pos.set(STAGE.x,dispY,STAGE.z); // the cells stream round player.pos: the stage (player.js STAGE; the peak to v11.279), where the creature is shown (v11.47.2: the menu's camera may be anywhere)
   zooHintEl.textContent=isTouch?'drag to turn. tap an edge for the next one':'left and right for the next one, up and down for another coat, i for an individual, space for the strike, s to cruise, drag to turn, wheel to close in, l for the lab, z to go back';
   zooShow(zoo.i);
 }
@@ -62,9 +62,9 @@ function updateZoo(dt){
   zoo.auto-=dt;if(zoo.auto<=0)zoo.yaw+=0.18*dt;
   // the camera orbits the creature, kept under the surface and off the floor
   const cp=Math.cos(zoo.pitch),sp=Math.sin(zoo.pitch),cy=zoo.cy+(zoo.floor?zoo.radius*0.25:0);
-  let x=Math.sin(zoo.yaw)*cp*zoo.dist,y=cy+sp*zoo.dist,z=Math.cos(zoo.yaw)*cp*zoo.dist;
+  let x=STAGE.x+Math.sin(zoo.yaw)*cp*zoo.dist,y=cy+sp*zoo.dist,z=STAGE.z+Math.cos(zoo.yaw)*cp*zoo.dist;
   y=clamp(y,groundAt(x,z)+1.2,TIDE-1.0);
-  camera.position.set(x,y,z);camera.lookAt(0,cy,0);
+  camera.position.set(x,y,z);camera.lookAt(STAGE.x,cy,STAGE.z);
 }
 addEventListener('keydown',e=>{
   if(mode==='menu'&&e.code==='KeyZ'){zooEnter();return;}

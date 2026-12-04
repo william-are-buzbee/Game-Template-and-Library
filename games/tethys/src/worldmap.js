@@ -83,8 +83,7 @@ function wmapDraw(){if(!wmap.open)return;if(wmap.dirty)wmapCompose();const d=wma
     rect(WX0+25,WZ0+25,WX1-25,WZ1-25,'rgba(150,150,150,0.6)',[6,6]); // the clamp
     rect(-HALF,-HALF,HALF,HALF,'rgba(250,220,90,0.35)',[2,6]); // the old square (v11.65–105's world)
     rect(-1720,-1720,1720,1720,'rgba(250,220,90,0.55)',[4,4]); // the island's square (v11.57's world)
-    for(const R of ISLANDS){ring(R.x,R.z,R.reach*R.sc,'rgba(150,150,150,0.5)',[4,6]);if(R.land)ring(R.x,R.z,R.land.r*R.sc,'rgba(200,210,230,0.7)');} // the island records: the reach, the land
-    g.fillStyle='rgba(240,240,230,0.9)';for(const p of LM.all){g.beginPath();g.arc(px(p.x),pz(p.z),2*d,0,TAU);g.fill();}} // the landmarks
+    for(const R of ISLANDS){ring(R.x,R.z,R.reach*R.sc,'rgba(150,150,150,0.5)',[4,6]);if(R.land)ring(R.x,R.z,R.land.r*R.sc,'rgba(200,210,230,0.7)');}} // the island records: the reach, the land (the landmarks' dots to v11.279: there are none)
   if(mode==='play'&&player.clade){const x=px(player.pos.x),y=pz(player.pos.z),fx=-Math.sin(player.byaw),fz=-Math.cos(player.byaw); // the player: a dot and the way its body faces (player.js bodyFwd, v11.77: forward is (-sin byaw, -cos byaw))
     g.strokeStyle='rgba(255,230,120,0.95)';g.lineWidth=1.5*d;g.beginPath();g.moveTo(x,y);g.lineTo(x+fx*14*d,y+fz*14*d);g.stroke();g.fillStyle='rgba(255,230,120,0.95)';g.beginPath();g.arc(x,y,3.5*d,0,TAU);g.fill();g.lineWidth=d;}
   if(wmap.hover){const x=px(wmap.mx),y=pz(wmap.mz),a=3*d,b=8*d;g.strokeStyle='rgba(240,240,230,0.7)';g.beginPath();g.moveTo(x-b,y);g.lineTo(x-a,y);g.moveTo(x+a,y);g.lineTo(x+b,y);g.moveTo(x,y-b);g.lineTo(x,y-a);g.moveTo(x,y+a);g.lineTo(x,y+b);g.stroke();} // the cursor

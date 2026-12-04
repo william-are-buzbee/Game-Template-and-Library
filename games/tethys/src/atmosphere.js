@@ -868,7 +868,7 @@ function updateAtmosphere(dt){
   biomeEl.style.opacity=above?0:0.55*smooth(2,8,depth);
 }
 // Compass: a strip of cardinal letters under a hairline tick, fading in while you move or turn and out when you rest.
-// North is -z. The dot below the letters is the bearing of the peak (home), shown once you're well away from it.
+// North is -z. (To v11.279 a dot below the letters gave the bearing of the peak, ours: no place is home now, TETHYS.md.)
 let compT=0,lastHdg=-1,compOn=false;
 function updateCompass(dt){
   const P=player;
@@ -880,7 +880,4 @@ function updateCompass(dt){
   const on=compT>0;if(on!==compOn){compOn=on;compassEl.style.opacity=on?1:0;}
   if(turned){lastHdg=hdg;cstripEl.style.transform='translateX('+(130-(hdg+360)*2.4).toFixed(1)+'px)';}
   else if(P.spd<0.6)return;
-  const dist=Math.hypot(P.pos.x,P.pos.z);
-  if(dist>150){let rel=Math.atan2(-P.pos.x,P.pos.z)*180/Math.PI-hdg;rel=((rel+540)%360)-180;cpeakEl.style.left=clamp(130+rel*2.4,12,248).toFixed(1)+'px';cpeakEl.style.opacity=Math.abs(rel)<50?1:0.45;}
-  else cpeakEl.style.opacity=0;
 }

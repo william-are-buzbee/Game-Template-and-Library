@@ -25,8 +25,8 @@ function check(label){ // the invariants over every pool
 // v11.212: a cell's data across its tiles, in tile order
 function blockOf(f,ch){const P=X.POOLS.get(f);if(!P)return null;const bs=P.blocks.filter(b=>b.ch===ch).sort((a,c)=>a.t-c.t);if(!bs.length)return null;const cat=(A,sz)=>{const o=[];for(const b of bs)for(let k=b.start*sz;k<(b.start+b.count)*sz;k++)o.push(A[k]);return o;};const n=bs.reduce((q,x)=>q+x.count,0);return {m:cat(P.im.instanceMatrix.array,16),c:cat(P.im.instanceColor.array,3),v:P.vars?cat(P.geo.attributes.aVar.array,1):null,cur:P.cur?cat(P.geo.attributes.aCur.array,2):null,n:n};}
 function same(a,b){if(!a||!b)return a===b;if(a.n!==b.n)return false;for(const k of ['m','c','v','cur']){if(!a[k]&&!b[k])continue;if(!a[k]||!b[k]||a[k].length!==b[k].length)return false;for(let i=0;i<a[k].length;i++)if(a[k][i]!==b[k][i])return false;}return true;}
-// the forest's edge, the person's readout spot of 15 Sep (147, -3, -443): a 3×3 of cells
-const ci=X.cellOf(147),cj=X.cellOf(-443);const cells=[];for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++)cells.push([ci+di,cj+dj]);
+// a 3×3 of cells at a stalk forest (test/places.js weed; to v11.279 the forest's edge on ours, the person's readout spot of 15 Sep, 147, -3, -443)
+const PL=require('./places.js'),ci=X.cellOf(PL.weed[0]),cj=X.cellOf(PL.weed[1]);const cells=[];for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++)cells.push([ci+di,cj+dj]);
 X.worldClear();for(const [i,j] of cells)X.loadChunkNow(i,j);
 check('a 3×3 at the forest loaded');
 const mid=X.chunks.get(X.ckey(ci,cj));ok(!!mid&&mid.pooled.length>0,'the middle cell wrote '+(mid?mid.pooled.length:0)+' blocks');
@@ -98,18 +98,19 @@ check('a 5×5 loaded');let grew=0;for(const P of X.POOLS.values())if(P.cap>(caps
 const mid4=X.chunks.get(X.ckey(ci,cj));let sameG=0,diffG=0;for(const [f,b] of before){if(same(b,blockOf(f,mid4)))sameG++;else diffG++;}ok(diffG===0,'the middle cell\'s blocks intact across the growth: '+sameG+' same, '+diffG+' different');
 const st=X.poolStats();console.log('  the 5×5: '+st.draws+' pool draws for '+st.inst+' instances; per cell it was '+[...X.chunks.values()].reduce((n,ch)=>n+ch.pooled.length,0)+' meshes');
 X.worldClear();
-// v11.234: the tidewood grows in stands (FLORA `stand`) and none round ours, so the far copy's mirror (v11.188, TREE_LOD) is checked at a stand on the
-// giant's south-west shore. (Its reach is the copy's, which has no cut, so no tile of it is ever hidden by distance.)
-{const si=X.cellOf(-20103),sj=X.cellOf(14302);for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++)X.loadChunkNow(si+di,sj+dj);check('a 3×3 at a tidewood stand on the giant loaded');
+// v11.234: the tidewood grows in stands (FLORA `stand`), so the far copy's mirror (v11.188, TREE_LOD) is checked at one (test/places.js tidewood;
+// to v11.279 on the giant's south-west shore). (Its reach is the copy's, which has no cut, so no tile of it is ever hidden by distance.)
+{const si=X.cellOf(PL.tidewood[0]),sj=X.cellOf(PL.tidewood[1]);for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++)X.loadChunkNow(si+di,sj+dj);check('a 3×3 at a tidewood stand loaded');
   const L=[...X.POOLS.values()].filter(P=>P.lod&&P.n>0);ok(L.length>0&&L.every(P=>P.lod.instanceMatrix===P.im.instanceMatrix&&P.lod.instanceColor===P.im.instanceColor&&P.lod.geometry.attributes.aHide===P.geo.attributes.aHide&&P.lod.geometry.attributes.aVar===P.geo.attributes.aVar),'the far copy\'s mirror (v11.188) on its pool\'s own buffers: '+L.map(P=>P.f.id+' '+P.n).join(' '));
   X.worldClear();}
 // v11.120 (analysis_flora_diversity §5.7): the storm clearings — a mosaic of patch ages over the exposed shallows (grow.js distAge), each
 // species back at its own pace (`succ`): the reef's polyps last, the canopy after its young, the turfs and crusts at once
 {const f=new Float32Array(9),F=id=>X.FLORA.find(e=>e.id===id);let n=0,cl=0,deep=1,calm=1;
-  for(let x=-1500;x<1500;x+=20)for(let z=-1500;z<1500;z+=20){const h=X.sample(x,z,f).h;if(h<-60)deep=Math.min(deep,X.distAge(x,z,f[X.FI.expo],h));if(f[X.FI.expo]<0.25&&h<-3)calm=Math.min(calm,X.distAge(x,z,f[X.FI.expo],h));
+  const [SX,SZ]=PL.stage,[FX,FZ]=[2353,1658]; // v11.280: the stage's 3 km square (ours' to v11.279), and the fresh clearing nearest it
+  for(let x=SX-1500;x<SX+1500;x+=20)for(let z=SZ-1500;z<SZ+1500;z+=20){const h=X.sample(x,z,f).h;if(h<-60)deep=Math.min(deep,X.distAge(x,z,f[X.FI.expo],h));if(f[X.FI.expo]<0.25&&h<-3)calm=Math.min(calm,X.distAge(x,z,f[X.FI.expo],h));
     if(h<-35||h>-3||f[X.FI.expo]<0.3||f[X.FI.sub]<0.5)continue;n++;if(X.distAge(x,z,f[X.FI.expo],h)<0.999)cl++;}
-  const fresh=X.distAge(220,50,X.sample(220,50,f)&&f[X.FI.expo],X.sample(220,50).h);
-  ok(deep===1&&calm===1&&cl>0.1*n&&cl<0.3*n&&fresh<0.05,`the clearings: ${(100*cl/n).toFixed(0)}% of ours' exposed hard shallows (${n} places at 20 m), none below the storms' reach or in calm water, a fresh one at (220, 50) by the shelf forest (age ${fresh.toFixed(2)})`);
+  const fresh=X.distAge(FX,FZ,X.sample(FX,FZ,f)&&f[X.FI.expo],X.sample(FX,FZ).h);
+  ok(deep===1&&calm===1&&cl>0.1*n&&cl<0.4*n&&fresh<0.05,`the clearings: ${(100*cl/n).toFixed(0)}% of the stage's exposed hard shallows (${n} places at 20 m; ours' were 23% of 410 to v11.279, and the found places near the stage run 24–35%: m168's shallows are more exposed hard ground, so the band is 10–40), none below the storms' reach or in calm water, a fresh one at (${FX}, ${FZ}) by the stage (age ${fresh.toFixed(2)})`);
   const lo=id=>F(id)&&F(id).succ?F(id).succ[0]:null;
   ok(['table','horn','dome','bommie'].every(id=>lo(id)>=0.5)&&lo('stipe')>=0.25&&lo('stipe')<0.5&&lo('stipeling')<lo('stipe')&&lo('chain')<0.15&&lo('turf')===null&&lo('limerind')===null,`back in order: the polyps at ${['table','horn','dome','bommie'].map(lo).join('/')}, the canopy ${lo('stipe')}, its young ${lo('stipeling')}, the lime chain ${lo('chain')}; the turf and the lime rind at once`);}
 console.log(fails?'\nFAIL '+fails:'\nALL OK');process.exit(fails?1:0);

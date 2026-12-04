@@ -6,7 +6,7 @@ const fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..');
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
-js+='\nglobal.__sky={weatherAt,CLD_TH,cldThOf,cldTh0,cldN,cldDensity,cloudAt,CLD_S,CLD,CLD_CAPS,FZ0,DAY_H,SOLAR_H0,YEAR_D,seasonAt,SKY,CLOUD_H,camera,player,WX,ISLANDS,HALF,step:__step,SHWR,CELLS,updateCells,WIND_A,updateSky,eyeK,eyeStep,NIGHT_EYE,STARL,setClock:h=>{clockH=h;},updateHaze,MIST_P,MIST_W,HAZE,AIR,CLOCK_RATE,snapHaze:()=>{hazeSnap=true;},updateCloudFog,FOG_CAP,FOG_CAPC,FOG_POOL,POOLS_C,CFOG};';
+js+='\nglobal.__sky={sampleH,weatherAt,CLD_TH,cldThOf,cldTh0,cldN,cldDensity,cloudAt,CLD_S,CLD,CLD_CAPS,FZ0,DAY_H,SOLAR_H0,YEAR_D,seasonAt,SKY,CLOUD_H,camera,player,WX,ISLANDS,HALF,step:__step,SHWR,CELLS,updateCells,WIND_A,updateSky,eyeK,eyeStep,NIGHT_EYE,STARL,setClock:h=>{clockH=h;},updateHaze,MIST_P,MIST_W,HAZE,AIR,CLOCK_RATE,snapHaze:()=>{hazeSnap=true;},updateCloudFog,FOG_CAP,FOG_CAPC,FOG_POOL,POOLS_C,CFOG};';
 const tmp=path.join(require('os').tmpdir(),'tethys_sky_bundle.js');
 fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
 process.env.PICK='1';
@@ -26,9 +26,9 @@ for(const cv of [0.15,0.45,0.75]){S.CLD_S.th=S.cldThOf(cv);let c=0;const N=4000,
 S.CLD_S.street=1;{let c=0;const N=4000,th0=S.cldTh0();for(let i=0;i<N;i++){const x=(rng()-0.5)*40000,z=(rng()-0.5)*40000;if(S.cldN(x,z,x+123,z+456,S.FZ0)>th0)c++;}ok(Math.abs(c/N-0.75)<0.08,'with the streets on cover 0.75 is '+(c/N).toFixed(3));}
 {let nan=0,lo=1e9,hi=-1e9;S.CLD_S.cap=S.CLD.capA;for(let i=0;i<6000;i++){const x=(rng()-0.5)*2*S.HALF*1.4,z=(rng()-0.5)*2*S.HALF*1.4,n=S.cldN(x,z,x+9000,z-4000,rng());if(n!==n)nan++;lo=Math.min(lo,n);hi=Math.max(hi,n);}
   ok(nan===0&&lo>=0&&hi<=1.5,'no NaN over the world at any height with the cap on: '+T(lo)+' .. '+T(hi));}
-{const C=S.CLD_CAPS[0];ok(!!C,'a cap over the giant ('+(C?C.x.toFixed(0)+', '+C.z.toFixed(0):'none')+')');
+{const C=S.CLD_CAPS[0];ok(!!C,'a cap over the first high island ('+(C?C.x.toFixed(0)+', '+C.z.toFixed(0):'none')+')');
   if(C){S.CLD_S.th=S.cldThOf(0.15);S.CLD_S.cap=S.CLD.capA;S.CLD_S.street=0;let inC=0,out=0;for(let i=0;i<400;i++){const a=rng()*Math.PI*2,r=rng()*1200;inC+=S.cldDensity(C.x+Math.cos(a)*r,C.z+Math.sin(a)*r,C.x+Math.cos(a)*r+5000,C.z+Math.sin(a)*r+7000);out+=S.cldDensity(C.x+20000+Math.cos(a)*r,C.z+Math.sin(a)*r,C.x+20000+Math.cos(a)*r+5000,C.z+Math.sin(a)*r+7000);}
-    ok(inC/400>out/400+0.3,'under a clear sky (cover 0.15) the giant wears its cap: density '+T(inC/400)+' over it against '+T(out/400)+' 20 km off');}}
+    ok(inC/400>out/400+0.3,'under a clear sky (cover 0.15) it wears its cap: density '+T(inC/400)+' over it against '+T(out/400)+' 20 km off');}}
 {S.CLD_S.th=S.cldThOf(0.5);S.CLD_S.cap=0;let bad=0;for(let i=0;i<2000;i++){const c=S.cloudAt((rng()-0.5)*4000,-5,(rng()-0.5)*4000,{x:0.3,y:0.2+0.8*rng(),z:0.2});if(!(c>=0&&c<=1))bad++;}ok(bad===0,'the density over a point is 0..1');
   ok(S.cloudAt(0,-5,0,{x:1,y:0.01,z:0})===S.SKY.cover,'a ray flatter than the deck reads the cover');}
 // ---------- the weather's clocks ----------
@@ -101,15 +101,15 @@ console.log('the air');
 // noon, in the trades or under cloud; never NaN. The closed-form integrals themselves are GLSL: checked on the GPU against a numerical sum (CHANGELOG v11.186)
 console.log('the cloud as fog');
 {const K=S.SKY,F=S.FOG_CAP,P=S.FOG_POOL,C=S.CFOG,cam=S.camera.position;
-  const g=S.POOLS_C.find(p=>Math.abs(p.x+15400)<1&&Math.abs(p.z-9200)<1);
+  const gR=S.ISLANDS.filter(R=>R.land&&R.land.cald).sort((a,b)=>b.land.h-a.land.h)[0],gK=gR&&gR.land.cald,gr=gR?gK.r*(gR.sc||1):0,g=gR&&S.POOLS_C.find(p=>Math.abs(p.x-gR.x)<1&&Math.abs(p.z-gR.z)<1); // v11.280: the giant's caldera went with the giant; the highest island's
   ok(S.POOLS_C.length>=2&&S.POOLS_C.every(p=>p.r>100&&p.h>5&&p.y===p.y),'a pool for every caldera ('+S.POOLS_C.length+'), each a floor, a rim and a depth');
-  ok(!!g&&g.r>500&&g.r<900&&g.y>650&&g.y<800,'the giant\'s on its floor at '+(g?g.y.toFixed(0):'?')+' m, its lens '+(g?g.r.toFixed(0):'?')+' m in radius (the record: a caldera of 700, 110 deep)');
+  ok(!!g&&g.r>0.5*gr&&g.r<1.5*gr&&g.y>0&&Math.abs(g.y-S.sampleH(g.x,g.z))<1e-6,'the highest caldera\'s ('+(gR?gR.id:'none')+') on its floor at '+(g?g.y.toFixed(0):'?')+' m, its lens '+(g?g.r.toFixed(0):'?')+' m in radius (the record: a caldera of '+gr.toFixed(0)+', '+(gK?gK.d.toFixed(0):'?')+' deep)');
   S.CLD_S.cap=S.CLD.capA;K.rainA=0;K.windK=1;K.cover=0.4;K.dayK=1;cam.set(g.x,100,g.z);S.updateCloudFog(1/60,3,false);
   ok(Math.abs(F[0]-C.k)<1e-9&&F[2]>F[1]&&F[1]>=600,'a full cap: '+F[0].toFixed(3)+' /m over '+F[1].toFixed(0)+'–'+F[2].toFixed(0)+' m');ok(F[3]===0,'no deck fog below the base');
   let found=-1;for(let i=0;i<400&&found<0;i++){cam.set(-60000+i*233,1000,40000+i*97);S.updateCloudFog(1/60,3,false);if(F[3]>0.5*C.deck)found=i;}
   ok(found>=0,'a camera inside a cumulus at 1,000 m over the open sea takes its fog ('+F[3].toFixed(3)+' /m)');
   cam.set(g.x+300,g.y+20,g.z);K.windK=0;K.cover=0.1;S.updateCloudFog(1/60,-0.5,true);
-  ok(P[3]>0.9*C.pool.k&&Math.abs(P[0]-g.x)<1&&Math.abs(P[4]-1/g.r)<1e-9,'a calm clear dawn: the giant\'s pool on ('+(P[3]/C.pool.k).toFixed(2)+')');
+  ok(P[3]>0.9*C.pool.k&&Math.abs(P[0]-g.x)<1&&Math.abs(P[4]-1/g.r)<1e-9,'a calm clear dawn: its pool on ('+(P[3]/C.pool.k).toFixed(2)+')');
   S.updateCloudFog(1/60,5,true);const noon=P[3];K.windK=1;S.updateCloudFog(1/60,-0.5,true);const trade=P[3];K.windK=0;K.cover=0.8;S.updateCloudFog(1/60,-0.5,true);const cloudy=P[3];
   ok(noon===0&&trade<0.05*C.pool.k&&cloudy<0.05*C.pool.k,'off by mid-morning ('+noon+'), in the trades ('+T(trade)+'), under cloud ('+T(cloudy)+')');
   K.cover=0.1;K.windK=0;S.updateCloudFog(1/60,-3,false);ok(P[3]===0,'none in the evening half of the night (it builds after midnight)');

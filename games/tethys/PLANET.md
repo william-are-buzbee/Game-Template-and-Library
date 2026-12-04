@@ -66,9 +66,9 @@ The person's rule for the world (Sep 2026): **no biomes**. The world is a volcan
 and sedimentation give it; the animals and the sessile life favour conditions and turn up where those hold. No place has a
 name; nothing downstream of the terrain reads a label (the HUD shows depth, nothing else). Everything below is a
 consequence of "a young oceanic shield volcano, almost drowned", and world.js `sample()` is this section as a function. *(3 Dec 2026,
-TETHYS.md: ours is 3 Ma, not young (GLOBE §9.1) — the model's "rim and lagoon"; this section is ours as hand-written in September, pinned,
-and to be un-pinned: its ground the region model's, its one-offs — the fissure, the seeps, the cone, the collapse, the dikes — gone until
-generators put them wherever their causes hold.)*
+TETHYS.md: ours is 3 Ma, not young (GLOBE §9.1) — the model's "rim and lagoon"; this section is ours as hand-written in September, pinned
+to v11.279 and gone since v11.280: its ground the region model's, its one-offs — the fissure, the seeps, the cone, the collapse, the dikes, the
+tidal cylinder — gone until generators put them wherever their causes hold. Read it as what those generators must make.)*
 
 - **The shield.** Gentle flanks: the shelf is the upper flank at 4–6°, −20 to −60 out to r 700; the slope ring to −250 at
   r 1200; the apron of the volcano's own debris to −290 at 1600. Basalt everywhere: olivine-green sand.

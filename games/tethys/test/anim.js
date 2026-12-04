@@ -13,11 +13,11 @@ const tmp=path.join(require('os').tmpdir(),'tethys_jank.js');
 fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
 process.env.PICK='0';
 require('./stub.js');require(tmp);
-const X=global.__phys,P=X.player;let fails=0;
+const X=global.__phys,P=X.player,ST=require("./places.js").stage;let fails=0; // v11.280: at the stage, −8 over a −22 floor (to v11.279 at 20, 20 on ours, −8 over −21.7)
 function check(ok,msg){if(!ok){fails++;console.error('  FAIL '+msg);}else console.log('  ok   '+msg);}
 const T0=parseFloat(process.env.T0||'120');
 function run(clade,label){
-  X.setMode('menu');X.choose(clade);P.dead=false;P.pos.set(20,-8,20);P.vel.set(0,0,0);for(const k in X.keys)X.keys[k]=false;
+  X.setMode('menu');X.choose(clade);P.dead=false;P.pos.set(ST[0],-8,ST[1]);P.vel.set(0,0,0);for(const k in X.keys)X.keys[k]=false;
   X.setT(T0);global.__step(30);
   const phases=[['idle',90,{}],['accel',60,{KeyW:true}],['cruise',120,{KeyW:true}],['turn',90,{KeyW:true,KeyA:true}],['sprint',90,{KeyW:true,ShiftLeft:true}],['coast',120,{}]];
   const rows=[];

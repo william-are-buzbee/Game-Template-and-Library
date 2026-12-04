@@ -51,10 +51,10 @@ member's state falls out) → **each member a record** (`rgRecord`: its profile,
 |---|---|
 | the province | derived, and checked against Earth's archipelagos by blind sheets (analysis_archipelago §10) |
 | the model's members | derived from their state, size and age, with the November passes (rift ridges and canyons v11.138, the insular slope v11.141, valleys v11.151) |
-| **ours and the giant** | **pinned**: hand-written in September (world.js `ISLANDS[0]`, `[1]`), the model tuned to pass through them. The November passes are gated to the model's own members (`m.pin<0`), so neither has them; the giant took the model's barrier reef (v11.121). The island seen most is the least derived |
+| ours and the giant | **un-pinned** (v11.280): no longer records. The model's own members stand where they stood, born and built by the same rules and the November passes as every member: m168, a 2,863 m composite whose land reaches the origin, where ours stood, and m171, 1.5 km of land 28 km north-west of it. What stays of them is the province's frame, not islands: the plume track still passes under their two places at set ages (region.js `RG_ANCHOR`), and the plateau's top is the level solved for ours to v11.279 (`REGION_K.top`). One hand edit stays, seed 32's m122 struck (Open) |
 | **the terraces** | **stamped**: eight 12 m steps from −60 to −156 (treads 25–67 m, risers near 60°), the same at every bearing, on ours, the giant and every high island the model makes |
 | **the sea level** | **simplified**: `rgSea` is Earth's sawtooth with a straight fall. A sea that never pauses cuts no terrace, only a ramp and the bench at its foot (the model's reefs' one bench at −122) |
-| **the one-offs** | **placed by hand**, on ours alone (below) |
+| the one-offs | **gone** (v11.280), with ours' tidal cylinder (below) |
 | the fields | derived from the ground, the wind, the current and the tide |
 | life | derived by envelope; species authored (the radiation) |
 
@@ -66,7 +66,8 @@ member's state falls out) → **each member a record** (`rgRecord`: its profile,
    back."* So, before the un-pinning: the list below agreed; the before set shot at v11.270 (each place on the list, from the diorama) and kept
    in the pull request; the un-pinning in steps, each its own preview. v11.270 stays the last pinned version, and any merged version rebuilds
    from git. *(Under way in another chat since 3 Dec 2026, CHANGELOG v11.277: "un-fixing the island"; the diorama is gone with the rock work,
-   so the before set is shot in the game, at v11.278, whose ground is v11.270's to the bit.)*
+   so the before set is shot in the game, at v11.278, whose ground is v11.270's to the bit.)* Done at v11.280, in one step with the one-offs and
+   the start (the person, 4 Dec 2026: *"You don't have to be as careful as I made it sound"*).
 3. **Nothing hand-placed.** The one-offs go, and come back only as generators that put them wherever their causes hold.
 4. **Tethys's own sea-level curve**, designed with the terraces.
 5. **The east kept.** The platform with its atolls and banks at the province's old end and the high islands at its young end is the Mascarene
@@ -82,8 +83,12 @@ member's state falls out) → **each member a record** (`rgRecord`: its profile,
    teleports round the world to look. Later a generated island in a plausible place that plays well, found or made by the generator, not placed.
 4. **The plateau's cause: the near-ridge plume** (analysis_archipelago §10.3), the Réunion plume's story, whose track the east already follows.
    The depth stays; the plate under the young end gets younger and the floor its ridge's grain, when that pass is built.
+5. **Collapses come back, as a generator**, and every other formation that makes sense with them, one at a time: *"we will for sure go for a
+   collapse and other formation generator. We will generate everything that makes sense, one at a time when the time is right."* Each one-off's
+   row below says how it comes back. The same day, on the east: *"some really cool areas… 100% our generation and looks like some awesome
+   terraces."*
 
-## The one-offs to go
+## The one-offs (gone, v11.280)
 
 | one-off | in the code | what lives only there | how it can come back |
 |---|---|---|---|
@@ -93,9 +98,10 @@ member's state falls out) → **each member a record** (`rgRecord`: its profile,
 | the flank collapse: the scarp and the fan | `COLL` | the slide's slabs and heaps are mostly here | collapses by a rule on every member (most big ocean islands carry several). The model's plan dropped landslides on 14 Nov 2026 (analysis_archipelago §11), so with ours' gone the world has none: the person's (Open) |
 | the dike swarm | `DIKE`: 22 ridges, evenly spaced, on ours' windward flank | | dikes along every member's rift zones, exposed where the waves have cut deepest |
 | ours' rift arms and rim | `RIFT_A`, `RIM_R` | | the model gives its members both by rule; un-pinning hands ours the model's |
+| ours' tidal cylinder | world.js `tidalAt` (`TIDE_R`) | the tidal front's ring at the break, broken at the two stagnation points (PLANKTON §4) | the flow's pass: the stream bent round every island by rule. Until then it is the open ocean's everywhere, 0.5 m/s at springs, and the front a depth contour, about 16 m, whole round every island |
 
-Taking the vents and seeps out takes six species with them (four sessile, the basker and the cinder) until a generator puts vents back. The
-person (4 Dec 2026): they may vanish meanwhile.
+Taking the vents and seeps out took six species with them (four sessile, the basker and the cinder) until a generator puts vents back: built,
+never placed (the person, 4 Dec 2026: they may vanish meanwhile).
 
 ## What ours gives an explorer (agreed 4 Dec 2026)
 
@@ -133,6 +139,7 @@ lee's fires, the rust, the cheap reaction); the moon as built.
 
 ## Open, for the person
 
-1. **Collapses:** whether they come back as a generator on every member. The 14 Nov 2026 "drop landslides" was for the model's members while
-   ours had one; with ours' gone the world has none. Recommended: yes, most big ocean islands carry several.
-2. **The curve:** its depth, its pauses, its highstands, its period.
+1. **The curve:** its depth, its pauses, its highstands, its period.
+2. **The struck m122** (region.js `REGION_K.strike`; the person, 26 Nov 2026: *"there shouldn't really be two sunken islands in one spot … pick
+   one and kill it"*): the one hand edit of the province left. Keep it, or let seed 32's 799 m island be born beside m109 and judge the pair as
+   the model makes it?

@@ -17,7 +17,7 @@ const ROOT=path.join(__dirname,'..');
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
 // the ecology clock, driven without waiting out 40 real minutes a game day: a slice of game hours, the model drained, the eggs aged
-js+='\nglobal.__peak=()=>{player.pos.set(0,dispY,0);cellsAround();};';
+js+='\nglobal.__peak=()=>{player.pos.set(STAGE.x,dispY,STAGE.z);cellsAround();};';
 js+='\nglobal.__day=(hours,step)=>{for(let h=0;h<hours;h+=step){clockH+=step;POP.acc=ECO_STEP;ecoTick(ECO_STEP);let g=0;while(POP.model&&g++<5000)ecoTick(0);updateEggs(step/CLOCK_RATE);}};';
 js+='\nglobal.__eggs=()=>{let ow=0,nan=0;for(let ei=0;ei<SPAWN.length;ei++){const W=POP.ow[ei];for(let c=0;c<ECO_CELLS;c++){if(W[c]!==W[c])nan++;ow+=W[c];}}'
   +'return {day:+(clockH/DAY_H).toFixed(2),laid:POP.laid,hatched:POP.hatched,eggs:eggs.length,recruits:POP.recruits,owed:+ow.toFixed(1),nan,cells:chunks.size,creatures:creatures.length};};';
@@ -40,7 +40,7 @@ require('./stub.js');
 let seed=1234;Math.random=()=>{seed=(seed+0x6D2B79F5)>>>0;let t=seed;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;}; // v11.168.1: mulberry32, as test/frames.js — the same run every time (unseeded, 'no hunter chased anything' failed one run in a few under load on 17 Nov 2026)
 require(tmp);fs.unlinkSync(tmp);
 let bad=[];
-__peak();__step(600); // the player at the peak and its cells loaded (v11.48: the title screen opens over the sea since v11.47.2, and this test never starts a game — it measures the menu's world), then the cells round it load and spawn
+__peak();__step(600); // the player at the stage (the peak to v11.279) and its cells loaded (v11.48: the title screen opens over the sea since v11.47.2, and this test never starts a game — it measures the menu's world), then the cells round it load and spawn
 console.log('boot          '+JSON.stringify(__eggs()));
 // ---- 1. the clutch ----
 let first=0;

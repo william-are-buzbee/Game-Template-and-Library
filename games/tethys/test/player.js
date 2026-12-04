@@ -282,10 +282,10 @@ const Cf=X.player.clade;check(['speed','accel','turn','mass','bite','cam','sprin
   const hose=X.founderClade('hose');X.startNew(hose);floor();V.noSpark();const m=L.breed(),K=V.K(),d=X.derive(hose.spec);
   check(m===L.BREED.hingeshells&&!m.once&&!m.life&&m.guard>0&&!!m.den,'a hingeshell\'s mode is read off its clade: '+m.n+' eggs at '+m.egg+' of the child\'s mass, again and again, at a den, guarded within '+m.guard+' m');
   check(Math.abs(V.fuel(hose.spec)-m.egg*m.n*d.mass/K.meal)<1e-6&&V.fuel(hose.spec)>0.5&&V.fuel(hose.spec)<0.8,'a clutch costs '+(V.cost(hose.spec)*1000).toFixed(0)+' kg, '+V.fuel(hose.spec).toFixed(2)+' of its '+(K.meal*1000).toFixed(0)+' kg stomach');
-  // the den: a spot under water with a solid within reach but none on it, and one with neither shelter nor rock — searched over the loaded cells round the peak
-  let den=null,open=null;for(let r=6;r<300&&!(den&&open);r+=2)for(let a=0;a<Math.PI*2&&!(den&&open);a+=0.25){const x=Math.round(Math.cos(a)*r),z=Math.round(Math.sin(a)*r),h=L.groundAt(x,z);if(h>-6||L.shel(x,z)<0||L.shel(x,z)>=m.den.shel||L.solidNear(x,z,0.6))continue;
+  // the den: a spot under water with a solid within reach but none on it, and one with neither shelter nor rock — searched over the loaded cells round the stage (the peak to v11.279)
+  const ST=require('./places.js').stage;let den=null,open=null;for(let r=6;r<300&&!(den&&open);r+=2)for(let a=0;a<Math.PI*2&&!(den&&open);a+=0.25){const x=Math.round(ST[0]+Math.cos(a)*r),z=Math.round(ST[1]+Math.sin(a)*r),h=L.groundAt(x,z);if(h>-6||L.shel(x,z)<0||L.shel(x,z)>=m.den.shel||L.solidNear(x,z,0.6))continue;
     if(!den&&L.solidNear(x,z,0.6+m.den.solid))den=[x,z];else if(!open&&!L.solidNear(x,z,0.6+m.den.solid+3))open=[x,z];}
-  check(!!den&&!!open,'two spots found round the peak: against rock at '+JSON.stringify(den)+', open water at '+JSON.stringify(open));
+  check(!!den&&!!open,'two spots found round the stage: against rock at '+JSON.stringify(den)+', open water at '+JSON.stringify(open));
   if(den&&open){P.pos.set(open[0],0,open[1]);floor();wait();check(L.lay()===false&&L.hint().indexOf('at a den')===0,'in open water off the shelter the laying is refused: "'+L.hint()+'"');
     P.pos.set(den[0],0,den[1]);floor();check(L.denAt(den[0],den[1])===true&&L.lay()===true&&L.cur().broods.length===1&&L.cur().broods[0].n===m.n,'against rock it lays: a clutch of '+m.n+' at the den');
     const b=L.cur().broods[0];check(L.brooding()===null&&P.hunger>0&&V.hline().indexOf('clutches 1: 1 guarded')>0,'not brooding (it feeds on), the clutch guarded on the readout: "'+V.hline().split('  ').find(q=>q.indexOf('clutches')===0)+'"');
@@ -329,15 +329,16 @@ const Cf=X.player.clade;check(['speed','accel','turn','mass','bite','cam','sprin
 // ---- the oxygen debt (v11.101, DEEP §9): survivable in the minimum, a death only under a chemocline ----
 {const O=global.__ox,P=X.player,soft=X.CLADES.find(c=>c.id==='soft'),fin=X.CLADES.find(c=>c.id==='fin');
   const at=(x,y,z)=>{P.pos.set(x,y,z);P.vel.set(0,0,0);P.sub=1;P.dead=false;},run=(sec)=>{for(let k=0;k<sec*10;k++){if(O.oxyTick(P,0.1))return true;}return false;};
-  X.startNew(soft);at(3200,-650,600);P.oxyD=0;const o=O.oxyAt(3200,-650,600),tol=O.oxyTol(P);
+  const OS=require('./places.js').stage;let OX=null;for(let r=0;r<20000&&!OX;r+=250)for(let k=0;k<24&&!OX;k++){const x=OS[0]+Math.cos(k/24*6.283)*r,z=OS[1]+Math.sin(k/24*6.283)*r;if(O.oxyAt(x,-650,z)<=0.26)OX=[x,z];} // the minimum's core at its lowest (0.25 where the food rains), the nearest the stage (v11.280; over ours' fed flank at (3200, 600) to v11.279)
+  X.startNew(soft);at(OX[0],-650,OX[1]);P.oxyD=0;const o=O.oxyAt(OX[0],-650,OX[1]),tol=O.oxyTol(P);
   check(o<0.3&&tol===0.5,'the soft-arm in the minimum\'s core over the fed water: oxygen '+o.toFixed(2)+' against its tolerance '+tol);
   run(60);const d60=P.oxyD;run(140);const d200=P.oxyD;
   check(d60>0.25&&d60<0.4&&d200>0.95,'its debt: '+d60.toFixed(2)+' after a minute, '+d200.toFixed(2)+' after 200 s (full in ~200 s at one tolerance-width under)');
   check(!P.dead&&!run(600)&&!P.dead&&P.oxyD===1,'ten minutes more in the core: full debt and alive — the minimum never kills (the person: survivable)');
   check(O.oxySlow(P)<0.75&&O.oxySlow(P)>=0.7,'at full debt the body is slowed to '+O.oxySlow(P).toFixed(2));
   const cd0=P.cd;P.cd=0;O.ability();check(P.cd===0,'and its ability does not answer (the ink is not thrown)');P.cd=cd0;
-  at(3200,-80,600);run(26);check(P.oxyD===0,'above the light again, the debt is gone in under 26 s');
-  X.startNew(fin);at(3200,-650,600);P.oxyD=0;run(200);const fd=P.oxyD;
+  at(OX[0],-80,OX[1]);run(26);check(P.oxyD===0,'above the light again, the debt is gone in under 26 s');
+  X.startNew(fin);at(OX[0],-650,OX[1]);P.oxyD=0;run(200);const fd=P.oxyD;
   check(O.oxyTol(P)===0.3&&fd<0.4,'the finback (a slowblood, tolerance '+O.oxyTol(P)+') runs up '+fd.toFixed(2)+' in the same 200 s');
   // under a chemocline (none in the world: one set by hand over the floor east of ours)
   X.startNew(soft);O.chemoHere(6000,0,-700);at(6000,-750,0);P.oxyD=0;const dead0=X.saveList.length;

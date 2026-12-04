@@ -35,7 +35,8 @@ console.log('the water');
 // ---- 2. the body and its activity ----
 console.log('the body');
 let VX=0,VZ=0,vh=0;for(let r=1100;r<=1500;r+=20)for(let a=0;a<128;a++){const x=Math.cos(a/128*Math.PI*2)*r,z=Math.sin(a/128*Math.PI*2)*r,f=X.sample(x,z).f;if(f[X.FI.heat]>vh){vh=f[X.FI.heat];VX=x;VZ=z;}}
-check(vh>0.5,'the vent field found ('+VX.toFixed(0)+', '+VZ.toFixed(0)+', heat '+vh.toFixed(2)+', floor '+X.groundAt(VX,VZ).toFixed(0)+')');
+const VENT=vh>0.5; // v11.280: ours' fissure went with ours, and vents wait to be generated (TETHYS.md): the basker's vent runs only when the world has one
+if(VENT)check(true,'the vent field found ('+VX.toFixed(0)+', '+VZ.toFixed(0)+', heat '+vh.toFixed(2)+', floor '+X.groundAt(VX,VZ).toFixed(0)+')');else console.log('  --   no vent field in the world: the basker on its vent and its basking not tried');
 X.at(VX,VZ);const ch=X.chunkIJ(X.cellOf(VX),X.cellOf(VZ));clearAll();
 let CX=0,CZ=0;for(let r=1500;r<12000&&!CX;r+=250)for(let a=0;a<32;a++){const x=Math.cos(a/32*Math.PI*2)*r,z=Math.sin(a/32*Math.PI*2)*r;if(X.groundAt(x,z)<-750&&X.sample(x,z).f[X.FI.heat]===0){CX=x;CZ=z;break;}} // cold deep water, no vent under it
 check(!!CX,'cold deep water off the vents ('+CX.toFixed(0)+', '+CZ.toFixed(0)+')');
@@ -54,7 +55,7 @@ check(!!CX,'cold deep water off the vents ('+CX.toFixed(0)+', '+CZ.toFixed(0)+')
   for(const c of [g,r,e,e2,a,s,nd])X.removeCreature(c);
   // the basker: warm on its vent; then in the cold off it, cooling with its length's lag
   X.at(VX,VZ);const bk=X.spawn(ch,'basker',X.V3(VX,fl+4,VZ),Math.random,{ent:-1});bk.hunger=0;bk.cool=1e9;bk.scanT=1e9;X.thermTick(bk);
-  check(bk.bodyT>X.TEMP.top&&bk.therm===1,'the basker on its vent: '+bk.bodyT.toFixed(1)+' °C, all its activity');
+  if(VENT)check(bk.bodyT>X.TEMP.top&&bk.therm===1,'the basker on its vent: '+bk.bodyT.toFixed(1)+' °C, all its activity');
   bk.pos.set(CX,-500,CZ);const T0=bk.bodyT,w=X.tempAt(bk.pos.x,bk.pos.y,bk.pos.z),tau=X.THERM.tau*D.basker.size;
   for(let i=0;i<Math.round(tau);i++){X.setT(X.t+1);X.thermTick(bk);}
   const exp=w+(T0-w)*Math.exp(-1);check(Math.abs(bk.bodyT-exp)<0.5,'off the vents in '+w.toFixed(1)+' °C water it cools from '+T0.toFixed(1)+' to '+bk.bodyT.toFixed(1)+' in '+tau+' s (its length\'s lag: '+X.THERM.tau+' s a metre; activity '+bk.therm.toFixed(2)+')');
@@ -62,7 +63,7 @@ check(!!CX,'cold deep water off the vents ('+CX.toFixed(0)+', '+CZ.toFixed(0)+')
 
 // ---- 3. the basker basks ----
 console.log('the basker');
-{X.at(VX,VZ);clearAll();const fl=X.groundAt(VX,VZ),bk=X.spawn(ch,'basker',X.V3(VX,fl+6,VZ),Math.random,{ent:-1});bk.home.copy(bk.pos);bk.hunger=0;bk.cool=1e9;
+if(VENT){X.at(VX,VZ);clearAll();const fl=X.groundAt(VX,VZ),bk=X.spawn(ch,'basker',X.V3(VX,fl+6,VZ),Math.random,{ent:-1});bk.home.copy(bk.pos);bk.hunger=0;bk.cool=1e9;
   P.pos.set(VX+300,-60,VZ);hold();
   bk.pos.set(VX+120,fl+6,VZ);bk.bodyT=12;bk.thmT=0;
   const k=frames(60*3,()=>{P.pos.set(VX+300,-60,VZ);hold();return bk.state==='bask';});
@@ -74,7 +75,7 @@ console.log('the basker');
 
 // ---- 4. the herd ----
 console.log('the herd');
-{let sx=0,sz=0;const c0=X.cellOf(0);for(let r=5;r<60&&!sx;r+=2)for(let a=0;a<24&&!sx;a++){const x=Math.cos(a/24*Math.PI*2)*r*20+300,z=Math.sin(a/24*Math.PI*2)*r*20,h=X.groundAt(x,z);if(h<-12&&h>-40&&Math.abs(X.groundAt(x+12,z)-h)<3&&Math.abs(X.groundAt(x,z+12)-h)<3)sx=x,sz=z;}
+{let sx=0,sz=0;const LG=require('./places.js').lagoon;for(let r=5;r<60&&!sx;r+=2)for(let a=0;a<24&&!sx;a++){const x=Math.cos(a/24*Math.PI*2)*r*20+LG[0],z=Math.sin(a/24*Math.PI*2)*r*20+LG[1],h=X.groundAt(x,z);if(h<-12&&h>-40&&Math.abs(X.groundAt(x+12,z)-h)<3&&Math.abs(X.groundAt(x,z+12)-h)<3)sx=x,sz=z;}
   check(!!sx,'a flat stretch of the shelf ('+sx.toFixed(0)+', '+sz.toFixed(0)+')');
   if(sx){X.at(sx,sz);clearAll();X.setClock(noon);const hch=X.chunkIJ(X.cellOf(sx),X.cellOf(sz)),fl=X.groundAt(sx,sz);
     const herd=[[0,0],[6,0],[12,0],[18,0],[24,0]].map(([dx,dz])=>{const c=X.spawn(hch,'grazer',X.V3(sx+dx,X.groundAt(sx+dx,sz+dz)+1.5,sz+dz),Math.random,{ent:-1});c.home.copy(c.pos);c.hunger=0;c.state='wander';c.scanT=0.3*Math.random();return c;});
@@ -102,7 +103,7 @@ console.log('the abyssal');
 
 // ---- 6. the chase paid from stamina ----
 console.log('the chase');
-{const sx=330,sz=60;X.at(sx,sz);clearAll();X.setClock(noon);const cch=X.chunkIJ(X.cellOf(sx),X.cellOf(sz)),y=-40;
+{const [sx,sz]=require('./places.js').weed;X.at(sx,sz);clearAll();X.setClock(noon);const cch=X.chunkIJ(X.cellOf(sx),X.cellOf(sz)),y=-40;
   const r=X.spawn(cch,'ridge',X.V3(sx,y,sz),Math.random,{ent:-1});r.home.set(sx,y,sz);r.hunger=1;r.cool=0;r.scanT=0;r.awake=1;
   const S=X.STAMINA.slowbloods;let gx=sx+16;P.pos.set(gx,y,sz);P.vel.set(0,0,0);
   const ch0=frames(60*4,()=>{P.pos.set(gx,y,sz);P.vel.set(2,0,0);return r.state==='chase';});

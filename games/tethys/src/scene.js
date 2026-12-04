@@ -14,7 +14,7 @@ function oneP(m){if(T187)/** @type {any} */(m).forceSinglePass=true;return m;}
 
 let mode='menu',t=0;
 const canvas=/** @type {HTMLCanvasElement} */(document.getElementById('c'));
-const hurtEl=document.getElementById('hurt'),fadeEl=document.getElementById('fade'),biomeEl=document.getElementById('biome'),hintEl=document.getElementById('hint'),menuEl=document.getElementById('menu'),statsEl=document.getElementById('stats'),compassEl=document.getElementById('compass'),cstripEl=document.getElementById('cstrip'),cpeakEl=document.getElementById('cpeak');
+const hurtEl=document.getElementById('hurt'),fadeEl=document.getElementById('fade'),biomeEl=document.getElementById('biome'),hintEl=document.getElementById('hint'),menuEl=document.getElementById('menu'),statsEl=document.getElementById('stats'),compassEl=document.getElementById('compass'),cstripEl=document.getElementById('cstrip');
 const isTouch=('ontouchstart' in window)||navigator.maxTouchPoints>0;
 
 // The URL's flags, any order, separated by & or , : the tier (#low, #high), #zoo, #lab or #lab=<spec>. v11.31.4: they were read
@@ -687,7 +687,7 @@ function castSet(c,on){c.cast=on;for(const o of c.shM)shCast(o,on);}
 // with the species' own vertex code under DEPTH_PASS: the variant collapse and the lean to the current kept, the sway, the bodies' pushes,
 // the wave and the breathing dropped — a shadow that swayed only at each refresh would jump; still is better), the structures through a
 // per-cell proxy on layer 1 only (`ch.shBig`, chunks.js placeBigSolids: the far layer's region meshes hold a whole region's structures
-// and are never drawn into it), the landmarks (far.js LMK), and the ground itself (`ch.terrain`, the cell's mesh; a cliff's shadow on
+// and are never drawn into it), the landmarks to v11.279 (far.js LMK), and the ground itself (`ch.terrain`, the cell's mesh; a cliff's shadow on
 // the sand; its own switch). Everything static sits on layer 1 as well as 0 and casts only while `castShadow` is true; the pass sets
 // it on the casters inside the box, renders through `camS` (layer 1 only, so the creatures on layer 0 stay out of the map), and sets
 // it off again before three's own pass runs in renderer.render — so the per-frame depth pass stays the creatures' few dozen draws.
@@ -742,12 +742,11 @@ function updateShadowS(dt,force){ // after updateShadow (shadowFrame has run); f
   for(const ch of chunks.values()){if(!cellInBox(ch,SHS_C,SHS_R))continue;shsVis.push(ch,ch.group.visible);ch.group.visible=true;
     if(st){for(const m of ch.flora)m.castShadow=true;for(const m of ch.shBig)m.castShadow=true;}if(gr&&ch.terrain)ch.terrain.castShadow=true;}
   if(st)for(const P of POOLS.values()){P.im.castShadow=true;P.im.count=P.n;} // the species pools (v11.52, chunks.js): every loaded cell's small flora and rock at once — the blocks out of sight too (v11.52.1), a kelp behind you casts ahead
-  if(st)for(const m of LMK.meshes){const q=m.position;if(Math.abs(q.x-cx)<SHS_R+SHM_D&&Math.abs(q.z-cz)<SHS_R+SHM_D)m.castShadow=true;}
   const en=renderer.shadowMap.enabled,rt=renderer.getRenderTarget();renderer.shadowMap.enabled=true;
   try{renderer.setRenderTarget(shsRT);recGpu(3);renderer.render(scene,camS);recGpuEnd();}catch(e){recGpuEnd();console.warn('world shadows: '+e.message);}
   renderer.setRenderTarget(rt);renderer.shadowMap.enabled=en;
   for(let i=0;i<shsVis.length;i+=2){const ch=shsVis[i];ch.group.visible=shsVis[i+1];for(const m of ch.flora)m.castShadow=false;for(const m of ch.shBig)m.castShadow=false;if(ch.terrain)ch.terrain.castShadow=false;}
-  for(const m of LMK.meshes)m.castShadow=false;for(const P of POOLS.values()){P.im.castShadow=false;P.im.count=poolCount(P);}shsVis.length=0;
+  for(const P of POOLS.values()){P.im.castShadow=false;P.im.count=poolCount(P);}shsVis.length=0;
   shMapSU.value=sunS.shadow.map?sunS.shadow.map.texture:null;SHS_P[1]=sunS.shadow.map?1:0;
   shsDirty=false;shsT=SHS_GAP;shsN++;shsMs=performance.now()-t0;
 }

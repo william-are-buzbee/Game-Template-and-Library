@@ -8,7 +8,7 @@ const fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..');
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
-js+='\nglobal.__gl={phoStep,spawn,chunkAt,mulberry,stepRigs,hitFx,holds,lightPhys,phoGate,PHO,PHO_C,PHO_F,PHO_B,PHO_CL,PHO_L,FX,OXY,ORIGIN,sample,plank,flashAt,flashK,flashC,FLASH,FLASH_P,FOG_B,PLK,bloomTick,updateSky,updateSparks,sparkBurst,SPK,SK_N,FLOW,SKY,creatures,CURV,FI,bactGlow,bactSee,BACT,BACT_L,dspGate,dspHab,DSP,DSP_S,MILKY,MILKY_P,milkyPulse,updateNightLights,carcasses,kill,findCarcass,FOG_SKF,DAY_S,MOONL,V3,player,camera,DAY_H,SOLAR_H0,CUR_A,'+
+js+='\nglobal.__gl={currentAt,phoStep,spawn,chunkAt,mulberry,stepRigs,hitFx,holds,lightPhys,phoGate,PHO,PHO_C,PHO_F,PHO_B,PHO_CL,PHO_L,FX,OXY,ORIGIN,sample,plank,flashAt,flashK,flashC,FLASH,FLASH_P,FOG_B,PLK,bloomTick,updateSky,updateSparks,sparkBurst,SPK,SK_N,FLOW,SKY,creatures,CURV,FI,bactGlow,bactSee,BACT,BACT_L,dspGate,dspHab,DSP,DSP_S,MILKY,MILKY_P,milkyPulse,updateNightLights,carcasses,kill,findCarcass,FOG_SKF,DAY_S,MOONL,V3,player,camera,DAY_H,SOLAR_H0,CUR_A,'+
   'setClock:h=>{clockH=h;TIDE=tideAt(h);},setT:v=>{t=v;},getT:()=>t,tide:()=>TIDE,setFlow:n=>{flowN=n;},live:()=>skLive,alpha:()=>skG,pos:()=>skP,ground:(x,z)=>groundAt(x,z),'+
   'load:(x,z)=>{const ci=cellOf(x),cj=cellOf(z);for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++)if(gridIn(ci+di,cj+dj))loadChunkNow(ci+di,cj+dj);}};';
 const tmp=path.join(require('os').tmpdir(),'tethys_glow_bundle.js');
@@ -26,8 +26,8 @@ const T=v=>+v.toFixed(3),smooth01=u=>{const x=Math.min(1,Math.max(0,u));return x
 // ---------- the stock ----------
 console.log('the flashers\' stock (the light it gives, 0..1, at 2 m; the clock at boot, no storm behind it)');
 G.setClock(0);G.bloomTick();
-const at=(a,r)=>[Math.round(Math.cos(a)*r),Math.round(Math.sin(a)*r)];
-const sites={flank:at(5.44,900),shelf:at(0.75,600),lagoon:at(1.0,100),basin:[4000,4000]};
+const PL=require('./places.js'); // v11.280: ours' fed flank, shelf and lagoon went with ours; a fed flank, island water and the stage's shallows found in the generated world
+const sites={flank:PL.flank,shelf:PL.shelf,lagoon:PL.lagoon,basin:[40000,40000]};
 const L={};for(const k in sites){const [x,z]=sites[k],tide=G.tide();L[k]=G.flashK(G.flashAt(x,tide-2,z));console.log('  '+k.padEnd(8)+String(x).padStart(6)+String(z).padStart(7)+'  '+T(L[k]));}
 ok(L.basin<0.06,'the gyre all but dark ('+T(L.basin)+')');
 ok(L.shelf>0.04&&L.shelf<0.3,'island water a faint sparkle ('+T(L.shelf)+')');
@@ -54,11 +54,12 @@ night();tide=G.tide();fy=Math.max(tide-6,G.ground(fx,fz)+3);G.load(fx,fz);P.pos.
 console.log('glowing carcasses');
 ok(G.bactGlow(0,1)===0&&G.bactGlow(0.6,1)>0.95&&Math.abs(G.bactGlow(0.6,0.5)-Math.SQRT1_2)<0.02&&G.bactGlow(0.6,0)===0,'the quorum and the flesh: dark at death, full by 0.6 days, √ of the flesh left, none on bones');
 ok(G.bactSee(0.9)===0&&G.bactSee(0.035)===1,'shown only in the dark (noon in the shallows none, a moonless night full)');
-{night();let c=null,bd=1e9;for(const o of G.creatures){if(!o.alive||o.dead||o.def.role==='swarm'||!o.def.size)continue;const d=Math.hypot(o.pos.x-fx,o.pos.z-fz);if(d<bd){bd=d;c=o;}}
+{night();const [gx,gz]=PL.shelf;G.load(gx,gz);let c=null,bd=1e9;for(const o of G.creatures){if(!o.alive||o.dead||o.def.role==='swarm'||!o.def.size)continue;const d=Math.hypot(o.pos.x-gx,o.pos.z-gz);if(d<bd){bd=d;c=o;}} // v11.280: in island water (the shelf's), lit at noon, where the flank's nearest body is 120 m down and dark at any hour
   if(!c)ok(false,'no creature to kill');else{G.kill(c);const m0=c.fall?c.fall.m0:null;if(c.fall)c.fall.t0-=0.6;else c.deadT=0.6*G.DAY_S;G.camera.position.set(c.pos.x,c.pos.y+2,c.pos.z+8);
     const n0=G.SPK.n;for(let k=0;k<60;k++)G.updateNightLights(1/60);const nc=G.SPK.n-n0,L=G.BACT_L[0];
     ok(c.glow>0.5&&nc>3,'a '+c.kind+' dead 0.6 days glows '+T(c.glow)+': '+nc+' glow points in a second');ok(L.intensity>0.3&&Math.hypot(L.x-c.pos.x,L.z-c.pos.z)<0.01,'and holds a light ('+T(L.intensity)+')');
-    const sc={pos:G.V3(c.pos.x+30,c.pos.y,c.pos.z)};ok(G.findCarcass(sc,20)===c,'a scavenger 30 m off finds it within a 20 m look (the glow carries)');
+    const cu=G.currentAt(c.pos.x,c.pos.z,c.pos.y,G.V3()),cl=Math.hypot(cu.x,cu.z)||1,sc={pos:G.V3(c.pos.x-30*cu.z/cl,c.pos.y,c.pos.z+30*cu.x/cl)}; // across its current, neither up nor down the scent's plume (v11.229 plumeK)
+    ok(G.findCarcass(sc,20)===c,'a scavenger 30 m off finds it within a 20 m look (the glow carries)');
     noon();const n1=G.SPK.n;for(let k=0;k<30;k++)G.updateNightLights(1/60);ok(G.SPK.n===n1||G.SKY.skyLw*1<0.3,'at noon none shown (its glow '+T(c.glow)+' is there, the water too bright to see it)');night();}}
 console.log('the dusk displays (struck v11.162.1; their window and floor kept as a kit)');
 const deg=d=>Math.sin(d*Math.PI/180);
@@ -88,7 +89,7 @@ console.log('the pall'+"'"+'s lights');
   ok(Math.abs(Math.log10(Lp(1,0,-600))+10)<0.05&&Lp(-1,1,0)<2e-5&&Lp(-1,1,0)>5e-6&&Lp(-1,0,0)<2e-8,'tenfold every 60 m (noon at −600 '+Lp(1,0,-600).toExponential(1)+'); a full moon ~1e-5 of noon, starlight ~1e-8');}
 {noon();const g5=G.phoGate(G.tide()-500),g6=G.phoGate(G.tide()-620);night();const n5=G.phoGate(G.tide()-500);
   ok(g5<0.15&&g6>0.95&&n5>0.99,'the web'+"'"+'s gate: noon at −500 '+T(g5)+' (the core'+"'"+'s top still lit for a deep eye), at −620 '+T(g6)+'; midnight at −500 '+T(n5));}
-{const x=2400,z=-699;G.load(x,z);night();const y0=Math.max(G.tide()-560,G.ground(x,z)+12);const c=G.spawn(G.chunkAt(x,z),'pall',G.V3(x,y0,z),G.mulberry(5));G.camera.position.set(x,y0+3,z+30);
+{const [x,z]=PL.deep;G.load(x,z);night();const y0=Math.max(G.tide()-560,G.ground(x,z)+12);const c=G.spawn(G.chunkAt(x,z),'pall',G.V3(x,y0,z),G.mulberry(5));G.camera.position.set(x,y0+3,z+30);
   const run=(s,f)=>{for(let k=0;k<s*60;k++){if(f)f(k);G.setT(G.getT()+1/60);G.phoStep(1/60);G.updateNightLights(1/60);}}; // v11.229: a step (the lights' state: phoStep) and a frame (the drawing)
   run(5);const nf=G.PHO_F.count,A=G.PHO_F.instanceMatrix.array,gl=G.PHO_F.geometry.attributes.aGl.array;let nan=0,far=0,mine=0;
   for(let i=0;i<nf;i++){for(let q=0;q<16;q++)if(!(A[i*16+q]===A[i*16+q]))nan++;const wx=A[i*16+12]+G.ORIGIN.x,wy=A[i*16+13],wz=A[i*16+14]+G.ORIGIN.z;if(Math.hypot(wx-c.pos.x,wy-c.pos.y,wz-c.pos.z)<14)mine++;if(!G.PHO_C.some(o=>Math.hypot(wx-o.pos.x,wy-o.pos.y,wz-o.pos.z)<14))far++;}

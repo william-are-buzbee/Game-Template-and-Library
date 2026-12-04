@@ -104,14 +104,6 @@ function* wmShiftGen(di,dj){const N=WM_N;
   const strips=[];if(di>0)strips.push([Math.max(0,N-di),N,0,N]);if(di<0)strips.push([0,Math.min(N,-di),0,N]);if(dj>0)strips.push([0,N,Math.max(0,N-dj),N]);if(dj<0)strips.push([0,N,0,Math.min(N,-dj)]);
   for(const [a0,a1,b0,b1] of strips){for(let j=b0;j<b1;j+=4){wmFill(a0,a1,j,Math.min(b1,j+4),4);if(((j-b0)&31)===28)yield;}wmBlur(a0-1,a1+1,b0-1,b1+1);yield;}}
 
-// The height the cell terrain has at a point: bilinear on the fine grid, from the same samples the cell takes, so a
-// landmark placed with this sits on the near mesh exactly (sample() alone is off by the interpolation error).
-function gridH(x,z){
-  const fx=(x+HALF)/STEP,fz=(z+HALF)/STEP,ix=Math.floor(fx),iz=Math.floor(fz),tx=fx-ix,tz=fz-iz;
-  const H=(gx,gz)=>sampleH(gx*STEP-HALF,gz*STEP-HALF);
-  const a=H(ix,iz),b=H(ix+1,iz),c=H(ix,iz+1),d=H(ix+1,iz+1);return a+(b-a)*tx+(c-a)*tz+(a-b-c+d)*tx*tz;
-}
-
 // ---------- big structures ----------
 // Where every structure stands, per cell, from the analytic terrain and a per-(cell, type) rng: computed on
 // first request (by a region here, or by a cell loading before its region exists) and cached, so the far and near views
@@ -152,7 +144,6 @@ function* bigsGen(i,j){
       const s=sample(x,z),h=s.h,sl=Math.hypot((sampleH(x+STEP,z)-h)/STEP,(sampleH(x,z+STEP)-h)/STEP);
       if(f.env&&u>=q*envW(f.env,h,sl,fixF(s.f,sl)))continue;
       if(underChemo(x,h,z))continue; // nothing under a basin's chemocline (v11.96; the -450 to v11.95)
-      if(nearLandmark(x,z,110))continue;
       let sc=f.s[0]+rng()*(f.s[1]-f.s[0]);
       if(h<0.5&&!f.fill)sc=Math.min(sc,(-(f.clear||12)-h)/(f.top-(f.sink||0)));if(sc<f.s[0]*0.5)continue; // the same test as bigPlace's, here so a rejection draws nothing more
       let yaw=rng()*TAU;const sx=f.sx?f.sx[0]+rng()*(f.sx[1]-f.sx[0]):1,sz=f.sx?f.sx[0]+rng()*(f.sx[1]-f.sx[0]):1;
@@ -205,16 +196,6 @@ function* rocksGen(i,j){
   rockCache.set(ck,L);return L;
 }
 
-
-// ---------- landmarks ----------
-// The hand-built one-offs, built once at boot and kept (three culls each by its bounding sphere). LMK holds what the cells
-// need to register their collision and lights (chunks.js placeLandmarks): heights on the fine grid.
-const LMK={meshes:[]};
-(function(){
-  const keep=m=>{m.frustumCulled=true;scene.add(m);LMK.meshes.push(m);return shadowCaster(m,MATLM);}; // a caster into the world's shadow map (v11.30)
-  // the bones landmark (a ~100 m ribcage) struck v11.100: a holdover; the falls are the bones now (DEEP §4)
-  {const p=LM.chimney,y=gridH(p.x,p.z)-2,m=new THREE.Mesh(FLORA_BY_ID.chimney.geo,MATLM);m.geometry.computeBoundingSphere();m.position.set(p.x,y,p.z);m.scale.set(4.6,4.6,4.6);keep(m);LMK.chimney={y:y};}
-})();
 
 // ---------- far impostors: the forest, the bladder meadow and the rafts from a distance ----------
 // The stipe forest (700/cell), bladders, rafts and colonies are placed by the cell's rng and exist only in loaded cells, so from 600 units the

@@ -8,7 +8,7 @@ const util=fs.readFileSync(path.join(root,'vendor/wb-core.global.js'),'utf8')+'\
 let world=fs.readFileSync(path.join(root,'src/world.js'),'utf8');const cut=world.indexOf('// ---------- the light');if(cut>0)world=world.slice(0,cut); // the geology and the fields (test/map.js's cut)
 const region=fs.readFileSync(path.join(root,'src/region.js'),'utf8');
 const THREE={Vector3:class{constructor(x,y,z){this.x=x;this.y=y;this.z=z;}},Matrix4:class{},Quaternion:class{}};
-const G=new Function('THREE',util+'\n'+world+'\n'+region+'\nreturn {RG_BITE,RG_GR:()=>RG_GR,RG_GR_K,rgGrain,rgFloor,BASIN,RG_SAD:()=>RG_SAD,RG_SAD_K,rgSad,rgSaddles,WIND_A,rgAt,rgLoc,rgRecord,recLoc,rdgBound,sample,HALF,WX0,WX1,WZ0,WZ1,WORLD70,CELL,FI,ISLANDS,REGION_K,REGION_PINS,RG_STATE,regionModel,regionGrid,regionBasins,regionSeen,rgKei,rgSea,rgTrack,OXY,chemoAt,chemoD,oxyAt,underChemo,chemoB:()=>CHEMO_B,apronAt,apronR,RG_BUILT,rgFloor,BASIN,islandH,recsAt,FILL_TOP,rgAng,rgLagD,rgRadial,rgPlat,rgPlatSd,rgPlatform,RG_PL:()=>RG_PL,RG_PL_K,shT,SHELTER,rgRingAt,RG_VLY,lbAt,vlyCut,rgStep,RG_STEP,_vy:()=>_vy};')(THREE);
+const G=new Function('THREE',util+'\n'+world+'\n'+region+'\nreturn {RG_BITE,RG_GR:()=>RG_GR,RG_GR_K,rgGrain,rgFloor,BASIN,RG_SAD:()=>RG_SAD,RG_SAD_K,rgSad,rgSaddles,WIND_A,rgAt,rgLoc,rgRecord,recLoc,rdgBound,sample,HALF,WX0,WX1,WZ0,WZ1,WORLD70,CELL,FI,ISLANDS,REGION_K,RG_ANCHOR,RG_STATE,regionModel,regionGrid,regionBasins,regionSeen,rgKei,rgSea,rgTrack,OXY,chemoAt,chemoD,oxyAt,underChemo,chemoB:()=>CHEMO_B,apronAt,apronR,RG_BUILT,rgFloor,BASIN,islandH,recsAt,FILL_TOP,rgAng,rgLagD,rgRadial,rgPlat,rgPlatSd,rgPlatform,RG_PL:()=>RG_PL,RG_PL_K,shT,SHELTER,rgRingAt,RG_VLY,lbAt,vlyCut,rgStep,RG_STEP,_vy:()=>_vy};')(THREE);
 let fails=0;const ok=(c,msg)=>{console.log((c?'  ok   ':'  FAIL ')+msg);if(!c)fails++;};
 console.log('region: the pieces');
 // kei(x) (A&S Table 9.12): 1 → −0.494991, 2 → −0.202400, 3 → −0.051123, 4 → +0.002198; the table is kei/kei(0), kei(0) = −π/4
@@ -16,24 +16,24 @@ for(const [x,v] of [[1,-0.494991],[2,-0.202400],[3,-0.051123],[4,0.002198]]){con
 let lo=0,hi=-1e9;for(let t=0;t<1;t+=0.0005){const s=G.rgSea(t);lo=Math.min(lo,s);hi=Math.max(hi,s);}
 ok(G.rgSea(0)===0&&lo>=-120.001&&lo<-119&&hi<=0,`the sea: 0 now, ${lo.toFixed(1)} at the lowstands of the last 1 Myr, never over 0`);
 console.log('region: the default province');
-const t0=Date.now(),R=G.regionModel(),ms=Date.now()-t0,K=R.K,M=R.M,home=M.find(m=>m.id==='home'),giant=M.find(m=>m.id==='giant');
-const o={x:0,z:0};R.track(K.ageOurs,o);const dO=Math.hypot(o.x-home.x,o.z-home.z);R.track(R.tg,o);const dG=Math.hypot(o.x-giant.x,o.z-giant.z);
-ok(dO<1&&dG<1,`the track passes through ours at ${K.ageOurs} Ma (${dO.toFixed(3)} m) and the giant at ${R.tg.toFixed(2)} Ma (${dG.toFixed(3)} m)`);
-ok(Math.abs(R.tg-1.31)<0.03,`the giant's age from the speed: ${R.tg.toFixed(3)} Ma (1.06 cm/yr over 17.9 km from 3 Ma)`);
-const P0=G.REGION_PINS;ok(Math.abs(home.zv-P0[0].sum)<2&&Math.abs(giant.zv-P0[1].sum)<2,`the pins' summits today: ours ${home.zv.toFixed(1)} (${P0[0].sum}), the giant ${giant.zv.toFixed(1)} (${P0[1].sum}), in ${R.iter} rounds`);
-const ref=R.floorAt(R.ref.x,R.ref.z);ok(Math.abs(ref-K.floor)<2,`the floor beside ours ${ref.toFixed(1)} (${K.floor})`);
-ok(home.state==='rim'&&giant.state==='high',`ours is ${G.RG_STATE[home.state]}, the giant ${G.RG_STATE[giant.state]}`);
-ok(home.alive&&giant.reef&&!home.fed&&!giant.fed,'both pins carry a living reef and neither is fed');
+const t0=Date.now(),R=G.regionModel(),ms=Date.now()-t0,K=R.K,M=R.M,A=G.RG_ANCHOR;
+const o={x:0,z:0};R.track(K.ageOurs,o);const dO=Math.hypot(o.x-A[0].x,o.z-A[0].z);R.track(R.tg,o);const dG=Math.hypot(o.x-A[1].x,o.z-A[1].z);
+ok(dO<1&&dG<1,`the track passes under its first anchor at ${K.ageOurs} Ma (${dO.toFixed(3)} m) and its second at ${R.tg.toFixed(2)} Ma (${dG.toFixed(3)} m)`);
+ok(Math.abs(R.tg-1.31)<0.03,`the second anchor's age from the speed: ${R.tg.toFixed(3)} Ma (1.06 cm/yr over 17.9 km from 3 Ma)`);
+ok(R.top===K.top&&R.iter===0,`the plateau at K.top (${R.top}) and nothing held to a summit (v11.280: no pins, no tune) — ${R.iter} rounds`);
+// v11.280 (TETHYS.md): nothing pinned. The pinned model's east to the metre: its states and summits as v11.279 had them (the plateau at that solve's level)
+{const E={m88:['atoll',-505],m117:['atoll',-307],m109:['high',470],m93:['atoll',-827],m91:['bank',-205],m60:['bank',-393],m31:['bank',-707]},bad=Object.keys(E).filter(id=>{const m=M.find(q=>q.id===id);return !m||m.state!==E[id][0]||Math.abs(m.zv-E[id][1])>8;});
+  ok(bad.length===0,`the east as the pinned model had it: ${Object.keys(E).map(id=>{const m=M.find(q=>q.id===id);return id+' '+(m?m.state+' '+m.zv.toFixed(0):'gone');}).join(', ')}${bad.length?' — moved: '+bad.join(', '):''}`);}
 const num=['x','z','age','V','H','R','Ts','zv','peak','E','rt','top','rtop','shore','land','fl'];let bad=0;
 for(const m of M){for(const k of num)if(!Number.isFinite(m[k]))bad++;if(!G.RG_STATE[m.state])bad++;}
 ok(bad===0,`${M.length} members: every number finite, every state a named one`);
 const R2=G.regionModel(),same=JSON.stringify(R2.M.map(m=>[m.x,m.z,m.age,m.V,m.zv,m.rt,m.state]))===JSON.stringify(M.map(m=>[m.x,m.z,m.age,m.V,m.zv,m.rt,m.state]));
 ok(same,'the same knobs, the same province to the bit');
 const R3=G.regionModel({seed:K.seed+1});ok(R3.M.length!==M.length||R3.M[2].x!==M[2].x,'another seed, another province');
-{const R4=G.regionModel({strike:null}),pins=M.filter(m=>m.pin>=0||m.tuned); // v11.244 (K.strike; the person: "pick one and kill it"): seed 32's m122 struck by hand, the pins refitted
-  ok(!M.some(m=>m.id==='m122')&&R4.M.some(m=>m.id==='m122')&&!G.ISLANDS.some(r=>r.id==='m122')&&R4.M.length===M.length+1&&pins.every(m=>Math.abs(m.zv-m.target)<1),
-    `struck by hand: m122 in no member or record (${R4.M.length} members without the strike, ${M.length} with); the pins refitted to their summits (${pins.map(m=>m.id+' '+m.zv.toFixed(1)).join(', ')})`);}
-const VT=M.filter(m=>m.pin<0).flatMap(m=>m.vents||[m]),ages=VT.map(m=>m.age);ok( // v11.134: the births are the volcanoes' vents
+{const R4=G.regionModel({strike:null}); // v11.244 (K.strike; the person: "pick one and kill it"): seed 32's m122 struck by hand
+  ok(!M.some(m=>m.id==='m122')&&R4.M.some(m=>m.id==='m122')&&!G.ISLANDS.some(r=>r.id==='m122')&&R4.M.length===M.length+1,
+    `struck by hand: m122 in no member or record (${R4.M.length} members without the strike, ${M.length} with)`);}
+const VT=M.flatMap(m=>m.vents||[m]),ages=VT.map(m=>m.age);ok( // v11.134: the births are the volcanoes' vents
 Math.min(...ages)>=0&&Math.max(...ages)<=K.span+0.01,`births between now and ${K.span} Ma`);
 const atA=VT.filter(m=>m.age<0.6),atB=VT.filter(m=>m.age>K.span-3);let dA=0,dB=0;R.track(0,o);for(const m of atA)dA+=Math.hypot(m.x-o.x,m.z-o.z)/atA.length;R.track(K.span,o);for(const m of atB)dB+=Math.hypot(m.x-o.x,m.z-o.z)/atB.length;
 ok(atA.length>0&&atB.length>0&&dA<2*K.foot*1000&&dB<2*K.foot*1000,`the young births sit by the plume now (${(dA/1000).toFixed(0)} km) and the oldest by the head (${(dB/1000).toFixed(0)} km)`);
@@ -68,7 +68,7 @@ let west=false;if(mo)for(let k=0;k<CB.nx*CB.nz;k++)if(CB.lab[k]===mo.id&&CB.x0+(
 // v11.121: the province's shape moved the moat (to v11.120 the floor east of ours lay in 603 km² behind −999 joined to the basin west); what holds is that it is oxic
 ok(!mo||!mo.anox&&mo.D<0.5,`the floor east of ours is ${mo?(mo.silled?'in a silled basin — ':'in a hollow — ')+mo.area.toFixed(0)+' km² behind '+mo.sill.toFixed(1)+(west?', the moat joined to the basin west':'')+' — and oxic: its food over its oxygen '+mo.D.toFixed(2)+' (nut '+mo.nut.toFixed(2)+')':'open to the ocean, oxic'}`);
 ok(silled.every(b=>!b.anox)&&CB.ch.every(c=>c===null),`no basin in the world is anoxic (the nearest ${Math.max(...silled.map(b=>b.D)).toFixed(2)}): no chemocline anywhere`);
-const spots=[[0,0,'ours'],[6000,0,'the floor east'],[-15400,9200,'the giant'],[-400,-11100,'the drowned atoll north'],[20000,20000,'a far corner'],[-27900,-5100,'the basin west']];
+const spots=[[0,0,'the origin (m168)'],[6000,0,'the floor east'],[-15400,9200,'the giant\'s old place'],[-400,-11100,'the drowned atoll north'],[20000,20000,'a far corner'],[-27900,-5100,'the basin west']];
 ok(spots.every(([x,z])=>G.chemoAt(x,z)===null),'no chemocline over '+spots.map(p=>p[2]).join(', '));
 ok(!G.underChemo(6000,-1000,0),'the floor east of ours at -1000 is not under a chemocline');
 // the profile: 1 in the light, the core's minimum, back to half at the floor; the core lower where the food rains
@@ -79,21 +79,20 @@ const near=G.oxyAt(3000,-650,0),far=G.oxyAt(15000,-650,-15000);
 ok(near<far,`the core lower under the island's fed water (${near.toFixed(2)} 3 km out) than in the open basin (${far.toFixed(2)})`);
 // the reefs' carbonate cap (v11.107, DEEP §3; world.js CARB): an atoll's or a bank's slope below its terraces is spurs and chutes down to
 // CARB.base — the crests hard and proud of the smoothed slope, the chutes mud and hollow; ours, the giant and the seamounts have none
-{const reefs=G.ISLANDS.filter(R=>R.carb),f9c=new Float32Array(9);let n=0,crest=0,chute=0,deep=0;
+{const reefs=G.ISLANDS.filter(R=>R.carb),f9c=new Float32Array(9);let n=0,crest=0,chute=0;
   for(const R of reefs)for(let a=0;a<64;a++){const t=a/64*Math.PI*2;for(let d=R.rimR+1400;d<R.rimR+9000;d+=37){const x=R.x+Math.cos(t)*d,z=R.z+Math.sin(t)*d,s=G.sample(x,z,f9c);
     if(s.h>-500)continue;if(s.h<-800)break;if(G.RG_SAD()&&G.rgSad(x,z)>s.h-200)continue;n++; /* v11.143: the reef's own slope, not the saddles' base over it */if(f9c[G.FI.sub]>=0.55&&f9c[G.FI.rel]>=0.6)crest++;if(f9c[G.FI.sub]<=0.3&&f9c[G.FI.rel]<0.5)chute++;}}
-  for(let x=-1200;x<=1200;x+=400)for(let z=-1200;z<=1200;z+=400){const s=G.sample(x+(x<0?-5200:5200),z,f9c);if(s.h<-260&&f9c[G.FI.sub]>=0.55)deep++;}
   ok(reefs.length>=5&&reefs.every( // v11.134: 9 since the composites (30+ to v11.133)
-R=>R.state==='atoll'||R.state==='bank'||R.state==='drowned')&&!G.ISLANDS[0].carb&&!G.ISLANDS[1].carb&&!G.ISLANDS.some(R=>R.carb&&R.bare!==undefined),`${reefs.length} reef records carry the cap (atolls, banks, drowned banks); ours, the giant and the seamounts none`);
+R=>R.state==='atoll'||R.state==='bank'||R.state==='drowned')&&!G.ISLANDS.some(R=>R.carb&&R.bare!==undefined),`${reefs.length} reef records carry the cap (atolls, banks, drowned banks); the high islands and the seamounts none`);
   ok(n>2000&&crest>0.15*n&&chute>0.2*n,`their slopes at 500–800 m (${n} samples): ${(100*crest/n).toFixed(0)}% hard convex spur, ${(100*chute/n).toFixed(0)}% soft chute`);
-  ok(deep===0,'ours\' own deep flanks 5 km out are mud, as before ('+deep+' hard samples)');}
+}  // (ours' own deep flanks 5 km out were checked mud here to v11.279: they went with ours)
 // the floor's supply (v11.97, DEEP §2): the islands' aprons by their land, the open floor beyond them
-const hR=G.ISLANDS[0],gi=G.ISLANDS[1],aFoot=G.apronR(hR,6000),aOurs=G.apronR(hR,8500),aGiant=G.apronR(gi,14000),aw=G.ISLANDS.find(r=>r.id==='m153');
-ok(aFoot===1&&aOurs<0.4,`ours' apron: ${aFoot.toFixed(2)} at its foot (6 km), ${aOurs.toFixed(2)} at 8.5 km (a rim with almost no land sheds little)`);
-ok(aGiant>0.7,`the giant's apron 14 km from its centre, past its foot: ${aGiant.toFixed(2)} (7 km of rainy land supply it)`);
-ok(aw&&G.apronR(aw,aw.fade[1]+11000)>0&&G.apronR(aw,aw.fade[1]+11200)===0,'the awesome shield\'s run-out stops 11.1 km past its foot, as the giant\'s does: more land, a thicker apron, not a longer one');
+{const hi=G.ISLANDS.filter(R=>R.land&&R.fade).sort((p,q)=>q.land.r-p.land.r),big=hi[0],bare=G.ISLANDS.find(R=>!R.land&&R.fade),fb=bare?bare.fade[1]:0,fg=big?big.fade[1]:0; // v11.280: ours and the giant's own checks to v11.279, generic now
+  ok(bare&&G.apronR(bare,fb)===1&&G.apronR(bare,fb+2500)<0.4,`a record with no land (${bare&&bare.id}): its apron ${bare?G.apronR(bare,fb).toFixed(2):'-'} at its foot, ${bare?G.apronR(bare,fb+2500).toFixed(2):'-'} 2.5 km past it (no land sheds little)`);
+  ok(big&&G.apronR(big,fg+3000)>0.7,`the most land (${big&&big.id}, ${big?(big.land.r/1000).toFixed(1):'-'} km): its apron ${big?G.apronR(big,fg+3000).toFixed(2):'-'} 3 km past its foot`);
+  ok(big&&G.apronR(big,fg+11000)>0&&G.apronR(big,fg+11200)===0,'and its run-out stops 11.1 km past its foot: more land, a thicker apron, not a longer one');}
 {let deep=0,ap=0,none=0;for(let x=-G.HALF+250;x<G.HALF;x+=500)for(let z=-G.HALF+250;z<G.HALF;z+=500){if(G.sample(x,z).h>-700)continue;deep++;const a=G.apronAt(x,z);if(a>0.5)ap++;else if(a===0)none++;}
-  ok(ap>deep/4&&none>0,`the square's floor under -700 (v11.134: a quarter or more; half to v11.133, its many cones): ${(100*ap/deep).toFixed(0)}% apron (the archipelago's debris), ${(100*none/deep).toFixed(0)}% open floor beyond every apron`);}
+  ok(ap>deep/10&&none>0,`the square's floor under -700 (v11.280: a tenth or more, m168 one composite where ours, the giant and the awesome shield stood three; a quarter or more to v11.279, half to v11.133, its many cones): ${(100*ap/deep).toFixed(0)}% apron (the archipelago's debris), ${(100*none/deep).toFixed(0)}% open floor beyond every apron`);}
 // the records (v11.102, GLOBE §8 step 5): every member whose ground reaches the world, the buried struck, ours and the giant unchanged inside their cores
 const RB=G.RG_BUILT;ok(RB.recs.length>=10&&RB.recs.every(r=>Number.isFinite(r.reach)&&r.hi&&r.hi.length>0&&r.an),`${RB.recs.length} of the model's members are records (${RB.recs.map(r=>r.id+' '+r.state).join(', ')}), each with its bound and its angular tables`);
 {const inB=(r,w)=>typeof w==='number'?Math.max(Math.abs(r.x),Math.abs(r.z))-r.reach<w:r.x+r.reach>w[0]&&r.x-r.reach<w[1]&&r.z+r.reach>w[2]&&r.z-r.reach<w[3],o=RB.recs.slice(0,RB.n0),w=RB.recs.slice(RB.n0,RB.n1),v=RB.recs.slice(RB.n1); // v11.106: the old square's first, as v11.102 built them, then the ±70.5 km world's; v11.115 then the province's
@@ -101,7 +100,7 @@ const RB=G.RG_BUILT;ok(RB.recs.length>=10&&RB.recs.every(r=>Number.isFinite(r.re
   ok(RB.n0>=1&&RB.n1>RB.n0&&o.every(r=>inB(r,G.HALF+2000))&&w.every(r=>inB(r,b7)&&!inB(r,G.HALF+2000)),`the first ${RB.n0} reach the old square (v11.102's, in its order; two with m122 to v11.243), the ${w.length} after them v11.106's ±70.5 km alone: ${w.map(r=>r.id+' '+r.state).join(', ')}`);
   ok(v.length>=5&&v.every(r=>inB(r,[G.WX0-2000,G.WX1+2000,G.WZ0-2000,G.WZ1+2000])&&!inB(r,b7)),`the ${v.length} after them the province alone (x ${(G.WX0/1000).toFixed(1)}…${(G.WX1/1000).toFixed(1)}, z ${(G.WZ0/1000).toFixed(1)}…${(G.WZ1/1000).toFixed(1)} km): ${v.map(r=>r.id+' '+r.state).join(', ')}`);
 }
-ok(RB.struck.every(q=>RB.recs.some(r=>r.id===q.by)||q.by==='home'||q.by==='giant'||q.by==='platform'),`${RB.struck.length} struck as inside another's ground: `+RB.struck.map(q=>q.id+' in '+q.by).join(', '));
+ok(RB.struck.every(q=>RB.recs.some(r=>r.id===q.by)||q.by==='platform'),`${RB.struck.length} struck as inside another's ground: `+RB.struck.map(q=>q.id+' in '+q.by).join(', '));
 {let bad=0,n=0;for(const R of RB.recs){const rq=Math.max(R.reach,R.rdgR||0)*R.sc;for(let r=0;r<rq;r+=97)for(let k=0;k<12;k++){const a=k/12*Math.PI*2+r*0.01,x=R.x+Math.cos(a)*r,z=R.z+Math.sin(a)*r,I={};
     // v11.138: as sample() reads it — the record's own radius (recLoc), its table within its reach and its ridges' bound at the point (rdgBound);
     // past its reach it counts by its ridges alone (its own flank there was never sample()'s, v11.102), so there what a ridge raises is under their
@@ -115,14 +114,14 @@ ok(RB.struck.every(q=>RB.recs.some(r=>r.id===q.by)||q.by==='home'||q.by==='giant
 // test/earth.js's grids); ours fell to the floor between (−800 to −1,550)
 {const S=G.RG_SAD(),K=G.RG_SAD_K;let mx=-1e9;for(const v of S.B)if(v>mx)mx=v;const by=[[5000,10000,-450,-100],[10000,20000,-650,-150],[20000,40000,-950,-250]],rows=[];let ok1=true,low=0;
   for(const p of S.pairs){const h=G.sample(p.x,p.z).h;if(h<p.pass-300)low++;}
-  for(const [g0,g1,lo,hi] of by){const ps=S.pairs.filter(p=>p.gap>=g0&&p.gap<g1).map(p=>G.sample(p.x,p.z).h).sort((a,b)=>a-b);if(!ps.length)continue;const m=ps[ps.length>>1];rows.push(`${g0/1000}–${g1/1000} km ${m.toFixed(0)} (${ps.length})`);if(m<lo||m>hi)ok1=false;}
-  ok(S.pairs.length>=8&&mx<=-K.sh-K.b0&&low===0&&ok1&&rows.length>=2,`the saddles (v11.143): ${S.pairs.length} pairs of neighbours joined, built in ${S.ms} ms; the passes where they come nearest, by gap: ${rows.join(', ')} (Earth's medians in range); none more than 300 m under its pass (${low}); the base never above ${-K.sh-K.b0} m (its highest ${mx.toFixed(0)})`);}
+  for(const [g0,g1,lo,hi] of by){const ps=S.pairs.filter(p=>p.gap>=g0&&p.gap<g1).map(p=>G.sample(p.x,p.z).h).sort((a,b)=>a-b);if(!ps.length)continue;const m=ps[ps.length>>1];rows.push(`${g0/1000}–${g1/1000} km ${m.toFixed(0)} (${ps.length})`);if(ps.length>=3&&(m<lo||m>hi))ok1=false;} // v11.280: a median of one pair is no median (m168 and a vent on its flank, 5–10 km, at −64)
+  ok(S.pairs.length>=8&&mx<=-K.sh-K.b0&&low===0&&ok1&&rows.length>=2,`the saddles (v11.143): ${S.pairs.length} pairs of neighbours joined, built in ${S.ms} ms; the passes where they come nearest, by gap: ${rows.join(', ')} (Earth's medians in range where a band has three pairs or more); none more than 300 m under its pass (${low}); the base never above ${-K.sh-K.b0} m (its highest ${mx.toFixed(0)})`);}
 // v11.144 (analysis_archipelago §11.6; the person: "Then the floor texture"): the floor's grain. Earth's deep floor carries 20–113 m (std) of relief
 // at 2–8 km and 0–44 seamounts 200 m proud per 10,000 km²; ours had 24 m and none. The abyssal hills' spread, the seamounts (none in the light),
 // the old fracture zones on the model's own lines, and the grain never under the floor's margin sample() skips records by (fl − hill − 2.5 knees)
 {const Gr=G.RG_GR(),o={};let n=0,s1=0,s2=0,mn=1e9;for(let q=0;q<20000;q++){const x=G.WX0+(G.WX1-G.WX0)*((q*0.618034)%1),z=G.WZ0+(G.WZ1-G.WZ0)*((q*0.414214)%1),g=G.rgGrain(x,z,o);n++;s1+=o.hill;s2+=o.hill*o.hill;if(g<mn)mn=g;}
-  const sd=Math.sqrt(s2/n-(s1/n)*(s1/n)),top=Math.max(...Gr.sm.map(q=>q.H+G.rgFloor(q.x,q.z))),home=G.ISLANDS.find(R=>R.id==='home'),near=Math.min(...Gr.sm.map(q=>Math.hypot(q.x-home.x,q.z-home.z)));
-  ok(sd>30&&sd<120&&Gr.sm.length>=150&&top<=-250+1e-6&&near>=G.RG_GR_K.sm.excl&&Gr.lines.size>=5&&mn>-(G.BASIN.hill+2.5*G.BASIN.knee),`the floor's grain (v11.144): the abyssal hills ${sd.toFixed(0)} m (std); ${Gr.sm.length} seamounts, the highest top ${top.toFixed(0)} m (none in the light), the nearest ${(near/1000).toFixed(1)} km from ours; ${Gr.lines.size} old fracture zones; the grain never under ${mn.toFixed(0)} m (the floor's margin −${G.BASIN.hill+2.5*G.BASIN.knee})`);}
+  const sd=Math.sqrt(s2/n-(s1/n)*(s1/n)),top=Math.max(...Gr.sm.map(q=>q.H+G.rgFloor(q.x,q.z)));
+  ok(sd>30&&sd<120&&Gr.sm.length>=150&&top<=-250+1e-6&&Gr.lines.size>=5&&mn>-(G.BASIN.hill+2.5*G.BASIN.knee),`the floor's grain (v11.144): the abyssal hills ${sd.toFixed(0)} m (std); ${Gr.sm.length} seamounts, the highest top ${top.toFixed(0)} m (none in the light); ${Gr.lines.size} old fracture zones; the grain never under ${mn.toFixed(0)} m (the floor's margin −${G.BASIN.hill+2.5*G.BASIN.knee})`);}
 // v11.145 (analysis_archipelago §11.7; the third blind sheet, 3 of 3 found by "the uniformity"): the shallows spread over depth as Earth's banks'.
 // Saya de Malha's water 0–150 m deep: 4, 24, 11, 16, 15, 15, 12, 3% by 20 m band; the platform's was 59% in one (60–80 m, the drowned flat)
 {const P=G.RG_PL(),b=new Array(8).fill(0);let n=0;for(let x=Math.max(P.bb[0],G.WX0);x<Math.min(P.bb[1],G.WX1);x+=1000)for(let z=Math.max(P.bb[2],G.WZ0);z<Math.min(P.bb[3],G.WZ1);z+=1000){const h=G.sample(x,z).h;if(h<0&&h>-150){n++;b[Math.min(7,Math.floor(-h/20))]++;}}
@@ -143,25 +142,24 @@ ok(RB.struck.every(q=>RB.recs.some(r=>r.id===q.by)||q.by==='home'||q.by==='giant
 // wave shadow, what stands up into the current a wake (world.js SHELTER, shelterBuild); the pins take none (their fields were set by hand); the
 // land is untouched (its rain and its sea cliffs read the record's own aspect, the shelter only the water's fields)
 {const I=id=>G.ISLANDS.find(R=>R.id===id),sh=(id,k,a)=>{const R=I(id);return R&&R.sh?G.shT(R.sh,k,a):0;},WA=Math.atan2(-Math.sin(3.49),-Math.cos(3.49)),CA=5.44;
-  ok(!G.ISLANDS[0].sh&&!G.ISLANDS[1].sh,'ours and the giant take no shelter (the pins: their fields are as v11.116\'s)');
   // v11.134: re-chosen among the composites (to v11.133 m133's windward face 0.4+, m146's fed face 0.3+, m131's open; v11.121 before that m138, m141, m148)
-  const c154=sh('m154',1,CA),w91=sh('m91',0,WA),o117=sh('m117',1,CA),n=G.ISLANDS.filter(R=>R.sh&&[...R.sh].some(v=>v>0.3)).length;
-  ok(c154>0.3&&w91>0.2&&o117<0.1,`the young shield 48 km west's fed face in a wake (m154, ${c154.toFixed(2)}), the bank m91's windward face in a wave shadow (${w91.toFixed(2)}), the atoll m117's fed face open (${o117.toFixed(2)}; v11.135: m88 to v11.134, 0.11 with the lobes); ${n} of ${G.ISLANDS.length} records sheltered over 0.3 somewhere`);
-  const pts=[];for(let k=0;k<4000;k++){const R=G.ISLANDS[2+k%(G.ISLANDS.length-2)],a=k*2.399,r=(R.land?R.land.r*1.2:R.rimR!==undefined?R.rimR+800:1500)*R.sc*((k%7)/7+0.2);pts.push([R.x+Math.cos(a)*r,R.z+Math.sin(a)*r]);}
+  const c165=sh('m165',1,CA),w91=sh('m91',0,WA),o117=sh('m117',1,CA),n=G.ISLANDS.filter(R=>R.sh&&[...R.sh].some(v=>v>0.3)).length;
+  ok(c165>0.2&&w91>0.2&&o117<0.1,`the young shield 55 km west's fed face in a wake (m165, ${c165.toFixed(2)}; m154's 0.3+ to v11.279, gone into m168), the bank m91's windward face in a wave shadow (${w91.toFixed(2)}), the atoll m117's fed face open (${o117.toFixed(2)}; v11.135: m88 to v11.134, 0.11 with the lobes); ${n} of ${G.ISLANDS.length} records sheltered over 0.3 somewhere`);
+  const pts=[];for(let k=0;k<4000;k++){const R=G.ISLANDS[k%G.ISLANDS.length],a=k*2.399,r=(R.land?R.land.r*1.2:R.rimR!==undefined?R.rimR+800:1500)*R.sc*((k%7)/7+0.2);pts.push([R.x+Math.cos(a)*r,R.z+Math.sin(a)*r]);}
   const h1=pts.map(p=>G.sample(p[0],p[1]).h),keep=G.ISLANDS.map(R=>R.sh);for(const R of G.ISLANDS)R.sh=null;const h0=pts.map(p=>G.sample(p[0],p[1]).h);G.ISLANDS.forEach((R,i)=>{R.sh=keep[i];});
   ok(h1.every((h,i)=>h===h0[i]),'the ground with the shelter and without it the same to the bit at 4,000 places over every record (the water\'s fields alone take it)');}
 // v11.121 (analysis_archipelago §1.2, §2.5, §6; the person, 12 Nov 2026): the edifice that holds its volume (7° above the sea it was born
 // under, 12° below: rgShape2), the awesome shield held at its 2,533 m (K.tune), and a high island's living reef ring built as a barrier reef
-{const aw=M.find(m=>m.id==='m153'),reefs=M.filter(m=>m.reef&&m.ring>800),out=reefs.filter(m=>m.ring>m.R+1);
-  ok(aw&&aw.tuned&&Math.abs(aw.zv-2533)<3&&aw.state==='shield',`the awesome shield held at ${aw?aw.zv.toFixed(0):'-'} m (2,533), ${aw?(aw.V/1e9).toFixed(0):'-'} km³ to stand there on Earth's slopes (2,558 to v11.120 as a 12° cone)`);
+{const reefs=M.filter(m=>m.reef&&m.ring>800),out=reefs.filter(m=>m.ring>m.R+1);
+  ok(Object.keys(K.tune||{}).length===0&&!M.some(m=>m.tuned),'no member held by hand (v11.280: the awesome shield, m153, held at 2,533 m to v11.279, went into m168 with its vents)');
   const dry=out.filter(m=>m.b0<=0||R.rlT(m.rl,0)-R.rlT(m.rl,m.age)>1); // born where the plateau's head stood above the sea (24–30 Ma): its shore is the plateau's, the platform's (analysis_archipelago §2.3, the next step); v11.126: or lifted after its birth by a centre growing under it
   ok(out.length===dry.length,`every reef ring of a member born under the sea within its own volcano's foot: ${out.length-dry.length} of ${reefs.length-dry.length} outside (56 of 95 to v11.120: the land a 7° cone drawn over a 12° one); ${dry.length} born on the dry plateau or lifted by a centre after its birth (v11.126), whose shore was the plateau's`);
-  const B=G.ISLANDS.filter(R=>R.barrier),gi=G.ISLANDS.find(R=>R.id==='giant'),I={};let low=0,lag=0,n=0,fea=0;
+  const B=G.ISLANDS.filter(R=>R.barrier),I={};let low=0,lag=0,n=0,fea=0;
   // v11.129: half-way out in the record's own frame (an oval's); v11.151 to the ring where it stands on that side (rgRingAt: the lee's step back), the
   // floor as deep as its basins and the masters' channels under it (RG_VLY md, ic)
   for(const R of B)for(let k=0;k<48;k++){const a=k/48*Math.PI*2,P0=G.rgAt(R,R.barrier.r,a,{}),rb=G.rgRingAt(R,Math.atan2(P0.z-R.z,P0.x-R.x)),rr=(R.land.r+rb)/2,P=G.rgAt(R,rr,a,{}),x=P.x,z=P.z,dl=R.vly?R.vly.md+R.vly.ic:0;G.islandH(R,x,z,I);const ch=R.vly?G._vy().m:0;n++;if(I.h>R.barrier.lag-dl-6&&I.h<R.barrier.top-10)lag++;if(I.h>R.barrier.lag-dl-170&&I.h<R.barrier.top+1)fea++;
     const Q=Object.assign({},R,{barrier:undefined}),J={};G.islandH(Q,x,z,J);if(I.h<J.h-1e-9&&!(ch>0))low++;} /* v11.151: but where a master valley's channel crosses the lagoon (its floor cut under the lagoon's, deeper than the island's own channel without a barrier) */
-  ok(B.length>=2&&gi&&gi.barrier&&lag>0.75*n&&low===0,`${B.length} high islands with a barrier reef (three with m122 to v11.243; ${B.map(R=>R.id+' '+R.barrier.r+' m at '+R.barrier.top).join(', ')}): the lagoon at its floor half-way out at ${lag} of ${n} places (v11.123: a patch reef or a blue hole at the rest — ${fea} of ${n} within them), the cap never lowers the island's ground (${low}); the giant's at ${gi&&gi.barrier?gi.barrier.top:'-'} m, sinking in the awesome shield's moat`);}
+  ok(B.length>=1&&lag>0.75*n&&low===0,`${B.length} high islands with a barrier reef (three with m122 to v11.243; ${B.map(R=>R.id+' '+R.barrier.r+' m at '+R.barrier.top).join(', ')}): the lagoon at its floor half-way out at ${lag} of ${n} places (v11.123: a patch reef or a blue hole at the rest — ${fea} of ${n} within them), the cap never lowers the island's ground (${low})`);}
 // v11.151 (analysis_archipelago §10.8; the person, 15 Nov 2026: "go ahead with the coast by its valleys"): the sixth blind sheet's tells — the halo, an
 // even band echoing every high island's coast, and the land's spokes. The valleys: none at the summit (their heads part-way down), each high island's
 // coast in and out by its drowned valleys (the coast's radius along 192 rays of its own frame, from its summit out to its first water), a barrier's
@@ -183,7 +181,7 @@ ok(RB.struck.every(q=>RB.recs.some(r=>r.id===q.by)||q.by==='home'||q.by==='giant
 // v11.121: sample() a function of its point alone — to v11.120 a record past the loop's break kept the previous sample's mark and its influence
 // was dropped or kept by whatever had been sampled before (found by test/maps.js on m147's new atoll: flow 0.334 against 0.332 at one texel)
 {let diff=0,n=0;const key=p=>{const q=G.sample(p[0],p[1]);return [q.h,...q.f].join(',');};
-  for(let k=0;k<400;k++){const R=G.ISLANDS[2+k%(G.ISLANDS.length-2)],a=k*2.399,r=(R.reach||3000)*0.7*((k%5)/5+0.1),p=[R.x+Math.cos(a)*r,R.z+Math.sin(a)*r];
+  for(let k=0;k<400;k++){const R=G.ISLANDS[k%G.ISLANDS.length],a=k*2.399,r=(R.reach||3000)*0.7*((k%5)/5+0.1),p=[R.x+Math.cos(a)*r,R.z+Math.sin(a)*r];
     G.sample(R.x,R.z);const k1=key(p);G.sample(p[0]+150000,p[1]);const k2=key(p);G.sample(p[0]+40,p[1]-30);const k3=key(p);n++;if(k1!==k2||k2!==k3)diff++;}
   ok(diff===0,`sample() the same at a place whatever was sampled before it: ${diff} of ${n} places over the records differ`);}
 // v11.122 (analysis_archipelago §2.3, §6 step 2; the person, 12 Nov 2026): the plateau's platform — the members' reef rule run on the plateau's
@@ -202,7 +200,7 @@ ok(RB.struck.every(q=>RB.recs.some(r=>r.id===q.by)||q.by==='home'||q.by==='giant
   ok(bur.length>=1&&landB.length===0,`${bur.length} members buried in it (v11.134: 2, the composites; 30+ to v11.133) (their reefs its own now), none with land`);}
 // v11.123 (analysis_archipelago §1.4, §3.1, §3.4–3.6; the person, 12 Nov 2026: "go ahead with step 3"): one margin per reef, the lagoon by its size,
 // its patch reefs and blue holes, the reef's walls and its one bench
-{const L=G.ISLANDS.filter(R=>R.id!=='home'&&(R.rimR!==undefined||R.barrier)),ring=R=>R.rimR!==undefined?R.rimR:R.barrier.r,top=R=>R.rimR!==undefined?R.rimH:R.barrier.top;
+{const L=G.ISLANDS.filter(R=>R.rimR!==undefined||R.barrier),ring=R=>R.rimR!==undefined?R.rimR:R.barrier.r,top=R=>R.rimR!==undefined?R.rimH:R.barrier.top;
   // v11.126: the living rims (a drowned member's, on the drowned carbonate, lies under its flat)
   let arcs=0,sunk=0;const I={};for(const R of L){if(!R.rimM||top(R)<-20)continue;for(let k=0;k<96;k++){const a=k/96*Math.PI*2,x=R.x+Math.cos(a)*ring(R),z=R.z+Math.sin(a)*ring(R);G.islandH(R,x,z,I);
     if(G.rgAng(R.rimM,a)<0.05){arcs++;if(G.sample(x,z).h<top(R)-8)sunk++;}}}
@@ -251,29 +249,29 @@ ok(RB.struck.every(q=>RB.recs.some(r=>r.id===q.by)||q.by==='home'||q.by==='giant
   ok(nr>=8&&iw>0.4&&il<0.15&&med(S.w.c)>-1&&med(S.l.c)<med(S.w.c)-5,`the rims by their side on ${nr} living atolls and barriers: windward the crest at ${med(S.w.c).toFixed(1)} m (median), islets on ${(100*iw).toFixed(0)}% of rays; leeward ${med(S.l.c).toFixed(1)}, islets on ${(100*il).toFixed(0)}% (about a third each side to v11.127)`);}
 // v11.129 (analysis_archipelago §3.3; the person, 13 Nov 2026: "let's do 1"): the volcanoes born on an old fracture zone as ovals along it — area kept, the
 // rim where the record's own frame puts it, the pins and the tuned shield round
-{const ov=G.ISLANDS.filter(R=>R.asq),fa=K.fracA,o={},home=G.ISLANDS.find(R=>R.id==='home'),gi=G.ISLANDS.find(R=>R.id==='giant'),aw=G.ISLANDS.find(R=>R.id==='m153');
+{const ov=G.ISLANDS.filter(R=>R.asq),fa=K.fracA,o={};
   // v11.134: a composite is long along its own vents' spread (rot, asp from the model, the awesome shield too); a single volcano on a zone as v11.129's
   const comp=ov.filter(R=>{const m=M.find(q=>q.id===R.id);return m&&m.asp>1.05;}),axis=ov.every(R=>{const m=M.find(q=>q.id===R.id);const s0=R.sc/(R.lmax||1); /* v11.135: sc carries the farthest lobe */if(m&&m.asp>1.05)return Math.abs(R.rot-m.rot)<1e-9&&Math.abs(R.asq-m.asp)<1e-9&&Math.abs(s0*s0-R.asq)<1e-9&&m.nv>1;
     let d=Math.abs(((R.rot-fa)%Math.PI+Math.PI*1.5)%Math.PI-Math.PI/2);return d<=0.2+1e-9&&R.asq>=1.3&&R.asq<=2.4&&Math.abs(s0*s0-R.asq)<1e-9;});
   let land=0,landR=0,landB=0;const isl=ov.filter(R=>R.land).slice(0,3);for(const R0 of isl){const R=Object.assign({},R0,{bite:undefined}) /* v11.154: the oval's area without its bites (a landslide takes land; the bites' own test below) */,L=R.land.r*R.sc,st=40;let n=0,nb=0;for(let x=R.x-L-200;x<=R.x+L+200;x+=st)for(let z=R.z-L-200;z<=R.z+L+200;z+=st){G.islandH(R,x,z,o);if(o.h>0)n++;G.islandH(R0,x,z,o);if(o.h>0)nb++;}land+=n*st*st;landB+=nb*st*st;
     const Q=Object.assign({},R,{rot:0,sc:1,asq:undefined,lobe:undefined}); /* v11.135: the round one unlobed too */let m=0;for(let x=R.x-R.land.r-200;x<=R.x+R.land.r+200;x+=st)for(let z=R.z-R.land.r-200;z<=R.z+R.land.r+200;z+=st){G.islandH(Q,x,z,o);if(o.h>0)m++;}landR+=m*st*st;}
   let rim=0,rn=0;for(const R of ov.filter(R=>R.rimR!==undefined&&R.rimH>-5).slice(0,10))for(let k=0;k<24;k++){rn++;for(let r=0.75*R.rimR;r<=1.25*R.rimR;r+=10){const P=G.rgAt(R,r,k/24*Math.PI*2,{});G.islandH(R,P.x,P.z,o);if(o.rimK>0.5){rim++;break;}}} // the crest on every ray of the record's own frame, within its ±16% warp
-  ok(ov.length>=5&&comp.length>=5&&axis&&!home.asq&&!gi.asq&&aw&&aw.asq&&Math.abs(land/landR-1)<0.06&&rn>0&&rim>0.8*rn,`${ov.length} records oval, ${comp.length} of them composites along their vents (the awesome shield ${aw&&aw.asq?aw.asq.toFixed(2):'round'}), the rest along the fracture zones (aspect 1.3–2.4, the axis within 0.2 rad of ${fa}); ours and the giant round; an oval island's land ${(land/1e6).toFixed(1)} km² against ${(landR/1e6).toFixed(1)} round (${isl.map(R=>R.id).join(', ')}); the rim on ${rim} of ${rn} rays of their own frames on 10 living atolls (within the ±16% warp)`);
+  ok(ov.length>=5&&comp.length>=5&&axis&&Math.abs(land/landR-1)<0.06&&rn>0&&rim>0.8*rn,`${ov.length} records oval, ${comp.length} of them composites along their vents, the rest along the fracture zones (aspect 1.3–2.4, the axis within 0.2 rad of ${fa}); an oval island's land ${(land/1e6).toFixed(1)} km² against ${(landR/1e6).toFixed(1)} round (${isl.map(R=>R.id).join(', ')}); the rim on ${rim} of ${rn} rays of their own frames on 10 living atolls (within the ±16% warp)`);
   // v11.154 (analysis_archipelago §10.12): the margins' bites — on the model's records only, none deeper than RG_BITE.D, and they take land, never give it
-  const bt=G.ISLANDS.filter(R=>R.bite),bmax=Math.max(...bt.map(R=>Math.max(...R.bite))),pins=G.ISLANDS.filter(R=>R.id==='home'||R.id==='giant');
-  ok(bt.length>=10&&pins.every(R=>!R.bite)&&bmax<=G.RG_BITE.D+1e-6&&bmax>0.05&&landB<=land&&landB>0.75*land,`the margins bitten on ${bt.length} records (the pins none), the deepest bite ${(100*bmax).toFixed(0)}% of the radius (at most ${(100*G.RG_BITE.D).toFixed(0)}%); the three oval islands' land ${(landB/1e6).toFixed(1)} km² with their bites, ${(land/1e6).toFixed(1)} without`);}
+  const bt=G.ISLANDS.filter(R=>R.bite),bmax=Math.max(...bt.map(R=>Math.max(...R.bite)));
+  ok(bt.length>=10&&bmax<=G.RG_BITE.D+1e-6&&bmax>0.05&&landB<=land&&landB>0.75*land,`the margins bitten on ${bt.length} records, the deepest bite ${(100*bmax).toFixed(0)}% of the radius (at most ${(100*G.RG_BITE.D).toFixed(0)}%); the three oval islands' land ${(landB/1e6).toFixed(1)} km² with their bites, ${(land/1e6).toFixed(1)} without`);}
 // v11.130 (analysis_archipelago §2.6, §5 #11; the person, 13 Nov 2026: "do 3a"): the fed rule by its time — a member is fed while nothing upstream of it
 // stands in the light (to v11.129 once for all time, by what could ever stand above −300 m by today's floor: a shelter born after it sank still counted)
-{const lit=m=>Math.max(m.zv,m.reef?m.rt:-1e9)>-K.photic,mis=M.filter(m=>m.pin<0&&m.up.length&&m.fed!==!m.up.some(i=>lit(M[i]))),fed=M.filter(m=>m.fed);
-  ok(M.every(m=>m.pin<0||!m.fed)&&mis.length<=2,`fed today (v11.134: none among the composites, each with a member upstream in the light; 26 to v11.133): ${fed.length} members (${Object.entries(fed.reduce((o,m)=>(o[m.state]=(o[m.state]||0)+1,o),{})).map(([k,v])=>v+' '+k).join(', ')}), each with nothing upstream in the light now — ${mis.length} otherwise (the step's lag); the pins never`);}
+{const lit=m=>Math.max(m.zv,m.reef?m.rt:-1e9)>-K.photic,mis=M.filter(m=>m.up.length&&m.fed!==!m.up.some(i=>lit(M[i]))),fed=M.filter(m=>m.fed);
+  ok(mis.length<=2,`fed today (v11.134: none among the composites, each with a member upstream in the light; 26 to v11.133): ${fed.length} members (${Object.entries(fed.reduce((o,m)=>(o[m.state]=(o[m.state]||0)+1,o),{})).map(([k,v])=>v+' '+k).join(', ')}), each with nothing upstream in the light now — ${mis.length} otherwise (the step's lag)`);}
 // v11.131 (analysis_archipelago §2.7, §5 #8; the person, 13 Nov 2026: "do 2"): a member born on an older one's finished shield stands on its surface
 // and rides it down — a satellite cone, or on an island the rejuvenated stage — and never buries its host
 // v11.134: the composites take seed 32's late vents into their volcanoes (m151 is a vent of the awesome shield's now), so none is a satellite here: the
 // rule is tested on the province drawn without composites (K.comp null, v11.133's), and on the records if any
-{const R0=G.regionModel({comp:null,strike:null}),M0=R0.M,sat0=M0.filter(m=>m.host>=0),hosts0=sat0.length>=10&&sat0.every(m=>{const q=M0[m.host];return q.age-m.age>=q.Ts-1e-9&&q.V>m.V&&Math.hypot(q.x-m.x,q.z-m.z)<q.R-0.5*m.R&&m.off>=0;})&&M0.every(m=>m.pin<0||m.host<0);
-  ok(hosts0&&M0.length===159,`without composites (v11.133's ${M0.length} cones) ${sat0.length} satellites, each host older, bigger, finished and under it; with them (seed 32) ${M.filter(m=>m.host>=0).length}`);}
+{const R0=G.regionModel({comp:null,strike:null}),M0=R0.M,sat0=M0.filter(m=>m.host>=0),hosts0=sat0.length>=10&&sat0.every(m=>{const q=M0[m.host];return q.age-m.age>=q.Ts-1e-9&&q.V>m.V&&Math.hypot(q.x-m.x,q.z-m.z)<q.R-0.5*m.R&&m.off>=0;});
+  ok(hosts0&&M0.length===176,`without composites (v11.133's ${M0.length} cones; 159 to v11.279, none born within a pin's ground) ${sat0.length} satellites, each host older, bigger, finished and under it; with them (seed 32) ${M.filter(m=>m.host>=0).length}`);}
 {const sat=M.filter(m=>m.host>=0),RB=G.RG_BUILT,land=G.ISLANDS.filter(R=>R.sat&&R.land&&R.land.b>0);
-  const hosts=sat.every(m=>{const q=M[m.host];return q.age-m.age>=q.Ts-1e-9&&q.V>m.V&&Math.hypot(q.x-m.x,q.z-m.z)<q.R-0.5*m.R;})&&M.every(m=>m.pin<0||m.host<0);
+  const hosts=sat.every(m=>{const q=M[m.host];return q.age-m.age>=q.Ts-1e-9&&q.V>m.V&&Math.hypot(q.x-m.x,q.z-m.z)<q.R-0.5*m.R;});
   const recs=G.ISLANDS.every(R=>{const m=M.find(m=>m.id===R.id);return !R.sat===!(m&&m.off>0)&&(!R.sat||R.sat.b===Math.round(m.lastB)&&R.sat.host===M[m.host].id);});
   const own=RB.struck.every(q=>{const B=G.ISLANDS.find(R=>R.id===q.by);return !(B&&B.sat&&B.sat.host===q.id);});
   let on=0,nr=0,top=true;for(const R of land){if(G.sample(R.x,R.z).h<R.land.b+0.5*(R.land.h-R.land.b))top=false;
@@ -281,41 +279,41 @@ ok(RB.struck.every(q=>RB.recs.some(r=>r.id===q.by)||q.by==='home'||q.by==='giant
   ok(hosts&&recs&&own&&(land.length===0||top&&on>=0.9*nr&&land.every(R=>R.h0===R.land.b&&R.terr.n===0)),`${sat.length} members born on an older one's finished shield, each on its surface (${G.ISLANDS.filter(R=>R.sat).length} records); on land ${land.map(R=>`${R.id} ${R.land.h} m on ${R.sat.host} at ${R.land.b}`).join(', ')}, its host's land all round (${on}/${nr} rays at 1.3× its shore); no host buried by its own satellite`);}
 // v11.132 (the person, 13 Nov 2026: "make the noise seed follow the member's id"): a record's noise seed and its rifts are its member's own, so a
 // change to one member reshapes no other record
-{const recs=G.ISLANDS.filter(R=>R.id!=='home'&&R.id!=='giant'),rf=recs.filter(R=>R.rifts);
+{const recs=G.ISLANDS,rf=recs.filter(R=>R.rifts);
   const seeds=recs.every(R=>R.ns===1000+37*Number(R.id.slice(1))),rifts=rf.every(R=>{const Q=G.rgRecord(M.find(m=>m.id===R.id),K);return Q.rifts&&Q.rifts[0]===R.rifts[0]&&Q.rifts[1]===R.rifts[1];});
   ok(seeds&&rf.length>0&&rifts&&new Set(G.ISLANDS.map(R=>R.ns)).size===G.ISLANDS.length,`${recs.length} records seeded by their member's id (ns 1000 + 37·n, none shared), the ${rf.length} with rifts drawing them alone`);}
 // v11.135 (analysis_archipelago §9.6; the person, 13 Nov 2026: "The lobed is a solid idea"): every volcano's outline lobed by its vents and its rift
 // zones, the area kept, whole to its land or rim and softer on the deep flank; its sc the farthest lobe's, so the bounds read by sc stay bounds
-{const L=G.ISLANDS.filter(R=>R.lobe),P=G.ISLANDS.filter(R=>R.id==='home'||R.id==='giant'),N=L.length?L[0].lobe.length-1:0;
+{const L=G.ISLANDS.filter(R=>R.lobe),N=L.length?L[0].lobe.length-1:0;
   const area=L.every(R=>{let q=0;for(let k=0;k<N;k++)q+=R.lobe[k]*R.lobe[k];return Math.abs(q/N-1)<1e-4&&R.lobe[N]===R.lobe[0]&&R.lmax>=1-1e-9;});
   let trip=0,tn=0,bad=0,bn=0;const o={};for(const R of L){for(let k=0;k<24;k++){const a=k/24*Math.PI*2,r=(0.3+0.4*(k%5))*R.lbR;G.rgAt(R,r,a,o);tn++;if(Math.abs(G.rgLoc(R,o.x,o.z)-r)<1e-6*r+1e-6)trip++;}
     for(let k=0;k<200;k++){const a=k*2.399,d=(k%20+0.5)*R.lbR*0.25,x=R.x+Math.cos(a)*d,z=R.z+Math.sin(a)*d;bn++;if(G.rgLoc(R,x,z)<d/R.sc-1e-6)bad++;}}
   const span=L.map(R=>R.lobe.slice(0,N)).map(T=>Math.max(...T)/Math.min(...T));
-  ok(L.length===G.ISLANDS.length-P.length&&P.every(R=>!R.lobe)&&area&&trip===tn&&bad===0,`${L.length} records lobed (ours and the giant not), each table's mean square 1 (the area kept); farthest over nearest ${Math.min(...span).toFixed(2)}–${Math.max(...span).toFixed(2)}; rgAt and rgLoc each other's inverse at ${trip} of ${tn} places; the own radius never under the world distance over sc (sample()'s bound) at ${bn-bad} of ${bn}`);}
-// v11.138 (analysis_archipelago §11 A, E; the person, 13 Nov 2026: "I would love to start on 1 right now"): the flanks sculpted — every record but the
-// pins carries submarine ridges along its rift arms and canyons on its flank; the ground never stands over the bound table sample() trusts
-{const L=G.ISLANDS.filter(R=>R.rdg),P=G.ISLANDS.filter(R=>R.id==='home'||R.id==='giant'),I={};let n=0,over=0,worst=0,at='',up=0,un=0;
+  ok(L.length===G.ISLANDS.length&&area&&trip===tn&&bad===0,`${L.length} records lobed (every one; ours and the giant not, to v11.279), each table's mean square 1 (the area kept); farthest over nearest ${Math.min(...span).toFixed(2)}–${Math.max(...span).toFixed(2)}; rgAt and rgLoc each other's inverse at ${trip} of ${tn} places; the own radius never under the world distance over sc (sample()'s bound) at ${bn-bad} of ${bn}`);}
+// v11.138 (analysis_archipelago §11 A, E; the person, 13 Nov 2026: "I would love to start on 1 right now"): the flanks sculpted — every record (the
+// pins none, to v11.279) carries submarine ridges along its rift arms and canyons on its flank; the ground never stands over the bound table sample() trusts
+{const L=G.ISLANDS.filter(R=>R.rdg),I={};let n=0,over=0,worst=0,at='',up=0,un=0;
   for(const R of L){for(let k=0;k<1500;k++){const a=k*2.39996,d=(0.15+0.85*((k*0.618034)%1))*R.reach*R.sc,x=R.x+Math.cos(a)*d,z=R.z+Math.sin(a)*d,rl=G.recLoc(R,x-R.x,z-R.z);if(rl>R.reach)continue;
       G.islandH(R,x,z,I);n++;const b=Math.max(R.hi[Math.min(R.hi.length-1,Math.floor(rl/R.hiS))],G.rdgBound(R));if(I.h>b+1e-6){over++;if(I.h-b>worst){worst=I.h-b;at=R.id;}}}
     // a ridge's crest stands over the flank a few km out along its arm (the record's own ground with and without its ridges)
     const G0=R.rdg,c=G0.c[0],sn=G0.n[0],dd=G0.r0+0.35*G0.L,lxw=c*dd,lzw=sn*dd,w={};
     G.rgAt(R,dd,Math.atan2(sn,c),w);G.islandH(R,w.x,w.z,I);const hr=I.h;const Q=Object.assign({},R,{rdg:undefined,cny:undefined});G.islandH(Q,w.x,w.z,I);un++;if(hr>I.h+50)up++;}
-  ok(L.length===G.ISLANDS.length-P.length&&P.every(R=>!R.rdg&&!R.cny)&&L.every(R=>R.cny&&R.cny.n>=12)&&over===0&&up>=0.8*un,`${L.length} records with submarine ridges along their rift arms and canyons on their flanks (ours and the giant none); a ridge stands 50 m or more over its own flank a third of the way out at ${up} of ${un}; the ground over sample()'s bound (the table and rdgBound at the point) at ${over} of ${n} places${over?' (worst '+worst.toFixed(1)+' m, '+at+')':''}`);}
+  ok(L.length===G.ISLANDS.length&&L.every(R=>R.cny&&R.cny.n>=12)&&over===0&&up>=0.8*un,`${L.length} records with submarine ridges along their rift arms and canyons on their flanks (every one; ours and the giant none, to v11.279); a ridge stands 50 m or more over its own flank a third of the way out at ${up} of ${un}; the ground over sample()'s bound (the table and rdgBound at the point) at ${over} of ${n} places${over?' (worst '+worst.toFixed(1)+' m, '+at+')':''}`);}
 // v11.119 (analysis_flora_diversity §5.6, SEAFLOOR §6): the lineages — hops down the colonisation chain from the founder, cut into the old
 // east, the middle and the young west (region.js RANGE, rangeBuild): a brooding line's sister species keep to theirs
 {const I=id=>G.ISLANDS.find(R=>R.id===id),n=[0,1,2].map(r=>G.ISLANDS.filter(R=>R.rng===r).length),w70=G.ISLANDS.filter(R=>Math.max(Math.abs(R.x),Math.abs(R.z))<70520),w50=G.ISLANDS.filter(R=>Math.hypot(R.x,R.z)<50000);
   // v11.122: the founder m2 and most of the old east lie buried in the platform (chunks.js chRange gives the platform the old east's range)
   const f2=M.filter(m=>m.lit!==null&&m.src<0).sort((a,b)=>b.lit-a.lit)[0]; // the founder: the first lit (m2 to v11.133; a vent of m4's volcano since v11.134)
-  ok(f2&&G.rgPlatSd(f2.x,f2.z,true)>0&&I('home').hops===8&&I('home').rng===2&&n[0]>=1&&n[1]>=3&&n[2]>=3&&w50.every(R=>R.rng===2),`the chain's stretches: ${n[0]} records in the old east (and the platform), ${n[1]} in the middle, ${n[2]} in the young west; the founder ${f2&&f2.id} on the platform's carbonate, ours ${I('home').hops} hops (9 through m122 to v11.243); every record within 50 km of ours the west's (${w50.length}: the brooders' forms there as they were), within ±70.5 km all but ${w70.filter(R=>R.rng!==2).map(R=>R.id+' '+(R.x/1000).toFixed(0)+' km east').join(', ')}`);}
-ok(Math.abs(G.rgFloor(6000,0)-G.BASIN.h)<0.5,`the model's floor read by the game beside ours: ${G.rgFloor(6000,0).toFixed(1)} (${G.BASIN.h})`);
+  ok(f2&&G.rgPlatSd(f2.x,f2.z,true)>0&&I('m168')&&I('m168').rng===2&&n[0]>=1&&n[1]>=3&&n[2]>=3&&w50.every(R=>R.rng===2),`the chain's stretches: ${n[0]} records in the old east (and the platform), ${n[1]} in the middle, ${n[2]} in the young west; the founder ${f2&&f2.id} on the platform's carbonate, m168 ${I('m168')?I('m168').hops:'-'} hops (ours 8 to v11.279, 9 through m122 to v11.243); every record within 50 km of the origin the west's (${w50.length}: the brooders' forms there as they were), within ±70.5 km all but ${w70.filter(R=>R.rng!==2).map(R=>R.id+' '+(R.x/1000).toFixed(0)+' km east').join(', ')}`);}
+// (the model's floor beside ours equal to BASIN.h, the pin's solve, was checked here to v11.279: the plateau's level is K.top now and BASIN.h only rgFloor's before the grid)
 // the log: what the default province is
 const cnt={};let land=0;for(const m of M){cnt[m.state]=(cnt[m.state]||0)+1;land+=m.land;}
 console.log(`\n  ${M.length} members in ${ms} ms (seed ${K.seed}; the grid ${t2-t1} ms, the flood ${t3-t2} ms):`);
 for(const s in G.RG_STATE)if(cnt[s])console.log(`    ${String(cnt[s]).padStart(3)}  ${G.RG_STATE[s]}`);
 console.log(`  land ${land.toFixed(0)} km² (discs); above the sea:`);
 for(const m of M.filter(m=>m.zv>0).sort((a,b)=>b.zv-a.zv))console.log(`    ${m.id.padEnd(6)} ${G.RG_STATE[m.state].padEnd(18)} ${String(Math.round(m.zv)).padStart(5)} m  ${m.age.toFixed(2).padStart(5)} Ma  ${String(Math.round(m.V/1e9)).padStart(5)} km³  ${String(Math.round(m.land)).padStart(5)} km²  at ${(m.x/1000).toFixed(1)}, ${(m.z/1000).toFixed(1)} km${m.inSq&&m.pin<0?'  (in the game\'s world)':''}`);
-const seen=G.regionSeen(R,0,0);console.log(`  from ours: ${seen.map(s=>`${s.m.id} ${(s.d/1000).toFixed(0)} km${s.haze?'':s.clear?' (clear days)':' (never)'}`).join(', ')}`);
-const k0=cj*n+ci;console.log(`  the water beside ours on the model's grid (the game's ground inside its world): floor ${Hg[k0].toFixed(0)}, its way out tops at ${regionFill(Hg,n,span,k0).toFixed(0)}`);
+const seen=G.regionSeen(R,0,0);console.log(`  from the origin: ${seen.map(s=>`${s.m.id} ${(s.d/1000).toFixed(0)} km${s.haze?'':s.clear?' (clear days)':' (never)'}`).join(', ')}`);
+const k0=cj*n+ci;console.log(`  the water beside the origin on the model's grid (the game's ground inside its world): floor ${Hg[k0].toFixed(0)}, its way out tops at ${regionFill(Hg,n,span,k0).toFixed(0)}`);
 function regionFill(Hh,nn,sp,k){return G.regionBasins(Hh,nn,sp/nn).F[k];}
 for(const b of B.B.filter(b=>b.silled).sort((a,b)=>b.area-a.area).slice(0,4))console.log(`  a silled basin: ${b.area.toFixed(0)} km², sill ${b.sill.toFixed(0)}, floor ${b.floor.toFixed(0)}, its line if anoxic ${b.chemo.toFixed(0)}`);
 console.log(fails?`\nregion: ${fails} FAILED`:'\nregion: all passed');process.exit(fails?1:0);
