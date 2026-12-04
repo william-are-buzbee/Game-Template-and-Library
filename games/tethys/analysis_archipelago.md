@@ -539,7 +539,7 @@ down, the Iceland–Faroe Ridge ~0.5 km, the Ninetyeast Ridge ~2 km. The provinc
 Azores, Galápagos, Kerguelen in part) or where a plume head arrived; a plume under a 45 Myr plate (REGION_K.plateAge) builds Hawaii's picture —
 islands on 4–5 km of floor with a ~1 km swell, no ridge. Two further strains: the open plate's −3,800 is ~1 km over a 45 Myr plate's −4,850
 (defensible only as the plume's broad swell), and the old end stands shallower than the middle (the head's thick crust; Earth's plateaus also
-subside with age). **Proposed, the person's to decide:** keep the depth and give it its cause — the plume near a spreading ridge, a younger
+subside with age). **Decided 4 Dec 2026 (the person: "The near ridge plume sounds good"; TETHYS.md): the first.** **Proposed, the person's to decide:** keep the depth and give it its cause — the plume near a spreading ridge, a younger
 plate under the young end and its crust thickened by the extra melt; the fracture zones the model has already are that ridge's, and the floor
 gains its grain (ridge-parallel hills, fracture-zone troughs). Or, if not, the depth follows the cause: an intraplate plume's floor, 3–4 km,
 and the deep layers rebuilt on it. My recommendation's basis, said plainly: keeping the depth was first the cost (the basin, the oxygen
@@ -1002,12 +1002,12 @@ their words, "making the maps believable is a worthy project that will inevitabl
 - **Left, when believability is taken up again:** first, sheet 5's tell — the saddles "look like a blur tool used on paint": measured, 77% of
   the in-between at moderate slopes (3–20%) where Earth's platforms are flats and scarps (Galápagos 40% under 3%, 14% over 20%; ours 15% and 7%;
   analysis_archipelago §10.7 has the table): give the saddles' base benches, risers and an edge escarpment. Then a sixth sheet (another seed); the atolls' rims and their islets (the
-  person on sheet 4: the Maldives' "atolls seem a little different"); the near-ridge plume as the plateau's cause (§10.3, the person's call);
+  person on sheet 4: the Maldives' "atolls seem a little different"); the near-ridge plume as the plateau's cause (§10.3; decided 4 Dec 2026);
   the landslides (built, dropped: claude/tethys-landslides, §11.3).
 
 **Working notes for the archipelago (13 Nov 2026, from v11.126–137; read before touching region.js or islandH).**
 - **The plan in progress:** analysis_archipelago §11 — the flanks, (A) rift ridges and (E) canyons first (v11.138), then landslides, saddles and
-  shelves, the floor's grain. The person's open questions: §10.3 (the near-ridge plume as the plateau's cause).
+  shelves, the floor's grain. The person's open questions: §10.3 (the near-ridge plume as the plateau's cause; decided 4 Dec 2026, TETHYS.md).
 - **Look and measure every change:** `W=1400 OUT=x.png node test/map.js` (or `SPAN`, `CX`, `CZ` for a window); `node test/earth.js` (the
   province beside fourteen Earth windows, the numbers in test/preview/earth.txt; needs www.gmrt.org, allowed in this repository's cloud
   environment "Game-Template-and-Library"); `PSEED=<n> BLIND=<seed> node test/earth.js` the blind sheet from an unseen seed, its key in

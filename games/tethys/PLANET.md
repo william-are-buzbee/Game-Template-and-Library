@@ -1,6 +1,8 @@
 # PLANET — the world tethys is set on, and the rules its life obeys
 
-The most upstream document. **When something in the game conflicts with what is here, the game changes, not this**
+**Under `TETHYS.md` since 3 Dec 2026** (the rule — Earth's physics, differing only in the givens it lists — the givens themselves, the
+chain from the plume to life, and the one-offs to go): where this file and that page disagree, this file changes. Until 3 Dec 2026 this was
+the most upstream document. **When something in the game conflicts with what is here, the game changes, not this**
 (the person's rule, Sep 2026). `DESIGN.md` describes the systems; this describes the planet and the ecology the
 systems must serve; `creatures_defs.js` and `flora.js` are downstream of both. Plausibility here is a filter, not a
 generator: nobody derives a biosphere from a star and a gravity value, but every trait needs a reason that survives
@@ -24,13 +26,15 @@ been answered is in [Open](#open), and is not to be decided by Claude.
   plants are fine under it; surface light is warm. Underwater the water decides colour, not the star.
 - **Gravity.** 1.0 g; `GRAV` in world.js is 9.8 (it was 14 to v9.3). Waves, pressure with depth and breaching behave
   as on Earth. Exoskeleton size limits on land are Earth's; in water buoyancy carries the mass (see hingeshells).
-- **Moon.** One, large and close, ~3× Earth's tidal force. Tides of 6–9 m, semidiurnal on a 31.2 h lunar day (built v10.3:
+- **Moon.** *(Decided 12 Sep 2026, below: about half Earth's distance, ~8× the tidal force; this bullet is the moon as built until that
+  pass. TETHYS.md, the givens.)* One, large and close, ~3× Earth's tidal force. Tides of 6–9 m, semidiurnal on a 31.2 h lunar day (built v10.3:
   `tideAt`, springs 4.5, neaps 3.0, 13 days spring to spring). Consequences: a wide strand that walks twice a day; a tidal
   stream of ~1 m/s on the flanks at spring mid-tide (`tidalAt`); tidal mixing feeds the shelf; bright nights. The day is
   ~30 h because a big moon has slowed the spin. Day/night is not built; an ectotherm ecology under a big moon will keep
   asking for it.
-- **Atmosphere.** ~28% O₂. Buys high-metabolism ringmouths and giant hingeshells (Earth's giant arthropods were a
-  high-O₂ event). Surface water is oxygen-rich.
+- **Atmosphere.** ~21% O₂, Earth's (decided 12 Sep 2026, below; DIRECTION). *To then ~28%, bought for high-metabolism ringmouths and
+  giant hingeshells; the big hingeshells stand on buoyancy, closed circulation and the moult, which work at 21%. world.js's and DESIGN's
+  reasons that still lean on 28% (the lee's fires, the rust) are stale until the pass that touches them.* Surface water is oxygen-rich.
 - **The mountain.** An oceanic volcano that rose from the deep floor and built the island: basalt, so iron and
   magnesium everywhere (olivine — green sand on the strand); still hot at the vents and the chimney. No continent, so
   no river nutrients: productivity comes from the seamount effect, upwelling round the flanks. Island rules apply — a
@@ -61,14 +65,18 @@ been answered is in [Open](#open), and is not to be decided by Claude.
 The person's rule for the world (Sep 2026): **no biomes**. The world is a volcanic island and has the behaviour its physics
 and sedimentation give it; the animals and the sessile life favour conditions and turn up where those hold. No place has a
 name; nothing downstream of the terrain reads a label (the HUD shows depth, nothing else). Everything below is a
-consequence of "a young oceanic shield volcano, almost drowned", and world.js `sample()` is this section as a function.
+consequence of "a young oceanic shield volcano, almost drowned", and world.js `sample()` is this section as a function. *(3 Dec 2026,
+TETHYS.md: ours is 3 Ma, not young (GLOBE §9.1) — the model's "rim and lagoon"; this section is ours as hand-written in September, pinned,
+and to be un-pinned: its ground the region model's, its one-offs — the fissure, the seeps, the cone, the collapse, the dikes — gone until
+generators put them wherever their causes hold.)*
 
 - **The shield.** Gentle flanks: the shelf is the upper flank at 4–6°, −20 to −60 out to r 700; the slope ring to −250 at
   r 1200; the apron of the volcano's own debris to −290 at 1600. Basalt everywhere: olivine-green sand.
 - **The floor's depth — the rule (the person, 13 Nov 2026; analysis_archipelago §10.3):** believability decides it; liking the −1,100 m floor is no
   reason to keep it, and Earth is our evidence only while the planet is Earth-like where it matters. Checked then: the floor is a plume-built ridge
   (crest −0.9 to −1.6 km, the plate −3.5 to −3.8 km 120 km off) — inside Earth's plume plateaus (Kerguelen 1–2 km) — but the model gives it no
-  cause (a plume under a 45 Myr plate builds no ridge); the near-ridge plume is proposed as its cause, open with the person.
+  cause (a plume under a 45 Myr plate builds no ridge); **the near-ridge plume is its cause** (decided 4 Dec 2026, the person;
+  TETHYS.md, the givens; not built).
 - **The basin** (15 Sep 2026, built v11.58; the person chose it over the plate on the condition that it is a real thing, and it is).
   **Decided 10 Nov 2026 (the person; GLOBE.md §9.1): the region model's basins decide where the dark is.** The province does not enclose ours
   (its ridges are saddles at −1000 to −1500): the water round ours is open to the floor, the nearest silled basin 28 km west (chemocline
@@ -108,7 +116,9 @@ consequence of "a young oceanic shield volcano, almost drowned", and world.js `s
   live on the rim's outer slope and in the passes, in the clear bright water they win.
 - **Drowned shorelines.** The island is subsiding (an oceanic island does); each stillstand cut a shore platform, so the
   slope between −60 and −156 is eight 12 m terraces, **rings round the whole island**, buried where the collapse debris
-  lies over them and cut through by the dikes.
+  lies over them and cut through by the dikes. *(3 Dec 2026, TETHYS.md: a stamp, not a derivation — the model sinks ours ~5 m a glacial
+  cycle and its sea never pauses. To be cut from each island's own sea-level history on Tethys's own curve, by the waves across the tidal
+  band: uneven, its own on each island and side, ramps rather than treads, some above the sea.)*
 - **The flank collapse.** One flank (centre 3.9 rad, ~0.8 rad wide at the scarp, widening downslope) failed, as oceanic
   volcanoes do: a headwall scarp of 75 m just outside the rim, then a hummocky debris fan out to r ~1100 — biggest
   blocks nearest the scarp, thickening the slope by 20 m where it piled, thinning to nothing at the apron; a few blocks

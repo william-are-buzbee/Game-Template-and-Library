@@ -13864,3 +13864,39 @@ meant: a resting hoverer in a current now swims against it. The code's own cost 
 **Unseen, ask in this order:**
 1. A needle at night or an arrow by day resting in a current (the forest's edge at dusk): it should hold its place facing into the flow, drifting round it,
    not slide off downstream.
+
+## v11.279 — what Tethys is (4 Dec 2026; made 3 Dec as a v11.271)
+
+A design conversation with the person, recorded. Docs only; nothing in `src/` moved.
+
+The person (3 Dec 2026), on the start's terraces: *"awfully rigid… it looks like a staircase"*, and on the world as a whole: *"I wonder if we
+need a more clearly defined core doc — what IS tethys? Rather than my sort of flippy floppy, 'this is earth, but also it isn't'"*. Read against
+the code, the feeling was specific: ours and the giant are hand-written September records the region model is tuned to pass through, and every
+November believability pass (the rift ridges and canyons, the insular slope, the valleys) is gated to the model's own members (`m.pin<0`), so
+the island seen most is the least derived. The terraces are a stamp (eight 12 m steps, the same at every bearing, on every high island), and the
+model's own numbers disagree with them: it sinks ours ~5 m a glacial cycle, and its sea (`rgSea`, a straight fall) never pauses long enough to
+cut a step. The canon was spread over PLANET, GLOBE, ARCHIPELAGO, DEEP and the analyses, and contradicted itself (28% oxygen and 21%, "young"
+and 3 Ma, subsidence terraces and eustatic ones, the moon at 3× and at 8×).
+
+- **TETHYS.md (new), above every other doc.** The rule, the person's: **Tethys has Earth's physics and differs from Earth only in the givens it
+  lists; anything not on the list is Earth's.** The givens (the star, the moon, the day, the tilt, the latitude, the far continents, the slow
+  plate, the pulsing plume, the plateau, the ice ages, the lineages, the sparkle), what is Earth's because it was once in question, the chain
+  from the plume to life with each link marked derived, pinned or stamped, and the person's open questions.
+- **Decided 3 Dec 2026:** un-pin ours and the giant (before it, the list of what ours gives an explorer agreed, the before set shot at v11.270,
+  the un-pinning in steps); nothing placed by hand — the one-offs (the vent fissure and its chimney, the seeps, the tuff cone, the collapse, the
+  dike swarm) go, and come back only as generators that put them wherever their causes hold; Tethys's own sea-level curve, designed with the
+  terraces; the east kept (the Mascarene pattern, analysis_archipelago §8).
+- **Stale statements fixed:** CLAUDE.md's rule (it lists TETHYS.md's givens now, not "a young shield volcano… 28% oxygen"); PLANET's head
+  (under TETHYS.md), its Moon, Atmosphere, Geology preamble and Drowned shorelines; GLOBE §2's fifth fact; ARCHIPELAGO's age for ours; README's
+  table. Left for the pass that touches them: world.js's head and the 28%-oxygen reasons in world.js and DESIGN.
+- **The person's answers (4 Dec 2026), recorded in TETHYS.md:** the list of what ours gives an explorer, as drafted; the six vent species may
+  vanish until a vent generator ("you almost never see them anyway"), so the one-offs can go first; the start is any shallows at random once
+  nothing is pinned (the person teleports round to look), a generated island in a plausible place later; the plateau's cause is the near-ridge
+  plume (PLANET The floor's depth, analysis_archipelago §10.3 marked; not built — `REGION_K.plateAge` is still 45 Myr). Main's v11.277 (the
+  island being un-fixed in another chat, the diorama and the rock work scrapped) is written in: the before set is shot in the game, and the
+  collapse's question no longer waits on ROCK.md.
+- `npm run check` and the build green; nothing to look at.
+
+**Unseen, ask in this order** (TETHYS.md, Open):
+1. Collapses: whether they come back as a generator on every member (recommended), since with ours' gone the world has none.
+2. The curve: its depth, its pauses, its highstands, its period.
