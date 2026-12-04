@@ -7,7 +7,9 @@ Add the new version's paragraph at the top; take out what is no longer true; kee
 **v11.279 (4 Dec 2026): what Tethys is** (TETHYS.md, new; docs only). The rule, the person's: Tethys has Earth's physics and differs from
 Earth only in the givens TETHYS.md lists — anything not on the list is Earth's. Decided: un-pin ours and the giant (the least derived ground in
 the world: the November passes skip them), nothing placed by hand (the vents, the seeps, the cone, the collapse and the dikes go until generators
-bring them back everywhere), Tethys's own sea-level curve with the terraces cut from it, the east kept. **Ask:** TETHYS.md's Open, in order.
+bring them back everywhere), Tethys's own sea-level curve with the terraces cut from it, the east kept. Answered 4 Dec: the explorer's list as
+drafted, the vent species may vanish meanwhile, the start any shallows at random, the plateau the near-ridge plume (not built). **Ask:** whether
+collapses come back as a generator; the curve.
 
 **v11.278 (3 Dec 2026; made 2 Dec as a v11.269): the hover holds its station in a current** (creatures_ai.js `seek`'s `fight`, `restStep`; test/clock.js; BEHAVIOUR §2). A
 resting hoverer fought the current at the same 0.1 of its speed it drifts at, so a needle in a 0.7 m/s current slid off its spot all its rest; now it

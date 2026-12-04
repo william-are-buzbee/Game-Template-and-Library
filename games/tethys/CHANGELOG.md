@@ -13889,12 +13889,14 @@ and 3 Ma, subsidence terraces and eustatic ones, the moon at 3× and at 8×).
 - **Stale statements fixed:** CLAUDE.md's rule (it lists TETHYS.md's givens now, not "a young shield volcano… 28% oxygen"); PLANET's head
   (under TETHYS.md), its Moon, Atmosphere, Geology preamble and Drowned shorelines; GLOBE §2's fifth fact; ARCHIPELAGO's age for ours; README's
   table. Left for the pass that touches them: world.js's head and the 28%-oxygen reasons in world.js and DESIGN.
+- **The person's answers (4 Dec 2026), recorded in TETHYS.md:** the list of what ours gives an explorer, as drafted; the six vent species may
+  vanish until a vent generator ("you almost never see them anyway"), so the one-offs can go first; the start is any shallows at random once
+  nothing is pinned (the person teleports round to look), a generated island in a plausible place later; the plateau's cause is the near-ridge
+  plume (PLANET The floor's depth, analysis_archipelago §10.3 marked; not built — `REGION_K.plateAge` is still 45 Myr). Main's v11.277 (the
+  island being un-fixed in another chat, the diorama and the rock work scrapped) is written in: the before set is shot in the game, and the
+  collapse's question no longer waits on ROCK.md.
 - `npm run check` and the build green; nothing to look at.
 
 **Unseen, ask in this order** (TETHYS.md, Open):
-1. What ours gives an explorer: the draft list, to add to or strike, before the un-pinning.
-2. The one-offs: all at once or each with its generator; the six species that live only at the vents and seeps (the plume, the mat, the
-   chimney, the limpet, the basker, the cinder) moved with a vent generator or gone meanwhile; whether collapses come back (the 14 Nov "drop
-   landslides"), since ROCK.md's diorama places are this collapse's scarp and fan.
-3. The start once nothing is pinned: chosen from the province by a rule, or the knobs tuned until a member like ours falls out.
-4. The curve: its depth, its pauses, its highstands, its period. And the plateau's cause (the near-ridge plume, recommended).
+1. Collapses: whether they come back as a generator on every member (recommended), since with ours' gone the world has none.
+2. The curve: its depth, its pauses, its highstands, its period.
