@@ -13461,8 +13461,411 @@ mode was its own (choose()'s pointer lock without a click): it starts the body i
 1. Whether the diorama is the right place to judge from (its views, its light at noon), and the first kit to make: the scarp's wall or the
    fan's field (ROCK.md, Open).
 
+## v11.271 — the scarp's wall (2 Dec 2026)
 
-## v11.271 — what Tethys is (3 Dec 2026)
+The person (2 Dec 2026), of the diorama: *"Yes that works"*, and the first kit: *"Go ahead with the scarp's wall."* ROCK.md's plan: the face is
+built, not scattered on — the old ledges read best because packed on a face they *"cover the sides of the walls more so it appears as though
+there is a real wall of stone"*.
+
+**The wall** (far.js `wallsGen`, `wallFlow`, `WALL`, `wallCache`; flora.js `blockGeo`, `WALL_G`, `rockSilt`, `ROCK_SILT`, `ROCK_SILT_K`,
+`ROCK_UNDER`; chunks.js `placeWallSolids`, `wallNear`, the cell's `wallK`; physics.js `BOXP`, `addRock`'s figure): a steep face laid block by
+block, the flows of a shield cut by the face.
+- A world lattice every 3.2 m (`WALL.sp`); a point is on a face where the slope is over 0.95 and the ground rises 10 m within 14 m along it; under
+  water only (`WALL.top` −2: on the giant's land cliffs the first build put 142,000 blocks in sight and ×1.7 the draws; the land keeps its ledges, open).
+- The flows are level across the island (`wallFlow`): a boundary every 4.6 m on average, each moved by its own hash up to ±28%, all drifting ±2.3 m
+  over ~500 m and swelling ±0.9 m over ~50 m. A face's blocks line up into strata; every face cuts the same flows at the same depths.
+- A block is the flow the ground is in, laid from the lower 72% of its outcrop: its front where the ground meets the flow's base, 0.2–1.6 m proud;
+  its foot 0.8 m under; its top the flow's top ± 0.55 m; its back deep enough that the ground there is above its top — the ground cannot cut it and
+  nothing stands on air. 0.9–2.3 lattice steps wide, turned ±0.15 rad, tilted ±0.06.
+- One geometry (`blockGeo`: a box broken only inward, its front four facets round a centre pushed in, its front's top corners spalled back, no
+  back or bottom, 10 triangles; the tread silted and the underside shaded, `rockSilt`); its collider the box (`BOXP`: `addRock` takes a figure's
+  planes now, the dodecahedron's by default).
+- Drawn by the far layer as the boulders are (a mesh a region, `MATROCKB`), and only where a region's nearest edge is within `WALL.far` 1050 m
+  (`cullFar`, `reg.walls`); the cell registers the blocks' collision (no shadow proxies: a block's shadow falls on its own face), and the ledges
+  stand aside wherever a block is (`wallNear`). On the tuff cone the wall is tuff, as the ledges were.
+
+**Tuned after the first look** (the diorama, the scarp): too regular — bricks — so the widths (0.9–2.3 from 1.15–1.5 steps), the relief (0.2–1.6 m
+from 0.35), the turn, the tilt and the boundaries' swell were widened; four geometries became one (a draw a region; the blocks' own width, turn
+and tilt give the variety).
+
+**Caught on the way** (by the diorama's rock switch, r: the rock on and off looked the same): a comment put after the region's literal in
+`genRegion` swallowed the rest of its line — `reg.group.position.set(ox,0,oz)` — and every far region's rock (boulders, structures, the wall)
+was drawn a region's width off. CLAUDE.md's "a `//` mid-line swallows the rest of the line"; test/lint.js did not catch it (the swallowed
+statement followed a closing parenthesis in the comment's prose). Fixed before anything was measured again.
+
+**The sound bench's own stream** (test/sound.js `bench`; test/sound.json): the wall moved four takes past their tolerance with no sound changed
+(two beds, two one-shots: `bed_deep`, `bed_rain_air`, `shot_breach`, `shot_into_weed`). They draw from the page's `Math.random` as they play (a
+loop's start, a shot's variation), and the boot's draws before them depend on the world streamed round the menu — v11.269 fixed the noise buffers,
+not these. The bench now starts its `Math.random` again after the boot, before the one-shots, the buffers and the beds: a take depends on its own
+recipe and the takes before it, never on the world. test/sound.json's shots, noise and beds re-recorded (every loudness within 0.7 LU of main's);
+the mixes, which stand in the world on purpose, as they were. Two full checks, 41 of 49 the same to the bit (the eight mixes run the game's tick).
+
+**Seen** (headless Chromium, `#dio=scarp`, four views): the headwall from its foot is stacked strata of blocks, a wall of stone; from above the
+strata run round the amphitheatre as layers; close, the blocks' broken fronts and silted treads.
+
+**Tests:** test/physics.js — every vertex of the block inside its box, the box's faces reached. test/player.js — its hingeshell's open water
+"40 m off" the den: on the 40 m ring every spot was now against the wall on the rim's faces or in the lagoon's shelter, and its fallback (40 m
+east, unchecked) was itself a den; it searches 40–100 m and falls back to the open water it found already. The full suite, types, lint.
+
+**What it cost** (`node test/perf.js --ref` the diorama's commit; test/gpu.js exact, `gpu.json` updated):
+
+| place | draws | instances | triangles |
+|---|---|---|---|
+| forest | 280 → 283 | 24.5k → 41.1k | ×1.06 |
+| atoll | 289 → 289 | ×1.00 | ×1.00 |
+| open | 41 → 41 | ×1.00 | ×1.00 |
+| coast | 182 → 177 | ×1.03 | ×1.00 |
+| wood (the giant, land) | 60 → 60 | ×1.00 | ×1.00 |
+| shore | 307 → 300 | 28.4k → 49.4k | ×1.08 |
+| canopy | 270 → 342 | 27.5k → 49.8k | ×1.10 |
+
+The canopy's ×1.27 draws are not the wall's own: with its meshes hidden the place still draws 336 — the plants placed round the new colliders
+(clearOf) and the animals among them moved, and two more kinds are in sight there (32 programs against 30). The boot 1057 → 1137 draws, 31.4 →
+33.1 MB to buffers; nothing compiled at first sight. A cell's generation (test/bench_creatures.js, the first build, four geometries): ×0.95–1.09.
+
+**Unseen, ask in this order:**
+1. The wall: whether it reads as a cliff of stacked flows or as terraces, from the diorama (`#dio=scarp`) and in play at the scarp.
+2. The land's cliffs: the wall too (its cost is the question), or the ledges as now.
+3. The next kit: the fan's field, the outcrops, the talus.
+
+## v11.272 — the terraces' risers and the column bands (2 Dec 2026)
+
+The person (2 Dec 2026), of the wall on the preview: *"it looks good in the preview. I checked out the terraces and saw that it has rocks on it now-
+is that how terraces look on earth? and is this the only way that we will see rocks making up a wall?"* Answered: a drowned wave-cut riser does
+show its flows, but notched at its foot, a boulder beach on its platform, softened by time; and there are six other ways rock makes a wall on a
+young volcanic island (ROCK.md "The wall's kinds"). The person: *"Go ahead with your suggestions for the next steps ... I enjoy those ideas, the
+1-6"* — the risers and the column bands now; the rest the plan.
+
+**The risers** (far.js `wallRiser`, `WALL.riser`, `WALL.lip`): the island sank in steps, and at each stillstand the waves cut a cliff into the
+flows with a platform at its foot (PLANET: eight 12 m terraces). A face is a riser when the ground rises less than 22 m between 20 m below and 20 m
+above it, is flat within 3 m 10 m further down, and its foot is above −175 m (the deepest a shore stood: ours sank to −156; the scarp, 75 m, is
+none). On one, the row whose base stands 1.2–7 m over the foot juts 1.8 m further: the lip over the notch the sea cut. Its talus is a boulder beach,
+rolled round before it drowned (far.js `rocksGen` `rd`, flora.js `BOULDER_R`, `rockWear`, `ROCK_WEAR_SURF` 0.55: the block worn toward its
+insphere, only inward, so its collider holds; a second boulder mesh a region): under a face no taller than a riser, under water, above −175.
+
+**The reds' crust** (`WALL.crust`, `crustH`): a block in the reds' depths (−150 to −24, FLORA rind's band, soft at both ends) takes up to 45% of
+their crust's colour (grow.js `pigment(h,'red')` × 0.6) at random — the wall covered the rock the crusts were placed on.
+
+**The column bands** (`WALL.pond`, `colR`, `colS`; flora.js `hexColumnGeo`, `WALL_G[1]`): a flow that ponded thick cooled slowly into columns.
+One flow in seven by its hash (`wallFlow` returns the flow's number now, `WF.n`), at least 4.2 m thick, where a patch noise (scale 0.004) is over
+0.6: its block stands back 1.6 column radii, and across its width a row of hexagonal prisms (corner radius 0.8 m ± 10%, 1.62 radii apart), each
+from under the ground to the flow's top ± 0.35 m, its top canted, colliding as its box (`BOXP`). A second wall mesh a region. 3,474 columns in
+31 of the 361 cells round ours; 24,485 blocks.
+
+**Seen** (the diorama, the wall's lattice round ours found by a headless count): a terrace riser to the south — the lip along it; two column bands
+on the west — a row of columns before the strata.
+
+**Tests:** test/physics.js — the column's vertices inside its box too (`WALL_G[1]`). The full suite, types, lint; test/sound.js --check (41 of 49
+the same to the bit: the bench's own stream held the shots and beds through a change to the world).
+
+**What it cost** (test/gpu.js against v11.271's head; `gpu.json` updated):
+
+| place | draws | triangles |
+|---|---|---|
+| forest | 283 → 297 ×1.05 | ×1.03 |
+| atoll | 289 → 298 ×1.03 | ×1.01 |
+| open | 41 → 41 | ×1.00 |
+| coast | 177 → 185 ×1.05 | ×1.00 (uploads 117 → 134 KB ×1.14) |
+| wood (the giant, land) | 60 → 60 | ×1.00 |
+| shore | 300 → 298 ×0.99 | ×1.05 |
+| canopy | 342 → 356 ×1.04 | ×1.05 |
+
+The boot 1137 → 1249 draws. Nothing compiled at first sight. A first try rounded the talus under the giant's short land cliffs too (wood ×1.20
+draws, ×1.12 triangles): a drowned beach is under water, and the rounding is now.
+
+**Unseen, ask in this order:**
+1. The risers: the lip and the round boulders at the foot, at the terraces south of ours (`tp(0, 820, 10)`).
+2. The column bands: whether one flow in seven in patches is too few or too many (`WALL.pond`), and whether a single row reads as a colonnade.
+3. The reds' crust on the blocks: too much, too little.
+4. Next of the kinds: a dike's columns, pillows, rubble, tuff, reef (ROCK.md).
+
+
+## v11.273 — the terraces' risers, from the terrain up (2 Dec 2026)
+
+The person (2 Dec 2026), of v11.272's risers laid in rows of blocks: *"it just looks almost like... hadrians wall? But modern day. It was
+something you could jump on"*; the bare slope *"looked more normal"*; and asked how believable a rock wall is on a terrace a few metres high,
+and at what size rock becomes a necessity. The answer (ROCK.md "The terraces' risers"): the slope decides, not the height — sand stands at its
+angle of repose, ~30–35°, and a face steeper than that stays bare rock at any height. A drowned sea cliff weathers into a sand-and-rubble apron
+at its foot, a bare band above, a rounded crest; the platform above slopes gently seaward. Of three ways on, the person's pick: *"Option 2 sounds
+good, but 3 is just an extension of that work ... let's go through with 2 and plan for 3 eventually once we're happy with 2."*
+
+**The terrain** (world.js `terrRise`, `TERR_P`): a step's drop across its width was one smoothstep over 0.36–0.64 of it — 50–70° from foot to
+crest. Now: the tread 5% sloping seaward; the band 43% over 0.34–0.46 (~60° at its steepest on ours' middle steps, the crest rounded); the
+apron 47% over 0.42–0.80, concave (~37° to ~22°); the tread below 5%. Every record with terraces takes it (ours, the giant). **`ISLANDS[0]` is no
+longer bit-identical over the terraces (700–1000 m out), by the person's decision**; the heights move by up to 3.4 m within a step, every step's
+top and foot where they were.
+
+**The rock** (far.js `wallsGen`, `wallBand`, `WALL.band`, `wallTint`): v11.272's riser rows and the notch's lip are struck. A lattice point on a
+riser (slope ≥ 0.95, the ground rising 5–22 m between 20 m below and 20 m above, its foot above −175) is a plate laid in the face, pitched back
+to the face's own angle (±0.16 rad) so it shows no top to stand on: 2–5 m across, 2.5–6 m up the face, 1.6–3 m into the hill, 0.05–0.9 m proud,
+slid up or down the face but its upper end 0.3 m under the crest, turned ±0.23, rolled ±0.16; 12% of the points left to the sand. The same block
+geometry and collider (`WALL_G[0]`, `BOXP`). Its own random stream (`WALL.band.seed`): the flows' blocks elsewhere draw as before. The coarse
+look that skips a cell's flat quads is finer: a 9 m quad at a slope of 0.52 (`WALL.G` 25, `WALL.coarse` 0.55; an 18 m quad at 0.57 to v11.272,
+and a 5 m band is a third of that — at 0.38 on the old quads it found them at ×1.9 the time). In the 361 cells round ours: 24,485 → 24,870
+blocks; the column bands 3,474 → 1,717 columns in 31 → 17 cells (half stood on the risers, which are plates now); the round talus (`rd`)
+4,905 → 5,447.
+
+**The diorama** (src/diorama.js): a fourth place, `#dio=terrace` (key 4) — the fifth step down on ours' south flank, from the tread below.
+
+**Seen** (the diorama, three views, the rock on and off): bare, the risers are smooth sand ramps; a first try with boxes on the band (tops under
+the crest, pitched seaward) still read as a broken row of steps; the plates read as a strip of faceted rock along each riser, sand below and
+above, nothing to stand on but the crest. From above, the strips run along the contours. The scarp keeps its strata; the rule lays plates
+on the slide's short steep hummock flanks too (a face 5–22 m tall is a band wherever it is).
+
+**The warm-up** (main.js `warmCast`): the bodies' shadow pass's depth program compiled the first frame a body cast in sight — at the boot by the
+menu's creature, by chance of the menu's view. The new terraces moved that view, and it compiled in play instead: test/gpu.js found it at every
+place (`sight` 0 → 1, a stall). Now the warm-up runs one pass of its own: a light, a caster of one tiny triangle, a camera turned away, into a
+target of a texel. The boot links 46 programs as before.
+
+**Tests:** test/glow.js — the scavenger stands 30 m across the current from the carcass, not due east: since v11.229 the smell carries down the
+current, and with the carcass the world's change put elsewhere, due east was upstream and the plume, not the glow, decided. test/snow.js — the
+light is put by the nearest flake again after the three steps it takes into the pool: at 480 m the snow is sparse and the first flake can be gone.
+
+Also: the full suite (ALL OK), types, lint; test/sound.js --check (41 of 49 the same to the bit).
+
+**What it cost:**
+
+Nothing worse by 10%. What a frame asks of the GPU (test/gpu.js against v11.272's head, 1600×900, exact; `gpu.json` updated):
+
+| place | draws | triangles | other |
+|---|---|---|---|
+| forest | 297 → 291 ×0.98 | ×1.02 | uploads 362 → 338 KB ×0.93 |
+| atoll | 298 → 294 ×0.99 | ×1.00 | |
+| open | 41 → 41 | ×1.00 | |
+| coast | 185 → 180 ×0.97 | ×1.00 | uploads 134 → 117 KB ×0.88 |
+| wood (the giant, land) | 60 → 60 | ×1.00 | |
+| shore | 298 → 308 ×1.03 | ×1.02 | |
+| canopy | 356 → 354 ×0.99 | ×1.01 | |
+
+Nothing compiled at first sight (0 → 1 at every place before `warmCast`, above); the boot 46 programs, 1249 → 1250 draws, 33.3 → 33.9 MB to
+buffers. The world (test/bench.js, µs a sample): ×0.98–1.08 over the five windows, the load ×0.98 — `terrRise` is a few more operations than a
+smoothstep, and only inside the terraces' ring; the world is not the same, by design (ours over the terraces). The wall's generation (wallsGen
+over the 361 cells round ours, best of three): 3.05 → 3.38 ms a cell, ×1.11 — the finer coarse look; a region's 16 cells are spread over frames
+by its yields. The sound: every take within its tolerance.
+
+**Planned** (ROCK.md "The slope rule"): the same rule for every face — the apron, the band, the crest at each face's own scale: the scarp, the dike
+ridges, the hummocks, the land's cliffs. Once the person is happy with the risers.
+
+**Unseen, ask in this order:**
+1. The risers (`#dio=terrace`, or `tp(0, 872, 10)` in play): whether the band reads as a rock face over sand, and whether the plates read as
+   rock or as paving leant on a slope.
+2. The apron and the crest: too steep, too soft; the band's height (`TERR_P.band`, 43% of the 12 m step).
+3. Whether 12% bare (`WALL.band.skip`) shows enough sand through the band.
+4. The column bands, fewer now (only on the tall faces): enough.
+
+## v11.274 — the rock's foot in the ground (3 Dec 2026)
+
+The person (3 Dec 2026), of v11.273: the terraces' plates read, *"like a patio"*; the large blocks look right only from inside the rocky west,
+and ruin the opening area; *"the rocks that are flat and embedded into the sand do not look bad at all. That's a useful thing to hold onto."*
+And the real complaint: the world is *"a plane + elevation, and then objects to stick onto it"*, the seam *"unnoticeable at best, blatant
+clipping at worst"* — is there a transition logic, rather than shadow, occlusion and art direction? Two answers, the person's go for both (*"Go
+right ahead with 1 ... Go ahead with 3 in parallel"*): this, the contact blend; and v11.275's volume lab (one surface, an SDF).
+
+**The ground map** (scene.js `GM`, `gmPut`; chunks.js): the loaded cells' terrain as it is drawn — each cell's 49×49 heights and vertex
+colours, the same triangles (a quad's diagonal from (0,1) to (1,0)) — in a float texture 392×392 (8×8 cells, a cell's block at its index mod 8;
+each texel height, colour packed in 24 bits, the cell's i and j, so a block not its cell's reads as no ground). Written when a cell's terrain is
+built (one `texSubImage2D` of 49×49), cleared when it unloads. Not `sampleH`: the mesh is 4.5 m quads, and a rock placed by `sampleH` meets the
+drawn ground up to a metre off.
+
+**The blend** (scene.js `groundBlend`, `GB`, on MATROCK, MATROCKF, MATROCKB): a rock's vertices within ~1 m of the drawn ground take its normal
+(up to 70%, the floor's light), its pixels within ~0.9 m its colour (up to 85%, the line wobbled ±0.35 m by a noise): sediment over its foot.
+Both scale with how far the rock stands proud (its top above the ground at its centre against 2.5 m), and **none below ~1 m proud**; and a face
+turned up keeps its own (the sand banks against the sides; a slab's top stays rock). Only near the camera's 8×8 cells, on WebGL2 (a vertex
+texture; WebGL1's sixteen units are full); on r187 Lambert lights by the pixel, so there only the colour blends.
+
+**Seen** (the diorama, the blend on and off, the new key b; the fan, the terrace): the first try took every rock and turned the stones on the
+fan's path and the slabs set in the sand into floor — exactly what the person said to keep. Gated by size first (the half-height alone: no
+change, the slabs are big rocks sunk to their shoulders), then by how far a rock stands proud, its up faces spared, the light's band cut from
+1.6 to 1 m: the stones and slabs as before, the big boulders in a skirt of the floor's colour. On the terraces next to nothing changes (the plates
+are less than a metre proud).
+
+**What it cost:** the rock's own draws, alone, ×1.13–1.38 of the GPU's time under software WebGL (a proxy): each vertex reads the map twice (at
+its own point and the rock's centre), and a pixel within ~2.5 m of the ground once more (the first version read it at every pixel: the frame
+×1.12 at the forest). The frame, all of it (test/fill.js, against v11.273's head, 1600×900):
+
+| place | the GPU's time (proxy) | the CPU's side of drawing |
+|---|---|---|
+| forest | 2,301 → 2,327 ms ×1.01 | 7.5 → 8.6 ms ×1.15 |
+| shore | 2,773 → 2,738 ×0.99 | 8.7 → 7.1 ×0.82 |
+| canopy | 2,312 → 2,302 ×1.00 | 6.0 → 6.8 ×1.13 |
+
+The CPU's side is the shared machine (×0.82 to ×1.15 on a change that adds nothing to it a frame). What a frame asks of the GPU (test/gpu.js,
+exact; `gpu.json` updated): every count the same at the seven places; the boot 31.4 → 33.7 MB to textures (the map, 2.4 MB), 46 programs.
+A cell's load adds one 49×49 upload.
+
+Also: the full suite (ALL OK), types, lint; test/sound.js --check (41 of 49 the same to the bit).
+
+**Unseen, ask in this order:**
+1. Whether the boulders' feet read as sitting in the floor, or as dirty (`#dio=fan`, b on and off; n for noon).
+2. Whether the stones on the fan's path and the slabs in the sand are as they were (they should be).
+3. The cost on the person's GPU: the rock draws, at a `tp()` with the blend on.
+4. A seam where the blend stops: past the 8×8 cells, and a cell loading under a rock already drawn (its foot changes colour as the cell arrives).
+## v11.275 — the volume: the ground and the rock as one surface, in the diorama (3 Dec 2026)
+
+An experiment, the diorama's only (src/diorama.js; ROCK.md "The volume"): nothing in play changes. The person, 3 Dec 2026, after v11.273: the
+terraces look better, the flat plates sunk in the sand "do not look bad at all", the large blocks look fine only inside the rocky west and "totally
+ruin the view of the opening area" — and the real ask: "there ought to be some way for us to not be so stuck with the tools we have. A plane +
+elevation, and then objects to stick onto it. If there was some blend system, or a way to make the clipping lines between things not just
+unnoticeable at best, blatant clipping at worst." Two answers were taken up at once: a shader blend at the contact against the drawn ground (the
+other pull request), and this one — the ground and the rock as one signed distance field, meshed as one surface, so there is no contact line to hide.
+
+**What it is.** `v` at a diorama place builds "the volume" over the cell under the place: the ground's distance (`y − sampleH` over the slope's
+secant, a lattice column at a time from `sample()`), each wall block and broken block a rounded box from its own instance matrix, a beach's boulder
+an ellipsoid, a rock structure its collision's lumps; the rocks joined by a plain min, the rocks and the ground by a polynomial smooth min whose
+reach is `VOL.k` (1.2 m) or a rock's own (`VOL.kr` 0.6 × its least half-size), so sand banks up against a rock in a fillet. Meshed by surface nets
+on a `VOL.vox` (1 m) lattice, the field computed only in a band round the ground and the rocks (`VOL.pad` 2 voxels; 13% of the lattice at the
+scarp), the rocks found through 4 m buckets (`VOL.bucket`). Its colour is the ground's (`terrainColor`, as the cell's terrain) and the nearest
+rock's by the smooth min's share, a rock's upward faces under silt (`VOL.silt` 0.55), every vertex darkened by the field read out along its normal
+at 0.6, 1.5 and 3 m (`VOL.ao` 0.45: the cell terrain's cavity term, here for a rock's foot too). Built in slices (`VOL.budget` 12 ms a frame);
+at its end it hides what it replaces — the cell's terrain mesh and every far boulder, wall piece and rock structure centred in the cell (their
+matrices kept); `v` again, or another place, puts them back as they were. Drawn only: the collision is the game's as it was.
+
+**Seen** (the diorama, the same views volume off and on: the scarp four, the fan two, the terrace two). No contact line anywhere inside the
+patch: the ground runs into every rock. The scarp's headwall reads as stacked strata with sediment lying on every ledge, the foot of the wall
+filleted and darkened — the best of the three. The fan's broken blocks become half-buried mounds with soft edges, their lumps smaller than the
+blocks drawn. The terrace's plates melt nearly flat into the sand (they stand 0.05–0.9 m proud and the fillet takes most of that): the patio the
+person liked is mostly lost. The patch ends at the cell's line: a neighbour's rock and terrain beside it are the old kind, and a rock centred in
+the cell is cut at its edge. The 1 m lattice shows as a stair-stepped edge where the silt meets a rock's face; the high tier's flat shading makes
+the facets plain.
+
+**What it cost** (headless Chromium, the build in one frame for the clock; in the game it is sliced): the scarp's and the fan's cell (118, 118),
+1,607 rocks: 1.0–1.2 s, 240,426 triangles and 120,698 vertices, replacing 56,406 (the cell's terrain 4,608, the instances 51,798) — ×4.3. The
+terrace's cell, 536 rocks: 0.43 s, 133,706 triangles for 16,726 — ×8. Flat ground alone at 1 m is ~92,000 triangles a cell against the
+terrain's 4,608. Play is unchanged: the diorama is inert without `#dio` (test/gpu.js --check passing; `gpu.json` not touched).
+
+**What it would take as the game's ground near the player**, at these numbers: the 25-odd loaded cells would be 3.4–6 M triangles and 11–30 s of
+one thread's building, so not as it is. It wants an adaptive mesh (fine only near rock, the 4.5 m grid's size elsewhere: an octree's dual
+contouring, or transvoxel seams between sizes), the building in a worker, the collision from the same field (a body would swim into the fillets
+and through what sank), the far layer meeting it at the loaded line, and a rock kit made for it (rounded boxes are not the blocks the person liked).
+
+**Unseen, ask in this order:**
+1. At the scarp (`#dio=scarp`, v): whether one surface reads better than blocks on a plane — the strata with sediment on their ledges.
+2. The fan (`#dio=fan`, v): half-buried mounds against the angular field; which way the person wants the debris.
+3. The terrace (`#dio=terrace`, v): the plates melted in — whether the blend should stop short of the thin plates.
+4. Worth taking further (an adaptive mesh near the player), or the contact blend alone.
+
+## v11.276 — what goes to main: the wall's flows parked (3 Dec 2026)
+
+The person (3 Dec 2026), of the stack v11.271–v11.275: *"I don't exactly want to merge the changes as I don't feel quite comfortable putting the
+new blocky and plate rocks onto main. I enjoy the changes and progress (volume and blending are good directions to keep going in, not just
+volume)"*; and then, choosing what goes: the terraces' new shape, *"and don't mind the flat rocks ... it is arguably more believable than what we
+had before and doesn't look worse"*; every fix; *"I mostly want the big blocky rocks taken out"* — *"we also learned that huge blocky rocks CAN
+work, but we have to be sure that our generation makes believable looking underwater areas."* The rock's next work is another chat's.
+
+**The wall's flows parked** (far.js `WALL.flows`, false): `wallsGen` lays only the terraces' risers' plates (v11.273); the flows' blocks on the
+scarp and every steep face under water (v11.271) and the ponded flows' columns (v11.272) are not laid, and the ledges stand there again as before
+v11.271. The code stays for the work that picks it up (ROCK.md "Parked"). In the 361 cells round ours: v11.275's 24,870 wall pieces → 14,802
+(the plates alone).
+
+**One pull request to main** holds v11.271–v11.276 (the merge of v11.275's branch onto v11.274's, the two diorama keys b and v side by side), so
+nothing the person does not want reaches main on the way; #254, #255, #256, #258 and #259 closed for it.
+
+**Tests:** test/glow.js — the noon check holds the carcass 6 m down: the nearest creature to the flank's site lay in the shallows by chance of the
+world, and with the blocks gone it is 137 m down, where noon is dark enough to show its glow (bactSee, rightly).
+
+**What it cost** — against main (v11.270), all of v11.271–v11.276 together (test/perf.js; `gpu.json` updated):
+
+| place | instances | triangles | draws | the GPU's time (proxy) |
+|---|---|---|---|---|
+| forest | 24,525 → 34,301 **×1.40** | ×1.07 | 280 → 289 | 1,963 → 2,585 ms **×1.32** |
+| shore | 28,377 → 42,021 **×1.48** | **×1.13** | 307 → 292 | ×0.97 |
+| canopy | 27,515 → 42,202 **×1.53** | **×1.13** | 270 → 350 **×1.30** (uniforms ×1.16) | ×0.99 |
+| atoll, coast | ×1.00 | ×1.00–1.01 | ×0.98–1.02 | |
+
+The instances are the terraces' plates (14,802 in the 361 cells round ours, where main has none) and the round talus at their feet (5,447, in
+place of as many dodecahedra). Under software WebGL the rock's own draws are ×1.9–2.3 of main's (the plates, and v11.274's blend); the whole
+frame ×1.32 at the forest, ×0.97–0.99 at the shore and the canopy. The CPU's side of drawing ×0.69–1.11 (the machine). The world's load ×1.02,
+sample() ×0.99–1.03 (`terrRise`). The boot: 31.4 → 33.7 MB to textures (the blend's ground map), 31.4 → 32.7 MB to buffers, 46 programs.
+Nothing compiled at first sight.
+
+Also: the full suite, types, lint; test/sound.js --check.
+
+**Unseen, ask in this order:**
+1. The scarp and the opening area with the flows gone: the ledges as before, the boulders, the blend at their feet (`#dio=scarp`, `#dio=fan`).
+2. The terraces' plates in play, and their cost at a `tp()` on the north shore (the canopy, the shore): the instances ×1.5 there.
+3. The volume (v) at the scarp without the strata: plainer than v11.275's shots.
+
+## v11.277 — the rock work scrapped; the blend and the volume parked (3 Dec 2026)
+
+#260 was merged at v11.276, so this undoes it on main. The person (3 Dec 2026): *"in another chat we are working on making some bigger changes to world generation and un-fixing the
+island. So it isn't "fixed" in one spot, it generates like anything else. This means any changes we made to the terraces can be scrapped as we
+will re-create them. I also don't want any changes that make performance worse for a placeholder implementation. I enjoy the blend effect and
+think the volume is an interesting direction we could utilize. So let's leave those effects intact, but not implemented or accessible in-game.
+anything else related to stone, or to the rock diorama- it can all be scrapped."*
+
+**Out of the game:** v11.271–v11.276 whole — the wall and its kinds, the terraces' new shape (`terrRise`) and their plates, the round talus,
+the reds' crust, the contact blend's wiring, the volume — and v11.270's rock diorama (`src/diorama.js`, `#dio`, its line in `order.txt` and its
+call in the frame loop). world.js, far.js, flora.js, chunks.js, physics.js and scene.js are v11.270's again, to the byte; `ISLANDS[0]` is
+bit-identical to v11.270's.
+
+**Kept:** the shader warm-up's fix (main.js `warmCast`, v11.273): the bodies' shadow pass's depth program compiled in play the first time a body
+cast in sight, hidden at the boot only by the chance of the menu's view. **Parked** (`parked/`, not loaded, built or type-checked; its README
+says how each was wired and what it cost): `parked/blend.js` the contact blend (v11.274), `parked/volume.js` the volume (v11.275). `ROCK.md` is
+`archive/ROCK.md`, with a note at its head.
+
+**Tests:** test/glow.js, test/snow.js, test/physics.js, test/player.js, test/sound.js and their baselines (`sound.json`, `gpu.json`) are v11.270's
+again: their changes were for the world v11.271–v11.276 made.
+
+**What it cost** — against v11.276 (main): it takes back v11.276's costs, the terraces' plates (instances ×1.4–1.5 at the forest, the shore
+and the canopy) and the forest's GPU proxy ×1.32. Against v11.270, all of v11.271–v11.277 together (test/perf.js): nothing worse. The world the same to the bit (every
+window, 300,000 random points, the region's data); `sample()` ×0.99–1.01, the load ×1.01. What a frame asks of the GPU: every count the same at the
+seven places (`gpu.json` v11.270's). The pictures at the forest, the shore and the canopy the same, pixel for pixel. The GPU's time under software
+WebGL ×0.97–1.03, the CPU's side of drawing ×0.80–1.01 (the machine).
+
+Also: the full suite (ALL OK), types (122, the baseline), lint; test/sound.js --check.
+
+**Unseen, ask in this order:**
+1. Nothing in play should differ from v11.270 but the diorama's address doing nothing (`#dio`).
+
+## v11.278 — the hover holds its station in a current; test/clock.js tests behaviour, not one build (3 Dec 2026)
+
+Made on 2 Dec as a v11.269, beside the v11.269 that reached main first (the noise buffers' own stream); renumbered on merging, after v11.277.
+
+Found while making the sound's noise draw from its own stream: test/clock.js passed or failed by the builds of the bodies it puts, not by what they do.
+Its `Math.random` (the stream `put` and `fish` build from) restarted after the start, seed 31 passed and other seeds failed three checks. What the seed
+moves here is not the individual's size or speed (the test's bodies are outside the ledger, `ent` −1: no VARIETY) but each body's phase `t0`, its timers,
+whether a darter is a juvenile and the way it starts swimming. Each failure, why:
+
+**A bug: the hover was swept off its station** (creatures_ai.js `seek`'s new `fight`, `restStep`; `HOVER`). The needle's two failures (seed 32: its spot
+"0.8 m from where it began"; 34, 35, 37, 40: 7.6–8.0 m of way in a minute, under 8) were one cause. The hover steered at `HOVER.go` (0.1) of its speed, and
+`seek` let it fight the current at `CUR_FIGHT` 1.2 × that: a needle's 0.65 m/s against 0.7 m/s at the test's place, −60 m. It slipped downstream the
+whole rest (3–4 m off its spot within the minute, against a drift of 1.5), each shift of its spot was a step from wherever it had got to, and over a
+rest of ~18 minutes it would have left its home range. BEHAVIOUR §2 says it faces into the current "where it holds against one". Now `HOVER.go` is its
+pace over the ground and against the current it works at up to its cruise (`d.speed × cruiseF`: the needle 2.7 m/s), as a cruising swimmer does; a current
+faster than that still sweeps it. The needle now makes 19–23 m of way a minute, following its drift (20–25 m), the ortho as before.
+
+**A test placed on an edge: the cold eel** (test/clock.js). Seeds 34 and 38: a resting eel did not take a darter put 3 m off. The check said "within
+5.9 m" (`detect` × `REST.see`), but since v11.231 a slowblood's reach is × its warmth (`findPrey`), and at −131 m the eel's is 0.59: 3.5 m. The darter
+started half a metre inside it, and one whose start swam it outward was past 3.5 m at the eel's next look. Not a bug: the eel is cold. The darter now goes at
+0.6 of the eel's reach as it is, and the check says that reach (3.5 m cold, 5.9 warm).
+
+**A check of the wrong thing: the spot's shift** (test/clock.js). It compared the spot at the minute's end with where it began; a second shift may step back
+toward the first spot. Now the farthest the spot went in the minute.
+
+**Tightened:** the needle's way a minute ≥ 15 m, as the ortho's (its 8 was what it made while swept: it would not have caught this). `SEED=n node
+test/clock.js` builds the bodies from another stream; the stream now restarts after `choose`, so the start's own draws (the sound's) move nothing in it.
+
+**Tests:** `node test/clock.js` for `SEED` 31–100, every one passing; the full suite (ALL OK) on both tiers; types holding.
+
+**What it cost** (`node test/perf.js`):
+
+| measure | before | after | ratio |
+|---|---|---|---|
+| creatures' work a frame at (330, 0), ms (mean; three runs) | 1.380 / 1.522 / 1.381 | 1.490 / 1.582 / 1.395 | ×1.08 / ×1.04 / ×1.01 |
+| the same, p95 | 1.769 / 2.073 / 1.664 | 1.913 / 2.237 / 1.824 | ×1.08 / ×1.08 / ×1.10 |
+| creatures' work a frame at the forest (Chromium), ms | 1.444 | 1.426 | ×0.99 |
+| every kind's build (first / again), ms | 87.3 / 6.7 | 87.2 / 6.8 | ×1.00 / ×1.01 |
+| a cell at forest / atoll / platform / sea / giant, ms | 46.7 / 29.7 / 20.1 / 7.1 / 29.4 | 46.8 / 30.0 / 21.1 / 7.2 / 30.0 | ×1.00–×1.05 |
+
+What a frame asks of the GPU: the same at every place, every count. Every body the same to the bit, built and posed. The simulation not the same, as
+meant: a resting hoverer in a current now swims against it. The code's own cost is one `Math.max` a hovering body a step; the Node frame's spread
+(×1.01–×1.08 between three runs of the same two trees) is the bench's noise round a simulation that moved, and Chromium's ×0.99 agrees.
+
+**Unseen, ask in this order:**
+1. A needle at night or an arrow by day resting in a current (the forest's edge at dusk): it should hold its place facing into the flow, drifting round it,
+   not slide off downstream.
+
+## v11.279 — what Tethys is (4 Dec 2026; made 3 Dec as a v11.271)
 
 A design conversation with the person, recorded. Docs only; nothing in `src/` moved.
 

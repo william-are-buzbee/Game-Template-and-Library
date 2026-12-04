@@ -68,7 +68,7 @@ function warmPrep(){const g=new THREE.Group(),g2=new THREE.Group(),geo=new THREE
   for(const m of [MAT,MATROCK,MATROCKF,MATROCKB,MATSHELL,MATFAR,MATTRF,GLOW,...flora,...pulled]){const ig=geo.clone();if(pulled.has(m))ig.deleteAttribute('color');ig.setAttribute('aVar',new THREE.InstancedBufferAttribute(new Float32Array(1),1));ig.setAttribute('aDip',new THREE.InstancedBufferAttribute(new Float32Array(1),1));ig.setAttribute('aCur',new THREE.InstancedBufferAttribute(new Float32Array(2),2));ig.setAttribute('aTide',new THREE.InstancedBufferAttribute(new Float32Array(2),2));const im=new THREE.InstancedMesh(ig,m,1);im.setColorAt(0,c);g.add(im);}
   g2.add(new THREE.Mesh(geo,oneP(new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide}))),new THREE.Points(geo,new THREE.PointsMaterial({transparent:true,depthWrite:false}))); // v11.187: the splash's ring and drops (player.js), made at the first breach
   g.position.set(0,-1e5,0);g2.position.set(0,-1e5,0);let est=0;scene.traverse(o=>{if(o.material&&!Array.isArray(o.material))est++;}); // the scene's own objects, a guess at the steps the rest will take (most share programs already made)
-  return {g:g,items:g.children.concat(g2.children),i:0,k:0,est:Math.min(est,24),rest:false,more:[],passes:false,hz:false,depth:false};}
+  return {g:g,items:g.children.concat(g2.children),i:0,k:0,est:Math.min(est,24),rest:false,more:[],passes:false,hz:false,depth:false,cast:false};}
 function warmOne(sc,cam,o){const kids=sc.children,L=[],en=renderer.shadowMap.enabled;sc.traverse(x=>{if(x.isLight)L.push(x);});sc.children=L.concat([o]);renderer.shadowMap.enabled=FX.shadows&&LIGHT_K[1]>0; // the shadow map as play has it (scene.js updateShadow sets it every frame, after this): three keys every program by it
   try{renderer.compile(sc,cam);}finally{sc.children=kids;renderer.shadowMap.enabled=en;}} // one object's programs, with only its scene's lights beside it (three's compile walks every material in the scene, drawn or not)
 function warmStep(W){ // the next program (or the depth pass); true when there is nothing left
@@ -81,8 +81,16 @@ function warmStep(W){ // the next program (or the depth pass); true when there i
     if(!W.hz){W.hz=true;if(wasAbove===true&&!hzTried){hzTried=true;try{hzSeaBuild();hzSetup();}catch(e){console.warn('the horizon tier could not build: '+e.message);}} // the horizon pass's scene, built here as renderFrame would at the first frame in air
       if(hzSea){const sp=sky.parent,tm=new THREE.Mesh(W.g.children[0].geometry,HZ_TERRAIN_MAT);hzScene.add(sky);hzScene.add(tm);renderer.compile(hzScene,hzCam);hzScene.remove(tm);if(sp)sp.add(sky);}return false;} // its programs with its own lights and fog: the sky in it, the sea disc, the members' land (tm: the first member is built later, hzStep)
     if(!W.depth){W.depth=true;if(FX.statics){scene.add(W.g);W.g.traverse(o=>{if(o.isMesh){shadowCaster(o,o.material);o.castShadow=true;o.frustumCulled=false;}});shadowFrame();updateShadowS(0,true);scene.remove(W.g);}} // the depth programs of the world's shadow map (v11.30), one forced pass, only when it is on
-  }catch(e){console.warn('shader warm-up: '+e.message);W.i=W.items.length;W.rest=W.passes=W.hz=W.depth=true;W.more=[];}
-  return W.i>=W.items.length&&W.rest&&!W.more.length&&W.passes&&W.hz&&W.depth;}
+    if(!W.cast){W.cast=true;if(FX.shadows)warmCast(W.g.children[0].geometry);return false;} // the bodies' shadow pass (v11.273)
+  }catch(e){console.warn('shader warm-up: '+e.message);W.i=W.items.length;W.rest=W.passes=W.hz=W.depth=W.cast=true;W.more=[];}
+  return W.i>=W.items.length&&W.rest&&!W.more.length&&W.passes&&W.hz&&W.depth&&W.cast;}
+// warmCast(geo) (v11.273): the bodies' shadow pass's depth program (scene.js updateShadow: a plain mesh's, MeshDepthMaterial's), compiled behind the
+// fade by one pass of a scene of its own — a light that casts and one tiny caster, its own camera turned away from it (so the main pass draws
+// nothing and compiles nothing), into a target of a texel. To v11.272 it compiled the first frame a body cast in sight: the menu's creature at the
+// boot, by chance of the menu's view, until v11.273's terraces moved it (struck in v11.277), and then in play (test/gpu.js `sight`: a stall at every place) — kept: it was chance, not design, that hid it
+function warmCast(geo){const sc=new THREE.Scene(),L=new THREE.DirectionalLight(0xffffff,0),m=new THREE.Mesh(geo,MAT),cam=new THREE.PerspectiveCamera(10,1,1,2),rt=new THREE.WebGLRenderTarget(1,1),prt=renderer.getRenderTarget(),en=renderer.shadowMap.enabled;
+  L.castShadow=true;L.shadow.mapSize.set(16,16);L.position.set(0,10,0);sc.add(L,L.target,m);shCast(m,true);cam.position.set(0,100,0);cam.lookAt(0,200,0);
+  try{renderer.shadowMap.enabled=true;renderer.setRenderTarget(rt);renderer.render(sc,cam);}finally{renderer.setRenderTarget(prt);renderer.shadowMap.enabled=en;rt.dispose();dropShadowMap(L);}}
 function warmShaders(W){W=W||warmPrep();while(!warmStep(W));} // all of it now
 // ---------- the boot (v11.189, analysis_loading.md; the person, 20 Nov 2026) ----------
 // "black screen, tethys + loading, then the scene loads without the tethys name moving"; "the slower the card, the longer you extend the black simple loading
@@ -130,7 +138,7 @@ function loop(now){
   stepAcc=Math.min(stepAcc+dt,SIM_STEP*SIM_STEP_MAX);while(stepAcc>=SIM_STEP-1e-9){lerpSnap();simStep(SIM_STEP);simSteps++;stepAcc-=SIM_STEP;}if(stepAcc<0)stepAcc=0;labClock(); // the sim (v11.210, step.js): as many whole steps as the frame's time holds (then the lab's stage pins the light's hour, labClock), at most SIM_STEP_MAX
   physMs=performance.now()-p0;const x0=performance.now();
   {const a=stepAcc/SIM_STEP,tr=t-(1-a)*SIM_STEP;timeU.value=tr;FOG_TC[0]=tr;tideU.value=TIDE;tideRU.value=tideRate(clockH);tintU.value.x=TIDE;FOG_W[0]=TIDE; // the shaders' clock at the drawing's moment; the tide's uniforms (FOG_W[0]: the fog chunk's copy, v11.32 — the daylight curve measures depth from it)
-   lerpApply(a);siFrame();if(mode==='play')camFrame(dt);dioFrame(dt);} // the drawing between the last two steps (step.js), the far schools' instances from it (creatures_ai.js), the camera from the body as drawn (player.js)
+   lerpApply(a);siFrame();if(mode==='play')camFrame(dt);} // the drawing between the last two steps (step.js), the far schools' instances from it (creatures_ai.js), the camera from the body as drawn (player.js)
   updateDisturbers(dt);if(FX.snow)updatePlankton(dt);updateInks(dt);updateSplashes(dt);updateBlood(dt);updateDebris(dt);updateSparks(dt);updateFlush(dt); // what is only seen: the plants pushed aside, the snow, ink, splashes, blood, debris, sparks, the flush of a hit (combat.js, v11.31)
   updateAtmosphere(dt);updateSurface();const s0=performance.now();
   camera.updateMatrixWorld();updateFogCamera();cullChunks(dt);cullFar();assignLights();updateShadow();updateShadowS(dt);updateAudio(dt);const h0=performance.now(); // the shadow map's box and casters (v11.23): after everything has moved; the sound (v11.14) last, with the camera where it is
