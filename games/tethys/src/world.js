@@ -409,8 +409,10 @@ function islandH(R,x,z,o,plx,plz){
   const hills=8*(fbm(lx*0.006+3+ns,lz*0.006+7,4)-0.5)*2+2.5*(fbm(lx*0.03+9+ns,lz*0.03+1,3)-0.5)*2;
   hb+=hills*(0.5+0.5*smooth(0,270,rw));
   const tAll=T.n*T.step;let hSmooth=hb-tAll*tS;
-  // the terraces: the slope between -60 and -156 cut into eight 12 m steps at the stillstands, rings round the whole island (stamped: TETHYS.md)
-  const tv=tS*T.n,tf=Math.floor(tv),tfr=tv-tf,tStep=(tf+smooth(0.36,0.64,tfr))*T.step;
+  // the terraces: the slope between -60 and -156 cut where the sea stood longest over the island's own history, rings round the whole island,
+  // sharper on the face the waves strike (v11.281, region.js rgBench: the windward and lee tables, a share of the band's width to a share of its
+  // drop, blended by the exposure; to v11.280 eight 12 m steps, stamped). With no tables (no history, or none cut) the band is its ramp.
+  let tStep=tAll*tS;if(T.tw){const u=tS*64,i=u<64?u|0:63,f=u-i,a=T.tw[i]+(T.tw[i+1]-T.tw[i])*f,b=T.tl[i]+(T.tl[i+1]-T.tl[i])*f;tStep=tAll*(b+(a-b)*expoW);}
   let h=hb-tStep;
   // the rift arms: low broad ridges of younger flows from the summit out (v11.280: ours' collapse, dikes, fissure and seeps struck with ours, TETHYS.md)
   let young=0,heat=0; // heat 0 until vents are generated (TETHYS.md, the one-offs)

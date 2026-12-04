@@ -117,8 +117,9 @@ tidal cylinder — gone until generators put them wherever their causes hold. Re
 - **Drowned shorelines.** The island is subsiding (an oceanic island does); each stillstand cut a shore platform, so the
   slope between −60 and −156 is eight 12 m terraces, **rings round the whole island**, buried where the collapse debris
   lies over them and cut through by the dikes. *(3 Dec 2026, TETHYS.md: a stamp, not a derivation — the model sinks ours ~5 m a glacial
-  cycle and its sea never pauses. To be cut from each island's own sea-level history on Tethys's own curve, by the waves across the tidal
-  band: uneven, its own on each island and side, ramps rather than treads, some above the sea.)*
+  cycle and its sea never pauses. Since v11.281 cut from each high island's own sea-level history on Tethys's own curve, by the surf
+  (region.js `rgBench`): uneven, its own on each island, ramps with soft risers, sharper to windward and smeared in the lee. None yet above
+  the sea, and none on an active shield: TETHYS.md, Open.)*
 - **The flank collapse.** One flank (centre 3.9 rad, ~0.8 rad wide at the scarp, widening downslope) failed, as oceanic
   volcanoes do: a headwall scarp of 75 m just outside the rim, then a hummocky debris fan out to r ~1100 — biggest
   blocks nearest the scarp, thickening the slope by 20 m where it piled, thinning to nothing at the apron; a few blocks

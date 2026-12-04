@@ -8,13 +8,29 @@ const util=fs.readFileSync(path.join(root,'vendor/wb-core.global.js'),'utf8')+'\
 let world=fs.readFileSync(path.join(root,'src/world.js'),'utf8');const cut=world.indexOf('// ---------- the light');if(cut>0)world=world.slice(0,cut); // the geology and the fields (test/map.js's cut)
 const region=fs.readFileSync(path.join(root,'src/region.js'),'utf8');
 const THREE={Vector3:class{constructor(x,y,z){this.x=x;this.y=y;this.z=z;}},Matrix4:class{},Quaternion:class{}};
-const G=new Function('THREE',util+'\n'+world+'\n'+region+'\nreturn {RG_BITE,RG_GR:()=>RG_GR,RG_GR_K,rgGrain,rgFloor,BASIN,RG_SAD:()=>RG_SAD,RG_SAD_K,rgSad,rgSaddles,WIND_A,rgAt,rgLoc,rgRecord,recLoc,rdgBound,sample,HALF,WX0,WX1,WZ0,WZ1,WORLD70,CELL,FI,ISLANDS,REGION_K,RG_ANCHOR,RG_STATE,regionModel,regionGrid,regionBasins,regionSeen,rgKei,rgSea,rgTrack,OXY,chemoAt,chemoD,oxyAt,underChemo,chemoB:()=>CHEMO_B,apronAt,apronR,RG_BUILT,rgFloor,BASIN,islandH,recsAt,FILL_TOP,rgAng,rgLagD,rgRadial,rgPlat,rgPlatSd,rgPlatform,RG_PL:()=>RG_PL,RG_PL_K,shT,SHELTER,rgRingAt,RG_VLY,lbAt,vlyCut,rgStep,RG_STEP,_vy:()=>_vy};')(THREE);
+const G=new Function('THREE',util+'\n'+world+'\n'+region+'\nreturn {rgSeaSet,rgSeaDeep,RG_SEA_K,RG_TERR,rgBench,RG_BITE,RG_GR:()=>RG_GR,RG_GR_K,rgGrain,rgFloor,BASIN,RG_SAD:()=>RG_SAD,RG_SAD_K,rgSad,rgSaddles,WIND_A,rgAt,rgLoc,rgRecord,recLoc,rdgBound,sample,HALF,WX0,WX1,WZ0,WZ1,WORLD70,CELL,FI,ISLANDS,REGION_K,RG_ANCHOR,RG_STATE,regionModel,regionGrid,regionBasins,regionSeen,rgKei,rgSea,rgTrack,OXY,chemoAt,chemoD,oxyAt,underChemo,chemoB:()=>CHEMO_B,apronAt,apronR,RG_BUILT,rgFloor,BASIN,islandH,recsAt,FILL_TOP,rgAng,rgLagD,rgRadial,rgPlat,rgPlatSd,rgPlatform,RG_PL:()=>RG_PL,RG_PL_K,shT,SHELTER,rgRingAt,RG_VLY,lbAt,vlyCut,rgStep,RG_STEP,_vy:()=>_vy};')(THREE);
 let fails=0;const ok=(c,msg)=>{console.log((c?'  ok   ':'  FAIL ')+msg);if(!c)fails++;};
 console.log('region: the pieces');
 // kei(x) (A&S Table 9.12): 1 → −0.494991, 2 → −0.202400, 3 → −0.051123, 4 → +0.002198; the table is kei/kei(0), kei(0) = −π/4
 for(const [x,v] of [[1,-0.494991],[2,-0.202400],[3,-0.051123],[4,0.002198]]){const k=G.rgKei(x)*-Math.PI/4;ok(Math.abs(k-v)<2e-4,`kei(${x}) ${k.toFixed(6)} against ${v}`);}
-let lo=0,hi=-1e9;for(let t=0;t<1;t+=0.0005){const s=G.rgSea(t);lo=Math.min(lo,s);hi=Math.max(hi,s);}
-ok(G.rgSea(0)===0&&lo>=-120.001&&lo<-119&&hi<=0,`the sea: 0 now, ${lo.toFixed(1)} at the lowstands of the last 1 Myr, never over 0`);
+// the sea (v11.281, region.js rgSeaSet; TETHYS.md, the terraces and the curve): Earth's by default — about 120 m from high to low, cycles of about
+// 100 kyr that fall slowly and rise fast, today at a high — and seeded per world. Over the last 1 Myr of four seeds: the lowstands, the highs, the
+// terminations (the sea from under −80 to over −20) and how long the rises and the falls between them take, today's last 7 kyr; and two seeds' seas differ.
+const seaOf=seed=>{G.rgSeaSet({seed});const dt=0.0005,s=[];for(let k=0;k*dt<=1;k++)s.push(G.rgSea(k*dt));return s;},dts=0.5; /* kyr a sample */
+for(const seed of [G.REGION_K.seed,7,1234,2026]){const s=seaOf(seed);let lo=0,hi=-1e9,now=0;for(const v of s){lo=Math.min(lo,v);hi=Math.max(hi,v);}for(let k=0;k*dts<=7;k++)now=Math.max(now,Math.abs(s[k]));
+  const rise=[],fall=[];let st='',hiK=-1,loK=-1;for(let k=s.length-1;k>=0;k--){if(s[k]<-80){if(st==='hi')fall.push((hiK-k)*dts);st='lo';loK=k;}else if(s[k]>=-20){if(st==='lo')rise.push((loK-k)*dts);st='hi';hiK=k;}} /* forward in time: a rise from the last sample under −80 to the first over −20, a fall the other way */
+  const mr=rise.reduce((a,b)=>a+b,0)/Math.max(1,rise.length),mf=fall.reduce((a,b)=>a+b,0)/Math.max(1,fall.length);
+  ok(s[0]===0&&lo>=-165&&lo<=-115&&hi<=12&&rise.length>=8&&rise.length<=12&&mr<=20&&mf>=3*mr&&now<=10,`the sea, seed ${seed}: 0 now (within ${now.toFixed(1)} m over 7 kyr), lowstands to ${lo.toFixed(1)}, highs to ${hi.toFixed(1)}; ${rise.length} terminations in 1 Myr (one every ${(1000/rise.length).toFixed(0)} kyr), rising in ${mr.toFixed(0)} kyr, falling in ${mf.toFixed(0)}`);}
+{const a=seaOf(7),b=seaOf(32);let d=0;for(let k=0;k<a.length;k++)d=Math.max(d,Math.abs(a[k]-b[k]));G.rgSeaSet(G.REGION_K);const D=G.RG_SEA_K.deep;
+  ok(d>20&&G.rgSea(3.1)===G.rgSeaDeep(3.1)&&Math.abs(G.rgSea(D[1]-1e-4)-G.rgSeaDeep(D[1]-1e-4))<0.01,`two seeds, two seas (as much as ${d.toFixed(0)} m apart); older than ${D[1]} Ma the old sawtooth (rgSeaDeep), blended in from ${D[0]}`);}
+// the terraces (v11.281, rgBench): every record's terr one shape; each terraced island's cut from its own history — a windward and a lee table from 0
+// to 1, never falling, the windward the sharper, the benches inside its band — and islandH reads them
+{const T=G.ISLANDS.map(R=>R.terr),keys=T.map(t=>Object.keys(t).join()),tr=G.ISLANDS.filter(R=>R.terr.n>0),N=G.RG_TERR.N;
+  const lin=a=>{let e=0;for(let k=0;k<=N;k++)e+=Math.abs(a[k]-k/N);return e/(N+1);},good=a=>a instanceof Float32Array&&a.length===N+1&&a[0]===0&&a[N]===1&&a.every((v,k)=>k===0||v>=a[k-1]);
+  const bad=tr.filter(R=>{const t=R.terr;let D0=R.h0;for(const p of R.prof)if(p[1]<=t.r0)D0-=p[2];if(!good(t.tw)||!good(t.tl)||!(lin(t.tw)>lin(t.tl))||!(lin(t.tw)>0.02))return true;for(let k=0;k<t.bk.length;k+=2)if(t.bk[k]>D0+0.5||t.bk[k]<D0-t.n*t.step-0.5||!(t.bk[k+1]>0&&t.bk[k+1]<=1))return true;return false;});
+  let moved=0;for(const R0 of tr){const R=Object.assign({},R0,{barrier:null,terr:Object.assign({},R0.terr)}),t=R.terr,o={},h1=[],at=i=>{const a=i*0.0157,r=t.r0+(t.r1-t.r0)*((i*0.618)%1);return G.islandH(R,0,0,o,r*Math.cos(a),r*Math.sin(a));}; /* its barrier's lagoon taken off: it fills the band where there is one (m109's to −52) */
+    for(let i=0;i<400;i++)h1.push(at(i));t.tw=null;t.tl=null;for(let i=0;i<400;i++)moved=Math.max(moved,Math.abs(h1[i]-at(i)));}
+  ok(new Set(keys).size===1&&keys[0]==='r0,r1,n,step,tw,tl,bk'&&tr.every(R=>R.terr.tw)&&bad.length===0&&(tr.length===0||moved>3),`every record's terraces one shape (${keys[0]}); ${tr.length} terraced, each cut from its own history (${tr.map(R=>R.id+' benches at '+Array.from(R.terr.bk).filter((v,k)=>k%2===0).join(', ')).join('; ')})${bad.length?', wrong: '+bad.map(R=>R.id).join(', '):''}; islandH reads them (as much as ${moved.toFixed(0)} m from the ramp)`);}
 console.log('region: the default province');
 const t0=Date.now(),R=G.regionModel(),ms=Date.now()-t0,K=R.K,M=R.M,A=G.RG_ANCHOR;
 const o={x:0,z:0};R.track(K.ageOurs,o);const dO=Math.hypot(o.x-A[0].x,o.z-A[0].z);R.track(R.tg,o);const dG=Math.hypot(o.x-A[1].x,o.z-A[1].z);

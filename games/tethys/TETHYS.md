@@ -51,9 +51,9 @@ member's state falls out) → **each member a record** (`rgRecord`: its profile,
 |---|---|
 | the province | derived, and checked against Earth's archipelagos by blind sheets (analysis_archipelago §10) |
 | the model's members | derived from their state, size and age, with the November passes (rift ridges and canyons v11.138, the insular slope v11.141, valleys v11.151) |
-| ours and the giant | **un-pinned** (v11.280): no longer records. The model's own members stand where they stood, born and built by the same rules and the November passes as every member: m168, a 2,863 m composite whose land reaches the origin, where ours stood, and m171, 1.5 km of land 28 km north-west of it. What stays of them is the province's frame, not islands: the plume track still passes under their two places at set ages (region.js `RG_ANCHOR`), and the plateau's top is the level solved for ours to v11.279 (`REGION_K.top`). One hand edit stays, seed 32's m122 struck (Open) |
-| **the terraces** | **stamped**: eight 12 m steps from −60 to −156 (treads 25–67 m, risers near 60°), the same at every bearing, on ours, the giant and every high island the model makes |
-| **the sea level** | **simplified**: `rgSea` is Earth's sawtooth with a straight fall. A sea that never pauses cuts no terrace, only a ramp and the bench at its foot (the model's reefs' one bench at −122) |
+| ours and the giant | **un-pinned** (v11.280): no longer records. The model's own members stand where they stood, born and built by the same rules and the November passes as every member: m168, a 2,863 m composite whose land reaches the origin, where ours stood, and m171, 1.5 km of land 28 km south-west of the origin. What stays of them is the province's frame, not islands: the plume track still passes under their two places at set ages (region.js `RG_ANCHOR`), and the plateau's top is the level solved for ours to v11.279 (`REGION_K.top`). One hand edit stays, seed 32's m122 struck (Open) |
+| **the terraces** | **cut** (v11.281): each high island's from its own history, the sea on Tethys's curve over the rock its base carried (its own sinking, the swell, its neighbours' moat or arch), worked by the surf; benches where that shoreline stood longest, ramps with soft risers, sharper to windward and smeared in the lee (region.js `rgBench`). To v11.280 stamped: eight 12 m steps from −60 to −156, the same everywhere. Still stamped: the reefs' one bench at −122. Not cut: above today's sea, on active shields (Open) |
+| **the sea level** | **Tethys's own** (v11.281, below): an ice volume that grows slowly and melts at once, driven by Earth's orbital rhythms with each world's own phases (region.js `rgSeaSet`); since 1 Ma cycles of ~100 kyr, lowstands −120 to −150, highstands within 10 m of today, today early in an interglacial. Before 2.9 Ma still v11.280's sawtooth (Open). To v11.280 Earth's sawtooth with a straight fall, which never pauses, so cut no terrace |
 | the one-offs | **gone** (v11.280), with ours' tidal cylinder (below) |
 | the fields | derived from the ground, the wind, the current and the tide |
 | life | derived by envelope; species authored (the radiation) |
@@ -87,6 +87,9 @@ member's state falls out) → **each member a record** (`rgRecord`: its profile,
    collapse and other formation generator. We will generate everything that makes sense, one at a time when the time is right."* Each one-off's
    row below says how it comes back. The same day, on the east: *"some really cool areas… 100% our generation and looks like some awesome
    terraces."*
+6. **The curve: Earth's, made.** By the rule, what TETHYS.md does not list is Earth's: about 120 m between high and low, cycles of roughly
+   100 kyr that fall slowly and rise fast, today at a high, seeded per world, terraces cut where the sea stood longest: *"Yes go right ahead with
+   the curve using those defaults."* Built at v11.281 (below). The moon's part was not derived: built with Earth's periods (Open).
 
 ## The one-offs (gone, v11.280)
 
@@ -116,7 +119,7 @@ What the un-pinning must keep. Each item is a cause a generator must produce, on
 - **A warm place in the cold:** the vents, when they are generated.
 - **The deep beyond the flank** going down to the floor, and **the giant on the horizon** from the surface.
 
-## The terraces and the curve (to design)
+## The terraces and the curve (built v11.281)
 
 A recipe, run once at load: each island's relative sea-level history (Tethys's curve, plus its own sinking, plus its neighbours' moat or arch
 from the model) cuts benches where the sea lingered, by the waves' energy across the tidal band. Each island's set is then its own, uneven in
@@ -130,6 +133,19 @@ island's age holds); and where today sits in it. Proposed, not decided: made, no
 that grows slowly and melts fast, which is why Earth's sea falls in steps and rises at once. How a 15° tilt and the close moon change those
 rhythms is the design's first question; the answer may be "little".
 
+**As built (v11.281).** *The curve* (region.js `rgSeaSet`, `rgSea`): an ice volume grows at a rate that tapers as it fills and shrinks
+with the summer sun (precession scaled by eccentricity, and obliquity, at Earth's periods with the world's own phases); when the ice and the sun
+together pass a threshold the ice collapses to the interglacial's level (each its own, a few metres either side of today's) and stays until the
+sun turns. The threshold and the rates are three eras' (41 kyr before 2.5 Ma, a blend to 1.25, 100 kyr since 0.75), so the cycles lengthen
+and deepen as Earth's did. Today is placed 7 kyr into the interglacial nearest the run's middle. Seed 32's last Myr: nine terminations, the
+lowstands since 0.8 Ma −109 to −149 (Earth's −100 to −135: ours run some 10 m deeper, kept because the east's banks stand as they stood), rises
+of ~7 kyr from −80 to −20 and falls of ~35. *The terraces* (`rgBench`): over the last 3 Myr since its shield was built, each step's shoreline is put at today's
+depth on the island (the sea minus how far its base has moved since), the surf works a band about it, and the work is summed by depth with
+older work buried (0.3 Myr e-folds). Benches are the sum's peaks by prominence; the band's drop is shared out as ramps on them and soft risers
+between, two tables per island (windward and lee) blended by exposure in `islandH`. Seed 32 has one terraced island, m109 (benches at −124,
+−101, −75, −65), and its band lies mostly inside its barrier reef's lagoon, whose floor fills it to −52, as on main: the change shows in a few
+patches. Other seeds' high islands without a barrier show it whole (seed 7: m98, m137, m65; seed 1234: m129, m141, m105, m67).
+
 ## Stale statements this page settles
 
 Fixed with this page (v11.279): CLAUDE.md's rule (28% oxygen, "a young shield volcano"); PLANET's head, its Atmosphere and Moon bullets, its
@@ -139,7 +155,11 @@ lee's fires, the rust, the cheap reaction); the moon as built.
 
 ## Open, for the person
 
-1. **The curve:** its depth, its pauses, its highstands, its period.
+1. **The curve** (v11.281, Earth's defaults, above): what is left. *The moon:* a close moon would quicken the axis's precession (to ~5 kyr
+   at a 3× tide) and so the rhythm the ice answers to; built with Earth's periods by the person's word, not derived. *Deep time:* before 2.9 Ma
+   the sea is still v11.280's sawtooth (the east's old banks were built on it, and the made curve's mean there moved them). *Raised benches:*
+   none cut above today's sea (the highstands reach a few metres). *The reefs' bench at −122* is still stamped, and active shields carry no
+   terraces (ours had them).
 2. **The struck m122** (region.js `REGION_K.strike`; the person, 26 Nov 2026: *"there shouldn't really be two sunken islands in one spot … pick
    one and kill it"*): the one hand edit of the province left. Keep it, or let seed 32's 799 m island be born beside m109 and judge the pair as
    the model makes it?

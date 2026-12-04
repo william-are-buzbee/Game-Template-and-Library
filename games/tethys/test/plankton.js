@@ -20,7 +20,7 @@ const P=global.__pk;
 let failed=false;
 function ok(c,msg){console.log((c?'  ok   ':'  FAIL ')+msg);if(!c)failed=true;}
 const f3=v=>v.toFixed(3).padStart(7),f2=v=>v.toFixed(2).padStart(6);
-// v11.280: the island is m171, the nearest small one to the stage (land r 1.5 km, 180 m up). To v11.279 it was ours, at the origin, and each
+// v11.280: the island is m171, the nearest small one to the stage (land r 1.5 km, 165 m up; 180 to v11.280). To v11.279 it was ours, at the origin, and each
 // site a radius on it by hand; ours went with the pins (TETHYS.md, the one-offs), so each site is now found down its radial by the depth it had
 // on ours (the fed flank's break −130, its slope −260), a side's by m171's own (its shore steep to −160 at 2.6 km, a terrace to −200 at
 // 3.6, the slope past it: ours' shelf was −53, its break −122), and the lee's by m171's own eddies (world.js eddyBuild: the first straight

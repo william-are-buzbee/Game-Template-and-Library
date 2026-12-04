@@ -12,13 +12,13 @@ module.exports={
   lagoon:[2473,1448],    // the stage's own shallows, −5 m
   rock:[5673,138],       // hard floor, flat to 2 m over 20, −13 m (substrate 0.91), the nearest such to the stage: the walkers' and the hook's ground
   flats:[1753,2498],     // a gentle shore 1 km from the stage: at low water a third of its 60 m round in the wet band (TIDEW), the most near the stage
-  flank:[-15027,20198],  // a fed flank, −157 m: the flashers' stock 0.52, the brightest of the 150–600 m water within 20 km
+  flank:[-14527,21448],  // a fed flank, −151 m: the flashers' stock 0.57, the brightest of the 150–600 m water within 20 km (v11.281: m171 came out 15 m lower under the sea's new curve; to v11.280 (−15027, 20198))
   deep:[4945,3568],      // the nearest floor under −650 m to the stage (3.1 km), mud (substrate 0.15): the pall's water, the nepheloid layer
   abyss:[12114,6340],    // the nearest floor under −1150 m (10.7 km), mud: the old chemocline's column
   ring:[2967,2072],      // the tidal front's ring off the stage, its floor −117 m (the crop's live 0.70 against 0.22 past the break)
   beside:[3585,2540],    // past the break beside it, −278 m: the slope with no ring
   surf:[6773,-8502],     // windward shallows, −5 m, the wave exposure whole (11 km from the stage)
-  lee:[-15977,21048],    // lee shallows on sand, −6 m (substrate 0.28, exposure 0.39), the sandiest such within 30 km
+  lee:[-16427,21348],    // lee shallows on sand, −4 m (substrate 0.27, exposure 0.32), the second sandiest such within 30 km: the sandiest, (−16127, 22998), has no cell near it where test/ringmouths.js's lone quill finds a spot (v11.281, as the flank; to v11.280 (−15977, 21048))
   wood:[1473,698],       // a coast wood on m168 above the stage, +106 m, the canopy whole
   arena:[-1477,12398],   // a floor flat to 3 m over 60 × 160 m at −26 m (11.4 km from the stage): combat's ground. Six such strips at −17 to −27 m within 40 km;
                          // at the other five one to four of combat's ridge checks fail (the miss, the orbit, the fold): they are marginal to the ground

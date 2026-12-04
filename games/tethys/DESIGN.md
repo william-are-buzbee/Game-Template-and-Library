@@ -137,7 +137,7 @@ power law (`vol` 6 km³, `beta` 0.75, `vMax` 3000), scattered over `foot` 40 km 
 each member, at its birth, the edifice that holds its volume by where its base lies below the sea — 12° under it, 7° above (`rgShape2`,
 v11.121; to v11.120 a 12° cone with a 7° land drawn over it, 2–2.6 V; `rgShape`'s 12° cone stays as the history's bound), its base the plateau (`platW`, `headR`, solved so the floor beside ours is `floor`)
 plus the plate's cooling (`plateAge`), the swell (`swell`, `swellW`) and the flexure of every load (`Te`, kei by `rgKei`); erosion (`erode`)
-and planing (`plane`, `wb`) after the shield; the reef by `rgSea` (Earth's sawtooth) at `reef` mm/yr decaying with depth (`light`), drowned
+and planing (`plane`, `wb`) after the shield; the reef by `rgSea` (Tethys's curve since v11.281, `rgSeaSet`: TETHYS.md; Earth's sawtooth to v11.280) at `reef` mm/yr decaying with depth (`light`), drowned
 past `photic`, none on the fed face (`fedL`, `fedK`). The pins' volumes are tuned by secant until their summits are `REGION_PINS`'s, and with them the members in `tune` (v11.121: the awesome
 shield's 2,533 m, the person's answer (c) — on Earth's slopes it needs `Te` 15, 6,290 km³). The members in `strike` (by seed; v11.244, the person: no two sunken
 islands in one spot) are never born — no record, reef, load or moat — and the pins refit without them: seed 32's m122, the 799 m island 48 km east of ours,
