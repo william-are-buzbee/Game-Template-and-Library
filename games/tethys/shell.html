@@ -30,7 +30,6 @@ canvas{display:block;outline:none;touch-action:none}
 #cstrip span{position:absolute;top:7px;font-size:11px;font-weight:300;letter-spacing:.3em;text-indent:.3em;color:rgba(215,228,235,.62);transform:translateX(-50%)}
 #cstrip i{position:absolute;top:10px;width:1px;height:5px;background:rgba(215,228,235,.22)}
 #ctick{position:absolute;left:130px;top:0;width:1px;height:5px;background:rgba(235,240,245,.7)}
-#cpeak{position:absolute;top:20px;width:3px;height:3px;margin-left:-1px;border-radius:50%;background:rgba(235,240,245,.6);opacity:0;transition:opacity .6s}
 #hint{position:fixed;bottom:46px;left:0;right:0;text-align:center;font-size:12px;text-shadow:0 0 6px rgba(0,0,0,.9),0 1px 2px rgba(0,0,0,.9);letter-spacing:.25em;opacity:0;transition:opacity 1.4s;color:rgba(200,215,225,.55);pointer-events:none;padding:0 20px}
 #menu{position:fixed;inset:0;display:flex;flex-direction:column;opacity:1;transition:opacity 1.3s;pointer-events:none} /* the canvas takes the drag (bestiary, lab); only the words are clickable */
 #menu.gone{opacity:0;pointer-events:none}
@@ -205,7 +204,7 @@ body.creator #title{opacity:0!important}
 <div id="hurt" class="layer"></div>
 <div id="biome"></div>
 <div id="hint"></div>
-<div id="compass"><div id="cstrip"><span style="left:0px">n</span><i style="left:108px"></i><span style="left:216px">e</span><i style="left:324px"></i><span style="left:432px">s</span><i style="left:540px"></i><span style="left:648px">w</span><i style="left:756px"></i><span style="left:864px">n</span><i style="left:972px"></i><span style="left:1080px">e</span><i style="left:1188px"></i><span style="left:1296px">s</span><i style="left:1404px"></i><span style="left:1512px">w</span><i style="left:1620px"></i><span style="left:1728px">n</span><i style="left:1836px"></i><span style="left:1944px">e</span><i style="left:2052px"></i><span style="left:2160px">s</span><i style="left:2268px"></i><span style="left:2376px">w</span><i style="left:2484px"></i><span style="left:2592px">n</span></div><b id="ctick"></b><b id="cpeak"></b></div>
+<div id="compass"><div id="cstrip"><span style="left:0px">n</span><i style="left:108px"></i><span style="left:216px">e</span><i style="left:324px"></i><span style="left:432px">s</span><i style="left:540px"></i><span style="left:648px">w</span><i style="left:756px"></i><span style="left:864px">n</span><i style="left:972px"></i><span style="left:1080px">e</span><i style="left:1188px"></i><span style="left:1296px">s</span><i style="left:1404px"></i><span style="left:1512px">w</span><i style="left:1620px"></i><span style="left:1728px">n</span><i style="left:1836px"></i><span style="left:1944px">e</span><i style="left:2052px"></i><span style="left:2160px">s</span><i style="left:2268px"></i><span style="left:2376px">w</span><i style="left:2484px"></i><span style="left:2592px">n</span></div><b id="ctick"></b></div>
 <div id="boot" class="layer"></div>
 <div id="menu">
   <div id="title">tethys</div><div id="bootline" class="wait"><i></i></div>

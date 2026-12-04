@@ -99,7 +99,7 @@ function fire(k,e){const L=handlers[k];if(L)for(const f of L.slice())f(e||{});} 
 // the paths the person actually plays. It threw 'no lock' before, which left the test on the drag fallback and never on either
 // (the mouse reached zoo.js only). `global.__nolock` puts the refusal back, for the drag fallback (smoke.js).
 global.document={getElementById:el,querySelectorAll(){return[];},addEventListener(n,f){(handlers['doc:'+n]=handlers['doc:'+n]||[]).push(f);},createElement(){return el('cv');},pointerLockElement:null,exitPointerLock(){this.pointerLockElement=null;fire('doc:pointerlockchange');}};
-global.window=global;global.innerWidth=1280;global.innerHeight=720;global.screen={width:1920,height:1080};global.location={hash:process.env.TIER?'#'+process.env.TIER:''};global.navigator={maxTouchPoints:0};
+global.window=global;global.innerWidth=1280;global.innerHeight=720;global.screen={width:1920,height:1080};global.location={hash:'#'+[process.env.TIER,'stage'].filter(Boolean).join(',')}; /* #stage (v11.280): a new game at the stage, not in shallows at random, so a run is the run before it */global.navigator={maxTouchPoints:0};
 global.addEventListener=(n,f)=>{(handlers['win:'+n]=handlers['win:'+n]||[]).push(f);};
 let __now=0;let raf=null;global.requestAnimationFrame=f=>{raf=f;};global.__step=function(n){for(let i=0;i<n;i++){const f=raf;raf=null;__now+=global.__FRAME_MS||1000/60;f(__now);}};global.performance={now:()=>__now};
 global.setTimeout=(f)=>{f();};

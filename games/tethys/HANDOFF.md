@@ -4,12 +4,20 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.280 (4 Dec 2026): nothing pinned** (TETHYS.md steps 1–3; world.js, region.js, player.js, save.js; test/places.js, new). The one-offs
+are gone (the vent and its chimney, the seeps, the cone, the collapse, the dikes, ours' rifts, rim, lee shadow and tidal cylinder; the six vent
+species built, never placed); ours and the giant are un-pinned, so `ISLANDS` is the model's 14 members and the origin is +213 m on m168; a new
+game starts in random shallows, and the stage (menu, bestiary, lab, respawn, tests) is the shallows nearest the origin, found at load, (2473,
+1698). Every test that stood on ours stands at a found place (test/places.js). Findings in the CHANGELOG: the start's shallows are young rock with
+no sand or shelter near, the tidal front is a ~16 m depth contour round every island until the flow's pass, combat's ridge checks are marginal to
+the ground. **Ask:** a few new games' starts; the title screen's shot; TETHYS.md's Open (the curve, m122).
+
 **v11.279 (4 Dec 2026): what Tethys is** (TETHYS.md, new; docs only). The rule, the person's: Tethys has Earth's physics and differs from
 Earth only in the givens TETHYS.md lists — anything not on the list is Earth's. Decided: un-pin ours and the giant (the least derived ground in
 the world: the November passes skip them), nothing placed by hand (the vents, the seeps, the cone, the collapse and the dikes go until generators
 bring them back everywhere), Tethys's own sea-level curve with the terraces cut from it, the east kept. Answered 4 Dec: the explorer's list as
-drafted, the vent species may vanish meanwhile, the start any shallows at random, the plateau the near-ridge plume (not built). **Ask:** whether
-collapses come back as a generator; the curve.
+drafted, the vent species may vanish meanwhile, the start any shallows at random, the plateau the near-ridge plume (not built). Collapses come
+back as a generator (answered 4 Dec, v11.280). **Ask:** the curve.
 
 **v11.278 (3 Dec 2026; made 2 Dec as a v11.269): the hover holds its station in a current** (creatures_ai.js `seek`'s `fight`, `restStep`; test/clock.js; BEHAVIOUR §2). A
 resting hoverer fought the current at the same 0.1 of its speed it drifts at, so a needle in a 0.7 m/s current slid off its spot all its rest; now it
@@ -24,11 +32,6 @@ next work starts from the new world generation.
 
 **v11.269 (2 Dec 2026): the noise buffers' own stream** (audio.js `auRng`; test/sound.json, test/snow.js). The sound check broke on a change to the
 world with no sound changed: the noise buffers drew from Math.random after the boot's draws. Each now has its own seeded stream.
-
-**v11.268 (1 Dec 2026): colour as tabs** (creatures_spec.js `coatFromColour`, `coatTab`; creator.js `crtCoats`; test/creator.js; CREATOR.md
-Twenty-second round). The person found the painter confusing; now the coats' card has tabs — its kind's coats, each pigment its clade carries, and
-nonsense — each twelve whole-creature palettes: one click colours the whole animal (body, countershaded belly, darker marks, softer fins). The painter
-is struck. **Next, the person's:** countershading by degree, texture. **Ask:** whether twelve a tab is enough.
 
 ## Open
 

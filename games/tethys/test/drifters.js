@@ -22,7 +22,7 @@ function clearAll(){for(const c of X.creatures.slice())X.removeCreature(c);X.sch
 const hold=()=>{P.vel.set(0,0,0);};
 let noon=0,hi=-2;for(let h=0;h<30;h+=0.05){X.setClock(h);if(X.CK.sun>hi){hi=X.CK.sun;noon=h;}}
 X.choose(1);P.dead=false;X.setClock(noon);
-const AT=[330,40];X.at(AT[0],AT[1]);const ch=X.chunkIJ(X.cellOf(AT[0]),X.cellOf(AT[1]));
+const PL=require('./places.js'),AT=PL.weed;X.at(AT[0],AT[1]);const ch=X.chunkIJ(X.cellOf(AT[0]),X.cellOf(AT[1])); // a stalk forest's cells (test/places.js)
 let SX=0,SZ=0;for(let r=0;r<200&&!SX;r+=8)for(let a=0;a<16&&!SX;a++){const x=AT[0]+Math.cos(a*0.39)*r,z=AT[1]+Math.sin(a*0.39)*r,h=X.groundAt(x,z);if(h<-25&&h>-50)SX=x,SZ=z;}
 const SH=X.groundAt(SX,SZ),Y=SH+12;
 function fish(kind,pos){const it=X.makeSchool(ch,kind,pos,1,Math.random,{ent:-1});while(!it.next().done);const s=X.schools[X.schools.length-1];s.t=1e9;s.scanT=1e9;return s.members[0];}
@@ -76,7 +76,7 @@ console.log('the sailer');
 
 // ---- 3. the stranding ----
 console.log('the stranding');
-{let fx=0,fz=0;const T=X.TIDE;for(let r=150;r<2500&&!fx;r+=3)for(let a=0;a<64;a++){const x=Math.cos(a/64*Math.PI*2)*r,z=Math.sin(a/64*Math.PI*2)*r,h=X.groundAt(x,z);if(h>T-0.3&&h<T+0.8){fx=x;fz=z;break;}}
+{let fx=0,fz=0;const T=X.TIDE,LG=PL.lagoon;for(let r=0;r<2500&&!fx;r+=3)for(let a=0;a<64;a++){const x=LG[0]+Math.cos(a/64*Math.PI*2)*r,z=LG[1]+Math.sin(a/64*Math.PI*2)*r,h=X.groundAt(x,z);if(h>T-0.3&&h<T+0.8){fx=x;fz=z;break;}}
   check(!!fx,'a shoal at the waterline ('+fx.toFixed(0)+', '+fz.toFixed(0)+', the ground '+X.groundAt(fx,fz).toFixed(2)+' against the tide '+T.toFixed(2)+')');
   if(fx){X.at(fx,fz);clearAll();const sch=X.chunkIJ(X.cellOf(fx),X.cellOf(fz));const sl=X.spawn(sch,'sailer',X.V3(fx,X.TIDE,fz),Math.random,{ent:-1});
     P.pos.set(fx+40,X.TIDE-3,fz);hold();const k=frames(60*3,()=>{P.pos.set(fx+40,X.TIDE-3,fz);hold();return !sl.alive;});

@@ -9,7 +9,7 @@ const util=fs.readFileSync(path.join(root,'vendor/wb-core.global.js'),'utf8')+'\
 const cut=world.indexOf('// ---------- the light');if(cut>0)world=world.slice(0,cut); // the geology, the fields and the landmarks; nothing that needs the scene
 world+='\n'+fs.readFileSync(path.join(root,'src/region.js'),'utf8'); // v11.102: the model's members and floor (region.js at load)
 const THREE={Vector3:class{constructor(x,y,z){this.x=x;this.y=y;this.z=z;}},Matrix4:class{},Quaternion:class{}};
-const Wd=new Function('THREE',util+'\n'+world+'\nreturn {sample,HALF,WX0,WX1,WZ0,WZ1,WORLD,CELL,NCELL,LM,CUR_A,WIND_A,OXY,FI,ISLE,ISLANDS:typeof ISLANDS==="object"?ISLANDS:[],BASIN:typeof BASIN==="object"?BASIN:null};')(THREE);
+const Wd=new Function('THREE',util+'\n'+world+'\nreturn {sample,HALF,WX0,WX1,WZ0,WZ1,WORLD,CELL,NCELL,CUR_A,WIND_A,OXY,FI,ISLANDS:typeof ISLANDS==="object"?ISLANDS:[],BASIN:typeof BASIN==="object"?BASIN:null};')(THREE);
 const W=+(process.env.W||1200),SPAN=+(process.env.SPAN||Math.max(Wd.WX1-Wd.WX0,Wd.WZ1-Wd.WZ0)),CX=+(process.env.CX||(Wd.WX0+Wd.WX1)/2),CZ=+(process.env.CZ||(Wd.WZ0+Wd.WZ1)/2),OUT=process.env.OUT||'map.png';
 const M=SPAN/W; // metres a pixel
 const x0=CX-SPAN/2,z0=CZ-SPAN/2,px=(x)=>(x-x0)/M,pz=(z)=>(z-z0)/M;
@@ -32,9 +32,6 @@ const CELL=Wd.CELL,FR=4;if(SPAN<=60000){for(let i=Wd.WORLD.i0;i<=Wd.WORLD.i1;i+=
 rect(Wd.WX0+25,Wd.WZ0+25,Wd.WX1-25,Wd.WZ1-25,GREY,6); // the clamp
 rect(-Wd.HALF,-Wd.HALF,Wd.HALF,Wd.HALF,GREY,3);label(px(-Wd.HALF)+4,pz(-Wd.HALF)-10,'the old square (v11.65–105\'s world, 51.6 km)',GREY);
 rect(-1720,-1720,1720,1720,YEL,4);label(px(-1720)+4,pz(-1720)-10,'the island\'s square (v11.57\'s world, 3.4 km)',YEL); // the old world
-// landmarks
-for(const k in Wd.LM){if(k==='all')continue;const p=Wd.LM[k];ring(p.x,p.z,Math.max(60,3*M),WHITE);label(px(p.x)+6,pz(p.z)-4,k+' '+Math.round(p.h),WHITE);}
-ring(Wd.ISLE.x,Wd.ISLE.z,120,WHITE);label(px(Wd.ISLE.x)+6,pz(Wd.ISLE.z)+6,'the isle',WHITE);
 for(const R of Wd.ISLANDS){ring(R.x,R.z,R.reach*R.sc,GREY,4);if(R.land)ring(R.x,R.z,R.land.r*R.sc,GREY);label(px(R.x)+8,pz(R.z)+16,'built: '+R.id+(R.land?' +'+Math.round(R.land.h):R.rimR!==undefined&&R.rimH!==undefined?' reef '+R.rimH:R.bare!==undefined?' '+R.bare:''),GREY);} // the game's island records (v11.61): the centre and the reach; the land's radius and summit (v11.62)
 // the current and the wind: arrows from the corner
 function arrow(x,y,a,len,col,name){const dx=Math.cos(a)*len,dy=Math.sin(a)*len;line(x,y,x+dx,y+dy,col);for(const s of [-1,1]){line(x+dx,y+dy,x+dx-Math.cos(a+s*0.5)*10,y+dy-Math.sin(a+s*0.5)*10,col);}label(x+dx+6,y+dy-4,name,col);}

@@ -31,7 +31,8 @@ truth. Everything (cell grids, the far terrain, landmark search, structure and f
 it. **The world is a rectangle (v11.112, `WORLD`: cells [i0, i1) × [j0, j1), x `WX0`…`WX1`, z `WZ0`…`WZ1`; `gridIn`, `inWorld`, `worldX`/`worldZ` the clamp) — since v11.136 cells −392 … 1807 by −432 … 911, x −110.1 … 362.9 km, z −118.7 … 170.3 km, 473 × 289 km: every member's reach and the whole platform with 30 km of open sea round them (v11.115–135 the province (GLOBE §10.1): cells −232 … 1543 by −352 … 703, x −75.7 … 306.2 km, z −101.5 … 125.6 km, 382 × 227 km round the region model's members' feet, the platform cut east and south) (±70,520 v11.106–114, cells −208 … 447, `WORLD70`, a square to v11.111); `NCELL` and `HALF` are the old square's, the grid's anchor (cell (0, 0) its corner) and the fine ledger's box, and the old square is v11.105's to the bit over 150,000 samples.** `CELL=215, NCELL=240, HALF=25800` (v11.65; 120 and 12900 from v11.58, 16 and 1720 to v11.57 — the island's own square is the middle 16 cells and is untouched to the bit, verified over 185,761 samples at every change — but once, on purpose: v11.95 struck the pit, and the 491 samples within 130 m of it are all that moved; the whole 25.8 km world of v11.64 likewise at 50 m). The geology it encodes is PLANET.md's Geology section (the caldera and its rim, the
 shield profile, the terraces as rings, the collapse scarp and fan, the dike ridges, the rift arms with the
 fissure, the flank cone); its parameters are the constants at the top of world.js (`WIND_A`, `CUR_A`, `RIFT_A`, `COLL`,
-`DIKE`, `RIM_R`, `VENT`, `SEEP` (v11.96), `ISLE`, `FLANK_*`; `PIT` until v11.95) — and since v11.61 those constants are one record, `ISLANDS[0]`: an island is a record
+`DIKE`, `RIM_R`, `VENT`, `SEEP` (v11.96), `ISLE`, `FLANK_*`; `PIT` until v11.95) — and since v11.61 those constants are one record, `ISLANDS[0]` (to v11.279: since v11.280
+every record is region.js's, none pinned, and the one-offs are gone, TETHYS.md): an island is a record
 (place, turn, radial scale, noise offset, the profile as steps, the terraces, the rim, the collapse, the dikes, the rifts, the fissure, the cone,
 the lower flank, its reach), `islandH()` is the geology in the island's own frame, and `sample()` takes the smooth max of every island in reach over
 the basement with the highest island's conditions (the saddle between two is the max of both). Proved bit-identical for ours over the old square
@@ -97,8 +98,9 @@ gap's jet 0.33 (gold). **The maps**: the two crops on a log scale (`plankEnc`, 0
 water map's alpha — filled and blurred with the colour and the floor (`wmFill`/`wmBlur`, one sample() per texel), because the fragment shaders
 were at WebGL's 16 texture units and a third map could not be bound (seen: the world was the veil alone). **The clock** (`uFogB`, `FOG_B`,
 far.js `bloomTick` per frame): the front is a Gaussian on X about `xc` 2.1 (width `xs` 0.3), shifted by 3·log10(amp/springAmp) — the ring sits
-on the shelf break (~125 m where the stream round the rim's cylinder is 1 m/s, ~55 m where it is 0.75) at springs and moves onto the shelf
-(~38 m) at neaps, and is broken at the two stagnation points on the current's axis; it feeds the lit layer × (1 + `front` 1.2; 2.0 to v11.81) and unmakes the
+where the open stream (0.5 m/s at springs) mixes the column, ~16 m, and moves shoreward at neaps, a whole depth contour round every island
+(v11.280; to v11.279 ours' tidal cylinder put it on the shelf break, ~125 m, and broke it at the two stagnation points on the current's axis,
+which the flow's pass will bring back by rule, TETHYS.md); it feeds the lit layer × (1 + `front` 1.2; 2.0 to v11.81) and unmakes the
 deep maximum × (1 − 0.7). The storm's pulse: the rain of the past four days (`weatherAt`, 2 h steps) through a kernel rising over a day and
 decaying over three, less `calm` 0.15 (the trades' own showers — one most days — are the climatology, not a storm), × `storm` 4 on the gold:
 ×1.7 at the peak of a 24-day run. **The vertical** (`bloomC`, from a texel, the floor's depth and the point's depth): green to 45 m fading
@@ -557,7 +559,9 @@ a low spring; the island's dry land goes 2 → 3 → 6 ha from high to low sprin
 to the water in the sway shader (`cap`, [The bend](#contact)). Not done: the cones and crowns opening on the flood; the
 rim stays where it is (raise it 2 m in `sample()` if land should survive high water); day and night on the same clock.
 
-**The tidal stream (`world.js` `tidalAt`, `TIDE_A`, `TIDE_U`, `TIDE_R`).** The ocean's tide moves water past the island as a
+**The tidal stream (`world.js` `tidalAt`, `TIDE_A`, `TIDE_U`).** *v11.280 (TETHYS.md, the one-offs): the stream is the open ocean's
+everywhere, `TIDE_U` along `TIDE_A`, until the flow's pass bends it round every island by rule; what follows is ours' cylinder to v11.279.*
+The ocean's tide moved water past the island as a
 rectilinear stream along `TIDE_A` (= `CUR_A`; toward it on the flood, back on the ebb), deflected by the shield as potential
 flow round a cylinder of radius `TIDE_R` 900 (the slope: over the shelf and terraces the water is too shallow to go over).
 Inside the cylinder the surface flow: tangential, 2·`TIDE_U` (1.0 m/s) on the flanks square to the axis, nothing at the

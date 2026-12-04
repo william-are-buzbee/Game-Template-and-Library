@@ -26,7 +26,7 @@ console.log('the body');
   check(A.prey.indexOf('hoop')>=0,'and the abyssal eats it ('+A.prey.join(', ')+')');}
 
 console.log('in a swarm');
-{X.choose(1);const i=X.cellOf(0)+6,j=X.cellOf(0)+6;X.loadChunkNow(i,j);const ch=X.chunkIJ(i,j);for(const c of X.creatures.slice())X.removeCreature(c);
+{X.choose(1);const OP=require('./places.js').open,i=X.cellOf(OP[0]),j=X.cellOf(OP[1]);X.loadChunkNow(i,j);const ch=X.chunkIJ(i,j);for(const c of X.creatures.slice())X.removeCreature(c);
   const x=ch.x0+100,z=ch.z0+100,y=(X.clockTick(),X.swarmDepth(X.groundAt(x,z),X.CK.dayK,X.CK.moonL,0.5));X.player.pos.set(x+120,y,z);X.player.vel.set(0,0,0); // the swarm at its daily layer, where it rests between the dusk and the dawn
   const sw=X.spawn(ch,'swarm',X.V3(x,y,z),X.mulberry(4),{ent:-1});sw.pig=X.swarmPig(x,y,z);sw.q=0.5;sw.home.copy(sw.pos);sw.flesh=X.bioMass(sw.def);
   const h=X.spawn(ch,'hoop',X.V3(x-40,y,z),X.mulberry(5),{ent:-1});h.hunger=0.9;const f0=sw.flesh;let open=0,inside=0,reached=-1;

@@ -15,7 +15,7 @@ const tmp=path.join(require('os').tmpdir(),'tethys_clock_'+process.pid+'.js');
 fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
 process.env.PICK='0';
 require('./stub.js');require(tmp);fs.unlinkSync(tmp);
-const X=global.__ck;let fails=0;const AT=[900,0];X.at(AT[0],AT[1]); // the open water east of the start, its floor ~140 m down (the start's own cells are the lagoon's 22 m)
+const X=global.__ck;let fails=0;const AT=require('./places.js').open;X.at(AT[0],AT[1]); // open water off the stage, its floor 130 m down (test/places.js)
 function check(ok,msg){if(!ok){fails++;console.error('  FAIL '+msg);}else console.log('  ok   '+msg);}
 const dt=1/60,P=X.player,ch=X.chunkIJ(X.cellOf(AT[0]),X.cellOf(AT[1]));
 function frames(n,each){for(let i=0;i<n;i++){X.setT(X.t+dt);X.updateSchools(dt);X.updateCreatures(dt);if(each&&each(i))return i;}return -1;}

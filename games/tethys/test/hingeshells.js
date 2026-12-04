@@ -23,8 +23,9 @@ function clearAll(){for(const c of X.creatures.slice())X.removeCreature(c);X.sch
 const hold=()=>{P.vel.set(0,0,0);};
 let noon=0,hi=-2,midnight=0,lo=2;for(let h=0;h<30;h+=0.05){X.setClock(h);if(X.CK.sun>hi){hi=X.CK.sun;noon=h;}if(X.CK.sun<lo){lo=X.CK.sun;midnight=h;}}
 X.choose(1);P.dead=false;
-// the shelf's rock at (330, 0)'s cells: a stretch of hard floor for the walkers and the hunters
-const AT=[330,40];X.at(AT[0],AT[1]);const ch=X.chunkIJ(X.cellOf(AT[0]),X.cellOf(AT[1]));
+// a stretch of hard floor 13 m down (test/places.js rock) for the walkers and the hunters: out of the weed's cover, and in the light ours' shelf had
+// at (330, 40), 14.5 m down, to v11.279
+const PL=require('./places.js'),AT=PL.rock;X.at(AT[0],AT[1]);const ch=X.chunkIJ(X.cellOf(AT[0]),X.cellOf(AT[1]));
 let SX=0,SZ=0;for(let r=0;r<200&&!SX;r+=8)for(let a=0;a<16&&!SX;a++){const x=AT[0]+Math.cos(a*0.39)*r,z=AT[1]+Math.sin(a*0.39)*r,h=X.groundAt(x,z);if(h<-12&&h>-40)SX=x,SZ=z;}
 const SH=X.groundAt(SX,SZ);
 const put=(kind,x,z,up)=>{const c=X.spawn(ch,kind,X.V3(x,X.groundAt(x,z)+(up||1),z),Math.random,{ent:-1});c.home.copy(c.pos);c.hunger=0;c.cool=0;c.scanT=0;return c;};
@@ -102,7 +103,7 @@ console.log('the hook');
 console.log('the flats');
 {let low=-1,high=-1;for(let h=midnight-15;h<midnight+15;h+=0.05){X.setClock(h);if(X.CK.night<0.9)continue;if(low<0&&X.CK.hi<0.1)low=h;if(high<0&&X.CK.hi>0.9)high=h;}
   check(low>=0&&high>=0,'a low and a high water at night');X.setClock(low);const T0=X.TIDE;
-  let fx=0,fz=0;for(let r=300;r<3000&&!fx;r+=20)for(let a=0;a<48;a++){const x=Math.cos(a/48*Math.PI*2)*r,z=Math.sin(a/48*Math.PI*2)*r,h=X.groundAt(x,z);if(h<T0-1.5&&h>T0-4){let wet=false;for(let b=0;b<8&&!wet;b++){const g=X.groundAt(x+Math.cos(b*0.785)*30,z+Math.sin(b*0.785)*30);if(g>T0+0.5&&g<T0+2)wet=true;}if(wet){fx=x;fz=z;break;}}}
+  let fx=0,fz=0;const LG=PL.flats;for(let r=0;r<3000&&!fx;r+=20)for(let a=0;a<48;a++){const x=LG[0]+Math.cos(a/48*Math.PI*2)*r,z=LG[1]+Math.sin(a/48*Math.PI*2)*r,h=X.groundAt(x,z);if(h<T0-1.5&&h>T0-4){let wet=false;for(let b=0;b<8&&!wet;b++){const g=X.groundAt(x+Math.cos(b*0.785)*30,z+Math.sin(b*0.785)*30);if(g>T0+0.5&&g<T0+2)wet=true;}if(wet){fx=x;fz=z;break;}}}
   check(!!fx,'a shore at low water: 1.5–4 m under the low tide\'s line, the wet sand within 30 m ('+fx.toFixed(0)+', '+fz.toFixed(0)+')');
   if(fx){X.at(fx,fz);clearAll();const sch=X.chunkIJ(X.cellOf(fx),X.cellOf(fz));
     const sc=X.spawn(sch,'scuttle',X.V3(fx,X.groundAt(fx,fz)+0.6,fz),Math.random,{ent:-1});sc.home.copy(sc.pos);sc.hunger=0;

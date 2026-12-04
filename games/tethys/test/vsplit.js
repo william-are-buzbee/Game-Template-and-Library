@@ -13,7 +13,7 @@ const js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).joi
 const tmp=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'tethys-vsplit-')),'bundle.js');fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
 const log=console.log;console.log=()=>{};console.warn=()=>{};process.env.PICK='0';require('./stub.js');require(tmp);console.log=log;
 const X=global.__V;let fails=0;const ok=(c,m)=>{log((c?'  ok   ':'  FAIL ')+m);if(!c)fails++;};
-const HEAVY=1<<2,places=[[330,0],[147,-443],[69950,29582]];
+const HEAVY=1<<2,PL=require('./places.js'),places=[PL.weed,PL.flats,[69950,29582]]; // v11.280: a stalk forest and a gentle shore near the stage (ours' forest at 330, 0 and its edge at 147, −443 to v11.279)
 const split=X.FLORA.filter(f=>f.geo&&f.vars&&f.vars.length===3&&!f.card&&!f.pads&&f.mat);
 function load(on){for(const f of split){if(on){f.gp=f.geo;f.mp=f.mat;f.split={geo:f.geo,heavy:HEAVY,key:{id:f.id+' (light)'}};}else{delete f.gp;delete f.mp;delete f.split;}}
   const out=new Map();let n=0;

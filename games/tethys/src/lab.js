@@ -90,7 +90,7 @@ function labBuild() {
     lab.o.y = Math.max(groundAt(lab.o.x, lab.o.z) + size * 0.4, Math.min(lab.o.y, TIDE - 1 - size * 0.4));
   } else if (LAB_STAGE.open) lab.o.set(LAB_STAGE.x, LAB_STAGE.y, LAB_STAGE.z); // v11.252: in open water, a floor animal too (nothing under it to stand on)
   else {
-    lab.o.set(0, floor ? floor0 + size * 0.35 : clamp(floor0 + 4.5 + size * 0.5, floor0 + 3, TIDE - 2 - size * 0.4), 0);
+    lab.o.set(STAGE.x, floor ? floor0 + size * 0.35 : clamp(floor0 + 4.5 + size * 0.5, floor0 + 3, TIDE - 2 - size * 0.4), STAGE.z);
   }
   b.g.position.copy(lab.o);
   castOn(b.g);
@@ -1474,7 +1474,7 @@ function labDrop() {
         .applyQuaternion(player.g.quaternion)
         .multiplyScalar(6 + s.size * 2)
         .add(player.pos)
-    : LAB_STAGE.open ? V3(lab.o.x + 2, lab.o.y, lab.o.z - 6) : V3(2, floor0 + 4 + s.size * 0.5, -6); // beside the stage (v11.252: the cells stream round it)
+    : LAB_STAGE.open ? V3(lab.o.x + 2, lab.o.y, lab.o.z - 6) : V3(STAGE.x + 2, floor0 + 4 + s.size * 0.5, STAGE.z - 6); // beside the stage (v11.252: the cells stream round it)
   p.y = Math.max(p.y, groundAt(p.x, p.z) + s.size * 0.4);
   const ch = chunkAt(p.x, p.z);
   if (!ch) {
@@ -1512,7 +1512,7 @@ function labEnter(spec, asPlayer) {
   } else {
     menuPage('none');
     if (LAB_STAGE.open) {player.pos.set(LAB_STAGE.x, LAB_STAGE.y, LAB_STAGE.z); eyeSnap = true; hazeSnap = true;} // the eye and the haze at the noon light at once
-    else player.pos.set(0, dispY, 0); // the cells stream round player.pos: the peak, where the creature is shown (v11.47.2: the menu's camera may be anywhere)
+    else player.pos.set(STAGE.x, dispY, STAGE.z); // the cells stream round player.pos: the stage (player.js STAGE; the peak to v11.279), where the creature is shown (v11.47.2: the menu's camera may be anywhere)
   }
   hintEl.textContent = isTouch
     ? 'drag to turn'

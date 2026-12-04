@@ -13,7 +13,7 @@
 //   cells      3×3 cells at five places (the forest's shelf, an atoll, the platform, the open sea, the giant's coast) generated whole (chunks.js
 //              genChunk drained, as loadChunkNow does), the time a cell and the share of it inside spawn() and inside compile(); each step of
 //              the generator timed apart and each step the least of its rounds
-//   frame      the player put at the forest's shelf (330, −12, 0: the heaviest place) and FRAMES frames stepped (the render left out): updateSchools +
+//   frame      the player put at a stalk forest (test/places.js weed, −18 m; ours' forest's shelf at 330, −12, 0 to v11.279, the heaviest place) and FRAMES frames stepped (the render left out): updateSchools +
 //              updateCreatures a frame, on the real clock, with every creature the cells round it hold; each frame the least of its rounds
 // and what it proves: every creature those cells placed (its kind, place, coat class, scale; every mesh's geometry — position, normal, colour, the
 // pattern — its far bake's, its hit capsules, coverings, grip, edge, gape and mass) and each body posed by its own anim at a fixed time, hashed; and after
@@ -34,7 +34,7 @@
 const path=require('path');
 const here=path.join(__dirname,'..'),roots=(process.env.BASE?[path.resolve(process.env.BASE)]:[]).concat([here]),N=+(process.env.N||8),FRAMES=+(process.env.FRAMES||300),BLOCK=+(process.env.BLOCK||20),SETTLE=+(process.env.SETTLE||60);
 const ONLY=new Set((process.env.ONLY||'build,cells,frame').split(','));
-const PLACES={forest:[330,0],atoll:[108100,4000],platform:[216062,15900],sea:[20000,40000],giant:[-12000,6000]};
+const PL=require('./places.js'),PLACES={forest:PL.weed,atoll:[108100,4000],platform:[216062,15900],sea:[20000,40000],wood:PL.wood}; // v11.280: a stalk forest and m168's coast wood (ours' forest at 330, 0 and the giant's coast at −12000, 6000 to v11.279)
 const {playwright,open}=require('./benchpage.js'); // the page, its clock and seed, and three's UUIDs on a stream of their own (test/benchpage.js, v11.179: shared with test/gpu.js)
 // ---- in the page: the bench's pieces as window.__bc, each called from node on its own (v11.237.1), so two pages can take turns ----
 function inPage(){const now=()=>window.__real(),B={};
@@ -68,8 +68,8 @@ function inPage(){const now=()=>window.__real(),B={};
     return {n:nc,hash:H.h.toString(16),pose:P.h.toString(16),per};};
   // frame: the forest's shelf, the cells round it loaded, then frameRun(n) as often as asked, then frameEnd
   const F={};
-  B.frameStart=()=>{F.rf=window.renderFrame;window.renderFrame=function(){}; // the render left out: software WebGL takes seconds a frame, and the creatures' work is the CPU's
-    player.pos.set(330,-12,0);camera.position.set(330,-12,0);cellsAround();window.__step(30);
+  B.frameStart=FP=>{F.rf=window.renderFrame;window.renderFrame=function(){}; // the render left out: software WebGL takes seconds a frame, and the creatures' work is the CPU's
+    player.pos.set(FP[0],-18,FP[1]);camera.position.set(FP[0],-18,FP[1]);cellsAround();window.__step(30);
     F.ms=[];F.u=window.updateCreatures;F.sc=window.updateSchools;let ss=0;window.updateSchools=function(dt){const t0=now();F.sc(dt);ss=now()-t0;};window.updateCreatures=function(dt){const t0=now();F.u(dt);F.ms.push(now()-t0+ss);};};
   B.frameRun=n=>{window.__step(n);};
   B.frameEnd=()=>{window.updateCreatures=F.u;window.updateSchools=F.sc;window.renderFrame=F.rf;return {ms:F.ms,creatures:creatures.length,near:creatures.filter(c=>c.lod===0&&c.g.visible).length,sim:simH()};};
@@ -91,7 +91,7 @@ async function round(pw,k){const S=[];
     if(ONLY.has('cells')){for(const s of S)await s.page.evaluate(()=>window.__bc.cellsStart());o.forEach(x=>{x.cells={};});let q=0;
       for(const p in PLACES){o.forEach(x=>{x.cells[p]=[];});for(let c=0;c<9;c++,q++)for(const s of turn(q))o[ix(s)].cells[p].push(await s.page.evaluate(a=>window.__bc.cell(a),[PLACES[p][0],PLACES[p][1],c]));}
       for(const s of S)o[ix(s)].bodies=await s.page.evaluate(()=>window.__bc.bodies());}
-    if(ONLY.has('frame')){for(const s of S)await s.page.evaluate(()=>window.__bc.frameStart());
+    if(ONLY.has('frame')){for(const s of S)await s.page.evaluate(p=>window.__bc.frameStart(p),PLACES.forest);
       for(let f=0,q=0;f<FRAMES;f+=BLOCK,q++)for(const s of turn(q))await s.page.evaluate(n=>window.__bc.frameRun(n),Math.min(BLOCK,FRAMES-f));
       for(const s of S)o[ix(s)].frame=await s.page.evaluate(()=>window.__bc.frameEnd());}
     return o;}finally{for(const s of S)await s.P.close();}}

@@ -90,11 +90,11 @@ if(Pl){const away=()=>{P.pos.set(Pl.pos.x+300,-30,Pl.pos.z);hold();};away();cons
       'held where it is, it gives its roam up in '+(st/60).toFixed(1)+' s and hangs there: its station now ('+Pl.state+')');Pl.cool=0;}
   X.ROAM.hang.every=ev;X.removeCreature(Pl);}
 
-// ---- 2. the quill's stand (the weed at 330, 0) ----
+// ---- 2. the quill's stand (a stalk forest: test/places.js weed) ----
 console.log('the quill\'s stand');
-for(const c of X.creatures.slice())X.removeCreature(c);X.schools.length=0;X.at(330,0);let wx=null;
-for(let r=0;r<200&&!wx;r+=10)for(let a=0;a<16&&!wx;a++){const x=330+Math.cos(a*0.39)*r,z=Math.sin(a*0.39)*r,h=X.groundAt(x,z);if(h<-25&&h>-50)wx=[x,z];}
-check(!!wx,'a place in the weed\'s depths near (330, 0)');
+for(const c of X.creatures.slice())X.removeCreature(c);X.schools.length=0;const WD=require('./places.js').weed;X.at(WD[0],WD[1]);let wx=null;
+for(let r=0;r<200&&!wx;r+=10)for(let a=0;a<16&&!wx;a++){const x=WD[0]+Math.cos(a*0.39)*r,z=WD[1]+Math.sin(a*0.39)*r,h=X.groundAt(x,z);if(h<-25&&h>-50)wx=[x,z];}
+check(!!wx,'a place in the weed\'s depths near ('+WD+')');
 if(wx){X.setClock(noon);const wch=X.chunkIJ(X.cellOf(wx[0]),X.cellOf(wx[1])),bx=Math.floor(wx[0]/6)*6+3,bz=Math.floor(wx[1]/6)*6+3,fl=X.groundAt(bx,bz);
   const evS=X.ROAM.stand.every;X.ROAM.stand.every=1e12;const post=X.V3(bx,fl,bz); // no roaming while the stand's fright is tested; its post shared, as placeKind gives a stand
   const q=[0,1,2].map(i=>{const c=X.spawn(wch,'quill',X.V3(bx+(i-1)*1.2,fl+8,bz),Math.random,{ent:-1});c.state='sit';c.t0=10+i*30.3;c.home.copy(c.pos);c.home.y=X.plumbY(D.quill,fl,c);c.hunger=0;c.cool=1e9;c.post=post;return c;});
@@ -121,10 +121,10 @@ console.log('the wider ranges');
 {const rows=X.SPAWN.map((e,i)=>[e,i]),soloQ=rows.filter(([e])=>e.kind==='quill'&&!e.grp),openP=rows.find(([e])=>e.kind==='plumb'&&e.st),pel=rows.find(([e])=>e.kind==='arrow'&&e.mid);
   check(soloQ.length===2&&!!openP&&!!pel,'the new rows: two of quills alone, one of plumbs off the walls, one of a pelagic pack');
   const lee=soloQ.find(([e])=>e.st);check(!!lee&&X.stOf(lee[0])===lee[0].st&&X.stOf(X.SPAWN.find(e=>e.kind==='quill'))===D.quill.station,'a row\'s stations are its own when it names them (stOf), its kind\'s otherwise');
-  const findCell=ei=>{const c0=X.cellOf(0);for(let r=1;r<60;r++)for(let a=0;a<r*8;a++){const ang=a/(r*8)*Math.PI*2,i=c0+Math.round(Math.cos(ang)*r),j=c0+Math.round(Math.sin(ang)*r);if(i<0||j<0||i>=X.NCELL||j>=X.NCELL)continue;const c=X.ecoId(i,j);if(c<0)continue;X.ecoCap(c,null);if(X.POP.k[ei][c]>0.3)return {i,j};}return null;};
-  const place=(e,ei,seed)=>{const cl=findCell(ei);if(!cl)return [];X.loadChunkNow(cl.i,cl.j);const wch=X.chunkIJ(cl.i,cl.j);const before=new Set(X.creatures);const g=X.placeKind(wch,e,e.grp||1,X.mulberry(seed),{ent:-1});let r=g.next();while(!r.done)r=g.next();return X.creatures.filter(c=>!before.has(c)&&c.kind===e.kind);};
+  const PLC=require('./places.js'),findCell=(ei,at)=>{const C=at||PLC.stage,ci=X.cellOf(C[0]),cj=X.cellOf(C[1]);for(let r=1;r<60;r++)for(let a=0;a<r*8;a++){const ang=a/(r*8)*Math.PI*2,i=ci+Math.round(Math.cos(ang)*r),j=cj+Math.round(Math.sin(ang)*r);if(i<0||j<0||i>=X.NCELL||j>=X.NCELL)continue;const c=X.ecoId(i,j);if(c<0)continue;X.ecoCap(c,null);if(X.POP.k[ei][c]>0.3)return {i,j};}return null;};
+  const place=(e,ei,seed,at)=>{const cl=findCell(ei,at);if(!cl)return [];X.loadChunkNow(cl.i,cl.j);const wch=X.chunkIJ(cl.i,cl.j);const before=new Set(X.creatures);const g=X.placeKind(wch,e,e.grp||1,X.mulberry(seed),{ent:-1});let r=g.next();while(!r.done)r=g.next();return X.creatures.filter(c=>!before.has(c)&&c.kind===e.kind);};
   X.setClock(noon);
-  if(lee){const got=place(lee[0],lee[1],11),c=got[0];
+  if(lee){const got=place(lee[0],lee[1],11,PLC.lee),c=got[0]; // from the lee sand (test/places.js): no sheltered shallows within 13 km of the stage, m168's coasts all exposed (v11.280)
     check(got.length===1&&!!c.post&&c.wallD===undefined&&c.state==='sit','a quill placed alone past the weed: one, at its post, no wall');
     if(c){const f=X.sample(c.home.x,c.home.z).f;check(f[X.FI.flow]<=X.STATION.lee.hi,'in still water (flow '+f[X.FI.flow].toFixed(2)+', the weed\'s cover there '+X.weedAt(c.home.x,c.home.z).toFixed(2)+')');}}
   if(openP){const got=place(openP[0],openP[1],12),c=got[0];

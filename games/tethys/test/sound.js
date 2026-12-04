@@ -2,11 +2,11 @@
 // test/sound.js — every sound the game makes, rendered headless and measured (v11.249, the audio overhaul's instrument; AUDIO.md, "The ear's
 // instruments"). The sound bench (src/bench.js) run in test/benchpage.js's page — Math.random seeded, the bench's clock, the real sources — with
 // its takes handed back here (bench.out) instead of posted to serve.js: the one-shots, the noise buffers and impulse responses and the beds,
-// offline, then the whole mix at each of the bench places (benchpage.js PLACES) and at the vent, offline too, with the game's own tick run
+// offline, then the whole mix at each of the bench places (benchpage.js PLACES; the vent's too to v11.279), offline too, with the game's own tick run
 // against it at 20 Hz and the world stepped between. Nothing here needs a person at a browser, and nothing is real time, so a run is the same
 // run every time: what moves is what changed.
 //   Nobody here can hear. What this holds is what a sound *is* — its loudness (BS.1770 LUFS), its peak, where its energy sits, how it decays —
-// so a change that turns the vent into a hiss, or a bite into silence, shows in the diff of test/sound.json, as test/gpu.json does for the GPU.
+// so a change that turns the surf into a hiss, or a bite into silence, shows in the diff of test/sound.json, as test/gpu.json does for the GPU.
 // Whether it sounds right is the person's: test/sound.js --dist writes the listening set the site's listen.html plays, blind, against main's.
 //   node test/sound.js              render every take into test/render/ (shot_, noise_, ir_, bed_, mix_*.wav) and print the table
 //   node test/sound.js --check      the same, then against test/sound.json: fails when a number moves past its tolerance (npm run smoke)
@@ -29,8 +29,8 @@ const FROM=argv.includes('--from')?argv[argv.indexOf('--from')+1]:null;
 if(argv.includes('--dist')&&!DIST){console.log('--dist <dir>: where the listening set goes');process.exit(2);}
 const OUT=path.join(here,'test','render'),KEPT=path.join(here,'test','sound.json');
 const GROUPS=(process.env.ONLY||'shots,noise,beds,mix').split(',');
-// the vent is the one placed bed no bench place hears: 25 m off the chimney's mouth, at its height (audio.js auTick, 6)
-const MIXES=Object.assign({},PLACES,{vent:{vent:true,yaw:Math.PI/2,above:false,what:'25 m off the vent\'s mouth, at its height, facing it: the rumble and the boil, placed and reverbed'}});
+// v11.280: the vent's mix (25 m off the chimney's mouth, the one placed bed no bench place heard) went with ours' fissure; its beds are built and silent
+const MIXES=Object.assign({},PLACES);
 const mixNames=(process.env.PLACES||Object.keys(MIXES).filter(n=>n!=='at').join(',')).split(',').filter(n=>n in MIXES);
 const JOBS=+(process.env.JOBS||2); // two: four browsers at once ran a session out of memory (v11.249)
 fs.mkdirSync(OUT,{recursive:true});
@@ -67,7 +67,6 @@ async function mix(pw,name){for(let n=1;;n++){const t0=Date.now();
 async function mixOnce(pw,name){ // one place's whole mix: a page of its own, so a place depends on no other
   const a=MIXES[name],P=await pageOf(pw);const kill=setTimeout(()=>{P.close().catch(()=>{});},MIX_S*1000);
   try{const r=await P.page.evaluate(async a=>{
-      if(a.vent){const vp=LM.chimney,vy=(LMK.chimney?LMK.chimney.y:vp.h)+52;a=Object.assign({},a,{x:vp.x+25,y:vy,z:vp.z});}
       let gens=0;for(const n of ['genChunk','genRegion']){const f=window[n];if(typeof f==='function')window[n]=function(){gens++;return f.apply(this,arguments);};}
       choose(0,V3(a.x,a.y,a.z),a.yaw,0);
       const step=n=>{for(let i=0;i<n;i++){if(a.hold){player.pos.y=a.y;player.vel.y=0;}window.__step(1);}};

@@ -23,6 +23,9 @@ const ang=(a,b)=>Math.acos(Math.max(-1,Math.min(1,a.x*b.x+a.y*b.y+a.z*b.z)))*DEG
 const fin=(v)=>isFinite(v.x)&&isFinite(v.y)&&isFinite(v.z);
 function clearKeys(){for(const k in K)K[k]=false;}
 function place(x,y,z){P.pos.set(x,y,z);P.vel.set(0,0,0);P.hold=null;X.cellsAround();}
+// v11.280: the deep water is test/places.js beside, past the break off the stage (ground −278), and the slope and the strand are searched for
+// round the stage; to v11.279 the deep water was over ours' flank at (700, −700), ground −151, and the two on ours' west shelf
+const PLC=require('./places.js'),[DX,DZ]=PLC.beside,[SX,SZ]=PLC.stage;
 // a phase: n frames with the keys down and a heading function per frame; returns the worst frame's turn (deg/s), the angle to the heading at the end,
 // the strafe (the share of the velocity across the body on the last frame, swimming faster than 1 m/s), the least body-up y, and NaNs
 function phase(name,n,ks,head,cap,capAir){ // cap, capAir: the turn allowed a frame (deg/s) in the water and in the air
@@ -46,7 +49,7 @@ function phase(name,n,ks,head,cap,capAir){ // cap, capAir: the turn allowed a fr
 function run(C,label){
   X.setMode('menu');X.choose(C);P.dead=false;clearKeys();X.setT(120);
   if(X.FX.freeLook)X.fxToggle('freeLook'); // v11.79: free look is the default now, so this battery turns it off — it is the clamped mode (HEAD_MAX) that it tests; the free-look block below turns it back on
-  place(700,-90,-700); // deep water over the flank (the smoke's clade 5 boots here: ground −151): eight seconds straight up stays under
+  place(DX,-90,DZ); // deep water past the break (ground −278): eight seconds straight up stays under
   P.yaw=0.4;P.pitch=0;P.byaw=P.yaw;P.bpitch=0;global.__step(30);
   const rate=Math.max(P.clade.turnYaw,P.clade.turnPitch)*DEG,cap=rate*1.05,capAir=rate*X.STEER.air*1.05; // the turn's cap (deg/s): derive's faster axis (v11.264), and the arc's allowance in the air
   console.log(label+': turn '+P.clade.turn+' rad/s (left-right '+P.clade.turnYaw+', up-down '+P.clade.turnPitch+'; '+rate.toFixed(0)+'°/s at its top speed, '+(rate*X.TURN_MIN).toFixed(0)+' at rest), speed '+P.clade.speed+', mode '+P.clade.mode+', buoyancy '+P.clade.buoy);
@@ -67,11 +70,11 @@ function run(C,label){
   // touch: the left stick sideways turns, up swims
   const yT=P.yaw;R.push(phase('touch',120,null,i=>{X.setTouch(i<119?{mx:1,mz:1,sprint:false}:null);},cap,capAir));X.setTouch(null);const turnedT=P.yaw-yT;
   // the breach: from just under the surface, up at a steep pitch at a sprint — the body follows its arc in the air, and comes back to the heading
-  const wl=X.waveH(700,-700);place(700,wl-8,-700);P.yaw=P.byaw=1.2;P.pitch=P.bpitch=0.6;global.__step(20);
+  const wl=X.waveH(DX,DZ);place(DX,wl-8,DZ);P.yaw=P.byaw=1.2;P.pitch=P.bpitch=0.6;global.__step(20);
   const B=phase('the breach',360,{KeyW:true,ShiftLeft:true},null,cap,capAir);R.push(B);
   R.push(phase('back under',300,{KeyW:true},i=>{P.pitch=-0.4;},cap,capAir)); // the heading down, or it porpoises on
   // first person: the camera at the nose, the body still steering itself
-  place(700,-90,-700);X.toggleFP();R.push(phase('first person',120,{KeyW:true},i=>{P.yaw+=0.01;},cap,capAir));X.toggleFP();
+  place(DX,-90,DZ);X.toggleFP();R.push(phase('first person',120,{KeyW:true},i=>{P.yaw+=0.01;},cap,capAir));X.toggleFP();
   console.log('  phase           off°  turn°/s  angV°/s strafe  up.y  air arcOff°  sub       rise   spd');
   for(const r of R)console.log('  '+r.name.padEnd(15)+r.off.toFixed(1).padStart(5)+'  '+r.maxTurn.toFixed(0).padStart(6)+'  '+r.maxAngV.toFixed(0).padStart(6)+'  '+r.strafe.toFixed(2).padStart(5)+' '+r.minUp.toFixed(2).padStart(5)+'  '+String(r.airFrames).padStart(3)+' '+r.arcOff.toFixed(0).padStart(6)+'  '+r.subMin.toFixed(2)+'-'+r.subMax.toFixed(2)+' '+r.rise.toFixed(1).padStart(6)+' '+r.spd.toFixed(1).padStart(5));
   const nan=R.reduce((s,r)=>s+r.nan,0);check(nan===0,label+': no NaN in the body, its velocity, its orientation or the camera'+(nan?' ('+nan+' frames)':''));
@@ -100,7 +103,7 @@ function run(C,label){
 const soft=X.founderClade('soft'),finC=X.founderClade('fin'),coil=X.founderClade('coil'),hose=X.founderClade('hose'),sickle=X.founderClade('sickle');
 run(finC,'finback');run(soft,'soft-arm');run(coil,'coilshell');run(hose,'hose (hingeshell)');run(sickle,'sickle (the slowest hingeshell)');
 // ---- lift (v11.264): a sinker's flat fins carry it at speed — the finback held level at a swim keeps its depth, at rest it settles at BUOY_V; with its lift taken away it settles swimming too ----
-{X.setMode('menu');X.choose(finC);P.dead=false;clearKeys();X.setT(120);if(X.FX.freeLook)X.fxToggle('freeLook');place(700,-90,-700);P.yaw=P.byaw=0.4;P.pitch=P.bpitch=0;global.__step(30);
+{X.setMode('menu');X.choose(finC);P.dead=false;clearKeys();X.setT(120);if(X.FX.freeLook)X.fxToggle('freeLook');place(DX,-90,DZ);P.yaw=P.byaw=0.4;P.pitch=P.bpitch=0;global.__step(30);
   const C=P.clade,cap=Math.max(C.turnYaw,C.turnPitch)*DEG*1.05,lv=C.liftV,vy=()=>P.vel.y;
   phase('swim',240,{KeyW:true},i=>{P.pitch=0;},cap,cap);const swim=vy(),spd=P.vel.length();phase('rest',360,{},i=>{P.pitch=0;},cap,cap);const rest=vy();
   C.liftV=999;phase('swim, no lift',240,{KeyW:true},i=>{P.pitch=0;},cap,cap);const none=vy();C.liftV=lv;
@@ -114,7 +117,7 @@ for(const id of ['hose','fin']){const d=X.DEFS[id],q=P.g.quaternion.clone().set(
   check(Math.abs(yw/d.turnYaw-1)<0.01&&Math.abs(pt/d.turnPitch-1)<0.01,id+' (a creature): its chase turns '+yw.toFixed(2)+' rad/s toward a prey beside it (its yaw rate '+d.turnYaw+') and '+pt.toFixed(2)+' toward one above (its pitch rate '+d.turnPitch+')');}
 // ---- free look (v11.77.3, the effects list's switch): the mouse spins the camera round a body that holds; w turns it toward the camera — pivoting first when it faces it, the thrust fading in as it comes round ----
 for(const [C,label] of [[finC,'finback'],[sickle,'sickle']]){
-  X.setMode('menu');X.choose(C);P.dead=false;clearKeys();X.setT(120);place(700,-90,-700);P.yaw=P.byaw=0.4;P.pitch=P.bpitch=0;global.__step(30);const cap=Math.max(P.clade.turnYaw,P.clade.turnPitch)*DEG*1.05;
+  X.setMode('menu');X.choose(C);P.dead=false;clearKeys();X.setT(120);place(DX,-90,DZ);P.yaw=P.byaw=0.4;P.pitch=P.bpitch=0;global.__step(30);const cap=Math.max(P.clade.turnYaw,P.clade.turnPitch)*DEG*1.05;
   if(!X.FX.freeLook)X.fxToggle('freeLook');check(X.FX.freeLook===true,label+': free look on');
   const y0=P.byaw;P.yaw=y0+Math.PI;const hold=phase('spun round',120,{},null,cap,cap*X.STEER.air);
   check(Math.abs(hold.off-180)<2&&Math.abs(P.byaw-y0)<1e-6&&Math.abs(P.yaw-y0-Math.PI)<1e-9,label+': the camera spun round the back and the body held its facing ('+hold.off.toFixed(0)+'° off, the heading unclamped)');
@@ -125,10 +128,10 @@ if(!X.FX.freeLook)X.fxToggle('freeLook');check(X.FX.freeLook===true,'free look i
 // ---- walking on the floor (v11.78): a legged founder walks a slope nose-up at derive's walk speed, turns on the spot, steps back where its legs are
 // jointed, keeps its feet down a step and falls off a ledge, hops, cannot swim when its legs are all it has (and sinks back), walks the strand; a
 // flapper with legs (the ram) walks on the floor and swims off it ----
-// the west shelf's slope (ground −14..−5, gradient 0.2–0.5, rising 5 m over 24 m uphill) and the beach above it (ground +0.6..2, the sea behind, rising ahead), each with a path clear of rock (the picker walked into a boulder and stood there: contact, not the walk)
+// a shelf's slope near the stage (ground −14..−5, gradient 0.2–0.5, rising 5 m over 24 m uphill) and the beach above it (ground +0.6..2, the sea behind, rising ahead), each with a path clear of rock (the picker walked into a boulder and stood there: contact, not the walk)
 const gh=(x,z)=>X.groundAt(x,z),gradAt=(x,z)=>({x:(gh(x+1,z)-gh(x-1,z))/2,z:(gh(x,z+1)-gh(x,z-1))/2});
 function clearPath(x,z,ux,uz,len){for(let s=-2;s<=len;s+=2){const px=x+ux*s,pz=z+uz*s,p=X.V3(px,gh(px,pz)+1.0,pz);if(X.solidPush(p,1.2,null,null,true))return false;}return true;}
-function findSpot(kind){for(let x=-330;x<=-260;x+=4)for(let z=0;z<=100;z+=4){const h=gh(x,z);const g=gradAt(x,z),gl=Math.hypot(g.x,g.z)||1e-9,ux=g.x/gl,uz=g.z/gl;
+function findSpot(kind){for(let x=SX-240;x<=SX+240;x+=4)for(let z=SZ-240;z<=SZ+240;z+=4){const h=gh(x,z);const g=gradAt(x,z),gl=Math.hypot(g.x,g.z)||1e-9,ux=g.x/gl,uz=g.z/gl;
     if(kind==='slope'){if(!(h>-14&&h<-5&&gl>0.2&&gl<0.5))continue;if(!(gh(x+12*ux,z+12*uz)-h>2.6&&gh(x+24*ux,z+24*uz)-h>5))continue;P.pos.set(x,h+2,z);X.cellsAround();if(clearPath(x,z,ux,uz,26))return [x,z];}
     else{if(!(h>1.2&&h<2&&gl>0.08&&gl<0.3))continue; /* from 1.2 m (v11.234; 0.6 to v11.233): the tidewood's trunks had kept the search off (−278, 48), ground 1.0, where a scuttle's 6.9 m in 3 s leaves it 61% under the water */if(!(gh(x+8*ux,z+8*uz)-h>0.6&&gh(x+16*ux,z+16*uz)-h>1.2&&gh(x-8*ux,z-8*uz)-h<-0.6))continue;P.pos.set(x,h+2,z);X.cellsAround();if(clearPath(x,z,ux,uz,16))return [x,z];}}
   return null;}

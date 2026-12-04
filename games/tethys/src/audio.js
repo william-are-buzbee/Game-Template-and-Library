@@ -171,9 +171,8 @@ function auTick(dt,P,play){
   const gx=groundAt(lx+4,lz)-groundAt(lx-4,lz),gz=groundAt(lx,lz+4)-groundAt(lx,lz-4),gl=Math.hypot(gx,gz)||1,shal=smooth(28,5,TIDE-gh)*expo;
   const swell=0.45+0.55*Math.pow(0.5+0.5*Math.sin(t*WAVES[0].w*0.5+lx*0.01),2);
   AU.surf.x=AU.surfW.x=lx+gx/gl*22;AU.surf.z=AU.surfW.z=lz+gz/gl*22;AU.surf.y=AU.surfW.y=TIDE;AU.surf.a=B*0.32*shal*swell*(under?1:1.3);AU.surfW.a=B*0.16*shal*swell*(under?0.6:1.3);
-  // 6 the vent: at the chimney's throat, from anywhere within reach; the boil wanders (a random walk at the tick)
-  const vp=LM.chimney,vy=(LMK.chimney?LMK.chimney.y:vp.h)+52;AU.ventR.x=AU.ventB.x=vp.x;AU.ventR.z=AU.ventB.z=vp.z;AU.ventR.y=AU.ventB.y=vy; // at the mouth, where the plume and the light are (chunks.js placeLandmarks)
-  AU.boil=clamp(AU.boil+(Math.random()-0.5)*0.3,0.4,1);AU.ventR.a=B*0.9*(1-k);AU.ventB.a=B*0.4*AU.boil*(1-k);
+  // 6 the vent: none in the world since v11.280 (TETHYS.md: nothing placed by hand; to v11.279 at ours' chimney, LM.chimney) — its two emitters kept, silent, for the vents a generator will place
+  AU.ventR.a=AU.ventB.a=0;
   // 7 the forest: the flora's height in the cells' 4×4 buckets (chunks.js), summed with a reach of 30 m; placed at the weighted centre; loud in a stream, near silent in slack water
   let fw=0,fx=0,fz=0;const ci=cellOf(lx),cj=cellOf(lz);
   for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){const c=chunkIJ(ci+di,cj+dj);if(!c||!c.ac)continue;

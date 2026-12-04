@@ -14,7 +14,7 @@ const fs=require('fs'),path=require('path');
 // said and a new game started for the saves, as after the line's end above; the save path is tested either way.
 {let s=1234;Math.random=()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};}
 
-const ROOT=path.join(__dirname,'..');
+const ROOT=path.join(__dirname,'..'),ST=require('./places.js').stage; // the stage: where a game starts here (#stage, v11.280; the peak to v11.279)
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
 js+='\nglobal.__dbg=()=>({cells:chunks.size,creatures:creatures.length,visible:visibleCreatures,pos:[player.pos.x|0,player.pos.y|0,player.pos.z|0],ground:groundAt(player.pos.x,player.pos.z)|0,sub:+(function(){const ch=chunkAt(player.pos.x,player.pos.z);return ch?ch.f(player.pos.x,player.pos.z)[0]:sample(player.pos.x,player.pos.z).f[0];})().toFixed(2),lights:lightSources.length,hp:player.dead?0:1|0});';
@@ -88,7 +88,7 @@ for(const pick of [0,1,2,3,4,5]){
       key('KeyL');__step(3);if(__zoo.mode()!=='lab')throw new Error('l in play did not open the lab');
       __zoo.labLoad('lash');__step(3);__zoo.labAdd('weapon');__step(4);key('Space');__step(20);key('KeyR');__step(3);h['win:keyup'].forEach(f=>f({code:'KeyR',preventDefault(){}})); // r up again: held, it is the grab (v11.31)
       key('KeyL');__step(3);if(__zoo.mode()!=='play')throw new Error('the lab did not return to play');console.log('  lab from play: ok');}
-    if(pick>=3&&__dbg().pos[2]>-40)throw new Error('the founder did not swim ('+JSON.stringify(__dbg().pos)+')');
+    if(pick>=3&&__dbg().pos[2]>ST[1]-40)throw new Error('the founder did not swim ('+JSON.stringify(__dbg().pos)+', from the stage at '+ST+')');
     __hurt(1e4);__step(20);
     if(pick===1){ // a slot (v11.55, COMBAT.md §9): the death ends the animal — the menu comes back, the slot carries the death; since v11.69 (LINEAGE §4.5) a death with no young ends the slot, continue refuses it, and a new game goes on
       const S0=global.__save;if(__zoo.mode()!=='menu')throw new Error('the death did not return to the menu');
@@ -97,7 +97,7 @@ for(const pick of [0,1,2,3,4,5]){
       if(S0.cont(dead.id)!==false||__zoo.mode()!=='menu')throw new Error('an ended slot was continued');
       h['mnew:click'].forEach(f=>f({}));h['mfounders:click'].forEach(f=>f({target:{dataset:{id:'fin'}}}));__step(3);if(__zoo.mode()!=='play')throw new Error('new game after the line ended did not start play');}
     const d=__dbg();console.log('  killed and '+(pick===1?'the line ended; a new game':'respawned')+':',JSON.stringify(d));
-    if(d.hp<=0||Math.hypot(d.pos[0],d.pos[2])>20)throw new Error('respawn did not put the player back at the peak alive');
+    if(d.hp<=0||Math.hypot(d.pos[0]-ST[0],d.pos[2]-ST[1])>20)throw new Error('respawn did not put the player back at the stage alive');
     if(pick===1){
       const key=(code,down)=>h['win:'+(down?'keydown':'keyup')].forEach(f=>f({code,preventDefault(){}}));
       const mm=e=>h['win:mousemove'].forEach(f=>f(e));

@@ -13900,3 +13900,66 @@ and 3 Ma, subsidence terraces and eustatic ones, the moon at 3× and at 8×).
 **Unseen, ask in this order** (TETHYS.md, Open):
 1. Collapses: whether they come back as a generator on every member (recommended), since with ours' gone the world has none.
 2. The curve: its depth, its pauses, its highstands, its period.
+
+## v11.280 — nothing pinned (4 Dec 2026)
+
+TETHYS.md's first three steps, in one (the person, 4 Dec 2026: *"Go ahead with step 1-3. You don't have to be as careful as I made it sound"*):
+the one-offs out, ours and the giant un-pinned, the start in random shallows.
+
+- **The one-offs gone** (world.js, chunks.js, far.js, audio.js, worldmap.js): the vent fissure and its chimney (`VENT`, `LM`), the seeps
+  (`SEEP`), the tuff cone (`ISLE`, `CONE`, `coneK`), the flank collapse (`COLL`), the dike swarm (`DIKE`), ours' rift arms and rim
+  (`RIFT_A`, `RIM_R`), its lower flank (`FLANK_*`), its lee's wave shadow (`LEE`: `waveEnergy` is the shelter field's now) and its tidal
+  cylinder (`TIDE_R`: the tidal stream is the open ocean's, 0.5 m/s along the axis, everywhere). `FI.heat` is 0 everywhere, so the six vent
+  species are built and never placed; the vent's sound beds are kept, silent. No landmark is left (`findSpot` searched round ours).
+- **Ours and the giant un-pinned** (region.js). No record is written by hand: `ISLANDS` is the model's 14 members, every one with the November
+  passes. The plume's track still passes under the two old places at set ages (`RG_ANCHOR`), and the plateau's top is the level the solve found
+  for ours (`REGION_K.top` −1398; solving it for a point that is no one's would lift the whole plateau under the young end's load). The tune
+  that held seed 32's awesome shield at 2,533 m is struck (nothing is tuned); seed 32's struck m122 is the one hand edit left (TETHYS.md, Open).
+  The lee eddies are every island's (`eddyBuild`: three per island whose ground rises above −30 m, at ours' proportions of its radius).
+- **The start** (player.js `STAGE`, `startSpot`; save.js `startNew`): a new game begins in shallows anywhere, at random (−6 to −16 m, level to
+  3 m over 16). The stage — where the menu, the bestiary, the lab, a respawn and the tests stand — is the shallows nearest the origin, found at
+  load: (2473, 1698), −22 m. `#stage` in the URL starts a new game there instead; test/stub.js always sets it.
+
+**What the world is now.** The origin is +213 m on m168, a 2,863 m composite with 23 km of land in radius, its centre 29 km
+north-west. m171 (1.5 km of land, 180 m) is 28 km south-west. The stage is 3 km east-south-east of the origin, off m168's shore. Found while moving the tests:
+- The start's shallows are young rock: 2 of 292 shallow points under 0.3 substrate round the stage, against 100 of 1,261 round ours. The
+  nearest clear sand is 66 km east. No sheltered shallows (exposure under 0.6) lie within 13 km of the stage.
+- The flashers' stock in island water near m168 runs brighter than ours did (a median 0.39 against 0.16).
+- The tidal front, with the stream uniform, is a depth contour, ~16 m at springs, whole round every island; under ours' cylinder it stood
+  at the break (~125 m) and broke at the two stagnation points. It comes back with the flow's pass.
+- The storm clearings take 24–35% of the exposed hard shallows round the found places (34% round the stage; ours' 23%).
+- Tidewood stands are rare near the start: the nearest with a dozen trees is 17 km off.
+- A floor flat enough for combat's arena (3 m over 60 × 160 m, −17 to −27 m): six strips within 40 km. At five of them one to four of
+  combat's ridge checks (the miss, the orbit, the fold) fail, so those checks are marginal to the ground: a finding, not fixed here.
+- The region: the old square's floor under −700 is 14% apron (a quarter or more with ours and the giant, three composites where one stands
+  now); 176 cones (159: births inside the pins' ground were excluded); m154 is absorbed; one saddle at −64 (m168 to a flank vent).
+
+**The tests** stood at ours' places; each now stands at a found one (test/places.js, new: the stage, a stalk forest, open water, the deep,
+the arena, a tidewood stand, …, each with what it is and how it was found), and says what the place was before. Where a check was a claim
+about ours, it is restated about the model or retired with its reason: plankton's ring checks (the front at the open stream's depth, whole on
+the axis), the vent checks (gone with the vents; the basker's gated on a vent), the giant's pool (the highest caldera's now), plod's pack
+check (held to chunks.js's rule: a pool loose by under an eighth is left be — ours' forest had none such). test/types.json lowered (2 fixed).
+
+**What it cost** (`node test/perf.js` against 323617f; where the places moved, each tree at its own — perf.js stands both trees at the new
+coordinates, two different worlds at five of its seven GPU places):
+- The load 0.86 → 0.66 s (×0.77). `sample()`, µs: the world 0.654 → 0.603 (×0.92), the ±70 km square 0.734 → 0.648 (×0.88), the platform
+  0.964 → 0.977, the east 0.898 → 0.868; **the old square round ours 0.894 → 1.099 (×1.23)**: it is m168's land now, a composite's records.
+- The creatures' work a frame, each tree at its heaviest forest (test/frames.js): 1.350 ms mean, 1.929 p95 with 1,379 creatures at (330, 0) →
+  1.211, 1.884 with 1,552 at (733, 10518) (×0.90, ×0.98). Every kind's build 76.0 / 6.0 → 75.1 / 6.0 ms. A cell: the atoll 31.2 → 27.0 ms,
+  the open sea 6.4 → 6.4, **the platform 19.2 → 23.2 (×1.21: other members stand there)**.
+- New: the stage's search at load 0.9 ms (671 points); `startSpot` 0.8 ms median, 6.5 worst of 40, once a new game.
+- The GPU (test/gpu.json, each tree at its own places): **the forest** (ours' shelf → the stalk forest) draws 284 → 187, **instances ×1.68,
+  triangles 2.39M → 3.07M (×1.28), uploads ×1.14**; the atoll and the open water (the same places) level; **the coast** (the giant's → m168's
+  at the stage) draws 175 → 180, **instances ×1.25, uploads 120 → 273 KB (×2.28)**; the wood, the shore and the canopy (moved) 0.37–0.83 of
+  their draws; **the boot** (the load and three menu frames: the title now looks over m168's coast) **draws 1,057 → 1,602 (×1.52),
+  triangles 21.4M → 38.0M (×1.77)**, passes 42 → 54. One more program change a frame at most places (no landmark materials, so the ids shift
+  and r128's sort interleaves one more switch); nothing compiled at first sight anywhere. test/fill.js left out: at the moved places it timed
+  two different scenes.
+
+**Unseen, ask in this order:**
+1. A new game, three or four times: where it puts you (shallows at random, −6 to −16 m). Whether that is good start ground, and how often it
+   is somewhere dull.
+2. The title screen: the sea shot 6 m over the stage looks south-west toward m171, 28 km off, with m168's shore 1.4 km to its right.
+   Whether that is a shot.
+3. The water near shores: the plankton's front is now a green ring at ~16 m round every island at springs, nearer the shore than ours' was.
+4. m168 from the stage: the island that replaced ours, its slopes and shallows (young rock, few sand flats).

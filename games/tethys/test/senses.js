@@ -15,7 +15,7 @@ const tmp=path.join(require('os').tmpdir(),'tethys_senses_'+process.pid+'.js');
 fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
 process.env.PICK='0';
 require('./stub.js');require(tmp);fs.unlinkSync(tmp);
-const X=global.__sn;let fails=0;const AT=[900,0];X.at(AT[0],AT[1]);
+const X=global.__sn;let fails=0;const PL=require('./places.js'),AT=PL.open;X.at(AT[0],AT[1]); // open water off the stage (test/places.js)
 Math.random=X.mulberry(37);
 function check(ok,msg){if(!ok){fails++;console.error('  FAIL '+msg);}else console.log('  ok   '+msg);}
 const dt=1/60,P=X.player,D=X.DEFS;let ch=X.chunkIJ(X.cellOf(AT[0]),X.cellOf(AT[1]));
@@ -57,8 +57,8 @@ console.log('crypsis and cover');
 X.setClock(noon);clearAll();const g1=put('grazer',X.V3(AT[0]+5,Y,AT[1]),0),g2=put('grazer',X.V3(AT[0]+5,Y,AT[1]+3),0);g1.vel.set(2,0,0);g2.vel.set(2,0,0);g1.crypt=0.25;g2.crypt=0.95;
 check(X.sightOf(D.ridge,Y,g2,20)<X.sightOf(D.ridge,Y,g1,20)*0.75,'a grazer that matches its ground is seen at '+f2(X.sightOf(D.ridge,Y,g2,20))+' against the countershaded type\'s '+f2(X.sightOf(D.ridge,Y,g1,20)));
 g1.sink=X.REST.bury;check(X.sightOf(D.ridge,Y,g1,20)<=0.4*1.001,'one under the sand at '+f2(X.sightOf(D.ridge,Y,g1,20)));g1.sink=1;
-// the weed: the shelf's forest (the start's cells, 330, 0)
-X.at(330,0);let wx=null;for(let r=0;r<200&&!wx;r+=10)for(let a=0;a<16&&!wx;a++){const x=330+Math.cos(a*0.39)*r,z=Math.sin(a*0.39)*r;if(X.weedAt(x,z)>0.7)wx=[x,z];}
+// the weed: a stalk forest (test/places.js weed)
+X.at(PL.weed[0],PL.weed[1]);let wx=null;for(let r=0;r<200&&!wx;r+=10)for(let a=0;a<16&&!wx;a++){const x=PL.weed[0]+Math.cos(a*0.39)*r,z=PL.weed[1]+Math.sin(a*0.39)*r;if(X.weedAt(x,z)>0.7)wx=[x,z];}
 check(!!wx,'a point in the weed forest ('+(wx?wx.map(v=>v.toFixed(0)).join(', '):'none')+', the canopy\'s envelope '+(wx?f2(X.weedAt(wx[0],wx[1])):'-')+')');
 if(wx){P.pos.set(wx[0],X.groundAt(wx[0],wx[1])+4,wx[1]);P.vel.set(2,0,0);X.setT(X.t+2);const cv=X.coverOf(P),sIn=X.sightOf(D.ridge,P.pos.y,P,20);P.pos.set(AT[0],Y,AT[1]);X.setT(X.t+2);X.coverOf(P);
   check(cv>0.7&&sIn<0.75,'the player among the stalks: cover '+f2(cv)+', seen at '+f2(sIn));}

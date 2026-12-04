@@ -7,7 +7,7 @@ const fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..');
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
-js+='\nglobal.__peak=()=>{player.pos.set(0,dispY,0);cellsAround();};';
+js+='\nglobal.__peak=()=>{player.pos.set(STAGE.x,dispY,STAGE.z);cellsAround();};';
 js+='\nglobal.__day=(hours,step)=>{for(let h=0;h<hours;h+=step){clockH+=step;POP.acc=ECO_STEP;ecoTick(ECO_STEP);let g=0;while(POP.model&&g++<5000)ecoTick(0);}};';
 js+='\nglobal.__skip=d=>{t+=d*DAY_S;clockH=t*CLOCK_RATE;TIDE=tideAt(clockH);};'; // the world clock on, as skip() does in play (the frame loop sets clockH from t)
 js+='\nglobal.__X={get FALLS(){return FALLS;},FALL,fallState,fallsOut,fallsIn,fallsTick,fallScavDays,kill,spawn,unloadChunk,groundAt,cellOf,sample,nowD,carcasses,chunks,mulberry,V3:(x,y,z)=>new THREE.Vector3(x,y,z),'
@@ -20,8 +20,8 @@ require(tmp);
 const X=__X;let fails=0;const ok=(c,m)=>{console.log((c?'  ok   ':'  FAIL ')+m);if(!c)fails++;};
 __peak();__step(600);
 const n0=X.FALLS.length;
-// ---- 1. a fall in sight: a ridge killed 40 m from the peak ----
-const px=40,pz=0,ch=X.chunkAt(px,pz);ok(!!ch,'the cell 40 m east of the peak is loaded');
+// ---- 1. a fall in sight: a ridge killed 40 m from the stage (v11.280: player.js STAGE, test/places.js; the peak, ours' origin, to v11.279) ----
+const ST=require('./places.js').stage,px=ST[0]+40,pz=ST[1],ch=X.chunkAt(px,pz);ok(!!ch,'the cell 40 m east of the stage is loaded');
 const g0=X.groundAt(px,pz),r=X.spawn(ch,'ridge',X.V3(px,g0+6,pz),X.mulberry(3),{ent:-1});X.kill(r,null);
 const F=X.FALLS[X.FALLS.length-1];
 ok(r.fall===F&&F.kind==='ridge'&&F.c===r&&Math.abs(F.flesh-X.bioMass('ridge'))<1e-6,`a ridge (${X.DEFS.ridge.size} m) killed in sight is a fall: its record holds the carcass and its flesh (${F.flesh.toFixed(1)})`);
@@ -38,7 +38,7 @@ ok(st(0.1).rich>0&&st(5).rich>0.9&&st(12).rich===0,`the enriched patch: ${st(0.1
 ok(st(1).mat===0&&st(8).mat===1&&st(45).mat===0,`the mats: none at day 1, full at 8, gone by 45 (the person's ~40)`);
 ok(!st(140).gone&&st(160).gone||F.apron&&st(70).gone,`the bones lie until buried: ${F.apron?'60 days on an apron':'150 on the ooze'}`);
 // ---- 2. a fall outlives its cell ----
-const qx=80,qz=-30,ch2=X.chunkAt(qx,qz),a=X.spawn(ch2,'abyssal',X.V3(qx,X.groundAt(qx,qz)+10,qz),X.mulberry(5),{ent:-1});X.kill(a,null);const G=a.fall;__step(300);
+const qx=ST[0]+80,qz=ST[1]-30,ch2=X.chunkAt(qx,qz),a=X.spawn(ch2,'abyssal',X.V3(qx,X.groundAt(qx,qz)+10,qz),X.mulberry(5),{ent:-1});X.kill(a,null);const G=a.fall;__step(300);
 const before=G.flesh;X.unloadChunk(ch2);
 ok(G.c===null&&G.flesh===before&&!X.carcasses.includes(a),`its cell unloaded: the record keeps the flesh (${before.toFixed(1)}), the carcass is gone`);
 __skip(0.5);__step(900);

@@ -35,8 +35,8 @@ the flank cone's ring shows (a tuff ring since v11.86, its downwind rim 49 m).
 
 1. **The islands as records** — built v11.61. `ISLANDS` in world.js; `islandH(R,x,z,o)` is the geology in the island's frame (place,
    turn, radial scale `sc`, noise offset `ns`, the profile as steps, terraces, rim, collapse, dikes, rifts, vent, pit, cone, flank, reach);
-   `sample()` takes the smooth max of every island in reach over the basement and the highest island's conditions. Ours is `ISLANDS[0]`
-   and must stay bit-identical: check any change to `islandH`/`sample` against the last commit's world.js over the old square
+   `sample()` takes the smooth max of every island in reach over the basement and the highest island's conditions. Ours was `ISLANDS[0]`
+   to v11.279 (since v11.280 no record is pinned, TETHYS.md), and had to stay bit-identical: check any change to `islandH`/`sample` against the last commit's world.js over the old square
    (185,761 samples, ground and all nine fields; the scratch script of 15 Sep did `git show HEAD:src/world.js` into a stub and compared).
 2. **The giant's record and the land term** — built v11.62: `land` in the record (world.js `islandH`: the shield's surface, the windward cliff,
    the rain gullies to graded floors, the rift-zone flows, the caldera); the giant is `ISLANDS[1]` at the table's position, in metres with `sc` 1 —

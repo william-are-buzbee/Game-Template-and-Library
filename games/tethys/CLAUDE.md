@@ -15,11 +15,11 @@ player is a 3–3.5 m animal.
 
 **The rule (the person, 3 Dec 2026; `TETHYS.md`): Tethys has Earth's physics and differs from Earth only in the givens `TETHYS.md` lists —
 anything not on the list is Earth's.** It sharpens 8 Sep's "the island is fully believable from its logic — no biomes, no magic, even for
-gameplay": a thing that can't be derived from the givens goes, and a difference from Earth with no given behind it is a holdover. (So round ours
+gameplay": a thing that can't be derived from the givens goes, and a difference from Earth with no given behind it is a holdover. (So in the province
 the deep is oxic with an oxygen minimum, and a basin anoxic only when the food raining onto its sill outruns its inflow's oxygen, none today:
 `oxyAt`, `chemoAt`, `chemoD`; GLOBE §9.1.) **Nothing is pinned or placed by hand** (3 Dec 2026): every island, landform and landmark is a
-generator's output wherever its causes hold — ours and the giant are still pinned, and the vents, the cone, the collapse and the dikes still
-one-offs, until the passes `TETHYS.md` lists. No place has a name; every species places itself by a tolerance envelope over the condition
+generator's output wherever its causes hold — since v11.280 ours and the giant are gone (the model's members stand where they were), and the
+vents, the seeps, the cone, the collapse, the dikes and ours' tidal cylinder are gone until generators bring them back (`TETHYS.md`). No place has a name; every species places itself by a tolerance envelope over the condition
 fields. Nothing glows, floats or moves without a physical reason; eyeshine is a reflection; bioluminescence only as events. Earth's laws and
 statistics, never its things. **The one exception (the person, 23 Nov 2026; LINEAGE §7c, a rough draft): the sparkle**, a parallel
 ecosystem over the world, marked on everything that carries it, which may excuse physics and size where that makes it a better mechanic;
@@ -137,7 +137,7 @@ dist.js; `archive/` old docs kept whole; `parked/` code kept out of the game, un
 |---|---|
 | rec.js · probe.js | the flight recorder (loaded first) · the probe (F8: each part of the frame skipped in turn on the person's GPU, v11.208). The recorder: every frame by phase and place, the GPU's time by pass (`recGpu`), the worst frames, the errors; F9 / `report()` sends it, `machine()` names the browser |
 | util.js | math helpers, `mulberry`, value noise |
-| world.js | the world as a function: `sample(x,z)` → the ground and nine fields `FI`; `envW`; tide, clock, sun, moon, the year, weather, waves; the water's colour and plankton; landmarks `LM`; oxygen; aprons; reef caps `CARB`; `lightPhys`; the wood `woodAt` |
+| world.js | the world as a function: `sample(x,z)` → the ground and nine fields `FI`; `envW`; tide, clock, sun, moon, the year, weather, waves; the water's colour and plankton; oxygen; aprons; reef caps `CARB`; `lightPhys`; the wood `woodAt` |
 | region.js | the region as a plume's history (`regionModel`, `REGION_K`); at load its members become the `ISLANDS` records (`rgBuild`) and its floor the world's (`rgFloor`) |
 | physics.js | contact: the collider hash, capsules, verlet chains and rigs, body push, disturbance lists |
 | scene.js | the tier `Q`, renderer, camera, lights, the fog, shadow maps, every shared material, the resolution `RES` |
@@ -171,18 +171,18 @@ diversity, believability, review) · `CHANGELOG.md` history · `HANDOFF.md` now 
 
 - **The world is a function.** `sample(x,z,out)` (world.js) is the one truth: the ground and nine fields (`FI`: sub, flow, expo, nut, turb,
   young, heat, shel, rel), analytic geology plus fbm; no biome ids anywhere. The height alone is `sampleH(x,z)` (v11.205: no array made for fields nobody reads). The islands are records (`ISLANDS`, `islandH` in each island's own
-  frame: ours, the giant and region.js's members) summed by smooth max over the model's floor (two records' meeting filled no higher than
-  `FILL_TOP`, −20), found through the index (`RIX`, `recsAt` — never a loop over every record). `ISLANDS[0]` is ours and stays bit-identical (until the un-pinning TETHYS.md records, 3 Dec 2026) but by a
-  decision with its reason: check any change to `islandH` or `sample` against the last commit's world over the old square. Species and
-  structures carry `env` envelopes (`envW`, 0..1). Landmarks: the chimney fixed by the geology, the rest searched at load (`findSpot`, seed
-  4242, a fixed sequence — new ones go at the end).
+  frame: region.js's members, none pinned since v11.280) summed by smooth max over the model's floor (two records' meeting filled no higher than
+  `FILL_TOP`, −20), found through the index (`RIX`, `recsAt` — never a loop over every record). Check any change to `islandH` or
+  `sample` against the last commit's world over the old square, and say what moved. Species and structures carry `env` envelopes (`envW`,
+  0..1). Landmarks: none since v11.280 (`LM` — the chimney, fixed by the geology, and the rest searched round ours at load by `findSpot`,
+  seed 4242 — went with ours; a landmark comes back as a generator's, TETHYS.md).
 - **Cells.** 215 m (`CELL`); the world a rectangle of 2,200×1,344 cells (`WORLD`; x `WX0`…`WX1` −110.1…362.9 km, z `WZ0`…`WZ1` −118.7…170.3 km;
   clamped by `worldX`/`worldZ`; `gridIn` its bounds); a table of cells is a `Map` by `ckey(i,j)`. `WORLD70`, the ±70.5 km square, is kept for the
   records' second pass, the flood's lattice and old saves. `NCELL` 240 and `HALF` 25.8 km are the old square: the grid's anchor (cell (0, 0) its corner,
   so every cell's place and seed holds) and the fine ledger's box. A loaded cell is a 49×49 grid, a terrain mesh, its flora as a block in each
   species' pool (the buttons, the rafts and the glow clouds keep a mesh per cell), its colliders and its creatures. `genChunk` is a generator
   run under a frame budget (`Q.budgetMs` at most: what the last frame left of `Q.target`),
-  nearest first within `LOAD_R`: terrain → the structures' collision → cliffs → rock → flora (each asks `clearOf`) → landmarks → creatures.
+  nearest first within `LOAD_R`: terrain → the structures' collision → cliffs → rock → flora (each asks `clearOf`) → creatures.
 - **Near and far.** far.js builds every big structure, coarse terrain in 4×4-cell regions, the apron to 2000 m past the edge, impostor cards and
   the water/floor maps; cells draw fine terrain and small flora on top (far vertices under loaded cells pushed down; impostors off within
   `FLORA_FAR`, 450 m, of a loaded cell). Above the water the horizon tier draws every island's land and the sea to 250 km in a pass under the main one;
@@ -211,7 +211,7 @@ diversity, believability, review) · `CHANGELOG.md` history · `HANDOFF.md` now 
   vitals (`VITAL`) or wounds, bleeding from a volume (`BLOOD`: weak at 15% lost, collapsed at 30%, dead at 40%); the piece is the biter's
   food, and a body `TORN` 0.25 eaten is dead. Venom (`DEFS.venom`) and autotomy ride the hold; a wound edits a live copy of the spec and
   `derive` reruns (`speedK`, `turnK`); a hold on a part's own capsule (`hitOwn`) takes the part (`losePart`); a dropped arm keeps a stump and
-  grows back (`RIG_STUMP`, `c.grow`). Hingeshells fed under a basin's chemocline or in the vents' heat are poison to eat (`POISON`,
+  grows back (`RIG_STUMP`, `c.grow`). Hingeshells fed under a basin's chemocline or in a vent's heat (none since v11.280) are poison to eat (`POISON`,
   `DEFS.immune`). `DEFS.hp` is only the forage (≤1) / immortal (≥1e8) flag. A hunter commits its bite 0.25 s out and misses prey that dodges across the line (`MISS`); hungry hunters take a
   bleeding body within `SMELL_R`. Drifters and the coil's withdraw bypass holds. The player's death ends the slot's animal: you continue as the
   nearest living child of that life, or the save is over (line.js).
@@ -241,7 +241,7 @@ diversity, believability, review) · `CHANGELOG.md` history · `HANDOFF.md` now 
   `DESIGN Contact`), the version (`v11.27`) and what the person saw, with the date. The user is "the person".
 - **Knobs** are top-level `const NAME=value; // meaning, units` or a table with a comment per key (`GRIP`, `ECO`, `AU_K`, `DERIVE_K`, `Q`). The
   readout's tuners change some live; bake a tuned value in by name.
-- **Randomness.** `mulberry(seed)` wherever the world must persist (cells by index, species by `hashStr(id)`, landmarks 4242, noise 1337).
+- **Randomness.** `mulberry(seed)` wherever the world must persist (cells by index, species by `hashStr(id)`, noise 1337).
   **What a creature or the player does draws from `SIMR`** (`srnd(a,b)`; v11.209): a choice, a timer, a spawn's build, a hit's shove. `Math.random` (and
   `rnd`) only for what is only seen or heard — particles, snow, sparks, sound — so a faster screen drawing more of them moves nothing in the world
   (test/simrand.js fails on a sim draw left on `Math.random`). The benches seed `Math.random`, so one draw more at load moves every draw after it.
@@ -437,11 +437,12 @@ diversity, believability, review) · `CHANGELOG.md` history · `HANDOFF.md` now 
   year, sun, moon, light, cloud, rain; the fog, audio and ecology lines. With it open the keys tune — the fog (`FOG_TUNE`: 1-2 3-4 5-6 7-8 9-0 -= [] ,. ;/
   o-n t-y u-i), the sound (`AU_TUNE`: g-h j-k v-b), the camera (`CAM_TUNE`: ←→ fov, pgdn-pgup the first person's, ↓↑ the arm); Backspace resets.
 - **The console**: `tp(x,z,y)` (y above the ground, or a negative absolute depth; clamped to the world); `skip(days)` (in play; the clock on by game
-  days, a fraction moving the hour; boot is phase 0.6 of `YEAR_D` 185, so `skip(28)` is the windy peak and `skip(120)` the still); `falls()`, `palls()` (pall ground nearest the start: `tp(2400,-699,-540)`), `milky()` (each with the `tp()` or `skip()` to it); `wmap.st`
+  days, a fraction moving the hour; boot is phase 0.6 of `YEAR_D` 185, so `skip(28)` is the windy peak and `skip(120)` the still); `falls()`, `palls()` (pall ground nearest the stage: `tp(4945,-650,3568)`), `milky()` (each with the `tp()` or `skip()` to it); `wmap.st`
   (what the world map cost); `report()` (F9); `probe()` (F8);
   `machine('home')` (this browser's name in its reports); `tier()` (this start's tier, why, and the machine's verdict; `tier('forget')` judges again).
 - **The URL**: `#low` `#high`, `#zoo`, `#lab` or `#lab=<base64 spec>`, `#bench` (it arms the first click: an audio context needs a gesture),
-  `#creator` (grants the menu's creator word).
+  `#creator` (grants the menu's creator word), `#stage` (v11.280: a new game starts at the stage, player.js `STAGE`, the shallows nearest the
+  origin, not in random shallows (save.js `startNew`, `startSpot`); test/stub.js always sets it, so a test's start is the same every run).
 - **The menu**: new game, continue — the slot whose world the menu shows, into it at once, and only it: not there after a death that ended the
   line or on a first visit (v11.213, the person's rule) — saves (any slot; in IndexedDB — clear the site's data to start clean; the tests use memory),
   options (the effects list), the creator. Esc in play with the pointer free saves and returns (esc twice when locked). A death writes its cause to the slot.
@@ -449,7 +450,8 @@ diversity, believability, review) · `CHANGELOG.md` history · `HANDOFF.md` now 
   Each tier keeps its own choices (`tethys.fx`, `tethys.fx.low`; v11.203); the low tier starts with `FX_LOW_OFF` off.
 - `map.html` (planned islands, the `PLAN` string for test/map.js) and `region.html` (the province from region.js, its knobs, a survey of 30
   seeds, the recipe to paste into `REGION_K`) load `src/` as it is; open them on serve.js or from the file. Not part of the game.
-- The heaviest place is the weed forest on the shelf at (330, 0).
+- The heaviest place is a stalk forest at (733, 10518), −28 m (test/places.js `weed`, where the tests and benches stand; ours' shelf forest at
+  (330, 0) to v11.279). test/places.js holds every place the tests stand at, found by a scan of the world as generated.
 
 ## The person
 

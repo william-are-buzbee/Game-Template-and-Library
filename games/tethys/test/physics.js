@@ -5,7 +5,7 @@ const fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..');
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
-js+='\nglobal.__phys={NCELL,chunkIJ,peak(){player.pos.set(0,dispY,0);cellsAround();},get lastPad(){return lastPad;},solidPush,addSolid,addCapsule,addPad,addEllipsoid,addRock,bodyPush,loadPad,updatePads,livePads,chunks,cellOf,creatures,player,DEFS,spawn,stepRigs,worldShapes,resolveBodies,sphereOutOf,flowAt,FLOW,setFlow:(n)=>{flowN=n;},updateDisturbers,DIST_A,DIST_B,groundAt,waveH,choose,V3,CLADES,t:()=>t,setT:(v)=>{t=v;},keys,get mode(){return mode;},FLORA};';
+js+='\nglobal.__phys={NCELL,chunkIJ,STAGE,peak(){player.pos.set(0,dispY,0);cellsAround();player.pos.set(STAGE.x,dispY,STAGE.z);cellsAround();},get lastPad(){return lastPad;},solidPush,addSolid,addCapsule,addPad,addEllipsoid,addRock,bodyPush,loadPad,updatePads,livePads,chunks,cellOf,creatures,player,DEFS,spawn,stepRigs,worldShapes,resolveBodies,sphereOutOf,flowAt,FLOW,setFlow:(n)=>{flowN=n;},updateDisturbers,DIST_A,DIST_B,groundAt,waveH,choose,V3,CLADES,t:()=>t,setT:(v)=>{t=v;},keys,get mode(){return mode;},FLORA};';
 const tmp=path.join(require('os').tmpdir(),'tethys_phys.js');
 fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
 process.env.PICK='0';
@@ -108,8 +108,8 @@ const dt=1/60;
 
 // ---- 3. chains: lengths, ground, bodies, grab ----
 {
-  const P=X.player,ch=X.chunkIJ(X.cellOf(0),X.cellOf(0));
-  const o=X.spawn(ch,'ortho',X.V3(30,-4,30),Math.random),n=X.spawn(ch,'grazer',X.V3(30,-4,42),Math.random);
+  const P=X.player,B=X.STAGE,ch=X.chunkIJ(X.cellOf(B.x),X.cellOf(B.z)); // in the stage's water, 22 m deep (v11.280: the origin is m168's hill)
+  const o=X.spawn(ch,'ortho',X.V3(B.x+30,-4,B.z+30),Math.random),n=X.spawn(ch,'grazer',X.V3(B.x+30,-4,B.z+42),Math.random);
   const lens=(c)=>{const out=[];for(let k=0;k<c.n;k++)out.push(Math.hypot(c.pts[k*3+3]-c.pts[k*3],c.pts[k*3+4]-c.pts[k*3+1],c.pts[k*3+5]-c.pts[k*3+2])/c.L[k]);return out;};
   const rig=o.b.rigs[0];
   const step=()=>{o.g.position.copy(o.pos);o.g.updateMatrix();X.worldShapes(o);n.g.position.copy(n.pos);n.g.updateMatrix();X.worldShapes(n);X.stepRigs(o,[n],dt);};
@@ -127,7 +127,7 @@ const dt=1/60;
   let under=0;for(const c of rig.chains)for(let k=1;k<=c.n;k++){const y=c.pts[k*3+1],g=X.groundAt(c.pts[k*3],c.pts[k*3+2]);if(y<g+c.r[k-1]-0.05)under++;}
   check(under===0,'no arm point below the floor when the body lies on it ('+under+')');
   // grab: the grazer in front; the arms reach it and close on it without entering its body
-  o.pos.set(30,-4,30);n.pos.set(30,-4,30+o.def.size*0.42+n.def.size*0.5+1.5);o.grab=n;
+  o.pos.set(B.x+30,-4,B.z+30);n.pos.set(B.x+30,-4,B.z+30+o.def.size*0.42+n.def.size*0.5+1.5);o.grab=n;
   let touched=0,deep=0;
   for(let i=0;i<180;i++){o.anim(i*dt,0.5);step();if(o.holding)touched++;}
   for(const c of rig.chains)for(let k=1;k<=c.n;k++){const x=c.pts[k*3],y=c.pts[k*3+1],z=c.pts[k*3+2];for(const w of n.shapesW){const ex=w.bx-w.ax,ey=w.by-w.ay,ez=w.bz-w.az,l2=ex*ex+ey*ey+ez*ez,tt=Math.max(0,Math.min(1,((x-w.ax)*ex+(y-w.ay)*ey+(z-w.az)*ez)/l2));const d=Math.hypot(x-w.ax-ex*tt,y-w.ay-ey*tt,z-w.az-ez*tt);if(d<w.r+c.r[k-1]-0.08)deep++;}}
@@ -137,13 +137,13 @@ const dt=1/60;
   console.log('  grab: mean tip distance to the prey centre '+(tipd/rig.chains.length).toFixed(2)+' (its body radius '+(n.def.size*0.62/1.5*1.5).toFixed(2)+', reach '+o.def.reach+')');
   o.grab=null;
   // the player pushed out of the arms
-  X.choose(0);P.pos.set(30,-4,30+5);P.vel.set(0,0,0);o.pos.set(30,-4,30);
+  X.choose(0);P.pos.set(B.x+30,-4,B.z+30+5);P.vel.set(0,0,0);o.pos.set(B.x+30,-4,B.z+30);
   for(let i=0;i<30;i++){o.anim(i*dt,0.5);step();}
   P.pos.set(o.chainW[3].cx,o.chainW[3].cy,o.chainW[3].cz);X.sphereOutOf(P.pos,0.75,P.vel,o.chainW);
   let inArm=false;for(const w of o.chainW){const ex=w.bx-w.ax,ey=w.by-w.ay,ez=w.bz-w.az,l2=ex*ex+ey*ey+ez*ez,tt=Math.max(0,Math.min(1,((P.pos.x-w.ax)*ex+(P.pos.y-w.ay)*ey+(P.pos.z-w.az)*ez)/(l2||1)));if(Math.hypot(P.pos.x-w.ax-ex*tt,P.pos.y-w.ay-ey*tt,P.pos.z-w.az-ez*tt)<w.r+0.75-0.05)inArm=true;}
   check(!inArm,'the player placed on an arm is pushed out of every arm segment');
   // cost
-  const many=[];for(let i=0;i<20;i++)many.push(X.spawn(ch,i%3===0?'ortho':i%3===1?'eel':'lurker',X.V3(-40+i*3,-6,-40),Math.random));
+  const many=[];for(let i=0;i<20;i++)many.push(X.spawn(ch,i%3===0?'ortho':i%3===1?'eel':'lurker',X.V3(B.x-40+i*3,-6,B.z-40),Math.random));
   const t0=process.hrtime.bigint();
   for(let f=0;f<100;f++)for(const c of many){c.anim(f*dt,1);c.g.updateMatrix();X.worldShapes(c);X.stepRigs(c,many,dt);}
   const us=Number(process.hrtime.bigint()-t0)/100/1000;

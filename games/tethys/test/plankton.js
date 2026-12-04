@@ -1,5 +1,5 @@
 // Headless plankton check (v11.81, PLANKTON.md §13 pass 1): the field at the sites the doc names — the fed flank, the shelf break's ring,
-// the lagoon, the lee (the old canopy patches), the basin, another island's fed flank (the sill's gap to v11.101) and the vent — printed as a table: the column's crops by kind (world.js
+// the lagoon, the lee (the old canopy patches), the basin, another island's fed flank (the sill's gap to v11.101), on m171 since v11.280 (ours to v11.279, and its vent) — printed as a table: the column's crops by kind (world.js
 // plank), the front's criterion X, then the crops at three depths through bloomC by the clock (the surface, the thermocline, the deep
 // maximum), and the water's tint from them (bloomTint on the table's shelf colour). Then the invariants: no NaN anywhere on a grid across
 // the world; every texel encodes within 0..1; the basin poorer than island water poorer than the fed flank, on the doc's numbers (a gyre
@@ -11,7 +11,7 @@ const fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..');
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
-js+='\nglobal.__pk={sample,spawn,filterIntake,filterSeek,filterPlayer,swarmR,swarmShare,swarmVol,FILTER,ecoOf,DEFS,derive,SPECS,bioMass,creatures,V3,eaterK,ECO,plank,SPAWN,POP,ecoCap,CELL,NCELL,swarmDepth,swarmPig,MOONL,sunDec,seasonAt,yearPhase,skyDir,sunHA,weatherAt,SOLAR_H0,plankTexel,plankEnc,bloomC,bloomTint,plankAt,bloomAt,wmBloom,wmFill,wmBlur,bloomTick,FOG_B,PLK,PIGK,BLOOM_GLSL,WM_N,wcolAt,leeW,tidalAt,tideAmp,TIDE_A1,CUR_A,FI,HALF,setClock:(h)=>{clockH=h;TIDE=tideAt(h);},tide:()=>TIDE};';
+js+='\nglobal.__pk={ISLANDS,EDDY,sample,spawn,filterIntake,filterSeek,filterPlayer,swarmR,swarmShare,swarmVol,FILTER,ecoOf,DEFS,derive,SPECS,bioMass,creatures,V3,eaterK,ECO,plank,SPAWN,POP,ecoCap,CELL,NCELL,swarmDepth,swarmPig,MOONL,sunDec,seasonAt,yearPhase,skyDir,sunHA,weatherAt,SOLAR_H0,plankTexel,plankEnc,bloomC,bloomTint,plankAt,bloomAt,wmBloom,wmFill,wmBlur,bloomTick,FOG_B,PLK,PIGK,BLOOM_GLSL,WM_N,wcolAt,leeW,tidalAt,tideAmp,TIDE_A1,CUR_A,FI,HALF,setClock:(h)=>{clockH=h;TIDE=tideAt(h);},tide:()=>TIDE};';
 const tmp=path.join(require('os').tmpdir(),'tethys_plankton_bundle.js');
 fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
 require('./stub.js');
@@ -20,22 +20,32 @@ const P=global.__pk;
 let failed=false;
 function ok(c,msg){console.log((c?'  ok   ':'  FAIL ')+msg);if(!c)failed=true;}
 const f3=v=>v.toFixed(3).padStart(7),f2=v=>v.toFixed(2).padStart(6);
-const up=5.44,dn=P.CUR_A,side=0.75; // the fed flank's centre, the lee, and a side of the rim's cylinder (the stream 1 m/s there; the shelf 55 m at r 600, the break 140 at 900)
+// v11.280: the island is m171, the nearest small one to the stage (land r 1.5 km, 180 m up). To v11.279 it was ours, at the origin, and each
+// site a radius on it by hand; ours went with the pins (TETHYS.md, the one-offs), so each site is now found down its radial by the depth it had
+// on ours (the fed flank's break −130, its slope −260), a side's by m171's own (its shore steep to −160 at 2.6 km, a terrace to −200 at
+// 3.6, the slope past it: ours' shelf was −53, its break −122), and the lee's by m171's own eddies (world.js eddyBuild: the first straight
+// down the current, and past it by one and a half of its radii). The lagoon is the nearest atoll's, m88's (75 km east; ours had its own
+// inside its rim); the vent field went with the vents.
+const ISL=P.ISLANDS.find(m=>m.id==='m171'),C={x:ISL.x,z:ISL.z};
+const up=P.CUR_A+Math.PI,dn=P.CUR_A,side=P.CUR_A-Math.PI/2; // the fed flank's centre (up the current), the lee, and a side
+const byDepth=(a,h)=>{for(let r=0;r<=12000;r+=10)if(P.sample(C.x+Math.cos(a)*r,C.z+Math.sin(a)*r).h<=h)return r;return -1;};
+const EDY=P.EDDY.L.filter(e=>Math.hypot(e.x-C.x,e.z-C.z)<20000).reduce((m,e)=>{const a=Math.atan2(e.z-C.z,e.x-C.x),da=Math.abs(Math.atan2(Math.sin(a-dn),Math.cos(a-dn)));return !m||da<m.da?{e,da}:m;},null).e;
+const eD=Math.hypot(EDY.x-C.x,EDY.z-C.z);
+const LAG=P.ISLANDS.find(m=>m.id==='m88'),ABY=require('./places.js').abyss;
 const sites=[
-  {name:'the fed flank, the shelf break',a:up,r:900},
-  {name:'the fed flank, the slope',a:up,r:1300},
-  {name:'a side flank, the shelf',a:side,r:600},
-  {name:'a side flank, the break',a:side,r:850},
-  {name:'a side flank, the slope',a:side,r:1300},
-  {name:'the lagoon',a:1.0,r:100},
-  {name:'the lee, the first eddy',a:2.3,r:1420},
-  {name:'the lee, past the eddies',a:dn,r:2000},
-  {name:'the vent field',a:2.6,r:1310},
+  {name:'the fed flank, the shelf break',a:up,r:byDepth(up,-130)},
+  {name:'the fed flank, the slope',a:up,r:byDepth(up,-260)},
+  {name:'a side flank, the shelf',a:side,r:byDepth(side,-165)},
+  {name:'a side flank, the break',a:side,r:byDepth(side,-200)},
+  {name:'a side flank, the slope',a:side,r:byDepth(side,-262)},
+  {name:'the lagoon',x:LAG.x,z:LAG.z},
+  {name:'the lee, the first eddy',x:Math.round(EDY.x),z:Math.round(EDY.z)},
+  {name:'the lee, past the eddies',a:dn,r:Math.round(eD+EDY.R*1.5)},
   {name:'the east atoll\'s fed flank',x:131366,z:8857}, // v11.134: the composites' atoll m93, 131 km east, its shelf break 1.6 km up-current, in a wake (its fed face's shelter 0.27); to v11.133 m141, the atoll 15 km east, down-current of the drowned atoll and the bank (v11.102: the sill's gap went with the sill)
   {name:'an open atoll\'s fed flank',x:71034,z:-56827}, // v11.244: its break 3.6 km up-current, the refit's after m122 was struck (71162, -56980 to v11.243); v11.135: m117 lobed, its shelf break 3.8 km up-current (4.9 to v11.134: 71894, -57801); v11.134: the composites' atoll m117, 92 km east-north-east, nothing up-current of it (its fed face's shelter 0.00); to v11.133 m148, 28 km west, an oval atoll's break 0.8 km out (v11.129), 1.1 (v11.123), 1.4 (v11.117)
-  {name:'the basin',x:4000,z:4000},
+  {name:'the basin',x:40000,z:40000}, // v11.280: 40 km out (4000, 4000 to v11.279, which is m168's apron now)
 ];
-for(const s of sites){if(s.x===undefined){s.x=Math.round(Math.cos(s.a)*s.r);s.z=Math.round(Math.sin(s.a)*s.r);}}
+for(const s of sites){if(s.x===undefined){s.x=Math.round(C.x+Math.cos(s.a)*s.r);s.z=Math.round(C.z+Math.sin(s.a)*s.r);}}
 P.setClock(0); // boot: a spring tide (world.js: the clock starts at mid-flood on a spring)
 P.bloomTick();
 console.log('the column (mg/m³ of pigment: green, gold, red) and the front\'s X, then the crops by the clock at 3 m, at the thermocline (64) and at 95, and the shelf water tinted at 3 m');
@@ -59,9 +69,9 @@ for(const s of sites){const sm=P.sample(s.x,s.z),c=P.plank(s.x,s.z,sm),tx=P.plan
   ok(tot(lee)>tot(leeS)*1.5,'the eddy retains: the lee\'s crop in the patch '+tot(lee).toFixed(3)+' vs past it '+tot(leeS).toFixed(3));
   ok(tot(lee)<tot(shelf),'and the patch is still poorer than the shelf ('+tot(lee).toFixed(3)+' vs '+tot(shelf).toFixed(2)+'): a little greener than the basin, not a green patch');
   ok(lag[0]>lag[1]*3,'the lagoon is green (green '+lag[0].toFixed(3)+' vs gold '+lag[1].toFixed(3)+')');
-  ok(rows['the fed flank, the slope'].c[3]>0.2&&rows['the lagoon'].c[3]<0.01,'the red is the deep column\'s: '+rows['the fed flank, the slope'].c[3].toFixed(2)+' at 95 m over the fed slope, '+rows['the lagoon'].c[3].toFixed(3)+' over the lagoon\'s floor');
+  ok(rows['the fed flank, the slope'].c[3]>0.1&&rows['the lagoon'].c[3]<0.01,'the red is the deep column\'s: '+rows['the fed flank, the slope'].c[3].toFixed(2)+' at 95 m over the fed slope, '+rows['the lagoon'].c[3].toFixed(3)+' over the lagoon\'s floor; 0.26 over ours\' to v11.279, m171\'s flank fed less: over 0.1)');
   ok(flank[1]>flank[0],'the fed flank is gold (gold '+flank[1].toFixed(2)+' vs green '+flank[0].toFixed(2)+')');
-  const v=rows['the vent field'],g=rows['the east atoll\'s fed flank'].c;ok(v.c[0]+v.c[1]<0.3,'the vent field grows no bloom of its own (the heat\'s food is chemosynthetic: '+(v.c[0]+v.c[1]).toFixed(3)+')');
+  const g=rows['the east atoll\'s fed flank'].c;
   const o=rows['an open atoll\'s fed flank'].c;ok(o[1]>o[0]&&o[0]+o[1]>1,'another island\'s fed flank is an upwelling flank too, stirred: gold ('+o[1].toFixed(2)+') over green ('+o[0].toFixed(2)+') at an open atoll\'s (m117, v11.134; m148 to v11.133) — the seamount effect is every member\'s (v11.102; to v11.101 this was the sill\'s gap)');
   ok(g[1]<o[1],'and a member in another\'s wake upwells less (v11.117): the atoll m93\'s fed flank in a wake (v11.134; m141 behind the drowned atoll and the bank to v11.133), gold '+g[1].toFixed(2)+' against the open atoll\'s '+o[1].toFixed(2));}
 // the vertical: the red is deepest, the green shallowest, and nothing at 200
@@ -69,12 +79,18 @@ for(const s of sites){const sm=P.sample(s.x,s.z),c=P.plank(s.x,s.z,sm),tx=P.plan
   ok(s3[0]>s95[0]*5&&s95[2]>s3[2]*5,'the green lives in the mixed layer and the red in the deep maximum (green 3 m '+s3[0].toFixed(2)+' / 95 m '+s95[0].toFixed(3)+'; red '+s3[2].toFixed(3)+' / '+s95[2].toFixed(2)+')');
   ok(s200[0]+s200[1]+s200[2]<0.01,'nothing photosynthetic at 200 m ('+(s200[0]+s200[1]+s200[2]).toFixed(4)+')');}
 // the ring: along a side radial the front's weight peaks between the shelf and the flank; on the axis it never does; at neaps it moves in
-function frontOn(a){const out=[];for(let r=300;r<=2400;r+=25){const x=Math.cos(a)*r,z=Math.sin(a)*r,sm=P.sample(x,z),c=P.plank(x,z,sm),fx=(c[2]-P.FOG_B[0])*P.FOG_B[1];out.push({r,h:sm.h,fr:Math.exp(-fx*fx)});}return out;}
-{const S=frontOn(side),best=S.reduce((m,e)=>e.fr>m.fr?e:m,S[0]);ok(best.fr>0.9&&best.h<-40&&best.h>-200,'the ring on a side radial: the front\'s crest at r '+best.r+', the floor '+best.h.toFixed(0)+' (40–200 m, the break)');
-  const A=frontOn(up),ba=A.reduce((m,e)=>e.fr>m.fr?e:m,A[0]);ok(ba.fr<0.3,'and broken on the current\'s axis (the stagnation point: the front\'s best '+ba.fr.toFixed(2)+' at r '+ba.r+')');
+// v11.280: the stream is the open ocean's everywhere (world.js tidalAt; to v11.279 ours deflected it as a cylinder, twice the speed on its
+// flanks and none on its axis), so the front is where 0.5 m/s mixes the column, a depth contour round every island: on the shelf at springs,
+// whole on the axis. The ring at the break and broken at the stagnation points comes back when the flow's pass bends the stream round islands;
+// the axis check below then fails, as it should, and goes back to 'broken'.
+function frontOn(a){const out=[];for(let r=300;r<=4000;r+=25){const x=C.x+Math.cos(a)*r,z=C.z+Math.sin(a)*r,sm=P.sample(x,z),c=P.plank(x,z,sm),fx=(c[2]-P.FOG_B[0])*P.FOG_B[1];out.push({r,x,z,h:sm.h,fr:Math.exp(-fx*fx)});}return out;}
+const S=frontOn(side),best=S.reduce((m,e)=>e.fr>m.fr?e:m,S[0]);
+{ok(best.fr>0.9&&best.h<-5&&best.h>-60,'the ring on a side radial: the front\'s crest at r '+best.r+', the floor '+best.h.toFixed(0)+' (5–60 m: the open stream\'s; 40–200, the break, under ours\' cylinder)');
+  const A=frontOn(up),ba=A.reduce((m,e)=>e.fr>m.fr?e:m,A[0]);ok(ba.fr>0.9&&Math.abs(ba.h-best.h)<15,'and whole on the current\'s axis, the stream being the same there (the front\'s best '+ba.fr.toFixed(2)+' at r '+ba.r+', the floor '+ba.h.toFixed(0)+'; broken there under ours\' cylinder)');
   P.setClock(30*13/2);P.bloomTick();const N=frontOn(side),bn=N.reduce((m,e)=>e.fr>m.fr?e:m,N[0]);P.setClock(0);P.bloomTick();
   ok(bn.h>best.h+10,'the ring moves onto the shelf at neaps (the crest\'s floor '+bn.h.toFixed(0)+' at r '+bn.r+' against '+best.h.toFixed(0)+' at springs)');
-  ok(best.fr>0&&rows['a side flank, the break'].c3[0]+rows['a side flank, the break'].c3[1]>rows['a side flank, the shelf'].c3[0]+rows['a side flank, the shelf'].c3[1],'the ring feeds the lit layer at the break (3 m: '+(rows['a side flank, the break'].c3[0]+rows['a side flank, the break'].c3[1]).toFixed(2)+' vs the shelf\'s '+(rows['a side flank, the shelf'].c3[0]+rows['a side flank, the shelf'].c3[1]).toFixed(2)+')');}
+  const lit=(x,z)=>{const sm=P.sample(x,z),c=P.bloomC(P.plankTexel(x,z,sm,[0,0,0]),-sm.h,3,[0,0,0]);return c[0]+c[1];},lc=lit(best.x,best.z),ls=rows['a side flank, the shelf'].c3[0]+rows['a side flank, the shelf'].c3[1];
+  ok(lc>ls,'the ring feeds the lit layer (3 m: '+lc.toFixed(2)+' at its crest vs the shelf\'s '+ls.toFixed(2)+' past it)');}
 // the maps agree with the field at a texel's centre after a fill and blur at step 1 there (the blur: the 3×3 mean, so the field's own slope over 36 m is the error)
 {const s=sites[1],T=2*P.HALF/P.WM_N,i=Math.floor((s.x+P.HALF)/T),j=Math.floor((s.z+P.HALF)/T);P.wmFill(i-2,i+3,j-2,j+3,1);P.wmBlur(i-1,i+2,j-1,j+2);
   const cx=-P.HALF+(i+0.5)*T,cz=-P.HALF+(j+0.5)*T,m=P.wmBloom(cx,cz,[0,0,0,0]),t=P.plankTexel(cx,cz,P.sample(cx,cz),[0,0,0]);let e=0;for(let k=0;k<3;k++)e=Math.max(e,Math.abs(m[k]-t[k]));
@@ -99,12 +115,12 @@ function frontOn(a){const out=[];for(let r=300;r<=2400;r+=25){const x=Math.cos(a
   const m={x:0,y:0,z:0,set(x,y,z){this.x=x;this.y=y;this.z=z;return this;}};P.skyDir(0,m);ok(Math.abs(m.y-Math.cos(0.2))<1e-9,'the moon at declination 0 transits as it did');}
 // the swarms (v11.84, pass 4): the capacity by the crop (the ring's cell against the basin's), the day's depth by the sky and the moon
 {const ei=P.SPAWN.findIndex(e=>e.kind==='swarm');ok(ei>=0&&P.SPAWN[ei].crop===true,'the swarm is a spawn entry whose capacity reads the crop');
-  const cell=(x,z)=>Math.floor((x+P.HALF)/P.CELL)*P.NCELL+Math.floor((z+P.HALF)/P.CELL);const cr=cell(622,579),cb=cell(4000,4000),cf=cell(599,-672);P.ecoCap(cr);P.ecoCap(cb);P.ecoCap(cf);
-  ok(P.POP.k[ei][cr]>P.POP.k[ei][cb]*3&&P.POP.k[ei][cf]>P.POP.k[ei][cb]*3,'the swarms are where the water is fed: capacity '+P.POP.k[ei][cr].toFixed(2)+' a cell at the ring, '+P.POP.k[ei][cf].toFixed(2)+' on the fed flank, '+P.POP.k[ei][cb].toFixed(2)+' in the basin');
+  const cell=(x,z)=>Math.floor((x+P.HALF)/P.CELL)*P.NCELL+Math.floor((z+P.HALF)/P.CELL);const SF=sites[0],cr=cell(best.x,best.z),cb=cell(ABY[0],ABY[1]),cf=cell(SF.x,SF.z);P.ecoCap(cr);P.ecoCap(cb);P.ecoCap(cf);
+  ok(P.POP.k[ei][cr]>P.POP.k[ei][cb]*3&&P.POP.k[ei][cf]>P.POP.k[ei][cb]*3,'the swarms are where the water is fed: capacity '+P.POP.k[ei][cr].toFixed(2)+' a cell at the ring, '+P.POP.k[ei][cf].toFixed(2)+' on the fed flank, '+P.POP.k[ei][cb].toFixed(2)+' in the basin (test/places.js abyss; the basin\'s row is 40 km out, past the cells)');
   const dn=P.swarmDepth(-400,0,0,0.5),dd=P.swarmDepth(-400,1,0,0.5),dm=P.swarmDepth(-400,0,P.MOONL,0.5),sh=P.swarmDepth(-40,1,0,0.5),tw=P.swarmDepth(-400,0.5,0,0.5);
   ok(dn>-50&&dn<-25,'the night layer under the surface ('+dn.toFixed(0)+' m)');ok(dd<-300,'the day layer deep ('+dd.toFixed(0)+' m)');ok(dm<dn-30,'a full moon holds the night layer deeper ('+dm.toFixed(0)+' vs '+dn.toFixed(0)+')');
   ok(sh>-40&&sh<-30,'over a 40 m shelf the day layer is the floor ('+sh.toFixed(0)+' m)');ok(tw<dn&&tw>dd,'and dusk is between ('+tw.toFixed(0)+' m at half day)');
-  ok(P.swarmPig(599,-3,-672)===1&&P.swarmPig(54,-3,84)===0,'the swarm takes the kind winning where it forms: gold on the fed flank, green in the lagoon');}
+  ok(P.swarmPig(SF.x,-3,SF.z)===1&&P.swarmPig(LAG.x,-3,LAG.z)===0,'the swarm takes the kind winning where it forms: gold on the fed flank, green in the lagoon');}
 // filter feeding (v11.85, pass 5, §11): the sieve off the build, the swarm on the filter feeders' paper prey and on no hunter's chase, the intake through a swarm
 {const F=k=>P.derive(P.SPECS[k]).filter,ch={creatures:[],schools:[],eggs:[],i:0,j:0}; // a cell for spawn to keep its creatures in (nothing here is on the ledger: ent -1)
   ok(F('veil')>F('comb')&&F('comb')>F('ram')&&F('ram')>F('sifter')&&F('sifter')>0,'the sieve off the build: the veil '+F('veil')+' m², the comb '+F('comb')+', the ram '+F('ram')+', the sifter '+F('sifter'));
