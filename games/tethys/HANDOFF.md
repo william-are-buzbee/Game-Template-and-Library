@@ -4,6 +4,13 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.281 (4 Dec 2026): the sea's own curve, the terraces cut from it** (TETHYS.md step 4; region.js `rgSeaSet`, `rgBench`; world.js
+`islandH`; test/region.js, test/places.js). The sea is an ice volume on Earth's orbital rhythms with each world's own phases (Earth's defaults,
+the person's word): ~100 kyr cycles since 1 Ma, lowstands −110 to −150, today 7 kyr into an interglacial; before 2.9 Ma still the sawtooth.
+Each high island's terraces are cut from its own history (benches where its shoreline stood longest, ramps with soft risers, sharper to windward),
+not stamped. Seed 32's only terraced island, m109, has its band mostly under its barrier's lagoon, so little shows; m171 came out 15 m lower and
+two test places on its lee were re-found. Unseen: m109 at tp(103628,-16695), m171's lee. Open in TETHYS.md: the moon, deep time, raised benches.
+
 **v11.280 (4 Dec 2026): nothing pinned** (TETHYS.md steps 1–3; world.js, region.js, player.js, save.js; test/places.js, new). The one-offs
 are gone (the vent and its chimney, the seeps, the cone, the collapse, the dikes, ours' rifts, rim, lee shadow and tidal cylinder; the six vent
 species built, never placed); ours and the giant are un-pinned, so `ISLANDS` is the model's 14 members and the origin is +213 m on m168; a new
@@ -29,9 +36,6 @@ longer fixed (its generation is being rebuilt in another chat), so v11.271–v11
 the game is as it was at v11.269 but for the shader warm-up's fix (main.js `warmCast`). The person kept the contact blend and the volume as code, not in
 the game: `parked/blend.js`, `parked/volume.js`, unloaded and unchecked, each with how it was wired and what it cost. **Ask:** nothing; the rock's
 next work starts from the new world generation.
-
-**v11.269 (2 Dec 2026): the noise buffers' own stream** (audio.js `auRng`; test/sound.json, test/snow.js). The sound check broke on a change to the
-world with no sound changed: the noise buffers drew from Math.random after the boot's draws. Each now has its own seeded stream.
 
 ## Open
 

@@ -169,6 +169,8 @@ best-known shape, and the province has none.
 **3.6 Eight equal terraces on every record — stretch.** −60 to −156 in eight 12 m steps (`R.terr`): ours' staircase, a sinking island's.
 At ~0.05 mm/yr a 100 kyr cycle moves a member ~5 m, so the last Myr's ten lowstands cut one shoreline over and over: a slow plate's
 reefs should carry one strong break near −120 to −130 and weaker ones at the older cycles' −30 and −70 (GLOBE §4 says as much).
+*(v11.281: the high islands' cut from each one's own history on Tethys's curve, region.js `rgBench`: seed 32's m109 at −124, −101, −75 and −65,
+the strongest at −101; the reefs' −122 bench is still the profile's. TETHYS.md.)*
 
 **3.7 High islands, seamounts, guyots — plausible.** High islands' submarine flanks average 8.5–12° (−100 to −800), steeper near the
 shore; seamounts 20–25° easing to 12°, their tops knobbed; guyots planed flat. Earth's 10–20°.

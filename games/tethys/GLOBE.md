@@ -28,7 +28,8 @@ enough, say "this is Tethys" and point at where the game could be. Island sizes 
    some that never broke the surface. On Earth: the Canaries (Tenerife 3,700 m, La Gomera 1,500, the seamounts nothing).
 5. **Ice ages, Earth's.** The far continents carry the caps; our latitude stays warm. The sea rises and falls ~120 m every ~100,000 years. This is
    what PLANET's "eustatic" 12 m terraces already assumed; now it is said. *(Revised 3 Dec 2026, the person: the ice ages stay, the curve is
-   **Tethys's own**, designed with the terraces — TETHYS.md. region.js `rgSea` is Earth's simplified until then.)*
+   **Tethys's own**, designed with the terraces — TETHYS.md. Built v11.281 on Earth's defaults (region.js `rgSeaSet`): an ice volume on Earth's
+   orbital rhythms with each world's own phases; before 2.9 Ma still the sawtooth.)*
 
 ## 3. What a slow plate makes: the cluster
 
@@ -66,6 +67,7 @@ Ice costs nothing at the planet level and pays on every island:
 - **Karst on the old ones**: an atoll that stood 120 m out of the water for tens of thousands of years was rained on and dissolved — sinkholes,
   caves, blue holes — then flooded. The drowned rims read as real shorelines, not only subsidence.
 - **The terraces** at 12 m are interstadial stillstands; the shelf's base (~−60, PLANET) and the −120 break are two different events.
+  *(v11.281: no longer 12 m: cut where Tethys's curve held each high island's shore longest, region.js `rgBench`; TETHYS.md.)*
 
 ## 5. The tool: a planet map, then a region window
 

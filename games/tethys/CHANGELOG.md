@@ -13963,3 +13963,53 @@ coordinates, two different worlds at five of its seven GPU places):
    Whether that is a shot.
 3. The water near shores: the plankton's front is now a green ring at ~16 m round every island at springs, nearer the shore than ours' was.
 4. m168 from the stage: the island that replaced ours, its slopes and shallows (young rock, few sand flats).
+
+## v11.281 — the sea's own curve, and the terraces cut from it (4 Dec 2026)
+
+TETHYS.md's step 4 (the person, 4 Dec 2026: *"Yes go right ahead with the curve using those defaults"*): the defaults Earth's, by the rule —
+about 120 m from high to low, cycles of roughly 100 kyr that fall slowly and rise fast, today at a high, seeded per world, terraces cut where the
+sea stood longest.
+
+- **The curve** (region.js `rgSeaSet`, `rgSea`, `RG_SEA_K`): made at load, not drawn. An ice volume grows at a rate that tapers as it fills
+  (as the cube of its share of `vmax`) and shrinks with the summer sun: precession scaled by eccentricity, and obliquity, at Earth's periods
+  (23.4 and 19 kyr, 41, and 95, 124 and 405) with each world's own phases. When the ice and the sun together pass a threshold the ice
+  collapses to the interglacial's level (each its own, −10 to +8 m of today's) and holds until the sun turns. Three eras' thresholds and rates,
+  blended over 0.75–1.25 Ma and 2.5–2.9 Ma, so the cycles go from 41 kyr to 100 kyr as Earth's did. Today is 7 kyr into the interglacial
+  nearest the run's middle. Before 2.9 Ma the sea is v11.280's sawtooth (`rgSeaDeep`), blended in from 2.5 (below). Seed 32's last Myr: nine
+  terminations, the lowstands since 0.8 Ma −109 to −149, rises of ~7 kyr from −80 to −20 and falls of ~35; four seeds' lowstands reach
+  −135 to −156. The moon's part is not derived: Earth's periods (TETHYS.md, Open).
+- **The terraces** (`rgBench`, `RG_TERR`; world.js `islandH`): each high island's from its own history. The model keeps every member's base
+  over the last 3 Myr (`m.bh`); each 0.5 kyr since its shield was built, the shoreline is put at today's depth on it (the sea minus how far the
+  base has moved since: its own sinking, the swell, its neighbours' moat or arch), the surf works a band about it (from wave base, 10 m under,
+  to 3 m over, the most at the line), and the work is summed by depth, older work buried by 0.3 Myr e-folds. Benches are the sum's peaks, by
+  the root of their prominence; the band's drop (−60 to −156 still) is shared out as a ramp on each and soft risers between, in two tables, the
+  windward sharper and the lee smeared, blended by the face's exposure. Every record's `terr` is one shape (`r0,r1,n,step,tw,tl,bk`); without
+  tables the band is its ramp. Still stamped: the reefs' one bench at −122. Not cut: benches above today's sea, terraces on active shields.
+- **The sea follows the world's seed** wherever it is read: `rgBuild` and `rgPlatform` set it as `regionModel` does, so a test or a tool that
+  builds another seed's province leaves no wrong sea behind.
+
+**What moved.** The members' states all hold (the east's to the bit but for metres: the four drowned banks' tops within 3.4 m, m109's summit
++1.1). Two young shields moved: **m171 179.5 → 164.8 m**, **m165 82.2 → 97.8 m**. Over the east, a 6 km grid's mean change is 1.1 m, its most
+10 m. Seed 32 has one terraced island, m109, its benches at −124, −101 (the strongest), −75 and −65; its band lies mostly inside its barrier
+reef's lagoon, whose floor (−52) fills it, on main as here, so the cut shows only in patches: some 600 cells of 100 m changed, by up to 19 m.
+Other seeds' high islands show it more: seed 7 m98, m137, m65; seed 1234 m129, m141, m105, m67. Two test places stood on m171's lee and moved
+(test/places.js): the lee shallows −6 → −28 m, re-found at (−16427, 21348), −4 m (the sandiest, (−16127, 22998), has no spot near it for ringmouths' lone quill); the fed flank −157 → −166, re-found at (−14527, 21448), −151.
+
+**The tests.** test/region.js: the sea over four seeds (0 today and within 10 m for 7 kyr, lowstands −115 to −165, highs under +12, 8–12
+terminations in 1 Myr, rises within 20 kyr and falls at least three times longer), two seeds two seas, the sawtooth before 2.9 Ma; every
+record's terraces one shape, each terraced island's tables (0 to 1, never falling, the windward the sharper, its benches in its band), and
+`islandH` reading them (its barrier taken off: 15 m from the ramp at most on m109).
+
+**What it cost** (`node test/perf.js` against da5f154): the load's region model 126–147 → 159–187 ms (three runs each), of which the curve
+~20 ms and m109's cut ~8 ms; the world's load 0.83 → 0.72 and 0.80 → 0.86 s on two runs (noise). `sample()`: **at the world ×1.22 and ×1.20
+on perf.js's two runs, not reproduced**: the same pair run directly read ×0.83 and ×0.86 (main slower), main's `islandH` against the branch's
+on the branch's world ×1.10, ×1.03 and ×0.85, and two identical trees ×0.99; the work is the same (`islandH` 0.1526 → 0.1527 calls a sample
+over 300,000 random points), and the one line changed is cheaper on every record but m109. The rest: w70 ×1.06 / ×0.81, ours ×0.89 / ×1.02,
+the platform ×0.98 / ×0.97, the east ×0.97 / ×0.91. The GPU (test/gpu.js): every count within 10%, 78 of 84 the same (the atoll's draws 283 →
+287, its triangles ×1.00).
+
+**Unseen, ask in this order:**
+1. Seed 32's m109 (in the east, `tp()` to (103628, −16695), about −130 m): the cut terraces where they show past its barrier's lagoon; whether
+   ramps with soft risers read as ledges to swim down. Most of its band is under the lagoon floor, as before.
+2. m171's lee (−16000, 21000): 15 m lower, its shallows deeper. Whether anything you liked there went.
+3. The east as a whole: meant to be as it was, within metres.

@@ -51,9 +51,71 @@ const RG_ANCHOR=[{x:0,z:0},{x:-15400,z:9200}]; // v11.280: the two points the pl
 const RG_S=Math.tan(12*Math.PI/180),RG_SA=Math.tan(7*Math.PI/180),RG_DT=0.002,RG_R=6371000*7/6; // an edifice's mean submarine slope (PLANET: 10–20°, easing low); the subaerial (4–8°); the history's step in Myr (a deglaciation's 10 kyr is five); the planet's radius with the air's refraction, for the horizon
 const RG_STATE={shield:'an active shield',young:'a growing seamount',high:'a high island',rim:'a rim and lagoon',low:'a low island',atoll:'an atoll',bank:'a carbonate bank',raised:'a raised atoll',drowned:'a drowned bank',guyot:'a guyot',seamount:'a seamount'}; // the states, as the page names them
 // ---------- the pieces ----------
-// Earth's sea level by age (GLOBE §4): a sawtooth — a slow fall over nine tenths of a cycle, a rise in the last tenth — 120 m every 100 kyr since 1 Ma,
-// 70 every 41 kyr to 2.7 Ma, 30 every 41 kyr before (the Antarctic's alone); now is a highstand at 0
-function rgSea(t){const P=t<1?0.1:0.041,A=t<1?120:t<2.7?70:30,ph=((t<1?t:t-1)/P)%1;return ph<0.1?-A*ph/0.1:-A*(1-(ph-0.1)/0.9);}
+// The sea by age (v11.281): Tethys's own curve (TETHYS.md; the person, 4 Dec 2026: "Yes go right ahead with the curve using those defaults": Earth's
+// last million years — some 120 m between high and low, cycles near 100 kyr that fall slowly and rise fast, today at a highstand, seeded per world).
+// The far continents' ice is a volume V, in metres of the sea, that grows g m/kyr less c times the high summers' sun F: it falls in steps, fast while
+// the summers are cool, pausing or giving a little back while they are warm (the interstadials, where the shorelines are cut). When V + k·F passes θ
+// — a big ice sheet under a warm summer — it collapses (a threshold model: Paillard and Parrenin's), V relaxing over τ kyr to its interglacial's floor,
+// today's less a draw of that interglacial's own (h: some stood over today's sea, as Earth's 5e and 11 did), and grows again when the summers turn
+// cool. F is the orbit's: the precession (23 and 19 kyr) scaled by the eccentricity (95, 124 and 405 kyr), and the obliquity (41 kyr) — Earth's
+// periods, each at a phase of the seed's. The eras are Earth's (GLOBE §4): since ~1 Ma θ is high and only every fourth or fifth warm summer ends a
+// glaciation (~100 kyr, ~120 m); to 2.7 Ma most do (~41 kyr, ~70 m); before, the Antarctic's ice alone — blended across the Mid-Pleistocene
+// Transition and the north's first ice. Run once a seed at load from RG_SEA_K.from Ma with a lead each side (rgSeaSet; a table RG_SEA_K.dt apart,
+// rgSea reads it): today is put RG_SEA_K.keep after the floor of the interglacial nearest the run's middle, whose own draw is none, so its floor is 0.
+// To v11.280 a fixed sawtooth (rgSeaDeep): a straight fall over nine tenths of a cycle, which never pauses, so cuts no terrace (TETHYS.md, the chain).
+// Older than the north's ice (past RG_SEA_K.deep, blended over its last 0.4 Myr) the sea is still that sawtooth, Earth's Antarctic cycles: what it
+// shapes is the east's old banks, kept (TETHYS.md). Those on the necks grow at RL.swept of a reef's rate and only just keep up with their sinking, so
+// their tops hang on the curve's mean: a first try of this curve 15 m too shallow on the mean since 2.7 Ma kept four drowned ones alive at −49 (to
+// −74), and run over the whole span made them guyots; as tuned (the means −60 m since the MPT, −33 before, Earth's −60 and −35) every member's state
+// holds and the east's ground moves 1 m on the mean (v11.281). Running it over the whole span is open (TETHYS.md).
+// Not derived (TETHYS.md, Open): the close moon would quicken the axis's precession to ~5 kyr (Earth's 26) and steady its tilt, blurring the steps;
+// built with Earth's periods, by the person's word.
+const RG_SEA_K={dt:0.0005,from:3.3,lead:0.4,deep:[2.5,2.9],keep:0.007,pre:[0.0234,0.019],obl:0.041,ecc:[0.0955,0.124,0.405],e:[0.028,0.014,0.008,0.012],fp:1,fo:0.5,h:[-10,8],vmax:150,
+  era:[[1.6,1.8,145,30,5,1],[3,2,85,25,4,0.6],[0.9,1.2,25,15,3,0.3]],mpt:[0.75,1.25],nhg:[2.5,2.9]}; // dt Myr a step; from Ma the run's start (its table ends a lead short of it); deep Ma the blend into rgSeaDeep; keep Myr from the floor to today; pre, obl, ecc the periods (Myr); e the eccentricity's mean and its three terms; fp, fo F's weights; h m over today's sea, a highstand's draw; vmax m the most ice (the growth tapers to it as the cube of the share: the ice's own weight, its coast's reach); an era [g, c (m/kyr), θ, k (m), τ (kyr), the draw's scale]: since the MPT, the 41 kyr world, before the north's ice; mpt, nhg Ma, the blends
+const RG_SEA={seed:NaN,tab:null,lo:0,hi:0,n:0};
+function rgSeaSet(K){if(RG_SEA.tab&&RG_SEA.seed===K.seed)return RG_SEA;const S=RG_SEA_K,r=mulberry(WB.hashString('sea:'+K.seed)),ph=[];for(let i=0;i<6;i++)ph.push(r()*TAU);
+  const A0=S.from+S.lead,N=Math.round((A0+S.lead)/S.dt),dk=S.dt*1000,f=new Float32Array(N+1),ea=new Float32Array(N+1),eb=new Float32Array(N+1),hs=new Float32Array(1024);for(let j=0;j<hs.length;j++)hs[j]=S.h[0]+(S.h[1]-S.h[0])*r();
+  const P=[S.ecc[0],S.ecc[1],S.ecc[2],S.pre[0],S.pre[1],S.obl],C=new Float64Array(6),Sn=new Float64Array(6),dC=new Float64Array(6),dS=new Float64Array(6); /* each rhythm a phasor turned a step at a time (no sine a step) */
+  for(let q=0;q<6;q++){C[q]=Math.cos(TAU*A0/P[q]+ph[q]);Sn[q]=Math.sin(TAU*A0/P[q]+ph[q]);dC[q]=Math.cos(TAU*S.dt/P[q]);dS[q]=-Math.sin(TAU*S.dt/P[q]);}
+  for(let i=0;i<=N;i++){const t=A0-i*S.dt,e=Math.max(0.002,S.e[0]+S.e[1]*Sn[0]+S.e[2]*Sn[1]+S.e[3]*Sn[2]);
+    f[i]=S.fp*e/S.e[0]*(Sn[3]+0.4*Sn[4])/1.4+S.fo*Sn[5];ea[i]=smooth(S.mpt[0],S.mpt[1],t);eb[i]=smooth(S.nhg[0],S.nhg[1],t);
+    for(let q=0;q<6;q++){const c=C[q]*dC[q]-Sn[q]*dS[q];Sn[q]=Sn[q]*dC[q]+C[q]*dS[q];C[q]=c;}}
+  const E0=S.era[0],E1=S.era[1],E2=S.era[2],par=(i,q)=>E0[q]+(E1[q]-E0[q])*ea[i]+(E2[q]-E1[q])*eb[i];
+  const run=fix=>{const V=new Float32Array(N+1),st=new Uint8Array(N+1),J=new Int32Array(N+1),fl0=new Int32Array(hs.length).fill(-1);let v=0,s=0,j=-1,fl=0; // s: 0 growing, 1 melting, 2 the interglacial
+    for(let i=0;i<=N;i++){const F=f[i];
+      if(s===0){const u=v/S.vmax;v=Math.min(S.vmax,Math.max(fl,v+(par(i,0)*Math.max(0,1-u*u*u)-par(i,1)*F)*dk));if(v+par(i,3)*F>par(i,2)){s=1;j++;fl=j===fix?0:-hs[j%hs.length]*par(i,5);}}
+      else{v+=(fl-v)*Math.min(1,dk/par(i,4));if(s===1&&Math.abs(v-fl)<1){s=2;if(j<fl0.length)fl0[j]=i;}if(s===2&&F<0)s=0;}
+      V[i]=v;st[i]=s;J[i]=j;}
+    return {V,st,J,fl0};};
+  const k0=Math.round(S.keep/S.dt),i0=Math.round(S.from/S.dt),mid=Math.round(A0/S.dt); /* today lies within a lead of the run's age 0 */
+  const now=R=>{let best=-1,bj=-1;for(let j=0;j<R.fl0.length;j++){const i=R.fl0[j]<0?-1:R.fl0[j]+k0;if(i<i0||i>N||R.st[i]!==2||R.J[i]!==j)continue;if(best<0||Math.abs(i-mid)<Math.abs(best-mid)){best=i;bj=j;}}return {i:best,j:bj};};
+  let R=run(-1),w=now(R);if(w.j>=0){R=run(w.j);const i=R.fl0[w.j]+k0;w={i:i<=N&&R.st[i]===2?i:w.i,j:w.j};}if(w.i<0){w.i=i0;for(let i=i0;i<=N;i++)if(R.V[i]<R.V[w.i])w.i=i;} /* the second run differs from the first only from today's interglacial on; with none fit to be today, the least ice in reach */
+  const n=Math.round((S.from-S.lead)/S.dt),tab=new Float32Array(n+1),v0=R.V[w.i];let lo=0,hi=0;for(let k=1;k<=n;k++){const s=v0-R.V[w.i-k];tab[k]=s;if(s<lo)lo=s;if(s>hi)hi=s;}
+  RG_SEA.seed=K.seed;RG_SEA.tab=tab;RG_SEA.lo=lo;RG_SEA.hi=hi;RG_SEA.n=w.j+1;return RG_SEA;}
+// v11.281 (TETHYS.md, the terraces and the curve): each high island's shorelines, cut from its own history instead of stamped (to v11.280 eight 12 m
+// steps from −60 to −156, the same on every island and bearing). Over the last RG_TERR.win Myr since its shield was built, the sea stood at
+// rgSea(t) on rock that has since moved with the member's base (the history's, m.bh: its own sinking, the swell, its neighbours' moat or arch), so
+// that shoreline lies today at d = rgSea(t) − (B(t) − B(0)). Each step the waves work the surf band about it — from wave base (K.wb) under the sea
+// to RG_TERR.up over it, the most at the line — and the work is summed by today's depth, older work buried by e-folds of RG_TERR.bury Myr (the
+// slope's sediment, the reef growing over it). A bench is a peak of that sum, its strength the root of its prominence (how far it stands over the
+// saddle to anything higher, as a share of the band's most: a shoulder on a broad hump is no bench). In the terrace band
+// (the profile's T.r0–T.r1, its depth from the profile) the drop is shared out by a run density: 1 a metre on the risers, and a bench adds
+// RG_TERR.amp × its strength over RG_TERR.sig m of its depth — a ramp, not a tread (the tide's 6–9 m: TETHYS.md, the moon). Two tables, the windward
+// (benches × ww) and the lee (× wl, ls × as smeared: buried), blended by the face's exposure in islandH. With no bench in the band (an island that
+// never stood at the sea there) the band is the ramp it always was under its steps.
+const RG_TERR={win:3,n:1500,dt:0.0005,lo:-260,hi:30,up:3,bury:0.3,sm:2,min:0.05,sig:3,amp:12,ww:1.4,wl:0.5,ls:2,N:64}; // win Myr of history kept (n of RG_DT steps); dt Myr the cut's step; lo, hi m today's depths summed; up m the surf over the line; bury Myr; sm m the sum's smoothing; min a bench's least prominence; sig m a bench's depth; amp its run (a riser's metres); ww, wl the windward's and the lee's; ls the lee's smear; N the tables' steps (world.js islandH reads 64)
+function rgBench(m,T,D0){const B=m.bh,K=RG_TERR;if(!B||!(T.n*T.step>0))return null;const nb=K.hi-K.lo,H=new Float64Array(nb+1),wb=REGION_K.wb,t1=Math.min(K.win,m.age-m.Ts)-RG_DT;
+  for(let t=K.dt*0.5;t<t1;t+=K.dt){const u=t/RG_DT,i=u|0,b=B[i]+(B[i+1]-B[i])*(u-i),d=rgSea(t)-(b-B[0]),w=Math.exp(-t/K.bury);
+    for(let y=Math.ceil(d-wb);y<=d+K.up;y++){const q=y-K.lo;if(q<0||q>nb)continue;const z=y-d;H[q]+=w*(z<0?1+z/wb:1-z/K.up);}}
+  const G=new Float64Array(nb+1);for(let q=0;q<=nb;q++){let a=0,c=0;for(let e=-3*K.sm;e<=3*K.sm;e++){const p=q+e;if(p<0||p>nb)continue;const g=Math.exp(-e*e/(2*K.sm*K.sm));a+=g*H[p];c+=g;}G[q]=a/c;} /* smoothed a few metres */
+  const drop=T.n*T.step,top=D0-K.lo,bot=D0-drop-K.lo;let mx=0;for(let q=Math.max(0,Math.floor(bot));q<=Math.min(nb,Math.ceil(top));q++)mx=Math.max(mx,G[q]);
+  const bk=[];if(mx>0)for(let q=Math.max(1,Math.ceil(bot));q<=Math.min(nb-1,Math.floor(top));q++){if(!(G[q]>=G[q-1]&&G[q]>G[q+1]))continue;
+    let a=G[q],b=G[q];for(let p=q-1;p>=0&&G[p]<=G[q];p--)a=Math.min(a,G[p]);for(let p=q+1;p<=nb&&G[p]<=G[q];p++)b=Math.min(b,G[p]);const pr=(G[q]-Math.max(a,b))/mx;if(pr>=K.min)bk.push(K.lo+q,Math.sqrt(pr));} /* the benches: depth today, strength (the peak's prominence: how far it stands over the lower of the saddles to anything higher) */
+  const tab=(a,sg)=>{const n=400,cum=new Float64Array(n+1);for(let i=1;i<=n;i++){const y=(i-0.5)*drop/n;let r=1;for(let k=0;k<bk.length;k+=2){const e=(D0-bk[k]-y)/(K.sig*sg);r+=K.amp*a*bk[k+1]*Math.exp(-e*e);}cum[i]=cum[i-1]+r;}
+    const o=new Float32Array(K.N+1);let i=0;for(let k=0;k<=K.N;k++){const v=k/K.N*cum[n];while(i<n&&cum[i+1]<v)i++;const f=cum[i+1]>cum[i]?(v-cum[i])/(cum[i+1]-cum[i]):0;o[k]=Math.min(1,(i+f)/n);}o[0]=0;o[K.N]=1;return o;}; /* a share of the band's width → a share of its drop */
+  return {bk:Float32Array.from(bk),tw:tab(K.ww,1),tl:tab(K.wl,K.ls),H:G};} // H the summed work (for the tests and the tools)
+function rgSeaDeep(t){const P=t<1?0.1:0.041,A=t<1?120:t<2.7?70:30,ph=((t<1?t:t-1)/P)%1;return ph<0.1?-A*ph/0.1:-A*(1-(ph-0.1)/0.9);} // Earth's by age as a sawtooth (GLOBE §4), the sea to v11.280: 120 m every 100 kyr since 1 Ma, 70 every 41 kyr to 2.7, 30 every 41 kyr before (the Antarctic's alone)
+function rgSea(t){const T=RG_SEA.tab||rgSeaSet(REGION_K).tab,D=RG_SEA_K.deep;if(!(t>0))return 0;if(t>=D[1])return rgSeaDeep(t);const u=t/RG_SEA_K.dt,i=u|0,s=T[i]+(T[i+1]-T[i])*(u-i);return t>D[0]?s+(rgSeaDeep(t)-s)*smooth(D[0],D[1],t):s;}
 let KEI_T=null; // kei(x)/kei(0) on 0..8 by 0.01 (A&S 9.9.12's series): a point load's deflection of a thin plate on a fluid, 1 at the load, through 0 near 3.9, a small arch beyond
 function rgKei(x){if(!KEI_T){KEI_T=new Float64Array(802);for(let i=0;i<802;i++){const q=(i*0.01)*(i*0.01)/4;let ber=0,bei=0,s=0,f0=1,f1=1,qa=1,psi=-0.5772156649015329+1;
     for(let k=0;k<30;k++){const sg=k&1?-1:1;if(k>0){f0*=(2*k-1)*(2*k);f1=f0*(2*k+1);}else f1=1;const q2=qa,q3=qa*q;ber+=sg*q2/(f0*f0);bei+=sg*q3/(f1*f1);s+=sg*psi*q3/(f1*f1);psi+=1/(2*k+2)+1/(2*k+3);qa*=q*q;}
@@ -85,6 +147,7 @@ function rgShape2(m,b){m.b0=b;const V=m.V,c12=Math.cbrt(3*V*RG_S*RG_S/Math.PI);i
 // ---------- the model ----------
 function regionModel(Kin){
   const K=Object.assign({},REGION_K,Kin||{}),rng=mulberry(K.seed*7919+11);
+  rgSeaSet(K); // v11.281: the seed's sea (rgSea reads it here and in rgPlatform)
   const tr=rgTrack(K,RG_ANCHOR[0],RG_ANCHOR[1]),tg=tr.tg,T=tr.P;
   // the pulses: one at the giant's birth (the biggest is the one that has just finished its shield: ARCHIPELAGO), the rest spaced both ways
   const pulses=[{t:tg,a:1}];for(let t=tg+K.period*(0.5+rng());t<K.span+K.period;t+=K.period*(0.5+rng()))pulses.push({t,a:0.4+0.6*rng()});if(K.young>0)pulses.push({t:0.25,a:K.young});else for(let t=tg-K.period*(0.5+rng());t>-K.period;t-=K.period*(0.5+rng()))pulses.push({t,a:0.4+0.6*rng()});
@@ -180,14 +243,14 @@ function regionModel(Kin){
   const deep=M.map(m=>m.host<0&&K.plate+(K.top-K.plate)*m.pw+Math.max(m.rl0,m.rl[0])+cool(m.age)+K.swell+m.H<-120-K.photic-200);
   const ord=M.map((m,i)=>i).sort((a,b)=>M[b].age-M[a].age); // oldest first: the loads are born in this order
   const run=mask=>{const Fl=new Float64Array(n),Ld=new Float64Array(n),S=[],grow=[];let ob=0;for(let j=0;j<n;j++)if(mask[j])S.push(j);
-    M.forEach(m=>{m.plat=K.plate+(top-K.plate)*m.pw;m.off=0;m.born=false;m.E=0;m.Ef=0;m.peak=-1e9;m.reef=false;m.alive=false;m.rt=0;m.ring=0;m.lit=null;m.surf=null;m.src=-1;m.srcD=0;m.exp=0;m.died=null;m.lastB=null;m.litNow=false;m.zv=-1e9;});
+    M.forEach(m=>{m.plat=K.plate+(top-K.plate)*m.pw;m.off=0;m.born=false;m.E=0;m.Ef=0;m.peak=-1e9;m.reef=false;m.alive=false;m.rt=0;m.ring=0;m.lit=null;m.surf=null;m.src=-1;m.srcD=0;m.exp=0;m.died=null;m.lastB=null;m.litNow=false;m.zv=-1e9;m.bh=null;});
     const litPrev=new Uint8Array(n);
     for(let k=Math.round(K.span/RG_DT);k>=0;k--){const t=k*RG_DT,sea=rgSea(t),C=cool(t);T(t,o);const px=o.x,pz=o.z;
       while(ob<n&&M[ord[ob]].age>t)grow.push(ord[ob++]);
       for(let g=grow.length-1;g>=0;g--){const i=grow[g],m=M[i],l=m.V*Math.min(1,(m.age-t)/m.Ts),dl=l-Ld[i];if(dl>0){for(const j of S)Fl[j]+=Kf[i*n+j]*dl;Ld[i]=l;}if(l>=m.V)grow.splice(g,1);}
       for(const j of S){const m=M[j];if(t>=m.age)continue;const dx=(m.x-px)/(K.swellW*1000),dz=(m.z-pz)/(K.swellW*1000);
         const base0=m.plat+(m.rl0||m.rl[0]?rlT(m.rl,t):0)+C+K.swell*Math.exp(-dx*dx-dz*dz)-Fl[j];if(m.host>=0){const Hq=M[m.host];if(Hq.born&&Hq.lastB!==null)m.off=Math.max(0,Hq.lastB+(Hq.zv-Hq.lastB)*Math.max(0,1-m.hd/Hq.R)-base0);} // v11.131: on its host's surface, which sinks and wears as the host does
-        const base=base0+m.off,gr=Math.min(1,(m.age-t)/m.Ts),dB=m.lastB===null?0:base-m.lastB;m.lastB=base;
+        const base=base0+m.off,gr=Math.min(1,(m.age-t)/m.Ts),dB=m.lastB===null?0:base-m.lastB;m.lastB=base;if(k<=RG_TERR.n){if(!m.bh)m.bh=new Float32Array(RG_TERR.n+1);m.bh[k]=base;} /* v11.281: its base over the last RG_TERR.win Myr, for its shorelines (rgBench) */
         if(!m.born){m.born=true;rgShape2(m,sea-base);} // v11.121: the edifice by where its base lies now, at its birth
         let zv=base+m.H*Math.cbrt(gr)-m.E;
         if(gr>=1){if(zv>sea){const de=K.erode*(zv-sea)*RG_DT;m.E+=de;m.Ef+=de;} /* v11.153: the rain's share kept (m.Ef), apart from the sea's planation below */if(zv>sea-K.wb&&zv<sea+30&&!(m.alive&&m.rt>=zv-1))m.E+=K.plane*1000*RG_DT;zv=base+m.H-m.E;}
@@ -381,8 +444,8 @@ function rgRecord(m,K){const ns=1000+37*Number(m.id.slice(1)),rng=mulberry(WB.ha
   const arms=()=>{const a=K.fracA+0.3*(rng()-0.5)*2;return [a,(a+Math.PI+0.3*(rng()-0.5)*2)%TAU];};
   if(m.state==='high'||m.state==='shield'||m.state==='rim'){const sb=m.off>0&&m.lastB>0?m.lastB:0,sh=Math.round(sb>0?Math.min(m.shore,m.rtop+(m.zv-sb)/RG_SA):m.shore),act=m.state==='shield',yg=act||m.age<1,q=act?0:clamp(m.age/1.3,0.3,1.5),L={r:sh,h:Math.round(m.zv), /* v11.131: a satellite on land (its base above the sea, sb) a cone on its pedestal — its land from its summit (h, as every island's) down to its base (b), h0 its base */cliff:act?15:yg?20:30,gully:{n:Math.round(clamp(sh/600,8,act?14:36)),lee:act?0.15:0.25}};
     if(sb>0)L.b=Math.round(sb);if(yg){L.cald={r:clamp(0.07*sh,150,1800),d:clamp(0.05*m.zv,20,150),w:clamp(0.004*sh,25,80)};L.flows={n:Math.round(clamp(sh/250,20,90)),h:act?10:5,hw:0.45};R.rifts=arms();R.riftR=[L.cald.r,L.cald.r+500,sh+(act?5000:800),sh+(act?2500:300)];}
-    if(act){R.h0=Math.round(sb);R.prof=[[sh,sh+200,25],[sh+200,sh+900,150]];R.terr={r0:sh+200,r1:sh+900,n:0,step:0};R.flank={r:sh+900,w:300,s0:0.27,s1:0.21,a:800,b:4000};}
-    else{const w=v=>Math.round(v*q),c=Math.round(Math.min(sh,Math.max(0.5*sh,sh+1380-w(2800))));L.r=c;R.h0=Math.round(sb);R.prof=[[c,c+w(300),8],[c+w(300),c+w(1000),52],[c+w(1800),c+w(2300),94],[c+w(2300),c+w(2800),40]];R.terr={r0:c+w(1000),r1:c+w(1800),n:sb>0?0:8,step:12}; /* no wave-cut terraces where it never met the sea */R.flank={r:c+w(2800),w:250,s0:0.21,s1:0.21,a:600,b:2600};}
+    if(act){R.h0=Math.round(sb);R.prof=[[sh,sh+200,25],[sh+200,sh+900,150]];R.terr={r0:sh+200,r1:sh+900,n:0,step:0,tw:null,tl:null,bk:null};R.flank={r:sh+900,w:300,s0:0.27,s1:0.21,a:800,b:4000};}
+    else{const w=v=>Math.round(v*q),c=Math.round(Math.min(sh,Math.max(0.5*sh,sh+1380-w(2800))));L.r=c;R.h0=Math.round(sb);R.prof=[[c,c+w(300),8],[c+w(300),c+w(1000),52],[c+w(1800),c+w(2300),94],[c+w(2300),c+w(2800),40]];R.terr={r0:c+w(1000),r1:c+w(1800),n:sb>0?0:8,step:12,tw:null,tl:null,bk:null}; /* no wave-cut terraces where it never met the sea */let D0=R.h0;for(const s of R.prof)if(s[1]<=R.terr.r0)D0-=s[2];const tb=rgBench(m,R.terr,D0);if(tb){R.terr.tw=tb.tw;R.terr.tl=tb.tl;R.terr.bk=tb.bk;} /* v11.281: cut from its own history (rgBench) */R.flank={r:c+w(2800),w:250,s0:0.21,s1:0.21,a:600,b:2600};}
     if(RG_ISL.on&&!act)rgInsular(R,L.r); /* v11.141: the insular slope, before the flank — none on an active shield: its benches and drowned reefs come with its sinking (the Big Island's flanks plunge) */
     R.land=L;R.fade=[R.flank.r,R.flank.r+3000];R.core=Math.round(Math.min(L.r,R.fade[0]/1.2));if(RG_VLY.on&&!L.b)R.vly=rgVly(m,L); /* v11.151: its valleys (none on a satellite on land, which keeps v11.62's gullies) */
     if(m.reef&&m.alive&&m.rt>-K.photic&&m.ring>L.r+400){const rr=Math.round(m.ring);R.barrier=rgBarrier(rr,m.rt);R.fade=[Math.max(R.fade[0],rr+1500),Math.max(R.fade[1],rr+4500)];}} // v11.121: a living ring off the coast (to v11.120 a rim island was drawn as an atoll, its land left out)
@@ -391,8 +454,8 @@ function rgRecord(m,K){const ns=1000+37*Number(m.id.slice(1)),rng=mulberry(WB.ha
     // a wall to −122, the slow plate's one bench there (the last Myr's ten lowstands cut one shoreline over and over: ~5 m of sinking a cycle),
     // the wall again to −580 and the talus at 35° easing to 17° onto the volcano (Enewetak's margin: under 10° on the reef plate, a slope from −16
     // steepening to ~55° and easing to 35°, debris below). To v11.122 ours' basalt profile scaled (eight 12 m terraces, the flank 17° easing to 12°)
-    R.prof=[[rr+0.3*W,rr+90,6],[rr+80,rr+210,12],[rr+190,rr+310,90],[rr+390,rr+640,160],[rr+560,rr+1040,300]];R.terr={r0:rr+310,r1:rr+390,n:0,step:0};R.flank={r:rr+950,w:200,s0:0.70,s1:0.30,a:900,b:3200};R.fade=[rr+2800,rr+5800];if(RG_ISL.on)rgApron(R,rr); /* v11.141: the reef's apron below its wall */R.carb={n:Math.max(24,Math.round(TAU*(rr+1500)/CARB.sp))};} // carb (v11.107): the cap's spurs round it, every CARB.sp m at the slope's top
-  else{const rS=m.state==='guyot'?Math.max(200,m.rtop):clamp(0.05*m.R,120,300);R.h0=Math.round(m.zv);R.prof=m.state==='guyot'?[]:[[0,2*rS,20]];R.terr={r0:rS,r1:rS+400,n:0,step:0};R.flank={r:rS,w:300,s0:0.36,s1:0.22,a:600,b:2000};R.bare=R.h0;R.knob=30;R.fade=[rS+1500,rS+4000];}
+    R.prof=[[rr+0.3*W,rr+90,6],[rr+80,rr+210,12],[rr+190,rr+310,90],[rr+390,rr+640,160],[rr+560,rr+1040,300]];R.terr={r0:rr+310,r1:rr+390,n:0,step:0,tw:null,tl:null,bk:null};R.flank={r:rr+950,w:200,s0:0.70,s1:0.30,a:900,b:3200};R.fade=[rr+2800,rr+5800];if(RG_ISL.on)rgApron(R,rr); /* v11.141: the reef's apron below its wall */R.carb={n:Math.max(24,Math.round(TAU*(rr+1500)/CARB.sp))};} // carb (v11.107): the cap's spurs round it, every CARB.sp m at the slope's top
+  else{const rS=m.state==='guyot'?Math.max(200,m.rtop):clamp(0.05*m.R,120,300);R.h0=Math.round(m.zv);R.prof=m.state==='guyot'?[]:[[0,2*rS,20]];R.terr={r0:rS,r1:rS+400,n:0,step:0,tw:null,tl:null,bk:null};R.flank={r:rS,w:300,s0:0.36,s1:0.22,a:600,b:2000};R.bare=R.h0;R.knob=30;R.fade=[rS+1500,rS+4000];}
   if(RG_LOBE.on)rgLobe(R,m,K);
   if(RG_RDG.on)rgRidges(R,m);
   return R;}
@@ -484,7 +547,7 @@ function rgBite(R,m){const K=RG_BITE,h=mulberry(WB.hashString('bite:'+m.id)),r0=
 // (WORLD70), by a third rng — 75 more, 122 records with the pins (37 members struck, buried under a neighbour's flank). None reaches ±70.5 km, so
 // the ground there is v11.114's to the bit; the floor's grid grows to the province by whole nodes again.
 // v11.132: the passes' rngs gone — each record's seed and rifts by its member's id (rgRecord), whatever list or pass it falls in.
-function rgBuild(Rg){const K=Rg.K,W0=[-HALF-2000,HALF+2000,-HALF-2000,HALF+2000],W=[WORLD70.i0*CELL-HALF-2000,WORLD70.i1*CELL-HALF+2000,WORLD70.j0*CELL-HALF-2000,WORLD70.j1*CELL-HALF+2000],W2=[WX0-2000,WX1+2000,WZ0-2000,WZ1+2000],box=(x,z,r,w)=>x+r>w[0]&&x-r<w[1]&&z+r>w[2]&&z-r<w[3]; // the boxes as rectangles (v11.112; a square's test the same decisions)
+function rgBuild(Rg){const K=Rg.K;rgSeaSet(K); /* v11.281: its world's sea for the terraces (rgRecord, rgBench) */const W0=[-HALF-2000,HALF+2000,-HALF-2000,HALF+2000],W=[WORLD70.i0*CELL-HALF-2000,WORLD70.i1*CELL-HALF+2000,WORLD70.j0*CELL-HALF-2000,WORLD70.j1*CELL-HALF+2000],W2=[WX0-2000,WX1+2000,WZ0-2000,WZ1+2000],box=(x,z,r,w)=>x+r>w[0]&&x-r<w[1]&&z+r>w[2]&&z-r<w[3]; // the boxes as rectangles (v11.112; a square's test the same decisions)
   const cand=w=>Rg.M.filter(m=>box(m.x,m.z,m.R*1.6+3000,w)).sort((a,b)=>b.top-a.top),c0=cand(W0),c1=cand(W),c2=cand(W2);
   const ext=(L,w)=>{let x0=w[0]-5000,x1=w[1]+5000,z0=w[2]-5000,z1=w[3]+5000;for(const m of L){const r=Math.max(m.shore,m.ring,m.R)+6000;x0=Math.min(x0,m.x-r);x1=Math.max(x1,m.x+r);z0=Math.min(z0,m.z-r);z1=Math.max(z1,m.z+r);}return [x0,z0,x1,z1];};
   const e0=ext(c0,W0),e1=ext(c2,W2),G=RG_FLG,ox=e0[0]-G,oz=e0[1]-G; // v11.102's origin: its x0 less a node
@@ -525,7 +588,7 @@ const RG_PLG=3000,RG_PL_K={dt:0.02,tf:3,dtf:0.005,rf:0.05,crest:400,lag:50,karst
 // eased onto the floor over the last fade m; far: where the slopes leave the grid's distance (8-neighbour: octagons) for the exact one, and the
 // margin's warps fade (the reef's jags are not the deep contours'); deep: the drowned flat's floor (m)
 Object.assign(RG_PL_K,{mw:{w:60,s:[0.6,0.12,0.06],t:[[60,350],[4000,10000]]},ml:{w:300,s:[0.27,0.05,0.12,0.05],t:[[200,700],[2000,4000],[7000,12000]]},dw:{w:40,s:[0.9,0.12,0.06],t:[[40,250],[3000,9000]]},dl:{w:60,s:[0.5,0.08,0.05],t:[[60,400],[5000,12000]]},mq:[1.5,0.00005,[0.6,1.6]],far:[1500,4000],reach:16000,fade:6000,deep:300,karst2:3,kf2:1/4000,lb:{lf:[0.45,18,32],lw:1500,bf:1/14000,bf2:1/3000,br:0.1,bt:0.55,be:0.05,bd:50,bv:25},shoal:{on:true,b:20,A1:160,f1:1/40000,A2:25,f2:1/9000,cD:30,cf:1/22000,cw:0.08,top:22,k:15}});
-function rgPlatform(Rg){const K=Rg.K,M=Rg.M,G=RG_PLG,P=RG_PL_K,A=Math.max(K.plateAge,K.span+1),cool=t=>350*(Math.sqrt(A)-Math.sqrt(A-t));
+function rgPlatform(Rg){const K=Rg.K,M=Rg.M,G=RG_PLG,P=RG_PL_K,A=Math.max(K.plateAge,K.span+1),cool=t=>350*(Math.sqrt(A)-Math.sqrt(A-t));rgSeaSet(K); /* v11.281: its world's sea, whatever was built since */
   // v11.136: the grid anchored at v11.115–135's corner (its world's less 4 km) and grown from it by whole nodes, so a node it had is the same node
   const ax=-79680,az=-105480,x0=ax-G*Math.ceil(Math.max(0,ax-(WX0-4000))/G),z0=az-G*Math.ceil(Math.max(0,az-(WZ0-4000))/G),RA=new Map(),nx=Math.ceil((WX1+4000-x0)/G)+1,nz=Math.ceil((WZ1+4000-z0)/G)+1,N=nx*nz,plat=new Float64Array(N),cand=[];
   const sw2=1/((K.swellW*1000)*(K.swellW*1000)),o={x:0,z:0},TQ=[];for(let t=0;t<=K.span+1e-9;t+=0.25){Rg.track(t,o);TQ.push([o.x,o.z,cool(t)]);} // the swell by the plume's place, computed once a time
