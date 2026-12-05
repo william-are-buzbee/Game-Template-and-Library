@@ -437,7 +437,7 @@ function rgAng(T,a){let u=a*(RG_RM/TAU);u-=Math.floor(u/RG_RM)*RG_RM;const i=Mat
 // Which members are records stays decided by the round footprint of the same area (the burials since v11.131 by the burier's own frame)
 const RG_SAT_K=3; // v11.131: a satellite's flank below its base falls this many times steeper — the skirt where its own cone meets its host's slope
 const RG_OVAL={on:true,land:true,a0:1.3,a1:2.4,jit:0.2};
-function rgRecord(m,K){const ns=1000+37*Number(m.id.slice(1)),rng=mulberry(WB.hashString('rifts:'+m.id)),R=Object.assign(recNew(),{id:m.id,x:m.x,z:m.z,rot:0,sc:1,ns,state:m.state,age:m.age}); /* v11.148: every record one shape (world.js recNew) */
+function rgRecord(m,K,M){const ns=1000+37*Number(m.id.slice(1)),rng=mulberry(WB.hashString('rifts:'+m.id)),R=Object.assign(recNew(),{id:m.id,x:m.x,z:m.z,rot:0,sc:1,ns,state:m.state,age:m.age}); /* v11.148: every record one shape (world.js recNew) */
   if(m.asp>1.05){R.rot=m.rot;R.sc=Math.sqrt(m.asp);R.asq=m.asp;} /* v11.134: a composite long along its vents' spread */
   else if(RG_OVAL.on&&m.frac&&!m.tuned&&(RG_OVAL.land||!(m.state==='high'||m.state==='shield'||m.state==='rim'||m.state==='low'))){const h=mulberry(WB.hashString('oval:'+m.id)),asp=RG_OVAL.a0+(RG_OVAL.a1-RG_OVAL.a0)*h();R.rot=K.fracA+RG_OVAL.jit*(h()-0.5)*2;R.sc=Math.sqrt(asp);R.asq=asp;}
   if(m.off>0)R.sat={b:Math.round(m.lastB),k:RG_SAT_K,host:m.hostId}; // v11.131: a satellite's base today (its host's surface at its birth, sunk since): its own flank ends there in a skirt
@@ -458,6 +458,7 @@ function rgRecord(m,K){const ns=1000+37*Number(m.id.slice(1)),rng=mulberry(WB.ha
   else{const rS=m.state==='guyot'?Math.max(200,m.rtop):clamp(0.05*m.R,120,300);R.h0=Math.round(m.zv);R.prof=m.state==='guyot'?[]:[[0,2*rS,20]];R.terr={r0:rS,r1:rS+400,n:0,step:0,tw:null,tl:null,bk:null};R.flank={r:rS,w:300,s0:0.36,s1:0.22,a:600,b:2000};R.bare=R.h0;R.knob=30;R.fade=[rS+1500,rS+4000];}
   if(RG_LOBE.on)rgLobe(R,m,K);
   if(RG_RDG.on)rgRidges(R,m);
+  rgColl(R,m,K,M); // v11.283: its flank collapses
   return R;}
 // v11.138 (analysis_archipelago §11 A, E; the person, 13 Nov 2026: "I would love to start on 1 right now"): the flanks sculpted. The blind test's
 // first tell was the islands as "perfect round cakes" — concentric rings of even width on a smooth floor — where Earth's carry their rift zones on
@@ -539,6 +540,66 @@ function rgBite(R,m){const K=RG_BITE,h=mulberry(WB.hashString('bite:'+m.id)),r0=
   if(R.land)R.btR=R.barrier?R.barrier.r:K.sh*R.land.r;const T=new Float32Array(K.N+1);for(let i=0;i<n;i++){const a=h()*TAU,w=K.w[0]*Math.pow(K.w[1]/K.w[0],h()),hw=0.5*w/r0,D=Math.min(R.land?K.DL:K.D,w*(K.d[0]+(K.d[1]-K.d[0])*h())/r0);
     for(let k=0;k<K.N;k++){let d=k/K.N*TAU-a;d-=TAU*Math.round(d/TAU);if(Math.abs(d)<hw){const v=D*Math.sqrt(1-(d/hw)*(d/hw));if(v>T[k])T[k]=v;}}}
   T[K.N]=T[0];R.bite=T;}
+// v11.283 (TETHYS.md; the person, 5 Dec 2026: "let's get started on your suggestion for the collapse generator"; 4 Dec: "we will for sure go for a
+// collapse and other formation generator"): the giant flank collapses. A shield fails while it is tall and growing — its rift zones' dikes push
+// the flanks between them out until a sector slides (Tenerife's Icod, Orotava and Güímar in the last Myr, El Hierro's El Golfo, La Palma's Cumbre
+// Nueva, Hawaii's Nu'uanu): an amphitheatre 10–20 km across with a headwall up to ~1 km, a chute down the submarine flank, and a debris avalanche
+// spread tens of km over the floor. The lava that comes after fills the scar (Teide stands in Icod's), so an active shield shows its last few
+// and an old island its last ones, worn down with the island; the fans stay whatever covers their scars. Per member, by draws of its own id:
+// while its cone stands more than Hc above its base (H·∛(growth): from age − Ts·(Hc/H)³) to `post` Myr after its shield, a Poisson count at
+// `rate` a Myr per km of height over Hc; each on a flank between two of its rift arms (R.arm, rgLobe's), the free one likelier (a neighbour's cone
+// under it buttresses it: `but`), jittered by `jit` of the gap; its half-width w, its head's top u0 (both of the land's radius), its depth at the
+// head d of the land's surface there today (so an old island's scar is worn as the island is), at the coast dt of that (60–300 m); refilled by
+// `ref` times the height the shield grew after it. Kept as a scar (R.coll, world.js islandH) when `min` m or more is left and no later one cut it
+// away (newest first, `keep` at most); every one's debris on the floor (R.cfan, rgFan) — its volume the scar's at the island's size then, bulked
+// by `bulk`, run out L[0]·(V/10 km³)^0.4 m (L[1]–L[2]), spreading by `sp` to its end, its hummocks hk of its thickness (fading over hkT Myr under
+// the ooze) and nb blocks br m in radius, bh m tall
+const RG_CL=19,RG_COLL={on:true,Hc:2500,rate:1.5,post:0.8,keep:3,ref:2.5,but:0.8,jit:0.4,w:[0.25,0.45],u0:[0.15,0.4],d:[0.35,0.55],dt:[0.3,60,300],g:0.25,lh:0.6,ww:[0.9,2.2,2.5],e:0.08,min:60,sh:40,
+  fan:{bulk:1.2,L:[20000,8000,80000],sp:2.5,p:0.7,back:0.12,hk:0.45,hkT:4,f:1/2500,nb:[2,5],br:[1200,3000],bh:[80,300]}};
+// a fan's shape's integral over its length and width (rgFan's (1 − t)^p, its spread and its cross-section), its thickness at the toe its volume over this, L and w
+const RG_FAN_I=(()=>{const F=RG_COLL.fan,n=400;let a=0,b=0;for(let i=0;i<n;i++){const t=(i+0.5)/n;a+=Math.pow(1-t,F.p)*(1+F.sp*t)/n;b+=Math.pow(1-t*t,0.6)/n;}return 2*a*b;})();
+// a collapse's depth at u along its axis (world.js islandH's): D0 at the head's top u0, Dt at the coast Lr, none at the toe u1
+function rgClD(u,u0,D0,Dt,Lr,u1){return u<Lr?D0+(Dt-D0)*(u-u0)/(Lr-u0):Dt*smooth(u1,Lr,u);}
+// R.coll (a scar every RG_CL numbers): 0–1 its axis's cosine and sine in the record's own frame, 2 u0, 3 Lh (the head's curve), 4 Wh (its half-width
+// there), 5 g (its widening a metre on), 6 D0, 7 Dt, 8 Lr, 9 u1, 10 ww (its walls' width a metre of depth), 11–12 its floor's fresh rock and rubble under
+// the deep sea (bare for a Myr and more), 13 E (its walls' wander), 14–15 its noise's offsets, 16–17 its fresh rock and rubble on land (soil in 0.15
+// Myr; the lava that refilled it fresh a while longer), 18 the deepest its shore has stood since, in today's depths (the sea's curve less the island's
+// sinking, as rgBench's): above that and sh m under it the surf, the reef and the sand have had the scar's floor, so it is the land's (v11.283)
+function rgColl(R,m,K,M){const C=RG_COLL,L=R.land;if(!C.on||!L||L.b||R.sat||!R.arm||!(m.H>C.Hc))return;
+  const h=mulberry(WB.hashString('coll:'+m.id)),Ts=m.Ts,tA=m.age-Ts*Math.pow(C.Hc/m.H,3),tB=Math.max(0,m.age-Ts-C.post);if(!(tA>tB))return;
+  const Ht=t=>m.H*Math.cbrt(clamp((m.age-t)/Ts,0,1)),hx=Ht(tB)-C.Hc;let n=0;{const e=Math.exp(-C.rate*hx/1000*(tA-tB));let p=h();while(p>e){n++;p*=h();}}if(!n)return; // the count at the most height it reached, each kept by its height then (thinned)
+  const Lr=L.r,LH=L.h,surf=u=>{const tl=1-u/Lr;return LH*(0.55*tl+0.45*tl*tl*(3-2*tl));},P={},Q={};
+  const A=R.arm.map(a=>((a%TAU)+TAU)%TAU).sort((a,b)=>a-b),cand=A.map((a,i)=>{const b=i+1<A.length?A[i+1]:A[0]+TAU,g=b-a;rgAt(R,1.3*Lr,a+g/2,P);let bt=0;
+    if(M)for(const q of M){if(q.id===m.id||q.V<0.05*m.V)continue;bt=Math.max(bt,smooth(q.R,0.3*q.R,Math.hypot(P.x-q.x,P.z-q.z)));}return {a:a+g/2,g,w:1-C.but*bt};});
+  const ev=[];for(let i=0;i<n;i++){const t=tB+(tA-tB)*h();if(h()*hx>Ht(t)-C.Hc)continue;let s=h()*cand.reduce((a,c)=>a+c.w,0),c=cand[0];for(const q of cand){c=q;s-=q.w;if(s<=0)break;}
+    ev.push({t,a:c.a+(h()-0.5)*c.g*C.jit,w:C.w[0]+(C.w[1]-C.w[0])*h(),u0:C.u0[0]+(C.u0[1]-C.u0[0])*h(),d:C.d[0]+(C.d[1]-C.d[0])*h(),o1:h()*200,o2:h()*200});}
+  ev.sort((a,b)=>a.t-b.t); // newest first
+  const sc=[],fan=[],fo=m.peak>m.zv&&m.zv>0?m.peak/m.zv:1,F=C.fan;
+  for(const E of ev){const ca=Math.cos(E.a),sa=Math.sin(E.a),u0=E.u0*Lr,Wh=E.w*Lr,Lh=C.lh*Wh,g=C.g/Lr,D0r=E.d*surf(u0),Dtr=clamp(C.dt[0]*D0r,C.dt[1],C.dt[2]),ae=m.age-E.t,
+      ref=ae<Ts?C.ref*m.H*(Math.cbrt(Math.min(1,m.age/Ts))-Math.cbrt(Math.max(0,ae)/Ts)):0,ww=C.ww[0]+(C.ww[1]-C.ww[0])*clamp(E.t/C.ww[2],0,1);
+    let u1=Lr;for(;u1<Lr+60000;u1+=250){rgAt(R,u1,E.a,P);if(rgRadial(R,u1)<rgFloor(P.x,P.z)+100)break;}u1+=1000; // the toe: where its flank meets the floor
+    const W=u=>{const t=u-u0;return t<Lh?Wh*Math.sqrt(Math.max(0,t)/Lh):Wh*(1+g*(t-Lh));},hw=Math.atan2(Wh,Lr);
+    const cut=sc.some(q=>{let d=E.a-q.a;d-=TAU*Math.round(d/TAU);return Math.abs(d)<0.6*(hw+q.hw);});
+    const keep=!cut&&sc.length<C.keep&&D0r-ref>=C.min;let lo=0;if(keep){const B=m.bh;for(let t=0.001;t<=E.t;t+=0.002){let d=rgSea(t);if(B){const u=Math.min(t/RG_DT,B.length-1.001),i=u|0;d-=B[i]+(B[i+1]-B[i])*(u-i)-B[0];}lo=Math.min(lo,d);}}
+    if(keep)sc.push({a:E.a,hw,v:[ca,sa,u0,Lh,Wh,g,D0r-ref,Dtr-ref,Lr,u1,ww,clamp(1-0.25*Math.max(0,E.t-0.4),0,1),clamp(1-0.3*Math.max(0,E.t-0.5),0,1),C.e*Wh,E.o1,E.o2,Math.max(ref>0?0.5*clamp(1-E.t/0.6,0,1):0,clamp(1-E.t/0.15,0,1)),clamp(1-E.t/0.15,0,1),lo]});
+    // its fan: the scar's volume at the island's size then (fo: the island's peak over today's), in the world by the frame's scale at the toe
+    const D0o=D0r*fo,Dto=clamp(C.dt[0]*D0o,C.dt[1],C.dt[2]);let V=0;for(let u=u0;u<u1;u+=100){const D=rgClD(u,u0,D0o,Dto,Lr,u1);if(D>0)V+=100*D*2*Math.max(0,W(u)-0.5*ww*D);}
+    rgAt(R,u1,E.a,P);rgAt(R,u1-1500,E.a,Q);const su=Math.hypot(P.x-Q.x,P.z-Q.z)/1500,dx=(P.x-Q.x)/(su*1500),dz=(P.z-Q.z)/(su*1500);rgAt(R,u1,E.a+0.01,Q);const sv=Math.hypot(P.x-Q.x,P.z-Q.z)/(u1*0.01);
+    V*=su*sv;const Lf=clamp(F.L[0]*Math.pow(V/1e10,0.4),F.L[1],F.L[2]),w0=W(u1)*sv,T0=F.bulk*V/(RG_FAN_I*Lf*w0),ag=Math.exp(-E.t/F.hkT),hb=h;
+    const nb=F.nb[0]+Math.floor((F.nb[1]-F.nb[0]+1)*hb()),blk=[];for(let i=0;i<nb;i++){const tt=0.05+0.4*hb(),hw2=w0*(1+F.sp*tt),v=0.6*hw2*(hb()-0.5)*2;blk.push({x:P.x+dx*tt*Lf-dz*v,z:P.z+dz*tt*Lf+dx*v,r:F.br[0]+(F.br[1]-F.br[0])*hb(),h:Math.min(0.8*T0,(F.bh[0]+(F.bh[1]-F.bh[0])*hb())*Math.exp(-E.t/6))});}
+    fan.push({t:Math.round(E.t*1000)/1000,x:P.x,z:P.z,dx,dz,L:Lf,w:w0,T:T0,V,hk:F.hk*ag,ox:E.o1,oz:E.o2,blk,vis:keep});}
+  if(sc.length){const T=new Float64Array(sc.length*RG_CL);sc.forEach((q,i)=>T.set(q.v,i*RG_CL));R.coll=T;}R.cfan=fan;}
+// a fan's debris into the floor's grid (rgBuild, after every record): its thickness T at its toe falling to its end L m on as (1 − t)^p, w m to a
+// side spreading by sp, across as (1 − ℓ²)^0.6, eased in over `back` of L behind the toe (onto the flank), hummocky by hk of it over 1/f m, its blocks on it
+function rgFan(Fn){const F=RG_FL,K=RG_COLL.fan;if(!F)return;const G=F.G,dx=Fn.dx,dz=Fn.dz,B=Fn.blk;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9,b0=1e9,b1=-1e9;
+  for(const [t,s] of [[-K.back,-1],[-K.back,1],[1,-1],[1,1]]){const hw=Fn.w*(1+K.sp*Math.max(0,t)),x=Fn.x+dx*t*Fn.L-dz*s*hw,z=Fn.z+dz*t*Fn.L+dx*s*hw;x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z);} // its corners
+  for(const b of B){const t=((b.x-Fn.x)*dx+(b.z-Fn.z)*dz)/Fn.L;b0=Math.min(b0,t-b.r/Fn.L);b1=Math.max(b1,t+b.r/Fn.L);x0=Math.min(x0,b.x-b.r);x1=Math.max(x1,b.x+b.r);z0=Math.min(z0,b.z-b.r);z1=Math.max(z1,b.z+b.r);} // the blocks' span along it
+  const i0=Math.max(0,Math.floor((x0-F.x0)/G)+F.mi),i1=Math.min(F.nx-1,Math.ceil((x1-F.x0)/G)+F.mi),j0=Math.max(0,Math.floor((z0-F.z0)/G)+F.mj),j1=Math.min(F.nz-1,Math.ceil((z1-F.z0)/G)+F.mj);
+  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const x=F.x0+(i-F.mi)*G,z=F.z0+(j-F.mj)*G,px=x-Fn.x,pz=z-Fn.z,t=(px*dx+pz*dz)/Fn.L,bk=t>=b0&&t<=b1;if((t<=-K.back||t>=1)&&!bk)continue;
+    const hw=Fn.w*(1+K.sp*Math.max(0,t)),l=(pz*dx-px*dz)/hw;let d=0;
+    if(Math.abs(l)<1&&t>-K.back&&t<1)d=Fn.T*Math.pow(1-Math.max(0,t),K.p)*Math.pow(1-l*l,0.6)*smooth(-K.back,0,t)*(1+Fn.hk*(fbm(x*K.f+Fn.ox,z*K.f+Fn.oz,2)-0.5)*4);
+    if(bk)for(const b of B){const ex=x-b.x,ez=z-b.z,q2=(ex*ex+ez*ez)/(b.r*b.r);if(q2<1)d=Math.max(d,b.h*Math.pow(1-q2,1.5)+0.5*d);} /* q², not Math.hypot (0.75M calls were 40 ms of the load), and only in the blocks' span */
+    if(d>0)F.H[j*F.nx+i]+=d;}}
 // the records: shaped, the buried struck, the rest kept if their foot reaches the world; the floor's grid over the world and every kept record's land.
 // v11.106 (GLOBE §10.1 step 4, the world to ±WHALF): in two passes, so the old square's records are v11.102's to the bit — first the members
 // that reach the old square (HALF + 2 km, as v11.102–105 built them: the same list, order, rng and noise seeds), then the rest that reach the
@@ -554,7 +615,7 @@ function rgBuild(Rg){const K=Rg.K;rgSeaSet(K); /* v11.281: its world's sea for t
   rgFloorInit(Rg,ox,oz,Math.ceil(Math.max(0,e0[0]-e1[0])/G),Math.ceil(Math.max(0,e0[1]-e1[1])/G),Math.max(e1[2],e0[2]),Math.max(e1[3],e0[3]));
   const foot=R=>{const f0=rgFloor(R.x,R.z)-BASIN.knee-200;let r=0;while(r<80000&&rgRadial(R,r)>f0)r+=50;return r;};
   const kept=ISLANDS.slice(),out=[],struck=[],later=new Set(c1.filter(m=>!c0.includes(m))),later2=new Set(c2.filter(m=>!c1.includes(m)));
-  const pass=(L,w)=>{for(const m of L){const R=rgRecord(m,K),top=R.land?R.land.h:R.rimR!==undefined?R.rimH:R.h0;
+  const pass=(L,w)=>{for(const m of L){const R=rgRecord(m,K,Rg.M),top=R.land?R.land.h:R.rimR!==undefined?R.rimH:R.h0;
     if(m.off>0&&m.lastB>0&&m.zv-m.lastB<20){struck.push({id:m.id,by:m.hostId});continue;} // v11.131: a satellite on land worn to its base is its host's ground now
     if(!R.land&&rgPlatSd(m.x,m.z)>-(R.rimR!==undefined?0.5*R.rimR:0)){struck.push({id:m.id,by:'platform'});continue;} // v11.122: a member the platform grew over (its centre on it, a reef's within half its ring) is buried by it; land stands above it
     // v11.131: a satellite never buries its own host; the burier read in its own frame (an oval's: v11.129 kept the round distance so the list would not move)
@@ -563,6 +624,7 @@ function rgBuild(Rg){const K=Rg.K;rgSeaSet(K); /* v11.281: its world's sea for t
       let fm=1e9;const P_={};for(const a of R.arm)for(let q=0;q<=12;q++)for(const off of [-1,0,1]){rgAt(R,R.rdg.r0+R.rdg.L*q/12,a+off*0.25*(1-q/14),P_);fm=Math.min(fm,rgFloor(P_.x,P_.z));}R.rdgF=fm-BASIN.hill-2.5*BASIN.knee-200;} /* the deepest floor along and beside its ridges, with 200 to spare */if(!box(R.x,R.z,R.reach,w)){(w===W0?later:later2).add(m);continue;}rgBound(R);R.an=anTables(R.ns);kept.push(R);out.push(R);}};
   pass(c0,W0);const n0=out.length;pass(c1.filter(m=>later.has(m)),W);const n1=out.length;pass(c2.filter(m=>later2.has(m)),W2); // the old square's, then the world's (a member of the first list kept by the world alone is shaped again: v11.132 the same shape)
   rgMargins(kept); // v11.123: one margin per reef, once every record stands
+  for(const R of out)if(R.cfan)for(const F of R.cfan)rgFan(F); // v11.283: the collapses' debris on the floor, once every record's reach is found on the floor without it (a reach the larger for it: exact)
   return {recs:out,struck,n0,n1};}
 // ---------- the plateau's platform (v11.122; analysis_archipelago §2.3, §6 step 2; the person, 12 Nov 2026: "one carbonate platform") ----------
 // The model stepped a reef on every member and none on the plateau they stand on, though the plateau's old end — the head, on a plate 15–25 Myr
