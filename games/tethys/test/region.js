@@ -8,7 +8,7 @@ const util=fs.readFileSync(path.join(root,'vendor/wb-core.global.js'),'utf8')+'\
 let world=fs.readFileSync(path.join(root,'src/world.js'),'utf8');const cut=world.indexOf('// ---------- the light');if(cut>0)world=world.slice(0,cut); // the geology and the fields (test/map.js's cut)
 const region=fs.readFileSync(path.join(root,'src/region.js'),'utf8');
 const THREE={Vector3:class{constructor(x,y,z){this.x=x;this.y=y;this.z=z;}},Matrix4:class{},Quaternion:class{}};
-const G=new Function('THREE',util+'\n'+world+'\n'+region+'\nreturn {rgSeaSet,rgSeaDeep,RG_SEA_K,RG_TERR,rgBench,RG_BITE,RG_GR:()=>RG_GR,RG_GR_K,rgGrain,rgFloor,BASIN,RG_SAD:()=>RG_SAD,RG_SAD_K,rgSad,rgSaddles,WIND_A,rgAt,rgLoc,rgRecord,recLoc,rdgBound,sample,HALF,WX0,WX1,WZ0,WZ1,WORLD70,CELL,FI,ISLANDS,REGION_K,RG_ANCHOR,RG_STATE,regionModel,regionGrid,regionBasins,regionSeen,rgKei,rgSea,rgTrack,OXY,chemoAt,chemoD,oxyAt,underChemo,chemoB:()=>CHEMO_B,apronAt,apronR,RG_BUILT,rgFloor,BASIN,islandH,recsAt,FILL_TOP,rgAng,rgLagD,rgRadial,rgPlat,rgPlatSd,rgPlatform,RG_PL:()=>RG_PL,RG_PL_K,shT,SHELTER,rgRingAt,RG_VLY,lbAt,vlyCut,rgStep,RG_STEP,_vy:()=>_vy};')(THREE);
+const G=new Function('THREE',util+'\n'+world+'\n'+region+'\nreturn {rgSeaSet,rgSeaDeep,RG_SEA_K,RG_TERR,rgBench,RG_BITE,RG_GR:()=>RG_GR,RG_GR_K,rgGrain,rgFloor,BASIN,RG_SAD:()=>RG_SAD,RG_SAD_K,rgSad,rgSaddles,WIND_A,rgAt,rgLoc,rgRecord,recLoc,rdgBound,sample,HALF,WX0,WX1,WZ0,WZ1,WORLD70,CELL,FI,ISLANDS,REGION_K,RG_ANCHOR,RG_STATE,regionModel,regionGrid,regionBasins,regionSeen,rgKei,rgSea,rgTrack,OXY,chemoAt,chemoD,oxyAt,underChemo,chemoB:()=>CHEMO_B,apronAt,apronR,RG_BUILT,rgFloor,BASIN,islandH,recsAt,FILL_TOP,rgAng,rgLagD,rgRadial,rgPlat,rgPlatSd,rgPlatform,RG_PL:()=>RG_PL,RG_PL_K,shT,SHELTER,rgRingAt,RG_VLY,lbAt,vlyCut,rgStep,RG_STEP,_vy:()=>_vy,REGION,RG_FL:()=>RG_FL,RG_COLL,RG_CL,rgClD};')(THREE);
 let fails=0;const ok=(c,msg)=>{console.log((c?'  ok   ':'  FAIL ')+msg);if(!c)fails++;};
 console.log('region: the pieces');
 // kei(x) (A&S Table 9.12): 1 → −0.494991, 2 → −0.202400, 3 → −0.051123, 4 → +0.002198; the table is kei/kei(0), kei(0) = −π/4
@@ -31,6 +31,30 @@ for(const seed of [G.REGION_K.seed,7,1234,2026]){const s=seaOf(seed);let lo=0,hi
   let moved=0;for(const R0 of tr){const R=Object.assign({},R0,{barrier:null,terr:Object.assign({},R0.terr)}),t=R.terr,o={},h1=[],at=i=>{const a=i*0.0157,r=t.r0+(t.r1-t.r0)*((i*0.618)%1);return G.islandH(R,0,0,o,r*Math.cos(a),r*Math.sin(a));}; /* its barrier's lagoon taken off: it fills the band where there is one (m109's to −52) */
     for(let i=0;i<400;i++)h1.push(at(i));t.tw=null;t.tl=null;for(let i=0;i<400;i++)moved=Math.max(moved,Math.abs(h1[i]-at(i)));}
   ok(new Set(keys).size===1&&keys[0]==='r0,r1,n,step,tw,tl,bk'&&tr.every(R=>R.terr.tw)&&bad.length===0&&(tr.length===0||moved>3),`every record's terraces one shape (${keys[0]}); ${tr.length} terraced, each cut from its own history (${tr.map(R=>R.id+' benches at '+Array.from(R.terr.bk).filter((v,k)=>k%2===0).join(', ')).join('; ')})${bad.length?', wrong: '+bad.map(R=>R.id).join(', '):''}; islandH reads them (as much as ${moved.toFixed(0)} m from the ramp)`);}
+// the flank collapses (v11.283, rgColl, rgFan; TETHYS.md, the collapses): seed 32's two tall islands fail, its small shields do not; each scar on a flank
+// between two rift arms, at most RG_COLL.keep, lowering only (islandH with them never above it without, and the same to the bit off them); the same
+// member's the same by its own draws; every collapse's fan on the floor's grid, its debris the scar's volume bulked (and nothing off the fans moved);
+// and under the sea a fresh scar's floor is the crags' ground (rubble, fresh rock, −60 to −300)
+{const C=G.RG_COLL,CL=G.RG_CL,KR=G.REGION.K,MR=G.REGION.M,I=id=>G.ISLANDS.find(R=>R.id===id),tall=G.ISLANDS.filter(R=>R.cfan&&R.cfan.length),sc=tall.filter(R=>R.coll);
+  const small=G.ISLANDS.filter(R=>R.land&&MR.find(m=>m.id===R.id).H<=C.Hc);
+  ok(I('m168')&&I('m168').coll&&I('m109')&&I('m109').coll&&small.length>=2&&small.every(R=>!R.cfan&&!R.coll),`the tall fail: ${tall.map(R=>R.id+' '+R.cfan.length+' ('+(R.coll?R.coll.length/CL:0)+' scars)').join(', ')}; under ${C.Hc} m none (${small.map(R=>R.id).join(', ')})`);
+  const FL=G.RG_FL(),H0=FL.H.slice();for(let j=0;j<FL.nz;j++)for(let i=0;i<FL.nx;i++)FL.H[j*FL.nx+i]=G.REGION.floorAt(FL.x0+(i-FL.mi)*FL.G,FL.z0+(j-FL.mj)*FL.G); /* the floor as the records were shaped on it (rgBuild stamps the fans after) */
+  let arm=1e9,most=0,same=true;for(const R of sc){const A=R.arm.map(a=>((a%(2*Math.PI))+2*Math.PI)%(2*Math.PI)).sort((a,b)=>a-b),gap=Math.min(...A.map((a,i)=>(i+1<A.length?A[i+1]:A[0]+2*Math.PI)-a));most=Math.max(most,R.coll.length/CL);
+    for(let k=0;k<R.coll.length;k+=CL){const a=Math.atan2(R.coll[k+1],R.coll[k]);for(const b of A){let d=a-b;d-=2*Math.PI*Math.round(d/(2*Math.PI));arm=Math.min(arm,Math.abs(d)/gap);}}
+    const m=MR.find(q=>q.id===R.id),Q=G.rgRecord(m,KR,MR);same=same&&JSON.stringify(Array.from(Q.coll||[]))===JSON.stringify(Array.from(R.coll))&&JSON.stringify(Q.cfan.map(f=>[f.t,f.x,f.z,f.V]))===JSON.stringify(R.cfan.map(f=>[f.t,f.x,f.z,f.V]));}
+  FL.H.set(H0);
+  ok(sc.length>0&&arm>=0.25&&most<=C.keep&&same,`each scar between two rift arms (its axis ${arm.toFixed(2)} of the narrowest gap from the nearest, at least 0.25), at most ${C.keep} a record (${most}); the same member's the same by its own draws`);
+  let n=0,lower=0,over=0,off=0,deep=0;for(const R of sc){const R0=Object.assign({},R,{coll:undefined}),o={},o0={};for(let i=0;i<6000;i++){const a=i*2.399963,r=((i*0.618034)%1)*Math.max(...Array.from({length:R.coll.length/CL},(_,k)=>R.coll[k*CL+9])),lx=r*Math.cos(a),lz=r*Math.sin(a);
+      G.islandH(R,0,0,o,lx,lz);G.islandH(R0,0,0,o0,lx,lz);n++;if(o.h>o0.h+1e-9||o.hs>o0.hs+1e-9)over++;else if(o.hs<o0.hs){lower++;deep=Math.max(deep,o0.hs-o.hs);}else if(o.h!==o0.h)off++;}}
+  ok(over===0&&off===0&&lower>200&&deep>500,`lowering only: of ${n} points round the scarred, ${lower} lowered (as much as ${deep.toFixed(0)} m), ${over} raised, ${off} moved off them`);
+  const F=G.RG_FL(),Gd=F.G;let vol=0,want=0,moved=0,far=0,toe=true;const fans=[];for(const R of tall)for(const f of R.cfan)fans.push(f);
+  for(const f of fans)want+=C.fan.bulk*f.V;
+  for(let j=0;j<F.nz;j++)for(let i=0;i<F.nx;i++){const x=F.x0+(i-F.mi)*Gd,z=F.z0+(j-F.mj)*Gd,d=F.H[j*F.nx+i]-Math.fround(G.REGION.floorAt(x,z));
+    const near=fans.some(f=>Math.hypot(x-f.x,z-f.z)<f.L+f.w*(1+C.fan.sp)+2*Gd);if(near){vol+=d*Gd*Gd;if(d!==0)moved++;}else if(d!==0)far++;}
+  for(const f of fans){const i=Math.round((f.x+f.dx*0.1*f.L-F.x0)/Gd)+F.mi,j=Math.round((f.z+f.dz*0.1*f.L-F.z0)/Gd)+F.mj;if(i>=0&&j>=0&&i<F.nx&&j<F.nz){const x=F.x0+(i-F.mi)*Gd,z=F.z0+(j-F.mj)*Gd;if(!(F.H[j*F.nx+i]-G.REGION.floorAt(x,z)>0.3*f.T))toe=false;}}
+  ok(fans.length>=tall.length&&far===0&&toe&&Math.abs(vol/want-1)<0.25,`${fans.length} fans on the floor's grid (${moved} nodes raised, ${far} off them): ${(vol/1e9).toFixed(0)} km³ of debris for the scars' ${(want/1e9).toFixed(0)} bulked (${(100*vol/want).toFixed(0)}%, the blocks and the toe's onlap the rest); each a third or more of its thickness a tenth of the way out`);
+  let crag=0;const P={};for(const R of sc)for(let k=0;k<R.coll.length;k+=CL){const a=Math.atan2(R.coll[k+1],R.coll[k]);for(let u=R.coll[k+8];u<R.coll[k+9];u+=50){G.rgAt(R,u,a,P);const q=G.sample(P.x,P.z);if(q.h<-60&&q.h>-300&&q.f[G.FI.young]>=0.8&&q.f[G.FI.sub]>=0.5&&q.f[G.FI.sub]<=0.85)crag++;}}
+  ok(crag>=5,`a fresh scar's chute is the crags' ground: ${crag} points down the scars' axes 60–300 m under, rubble on fresh rock`);}
 console.log('region: the default province');
 const t0=Date.now(),R=G.regionModel(),ms=Date.now()-t0,K=R.K,M=R.M,A=G.RG_ANCHOR;
 const o={x:0,z:0};R.track(K.ageOurs,o);const dO=Math.hypot(o.x-A[0].x,o.z-A[0].z);R.track(R.tg,o);const dG=Math.hypot(o.x-A[1].x,o.z-A[1].z);

@@ -92,7 +92,7 @@ console.log('the herd');
 
 // ---- 5. the abyssal's forays ----
 console.log('the abyssal');
-{let ax=0,az=0;for(let r=1500;r<12000&&!ax;r+=250)for(let a=0;a<32;a++){const x=Math.cos(a/32*Math.PI*2)*r,z=Math.sin(a/32*Math.PI*2)*r;if(X.groundAt(x,z)<-1100){ax=x;az=z;break;}}
+{let ax=0,az=0;for(let r=1500;r<30000&&!ax;r+=250) /* v11.283: to 30 km (12 to v11.282): m168's collapses' debris raised the floor within 12 km of the origin above −1,100 (its deepest −1,115 to −1,020) */for(let a=0;a<32;a++){const x=Math.cos(a/32*Math.PI*2)*r,z=Math.sin(a/32*Math.PI*2)*r;if(X.groundAt(x,z)<-1100){ax=x;az=z;break;}}
   check(!!ax,'deep water for it');
   if(ax){X.at(ax,az);const ach=X.chunkIJ(X.cellOf(ax),X.cellOf(az)),a=X.spawn(ach||ch,'abyssal',X.V3(ax,-420,az),Math.random,{ent:-1});a.home.set(ax,-420,az);
     let deep=0,n=0,low=0,bad=0;for(let i=0;i<400;i++){X.setWander(a);const fh=X.groundAt(a.wander.x,a.wander.z);if(fh>=X.OXY.top)continue;n++;if(a.wander.y<a.home.y-X.FORAY.dy[0]+1)deep++;low=Math.min(low,a.wander.y);if(a.wander.y<Math.max(fh+X.FORAY.off,X.FORAY.deep)-1e-6)bad++;}

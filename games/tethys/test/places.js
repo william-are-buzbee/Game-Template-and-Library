@@ -22,7 +22,8 @@ module.exports={
   wood:[1473,698],       // a coast wood on m168 above the stage, +106 m, the canopy whole
   arena:[-1477,12398],   // a floor flat to 3 m over 60 × 160 m at −26 m (11.4 km from the stage): combat's ground. Six such strips at −17 to −27 m within 40 km;
                          // at the other five one to four of combat's ridge checks fail (the miss, the orbit, the fold): they are marginal to the ground
-  tidewood:[-12777,9448], // a tidewood stand, 17 trees in its 3×3 of cells, the nearest such with a dozen (17 km from the stage; FLORA tidetree `stand`)
+  tidewood:[-12777,9448], // a tidewood stand, 13 trees in its 3×3 of cells, the nearest such with a dozen (17 km from the stage; FLORA tidetree `stand`; 17 trees
+                          // to v11.282: m168's 0.47 Ma collapse lowered part of its shore)
   sand:[67920,4820],     // sand in the shallows (substrate 0.19 at −18 m), the nearest such to the stage: m168's shelves are young rock (the start's
                          // round had sand flats while it was ours; 2 of its 292 shallow points under 0.3 now, 100 of 1,261 then)
 };

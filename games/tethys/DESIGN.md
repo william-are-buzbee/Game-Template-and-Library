@@ -32,7 +32,7 @@ it. **The world is a rectangle (v11.112, `WORLD`: cells [i0, i1) × [j0, j1), x 
 shield profile, the terraces as rings, the collapse scarp and fan, the dike ridges, the rift arms with the
 fissure, the flank cone); its parameters are the constants at the top of world.js (`WIND_A`, `CUR_A`, `RIFT_A`, `COLL`,
 `DIKE`, `RIM_R`, `VENT`, `SEEP` (v11.96), `ISLE`, `FLANK_*`; `PIT` until v11.95) — and since v11.61 those constants are one record, `ISLANDS[0]` (to v11.279: since v11.280
-every record is region.js's, none pinned, and the one-offs are gone, TETHYS.md): an island is a record
+every record is region.js's, none pinned, and the one-offs are gone, TETHYS.md; since v11.283 a record's `coll` its collapses' scars and `cfan` their fans, region.js `rgColl`): an island is a record
 (place, turn, radial scale, noise offset, the profile as steps, the terraces, the rim, the collapse, the dikes, the rifts, the fissure, the cone,
 the lower flank, its reach), `islandH()` is the geology in the island's own frame, and `sample()` takes the smooth max of every island in reach over
 the basement with the highest island's conditions (the saddle between two is the max of both). Proved bit-identical for ours over the old square

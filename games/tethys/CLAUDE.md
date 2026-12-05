@@ -19,7 +19,7 @@ gameplay": a thing that can't be derived from the givens goes, and a difference 
 the deep is oxic with an oxygen minimum, and a basin anoxic only when the food raining onto its sill outruns its inflow's oxygen, none today:
 `oxyAt`, `chemoAt`, `chemoD`; GLOBE §9.1.) **Nothing is pinned or placed by hand** (3 Dec 2026): every island, landform and landmark is a
 generator's output wherever its causes hold — since v11.280 ours and the giant are gone (the model's members stand where they were), and the
-vents, the seeps, the cone, the collapse, the dikes and ours' tidal cylinder are gone until generators bring them back (`TETHYS.md`). No place has a name; every species places itself by a tolerance envelope over the condition
+vents, the seeps, the cone, the dikes and ours' tidal cylinder are gone until generators bring them back (`TETHYS.md`); the collapses are one since v11.283 (region.js `rgColl`). No place has a name; every species places itself by a tolerance envelope over the condition
 fields. Nothing glows, floats or moves without a physical reason; eyeshine is a reflection; bioluminescence only as events. Earth's laws and
 statistics, never its things. **The one exception (the person, 23 Nov 2026; LINEAGE §7c, a rough draft): the sparkle**, a parallel
 ecosystem over the world, marked on everything that carries it, which may excuse physics and size where that makes it a better mechanic;
