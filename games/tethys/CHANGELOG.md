@@ -14013,3 +14013,38 @@ the platform ×0.98 / ×0.97, the east ×0.97 / ×0.91. The GPU (test/gpu.js): e
    ramps with soft risers read as ledges to swim down. Most of its band is under the lagoon floor, as before.
 2. m171's lee (−16000, 21000): 15 m lower, its shallows deeper. Whether anything you liked there went.
 3. The east as a whole: meant to be as it was, within metres.
+
+## v11.282 — the sound's own streams: a world change no longer moves test/sound.json (5 Dec 2026)
+
+Two offsets in audio.js still drew from the page's `Math.random` after the boot: where a bed's loop starts in its buffer (`auSrc`) and where a
+thump's noise starts in the white buffer. The bench seeds `Math.random`, but whatever the load draws before them (the world, the cells round the
+menu's place) moved both, so every one-shot and bed in test/sound.json moved with a change to the world and no sound changed: v11.280 re-recorded
+it for that alone. v11.269 gave the noise buffers a stream of their own (`auRng`); v11.271 started the bench's `Math.random` again after the boot,
+which v11.277 took back with the rest of v11.271–v11.276. This is the sound's own fix, not the bench's.
+
+- **`auStream(tag)`** (audio.js): `auRng`'s sibling, a mulberry stream seeded by its tag alone and off `AU_RN`'s count, so the buffers are as they
+  were. `AU_OFS.loop` is started again at the head of every `auGraph`, so a chain starts where it starts in the game's own graph, by its place in
+  `auGraph`'s order — a bed alone on the bench starts where it does in play, and two chains from one buffer still take different draws and do not
+  march in step. `AU_OFS.shot` is one stream for the session, a draw a thump, so two thumps of one kind still differ. audio.js draws nothing from
+  `Math.random` now (CLAUDE.md's Randomness; AUDIO.md "The ear's instruments").
+- **test/sound.json re-recorded — the last time a change to the world alone should move a one-shot, the material or a bed.** 7 of 48 the same to
+  the bit (the four noise buffers, the two impulse responses, the pressure's sines: nothing of theirs changed); every loudness within 0.3 LU of
+  main's. Two numbers moved past main's tolerance, both by where a start fell: `bed_rain_air`'s decay 30 → 10 ms (a sparse patter: its decay is
+  where the loop's first drops land) and `shot_into_weed`'s roll-off 6563 → 5625 Hz (a 0.12 s noise burst, the shortest window on a different
+  stretch of the buffer). The mixes still stand in their world and move with it, on purpose.
+
+**Checked.** A stray draw at the boot's end (main.js `bootIn`), as a change to the world makes: **one draw proves nothing** — on main as here,
+41 of 41 the same to the bit. The snow's refresh runs in the same frame right after (atmosphere.js `snowSeed`) and takes a number of draws that
+depends on the values drawn (a flake parked on sparse water takes two, a kept one more), so two streams one draw apart fall back into step within
+its 45 draws: the Kruskal count. Two draws do not. On main two moved three takes past their tolerance with no sound changed (`bed_flow`'s sub and
+low bands 0.59/0.40 → 0.63/0.36, `bed_rain_air`'s decay 30 → 10, `shot_into_weed`'s peak −29.4 → −26.7). Here, two draws: the whole check
+holds, the 41 shots, material and beds the same to the bit and the seven mixes within tolerance; thirteen draws: 41 of 41 to the bit. Without
+the stray draw the whole check holds (41 of 48 to the bit, the mixes as ever within tolerance). test/simrand.js ok (the sim untouched), the lint
+and the type checker's baseline (120) held.
+
+**What it cost:** nothing measured. One mulberry draw replaces one `Math.random` per looped source at the graph's build (26 of them, once a
+session) and per thump; nothing runs per frame that did not before, and nothing drawn changed (audio.js is not on test/gpu.js's list).
+
+**Unseen, ask in this order:**
+1. The preview's `listen.html`, blind: every bed and one-shot differs from main's only by where it starts. A difference heard is worth saying;
+   `rain_air` (the patter in air) and `into_weed` (the brush) moved most in the numbers.

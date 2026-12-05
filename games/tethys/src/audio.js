@@ -19,6 +19,13 @@ function auP(p,v,tau){if(p&&isFinite(v))p.setTargetAtTime(v,actx.currentTime,tau
 // (its decay 10 → 5, its loudness a decibel) with no sound changed. The same recipes; their noise no longer depends on what loaded first
 const AU_RN={n:0};
 function auRng(tag){AU_RN.n++;return mulberry((hashStr(tag)^Math.imul(AU_RN.n,0x9e3779b9))>>>0);}
+// auStream(tag) (v11.282): auRng's sibling for what is drawn as the sound plays, not as a buffer is made — where a loop starts in its buffer (auSrc) and where
+// a thump's noise starts. Both drew from the page's Math.random to v11.281, so whatever the load drew before them (the world, the cells round the
+// menu's place) moved every bed and one-shot in test/sound.json with no sound changed (v11.280 re-recorded it for that alone). Off AU_RN's count, so the
+// buffers are as they were. loop: started again by every auGraph, so a chain starts where it starts in the game's own graph, by its place in auGraph's
+// order (two chains from one buffer, its next draw: still apart). shot: one stream for the session, a draw a thump, so two of one kind still differ
+function auStream(tag){return mulberry(hashStr('au:'+tag)>>>0);}
+const AU_OFS={loop:auStream('loop'),shot:auStream('shot')};
 function auNoise(sec,kind){ // one looped buffer per kind: white, brown (the old bed's recipe), crackle (sparse spikes with a two-cycle ring; kind is the rate a second)
   const sr=actx.sampleRate,n=Math.floor(sec*sr),b=actx.createBuffer(1,n,sr),d=b.getChannelData(0),R=auRng('noise:'+kind);
   if(kind==='white'){for(let i=0;i<n;i++)d[i]=R()*2-1;}
@@ -33,7 +40,7 @@ function auIR(sec,tau,c0,c1,pre){ // an impulse response: stereo noise decaying 
     for(let i=p0;i<n;i++){const tt=(i-p0)/sr,a=Math.exp(-TAU*lerp(c0,c1,tt/sec)/sr);y=a*y+(1-a)*(R()*2-1);d[i]=y*Math.exp(-tt/tau);e+=d[i]*d[i];}
     const g=1/Math.sqrt(e||1);for(let i=0;i<n;i++)d[i]*=g;}
   return b;}
-function auSrc(buf){const s=actx.createBufferSource();s.buffer=buf;s.loop=true;s.start(0,Math.random()*Math.max(0,buf.duration-0.5));return s;} // a loop started somewhere in the buffer: two voices from one buffer don't march in step
+function auSrc(buf){const s=actx.createBufferSource();s.buffer=buf;s.loop=true;s.start(0,AU_OFS.loop()*Math.max(0,buf.duration-0.5));return s;} // a loop started somewhere in the buffer: two voices from one buffer don't march in step (v11.282: AU_OFS's, not Math.random's)
 function auFilt(type,f,q){const b=actx.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q||0.7;return b;}
 function auGain(v){const g=actx.createGain();g.gain.value=v||0;return g;}
 // A source chain that lives for the session: a loop → its filter → out. A self chain goes straight to the dry bus (unpanned: it is at the ear);
@@ -54,6 +61,7 @@ function initAudio(){
 // (bench.js bnGraph), so a bed or a place's whole mix renders offline, faster than real time and the same every run — the bench's rule kept: the
 // recipes are only ever here. It writes master and AU's nodes and pushes into AU.taps, voices, ems and bodies (empty when it is called).
 function auGraph(){
+    AU_OFS.loop=auStream('loop'); // v11.282: every graph's loops start where the game's do (auStream)
     const white=auNoise(2.5,'white'),brown=auNoise(4,'brown'),pink=auNoise(4,'pink'),crL=auNoise(6,45),crR=auNoise(6,45);AU.whiteBuf=white;
     // the buses: dry + the taps + the reverbs → the medium (the water's lowpass by depth, a shelf for the hollow and the flinch) → the compressor → master.
     // music (the person's, later) joins after the medium: the water does not colour it.
@@ -228,7 +236,7 @@ function thump(vol,f0,f1,pos,nf,nd){
   if(!isFinite(vol*dg)||!isFinite(at))return;
   if(f0>0){const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.setValueAtTime(f0,at);o.frequency.exponentialRampToValueAtTime(Math.max(1,f1),at+0.3);g.gain.setValueAtTime(vol*dg,at);g.gain.exponentialRampToValueAtTime(0.001,at+0.4);o.connect(g);g.connect(dest);o.start(at);o.stop(at+0.45);}
   if(nf){const s=actx.createBufferSource(),b=auFilt('bandpass',nf*1000,1.2),g=actx.createGain(),len=nd||0.08;s.buffer=AU.whiteBuf;s.connect(b);b.connect(g);g.connect(dest);
-    g.gain.setValueAtTime(0.0001,at);g.gain.exponentialRampToValueAtTime(vol*dg*0.9,at+0.008);g.gain.exponentialRampToValueAtTime(0.0005,at+len);s.start(at,Math.random()*1.5);s.stop(at+len+0.02);}
+    g.gain.setValueAtTime(0.0001,at);g.gain.exponentialRampToValueAtTime(vol*dg*0.9,at+0.008);g.gain.exponentialRampToValueAtTime(0.0005,at+len);s.start(at,AU_OFS.shot()*1.5);s.stop(at+len+0.02);}
 }
 function toggleMute(){muted=!muted;if(master)master.gain.value=muted?0:AU_K.vol*(Q.vol||1);}
 // The tuner (main.js, while the readout is open): g-h the master, j-k the beds, v-b the water's lowpass; backspace resets with the fog's. Paste the line back and the numbers get baked in here.

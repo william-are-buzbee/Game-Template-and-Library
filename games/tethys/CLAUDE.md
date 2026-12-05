@@ -244,7 +244,10 @@ diversity, believability, review) · `CHANGELOG.md` history · `HANDOFF.md` now 
 - **Randomness.** `mulberry(seed)` wherever the world must persist (cells by index, species by `hashStr(id)`, noise 1337).
   **What a creature or the player does draws from `SIMR`** (`srnd(a,b)`; v11.209): a choice, a timer, a spawn's build, a hit's shove. `Math.random` (and
   `rnd`) only for what is only seen or heard — particles, snow, sparks, sound — so a faster screen drawing more of them moves nothing in the world
-  (test/simrand.js fails on a sim draw left on `Math.random`). The benches seed `Math.random`, so one draw more at load moves every draw after it.
+  (test/simrand.js fails on a sim draw left on `Math.random`). The sound uses none since v11.282 (audio.js `auRng`, `auStream`), so test/sound.json's
+  takes depend on their recipes, not on the load: a new draw in audio.js takes a stream of its own. The benches seed `Math.random`, so a draw more at load moves the draws after it — not
+  always: the snow's refresh (`snowSeed`) takes as many draws as the values ask, and brings two streams one draw apart back into step (v11.282),
+  so a test that perturbs the stream adds two or more.
 - **Units and frames.** 1 unit = 1 m, `GRAV` 9.8, y up, sea level 0, east +x, north −z, angles in radians from +x toward +z. **All creatures face
   +z.** A claws predator's `reach` (and an arms predator's past the near LOD) must exceed the contact distance of its and its prey's capsules or
   it never bites; a jaw bites when its mouth touches a capsule (`mouthOn`), its `reach` only the strike range's floor; near the player an arms
