@@ -14013,3 +14013,31 @@ the platform ×0.98 / ×0.97, the east ×0.97 / ×0.91. The GPU (test/gpu.js): e
    ramps with soft risers read as ledges to swim down. Most of its band is under the lagoon floor, as before.
 2. m171's lee (−16000, 21000): 15 m lower, its shallows deeper. Whether anything you liked there went.
 3. The east as a whole: meant to be as it was, within metres.
+
+## v11.282 — the sound's last two draws on streams of their own (5 Dec 2026)
+
+v11.269 put the noise buffers on seeded streams (audio.js `auRng`); two draws were left on `Math.random`: where a bed's loop starts in its
+buffer (`auSrc`) and where a one-shot's noise starts (`thump`). The bench page seeds `Math.random`, but the boot draws from it first (cells,
+effects), so any change to what the boot loads moved every shot and bed in test/sound.json with no sound changed — v11.280's stage did
+(`shot_breach`'s roll 281 → 234, `shot_into_weed`'s peak −31.4 → −29.4). v11.271 had mended it in the bench (its `Math.random` started again
+after the boot); that went with v11.277's revert, and it belongs in the game anyway.
+
+**The change** (audio.js `AU_SRC_R`, `AU_THUMP_R`): each draw has a stream of its own, made once at load and seeded by its name alone — not
+through `auRng`'s count, so every buffer is as it was. A take now depends only on the sound calls before it. In the game nothing is heard
+differently: the beds start at another place in the same noise, the same every session (the buffers already were).
+
+**Checked:** on main, the stage moved (player.js `STAGE.h` −24…−18 → −30…−24, a scratch copy) moved 34 of the 35 shots and beds (all but the
+pressure's sines) and failed the check (`bed_rain_air`'s decay 30 → 10, `shot_into_weed`'s peak −29.4 → −31). With the change, the same move and, apart,
+the bench's `Math.random` seeded otherwise (test/benchpage.js 20261114 → 777001): `ONLY=shots,noise,beds node test/sound.js --check` 41 of 41
+the same to the bit, both.
+
+**test/sound.json re-recorded:** the noise buffers, the impulse responses and the pressure the same to the bit; every other shot and bed a new
+take of the same noise, loudness within 0.3 LU of main's (the weed's peak +1.8 dB, the knock's +1.0, a different 0.12 s of white noise; the
+crackle beds' and the rain's decay, a sparse measure, 5 → 10 and 30 → 15). The seven mixes within 0.2 LU, their peaks within 1.7 dB. A full
+`--check` after: 41 of 48 the same to the bit (the mixes never are). Also: the full suite, types (120, the baseline), lint.
+
+**What it cost:** nothing a frame runs changed; a mulberry draw where a `Math.random` was, once per loop at the audio's start and once per
+one-shot.
+
+**Unseen, ask in this order:**
+1. Nothing should sound different: a fresh take of the same beds and shots (`listen.html` on the preview, blind against main's).
