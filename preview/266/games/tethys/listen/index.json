@@ -1,0 +1,761 @@
+{
+ "version": "v11.282",
+ "sounds": [
+  {
+   "name": "bed_body_pass",
+   "group": "bed",
+   "what": "the body pass chain alone at 0.5, the medium open, no reverb",
+   "fp": "2b335b2da2cf",
+   "secs": 6,
+   "lufs": -27.6,
+   "stmax": -27.6,
+   "peak": -15,
+   "centroid": 227,
+   "bands": [
+    0.48,
+    0.39,
+    0.14,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "bed_brush",
+   "group": "bed",
+   "what": "the brush chain alone at 0.5, the medium open, no reverb",
+   "fp": "eb18ad49faba",
+   "secs": 6,
+   "lufs": -17.1,
+   "stmax": -17,
+   "peak": -11.5,
+   "centroid": 4648,
+   "bands": [
+    0,
+    0,
+    0.13,
+    0.73,
+    0.14
+   ]
+  },
+  {
+   "name": "bed_col",
+   "group": "bed",
+   "what": "the col chain alone at 0.5, the medium open, no reverb",
+   "fp": "10fa046d12ad",
+   "secs": 6,
+   "lufs": -29.9,
+   "stmax": -29.9,
+   "peak": -20.4,
+   "centroid": 747,
+   "bands": [
+    0.03,
+    0.39,
+    0.53,
+    0.04,
+    0
+   ]
+  },
+  {
+   "name": "bed_crackle_l",
+   "group": "bed",
+   "what": "the crackle l chain alone at 0.5, the medium open, no reverb",
+   "fp": "5ead6afb6ca1",
+   "secs": 6,
+   "lufs": -58.3,
+   "stmax": -57.9,
+   "peak": -26.1,
+   "centroid": 7439,
+   "bands": [
+    0,
+    0,
+    0.04,
+    0.57,
+    0.39
+   ]
+  },
+  {
+   "name": "bed_crackle_r",
+   "group": "bed",
+   "what": "the crackle r chain alone at 0.5, the medium open, no reverb",
+   "fp": "3f15974ba305",
+   "secs": 6,
+   "lufs": -57,
+   "stmax": -56.7,
+   "peak": -23.6,
+   "centroid": 7466,
+   "bands": [
+    0,
+    0,
+    0.03,
+    0.56,
+    0.4
+   ]
+  },
+  {
+   "name": "bed_cur",
+   "group": "bed",
+   "what": "the cur chain alone at 0.5, the medium open, no reverb",
+   "fp": "c389e568bd9b",
+   "secs": 6,
+   "lufs": -28.1,
+   "stmax": -28.1,
+   "peak": -15.4,
+   "centroid": 185,
+   "bands": [
+    0.5,
+    0.44,
+    0.06,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "bed_deep",
+   "group": "bed",
+   "what": "the deep chain alone at 0.5, the medium open, no reverb",
+   "fp": "d3235f5495d9",
+   "secs": 6,
+   "lufs": -27.7,
+   "stmax": -27.4,
+   "peak": -15.8,
+   "centroid": 94,
+   "bands": [
+    0.73,
+    0.27,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "bed_flow",
+   "group": "bed",
+   "what": "the flow chain alone at 0.5, the medium open, no reverb",
+   "fp": "cc5adcbfbdf5",
+   "secs": 6,
+   "lufs": -29.2,
+   "stmax": -29.2,
+   "peak": -15.7,
+   "centroid": 126,
+   "bands": [
+    0.61,
+    0.37,
+    0.01,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "bed_forest",
+   "group": "bed",
+   "what": "the forest chain alone at 0.5, the medium open, no reverb",
+   "fp": "4e6915802d3a",
+   "secs": 6,
+   "lufs": -28.1,
+   "stmax": -28,
+   "peak": -19.8,
+   "centroid": 1745,
+   "bands": [
+    0.01,
+    0.1,
+    0.62,
+    0.26,
+    0.01
+   ]
+  },
+  {
+   "name": "bed_heat",
+   "group": "bed",
+   "what": "the heat chain alone at 0.5, the medium open, no reverb",
+   "fp": "197f07f952e3",
+   "secs": 6,
+   "lufs": -27.8,
+   "stmax": -27.7,
+   "peak": -19.8,
+   "centroid": 1986,
+   "bands": [
+    0,
+    0.07,
+    0.59,
+    0.32,
+    0.02
+   ]
+  },
+  {
+   "name": "bed_pressure",
+   "group": "bed",
+   "what": "the pressure chain alone at 0.5, the medium open, no reverb",
+   "fp": "eedb5182055d",
+   "secs": 6,
+   "lufs": -16.8,
+   "stmax": -16.7,
+   "peak": -6.5,
+   "centroid": 51,
+   "bands": [
+    1,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "bed_rain_air",
+   "group": "bed",
+   "what": "the rain air chain alone at 0.5, the medium open, no reverb",
+   "fp": "6a5727a2ad3a",
+   "secs": 6,
+   "lufs": -47.4,
+   "stmax": -47.3,
+   "peak": -24.8,
+   "centroid": 5798,
+   "bands": [
+    0,
+    0.01,
+    0.23,
+    0.46,
+    0.3
+   ]
+  },
+  {
+   "name": "bed_rain_hush",
+   "group": "bed",
+   "what": "the rain hush chain alone at 0.5, the medium open, no reverb",
+   "fp": "0f18c3bab109",
+   "secs": 6,
+   "lufs": -26.2,
+   "stmax": -26.2,
+   "peak": -14,
+   "centroid": 426,
+   "bands": [
+    0.43,
+    0.26,
+    0.3,
+    0.01,
+    0
+   ]
+  },
+  {
+   "name": "bed_rain_under",
+   "group": "bed",
+   "what": "the rain under chain alone at 0.5, the medium open, no reverb",
+   "fp": "6a563545f0e6",
+   "secs": 6,
+   "lufs": -27.1,
+   "stmax": -27,
+   "peak": -18.4,
+   "centroid": 1440,
+   "bands": [
+    0.02,
+    0.24,
+    0.53,
+    0.19,
+    0.01
+   ]
+  },
+  {
+   "name": "bed_scrape",
+   "group": "bed",
+   "what": "the scrape chain alone at 0.5, the medium open, no reverb",
+   "fp": "edf856d96ddc",
+   "secs": 6,
+   "lufs": -28.4,
+   "stmax": -28.3,
+   "peak": -18.6,
+   "centroid": 1417,
+   "bands": [
+    0,
+    0.02,
+    0.86,
+    0.11,
+    0.01
+   ]
+  },
+  {
+   "name": "bed_slosh",
+   "group": "bed",
+   "what": "the slosh chain alone at 0.5, the medium open, no reverb",
+   "fp": "0d5c57919694",
+   "secs": 6,
+   "lufs": -28.6,
+   "stmax": -28.6,
+   "peak": -19,
+   "centroid": 965,
+   "bands": [
+    0.03,
+    0.32,
+    0.55,
+    0.09,
+    0
+   ]
+  },
+  {
+   "name": "bed_slosh_low",
+   "group": "bed",
+   "what": "the slosh low chain alone at 0.5, the medium open, no reverb",
+   "fp": "c03b048efed7",
+   "secs": 6,
+   "lufs": -26.3,
+   "stmax": -26.2,
+   "peak": -13.7,
+   "centroid": 105,
+   "bands": [
+    0.65,
+    0.35,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "bed_surf",
+   "group": "bed",
+   "what": "the surf chain alone at 0.5, the medium open, no reverb",
+   "fp": "b2e50fa62941",
+   "secs": 6,
+   "lufs": -24,
+   "stmax": -23.8,
+   "peak": -12.4,
+   "centroid": 207,
+   "bands": [
+    0.37,
+    0.56,
+    0.06,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "bed_surf_wash",
+   "group": "bed",
+   "what": "the surf wash chain alone at 0.5, the medium open, no reverb",
+   "fp": "4388731dfe03",
+   "secs": 6,
+   "lufs": -28.2,
+   "stmax": -28.1,
+   "peak": -20,
+   "centroid": 1323,
+   "bands": [
+    0.01,
+    0.2,
+    0.61,
+    0.16,
+    0.01
+   ]
+  },
+  {
+   "name": "bed_vent_boil",
+   "group": "bed",
+   "what": "the vent boil chain alone at 0.5, the medium open, no reverb",
+   "fp": "e6fb37860ebe",
+   "secs": 6,
+   "lufs": -28.4,
+   "stmax": -28.3,
+   "peak": -20.5,
+   "centroid": 1496,
+   "bands": [
+    0.01,
+    0.13,
+    0.66,
+    0.19,
+    0.01
+   ]
+  },
+  {
+   "name": "bed_vent_rumble",
+   "group": "bed",
+   "what": "the vent rumble chain alone at 0.5, the medium open, no reverb",
+   "fp": "6ce5e3fb099d",
+   "secs": 6,
+   "lufs": -28.7,
+   "stmax": -28.6,
+   "peak": -15.7,
+   "centroid": 75,
+   "bands": [
+    0.89,
+    0.11,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "bed_wind",
+   "group": "bed",
+   "what": "the wind chain alone at 0.5, the medium open, no reverb",
+   "fp": "329b01494df2",
+   "secs": 6,
+   "lufs": -25.3,
+   "stmax": -25.2,
+   "peak": -14.4,
+   "centroid": 335,
+   "bands": [
+    0.2,
+    0.62,
+    0.17,
+    0.01,
+    0
+   ]
+  },
+  {
+   "name": "mix_atoll",
+   "group": "mix",
+   "what": "the atoll 110 km east, 10 m down on its slope, facing its rim: a dense kelp stand, the most triangles under water",
+   "fp": "c2337afcaf23",
+   "secs": 8,
+   "lufs": -36.4,
+   "stmax": -35.3,
+   "peak": -23,
+   "centroid": 256,
+   "bands": [
+    0.38,
+    0.51,
+    0.11,
+    0.01,
+    0
+   ]
+  },
+  {
+   "name": "mix_canopy",
+   "group": "mix",
+   "what": "3 m down off the same shore, 60 m out over 6 m of water, facing it",
+   "fp": "c8ceb6f5ebf2",
+   "secs": 8,
+   "lufs": -31,
+   "stmax": -30.4,
+   "peak": -18.5,
+   "centroid": 222,
+   "bands": [
+    0.22,
+    0.72,
+    0.06,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "mix_coast",
+   "group": "mix",
+   "what": "m168's coast from the sea's surface at the stage, facing the shore 180 m off and the island's 2.9 km behind it: the horizon pass, the sky, the clouds, the land (the giant's to v11.279)",
+   "fp": "46df302db8a2",
+   "secs": 8,
+   "lufs": -35.7,
+   "stmax": -34.6,
+   "peak": -22.8,
+   "centroid": 256,
+   "bands": [
+    0.27,
+    0.63,
+    0.1,
+    0.01,
+    0
+   ]
+  },
+  {
+   "name": "mix_forest",
+   "group": "mix",
+   "what": "a stalk forest 9 km north of the stage, 10 m over its floor: the heaviest place for creatures and flora (ours' shelf forest at (330, 0) to v11.279)",
+   "fp": "0b2442d66e45",
+   "secs": 8,
+   "lufs": -36.6,
+   "stmax": -36.2,
+   "peak": -23.1,
+   "centroid": 296,
+   "bands": [
+    0.44,
+    0.38,
+    0.17,
+    0.01,
+    0
+   ]
+  },
+  {
+   "name": "mix_open",
+   "group": "mix",
+   "what": "open water over the deep floor: the water column, the snow and the fog alone",
+   "fp": "8b5f71ccfb91",
+   "secs": 8,
+   "lufs": -40.6,
+   "stmax": -40.1,
+   "peak": -27.4,
+   "centroid": 223,
+   "bands": [
+    0.5,
+    0.39,
+    0.11,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "mix_shore",
+   "group": "mix",
+   "what": "a gentle shore 1 km from the stage, from the water's surface 1.5 m deep at low water, facing the beach (ours' north shore to v11.279); the body held at 0.6",
+   "fp": "0e730b880e65",
+   "secs": 8,
+   "lufs": -30.7,
+   "stmax": -29.7,
+   "peak": -18.3,
+   "centroid": 241,
+   "bands": [
+    0.28,
+    0.64,
+    0.08,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "mix_wood",
+   "group": "mix",
+   "what": "inside m168's coast wood above the stage, 3 m over the ground (the giant's windward forest to v11.279)",
+   "fp": "8568f0b31928",
+   "secs": 8,
+   "lufs": -38.7,
+   "stmax": -38.6,
+   "peak": -28.3,
+   "centroid": 332,
+   "bands": [
+    0.21,
+    0.61,
+    0.17,
+    0.01,
+    0
+   ]
+  },
+  {
+   "name": "shot_bite_landed",
+   "group": "shot",
+   "what": "combat.js: a bite on the player, dmg≈15",
+   "fp": "518b5bf06196",
+   "secs": 1.2,
+   "lufs": -28.7,
+   "stmax": -30.7,
+   "peak": -10.4,
+   "centroid": 103,
+   "bands": [
+    0.77,
+    0.23,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "shot_breach",
+   "group": "shot",
+   "what": "player.js: crossing the surface, v≈6",
+   "fp": "97c44a01c1ed",
+   "secs": 1.2,
+   "lufs": -25.1,
+   "stmax": -27.1,
+   "peak": -6.8,
+   "centroid": 391,
+   "bands": [
+    0.03,
+    0.92,
+    0.01,
+    0.04,
+    0
+   ]
+  },
+  {
+   "name": "shot_clamp_blocked",
+   "group": "shot",
+   "what": "combat.js: a hold that did no damage",
+   "fp": "c360c76dc998",
+   "secs": 1.2,
+   "lufs": -29.3,
+   "stmax": -31.2,
+   "peak": -9.7,
+   "centroid": 87,
+   "bands": [
+    0.92,
+    0.07,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "shot_fin_pulse",
+   "group": "shot",
+   "what": "player.js: the finback's ability",
+   "fp": "5e689a576688",
+   "secs": 1.2,
+   "lufs": -21.5,
+   "stmax": -26.3,
+   "peak": -3.7,
+   "centroid": 63,
+   "bands": [
+    0.99,
+    0.01,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "shot_flop",
+   "group": "shot",
+   "what": "player.js: a flop on land",
+   "fp": "46c5d783fd2f",
+   "secs": 1.2,
+   "lufs": -29.6,
+   "stmax": -31.6,
+   "peak": -12.2,
+   "centroid": 138,
+   "bands": [
+    0.28,
+    0.72,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "shot_hold_break",
+   "group": "shot",
+   "what": "combat.js: a hold torn free",
+   "fp": "5df5a8f9dd16",
+   "secs": 1.2,
+   "lufs": -29.7,
+   "stmax": -31.7,
+   "peak": -11.4,
+   "centroid": 135,
+   "bands": [
+    0.38,
+    0.62,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "shot_into_weed",
+   "group": "shot",
+   "what": "audio.js: brushing into weed — noise only, no chirp",
+   "fp": "fadde6ed19a3",
+   "secs": 1.2,
+   "lufs": -49.7,
+   "stmax": -54.4,
+   "peak": -30.3,
+   "centroid": 4176,
+   "bands": [
+    0,
+    0,
+    0.08,
+    0.83,
+    0.08
+   ]
+  },
+  {
+   "name": "shot_jet_squeeze",
+   "group": "shot",
+   "what": "audio.js: the ringmouth's jet, at full submersion",
+   "fp": "3e9db154b9f1",
+   "secs": 1.2,
+   "lufs": -34.7,
+   "stmax": -36.8,
+   "peak": -17.7,
+   "centroid": 282,
+   "bands": [
+    0,
+    0.99,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "shot_knock_rock",
+   "group": "shot",
+   "what": "audio.js: the knock, spd≈3",
+   "fp": "b12c2b5c073f",
+   "secs": 1.2,
+   "lufs": -29.6,
+   "stmax": -31.6,
+   "peak": -11.5,
+   "centroid": 142,
+   "bands": [
+    0.28,
+    0.72,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "shot_land_rock",
+   "group": "shot",
+   "what": "audio.js: bottoming out on rock, landV≈5",
+   "fp": "9523d0bccae2",
+   "secs": 1.2,
+   "lufs": -26.7,
+   "stmax": -28.7,
+   "peak": -9.3,
+   "centroid": 171,
+   "bands": [
+    0.07,
+    0.93,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "shot_land_sediment",
+   "group": "shot",
+   "what": "audio.js: bottoming out on sediment, landV≈5",
+   "fp": "d72cbd79a44e",
+   "secs": 1.2,
+   "lufs": -32.9,
+   "stmax": -34.8,
+   "peak": -12.4,
+   "centroid": 66,
+   "bands": [
+    0.99,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "shot_player_bite",
+   "group": "shot",
+   "what": "combat.js: the player's bite",
+   "fp": "6e86b7e5b8f5",
+   "secs": 1.2,
+   "lufs": -27.3,
+   "stmax": -29.3,
+   "peak": -9,
+   "centroid": 117,
+   "bands": [
+    0.64,
+    0.36,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "shot_player_hurt",
+   "group": "shot",
+   "what": "player.js: taking damage",
+   "fp": "193cb21521cf",
+   "secs": 1.2,
+   "lufs": -24.3,
+   "stmax": -26.2,
+   "peak": -4.8,
+   "centroid": 77,
+   "bands": [
+    0.97,
+    0.03,
+    0,
+    0,
+    0
+   ]
+  }
+ ]
+}
