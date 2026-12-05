@@ -4,6 +4,17 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.284 (5 Dec 2026): more collapses, and fans that show** (TETHYS.md, Decided 5 Dec 2; region.js `RG_COLL`, `rgFan`, `rgFanG`,
+`rgGrain`; world.js `sample()`; flora.js; test/region.js, test/benchpage.js). The person on v11.283: cool cliffs, the islands good from the
+top; the fan's block at −834 m showed nothing; more slides if Earth allows. The rate doubled to Tenerife's (one per 260 kyr on m168, eleven
+since 3.1 Ma; m109 fifteen), the threshold kept (2.5 km: a lower one adds to m168 first). A fan's blocky half and its blocks are fresh rubble on
+the floor's grid, bare to 0.3 Myr and buried by 0.8, read by `sample()` as rubble and fresh rock: boulders, `crag2` and `slab2` at any depth,
+thinned to a block every ~110 m and a boulder every ~16 m (at their chute density a place on the fan asked 12.66M triangles). The floor's hills
+are buried under a fan, so it is a smooth apron; its top is held under −250 m where fans stack. m168 shows two scars, not three (the draw:
+the added slides mostly fell where the growing shield has filled them). The open-water bench place moved 50 km east of m168 (two old fans
+raised its floor into the far layer's reach). On the young fan up to 2.3× the triangles (2.99M at −340 m, the forest's level); the load, `sample()`, the creatures and every kept place's GPU counts within noise. **Ask:** the headwall from the scar's floor, tp(-27500,-9400) facing north-east; the
+fan's rubble, tp(-30250,-3500) (−157 m) and tp(-36437,4050) (−496 m); the aprons on the map; the rate (TETHYS.md Open 3).
+
 **v11.283 (5 Dec 2026): the flank collapses, generated** (TETHYS.md, Decided 5 Dec; region.js `rgColl`, `rgFan`; world.js `islandH`,
 `sample()`; test/region.js). Earth's rule, every draw by the member's own id: a shield fails while tall and growing, from when its cone stood
 2.5 km over its base until 0.8 Myr after its shield, on a flank between two rift arms, likelier where no neighbour buttresses it. The scar is
@@ -11,8 +22,8 @@ the ground lowered only (headwall, walls, a floor to the toe), refilled by later
 bare rubble below the deepest its shore has stood since, the land's above (soil, sand or reef within 0.15 Myr). Every collapse's fan, scar or
 none, is stamped into the floor's 1 km grid at load, so `sample()` reads it where it read the floor. Seed 32: m168 seven since 4.2 Ma, three
 scars (0.20 Ma's 1.1 km headwall a drowned bay); m109 two, worn; 2,850 km³ of fans. The abyssal's test place searches to 30 km; the tidewood
-stand keeps its place (17 trees → 13). The load, `sample()` and the GPU's counts unchanged within noise. **Ask:** m168's 0.20 Ma scar from
-its drowned bay, tp(-33350,-34100), and its chute's rubble, tp(-30663,-40986); a fan's block, tp(17439,38253); the rate (TETHYS.md Open 3).
+stand keeps its place (17 trees → 13). The load, `sample()` and the GPU's counts unchanged within noise. Asked and answered (TETHYS.md,
+Decided 5 Dec 2); its places are gone with the re-rolled slides (v11.284).
 
 **v11.282 (5 Dec 2026): the sound's last two draws on streams of their own** (audio.js `AU_SRC_R`, `AU_THUMP_R`; test/sound.json). Where a
 bed's loop starts in its buffer and where a one-shot's noise starts came from `Math.random`, after the boot's draws, so any change to what the boot
@@ -33,13 +44,6 @@ game starts in random shallows, and the stage (menu, bestiary, lab, respawn, tes
 1698). Every test that stood on ours stands at a found place (test/places.js). Findings in the CHANGELOG: the start's shallows are young rock with
 no sand or shelter near, the tidal front is a ~16 m depth contour round every island until the flow's pass, combat's ridge checks are marginal to
 the ground. **Ask:** a few new games' starts; the title screen's shot; TETHYS.md's Open (the curve, m122).
-
-**v11.279 (4 Dec 2026): what Tethys is** (TETHYS.md, new; docs only). The rule, the person's: Tethys has Earth's physics and differs from
-Earth only in the givens TETHYS.md lists — anything not on the list is Earth's. Decided: un-pin ours and the giant (the least derived ground in
-the world: the November passes skip them), nothing placed by hand (the vents, the seeps, the cone, the collapse and the dikes go until generators
-bring them back everywhere), Tethys's own sea-level curve with the terraces cut from it, the east kept. Answered 4 Dec: the explorer's list as
-drafted, the vent species may vanish meanwhile, the start any shallows at random, the plateau the near-ridge plume (not built). Collapses come
-back as a generator (answered 4 Dec, v11.280). **Ask:** the curve.
 
 ## Open
 

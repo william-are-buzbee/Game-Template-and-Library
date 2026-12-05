@@ -656,7 +656,8 @@ function sample(x,z,out){
   // giant's 2400: the warped radius is under 2900 there, the flank above -600, the floor under -1040, and smax is exact past its knee — the
   // island is untouched to the bit)
   let isl=1;
-  let grH=0;if(!core){const gr=RG_GR?rgGrain(x,z,_grO):BASIN.hill*(fbm(x*0.0007+23,z*0.0007+71,3)-0.5)*2,base=fl+gr;grH=RG_GR?_grO.hill:gr; // v11.144: the floor's grain (region.js rgGrain: the abyssal hills, the old fracture zones, the seamounts; to v11.143 the hills of BASIN.hill)
+  let grH=0,flB=-1e9,fC=0;if(!core){let fd=0;if(RG_FL&&RG_FL.C){const g=rgFanG(x,z);fC=g.c;fd=g.d;} /* v11.284: a slide's fan (region.js rgFan): its ground below, its debris burying the grain */
+    const gr=RG_GR?rgGrain(x,z,_grO,fd):BASIN.hill*(fbm(x*0.0007+23,z*0.0007+71,3)-0.5)*2,base=fl+gr;grH=RG_GR?_grO.hill:gr;flB=base; // v11.144: the floor's grain (region.js rgGrain: the abyssal hills, the old fracture zones, the seamounts; to v11.143 the hills of BASIN.hill)
     isl=iN===1?iI1:1-iP;h=smax(h,base,BASIN.knee);hSmooth=smax(hSmooth,RG_GR?fl+_grO.s:fl,BASIN.knee);} // the upwelling's fade is each island's (v11.62; ours' BASIN.fade by name to v11.279); the strongest here (v11.102); none in open water
   // the plateau's platform (v11.122, region.js rgPlat): where it stands above the records and the floor it is the ground, and the conditions
   // are its own — the lagoon's shelter and sand, the rim's rock and passes, the waves and the current by its margin's outward face, the wall's
@@ -667,6 +668,8 @@ function sample(x,z,out){
       bare=0;cw=0;young=0;heat=0;shelfEdge=smooth(-200,-60,pg)*smooth(-20,-60,pg);rw=1e9;}}}
   if(!core&&RG_SAD){const sg=rgSad(x,z);if(sg>-1e8){const K=RG_SAD_K,sk=BASIN.knee,sS=smooth(-K.sh-K.b0,-K.sh-K.b0-300,sg),sH=(RG_GR?0.6:1)*grH; /* v11.280: to v11.279 both eased off within 4.5 km of the origin, round ours */
     if(!(h-sk-(sg+RG_STEP.up*RG_STEP.H+RG_STEP.cone.h1+Math.max(0,sH+K.rough)*sS*(RG_STEP.on?RG_STEP.hk:1))>0.001)){const sb=rgStep(sg,x,z),r=smax(h,sb+(sH+K.rough*(fbm(x*K.rS+61,z*K.rS+17,3)-0.5)*2)*sS*(RG_STEP.on?RG_STEP.hk:1),sk);if(r>h){h=Math.min(r,Math.max(h,FILL_TOP));hSmooth=Math.max(hSmooth,Math.min(sb,h));}}}} /* v11.152: the base stepped (region.js rgStep: flats and scarps), its skip by the most a step raises it */ /* v11.148: where the base with the most its hills and roll can add (the noise at its top) is still a knee under the ground, smax returns the ground itself and nothing here moves: the roll's noise is not taken there (the same doubles) */ // never above FILL_TOP: there the ground is the records' own (v11.114) // v11.143: the saddles' base between neighbours (region.js rgSad), the floor's hills on it and its own roll (rough m over 1/rS; none at its top), met with the ground by the floor's knee (a hard max within 3 km of ours, so its square is the same to the bit: the base is 125 m under it at the nearest) , never raising it past FILL_TOP
+  // a slide's fan (v11.284, region.js rgFan): its fresh rubble where the floor is the ground (within 10–60 m of it)
+  if(fC>0&&flB>-1e8){const wf=smooth(60,10,h-flB);if(wf>0){cw=Math.max(cw,fC*wf);young=Math.max(young,fC*wf);}}
   // ---- the conditions ----
   const f=out||new Float32Array(NF),light=smooth(-150,-10,h);
   const flow=clamp((lerp(0.4,0.2+0.6*upW,isl)*(0.55+0.45*shelfEdge)+0.8*pass)*(1-0.85*lag),0,1); // v11.58: the wake fades to the basin's steady 0.4 past the island (v11.102: the sill's gap and its jet, 0.95, went with the sill)
@@ -676,7 +679,7 @@ function sample(x,z,out){
   const shelfS=smooth(-75,-12,h);
   let cover=0.1+0.75*smooth(-90,-260,h)+(shelfS>0||!(expoW<=1)?shelfS*(0.65*Math.pow(1-expoW,1.3)+0.25*(fbm(x*0.008+41,z*0.008+23,3)-0.5)*2):0)+0.45*lag; // v11.148: the shelf's sand only where the shelf is — below −75 its weight is 0 and the term a zero added to 0.1 or more, so the power and the noise are not taken (most of the world; the same double. expoW past 1 would make the power NaN: left to the old line)
   if(carb>0)cover-=CARB.k*carb; // the cap's spurs: cemented limestone the current keeps clean (v11.107)
-  let sub=clamp(1-cover,0,1);if(cw>0)sub=lerp(sub,0.66,cw);sub=lerp(sub,0.33,lag); // a collapse's floor is rubble (v11.283; v11.279 ours' fan's); the lagoon floor is sand
+  let sub=clamp(1-cover,0,1);if(cw>0)sub=lerp(sub,0.66,cw);sub=lerp(sub,0.33,lag); // a collapse's floor and its fan are rubble (v11.283, v11.284; v11.279 ours' fan's); the lagoon floor is sand
   sub=Math.max(sub,rimK); // bare rock: the rim band (v11.280: and to v11.279 ours' dikes' crests and the collapse's blocks)
   if(h>0.5)sub=Math.max(sub,0.3);
   if(bare>0)sub=Math.max(sub,0.9*bare); // a seamount's summit is bare rock (the sill's summits', v11.58, are the model's seamounts' since v11.102)

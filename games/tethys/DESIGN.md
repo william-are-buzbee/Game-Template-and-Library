@@ -206,6 +206,10 @@ hills and the roll on it at `hk` of their v11.143–144 share. The skip takes `u
 the abyssal hills (a noise stretched along the old ridge, across `K.fracA`), the old fracture zones on the model's own lines (`REGION.fz`: troughs
 with a transverse ridge, their depth and line rolling along them) and 280 seamounts (a grid of 8 km cells; their tops under −250 m with the hills
 under them). Never under −500 m, so sample()'s record skip under fl − hill − 2.5 knees holds; the saddles' base carries 0.6 of the hills.
+Under a slide's fan (v11.284) the hills and the zones are buried by its debris' thickness (region.js `RG_FL.D`, `rgFanG`; `RG_COLL.fan.bur`):
+the hollows e-folding under 60 m of it, the crests under 200, so a fan is a smooth apron with its own hummocks and blocks; the seamounts stand out
+of it. The fans' ground beside it (`RG_FL.C`: fresh rubble, bare to 0.3 Myr and buried by the drape by 0.8) is `sample()`'s `cw` and `young` where the floor
+is the ground.
 **The shallows' relief (v11.145; analysis_archipelago §11.7):** the drowned flat's top is `rgShoal`'s — swells and basins over 40 and 9 km,
 channels along a noise's middle contour, never above −22 m (`RG_PL_K.shoal`), its margin starting from it; the living lagoons roll by `karst` and
 `karst2`; `lagoonF`'s knolls come in fields (`LAGF.cl`, `cf`).
