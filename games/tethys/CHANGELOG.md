@@ -14041,3 +14041,66 @@ one-shot.
 
 **Unseen, ask in this order:**
 1. Nothing should sound different: a fresh take of the same beds and shots (`listen.html` on the preview, blind against main's).
+
+## v11.283 — the flank collapses, generated (5 Dec 2026)
+
+TETHYS.md (the person, 5 Dec 2026: *"let's get started on your suggestion for the collapse generator next"*; 4 Dec: collapses come back
+as a generator, everywhere their causes hold). v11.280 took ours' one collapse out with the other one-offs, and the November plan had dropped
+the landslides (analysis_archipelago §11.3: their fans in `islandH` made `sample()` 40–74% slower for depths mostly under −500), so the
+world had none, and its high islands read as smooth ovals: the map's first tell (TETHYS.md, Decided 5 Dec).
+
+- **The rule** (region.js `rgColl`, `RG_COLL`; every draw by the member's own id). Earth's: a shield fails while it is tall and growing — the
+  rift zones' dikes push the flanks between them out until a sector slides (Tenerife's Icod, Orotava and Güímar in the last Myr, El Hierro's
+  El Golfo, Hawaii's Nu'uanu). From when its cone stood 2.5 km over its base until 0.8 Myr after its shield, a Poisson count at 1.5 a Myr per
+  km of height over that, each kept by its height at the time (so most come late); each on a flank between two of its rift arms (rgLobe's
+  `R.arm`), a free flank likelier than one a neighbour's cone buttresses, jittered a fifth of the gap. The headwall's top 0.15–0.4 of the
+  land's radius out, the scar 0.5–0.9 of it across and widening down the flank to the toe on the floor; its depth 0.35–0.55 of the land's
+  height at the head (today's land, so an old island's is worn as the island is), at the coast a third of that (60–300 m); walls 45° fresh,
+  24° by 2.5 Myr; refilled by 2.5 times the height the shield grew after it (Teide in Icod's scar).
+- **The scars** (`R.coll`, a Float64Array of 19 a scar; world.js `islandH`). Kept where 60 m or more is left and no later collapse cut it
+  away, newest first, three at most. In the record's own frame: the headwall from its top curving out to its half-width, the sides on down
+  the flank; the ground **lowered only** — the depth (rgClD) times the walls' ramp, their line wandering ~1.4 km — so the bound tables hold
+  and no bound was added; where two overlap, the deeper (a younger scar's wall cuts an older scar's floor, as Tenerife's do). Under the sea
+  its floor carries the debris' hummocks (never above the ground it was cut from).
+- **The fields** (`o.cw`, `young`; `sample()`). Below the deepest its shore has stood since the slide (the sea's curve less the island's
+  sinking, as v11.281's terraces have it: −157 to −199 m on m168), a scar's floor is rubble (substrate toward 0.66) and fresh rock, bare for
+  a Myr and more; above it the surf, the reef and the sand have had it through every lowstand, and it is the land's: soil, sand or reef
+  within 0.15 Myr (the lava that refilled it a while longer). The bare floor is the ground the crags, `crag2` and the fan's boulders were
+  drawn for (v11.279's fan), which no place had held since v11.280.
+- **The fans** (`R.cfan`, every collapse's, scar or none; `rgFan`). The scar's volume at the island's size then, bulked by 1.2, run out
+  20 km × (V/10 km³)^0.4 (8–80 km), spreading 3.5 times as wide by its end, thickest at the toe as (1 − t)^0.7, hummocky (fading under the
+  ooze over 4 Myr), 2–5 blocks 1.2–3 km across and up to 300 m tall; stamped into the floor's 1 km grid (`RG_FL`) once every record stands,
+  so `sample()` reads them where it already read the floor. Each record's reach was found on the floor without them, so it is the larger
+  for them: exact.
+
+**What moved.** Seed 32: **m168** (the 2,863 m shield, 5.2 Ma, still growing) seven collapses since 4.2 Ma, three left as scars — 0.20 Ma
+(a 1.1 km headwall, its floor reaching the sea as a bay through the shelf), 0.47 and 0.57 Ma (refilled to before their coasts) — its fans
+70–280 km³; **m109** (14 Ma, worn to 471 m) seven, two left 140–190 m deep; m171 and m165 under 2.5 km, none. Fourteen fans, 2,850 km³
+of debris on the floor (the scars' bulked 2,710; the blocks and the toe's onlap the rest). Other seeds: 1234's m129 three (one drowned into
+its lagoon, as Kāne'ohe Bay lies in Nu'uanu's scar), 2026's m136 two meeting at its summit like El Hierro's. Over the world (a 1 km grid, 473 × 289 km): 11.7% moved more than 10 m — 15,200 km² of floor raised (the fans, as much as 595 m
+at a block), 744 km² lowered (the scars, as much as 1,075 m); the land 2,373 → 2,283 km².
+Two test places: the abyssal's deep water within 12 km of the origin (the floor there −1,115 → −1,020 under m168's fans: the search goes to
+30 km, test/slowbloods.js); the tidewood stand (test/places.js) keeps its place, 17 trees in its 3×3 of cells → 13 (m168's 0.47 Ma scar
+lowered part of its shore; the scan still finds it first).
+
+**The tests.** test/region.js: the tall fail and the small do not; each scar between two rift arms, three at most a record, the same by the
+member's own draws (shaped again on the floor as it was before the fans); lowering only (12,000 points round the scarred: none raised, none
+moved off a scar, as much as 942 m lowered); the fans on the floor's grid the scars' volume within 25% and nothing off them moved; a fresh
+chute the crags' ground.
+
+**What it cost.** Nothing measurable. The load: 0.89 → 0.88 s (test/bench.js, best of three), `rgColl` 6–12 ms and `rgFan` 13–20 ms of it
+measured in the process (`rgFan` was ~45 ms: `Math.hypot` in its blocks' loop, 0.75M calls, and a box four times the fan's; both cut).
+`sample()`: the world ×1.03, w70 ×0.99, ours ×1.04, the platform ×1.02, the east ×1.01 (an earlier run ×0.97, 0.98, 1.02, 0.97, 1.05): noise,
+as it should be, the fans being in the floor's grid `sample()` already read and the scars a loop over at most three on two records. The GPU
+(test/gpu.js --check): every count within 10% of test/gpu.json, 66 of 84 the same; the forest 3.07M → 3.08M triangles. A first run had the
+forest at ×1.37 (3.07M → 4.21M): the 0.47 Ma scar's shallow floor 1–2 km from the place was bare rock, and 170 crags of 3,600 triangles
+stood on it in two far regions out of sight. That was wrong on Earth's terms, not only dear: the floor had been surf and reef through every
+lowstand since, so the bare floor is now only below the deepest shore since the slide (slot 18), and the crags went with it.
+
+**Unseen, ask in this order:**
+1. m168's newest scar (0.20 Ma, its north-west): `tp(-33350,-34100)` (−172 m) is the drowned bay at its foot; face west (toward
+   −33700, −33930) and its wall rises some 330 m out of the water. Its chute below, `tp(-30663,-40986)` (−562 m), is fresh rubble: the
+   crags as a jumble of big blocks. Whether the wall reads as a landslide's, and whether the jumble is too much.
+2. A fan's block: `tp(17439,38253)` (−834 m) is the top of a 200 m block on the 0.47 Ma slide's fan, 24 km beyond its toe (−1,153 m there on
+   main). Whether the fan's hummocks and blocks read at all in the dark at that depth.
+3. The rate (TETHYS.md Open 3): scars on two of seed 32's four islands, m168's seven in 4 Myr. Too few, too many?

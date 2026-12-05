@@ -589,7 +589,8 @@ of km long on the floor, Hawaii's Nu'uanu, the Canaries' El Golfo). On the −1,
   of the ridges' and the fans'. Measure: the share between −150 and −800 (§10.4), sample()'s cost, ours' square, the bound check.
 
 **Decided (the person, 14 Nov 2026): "go with 1, drop landslides and build the insular slope".** The landslides stay on their branch
-(claude/tethys-landslides), not merged. **Built v11.141:** the land islands' insular slope (a bench at the shelf's edge, a gentle slope to the
+(claude/tethys-landslides), not merged. *(Built otherwise at v11.283, TETHYS.md the collapses: the scar lowering only in islandH, which
+needs no bound; the fan stamped into the floor's 1 km grid at load, which sample() already reads — none of this design's per-point cost.)* **Built v11.141:** the land islands' insular slope (a bench at the shelf's edge, a gentle slope to the
 drowned reefs at −400, a bench, a slope on to ~−560, before the flank; none on an active shield, whose benches come with its sinking — and so
 ours' square stays the same to the bit, the awesome shield's flank not pushed out toward it) and the reef records' apron (a few degrees, ~220 m,
 below their wall, before their talus). The islands' surroundings between −150 and −800 m: 4% → 6% (Earth's plume archipelagos 10–35%); sample()

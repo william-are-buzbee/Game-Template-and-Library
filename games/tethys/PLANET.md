@@ -125,7 +125,9 @@ tidal cylinder — gone until generators put them wherever their causes hold. Re
   blocks nearest the scarp, thickening the slope by 20 m where it piled, thinning to nothing at the apron; a few blocks
   stand out of the water near the scarp. The fan is fresh basalt (rust mats, iron domes) and rubble (crags, tors, the
   boulder field) with the slide's coherent blocks lying in it — flat sheets of the old flank that came down whole (Earth's
-  toreva blocks; the slabs, v10.4). This is the rockfall, with a reason and a shape.
+  toreva blocks; the slabs, v10.4). This is the rockfall, with a reason and a shape. *(Ours' alone, to v11.279. Since v11.283 a generator's on
+  every island tall enough, as Earth's: amphitheatres between the rift arms, partly refilled, worn with the island, their debris over the floor
+  — TETHYS.md, the collapses.)*
 - **The dikes.** The oldest flank (centre 0.35 rad) faces the waves and was wave-cut deepest in the lowstands; its radial
   dike swarm stands exhumed as sharp ridges every 2π/22 between the terraces, 8–34 m high: bare rock, talus, the odd heap of
   blocks, strata on the steep flanks — the ridges themselves are the feature. Not young: no rust. (v10–10.1 had spires and

@@ -54,7 +54,8 @@ member's state falls out) → **each member a record** (`rgRecord`: its profile,
 | ours and the giant | **un-pinned** (v11.280): no longer records. The model's own members stand where they stood, born and built by the same rules and the November passes as every member: m168, a 2,863 m composite whose land reaches the origin, where ours stood, and m171, 1.5 km of land 28 km south-west of the origin. What stays of them is the province's frame, not islands: the plume track still passes under their two places at set ages (region.js `RG_ANCHOR`), and the plateau's top is the level solved for ours to v11.279 (`REGION_K.top`). One hand edit stays, seed 32's m122 struck (Open) |
 | **the terraces** | **cut** (v11.281): each high island's from its own history, the sea on Tethys's curve over the rock its base carried (its own sinking, the swell, its neighbours' moat or arch), worked by the surf; benches where that shoreline stood longest, ramps with soft risers, sharper to windward and smeared in the lee (region.js `rgBench`). To v11.280 stamped: eight 12 m steps from −60 to −156, the same everywhere. Still stamped: the reefs' one bench at −122. Not cut: above today's sea, on active shields (Open) |
 | **the sea level** | **Tethys's own** (v11.281, below): an ice volume that grows slowly and melts at once, driven by Earth's orbital rhythms with each world's own phases (region.js `rgSeaSet`); since 1 Ma cycles of ~100 kyr, lowstands −120 to −150, highstands within 10 m of today, today early in an interglacial. Before 2.9 Ma still v11.280's sawtooth (Open). To v11.280 Earth's sawtooth with a straight fall, which never pauses, so cut no terrace |
-| the one-offs | **gone** (v11.280), with ours' tidal cylinder (below) |
+| **the collapses** | **generated** (v11.283, below): every island that stood more than 2.5 km over its base fails while it is tall and growing, on a flank between its rift arms; the scar an amphitheatre with a headwall, a chute down the flank, the debris spread over the floor; later lava fills the scars, so an active shield shows its last few and an old island its last ones worn down with it (region.js `rgColl`, `rgFan`; world.js `islandH`). Seed 32: m168 seven (three scars, headwalls to 1.1 km), m109 seven (two worn scars). Not built: slumps, turbidites, collapses on seamounts and reefs, the fans' own ground (Open) |
+| the one-offs | **gone** (v11.280), with ours' tidal cylinder (below); the collapse back as a generator (v11.283) |
 | the fields | derived from the ground, the wind, the current and the tide |
 | life | derived by envelope; species authored (the radiation) |
 
@@ -91,6 +92,14 @@ member's state falls out) → **each member a record** (`rgRecord`: its profile,
    100 kyr that fall slowly and rise fast, today at a high, seeded per world, terraces cut where the sea stood longest: *"Yes go right ahead with
    the curve using those defaults."* Built at v11.281 (below). The moon's part was not derived: built with Earth's periods (Open).
 
+## Decided 5 Dec 2026 (the person)
+
+1. **The collapse generator, next** (built v11.283, below): *"I think the generation is going well and we simply just continue. … let's get
+   started on your suggestion for the collapse generator next."* What the person liked on v11.281's map, to keep: the coasts' variety (smooth
+   stretches and cliffs on the water), the small island near where ours stood (m171), and the long sloping terraces down: *"seeing more
+   smooth, uneven transitions felt right."* The map as a whole read believable; the tells left were the smooth oval high islands (no
+   collapses: this), the platform's 3 km grid seams and the −1,000 m contour maze south of m168.
+
 ## The one-offs (gone, v11.280)
 
 | one-off | in the code | what lives only there | how it can come back |
@@ -98,7 +107,7 @@ member's state falls out) → **each member a record** (`rgRecord`: its profile,
 | the vent fissure and its chimney | world.js `VENT`, `LM.chimney`; chunks.js, far.js, audio.js, worldmap.js | the plume, the mat, the chimneys, the limpet; the basker (the picker and the ortho keep their other homes) | vents wherever the model has live volcanism: the waxing shield's rifts, a member's rejuvenated stage (DEEP §7) |
 | the seeps | `SEEP` | the cinder | the same generator, diffuse |
 | the tuff cone ("the island") | `ISLE`, `CONE`, `coneK` | its tuff colour, its crater pond | flank cones along any member's rift zones, by its stage |
-| the flank collapse: the scarp and the fan | `COLL` | the slide's slabs and heaps are mostly here | collapses by a rule on every member (most big ocean islands carry several). The model's plan dropped landslides on 14 Nov 2026 (analysis_archipelago §11), so with ours' gone the world has none: the person's (Open) |
+| the flank collapse: the scarp and the fan | `COLL` | the slide's slabs and heaps are mostly here | collapses by a rule on every member (most big ocean islands carry several). **Back as a generator at v11.283** (below): on every island tall enough, its scars and its fans where they fall (the landslides of 14 Nov 2026, dropped for their cost, rebuilt cheaply) |
 | the dike swarm | `DIKE`: 22 ridges, evenly spaced, on ours' windward flank | | dikes along every member's rift zones, exposed where the waves have cut deepest |
 | ours' rift arms and rim | `RIFT_A`, `RIM_R` | | the model gives its members both by rule; un-pinning hands ours the model's |
 | ours' tidal cylinder | world.js `tidalAt` (`TIDE_R`) | the tidal front's ring at the break, broken at the two stagnation points (PLANKTON §4) | the flow's pass: the stream bent round every island by rule. Until then it is the open ocean's everywhere, 0.5 m/s at springs, and the front a depth contour, about 16 m, whole round every island |
@@ -114,7 +123,8 @@ What the un-pinning must keep. Each item is a cause a generator must produce, on
   of a 3 Ma shield at the sea with a living reef (the model's "rim and lagoon" state). No longer where the player starts (4 Dec 2026, above).
 - **The fed flank's forest:** the weed and the filter-feeders where the current strikes and wells up. Already derived.
 - **Ledges to swim down:** the terraces, irregular from now on (below). The one place the look is meant to change.
-- **A headwall and a field of fallen blocks:** the collapse, if collapses are generated.
+- **A headwall and a field of fallen blocks:** the collapses (generated since v11.283): on seed 32, m168's three headwalls (the youngest 1.1 km)
+  and the rubble and crags in their chutes.
 - **Bare ridges on the windward flank:** the dikes, if dikes are generated.
 - **A warm place in the cold:** the vents, when they are generated.
 - **The deep beyond the flank** going down to the floor, and **the giant on the horizon** from the surface.
@@ -146,6 +156,33 @@ between, two tables per island (windward and lee) blended by exposure in `island
 −101, −75, −65), and its band lies mostly inside its barrier reef's lagoon, whose floor fills it to −52, as on main: the change shows in a few
 patches. Other seeds' high islands without a barrier show it whole (seed 7: m98, m137, m65; seed 1234: m129, m141, m105, m67).
 
+## The collapses (built v11.283)
+
+Earth's rule: an ocean island's flank fails in giant slides while the shield is tall and growing — its rift zones' dikes push the flanks
+between them out until a sector goes (Tenerife's Icod, Orotava and Güímar in the last Myr, El Hierro's El Golfo, La Palma's Cumbre Nueva,
+Hawaii's Nu'uanu): an amphitheatre 10–20 km across with a headwall up to ~1 km, a chute down the submarine flank, a debris avalanche over the
+floor for tens of km with hummocks and blocks. The lava that comes after fills the scars (Teide stands in Icod's), erosion wears an old
+island's down with it, and the debris stays on the floor whatever covers its scar.
+
+**As built** (region.js `RG_COLL`, `rgColl`, `rgFan`; world.js `islandH`; every number a member's own draws by its id). *When:* while the
+cone stands more than 2.5 km over its base, until 0.8 Myr after its shield, at 1.5 a Myr per km of height over that (the count thinned by the
+height then, so most come late). *Where:* on a flank between two of its rift arms, the one its neighbours do not buttress likelier, jittered
+by a fifth of the gap. *What:* the headwall's top 0.15–0.4 of the land's radius from the centre, the scar 0.5–0.9 of it across and widening
+down the flank to its toe on the floor; its depth 0.35–0.55 of the land's height at the head, a third of that at the coast (60–300 m), none
+at the toe; walls at 45° when fresh, 24° after 2.5 Myr; refilled by 2.5 times the height the shield grew after it. *Kept* as a scar (`R.coll`,
+at most three, newest first) where 60 m or more is left and no later one cut it away; in `islandH` the ground is lowered only (the bounds
+hold), the walls' line wandering ~1.4 km, its floor's hummocks under the sea; below the deepest its shore has stood since, its floor rubble
+and fresh rock for the fields (`cw`, `young`: the crags, `crag2` and the boulders' ground again); above that the surf, the reef and the sand
+have had it, and it is the land's, soil within 0.15 Myr. *The fans* (`R.cfan`, every collapse's): the scar's volume at the island's size then, bulked by 1.2,
+run out 20 km × (V/10 km³)^0.4 (8–80) and spread 3.5 times as wide by their end, thickest at the toe, hummocky, 2–5 blocks 1.2–3 km across
+and up to 300 m tall, stamped into the floor's 1 km grid once every record stands, so `sample()` pays nothing for them (the dropped
+landslides' fans were islandH's: `sample()` 40–74% slower).
+
+Seed 32: **m168** (the 2,863 m shield, 5.2 Ma, still growing) seven collapses in 4 Myr, three left as scars — at 0.20 Ma (a 1.1 km headwall,
+its floor reaching the sea as a bay), 0.47 and 0.57 Ma (refilled to before their coasts) — its fans 70–280 km³ each; **m109** (14 Ma, worn
+to 471 m) seven, two left as worn scars 140–190 m deep; m171 and m165 too small. Seed 1234's m129 three (one drowned into its lagoon, as
+Kāne'ohe Bay lies in Nu'uanu's), seed 2026's m136 two meeting at its summit like El Hierro's.
+
 ## Stale statements this page settles
 
 Fixed with this page (v11.279): CLAUDE.md's rule (28% oxygen, "a young shield volcano"); PLANET's head, its Atmosphere and Moon bullets, its
@@ -163,3 +200,8 @@ lee's fires, the rust, the cheap reaction); the moon as built.
 2. **The struck m122** (region.js `REGION_K.strike`; the person, 26 Nov 2026: *"there shouldn't really be two sunken islands in one spot … pick
    one and kill it"*): the one hand edit of the province left. Keep it, or let seed 32's 799 m island be born beside m109 and judge the pair as
    the model makes it?
+3. **The collapses** (v11.283, above): what is left. *The rate:* m168 seven in 4 Myr and three showing; Earth's big Canaries take one every
+   300–500 kyr each, the Hawaiian giants fewer and bigger. Too few, too many? *Not built:* slumps (the slow deep failures that bench a
+   flank, Hawaii's Hilina), the turbidites a slide sheds far over the floor, collapses on seamounts and on the reefs' margins (the bites
+   stand for those), and the fans' own ground — they are relief on the floor, read as its ooze, not rubble; hummocks finer than the floor's
+   1 km grid. An old scar keeps the valleys it was cut across, lowered with it, rather than its own.

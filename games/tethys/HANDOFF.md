@@ -4,6 +4,16 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.283 (5 Dec 2026): the flank collapses, generated** (TETHYS.md, Decided 5 Dec; region.js `rgColl`, `rgFan`; world.js `islandH`,
+`sample()`; test/region.js). Earth's rule, every draw by the member's own id: a shield fails while tall and growing, from when its cone stood
+2.5 km over its base until 0.8 Myr after its shield, on a flank between two rift arms, likelier where no neighbour buttresses it. The scar is
+the ground lowered only (headwall, walls, a floor to the toe), refilled by later lava and worn with the island, three at most kept; its floor
+bare rubble below the deepest its shore has stood since, the land's above (soil, sand or reef within 0.15 Myr). Every collapse's fan, scar or
+none, is stamped into the floor's 1 km grid at load, so `sample()` reads it where it read the floor. Seed 32: m168 seven since 4.2 Ma, three
+scars (0.20 Ma's 1.1 km headwall a drowned bay); m109 two, worn; 2,850 km³ of fans. The abyssal's test place searches to 30 km; the tidewood
+stand keeps its place (17 trees → 13). The load, `sample()` and the GPU's counts unchanged within noise. **Ask:** m168's 0.20 Ma scar from
+its drowned bay, tp(-33350,-34100), and its chute's rubble, tp(-30663,-40986); a fan's block, tp(17439,38253); the rate (TETHYS.md Open 3).
+
 **v11.282 (5 Dec 2026): the sound's last two draws on streams of their own** (audio.js `AU_SRC_R`, `AU_THUMP_R`; test/sound.json). Where a
 bed's loop starts in its buffer and where a one-shot's noise starts came from `Math.random`, after the boot's draws, so any change to what the boot
 loads moved every shot and bed in test/sound.json (v11.280's stage did). Each is a seeded stream now; a change to the world moves no shot, buffer
@@ -30,11 +40,6 @@ the world: the November passes skip them), nothing placed by hand (the vents, th
 bring them back everywhere), Tethys's own sea-level curve with the terraces cut from it, the east kept. Answered 4 Dec: the explorer's list as
 drafted, the vent species may vanish meanwhile, the start any shallows at random, the plateau the near-ridge plume (not built). Collapses come
 back as a generator (answered 4 Dec, v11.280). **Ask:** the curve.
-
-**v11.278 (3 Dec 2026; made 2 Dec as a v11.269): the hover holds its station in a current** (creatures_ai.js `seek`'s `fight`, `restStep`; test/clock.js; BEHAVIOUR §2). A
-resting hoverer fought the current at the same 0.1 of its speed it drifts at, so a needle in a 0.7 m/s current slid off its spot all its rest; now it
-works up to its cruise against the current. test/clock.js's three checks that passed or failed by the bodies' builds now test the behaviour (`SEED=n`:
-31–100 pass). **Ask:** whether a resting needle or arrow in a current holds its place.
 
 ## Open
 
