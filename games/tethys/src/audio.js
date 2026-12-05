@@ -19,6 +19,11 @@ function auP(p,v,tau){if(p&&isFinite(v))p.setTargetAtTime(v,actx.currentTime,tau
 // (its decay 10 → 5, its loudness a decibel) with no sound changed. The same recipes; their noise no longer depends on what loaded first
 const AU_RN={n:0};
 function auRng(tag){AU_RN.n++;return mulberry((hashStr(tag)^Math.imul(AU_RN.n,0x9e3779b9))>>>0);}
+// The two draws a sound takes as it starts (v11.282): where a loop starts in its buffer (auSrc) and where a one-shot's noise starts (thump), each on
+// a stream of its own, made once and seeded by its name alone (not auRng's count, so the buffers stay as they were). On Math.random they came after
+// the boot's draws, which depend on the world round the menu: v11.280's stage moved 34 of test/sound.js's 35 shots and beds with no sound changed.
+// Now a take depends only on the sound calls before it
+const AU_SRC_R=mulberry(hashStr('au:src')),AU_THUMP_R=mulberry(hashStr('au:thump'));
 function auNoise(sec,kind){ // one looped buffer per kind: white, brown (the old bed's recipe), crackle (sparse spikes with a two-cycle ring; kind is the rate a second)
   const sr=actx.sampleRate,n=Math.floor(sec*sr),b=actx.createBuffer(1,n,sr),d=b.getChannelData(0),R=auRng('noise:'+kind);
   if(kind==='white'){for(let i=0;i<n;i++)d[i]=R()*2-1;}
@@ -33,7 +38,7 @@ function auIR(sec,tau,c0,c1,pre){ // an impulse response: stereo noise decaying 
     for(let i=p0;i<n;i++){const tt=(i-p0)/sr,a=Math.exp(-TAU*lerp(c0,c1,tt/sec)/sr);y=a*y+(1-a)*(R()*2-1);d[i]=y*Math.exp(-tt/tau);e+=d[i]*d[i];}
     const g=1/Math.sqrt(e||1);for(let i=0;i<n;i++)d[i]*=g;}
   return b;}
-function auSrc(buf){const s=actx.createBufferSource();s.buffer=buf;s.loop=true;s.start(0,Math.random()*Math.max(0,buf.duration-0.5));return s;} // a loop started somewhere in the buffer: two voices from one buffer don't march in step
+function auSrc(buf){const s=actx.createBufferSource();s.buffer=buf;s.loop=true;s.start(0,AU_SRC_R()*Math.max(0,buf.duration-0.5));return s;} // a loop started somewhere in the buffer: two voices from one buffer don't march in step
 function auFilt(type,f,q){const b=actx.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q||0.7;return b;}
 function auGain(v){const g=actx.createGain();g.gain.value=v||0;return g;}
 // A source chain that lives for the session: a loop → its filter → out. A self chain goes straight to the dry bus (unpanned: it is at the ear);
@@ -228,7 +233,7 @@ function thump(vol,f0,f1,pos,nf,nd){
   if(!isFinite(vol*dg)||!isFinite(at))return;
   if(f0>0){const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.setValueAtTime(f0,at);o.frequency.exponentialRampToValueAtTime(Math.max(1,f1),at+0.3);g.gain.setValueAtTime(vol*dg,at);g.gain.exponentialRampToValueAtTime(0.001,at+0.4);o.connect(g);g.connect(dest);o.start(at);o.stop(at+0.45);}
   if(nf){const s=actx.createBufferSource(),b=auFilt('bandpass',nf*1000,1.2),g=actx.createGain(),len=nd||0.08;s.buffer=AU.whiteBuf;s.connect(b);b.connect(g);g.connect(dest);
-    g.gain.setValueAtTime(0.0001,at);g.gain.exponentialRampToValueAtTime(vol*dg*0.9,at+0.008);g.gain.exponentialRampToValueAtTime(0.0005,at+len);s.start(at,Math.random()*1.5);s.stop(at+len+0.02);}
+    g.gain.setValueAtTime(0.0001,at);g.gain.exponentialRampToValueAtTime(vol*dg*0.9,at+0.008);g.gain.exponentialRampToValueAtTime(0.0005,at+len);s.start(at,AU_THUMP_R()*1.5);s.stop(at+len+0.02);}
 }
 function toggleMute(){muted=!muted;if(master)master.gain.value=muted?0:AU_K.vol*(Q.vol||1);}
 // The tuner (main.js, while the readout is open): g-h the master, j-k the beds, v-b the water's lowpass; backspace resets with the fog's. Paste the line back and the numbers get baked in here.

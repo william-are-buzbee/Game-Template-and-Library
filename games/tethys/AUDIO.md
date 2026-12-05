@@ -194,7 +194,7 @@ The plan, each phase its own pull requests:
 
 ## The ear's instruments (v11.249)
 
-- **`node test/sound.js`** renders every sound in headless Chromium through the bench (`src/bench.js`), offline and with `Math.random` seeded:
+- **`node test/sound.js`** renders every sound in headless Chromium through the bench (`src/bench.js`), offline and with `Math.random` seeded (the sound's own draws — its buffers, a loop's start, a one-shot's noise — are on streams of their own, audio.js `auRng`, `AU_SRC_R`, `AU_THUMP_R`, so a change to the world moves none of the one-shots, the material or the beds; v11.282):
   the thirteen one-shots, the material (four noise buffers, two impulse responses), every bed alone (22: the pressure's two sines joined
   them), and **the whole mix at eight places** — the bench places (test/benchpage.js `PLACES`) and the vent — the whole graph (`auGraph`) built
   into an OfflineAudioContext with the game's own tick (`auTick`) run against it at 20 Hz while the world steps between. One-shots, material and
