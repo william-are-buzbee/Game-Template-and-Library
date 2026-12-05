@@ -204,6 +204,9 @@ The plan, each phase its own pull requests:
   loudest 3 s, peak, crest, centroid, roll-off, five band shares, attack, decay, steadiness, clipping. **`test/sound.json`** holds them;
   `--check` (in `npm run smoke`, so CI) fails when one moves past its tolerance, `--update` writes it — a change that moves a sound says so in
   its diff, as test/gpu.json does for the GPU.
+- **What a take depends on** (v11.282): its recipe, and nothing the load drew. The sound draws nothing from `Math.random`: the noise buffers
+  and impulse responses from `auRng` (v11.269), where a loop starts in its buffer and where a thump's noise starts from `auStream` (v11.282).
+  A change to the world no longer moves a one-shot, the material or a bed; a mix stands in its world, and moves with it on purpose.
 - **`listen.html`** (on the site beside the game; its mp3s and `listen/index.json` made at publish by `test/sound.js --dist`, pages.yml): every
   mix, one-shot and bed to play, and on a preview every sound that differs from main's played **blind** — A and B in step, switched at the same
   instant, the louder brought down to the quieter unless asked (louder reads as better) — a verdict revealing which was which. "Copy for the

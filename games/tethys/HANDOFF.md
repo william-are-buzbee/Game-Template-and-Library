@@ -4,6 +4,12 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.282 (5 Dec 2026): the sound's own streams** (audio.js `auStream`, `AU_OFS`; test/sound.json). Where a bed's loop starts and where a
+thump's noise starts drew from the page's `Math.random`, so a change to the world moved every one-shot and bed in test/sound.json; now each has a
+stream of its own and audio.js draws nothing from `Math.random`. sound.json re-recorded once more (every loudness within 0.3 LU): a world change
+should move only the mixes from here. A single stray draw at the boot's end is absorbed by the snow's refresh (the Kruskal count), so a test of
+this wants two or more. **Ask:** the preview's `listen.html`, blind — the beds and shots should sound as main's.
+
 **v11.281 (4 Dec 2026): the sea's own curve, the terraces cut from it** (TETHYS.md step 4; region.js `rgSeaSet`, `rgBench`; world.js
 `islandH`; test/region.js, test/places.js). The sea is an ice volume on Earth's orbital rhythms with each world's own phases (Earth's defaults,
 the person's word): ~100 kyr cycles since 1 Ma, lowstands −110 to −150, today 7 kyr into an interglacial; before 2.9 Ma still the sawtooth.
@@ -30,12 +36,6 @@ back as a generator (answered 4 Dec, v11.280). **Ask:** the curve.
 resting hoverer fought the current at the same 0.1 of its speed it drifts at, so a needle in a 0.7 m/s current slid off its spot all its rest; now it
 works up to its cruise against the current. test/clock.js's three checks that passed or failed by the bodies' builds now test the behaviour (`SEED=n`:
 31–100 pass). **Ask:** whether a resting needle or arrow in a current holds its place.
-
-**v11.277 (3 Dec 2026): the rock work scrapped, the blend and the volume parked** (`parked/`, its README; `archive/ROCK.md`). The island is no
-longer fixed (its generation is being rebuilt in another chat), so v11.271–v11.276's terraces, plates and wall, and v11.270's diorama, are out:
-the game is as it was at v11.269 but for the shader warm-up's fix (main.js `warmCast`). The person kept the contact blend and the volume as code, not in
-the game: `parked/blend.js`, `parked/volume.js`, unloaded and unchecked, each with how it was wired and what it cost. **Ask:** nothing; the rock's
-next work starts from the new world generation.
 
 ## Open
 
