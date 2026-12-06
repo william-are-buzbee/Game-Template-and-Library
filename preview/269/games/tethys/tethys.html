@@ -226,7 +226,7 @@ body.creator #title{opacity:0!important}
 <div id="fade" class="layer"></div>
 <canvas id="spark" class="layer"></canvas>
 <div id="stats"></div>
-<script>window.TETHYS_BUILD={v:"v11.285",wh:"4ae39acb9e7dcf08"};</script>
+<script>window.TETHYS_BUILD={v:"v11.285",wh:"d14a680a94f133d6"};</script>
 <script>
 // loader.js — the page's loader, in tethys.html only, outside the game's bundle and before it: three.js and the world cache fetched side by side, then the
 // game. Since v11.215 (three.js-ready) three.js is loaded as a module — every release after r160 is only that — with import(); its exports are copied onto
@@ -15370,7 +15370,7 @@ function dropRegion(reg){scene.remove(reg.group);reg.geo.dispose();for(let dj=0;
 // for it). Now a region draws each kit with a light copy (flora.js ROCK_LITE: the same lumps a facet level coarser, a quarter of the triangles)
 // past BIG_LOD of the camera and the whole one within it: two instanced meshes, each instance in one, packed from the region's own list (mats,
 // cols) when the region comes into sight, when the camera has moved BIG_LOD_STEP since the last pack, or when the region's square passes wholly
-// beyond BIG_LOD + BIG_LOD_STEP (then the copy alone, packed once). Only what is packed is uploaded (updateRange).
+// beyond BIG_LOD + BIG_LOD_STEP (then the copy alone, packed once). Only what is packed is uploaded (chunks.js `poolUp`).
 const BIG_LOD=150,BIG_LOD_STEP=20; // m
 function farLod(reg){
   const c=camera.position,h=FR*CELL/2,dx=Math.max(Math.abs(c.x-reg.cx)-h,0),dz=Math.max(Math.abs(c.z-reg.cz)-h,0),R=BIG_LOD+BIG_LOD_STEP,all=dx*dx+dz*dz>R*R?1:0,p=reg.lodP;
@@ -15381,8 +15381,8 @@ function farLod(reg){
       if(x*x+y*y+z*z<D2){A.array.set(L.mats.subarray(i*16,i*16+16),a*16);Ac.array.set(L.cols.subarray(i*3,i*3+3),a*3);a++;}
       else{B.array.set(L.mats.subarray(i*16,i*16+16),b*16);Bc.array.set(L.cols.subarray(i*3,i*3+3),b*3);b++;}}
     L.im.count=a;L.im.visible=a>0;L.il.count=b;L.il.visible=b>0;
-    if(a){A.updateRange.offset=0;A.updateRange.count=a*16;A.needsUpdate=true;Ac.updateRange.offset=0;Ac.updateRange.count=a*3;Ac.needsUpdate=true;}
-    if(b){B.updateRange.offset=0;B.updateRange.count=b*16;B.needsUpdate=true;Bc.updateRange.offset=0;Bc.updateRange.count=b*3;Bc.needsUpdate=true;}}
+    if(a){poolUp(A,0,a,16);poolUp(Ac,0,a,3);} /* chunks.js poolUp: r128's updateRange or a later three's updateRanges (three.js-ready; v11.285 wrote r128's alone, and r187 threw) */
+    if(b){poolUp(B,0,b,16);poolUp(Bc,0,b,3);}}
 }
 // after cullChunks, which sets the frustum
 function cullFar(){
