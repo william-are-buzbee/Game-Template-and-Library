@@ -49,12 +49,14 @@ async function open(pw,root,opt){opt=opt||{};const server=await serve(root,opt.i
 // south), and whether the camera is above the water; hold: the body kept at y through the bench's frames (test/gpu.js, test/fill.js), for a camera that would
 // otherwise ride the body down to the waterline
 // v11.280: the places on ours and the giant (the forest at (330, 0), ours' shore, the giant's coast and wood) went with them; the same kinds found in
-// the generated world (test/places.js). The atoll's and the open water's are as they were (the east and the deep held to the metre)
+// the generated world (test/places.js). The atoll's is as it was (the east held to the metre); the open water's moved at v11.284: two old slides'
+// fans (m168's at 1.7 and 2.5 Ma) raised the floor at (20000, 40000) from −1,077 to −750 m, into the far layer's 900 m reach of its rocks and cards,
+// so the place was no longer the water column alone (+34% draws); 50 km east of m168 the floor is −1,281 on v11.283 and −1,287 on v11.284
 const PL=require('./places.js');
 const PLACES={
   forest:{x:PL.weed[0],y:-18,z:PL.weed[1],yaw:0,above:false,what:'a stalk forest 9 km north of the stage, 10 m over its floor: the heaviest place for creatures and flora (ours\' shelf forest at (330, 0) to v11.279)'},
   atoll:{x:109800,y:-10,z:4000,yaw:Math.PI/2,above:false,what:'the atoll 110 km east, 10 m down on its slope, facing its rim: a dense kelp stand, the most triangles under water'},
-  open:{x:20000,y:-30,z:40000,yaw:0,above:false,what:'open water over the deep floor: the water column, the snow and the fog alone'},
+  open:{x:32000,y:-30,z:-8000,yaw:0,above:false,what:'open water over the deep floor, 50 km east of m168 and no fan under it: the water column, the snow and the fog alone ((20000, 40000) to v11.283)'},
   coast:{x:PL.stage[0],y:0.6,z:PL.stage[1],yaw:0.96,above:true,what:'m168\'s coast from the sea\'s surface at the stage, facing the shore 180 m off and the island\'s 2.9 km behind it: the horizon pass, the sky, the clouds, the land (the giant\'s to v11.279)'},
   wood:{x:PL.wood[0],y:109.5,z:PL.wood[1],yaw:0,above:true,what:'inside m168\'s coast wood above the stage, 3 m over the ground (the giant\'s windward forest to v11.279)'},
   shore:{x:1719,y:0.6,z:2449,yaw:0.61,above:true,hold:true,what:'a gentle shore 1 km from the stage, from the water\'s surface 1.5 m deep at low water, facing the beach (ours\' north shore to v11.279); the body held at 0.6'},

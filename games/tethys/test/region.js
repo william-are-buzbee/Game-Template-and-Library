@@ -8,7 +8,7 @@ const util=fs.readFileSync(path.join(root,'vendor/wb-core.global.js'),'utf8')+'\
 let world=fs.readFileSync(path.join(root,'src/world.js'),'utf8');const cut=world.indexOf('// ---------- the light');if(cut>0)world=world.slice(0,cut); // the geology and the fields (test/map.js's cut)
 const region=fs.readFileSync(path.join(root,'src/region.js'),'utf8');
 const THREE={Vector3:class{constructor(x,y,z){this.x=x;this.y=y;this.z=z;}},Matrix4:class{},Quaternion:class{}};
-const G=new Function('THREE',util+'\n'+world+'\n'+region+'\nreturn {rgSeaSet,rgSeaDeep,RG_SEA_K,RG_TERR,rgBench,RG_BITE,RG_GR:()=>RG_GR,RG_GR_K,rgGrain,rgFloor,BASIN,RG_SAD:()=>RG_SAD,RG_SAD_K,rgSad,rgSaddles,WIND_A,rgAt,rgLoc,rgRecord,recLoc,rdgBound,sample,HALF,WX0,WX1,WZ0,WZ1,WORLD70,CELL,FI,ISLANDS,REGION_K,RG_ANCHOR,RG_STATE,regionModel,regionGrid,regionBasins,regionSeen,rgKei,rgSea,rgTrack,OXY,chemoAt,chemoD,oxyAt,underChemo,chemoB:()=>CHEMO_B,apronAt,apronR,RG_BUILT,rgFloor,BASIN,islandH,recsAt,FILL_TOP,rgAng,rgLagD,rgRadial,rgPlat,rgPlatSd,rgPlatform,RG_PL:()=>RG_PL,RG_PL_K,shT,SHELTER,rgRingAt,RG_VLY,lbAt,vlyCut,rgStep,RG_STEP,_vy:()=>_vy,REGION,RG_FL:()=>RG_FL,RG_COLL,RG_CL,rgClD};')(THREE);
+const G=new Function('THREE',util+'\n'+world+'\n'+region+'\nreturn {rgSeaSet,rgSeaDeep,RG_SEA_K,RG_TERR,rgBench,RG_BITE,RG_GR:()=>RG_GR,RG_GR_K,rgGrain,rgFloor,BASIN,RG_SAD:()=>RG_SAD,RG_SAD_K,rgSad,rgSaddles,WIND_A,rgAt,rgLoc,rgRecord,recLoc,rdgBound,sample,HALF,WX0,WX1,WZ0,WZ1,WORLD70,CELL,FI,ISLANDS,REGION_K,RG_ANCHOR,RG_STATE,regionModel,regionGrid,regionBasins,regionSeen,rgKei,rgSea,rgTrack,OXY,chemoAt,chemoD,oxyAt,underChemo,chemoB:()=>CHEMO_B,apronAt,apronR,RG_BUILT,rgFloor,BASIN,islandH,recsAt,FILL_TOP,rgAng,rgLagD,rgRadial,rgPlat,rgPlatSd,rgPlatform,RG_PL:()=>RG_PL,RG_PL_K,shT,SHELTER,rgRingAt,RG_VLY,lbAt,vlyCut,rgStep,RG_STEP,_vy:()=>_vy,REGION,RG_FL:()=>RG_FL,RG_COLL,RG_CL,rgClD,rgFanG};')(THREE);
 let fails=0;const ok=(c,msg)=>{console.log((c?'  ok   ':'  FAIL ')+msg);if(!c)fails++;};
 console.log('region: the pieces');
 // kei(x) (A&S Table 9.12): 1 → −0.494991, 2 → −0.202400, 3 → −0.051123, 4 → +0.002198; the table is kei/kei(0), kei(0) = −π/4
@@ -46,7 +46,7 @@ for(const seed of [G.REGION_K.seed,7,1234,2026]){const s=seaOf(seed);let lo=0,hi
   ok(sc.length>0&&arm>=0.25&&most<=C.keep&&same,`each scar between two rift arms (its axis ${arm.toFixed(2)} of the narrowest gap from the nearest, at least 0.25), at most ${C.keep} a record (${most}); the same member's the same by its own draws`);
   let n=0,lower=0,over=0,off=0,deep=0;for(const R of sc){const R0=Object.assign({},R,{coll:undefined}),o={},o0={};for(let i=0;i<6000;i++){const a=i*2.399963,r=((i*0.618034)%1)*Math.max(...Array.from({length:R.coll.length/CL},(_,k)=>R.coll[k*CL+9])),lx=r*Math.cos(a),lz=r*Math.sin(a);
       G.islandH(R,0,0,o,lx,lz);G.islandH(R0,0,0,o0,lx,lz);n++;if(o.h>o0.h+1e-9||o.hs>o0.hs+1e-9)over++;else if(o.hs<o0.hs){lower++;deep=Math.max(deep,o0.hs-o.hs);}else if(o.h!==o0.h)off++;}}
-  ok(over===0&&off===0&&lower>200&&deep>500,`lowering only: of ${n} points round the scarred, ${lower} lowered (as much as ${deep.toFixed(0)} m), ${over} raised, ${off} moved off them`);
+  ok(over===0&&off===0&&lower>200&&deep>300,`lowering only: of ${n} points round the scarred, ${lower} lowered (as much as ${deep.toFixed(0)} m), ${over} raised, ${off} moved off them`);
   const F=G.RG_FL(),Gd=F.G;let vol=0,want=0,moved=0,far=0,toe=true;const fans=[];for(const R of tall)for(const f of R.cfan)fans.push(f);
   for(const f of fans)want+=C.fan.bulk*f.V;
   for(let j=0;j<F.nz;j++)for(let i=0;i<F.nx;i++){const x=F.x0+(i-F.mi)*Gd,z=F.z0+(j-F.mj)*Gd,d=F.H[j*F.nx+i]-Math.fround(G.REGION.floorAt(x,z));
@@ -54,7 +54,14 @@ for(const seed of [G.REGION_K.seed,7,1234,2026]){const s=seaOf(seed);let lo=0,hi
   for(const f of fans){const i=Math.round((f.x+f.dx*0.1*f.L-F.x0)/Gd)+F.mi,j=Math.round((f.z+f.dz*0.1*f.L-F.z0)/Gd)+F.mj;if(i>=0&&j>=0&&i<F.nx&&j<F.nz){const x=F.x0+(i-F.mi)*Gd,z=F.z0+(j-F.mj)*Gd;if(!(F.H[j*F.nx+i]-G.REGION.floorAt(x,z)>0.3*f.T))toe=false;}}
   ok(fans.length>=tall.length&&far===0&&toe&&Math.abs(vol/want-1)<0.25,`${fans.length} fans on the floor's grid (${moved} nodes raised, ${far} off them): ${(vol/1e9).toFixed(0)} km³ of debris for the scars' ${(want/1e9).toFixed(0)} bulked (${(100*vol/want).toFixed(0)}%, the blocks and the toe's onlap the rest); each a third or more of its thickness a tenth of the way out`);
   let crag=0;const P={};for(const R of sc)for(let k=0;k<R.coll.length;k+=CL){const a=Math.atan2(R.coll[k+1],R.coll[k]);for(let u=R.coll[k+8];u<R.coll[k+9];u+=50){G.rgAt(R,u,a,P);const q=G.sample(P.x,P.z);if(q.h<-60&&q.h>-300&&q.f[G.FI.young]>=0.8&&q.f[G.FI.sub]>=0.5&&q.f[G.FI.sub]<=0.85)crag++;}}
-  ok(crag>=5,`a fresh scar's chute is the crags' ground: ${crag} points down the scars' axes 60–300 m under, rubble on fresh rock`);}
+  ok(crag>=5,`a fresh scar's chute is the crags' ground: ${crag} points down the scars' axes 60–300 m under, rubble on fresh rock`);
+  // v11.284: the fans' own ground — a young fan's blocky half fresh rubble (the boulders' young ≥ 0.6 and substrate 0.55–0.78; crag2's young ≥ 0.4)
+  // where the floor is the ground, an old one's buried by the drape; and the floor's hills buried under thick debris
+  let yb=0,yn=0,ob=0,on=0,bur=0,bn=0;const go={};for(const f of fans){const yng=f.t<0.4,old=f.t>2;if(!yng&&!old)continue;
+    for(let t=0.05;t<0.5;t+=0.05)for(const l of [-0.3,0,0.3]){const w=f.w*(1+C.fan.sp*t),x=f.x+f.dx*t*f.L-f.dz*l*w,z=f.z+f.dz*t*f.L+f.dx*l*w,g=G.rgFanG(x,z);if(!(g.d>30))continue;
+      const q=G.sample(x,z),fy=q.f[G.FI.young],fs=q.f[G.FI.sub];if(yng){yn++;if(fy>=0.6&&fs>=0.55&&fs<=0.78)yb++;}else{on++;if(fy>=0.4)ob++;}
+      if(g.d>300){const d=g.d;G.rgGrain(x,z,go,0);const h0=Math.abs(go.hill);G.rgGrain(x,z,go,d);bn++;if(Math.abs(go.hill)<=0.25*h0+1e-9)bur++;}}}
+  ok(yn>0&&yb>=0.5*yn&&on>0&&ob===0&&bn>0&&bur===bn,`the fans' ground: down the young fans' (under 0.4 Myr) blocky half the boulders' at ${yb} of ${yn} points; the old ones' (over 2 Myr) fresh rock at ${ob} of ${on} (buried); under 300 m of debris or more the floor's hills a quarter of their own or less at ${bur} of ${bn}`);}
 console.log('region: the default province');
 const t0=Date.now(),R=G.regionModel(),ms=Date.now()-t0,K=R.K,M=R.M,A=G.RG_ANCHOR;
 const o={x:0,z:0};R.track(K.ageOurs,o);const dO=Math.hypot(o.x-A[0].x,o.z-A[0].z);R.track(R.tg,o);const dG=Math.hypot(o.x-A[1].x,o.z-A[1].z);

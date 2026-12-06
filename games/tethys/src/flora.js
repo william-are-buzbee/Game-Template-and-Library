@@ -1351,7 +1351,7 @@ const FLORA = [
   // the fan's boulder field and the rift arms' rubble (young), a scatter on bare rock that a block can rest on (sub; maxSlope 1.2:
   // nothing sits on a face), a few on sand and mud, and talus — blocks at the foot of a face (`face`: the ground rises 6 within 14),
   // which is where the risers, the scarp, the dike flanks and the rim shed to
-  rock('boulder', null, {farRock: true, s: [1, 4.5], sink: 0.35, tilt: true, maxSlope: 1.9, per: 330, env: {sub: [0.55, 0.78], young: [0.4, 1]}}), // the fan's boulder field (and a ring round the pit)
+  rock('boulder', null, {farRock: true, s: [1, 4.5], sink: 0.35, tilt: true, maxSlope: 1.9, per: 110, env: {sub: [0.55, 0.78], young: [0.6, 1]}}), // a slide's boulder field, its chute and its fan's, one every ~16 m (v11.284: per 330 and young from 0.4 to v11.283, ours' fan's and the pit's — a fan's blocky half is hundreds of km², and at 330 a place on it asked 2M triangles of the GPU for its boulders alone; the drape buries the small first)
   rock('boulder2', null, {farRock: true, s: [1, 4], sink: 0.35, tilt: true, maxSlope: 1.2, per: 60, env: {sub: [0.72, 1]}}), // the odd block on bare rock
   rock('boulder3', null, {farRock: true, s: [1, 3.5], sink: 0.45, tilt: true, maxSlope: 1.9, per: 12, env: {sub: [0.05, 0.5]}}), // the odd one on sand and mud
   rock('talus', null, {farRock: true, s: [0.8, 3.2], sink: 0.4, tilt: true, maxSlope: 1.2, per: 420, env: {sub: [0.2, 1], young: [0, 0.5]}, face: [14, 6]}), // at the foot of every face: the terraces' risers, the scarp, the dikes, the rim (the fan and the arms have their own rubble)
@@ -1406,10 +1406,10 @@ const FLORA = [
   // thinning edges are out, and heat keeps them off the fissure. The biggest nearest the scarp (the fan is -85 there), smaller with
   // depth; every one must fit the ground over its footprint (`fit`: the ground's departure from the plane it lies on, in scales)
   rock('crag', HEAP_A, {s: [8, 20], sink: 0.25, per: 20, env: {h: [-180, -60], young: [0.8, 1], heat: [0, 0.05], sub: [0.5, 0.85]}, field: 0.009, fit: [0.35, 0.5], big: true}), // the fan's hummocks, near the scarp
-  rock('crag2', HEAP_B, {s: [6, 14], sink: 0.25, per: 18, env: {h: [-300, -150], young: [0.8, 1], heat: [0, 0.05], sub: [0.5, 0.85]}, field: 0.009, fit: [0.35, 0.5], big: true}), // the same, out toward the apron
+  rock('crag2', HEAP_B, {s: [6, 14], sink: 0.25, per: 2, env: {h: [-6000, -150], young: [0.4, 1], heat: [0, 0.05], sub: [0.5, 0.85]}, field: 0.009, fit: [0.35, 0.5], big: true}), // the same deeper: a slide's chute and its fan at any depth, standing out of the drape longest, one every ~110 m (v11.284; to v11.283 −300 to −150, young from 0.8 and per 18, ours' fan's: 3,600 triangles each and no lighter copy far off, 2,100 in sight on a fan were 7.6M a frame)
   rock('crag3', HEAP_B, {s: [4, 10], sink: 0.25, per: 1.5, env: {h: [-300, 3], sub: [0.6, 1]}, face: [16, 8], fit: [0.4, 0.5], big: true}), // a rockfall cone at the foot of a face: the dikes, the risers, the rim
   rock('slab', SHEET_A, {s: [6, 14], sink: 0.16, per: 12, env: {h: [-170, -60], young: [0.8, 1], heat: [0, 0.05], sub: [0.5, 0.85]}, field: 0.009, fit: [0.3, 0.55], big: true}), // the slide's coherent blocks, near the scarp
-  rock('slab2', SHEET_B, {s: [5, 12], sink: 0.16, per: 10, env: {h: [-230, -100], young: [0.8, 1], heat: [0, 0.05], sub: [0.5, 0.85]}, field: 0.009, fit: [0.3, 0.55], big: true}),
+  rock('slab2', SHEET_B, {s: [5, 12], sink: 0.16, per: 1.5, env: {h: [-6000, -100], young: [0.4, 1], heat: [0, 0.05], sub: [0.5, 0.85]}, field: 0.009, fit: [0.3, 0.55], big: true}), // v11.284: as crag2 (per 10 to v11.283)
   // the mounds (v11.98, DEEP §3): the deep reef former's own rubble — dead branches bound by the living, piling where it has had time; a
   // structure with collision, on old (young low), convex hard ground below the light, out of the minimum's core: the drowned summits' rims
   rock('mound', HEAP_B, {tints: [[0.82, 0.8, 0.74], [0.78, 0.72, 0.6], [0.86, 0.84, 0.8]], s: [6, 14], sink: 0.3, per: 2, env: {h: [-900, -200], sub: [0.55, 1], rel: [0.85, 1, 0.05], young: [0, 0.2], oxy: [0.35, 1]}, field: 0.01, fit: [0.35, 0.5], big: true}),

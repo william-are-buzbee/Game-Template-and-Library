@@ -14104,3 +14104,84 @@ lowstand since, so the bare floor is now only below the deepest shore since the 
 2. A fan's block: `tp(17439,38253)` (−834 m) is the top of a 200 m block on the 0.47 Ma slide's fan, 24 km beyond its toe (−1,153 m there on
    main). Whether the fan's hummocks and blocks read at all in the dark at that depth.
 3. The rate (TETHYS.md Open 3): scars on two of seed 32's four islands, m168's seven in 4 Myr. Too few, too many?
+
+## v11.284 — more collapses, and fans that show (5 Dec 2026)
+
+TETHYS.md, Decided 5 Dec 2 (the person, on v11.283's preview: *"It's got some cool looking cliffs, not bad for now. the islands look really
+good honestly when you're on top looking out"*; the fan's block at −834 m showed nothing *"even with deep dark light turned off"*; the rate:
+*"more landslides would be cooler because more variation and geographic complexity. But that's 100% something I'll axe in a heartbeat if you
+come to find that we're already pushing it"*; then *"let's go ahead with 11.284 with your changes"*).
+
+- **The rate, Tenerife's** (region.js `RG_COLL.rate` 1.5 → 3 a Myr per km over 2.5). Earth's: El Hierro, La Palma and Tenerife carry at
+  least 14 giant slides, most in the last Myr (Masson et al. 2002); across them one every ~200 kyr, on one island one every 330–500 kyr (Hunt
+  et al. 2013); Hawaii 17 major ones. v11.283's m168, seven in 4 Myr, was at the slow end. Now m168 eleven since 3.1 Ma (one per 260 kyr),
+  m109 fifteen between 12.6 and 7.4 Ma (one per 350). Not pushing it. **The threshold stays** at 2.5 km over the base: smaller cones fail on
+  Earth (Ritter Island's, 780 m above the sea, in 1888), but seed 32's only other islands with land stand 100–165 m over the sea on 1.2 km
+  bases, and a lower threshold adds slides to m168 first.
+- **The fans' ground** (region.js `rgFan`, `rgFanG`; world.js `sample()`). Where a fan's debris lies 5–30 m thick or more over the blocky half
+  by its toe, and under its blocks, the floor's 1 km grid carries fresh rubble (`RG_FL.C`), bare to 0.3 Myr and buried by the drape by 0.8
+  (Earth's hemipelagic 1–2 cm a kyr near the islands: 3–16 m over blocks of 1–14 m). `sample()` reads it where the floor is the ground
+  (within 10–60 m of it) as rubble (`cw`) and fresh rock (`young`): the boulders' ground (young ≥ 0.6, from 0.4: the drape buries the small
+  first) and `crag2` and `slab2`'s, now at any depth below −150 and −100 (to v11.283 down to −300, young from 0.8). Seed 32: the deep blocks'
+  ground 4 → 1,480 km², the boulders' 39 → 1,387 (a 500 m scan), all of it m168's 0.19 Ma fan and its chute: every older fan is under the drape.
+  **Thinner** (flora.js): drawn for a chute of a few km², those rocks on hundreds asked 7.96M triangles a frame at a place on the fan at −145 m
+  and 12.66M at −340 (the forest, the heaviest place, 3.07M): `crag2` 2,100 in sight at 3,600 triangles each, with no lighter copy far off.
+  Now a big block every ~110 m (`crag2` 18 → 2 a cell, `slab2` 10 → 1.5) and a boulder every ~16 m (330 → 110), which Earth's proximal
+  debris allows, and 2.18M and 2.99M. A chute below −150 m thins the same; the shallow `crag` and `slab` (−180 to −60) are as they were.
+- **The floor buried under a fan** (region.js `rgGrain`'s `d`; `RG_FL.D`, the debris' thickness on the grid; `RG_COLL.fan.bur`). The abyssal
+  hills and the fracture zones fade under the debris, the hollows first (e-folding under 60 m, the crests under 200), so a fan is a smooth
+  apron with its own hummocks and blocks on it, as Earth's are on the bathymetry; the seamounts, placed on the floor the fans raised, stand out
+  of it.
+- **Never into the shallows** (`RG_COLL.fan.top` −250, eased in over 100 m): five of m168's eleven fell on its west flank, and their debris,
+  up to 800 m thick, put the floor plus its hills at −104 m where v11.283 had −622 (test/region.js's "above −150 m the ground is the highest
+  record's own", 25 places). Debris that would pile into the shallows is taken to spread and be reworked by the waves: a cap stands for that,
+  not a model (TETHYS.md Open 3). With the burying the check holds at all 123,793 places.
+
+**What moved.** Seed 32 (the draws re-rolled with the rate): **m168** eleven collapses, two left as scars — 0.19 Ma on its south-west (its head
+at 1,900 m, 800 m deep, its floor down to the sea and rubble below −157 m) and 0.73 Ma on its north (620 m); the other nine refilled by the
+shield's growth since or cut away by younger ones (five on the same west flank); its fans 50–240 km³, 1,600 in all. **m109** fifteen, two worn
+scars 120–175 m deep, 1,730 km³ of fans under the drape. v11.283 had seven each, three and two scars: m168 shows one scar fewer, by the draw —
+the slides it gained mostly fell before 0.8 Ma, where the growing shield fills them. Over the world (a 1 km grid, 473 × 289 km), 14.7% moved
+more than 10 m: 12,270 km² raised (the fans, as much as 1,075 m), 7,913 km² lowered (the re-rolled scars and v11.283's fans gone, the hills
+buried, as much as 752 m); the land 2,283 → 2,239 km².
+**The open water's bench place moved** (test/benchpage.js `open`): two old fans (m168's at 1.7 and 2.5 Ma) raised the floor at (20000, 40000)
+from −1,077 to −750 m, into the far layer's 900 m reach of its rocks and cards, and the place was no longer the water column alone (+34% draws,
++33% triangles). It is 50 km east of m168 now, at (32000, −8000), the floor −1,281 on v11.283 and −1,287 here, no fan under it: 43 draws and
+300.6k triangles on both versions. test/gpu.json's `open` follows it (41 → 43 draws, 289.1k → 300.6k triangles: the place, not the change),
+and test/bench_creatures.js's sea cell with it (at the old place the fans' floor drew 40 bottom-dwellers where there was 1: ×1.70 a cell).
+test/sound.json's `mix_open` follows it too (CI's test/sound.js --check, part 6 of 10): its 85% roll-off 422 → 328 Hz, past the mixes' 15%
+— 375 on v11.283's own sources at the new place, so half the place and half the world round it (the slides re-rolled, the bodies with them);
+its loudness (−40.7 → −40.9 LUFS), centroid (224 → 221 Hz) and bands (sub 0.51 → 0.47, low 0.37 → 0.43) within their tolerances.
+
+**The tests.** test/region.js: the fans' ground — down the young fans' blocky half the boulders' ground at 29 of 30 points, the old fans'
+(over 2 Myr) fresh rock at none of 570, and under 300 m of debris or more the floor's hills a quarter of their own or less at 520 of 520; the
+lowering-only check's deepest wanted 500 m, now 300 (the re-rolled scars' deepest is 476).
+
+**What it cost.**
+On the young fan, by design: the frame asks the GPU for up to 2.3 times the triangles it did — the fans' rocks are the change. Everywhere
+else, nothing past noise (test/perf.js against v11.283, two runs where the first flagged a time):
+
+| measure | v11.283 | v11.284 | ratio |
+|---|---|---|---|
+| the world's load, s | 0.89 | 0.92 | ×1.03 (first run ×1.00) |
+| `sample()` at the world / w70, µs | 0.741 / 0.805 | 0.742 / 0.807 | ×1.00 / ×1.00 (first run ×1.07 / ×1.08, before `rgFanG`'s test was cut to the four nodes of `RG_FL.D`) |
+| `sample()` at ours / the platform / the east, µs | 1.335 / 1.181 / 1.051 | 1.352 / 1.165 / 1.091 | ×1.01 / ×0.99 / ×1.04 |
+| every kind's build, ms (first / again) | 96.5 / 7.5 | 97.9 / 7.6 | ×1.01 / ×1.01 |
+| a cell at the forest / atoll / platform / sea / wood, ms | 55.7 / 33.5 / 29.6 / 9.9 / 9.6 | 56.0 / 32.9 / 29.5 / 10.2 / 9.8 | ×1.01 / ×0.98 / ×1.00 / ×1.04 / ×1.02 (the sea at its new place; ×1.70 at the old, 1 body → 40) |
+| creatures' work a frame at the forest, ms | 1.436 | 1.452 | ×1.01 |
+| **triangles a frame on the fan at −145 m** (`AT=-30250,-145,-3500`) | 1.64M | 2.18M | **×1.33** (7.96M at the chute's density) |
+| **triangles a frame on the fan at −340 m** (`AT=-35750,-340,-6000`) | 1.31M | 2.99M | **×2.28** (12.66M at the chute's density; the forest 3.07M) |
+
+The GPU's counts at the seven kept places (test/gpu.js): within 1% of v11.283's, 72 of 84 the same as test/gpu.json (the open place moved,
+above). The fill proxy (software WebGL): the forest ×0.95 and ×1.01 over two runs, the shore ×1.07 and ×0.99, the canopy ×1.08 and ×0.99;
+the pictures differ at the forest by 0.51% of their pixels and the shore 0.47% (the re-rolled slides on the horizon), the canopy's the same to
+the pixel. renderFrame's wall clock at the canopy read ×1.16, ×1.12, ×0.74 and ×0.75 in four runs (the forest ×1.26, then ×1.00), every count
+and the picture the same: the clock's noise.
+
+**Unseen, ask in this order:**
+1. m168's newest scar: `tp(-27500,-9400)` is its floor at 350 m, boulders on it; face north-east (toward −24306, −14139) and its headwall
+   runs across the view, the rim at 1,600–1,900 m. Whether it reads as the cliffs the person liked, bigger, and as a landslide's.
+2. Its fan's rubble: `tp(-30250,-3500)` (−157 m, in the light) is where the chute's rubble meets the fan, boulders and crags on fresh rock; the
+   fan runs on south-west down to `tp(-36437,4050)` (−496 m). Whether the debris shows now, in the light and at depth.
+3. The fans as aprons, on the map round m168: the smooth ground where the floor's hills were buried. Whether they read as debris.
+4. The rate: eleven slides on m168, two scars showing, and the debris of the young one. Enough variation, or more?
