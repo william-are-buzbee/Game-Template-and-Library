@@ -14149,6 +14149,9 @@ from −1,077 to −750 m, into the far layer's 900 m reach of its rocks and car
 +33% triangles). It is 50 km east of m168 now, at (32000, −8000), the floor −1,281 on v11.283 and −1,287 here, no fan under it: 43 draws and
 300.6k triangles on both versions. test/gpu.json's `open` follows it (41 → 43 draws, 289.1k → 300.6k triangles: the place, not the change),
 and test/bench_creatures.js's sea cell with it (at the old place the fans' floor drew 40 bottom-dwellers where there was 1: ×1.70 a cell).
+test/sound.json's `mix_open` follows it too (CI's test/sound.js --check, part 6 of 10): its 85% roll-off 422 → 328 Hz, past the mixes' 15%
+— 375 on v11.283's own sources at the new place, so half the place and half the world round it (the slides re-rolled, the bodies with them);
+its loudness (−40.7 → −40.9 LUFS), centroid (224 → 221 Hz) and bands (sub 0.51 → 0.47, low 0.37 → 0.43) within their tolerances.
 
 **The tests.** test/region.js: the fans' ground — down the young fans' blocky half the boulders' ground at 29 of 30 points, the old fans'
 (over 2 Myr) fresh rock at none of 570, and under 300 m of debris or more the floor's hills a quarter of their own or less at 520 of 520; the
