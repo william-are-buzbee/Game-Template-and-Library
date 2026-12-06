@@ -14186,6 +14186,63 @@ and the picture the same: the clock's noise.
 3. The fans as aprons, on the map round m168: the smooth ground where the floor's hills were buried. Whether they read as debris.
 4. The rate: eleven slides on m168, two scars showing, and the debris of the young one. Enough variation, or more?
 
+## v11.285 — the big rocks' light far copies (6 Dec 2026)
+
+TETHYS.md, Decided 6 Dec (the person, on v11.284's preview: *"I truly enjoy how the scarp looks, the huge wall is just awesome, I love that.
+That's awesome, it adds so much character and the landslide is unique and makes for great underwater geography"*; both of its places read; of
+what was left, *"Go with 1 first"*: the light far copies v11.284 thinned the fans' rocks for want of; and m122 back, *"as how the generator
+would've added it"*, next, v11.286).
+
+- **The kits' light copies** (flora.js `rockGeo`'s `lite`, `ROCK_LITE`; far.js `farLod`, `BIG_LOD` 150 m, `BIG_LOD_STEP` 20). A heap is 3,600
+  triangles and a sheet 1,680 (their lumps at facet level 2, `Q.rockLvl`), and to v11.284 they were that at any distance: on m168's young fan
+  2,100 heaps in sight at their first density asked 12.66M triangles a frame, and v11.284 thinned them to a block every ~110 m for it. Each kit
+  now has a copy made by its own builder with `lite`: every random draw of its level taken in its order, so the faces, their dented centres and
+  their shades are the whole rock's, and level 2 drawn as level 1's five facets a face (each the mean of its four shades; its edges straight
+  where the whole one's midpoints are drawn in by 0.4–2%), level 1 (the low tier) as a flat pentagon a face. A quarter of the triangles on high
+  (heaps 900, sheets 420), 0.6 on low (540, 252), the same bounds. A region draws each kit with two instanced meshes, the whole and the copy,
+  and packs every instance into one of them from its own list: the whole within `BIG_LOD` of the camera, the copy past it. It packs as it comes
+  into sight, when the camera has moved `BIG_LOD_STEP` since its last pack, and once when its square passes wholly beyond 170 m (the copy
+  alone); only what is packed is uploaded (chunks.js `poolUp`, r128's `updateRange` or a later three's `updateRanges`; the first push wrote r128's
+  alone, and test/three187.js failed on r187). The reef's kits (612–1,124 triangles, in the shallows) and the blocks (36) have none.
+- **test/farlod.js** (new, in `--test`): every kit has a copy of a quarter of its triangles (0.6 low) and its bounds; on the fan, the regions
+  built and the camera swum 600 m down it and back, then held: every region in sight packed, every instance drawn once between the two meshes
+  with its own colour, the whole within 170 m and the copy past 130, a mesh shown only when it holds any. Two broken packers (the radius
+  doubled, a mesh shown empty) each fail it. **test/stub.js**: `setColorAt` keeps the colours, as r128's (to v11.284 it only made a flag).
+- **DESIGN.md**: "The kits' light copies" under the far layer; the rock forms' table brought to v11.284's numbers (`boulder` 110 a cell,
+  `crag2` and `slab2` at any depth from `young` 0.4), the kits' triangles on both tiers.
+
+**What it cost.** It is a saving: on the fan the frame asks the GPU for two thirds of the triangles it did. test/perf.js against v11.284:
+
+| measure | v11.284 | v11.285 | ratio |
+|---|---|---|---|
+| **triangles a frame on the fan at −340 m** (`AT=-35750,-340,-6000`) | 2.99M | 2.02M | **×0.68** |
+| **triangles a frame on the fan at −145 m** (`AT=-30250,-145,-3500`) | 2.18M | 1.49M | **×0.69** |
+| the rocks' GPU time on the fan at −340 / −145 m (software WebGL, a proxy), ms | 301 / 218 | 146 / 103 | ×0.48 / ×0.47 |
+| the whole frame's GPU time there (the same proxy), ms | 1,259 / 1,269 | 1,106 / 1,080 | ×0.88 / ×0.85 |
+| triangles at the seven kept places | forest 3.07M | 2.98M | ×0.97 (the rest ×0.99–1.00; every other count the same) |
+| the boot's uploads, MB | 34.06 | 33.78 | ×0.99 |
+| the copies' build at load, ms | — | 3.4–8.5 | once (Node) |
+| every kind's build, ms (first / again) | 93.3 / 7.1 | 97.0 / 7.4 | ×1.04 / ×1.05 (every body the same to the bit) |
+| a cell at the forest / atoll / platform / sea / wood, ms | 52.8 / 32.7 / 28.6 / 9.7 / 9.3 | 52.8 / 31.5 / 28.5 / 10.5 / 9.7 | ×1.00 / ×0.96 / ×1.00 / ×1.08 / ×1.04 |
+| creatures' work a frame at the forest, ms | 1.453 | 1.423 | ×0.98 |
+| the GPU's time at the forest / shore / canopy (the proxy) | | | ×1.00 / ×1.04 / ×0.93, the pictures the same to the pixel |
+| renderFrame's wall clock at the forest / shore / canopy, ms | 7.4 / 5.0 / 6.1 | 7.4 / 7.7 / 8.0 | ×1.00 / ×1.54 / ×1.31; again ×0.87 and ×0.78 at the shore and canopy, and ×1.22 / ×0.92 at the fans: the clock's noise |
+
+**Seen.** test/fill.js's pictures at both fan places against v11.284's: 0.030% and 0.011% of the pixels differ, by 1 of 255. Every kit as
+its copy against every kit whole, in one frame of my own: 0.010% of the pixels by 1 of 255 at −145 m, 0.65% by up to 3 at −340 m. The first
+build hid `reg.group.position.set` behind a `//` comment mid-line (CLAUDE.md's "Things that bite"): every far region drawn at the world's
+origin, the near boulders gone from the picture. The comparison against v11.284's caught it before a commit.
+
+**What the fans' first density would cost now** (`crag2` 18 a cell, `slab2` 10, as to v11.283; measured, not built): 4.18M triangles at −340 m
+and 2.73M at −145 m, against 2.02M and 1.49M as v11.284 left them and the forest's 3.07M. The person's call (below).
+
+**Unseen, ask in this order:**
+1. The fan at speed: `tp(-30250,-3500)` and swim down it to `tp(-36437,4050)`. A crag or slab changes to its copy as it passes 150 m: whether
+   any change shows.
+2. The frame rate there on the person's GPU against v11.284's (the triangles are exact; the milliseconds are the person's machine's).
+3. The fans' rocks: as they are (a block every ~110 m, what the person saw and liked), or back toward their first density, now 4.18M at the
+   deep place against the forest's 3.07M?
+
 ## v11.286 — m122 back as the model makes it (6 Dec 2026)
 
 TETHYS.md, Decided 6 Dec 3 (the person: *"for 4 we can definately add the island back as how the generator would've added it"*). v11.244
