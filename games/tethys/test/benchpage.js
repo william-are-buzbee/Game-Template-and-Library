@@ -54,13 +54,13 @@ async function open(pw,root,opt){opt=opt||{};const server=await serve(root,opt.i
 // so the place was no longer the water column alone (+34% draws); 50 km east of m168 the floor is −1,281 on v11.283 and −1,287 on v11.284
 const PL=require('./places.js');
 const PLACES={
-  forest:{x:PL.weed[0],y:-18,z:PL.weed[1],yaw:0,above:false,what:'a stalk forest 9 km north of the stage, 10 m over its floor: the heaviest place for creatures and flora (ours\' shelf forest at (330, 0) to v11.279)'},
+  forest:{x:PL.weed[0],y:-26,z:PL.weed[1],yaw:0,above:false,what:'a stalk forest 12 km north-west of the stage, 10 m over its floor (−18 over (733, 10518) to v11.285): the heaviest place for creatures and flora (ours\' shelf forest at (330, 0) to v11.279)'},
   atoll:{x:109800,y:-10,z:4000,yaw:Math.PI/2,above:false,what:'the atoll 110 km east, 10 m down on its slope, facing its rim: a dense kelp stand, the most triangles under water'},
-  open:{x:32000,y:-30,z:-8000,yaw:0,above:false,what:'open water over the deep floor, 50 km east of m168 and no fan under it: the water column, the snow and the fog alone ((20000, 40000) to v11.283)'},
-  coast:{x:PL.stage[0],y:0.6,z:PL.stage[1],yaw:0.96,above:true,what:'m168\'s coast from the sea\'s surface at the stage, facing the shore 180 m off and the island\'s 2.9 km behind it: the horizon pass, the sky, the clouds, the land (the giant\'s to v11.279)'},
-  wood:{x:PL.wood[0],y:109.5,z:PL.wood[1],yaw:0,above:true,what:'inside m168\'s coast wood above the stage, 3 m over the ground (the giant\'s windward forest to v11.279)'},
-  shore:{x:1719,y:0.6,z:2449,yaw:0.61,above:true,hold:true,what:'a gentle shore 1 km from the stage, from the water\'s surface 1.5 m deep at low water, facing the beach (ours\' north shore to v11.279); the body held at 0.6'},
-  canopy:{x:PL.flats[0],y:-3,z:PL.flats[1],yaw:0.61,above:false,what:'3 m down off the same shore, 60 m out over 6 m of water, facing it'},
+  open:{x:36000,y:-30,z:-32000,yaw:0,above:false,what:'open water over the deep floor (−1,382; under −1,250 for 1.2 km round), no fan under it, 17 km south-south-west of m122: the water column, the snow and the fog alone ((32000, −8000) to v11.285, which m122 put on its flank; (20000, 40000) to v11.283)'},
+  coast:{x:PL.stage[0],y:0.6,z:PL.stage[1],yaw:-0.45,above:true,what:'m168\'s coast from the sea\'s surface at the stage, facing the shore 70 m off (180 at yaw 0.96 to v11.285) and the island\'s 2.8 km behind it: the horizon pass, the sky, the clouds, the land (the giant\'s to v11.279)'},
+  wood:{x:PL.wood[0],y:119.1,z:PL.wood[1],yaw:0,above:true,what:'inside m168\'s coast wood above the stage, 3 m over the ground (109.5 to v11.285) (the giant\'s windward forest to v11.279)'},
+  shore:{x:5662,y:0.6,z:-3741,yaw:-0.44,above:true,hold:true,what:'the flats\' shore 6.5 km from the stage, from the water\'s surface over a floor 1.5 m under the mean sea, facing its bar 1 m up and 20 m on ((1719, 2449) at yaw 0.61 to v11.285) (ours\' north shore to v11.279); the body held at 0.6'},
+  canopy:{x:PL.flats[0],y:-4,z:PL.flats[1],yaw:-0.44,above:false,what:'4 m down off the same shore, 40 m out over 6.5 m of water, facing it (3 m down at yaw 0.61 to v11.285: here at 3 the camera stood above the water)'},
 };
 // AT=x,y,z[,yaw] (v11.191): one more place, `at`, where a flight recorder's report says the worst frame was (test/report.js prints the line); the benches
 // then stand there alone (test/gpu.js and test/fill.js take ONLY=at when AT is set and ONLY is not). y absolute as above; the camera above the water at y >= 0,

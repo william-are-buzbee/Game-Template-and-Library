@@ -4,13 +4,23 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.286 (6 Dec 2026): m122 back as the model makes it** (TETHYS.md, Decided 6 Dec 3; region.js `REGION_K.strike` gone; test/places.js
+rescanned). The person: *"add the island back as how the generator would've added it."* v11.244's strike by hand is gone with its knob: seed 32's
+m122 is a high island of 1,029 m, 46 km east-south-east of the stage, its barrier 12.4 km out, no collapse drawn. Its load sinks the plate within ~120 km
+(m168 29 m lower, 2,834 m; the east's summits within it 2–48 m), the saddle it shares with m168 lifts the floor between them, and six seamounts moved to it
+from the world's edges. The stage moved to (2006, 1654), and every test place with it (each line says what it was); four tests' places or
+bounds moved with the ground, each saying why (CHANGELOG). The bench places followed (the open water 17 km off m122, the shore and canopy at the
+flats; test/frames.js reads the forest from test/places.js, where it had the old one's numbers). The code costs nothing; each tree at
+its own places the cells, `sample()` and the creatures' frame are the same, and the stage from the surface asks 539 draws against 180 (a
+stalk shallows, half the frame under water, 137 creatures in sight against 77). **Ask:** m122 and m109 as a pair on the map (TETHYS.md Open 2); a new game's start at the moved stage.
+
 **v11.285 (6 Dec 2026): the big rocks' light far copies** (TETHYS.md, Decided 6 Dec; flora.js `rockGeo` `lite`, `ROCK_LITE`; far.js
 `farLod`, `BIG_LOD`; test/farlod.js, new; test/stub.js). The person on v11.284: the headwall and the slides' ground kept; *"Go with 1 first"*.
 Each rock kit has a copy from its own builder a facet level coarser (the same lumps, faces and shades): heaps 3,600 → 900 triangles, sheets
 1,680 → 420 (low 900 → 540, 420 → 252). A region draws each kit twice, the whole within 150 m of the camera and the copy past it, each instance
 packed into one from the region's list when it comes into sight or the camera has moved 20 m. On the fan 2.99M → 2.02M triangles at −340 m and 2.18M → 1.49M at −145 m (the rocks' draws ×0.48 in the software proxy); the pictures differ by 1 of 255; every kept place ×0.97–1.00. The fans' rocks are as v11.284 left
 them; their first density would now cost 4.18M at −340 m against the forest's 3.07M (the person's call). **Ask:** the fan at speed (does a
-rock change as it passes 150 m?); the frame rate there; the fans' density. Next: m122 back (v11.286), then the map's colours.
+rock change as it passes 150 m?); the frame rate there; the fans' density.
 
 **v11.284 (5 Dec 2026): more collapses, and fans that show** (TETHYS.md, Decided 5 Dec 2; region.js `RG_COLL`, `rgFan`, `rgFanG`,
 `rgGrain`; world.js `sample()`; flora.js; test/region.js, test/benchpage.js). The person on v11.283: cool cliffs, the islands good from the
@@ -37,13 +47,6 @@ Decided 5 Dec 2); its places are gone with the re-rolled slides (v11.284).
 bed's loop starts in its buffer and where a one-shot's noise starts came from `Math.random`, after the boot's draws, so any change to what the boot
 loads moved every shot and bed in test/sound.json (v11.280's stage did). Each is a seeded stream now; a change to the world moves no shot, buffer
 or bed (the stage moved, the bench's seed changed: 41 of 41 the same to the bit). test/sound.json re-recorded, within 0.3 LU. **Ask:** nothing.
-
-**v11.281 (4 Dec 2026): the sea's own curve, the terraces cut from it** (TETHYS.md step 4; region.js `rgSeaSet`, `rgBench`; world.js
-`islandH`; test/region.js, test/places.js). The sea is an ice volume on Earth's orbital rhythms with each world's own phases (Earth's defaults,
-the person's word): ~100 kyr cycles since 1 Ma, lowstands −110 to −150, today 7 kyr into an interglacial; before 2.9 Ma still the sawtooth.
-Each high island's terraces are cut from its own history (benches where its shoreline stood longest, ramps with soft risers, sharper to windward),
-not stamped. Seed 32's only terraced island, m109, has its band mostly under its barrier's lagoon, so little shows; m171 came out 15 m lower and
-two test places on its lee were re-found. Unseen: m109 at tp(103628,-16695), m171's lee. Open in TETHYS.md: the moon, deep time, raised benches.
 
 ## Open
 

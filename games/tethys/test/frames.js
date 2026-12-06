@@ -12,15 +12,17 @@
 //                                              read every frame or every sample an engine drops the read's fast path — a third of the cost each time
 //                                              it was found (v11.148, v11.149), and nothing but this shows it. Exits 1 on a fault
 //   PROF=updateCreatures node test/frames.js   a CPU profile of the run: self and inclusive time by function, over the samples under the one named
-// Env: BASE, N (runs each with BASE, 3), FRAMES (400), PX, PZ, PY (the place: test/places.js weed, 733, 10518, −18; ours' forest at 330, 0, −12 to v11.279), SHAPES, PROF (a function's name), JSON=<file> (the results, for test/perf.js)
+// Env: BASE, N (runs each with BASE, 3), FRAMES (400), PX, PZ, PY (the place: test/places.js weed, 10 m over its floor at −26 since v11.286 (to v11.285 the numbers were written here, 733, 10518, −18, and
+// stood 64 m over the floor once the rescan moved the forest); ours' forest at 330, 0, −12 to v11.279), SHAPES, PROF (a function's name), JSON=<file> (the results, for test/perf.js)
 'use strict';
 const fs=require('fs'),path=require('path'),os=require('os'),{execFileSync}=require('child_process');
 const HERE=path.join(__dirname,'..'),FR=+(process.env.FRAMES||400),N=+(process.env.N||3);
+const [WX,WZ]=require('./places.js').weed;
 if(!process.env.FRAMES_ROOT){ // ---- the parent: one run, or BASE beside here ----
   const run=(root,prof)=>{const args=[];if(process.env.SHAPES)args.push('--allow-natives-syntax');if(prof)args.push('--cpu-prof','--cpu-prof-dir='+prof);args.push(__filename);
     const out=execFileSync(process.execPath,args,{env:Object.assign({},process.env,{FRAMES_ROOT:root}),encoding:'utf8',maxBuffer:1<<26});return JSON.parse(out.split('\n').filter(l=>l.startsWith('{')).pop());};
   const show=(name,o)=>console.log(name.padEnd(6)+' mean '+o.mean.toFixed(3)+'  median '+o.median.toFixed(3)+'  p95 '+o.p95.toFixed(3)+'  max '+o.max.toFixed(3)+' ms a frame  ('+o.creatures+' creatures, '+o.cells+' cells; the simulation '+o.sim+')');
-  const at='('+(process.env.PX||733)+', '+(process.env.PZ||10518)+')';
+  const at='('+(process.env.PX||WX)+', '+(process.env.PZ||WZ)+')';
   if(process.env.BASE){const B=path.resolve(process.env.BASE),best={};
     for(let k=0;k<N;k++)for(const [nm,r] of [['base',B],['here',HERE]]){const o=run(r);if(!best[nm]||o.mean<best[nm].mean)best[nm]=o;}
     console.log('updateSchools + updateCreatures over '+FR+' frames at '+at+', the best of '+N+' runs each:');show('base',best.base);show('here',best.here);
@@ -43,7 +45,7 @@ if(!process.env.FRAMES_ROOT){ // ---- the parent: one run, or BASE beside here -
     fs.rmSync(dir,{recursive:true,force:true});}
   return;}
 // ---- the child: the game, the frames ----
-const ROOT=process.env.FRAMES_ROOT,PX=+(process.env.PX||733),PZ=+(process.env.PZ||10518),PY=process.env.PY!==undefined?+process.env.PY:-18;
+const ROOT=process.env.FRAMES_ROOT,PX=+(process.env.PX||WX),PZ=+(process.env.PZ||WZ),PY=process.env.PY!==undefined?+process.env.PY:-26;
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
 js+='\nglobal.__go=(x,y,z)=>{player.pos.set(x,y,z);camera.position.set(x,y,z);cellsAround();};';

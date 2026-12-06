@@ -14242,3 +14242,82 @@ and 2.73M at −145 m, against 2.02M and 1.49M as v11.284 left them and the fore
 2. The frame rate there on the person's GPU against v11.284's (the triangles are exact; the milliseconds are the person's machine's).
 3. The fans' rocks: as they are (a block every ~110 m, what the person saw and liked), or back toward their first density, now 4.18M at the
    deep place against the forest's 3.07M?
+
+## v11.286 — m122 back as the model makes it (6 Dec 2026)
+
+TETHYS.md, Decided 6 Dec 3 (the person: *"for 4 we can definately add the island back as how the generator would've added it"*). v11.244
+struck seed 32's m122 by hand (the person, 26 Nov 2026: *"there shouldn't really be two sunken islands in one spot … pick one and kill it"*);
+since 3 Dec nothing is placed or struck by hand (TETHYS.md, the rule). What stays open is how the pair reads (TETHYS.md, Open 2).
+
+- **The strike goes** (region.js: `REGION_K.strike` and the line that read it). m122 is born from its vents as every member is: a high island,
+  1,029 m (799 m when it was struck: the sea's curve and the terraces moved it since), at (44368, −17094), 46 km east-south-east of the stage and 56 km west of m109, its barrier reef 12.4 km out. Nothing else
+  read the knob.
+- **What it brings, as the model makes it, nothing tuned:**
+  - Its load sinks the plate within ~120 km (the flexure's reach, `Te` 15 km): m168 29 m lower (2,834 m, 65 km off), m171 15 (150 m), the
+    east's banks and atolls within it 2 to 48 m (m88 −551, m117 −355, m109 451, m93 −838, m91 −218, m60 −395; m31, 187 km off, 1 m up at −706;
+    every state as it was). The stage's shallows drew in: the coast
+    round it 25–70 m deeper, the stage itself moved from (2473, 1698) (now −91 m) to (2006, 1654) (−22.5).
+  - The saddle it shares with m168 lifts the floor between them: nothing inside the fine ledger's box now reaches −1,150 (the deepest −1,038).
+  - The seamounts' draw (`rgGrainBuild`, one rng, more likely near an island) puts six round it and loses six at the world's edges.
+  - No collapse on it: the draw's expected 1.9, none drawn.
+  - Over the world (a 1 km grid): 52% of the ground moved more than 1 m, 18% more than 10 m (2,862 km² raised, 22,337 lowered); the land
+    2,239 → 2,366 km².
+- **The places rescanned** (test/places.js, by the v11.280 scan): every one moved, each with its old place and why in its line. The stage's
+  own (stage, lagoon, open, ring, beside), the stalk forest (weed: the old one now −82), the dim shelf, the hard floor (rock: the nearest in the
+  band, (5606, −986), left the hook blind to a player under it), the flats, the fed flank, the deep and the abyss (now −957, the nearest under
+  −950 inside ±HALF), the surf and the lee, the coast wood (+116), combat's arena ((5706, −2796): the nearest strip where its checks hold), the
+  tidewood stand (12 trees), the sand (m122's own lagoon).
+- **Tests that changed, and why** (each says so in its line):
+  - test/region.js: the strike's test is "nothing struck by hand: m122 a high island with land and a barrier"; the east's summits as m122's
+    load leaves them, the states as they were.
+  - test/steer.js: the strand's search starts 1.6–2.4 m up (1.2–2): the first strand the old band found, (1766, 1582) at 1.9 m, left the
+    scuttle 60% in the swash.
+  - test/plankton.js: the atoll's fed flank 3.5 km down-current of its break again ((70967, −56752)); the ring at neaps as a share of the
+    springs' depth (h/u³ puts it at a fixed share: 0.41 on m171 to v11.285, 0.29 since), where a fixed 10 m gap missed by nothing
+    (−4 against −14);
+    the ring's swarm capacity twice the basin's (three times): its crest is now −14 m, at the top of the swarm's envelope (−12), so half its
+    cell is too shallow for them.
+  - test/pool.js: the fresh clearing nearest the stage; test/horizon.js: m122 is queued again.
+- **The benches' places**: test/benchpage.js's open water to (36000, −32000), −1,382 m, 17 km south-south-west of m122 ((32000, −8000) is
+  on its flank now); the coast faces the shore 70 m off; the shore and the canopy at the flats' shore 6.5 km out (the old one is under 33 m),
+  the canopy 4 m down (at 3 its camera stood above the water);
+  the wood and forest at their ground's new height. test/bench_creatures.js's sea with the open water. test/gpu.json updated: the moves are
+  the places' (below). test/sound.json: the seven places' mixes recorded again where they stand now (every shot, noise and bed the same; past
+  the tolerance the forest 4 LU quieter at its new place, the atoll's centroid 263 → 330 Hz, its slope 10 m deeper under m122's load (−41 m), the
+  canopy's roll-off 281 → 375 Hz).
+- **Docs**: TETHYS.md (Decided 6 Dec 3; Open 2: how the pair reads; the seed-32 lines), DESIGN.md (the strike's passage), ARCHIPELAGO.md
+  (6 Dec's note), CLAUDE.md (the forest's and the palls' places).
+
+**What it cost.** The code: one knob and one line gone. The world is another one, so a place is not the same place in both: on main the new
+stage, shore and canopy are dry land (+18, +29, +26 m), and test/perf.js, which stands both trees at the same coordinates, compares two
+worlds (the pull request has its table). Each tree at its own places (main at v11.285's, this at v11.286's), on
+this machine:
+
+| measure | main, its places | v11.286, its places | ratio |
+|---|---|---|---|
+| the world's load, s | 0.85 | 0.89 | ×1.05 |
+| `sample()` at world / w70 / ours / plat / east, µs | 0.718 / 0.819 / 1.233 / 1.113 / 1.093 | 0.730 / 0.815 / 1.191 / 1.023 / 0.920 | ×1.02 / ×0.99 / ×0.97 / ×0.92 / ×0.84 |
+| a cell at the forest / atoll / platform / sea / wood, ms | 49.4 / 31.0 / 27.8 / 9.8 / 9.1 | 49.1 / 32.6 / 26.7 / 11.1 / 9.0 | ×0.99 / ×1.05 / ×0.96 / ×1.13 / ×0.99 |
+| creatures' work a frame at the forest, ms | 1.250 (1,552 creatures) | 1.218 (1,331) | ×0.97 |
+| triangles a frame: forest / atoll / open / wood | 3.07M / 2.94M / 301k / 1.03M | 2.76M / 2.87M / 302k / 1.04M | ×0.90 / ×0.98 / ×1.01 / ×1.01 |
+| **the coast (the stage from the surface): draws / triangles** | 180 / 1.92M | 539 / 2.50M | **×2.99 / ×1.30** |
+| **the shore / the canopy: triangles** | 1.59M / 1.27M | 2.23M / 1.88M | **×1.40 / ×1.47** |
+| the boot: draws / programs / uploads | 1,602 / 250 / 34.06 MB | 1,722 / 234 / 34.34 MB | ×1.07 / ×0.94 / ×1.01 |
+
+The coast is the new stage seen from the surface: it sits in a stalk shallows, half the frame under the water, 137 creatures in sight
+against 77 (test/render/gpu_coast.png). The shore and the canopy stand at the flats' shore, a richer one than the old (drowned) shore. Each
+is the place, not the code; the sea's cell is 3 bodies against 1 (its noise ±7%). **test/frames.js** stood at the old forest's numbers
+written into it, (733, 10518, −18), not test/places.js's: after the rescan it measured open water 64 m over the floor. It reads `weed` now,
+10 m over its floor.
+
+**Seen.** The ground round m122 before and after (`sampleH` on a 250 m grid ±50 km, hillshaded and coloured by height, shown
+to the person): the island inside its barrier, m168's flank to the west and m109's to the east, the moat's deeper water round it and the
+saddle's shallower floor toward m168. The full suite on both tiers, the sound, and the GPU's counts at the new places.
+
+**Unseen, ask in this order:**
+1. The pair on the map (`n`): m122 and m109, 56 km apart, each a high island inside its barrier (TETHYS.md Open 2). Whether it reads as
+   the province should, or as the "two in one spot" of 26 Nov.
+2. m122 itself, `tp(44368,-17094)`, and its lagoon, `tp(36506,-13096)` (sand at −13.6 m, 3.6 km inside the barrier).
+3. A new game at the moved stage, (2006, 1654): the start's shallows −22.5 m, 75 m off the stage's own lagoon.
+
+
