@@ -4,6 +4,14 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.285 (6 Dec 2026): the big rocks' light far copies** (TETHYS.md, Decided 6 Dec; flora.js `rockGeo` `lite`, `ROCK_LITE`; far.js
+`farLod`, `BIG_LOD`; test/farlod.js, new; test/stub.js). The person on v11.284: the headwall and the slides' ground kept; *"Go with 1 first"*.
+Each rock kit has a copy from its own builder a facet level coarser (the same lumps, faces and shades): heaps 3,600 → 900 triangles, sheets
+1,680 → 420 (low 900 → 540, 420 → 252). A region draws each kit twice, the whole within 150 m of the camera and the copy past it, each instance
+packed into one from the region's list when it comes into sight or the camera has moved 20 m. On the fan 2.99M → 2.02M triangles at −340 m and 2.18M → 1.49M at −145 m (the rocks' draws ×0.48 in the software proxy); the pictures differ by 1 of 255; every kept place ×0.97–1.00. The fans' rocks are as v11.284 left
+them; their first density would now cost 4.18M at −340 m against the forest's 3.07M (the person's call). **Ask:** the fan at speed (does a
+rock change as it passes 150 m?); the frame rate there; the fans' density. Next: m122 back (v11.286), then the map's colours.
+
 **v11.284 (5 Dec 2026): more collapses, and fans that show** (TETHYS.md, Decided 5 Dec 2; region.js `RG_COLL`, `rgFan`, `rgFanG`,
 `rgGrain`; world.js `sample()`; flora.js; test/region.js, test/benchpage.js). The person on v11.283: cool cliffs, the islands good from the
 top; the fan's block at −834 m showed nothing; more slides if Earth allows. The rate doubled to Tenerife's (one per 260 kyr on m168, eleven
@@ -12,8 +20,8 @@ the floor's grid, bare to 0.3 Myr and buried by 0.8, read by `sample()` as rubbl
 thinned to a block every ~110 m and a boulder every ~16 m (at their chute density a place on the fan asked 12.66M triangles). The floor's hills
 are buried under a fan, so it is a smooth apron; its top is held under −250 m where fans stack. m168 shows two scars, not three (the draw:
 the added slides mostly fell where the growing shield has filled them). The open-water bench place moved 50 km east of m168 (two old fans
-raised its floor into the far layer's reach). On the young fan up to 2.3× the triangles (2.99M at −340 m, the forest's level); the load, `sample()`, the creatures and every kept place's GPU counts within noise. **Ask:** the headwall from the scar's floor, tp(-27500,-9400) facing north-east; the
-fan's rubble, tp(-30250,-3500) (−157 m) and tp(-36437,4050) (−496 m); the aprons on the map; the rate (TETHYS.md Open 3).
+raised its floor into the far layer's reach). On the young fan up to 2.3× the triangles (2.99M at −340 m, the forest's level); the load, `sample()`, the creatures and every kept place's GPU counts within noise. **Seen** by the person (6 Dec): the headwall and both fan places
+read, the whole kept (TETHYS.md Decided 6 Dec 1); what is left of the collapses is TETHYS.md Open 3.
 
 **v11.283 (5 Dec 2026): the flank collapses, generated** (TETHYS.md, Decided 5 Dec; region.js `rgColl`, `rgFan`; world.js `islandH`,
 `sample()`; test/region.js). Earth's rule, every draw by the member's own id: a shield fails while tall and growing, from when its cone stood
@@ -36,14 +44,6 @@ the person's word): ~100 kyr cycles since 1 Ma, lowstands −110 to −150, toda
 Each high island's terraces are cut from its own history (benches where its shoreline stood longest, ramps with soft risers, sharper to windward),
 not stamped. Seed 32's only terraced island, m109, has its band mostly under its barrier's lagoon, so little shows; m171 came out 15 m lower and
 two test places on its lee were re-found. Unseen: m109 at tp(103628,-16695), m171's lee. Open in TETHYS.md: the moon, deep time, raised benches.
-
-**v11.280 (4 Dec 2026): nothing pinned** (TETHYS.md steps 1–3; world.js, region.js, player.js, save.js; test/places.js, new). The one-offs
-are gone (the vent and its chimney, the seeps, the cone, the collapse, the dikes, ours' rifts, rim, lee shadow and tidal cylinder; the six vent
-species built, never placed); ours and the giant are un-pinned, so `ISLANDS` is the model's 14 members and the origin is +213 m on m168; a new
-game starts in random shallows, and the stage (menu, bestiary, lab, respawn, tests) is the shallows nearest the origin, found at load, (2473,
-1698). Every test that stood on ours stands at a found place (test/places.js). Findings in the CHANGELOG: the start's shallows are young rock with
-no sand or shelter near, the tidal front is a ~16 m depth contour round every island until the flow's pass, combat's ridge checks are marginal to
-the ground. **Ask:** a few new games' starts; the title screen's shot; TETHYS.md's Open (the curve, m122).
 
 ## Open
 
