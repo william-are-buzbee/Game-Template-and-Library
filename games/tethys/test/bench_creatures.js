@@ -34,7 +34,7 @@
 const path=require('path');
 const here=path.join(__dirname,'..'),roots=(process.env.BASE?[path.resolve(process.env.BASE)]:[]).concat([here]),N=+(process.env.N||8),FRAMES=+(process.env.FRAMES||300),BLOCK=+(process.env.BLOCK||20),SETTLE=+(process.env.SETTLE||60);
 const ONLY=new Set((process.env.ONLY||'build,cells,frame').split(','));
-const PL=require('./places.js'),PLACES={forest:PL.weed,atoll:[108100,4000],platform:[216062,15900],sea:[32000,-8000],wood:PL.wood}; // v11.280: a stalk forest and m168's coast wood (ours' forest at 330, 0 and the giant's coast at −12000, 6000 to v11.279); v11.284: the sea with test/benchpage.js's open water, over the deep floor 50 km east of m168 ((20000, 40000) to v11.283: two old fans raised its floor into the bottom-dwellers' reach, 1 body → 40)
+const PL=require('./places.js'),PLACES={forest:PL.weed,atoll:[108100,4000],platform:[216062,15900],sea:[36000,-32000],wood:PL.wood}; // v11.280: a stalk forest and m168's coast wood (ours' forest at 330, 0 and the giant's coast at −12000, 6000 to v11.279); v11.284: the sea with test/benchpage.js's open water, over the deep floor ((20000, 40000) to v11.283: two old fans raised its floor into the bottom-dwellers' reach, 1 body → 40); v11.286: 17 km south-south-west of m122 ((32000, −8000) to v11.285, which m122 put on its flank at −356)
 const {playwright,open}=require('./benchpage.js'); // the page, its clock and seed, and three's UUIDs on a stream of their own (test/benchpage.js, v11.179: shared with test/gpu.js)
 // ---- in the page: the bench's pieces as window.__bc, each called from node on its own (v11.237.1), so two pages can take turns ----
 function inPage(){const now=()=>window.__real(),B={};

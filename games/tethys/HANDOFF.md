@@ -9,6 +9,16 @@ asked whether the pictures' colouring could be in the game: the map (`n`) now ha
 pale to dark blue) and their north-west light, so a shield reads as a mountain, not a brown slab. A map convention, not the land's cover.
 Costs nothing in play. **Ask:** the map at a few zooms; the 3D land's colour is a separate question (vegetation), the person's.
 
+**v11.286 (6 Dec 2026): m122 back as the model makes it** (TETHYS.md, Decided 6 Dec 3; region.js `REGION_K.strike` gone; test/places.js
+rescanned). The person: *"add the island back as how the generator would've added it."* v11.244's strike by hand is gone with its knob: seed 32's
+m122 is a high island of 1,029 m, 46 km east-south-east of the stage, its barrier 12.4 km out, no collapse drawn. Its load sinks the plate within ~120 km
+(m168 29 m lower, 2,834 m; the east's summits within it 2–48 m), the saddle it shares with m168 lifts the floor between them, and six seamounts moved to it
+from the world's edges. The stage moved to (2006, 1654), and every test place with it (each line says what it was); four tests' places or
+bounds moved with the ground, each saying why (CHANGELOG). The bench places followed (the open water 17 km off m122, the shore and canopy at the
+flats; test/frames.js reads the forest from test/places.js, where it had the old one's numbers). The code costs nothing; each tree at
+its own places the cells, `sample()` and the creatures' frame are the same, and the stage from the surface asks 539 draws against 180 (a
+stalk shallows, half the frame under water, 137 creatures in sight against 77). **Ask:** m122 and m109 as a pair on the map (TETHYS.md Open 2); a new game's start at the moved stage.
+
 **v11.285 (6 Dec 2026): the big rocks' light far copies** (TETHYS.md, Decided 6 Dec; flora.js `rockGeo` `lite`, `ROCK_LITE`; far.js
 `farLod`, `BIG_LOD`; test/farlod.js, new; test/stub.js). The person on v11.284: the headwall and the slides' ground kept; *"Go with 1 first"*.
 Each rock kit has a copy from its own builder a facet level coarser (the same lumps, faces and shades): heaps 3,600 → 900 triangles, sheets
@@ -37,11 +47,6 @@ none, is stamped into the floor's 1 km grid at load, so `sample()` reads it wher
 scars (0.20 Ma's 1.1 km headwall a drowned bay); m109 two, worn; 2,850 km³ of fans. The abyssal's test place searches to 30 km; the tidewood
 stand keeps its place (17 trees → 13). The load, `sample()` and the GPU's counts unchanged within noise. Asked and answered (TETHYS.md,
 Decided 5 Dec 2); its places are gone with the re-rolled slides (v11.284).
-
-**v11.282 (5 Dec 2026): the sound's last two draws on streams of their own** (audio.js `AU_SRC_R`, `AU_THUMP_R`; test/sound.json). Where a
-bed's loop starts in its buffer and where a one-shot's noise starts came from `Math.random`, after the boot's draws, so any change to what the boot
-loads moved every shot and bed in test/sound.json (v11.280's stage did). Each is a seeded stream now; a change to the world moves no shot, buffer
-or bed (the stage moved, the bench's seed changed: 41 of 41 the same to the bit). test/sound.json re-recorded, within 0.3 LU. **Ask:** nothing.
 
 ## Open
 

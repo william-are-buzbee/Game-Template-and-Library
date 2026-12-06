@@ -51,7 +51,7 @@ member's state falls out) → **each member a record** (`rgRecord`: its profile,
 |---|---|
 | the province | derived, and checked against Earth's archipelagos by blind sheets (analysis_archipelago §10) |
 | the model's members | derived from their state, size and age, with the November passes (rift ridges and canyons v11.138, the insular slope v11.141, valleys v11.151) |
-| ours and the giant | **un-pinned** (v11.280): no longer records. The model's own members stand where they stood, born and built by the same rules and the November passes as every member: m168, a 2,863 m composite whose land reaches the origin, where ours stood, and m171, 1.5 km of land 28 km south-west of the origin. What stays of them is the province's frame, not islands: the plume track still passes under their two places at set ages (region.js `RG_ANCHOR`), and the plateau's top is the level solved for ours to v11.279 (`REGION_K.top`). One hand edit stays, seed 32's m122 struck (Open) |
+| ours and the giant | **un-pinned** (v11.280): no longer records. The model's own members stand where they stood, born and built by the same rules and the November passes as every member: m168, a 2,834 m composite whose land reaches the origin, where ours stood, and m171, 1.5 km of land 28 km south-west of the origin. What stays of them is the province's frame, not islands: the plume track still passes under their two places at set ages (region.js `RG_ANCHOR`), and the plateau's top is the level solved for ours to v11.279 (`REGION_K.top`). None by hand since v11.286: seed 32's m122, struck v11.244–285, is born as the model makes it (Decided 6 Dec) |
 | **the terraces** | **cut** (v11.281): each high island's from its own history, the sea on Tethys's curve over the rock its base carried (its own sinking, the swell, its neighbours' moat or arch), worked by the surf; benches where that shoreline stood longest, ramps with soft risers, sharper to windward and smeared in the lee (region.js `rgBench`). To v11.280 stamped: eight 12 m steps from −60 to −156, the same everywhere. Still stamped: the reefs' one bench at −122. Not cut: above today's sea, on active shields (Open) |
 | **the sea level** | **Tethys's own** (v11.281, below): an ice volume that grows slowly and melts at once, driven by Earth's orbital rhythms with each world's own phases (region.js `rgSeaSet`); since 1 Ma cycles of ~100 kyr, lowstands −120 to −150, highstands within 10 m of today, today early in an interglacial. Before 2.9 Ma still v11.280's sawtooth (Open). To v11.280 Earth's sawtooth with a straight fall, which never pauses, so cut no terrace |
 | **the collapses** | **generated** (v11.283, below): every island that stood more than 2.5 km over its base fails while it is tall and growing, on a flank between its rift arms; the scar an amphitheatre with a headwall, a chute down the flank, the debris spread over the floor; later lava fills the scars, so an active shield shows its last few and an old island its last ones worn down with it (region.js `rgColl`, `rgFan`; world.js `islandH`). At Tenerife's rate since v11.284 (the person's: more, if Earth allows), the fans' own ground rubble, boulders and crags while fresh. Seed 32: m168 eleven (two scars, heads to 800 m deep), m109 fifteen (two worn scars). Not built: slumps, turbidites, collapses on seamounts and reefs (Open) |
@@ -195,10 +195,10 @@ floor's abyssal hills and fracture zones are buried under it, hollows first, so 
 Never above −250 m (eased in from −350): where fans stack, the debris that would pile into the shallows is taken to spread and be reworked by
 the waves (m168's west flank, five fans and up to 800 m of debris, is held at −350 m).
 
-Seed 32 (v11.284): **m168** (the 2,863 m shield, 5.2 Ma, still growing) eleven collapses since 3.1 Ma, two left as scars — 0.19 Ma on its
-south-west (its head 800 m deep, its floor rubble below −157 m) and 0.73 Ma on its north (620 m), the other nine refilled or cut away by younger
-ones; five of them on the same west flank — its fans 50–240 km³ each, 1,600 km³ in all; **m109** (14 Ma, worn to 471 m) fifteen, between 12.6
-and 7.4 Ma, two left as worn scars 120–175 m deep, 1,730 km³ of fans under the drape; m171 and m165 too small. (v11.283: seven each, three and
+Seed 32 (v11.284): **m168** (the 2,834 m shield since v11.286 — 2,863 before m122's load — 5.2 Ma, still growing) eleven collapses since 3.1 Ma, two left as scars — 0.19 Ma on its
+south-west (its head 790 m deep, its floor rubble below −225 m; −157 to v11.285) and 0.73 Ma on its north (620 m), the other nine refilled or cut away by younger
+ones; five of them on the same west flank — its fans 50–240 km³ each, 1,600 km³ in all; **m109** (14 Ma, worn to 451 m; 471 to v11.285) fifteen, between 12.6
+and 7.4 Ma, two left as worn scars 120–175 m deep, 1,730 km³ of fans under the drape; m171 and m165 too small; m122 (v11.286) none drawn — above the threshold by 239 m for 2.7 Myr, an expected 1.9, and none came. (v11.283: seven each, three and
 two scars.) Seed 1234's m129 three (one drowned into its lagoon, as
 Kāne'ohe Bay lies in Nu'uanu's), seed 2026's m136 two meeting at its summit like El Hierro's.
 
@@ -215,8 +215,11 @@ lee's fires, the rust, the cheap reaction); the moon as built.
    awesome, it adds so much character and the landslide is unique and makes for great underwater geography."* Both of its places read (the
    headwall from the scar's floor, the fan's rubble), and over the map *"SO MUCH looks good."*
 2. **The big rocks' light far copies, next** (built v11.285): *"Go with 1 first"* — the copies v11.284 thinned the fans' rocks for want of.
-3. **m122 comes back** (Open 2, below; to be built v11.286): *"for 4 we can definately add the island back as how the generator would've
-   added it."* The strike of 26 Nov goes; seed 32's 799 m island stands beside m109 as the model makes it, and the pair is judged as made.
+3. **m122 comes back** (Open 2, below; built v11.286): *"for 4 we can definately add the island back as how the generator would've
+   added it."* The strike of 26 Nov goes, its knob with it (`REGION_K.strike`); seed 32's island stands 1,029 m beside m109 as the model makes
+   it (799 m when it was struck: the sea's curve and the terraces since moved it), its barrier reef 12.4 km out. Its load sinks the plate
+   within ~120 km (m168 29 m, the stage's shallows 25–70 m where the coast drew in), the saddle it shares with m168 lifts the floor between
+   them, and the seamounts' draw puts six round it and loses six at the world's edges.
 
 ## Open, for the person
 
@@ -225,8 +228,9 @@ lee's fires, the rust, the cheap reaction); the moon as built.
    the sea is still v11.280's sawtooth (the east's old banks were built on it, and the made curve's mean there moved them). *Raised benches:*
    none cut above today's sea (the highstands reach a few metres). *The reefs' bench at −122* is still stamped, and active shields carry no
    terraces (ours had them).
-2. **The struck m122** (region.js `REGION_K.strike`; the person, 26 Nov 2026: *"there shouldn't really be two sunken islands in one spot … pick
-   one and kill it"*): the one hand edit of the province left. Decided 6 Dec 3: it comes back as the model makes it (v11.286).
+2. **m122** (the person, 26 Nov 2026: *"there shouldn't really be two sunken islands in one spot … pick one and kill it"*; struck by hand
+   v11.244–285): back as the model makes it, Decided 6 Dec 3, built v11.286. Open: how the pair reads, m122 and m109 56 km apart in the map's
+   middle, each a high island inside its barrier.
 3. **The collapses** (v11.283–284, above): what is left. *The rate* is Tenerife's (Decided 5 Dec). *Not built:* slumps (the slow deep failures
    that bench a flank, Hawaii's Hilina), the turbidites a slide sheds far over the floor, collapses on seamounts and on the reefs' margins (the
    bites stand for those); hummocks finer than the floor's 1 km grid; the waves' reworking of a pile that reaches the shallows (a cap at −250 m

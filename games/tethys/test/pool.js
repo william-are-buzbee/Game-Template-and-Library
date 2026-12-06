@@ -106,7 +106,7 @@ X.worldClear();
 // v11.120 (analysis_flora_diversity §5.7): the storm clearings — a mosaic of patch ages over the exposed shallows (grow.js distAge), each
 // species back at its own pace (`succ`): the reef's polyps last, the canopy after its young, the turfs and crusts at once
 {const f=new Float32Array(9),F=id=>X.FLORA.find(e=>e.id===id);let n=0,cl=0,deep=1,calm=1;
-  const [SX,SZ]=PL.stage,[FX,FZ]=[2353,1658]; // v11.280: the stage's 3 km square (ours' to v11.279), and the fresh clearing nearest it
+  const [SX,SZ]=PL.stage,[FX,FZ]=[1926,1569]; // v11.280: the stage's 3 km square (ours' to v11.279), and the fresh clearing nearest it (v11.286: the stage moved; (2353, 1658) to v11.285)
   for(let x=SX-1500;x<SX+1500;x+=20)for(let z=SZ-1500;z<SZ+1500;z+=20){const h=X.sample(x,z,f).h;if(h<-60)deep=Math.min(deep,X.distAge(x,z,f[X.FI.expo],h));if(f[X.FI.expo]<0.25&&h<-3)calm=Math.min(calm,X.distAge(x,z,f[X.FI.expo],h));
     if(h<-35||h>-3||f[X.FI.expo]<0.3||f[X.FI.sub]<0.5)continue;n++;if(X.distAge(x,z,f[X.FI.expo],h)<0.999)cl++;}
   const fresh=X.distAge(FX,FZ,X.sample(FX,FZ,f)&&f[X.FI.expo],X.sample(FX,FZ).h);
