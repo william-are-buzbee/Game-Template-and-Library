@@ -90,3 +90,6 @@ same rings to a png), `tp(x,z,y)` in the game's console to go and look, `test/pr
   region.js `REGION_K.strike`): m109 stands alone; struck the other way, the saddles ring a deep pit where m109 stood. The person, on seeing m93 go
   first (v11.243, the two nearest the world's numeric centre, a misreading): "I was under the impression there shouldn't be a ton of sunken islands
   like this, just one visible or something." m93 restored.
+- 6 Dec 2026: "for 4 we can definately add the island back as how the generator would've added it" — the strike lifted (v11.286, its knob gone):
+  m122 stands 1,029 m (9.2 Ma, 1,334 km³; 799 m when struck, before the sea's curve and the terraces), its barrier 12.4 km out, beside m109
+  (451 m). Its load sinks the plate round it (m168 29 m, m109 20 m) and the saddle it shares with m168 lifts the floor between them.

@@ -139,9 +139,10 @@ v11.121; to v11.120 a 12° cone with a 7° land drawn over it, 2–2.6 V; `rgSha
 plus the plate's cooling (`plateAge`), the swell (`swell`, `swellW`) and the flexure of every load (`Te`, kei by `rgKei`); erosion (`erode`)
 and planing (`plane`, `wb`) after the shield; the reef by `rgSea` (Tethys's curve since v11.281, `rgSeaSet`: TETHYS.md; Earth's sawtooth to v11.280) at `reef` mm/yr decaying with depth (`light`), drowned
 past `photic`, none on the fed face (`fedL`, `fedK`). The pins' volumes are tuned by secant until their summits are `REGION_PINS`'s, and with them the members in `tune` (v11.121: the awesome
-shield's 2,533 m, the person's answer (c) — on Earth's slopes it needs `Te` 15, 6,290 km³). The members in `strike` (by seed; v11.244, the person: no two sunken
-islands in one spot) are never born — no record, reef, load or moat — and the pins refit without them: seed 32's m122, the 799 m island 48 km east of ours,
-54 km from m109's like island in the map's middle (v11.243 struck the atoll m93 by mistake). Each
+shield's 2,533 m, the person's answer (c) — on Earth's slopes it needs `Te` 15, 6,290 km³; no pins and nothing in `tune` since v11.280). Nothing is struck:
+v11.244–285 a `strike` table (by seed; the person, 26 Nov: no two sunken islands in one spot) kept seed 32's m122 from being born — no record, reef, load
+or moat — and since v11.286 (the person, 6 Dec: back "as how the generator would've added it") the knob is gone and m122 stands 1,029 m, 46 km east-south-east of
+the stage and 56 km from m109's like island in the map's middle (v11.243 struck the atoll m93 by mistake). Each
 member ends with a state (`RG_STATE`), its flat top, its shore, its first light and the neighbour it was settled from. `regionGrid` draws the
 province (and the game's own ground inside its square), `regionBasins` floods it from the edge for every cell's sill and the basins,
 `regionSeen` what clears the horizon from a point. ~0.3 s a run; `test/region.js` pins it.

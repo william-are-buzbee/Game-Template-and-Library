@@ -4,6 +4,16 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.286 (6 Dec 2026): m122 back as the model makes it** (TETHYS.md, Decided 6 Dec 3; region.js `REGION_K.strike` gone; test/places.js
+rescanned). The person: *"add the island back as how the generator would've added it."* v11.244's strike by hand is gone with its knob: seed 32's
+m122 is a high island of 1,029 m, 46 km east-south-east of the stage, its barrier 12.4 km out, no collapse drawn. Its load sinks the plate within ~120 km
+(m168 29 m lower, 2,834 m; the east's summits within it 2–48 m), the saddle it shares with m168 lifts the floor between them, and six seamounts moved to it
+from the world's edges. The stage moved to (2006, 1654), and every test place with it (each line says what it was); four tests' places or
+bounds moved with the ground, each saying why (CHANGELOG). The bench places followed (the open water 17 km off m122, the shore and canopy at the
+flats; test/frames.js reads the forest from test/places.js, where it had the old one's numbers). The code costs nothing; each tree at
+its own places the cells, `sample()` and the creatures' frame are the same, and the stage from the surface asks 539 draws against 180 (a
+stalk shallows, half the frame under water, 137 creatures in sight against 77). **Ask:** m122 and m109 as a pair on the map (TETHYS.md Open 2); a new game's start at the moved stage.
+
 **v11.284 (5 Dec 2026): more collapses, and fans that show** (TETHYS.md, Decided 5 Dec 2; region.js `RG_COLL`, `rgFan`, `rgFanG`,
 `rgGrain`; world.js `sample()`; flora.js; test/region.js, test/benchpage.js). The person on v11.283: cool cliffs, the islands good from the
 top; the fan's block at −834 m showed nothing; more slides if Earth allows. The rate doubled to Tenerife's (one per 260 kyr on m168, eleven
@@ -36,14 +46,6 @@ the person's word): ~100 kyr cycles since 1 Ma, lowstands −110 to −150, toda
 Each high island's terraces are cut from its own history (benches where its shoreline stood longest, ramps with soft risers, sharper to windward),
 not stamped. Seed 32's only terraced island, m109, has its band mostly under its barrier's lagoon, so little shows; m171 came out 15 m lower and
 two test places on its lee were re-found. Unseen: m109 at tp(103628,-16695), m171's lee. Open in TETHYS.md: the moon, deep time, raised benches.
-
-**v11.280 (4 Dec 2026): nothing pinned** (TETHYS.md steps 1–3; world.js, region.js, player.js, save.js; test/places.js, new). The one-offs
-are gone (the vent and its chimney, the seeps, the cone, the collapse, the dikes, ours' rifts, rim, lee shadow and tidal cylinder; the six vent
-species built, never placed); ours and the giant are un-pinned, so `ISLANDS` is the model's 14 members and the origin is +213 m on m168; a new
-game starts in random shallows, and the stage (menu, bestiary, lab, respawn, tests) is the shallows nearest the origin, found at load, (2473,
-1698). Every test that stood on ours stands at a found place (test/places.js). Findings in the CHANGELOG: the start's shallows are young rock with
-no sand or shelter near, the tidal front is a ~16 m depth contour round every island until the flow's pass, combat's ridge checks are marginal to
-the ground. **Ask:** a few new games' starts; the title screen's shot; TETHYS.md's Open (the curve, m122).
 
 ## Open
 
