@@ -554,8 +554,9 @@ function rgBite(R,m){const K=RG_BITE,h=mulberry(WB.hashString('bite:'+m.id)),r0=
 // away (newest first, `keep` at most); every one's debris on the floor (R.cfan, rgFan) — its volume the scar's at the island's size then, bulked
 // by `bulk`, run out L[0]·(V/10 km³)^0.4 m (L[1]–L[2]), spreading by `sp` to its end, its hummocks hk of its thickness (fading over hkT Myr under
 // the ooze) and nb blocks br m in radius, bh m tall
-const RG_CL=19,RG_COLL={on:true,Hc:2500,rate:1.5,post:0.8,keep:3,ref:2.5,but:0.8,jit:0.4,w:[0.25,0.45],u0:[0.15,0.4],d:[0.35,0.55],dt:[0.3,60,300],g:0.25,lh:0.6,ww:[0.9,2.2,2.5],e:0.08,min:60,sh:40,
-  fan:{bulk:1.2,L:[20000,8000,80000],sp:2.5,p:0.7,back:0.12,hk:0.45,hkT:4,f:1/2500,nb:[2,5],br:[1200,3000],bh:[80,300]}};
+const RG_CL=19,RG_COLL={on:true,Hc:2500,rate:3,post:0.8,keep:3,ref:2.5,but:0.8,jit:0.4,w:[0.25,0.45],u0:[0.15,0.4],d:[0.35,0.55],dt:[0.3,60,300],g:0.25,lh:0.6,ww:[0.9,2.2,2.5],e:0.08,min:60,sh:40,
+  fan:{bulk:1.2,L:[20000,8000,80000],sp:2.5,p:0.7,back:0.12,hk:0.45,hkT:4,f:1/2500,nb:[2,5],br:[1200,3000],bh:[80,300],
+    gd:[5,30],gt:[1,0.5],rub:[0.3,0.8],top:-250,ts:100,bur:[60,200]}};
 // a fan's shape's integral over its length and width (rgFan's (1 − t)^p, its spread and its cross-section), its thickness at the toe its volume over this, L and w
 const RG_FAN_I=(()=>{const F=RG_COLL.fan,n=400;let a=0,b=0;for(let i=0;i<n;i++){const t=(i+0.5)/n;a+=Math.pow(1-t,F.p)*(1+F.sp*t)/n;b+=Math.pow(1-t*t,0.6)/n;}return 2*a*b;})();
 // a collapse's depth at u along its axis (world.js islandH's): D0 at the head's top u0, Dt at the coast Lr, none at the toe u1
@@ -591,15 +592,25 @@ function rgColl(R,m,K,M){const C=RG_COLL,L=R.land;if(!C.on||!L||L.b||R.sat||!R.a
   if(sc.length){const T=new Float64Array(sc.length*RG_CL);sc.forEach((q,i)=>T.set(q.v,i*RG_CL));R.coll=T;}R.cfan=fan;}
 // a fan's debris into the floor's grid (rgBuild, after every record): its thickness T at its toe falling to its end L m on as (1 − t)^p, w m to a
 // side spreading by sp, across as (1 − ℓ²)^0.6, eased in over `back` of L behind the toe (onto the flank), hummocky by hk of it over 1/f m, its blocks on it
-function rgFan(Fn){const F=RG_FL,K=RG_COLL.fan;if(!F)return;const G=F.G,dx=Fn.dx,dz=Fn.dz,B=Fn.blk;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9,b0=1e9,b1=-1e9;
+// v11.284, its ground (F.C beside F.H, and the debris' thickness F.D; rgFanG reads them): where its debris lies 5–30 m thick or more over the
+// blocky half by its toe, and under its blocks, fresh rubble, bare to 0.3 Myr and buried by the drape by 0.8 (Earth's hemipelagic 1–2 cm a kyr
+// near the islands: 3–16 m over boulders and blocks of 1–14 m; the hummocks and big blocks stay as relief, hkT); the most of every fan's at a node
+function rgFan(Fn){const F=RG_FL,K=RG_COLL.fan;if(!F)return;const G=F.G,dx=Fn.dx,dz=Fn.dz,B=Fn.blk,ec=smooth(K.rub[1],K.rub[0],Fn.t);let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9,b0=1e9,b1=-1e9;
+  if(!F.C){F.C=new Float32Array(F.H.length);F.D=new Float32Array(F.H.length);}
   for(const [t,s] of [[-K.back,-1],[-K.back,1],[1,-1],[1,1]]){const hw=Fn.w*(1+K.sp*Math.max(0,t)),x=Fn.x+dx*t*Fn.L-dz*s*hw,z=Fn.z+dz*t*Fn.L+dx*s*hw;x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z);} // its corners
   for(const b of B){const t=((b.x-Fn.x)*dx+(b.z-Fn.z)*dz)/Fn.L;b0=Math.min(b0,t-b.r/Fn.L);b1=Math.max(b1,t+b.r/Fn.L);x0=Math.min(x0,b.x-b.r);x1=Math.max(x1,b.x+b.r);z0=Math.min(z0,b.z-b.r);z1=Math.max(z1,b.z+b.r);} // the blocks' span along it
   const i0=Math.max(0,Math.floor((x0-F.x0)/G)+F.mi),i1=Math.min(F.nx-1,Math.ceil((x1-F.x0)/G)+F.mi),j0=Math.max(0,Math.floor((z0-F.z0)/G)+F.mj),j1=Math.min(F.nz-1,Math.ceil((z1-F.z0)/G)+F.mj);
   for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const x=F.x0+(i-F.mi)*G,z=F.z0+(j-F.mj)*G,px=x-Fn.x,pz=z-Fn.z,t=(px*dx+pz*dz)/Fn.L,bk=t>=b0&&t<=b1;if((t<=-K.back||t>=1)&&!bk)continue;
-    const hw=Fn.w*(1+K.sp*Math.max(0,t)),l=(pz*dx-px*dz)/hw;let d=0;
-    if(Math.abs(l)<1&&t>-K.back&&t<1)d=Fn.T*Math.pow(1-Math.max(0,t),K.p)*Math.pow(1-l*l,0.6)*smooth(-K.back,0,t)*(1+Fn.hk*(fbm(x*K.f+Fn.ox,z*K.f+Fn.oz,2)-0.5)*4);
-    if(bk)for(const b of B){const ex=x-b.x,ez=z-b.z,q2=(ex*ex+ez*ez)/(b.r*b.r);if(q2<1)d=Math.max(d,b.h*Math.pow(1-q2,1.5)+0.5*d);} /* q², not Math.hypot (0.75M calls were 40 ms of the load), and only in the blocks' span */
-    if(d>0)F.H[j*F.nx+i]+=d;}}
+    const hw=Fn.w*(1+K.sp*Math.max(0,t)),l=(pz*dx-px*dz)/hw;let d=0,g=0;
+    if(Math.abs(l)<1&&t>-K.back&&t<1){d=Fn.T*Math.pow(1-Math.max(0,t),K.p)*Math.pow(1-l*l,0.6)*smooth(-K.back,0,t)*(1+Fn.hk*(fbm(x*K.f+Fn.ox,z*K.f+Fn.oz,2)-0.5)*4);g=smooth(K.gd[0],K.gd[1],d)*smooth(K.gt[0],K.gt[1],t);}
+    if(bk)for(const b of B){const ex=x-b.x,ez=z-b.z,q2=(ex*ex+ez*ez)/(b.r*b.r);if(q2<1){d=Math.max(d,b.h*Math.pow(1-q2,1.5)+0.5*d);g=Math.max(g,smooth(1,0.5,q2));}} /* q², not Math.hypot (0.75M calls were 40 ms of the load), and only in the blocks' span */
+    const k=j*F.nx+i;if(d>0){const h0=F.H[k],y=h0+d,c=K.top-K.ts;F.H[k]=y<=c?y:Math.max(h0,K.top-K.ts*Math.exp(-(y-c)/K.ts));F.D[k]+=F.H[k]-h0;} /* v11.284: never up past top, easing in over ts: debris that would pile into the shallows spreads and the waves rework it, and the shallows stay the islands' (five fans off m168's west flank put a −622 m floor at −104) */if(g>0){F.C[k]=Math.max(F.C[k],g*ec);if(F.D[k]===0)F.D[k]=1e-3;}}} /* D marks every node a fan touched, for rgFanG's test */
+// the fans' ground at x, z (v11.284; sample()'s): rgFan's fresh rubble on the floor's grid and the debris' thickness, bilinear (RG_FG.c, .d), 0 where
+// no fan lies
+const RG_FG={c:0,d:0};
+function rgFanG(x,z){const F=RG_FL,o=RG_FG;o.c=0;o.d=0;if(!F||!F.C)return o;const u=(x-F.x0)/F.G+F.mi,v=(z-F.z0)/F.G+F.mj,i=Math.floor(u),j=Math.floor(v);if(!(i>=0&&j>=0&&i<F.nx-1&&j<F.nz-1))return o;
+  const n=F.nx,k=j*n+i,C=F.C,D=F.D;if(D[k]===0&&D[k+1]===0&&D[k+n]===0&&D[k+n+1]===0)return o;const a=u-i,b=v-j,a1=1-a,b1=1-b;
+  o.c=(C[k]*a1+C[k+1]*a)*b1+(C[k+n]*a1+C[k+n+1]*a)*b;o.d=(D[k]*a1+D[k+1]*a)*b1+(D[k+n]*a1+D[k+n+1]*a)*b;return o;}
 // the records: shaped, the buried struck, the rest kept if their foot reaches the world; the floor's grid over the world and every kept record's land.
 // v11.106 (GLOBE §10.1 step 4, the world to ±WHALF): in two passes, so the old square's records are v11.102's to the bit — first the members
 // that reach the old square (HALF + 2 km, as v11.102–105 built them: the same list, order, rng and noise seeds), then the rest that reach the
@@ -887,11 +898,14 @@ function rgGrainBuild(Rg){const K=RG_GR_K;if(!K.on)return null;const F=Rg.fz,rng
     for(let j=Math.max(0,Math.floor((z-e-gz0)/C));j<=Math.min(gnz-1,Math.floor((z+e-gz0)/C));j++)for(let i=Math.max(0,Math.floor((x-e-gx0)/C));i<=Math.min(gnx-1,Math.floor((x+e-gx0)/C));i++)cells[j*gnx+i].push(q);}
   const la=[];for(let n=n0;n<=n1;n++)la.push(lines.get(n)||null); /* v11.148: the lines by n − n0 (rgGrain's read; a Map's lookup at every point was a tenth of the grain) */
   return {F,cu,su,u0,nu,lines,la,n0,n1,sm,cells,gx0,gz0,gnx,gnz,C};}
-// the grain at (x, z): returns all of it; into o.hill the abyssal hills alone and o.s its smooth part (the zones and the seamounts' bodies)
-function rgGrain(x,z,o){const G=RG_GR,K=RG_GR_K,F=G.F,u=x*G.cu+z*G.su,v=x*F.nx+z*F.nz,Hk=K.hill;
-  const hill=Hk.A*clamp(0.6+2*(fbm(u*Hk.patch+3.1,v*Hk.patch+8.3,1)-0.5),0.2,1.2)*(fbm(u*Hk.fu+13.1,v*Hk.fu/Hk.ani+7.7,Hk.oct)-0.5)*2+Hk.fA*(fbm(x*Hk.ff+23,z*Hk.ff+71,1)-0.5)*2;
+// the grain at (x, z): returns all of it; into o.hill the abyssal hills alone and o.s its smooth part (the zones and the seamounts' bodies). Under d m of
+// a slide's debris (v11.284, rgFanG's) the hills and the zones are buried, their hollows first (RG_COLL.fan.bur: e-folding under 60 m, the crests
+// under 200): a fan is a smooth apron, its own hummocks and blocks on it (rgFan); the seamounts, placed on the floor the fans raised, stand out of it
+function rgGrain(x,z,o,d){const G=RG_GR,K=RG_GR_K,F=G.F,u=x*G.cu+z*G.su,v=x*F.nx+z*F.nz,Hk=K.hill;
+  let hill=Hk.A*clamp(0.6+2*(fbm(u*Hk.patch+3.1,v*Hk.patch+8.3,1)-0.5),0.2,1.2)*(fbm(u*Hk.fu+13.1,v*Hk.fu/Hk.ani+7.7,Hk.oct)-0.5)*2+Hk.fA*(fbm(x*Hk.ff+23,z*Hk.ff+71,1)-0.5)*2;
   let g=0;const n=Math.round((v-F.ph0)/F.sp),L=n>=G.n0&&n<=G.n1?G.la[n-G.n0]:null;if(L){const t=(u-G.u0)/1000,i=Math.max(0,Math.min(G.nu-2,Math.floor(t))),f=Math.min(1,Math.max(0,t-i)),D=L.dep[i]+(L.dep[i+1]-L.dep[i])*f,wb=L.wob[i]+(L.wob[i+1]-L.wob[i])*f,
-    d=(v+wb-(F.ph0+F.sp*n))/K.fz.w*L.side;g=-D*Math.exp(-d*d)+K.fz.ridge*D*Math.exp(-(d-1.8)*(d-1.8));}
+    e=(v+wb-(F.ph0+F.sp*n))/K.fz.w*L.side;g=-D*Math.exp(-e*e)+K.fz.ridge*D*Math.exp(-(e-1.8)*(e-1.8));}
+  if(d>0){const b=RG_COLL.fan.bur;hill*=Math.exp(-d/(hill<0?b[0]:b[1]));g*=Math.exp(-d/(g<0?b[0]:b[1]));} // v11.284: under a fan
   const ci=Math.floor((x-G.gx0)/G.C),cj=Math.floor((z-G.gz0)/G.C);if(ci>=0&&cj>=0&&ci<G.gnx&&cj<G.gnz){const S=G.cells[cj*G.gnx+ci];for(let k=0;k<S.length;k++){const q=S[k],dx=x-q.x,dz=z-q.z,r2=dx*dx+dz*dz,e=q.R*1.3;if(r2>=e*e)continue;
     const r=Math.sqrt(r2)||1e-6,c=dx/r,sn=dz/r,c2=c*c-sn*sn,s2=2*c*sn,c3=c*(4*c*c-3),s3=sn*(3-4*sn*sn),Rl=q.R*(1+q.c2*c2+q.s2*s2+q.c3*c3+q.s3*s3),t=1-r/Rl;if(t>0)g=Math.max(g,q.H*Math.pow(t,1.6));}}
   o.hill=hill;o.s=g;return Math.max(-K.lo,hill+g);}

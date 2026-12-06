@@ -1,5 +1,5 @@
 {
- "version": "v11.283",
+ "version": "v11.284",
  "sounds": [
   {
    "name": "bed_body_pass",
@@ -455,9 +455,9 @@
    "name": "mix_forest",
    "group": "mix",
    "what": "a stalk forest 9 km north of the stage, 10 m over its floor: the heaviest place for creatures and flora (ours' shelf forest at (330, 0) to v11.279)",
-   "fp": "f5c944df17e4",
+   "fp": "75311e5242c8",
    "secs": 8,
-   "lufs": -36.5,
+   "lufs": -36.6,
    "stmax": -36.1,
    "peak": -25,
    "centroid": 297,
@@ -472,17 +472,17 @@
   {
    "name": "mix_open",
    "group": "mix",
-   "what": "open water over the deep floor: the water column, the snow and the fog alone",
-   "fp": "a61c73eed94f",
+   "what": "open water over the deep floor, 50 km east of m168 and no fan under it: the water column, the snow and the fog alone ((20000, 40000) to v11.283)",
+   "fp": "9a9ac96ba5dd",
    "secs": 8,
-   "lufs": -41.3,
-   "stmax": -41,
-   "peak": -29.6,
-   "centroid": 222,
+   "lufs": -40.9,
+   "stmax": -40.6,
+   "peak": -29,
+   "centroid": 221,
    "bands": [
-    0.51,
-    0.39,
-    0.11,
+    0.47,
+    0.43,
+    0.1,
     0,
     0
    ]
