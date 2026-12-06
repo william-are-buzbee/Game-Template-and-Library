@@ -226,7 +226,7 @@ body.creator #title{opacity:0!important}
 <div id="fade" class="layer"></div>
 <canvas id="spark" class="layer"></canvas>
 <div id="stats"></div>
-<script>window.TETHYS_BUILD={v:"v11.285",wh:"d14a680a94f133d6"};</script>
+<script>window.TETHYS_BUILD={v:"v11.286",wh:"d1316e84938e03cf"};</script>
 <script>
 // loader.js — the page's loader, in tethys.html only, outside the game's bundle and before it: three.js and the world cache fetched side by side, then the
 // game. Since v11.215 (three.js-ready) three.js is loaded as a module — every release after r160 is only that — with import(); its exports are copied onto
@@ -1776,7 +1776,6 @@ const REGION_K={
   fedK:0,         // the reef's growth on a fed member, as a share of K.reef (PLANET: the lime polyps win only in clear, bright water; the weed takes fed shallows)
   erode:0.15,     // per Myr: subaerial erosion (the land's height over the sea lost at this rate: 0.07 mm/yr at 450 m). v11.121 (analysis_archipelago §6; the person, 12 Nov 2026: "let's say 10"): high islands that last ~10 Myr, as a slow plate's do (Mauritius 828 m at ~8 Ma, Gran Canaria 1,956 m at 14.5); to v11.120 0.45, a fast plate's clock run on a slow one
   tune:{},        // members held to a summit today, by id: their volume solved for it (the pins were, to v11.279). v11.121–279 (the person, 12 Nov 2026, answer (c)) m153, seed 32's awesome shield, at its 2,533 m; struck v11.280 (TETHYS.md: nothing pinned) — un-pinned, the young end's vents build one composite (m168, 2,979 m) that takes it, and the id names another vent
-  strike:{32:['m122']}, // members struck by hand, by seed (an id names another member under another seed): the volcano and its vents never born, so no record, reef, load or moat, and the tuned refitted without it. v11.244 (the person, 26 Nov 2026: "there shouldn't really be two sunken islands in one spot … pick one and kill it", the two high islands in the map's middle, each in its own drowned ring): seed 32's m122, the 799 m island 48 km east of ours (9.2 Ma, 1,306 km³), 54 km from m109 (470 m, 14.3 Ma) — m109 stands alone; struck the other way, the saddles ring a deep pit where m109 stood. v11.243 struck the atoll m93 by mistake (the two nearest the world's centre), restored
   plane:0.3,      // mm/yr: the waves' planing of rock in the surf band, wave base to +30
   wb:10,          // m: wave base
   platW:70,       // km: the plateau's half-width about the track (the tail's aprons); it falls to the plate over the next 40
@@ -1918,7 +1917,6 @@ function regionModel(Kin){
         m.Tspan=first.age-Math.min(...vs.map(q=>q.age-q.Ts));}
       m.inSq=m.x>sq[0]&&m.x<sq[1]&&m.z>sq[2]&&m.z<sq[3];keep.push(m);}
     M.length=0;for(const m of keep)M.push(m);}
-  {const X=K.strike&&K.strike[K.seed];if(X&&X.length){const keep=M.filter(m=>!X.includes(m.id));M.length=0;for(const m of keep)M.push(m);}} // K.strike: struck by hand, the volcano and its vents never born (the births' draws, and every other member's id, as before); the tuned refitted without it
   M.forEach(rgShape);
   for(const id in K.tune||{}){const m=M.find(q=>q.id===id);if(m){m.target=K.tune[id];m.tuned=true;}} // v11.121: members held to a summit (K.tune)
   // the plateau: a band about the track and the head's disc at its old end, the plate beyond, its top at K.top

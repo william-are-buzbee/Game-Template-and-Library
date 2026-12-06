@@ -1,5 +1,5 @@
 {
- "version": "v11.285",
+ "version": "v11.286",
  "sounds": [
   {
    "name": "bed_body_pass",
@@ -401,16 +401,16 @@
    "name": "mix_atoll",
    "group": "mix",
    "what": "the atoll 110 km east, 10 m down on its slope, facing its rim: a dense kelp stand, the most triangles under water",
-   "fp": "6f96d7ee3db7",
+   "fp": "2b676f695b92",
    "secs": 8,
    "lufs": -36.5,
-   "stmax": -35.5,
-   "peak": -23.6,
-   "centroid": 263,
+   "stmax": -35.7,
+   "peak": -23.4,
+   "centroid": 330,
    "bands": [
-    0.38,
-    0.5,
-    0.11,
+    0.34,
+    0.48,
+    0.17,
     0.01,
     0
    ]
@@ -418,17 +418,17 @@
   {
    "name": "mix_canopy",
    "group": "mix",
-   "what": "3 m down off the same shore, 60 m out over 6 m of water, facing it",
-   "fp": "f59088660d45",
+   "what": "4 m down off the same shore, 40 m out over 6.5 m of water, facing it (3 m down at yaw 0.61 to v11.285: here at 3 the camera stood above the water)",
+   "fp": "69deacc79529",
    "secs": 8,
-   "lufs": -31.3,
-   "stmax": -30.3,
-   "peak": -19.8,
-   "centroid": 220,
+   "lufs": -31.1,
+   "stmax": -30.6,
+   "peak": -18.2,
+   "centroid": 227,
    "bands": [
     0.25,
-    0.69,
-    0.06,
+    0.67,
+    0.07,
     0,
     0
    ]
@@ -436,17 +436,17 @@
   {
    "name": "mix_coast",
    "group": "mix",
-   "what": "m168's coast from the sea's surface at the stage, facing the shore 180 m off and the island's 2.9 km behind it: the horizon pass, the sky, the clouds, the land (the giant's to v11.279)",
-   "fp": "1ed31d0cee8c",
+   "what": "m168's coast from the sea's surface at the stage, facing the shore 70 m off (180 at yaw 0.96 to v11.285) and the island's 2.8 km behind it: the horizon pass, the sky, the clouds, the land (the giant's to v11.279)",
+   "fp": "84c41565f99f",
    "secs": 8,
-   "lufs": -35.6,
-   "stmax": -34.5,
-   "peak": -24.5,
-   "centroid": 248,
+   "lufs": -34.5,
+   "stmax": -33.6,
+   "peak": -22.8,
+   "centroid": 237,
    "bands": [
-    0.27,
+    0.28,
     0.63,
-    0.09,
+    0.08,
     0.01,
     0
    ]
@@ -454,17 +454,17 @@
   {
    "name": "mix_forest",
    "group": "mix",
-   "what": "a stalk forest 9 km north of the stage, 10 m over its floor: the heaviest place for creatures and flora (ours' shelf forest at (330, 0) to v11.279)",
-   "fp": "75311e5242c8",
+   "what": "a stalk forest 12 km north-west of the stage, 10 m over its floor (−18 over (733, 10518) to v11.285): the heaviest place for creatures and flora (ours' shelf forest at (330, 0) to v11.279)",
+   "fp": "0e731555e60f",
    "secs": 8,
-   "lufs": -36.6,
-   "stmax": -36.1,
-   "peak": -25,
-   "centroid": 297,
+   "lufs": -40.6,
+   "stmax": -40,
+   "peak": -29,
+   "centroid": 291,
    "bands": [
-    0.45,
-    0.36,
-    0.17,
+    0.42,
+    0.42,
+    0.15,
     0.01,
     0
    ]
@@ -472,16 +472,16 @@
   {
    "name": "mix_open",
    "group": "mix",
-   "what": "open water over the deep floor, 50 km east of m168 and no fan under it: the water column, the snow and the fog alone ((20000, 40000) to v11.283)",
-   "fp": "9a9ac96ba5dd",
+   "what": "open water over the deep floor (−1,382; under −1,250 for 1.2 km round), no fan under it, 17 km south-south-west of m122: the water column, the snow and the fog alone ((32000, −8000) to v11.285, which m122 put on its flank; (20000, 40000) to v11.283)",
+   "fp": "400713e52fb8",
    "secs": 8,
-   "lufs": -40.9,
-   "stmax": -40.6,
-   "peak": -29,
-   "centroid": 221,
+   "lufs": -41.3,
+   "stmax": -40.9,
+   "peak": -29.7,
+   "centroid": 224,
    "bands": [
     0.47,
-    0.43,
+    0.42,
     0.1,
     0,
     0
@@ -490,17 +490,17 @@
   {
    "name": "mix_shore",
    "group": "mix",
-   "what": "a gentle shore 1 km from the stage, from the water's surface 1.5 m deep at low water, facing the beach (ours' north shore to v11.279); the body held at 0.6",
-   "fp": "8606a11bffd7",
+   "what": "the flats' shore 6.5 km from the stage, from the water's surface over a floor 1.5 m under the mean sea, facing its bar 1 m up and 20 m on ((1719, 2449) at yaw 0.61 to v11.285) (ours' north shore to v11.279); the body held at 0.6",
+   "fp": "eeaeccb007ac",
    "secs": 8,
    "lufs": -30.8,
-   "stmax": -29.6,
-   "peak": -17.1,
-   "centroid": 230,
+   "stmax": -29.7,
+   "peak": -18.7,
+   "centroid": 223,
    "bands": [
-    0.29,
-    0.63,
-    0.07,
+    0.28,
+    0.65,
+    0.06,
     0,
     0
    ]
@@ -508,17 +508,17 @@
   {
    "name": "mix_wood",
    "group": "mix",
-   "what": "inside m168's coast wood above the stage, 3 m over the ground (the giant's windward forest to v11.279)",
-   "fp": "18a4854db4c9",
+   "what": "inside m168's coast wood above the stage, 3 m over the ground (109.5 to v11.285) (the giant's windward forest to v11.279)",
+   "fp": "d3cd6fef863a",
    "secs": 8,
    "lufs": -38.7,
-   "stmax": -38.5,
-   "peak": -28.1,
-   "centroid": 336,
+   "stmax": -38.6,
+   "peak": -28.2,
+   "centroid": 327,
    "bands": [
-    0.2,
-    0.62,
-    0.18,
+    0.23,
+    0.6,
+    0.17,
     0.01,
     0
    ]
