@@ -1336,7 +1336,7 @@ get only the sun/hemi (the light pool is assigned by distance), so distant vents
   low), the same bounds. A region holds two instanced meshes a kit, the whole and the copy, and packs each instance into one of them from its
   own list (`mats`, `cols`): within `BIG_LOD` (150 m) of the camera the whole, past it the copy. A region packs when it comes into sight, when
   the camera has moved `BIG_LOD_STEP` (20 m) since its last pack, or when its square passes wholly beyond 170 m (then the copy alone, once);
-  only what is packed is uploaded (`updateRange`). On a fan at −340 m the frame's triangles went 2.99M → 2.02M, at −145 m 2.18M → 1.49M; the
+  only what is packed is uploaded (chunks.js `poolUp`, either three's ranges). On a fan at −340 m the frame's triangles went 2.99M → 2.02M, at −145 m 2.18M → 1.49M; the
   copies against the whole, every kit in a frame either way, differ by at most 3 of 255 in 0.65% of the pixels at −340 m and 1 of 255 at
   −145 m. The reef's kits (≤1,124) and the blocks (36) have none. `test/farlod.js`.
 - **Landmarks** (`LMK`): the chimney (the ribcage struck v11.100; the neck gone before) (the arches, the great lantern and

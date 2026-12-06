@@ -14202,7 +14202,8 @@ would've added it"*, next, v11.286).
   (heaps 900, sheets 420), 0.6 on low (540, 252), the same bounds. A region draws each kit with two instanced meshes, the whole and the copy,
   and packs every instance into one of them from its own list: the whole within `BIG_LOD` of the camera, the copy past it. It packs as it comes
   into sight, when the camera has moved `BIG_LOD_STEP` since its last pack, and once when its square passes wholly beyond 170 m (the copy
-  alone); only what is packed is uploaded (`updateRange`). The reef's kits (612–1,124 triangles, in the shallows) and the blocks (36) have none.
+  alone); only what is packed is uploaded (chunks.js `poolUp`, r128's `updateRange` or a later three's `updateRanges`; the first push wrote r128's
+  alone, and test/three187.js failed on r187). The reef's kits (612–1,124 triangles, in the shallows) and the blocks (36) have none.
 - **test/farlod.js** (new, in `--test`): every kit has a copy of a quarter of its triangles (0.6 low) and its bounds; on the fan, the regions
   built and the camera swum 600 m down it and back, then held: every region in sight packed, every instance drawn once between the two meshes
   with its own colour, the whole within 170 m and the copy past 130, a mesh shown only when it holds any. Two broken packers (the radius
