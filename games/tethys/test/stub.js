@@ -76,7 +76,7 @@ class Group extends Object3D{}
 class Mesh extends Object3D{constructor(g,m){super();this.isMesh=true;this.geometry=g;this.material=m;}}
 class Points extends Object3D{constructor(g,m){super();this.isPoints=true;this.geometry=g;this.material=m;}}
 class LineSegments extends Object3D{constructor(g,m){super();this.isLineSegments=true;this.geometry=g;this.material=m;}}
-class InstancedMesh extends Mesh{constructor(g,m,n){super(g,m);this.isInstancedMesh=true;this.count=n;this.instanceMatrix=new InstancedBufferAttribute(new Float32Array(n*16),16);this.instanceColor=null;} dispose(){} setMatrixAt(i,m){this.instanceMatrix.array.set(m.elements,i*16);} setColorAt(){this.instanceColor={needsUpdate:false};}}
+class InstancedMesh extends Mesh{constructor(g,m,n){super(g,m);this.isInstancedMesh=true;this.count=n;this.instanceMatrix=new InstancedBufferAttribute(new Float32Array(n*16),16);this.instanceColor=null;} dispose(){} setMatrixAt(i,m){this.instanceMatrix.array.set(m.elements,i*16);} setColorAt(i,c){if(!this.instanceColor)this.instanceColor=new InstancedBufferAttribute(new Float32Array(this.count*3),3);const a=this.instanceColor.array;a[i*3]=c.r;a[i*3+1]=c.g;a[i*3+2]=c.b;}} /* setColorAt as r128's (v11.285: to v11.284 a flag alone; far.js farLod packs the colours) */
 class Material{constructor(o){Object.assign(this,o||{});this.color=new Color(o&&o.color);this.opacity=1;} dispose(){}}
 class Scene extends Object3D{}
 const LIGHTS=[]; // every light made (v11.93.3): render asks them first

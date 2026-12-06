@@ -345,7 +345,7 @@ function* genRegion(ri,rj){
   if(wd){let W=wd;if(P.length/3>FG*FG){W=new Float32Array(P.length/3*4);W.set(wd);for(let v=FG*FG;v<P.length/3;v++)W[v*4+2]=1;}geo.setAttribute('aWood',new THREE.BufferAttribute(W,4));} // the apron's vertices (past the world's edge, the open floor) carry none
   geo.computeVertexNormals();
   const mesh=new THREE.Mesh(geo,TERRAIN_MAT);mesh.frustumCulled=false;
-  const reg={ri:ri,rj:rj,ci0:ci0,cj0:cj0,cx:x0+FR*CELL/2,cz:z0+FR*CELL/2,hg:hg,N:N,geo:geo,group:new THREE.Group(),sphere:null,imps:[],ext:ext};reg.group.position.set(ox,0,oz);
+  const reg={ri:ri,rj:rj,ci0:ci0,cj0:cj0,cx:x0+FR*CELL/2,cz:z0+FR*CELL/2,hg:hg,N:N,geo:geo,group:new THREE.Group(),sphere:null,imps:[],ext:ext,lods:[],lodAll:-1,lodP:[0,0,0]}; /* lods, lodAll, lodP: the kits' light copies (farLod; lodAll −1 never packed, 1 all the copy, 0 split) */reg.group.position.set(ox,0,oz);
   reg.group.add(mesh);
   const top=Math.max(maxH,0)+120; // structures stand up to ~100 over the ground
   reg.sphere=new THREE.Sphere(new THREE.Vector3(reg.cx,(minH+top)/2,reg.cz),Math.hypot(FR*CELL*0.71+80+ext,(top-minH)/2+(ext?600:0))); // an edge region's sphere takes its apron in (the void floor is ~550 under the apron)
@@ -354,9 +354,13 @@ function* genRegion(ri,rj){
   const byGeo=new Map();
   for(let dj=0;dj<FR;dj++)for(let di=0;di<FR;di++){for(const s of (yield* bigsGen(ci0+di,cj0+dj))){let L=byGeo.get(s.f.geo);if(!L){L=[];byGeo.set(s.f.geo,L);}L.push(s);}yield;}
   const c=new THREE.Color();
-  byGeo.forEach((L,g)=>{const im=new THREE.InstancedMesh(g,L[0].f.farMat||MATROCKB,L.length);im.frustumCulled=false;cutFit(im.material,g); // cutFit (v11.211, scene.js)
+  byGeo.forEach((L,g)=>{const mt=L[0].f.farMat||MATROCKB,gl=ROCK_LITE.get(g),im=new THREE.InstancedMesh(g,mt,L.length);im.frustumCulled=false;cutFit(im.material,g); // cutFit (v11.211, scene.js)
     for(let i=0;i<L.length;i++){im.setMatrixAt(i,L[i].m);c.setRGB(L[i].col[0],L[i].col[1],L[i].col[2]);im.setColorAt(i,c);}instLocal(im,L,ox,oz,q=>q.m);
-    im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;reg.group.add(im);});
+    im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;reg.group.add(im);
+    if(gl&&im.instanceColor){const il=new THREE.InstancedMesh(gl,mt,L.length),n=L.length,P=new Float32Array(n*3);il.frustumCulled=false;cutFit(mt,gl); // its light copy (v11.285): farLod packs the two from mats and cols
+      for(let i=0;i<n;i++){il.setColorAt(i,c);const e=L[i].m.elements;P[i*3]=e[12];P[i*3+1]=e[13];P[i*3+2]=e[14];}
+      const ma=/** @type {Float32Array} */(im.instanceMatrix.array),ca=/** @type {Float32Array} */(im.instanceColor.array);/** @type {Float32Array} */(il.instanceMatrix.array).set(ma);/** @type {Float32Array} */(il.instanceColor.array).set(ca); /* both whole until the first pack (hidden: farLod packs a region as it comes into sight) */
+      reg.lods.push({im:im,il:il,n:n,P:P,mats:ma.slice(),cols:ca.slice()});im.visible=false;il.visible=false;reg.group.add(il);}});
   yield;
   // the boulders (v11.157): one instanced mesh for the region's blocks (they share one geometry), drawn near and far — the cells draw none
   {const L=[];for(let dj=0;dj<FR;dj++)for(let di=0;di<FR;di++){for(const s of (yield* rocksGen(ci0+di,cj0+dj)))L.push(s);yield;}
@@ -452,8 +456,27 @@ function farPending(){const px=player.pos.x,pz=player.pos.z,L=FR*CELL,a0=Math.ma
   for(let rj=b0;rj<=b1;rj++)for(let ri=a0;ri<=a1;ri++){if(regions.has(ckey(ri,rj)))continue;const dx=(ri+0.5)*L-HALF-px,dz=(rj+0.5)*L-HALF-pz;if(dx*dx+dz*dz<FAR_R*FAR_R)n++;}return n;}
 function dropRegion(reg){scene.remove(reg.group);reg.geo.dispose();for(let dj=0;dj<FR;dj++)for(let di=0;di<FR;di++)rockCache.delete(ckey(reg.ci0+di,reg.cj0+dj)); // the boulders' lists go with it (v11.157); a loaded cell keeps its own in its hash
   for(const o of reg.group.children)if(o.isInstancedMesh)o.dispose();regions.delete(ckey(reg.ri,reg.rj));farList.splice(farList.indexOf(reg),1);farBuilt--;} // the structure and card geometries are shared (FLORA's, FAR_IMP's): only the instance buffers go
+// ---------- the kits' light copies (v11.285) ----------
+// A heap is 3,600 triangles and a sheet 1,680 at any distance to v11.284, and a slide's fan holds thousands of them in sight (v11.284 thinned them
+// for it). Now a region draws each kit with a light copy (flora.js ROCK_LITE: the same lumps a facet level coarser, a quarter of the triangles)
+// past BIG_LOD of the camera and the whole one within it: two instanced meshes, each instance in one, packed from the region's own list (mats,
+// cols) when the region comes into sight, when the camera has moved BIG_LOD_STEP since the last pack, or when the region's square passes wholly
+// beyond BIG_LOD + BIG_LOD_STEP (then the copy alone, packed once). Only what is packed is uploaded (chunks.js `poolUp`).
+const BIG_LOD=150,BIG_LOD_STEP=20; // m
+function farLod(reg){
+  const c=camera.position,h=FR*CELL/2,dx=Math.max(Math.abs(c.x-reg.cx)-h,0),dz=Math.max(Math.abs(c.z-reg.cz)-h,0),R=BIG_LOD+BIG_LOD_STEP,all=dx*dx+dz*dz>R*R?1:0,p=reg.lodP;
+  if(all){if(reg.lodAll===1)return;}else if(reg.lodAll===0){const mx=c.x-p[0],my=c.y-p[1],mz=c.z-p[2];if(mx*mx+my*my+mz*mz<BIG_LOD_STEP*BIG_LOD_STEP)return;}
+  reg.lodAll=all;p[0]=c.x;p[1]=c.y;p[2]=c.z;const D2=all?-1:BIG_LOD*BIG_LOD;
+  for(const L of reg.lods){const A=L.im.instanceMatrix,B=L.il.instanceMatrix,Ac=L.im.instanceColor,Bc=L.il.instanceColor,P=L.P;let a=0,b=0;
+    for(let i=0;i<L.n;i++){const x=P[i*3]-c.x,y=P[i*3+1]-c.y,z=P[i*3+2]-c.z;
+      if(x*x+y*y+z*z<D2){A.array.set(L.mats.subarray(i*16,i*16+16),a*16);Ac.array.set(L.cols.subarray(i*3,i*3+3),a*3);a++;}
+      else{B.array.set(L.mats.subarray(i*16,i*16+16),b*16);Bc.array.set(L.cols.subarray(i*3,i*3+3),b*3);b++;}}
+    L.im.count=a;L.im.visible=a>0;L.il.count=b;L.il.visible=b>0;
+    if(a){poolUp(A,0,a,16);poolUp(Ac,0,a,3);} /* chunks.js poolUp: r128's updateRange or a later three's updateRanges (three.js-ready; v11.285 wrote r128's alone, and r187 threw) */
+    if(b){poolUp(B,0,b,16);poolUp(Bc,0,b,3);}}
+}
 // after cullChunks, which sets the frustum
 function cullFar(){
   visibleRegions=0;
-  for(const reg of farList){const d=Math.hypot(reg.cx-camera.position.x,reg.cz-camera.position.z);const v=d<FAR+FR*CELL*0.71+reg.ext&&frustum.intersectsSphere(reg.sphere);reg.group.visible=v;if(v){visibleRegions++;for(const I of reg.imps){if(I.im.tide)I.im.position.y=TIDE;else if(I.im.reach)I.im.position.y=Math.min(TIDE,0);}}}
+  for(const reg of farList){const d=Math.hypot(reg.cx-camera.position.x,reg.cz-camera.position.z);const v=d<FAR+FR*CELL*0.71+reg.ext&&frustum.intersectsSphere(reg.sphere);reg.group.visible=v;if(v){visibleRegions++;if(reg.lods.length)farLod(reg);for(const I of reg.imps){if(I.im.tide)I.im.position.y=TIDE;else if(I.im.reach)I.im.position.y=Math.min(TIDE,0);}}}
 }

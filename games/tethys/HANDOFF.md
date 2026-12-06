@@ -9,6 +9,14 @@ asked whether the pictures' colouring could be in the game: the map (`n`) now ha
 pale to dark blue) and their north-west light, so a shield reads as a mountain, not a brown slab. A map convention, not the land's cover.
 Costs nothing in play. **Ask:** the map at a few zooms; the 3D land's colour is a separate question (vegetation), the person's.
 
+**v11.285 (6 Dec 2026): the big rocks' light far copies** (TETHYS.md, Decided 6 Dec; flora.js `rockGeo` `lite`, `ROCK_LITE`; far.js
+`farLod`, `BIG_LOD`; test/farlod.js, new; test/stub.js). The person on v11.284: the headwall and the slides' ground kept; *"Go with 1 first"*.
+Each rock kit has a copy from its own builder a facet level coarser (the same lumps, faces and shades): heaps 3,600 → 900 triangles, sheets
+1,680 → 420 (low 900 → 540, 420 → 252). A region draws each kit twice, the whole within 150 m of the camera and the copy past it, each instance
+packed into one from the region's list when it comes into sight or the camera has moved 20 m. On the fan 2.99M → 2.02M triangles at −340 m and 2.18M → 1.49M at −145 m (the rocks' draws ×0.48 in the software proxy); the pictures differ by 1 of 255; every kept place ×0.97–1.00. The fans' rocks are as v11.284 left
+them; their first density would now cost 4.18M at −340 m against the forest's 3.07M (the person's call). **Ask:** the fan at speed (does a
+rock change as it passes 150 m?); the frame rate there; the fans' density.
+
 **v11.284 (5 Dec 2026): more collapses, and fans that show** (TETHYS.md, Decided 5 Dec 2; region.js `RG_COLL`, `rgFan`, `rgFanG`,
 `rgGrain`; world.js `sample()`; flora.js; test/region.js, test/benchpage.js). The person on v11.283: cool cliffs, the islands good from the
 top; the fan's block at −834 m showed nothing; more slides if Earth allows. The rate doubled to Tenerife's (one per 260 kyr on m168, eleven
@@ -17,8 +25,8 @@ the floor's grid, bare to 0.3 Myr and buried by 0.8, read by `sample()` as rubbl
 thinned to a block every ~110 m and a boulder every ~16 m (at their chute density a place on the fan asked 12.66M triangles). The floor's hills
 are buried under a fan, so it is a smooth apron; its top is held under −250 m where fans stack. m168 shows two scars, not three (the draw:
 the added slides mostly fell where the growing shield has filled them). The open-water bench place moved 50 km east of m168 (two old fans
-raised its floor into the far layer's reach). On the young fan up to 2.3× the triangles (2.99M at −340 m, the forest's level); the load, `sample()`, the creatures and every kept place's GPU counts within noise. **Ask:** the headwall from the scar's floor, tp(-27500,-9400) facing north-east; the
-fan's rubble, tp(-30250,-3500) (−157 m) and tp(-36437,4050) (−496 m); the aprons on the map; the rate (TETHYS.md Open 3).
+raised its floor into the far layer's reach). On the young fan up to 2.3× the triangles (2.99M at −340 m, the forest's level); the load, `sample()`, the creatures and every kept place's GPU counts within noise. **Seen** by the person (6 Dec): the headwall and both fan places
+read, the whole kept (TETHYS.md Decided 6 Dec 1); what is left of the collapses is TETHYS.md Open 3.
 
 **v11.283 (5 Dec 2026): the flank collapses, generated** (TETHYS.md, Decided 5 Dec; region.js `rgColl`, `rgFan`; world.js `islandH`,
 `sample()`; test/region.js). Earth's rule, every draw by the member's own id: a shield fails while tall and growing, from when its cone stood
@@ -34,13 +42,6 @@ Decided 5 Dec 2); its places are gone with the re-rolled slides (v11.284).
 bed's loop starts in its buffer and where a one-shot's noise starts came from `Math.random`, after the boot's draws, so any change to what the boot
 loads moved every shot and bed in test/sound.json (v11.280's stage did). Each is a seeded stream now; a change to the world moves no shot, buffer
 or bed (the stage moved, the bench's seed changed: 41 of 41 the same to the bit). test/sound.json re-recorded, within 0.3 LU. **Ask:** nothing.
-
-**v11.281 (4 Dec 2026): the sea's own curve, the terraces cut from it** (TETHYS.md step 4; region.js `rgSeaSet`, `rgBench`; world.js
-`islandH`; test/region.js, test/places.js). The sea is an ice volume on Earth's orbital rhythms with each world's own phases (Earth's defaults,
-the person's word): ~100 kyr cycles since 1 Ma, lowstands −110 to −150, today 7 kyr into an interglacial; before 2.9 Ma still the sawtooth.
-Each high island's terraces are cut from its own history (benches where its shoreline stood longest, ramps with soft risers, sharper to windward),
-not stamped. Seed 32's only terraced island, m109, has its band mostly under its barrier's lagoon, so little shows; m171 came out 15 m lower and
-two test places on its lee were re-found. Unseen: m109 at tp(103628,-16695), m171's lee. Open in TETHYS.md: the moon, deep time, raised benches.
 
 ## Open
 
