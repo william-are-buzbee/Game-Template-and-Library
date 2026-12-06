@@ -209,6 +209,15 @@ Geology preamble, Drowned shorelines and The floor's depth; GLOBE §2's fifth fa
 reference): world.js's head ("a young oceanic shield volcano, almost drowned"); world.js's and DESIGN's reasons that lean on 28% oxygen (the
 lee's fires, the rust, the cheap reaction); the moon as built.
 
+## Decided 6 Dec 2026 (the person)
+
+1. **The collapses, kept** (v11.284). On its preview: *"I truly enjoy how the scarp looks, the huge wall is just awesome, I love that. That's
+   awesome, it adds so much character and the landslide is unique and makes for great underwater geography."* Both of its places read (the
+   headwall from the scar's floor, the fan's rubble), and over the map *"SO MUCH looks good."*
+2. **The big rocks' light far copies, next** (built v11.285): *"Go with 1 first"* — the copies v11.284 thinned the fans' rocks for want of.
+3. **m122 comes back** (Open 2, below; to be built v11.286): *"for 4 we can definately add the island back as how the generator would've
+   added it."* The strike of 26 Nov goes; seed 32's 799 m island stands beside m109 as the model makes it, and the pair is judged as made.
+
 ## Open, for the person
 
 1. **The curve** (v11.281, Earth's defaults, above): what is left. *The moon:* a close moon would quicken the axis's precession (to ~5 kyr
@@ -217,8 +226,7 @@ lee's fires, the rust, the cheap reaction); the moon as built.
    none cut above today's sea (the highstands reach a few metres). *The reefs' bench at −122* is still stamped, and active shields carry no
    terraces (ours had them).
 2. **The struck m122** (region.js `REGION_K.strike`; the person, 26 Nov 2026: *"there shouldn't really be two sunken islands in one spot … pick
-   one and kill it"*): the one hand edit of the province left. Keep it, or let seed 32's 799 m island be born beside m109 and judge the pair as
-   the model makes it?
+   one and kill it"*): the one hand edit of the province left. Decided 6 Dec 3: it comes back as the model makes it (v11.286).
 3. **The collapses** (v11.283–284, above): what is left. *The rate* is Tenerife's (Decided 5 Dec). *Not built:* slumps (the slow deep failures
    that bench a flank, Hawaii's Hilina), the turbidites a slide sheds far over the floor, collapses on seamounts and on the reefs' margins (the
    bites stand for those); hummocks finer than the floor's 1 km grid; the waves' reworking of a pile that reaches the shallows (a cap at −250 m

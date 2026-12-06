@@ -1328,6 +1328,17 @@ get only the sun/hemi (the light pool is assigned by distance), so distant vents
   and slabs; 103k before) — near and far alike; the cell only registers their `lumps` as solids from the same cached
   list (`placeBigSolids`). `CAIRNS` (flora.js, struck v11.95 with the pit) were placed structures in world space appended to their cell's list through
   the same `bigPlace`. Nothing pops when a cell loads; `placeFloraType` returns immediately for `big`.
+- **The kits' light copies** (v11.285; far.js `farLod`, flora.js `ROCK_LITE`). A heap is 3,600 triangles and a sheet 1,680 (the lumps at facet
+  level 2, `Q.rockLvl`), and to v11.284 they were that at any distance: v11.284's fans held thousands in sight (12.66M triangles a frame at a
+  place on m168's at its first density, and v11.284 thinned them for it). Each kit now has a copy built by the same builder with `lite`
+  (rockGeo: every draw of its level taken in its order, so the faces, their dented centres and shades are the whole rock's; level 2 drawn as
+  level 1's five facets a face, each the mean of its four shades, level 1 as a flat pentagon a face): a quarter of the triangles on high (0.6 on
+  low), the same bounds. A region holds two instanced meshes a kit, the whole and the copy, and packs each instance into one of them from its
+  own list (`mats`, `cols`): within `BIG_LOD` (150 m) of the camera the whole, past it the copy. A region packs when it comes into sight, when
+  the camera has moved `BIG_LOD_STEP` (20 m) since its last pack, or when its square passes wholly beyond 170 m (then the copy alone, once);
+  only what is packed is uploaded (`updateRange`). On a fan at −340 m the frame's triangles went 2.99M → 2.02M, at −145 m 2.18M → 1.49M; the
+  copies against the whole, every kit in a frame either way, differ by at most 3 of 255 in 0.65% of the pixels at −340 m and 1 of 255 at
+  −145 m. The reef's kits (≤1,124) and the blocks (36) have none. `test/farlod.js`.
 - **Landmarks** (`LMK`): the chimney (the ribcage struck v11.100; the neck gone before) (the arches, the great lantern and
   the heart are built at boot with `gridH` for their ground height and kept; the cell registers solids/lights/plumes.
   The great lantern's and heart's glow meshes are persistent, drawn whenever in frustum.
@@ -1522,9 +1533,9 @@ with the one basalt palette `ROCKT` and `MATROCK`):
 
 | form | kit | entries | where (by the fields, never a place) |
 |---|---|---|---|
-| **block** | one dodecahedron (`boulderGeo`, collider `{d:1}`) | `boulder` 330 a cell on the fan and the arms (`young`), `boulder2` 60 on bare rock (`sub` ≥ 0.72, `maxSlope` 1.2), `boulder3` 12 on sand, **`talus`** 420 tries under a face (`face` [14, 6], off the fan and the arms) | the fan's field, a flow's rubble, and talus at the foot of every face: the risers' boulder beaches, the scarp, the dikes, the rim |
-| **heap** | fifteen alike blocks piled two courses (`heapGeo`, 3600 tris) | `crag` 8–20 (h −180..−60), `crag2` 6–14 (h −300..−150), on the fan (`young` ≥ 0.8, `heat` ≤ 0.05), `fit` [0.35, 0.5]; `crag3` 4–10 under a face (`face` [16, 8], `sub` ≥ 0.6) | the fan's hummocks; a rockfall cone at a face's foot |
-| **sheet** | seven flat lumps, shingled (`sheetGeo`, 5.6 wide) | `slab` 6–14 (h −170..−60), `slab2` 5–12 (h −230..−100), on the fan, `fit` [0.3, 0.55] | the slide's coherent blocks (toreva blocks) lying in the fan where it can carry them |
+| **block** | one dodecahedron (`boulderGeo`, collider `{d:1}`; 36 tris) | `boulder` 110 a cell on a slide's fresh rubble (`young` ≥ 0.6; 330 to v11.283), `boulder2` 60 on bare rock (`sub` ≥ 0.72, `maxSlope` 1.2), `boulder3` 12 on sand, **`talus`** 420 tries under a face (`face` [14, 6], off the fan and the arms) | the fan's field, a flow's rubble, and talus at the foot of every face: the risers' boulder beaches, the scarp, the dikes, the rim |
+| **heap** | fifteen alike blocks piled two courses (`heapGeo`, 3,600 tris on high, 900 on low; past `BIG_LOD` its light copy, 900 and 540: v11.285, the far layer below) | `crag` 8–20 (h −180..−60, `young` ≥ 0.8), `crag2` 6–14 (h −6000..−150, `young` ≥ 0.4, 2 a cell since v11.284), on the fan (`heat` ≤ 0.05), `fit` [0.35, 0.5]; `crag3` 4–10 under a face (`face` [16, 8], `sub` ≥ 0.6) | the fan's hummocks; a rockfall cone at a face's foot |
+| **sheet** | seven flat lumps, shingled (`sheetGeo`, 5.6 wide; 1,680 tris on high, 420 on low; its light copy 420 and 252) | `slab` 6–14 (h −170..−60, `young` ≥ 0.8), `slab2` 5–12 (h −6000..−100, `young` ≥ 0.4, 1.5 a cell since v11.284), on the fan, `fit` [0.3, 0.55] | the slide's coherent blocks (toreva blocks) lying in the fan where it can carry them |
 | **stack** | struck v11.95 with the pit and its seven cairns (the person: a holdover) | — | — |
 | **mound** (v11.98, DEEP §3) | the heap kit (`HEAP_B`) in the deep reef former's pale rubble | `mound` 6–14, `per` 2, h −900..−200 on old (`young` ≤ 0.2), sharply convex (`rel` ≥ 0.85) hard ground, `oxy` ≥ 0.35 | the deep gardens' own rubble on the drowned summits; since v11.107 the reefs' spur crests (38.5 km² in the old square) |
 | **ledge** | three flat lumps in a row (`ledgeGeo`) | `ledge`, `per` 0: `placeCliffs` lays them along the contour on steep faces | strata on a cliff |
