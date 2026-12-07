@@ -478,7 +478,7 @@ following the map for now."*
   platewood moved once for it (the same forest, other trees).
 - **What it costs.** Region squares are 860 m and reach past the roof's line, so each region's copies are packed by the cell (`woodPack`): only the cells that
   are not the pool's and come within the line. Inside the wood, from the ground: 32,400 instances drawn against 11,900, the frame's triangles ×1.30 and its
-  software-proxy time ×1.11; at the coast and the shore ×1.0–1.1. A wooded cell's far build 1.3 → 2.6 ms (spread over frames by `Q.farMs`); a region's lists
+  software-proxy time ×1.09; at the coast and the shore ×1.0–1.1. A wooded cell's far build 1.3 → 2.6 ms (spread over frames by `Q.farMs`); a region's lists
   now leave with it (they were kept for every cell ever built).
 - Seen (the pictures in the chat, 7 Dec 2026): from 40 m over the wood up m168's flank, the crowns now go on from 450 m to ~1.3 km over a green fill and into
   the roof, where to v11.289 a smooth green roof began at 450 m; from 80 m over the stage the sparse coastal trees go on past 450 m.

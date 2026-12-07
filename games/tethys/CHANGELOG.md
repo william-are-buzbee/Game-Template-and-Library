@@ -14460,3 +14460,69 @@ compile and draw the same.
 2. The road toward a low sun, and the glitter as it goes from sparkles near to a band far off. Too bright, too wide?
 3. From a swimmer's eye, the sea by the horizon: darker than before (the pale band was the flat mirror). Whether that reads as the sea.
 4. The frame rate looking out over open sea, on your GPU.
+
+## v11.290 — the trees to the roof (7 Dec 2026)
+
+GLOBE.md §11 (the person, 7 Dec 2026: *"Please go right ahead with 1, then 2, then 3"*), the third of three. The platewood was drawn to the near cells'
+edge (450 m) and nothing past it but the shell, which rose there to the canopy's full height: from anywhere over the wood a line at 450 m where the trees
+stopped and a smooth green roof began. Now the trees go on to the roof, and the roof begins where they are a pixel.
+
+- **Two far copies of the tree** (far.js `farPlatewoodGeo`; scene.js `WOOD_LOD`, `MATWDF`). The real tree (52–66 triangles) to `WOOD_LOD.d` 220 m
+  (90 on the low tier, whose pool keeps one copy); past it a 21-triangle copy on the pool's own instances (chunks.js `poolLod`, as the tidewood's,
+  v11.188; `lodGeo`: a six-sided trunk and a flat heptagon a tier) to the near cells' edge; past that the far regions' 13-triangle copy (the top two
+  tiers on a three-faced spike) to the roof. Both scaled whole by the variant (the young 0.65, the emergent 1.2), their trunks drawn in to the axis
+  over 450 → 650 m (under a pixel, and drawn a broken line), shrunk into their roots over `WOOD_RISE`.
+- **The shell in two steps** (scene.js `woodK`, `WOOD_FILL`, `WOOD_RISE`; horizon.js `HZ_WOOD`). The plates are a sheet thick: a field of copies from a low
+  eye is trunks and edges with the floor between (the real trees at 300–450 m already were). So the shell rises to 0.6 of the canopy's height over
+  300 → 450 m — the crowns' mass and the shade under the top two tiers, hiding the trunks' lower part — and the rest of the way over 0.65 → 0.85 of the
+  far plane (1,040 → 1,360 m high, 650 → 850 low), where the copies sink into it. To v11.289 all of it over 360 → 450 m.
+- **The same trees near and far** (chunks.js `woodPick`). A copy that is not its tree swaps one forest for another at each cell's 450 m edge. A wood
+  tree's size, turn, variant, tint and colour jitter are now its try's hash, and the cell's stream only places it (three draws a try), so far.js
+  `woodImpGen` walks the near's stream with sample() for the cell's grid and stands each copy on its tree. Every platewood moved once for this: the same
+  forest, other trees.
+- **Packed by the cell** (far.js `woodPack`, `WOOD_HYS`). A region is 860 m square and reaches past the roof's line, so its copies draw only its cells
+  that are not the pool's and come within `WOOD_LOD.far` (25 m of hysteresis), copied to the front of its buffers when that set changes (`poolUp`: the
+  written range only). A region's per-cell lists now leave with it (`dropRegion`; they were kept for every cell ever built).
+- **The far build** (far.js `impostorsGen`, `woodImpGen`): a cell whose highest ground on the region's grid is more than `WOOD_TOP` (15 m) under the
+  wood's lowest (`minH`, 4 m) is passed over for the wood without a sample.
+- **test/woodfar.js** (new, in --test): in m168's coast wood, every near tree has a far copy where it stands, the same turn, variant, colour and size
+  (4,841 of 4,842 on the high tier, 2,231 of 2,231 on the low), the copies with no tree under 8%; and the camera swum 600 m up the wood and back, then held, every region drawing exactly its cells.
+  test/gpu.json updated (the wood's place, below).
+- **Docs**: GLOBE.md §11.3 (as built), DESIGN.md "The wood", CLAUDE.md (the wood is the terrain's), flora.js's notes.
+
+**Cost** (test/perf.js against main as this branch left it, 7542f01 (v11.288), and the 80 m view by hand: `AT=2006,80,1654,0.807 BASE=… node
+test/fill.js`). Inside the wood the trees in sight are ×2.7 and the frame's triangles ×1.30: the copies past 220 m are the trees that were missing.
+In the software proxy the wood's trees cost ×1.41 of what they did (the real ones 249 → 179 ms, cut at 220 m; the pool's copies 70, the regions' 102)
+and the frame ×1.09; over the stage at 80 m the regions' copies are 28 ms of a frame of 1,786 (×1.12, most of it noise: draws this does not touch read
+×0.93–×1.28 in the same run).
+
+| measure | before | after | ratio |
+|---|---|---|---|
+| instances drawn inside the wood (test/gpu.js, exact) | 11,917 | 32,395 | ×2.72 |
+| triangles drawn inside the wood | 1,039,257 | 1,349,444 | ×1.30 |
+| draws inside the wood | 53 | 62 | ×1.17 |
+| instances drawn at the coast | 29,048 | 32,466 | ×1.12 |
+| the GPU's time inside the wood (software WebGL, a proxy), ms | 1,388 | 1,515 | ×1.09 |
+| — of it the wood's trees (the real, the pool's copies, the regions') | 249 | 351 | ×1.41 |
+| the GPU's time at the 80 m view over the stage, ms | 1,595 | 1,786 | ×1.12 |
+| — of it the regions' copies | 0 | 28 | new |
+| the frame's JavaScript inside the wood, each frame synced (two runs), ms | 5.08, 4.66 | 4.77, 4.99 | ×1.00 |
+| a wooded cell's far build (its region's share), ms | 1.29 | 2.57 | ×2.0 |
+| a cell at the wood (test/bench_creatures.js), ms | 8.4 | 8.2 | ×0.97 |
+
+The forest, the atoll, the open sea, the shore and the canopy: every count within ×1.05 (one program more everywhere: `MATWDF`, compiled at the boot,
+47 against 46; none at first sight), their pictures the same to the pixel but the shore's (1.5%, the coast wood past 220 m). test/fill.js's own
+"CPU's side" reads ×1.75 inside the wood and ×1.38 at the shore (×0.79 at the forest, ×0.87 at the canopy): that clock is not synced, so it takes
+SwiftShader's backlog; with a readback before each frame (the row above) the two are the same. The far build's ×2 is spread over frames by `Q.farMs`
+and is ~1.3 ms a wooded cell, sixteen cells a region.
+
+**Seen** (the pictures in the pull request's chat; v11.289 beside this, from 40 m over the wood up m168's flank toward its summit and from 80 m over
+the stage): to v11.289 the trees stopped at 450 m in a line and the shell stood there at its full height, a smooth green roof to the horizon; now the
+crowns go on past 450 m over the fill and into the roof at ~1.3 km, and the coast's scattered trees go on past 450 m where they stood alone on the
+grass. Inside the wood, from 3 m, the far side of a clearing is trees where it was the roof's edge.
+
+**Unseen, ask in this order:**
+1. From a height over the wood (m168's flank, the coast wood above the stage): do the trees now run on to the roof without a line, and where the
+   copies sink into the roof (1.0–1.4 km), does it read as a forest's top or as a change?
+2. Walking through the wood: the 220 m swap from the real tree to its copy, and the 450 m edge as you move — does anything pop?
+3. The frame rate inside and over the wood on your GPU: ×2.7 the trees in sight, ×1.3 the triangles.
