@@ -10,7 +10,7 @@ looking line as well."* Three lines, three faults. The white line over the deep 
 times too rough. A pale row by the sea line: the sky through the translucent surface where the water dome steps aside behind it. A lighter band
 under the horizon and a darker line over it, over the shallows most: the Fresnel at grazing a calm's near the eye and a rough sea's past the drawn
 waves; it now takes all the slopes, drawn or not. And the far column is the water there, not the open ocean's one colour. Each profile now runs
-evenly to the horizon; toward a low sun the road narrows to the sun. From a swimmer's eye the near water is ~7% darker. COST_LINE **Ask:** the
+evenly to the horizon; toward a low sun the road narrows to the sun. From a swimmer's eye the near water is ~7% darker. Shaders only: at the 80 m view the far sea's draw is ×1.46 (13 ms of a frame that is the same), over open sea the frame ×0.88. **Ask:** the
 lagoon and the deep sea from a swimmer's eye under cloud (are the lines gone?); the road toward a low sun; the near water from the surface (darker:
 too dark?).
 

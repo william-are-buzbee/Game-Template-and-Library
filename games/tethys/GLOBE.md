@@ -481,5 +481,7 @@ another white looking line as well."* Three faults of v11.289, each a line at th
   roughness out of the Fresnel altogether the band went too, which is how it was found.
 - **The column** under the surface's last stretch and the far disc was the open ocean's one colour (`seaCol`); over a lagoon or a bank that runs
   past 0.6 of the far plane it is now the water there (`seaUnder`, scene.js: the veil from above, as the fog chunk paints under the surface).
+- Seen: over the lagoon in a calm from 2.7 m main showed the person's picture (a white line on the horizon, a dark band under it, then lighter
+  water); now the rows rise evenly to the line, there and over the deep sea, toward a low sun and from 1 m.
 - From a swimmer's eye the near water is ~7% darker within ~60 m: the near sea at grazing mirrors the sky as a wavy sea does, where it did as a calm.
   From a height (the view's cosine past `REFL_GRAZE`) the facets' own Fresnel decides, as before.

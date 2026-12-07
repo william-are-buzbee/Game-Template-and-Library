@@ -14460,3 +14460,61 @@ compile and draw the same.
 2. The road toward a low sun, and the glitter as it goes from sparkles near to a band far off. Too bright, too wide?
 3. From a swimmer's eye, the sea by the horizon: darker than before (the pale band was the flat mirror). Whether that reads as the sea.
 4. The frame rate looking out over open sea, on your GPU.
+
+## v11.291 — the sea's lines (7 Dec 2026)
+
+GLOBE.md §11.2.1. The person on v11.289, with two pictures from a swimmer's eye under cloud, one over the deep sea and one over shallows: *"you're
+right to ask about the water line because it has a pretty clear area you can see, like a line where it clearly changes and another white looking
+line as well."* Three lines at the horizon, and a fourth fault under them.
+
+- **The white line over the deep sea** (scene.js `seaRough`). The waves the surface stops drawing leave their slopes' mean square to the roughness,
+  `su2`; v11.289 summed a² where a slope's is (ak)². The long swell's 0.30 m was a mean square of 0.05 where its slope's is 1e-4, and the far sea's
+  `su2` ~0.2 where the trades' is ~0.04 (Cox–Munk at 7 m/s). The glint's lobe that wide under Smith's masking was a white line along the horizon,
+  and the rough Fresnel kept the far sea dark under it; toward a low sun the road spread into a pale patch at the horizon over a dark band. Now k² is
+  in it: the far sea goes evenly from the sea's blue to the sky's, and the road narrows to the sun.
+- **The pale row by the sea line** (atmosphere.js, the surface's top). The near surface is translucent, and the water dome behind it steps aside a
+  pixel above the plane's horizon (its own test, `DOME_M`): past ~790 m from 2.7 m (~430 m from 1 m) the sky came through the surface's last rows.
+  The surface goes opaque over the column wherever the dome may have stepped aside behind it (the ray's depth at the dome a pixel's step down, the
+  waves' trough under it), as it does over the last 0.6–0.97 of the far plane.
+- **The lighter band under the horizon and the darker line over it** (atmosphere.js, horizon.js: the Fresnel). Over the shallows most — a calm
+  lagoon from 2.7 m, 100–400 m out, and over it the sea past ~900 m some 10 levels darker at every column. The Fresnel at grazing is the mean
+  surface's (the drawn facets made wedges there, v11.7), roughened by `su2`: the slopes *no longer drawn*. Near the eye the waves are drawn, so the
+  mean's Fresnel was a calm sea's; past them their slopes went into `su2` and it fell, ~0.71 → ~0.59 — the band, then the line. With the roughness
+  out of the Fresnel the band went, which is how it was found. The Fresnel now takes all the slopes' mean square, drawn or not (`s2t`: `seaRough`'s
+  w and `ripVar`'s y), the same at every distance.
+- **The column** under the surface's last stretch and the far disc (scene.js `upDn`, `seaUnder`): to v11.290 the open ocean's one colour
+  (`seaCol`, gone), which over a lagoon or a bank running on past 0.6 of the far plane is the deep sea's blue over the shallows' green. It is now
+  the water there as the fog chunk paints it under the surface from above (the veil along the eye, darkened downward by `UPWELL` and the
+  plankton's tint: `upDn`, which the fog chunk now calls too). This one moved the calm lagoon's top rows by 3–4 levels; the Fresnel was the line.
+- Seen (the pictures in the pull request's chat; main beside this). Over the lagoon in a calm from 2.7 m main shows the person's picture: a white
+  line on the horizon, a dark band under it, then lighter water (rows' means 157, 91, 102, 123); now 128 at the line and 117–119 under it. Every row
+  profile now rises evenly to the horizon — under cloud over the deep sea
+  (v11.289: a dip to 94 and the white line at 184 two rows under the horizon), in clear sky, over the lagoon, toward a 3° sun from 30 m and 4 m,
+  and from a swimmer's 1 m. The near water from a swimmer's eye is ~7% darker within ~60 m: it mirrors the sky as a wavy sea does, where it
+  did as a calm. From a height (the view's cosine past `REFL_GRAZE`) the facets' own Fresnel decides, as before.
+
+**Cost** (test/fill.js against main, 05984d3 (v11.289), each draw alone in software WebGL: the open sea from 4 m and the 80 m view by hand, `AT=… BASE=…
+node test/fill.js`; shore and coast by name). The change is in the water's shaders only: no script a frame, no draw, no buffer. Every pixel of the
+far sea now reads the water there (the veil and the plankton's tint: six texture reads), so at the 80 m view, where the far sea is the most of the
+view, its draw is ×1.46 — 13 ms of a frame of 1,973 that is the same. The surface reads ×0.81–0.89 and the frame over open sea ×0.88: not a saving
+this was meant to make, and not claimed. test/gpu.js: every count within 10% of test/gpu.json, no program compiled at first sight.
+
+| measure | before | after | ratio |
+|---|---|---|---|
+| the GPU's time over open sea from 4 m (software WebGL, a proxy), ms | 942 | 828 | ×0.88 |
+| — of it the surface | 495 | 402 | ×0.81 |
+| — of it the far sea | 18.1 | 20.2 | ×1.12 |
+| the GPU's time at the 80 m view over the stage, ms | 1,975 | 1,973 | ×1.00 |
+| — of it the far sea | 27.8 | 40.7 | ×1.46 |
+| the GPU's time at shore, ms | 1,893 | 1,968 | ×1.04 |
+| — of it the surface | 289 | 256 | ×0.89 |
+| the GPU's time at coast, ms | 3,009 | 2,902 | ×0.96 |
+| the CPU's side of drawing (renderFrame, unsynced): open sea, 80 m, shore, coast, ms | 3.6, 7.3, 5.6, 14.1 | 3.7, 6.4, 5.7, 11.4 | ×0.81–1.03 |
+
+The pictures: shore 12% of pixels by up to 32 (the sea), coast 29% by up to 54, the open sea 30% by up to 37; the 80 m view 336 pixels by 1. The
+world and the simulation the same to the bit.
+
+**Unseen, ask in this order:**
+1. The lagoon and the deep sea from a swimmer's eye under cloud: are the lines gone — the white one, the band and the line over it?
+2. Toward a low sun: the road from the near sparkles to the sun at the horizon.
+3. The near water from the surface: darker than v11.289. Too dark?
