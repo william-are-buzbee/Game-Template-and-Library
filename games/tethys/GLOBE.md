@@ -471,7 +471,8 @@ following the map for now."*
   the rest of the way over 0.65–0.85 of the far plane (`WOOD_RISE`), where the copies shrink into their roots, so past that the roof is the forest as before.
 - **The copies** (far.js `farPlatewoodGeo`; scene.js `WOOD_LOD`, `MATWDF`): the real tree to 220 m (90 on the low tier), then a 21-triangle copy on its pool's
   own instances to the near cells' edge (as the tidewood's, v11.188), then the far regions' 13-triangle copies (the top two tiers; the lowest is at the fill's
-  line) to the roof. Their trunks are drawn in to the axis over 450–650 m, where they are under a pixel and drawn were a broken line.
+  line) to the roof. Their trunks are drawn in to the axis over 300–450 m: past it a trunk is under a pixel and drawn as scattered pink ones, which over 450–650 m (the first try)
+  were a picket fence along a cloud's shadow from 40 m over the wood; so the regions' copies are crowns on the fill.
 - **The same trees.** A copy that is not its tree swaps a cell's forest for another at the cell's 450 m edge. A tree's size, turn, variant and tint are now its
   try's hash (chunks.js `woodPick`) and the cell's stream only places it (three draws a try), so far.js walks the stream with sample() for the cell's grid and
   stands each copy on its tree: 4,841 of the wood's 4,842 (test/woodfar.js); 4% of the copies have no tree (the near's `clearOf`: a boulder, a trunk). Every

@@ -543,7 +543,7 @@ and two or three tiers of seven flat plates (the webbed whorls), 52–66 triangl
 (220 m; 90 on the low tier). **Its far copy** (v11.290, GLOBE §11.3; far.js `farPlatewoodGeo`; scene.js `WOOD_LOD`, `MATWDF`): past that, the same tree as a
 three-sided trunk and a flat heptagon a tier (21 triangles) on the pool's own instances (chunks.js `poolLod`, as the tidewood's) to the near cells' edge,
 and past a cell's `FLORA_FAR` edge the far regions' copies (13: the top two tiers on a three-faced spike, the lowest under the fill), scaled whole by the
-variant, their trunks drawn in to the axis over 450 → 650 m (under a pixel), shrunk into their roots over `WOOD_RISE` as the shell rises over them. The
+variant, their trunks drawn in to the axis over 300 → 450 m (under a pixel past it, drawn as a picket of pink pixels), shrunk into their roots over `WOOD_RISE` as the shell rises over them. The
 copies are the trees: a tree's size, turn, variant and tint are its try's hash (chunks.js `woodPick`), not the cell's stream, and far.js `woodImpGen` walks
 the cell's stream with sample() for its grid, so every near tree has its copy where it stands (test/woodfar.js: 4,841 of 4,842 in the wood; the 4% of
 copies with no tree are those the near's `clearOf` took out). A region's copies draw only its cells that are not the pool's and come within `WOOD_LOD.far`

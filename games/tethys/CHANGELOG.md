@@ -14471,7 +14471,8 @@ stopped and a smooth green roof began. Now the trees go on to the roof, and the 
   (90 on the low tier, whose pool keeps one copy); past it a 21-triangle copy on the pool's own instances (chunks.js `poolLod`, as the tidewood's,
   v11.188; `lodGeo`: a six-sided trunk and a flat heptagon a tier) to the near cells' edge; past that the far regions' 13-triangle copy (the top two
   tiers on a three-faced spike) to the roof. Both scaled whole by the variant (the young 0.65, the emergent 1.2), their trunks drawn in to the axis
-  over 450 → 650 m (under a pixel, and drawn a broken line), shrunk into their roots over `WOOD_RISE`.
+  over 300 → 450 m, shrunk into their roots over `WOOD_RISE`. (First over 450 → 650 m: a trunk under a pixel is drawn as scattered
+  pixels, and from 40 m over the wood they were a pink picket fence along a cloud's shadow; so past 450 m the copies are crowns on the fill.)
 - **The shell in two steps** (scene.js `woodK`, `WOOD_FILL`, `WOOD_RISE`; horizon.js `HZ_WOOD`). The plates are a sheet thick: a field of copies from a low
   eye is trunks and edges with the floor between (the real trees at 300–450 m already were). So the shell rises to 0.6 of the canopy's height over
   300 → 450 m — the crowns' mass and the shade under the top two tiers, hiding the trunks' lower part — and the rest of the way over 0.65 → 0.85 of the
@@ -14516,10 +14517,12 @@ The forest, the atoll, the open sea, the shore and the canopy: every count withi
 SwiftShader's backlog; with a readback before each frame (the row above) the two are the same. The far build's ×2 is spread over frames by `Q.farMs`
 and is ~1.3 ms a wooded cell, sixteen cells a region.
 
-**Seen** (the pictures in the pull request's chat; v11.289 beside this, from 40 m over the wood up m168's flank toward its summit and from 80 m over
-the stage): to v11.289 the trees stopped at 450 m in a line and the shell stood there at its full height, a smooth green roof to the horizon; now the
-crowns go on past 450 m over the fill and into the roof at ~1.3 km, and the coast's scattered trees go on past 450 m where they stood alone on the
-grass. Inside the wood, from 3 m, the far side of a clearing is trees where it was the roof's edge.
+**Seen** (the pictures in the pull request's chat; main, v11.289, beside this, at noon under 0.3 cover and at 17 h under 0.5). From 40 m over the
+wood up m168's flank: to v11.289 the trees stopped at ~450 m and the shell stood behind them at its full height, a smooth green roof with the
+clouds' shadows on it; now the crowns go on past 450 m, finer with distance, over the fill and into the roof by ~1.3 km. The first try drew the
+trunks in over 450 → 650 m, and they were a pink picket fence along a cloud shadow's edge; over 300 → 450 m that is gone. From 80 m over the stage
+the coast's scattered trees go on past 450 m, where the land was bare. Inside the wood from 3 m little changes: the trees in sight there are within
+450 m either way, and the copies show between the trunks down the slope.
 
 **Unseen, ask in this order:**
 1. From a height over the wood (m168's flank, the coast wood above the stage): do the trees now run on to the roof without a line, and where the
