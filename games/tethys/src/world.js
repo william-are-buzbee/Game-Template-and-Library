@@ -246,6 +246,17 @@ const WIND_U=7.0,UPPER_A=WIND_A+2.6,UPPER_U=18.0; // WIND_U is the trades'; a ca
 // not decided and are the person's: a fuming vent above water (vog — a sulfate haze downwind — and steam where hot water meets
 // air) and a calm — the trades slackening — under which a clear night could put a dawn mist on the lagoon.
 const CLOUD_H=650,CLOUD_T=900,CIRRUS_H=9500,CLD_SHADE=0.85; // the cumulus base and the deck's thickness (the inversion caps it), the cirrus height (m); how much of the beam a cloud takes (v11.87: the shadow at the player and in the shaders, clouds.js)
+// CLD_DIFF (v11.292): how much of the light on a face a cloud takes — the beam it stops less what it scatters down through itself. A cumulus (optical
+// depth ~25–30, asymmetry 0.85) lets ~1/(1 + 0.75·(1 − g)·τ) ≈ a quarter of the sunlight on its top out of its base as diffuse light, so a face in its
+// shadow keeps the sky's light and a quarter of the sun's (the global light under a cumulus' shadow is ~0.2–0.4 of a clear sky's). To v11.291 a cloud
+// took CLD_SHADE of everything, the shade lit by the sky alone: the person's dalmatian, 7 Dec 2026. Measured on screen, the same ground from 80 m over
+// the stage at noon with and without the shade: 0.155 → 0.21 of the sunlit (the median, after the tone curve); the far island 0.33 → 0.37.
+// The beam's share stays CLD_SHADE: the glitter, the caustics, the shafts and the sharp shadows are the beam's.
+const CLD_DIFF=0.75;
+// SUN_DISC (v11.292): the sun's disc is ~10⁵ times the sky's brightness at noon, past any display, so it is drawn at the display's white in the
+// beam's colour (SKYC's sunlight) after the tone curve, and overexposed: whitened by `white` while the haze along the ray (atmosphere.js, the dome:
+// 1 − hm) lets more than `clear` of it through, which holds to ~4° up; in the last degrees it is the beam's own deep orange, a disc one can look at.
+const SUN_DISC={white:1.0,clear:0.3};
 // v11.87: the deck itself is clouds.js — one field in the wind's frame (streets while the trades blow, the tops leaning downwind, a cap over the giant, whose
 // summit at 900 m stands into a deck based at 650: the trades forced up its flank wear a cloud on it all day that swells through the afternoon), read by
 // the dome, the sea, the land and the beam at the player alike. Our own island is still too small to make cloud.
@@ -287,6 +298,17 @@ const HAZE={dens:0.9e-4,cl:0.5,soft:60,calm:0.5,season:0.4,slow:6,wet:0.6,rain:5
 // The first CAU_SWELL entries carry the caustic's ripples (both 46 m trains, the 29 and the 15 now; the 8.5 dropped out of the carry, a centimetre of it).
 const WAVES=[[46,0.28,WIND_A-0.15],[46,0.28,WIND_A+0.15],[29,0.32,WIND_A-0.19],[15,0.18,WIND_A+0.36],[8.5,0.11,WIND_A-0.49],[6,0.06,WIND_A+0.56],[150,0.30,WIND_A+0.08]].map(w=>{const k=TAU/w[0];return {L:w[0],A:w[1],dx:Math.cos(w[2]),dz:Math.sin(w[2]),k:k,w:Math.sqrt(9.8*k),ph:w[2]*7.3};});
 const WAVE_AMP=WAVES.reduce((a,w)=>a+w.A,0);
+// The wind sea short-crested (v11.292, GLOBE §11.4 3). Each wave above is one sine, so its crests run straight to the horizon, and from height a crest that
+// points at the eye is a line the light draws to 1.5 km: seaRough (scene.js) keeps a component in the light while its phase turns slowly a pixel, and along
+// a crest it does not turn at all. The person's picture of 7 Dec, stripes running to a point on the horizon, is the 15 m wave's crests (WIND_A+0.36−π/2;
+// found from 28 m at 19 h by their angle, and a warp of the ripples' tile, tried first, left them as they were). A wind sea has a directional spread of
+// ~±30° and crests two or three wavelengths long; a swell's are long, and stay so. So the wind sea (L < 20) is read at a warped point, p + W(p): W two slow
+// sines a component (SEA_WARP: [amplitude m, wavelength m, direction rad, phase]), its slope 0.13 rms and ~0.25 at most, so a wave's local heading and
+// length wander by ±~8° and ±13% and its phase along a crest turns by π every ~3–4 wavelengths. Static: the crests run through it, forming and breaking.
+// Every sum reads it (seaWarp here, scene.js swGLSL there), the slopes with its Jacobian.
+const SEA_WARP=[[3,127,0.31,0.4],[3,173,2.49,2.2],[3,149,1.02,5.1],[3,193,2.87,3.3]].map(w=>({a:w[0],k:TAU/w[1],dx:Math.cos(w[2]),dz:Math.sin(w[2]),ph:w[3]})); // the first two move x, the last two z
+const _swp=new Float64Array(2);
+function seaWarp(x,z,o){const W=SEA_WARP,a=W[0],b=W[1],c=W[2],d=W[3];o[0]=x+a.a*Math.sin((x*a.dx+z*a.dz)*a.k+a.ph)+b.a*Math.sin((x*b.dx+z*b.dz)*b.k+b.ph);o[1]=z+c.a*Math.sin((x*c.dx+z*c.dz)*c.k+c.ph)+d.a*Math.sin((x*d.dx+z*d.dz)*d.k+d.ph);return o;}
 const GRAV=9.8; // 1 g, 1 unit = 1 m (PLANET.md); what pulls a body back down once it is out of the water. Was 14 to v9.3.
 function wsh(s){return 2*Math.pow((s+1)*0.5,1.7)-1;}
 // Shoaling, breaking and shelter (v11.44, WATER.md D). Each wave's amplitude at a point is its deep-water amplitude × Green's law as the floor
@@ -307,7 +329,7 @@ const WAVE_BRK=0.39,WAVE_SHOAL_MAX=1.6; // the breaking limit as amplitude over 
 function waveEnergy(x,z,s){return 1-0.75*s.f[FI.shel];}
 const _wfac=new Float32Array(WAVES.length*2);
 function waveFac(x,z,out){const d=Math.max(wmFloor(x,z)+TIDE,0.05),wf=wmWave(x,z),cap=WAVE_BRK*d;for(let i=0;i<WAVES.length;i++){const w=WAVES[i];const a=w.A*(w.L<20?SEA_CHOP*wf:0.5+0.5*wf)*Math.min(Math.max(Math.pow(w.L*0.5/d,0.25),1),WAVE_SHOAL_MAX);out[i]=Math.min(a,cap);out[WAVES.length+i]=Math.max(0,(a-cap)/cap);}return out;} // out: the amplitude now per wave, then the breaking excess per wave
-function waveH(x,z){const f=waveFac(x,z,_wfac);let h=TIDE;for(let i=0;i<WAVES.length;i++){const w=WAVES[i];h+=f[i]*wsh(Math.sin((x*w.dx+z*w.dz)*w.k-w.w*t+w.ph));}return h;}
+function waveH(x,z){const f=waveFac(x,z,_wfac),q=seaWarp(x,z,_swp),qx=q[0],qz=q[1];let h=TIDE;for(let i=0;i<WAVES.length;i++){const w=WAVES[i],px=w.L<20?qx:x,pz=w.L<20?qz:z;h+=f[i]*wsh(Math.sin((px*w.dx+pz*w.dz)*w.k-w.w*t+w.ph));}return h;} // the wind sea at the warped point (SEA_WARP)
 // ---------- land ----------
 // Ground above 0.5 is the strand at mean sea level; with the tide the water's edge walks ±3–4.5 m up and down it twice a day.
 // 1 inside a sector of half-width hw around centre c (angles wrap), fading to 0 over the last `fade` radians

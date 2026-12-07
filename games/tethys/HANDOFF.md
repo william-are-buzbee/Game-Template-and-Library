@@ -4,6 +4,15 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.292 (7 Dec 2026): the shade, the sun, the calm, the stripes** (GLOBE.md §11.4, the person's four; world.js `CLD_DIFF`, `SUN_DISC`,
+`SEA_WARP`, `seaWarp`; clouds.js `cloudC`, `cloudKs`; scene.js `swGLSL`, `skyRefl`, `MIST_L`; atmosphere.js the dome). A cloud's shadow is lit by
+the light the cloud scatters through itself (the diffuse keeps 1 − 0.75·c, the beam 1 − 0.85·c): on screen 0.155 → 0.21 of the sunlit ground. The sun's
+disc goes on after the tone curve, white by day and the beam's orange in the last degree, in a golden aureole. A calm's mirror carries the haze along
+the reflected ray. The stripes from height were the 15 m wave's infinite crests: the wind sea is short-crested now (read at a slowly warped point,
+the physics' `waveH` too). The person's standing word: *"always physical option"* (CLAUDE.md). `waveH` ×1.11 a call; the GPU proxy ×0.94–0.99; the CPU's side of drawing over
+open water read ×1.06–1.58 in four runs (unsynced, both ways elsewhere: unconfirmed). **Ask:** the sea from a height in the evening (stripes?);
+a sunset from the water; cloud shadows on an island from afar (still a dalmatian?); a calm toward a low sun.
+
 **v11.291 (7 Dec 2026): the sea's lines** (GLOBE.md §11.2.1; scene.js `seaRough`, `ripVar`, `upDn`, `seaUnder`; atmosphere.js the surface's
 top; horizon.js `HZ_SEA_MAT`). The person on v11.289, with two pictures from a swimmer's eye: *"a line where it clearly changes and another white
 looking line as well."* Three lines, three faults. The white line over the deep sea: the waves' roughness summed a² for (ak)², the far sea five
@@ -35,14 +44,9 @@ awesome"*, and on merging it *"Looks incredible"*; the asks not yet answered one
 **v11.288 (7 Dec 2026): one light for every distance** (GLOBE.md §11, the person's order 1–2–3; horizon.js `HZ_LIT`, `hzLight`; clouds.js
 `cloudK`; scene.js `LIGHT_CLD_LIT`; test/horizon.js). The land past the far plane was lit by a copy of its own, tuned at noon, never clouded and
 black under the moon. It now takes the world's key (the sun, or the moon at night) and fill each frame, and each point its own cloud; the clouds'
-shadow on every direct light is one rule (`cloudK`: the point's beam over the player's), so from under a cloud the near land in a gap is in full
+shadow on every direct light is one rule (`cloudK`, since v11.292 `cloudKs`: the point's light over the player's), so from under a cloud the near land in a gap is in full
 sun, and nothing over the deck (1,550 m) is shaded by it. The far land's light is ×1.67 its draw at the 80 m view in the software proxy, the frame ×1.10; under water nothing moved. **Ask:** a broken sky from a summit by day and by moonlight (is the far
 plane's line gone?); the near land in a gap while you stand under a cloud; the frame rate where the far land fills the view.
-
-**v11.287 (6 Dec 2026): the map coloured by height** (worldmap.js `WMAP_BANDS`, `WMAP_SUN`; test/mapdraw.js, test/map.js). The person
-asked whether the pictures' colouring could be in the game: the map (`n`) now has their ramp (sand, green lowland, brown, pale summits; the sea
-pale to dark blue) and their north-west light, so a shield reads as a mountain, not a brown slab. A map convention, not the land's cover.
-Costs nothing in play. **Ask:** the map at a few zooms; the 3D land's colour is a separate question (vegetation), the person's.
 
 ## Open
 

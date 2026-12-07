@@ -600,7 +600,10 @@ animals (`MATV`) have no band.
 directional components (v11.46: seven — the 46 m swell as two trains at ±0.15 rad of 0.28, a directional spread, so its crests are ~150 m long and the far sea a lattice of lozenges; v11.45: six — a 150 m, 0.30 m long swell from upwind in the trade belt, `WIND_A`+0.08, last in the table; period 9.8 s, drawn to ~1.4 km), wavelengths 46/29/15/8.5/6/150, amplitudes summing to 1.47 (`WAVE_AMP`), deep-water dispersion
 `ω=√(gk)` so the swell outruns the chop, crests sharpened by `wsh()` (which also puts the mean level at about −0.3).
 The physics, the surface mesh and the rafts' bob all read the same formula: `scene.js` `WAVE_GLSL` is generated from
-`WAVES`, so the GLSL cannot drift from the JS (checked numerically to 1e-3).
+`WAVES`, so the GLSL cannot drift from the JS (checked numerically to 1e-3). *v11.292 (GLOBE §11.4.1): the wind sea (L < 20) short-crested —
+read at a warped point, p + `SEA_WARP`'s four slow sines (3 m, 127–193 m; slope 0.12 rms), the same in `waveH` (`seaWarp`) and every GLSL sum
+(`swGLSL`; the slopes with its Jacobian), so its crests wander ±8° and break every 3–4 wavelengths instead of running to the horizon as lines;
+test/horizon.js holds the shaders' warp to the physics' to 3 mm.*
 
 **The mesh (`atmosphere.js` `sg`, `SURF_MAT`, `surface`).** One `BufferGeometry`, a 192×192 grid (96 on low) mapped by
 `x = 1.05·FAR·(0.06u+0.94u³)` (v11.4; 0.12/0.88 before) so it reaches past the far plane with quads ~1.05 units under the
@@ -780,8 +783,10 @@ Under a shower (`rainA`) the base drops to 0.65·`CLOUD_H`, the deck grows to 3�
 extra slice at 0.45·`CLOUD_H`, a finer noise at /380 m drifting faster, thresholded 0.66–0.80 × rain, the shade colour × 0.8) composites
 in front. Then the **haze band** (`mistFar`, scene.js `MIST_GLSL`: the marine haze and the spray integrated to infinity along the ray,
 `ρ·H·exp(−camH/H)/max(up,0.012)` — the boundary layer seen edge on, the horizon's white band, glowing toward the light by
-`uMistC.w·pow(d·lum,6)`; below the horizon the dome is all haze and the sea covers it), the **sun**'s disc over the haze (`SUN_R`,
-dimmed and reddened by it: a low sun through haze is still a disc — under the clouds) and the glare (`pow(cs,300)·0.7+pow(cs,10)·0.13`,
+`uMistC.w·pow(d·lum,6)`, in the luminary's colour at the haze's luminance since v11.292, `uMistL`: a golden aureole round a low sun; below the
+horizon the dome is all haze and the sea covers it), the **sun**'s disc over the haze (`SUN_R`, dimmed and reddened by it: a low sun through haze
+is still a disc — under the clouds; *v11.292, GLOBE §11.4: put on after the tone curve, which keeps hue and had left a 10⁵× disc the orange of its
+glow — the beam's colour at the display's white, whitened while the haze along the ray lets more than `SUN_DISC.clear` through*) and the glare (`pow(cs,300)·0.7+pow(cs,10)·0.13`,
 reduced by 85% of the cloud in front and 60% of the haze), and the **bow** (42° from the antisolar point, violet in to red out, a 51°
 reversed second at 35%; `bow = rain·sunL·smooth(0.66,0.35,alt)`: only a low sun with rain). Knobs: `CLOUD_H`, `CLOUD_T`, the `/1250`
 scale, the `0.78−0.5` threshold and the `0.30·fz²` rise, the `800·up` cap, `Q.cloud`, the three steps, `CIRRUS_H`, the cirrus'
@@ -1387,7 +1392,7 @@ of every island's land sampled once from `sample()` at `Q.hz` metres (100 high, 
 `terrainColor`'s colours — through a camera from `HZ_NEAR` (20 m) to 80 km — the land mesh itself only past `uHzMin` = `FAR` × `HZ_SEA0` (v11.86.1: nearer, its coarse triangles can stand over the camera in a hollow the fine ground has and the mesh does not — the tuff cone's crater — and nothing in the main pass covers the sky; the sea disc starts there too and the far regions reach past the far plane, so the handover is covered); then the main pass over it with the depth cleared. The planet's curvature
 is a vertex-shader drop of d²/2R from the camera's foot on both (`HZ_R` Earth's). The mesh is lit by the world's own lights since v11.288 (GLOBE §11:
 `HZ_LIT`, read each frame from scene.js `sun` and `hemi` — the key along the luminary, the sun or the moon, times each point's cloud, clouds.js
-`cloudK`, and the fill by the normal's tilt; to v11.287 a light of its own, `HZ_LIGHT`: ambient by the normal's tilt between horizon and zenith, the
+`cloudK` (`cloudKs` since v11.292: the diffuse share `CLD_DIFF`, CLOUDS §4), and the fill by the normal's tilt; to v11.287 a light of its own, `HZ_LIGHT`: ambient by the normal's tilt between horizon and zenith, the
 sun by dayK, no moon and no cloud) and fogged by the same `fogAir` as the world without the cut; the disc is the surface's
 topside rule by hand — three's Phong term for term, the waves' and ripples' slopes as roughness (`seaRough`, `ripVar`), the key the world's (`HZ_LIT`) with each point's cloud, the foam by breaking, the milky sea by the gold at each point — over the far sea's column, the water there seen from above (`seaUnder`, v11.291; to v11.290 the open ocean's one colour, `seaCol`), which the surface's last stretch goes over to, so at the far plane the two are one (v11.289, GLOBE §11.2; to v11.288 a flat mirror with no glitter over the column `HZ_SEA_U` from `HZ_SEA_K`, v11.65). Built on the first frame above the water (~17k vertices, ~100 ms) and kept; three draws. *v11.102:* coarse
 first (`HZ_C`), only in the records' tops, a slice of `HZ_MS` a frame. *v11.109 (GLOBE §10.1): a mesh per member* (`hzLand`): each live coarse
