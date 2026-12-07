@@ -40,7 +40,7 @@ arrow(W-160,W-150,Wd.CUR_A,60,WHITE,'current');arrow(W-60,W-150,Wd.WIND_A,60,[20
 if(process.env.PLAN)for(const p of process.env.PLAN.split(';')){const [x,z,rl,rf]=p.split(',').map(Number);ring(x,z,rl,YEL);ring(x,z,rf,YEL,5);label(px(x)-textW('planned',1)/2,pz(z)-4,'planned',YEL);}
 // the scale bar, the key, the numbers
 const sb=SPAN>=20000?5000:SPAN>=5000?1000:500,sbp=sb/M;line(20,W-30,20+sbp,W-30,WHITE);line(20,W-36,20,W-24,WHITE);line(20+sbp,W-36,20+sbp,W-24,WHITE);label(24,W-50,(sb/1000)+' km',WHITE);
-let ky=20;for(const [lo,name] of [[0,'land'],[-6,'the shallows'],[-60,'the lit slope'],[-150,'the twilight'],[-450,'the minimum (oxygen)'],[-800,'the deep'],[-1100,'the floor']]){const c=bandCol(lo-0.5).map(v=>Math.min(255,v*255));for(let y=0;y<10;y++)for(let x=0;x<18;x++)dot(20+x,ky+y,c);label(44,ky+2,name+(lo<0?' '+lo:''),WHITE);ky+=14;}
+let ky=20;for(const [lo,name] of [[1200,'the uplands +1200'],[300,'the lowlands +300'],[0,'the shore 0'],[-6,'the shallows -6'],[-60,'the lit slope -60'],[-150,'the twilight -150'],[-450,'the minimum (oxygen) -450'],[-800,'the deep -800'],[-1100,'the floor -1100']]){const c=bandCol(lo>=0?lo:lo-0.5).map(v=>Math.min(255,v*255));for(let y=0;y<10;y++)for(let x=0;x<18;x++)dot(20+x,ky+y,c);label(44,ky+2,name,WHITE);ky+=14;} // v11.287: the land by height too (mapdraw.js BANDS)
 label(20,ky+6,'N up  '+(SPAN/1000).toFixed(1)+' km a side  '+(Wd.WORLD.i1-Wd.WORLD.i0)+' × '+(Wd.WORLD.j1-Wd.WORLD.j0)+' cells of '+CELL+' m',WHITE);
 const out=path.join(__dirname,'preview');if(!fs.existsSync(out))fs.mkdirSync(out);fs.writeFileSync(path.join(out,OUT),png(img,W,W));
 const A=M*M/1e6;console.log('wrote test/preview/'+OUT+': '+W+' px, '+(SPAN/1000).toFixed(1)+' km a side, '+M.toFixed(1)+' m a pixel');

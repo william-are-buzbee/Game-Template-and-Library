@@ -14320,7 +14320,30 @@ saddle's shallower floor toward m168. The full suite on both tiers, the sound, a
 2. m122 itself, `tp(44368,-17094)`, and its lagoon, `tp(36506,-13096)` (sand at −13.6 m, 3.6 km inside the barrier).
 3. A new game at the moved stage, (2006, 1654): the start's shallows −22.5 m, 75 m off the stage's own lagoon.
 
+## v11.287 — the map coloured by height (6 Dec 2026)
 
+The person (6 Dec 2026), on the pictures in v11.284–286's pull requests: *"how you got your images of the game to look green for the map- the
+ingame islands are brown and the coloring was way better on your images. Can that exist ingame?"* The pictures were `sampleH` drawn by a
+script of mine (a height ramp and a hillshade); the game's map (`n`) drew the land one grey-brown over 4 m, so a 2,800 m shield read as a flat
+slab, and the sea in dark teal bands.
+
+- **One ramp for land and sea** (worldmap.js `WMAP_BANDS`, `wmapBand`; test/mapdraw.js `BANDS`, `bandCol`; test/lint.js still holds the
+  two equal). Sand at the shore, green lowland by 300 m, brown by 1,200, pale by 3,000; the sea pale at the shore, then blue darkening to
+  4,000 m. It is a map's convention (hypsometric tint), not the land's cover: the 3D land's colour is the ground's and the wood's, unchanged.
+- **The pictures' light** (`WMAP_SUN`, mapdraw `SUN`): from the north-west, 35° up, each facet lit by the sun's cosine on it, the colour
+  ×0.35 to ×1.1. To v11.286 a lower light, ×0.55 to ×1.32. The contours are as they were.
+- **test/map.js**'s legend names the land's heights too (the uplands +1,200, the lowlands +300, the shore 0) beside the sea's.
+
+**What it cost.** Nothing in play: the map is a dev tool, drawn only while it is open. Its tiles' work is `sample()`'s; the shade is the same
+arithmetic. At one view (310 tiles, 5.2M samples), 2.23 s before and 2.09 s after, one run each, in headless Chromium.
+
+**Seen.** The game's own map, opened over the menu in headless Chromium and its canvas shot, before and after: round m168 (its scars, the
+caldera, the green lowland and the pale summit, which read as a flat brown slab before) and the province from m168 to the platform (the
+atolls' reef flats pale, m109's valleys in relief). test/map.js's whole world and legend.
+
+**Unseen, ask in this order:**
+1. The map (`n`) on the preview at a few zooms: whether it reads as well as the pictures did.
+2. The deep: the floor at −1,100 to −1,400 is a middle blue now, lighter than the old navy. Whether the contours still read on it.
 
 ## v11.288 — one light for every distance (7 Dec 2026)
 
