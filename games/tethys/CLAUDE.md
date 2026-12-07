@@ -350,8 +350,10 @@ diversity, believability, review) · `CHANGELOG.md` history · `HANDOFF.md` now 
   way, and one retired kept islandH out of optimised code for good: 2 KB of garbage a sample, 2.5× the time). A plain object put on a record
   after the load goes through `rdata`; `test/opt.js` fails on one that is not, and when islandH or sample ends unoptimised.
 - **The wood is the terrain's** (scene.js `woodGLSL` on `TERRAIN_MAT`, horizon.js `HZ_WOOD`): `terrainColor` writes the canopy per vertex
-  (`wo`) and the vertex shader raises it past `FLORA_FAR − FLORA_FADE`. A new terrain mesh passes `terrainColor` a `wo` array and sets `aWood`,
-  or it has no forest; a change to `FLORA_FAR` moves the trees' fade and the shell's rise together. Collision and every height the game reads are the ground's, never the shell's; the depth pass leaves the shell down.
+  (`wo`) and the vertex shader raises it (`woodK`: to `WOOD_FILL.h` of the canopy over `WOOD_FILL.r`, the rest over `WOOD_RISE`). A new terrain mesh passes
+  `terrainColor` a `wo` array and sets `aWood`, or it has no forest; the trees' far copies sink into it over `WOOD_RISE` (scene.js `WOOD_LOD.far`), so a change to
+  one moves the other (v11.290). A wood tree's size, turn, variant and tint are its try's hash (chunks.js `woodPick`), never the cell's stream: far.js walks the
+  same stream for its copies, and a draw added to the wood's placement moves every copy off its tree (test/woodfar.js). Collision and every height the game reads are the ground's, never the shell's; the depth pass leaves the shell down.
 - **A record may be an oval** (region.js `RG_OVAL`: `rot`, `sc`, `asq`): its radii (`rimR`, `land.r`, `reach`, its bound table `hi`, `quiet`) are in
   its own frame, never closer than the world distance over `sc` — compare through `rgLoc`/`rgAt`/
   `rgAlong` or over `sc`, never against a world distance directly.
