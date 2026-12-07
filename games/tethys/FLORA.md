@@ -348,6 +348,8 @@ the trait that wins its spot. Earth appears there only as the proof.
 | mat | | 11 | patches | grey and black. **Nothing else** | the dark stays empty on purpose; shed carapaces later (the moulting hook) |
 
 ### The strand (13) and the tide band — parked
+**7 Dec 2026: the land is `LAND.md`'s** — its plants are colonists from the continents, and the tidewood a sea-carried seed that roots in the
+tide (a land line gone down to the sea), not the greens going up. What follows is kept as it was.
 **v11.180:** above the tide, on the high islands' rain, the **platewood** (TAXA "The wood"; DESIGN "The wood") — the greens' canopy tree, placed by
 `woodAt`'s cover rather than an envelope, and drawn past 450 m as the terrain's own shell. **v11.234 (the person, 25 Nov 2026):** the tidal
 forest below is built (`tidetree`) and now sparse — stands on a big island's shores, few on a small one's, none on most (Placement rules, "The

@@ -14,6 +14,11 @@ Where things stand: FLORA's roster already says what each form eats and why it h
 lacks is descent — five founder "lines" that are labels on the detailing, one photosynthetic line that does everything from a
 crust to a tree by changing colour with depth, no order, no splits. That is the gap. This document is the tree.
 
+**7 Dec 2026: `LAND.md` replaces this doc's account of the land** — stages 5 and 6 below (the land line invented on the island, up from the tide
+band), the greens' "land line" and [The wood](#the-wood-v11180-18-nov-2026)'s lee burning in 28% oxygen. GLOBE §1 put continents on the planet after
+this was written, and by the 3 Dec rule life on land is Earth's age there: the islands' plants crossed the sea and radiated here (the person, 7 Dec 2026).
+The sea's descent here stands.
+
 ## The rule of the tree
 
 - **A split is an innovation with a cost.** Every branch is named for what it bought (a float, a runner, a stiff wall, a
@@ -44,8 +49,8 @@ line owns is the order it came in.**
 | 2 | the summit reaches −150 | the **reds** (red; the deepest light) | the first light on the rock is red-blue and dim: a thin dark crust is the only photosynthesis that pays |
 | 3 | −60 | the **floaters** (olive-gold); with them the **crowns** (ringmouths that sat down in the current) | the flanks now sit in the upwelling: enough food for a rope with floats, enough flow for a net of arms |
 | 4 | −20 | the **greens** (green); the polyps take a green cell into their skin — the **reef**; the **cones** (hingeshells sat down in the surf) | bright poor water: green pays, and a polyp that farms a green in its skin beats one that fishes |
-| 5 | the surface: a tall cone for a while, a real island | the tide band appears, 6–9 m of it, empty twice a day: a green with a skin that survives drying takes it, then stands up in air — **tidewood**; above the tide, on rain alone, a **scrub** and a **tussock**; if the cone held a crater lake, a **bog** | the intertidal is the road to land here (no rivers, no freshwater route: the land line is marine and salt-tolerant by descent — Earth's went by fresh water; ours did not) |
-| 6 | subsidence: the drowned terraces | the land shrinks to the rim and the flank cone; the wood dies back to the tide band, the scrub to the rim's crest | **every land species is a relict** of a bigger island, which is why there are few of them and no land radiation to invent. The tide forest is a last stand, not a beginning. *(18 Nov 2026: true of ours. The bigger islands are in the province now — the giant, the awesome shield — and on them the line still has its wood: [The wood](#the-wood-v11179-18-nov-2026).)* |
+| 5 | the surface: a tall cone for a while, a real island *(replaced by LAND.md, 7 Dec 2026)* | the tide band appears, 6–9 m of it, empty twice a day: a green with a skin that survives drying takes it, then stands up in air — **tidewood**; above the tide, on rain alone, a **scrub** and a **tussock**; if the cone held a crater lake, a **bog** | the intertidal is the road to land here (no rivers, no freshwater route: the land line is marine and salt-tolerant by descent — Earth's went by fresh water; ours did not) |
+| 6 | subsidence: the drowned terraces *(the land's part replaced by LAND.md)* | the land shrinks to the rim and the flank cone; the wood dies back to the tide band, the scrub to the rim's crest | **every land species is a relict** of a bigger island, which is why there are few of them and no land radiation to invent. The tide forest is a last stand, not a beginning. *(18 Nov 2026: true of ours. The bigger islands are in the province now — the giant, the awesome shield — and on them the line still has its wood: [The wood](#the-wood-v11179-18-nov-2026).)* |
 | 7 | the flank collapse: fresh basalt | the pioneer sequence replays on the fan: rust mats → rinds → floaters → polyps in rust | the rockfall is stage 2–4 running again on young rock; its rust is the tell |
 
 Consequences the world already half-has: the rockfall's rust (v9.5) is stage 7; the reef's lime and the fan's rust are the same

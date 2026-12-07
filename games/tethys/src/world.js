@@ -966,12 +966,14 @@ const NIGHT_EYE={ref:0.6,k:0.4,max:4,open:80,close:5,desat:0.6}; // ref: the sky
 // silhouette" for now, density and canopy to explore later. The rain decides where it stands, and the trades decide the rain (PLANET; Hawai'i
 // and every high island in a trade belt is the proof): the windward flank wet from the coast and wetter with height, most where the air is
 // lifted through the cloud band (CLOUD_H, 650, to the inversion at CLOUD_H + CLOUD_T, ~1,550), dry above the inversion; the lee in the rain
-// shadow, dry at the coast with a band of afternoon cloud on its middle slopes (Kona's). In 28% oxygen (PLANET) the dry side burns easily and
-// often: woodland where the rain is short, open in patches (the stands' noise), never a closed canopy. Then what keeps a tree off a wet
+// shadow, dry at the coast with a band of afternoon cloud on its middle slopes (Kona's). Woodland where the rain is short, open in patches (the
+// stands' noise), never a closed canopy: to v11.292 because "in 28% oxygen the dry side burns easily and often", a holdover — oxygen is 21%
+// (TETHYS) and fire is rare on an oceanic island, so the lee is Earth's dry forest, which comes with its own species (LAND.md, the dry lee). Then what keeps a tree off a wet
 // place: the salt spray (the strand's scrub and tussock own it, farther in on the windward coast), a cliff, a flow too young for soil (`young`:
 // the tidewood's 0.45, decades), the vents' heat — and nothing on ours, within its core: the remnant TAXA's stage 6 describes, its look v11.86's. The rain index is the share of a forest's rain, by eye against Earth's islands' maps;
 // woodAt returns the cover 0..1 and writes, if asked, [cover, the canopy's height × cover with the crowns' relief (m), the crowns' light
-// 0.82–1.18, the dry share 0..1] at o[k]. Read by the terrain at every tier (chunks.js terrainColor: the floor's colour and the shell, scene.js
+// 0.82–1.18, the canopy's colour packed as three bytes (v11.293: the zones, WOOD_Z; to v11.292 the dry share 0..1)] at o[k], and
+// the crown's colour unpacked in _wd.c for the trees (chunks.js woodPick). Read by the terrain at every tier (chunks.js terrainColor: the floor's colour and the shell, scene.js
 // woodGLSL) and by the near trees' placement (FLORA `wood`). Not by sample(): the ground is the ground, the wood stands on it.
 const WOOD={base:0.42,oro:0.58,lift:350,lee:0.2,inv:0.35,r:[0.4,0.64],H:22,rough:0.3,spray:[4,10,28],slope:[2.4,1.3],young:[0.4,0.12],heat:[0.25,0.08]}; // the rain index on any land (the trade showers); the windward flank's lift to the inversion and the height over which it comes in (m: the rain a slope lifts is the slope's — no field says how high the island behind a coast is, so a high island's windward coast is woodland and its forest begins ~100 m up, and a low island's coast stays dry, as Earth's low islands in the trades are); the lee's middle band; the drop above the inversion; the index over which the cover goes from none to closed; the canopy's height (m) in the wet; the crowns' relief (a share); the spray's reach (m: 4, and 10 + 28 on the windward face); the slope (gradient) over which a face is bare; young and heat over which none grows
 // The colours (test/leaf.js, the person's question of 18 Nov 2026: the colour from the star). A pigment pair sits where the light at the ground
@@ -980,16 +982,29 @@ const WOOD={base:0.42,oro:0.58,lift:350,lee:0.2,inv:0.35,r:[0.4,0.64],H:22,rough
 // kept the green algae's chlorophylls). So the leaf is Earth's green: an olive green, hue ~83°, under the game's white light (the star's warmth
 // is its sun, ABOVE). The canopy is that many leaves deep with the shade between crowns: darker and a touch more saturated.
 const WOOD_C={col:[0.254,0.314,0.156],dry:[0.30,0.31,0.18],leaf:[0.325,0.398,0.207],floor:[0.17,0.17,0.10],grass:[0.33,0.37,0.20],hay:[0.46,0.42,0.27],grassK:0.55,floorK:0.8,trunk:[0.36,0.33,0.27]}; // the canopy from far off (test/leaf.js, many leaves deep, 60% sunlit); a drier canopy (more carotenoid sunscreen, thicker leaves: paler and yellower — Earth's dry forests read olive-grey); one leaf (the near trees' plates); the floor under a canopy (litter and the seedlings of the shade); the open ground's turf where it rains (the tussock and the scrub as the eye sums them past their draw distance) and where it is dry; how much of the open ground the turf covers and how much of the floor the litter; the trunks (pale, the greens' jointed axis)
-const _wd={site:0,r:0}; // woodAt's by-products: the site's share without the rain (the open ground's turf, chunks.js terrainColor) and the rain index
+// The zones' colours (v11.293, LAND.md "The zones' colours"; the person, 7 Dec 2026: the zones first). The roof and the trees take the colour the eye
+// will sum from each zone's flora once its lines are built, as WOOD_C.grass is the tussock's and the scrub's: three of Earth's mechanisms over the wet
+// forest's leaf. Dry (the dry share, as before): thicker leaves with more carotenoid, paler and yellower (WOOD_C.dry, the canopy's; dryL the crown's).
+// Cloud (the windward flank from the cloud base to the inversion, CLOUD_H … CLOUD_H + CLOUD_T): smaller, thicker, darker leaves (leafK) on branches
+// coated in mats (moss, mossK of the crown) — a cloud forest is a moss forest. Hairs (above the inversion, and on young ground at hairYK of it): a felt
+// of hairs where water or nitrogen is short in strong light reflects and greys the leaf (Earth's proof: Hawai'i's dominant tree, woolly-leaved high up
+// and on young flows) — the crown toward a grey hairL times its own luminance by hairK. The canopy is the crown times can (the many leaves' depth and
+// shade, test/leaf.js: WOOD_C.col over WOOD_C.leaf). The moss's colour is an estimate (bryophytes against a leaf: yellower, a little darker, little blue).
+const WOOD_Z={cloud:[150,100,150],leafK:0.9,moss:[0.29,0.33,0.14],mossK:0.3,hair:[50,450],hairY:[0.04,0.2],hairYK:0.5,hairK:0.4,hairL:1.2,can:WOOD_C.col.map((v,i)=>v/WOOD_C.leaf[i]),dryL:WOOD_C.dry.map((v,i)=>v*WOOD_C.leaf[i]/WOOD_C.col[i])}; // cloud: the band's soft edges (m: about the base, under and over the inversion); leafK, moss, mossK: the cloud forest's crown; hair: its band over the inversion (m), hairY: on the young ground (young), hairYK its share there; hairK, hairL: the grey's weight and brightness; can, dryL: derived
+const _wd={site:0,r:0,c:new Float64Array(3)}; // woodAt's by-products: the site's share without the rain (the open ground's turf, chunks.js terrainColor), the rain index, the crown's colour (v11.293, WOOD_Z: the trees')
 function woodAt(x,z,h,sl,f,o,k){
-  let c=0,r=0,g=0.5,n=0.5;_wd.site=0;_wd.r=0;
-  if(h>WOOD.spray[0]){const ww=smooth(0.2,0.8,clamp((f[FI.expo]-0.25)/0.75,0,1)); // the windward face: sample()'s expo on land is 0.25 + 0.75 × the record's aspect to the wind
+  let c=0,r=0,g=0.5,n=0.5,ww=0;_wd.site=0;_wd.r=0;
+  if(h>WOOD.spray[0]){ww=smooth(0.2,0.8,clamp((f[FI.expo]-0.25)/0.75,0,1)); // the windward face: sample()'s expo on land is 0.25 + 0.75 × the record's aspect to the wind
     c=smooth(WOOD.spray[0],WOOD.spray[1]+WOOD.spray[2]*ww,h)*smooth(WOOD.slope[0],WOOD.slope[1],sl)*smooth(WOOD.young[0],WOOD.young[1],f[FI.young])*smooth(WOOD.heat[0],WOOD.heat[1],f[FI.heat]);
     _wd.site=c;if(c>0){const inv=CLOUD_H+CLOUD_T;
-      r=WOOD.base+WOOD.oro*ww*smooth(0,WOOD.lift,h)*(1-smooth(inv,inv+650,h))+WOOD.lee*(1-ww)*smooth(150,700,h)*(1-smooth(inv-350,inv+250,h))-WOOD.inv*smooth(inv+50,inv+750,h)+0.16*(fbm(x*0.0016+11,z*0.0016+37,2)-0.5)*(1-0.6*ww); // the stands at a kilometre's scale: the lee's burns
+      r=WOOD.base+WOOD.oro*ww*smooth(0,WOOD.lift,h)*(1-smooth(inv,inv+650,h))+WOOD.lee*(1-ww)*smooth(150,700,h)*(1-smooth(inv-350,inv+250,h))-WOOD.inv*smooth(inv+50,inv+750,h)+0.16*(fbm(x*0.0016+11,z*0.0016+37,2)-0.5)*(1-0.6*ww); // the stands at a kilometre's scale (to v11.292 "the lee's burns": LAND.md)
       g=fbm(x*0.013+5,z*0.013+71,2);c*=smooth(WOOD.r[0],WOOD.r[1],r+0.22*(g-0.5));_wd.r=r;}} // the gaps at ~70 m: a closed canopy where it is wet, a mosaic where it is not
   if(o){if(c>0){n=fbm(x*0.07+3,z*0.07+9,2); // the crowns, ~14 m
-      o[k]=c;o[k+1]=WOOD.H*(0.45+0.55*smooth(0.45,0.85,r))*(1-0.45*smooth(1100,1900,h))*c*(1+WOOD.rough*2*(n-0.5));o[k+2]=0.82+0.36*n;o[k+3]=clamp(1-smooth(0.5,0.85,r)+0.5*(g-0.5),0,1);} // shorter where it is dry and where the cloud forest is stunted
+      o[k]=c;o[k+1]=WOOD.H*(0.45+0.55*smooth(0.45,0.85,r))*(1-0.45*smooth(1100,1900,h))*c*(1+WOOD.rough*2*(n-0.5));o[k+2]=0.82+0.36*n; // shorter where it is dry and where the cloud forest is stunted
+      const L=WOOD_C.leaf,Z=WOOD_Z,inv=CLOUD_H+CLOUD_T,D=clamp(1-smooth(0.5,0.85,r)+0.5*(g-0.5),0,1),K=ww*smooth(CLOUD_H-Z.cloud[0],CLOUD_H+Z.cloud[0],h)*(1-smooth(inv-Z.cloud[1],inv+Z.cloud[2],h)),P=Math.max(smooth(inv+Z.hair[0],inv+Z.hair[1],h),Z.hairYK*smooth(Z.hairY[0],Z.hairY[1],f[FI.young]))*Z.hairK; // the zones' shares (v11.293): dry, cloud, hairs
+      let cr=lerp(L[0],Z.dryL[0],D),cg=lerp(L[1],Z.dryL[1],D),cb=lerp(L[2],Z.dryL[2],D);cr=lerp(cr,cr*Z.leafK*(1-Z.mossK)+Z.moss[0]*Z.mossK,K);cg=lerp(cg,cg*Z.leafK*(1-Z.mossK)+Z.moss[1]*Z.mossK,K);cb=lerp(cb,cb*Z.leafK*(1-Z.mossK)+Z.moss[2]*Z.mossK,K);
+      const y=(0.2126*cr+0.7152*cg+0.0722*cb)*Z.hairL;cr=lerp(cr,y,P);cg=lerp(cg,y,P);cb=lerp(cb,y,P);_wd.c[0]=cr;_wd.c[1]=cg;_wd.c[2]=cb;
+      o[k+3]=Math.round(clamp(cr*Z.can[0],0,1)*255)*65536+Math.round(clamp(cg*Z.can[1],0,1)*255)*256+Math.round(clamp(cb*Z.can[2],0,1)*255);} // the canopy's colour as three bytes in one float (exact to 2^24; scene.js WOOD_DEC)
     else{o[k]=0;o[k+1]=0;o[k+2]=1;o[k+3]=0;}}
   return c;}
 // ---------- landmarks ----------

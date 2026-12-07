@@ -344,8 +344,11 @@ const WOOD_P=new Float32Array(4); // woodAt's output at a try (v11.180)
 // stand, tree for tree, and the swap at a cell's FLORA_FAR edge moves nothing. To v11.289 those came from the stream after the try, so a tree the near's
 // clearOf took out (rock, a trunk) moved every tree after it, and the far side cannot ask clearOf.
 const WOOD_T={s:1,yaw:0,v:0,c:[0,0,0],j:[0,0,0]};
-function woodPick(f,i,j,n){const T=WOOD_T,a=i^hashStr(f.id),k=n*8,r=m=>shHash(a,j,k+m);T.s=f.s?f.s[0]+r(0)*(f.s[1]-f.s[0]):1;T.yaw=r(1)*TAU;T.v=f.vars?Math.min(f.vars.length-1,Math.floor(r(2)*f.vars.length)):0;
-  const t=f.tints[Math.min(f.tints.length-1,Math.floor(r(3)*f.tints.length))];T.c[0]=t[0];T.c[1]=t[1];T.c[2]=t[2];T.j[0]=0.85+r(4)*0.25;T.j[1]=0.85+r(5)*0.25;T.j[2]=0.85+r(6)*0.25;return T;}
+function woodPick(f,i,j,n,zc){const T=WOOD_T,a=i^hashStr(f.id),k=n*8,r=m=>shHash(a,j,k+m);T.s=f.s?f.s[0]+r(0)*(f.s[1]-f.s[0]):1;T.yaw=r(1)*TAU;T.v=f.vars?Math.min(f.vars.length-1,Math.floor(r(2)*f.vars.length)):0;
+  const t=f.tints[Math.min(f.tints.length-1,Math.floor(r(3)*f.tints.length))];const L=WOOD_C.leaf;T.c[0]=t[0]*zc[0]/L[0];T.c[1]=t[1]*zc[1]/L[1];T.c[2]=t[2]*zc[2]/L[2]; // v11.293: the pick scaled to the zone's crown (zc: woodAt's _wd.c at this try, world.js WOOD_Z), so a tree is the roof's colour where it stands
+ T.j[0]=0.85+r(4)*0.25;T.j[1]=0.85+r(5)*0.25;T.j[2]=0.85+r(6)*0.25;
+  const mx=Math.max(zc[0],zc[1],zc[2]),sk=Math.min(1,(mx-Math.min(zc[0],zc[1],zc[2]))/mx/WOOD_JS),jm=(T.j[0]+T.j[1]+T.j[2])/3;if(sk<1){T.j[0]=jm+(T.j[0]-jm)*sk;T.j[1]=jm+(T.j[1]-jm)*sk;T.j[2]=jm+(T.j[2]-jm)*sk;}return T;} // v11.293: the jitter's hue in proportion to the crown's saturation — a tree differs from its neighbour in its pigments, so a greyed crown (hairs, WOOD_Z) varies in brightness, not toward lilac
+const WOOD_JS=(WOOD_C.leaf[1]-WOOD_C.leaf[2])/WOOD_C.leaf[1]; // the leaf's own saturation (0.48): at it or over, the jitter as it was
 function* placeFloraType(ch,rng,f){
   if(f.big)return; // structures are placed and drawn once for the whole world (far.js); placeBigSolids adds their collision
   if(f.range&&f.range.indexOf(chRange(ch))<0)return; // a brooding line's species keeps to its range (v11.119)
@@ -373,7 +376,7 @@ function* placeFloraType(ch,rng,f){
     if(f.minH!==undefined&&h<f.minH)continue; // land plants keep off the wet sand
     if(f.band&&(h<f.band[0]||h>f.band[1]))continue; // a depth band on the ground (the cones' tide band, the straddlers at the rim)
     if(f.y!=='surface'&&f.y!=='mid'&&ch.slope(x,z)>maxSlope)continue; // nothing grows on a cliff face
-    const W=f.wood?woodPick(f,ch.i,ch.j,n):null; // v11.290: a tree's own hash, not the stream
+    const W=f.wood?woodPick(f,ch.i,ch.j,n,_wd.c):null; // v11.290: a tree's own hash, not the stream; v11.293 the zone's crown from the woodAt above (no yield between)
     let y=h,sc=W?W.s:f.s?f.s[0]+rng()*(f.s[1]-f.s[0]):1,sy=sc;
     if(f.wood){sc*=WOOD_P[1]/Math.max(WOOD_P[0],0.05)/WOOD.H;sy=sc;} // a tree as tall as the canopy here, crowns and all, so it meets the shell where it fades
     if(f.reach){if(h>-14)continue;sy=-h-0.6;sc=1;if(f.reach.length)sy*=f.reach[0]+rng()*(f.reach[1]-f.reach[0]);} // reach [lo, hi] (v11.116): that share of the water column, the forest's young (stipeling)
