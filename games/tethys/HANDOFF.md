@@ -4,13 +4,21 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.289 (7 Dec 2026): one sea** (GLOBE.md §11.2, the person's order 1–2–3; scene.js `SEA_RGH`, `seaRough`, `ripVar`, `seaGk`, `seaCol`;
+atmosphere.js the surface's top; horizon.js `HZ_SEA_MAT`; test/horizon_page.js). The near water ended at the far plane in a square line, and past it
+the sea was a flat mirror with no glitter and no cloud. Now the slopes too small to draw go on as roughness (the glint's lobe with Smith's masking,
+the mirrored ray, the Fresnel), the surface's last stretch goes over to the far sea's column, and the far sea is the surface's rule by hand with each
+point's cloud: one sea to the horizon, the road of glitter toward a low sun running to it. Over open sea the frame is ×1.14 in the software proxy
+(the surface ×1.20); elsewhere nothing moved. **Ask:** the line on the water from the shore and a height; the road toward a low sun; the sea by
+the horizon from a swimmer's eye (darker now); the frame rate over open sea. Next: 3 the trees in the middle distance (GLOBE.md §11).
+
 **v11.288 (7 Dec 2026): one light for every distance** (GLOBE.md §11, the person's order 1–2–3; horizon.js `HZ_LIT`, `hzLight`; clouds.js
 `cloudK`; scene.js `LIGHT_CLD_LIT`; test/horizon.js). The land past the far plane was lit by a copy of its own, tuned at noon, never clouded and
 black under the moon. It now takes the world's key (the sun, or the moon at night) and fill each frame, and each point its own cloud; the clouds'
 shadow on every direct light is one rule (`cloudK`: the point's beam over the player's), so from under a cloud the near land in a gap is in full
 sun, and nothing over the deck (1,550 m) is shaded by it. The far land's light is ×1.67 its draw at the 80 m view in the software proxy, the frame ×1.10; under water nothing moved. **Ask:** a broken sky from a summit by day and by moonlight (is the far
-plane's line gone?); the near land in a gap while you stand under a cloud; the frame rate where the far land fills the view. Next: 2 the sea's
-seam, 3 the trees in the middle distance (GLOBE.md §11).
+plane's line gone?); the near land in a gap while you stand under a cloud; the frame rate where the far land fills the view.
+
 **v11.287 (6 Dec 2026): the map coloured by height** (worldmap.js `WMAP_BANDS`, `WMAP_SUN`; test/mapdraw.js, test/map.js). The person
 asked whether the pictures' colouring could be in the game: the map (`n`) now has their ramp (sand, green lowland, brown, pale summits; the sea
 pale to dark blue) and their north-west light, so a shield reads as a mountain, not a brown slab. A map convention, not the land's cover.
@@ -25,25 +33,6 @@ bounds moved with the ground, each saying why (CHANGELOG). The bench places foll
 flats; test/frames.js reads the forest from test/places.js, where it had the old one's numbers). The code costs nothing; each tree at
 its own places the cells, `sample()` and the creatures' frame are the same, and the stage from the surface asks 539 draws against 180 (a
 stalk shallows, half the frame under water, 137 creatures in sight against 77). **Ask:** m122 and m109 as a pair on the map (TETHYS.md Open 2); a new game's start at the moved stage.
-
-**v11.285 (6 Dec 2026): the big rocks' light far copies** (TETHYS.md, Decided 6 Dec; flora.js `rockGeo` `lite`, `ROCK_LITE`; far.js
-`farLod`, `BIG_LOD`; test/farlod.js, new; test/stub.js). The person on v11.284: the headwall and the slides' ground kept; *"Go with 1 first"*.
-Each rock kit has a copy from its own builder a facet level coarser (the same lumps, faces and shades): heaps 3,600 → 900 triangles, sheets
-1,680 → 420 (low 900 → 540, 420 → 252). A region draws each kit twice, the whole within 150 m of the camera and the copy past it, each instance
-packed into one from the region's list when it comes into sight or the camera has moved 20 m. On the fan 2.99M → 2.02M triangles at −340 m and 2.18M → 1.49M at −145 m (the rocks' draws ×0.48 in the software proxy); the pictures differ by 1 of 255; every kept place ×0.97–1.00. The fans' rocks are as v11.284 left
-them; their first density would now cost 4.18M at −340 m against the forest's 3.07M (the person's call). **Ask:** the fan at speed (does a
-rock change as it passes 150 m?); the frame rate there; the fans' density.
-
-**v11.284 (5 Dec 2026): more collapses, and fans that show** (TETHYS.md, Decided 5 Dec 2; region.js `RG_COLL`, `rgFan`, `rgFanG`,
-`rgGrain`; world.js `sample()`; flora.js; test/region.js, test/benchpage.js). The person on v11.283: cool cliffs, the islands good from the
-top; the fan's block at −834 m showed nothing; more slides if Earth allows. The rate doubled to Tenerife's (one per 260 kyr on m168, eleven
-since 3.1 Ma; m109 fifteen), the threshold kept (2.5 km: a lower one adds to m168 first). A fan's blocky half and its blocks are fresh rubble on
-the floor's grid, bare to 0.3 Myr and buried by 0.8, read by `sample()` as rubble and fresh rock: boulders, `crag2` and `slab2` at any depth,
-thinned to a block every ~110 m and a boulder every ~16 m (at their chute density a place on the fan asked 12.66M triangles). The floor's hills
-are buried under a fan, so it is a smooth apron; its top is held under −250 m where fans stack. m168 shows two scars, not three (the draw:
-the added slides mostly fell where the growing shield has filled them). The open-water bench place moved 50 km east of m168 (two old fans
-raised its floor into the far layer's reach). On the young fan up to 2.3× the triangles (2.99M at −340 m, the forest's level); the load, `sample()`, the creatures and every kept place's GPU counts within noise. **Seen** by the person (6 Dec): the headwall and both fan places
-read, the whole kept (TETHYS.md Decided 6 Dec 1); what is left of the collapses is TETHYS.md Open 3.
 
 ## Open
 
