@@ -14321,3 +14321,56 @@ saddle's shallower floor toward m168. The full suite on both tiers, the sound, a
 3. A new game at the moved stage, (2006, 1654): the start's shallows −22.5 m, 75 m off the stage's own lagoon.
 
 
+
+## v11.288 — one light for every distance (7 Dec 2026)
+
+GLOBE.md §11 (the person, 7 Dec 2026: *"Please go right ahead with 1, then 2, then 3"*), the first of three. Past the far plane the land had a light
+of its own — the sun's colour by the daylight and the sky's colours as the fill, tuned at noon in v11.65 — so under a dark deck it stood in full sun
+past a line at 1.6 km, and at night it was unlit by the moon (*"generic night time dark really far away"*) while the land nearer was moonlit and
+patched with the clouds' shadows. Now every distance takes the world's own light and each point its own cloud.
+
+- **The horizon's land** (horizon.js `HZ_LIT`, `hzLight`): the key and the fill the world's terrain is lit by — scene.js `sun` (the sun by day,
+  the moon by night, its strength the beam at the player) along the luminary (`uFogS`), and `hemi` by the normal's tilt — read each frame, their
+  intensity over `LI` (three's sums on r128 and r187 alike); the key times the point's cloud at its height over the curve. `HZ_LIGHT` goes;
+  the sea disc's two terms are `HZ_SEA_K`, unchanged.
+- **One rule for the clouds' shadows** (clouds.js `cloudK`): the point's beam over the player's, which the key already carries — 1 with the shadows
+  off (the luminary under 0.05), to the whole beam at most (1/(1 − `CLD_SHADE`)). On the direct light of the surface (atmosphere.js; to v11.287 its
+  own copy, capped at 4), of everything lit in air (scene.js `LIGHT_CLD_LIT`, at three's `lights_fragment_end`: to v11.287 after the light, on the
+  beam's estimated share, and a face under less cloud than the player was left as it was — so from under a cloud the near land in the sun was as
+  dark as the player's) and of the horizon's land (none to v11.287). `LIGHT_CLD_POST`, the old rule, stays for a material without that chunk (r128's
+  Lambert: the low tier, which has the shadows off).
+- **Over the deck no shadow** (clouds.js `cloudSh`): a point over `CLOUD_H` + `CLOUD_T` (1,550 m) is in the sun, one inside the deck under the
+  share of it above. To v11.287 the field was read below any point over the base: m168's slopes over 650 m took the shadows of a deck under them.
+- **test/horizon.js**: the land past the far plane takes the world's key and fill, the objects its material reads; lit along the luminary, each
+  point's cloud on the key on the high tier; `cloudK` and the deck's top in the clouds' code.
+- **Docs**: GLOBE.md §11 (the person's order, the census of the land's cover, §11.1 as built), CLOUDS.md §4, DESIGN.md "The horizon tier".
+
+**Cost** (test/perf.js against main, 1d8b246, and the 80 m view by hand: `AT=2006,80,1654,0.807 BASE=… node test/fill.js`). The far land's
+pixels now read the clouds' field, which the near land's did already: the horizon's land's own draw is ×1.67 at the 80 m view and ×2.11 at the
+shore in the software proxy, the frame ×1.10 and ×1.09. Under water nothing moved (canopy's picture the same to the pixel).
+
+| measure | before | after | ratio |
+|---|---|---|---|
+| the GPU's time at the 80 m view over the stage (software WebGL, a proxy), ms | 1,382 | 1,523 | ×1.10 |
+| — of it the horizon's land | 231 | 386 | ×1.67 |
+| the GPU's time at shore, ms | 1,437 | 1,565 | ×1.09 |
+| — of it the horizon's land | 78 | 166 | ×2.11 |
+| the GPU's time at forest, ms | 2,133 | 2,016 | ×0.95 |
+| the GPU's time at canopy, ms | 1,182 | 1,246 | ×1.05 |
+| the CPU's side of drawing (renderFrame) at canopy, ms | 3.5 | 4.0 | ×1.14 |
+
+The CPU's ×1.14 at canopy is the shared machine's: the change adds one call a frame of a dozen multiplies, and the same bench read ×0.82 at
+forest, ×0.75 at shore and ×0.64 at the 80 m view. test/gpu.js: 5 uniforms more at coast, wood and shore (the land's three light vectors), every
+other count the same; the pictures: forest 22 pixels by up to 12 of 255, shore 1.5% by up to 30 (the far land), canopy the same, the 80 m view 28%
+by up to 112 (the far land, relit).
+
+**Seen.** From 80 m over the stage, up m168's flank, main beside this (the pictures in the pull request's chat): at clear noon the land past the
+far plane was a darker flat band and is now the near land's light, with the clouds' shadows on it; at 19 h under a broken deck (cover 0.6) with
+the player under a cloud the near land was all in the player's shade and the land past 1.6 km in full sun, a line across the view — now the shadows
+run on through the far plane, and the near land in a gap is in the sun; under a full moon at half cover the land past the far plane was nearly
+black, and is now moonlit with the clouds' shadows to the horizon.
+
+**Unseen, ask in this order:**
+1. A broken sky from a height (the giant's flank, a summit): whether the far plane's line is gone, by day and by moonlight.
+2. The near land in a gap while you stand under a cloud: it is in the full sun now (to v11.287 as dark as you). Whether that reads.
+3. The frame rate where the far land fills the view (a summit), on your GPU: the cloud's noise is now on every far land pixel, as on the near.

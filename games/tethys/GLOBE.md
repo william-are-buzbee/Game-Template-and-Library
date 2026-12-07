@@ -394,3 +394,47 @@ lagoons. **The person (12 Nov 2026):** the east one carbonate platform; the land
 flanks, summits ~40% lower), the awesome shield pinned at 2,533 m. The build, three versions: the members' shape and clock with the high islands'
 reefs; the plateau's platform; margins and lagoons (`analysis_archipelago.md` §6). Then (13 Nov 2026, §8): the platform a chain of banks over
 drowned necks — the old end's relief and its necks swept (v11.126).
+
+## 11. The far view: one light, many levels (7 Dec 2026; the person's order)
+
+The person (7 Dec 2026), on what makes the world *"feel like a videogame"*: past a line the land is bright under dark clouds, and at night the land
+near is moonlit and patched with cloud while far off it is *"generic night time dark"*; the distant water has *"a hard cutoff … a square rendering
+line"*; green land is *"a distant view problem now"*; and trees far off, as other games draw them *"without insane performance cost"*. *"Let's
+primarily discuss that as it's upstream of everything I'm seeing ingame right now."*
+
+**What was found: one cause.** Above the water the frame is two passes (§10.1, DESIGN "The horizon tier"): the world to the far plane (`FAR`, 1.6 km
+on the high tier, 1.0 on the low) and the horizon pass past `HZ_SEA0`·`FAR`. The horizon pass had its own copy of the light, and the copy fell
+behind: its land lit by the sun's colour times the daylight, never the moon, never the cloud over the player or over the point; its sea a flat
+mirror of the sky, with no glitter and no cloud shadows. The near water is a square grid (±1.05·`FAR`) cut by the far plane, a straight cut, so
+where it ends the water's look changes along a line. And the trees are real to 450 m (`FLORA_FAR`) and the wood's shell beyond (DESIGN "The wood"):
+from 450 m to a few kilometres a forest is a smooth roof.
+
+**How it is done elsewhere.** The geometry gets cheaper with distance and the light never does: every layer calls the same lighting, cloud and haze,
+so a hill 20 km off stands under the same cloud as the player's feet. The clouds' shadows as one texture every material reads; the sea one surface
+to the horizon, the waves' detail turned into roughness as it shrinks under a pixel, so the sun's glitter runs on to the horizon (Bruneton, Neyret
+and Holzschuch 2010, *Real-time Realistic Ocean Lighting using Seamless Transitions from Geometry to BRDF*); a tree as its mesh, a light copy, an
+impostor (drawn from many sides into a texture at load, one card lit by its baked normals), then the ground's colour: past 2–3 km a tree is under
+5 pixels.
+
+**The person (7 Dec 2026):** *"Please go right ahead with 1, then 2, then 3. Most likely 4 in agreement with your realism suggestion about not
+following the map for now."*
+1. **One light for every distance**: the horizon's land by the world's own lights and each point's cloud. Built v11.288 (§11.1).
+2. **The sea's seam**: the near water faded by distance into a far sea with the same glitter, roughness and cloud shadows. Next.
+3. **Trees in the middle distance**: impostors (or a light copy) from 450 m to the far plane, the crowns in the shell's light beyond. After.
+4. **The land's colour stays as it is for now**, not the map's green (the map's ramp is a map's convention by height, v11.287, not what covers the
+   land). Seed 32's land on a 200 m grid: 46% under the wood's canopy, 3% turf, 32% hay (the lees, as Earth's are brown), 18% bare rock; the mean
+   from afar (0.32, 0.33, 0.21), a khaki. The canopy itself (`WOOD_C.col`) is a real forest's dark olive.
+
+### 11.1 As built (v11.288): one light
+
+- **The horizon's land** (horizon.js `HZ_LIT`, `hzLight`): the key and the fill the world's terrain has — scene.js `sun` (the sun by day, the moon by
+  night, its strength the beam at the player) along the luminary (`uFogS`, the key's own direction in air) and `hemi` by the normal's tilt —
+  read each frame, their intensity over `LI`, so three's Lambert and Phong sums and the horizon's are one; the key times the point's cloud.
+- **The clouds' rule, one for all** (clouds.js `cloudK`): the point's beam over the player's, which the key already carries. On the direct light
+  of the surface, of everything lit in air (scene.js `LIGHT_CLD_LIT` at three's `lights_fragment_end`) and of the horizon's land. A face under
+  less cloud than the player is brighter, to the whole beam: to v11.287 the land's was left as it was (so from under a cloud the near land in the
+  sun was as dark as the player's) and the surface's capped at 4.
+- **Over the deck no shadow** (clouds.js `cloudSh`): a point over `CLOUD_H` + `CLOUD_T` (1,550 m) is in the sun, one inside the deck under the
+  share of it above. To v11.287 the field was read below any point over the base.
+- Seen (the pictures in the chat, 7 Dec 2026): from 80 m over the stage up m168's flank, at noon, under a broken deck with the player under a cloud, and
+  under a full moon — the line at the far plane gone in each.

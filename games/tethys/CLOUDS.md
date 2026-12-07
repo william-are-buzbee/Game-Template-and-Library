@@ -87,7 +87,13 @@ where it is, a fine one (`0.50–0.76`) for its fibres; unlit it is darker than 
   density along the luminary at the fragment, relative to the shade over the player — the surface multiplies its direct light (the glitter
   and the little diffuse) by the ratio, so the sea under a cloud goes dark and the sea in a gap stays bright while the player stands in shade;
   the land (scene.js `LIGHT_GLSL`, in air) darkens by the beam's share where it stands under more cloud than the player and is left alone
-  under less. One 3D noise per fragment in air.
+  under less. One 3D noise per fragment in air. **v11.288 (GLOBE §11, one light for every distance):** one rule for all of it, `cloudK` — the
+  point's beam over the player's, which the key light already carries — on the direct light: the surface's, the land's and everything else lit in
+  air (scene.js `LIGHT_CLD_LIT`, at three's `lights_fragment_end`; the old after-light rule, `LIGHT_CLD_POST`, only for a material without that
+  chunk), and the horizon's land past the far plane (horizon.js), which to v11.287 had no shadows at all. A face under less cloud than the player
+  is brighter, to the whole beam (the surface's cap was 4, the land's 1); with the shadows off (the luminary under 0.05) it is 1. And a point
+  over the deck's top (`CLOUD_H` + `CLOUD_T`, 1,550 m) is in the sun, one inside the deck under the share of it above: to v11.287 the field was
+  read below any point over the base, so the giant's upper slopes took the shadows of a deck they stand above.
 - **The cap** as above.
 
 ## 5. The low-poly exploration: the lumps (struck v11.90 — the record of what was tried; the volume of §8 replaced them)
