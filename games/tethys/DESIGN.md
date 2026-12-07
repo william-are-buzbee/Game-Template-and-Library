@@ -532,8 +532,17 @@ the awesome shield 63%, 56%; ours none. **Its colour** (test/leaf.js): a pigment
 pair falls at 677 nm for this star in Tethys's air and 678 for the Sun in Earth's — set by O₂'s B band and water's 720, not by the star — and the blue is
 the greens' own (TAXA: a marine line; Earth's land plants kept the green algae's chlorophylls), so the leaf is Earth's: `WOOD_C.leaf` [0.325, 0.398, 0.207],
 hue 83°; a canopy many leaves deep with 60% of it sunlit, `col` [0.254, 0.314, 0.156]; drier, `dry` [0.30, 0.31, 0.18] (paler, yellower: sunscreen).
+**The zones' colours (v11.293, LAND.md; world.js `WOOD_Z`):** the crown's colour is the leaf taken through three of Earth's mechanisms in turn, each by a share
+woodAt already had the fields for — dry (the dry share, as before: toward `dryL`, `dry` over the canopy's depth), cloud (the windward flank from `CLOUD_H` 650
+± 150 m to the inversion, 1,550, −100/+150: the leaf × `leafK` 0.9 with `mossK` 0.3 of a mat's coat, `moss` [0.29, 0.33, 0.14], an estimate), hairs (over the
+inversion from +50 to +450 m, and at `hairYK` 0.5 of that on young ground, `young` 0.04 → 0.2: `hairK` 0.4 toward a grey of `hairL` 1.2 × the crown's
+luminance) — and the canopy is the crown × `can` (`col` over `leaf`). The canopy goes to the shaders as three bytes in `aWood.w` (scene.js `WOOD_DEC`:
+powers of two and integers, exact in a highp float; the dry share to v11.292); the crown, unpacked, to the trees (`_wd.c`, chunks.js `woodPick`: the
+pick × the crown over the leaf), and the trees' jitter keeps its hue only in proportion to the crown's saturation over the leaf's (`WOOD_JS` 0.48), so a
+greyed crown varies in brightness and not toward lilac. Along m168's windward ray: the leaf to ~650 m, [0.29, 0.35, 0.17] from 750 to 1,500, [0.40, 0.41,
+0.30] at 1,880. Of m168's cover, by woodAt over its land: 39% in the cloud band, 8% over the inversion, 16% dry.
 **Three tiers, one rule:** `terrainColor` writes four floats a vertex — the cover, the canopy's height × cover with the crowns' relief (`WOOD.H` 22 m in the
-wet, 0.45 of it in the dry and stunted 0.55 by the cloud forest's top, ±30% on a ~14 m noise), the crowns' light 0.82–1.18, the dry share — as `aWood` on
+wet, 0.45 of it in the dry and stunted 0.55 by the cloud forest's top, ±30% on a ~14 m noise), the crowns' light 0.82–1.18, the canopy's colour (v11.293; the dry share to v11.292) — as `aWood` on
 the cells' terrain, the far regions' and the horizon's meshes; the vertex shader raises the vertex and mixes the canopy's colour by the cover by distance
 (scene.js `woodK`, v11.290): over `WOOD_FILL.r` (300 → 450 m) to `WOOD_FILL.h` 0.6 of the canopy's height — the fill, the crowns' mass under the top two
 tiers — and over `WOOD_RISE` (0.65 → 0.85 of `FAR`: 1,040 → 1,360 m on the high tier, 650 → 850 on the low) the rest of the way, so past that the forest is

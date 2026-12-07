@@ -33,13 +33,15 @@ person's word, dated here; the reasoning behind each lives in the doc it names.
 | the plume | pulsing; 30 Myr of history; a pulse waxing now | | islands of every size and age side by side (GLOBE §2, §9) |
 | the plateau | the province stands on a plume-built ridge at −0.9 to −1.6 km, built where the plume met a spreading ridge: a younger plate under the young end, its crust thickened by the extra melt (decided 4 Dec 2026; **not built**: `REGION_K.plateAge` is still 45 Myr) | Iceland, the Azores, the Galápagos; the Réunion plume's track where the Central Indian Ridge crossed it | the floor's depth and its grain (ridge-parallel hills, fracture-zone troughs), the deep's water (analysis_archipelago §10.3) |
 | the ice ages | exist: the far continents carry the caps, our latitude stays warm; **the sea-level curve is Tethys's own** (the person, 3 Dec 2026), not designed yet | Earth's curve | every shoreline the sea has left, drowned or raised (below) |
-| the lineages | four animal clades from a few founders (ringmouths, slowbloods, hingeshells, the drifters), no clade with jaws, bone and a fast metabolism together; the sessile lines | Earth's phyla | the roster (PLANET The three clades, TAXA, CLADES) |
+| the lineages | four animal clades from a few founders (ringmouths, slowbloods, hingeshells, the drifters), no clade with jaws, bone and a fast metabolism together; the sessile lines. **Flyers exist** (the person, 7 Dec 2026: *"100% we will have flyers"*), from the continents' land radiations, not designed: flying hingeshells and ringmouths the person's leanings, slowbloods unlikely | Earth's phyla | the roster (PLANET The three clades, TAXA, CLADES); the land's plants, most of which crossed inside flyers (LAND) |
 | the sparkle | a parallel ecosystem over the world, marked | none | LINEAGE §7c (a rough draft) |
 
 **Earth's, said because each was once in question:** gravity 1 g (14 to v9.3); oxygen ~21% (decided 12 Sep 2026; 28% before, still in some
 places, below); the planet's size (region.js `RG_R`); the ocean's chemistry, so the water round ours is oxic to the floor with an oxygen
 minimum, and a basin goes anoxic only by Earth's rule, when the food raining onto its sill outruns its inflow's oxygen (DEEP §2; none does today);
-the light in water (PLANET Light); the volcano's rock (basalt).
+the light in water (PLANET Light); the volcano's rock (basalt); **life on land, ~470 Myr of it on the continents** (the person, 7 Dec 2026: the
+islands' plants are colonists from there, radiated through the archipelago, and what each says about the continents is only what it must —
+LAND.md, *"we can't retcon stuff from this decision"*).
 
 ## The chain, and what is not derived yet
 

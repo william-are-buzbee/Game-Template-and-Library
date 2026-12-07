@@ -21,6 +21,7 @@ Most upstream first. When a doc's Open list says a choice is the person's, it is
 | `PLANET.md` | anything about the planet, the geology, the clades' rules, the roster, under TETHYS.md. When the game conflicts with it the game changes |
 | `TAXA.md` | the descent of the sessile life: greens, floaters, reds; colonisation order (built v11.15) |
 | `FLORA.md` | the sessile life's grammar and roster by depth band (TAXA wins where they differ) |
+| `LAND.md` | the land's plants: colonists from the continents (Earth's ~470 Myr of land life), the island rules, size, the ground's minerals and age, eight lines, the zones (7 Dec 2026; v11.293 the zones' colours) |
 | `REEF.md` | the reef as a landform (v11.20; the coat struck v11.22 — the head note says what stands) |
 | `CLADES.md` | the three clade signatures as built (v11.8–11.9.1), the raptor family, and the radiation (v11.222: individuals generated, species authored; the plumb) |
 | `VARIETY.md` | the individual (proposed 23 Nov 2026): what differs between two animals of one kind and why — morph, age, place, history, development — the growth laws by clade, palettes by physics, and how variants are built and budgeted |

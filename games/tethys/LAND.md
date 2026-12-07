@@ -1,0 +1,208 @@
+# LAND — the islands' plants: where they came from, what they became, where they stand
+
+**Status (7 Dec 2026, the person's answers below; v11.293 builds the first step, the zones' colours).** Downstream of `TETHYS.md`, beside `TAXA.md`
+(the sea's descent) and `FLORA.md` (the sea's grammar and roster). **It replaces TAXA's account of how plants reached the land** (stages 5 and 6:
+the land line invented on the island, up from the tide band, "no freshwater route"). That was written on 9 Sep, before GLOBE §1 put continents on
+the planet (25 Sep) and before the 3 Dec rule made everything not on the givens list Earth's. Where TAXA and this disagree about the land, this wins.
+
+The brief (the person, 7 Dec 2026): islands "far closer in quality with the underwater environments"; how plants evolved on Earth, then what Tethys's
+timeline makes; size, niches, trunks and the ground's minerals; *"the same complexity and diversity we ought to given the time period and how long
+life has existed on land."*
+
+## Decided (7 Dec 2026)
+
+1. **Flyers exist.** *"100% we will have flyers."* They come from elsewhere, from the continents' land radiations, which are not designed and won't be
+   soon. The person's leanings, not yet decisions: flying hingeshells make sense; flying ringmouths make some sense, with their high metabolism and a
+   body that already holds gas (*"the opposite of ballast"*: the soft-arm lost its shell, and the floats show the line can carry gas); flying
+   slowbloods are harder. What the flora needs of them is in [What came from elsewhere](#what-came-from-elsewhere); their bodies are CLADES'
+   and LINEAGE's work, later.
+2. **The land's plants came from the continents.** Life on land is Earth's age there (~470 Myr), by the rule, and the islands' plants are colonists
+   that crossed ~3,000 km of sea and radiated through the archipelago. *"We just can't make the continent and have to make some clean decisions about
+   what came from 'elsewhere' lest it get too magical or mystical or far away … if we decide we want to make the continental environments, we can't
+   retcon stuff from this decision. We gotta make our 'colonizer' species future proof."* The rule for that is below.
+3. **Build order is Claude's; the zones' colours first** (the person leaned that way). Built as v11.293.
+
+## Earth's record — what each step solved
+
+| when | the step | what it solved |
+|---|---|---|
+| ~470 Myr ago | mats from freshwater greens: a waxy skin, spores in a tough wall | drying out; spores that survive the wind |
+| ~430 Myr | water-carrying tubes stiffened with lignin; pores that close | standing up — centimetres at first |
+| ~400 Myr | roots; a fungal partner in the roots from the start | water and minerals from rock |
+| ~385 Myr | the first trees (8 m fern-like trunks; by 370 Myr 30 m trees with true wood and leaves) | height, which is light |
+| ~365 Myr | seeds | breeding without a film of water: the dry ground |
+| 320–300 Myr | swamp forests: scale-barked trees to ~40 m, jointed trees to ~20 m, trunked ferns | the wet lowland |
+| ~130 Myr | flowers and fruit, with animals that carry pollen and seed | being carried |
+
+The old grades were never replaced. Mosses, clubmosses, horsetails and ferns still stand under every newer forest, so a mature land flora is
+**layered by grade**, and its variety comes from that layering as much as from its newest line.
+
+## What this means for Tethys — three clocks
+
+- **The continents, ~470 Myr.** Every way to stand, keep water and breed away from water has had time to exist. TAXA's descent holds at its root:
+  the land plants are greens, as Earth's came from green algae, and they went ashore by fresh water on the continents. The tide band was not the
+  road.
+- **The archipelago, ~30 Myr** (the plume's history, region.js). Lines hop from older islands to new ones as each is born and the old sink, so a
+  line can be older than every island it stands on now. Earth's proof: Hawaii's lobelias arrived ~13 Myr ago, before any of today's high islands
+  existed.
+- **Each island, 0.4–5 Myr.** An old island holds more of its own forms, deeper soil and, at the end, a worn-out summit. A young shield holds
+  pioneers on fresh rock.
+
+### What came from elsewhere
+
+**The future-proofing rule.** Every land line on the islands names three things: its ancestor's **grade** (spore, seed, fruit), **how it crossed**
+(wind, sea, inside a flyer, stuck to one), and its **signature**. The continents must hold that grade and that crossing. Nothing else about them is
+said. The island's forms, from its radiations, are the island's own and constrain the continent in nothing. A later continental design can add
+anything, and no island line can be contradicted by it, because no line says more about where it came from than it had to.
+
+**What the flora commits about the continents:**
+
+- **A mature land flora of every grade**: mats, spore plants of at least three kinds (fronds, jointed axes, scale-leaved stems), seed plants, and
+  plants with flowers and fruit, the last having evolved with flyers.
+- **Flyers that cross ~3,000 km of open sea** (Earth's birds cross 3,800 km to Hawaii), eat fruit and carry seeds inside them or stuck to them.
+- **Small flyers that carry pollen.**
+- **The trade winds** carry spores and dust-fine seeds; **the sea** carries buoyant seeds that survive salt.
+- Nothing about the flyers' bodies, sizes or clades.
+
+**The crossing's statistics are Earth's.** Hawaii, 3,800 km from a continent: about 270 flowering-plant colonists became about 1,000 species, nine
+in ten found nowhere else. Of those colonists, about three in four came by bird (inside or stuck on), one in four floated, one or two in a hundred
+came on the wind (Carlquist 1974). The ferns and mosses came as spores on the wind, which is why remote islands are rich in them. So most of the
+islands' seed plants arrived in flyers; their colours (fruit a flyer sees) and forms follow.
+
+## The island rules (Earth's statistics)
+
+- **Few colonists, many forms.** One colonist became Hawaii's silversword family in ~5 Myr: ~33 species of trees, shrubs, mats, cushions, rosettes,
+  vines and bog forms. One became ~125 lobelias in ~13 Myr. Thirty million years of plume is room for several radiations like these. This is the
+  sea's model already (five lines, each with a signature): diversity is a few lines times many forms, and the player reads the line.
+- **Herbs become trees.** Woodiness evolved on islands at least ~175 separate times, giving ~1,100 species (Zizka et al. 2022): Galápagos daisies
+  became a 15–20 m forest. The drivers are drought, no large plant-eaters, and a mild climate. On Tethys the scuttle is the only land animal, so the
+  rule applies in full.
+- **No armour.** Nothing browses, so no spines or thorns, and soft leaves.
+- **Small pale flowers.** Island flowers are mostly small and white or green: few pollinators reach an island, and those that do are generalists.
+  Colour on land is mostly fruit, young leaves and the ground, not flowers.
+
+## Size
+
+- **The ceiling is hydraulic:** ~120–130 m, where water pulled up a trunk runs out of pressure (Koch et al. 2004). Gravity is Earth's, so this is
+  too.
+- **The working limit is wind.** At 11.5° in a cyclone belt, open-slope canopies run 20–30 m, sheltered gulches 35–40 m with emergents over them,
+  exposed ridges 3–8 m and wind-sheared, and the cloud forest 5–10 m and gnarled. The platewood's 10–22 m roof with emergents a fifth taller
+  (`WOOD.H`) is right for open slopes; what is missing is the range.
+- **The span a full flora covers:** millimetre crusts and centimetre mats; ferns 1–3 m; trunked crowns 5–12 m; canopy 20–30 m; emergents in the
+  valleys to ~40 m.
+- **The 2,431 m shield** tops out above the inversion and below a tropical treeline (~3,000 m): dry shrubland with cold nights, not alpine. Giant
+  rosettes there are borderline.
+
+## The ground — minerals and age
+
+**A trunk is not built from rock.** It is ~99% air and water: cellulose and lignin made from CO₂. Van Helmont's willow gained 74 kg in five years
+while its soil lost 57 g. Rock decides who stands, how tall and how dense.
+
+- **Silica, the one exception that fits.** Horsetails stiffen their stems with silica, up to about a quarter of their dry weight. Basalt weathers
+  fast and fills the soil's water with it, and an old soil is leached of it. So the jointed line (below), ribbed and gritty grey-green, is cheap on
+  young and middle-aged basalt and thins out on old leached ground: the greens' signature made mechanical.
+- **The age of the ground** (Hawaii's chronosequence: Vitousek 2004; Chadwick et al. 1999):
+
+  | age | what stands |
+  |---|---|
+  | fresh lava | bare |
+  | years to decades | crusts that fix nitrogen (the rock has none), ferns in the cracks |
+  | centuries | open woodland of pioneers |
+  | 10–150 kyr | the tallest forest: the rock still feeds it phosphorus and calcium, and nitrogen has built up |
+  | Myr | phosphorus leached into red clay; the forest stunted, small hard leaves, dense dark wood; bogs on flat old summits; the last phosphorus from dust off the continents |
+
+  **Tall forest belongs to middle-aged ground, not the oldest.**
+- **Carbonate ground** (a raised reef, an atoll's land): alkaline, with iron locked up, so leaves go yellow-green; sharp karst, short scrubby forest.
+- **Cinder and ash** drain at once: dry even in rain. **The spray belt**: low, salt-burnt, succulent.
+- **Wood density follows growth rate**: slow growth on poor ground gives denser, darker wood (the Amazon's gradient: Baker et al. 2004). The ground
+  shows in the bark and heartwood at one remove.
+
+## The land lines — proposed (7 Dec 2026)
+
+Eight lines, each one colonist (or a few of one kind) that radiated. Each row says what the continent must hold (the grade, the crossing) and
+nothing more. Existing species are re-read into them; their looks stay until each line's pass rebuilds them.
+
+| line | grade · crossing | signature | forms | where |
+|---|---|---|---|---|
+| **mats** | no tubes · spores on the wind | carpets, cushions, hanging beards; olive to bronze, grey when dry; crusts that house nitrogen-fixing bacteria (Earth's proof: mosses and their cyanobacteria) | lava crust, cushion, branch coat, beard | first on fresh rock; everywhere wet; the cloud forest's coat; bogs |
+| **fronds** | spores · wind | fronds that unroll from a coil, spore dots beneath, bright yellow-green when young | brake, trunked crown (3–12 m), climber, nest on a branch, filmy frond | flows and fresh slips (brakes), the wet forest's understory, the cloud forest |
+| **jointed** | spores · wind; the greens' oldest land grade | ribbed jointed segments, whorls at the nodes, silica's gritty grey-green | **reed**, **scrub**, **tussock** (exist), brake, tall stand to ~20 m | wet ground on young and middle basalt; seeps; the sheltered tide band (brackish) |
+| **dust-seed tree** | seed · dust-fine seed on the wind (Earth's proof: Hawaii's dominant tree arrived so, and is one form-changing species from lava pioneer to cloud-forest canopy) | polymorphic by site; dense brushes of flowers that flyers visit | the canopy tree (**platewood**, re-read), pioneer shrub, cloud-forest gnarl, bog dwarf | everywhere a tree stands: the matrix |
+| **fixers** | seed · sea or flyer | nitrogen-fixing root partners; leaves turned edge-on to the sun; pale bark; pods | emergent (25–35 m over the canopy), pioneer shrub, dry-forest tree | young ground (nitrogen-poor); mesic slopes; the lee |
+| **rosettes** | fruit · inside a flyer; an herb that turned woody here | leaves in rosettes at the stem tips, stems bare below with leaf scars, flowers on tall spikes (some flower once and die) | cliff rosette, branched rosette tree, silvery giant rosette, bog rosette | cliffs, the wet understory, above the inversion, bogs |
+| **berries** | fruit · inside a flyer | small leathery leaves, fruit in red, black or purple (colours a flyer sees), small pale flowers | understory shrub, small tree, dry-forest tree (leafless in the dry season), spreading shrub | the understory everywhere; the dry lee; above the inversion |
+| **drift** | seed · the sea (Earth's proof: mangrove and strand seeds float for months) | thick waxy salt-proof leaves, big buoyant seeds, low and spreading | creeper on sand, spray shrub, the coastal tree, the **tidewood** (re-read: a sea-carried seed that roots in the tide band) | the strand, the spray belt, the tide band |
+
+Not yet placed: grass-like tufts pollinated by the wind (most islands have them; the tussock stands in for now).
+
+## The grammar — land bauplans (proposed)
+
+The sea's eight (FLORA) are the physics of standing still in water; these are the physics of standing in air. Most reuse grow.js's parts.
+**crust** (a coloured skin over rock), **cushion** (a dome of short shoots), **frond** (a coiled-out blade on a stalk, in clumps), **trunked crown**
+(one unbranched trunk, a crown of fronds or rosettes), **jointed axis** (exists), **branched tree** (exists: the platewood), **rosette**, **climber**
+(on a host's matrix: FLORA's epibiont rule), **coat** (on a host's branches), **creeper** (a runner over sand: the strap's runner in air),
+**succulent shrub**, **tuft** (exists: the tussock).
+
+## The zones
+
+| zone | conditions | what stands there |
+|---|---|---|
+| strand and spray | salt, wind, sand or rock | drift creepers, succulent mats, salt-burnt shrubs; the tidewood below |
+| dry lee | little rain, sun | dry forest: small pale leaves dropped in the dry season, fixers, berries; open shrubland at the driest coasts |
+| wet windward | rain, deep soil | the tall forest: the dust-seed canopy, fixer emergents in the gulches, trunked fronds and rosette trees beneath, climbers |
+| cloud forest | windward, from the cloud base (`CLOUD_H` 650 m) to the inversion (1,550 m) | stunted gnarled trees in a coat of mats and filmy fronds; trunked fronds; bogs on the flats |
+| above the inversion | dry, cold nights | open shrubland, cushions, tussocks; hairy grey leaves; rosettes on the biggest shield |
+| young ground | bare rock, no nitrogen | the age sequence above: crusts, brakes, pioneers |
+| cliffs and valley walls | steep, landslides | rosettes on ledges, brakes on fresh slips, hanging mats |
+| old flat summits | leached, waterlogged | bogs: cushions, dwarfs, mats |
+
+The fields that place them, by what exists: rain (woodAt's index), height (temperature, 6.5 °C a km), cloud immersion (the band above), the ground's
+age (`young` for decades to centuries; the surface's age in kyr to Myr is **not yet a field**), the ground's kind (basalt, cinder, carbonate, valley
+fill: not a field), spray, shelter (`rel`, `shel`), drainage, and the island's age (nothing reads it yet: analysis_flora_diversity §3 found the same
+gap under the water).
+
+## The zones' colours (v11.293)
+
+The first step, seen from everywhere at no cost: the forest's roof (the terrain's shell, woodGLSL and the horizon's `HZ_WOOD`) takes each zone's
+colour, and the near trees and their far copies take the same, so nothing changes colour as you approach. Each colour is **what the eye will sum from
+that zone's flora once it is built**, the way `WOOD_C.grass` is what the eye sums of the tussock and the scrub. The lines' passes are built to
+match it. Three mechanisms over the wet forest's leaf (test/leaf.js), each Earth's:
+
+- **Dry** (the existing `WOOD_C.dry`): thicker leaves with more carotenoid sunscreen, paler and yellower. Earth's dry forests read olive-grey.
+- **Cloud**: smaller, thicker, darker leaves, and every branch coated in mats (`WOOD_C.moss`). Earth's cloud forests are moss forests.
+- **Hairs**: a felt of hairs over the leaf reflects light and greys it. It is where water or nitrogen runs short in strong light: above the inversion,
+  and on young ground. Earth's proof: Hawaii's dominant tree grows woolly-leaved high up and on young flows.
+
+The knobs and numbers are in DESIGN "The wood" (`WOOD_Z`).
+
+## Holdovers this finds
+
+- **TAXA stages 5–6** (the land line invented on the island): replaced by this doc. TAXA's descent of the sea is untouched.
+- **The lee's fire.** The lee is open woodland and hay *"because in 28% oxygen a dry slope burns often"* (TAXA "The wood", DESIGN, world.js woodAt).
+  Oxygen has been 21% since 12 Sep. Natural fire on an oceanic island is rare (lightning is rare over open ocean), and Earth's high islands are dry
+  forest in the lee; Hawaii's lowland dry forest was among its richest. The lee's cover goes up with the dry forest's own species, not before:
+  the platewood is the wet forest's tree, and a lee full of it would be wrong another way.
+- **The platewood's jointed trunk** (the jointed line grown tall). As the dust-seed tree it is a seed plant: a bark trunk at its rebuild.
+- **The tidewood's descent** (the greens going up out of the sea): as a drift seed rooting in the tide, it is a land line gone down to the sea, as
+  Earth's mangroves are.
+
+## Build order (Claude's, 7 Dec 2026)
+
+1. **The zones' colours** (v11.293): the roof, the trees.
+2. **The ground's age**: a surface-age field from the region model and the flows, and the age sequence on it (crusts, brakes, pioneers; the old
+   summits' bogs).
+3. **The wet forest's strata**: trunked fronds, rosette trees, climbers, coats, the fixers' emergents in the gulches.
+4. **The dry lee**: its forest and its cover.
+5. **The cloud forest and above the inversion.**
+6. **The strand**: the drift line; the tidewood re-read.
+7. **Cliffs, valleys, bogs.**
+
+Every step's cost is measured: land species are pools within `FLORA_FAR` as the sea's are. From a distance the roof carries the zones.
+
+## Open — the person's
+
+1. The lines' names (placeholders above: mats, fronds, jointed, dust-seed tree, fixers, rosettes, berries, drift).
+2. The platewood's rebuild as the dust-seed tree (a bark trunk, the plates kept?), and the tidewood's as a drift line.
+3. The flyers' bodies and clades (CLADES, LINEAGE): which clade, how big, whether the islands see them. The flora needs only what
+   [What came from elsewhere](#what-came-from-elsewhere) says.
+4. Fruit colours on screen (red, black, purple) and how much flower colour, given island flowers are small and pale.

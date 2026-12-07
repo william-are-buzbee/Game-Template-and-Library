@@ -14657,3 +14657,62 @@ shore 58% by up to 174 (the sea's crests moved; the light), canopy 73% by up to 
 2. A sunset from the water: the disc white and then orange as it goes down, the glow round it golden. Stronger, or too much?
 3. Cloud shadows on an island from afar and from its slopes: still a dalmatian? Too light?
 4. A calm (`skip(120)`, the still) toward a low sun: the mirror.
+
+## v11.293 — the land's plants: where they came from, and the forest's zones (7 Dec 2026)
+
+LAND.md. The person: the islands *"far closer in quality with the underwater environments"*, with *"the same complexity and diversity we ought to
+given the time period and how long life has existed on land."* Discussed first: Earth's record of plants on land, what the continents (GLOBE §1, 25 Sep)
+and the 3 Dec rule make of Tethys's, size, the ground's minerals and age, the niches of a high island. The person's answers (7 Dec 2026), recorded in
+TETHYS.md and LAND.md: **flyers exist** (*"100% we will have flyers"*; flying hingeshells and ringmouths the leanings, slowbloods unlikely), from the
+continents, not designed; **the land's plants are colonists** from ~470 Myr of land life on the continents, radiated through the archipelago's 30 Myr,
+each committing about the continent only to its grade and how it crossed (*"we can't retcon stuff from this decision. We gotta make our 'colonizer'
+species future proof"*); the order Claude's, the zones' colours first.
+
+- **LAND.md** (new): Earth's record by what each step solved; three clocks (the continents ~470 Myr, the archipelago ~30, each island 0.4–5); what
+  came from elsewhere and the rule that keeps it future-proof; the crossing's statistics (Hawai'i: about three in four seed colonists by bird, one in
+  four by sea, one or two in a hundred by wind; spores by wind); the island rules (few colonists and many forms, herbs into trees, no armour, small
+  pale flowers); size (the hydraulic ceiling, the wind's limit in a cyclone belt, the span); the ground (a trunk is air and water; silica, the one
+  mineral a stem is built of, and the jointed line's; Hawai'i's age sequence: tall forest on middle-aged ground; carbonate, cinder, spray); eight
+  proposed lines (mats, fronds, jointed, the dust-seed tree, fixers, rosettes, berries, drift), the existing land species re-read into them; a land
+  grammar; the zones; the build order; the Open list.
+- **Holdovers found and recorded:** TAXA stages 5–6 (the land line invented on the island, up from the tide band) replaced by LAND.md (TAXA's head and
+  the two rows, FLORA's strand); the lee's fire — "in 28% oxygen a dry slope burns often", but oxygen is 21% since 12 Sep and natural fire is rare on
+  an oceanic island — the comments in world.js corrected, the lee's cover kept until the dry forest's own species come (a lee of platewoods would be
+  wrong another way); the platewood's jointed trunk and the tidewood's descent, to their passes.
+- **The zones' colours** (world.js `WOOD_Z`, `woodAt`; scene.js `WOOD_DEC`, `woodGLSL`; horizon.js `HZ_TERRAIN_MAT`; chunks.js `woodPick`). The
+  forest's roof and its trees take the colour the eye will sum from each zone's flora once its lines are built: the leaf through three of Earth's
+  mechanisms — dry (as before: thicker leaves, more carotenoid), cloud (from the cloud base to the inversion on the windward flank: smaller darker
+  leaves on branches coated in mats; a cloud forest is a moss forest) and hairs (over the inversion, and half of it on young ground: a felt that
+  greys the leaf, as Hawai'i's dominant tree grows woolly high up and on young flows). The canopy's colour goes to the shaders as three bytes in
+  `aWood.w`, where the dry share was (no attribute added; the decode exact in a highp float); the trees take the crown, so a tree is the roof's
+  colour where it stands near and far; and a tree's jitter keeps its hue only as far as the crown's saturation goes, so a greyed crown varies in
+  brightness rather than toward lilac (`WOOD_JS`; the wet forest's trees as they were). Along m168's windward flank: the leaf to ~650 m, 12% darker
+  and olive through the cloud band, grey-green over the inversion; of its cover 39% in the cloud band, 8% over the inversion, 16% dry.
+- **Tests.** test/zones.js (new, in --test): every byte through the shader's own steps in single precision; the tallest island's windward flank wet
+  as the leaf, the cloud band 5–20% darker, over the inversion greyer; each tree its pick × the crown; a grey crown's jitter without hue.
+- Seen (main beside each, m168 at noon): from 8 km off the windward coast at 250 m, nothing — the haze over 8–30 km holds the island's colour
+  (1% of pixels by up to 6); from 2,300 m over the windward slopes, the cloud band darker and more olive (53% by up to 30); inside the cloud forest
+  at 1,300 m the trees and the roof darker together, no step where they meet; over the inversion the trees and the roof grey-green, and with the
+  jitter cut, no lilac crowns; from off the lee at 250 m and from 1,200 m over it, nothing (the dry share was already the lee's); in the coast wood
+  (`wood`), the trees a touch paler and warmer where the ground is dry (17% of pixels by up to 18), as the roof was already: the trees now take the
+  dry share too.
+
+Cost (`node test/perf.js`, `node test/gpu.js`, the fill bench; against main at df92f21). Nothing worse than 10%.
+
+| measure | before | after | ratio |
+|---|---|---|---|
+| the world's load, s | 0.79 | 0.76 | ×0.97 |
+| `sample()`, µs: world · w70 · ours · plat · east | 0.634 · 0.812 · 1.142 · 0.980 · 0.946 | 0.646 · 0.818 · 1.198 · 0.982 · 0.968 | ×1.00–1.05 |
+| every kind's build, ms (first · again) | 79.0 · 6.0 | 78.3 · 6.0 | ×0.99 · ×1.00 |
+| a cell, ms: forest · atoll · platform · sea · wood | 47.8 · 29.4 · 24.6 · 10.3 · 8.3 | 47.8 · 30.1 · 24.7 · 10.2 · 8.2 | ×0.99–1.02 |
+| the creatures' work a frame, ms | 1.128 | 1.119 | ×0.99 |
+| GPU counts (draws, triangles, programs, uploads), all seven places | | | ×1.00; 0 compiles at first sight |
+| GPU time, software proxy: forest · shore · canopy · wood | 2,059 · 1,705 · 1,366 · 1,438 | 2,152 · 1,579 · 1,287 · 1,378 | ×1.04 · ×0.93 · ×0.94 · ×0.96 |
+
+The world and the bodies the same to the bit (the shell's fourth number aside, which no sim reads). The vertex shader's decode is three floors and
+a few multiplies a vertex; the fill proxy's ±5% is its own noise (the forest's picture is identical).
+
+**Unseen, ask in this order:**
+1. From the air over a big island (m168, the tallest): the cloud forest's band darker, grey-green over the inversion. Readable? Too faint?
+2. The trees in the cloud forest and over the inversion: do they still read as varied?
+3. LAND.md's lines and their Open list: the names, the platewood's rebuild as the dust-seed tree, the tidewood's as a drift line.

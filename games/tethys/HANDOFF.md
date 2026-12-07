@@ -4,6 +4,16 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.293 (7 Dec 2026): the land's plants, and the forest's zones** (LAND.md, new; world.js `WOOD_Z`, `woodAt`; scene.js `WOOD_DEC`; horizon.js;
+chunks.js `woodPick`; test/zones.js). Discussed with the person: Earth's record of plants on land, and what Tethys's continents and the 3 Dec rule
+make of it. Their answers (TETHYS.md, LAND.md): **flyers exist** (from the continents; flying hingeshells and ringmouths their leanings); **the land's
+plants are colonists** from ~470 Myr of land life on the continents, radiated through the archipelago, each saying of the continent only its grade
+and how it crossed, so a continent designed later contradicts none; the order Claude's, the zones first. LAND.md replaces TAXA's stages 5–6 and holds
+eight proposed lines, a land grammar, the zones and the build order (next: the ground's age as a field, and the sequence on it). Built: the roof
+and the trees take each zone's colour — dry, the cloud forest's moss, the hairs over the inversion — the canopy as three bytes in `aWood.w`; the
+lee's fire in 28% oxygen found to be a holdover (the lee's cover waits for the dry forest's species). **Ask:** the cloud band and the grey over the
+inversion from the air over m168; LAND.md's Open list (names, the platewood's and the tidewood's rebuilds).
+
 **v11.292 (7 Dec 2026): the shade, the sun, the calm, the stripes** (GLOBE.md §11.4, the person's four; world.js `CLD_DIFF`, `SUN_DISC`,
 `SEA_WARP`, `seaWarp`; clouds.js `cloudC`, `cloudKs`; scene.js `swGLSL`, `skyRefl`, `MIST_L`; atmosphere.js the dome). A cloud's shadow is lit by
 the light the cloud scatters through itself (the diffuse keeps 1 − 0.75·c, the beam 1 − 0.85·c): on screen 0.155 → 0.21 of the sunlit ground. The sun's
@@ -41,13 +51,6 @@ point's cloud: one sea to the horizon, the road of glitter toward a low sun runn
 the horizon from a swimmer's eye (darker now); the frame rate over open sea. **Seen** by the person (7 Dec): *"Wow the distant clouds look
 awesome"*, and on merging it *"Looks incredible"*; the asks not yet answered one by one.
 
-**v11.288 (7 Dec 2026): one light for every distance** (GLOBE.md §11, the person's order 1–2–3; horizon.js `HZ_LIT`, `hzLight`; clouds.js
-`cloudK`; scene.js `LIGHT_CLD_LIT`; test/horizon.js). The land past the far plane was lit by a copy of its own, tuned at noon, never clouded and
-black under the moon. It now takes the world's key (the sun, or the moon at night) and fill each frame, and each point its own cloud; the clouds'
-shadow on every direct light is one rule (`cloudK`, since v11.292 `cloudKs`: the point's light over the player's), so from under a cloud the near land in a gap is in full
-sun, and nothing over the deck (1,550 m) is shaded by it. The far land's light is ×1.67 its draw at the 80 m view in the software proxy, the frame ×1.10; under water nothing moved. **Ask:** a broken sky from a summit by day and by moonlight (is the far
-plane's line gone?); the near land in a gap while you stand under a cloud; the frame rate where the far land fills the view.
-
 ## Open
 
 - **The plan** (analysis_project.md, the person's order, 20 Nov 2026): 1 the recorder (v11.191), 2 the docs (v11.192) and 3 the type checker (v11.193)
@@ -62,6 +65,6 @@ plane's line gone?); the near land in a gap while you stand under a cloud; the f
   (v11.195) and write (v11.196), and the collector (200–325 ms every minute or two; the heap 1.5 GB in play, 2.9 GB at the list's reads — the old
   list held every slot whole). #144 is `#lod` at another place and size than #143, so no pair yet: one more without `#lod` at tp(-8479,5431,-11)
   in the same window settles it on that card (the work tower's pair still decides).
-- **The person's open lists**, each in its doc: TETHYS.md's Open (first); analysis_loading.md §4 (the loading page's look, one wait or two, a cache in the browser);
+- **The person's open lists**, each in its doc: TETHYS.md's Open (first); LAND.md's Open (the lines' names, the platewood's and the tidewood's rebuilds, the flyers' bodies, fruit colours); analysis_loading.md §4 (the loading page's look, one wait or two, a cache in the browser);
   analysis_fog.md (its questions); BIOLUM.md §7; WATER.md Part 5 (light across the line, an audit, nothing built); DEEP.md §11 (the
   constructors' place); analysis_archipelago.md §8.4; DIRECTION.md's Open list; LINEAGE.md §11 and §7c.4; SEAFLOOR.md §6; PIXEL.md (ready to build).
