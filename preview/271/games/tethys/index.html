@@ -226,7 +226,7 @@ body.creator #title{opacity:0!important}
 <div id="fade" class="layer"></div>
 <canvas id="spark" class="layer"></canvas>
 <div id="stats"></div>
-<script>window.TETHYS_BUILD={v:"v11.287",wh:"9098f33bd6f523a8"};</script>
+<script>window.TETHYS_BUILD={v:"v11.287",wh:"1145d4f0dac89ff4"};</script>
 <script>
 // loader.js — the page's loader, in tethys.html only, outside the game's bundle and before it: three.js and the world cache fetched side by side, then the
 // game. Since v11.215 (three.js-ready) three.js is loaded as a module — every release after r160 is only that — with import(); its exports are copied onto
@@ -1776,7 +1776,6 @@ const REGION_K={
   fedK:0,         // the reef's growth on a fed member, as a share of K.reef (PLANET: the lime polyps win only in clear, bright water; the weed takes fed shallows)
   erode:0.15,     // per Myr: subaerial erosion (the land's height over the sea lost at this rate: 0.07 mm/yr at 450 m). v11.121 (analysis_archipelago §6; the person, 12 Nov 2026: "let's say 10"): high islands that last ~10 Myr, as a slow plate's do (Mauritius 828 m at ~8 Ma, Gran Canaria 1,956 m at 14.5); to v11.120 0.45, a fast plate's clock run on a slow one
   tune:{},        // members held to a summit today, by id: their volume solved for it (the pins were, to v11.279). v11.121–279 (the person, 12 Nov 2026, answer (c)) m153, seed 32's awesome shield, at its 2,533 m; struck v11.280 (TETHYS.md: nothing pinned) — un-pinned, the young end's vents build one composite (m168, 2,979 m) that takes it, and the id names another vent
-  strike:{32:['m122']}, // members struck by hand, by seed (an id names another member under another seed): the volcano and its vents never born, so no record, reef, load or moat, and the tuned refitted without it. v11.244 (the person, 26 Nov 2026: "there shouldn't really be two sunken islands in one spot … pick one and kill it", the two high islands in the map's middle, each in its own drowned ring): seed 32's m122, the 799 m island 48 km east of ours (9.2 Ma, 1,306 km³), 54 km from m109 (470 m, 14.3 Ma) — m109 stands alone; struck the other way, the saddles ring a deep pit where m109 stood. v11.243 struck the atoll m93 by mistake (the two nearest the world's centre), restored
   plane:0.3,      // mm/yr: the waves' planing of rock in the surf band, wave base to +30
   wb:10,          // m: wave base
   platW:70,       // km: the plateau's half-width about the track (the tail's aprons); it falls to the plate over the next 40
@@ -1918,7 +1917,6 @@ function regionModel(Kin){
         m.Tspan=first.age-Math.min(...vs.map(q=>q.age-q.Ts));}
       m.inSq=m.x>sq[0]&&m.x<sq[1]&&m.z>sq[2]&&m.z<sq[3];keep.push(m);}
     M.length=0;for(const m of keep)M.push(m);}
-  {const X=K.strike&&K.strike[K.seed];if(X&&X.length){const keep=M.filter(m=>!X.includes(m.id));M.length=0;for(const m of keep)M.push(m);}} // K.strike: struck by hand, the volcano and its vents never born (the births' draws, and every other member's id, as before); the tuned refitted without it
   M.forEach(rgShape);
   for(const id in K.tune||{}){const m=M.find(q=>q.id===id);if(m){m.target=K.tune[id];m.tuned=true;}} // v11.121: members held to a summit (K.tune)
   // the plateau: a band about the track and the head's disc at its old end, the plate beyond, its top at K.top
@@ -11076,7 +11074,10 @@ const DODEC = (function () {
 // arches use lvl 2, the ledges (up to ~120 a cell on the massif) lvl 1, and the small boulders keep the plain 36-tri figure.
 // Midpoints are cached by edge (shared by two faces) and by spoke (shared by two facets of a face), so the facets meet without cracks.
 // The colour attribute is 1±jit grey, multiplied into the part's colour by merge().
-function rockGeo(r, rg, dent, jit, lvl) {
+// lite (v11.285): the same rock a level coarser, for the far layer past BIG_LOD (far.js) — every draw of lvl's taken in lvl's order, so the
+// faces, their centres and shades are the whole rock's; lvl 2 drawn as lvl 1's five facets a face (each the mean of its four shades, its edges
+// straight where the whole one's midpoints are drawn in by 0.4–2%), lvl 1 as each face's flat pentagon (the mean of its five; 36 tris a lump)
+function rockGeo(r, rg, dent, jit, lvl, lite) {
   const pos = [],
     col = [],
     mid = {};
@@ -11100,6 +11101,7 @@ function rockGeo(r, rg, dent, jit, lvl) {
       d = DINR * r * (1 - dent * (0.4 + 0.6 * rg())),
       c = [n[0] * d, n[1] * d, n[2] * d],
       fs = 1 + (rg() - 0.5) * jit;
+    let ps = 0; // lite at lvl 1: the face's five shades, for its pentagon
     for (let i = 0; i < 5; i++) {
       const ia = f[i],
         ib = f[(i + 1) % 5],
@@ -11107,16 +11109,25 @@ function rockGeo(r, rg, dent, jit, lvl) {
         b = DODEC.v[ib].map(x => x * r),
         sh = () => fs * (1 + (rg() - 0.5) * 2 * jit);
       if (lvl < 2) {
-        tri(a, b, c, sh());
+        if (lite) ps += sh();
+        else tri(a, b, c, sh());
         continue;
       }
       const mab = midOf(ia < ib ? ia + '-' + ib : ib + '-' + ia, a, b),
         mbc = midOf(k + ':' + ib, b, c),
         mca = midOf(k + ':' + ia, c, a);
+      if (lite) {
+        tri(a, b, c, (sh() + sh() + sh() + sh()) / 4);
+        continue;
+      }
       tri(a, mab, mca, sh());
       tri(mab, b, mbc, sh());
       tri(mca, mbc, c, sh());
       tri(mab, mbc, mca, sh());
+    }
+    if (lite && lvl < 2) {
+      const v = f.map(ia => DODEC.v[ia].map(x => x * r));
+      for (let i = 1; i < 4; i++) tri(v[0], v[i], v[i + 1], ps / 5);
     }
   }
   const g = new THREE.BufferGeometry();
@@ -11131,8 +11142,8 @@ const ROCK_DENT = 0.035,
 // lump's centre, circumradius, stretch and tilt — physics.js addLumps makes a twelve-plane rock of each). The facets get their own
 // rng seeded by one draw of the kit's, so the facet level doesn't move the lumps (v9.3-v9.5 drew the facets from the kit's stream:
 // this build's kits are laid out a little differently from theirs, once).
-function rockLump(P, lumps, r, x, y, z, sx, sy, sz, rot, shade, rg, lvl) {
-  const g = rg ? rockGeo(r, mulberry((rg() * 4294967296) >>> 0), ROCK_DENT, ROCK_JIT, lvl || ROCK_LVL) : new THREE.DodecahedronGeometry(r, 0);
+function rockLump(P, lumps, r, x, y, z, sx, sy, sz, rot, shade, rg, lvl, lite) {
+  const g = rg ? rockGeo(r, mulberry((rg() * 4294967296) >>> 0), ROCK_DENT, ROCK_JIT, lvl || ROCK_LVL, lite) : new THREE.DodecahedronGeometry(r, 0);
   P.push(part(g, x, y, z, [shade, shade * 1.03, shade * 1.08], {r: rot, s: [sx, sy, sz]}));
   lumps.push({x: x, y: y, z: z, r: r, s: [sx, sy, sz], rot: rot});
 }
@@ -11176,26 +11187,26 @@ function kit(P, lumps) {
 // with a size set by the fall, so the blocks are alike; nine on the ground (a ring and a centre), four on their shoulders, two on
 // top. Height ~1.2, width ~3: at scale 16 a 48 m pile of 14 m blocks. Level-2 facets, 3600 tris. The base course is centred at y ~0.08:
 // with sink 0.25 its blocks show their top third and the second course stands clear — a dome of blocks, its feet in the ground.
-function heapGeo(seed) {
+function heapGeo(seed, lite) {
   const rg = mulberry(seed),
     P = [],
     lumps = [],
     R3 = () => [rg() * TAU, rg() * TAU, rg() * TAU];
-  const blk = (r, d, a, y, sh) => rockLump(P, lumps, r, Math.cos(a) * d, y, Math.sin(a) * d, 0.9 + rg() * 0.3, 0.72 + rg() * 0.25, 0.9 + rg() * 0.3, R3(), sh + rg() * 0.22, rg);
+  const blk = (r, d, a, y, sh) => rockLump(P, lumps, r, Math.cos(a) * d, y, Math.sin(a) * d, 0.9 + rg() * 0.3, 0.72 + rg() * 0.25, 0.9 + rg() * 0.3, R3(), sh + rg() * 0.22, rg, undefined, lite);
   blk(0.4 + rg() * 0.1, 0, 0, 0.04, 0.84);
   for (let i = 0; i < 8; i++) blk(0.36 + rg() * 0.14, 0.62 + rg() * 0.4, (i / 8) * TAU + rg() * 0.5, 0.02 + rg() * 0.12, 0.84);
   for (let i = 0; i < 4; i++) blk(0.36 + rg() * 0.12, 0.28 + rg() * 0.26, (i / 4) * TAU + 0.4 + rg() * 0.6, 0.44 + rg() * 0.1, 0.88);
   for (let i = 0; i < 2; i++) blk(0.34 + rg() * 0.12, rg() * 0.22, rg() * TAU, 0.8 + rg() * 0.08, 0.9);
-  return kit(P, lumps);
+  return kit(P, lumps); // lite: the light copy (ROCK_LITE takes its geo)
 }
 // sheet: seven wide flat lumps, shingled — the slide's coherent blocks lying in the fan (Earth's proof: the toreva blocks of
 // every big flank slump). What the person liked in the rockfall: rock "completely covering the ground, flat and wide". Flat-lying
 // (tilts ±0.03/±0.06 rad) and thin (0.3): a tilted plate this wide floats at its edge
-function sheetGeo(seed) {
+function sheetGeo(seed, lite) {
   const rg = mulberry(seed),
     P = [],
     lumps = [];
-  rockLump(P, lumps, 1, 0, 0, 0, 1.35, 0.3, 1.1, [(rg() - 0.5) * 0.06, rg() * TAU, (rg() - 0.5) * 0.06], 0.95 + rg() * 0.1, rg);
+  rockLump(P, lumps, 1, 0, 0, 0, 1.35, 0.3, 1.1, [(rg() - 0.5) * 0.06, rg() * TAU, (rg() - 0.5) * 0.06], 0.95 + rg() * 0.1, rg, undefined, lite);
   for (let i = 0; i < 6; i++) {
     const a = (i / 6) * TAU + rg() * 0.8,
       d = 0.85 + rg() * 0.55,
@@ -11212,7 +11223,9 @@ function sheetGeo(seed) {
       0.9 + rg() * 0.4,
       [(rg() - 0.5) * 0.12, rg() * TAU, (rg() - 0.5) * 0.12],
       0.85 + rg() * 0.25,
-      rg
+      rg,
+      undefined,
+      lite
     );
   }
   return kit(P, lumps);
@@ -11246,6 +11259,14 @@ const HEAP_A = heapGeo(7),
   SHEET_A = sheetGeo(41),
   SHEET_B = sheetGeo(53),
   LEDGE = ledgeGeo(23);
+// the kits' light copies (v11.285; rockGeo `lite`): drawn by the far layer past BIG_LOD (far.js farLod), by geometry. The heaps 3,600 triangles
+// → 900 (the low tier 900 → 540), the sheets 1,680 → 420 (420 → 252); the reef's kits are under 1,200 and the shallows', left whole
+const ROCK_LITE = new Map([
+  [HEAP_A.geo, heapGeo(7, true).geo],
+  [HEAP_B.geo, heapGeo(19, true).geo],
+  [SHEET_A.geo, sheetGeo(41, true).geo],
+  [SHEET_B.geo, sheetGeo(53, true).geo]
+]);
 const ROCKT = [
   [0.34, 0.37, 0.41],
   [0.3, 0.32, 0.34],
@@ -11822,7 +11843,7 @@ const FLORA = [
   // thinning edges are out, and heat keeps them off the fissure. The biggest nearest the scarp (the fan is -85 there), smaller with
   // depth; every one must fit the ground over its footprint (`fit`: the ground's departure from the plane it lies on, in scales)
   rock('crag', HEAP_A, {s: [8, 20], sink: 0.25, per: 20, env: {h: [-180, -60], young: [0.8, 1], heat: [0, 0.05], sub: [0.5, 0.85]}, field: 0.009, fit: [0.35, 0.5], big: true}), // the fan's hummocks, near the scarp
-  rock('crag2', HEAP_B, {s: [6, 14], sink: 0.25, per: 2, env: {h: [-6000, -150], young: [0.4, 1], heat: [0, 0.05], sub: [0.5, 0.85]}, field: 0.009, fit: [0.35, 0.5], big: true}), // the same deeper: a slide's chute and its fan at any depth, standing out of the drape longest, one every ~110 m (v11.284; to v11.283 −300 to −150, young from 0.8 and per 18, ours' fan's: 3,600 triangles each and no lighter copy far off, 2,100 in sight on a fan were 7.6M a frame)
+  rock('crag2', HEAP_B, {s: [6, 14], sink: 0.25, per: 2, env: {h: [-6000, -150], young: [0.4, 1], heat: [0, 0.05], sub: [0.5, 0.85]}, field: 0.009, fit: [0.35, 0.5], big: true}), // the same deeper: a slide's chute and its fan at any depth, standing out of the drape longest, one every ~110 m (v11.284; to v11.283 −300 to −150, young from 0.8 and per 18, ours' fan's: 3,600 triangles each and no lighter copy far off, 2,100 in sight on a fan were 7.6M a frame; since v11.285 a copy of 900 past 150 m, far.js farLod)
   rock('crag3', HEAP_B, {s: [4, 10], sink: 0.25, per: 1.5, env: {h: [-300, 3], sub: [0.6, 1]}, face: [16, 8], fit: [0.4, 0.5], big: true}), // a rockfall cone at the foot of a face: the dikes, the risers, the rim
   rock('slab', SHEET_A, {s: [6, 14], sink: 0.16, per: 12, env: {h: [-170, -60], young: [0.8, 1], heat: [0, 0.05], sub: [0.5, 0.85]}, field: 0.009, fit: [0.3, 0.55], big: true}), // the slide's coherent blocks, near the scarp
   rock('slab2', SHEET_B, {s: [5, 12], sink: 0.16, per: 1.5, env: {h: [-6000, -100], young: [0.4, 1], heat: [0, 0.05], sub: [0.5, 0.85]}, field: 0.009, fit: [0.3, 0.55], big: true}), // v11.284: as crag2 (per 10 to v11.283)
@@ -15231,7 +15252,7 @@ function* genRegion(ri,rj){
   if(wd){let W=wd;if(P.length/3>FG*FG){W=new Float32Array(P.length/3*4);W.set(wd);for(let v=FG*FG;v<P.length/3;v++)W[v*4+2]=1;}geo.setAttribute('aWood',new THREE.BufferAttribute(W,4));} // the apron's vertices (past the world's edge, the open floor) carry none
   geo.computeVertexNormals();
   const mesh=new THREE.Mesh(geo,TERRAIN_MAT);mesh.frustumCulled=false;
-  const reg={ri:ri,rj:rj,ci0:ci0,cj0:cj0,cx:x0+FR*CELL/2,cz:z0+FR*CELL/2,hg:hg,N:N,geo:geo,group:new THREE.Group(),sphere:null,imps:[],ext:ext};reg.group.position.set(ox,0,oz);
+  const reg={ri:ri,rj:rj,ci0:ci0,cj0:cj0,cx:x0+FR*CELL/2,cz:z0+FR*CELL/2,hg:hg,N:N,geo:geo,group:new THREE.Group(),sphere:null,imps:[],ext:ext,lods:[],lodAll:-1,lodP:[0,0,0]}; /* lods, lodAll, lodP: the kits' light copies (farLod; lodAll −1 never packed, 1 all the copy, 0 split) */reg.group.position.set(ox,0,oz);
   reg.group.add(mesh);
   const top=Math.max(maxH,0)+120; // structures stand up to ~100 over the ground
   reg.sphere=new THREE.Sphere(new THREE.Vector3(reg.cx,(minH+top)/2,reg.cz),Math.hypot(FR*CELL*0.71+80+ext,(top-minH)/2+(ext?600:0))); // an edge region's sphere takes its apron in (the void floor is ~550 under the apron)
@@ -15240,9 +15261,13 @@ function* genRegion(ri,rj){
   const byGeo=new Map();
   for(let dj=0;dj<FR;dj++)for(let di=0;di<FR;di++){for(const s of (yield* bigsGen(ci0+di,cj0+dj))){let L=byGeo.get(s.f.geo);if(!L){L=[];byGeo.set(s.f.geo,L);}L.push(s);}yield;}
   const c=new THREE.Color();
-  byGeo.forEach((L,g)=>{const im=new THREE.InstancedMesh(g,L[0].f.farMat||MATROCKB,L.length);im.frustumCulled=false;cutFit(im.material,g); // cutFit (v11.211, scene.js)
+  byGeo.forEach((L,g)=>{const mt=L[0].f.farMat||MATROCKB,gl=ROCK_LITE.get(g),im=new THREE.InstancedMesh(g,mt,L.length);im.frustumCulled=false;cutFit(im.material,g); // cutFit (v11.211, scene.js)
     for(let i=0;i<L.length;i++){im.setMatrixAt(i,L[i].m);c.setRGB(L[i].col[0],L[i].col[1],L[i].col[2]);im.setColorAt(i,c);}instLocal(im,L,ox,oz,q=>q.m);
-    im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;reg.group.add(im);});
+    im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;reg.group.add(im);
+    if(gl&&im.instanceColor){const il=new THREE.InstancedMesh(gl,mt,L.length),n=L.length,P=new Float32Array(n*3);il.frustumCulled=false;cutFit(mt,gl); // its light copy (v11.285): farLod packs the two from mats and cols
+      for(let i=0;i<n;i++){il.setColorAt(i,c);const e=L[i].m.elements;P[i*3]=e[12];P[i*3+1]=e[13];P[i*3+2]=e[14];}
+      const ma=/** @type {Float32Array} */(im.instanceMatrix.array),ca=/** @type {Float32Array} */(im.instanceColor.array);/** @type {Float32Array} */(il.instanceMatrix.array).set(ma);/** @type {Float32Array} */(il.instanceColor.array).set(ca); /* both whole until the first pack (hidden: farLod packs a region as it comes into sight) */
+      reg.lods.push({im:im,il:il,n:n,P:P,mats:ma.slice(),cols:ca.slice()});im.visible=false;il.visible=false;reg.group.add(il);}});
   yield;
   // the boulders (v11.157): one instanced mesh for the region's blocks (they share one geometry), drawn near and far — the cells draw none
   {const L=[];for(let dj=0;dj<FR;dj++)for(let di=0;di<FR;di++){for(const s of (yield* rocksGen(ci0+di,cj0+dj)))L.push(s);yield;}
@@ -15338,10 +15363,29 @@ function farPending(){const px=player.pos.x,pz=player.pos.z,L=FR*CELL,a0=Math.ma
   for(let rj=b0;rj<=b1;rj++)for(let ri=a0;ri<=a1;ri++){if(regions.has(ckey(ri,rj)))continue;const dx=(ri+0.5)*L-HALF-px,dz=(rj+0.5)*L-HALF-pz;if(dx*dx+dz*dz<FAR_R*FAR_R)n++;}return n;}
 function dropRegion(reg){scene.remove(reg.group);reg.geo.dispose();for(let dj=0;dj<FR;dj++)for(let di=0;di<FR;di++)rockCache.delete(ckey(reg.ci0+di,reg.cj0+dj)); // the boulders' lists go with it (v11.157); a loaded cell keeps its own in its hash
   for(const o of reg.group.children)if(o.isInstancedMesh)o.dispose();regions.delete(ckey(reg.ri,reg.rj));farList.splice(farList.indexOf(reg),1);farBuilt--;} // the structure and card geometries are shared (FLORA's, FAR_IMP's): only the instance buffers go
+// ---------- the kits' light copies (v11.285) ----------
+// A heap is 3,600 triangles and a sheet 1,680 at any distance to v11.284, and a slide's fan holds thousands of them in sight (v11.284 thinned them
+// for it). Now a region draws each kit with a light copy (flora.js ROCK_LITE: the same lumps a facet level coarser, a quarter of the triangles)
+// past BIG_LOD of the camera and the whole one within it: two instanced meshes, each instance in one, packed from the region's own list (mats,
+// cols) when the region comes into sight, when the camera has moved BIG_LOD_STEP since the last pack, or when the region's square passes wholly
+// beyond BIG_LOD + BIG_LOD_STEP (then the copy alone, packed once). Only what is packed is uploaded (chunks.js `poolUp`).
+const BIG_LOD=150,BIG_LOD_STEP=20; // m
+function farLod(reg){
+  const c=camera.position,h=FR*CELL/2,dx=Math.max(Math.abs(c.x-reg.cx)-h,0),dz=Math.max(Math.abs(c.z-reg.cz)-h,0),R=BIG_LOD+BIG_LOD_STEP,all=dx*dx+dz*dz>R*R?1:0,p=reg.lodP;
+  if(all){if(reg.lodAll===1)return;}else if(reg.lodAll===0){const mx=c.x-p[0],my=c.y-p[1],mz=c.z-p[2];if(mx*mx+my*my+mz*mz<BIG_LOD_STEP*BIG_LOD_STEP)return;}
+  reg.lodAll=all;p[0]=c.x;p[1]=c.y;p[2]=c.z;const D2=all?-1:BIG_LOD*BIG_LOD;
+  for(const L of reg.lods){const A=L.im.instanceMatrix,B=L.il.instanceMatrix,Ac=L.im.instanceColor,Bc=L.il.instanceColor,P=L.P;let a=0,b=0;
+    for(let i=0;i<L.n;i++){const x=P[i*3]-c.x,y=P[i*3+1]-c.y,z=P[i*3+2]-c.z;
+      if(x*x+y*y+z*z<D2){A.array.set(L.mats.subarray(i*16,i*16+16),a*16);Ac.array.set(L.cols.subarray(i*3,i*3+3),a*3);a++;}
+      else{B.array.set(L.mats.subarray(i*16,i*16+16),b*16);Bc.array.set(L.cols.subarray(i*3,i*3+3),b*3);b++;}}
+    L.im.count=a;L.im.visible=a>0;L.il.count=b;L.il.visible=b>0;
+    if(a){poolUp(A,0,a,16);poolUp(Ac,0,a,3);} /* chunks.js poolUp: r128's updateRange or a later three's updateRanges (three.js-ready; v11.285 wrote r128's alone, and r187 threw) */
+    if(b){poolUp(B,0,b,16);poolUp(Bc,0,b,3);}}
+}
 // after cullChunks, which sets the frustum
 function cullFar(){
   visibleRegions=0;
-  for(const reg of farList){const d=Math.hypot(reg.cx-camera.position.x,reg.cz-camera.position.z);const v=d<FAR+FR*CELL*0.71+reg.ext&&frustum.intersectsSphere(reg.sphere);reg.group.visible=v;if(v){visibleRegions++;for(const I of reg.imps){if(I.im.tide)I.im.position.y=TIDE;else if(I.im.reach)I.im.position.y=Math.min(TIDE,0);}}}
+  for(const reg of farList){const d=Math.hypot(reg.cx-camera.position.x,reg.cz-camera.position.z);const v=d<FAR+FR*CELL*0.71+reg.ext&&frustum.intersectsSphere(reg.sphere);reg.group.visible=v;if(v){visibleRegions++;if(reg.lods.length)farLod(reg);for(const I of reg.imps){if(I.im.tide)I.im.position.y=TIDE;else if(I.im.reach)I.im.position.y=Math.min(TIDE,0);}}}
 }
 
 // player.js — the player as a spec (any species of the roster since v11.75), movement in water / air / on land, camera, bite, abilities, damage and death
