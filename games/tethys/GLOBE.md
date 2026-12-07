@@ -420,7 +420,7 @@ impostor (drawn from many sides into a texture at load, one card lit by its bake
 following the map for now."*
 1. **One light for every distance**: the horizon's land by the world's own lights and each point's cloud. Built v11.288 (§11.1).
 2. **The sea's seam**: the near water faded by distance into a far sea with the same glitter, roughness and cloud shadows. Built v11.289 (§11.2).
-3. **Trees in the middle distance**: impostors (or a light copy) from 450 m to the far plane, the crowns in the shell's light beyond. Next.
+3. **Trees in the middle distance**: impostors (or a light copy) from 450 m to the far plane, the crowns in the shell's light beyond. Built v11.290 (§11.3).
 4. **The land's colour stays as it is for now**, not the map's green (the map's ramp is a map's convention by height, v11.287, not what covers the
    land). Seed 32's land on a 200 m grid: 46% under the wood's canopy, 3% turf, 32% hay (the lees, as Earth's are brown), 18% bare rock; the mean
    from afar (0.32, 0.33, 0.21), a khaki. The canopy itself (`WOOD_C.col`) is a real forest's dark olive.
@@ -461,3 +461,25 @@ following the map for now."*
   needle of glint and a line at 1.6 km; now a rough blue to a crisp horizon, the road of glitter from the near sparkles to it, and the clouds'
   shadows on it. At noon from 30 m and at 16 h from 80 m the same blue to the line, the clouds' shadows on it to the horizon; under the moon its road. From a swimmer's eye the sea by the line is
   darker (the facets that face the eye mirror higher sky) and the pale band under the horizon is gone.
+
+### 11.3 As built (v11.290): the trees to the roof
+
+- **What was in the way.** The platewood's plates are a sheet thick. A copy of the tree, however good, is from a low eye at a kilometre a field of trunks with
+  the plates edge-on between them — the real trees at 300–450 m were already that, and the shell (DESIGN "The wood") hid it past them by standing for the
+  whole forest from 450 m. So the copies come with the shell's own help: it rises in two steps, not one (scene.js `woodK`) — to 0.6 of the canopy's height
+  over 300–450 m (`WOOD_FILL`: the crowns' mass under the top two tiers and the shade under them, hiding the trunks' lower part and the floor between), and
+  the rest of the way over 0.65–0.85 of the far plane (`WOOD_RISE`), where the copies shrink into their roots, so past that the roof is the forest as before.
+- **The copies** (far.js `farPlatewoodGeo`; scene.js `WOOD_LOD`, `MATWDF`): the real tree to 220 m (90 on the low tier), then a 21-triangle copy on its pool's
+  own instances to the near cells' edge (as the tidewood's, v11.188), then the far regions' 13-triangle copies (the top two tiers; the lowest is at the fill's
+  line) to the roof. Their trunks are drawn in to the axis over 300–450 m: past it a trunk is under a pixel and drawn as scattered pink ones, which over 450–650 m (the first try)
+  were a picket fence along a cloud's shadow from 40 m over the wood; so the regions' copies are crowns on the fill.
+- **The same trees.** A copy that is not its tree swaps a cell's forest for another at the cell's 450 m edge. A tree's size, turn, variant and tint are now its
+  try's hash (chunks.js `woodPick`) and the cell's stream only places it (three draws a try), so far.js walks the stream with sample() for the cell's grid and
+  stands each copy on its tree: 4,841 of the wood's 4,842 (test/woodfar.js); 4% of the copies have no tree (the near's `clearOf`: a boulder, a trunk). Every
+  platewood moved once for it (the same forest, other trees).
+- **What it costs.** Region squares are 860 m and reach past the roof's line, so each region's copies are packed by the cell (`woodPack`): only the cells that
+  are not the pool's and come within the line. Inside the wood, from the ground: 32,400 instances drawn against 11,900, the frame's triangles ×1.30 and its
+  software-proxy time ×1.09; at the coast and the shore ×1.0–1.1. A wooded cell's far build 1.3 → 2.6 ms (spread over frames by `Q.farMs`); a region's lists
+  now leave with it (they were kept for every cell ever built).
+- Seen (the pictures in the chat, 7 Dec 2026): from 40 m over the wood up m168's flank, the crowns now go on from 450 m to ~1.3 km over a green fill and into
+  the roof, where to v11.289 a smooth green roof began at 450 m; from 80 m over the stage the sparse coastal trees go on past 450 m.

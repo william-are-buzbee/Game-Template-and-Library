@@ -252,6 +252,17 @@ function farTreeGeo(){
   }
   return impGeo(T);
 }
+// The platewood (v11.290, GLOBE §11.3): flora.js platewoodB's canopy tree (k 1, H = WOOD.H, 22 m) as its silhouette — the trunk three-sided (four ribbed
+// sides in three segments in the real), and each tier of seven plates one flat heptagon of the tier's radius at its height (each plate two triangles in the
+// real; the notches between them, a metre or two at the rim, are a pixel past 450 m), the top tier sunlit as the real one's is, under the tree's own tint
+// (impostorsGen's wood branch). The young and the emergent are this scaled whole (scene.js WOOD_LOD.hs, by the instance's aVar on the pool and in the regions
+// alike). Two of them: the pool's past WOOD_LOD.d (220–760 m), all three tiers on a six-sided trunk, 21 triangles (66 the real one); the regions' past a cell's
+// FLORA_FAR edge, where the wood's fill stands to 0.6 of the height (scene.js WOOD_FILL) over the lowest tier's 0.66, the top two on a three-faced spike, 13.
+function farPlatewoodGeo(lite){const T=[],H=WOOD.H,TR=WOOD_C.trunk.map((v,i)=>v/WOOD_C.leaf[i]);
+  if(lite){const P=a=>[Math.cos(a)*0.42,0,Math.sin(a)*0.42],top=[0,H*0.97,0];for(let k=0;k<3;k++)outTri(T,P(0.4+k/3*TAU),P(0.4+(k+1)/3*TAU),top,TR);}
+  else farStalk(T,3,0.42,0.17,0,H*0.97,0.4,TR);
+  for(const [y,r,ph,c] of /** @type {[number,number,number,number[]][]} */([[0.66,0.24,0.2,[0.86,0.88,0.9]],[0.81,0.3,1.1,[0.86,0.88,0.9]],[0.96,0.36,0.5,[1.06,1.06,1.0]]]))if(!lite||y>0.7)farDisc(T,y*H,r*H,7,ph,c);
+  return impGeo(T);}
 // stride: one impostor per that many of the real thing. w: card width factor on the kelp's scale. r: pad extent (local units of the real geometry) for rafts.
 // pig (v11.124): tinted as the real instances are — pigment(h, line) with the place's stain (grow.js tintBy) — not from the species' list. hs: the real
 // variants' heights on the geometry's, one drawn per instance.
@@ -259,16 +270,18 @@ const FAR_IMP=[
   {f:FLORA_BY_ID.stipe,geo:farStipeGeo(),stride:3,pig:true}, // v11.155: the real one's copy under the real tint (pig); to v11.154 an olive card dimmed 0.55 against the real (v11.42.4: past the swap the cards' residual read paler than the veil where the real kelp's read darker — the person's last 5%, 14 Sep), one in five
   {f:FLORA_BY_ID.bladder,geo:farBladderGeo(),stride:2,pig:true}, // v11.155: the same; to v11.154 a card dimmed 0.7, one in three
   {f:FLORA_BY_ID.button,geo:farRaftGeo([0.56,0.82,0.78]),stride:2,r:1.1}, // the buttons' fleets, green-blue
-  {f:FLORA_BY_ID.tidetree,geo:farTreeGeo(),stride:2,pig:true,hs:[6/9,1,12/9],lod:MATTRF} // tidewoodB's 6, 9 and 12 m; lod (v11.188): the copy drawn on the real pool's instances past TREE_LOD.d (chunks.js poolLod)
+  {f:FLORA_BY_ID.tidetree,geo:farTreeGeo(),stride:2,pig:true,hs:[6/9,1,12/9],lod:MATTRF}, // tidewoodB's 6, 9 and 12 m; lod (v11.188): the copy drawn on the real pool's instances past TREE_LOD.d (chunks.js poolLod)
+  {f:FLORA_BY_ID.platewood,geo:farPlatewoodGeo(true),lodGeo:farPlatewoodGeo(false),stride:1,wood:true,lod:MATWDF} // v11.290: every tree, where it stands (wood: the near's own stream and woodPick); lod the copy on the pool past WOOD_LOD.d
 ];
 for(const sp of FAR_IMP)sp.f.card=true; // v11.52: a card species keeps an instanced mesh per cell (chunks.js makeInstanced) — its cards take over per cell at FLORA_FAR; every other species is pooled
 const impCache=new Map(); // by ckey (v11.111; a dense array over the world's cells to v11.110)
 // a generator (v11.12), like bigsGen: a cell's impostors are hundreds of sample() calls and were one step of a region's build
-function* impostorsGen(i,j){
+function* impostorsGen(i,j,top){ // top (v11.290): the cell's highest ground on its region's grid, for the wood's cheap test
   const ck=ckey(i,j);let L=impCache.get(ck);if(L)return L;L=[];
   const x0=i*CELL-HALF,z0=j*CELL-HALF,d=new THREE.Object3D();
   const cw=Math.max(leeW(x0+CELL/2,z0+CELL/2),leeW(x0,z0),leeW(x0+CELL,z0),leeW(x0,z0+CELL),leeW(x0+CELL,z0+CELL)); // the retention field (v11.81; the canopy mask to v11.80)
   for(let si=0;si<FAR_IMP.length;si++){const sp=FAR_IMP[si];
+    if(sp.wood){if(top+WOOD_TOP>sp.f.minH)yield* woodImpGen(L,si,sp,i,j,x0,z0,d);continue;}
     const f=sp.f,rng=mulberry((((i*73856093)^(j*19349663)^((si+40)*83492791)^0x2545f491)>>>0));
     let maxN=f.per||0;
     const lee=f.leePer&&cw>0.03;if(lee)maxN=Math.max(maxN,f.leePer);
@@ -295,16 +308,36 @@ function* impostorsGen(i,j){
       d.position.set(x,y,z);d.rotation.set(0,rng()*TAU,0);d.scale.set(sxz,sy,sxz);d.updateMatrix();
       let tc;if(sp.pig){tc=pigment(h,f.line);const q=tintBy(h,s.f,true);if(q)tc=[lerp(tc[0],q[0],q[3]),lerp(tc[1],q[1],q[3]),lerp(tc[2],q[2],q[3])];} // as chunks.js placeFloraType and makeInstanced tint the real ones
       else tc=f.tints[Math.floor(rng()*f.tints.length)];
-      const dm=sp.dim||1;L.push({si:si,m:d.matrix.clone(),col:[tc[0]*(0.85+rng()*0.25)*dm,tc[1]*(0.85+rng()*0.25)*dm,tc[2]*(0.85+rng()*0.25)*dm]});
+      const dm=sp.dim||1;L.push({si:si,m:d.matrix.clone(),col:[tc[0]*(0.85+rng()*0.25)*dm,tc[1]*(0.85+rng()*0.25)*dm,tc[2]*(0.85+rng()*0.25)*dm],v:0});
     }
   }
   impCache.set(ck,L);return L;
+}
+// The wood's copies (v11.290): placeFloraType's loop for a `wood` species with sample() for the cell's grid — the cell's own stream (three draws a try,
+// chunks.js woodPick) and its rule: the cover (woodAt; its slope term is 1 wherever the tree's maxSlope lets one stand, so it is asked at 0 and the
+// slope only of the trees it passes), the slope, the tree's own size, turn, variant and tint, scaled to the canopy's height. clearOf is the near's alone
+// (the far has no cell's solids): a tree it took out (a boulder there, a trunk) stands here, its neighbours unmoved. y is sample()'s, the near's the cell's
+// grid (a few centimetres apart).
+const WOOD_TOP=15; // m: the most the ground between a region's grid points stands over them (FSTEP 18 m high, 36 low) — a cell lower than its minH by more draws no try
+const IMP_F=new Float32Array(NF),IMP_W=new Float32Array(4);
+function* woodImpGen(L,si,sp,i,j,x0,z0,d){const f=sp.f,rng=mulberry((((i*73856093)^(j*19349663)^hashStr(f.id))>>>0)),tries=Math.round((f.per||0)*Q.flora),ms=f.maxSlope!==undefined?f.maxSlope:0.9;
+  for(let n=0;n<tries;n++){
+    if(n%50===49)yield;
+    const x=x0+rng()*CELL,z=z0+rng()*CELL,u=rng();
+    const s=sample(x,z,IMP_F),h=s.h;if(h<f.minH)continue;
+    if(u>=woodAt(x,z,h,0,IMP_F,IMP_W,0))continue;
+    const sl=Math.hypot((sampleH(x+STEP,z)-h)/STEP,(sampleH(x,z+STEP)-h)/STEP);if(sl>ms)continue;
+    const W=woodPick(f,i,j,n),sc=W.s*IMP_W[1]/Math.max(IMP_W[0],0.05)/WOOD.H; // the variant's height is the shader's (aVar)
+    d.position.set(x,h,z);d.rotation.set(0,W.yaw,0,'XYZ');d.scale.set(sc,sc,sc);d.updateMatrix();
+    let tc=W.c;const q=tintBy(h,IMP_F,false);if(q)tc=[lerp(tc[0],q[0],q[3]),lerp(tc[1],q[1],q[3]),lerp(tc[2],q[2],q[3])]; // the place's stain, as poolAdd puts it
+    L.push({si:si,m:d.matrix.clone(),col:[tc[0]*W.j[0],tc[1]*W.j[1],tc[2]*W.j[2]],v:W.v});}
 }
 const ZERO16=new Float32Array(16);
 // show or hide one cell's impostors in a region: hidden (all-zero matrix, draws nothing) while the cell is loaded
 function farApplyCell(reg,i,j){
   const ch=chunkIJ(i,j),on=!ch||!ch.near,k=(j-reg.cj0)*FR+(i-reg.ci0); // on: not loaded, or loaded but past FLORA_FAR (v11.12: the cell's flora is hidden then and the cards stand in)
-  for(const imp of reg.imps){const rg=imp.ranges[k];if(!rg)continue;const arr=imp.im.instanceMatrix.array;
+  if(on)reg.nearM&=~(1<<k);else reg.nearM|=1<<k; // v11.290: the cells whose cards are off (cullFar: a region whose wood is all off draws none)
+  for(const imp of reg.imps){const rg=imp.ranges[k];if(!rg||imp.wood)continue;const arr=imp.im.instanceMatrix.array; // the wood's (v11.290) packs its cells itself (woodPack, by nearM)
     for(let n=rg[0];n<rg[0]+rg[1];n++)arr.set(on?imp.mats.subarray(n*16,n*16+16):ZERO16,n*16);
     imp.im.instanceMatrix.needsUpdate=true;}
 }
@@ -345,7 +378,7 @@ function* genRegion(ri,rj){
   if(wd){let W=wd;if(P.length/3>FG*FG){W=new Float32Array(P.length/3*4);W.set(wd);for(let v=FG*FG;v<P.length/3;v++)W[v*4+2]=1;}geo.setAttribute('aWood',new THREE.BufferAttribute(W,4));} // the apron's vertices (past the world's edge, the open floor) carry none
   geo.computeVertexNormals();
   const mesh=new THREE.Mesh(geo,TERRAIN_MAT);mesh.frustumCulled=false;
-  const reg={ri:ri,rj:rj,ci0:ci0,cj0:cj0,cx:x0+FR*CELL/2,cz:z0+FR*CELL/2,hg:hg,N:N,geo:geo,group:new THREE.Group(),sphere:null,imps:[],ext:ext,lods:[],lodAll:-1,lodP:[0,0,0]}; /* lods, lodAll, lodP: the kits' light copies (farLod; lodAll −1 never packed, 1 all the copy, 0 split) */reg.group.position.set(ox,0,oz);
+  const reg={ri:ri,rj:rj,ci0:ci0,cj0:cj0,cx:x0+FR*CELL/2,cz:z0+FR*CELL/2,hg:hg,N:N,geo:geo,group:new THREE.Group(),sphere:null,imps:[],ext:ext,lods:[],lodAll:-1,lodP:[0,0,0],nearM:0}; /* lods, lodAll, lodP: the kits' light copies (farLod; lodAll −1 never packed, 1 all the copy, 0 split) */reg.group.position.set(ox,0,oz);
   reg.group.add(mesh);
   const top=Math.max(maxH,0)+120; // structures stand up to ~100 over the ground
   reg.sphere=new THREE.Sphere(new THREE.Vector3(reg.cx,(minH+top)/2,reg.cz),Math.hypot(FR*CELL*0.71+80+ext,(top-minH)/2+(ext?600:0))); // an edge region's sphere takes its apron in (the void floor is ~550 under the apron)
@@ -369,16 +402,19 @@ function* genRegion(ri,rj){
       im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;reg.group.add(im);}}
   yield;
   // the impostors, one instanced mesh per kind, instances grouped by cell so a cell's run can be zeroed when it loads
-  const cellL=[];for(let dj=0;dj<FR;dj++)for(let di=0;di<FR;di++){cellL.push(yield* impostorsGen(ci0+di,cj0+dj));yield;}
+  const cellL=[];for(let dj=0;dj<FR;dj++)for(let di=0;di<FR;di++){let top=-1e9;for(let b=dj*FQ;b<=(dj+1)*FQ;b++)for(let a=di*FQ;a<=(di+1)*FQ;a++)top=Math.max(top,hg[(b+1)*N+a+1]); // the cell's highest ground on the region's grid (v11.290: the wood's cheap test)
+    cellL.push(yield* impostorsGen(ci0+di,cj0+dj,top));yield;}
   FAR_IMP.forEach((sp,si)=>{
     const ranges=new Array(FR*FR).fill(null);let total=0;
     for(let k=0;k<FR*FR;k++){let cnt=0;for(const e of cellL[k])if(e.si===si)cnt++;if(cnt){ranges[k]=[total,cnt];total+=cnt;}}
     if(!total)return;
-    const im=new THREE.InstancedMesh(sp.geo,MATFAR,total);im.frustumCulled=false;const mats=new Float32Array(total*16);let n=0;
-    for(let k=0;k<FR*FR;k++)for(const e of cellL[k]){if(e.si!==si)continue;im.setMatrixAt(n,e.m);mats.set(e.m.elements,n*16);mats[n*16+12]=e.m.elements[12]-ox;mats[n*16+14]=e.m.elements[14]-oz;im.instanceMatrix.array.set(mats.subarray(n*16,n*16+16),n*16);c.setRGB(e.col[0],e.col[1],e.col[2]);im.setColorAt(n,c);n++;}
-    im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;reg.group.add(im);
+    const g=sp.wood?sp.geo.clone():sp.geo,V=sp.wood?new Float32Array(total):null;if(V)g.setAttribute('aVar',new THREE.InstancedBufferAttribute(V,1)); // the wood's: its variant read by MATWDF (WOOD_LOD.hs), as on its pool
+    const im=new THREE.InstancedMesh(g,sp.wood?sp.lod:MATFAR,total);im.frustumCulled=false;if(V)im.userData.ownGeo=true;const mats=new Float32Array(total*16);let n=0;
+    for(let k=0;k<FR*FR;k++)for(const e of cellL[k]){if(e.si!==si)continue;if(V)V[n]=e.v;im.setMatrixAt(n,e.m);mats.set(e.m.elements,n*16);mats[n*16+12]=e.m.elements[12]-ox;mats[n*16+14]=e.m.elements[14]-oz;im.instanceMatrix.array.set(mats.subarray(n*16,n*16+16),n*16);c.setRGB(e.col[0],e.col[1],e.col[2]);im.setColorAt(n,c);n++;}
+    im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;reg.group.add(im);const cols=V?new Float32Array(im.instanceColor.array):null,vars=V?V.slice():null;if(V)im.count=0; // the wood's: drawn as woodPack packs it
     if(sp.f.y==='surface')im.tide=true;else if(sp.f.reach)im.reach=true; // the raft and colony discs ride the tide (cullFar lifts them each frame); the kelp and bladder cards stand on the floor and reach mean level — at a low tide they follow the water down (v11.2), as the real stipes are folded to it
-    reg.imps.push({im:im,mats:mats,ranges:ranges});
+    let cm=0;for(let k=0;k<FR*FR;k++)if(ranges[k])cm|=1<<k;
+    reg.imps.push({im:im,mats:mats,ranges:ranges,wood:!!sp.wood,cells:cm,cols:cols,vars:vars,mask:-1}); // cells, cols, vars, mask (v11.290, the wood's): the cells holding any of it, every instance's colour and variant as built, the cells packed (woodPack)
   });
   scene.add(reg.group);regions.set(ckey(ri,rj),reg);farList.push(reg);farBuilt++;
   farPushRegion(reg);
@@ -454,8 +490,8 @@ function manageFar(budgetMs){
 }
 function farPending(){const px=player.pos.x,pz=player.pos.z,L=FR*CELL,a0=Math.max(RX0,Math.floor((px-FAR_R+HALF)/L)),a1=Math.min(RX1,Math.floor((px+FAR_R+HALF)/L)),b0=Math.max(RZ0,Math.floor((pz-FAR_R+HALF)/L)),b1=Math.min(RZ1,Math.floor((pz+FAR_R+HALF)/L));let n=(farGen?1:0)+(wmGen?1:0); // the far regions manageFar still owes within FAR_R, and its maps' window (v11.189: the boot waits for none)
   for(let rj=b0;rj<=b1;rj++)for(let ri=a0;ri<=a1;ri++){if(regions.has(ckey(ri,rj)))continue;const dx=(ri+0.5)*L-HALF-px,dz=(rj+0.5)*L-HALF-pz;if(dx*dx+dz*dz<FAR_R*FAR_R)n++;}return n;}
-function dropRegion(reg){scene.remove(reg.group);reg.geo.dispose();for(let dj=0;dj<FR;dj++)for(let di=0;di<FR;di++)rockCache.delete(ckey(reg.ci0+di,reg.cj0+dj)); // the boulders' lists go with it (v11.157); a loaded cell keeps its own in its hash
-  for(const o of reg.group.children)if(o.isInstancedMesh)o.dispose();regions.delete(ckey(reg.ri,reg.rj));farList.splice(farList.indexOf(reg),1);farBuilt--;} // the structure and card geometries are shared (FLORA's, FAR_IMP's): only the instance buffers go
+function dropRegion(reg){scene.remove(reg.group);reg.geo.dispose();for(let dj=0;dj<FR;dj++)for(let di=0;di<FR;di++){const k=ckey(reg.ci0+di,reg.cj0+dj);rockCache.delete(k);impCache.delete(k);} // the boulders' lists go with it (v11.157), and the cards' (v11.290: a wooded cell's are ~200 trees, and kept they grew with every island flown over); a loaded cell keeps its own in its hash
+  for(const o of reg.group.children)if(o.isInstancedMesh){o.dispose();if(o.userData.ownGeo)o.geometry.dispose();}regions.delete(ckey(reg.ri,reg.rj));farList.splice(farList.indexOf(reg),1);farBuilt--;} // the structure and card geometries are shared (FLORA's, FAR_IMP's): only the instance buffers go, and the wood's own clone (its aVar, v11.290)
 // ---------- the kits' light copies (v11.285) ----------
 // A heap is 3,600 triangles and a sheet 1,680 at any distance to v11.284, and a slide's fan holds thousands of them in sight (v11.284 thinned them
 // for it). Now a region draws each kit with a light copy (flora.js ROCK_LITE: the same lumps a facet level coarser, a quarter of the triangles)
@@ -476,7 +512,18 @@ function farLod(reg){
     if(b){poolUp(B,0,b,16);poolUp(Bc,0,b,3);}}
 }
 // after cullChunks, which sets the frustum
+// The wood's copies by the cell (v11.290): a region is 860 m across and its trees reach past where they sink into the shell (WOOD_LOD.far), so a region in
+// sight drew every tree it holds — 35,000 more instances in the wood than are short of that line. Each region's wood draws only its cells that are
+// neither the pool's (nearM) nor wholly past the line (WOOD_HYS of hysteresis), packed to the front of its buffers from its lists as built; packed again
+// only when that set changes (a cell crosses the line every few tens of metres of travel), the written range alone uploaded.
+const WOOD_HYS=25;
+function woodPack(reg,I){const c=camera.position,R=WOOD_LOD.far;let m=0;
+  for(let k=0;k<FR*FR;k++){if(!((I.cells>>k)&1)||((reg.nearM>>k)&1))continue;const x0=(reg.ci0+k%FR)*CELL-HALF,z0=(reg.cj0+(k/FR|0))*CELL-HALF,dx=Math.max(x0-c.x,c.x-x0-CELL,0),dz=Math.max(z0-c.z,c.z-z0-CELL,0),r=I.mask>=0&&((I.mask>>k)&1)?R+WOOD_HYS:R;if(dx*dx+dz*dz<r*r)m|=1<<k;}
+  I.im.visible=m!==0;if(m===I.mask)return;I.mask=m;
+  const im=I.im,M=im.instanceMatrix,C=im.instanceColor,V=im.geometry.attributes.aVar;let n=0;
+  for(let k=0;k<FR*FR;k++){if(!((m>>k)&1))continue;const s0=I.ranges[k][0],cn=I.ranges[k][1];M.array.set(I.mats.subarray(s0*16,(s0+cn)*16),n*16);C.array.set(I.cols.subarray(s0*3,(s0+cn)*3),n*3);V.array.set(I.vars.subarray(s0,s0+cn),n);n+=cn;}
+  im.count=n;if(n){poolUp(M,0,n,16);poolUp(C,0,n,3);poolUp(V,0,n,1);}}
 function cullFar(){
   visibleRegions=0;
-  for(const reg of farList){const d=Math.hypot(reg.cx-camera.position.x,reg.cz-camera.position.z);const v=d<FAR+FR*CELL*0.71+reg.ext&&frustum.intersectsSphere(reg.sphere);reg.group.visible=v;if(v){visibleRegions++;if(reg.lods.length)farLod(reg);for(const I of reg.imps){if(I.im.tide)I.im.position.y=TIDE;else if(I.im.reach)I.im.position.y=Math.min(TIDE,0);}}}
+  for(const reg of farList){const d=Math.hypot(reg.cx-camera.position.x,reg.cz-camera.position.z);const v=d<FAR+FR*CELL*0.71+reg.ext&&frustum.intersectsSphere(reg.sphere);reg.group.visible=v;if(v){visibleRegions++;if(reg.lods.length)farLod(reg);for(const I of reg.imps){if(I.im.tide)I.im.position.y=TIDE;else if(I.im.reach)I.im.position.y=Math.min(TIDE,0);else if(I.wood)woodPack(reg,I);}}}
 }

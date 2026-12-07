@@ -4,13 +4,23 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.290 (7 Dec 2026): the trees to the roof** (GLOBE.md §11.3, the person's order 1–2–3, the last; far.js `farPlatewoodGeo`, `woodImpGen`,
+`woodPack`; chunks.js `woodPick`; scene.js `woodK`, `WOOD_FILL`, `WOOD_RISE`, `WOOD_LOD`, `MATWDF`; test/woodfar.js, new). The platewood stopped at
+the near cells' edge, 450 m, where the shell rose to a smooth green roof. Now the real tree to 220 m, a 21-triangle copy on its pool to 450, the far
+regions' 13-triangle copies to ~1.3 km, where they sink into the roof; the shell rises to 0.6 of the canopy over 300–450 m (the crowns' mass, hiding
+the copies' trunks), the rest at 0.65–0.85 of the far plane. A tree's size, turn, variant and tint are its try's hash, so the copies are the trees
+(4,841 of 4,842): every platewood moved once (the same forest, other trees). Inside the wood ×2.7 the trees in sight and ×1.30 the triangles, the
+frame ×1.09 in the software proxy; elsewhere within ×1.05. **Ask:** from a height over the wood, is the 450 m line gone, and does the roof at ~1.3 km
+read as the forest's top; walking, any pop at 220 m or 450 m; the frame rate in the wood.
+
 **v11.289 (7 Dec 2026): one sea** (GLOBE.md §11.2, the person's order 1–2–3; scene.js `SEA_RGH`, `seaRough`, `ripVar`, `seaGk`, `seaCol`;
 atmosphere.js the surface's top; horizon.js `HZ_SEA_MAT`; test/horizon_page.js). The near water ended at the far plane in a square line, and past it
 the sea was a flat mirror with no glitter and no cloud. Now the slopes too small to draw go on as roughness (the glint's lobe with Smith's masking,
 the mirrored ray, the Fresnel), the surface's last stretch goes over to the far sea's column, and the far sea is the surface's rule by hand with each
 point's cloud: one sea to the horizon, the road of glitter toward a low sun running to it. Over open sea the frame is ×1.14 in the software proxy
 (the surface ×1.20); elsewhere nothing moved. **Ask:** the line on the water from the shore and a height; the road toward a low sun; the sea by
-the horizon from a swimmer's eye (darker now); the frame rate over open sea. Next: 3 the trees in the middle distance (GLOBE.md §11).
+the horizon from a swimmer's eye (darker now); the frame rate over open sea. **Seen** by the person (7 Dec): *"Wow the distant clouds look
+awesome"*, and on merging it *"Looks incredible"*; the asks not yet answered one by one.
 
 **v11.288 (7 Dec 2026): one light for every distance** (GLOBE.md §11, the person's order 1–2–3; horizon.js `HZ_LIT`, `hzLight`; clouds.js
 `cloudK`; scene.js `LIGHT_CLD_LIT`; test/horizon.js). The land past the far plane was lit by a copy of its own, tuned at noon, never clouded and
