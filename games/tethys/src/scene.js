@@ -251,17 +251,16 @@ const waveSumGLSL=(name,chop,wshName,fade)=>'float '+name+'(vec2 p,float t,float
 const WAVE_GLSL='uniform float uChop;float wsh(float s){return 2.0*pow(max((s+1.0)*0.5,1e-4),1.7)-1.0;}\n'+waveSumGLSL('waveH','uChop','wsh','sp')+
   'float waveBrk(vec2 p,vec2 dw){float cap='+WAVE_BRK.toFixed(2)+'*dw.x;float b=0.0;'+WAVES.map(w=>'b=max(b,('+waveAmpGLSL(w,'uChop').replace(/^min\(/,'(').replace(/,cap\)$/,')')+'-cap)/cap);').join('')+'return clamp(b,0.0,1.0);}\n';
 // The slopes (v11.46). chopSlope: the wind sea's gradient (L < 20, the full amplitude — the physics' chop) for the foam by steepness (WATER.md E): a whitecap
-// is where the short waves are locally too steep, not where the swell is high. restSlope: for the surface's fragment, the gradient of what the mesh has faded
+// is where the short waves are locally too steep, not where the swell is high. restSlope (to v11.288; seaRough since v11.289, below): for the surface's fragment, the gradient of what the mesh has faded
 // out — each component by the complement of its drawn weight (the vertex's fade by aSpace) — so a facet tilts its reflection by the wave it no longer carries
 // in height ("the ripple layer lives only in the light", for the swell at distance; WATER.md Part 3, P3), each component faded again where its phase turns
 // more than SLOPE_AA rad per pixel (fwidth) so it never aliases. wshD is the crest sharpening's derivative, so the slope is the drawn shape's.
 const SLOPE_AA=[0.8,1.6];
-const waveSlopeGLSL=(name,chop,which,rest)=>'vec2 '+name+'(vec2 p,float t'+(rest?',float sp':'')+',vec2 dw){vec2 sl=vec2(0.0);float cap='+WAVE_BRK.toFixed(2)+'*dw.x;'+
-  WAVES.map(w=>which(w)?'{float ph=dot(p,vec2('+w.dx.toFixed(5)+','+w.dz.toFixed(5)+'))*'+w.k.toFixed(5)+'-'+w.w.toFixed(5)+'*t+'+w.ph.toFixed(4)+';float s=sin(ph);float wg='+(rest?'smoothstep('+(w.L*0.14).toFixed(2)+','+(w.L*0.30).toFixed(2)+',sp)*(1.0-smoothstep('+SLOPE_AA[0].toFixed(2)+','+SLOPE_AA[1].toFixed(2)+',fwidth(ph)))':'1.0')+';'+
+const waveSlopeGLSL=(name,chop,which)=>'vec2 '+name+'(vec2 p,float t,vec2 dw){vec2 sl=vec2(0.0);float cap='+WAVE_BRK.toFixed(2)+'*dw.x;'+
+  WAVES.map(w=>which(w)?'{float ph=dot(p,vec2('+w.dx.toFixed(5)+','+w.dz.toFixed(5)+'))*'+w.k.toFixed(5)+'-'+w.w.toFixed(5)+'*t+'+w.ph.toFixed(4)+';float s=sin(ph);float wg=1.0;'+
     'sl+='+waveAmpGLSL(w,chop)+'*'+w.k.toFixed(5)+'*vec2('+w.dx.toFixed(5)+','+w.dz.toFixed(5)+')*cos(ph)*wshD(s)*wg;}':'').join('')+'return sl;}\n';
 const WSHD_GLSL='float wshD(float s){return 1.7*pow(max((s+1.0)*0.5,1e-4),0.7);}\n';
-const WAVE_SLOPE_GLSL=WSHD_GLSL+waveSlopeGLSL('chopSlope','uChop',w=>w.L<20,false);
-const WAVE_REST_GLSL=waveSlopeGLSL('restSlope','uChop',w=>true,true);
+const WAVE_SLOPE_GLSL=WSHD_GLSL+waveSlopeGLSL('chopSlope','uChop',w=>w.L<20);
 // The fog chunk sums the same waves per fragment near the water level (v11.42) under its own names, since the lit materials' fragment stage
 // already declares uTime and uChop (LIGHT_PARS) and the surface's declares uTime.
 // The fog chunk's wave sum is the *drawn* surface's (v11.42.2): the mesh fades each wave out where its grid cannot resolve it (aSpace: fully drawn at
@@ -594,6 +593,52 @@ function ripGLSL(name,caps){let s='vec2 '+name+'(vec2 wp,float dist,float ct){ve
   if(caps)for(const c of RIP_CAP){const k=TAU/c[0],w=Math.sqrt(9.8*k+7.4e-5*k*k*k),a=WIND_A+c[2],dx=Math.cos(a),dz=Math.sin(a);s+='{float ph=dot(wp,vec2('+dx.toFixed(5)+','+dz.toFixed(5)+'))*'+k.toFixed(4)+'-'+w.toFixed(4)+'*ct+'+(c[2]*5.1).toFixed(3)+';sl+=vec2('+dx.toFixed(5)+','+dz.toFixed(5)+')*('+c[1].toFixed(3)+'*cos(ph))*(1.0-smoothstep(0.8,1.6,fwidth(ph)));}';}
   return s+'return sl*uChop;}\n';}
 const RIP_GLSL=ripGLSL('ripSlope',true)+ripGLSL('ripSlopeR',false);
+// The sea's roughness as a statistic (v11.289, GLOBE §11 2; Bruneton, Neyret & Holzschuch 2010, "Real-time realistic ocean lighting"). Every slope the
+// surface stops drawing still tilts the water under a pixel: a wave the grid and seaRough fade (by aSpace, then where its phase turns past SLOPE_AA a
+// pixel), a ripple ring past RIP_FAR, a capillary past a pixel. Their mean square (E|∇h|², su2) is what the pixel's facets do on average, and it is
+// added where the drawn surface left off: to the glint's lobe (Blinn-Phong's shininess 500 as Beckmann's m², SEA_RGH.m0: the lobe's width is the
+// sum), and to the reflection and the Fresnel from grazing, where the facets turned toward the eye fill the pixel and each mirrors sky higher up
+// than the mean surface's and at a steeper incidence. To v11.288 a slope faded out was simply gone: past a few hundred metres the sea was a flat
+// mirror with a needle of glint, and the far sea (horizon.js) the same mirror with none. The near surface and the far sea read these functions
+// alike, so where the one ends the other goes on with the same light. SEA_RGH: m0, Beckmann's m² for the shininess 500 (2/(s+2)); refl and fres,
+// the grazing limits for a Gaussian field of slopes — the facets seen are weighted by their tilt toward the eye, which then averages σ·√(π/2) per
+// axis (σ² = su2/2), so the mirrored ray climbs twice that (refl π: (2·√(π/4)·√su2)²) and the incidence once (fres π/4) — joined to the drawn
+// angle as a root sum of squares, so they fade as the eye looks down; disc, how fast the sun's and the moon's own discs and sharp glare leave the
+// mirrored sky as su2 grows (exp(−disc·su2): the lobe carries them then); kap, a sharpened wave's E[(cos·wshD)²] over its phase (its mean square
+// slope over (ak)²); band, the near surface's last stretch (of FAR, by distance) over which the water under it goes over to the far sea's column.
+const SEA_RGH={m0:2/502,refl:Math.PI,fres:Math.PI/4,disc:1000,band:[0.6,0.97],kap:(function(){let m=0;const N=2048;for(let i=0;i<N;i++){const ph=(i+0.5)/N*TAU,c=Math.cos(ph)*1.7*Math.pow(Math.max((Math.sin(ph)+1)/2,1e-4),0.7);m+=c*c;}return m/N;})()};
+// the ripples' mean square slope: each ring's from its own tile (the rg and ba parts at quadrature: their mean squares' half-sum, × its sm²), the
+// capillaries' (c[1]²/2), the gusts' mean square factor over their tile (GU2) — read from the tiles as built, so a change to them moves these
+const RIP_VAR=CAU_TEX.map(r=>{const g=r.g&&r.g.image&&r.g.image.data;if(!g||!g.length)return 0;let e=0,n=0;for(let i=0;i<g.length;i+=28){for(let k=0;k<4;k++){const v=g[i+k]/127.5-1;e+=v*v;}n++;}return r.sm*r.sm*e/(2*n);});
+const GU2=(function(){const g=CAU_GTEX&&CAU_GTEX.image&&CAU_GTEX.image.data;if(!g||!g.length)return 1;let e=0,n=0;for(let i=0;i<g.length;i+=4){const u=1-CAU_GUST[1]*(1-g[i]/255);e+=u*u;n++;}return e/n;})();
+// ripVar: the ripples' share of su2 at a surface point seen from dist — each ring by how far RIP_FAR has faded it, under the gust there (its own
+// texels' mean square where they fall under a pixel: the tile has no mips), and each capillary by how far its fwidth fade has; × the chop², as
+// ripSlope's slopes are × the chop. The disc (horizon.js) passes its own chop's name; uCauG and uWindOff are bound by both.
+const RIP_VAR_GLSL='float ripVar(vec2 wp,float dist,float ch){float tx=length(fwidth(wp))*'+(CAU_GN/CAU_GUST[0]).toFixed(5)+';float gu=1.0-'+CAU_GUST[1].toFixed(2)+'*(1.0-texture2D(uCauG,(wp-uWindOff)*'+(1/CAU_GUST[0]).toFixed(6)+').r);float v=0.0;'+
+  CAU_TEX.map((r,i)=>RIP_VAR[i]>0?'v+='+RIP_VAR[i].toExponential(4)+'*smoothstep('+(r.L*RIP_FAR[0]).toFixed(1)+','+(r.L*RIP_FAR[1]).toFixed(1)+',dist);':'').join('')+
+  'v*=mix(gu*gu,'+GU2.toFixed(4)+',smoothstep(1.0,4.0,tx));'+
+  RIP_CAP.map(c=>{const k=TAU/c[0],a=WIND_A+c[2];return 'v+='+(c[1]*c[1]/2).toExponential(4)+'*smoothstep(0.8,1.6,fwidth(dot(wp,vec2('+Math.cos(a).toFixed(5)+','+Math.sin(a).toFixed(5)+'))*'+k.toFixed(4)+'));';}).join('')+
+  'return v*ch*ch;}\n';
+// seaRough: the waves' slope the surface still draws in the light (restSlope's, v11.46, to the bit: the gradient of what the grid faded, each
+// faded again where its phase turns past SLOPE_AA a pixel) and, as z, the mean square of what that last fade took (× kap). sp is the grid's
+// spacing (the surface's aSpace; the far sea's 1e9: no grid). chop: the chop's name in that shader.
+const seaRoughGLSL=(name,chop)=>'vec3 '+name+'(vec2 p,float t,float sp,vec2 dw){vec2 sl=vec2(0.0);float vr=0.0;float cap='+WAVE_BRK.toFixed(2)+'*dw.x;'+
+  WAVES.map(w=>'{float ph=dot(p,vec2('+w.dx.toFixed(5)+','+w.dz.toFixed(5)+'))*'+w.k.toFixed(5)+'-'+w.w.toFixed(5)+'*t+'+w.ph.toFixed(4)+';float s=sin(ph);float am='+waveAmpGLSL(w,chop)+';float fs=smoothstep('+(w.L*0.14).toFixed(2)+','+(w.L*0.30).toFixed(2)+',sp),fa=smoothstep('+SLOPE_AA[0].toFixed(2)+','+SLOPE_AA[1].toFixed(2)+',fwidth(ph));'+
+    'sl+=am*'+w.k.toFixed(5)+'*vec2('+w.dx.toFixed(5)+','+w.dz.toFixed(5)+')*cos(ph)*wshD(s)*(fs*(1.0-fa));vr+=am*am*(fs*fa);}').join('')+'return vec3(sl,vr*'+SEA_RGH.kap.toFixed(5)+');}\n';
+// seaBrk: the breaking excess (WAVE_GLSL's waveBrk, which the surface takes per vertex) for the far sea, which has none: the same sum with its chop's name
+const seaBrkGLSL=chop=>'float seaBrk(vec2 dw){float cap='+WAVE_BRK.toFixed(2)+'*dw.x;float b=0.0;'+WAVES.map(w=>'b=max(b,('+waveAmpGLSL(w,chop).replace(/^min\(/,'(').replace(/,cap\)$/,')')+'-cap)/cap);').join('')+'return clamp(b,0.0,1.0);}\n';
+// the far sea's column: what the water under the surface sends up past it, as v11.65 tuned it for the far sea against the surface's far end from 300 m
+// up (horizon.js, its weight 1 since); the near surface's last stretch (SEA_RGH.band) goes over to it, and the far sea is it
+const SEA_COL_GLSL='vec3 seaCol(float day,float mk){return vec3(0.04,0.14,0.22)*mix(0.1,1.0,day)+vec3('+MILKY.col.map(v=>v.toFixed(2)).join(',')+')*mk*1.6;}\n'; // day: uSkA.w (a function's body cannot name the fog's uniforms: the chunk declares them after the surface's head); mk: a milky sea's strength over the gold there (uSkF.w × the gold's gate), its glow ×1.6 as v11.161 had it at the camera's gold for the whole far sea
+// The glint's masking (v11.289). three's Blinn-Phong is F·D/4 with no 1/(N·L N·V) — its masking is N·L·N·V, the implicit one, near enough for a mirror
+// seen from above and ever darker toward grazing: toward a low sun the glitter's road went out as the slopes that make it were filtered into the lobe (seen:
+// under an 8° sun the far sea a dark band to the horizon). Where the lobe is the filtered slopes' (the weight that takes the discs out of the mirrored sky,
+// 1 − exp(−disc·su2)) the glint takes Smith's masking instead, height-correlated, for Beckmann's slopes (Λ: Walter et al. 2007) — three's times G/(N·L N·V).
+// Facets the pixel still draws keep three's, as tuned; the light it adds is the key's (the sun, or the moon by night), so the road is as bright as it makes it.
+const SEA_G_GLSL='float seaGk(float nl,float nv,float su2){float u=1.0-exp(-'+SEA_RGH.disc.toFixed(1)+'*su2);if(u<1e-3)return 1.0;nl=clamp(nl,1e-3,0.999);nv=clamp(nv,1e-3,0.999);float m=sqrt('+SEA_RGH.m0.toExponential(6)+'+su2);'+
+  'float av=nv/(m*sqrt(1.0-nv*nv)),al=nl/(m*sqrt(1.0-nl*nl));float Lv=av<1.6?(1.0-1.259*av+0.396*av*av)/(3.535*av+2.181*av*av):0.0,Ll=al<1.6?(1.0-1.259*al+0.396*al*al)/(3.535*al+2.181*al*al):0.0;return mix(1.0,1.0/((1.0+Lv+Ll)*nl*nv),u);}\n';
+// three's Phong chunk with its glint times seaGk, for the surface (dotNL its own; the normal and the view as r128 or r187 name them)
+function seaPhongPars(){const s=THREE.ShaderChunk.lights_phong_pars_fragment||'';let n=0;const o=s.replace(/(reflectedLight\.directSpecular\s*\+=[^;]*material\.specularStrength)\s*;/,(m,a)=>{n++;return a+'*seaGk(dotNL,dot('+(T187?'geometryNormal,geometryViewDir':'geometry.normal,geometry.viewDir')+'),su2);';});if(n!==1){console.warn('the sea\'s glint: lights_phong_pars_fragment not as expected; three\'s own masking');return '#include <lights_phong_pars_fragment>';}return o;}
 // The focusing at a surface point, now, on the CPU (v11.39): the shader's math over the same tiles — the swell carry, the gust, the rings' sin/cos parts at
 // their phases, the sun-disc blur, det J. The light shafts read it at their heads (atmosphere.js updateShafts): a shaft is a beam the surface focused, so its
 // brightness is the same field the floor's net is drawn from — one clock for both, and the audit's "four clocks for one surface" is down to the shimmer.

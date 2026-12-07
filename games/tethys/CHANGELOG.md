@@ -14397,3 +14397,66 @@ black, and is now moonlit with the clouds' shadows to the horizon.
 1. A broken sky from a height (the giant's flank, a summit): whether the far plane's line is gone, by day and by moonlight.
 2. The near land in a gap while you stand under a cloud: it is in the full sun now (to v11.287 as dark as you). Whether that reads.
 3. The frame rate where the far land fills the view (a summit), on your GPU: the cloud's noise is now on every far land pixel, as on the near.
+
+## v11.289 — one sea (7 Dec 2026)
+
+GLOBE.md §11 2 (the person, 7 Dec 2026: *"there is a hard cutoff between the rendered water and the distant water, it's just a square rendering
+line you can clearly see"*), the second of three. The near surface is a square grid cut by the far plane, and past it the horizon's sea was a flat
+mirror of the sky with no glitter, no roughness and no clouds' shadows: where the one ended the other's look began, a line across the view. Now the
+two are one sea, and the waves too small to draw go on as roughness.
+
+- **The sea's roughness** (scene.js `SEA_RGH`, `seaRough`, `ripVar`, `RIP_VAR`, `GU2`): every slope the surface stops drawing — a wave the grid and
+  `SLOPE_AA` fade, a ripple ring past `RIP_FAR`, a capillary past a pixel — leaves its mean square under the pixel (`su2`; Bruneton, Neyret and
+  Holzschuch 2010). It widens the glint's lobe (Beckmann m² = 2/502 + `su2` as the shininess), raises the mirrored ray (√(y² + π`su2`)) and the
+  Fresnel's incidence (√(cos² + π/4·`su2`)), and takes the sun's and the moon's discs and sharp glare out of the mirrored sky as the lobe takes them
+  (exp(−1000·`su2`)). `restSlope` is `seaRough` (the same slope, to the bit, plus the variance of what it fades).
+- **The glint's masking** (scene.js `seaGk`, `seaPhongPars`): three's Blinn-Phong has N·L N·V for masking, near enough for a mirror seen from above
+  and ever darker toward grazing; where the slopes are filtered the glint takes Smith's (height-correlated, Beckmann's Λ), so toward a low sun the
+  road of glitter runs from the near sparkles to the horizon, as bright as the key makes it. Drawn facets keep three's as tuned.
+- **The seam** (atmosphere.js, the surface's top): over the last 0.6–0.97 of `FAR`, by distance, so round, the surface goes opaque over the far
+  sea's column (`seaCol`), and at the far plane it is the horizon's sea pixel for pixel. The disc (horizon.js `HZ_SEA_MAT`) is the surface's rule
+  by hand: three's Phong term for term, the waves and the ripples as roughness, the world's key and fill (v11.288) with each point's cloud, the foam
+  by breaking (`seaBrk`), the milky sea by the gold at each point (to v11.288 the camera's; world.js `milkyAt` goes). `HZ_SEA_K`, `HZ_SEA_U` go.
+- **test/horizon_page.js**: the water dome is the water under the translucent surface, and the rough Fresnel lets the surface by the sea line pass
+  more of it (by up to 92 of 255 against 22), so the dome is compared with the surface drawn opaque: only where the surface's face is not over the
+  dome. v11.233's line still fails it (1,018 pixels by 85), and v11.288 passes.
+- **Docs**: GLOBE.md §11.2 (as built), DESIGN.md (the surface's look, "The horizon tier", the milky sea).
+
+**Cost** (test/perf.js against v11.288, 1412162, frames and fill again at N=5; the 80 m view and the open sea by hand, `AT=… BASE=… node test/fill.js`).
+Over open sea from a swimmer's height the frame is ×1.14 in the software proxy: the surface's own draw ×1.20 (its roughness: the waves' variance,
+the rings' five tiles, the capillaries, Smith's masking) and the horizon's sea 16 ms of 835, against 730 for the frame before. Where the land or the
+floor fills the view nothing moved.
+
+| measure | before | after | ratio |
+|---|---|---|---|
+| the GPU's time over open sea, a swimmer's height (software WebGL, a proxy), ms | 730 | 835 | ×1.14 |
+| — of it the surface | 331 | 396 | ×1.20 |
+| the GPU's time at the 80 m view over the stage, ms | 1,760 | 1,744 | ×0.99 |
+| the GPU's time at shore, ms | 1,659 | 1,652 | ×1.00 |
+| the GPU's time at forest, ms | 2,161 | 2,196 | ×1.02 |
+| the GPU's time at canopy, ms | 1,313 | 1,258 | ×0.96 |
+| the CPU's side of drawing (renderFrame) at shore, ms | 4.3 | 7.4 | ×1.72 |
+| creatures' work a frame at the forest, ms (mean; p95) | 1.248; 1.829 | 1.259; 1.662 | ×1.01; ×0.91 |
+| the world's load, s | 0.81 | 0.78 | ×0.96 |
+| sample() at five windows, µs | 0.68–1.05 | 0.64–1.11 | ×0.94–1.06 |
+
+The CPU's side of drawing read ×1.62 and ×1.72 at shore in two runs (and ×1.35 at the 80 m view, ×1.65 over open sea; ×0.74 and ×0.84 at
+forest), each tree in its own browser one after the other. Timed in turns in four browsers it is +0.4–0.7 ms (×1.08–1.15), outside three's render
+calls; a profile of renderFrame at 400×225 reads 6.79 against 6.97 ms with no function of the change in it — the change adds no script a frame
+(fx.js's milky line no longer reads the water map), so it is the GL calls' queue to SwiftShader's process, which grows with the pixels of the
+heavier sea, not the game's own work. test/gpu.js: 9 uniforms more at coast, wood and shore (the far sea's light, rain, gust and wind and the
+clouds' field), every other count the same; the pictures: forest the same, shore 12% by up to 67 (the sea), canopy 157 pixels by 11 (the far sea
+past the trees). The world and the simulation the same to the bit.
+
+**Seen.** From 30 m toward an 8° sun at cover 0.2, v11.288 beside this (the pictures in the pull request's chat): the far sea was a pale mirror of
+the horizon's glow with a needle of glint, and a line at 1.6 km; now a rough blue to a crisp horizon, the road of glitter from the near sparkles to
+it, the clouds' shadows across it. At noon from 30 m and at 16 h from 80 m the same blue to the line, the clouds' shadows on the far sea to the
+horizon; under the moon its road. The rows' mean at the far plane steps by 0.5 at most (v11.288: 13.5 over two rows at 16 h from 80 m, 9 at noon). From a swimmer's eye
+the sea by the line is darker (the facets that face the eye mirror higher sky) and the pale band under the horizon is gone. The low tier and r187
+compile and draw the same.
+
+**Unseen, ask in this order:**
+1. The far plane's line on the water: from the shore and from a height, by day and under the moon. Is it gone?
+2. The road toward a low sun, and the glitter as it goes from sparkles near to a band far off. Too bright, too wide?
+3. From a swimmer's eye, the sea by the horizon: darker than before (the pale band was the flat mirror). Whether that reads as the sea.
+4. The frame rate looking out over open sea, on your GPU.

@@ -221,8 +221,8 @@ function updateNightLights(dt){
       {const l=Math.sqrt(S.dx*S.dx+S.dy*S.dy+S.dz*S.dz);S.dx/=l;S.dy/=l;S.dz/=l;}S.k=0;S.n=Math.round(rnd(DSP.n[0],DSP.n[1]));S.gap=rnd(DSP.gap[0],DSP.gap[1]);S.step=rnd(DSP.step[0],DSP.step[1]);S.tt=0;n--;}}
   for(const S of DSP_S){if(!S.on)continue;S.tt-=dt;if(S.tt>0)continue;if(S.k>=S.n||DSP.g<=0.01){S.on=false;continue;}
     const y=S.y+S.dy*S.gap*S.k;if(y>TIDE-0.4){S.on=false;continue;}skEmit(S.x+S.dx*S.gap*S.k,y,S.z+S.dz*S.gap*S.k,0,0.01,0,1.2+0.3*Math.random(),rnd(DSP.life[0],DSP.life[1]),DSP.col,DSP.size);S.k++;S.tt=S.step;} // the sea fireflies' blue (~465 nm), brighter than a carcass's (v11.162: the person could not be sure they saw them)
-  // the milky sea: the strength by the clock and the night into every fogged material (uSkF.w) and the far sea by the gold at the camera (uHzSea.w)
-  {const m=on?MILKY.E*MILKY_P[0]*(1-K.dayK):0;FOG_SKF[3]=m;wmBloom(cam.x,cam.z,skB);HZ_SEA_U.value.w=m*milkyAt(skB[1])*1.6;}
+  // the milky sea: the strength by the clock and the night into every fogged material (uSkF.w), the far sea's too (v11.289: by the gold at each point, as the surface; to v11.288 the camera's for the whole far sea, uHzSea.w)
+  FOG_SKF[3]=on?MILKY.E*MILKY_P[0]*(1-K.dayK):0;
   updatePho(dt,on); // v11.163: the pall's lights (below)
 }
 
