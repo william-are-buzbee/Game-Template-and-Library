@@ -4,6 +4,13 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.288 (7 Dec 2026): one light for every distance** (GLOBE.md §11, the person's order 1–2–3; horizon.js `HZ_LIT`, `hzLight`; clouds.js
+`cloudK`; scene.js `LIGHT_CLD_LIT`; test/horizon.js). The land past the far plane was lit by a copy of its own, tuned at noon, never clouded and
+black under the moon. It now takes the world's key (the sun, or the moon at night) and fill each frame, and each point its own cloud; the clouds'
+shadow on every direct light is one rule (`cloudK`: the point's beam over the player's), so from under a cloud the near land in a gap is in full
+sun, and nothing over the deck (1,550 m) is shaded by it. The far land's light is ×1.67 its draw at the 80 m view in the software proxy, the frame ×1.10; under water nothing moved. **Ask:** a broken sky from a summit by day and by moonlight (is the far
+plane's line gone?); the near land in a gap while you stand under a cloud; the frame rate where the far land fills the view. Next: 2 the sea's
+seam, 3 the trees in the middle distance (GLOBE.md §11).
 **v11.287 (6 Dec 2026): the map coloured by height** (worldmap.js `WMAP_BANDS`, `WMAP_SUN`; test/mapdraw.js, test/map.js). The person
 asked whether the pictures' colouring could be in the game: the map (`n`) now has their ramp (sand, green lowland, brown, pale summits; the sea
 pale to dark blue) and their north-west light, so a shield reads as a mountain, not a brown slab. A map convention, not the land's cover.
@@ -37,16 +44,6 @@ are buried under a fan, so it is a smooth apron; its top is held under −250 m 
 the added slides mostly fell where the growing shield has filled them). The open-water bench place moved 50 km east of m168 (two old fans
 raised its floor into the far layer's reach). On the young fan up to 2.3× the triangles (2.99M at −340 m, the forest's level); the load, `sample()`, the creatures and every kept place's GPU counts within noise. **Seen** by the person (6 Dec): the headwall and both fan places
 read, the whole kept (TETHYS.md Decided 6 Dec 1); what is left of the collapses is TETHYS.md Open 3.
-
-**v11.283 (5 Dec 2026): the flank collapses, generated** (TETHYS.md, Decided 5 Dec; region.js `rgColl`, `rgFan`; world.js `islandH`,
-`sample()`; test/region.js). Earth's rule, every draw by the member's own id: a shield fails while tall and growing, from when its cone stood
-2.5 km over its base until 0.8 Myr after its shield, on a flank between two rift arms, likelier where no neighbour buttresses it. The scar is
-the ground lowered only (headwall, walls, a floor to the toe), refilled by later lava and worn with the island, three at most kept; its floor
-bare rubble below the deepest its shore has stood since, the land's above (soil, sand or reef within 0.15 Myr). Every collapse's fan, scar or
-none, is stamped into the floor's 1 km grid at load, so `sample()` reads it where it read the floor. Seed 32: m168 seven since 4.2 Ma, three
-scars (0.20 Ma's 1.1 km headwall a drowned bay); m109 two, worn; 2,850 km³ of fans. The abyssal's test place searches to 30 km; the tidewood
-stand keeps its place (17 trees → 13). The load, `sample()` and the GPU's counts unchanged within noise. Asked and answered (TETHYS.md,
-Decided 5 Dec 2); its places are gone with the re-rolled slides (v11.284).
 
 ## Open
 
