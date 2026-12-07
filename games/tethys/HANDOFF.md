@@ -4,6 +4,16 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.291 (7 Dec 2026): the sea's lines** (GLOBE.md §11.2.1; scene.js `seaRough`, `ripVar`, `upDn`, `seaUnder`; atmosphere.js the surface's
+top; horizon.js `HZ_SEA_MAT`). The person on v11.289, with two pictures from a swimmer's eye: *"a line where it clearly changes and another white
+looking line as well."* Three lines, three faults. The white line over the deep sea: the waves' roughness summed a² for (ak)², the far sea five
+times too rough. A pale row by the sea line: the sky through the translucent surface where the water dome steps aside behind it. A lighter band
+under the horizon and a darker line over it, over the shallows most: the Fresnel at grazing a calm's near the eye and a rough sea's past the drawn
+waves; it now takes all the slopes, drawn or not. And the far column is the water there, not the open ocean's one colour. Each profile now runs
+evenly to the horizon; toward a low sun the road narrows to the sun. From a swimmer's eye the near water is ~7% darker. COST_LINE **Ask:** the
+lagoon and the deep sea from a swimmer's eye under cloud (are the lines gone?); the road toward a low sun; the near water from the surface (darker:
+too dark?).
+
 **v11.289 (7 Dec 2026): one sea** (GLOBE.md §11.2, the person's order 1–2–3; scene.js `SEA_RGH`, `seaRough`, `ripVar`, `seaGk`, `seaCol`;
 atmosphere.js the surface's top; horizon.js `HZ_SEA_MAT`; test/horizon_page.js). The near water ended at the far plane in a square line, and past it
 the sea was a flat mirror with no glitter and no cloud. Now the slopes too small to draw go on as roughness (the glint's lobe with Smith's masking,
