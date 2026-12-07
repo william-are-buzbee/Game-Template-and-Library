@@ -443,15 +443,15 @@ following the map for now."*
 
 - **The roughness** (scene.js `SEA_RGH`, `seaRough`, `ripVar`): every slope the surface stops drawing — a wave faded by the grid (`aSpace`) and
   where its phase turns past `SLOPE_AA` a pixel, a ripple ring past `RIP_FAR`, a capillary past a pixel — leaves its mean square under the pixel,
-  `su2`: the waves' from their amplitude (κ 0.588, their sharpened shape's), the rings' measured from their own tiles at load (`RIP_VAR`, each
+  `su2`: the waves' from their slope's amplitude, (ak)² (κ 0.588, their sharpened shape's; v11.291 — to v11.290 a², the k left out), the rings' measured from their own tiles at load (`RIP_VAR`, each
   ~0.011–0.013, times the gust's square, `GU2` where the gust is under a pixel too), the capillaries' a²k²/2. The drawn surface and the roughness
   add to the same sea (Bruneton et al. 2010).
 - **Where it goes**: the glint's lobe (Beckmann m² = 2/502 + `su2` as Blinn-Phong's shininess); its masking (`seaGk`: Smith's, height-correlated,
   where the slopes are filtered — three's Blinn-Phong has N·L N·V, which darkens toward grazing, so the road toward a low sun went out as its slopes
   went into the lobe); the mirrored ray, which climbs by the facets that face the eye (√(y² + π`su2`)), and the Fresnel's incidence (√(cos² +
-  π/4·`su2`)); and the sun's and the moon's discs and sharp glare, which leave the mirrored sky as the lobe takes them (exp(−1000·`su2`)).
-- **The seam**: over the last 0.6–0.97 of `FAR` (by distance, so round) the near surface goes opaque over the far sea's column (`seaCol`: the
-  deep water's light by the daylight, the milky sea's where it glows), the water under it the far sea's, and at the far plane it is the horizon's
+  π/4·`s2t`), v11.291: by all the slopes, drawn or not — to v11.290 `su2`); and the sun's and the moon's discs and sharp glare, which leave the mirrored sky as the lobe takes them (exp(−1000·`su2`)).
+- **The seam**: over the last 0.6–0.97 of `FAR` (by distance, so round) the near surface goes opaque over the far sea's column (v11.291
+  `seaUnder`: the water there as the fog chunk paints it under the surface from above; to v11.290 `seaCol`, the open ocean's one colour), the water under it the far sea's, and at the far plane it is the horizon's
   sea pixel for pixel: the disc (horizon.js `HZ_SEA_MAT`) is the surface's rule by hand — three's Phong term for term, the waves and ripples
   as roughness, the key the world's (§11.1) with each point's cloud, the foam by breaking (`seaBrk`), the milky sea by the gold at each point (to
   v11.288 the camera's: world.js `milkyAt` goes). `HZ_SEA_K` and `HZ_SEA_U` go.
@@ -461,6 +461,30 @@ following the map for now."*
   needle of glint and a line at 1.6 km; now a rough blue to a crisp horizon, the road of glitter from the near sparkles to it, and the clouds'
   shadows on it. At noon from 30 m and at 16 h from 80 m the same blue to the line, the clouds' shadows on it to the horizon; under the moon its road. From a swimmer's eye the sea by the line is
   darker (the facets that face the eye mirror higher sky) and the pale band under the horizon is gone.
+
+### 11.2.1 The sea's lines from a swimmer's eye (v11.291)
+
+The person, 7 Dec 2026, with two pictures from a swimmer's eye: *"a pretty clear area you can see, like a line where it clearly changes and
+another white looking line as well."* Three faults of v11.289, each a line at the horizon:
+
+- **The white line** over the deep sea: `seaRough` summed a² for the waves the surface stops drawing, where their slope's mean square is (ak)². The
+  long swell's 0.30 m was 0.05 where its slope's is 1e-4, and the far sea's `su2` ~0.2 where the trades' is ~0.04 (Cox–Munk's at 7 m/s). The
+  lobe that wide, under the masking, made a white line at the horizon, and the rough Fresnel kept the far sea dark under it. Now the far sea goes
+  evenly from the sea's blue to the sky's; toward a low sun its road narrows to the sun.
+- **The pale row**: the near surface is translucent, and the water dome behind it steps aside a pixel above the plane's horizon (its own test,
+  `DOME_M`), so past ~790 m from 2.7 m (~430 m from 1 m) the sky came through the surface's last rows. The surface now goes opaque over the column
+  wherever the dome may have stepped aside behind it (the ray's depth at the dome a pixel's step down, the waves' trough under it).
+- **The band under the horizon and the darker line over it**, over the shallows most (a calm lagoon, 100–400 m out from 2.7 m). The Fresnel at
+  grazing is the mean surface's (the drawn facets made wedges there, v11.7), its roughness `su2`: the slopes no longer drawn. Near the eye the waves
+  are drawn, so the mean's Fresnel was a calm's; past them it took the waves' slopes and fell, 0.71 → 0.59 — a lighter band, then the sea line
+  darker. It now takes all the slopes' mean square, drawn or not (`s2t`: `seaRough`'s w, `ripVar`'s y), the same near and far. With the
+  roughness out of the Fresnel altogether the band went too, which is how it was found.
+- **The column** under the surface's last stretch and the far disc was the open ocean's one colour (`seaCol`); over a lagoon or a bank that runs
+  past 0.6 of the far plane it is now the water there (`seaUnder`, scene.js: the veil from above, as the fog chunk paints under the surface).
+- Seen: over the lagoon in a calm from 2.7 m main showed the person's picture (a white line on the horizon, a dark band under it, then lighter
+  water); now the rows rise evenly to the line, there and over the deep sea, toward a low sun and from 1 m.
+- From a swimmer's eye the near water is ~7% darker within ~60 m: the near sea at grazing mirrors the sky as a wavy sea does, where it did as a calm.
+  From a height (the view's cosine past `REFL_GRAZE`) the facets' own Fresnel decides, as before.
 
 ### 11.3 As built (v11.290): the trees to the roof
 
