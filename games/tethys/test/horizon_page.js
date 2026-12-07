@@ -1,8 +1,10 @@
 // test/horizon_page.js — the sea line in headless Chromium (v11.237; the person, 25 Nov 2026: "horizon flickering black line above water"): the
 // bench's page (test/benchpage.js: its clock, Math.random seeded, the high tier, multisampled), the finback in first person held over open sea at
-// eye heights 0.8, 1.2 (across the surface grid) and 1.0 m (along it); each frame drawn three times — as it is, with the water dome hidden,
-// and with the horizon pass's clear colour turned red. Fails on a pixel by the sea line that is darker by more than DARK
-// with the dome than without (the dome seen past the surface's end: to v11.233 the line, ~700–1200 pixels a frame across the middle at 1280 wide,
+// eye heights 0.8, 1.2 (across the surface grid) and 1.0 m (along it); each frame drawn four times — as it is, with the surface drawn opaque with
+// the water dome and without it, and with the horizon pass's clear colour turned red. Fails on a pixel by the sea line that is darker by more than DARK
+// with the dome than without (opaque, so only where the surface's face is not over the dome — v11.289: the surface is translucent and the dome's
+// black the water under it, which the sea's roughness lets show more by the line, by up to 92; the bug's pixel was partly covered, 0.5–0.6 of
+// the dome showing, as much as the surface passes, so only the coverage tells them apart) (the dome seen past the surface's end: to v11.233 the line, ~700–1200 pixels a frame across the middle at 1280 wide,
 // from eyes 0.6–1.2 m), and on one that moves more than BARE with the red (the pass's clear colour seen bare: to this version's first cut, the sky's own cut at the water took the line's pixel whole, 154–400 pixels a frame). And on
 // any page error. Needs Playwright and cdnjs; `npm run smoke` (CI), not --test. ~1.5 min.
 //   node test/horizon_page.js            BASE=<dir> the same against another tree's sources (v11.233's fails it); HZ=0|1|2 one view
@@ -29,15 +31,15 @@ const HZ=process.env.HZ!==undefined&&process.env.HZ!==''?+process.env.HZ:-1; // 
       if(pl.yaw!==yaw){yaw=pl.yaw;await page.evaluate(yaw=>{player.yaw=player.byaw=yaw;faceQ(player);},pl.yaw);} // turned where it floats
       {for(let f=0;f<FRAMES;f++){ // a frame at a time: a page that draws many in one call runs out of memory
         const q=await page.evaluate(a=>{window.__hold=a.y;window.__step(a.gap);const above=wasAbove===true;
-          const A=window.__grab();waterDome.visible=false;renderFrame();const B=window.__grab();waterDome.visible=true;
+          const A=window.__grab(),sm=surface.material,st=sm.transparent;sm.transparent=false;renderFrame();const A1=window.__grab();waterDome.visible=false;renderFrame();const B=window.__grab();waterDome.visible=true;sm.transparent=st;
           const bg=scene.background;scene.background=new THREE.Color(1,0,0);renderFrame();const C=window.__grab();scene.background=bg;
           const {w,h}=A,j0=Math.floor(h/2)-a.rows,j1=Math.floor(h/2)+a.rows;let dark=0,bare=0,c0=w,c1=-1,maxD=0;
-          for(let j=j0;j<j1;j++)for(let i=0;i<w;i++){const k=(j*w+i)*4,la=(A.px[k]+A.px[k+1]+A.px[k+2])/3,lb=(B.px[k]+B.px[k+1]+B.px[k+2])/3,dd=lb-la;
+          for(let j=j0;j<j1;j++)for(let i=0;i<w;i++){const k=(j*w+i)*4,la=(A1.px[k]+A1.px[k+1]+A1.px[k+2])/3,lb=(B.px[k]+B.px[k+1]+B.px[k+2])/3,dd=lb-la;
             if(dd>a.dark){dark++;c0=Math.min(c0,i);c1=Math.max(c1,i);}maxD=Math.max(maxD,dd);if(Math.abs(C.px[k]-A.px[k])+Math.abs(C.px[k+1]-A.px[k+1])+Math.abs(C.px[k+2]-A.px[k+2])>a.bare)bare++;}
           return {eye:camera.position.y,above,dark,bare,maxD,span:dark?[c0/w,c1/w]:null};},{y,gap:GAP,rows:ROWS,dark:DARK,bare:BARE});
         const where=`${name}, the eye ${q.eye.toFixed(2)} m, frame ${f}`;
         if(!q.above){ok(false,where+': the camera is not in air');continue;}
-        ok(q.dark===0,`${where}: ${q.dark} pixels by the sea line darker with the water dome (by ${Math.round(q.maxD)} at most${q.span?', across '+(100*q.span[0]).toFixed(0)+'–'+(100*q.span[1]).toFixed(0)+'% of the width':''})`);
+        ok(q.dark===0,`${where}: ${q.dark} pixels by the sea line darker with the water dome, the surface opaque (by ${Math.round(q.maxD)} at most${q.span?', across '+(100*q.span[0]).toFixed(0)+'–'+(100*q.span[1]).toFixed(0)+'% of the width':''})`);
         ok(q.bare===0,`${where}: ${q.bare} pixels of the horizon pass's clear colour bare`);}}}
     ok(P.errs.length===0,'no page errors'+(P.errs.length?': '+P.errs.slice(0,3).join(' | '):''));
   }finally{await P.close();}

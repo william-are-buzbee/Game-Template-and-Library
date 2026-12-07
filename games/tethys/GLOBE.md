@@ -419,7 +419,7 @@ impostor (drawn from many sides into a texture at load, one card lit by its bake
 **The person (7 Dec 2026):** *"Please go right ahead with 1, then 2, then 3. Most likely 4 in agreement with your realism suggestion about not
 following the map for now."*
 1. **One light for every distance**: the horizon's land by the world's own lights and each point's cloud. Built v11.288 (§11.1).
-2. **The sea's seam**: the near water faded by distance into a far sea with the same glitter, roughness and cloud shadows. Next.
+2. **The sea's seam**: the near water faded by distance into a far sea with the same glitter, roughness and cloud shadows. Built v11.289 (§11.2).
 3. **Trees in the middle distance**: impostors (or a light copy) from 450 m to the far plane, the crowns in the shell's light beyond. Built v11.290 (§11.3).
 4. **The land's colour stays as it is for now**, not the map's green (the map's ramp is a map's convention by height, v11.287, not what covers the
    land). Seed 32's land on a 200 m grid: 46% under the wood's canopy, 3% turf, 32% hay (the lees, as Earth's are brown), 18% bare rock; the mean
@@ -438,6 +438,29 @@ following the map for now."*
   share of it above. To v11.287 the field was read below any point over the base.
 - Seen (the pictures in the chat, 7 Dec 2026): from 80 m over the stage up m168's flank, at noon, under a broken deck with the player under a cloud, and
   under a full moon — the line at the far plane gone in each.
+
+### 11.2 As built (v11.289): one sea
+
+- **The roughness** (scene.js `SEA_RGH`, `seaRough`, `ripVar`): every slope the surface stops drawing — a wave faded by the grid (`aSpace`) and
+  where its phase turns past `SLOPE_AA` a pixel, a ripple ring past `RIP_FAR`, a capillary past a pixel — leaves its mean square under the pixel,
+  `su2`: the waves' from their amplitude (κ 0.588, their sharpened shape's), the rings' measured from their own tiles at load (`RIP_VAR`, each
+  ~0.011–0.013, times the gust's square, `GU2` where the gust is under a pixel too), the capillaries' a²k²/2. The drawn surface and the roughness
+  add to the same sea (Bruneton et al. 2010).
+- **Where it goes**: the glint's lobe (Beckmann m² = 2/502 + `su2` as Blinn-Phong's shininess); its masking (`seaGk`: Smith's, height-correlated,
+  where the slopes are filtered — three's Blinn-Phong has N·L N·V, which darkens toward grazing, so the road toward a low sun went out as its slopes
+  went into the lobe); the mirrored ray, which climbs by the facets that face the eye (√(y² + π`su2`)), and the Fresnel's incidence (√(cos² +
+  π/4·`su2`)); and the sun's and the moon's discs and sharp glare, which leave the mirrored sky as the lobe takes them (exp(−1000·`su2`)).
+- **The seam**: over the last 0.6–0.97 of `FAR` (by distance, so round) the near surface goes opaque over the far sea's column (`seaCol`: the
+  deep water's light by the daylight, the milky sea's where it glows), the water under it the far sea's, and at the far plane it is the horizon's
+  sea pixel for pixel: the disc (horizon.js `HZ_SEA_MAT`) is the surface's rule by hand — three's Phong term for term, the waves and ripples
+  as roughness, the key the world's (§11.1) with each point's cloud, the foam by breaking (`seaBrk`), the milky sea by the gold at each point (to
+  v11.288 the camera's: world.js `milkyAt` goes). `HZ_SEA_K` and `HZ_SEA_U` go.
+- **The water dome** is unchanged — the water under the translucent surface; test/horizon_page.js compares with and without it with the surface
+  drawn opaque, since the rough Fresnel lets the surface by the line pass more of it (by up to 92 of 255 there, against 22).
+- Seen (the pictures in the chat, 7 Dec 2026), toward an 8° sun from 30 m: to v11.288 the far sea a pale mirror of the horizon's glow with a
+  needle of glint and a line at 1.6 km; now a rough blue to a crisp horizon, the road of glitter from the near sparkles to it, and the clouds'
+  shadows on it. At noon from 30 m and at 16 h from 80 m the same blue to the line, the clouds' shadows on it to the horizon; under the moon its road. From a swimmer's eye the sea by the line is
+  darker (the facets that face the eye mirror higher sky) and the pale band under the horizon is gone.
 
 ### 11.3 As built (v11.290): the trees to the roof
 
