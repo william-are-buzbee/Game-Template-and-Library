@@ -13,7 +13,7 @@ let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join(
 const P=[['for(const m of order)yield* hzMember(m);','yield* hzMember(order[0]);'],['const cells=[],i0=Math.max(0,Math.floor((m.x-m.t-x0)/C)),i1=Math.min(cx-1,Math.floor((m.x+m.t-x0)/C)),j0=Math.max(0,Math.floor((m.z-m.t-z0)/C)),j1=Math.min(cz-1,Math.floor((m.z+m.t-z0)/C));','const cells=[],i0=0,i1=cx-1,j0=0,j1=cz-1;'],['if(own!==m)continue;','if(!own)continue;']];
 let fails=0;const ok=(c,m)=>{console.log((c?'  ok   ':'  FAIL ')+m);if(!c)fails++;};
 function build(one){let src=js;if(one)for(const [a,b] of P){if(!src.includes(a))throw new Error('horizon.js not as expected: '+a.slice(0,50));src=src.replace(a,b);}
-  src+='\nglobal.__HZ'+(one?1:0)+'={run(x,z){const g=hzGen(x,z);let n=0;for(;;){const r=g.next();n++;if(r.done)break;}return {land:hzLand,steps:n};},watch:(x,y,z)=>{const H=hzSetup();H.built.clear();H.queue.length=0;for(const q of H.tops)q.queued=false;hzWatch(x,y,z);return H.queue.map(q=>q.id);},sight:(id,y)=>{const q=hzSetup().tops.find(t=>t.id===id);return q?hzSight(q,y):null;},ISLANDS,Q,lit:{HZ_LIT,hzLight,sun,hemi,LI,mat:HZ_TERRAIN_MAT,CLD_SH_GLSL},sea:{WAVES,WSH_MEAN,WAVE_SHOAL_MAX,WAVE_FADE_D,FOG_SR,FOG_SN,FAR,HZ_DIP,HZ_SEA0,HZ_IN,HZ_FAR,DOME_M,hzIn,hzSeaBuild,disc:()=>hzSea,dome:waterDome,sky,SKY_FS}};';
+  src+='\nglobal.__HZ'+(one?1:0)+'={run(x,z){const g=hzGen(x,z);let n=0;for(;;){const r=g.next();n++;if(r.done)break;}return {land:hzLand,steps:n};},watch:(x,y,z)=>{const H=hzSetup();H.built.clear();H.queue.length=0;for(const q of H.tops)q.queued=false;hzWatch(x,y,z);return H.queue.map(q=>q.id);},sight:(id,y)=>{const q=hzSetup().tops.find(t=>t.id===id);return q?hzSight(q,y):null;},ISLANDS,Q,lit:{HZ_LIT,hzLight,sun,hemi,LI,mat:HZ_TERRAIN_MAT,CLD_SH_GLSL,CLD_DIFF,CLD_SHADE},warp:{SEA_WARP,seaWarp,swGLSL,WAVES,WAVE_GLSL,WAVE_SLOPE_GLSL,WAVE_PAIR_GLSL,RIP_GLSL,CAU_GLSL},sea:{WAVES,WSH_MEAN,WAVE_SHOAL_MAX,WAVE_FADE_D,FOG_SR,FOG_SN,FAR,HZ_DIP,HZ_SEA0,HZ_IN,HZ_FAR,DOME_M,hzIn,hzSeaBuild,disc:()=>hzSea,dome:waterDome,sky,SKY_FS}};';
   const tmp=path.join(os.tmpdir(),'tethys_horizon'+(one?'_one':'')+'.js');fs.writeFileSync(tmp,'(function(){"use strict";\n'+src+'\n})();');require(tmp);return global['__HZ'+(one?1:0)];}
 process.env.PICK='1';require('./stub.js');
 const tris=land=>{const out=[];for(const m of land.children){const p=m.geometry.attributes.position.array,ix=m.geometry.index.array||m.geometry.index,o=m.position;const k=v=>(o.x+p[3*v]).toFixed(4)+','+p[3*v+1]+','+(o.z+p[3*v+2]).toFixed(4); // the world's position (v11.110: each mesh local to a lattice point by it)
@@ -73,7 +73,26 @@ const names=rn.land.children.map(m=>m.name);ok(names[0]==='m168'&&names.indexOf(
   const k=L.HZ_LIT.key.value,f=L.HZ_LIT.fs.value,g=L.HZ_LIT.fg.value,U=L.mat.uniforms;
   ok(near(k.x,1.44)&&near(k.y,1.28)&&near(k.z,1.12)&&near(f.x,0.165)&&near(f.y,0.22)&&near(f.z,0.275)&&near(g.x,0.11)&&near(g.y,0.0825)&&near(g.z,0.055)&&U.uHzKey===L.HZ_LIT.key&&U.uHzFS===L.HZ_LIT.fs&&U.uHzFG===L.HZ_LIT.fg,
     'the land past the far plane takes the world\'s key and fill (scene.js sun and hemi, their intensity over LI), the objects its material reads');
-  const fs=L.mat.fragmentShader;ok(fs.includes('max(dot(n,uFogS.xyz),0.0)')&&!fs.includes('uSkD.xyz*uSkA.w')&&fs.includes('mix(uHzFG,uHzFS,0.5+0.5*n.y)+uHzKey*sd')&&(N.Q.cldSh?fs.includes('sd*=cloudK('):!fs.includes('cloudK(')),
-    'along the luminary (uFogS: the sun or the moon), not the sun\'s colour by the daylight; each point\'s own cloud on the key'+(N.Q.cldSh?'':' (off on this tier, as on the world\'s land)'));
-  ok(L.CLD_SH_GLSL.includes('float cloudK(vec3 wp){if(uFogS.y<0.05)return 1.0;')&&L.CLD_SH_GLSL.includes('if(up<=0.0)return 1.0;'),'the clouds\' rule (clouds.js cloudK): the point\'s beam over the player\'s, 1 with the shadows off; over the deck\'s top no shadow');}
+  const fs=L.mat.fragmentShader;ok(fs.includes('max(dot(n,uFogS.xyz),0.0)')&&!fs.includes('uSkD.xyz*uSkA.w')&&fs.includes('mix(uHzFG,uHzFS,0.5+0.5*n.y)+uHzKey*sd')&&(N.Q.cldSh?fs.includes('sd*=cloudKs(')&&fs.includes(').x;'):!fs.includes('cloudKs(')),
+    'along the luminary (uFogS: the sun or the moon), not the sun\'s colour by the daylight; each point\'s own cloud on the key, as the land\'s diffuse light (cloudKs .x)'+(N.Q.cldSh?'':' (off on this tier, as on the world\'s land)'));
+  ok(L.CLD_SH_GLSL.includes('vec2 cloudKs(vec3 wp){if(uFogS.y<0.05)return vec2(1.0);')&&L.CLD_SH_GLSL.includes('if(up<=0.0)return 0.0;')&&L.CLD_SH_GLSL.includes('vec2(1.0-'+L.CLD_DIFF.toFixed(2)+'*c,1.0-'+L.CLD_SHADE.toFixed(2)+'*c)'),
+    'the clouds\' rule (clouds.js cloudKs): the point\'s light over the player\'s, 1 with the shadows off; over the deck\'s top no cloud; the diffuse light keeps what the cloud scatters through (CLD_DIFF), the beam and glints only what passes straight (CLD_SHADE)');
+  ok(L.CLD_DIFF>0.6&&L.CLD_DIFF<0.8&&L.CLD_DIFF<L.CLD_SHADE,'v11.292: a cumulus lets through about a quarter of the sun as scattered light (world.js CLD_DIFF), more than its direct beam');}
+// v11.292 (GLOBE §11.4 3): the wind sea short-crested — read at a warped point, the same on the CPU (world.js seaWarp: the physics) and in every shader's sum
+// (scene.js swGLSL); the slopes take the warp's Jacobian. The GLSL warp is run here as JavaScript and held to the CPU's, its Jacobian to the CPU's differences.
+{const X=N.warp,g=X.swGLSL('p',true);
+  const js=g.replace('vec2 pw=p;','const pw=[p[0],p[1]];').replace('vec4 pj=vec4(0.0);','const pj=[0,0,0,0];').replace(/float sa=/g,'let sa=')
+    .replace(/dot\(p,vec2\(([-\d.]+),([-\d.]+)\)\)/g,'(p[0]*$1+p[1]*$2)').replace(/pw\.x\+=/g,'pw[0]+=').replace(/pw\.y\+=/g,'pw[1]+=')
+    .replace(/pj\.xy\+=([^;]+)\*vec2\(([-\d.]+),([-\d.]+)\);/g,'pj[0]+=$1*$2;pj[1]+=$1*$3;').replace(/pj\.zw\+=([^;]+)\*vec2\(([-\d.]+),([-\d.]+)\);/g,'pj[2]+=$1*$2;pj[3]+=$1*$3;')
+    .replace(/\bsin\(/g,'Math.sin(').replace(/\bcos\(/g,'Math.cos(');
+  const F=new Function('p',js+'return [pw,pj];'),o=[0,0],o2=[0,0];let dp=0,dj=0,gm=0,g2=0,n=0;
+  for(let i=0;i<400;i++){const x=-20000+((i*7919)%400)*101.3,z=-15000+((i*104729)%400)*77.7,[pw,pj]=F([x,z]);X.seaWarp(x,z,o);dp=Math.max(dp,Math.abs(pw[0]-o[0]),Math.abs(pw[1]-o[1]));
+    const e=0.01,J=[0,0,0,0];X.seaWarp(x+e,z,o2);J[0]=(o2[0]-o[0])/e-1;J[2]=(o2[1]-o[1])/e;X.seaWarp(x,z+e,o2);J[1]=(o2[0]-o[0])/e;J[3]=(o2[1]-o[1])/e-1;
+    for(let k=0;k<4;k++){dj=Math.max(dj,Math.abs(J[k]-pj[k]));gm=Math.max(gm,Math.abs(pj[k]));g2+=pj[k]*pj[k];}n++;}
+  ok(dp<0.01&&dj<2e-3,'the wind sea\'s warped point: the shaders\' (swGLSL) is the physics\' (seaWarp) to '+dp.toExponential(1)+' m, its Jacobian to '+dj.toExponential(1));
+  const rms=Math.sqrt(g2/(n*2));ok(gm<0.3&&rms>0.08&&rms<0.2,'the warp bends a wave, never folds it: its slope '+rms.toFixed(3)+' rms ('+gm.toFixed(3)+' at most) — a heading and a length that wander by ~±8° and ±13%');
+  const wind=X.WAVES.filter(w=>w.L<20).length,cnt=(s,r)=>(s.match(r)||[]).length;
+  ok(cnt(X.WAVE_GLSL,/sin\(dot\(pw,/g)===wind&&cnt(X.WAVE_GLSL,/sin\(dot\(p,/g)===X.WAVES.length-wind+X.SEA_WARP.length&&cnt(X.WAVE_PAIR_GLSL,/sin\(dot\(pw,/g)===wind&&cnt(X.WAVE_SLOPE_GLSL,/dot\(pw,/g)===wind&&X.WAVE_SLOPE_GLSL.includes('*pj.xy+'),
+    'every sum reads the wind sea ('+wind+' waves) at the warped point and the swell at the point; the slope turns by the warp');
+  ok(X.RIP_GLSL.includes('swo=pw-ps;')&&X.CAU_GLSL.includes('swo=pw-ps;'),'the ripples and the caustics ride the warped wind sea, as the surface draws it');}
 console.log(fails?`horizon: ${fails} FAILED`:'horizon: ok');process.exit(fails?1:0);

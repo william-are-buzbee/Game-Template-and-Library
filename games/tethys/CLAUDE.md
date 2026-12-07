@@ -21,7 +21,8 @@ the deep is oxic with an oxygen minimum, and a basin anoxic only when the food r
 generator's output wherever its causes hold — since v11.280 ours and the giant are gone (the model's members stand where they were), and the
 vents, the seeps, the cone, the dikes and ours' tidal cylinder are gone until generators bring them back (`TETHYS.md`); the collapses are one since v11.283 (region.js `rgColl`). No place has a name; every species places itself by a tolerance envelope over the condition
 fields. Nothing glows, floats or moves without a physical reason; eyeshine is a reflection; bioluminescence only as events. Earth's laws and
-statistics, never its things. **The one exception (the person, 23 Nov 2026; LINEAGE §7c, a rough draft): the sparkle**, a parallel
+statistics, never its things. **And where a look can be had from the physics or by taste, the physics** (the person, 7 Dec 2026, of a calm sea's
+mirror: *"always physical option"*; GLOBE §11.4). **The one exception (the person, 23 Nov 2026; LINEAGE §7c, a rough draft): the sparkle**, a parallel
 ecosystem over the world, marked on everything that carries it, which may excuse physics and size where that makes it a better mechanic;
 everything without the mark stays under this rule.
 

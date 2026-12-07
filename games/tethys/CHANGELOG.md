@@ -14588,6 +14588,76 @@ world and the simulation the same to the bit.
 2. Toward a low sun: the road from the near sparkles to the sun at the horizon.
 3. The near water from the surface: darker than v11.289. Too dark?
 
+## v11.292 — the shade, the sun, the calm, the stripes (7 Dec 2026)
+
+GLOBE.md §11.4. The person on v11.291, with four pictures: is the horizon's single line believable; *"the sunsets felt a bit weak"*; the clouds'
+shade *"very much dark … at a far distance it can make the island look like a dalmatian"*; and, from height, stripes running to a point on the
+horizon. The crisp horizon is mostly physical (a breezy sea's far edge is a line). The other three were faults. The person: *"Yes go ahead with all
+four. And 4 is great for being physical. always physical option."* — recorded as standing beside the 3 Dec rule (CLAUDE.md, GLOBE §11.4).
+
+- **The shade lit by the cloud's own light** (world.js `CLD_DIFF`; clouds.js `cloudC`, `cloudKs` in place of `cloudK`; scene.js `LIGHT_CLD_LIT`,
+  `LIGHT_CLD_POST`; atmosphere.js the surface; horizon.js the far land and sea). A cloud took 0.85 of all the sun's light, so its shadow was lit by
+  the sky alone. A cumulus (τ ~25–30, g 0.85) sends ~a quarter of the sun on its top out of its base as scattered light; the beam is gone. Now the
+  direct light's diffuse part keeps 1 − 0.75·c and the beam and glints 1 − 0.85·c as before. On screen, the same ground from 80 m over the stage at
+  noon with and without the shade: 0.155 → 0.21 of the sunlit (the median); the far island 0.33 → 0.37.
+- **The sun's disc brighter than its glow** (atmosphere.js the dome; world.js `SUN_DISC`; scene.js `skyLite2`, `MIST_L`). The tone curve keeps hue
+  and has no way to white, so the disc came out the orange of its glow and darker than it. It now goes on after the curve: the beam's colour at the
+  display's white, whitened while the haze along the ray lets more than 0.3 through — white by day, pale ~4° up, the beam's deep orange in the last
+  degree. The glow round it takes the luminary's colour at the haze's luminance (`uMistL`): a golden aureole, where it was the haze's grey.
+- **A calm sea mirrors the sky** (scene.js `skyRefl`). The calm already smooths the sea (`SEA_CHOP`: mean square slope 0.0078 against the trades'
+  0.055; the Fresnel at the horizon 0.67 against 0.42 — I first told the person otherwise, a misread of the probe). The mirror showed the clear
+  sky's gradient (`skyLite2`) without the haze the dome shows along the same ray; `skyRefl` adds it, so a calm's mirror carries the horizon's haze
+  and the glow round a low sun. Near and far sea alike.
+- **The stripes from height** (world.js `SEA_WARP`, `seaWarp`, `waveH`; scene.js `swGLSL` in every wave sum, `seaRough`, `chopSlope`, the fog's
+  `fogWaveH2`, the ripples' and the caustics' carry, `cauFocus`). Each wave is one sine, its crests straight to the horizon; from height a crest
+  pointed at the eye is a line the light draws to 1.5 km, since `seaRough` keeps a component while its phase turns slowly a pixel and along a crest
+  it does not turn. Found from 28 m at 19 h looking north over the shallows: lines meeting at a point 41° right of the view, the 15 m wave's crests.
+  (A static warp of the ripples' 40 m tile was tried first, on the guess that the tile repeats; the stripes stayed, and it was taken out.) A wind sea
+  is short-crested — a directional spread of ~±30°, crests two or three wavelengths long — so the wind sea (the 15, 8.5 and 6 m) is read at a
+  warped point: four slow sines, 3 m, 127–193 m, slope 0.12 rms and 0.23 at most, so its crests wander ~±8° and break every 3–4 wavelengths. Static:
+  the crests run through it. The swell keeps its long crests. Every sum reads the same point, the slopes with the warp's Jacobian; the physics'
+  `waveH` too, so every floating thing rides the same sea.
+- **Tests.** test/horizon.js: `cloudKs` and `cloudC` in place of `cloudK` and its strings, `CLD_DIFF` between 0.6 and 0.8 and under `CLD_SHADE`;
+  the shaders' warp run as JavaScript and held to the physics' (to 3 mm at ±20 km, the Jacobian to 1e-4); every sum reading the wind sea at the
+  warped point and the swell at the point; the ripples and caustics riding it.
+- Seen (the pictures in the pull request's chat; main beside each). From 28 m at 19 h north over the shallows: main's lines to a point on the
+  horizon are curved, broken crests. From 60 m into a low sun: main's rows of glitter converging on the left are broken; a faint lattice of the
+  swell's rows is left (a swell's crests are long). From 3 m at 14 h, the sea as it was. A 15° sun: a white disc in a warm aureole (main: an orange
+  disc darker than a pale grey glow). At 1°: the orange half disc as before, the sky round it more salmon. From 80 m over the stage at noon: the
+  shadows lighter, the same shapes.
+
+**Cost** (test/perf.js against main, df92f21, `--only world,gpu,fill,frames`; fill again at the water places, and `waveH` and the creatures by hand).
+On the GPU: the dome's disc and glow (a few operations a pixel), the clouds' two shares (the same one noise a fragment), the mirror's haze (one
+`mistFar` a pixel of the sea), and the wind sea's warp — four sines more in every wave sum (the surface's vertices; its fragment's `seaRough`, with
+four cosines for the Jacobian; the fog's water line; the ripples' and the caustics' carry). On the CPU: four sines more in `waveH`, and one vec3
+uniform a lit material (`uMistL`).
+
+| measure | before | after | ratio |
+|---|---|---|---|
+| `waveH`, µs a call (Node, 200,000 points round the deep place, best of seven) | 0.854 | 0.951 | **×1.11** |
+| the creatures' work a frame at the forest, ms, best of three (main · main's simulation with the new arithmetic, the warp at 0 · this) | 1.39 | 1.11 · 1.54 | within the runs' ±30% |
+| uniforms a frame (test/gpu.js, all seven places) | 987–2,383 | 1,009–2,415 | ×1.01–1.02 |
+| every other GPU count | | | ×1.00 (canopy's bytes copied ×0.92) |
+| the GPU's time at forest (software WebGL, a proxy), ms | 2,363 | 2,231 | ×0.94 |
+| — at shore, two runs | 1,785 · 1,759 | 1,764 · 1,662 | ×0.99 · ×0.94 (the surface ×0.87) |
+| — at canopy | 1,273 | 1,234 | ×0.97 |
+| — over open sea from under it, six frames | 571 | 546 | ×0.96 (the surface ×0.96) |
+| the CPU's side of drawing (renderFrame, unsynced): forest, shore, canopy, ms | 8.9, 6.4, 5.1 | 5.4, 9.5, 5.7 | ×0.61, ×1.48, ×1.12 |
+| — open sea, four runs | 3.1, 3.9, 3.0, 3.6 | 4.9, 5.0, 3.6, 3.8 | ×1.58, ×1.28, ×1.20, ×1.06 |
+| the world's load; `sample()` in five windows | | | ×0.99; ×0.87–1.15, both ways (nothing in it changed: the world the same to the bit) |
+
+`waveH` is what every floating thing and the camera's side read: ×1.11 a call, ~0.1 µs; at the forest the creatures' frame is inside its own
+noise, and main's simulation with the new arithmetic was no slower. The simulation is not the same: everything that reads the water moves with the
+short-crested sea. The CPU's side of drawing over open water read higher in all four runs and lower at the forest: an unsynced wall clock under
+software WebGL; what this version adds to it a frame is 27 uniform uploads (exact, test/gpu.js), small next to those readings, so unconfirmed either way. The person's readout over open water is the measure. test/gpu.js --check passes. The pictures: forest 3% of pixels by up to 33 (the sky),
+shore 58% by up to 174 (the sea's crests moved; the light), canopy 73% by up to 129 (the shade lighter).
+
+**Unseen, ask in this order:**
+1. From a height over the sea in the evening, toward and across the sun: are the stripes to the horizon gone, and does the sea read as a sea?
+2. A sunset from the water: the disc white and then orange as it goes down, the glow round it golden. Stronger, or too much?
+3. Cloud shadows on an island from afar and from its slopes: still a dalmatian? Too light?
+4. A calm (`skip(120)`, the still) toward a low sun: the mirror.
+
 ## v11.293 — the land's plants: where they came from, and the forest's zones (7 Dec 2026)
 
 LAND.md. The person: the islands *"far closer in quality with the underwater environments"*, with *"the same complexity and diversity we ought to

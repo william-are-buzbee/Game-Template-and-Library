@@ -507,3 +507,55 @@ another white looking line as well."* Three faults of v11.289, each a line at th
   now leave with it (they were kept for every cell ever built).
 - Seen (the pictures in the chat, 7 Dec 2026): from 40 m over the wood up m168's flank, the crowns now go on from 450 m to ~1.3 km over a green fill and into
   the roof, where to v11.289 a smooth green roof began at 450 m; from 80 m over the stage the sparse coastal trees go on past 450 m.
+
+### 11.4 The person's four (7 Dec 2026): the horizon, the sunset, the shade, the stripes — v11.292
+
+The person on v11.291, with four pictures: the water line *"can look actually still quite like a single line. Is that believable?"*; *"the sunsets felt
+a bit weak"*; and the clouds' shade, *"very much dark … sometimes seems very real looking, other times (especially at a far distance) it can make the
+island look like a dalmatian."*
+
+**What was found.** The crisp horizon is mostly physical: a breezy sea's far edge is a line, its haze thin over a few kilometres of sea. The sunset
+did weaken, two ways: v11.289's far sea stopped mirroring the sky like glass (right for the trades' sea, ~10 m/s, mean square slope 0.055); and the
+sun's disc was drawn darker than its own glow, the tone curve keeping its hue with no way to white, an older fault. The shade was too dark: a cloud
+took 0.85 of all the sun's light, so a face in its shadow was lit by the sky alone, ~0.2–0.33 of full sun where a real cumulus shadow is ~0.3–0.5.
+And from height, stripes running to a point on the horizon (picture 3).
+
+**The person (7 Dec 2026):** *"Yes go ahead with all four. And 4 is great for being physical. always physical option."* Standing, beside the rule
+of 3 Dec (CLAUDE.md): where a look can be had from the physics or by taste, the physics.
+1. **The shade lit by the cloud's own light**: the light a cloud scatters down through itself on the shadow.
+2. **The sun's disc brighter than its glow.**
+3. **The stripes from height** gone.
+4. **A calm sea mirrors the sky**: as a calm does, not by a knob. (The calm already smooths the sea, `SEA_CHOP`: the far sea's mean square slope
+   0.0078 in a calm against 0.055 in the trades, its Fresnel at the horizon 0.67 against 0.42. I first told the person the calm stayed as rough as a
+   breezy sea: a misread of the probe, corrected in the chat.)
+
+### 11.4.1 As built (v11.292)
+
+- **The shade** (world.js `CLD_DIFF`; clouds.js `cloudC`, `cloudKs`; scene.js `LIGHT_CLD_LIT`, `LIGHT_CLD_POST`; atmosphere.js the surface;
+  horizon.js the far land and sea). A cumulus of optical depth ~25–30 and asymmetry 0.85 sends ~1/(1 + 0.75·(1 − g)·τ) ≈ a quarter of the sunlight
+  on its top out of its base, scattered; its direct beam is nothing. So the direct light takes two shares: the diffuse 1 − 0.75·c (`CLD_DIFF`), the
+  beam and the glints 1 − 0.85·c (`CLD_SHADE`, as before: the glitter, the caustics, the shafts and the sharp shadows are the beam's). Measured on the
+  same ground from 80 m over the stage at noon, with and without the shade: 0.155 → 0.21 of the sunlit ground on screen (the median, after the tone
+  curve); the far island from the stage 0.33 → 0.37. Simplified: the cloud's light still comes from the sun's direction (weighted by the face's
+  cosine, and three's shadow map still darkens it) where it comes from the whole base.
+- **The disc** (atmosphere.js the dome; world.js `SUN_DISC`; scene.js `skyLite2`). The disc is ~10⁵ times the sky's brightness at noon, past any
+  display, so it goes on after the tone curve, display-referred: the beam's colour (`SKYC`'s sunlight) at full brightness, whitened while the haze
+  along the ray lets more than `SUN_DISC.clear` (0.3) of it through — white by day, still white-yellow ~4° up, the beam's own deep orange in the last
+  degrees, where it is a disc one can look at. The sea's mirror takes the same white. The glow round it (the haze's forward scatter, `MIST_L` beside
+  `MIST_C`) takes the luminary's colour at the haze's luminance: a golden aureole round a low sun, where it was the haze's grey.
+- **The calm's mirror** (scene.js `skyRefl`). The reflection mirrored the clear sky's gradient (`skyLite2`) and not the haze the dome shows along
+  the same ray, so a calm's mirror lacked the horizon's haze and the glow round a low sun. `skyRefl` adds the haze along the reflected ray as the dome
+  does: the near and far sea (`HZ_SEA_MAT`) alike.
+- **The stripes** (world.js `SEA_WARP`, `seaWarp`; scene.js `swGLSL`, every wave sum). Each wave is one sine, so its crests run straight to the
+  horizon, and from height a crest that points at the eye is a line the light draws to 1.5 km (`seaRough` keeps a component in the light while its
+  phase turns slowly a pixel, and along a crest it does not turn). The stripes were the 15 m wave's crests, found from 28 m at 19 h by their angle
+  (41° off the view: the wave's crests are `WIND_A`+0.36−π/2); a warp of the ripples' 40 m tile, tried first, left them as they were and was taken
+  out. A wind sea has a directional spread of ~±30° and crests two or three wavelengths long; a swell's are long and stay so. So the wind sea
+  (L < 20 m: the 15, 8.5 and 6 m) is read at a warped point, p + W(p): four slow sines (3 m, 127–193 m), the warp's slope 0.12 rms and 0.23 at most,
+  so a wave's heading and length wander by ~±8° and ±13% and its phase along a crest turns by π every 3–4 wavelengths. Static: the crests run through
+  it, forming and breaking. The physics (`waveH`), the surface's mesh, its slopes (with the warp's Jacobian), the fog's water line, the caustics' and
+  the ripples' carry all read the same point; test/horizon.js runs the shaders' warp as JavaScript and holds it to the physics' to 3 mm.
+- Seen (the pictures in the chat; main beside these). From 28 m at 19 h looking north over the shallows: main's lines converging on a point at the
+  right of the horizon are curved, broken crests. From 60 m into a low sun: main's rows of glitter converging on the left are broken; a faint lattice
+  of the swell's rows remains (a swell's crests are long). From 3 m at 14 h the sea is as it was. A 15° sun: a white disc in a golden aureole (main:
+  an orange disc darker than its pale grey glow); 4° up, a pale disc; at the horizon the deep orange it was.
