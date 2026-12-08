@@ -442,6 +442,7 @@ function rgRecord(m,K,M){const ns=1000+37*Number(m.id.slice(1)),rng=mulberry(WB.
   const arms=()=>{const a=K.fracA+0.3*(rng()-0.5)*2;return [a,(a+Math.PI+0.3*(rng()-0.5)*2)%TAU];};
   if(m.state==='high'||m.state==='shield'||m.state==='rim'){const sb=m.off>0&&m.lastB>0?m.lastB:0,sh=Math.round(sb>0?Math.min(m.shore,m.rtop+(m.zv-sb)/RG_SA):m.shore),act=m.state==='shield',yg=act||m.age<1,q=act?0:clamp(m.age/1.3,0.3,1.5),L={r:sh,h:Math.round(m.zv), /* v11.131: a satellite on land (its base above the sea, sb) a cone on its pedestal — its land from its summit (h, as every island's) down to its base (b), h0 its base */cliff:act?15:yg?20:30,gully:{n:Math.round(clamp(sh/600,8,act?14:36)),lee:act?0.15:0.25}};
     if(sb>0)L.b=Math.round(sb);if(yg){L.cald={r:clamp(0.07*sh,150,1800),d:clamp(0.05*m.zv,20,150),w:clamp(0.004*sh,25,80)};L.flows={n:Math.round(clamp(sh/250,20,90)),h:act?10:5,hw:0.45};R.rifts=arms();R.riftR=[L.cald.r,L.cald.r+500,sh+(act?5000:800),sh+(act?2500:300)];}
+    {const A=act?AGE.act:AGE.post,b=Math.log10(Math.max(m.age-m.Ts,0.01)*1e6);L.ag=yg?[A.b[0],A.b[1],A.fl[0],A.fl[1],A.cd[0],A.cd[1],A.rf[0],A.rf[1],A.off,A.coast]:[b,b,b,b,b,b,b,b,0,0];} // v11.294: the land's ages (world.js AGE; islandH): the state's row, or the shield's end on an old one
     if(act){R.h0=Math.round(sb);R.prof=[[sh,sh+200,25],[sh+200,sh+900,150]];R.terr={r0:sh+200,r1:sh+900,n:0,step:0,tw:null,tl:null,bk:null};R.flank={r:sh+900,w:300,s0:0.27,s1:0.21,a:800,b:4000};}
     else{const w=v=>Math.round(v*q),c=Math.round(Math.min(sh,Math.max(0.5*sh,sh+1380-w(2800))));L.r=c;R.h0=Math.round(sb);R.prof=[[c,c+w(300),8],[c+w(300),c+w(1000),52],[c+w(1800),c+w(2300),94],[c+w(2300),c+w(2800),40]];R.terr={r0:c+w(1000),r1:c+w(1800),n:sb>0?0:8,step:12,tw:null,tl:null,bk:null}; /* no wave-cut terraces where it never met the sea */let D0=R.h0;for(const s of R.prof)if(s[1]<=R.terr.r0)D0-=s[2];const tb=rgBench(m,R.terr,D0);if(tb){R.terr.tw=tb.tw;R.terr.tl=tb.tl;R.terr.bk=tb.bk;} /* v11.281: cut from its own history (rgBench) */R.flank={r:c+w(2800),w:250,s0:0.21,s1:0.21,a:600,b:2600};}
     if(RG_ISL.on&&!act)rgInsular(R,L.r); /* v11.141: the insular slope, before the flank — none on an active shield: its benches and drowned reefs come with its sinking (the Big Island's flanks plunge) */
@@ -552,7 +553,7 @@ function rgBite(R,m){const K=RG_BITE,h=mulberry(WB.hashString('bite:'+m.id)),r0=
 // away (newest first, `keep` at most); every one's debris on the floor (R.cfan, rgFan) — its volume the scar's at the island's size then, bulked
 // by `bulk`, run out L[0]·(V/10 km³)^0.4 m (L[1]–L[2]), spreading by `sp` to its end, its hummocks hk of its thickness (fading over hkT Myr under
 // the ooze) and nb blocks br m in radius, bh m tall
-const RG_CL=19,RG_COLL={on:true,Hc:2500,rate:3,post:0.8,keep:3,ref:2.5,but:0.8,jit:0.4,w:[0.25,0.45],u0:[0.15,0.4],d:[0.35,0.55],dt:[0.3,60,300],g:0.25,lh:0.6,ww:[0.9,2.2,2.5],e:0.08,min:60,sh:40,
+const RG_CL=20,RG_COLL={on:true,Hc:2500,rate:3,post:0.8,keep:3,ref:2.5,but:0.8,jit:0.4,w:[0.25,0.45],u0:[0.15,0.4],d:[0.35,0.55],dt:[0.3,60,300],g:0.25,lh:0.6,ww:[0.9,2.2,2.5],e:0.08,min:60,sh:40,
   fan:{bulk:1.2,L:[20000,8000,80000],sp:2.5,p:0.7,back:0.12,hk:0.45,hkT:4,f:1/2500,nb:[2,5],br:[1200,3000],bh:[80,300],
     gd:[5,30],gt:[1,0.5],rub:[0.3,0.8],top:-250,ts:100,bur:[60,200]}};
 // a fan's shape's integral over its length and width (rgFan's (1 − t)^p, its spread and its cross-section), its thickness at the toe its volume over this, L and w
@@ -563,7 +564,8 @@ function rgClD(u,u0,D0,Dt,Lr,u1){return u<Lr?D0+(Dt-D0)*(u-u0)/(Lr-u0):Dt*smooth
 // there), 5 g (its widening a metre on), 6 D0, 7 Dt, 8 Lr, 9 u1, 10 ww (its walls' width a metre of depth), 11–12 its floor's fresh rock and rubble under
 // the deep sea (bare for a Myr and more), 13 E (its walls' wander), 14–15 its noise's offsets, 16–17 its fresh rock and rubble on land (soil in 0.15
 // Myr; the lava that refilled it fresh a while longer), 18 the deepest its shore has stood since, in today's depths (the sea's curve less the island's
-// sinking, as rgBench's): above that and sh m under it the surf, the reef and the sand have had the scar's floor, so it is the land's (v11.283)
+// sinking, as rgBench's): above that and sh m under it the surf, the reef and the sand have had the scar's floor, so it is the land's (v11.283), 19 its
+// age, log10 years (v11.294: the scar's ground for world.js's age field)
 function rgColl(R,m,K,M){const C=RG_COLL,L=R.land;if(!C.on||!L||L.b||R.sat||!R.arm||!(m.H>C.Hc))return;
   const h=mulberry(WB.hashString('coll:'+m.id)),Ts=m.Ts,tA=m.age-Ts*Math.pow(C.Hc/m.H,3),tB=Math.max(0,m.age-Ts-C.post);if(!(tA>tB))return;
   const Ht=t=>m.H*Math.cbrt(clamp((m.age-t)/Ts,0,1)),hx=Ht(tB)-C.Hc;let n=0;{const e=Math.exp(-C.rate*hx/1000*(tA-tB));let p=h();while(p>e){n++;p*=h();}}if(!n)return; // the count at the most height it reached, each kept by its height then (thinned)
@@ -580,7 +582,7 @@ function rgColl(R,m,K,M){const C=RG_COLL,L=R.land;if(!C.on||!L||L.b||R.sat||!R.a
     const W=u=>{const t=u-u0;return t<Lh?Wh*Math.sqrt(Math.max(0,t)/Lh):Wh*(1+g*(t-Lh));},hw=Math.atan2(Wh,Lr);
     const cut=sc.some(q=>{let d=E.a-q.a;d-=TAU*Math.round(d/TAU);return Math.abs(d)<0.6*(hw+q.hw);});
     const keep=!cut&&sc.length<C.keep&&D0r-ref>=C.min;let lo=0;if(keep){const B=m.bh;for(let t=0.001;t<=E.t;t+=0.002){let d=rgSea(t);if(B){const u=Math.min(t/RG_DT,B.length-1.001),i=u|0;d-=B[i]+(B[i+1]-B[i])*(u-i)-B[0];}lo=Math.min(lo,d);}}
-    if(keep)sc.push({a:E.a,hw,v:[ca,sa,u0,Lh,Wh,g,D0r-ref,Dtr-ref,Lr,u1,ww,clamp(1-0.25*Math.max(0,E.t-0.4),0,1),clamp(1-0.3*Math.max(0,E.t-0.5),0,1),C.e*Wh,E.o1,E.o2,Math.max(ref>0?0.5*clamp(1-E.t/0.6,0,1):0,clamp(1-E.t/0.15,0,1)),clamp(1-E.t/0.15,0,1),lo]});
+    if(keep)sc.push({a:E.a,hw,v:[ca,sa,u0,Lh,Wh,g,D0r-ref,Dtr-ref,Lr,u1,ww,clamp(1-0.25*Math.max(0,E.t-0.4),0,1),clamp(1-0.3*Math.max(0,E.t-0.5),0,1),C.e*Wh,E.o1,E.o2,Math.max(ref>0?0.5*clamp(1-E.t/0.6,0,1):0,clamp(1-E.t/0.15,0,1)),clamp(1-E.t/0.15,0,1),lo,Math.log10(Math.max(E.t,1e-4)*1e6)]});
     // its fan: the scar's volume at the island's size then (fo: the island's peak over today's), in the world by the frame's scale at the toe
     const D0o=D0r*fo,Dto=clamp(C.dt[0]*D0o,C.dt[1],C.dt[2]);let V=0;for(let u=u0;u<u1;u+=100){const D=rgClD(u,u0,D0o,Dto,Lr,u1);if(D>0)V+=100*D*2*Math.max(0,W(u)-0.5*ww*D);}
     rgAt(R,u1,E.a,P);rgAt(R,u1-1500,E.a,Q);const su=Math.hypot(P.x-Q.x,P.z-Q.z)/1500,dx=(P.x-Q.x)/(su*1500),dz=(P.z-Q.z)/(su*1500);rgAt(R,u1,E.a+0.01,Q);const sv=Math.hypot(P.x-Q.x,P.z-Q.z)/(u1*0.01);

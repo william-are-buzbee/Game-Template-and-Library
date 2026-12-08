@@ -81,18 +81,30 @@ function terrainColor(x,z,h,f,sl,tc,n,wo){ // wo (v11.180): the wood's shell for
     const ht=f[FI.heat];if(ht>0.2){const v=fbm(x*0.03+50,z*0.03+50,3);if(v>0.55){const q=Math.min(1,(v-0.55)*5)*smooth(0.2,0.7,ht);r=lerp(r,0.62,q);g=lerp(g,0.5,q);bl=lerp(bl,0.16,q);}} // sulfur round the fissure
     const mc=meadowCover(x,z,h,sl,f);if(mc>0){const pg=pigment(h,'green'),q=mc*MEADOW_K;r=lerp(r,pg[0]*MEADOW_C*k,q);g=lerp(g,pg[1]*MEADOW_C*k,q);bl=lerp(bl,pg[2]*MEADOW_C*k,q);} // the seagrass beds (v11.156, meadowCover below)
     // the shore (v11, PLANET Geology): the sand is olivine — basalt sheds green sand (Papakolea's is the proof) — from a little below
-    // the waterline, dark and wet at it; above the tide the dry strand, then bare basalt: dark grey, and where it has weathered in a
-    // 28% atmosphere the iron in it has rusted (a lit red-brown that comes and goes with the noise). The rock's olive film and spray
+    // the waterline, dark and wet at it; above the tide the dry strand, then bare basalt: dark grey, and where it has weathered
+    // the iron in it has rusted (a lit red-brown that comes and goes with the noise). The rock's olive film and spray
     // bleach come from the band (scene.js), not from here
     if(h>-4){const sand=[0.58,0.62,0.40],wet=[0.40,0.44,0.30],dry=[0.50,0.50,0.34],land=[0.27,0.26,0.25],rust=[0.44,0.28,0.18];
       const ks=smooth(-4,-1.5,h);r=lerp(r,sand[0]*k,ks);g=lerp(g,sand[1]*k,ks);bl=lerp(bl,sand[2]*k,ks);
       const kw=smooth(-1.6,-0.6,h)*smooth(1.2,0.3,h);r=lerp(r,wet[0]*k,kw);g=lerp(g,wet[1]*k,kw);bl=lerp(bl,wet[2]*k,kw);
       const kd=smooth(1.5,4,h);r=lerp(r,dry[0]*k,kd);g=lerp(g,dry[1]*k,kd);bl=lerp(bl,dry[2]*k,kd);
-      const kl=smooth(6,18,h)*(0.4+0.6*m),kr=smooth(0.55,0.8,fbm(x*0.05+21,z*0.05+8,2))*0.7;r=lerp(r,lerp(land[0],rust[0],kr)*k,kl);g=lerp(g,lerp(land[1],rust[1],kr)*k,kl);bl=lerp(bl,lerp(land[2],rust[2],kr)*k,kl);
+      // v11.294 (LAND.md "The ground's age"; world.js AGE_C): the rock by what has grown on it — fresh lava black to the shore and no soil on young ground, the crusts' brown, grey or olive by the rain,
+      // the weathered basalt and its rust as before, red clay where the soil is old and leached — the development woodAt reads (the age alone below
+      // the spray's reach, where it reads none). The wood's call comes first for it; it writes only the shell (wo) and _wd
+      const wl=h>WOOD.spray[0],wc=wl?woodAt(x,z,h,sl,f,wo,n*4):0,dv=wl?_wd.dev:f[FI.age],A=AGE_C,qf=smooth(A.fresh[0],A.fresh[1],dv),qc=A.crustK*smooth(A.crust[0],A.crust[1],dv)*smooth(A.crust[3],A.crust[2],dv),qo=smooth(A.old[0],A.old[1],dv);
+      const kl=Math.max(smooth(6,18,h)*(0.4+0.6*m),smooth(A.soil[0],A.soil[1],dv)*smooth(1.5,4,h)),kr=smooth(0.55,0.8,fbm(x*0.05+21,z*0.05+8,2))*0.7;
+      let lr=lerp(land[0],rust[0],kr),lg=lerp(land[1],rust[1],kr),lb=lerp(land[2],rust[2],kr);
+      if(qc>0){const rn=wl?_wd.r:0,c1=smooth(A.crustR[0],A.crustR[1],rn),c2=smooth(A.crustR[1],A.crustR[2],rn),cr=lerp(lerp(A.patina[0],A.lichen[0],c1),A.moss[0],c2),cg=lerp(lerp(A.patina[1],A.lichen[1],c1),A.moss[1],c2),cb=lerp(lerp(A.patina[2],A.lichen[2],c1),A.moss[2],c2);
+        lr=lerp(lr,cr,qc);lg=lerp(lg,cg,qc);lb=lerp(lb,cb,qc);}
+      if(qo>0){lr=lerp(lr,A.clay[0],qo);lg=lerp(lg,A.clay[1],qo);lb=lerp(lb,A.clay[2],qo);}
+      if(qf>0){lr=lerp(lr,A.lava[0],qf);lg=lerp(lg,A.lava[1],qf);lb=lerp(lb,A.lava[2],qf);}
+      r=lerp(r,lr*k,kl);g=lerp(g,lg*k,kl);bl=lerp(bl,lb*k,kl);
       // the wood (v11.180, world.js woodAt): under a canopy the floor is its litter; on open ground the rain's turf — the tussock and the scrub as the eye
-      // sums them past their draw distance, green where it rains and hay where it does not — as the seagrass beds are painted under theirs (v11.156)
-      if(h>WOOD.spray[0]){const C=WOOD_C,wc=woodAt(x,z,h,sl,f,wo,n*4),gk=_wd.site*(1-wc)*C.grassK,gt=smooth(0.38,0.6,_wd.r),fk=wc*C.floorK;
+      // sums them past their draw distance, green where it rains and hay where it does not — as the seagrass beds are painted under theirs (v11.156);
+      // v11.294 the turf as far as the ground's development has brought it (_wd.site), and a bog's mats over it
+      if(wl){const C=WOOD_C,gk=_wd.site*(1-wc)*C.grassK,gt=smooth(0.38,0.6,_wd.r),fk=wc*C.floorK,bq=_wd.bog*A.bogK*(1-wc);
         if(gk>0){const gr=lerp(C.hay[0],C.grass[0],gt),gg=lerp(C.hay[1],C.grass[1],gt),gb=lerp(C.hay[2],C.grass[2],gt);r=lerp(r,gr*k,gk);g=lerp(g,gg*k,gk);bl=lerp(bl,gb*k,gk);}
+        if(bq>0){r=lerp(r,A.bog[0]*k,bq);g=lerp(g,A.bog[1]*k,bq);bl=lerp(bl,A.bog[2]*k,bq);}
         if(fk>0){r=lerp(r,C.floor[0]*k,fk);g=lerp(g,C.floor[1]*k,fk);bl=lerp(bl,C.floor[2]*k,fk);}}
       else if(wo){wo[n*4]=0;wo[n*4+1]=0;wo[n*4+2]=1;wo[n*4+3]=0;}}
     else if(wo){wo[n*4]=0;wo[n*4+1]=0;wo[n*4+2]=1;wo[n*4+3]=0;}

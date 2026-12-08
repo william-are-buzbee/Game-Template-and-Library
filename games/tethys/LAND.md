@@ -157,7 +157,7 @@ The sea's eight (FLORA) are the physics of standing still in water; these are th
 | old flat summits | leached, waterlogged | bogs: cushions, dwarfs, mats |
 
 The fields that place them, by what exists: rain (woodAt's index), height (temperature, 6.5 °C a km), cloud immersion (the band above), the ground's
-age (`young` for decades to centuries; the surface's age in kyr to Myr is **not yet a field**), the ground's kind (basalt, cinder, carbonate, valley
+age (`age`, v11.294: log₁₀ years, a decade to Myr; `young` the last flows' ribbons), the ground's kind (basalt, cinder, carbonate, valley
 fill: not a field), spray, shelter (`rel`, `shel`), drainage, and the island's age (nothing reads it yet: analysis_flora_diversity §3 found the same
 gap under the water).
 
@@ -175,6 +175,44 @@ match it. Three mechanisms over the wet forest's leaf (test/leaf.js), each Earth
 
 The knobs and numbers are in DESIGN "The wood" (`WOOD_Z`).
 
+## The ground's age (v11.294)
+
+The second step: a field for **how long the ground's surface has stood** since it was made or bared — a lava flow, a slide's scar, a valley's
+wall — and the age sequence read from it. `age` (`FI.age`, the tenth field) is log₁₀ of the years, from the records:
+
+| ground | its age | Earth's |
+|---|---|---|
+| an active shield's flanks (state `shield`) | a mosaic of flows: the comb of slots round the summit warped, each flow 0.3–1.7 slots wide with lobed margins and cut along its length into pieces, each piece's age its own draw — 200 yr – 2.5 kyr in the rift sectors, ×4 off them, ×3 from the summit to the coast (`AGE.act`, world.js `flowAge`) | 90% of Kīlauea's surface is younger than 1.1 kyr, of Mauna Loa's than 4 kyr (Holcomb 1987; Lockwood & Lipman 1987) |
+| its last flows (`young`'s ribbons) · the caldera's floor and its overflows to 4 walls' widths past the rim · the rift arms | 2–200 yr · 3–30 yr · 10–300 yr | Kīlauea's floor refilled every few decades |
+| a post-shield (under 1 Myr, its shield done; `AGE.post`) | flanks 10–160 kyr, its last flows 300 yr – 10 kyr | Mauna Kea's last 4.5 kyr ago, Hualālai's 1801 |
+| an old shield's planezes | its shield's end (age − Ts) | Kaua'i's Alaka'i: ~4 Myr |
+| an old shield's valleys | 1–30 kyr by the cut's depth (10–250 m): walls renewed by slips, floors by floods | |
+| a slide's scar | the collapse's age | |
+| without a land: reef, flank, open water | the record's age · the crust's (nothing reads it) | |
+
+Seen (m168, the tallest active shield; test/age.js): 12% of its land under 100 yr, 5% 100 yr – 1 kyr, 61% 1–10 kyr, 23% 10–100 kyr — near
+Hawai'i Island's split by its geologic map (under 1 kyr ~20–25%, 1–10 kyr ~40%, 10–100 kyr ~25%), with more of the middle. The old shields (m122,
+m109): three quarters of the land planezes at the shield's end, the valleys younger.
+
+**Development** is not a field: woodAt reads it from the age, the rain and the slope. Soil forms faster where it rains: a closed forest stands
+on a 300-year flow under 4 m of rain and a 3,000-year flow is still sparse at 0.5 m (Hawai'i: Atkinson 1970; Kitayama, Mueller-Dombois & Vitousek
+1995); a dry forest still stands on flows of a few thousand years (Kona's, on Hualālai), so the lee's has most of its cover by ~10 kyr. And a slope's own slips keep its soil young: the age a face can hold falls from 3 Myr on the flat to 3 kyr at 45° (`AGE_D.slip`). So development =
+log₁₀ of the age the slope lets stand + the rain's term (−1.3 dry … +1.0 at 4 m; `AGE_D.rain` over woodAt's rain index):
+
+| development | stands | on screen (v11.294) |
+|---|---|---|
+| under 1.6 | fresh lava: nothing | black rock, greying to 2.8 (`AGE_C.fresh`); no soil's tan under 1.8–3 (`AGE_C.soil`) |
+| 1.4–3.6 | crusts: a grey patina where it is dry, whitish lichen-like mats, olive moss where it rains; ferns in the cracks | the rock greys and greens, most at 2.2–2.8 (`AGE_C.crust`, by the rain over `crustR`) |
+| 2.2–3.2 | brakes and turf | the open ground's turf comes in (`AGE_D.turf`) |
+| 2.6–3.6 | pioneers to a closed forest | the wood's cover (`AGE_D.wood`) |
+| 3–4.6 | the forest grows to its height: a few kyr where it rains, tens in the dry (its biomass peaks at 20–150 kyr: Vitousek 2004) | the canopy from 0.35 of its height to all of it (`AGE_D.hUp`) |
+| over 6 | leached: phosphorus gone into red clay; the forest stunted, small hard leaves; on flat wet ground bogs | red clay where it is bare (6–7, `AGE_C.old`); the canopy to 0.55 of its height (6.3–7.5, `AGE_D.old`); bogs' bronze mats, open (6.6–7.2, flat under 0.15, rain index over 0.7–0.85: `AGE_D.bog`) |
+
+So an active shield is forest on its wet flank with black ribbons through it (the last flows) and its lee mostly lava under crusts and turf
+(Kona's, Ka'ū's); an old island is stunted on its planezes and tall in its valleys and on its slopes, with bogs on its flat wet summits (Kaua'i's).
+The species these stand for (the crusts, the brakes, the pioneers, the bogs' cushions) come with their lines; until then the ground's colour and
+the wood carry them, as the zones' colours do.
+
 ## Holdovers this finds
 
 - **TAXA stages 5–6** (the land line invented on the island): replaced by this doc. TAXA's descent of the sea is untouched.
@@ -189,7 +227,7 @@ The knobs and numbers are in DESIGN "The wood" (`WOOD_Z`).
 ## Build order (Claude's, 7 Dec 2026)
 
 1. **The zones' colours** (v11.293): the roof, the trees.
-2. **The ground's age**: a surface-age field from the region model and the flows, and the age sequence on it (crusts, brakes, pioneers; the old
+2. **The ground's age** (v11.294): a surface-age field from the region model and the flows, and the age sequence on it (crusts, brakes, pioneers; the old
    summits' bogs).
 3. **The wet forest's strata**: trunked fronds, rosette trees, climbers, coats, the fixers' emergents in the gulches.
 4. **The dry lee**: its forest and its cover.

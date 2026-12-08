@@ -14716,3 +14716,75 @@ a few multiplies a vertex; the fill proxy's ±5% is its own noise (the forest's 
 1. From the air over a big island (m168, the tallest): the cloud forest's band darker, grey-green over the inversion. Readable? Too faint?
 2. The trees in the cloud forest and over the inversion: do they still read as varied?
 3. LAND.md's lines and their Open list: the names, the platewood's rebuild as the dust-seed tree, the tidewood's as a drift line.
+
+## v11.294 — the ground's age (7 Dec 2026)
+
+LAND.md "The ground's age", step 2 of its build order (Claude's, 7 Dec 2026): a field for how long the ground's surface has stood, and Earth's age
+sequence on it — the crusts, the brakes, the pioneers, the tall forest on middle-aged ground, the stunted forest and the bogs on the oldest. To v11.293
+the only age the land had was `young`, the last flows' ribbons over decades to centuries; an island's ground was otherwise the same at 1 kyr and 4 Myr.
+
+- **The field** (world.js `FI.age`, the tenth: `NF` 10; `AGE`, `flowAge`; region.js rgRecord's `L.ag`). log₁₀ of the years since the surface was made or
+  bared. A record's land carries ten numbers for it from its state: an active shield's (`AGE.act`) flanks 200 yr – 2.5 kyr by flow, ×4 off the rift
+  sectors, ×3 from the summit to the coast; its last flows 2–200 yr; its caldera 3–30 yr; its rift arms 10–300 yr — Kīlauea and Mauna Loa (90% of their
+  surfaces under 1.1 and 4 kyr: Holcomb 1987; Lockwood & Lipman 1987). A post-shield's (`AGE.post`) flanks 10–160 kyr, its last flows 300 yr – 10 kyr. An
+  old island's everything its shield's end (age − Ts). islandH lays it where it builds the flanks: a mosaic of flows (`flowAge`: the slots' comb warped
+  by a kilometre's noise and cut along its length into pieces, each piece's age its own draw, blended over a quarter of a slot or a piece; each seam
+  between flows at its own place in its slot and wandering ±40 m across the slope, so the flows run 0.3–1.7 slots wide with lobed margins — built as
+  one age a slot it drew a sunburst from the summit, and with every seam mid-slot and straight, even spokes, which v11.151 had struck once), then
+  only ever younger: the last flows, the caldera's floor and its overflows to four walls' widths past the rim (`cdW`), the rift arms, the valleys by their cut (`vlyD` 10 → 250 m: 30 → 1 kyr; walls by slips, floors by floods) and each slide's scar
+  by its slide (`RG_CL` 20: the scar's age in slot 19). A platform's ground is `sea` 7.5. The field is continuous, as the near's grid reading needs.
+- **Development** (world.js `AGE_D`, `woodAt`'s `_wd.dev`): soil forms faster where it rains (a closed forest on a 300-year flow under 4 m of rain, a
+  3,000-year flow still sparse at 0.5 m: Atkinson 1970; Kitayama et al. 1995), and a slope's own slips keep it young. So development = the age the slope
+  lets stand (`slip`: 3 Myr flat → 3 kyr at 45°) + the rain's term (`rain` −1.3 → +1 over the rain index 0.15 → 0.9: the lee's dry forest most of
+  its cover by ~10 kyr, as Kona's stands on Hualālai's few-kyr flows; from 0.25 the lee's coast kept a seventh of it on 5 kyr ground, and the stage's
+  shore lost its skyline's trees). It drives the open ground's turf (`turf` 2.2 → 3.2), the wood's cover (`wood` 2.6 → 3.6), the canopy's height (0.35 of it on young ground to all of it over `hUp` 3 → 4.6; 0.55 of it over `old` 6.3 → 7.5, the leached
+  planezes), the bogs (`bog` 6.6 → 7.2 where flat and wet: open, the cover × 0.3) and the hairs on young ground (`WOOD_Z.hairY`, by development since; by
+  `young` to v11.293). woodAt reads the rain index everywhere above the spray now (to v11.293 only where the site took a tree).
+- **The ground's colour** (chunks.js `terrainColor`; world.js `AGE_C`): fresh lava black-blue (`lava`) under development 1.6, greying to 2.8; crusts over
+  1.4 → 3.6 — a grey patina where it is dry, whitish lichen-like mats in the middle, olive moss where it rains (`crustR`); the soil's tan not before 1.8 → 3;
+  red `clay` over 6 → 7 where it is bare; a bog's bronze mat. The turf and the forest floor come over it by the wood as before.
+- **far.js** (`woodImpGen`): its first test bounds the cover at slope 0 over a bog's cut (a bog is flat: its cut is the cover's only rise with slope), then
+  takes the slope at the grid's nearest vertex as a cell does (its own one-sided difference to v11.293), then the exact cover. test/woodfar.js: its size
+  check takes a floor of 0.005 m beside 2%, for the trees at the cover's foot (c 0.03–0.05) where the grid's age and the point's differ by under 0.01.
+- **Fixed on the way:** a carcass fall's ground (creatures_ai.js `FALL_FT`) was read through a nine-wide array, so with the tenth field its colour
+  would have read no age; it is `NF` wide now, as every other field array in src/ was.
+- **Tests.** test/age.js (new, in --test, 4 s): the tallest active shield against Hawai'i Island's split; an old island's planezes at its shield's end and
+  its valley floors younger by half a log on the mean; no step along 24 lines every 2 m (under 0.1, and the largest a ramp); fresh rock bare and darker
+  than any forest floor; the wet windward 1–10 kyr ground a closed forest; the old planezes' canopy under 0.85 of the valleys'; bogs only where old, flat
+  and wet; far.js's bound.
+- Measured (woodAt over each island's land): m168, the tallest active shield — 1% of its land under 10 yr, 11% 10–100 yr, 5% to 1 kyr, 61% 1–10 kyr,
+  23% 10–100 kyr (Hawai'i Island's split by its geologic map: under 1 kyr ~20–25%, 1–10 kyr ~40%, 10–100 kyr ~25%); its cover 0.510 → 0.549, its mean
+  canopy 9.2 → 9.1 m. The old islands m122 and m109: 86% and 97% of their land on their shield's end; canopy 11.4 → 8.8 m and 5.2 → 3.8 m (the leached
+  planezes stunted, the valleys as tall), cover 0.63 → 0.60 and 0.33 → 0.31 (the bogs). The height and the nine fields before the age the same to the
+  bit at 1.3M points over every island and the world; only `age` is new.
+- Seen (beside v11.293, noon): m168's windward flank from 950 m — its last flow, a tan-and-rust ridge through the forest before, is a black ribbon now,
+  the older ground beside it turf and wood; its summit from 2,900 m — dark flows of uneven width with lobed margins over grey-tan crusts, the
+  caldera's rim dark with its overflows (first a sunburst, then even spokes: both mended before this was written); its lee from 2,500 m and 10 km,
+  little (the haze), the summit's flows faint streaks; the stage's shore (test/fill.js's) — the hills over the bay, m168's dry lee coast on 5–15 kyr
+  ground, carry fewer and smaller trees on their skyline (the young dry ground's open dry forest, its height by development); m122's bog from the air,
+  under its cloud: nothing to see.
+
+Cost (`node test/perf.js`, against v11.293 at 31c0ac2). **sample() at ours ×1.14–1.20** (four runs): the new field's mosaic, laid for every flank
+sample of every active or post-shield (two fbm, two or three pieces, a few hashes; `flowAge` and `flowPiece` ~4% of the window's time, islandH's own
+lines a few percent slower beside them). Where the cost lands, nothing moved past the noise: a cell ×0.99–1.05, the load ×0.97, the frame ×1.03.
+
+| measure | before | after | ratio |
+|---|---|---|---|
+| the world's load, s | 0.81 | 0.79 | ×0.97 |
+| `sample()`, µs: world · w70 · ours · plat · east | 0.654 · 0.839 · 1.156 · 1.006 · 0.955 | 0.647 · 0.865 · 1.386 · 1.014 · 0.961 | ×0.99 · ×1.03 · **×1.20** · ×1.01 · ×1.01 |
+| every kind's build, ms (first · again) | 84.8 · 6.3 | 84.1 · 6.2 | ×0.99 · ×0.98 |
+| a cell, ms: forest · atoll · platform · sea · wood | 48.1 · 29.9 · 24.3 · 10.2 · 8.2 | 50.6 · 30.8 · 24.3 · 10.1 · 8.6 | ×1.05 · ×1.03 · ×1.00 · ×0.99 · ×1.05 |
+| the creatures' work a frame (Chromium), ms | 1.170 | 1.206 | ×1.03 |
+| GPU counts, seven places | | | ×0.98–1.00 (fewer instances on young ground); 0 compiles at first sight |
+| GPU time, software proxy: forest · shore · canopy | 2,045 · 2,022 · 1,335 | 2,090 · 1,581 · 1,214 | ×1.02 · ×0.78 · ×0.91 |
+
+The CPU's side of drawing (renderFrame on the wall clock) read ×0.73–1.25 at the forest, ×0.80–1.66 at the shore and ×0.65–1.30 under it over four runs,
+both ways, with the forest's and the canopy's pictures the same pixel for pixel and fewer draws: noise, nothing in the draw path changed. The bodies and
+the simulation the same to the bit.
+
+**Unseen, ask in this order:**
+1. m168 from the air, windward (`tp(-8995,6204,200)`): the last flows black through the forest — too stark, or right for lava a few decades old?
+2. m168's summit (`tp(-17000,-16500,80)`): the flows dark over grey crusts — do they still read as spokes from where you stand?
+3. Walking on a fresh flow and on crusted ground: black lava, then a grey patina, lichen-pale or mossy by the rain. Readable as rock growing a skin?
+4. The old islands from the air (m122's valleys, m109): the planezes' stunted canopy beside tall valleys; m122's bogs (its summit is mostly in cloud).
+5. m168's lee coast (the stage's shore): fewer trees on young dry ground. Too bare?

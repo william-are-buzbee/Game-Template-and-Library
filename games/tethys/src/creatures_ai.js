@@ -443,7 +443,7 @@ function fallShow(F,ch){if(F.mesh)return;const st=fallState(F,nowD());if(st.gone
   ch.group.add(grp);F.mesh=grp;F.ch=ch;F.shownT=nowD();}
 // the enriched patch: one mesh draped on the ground (an ellipse 1.8 × 1.1 of the body's length), its colour the floor's own (terrainColor)
 // darkened toward the rotting fat's by the stage, fading out to the floor at its edge — a stain in the mud, not a mat laid on it
-const FALL_FT=new Float32Array(9),FALL_TC=new Float32Array(3);
+const FALL_FT=new Float32Array(NF),FALL_TC=new Float32Array(3);
 function fallPatch(F,k,at,ox,oz){const n=9,R=F.size*0.9,pos=[],col=[],idx=[];
   for(let b=0;b<=n;b++)for(let a=0;a<=n;a++){const u=(a/n-0.5)*2*R,v=(b/n-0.5)*2*R*0.6,[x,z]=at(u,v),s=sample(x,z,FALL_FT),e=u*u/(R*R)+v*v/(R*R*0.36),w=k*clamp(1-e,0,1)*(0.75+0.25*fbm(x*0.3,z*0.3,2));
     terrainColor(x,z,s.h,FALL_FT,0,FALL_TC,0);pos.push(x-ox,groundAt(x,z)+0.12,z-oz);col.push(lerp(FALL_TC[0],FALL_RICH[0],w),lerp(FALL_TC[1],FALL_RICH[1],w),lerp(FALL_TC[2],FALL_RICH[2],w));}
