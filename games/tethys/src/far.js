@@ -326,10 +326,13 @@ function* woodImpGen(L,si,sp,i,j,x0,z0,d){const f=sp.f,rng=mulberry((((i*7385609
     const x=x0+rng()*CELL,z=z0+rng()*CELL,u=rng();
     const s=sample(x,z,IMP_F),h=s.h;if(h<f.minH)continue;
     if(u>=woodAt(x,z,h,0,IMP_F,IMP_W,0)/(1-AGE_D.bogK*_wd.bog))continue; // v11.294: a bound first — the cover on the flat less a bog's cut is the most it can be at any slope (the slope only lowers it: WOOD.slope, and AGE_D.slip through the development)
-    const gx=x0+clamp(Math.round((x-x0)/STEP),1,CH_RES-1)*STEP,gz=z0+clamp(Math.round((z-z0)/STEP),1,CH_RES-1)*STEP,sl=Math.hypot((sampleH(gx+STEP,gz)-sampleH(gx-STEP,gz))/(2*STEP),(sampleH(gx,gz+STEP)-sampleH(gx,gz-STEP))/(2*STEP));if(sl>ms)continue; // v11.294: the near's slope (chunks.js ch.slope: the nearest grid point's central difference), to the bit — the development reads it (AGE_D.slip); to v11.293 a forward difference at the tree
+    const gi=clamp(Math.round((x-x0)/STEP),1,CH_RES-1),gj=clamp(Math.round((z-z0)/STEP),1,CH_RES-1),xc=(i*CH_RES+gi)*STEP-HALF,zc=(j*CH_RES+gj)*STEP-HALF,xm=(i*CH_RES+gi-1)*STEP-HALF,xp=(i*CH_RES+gi+1)*STEP-HALF,zm=(j*CH_RES+gj-1)*STEP-HALF,zp=(j*CH_RES+gj+1)*STEP-HALF,hxm=sampleH(xm,zc),hxp=sampleH(xp,zc),hzm=sampleH(xc,zm),hzp=sampleH(xc,zp),sl=Math.hypot((hxp-hxm)/(2*STEP),(hzp-hzm)/(2*STEP));if(sl>ms)continue; // v11.294: the near's slope (chunks.js ch.slope: the nearest grid point's central difference) — the development reads it (AGE_D.slip); to v11.293 a forward difference at the tree. v11.295: the grid point where sampleRow takes it ((i·CH_RES + k)·STEP − HALF), its neighbours kept for the ground below
     if(u>=woodAt(x,z,h,sl,IMP_F,IMP_W,0))continue; // then the near's own, at its slope: its cover, its canopy's height, its crown
     const W=woodPick(f,i,j,n,_wd.c),sc=W.s*IMP_W[1]/Math.max(IMP_W[0],0.05)/WOOD.H; // the variant's height is the shader's (aVar)
-    d.position.set(x,h,z);d.rotation.set(0,W.yaw,0,'XYZ');d.scale.set(sc,sc,sc);d.updateMatrix();
+    const fx=clamp((x-x0)/STEP,0,CH_RES-0.001),fz=clamp((z-z0)/STEP,0,CH_RES-0.001),ix=Math.floor(fx),iz=Math.floor(fz),tx=fx-ix,tz=fz-iz,ux=gi===ix?1:-1,uz=gj===iz?1:-1, // the nearest grid point (gi, gj) is a corner of the tree's square, so its neighbours along each side (the slope's) are two more
+      hg=sampleH(xc,zc),hox=ux>0?hxp:hxm,hoz=uz>0?hzp:hzm,hd=sampleH(ux>0?xp:xm,uz>0?zp:zm),ha=ux>0?(uz>0?hg:hoz):(uz>0?hox:hd),hb=ux>0?(uz>0?hox:hd):(uz>0?hg:hoz),hc=ux>0?(uz>0?hoz:hg):(uz>0?hd:hox),hh=ux>0?(uz>0?hd:hox):(uz>0?hoz:hg),
+      hy=ha+(hb-ha)*tx+(hc-ha)*tz+(ha-hb-hc+hh)*tx*tz; // v11.295: the tree stands on the near's ground (chunks.js ch.h: its square's corners, as sampleRow takes them), not the ground at its point — on a young flow's rubble, billows and fronts the two differ by a metre
+    d.position.set(x,hy,z);d.rotation.set(0,W.yaw,0,'XYZ');d.scale.set(sc,sc,sc);d.updateMatrix();
     let tc=W.c;const q=tintBy(h,IMP_F,false);if(q)tc=[lerp(tc[0],q[0],q[3]),lerp(tc[1],q[1],q[3]),lerp(tc[2],q[2],q[3])]; // the place's stain, as poolAdd puts it
     L.push({si:si,m:d.matrix.clone(),col:[tc[0]*W.j[0],tc[1]*W.j[1],tc[2]*W.j[2]],v:W.v});}
 }

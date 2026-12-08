@@ -190,7 +190,8 @@ wall — and the age sequence read from it. `age` (`FI.age`, the tenth field) is
 | a slide's scar | the collapse's age | |
 | without a land: reef, flank, open water | the record's age · the crust's (nothing reads it) | |
 
-Seen (m168, the tallest active shield; test/age.js): 12% of its land under 100 yr, 5% 100 yr – 1 kyr, 61% 1–10 kyr, 23% 10–100 kyr — near
+Seen (m168, the tallest active shield; test/age.js): 12% of its land under 100 yr, 5% 100 yr – 1 kyr, 61% 1–10 kyr, 23% 10–100 kyr (v11.295: 11%,
+6%, 62%, 21%) — near
 Hawai'i Island's split by its geologic map (under 1 kyr ~20–25%, 1–10 kyr ~40%, 10–100 kyr ~25%), with more of the middle. The old shields (m122,
 m109): three quarters of the land planezes at the shield's end, the valleys younger.
 
@@ -213,6 +214,33 @@ So an active shield is forest on its wet flank with black ribbons through it (th
 The species these stand for (the crusts, the brakes, the pioneers, the bogs' cushions) come with their lines; until then the ground's colour and
 the wood carry them, as the zones' colours do.
 
+## Up close: margins, relief and bare rock (v11.295)
+
+The person, 8 Dec 2026, of v11.294 from the ground: *"it looks fine from afar but up close it just feels like a brown color palette swap … it doesn't
+read like anything other than the ground made dark."* Asked what would make it read, Claude's answer: colour is the least of what makes a young
+flow a flow — on Earth it is bare while the ground round it is green, its margin is a line, and it stands on what it buried. The person: *"Go right
+ahead and bundle both changes into the same step … Relief sounds great."* So:
+
+- **Bare.** The turf's species (the tussock, the scrub: flora.js `turf`) come in with the turf's development (`AGE_D.turf`, 2.2–3.2), read at the
+  nearest vertex as the ground's colour reads it: none on fresh lava, where to v11.294 they stood at 1,500 tries a cell as on any ground.
+- **Margins metres wide.** Every margin, seam and toe of the flows blends over `AGE.ew` 3 m either side (in the record's own metres), or 0.6 of
+  the thickness that steps there where that is wider — to v11.294 a quarter of a slot (130 m and more) and the radial pieces' ends over kilometres.
+  They wander by `lobe` 40 m at four octaves (250 m to 31 m: lobes and toes); the rift arms' young ground and the caldera's overflows are sharp-edged
+  and lobed the same way, each flow piece in them its own age. The seams' older strips are kipuka of their own widths (up to `em` 30 m either side,
+  half the seams none). Where the warps crowd a margin it is narrower; the cell's grid (4.5 m) is the sharpest anything draws.
+- **Relief.** A flow stands on the ground it buried by its own thickness (`AGE.rl.t`, 2–7 m: Hawai'i's pāhoehoe sheets 1–5 m once inflated, its
+  'a'ā 2–10 m), falling log-linearly with its age to none at 8 kyr — so at a margin the younger stands over the older by its thickness times their
+  ages' difference over the window (the ground of 8 kyr and older is the reference: the old shield's integrated surface, its own flows' margins
+  mantled by ash, soil and the flows that lapped them — an estimate). The last flows are tongues 3.5–8.5 m thick on a shield still building
+  (`AGE.lft` of `L.flows.h`), to v11.294 a 10 m dome over half a slot. The surface by its kind: 'a'ā (each flow's draw, more of it downslope, as a
+  pāhoehoe flow turns 'a'ā as it cools and speeds) is clinker rubble the cell's grid draws as broken facets (0.9 m) with levees along its sides
+  (1.5 m); pāhoehoe low billows (0.6 m at ~14 m). None on a caldera's floor, in a valley, in a scar or within 12 m of the shore. A young front is its
+  own black rock, not a cliff's grey.
+
+Seen (test/age.js): no relief on the old shields; on m168 the flows under 30 yr stand 4.2 m over the ground they buried on the mean; at 73% of the
+margins where the age changes by more than 1.2 logs in 2 m the younger side stands over a metre above the older. From 1,200 m up the island
+looks as it did; from the ground a young flow is a black front over the forest's edge with the bare field on top.
+
 ## Holdovers this finds
 
 - **TAXA stages 5–6** (the land line invented on the island): replaced by this doc. TAXA's descent of the sea is untouched.
@@ -227,7 +255,7 @@ the wood carry them, as the zones' colours do.
 ## Build order (Claude's, 7 Dec 2026)
 
 1. **The zones' colours** (v11.293): the roof, the trees.
-2. **The ground's age** (v11.294): a surface-age field from the region model and the flows, and the age sequence on it (crusts, brakes, pioneers; the old
+2. **The ground's age** (v11.294; v11.295 up close: sharp margins, relief, bare rock): a surface-age field from the region model and the flows, and the age sequence on it (crusts, brakes, pioneers; the old
    summits' bogs).
 3. **The wet forest's strata**: trunked fronds, rosette trees, climbers, coats, the fixers' emergents in the gulches.
 4. **The dry lee**: its forest and its cover.

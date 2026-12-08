@@ -354,7 +354,7 @@ diversity, believability, review) · `CHANGELOG.md` history · `HANDOFF.md` now 
   (`wo`) and the vertex shader raises it (`woodK`: to `WOOD_FILL.h` of the canopy over `WOOD_FILL.r`, the rest over `WOOD_RISE`). A new terrain mesh passes
   `terrainColor` a `wo` array and sets `aWood`, or it has no forest; the trees' far copies sink into it over `WOOD_RISE` (scene.js `WOOD_LOD.far`), so a change to
   one moves the other (v11.290). A wood tree's size, turn, variant and tint are its try's hash (chunks.js `woodPick`), never the cell's stream: far.js walks the
-  same stream for its copies, and a draw added to the wood's placement moves every copy off its tree (test/woodfar.js). Collision and every height the game reads are the ground's, never the shell's; the depth pass leaves the shell down.
+  same stream for its copies, and a draw added to the wood's placement moves every copy off its tree (test/woodfar.js). Both read a tree's cover and canopy at its own point (sample()), and the far copy stands on the near's grid (far.js, the bilinear of its four corners, as `ch.h`): since v11.295 a flow's margin is metres wide, and a tree read at its grid point stood on another flow than its copy. Collision and every height the game reads are the ground's, never the shell's; the depth pass leaves the shell down.
 - **A record may be an oval** (region.js `RG_OVAL`: `rot`, `sc`, `asq`): its radii (`rimR`, `land.r`, `reach`, its bound table `hi`, `quiet`) are in
   its own frame, never closer than the world distance over `sc` — compare through `rgLoc`/`rgAt`/
   `rgAlong` or over `sc`, never against a world distance directly.

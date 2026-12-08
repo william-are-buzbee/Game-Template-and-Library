@@ -14792,3 +14792,81 @@ the simulation the same to the bit.
 3. Walking on a fresh flow and on crusted ground: black lava, then a grey patina, lichen-pale or mossy by the rain. Readable as rock growing a skin?
 4. The old islands from the air (m122's valleys, m109): the planezes' stunted canopy beside tall valleys; m122's bogs (its summit is mostly in cloud).
 5. m168's lee coast (the stage's shore): fewer trees on young dry ground. Too bare?
+
+## v11.295 — young lava up close: bare, sharp, standing (8 Dec 2026)
+
+The person, 8 Dec 2026, of v11.294 from the ground: *"it looks fine from afar but up close it just feels like a brown color palette swap … it doesn't
+read like anything other than the ground made dark."* Claude's answer: not believable yet, and colour is the least of it. On Earth a young flow is bare
+while the ground round it is green, its margin is a line, and it stands on what it buried; v11.294 gave it only the colour, blended over a hundred
+metres and more, flat, with tussock growing on it. The person: *"Go right ahead and bundle both changes into the same step … Relief sounds great."*
+LAND.md "Up close: margins, relief and bare rock".
+
+- **Bare** (chunks.js `placeFloraType`, `ch.dv`, `TC_DV`; flora.js `turf`). The species marked `turf` (the tussock, the scrub) are placed as far as the
+  development has brought the turf (`AGE_D.turf` 2.2 → 3.2), read at the try's nearest vertex: buildTerrain keeps each vertex's development
+  (terrainColor's, `TC_DV`) for the cell. To v11.294 they stood on fresh lava at 1,500 tries a cell as on any ground.
+- **Margins metres wide** (world.js `flowAge`, `flowSeam`, `flowPiece`, `flowKip`). Every margin, seam and toe a ramp `AGE.ew` 3 m either side in the
+  record's own metres (a cell's grid step), or `fr` 0.6 of the thickness that steps there where that is wider; to v11.294 a quarter of a slot (`blend`,
+  never under `bm` 40 m: 130 m and more) and the radial pieces' ends over kilometres. The margins wander by `lobe` 40 m over `lo` 4 octaves (~250 m down
+  to ~31 m: lobes and toes). The rift arms' young ground, the caldera's overflows and the last flows' sides and toes are sharp and lobed the same way. A
+  seam's older strip is a kipuka of its own width (`em` 30 m at most either side, half the seams none; to v11.294 every seam a sixth of a slot).
+  `blend` and `bm` are gone. Where the warps crowd a margin it comes out narrower; the grid's 4.5 m is the sharpest anything draws.
+- **Relief** (world.js `AGE.rl`, islandH; region.js `rgBound`). A young flow stands on the ground it buried: its thickness its own draw in `t` 2–7 m
+  (Hawai'i's pāhoehoe 1–5 m inflated, its 'a'ā 2–10 m), all of it at age `y` 0.5 and none at 3.9 (8 kyr), log-linearly — at a margin the younger stands
+  over the older by its thickness times their ages' difference over the window. The ground of 8 kyr and older is the reference (the old shield's
+  surface, its flows' margins mantled: an estimate). Its surface by its kind's draw, 'a'ā more of it downslope (`aaU` 0.35): 'a'ā a clinker rubble
+  `aa` 0.9 m at ~1/`aF` 4 m with levees `lev` 1.5 m 1–14 m in from its sides; pāhoehoe billows `pa` 0.6 m at ~1/`pF` 14 m. None on a caldera's floor, in
+  a valley's cut or a slide's scar, nor within `cst` 12 m of the shore. The last flows are tongues `lft` 0.35–0.85 of `L.flows.h` thick (3.5–8.5 m on a
+  shield still building), on the relief of what they buried; to v11.294 a 10 m dome across half a slot. rgBound widens a record's bound by the most
+  the relief adds (10 m: t, lev, aa and pa at their most).
+- **A young front is black** (chunks.js `terrainColor`): the rock slope's grey is × (1 − fresh), so a front is its own lava, not a cliff's grey.
+- **The wood on it** (chunks.js `placeFloraType` `f.wood`, `WOOD_F`; far.js `woodImpGen`). With margins metres wide a tree's ground could differ
+  from its grid point's by a whole flow, and its near and far copies came apart (1.22 m in height at worst). The near now reads the fields and the
+  ground at the tree (sample() at its point, as the far always did) and the far copy stands on the near's ground, the bilinear of the grid's four
+  corners as ch.h takes them. test/woodfar.js holds the size to 0.01% and the ground to 1 cm now (2% and 0.5 m to v11.294); the worst of 4,689 trees in 25 cells 0.000% and 0.000 m.
+- **What moved** (90,000 points, 6,000 in each land record's disc to 1.4 times its land's radius and 60,000 over the world, against main): the
+  height only on the three active shields, at 7–10% of their discs' points (the relief, and the last flows' new shape; at most 11.4 m), and at all but
+  7 of them where the ground is younger than 3.9 before or after; the two old islands, the atolls, the banks, the drowned and the sea floor the same to
+  the bit, their fields too. On the active shields `age` moved at 8–13% of the points (the margins), `young` at 0.4–1.1% (the last flows' tongues),
+  `sub` and `turb` at 2 each (their heights). The age's split on m168: 11% of its land under 100 yr, 6% to 1 kyr, 62% to 10 kyr, 21% to 100 kyr
+  (v11.294: 12, 5, 61, 23).
+- **Tests.** test/age.js: section 3 (no step) is now sharp margins and a ramp — along its 24 lines the worst step over 0.5 and every step under an
+  eighth of the worst a ramp's; section 6 (new): no relief on the old shield; with the rubble, levees and last flows flattened out, m168's flows under
+  30 yr stand over 3 m over what they buried (4.2) and its ground over 8 kyr under 0.5 m (0.00); on six circles every 2 m, of the margins where the age
+  changes by more than 1.2 logs (201) over half have the younger side over a metre higher (73%); the tussock and the scrub carry `turf`. Still 4 s.
+- **Seen** (beside v11.294 built from main, noon, the same camera; scratchpad shots, not committed): from 1,200 m over m168 the island as it was,
+  the flows' margins crisper. From 15 m over the forest at (−24879, −28552) looking east-northeast: v11.294 drew the flow as a dark band level with the
+  forest floor, a pale smear at its edge, trees and tussock across it; now the forest ends at a black front a few metres high, faceted like a cliff
+  but black, with the bare field on top, no tussock on it, and the pale crusts only on its older edge. From 1 m, the front runs across the view
+  behind the trees. A dark ridge under the spawn's cliff is the cliff's shadow, not lava (looked twice).
+
+Cost (`node test/perf.js` against v11.294 at 3ab3a10, the world bench three times, the cells twice, test/fill.js three times; the far copies by a
+scratch bench, impostorsGen over the 49 cells round test/places.js `wood`, the least of five rounds). **Worse by more than 10%: `sample()` on the
+land-heavy window ×1.12–1.25** (islandH's relief on an active shield's young ground: two noises more and the margins' lobes at four octaves on every
+flank sample), **a wood cell ×1.10–1.11** (+0.8 ms: each wood try now takes sample() at its point, as the far always did) **and the far wood's copies
+×1.28–1.32** (+0.9 ms a cell, in a region's generator: two more height reads a tree for the near's ground, and the dearer sample(); first built with
+four, ×1.45–1.61, until the slope's two neighbours on the tree's square were reused). Where it lands, nothing else moved past the noise: the load
+×0.98–1.03, the other cells ×0.99–1.01.
+
+| measure | before | after | ratio |
+|---|---|---|---|
+| the world's load, s | 0.74 | 0.72 | ×0.98 (×0.99, ×1.03) |
+| `sample()`, µs: world · w70 · ours · plat · east | 0.626 · 0.814 · 1.234 · 0.944 · 0.882 | 0.643 · 0.854 · 1.540 · 0.936 · 0.884 | ×1.03 · ×1.05 · **×1.25** · ×0.99 · ×1.00 (ours ×1.13, ×1.12) |
+| every kind's build, ms (first · again) | 73.7 · 5.6 | 74.3 · 5.7 | ×1.01 · ×1.02 |
+| a cell, ms: forest · atoll · platform · sea · wood | 44.3 · 28.7 · 22.5 · 9.6 · 8.0 | 44.8 · 29.1 · 22.4 · 9.7 · 8.8 | ×1.01 · ×1.01 · ×0.99 · ×1.01 · **×1.10** (×1.11) |
+| the far wood's copies, 49 cells, ms | 141 · 144 | 186 · 185 | **×1.28–1.32** |
+| the creatures' work a frame (Chromium), ms (mean · median) | 0.972 · 0.860 | 1.040 · 0.865 | ×1.07 · ×1.01 (×1.09 · ×1.04) |
+| GPU counts, seven places | | | ×0.96–1.00 (fewer instances on young ground); 0 compiles at first sight |
+| GPU time, software proxy: forest · shore · canopy | 2,005 · 1,434 · 1,113 | 1,959 · 1,447 · 1,236 | ×0.98 · ×1.01 · ×1.11 (three runs: ×0.98–1.00, ×0.88–1.01, ×0.94–1.11) |
+
+The creatures' frame compares two simulations, not one: the world's land moved, so the world holds 1,332 creatures for 1,331 and the wood's cells 25
+bodies for 26; part of its mean may be sample()'s, which the creatures read for their floor. The CPU's side of drawing (renderFrame on the wall clock)
+read ×1.16–1.41 at the forest, ×0.67–1.77 at the shore and ×0.74–1.29 under it; the same sources against themselves read ×0.85–1.48 (an A/A run):
+noise, nothing in the draw path changed. The pictures differ at all three places (the land in view at the shore and under it, the creatures' other simulation at all three).
+
+**Unseen, ask in this order:**
+1. A young flow's front from the ground: `tp(-24874,-28555,15)`, `hover()`, look east-northeast. A black wall a few metres high over the forest's edge,
+   the bare field on top — does it read as lava now, or still as dark ground?
+2. Walking on it: 'a'ā rubble (broken facets at the grid's 4.5 m) and levees, pāhoehoe's low billows. Rubble, or lumpy ground?
+3. The windward's last flows (`tp(-8995,6204,200)`): tongues 3.5–8.5 m thick through the forest, sharp-sided. Too tall, too steep?
+4. Fresh lava with no tussock or scrub on it: too bare beside the old ground, or right?
+5. From high up (`tp(-37755,-14113,1000)`, the view you liked): it should look as it did. Anything worse?
