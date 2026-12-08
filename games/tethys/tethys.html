@@ -226,7 +226,7 @@ body.creator #title{opacity:0!important}
 <div id="fade" class="layer"></div>
 <canvas id="spark" class="layer"></canvas>
 <div id="stats"></div>
-<script>window.TETHYS_BUILD={v:"v11.295",wh:"ac38fa29df2c1ffd"};</script>
+<script>window.TETHYS_BUILD={v:"v11.296",wh:"2f5d860545d21a95"};</script>
 <script>
 // loader.js — the page's loader, in tethys.html only, outside the game's bundle and before it: three.js and the world cache fetched side by side, then the
 // game. Since v11.215 (three.js-ready) three.js is loaded as a module — every release after r160 is only that — with import(); its exports are copied onto
@@ -1794,11 +1794,11 @@ const AGE_D={slip:[6.5,3.5],slipS:[0.05,1],rain:[-1.3,1],rainR:[0.15,0.9],turf:[
 // (old); a bog's bronze mats (bog, bogK). Calibrated on Hawai'i's flows: under 4 m of rain ~10 yr mostly black, ~50 crusts and ferns, ~150 an open
 // forest, ~400 a closed one; at 0.5 m ~750 yr still barren.
 const AGE_C={lava:[0.085,0.085,0.095],fresh:[2.8,1.6],soil:[3,1.8],patina:[0.32,0.27,0.22],lichen:[0.50,0.51,0.47],moss:[0.27,0.30,0.16],crust:[1.4,2.2,2.8,3.6],crustR:[0.3,0.55,0.85],crustK:0.65,clay:[0.44,0.23,0.14],old:[6,7],bog:[0.37,0.31,0.16],bogK:0.85};
-const _wd={site:0,r:0,dev:0,bog:0,c:new Float64Array(3)}; // woodAt's by-products: the site's share without the rain (the open ground's turf, chunks.js terrainColor), the rain index, the development and the bog (v11.294, AGE_D), the crown's colour (v11.293, WOOD_Z: the trees')
+const _wd={site:0,r:0,dev:0,bog:0,cl:0,hi:0,c:new Float64Array(3)}; // woodAt's by-products: the site's share without the rain (the open ground's turf, chunks.js terrainColor), the rain index, the development and the bog (v11.294, AGE_D), the cloud band's share and the share over the inversion (v11.296: WOOD_Z's bands, for every land point the ground cover reads, chunks.js landW), the crown's colour (v11.293, WOOD_Z: the trees')
 function woodAt(x,z,h,sl,f,o,k){
-  let c=0,r=0,g=0.5,n=0.5,ww=0,dv=f[FI.age];_wd.site=0;_wd.r=0;_wd.dev=dv;_wd.bog=0;
+  let c=0,r=0,g=0.5,n=0.5,ww=0,dv=f[FI.age];_wd.site=0;_wd.r=0;_wd.dev=dv;_wd.bog=0;_wd.cl=0;_wd.hi=0;
   if(h>WOOD.spray[0]){ww=smooth(0.2,0.8,clamp((f[FI.expo]-0.25)/0.75,0,1)); // the windward face: sample()'s expo on land is 0.25 + 0.75 × the record's aspect to the wind
-    const inv=CLOUD_H+CLOUD_T,D=AGE_D;
+    const inv=CLOUD_H+CLOUD_T,D=AGE_D,Z=WOOD_Z;_wd.cl=ww*smooth(CLOUD_H-Z.cloud[0],CLOUD_H+Z.cloud[0],h)*(1-smooth(inv-Z.cloud[1],inv+Z.cloud[2],h));_wd.hi=smooth(inv+Z.hair[0],inv+Z.hair[1],h); // v11.296: the zones' bands wherever there is land, not only under a crown
     r=WOOD.base+WOOD.oro*ww*smooth(0,WOOD.lift,h)*(1-smooth(inv,inv+650,h))+WOOD.lee*(1-ww)*smooth(150,700,h)*(1-smooth(inv-350,inv+250,h))-WOOD.inv*smooth(inv+50,inv+750,h)+0.16*(fbm(x*0.0016+11,z*0.0016+37,2)-0.5)*(1-0.6*ww); // the stands at a kilometre's scale (to v11.292 "the lee's burns": LAND.md)
     _wd.r=r;dv=Math.min(dv,lerp(D.slip[0],D.slip[1],smooth(D.slipS[0],D.slipS[1],sl)))+lerp(D.rain[0],D.rain[1],smooth(D.rainR[0],D.rainR[1],r));_wd.dev=dv; // v11.294: the development (AGE_D); the rain index for every land point above the spray's reach since (to v11.293 only where the site took a tree)
     const bg=smooth(D.bog[0],D.bog[1],dv)*smooth(D.bogS[0],D.bogS[1],sl)*smooth(D.bogR[0],D.bogR[1],r);_wd.bog=bg;
@@ -1807,7 +1807,7 @@ function woodAt(x,z,h,sl,f,o,k){
       g=fbm(x*0.013+5,z*0.013+71,2);c*=smooth(WOOD.r[0],WOOD.r[1],r+0.22*(g-0.5))*smooth(D.wood[0],D.wood[1],dv)*(1-D.bogK*bg);}} // the gaps at ~70 m: a closed canopy where it is wet, a mosaic where it is not; v11.294 the development's cover, and a bog's open ground
   if(o){if(c>0){n=fbm(x*0.07+3,z*0.07+9,2); // the crowns, ~14 m
       o[k]=c;const A=AGE_D;o[k+1]=WOOD.H*(0.45+0.55*smooth(0.45,0.85,r))*(1-0.45*smooth(1100,1900,h))*lerp(A.hLo,1,smooth(A.hUp[0],A.hUp[1],dv))*(1-A.oldK*smooth(A.old[0],A.old[1],dv))*c*(1+WOOD.rough*2*(n-0.5));o[k+2]=0.82+0.36*n; // shorter where it is dry and where the cloud forest is stunted; v11.294 on young ground and on old leached ground (AGE_D)
-      const L=WOOD_C.leaf,Z=WOOD_Z,inv=CLOUD_H+CLOUD_T,D=clamp(1-smooth(0.5,0.85,r)+0.5*(g-0.5),0,1),K=ww*smooth(CLOUD_H-Z.cloud[0],CLOUD_H+Z.cloud[0],h)*(1-smooth(inv-Z.cloud[1],inv+Z.cloud[2],h)),P=Math.max(smooth(inv+Z.hair[0],inv+Z.hair[1],h),Z.hairYK*smooth(Z.hairY[0],Z.hairY[1],dv))*Z.hairK; // the zones' shares (v11.293): dry, cloud, hairs
+      const L=WOOD_C.leaf,Z=WOOD_Z,inv=CLOUD_H+CLOUD_T,D=clamp(1-smooth(0.5,0.85,r)+0.5*(g-0.5),0,1),K=_wd.cl,P=Math.max(_wd.hi,Z.hairYK*smooth(Z.hairY[0],Z.hairY[1],dv))*Z.hairK; // the zones' shares (v11.293): dry, cloud, hairs
       let cr=lerp(L[0],Z.dryL[0],D),cg=lerp(L[1],Z.dryL[1],D),cb=lerp(L[2],Z.dryL[2],D);cr=lerp(cr,cr*Z.leafK*(1-Z.mossK)+Z.moss[0]*Z.mossK,K);cg=lerp(cg,cg*Z.leafK*(1-Z.mossK)+Z.moss[1]*Z.mossK,K);cb=lerp(cb,cb*Z.leafK*(1-Z.mossK)+Z.moss[2]*Z.mossK,K);
       const y=(0.2126*cr+0.7152*cg+0.0722*cb)*Z.hairL;cr=lerp(cr,y,P);cg=lerp(cg,y,P);cb=lerp(cb,y,P);_wd.c[0]=cr;_wd.c[1]=cg;_wd.c[2]=cb;
       o[k+3]=Math.round(clamp(cr*Z.can[0],0,1)*255)*65536+Math.round(clamp(cg*Z.can[1],0,1)*255)*256+Math.round(clamp(cb*Z.can[2],0,1)*255);} // the canopy's colour as three bytes in one float (exact to 2^24; scene.js WOOD_DEC)
@@ -4243,6 +4243,7 @@ const MATG=swayMaterial(0.35,1.6,2.4,1,false,2.4,false,true,true,0.35),MATSG=swa
   MATM=swayMaterial(1.6,1.0,12,1,false,14,false,true,true,0.35), // mid-height weed (ladder, ribbon, the pen): bends over its top ten metres; cut
   MATGL=swayMaterial(0.35,1.6,2.4,1,false,2.4,false,false,true,0.35), // the tussock: the grass sway on land, never folded to the water (cap); cut
   MATRD=swayMaterial(0.35,1.6,2.4,1,false,2.4,false,false,Q.reed,0.35), // the reed (v11.239): MATGL with its own cut, Q.reed — the same program (the cut is a uniform)
+  MATGT=swayMaterial(0.35,1.6,2.4,1,false,2.4,false,false,THIN_CUT,0.35), // the ground cover (v11.296: the tussock, the brake, the cushion): MATGL drawn to THIN_CUT as the seagrass is — under a metre or two, specks past it, and the turf's paint carries it from there
   MATTR=swayMaterial(0.3,0.45,9,1,false,14,false,false,[TREE_LOD.d,TREE_LOD.fade]), // the tidal forest (v11): a trunk in the wind — a slow sway from the crown, never capped to the water, never leaning to the current (land: chunks.js makeInstanced gives it no aCur); since v11.188 cut at TREE_LOD.d, where its far copy takes over (MATTRF), to v11.187 drawn whole to its cell's FLORA_FAR edge
   MATWD=swayMaterial(0.25,0.35,18,1,false,27,false,false,[WOOD_LOD.d,WOOD_LOD.fade],0.25); // the platewood (v11.180): a tall trunk in the wind, its plates lit through a little (thin); cut at WOOD_LOD.d, where its far copy takes over (MATWDF; to v11.289 at FLORA_FAR, where the terrain's shell rose)
 MATTR.land=true;MATWD.land=true; // thin (the last argument, v11.13): the share of the far face's light that comes through a blade — the weed, bladders, rafts, whips, the tussock; not the stipe, not the trunks
@@ -4701,6 +4702,27 @@ function tintBy(h,f,photo){const yg=smooth(0.15,0.6,f[FI.young]),ht=smooth(0.1,0
   const lay=(c,a)=>{if(a<=0)return;r=r*(1-a)+c[0]*a;g=g*(1-a)+c[1]*a;b=b*(1-a)+c[2]*a;keep*=1-a;};
   lay(photo?T.dull:T.rust,yg*(photo?T.dullK:T.rustK));lay(T.sulfur,ht*T.sulfurK);lay(T.cream,lm*T.creamK);
   const t=1-keep;if(t<0.01)return null;return [r/t,g/t,b/t,t];}
+// ---------- the ground cover by its zone (v11.296, LAND.md "The ground cover") ----------
+// The land's state a vertex (chunks.js TC_L, ch.lz): LZ's keys, LZN floats — the development (AGE_D), the rain index, the wood's cover, the cloud band's
+// share, the share over the inversion, the bog's (world.js woodAt). A land species' `land` is the best of a list of envelopes over it (landEnv, at the
+// species): each a plateau [lo, hi, e] a key, soft over e (default 15% of the range, as envW), times its k (default 1) — compiled to [k, key, lo, hi, e, …].
+// Its `lc` is its line's colours: wet and dry by the rain (the turf's split), then the zones' shifts as the crowns take them (zoneTint).
+const LZ={dv:0,r:1,wc:2,cl:3,hi:4,bog:5},LZN=6;
+function landEnv(E){return E.map(e=>{const a=[e.k===undefined?1:e.k];for(const k in e){if(k==='k')continue;const r=e[k];a.push(LZ[k],r[0],r[1],r[2]!==undefined?r[2]:(r[1]-r[0])*0.15);}return new Float64Array(a);});}
+function lzAt(ch,x,z){return (clamp(Math.round((z-ch.z0)/STEP),0,CH_RES)*GR+clamp(Math.round((x-ch.x0)/STEP),0,CH_RES))*LZN;} // a try's nearest vertex, as the ground's colour reads it
+function landW(L,E,o){let b=0;for(let j=0;j<E.length;j++){const e=E[j];let w=e[0];
+    for(let i=1;i<e.length&&w>0;i+=4){const v=L[o+e[i]],lo=e[i+1],hi=e[i+2],d=e[i+3];if(v<lo)w*=clamp(1-(lo-v)/d,0,1);else if(v>hi)w*=clamp(1-(v-hi)/d,0,1);}
+    if(w>b)b=w;}
+  return b;}
+function lcJit(u){const q=0.86+u*0.26;return [q,q,q];} // a ground plant's brightness (v11.296): one draw, its own stream's — poolAdd's three per channel turned a grey moss purple or teal
+// zoneTint(C, L, o, out): a ground plant's colour (or the turf's: chunks.js terrainColor) — its dry colour to its wet by the rain (smooth(0.38, 0.6), the turf's
+// hay to grass), a bog's colour where it has one (C.bog, by the bog's share), the cloud band's darker leaf and coat of mats (WOOD_Z leafK, moss, mossK, as
+// the crowns), and the grey of hairs over the inversion (hairK, hairL) — on young ground too by C.hy of the crowns' young term (a fern has none; a moss's
+// hair-points and a grass's felt do). C: {wet, dry, bog, hy}
+function zoneTint(C,L,o,out){const Z=WOOD_Z,t=smooth(0.38,0.6,L[o+1]),cl=L[o+3],bg=C.bog?L[o+5]:0,P=Math.max(L[o+4],C.hy*Z.hairYK*smooth(Z.hairY[0],Z.hairY[1],L[o]))*Z.hairK;
+  for(let i=0;i<3;i++){let v=lerp(C.dry[i],C.wet[i],t);if(bg>0)v=lerp(v,C.bog[i],bg);out[i]=lerp(v,v*Z.leafK*(1-Z.mossK)+Z.moss[i]*Z.mossK,cl);}
+  const y=(0.2126*out[0]+0.7152*out[1]+0.0722*out[2])*Z.hairL;for(let i=0;i<3;i++)out[i]=lerp(out[i],y,P);
+  return out;}
 // flowYaw(x,z): tidal current runs along the contours; a `flow` entry turns its plane (local x-y, normal z) across it, so a slope of
 // fans all facing the same way reads as current. Flat ground gets a slow noise field the whole flat agrees with.
 function flowYaw(x,z){const gx=(sampleH(x+2,z)-sampleH(x-2,z))/4,gz=(sampleH(x,z+2)-sampleH(x,z-2))/4;
@@ -11600,6 +11622,80 @@ function tussockB(rg) {
   }
   return {P: P};
 }
+// the brake (v11.296, LAND.md the fronds line): the open ground's fern. A frond is a stalk that rises and arches out into a blade of paired pinnae
+// shortening to its tip (a feather in triangles; each pinna raised a little off the rachis, so a blade seen from the side still shows its face).
+// k 0 a rosette — a fountain of fronds from one crown with hardly a stalk (Earth's sword ferns and Hawai'i's first ferns on a young flow); k 1 a
+// thicket's — tall stalks under broad blades held near level, so a thicket's blades make one layer, its old fronds brown beneath; k 2 a big rosette
+function frond(P, x, z, yaw, H, lean, L, a0, np, droop, col, rg) {
+  const cy = Math.cos(yaw),
+    sy = Math.sin(yaw),
+    v = V3(cy * lean * H, H, -sy * lean * H);
+  if (H > 0.05) P.push(part(G.cyl(0.008, 0.016, v.length() * 1.02, 3, true), x + v.x / 2, v.y / 2, z + v.z / 2, [col[0] * 0.8, col[1] * 0.7, col[2] * 0.6], {dir: v}));
+  const segs = 3,
+    sl = L / segs;
+  let bx = 0,
+    by = 0,
+    a = a0;
+  const R = []; // the rachis' points along its walk (bladeAt's, out along yaw)
+  for (let k = 0; k <= segs; k++) {
+    R.push([bx, by, a]);
+    bx += Math.cos(a) * sl;
+    by += Math.sin(a) * sl;
+    a -= droop / segs;
+  }
+  bladeAt(P, x + v.x, v.y, z + v.z, L, 0.03, yaw, droop, segs, col, a0);
+  for (let i = 0; i < np; i++) {
+    const t = 0.1 + (0.82 * i) / Math.max(1, np - 1),
+      f = t * segs,
+      j = Math.min(segs - 1, Math.floor(f)),
+      u = f - j,
+      p0 = R[j],
+      p1 = R[j + 1],
+      rx = lerp(p0[0], p1[0], u),
+      ry = lerp(p0[1], p1[1], u),
+      pl = L * 0.4 * (1 - 0.72 * t) * (0.85 + rg() * 0.3);
+    for (const sd of [-1, 1])
+      bladeAt(P, x + v.x + cy * rx, v.y + ry, z + v.z - sy * rx, pl, pl * 0.36, yaw + sd * 1.1, 0.3, 1, col, lerp(p0[2], p1[2], u) * 0.3 + 0.28);
+  }
+}
+function brakeB(rg, k) {
+  const P = [],
+    DEAD = [1.3, 0.75, 0.72];
+  if (k === 1) {
+    for (let i = 0; i < 6; i++) {
+      const yaw = (i / 6) * TAU + rg() * 0.8,
+        d = 0.1 + rg() * 0.4;
+      frond(P, Math.cos(yaw) * d, -Math.sin(yaw) * d, yaw, 0.55 + rg() * 0.35, 0.12 + rg() * 0.15, 0.8 + rg() * 0.35, 0.15, 6, 0.45 + rg() * 0.3, W, rg);
+    }
+    for (let i = 0; i < 2; i++) {
+      const yaw = rg() * TAU;
+      frond(P, Math.cos(yaw) * 0.2, -Math.sin(yaw) * 0.2, yaw, 0.25 + rg() * 0.1, 0.8, 0.7 + rg() * 0.2, -0.1, 5, 1.0, DEAD, rg);
+    }
+  } else {
+    const n = k ? 11 : 9,
+      S = k ? 1.3 : 1;
+    for (let i = 0; i < n; i++) {
+      const yaw = (i / n) * TAU + rg() * 0.5,
+        up = i % 3 === 0;
+      frond(P, Math.cos(yaw) * 0.05, -Math.sin(yaw) * 0.05, yaw, 0.08 * S, 0.4, (0.7 + rg() * 0.3) * S, up ? 1.15 : 0.75 + rg() * 0.2, 6, up ? 1.3 : 1.0 + rg() * 0.3, i === n - 1 && k ? DEAD : W, rg);
+    }
+  }
+  return {P: P};
+}
+// the cushion (v11.296, LAND.md the mats line): a moss's dome of short shoots packed against the wind and the dry, in a hummock of several. k 0 a
+// young flow's few small ones, 1 a hummock (the cloud forest's floor), 2 a spread of low domes (a bog's)
+function cushionB(rg, k) {
+  const P = [],
+    n = [3, 5, 7][k];
+  for (let i = 0; i < n; i++) {
+    const a = rg() * TAU,
+      d = i ? (0.14 + rg() * 0.3) * (1 + k * 0.45) : 0,
+      r = (i ? 0.11 + rg() * 0.15 : 0.22) * (k === 2 ? 1.2 : 1),
+      h = r * (k === 2 ? 0.45 : 0.75) * (0.8 + rg() * 0.4);
+    P.push(part(G.lathe([[r, -0.05], [r * 0.82, h * 0.6], [0.001, h]], 6), Math.cos(a) * d, 0, Math.sin(a) * d, i % 2 ? [0.9, 0.92, 0.86] : W));
+  }
+  return {P: P};
+}
 // the platewood (v11.180, TAXA "The wood"): the greens' canopy on the high islands' rain. The scrub's line, where the rain lets it, grown tall: a
 // jointed trunk (the line's signature) that drops its lower whorls as the canopy shades them, and at its top tiers of plates — each a whorl's
 // branchlets flattened and webbed into one green sheet, the leaf the land line invented (Earth's broad leaves came the same way, a branch system
@@ -11750,6 +11846,16 @@ const VIVID = [
     [0.8, 0.45, 0.2]
   ],
   GREENT = [[0.42, 0.56, 0.2]],
+  // the ground cover's colours by its line (v11.296, grow.js zoneTint): wet and dry by the rain, a bog's, and the share of the crowns' young-ground hairs.
+  // Jointed (the tussock, the scrub): the greens in air (pigment's greenAir, the tidewood's; to v11.295 the shallow water's green ×1.22, the neon the
+  // person struck from the tidewood on 20 Nov 2026), straw when dry. Fronds (the brake): a young frond's yellow-green, yellower and browner when dry.
+  // Mats (the cushion): olive, olive-grey when dry (Earth's woolly fringe-moss on young lava, its hair-points greyer), bronze in a bog
+  LANDC = {
+    tussock: {wet: [0.35, 0.47, 0.21], dry: [0.52, 0.47, 0.3], bog: null, hy: 0.5},
+    scrub: {wet: [0.32, 0.42, 0.19], dry: [0.44, 0.41, 0.25], bog: null, hy: 1},
+    brake: {wet: [0.42, 0.53, 0.17], dry: [0.5, 0.45, 0.2], bog: null, hy: 0},
+    cushion: {wet: [0.33, 0.38, 0.15], dry: [0.43, 0.44, 0.32], bog: [0.46, 0.33, 0.15], hy: 1}
+  },
   FLOATT = [[0.52, 0.46, 0.18]],
   REDT = [[0.5, 0.2, 0.3]]; // the weeds' lists colour only the far impostors; pigment(h, line) paints the instances
 const FLORA = [
@@ -12009,8 +12115,10 @@ const FLORA = [
     {mat: MATRD, photo: true, line: 'green', tints: GREENT, s: [0.7, 1.4], air: true, per: 900, env: {h: [-5.5, 1.6], expo: [0, 0.4]}, field: 0.02, maxSlope: 0.6},
     reedB
   ), // the reed-bed: the sheltered tide band (the rim's inner slope, the island's flat) — under water at high tide, a swamp of stems; drawn to Q.reed (v11.239, scene.js: 160 m low, 300 high), not FLORA_FAR
-  species('tussock', {mat: MATGL, photo: true, line: 'green', tints: GREENT, s: [0.5, 1.3], per: 1500, env: {h: [1.2, 60]}, field: 0.02, minH: 1.2, turf: true}, tussockB), // turf (v11.295): as far as the ground's development has brought the turf (chunks.js placeFloraType, world.js AGE_D.turf): none on fresh lava
-  species('scrub', {mat: MATGL, photo: true, line: 'green', tints: GREENT, s: [0.7, 1.8], tilt: true, per: 110, env: {h: [2, 60], expo: [0, 0.65]}, minH: 2, turf: true}, scrubB), // v11.86: not on the shore the waves strike — salt-blasted; on the tuff cone that is its windward rim (the cone has its own exposure, world.js CONE)
+  species('tussock', {mat: MATGT, photo: true, line: 'green', tints: GREENT, s: [0.5, 1.3], per: 1500, field: 0.02, minH: 1.2, land: landEnv([{dv: [3.2, 99, 1], wc: [0, 0.3, 0.5], k: 0.45}, {dv: [3.2, 99, 1], wc: [0, 0.3, 0.5], r: [-9, 0.45, 0.15]}, {dv: [3.2, 99, 1], wc: [0, 0.3, 0.5], hi: [0.5, 1, 0.4]}]), lc: LANDC.tussock}, tussockB), // land (v11.296, grow.js landW): the turf's development, open ground, full where it is dry (and on the strand, which reads no rain) or over the inversion, under half on the wet's open ground, where the brake has it; to v11.295 `env: {h: [1.2, 60]}`, a holdover that kept it off two thirds of the land, and the development alone (`turf`) // turf (v11.295): as far as the ground's development has brought the turf (chunks.js placeFloraType, world.js AGE_D.turf): none on fresh lava
+  species('scrub', {mat: MATGL, photo: true, line: 'green', tints: GREENT, s: [0.7, 1.8], tilt: true, per: 110, env: {expo: [0, 0.65]}, minH: 2, land: landEnv([{dv: [3.2, 99, 1], wc: [0, 0.4, 0.4]}]), lc: LANDC.scrub}, scrubB), // v11.296: every height (to v11.295 h 2–60 m)
+  species('brake', {mat: MATGT, photo: true, line: 'green', tints: GREENT, s: [0.8, 1.6], per: 1200, field: 0.03, minH: 6, maxSlope: 1.3, land: landEnv([{dv: [2.8, 99, 0.6], r: [0.55, 9, 0.1], wc: [0, 0.4, 0.35], hi: [-1, 0.2, 0.3], bog: [-1, 0.1, 0.2]}]), lc: LANDC.brake}, brakeB), // v11.296 (LAND.md the fronds): the wet's open ground from the turf's coming (young flows, fresh slips — a face's development is its slips', AGE_D — and the forest's gaps) to the oldest, under the inversion
+  species('cushion', {mat: MATGT, photo: true, line: 'green', tints: GREENT, s: [0.7, 1.7], per: 2000, field: 0.04, minH: 4, maxSlope: 1.2, land: landEnv([{dv: [1.8, 3.4, 0.5], r: [0.75, 9, 0.15]}, {dv: [2.2, 99, 0.5], cl: [0.4, 1, 0.3]}, {bog: [0.3, 1, 0.25]}, {dv: [1.8, 99, 0.5], hi: [0.5, 1, 0.4], k: 0.6}]), lc: LANDC.cushion}, cushionB), // v11.296 (LAND.md the mats): the first plants on a wet young flow (the crusts' moss, AGE_C), the cloud forest's floor under its trees too, a bog's, and over the inversion // v11.86: not on the shore the waves strike — salt-blasted; on the tuff cone that is its windward rim (the cone has its own exposure, world.js CONE)
   species('platewood', {mat: MATWD, tints: [WOOD_C.leaf, [0.3, 0.39, 0.19], [0.35, 0.39, 0.21]], wood: true, air: true, s: [0.85, 1.15], per: 300, minH: 4, maxSlope: 1.3}, platewoodB), // the wood (v11.180): placed by world.js woodAt's cover and scaled to its canopy's height (chunks.js placeFloraType); no env. Since v11.290 a card (far.js FAR_IMP): its far copy past scene.js WOOD_LOD.d and to the far plane, the same trees (chunks.js woodPick), over the shell's fill; past that the shell is the wood (woodGLSL)
   {
     id: 'chimney',
@@ -14195,7 +14303,7 @@ function hOut(ch,x,z){return x<ch.x0||x>ch.x0+CELL||z<ch.z0||z>ch.z0+CELL?sample
 
 function makeChunk(i,j){
   const x0=i*CELL-HALF,z0=j*CELL-HALF,hg=new Float32Array(GR*GR),fg=new Float32Array(GR*GR*NF),[ox,oz]=originOf(x0,z0),group=new THREE.Group();group.position.set(ox,0,oz); // v11.110: the group at the cell's corner, everything in it local to that (ox, oz)
-  return {i:i,j:j,k:ckey(i,j),x0:x0,z0:z0,ox:ox,oz:oz,cx:x0+CELL/2,cz:z0+CELL/2,hg:hg,fg:fg,dv:null,landN:0,minH:0,maxH:-1e9,tv:null,group:group,creatures:[],schools:[],eggs:[],meshes:[],plumes:[],lightSrc:[],solids:[],seeps:[],hash:makeHash(),solidR:0,sphere:null,terrain:null,shBig:[], // terrain, shBig (v11.30): the ground's mesh and the structures' shadow proxies, casters into the world's map (scene.js updateShadowS)
+  return {i:i,j:j,k:ckey(i,j),x0:x0,z0:z0,ox:ox,oz:oz,cx:x0+CELL/2,cz:z0+CELL/2,hg:hg,fg:fg,lz:null,landN:0,minH:0,maxH:-1e9,tv:null,group:group,creatures:[],schools:[],eggs:[],meshes:[],plumes:[],lightSrc:[],solids:[],seeps:[],hash:makeHash(),solidR:0,sphere:null,terrain:null,shBig:[], // terrain, shBig (v11.30): the ground's mesh and the structures' shadow proxies, casters into the world's map (scene.js updateShadowS)
     pooled:[],flora:[],near:true,ac:new Float32Array(16),sheds:[], // sheds (v11.66): the cast carapaces dropped in this cell in play (creatures_ai.js dropShed) // pooled (v11.52): the species pools this cell has written a block into (poolAdd); taken out on unload // ac: the swaying flora's height summed in a 4×4 grid of the cell — the forest's sound (audio.js) // flora: the instanced meshes hidden once the cell is past FLORA_FAR (v11.12, cullChunks); near: whether they are drawn now
     h:function(x,z){let fx=clamp((x-x0)/STEP,0,CH_RES-0.001),fz=clamp((z-z0)/STEP,0,CH_RES-0.001);const ix=Math.floor(fx),iz=Math.floor(fz),tx=fx-ix,tz=fz-iz;const a=hg[iz*GR+ix],b=hg[iz*GR+ix+1],c=hg[(iz+1)*GR+ix],d=hg[(iz+1)*GR+ix+1];return a+(b-a)*tx+(c-a)*tz+(a-b-c+d)*tx*tz;},
     f:function(x,z){const ix=clamp(Math.round((x-x0)/STEP),0,CH_RES),iz=clamp(Math.round((z-z0)/STEP),0,CH_RES);return fg.subarray((iz*GR+ix)*NF,(iz*GR+ix+1)*NF);}, // the conditions at the nearest vertex
@@ -14235,9 +14343,13 @@ const MEADOW_SP=FLORA.filter(f=>f.meadow),MEADOW_K=0.5,MEADOW_C=0.6; // the beds
 function meadowCover(x,z,h,sl,f){if(h>3||h<-60||f[FI.sub]>0.55)return 0; // past every meadow species' envelope (strap −42…−3, tress −46…−22, on sand: their edges reach ~3 m and ~6 m further)
   let c=0;for(const s of MEADOW_SP){const w=envW(s.env,h,sl,f);if(w<=0)continue;const m=meadowM(s,x,z);if(m<=0)continue;c=1-(1-c)*(1-w*m*(s.field?Math.min(1,fieldK(s.field,x,z)):1));}
   return c;}
-let TC_DV=0; // terrainColor's development at its last vertex (v11.295: buildTerrain keeps it a cell, ch.dv, for the ground cover's turf: chunks.js placeFloraType)
+// The land's state at terrainColor's last vertex (v11.296; v11.295 the development alone, TC_DV): what the ground cover is placed by — the development,
+// the rain index, the wood's cover, the cloud band's share, the share over the inversion and the bog's (world.js woodAt; below the spray's reach the
+// age alone, the rest 0). buildTerrain keeps it a cell, LZN floats a vertex (ch.lz), and placeFloraType reads it at a try's nearest vertex (landW), as the
+// ground's colour does: the plants and the paint under them agree.
+const TC_L=new Float64Array(LZN),TC_T=[0,0,0],TURF_C={wet:WOOD_C.grass,dry:WOOD_C.hay,bog:null,hy:0}; // LZ's keys (grow.js); the turf's colour (zoneTint's out); the turf's colours: no young term (its young ground is the paint's as v11.294 set it)
 function terrainColor(x,z,h,f,sl,tc,n,wo){ // wo (v11.180): the wood's shell for this vertex, four floats at n·4 (world.js woodAt; scene.js woodGLSL), when the caller draws one
-    TC_DV=f[FI.age];let fr=0; // fr (v11.295): fresh lava's weight here, which no slope greys
+    TC_L.fill(0);TC_L[0]=f[FI.age];let fr=0; // fr (v11.295): fresh lava's weight here, which no slope greys
     const rock=ROCK_COL,m=fbm(x*0.07+5,z*0.07+9,3),k=0.78+0.45*m,sub=f[FI.sub],light=smooth(-150,-10,h);
     const sv=clamp(sub*3,0,2.999),si=Math.floor(sv),st=sv-si,c0=SUB_COL[si],c1=SUB_COL[si+1];
     let r=lerp(c0[0],c1[0],st)*k,g=lerp(c0[1],c1[1],st)*k,bl=lerp(c0[2],c1[2],st)*k;
@@ -14270,13 +14382,13 @@ function terrainColor(x,z,h,f,sl,tc,n,wo){ // wo (v11.180): the wood's shell for
         lr=lerp(lr,cr,qc);lg=lerp(lg,cg,qc);lb=lerp(lb,cb,qc);}
       if(qo>0){lr=lerp(lr,A.clay[0],qo);lg=lerp(lg,A.clay[1],qo);lb=lerp(lb,A.clay[2],qo);}
       if(qf>0){lr=lerp(lr,A.lava[0],qf);lg=lerp(lg,A.lava[1],qf);lb=lerp(lb,A.lava[2],qf);}
-      TC_DV=dv;fr=qf*kl;
+      TC_L[0]=dv;if(wl){TC_L[1]=_wd.r;TC_L[2]=wc;TC_L[3]=_wd.cl;TC_L[4]=_wd.hi;TC_L[5]=_wd.bog;}fr=qf*kl;
       r=lerp(r,lr*k,kl);g=lerp(g,lg*k,kl);bl=lerp(bl,lb*k,kl);
       // the wood (v11.180, world.js woodAt): under a canopy the floor is its litter; on open ground the rain's turf — the tussock and the scrub as the eye
       // sums them past their draw distance, green where it rains and hay where it does not — as the seagrass beds are painted under theirs (v11.156);
       // v11.294 the turf as far as the ground's development has brought it (_wd.site), and a bog's mats over it
-      if(wl){const C=WOOD_C,gk=_wd.site*(1-wc)*C.grassK,gt=smooth(0.38,0.6,_wd.r),fk=wc*C.floorK,bq=_wd.bog*A.bogK*(1-wc);
-        if(gk>0){const gr=lerp(C.hay[0],C.grass[0],gt),gg=lerp(C.hay[1],C.grass[1],gt),gb=lerp(C.hay[2],C.grass[2],gt);r=lerp(r,gr*k,gk);g=lerp(g,gg*k,gk);bl=lerp(bl,gb*k,gk);}
+      if(wl){const C=WOOD_C,gk=_wd.site*(1-wc)*C.grassK,fk=wc*C.floorK,bq=_wd.bog*A.bogK*(1-wc);
+        if(gk>0){const T=zoneTint(TURF_C,TC_L,0,TC_T);r=lerp(r,T[0]*k,gk);g=lerp(g,T[1]*k,gk);bl=lerp(bl,T[2]*k,gk);} // v11.296: the zones' shifts as the ground cover takes them (grow.js zoneTint): darker and mossed in the cloud band, grey over the inversion
         if(bq>0){r=lerp(r,A.bog[0]*k,bq);g=lerp(g,A.bog[1]*k,bq);bl=lerp(bl,A.bog[2]*k,bq);}
         if(fk>0){r=lerp(r,C.floor[0]*k,fk);g=lerp(g,C.floor[1]*k,fk);bl=lerp(bl,C.floor[2]*k,fk);}}
       else if(wo){wo[n*4]=0;wo[n*4+1]=0;wo[n*4+2]=1;wo[n*4+3]=0;}}
@@ -14293,10 +14405,10 @@ function terrainColor(x,z,h,f,sl,tc,n,wo){ // wo (v11.180): the wood's shell for
 function* buildTerrain(ch){
   const tg=new THREE.PlaneGeometry(CELL,CELL,CH_RES,CH_RES);tg.rotateX(-HPI);
   const tp=tg.attributes.position,tc=new Float32Array(tp.count*3),tw=ch.landN?new Float32Array(tp.count*4):null; // tw (v11.180): the wood's shell, only on a cell with land
-  ch.dv=ch.landN?new Float32Array(tp.count):null; // v11.295: the development a vertex (TC_DV), for the turf's species
+  ch.lz=ch.landN?new Float32Array(tp.count*LZN):null; // v11.296: the land's state a vertex (TC_L), for the ground cover (v11.295: the development alone, ch.dv)
   for(let jj=0;jj<GR;jj++){for(let ii=0;ii<GR;ii++){
     const n=jj*GR+ii,x=(ch.i*CH_RES+ii)*STEP-HALF,z=(ch.j*CH_RES+jj)*STEP-HALF;
-    tp.setXYZ(n,x-ch.ox,ch.hg[n],z-ch.oz);terrainColor(x,z,ch.hg[n],ch.fg.subarray(n*NF,(n+1)*NF),ch.slope(x,z),tc,n,tw);if(ch.dv)ch.dv[n]=TC_DV;
+    tp.setXYZ(n,x-ch.ox,ch.hg[n],z-ch.oz);terrainColor(x,z,ch.hg[n],ch.fg.subarray(n*NF,(n+1)*NF),ch.slope(x,z),tc,n,tw);if(ch.lz)ch.lz.set(TC_L,n*LZN);
   }if(jj%8===7)yield;}
   // ambient occlusion by the shape of the ground (v11.13): a vertex lower than the mean of its four neighbours at one and two grid steps
   // (4.5 and 9 m) is in a gully or at the foot of a wall and darkens by up to 30%; one higher (a ridge, a crest) lightens by half as much.
@@ -14538,6 +14650,7 @@ const WOOD_JS=(WOOD_C.leaf[1]-WOOD_C.leaf[2])/WOOD_C.leaf[1]; // the leaf's own 
 function* placeFloraType(ch,rng,f){
   if(f.big)return; // structures are placed and drawn once for the whole world (far.js); placeBigSolids adds their collision
   if(f.range&&f.range.indexOf(chRange(ch))<0)return; // a brooding line's species keeps to its range (v11.119)
+  if(f.land&&!ch.lz)return; // v11.296: the ground cover where the cell has land (its own stream: nothing else moves)
   const rock=f.mat===MATROCK; // the rock is placed first (genChunk) and never asks; everything after it does
   let maxN=f.per||0; // the density at full tolerance (per cell); the envelope scales it per try
   const cw=f.leePer?cellLee(ch):0;if(cw>0.03)maxN=Math.max(maxN,f.leePer);
@@ -14555,7 +14668,7 @@ function* placeFloraType(ch,rng,f){
     if(f.stand&&p>0)p*=standK(f.stand,x,z); // v11.234: the tidewood's stands — whole coasts bare, the big islands' shores most often held
     if(f.succ&&p>0)p*=smooth(f.succ[0],f.succ[1],distAge(x,z,ch.f(x,z)[FI.expo],ch.h(x,z))); // v11.120: the age of the storm's clearing here (grow.js distAge)
     if(f.wood&&p>0){if(ch.h(x,z)<f.minH)p=0;else{const s=sample(x,z,WOOD_F);p*=woodAt(x,z,s.h,ch.slope(x,z),WOOD_F,WOOD_P,0);}} // v11.180: the wood's cover (world.js woodAt), its canopy's height in WOOD_P for the scale below. v11.295: its fields and height at the tree, as far.js's copy reads them (to v11.294 the nearest vertex's: a flow's margin between two vertices split a tree from its copy); none under minH (the test below), no sample taken
-    if(f.turf&&p>0&&ch.dv)p*=smooth(AGE_D.turf[0],AGE_D.turf[1],ch.dv[clamp(Math.round((z-ch.z0)/STEP),0,CH_RES)*GR+clamp(Math.round((x-ch.x0)/STEP),0,CH_RES)]); // v11.295: the turf's species as far as the development has brought the turf (world.js AGE_D), its nearest vertex's as the ground's colour reads it: none on fresh lava
+    if(f.land&&p>0)p*=ch.lz?landW(ch.lz,f.land,lzAt(ch,x,z)):0; // v11.296: the ground cover by its zone, the land's state at the nearest vertex (landW; v11.295 `turf`, the development alone): none where the cell has no land
     if(rng()>=p)continue;
     const h=ch.h(x,z);
     if(f.y!=='surface'){const cz=chemoAt(x,z);if(f.chemo?cz===null||h<cz+f.chemo[0]||h>cz+f.chemo[1]:cz!==null&&h<cz)continue;} // nothing sessile under a basin's chemocline but what straddles or mats it (f.chemo: a band about the chemocline, so none where there is none: v11.96, DEEP §2 — to v11.95 the -450 under the whole world)
@@ -14578,7 +14691,7 @@ function* placeFloraType(ch,rng,f){
     const sx=f.sx?f.sx[0]+rng()*(f.sx[1]-f.sx[0]):1,sz=f.sx?f.sx[0]+rng()*(f.sx[1]-f.sx[0]):1;
     d.scale.set(sc*sx,sy,sc*sz);d.updateMatrix();
     const fx=ch.f(x,z); // the conditions at the instance (v11.67): an `eco` species' variant is its exposure ecotype (grow.js ecoK — the same one draw the random pick made, so no cell's stream moves), and the place's chemistry stains the tint (tintBy; not the rock, not a surface float, not an entry with chem:false)
-    list.push({m:d.matrix.clone(),x:x,y:y,z:z,sc:sy,v:W?W.v:f.vars?(f.eco?ecoK(Math.max(fx[FI.expo],ECO_FLOW*fx[FI.flow]),rng()):f.clone?cloneK(x,z,f.clone,rng()):Math.floor(rng()*f.vars.length)):0,tint:W?W.c.slice():f.photo?pigment(f.y==='surface'?0:h,f.line):null,jit:W?W.j.slice():null,chem:rock||f.y==='surface'||f.chem===false?null:tintBy(h,fx,!!f.photo)});
+    list.push({m:d.matrix.clone(),x:x,y:y,z:z,sc:sy,v:W?W.v:f.vars?(f.eco?ecoK(Math.max(fx[FI.expo],ECO_FLOW*fx[FI.flow]),rng()):f.clone?cloneK(x,z,f.clone,rng()):Math.floor(rng()*f.vars.length)):0,tint:W?W.c.slice():f.lc&&ch.lz?zoneTint(f.lc,ch.lz,lzAt(ch,x,z),[0,0,0]):f.photo?pigment(f.y==='surface'?0:h,f.line):null,jit:W?W.j.slice():f.lc?lcJit(rng()):null,chem:rock||f.y==='surface'||f.chem===false?null:tintBy(h,fx,!!f.photo)});
   }
   if(!list.length)return;
   const im=makeInstanced(ch,rng,f.geo,f.mat,f.tints,list,!!f.pads,!!f.vars,f),soft=!!(f.mat&&f.mat.sway&&!f.mat.land);
@@ -21602,7 +21715,7 @@ function warmPrep(){const g=new THREE.Group(),g2=new THREE.Group(),geo=new THREE
   for(const m of [MAT,MAT_HIT,MATBIG,MATLM,MATT,TERRAIN_MAT,MAT_HI,shM,new THREE.MeshLambertMaterial({color:0x06080a,transparent:true,opacity:0.9})])g.add(new THREE.Mesh(geo,m)); // the last is the ink cloud's; shM the light shafts' (v11.13)
   const c=new THREE.Color(1,1,1);
   const pulled=new Set(vpullMats.values()); // v11.187: a pulled species' geometry has no colour attribute, and three keys the program by it (vertexAlphas), so its warm mesh has none either
-  const flora=[MATV,MATVD,MATG,MATSG,MATB,MATR,MATW,MATS,MATSC,MATM,MATGL,MATRD,MATTR,MATWD].filter(m=>!vpullMats.has(m)); // a pulled one's own program is never drawn in the world (every species of it draws its copy): not compiled, nor its depth program
+  const flora=[MATV,MATVD,MATG,MATSG,MATB,MATR,MATW,MATS,MATSC,MATM,MATGL,MATRD,MATGT,MATTR,MATWD].filter(m=>!vpullMats.has(m)); // a pulled one's own program is never drawn in the world (every species of it draws its copy): not compiled, nor its depth program
   for(const m of [MAT,MATROCK,MATROCKF,MATROCKB,MATSHELL,MATFAR,MATTRF,MATWDF,GLOW,...flora,...pulled]){const ig=geo.clone();if(pulled.has(m))ig.deleteAttribute('color');ig.setAttribute('aVar',new THREE.InstancedBufferAttribute(new Float32Array(1),1));ig.setAttribute('aDip',new THREE.InstancedBufferAttribute(new Float32Array(1),1));ig.setAttribute('aCur',new THREE.InstancedBufferAttribute(new Float32Array(2),2));ig.setAttribute('aTide',new THREE.InstancedBufferAttribute(new Float32Array(2),2));const im=new THREE.InstancedMesh(ig,m,1);im.setColorAt(0,c);g.add(im);}
   g2.add(new THREE.Mesh(geo,oneP(new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide}))),new THREE.Points(geo,new THREE.PointsMaterial({transparent:true,depthWrite:false}))); // v11.187: the splash's ring and drops (player.js), made at the first breach
   g.position.set(0,-1e5,0);g2.position.set(0,-1e5,0);let est=0;scene.traverse(o=>{if(o.material&&!Array.isArray(o.material))est++;}); // the scene's own objects, a guess at the steps the rest will take (most share programs already made)
