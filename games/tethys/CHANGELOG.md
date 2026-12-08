@@ -14918,7 +14918,28 @@ as is; 'a'ā as rubble open). This version: LAND.md "The ground cover".
   (−22605, −22007), 2,555 m: bare ground and grey-olive moss hummocks; the first take was purple, teal and grey-blue — poolAdd's jitter, a draw per
   channel, turns a grey into a hue — so the ground cover's jitter is now its brightness only (grow.js `lcJit`, one draw, its own stream).
 
-Cost: measured in the next commit on this branch (test/perf.js against main; test/gpu.js and test/fill.js at the young flow).
+**Cost** (test/perf.js against v11.295 (main); the fill bench run four times at its places; test/gpu.js and test/fill.js also stood at the young flow
+and the dry lee by `AT=`, here and against main). The person, 8 Dec: performance not first, *"as long as the forest is optimizable"*. What it buys is
+ground that was bare.
+
+| measure | before | after | ratio |
+|---|---|---|---|
+| the world's load, s; `sample()` at five windows | 0.75; — | 0.73; — | ×0.99; ×0.96–1.02 (the world the same to the bit) |
+| a cell, ms: forest · atoll · platform · sea · wood | 45.9 · 29.6 · 23.0 · 9.7 · 9.0 | 45.9 · 30.3 · 22.9 · 9.6 · 10.6 | ×1.00 · ×1.02 · ×1.00 · ×0.98 · **×1.17** |
+| every kind's build, ms (first · again); the creatures' frame, ms | 76.2 · 5.8; 0.995 | 75.5 · 5.8; 0.970 | ×0.99 · ×1.00; ×0.97 (the simulation the same to the bit) |
+| triangles: wood (in m168's coast wood) | 1.34M | 1.66M | **×1.24** (instances ×1.04) |
+| instances: coast · shore · canopy | 31.5k · 28.7k · 28.9k | 29.2k · 25.5k · 26.0k | ×0.93 · ×0.89 · ×0.90 (the tussock drawn to 160 m, was FLORA_FAR) |
+| triangles · instances at the young flow (`AT=-13031,398,5652`) | 1.42M · 25.4k | 3.68M · 35.8k | **×2.59 · ×1.41** |
+| triangles · instances at the dry lee (`AT=38191,192,-20329`) | 0.64M · 9.7k | 1.44M · 14.5k | **×2.25 · ×1.50** |
+| the GPU's time, software proxy: forest · shore · canopy | 2,030 · 1,527 · 1,235 | 1,996 · 1,463 · 1,134 | ×0.98 · ×0.96 · ×0.92 (again: ×0.94 · ×0.99 · ×0.97) |
+| the same at the young flow | 1,291 | 1,640 | **×1.27** (the brake 216, the cushion 139, the tussock 15) |
+| boot: bytes to buffers | 34.04 MB | 35.44 MB | ×1.04; 0 compiles at first sight |
+
+The CPU's side of drawing (renderFrame) read ×0.96–1.41 at the shore, ×0.53–1.39 at the canopy and ×0.43–1.62 at the forest over four runs of the
+same sources: this machine's noise; no draw was added there. test/gpu.json updated (the wood's triangles, the three water places' instances).
+**To buy it back:** the brake's pinnae (six pairs to four: a third of its triangles), the cushion's tries (2,000) or its domes, the short cut (160 m to
+100), the light copy past `Q.lod` on the high tier as on the low; a wood cell's +1.6 ms is the land species' tries (their envelopes over `ch.lz`)
+and the instances they now place, so fewer tries buy it too.
 
 **Unseen, ask in this order:**
 1. A young wet flow from the ground (`tp(-13031,5652,3)`, `hover()`, look east): do the brake rosettes read as ferns, and is the density right —

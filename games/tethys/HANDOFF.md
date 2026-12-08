@@ -12,7 +12,9 @@ measured. terrainColor keeps the land's state a vertex (development, rain, cover
 envelopes over it. The tussock and the scrub over the whole island (to v11.295 under 60 m, a holdover), the brake (new: fern rosettes and thickets on
 the wet's open ground) and the cushion (new: moss domes on wet young flows, the cloud forest's floor, bogs, over the inversion); each coloured by its
 zone, the jointed line no longer neon; the turf's paint darker in the cloud band and grey over the inversion. The small ones drawn to 160 m.
-Cost: in the next commit. **Ask:** the brake rosettes on a young wet flow (`tp(-13031,5652,3)`, look east); the dry lee's tussock
+Cost: what a frame draws where the cover is new — triangles ×2.59 at a young wet flow, ×2.25 in the dry lee, ×1.24 in the wood (the software
+proxy ×1.27 at the flow: the brake and the cushion) — and a wood cell ×1.17 (+1.6 ms); the load, the world, the creatures and the other places within
+noise. To buy back: the brake's pinnae, the cushion's tries, the 160 m cut, a light copy on the high tier. **Ask:** the brake rosettes on a young wet flow (`tp(-13031,5652,3)`, look east); the dry lee's tussock
 (`tp(38191,-20329,3)`); the cloud forest's moss (`tp(-8776,-18815,3)`); the grey moss over the inversion (`tp(-22605,-22007,3)`); the 160 m edge.
 
 **v11.295 (8 Dec 2026): young lava up close — bare, sharp, standing** (LAND.md "Up close"; world.js `flowAge`, `AGE.ew`/`fr`/`lft`/`rl`, islandH's
