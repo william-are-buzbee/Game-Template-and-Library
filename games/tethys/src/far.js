@@ -325,8 +325,9 @@ function* woodImpGen(L,si,sp,i,j,x0,z0,d){const f=sp.f,rng=mulberry((((i*7385609
     if(n%50===49)yield;
     const x=x0+rng()*CELL,z=z0+rng()*CELL,u=rng();
     const s=sample(x,z,IMP_F),h=s.h;if(h<f.minH)continue;
-    if(u>=woodAt(x,z,h,0,IMP_F,IMP_W,0))continue;
-    const sl=Math.hypot((sampleH(x+STEP,z)-h)/STEP,(sampleH(x,z+STEP)-h)/STEP);if(sl>ms)continue;
+    if(u>=woodAt(x,z,h,0,IMP_F,IMP_W,0)/(1-AGE_D.bogK*_wd.bog))continue; // v11.294: a bound first — the cover on the flat less a bog's cut is the most it can be at any slope (the slope only lowers it: WOOD.slope, and AGE_D.slip through the development)
+    const gx=x0+clamp(Math.round((x-x0)/STEP),1,CH_RES-1)*STEP,gz=z0+clamp(Math.round((z-z0)/STEP),1,CH_RES-1)*STEP,sl=Math.hypot((sampleH(gx+STEP,gz)-sampleH(gx-STEP,gz))/(2*STEP),(sampleH(gx,gz+STEP)-sampleH(gx,gz-STEP))/(2*STEP));if(sl>ms)continue; // v11.294: the near's slope (chunks.js ch.slope: the nearest grid point's central difference), to the bit — the development reads it (AGE_D.slip); to v11.293 a forward difference at the tree
+    if(u>=woodAt(x,z,h,sl,IMP_F,IMP_W,0))continue; // then the near's own, at its slope: its cover, its canopy's height, its crown
     const W=woodPick(f,i,j,n,_wd.c),sc=W.s*IMP_W[1]/Math.max(IMP_W[0],0.05)/WOOD.H; // the variant's height is the shader's (aVar)
     d.position.set(x,h,z);d.rotation.set(0,W.yaw,0,'XYZ');d.scale.set(sc,sc,sc);d.updateMatrix();
     let tc=W.c;const q=tintBy(h,IMP_F,false);if(q)tc=[lerp(tc[0],q[0],q[3]),lerp(tc[1],q[1],q[3]),lerp(tc[2],q[2],q[3])]; // the place's stain, as poolAdd puts it

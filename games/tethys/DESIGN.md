@@ -525,9 +525,8 @@ v11.62); the summit only on the map.
 land, "a loose silhouette … painted on the entirety of these larger islands at no real performance hit", with LODs, the existing trees left alone, the colour
 from the star. **Where:** `woodAt(x, z, h, sl, f)` is the cover 0..1 from the fields sample() already gives — a rain index (`WOOD.base` 0.42 on any land;
 `oro` 0.58 × the windward aspect × `smooth(0, lift 350, h)` to the inversion at `CLOUD_H + CLOUD_T`, gone 650 m above it; `lee` 0.2 on the lee's middle
-slopes; −`inv` 0.35 above the inversion; ±0.08 of stands at ~600 m in the lee, the fires of a 28% atmosphere) through `smooth(0.40, 0.64)` with ±0.11 of
-gaps at ~70 m, times the site: off the spray (`h` 4 → 10, 38 on the windward face), cliffs (gradient 1.3 → 2.4 bare), young flows (`young` 0.12 → 0.4), the
-vents' heat and ours' tuff cone. The windward aspect is sample()'s `expo` on land (0.25 + 0.75 × the record's aspect). The giant 47% mean cover, 37% closed;
+slopes; −`inv` 0.35 above the inversion; ±0.08 of stands at a kilometre's scale — to v11.292 the lee's burns, LAND.md's holdover) through `smooth(0.40, 0.64)` with ±0.11 of
+gaps at ~70 m, times the site: off the spray (`h` 4 → 10, 38 on the windward face), cliffs (gradient 1.3 → 2.4 bare), the heat; and since v11.294 the ground's development (below; to v11.293 young flows by `young` 0.12 → 0.4). The windward aspect is sample()'s `expo` on land (0.25 + 0.75 × the record's aspect). The giant 47% mean cover, 37% closed;
 the awesome shield 63%, 56%; ours none. **Its colour** (test/leaf.js): a pigment pair sits where the ground's light changes fastest (Arp et al. 2020); the red
 pair falls at 677 nm for this star in Tethys's air and 678 for the Sun in Earth's — set by O₂'s B band and water's 720, not by the star — and the blue is
 the greens' own (TAXA: a marine line; Earth's land plants kept the green algae's chlorophylls), so the leaf is Earth's: `WOOD_C.leaf` [0.325, 0.398, 0.207],
@@ -535,12 +534,31 @@ hue 83°; a canopy many leaves deep with 60% of it sunlit, `col` [0.254, 0.314, 
 **The zones' colours (v11.293, LAND.md; world.js `WOOD_Z`):** the crown's colour is the leaf taken through three of Earth's mechanisms in turn, each by a share
 woodAt already had the fields for — dry (the dry share, as before: toward `dryL`, `dry` over the canopy's depth), cloud (the windward flank from `CLOUD_H` 650
 ± 150 m to the inversion, 1,550, −100/+150: the leaf × `leafK` 0.9 with `mossK` 0.3 of a mat's coat, `moss` [0.29, 0.33, 0.14], an estimate), hairs (over the
-inversion from +50 to +450 m, and at `hairYK` 0.5 of that on young ground, `young` 0.04 → 0.2: `hairK` 0.4 toward a grey of `hairL` 1.2 × the crown's
+inversion from +50 to +450 m, and at `hairYK` 0.5 of that on young ground, development 3.6 → 2.6 (`hairY`, v11.294; `young` 0.04 → 0.2 to v11.293): `hairK` 0.4 toward a grey of `hairL` 1.2 × the crown's
 luminance) — and the canopy is the crown × `can` (`col` over `leaf`). The canopy goes to the shaders as three bytes in `aWood.w` (scene.js `WOOD_DEC`:
 powers of two and integers, exact in a highp float; the dry share to v11.292); the crown, unpacked, to the trees (`_wd.c`, chunks.js `woodPick`: the
 pick × the crown over the leaf), and the trees' jitter keeps its hue only in proportion to the crown's saturation over the leaf's (`WOOD_JS` 0.48), so a
 greyed crown varies in brightness and not toward lilac. Along m168's windward ray: the leaf to ~650 m, [0.29, 0.35, 0.17] from 750 to 1,500, [0.40, 0.41,
 0.30] at 1,880. Of m168's cover, by woodAt over its land: 39% in the cloud band, 8% over the inversion, 16% dry.
+**The ground's age (v11.294, LAND.md "The ground's age"; world.js `AGE`, `flowAge`, `AGE_D`, `AGE_C`; region.js rgRecord's `L.ag`; test/age.js):** sample()'s
+tenth field `age` (`FI.age`) is log₁₀ of the years since the surface was made or bared. A record's land carries ten numbers (`L.ag`): an active shield's
+(state `shield`) `AGE.act` — its flanks 2.3–3.4 by flow, +0.6 off the rift sectors, +0.5 from the summit to the coast; its last flows 0.3–2.3; the caldera
+0.5–1.5; the rift arms 1–2.5 — a post-shield's `AGE.post` (flanks 4–5.2, flows 2.5–4, caldera 3–4, rifts 3–4.5), an old island's all its shield's end
+(age − Ts). islandH reads them where it builds the flanks: a mosaic of flows (`flowAge`: the comb of slots warped by a 1 km noise, `wand` 1.6, each slot
+cut along its length into `nb` 3.2 pieces, each piece's age its draw; each seam between flows at its own place in its slot, `skew` 0.7 of it about the
+middle (`flowSeam`: flows 0.3–1.7 slots wide), wandering across the slope by `lobe` 40 m over ~1/`lf` 250 m; `blend` 0.25 of a slot's or a piece's width
+between them, never under `bm` 40 m of slot; `edge` 0.3 older at a seam, over a sixth of a slot or `em` 30 m — with every seam mid-slot and straight the
+summit wore even spokes); the last flows (by `flow` 0.05 → 0.4), the caldera's floor and its overflows (`cdW` 4 walls' widths past the rim), the rift arms (`rwk`), the valleys
+(their cut over `vlyD` 10 → 250 m toward `vly` 4.5 → 3) and the collapses' scars (each scar's age, `RG_CL` slot 19) only ever younger. A platform's ground
+is `sea` 7.5. **Development** (woodAt, `_wd.dev`) is the age a slope can hold (`slip` 6.5 on the flat → 3.5 at gradient 1) plus the rain's (`rain` −1.3 → +1
+over the rain index `rainR` 0.15 → 0.9: the lee's dry forest most of its cover by ~10 kyr); it drives the turf (`turf` 2.2 → 3.2), the cover (`wood` 2.6 → 3.6), the canopy's height (`hLo` 0.35 → all of it over `hUp`
+3 → 4.6; × (1 − `oldK` 0.45) over `old` 6.3 → 7.5), the bogs (`bog` 6.6 → 7.2 × flat, `bogS` 0.15 → 0.05, × wet, `bogR` 0.7 → 0.85; the cover × (1 − `bogK` 0.7)
+of it) and the hairs. terrainColor's ground (`AGE_C`): fresh lava `lava` [0.085, 0.085, 0.095] under development `fresh` 1.6 → 2.8; crusts over 1.4 → 2.2 and
+gone over 2.8 → 3.6 (`crustK` 0.65), the dry's `patina`, the middle's `lichen`, the wet's `moss` by the rain index over `crustR` 0.3 / 0.55 / 0.85; the soil's
+tan only from `soil` 1.8 → 3; red `clay` over `old` 6 → 7 where it is bare; a bog's `bog` mat × `bogK` 0.85 of its open ground. far.js `woodImpGen` bounds
+the cover at slope 0 over a bog's cut, then takes the slope at the grid's vertex as the cell does. m168: 12% of its land under 100 yr, 5% to 1 kyr, 61% to
+10 kyr, 23% to 100 kyr; its cover 0.510 → 0.549 (the windward's 1–10 kyr ground closed forest, the last flows and the lee's young lava open). m122's mean
+canopy 11.4 → 8.8 m and m109's 5.2 → 3.8 m (the leached planezes; their valleys keep their height), their cover 0.63 → 0.60 and 0.33 → 0.31 (the bogs).
 **Three tiers, one rule:** `terrainColor` writes four floats a vertex — the cover, the canopy's height × cover with the crowns' relief (`WOOD.H` 22 m in the
 wet, 0.45 of it in the dry and stunted 0.55 by the cloud forest's top, ±30% on a ~14 m noise), the crowns' light 0.82–1.18, the canopy's colour (v11.293; the dry share to v11.292) — as `aWood` on
 the cells' terrain, the far regions' and the horizon's meshes; the vertex shader raises the vertex and mixes the canopy's colour by the cover by distance

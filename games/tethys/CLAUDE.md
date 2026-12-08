@@ -138,7 +138,7 @@ dist.js; `archive/` old docs kept whole; `parked/` code kept out of the game, un
 |---|---|
 | rec.js · probe.js | the flight recorder (loaded first) · the probe (F8: each part of the frame skipped in turn on the person's GPU, v11.208). The recorder: every frame by phase and place, the GPU's time by pass (`recGpu`), the worst frames, the errors; F9 / `report()` sends it, `machine()` names the browser |
 | util.js | math helpers, `mulberry`, value noise |
-| world.js | the world as a function: `sample(x,z)` → the ground and nine fields `FI`; `envW`; tide, clock, sun, moon, the year, weather, waves; the water's colour and plankton; oxygen; aprons; reef caps `CARB`; `lightPhys`; the wood `woodAt` |
+| world.js | the world as a function: `sample(x,z)` → the ground and ten fields `FI`; `envW`; tide, clock, sun, moon, the year, weather, waves; the water's colour and plankton; oxygen; aprons; reef caps `CARB`; `lightPhys`; the wood `woodAt` |
 | region.js | the region as a plume's history (`regionModel`, `REGION_K`); at load its members become the `ISLANDS` records (`rgBuild`) and its floor the world's (`rgFloor`) |
 | physics.js | contact: the collider hash, capsules, verlet chains and rigs, body push, disturbance lists |
 | scene.js | the tier `Q`, renderer, camera, lights, the fog, shadow maps, every shared material, the resolution `RES` |
@@ -170,8 +170,8 @@ diversity, believability, review) · `CHANGELOG.md` history · `HANDOFF.md` now 
 
 ## Architecture
 
-- **The world is a function.** `sample(x,z,out)` (world.js) is the one truth: the ground and nine fields (`FI`: sub, flow, expo, nut, turb,
-  young, heat, shel, rel), analytic geology plus fbm; no biome ids anywhere. The height alone is `sampleH(x,z)` (v11.205: no array made for fields nobody reads). The islands are records (`ISLANDS`, `islandH` in each island's own
+- **The world is a function.** `sample(x,z,out)` (world.js) is the one truth: the ground and ten fields (`FI`: sub, flow, expo, nut, turb,
+  young, heat, shel, rel, age — log₁₀ of the years the surface has stood, v11.294), analytic geology plus fbm; no biome ids anywhere. The height alone is `sampleH(x,z)` (v11.205: no array made for fields nobody reads). The islands are records (`ISLANDS`, `islandH` in each island's own
   frame: region.js's members, none pinned since v11.280) summed by smooth max over the model's floor (two records' meeting filled no higher than
   `FILL_TOP`, −20), found through the index (`RIX`, `recsAt` — never a loop over every record). Check any change to `islandH` or
   `sample` against the last commit's world over the old square, and say what moved. Species and structures carry `env` envelopes (`envW`,
@@ -441,7 +441,7 @@ diversity, believability, review) · `CHANGELOG.md` history · `HANDOFF.md` now 
   submit and any wait), **gpu** (the card's own time, where the browser times it), heap, the tier, the medium, the place, oxygen, tide, hour,
   year, sun, moon, light, cloud, rain; the fog, audio and ecology lines. With it open the keys tune — the fog (`FOG_TUNE`: 1-2 3-4 5-6 7-8 9-0 -= [] ,. ;/
   o-n t-y u-i), the sound (`AU_TUNE`: g-h j-k v-b), the camera (`CAM_TUNE`: ←→ fov, pgdn-pgup the first person's, ↓↑ the arm); Backspace resets.
-- **The console**: `tp(x,z,y)` (y above the ground, or a negative absolute depth; clamped to the world); `skip(days)` (in play; the clock on by game
+- **The console**: `tp(x,z,y)` (y above the ground, or a negative absolute depth; clamped to the world); `hover(y)` (held in the air where you are, or y over the ground; `hover()` again falls; v11.294); `skip(days)` (in play; the clock on by game
   days, a fraction moving the hour; boot is phase 0.6 of `YEAR_D` 185, so `skip(28)` is the windy peak and `skip(120)` the still); `falls()`, `palls()` (pall ground nearest the stage: `tp(4830,3361,-650)`, test/places.js `deep`), `milky()` (each with the `tp()` or `skip()` to it); `wmap.st`
   (what the world map cost); `report()` (F9); `probe()` (F8);
   `machine('home')` (this browser's name in its reports); `tier()` (this start's tier, why, and the machine's verdict; `tier('forget')` judges again).

@@ -4,6 +4,16 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.294 (7 Dec 2026): the ground's age** (LAND.md "The ground's age", its step 2; world.js `FI.age`, `AGE`, `flowAge`, `AGE_D`, `AGE_C`,
+`woodAt`; region.js `L.ag`; chunks.js `terrainColor`; far.js `woodImpGen`; test/age.js). sample()'s tenth field is log₁₀ of the years the surface has
+stood: an active shield a mosaic of flows (m168: 12% of its land under 100 yr, 61% 1–10 kyr, 23% 10–100 kyr, near Hawai'i Island's), its caldera and
+rift arms decades, a post-shield's flanks 10–160 kyr, an old island's planezes Myr and its valleys and slide scars younger. Development (the age a
+slope holds + the rain's term) lays Earth's sequence on it: black lava, crusts (patina, lichen, moss by the rain), turf, the forest's cover and height,
+red clay and stunted canopies on leached ground, bogs on old flat wet ground. The flows' seams are uneven and lobed (the summit drew a sunburst,
+then even spokes, before). Cost: `sample()` ×1.14–1.20 on the land-heavy window, the cells, the load and the frame within noise. A carcass fall's
+array was nine wide (fixed). `hover()` in the console holds the player in the air. **Ask:** the windward's last flows black through the forest (`tp(-8995,6204,200)`); the summit's flows, spokes or not
+(`tp(-17000,-16500,80)`); crusts underfoot; the old islands' stunted planezes and tall valleys; the lee coast's fewer trees.
+
 **v11.293 (7 Dec 2026): the land's plants, and the forest's zones** (LAND.md, new; world.js `WOOD_Z`, `woodAt`; scene.js `WOOD_DEC`; horizon.js;
 chunks.js `woodPick`; test/zones.js). Discussed with the person: Earth's record of plants on land, and what Tethys's continents and the 3 Dec rule
 make of it. Their answers (TETHYS.md, LAND.md): **flyers exist** (from the continents; flying hingeshells and ringmouths their leanings); **the land's
@@ -41,15 +51,6 @@ the copies' trunks), the rest at 0.65–0.85 of the far plane. A tree's size, tu
 (4,841 of 4,842): every platewood moved once (the same forest, other trees). Inside the wood ×2.7 the trees in sight and ×1.30 the triangles, the
 frame ×1.09 in the software proxy; elsewhere within ×1.05. **Ask:** from a height over the wood, is the 450 m line gone, and does the roof at ~1.3 km
 read as the forest's top; walking, any pop at 220 m or 450 m; the frame rate in the wood.
-
-**v11.289 (7 Dec 2026): one sea** (GLOBE.md §11.2, the person's order 1–2–3; scene.js `SEA_RGH`, `seaRough`, `ripVar`, `seaGk`, `seaCol`;
-atmosphere.js the surface's top; horizon.js `HZ_SEA_MAT`; test/horizon_page.js). The near water ended at the far plane in a square line, and past it
-the sea was a flat mirror with no glitter and no cloud. Now the slopes too small to draw go on as roughness (the glint's lobe with Smith's masking,
-the mirrored ray, the Fresnel), the surface's last stretch goes over to the far sea's column, and the far sea is the surface's rule by hand with each
-point's cloud: one sea to the horizon, the road of glitter toward a low sun running to it. Over open sea the frame is ×1.14 in the software proxy
-(the surface ×1.20); elsewhere nothing moved. **Ask:** the line on the water from the shore and a height; the road toward a low sun; the sea by
-the horizon from a swimmer's eye (darker now); the frame rate over open sea. **Seen** by the person (7 Dec): *"Wow the distant clouds look
-awesome"*, and on merging it *"Looks incredible"*; the asks not yet answered one by one.
 
 ## Open
 
