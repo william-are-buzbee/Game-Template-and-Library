@@ -760,6 +760,7 @@ const shsRT=new THREE.WebGLRenderTarget(4,4); // where that render's (empty) pic
 hemi.layers.enable(1);plight.layers.enable(1);for(const l of lightPool)l.layers.enable(1); // the pass's render projects the same count of each kind of light as the main one (sunS for sun), so three's light-state hash — and every material's program binding — is untouched by it
 const _fio=THREE.Frustum.prototype.intersectsObject; // r128: the object's geometry sphere by its matrixWorld — useless for an instanced mesh, whose instances are anywhere; shBounds is the mesh's real sphere
 THREE.Frustum.prototype.intersectsObject=function(o){return o.shBounds?this.intersectsSphere(o.shBounds):_fio?_fio.call(this,o):true;};
+const SHS_EXTRA=[]; // v11.297: meshes the dev tools add (grove.js: the grove, the scale figure), cast as a cell's structures are
 let shsDirty=true,shsT=0,shsMs=0,shsN=0;const SHS_C=new Float32Array([1e9,0,0]),SHS_LD=new Float32Array(3);
 function shadowDirty(ch){if(!ch||cellInBox(ch,SHS_C,SHS_R+SHS_MOVE))shsDirty=true;} // a cell far from the box changes nothing in it
 // does the cell's box (x0..x0+CELL, minH..maxH, z0..z0+CELL) overlap the shadow box round c? The cell's corners projected on the box's
@@ -797,12 +798,14 @@ function updateShadowS(dt,force){ // after updateShadow (shadowFrame has run); f
   const st=force||FX.statics,gr=force||FX.ground;shsVis.length=0;
   for(const ch of chunks.values()){if(!cellInBox(ch,SHS_C,SHS_R))continue;shsVis.push(ch,ch.group.visible);ch.group.visible=true;
     if(st){for(const m of ch.flora)m.castShadow=true;for(const m of ch.shBig)m.castShadow=true;}if(gr&&ch.terrain)ch.terrain.castShadow=true;}
-  if(st)for(const P of POOLS.values()){P.im.castShadow=true;P.im.count=P.n;} // the species pools (v11.52, chunks.js): every loaded cell's small flora and rock at once — the blocks out of sight too (v11.52.1), a kelp behind you casts ahead
+  if(st)for(const P of POOLS.values()){P.im.castShadow=true;P.im.count=P.n;}
+  if(st)for(const m of SHS_EXTRA)m.castShadow=true; // the species pools (v11.52, chunks.js): every loaded cell's small flora and rock at once — the blocks out of sight too (v11.52.1), a kelp behind you casts ahead
   const en=renderer.shadowMap.enabled,rt=renderer.getRenderTarget();renderer.shadowMap.enabled=true;
   try{renderer.setRenderTarget(shsRT);recGpu(3);renderer.render(scene,camS);recGpuEnd();}catch(e){recGpuEnd();console.warn('world shadows: '+e.message);}
   renderer.setRenderTarget(rt);renderer.shadowMap.enabled=en;
   for(let i=0;i<shsVis.length;i+=2){const ch=shsVis[i];ch.group.visible=shsVis[i+1];for(const m of ch.flora)m.castShadow=false;for(const m of ch.shBig)m.castShadow=false;if(ch.terrain)ch.terrain.castShadow=false;}
   for(const P of POOLS.values()){P.im.castShadow=false;P.im.count=poolCount(P);}shsVis.length=0;
+  for(const m of SHS_EXTRA)m.castShadow=false;
   shMapSU.value=sunS.shadow.map?sunS.shadow.map.texture:null;SHS_P[1]=sunS.shadow.map?1:0;
   shsDirty=false;shsT=SHS_GAP;shsN++;shsMs=performance.now()-t0;
 }

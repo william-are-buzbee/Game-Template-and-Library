@@ -30,7 +30,7 @@ we leave it as is."* Left as is; open below ('a'ā as rubble, not ground). Then,
 the wet forest's understory, the tree as one species that changes its form with the ground, then the rest of the build order):
 
 4. **The order is Claude's, and the tree comes soon.** *"Your order sounds great … I would do cheap things first but trees are a big part of the vibe and
-   feeling of the game so we should do that sooner rather than later."* So: the ground cover (v11.296), the tree (v11.297), then the understory.
+   feeling of the game so we should do that sooner rather than later."* So: the ground cover (v11.296), the tree (v11.298; v11.297 its trial, the grove: 9 below), then the understory.
 5. **The tree has a believable crown,** not the flat plates: *"a believable looking plant that has enough variation or intrigue that we could get some
    really big variants and have some creative room to play with. While preserving believability."*
 6. **Colour by what sees it.** *"As long as the color is informed by … how sight is interpreted by local fauna, I'd say let's follow tethys possible
@@ -46,6 +46,18 @@ the wet forest's understory, the tree as one species that changes its form with 
    what would evolve again (a spore plant's open blades on fresh rock, a parasol crown in a canopy) stays; what is one history's accident (the
    fern's coiled, feathered frond) is Tethys's own to choose. Then: *"let's move onto discussing what trees might look like and some alternative
    'this could plausibly evolve' plants rather than just ferns that directly look like ferns."*
+9. **The jointed ancestry, every form, and a trial in the game** (after the mockups: the pagoda, the candelabra and the colonnade, each with the
+   jointed line's ancestry and with smooth bark; three alternatives to the fern beside v11.296's brake): *"I like the joints for now, and I like them
+   all honestly. For the fern, I think we can try #1 on the left, but the two next to it as well and I would not mind."* Of the cover and the
+   candelabra: *"I do probably prefer a more thick cover but I also want to fully explore things like the tree that has the thick vs smooth ring,
+   because it has very thick looking trunks and fewer limbs that move in directions that aren't just directly up."* Of the stand from above: *"love
+   that look from above"*; of the colonnade: *"I also enjoy how the colonade looks with the thick sparseness around it, makes me want to see all of
+   these varieties around … Maybe we try an experimental test run so I can go look at them in-game."* So (Claude's reading): the trees descend from
+   the jointed line (nodes, whorls, rooting from nodes, the plate as the leaf); the three forms all stay for the rebuild, by place; the canopy closed
+   where it can be; the candelabra explored along two axes — the trunk's girth and its nodes' swelling, and fewer limbs spread wider; the fan brake,
+   the whorl herb and the split ribbon all tried. The trial is v11.297's grove (`grove()` in the console: the forms and fronds to walk among, nothing
+   in the world changed), and the rebuild follows what is chosen in it. And *"a human at scale in-game … if you hit H, it would spawn a human shape
+   next to you … just for me for fun"*: v11.297's H.
 
 ## Earth's record — what each step solved
 
@@ -291,7 +303,7 @@ island's strand: two thirds of the land, and 94% of the tallest shield, was abov
 - **Drawn near.** The tussock, the brake and the cushion are under a metre or two: drawn to 160 m and faded over the last 40 (scene.js `MATGT`,
   `THIN_CUT`, as the seagrass since v11.239); past it the turf's paint carries them. The scrub keeps `FLORA_FAR`.
 
-What is not here: the forest floor under a canopy (the understory, v11.298), the dry lee's own forest and cover, the strand's drift line, the
+What is not here: the forest floor under a canopy (the understory, v11.299), the dry lee's own forest and cover, the strand's drift line, the
 crusts as plants (the paint carries them), grass-like tufts pollinated by the wind (the tussock stands in).
 
 ## Holdovers this finds
@@ -311,7 +323,7 @@ crusts as plants (the paint carries them), grass-like tufts pollinated by the wi
 2. **The ground's age** (v11.294; v11.295 up close: sharp margins, relief, bare rock): a surface-age field from the region model and the flows, and the age sequence on it (crusts, brakes, pioneers; the old
    summits' bogs).
    Then (8 Dec 2026, decided 4 above): **the ground cover** over the whole island by zone (v11.296: the brake, the cushion, the tussock and the scrub
-   everywhere), **the tree** (v11.297: the dust-seed tree's forms), **the wet forest's understory** (v11.298) — the rest as below.
+   everywhere), **the tree** (v11.297 its trial, the grove; v11.298 the jointed line's forms, decided 9 above), **the wet forest's understory** (v11.299) — the rest as below.
 3. **The wet forest's strata**: trunked fronds, rosette trees, climbers, coats, the fixers' emergents in the gulches.
 4. **The dry lee**: its forest and its cover.
 5. **The cloud forest and above the inversion.**
@@ -328,4 +340,8 @@ Every step's cost is measured: land species are pools within `FLORA_FAR` as the 
    [What came from elsewhere](#what-came-from-elsewhere) says.
 4. ~~Fruit colours on screen~~ — decided 8 Dec 2026 (6 above): by the flyers' eyes, Earth's range.
 5. Young 'a'ā as a pile of clinker rather than ground with relief (the person, 8 Dec 2026: left as is for now).
-6. The fronds' own form, less Earth's fern (the person, 8 Dec 2026, decided 8 above): the lineage discussed, mockups, then the brake rebuilt.
+6. The fronds' own form, less Earth's fern (the person, 8 Dec 2026, decided 8 above): the lineage discussed, mockups, then the brake rebuilt. Three
+   tried in v11.297's grove (9 above): the fan brake, the whorl herb, the split ribbon — which, and where, after the person has walked among them.
+7. The trees' forms (9 above, all three kept): which candelabra of the grove's nine (the trunk's girth by the limbs' spread), and where each form
+   stands — Claude's proposal (8 Dec, not yet answered), to be checked in the grove: the pagoda on open, sunny ground, the candelabra on the exposed,
+   windy lee, the colonnade on wet, soft lowland.
