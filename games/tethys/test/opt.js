@@ -13,6 +13,8 @@ if(process.argv[2]!=='--child'){
   for(const l of lines)if(/^ {2}(ok|FAIL) |^opt:/.test(l))console.log(l);
   let fails=lines.filter(l=>/^ {2}FAIL /.test(l)).length+(r.status===0?0:1);
   const ok=deopts<=12;console.log((ok?'  ok   ':'  FAIL ')+'islandH thrown out of optimised code '+deopts+' times (no more than 12 — the compiles\' timing moves it a little; v11.196: 25 and more)');if(!ok)fails++;
+  if(!ok){const W=new Map();for(const l of lines){const m=/reason: ([^)]*)\): begin\. deoptimizing 0x[0-9a-f]+ <JSFunction islandH .*bytecode offset (\d+)/.exec(l);if(m){const k=m[1]+' at bytecode '+m[2];W.set(k,(W.get(k)||0)+1);}}
+    for(const [k,n] of [...W].sort((a,b)=>b[1]-a[1]).slice(0,8))console.log('         '+n+'× '+k);} // v11.296: CI threw it out 4,472 times where a session never could; say where, so the next one is a lead, not a guess
   if(r.status!==0&&!/^ {2}FAIL /m.test(out))console.log(out.slice(-2000));
   console.log(fails?fails+' FAILED':'opt: ok');process.exit(fails?1:0);}
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
