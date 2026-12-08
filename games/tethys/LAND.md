@@ -39,6 +39,13 @@ the wet forest's understory, the tree as one species that changes its form with 
    bird-dispersed fruit and bird- or insect-visited flowers, no more saturated than Earth's most saturated.
 7. **Performance is not first this time.** *"I'd rather a laggy forest I love than a clean one I don't, as long as the forest is optimizable."* Each
    step still measures its cost and says how it could be bought back.
+8. **The ground cover stays; the fern is too much Earth's** (after v11.296's preview): *"They look good and I enjoy them for now. In the future I want
+   to re-think the direct earth copy of ferns … in the future we should make them less fern-ey … we should discuss the actual evolutionary tree, look
+   at it, do some mockups/screenshots, then move forward with implementation."* So the brake keeps its look until then, and the order for a line's
+   form is now: the lineage discussed, mockups looked at, then built. The test (Claude's reading): Earth's laws and statistics, never its things —
+   what would evolve again (a spore plant's open blades on fresh rock, a parasol crown in a canopy) stays; what is one history's accident (the
+   fern's coiled, feathered frond) is Tethys's own to choose. Then: *"let's move onto discussing what trees might look like and some alternative
+   'this could plausibly evolve' plants rather than just ferns that directly look like ferns."*
 
 ## Earth's record — what each step solved
 
@@ -321,3 +328,4 @@ Every step's cost is measured: land species are pools within `FLORA_FAR` as the 
    [What came from elsewhere](#what-came-from-elsewhere) says.
 4. ~~Fruit colours on screen~~ — decided 8 Dec 2026 (6 above): by the flyers' eyes, Earth's range.
 5. Young 'a'ā as a pile of clinker rather than ground with relief (the person, 8 Dec 2026: left as is for now).
+6. The fronds' own form, less Earth's fern (the person, 8 Dec 2026, decided 8 above): the lineage discussed, mockups, then the brake rebuilt.
