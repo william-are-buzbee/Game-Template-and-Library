@@ -4,9 +4,19 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.297 (8 Dec 2026): the grove — the jointed trees and fronds to walk among; H, a person for scale** (LAND.md "Decided (8 Dec 2026)" 9, Open
+6–7; src/grove.js `grove`, `GV_CAND`, `gvCand`, the builders `gvPagodaB`, `gvCandelabraB`, `gvColonnadeB`, `gvFanB`, `gvWhorlB`, `gvRibbonB`, `humanB`,
+`humanToggle`; scene.js `SHS_EXTRA`; input.js H; test/grove.js). After the mockups the person chose the jointed ancestry, kept all three forms and all
+three fronds to try, and asked for a trial in the game: `grove()` in the console plants round you on land a stand of pagodas (a roof, a 40 m emergent),
+the candelabras as a grid of nine (the trunk's girth by the limbs' spread), colonnades over open ground with candelabras between, and a plot of each
+frond, and answers with a `tp()` to each; `grove()` again clears it. H puts a 1.75 m person beside you (in play, the lab and the creator). Nothing in the
+world changes; the wood's rebuild (v11.298) follows what is chosen in the grove. Cost: none until called; planted, ~0.5 M triangles in 13 draws and half
+a second to build. **Ask:** which candelabra; the stand from above and inside; the colonnades' roots; which frond replaces the brake, and where; H's
+figure.
+
 **v11.296 (8 Dec 2026): the ground cover over the whole island, by zone** (LAND.md "Decided (8 Dec 2026)" and "The ground cover"; chunks.js
 `TC_L`, `ch.lz`, `TURF_C`, `placeFloraType`; grow.js `landEnv`, `landW`, `zoneTint`, `lcJit`; flora.js `LANDC`, `brakeB`, `frond`, `cushionB`, the
-tussock's and the scrub's `land`; scene.js `MATGT`; test/age.js 7). The person's plant order: the ground cover, then the tree (v11.297, "sooner rather than
+tussock's and the scrub's `land`; scene.js `MATGT`; test/age.js 7). The person's plant order: the ground cover, then the tree (v11.298 after v11.297's grove, "sooner rather than
 later", a believable crown with room for big variants), then the understory; colour by the flyers' eyes in Earth's range; performance not first but
 measured. terrainColor keeps the land's state a vertex (development, rain, cover, cloud band, over the inversion, bog) and a land plant is placed by
 envelopes over it. The tussock and the scrub over the whole island (to v11.295 under 60 m, a holdover), the brake (new: fern rosettes and thickets on
@@ -44,15 +54,6 @@ eight proposed lines, a land grammar, the zones and the build order (next: the g
 and the trees take each zone's colour — dry, the cloud forest's moss, the hairs over the inversion — the canopy as three bytes in `aWood.w`; the
 lee's fire in 28% oxygen found to be a holdover (the lee's cover waits for the dry forest's species). **Ask:** the cloud band and the grey over the
 inversion from the air over m168; LAND.md's Open list (names, the platewood's and the tidewood's rebuilds).
-
-**v11.292 (7 Dec 2026): the shade, the sun, the calm, the stripes** (GLOBE.md §11.4, the person's four; world.js `CLD_DIFF`, `SUN_DISC`,
-`SEA_WARP`, `seaWarp`; clouds.js `cloudC`, `cloudKs`; scene.js `swGLSL`, `skyRefl`, `MIST_L`; atmosphere.js the dome). A cloud's shadow is lit by
-the light the cloud scatters through itself (the diffuse keeps 1 − 0.75·c, the beam 1 − 0.85·c): on screen 0.155 → 0.21 of the sunlit ground. The sun's
-disc goes on after the tone curve, white by day and the beam's orange in the last degree, in a golden aureole. A calm's mirror carries the haze along
-the reflected ray. The stripes from height were the 15 m wave's infinite crests: the wind sea is short-crested now (read at a slowly warped point,
-the physics' `waveH` too). The person's standing word: *"always physical option"* (CLAUDE.md). `waveH` ×1.11 a call; the GPU proxy ×0.94–0.99; the CPU's side of drawing over
-open water read ×1.06–1.58 in four runs (unsynced, both ways elsewhere: unconfirmed). **Ask:** the sea from a height in the evening (stripes?);
-a sunset from the water; cloud shadows on an island from afar (still a dalmatian?); a calm toward a low sun.
 
 ## Open
 

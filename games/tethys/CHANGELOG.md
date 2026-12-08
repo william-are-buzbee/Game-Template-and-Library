@@ -14950,3 +14950,57 @@ and the instances they now place, so fewer tries buy it too.
 4. Over the inversion (`tp(-22605,-22007,3)`): grey moss hummocks on bare ground — moss, or pale pebbles?
 5. The ground cover ends at 160 m and the paint carries it: does its edge show as you move?
 6. The tussock and the scrub's new colour (no longer neon) beside the turf.
+
+## v11.297 — the grove: the jointed trees and fronds to walk among; H, a person for scale (8 Dec 2026)
+
+The person, 8 Dec 2026, of the tree mockups (the pagoda, the candelabra and the colonnade, each with the jointed line's ancestry and with smooth bark;
+the fan brake, the whorl herb and the split ribbon beside v11.296's brake): *"I like the joints for now, and I like them all honestly. For the fern, I
+think we can try #1 on the left, but the two next to it as well … I do probably prefer a more thick cover but I also want to fully explore things like
+the tree that has the thick vs smooth ring, because it has very thick looking trunks and fewer limbs that move in directions that aren't just directly
+up … The busy green birds eye pic is great too … I also enjoy how the colonade looks with the thick sparseness around it, makes me want to see all of
+these varieties around … Maybe we try an experimental test run so I can go look at them in-game."* And: *"a human at scale in-game somehow … if you hit
+H, it would spawn a human shape next to you or something for scale … just for me for fun."* Recorded in LAND.md "Decided (8 Dec 2026)" 9 and Open 6–7.
+A trial, not the rebuild: the wood's tree, its far copies and its cost are v11.298's, from what is chosen here. Nothing in the world changes.
+
+- **`grove()`** (src/grove.js, new, after lab.js; the console). Round the player on land, facing as the camera does: ahead-left a **stand** of 43
+  jointed pagodas 13–22 m tall, 9 m or more apart (a closed roof), a 40 m emergent at its heart, whorl herbs and fan brakes under it; ahead nine
+  **candelabras** 16 m tall in a grid 30 m apart — left to right the trunk thicker (its radius 5, 7.5 and 10% of the height, the nodes swelling 16, 26
+  and 36% over the stem, the bole 42, 38 and 34% of it), near to far fewer limbs spread wider (four leaders forking in threes, rising 43–57°; three
+  in threes at 29–43°; three in pairs at 16–29°, each fork kept 10° or more over level) (`GV_CAND`, `gvCand`); ahead-right four **colonnades** 70 m or
+  more apart over open ground (one a giant, 24 m, its limbs 1.6 times as long), seven candelabras of every kind between, and the ground's fronds
+  (split ribbon most); at the feet a **plot of each frond** 14 m ahead (left the fan brake, middle the whorl herb, right the split ribbon). Its reply
+  says what it planted and gives a `tp()` to each part and one over the stand (with `hover()`). `grove()` again clears it. The builders are the
+  mockups' (`gvPagodaB`, `gvCandelabraB`, `gvColonnadeB`, `gvFanB`, `gvWhorlB`, `gvRibbonB`, the plate `gvPlateGeo`) on the game's kit (grow.js
+  `axis`, `bladeAt`; parts.js), every colour absolute; a plant moved into the grove's frame by `gvPut`, merged in meshes of at most 3,000 parts
+  (`gvMerge`) drawn with MATBIG — no sway, no light through the plates — on land only (over 1 m, slope under 1; the fronds over 0.3–0.5 m). Nothing
+  reads them: no collision, no save, no far copy, no ledger; their own mulberry streams, never the sim's.
+- **H** (input.js; grove.js `humanB`, `humanToggle`): a person 1.75 m tall, standing, arms down, facing the camera — beside the player (on the ground
+  where the body's underside is within 2.5 m of it, else its middle at the body's height, as a diver beside it) or beside the body in the lab and the
+  creator. H again takes it away. Not with the readout open (its H is the sound's volume) or while typing in a field.
+- **Their shadows** (scene.js `SHS_EXTRA`): the dev tools' meshes cast into the world's map as a cell's structures do, set for the map's pass and unset
+  after it; empty unless one is out, so the pass's work is two loops over nothing.
+- **Tests.** test/grove.js (new, in --test, 5 s): every builder builds from the kit and lands within 40% of the mockups' triangles; the grid's thickest
+  trunk's foot twice the mockup's; the widest spread's crown 0.64 as tall as it is wide against the mockup's 0.98; a plant put keeps its triangles and
+  stands on the ground where it is put; the figure 1.75 m.
+- **Seen** (scratchpad shots, not committed; planted on the dry lee's open ground at (37120, −20480), facing down the slope, 11 h). From 25 m back: the
+  candelabras ahead on the hill, the stand's tiered trunks to the left, the colonnades' roots on the far right, the fronds' plots at the player's feet.
+  The candelabra grid from the side: umbrella crowns on thick, ringed trunks, the far row low and wide. The stand from 70 m up: a closed roof of plates,
+  darker than the mockup's in a cloud's shadow. Under it: ringed trunks and whorled limbs against the sky. The fronds close: the fan brake's pleated
+  fans, the whorl herb's tiers, the split ribbon's forking straps. H's figure beside the soft-arm, which stands a head taller than it and three times
+  as long; in the creature lab, beside the soft-arm in open water (its middle at the body's height), and gone on the second H. Where the stand meets the dry lee's own wood, today's platewoods stand among the pagodas (nothing of the world's is taken out). Shading
+  speckles on dark trunks and grass in shade are the software renderer's, the same with the grove's shadows off.
+
+**Cost.** Nothing until it is called: the static shadow map's pass loops over `SHS_EXTRA` twice (empty), and test/gpu.json holds at the seven places.
+Planted at the dry lee: 514k triangles in 13 meshes (13 draws of MATBIG's program, the big creatures' far copies' — a compile at the first call if none
+has drawn yet; fewer where the land is broken, a plant needs ground); built in about half a second
+(Node, the same builders and merges: 0.15–0.22 s building, 0.25–0.41 s merging), a stall at the call. Under software WebGL the frame's whole drew 1.4–1.7M
+triangles with the grove in view. The person's GPU: unmeasured; the grove is a dev tool and a trial, not a measure of the rebuilt wood.
+
+**Unseen, ask in this order:**
+1. The candelabra grid (`grove()` on open land, then the `tp()` it gives): which trunk and which spread — or a point between (any of the nine, or "the
+   thick one with the middle spread")?
+2. The stand from above and inside (the two `tp()`s): is this the roof, and is it thick enough? The 40 m emergent: enough of a giant?
+3. The colonnades with open ground round them: the jointed roots straight, the young ones still hanging — right, or more wandering?
+4. The three fronds at your feet: which replace the brake, and where (the fan brake on the young flows? the whorl herb under the trees? the split
+   ribbon in the open)?
+5. H: the figure beside your animal, in the creator too — the right size and look for judging scale?

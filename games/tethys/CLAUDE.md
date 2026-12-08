@@ -158,6 +158,7 @@ dist.js; `archive/` old docs kept whole; `parked/` code kept out of the game, un
 | effects.js · worldmap.js · save.js | the effects list (`e`) · the world map (`n`) · slots, the profile, `startNew`/`startFrom`, `slotDeath` |
 | step.js | the fixed step (v11.210): `simStep`, the accumulator's constants, the drawing between steps (`lerpSnap`, `lerpApply`, `lerpRestore`) |
 | menu.js zoo.js creator.js lab.js · input.js main.js | the menu, the bestiary, the creator's overlay (v11.248: the lab as pictures for the player), the creature lab · input; the boot `BOOT`, the frame loop, the readout |
+| grove.js | the dev tools of the land's trial (v11.297): `grove()`, the jointed trees and fronds round the player; H's 1.75 m person for scale |
 
 **The docs**, most upstream first (each at length in README.md). When a doc's Open list says a choice is the person's, ask.
 **`TETHYS.md` what Tethys is: the rule, the givens, what is not derived yet — above everything** · `PLANET.md` the planet, its rules and the roster — the game changes when it conflicts · `TAXA.md`, `FLORA.md`, `REEF.md` the sessile life
@@ -435,13 +436,13 @@ diversity, believability, review) · `CHANGELOG.md` history · `HANDOFF.md` now 
 
 - **Keys.** `n` the world map (wheel zooms, drag pans, a click teleports, `o` the marks); `z` the bestiary (←→ step, space strike, s cruise);
   `l` the lab, `p` place its spec; `e` the effects list; `b` the sound bench (1 one-shots, 2 noise and irs, 3 the beds, 4 a live capture, 5 the mix here offline; needs
-  `node serve.js`; `node test/sound.js` runs 1–3 and the mixes headless, v11.249); `f` first person; `x` lay a clutch (any body but a drifter's, grown, on the floor; a soft ringmouth once, then it broods; a
+  `node serve.js`; `node test/sound.js` runs 1–3 and the mixes headless, v11.249); `f` first person; `H` a 1.75 m person beside you for scale (in play, the lab and the creator; again takes it away; v11.297); `x` lay a clutch (any body but a drifter's, grown, on the floor; a soft ringmouth once, then it broods; a
   hingeshell at a den; it opens the editor at conception, where `l` lays); `r` or right mouse grab, click bite; `Q` the body's ability; `M` mute; **F9** send a report; **F8** the probe: what each part of the frame costs this GPU here (~15–30 s, hold still, leave the window be; kept for the next report).
 - **The readout**: backquote (or `'`, F3) — fps, frame ms, work/worst, gen, res, draws, tris, cells, pools, far, creatures, phys, render (the
   submit and any wait), **gpu** (the card's own time, where the browser times it), heap, the tier, the medium, the place, oxygen, tide, hour,
   year, sun, moon, light, cloud, rain; the fog, audio and ecology lines. With it open the keys tune — the fog (`FOG_TUNE`: 1-2 3-4 5-6 7-8 9-0 -= [] ,. ;/
   o-n t-y u-i), the sound (`AU_TUNE`: g-h j-k v-b), the camera (`CAM_TUNE`: ←→ fov, pgdn-pgup the first person's, ↓↑ the arm); Backspace resets.
-- **The console**: `tp(x,z,y)` (y above the ground, or a negative absolute depth; clamped to the world); `hover(y)` (held in the air where you are, or y over the ground; `hover()` again falls; v11.294); `skip(days)` (in play; the clock on by game
+- **The console**: `tp(x,z,y)` (y above the ground, or a negative absolute depth; clamped to the world); `hover(y)` (held in the air where you are, or y over the ground; `hover()` again falls; v11.294); `grove()` (v11.297: the jointed trees and fronds of the 8 Dec mockups planted round you on land, with a `tp()` to each part; again clears it); `skip(days)` (in play; the clock on by game
   days, a fraction moving the hour; boot is phase 0.6 of `YEAR_D` 185, so `skip(28)` is the windy peak and `skip(120)` the still); `falls()`, `palls()` (pall ground nearest the stage: `tp(4830,3361,-650)`, test/places.js `deep`), `milky()` (each with the `tp()` or `skip()` to it); `wmap.st`
   (what the world map cost); `report()` (F9); `probe()` (F8);
   `machine('home')` (this browser's name in its reports); `tier()` (this start's tier, why, and the machine's verdict; `tier('forget')` judges again).
