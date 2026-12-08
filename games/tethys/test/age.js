@@ -1,17 +1,20 @@
 // test/age.js — the ground's age and the sequence on it (v11.294, LAND.md "The ground's age"; world.js AGE, flowAge, AGE_D, AGE_C, woodAt;
 // region.js rgRecord's L.ag; chunks.js terrainColor; far.js woodImpGen). 1. The tallest island, an active shield, against Earth's: a little of
 // its land under 100 yr, most of it 1–10 kyr, some 10–100 kyr, none older (Hawai'i Island's split, LAND.md). 2. An old shield's planezes at its
-// shield's end and its valleys younger. 3. The field has no step: along lines across the flanks no two points 2 m apart differ by more than
-// 0.1, and the largest is a ramp (the near reads its fields from the cell's grid, the far from sample(): test/woodfar.js). 4. The sequence: fresh rock darker than any
+// shield's end and its valleys younger. 3. A flow's margin is metres wide, and a ramp, not a step (v11.295: to v11.294 no two points 2 m apart
+// differed by more than 0.1 — the margins a quarter of a slot wide, the near and far trees reading different points; now both read the tree's
+// own, test/woodfar.js). 4. The sequence: fresh rock darker than any
 // forest floor and carrying no wood; the wet windward flank on 1–10 kyr ground a closed forest; the old planezes' canopy lower than the old
 // island's valleys'; bogs only where the development is old, the ground flat and the rain heavy. 5. far.js's bound: the cover on the flat less a
-// bog's cut is never less than the cover at any slope. In --test.
+// bog's cut is never less than the cover at any slope. 6. The relief (v11.295, world.js AGE.rl): none on the old shield; on the active one the
+// young flows stand over the ground they buried, the margins between a young flow and old ground a front of metres; the turf's species read the
+// development (flora.js `turf`). In --test.
 'use strict';
 const fs=require('fs'),path=require('path'),os=require('os');
 const ROOT=path.join(__dirname,'..');
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
-js+='\nglobal.__A={ISLANDS,sample,sampleH,woodAt,terrainColor,_wd,FI,NF,STEP,AGE,AGE_D,WOOD};';
+js+='\nglobal.__A={ISLANDS,sample,sampleH,woodAt,terrainColor,_wd,FI,NF,STEP,AGE,AGE_D,WOOD,FLORA_BY_ID};';
 const tmp=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'tethys-age-')),'bundle.js');fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
 const log=console.log;console.log=()=>{};console.warn=()=>{};require('./stub.js');require(tmp);console.log=log;
 const Z=global.__A;let fails=0;const ok=(c,m)=>{log((c?'  ok   ':'  FAIL ')+m);if(!c)fails++;};
@@ -31,7 +34,7 @@ function grid(R,G,fn){const rr=R.land.r*(R.sc||1)*1.05;for(let x=R.x-rr;x<=R.x+r
 {let worst=0,at='',wa=null;for(const R of [act,old])for(let k=0;k<12;k++){const t=k/12*2*Math.PI,ca=Math.cos(t),sa=Math.sin(t);let pa=null;
     for(let d=200;d<R.land.r*(R.sc||1);d+=2){const x=R.x+ca*d,z=R.z+sa*d,s=Z.sample(x,z,f);if(s.h<=4){pa=null;continue;}const a=f[Z.FI.age];if(pa!==null){const dd=Math.abs(a-pa);if(dd>worst){worst=dd;at=R.id+' '+x.toFixed(0)+','+z.toFixed(0);wa=[x-ca*2,z-sa*2,x,z];}}pa=a;}}
   let sub=0;{const [x0,z0,x1,z1]=wa;let p=null;for(let i=0;i<=40;i++){Z.sample(x0+(x1-x0)*i/40,z0+(z1-z0)*i/40,f);const a=f[Z.FI.age];if(p!==null)sub=Math.max(sub,Math.abs(a-p));p=a;}}
-  ok(worst<0.1&&sub<worst/8,'along 24 lines across both islands\' land every 2 m: the largest change '+worst.toFixed(4)+' (under 0.1, a log over 20 m: a flow\'s margin drawn over a cell\'s grid; at '+at+'), and a ramp there, not a step: its largest fortieth of the 2 m '+sub.toFixed(4)+' (under an eighth of it)');}
+  ok(worst>0.5&&sub<worst/8,'along 24 lines across both islands\' land every 2 m: the largest change '+worst.toFixed(4)+' (over 0.5: a flow\'s margin metres wide, at '+at+'), and a ramp there, not a step: its largest fortieth of the 2 m '+sub.toFixed(4)+' (under an eighth of it)');}
 // 4. the sequence
 {let fr=0,frD=0,frL=0,frW=0,fo=0,foL=1,wet=0,wetC=0;const lum=()=>0.2126*tc[0]+0.7152*tc[1]+0.0722*tc[2];
   grid(act,250,(x,z,h)=>{const sl=slope(x,z,h);if(sl>0.4)return;const c=Z.woodAt(x,z,h,sl,f,o,0),dv=Z._wd.dev,r=Z._wd.r;Z.terrainColor(x,z,h,f,sl,tc,0,null);const L=lum();
@@ -46,4 +49,16 @@ function grid(R,G,fn){const rr=R.land.r*(R.sc||1)*1.05;for(let x=R.x-rr;x<=R.x+r
 // 5. far.js's bound
 {let n=0,bad=0;for(const R of [act,old])grid(R,500,(x,z,h)=>{const c0=Z.woodAt(x,z,h,0,f,o,0),ub=c0/(1-Z.AGE_D.bogK*Z._wd.bog);for(const sl of [0.05,0.1,0.2,0.4,0.8,1.2,1.6]){n++;if(Z.woodAt(x,z,h,sl,f,o,0)>ub+1e-12)bad++;}});
   ok(n>1000&&bad===0,n+' points and slopes: the cover never over the flat\'s less its bog\'s cut ('+bad+' over) — far.js\'s first test drops no tree the near keeps');}
+// 6. the relief
+{const RL=Z.AGE.rl,keep=JSON.stringify(RL),lft=Z.AGE.lft.slice(),flat=()=>{RL.t=[0,0];RL.lev=0;RL.aa=0;RL.pa=0;Z.AGE.lft=[0,0];},back=()=>{Object.assign(RL,JSON.parse(keep));Z.AGE.lft=lft;}; // flat: no relief, and the last flows (AGE.lft) none thick
+  const pts=(R,G)=>{const P=[];grid(R,G,(x,z,h)=>P.push([x,z,h,f[Z.FI.age]]));return P;};
+  const P0=pts(old,300);flat();let od=0;for(const [x,z,h] of P0)od=Math.max(od,Math.abs(Z.sampleH(x,z)-h));back();
+  ok(P0.length>500&&od===0,old.id+' (old): no relief at any of '+P0.length+' land points (the most moved '+od+' m)');
+  const P1=pts(act,250);flat();let yN=0,yS=0,oN=0,oS=0;for(const [x,z,h,a] of P1){const d=h-Z.sampleH(x,z);if(a<1.5){yN++;yS+=d;}else if(a>3.9){oN++;oS+=Math.abs(d);}}back();
+  ok(yN>50&&yS/yN>3&&oN>50&&oS/oN<0.5,act.id+' (active): its '+yN+' points on flows under 30 yr stand '+(yS/yN).toFixed(1)+' m over the ground they buried on the mean (over 3; the last flows\' own thickness with it), its '+oN+' on ground over 8 kyr '+(oS/oN).toFixed(2)+' m (under 0.5)');
+  let fr=0,frN=0;for(const rr of [0.25,0.35,0.45,0.55,0.65,0.75]){const R=rr*act.land.r*act.sc*0.8,N=Math.round(2*Math.PI*R/2);let pa=null,ph=null; // circles: across the flows, which run down the slope
+    for(let i=0;i<N;i++){const t=i/N*2*Math.PI,x=act.x+Math.cos(t)*R,z=act.z+Math.sin(t)*R,s=Z.sample(x,z,f),a=f[Z.FI.age];if(s.h<=10){pa=null;continue;}
+      if(pa!==null&&Math.abs(a-pa)>1.2){frN++;const up=(a<pa?s.h-ph:ph-s.h);if(up>1)fr++;}pa=a;ph=s.h;}}
+  ok(frN>20&&fr/frN>0.5,frN+' margins crossed (on six circles round it, every 2 m) where the age changes by over 1.2 logs in 2 m: on '+(100*fr/frN).toFixed(0)+'% the younger side stands over a metre above the older there (a front, not a stain)');
+  const T=Z.FLORA_BY_ID.tussock,S=Z.FLORA_BY_ID.scrub;ok(T&&T.turf&&S&&S.turf,'the tussock and the scrub are the turf\'s (flora.js turf: chunks.js reads the development a vertex, none on fresh lava)');}
 log(fails?'age: '+fails+' FAILED':'age: all ok');process.exit(fails?1:0);

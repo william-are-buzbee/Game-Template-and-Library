@@ -540,24 +540,35 @@ powers of two and integers, exact in a highp float; the dry share to v11.292); t
 pick × the crown over the leaf), and the trees' jitter keeps its hue only in proportion to the crown's saturation over the leaf's (`WOOD_JS` 0.48), so a
 greyed crown varies in brightness and not toward lilac. Along m168's windward ray: the leaf to ~650 m, [0.29, 0.35, 0.17] from 750 to 1,500, [0.40, 0.41,
 0.30] at 1,880. Of m168's cover, by woodAt over its land: 39% in the cloud band, 8% over the inversion, 16% dry.
-**The ground's age (v11.294, LAND.md "The ground's age"; world.js `AGE`, `flowAge`, `AGE_D`, `AGE_C`; region.js rgRecord's `L.ag`; test/age.js):** sample()'s
+**The ground's age (v11.294, LAND.md "The ground's age"; v11.295 up close, LAND.md "Up close"; world.js `AGE`, `flowAge`, `AGE_D`, `AGE_C`; region.js rgRecord's `L.ag`; test/age.js):** sample()'s
 tenth field `age` (`FI.age`) is log₁₀ of the years since the surface was made or bared. A record's land carries ten numbers (`L.ag`): an active shield's
 (state `shield`) `AGE.act` — its flanks 2.3–3.4 by flow, +0.6 off the rift sectors, +0.5 from the summit to the coast; its last flows 0.3–2.3; the caldera
 0.5–1.5; the rift arms 1–2.5 — a post-shield's `AGE.post` (flanks 4–5.2, flows 2.5–4, caldera 3–4, rifts 3–4.5), an old island's all its shield's end
 (age − Ts). islandH reads them where it builds the flanks: a mosaic of flows (`flowAge`: the comb of slots warped by a 1 km noise, `wand` 1.6, each slot
 cut along its length into `nb` 3.2 pieces, each piece's age its draw; each seam between flows at its own place in its slot, `skew` 0.7 of it about the
-middle (`flowSeam`: flows 0.3–1.7 slots wide), wandering across the slope by `lobe` 40 m over ~1/`lf` 250 m; `blend` 0.25 of a slot's or a piece's width
-between them, never under `bm` 40 m of slot; `edge` 0.3 older at a seam, over a sixth of a slot or `em` 30 m — with every seam mid-slot and straight the
-summit wore even spokes); the last flows (by `flow` 0.05 → 0.4), the caldera's floor and its overflows (`cdW` 4 walls' widths past the rim), the rift arms (`rwk`), the valleys
+middle (`flowSeam`: flows 0.3–1.7 slots wide), wandering across the slope by `lobe` 40 m at ~1/`lf` 250 m down to tens of metres (`lo` 4 octaves); every
+margin, seam and toe sharp, a ramp `ew` 3 m either side (a cell's grid step; v11.294 blended over a quarter of a slot, 130 m and more: "a brown color
+palette swap"); `edge` 0.3 older in a seam's kipuka, `em` 30 m at most either side, half the seams none — with every seam mid-slot and straight the
+summit wore even spokes); the last flows (by `flow` 0.05 → 0.4; since v11.295 sharp-sided tongues `lft` 0.35–0.85 of their `L.flows.h` thick), the caldera's floor and its overflows (`cdW` 4 walls' widths past the rim), the rift arms (`rwk`), the valleys
 (their cut over `vlyD` 10 → 250 m toward `vly` 4.5 → 3) and the collapses' scars (each scar's age, `RG_CL` slot 19) only ever younger. A platform's ground
-is `sea` 7.5. **Development** (woodAt, `_wd.dev`) is the age a slope can hold (`slip` 6.5 on the flat → 3.5 at gradient 1) plus the rain's (`rain` −1.3 → +1
-over the rain index `rainR` 0.15 → 0.9: the lee's dry forest most of its cover by ~10 kyr); it drives the turf (`turf` 2.2 → 3.2), the cover (`wood` 2.6 → 3.6), the canopy's height (`hLo` 0.35 → all of it over `hUp`
+is `sea` 7.5. **The relief (v11.295, `AGE.rl`):** a young flow stands on the ground it buried — its thickness its own draw in `t` 2–7 m, all of it at
+age `y` 0.5 and none at 3.9, log-linearly (so at a margin the younger stands over the older by its thickness times their ages' difference over the
+window); at its margins and toes a front over twice `ew` or `fr` 0.6 of the thickness over the record's scale, whichever is wider (~40°); its surface
+by its kind's draw ('a'ā more of it downslope by `aaU` 0.35): 'a'ā a clinker rubble `aa` 0.9 m at ~1/`aF` 4 m with levees `lev` 1.5 m 1–14 m in from
+its sides, pāhoehoe billows `pa` 0.6 m at ~1/`pF` 14 m; none on a caldera's floor, in a valley's cut or a slide's scar, nor within `cst` 12 m of the
+shore. region.js `rgBound` widens a record's bound by the most it adds. On m168 flows under 30 yr stand 4.2 m on average with the last flows' and
+the rubble flattened out, and 73% of its margins at 2 m have the younger side over a metre higher (test/age.js 6). **Development** (woodAt, `_wd.dev`) is the age a slope can hold (`slip` 6.5 on the flat → 3.5 at gradient 1) plus the rain's (`rain` −1.3 → +1
+over the rain index `rainR` 0.15 → 0.9: the lee's dry forest most of its cover by ~10 kyr); it drives the turf (`turf` 2.2 → 3.2; since v11.295 also the species marked `turf`, the tussock and the scrub, by the cell's development a vertex,
+chunks.js `ch.dv`), the cover (`wood` 2.6 → 3.6), the canopy's height (`hLo` 0.35 → all of it over `hUp`
 3 → 4.6; × (1 − `oldK` 0.45) over `old` 6.3 → 7.5), the bogs (`bog` 6.6 → 7.2 × flat, `bogS` 0.15 → 0.05, × wet, `bogR` 0.7 → 0.85; the cover × (1 − `bogK` 0.7)
-of it) and the hairs. terrainColor's ground (`AGE_C`): fresh lava `lava` [0.085, 0.085, 0.095] under development `fresh` 1.6 → 2.8; crusts over 1.4 → 2.2 and
+of it) and the hairs. terrainColor's ground (`AGE_C`): fresh lava `lava` [0.085, 0.085, 0.095] under development `fresh` 1.6 → 2.8 (its fronts its own black, not a
+cliff's grey: the rock slope × (1 − fresh), v11.295); crusts over 1.4 → 2.2 and
 gone over 2.8 → 3.6 (`crustK` 0.65), the dry's `patina`, the middle's `lichen`, the wet's `moss` by the rain index over `crustR` 0.3 / 0.55 / 0.85; the soil's
 tan only from `soil` 1.8 → 3; red `clay` over `old` 6 → 7 where it is bare; a bog's `bog` mat × `bogK` 0.85 of its open ground. far.js `woodImpGen` bounds
-the cover at slope 0 over a bog's cut, then takes the slope at the grid's vertex as the cell does. m168: 12% of its land under 100 yr, 5% to 1 kyr, 61% to
-10 kyr, 23% to 100 kyr; its cover 0.510 → 0.549 (the windward's 1–10 kyr ground closed forest, the last flows and the lee's young lava open). m122's mean
+the cover at slope 0 over a bog's cut, then takes the slope at the grid's vertex as the cell does; since v11.295 the near reads the fields and the
+ground at the tree (sample() at its point, as the far always did: a margin between two grid points split a tree from its copy) and the far copy
+stands on the near's ground, the bilinear of the grid's four corners (on a young flow's rubble the point's ground is a metre off the grid's). m168: 12% of its land under 100 yr, 5% to 1 kyr, 61% to
+10 kyr, 23% to 100 kyr (v11.295: 11%, 6%, 62%, 21%); its cover 0.510 → 0.549 (the windward's 1–10 kyr ground closed forest, the last flows and the lee's young lava open). m122's mean
 canopy 11.4 → 8.8 m and m109's 5.2 → 3.8 m (the leached planezes; their valleys keep their height), their cover 0.63 → 0.60 and 0.33 → 0.31 (the bogs).
 **Three tiers, one rule:** `terrainColor` writes four floats a vertex — the cover, the canopy's height × cover with the crowns' relief (`WOOD.H` 22 m in the
 wet, 0.45 of it in the dry and stunted 0.55 by the cloud forest's top, ±30% on a ~14 m noise), the crowns' light 0.82–1.18, the canopy's colour (v11.293; the dry share to v11.292) — as `aWood` on
