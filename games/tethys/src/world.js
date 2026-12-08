@@ -1097,11 +1097,11 @@ const AGE_D={slip:[6.5,3.5],slipS:[0.05,1],rain:[-1.3,1],rainR:[0.15,0.9],turf:[
 // (old); a bog's bronze mats (bog, bogK). Calibrated on Hawai'i's flows: under 4 m of rain ~10 yr mostly black, ~50 crusts and ferns, ~150 an open
 // forest, ~400 a closed one; at 0.5 m ~750 yr still barren.
 const AGE_C={lava:[0.085,0.085,0.095],fresh:[2.8,1.6],soil:[3,1.8],patina:[0.32,0.27,0.22],lichen:[0.50,0.51,0.47],moss:[0.27,0.30,0.16],crust:[1.4,2.2,2.8,3.6],crustR:[0.3,0.55,0.85],crustK:0.65,clay:[0.44,0.23,0.14],old:[6,7],bog:[0.37,0.31,0.16],bogK:0.85};
-const _wd={site:0,r:0,dev:0,bog:0,c:new Float64Array(3)}; // woodAt's by-products: the site's share without the rain (the open ground's turf, chunks.js terrainColor), the rain index, the development and the bog (v11.294, AGE_D), the crown's colour (v11.293, WOOD_Z: the trees')
+const _wd={site:0,r:0,dev:0,bog:0,cl:0,hi:0,c:new Float64Array(3)}; // woodAt's by-products: the site's share without the rain (the open ground's turf, chunks.js terrainColor), the rain index, the development and the bog (v11.294, AGE_D), the cloud band's share and the share over the inversion (v11.296: WOOD_Z's bands, for every land point the ground cover reads, chunks.js landW), the crown's colour (v11.293, WOOD_Z: the trees')
 function woodAt(x,z,h,sl,f,o,k){
-  let c=0,r=0,g=0.5,n=0.5,ww=0,dv=f[FI.age];_wd.site=0;_wd.r=0;_wd.dev=dv;_wd.bog=0;
+  let c=0,r=0,g=0.5,n=0.5,ww=0,dv=f[FI.age];_wd.site=0;_wd.r=0;_wd.dev=dv;_wd.bog=0;_wd.cl=0;_wd.hi=0;
   if(h>WOOD.spray[0]){ww=smooth(0.2,0.8,clamp((f[FI.expo]-0.25)/0.75,0,1)); // the windward face: sample()'s expo on land is 0.25 + 0.75 × the record's aspect to the wind
-    const inv=CLOUD_H+CLOUD_T,D=AGE_D;
+    const inv=CLOUD_H+CLOUD_T,D=AGE_D,Z=WOOD_Z;_wd.cl=ww*smooth(CLOUD_H-Z.cloud[0],CLOUD_H+Z.cloud[0],h)*(1-smooth(inv-Z.cloud[1],inv+Z.cloud[2],h));_wd.hi=smooth(inv+Z.hair[0],inv+Z.hair[1],h); // v11.296: the zones' bands wherever there is land, not only under a crown
     r=WOOD.base+WOOD.oro*ww*smooth(0,WOOD.lift,h)*(1-smooth(inv,inv+650,h))+WOOD.lee*(1-ww)*smooth(150,700,h)*(1-smooth(inv-350,inv+250,h))-WOOD.inv*smooth(inv+50,inv+750,h)+0.16*(fbm(x*0.0016+11,z*0.0016+37,2)-0.5)*(1-0.6*ww); // the stands at a kilometre's scale (to v11.292 "the lee's burns": LAND.md)
     _wd.r=r;dv=Math.min(dv,lerp(D.slip[0],D.slip[1],smooth(D.slipS[0],D.slipS[1],sl)))+lerp(D.rain[0],D.rain[1],smooth(D.rainR[0],D.rainR[1],r));_wd.dev=dv; // v11.294: the development (AGE_D); the rain index for every land point above the spray's reach since (to v11.293 only where the site took a tree)
     const bg=smooth(D.bog[0],D.bog[1],dv)*smooth(D.bogS[0],D.bogS[1],sl)*smooth(D.bogR[0],D.bogR[1],r);_wd.bog=bg;
@@ -1110,7 +1110,7 @@ function woodAt(x,z,h,sl,f,o,k){
       g=fbm(x*0.013+5,z*0.013+71,2);c*=smooth(WOOD.r[0],WOOD.r[1],r+0.22*(g-0.5))*smooth(D.wood[0],D.wood[1],dv)*(1-D.bogK*bg);}} // the gaps at ~70 m: a closed canopy where it is wet, a mosaic where it is not; v11.294 the development's cover, and a bog's open ground
   if(o){if(c>0){n=fbm(x*0.07+3,z*0.07+9,2); // the crowns, ~14 m
       o[k]=c;const A=AGE_D;o[k+1]=WOOD.H*(0.45+0.55*smooth(0.45,0.85,r))*(1-0.45*smooth(1100,1900,h))*lerp(A.hLo,1,smooth(A.hUp[0],A.hUp[1],dv))*(1-A.oldK*smooth(A.old[0],A.old[1],dv))*c*(1+WOOD.rough*2*(n-0.5));o[k+2]=0.82+0.36*n; // shorter where it is dry and where the cloud forest is stunted; v11.294 on young ground and on old leached ground (AGE_D)
-      const L=WOOD_C.leaf,Z=WOOD_Z,inv=CLOUD_H+CLOUD_T,D=clamp(1-smooth(0.5,0.85,r)+0.5*(g-0.5),0,1),K=ww*smooth(CLOUD_H-Z.cloud[0],CLOUD_H+Z.cloud[0],h)*(1-smooth(inv-Z.cloud[1],inv+Z.cloud[2],h)),P=Math.max(smooth(inv+Z.hair[0],inv+Z.hair[1],h),Z.hairYK*smooth(Z.hairY[0],Z.hairY[1],dv))*Z.hairK; // the zones' shares (v11.293): dry, cloud, hairs
+      const L=WOOD_C.leaf,Z=WOOD_Z,inv=CLOUD_H+CLOUD_T,D=clamp(1-smooth(0.5,0.85,r)+0.5*(g-0.5),0,1),K=_wd.cl,P=Math.max(_wd.hi,Z.hairYK*smooth(Z.hairY[0],Z.hairY[1],dv))*Z.hairK; // the zones' shares (v11.293): dry, cloud, hairs
       let cr=lerp(L[0],Z.dryL[0],D),cg=lerp(L[1],Z.dryL[1],D),cb=lerp(L[2],Z.dryL[2],D);cr=lerp(cr,cr*Z.leafK*(1-Z.mossK)+Z.moss[0]*Z.mossK,K);cg=lerp(cg,cg*Z.leafK*(1-Z.mossK)+Z.moss[1]*Z.mossK,K);cb=lerp(cb,cb*Z.leafK*(1-Z.mossK)+Z.moss[2]*Z.mossK,K);
       const y=(0.2126*cr+0.7152*cg+0.0722*cb)*Z.hairL;cr=lerp(cr,y,P);cg=lerp(cg,y,P);cb=lerp(cb,y,P);_wd.c[0]=cr;_wd.c[1]=cg;_wd.c[2]=cb;
       o[k+3]=Math.round(clamp(cr*Z.can[0],0,1)*255)*65536+Math.round(clamp(cg*Z.can[1],0,1)*255)*256+Math.round(clamp(cb*Z.can[2],0,1)*255);} // the canopy's colour as three bytes in one float (exact to 2^24; scene.js WOOD_DEC)

@@ -25,7 +25,7 @@ function hOut(ch,x,z){return x<ch.x0||x>ch.x0+CELL||z<ch.z0||z>ch.z0+CELL?sample
 
 function makeChunk(i,j){
   const x0=i*CELL-HALF,z0=j*CELL-HALF,hg=new Float32Array(GR*GR),fg=new Float32Array(GR*GR*NF),[ox,oz]=originOf(x0,z0),group=new THREE.Group();group.position.set(ox,0,oz); // v11.110: the group at the cell's corner, everything in it local to that (ox, oz)
-  return {i:i,j:j,k:ckey(i,j),x0:x0,z0:z0,ox:ox,oz:oz,cx:x0+CELL/2,cz:z0+CELL/2,hg:hg,fg:fg,dv:null,landN:0,minH:0,maxH:-1e9,tv:null,group:group,creatures:[],schools:[],eggs:[],meshes:[],plumes:[],lightSrc:[],solids:[],seeps:[],hash:makeHash(),solidR:0,sphere:null,terrain:null,shBig:[], // terrain, shBig (v11.30): the ground's mesh and the structures' shadow proxies, casters into the world's map (scene.js updateShadowS)
+  return {i:i,j:j,k:ckey(i,j),x0:x0,z0:z0,ox:ox,oz:oz,cx:x0+CELL/2,cz:z0+CELL/2,hg:hg,fg:fg,lz:null,landN:0,minH:0,maxH:-1e9,tv:null,group:group,creatures:[],schools:[],eggs:[],meshes:[],plumes:[],lightSrc:[],solids:[],seeps:[],hash:makeHash(),solidR:0,sphere:null,terrain:null,shBig:[], // terrain, shBig (v11.30): the ground's mesh and the structures' shadow proxies, casters into the world's map (scene.js updateShadowS)
     pooled:[],flora:[],near:true,ac:new Float32Array(16),sheds:[], // sheds (v11.66): the cast carapaces dropped in this cell in play (creatures_ai.js dropShed) // pooled (v11.52): the species pools this cell has written a block into (poolAdd); taken out on unload // ac: the swaying flora's height summed in a 4×4 grid of the cell — the forest's sound (audio.js) // flora: the instanced meshes hidden once the cell is past FLORA_FAR (v11.12, cullChunks); near: whether they are drawn now
     h:function(x,z){let fx=clamp((x-x0)/STEP,0,CH_RES-0.001),fz=clamp((z-z0)/STEP,0,CH_RES-0.001);const ix=Math.floor(fx),iz=Math.floor(fz),tx=fx-ix,tz=fz-iz;const a=hg[iz*GR+ix],b=hg[iz*GR+ix+1],c=hg[(iz+1)*GR+ix],d=hg[(iz+1)*GR+ix+1];return a+(b-a)*tx+(c-a)*tz+(a-b-c+d)*tx*tz;},
     f:function(x,z){const ix=clamp(Math.round((x-x0)/STEP),0,CH_RES),iz=clamp(Math.round((z-z0)/STEP),0,CH_RES);return fg.subarray((iz*GR+ix)*NF,(iz*GR+ix+1)*NF);}, // the conditions at the nearest vertex
@@ -65,9 +65,13 @@ const MEADOW_SP=FLORA.filter(f=>f.meadow),MEADOW_K=0.5,MEADOW_C=0.6; // the beds
 function meadowCover(x,z,h,sl,f){if(h>3||h<-60||f[FI.sub]>0.55)return 0; // past every meadow species' envelope (strap −42…−3, tress −46…−22, on sand: their edges reach ~3 m and ~6 m further)
   let c=0;for(const s of MEADOW_SP){const w=envW(s.env,h,sl,f);if(w<=0)continue;const m=meadowM(s,x,z);if(m<=0)continue;c=1-(1-c)*(1-w*m*(s.field?Math.min(1,fieldK(s.field,x,z)):1));}
   return c;}
-let TC_DV=0; // terrainColor's development at its last vertex (v11.295: buildTerrain keeps it a cell, ch.dv, for the ground cover's turf: chunks.js placeFloraType)
+// The land's state at terrainColor's last vertex (v11.296; v11.295 the development alone, TC_DV): what the ground cover is placed by — the development,
+// the rain index, the wood's cover, the cloud band's share, the share over the inversion and the bog's (world.js woodAt; below the spray's reach the
+// age alone, the rest 0). buildTerrain keeps it a cell, LZN floats a vertex (ch.lz), and placeFloraType reads it at a try's nearest vertex (landW), as the
+// ground's colour does: the plants and the paint under them agree.
+const TC_L=new Float64Array(LZN),TC_T=[0,0,0],TURF_C={wet:WOOD_C.grass,dry:WOOD_C.hay,bog:null,hy:0}; // LZ's keys (grow.js); the turf's colour (zoneTint's out); the turf's colours: no young term (its young ground is the paint's as v11.294 set it)
 function terrainColor(x,z,h,f,sl,tc,n,wo){ // wo (v11.180): the wood's shell for this vertex, four floats at n·4 (world.js woodAt; scene.js woodGLSL), when the caller draws one
-    TC_DV=f[FI.age];let fr=0; // fr (v11.295): fresh lava's weight here, which no slope greys
+    TC_L.fill(0);TC_L[0]=f[FI.age];let fr=0; // fr (v11.295): fresh lava's weight here, which no slope greys
     const rock=ROCK_COL,m=fbm(x*0.07+5,z*0.07+9,3),k=0.78+0.45*m,sub=f[FI.sub],light=smooth(-150,-10,h);
     const sv=clamp(sub*3,0,2.999),si=Math.floor(sv),st=sv-si,c0=SUB_COL[si],c1=SUB_COL[si+1];
     let r=lerp(c0[0],c1[0],st)*k,g=lerp(c0[1],c1[1],st)*k,bl=lerp(c0[2],c1[2],st)*k;
@@ -100,13 +104,13 @@ function terrainColor(x,z,h,f,sl,tc,n,wo){ // wo (v11.180): the wood's shell for
         lr=lerp(lr,cr,qc);lg=lerp(lg,cg,qc);lb=lerp(lb,cb,qc);}
       if(qo>0){lr=lerp(lr,A.clay[0],qo);lg=lerp(lg,A.clay[1],qo);lb=lerp(lb,A.clay[2],qo);}
       if(qf>0){lr=lerp(lr,A.lava[0],qf);lg=lerp(lg,A.lava[1],qf);lb=lerp(lb,A.lava[2],qf);}
-      TC_DV=dv;fr=qf*kl;
+      TC_L[0]=dv;if(wl){TC_L[1]=_wd.r;TC_L[2]=wc;TC_L[3]=_wd.cl;TC_L[4]=_wd.hi;TC_L[5]=_wd.bog;}fr=qf*kl;
       r=lerp(r,lr*k,kl);g=lerp(g,lg*k,kl);bl=lerp(bl,lb*k,kl);
       // the wood (v11.180, world.js woodAt): under a canopy the floor is its litter; on open ground the rain's turf — the tussock and the scrub as the eye
       // sums them past their draw distance, green where it rains and hay where it does not — as the seagrass beds are painted under theirs (v11.156);
       // v11.294 the turf as far as the ground's development has brought it (_wd.site), and a bog's mats over it
-      if(wl){const C=WOOD_C,gk=_wd.site*(1-wc)*C.grassK,gt=smooth(0.38,0.6,_wd.r),fk=wc*C.floorK,bq=_wd.bog*A.bogK*(1-wc);
-        if(gk>0){const gr=lerp(C.hay[0],C.grass[0],gt),gg=lerp(C.hay[1],C.grass[1],gt),gb=lerp(C.hay[2],C.grass[2],gt);r=lerp(r,gr*k,gk);g=lerp(g,gg*k,gk);bl=lerp(bl,gb*k,gk);}
+      if(wl){const C=WOOD_C,gk=_wd.site*(1-wc)*C.grassK,fk=wc*C.floorK,bq=_wd.bog*A.bogK*(1-wc);
+        if(gk>0){const T=zoneTint(TURF_C,TC_L,0,TC_T);r=lerp(r,T[0]*k,gk);g=lerp(g,T[1]*k,gk);bl=lerp(bl,T[2]*k,gk);} // v11.296: the zones' shifts as the ground cover takes them (grow.js zoneTint): darker and mossed in the cloud band, grey over the inversion
         if(bq>0){r=lerp(r,A.bog[0]*k,bq);g=lerp(g,A.bog[1]*k,bq);bl=lerp(bl,A.bog[2]*k,bq);}
         if(fk>0){r=lerp(r,C.floor[0]*k,fk);g=lerp(g,C.floor[1]*k,fk);bl=lerp(bl,C.floor[2]*k,fk);}}
       else if(wo){wo[n*4]=0;wo[n*4+1]=0;wo[n*4+2]=1;wo[n*4+3]=0;}}
@@ -123,10 +127,10 @@ function terrainColor(x,z,h,f,sl,tc,n,wo){ // wo (v11.180): the wood's shell for
 function* buildTerrain(ch){
   const tg=new THREE.PlaneGeometry(CELL,CELL,CH_RES,CH_RES);tg.rotateX(-HPI);
   const tp=tg.attributes.position,tc=new Float32Array(tp.count*3),tw=ch.landN?new Float32Array(tp.count*4):null; // tw (v11.180): the wood's shell, only on a cell with land
-  ch.dv=ch.landN?new Float32Array(tp.count):null; // v11.295: the development a vertex (TC_DV), for the turf's species
+  ch.lz=ch.landN?new Float32Array(tp.count*LZN):null; // v11.296: the land's state a vertex (TC_L), for the ground cover (v11.295: the development alone, ch.dv)
   for(let jj=0;jj<GR;jj++){for(let ii=0;ii<GR;ii++){
     const n=jj*GR+ii,x=(ch.i*CH_RES+ii)*STEP-HALF,z=(ch.j*CH_RES+jj)*STEP-HALF;
-    tp.setXYZ(n,x-ch.ox,ch.hg[n],z-ch.oz);terrainColor(x,z,ch.hg[n],ch.fg.subarray(n*NF,(n+1)*NF),ch.slope(x,z),tc,n,tw);if(ch.dv)ch.dv[n]=TC_DV;
+    tp.setXYZ(n,x-ch.ox,ch.hg[n],z-ch.oz);terrainColor(x,z,ch.hg[n],ch.fg.subarray(n*NF,(n+1)*NF),ch.slope(x,z),tc,n,tw);if(ch.lz)ch.lz.set(TC_L,n*LZN);
   }if(jj%8===7)yield;}
   // ambient occlusion by the shape of the ground (v11.13): a vertex lower than the mean of its four neighbours at one and two grid steps
   // (4.5 and 9 m) is in a gully or at the foot of a wall and darkens by up to 30%; one higher (a ridge, a crest) lightens by half as much.
@@ -368,6 +372,7 @@ const WOOD_JS=(WOOD_C.leaf[1]-WOOD_C.leaf[2])/WOOD_C.leaf[1]; // the leaf's own 
 function* placeFloraType(ch,rng,f){
   if(f.big)return; // structures are placed and drawn once for the whole world (far.js); placeBigSolids adds their collision
   if(f.range&&f.range.indexOf(chRange(ch))<0)return; // a brooding line's species keeps to its range (v11.119)
+  if(f.land&&!ch.lz)return; // v11.296: the ground cover where the cell has land (its own stream: nothing else moves)
   const rock=f.mat===MATROCK; // the rock is placed first (genChunk) and never asks; everything after it does
   let maxN=f.per||0; // the density at full tolerance (per cell); the envelope scales it per try
   const cw=f.leePer?cellLee(ch):0;if(cw>0.03)maxN=Math.max(maxN,f.leePer);
@@ -385,7 +390,7 @@ function* placeFloraType(ch,rng,f){
     if(f.stand&&p>0)p*=standK(f.stand,x,z); // v11.234: the tidewood's stands — whole coasts bare, the big islands' shores most often held
     if(f.succ&&p>0)p*=smooth(f.succ[0],f.succ[1],distAge(x,z,ch.f(x,z)[FI.expo],ch.h(x,z))); // v11.120: the age of the storm's clearing here (grow.js distAge)
     if(f.wood&&p>0){if(ch.h(x,z)<f.minH)p=0;else{const s=sample(x,z,WOOD_F);p*=woodAt(x,z,s.h,ch.slope(x,z),WOOD_F,WOOD_P,0);}} // v11.180: the wood's cover (world.js woodAt), its canopy's height in WOOD_P for the scale below. v11.295: its fields and height at the tree, as far.js's copy reads them (to v11.294 the nearest vertex's: a flow's margin between two vertices split a tree from its copy); none under minH (the test below), no sample taken
-    if(f.turf&&p>0&&ch.dv)p*=smooth(AGE_D.turf[0],AGE_D.turf[1],ch.dv[clamp(Math.round((z-ch.z0)/STEP),0,CH_RES)*GR+clamp(Math.round((x-ch.x0)/STEP),0,CH_RES)]); // v11.295: the turf's species as far as the development has brought the turf (world.js AGE_D), its nearest vertex's as the ground's colour reads it: none on fresh lava
+    if(f.land&&p>0)p*=ch.lz?landW(ch.lz,f.land,lzAt(ch,x,z)):0; // v11.296: the ground cover by its zone, the land's state at the nearest vertex (landW; v11.295 `turf`, the development alone): none where the cell has no land
     if(rng()>=p)continue;
     const h=ch.h(x,z);
     if(f.y!=='surface'){const cz=chemoAt(x,z);if(f.chemo?cz===null||h<cz+f.chemo[0]||h>cz+f.chemo[1]:cz!==null&&h<cz)continue;} // nothing sessile under a basin's chemocline but what straddles or mats it (f.chemo: a band about the chemocline, so none where there is none: v11.96, DEEP §2 — to v11.95 the -450 under the whole world)
@@ -408,7 +413,7 @@ function* placeFloraType(ch,rng,f){
     const sx=f.sx?f.sx[0]+rng()*(f.sx[1]-f.sx[0]):1,sz=f.sx?f.sx[0]+rng()*(f.sx[1]-f.sx[0]):1;
     d.scale.set(sc*sx,sy,sc*sz);d.updateMatrix();
     const fx=ch.f(x,z); // the conditions at the instance (v11.67): an `eco` species' variant is its exposure ecotype (grow.js ecoK — the same one draw the random pick made, so no cell's stream moves), and the place's chemistry stains the tint (tintBy; not the rock, not a surface float, not an entry with chem:false)
-    list.push({m:d.matrix.clone(),x:x,y:y,z:z,sc:sy,v:W?W.v:f.vars?(f.eco?ecoK(Math.max(fx[FI.expo],ECO_FLOW*fx[FI.flow]),rng()):f.clone?cloneK(x,z,f.clone,rng()):Math.floor(rng()*f.vars.length)):0,tint:W?W.c.slice():f.photo?pigment(f.y==='surface'?0:h,f.line):null,jit:W?W.j.slice():null,chem:rock||f.y==='surface'||f.chem===false?null:tintBy(h,fx,!!f.photo)});
+    list.push({m:d.matrix.clone(),x:x,y:y,z:z,sc:sy,v:W?W.v:f.vars?(f.eco?ecoK(Math.max(fx[FI.expo],ECO_FLOW*fx[FI.flow]),rng()):f.clone?cloneK(x,z,f.clone,rng()):Math.floor(rng()*f.vars.length)):0,tint:W?W.c.slice():f.lc&&ch.lz?zoneTint(f.lc,ch.lz,lzAt(ch,x,z),[0,0,0]):f.photo?pigment(f.y==='surface'?0:h,f.line):null,jit:W?W.j.slice():f.lc?lcJit(rng()):null,chem:rock||f.y==='surface'||f.chem===false?null:tintBy(h,fx,!!f.photo)});
   }
   if(!list.length)return;
   const im=makeInstanced(ch,rng,f.geo,f.mat,f.tints,list,!!f.pads,!!f.vars,f),soft=!!(f.mat&&f.mat.sway&&!f.mat.land);

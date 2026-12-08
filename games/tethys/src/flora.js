@@ -980,6 +980,80 @@ function tussockB(rg) {
   }
   return {P: P};
 }
+// the brake (v11.296, LAND.md the fronds line): the open ground's fern. A frond is a stalk that rises and arches out into a blade of paired pinnae
+// shortening to its tip (a feather in triangles; each pinna raised a little off the rachis, so a blade seen from the side still shows its face).
+// k 0 a rosette — a fountain of fronds from one crown with hardly a stalk (Earth's sword ferns and Hawai'i's first ferns on a young flow); k 1 a
+// thicket's — tall stalks under broad blades held near level, so a thicket's blades make one layer, its old fronds brown beneath; k 2 a big rosette
+function frond(P, x, z, yaw, H, lean, L, a0, np, droop, col, rg) {
+  const cy = Math.cos(yaw),
+    sy = Math.sin(yaw),
+    v = V3(cy * lean * H, H, -sy * lean * H);
+  if (H > 0.05) P.push(part(G.cyl(0.008, 0.016, v.length() * 1.02, 3, true), x + v.x / 2, v.y / 2, z + v.z / 2, [col[0] * 0.8, col[1] * 0.7, col[2] * 0.6], {dir: v}));
+  const segs = 3,
+    sl = L / segs;
+  let bx = 0,
+    by = 0,
+    a = a0;
+  const R = []; // the rachis' points along its walk (bladeAt's, out along yaw)
+  for (let k = 0; k <= segs; k++) {
+    R.push([bx, by, a]);
+    bx += Math.cos(a) * sl;
+    by += Math.sin(a) * sl;
+    a -= droop / segs;
+  }
+  bladeAt(P, x + v.x, v.y, z + v.z, L, 0.03, yaw, droop, segs, col, a0);
+  for (let i = 0; i < np; i++) {
+    const t = 0.1 + (0.82 * i) / Math.max(1, np - 1),
+      f = t * segs,
+      j = Math.min(segs - 1, Math.floor(f)),
+      u = f - j,
+      p0 = R[j],
+      p1 = R[j + 1],
+      rx = lerp(p0[0], p1[0], u),
+      ry = lerp(p0[1], p1[1], u),
+      pl = L * 0.4 * (1 - 0.72 * t) * (0.85 + rg() * 0.3);
+    for (const sd of [-1, 1])
+      bladeAt(P, x + v.x + cy * rx, v.y + ry, z + v.z - sy * rx, pl, pl * 0.36, yaw + sd * 1.1, 0.3, 1, col, lerp(p0[2], p1[2], u) * 0.3 + 0.28);
+  }
+}
+function brakeB(rg, k) {
+  const P = [],
+    DEAD = [1.3, 0.75, 0.72];
+  if (k === 1) {
+    for (let i = 0; i < 6; i++) {
+      const yaw = (i / 6) * TAU + rg() * 0.8,
+        d = 0.1 + rg() * 0.4;
+      frond(P, Math.cos(yaw) * d, -Math.sin(yaw) * d, yaw, 0.55 + rg() * 0.35, 0.12 + rg() * 0.15, 0.8 + rg() * 0.35, 0.15, 6, 0.45 + rg() * 0.3, W, rg);
+    }
+    for (let i = 0; i < 2; i++) {
+      const yaw = rg() * TAU;
+      frond(P, Math.cos(yaw) * 0.2, -Math.sin(yaw) * 0.2, yaw, 0.25 + rg() * 0.1, 0.8, 0.7 + rg() * 0.2, -0.1, 5, 1.0, DEAD, rg);
+    }
+  } else {
+    const n = k ? 11 : 9,
+      S = k ? 1.3 : 1;
+    for (let i = 0; i < n; i++) {
+      const yaw = (i / n) * TAU + rg() * 0.5,
+        up = i % 3 === 0;
+      frond(P, Math.cos(yaw) * 0.05, -Math.sin(yaw) * 0.05, yaw, 0.08 * S, 0.4, (0.7 + rg() * 0.3) * S, up ? 1.15 : 0.75 + rg() * 0.2, 6, up ? 1.3 : 1.0 + rg() * 0.3, i === n - 1 && k ? DEAD : W, rg);
+    }
+  }
+  return {P: P};
+}
+// the cushion (v11.296, LAND.md the mats line): a moss's dome of short shoots packed against the wind and the dry, in a hummock of several. k 0 a
+// young flow's few small ones, 1 a hummock (the cloud forest's floor), 2 a spread of low domes (a bog's)
+function cushionB(rg, k) {
+  const P = [],
+    n = [3, 5, 7][k];
+  for (let i = 0; i < n; i++) {
+    const a = rg() * TAU,
+      d = i ? (0.14 + rg() * 0.3) * (1 + k * 0.45) : 0,
+      r = (i ? 0.11 + rg() * 0.15 : 0.22) * (k === 2 ? 1.2 : 1),
+      h = r * (k === 2 ? 0.45 : 0.75) * (0.8 + rg() * 0.4);
+    P.push(part(G.lathe([[r, -0.05], [r * 0.82, h * 0.6], [0.001, h]], 6), Math.cos(a) * d, 0, Math.sin(a) * d, i % 2 ? [0.9, 0.92, 0.86] : W));
+  }
+  return {P: P};
+}
 // the platewood (v11.180, TAXA "The wood"): the greens' canopy on the high islands' rain. The scrub's line, where the rain lets it, grown tall: a
 // jointed trunk (the line's signature) that drops its lower whorls as the canopy shades them, and at its top tiers of plates — each a whorl's
 // branchlets flattened and webbed into one green sheet, the leaf the land line invented (Earth's broad leaves came the same way, a branch system
@@ -1130,6 +1204,16 @@ const VIVID = [
     [0.8, 0.45, 0.2]
   ],
   GREENT = [[0.42, 0.56, 0.2]],
+  // the ground cover's colours by its line (v11.296, grow.js zoneTint): wet and dry by the rain, a bog's, and the share of the crowns' young-ground hairs.
+  // Jointed (the tussock, the scrub): the greens in air (pigment's greenAir, the tidewood's; to v11.295 the shallow water's green ×1.22, the neon the
+  // person struck from the tidewood on 20 Nov 2026), straw when dry. Fronds (the brake): a young frond's yellow-green, yellower and browner when dry.
+  // Mats (the cushion): olive, olive-grey when dry (Earth's woolly fringe-moss on young lava, its hair-points greyer), bronze in a bog
+  LANDC = {
+    tussock: {wet: [0.35, 0.47, 0.21], dry: [0.52, 0.47, 0.3], bog: null, hy: 0.5},
+    scrub: {wet: [0.32, 0.42, 0.19], dry: [0.44, 0.41, 0.25], bog: null, hy: 1},
+    brake: {wet: [0.42, 0.53, 0.17], dry: [0.5, 0.45, 0.2], bog: null, hy: 0},
+    cushion: {wet: [0.33, 0.38, 0.15], dry: [0.43, 0.44, 0.32], bog: [0.46, 0.33, 0.15], hy: 1}
+  },
   FLOATT = [[0.52, 0.46, 0.18]],
   REDT = [[0.5, 0.2, 0.3]]; // the weeds' lists colour only the far impostors; pigment(h, line) paints the instances
 const FLORA = [
@@ -1389,8 +1473,10 @@ const FLORA = [
     {mat: MATRD, photo: true, line: 'green', tints: GREENT, s: [0.7, 1.4], air: true, per: 900, env: {h: [-5.5, 1.6], expo: [0, 0.4]}, field: 0.02, maxSlope: 0.6},
     reedB
   ), // the reed-bed: the sheltered tide band (the rim's inner slope, the island's flat) — under water at high tide, a swamp of stems; drawn to Q.reed (v11.239, scene.js: 160 m low, 300 high), not FLORA_FAR
-  species('tussock', {mat: MATGL, photo: true, line: 'green', tints: GREENT, s: [0.5, 1.3], per: 1500, env: {h: [1.2, 60]}, field: 0.02, minH: 1.2, turf: true}, tussockB), // turf (v11.295): as far as the ground's development has brought the turf (chunks.js placeFloraType, world.js AGE_D.turf): none on fresh lava
-  species('scrub', {mat: MATGL, photo: true, line: 'green', tints: GREENT, s: [0.7, 1.8], tilt: true, per: 110, env: {h: [2, 60], expo: [0, 0.65]}, minH: 2, turf: true}, scrubB), // v11.86: not on the shore the waves strike — salt-blasted; on the tuff cone that is its windward rim (the cone has its own exposure, world.js CONE)
+  species('tussock', {mat: MATGT, photo: true, line: 'green', tints: GREENT, s: [0.5, 1.3], per: 1500, field: 0.02, minH: 1.2, land: landEnv([{dv: [3.2, 99, 1], wc: [0, 0.3, 0.5], k: 0.45}, {dv: [3.2, 99, 1], wc: [0, 0.3, 0.5], r: [-9, 0.45, 0.15]}, {dv: [3.2, 99, 1], wc: [0, 0.3, 0.5], hi: [0.5, 1, 0.4]}]), lc: LANDC.tussock}, tussockB), // land (v11.296, grow.js landW): the turf's development, open ground, full where it is dry (and on the strand, which reads no rain) or over the inversion, under half on the wet's open ground, where the brake has it; to v11.295 `env: {h: [1.2, 60]}`, a holdover that kept it off two thirds of the land, and the development alone (`turf`) // turf (v11.295): as far as the ground's development has brought the turf (chunks.js placeFloraType, world.js AGE_D.turf): none on fresh lava
+  species('scrub', {mat: MATGL, photo: true, line: 'green', tints: GREENT, s: [0.7, 1.8], tilt: true, per: 110, env: {expo: [0, 0.65]}, minH: 2, land: landEnv([{dv: [3.2, 99, 1], wc: [0, 0.4, 0.4]}]), lc: LANDC.scrub}, scrubB), // v11.296: every height (to v11.295 h 2–60 m)
+  species('brake', {mat: MATGT, photo: true, line: 'green', tints: GREENT, s: [0.8, 1.6], per: 1200, field: 0.03, minH: 6, maxSlope: 1.3, land: landEnv([{dv: [2.8, 99, 0.6], r: [0.55, 9, 0.1], wc: [0, 0.4, 0.35], hi: [-1, 0.2, 0.3], bog: [-1, 0.1, 0.2]}]), lc: LANDC.brake}, brakeB), // v11.296 (LAND.md the fronds): the wet's open ground from the turf's coming (young flows, fresh slips — a face's development is its slips', AGE_D — and the forest's gaps) to the oldest, under the inversion
+  species('cushion', {mat: MATGT, photo: true, line: 'green', tints: GREENT, s: [0.7, 1.7], per: 2000, field: 0.04, minH: 4, maxSlope: 1.2, land: landEnv([{dv: [1.8, 3.4, 0.5], r: [0.75, 9, 0.15]}, {dv: [2.2, 99, 0.5], cl: [0.4, 1, 0.3]}, {bog: [0.3, 1, 0.25]}, {dv: [1.8, 99, 0.5], hi: [0.5, 1, 0.4], k: 0.6}]), lc: LANDC.cushion}, cushionB), // v11.296 (LAND.md the mats): the first plants on a wet young flow (the crusts' moss, AGE_C), the cloud forest's floor under its trees too, a bog's, and over the inversion // v11.86: not on the shore the waves strike — salt-blasted; on the tuff cone that is its windward rim (the cone has its own exposure, world.js CONE)
   species('platewood', {mat: MATWD, tints: [WOOD_C.leaf, [0.3, 0.39, 0.19], [0.35, 0.39, 0.21]], wood: true, air: true, s: [0.85, 1.15], per: 300, minH: 4, maxSlope: 1.3}, platewoodB), // the wood (v11.180): placed by world.js woodAt's cover and scaled to its canopy's height (chunks.js placeFloraType); no env. Since v11.290 a card (far.js FAR_IMP): its far copy past scene.js WOOD_LOD.d and to the far plane, the same trees (chunks.js woodPick), over the shell's fill; past that the shell is the wood (woodGLSL)
   {
     id: 'chimney',

@@ -61,6 +61,27 @@ function tintBy(h,f,photo){const yg=smooth(0.15,0.6,f[FI.young]),ht=smooth(0.1,0
   const lay=(c,a)=>{if(a<=0)return;r=r*(1-a)+c[0]*a;g=g*(1-a)+c[1]*a;b=b*(1-a)+c[2]*a;keep*=1-a;};
   lay(photo?T.dull:T.rust,yg*(photo?T.dullK:T.rustK));lay(T.sulfur,ht*T.sulfurK);lay(T.cream,lm*T.creamK);
   const t=1-keep;if(t<0.01)return null;return [r/t,g/t,b/t,t];}
+// ---------- the ground cover by its zone (v11.296, LAND.md "The ground cover") ----------
+// The land's state a vertex (chunks.js TC_L, ch.lz): LZ's keys, LZN floats — the development (AGE_D), the rain index, the wood's cover, the cloud band's
+// share, the share over the inversion, the bog's (world.js woodAt). A land species' `land` is the best of a list of envelopes over it (landEnv, at the
+// species): each a plateau [lo, hi, e] a key, soft over e (default 15% of the range, as envW), times its k (default 1) — compiled to [k, key, lo, hi, e, …].
+// Its `lc` is its line's colours: wet and dry by the rain (the turf's split), then the zones' shifts as the crowns take them (zoneTint).
+const LZ={dv:0,r:1,wc:2,cl:3,hi:4,bog:5},LZN=6;
+function landEnv(E){return E.map(e=>{const a=[e.k===undefined?1:e.k];for(const k in e){if(k==='k')continue;const r=e[k];a.push(LZ[k],r[0],r[1],r[2]!==undefined?r[2]:(r[1]-r[0])*0.15);}return new Float64Array(a);});}
+function lzAt(ch,x,z){return (clamp(Math.round((z-ch.z0)/STEP),0,CH_RES)*GR+clamp(Math.round((x-ch.x0)/STEP),0,CH_RES))*LZN;} // a try's nearest vertex, as the ground's colour reads it
+function landW(L,E,o){let b=0;for(let j=0;j<E.length;j++){const e=E[j];let w=e[0];
+    for(let i=1;i<e.length&&w>0;i+=4){const v=L[o+e[i]],lo=e[i+1],hi=e[i+2],d=e[i+3];if(v<lo)w*=clamp(1-(lo-v)/d,0,1);else if(v>hi)w*=clamp(1-(v-hi)/d,0,1);}
+    if(w>b)b=w;}
+  return b;}
+function lcJit(u){const q=0.86+u*0.26;return [q,q,q];} // a ground plant's brightness (v11.296): one draw, its own stream's — poolAdd's three per channel turned a grey moss purple or teal
+// zoneTint(C, L, o, out): a ground plant's colour (or the turf's: chunks.js terrainColor) — its dry colour to its wet by the rain (smooth(0.38, 0.6), the turf's
+// hay to grass), a bog's colour where it has one (C.bog, by the bog's share), the cloud band's darker leaf and coat of mats (WOOD_Z leafK, moss, mossK, as
+// the crowns), and the grey of hairs over the inversion (hairK, hairL) — on young ground too by C.hy of the crowns' young term (a fern has none; a moss's
+// hair-points and a grass's felt do). C: {wet, dry, bog, hy}
+function zoneTint(C,L,o,out){const Z=WOOD_Z,t=smooth(0.38,0.6,L[o+1]),cl=L[o+3],bg=C.bog?L[o+5]:0,P=Math.max(L[o+4],C.hy*Z.hairYK*smooth(Z.hairY[0],Z.hairY[1],L[o]))*Z.hairK;
+  for(let i=0;i<3;i++){let v=lerp(C.dry[i],C.wet[i],t);if(bg>0)v=lerp(v,C.bog[i],bg);out[i]=lerp(v,v*Z.leafK*(1-Z.mossK)+Z.moss[i]*Z.mossK,cl);}
+  const y=(0.2126*out[0]+0.7152*out[1]+0.0722*out[2])*Z.hairL;for(let i=0;i<3;i++)out[i]=lerp(out[i],y,P);
+  return out;}
 // flowYaw(x,z): tidal current runs along the contours; a `flow` entry turns its plane (local x-y, normal z) across it, so a slope of
 // fans all facing the same way reads as current. Flat ground gets a slow noise field the whole flat agrees with.
 function flowYaw(x,z){const gx=(sampleH(x+2,z)-sampleH(x-2,z))/4,gz=(sampleH(x,z+2)-sampleH(x,z-2))/4;

@@ -14870,3 +14870,62 @@ noise, nothing in the draw path changed. The pictures differ at all three places
 3. The windward's last flows (`tp(-8995,6204,200)`): tongues 3.5–8.5 m thick through the forest, sharp-sided. Too tall, too steep?
 4. Fresh lava with no tussock or scrub on it: too bare beside the old ground, or right?
 5. From high up (`tp(-37755,-14113,1000)`, the view you liked): it should look as it did. Anything worse?
+
+## v11.296 — the ground cover over the whole island, by zone (8 Dec 2026)
+
+The person, 8 Dec 2026, after v11.295: *"Can we discuss plant life itself now that we've placed everything and colored it?"* Claude proposed the ground
+cover over the whole island first, then the tree as one species that changes form with the ground, then the wet forest's understory; the person:
+*"Your order sounds great … I would do cheap things first but trees are a big part of the vibe and feeling of the game so we should do that sooner
+rather than later"*, with the colour *"informed by … how sight is interpreted by local fauna"* within Earth's range, and *"I'd rather a laggy forest I
+love than a clean one I don't, as long as the forest is optimizable."* Recorded in LAND.md "Decided (8 Dec 2026)" 4–7, with the lava's verdict (left
+as is; 'a'ā as rubble open). This version: LAND.md "The ground cover".
+
+- **The land's state a vertex** (chunks.js `TC_L`, `ch.lz`; grow.js `LZ`, `LZN`, `landEnv`, `lzAt`, `landW`; world.js woodAt's `_wd.cl`, `_wd.hi`).
+  terrainColor writes, for every land vertex above the spray, the development, the rain index, the wood's cover, the cloud band's share, the share over
+  the inversion and the bog's (under the spray the age alone, the rest 0); buildTerrain keeps them a cell (6 floats a vertex, land cells only; to
+  v11.295 the development alone, `ch.dv`, `TC_DV`). woodAt computes the two bands' shares for every land point above the spray (to v11.295 only under a
+  crown; the crowns' colours are the same). A land species' `land` is the best of a list of envelopes over that state, each a plateau a key times its
+  `k`, read at the try's nearest vertex as the ground's colour is (to v11.295 `turf`, the development alone). A species with `land` skips a cell with no
+  land (its own stream: nothing else moves).
+- **The species by zone** (flora.js): the **tussock** open turf, full where it is dry, on the strand and over the inversion, 0.45 on the wet's open
+  ground; the **scrub** open turf, every height; to v11.295 both `h` 1.2–60 m, a holdover from the low island's strand that kept them off two thirds
+  of the land (94% of the tallest shield). The **brake** (new, the fronds line; `brakeB`, `frond`): the wet's open ground from the turf's coming
+  (development 2.8, soft 0.6) to the oldest — young flows, slips, the forest's gaps and edges — rain index over 0.55, cover under 0.4, none over the
+  inversion or in a bog; rosettes of nine or eleven arching fronds from one crown (Earth's sword ferns; Hawai'i's first ferns on a young flow) and a
+  thicket's six tall stalks under broad near-level blades with two brown dead fronds; each frond a stalk, a rachis and six pairs of pinnae raised off
+  it; 1,200 tries a cell, ×0.8–1.6. The **cushion** (new, the mats line; `cushionB`): domes of moss in hummocks of three, five or seven — a wet young
+  flow's first plants (development 1.8–3.4, rain index over 0.75: the crusts' moss), the cloud band's floor under its trees, a bog's, over the
+  inversion ×0.6; 2,000 tries a cell, ×0.7–1.7.
+- **Colour by zone** (grow.js `zoneTint`; flora.js `LANDC`; chunks.js `TURF_C`). A ground plant's tint is its place's, no pick and no draw: its line's
+  dry colour to its wet by smooth(0.38, 0.6) of the rain index (the turf's hay-to-grass split), a bog's colour where the line has one, then the zones'
+  shifts as the crowns take them (WOOD_Z): the cloud band's darker leaf and coat of mats, the grey of hairs over the inversion and on young ground by
+  the line's `hy` (the jointed and the mats yes, a fern none). The jointed line (tussock, scrub) is the greens in air, pigment's `greenAir` [0.35, 0.47,
+  0.21], straw [0.52, 0.47, 0.30] when dry — to v11.295 the shallow water's green ×1.22, [0.44, 0.73, 0.24], the neon the person struck from the tidewood
+  on 20 Nov 2026. The brake a young frond's yellow-green [0.42, 0.53, 0.17]; the cushion olive [0.33, 0.38, 0.15], grey-hoary when dry, bronze in a bog.
+  Fruit and flowers, the colours the flyers' eyes decide, come with the tree and the understory. The turf's paint takes the zones' shifts (no young term):
+  darker and mossed in the cloud band, grey over the inversion.
+- **Drawn near** (scene.js `MATGT`): the tussock, the brake and the cushion, under a metre or two, are drawn to `THIN_CUT` 160 m and faded over the last
+  40 (the seagrass's since v11.239: specks past it); MATGL's program with its own cut, in main.js's warm list. The scrub keeps FLORA_FAR.
+- **Tests.** test/age.js 7 (new; its `turf` check gone): the four species carry `land` and `lc`; on the active and the old shield (every 200 m) no
+  ground cover on fresh rock (development under 1.3: 1,516 points, none), the tussock and the scrub over 0.4 on 100% of the 2,065 open points over 60 m
+  with turf, no brake on 11,041 dry or over-the-inversion points, the cushion over 0.9 on 100% of 6,081 cloud-band points.
+- **Seen** (scratchpad shots, not committed; 3 m over the ground at 10 h, beside main built the same way where said): a young wet flow on the
+  windward at (−13031, 5652), 394 m: main bare green paint; now brake rosettes over the slope — fountains of feathery fronds, a thicket's tall stalks
+  with rusty dead fronds among them — and dark moss hummocks; from 15 m up, a flow being colonised. The first brake (a stalk under a small blade)
+  read as palm saplings; rebuilt as rosettes and broad near-level blades before this. The dry lee at (38191, −20329), 188 m: main bare hay-coloured
+  ground (the 60 m cap); now straw tussock and the scrub's jointed whorls on it. The cloud forest at (−8776, −18815), 1,410 m: moss cushions dotting
+  the floor between the trunks. A bog at (47015, −20329), 539 m: the bronze paint with cushions and a few tussocks. Over the inversion at
+  (−22605, −22007), 2,555 m: bare ground and grey-olive moss hummocks; the first take was purple, teal and grey-blue — poolAdd's jitter, a draw per
+  channel, turns a grey into a hue — so the ground cover's jitter is now its brightness only (grow.js `lcJit`, one draw, its own stream).
+
+Cost: measured in the next commit on this branch (test/perf.js against main; test/gpu.js and test/fill.js at the young flow).
+
+**Unseen, ask in this order:**
+1. A young wet flow from the ground (`tp(-13031,5652,3)`, `hover()`, look east): do the brake rosettes read as ferns, and is the density right —
+   too sparse, too busy?
+2. The dry lee (`tp(38191,-20329,3)`) and any slope over 60 m: the tussock and the scrub where there was nothing — grass enough?
+3. The cloud forest's floor (`tp(-8776,-18815,3)`) and a bog (`tp(47015,-20329,3)`): moss cushions as dots between the trunks — more, bigger, or
+   wait for the understory (v11.298)?
+4. Over the inversion (`tp(-22605,-22007,3)`): grey moss hummocks on bare ground — moss, or pale pebbles?
+5. The ground cover ends at 160 m and the paint carries it: does its edge show as you move?
+6. The tussock and the scrub's new colour (no longer neon) beside the turf.
