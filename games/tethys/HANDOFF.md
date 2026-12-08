@@ -10,9 +10,13 @@ Add the new version's paragraph at the top; take out what is no longer true; kee
 gone: its tries stand the pagoda where it is wet and the candelabra where it is dry, on ridges and over the inversion (each in three kinds by the
 place), and the colonnades stand on sites of their own — warm, wet, wooded, old and level ground, 520 in the world, up to 172 m across. Every far copy
 is its own form. The near tree now draws only to its 220 m cut (to v11.297 to 450 m, cut in the shader). Cost: in a wood the frame's triangles ×1.44 (1.66M → 2.40M) and draws ×1.20; elsewhere within 3%; 3.9 MB more texture at the load; the world, the
-simulation and a cell's build the same. **Ask:** the colonnade from under
-it (`tp(-826,610,2)`, the widest `tp(103367,-7679,2)`) — beam against leaf; the dry woodland's candelabras (`tp(1000,250,2)`); the wet forest
-(`tp(-500,0,2)`) and its edge with the dry; the cloud forest's short pagodas (`tp(-5250,500,2)`); the frame in a wood on the person's machine (F9).
+simulation and a cell's build the same. The person, after the preview (LAND.md 11): the colonnades "look awesome", the browner soil
+under the widest the best colours — and too few leaves on them, so **v11.298.1** (flora.js `COL_LAT`): a lateral each side of every node to half the gap
+to the next limb, shoots along it, 3.1 m plates, a dome of shoots over the trunk — from overhead 62–74% of the crown in leaf (15–19% before); cost: a frame under a colonnade ×1.00–1.01, the seven places the same, 3.4 MB more texture at the load.
+The report (#286, v11.298): 120 Hz mostly held; the densest woods 7.5M triangles and 11.7 ms of GPU (60 Hz), no colonnade near them — the wood's next pass.
+Open from it: the trees' tint against the ferns (LAND Open 8), the far trees' see-through discs (Open 9, for the rendering pass). **Ask:** the colonnade
+now (`tp(-826,610,2)`, the widest `tp(103367,-7679,2)`) — enough leaf, and its edge over the pagodas; the dry woodland's candelabras (`tp(1000,250,2)`);
+the wet forest (`tp(-500,0,2)`) and its edge with the dry; the cloud forest's short pagodas (`tp(-5250,500,2)`).
 
 **v11.297 (8 Dec 2026): the grove — the jointed trees and fronds to walk among; H, a person for scale** (LAND.md "Decided (8 Dec 2026)" 9, Open
 6–7; src/grove.js `grove`, `GV_CAND`, `gvCand`, the builders `gvPagodaB`, `gvCandelabraB`, `gvColonnadeB`, `gvFanB`, `gvWhorlB`, `gvRibbonB`, `humanB`,

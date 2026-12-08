@@ -584,7 +584,9 @@ side shoots on any branch over 2.2 m; 1,248/1,266/948 for the tall upright, the 
 (`_wd.dry`, `.hi`, `.cov`, `.cl`) and the relief (`FI.rel`), two draws of the try's own hash (chunks.js `woodPick`), so the far walk makes the same tree.
 The pagoda's share (1 − dry)(1 − hi)(1 − 0.7 ridge) against the candelabra's dry + 1.2 hi + 0.7 ridge (`WOOD_FORM`); within the pagoda the emergent in
 gullies, the young in gaps and in the cloud band; within the candelabra a score of the dryness, the openness, the inversion and a ridge. The **colonnade**
-(`colonnadeB`, `COL_K`: level limbs whose nodes root into columns that lean and kink, two leafy shoots a node; 2,092/4,962/7,340) stands on sites of
+(`colonnadeB`, `COL_K`: level limbs whose nodes root into columns that lean and kink, two leafy shoots a node; since v11.298.1, `COL_LAT`, a lateral
+each side of every node reaching half the gap to the next limb less a plate, a shoot each 3.8 m along it, 3.1 m plates, and shoots up the trunk over the last
+tier — from overhead 62–74% of the crown's disc in leaf, 15–19% before; 3,540/9,742/15,384, 2,092/4,962/7,340 to v11.298) stands on sites of
 its own (world.js `WOOD_SITE`, `woodSite`, `woodSitesIn`): a candidate a 180 m square, live where warm (4–560 m, under the cloud band), wet, wooded,
 on ground over 200 years old and level under its crown, its reach by the ground's age (16 → 75 m ± 15%), scaled across by the reach and up by its 0.35
 power (172 m across, 30 m tall at the most), no other tree within its reach (`woodClear`); 520 in the world. The node bands of the jointed kit (grow.js

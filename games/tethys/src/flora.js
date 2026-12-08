@@ -1118,6 +1118,7 @@ function candelabraB(rg,k){const o=CAND_K[k],P=[],C=woodCols(),H=WOOD.H*o.h,r0=o
 // and capable of getting quite huge. The roots could indeed wander more." k by the ground's age under it (woodSites): 0 young (one tier of limbs, the outer
 // roots still hanging), 1 grown (two tiers), 2 old (two tiers, wider, its roots trunks to the tips). R its limbs' reach from the trunk (m, at WOOD.H); the
 // site scales it to its own. Every root leans and kinks at every joint, and runs WOOD_J.sink under the trunk's foot into the ground.
+const COL_LAT={R:2,up:0.7,min:1.5,step:3.8,pR:[1.8,0.06]}; // v11.298.1, the colonnade's laterals (colonnadeB): R m a plate's reach, short of the gap's middle; up the upper tier's share; min m the shortest lateral grown; step m between its shoots; pR a shoot's plate, m + a share of the height (to v11.298 1.2 + 0.04: 2.1 m at 22 m, now 3.1) (the person, 8 Dec 2026: "too few leaves" — from overhead the leaves covered 15–19% of the crown's disc, the pagodas' 29–41%)
 const COL_K=[{R:16,tiers:[[0.5,1]],nb:5,segs:3},{R:24,tiers:[[0.46,1],[0.62,0.72]],nb:5,segs:4},{R:34,tiers:[[0.44,1],[0.6,0.74]],nb:6,segs:5}];
 function colonnadeB(rg,k){const o=COL_K[k],P=[],col=[],C=woodCols(),H=WOOD.H,r0=0.05*H,g=-WOOD_J.sink;
   const N=axis(P,{segs:Math.max(4,Math.round(H/3)),len:H,r0:r0,r1:r0*0.28,wander:0.022,lean:0.05,sides:6,rib:true,open:true,col:C.bark},rg);
@@ -1128,13 +1129,18 @@ function colonnadeB(rg,k){const o=COL_K[k],P=[],col=[],C=woodCols(),H=WOOD.H,r0=
     for(let i=0;i<o.nb;i++){const yaw=ph+i/o.nb*TAU+(rg()-0.5)*0.2,Ls=o.R*sk*(0.85+rg()*0.3),rr=Math.max(0.12,A.r*0.62);let p=V3(A.x,A.y,A.z),el=0.16;
       for(let s=0;s<o.segs;s++){const d=jDir(yaw+(rg()-0.5)*0.12,el),q=p.clone().add(d.clone().multiplyScalar(Ls/o.segs)),r=rr*(1-0.55*s/o.segs),u=(s+1)/o.segs;el-=0.07;
         jSeg(P,p,q,r,r*0.86,4,C.bark);jRing(P,q,d,r*0.86,4,WOOD_J.ring[0],WOOD_J.ring[1],C.node);
-        for(let c=0;c<2;c++)jLimb(P,q,yaw+(c?1:-1)*(0.6+rg()*0.6),H*(0.13+0.05*rg()),0.75+rg()*0.3,r*0.45,0.55,0.6+0.4*u,rg,C,{fan:4,R:1.2+0.04*H}); // two upturned shoots at every node, the grove's (v11.297): the crown's dome — one every other node left a spider of bare limbs from above
+        for(let c=0;c<2;c++)jLimb(P,q,yaw+(c?1:-1)*(0.6+rg()*0.6),H*(0.13+0.05*rg()),0.75+rg()*0.3,r*0.45,0.55,0.6+0.4*u,rg,C,{fan:4,R:COL_LAT.pR[0]+COL_LAT.pR[1]*H}); // two upturned shoots at every node, the grove's (v11.297): the crown's dome — one every other node left a spider of bare limbs from above
+        const Ll=(Math.PI*Math.hypot(q.x,q.z)/o.nb-COL_LAT.R)*(tk?COL_LAT.up:1); // v11.298.1: a lateral each side, half the gap to the next limb at this radius less a plate (the upper tier's shorter: the lower's limbs run under its gaps)
+        if(Ll>COL_LAT.min)for(let c=0;c<2;c++){const ly=yaw+(c?1:-1)*(1.15+rg()*0.35),n=Math.ceil(Ll/COL_LAT.step);let a=q,lr=r*0.5,el=0.1+rg()*0.08;
+          for(let m=0;m<n;m++){const b=a.clone().add(jDir(ly+(rg()-0.5)*0.25,el).multiplyScalar(Ll/n));jSeg(P,a,b,lr,lr*0.78,3,C.bark);lr*=0.78;el-=0.05;
+            jLimb(P,b,ly+(m%2?1:-1)*(0.4+rg()*0.5),H*(0.09+0.05*rg()),0.8+rg()*0.3,Math.max(0.04,lr*0.7),0.5,0.6+0.4*u,rg,C,{fan:4,R:COL_LAT.pR[0]+COL_LAT.pR[1]*H});a=b;}} // a shoot at each of its stations, to either side in turn (the person, 8 Dec 2026: long arms look odd "without lots of branches to cover it")
         const full=s<o.segs-1||k===2,age=1-s/o.segs,Rr=(full?0.07+0.3*age*age*(tk?0.6:1)*(k===2?1.25:1):0.035)*(H/20),drop=full?q.y-g:(q.y-g)*(0.3+rg()*0.35),lx=(rg()-0.5)*0.5,lz=(rg()-0.5)*0.5; // the oldest root, nearest the trunk, thickest — a trunk of its own; the outermost still hanging (but an old tree's)
         let a=q.clone();for(let j=1;j<=3;j++){const b=V3(q.x+lx*drop*j/3+(rg()-0.5)*1.2,q.y-drop*j/3,q.z+lz*drop*j/3+(rg()-0.5)*1.2);jSeg(P,a,b,Rr*(0.6+0.4*(j-1)/3),Rr*(0.6+0.4*j/3),4,C.bark);if(Rr>0.1&&j<3)jRing(P,b,b.clone().sub(a).normalize(),Rr*(0.6+0.4*j/3),4,WOOD_J.ring[0],WOOD_J.ring[1],C.node);a=b;} // the root's lean (lx, lz: a share of its drop) and its kinks (1.2 m at each joint)
         if(full&&Rr>0.14){const t=(0.35-q.y)/(a.y-q.y);P.push(part(G.cyl(Rr,Rr*1.7,0.9,5,true),q.x+(a.x-q.x)*t,0.35,q.z+(a.z-q.z)*t,C.bark));if(Rr>0.2)col.push({a:[q.x+(a.x-q.x)*t,0,q.z+(a.z-q.z)*t],b:[q.x+(a.x-q.x)*0.5,q.y*0.5,q.z+(a.z-q.z)*0.5],r:Rr*1.1});} // a column's foot where it meets the ground at the trunk's level
         p=q;}}
     tk++;}
-  const top=N[N.length-1];for(let i=0;i<7;i++)jLimb(P,V3(top.x,top.y,top.z),i/7*TAU+rg(),H*0.2,0.35,top.r*0.6,0.3,1,rg,C,{fan:5,R:1.4+0.05*H});
+  const t1=o.tiers[o.tiers.length-1][0];for(let i=1;i<N.length-1;i++)if(N[i].t>t1+0.05)for(let b=0;b<3;b++)jLimb(P,V3(N[i].x,N[i].y,N[i].z),i*2.1+b/3*TAU+rg()*0.6,H*(0.16+0.06*rg()),0.45+rg()*0.25,N[i].r*0.5,0.4,1,rg,C,{fan:4,R:COL_LAT.pR[0]+COL_LAT.pR[1]*H}); // v11.298.1: the dome over the trunk, three shoots at each node between the last tier and the top (from under it the sky showed straight up)
+  const top=N[N.length-1];for(let i=0;i<7;i++)jLimb(P,V3(top.x,top.y,top.z),i/7*TAU+rg(),H*0.2,0.35,top.r*0.6,0.3,1,rg,C,{fan:5,R:1.4+0.05*H});for(let i=0;i<5;i++)plateAt(P,V3(top.x,top.y+0.3,top.z),i/5*TAU+rg(),0.08,COL_LAT.pR[0]+COL_LAT.pR[1]*H,wShade(1.08,rg),rg,WOOD_J.plate); // v11.298.1: the leader's own shelf, as the pagoda's (the crown's middle was open from overhead)
   return {P:P,col:col};}
 // ---------- the reds (TAXA): a rind — flat, tough, thin; paint on rock, sheets, balls ----------
 // crust: two or three flat plates a hand thick stuck to the rock, overlapping; the founder form of the reds and the light's floor.

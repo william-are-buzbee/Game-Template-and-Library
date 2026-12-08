@@ -263,8 +263,8 @@ function farTreeGeo(){
 // r1 its radius at the foot and the top, y1 its top), the lite one (the regions') its upper discs on a three-faced spike; the colonnade's full copy stands
 // its crown on a ring of its columns (cols: [radius out, the column's radius, how many]). The other variants are scaled from it (scene.js WOOD_LOD,
 // CAND_LOD, COL_LOD: hs and hw). The pagoda's full copy 4 discs and a six-sided trunk, 32 triangles (460–916 the real one); the candelabra's 26 (950–1,660);
-// the colonnade's 74 (1,360–4,640)
-const WOOD_FAR=[{r0:0.62,r1:0.17,y1:21.3,d:[[12.8,4.8],[16.3,7.9],[19.1,10.1],[21.6,7.5]],lite:2},{r0:1.7,r1:1.2,y1:9,d:[[10.6,11.6],[13.4,10.6],[16.5,8.2]],lite:1},{r0:1.1,r1:0.4,y1:22.5,d:[[11.2,24],[14.4,22],[22.4,5.5]],lite:1,cols:[[8,0.8,6],[15,0.6,6]]}];
+// the colonnade's 74 (2,270–9,980 since v11.298.1, its laterals; 1,240–4,290 to v11.298)
+const WOOD_FAR=[{r0:0.62,r1:0.17,y1:21.3,d:[[12.8,4.8],[16.3,7.9],[19.1,10.1],[21.6,7.5]],lite:2},{r0:1.7,r1:1.2,y1:9,d:[[10.6,11.6],[13.4,10.6],[16.5,8.2]],lite:1},{r0:1.1,r1:0.4,y1:22.5,d:[[11.2,26.5],[14.4,25],[22.4,5.5]],lite:1,cols:[[8,0.8,6],[15,0.6,6]]}]; // v11.298.1: the colonnade's discs 24 and 22 m to v11.298, before its laterals
 function farWoodGeo(form,lite){const T=[],W=WOOD_FAR[form],TR=WOOD_C.trunk.map((v,i)=>v/WOOD_C.leaf[i]),n=W.d.length;
   if(lite){const P=a=>[Math.cos(a)*W.r0,0,Math.sin(a)*W.r0],top=[0,W.y1,0];for(let k=0;k<3;k++)outTri(T,P(0.4+k/3*TAU),P(0.4+(k+1)/3*TAU),top,TR);}
   else{farStalk(T,3,W.r0,W.r1,0,W.y1,0.4,TR);if(W.cols)for(const [R,r,m] of W.cols)for(let c=0;c<m;c++){const a=c/m*TAU+R*0.1,x=Math.cos(a)*R,z=Math.sin(a)*R,Q=b=>[x+Math.cos(b)*r,0,z+Math.sin(b)*r],top=[x,W.d[0][0],z];for(let k=0;k<3;k++)outTri(T,Q(k/3*TAU),Q((k+1)/3*TAU),top,TR);}}

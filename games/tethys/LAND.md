@@ -70,6 +70,14 @@ the wet forest's understory, the tree as one species that changes its form with 
     is a lever it cannot hold), a long limb always with side shoots, the node bands' swelling capped; the colonnade grows huge and its roots
     wander; the fan brake replaces the brake; the whorl herb stays (the understory, v11.299); the split ribbon goes elsewhere. Where each stands is
     Claude's, from what its shape is for: [The forms' places](#the-forms-places-claudes-8-dec-2026) below.
+11. **The forms seen in the world** (after v11.298's preview, with a report, #286). *"The larger colony trees look awesome. I decided to look around
+    as the arrow instead of the soft as your scale is more normal to a human's and the forest looks awfully believable at times. I think the areas with
+    browner soil and the 'widest' of the colony trees had the best color pallets, while the sort of sparse tree locations in other places looked very
+    nice."* And: *"The overall structure lacks coverage from the sun. Too few leaves from the colony trees"* — built as v11.298.1 (the colonnade's
+    laterals: from overhead its leaves cover 62–74% of its crown's disc, 15–19% before). Of the colour: *"Some areas have green ferns that work with
+    the ground but not the pinkish tree colors, while at other times the coloration is awesome … Not asking for a fix just stating I am noticing
+    something"* (Open 8). Of the distance: *"Distant trees just won't ever look right until we get rendering down … the distant trees tend to have flat
+    parts that you can see through"* (Open 9).
 
 ## Earth's record — what each step solved
 
@@ -385,3 +393,11 @@ Every step's cost is measured: land species are pools within `FLORA_FAR` as the 
    the windy ridges ([The forms' places](#the-forms-places-claudes-8-dec-2026)).
 7. ~~The trees' forms~~ — decided 8 Dec 2026 (10 above): every candelabra but the thin trunk with the wide spread; the colonnade huge; where each
    stands by its physics, Claude's ([The forms' places](#the-forms-places-claudes-8-dec-2026)).
+8. **The trees' tint against the ground's** (the person, 8 Dec 2026, 11 above; noticed, no fix asked): in places the trees' pinkish plates sit wrong over
+   green ferns that suit the ground; elsewhere, the browner soil under the widest colonnades, it was the best of it. The plates take the wood's tints and
+   its zone colour (v11.293, world.js `woodAt`), the ferns the ground cover's (grow.js `zoneTint`, v11.296): two colourings of one place, tuned apart;
+   bringing them to one reading is the likely fix when it is taken up.
+9. **The far trees' see-through flats** (the person, 8 Dec 2026, 11 above: for the rendering pass). Past 220 m every tree is its far copy, a flat
+   seven-sided disc a tier on a trunk (far.js `farWoodGeo`), so from a low eye a stand is discs edge-on with sky between, where real leaves, many
+   deep, would close it; the fill under them (scene.js `WOOD_FILL`) begins at 300 m. Ways in: the discs as shallow domes (a side to see from the
+   side), the fill nearer, or the crowns drawn as one volume past a distance.
