@@ -521,7 +521,7 @@ player's clamp holds at the edge and the apron carries the coarse terrain 2 km f
 v11.62); the summit only on the map.
 
 **The wood (v11.180, 18 Nov 2026; world.js `WOOD`, `WOOD_C`, `woodAt`; chunks.js `terrainColor`, `placeFloraType` `f.wood`; scene.js `woodGLSL`,
-`woodShell`, `MATWD`; horizon.js `HZ_WOOD`; flora.js `platewood`, `platewoodB`; test/leaf.js; TAXA "The wood").** The person: a canopy over the big islands'
+`woodShell`, `MATWD`; horizon.js `HZ_WOOD`; flora.js `platewood`, since v11.298 `pagodaB`, `candelabraB`, `colonnadeB` (`platewoodB` to v11.297); world.js `woodForm`, `woodSite`; test/leaf.js, test/woodform.js; TAXA "The wood").** The person: a canopy over the big islands'
 land, "a loose silhouette … painted on the entirety of these larger islands at no real performance hit", with LODs, the existing trees left alone, the colour
 from the star. **Where:** `woodAt(x, z, h, sl, f)` is the cover 0..1 from the fields sample() already gives — a rain index (`WOOD.base` 0.42 on any land;
 `oro` 0.58 × the windward aspect × `smooth(0, lift 350, h)` to the inversion at `CLOUD_H + CLOUD_T`, gone 650 m above it; `lee` 0.2 on the lee's middle
@@ -575,10 +575,22 @@ wet, 0.45 of it in the dry and stunted 0.55 by the cloud forest's top, ±30% on 
 the cells' terrain, the far regions' and the horizon's meshes; the vertex shader raises the vertex and mixes the canopy's colour by the cover by distance
 (scene.js `woodK`, v11.290): over `WOOD_FILL.r` (300 → 450 m) to `WOOD_FILL.h` 0.6 of the canopy's height — the fill, the crowns' mass under the top two
 tiers — and over `WOOD_RISE` (0.65 → 0.85 of `FAR`: 1,040 → 1,360 m on the high tier, 650 → 850 on the low) the rest of the way, so past that the forest is
-the island's own surface to the horizon — a roof whose edge is a wall where the cover drops — and inside 300 m it is down. The **platewood** stands on it:
-`per` 300 a cell, accepted by the cover, scaled to the canopy's height where it stands (`f.wood`), a trunk capsule; a jointed trunk of three ribbed segments
-and two or three tiers of seven flat plates (the webbed whorls), 52–66 triangles a variant (`MATWD`: a slow sway, thin 0.25, `land`), cut at `WOOD_LOD.d`
-(220 m; 90 on the low tier). **Its far copy** (v11.290, GLOBE §11.3; far.js `farPlatewoodGeo`; scene.js `WOOD_LOD`, `MATWDF`): past that, the same tree as a
+the island's own surface to the horizon — a roof whose edge is a wall where the cover drops — and inside 300 m it is down. The **trees** stand on it
+(v11.298, LAND.md "The forms' places"; to v11.297 the platewood, three ribbed segments and two or three tiers of seven plates, 52–66 triangles): the
+`platewood` entry's tries — `per` 300 a cell, accepted by the cover, scaled to the canopy's height where it stands (`f.wood`), a trunk capsule — each stand
+the **pagoda** (flora.js `pagodaB`: a leader with whorled tiers, the lower shed; 460/660/916 triangles for the young, the canopy and the emergent) or
+the **candelabra** (`candelabraB`, `CAND_K`, `jFork`: a bole forking into three leaders, every fork 10° or more over level, plate rosettes at the tips and
+side shoots on any branch over 2.2 m; 1,248/1,266/948 for the tall upright, the thick and the short wide) by world.js `woodForm` over woodAt's last call
+(`_wd.dry`, `.hi`, `.cov`, `.cl`) and the relief (`FI.rel`), two draws of the try's own hash (chunks.js `woodPick`), so the far walk makes the same tree.
+The pagoda's share (1 − dry)(1 − hi)(1 − 0.7 ridge) against the candelabra's dry + 1.2 hi + 0.7 ridge (`WOOD_FORM`); within the pagoda the emergent in
+gullies, the young in gaps and in the cloud band; within the candelabra a score of the dryness, the openness, the inversion and a ridge. The **colonnade**
+(`colonnadeB`, `COL_K`: level limbs whose nodes root into columns that lean and kink, two leafy shoots a node; 2,092/4,962/7,340) stands on sites of
+its own (world.js `WOOD_SITE`, `woodSite`, `woodSitesIn`): a candidate a 180 m square, live where warm (4–560 m, under the cloud band), wet, wooded,
+on ground over 200 years old and level under its crown, its reach by the ground's age (16 → 75 m ± 15%), scaled across by the reach and up by its 0.35
+power (172 m across, 30 m tall at the most), no other tree within its reach (`woodClear`); 520 in the world. The node bands of the jointed kit (grow.js
+`jRing`, `J_BAND`) are no taller than 9 cm and swell less past a 25 cm radius. All three `MATWD` (a slow sway, thin 0.25, `land`), cut at `WOOD_LOD.d`
+(220 m; 90 on the low tier); a tile whose nearest tree is past it is the far copy's alone (chunks.js `tileFar` with a far copy, v11.298: to v11.297 the
+tree was drawn to 450 m and cut in the shader). **Its far copy** (v11.290, GLOBE §11.3; far.js `farPlatewoodGeo` — since v11.298 `farWoodGeo`, a copy a form from its measured crown, `WOOD_FAR`, and scene.js `CAND_LOD`, `COL_LOD`, each variant's height and width apart, `hs`, `hw`; scene.js `WOOD_LOD`, `MATWDF`): past that, the same tree as a
 three-sided trunk and a flat heptagon a tier (21 triangles) on the pool's own instances (chunks.js `poolLod`, as the tidewood's) to the near cells' edge,
 and past a cell's `FLORA_FAR` edge the far regions' copies (13: the top two tiers on a three-faced spike, the lowest under the fill), scaled whole by the
 variant, their trunks drawn in to the axis over 300 → 450 m (under a pixel past it, drawn as a picket of pink pixels), shrunk into their roots over `WOOD_RISE` as the shell rises over them. The

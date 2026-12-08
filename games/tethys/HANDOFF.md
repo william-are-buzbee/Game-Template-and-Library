@@ -4,6 +4,16 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.298 (8 Dec 2026): the wood's three forms, each where its shape wins** (LAND.md "The forms' places", "Built (v11.298)"; flora.js `pagodaB`,
+`candelabraB`, `colonnadeB`, `CAND_K`, `COL_K`; grow.js the jointed kit, `J_BAND`; world.js `woodForm`, `WOOD_FORM`, `woodSite`, `WOOD_SITE`; chunks.js
+`woodPick`, `woodPlace`, `tileFar`; far.js `farWoodGeo`, `WOOD_FAR`; scene.js `CAND_LOD`, `COL_LOD`, `HIDE_ALL`; test/woodform.js). The platewood is
+gone: its tries stand the pagoda where it is wet and the candelabra where it is dry, on ridges and over the inversion (each in three kinds by the
+place), and the colonnades stand on sites of their own — warm, wet, wooded, old and level ground, 520 in the world, up to 172 m across. Every far copy
+is its own form. The near tree now draws only to its 220 m cut (to v11.297 to 450 m, cut in the shader). Cost: in a wood the frame's triangles ×1.44 (1.66M → 2.40M) and draws ×1.20; elsewhere within 3%; 3.9 MB more texture at the load; the world, the
+simulation and a cell's build the same. **Ask:** the colonnade from under
+it (`tp(-826,610,2)`, the widest `tp(103367,-7679,2)`) — beam against leaf; the dry woodland's candelabras (`tp(1000,250,2)`); the wet forest
+(`tp(-500,0,2)`) and its edge with the dry; the cloud forest's short pagodas (`tp(-5250,500,2)`); the frame in a wood on the person's machine (F9).
+
 **v11.297 (8 Dec 2026): the grove — the jointed trees and fronds to walk among; H, a person for scale** (LAND.md "Decided (8 Dec 2026)" 9, Open
 6–7; src/grove.js `grove`, `GV_CAND`, `gvCand`, the builders `gvPagodaB`, `gvCandelabraB`, `gvColonnadeB`, `gvFanB`, `gvWhorlB`, `gvRibbonB`, `humanB`,
 `humanToggle`; scene.js `SHS_EXTRA`; input.js H; test/grove.js). After the mockups the person chose the jointed ancestry, kept all three forms and all
@@ -44,16 +54,6 @@ red clay and stunted canopies on leached ground, bogs on old flat wet ground. Th
 then even spokes, before). Cost: `sample()` ×1.14–1.20 on the land-heavy window, the cells, the load and the frame within noise. A carcass fall's
 array was nine wide (fixed). `hover()` in the console holds the player in the air. **Ask:** the windward's last flows black through the forest (`tp(-8995,6204,200)`); the summit's flows, spokes or not
 (`tp(-17000,-16500,80)`); crusts underfoot; the old islands' stunted planezes and tall valleys; the lee coast's fewer trees.
-
-**v11.293 (7 Dec 2026): the land's plants, and the forest's zones** (LAND.md, new; world.js `WOOD_Z`, `woodAt`; scene.js `WOOD_DEC`; horizon.js;
-chunks.js `woodPick`; test/zones.js). Discussed with the person: Earth's record of plants on land, and what Tethys's continents and the 3 Dec rule
-make of it. Their answers (TETHYS.md, LAND.md): **flyers exist** (from the continents; flying hingeshells and ringmouths their leanings); **the land's
-plants are colonists** from ~470 Myr of land life on the continents, radiated through the archipelago, each saying of the continent only its grade
-and how it crossed, so a continent designed later contradicts none; the order Claude's, the zones first. LAND.md replaces TAXA's stages 5–6 and holds
-eight proposed lines, a land grammar, the zones and the build order (next: the ground's age as a field, and the sequence on it). Built: the roof
-and the trees take each zone's colour — dry, the cloud forest's moss, the hairs over the inversion — the canopy as three bytes in `aWood.w`; the
-lee's fire in 28% oxygen found to be a holdover (the lee's cover waits for the dry forest's species). **Ask:** the cloud band and the grey over the
-inversion from the air over m168; LAND.md's Open list (names, the platewood's and the tidewood's rebuilds).
 
 ## Open
 

@@ -1,4 +1,4 @@
-// test/woodfar.js — the wood's far copies (v11.290, GLOBE §11.3; chunks.js woodPick, far.js woodImpGen, woodPack): the whole game against the stub in
+// test/woodfar.js — the wood's far copies (v11.290, GLOBE §11.3; chunks.js woodPick, far.js woodImpGen, woodPack; v11.298 a form each, the colonnades' sites): the whole game against the stub in
 // m168's coast wood (test/places.js `wood`), its cells loaded and its regions built round it. 1. Every near tree has a far copy where it stands, as it
 // stands — the same place, size, variant and colour (the near's own stream and woodPick, so the swap at a cell's FLORA_FAR edge moves nothing) — and the
 // copies with no tree are few (the trees the near's clearOf took out: a boulder, a trunk). 2. The camera swum 600 m up the wood and back, then held:
@@ -9,22 +9,25 @@ const fs=require('fs'),path=require('path'),os=require('os');
 const ROOT=path.join(__dirname,'..');
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
-js+='\nglobal.__L={ckey,POOLS,FLORA_BY_ID,impostorsGen,impCache,FAR_IMP,farList,camera,player,cellsAround,cullFar,chunkIJ,ORIGIN,CELL,HALF,FR,WOOD_LOD,WOOD_HYS,dispY,tp:(x,z)=>{player.pos.set(x,dispY,z);cellsAround();}};';
+js+='\nglobal.__L={ckey,POOLS,FLORA_BY_ID,WOOD_FORMS,WOOD_SI,impostorsGen,impCache,FAR_IMP,farList,camera,player,cellsAround,cullFar,chunkIJ,ORIGIN,CELL,HALF,FR,WOOD_LOD,WOOD_HYS,dispY,tp:(x,z)=>{player.pos.set(x,dispY,z);cellsAround();}};';
 const tmp=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'tethys-woodfar-')),'bundle.js');fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
 const log=console.log;console.log=()=>{};console.warn=()=>{};process.env.PICK='1';require('./stub.js');require(tmp);console.log=log;
 const X=global.__L;let fails=0;const ok=(c,m)=>{log((c?'  ok   ':'  FAIL ')+m);if(!c)fails++;};
 log('woodfar: the wood\'s far copies');
 const W=require('./places.js').wood;
 const WX=W[0],WZ=W[1];X.tp(WX,WZ);__step(400);
-// 1. near against far, cell by cell
-{const P=X.POOLS.get(X.FLORA_BY_ID.platewood),si=X.FAR_IMP.findIndex(s=>s.wood);
-  if(!P||si<0){ok(false,'a platewood pool and a wood entry in FAR_IMP');}
-  else{const M=P.im.instanceMatrix.array,C=P.im.instanceColor.array,V=P.geo.attributes.aVar.array,cells=new Map();
+// 1. near against far, cell by cell — each form's pool against its own copies (v11.298: the pagoda, the candelabra, the colonnade; to v11.297 the platewood's one)
+{let tot=0,match=0,extra=0,far=0,bad=[],wS=0,wH=0,ncell=0;const per=[],IMP=new Map();
+  const impOf=(i,j)=>{const k=i+','+j;if(!IMP.has(k)){X.impCache.delete(X.ckey(i,j));const g=X.impostorsGen(i,j,1e9);let r=g.next();while(!r.done)r=g.next();IMP.set(k,r.value);}return IMP.get(k);};
+  for(let fi=0;fi<X.WOOD_FORMS.length;fi++){const P=X.POOLS.get(X.WOOD_FORMS[fi]),si=X.WOOD_SI[fi];let ft=0;
+    if(si<0){bad.push('form '+fi+' has no FAR_IMP entry');continue;}
+    if(!P){per.push(0);continue;}
+    const M=P.im.instanceMatrix.array,C=P.im.instanceColor.array,V=P.geo.attributes.aVar.array,cells=new Map();
     for(const b of P.blocks){const k=b.ch.i+','+b.ch.j;if(!cells.has(k))cells.set(k,[]);cells.get(k).push(b);}
-    let tot=0,match=0,extra=0,far=0,bad=[],wS=0,wH=0;
-    for(const [k,bs] of cells){const [i,j]=k.split(',').map(Number);X.impCache.delete(X.ckey(i,j));const g=X.impostorsGen(i,j,1e9);let r=g.next();while(!r.done)r=g.next();
-      const F=r.value.filter(e=>e.si===si),used=new Set();far+=F.length;
-      for(const b of bs)for(let n=b.start;n<b.start+b.count;n++){tot++;const x=M[n*16+12]+X.ORIGIN.x,z=M[n*16+14]+X.ORIGIN.z,sy=Math.hypot(M[n*16+4],M[n*16+5],M[n*16+6]);
+    ncell=Math.max(ncell,cells.size);
+    for(const [k,bs] of cells){const [i,j]=k.split(',').map(Number);
+      const F=impOf(i,j).filter(e=>e.si===si),used=new Set();far+=F.length;
+      for(const b of bs)for(let n=b.start;n<b.start+b.count;n++){tot++;ft++;const x=M[n*16+12]+X.ORIGIN.x,z=M[n*16+14]+X.ORIGIN.z,sy=Math.hypot(M[n*16+4],M[n*16+5],M[n*16+6]);
         let q=-1,bd=1e9;for(let t=0;t<F.length;t++){const e=F[t].m.elements,dd=Math.hypot(e[12]-x,e[14]-z);if(dd<bd){bd=dd;q=t;}}
         if(bd>=0.01)continue;match++;used.add(q);const e=F[q],fs_=Math.hypot(e.m.elements[4],e.m.elements[5],e.m.elements[6]);
         wS=Math.max(wS,Math.abs(fs_-sy)/sy);wH=Math.max(wH,Math.abs(e.m.elements[13]-M[n*16+13]));if(Math.abs(fs_-sy)>sy*1e-4)bad.push('a scale '+fs_.toFixed(3)+' against '+sy.toFixed(3));if(V[n]!==e.v)bad.push('a variant '+e.v+' against '+V[n]);
@@ -32,8 +35,9 @@ const WX=W[0],WZ=W[1];X.tp(WX,WZ);__step(400);
         for(let c=0;c<3;c++)if(Math.abs(e.col[c]-C[n*3+c])>1e-3){bad.push('a colour '+e.col[c].toFixed(5)+' against '+C[n*3+c].toFixed(5));break;}
         if(Math.abs(e.m.elements[13]-M[n*16+13])>0.01)bad.push('a height '+(e.m.elements[13]-M[n*16+13]).toFixed(2)+' m off');}
       extra+=F.length-used.size;}
-    ok(cells.size>=9&&tot>1000&&match>=tot*0.995&&bad.length===0,tot+' trees in '+cells.size+' cells, '+match+' with a far copy where it stands (within 1 cm), each the same turn and variant, its colour within 0.001 (the place\'s stain from the cell\'s fields near), its size within 0.01% and the ground within 1 cm — both read at the tree since v11.295 (sample() at its point near and far; the far copy on the near\'s grid), to v11.294 2% and 0.5 m, the near reading its grid (the worst here '+(wS*100).toFixed(3)+'% and '+wH.toFixed(3)+' m)'+(bad.length?' — '+bad.slice(0,4).join('; '):''));
-    ok(extra<=far*0.08,extra+' of '+far+' copies with no tree (the near\'s clearOf), under 8%');}}
+    per.push(ft);}
+  ok(ncell>=9&&tot>1000&&match>=tot*0.995&&bad.length===0,tot+' trees ('+per.map((n,k)=>n+' '+['pagodas','candelabras','colonnades'][k]).join(', ')+') in up to '+ncell+' cells, '+match+' with a far copy of its own form where it stands (within 1 cm), each the same turn and variant, its colour within 0.001 (the place\'s stain from the cell\'s fields near), its size within 0.01% and the ground within 1 cm — both read at the tree since v11.295 (sample() at its point near and far; the far copy on the near\'s grid), to v11.294 2% and 0.5 m, the near reading its grid (the worst here '+(wS*100).toFixed(3)+'% and '+wH.toFixed(3)+' m)'+(bad.length?' — '+bad.slice(0,4).join('; '):''));
+  ok(extra<=far*0.08,extra+' of '+far+' copies with no tree (the near\'s clearOf), under 8%');}
 // 2. the regions' packing, swum and held
 {const R=X.WOOD_LOD.far,H=X.WOOD_HYS;let bad=[],frames=0,regs=0,drawn=0;
   function want(reg,I,k){const c=X.camera.position,x0=(reg.ci0+k%X.FR)*X.CELL-X.HALF,z0=(reg.cj0+(k/X.FR|0))*X.CELL-X.HALF,dx=Math.max(x0-c.x,c.x-x0-X.CELL,0),dz=Math.max(z0-c.z,c.z-z0-X.CELL,0),d=Math.hypot(dx,dz);

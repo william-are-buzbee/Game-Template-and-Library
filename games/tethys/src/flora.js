@@ -1054,37 +1054,88 @@ function cushionB(rg, k) {
   }
   return {P: P};
 }
-// the platewood (v11.180, TAXA "The wood"): the greens' canopy on the high islands' rain. The scrub's line, where the rain lets it, grown tall: a
-// jointed trunk (the line's signature) that drops its lower whorls as the canopy shades them, and at its top tiers of plates — each a whorl's
-// branchlets flattened and webbed into one green sheet, the leaf the land line invented (Earth's broad leaves came the same way, a branch system
-// flattened and webbed). The plates lie flat to the sun, the top tier widest, so a crown is a parasol and a stand's crowns meet in a roof. Three
-// variants: k 0 a young tree in a gap (two tiers, 0.65 of the height), k 1 the canopy (three tiers), k 2 an emergent (1.2, the top tier wider).
-// Height 1 is WOOD.H (22 m) on k 1; the cell scales each to the canopy's height where it stands (chunks.js, FLORA `wood`), so the trees meet the
-// shell (scene.js woodGLSL) where they sink into it (their far copies, far.js farPlatewoodGeo, v11.290; to v11.289 the real ones at FLORA_FAR). Trunk in WOOD_C.trunk, the plates in white under the instance's leaf tint; 52–66 triangles.
-function platewoodB(rg, k) {
-  const P = [],
-    col = [],
-    H = WOOD.H * [0.65, 1, 1.2][k],
-    tint = WOOD_C.leaf,
-    TR = WOOD_C.trunk.map((v, i) => v / tint[i]), // the trunk's colour under the leaf tint
-    r0 = 0.42 * (H / WOOD.H);
-  const N = axis(P, {segs: 3, len: H * 0.97, r0: r0, r1: r0 * 0.4, wander: 0.04, lean: 0.07, sides: 4, rib: true, open: true, col: TR}, rg),
-    top = N[N.length - 1];
-  col.push({a: [0, 0, 0], b: [top.x * 0.6, H * 0.6, top.z * 0.6], r: r0 * 1.1});
-  const tiers = k ? [[0.66, 0.24], [0.81, 0.3], [0.96, k === 2 ? 0.42 : 0.36]] : [[0.78, 0.26], [0.96, 0.34]]; // [height, radius] as shares of H
-  for (let t = 0; t < tiers.length; t++) {
-    const y = tiers[t][0] * H,
-      R = tiers[t][1] * H * (0.9 + rg() * 0.2),
-      n = 7,
-      ph = rg() * TAU,
-      c = t === tiers.length - 1 ? [1.06, 1.06, 1.0] : [0.86, 0.88, 0.9], // the top tier the sunlit one, the lower shaded and older
-      q = y / H,
-      cx = top.x * q,
-      cz = top.z * q; // on the trunk's lean
-    for (let i = 0; i < n; i++) bladeAt(P, cx, y, cz, R, ((TAU * R) / n) * 0.8, ph + (i / n) * TAU + (rg() - 0.5) * 0.3, 0.16, 1, c, 0.06);
-  }
-  return {P: P, col: col};
-}
+// ---------- the platewood's forms (v11.298; LAND.md decided 9 and 10, "The forms' places") ----------
+// The jointed line grown into trees, one colonist's radiation (as one daisy became Hawaii's silverswords): every form keeps the line's signature, a ribbed
+// trunk ringed at its nodes and the plate for a leaf (a whorl's twigs flattened and webbed, the land line's invention; Earth's broad leaves came the same
+// way). Three forms, each where its shape wins (world.js woodForm, woodSites): the pagoda the wet windward's canopy, the candelabra the dry lee's open
+// woodland, its ridges and above the inversion, the colonnade the flat wet lowland. The grove's (v11.297, src/grove.js) at game weight: those were 2,700 to
+// 15,000 triangles a tree, these 300 to 1,500 (the colonnade 1,000 to 4,000, and rare) — a plate one face (MATWD draws both) and unbent, a limb three-sided,
+// the rings on the trunk and the forks. Under the instance's leaf tint (WOOD_C.leaf): the bark WOOD_C.trunk, a node WOOD_J.node, a shed limb's stub
+// WOOD_J.shed. Height 1 is WOOD.H (22 m) on a pagoda's k 1; the cell scales each tree to the canopy's height where it stands (chunks.js, FLORA `wood`).
+const WOOD_J={node:[0.24,0.21,0.15],shed:[0.40,0.31,0.22],ring:[1.12,0.32],plate:{span:2.4,ribs:5,droop:0.5,pleat:0.03,lob:0.8},sink:2}; // node, shed: colours; ring [the swelling over the stem, its height over the stem's radius] (the grove's 1.16–1.36 and 0.5–0.6; the person, 8 Dec 2026: "the bands get too thick"); plate: its shape (grow.js plateAt); sink: m a colonnade's roots run on into the ground below its trunk's foot, so a root meets the ground wherever it falls within that of the foot (woodSites keeps a site's ground within it)
+const WOODT=[WOOD_C.leaf,[0.3,0.39,0.19],[0.35,0.39,0.21]]; // the wood's leaf tints (a pick by the tree's hash, scaled to the zone's crown: chunks.js woodPick)
+function woodCols(){const L=WOOD_C.leaf,u=c=>c.map((v,i)=>v/L[i]);return {bark:u(WOOD_C.trunk),node:u(WOOD_J.node),shed:u(WOOD_J.shed)};} // under the leaf tint
+function wShade(k,rg){const j=1+(rg()-0.5)*0.08;return [k*j,k*j,k*j];} // a plate's light: the top tier sunlit, the lower shaded and older
+// a limb: two segments, the second bent down by its weight; at the tip a fan of o.fan plates, at the bend a pair when o.bend (the long lower limbs)
+function jLimb(P,p,yaw,L,el,r,droop,u,rg,C,o){const d1=jDir(yaw,el),m=p.clone().add(d1.clone().multiplyScalar(L*0.55)),d2=jDir(yaw+(rg()-0.5)*0.3,el-droop),e=m.clone().add(d2.clone().multiplyScalar(L*0.45));
+  jSeg(P,p,m,r,r*0.7,3,C.bark);jSeg(P,m,e,r*0.7,r*0.35,3,C.bark);
+  const R=o.R||(0.26*L+0.8),lc=wShade(0.84+0.24*u,rg),pt=-0.08+(rg()-0.5)*0.12,nf=o.fan||3;
+  for(let k=0;k<nf;k++){const s=nf>1?k/(nf-1)*2-1:0;plateAt(P,e,yaw+s*(nf>3?1.0:0.7)+(rg()-0.5)*0.2,pt+(s?-0.05:0.04),R*(s?0.85:1),lc,rg,WOOD_J.plate);}
+  if(o.bend)for(const s of [-1,1])plateAt(P,m,yaw+s*(1.25+(rg()-0.5)*0.3),pt-0.04,R*0.7,wShade(0.8+0.24*u,rg),rg,WOOD_J.plate);
+  return e;}
+// the pagoda: one leader racing up in a crowd, tiers of limbs in whorls at its nodes, the lower shed as the crown shades them (Hallé–Oldeman's tiered
+// models); a tropical crown (the sun near overhead: Horn's monolayer, not a high latitude's cone) — a clear bole, then shelves widening up into a
+// flat-topped parasol, so a stand's crowns close into a roof. k 0 a young tree in a gap (0.65 of the height, two tiers), k 1 the canopy, k 2 an emergent
+// (1.25, the sheltered gulches' — woodForm)
+function pagodaB(rg,k){const P=[],C=woodCols(),H=WOOD.H*[0.65,1,1.25][k],r0=0.028*H,t0=k?0.5:0.55;
+  const N=axis(P,{segs:Math.max(4,Math.round(H/3)),len:H*0.97,r0:r0,r1:r0*0.28,wander:0.022,lean:0.05,sides:5,rib:true,open:true,col:C.bark},rg);
+  for(let i=1;i<N.length-1;i++)if(N[i].t>0.28)jRing(P,N[i],N[i].d,N[i].r,5,WOOD_J.ring[0],WOOD_J.ring[1],C.node);
+  P.push(part(G.cyl(r0,r0*1.35,Math.min(2,H*0.06),5,true),0,Math.min(1,H*0.03),0,C.bark)); // the swollen first joint
+  const reach=u=>H*(0.15+0.19*smooth(0,0.75,u))*(1-0.18*smooth(0.85,1,u)),elev=u=>lerp(0.5,0.18,u),dr=u=>lerp(0.35,0.2,u),ph=rg()*TAU;let tier=0;
+  for(let i=1;i<N.length;i++){const n=N[i];
+    if(n.t<t0){if(n.t>0.25&&rg()<0.6){const a=V3(n.x,n.y,n.z);jSeg(P,a,a.clone().add(jDir(rg()*TAU,-0.2).multiplyScalar(0.5+rg()*0.6)),n.r*0.35,n.r*0.2,3,C.shed);}continue;} // the shed limbs' stubs
+    const u=(n.t-t0)/(1-t0),nb=(k===2?5:4)+(tier%2);
+    for(let b=0;b<nb;b++)jLimb(P,V3(n.x,n.y,n.z),ph+tier*0.63+(b/nb)*TAU+(rg()-0.5)*0.25,reach(u)*(0.85+rg()*0.3),elev(u),Math.max(0.05,n.r*0.45),dr(u),u,rg,C,{fan:3,bend:u<0.5});
+    tier++;}
+  const top=N[N.length-1];for(let i=0;i<5;i++)plateAt(P,V3(top.x,top.y,top.z),i/5*TAU+rg(),0.08,1.2+0.04*H,wShade(1.08,rg),rg,WOOD_J.plate); // the leader's own shelf
+  return {P:P,col:[{a:[0,0,0],b:[top.x*0.6,H*0.6,top.z*0.6],r:r0*1.1}]};}
+// the candelabra: a short thick bole swollen at its nodes (water stored: Earth's dragon trees and baobabs), then each fork turning up into new leaders
+// (sympodial forking, Leeuwenberg's model): few limbs, so little leaf to lose water by, and a crown open to the light from all round. The grove's grid
+// (8 Dec 2026) read as three: k 0 tall and upright on a middling trunk (where the lee meets the wet), k 1 thick with the middle spread, k 2 thick, short
+// and wide (the driest, the most open, the ridges, above the inversion). Never the thin trunk with the wide spread (the person: "the tall skinny ones with
+// long arms can go"; a long limb on a thin trunk is a lever it cannot hold), and a long limb has shoots off it ("longer branches are fine as long as you
+// have little ones coming off"). h the height over WOOD.H, rk the trunk's radius over the height, h0 the bole's share, n the leaders off the bole, el their
+// rise from level [lo, hi] (rad), nf the branches at the next two forks, a their angle off the parent, up their lift (each kept at least 10° over level: a
+// fork turns to the light), L1 the first fork's length over the height, ring the nodes' swelling
+const CAND_K=[{h:1,rk:0.065,h0:0.4,n:3,el:[0.68,0.92],nf:[3,2],a:0.55,up:0.1,L1:0.25,ring:1.1},{h:0.9,rk:0.085,h0:0.36,n:3,el:[0.5,0.75],nf:[3,2],a:0.65,up:0.06,L1:0.27,ring:1.14},{h:0.75,rk:0.1,h0:0.34,n:3,el:[0.3,0.52],nf:[2,2],a:0.78,up:0.01,L1:0.3,ring:1.18}];
+function jFork(P,p,d,L,r,lev,R,rg,C,o){const b=p.clone().add(d.clone().multiplyScalar(L)),[u,v]=jPerp(d);
+  if(lev===0){jSeg(P,p,b,r,r*0.76,4,C.bark);const ph=rg()*TAU,lc=wShade(1+(rg()-0.5)*0.1,rg);for(let i=0;i<4;i++)plateAt(P,b,ph+i/4*TAU,-0.12+(rg()-0.5)*0.15,R*(0.85+rg()*0.3),lc,rg,WOOD_J.plate);plateAt(P,b,rg()*TAU,1.1,R*0.6,wShade(1.1,rg),rg,WOOD_J.plate);return;} // a tip: a rosette of plates and one upright
+  const m=p.clone().add(d.clone().multiplyScalar(L*0.5));jSeg(P,p,m,r,r*0.88,4,C.bark);jSeg(P,m,b,r*0.93,r*0.76,4,C.bark);jRing(P,b,d,r*0.78,5,o.ring,WOOD_J.ring[1],C.node);
+  if(L>2.2)for(let s=0;s<(L>4?2:1);s++){const f=rg()*TAU,q=p.clone().add(d.clone().multiplyScalar(L*(0.35+0.3*rg()))),c=d.clone().multiplyScalar(0.5).add(u.clone().multiplyScalar(Math.cos(f))).add(v.clone().multiplyScalar(Math.sin(f)));c.y=Math.max(c.y,0)+0.5;c.normalize();
+    const e=q.clone().add(c.multiplyScalar(L*0.28)),lc=wShade(0.92+(rg()-0.5)*0.1,rg),ph=rg()*TAU;jSeg(P,q,e,r*0.3,r*0.18,3,C.bark);for(let i=0;i<3;i++)plateAt(P,e,ph+i/3*TAU,-0.1,R*0.55,lc,rg,WOOD_J.plate);} // a shoot off a long limb
+  const n=o.nf[lev===2?0:1],ph=rg()*TAU;
+  for(let i=0;i<n;i++){const f=ph+i/n*TAU+(rg()-0.5)*0.4,s=o.a+(rg()-0.5)*0.15,c=d.clone().multiplyScalar(Math.cos(s)).add(u.clone().multiplyScalar(Math.cos(f)*Math.sin(s))).add(v.clone().multiplyScalar(Math.sin(f)*Math.sin(s)));c.y=Math.max(c.y+o.up,0.17);c.normalize();
+    jFork(P,b,c,L*(0.72+rg()*0.12),r*0.68,lev-1,R,rg,C,o);}}
+function candelabraB(rg,k){const o=CAND_K[k],P=[],C=woodCols(),H=WOOD.H*o.h,r0=o.rk*H;
+  const N=axis(P,{segs:3,len:H*o.h0,r0:r0,r1:r0*0.8,wander:0.022,lean:0.05,sides:6,rib:true,open:true,col:C.bark},rg);
+  for(let i=1;i<N.length-1;i++)jRing(P,N[i],N[i].d,N[i].r,6,o.ring,WOOD_J.ring[1],C.node);
+  P.push(part(G.cyl(r0,r0*1.35,Math.min(2,H*0.06),6,true),0,Math.min(1,H*0.03),0,C.bark));
+  const top=N[N.length-1],ph=rg()*TAU,R=1.2+0.06*H;
+  for(let i=0;i<o.n;i++)jFork(P,V3(top.x,top.y,top.z),jDir(ph+i/o.n*TAU+(rg()-0.5)*0.3,lerp(o.el[0],o.el[1],rg())),H*o.L1*(0.9+rg()*0.2),top.r*0.85,2,R,rg,C,o);
+  return {P:P,col:[{a:[0,0,0],b:[top.x,top.y,top.z],r:r0*1.05}]};}
+// the colonnade: limbs out level, and from their nodes roots down that thicken into trunks (Earth's banyan; the jointed line roots at its nodes, as Earth's
+// horsetails do), so the crown stands on its own columns and spreads for centuries with no lever to hold. The person (8 Dec 2026): "it should be bigger
+// and capable of getting quite huge. The roots could indeed wander more." k by the ground's age under it (woodSites): 0 young (one tier of limbs, the outer
+// roots still hanging), 1 grown (two tiers), 2 old (two tiers, wider, its roots trunks to the tips). R its limbs' reach from the trunk (m, at WOOD.H); the
+// site scales it to its own. Every root leans and kinks at every joint, and runs WOOD_J.sink under the trunk's foot into the ground.
+const COL_K=[{R:16,tiers:[[0.5,1]],nb:5,segs:3},{R:24,tiers:[[0.46,1],[0.62,0.72]],nb:5,segs:4},{R:34,tiers:[[0.44,1],[0.6,0.74]],nb:6,segs:5}];
+function colonnadeB(rg,k){const o=COL_K[k],P=[],col=[],C=woodCols(),H=WOOD.H,r0=0.05*H,g=-WOOD_J.sink;
+  const N=axis(P,{segs:Math.max(4,Math.round(H/3)),len:H,r0:r0,r1:r0*0.28,wander:0.022,lean:0.05,sides:6,rib:true,open:true,col:C.bark},rg);
+  for(let i=1;i<N.length-1;i++)jRing(P,N[i],N[i].d,N[i].r,6,WOOD_J.ring[0],WOOD_J.ring[1],C.node);
+  P.push(part(G.cyl(r0,r0*1.35,Math.min(2,H*0.06),6,true),0,Math.min(1,H*0.03),0,C.bark));col.push({a:[0,0,0],b:[0,H*0.5,0],r:r0*1.1});
+  let tk=0;
+  for(const [tt,sk] of o.tiers){const ph=rg()*TAU+tk*0.6,A=N[Math.round(tt*(N.length-1))];
+    for(let i=0;i<o.nb;i++){const yaw=ph+i/o.nb*TAU+(rg()-0.5)*0.2,Ls=o.R*sk*(0.85+rg()*0.3),rr=Math.max(0.12,A.r*0.62);let p=V3(A.x,A.y,A.z),el=0.16;
+      for(let s=0;s<o.segs;s++){const d=jDir(yaw+(rg()-0.5)*0.12,el),q=p.clone().add(d.clone().multiplyScalar(Ls/o.segs)),r=rr*(1-0.55*s/o.segs),u=(s+1)/o.segs;el-=0.07;
+        jSeg(P,p,q,r,r*0.86,4,C.bark);jRing(P,q,d,r*0.86,4,WOOD_J.ring[0],WOOD_J.ring[1],C.node);
+        for(let c=0;c<2;c++)jLimb(P,q,yaw+(c?1:-1)*(0.6+rg()*0.6),H*(0.13+0.05*rg()),0.75+rg()*0.3,r*0.45,0.55,0.6+0.4*u,rg,C,{fan:4,R:1.2+0.04*H}); // two upturned shoots at every node, the grove's (v11.297): the crown's dome — one every other node left a spider of bare limbs from above
+        const full=s<o.segs-1||k===2,age=1-s/o.segs,Rr=(full?0.07+0.3*age*age*(tk?0.6:1)*(k===2?1.25:1):0.035)*(H/20),drop=full?q.y-g:(q.y-g)*(0.3+rg()*0.35),lx=(rg()-0.5)*0.5,lz=(rg()-0.5)*0.5; // the oldest root, nearest the trunk, thickest — a trunk of its own; the outermost still hanging (but an old tree's)
+        let a=q.clone();for(let j=1;j<=3;j++){const b=V3(q.x+lx*drop*j/3+(rg()-0.5)*1.2,q.y-drop*j/3,q.z+lz*drop*j/3+(rg()-0.5)*1.2);jSeg(P,a,b,Rr*(0.6+0.4*(j-1)/3),Rr*(0.6+0.4*j/3),4,C.bark);if(Rr>0.1&&j<3)jRing(P,b,b.clone().sub(a).normalize(),Rr*(0.6+0.4*j/3),4,WOOD_J.ring[0],WOOD_J.ring[1],C.node);a=b;} // the root's lean (lx, lz: a share of its drop) and its kinks (1.2 m at each joint)
+        if(full&&Rr>0.14){const t=(0.35-q.y)/(a.y-q.y);P.push(part(G.cyl(Rr,Rr*1.7,0.9,5,true),q.x+(a.x-q.x)*t,0.35,q.z+(a.z-q.z)*t,C.bark));if(Rr>0.2)col.push({a:[q.x+(a.x-q.x)*t,0,q.z+(a.z-q.z)*t],b:[q.x+(a.x-q.x)*0.5,q.y*0.5,q.z+(a.z-q.z)*0.5],r:Rr*1.1});} // a column's foot where it meets the ground at the trunk's level
+        p=q;}}
+    tk++;}
+  const top=N[N.length-1];for(let i=0;i<7;i++)jLimb(P,V3(top.x,top.y,top.z),i/7*TAU+rg(),H*0.2,0.35,top.r*0.6,0.3,1,rg,C,{fan:5,R:1.4+0.05*H});
+  return {P:P,col:col};}
 // ---------- the reds (TAXA): a rind — flat, tough, thin; paint on rock, sheets, balls ----------
 // crust: two or three flat plates a hand thick stuck to the rock, overlapping; the founder form of the reds and the light's floor.
 // Pink where it lays lime in bright water (the reef's crest: limerind), red-purple down the slope (rind) — one builder, the pigment
@@ -1477,7 +1528,9 @@ const FLORA = [
   species('scrub', {mat: MATGL, photo: true, line: 'green', tints: GREENT, s: [0.7, 1.8], tilt: true, per: 110, env: {expo: [0, 0.65]}, minH: 2, land: landEnv([{dv: [3.2, 99, 1], wc: [0, 0.4, 0.4]}]), lc: LANDC.scrub}, scrubB), // v11.296: every height (to v11.295 h 2–60 m)
   species('brake', {mat: MATGT, photo: true, line: 'green', tints: GREENT, s: [0.8, 1.6], per: 1200, field: 0.03, minH: 6, maxSlope: 1.3, land: landEnv([{dv: [2.8, 99, 0.6], r: [0.55, 9, 0.1], wc: [0, 0.4, 0.35], hi: [-1, 0.2, 0.3], bog: [-1, 0.1, 0.2]}]), lc: LANDC.brake}, brakeB), // v11.296 (LAND.md the fronds): the wet's open ground from the turf's coming (young flows, fresh slips — a face's development is its slips', AGE_D — and the forest's gaps) to the oldest, under the inversion
   species('cushion', {mat: MATGT, photo: true, line: 'green', tints: GREENT, s: [0.7, 1.7], per: 2000, field: 0.04, minH: 4, maxSlope: 1.2, land: landEnv([{dv: [1.8, 3.4, 0.5], r: [0.75, 9, 0.15]}, {dv: [2.2, 99, 0.5], cl: [0.4, 1, 0.3]}, {bog: [0.3, 1, 0.25]}, {dv: [1.8, 99, 0.5], hi: [0.5, 1, 0.4], k: 0.6}]), lc: LANDC.cushion}, cushionB), // v11.296 (LAND.md the mats): the first plants on a wet young flow (the crusts' moss, AGE_C), the cloud forest's floor under its trees too, a bog's, and over the inversion // v11.86: not on the shore the waves strike — salt-blasted; on the tuff cone that is its windward rim (the cone has its own exposure, world.js CONE)
-  species('platewood', {mat: MATWD, tints: [WOOD_C.leaf, [0.3, 0.39, 0.19], [0.35, 0.39, 0.21]], wood: true, air: true, s: [0.85, 1.15], per: 300, minH: 4, maxSlope: 1.3}, platewoodB), // the wood (v11.180): placed by world.js woodAt's cover and scaled to its canopy's height (chunks.js placeFloraType); no env. Since v11.290 a card (far.js FAR_IMP): its far copy past scene.js WOOD_LOD.d and to the far plane, the same trees (chunks.js woodPick), over the shell's fill; past that the shell is the wood (woodGLSL)
+  species('platewood', {mat: MATWD, tints: WOODT, wood: true, air: true, s: [0.85, 1.15], per: 300, minH: 4, maxSlope: 1.3}, pagodaB), // the wood (v11.180): placed by world.js woodAt's cover and scaled to its canopy's height (chunks.js placeFloraType); no env. Since v11.290 a card (far.js FAR_IMP): its far copy past scene.js WOOD_LOD.d and to the far plane, the same trees (chunks.js woodPick), over the shell's fill; past that the shell is the wood (woodGLSL). v11.298: the stream of every tree and the pagoda's own pool — a try's form (world.js woodForm) sends a candelabra to its pool (WOOD_FORMS), and none stands in a colonnade's reach (woodSites)
+  species('candelabra', {mat: MATWD, tints: WOODT, wood: true, air: true, s: [0.85, 1.15], per: 0, minH: 4, maxSlope: 1.3}, candelabraB), // v11.298: none of its own (per 0): the platewood's tries where woodForm makes them candelabras
+  species('colonnade', {mat: MATWD, tints: WOODT, wood: true, air: true, s: [1, 1], per: 0, minH: 4, maxSlope: 1.3}, colonnadeB), // v11.298: one at each live site (world.js woodSites), placed by the platewood's cell
   {
     id: 'chimney',
     geo: chimneyGeo(),
@@ -1549,3 +1602,4 @@ const FLORA_BY_ID = {};
 FLORA.forEach(f => {
   FLORA_BY_ID[f.id] = f;
 });
+const WOOD_FORMS = [FLORA_BY_ID.platewood, FLORA_BY_ID.candelabra, FLORA_BY_ID.colonnade]; // v11.298: the wood's forms by woodForm's index (the pagoda, the candelabra) and the colonnade's sites

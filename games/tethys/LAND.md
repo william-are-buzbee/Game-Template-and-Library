@@ -336,6 +336,16 @@ rules above), so the player reads the line — the nodes, the whorls, the plate 
 This revises the 8 Dec proposal before the grove (Open 7 as it stood): it had the pagoda on open, sunny ground. The grove showed the pagodas as the
 closed roof the person liked from above, and a single leader in tiers is a crowd's form, so the pagoda is the wet forest's.
 
+**Built (v11.298, the trees; the three fronds are v11.299's).** The platewood's tries now stand the pagoda or the candelabra by the place (world.js
+`woodForm`: the wet, the ridges, the inversion), and the colonnades stand on sites of their own (`woodSite`). Where it differs from the table:
+- **The colonnade's "lowland" is the wet forest's foot to the cloud band (4–560 m).** In the world as generated the land under 100 m is all but
+  unwooded and dry (its median cover 0.01–0.08, its median dryness 0.99), so a lowland-only colonnade stood 49 times in the world, every one near 200 m.
+  Under the band (warm), wet, wooded, on ground centuries old and level under its crown: 520, the widest 172 m across and 30 m tall. If the coastal
+  flats get wetter (the rain's own pass), the colonnades go down with them by the same gates.
+- **The pagoda in the cloud band is the young form (0.65 of the canopy, ~14 m), not 5–10 m**, and no emergent there; crooked and coated is the
+  crown's colour (v11.293), not yet its shape.
+- **The emergent is 1.25 of the canopy (~28 m), not 40 m**, as the grove's was: the canopy's height scales it, so the tallest stand in the tallest wood.
+
 ## Holdovers this finds
 
 - **TAXA stages 5–6** (the land line invented on the island): replaced by this doc. TAXA's descent of the sea is untouched.
