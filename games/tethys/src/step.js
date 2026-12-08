@@ -11,10 +11,11 @@
 // as drawn and the heading as the mouse left it; nothing the sim reads is the camera's. test/step.js runs one world at 30, 60 and 144 Hz and holds every creature to the bit.
 const SIM_STEP=1/60,SIM_STEP_MAX=3,LERP_JUMP2=30*30; // s; steps a frame at most; a pose that moved over 30 m in a step jumped (a teleport, a respawn): drawn where it is
 let stepAcc=0,simSteps=0; // the frame time not yet stepped (s); the steps since load
+let TP_HOLD=NaN; // the height the console's hover() holds the player at (main.js), NaN when it does not: a dev tool, never saved (v11.294)
 const LERP=new WeakMap(),LERP_ON=[]; // per object a Float64Array(15): the pose before the last step (0–6), the step's (7–13), the step it was taken before (14); the objects set this frame
 function simStep(h){ // one step of the sim, h seconds
   t+=h;clockH=t*CLOCK_RATE;TIDE=tideAt(clockH); // the clock and the tide (world.js) before anything reads the water level
-  if(mode==='play')updatePlayer(h);
+  if(mode==='play'){updatePlayer(h);if(TP_HOLD===TP_HOLD){player.pos.y=TP_HOLD;player.vel.y=0;}} // hover(): held in the air after its own step
   updateSchools(h);updateCreatures(h);if(mode==='play')finishPlayer(h,bodies); // bodies, contact, the player's arms and pose
   updateEggs(h);updateSheds(h);ecoTick(h);updateSave(h); // the clutches hatch; the cast carapaces rot (v11.66); the world's ledger (v11.26); the autosave and the line's clocks (save.js)
   updatePads(h);updateWounds(h);updateStates(h);} // the wounds bleed (combat.js, v11.31); poison, venom and the stun

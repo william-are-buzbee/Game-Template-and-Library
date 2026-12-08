@@ -441,7 +441,7 @@ diversity, believability, review) · `CHANGELOG.md` history · `HANDOFF.md` now 
   submit and any wait), **gpu** (the card's own time, where the browser times it), heap, the tier, the medium, the place, oxygen, tide, hour,
   year, sun, moon, light, cloud, rain; the fog, audio and ecology lines. With it open the keys tune — the fog (`FOG_TUNE`: 1-2 3-4 5-6 7-8 9-0 -= [] ,. ;/
   o-n t-y u-i), the sound (`AU_TUNE`: g-h j-k v-b), the camera (`CAM_TUNE`: ←→ fov, pgdn-pgup the first person's, ↓↑ the arm); Backspace resets.
-- **The console**: `tp(x,z,y)` (y above the ground, or a negative absolute depth; clamped to the world); `skip(days)` (in play; the clock on by game
+- **The console**: `tp(x,z,y)` (y above the ground, or a negative absolute depth; clamped to the world); `hover(y)` (held in the air where you are, or y over the ground; `hover()` again falls; v11.294); `skip(days)` (in play; the clock on by game
   days, a fraction moving the hour; boot is phase 0.6 of `YEAR_D` 185, so `skip(28)` is the windy peak and `skip(120)` the still); `falls()`, `palls()` (pall ground nearest the stage: `tp(4830,3361,-650)`, test/places.js `deep`), `milky()` (each with the `tp()` or `skip()` to it); `wmap.st`
   (what the world map cost); `report()` (F9); `probe()` (F8);
   `machine('home')` (this browser's name in its reports); `tier()` (this start's tier, why, and the machine's verdict; `tier('forget')` judges again).

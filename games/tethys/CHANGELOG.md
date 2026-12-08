@@ -14748,6 +14748,10 @@ the only age the land had was `young`, the last flows' ribbons over decades to c
   check takes a floor of 0.005 m beside 2%, for the trees at the cover's foot (c 0.03–0.05) where the grid's age and the point's differ by under 0.01.
 - **Fixed on the way:** a carcass fall's ground (creatures_ai.js `FALL_FT`) was read through a nine-wide array, so with the tenth field its colour
   would have read no age; it is `NF` wide now, as every other field array in src/ was.
+- **`hover(y)` in the console** (main.js; step.js `TP_HOLD`; the person, 8 Dec 2026, high over an island after a `tp()`: *"It's beautiful but I can't
+  see"*): the player held at its height — or y over the ground — and still, until `hover()` again lets it fall; a `tp()` while it holds moves the hold.
+  simStep holds it after the player's own step. Tried in the page: 2 s at 722 m, no drift; off, it falls. The frame ×0.91 against v11.294 without it
+  (noise), the simulation the same to the bit.
 - **Tests.** test/age.js (new, in --test, 4 s): the tallest active shield against Hawai'i Island's split; an old island's planezes at its shield's end and
   its valley floors younger by half a log on the mean; no step along 24 lines every 2 m (under 0.1, and the largest a ramp); fresh rock bare and darker
   than any forest floor; the wet windward 1–10 kyr ground a closed forest; the old planezes' canopy under 0.85 of the valleys'; bogs only where old, flat

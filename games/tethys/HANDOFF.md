@@ -11,7 +11,7 @@ rift arms decades, a post-shield's flanks 10–160 kyr, an old island's planezes
 slope holds + the rain's term) lays Earth's sequence on it: black lava, crusts (patina, lichen, moss by the rain), turf, the forest's cover and height,
 red clay and stunted canopies on leached ground, bogs on old flat wet ground. The flows' seams are uneven and lobed (the summit drew a sunburst,
 then even spokes, before). Cost: `sample()` ×1.14–1.20 on the land-heavy window, the cells, the load and the frame within noise. A carcass fall's
-array was nine wide (fixed). **Ask:** the windward's last flows black through the forest (`tp(-8995,6204,200)`); the summit's flows, spokes or not
+array was nine wide (fixed). `hover()` in the console holds the player in the air. **Ask:** the windward's last flows black through the forest (`tp(-8995,6204,200)`); the summit's flows, spokes or not
 (`tp(-17000,-16500,80)`); crusts underfoot; the old islands' stunted planezes and tall valleys; the lee coast's fewer trees.
 
 **v11.293 (7 Dec 2026): the land's plants, and the forest's zones** (LAND.md, new; world.js `WOOD_Z`, `woodAt`; scene.js `WOOD_DEC`; horizon.js;
