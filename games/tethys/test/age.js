@@ -8,13 +8,13 @@
 // island's valleys'; bogs only where the development is old, the ground flat and the rain heavy. 5. far.js's bound: the cover on the flat less a
 // bog's cut is never less than the cover at any slope. 6. The relief (v11.295, world.js AGE.rl): none on the old shield; on the active one the
 // young flows stand over the ground they buried, the margins between a young flow and old ground a front of metres; the turf's species read the
-// development (flora.js `turf`). In --test.
+// development. 7. The ground cover by its zone (v11.296: chunks.js TC_L, grow.js landW, flora.js `land`). In --test.
 'use strict';
 const fs=require('fs'),path=require('path'),os=require('os');
 const ROOT=path.join(__dirname,'..');
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
-js+='\nglobal.__A={ISLANDS,sample,sampleH,woodAt,terrainColor,_wd,FI,NF,STEP,AGE,AGE_D,WOOD,FLORA_BY_ID};';
+js+='\nglobal.__A={ISLANDS,sample,sampleH,woodAt,terrainColor,_wd,FI,NF,STEP,AGE,AGE_D,WOOD,FLORA_BY_ID,TC_L,landW,LZ};';
 const tmp=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'tethys-age-')),'bundle.js');fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
 const log=console.log;console.log=()=>{};console.warn=()=>{};require('./stub.js');require(tmp);console.log=log;
 const Z=global.__A;let fails=0;const ok=(c,m)=>{log((c?'  ok   ':'  FAIL ')+m);if(!c)fails++;};
@@ -60,5 +60,19 @@ function grid(R,G,fn){const rr=R.land.r*(R.sc||1)*1.05;for(let x=R.x-rr;x<=R.x+r
     for(let i=0;i<N;i++){const t=i/N*2*Math.PI,x=act.x+Math.cos(t)*R,z=act.z+Math.sin(t)*R,s=Z.sample(x,z,f),a=f[Z.FI.age];if(s.h<=10){pa=null;continue;}
       if(pa!==null&&Math.abs(a-pa)>1.2){frN++;const up=(a<pa?s.h-ph:ph-s.h);if(up>1)fr++;}pa=a;ph=s.h;}}
   ok(frN>20&&fr/frN>0.5,frN+' margins crossed (on six circles round it, every 2 m) where the age changes by over 1.2 logs in 2 m: on '+(100*fr/frN).toFixed(0)+'% the younger side stands over a metre above the older there (a front, not a stain)');
-  const T=Z.FLORA_BY_ID.tussock,S=Z.FLORA_BY_ID.scrub;ok(T&&T.turf&&S&&S.turf,'the tussock and the scrub are the turf\'s (flora.js turf: chunks.js reads the development a vertex, none on fresh lava)');}
+}
+// 7. the ground cover by its zone (v11.296; v11.295 the turf's development alone, flora.js `turf`): the land's state a vertex (chunks.js TC_L) through each
+// species' envelopes (grow.js landW) — nothing on fresh rock, the tussock and the scrub over the whole island's height (to v11.295 under 60 m), the brake only
+// where it rains and under the inversion, the cushion on the cloud band's ground
+{const sp=['tussock','scrub','brake','cushion'].map(id=>Z.FLORA_BY_ID[id]),L=Z.LZ;let n=0,fresh=0,freshBad=0,hi60=0,hi60T=0,dryB=0,dryBad=0,cl=0,clC=0;
+  ok(sp.every(e=>e&&e.land&&e.lc),'the ground cover\'s four species are placed by the land\'s state (land) and coloured by their zone (lc)');
+  for(const R of [act,old])grid(R,200,(x,z,h)=>{const sl=slope(x,z,h);Z.terrainColor(x,z,h,f,sl,tc,0,null);const T=Z.TC_L,w=sp.map(e=>Z.landW(T,e.land,0));n++;
+    if(T[L.dv]<1.3){fresh++;if(Math.max(...w)>0)freshBad++;}
+    if(h>60&&T[L.wc]<0.2&&T[L.dv]>3.3){hi60++;if(w[0]>0.4&&w[1]>0.4)hi60T++;}
+    if(T[L.r]<0.44||T[L.hi]>0.5){dryB++;if(w[2]>0)dryBad++;}
+    if(T[L.cl]>0.7&&T[L.dv]>2.8){cl++;if(w[3]>0.9)clC++;}});
+  ok(fresh>20&&freshBad===0,fresh+' of '+n+' land points on fresh rock (development under 1.3): no ground cover on '+(fresh-freshBad)+' ('+freshBad+' with)');
+  ok(hi60>100&&hi60T/hi60>0.9,(100*hi60T/hi60).toFixed(0)+'% of '+hi60+' open points over 60 m with turf (development over 3.3, cover under 0.2) take the tussock and the scrub (over 0.4 each; to v11.295 none over 69 m)');
+  ok(dryB>100&&dryBad===0,dryB+' dry or over-the-inversion points (rain index under 0.44, or the inversion\'s share over 0.5): no brake on '+(dryB-dryBad));
+  ok(cl>20&&clC/cl>0.9,(100*clC/cl).toFixed(0)+'% of '+cl+' points in the cloud band (its share over 0.7) take the cushion (over 0.9)');}
 log(fails?'age: '+fails+' FAILED':'age: all ok');process.exit(fails?1:0);

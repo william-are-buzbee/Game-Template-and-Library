@@ -22,6 +22,31 @@ life has existed on land."*
    retcon stuff from this decision. We gotta make our 'colonizer' species future proof."* The rule for that is below.
 3. **Build order is Claude's; the zones' colours first** (the person leaned that way). Built as v11.293.
 
+## Decided (8 Dec 2026)
+
+After v11.295, of the young lava from the ground: *"it is not clearly lava but … doesn't look terrible, I just don't think I'd read it as lava. The way
+it comes down the side of the crater … I feel that it would be more like a pile of rocks rather than a textured version of the ground … maybe for now
+we leave it as is."* Left as is; open below ('a'ā as rubble, not ground). Then, of the plants (Claude's proposal: the ground cover over the whole island,
+the wet forest's understory, the tree as one species that changes its form with the ground, then the rest of the build order):
+
+4. **The order is Claude's, and the tree comes soon.** *"Your order sounds great … I would do cheap things first but trees are a big part of the vibe and
+   feeling of the game so we should do that sooner rather than later."* So: the ground cover (v11.296), the tree (v11.297), then the understory.
+5. **The tree has a believable crown,** not the flat plates: *"a believable looking plant that has enough variation or intrigue that we could get some
+   really big variants and have some creative room to play with. While preserving believability."*
+6. **Colour by what sees it.** *"As long as the color is informed by … how sight is interpreted by local fauna, I'd say let's follow tethys possible
+   colors while preserving the earth range + maybe the upper limit on the color."* Read (Claude's, for the person to correct): a fruit's or a flower's
+   colour is for the eyes that eat or visit it, the flyers; nothing in TETHYS.md makes their eyes other than Earth's birds', so Earth's palette of
+   bird-dispersed fruit and bird- or insect-visited flowers, no more saturated than Earth's most saturated.
+7. **Performance is not first this time.** *"I'd rather a laggy forest I love than a clean one I don't, as long as the forest is optimizable."* Each
+   step still measures its cost and says how it could be bought back.
+8. **The ground cover stays; the fern is too much Earth's** (after v11.296's preview): *"They look good and I enjoy them for now. In the future I want
+   to re-think the direct earth copy of ferns … in the future we should make them less fern-ey … we should discuss the actual evolutionary tree, look
+   at it, do some mockups/screenshots, then move forward with implementation."* So the brake keeps its look until then, and the order for a line's
+   form is now: the lineage discussed, mockups looked at, then built. The test (Claude's reading): Earth's laws and statistics, never its things —
+   what would evolve again (a spore plant's open blades on fresh rock, a parasol crown in a canopy) stays; what is one history's accident (the
+   fern's coiled, feathered frond) is Tethys's own to choose. Then: *"let's move onto discussing what trees might look like and some alternative
+   'this could plausibly evolve' plants rather than just ferns that directly look like ferns."*
+
 ## Earth's record — what each step solved
 
 | when | the step | what it solved |
@@ -221,7 +246,7 @@ read like anything other than the ground made dark."* Asked what would make it r
 flow a flow — on Earth it is bare while the ground round it is green, its margin is a line, and it stands on what it buried. The person: *"Go right
 ahead and bundle both changes into the same step … Relief sounds great."* So:
 
-- **Bare.** The turf's species (the tussock, the scrub: flora.js `turf`) come in with the turf's development (`AGE_D.turf`, 2.2–3.2), read at the
+- **Bare.** The turf's species (the tussock, the scrub: flora.js `turf`, since v11.296 their `land`) come in with the turf's development (`AGE_D.turf`, 2.2–3.2), read at the
   nearest vertex as the ground's colour reads it: none on fresh lava, where to v11.294 they stood at 1,500 tries a cell as on any ground.
 - **Margins metres wide.** Every margin, seam and toe of the flows blends over `AGE.ew` 3 m either side (in the record's own metres), or 0.6 of
   the thickness that steps there where that is wider — to v11.294 a quarter of a slot (130 m and more) and the radial pieces' ends over kilometres.
@@ -241,6 +266,34 @@ Seen (test/age.js): no relief on the old shields; on m168 the flows under 30 yr 
 margins where the age changes by more than 1.2 logs in 2 m the younger side stands over a metre above the older. From 1,200 m up the island
 looks as it did; from the ground a young flow is a black front over the forest's edge with the bare field on top.
 
+## The ground cover (v11.296)
+
+The first plant pass after the ground (the person, 8 Dec 2026: the order above, "cheap things first"). What covers the open ground, by zone, over
+the whole island — to v11.295 the tussock and the scrub only, and only under 60 m (`env: {h: [1.2, 60]}`, a holdover from when the land was a low
+island's strand: two thirds of the land, and 94% of the tallest shield, was above it).
+
+- **The land's state a vertex.** terrainColor already reads, for every land vertex above the spray, what the zones are made of: the development,
+  the rain index, the wood's cover, the cloud band's share (the windward flank from the cloud base to the inversion), the share over the inversion
+  and the bog's (world.js woodAt). buildTerrain keeps them for the cell (chunks.js `TC_L`, `ch.lz`); a ground plant's `land` is the best of a list of
+  envelopes over them (grow.js `landEnv`, `landW`), read at the try's nearest vertex as the ground's colour is — the plants and the paint under them
+  agree.
+- **By zone.** The tussock (jointed): open ground with turf, full where it is dry, on the strand and over the inversion, under half on the wet's open
+  ground. The scrub (jointed): open ground with turf, every height. **The brake** (fronds, new): the wet's open ground, from the turf's coming to the
+  oldest — young flows, fresh slips (a face's development is its slips'), the forest's gaps and edges — never where it is dry, over the inversion or
+  in a bog. Rosettes of fronds from one crown (Earth's sword ferns, Hawai'i's first ferns on a young flow), and thickets' tall stalks under broad
+  level blades with old brown fronds beneath. **The cushion** (mats, new): moss domes in hummocks — the first plants on a wet young flow (the
+  crusts' moss), the cloud forest's floor under its trees, a bog's, and over the inversion.
+- **Colour by zone** (grow.js `zoneTint`; flora.js `LANDC`): each line's wet and dry colours by the rain (the turf's split: hay to grass), a bog's
+  where it has one, then the zones' shifts as the crowns take them (WOOD_Z): the cloud band's darker leaf and coat of mats, the grey of hairs over
+  the inversion (and on young ground by each line's share: a fern none, a moss's hair-points and a grass's felt). The jointed line is the greens
+  in air (pigment's `greenAir`, the tidewood's) — to v11.295 the tussock and the scrub were the shallow water's green ×1.22, the neon the person
+  struck from the tidewood on 20 Nov 2026. The turf's paint takes the same zones' shifts.
+- **Drawn near.** The tussock, the brake and the cushion are under a metre or two: drawn to 160 m and faded over the last 40 (scene.js `MATGT`,
+  `THIN_CUT`, as the seagrass since v11.239); past it the turf's paint carries them. The scrub keeps `FLORA_FAR`.
+
+What is not here: the forest floor under a canopy (the understory, v11.298), the dry lee's own forest and cover, the strand's drift line, the
+crusts as plants (the paint carries them), grass-like tufts pollinated by the wind (the tussock stands in).
+
 ## Holdovers this finds
 
 - **TAXA stages 5–6** (the land line invented on the island): replaced by this doc. TAXA's descent of the sea is untouched.
@@ -257,6 +310,8 @@ looks as it did; from the ground a young flow is a black front over the forest's
 1. **The zones' colours** (v11.293): the roof, the trees.
 2. **The ground's age** (v11.294; v11.295 up close: sharp margins, relief, bare rock): a surface-age field from the region model and the flows, and the age sequence on it (crusts, brakes, pioneers; the old
    summits' bogs).
+   Then (8 Dec 2026, decided 4 above): **the ground cover** over the whole island by zone (v11.296: the brake, the cushion, the tussock and the scrub
+   everywhere), **the tree** (v11.297: the dust-seed tree's forms), **the wet forest's understory** (v11.298) — the rest as below.
 3. **The wet forest's strata**: trunked fronds, rosette trees, climbers, coats, the fixers' emergents in the gulches.
 4. **The dry lee**: its forest and its cover.
 5. **The cloud forest and above the inversion.**
@@ -268,7 +323,9 @@ Every step's cost is measured: land species are pools within `FLORA_FAR` as the 
 ## Open — the person's
 
 1. The lines' names (placeholders above: mats, fronds, jointed, dust-seed tree, fixers, rosettes, berries, drift).
-2. The platewood's rebuild as the dust-seed tree (a bark trunk, the plates kept?), and the tidewood's as a drift line.
+2. ~~The platewood's rebuild~~ — decided 8 Dec 2026 (5 above): a believable crown, room for big variants. The tidewood's as a drift line, open.
 3. The flyers' bodies and clades (CLADES, LINEAGE): which clade, how big, whether the islands see them. The flora needs only what
    [What came from elsewhere](#what-came-from-elsewhere) says.
-4. Fruit colours on screen (red, black, purple) and how much flower colour, given island flowers are small and pale.
+4. ~~Fruit colours on screen~~ — decided 8 Dec 2026 (6 above): by the flyers' eyes, Earth's range.
+5. Young 'a'ā as a pile of clinker rather than ground with relief (the person, 8 Dec 2026: left as is for now).
+6. The fronds' own form, less Earth's fern (the person, 8 Dec 2026, decided 8 above): the lineage discussed, mockups, then the brake rebuilt.

@@ -482,7 +482,7 @@ nothing to hold), a whorl of six to eight tapering rods with a kink at every nod
 tip (`whorl`); 510 tris a variant. The **reed** (`reedB`) is its dwarf on the sheltered tide band (`expo` ≤ 0.4, `h` −5.5..1.6, 900 a cell,
 `air`, `MATGL`): jointed leafless uprights in clumps, under water at high tide. The scrub (`scrubB`, jointed dry whorls) and the tussock
 (`tussockB`, small jointed shoots) are the greens on rain above the tide, species with three variants since v11.15, `MATGL`, all tinted
-by `pigment(h,'green')` — but the tidewood, since v11.190 on pigment's `greenAir` (grow.js `PIG`, `PIG_BOOST`): one colour, [0.35, 0.47, 0.21],
+by `pigment(h,'green')` (the tussock and the scrub by their zone since v11.296: [The ground cover](#the-ground-cover)) — but the tidewood, since v11.190 on pigment's `greenAir` (grow.js `PIG`, `PIG_BOOST`): one colour, [0.35, 0.47, 0.21],
 with no sunscreen boost, between the greens' shallow green and the wood's leaf (`WOOD_C.leaf`); to v11.189 the greens' 0–15 m ×1.22, [0.44, 0.73, 0.24], which the person
 found neon beside the wood (20 Nov 2026; six colours tried in the game, this the midpoint of the two they liked). `env {h:[−3.5,2.8], expo:[0,0.75]}`, `per` 150 (700 to v11.233), `field` 0.02, `maxSlope` 0.5,
 and since v11.234 in **stands** (the person, 25 Nov 2026: "an eye sore … should be sparse"; FLORA "The tidewood's stands"): `stand`
@@ -514,7 +514,7 @@ in the lee, a 40 m wave-cut cliff on the windward coast (its face is sand-colour
 −4..18 by height alone, so the cliff reads as a bluff — open), 36 rain gullies down the windward flank to floors graded to the sea (bays at
 their mouths, 150 m deep near the coast, 270 mid-flank; the lee's are 20–50), planezes of the old surface between, the last flows as 8 m ridges
 of young rock on the rift zones, and a summit caldera 1.4 km across and 110 m deep. Above 18 m the ground is `terrainColor`'s dark basalt with
-rust patches; the land flora is by the existing rules and stops where its envelopes stop (`tussock` and `scrub` at `h` 60), so the slopes above
+rust patches; the land flora is by the existing rules and stops where its envelopes stop (`tussock` and `scrub` at `h` 60 to v11.295), so the slopes above
 that were bare but for boulders and crags to v11.178 — since v11.180 the wood (below) is green on them where the rain is. The
 scuttler spawns by land area as anywhere. Only the eastern flank from ~640 m down is inside the world until `NCELL` grows (step 4); the
 player's clamp holds at the edge and the apron carries the coarse terrain 2 km further. Seen from the shore, a valley and the edge (CHANGELOG
@@ -558,8 +558,8 @@ by its kind's draw ('a'ā more of it downslope by `aaU` 0.35): 'a'ā a clinker r
 its sides, pāhoehoe billows `pa` 0.6 m at ~1/`pF` 14 m; none on a caldera's floor, in a valley's cut or a slide's scar, nor within `cst` 12 m of the
 shore. region.js `rgBound` widens a record's bound by the most it adds. On m168 flows under 30 yr stand 4.2 m on average with the last flows' and
 the rubble flattened out, and 73% of its margins at 2 m have the younger side over a metre higher (test/age.js 6). **Development** (woodAt, `_wd.dev`) is the age a slope can hold (`slip` 6.5 on the flat → 3.5 at gradient 1) plus the rain's (`rain` −1.3 → +1
-over the rain index `rainR` 0.15 → 0.9: the lee's dry forest most of its cover by ~10 kyr); it drives the turf (`turf` 2.2 → 3.2; since v11.295 also the species marked `turf`, the tussock and the scrub, by the cell's development a vertex,
-chunks.js `ch.dv`), the cover (`wood` 2.6 → 3.6), the canopy's height (`hLo` 0.35 → all of it over `hUp`
+over the rain index `rainR` 0.15 → 0.9: the lee's dry forest most of its cover by ~10 kyr); it drives the turf (`turf` 2.2 → 3.2; since v11.295 also the turf's species, by the cell's development a vertex, and since v11.296 the ground
+cover by the land's whole state a vertex: [The ground cover](#the-ground-cover)), the cover (`wood` 2.6 → 3.6), the canopy's height (`hLo` 0.35 → all of it over `hUp`
 3 → 4.6; × (1 − `oldK` 0.45) over `old` 6.3 → 7.5), the bogs (`bog` 6.6 → 7.2 × flat, `bogS` 0.15 → 0.05, × wet, `bogR` 0.7 → 0.85; the cover × (1 − `bogK` 0.7)
 of it) and the hairs. terrainColor's ground (`AGE_C`): fresh lava `lava` [0.085, 0.085, 0.095] under development `fresh` 1.6 → 2.8 (its fronts its own black, not a
 cliff's grey: the rock slope × (1 − fresh), v11.295); crusts over 1.4 → 2.2 and
@@ -592,6 +592,27 @@ horizon's build; on the GPU a vec4 a terrain vertex and up to ~4,000 trees withi
 32,400 instances drawn against 11,900, the frame's triangles ×1.30, its software-proxy time ×1.09; a wooded cell's far build 1.3 → 2.6 ms.
 
 **The island as a tuff cone (v11.86, 23 Sep 2026; world.js `CONE`, `coneK`, the `R.isle` block of `islandH`; chunks.js `terrainColor`, `placeCliffs`; flora.js `scrub`).** The person: the round 40 m hill with a plume on a round flat "looks too neat to feel like it could've been any island in the game" — a tutorial zone. A small vent erupting into shallow water on a shield's flank builds a tuff cone (Diamond Head, Koko Crater, Capelinhos), and its shape is the forces on it, which is what the hill lacked. Within 270 m of the cone's centre (nothing outside moves: 24,649 samples over the island's square bit-identical to v11.85): a Gaussian ring of radius `r` 70, inner width `wIn` 16 (a steep crater wall), outer `wOut` 60 (34° flanks), height `h` 30 × (1 + `lean` 0.6 × cos of the angle off downwind) — 48 m where the trades drop the ash (world 200°, the west-north-west rim; Diamond Head's high point is on its trade-wind rim), 12 upwind — × ±25% noise; breached on the upwind axis (`gapA` 0.8 rad fading from 0.36, the rim down to `gapH` −2.5: the sea broke in); the crater floor at `floor` 0.8 ± 0.5, a pond through the gap at every high tide, a salt pan at the low; the windward outer slope cut back to a cliff from r + 6 to r + 22 (`up`: 1 on the face the waves strike) over a wave-cut platform at `plat` −3 ± 1.2; the lee's flat of bars and pools at `flat` −0.6 ± 2.6 reaching `flatR` 120 all round, `spit` 80 further down-current and `leeR` 40 downwind, blended into the shelf over 80 m — the spit points down the current, which runs toward the caldera rim, and its 200 is v11.85's reach there, so the saddle between the cone and the rim (−13 to −2, 275–375 m from the spawn) is unchanged. The cone has its own exposure (`expoW` blended to 0.5 − 0.5·cos within 240 m: 1 on its windward face, 0 in its lee) and its ring is rock (`coneRock` = smooth(2, 8, the ridge's height) → `sub` ≥ 0.85 there: the boulder apron and the cliff kit's ledges, which `placeCliffs` tints tuff on the cone by `coneK`). Tuff altered by hot water is palagonite, tan to ochre: `terrainColor` blends the land to `tuff` 0.62/0.50/0.32 by `coneK` × smooth(1.5, 4, h), from the strand up, the same rule on the far terrain. The scrub keeps to `expo` ≤ 0.65 (salt-blasted off the windward rim; it grows in the crater and on the lee). Cold: the fumarole and the vog of v11.17.1 are struck (The sky, The mist) — a monogenetic cone erupts once. Land within 300 m: 2.9 ha → 6.9 ha (the ring's flanks). Seen: `test/render/v86_before_*.png` / `v86_after_*.png` — from the air the ring, the green crater floor with its pond, the breach with surf in it, the tan rims and their ledges; from the rim of the caldera a lower, longer, tan island where the round hill stood; underwater to windward a rock-strewn platform, to the lee the flat. Knobs to expect questions on: `h` (the size of the whole thing follows it: a 30 m rim needs a 190 m foot at 34°), the scrub's stalks on the lee flat, the ledges' size on the inner wall.
+
+### The ground cover
+
+v11.296 (LAND.md "The ground cover"). A land plant's `land` (flora.js) is the best of a list of envelopes (grow.js `landEnv`: each a plateau
+[lo, hi, e] a key, soft over e, default 15% of the range, × its `k`) over the land's state at the try's nearest vertex (grow.js `landW`, `lzAt`):
+chunks.js terrainColor writes `TC_L` (LZ: `dv` the development, `r` the rain index, `wc` the wood's cover, `cl` the cloud band's share, `hi` the share
+over the inversion, `bog`; under the spray's reach the age alone and the rest 0) and buildTerrain keeps it, `LZN` 6 floats a vertex, as `ch.lz` (a
+land cell's only: a species with `land` skips a cell without, its own stream, nothing else moves). The species (per cell at full, scale):
+
+| species | line · builder | `land` (best of) | per · s · cut |
+|---|---|---|---|
+| tussock | jointed · `tussockB` | open turf (`dv` 3.2, soft 1; `wc` ≤ 0.3, soft 0.5) × 0.45; or dry (`r` ≤ 0.45, soft 0.15); or over the inversion (`hi` ≥ 0.5, soft 0.4) | 1500 · 0.5–1.3 · `THIN_CUT` |
+| scrub | jointed · `scrubB` | open turf (`dv` 3.2; `wc` ≤ 0.4, soft 0.4); `env` expo ≤ 0.65 | 110 · 0.7–1.8 · `FLORA_FAR` |
+| brake | fronds · `brakeB`, `frond` | `dv` ≥ 2.8 (soft 0.6), `r` ≥ 0.55 (soft 0.1), `wc` ≤ 0.4 (soft 0.35), `hi` ≤ 0.2, `bog` ≤ 0.1 | 1200 · 0.8–1.6 · `THIN_CUT` |
+| cushion | mats · `cushionB` | a wet young flow (`dv` 1.8–3.4, soft 0.5; `r` ≥ 0.75); the cloud band (`cl` ≥ 0.4, `dv` ≥ 2.2); a bog (`bog` ≥ 0.3); over the inversion × 0.6 | 1500 · 0.6–1.4 · `THIN_CUT` |
+
+Their colour is the place's (grow.js `zoneTint`, flora.js `LANDC`; no pick, no draw): the line's `dry` to `wet` by smooth(0.38, 0.6) of the rain index (the turf's
+split), a bog's colour by the bog's share where the line has one, the cloud band's darker leaf and mats by its share (WOOD_Z `leafK`, `moss`, `mossK`), and
+the grey of hairs (`hairK`, `hairL`) by the share over the inversion or `hy` of the crowns' young-ground term. The turf's paint (chunks.js `TURF_C`:
+`grass`, `hay`, `hy` 0) takes the same. The tussock, the brake and the cushion are drawn to `THIN_CUT` [160, 40] (scene.js `MATGT`, MATGL's program
+with its own cut).
 
 ## The surface
 

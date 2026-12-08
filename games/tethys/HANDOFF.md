@@ -4,6 +4,19 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.296 (8 Dec 2026): the ground cover over the whole island, by zone** (LAND.md "Decided (8 Dec 2026)" and "The ground cover"; chunks.js
+`TC_L`, `ch.lz`, `TURF_C`, `placeFloraType`; grow.js `landEnv`, `landW`, `zoneTint`, `lcJit`; flora.js `LANDC`, `brakeB`, `frond`, `cushionB`, the
+tussock's and the scrub's `land`; scene.js `MATGT`; test/age.js 7). The person's plant order: the ground cover, then the tree (v11.297, "sooner rather than
+later", a believable crown with room for big variants), then the understory; colour by the flyers' eyes in Earth's range; performance not first but
+measured. terrainColor keeps the land's state a vertex (development, rain, cover, cloud band, over the inversion, bog) and a land plant is placed by
+envelopes over it. The tussock and the scrub over the whole island (to v11.295 under 60 m, a holdover), the brake (new: fern rosettes and thickets on
+the wet's open ground) and the cushion (new: moss domes on wet young flows, the cloud forest's floor, bogs, over the inversion); each coloured by its
+zone, the jointed line no longer neon; the turf's paint darker in the cloud band and grey over the inversion. The small ones drawn to 160 m.
+Cost: what a frame draws where the cover is new — triangles ×2.59 at a young wet flow, ×2.25 in the dry lee, ×1.24 in the wood (the software
+proxy ×1.27 at the flow: the brake and the cushion) — and a wood cell ×1.17 (+1.6 ms); the load, the world, the creatures and the other places within
+noise. To buy back: the brake's pinnae, the cushion's tries, the 160 m cut, a light copy on the high tier. **Ask:** the brake rosettes on a young wet flow (`tp(-13031,5652,3)`, look east); the dry lee's tussock
+(`tp(38191,-20329,3)`); the cloud forest's moss (`tp(-8776,-18815,3)`); the grey moss over the inversion (`tp(-22605,-22007,3)`); the 160 m edge.
+
 **v11.295 (8 Dec 2026): young lava up close — bare, sharp, standing** (LAND.md "Up close"; world.js `flowAge`, `AGE.ew`/`fr`/`lft`/`rl`, islandH's
 relief; region.js `rgBound`; chunks.js `terrainColor`, `placeFloraType`, `ch.dv`; flora.js `turf`; far.js `woodImpGen`; test/age.js 3 and 6). The person,
 of v11.294 from the ground: "a brown color palette swap". Now a young flow is bare (no tussock or scrub before the turf's development), its margins
@@ -40,16 +53,6 @@ the reflected ray. The stripes from height were the 15 m wave's infinite crests:
 the physics' `waveH` too). The person's standing word: *"always physical option"* (CLAUDE.md). `waveH` ×1.11 a call; the GPU proxy ×0.94–0.99; the CPU's side of drawing over
 open water read ×1.06–1.58 in four runs (unsynced, both ways elsewhere: unconfirmed). **Ask:** the sea from a height in the evening (stripes?);
 a sunset from the water; cloud shadows on an island from afar (still a dalmatian?); a calm toward a low sun.
-
-**v11.291 (7 Dec 2026): the sea's lines** (GLOBE.md §11.2.1; scene.js `seaRough`, `ripVar`, `upDn`, `seaUnder`; atmosphere.js the surface's
-top; horizon.js `HZ_SEA_MAT`). The person on v11.289, with two pictures from a swimmer's eye: *"a line where it clearly changes and another white
-looking line as well."* Three lines, three faults. The white line over the deep sea: the waves' roughness summed a² for (ak)², the far sea five
-times too rough. A pale row by the sea line: the sky through the translucent surface where the water dome steps aside behind it. A lighter band
-under the horizon and a darker line over it, over the shallows most: the Fresnel at grazing a calm's near the eye and a rough sea's past the drawn
-waves; it now takes all the slopes, drawn or not. And the far column is the water there, not the open ocean's one colour. Each profile now runs
-evenly to the horizon; toward a low sun the road narrows to the sun. From a swimmer's eye the near water is ~7% darker. Shaders only: at the 80 m view the far sea's draw is ×1.46 (13 ms of a frame that is the same), over open sea the frame ×0.88. **Ask:** the
-lagoon and the deep sea from a swimmer's eye under cloud (are the lines gone?); the road toward a low sun; the near water from the surface (darker:
-too dark?).
 
 ## Open
 
