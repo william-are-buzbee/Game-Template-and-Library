@@ -58,6 +58,18 @@ the wet forest's understory, the tree as one species that changes its form with 
    the whorl herb and the split ribbon all tried. The trial is v11.297's grove (`grove()` in the console: the forms and fronds to walk among, nothing
    in the world changed), and the rebuild follows what is chosen in it. And *"a human at scale in-game … if you hit H, it would spawn a human shape
    next to you … just for me for fun"*: v11.297's H.
+10. **The forms chosen in the grove, and placed by their physics** (after v11.297's preview). Of the candelabras: *"the taller candelabras and shorter
+    ones look good, thicker ones are good but the bands get too thick and it looks weird on those, the tall skinny ones with long arms can go, long
+    arms in general can look odd without lots of branches to cover it. other wise longer branches are fine as long as you have little ones coming
+    off. So variety is good here just that minor exception."* Of the stand: *"The stand's cover is fine for now."* Of the colonnade: *"I love the
+    colonnade, I think it should be bigger and capable of getting quite huge. The roots could indeed wander more."* Of the fronds: *"I really like
+    the whorl herb in general but I think the fan brake is a good idea as a replacement fern for now and the third grassy option can be used for
+    something else."* And: *"I more so want to have the trees reflection upon in a 'where would this be placed' and then the same logic to the
+    smaller plants … their physical characteristics would imply a strength in some area that you would probably get better than me. Open to your
+    thoughts and love your picks."* So: every candelabra but the thin trunk with the wide spread (the mechanics agree: a long limb on a thin trunk
+    is a lever it cannot hold), a long limb always with side shoots, the node bands' swelling capped; the colonnade grows huge and its roots
+    wander; the fan brake replaces the brake; the whorl herb stays (the understory, v11.299); the split ribbon goes elsewhere. Where each stands is
+    Claude's, from what its shape is for: [The forms' places](#the-forms-places-claudes-8-dec-2026) below.
 
 ## Earth's record — what each step solved
 
@@ -306,6 +318,24 @@ island's strand: two thirds of the land, and 94% of the tallest shield, was abov
 What is not here: the forest floor under a canopy (the understory, v11.299), the dry lee's own forest and cover, the strand's drift line, the
 crusts as plants (the paint carries them), grass-like tufts pollinated by the wind (the tussock stands in).
 
+## The forms' places (Claude's, 8 Dec 2026)
+
+The person's call (10 above) left where each form stands to its physics. A shape is an answer to a place; each form goes where its answer wins.
+The forest is one line's radiation: the jointed colonist became the three trees and the herbs, as one daisy became Hawaii's silverswords (the island
+rules above), so the player reads the line — the nodes, the whorls, the plate — in every form.
+
+| form | what the shape is for | where it stands | how it changes there |
+|---|---|---|---|
+| **pagoda** | one leader racing up in a crowd; the tiers let light down to the lower whorls; a slender trunk wants shelter | the wet windward slopes, ~50 m to the cloud base (650 m): the closed canopy, the roof from above | tallest in sheltered gulches (the emergents, to ~40 m), shorter on spurs; 5–10 m, crooked and coated in the cloud band |
+| **candelabra** | a thick trunk swollen at the nodes stores water; few limbs, less leaf to lose it; a low stiff trunk stands in wind; an umbrella takes light from all round (Earth's dragon trees and baobabs) | the dry lee's open woodland, exposed ridges, above the inversion | the girth with dryness, the spread with openness, the height with rain: tall and upright where the lee meets the wet, short and wide at the dry coasts and up high; never a thin trunk with a wide spread |
+| **colonnade** | a limb that roots from its nodes stands on its own column, so the crown has no lever-arm limit and spreads for centuries (Earth's banyan); the aerial roots want humid air and soft, deep ground | flat, wet, warm lowland: the windward coastal flats, valley floors, the backs of beaches and lagoons | its spread with the ground's age: one tree on a flow a century old, a grove of one tree 100–200 m across on ground of 10 kyr and more; rare, and huge where it is |
+| **fan brake** | pleats stiffen a thin blade without wood: fast and cheap in full sun on poor ground; spores arrive first | the brake's places: young flows (decades to centuries), fresh slips, cliffs, the forest's gaps | as the brake (v11.296) |
+| **whorl herb** | the line's own herb: silica stems, shade-tolerant tiers, wet feet | the wet forest's floor under the pagodas, seeps and wet hollows, the cloud forest's floor | thickest where wettest |
+| **split ribbon** | a strap that splits sheds the wind's load (Earth's banana leaf shreds itself) | the exposed windward ridges and the back of the spray belt | short, combed by the wind |
+
+This revises the 8 Dec proposal before the grove (Open 7 as it stood): it had the pagoda on open, sunny ground. The grove showed the pagodas as the
+closed roof the person liked from above, and a single leader in tiers is a crowd's form, so the pagoda is the wet forest's.
+
 ## Holdovers this finds
 
 - **TAXA stages 5–6** (the land line invented on the island): replaced by this doc. TAXA's descent of the sea is untouched.
@@ -313,7 +343,8 @@ crusts as plants (the paint carries them), grass-like tufts pollinated by the wi
   Oxygen has been 21% since 12 Sep. Natural fire on an oceanic island is rare (lightning is rare over open ocean), and Earth's high islands are dry
   forest in the lee; Hawaii's lowland dry forest was among its richest. The lee's cover goes up with the dry forest's own species, not before:
   the platewood is the wet forest's tree, and a lee full of it would be wrong another way.
-- **The platewood's jointed trunk** (the jointed line grown tall). As the dust-seed tree it is a seed plant: a bark trunk at its rebuild.
+- ~~**The platewood's jointed trunk**~~ — struck 8 Dec 2026 (9 and 10 above): the forest is the jointed line's, its trunk jointed by descent. The
+  dust-seed tree's row waits; its pioneer shrub and bog dwarf may still come.
 - **The tidewood's descent** (the greens going up out of the sea): as a drift seed rooting in the tide, it is a land line gone down to the sea, as
   Earth's mangroves are.
 
@@ -323,7 +354,7 @@ crusts as plants (the paint carries them), grass-like tufts pollinated by the wi
 2. **The ground's age** (v11.294; v11.295 up close: sharp margins, relief, bare rock): a surface-age field from the region model and the flows, and the age sequence on it (crusts, brakes, pioneers; the old
    summits' bogs).
    Then (8 Dec 2026, decided 4 above): **the ground cover** over the whole island by zone (v11.296: the brake, the cushion, the tussock and the scrub
-   everywhere), **the tree** (v11.297 its trial, the grove; v11.298 the jointed line's forms, decided 9 above), **the wet forest's understory** (v11.299) — the rest as below.
+   everywhere), **the tree** (v11.297 its trial, the grove; v11.298 the jointed line's forms, decided 9 and 10 above, each where [its shape wins](#the-forms-places-claudes-8-dec-2026)), **the wet forest's understory** (v11.299: the whorl herb; the fan brake for the brake) — the rest as below.
 3. **The wet forest's strata**: trunked fronds, rosette trees, climbers, coats, the fixers' emergents in the gulches.
 4. **The dry lee**: its forest and its cover.
 5. **The cloud forest and above the inversion.**
@@ -340,8 +371,7 @@ Every step's cost is measured: land species are pools within `FLORA_FAR` as the 
    [What came from elsewhere](#what-came-from-elsewhere) says.
 4. ~~Fruit colours on screen~~ — decided 8 Dec 2026 (6 above): by the flyers' eyes, Earth's range.
 5. Young 'a'ā as a pile of clinker rather than ground with relief (the person, 8 Dec 2026: left as is for now).
-6. The fronds' own form, less Earth's fern (the person, 8 Dec 2026, decided 8 above): the lineage discussed, mockups, then the brake rebuilt. Three
-   tried in v11.297's grove (9 above): the fan brake, the whorl herb, the split ribbon — which, and where, after the person has walked among them.
-7. The trees' forms (9 above, all three kept): which candelabra of the grove's nine (the trunk's girth by the limbs' spread), and where each form
-   stands — Claude's proposal (8 Dec, not yet answered), to be checked in the grove: the pagoda on open, sunny ground, the candelabra on the exposed,
-   windy lee, the colonnade on wet, soft lowland.
+6. ~~The fronds' own form~~ — decided 8 Dec 2026 (10 above): the fan brake for the brake, the whorl herb for the understory, the split ribbon on
+   the windy ridges ([The forms' places](#the-forms-places-claudes-8-dec-2026)).
+7. ~~The trees' forms~~ — decided 8 Dec 2026 (10 above): every candelabra but the thin trunk with the wide spread; the colonnade huge; where each
+   stands by its physics, Claude's ([The forms' places](#the-forms-places-claudes-8-dec-2026)).
