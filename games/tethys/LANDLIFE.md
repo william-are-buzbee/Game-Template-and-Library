@@ -1,6 +1,6 @@
 # LANDLIFE — how life on Tethys's land breeds and travels, and what crossed to the islands
 
-**Status (9 Dec 2026, v11.302; the person's answers below, two rounds: the crosser a small flying ringmouth, and how it came to fly).** Under `TETHYS.md`, above `LAND.md`: LAND's lines are derived from this page, and
+**Status (9 Dec 2026, v11.302; the person's answers below, three rounds: the crosser a small flying ringmouth, how it came to fly, its colonies generated).** Under `TETHYS.md`, above `LAND.md`: LAND's lines are derived from this page, and
 where they disagree this wins. Written because LAND.md decided 12 asked for it before any more land forms: the 7 Dec commitments (flowers and fruit
 evolved with flyers, three in four colonists carried by flyers) were Earth's ladder and Hawaii's birds taken whole. This page sorts Earth's ladder
 into what would happen again and what happened once, says what the continents hold, says what the land's animals must be (in outline only), and
@@ -34,6 +34,17 @@ The person's answers to the first Open list, the same day:
    islands for an inland walker, when one is made (Open 4).
 9. **The colonies are places only if that is believable.** *"Colonies would not be places unless that's believable. Seems like millions of years
    would not maintain a 'landing site'."* Claude's case that they are, under Open 5.
+
+And on that case and Open 1:
+
+10. **The colonies are generated places.** *"Colonies that last over time and affect the soil???? That sounds awesome. Very physical … Yes please
+    generated."* A colony stands where its causes hold now (Open 5), and its soil where they held before; built when the crosser is.
+11. **An animal takes what it would.** *"If the animal WOULD raid eggs, then they do. And if the players eggs are edible and ought to be targeted,
+    then they do."* Nothing is spared for the player's sake: what an animal would eat and can reach, it takes, the player's eggs and young
+    included. The sea already works so (a clutch is carrion to another kind's scavengers: DESIGN, the line). For the crosser: the surface's small
+    things, the player's young at the surface, eggs left bare on the tide band at low water. For the colonies: an egg-raider that would come to
+    them shapes where they stand — Earth's land crabs raid seabird nests on tropical islands, so if the scuttle (a scavenger of the strand) would,
+    the colonies stand out of its reach, on cliffs and ledges or above the strand.
 
 ## The method: how many times did Earth do it?
 
@@ -96,9 +107,9 @@ Only what the plants need. Bodies, clades and sizes beyond these are CLADES' and
 - **The crosser** (decided 2, 5): **a flying ringmouth about a tern's size** that feeds at sea and nests on coasts, cliffs and islands, ranging
   3,000 km and more over open water (Earth's terns, shearwaters and petrels; how it came to fly, [below](#how-the-ringmouths-flew-claudes-9-dec-2026)).
   It carries seeds stuck to it — glue, hooks, mud on its arms — and rarely inside. What it means past the plants, for the long view:
-  - it takes small prey at the surface: the sea's small things at the top, not the grown player (Open 1);
+  - it takes small prey at the surface: the sea's small things at the top and the player's young, not the grown player (decided 11);
   - where it nests it fertilises the ground (Earth's richest island soils are under seabird colonies: nitrogen and phosphorus), a place with
-    its own plants if colonies are places (decided 9, Open 5);
+    its own plants (decided 10);
   - it lays its eggs on land, in burrows or on ledges, lime-shelled (below).
 - **On the islands**: the scuttle (a hingeshell walker of the strand), the small flyers that came on the wind and the crosser where it nests.
   Nothing large browses, so the island rule holds: no spines, no armour, soft leaves (LAND).
@@ -193,16 +204,17 @@ the emergent's pods become cones. The trunked fan, the root-climber and the coat
 
 ## Open — the person's
 
-1. ~~The crosser's clade and size~~ — decided 5: a flying ringmouth, a tern's size. Still open: whether the young of the player's line, at the
-   surface, are its prey (the grown player is more than ten times its body's length); its body is CLADES'.
+1. ~~The crosser's clade and size~~ — decided 5: a flying ringmouth, a tern's size; its prey by decided 11 (the player's young at the surface
+   among them; the grown player is more than ten times its body's length). Its body is CLADES'.
 2. ~~The visited cones on the continents~~ — decided 7: coloured and scented for their visitors.
 3. ~~Small flyers on the islands~~ — decided 6: yes, on the wind.
 4. **A fleshy seed born on the islands**, for an inland walker (decided 8): Earth's land crabs eat fallen fruit and seeds on tropical islands and
    move some. When a walker is made.
-5. **The colonies as places** (decided 9). Claude's case: no colony is a landing site kept for millions of years, and none needs to be. Earth's
+5. ~~The colonies as places~~ — decided 10: generated. Claude's case, the reason kept: no colony is a landing site kept for millions of years, and none needs to be. Earth's
    colonies move: a site is held for decades to thousands of years, until the ground wears away, a hunter arrives or the food moves, and its
    soil stays rich long after the birds have gone. The game shows the world as it stands, and a colony is where its causes hold now — ledges, or
    ground it can burrow, nothing on the ground that eats eggs, rich water within a day's flight: a generator's output, as a reef is (TETHYS:
-   nothing pinned). Where the causes hold today there is a colony; where they held before, its soil. Lean: places, generated so, when the crosser
-   is built.
+   nothing pinned). Where the causes hold today there is a colony; where they held before, its soil. Earth reads that soil: abandoned penguin
+   colonies in Antarctica are dated by the bones and guano in it, some thousands of years old, and seabird nitrogen marks an island's plants
+   (a heavier nitrogen in their leaves) where the birds feed the ground.
 6. The lines' names (LAND Open 1), the clinging shrubs' among them.

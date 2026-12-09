@@ -15371,9 +15371,14 @@ be inland environments. Colonies would not be places unless that's believable."*
   rules' land animals (the scuttle, the small flyers, the crosser) and their colour (young leaves, cones, ground — "fruit" was stale); Open 3 closed.
   **TETHYS.md**: the lineages row names the crosser and the small flyers.
 
+- **The third round** (LANDLIFE decided 10, 11): *"Yes please generated"* — the colonies are generated places, where their causes hold now, their
+  soil where they held before; and *"if the animal WOULD raid eggs, then they do. And if the players eggs are edible and ought to be targeted, then
+  they do"* — an animal takes what it would and can reach, the player's eggs and young included (as a clutch is already carrion in the sea). An
+  egg-raider shapes where the colonies stand: if the scuttle would raid them, as Earth's land crabs raid seabird nests, they stand on cliffs and
+  ledges or above the strand.
+
 **Cost.** None: documents only. **Checked:** the build and the suites as every version; nothing to look at.
 
 **Unseen, ask in this order** (LANDLIFE Open).
-1. The colonies as generated places, on Claude's case (LANDLIFE Open 5).
-2. Whether the crosser takes the player's young at the surface (Open 1).
-3. A fleshy seed born on the islands, when an inland walker is made (Open 4).
+1. A fleshy seed born on the islands, when an inland walker is made (Open 4).
+2. The lines' names (Open 6).

@@ -13,8 +13,9 @@ tree and the berries struck, the clinging shrubs added, the fixers and rosettes 
 spore plant or a drift seed. The person's second round (LANDLIFE decided 5–9): the crosser a flying ringmouth, small (a tern's size, 0.8 m across,
 0.2–0.3 kg: copper blood soars, it doesn't flap far); small flyers reach the islands on the wind; visited cones coloured for them; inland walkers
 will come; colonies places only if believable. LANDLIFE "How the ringmouths flew": tide flats → a lung → the trees → glides → flapping → back to
-sea → soaring the trades; floating ruled out, hovering only on the wind. **Ask** (LANDLIFE Open): the colonies as generated places (Claude's case
-there); whether the crosser takes the player's young at the surface.
+sea → soaring the trades; floating ruled out, hovering only on the wind. Third round (decided 10, 11): colonies are generated places (where their
+causes hold now; their soil where they held), and an animal takes what it would and can reach, the player's eggs and young included. **Ask**
+(LANDLIFE Open): only the fleshy seed for an inland walker, later, and the names.
 
 **v11.301 (9 Dec 2026): the wet forest's strata, a trial — `strata()` in the console** (LAND.md "The wet forest's strata — the trial (v11.301)",
 Open 10; src/grove.js `gvTreeFanB`, `gvRosetteB`, `gvFixerB`, `gvClimbJB`, `gvClimbRB`, `gvCoat`, `gvNest`, `gvTreeOf`, `gvSegOf`, `STRATA`). Build order 3,
