@@ -1,6 +1,6 @@
 # LANDLIFE — how life on Tethys's land breeds and travels, and what crossed to the islands
 
-**Status (9 Dec 2026, v11.302; the person's answers below).** Under `TETHYS.md`, above `LAND.md`: LAND's lines are derived from this page, and
+**Status (9 Dec 2026, v11.302; the person's answers below, two rounds: the crosser a small flying ringmouth, and how it came to fly).** Under `TETHYS.md`, above `LAND.md`: LAND's lines are derived from this page, and
 where they disagree this wins. Written because LAND.md decided 12 asked for it before any more land forms: the 7 Dec commitments (flowers and fruit
 evolved with flyers, three in four colonists carried by flyers) were Earth's ladder and Hawaii's birds taken whole. This page sorts Earth's ladder
 into what would happen again and what happened once, says what the continents hold, says what the land's animals must be (in outline only), and
@@ -18,6 +18,22 @@ works out what reaches the islands. Nothing in the game changes with it: every l
    Earth's law from Earth's thing (TETHYS.md, the rule): count how many times Earth's life arrived at it independently.
 4. Not asked outright, taken as proposed (9 Dec 2026, "keep going"): the land's animals are said here **in outline only** — size, food, range,
    what they carry — and their bodies stay CLADES' and LINEAGE's work.
+
+The person's answers to the first Open list, the same day:
+
+5. **The crosser is a flying ringmouth, small: a safe pick at a safe size.** *"Flying ring mouth, yes. Think in terms of plausibility, probably on
+   the small size … For now let's get a safe pick, a safe size and let's reflect on HOW flight evolved."* Other sizes can come later as versions of
+   it: *"if the terrestrial ecosystem starts looking like big birds everywhere, then we can make that happen later."* How it flew and why that
+   size: [How the ringmouths flew](#how-the-ringmouths-flew-claudes-9-dec-2026).
+6. **Small flyers reach the islands.** *"Yes small flyers reach the islands."* On the wind, as Earth's insects and spiders reached Hawaii.
+7. **Visited cones are coloured for their visitors.** *"I'd bet the cones were colored for them. That would make sense, however it has evolved makes
+   the most sense."* On the continents a cone the small flyers work is coloured and scented for their eyes (LAND decided 6). On the islands most
+   cones are plain and wind-pollinated, and the few visited are small and pale: few visitors reach an island, and those that do take anything
+   (Earth's island flowers, small and white or green, on archipelago after archipelago).
+8. **There will be inland environments** with their own animals. *"Yes there will be inland environments."* So a fleshy seed may evolve on the
+   islands for an inland walker, when one is made (Open 4).
+9. **The colonies are places only if that is believable.** *"Colonies would not be places unless that's believable. Seems like millions of years
+   would not maintain a 'landing site'."* Claude's case that they are, under Open 5.
 
 ## The method: how many times did Earth do it?
 
@@ -45,7 +61,7 @@ not Earth's dates.
 | **the seed**: the big spore kept on the parent, wrapped and stocked with food before fertilisation; pollen carries the sperm through the air | breeding on dry ground; a store to start on | once as a line; nearly, in a second (the scale-trees' seed-like cones) | — | **very likely**: a large payoff on a road walked many times |
 | **cones**: the spore- or seed-bearing leaves packed into one tight shoot | protection; timing the release | clubmosses, horsetails, conifers and cycads, separately | — | **certain** |
 | pollen on the wind | the default for a seed plant | every early seed plant | wind | **certain** |
-| pollen carried by animals, paid in pollen or a sugar drop at the cone | precision; still air; fewer grains wasted | many times, before any flower: insects ate pollen 280 Myr ago, and beetles, flies and thrips worked cycads' and other cones long before the first flower | small flyers | **likely on the continents** (small flyers exist: LAND decided 1). Cones that are visited may be coloured and scented for their visitors; flower-like cones arose at least twice without a flower (the bennettites, the gnetophytes) |
+| pollen carried by animals, paid in pollen or a sugar drop at the cone | precision; still air; fewer grains wasted | many times, before any flower: insects ate pollen 280 Myr ago, and beetles, flies and thrips worked cycads' and other cones long before the first flower | small flyers | **likely on the continents** (small flyers exist: LAND decided 1). Cones that are visited are coloured and scented for their visitors (decided 7); flower-like cones arose at least twice without a flower (the bennettites, the gnetophytes) |
 | seeds that float and survive salt | the sea crossing | many times (cycads' spongy seeds spread over the Indian Ocean's and the western Pacific's islands; the strand trees; the mangroves) | the sea | **certain**: LAND's drift line |
 | seeds with wings or plumes | wind, over kilometres | many times | wind | **likely** — but a stocked seed is heavy: kilometres, not oceans |
 | seeds that cling: hooks, burrs, glue | riding an animal's body | many times | an animal that brushes the plant | **likely**, and the islands' main seed road (decided 2): Earth's proof is a tree whose sticky seeds ride the seabirds that nest in it across the Indo-Pacific's atolls |
@@ -59,12 +75,13 @@ not Earth's dates.
 What the islands need of them, and nothing more (LAND's future-proofing rule):
 
 - **Every spore grade**: mats, fronds, jointed axes, scale-leaved stems — standing under every newer forest, as on Earth.
-- **Seed plants without flowers**: naked seeds in cones or on stalks; mostly wind-pollinated; some cones visited by small flyers. Seeds that
-  float, fly a little, or cling.
+- **Seed plants without flowers**: naked seeds in cones or on stalks; mostly wind-pollinated; some cones visited by small flyers, coloured and
+  scented for them (decided 7). Seeds that float, fly a little, or cling.
+- **Flying ringmouths**, the crosser's kin, of whatever sizes the continents' ecology made (decided 5): not designed, as the continents are not.
 - **Nitrogen fixers** with bacterial partners.
 - **No flowers, no grasses** (a grass is a flower's line). Open dry ground is held by spore plants and low seed plants, as Earth's was before
   the grasses: ferns, horsetails and cycad-like rosettes on the open ground of the age of cones.
-- **Not committed:** fleshy seeds (possible: decided 1), how showy a visited cone is, anything that eats a seed plant.
+- **Not committed:** fleshy seeds (possible: decided 1), anything that eats a seed plant.
 
 The look this gives: colour on land is young leaves (a red or bronze flush is what tropical new leaves do, again and again), cones (pollen's
 yellow; a visited cone's colour for its visitor), mats, bark and the ground. LAND decided 6 (colour by the eye that sees it) holds for the cones
@@ -74,20 +91,69 @@ and any fleshy seed.
 
 Only what the plants need. Bodies, clades and sizes beyond these are CLADES' and LINEAGE's (decided 4).
 
-- **The small flyers** (LAND decided 1; flying hingeshells the person's lean): on the continents, the cones' visitors. The islands need none: a
-  seed plant there can be wind-pollinated. If they come, they come on the wind, as Earth's insects reached Hawaii.
-- **The crosser** (decided 2): a flyer that feeds at sea and nests in colonies on coasts, cliffs and islands, ranging 3,000 km and more over open
-  water (Earth's albatrosses, petrels, frigatebirds and terns). It carries seeds stuck to it — glue, hooks, mud on its feet — and rarely inside.
-  Its clade is open (flying ringmouths the person's lean: a body that already holds gas, a high metabolism). What it means past the plants, for
-  the long view:
-  - it eats from the sea, so it hunts at the surface: a predator of anything near the top, the player included;
-  - its colonies fertilise the ground under them (Earth's richest island soils are under seabird colonies: nitrogen and phosphorus) — a place on
-    the islands with its own plants;
-  - it is the islands' first large animal on land.
-- **On the islands**: the scuttle (a hingeshell walker of the strand) and nothing else on land. Nothing browses, so the island rule holds: no
-  spines, no armour, soft leaves (LAND).
+- **The small flyers** (LAND decided 1; flying hingeshells the person's lean): on the continents, the cones' visitors. They reach the islands on
+  the wind (decided 6), as Earth's insects reached Hawaii; no island plant needs them, and a few cones there are visited.
+- **The crosser** (decided 2, 5): **a flying ringmouth about a tern's size** that feeds at sea and nests on coasts, cliffs and islands, ranging
+  3,000 km and more over open water (Earth's terns, shearwaters and petrels; how it came to fly, [below](#how-the-ringmouths-flew-claudes-9-dec-2026)).
+  It carries seeds stuck to it — glue, hooks, mud on its arms — and rarely inside. What it means past the plants, for the long view:
+  - it takes small prey at the surface: the sea's small things at the top, not the grown player (Open 1);
+  - where it nests it fertilises the ground (Earth's richest island soils are under seabird colonies: nitrogen and phosphorus), a place with
+    its own plants if colonies are places (decided 9, Open 5);
+  - it lays its eggs on land, in burrows or on ledges, lime-shelled (below).
+- **On the islands**: the scuttle (a hingeshell walker of the strand), the small flyers that came on the wind and the crosser where it nests.
+  Nothing large browses, so the island rule holds: no spines, no armour, soft leaves (LAND).
 - **No fruit-eater crosses**, for now. This is the safe choice: each line on the islands names only its crossing, so adding a fruit-eating
   crosser later adds fleshy-seeded lines and breaks none; committing one now and striking it later would break every line it brought.
+
+## How the ringmouths flew (Claude's, 9 Dec 2026)
+
+Flight is nobody's goal: each step has to pay where it stands, in the ecology it stands in (the person: *"impossible without an ecology to spur said
+development"*). What Earth says:
+
+- **Powered flight evolved four times** (insects, pterosaurs, birds, bats), each in an animal already living on land.
+- **Gliding evolved dozens of times**, nearly always in climbers in forests: rodents twice (the flying squirrels, the scaly-tails), three marsupial
+  lines, the colugos, lizards, frogs, snakes, ants. Gliders are commonest where the trees are tall and far apart.
+- **The sea's gliders went no further.** Flying fish, and Earth's flying squid (which glide 30 m on their fins and the web between their arms),
+  leave the water to escape and must come back to it; neither ever flapped.
+
+So the ringmouths flew on land, from the trees, on the continents, and the crosser is a line of the continents' flyers that went back to sea.
+Each step, and what paid for it:
+
+| step | what pays for it | Earth | what the ringmouths already had |
+|---|---|---|---|
+| **onto the flats** | Tethys's 6–9 m tide (TETHYS: the big moon) strands prey in pools and on mud twice a day, over a wide strand | many sea lines went ashore through the intertidal: crabs, snails, mudskippers; an octopus walks between pools on reef flats | the crawlers walk on their arms (PLANET); the mantle holds water over the gills a while |
+| **breathing air, keeping water** | longer on the flats, then past the tide line | the mantle cavity became a lung in more than one line of land snails; land crabs did it with the gill chamber; land snails' eggs went limy in several lines | the mantle already pumps its cavity: lined with vessels, it pumps air. The clade's one mineral (PLANET) is the egg's shell |
+| **into the trees** | out of reach of the sea's hunters and the ground's; food in the crowns, the small flyers at the cones (decided 7) | climbing, over and over | arms with suckers climb anything |
+| **falls become glides** | a fall that doesn't kill; then crown to crown without the climb down and up | dozens of times (above) | a web between the arms: the deep line's ring is webbed, and Earth's octopuses have one |
+| **flapping** | a longer glide, a turn, a small flyer taken in the air | four times | the four oar arms already row, and a row is a flap; webbed two a side they are a bat's wing (skin between long fingers). The arms' mineral rods are the spars, a plate under the ring anchors the stroke (a bird's keel), and the shell is gone: no flyer carries one |
+| **back to the sea** | a coast-living flyer over the sea's food | the seabird's life evolved in several bird lines (the tubenoses; the boobies and frigatebirds; the gulls, terns and auks; the penguins) and in one bat (the fishing bat of the Gulf of California fishes at sea and roosts on islands) | it was the sea's: the grasp arms take prey off the surface |
+| **the crossing** | ranging further for food; islands with nothing on the ground to eat its eggs | seabirds nest on Earth's remotest islands | soaring on the trades, not flapping (below) |
+
+The road needs the continents' forests and their small flyers, both in [What the continents hold](#what-the-continents-hold); the tide is the
+planet's own. So the ringmouths' flight is younger than the cones' visitors, and nothing on the road is borrowed from Earth's history but the counts.
+
+**The body** (a sketch; CLADES draws it): the four oar arms, webbed two a side, the wings, the web running back along the mantle; the two grasp arms
+forward under the ring, to snatch; the two keel arms behind, its tail and the legs it lands and walks on; the mantle the body. The ring of eyes round
+the mantle rim sees all round (a flyer's warning); the forward cluster aims the snatch. Copper blood: teal flesh.
+
+**Its size: a tern's.** About 0.8 m across the spread wings, 0.2–0.3 kg, a body 25–30 cm long. Why small:
+
+- Copper blood (PLANET) carries a fraction of the oxygen a bird's does, and Earth's squid live near that limit; flapping is the hardest sustained
+  work an animal does. So it flaps little: it soars and glides, and goes where soaring is cheap, over the sea on the trade winds (Tethys's islands
+  are at ~11.5°, in the trades).
+- The power a flyer needs grows faster with its size than the power its muscles give, which is why Earth's biggest flyers soared and could barely
+  flap. A flyer short of oxygen stays small.
+- A tern's size is enough for the crossing: Earth's sooty tern, about this size, lives over the tropical trade-wind ocean for years without
+  landing, and the wedge-tailed shearwater, a little bigger, crosses the tropical Pacific. Bigger versions on the continents are for later (decided 5).
+
+**Floating and hovering.** Floating is out. Air is about 850 times thinner than seawater, so gas that floats a ringmouth in the sea lifts nearly
+nothing in air: hydrogen lifts about 1.1 kg a cubic metre, and a 0.25 kg flyer would need a ball of pure hydrogen 0.76 m across in a weightless
+skin. Nothing on Earth heavier than a spider on a silk thread floats. The line's gas (LAND decided 1, *"the opposite of ballast"*) is the sea's
+help, not the air's; what carries over is that the line had already shed its shell, and a flyer is the lightest body its line can make.
+Hovering, the costliest flight there is, is held only by small things (insects, hummingbirds, small bats): the small flyers at the cones may
+hover, the crosser does not — except on the wind. Facing into the trade wind it hangs still over the water on the wind's speed, as terns and
+kestrels do before they drop and storm petrels do with their feet pattering on the surface. That is the sea-feeder's hovering: the wind does the
+work.
 
 ## What reaches the islands
 
@@ -95,7 +161,7 @@ The filter is 3,000 km of sea.
 
 | road | what it carries | on the islands |
 |---|---|---|
-| **the wind** | spores, any distance | every spore line: mats, fronds, the jointed line — the forest, its floor, the coats. On Earth's remotest islands ferns are a far larger share of the plants than on any continent: spores cross where seeds cannot |
+| **the wind** | spores, any distance; small flyers (decided 6) | every spore line: mats, fronds, the jointed line — the forest, its floor, the coats. On Earth's remotest islands ferns are a far larger share of the plants than on any continent: spores cross where seeds cannot |
 | **the sea** | seeds that float and survive months of salt | the drift line: the strand, the spray belt, the tide band |
 | **the crosser's body** | the clinging seeds of its colonies' plants: coasts, cliffs, the ground it nests on | the seed plants: cliff rosettes, coastal shrubs, a nitrogen fixer of the colonies' poor ground; each then radiates inland |
 | inside the crosser | rare: a seed swallowed at a colony | almost none |
@@ -127,11 +193,16 @@ the emergent's pods become cones. The trunked fan, the root-climber and the coat
 
 ## Open — the person's
 
-1. **The crosser's clade and body** (lean: a flying ringmouth), its size, and whether it hunts at the surface where the player swims.
-2. **The visited cones on the continents**: plain, or coloured and scented for their visitors (flower-like cones arose at least twice on Earth
-   without a flower)? It shows on the islands only if small flyers come on the wind.
-3. **Small flyers on the islands** at all (on the wind, as Earth's insects reached Hawaii)? None is needed by the plants.
-4. **A fleshy seed born on the islands**, later: Earth's land crabs eat fallen fruit and seeds on tropical islands and move some. If the
-   scuttle's kin went inland, a plant could pay them. Not now.
-5. **The colonies**: the crosser's nesting ground as a place on the islands (its own plants on its fertilised ground) — when the flyers come.
+1. ~~The crosser's clade and size~~ — decided 5: a flying ringmouth, a tern's size. Still open: whether the young of the player's line, at the
+   surface, are its prey (the grown player is more than ten times its body's length); its body is CLADES'.
+2. ~~The visited cones on the continents~~ — decided 7: coloured and scented for their visitors.
+3. ~~Small flyers on the islands~~ — decided 6: yes, on the wind.
+4. **A fleshy seed born on the islands**, for an inland walker (decided 8): Earth's land crabs eat fallen fruit and seeds on tropical islands and
+   move some. When a walker is made.
+5. **The colonies as places** (decided 9). Claude's case: no colony is a landing site kept for millions of years, and none needs to be. Earth's
+   colonies move: a site is held for decades to thousands of years, until the ground wears away, a hunter arrives or the food moves, and its
+   soil stays rich long after the birds have gone. The game shows the world as it stands, and a colony is where its causes hold now — ledges, or
+   ground it can burrow, nothing on the ground that eats eggs, rich water within a day's flight: a generator's output, as a reef is (TETHYS:
+   nothing pinned). Where the causes hold today there is a colony; where they held before, its soil. Lean: places, generated so, when the crosser
+   is built.
 6. The lines' names (LAND Open 1), the clinging shrubs' among them.

@@ -18,7 +18,8 @@ life has existed on land."*
    soon. The person's leanings, not yet decisions: flying hingeshells make sense; flying ringmouths make some sense, with their high metabolism and a
    body that already holds gas (*"the opposite of ballast"*: the soft-arm lost its shell, and the floats show the line can carry gas); flying
    slowbloods are harder. What the flora needs of them is in [What came from elsewhere](#what-came-from-elsewhere); their bodies are CLADES'
-   and LINEAGE's work, later.
+   and LINEAGE's work, later. (9 Dec 2026, LANDLIFE decided 5: the crosser is a flying ringmouth about a tern's size; the gas helps in the sea,
+   not in the air, and what carries over is the shell the line shed — LANDLIFE, How the ringmouths flew.)
 2. **The land's plants came from the continents.** Life on land is Earth's age there (~470 Myr), by the rule, and the islands' plants are colonists
    that crossed ~3,000 km of sea and radiated through the archipelago. *"We just can't make the continent and have to make some clean decisions about
    what came from 'elsewhere' lest it get too magical or mystical or far away … if we decide we want to make the continental environments, we can't
@@ -141,9 +142,11 @@ Rewritten 9 Dec 2026 (decided 13; `LANDLIFE.md` at length). Struck: flowers and 
 seeds on the wind; small flyers as a need.
 - **A mature land flora of every grade**: mats, spore plants of at least three kinds (fronds, jointed axes, scale-leaved stems), and seed plants
   without flowers — naked seeds in cones or on stalks, seeds that float, seeds that cling.
-- **A flyer that feeds at sea and nests on coasts and islands, crossing ~3,000 km of open sea** (Earth's seabirds' life), with seeds stuck to it.
+- **A flyer that feeds at sea and nests on coasts and islands, crossing ~3,000 km of open sea** (Earth's seabirds' life), with seeds stuck to it:
+  a flying ringmouth about a tern's size (LANDLIFE decided 5).
 - **The trade winds** carry spores; **the sea** carries buoyant seeds that survive salt.
-- Nothing about the flyers' bodies, sizes or clades; no fruit-eater, no pollinator.
+- Small flyers reach the islands on the wind (LANDLIFE decided 6); no island plant needs them. No fruit-eater; nothing more about the flyers'
+  bodies.
 
 **The crossing's statistics were Earth's** (struck 9 Dec 2026: they are Hawaii's birds'; LANDLIFE "What reaches the islands" has Tethys's filter). Hawaii, 3,800 km from a continent: about 270 flowering-plant colonists became about 1,000 species, nine
 in ten found nowhere else. Of those colonists, about three in four came by bird (inside or stuck on), one in four floated, one or two in a hundred
@@ -156,12 +159,14 @@ islands' seed plants arrived in flyers; their colours (fruit a flyer sees) and f
   vines and bog forms. One became ~125 lobelias in ~13 Myr. Thirty million years of plume is room for several radiations like these. This is the
   sea's model already (five lines, each with a signature): diversity is a few lines times many forms, and the player reads the line.
 - **Herbs become trees.** Woodiness evolved on islands at least ~175 separate times, giving ~1,100 species (Zizka et al. 2022): Galápagos daisies
-  became a 15–20 m forest. The drivers are drought, no large plant-eaters, and a mild climate. On Tethys the scuttle is the only land animal, so the
-  rule applies in full.
+  became a 15–20 m forest. The drivers are drought, no large plant-eaters, and a mild climate. On Tethys the islands' land animals are the scuttle
+  on the strand, the small flyers that came on the wind and the crosser where it nests (LANDLIFE): nothing large eats plants, so the rule applies in
+  full.
 - **No armour.** Nothing browses, so no spines or thorns, and soft leaves.
-- ~~**Small pale flowers.**~~ No flowers (decided 13): plain cones, pollen on the wind. Island flowers on Earth are mostly small and white or green:
-  few pollinators reach an island, and those that do are generalists.
-  Colour on land is mostly fruit, young leaves and the ground, not flowers.
+- ~~**Small pale flowers.**~~ No flowers (decided 13): plain cones, pollen on the wind, and a few cones visited by the small flyers that came on
+  the wind, small and pale (LANDLIFE decided 6, 7). Island flowers on Earth are mostly small and white or green: few pollinators reach an island,
+  and those that do are generalists.
+  Colour on land is mostly young leaves, cones and the ground (9 Dec 2026: no fruit on the islands, LANDLIFE).
 
 ## Size
 
@@ -472,8 +477,8 @@ Every step's cost is measured: land species are pools within `FLORA_FAR` as the 
 
 1. The lines' names (placeholders above: mats, fronds, jointed, dust-seed tree, fixers, rosettes, berries, drift).
 2. ~~The platewood's rebuild~~ — decided 8 Dec 2026 (5 above): a believable crown, room for big variants. The tidewood's as a drift line, open.
-3. The flyers' bodies and clades (CLADES, LINEAGE): which clade, how big, whether the islands see them. The flora needs only what
-   [What came from elsewhere](#what-came-from-elsewhere) says.
+3. ~~The flyers' clades, sizes and whether the islands see them~~ — 9 Dec 2026 (LANDLIFE decided 5, 6): the crosser a flying ringmouth about a
+   tern's size; small flyers reach the islands on the wind. Their bodies are CLADES' and LINEAGE's.
 4. ~~Fruit colours on screen~~ — decided 8 Dec 2026 (6 above): by the flyers' eyes, Earth's range.
 5. Young 'a'ā as a pile of clinker rather than ground with relief (the person, 8 Dec 2026: left as is for now).
 6. ~~The fronds' own form~~ — decided 8 Dec 2026 (10 above): the fan brake for the brake, the whorl herb for the understory, the split ribbon on

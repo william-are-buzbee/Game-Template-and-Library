@@ -15346,11 +15346,34 @@ enjoy your breakdown of Tethys vs earth evolution based on how likely it is to h
 - **Nothing built changes**: every land form in the world is a spore plant (the jointed trees, the fan brake, the whorl herb, the split ribbon, the
   cushion, the reed, the scrub, the tussock) or a drift seed (the tidewood).
 
+The person's second round, the same day, on LANDLIFE's Open list: *"Flying ring mouth, yes. Think in terms of plausibility, probably on the small
+size … For now let's get a safe pick, a safe size and let's reflect on HOW flight evolved. Also impossible without an ecology to spur said
+development but we can imagine hovering, floating, idk … Yes small flyers reach the islands. I'd bet the cones were colored for them … Yes there will
+be inland environments. Colonies would not be places unless that's believable."*
+
+- **LANDLIFE decided 5–9**: the crosser a flying ringmouth, small; small flyers reach the islands on the wind; visited cones coloured and scented
+  for their visitors (on the islands most plain, the few visited small and pale); inland walkers will come, so a fleshy seed may evolve there for
+  one later; colonies places only if believable.
+- **"How the ringmouths flew"** (new section). Earth: powered flight four times, every time from land; gliding dozens of times, nearly always from
+  climbers in forests; the sea's gliders (flying fish, flying squid) never flapped. So the road, each step paid for where it stands: onto the tide
+  flats (Tethys's 6–9 m tide strands prey twice a day; the crawlers walk on their arms) → breathing air with the mantle cavity (land snails did it
+  more than once) and a lime-shelled egg (the clade's mineral) → into the trees (the small flyers at the cones are food) → falls into glides on the
+  arms' web → flapping with the four oar arms (a row is a flap; webbed two a side, a bat's wing; the arms' rods the spars, a plate the keel, the
+  shell shed) → back to sea (seabird life in several bird lines and one bat) → crossing by soaring the trades. **Size: a tern's**, ~0.8 m across,
+  0.2–0.3 kg: copper blood carries a fraction of a bird's oxygen, flapping is the hardest work there is, and the power flight needs outgrows muscle
+  with size; the sooty tern lives years over the trade-wind ocean at that size. **Floating ruled out** (air ~850× thinner than seawater: 0.25 kg
+  needs a 0.76 m ball of pure hydrogen); **hovering** only for the small flyers, and for the crosser only on the wind, hanging in the trade wind as
+  terns and storm petrels do. The body sketched for CLADES (oar arms the wings, grasp arms to snatch, keel arms the tail and legs).
+- **The colonies** (Open 5, Claude's case): no colony is a site kept for millions of years; Earth's move over decades to millennia and leave their
+  soil. A colony is where its causes hold now (ledges or burrowable ground, no egg-eater on the ground, rich water within a day's flight), a
+  generator's output as a reef is.
+- **LAND.md**: decided 1 notes the gas helps in the sea, not the air; the crossing's commitments name the crosser and the small flyers; the island
+  rules' land animals (the scuttle, the small flyers, the crosser) and their colour (young leaves, cones, ground — "fruit" was stale); Open 3 closed.
+  **TETHYS.md**: the lineages row names the crosser and the small flyers.
+
 **Cost.** None: documents only. **Checked:** the build and the suites as every version; nothing to look at.
 
 **Unseen, ask in this order** (LANDLIFE Open).
-1. The crosser's clade and body (lean: a flying ringmouth), its size, and whether it hunts at the surface where the player swims.
-2. The visited cones on the continents: plain, or coloured and scented for their visitors?
-3. Small flyers on the islands at all, blown in on the wind?
-4. A fleshy seed born on the islands later, for a walker (the scuttle's kin, if they go inland)?
-5. The colonies as places on the islands.
+1. The colonies as generated places, on Claude's case (LANDLIFE Open 5).
+2. Whether the crosser takes the player's young at the surface (Open 1).
+3. A fleshy seed born on the islands, when an inland walker is made (Open 4).
