@@ -4,6 +4,19 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.299 (9 Dec 2026): the understory — the fan brake, the whorl herb, the split ribbon; the trees unstained** (LAND.md "The understory
+(v11.299)", Open 8; flora.js `fanBrakeB`, `FAN`, `whorlB`, `WHORL`, `splitRibbonB`, `RIBBON`, `LANDC` whorl and splitribbon; world.js `WOOD_WIND`, `_wd.wind`;
+grow.js `LZ.wd`; chunks.js `floraChem`, the `comb` yaw, `TC_L[6]`; far.js the trees' copies; scene.js `HERB_CUT`, `MATGH`; test/age.js 8). The three
+fronds the person kept in the grove, each where its shape wins: the fan brake in the brake's places (the brake and `frond` gone), the whorl herb on the
+floor of every wet wood (46% of the land), the split ribbon where the wind loads the ground (a new key of the land's state, `wd`: the windward face times
+a ridge or the spray belt's back; 3% of the land, mostly 18–40 m up the windward coasts), combed downwind. The trees and the ground cover no longer take
+the sea's stain (grow.js `tintBy`): its lime band, open above −22 m, had washed 64% of the wood toward cream — the person's "pinkish" trees. The herbs
+are drawn to 90 m. Cost: at the wet forest (`tp(-500,0)`) a frame's triangles ×1.18 (2.65M → 3.14M), the whorl herb's, most of it past the cut in
+its pool's 72 m tiles; at the seven bench places within 1% (the wood's ×0.96: the fan brake is lighter than the brake), a draw more where a herb is in sight; 2.8 MB more
+buffers at the load. **Ask:** the wet forest's floor (`tp(-500,0,2)`): enough herb, too much, the right green; the
+fan brake on a young flow (`tp(-21028,-3330,2)`); the ribbon on the spray belt (`tp(-54428,4369,2)`) — it is ankle-high and subtle; the trees' colour
+at the colonnade (`tp(-826,610,2)`).
+
 **v11.298 (8 Dec 2026): the wood's three forms, each where its shape wins** (LAND.md "The forms' places", "Built (v11.298)"; flora.js `pagodaB`,
 `candelabraB`, `colonnadeB`, `CAND_K`, `COL_K`; grow.js the jointed kit, `J_BAND`; world.js `woodForm`, `WOOD_FORM`, `woodSite`, `WOOD_SITE`; chunks.js
 `woodPick`, `woodPlace`, `tileFar`; far.js `farWoodGeo`, `WOOD_FAR`; scene.js `CAND_LOD`, `COL_LOD`, `HIDE_ALL`; test/woodform.js). The platewood is
@@ -14,7 +27,7 @@ simulation and a cell's build the same. The person, after the preview (LAND.md 1
 under the widest the best colours — and too few leaves on them, so **v11.298.1** (flora.js `COL_LAT`): a lateral each side of every node to half the gap
 to the next limb, shoots along it, 3.1 m plates, a dome of shoots over the trunk — from overhead 62–74% of the crown in leaf (15–19% before); cost: a frame under a colonnade ×1.00–1.01, the seven places the same, 3.4 MB more texture at the load.
 The report (#286, v11.298): 120 Hz mostly held; the densest woods 7.5M triangles and 11.7 ms of GPU (60 Hz), no colonnade near them — the wood's next pass.
-Open from it: the trees' tint against the ferns (LAND Open 8), the far trees' see-through discs (Open 9, for the rendering pass). **Ask:** the colonnade
+Open from it: the trees' tint against the ferns (LAND Open 8, mended in v11.299), the far trees' see-through discs (Open 9, for the rendering pass). **Ask:** the colonnade
 now (`tp(-826,610,2)`, the widest `tp(103367,-7679,2)`) — enough leaf, and its edge over the pagodas; the dry woodland's candelabras (`tp(1000,250,2)`);
 the wet forest (`tp(-500,0,2)`) and its edge with the dry; the cloud forest's short pagodas (`tp(-5250,500,2)`).
 
@@ -48,16 +61,6 @@ and toes a ramp of 3 m (were 130 m and more), lobed at four scales, and it stand
 8 kyr), 'a'ā a rubble with levees and pāhoehoe low billows; the last flows 3.5–8.5 m tongues; a front black, not a cliff's grey. The near wood
 reads its fields at the tree and the far copy stands on the near's grid. Cost: `sample()` ×1.12–1.25 on the land-heavy window, a wood cell ×1.10, the far wood's copies ×1.28–1.32; the load and the other cells within noise. **Ask:** a front from the ground (`tp(-24874,-28555,15)`, look
 east-northeast); rubble underfoot; the windward's last flows' height; fresh lava's bareness; the high view as before.
-
-**v11.294 (7 Dec 2026): the ground's age** (LAND.md "The ground's age", its step 2; world.js `FI.age`, `AGE`, `flowAge`, `AGE_D`, `AGE_C`,
-`woodAt`; region.js `L.ag`; chunks.js `terrainColor`; far.js `woodImpGen`; test/age.js). sample()'s tenth field is log₁₀ of the years the surface has
-stood: an active shield a mosaic of flows (m168: 12% of its land under 100 yr, 61% 1–10 kyr, 23% 10–100 kyr, near Hawai'i Island's), its caldera and
-rift arms decades, a post-shield's flanks 10–160 kyr, an old island's planezes Myr and its valleys and slide scars younger. Development (the age a
-slope holds + the rain's term) lays Earth's sequence on it: black lava, crusts (patina, lichen, moss by the rain), turf, the forest's cover and height,
-red clay and stunted canopies on leached ground, bogs on old flat wet ground. The flows' seams are uneven and lobed (the summit drew a sunburst,
-then even spokes, before). Cost: `sample()` ×1.14–1.20 on the land-heavy window, the cells, the load and the frame within noise. A carcass fall's
-array was nine wide (fixed). `hover()` in the console holds the player in the air. **Ask:** the windward's last flows black through the forest (`tp(-8995,6204,200)`); the summit's flows, spokes or not
-(`tp(-17000,-16500,80)`); crusts underfoot; the old islands' stunted planezes and tall valleys; the lee coast's fewer trees.
 
 ## Open
 

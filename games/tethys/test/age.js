@@ -8,13 +8,14 @@
 // island's valleys'; bogs only where the development is old, the ground flat and the rain heavy. 5. far.js's bound: the cover on the flat less a
 // bog's cut is never less than the cover at any slope. 6. The relief (v11.295, world.js AGE.rl): none on the old shield; on the active one the
 // young flows stand over the ground they buried, the margins between a young flow and old ground a front of metres; the turf's species read the
-// development. 7. The ground cover by its zone (v11.296: chunks.js TC_L, grow.js landW, flora.js `land`). In --test.
+// development. 7. The ground cover by its zone (v11.296: chunks.js TC_L, grow.js landW, flora.js `land`). 8. The understory (v11.299): the whorl herb
+// under a wet canopy, the split ribbon where the wind loads the ground, and no water's stain on a plant in air. In --test.
 'use strict';
 const fs=require('fs'),path=require('path'),os=require('os');
 const ROOT=path.join(__dirname,'..');
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
-js+='\nglobal.__A={ISLANDS,sample,sampleH,woodAt,terrainColor,_wd,FI,NF,STEP,AGE,AGE_D,WOOD,FLORA_BY_ID,TC_L,landW,LZ};';
+js+='\nglobal.__A={ISLANDS,sample,sampleH,woodAt,terrainColor,_wd,FI,NF,STEP,AGE,AGE_D,WOOD,FLORA,FLORA_BY_ID,TC_L,landW,LZ,tintBy,floraChem};';
 const tmp=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'tethys-age-')),'bundle.js');fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
 const log=console.log;console.log=()=>{};console.warn=()=>{};require('./stub.js');require(tmp);console.log=log;
 const Z=global.__A;let fails=0;const ok=(c,m)=>{log((c?'  ok   ':'  FAIL ')+m);if(!c)fails++;};
@@ -75,4 +76,21 @@ function grid(R,G,fn){const rr=R.land.r*(R.sc||1)*1.05;for(let x=R.x-rr;x<=R.x+r
   ok(hi60>100&&hi60T/hi60>0.9,(100*hi60T/hi60).toFixed(0)+'% of '+hi60+' open points over 60 m with turf (development over 3.3, cover under 0.2) take the tussock and the scrub (over 0.4 each; to v11.295 none over 69 m)');
   ok(dryB>100&&dryBad===0,dryB+' dry or over-the-inversion points (rain index under 0.44, or the inversion\'s share over 0.5): no brake on '+(dryB-dryBad));
   ok(cl>20&&clC/cl>0.9,(100*clC/cl).toFixed(0)+'% of '+cl+' points in the cloud band (its share over 0.7) take the cushion (over 0.9)');}
+// 8. the understory (v11.299, LAND.md "The understory"): the whorl herb on a wet canopy's floor and never on open ground; the split ribbon only where the
+// wind loads the ground (world.js WOOD_WIND, the land's key wd), and there over the fan brake; no water's stain on a plant in air (chunks.js floraChem: to
+// v11.298 the shallow rock's lime, its band open above -22 m, washed the trees of 64% of the wood 40% toward cream — the person's "pinkish" trees)
+{const wh=Z.FLORA_BY_ID.whorl,rb=Z.FLORA_BY_ID.splitribbon,br=Z.FLORA_BY_ID.brake,L=Z.LZ;let can=0,canW=0,open=0,openBad=0,calm=0,calmBad=0,wnd=0,wndR=0;
+  {const ids=Z.FLORA.map(f=>f.id),dup=ids.filter((d,i)=>ids.indexOf(d)!==i);ok(dup.length===0,'every species its own id, '+ids.length+' of them (v11.299: the split ribbon was `ribbon`, the float\'s)'+(dup.length?': '+dup.join(', '):''));}
+  ok(!!(wh&&rb&&wh.land&&rb.land&&rb.comb>0),'the whorl herb and the split ribbon are placed by the land\'s state, the ribbon combed downwind');
+  for(const R of [act,old])grid(R,200,(x,z,h)=>{const sl=slope(x,z,h);Z.terrainColor(x,z,h,f,sl,tc,0,null);const T=Z.TC_L,ww=Z.landW(T,wh.land,0),wr=Z.landW(T,rb.land,0),wb=Z.landW(T,br.land,0);
+    if(T[L.wc]>0.7&&T[L.r]>0.75&&T[L.dv]>3.2&&T[L.hi]<0.2){can++;if(ww>0.9)canW++;}
+    if(T[L.wc]<0.2&&T[L.bog]<0.001){open++;if(ww>0)openBad++;}
+    if(T[L.wd]<0.2){calm++;if(wr>0)calmBad++;}
+    if(T[L.wd]>0.7&&T[L.r]>0.4&&T[L.wc]<0.2&&T[L.dv]>3&&T[L.hi]<0.2){wnd++;if(wr>0.6&&wr>wb)wndR++;}});
+  ok(can>100&&canW/can>0.95,(100*canW/can).toFixed(0)+'% of '+can+' points under a closed wet canopy (cover over 0.7, rain over 0.75) take the whorl herb (over 0.9)');
+  ok(open>100&&openBad===0,open+' open points (cover under 0.2, no bog): the whorl herb on '+openBad);
+  ok(calm>100&&calmBad===0,calm+' calm points (the wind\'s load under 0.2): the split ribbon on '+calmBad);
+  ok(wnd>50&&wndR===wnd,wnd+' open windy points with turf (load over 0.7, rain over 0.4: mostly the spray belt\'s back, its rain 0.41–0.45): the split ribbon over 0.6 and over the fan brake on '+wndR);
+  const F=new Float32Array(Z.NF);Z.sample(-500,0,F);const q=Z.tintBy(-25,F,false),air=Z.FLORA.filter(e=>e.wood||e.land),sea=Z.FLORA.find(e=>!e.photo&&!e.wood&&!e.land&&e.y!=='surface'&&e.chem!==false&&!e.big);
+  ok(q!==null&&air.length>=9&&air.every(e=>Z.floraChem(e,224,F,false)===null)&&!!sea&&Z.floraChem(sea,-25,F,false)!==null,'at the wet windward forest (-500, 0) the lime stains the shallow rock\'s life ('+(sea&&sea.id)+') and none of the '+air.length+' plants in air');}
 log(fails?'age: '+fails+' FAILED':'age: all ok');process.exit(fails?1:0);

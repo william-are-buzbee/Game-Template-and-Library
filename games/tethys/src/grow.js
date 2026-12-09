@@ -63,10 +63,10 @@ function tintBy(h,f,photo){const yg=smooth(0.15,0.6,f[FI.young]),ht=smooth(0.1,0
   const t=1-keep;if(t<0.01)return null;return [r/t,g/t,b/t,t];}
 // ---------- the ground cover by its zone (v11.296, LAND.md "The ground cover") ----------
 // The land's state a vertex (chunks.js TC_L, ch.lz): LZ's keys, LZN floats — the development (AGE_D), the rain index, the wood's cover, the cloud band's
-// share, the share over the inversion, the bog's (world.js woodAt). A land species' `land` is the best of a list of envelopes over it (landEnv, at the
+// share, the share over the inversion, the bog's, the wind's load (v11.299) (world.js woodAt). A land species' `land` is the best of a list of envelopes over it (landEnv, at the
 // species): each a plateau [lo, hi, e] a key, soft over e (default 15% of the range, as envW), times its k (default 1) — compiled to [k, key, lo, hi, e, …].
 // Its `lc` is its line's colours: wet and dry by the rain (the turf's split), then the zones' shifts as the crowns take them (zoneTint).
-const LZ={dv:0,r:1,wc:2,cl:3,hi:4,bog:5},LZN=6;
+const LZ={dv:0,r:1,wc:2,cl:3,hi:4,bog:5,wd:6},LZN=7; // wd (v11.299): the wind's load (world.js _wd.wind), the split ribbon's
 function landEnv(E){return E.map(e=>{const a=[e.k===undefined?1:e.k];for(const k in e){if(k==='k')continue;const r=e[k];a.push(LZ[k],r[0],r[1],r[2]!==undefined?r[2]:(r[1]-r[0])*0.15);}return new Float64Array(a);});}
 function lzAt(ch,x,z){return (clamp(Math.round((z-ch.z0)/STEP),0,CH_RES)*GR+clamp(Math.round((x-ch.x0)/STEP),0,CH_RES))*LZN;} // a try's nearest vertex, as the ground's colour reads it
 function landW(L,E,o){let b=0;for(let j=0;j<E.length;j++){const e=E[j];let w=e[0];

@@ -326,6 +326,37 @@ island's strand: two thirds of the land, and 94% of the tallest shield, was abov
 What is not here: the forest floor under a canopy (the understory, v11.299), the dry lee's own forest and cover, the strand's drift line, the
 crusts as plants (the paint carries them), grass-like tufts pollinated by the wind (the tussock stands in).
 
+## The understory (v11.299)
+
+The fronds chosen in the grove (decided 10), each where its shape wins ([the forms' places](#the-forms-places-claudes-8-dec-2026)), and the trees'
+colour mended (Open 8).
+
+- **The fan brake replaces the brake** in the brake's places (v11.296's envelope, unchanged): young flows, fresh slips, the forest's gaps and edges,
+  the wet's open ground. The line's blade as a forked fan webbed between its forks, unfolding pleated, never uncoiling — no fiddlehead, so less Earth's
+  fern (Open 6). A young flow's small clump, a thicket's tall stalks under fans held level (one layer, the old fans brown beneath), a big clump.
+- **The whorl herb** on the wet forest's floor: under a canopy (the cover over 0.45), thickest where wettest (the rain index from 0.5 to 0.7), the cloud
+  forest's under its stunted trees, and a bog's wet margins; never over the inversion. The tree's own form at a knee's height — three jointed stalks
+  with whorls of small plates — so the floor reads as the roof's kin.
+- **The split ribbon where the wind loads the ground**: a new reading of the land, the wind's load (world.js `WOOD_WIND`, the land's key `wd`): the
+  windward face times the greater of a ridge and the spray belt's back — where the salt has eased enough for a plant and not yet for a tree. Open,
+  wet enough, developed ground; the fan brake yields it. Short straps that fork twice (a strap that splits sheds the wind's load, as Earth's banana
+  leaf shreds itself), combed downwind (each plant turned to the trade wind, `comb`). In the world as generated it is mostly the spray belt's back,
+  18–40 m up the windward coasts: the windward ridges are wooded.
+- **The trees' colour (Open 8).** The trees took the sea's stain (grow.js `tintBy`, the sessile life's chemistry: iron off fresh basalt, a vent's
+  sulfur, the shallow rock's lime), and the lime's band, written for the surf's rock, was open above −22 m: on the wet windward land (its exposure
+  high, its rock hard, its "water" poor) it washed 64% of the wood 40% toward cream, and young ground browned the rest with rust. The ground cover,
+  photosynthetic, skipped the lime and only dulled. A plant in air now takes none (chunks.js `floraChem`): the trees are the roof's colour where they
+  stand, as the widest colonnade's — unstained — already were.
+
+Over the world (a 700 m lattice of land): the fan brake on 9% of it, the whorl herb on 46% (every wet canopy's floor), the split ribbon on 3%.
+
+Built: the whorl herb 2,000 tries a cell (215 m) and the split ribbon 2,400, the fan brake the brake's 1,200; the herbs drawn to 90 m (scene.js
+`HERB_CUT`; a metre-tall plant is under 9 px past it), the rest of the ground cover to 160. Every variant of a herb has the same count (three stalks,
+seven straps), as a pulled species draws each plant at its heaviest variant's: 132 and 112 triangles, the fan brake 78–123 (the brake's 280–396). The
+cost is the whorl herb's, on the floor of every wet wood: at the wet forest (`tp(-500,0)`) a frame's triangles 2.65M → 3.14M. Its pool sends whole 72 m
+tiles whose nearest point is in the cut, so most of the 3,700 drawn are past 90 m and faded; culling a herb's pool at its own reach is the wood's
+rendering pass's (next).
+
 ## The forms' places (Claude's, 8 Dec 2026)
 
 The person's call (10 above) left where each form stands to its physics. A shape is an answer to a place; each form goes where its answer wins.
@@ -393,10 +424,9 @@ Every step's cost is measured: land species are pools within `FLORA_FAR` as the 
    the windy ridges ([The forms' places](#the-forms-places-claudes-8-dec-2026)).
 7. ~~The trees' forms~~ — decided 8 Dec 2026 (10 above): every candelabra but the thin trunk with the wide spread; the colonnade huge; where each
    stands by its physics, Claude's ([The forms' places](#the-forms-places-claudes-8-dec-2026)).
-8. **The trees' tint against the ground's** (the person, 8 Dec 2026, 11 above; noticed, no fix asked): in places the trees' pinkish plates sit wrong over
-   green ferns that suit the ground; elsewhere, the browner soil under the widest colonnades, it was the best of it. The plates take the wood's tints and
-   its zone colour (v11.293, world.js `woodAt`), the ferns the ground cover's (grow.js `zoneTint`, v11.296): two colourings of one place, tuned apart;
-   bringing them to one reading is the likely fix when it is taken up.
+8. ~~The trees' tint against the ground's~~ — mended in v11.299 ([The understory](#the-understory-v11299)): the trees took the sea's stain (the
+   shallow rock's lime, 40% toward cream over 64% of the wood); a plant in air takes none now. Both the trees and the ground cover read the zones'
+   colours (world.js `woodAt`, grow.js `zoneTint`) and nothing else.
 9. **The far trees' see-through flats** (the person, 8 Dec 2026, 11 above: for the rendering pass). Past 220 m every tree is its far copy, a flat
    seven-sided disc a tier on a trunk (far.js `farWoodGeo`), so from a low eye a stand is discs edge-on with sky between, where real leaves, many
    deep, would close it; the fill under them (scene.js `WOOD_FILL`) begins at 300 m. Ways in: the discs as shallow domes (a side to see from the

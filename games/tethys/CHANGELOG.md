@@ -15126,3 +15126,68 @@ disc of plates as closed as the pagodas' round it. From the ground 75 m off, the
 2. Its edge: the laterals reach past the clearing round it (`WOOD_SITE.clear`, 1 of its reach), so the pagodas round it stand under its outer
    plates. Crowding them out is the clearing's 1.15.
 3. The frame where colonnades crowd (F9 there).
+
+## v11.299 — the understory: the fan brake, the whorl herb, the split ribbon; the trees unstained (9 Dec 2026)
+
+The person, 9 Dec 2026, after v11.298.1: *"What is left for us to work on? The smaller plants and distant LOD's?"* — and of the order given (the
+understory first, then the wood's rendering pass, then LAND.md's build order): *"That order sounds perfect."* The three fronds they kept in the grove
+(LAND.md decided 10), each where its shape wins, and the trees' tint against the ferns (LAND.md Open 8, noticed with v11.298.1). The places and the
+reasons are LAND.md "The understory (v11.299)".
+
+- **The fan brake replaces the brake** (flora.js `fanBrakeB`, `FAN`; `brakeB` and `frond` gone): the fronds line's blade as a forked fan, webbed and
+  pleated (grow.js `plateAt`), on jointed stalks. k 0 a young flow's small clump of seven, the young ones upright and folded; k 1 a thicket's eight
+  tall stalks under fans held level, two dead and brown below; k 2 a big clump of eleven. 78, 90 and 123 triangles (the brake's 324, 280 and 396).
+  Its envelope the brake's, less where the wind loads the ground (`wd` under 0.45).
+- **The whorl herb** (flora.js `whorlB`, `WHORL`, `LANDC.whorl`; the `whorl` entry): three jointed, ribbed stalks with whorls of four small plates at a
+  node and six at the top — the tree's form at a knee's height. On a wet canopy's floor (the cover over 0.45, the rain index over 0.5 → 0.7, developed
+  ground, not over the inversion) and a bog's margin (× 0.6). 2,000 tries a cell; 132 triangles in every variant (scale 0.75, 1, 1.2: a pulled species
+  draws each plant at its heaviest variant's count, and three, four and five stalks drew every one at five's).
+- **The split ribbon** (flora.js `splitRibbonB`, `RIBBON`, `LANDC.splitribbon`; the `splitribbon` entry, `comb` 0.6): seven straps that fork twice, a quarter
+  standing, the rest fanned within ±63° of the plant's +x, which the placing turns downwind (chunks.js: `-WIND_A` ± 0.3 in place of the random yaw, the
+  same one draw). 2,400 tries a cell, 112 triangles. Where the wind loads the ground: a new key of the land's state, `wd` (world.js `WOOD_WIND`, woodAt's
+  `_wd.wind`, terrainColor's `TC_L[6]`, grow.js `LZ.wd`, `LZN` 6 → 7): the windward face (woodAt's `ww`) × the greater of a ridge (`FI.rel` 0.55 → 0.75)
+  and the spray belt's back (the spray's reach 0.2 → 0.5 in, out by 0.8 → 1). Open (cover under 0.5), wet enough (rain over 0.45), developed.
+- **The herbs drawn to 90 m** (scene.js `HERB_CUT` [90, 25], `MATGH`: MATGT's program with its own cut); the fan brake, the tussock and the cushion to
+  `THIN_CUT` as before.
+- **The trees unstained** (chunks.js `floraChem`; far.js the trees' and colonnades' copies; world.js `woodSite` no longer keeps `q`): a plant in air — the
+  wood and the ground cover — takes none of the sea's stain (grow.js `tintBy`). The lime's band, written for the surf's rock, is open above −22 m, and on
+  the wet windward land (exposure ~0.9, hard rock, "nutrients" 0.43) it washed 64% of the wood 40% toward cream; young ground's rust browned the rest
+  (the ground cover, photosynthetic, skipped the lime and only dulled). The widest colonnade, placed from its site, was already unstained.
+- Over the world (a 700 m lattice of land): the fan brake on 9%, the whorl herb on 46%, the split ribbon on 3% — mostly the spray belt's back 18–40 m up
+  the windward coasts; the windward ridges are wooded.
+- **Tests.** test/age.js 8: the whorl herb on over 95% of a closed wet canopy's floor and on no open ground; the ribbon on no calm ground, and over the fan
+  brake on all 162 open, windy points with turf; at (−500, 0) the lime still stains the shallow rock's life and none of the plants in air.
+- **Corrected before the merge** (9 Dec 2026, found measuring the wood for v11.300): the split ribbon's id was `ribbon`, the float's (flora.js, a sea
+  weed since v11.67) — two species of one id, sharing `FLORA_BY_ID`'s slot (the land one's) and a cell's random stream (`hashStr(f.id)`); it is
+  `splitribbon`, so its plants stand at other tries than in the first push. test/age.js 8 now fails on any id twice. And the triangles above were the
+  stub's: test/stub.js makes a primitive's points, not its triangles, and the counts were those over three; the browser's (each species' pulled
+  stride, the count drawn) are the whorl herb's 132, the ribbon's 112, the fan brake's 78–123 and the old brake's 280–396.
+
+**Seen** (scratchpad shots, not committed; 11 h, clear). The wet forest at (−500, 0): whorl herbs scattered over the floor among the pagodas' trunks,
+knee-high stalks with tiers of small plates, in patches; the floor between them still the turf's paint. A young wet flow at (−21028, −3330), 433 m: the
+fan brake in clumps over the open ground, its webbed fans bright against the turf, the wet wood beyond. The spray belt's back at (−54428, 4369), 27 m: the
+ribbon as low forked tufts among the tussock, small at eye height. The trees at the colonnade and the wet forest: the roof's green, no cream.
+
+**Cost** (test/perf.js against v11.298.1; test/gpu.json updated).
+- **What a frame asks of the GPU** (test/gpu.js, exact): **at the wet forest (`tp(-500,0)`) the triangles ×1.18 (2.65M → 3.14M)** and a draw more
+  (64 → 65) — the whorl herb, 3,699 drawn at 132 triangles. Its pool sends whole 72 m tiles (chunks.js `POOL_TILE`) whose nearest point is within the
+  90 m cut, so most of them stand past it, faded: the fill is saved, the vertices not. Culling a herb's pool at its own reach is the first thing in the
+  wood's rendering pass (next). At the seven bench places within 1%: the wood's triangles ×0.96 (2.40M → 2.29M; the fan brake's 78–123 triangles
+  against the brake's 280–396 — at the young flow `tp(-21028,-3330)` 4.28M → 3.52M from the ground), a draw more at the wood and the coast, ten
+  uniforms more a frame everywhere.
+- **The load:** buffers 35.2 → 38.0 MB (×1.08: the herbs' pools sized by their tries); textures the same; the world's load 0.91 → 0.94 s.
+- **A wood cell's build ×1.13 (13.1 → 14.8 ms):** the herbs' 4,400 tries a cell. The other cells within the bench's noise (×0.99–1.07).
+- **The same to the bit:** the world (every window, 300,000 points), the simulation, every body. `sample()` ×0.83–×1.12 by window (nothing in it
+  changed: the bench's noise, as in v11.298).
+- **The software-GPU proxy** (test/fill.js): in perf.js's run the forest's CPU side of drawing read ×1.93 and the canopy's GPU ×1.21, their pictures
+  and counts the same; measured alone ×1.17 and ×0.94 at the forest, ×0.96 and ×1.02 at the canopy — the bench's order, as in v11.298. The shore's
+  picture differs in 1,647 pixels by up to 33/255: its trees unstained.
+- **Not measured:** the person's GPU. 3.1M triangles in the wet wood is under the reports' worst (7.5M in the densest woods, #286).
+
+**Unseen, ask in this order.**
+1. The wet forest's floor (`tp(-500,0,2)`): enough herb, too much, the right green against the roof? `per` 2,000 (flora.js `whorl`) is the knob; it is
+   also the cost.
+2. The fan brake on a young flow (`tp(-21028,-3330,2)`) and the forest's gaps: does it read as the grove's?
+3. The split ribbon on the spray belt (`tp(-54428,4369,2)`, `tp(2371,-16430,2)`): ankle-high and subtle — too subtle?
+4. The trees' colour (`tp(-826,610,2)`, `tp(-500,0,2)`): does the wood now sit with the ferns?
+5. The frame in a wet wood on the person's machine (F9 after a minute at `tp(-500,0)`).
