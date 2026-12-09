@@ -15218,7 +15218,8 @@ forest). Measured first by what is drawn — a frame's triangles by pool and mat
 
 **Seen** (scratchpad shots, not committed; 11 h, clear). 50 m over the wet forest (`tp(-500,0)`), looking across: to v11.299 the far stands were bare
 poles with discs edge-on between them and the sky; now the band past 220 m reads as layered canopy, and the near trees run into it. 25 m over the wet forest
-and 10 m over the cloud forest the near trees are as they were (the swap is past the trees in view). TODO the cushion's edge.
+and 10 m over the cloud forest the near trees are as they were (the swap is past the trees in view). On the cloud forest's floor (`tp(-8776,-18815,2)`) and
+the worst frame's (2 m up, looking along it): the pictures before and after alike — the cushions past 50 m were specks under the trunks.
 
 **Cost** (test/perf.js against #287's head, 8c15933 — v11.299 with its fix — so the table is this version's alone; test/gpu.json updated).
 - **What a frame asks of the GPU** (test/gpu.js, exact): **at report #286's worst frame (`AT=46393,650.7,-14051,2.82`) the triangles ×0.79 (7.35M →
@@ -15232,11 +15233,15 @@ and 10 m over the cloud forest the near trees are as they were (the swap is past
   either way. The culling: 0.05 → 0.09 ms a frame at the worst place (the fine tiles' blocks, 3,256 there).
 - **The same to the bit:** the simulation (test/frames.js: the creatures' frame ×1.11 then ×0.94, code this version does not touch), every body
   (test/bench_creatures.js), the cells' builds within ±3%, every kind's build. Buffers at the load the same (38.0 MB).
-- **Not measured:** the person's GPU. The worst frame's 5.8M triangles is still the reports' heaviest; the near trees are 2.4M of it (4,100 pagodas
-  within 220 m at 460–916 triangles each), the next thing to cut if a report says so (a middle copy, or the swap nearer: above).
+- **The heaviest frame found** is not #286's: on the cloud forest's floor (`tp(-8776,-18815,2)`, 1,410 m, looking along it) the shot's frame
+  11.36M → 9.18M triangles. Of 9.5M there: the near pagodas 4.0M (4,904 within 220 m, 460–916 triangles each), the whorl herb 1.8M (13,602 at 132), the
+  cushion 1.6M (9,393 at 168 — the band's cushion is that dense even within 50 m and its tiles), the far copies 0.9M. The next things to cut, if a
+  report says so: a light copy of the two herbs past a few tens of metres (the low tier's `PLOD`, half the sides), fewer cushion tries in the cloud band,
+  a middle copy of the pagoda, or the swap nearer (above).
+- **Not measured:** the person's GPU.
 
 **Unseen, ask in this order.**
 1. A far stand from a low eye (`tp(-500,0,50)`, look across the wood): the wood's mass now, or stacked plates?
 2. The swap: 220 m kept, 160 m 10–15% cheaper with the copies' band nearer (the pair in the pull request). Which?
-3. The cloud forest's floor (`tp(-8776,-18815,2)`): does the cushion's end at 50 m show?
+3. The cloud forest's floor (`tp(-8776,-18815,2)`): does the cushion's end at 50 m show? And the frame there (F9): it is the heaviest found.
 4. The frame in the densest wood on the person's machine (F9 after a minute at `tp(46393,-14051,10)`), against #286's 11.7 ms.
