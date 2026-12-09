@@ -354,8 +354,8 @@ Built: the whorl herb 2,000 tries a cell (215 m) and the split ribbon 2,400, the
 `HERB_CUT`; a metre-tall plant is under 9 px past it), the rest of the ground cover to 160. Every variant of a herb has the same count (three stalks,
 seven straps), as a pulled species draws each plant at its heaviest variant's: 132 and 112 triangles, the fan brake 78–123 (the brake's 280–396). The
 cost is the whorl herb's, on the floor of every wet wood: at the wet forest (`tp(-500,0)`) a frame's triangles 2.65M → 3.14M. Its pool sends whole 72 m
-tiles whose nearest point is in the cut, so most of the 3,700 drawn are past 90 m and faded; culling a herb's pool at its own reach is the wood's
-rendering pass's (next).
+tiles whose nearest point is in the cut, so most of the 3,700 drawn are past 90 m and faded. Since v11.300 a pool cut that near is tiled 36 m
+(chunks.js `POOL_TILE.kf`).
 
 ## The forms' places (Claude's, 8 Dec 2026)
 
@@ -427,7 +427,8 @@ Every step's cost is measured: land species are pools within `FLORA_FAR` as the 
 8. ~~The trees' tint against the ground's~~ — mended in v11.299 ([The understory](#the-understory-v11299)): the trees took the sea's stain (the
    shallow rock's lime, 40% toward cream over 64% of the wood); a plant in air takes none now. Both the trees and the ground cover read the zones'
    colours (world.js `woodAt`, grow.js `zoneTint`) and nothing else.
-9. **The far trees' see-through flats** (the person, 8 Dec 2026, 11 above: for the rendering pass). Past 220 m every tree is its far copy, a flat
-   seven-sided disc a tier on a trunk (far.js `farWoodGeo`), so from a low eye a stand is discs edge-on with sky between, where real leaves, many
-   deep, would close it; the fill under them (scene.js `WOOD_FILL`) begins at 300 m. Ways in: the discs as shallow domes (a side to see from the
-   side), the fill nearer, or the crowns drawn as one volume past a distance.
+9. ~~The far trees' see-through flats~~ (the person, 8 Dec 2026, 11 above) — mended in v11.300: past 220 m every tree is its far copy, and each of
+   its tiers is now a lens (far.js `farLens`, `WOOD_LENS`), a shallow double cone of the tier's radius with its underside in shade, where it was a
+   flat seven-sided disc — edge-on from a low eye, sky between the discs, where real leaves many deep would close it. A far stand is its tiers' mass
+   now. The fill (scene.js `WOOD_FILL`) still begins at 300 m; the swap stays at 220 m (160 m was tried: 10–15% fewer triangles, and the copies'
+   band shows from 50 m up).

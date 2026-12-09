@@ -4,6 +4,16 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.300 (9 Dec 2026): the wood's rendering pass — the near plants culled at their own reach, the far trees' tiers as lenses** (LAND.md Open 9;
+chunks.js `POOL_TILE` `kf`, `fine`, a pool's `tk`, `ch.tvf`; scene.js `MOSS_CUT`, `MATGM`; far.js `farLens`, `WOOD_LENS`; test/pool.js). Report #286's
+densest wood (`tp(46393,-14051)`, 10 m over a cloud forest) measured by what is drawn: 7.35M triangles, much of it plants sent past their cut — a pool
+culled in whole 72 m tiles. A pool cut within 250 m (the ground cover, the herbs, the seagrass, the near trees) now culls in 36 m tiles, and the cushion
+is drawn to 50 m. Each far tree's tiers are shallow double cones, so a far stand from a low eye is its canopy's mass, not trunks with the sky between
+edge-on discs (the person's "flat parts that you can see through"). The swap stays at 220 m (160 m tried: 10–15% fewer triangles, the copies' band
+visibly nearer from 50 m up — the person's call). Cost: the worst frame's triangles ×0.79 (7.35M → 5.78M), the wet forest's ×0.95 (3.14M → 2.99M), the
+bench places within 1% (the wood ×0.97); the culling 0.05 → 0.09 ms a frame there; the far copies 2–2.4× their triangles. **Ask:** a far stand from
+50 m (`tp(-500,0,50)`); 220 m or 160 m; the cloud forest's floor (`tp(-8776,-18815,2)`); F9 after a minute at `tp(46393,-14051,10)` against #286's 11.7 ms.
+
 **v11.299 (9 Dec 2026): the understory — the fan brake, the whorl herb, the split ribbon; the trees unstained** (LAND.md "The understory
 (v11.299)", Open 8; flora.js `fanBrakeB`, `FAN`, `whorlB`, `WHORL`, `splitRibbonB`, `RIBBON`, `LANDC` whorl and splitribbon; world.js `WOOD_WIND`, `_wd.wind`;
 grow.js `LZ.wd`; chunks.js `floraChem`, the `comb` yaw, `TC_L[6]`; far.js the trees' copies; scene.js `HERB_CUT`, `MATGH`; test/age.js 8). The three
@@ -27,7 +37,7 @@ simulation and a cell's build the same. The person, after the preview (LAND.md 1
 under the widest the best colours — and too few leaves on them, so **v11.298.1** (flora.js `COL_LAT`): a lateral each side of every node to half the gap
 to the next limb, shoots along it, 3.1 m plates, a dome of shoots over the trunk — from overhead 62–74% of the crown in leaf (15–19% before); cost: a frame under a colonnade ×1.00–1.01, the seven places the same, 3.4 MB more texture at the load.
 The report (#286, v11.298): 120 Hz mostly held; the densest woods 7.5M triangles and 11.7 ms of GPU (60 Hz), no colonnade near them — the wood's next pass.
-Open from it: the trees' tint against the ferns (LAND Open 8, mended in v11.299), the far trees' see-through discs (Open 9, for the rendering pass). **Ask:** the colonnade
+Open from it: the trees' tint against the ferns (LAND Open 8, mended in v11.299), the far trees' see-through discs (Open 9, mended in v11.300). **Ask:** the colonnade
 now (`tp(-826,610,2)`, the widest `tp(103367,-7679,2)`) — enough leaf, and its edge over the pagodas; the dry woodland's candelabras (`tp(1000,250,2)`);
 the wet forest (`tp(-500,0,2)`) and its edge with the dry; the cloud forest's short pagodas (`tp(-5250,500,2)`).
 
@@ -53,14 +63,6 @@ Cost: what a frame draws where the cover is new — triangles ×2.59 at a young 
 proxy ×1.27 at the flow: the brake and the cushion) — and a wood cell ×1.17 (+1.6 ms); the load, the world, the creatures and the other places within
 noise. To buy back: the brake's pinnae, the cushion's tries, the 160 m cut, a light copy on the high tier. **Ask:** the brake rosettes on a young wet flow (`tp(-13031,5652,3)`, look east); the dry lee's tussock
 (`tp(38191,-20329,3)`); the cloud forest's moss (`tp(-8776,-18815,3)`); the grey moss over the inversion (`tp(-22605,-22007,3)`); the 160 m edge.
-
-**v11.295 (8 Dec 2026): young lava up close — bare, sharp, standing** (LAND.md "Up close"; world.js `flowAge`, `AGE.ew`/`fr`/`lft`/`rl`, islandH's
-relief; region.js `rgBound`; chunks.js `terrainColor`, `placeFloraType`, `ch.dv`; flora.js `turf`; far.js `woodImpGen`; test/age.js 3 and 6). The person,
-of v11.294 from the ground: "a brown color palette swap". Now a young flow is bare (no tussock or scrub before the turf's development), its margins
-and toes a ramp of 3 m (were 130 m and more), lobed at four scales, and it stands on what it buried by its thickness (2–7 m, falling to none at
-8 kyr), 'a'ā a rubble with levees and pāhoehoe low billows; the last flows 3.5–8.5 m tongues; a front black, not a cliff's grey. The near wood
-reads its fields at the tree and the far copy stands on the near's grid. Cost: `sample()` ×1.12–1.25 on the land-heavy window, a wood cell ×1.10, the far wood's copies ×1.28–1.32; the load and the other cells within noise. **Ask:** a front from the ground (`tp(-24874,-28555,15)`, look
-east-northeast); rubble underfoot; the windward's last flows' height; fresh lava's bareness; the high view as before.
 
 ## Open
 
