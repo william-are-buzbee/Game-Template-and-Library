@@ -66,7 +66,7 @@ function meadowCover(x,z,h,sl,f){if(h>3||h<-60||f[FI.sub]>0.55)return 0; // past
   let c=0;for(const s of MEADOW_SP){const w=envW(s.env,h,sl,f);if(w<=0)continue;const m=meadowM(s,x,z);if(m<=0)continue;c=1-(1-c)*(1-w*m*(s.field?Math.min(1,fieldK(s.field,x,z)):1));}
   return c;}
 // The land's state at terrainColor's last vertex (v11.296; v11.295 the development alone, TC_DV): what the ground cover is placed by — the development,
-// the rain index, the wood's cover, the cloud band's share, the share over the inversion and the bog's (world.js woodAt; below the spray's reach the
+// the rain index, the wood's cover, the cloud band's share, the share over the inversion, the bog's and the wind's load (v11.299) (world.js woodAt; below the spray's reach the
 // age alone, the rest 0). buildTerrain keeps it a cell, LZN floats a vertex (ch.lz), and placeFloraType reads it at a try's nearest vertex (landW), as the
 // ground's colour does: the plants and the paint under them agree.
 const TC_L=new Float64Array(LZN),TC_T=[0,0,0],TURF_C={wet:WOOD_C.grass,dry:WOOD_C.hay,bog:null,hy:0}; // LZ's keys (grow.js); the turf's colour (zoneTint's out); the turf's colours: no young term (its young ground is the paint's as v11.294 set it)
@@ -104,7 +104,7 @@ function terrainColor(x,z,h,f,sl,tc,n,wo){ // wo (v11.180): the wood's shell for
         lr=lerp(lr,cr,qc);lg=lerp(lg,cg,qc);lb=lerp(lb,cb,qc);}
       if(qo>0){lr=lerp(lr,A.clay[0],qo);lg=lerp(lg,A.clay[1],qo);lb=lerp(lb,A.clay[2],qo);}
       if(qf>0){lr=lerp(lr,A.lava[0],qf);lg=lerp(lg,A.lava[1],qf);lb=lerp(lb,A.lava[2],qf);}
-      TC_L[0]=dv;if(wl){TC_L[1]=_wd.r;TC_L[2]=wc;TC_L[3]=_wd.cl;TC_L[4]=_wd.hi;TC_L[5]=_wd.bog;}fr=qf*kl;
+      TC_L[0]=dv;if(wl){TC_L[1]=_wd.r;TC_L[2]=wc;TC_L[3]=_wd.cl;TC_L[4]=_wd.hi;TC_L[5]=_wd.bog;TC_L[6]=_wd.wind;}fr=qf*kl;
       r=lerp(r,lr*k,kl);g=lerp(g,lg*k,kl);bl=lerp(bl,lb*k,kl);
       // the wood (v11.180, world.js woodAt): under a canopy the floor is its litter; on open ground the rain's turf — the tussock and the scrub as the eye
       // sums them past their draw distance, green where it rains and hay where it does not — as the seagrass beds are painted under theirs (v11.156);
@@ -372,6 +372,11 @@ function woodPick(f,i,j,n,zc,rel){const T=WOOD_T,a=i^hashStr(f.id),k=n*8,r=m=>sh
  T.j[0]=0.85+r(4)*0.25;T.j[1]=0.85+r(5)*0.25;T.j[2]=0.85+r(6)*0.25;
   const mx=Math.max(zc[0],zc[1],zc[2]),sk=Math.min(1,(mx-Math.min(zc[0],zc[1],zc[2]))/mx/WOOD_JS),jm=(T.j[0]+T.j[1]+T.j[2])/3;if(sk<1){T.j[0]=jm+(T.j[0]-jm)*sk;T.j[1]=jm+(T.j[1]-jm)*sk;T.j[2]=jm+(T.j[2]-jm)*sk;}return T;} // v11.293: the jitter's hue in proportion to the crown's saturation — a tree differs from its neighbour in its pigments, so a greyed crown (hairs, WOOD_Z) varies in brightness, not toward lilac
 const WOOD_JS=(WOOD_C.leaf[1]-WOOD_C.leaf[2])/WOOD_C.leaf[1]; // the leaf's own saturation (0.48): at it or over, the jitter as it was
+// The place's stain on a plant (grow.js tintBy, v11.67): the water's chemistry — iron off fresh basalt, a vent's sulfur, the shallow rock's lime — so none
+// on a plant that stands in air (v11.299: the wood and the ground cover; to v11.298 the lime's band, open above -22 m, washed the trees of 64% of the
+// wood 40% toward cream and the rust browned them on young ground — the person's "pinkish tree colors", 8 Dec 2026, LAND.md Open 8), on the rock
+// (the terrain's colour) or on a surface float
+function floraChem(f,h,fx,rock){return rock||f.y==='surface'||f.chem===false||f.wood||f.land?null:tintBy(h,fx,!!f.photo);}
 function* placeFloraType(ch,rng,f){
   if(f.big)return; // structures are placed and drawn once for the whole world (far.js); placeBigSolids adds their collision
   if(f.range&&f.range.indexOf(chRange(ch))<0)return; // a brooding line's species keeps to its range (v11.119)
@@ -411,14 +416,14 @@ function* placeFloraType(ch,rng,f){
     else if(f.y==='mid'){if(h>-30)continue;y=h<OXY.top?-40-rng()*300:clamp(h+12+rng()*70,h+10,-14);} // over the deep, above the oxygen minimum (OXY.top; the chemocline's -450 to v11.95)
     // v11.31.4: the rule fired on land too, where the room to the surface is negative, so every land species was skipped at every try — tussock, scrub and stranded had never once been placed anywhere on the island. A plant whose minH is above 0 is not growing up through the water.
     else if(f.top&&!f.air&&!(f.minH>=0)&&f.top*sc>-1.4-h){const room=(-1.4-h)/f.top;if(room<sc*0.5)continue;sy=room;} // nothing stands into the air (bar the tidal forest, `air`, and a plant rooted above the tide line, minH>=0): shorten in y or skip
-    const yaw=W?W.yaw:f.flow?flowYaw(x,z)+(rng()-0.5)*0.5:rng()*TAU; // flow-faced things turn across the current
+    const yaw=W?W.yaw:f.comb?-WIND_A+(rng()-0.5)*f.comb:f.flow?flowYaw(x,z)+(rng()-0.5)*0.5:rng()*TAU; // flow-faced things turn across the current; combed ones (v11.299, the split ribbon) lean downwind, their local +x to WIND_A, within ±comb/2 (one draw, as the turn's)
     if(f.y==='surface'||f.y==='mid'||f.reach){d.position.set(x,y,z);d.rotation.set(f.tilt?(rng()-0.5)*0.3:0,yaw,f.tilt?(rng()-0.5)*0.3:0,'XYZ');}
     else{if(!settleOn(d,F,x,z,h,sc,yaw,hAt,rng))continue;y=d.position.y;} // on the floor: the one ground rule (a place it can't lie draws nothing)
     if(!rock&&f.y!=='surface'&&f.y!=='mid'&&!clearOf(ch,x,y,z,F,sc,sy))continue; // v11.22: nothing stands inside rock (or inside an earlier rigid plant) — the collision hash is asked first
     const sx=f.sx?f.sx[0]+rng()*(f.sx[1]-f.sx[0]):1,sz=f.sx?f.sx[0]+rng()*(f.sx[1]-f.sx[0]):1;
     d.scale.set(sc*sx,sy,sc*sz);d.updateMatrix();
     const fx=ch.f(x,z); // the conditions at the instance (v11.67): an `eco` species' variant is its exposure ecotype (grow.js ecoK — the same one draw the random pick made, so no cell's stream moves), and the place's chemistry stains the tint (tintBy; not the rock, not a surface float, not an entry with chem:false)
-    (lists?lists[W.form]:list).push({m:d.matrix.clone(),x:x,y:y,z:z,sc:sy,v:W?W.v:f.vars?(f.eco?ecoK(Math.max(fx[FI.expo],ECO_FLOW*fx[FI.flow]),rng()):f.clone?cloneK(x,z,f.clone,rng()):Math.floor(rng()*f.vars.length)):0,tint:W?W.c.slice():f.lc&&ch.lz?zoneTint(f.lc,ch.lz,lzAt(ch,x,z),[0,0,0]):f.photo?pigment(f.y==='surface'?0:h,f.line):null,jit:W?W.j.slice():f.lc?lcJit(rng()):null,chem:rock||f.y==='surface'||f.chem===false?null:tintBy(h,fx,!!f.photo)});
+    (lists?lists[W.form]:list).push({m:d.matrix.clone(),x:x,y:y,z:z,sc:sy,v:W?W.v:f.vars?(f.eco?ecoK(Math.max(fx[FI.expo],ECO_FLOW*fx[FI.flow]),rng()):f.clone?cloneK(x,z,f.clone,rng()):Math.floor(rng()*f.vars.length)):0,tint:W?W.c.slice():f.lc&&ch.lz?zoneTint(f.lc,ch.lz,lzAt(ch,x,z),[0,0,0]):f.photo?pigment(f.y==='surface'?0:h,f.line):null,jit:W?W.j.slice():f.lc?lcJit(rng()):null,chem:floraChem(f,h,fx,rock)});
   }
   if(WS){woodPlace(ch,rng,lists,WS);return;}
   if(!list.length)return;
@@ -435,7 +440,7 @@ function* placeFloraType(ch,rng,f){
 const WOOD_D=new THREE.Object3D();
 function woodPlace(ch,rng,lists,WS){
   for(const S of WS){if(S.x<ch.x0||S.x>=ch.x0+CELL||S.z<ch.z0||S.z>=ch.z0+CELL)continue;WOOD_D.position.set(S.x,S.h,S.z);WOOD_D.rotation.set(0,S.yaw,0,'XYZ');WOOD_D.scale.set(S.sc,S.sy,S.sc);WOOD_D.updateMatrix();
-    lists[2].push({m:WOOD_D.matrix.clone(),x:S.x,y:S.h,z:S.z,sc:S.sc,v:S.k,tint:S.c.slice(),jit:S.j.slice(),chem:S.q});}
+    lists[2].push({m:WOOD_D.matrix.clone(),x:S.x,y:S.h,z:S.z,sc:S.sc,v:S.k,tint:S.c.slice(),jit:S.j.slice(),chem:null});}
   for(let k=0;k<3;k++){const L=lists[k],F=WOOD_FORMS[k];if(!L.length)continue;makeInstanced(ch,rng,F.geo,F.mat,F.tints,L,false,true,F);
     for(const p of L){const fv=F.vars[p.v];if(fv.col)addFloraSolids(ch,fv,p.m,p.x,p.y,p.z,null,false);}}}
 function envsW(ch,E,x,z){let w=0;for(const e of E){const v=ch.w(e,x,z);if(v>w)w=v;}return w;} // the best tolerance among several envelopes (v11.66)

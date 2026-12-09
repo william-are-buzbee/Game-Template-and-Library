@@ -612,21 +612,25 @@ horizon's build; on the GPU a vec4 a terrain vertex and up to ~4,000 trees withi
 v11.296 (LAND.md "The ground cover"). A land plant's `land` (flora.js) is the best of a list of envelopes (grow.js `landEnv`: each a plateau
 [lo, hi, e] a key, soft over e, default 15% of the range, × its `k`) over the land's state at the try's nearest vertex (grow.js `landW`, `lzAt`):
 chunks.js terrainColor writes `TC_L` (LZ: `dv` the development, `r` the rain index, `wc` the wood's cover, `cl` the cloud band's share, `hi` the share
-over the inversion, `bog`; under the spray's reach the age alone and the rest 0) and buildTerrain keeps it, `LZN` 6 floats a vertex, as `ch.lz` (a
+over the inversion, `bog`, `wd` the wind's load (v11.299: world.js `WOOD_WIND`, the windward face × the greater of a ridge, `FI.rel` 0.55 → 0.75, and the
+spray belt's back); under the spray's reach the age alone and the rest 0) and buildTerrain keeps it, `LZN` 7 floats a vertex, as `ch.lz` (a
 land cell's only: a species with `land` skips a cell without, its own stream, nothing else moves). The species (per cell at full, scale):
 
 | species | line · builder | `land` (best of) | per · s · cut |
 |---|---|---|---|
 | tussock | jointed · `tussockB` | open turf (`dv` 3.2, soft 1; `wc` ≤ 0.3, soft 0.5) × 0.45; or dry (`r` ≤ 0.45, soft 0.15); or over the inversion (`hi` ≥ 0.5, soft 0.4) | 1500 · 0.5–1.3 · `THIN_CUT` |
 | scrub | jointed · `scrubB` | open turf (`dv` 3.2; `wc` ≤ 0.4, soft 0.4); `env` expo ≤ 0.65 | 110 · 0.7–1.8 · `FLORA_FAR` |
-| brake | fronds · `brakeB`, `frond` | `dv` ≥ 2.8 (soft 0.6), `r` ≥ 0.55 (soft 0.1), `wc` ≤ 0.4 (soft 0.35), `hi` ≤ 0.2, `bog` ≤ 0.1 | 1200 · 0.8–1.6 · `THIN_CUT` |
+| brake | fronds · `fanBrakeB` (v11.299; `brakeB`, `frond` to v11.298) | `dv` ≥ 2.8 (soft 0.6), `r` ≥ 0.55 (soft 0.1), `wc` ≤ 0.4 (soft 0.35), `hi` ≤ 0.2, `bog` ≤ 0.1, `wd` ≤ 0.45 (soft 0.3) | 1200 · 0.8–1.6 · `THIN_CUT` |
+| whorl | jointed · `whorlB` (v11.299) | a wet canopy's floor (`dv` ≥ 3, soft 0.5; `wc` ≥ 0.45, soft 0.25; `r` ≥ 0.7, soft 0.2; `hi` ≤ 0.3); a bog's margin (`dv` ≥ 2.6, `bog` 0.15–0.6, `r` ≥ 0.55) × 0.6 | 2000 · 0.8–1.4 · `HERB_CUT` |
+| ribbon | fronds · `splitRibbonB` (v11.299), `comb` 0.6 | the wind's load (`wd` ≥ 0.45, soft 0.25), `r` ≥ 0.45 (soft 0.15), `wc` ≤ 0.5 (soft 0.3), `dv` ≥ 2.6, `hi` ≤ 0.3 | 2400 · 0.7–1.2 · `HERB_CUT` |
 | cushion | mats · `cushionB` | a wet young flow (`dv` 1.8–3.4, soft 0.5; `r` ≥ 0.75); the cloud band (`cl` ≥ 0.4, `dv` ≥ 2.2); a bog (`bog` ≥ 0.3); over the inversion × 0.6 | 1500 · 0.6–1.4 · `THIN_CUT` |
 
 Their colour is the place's (grow.js `zoneTint`, flora.js `LANDC`; no pick, no draw): the line's `dry` to `wet` by smooth(0.38, 0.6) of the rain index (the turf's
 split), a bog's colour by the bog's share where the line has one, the cloud band's darker leaf and mats by its share (WOOD_Z `leafK`, `moss`, `mossK`), and
 the grey of hairs (`hairK`, `hairL`) by the share over the inversion or `hy` of the crowns' young-ground term. The turf's paint (chunks.js `TURF_C`:
 `grass`, `hay`, `hy` 0) takes the same. The tussock, the brake and the cushion are drawn to `THIN_CUT` [160, 40] (scene.js `MATGT`, MATGL's program
-with its own cut).
+with its own cut), the whorl herb and the split ribbon to `HERB_CUT` [90, 25] (`MATGH`, the same program). A `comb` (v11.299) turns the plant's local +x
+downwind (`-WIND_A`) ± half its value, a draw in place of the random yaw's. None of them, nor the wood, takes the sea's stain (chunks.js `floraChem`).
 
 ## The surface
 
@@ -1545,8 +1549,8 @@ stain:* grow.js `tintBy(h,f,photo)` composes up to three stains (`TINT_CHEM`: ru
 on the weeds by `young` smoothed in over 0.15–0.6, cover 0.55 / 0.45; sulfur [1,0.94,0.62] by `heat` over 0.1–0.5, cover 0.7; cream
 [0.92,0.86,0.72] on the shells where h > −22, `sub` > 0.65, `expo` > 0.45 and `nut` < 0.42 — the lime rind's water, and the coat class's rule
 plus the clear-water term it lacks — cover 0.4, never on a weed) into one `[r,g,b,cover]` the cell lerps the tint toward before the ±jitter
-(`makeInstanced`, `poolAdd`); null where the fields are ordinary. The rock, a surface float and an entry with `chem:false` (plume, chimney,
-limpet) take none. *The progression rule:* stipe, ladder, ribbon, bladder and tidetree carry `young: [0, 0.45]`, so the rift arms (0.7),
+(`makeInstanced`, `poolAdd`); null where the fields are ordinary. The rock, a surface float, an entry with `chem:false` (plume, chimney,
+limpet) and, since v11.299, a plant in air (the wood, the ground cover: chunks.js `floraChem`; the lime's band is open above −22 m) take none. *The progression rule:* stipe, ladder, ribbon, bladder and tidetree carry `young: [0, 0.45]`, so the rift arms (0.7),
 the fan (0.5–1) and the giant's flows (0.7) read bare and encrusted between two forests. Two habitat-only species: **paddle** (a green of
 the runner line, `turb` ≥ 0.3 in the light on sand to mixed ground, 600 a cell: 5 ha on ours, 760 on the giant's windward shelf) and
 **darkrind** (the reds' crust at −172..−142 on bare rock in water with `nut` ≤ 0.2: 85 ha on the sill's summits, none on an island; v11.102:

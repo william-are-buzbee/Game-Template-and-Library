@@ -980,66 +980,36 @@ function tussockB(rg) {
   }
   return {P: P};
 }
-// the brake (v11.296, LAND.md the fronds line): the open ground's fern. A frond is a stalk that rises and arches out into a blade of paired pinnae
-// shortening to its tip (a feather in triangles; each pinna raised a little off the rachis, so a blade seen from the side still shows its face).
-// k 0 a rosette — a fountain of fronds from one crown with hardly a stalk (Earth's sword ferns and Hawai'i's first ferns on a young flow); k 1 a
-// thicket's — tall stalks under broad blades held near level, so a thicket's blades make one layer, its old fronds brown beneath; k 2 a big rosette
-function frond(P, x, z, yaw, H, lean, L, a0, np, droop, col, rg) {
-  const cy = Math.cos(yaw),
-    sy = Math.sin(yaw),
-    v = V3(cy * lean * H, H, -sy * lean * H);
-  if (H > 0.05) P.push(part(G.cyl(0.008, 0.016, v.length() * 1.02, 3, true), x + v.x / 2, v.y / 2, z + v.z / 2, [col[0] * 0.8, col[1] * 0.7, col[2] * 0.6], {dir: v}));
-  const segs = 3,
-    sl = L / segs;
-  let bx = 0,
-    by = 0,
-    a = a0;
-  const R = []; // the rachis' points along its walk (bladeAt's, out along yaw)
-  for (let k = 0; k <= segs; k++) {
-    R.push([bx, by, a]);
-    bx += Math.cos(a) * sl;
-    by += Math.sin(a) * sl;
-    a -= droop / segs;
-  }
-  bladeAt(P, x + v.x, v.y, z + v.z, L, 0.03, yaw, droop, segs, col, a0);
-  for (let i = 0; i < np; i++) {
-    const t = 0.1 + (0.82 * i) / Math.max(1, np - 1),
-      f = t * segs,
-      j = Math.min(segs - 1, Math.floor(f)),
-      u = f - j,
-      p0 = R[j],
-      p1 = R[j + 1],
-      rx = lerp(p0[0], p1[0], u),
-      ry = lerp(p0[1], p1[1], u),
-      pl = L * 0.4 * (1 - 0.72 * t) * (0.85 + rg() * 0.3);
-    for (const sd of [-1, 1])
-      bladeAt(P, x + v.x + cy * rx, v.y + ry, z + v.z - sy * rx, pl, pl * 0.36, yaw + sd * 1.1, 0.3, 1, col, lerp(p0[2], p1[2], u) * 0.3 + 0.28);
-  }
-}
-function brakeB(rg, k) {
-  const P = [],
-    DEAD = [1.3, 0.75, 0.72];
-  if (k === 1) {
-    for (let i = 0; i < 6; i++) {
-      const yaw = (i / 6) * TAU + rg() * 0.8,
-        d = 0.1 + rg() * 0.4;
-      frond(P, Math.cos(yaw) * d, -Math.sin(yaw) * d, yaw, 0.55 + rg() * 0.35, 0.12 + rg() * 0.15, 0.8 + rg() * 0.35, 0.15, 6, 0.45 + rg() * 0.3, W, rg);
-    }
-    for (let i = 0; i < 2; i++) {
-      const yaw = rg() * TAU;
-      frond(P, Math.cos(yaw) * 0.2, -Math.sin(yaw) * 0.2, yaw, 0.25 + rg() * 0.1, 0.8, 0.7 + rg() * 0.2, -0.1, 5, 1.0, DEAD, rg);
-    }
-  } else {
-    const n = k ? 11 : 9,
-      S = k ? 1.3 : 1;
-    for (let i = 0; i < n; i++) {
-      const yaw = (i / n) * TAU + rg() * 0.5,
-        up = i % 3 === 0;
-      frond(P, Math.cos(yaw) * 0.05, -Math.sin(yaw) * 0.05, yaw, 0.08 * S, 0.4, (0.7 + rg() * 0.3) * S, up ? 1.15 : 0.75 + rg() * 0.2, 6, up ? 1.3 : 1.0 + rg() * 0.3, i === n - 1 && k ? DEAD : W, rg);
-    }
-  }
-  return {P: P};
-}
+// the fan brake (v11.299; the brake's places, v11.296; LAND.md the fronds line, decided 10, "The understory"): the line's blade as a forked fan webbed
+// between its forks, unfolding pleated — no fiddlehead, so less Earth's fern (Open 6) — on a stalk; every fourth a young one still folded upright. k 0 a young
+// flow's small clump, k 1 a thicket's — tall stalks under fans held near level, so a thicket's fans make one layer, its old ones brown beneath — k 2 a big
+// clump. The grove's gvFanB at game weight: 7-rib fans (6 triangles), 12 triangles a frond, at most 132 (the brake's fronds were 290–400)
+const FAN={plate:{span:2.0,ribs:7,droop:0.35,pleat:0.07,lob:0.7},young:{span:0.55,ribs:4,droop:0.05,pleat:0.09,lob:0.9},dead:[1.3,0.75,0.72],old:[0.9,0.92,0.95],yc:[1.08,1.1,0.96]}; // the open fan, the folded one; the old fans' brown, the older and the young's shades (over the zone's tint)
+function fanBrakeB(rg,k){const P=[],F=FAN,n=[7,8,11][k],S=[0.75,1.1,1.3][k];
+  for(let i=0;i<n;i++){const yaw=i/n*TAU+(rg()-0.5)*0.5,y=i%4===0,dead=k===1&&i>=n-2,el=dead?0.35+rg()*0.2:k===1?1.15+rg()*0.2:0.85+rg()*0.45,L=(dead?0.3:k===1?0.65+rg()*0.4:0.3+rg()*0.35)*S,a=V3(0,0.02,0),b=a.clone().add(jDir(yaw,el).multiplyScalar(L));
+    jSeg(P,a,b,0.016*S,0.011*S,3,[0.85,0.8,0.7]);
+    if(y&&!dead)plateAt(P,b,yaw,1.25,0.26*S,F.yc,rg,F.young);
+    else plateAt(P,b,yaw,dead?-0.35:k===1?-0.05+rg()*0.2:0.2+rg()*0.45,(0.3+rg()*0.22)*S,dead?F.dead:wShade(F.old[1]+rg()*0.25,rg),rg,F.plate);}
+  return {P:P};}
+// the whorl herb (v11.299, LAND.md "The understory"): the jointed line's own herb, the tree's form at a knee's height — a few ribbed, jointed stalks with a
+// whorl of small plates at the upper nodes (the tree's leaf, small), shade-tolerant tiers on the wet forest's floor. Three stalks in every variant, k
+// short to tall (0.75, 1, 1.2): a pulled species draws each plant at its heaviest variant's count, so variants of three, four and five stalks drew every
+// one at five's 170 triangles. The grove's gvWhorlB at game weight (three-sided stalks of three segments, whorls of four and six): 102 triangles
+const WHORL={st:[1.0,0.92,0.75],lo:{span:1.5,ribs:3,droop:0.4,pleat:0.02,lob:0.85},hi:{span:1.6,ribs:4,droop:0.4,pleat:0.02,lob:0.85}}; // the stalk's shade; the lower whorl's plate, the top's
+function whorlB(rg,k){const P=[],W=WHORL,n=3,S=[0.75,1,1.2][k];
+  for(let i=0;i<n;i++){const a=rg()*TAU,d=i?(0.06+rg()*0.14)*S:0,H=(0.55+rg()*0.55)*S,N=axis(P,{x:Math.cos(a)*d,z:Math.sin(a)*d,segs:3,len:H,r0:0.02*S,r1:0.011*S,wander:0.1,lean:0.3,sides:3,rib:true,open:true,col:W.st},rg);
+    for(let j=2;j<N.length;j++){const q=N[j],top=j===N.length-1,m=top?6:4,R=(top?0.17:0.13)*S*(0.85+rg()*0.3),c=top?wShade(1.08,rg):wShade(0.88+rg()*0.12,rg),ph=rg()*TAU;
+      for(let w=0;w<m;w++)plateAt(P,V3(q.x,q.y,q.z),ph+w/m*TAU,top?0.3:-0.15,R,c,rg,top?W.hi:W.lo);}}
+  return {P:P};}
+// the split ribbon (v11.299, LAND.md "The understory"): straps of the fronds line that fork twice as they grow (the dichotomy of the first land plants,
+// kept) — a strap that splits sheds the wind's load, as Earth's banana leaf shreds itself — on the windward ridges and the spray belt's back, short and
+// combed: its straps fan within ±63° of its local +x, which the placing turns downwind (flora entry comb, chunks.js). Seven straps in every variant, k
+// short to tall (as the whorl herb's, for the pulled draw). The grove's gvRibbonB at game weight (one segment past the first fork): 75 triangles
+const RIBBON={dead:[1.3,0.75,0.72],up:0.25}; // the dead straps' brown; the share standing up
+function splitRibbonB(rg,k){const P=[],R=RIBBON,n=7,S=[0.8,1,1.15][k];
+  const fork=(x,y,z,yaw,a0,len,w,lev,col)=>{const e=bladeAt(P,x,y,z,len,w,yaw,0.4,lev===2?2:1,col,a0);if(lev===0)return;for(const sd of [-1,1])fork(e.x,e.y,e.z,yaw+sd*(0.3+rg()*0.2),a0-0.5,len*(0.72+rg()*0.15),w*0.75,lev-1,col);};
+  for(let i=0;i<n;i++){const up=rg()<R.up,yaw=up?rg()*TAU:(rg()-0.5)*2.2;fork(0,0.02,0,yaw,up?1.3+rg()*0.2:0.85+rg()*0.3,(0.22+rg()*0.12)*S,0.065*S,2,rg()<0.15?R.dead:wShade(0.9+rg()*0.2,rg));}
+  return {P:P};}
 // the cushion (v11.296, LAND.md the mats line): a moss's dome of short shoots packed against the wind and the dry, in a hummock of several. k 0 a
 // young flow's few small ones, 1 a hummock (the cloud forest's floor), 2 a spread of low domes (a bog's)
 function cushionB(rg, k) {
@@ -1269,7 +1239,9 @@ const VIVID = [
     tussock: {wet: [0.35, 0.47, 0.21], dry: [0.52, 0.47, 0.3], bog: null, hy: 0.5},
     scrub: {wet: [0.32, 0.42, 0.19], dry: [0.44, 0.41, 0.25], bog: null, hy: 1},
     brake: {wet: [0.42, 0.53, 0.17], dry: [0.5, 0.45, 0.2], bog: null, hy: 0},
-    cushion: {wet: [0.33, 0.38, 0.15], dry: [0.43, 0.44, 0.32], bog: [0.46, 0.33, 0.15], hy: 1}
+    cushion: {wet: [0.33, 0.38, 0.15], dry: [0.43, 0.44, 0.32], bog: [0.46, 0.33, 0.15], hy: 1},
+    whorl: {wet: [0.31, 0.43, 0.19], dry: [0.45, 0.44, 0.28], bog: null, hy: 0.5}, // v11.299: the jointed line's greens in air, a shade plant's deeper
+    ribbon: {wet: [0.38, 0.48, 0.18], dry: [0.48, 0.45, 0.22], bog: null, hy: 0} // v11.299: the fronds' green, a little darker than the fan brake's young yellow-green
   },
   FLOATT = [[0.52, 0.46, 0.18]],
   REDT = [[0.5, 0.2, 0.3]]; // the weeds' lists colour only the far impostors; pigment(h, line) paints the instances
@@ -1532,8 +1504,10 @@ const FLORA = [
   ), // the reed-bed: the sheltered tide band (the rim's inner slope, the island's flat) — under water at high tide, a swamp of stems; drawn to Q.reed (v11.239, scene.js: 160 m low, 300 high), not FLORA_FAR
   species('tussock', {mat: MATGT, photo: true, line: 'green', tints: GREENT, s: [0.5, 1.3], per: 1500, field: 0.02, minH: 1.2, land: landEnv([{dv: [3.2, 99, 1], wc: [0, 0.3, 0.5], k: 0.45}, {dv: [3.2, 99, 1], wc: [0, 0.3, 0.5], r: [-9, 0.45, 0.15]}, {dv: [3.2, 99, 1], wc: [0, 0.3, 0.5], hi: [0.5, 1, 0.4]}]), lc: LANDC.tussock}, tussockB), // land (v11.296, grow.js landW): the turf's development, open ground, full where it is dry (and on the strand, which reads no rain) or over the inversion, under half on the wet's open ground, where the brake has it; to v11.295 `env: {h: [1.2, 60]}`, a holdover that kept it off two thirds of the land, and the development alone (`turf`) // turf (v11.295): as far as the ground's development has brought the turf (chunks.js placeFloraType, world.js AGE_D.turf): none on fresh lava
   species('scrub', {mat: MATGL, photo: true, line: 'green', tints: GREENT, s: [0.7, 1.8], tilt: true, per: 110, env: {expo: [0, 0.65]}, minH: 2, land: landEnv([{dv: [3.2, 99, 1], wc: [0, 0.4, 0.4]}]), lc: LANDC.scrub}, scrubB), // v11.296: every height (to v11.295 h 2–60 m)
-  species('brake', {mat: MATGT, photo: true, line: 'green', tints: GREENT, s: [0.8, 1.6], per: 1200, field: 0.03, minH: 6, maxSlope: 1.3, land: landEnv([{dv: [2.8, 99, 0.6], r: [0.55, 9, 0.1], wc: [0, 0.4, 0.35], hi: [-1, 0.2, 0.3], bog: [-1, 0.1, 0.2]}]), lc: LANDC.brake}, brakeB), // v11.296 (LAND.md the fronds): the wet's open ground from the turf's coming (young flows, fresh slips — a face's development is its slips', AGE_D — and the forest's gaps) to the oldest, under the inversion
+  species('brake', {mat: MATGT, photo: true, line: 'green', tints: GREENT, s: [0.8, 1.6], per: 1200, field: 0.03, minH: 6, maxSlope: 1.3, land: landEnv([{dv: [2.8, 99, 0.6], r: [0.55, 9, 0.1], wc: [0, 0.4, 0.35], hi: [-1, 0.2, 0.3], bog: [-1, 0.1, 0.2], wd: [-1, 0.45, 0.3]}]), lc: LANDC.brake}, fanBrakeB), // v11.299: the fan brake (fanBrakeB; to v11.298 brakeB, a fern's fronds), yielding the wind's places to the split ribbon (wd). v11.296 (LAND.md the fronds): the wet's open ground from the turf's coming (young flows, fresh slips — a face's development is its slips', AGE_D — and the forest's gaps) to the oldest, under the inversion
   species('cushion', {mat: MATGT, photo: true, line: 'green', tints: GREENT, s: [0.7, 1.7], per: 2000, field: 0.04, minH: 4, maxSlope: 1.2, land: landEnv([{dv: [1.8, 3.4, 0.5], r: [0.75, 9, 0.15]}, {dv: [2.2, 99, 0.5], cl: [0.4, 1, 0.3]}, {bog: [0.3, 1, 0.25]}, {dv: [1.8, 99, 0.5], hi: [0.5, 1, 0.4], k: 0.6}]), lc: LANDC.cushion}, cushionB), // v11.296 (LAND.md the mats): the first plants on a wet young flow (the crusts' moss, AGE_C), the cloud forest's floor under its trees too, a bog's, and over the inversion // v11.86: not on the shore the waves strike — salt-blasted; on the tuff cone that is its windward rim (the cone has its own exposure, world.js CONE)
+  species('whorl', {mat: MATGH, photo: true, line: 'green', tints: GREENT, s: [0.8, 1.4], per: 2000, field: 0.03, minH: 6, maxSlope: 1.2, land: landEnv([{dv: [3, 99, 0.5], wc: [0.45, 1, 0.25], r: [0.7, 9, 0.2], hi: [-1, 0.3, 0.3]}, {dv: [2.6, 99, 0.5], bog: [0.15, 0.6, 0.15], r: [0.55, 9, 0.15], k: 0.6}]), lc: LANDC.whorl}, whorlB), // v11.299 (LAND.md "The understory"): the wet forest's floor under its canopy (the cover over 0.45), thickest where wettest (the rain index over 0.7, from none at 0.5), the cloud forest's under its stunted trees, and a bog's wet margins; never over the inversion
+  species('ribbon', {mat: MATGH, photo: true, line: 'green', tints: GREENT, s: [0.7, 1.2], per: 2400, field: 0.03, minH: 6, maxSlope: 1.5, comb: 0.6, land: landEnv([{wd: [0.45, 1, 0.25], r: [0.45, 9, 0.15], wc: [-1, 0.5, 0.3], dv: [2.6, 99, 0.6], hi: [-1, 0.3, 0.3]}]), lc: LANDC.ribbon}, splitRibbonB), // v11.299: the split ribbon where the wind loads the ground (wd: world.js WOOD_WIND, the windward ridges and the spray belt's back), open and wet enough, combed downwind (comb, chunks.js)
   species('platewood', {mat: MATWD, tints: WOODT, wood: true, air: true, s: [0.85, 1.15], per: 300, minH: 4, maxSlope: 1.3}, pagodaB), // the wood (v11.180): placed by world.js woodAt's cover and scaled to its canopy's height (chunks.js placeFloraType); no env. Since v11.290 a card (far.js FAR_IMP): its far copy past scene.js WOOD_LOD.d and to the far plane, the same trees (chunks.js woodPick), over the shell's fill; past that the shell is the wood (woodGLSL). v11.298: the stream of every tree and the pagoda's own pool — a try's form (world.js woodForm) sends a candelabra to its pool (WOOD_FORMS), and none stands in a colonnade's reach (woodSites)
   species('candelabra', {mat: MATWD, tints: WOODT, wood: true, air: true, s: [0.85, 1.15], per: 0, minH: 4, maxSlope: 1.3}, candelabraB), // v11.298: none of its own (per 0): the platewood's tries where woodForm makes them candelabras
   species('colonnade', {mat: MATWD, tints: WOODT, wood: true, air: true, s: [1, 1], per: 0, minH: 4, maxSlope: 1.3}, colonnadeB), // v11.298: one at each live site (world.js woodSites), placed by the platewood's cell

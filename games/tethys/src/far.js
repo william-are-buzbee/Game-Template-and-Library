@@ -344,10 +344,10 @@ function* woodImpGen(L,si,sp,i,j,x0,z0,d){const f=sp.f,rng=mulberry((((i*7385609
       hg=sampleH(xc,zc),hox=ux>0?hxp:hxm,hoz=uz>0?hzp:hzm,hd=sampleH(ux>0?xp:xm,uz>0?zp:zm),ha=ux>0?(uz>0?hg:hoz):(uz>0?hox:hd),hb=ux>0?(uz>0?hox:hd):(uz>0?hg:hoz),hc=ux>0?(uz>0?hoz:hg):(uz>0?hd:hox),hh=ux>0?(uz>0?hd:hox):(uz>0?hoz:hg),
       hy=ha+(hb-ha)*tx+(hc-ha)*tz+(ha-hb-hc+hh)*tx*tz; // v11.295: the tree stands on the near's ground (chunks.js ch.h: its square's corners, as sampleRow takes them), not the ground at its point — on a young flow's rubble, billows and fronts the two differ by a metre
     d.position.set(x,hy,z);d.rotation.set(0,W.yaw,0,'XYZ');d.scale.set(sc,sc,sc);d.updateMatrix();
-    let tc=W.c;const q=tintBy(h,IMP_F,false);if(q)tc=[lerp(tc[0],q[0],q[3]),lerp(tc[1],q[1],q[3]),lerp(tc[2],q[2],q[3])]; // the place's stain, as poolAdd puts it
+    const tc=W.c; // v11.299: no stain (chunks.js floraChem: the water's chemistry; to v11.298 the shallow rock's lime washed 64% of the wood 40% to cream)
     L.push({si:WOOD_SI[W.form],m:d.matrix.clone(),col:[tc[0]*W.j[0],tc[1]*W.j[1],tc[2]*W.j[2]],v:W.v});} // v11.298: to its form's copies (the pagoda's are the stream's own, si)
   for(const S of WS){if(S.x<x0||S.x>=x0+CELL||S.z<z0||S.z>=z0+CELL)continue; // v11.298: the colonnades whose sites are in the cell, as chunks.js woodPlace stands them
-    d.position.set(S.x,S.h,S.z);d.rotation.set(0,S.yaw,0,'XYZ');d.scale.set(S.sc,S.sy,S.sc);d.updateMatrix();let tc=S.c;const q=S.q;if(q)tc=[lerp(tc[0],q[0],q[3]),lerp(tc[1],q[1],q[3]),lerp(tc[2],q[2],q[3])];
+    d.position.set(S.x,S.h,S.z);d.rotation.set(0,S.yaw,0,'XYZ');d.scale.set(S.sc,S.sy,S.sc);d.updateMatrix();const tc=S.c;
     L.push({si:WOOD_SI[2],m:d.matrix.clone(),col:[tc[0]*S.j[0],tc[1]*S.j[1],tc[2]*S.j[2]],v:S.k});}
 }
 const ZERO16=new Float32Array(16);
