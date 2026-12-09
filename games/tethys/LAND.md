@@ -182,7 +182,7 @@ nothing more. Existing species are re-read into them; their looks stay until eac
 | line | grade · crossing | signature | forms | where |
 |---|---|---|---|---|
 | **mats** | no tubes · spores on the wind | carpets, cushions, hanging beards; olive to bronze, grey when dry; crusts that house nitrogen-fixing bacteria (Earth's proof: mosses and their cyanobacteria) | lava crust, cushion, branch coat, beard | first on fresh rock; everywhere wet; the cloud forest's coat; bogs |
-| **fronds** | spores · wind | fronds that unroll from a coil, spore dots beneath, bright yellow-green when young | brake, trunked crown (3–12 m), climber, nest on a branch, filmy frond | flows and fresh slips (brakes), the wet forest's understory, the cloud forest |
+| **fronds** | spores · wind | a forked blade webbed between its forks, unfolding pleated (decided 10: the fan; the coil struck as Earth's accident, decided 8), spore dots beneath, bright yellow-green when young | brake, trunked crown (3–12 m), climber, nest on a branch, filmy frond | flows and fresh slips (brakes), the wet forest's understory, the cloud forest |
 | **jointed** | spores · wind; the greens' oldest land grade | ribbed jointed segments, whorls at the nodes, silica's gritty grey-green | **reed**, **scrub**, **tussock** (exist), brake, tall stand to ~20 m | wet ground on young and middle basalt; seeps; the sheltered tide band (brackish) |
 | **dust-seed tree** | seed · dust-fine seed on the wind (Earth's proof: Hawaii's dominant tree arrived so, and is one form-changing species from lava pioneer to cloud-forest canopy) | polymorphic by site; dense brushes of flowers that flyers visit | the canopy tree (**platewood**, re-read), pioneer shrub, cloud-forest gnarl, bog dwarf | everywhere a tree stands: the matrix |
 | **fixers** | seed · sea or flyer | nitrogen-fixing root partners; leaves turned edge-on to the sun; pale bark; pods | emergent (25–35 m over the canopy), pioneer shrub, dry-forest tree | young ground (nitrogen-poor); mesic slopes; the lee |
@@ -195,7 +195,7 @@ Not yet placed: grass-like tufts pollinated by the wind (most islands have them;
 ## The grammar — land bauplans (proposed)
 
 The sea's eight (FLORA) are the physics of standing still in water; these are the physics of standing in air. Most reuse grow.js's parts.
-**crust** (a coloured skin over rock), **cushion** (a dome of short shoots), **frond** (a coiled-out blade on a stalk, in clumps), **trunked crown**
+**crust** (a coloured skin over rock), **cushion** (a dome of short shoots), **frond** (a forked, pleated blade on a stalk, in clumps), **trunked crown**
 (one unbranched trunk, a crown of fronds or rosettes), **jointed axis** (exists), **branched tree** (exists: the platewood), **rosette**, **climber**
 (on a host's matrix: FLORA's epibiont rule), **coat** (on a host's branches), **creeper** (a runner over sand: the strap's runner in air),
 **succulent shrub**, **tuft** (exists: the tussock).
@@ -385,6 +385,34 @@ closed roof the person liked from above, and a single leader in tiers is a crowd
   crown's colour (v11.293), not yet its shape.
 - **The emergent is 1.25 of the canopy (~28 m), not 40 m**, as the grove's was: the canopy's height scales it, so the tallest stand in the tallest wood.
 
+## The wet forest's strata — the trial (v11.301)
+
+Build order 3, by decided 8's order: the lineage discussed, mockups looked at, then built. These are the mockups, in the game: `strata()` in the
+console at the wet forest plants every candidate under the real roof (the bench's wet forest: `tp(-500,0)`, its roof 21 m); nothing in the world changed.
+
+**What Earth's statistics ask for.** A wet tropical forest on a remote high island is a canopy of one or two dominant trees over a subcanopy of small
+unbranched or little-branched trees (tree ferns, palms, rosette trees), with few lianas and many epiphytes; the epiphytes' load climbs with the
+cloud's immersion (Earth's montane cloud forests carry the most moss on a trunk of any forest). The emergents are a different tree from the roof,
+and on young, nitrogen-poor ground a nitrogen fixer (Earth's proof: Hawaii's wet forest is a myrtle's roof under a fixer's emergents over tree ferns,
+with one climbing rosette and its trunks furred with moss). Each candidate is one of the [land lines](#the-land-lines--proposed-7-dec-2026), in
+the form Earth's laws give it there; none is Earth's thing.
+
+| candidate | line | what makes it so | built (src/grove.js) |
+|---|---|---|---|
+| **the trunked fan** | fronds | a spore plant has no wood, so a tall one builds its stem from a mantle of its own roots and old stalk bases (Earth's tree ferns did it at least twice: 300 Myr ago, and again since the Jurassic); the fan brake's blade raised on it. Its blade forks, so it can fork its stem where Earth's rarely does | `gvTreeFanB`: a dark fibrous mantle thickening to a rooted foot, the old stalks' stubs, a crown of pleated fans held level (the young folded upright at its heart, a skirt of dead brown fans under it); one stem, forked once or twice. The crown stands a fifth over the stem's height |
+| **the rosette tree** | rosettes | an herb turned woody on an island (Earth's insular woodiness: the same in the lobelias, the daisies and the borages of every high archipelago); a rosette at the tip; a flowering spike ends the shoot and two side shoots go on (sympodial, the candelabra's rule), so the old are branched | `gvRosetteB`: a pale stem ringed with leaf scars; young a pole with one rosette, old forked after its flowerings, spikes in purple, fruit orange under the rosettes (decided 6). One plant's life: the pole is the young of the branched |
+| **the root-climber** | jointed | the line's stems root from their nodes (the colonnade's columns); a stem that clasps a trunk with them climbs without wood of its own | `gvClimbJB`: two jointed strands spiralling up a real pagoda to half its height, a ring of clasping roots and a half-whorl of plates at each node, strings hanging from the top |
+| **the rosette climber** | rosettes | the same habit from the rosette line (Earth's proof: a climbing screw-pine, one of Hawaii's few native climbers, its fruit bird-taken) | `gvClimbRB`: a steeper spiral, clasping roots every third step, a rosette every other, orange cobs, its branches fanning at the top |
+| **the coat** | mats (and a frond's nest) | the mats on what the rain wets: the trunk's windward side, the limbs' upper faces; beards hanging where the cloud drips | `gvCoat`: olive-to-bronze cushions on the rain side of the trunk (the trade wind's, `WIND_A`) and on the limbs, pale beards hanging from them, now and then a nest (`gvNest`: upright narrow fans round a litter mound). Its thickness 0.4–1 a tree |
+| **the emergent** | fixers | on young ground nitrogen is short, and a fixer has it; a crown over the roof is in the wind and the full sun, where an edge-on leaf (a flattened stalk, Earth's phyllode) loses least water; pale bark reflects the heat; buttresses hold a tall tree on thin soil | `gvFixerB`: a pale trunk on four or five buttress fins, limbs forking in threes, clusters of edge-on sickles, pods; 1.45–1.6 of the roof (31–34 m over 21 m). Two crowns: the **parasol** (flat, wide) and the **billowed** (rounder, lobed) |
+
+`strata()`, round the player facing as the camera does: a **line-up** 14 m ahead (left to right the trunked fan, forked, the rosette tree young and
+old) and the **two emergents** 52 m ahead, 24 m to either side; on **the real pagodas** (each rebuilt from its own variant's seed, `gvTreeOf`, so a
+coat lies on that tree's limbs and a climber on its trunk) the three nearest ahead the coat, the root-climber and the rosette climber, and within 70 m
+the mix (45% coated, 17% root-climbers, 10% rosette climbers); 40 trunked fans (a quarter forked), 14 rosette trees (three in five old) and two more
+emergents 65 m out, all clear of the trunks. Its reply gives a `tp()` to each. At the bench's wet forest: 42 trunked fans, 16 rosette trees, 4
+emergents, 40 coats, 15 + 12 climbers, 713k triangles. Where each stands in the world is Claude's, by its physics, once the forms are chosen (Open 10).
+
 ## Holdovers this finds
 
 - **TAXA stages 5–6** (the land line invented on the island): replaced by this doc. TAXA's descent of the sea is untouched.
@@ -404,7 +432,8 @@ closed roof the person liked from above, and a single leader in tiers is a crowd
    summits' bogs).
    Then (8 Dec 2026, decided 4 above): **the ground cover** over the whole island by zone (v11.296: the brake, the cushion, the tussock and the scrub
    everywhere), **the tree** (v11.297 its trial, the grove; v11.298 the jointed line's forms, decided 9 and 10 above, each where [its shape wins](#the-forms-places-claudes-8-dec-2026)), **the wet forest's understory** (v11.299: the whorl herb; the fan brake for the brake) — the rest as below.
-3. **The wet forest's strata**: trunked fronds, rosette trees, climbers, coats, the fixers' emergents in the gulches.
+3. **The wet forest's strata**: trunked fronds, rosette trees, climbers, coats, the fixers' emergents in the gulches (v11.301 its trial, `strata()`:
+   [the candidates](#the-wet-forests-strata--the-trial-v11301), the person's choice in Open 10).
 4. **The dry lee**: its forest and its cover.
 5. **The cloud forest and above the inversion.**
 6. **The strand**: the drift line; the tidewood re-read.
@@ -431,4 +460,10 @@ Every step's cost is measured: land species are pools within `FLORA_FAR` as the 
    its tiers is now a lens (far.js `farLens`, `WOOD_LENS`), a shallow double cone of the tier's radius with its underside in shade, where it was a
    flat seven-sided disc — edge-on from a low eye, sky between the discs, where real leaves many deep would close it. A far stand is its tiers' mass
    now. The fill (scene.js `WOOD_FILL`) still begins at 300 m; the swap stays at 220 m (160 m was tried: 10–15% fewer triangles, and the copies'
-   band shows from 50 m up).
+   band shows from 50 m up). The person, 9 Dec 2026, of v11.300's shots: *"I enjoy the tree line … looks great from the images"*; to be tried in the game.
+10. **The wet forest's strata** (v11.301's trial, `strata()` at `tp(-500,0)`; [the candidates](#the-wet-forests-strata--the-trial-v11301)). In this
+    order: (a) the emergent's crown — the parasol, the billowed, both (Claude's lean: both, the parasol on spurs and ridges in the wind, the billowed in
+    the sheltered gulches), or no second tree over the roof (the pagoda's own emergents only); (b) the climbers — the root-climber, the rosette climber, or
+    both; (c) the trunked fan — one stem, forked, or both (forking rare: Claude's lean); (d) the rosette tree as one plant's life (the pole young, branched
+    after its flowerings), or two kinds; (e) the coat — how thick (now 0.4–1 a tree; the thickest at the cloud band, by Earth's), its colour, and the
+    beards; (f) the nests on the limbs. Then the chosen go into the world by their physics, measured, as v11.298 did the trees.

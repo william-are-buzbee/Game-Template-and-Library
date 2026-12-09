@@ -15245,3 +15245,69 @@ the worst frame's (2 m up, looking along it): the pictures before and after alik
 2. The swap: 220 m kept, 160 m 10–15% cheaper with the copies' band nearer (the pair in the pull request). Which?
 3. The cloud forest's floor (`tp(-8776,-18815,2)`): does the cushion's end at 50 m show? And the frame there (F9): it is the heaviest found.
 4. The frame in the densest wood on the person's machine (F9 after a minute at `tp(46393,-14051,10)`), against #286's 11.7 ms.
+
+## v11.301 — the wet forest's strata, a trial: `strata()` plants the candidates under the real roof (9 Dec 2026)
+
+The person, 9 Dec 2026, after v11.300's shots: *"Keep going with further steps, I enjoy the tree line and will test when I'm home."* LAND.md's build
+order 3, the wet forest's strata, by decided 8's order for a line's form — the lineage discussed, mockups looked at, then built. This is the mockups,
+in the game, as v11.297's grove was: nothing in the world changes. The lineage and the candidates: LAND.md "The wet forest's strata — the trial
+(v11.301)"; the questions: Open 10. The person's "I enjoy the tree line" (of v11.300's far stands) is recorded in Open 9.
+
+- **`strata()`** (src/grove.js, the console; again clears it). It wants the wet forest (8 pagodas or more within 90 m; else it says where: the
+  bench's, `tp(-500,0)`). Round the player, facing as the camera does: a **line-up** 14 m ahead, left to right the trunked fan (6.5 m), the forked
+  fan (8 m), the rosette tree young (4.5 m) and old (5.5 m); the **two emergents** 52 m ahead and 24 m to either side, the parasol on the left and the
+  billowed on the right, 1.45–1.6 of the roof's height there (the median of the 30 nearest pagodas: 21 m at the bench's, so 31–34 m). On **the real
+  pagodas** within 90 m — read from the pool (`POOLS`, their matrices and variants) and each rebuilt from its variant's own seed (`gvTreeOf`: the
+  trunk's points and radii and the limbs, read off the parts' own vertices by `gvSegOf`), so a coat lies on that tree's limbs and a climber on its
+  trunk — the three nearest ahead carry the coat, the root-climber and the rosette climber; within 70 m 45% are coated (each 0.4–1 thick), 17% have a
+  root-climber and 10% a rosette climber (by the tree's place, `shHash`). Then 40 trunked fans (3–8 m, a quarter forked, 6–10 m), 14 rosette trees
+  (three in five old) and two more emergents 65 m out, every one clear of the cells' trunk capsules and of each other, on land under a slope of 0.9.
+  Its reply counts them, gives the roof's height and a `tp()` to each of the line-up's. Merged and drawn as the grove (`gvMerge`, `gvClear`, taking
+  a table now: `STRATA`), cast into the shadow map; nothing reads them, their own mulberry streams.
+- **The builders** (every colour absolute, `ST_C`; both faces wound where thin: `gvStrip`, `gvLeaf`, the plates `two`):
+  - `gvTreeFanB(rg,H,fork)`: the fronds' tree. A stem of a dark fibrous mantle (Earth's tree ferns: roots and old stalk bases, thickening to the foot,
+    which roots), the old stalks' stubs on it, a crown of pleated fans on two-segment stalks held level (span 2.6 × the plant's scale, 11 ribs, the
+    lobes cut 0.62 deep), the young folded upright at its heart, a skirt of 4–8 dead brown fans under it. `fork` 1 or 2 forks the stem dichotomously
+    at ±0.38 rad (the blade's own rule). The crown stands a fifth over H.
+  - `gvRosetteB(rg,H,branched)`: the rosettes' tree. A pale stem with a scar ring at every step, a rosette of 18–25 leaves (`gvLeaf`: widest at 0.4,
+    pointed) at each tip, orange fruit under it; branched, it forks after a flowering, a spike of purple cones left at half the forks.
+  - `gvClimbJB(rg,T,top)`: the jointed line's root-climber: two strands spiralling up the trunk `T` (the second from 0.7 m), a node every 0.38 m with
+    a ring of clasping roots and a half-whorl of four plates, to `top` of the trunk (0.5 here), three strings hanging from the top.
+  - `gvClimbRB(rg,T,top)`: the rosette climber: a steeper spiral (a turn each 2.5–4 m), clasping roots every third step, a rosette of 13 leaves every
+    other, orange cobs on 35% of them, four branches fanning at the top.
+  - `gvCoat(P,T,B,k,rg)`: the mats: flattened cushions in three olive-to-bronze shades on the trunk's rain side (the trade wind's: `WIND_A`), 28–56 a
+    segment at k 1, on 64–100% of the segments as k goes 0.4 to 1; cushions along every limb's upper face; pale beards (2–5 strips, 0.4–2.4 m) hanging from 70% of the
+    limbs at k 1; a nest on a thick limb now and then (`gvNest`: upright narrow fans round a litter mound).
+  - `gvFixerB(rg,H,crown)`: the fixers' emergent: a pale trunk (eight sides) on 4–5 buttress fins to 0.58 H, then leaders forking twice in threes,
+    clusters of 18–25 edge-on sickles at each tip and partway along the first forks, pods. `crown` 0 the parasol (four leaders rising 0.55–0.75 rad,
+    the forks spreading level, three clusters a tip), 1 the billowed (five leaders rising 0.8–1.05, the forks lifted, four clusters stacked higher).
+- **Tests.** test/grove.js (in --test, 3 s): each of the seven builders within 40% of its count and as tall as asked (the trunked fan's crown to 1.25
+  of H); a segment read back from its vertices is the one made (to 5 cm and 1%); a pagoda rebuilt at a matrix stands there, its trunk 8 points to
+  23.4 m with 36 limbs; the root-climber 99% and the rosette climber 76% within 0.8 m of the bark, to half the tree; the coat on the bole faces the
+  rain (its mean bearing on the windward 0.88).
+- **Seen** (scratchpad shots, not committed). Under the real roof at `tp(-500,0)` from the eye and from above, and the same builders on the dry lee's
+  open ground beside the scale figure (the 8 Dec mockups' place, (37120, −20480)), 11 h, little cloud. The trunked fans: dark stems, level fans, the
+  dead skirt; forked once and twice, a Y and a candelabra of fans. The rosette trees: the pole with its one rosette and the branched one with fruit and
+  spikes, a head over the figure. The emergents from 44 m: the parasol flat and wide, the billowed rounder, both pale and fine-leaved against the
+  pagodas' dark tiers; from above in the wood, feathery crowns standing out of the roof. On the hosts: the coat as moss cushions up the windward side
+  and beards off the limbs, the root-climber as a ladder of small plates, the rosette climber as tufts spiralling up. On open ground the host pagodas
+  look bare from below: rebuilt by hand and drawn with MATBIG, which draws one face, their one-faced plates show only from above (the wood's own
+  material, MATWD, draws both). The pale bark reads teal in shade, as the
+  world's own candelabras do there.
+
+**Cost.** Nothing until it is called (a dev tool: no bench reads it; test/gpu.json unchanged). Planted at the bench's wet forest: 713k triangles in 16
+meshes; a frame there from the eye 56 → 70 draws and 2.54M → 3.24M triangles (×1.28), from 75 m up 51 → 65 and 2.36M → 3.03M (×1.29), no new program
+(MATBIG's). Each (browser counts): the trunked fan 1.3k, forked once 2.1k, twice 4.4k; the rosette tree young 0.6k, old 2.2k; the root-climber 3.7k,
+the rosette climber 4.1k; the coat 4.1k at 0.5 and 14.7k at 1 — the pagoda it lies on is 0.7k; the emergent 40k (parasol) and 66k (billowed). The
+heaviest are the emergent's sickles and the coat's cushions; in the world they would want, in that order: the sickle clusters as a few plates each
+(a tenth), the coat as the bark's own colour on its rain side with cushions only within 30 m, and the climbers in the pagoda's pool as a variant. The
+time to plant: not measured in the browser (the bench page's clock is held); in Node the billowed emergent builds in 70 ms. **Not measured:** the
+person's GPU.
+
+**Unseen, ask in this order** (LAND.md Open 10).
+1. The emergent's crown (`strata()` at `tp(-500,0)`, its reply's `tp()`s): the parasol, the billowed, both, or no second tree over the roof?
+2. The climbers: the root-climber, the rosette climber, or both?
+3. The trunked fan: one stem, forked, or both (forking rare)?
+4. The rosette tree as one plant's life, young pole and old branched — or two kinds?
+5. The coat: how thick, the colour, the beards?
+6. The nests on the limbs: keep?

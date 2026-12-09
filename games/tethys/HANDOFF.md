@@ -4,6 +4,16 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.301 (9 Dec 2026): the wet forest's strata, a trial — `strata()` in the console** (LAND.md "The wet forest's strata — the trial (v11.301)",
+Open 10; src/grove.js `gvTreeFanB`, `gvRosetteB`, `gvFixerB`, `gvClimbJB`, `gvClimbRB`, `gvCoat`, `gvNest`, `gvTreeOf`, `gvSegOf`, `STRATA`). Build order 3,
+by decided 8's order (the lineage, mockups, then built): every candidate for the strata under the wet forest's roof planted among the real pagodas,
+nothing in the world changed. A trunked fan (the fan brake's blade raised on a root-mantle stem; one stem, forked once or twice), a rosette tree (a pole
+when young, branched after flowering), a pale emergent of the fixers (buttresses, edge-on sickles; a parasol crown and a billowed one, 1.45–1.6 of the
+roof), and on the real pagodas — each rebuilt from its variant's seed — the coat (mats on the rain side, beards, nests) and two climbers (the jointed
+root-climber, the rosette climber). At `tp(-500,0)`: 713k triangles, a frame's ×1.28 (2.54M → 3.24M) while it stands, 14 draws more; nothing until
+called. **Ask, in this order** (Open 10): the emergent's crown, parasol or billowed or both; which climbers; one stem or forked; the rosette tree as one
+plant's life; the coat's thickness and colour; the nests. Then they go into the world by their physics.
+
 **v11.300 (9 Dec 2026): the wood's rendering pass — the near plants culled at their own reach, the far trees' tiers as lenses** (LAND.md Open 9;
 chunks.js `POOL_TILE` `kf`, `fine`, a pool's `tk`, `ch.tvf`; scene.js `MOSS_CUT`, `MATGM`; far.js `farLens`, `WOOD_LENS`; test/pool.js). Report #286's
 densest wood (`tp(46393,-14051)`, 10 m over a cloud forest) measured by what is drawn: 7.35M triangles, much of it plants sent past their cut — a pool
@@ -50,19 +60,6 @@ frond, and answers with a `tp()` to each; `grove()` again clears it. H puts a 1.
 world changes; the wood's rebuild (v11.298) follows what is chosen in the grove. Cost: none until called; planted, ~0.5 M triangles in 13 draws and half
 a second to build. **Ask:** which candelabra; the stand from above and inside; the colonnades' roots; which frond replaces the brake, and where; H's
 figure.
-
-**v11.296 (8 Dec 2026): the ground cover over the whole island, by zone** (LAND.md "Decided (8 Dec 2026)" and "The ground cover"; chunks.js
-`TC_L`, `ch.lz`, `TURF_C`, `placeFloraType`; grow.js `landEnv`, `landW`, `zoneTint`, `lcJit`; flora.js `LANDC`, `brakeB`, `frond`, `cushionB`, the
-tussock's and the scrub's `land`; scene.js `MATGT`; test/age.js 7). The person's plant order: the ground cover, then the tree (v11.298 after v11.297's grove, "sooner rather than
-later", a believable crown with room for big variants), then the understory; colour by the flyers' eyes in Earth's range; performance not first but
-measured. terrainColor keeps the land's state a vertex (development, rain, cover, cloud band, over the inversion, bog) and a land plant is placed by
-envelopes over it. The tussock and the scrub over the whole island (to v11.295 under 60 m, a holdover), the brake (new: fern rosettes and thickets on
-the wet's open ground) and the cushion (new: moss domes on wet young flows, the cloud forest's floor, bogs, over the inversion); each coloured by its
-zone, the jointed line no longer neon; the turf's paint darker in the cloud band and grey over the inversion. The small ones drawn to 160 m.
-Cost: what a frame draws where the cover is new — triangles ×2.59 at a young wet flow, ×2.25 in the dry lee, ×1.24 in the wood (the software
-proxy ×1.27 at the flow: the brake and the cushion) — and a wood cell ×1.17 (+1.6 ms); the load, the world, the creatures and the other places within
-noise. To buy back: the brake's pinnae, the cushion's tries, the 160 m cut, a light copy on the high tier. **Ask:** the brake rosettes on a young wet flow (`tp(-13031,5652,3)`, look east); the dry lee's tussock
-(`tp(38191,-20329,3)`); the cloud forest's moss (`tp(-8776,-18815,3)`); the grey moss over the inversion (`tp(-22605,-22007,3)`); the 160 m edge.
 
 ## Open
 
