@@ -15191,3 +15191,52 @@ ribbon as low forked tufts among the tussock, small at eye height. The trees at 
 3. The split ribbon on the spray belt (`tp(-54428,4369,2)`, `tp(2371,-16430,2)`): ankle-high and subtle — too subtle?
 4. The trees' colour (`tp(-826,610,2)`, `tp(-500,0,2)`): does the wood now sit with the ferns?
 5. The frame in a wet wood on the person's machine (F9 after a minute at `tp(-500,0)`).
+
+## v11.300 — the wood's rendering pass: the near plants culled at their own reach, the far trees' tiers as lenses (9 Dec 2026)
+
+The second of the order the person agreed on 9 Dec 2026 (*"That order sounds perfect"*): the wood's rendering pass — the far trees' see-through discs
+(LAND.md Open 9) and what the densest woods cost (report #286, v11.298: 7.5M triangles and 11.7 ms of GPU at `tp(46393,-14051)`, 10 m over a cloud
+forest). Measured first by what is drawn — a frame's triangles by pool and material at #286's worst frame — then cut where it was sent and not seen.
+
+- **The near plants culled at their own reach** (chunks.js `POOL_TILE` `kf` 6, `fine` 250; a pool's `tk`; `tileView` keeps `ch.tvf` beside `ch.tv`;
+  `tileSeen`, `tileFar`, `poolTiles` read the pool's own): a pool whose own mesh is cut within 250 m — the ground cover, the herbs, the seagrass, the
+  near trees — is tiled 6 × 6 a cell (36 m) instead of 3 × 3 (72 m). A tile is sent whole when its nearest instance is within the cut, so a cut at d drew
+  out to d + 50 m; at 36 m it is d + 25. The rest stay at 3: at 6 the atoll's kelp sent 7% less for 2.8× the blocks and 0.14 ms more a frame to cull.
+  At #286's worst frame 7.35M → 6.16M triangles, the whorl herb's 1.07M → 0.74M.
+- **The cushion drawn to 50 m** (scene.js `MOSS_CUT` [50, 15], `MATGM`: MATGT's program with its own cut): domes under 0.25 m tall, under 5 px past
+  50 m. At the worst frame it was 10,657 drawn to 160 m at 168 triangles each, 1.79M: now 0.69M.
+- **The far trees' tiers as lenses** (far.js `farLens`, `WOOD_LENS` up 0.14, dn 0.1, kd 0.72; LAND.md Open 9, the person 8 Dec 2026: *"distant trees
+  tend to have flat parts that you can see through"*): each tier of a far copy a shallow double cone of its radius — 0.14 of it up over the tier, 0.1
+  down under it, the underside in shade — where it was a flat disc, a line from a low eye. A far stand was its trunks with the sky between the edge-on
+  discs; now its tiers' mass. The pool's copies heptagons (the pagoda's 26 → 62 triangles, the candelabra's 21 → 48, the colonnade's 57 → 84), the
+  regions' pentagons (13 → 23). +0.34M triangles at the worst frame.
+- **The swap kept at 220 m** (scene.js `WOOD_LOD.d`). 160 m was tried: 10–15% fewer triangles at the wood's places (the worst frame from its floor
+  5.38M → 4.84M, 50 m over the wet forest 2.33M → 1.98M), and from 50 m up the copies' band comes visibly nearer. The person's call; the pair is in the
+  pull request.
+- **Tests.** test/pool.js: every pool's tiles its own `tk`, 3 or 6 by its cut; every instance in its tile and its sphere; none within its reach hidden
+  by its tile from four places.
+
+**Seen** (scratchpad shots, not committed; 11 h, clear). 50 m over the wet forest (`tp(-500,0)`), looking across: to v11.299 the far stands were bare
+poles with discs edge-on between them and the sky; now the band past 220 m reads as layered canopy, and the near trees run into it. 25 m over the wet forest
+and 10 m over the cloud forest the near trees are as they were (the swap is past the trees in view). TODO the cushion's edge.
+
+**Cost** (test/perf.js against #287's head, 8c15933 — v11.299 with its fix — so the table is this version's alone; test/gpu.json updated).
+- **What a frame asks of the GPU** (test/gpu.js, exact): **at report #286's worst frame (`AT=46393,650.7,-14051,2.82`) the triangles ×0.79 (7.35M →
+  5.78M)**, the instances ×0.85, the draws the same (75). At the wet forest 10 m up (`AT=-500,233.9,0,0`) ×0.95 (3.14M → 2.99M). At the seven bench
+  places within 1% but the wood's ×0.97 (2.29M → 2.22M); the draws the same; 8 draws fewer at the boot.
+- **The software-GPU proxy** (test/fill.js): at the worst frame ×0.95 (2,774 → 2,623 ms), the cushion ×0.30, the near trees ×0.91, the far copies
+  ×1.40 of a small share; its CPU side ×0.93. At the bench places two runs: the forest ×1.06 and ×1.05, the shore ×1.07 and ×1.07, the canopy ×1.03 and
+  ×1.16 — the canopy's picture the same pixel for pixel and its triangles ×1.01, so the proxy's noise; the shore's picture differs in 1,625 pixels (its
+  far trees' lenses).
+- **The CPU side of drawing** (renderFrame): two runs, the forest ×1.12 then ×0.86, the canopy ×1.11 then ×1.07, the shore ×0.62 then ×1.09 — noise
+  either way. The culling: 0.05 → 0.09 ms a frame at the worst place (the fine tiles' blocks, 3,256 there).
+- **The same to the bit:** the simulation (test/frames.js: the creatures' frame ×1.11 then ×0.94, code this version does not touch), every body
+  (test/bench_creatures.js), the cells' builds within ±3%, every kind's build. Buffers at the load the same (38.0 MB).
+- **Not measured:** the person's GPU. The worst frame's 5.8M triangles is still the reports' heaviest; the near trees are 2.4M of it (4,100 pagodas
+  within 220 m at 460–916 triangles each), the next thing to cut if a report says so (a middle copy, or the swap nearer: above).
+
+**Unseen, ask in this order.**
+1. A far stand from a low eye (`tp(-500,0,50)`, look across the wood): the wood's mass now, or stacked plates?
+2. The swap: 220 m kept, 160 m 10–15% cheaper with the copies' band nearer (the pair in the pull request). Which?
+3. The cloud forest's floor (`tp(-8776,-18815,2)`): does the cushion's end at 50 m show?
+4. The frame in the densest wood on the person's machine (F9 after a minute at `tp(46393,-14051,10)`), against #286's 11.7 ms.
