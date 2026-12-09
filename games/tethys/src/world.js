@@ -1097,9 +1097,9 @@ const AGE_D={slip:[6.5,3.5],slipS:[0.05,1],rain:[-1.3,1],rainR:[0.15,0.9],turf:[
 // (old); a bog's bronze mats (bog, bogK). Calibrated on Hawai'i's flows: under 4 m of rain ~10 yr mostly black, ~50 crusts and ferns, ~150 an open
 // forest, ~400 a closed one; at 0.5 m ~750 yr still barren.
 const AGE_C={lava:[0.085,0.085,0.095],fresh:[2.8,1.6],soil:[3,1.8],patina:[0.32,0.27,0.22],lichen:[0.50,0.51,0.47],moss:[0.27,0.30,0.16],crust:[1.4,2.2,2.8,3.6],crustR:[0.3,0.55,0.85],crustK:0.65,clay:[0.44,0.23,0.14],old:[6,7],bog:[0.37,0.31,0.16],bogK:0.85};
-const _wd={site:0,r:0,dev:0,bog:0,cl:0,hi:0,c:new Float64Array(3)}; // woodAt's by-products: the site's share without the rain (the open ground's turf, chunks.js terrainColor), the rain index, the development and the bog (v11.294, AGE_D), the cloud band's share and the share over the inversion (v11.296: WOOD_Z's bands, for every land point the ground cover reads, chunks.js landW), the crown's colour (v11.293, WOOD_Z: the trees')
+const _wd={site:0,r:0,dev:0,bog:0,cl:0,hi:0,dry:0,cov:0,c:new Float64Array(3)}; // woodAt's by-products: the site's share without the rain (the open ground's turf, chunks.js terrainColor), the rain index, the development and the bog (v11.294, AGE_D), the cloud band's share and the share over the inversion; the dryness the crown's colour reads and the cover (v11.298: woodForm reads both; dry only where o is asked and there is cover) (v11.296: WOOD_Z's bands, for every land point the ground cover reads, chunks.js landW), the crown's colour (v11.293, WOOD_Z: the trees')
 function woodAt(x,z,h,sl,f,o,k){
-  let c=0,r=0,g=0.5,n=0.5,ww=0,dv=f[FI.age];_wd.site=0;_wd.r=0;_wd.dev=dv;_wd.bog=0;_wd.cl=0;_wd.hi=0;
+  let c=0,r=0,g=0.5,n=0.5,ww=0,dv=f[FI.age];_wd.site=0;_wd.r=0;_wd.dev=dv;_wd.bog=0;_wd.cl=0;_wd.hi=0;_wd.dry=0;
   if(h>WOOD.spray[0]){ww=smooth(0.2,0.8,clamp((f[FI.expo]-0.25)/0.75,0,1)); // the windward face: sample()'s expo on land is 0.25 + 0.75 × the record's aspect to the wind
     const inv=CLOUD_H+CLOUD_T,D=AGE_D,Z=WOOD_Z;_wd.cl=ww*smooth(CLOUD_H-Z.cloud[0],CLOUD_H+Z.cloud[0],h)*(1-smooth(inv-Z.cloud[1],inv+Z.cloud[2],h));_wd.hi=smooth(inv+Z.hair[0],inv+Z.hair[1],h); // v11.296: the zones' bands wherever there is land, not only under a crown
     r=WOOD.base+WOOD.oro*ww*smooth(0,WOOD.lift,h)*(1-smooth(inv,inv+650,h))+WOOD.lee*(1-ww)*smooth(150,700,h)*(1-smooth(inv-350,inv+250,h))-WOOD.inv*smooth(inv+50,inv+750,h)+0.16*(fbm(x*0.0016+11,z*0.0016+37,2)-0.5)*(1-0.6*ww); // the stands at a kilometre's scale (to v11.292 "the lee's burns": LAND.md)
@@ -1110,12 +1110,48 @@ function woodAt(x,z,h,sl,f,o,k){
       g=fbm(x*0.013+5,z*0.013+71,2);c*=smooth(WOOD.r[0],WOOD.r[1],r+0.22*(g-0.5))*smooth(D.wood[0],D.wood[1],dv)*(1-D.bogK*bg);}} // the gaps at ~70 m: a closed canopy where it is wet, a mosaic where it is not; v11.294 the development's cover, and a bog's open ground
   if(o){if(c>0){n=fbm(x*0.07+3,z*0.07+9,2); // the crowns, ~14 m
       o[k]=c;const A=AGE_D;o[k+1]=WOOD.H*(0.45+0.55*smooth(0.45,0.85,r))*(1-0.45*smooth(1100,1900,h))*lerp(A.hLo,1,smooth(A.hUp[0],A.hUp[1],dv))*(1-A.oldK*smooth(A.old[0],A.old[1],dv))*c*(1+WOOD.rough*2*(n-0.5));o[k+2]=0.82+0.36*n; // shorter where it is dry and where the cloud forest is stunted; v11.294 on young ground and on old leached ground (AGE_D)
-      const L=WOOD_C.leaf,Z=WOOD_Z,inv=CLOUD_H+CLOUD_T,D=clamp(1-smooth(0.5,0.85,r)+0.5*(g-0.5),0,1),K=_wd.cl,P=Math.max(_wd.hi,Z.hairYK*smooth(Z.hairY[0],Z.hairY[1],dv))*Z.hairK; // the zones' shares (v11.293): dry, cloud, hairs
+      const L=WOOD_C.leaf,Z=WOOD_Z,inv=CLOUD_H+CLOUD_T,D=clamp(1-smooth(0.5,0.85,r)+0.5*(g-0.5),0,1),K=_wd.cl,P=Math.max(_wd.hi,Z.hairYK*smooth(Z.hairY[0],Z.hairY[1],dv))*Z.hairK;_wd.dry=D; // the zones' shares (v11.293): dry, cloud, hairs
       let cr=lerp(L[0],Z.dryL[0],D),cg=lerp(L[1],Z.dryL[1],D),cb=lerp(L[2],Z.dryL[2],D);cr=lerp(cr,cr*Z.leafK*(1-Z.mossK)+Z.moss[0]*Z.mossK,K);cg=lerp(cg,cg*Z.leafK*(1-Z.mossK)+Z.moss[1]*Z.mossK,K);cb=lerp(cb,cb*Z.leafK*(1-Z.mossK)+Z.moss[2]*Z.mossK,K);
       const y=(0.2126*cr+0.7152*cg+0.0722*cb)*Z.hairL;cr=lerp(cr,y,P);cg=lerp(cg,y,P);cb=lerp(cb,y,P);_wd.c[0]=cr;_wd.c[1]=cg;_wd.c[2]=cb;
       o[k+3]=Math.round(clamp(cr*Z.can[0],0,1)*255)*65536+Math.round(clamp(cg*Z.can[1],0,1)*255)*256+Math.round(clamp(cb*Z.can[2],0,1)*255);} // the canopy's colour as three bytes in one float (exact to 2^24; scene.js WOOD_DEC)
     else{o[k]=0;o[k+1]=0;o[k+2]=1;o[k+3]=0;}}
-  return c;}
+  _wd.cov=c;return c;}
+// ---------- the wood's forms (v11.298, LAND.md "The forms' places") ----------
+// A tree's form is where its shape wins, read off woodAt's last call at the tree (its dryness, its cover, its share over the inversion) and the relief there
+// (FI.rel: over 0.5 a ridge, under it a gully), drawn by two of its own hash's draws (u, w: chunks.js woodPick, the same near and far). The pagoda (form 0)
+// where it is wet, fewer on ridges (ridgeK), none over the inversion; the candelabra (1) where it is dry, on ridges (the wind) and over the inversion (hiK).
+// Within the pagoda: an emergent (k 2) in a gully (emer: its chance on the open slope and its rise into a gully, gul), a young tree (k 0) in a gap (gap: its
+// chance and its rise as the cover opens, and in the cloud band, cloud: short there, LAND.md's table, and no emergent); within the candelabra a score of the dryness, the openness, the inversion and a ridge (candK) with a jitter
+// (candJ): under cand[0] the tall upright one (k 0, where the lee meets the wet), under cand[1] the thick one (k 1), else the short wide one (k 2). The
+// colonnade (2) is not a try's: woodSites.
+const WOOD_FORM={ridge:[0.55,0.75],ridgeK:0.7,hiK:1.2,gul:[0.5,0.35],emer:[0.12,0.25],gap:[0.2,0.25],cloud:0.6,cand:[0.75,1.3],candK:[0.5,0.8],candJ:0.35};
+function woodForm(rel,u,w,T){const F=WOOD_FORM,dry=_wd.dry,hi=_wd.hi,cov=_wd.cov,rd=smooth(F.ridge[0],F.ridge[1],rel),P=(1-dry)*(1-hi)*(1-F.ridgeK*rd),C=dry+F.hiK*hi+F.ridgeK*rd;
+  if(u*(P+C)<P){const e=F.emer[0]+F.emer[1]*smooth(F.gul[0],F.gul[1],rel)*(1-_wd.cl),y=F.gap[0]+F.gap[1]*(1-cov)+F.cloud*_wd.cl;T.form=0;T.v=w<e?2:w<e+y?0:1;}
+  else{const s=dry+F.candK[0]*(1-cov)+hi+F.candK[1]*rd+(w-0.5)*2*F.candJ;T.form=1;T.v=s<F.cand[0]?0:s<F.cand[1]?1:2;}}
+// The colonnades' sites (v11.298): a tree that stands on its own roots and spreads for centuries, one candidate a square of g (m) at its hash's point,
+// p of them tried. Live where its shape wins: warm (h, m, and woodAt's cloud band under cl: under the band, which starts near 500 m — the lowland under
+// 100 m is all but unwooded and dry in this world, so "lowland" is the wet forest's foot to the band), wet (woodAt's dryness under dry), wooded (its cover over cov), on ground centuries old (the
+// development over dv, log₁₀ years), and level under its crown — at eight points round it at 0.7 of its reach none more than WOOD_J.sink under its
+// centre (where its roots end) nor up (m) over it. Its reach grows with the ground's age (R, m, over age; with its hash's ±15%, 170 m across at the
+// most), its variant with the reach (k: under k[0] young, under k[1] grown, else old; flora.js COL_K), scaled to it across (sc) and by sc^yk up (sy): it
+// spreads for centuries and grows little taller (Earth's great banyans are 150–250 m across and 25 m tall), the person's "capable of getting quite huge". No other tree stands within clear of its reach
+// (chunks.js placeFloraType, far.js woodImpGen: woodClear). A square is asked once (SITES, the world's: never stale); asking one calls woodAt.
+const WOOD_SITE={g:180,p:0.55,h:[4,560],cl:0.25,dry:0.35,cov:0.4,dv:2.3,up:5,R:[16,75],age:[3.4,6.0],k:[24,40],yk:0.35,clear:1.0};
+const SITE_F=new Float32Array(NF),SITE_W=new Float32Array(4),SITES=new Map();
+function woodSite(gi,gj){const key=gi*1048576+gj;let S=SITES.get(key);if(S!==undefined)return S;
+  const W=WOOD_SITE,G=W.g,x=(gi+0.15+0.7*shHash(gi,gj,78))*G,z=(gj+0.15+0.7*shHash(gi,gj,79))*G;S=null;
+  if(shHash(gi,gj,77)<W.p){const s=sample(x,z,SITE_F),h=s.h;
+    if(h>W.h[0]&&h<W.h[1]){const E=4,sl=Math.hypot((sampleH(x+E,z)-sampleH(x-E,z))/(2*E),(sampleH(x,z+E)-sampleH(x,z-E))/(2*E)),cv=woodAt(x,z,h,sl,SITE_F,SITE_W,0);
+      if(cv>W.cov&&_wd.dry<W.dry&&_wd.dev>W.dv&&_wd.cl<W.cl){const R=lerp(W.R[0],W.R[1],smooth(W.age[0],W.age[1],_wd.dev))*(0.85+0.3*shHash(gi,gj,80)),c=[_wd.c[0],_wd.c[1],_wd.c[2]];let ok=true;
+        for(let q=0;q<8&&ok;q++){const a=q/8*TAU,g=sampleH(x+Math.cos(a)*R*0.7,z+Math.sin(a)*R*0.7);if(g<h-WOOD_J.sink||g>h+W.up)ok=false;}
+        if(ok){const k=R<W.k[0]?0:R<W.k[1]?1:2,j=[0.85+0.25*shHash(gi,gj,82),0.85+0.25*shHash(gi,gj,83),0.85+0.25*shHash(gi,gj,84)];
+          const sc=R/COL_K[k].R;S={x:x,z:z,h:h,R:R,k:k,sc:sc,sy:Math.pow(sc,W.yk),yaw:shHash(gi,gj,81)*TAU,c:c,j:j,q:tintBy(h,SITE_F,false)};}}}}
+  SITES.set(key,S);return S;}
+// the live sites whose reach (and clear) meets the box x0..x1, z0..z1, into out
+function woodSitesIn(x0,z0,x1,z1,out){const W=WOOD_SITE,G=W.g,m=W.R[1]*1.15*W.clear;
+  for(let gi=Math.floor((x0-m)/G);gi<=Math.floor((x1+m)/G);gi++)for(let gj=Math.floor((z0-m)/G);gj<=Math.floor((z1+m)/G);gj++){const S=woodSite(gi,gj);if(!S)continue;const r=S.R*W.clear;if(S.x+r>x0&&S.x-r<x1&&S.z+r>z0&&S.z-r<z1)out.push(S);}
+  return out;}
+function woodClear(L,x,z){for(const S of L){const dx=x-S.x,dz=z-S.z,r=S.R*WOOD_SITE.clear;if(dx*dx+dz*dz<r*r)return false;}return true;}
 // ---------- landmarks ----------
 // None since v11.280 (TETHYS.md: nothing placed by hand). To v11.279 the chimney stood on ours' fissure (VENT) and findSpot searched the terrain
 // for the rest (seed 4242; nothing searched since the bones, v11.100). A landmark comes back as a generator's output wherever its causes hold.

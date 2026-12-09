@@ -203,7 +203,7 @@ function poolSnap(px,pz){if(!ORIGIN.on||(Math.abs(px-ORIGIN.x)<ORIGIN.snap&&Math
 function originOf(x0,z0){return ORIGIN.on?[x0,z0]:[0,0];}
 function instLocal(im,list,ox,oz,get){const a=im.instanceMatrix.array;for(let i=0;i<list.length;i++){const e=get(list[i]).elements;a[i*16+12]=e[12]-ox;a[i*16+14]=e[14]-oz;}}
 const POOL_SPHERE=new THREE.Sphere(new THREE.Vector3(0,0,0),2*Math.max(-WX0,WX1,-WZ0,WZ1)+2000);
-function poolFor(f,geo,mat,vars,cur,key){const K=key||f;let P=POOLS.get(K);if(P)return P;P={f:f,src:geo,mat:mat,vars:!!vars,cur:cur,cap:0,n:0,nVis:0,nDraw:0,calm:0,blocks:[],geo:null,im:null,R0:poolReach(f,geo),nFar:0,nNear:0,plod:null};poolAlloc(P,Math.max(64,Math.round((f.per||60)*Q.flora*12)));POOLS.set(K,P);return P;} // key (v11.242): a split species' light pool's (f.split.key); nFar, nNear, plod (v11.241): the seen instances its light copy draws, the end of its last near block, the copy's mesh
+function poolFor(f,geo,mat,vars,cur,key){const K=key||f;let P=POOLS.get(K);if(P)return P;P={f:f,src:geo,mat:mat,vars:!!vars,cur:cur,cap:0,n:0,nVis:0,nDraw:0,calm:0,blocks:[],geo:null,im:null,R0:poolReach(f,geo),nFar:0,nNear:0,lod:null,plod:null};poolAlloc(P,Math.max(64,Math.round((f.per||60)*Q.flora*12)));POOLS.set(K,P);return P;} // key (v11.242): a split species' light pool's (f.split.key); nFar, nNear, plod (v11.241): the seen instances its light copy draws, the end of its last near block, the copy's mesh
 function poolAlloc(P,cap){ // the pool's mesh at capacity cap, what is written carried over; the old geometry disposed
   const old=P.im,g=P.src.clone();
   if(P.vars)g.setAttribute('aVar',new THREE.InstancedBufferAttribute(new Float32Array(cap),1));
@@ -222,7 +222,7 @@ function poolAlloc(P,cap){ // the pool's mesh at capacity cap, what is written c
 function poolLod(P){const sp=P.f.card?FAR_IMP.find(s=>s.f===P.f&&s.lod):null;if(!sp)return; // (at play: far.js, after this file, has loaded)
   if(P.lod){poolGroup.remove(P.lod);P.lod.geometry.dispose();} // its own position, normal, colour; the shared ones went with the pool's old mesh
   const G=sp.lodGeo||sp.geo,g=G.clone();g.setAttribute('aHide',P.geo.attributes.aHide);if(P.vars)g.setAttribute('aVar',P.geo.attributes.aVar); // lodGeo (v11.290): the wood's pool draws its fuller copy, its regions the lighter
-  const m=new THREE.InstancedMesh(g,sp.lod,P.cap);cutFit(sp.lod,G);P.R0=Math.max(P.R0,poolReach(null,G)); /* a tile's sphere covers the copy too (v11.212) */m.instanceMatrix=P.im.instanceMatrix;m.instanceColor=P.im.instanceColor;m.frustumCulled=false;m.count=P.im.count;m.onBeforeRender=function(){this.count=P.im.count;};P.lod=m;poolGroup.add(m);}
+  const m=new THREE.InstancedMesh(g,sp.lod,P.cap);cutFit(sp.lod,G);P.R0=Math.max(P.R0,poolReach(null,G)); /* a tile's sphere covers the copy too (v11.212) */m.instanceMatrix=P.im.instanceMatrix;m.instanceColor=P.im.instanceColor;m.frustumCulled=false;m.count=P.nDraw;m.onBeforeRender=function(){this.count=P.nDraw;};P.lod=m;poolGroup.add(m);} // v11.298: the copy draws every seen block, the tree only to the last near one (poolCount; tileFar by the tree's own cut)
 // The light copy (v11.241, grow.js PLOD): a species with one (f.gpL, pulled) on the tier that asks (Q.lod) draws it on the pool's own buffers for the blocks
 // poolCull marks far — the whole plant (P.im) draws only to the end of the last near block (P.nNear), the copy to the end of the last seen (P.nDraw), each
 // leaving the others' instances at the top of its vertex shader by aHide (scene.js HIDE_NEAR, HIDE_FAR). Not for a species with a far copy of its own.
@@ -231,8 +231,10 @@ function poolPlod(P){const f=P.f;if(!(Q.lod>0)||!f||!f.gpL||P.lod)return;
   const g=f.gpL.clone();for(const k of ['aHide','aVar','aCur','aTide'])if(P.geo.attributes[k])g.setAttribute(k,P.geo.attributes[k]);
   const m=new THREE.InstancedMesh(g,f.mpL,P.cap);cutFit(f.mpL,f.geo);m.instanceMatrix=P.im.instanceMatrix;m.instanceColor=P.im.instanceColor;m.frustumCulled=false;
   m.count=P.nDraw;m.onBeforeRender=function(){this.count=P.nDraw;};P.plod=m;poolGroup.add(m);}
-function poolCount(P){return P.plod?P.nNear:P.nDraw;} // what the whole plant's mesh draws
-function tileFar(b,was){const v=b.ch.tv;if(v===null)return false;const d=v[b.t*7+6]-b.re;return was?d>Q.lod-PLOD_HYS:d>Q.lod+PLOD_HYS;} // its nearest instance past Q.lod (a few metres' hysteresis)
+function poolCount(P){return P.plod||P.lod?P.nNear:P.nDraw;} // what the whole plant's mesh draws (v11.298: with a far copy too)
+function tileFar(b,was,P){const v=b.ch.tv;if(v===null)return false;const d=v[b.t*7+6]-b.re;if(P.lod){const c=cutFarOf(P.mat);return d>(was?c:c+PLOD_HYS);}return was?d>Q.lod-PLOD_HYS:d>Q.lod+PLOD_HYS;} // its nearest instance past Q.lod (a few metres' hysteresis); v11.298, a pool with a far copy (poolLod): past the tree's own cut, the hysteresis only beyond it (the copy is cut inside it, so a far tile never comes nearer than the cut)
+// v11.298: to v11.297 a pool with a far copy drew the whole tree on every seen tile to the copy's end (FLORA_FAR), the shader cutting it at WOOD_LOD.d —
+// 66 triangles a platewood; the forms' 900–1,300 made it 2.6M triangles at the wood
 const PLOD_HYS=4; // m
 function poolUp(a,s,c,sz){if(!a.updateRange){const R=a.updateRanges;if(R.length){const q=R[0],lo=Math.min(q.start,s*sz),hi=Math.max(q.start+q.count,(s+c)*sz);q.start=lo;q.count=hi-lo;}else a.addUpdateRange(s*sz,c*sz);a.needsUpdate=true;return;} /* v11.215 (three.js-ready): a later three keeps a list of ranges, updateRanges (r159+); r128 one, updateRange */const r=a.updateRange;if(r.count>0){const lo=Math.min(r.offset,s*sz),hi=Math.max(r.offset+r.count,(s+c)*sz);r.offset=lo;r.count=hi-lo;}else{r.offset=s*sz;r.count=c*sz;}a.needsUpdate=true;} // one attribute's range [s,s+c) uploaded at the next draw, joined to a range still pending
 function poolTouch(P,s,c){ // every attribute's range [s,s+c)
@@ -327,8 +329,8 @@ function poolTiles(P,ch,s,n){ // the block [s, s+n) just written: put in tile or
     P.blocks.push({ch:ch,start:s0,count:c,vis:false,far:false,t:t,x:bx,y:by,z:bz,e:e,r:r,rr:off+r,re:off+e});}} // rr, re: its sphere's and its extent's reach about the tile's centre (tileView's point)
 function poolCull(dt){ // after cullChunks has set every cell's visible and near (and `frustum`): each block's flags to its cell's and its tile's sight — and, with a light copy (v11.241), near or far — the counts to the last seen and the last near block; the loosest pool packed
   let best=null,bl=0;tileView();
-  for(const P of POOLS.values()){const B=P.blocks,H=P.geo.attributes.aHide,L=P.plod!==null;let moved=false;
-    const reach=poolFar(P);for(let i=0;i<B.length;i++){const b=B[i],ch=b.ch,v=ch.group.visible&&ch.near&&(!POOL_TILE.on||tileSeen(b,reach)),fr=v&&L&&tileFar(b,b.far);if(v===b.vis&&fr===b.far)continue;
+  for(const P of POOLS.values()){const B=P.blocks,H=P.geo.attributes.aHide,L=P.plod!==null||P.lod!==null;let moved=false;
+    const reach=poolFar(P);for(let i=0;i<B.length;i++){const b=B[i],ch=b.ch,v=ch.group.visible&&ch.near&&(!POOL_TILE.on||tileSeen(b,reach)),fr=v&&L&&tileFar(b,b.far,P);if(v===b.vis&&fr===b.far)continue;
       if(b.vis&&b.far)P.nFar-=b.count;if(fr)P.nFar+=b.count;if(v!==b.vis)P.nVis+=v?b.count:-b.count;b.vis=v;b.far=fr;
       H.array.fill(v?(fr?1:0):AHIDE,b.start,b.start+b.count);poolUp(H,b.start,b.count,1);moved=true;}
     if(moved){P.calm=0;P.nDraw=poolEnd(P);P.nNear=L?poolEndNear(P):P.nDraw;}else P.calm+=dt||0;
@@ -363,8 +365,9 @@ const WOOD_P=new Float32Array(4),WOOD_F=new Float32Array(NF); // woodAt's output
 // try's own hash (woodPick), never the stream: so far.js impostorsGen walks the same stream and stands its copies where the near trees stand, as they
 // stand, tree for tree, and the swap at a cell's FLORA_FAR edge moves nothing. To v11.289 those came from the stream after the try, so a tree the near's
 // clearOf took out (rock, a trunk) moved every tree after it, and the far side cannot ask clearOf.
-const WOOD_T={s:1,yaw:0,v:0,c:[0,0,0],j:[0,0,0]};
-function woodPick(f,i,j,n,zc){const T=WOOD_T,a=i^hashStr(f.id),k=n*8,r=m=>shHash(a,j,k+m);T.s=f.s?f.s[0]+r(0)*(f.s[1]-f.s[0]):1;T.yaw=r(1)*TAU;T.v=f.vars?Math.min(f.vars.length-1,Math.floor(r(2)*f.vars.length)):0;
+const WOOD_T={s:1,yaw:0,v:0,form:0,c:[0,0,0],j:[0,0,0]};
+// v11.298: rel, the relief at the tree (FI.rel); the form and the variant are world.js woodForm's, by the place (woodAt's last call, at this try) and two of the hash's draws
+function woodPick(f,i,j,n,zc,rel){const T=WOOD_T,a=i^hashStr(f.id),k=n*8,r=m=>shHash(a,j,k+m);T.s=f.s?f.s[0]+r(0)*(f.s[1]-f.s[0]):1;T.yaw=r(1)*TAU;woodForm(rel===undefined?0.5:rel,r(7),r(2),T);
   const t=f.tints[Math.min(f.tints.length-1,Math.floor(r(3)*f.tints.length))];const L=WOOD_C.leaf;T.c[0]=t[0]*zc[0]/L[0];T.c[1]=t[1]*zc[1]/L[1];T.c[2]=t[2]*zc[2]/L[2]; // v11.293: the pick scaled to the zone's crown (zc: woodAt's _wd.c at this try, world.js WOOD_Z), so a tree is the roof's colour where it stands
  T.j[0]=0.85+r(4)*0.25;T.j[1]=0.85+r(5)*0.25;T.j[2]=0.85+r(6)*0.25;
   const mx=Math.max(zc[0],zc[1],zc[2]),sk=Math.min(1,(mx-Math.min(zc[0],zc[1],zc[2]))/mx/WOOD_JS),jm=(T.j[0]+T.j[1]+T.j[2])/3;if(sk<1){T.j[0]=jm+(T.j[0]-jm)*sk;T.j[1]=jm+(T.j[1]-jm)*sk;T.j[2]=jm+(T.j[2]-jm)*sk;}return T;} // v11.293: the jitter's hue in proportion to the crown's saturation — a tree differs from its neighbour in its pigments, so a greyed crown (hairs, WOOD_Z) varies in brightness, not toward lilac
@@ -378,6 +381,7 @@ function* placeFloraType(ch,rng,f){
   const cw=f.leePer?cellLee(ch):0;if(cw>0.03)maxN=Math.max(maxN,f.leePer);
   if(!maxN)return;
   const tries=Math.round(maxN*Q.flora),list=[],d=new THREE.Object3D(),maxSlope=f.maxSlope!==undefined?f.maxSlope:(f.big?9:0.9);
+  const WS=f===WOOD_FORMS[0]?woodSitesIn(ch.x0,ch.z0,ch.x0+CELL,ch.z0+CELL,[]):null,lists=WS?[list,[],[]]:null; // v11.298: the wood's stream — the colonnades' sites over the cell (asked before the tries: they call woodAt), a list a form
   const hAt=(x,z)=>hOut(ch,x,z); // settleOn's probes reach past the cell line (v11.31.3); ch.h alone clamps there
   for(let n=0;n<tries;n++){
     if(n%200===199)yield;
@@ -390,6 +394,7 @@ function* placeFloraType(ch,rng,f){
     if(f.stand&&p>0)p*=standK(f.stand,x,z); // v11.234: the tidewood's stands — whole coasts bare, the big islands' shores most often held
     if(f.succ&&p>0)p*=smooth(f.succ[0],f.succ[1],distAge(x,z,ch.f(x,z)[FI.expo],ch.h(x,z))); // v11.120: the age of the storm's clearing here (grow.js distAge)
     if(f.wood&&p>0){if(ch.h(x,z)<f.minH)p=0;else{const s=sample(x,z,WOOD_F);p*=woodAt(x,z,s.h,ch.slope(x,z),WOOD_F,WOOD_P,0);}} // v11.180: the wood's cover (world.js woodAt), its canopy's height in WOOD_P for the scale below. v11.295: its fields and height at the tree, as far.js's copy reads them (to v11.294 the nearest vertex's: a flow's margin between two vertices split a tree from its copy); none under minH (the test below), no sample taken
+    if(WS&&p>0&&WS.length&&!woodClear(WS,x,z))p=0; // v11.298: none within a colonnade's reach (world.js woodSites)
     if(f.land&&p>0)p*=ch.lz?landW(ch.lz,f.land,lzAt(ch,x,z)):0; // v11.296: the ground cover by its zone, the land's state at the nearest vertex (landW; v11.295 `turf`, the development alone): none where the cell has no land
     if(rng()>=p)continue;
     const h=ch.h(x,z);
@@ -398,7 +403,7 @@ function* placeFloraType(ch,rng,f){
     if(f.minH!==undefined&&h<f.minH)continue; // land plants keep off the wet sand
     if(f.band&&(h<f.band[0]||h>f.band[1]))continue; // a depth band on the ground (the cones' tide band, the straddlers at the rim)
     if(f.y!=='surface'&&f.y!=='mid'&&ch.slope(x,z)>maxSlope)continue; // nothing grows on a cliff face
-    const W=f.wood?woodPick(f,ch.i,ch.j,n,_wd.c):null; // v11.290: a tree's own hash, not the stream; v11.293 the zone's crown from the woodAt above (no yield between)
+    const W=f.wood?woodPick(f,ch.i,ch.j,n,_wd.c,WOOD_F[FI.rel]):null,F=W?WOOD_FORMS[W.form]:f; // v11.290: a tree's own hash, not the stream; v11.293 the zone's crown from the woodAt above (no yield between)
     let y=h,sc=W?W.s:f.s?f.s[0]+rng()*(f.s[1]-f.s[0]):1,sy=sc;
     if(f.wood){sc*=WOOD_P[1]/Math.max(WOOD_P[0],0.05)/WOOD.H;sy=sc;} // a tree as tall as the canopy here, crowns and all, so it meets the shell where it fades
     if(f.reach){if(h>-14)continue;sy=-h-0.6;sc=1;if(f.reach.length)sy*=f.reach[0]+rng()*(f.reach[1]-f.reach[0]);} // reach [lo, hi] (v11.116): that share of the water column, the forest's young (stipeling)
@@ -408,13 +413,14 @@ function* placeFloraType(ch,rng,f){
     else if(f.top&&!f.air&&!(f.minH>=0)&&f.top*sc>-1.4-h){const room=(-1.4-h)/f.top;if(room<sc*0.5)continue;sy=room;} // nothing stands into the air (bar the tidal forest, `air`, and a plant rooted above the tide line, minH>=0): shorten in y or skip
     const yaw=W?W.yaw:f.flow?flowYaw(x,z)+(rng()-0.5)*0.5:rng()*TAU; // flow-faced things turn across the current
     if(f.y==='surface'||f.y==='mid'||f.reach){d.position.set(x,y,z);d.rotation.set(f.tilt?(rng()-0.5)*0.3:0,yaw,f.tilt?(rng()-0.5)*0.3:0,'XYZ');}
-    else{if(!settleOn(d,f,x,z,h,sc,yaw,hAt,rng))continue;y=d.position.y;} // on the floor: the one ground rule (a place it can't lie draws nothing)
-    if(!rock&&f.y!=='surface'&&f.y!=='mid'&&!clearOf(ch,x,y,z,f,sc,sy))continue; // v11.22: nothing stands inside rock (or inside an earlier rigid plant) — the collision hash is asked first
+    else{if(!settleOn(d,F,x,z,h,sc,yaw,hAt,rng))continue;y=d.position.y;} // on the floor: the one ground rule (a place it can't lie draws nothing)
+    if(!rock&&f.y!=='surface'&&f.y!=='mid'&&!clearOf(ch,x,y,z,F,sc,sy))continue; // v11.22: nothing stands inside rock (or inside an earlier rigid plant) — the collision hash is asked first
     const sx=f.sx?f.sx[0]+rng()*(f.sx[1]-f.sx[0]):1,sz=f.sx?f.sx[0]+rng()*(f.sx[1]-f.sx[0]):1;
     d.scale.set(sc*sx,sy,sc*sz);d.updateMatrix();
     const fx=ch.f(x,z); // the conditions at the instance (v11.67): an `eco` species' variant is its exposure ecotype (grow.js ecoK — the same one draw the random pick made, so no cell's stream moves), and the place's chemistry stains the tint (tintBy; not the rock, not a surface float, not an entry with chem:false)
-    list.push({m:d.matrix.clone(),x:x,y:y,z:z,sc:sy,v:W?W.v:f.vars?(f.eco?ecoK(Math.max(fx[FI.expo],ECO_FLOW*fx[FI.flow]),rng()):f.clone?cloneK(x,z,f.clone,rng()):Math.floor(rng()*f.vars.length)):0,tint:W?W.c.slice():f.lc&&ch.lz?zoneTint(f.lc,ch.lz,lzAt(ch,x,z),[0,0,0]):f.photo?pigment(f.y==='surface'?0:h,f.line):null,jit:W?W.j.slice():f.lc?lcJit(rng()):null,chem:rock||f.y==='surface'||f.chem===false?null:tintBy(h,fx,!!f.photo)});
+    (lists?lists[W.form]:list).push({m:d.matrix.clone(),x:x,y:y,z:z,sc:sy,v:W?W.v:f.vars?(f.eco?ecoK(Math.max(fx[FI.expo],ECO_FLOW*fx[FI.flow]),rng()):f.clone?cloneK(x,z,f.clone,rng()):Math.floor(rng()*f.vars.length)):0,tint:W?W.c.slice():f.lc&&ch.lz?zoneTint(f.lc,ch.lz,lzAt(ch,x,z),[0,0,0]):f.photo?pigment(f.y==='surface'?0:h,f.line):null,jit:W?W.j.slice():f.lc?lcJit(rng()):null,chem:rock||f.y==='surface'||f.chem===false?null:tintBy(h,fx,!!f.photo)});
   }
+  if(WS){woodPlace(ch,rng,lists,WS);return;}
   if(!list.length)return;
   const im=makeInstanced(ch,rng,f.geo,f.mat,f.tints,list,!!f.pads,!!f.vars,f),soft=!!(f.mat&&f.mat.sway&&!f.mat.land);
   if(soft&&f.y!=='surface'){const ac=ch.ac,H=f.top||3;for(const p of list){if(p.y>0.5)continue;ac[clamp(Math.floor((p.z-ch.z0)*4/CELL),0,3)*4+clamp(Math.floor((p.x-ch.x0)*4/CELL),0,3)]+=H*p.sc;}} // the forest's sound: its height, by bucket (audio.js)
@@ -424,6 +430,14 @@ function* placeFloraType(ch,rng,f){
   if(f.id==='seep')for(const p of list){if(ch.seeps.length>=8)break;ch.seeps.push(V3(p.x,p.y+(f.top||2)*p.sc*0.9,p.z));} // the seeps' tops: bubbles (fx.js, v11.53)
   if(f.vent){list.sort((a,b)=>b.sc-a.sc);const tops=list.slice(0,4).map(p=>V3(p.x,p.y+11*p.sc,p.z));if(tops.length){addPlume(ch,tops,300);addLight(ch,tops[0].x,tops[0].y+2,tops[0].z,0xff6a22,1.6,70);}}
 }
+// v11.298: the wood's cell — its colonnades (each live site whose centre is in the cell: world.js woodSites, the far's the same) and each form's trees to its
+// own pool, with their solids (the trunks, a colonnade's columns)
+const WOOD_D=new THREE.Object3D();
+function woodPlace(ch,rng,lists,WS){
+  for(const S of WS){if(S.x<ch.x0||S.x>=ch.x0+CELL||S.z<ch.z0||S.z>=ch.z0+CELL)continue;WOOD_D.position.set(S.x,S.h,S.z);WOOD_D.rotation.set(0,S.yaw,0,'XYZ');WOOD_D.scale.set(S.sc,S.sy,S.sc);WOOD_D.updateMatrix();
+    lists[2].push({m:WOOD_D.matrix.clone(),x:S.x,y:S.h,z:S.z,sc:S.sc,v:S.k,tint:S.c.slice(),jit:S.j.slice(),chem:S.q});}
+  for(let k=0;k<3;k++){const L=lists[k],F=WOOD_FORMS[k];if(!L.length)continue;makeInstanced(ch,rng,F.geo,F.mat,F.tints,L,false,true,F);
+    for(const p of L){const fv=F.vars[p.v];if(fv.col)addFloraSolids(ch,fv,p.m,p.x,p.y,p.z,null,false);}}}
 function envsW(ch,E,x,z){let w=0;for(const e of E){const v=ch.w(e,x,z);if(v>w)w=v;}return w;} // the best tolerance among several envelopes (v11.66)
 function placeBigSolids(ch){
   const byGeo=new Map();

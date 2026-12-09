@@ -15004,3 +15004,125 @@ triangles with the grove in view. The person's GPU: unmeasured; the grove is a d
 4. The three fronds at your feet: which replace the brake, and where (the fan brake on the young flows? the whorl herb under the trees? the split
    ribbon in the open)?
 5. H: the figure beside your animal, in the creator too — the right size and look for judging scale?
+
+## v11.298 — the wood's three forms, each where its shape wins (8 Dec 2026)
+
+The person, 8 Dec 2026, of the grove: *"I think the taller candelabras and shorter ones look good, thicker ones are good but the bands get too thick and it
+looks weird on those, the tall skinny ones with long arms can go, long arms in general can look odd without lots of branches to cover it. other wise
+longer branches are fine as long as you have little ones coming off … I love the colonnade, I think it should be bigger and capable of getting quite
+huge. The roots could indeed wander more … I more so want to have the trees reflection upon in a "where would this be placed" … elevation, moisture,
+etc."* The places are LAND.md "The forms' places (Claude's, 8 Dec 2026)", and what was built against them its "Built (v11.298)" note. The fronds
+(the fan brake for the brake, the whorl herb, the split ribbon) are v11.299's.
+
+- **The forms** (flora.js; the jointed kit — `jDir`, `jSeg`, `jRing`, `plateGeo`, `plateAt`, `jAt`, `jPerp` — moved from grove.js to grow.js, the grove
+  using it): the platewood (v11.180: three ribbed segments, two or three tiers of seven plates, 52–66 triangles) replaced by three trees of the
+  jointed line, each in three variants, all on `MATWD`.
+  - **The pagoda** (`pagodaB`; the `platewood` entry, so its stream and every tree's place hold): one leader with tiers of four to six limbs in whorls
+    at its nodes, the lower shed to stubs as the crown shades them, each limb a fan of three plates at its tip and a pair at its bend, a shelf of five
+    at the top. Young 0.65, canopy 1 and emergent 1.25 of the canopy's height; 460, 660 and 916 triangles.
+  - **The candelabra** (`candelabraB`, `CAND_K`, `jFork`; a `species` of its own with no tries, `per` 0): a bole that forks into three leaders, each
+    forking in threes or twos, every fork kept 10° or more over level, a rosette of four plates and an upright at each tip and side shoots on any
+    branch over 2.2 m ("little ones coming off"). Three kinds: tall and upright on a middling trunk (k 0), thick with the middle spread (k 1), thick,
+    short and wide (k 2) — no thin trunk with a wide spread. 1,248, 1,266 and 948 triangles (the tall one's four leaders cut to three: a pulled
+    species draws every instance at its heaviest variant, and it was 1,664).
+  - **The colonnade** (`colonnadeB`, `COL_K`): level limbs in one or two tiers, and from every node a root down that leans (a quarter of its drop
+    either way) and kinks (up to 0.6 m a joint) and runs 2 m into the ground; near the trunk the roots are columns with flared feet, the outermost
+    still hanging on a young tree; two upturned shoots at every node, as the grove's (one every other node left a spider of bare limbs from above).
+    Young, grown, old; 2,092, 4,962 and 7,340 triangles; a capsule a column.
+  - **The node bands** (grow.js `jRing`, `J_BAND`): no taller than 9 cm, the swell easing past a 25 cm radius — the thick trunks' bands were the
+    person's "too thick".
+- **Which form, where** (world.js `woodForm`, `WOOD_FORM`; chunks.js `woodPick` with the try's relief, `WOOD_F[FI.rel]`): read off woodAt's last call
+  at the tree (`_wd.dry`, `.hi`, `.cov`, `.cl`, the new `dry` and `cov`) and two draws of the try's own hash, so the far walk makes the same tree. The
+  pagoda's weight (1 − dry)(1 − hi)(1 − 0.7 ridge) against the candelabra's dry + 1.2 hi + 0.7 ridge (a ridge: `FI.rel` 0.55 → 0.75). Within the pagoda
+  the emergent in gullies (12% on a slope, 37% in a gully; none in the cloud band) and the young in gaps and the cloud band (`gap`, `cloud` 0.6); within
+  the candelabra a score of the dryness, the openness, the inversion and a ridge with a ±0.35 jitter: under 0.75 the tall one, under 1.3 the thick one,
+  else the short wide one. Over the world on a 500 m lattice (test/woodform.js): the pagoda 97% of the wet woods (dryness under 0.2), 66%, 33% and 7%
+  of the driest; none of the trees over the inversion a pagoda; the short wide candelabra only over dryness 0.5, 17% of the candelabras there.
+- **The colonnades' sites** (world.js `WOOD_SITE`, `woodSite`, `woodSitesIn`, `woodClear`; chunks.js `woodPlace`): one candidate a 180 m square at its
+  hash's point, 55% of squares tried; it lives where it is warm (4–560 m, and woodAt's cloud band under 0.25), wet (dryness under 0.35), wooded (cover
+  over 0.4), on ground over 200 years old (development over 2.3) and level under its crown (eight points at 0.7 of its reach no more than 2 m under its
+  foot or 5 m over it). Its reach grows with the ground's age, 16 → 75 m over 10^3.4 → 10^6 years (± 15% its own); its variant by the reach (under 24 m
+  young, under 40 m grown); scaled across by the reach and up by the scale's 0.35 power — it spreads for centuries and grows little taller (Earth's
+  great banyans: 150–250 m across, 25 m tall). The widest 172 m across and 30 m tall. No try stands within a colonnade's reach. 520 in the world (115
+  young, 187 grown, 218 old). The table's "flat, wet, warm lowland" became "under the cloud band": the land under 100 m is all but unwooded and dry in
+  the world as generated (LAND.md), and a lowland-only colonnade stood 49 times, all near 200 m. A site is asked once a session (`SITES`).
+- **Far** (far.js `WOOD_FAR`, `farWoodGeo`, `WOOD_SI`, `woodImpGen`; scene.js `CAND_LOD`, `COL_LOD`, `MATWDFC`, `MATWDFL`, lodMaterial's `hw`): a copy a
+  form, cut from its canopy variant's measured crown (a disc a tier on its trunk; the colonnade's two outer columns too), the variants scaled from it in
+  height (`hs`) and width (`hw`) apart. far.js walks the platewood's stream for every form, the colonnades from their sites, so every near tree's copy
+  is its own form where it stands (test/woodfar.js, per form).
+- **The near draws only to its cut** (chunks.js `tileFar`, `poolCount`, `poolLod`, the pool's `lod` key in its literal; scene.js `HIDE_ALL`, lodMaterial's
+  `hideAll`): a pool with a far copy now marks a tile whose nearest tree is past the tree's own cut far (the hysteresis beyond the cut only), and the tree's
+  mesh draws to the end of the last near block, as a light copy's pool has since v11.241. To v11.297 the whole tree was drawn on every seen tile to the
+  copy's end (450 m) and the shader cut it at `WOOD_LOD.d` — nothing at 66 triangles, 1.8M at the forms'. The tidewood's pool takes it too.
+- **Tests.** test/woodform.js (new, in --test, 20 s): the forms by dryness over the world; the sites' gates, variants and scale, the same asked again; at the
+  widest site the colonnade where its site says and no other tree within its reach. test/woodfar.js: each form's pool against its own copies.
+
+**Seen** (scratchpad shots, not committed; 11 h, clear). The wet windward forest at (−500, 0), 223 m, from the ground: a closed stand of pagodas, tiered
+plates over straight, banded trunks. The dry woodland at (1000, 250), 112 m: candelabras of every kind over grass, thick trunks forking into plate rosettes,
+the bands thin lines. The colonnade at (−826, 610), 44.8 m reach, from under it: a roof of limbs on leaning, kinked columns with flared feet, shoots and
+plates overhead, pagodas past its reach all round; from 90 m up, its crown a ring of plate clusters in the pagodas' roof. The cloud forest at (−5250, 500),
+717 m: pagodas under a grey sky (shot before the cloud band's young pagodas).
+
+**Cost** (test/perf.js against v11.297; test/gpu.json updated).
+- **What a frame asks of the GPU** (test/gpu.js, exact): in the wood the triangles ×1.44 (1.66M → 2.40M) and the draws ×1.20 (64 → 77: the two new
+  pools and their far copies); everywhere else within 3% (a program more where a second form's far copies are in sight). Without the near cut (chunks.js
+  `tileFar`) the wood was 4.24M, and with the tall candelabra's four leaders 5.00M. `WOOD_LOD.d` 220 → 160 m would buy only 10% more (2.16M), so it stays.
+- **The load:** textures uploaded 31.6 → 35.5 MB (×1.12): the pulled variants' texture (`VPULL_TEX`, 48 bytes a vertex) holds the forms' vertices,
+  the colonnade's three ~2 MB of it. The world's load 1.33 → 1.43 s (×1.08).
+- **The same to the bit:** the world (every window, 300,000 points), the simulation, every body. `sample()` within the bench's noise (×0.69–×1.13 by
+  window; nothing in it changed). A cell's build within 3% at the five places (a wood cell 15.9 → 16.1 ms).
+- **The software-GPU proxy** (test/fill.js): the forest and the shore within ×1.06, their pictures the same. The canopy read ×1.14–1.16 and its
+  drawing's CPU side ×1.22–1.26 in perf.js's two runs, but ×1.04 and ×0.95 measured alone, its picture, triangles and draws the same — the bench's order,
+  not the change, as far as a session can tell; the forest's CPU side read ×1.23, then ×1.09.
+- **Not measured:** the person's GPU. 2.4M triangles in a wood is under the reports' worst (3.9M on the work tower's Intel UHD 730, high tier).
+
+**Unseen, ask in this order.**
+1. The colonnade from under and beside it, at its scale: `tp(-826,610,2)` (44.8 m reach, old), `tp(435,138,2)` (grown), the widest at `tp(103367,-7679,2)`
+   (86 m reach). Too much beam and too little leaf from below? More shoots a node is the knob.
+2. The dry woodland's candelabras (`tp(1000,250,2)`) and the dry lee (`tp(37120,-20480,2)`): the bands, the three kinds.
+3. The wet forest (`tp(-500,0,2)`) and its edge with the dry: is the change from pagoda to candelabra too sharp or too mixed?
+4. The cloud forest's short pagodas (`tp(-5250,500,2)`), and the far copies of each form from a height (`hover(80)`).
+5. The frame in a wooded place on the person's machine (F9 after a minute there).
+
+## v11.298.1 — the colonnade's crown closes (8 Dec 2026)
+
+The person, 8 Dec 2026, after v11.298's preview (and a report, #286): *"The overall structure lacks coverage from the sun. Too few leaves from the colony
+trees."* From overhead the colonnade's leaves covered 15–19% of its crown's disc (the pagoda's own 29–41%): two shoots at each node of each limb, and
+between six limbs 60° apart nothing — at the old one's rim a gap of 30 m. LAND.md "Decided (8 Dec 2026)" 11 has the rest of what was said; the trees'
+tint against the ferns and the far trees' see-through flats are its Open 8 and 9 (noticed, not asked for now).
+
+- **The laterals** (flora.js `colonnadeB`, `COL_LAT`): from every node of every limb a lateral each side, 66–86° off the limb, level and sagging
+  a little, as long as half the gap to the next limb at that radius less a plate's reach (π r / limbs − 2 m; the upper tier's 0.7 of that, its limbs
+  over the lower's gaps), none under 1.5 m. Along it a shoot every 3.8 m or less, to either side in turn — the person's "little ones coming off" on
+  any long arm (LAND.md 10).
+- **The plates** on every shoot 3.1 m (1.8 + 0.06 of the height; 2.1 m to v11.298), and from the last tier to the top three shoots at every node
+  of the trunk and a shelf of five at the top, as the pagoda's (from under it the sky showed straight up).
+- **The far copy** (far.js `WOOD_FAR`, scene.js `COL_LOD`): the discs 24 and 22 m → 26.5 and 25 m (the leaf mass's 80th–90th percentile of
+  radius by height, as cut in v11.298), the variants' widths 0.72/1/1.32 → 0.69/1/1.41.
+- From overhead the leaves now cover 62%, 74% and 65% of the young, grown and old crown's disc (53–86% by quarter of its radius). Triangles 2,092,
+  4,962, 7,340 → 3,540, 9,742, 15,384; a colonnade draws its heaviest variant (VPULL), 12,872 → 30,308 vertices.
+
+**Seen** (scratchpad shots, not committed; 11 h, clear). Under the old colonnade at (−826, 610): a roof of plates over the limbs where v11.298 had
+a lattice of beams against the sky; laterals with shoots run off every node; a gap remains on a slant toward the trunk's top. From 90 m up its crown is a
+disc of plates as closed as the pagodas' round it. From the ground 75 m off, the leaves run on overhead between the columns.
+
+**Cost** (test/perf.js against v11.298).
+- **What a frame asks of the GPU** (test/gpu.js, exact): at the seven places the same to the count (none has a colonnade in sight). Standing under the
+  old colonnade at (−826, 610) and the widest at (103367, −7679), the triangles ×1.00 and ×1.01 (2.62M → 2.63M, 2.86M → 2.88M), the draws the same; 90 m
+  over the widest ×1.00. One stands at most every 180 m square, in the wet only, so a few are ever in sight, and 17,400 more vertices each is ~1%.
+- **The load:** textures 35.5 → 38.9 MB (×1.10): the pulled variants' texture, which holds three times a species' heaviest variant — the colonnade's
+  38,600 → 90,900 vertices.
+- **The same:** every body to the bit, a cell's build within 1% at the five places, the pictures at the forest, the shore and the canopy pixel for pixel.
+  The fill bench's CPU side of drawing read ×1.23 at the shore and ×0.78 at the forest with the same counts and pictures, and no colonnade in either:
+  the bench's noise (as in v11.298's runs).
+- **The person's report** (#286, v11.298 on their 121 Hz desktop, high tier): frames p50 8.3 ms and p95 16.8, the GPU p50 7.8 ms (#281, v11.294 on the
+  same machine: 10.8) — 120 Hz held mostly; in the densest woods 7.5M triangles and the GPU 11.7 ms at tp(46393,−14042), so 60 Hz there. No
+  colonnade stands within 300 m of any of its worst places (pagodas and candelabras: test/gpu.js there, 6.28M triangles in 74 draws); this version
+  leaves them as they were. The wood's own cost is the next performance pass's.
+
+**Unseen, ask in this order.**
+1. Under and beside a colonnade (`tp(-826,610,2)`, the widest `tp(103367,-7679,2)`): enough leaf now, or too much? `COL_LAT` `step` (shoots along a
+   lateral) and `pR` (the plate) are the knobs.
+2. Its edge: the laterals reach past the clearing round it (`WOOD_SITE.clear`, 1 of its reach), so the pagodas round it stand under its outer
+   plates. Crowding them out is the clearing's 1.15.
+3. The frame where colonnades crowd (F9 there).

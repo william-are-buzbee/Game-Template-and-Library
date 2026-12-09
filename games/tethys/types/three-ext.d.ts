@@ -7,6 +7,7 @@ declare module 'three' {
     cutU?: { value: import('three').Vector3 }; // the cut's uniform, the material's own (scene.js farCut: near, far, fade)
     sway?: boolean; // a cell gives its instances aCur (chunks.js makeInstanced)
     land?: boolean; // a land plant: no current
+    hideAll?: boolean; // a far copy's: its aHide window shows the pool's near and far instances (scene.js lodMaterial, HIDE_ALL; v11.298)
     extensions?: any; // three's, on a ShaderMaterial; the flora's Lambert copies carry it (vpullMat)
   }
 }

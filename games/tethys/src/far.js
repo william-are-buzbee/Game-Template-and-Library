@@ -252,16 +252,23 @@ function farTreeGeo(){
   }
   return impGeo(T);
 }
-// The platewood (v11.290, GLOBE §11.3): flora.js platewoodB's canopy tree (k 1, H = WOOD.H, 22 m) as its silhouette — the trunk three-sided (four ribbed
+// The platewood (v11.290–v11.297, GLOBE §11.3; the paragraph is its record): flora.js platewoodB's canopy tree (k 1, H = WOOD.H, 22 m) as its silhouette — the trunk three-sided (four ribbed
 // sides in three segments in the real), and each tier of seven plates one flat heptagon of the tier's radius at its height (each plate two triangles in the
 // real; the notches between them, a metre or two at the rim, are a pixel past 450 m), the top tier sunlit as the real one's is, under the tree's own tint
 // (impostorsGen's wood branch). The young and the emergent are this scaled whole (scene.js WOOD_LOD.hs, by the instance's aVar on the pool and in the regions
 // alike). Two of them: the pool's past WOOD_LOD.d (220–760 m), all three tiers on a six-sided trunk, 21 triangles (66 the real one); the regions' past a cell's
 // FLORA_FAR edge, where the wood's fill stands to 0.6 of the height (scene.js WOOD_FILL) over the lowest tier's 0.66, the top two on a three-faced spike, 13.
-function farPlatewoodGeo(lite){const T=[],H=WOOD.H,TR=WOOD_C.trunk.map((v,i)=>v/WOOD_C.leaf[i]);
-  if(lite){const P=a=>[Math.cos(a)*0.42,0,Math.sin(a)*0.42],top=[0,H*0.97,0];for(let k=0;k<3;k++)outTri(T,P(0.4+k/3*TAU),P(0.4+(k+1)/3*TAU),top,TR);}
-  else farStalk(T,3,0.42,0.17,0,H*0.97,0.4,TR);
-  for(const [y,r,ph,c] of /** @type {[number,number,number,number[]][]} */([[0.66,0.24,0.2,[0.86,0.88,0.9]],[0.81,0.3,1.1,[0.86,0.88,0.9]],[0.96,0.36,0.5,[1.06,1.06,1.0]]]))if(!lite||y>0.7)farDisc(T,y*H,r*H,7,ph,c);
+// v11.298: one a form (flora.js pagodaB, candelabraB, colonnadeB), each its k 1 as built (the pagoda 22 m, the candelabra 19.8 m, the colonnade 22 m and 30
+// across) by the crown's reach a tenth of its height at a time: a disc for each tier (y, r in metres; the top's sunlit, the lower's shaded) on a trunk (r0,
+// r1 its radius at the foot and the top, y1 its top), the lite one (the regions') its upper discs on a three-faced spike; the colonnade's full copy stands
+// its crown on a ring of its columns (cols: [radius out, the column's radius, how many]). The other variants are scaled from it (scene.js WOOD_LOD,
+// CAND_LOD, COL_LOD: hs and hw). The pagoda's full copy 4 discs and a six-sided trunk, 32 triangles (460–916 the real one); the candelabra's 26 (950–1,660);
+// the colonnade's 74 (2,270–9,980 since v11.298.1, its laterals; 1,240–4,290 to v11.298)
+const WOOD_FAR=[{r0:0.62,r1:0.17,y1:21.3,d:[[12.8,4.8],[16.3,7.9],[19.1,10.1],[21.6,7.5]],lite:2},{r0:1.7,r1:1.2,y1:9,d:[[10.6,11.6],[13.4,10.6],[16.5,8.2]],lite:1},{r0:1.1,r1:0.4,y1:22.5,d:[[11.2,26.5],[14.4,25],[22.4,5.5]],lite:1,cols:[[8,0.8,6],[15,0.6,6]]}]; // v11.298.1: the colonnade's discs 24 and 22 m to v11.298, before its laterals
+function farWoodGeo(form,lite){const T=[],W=WOOD_FAR[form],TR=WOOD_C.trunk.map((v,i)=>v/WOOD_C.leaf[i]),n=W.d.length;
+  if(lite){const P=a=>[Math.cos(a)*W.r0,0,Math.sin(a)*W.r0],top=[0,W.y1,0];for(let k=0;k<3;k++)outTri(T,P(0.4+k/3*TAU),P(0.4+(k+1)/3*TAU),top,TR);}
+  else{farStalk(T,3,W.r0,W.r1,0,W.y1,0.4,TR);if(W.cols)for(const [R,r,m] of W.cols)for(let c=0;c<m;c++){const a=c/m*TAU+R*0.1,x=Math.cos(a)*R,z=Math.sin(a)*R,Q=b=>[x+Math.cos(b)*r,0,z+Math.sin(b)*r],top=[x,W.d[0][0],z];for(let k=0;k<3;k++)outTri(T,Q(k/3*TAU),Q((k+1)/3*TAU),top,TR);}}
+  for(let t=lite?W.lite:0;t<n;t++)farDisc(T,W.d[t][0],W.d[t][1],7,0.4+t*0.9,t===n-1||(form===2&&t===0)?[1.06,1.06,1.0]:[0.86,0.88,0.9]);
   return impGeo(T);}
 // stride: one impostor per that many of the real thing. w: card width factor on the kelp's scale. r: pad extent (local units of the real geometry) for rafts.
 // pig (v11.124): tinted as the real instances are — pigment(h, line) with the place's stain (grow.js tintBy) — not from the species' list. hs: the real
@@ -271,8 +278,11 @@ const FAR_IMP=[
   {f:FLORA_BY_ID.bladder,geo:farBladderGeo(),stride:2,pig:true}, // v11.155: the same; to v11.154 a card dimmed 0.7, one in three
   {f:FLORA_BY_ID.button,geo:farRaftGeo([0.56,0.82,0.78]),stride:2,r:1.1}, // the buttons' fleets, green-blue
   {f:FLORA_BY_ID.tidetree,geo:farTreeGeo(),stride:2,pig:true,hs:[6/9,1,12/9],lod:MATTRF}, // tidewoodB's 6, 9 and 12 m; lod (v11.188): the copy drawn on the real pool's instances past TREE_LOD.d (chunks.js poolLod)
-  {f:FLORA_BY_ID.platewood,geo:farPlatewoodGeo(true),lodGeo:farPlatewoodGeo(false),stride:1,wood:true,lod:MATWDF} // v11.290: every tree, where it stands (wood: the near's own stream and woodPick); lod the copy on the pool past WOOD_LOD.d
+  {f:FLORA_BY_ID.platewood,geo:farWoodGeo(0,true),lodGeo:farWoodGeo(0,false),stride:1,wood:true,lod:MATWDF}, // v11.290: every tree, where it stands (wood: the near's own stream and woodPick); lod the copy on the pool past WOOD_LOD.d
+  {f:FLORA_BY_ID.candelabra,geo:farWoodGeo(1,true),lodGeo:farWoodGeo(1,false),stride:1,wood:true,lod:MATWDFC}, // v11.298: the platewood's stream's candelabras (woodImpGen sends them here)
+  {f:FLORA_BY_ID.colonnade,geo:farWoodGeo(2,true),lodGeo:farWoodGeo(2,false),stride:1,wood:true,lod:MATWDFL} // v11.298: the colonnades' sites (woodImpGen)
 ];
+const WOOD_SI=WOOD_FORMS.map(F=>FAR_IMP.findIndex(e=>e.f===F)); // v11.298: each form's copies in FAR_IMP (woodImpGen)
 for(const sp of FAR_IMP)sp.f.card=true; // v11.52: a card species keeps an instanced mesh per cell (chunks.js makeInstanced) — its cards take over per cell at FLORA_FAR; every other species is pooled
 const impCache=new Map(); // by ckey (v11.111; a dense array over the world's cells to v11.110)
 // a generator (v11.12), like bigsGen: a cell's impostors are hundreds of sample() calls and were one step of a region's build
@@ -281,7 +291,7 @@ function* impostorsGen(i,j,top){ // top (v11.290): the cell's highest ground on 
   const x0=i*CELL-HALF,z0=j*CELL-HALF,d=new THREE.Object3D();
   const cw=Math.max(leeW(x0+CELL/2,z0+CELL/2),leeW(x0,z0),leeW(x0+CELL,z0),leeW(x0,z0+CELL),leeW(x0+CELL,z0+CELL)); // the retention field (v11.81; the canopy mask to v11.80)
   for(let si=0;si<FAR_IMP.length;si++){const sp=FAR_IMP[si];
-    if(sp.wood){if(top+WOOD_TOP>sp.f.minH)yield* woodImpGen(L,si,sp,i,j,x0,z0,d);continue;}
+    if(sp.wood){if(sp.f===WOOD_FORMS[0]&&top+WOOD_TOP>sp.f.minH)yield* woodImpGen(L,si,sp,i,j,x0,z0,d);continue;} // v11.298: the platewood's stream walks for every form
     const f=sp.f,rng=mulberry((((i*73856093)^(j*19349663)^((si+40)*83492791)^0x2545f491)>>>0));
     let maxN=f.per||0;
     const lee=f.leePer&&cw>0.03;if(lee)maxN=Math.max(maxN,f.leePer);
@@ -320,7 +330,7 @@ function* impostorsGen(i,j,top){ // top (v11.290): the cell's highest ground on 
 // grid (a few centimetres apart).
 const WOOD_TOP=15; // m: the most the ground between a region's grid points stands over them (FSTEP 18 m high, 36 low) — a cell lower than its minH by more draws no try
 const IMP_F=new Float32Array(NF),IMP_W=new Float32Array(4);
-function* woodImpGen(L,si,sp,i,j,x0,z0,d){const f=sp.f,rng=mulberry((((i*73856093)^(j*19349663)^hashStr(f.id))>>>0)),tries=Math.round((f.per||0)*Q.flora),ms=f.maxSlope!==undefined?f.maxSlope:0.9;
+function* woodImpGen(L,si,sp,i,j,x0,z0,d){const f=sp.f,rng=mulberry((((i*73856093)^(j*19349663)^hashStr(f.id))>>>0)),tries=Math.round((f.per||0)*Q.flora),ms=f.maxSlope!==undefined?f.maxSlope:0.9,WS=woodSitesIn(x0,z0,x0+CELL,z0+CELL,[]); // WS (v11.298): the colonnades' sites over the cell, as the near asks them
   for(let n=0;n<tries;n++){
     if(n%50===49)yield;
     const x=x0+rng()*CELL,z=z0+rng()*CELL,u=rng();
@@ -328,13 +338,17 @@ function* woodImpGen(L,si,sp,i,j,x0,z0,d){const f=sp.f,rng=mulberry((((i*7385609
     if(u>=woodAt(x,z,h,0,IMP_F,IMP_W,0)/(1-AGE_D.bogK*_wd.bog))continue; // v11.294: a bound first — the cover on the flat less a bog's cut is the most it can be at any slope (the slope only lowers it: WOOD.slope, and AGE_D.slip through the development)
     const gi=clamp(Math.round((x-x0)/STEP),1,CH_RES-1),gj=clamp(Math.round((z-z0)/STEP),1,CH_RES-1),xc=(i*CH_RES+gi)*STEP-HALF,zc=(j*CH_RES+gj)*STEP-HALF,xm=(i*CH_RES+gi-1)*STEP-HALF,xp=(i*CH_RES+gi+1)*STEP-HALF,zm=(j*CH_RES+gj-1)*STEP-HALF,zp=(j*CH_RES+gj+1)*STEP-HALF,hxm=sampleH(xm,zc),hxp=sampleH(xp,zc),hzm=sampleH(xc,zm),hzp=sampleH(xc,zp),sl=Math.hypot((hxp-hxm)/(2*STEP),(hzp-hzm)/(2*STEP));if(sl>ms)continue; // v11.294: the near's slope (chunks.js ch.slope: the nearest grid point's central difference) — the development reads it (AGE_D.slip); to v11.293 a forward difference at the tree. v11.295: the grid point where sampleRow takes it ((i·CH_RES + k)·STEP − HALF), its neighbours kept for the ground below
     if(u>=woodAt(x,z,h,sl,IMP_F,IMP_W,0))continue; // then the near's own, at its slope: its cover, its canopy's height, its crown
-    const W=woodPick(f,i,j,n,_wd.c),sc=W.s*IMP_W[1]/Math.max(IMP_W[0],0.05)/WOOD.H; // the variant's height is the shader's (aVar)
+    if(WS.length&&!woodClear(WS,x,z))continue; // v11.298: none within a colonnade's reach
+    const W=woodPick(f,i,j,n,_wd.c,IMP_F[FI.rel]),sc=W.s*IMP_W[1]/Math.max(IMP_W[0],0.05)/WOOD.H; // the variant's height is the shader's (aVar)
     const fx=clamp((x-x0)/STEP,0,CH_RES-0.001),fz=clamp((z-z0)/STEP,0,CH_RES-0.001),ix=Math.floor(fx),iz=Math.floor(fz),tx=fx-ix,tz=fz-iz,ux=gi===ix?1:-1,uz=gj===iz?1:-1, // the nearest grid point (gi, gj) is a corner of the tree's square, so its neighbours along each side (the slope's) are two more
       hg=sampleH(xc,zc),hox=ux>0?hxp:hxm,hoz=uz>0?hzp:hzm,hd=sampleH(ux>0?xp:xm,uz>0?zp:zm),ha=ux>0?(uz>0?hg:hoz):(uz>0?hox:hd),hb=ux>0?(uz>0?hox:hd):(uz>0?hg:hoz),hc=ux>0?(uz>0?hoz:hg):(uz>0?hd:hox),hh=ux>0?(uz>0?hd:hox):(uz>0?hoz:hg),
       hy=ha+(hb-ha)*tx+(hc-ha)*tz+(ha-hb-hc+hh)*tx*tz; // v11.295: the tree stands on the near's ground (chunks.js ch.h: its square's corners, as sampleRow takes them), not the ground at its point — on a young flow's rubble, billows and fronts the two differ by a metre
     d.position.set(x,hy,z);d.rotation.set(0,W.yaw,0,'XYZ');d.scale.set(sc,sc,sc);d.updateMatrix();
     let tc=W.c;const q=tintBy(h,IMP_F,false);if(q)tc=[lerp(tc[0],q[0],q[3]),lerp(tc[1],q[1],q[3]),lerp(tc[2],q[2],q[3])]; // the place's stain, as poolAdd puts it
-    L.push({si:si,m:d.matrix.clone(),col:[tc[0]*W.j[0],tc[1]*W.j[1],tc[2]*W.j[2]],v:W.v});}
+    L.push({si:WOOD_SI[W.form],m:d.matrix.clone(),col:[tc[0]*W.j[0],tc[1]*W.j[1],tc[2]*W.j[2]],v:W.v});} // v11.298: to its form's copies (the pagoda's are the stream's own, si)
+  for(const S of WS){if(S.x<x0||S.x>=x0+CELL||S.z<z0||S.z>=z0+CELL)continue; // v11.298: the colonnades whose sites are in the cell, as chunks.js woodPlace stands them
+    d.position.set(S.x,S.h,S.z);d.rotation.set(0,S.yaw,0,'XYZ');d.scale.set(S.sc,S.sy,S.sc);d.updateMatrix();let tc=S.c;const q=S.q;if(q)tc=[lerp(tc[0],q[0],q[3]),lerp(tc[1],q[1],q[3]),lerp(tc[2],q[2],q[3])];
+    L.push({si:WOOD_SI[2],m:d.matrix.clone(),col:[tc[0]*S.j[0],tc[1]*S.j[1],tc[2]*S.j[2]],v:S.k});}
 }
 const ZERO16=new Float32Array(16);
 // show or hide one cell's impostors in a region: hidden (all-zero matrix, draws nothing) while the cell is loaded

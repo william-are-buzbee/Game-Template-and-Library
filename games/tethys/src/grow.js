@@ -142,6 +142,29 @@ function line(P,x,z,L,kind,rg,segs,w,col,knob,drift){let sx=x,sy=0,sz=z,dx=(rg()
     if(kind===1&&k<segs-1)P.push(part(G.sph(ww*1.9,5,4),sx,sy,sz,knob));
     if(kind===3&&k===Math.floor(segs*0.55))for(const sg of [1,-1]){const bv=V3(dx+sg*0.7,-1,dz-sg*0.4).normalize().multiplyScalar(len*1.4);P.push(part(G.box(ww*0.8,len*1.4,ww*0.8),sx+bv.x/2,sy+bv.y/2,sz+bv.z/2,col,{dir:bv}));}}
   if(kind===2)P.push(part(G.sph(w*3.2,6,5),sx,sy-w*2,sz,knob,{s:[1,1.3,1]}));}
+// ---------- the jointed line on land (v11.298, LAND.md "The forms' places"; v11.297's grove first) ----------
+// yaw turns +x toward -z (bladeAt's convention), el up from level
+function jDir(yaw,el){return V3(Math.cos(el)*Math.cos(yaw),Math.sin(el),-Math.cos(el)*Math.sin(yaw));}
+// a rod from a to b, its radius r0 at a and r1 at b, s sides, open
+function jSeg(P,a,b,r0,r1,s,col){const v=b.clone().sub(a),L=v.length();if(L<1e-4)return;P.push(part(G.cyl(r1,r0,L*1.03,s,true),(a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2,col,{dir:v}));}
+// a node's ring: k its swelling over the stem, hk its height over the stem's radius (the person, 8 Dec 2026, of the grove's thickest: "the bands get too thick")
+function jRing(P,p,d,r,s,k,hk,col){const t=Math.min(1,J_BAND.r/r);P.push(part(G.cyl(r*(1+(k-1)*t),r*(1+(k-1)*t),Math.max(0.03,Math.min(r*hk,J_BAND.h)),s,true),p.x,p.y,p.z,col,{dir:d}));} // v11.298: a thick member's band no taller than J_BAND.h and its swell eased past J_BAND.r
+const J_BAND={h:0.09,r:0.25}; // m: the node band's most height, and the radius past which its swelling eases (the person, 8 Dec 2026, of the thick candelabras: "the bands get too thick and it looks weird on those")
+// a plate (the line's leaf, LAND.md): a fan of `ribs` over `span` radians, the odd ribs `lob` shorter and lifted or dropped by `pleat` (a folded fan's
+// pleats), the rim `droop` below the stalk. mid: a ring at half the reach, so the droop bends (the grove's; three times the triangles); two: both faces
+// wound, for a material that draws one (the wood's, MATWD, draws both)
+function plateGeo(R,span,ribs,droop,pleat,lob,rg,mid,two){const M=[],T=[],O=[0,0,0],A=[];
+  for(let i=0;i<ribs;i++){const a=-span/2+span*i/(ribs-1)+(rg()-0.5)*0.06,c=Math.cos(a),s=Math.sin(a),L=R*(0.88+rg()*0.24)*(i%2?lob:1),pl=(i%2?1:-1)*pleat*L;
+    M.push([c*L*0.5,-droop*0.12*L+pl*0.5,-s*L*0.5]);T.push([c*L,-droop*0.45*L+pl,-s*L]);}
+  const t=(p,q,r)=>{A.push(p[0],p[1],p[2],q[0],q[1],q[2],r[0],r[1],r[2]);if(two)A.push(r[0],r[1],r[2],q[0],q[1],q[2],p[0],p[1],p[2]);};
+  for(let i=0;i<ribs-1;i++){if(mid){t(O,M[i],M[i+1]);t(M[i],T[i],T[i+1]);t(M[i],T[i+1],M[i+1]);}else t(O,T[i],T[i+1]);}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(A,3));return g;}
+// a plate at p, turned yaw and pitched; o: span, ribs, droop, pleat, lob, mid, two (plateGeo)
+function plateAt(P,p,yaw,pitch,R,col,rg,o){P.push(part(plateGeo(R,o.span||2.4,o.ribs||5,o.droop===undefined?0.5:o.droop,o.pleat||0.03,o.lob||0.8,rg,!!o.mid,!!o.two),p.x,p.y,p.z,col,{r:[0,yaw,pitch],order:'YXZ'}));}
+// a point along a trunk's nodes (axis) at t, 0..1, and its radius there
+function jAt(N,t){const f=t*(N.length-1),i=Math.min(N.length-2,Math.floor(f)),u=f-i;return {p:V3(lerp(N[i].x,N[i+1].x,u),lerp(N[i].y,N[i+1].y,u),lerp(N[i].z,N[i+1].z,u)),r:lerp(N[i].r,N[i+1].r,u)};}
+// two unit vectors square to d and to each other
+function jPerp(d){const a=Math.abs(d.y)<0.9?V3(0,1,0):V3(1,0,0),u=a.clone().cross(d).normalize(),v=d.clone().cross(u).normalize();return [u,v];}
 // ---------- the lines' detailing ----------
 const PTIP=[1.18,1.18,1.12],EYE=[0.06,0.06,0.09];
 // polyps: a cup on every twig
