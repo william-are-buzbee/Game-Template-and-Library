@@ -973,6 +973,9 @@ const THIN_CUT=[160,40];
 // past it the fade has them gone, and the fill they cost with it. Not their vertices: a pool sends a whole 72 m tile (chunks.js POOL_TILE) whose nearest point is
 // within the cut, so at tp(-500,0) 3,699 whorl herbs are drawn (0.38M triangles), most past 90 m — culling a herb's pool at its own reach is the wood's pass's
 const HERB_CUT=[90,25];
+// The moss's (v11.300: the cushion): domes under 0.25 m tall in hummocks of a metre, under 5 px tall at 50 m — drawn to THIN_CUT to v11.299, 10,657 of
+// them (1.79M triangles, 168 each) at the worst wood of report #286 (tp(46393,-14051)), the cloud forest's floor
+const MOSS_CUT=[50,15];
 // v11.194 (analysis_project.md §4): the cut is a uniform, `uCut` (x: the near edge — an instance nearer is gone, 0 none; y: the far edge; z: the fade
 // into it), each material's own (cutUOf) — made for v11.194's far copies (struck v11.201); kept, as it costs nothing and the pictures are the same.
 // The numbers are the ones the shaders had as literals; a material with no cut has its far edge at NO_CUT, which nothing reaches.
@@ -1059,6 +1062,7 @@ const MATG=swayMaterial(0.35,1.6,2.4,1,false,2.4,false,true,true,0.35),MATSG=swa
   MATRD=swayMaterial(0.35,1.6,2.4,1,false,2.4,false,false,Q.reed,0.35), // the reed (v11.239): MATGL with its own cut, Q.reed — the same program (the cut is a uniform)
   MATGT=swayMaterial(0.35,1.6,2.4,1,false,2.4,false,false,THIN_CUT,0.35), // the ground cover (v11.296: the tussock, the brake, the cushion): MATGL drawn to THIN_CUT as the seagrass is — under a metre or two, specks past it, and the turf's paint carries it from there
   MATGH=swayMaterial(0.35,1.6,2.4,1,false,2.4,false,false,HERB_CUT,0.35), // the small herbs (v11.299: the whorl herb, the split ribbon): MATGT to HERB_CUT — the same program (the cut is a uniform)
+  MATGM=swayMaterial(0.35,1.6,2.4,1,false,2.4,false,false,MOSS_CUT,0.35), // the moss (v11.300: the cushion): MATGT to MOSS_CUT, the same program
   MATTR=swayMaterial(0.3,0.45,9,1,false,14,false,false,[TREE_LOD.d,TREE_LOD.fade]), // the tidal forest (v11): a trunk in the wind — a slow sway from the crown, never capped to the water, never leaning to the current (land: chunks.js makeInstanced gives it no aCur); since v11.188 cut at TREE_LOD.d, where its far copy takes over (MATTRF), to v11.187 drawn whole to its cell's FLORA_FAR edge
   MATWD=swayMaterial(0.25,0.35,18,1,false,27,false,false,[WOOD_LOD.d,WOOD_LOD.fade],0.25); // the platewood (v11.180): a tall trunk in the wind, its plates lit through a little (thin); cut at WOOD_LOD.d, where its far copy takes over (MATWDF; to v11.289 at FLORA_FAR, where the terrain's shell rose)
 MATTR.land=true;MATWD.land=true; // thin (the last argument, v11.13): the share of the far face's light that comes through a blade — the weed, bladders, rafts, whips, the tussock; not the stipe, not the trunks

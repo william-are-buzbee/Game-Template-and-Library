@@ -75,14 +75,14 @@ ok([...X.POOLS.values()].every(P=>{let hid=false;for(const b of P.blocks){if(!b.
 ok(s0.every(([f,ch,b])=>same(b,blockOf(f,ch))),'every block\'s data intact after the packing');sent();
 m5.group.visible=true;c5.near=true;X.poolCull(0);check('all back in view');u=sent();ok([...X.POOLS.values()].every(P=>P.nVis===P.n&&P.nDraw===P.n)&&s0.every(([f,ch,b])=>same(b,blockOf(f,ch)))&&u.data===0,'all seen again, data intact, '+u.hide+' bytes of flags sent');
 X.POOL_TILE.on=true;
-// the tiles (v11.212): each cell's block in K×K, in tile order, every instance inside its tile and its sphere, the rng's order kept within a tile, and
+// the tiles (v11.212): each cell's block in K×K (v11.300: K the pool's own, kf for a mesh cut within POOL_TILE.fine), in tile order, every instance inside its tile and its sphere, the rng's order kept within a tile, and
 // no instance within its pool's reach ever hidden by its tile (the stub has no frustum: the reach is the part checked here; the view's is the browser's)
-{const K=X.POOL_TILE.k;let bad=[],nb=0,inst=0;
-  for(const P of X.POOLS.values()){const M=P.im.instanceMatrix.array,ox=X.ORIGIN.x,oz=X.ORIGIN.z;
+{let bad=[],nb=0,inst=0;const ks=new Set();
+  for(const P of X.POOLS.values()){const K=P.tk,M=P.im.instanceMatrix.array,ox=X.ORIGIN.x,oz=X.ORIGIN.z;ks.add(K);if(K!==(X.cutFarOf(P.mat)<=X.POOL_TILE.fine?X.POOL_TILE.kf:X.POOL_TILE.k))bad.push(P.f.id+': tiles of '+K+' for a cut at '+X.cutFarOf(P.mat));
     for(const b of P.blocks){nb++;const ch=b.ch;for(let k=b.start;k<b.start+b.count;k++){inst++;const x=M[k*16+12]+ox,y=M[k*16+13],z=M[k*16+14]+oz;
       const ti=Math.min(K-1,Math.max(0,Math.floor((x-ch.x0)/X.CELL*K))),tj=Math.min(K-1,Math.max(0,Math.floor((z-ch.z0)/X.CELL*K)));if(tj*K+ti!==b.t){bad.push(P.f.id+': an instance outside its tile');break;}
       if(Math.hypot(x-b.x,y-b.y,z-b.z)>b.e+1e-3){bad.push(P.f.id+': an instance outside its sphere');break;}}}}
-  ok(bad.length===0,'every instance in its tile and its sphere: '+nb+' blocks, '+inst+' instances'+(bad.length?' — '+bad.slice(0,3).join('; '):''));}
+  ok(bad.length===0&&ks.size===2,'every instance in its tile and its sphere, the tiles '+[...ks].join(' and ')+' a side by the pool\'s cut (v11.300): '+nb+' blocks, '+inst+' instances'+(bad.length?' — '+bad.slice(0,3).join('; '):''));}
 {const P=[...X.POOLS.values()].sort((a,b)=>b.n-a.n)[0],ch=[...X.chunks.values()][4],bs=P.blocks.filter(b=>b.ch===ch);
   ok(bs.length>1&&bs.every((b,i)=>i===0||b.t>bs[i-1].t),'a cell\'s blocks in a pool: '+bs.length+' tiles of '+P.f.id+', in tile order as written');}
 {const all=[...X.chunks.values()];for(const ch of all){ch.group.visible=true;ch.near=true;}const c=X.camera.position,keep=c.clone();

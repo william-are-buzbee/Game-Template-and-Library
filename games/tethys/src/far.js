@@ -221,6 +221,10 @@ function farBlade(T,y,a,L,w0,w1,dy,k){const c=Math.cos(a),s=Math.sin(a),r0=0.05,
   for(const t of [[A,B,C],[A,C,D]]){const [a1,b1,c1]=t,ny=(c1[0]-a1[0])*(b1[2]-a1[2])-(b1[0]-a1[0])*(c1[2]-a1[2]);T.push(ny<0?[a1,c1,b1,k]:[a1,b1,c1,k]);}}
 // a flat disc of n sides at height y, radius r (a float laid flat), as a fan from its first corner: n−2 triangles, facing up
 function farDisc(T,y,r,n,ph,k){const P=i=>[Math.cos(ph+i/n*TAU)*r,y,Math.sin(ph+i/n*TAU)*r];for(let i=1;i<n-1;i++){const a=P(0),b=P(i),c=P(i+1),ny=(c[0]-a[0])*(b[2]-a[2])-(b[0]-a[0])*(c[2]-a[2]);T.push(ny<0?[a,c,b,k]:[a,b,c,k]);}}
+// a lens of n sides at height y, radius r (v11.300, LAND.md Open 9: a far tree's tier): a cone up to y + up·r over it and one down to y − dn·r under it, 2n
+// triangles, the under one in the shade (kd of k) — a flat disc seen from a low eye is a line, and a stand of them trunks with the sky between
+function farLens(T,y,r,n,ph,k,up,dn,kd){const P=i=>[Math.cos(ph+i/n*TAU)*r,y,Math.sin(ph+i/n*TAU)*r],U=[0,y+up*r,0],D=[0,y-dn*r,0],ku=[k[0]*kd,k[1]*kd,k[2]*kd];
+  for(let i=0;i<n;i++){const a=P(i),b=P(i+1);for(const [c,q,s] of [[U,k,1],[D,ku,-1]]){const ny=(c[0]-a[0])*(b[2]-a[2])-(b[0]-a[0])*(c[2]-a[2]);T.push(ny*s<0?[a,c,b,q]:[a,b,c,q]);}}}
 // The stipe (v11.155): flora.js stipeB's middle ecotype (k 1) — the stalk 0.16 → 0.065 m (three sides for its five), four nodes of two flat
 // blades each for its seven, spiralling as its do and 1.3× longer and wider for the nodes left out, and the canopy whorl's five blades just under
 // the top; its vertex colours (WSTEM, W) under the real tint (FAR_IMP `pig`). 32 triangles (the cards were 10).
@@ -262,13 +266,16 @@ function farTreeGeo(){
 // across) by the crown's reach a tenth of its height at a time: a disc for each tier (y, r in metres; the top's sunlit, the lower's shaded) on a trunk (r0,
 // r1 its radius at the foot and the top, y1 its top), the lite one (the regions') its upper discs on a three-faced spike; the colonnade's full copy stands
 // its crown on a ring of its columns (cols: [radius out, the column's radius, how many]). The other variants are scaled from it (scene.js WOOD_LOD,
-// CAND_LOD, COL_LOD: hs and hw). The pagoda's full copy 4 discs and a six-sided trunk, 32 triangles (460–916 the real one); the candelabra's 26 (950–1,660);
-// the colonnade's 74 (2,270–9,980 since v11.298.1, its laterals; 1,240–4,290 to v11.298)
+// CAND_LOD, COL_LOD: hs and hw). The pagoda's full copy 4 tiers on its trunk, 62 triangles since v11.300's lenses (26 as discs; 460–916 the real one); the
+// candelabra's 48 (21; 950–1,660); the colonnade's 84 (57; 2,270–9,980 since v11.298.1, its laterals; 1,240–4,290 to v11.298); the lite ones 23 each (13)
 const WOOD_FAR=[{r0:0.62,r1:0.17,y1:21.3,d:[[12.8,4.8],[16.3,7.9],[19.1,10.1],[21.6,7.5]],lite:2},{r0:1.7,r1:1.2,y1:9,d:[[10.6,11.6],[13.4,10.6],[16.5,8.2]],lite:1},{r0:1.1,r1:0.4,y1:22.5,d:[[11.2,26.5],[14.4,25],[22.4,5.5]],lite:1,cols:[[8,0.8,6],[15,0.6,6]]}]; // v11.298.1: the colonnade's discs 24 and 22 m to v11.298, before its laterals
+// v11.300 (LAND.md Open 9, the person's "distant trees tend to have flat parts that you can see through"): each tier a lens (farLens) — up and dn its cones'
+// heights over its radius (a tier's plates spread ~2 m deep on the real ones), kd the shade under it; the full copy heptagons, the regions' pentagons
+const WOOD_LENS={up:0.14,dn:0.1,kd:0.72};
 function farWoodGeo(form,lite){const T=[],W=WOOD_FAR[form],TR=WOOD_C.trunk.map((v,i)=>v/WOOD_C.leaf[i]),n=W.d.length;
   if(lite){const P=a=>[Math.cos(a)*W.r0,0,Math.sin(a)*W.r0],top=[0,W.y1,0];for(let k=0;k<3;k++)outTri(T,P(0.4+k/3*TAU),P(0.4+(k+1)/3*TAU),top,TR);}
   else{farStalk(T,3,W.r0,W.r1,0,W.y1,0.4,TR);if(W.cols)for(const [R,r,m] of W.cols)for(let c=0;c<m;c++){const a=c/m*TAU+R*0.1,x=Math.cos(a)*R,z=Math.sin(a)*R,Q=b=>[x+Math.cos(b)*r,0,z+Math.sin(b)*r],top=[x,W.d[0][0],z];for(let k=0;k<3;k++)outTri(T,Q(k/3*TAU),Q((k+1)/3*TAU),top,TR);}}
-  for(let t=lite?W.lite:0;t<n;t++)farDisc(T,W.d[t][0],W.d[t][1],7,0.4+t*0.9,t===n-1||(form===2&&t===0)?[1.06,1.06,1.0]:[0.86,0.88,0.9]);
+  for(let t=lite?W.lite:0;t<n;t++)farLens(T,W.d[t][0],W.d[t][1],lite?5:7,0.4+t*0.9,t===n-1||(form===2&&t===0)?[1.06,1.06,1.0]:[0.86,0.88,0.9],WOOD_LENS.up,WOOD_LENS.dn,WOOD_LENS.kd);
   return impGeo(T);}
 // stride: one impostor per that many of the real thing. w: card width factor on the kelp's scale. r: pad extent (local units of the real geometry) for rafts.
 // pig (v11.124): tinted as the real instances are — pigment(h, line) with the place's stain (grow.js tintBy) — not from the species' list. hs: the real

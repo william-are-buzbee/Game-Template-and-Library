@@ -25,7 +25,7 @@ function hOut(ch,x,z){return x<ch.x0||x>ch.x0+CELL||z<ch.z0||z>ch.z0+CELL?sample
 
 function makeChunk(i,j){
   const x0=i*CELL-HALF,z0=j*CELL-HALF,hg=new Float32Array(GR*GR),fg=new Float32Array(GR*GR*NF),[ox,oz]=originOf(x0,z0),group=new THREE.Group();group.position.set(ox,0,oz); // v11.110: the group at the cell's corner, everything in it local to that (ox, oz)
-  return {i:i,j:j,k:ckey(i,j),x0:x0,z0:z0,ox:ox,oz:oz,cx:x0+CELL/2,cz:z0+CELL/2,hg:hg,fg:fg,lz:null,landN:0,minH:0,maxH:-1e9,tv:null,group:group,creatures:[],schools:[],eggs:[],meshes:[],plumes:[],lightSrc:[],solids:[],seeps:[],hash:makeHash(),solidR:0,sphere:null,terrain:null,shBig:[], // terrain, shBig (v11.30): the ground's mesh and the structures' shadow proxies, casters into the world's map (scene.js updateShadowS)
+  return {i:i,j:j,k:ckey(i,j),x0:x0,z0:z0,ox:ox,oz:oz,cx:x0+CELL/2,cz:z0+CELL/2,hg:hg,fg:fg,lz:null,landN:0,minH:0,maxH:-1e9,tv:null,tvf:null,group:group,creatures:[],schools:[],eggs:[],meshes:[],plumes:[],lightSrc:[],solids:[],seeps:[],hash:makeHash(),solidR:0,sphere:null,terrain:null,shBig:[], // terrain, shBig (v11.30): the ground's mesh and the structures' shadow proxies, casters into the world's map (scene.js updateShadowS)
     pooled:[],flora:[],near:true,ac:new Float32Array(16),sheds:[], // sheds (v11.66): the cast carapaces dropped in this cell in play (creatures_ai.js dropShed) // pooled (v11.52): the species pools this cell has written a block into (poolAdd); taken out on unload // ac: the swaying flora's height summed in a 4×4 grid of the cell — the forest's sound (audio.js) // flora: the instanced meshes hidden once the cell is past FLORA_FAR (v11.12, cullChunks); near: whether they are drawn now
     h:function(x,z){let fx=clamp((x-x0)/STEP,0,CH_RES-0.001),fz=clamp((z-z0)/STEP,0,CH_RES-0.001);const ix=Math.floor(fx),iz=Math.floor(fz),tx=fx-ix,tz=fz-iz;const a=hg[iz*GR+ix],b=hg[iz*GR+ix+1],c=hg[(iz+1)*GR+ix],d=hg[(iz+1)*GR+ix+1];return a+(b-a)*tx+(c-a)*tz+(a-b-c+d)*tx*tz;},
     f:function(x,z){const ix=clamp(Math.round((x-x0)/STEP),0,CH_RES),iz=clamp(Math.round((z-z0)/STEP),0,CH_RES);return fg.subarray((iz*GR+ix)*NF,(iz*GR+ix+1)*NF);}, // the conditions at the nearest vertex
@@ -203,7 +203,7 @@ function poolSnap(px,pz){if(!ORIGIN.on||(Math.abs(px-ORIGIN.x)<ORIGIN.snap&&Math
 function originOf(x0,z0){return ORIGIN.on?[x0,z0]:[0,0];}
 function instLocal(im,list,ox,oz,get){const a=im.instanceMatrix.array;for(let i=0;i<list.length;i++){const e=get(list[i]).elements;a[i*16+12]=e[12]-ox;a[i*16+14]=e[14]-oz;}}
 const POOL_SPHERE=new THREE.Sphere(new THREE.Vector3(0,0,0),2*Math.max(-WX0,WX1,-WZ0,WZ1)+2000);
-function poolFor(f,geo,mat,vars,cur,key){const K=key||f;let P=POOLS.get(K);if(P)return P;P={f:f,src:geo,mat:mat,vars:!!vars,cur:cur,cap:0,n:0,nVis:0,nDraw:0,calm:0,blocks:[],geo:null,im:null,R0:poolReach(f,geo),nFar:0,nNear:0,lod:null,plod:null};poolAlloc(P,Math.max(64,Math.round((f.per||60)*Q.flora*12)));POOLS.set(K,P);return P;} // key (v11.242): a split species' light pool's (f.split.key); nFar, nNear, plod (v11.241): the seen instances its light copy draws, the end of its last near block, the copy's mesh
+function poolFor(f,geo,mat,vars,cur,key){const K=key||f;let P=POOLS.get(K);if(P)return P;P={f:f,src:geo,mat:mat,vars:!!vars,cur:cur,cap:0,n:0,nVis:0,nDraw:0,calm:0,blocks:[],geo:null,im:null,R0:poolReach(f,geo),nFar:0,nNear:0,lod:null,plod:null,tk:cutFarOf(mat)<=POOL_TILE.fine?POOL_TILE.kf:POOL_TILE.k};poolAlloc(P,Math.max(64,Math.round((f.per||60)*Q.flora*12)));POOLS.set(K,P);return P;} // key (v11.242): a split species' light pool's (f.split.key); nFar, nNear, plod (v11.241): the seen instances its light copy draws, the end of its last near block, the copy's mesh; tk (v11.300): its tiles a side (POOL_TILE)
 function poolAlloc(P,cap){ // the pool's mesh at capacity cap, what is written carried over; the old geometry disposed
   const old=P.im,g=P.src.clone();
   if(P.vars)g.setAttribute('aVar',new THREE.InstancedBufferAttribute(new Float32Array(cap),1));
@@ -232,7 +232,7 @@ function poolPlod(P){const f=P.f;if(!(Q.lod>0)||!f||!f.gpL||P.lod)return;
   const m=new THREE.InstancedMesh(g,f.mpL,P.cap);cutFit(f.mpL,f.geo);m.instanceMatrix=P.im.instanceMatrix;m.instanceColor=P.im.instanceColor;m.frustumCulled=false;
   m.count=P.nDraw;m.onBeforeRender=function(){this.count=P.nDraw;};P.plod=m;poolGroup.add(m);}
 function poolCount(P){return P.plod||P.lod?P.nNear:P.nDraw;} // what the whole plant's mesh draws (v11.298: with a far copy too)
-function tileFar(b,was,P){const v=b.ch.tv;if(v===null)return false;const d=v[b.t*7+6]-b.re;if(P.lod){const c=cutFarOf(P.mat);return d>(was?c:c+PLOD_HYS);}return was?d>Q.lod-PLOD_HYS:d>Q.lod+PLOD_HYS;} // its nearest instance past Q.lod (a few metres' hysteresis); v11.298, a pool with a far copy (poolLod): past the tree's own cut, the hysteresis only beyond it (the copy is cut inside it, so a far tile never comes nearer than the cut)
+function tileFar(b,was,P){const v=b.k===POOL_TILE.k?b.ch.tv:b.ch.tvf;if(v===null)return false;const d=v[b.t*7+6]-b.re;if(P.lod){const c=cutFarOf(P.mat);return d>(was?c:c+PLOD_HYS);}return was?d>Q.lod-PLOD_HYS:d>Q.lod+PLOD_HYS;} // its nearest instance past Q.lod (a few metres' hysteresis); v11.298, a pool with a far copy (poolLod): past the tree's own cut, the hysteresis only beyond it (the copy is cut inside it, so a far tile never comes nearer than the cut)
 // v11.298: to v11.297 a pool with a far copy drew the whole tree on every seen tile to the copy's end (FLORA_FAR), the shader cutting it at WOOD_LOD.d —
 // 66 triangles a platewood; the forms' 900–1,300 made it 2.6M triangles at the wood
 const PLOD_HYS=4; // m
@@ -302,22 +302,27 @@ function poolPack(P){ // the seen blocks first — the near, then the far (v11.2
 // 44–59% at 3×3, 40–55% at 4×4. Invisible by construction: a tile is hidden only when its sphere — every instance's place and its plant's reach from
 // the root, by its scale, and 2 m for the sway — is out of the view, or its nearest instance past the reach the shader cuts at; the shadow passes draw
 // every block as before (scene.js updateShadowS), and the order within a tile is the rng's.
-const POOL_TILE={on:true,k:3}; // k tiles a side (72 m at 3)
+// v11.300: a pool whose own mesh is cut near (its material's far edge under `fine`: the ground cover, the herbs, the seagrass, the near trees) in kf × kf
+// (36 m): a 72 m tile is sent whole when its nearest instance is within the cut, so a cut at d drew out to d + 50 m or so, and the nearer the cut the
+// more of it that was — at the worst wood of report #286 (tp(46393,-14051), 10 m over a cloud forest) 7.35M → 6.16M triangles, the whorl herb's 1.07M →
+// 0.74M. The rest stay at k: at 6 the atoll's kelp (FLORA_FAR's reach) sent 7% less for 11,730 blocks against 4,244 and 0.14 ms more a frame to cull.
+const POOL_TILE={on:true,k:3,kf:6,fine:250}; // k tiles a side (72 m at 3), kf a fine pool's (36 m), fine the cut (m) a pool's is at or under to be one
 let tvOn=false;
 function tileView(){ // once a frame, for every loaded cell's tiles: each centre's signed distance to the view's six planes and to the camera (ch.tv, 7 a tile) — a pool's block then compares
-  const pl=frustum.planes,K=POOL_TILE.k,c=camera.position;tvOn=!!pl; // (the stub's frustum has no planes: the reach alone)
-  for(const ch of chunks.values()){if(!ch.sphere)continue;if(!ch.tv)ch.tv=new Float64Array(K*K*7);const v=ch.tv,y=ch.sphere.center.y;
-    for(let tj=0;tj<K;tj++)for(let ti=0;ti<K;ti++){const o=(tj*K+ti)*7,x=ch.x0+(ti+0.5)*CELL/K,z=ch.z0+(tj+0.5)*CELL/K;
-      if(tvOn)for(let i=0;i<6;i++){const p=pl[i];v[o+i]=p.normal.x*x+p.normal.y*y+p.normal.z*z+p.constant;}
-      v[o+6]=len3(x-c.x,y-c.y,z-c.z);}}}
+  const pl=frustum.planes,c=camera.position;tvOn=!!pl; // (the stub's frustum has no planes: the reach alone)
+  for(const ch of chunks.values()){if(!ch.sphere)continue;if(!ch.tv){ch.tv=new Float64Array(POOL_TILE.k*POOL_TILE.k*7);ch.tvf=new Float64Array(POOL_TILE.kf*POOL_TILE.kf*7);}const y=ch.sphere.center.y;
+    for(let w=0;w<2;w++){const K=w?POOL_TILE.kf:POOL_TILE.k,v=w?ch.tvf:ch.tv; // the coarse tiles and the fine (v11.300)
+      for(let tj=0;tj<K;tj++)for(let ti=0;ti<K;ti++){const o=(tj*K+ti)*7,x=ch.x0+(ti+0.5)*CELL/K,z=ch.z0+(tj+0.5)*CELL/K;
+        if(tvOn)for(let i=0;i<6;i++){const p=pl[i];v[o+i]=p.normal.x*x+p.normal.y*y+p.normal.z*z+p.constant;}
+        v[o+6]=len3(x-c.x,y-c.y,z-c.z);}}}}
 function poolFar(P){return P.lod?Math.max(cutFarOf(P.mat),cutFarOf(P.lod.material)):cutFarOf(P.mat);} // what any mesh on the pool's buffers draws to: its own material's cut, or its far copy's
 function cutFarOf(m){return m.cutU?m.cutU.value.y:m.cutAt===undefined?1e9:m.cutAt?m.cutAt[0]:FLORA_FAR;} // the far edge the material's shader cuts at (scene.js farCut): none, FLORA_FAR's, or its own. A pool with a far copy (poolLod: the tidewood's) reaches as far as the copy — the copy shares the pool's flags, and the near tree's cut is where the copy begins
-function tileSeen(b,reach){const v=b.ch.tv;if(v===null)return true;const o=b.t*7;if(v[o+6]-b.re>reach)return false; // past the reach: its nearest instance farther than the shader cuts at
+function tileSeen(b,reach){const v=b.k===POOL_TILE.k?b.ch.tv:b.ch.tvf;if(v===null)return true;const o=b.t*7;if(v[o+6]-b.re>reach)return false; // past the reach: its nearest instance farther than the shader cuts at
   if(tvOn){const r=-b.rr;if(v[o]<r||v[o+1]<r||v[o+2]<r||v[o+3]<r||v[o+4]<r||v[o+5]<r)return false;}return true;} // wholly behind one of the view's planes
 function poolReach(f,geo){const g=f&&f.geo||geo;if(!g||!g.attributes||!g.attributes.position)return 10;if(!g.boundingSphere&&g.computeBoundingSphere)g.computeBoundingSphere();const b=g.boundingSphere;return b&&b.center?b.center.length()+b.radius:10;} // a plant's reach from its root (the packed geometry's: a pulled one carries no places)
 let tileTmp=new Float32Array(0);const TILE_N=new Int32Array(64),TILE_AT=new Int32Array(64);let tileOf=new Uint8Array(0);
 function poolTiles(P,ch,s,n){ // the block [s, s+n) just written: put in tile order (stable: the rng's order within a tile), a block a tile with its sphere
-  const K=POOL_TILE.k,M=P.im.instanceMatrix.array,ox=ORIGIN.x,oz=ORIGIN.z;if(tileOf.length<n)tileOf=new Uint8Array(n*2);TILE_N.fill(0,0,K*K);
+  const K=P.tk,M=P.im.instanceMatrix.array,ox=ORIGIN.x,oz=ORIGIN.z;if(tileOf.length<n)tileOf=new Uint8Array(n*2);TILE_N.fill(0,0,K*K);
   for(let i=0;i<n;i++){const k=s+i,ti=Math.min(K-1,Math.max(0,Math.floor((M[k*16+12]+ox-ch.x0)/CELL*K))),tj=Math.min(K-1,Math.max(0,Math.floor((M[k*16+14]+oz-ch.z0)/CELL*K))),t=tj*K+ti;tileOf[i]=t;TILE_N[t]++;}
   let a=0;for(let t=0;t<K*K;t++){TILE_AT[t]=a;a+=TILE_N[t];}
   let sorted=true;for(let i=1;i<n;i++)if(tileOf[i]<tileOf[i-1]){sorted=false;break;}
@@ -326,7 +331,7 @@ function poolTiles(P,ch,s,n){ // the block [s, s+n) just written: put in tile or
   for(let t=0;t<K*K;t++){const c=TILE_N[t];if(!c)continue;const s0=s+TILE_AT[t];let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,z0=1e9,z1=-1e9,sc=0;
     for(let k=s0;k<s0+c;k++){const x=M[k*16+12]+ox,y=M[k*16+13],z=M[k*16+14]+oz;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;if(z<z0)z0=z;if(z>z1)z1=z;const q=Math.max(len3(M[k*16],M[k*16+1],M[k*16+2]),len3(M[k*16+4],M[k*16+5],M[k*16+6]),len3(M[k*16+8],M[k*16+9],M[k*16+10]));if(q>sc)sc=q;}
     const e=0.5*len3(x1-x0,y1-y0,z1-z0),bx=(x0+x1)/2,by=(y0+y1)/2,bz=(z0+z1)/2,ti=t%K,tj=(t-ti)/K,off=len3(bx-(ch.x0+(ti+0.5)*CELL/K),by-(ch.sphere?ch.sphere.center.y:by),bz-(ch.z0+(tj+0.5)*CELL/K)),r=e+P.R0*sc+2;
-    P.blocks.push({ch:ch,start:s0,count:c,vis:false,far:false,t:t,x:bx,y:by,z:bz,e:e,r:r,rr:off+r,re:off+e});}} // rr, re: its sphere's and its extent's reach about the tile's centre (tileView's point)
+    P.blocks.push({ch:ch,start:s0,count:c,vis:false,far:false,t:t,k:K,x:bx,y:by,z:bz,e:e,r:r,rr:off+r,re:off+e});}} // rr, re: its sphere's and its extent's reach about the tile's centre (tileView's point)
 function poolCull(dt){ // after cullChunks has set every cell's visible and near (and `frustum`): each block's flags to its cell's and its tile's sight — and, with a light copy (v11.241), near or far — the counts to the last seen and the last near block; the loosest pool packed
   let best=null,bl=0;tileView();
   for(const P of POOLS.values()){const B=P.blocks,H=P.geo.attributes.aHide,L=P.plod!==null||P.lod!==null;let moved=false;
