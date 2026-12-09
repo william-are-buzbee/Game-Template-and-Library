@@ -593,7 +593,9 @@ power (172 m across, 30 m tall at the most), no other tree within its reach (`wo
 `jRing`, `J_BAND`) are no taller than 9 cm and swell less past a 25 cm radius. All three `MATWD` (a slow sway, thin 0.25, `land`), cut at `WOOD_LOD.d`
 (220 m; 90 on the low tier); a tile whose nearest tree is past it is the far copy's alone (chunks.js `tileFar` with a far copy, v11.298: to v11.297 the
 tree was drawn to 450 m and cut in the shader). **Its far copy** (v11.290, GLOBE §11.3; far.js `farPlatewoodGeo` — since v11.298 `farWoodGeo`, a copy a form from its measured crown, `WOOD_FAR`, and scene.js `CAND_LOD`, `COL_LOD`, each variant's height and width apart, `hs`, `hw`; scene.js `WOOD_LOD`, `MATWDF`): past that, the same tree as a
-three-sided trunk and a flat heptagon a tier (21 triangles) on the pool's own instances (chunks.js `poolLod`, as the tidewood's) to the near cells' edge,
+three-sided trunk and a flat heptagon a tier (21 triangles; since v11.300 each tier a lens, far.js `farLens`, `WOOD_LENS`: a cone 0.14 of the tier's
+radius up over it and 0.1 down under it, the underside in shade at 0.72 — a flat disc from a low eye is a line, and a far stand was its trunks with the sky
+between, LAND.md Open 9; the pagoda's copy 62 triangles, the candelabra's 48, the colonnade's 84, the regions' 23 each, from 26, 21, 57 and 13) on the pool's own instances (chunks.js `poolLod`, as the tidewood's) to the near cells' edge,
 and past a cell's `FLORA_FAR` edge the far regions' copies (13: the top two tiers on a three-faced spike, the lowest under the fill), scaled whole by the
 variant, their trunks drawn in to the axis over 300 → 450 m (under a pixel past it, drawn as a picket of pink pixels), shrunk into their roots over `WOOD_RISE` as the shell rises over them. The
 copies are the trees: a tree's size, turn, variant and tint are its try's hash (chunks.js `woodPick`), not the cell's stream, and far.js `woodImpGen` walks
@@ -623,13 +625,14 @@ land cell's only: a species with `land` skips a cell without, its own stream, no
 | brake | fronds · `fanBrakeB` (v11.299; `brakeB`, `frond` to v11.298) | `dv` ≥ 2.8 (soft 0.6), `r` ≥ 0.55 (soft 0.1), `wc` ≤ 0.4 (soft 0.35), `hi` ≤ 0.2, `bog` ≤ 0.1, `wd` ≤ 0.45 (soft 0.3) | 1200 · 0.8–1.6 · `THIN_CUT` |
 | whorl | jointed · `whorlB` (v11.299) | a wet canopy's floor (`dv` ≥ 3, soft 0.5; `wc` ≥ 0.45, soft 0.25; `r` ≥ 0.7, soft 0.2; `hi` ≤ 0.3); a bog's margin (`dv` ≥ 2.6, `bog` 0.15–0.6, `r` ≥ 0.55) × 0.6 | 2000 · 0.8–1.4 · `HERB_CUT` |
 | splitribbon | fronds · `splitRibbonB` (v11.299), `comb` 0.6 | the wind's load (`wd` ≥ 0.45, soft 0.25), `r` ≥ 0.45 (soft 0.15), `wc` ≤ 0.5 (soft 0.3), `dv` ≥ 2.6, `hi` ≤ 0.3 | 2400 · 0.7–1.2 · `HERB_CUT` |
-| cushion | mats · `cushionB` | a wet young flow (`dv` 1.8–3.4, soft 0.5; `r` ≥ 0.75); the cloud band (`cl` ≥ 0.4, `dv` ≥ 2.2); a bog (`bog` ≥ 0.3); over the inversion × 0.6 | 1500 · 0.6–1.4 · `THIN_CUT` |
+| cushion | mats · `cushionB` | a wet young flow (`dv` 1.8–3.4, soft 0.5; `r` ≥ 0.75); the cloud band (`cl` ≥ 0.4, `dv` ≥ 2.2); a bog (`bog` ≥ 0.3); over the inversion × 0.6 | 1500 · 0.6–1.4 · `MOSS_CUT` |
 
 Their colour is the place's (grow.js `zoneTint`, flora.js `LANDC`; no pick, no draw): the line's `dry` to `wet` by smooth(0.38, 0.6) of the rain index (the turf's
 split), a bog's colour by the bog's share where the line has one, the cloud band's darker leaf and mats by its share (WOOD_Z `leafK`, `moss`, `mossK`), and
 the grey of hairs (`hairK`, `hairL`) by the share over the inversion or `hy` of the crowns' young-ground term. The turf's paint (chunks.js `TURF_C`:
-`grass`, `hay`, `hy` 0) takes the same. The tussock, the brake and the cushion are drawn to `THIN_CUT` [160, 40] (scene.js `MATGT`, MATGL's program
-with its own cut), the whorl herb and the split ribbon to `HERB_CUT` [90, 25] (`MATGH`, the same program). A `comb` (v11.299) turns the plant's local +x
+`grass`, `hay`, `hy` 0) takes the same. The tussock and the brake are drawn to `THIN_CUT` [160, 40] (scene.js `MATGT`, MATGL's program
+with its own cut), the whorl herb and the split ribbon to `HERB_CUT` [90, 25] (`MATGH`, the same program), the cushion to `MOSS_CUT` [50, 15]
+(v11.300, `MATGM`: domes under 0.25 m tall, under 5 px past 50 m; to v11.299 `THIN_CUT`, 10,657 drawn at the densest wood of report #286). A `comb` (v11.299) turns the plant's local +x
 downwind (`-WIND_A`) ± half its value, a draw in place of the random yaw's. None of them, nor the wood, takes the sea's stain (chunks.js `floraChem`).
 
 ## The surface
@@ -2909,6 +2912,12 @@ pool. The same flags and packing as the cells', so turning still writes only fla
 plants' triangles sent were on screen and within reach — a cell was sent whole when any of it was. Settled, the triangles sent at test/gpu.js's places at
 1600×900: the forest 3.84M → 2.55M, the atoll 4.62 → 3.25, the shore 4.87 → 3.39, the coast 3.66 → 2.71; a revolution at (430, 50) +6.5% bytes sent; poolCull
 ~0.1–0.2 ms a frame more. Invisible by construction (test/pool.js: no instance within reach is hidden by its tile; test/fill.js: the picture the same).*
+
+*v11.300: a pool whose own mesh is cut near — its material's far edge at or under `POOL_TILE.fine` (250 m): the ground cover, the herbs, the seagrass, the
+near trees — is tiled `kf`² (6×6, 36 m; the pool's `tk`, and `tileView`'s `ch.tvf` beside `ch.tv`). A tile is sent whole when its nearest instance is within
+the cut, so a cut at d drew out to d + 50 m in 72 m tiles, and to d + 25 in 36. At report #286's densest wood (`tp(46393,-14051)`, 10 m over a cloud forest)
+7.35M → 6.16M triangles, the whorl herb's 1.07M → 0.74M. The rest stay at 3: at 6 the atoll's kelp sent 7% less for 2.8× the blocks and 0.14 ms more a
+frame to cull.*
 
 **What a frame asks of the GPU, counted (v11.179, 18 Nov 2026; `test/gpu.js`, held to `test/gpu.json` in CI).** At 1600×900, the mean a frame of 12
 once the place has loaded, the high tier: the forest (330, −12, 0) 298 draws, 6.07M triangles, 28 program changes, 1,375 uniforms, 2 passes, 327 KB to
