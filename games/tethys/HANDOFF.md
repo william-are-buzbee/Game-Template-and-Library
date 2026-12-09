@@ -4,6 +4,15 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.302 (9 Dec 2026): the land's lineage — how it breeds and travels, and what crossed** (`LANDLIFE.md`, new, above LAND.md; LAND decided 13;
+TETHYS.md the lineages and the rule). Design only, nothing in the game changed. Earth's ladder sorted by how many times each step evolved: spores,
+cones, wind pollen, floating and clinging seeds certain or likely; the seed very likely; animal-carried pollen and fleshy seed coats likely where
+their animal is; the flower and dust seeds once, so none. The person: no flowers; the islands' seed carrier a sea-feeding flyer that nests on land,
+seeds stuck to it ("for now"). So the islands are spore plants (wind), drift seeds (sea) and clinging seeds from the flyer's colonies; the dust-seed
+tree and the berries struck, the clinging shrubs added, the fixers and rosettes re-derived. Nothing built changes: every land form in the world is a
+spore plant or a drift seed. **Ask** (LANDLIFE Open): the crosser's clade and body, and whether it hunts the player at the surface; visited cones,
+plain or showy; small flyers on the islands; a fleshy seed born on the islands later; the colonies as places.
+
 **v11.301 (9 Dec 2026): the wet forest's strata, a trial — `strata()` in the console** (LAND.md "The wet forest's strata — the trial (v11.301)",
 Open 10; src/grove.js `gvTreeFanB`, `gvRosetteB`, `gvFixerB`, `gvClimbJB`, `gvClimbRB`, `gvCoat`, `gvNest`, `gvTreeOf`, `gvSegOf`, `STRATA`). Build order 3,
 by decided 8's order (the lineage, mockups, then built): every candidate for the strata under the wet forest's roof planted among the real pagodas,
@@ -52,16 +61,6 @@ The report (#286, v11.298): 120 Hz mostly held; the densest woods 7.5M triangles
 Open from it: the trees' tint against the ferns (LAND Open 8, mended in v11.299), the far trees' see-through discs (Open 9, mended in v11.300). **Ask:** the colonnade
 now (`tp(-826,610,2)`, the widest `tp(103367,-7679,2)`) — enough leaf, and its edge over the pagodas; the dry woodland's candelabras (`tp(1000,250,2)`);
 the wet forest (`tp(-500,0,2)`) and its edge with the dry; the cloud forest's short pagodas (`tp(-5250,500,2)`).
-
-**v11.297 (8 Dec 2026): the grove — the jointed trees and fronds to walk among; H, a person for scale** (LAND.md "Decided (8 Dec 2026)" 9, Open
-6–7; src/grove.js `grove`, `GV_CAND`, `gvCand`, the builders `gvPagodaB`, `gvCandelabraB`, `gvColonnadeB`, `gvFanB`, `gvWhorlB`, `gvRibbonB`, `humanB`,
-`humanToggle`; scene.js `SHS_EXTRA`; input.js H; test/grove.js). After the mockups the person chose the jointed ancestry, kept all three forms and all
-three fronds to try, and asked for a trial in the game: `grove()` in the console plants round you on land a stand of pagodas (a roof, a 40 m emergent),
-the candelabras as a grid of nine (the trunk's girth by the limbs' spread), colonnades over open ground with candelabras between, and a plot of each
-frond, and answers with a `tp()` to each; `grove()` again clears it. H puts a 1.75 m person beside you (in play, the lab and the creator). Nothing in the
-world changes; the wood's rebuild (v11.298) follows what is chosen in the grove. Cost: none until called; planted, ~0.5 M triangles in 13 draws and half
-a second to build. **Ask:** which candelabra; the stand from above and inside; the colonnades' roots; which frond replaces the brake, and where; H's
-figure.
 
 ## Open
 
