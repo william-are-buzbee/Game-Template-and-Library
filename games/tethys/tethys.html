@@ -226,7 +226,7 @@ body.creator #title{opacity:0!important}
 <div id="fade" class="layer"></div>
 <canvas id="spark" class="layer"></canvas>
 <div id="stats"></div>
-<script>window.TETHYS_BUILD={v:"v11.298.1",wh:"16cd00415b1d8570"};</script>
+<script>window.TETHYS_BUILD={v:"v11.299",wh:"497092ad846f031f"};</script>
 <script>
 // loader.js — the page's loader, in tethys.html only, outside the game's bundle and before it: three.js and the world cache fetched side by side, then the
 // game. Since v11.215 (three.js-ready) three.js is loaded as a module — every release after r160 is only that — with import(); its exports are copied onto
@@ -1794,10 +1794,12 @@ const AGE_D={slip:[6.5,3.5],slipS:[0.05,1],rain:[-1.3,1],rainR:[0.15,0.9],turf:[
 // (old); a bog's bronze mats (bog, bogK). Calibrated on Hawai'i's flows: under 4 m of rain ~10 yr mostly black, ~50 crusts and ferns, ~150 an open
 // forest, ~400 a closed one; at 0.5 m ~750 yr still barren.
 const AGE_C={lava:[0.085,0.085,0.095],fresh:[2.8,1.6],soil:[3,1.8],patina:[0.32,0.27,0.22],lichen:[0.50,0.51,0.47],moss:[0.27,0.30,0.16],crust:[1.4,2.2,2.8,3.6],crustR:[0.3,0.55,0.85],crustK:0.65,clay:[0.44,0.23,0.14],old:[6,7],bog:[0.37,0.31,0.16],bogK:0.85};
-const _wd={site:0,r:0,dev:0,bog:0,cl:0,hi:0,dry:0,cov:0,c:new Float64Array(3)}; // woodAt's by-products: the site's share without the rain (the open ground's turf, chunks.js terrainColor), the rain index, the development and the bog (v11.294, AGE_D), the cloud band's share and the share over the inversion; the dryness the crown's colour reads and the cover (v11.298: woodForm reads both; dry only where o is asked and there is cover) (v11.296: WOOD_Z's bands, for every land point the ground cover reads, chunks.js landW), the crown's colour (v11.293, WOOD_Z: the trees')
+const WOOD_WIND={ridge:[0.55,0.75],back:[0.2,0.5,0.8,1]}; // v11.299 (LAND.md "The understory"), the wind's load (woodAt's _wd.wind, the split ribbon's land key wd): the windward face (ww) × the greater of a ridge (FI.rel over ridge, as WOOD_FORM's) and the spray belt's back (the spray's let-up over back[0..1], gone over back[2..3]: where the salt has eased enough for a plant and not yet for a tree)
+const _wd={site:0,r:0,dev:0,bog:0,cl:0,hi:0,dry:0,cov:0,wind:0,c:new Float64Array(3)}; // woodAt's by-products: the site's share without the rain (the open ground's turf, chunks.js terrainColor), the rain index, the development and the bog (v11.294, AGE_D), the cloud band's share and the share over the inversion; the dryness the crown's colour reads and the cover (v11.298: woodForm reads both; dry only where o is asked and there is cover) (v11.296: WOOD_Z's bands, for every land point the ground cover reads, chunks.js landW), the crown's colour (v11.293, WOOD_Z: the trees')
 function woodAt(x,z,h,sl,f,o,k){
-  let c=0,r=0,g=0.5,n=0.5,ww=0,dv=f[FI.age];_wd.site=0;_wd.r=0;_wd.dev=dv;_wd.bog=0;_wd.cl=0;_wd.hi=0;_wd.dry=0;
+  let c=0,r=0,g=0.5,n=0.5,ww=0,dv=f[FI.age];_wd.site=0;_wd.r=0;_wd.dev=dv;_wd.bog=0;_wd.cl=0;_wd.hi=0;_wd.dry=0;_wd.wind=0;
   if(h>WOOD.spray[0]){ww=smooth(0.2,0.8,clamp((f[FI.expo]-0.25)/0.75,0,1)); // the windward face: sample()'s expo on land is 0.25 + 0.75 × the record's aspect to the wind
+    {const W=WOOD_WIND,sp=smooth(WOOD.spray[0],WOOD.spray[1]+WOOD.spray[2]*ww,h);_wd.wind=ww*Math.max(smooth(W.ridge[0],W.ridge[1],f[FI.rel]),smooth(W.back[0],W.back[1],sp)*(1-smooth(W.back[2],W.back[3],sp)));} // v11.299: the wind's load — the windward face's ridges and the spray belt's back (sp: the spray's let-up, 0 at its reach's foot, 1 past it)
     const inv=CLOUD_H+CLOUD_T,D=AGE_D,Z=WOOD_Z;_wd.cl=ww*smooth(CLOUD_H-Z.cloud[0],CLOUD_H+Z.cloud[0],h)*(1-smooth(inv-Z.cloud[1],inv+Z.cloud[2],h));_wd.hi=smooth(inv+Z.hair[0],inv+Z.hair[1],h); // v11.296: the zones' bands wherever there is land, not only under a crown
     r=WOOD.base+WOOD.oro*ww*smooth(0,WOOD.lift,h)*(1-smooth(inv,inv+650,h))+WOOD.lee*(1-ww)*smooth(150,700,h)*(1-smooth(inv-350,inv+250,h))-WOOD.inv*smooth(inv+50,inv+750,h)+0.16*(fbm(x*0.0016+11,z*0.0016+37,2)-0.5)*(1-0.6*ww); // the stands at a kilometre's scale (to v11.292 "the lee's burns": LAND.md)
     _wd.r=r;dv=Math.min(dv,lerp(D.slip[0],D.slip[1],smooth(D.slipS[0],D.slipS[1],sl)))+lerp(D.rain[0],D.rain[1],smooth(D.rainR[0],D.rainR[1],r));_wd.dev=dv; // v11.294: the development (AGE_D); the rain index for every land point above the spray's reach since (to v11.293 only where the site took a tree)
@@ -1842,7 +1844,7 @@ function woodSite(gi,gj){const key=gi*1048576+gj;let S=SITES.get(key);if(S!==und
       if(cv>W.cov&&_wd.dry<W.dry&&_wd.dev>W.dv&&_wd.cl<W.cl){const R=lerp(W.R[0],W.R[1],smooth(W.age[0],W.age[1],_wd.dev))*(0.85+0.3*shHash(gi,gj,80)),c=[_wd.c[0],_wd.c[1],_wd.c[2]];let ok=true;
         for(let q=0;q<8&&ok;q++){const a=q/8*TAU,g=sampleH(x+Math.cos(a)*R*0.7,z+Math.sin(a)*R*0.7);if(g<h-WOOD_J.sink||g>h+W.up)ok=false;}
         if(ok){const k=R<W.k[0]?0:R<W.k[1]?1:2,j=[0.85+0.25*shHash(gi,gj,82),0.85+0.25*shHash(gi,gj,83),0.85+0.25*shHash(gi,gj,84)];
-          const sc=R/COL_K[k].R;S={x:x,z:z,h:h,R:R,k:k,sc:sc,sy:Math.pow(sc,W.yk),yaw:shHash(gi,gj,81)*TAU,c:c,j:j,q:tintBy(h,SITE_F,false)};}}}}
+          const sc=R/COL_K[k].R;S={x:x,z:z,h:h,R:R,k:k,sc:sc,sy:Math.pow(sc,W.yk),yaw:shHash(gi,gj,81)*TAU,c:c,j:j};}}}}
   SITES.set(key,S);return S;}
 // the live sites whose reach (and clear) meets the box x0..x1, z0..z1, into out
 function woodSitesIn(x0,z0,x1,z1,out){const W=WOOD_SITE,G=W.g,m=W.R[1]*1.15*W.clear;
@@ -4201,6 +4203,10 @@ const FLORA_FAR=450,FLORA_FADE=90;
 // 300 on the high — at 1600×900 a reed bed at 160–250 m on a shore is clumps 15–20 px tall, and the person kept them there "for now" (option 2; the
 // high tier may follow later). 250, the first guess, left ours' north shore's far bed half-faded (its clumps 200–250 m off, in the fade). Each has a material of its own (its family's program, its own uCut) and fades over the last [1] metres.
 const THIN_CUT=[160,40];
+// The small herbs' (v11.299: the whorl herb, the split ribbon): a metre-tall plant at 90 m is under 9 px at 1600x900, and the wet forest's floor is 46% of the land —
+// past it the fade has them gone, and the fill they cost with it. Not their vertices: a pool sends a whole 72 m tile (chunks.js POOL_TILE) whose nearest point is
+// within the cut, so at tp(-500,0) 3,699 whorl herbs are drawn (0.38M triangles), most past 90 m — culling a herb's pool at its own reach is the wood's pass's
+const HERB_CUT=[90,25];
 // v11.194 (analysis_project.md §4): the cut is a uniform, `uCut` (x: the near edge — an instance nearer is gone, 0 none; y: the far edge; z: the fade
 // into it), each material's own (cutUOf) — made for v11.194's far copies (struck v11.201); kept, as it costs nothing and the pictures are the same.
 // The numbers are the ones the shaders had as literals; a material with no cut has its far edge at NO_CUT, which nothing reaches.
@@ -4286,6 +4292,7 @@ const MATG=swayMaterial(0.35,1.6,2.4,1,false,2.4,false,true,true,0.35),MATSG=swa
   MATGL=swayMaterial(0.35,1.6,2.4,1,false,2.4,false,false,true,0.35), // the tussock: the grass sway on land, never folded to the water (cap); cut
   MATRD=swayMaterial(0.35,1.6,2.4,1,false,2.4,false,false,Q.reed,0.35), // the reed (v11.239): MATGL with its own cut, Q.reed — the same program (the cut is a uniform)
   MATGT=swayMaterial(0.35,1.6,2.4,1,false,2.4,false,false,THIN_CUT,0.35), // the ground cover (v11.296: the tussock, the brake, the cushion): MATGL drawn to THIN_CUT as the seagrass is — under a metre or two, specks past it, and the turf's paint carries it from there
+  MATGH=swayMaterial(0.35,1.6,2.4,1,false,2.4,false,false,HERB_CUT,0.35), // the small herbs (v11.299: the whorl herb, the split ribbon): MATGT to HERB_CUT — the same program (the cut is a uniform)
   MATTR=swayMaterial(0.3,0.45,9,1,false,14,false,false,[TREE_LOD.d,TREE_LOD.fade]), // the tidal forest (v11): a trunk in the wind — a slow sway from the crown, never capped to the water, never leaning to the current (land: chunks.js makeInstanced gives it no aCur); since v11.188 cut at TREE_LOD.d, where its far copy takes over (MATTRF), to v11.187 drawn whole to its cell's FLORA_FAR edge
   MATWD=swayMaterial(0.25,0.35,18,1,false,27,false,false,[WOOD_LOD.d,WOOD_LOD.fade],0.25); // the platewood (v11.180): a tall trunk in the wind, its plates lit through a little (thin); cut at WOOD_LOD.d, where its far copy takes over (MATWDF; to v11.289 at FLORA_FAR, where the terrain's shell rose)
 MATTR.land=true;MATWD.land=true; // thin (the last argument, v11.13): the share of the far face's light that comes through a blade — the weed, bladders, rafts, whips, the tussock; not the stipe, not the trunks
@@ -4747,10 +4754,10 @@ function tintBy(h,f,photo){const yg=smooth(0.15,0.6,f[FI.young]),ht=smooth(0.1,0
   const t=1-keep;if(t<0.01)return null;return [r/t,g/t,b/t,t];}
 // ---------- the ground cover by its zone (v11.296, LAND.md "The ground cover") ----------
 // The land's state a vertex (chunks.js TC_L, ch.lz): LZ's keys, LZN floats — the development (AGE_D), the rain index, the wood's cover, the cloud band's
-// share, the share over the inversion, the bog's (world.js woodAt). A land species' `land` is the best of a list of envelopes over it (landEnv, at the
+// share, the share over the inversion, the bog's, the wind's load (v11.299) (world.js woodAt). A land species' `land` is the best of a list of envelopes over it (landEnv, at the
 // species): each a plateau [lo, hi, e] a key, soft over e (default 15% of the range, as envW), times its k (default 1) — compiled to [k, key, lo, hi, e, …].
 // Its `lc` is its line's colours: wet and dry by the rain (the turf's split), then the zones' shifts as the crowns take them (zoneTint).
-const LZ={dv:0,r:1,wc:2,cl:3,hi:4,bog:5},LZN=6;
+const LZ={dv:0,r:1,wc:2,cl:3,hi:4,bog:5,wd:6},LZN=7; // wd (v11.299): the wind's load (world.js _wd.wind), the split ribbon's
 function landEnv(E){return E.map(e=>{const a=[e.k===undefined?1:e.k];for(const k in e){if(k==='k')continue;const r=e[k];a.push(LZ[k],r[0],r[1],r[2]!==undefined?r[2]:(r[1]-r[0])*0.15);}return new Float64Array(a);});}
 function lzAt(ch,x,z){return (clamp(Math.round((z-ch.z0)/STEP),0,CH_RES)*GR+clamp(Math.round((x-ch.x0)/STEP),0,CH_RES))*LZN;} // a try's nearest vertex, as the ground's colour reads it
 function landW(L,E,o){let b=0;for(let j=0;j<E.length;j++){const e=E[j];let w=e[0];
@@ -11688,66 +11695,38 @@ function tussockB(rg) {
   }
   return {P: P};
 }
-// the brake (v11.296, LAND.md the fronds line): the open ground's fern. A frond is a stalk that rises and arches out into a blade of paired pinnae
-// shortening to its tip (a feather in triangles; each pinna raised a little off the rachis, so a blade seen from the side still shows its face).
-// k 0 a rosette — a fountain of fronds from one crown with hardly a stalk (Earth's sword ferns and Hawai'i's first ferns on a young flow); k 1 a
-// thicket's — tall stalks under broad blades held near level, so a thicket's blades make one layer, its old fronds brown beneath; k 2 a big rosette
-function frond(P, x, z, yaw, H, lean, L, a0, np, droop, col, rg) {
-  const cy = Math.cos(yaw),
-    sy = Math.sin(yaw),
-    v = V3(cy * lean * H, H, -sy * lean * H);
-  if (H > 0.05) P.push(part(G.cyl(0.008, 0.016, v.length() * 1.02, 3, true), x + v.x / 2, v.y / 2, z + v.z / 2, [col[0] * 0.8, col[1] * 0.7, col[2] * 0.6], {dir: v}));
-  const segs = 3,
-    sl = L / segs;
-  let bx = 0,
-    by = 0,
-    a = a0;
-  const R = []; // the rachis' points along its walk (bladeAt's, out along yaw)
-  for (let k = 0; k <= segs; k++) {
-    R.push([bx, by, a]);
-    bx += Math.cos(a) * sl;
-    by += Math.sin(a) * sl;
-    a -= droop / segs;
-  }
-  bladeAt(P, x + v.x, v.y, z + v.z, L, 0.03, yaw, droop, segs, col, a0);
-  for (let i = 0; i < np; i++) {
-    const t = 0.1 + (0.82 * i) / Math.max(1, np - 1),
-      f = t * segs,
-      j = Math.min(segs - 1, Math.floor(f)),
-      u = f - j,
-      p0 = R[j],
-      p1 = R[j + 1],
-      rx = lerp(p0[0], p1[0], u),
-      ry = lerp(p0[1], p1[1], u),
-      pl = L * 0.4 * (1 - 0.72 * t) * (0.85 + rg() * 0.3);
-    for (const sd of [-1, 1])
-      bladeAt(P, x + v.x + cy * rx, v.y + ry, z + v.z - sy * rx, pl, pl * 0.36, yaw + sd * 1.1, 0.3, 1, col, lerp(p0[2], p1[2], u) * 0.3 + 0.28);
-  }
-}
-function brakeB(rg, k) {
-  const P = [],
-    DEAD = [1.3, 0.75, 0.72];
-  if (k === 1) {
-    for (let i = 0; i < 6; i++) {
-      const yaw = (i / 6) * TAU + rg() * 0.8,
-        d = 0.1 + rg() * 0.4;
-      frond(P, Math.cos(yaw) * d, -Math.sin(yaw) * d, yaw, 0.55 + rg() * 0.35, 0.12 + rg() * 0.15, 0.8 + rg() * 0.35, 0.15, 6, 0.45 + rg() * 0.3, W, rg);
-    }
-    for (let i = 0; i < 2; i++) {
-      const yaw = rg() * TAU;
-      frond(P, Math.cos(yaw) * 0.2, -Math.sin(yaw) * 0.2, yaw, 0.25 + rg() * 0.1, 0.8, 0.7 + rg() * 0.2, -0.1, 5, 1.0, DEAD, rg);
-    }
-  } else {
-    const n = k ? 11 : 9,
-      S = k ? 1.3 : 1;
-    for (let i = 0; i < n; i++) {
-      const yaw = (i / n) * TAU + rg() * 0.5,
-        up = i % 3 === 0;
-      frond(P, Math.cos(yaw) * 0.05, -Math.sin(yaw) * 0.05, yaw, 0.08 * S, 0.4, (0.7 + rg() * 0.3) * S, up ? 1.15 : 0.75 + rg() * 0.2, 6, up ? 1.3 : 1.0 + rg() * 0.3, i === n - 1 && k ? DEAD : W, rg);
-    }
-  }
-  return {P: P};
-}
+// the fan brake (v11.299; the brake's places, v11.296; LAND.md the fronds line, decided 10, "The understory"): the line's blade as a forked fan webbed
+// between its forks, unfolding pleated — no fiddlehead, so less Earth's fern (Open 6) — on a stalk; every fourth a young one still folded upright. k 0 a young
+// flow's small clump, k 1 a thicket's — tall stalks under fans held near level, so a thicket's fans make one layer, its old ones brown beneath — k 2 a big
+// clump. The grove's gvFanB at game weight: 7-rib fans (6 triangles), 12 triangles a frond, at most 132 (the brake's fronds were 290–400)
+const FAN={plate:{span:2.0,ribs:7,droop:0.35,pleat:0.07,lob:0.7},young:{span:0.55,ribs:4,droop:0.05,pleat:0.09,lob:0.9},dead:[1.3,0.75,0.72],old:[0.9,0.92,0.95],yc:[1.08,1.1,0.96]}; // the open fan, the folded one; the old fans' brown, the older and the young's shades (over the zone's tint)
+function fanBrakeB(rg,k){const P=[],F=FAN,n=[7,8,11][k],S=[0.75,1.1,1.3][k];
+  for(let i=0;i<n;i++){const yaw=i/n*TAU+(rg()-0.5)*0.5,y=i%4===0,dead=k===1&&i>=n-2,el=dead?0.35+rg()*0.2:k===1?1.15+rg()*0.2:0.85+rg()*0.45,L=(dead?0.3:k===1?0.65+rg()*0.4:0.3+rg()*0.35)*S,a=V3(0,0.02,0),b=a.clone().add(jDir(yaw,el).multiplyScalar(L));
+    jSeg(P,a,b,0.016*S,0.011*S,3,[0.85,0.8,0.7]);
+    if(y&&!dead)plateAt(P,b,yaw,1.25,0.26*S,F.yc,rg,F.young);
+    else plateAt(P,b,yaw,dead?-0.35:k===1?-0.05+rg()*0.2:0.2+rg()*0.45,(0.3+rg()*0.22)*S,dead?F.dead:wShade(F.old[1]+rg()*0.25,rg),rg,F.plate);}
+  return {P:P};}
+// the whorl herb (v11.299, LAND.md "The understory"): the jointed line's own herb, the tree's form at a knee's height — a few ribbed, jointed stalks with a
+// whorl of small plates at the upper nodes (the tree's leaf, small), shade-tolerant tiers on the wet forest's floor. Three stalks in every variant, k
+// short to tall (0.75, 1, 1.2): a pulled species draws each plant at its heaviest variant's count, so variants of three, four and five stalks drew every
+// one at five's. The grove's gvWhorlB at game weight (three-sided stalks of three segments, whorls of four and six): 132 triangles in the browser
+// (its VPULL stride, the count drawn; test/stub.js makes a primitive's points, not its triangles, and its 102 were those over three)
+const WHORL={st:[1.0,0.92,0.75],lo:{span:1.5,ribs:3,droop:0.4,pleat:0.02,lob:0.85},hi:{span:1.6,ribs:4,droop:0.4,pleat:0.02,lob:0.85}}; // the stalk's shade; the lower whorl's plate, the top's
+function whorlB(rg,k){const P=[],W=WHORL,n=3,S=[0.75,1,1.2][k];
+  for(let i=0;i<n;i++){const a=rg()*TAU,d=i?(0.06+rg()*0.14)*S:0,H=(0.55+rg()*0.55)*S,N=axis(P,{x:Math.cos(a)*d,z:Math.sin(a)*d,segs:3,len:H,r0:0.02*S,r1:0.011*S,wander:0.1,lean:0.3,sides:3,rib:true,open:true,col:W.st},rg);
+    for(let j=2;j<N.length;j++){const q=N[j],top=j===N.length-1,m=top?6:4,R=(top?0.17:0.13)*S*(0.85+rg()*0.3),c=top?wShade(1.08,rg):wShade(0.88+rg()*0.12,rg),ph=rg()*TAU;
+      for(let w=0;w<m;w++)plateAt(P,V3(q.x,q.y,q.z),ph+w/m*TAU,top?0.3:-0.15,R,c,rg,top?W.hi:W.lo);}}
+  return {P:P};}
+// the split ribbon (v11.299, LAND.md "The understory"): straps of the fronds line that fork twice as they grow (the dichotomy of the first land plants,
+// kept) — a strap that splits sheds the wind's load, as Earth's banana leaf shreds itself — on the windward ridges and the spray belt's back, short and
+// combed: its straps fan within ±63° of its local +x, which the placing turns downwind (flora entry comb, chunks.js). Seven straps in every variant, k
+// short to tall (as the whorl herb's, for the pulled draw). The grove's gvRibbonB at game weight (one segment past the first fork): 112 triangles (the stub's
+// points gave 75). Its id `splitribbon`: `ribbon` is the float's (two species of one id share FLORA_BY_ID's slot and a cell's random stream; test/age.js)
+const RIBBON={dead:[1.3,0.75,0.72],up:0.25}; // the dead straps' brown; the share standing up
+function splitRibbonB(rg,k){const P=[],R=RIBBON,n=7,S=[0.8,1,1.15][k];
+  const fork=(x,y,z,yaw,a0,len,w,lev,col)=>{const e=bladeAt(P,x,y,z,len,w,yaw,0.4,lev===2?2:1,col,a0);if(lev===0)return;for(const sd of [-1,1])fork(e.x,e.y,e.z,yaw+sd*(0.3+rg()*0.2),a0-0.5,len*(0.72+rg()*0.15),w*0.75,lev-1,col);};
+  for(let i=0;i<n;i++){const up=rg()<R.up,yaw=up?rg()*TAU:(rg()-0.5)*2.2;fork(0,0.02,0,yaw,up?1.3+rg()*0.2:0.85+rg()*0.3,(0.22+rg()*0.12)*S,0.065*S,2,rg()<0.15?R.dead:wShade(0.9+rg()*0.2,rg));}
+  return {P:P};}
 // the cushion (v11.296, LAND.md the mats line): a moss's dome of short shoots packed against the wind and the dry, in a hummock of several. k 0 a
 // young flow's few small ones, 1 a hummock (the cloud forest's floor), 2 a spread of low domes (a bog's)
 function cushionB(rg, k) {
@@ -11977,7 +11956,9 @@ const VIVID = [
     tussock: {wet: [0.35, 0.47, 0.21], dry: [0.52, 0.47, 0.3], bog: null, hy: 0.5},
     scrub: {wet: [0.32, 0.42, 0.19], dry: [0.44, 0.41, 0.25], bog: null, hy: 1},
     brake: {wet: [0.42, 0.53, 0.17], dry: [0.5, 0.45, 0.2], bog: null, hy: 0},
-    cushion: {wet: [0.33, 0.38, 0.15], dry: [0.43, 0.44, 0.32], bog: [0.46, 0.33, 0.15], hy: 1}
+    cushion: {wet: [0.33, 0.38, 0.15], dry: [0.43, 0.44, 0.32], bog: [0.46, 0.33, 0.15], hy: 1},
+    whorl: {wet: [0.31, 0.43, 0.19], dry: [0.45, 0.44, 0.28], bog: null, hy: 0.5}, // v11.299: the jointed line's greens in air, a shade plant's deeper
+    splitribbon: {wet: [0.38, 0.48, 0.18], dry: [0.48, 0.45, 0.22], bog: null, hy: 0} // v11.299: the fronds' green, a little darker than the fan brake's young yellow-green
   },
   FLOATT = [[0.52, 0.46, 0.18]],
   REDT = [[0.5, 0.2, 0.3]]; // the weeds' lists colour only the far impostors; pigment(h, line) paints the instances
@@ -12240,8 +12221,10 @@ const FLORA = [
   ), // the reed-bed: the sheltered tide band (the rim's inner slope, the island's flat) — under water at high tide, a swamp of stems; drawn to Q.reed (v11.239, scene.js: 160 m low, 300 high), not FLORA_FAR
   species('tussock', {mat: MATGT, photo: true, line: 'green', tints: GREENT, s: [0.5, 1.3], per: 1500, field: 0.02, minH: 1.2, land: landEnv([{dv: [3.2, 99, 1], wc: [0, 0.3, 0.5], k: 0.45}, {dv: [3.2, 99, 1], wc: [0, 0.3, 0.5], r: [-9, 0.45, 0.15]}, {dv: [3.2, 99, 1], wc: [0, 0.3, 0.5], hi: [0.5, 1, 0.4]}]), lc: LANDC.tussock}, tussockB), // land (v11.296, grow.js landW): the turf's development, open ground, full where it is dry (and on the strand, which reads no rain) or over the inversion, under half on the wet's open ground, where the brake has it; to v11.295 `env: {h: [1.2, 60]}`, a holdover that kept it off two thirds of the land, and the development alone (`turf`) // turf (v11.295): as far as the ground's development has brought the turf (chunks.js placeFloraType, world.js AGE_D.turf): none on fresh lava
   species('scrub', {mat: MATGL, photo: true, line: 'green', tints: GREENT, s: [0.7, 1.8], tilt: true, per: 110, env: {expo: [0, 0.65]}, minH: 2, land: landEnv([{dv: [3.2, 99, 1], wc: [0, 0.4, 0.4]}]), lc: LANDC.scrub}, scrubB), // v11.296: every height (to v11.295 h 2–60 m)
-  species('brake', {mat: MATGT, photo: true, line: 'green', tints: GREENT, s: [0.8, 1.6], per: 1200, field: 0.03, minH: 6, maxSlope: 1.3, land: landEnv([{dv: [2.8, 99, 0.6], r: [0.55, 9, 0.1], wc: [0, 0.4, 0.35], hi: [-1, 0.2, 0.3], bog: [-1, 0.1, 0.2]}]), lc: LANDC.brake}, brakeB), // v11.296 (LAND.md the fronds): the wet's open ground from the turf's coming (young flows, fresh slips — a face's development is its slips', AGE_D — and the forest's gaps) to the oldest, under the inversion
+  species('brake', {mat: MATGT, photo: true, line: 'green', tints: GREENT, s: [0.8, 1.6], per: 1200, field: 0.03, minH: 6, maxSlope: 1.3, land: landEnv([{dv: [2.8, 99, 0.6], r: [0.55, 9, 0.1], wc: [0, 0.4, 0.35], hi: [-1, 0.2, 0.3], bog: [-1, 0.1, 0.2], wd: [-1, 0.45, 0.3]}]), lc: LANDC.brake}, fanBrakeB), // v11.299: the fan brake (fanBrakeB; to v11.298 brakeB, a fern's fronds), yielding the wind's places to the split ribbon (wd). v11.296 (LAND.md the fronds): the wet's open ground from the turf's coming (young flows, fresh slips — a face's development is its slips', AGE_D — and the forest's gaps) to the oldest, under the inversion
   species('cushion', {mat: MATGT, photo: true, line: 'green', tints: GREENT, s: [0.7, 1.7], per: 2000, field: 0.04, minH: 4, maxSlope: 1.2, land: landEnv([{dv: [1.8, 3.4, 0.5], r: [0.75, 9, 0.15]}, {dv: [2.2, 99, 0.5], cl: [0.4, 1, 0.3]}, {bog: [0.3, 1, 0.25]}, {dv: [1.8, 99, 0.5], hi: [0.5, 1, 0.4], k: 0.6}]), lc: LANDC.cushion}, cushionB), // v11.296 (LAND.md the mats): the first plants on a wet young flow (the crusts' moss, AGE_C), the cloud forest's floor under its trees too, a bog's, and over the inversion // v11.86: not on the shore the waves strike — salt-blasted; on the tuff cone that is its windward rim (the cone has its own exposure, world.js CONE)
+  species('whorl', {mat: MATGH, photo: true, line: 'green', tints: GREENT, s: [0.8, 1.4], per: 2000, field: 0.03, minH: 6, maxSlope: 1.2, land: landEnv([{dv: [3, 99, 0.5], wc: [0.45, 1, 0.25], r: [0.7, 9, 0.2], hi: [-1, 0.3, 0.3]}, {dv: [2.6, 99, 0.5], bog: [0.15, 0.6, 0.15], r: [0.55, 9, 0.15], k: 0.6}]), lc: LANDC.whorl}, whorlB), // v11.299 (LAND.md "The understory"): the wet forest's floor under its canopy (the cover over 0.45), thickest where wettest (the rain index over 0.7, from none at 0.5), the cloud forest's under its stunted trees, and a bog's wet margins; never over the inversion
+  species('splitribbon', {mat: MATGH, photo: true, line: 'green', tints: GREENT, s: [0.7, 1.2], per: 2400, field: 0.03, minH: 6, maxSlope: 1.5, comb: 0.6, land: landEnv([{wd: [0.45, 1, 0.25], r: [0.45, 9, 0.15], wc: [-1, 0.5, 0.3], dv: [2.6, 99, 0.6], hi: [-1, 0.3, 0.3]}]), lc: LANDC.splitribbon}, splitRibbonB), // v11.299: the split ribbon where the wind loads the ground (wd: world.js WOOD_WIND, the windward ridges and the spray belt's back), open and wet enough, combed downwind (comb, chunks.js)
   species('platewood', {mat: MATWD, tints: WOODT, wood: true, air: true, s: [0.85, 1.15], per: 300, minH: 4, maxSlope: 1.3}, pagodaB), // the wood (v11.180): placed by world.js woodAt's cover and scaled to its canopy's height (chunks.js placeFloraType); no env. Since v11.290 a card (far.js FAR_IMP): its far copy past scene.js WOOD_LOD.d and to the far plane, the same trees (chunks.js woodPick), over the shell's fill; past that the shell is the wood (woodGLSL). v11.298: the stream of every tree and the pagoda's own pool — a try's form (world.js woodForm) sends a candelabra to its pool (WOOD_FORMS), and none stands in a colonnade's reach (woodSites)
   species('candelabra', {mat: MATWD, tints: WOODT, wood: true, air: true, s: [0.85, 1.15], per: 0, minH: 4, maxSlope: 1.3}, candelabraB), // v11.298: none of its own (per 0): the platewood's tries where woodForm makes them candelabras
   species('colonnade', {mat: MATWD, tints: WOODT, wood: true, air: true, s: [1, 1], per: 0, minH: 4, maxSlope: 1.3}, colonnadeB), // v11.298: one at each live site (world.js woodSites), placed by the platewood's cell
@@ -14470,7 +14453,7 @@ function meadowCover(x,z,h,sl,f){if(h>3||h<-60||f[FI.sub]>0.55)return 0; // past
   let c=0;for(const s of MEADOW_SP){const w=envW(s.env,h,sl,f);if(w<=0)continue;const m=meadowM(s,x,z);if(m<=0)continue;c=1-(1-c)*(1-w*m*(s.field?Math.min(1,fieldK(s.field,x,z)):1));}
   return c;}
 // The land's state at terrainColor's last vertex (v11.296; v11.295 the development alone, TC_DV): what the ground cover is placed by — the development,
-// the rain index, the wood's cover, the cloud band's share, the share over the inversion and the bog's (world.js woodAt; below the spray's reach the
+// the rain index, the wood's cover, the cloud band's share, the share over the inversion, the bog's and the wind's load (v11.299) (world.js woodAt; below the spray's reach the
 // age alone, the rest 0). buildTerrain keeps it a cell, LZN floats a vertex (ch.lz), and placeFloraType reads it at a try's nearest vertex (landW), as the
 // ground's colour does: the plants and the paint under them agree.
 const TC_L=new Float64Array(LZN),TC_T=[0,0,0],TURF_C={wet:WOOD_C.grass,dry:WOOD_C.hay,bog:null,hy:0}; // LZ's keys (grow.js); the turf's colour (zoneTint's out); the turf's colours: no young term (its young ground is the paint's as v11.294 set it)
@@ -14508,7 +14491,7 @@ function terrainColor(x,z,h,f,sl,tc,n,wo){ // wo (v11.180): the wood's shell for
         lr=lerp(lr,cr,qc);lg=lerp(lg,cg,qc);lb=lerp(lb,cb,qc);}
       if(qo>0){lr=lerp(lr,A.clay[0],qo);lg=lerp(lg,A.clay[1],qo);lb=lerp(lb,A.clay[2],qo);}
       if(qf>0){lr=lerp(lr,A.lava[0],qf);lg=lerp(lg,A.lava[1],qf);lb=lerp(lb,A.lava[2],qf);}
-      TC_L[0]=dv;if(wl){TC_L[1]=_wd.r;TC_L[2]=wc;TC_L[3]=_wd.cl;TC_L[4]=_wd.hi;TC_L[5]=_wd.bog;}fr=qf*kl;
+      TC_L[0]=dv;if(wl){TC_L[1]=_wd.r;TC_L[2]=wc;TC_L[3]=_wd.cl;TC_L[4]=_wd.hi;TC_L[5]=_wd.bog;TC_L[6]=_wd.wind;}fr=qf*kl;
       r=lerp(r,lr*k,kl);g=lerp(g,lg*k,kl);bl=lerp(bl,lb*k,kl);
       // the wood (v11.180, world.js woodAt): under a canopy the floor is its litter; on open ground the rain's turf — the tussock and the scrub as the eye
       // sums them past their draw distance, green where it rains and hay where it does not — as the seagrass beds are painted under theirs (v11.156);
@@ -14776,6 +14759,11 @@ function woodPick(f,i,j,n,zc,rel){const T=WOOD_T,a=i^hashStr(f.id),k=n*8,r=m=>sh
  T.j[0]=0.85+r(4)*0.25;T.j[1]=0.85+r(5)*0.25;T.j[2]=0.85+r(6)*0.25;
   const mx=Math.max(zc[0],zc[1],zc[2]),sk=Math.min(1,(mx-Math.min(zc[0],zc[1],zc[2]))/mx/WOOD_JS),jm=(T.j[0]+T.j[1]+T.j[2])/3;if(sk<1){T.j[0]=jm+(T.j[0]-jm)*sk;T.j[1]=jm+(T.j[1]-jm)*sk;T.j[2]=jm+(T.j[2]-jm)*sk;}return T;} // v11.293: the jitter's hue in proportion to the crown's saturation — a tree differs from its neighbour in its pigments, so a greyed crown (hairs, WOOD_Z) varies in brightness, not toward lilac
 const WOOD_JS=(WOOD_C.leaf[1]-WOOD_C.leaf[2])/WOOD_C.leaf[1]; // the leaf's own saturation (0.48): at it or over, the jitter as it was
+// The place's stain on a plant (grow.js tintBy, v11.67): the water's chemistry — iron off fresh basalt, a vent's sulfur, the shallow rock's lime — so none
+// on a plant that stands in air (v11.299: the wood and the ground cover; to v11.298 the lime's band, open above -22 m, washed the trees of 64% of the
+// wood 40% toward cream and the rust browned them on young ground — the person's "pinkish tree colors", 8 Dec 2026, LAND.md Open 8), on the rock
+// (the terrain's colour) or on a surface float
+function floraChem(f,h,fx,rock){return rock||f.y==='surface'||f.chem===false||f.wood||f.land?null:tintBy(h,fx,!!f.photo);}
 function* placeFloraType(ch,rng,f){
   if(f.big)return; // structures are placed and drawn once for the whole world (far.js); placeBigSolids adds their collision
   if(f.range&&f.range.indexOf(chRange(ch))<0)return; // a brooding line's species keeps to its range (v11.119)
@@ -14815,14 +14803,14 @@ function* placeFloraType(ch,rng,f){
     else if(f.y==='mid'){if(h>-30)continue;y=h<OXY.top?-40-rng()*300:clamp(h+12+rng()*70,h+10,-14);} // over the deep, above the oxygen minimum (OXY.top; the chemocline's -450 to v11.95)
     // v11.31.4: the rule fired on land too, where the room to the surface is negative, so every land species was skipped at every try — tussock, scrub and stranded had never once been placed anywhere on the island. A plant whose minH is above 0 is not growing up through the water.
     else if(f.top&&!f.air&&!(f.minH>=0)&&f.top*sc>-1.4-h){const room=(-1.4-h)/f.top;if(room<sc*0.5)continue;sy=room;} // nothing stands into the air (bar the tidal forest, `air`, and a plant rooted above the tide line, minH>=0): shorten in y or skip
-    const yaw=W?W.yaw:f.flow?flowYaw(x,z)+(rng()-0.5)*0.5:rng()*TAU; // flow-faced things turn across the current
+    const yaw=W?W.yaw:f.comb?-WIND_A+(rng()-0.5)*f.comb:f.flow?flowYaw(x,z)+(rng()-0.5)*0.5:rng()*TAU; // flow-faced things turn across the current; combed ones (v11.299, the split ribbon) lean downwind, their local +x to WIND_A, within ±comb/2 (one draw, as the turn's)
     if(f.y==='surface'||f.y==='mid'||f.reach){d.position.set(x,y,z);d.rotation.set(f.tilt?(rng()-0.5)*0.3:0,yaw,f.tilt?(rng()-0.5)*0.3:0,'XYZ');}
     else{if(!settleOn(d,F,x,z,h,sc,yaw,hAt,rng))continue;y=d.position.y;} // on the floor: the one ground rule (a place it can't lie draws nothing)
     if(!rock&&f.y!=='surface'&&f.y!=='mid'&&!clearOf(ch,x,y,z,F,sc,sy))continue; // v11.22: nothing stands inside rock (or inside an earlier rigid plant) — the collision hash is asked first
     const sx=f.sx?f.sx[0]+rng()*(f.sx[1]-f.sx[0]):1,sz=f.sx?f.sx[0]+rng()*(f.sx[1]-f.sx[0]):1;
     d.scale.set(sc*sx,sy,sc*sz);d.updateMatrix();
     const fx=ch.f(x,z); // the conditions at the instance (v11.67): an `eco` species' variant is its exposure ecotype (grow.js ecoK — the same one draw the random pick made, so no cell's stream moves), and the place's chemistry stains the tint (tintBy; not the rock, not a surface float, not an entry with chem:false)
-    (lists?lists[W.form]:list).push({m:d.matrix.clone(),x:x,y:y,z:z,sc:sy,v:W?W.v:f.vars?(f.eco?ecoK(Math.max(fx[FI.expo],ECO_FLOW*fx[FI.flow]),rng()):f.clone?cloneK(x,z,f.clone,rng()):Math.floor(rng()*f.vars.length)):0,tint:W?W.c.slice():f.lc&&ch.lz?zoneTint(f.lc,ch.lz,lzAt(ch,x,z),[0,0,0]):f.photo?pigment(f.y==='surface'?0:h,f.line):null,jit:W?W.j.slice():f.lc?lcJit(rng()):null,chem:rock||f.y==='surface'||f.chem===false?null:tintBy(h,fx,!!f.photo)});
+    (lists?lists[W.form]:list).push({m:d.matrix.clone(),x:x,y:y,z:z,sc:sy,v:W?W.v:f.vars?(f.eco?ecoK(Math.max(fx[FI.expo],ECO_FLOW*fx[FI.flow]),rng()):f.clone?cloneK(x,z,f.clone,rng()):Math.floor(rng()*f.vars.length)):0,tint:W?W.c.slice():f.lc&&ch.lz?zoneTint(f.lc,ch.lz,lzAt(ch,x,z),[0,0,0]):f.photo?pigment(f.y==='surface'?0:h,f.line):null,jit:W?W.j.slice():f.lc?lcJit(rng()):null,chem:floraChem(f,h,fx,rock)});
   }
   if(WS){woodPlace(ch,rng,lists,WS);return;}
   if(!list.length)return;
@@ -14839,7 +14827,7 @@ function* placeFloraType(ch,rng,f){
 const WOOD_D=new THREE.Object3D();
 function woodPlace(ch,rng,lists,WS){
   for(const S of WS){if(S.x<ch.x0||S.x>=ch.x0+CELL||S.z<ch.z0||S.z>=ch.z0+CELL)continue;WOOD_D.position.set(S.x,S.h,S.z);WOOD_D.rotation.set(0,S.yaw,0,'XYZ');WOOD_D.scale.set(S.sc,S.sy,S.sc);WOOD_D.updateMatrix();
-    lists[2].push({m:WOOD_D.matrix.clone(),x:S.x,y:S.h,z:S.z,sc:S.sc,v:S.k,tint:S.c.slice(),jit:S.j.slice(),chem:S.q});}
+    lists[2].push({m:WOOD_D.matrix.clone(),x:S.x,y:S.h,z:S.z,sc:S.sc,v:S.k,tint:S.c.slice(),jit:S.j.slice(),chem:null});}
   for(let k=0;k<3;k++){const L=lists[k],F=WOOD_FORMS[k];if(!L.length)continue;makeInstanced(ch,rng,F.geo,F.mat,F.tints,L,false,true,F);
     for(const p of L){const fv=F.vars[p.v];if(fv.col)addFloraSolids(ch,fv,p.m,p.x,p.y,p.z,null,false);}}}
 function envsW(ch,E,x,z){let w=0;for(const e of E){const v=ch.w(e,x,z);if(v>w)w=v;}return w;} // the best tolerance among several envelopes (v11.66)
@@ -15739,10 +15727,10 @@ function* woodImpGen(L,si,sp,i,j,x0,z0,d){const f=sp.f,rng=mulberry((((i*7385609
       hg=sampleH(xc,zc),hox=ux>0?hxp:hxm,hoz=uz>0?hzp:hzm,hd=sampleH(ux>0?xp:xm,uz>0?zp:zm),ha=ux>0?(uz>0?hg:hoz):(uz>0?hox:hd),hb=ux>0?(uz>0?hox:hd):(uz>0?hg:hoz),hc=ux>0?(uz>0?hoz:hg):(uz>0?hd:hox),hh=ux>0?(uz>0?hd:hox):(uz>0?hoz:hg),
       hy=ha+(hb-ha)*tx+(hc-ha)*tz+(ha-hb-hc+hh)*tx*tz; // v11.295: the tree stands on the near's ground (chunks.js ch.h: its square's corners, as sampleRow takes them), not the ground at its point — on a young flow's rubble, billows and fronts the two differ by a metre
     d.position.set(x,hy,z);d.rotation.set(0,W.yaw,0,'XYZ');d.scale.set(sc,sc,sc);d.updateMatrix();
-    let tc=W.c;const q=tintBy(h,IMP_F,false);if(q)tc=[lerp(tc[0],q[0],q[3]),lerp(tc[1],q[1],q[3]),lerp(tc[2],q[2],q[3])]; // the place's stain, as poolAdd puts it
+    const tc=W.c; // v11.299: no stain (chunks.js floraChem: the water's chemistry; to v11.298 the shallow rock's lime washed 64% of the wood 40% to cream)
     L.push({si:WOOD_SI[W.form],m:d.matrix.clone(),col:[tc[0]*W.j[0],tc[1]*W.j[1],tc[2]*W.j[2]],v:W.v});} // v11.298: to its form's copies (the pagoda's are the stream's own, si)
   for(const S of WS){if(S.x<x0||S.x>=x0+CELL||S.z<z0||S.z>=z0+CELL)continue; // v11.298: the colonnades whose sites are in the cell, as chunks.js woodPlace stands them
-    d.position.set(S.x,S.h,S.z);d.rotation.set(0,S.yaw,0,'XYZ');d.scale.set(S.sc,S.sy,S.sc);d.updateMatrix();let tc=S.c;const q=S.q;if(q)tc=[lerp(tc[0],q[0],q[3]),lerp(tc[1],q[1],q[3]),lerp(tc[2],q[2],q[3])];
+    d.position.set(S.x,S.h,S.z);d.rotation.set(0,S.yaw,0,'XYZ');d.scale.set(S.sc,S.sy,S.sc);d.updateMatrix();const tc=S.c;
     L.push({si:WOOD_SI[2],m:d.matrix.clone(),col:[tc[0]*S.j[0],tc[1]*S.j[1],tc[2]*S.j[2]],v:S.k});}
 }
 const ZERO16=new Float32Array(16);
@@ -22024,7 +22012,7 @@ function warmPrep(){const g=new THREE.Group(),g2=new THREE.Group(),geo=new THREE
   for(const m of [MAT,MAT_HIT,MATBIG,MATLM,MATT,TERRAIN_MAT,MAT_HI,shM,new THREE.MeshLambertMaterial({color:0x06080a,transparent:true,opacity:0.9})])g.add(new THREE.Mesh(geo,m)); // the last is the ink cloud's; shM the light shafts' (v11.13)
   const c=new THREE.Color(1,1,1);
   const pulled=new Set(vpullMats.values()); // v11.187: a pulled species' geometry has no colour attribute, and three keys the program by it (vertexAlphas), so its warm mesh has none either
-  const flora=[MATV,MATVD,MATG,MATSG,MATB,MATR,MATW,MATS,MATSC,MATM,MATGL,MATRD,MATGT,MATTR,MATWD].filter(m=>!vpullMats.has(m)); // a pulled one's own program is never drawn in the world (every species of it draws its copy): not compiled, nor its depth program
+  const flora=[MATV,MATVD,MATG,MATSG,MATB,MATR,MATW,MATS,MATSC,MATM,MATGL,MATRD,MATGT,MATGH,MATTR,MATWD].filter(m=>!vpullMats.has(m)); // a pulled one's own program is never drawn in the world (every species of it draws its copy): not compiled, nor its depth program
   for(const m of [MAT,MATROCK,MATROCKF,MATROCKB,MATSHELL,MATFAR,MATTRF,MATWDF,MATWDFC,MATWDFL,GLOW,...flora,...pulled]){const ig=geo.clone();if(pulled.has(m))ig.deleteAttribute('color');ig.setAttribute('aVar',new THREE.InstancedBufferAttribute(new Float32Array(1),1));ig.setAttribute('aDip',new THREE.InstancedBufferAttribute(new Float32Array(1),1));ig.setAttribute('aCur',new THREE.InstancedBufferAttribute(new Float32Array(2),2));ig.setAttribute('aTide',new THREE.InstancedBufferAttribute(new Float32Array(2),2));const im=new THREE.InstancedMesh(ig,m,1);im.setColorAt(0,c);g.add(im);}
   g2.add(new THREE.Mesh(geo,oneP(new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide}))),new THREE.Points(geo,new THREE.PointsMaterial({transparent:true,depthWrite:false}))); // v11.187: the splash's ring and drops (player.js), made at the first breach
   g.position.set(0,-1e5,0);g2.position.set(0,-1e5,0);let est=0;scene.traverse(o=>{if(o.material&&!Array.isArray(o.material))est++;}); // the scene's own objects, a guess at the steps the rest will take (most share programs already made)
