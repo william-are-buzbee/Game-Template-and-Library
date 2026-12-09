@@ -12,7 +12,9 @@ when young, branched after flowering), a pale emergent of the fixers (buttresses
 roof), and on the real pagodas — each rebuilt from its variant's seed — the coat (mats on the rain side, beards, nests) and two climbers (the jointed
 root-climber, the rosette climber). At `tp(-500,0)`: 713k triangles, a frame's ×1.28 (2.54M → 3.24M) while it stands, 14 draws more; nothing until
 called. **Ask, in this order** (Open 10): the emergent's crown, parasol or billowed or both; which climbers; one stem or forked; the rosette tree as one
-plant's life; the coat's thickness and colour; the nests. Then they go into the world by their physics.
+plant's life; the coat's thickness and colour; the nests. Then they go into the world by their physics. **The person, after playing it (9 Dec,
+LAND decided 12): "very adaptive", but a defined lineage first** — how the land's plants breed and travel, beside the animals that carry them, with a
+long view; no new land form until it is written and discussed. That document is the next work, not more forms.
 
 **v11.300 (9 Dec 2026): the wood's rendering pass — the near plants culled at their own reach, the far trees' tiers as lenses** (LAND.md Open 9;
 chunks.js `POOL_TILE` `kf`, `fine`, a pool's `tk`, `ch.tvf`; scene.js `MOSS_CUT`, `MATGM`; far.js `farLens`, `WOOD_LENS`; test/pool.js). Report #286's

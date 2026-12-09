@@ -79,6 +79,21 @@ the wet forest's understory, the tree as one species that changes its form with 
     something"* (Open 8). Of the distance: *"Distant trees just won't ever look right until we get rendering down … the distant trees tend to have flat
     parts that you can see through"* (Open 9).
 
+## Decided (9 Dec 2026)
+
+12. **A defined lineage before more forms** (after playing v11.301's trial). *"We probably should do more comprehensive 'what the hell evolved here
+    on land' document because things like flowers or fruit especially are a specific evolutionary adaptation we are going to want to reflect a bit
+    on. Not saying no at all to fruiting trees or plants but I have a feeling that we will beeline for earth because I have given near zero input on
+    these plants. I probably should articulate that I want evolutionarily plausible plants and we should consider how the plant lineage evolved in
+    terms of things like fruiting, seeds, cones, aka other forms of reproduction. Also hard to create fruit without an animal that can consume them —
+    we should be making these decisions with a long term view if we can."* And of the trial: *"these plants look very adaptive, but also I think we
+    should have a defined lineage. Not to shade these plants for being unbelievable because I don't know that they are. More we need clarity before
+    doing more."* So (Claude's reading): no new land form is built until the land's lineage is written and discussed — how the continents' plants
+    came to breed and to travel (spores, seeds, cones, pollen carried, seeds carried), beside the land animals that made each step possible; which
+    of Earth's steps would happen again and which were one history's accident; and what of it crosses to the islands. The 7 Dec commitments in
+    [What came from elsewhere](#what-came-from-elsewhere) (flowers and fruit evolved with flyers; three in four colonists by flyer) are Earth's
+    ladder and Hawaii's birds taken whole, and are under review until then. v11.301's candidates stay a trial (Open 10 waits on it).
+
 ## Earth's record — what each step solved
 
 | when | the step | what it solved |
@@ -112,7 +127,7 @@ The old grades were never replaced. Mosses, clubmosses, horsetails and ferns sti
 said. The island's forms, from its radiations, are the island's own and constrain the continent in nothing. A later continental design can add
 anything, and no island line can be contradicted by it, because no line says more about where it came from than it had to.
 
-**What the flora commits about the continents:**
+**What the flora commits about the continents** (under review, decided 12: Earth's ladder and Hawaii's birds, taken whole):
 
 - **A mature land flora of every grade**: mats, spore plants of at least three kinds (fronds, jointed axes, scale-leaved stems), seed plants, and
   plants with flowers and fruit, the last having evolved with flyers.
@@ -433,7 +448,7 @@ emergents, 40 coats, 15 + 12 climbers, 713k triangles. Where each stands in the 
    Then (8 Dec 2026, decided 4 above): **the ground cover** over the whole island by zone (v11.296: the brake, the cushion, the tussock and the scrub
    everywhere), **the tree** (v11.297 its trial, the grove; v11.298 the jointed line's forms, decided 9 and 10 above, each where [its shape wins](#the-forms-places-claudes-8-dec-2026)), **the wet forest's understory** (v11.299: the whorl herb; the fan brake for the brake) — the rest as below.
 3. **The wet forest's strata**: trunked fronds, rosette trees, climbers, coats, the fixers' emergents in the gulches (v11.301 its trial, `strata()`:
-   [the candidates](#the-wet-forests-strata--the-trial-v11301), the person's choice in Open 10).
+   [the candidates](#the-wet-forests-strata--the-trial-v11301), the person's choice in Open 10). The forms wait on the land's lineage (decided 12).
 4. **The dry lee**: its forest and its cover.
 5. **The cloud forest and above the inversion.**
 6. **The strand**: the drift line; the tidewood re-read.
@@ -461,8 +476,8 @@ Every step's cost is measured: land species are pools within `FLORA_FAR` as the 
    flat seven-sided disc — edge-on from a low eye, sky between the discs, where real leaves many deep would close it. A far stand is its tiers' mass
    now. The fill (scene.js `WOOD_FILL`) still begins at 300 m; the swap stays at 220 m (160 m was tried: 10–15% fewer triangles, and the copies'
    band shows from 50 m up). The person, 9 Dec 2026, of v11.300's shots: *"I enjoy the tree line … looks great from the images"*; to be tried in the game.
-10. **The wet forest's strata** (v11.301's trial, `strata()` at `tp(-500,0)`; [the candidates](#the-wet-forests-strata--the-trial-v11301)). In this
-    order: (a) the emergent's crown — the parasol, the billowed, both (Claude's lean: both, the parasol on spurs and ridges in the wind, the billowed in
+10. **The wet forest's strata** (v11.301's trial, `strata()` at `tp(-500,0)`; [the candidates](#the-wet-forests-strata--the-trial-v11301)). Waits on
+    the land's lineage (decided 12): the person found them "very adaptive" and wants the lineage defined first. Then, in this order: (a) the emergent's crown — the parasol, the billowed, both (Claude's lean: both, the parasol on spurs and ridges in the wind, the billowed in
     the sheltered gulches), or no second tree over the roof (the pagoda's own emergents only); (b) the climbers — the root-climber, the rosette climber, or
     both; (c) the trunked fan — one stem, forked, or both (forking rare: Claude's lean); (d) the rosette tree as one plant's life (the pole young, branched
     after its flowerings), or two kinds; (e) the coat — how thick (now 0.4–1 a tree; the thickest at the cloud band, by Earth's), its colour, and the
