@@ -12,7 +12,8 @@ floor of every wet wood (46% of the land), the split ribbon where the wind loads
 a ridge or the spray belt's back; 3% of the land, mostly 18–40 m up the windward coasts), combed downwind. The trees and the ground cover no longer take
 the sea's stain (grow.js `tintBy`): its lime band, open above −22 m, had washed 64% of the wood toward cream — the person's "pinkish" trees. The herbs
 are drawn to 90 m. Cost: at the wet forest (`tp(-500,0)`) a frame's triangles ×1.18 (2.65M → 3.14M), the whorl herb's, most of it past the cut in
-its pool's 72 m tiles; elsewhere COST_ELSEWHERE. **Ask:** the wet forest's floor (`tp(-500,0,2)`): enough herb, too much, the right green; the
+its pool's 72 m tiles; at the seven bench places within 1% (the wood's ×0.96: the fan brake is lighter than the brake), a draw more where a herb is in sight; 2.8 MB more
+buffers at the load. **Ask:** the wet forest's floor (`tp(-500,0,2)`): enough herb, too much, the right green; the
 fan brake on a young flow (`tp(-21028,-3330,2)`); the ribbon on the spray belt (`tp(-54428,4369,2)`) — it is ankle-high and subtle; the trees' colour
 at the colonnade (`tp(-826,610,2)`).
 
