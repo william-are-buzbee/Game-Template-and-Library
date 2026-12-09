@@ -622,7 +622,7 @@ land cell's only: a species with `land` skips a cell without, its own stream, no
 | scrub | jointed · `scrubB` | open turf (`dv` 3.2; `wc` ≤ 0.4, soft 0.4); `env` expo ≤ 0.65 | 110 · 0.7–1.8 · `FLORA_FAR` |
 | brake | fronds · `fanBrakeB` (v11.299; `brakeB`, `frond` to v11.298) | `dv` ≥ 2.8 (soft 0.6), `r` ≥ 0.55 (soft 0.1), `wc` ≤ 0.4 (soft 0.35), `hi` ≤ 0.2, `bog` ≤ 0.1, `wd` ≤ 0.45 (soft 0.3) | 1200 · 0.8–1.6 · `THIN_CUT` |
 | whorl | jointed · `whorlB` (v11.299) | a wet canopy's floor (`dv` ≥ 3, soft 0.5; `wc` ≥ 0.45, soft 0.25; `r` ≥ 0.7, soft 0.2; `hi` ≤ 0.3); a bog's margin (`dv` ≥ 2.6, `bog` 0.15–0.6, `r` ≥ 0.55) × 0.6 | 2000 · 0.8–1.4 · `HERB_CUT` |
-| ribbon | fronds · `splitRibbonB` (v11.299), `comb` 0.6 | the wind's load (`wd` ≥ 0.45, soft 0.25), `r` ≥ 0.45 (soft 0.15), `wc` ≤ 0.5 (soft 0.3), `dv` ≥ 2.6, `hi` ≤ 0.3 | 2400 · 0.7–1.2 · `HERB_CUT` |
+| splitribbon | fronds · `splitRibbonB` (v11.299), `comb` 0.6 | the wind's load (`wd` ≥ 0.45, soft 0.25), `r` ≥ 0.45 (soft 0.15), `wc` ≤ 0.5 (soft 0.3), `dv` ≥ 2.6, `hi` ≤ 0.3 | 2400 · 0.7–1.2 · `HERB_CUT` |
 | cushion | mats · `cushionB` | a wet young flow (`dv` 1.8–3.4, soft 0.5; `r` ≥ 0.75); the cloud band (`cl` ≥ 0.4, `dv` ≥ 2.2); a bog (`bog` ≥ 0.3); over the inversion × 0.6 | 1500 · 0.6–1.4 · `THIN_CUT` |
 
 Their colour is the place's (grow.js `zoneTint`, flora.js `LANDC`; no pick, no draw): the line's `dry` to `wet` by smooth(0.38, 0.6) of the rain index (the turf's

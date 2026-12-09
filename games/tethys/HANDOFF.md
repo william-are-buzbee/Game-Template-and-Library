@@ -5,7 +5,7 @@ CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
 **v11.299 (9 Dec 2026): the understory — the fan brake, the whorl herb, the split ribbon; the trees unstained** (LAND.md "The understory
-(v11.299)", Open 8; flora.js `fanBrakeB`, `FAN`, `whorlB`, `WHORL`, `splitRibbonB`, `RIBBON`, `LANDC` whorl and ribbon; world.js `WOOD_WIND`, `_wd.wind`;
+(v11.299)", Open 8; flora.js `fanBrakeB`, `FAN`, `whorlB`, `WHORL`, `splitRibbonB`, `RIBBON`, `LANDC` whorl and splitribbon; world.js `WOOD_WIND`, `_wd.wind`;
 grow.js `LZ.wd`; chunks.js `floraChem`, the `comb` yaw, `TC_L[6]`; far.js the trees' copies; scene.js `HERB_CUT`, `MATGH`; test/age.js 8). The three
 fronds the person kept in the grove, each where its shape wins: the fan brake in the brake's places (the brake and `frond` gone), the whorl herb on the
 floor of every wet wood (46% of the land), the split ribbon where the wind loads the ground (a new key of the land's state, `wd`: the windward face times
