@@ -79,7 +79,8 @@ function grid(R,G,fn){const rr=R.land.r*(R.sc||1)*1.05;for(let x=R.x-rr;x<=R.x+r
 // 8. the understory (v11.299, LAND.md "The understory"): the whorl herb on a wet canopy's floor and never on open ground; the split ribbon only where the
 // wind loads the ground (world.js WOOD_WIND, the land's key wd), and there over the fan brake; no water's stain on a plant in air (chunks.js floraChem: to
 // v11.298 the shallow rock's lime, its band open above -22 m, washed the trees of 64% of the wood 40% toward cream — the person's "pinkish" trees)
-{const wh=Z.FLORA_BY_ID.whorl,rb=Z.FLORA_BY_ID.ribbon,br=Z.FLORA_BY_ID.brake,L=Z.LZ;let can=0,canW=0,open=0,openBad=0,calm=0,calmBad=0,wnd=0,wndR=0;
+{const wh=Z.FLORA_BY_ID.whorl,rb=Z.FLORA_BY_ID.splitribbon,br=Z.FLORA_BY_ID.brake,L=Z.LZ;let can=0,canW=0,open=0,openBad=0,calm=0,calmBad=0,wnd=0,wndR=0;
+  {const ids=Z.FLORA.map(f=>f.id),dup=ids.filter((d,i)=>ids.indexOf(d)!==i);ok(dup.length===0,'every species its own id, '+ids.length+' of them (v11.299: the split ribbon was `ribbon`, the float\'s)'+(dup.length?': '+dup.join(', '):''));}
   ok(!!(wh&&rb&&wh.land&&rb.land&&rb.comb>0),'the whorl herb and the split ribbon are placed by the land\'s state, the ribbon combed downwind');
   for(const R of [act,old])grid(R,200,(x,z,h)=>{const sl=slope(x,z,h);Z.terrainColor(x,z,h,f,sl,tc,0,null);const T=Z.TC_L,ww=Z.landW(T,wh.land,0),wr=Z.landW(T,rb.land,0),wb=Z.landW(T,br.land,0);
     if(T[L.wc]>0.7&&T[L.r]>0.75&&T[L.dv]>3.2&&T[L.hi]<0.2){can++;if(ww>0.9)canW++;}

@@ -352,7 +352,7 @@ Over the world (a 700 m lattice of land): the fan brake on 9% of it, the whorl h
 
 Built: the whorl herb 2,000 tries a cell (215 m) and the split ribbon 2,400, the fan brake the brake's 1,200; the herbs drawn to 90 m (scene.js
 `HERB_CUT`; a metre-tall plant is under 9 px past it), the rest of the ground cover to 160. Every variant of a herb has the same count (three stalks,
-seven straps), as a pulled species draws each plant at its heaviest variant's: 102 and 75 triangles, the fan brake 55–86 (the brake's 176–249). The
+seven straps), as a pulled species draws each plant at its heaviest variant's: 132 and 112 triangles, the fan brake 78–123 (the brake's 280–396). The
 cost is the whorl herb's, on the floor of every wet wood: at the wet forest (`tp(-500,0)`) a frame's triangles 2.65M → 3.14M. Its pool sends whole 72 m
 tiles whose nearest point is in the cut, so most of the 3,700 drawn are past 90 m and faded; culling a herb's pool at its own reach is the wood's
 rendering pass's (next).
