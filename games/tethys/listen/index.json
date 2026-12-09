@@ -1,5 +1,5 @@
 {
- "version": "v11.295",
+ "version": "v11.298.1",
  "sounds": [
   {
    "name": "bed_body_pass",
@@ -509,15 +509,15 @@
    "name": "mix_wood",
    "group": "mix",
    "what": "inside m168's coast wood above the stage, 3 m over the ground (109.5 to v11.285) (the giant's windward forest to v11.279)",
-   "fp": "c05b982e02c7",
+   "fp": "308a0643f075",
    "secs": 8,
    "lufs": -38.8,
-   "stmax": -38.7,
-   "peak": -28.4,
-   "centroid": 333,
+   "stmax": -38.6,
+   "peak": -28.2,
+   "centroid": 330,
    "bands": [
-    0.21,
-    0.61,
+    0.22,
+    0.6,
     0.17,
     0.01,
     0
