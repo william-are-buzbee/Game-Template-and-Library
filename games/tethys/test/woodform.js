@@ -19,9 +19,9 @@ const slope=(x,z)=>Math.hypot((X.sampleH(x+4,z)-X.sampleH(x-4,z))/8,(X.sampleH(x
 // 1. the forms by dryness
 {const B=[[0,0.2],[0.2,0.5],[0.5,0.8],[0.8,1.01]],st=B.map(()=>({n:0,p:0,c:[0,0,0]}));let n=0,hiP=0;
   for(let x=X.WX0;x<X.WX1;x+=500)for(let z=X.WZ0;z<X.WZ1;z+=500){if(X.sampleH(x,z)<4)continue;const h=X.sample(x,z,F).h,c=X.woodAt(x,z,h,slope(x,z),F,O,0);if(c<0.5)continue;
-    const dry=X._wd.dry,hi=X._wd.hi,W=X.woodPick(X.WOOD_FORMS[0],Math.floor(x/215),Math.floor(z/215),n++,X._wd.c,X.WOOD_F[X.FI.rel]);
-    if(hi>0.9){if(W.form===0)hiP++;continue;}if(hi>0.1)continue;
-    const b=st[B.findIndex(q=>dry>=q[0]&&dry<q[1])];b.n++;if(W.form===0)b.p++;else b.c[W.v]++;}
+    const dry=X._wd.dry,hi=X._wd.hi,W=X.woodPick(X.WOOD_FORMS[0],Math.floor(x/215),Math.floor(z/215),n++,X._wd.c,F[X.FI.rel]); // the relief at the point (to v11.303 WOOD_F's, which the sample here does not fill)
+    if(hi>0.9){if(W.form===0||W.form===3)hiP++;continue;}if(hi>0.1)continue;
+    const b=st[B.findIndex(q=>dry>=q[0]&&dry<q[1])];b.n++;if(W.form===0||W.form===3)b.p++;else b.c[W.v]++;} // v11.304: the pale emergent (form 3) is the pagoda's emergent's place
   const sh=st.map(b=>b.p/Math.max(1,b.n)),c2=st.map(b=>b.c[2]/Math.max(1,b.c[0]+b.c[1]+b.c[2]));
   ok(n>2000&&st.every(b=>b.n>100)&&sh[0]>0.85&&sh[3]<0.15&&sh[0]>sh[1]&&sh[1]>sh[2]&&sh[2]>sh[3]&&hiP===0,n+' wooded points: the pagoda\'s share by dryness '+sh.map(v=>(v*100).toFixed(0)+'%').join(', ')+' (over 85% wet, under 15% dry, falling), none of the '+'trees over the inversion a pagoda');
   ok(st[0].c[2]+st[1].c[2]===0&&c2[3]>c2[2]&&c2[3]>0.1,'the candelabra\'s short wide form (k 2) none under dryness 0.5, its share '+(c2[2]*100).toFixed(0)+'% then '+(c2[3]*100).toFixed(0)+'% of the candelabras over it');}

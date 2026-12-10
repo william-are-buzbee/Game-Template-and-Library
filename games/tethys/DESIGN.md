@@ -589,7 +589,15 @@ each side of every node reaching half the gap to the next limb less a plate, a s
 tier — from overhead 62–74% of the crown's disc in leaf, 15–19% before; 3,540/9,742/15,384, 2,092/4,962/7,340 to v11.298) stands on sites of
 its own (world.js `WOOD_SITE`, `woodSite`, `woodSitesIn`): a candidate a 180 m square, live where warm (4–560 m, under the cloud band), wet, wooded,
 on ground over 200 years old and level under its crown, its reach by the ground's age (16 → 75 m ± 15%), scaled across by the reach and up by its 0.35
-power (172 m across, 30 m tall at the most), no other tree within its reach (`woodClear`); 520 in the world. The node bands of the jointed kit (grow.js
+power (172 m across, 30 m tall at the most), no other tree within its reach (`woodClear`); 520 in the world. Since v11.304 (LAND.md decided 14, "The strata in the world") a
+fourth form, the **pale emergent** (flora.js `fixerB`, `FIX_K`, `FIXC`: a pale bole on buttress fins, limbs forking in threes, edge-on sickles at the tips;
+the parasol, the billowed and the young, 1.45/1.45/1.12 of the roof), takes the pagoda's emergent place by `WOOD_FORM.fix` (0.6 of it under the
+development 4, none past 5.5 nor past the cloud band's share 0.8; the parasol by the wind's load, a ridge or the dryness, none in a gully; a quarter
+young) from the emergent's own draw scaled, so nothing else moves; its far copy `WOOD_FAR[3]`, scene.js `FIX_LOD`, `MATWDFX`. **What rides the
+pagodas** (chunks.js `woodRiders`, flora.js `RIDE`, `RIDE_F`): the coat (`coatB`: a skin on the bark, the trunk's own faces moved out and torn at the edges, `RIDE.moss`; thick in the cloud band), the root-climber (`climbJB`) and the
+rosette climber (`climbRB`), each a species of three variants built on the pagoda's own variants (`pagodaHost`) and drawn on the tree's own matrix
+by its hash and the land's state at it (`ch.lz`), on `MATRI` (MATWD's program, cut at `RIDE_CUT` 80 m). **The trunked fan** (`fantree`,
+`fanTreeB`, `FANT`): the ground cover's envelopes under the wet roof, on `MATFT` (MATWD's program, `FAN_CUT` 140 m), a stem capsule. The node bands of the jointed kit (grow.js
 `jRing`, `J_BAND`) are no taller than 9 cm and swell less past a 25 cm radius. All three `MATWD` (a slow sway, thin 0.25, `land`), cut at `WOOD_LOD.d`
 (220 m; 90 on the low tier); a tile whose nearest tree is past it is the far copy's alone (chunks.js `tileFar` with a far copy, v11.298: to v11.297 the
 tree was drawn to 450 m and cut in the shader). **Its far copy** (v11.290, GLOBE §11.3; far.js `farPlatewoodGeo` — since v11.298 `farWoodGeo`, a copy a form from its measured crown, `WOOD_FAR`, and scene.js `CAND_LOD`, `COL_LOD`, each variant's height and width apart, `hs`, `hw`; scene.js `WOOD_LOD`, `MATWDF`): past that, the same tree as a
