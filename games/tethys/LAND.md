@@ -491,6 +491,34 @@ Over the world (a 300 m lattice): 189 pale emergents in 13,653 wooded points (1.
 838. At the bench's wet forest: 6,114 pagodas, 5,274 coated (none thick: it is under the cloud band), 522 root-climbers and 812 rosette climbers (its
 rain index ~0.85, the rosette climber's side of the line), 3,189 trunked fans; 114 pale emergents of 2,275 trees round the player.
 
+## The strand — the drift line (Claude's design, 10 Dec 2026; build order 4)
+
+**What is there now** (the real shores near the stage and the tidewood's coast, scratchpad shots): green to the water — the turf's paint above
+4 m and the intertidal band's olive film below it meet at the tide pools; the windward strand is rock (`sub` 0.6–0.9) on steep coasts, a flat strand
+rare; the tussock (`minH` 1.2) and the scrub (`minH` 2) stand below spring high water (+4.5 m, world.js `TIDE_A1`), where the sea covers them twice a
+day. The tidewood is the jointed line's tree out of the sea's greens, a descent LANDLIFE struck (Holdovers below). Nothing on the shore says salt.
+
+**The physics, from the sea up** (Earth's zonation on high tropical islands, with Tethys's 6–9 m tide):
+
+1. **The tide band** (−4.5 to +4.5 m): flooded twice a day. No land plant but one rooted for it — the tidewood re-read, a drift seed that roots in
+   the tide (Earth's mangroves, convergent in several families): on the sheltered shores, where mud and sand stay; the exposed rock bare and banded
+   (the band's film, as now).
+2. **The drift line** (spring high water, +4.5 to ~+6 m): where the sea leaves what floats — the sea's stranded weed, cones and logs, and the drift
+   seeds. The line's plants start here, and the wrack itself is a strip of the shore (its colour; a scatter of pieces).
+3. **The spray belt** (from the drift line to the spray's reach: `WOOD.spray`, 4 m, and 10 + 28 on the windward face): salt on every leaf, the wind
+   off the sea. Only salt-proof leaves (thick, waxy, succulent: water held against the salt): **the creeper** (runners over sand and rock, rooting at
+   their nodes, paired fleshy leaves; Earth's beach morning glory and sea purslane), **the succulent mat** on the rock, **the spray shrub** (a dome
+   the salt wind shears into a ramp rising inland; Earth's naupaka, beach heliotrope), and behind them **the coastal tree** (a broad crown leaning to
+   the sea's light, big corky seeds that float for months; Earth's beach mahogany, fish-poison tree, screw pine on its stilts).
+4. **Then the turf and the forest**, as now, from where the spray lets go (the split ribbon already takes the belt's back, v11.299).
+
+Every form is the drift line's (LANDLIFE: seeds that float and survive salt, certain): seed plants with cones (no flowers), seeds big, corky and
+buoyant. **The ground's fixes are physics, so they go in directly**: no turf and no ground cover below spring high water; the tussock's and the
+scrub's foot above it; the spray belt's ground the strand's, not the turf's. **The forms are the person's to pick**, by decided 8's order: a trial,
+`strand()` (grove.js, as `strata()`), planting the candidates in their bands on the real shore nearest the player — the creeper, the succulent mat,
+the spray shrub, two coastal trees (a leaning broad crown; a stilt-rooted tree of strap rosettes), the tidewood re-read (arching stilt roots,
+leathery leaves, seedlings hanging from its cones: they germinate on the tree, Earth's mangroves' way), and the wrack.
+
 ## Holdovers this finds
 
 - **TAXA stages 5–6** (the land line invented on the island): replaced by this doc. TAXA's descent of the sea is untouched.
@@ -513,6 +541,7 @@ rain index ~0.85, the rosette climber's side of the line), 3,189 trunked fans; 1
 3. **The wet forest's strata**: trunked fronds, rosette trees, climbers, coats, the fixers' emergents in the gulches (v11.301 its trial, `strata()`:
    [the candidates](#the-wet-forests-strata--the-trial-v11301), the person's choice in Open 10). The forms waited on the land's lineage (decided 12); chosen 10 Dec 2026 (decided 14); [in the world](#the-strata-in-the-world-v11304) v11.304 (the rosette tree held for the cliffs).
 4. **The strand**: the drift line; the tidewood re-read. (Moved ahead of the dry lee, decided 15: the shore is where the player first comes out.)
+   [The design](#the-strand--the-drift-line-claudes-design-10-dec-2026-build-order-4): the ground's fixes, then a trial, `strand()`.
 5. **The dry lee**: its forest and its cover.
 6. **The cloud forest and above the inversion.**
 7. **Cliffs, valleys, bogs.**
