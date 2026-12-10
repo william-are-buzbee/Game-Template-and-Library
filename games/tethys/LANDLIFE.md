@@ -101,6 +101,7 @@ and any fleshy seed.
 ## The land's animals, in outline
 
 Only what the plants need. Bodies, clades and sizes beyond these are CLADES' and LINEAGE's (decided 4).
+The walkers — when each clade came ashore, what reaches the islands and what walks there — are `WALKERS.md` (v11.307).
 
 - **The small flyers** (LAND decided 1; flying hingeshells the person's lean): on the continents, the cones' visitors. They reach the islands on
   the wind (decided 6), as Earth's insects reached Hawaii; no island plant needs them, and a few cones there are visited.

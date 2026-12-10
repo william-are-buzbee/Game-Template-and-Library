@@ -4,6 +4,14 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.307 (10 Dec 2026): the walkers — when each clade came ashore, and what walks on the islands** (`WALKERS.md`, new; design only).
+The person's ask: a timeline first, then how long evolution has had, then what it means; walkers before flyers; the sea says who comes ashore.
+Earth's deep clock by default (TETHYS lists no dates): clades ~550 Myr, tidal flats ~500, hingeshells ashore ~430, ringmouths ~350–300; the
+islands' 30 Myr allow radiations and a marine line ashore (Jamaica's crabs, 4 Myr), not a new body plan. Six candidates in outline; the forest
+walker first — a land hingeshell from the scuttle's line, spawning in the sea at the springs, eating fallen seeds and eggs. **Ask**: WALKERS
+Open 1–7 (the timeline, which walkers, slowbloods on land, the scuttle's size at ~1.4 m, the fleshy seed, playing a walker, names). **Next**: the
+player as a species of the world (the run of fixes, 3).
+
 **v11.305 (10 Dec 2026): the strand — black sand, the ground cover off the tide, and the drift line's trial, `strand()`** (LAND.md "The
 strand", Open 11; chunks.js `SHORE_SAND`; flora.js `STRAND_FOOT`; grove.js `strand()`, `gvTidewoodB`, `gvWrack`, `gvCreeperB`, `gvSucMatB`,
 `gvSprayB`, `gvCoastB`, `gvStiltB`). The strand read as turf to the water: its sand was olivine green everywhere (PLANET's, Earth's exception) under
@@ -47,18 +55,6 @@ will come; colonies places only if believable. LANDLIFE "How the ringmouths flew
 sea → soaring the trades; floating ruled out, hovering only on the wind. Third round (decided 10, 11): colonies are generated places (where their
 causes hold now; their soil where they held), and an animal takes what it would and can reach, the player's eggs and young included. **Ask**
 (LANDLIFE Open): only the fleshy seed for an inland walker, later, and the names.
-
-**v11.301 (9 Dec 2026): the wet forest's strata, a trial — `strata()` in the console** (LAND.md "The wet forest's strata — the trial (v11.301)",
-Open 10; src/grove.js `gvTreeFanB`, `gvRosetteB`, `gvFixerB`, `gvClimbJB`, `gvClimbRB`, `gvCoat`, `gvNest`, `gvTreeOf`, `gvSegOf`, `STRATA`). Build order 3,
-by decided 8's order (the lineage, mockups, then built): every candidate for the strata under the wet forest's roof planted among the real pagodas,
-nothing in the world changed. A trunked fan (the fan brake's blade raised on a root-mantle stem; one stem, forked once or twice), a rosette tree (a pole
-when young, branched after flowering), a pale emergent of the fixers (buttresses, edge-on sickles; a parasol crown and a billowed one, 1.45–1.6 of the
-roof), and on the real pagodas — each rebuilt from its variant's seed — the coat (mats on the rain side, beards, nests) and two climbers (the jointed
-root-climber, the rosette climber). At `tp(-500,0)`: 713k triangles, a frame's ×1.28 (2.54M → 3.24M) while it stands, 14 draws more; nothing until
-called. **Ask, in this order** (Open 10): the emergent's crown, parasol or billowed or both; which climbers; one stem or forked; the rosette tree as one
-plant's life; the coat's thickness and colour; the nests. Then they go into the world by their physics. **The person, after playing it (9 Dec,
-LAND decided 12): "very adaptive", but a defined lineage first** — how the land's plants breed and travel, beside the animals that carry them, with a
-long view; no new land form until it is written and discussed. That document is the next work, not more forms.
 
 ## Open
 
