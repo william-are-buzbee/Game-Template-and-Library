@@ -32,7 +32,7 @@ for(const [n,f,t] of cases){let k=0,e='';try{k=tris(f());}catch(x){e=' threw: '+
 {const bb=box(Z.humanB());ok(Math.abs(bb[4]-1.75)<0.03&&Math.abs(bb[1])<0.01&&bb[3]-bb[0]<0.7,'the scale figure: '+bb[1].toFixed(2)+' to '+bb[4].toFixed(2)+' m tall, '+(bb[3]-bb[0]).toFixed(2)+' m across the arms');}
 // 4. the strata (v11.301): the bands (the stub's counts, 9 Dec 2026), and the height asked
 {const S=[['the trunked fan, 6.5 m',()=>Z.gvTreeFanB(R(1),6.5,0),1089,6.5,1.25],['the trunked fan forked once, 8 m',()=>Z.gvTreeFanB(R(2),8,1),1799,8,1.25],['forked twice, 9 m',()=>Z.gvTreeFanB(R(3),9,2),3735,9,1.3],
-    ['the rosette tree young, 4.5 m',()=>Z.gvRosetteB(R(4),4.5,false),467,4.5,1.1],['the rosette tree old, 5.5 m',()=>Z.gvRosetteB(R(5),5.5,true),1533,5.5,1.1],['the emergent, parasol, 32 m',()=>Z.gvFixerB(R(6),32,0),38565,32,1.1],['the emergent, billowed, 32 m',()=>Z.gvFixerB(R(7),32,1),63723,32,1.1]];
+    ['the rosette tree young, 4.5 m',()=>Z.gvRosetteB(R(4),4.5,false),548,4.5,1.1],['the rosette tree old, 5.5 m',()=>Z.gvRosetteB(R(5),5.5,true),2842,5.5,1.1],['the emergent, parasol, 32 m',()=>Z.gvFixerB(R(6),32,0),38565,32,1.1],['the emergent, billowed, 32 m',()=>Z.gvFixerB(R(7),32,1),63723,32,1.1]];
   for(const [n,f,t,H,hk] of S){let k=0,b=null,e='';try{const g=Z.merge(f());k=g.attributes.position.count/3;b=box(g);}catch(x){e=' threw: '+x.message;}
     ok(!e&&k>t*0.6&&k<t*1.4&&b[4]>H*0.85&&b[4]<H*hk&&b[1]>-0.5,n+': '+Math.round(k)+' (~'+t+'), '+(b?b[4].toFixed(1):'?')+' m tall'+e);}}
 // a cylinder read back from its vertices is the one made

@@ -103,6 +103,31 @@ the wet forest's understory, the tree as one species that changes its form with 
     your breakdown of Tethys vs earth evolution based on how likely it is to have happened."* Written up as `LANDLIFE.md` (v11.302); the givens in
     TETHYS.md (the lineages; the rule's test for a law or a thing). Below, the lines and the commitments are re-derived from it.
 
+## Decided (10 Dec 2026)
+
+14. **The wet forest's strata, chosen** (after playing v11.301's trial; Open 10). *"I enjoyed the emergents crown. I really love the colonial or
+    collonade or whatever it is. That one is incredibly fun to be underneath. The climbers both look good, just depends on which is the most
+    plausible for which tree. I think that both are visually distinct and plausible so we might as well do both as long as that passes a smell
+    check. I think the trunked stem was better as a single than a dual. I'd say the rosette tree is my least sold, but as far as plants go with
+    fruit on them, I don't mind but maybe we hold off on fruit and such until we have actual land fauna. Thick coat, it can be thick if that makes
+    sense. And nests on trees, yes."* So:
+    - **The emergent** stays, both crowns by their physics (Claude's lean of 9 Dec: the parasol on spurs and ridges in the wind, the billowed in the
+      sheltered gulches), unless the person picks one.
+    - **Both climbers, each where its physics puts it.** The smell check (Claude's): climbing evolved over and over on Earth (its climbers come from
+      more than a hundred families), so two lines each making a climber is expected, not a coincidence; and the two differ as their lines do. The
+      root-climber is a spore plant: its sperm swims, so it breeds only where the bark stays wet, and its node roots drink from wet air — the
+      wettest, shadiest trunks, low in the forest, most of all in the cloud band. The rosette climber is a seed plant (it breeds without a film of
+      water) whose rosettes want light — higher, on trees at gaps and edges, and in the forest's less-wet parts. Where either could stand, the
+      wetness decides. Earth's proof that a remote island's wet forest has a climbing rosette: Hawaii's climbing screw-pine.
+    - **The trunked fan has one stem**: the forked forms are struck (the builder keeps them).
+    - **The rosette tree is held out of the world**, the person least sold. Claude's: the rosette line's own ground is the cliffs it reached on the
+      crosser's body (LANDLIFE, the rosettes), and it is looked at again there (build order 7). No fruit until there are land animals to eat it
+      (the person; the islands have none by LANDLIFE decided 1–2).
+    - **The coat thick**, as thick as its wetness makes it: the wet forest's trunks thick, the cloud band's thickest (Earth's cloud forests carry
+      the most moss of any).
+    - **The nests on the limbs**, yes.
+    - **The colonnade** is the person's favourite to stand under (v11.298's form, [where its shape wins](#the-forms-places-claudes-8-dec-2026)).
+
 ## Earth's record — what each step solved
 
 | when | the step | what it solved |
@@ -431,19 +456,19 @@ the form Earth's laws give it there; none is Earth's thing.
 
 | candidate | line | what makes it so | built (src/grove.js) |
 |---|---|---|---|
-| **the trunked fan** | fronds | a spore plant has no wood, so a tall one builds its stem from a mantle of its own roots and old stalk bases (Earth's tree ferns did it at least twice: 300 Myr ago, and again since the Jurassic); the fan brake's blade raised on it. Its blade forks, so it can fork its stem where Earth's rarely does | `gvTreeFanB`: a dark fibrous mantle thickening to a rooted foot, the old stalks' stubs, a crown of pleated fans held level (the young folded upright at its heart, a skirt of dead brown fans under it); one stem, forked once or twice. The crown stands a fifth over the stem's height |
-| **the rosette tree** | rosettes | an herb turned woody on an island (Earth's insular woodiness: the same in the lobelias, the daisies and the borages of every high archipelago); a rosette at the tip; a flowering spike ends the shoot and two side shoots go on (sympodial, the candelabra's rule), so the old are branched | `gvRosetteB`: a pale stem ringed with leaf scars; young a pole with one rosette, old forked after its flowerings, spikes in purple, fruit orange under the rosettes (decided 6). One plant's life: the pole is the young of the branched |
+| **the trunked fan** | fronds | a spore plant has no wood, so a tall one builds its stem from a mantle of its own roots and old stalk bases (Earth's tree ferns did it at least twice: 300 Myr ago, and again since the Jurassic); the fan brake's blade raised on it. Its blade forks, so it can fork its stem where Earth's rarely does | `gvTreeFanB`: a dark fibrous mantle thickening to a rooted foot, the old stalks' stubs, a crown of pleated fans held level (the young folded upright at its heart, a skirt of dead brown fans under it); one stem, forked once or twice (the forks struck, decided 14). The crown stands a fifth over the stem's height |
+| **the rosette tree** | rosettes | an herb turned woody on an island (Earth's insular woodiness: the same in the lobelias, the daisies and the borages of every high archipelago); a rosette at the tip; a cone ends the shoot and two side shoots go on (sympodial, the candelabra's rule), so the old are branched (v11.303, LANDLIFE: no flowers; was a flowering spike) | `gvRosetteB`: a pale stem ringed with leaf scars; young a pole with one rosette, old forked after its cones, the spent cone brown at each fork. A plant is pollen or seed (one in three pollen, as Earth's cycads are each one or the other): a tan-yellow pollen cone in a rosette's heart, or an olive-brown seed cone there and dull sticky seeds on stalks under the rosette (v11.303; were purple spikes and orange fruit). One plant's life: the pole is the young of the branched |
 | **the root-climber** | jointed | the line's stems root from their nodes (the colonnade's columns); a stem that clasps a trunk with them climbs without wood of its own | `gvClimbJB`: two jointed strands spiralling up a real pagoda to half its height, a ring of clasping roots and a half-whorl of plates at each node, strings hanging from the top |
-| **the rosette climber** | rosettes | the same habit from the rosette line (Earth's proof: a climbing screw-pine, one of Hawaii's few native climbers, its fruit bird-taken) | `gvClimbRB`: a steeper spiral, clasping roots every third step, a rosette every other, orange cobs, its branches fanning at the top |
+| **the rosette climber** | rosettes | the same habit from the rosette line (Earth's proof: a climbing screw-pine, one of Hawaii's few native climbers, its fruit bird-taken) | `gvClimbRB`: a steeper spiral, clasping roots every third step, a rosette every other, small olive cones in some hearts (v11.303; were orange cobs), its branches fanning at the top |
 | **the coat** | mats (and a frond's nest) | the mats on what the rain wets: the trunk's windward side, the limbs' upper faces; beards hanging where the cloud drips | `gvCoat`: olive-to-bronze cushions on the rain side of the trunk (the trade wind's, `WIND_A`) and on the limbs, pale beards hanging from them, now and then a nest (`gvNest`: upright narrow fans round a litter mound). Its thickness 0.4–1 a tree |
-| **the emergent** | fixers | on young ground nitrogen is short, and a fixer has it; a crown over the roof is in the wind and the full sun, where an edge-on leaf (a flattened stalk, Earth's phyllode) loses least water; pale bark reflects the heat; buttresses hold a tall tree on thin soil | `gvFixerB`: a pale trunk on four or five buttress fins, limbs forking in threes, clusters of edge-on sickles, pods; 1.45–1.6 of the roof (31–34 m over 21 m). Two crowns: the **parasol** (flat, wide) and the **billowed** (rounder, lobed) |
+| **the emergent** | fixers | on young ground nitrogen is short, and a fixer has it; a crown over the roof is in the wind and the full sun, where an edge-on leaf (a flattened stalk, Earth's phyllode) loses least water; pale bark reflects the heat; buttresses hold a tall tree on thin soil | `gvFixerB`: a pale trunk on four or five buttress fins, limbs forking in threes, clusters of edge-on sickles, small woody cones hanging (v11.303; were pods); 1.45–1.6 of the roof (31–34 m over 21 m). Two crowns: the **parasol** (flat, wide) and the **billowed** (rounder, lobed) |
 
 `strata()`, round the player facing as the camera does: a **line-up** 14 m ahead (left to right the trunked fan, forked, the rosette tree young and
 old) and the **two emergents** 52 m ahead, 24 m to either side; on **the real pagodas** (each rebuilt from its own variant's seed, `gvTreeOf`, so a
 coat lies on that tree's limbs and a climber on its trunk) the three nearest ahead the coat, the root-climber and the rosette climber, and within 70 m
 the mix (45% coated, 17% root-climbers, 10% rosette climbers); 40 trunked fans (a quarter forked), 14 rosette trees (three in five old) and two more
 emergents 65 m out, all clear of the trunks. Its reply gives a `tp()` to each. At the bench's wet forest: 42 trunked fans, 16 rosette trees, 4
-emergents, 40 coats, 15 + 12 climbers, 713k triangles. Where each stands in the world is Claude's, by its physics, once the forms are chosen (Open 10).
+emergents, 40 coats, 15 + 12 climbers, 713k triangles (v11.303: 830k — the cones, the coat thick and no forked fans). Where each stands in the world is Claude's, by its physics, once the forms are chosen (Open 10).
 
 ## Holdovers this finds
 
@@ -465,7 +490,7 @@ emergents, 40 coats, 15 + 12 climbers, 713k triangles. Where each stands in the 
    Then (8 Dec 2026, decided 4 above): **the ground cover** over the whole island by zone (v11.296: the brake, the cushion, the tussock and the scrub
    everywhere), **the tree** (v11.297 its trial, the grove; v11.298 the jointed line's forms, decided 9 and 10 above, each where [its shape wins](#the-forms-places-claudes-8-dec-2026)), **the wet forest's understory** (v11.299: the whorl herb; the fan brake for the brake) — the rest as below.
 3. **The wet forest's strata**: trunked fronds, rosette trees, climbers, coats, the fixers' emergents in the gulches (v11.301 its trial, `strata()`:
-   [the candidates](#the-wet-forests-strata--the-trial-v11301), the person's choice in Open 10). The forms wait on the land's lineage (decided 12).
+   [the candidates](#the-wet-forests-strata--the-trial-v11301), the person's choice in Open 10). The forms waited on the land's lineage (decided 12); chosen 10 Dec 2026 (decided 14), into the world next.
 4. **The dry lee**: its forest and its cover.
 5. **The cloud forest and above the inversion.**
 6. **The strand**: the drift line; the tidewood re-read.
@@ -493,11 +518,5 @@ Every step's cost is measured: land species are pools within `FLORA_FAR` as the 
    flat seven-sided disc — edge-on from a low eye, sky between the discs, where real leaves many deep would close it. A far stand is its tiers' mass
    now. The fill (scene.js `WOOD_FILL`) still begins at 300 m; the swap stays at 220 m (160 m was tried: 10–15% fewer triangles, and the copies'
    band shows from 50 m up). The person, 9 Dec 2026, of v11.300's shots: *"I enjoy the tree line … looks great from the images"*; to be tried in the game.
-10. **The wet forest's strata** (v11.301's trial, `strata()` at `tp(-500,0)`; [the candidates](#the-wet-forests-strata--the-trial-v11301)). Waits on
-    the land's lineage (decided 12): the person found them "very adaptive" and wants the lineage defined first. LANDLIFE (v11.302) changes the
-    trial's seed plants: the rosette tree's spikes become a cone and its fruit sticky seeds, the rosette climber's cobs cones, the emergent's pods
-    cones; the trunked fan, the root-climber and the coat (spore plants) stand. Then, in this order: (a) the emergent's crown — the parasol, the billowed, both (Claude's lean: both, the parasol on spurs and ridges in the wind, the billowed in
-    the sheltered gulches), or no second tree over the roof (the pagoda's own emergents only); (b) the climbers — the root-climber, the rosette climber, or
-    both; (c) the trunked fan — one stem, forked, or both (forking rare: Claude's lean); (d) the rosette tree as one plant's life (the pole young, branched
-    after its flowerings), or two kinds; (e) the coat — how thick (now 0.4–1 a tree; the thickest at the cloud band, by Earth's), its colour, and the
-    beards; (f) the nests on the limbs. Then the chosen go into the world by their physics, measured, as v11.298 did the trees.
+10. ~~The wet forest's strata~~ — decided 10 Dec 2026 (14 above): the emergent's two crowns, both climbers by their physics, the trunked fan one
+    stem, the rosette tree held for the cliffs, the coat thick, the nests. Next: the chosen go into the world by their physics, measured, as v11.298 did the trees.

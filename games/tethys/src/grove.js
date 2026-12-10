@@ -141,10 +141,15 @@ function gvTp(c,a){return 'tp('+Math.round(c[0])+','+Math.round(c[1])+','+(a<0?-
 // trial, as the grove was, nothing in the world changed. The coats and the climbers go on the real trees: each pagoda of the pool near the player rebuilt
 // from its variant's own seed (grow.js species), so a coat lies on that tree's limbs and a climber on its trunk; everything else stands clear of the trunks.
 const ST_C={mantle:[0.27,0.20,0.14],stub:[0.38,0.29,0.19],stalk:[0.34,0.38,0.18],fanY:[0.47,0.56,0.2],fan:[0.33,0.44,0.17],fanD:[0.45,0.34,0.21],
-  stem:[0.56,0.48,0.38],scar:[0.34,0.28,0.22],rleaf:[0.20,0.32,0.13],rleafO:[0.37,0.40,0.16],fruit:[0.84,0.40,0.11],flower:[0.58,0.36,0.52],
-  jstem:[0.42,0.47,0.27],jnode:[0.28,0.26,0.17],jleaf:[0.36,0.47,0.17],rstem:[0.38,0.33,0.20],cob:[0.80,0.30,0.10],
+  stem:[0.56,0.48,0.38],scar:[0.34,0.28,0.22],rleaf:[0.20,0.32,0.13],rleafO:[0.37,0.40,0.16],pollen:[0.62,0.53,0.29],cone:[0.42,0.37,0.21],seed:[0.31,0.25,0.15],
+  jstem:[0.42,0.47,0.27],jnode:[0.28,0.26,0.17],jleaf:[0.36,0.47,0.17],rstem:[0.38,0.33,0.20],
   mat:[0.29,0.34,0.14],matB:[0.37,0.33,0.16],matT:[0.40,0.43,0.19],beard:[0.50,0.49,0.33],litter:[0.30,0.22,0.14],
-  pale:[0.68,0.65,0.57],paleD:[0.54,0.53,0.49],sickle:[0.42,0.48,0.29],sickleY:[0.52,0.52,0.31],pod:[0.40,0.29,0.17]}; // absolute, as GV_C (MATBIG)
+  pale:[0.68,0.65,0.57],paleD:[0.54,0.53,0.49],sickle:[0.42,0.48,0.29],sickleY:[0.52,0.52,0.31],wcone:[0.46,0.40,0.31]}; // absolute, as GV_C (MATBIG)
+// a cone (LANDLIFE, the ladder): a shoot's scale-leaves packed tight round its axis, here n rings each narrower at its top than its foot, so each
+// laps the next as scales do; from p along d, L long, R at its widest; a plain colour, its rings a shade apart (the scales' edges)
+function gvCone(P,p,d,L,R,col,rg){const n=clamp(Math.round(L/R*2.2),4,7);for(let k=0;k<n;k++){const t=(k+0.5)/n,r=R*Math.sin(Math.PI*lerp(0.14,0.9,t)),q=p.clone().add(d.clone().multiplyScalar(L*t));
+  P.push(part(G.cyl(r*0.72,r,L/n*1.2,5,true),q.x,q.y,q.z,gvShade(col,k%2?0.88:1,rg),{dir:d}));}
+  const e=p.clone().add(d.clone().multiplyScalar(L*1.02));P.push(part(G.cone(R*0.35,L*0.12,5),e.x,e.y,e.z,gvShade(col,0.9,rg),{dir:d}));}
 // a strip with both faces wound (MATBIG draws one): C its centreline, W each point's half-width, in the plant's frame
 function gvStrip(P,C,W,col){const A=[],q=(a,b,c)=>{A.push(a.x,a.y,a.z,b.x,b.y,b.z,c.x,c.y,c.z,c.x,c.y,c.z,b.x,b.y,b.z,a.x,a.y,a.z);};
   for(let i=0;i<C.length-1;i++){const a=C[i].clone().sub(W[i]),b=C[i].clone().add(W[i]),c=C[i+1].clone().sub(W[i+1]),d=C[i+1].clone().add(W[i+1]);q(a,b,d);q(a,d,c);}
@@ -179,21 +184,25 @@ function gvTreeFanB(rg,H,fork){const P=[],S=0.75+0.07*H,hf=fork?H*lerp(0.5,0.62,
   return P;}
 // the rosette tree (the rosettes line: an herb that crossed inside a flyer and turned woody here, as island herbs do where no frost or big grazer stops
 // them; Carlquist's insular woodiness): a thin pithy stem, little wood, bare below and ringed with the scars of the leaves it dropped as it grew; at each tip
-// a rosette of long soft leaves, the understory's dim light taken from every side for the least wood; its fruit off the stem under the rosette, where the
-// understory's flyers reach it (orange, decided 6). A rosette that flowers ends in its spike, and the stem forks beneath it (Earth's lobelioids): so
-// branched is the old plant, a candelabra of rosettes, one in flower; unbranched the young, a pole that has not flowered yet
-function gvRosetteB(rg,H,branched){const P=[],tips=[],S=0.7+0.08*H;
+// a rosette of long soft leaves, the understory's dim light taken from every side for the least wood. No flowers (LANDLIFE decided 1, v11.303): a plant
+// is pollen or seed (one in three pollen: Earth's cycads, every one male or female), its cone in a rosette's heart, pollen tan-yellow on the wind; a
+// seed plant holds its seeds out under the rosette on stalks, dull and sticky — they ride the sea-feeding flyer's body, not its gut, so nothing in
+// them is for an eye (LANDLIFE, the rosettes). A shoot that cones ends there, and the stem forks beneath it (sympodial, Earth's lobelioids and cycads):
+// so branched is the old plant, a candelabra of rosettes over the spent cones; unbranched the young, a pole that has not coned yet
+function gvRosetteB(rg,H,branched){const P=[],tips=[],S=0.7+0.08*H,pol=rg()<0.33;
   const stem=(p,d,L,r,lev)=>{const n=Math.max(2,Math.round(L/0.7)),dd=d.clone();let a=p;
     for(let k=1;k<=n;k++){dd.y+=0.18/n;dd.x+=(rg()-0.5)*0.1;dd.z+=(rg()-0.5)*0.1;dd.normalize();const b=a.clone().add(dd.clone().multiplyScalar(L/n)),rr=r*(1-0.2*k/n);
       jSeg(P,a,b,r*(1-0.2*(k-1)/n),rr,5,ST_C.stem);if(k<n||lev>0)P.push(part(G.cyl(rr*1.12,rr*1.12,0.035,5,true),b.x,b.y,b.z,ST_C.scar,{dir:dd}));a=b;} // a ring of leaf scars at every step
     if(lev>0){const nk=rg()<0.3?3:2,ph=rg()*TAU;
-      if(rg()<0.5){const e=a.clone().add(dd.clone().multiplyScalar(0.7*S));jSeg(P,a,e,r*0.35,r*0.15,4,ST_C.stem);for(let k=0;k<12;k++){const q=a.clone().lerp(e,0.3+0.7*k/12);P.push(part(G.cone(0.025*S,0.09*S,4),q.x,q.y,q.z,ST_C.flower,{dir:jDir(k*2.39996,-0.6)}));}} // the spike that ended it
+      if(rg()<0.5)gvCone(P,a,dd,0.3*S,0.07*S,gvShade(ST_C.cone,0.75,rg),rg); // the cone that ended it, spent and brown
       for(let i=0;i<nk;i++)stem(a,jDir(ph+i/nk*TAU,lerp(0.6,0.95,rg())),L*(0.6+rg()*0.2),r*0.78,lev-1);}
     else tips.push({p:a,d:dd});};
   stem(V3(0,0,0),V3((rg()-0.5)*0.1,1,(rg()-0.5)*0.1).normalize(),branched?H*0.45:H*0.82,0.045+0.006*H,branched?2:0);
   for(const t of tips){const n=18+Math.floor(rg()*8),ph=rg()*TAU;
     for(let i=0;i<n;i++){const u=i/(n-1);gvLeaf(P,t.p,ph+i*2.39996,lerp(-0.25,1.25,u)+(rg()-0.5)*0.2,lerp(1.4,0.5,u),S*(0.75+rg()*0.3)*lerp(1.05,0.7,u),0.06*S,u<0.35?gvShade(ST_C.rleafO,0.9+rg()*0.2,rg):gvShade(ST_C.rleaf,0.9+rg()*0.25,rg),4);} // the lower leaves older
-    if(rg()<0.75)for(let k=0;k<5;k++){const q=t.p.clone().add(t.d.clone().multiplyScalar(-(0.1+rg()*0.25)*S)),e=q.clone().add(jDir(rg()*TAU,-0.9).multiplyScalar(0.12*S));jSeg(P,q,e,0.008*S,0.006*S,3,ST_C.stem);P.push(part(G.sph(0.04*S,5,4),e.x,e.y-0.02*S,e.z,ST_C.fruit));}} // the fruit, under the rosette
+    if(rg()<0.75){gvCone(P,t.p.clone().add(t.d.clone().multiplyScalar(0.02*S)),t.d,(pol?0.55:0.4)*S,(pol?0.07:0.1)*S,pol?ST_C.pollen:ST_C.cone,rg); // the cone in its heart
+      if(!pol)for(let k=0;k<5;k++){const q=t.p.clone().add(t.d.clone().multiplyScalar(-(0.1+rg()*0.25)*S)),e=q.clone().add(jDir(rg()*TAU,-0.9).multiplyScalar(0.12*S));jSeg(P,q,e,0.008*S,0.006*S,3,ST_C.stem);
+        for(let c=0;c<2;c++)P.push(part(G.sph(0.024*S,4,3),e.x+(c-0.5)*0.03*S,e.y-0.02*S-c*0.015*S,e.z,gvShade(ST_C.seed,0.9+rg()*0.2,rg),{s:[0.8,1.25,0.8]}));}}} // the seeds on stalks, under the rosette
   return P;}
 // a member of a built plant read back from its part (a jSeg's or an axis's cylinder, from its own vertices: the stub's and three's alike): its ends a, b
 // and their radii, through its transform and then m's (a tree's instance), in m's frame
@@ -225,11 +234,11 @@ function gvClimbJB(rg,T,top){const P=[],Lc=[0];for(let i=1;i<T.length;i++)Lc.pus
   return P;}
 // the rosette climber (the rosettes line's: a stem that climbs by roots clasped round its host, Earth's commonest climber on Hawaii's wet forest, the
 // climbing screw-pine): a looser, steeper spiral, a ring of roots round the trunk every metre or so, and every metre a short branch ending in a rosette of
-// straps, some with the fruit in their hearts; at the top branches out into the light
+// straps, some with a cone in their hearts (v11.303: no flowers, LANDLIFE); at the top branches out into the light
 function gvClimbRB(rg,T,top){const P=[],Lc=[0];for(let i=1;i<T.length;i++)Lc.push(Lc[i-1]+T[i].p.distanceTo(T[i-1].p));
   const LT=Lc[Lc.length-1]*top,ph0=rg()*TAU,pitch=2.5+rg()*1.5;let prev=null,k=0;
   const ros=(p,n,S)=>{const ph=rg()*TAU;for(let i=0;i<n;i++){const u=i/(n-1);gvLeaf(P,p,ph+i*2.39996,lerp(-0.3,1.2,u),lerp(1.2,0.4,u),S*(0.55+rg()*0.2),0.04*S,gvShade(u<0.3?ST_C.rleafO:ST_C.rleaf,0.9+rg()*0.25,rg),3);}
-    if(rg()<0.35)for(let c=0;c<3;c++){const d=jDir(rg()*TAU,1.2);P.push(part(G.cyl(0.028*S,0.034*S,0.13*S,5),p.x+d.x*0.05,p.y+0.07*S,p.z+d.z*0.05,ST_C.cob,{dir:d}));}}; // the fruit, cobs in the heart
+    if(rg()<0.35)for(let c=0;c<3;c++){const d=jDir(rg()*TAU,1.2);gvCone(P,V3(p.x+d.x*0.05,p.y+0.02*S,p.z+d.z*0.05),d,0.15*S,0.04*S,ST_C.cone,rg);}}; // the cones in the heart
   for(let l=0.3;l<=LT;l+=0.35,k++){const A=gvAlong(T,Lc,l),[u,v]=jPerp(A.d),th=ph0+TAU*l/pitch,o=u.clone().multiplyScalar(Math.cos(th)).add(v.clone().multiplyScalar(Math.sin(th))),q=A.p.clone().add(o.clone().multiplyScalar(A.r*1.08+0.04));
     if(prev)jSeg(P,prev,q,0.045,0.042,5,ST_C.rstem);
     if(k%3===1)P.push(part(G.cyl(A.r*1.1+0.04,A.r*1.1+0.04,0.05,8,true),A.p.x,A.p.y,A.p.z,ST_C.rstem,{dir:A.d})); // clasping roots
@@ -259,7 +268,8 @@ function gvCoat(P,T,B,k,rg){const tc=Math.atan2(-Math.cos(WIND_A),-Math.sin(WIND
 // to hold nitrogen — a gulch's fresh-cut sides, the younger flows): it rises through the jointed roof into full sun and wind. Its bark pale (a trunk in the
 // sun; Earth's emergents' and its koa's); buttresses at the foot (a 30 m lever on wet, shallow ground; Earth's rainforest emergents); a clear bole, then
 // a few great limbs; its leaves flattened stalks hung edge-on (a crown in full sun turns its leaves' edges to it: less heat taken, less water lost;
-// Earth's acacias and eucalypts — so its crown is grey-green and the light comes through it); pods. crown 0 the parasol (its limbs out wide and level,
+// Earth's acacias and eucalypts — so its crown is grey-green and the light comes through it); small woody cones, its seeds on their scales (v11.303: no
+// pods, LANDLIFE the fixers). crown 0 the parasol (its limbs out wide and level,
 // a flat crown over the roof), 1 the billows (steeper limbs, the leaves in clouds)
 function gvFixerB(rg,H,crown){const P=[],r0=0.02*H,hb=H*0.58,tips=[];
   const N=axis(P,{segs:Math.max(4,Math.round(hb/3)),len:hb,r0:r0,r1:r0*0.72,wander:0.03,lean:0.06,sides:8,open:true,col:ST_C.pale},rg);
@@ -272,7 +282,7 @@ function gvFixerB(rg,H,crown){const P=[],r0=0.02*H,hb=H*0.58,tips=[];
   for(let i=0;i<nl;i++)limb(T0,jDir(ph+i/nl*TAU+(rg()-0.5)*0.4,crown?lerp(0.8,1.05,rg()):lerp(0.55,0.75,rg())),H*(crown?0.2:0.24),top.r*0.75,2);
   const sp=H/30;for(const b of tips){for(let c=0,nc=crown?4:3;c<nc;c++){const q=b.clone().add(V3((rg()-0.5)*2.4*sp,(rg()-0.15)*(crown?1.8:0.8)*sp,(rg()-0.5)*2.4*sp)),n=18+Math.floor(rg()*8);jSeg(P,b,q,0.05,0.03,3,ST_C.paleD);
       for(let i=0;i<n;i++){const yaw=rg()*TAU;gvLeaf(P,q.clone().add(jDir(yaw,0).multiplyScalar((0.2+rg()*0.9)*sp)).add(V3(0,(rg()-0.5)*0.6*sp,0)),yaw,lerp(-0.1,-0.9,rg()),0.8,(0.8+rg()*0.5)*sp,0.07*sp,gvShade(rg()<0.2?ST_C.sickleY:ST_C.sickle,0.85+rg()*0.3,rg),3,true);}}
-    if(rg()<0.5)for(let k=0;k<3;k++)gvLeaf(P,b.clone().add(V3((rg()-0.5)*0.8,-0.2,(rg()-0.5)*0.8)),rg()*TAU,-1.45,0.1,0.32,0.03,ST_C.pod,2,true);} // pods
+    if(rg()<0.5)for(let k=0;k<3;k++){const q=b.clone().add(V3((rg()-0.5)*0.8,-0.15,(rg()-0.5)*0.8));gvCone(P,q,V3((rg()-0.5)*0.4,-1,(rg()-0.5)*0.4).normalize(),0.13,0.05,ST_C.wcone,rg);}} // cones, hanging
   return P;}
 // ---------- planting the strata ----------
 const STRATA={meshes:/** @type {import('three').Mesh[]} */([]),tris:0,roof:0,seen:/** @type {Array<[string,number,number]>} */([])}; // seen: what the line-up shows and where, [name, x, z]; roof: m, the canopy's height where it was planted
@@ -289,22 +299,22 @@ window.strata=function(){if(mode!=='play'||!player.clade)return 'start a game fi
   if(trees.length<8)return 'the strata want the wet forest: '+trees.length+' pagodas within '+R+' m here (the bench\'s wet forest: tp(-500,0))';
   const clear=(x,z,c)=>{for(const s of trunks)if((s.x-x)*(s.x-x)+(s.z-z)*(s.z-z)<(s.r+c)*(s.r+c))return false;for(const q of taken)if((q[0]-x)*(q[0]-x)+(q[1]-z)*(q[1]-z)<(q[2]+c)*(q[2]+c))return false;return gvSpot(x,z,1,0.9);};
   const near=(c,r)=>{for(let k=0;k<40;k++){const a=rg()*TAU,d=k?r*Math.sqrt(rg()):0,x=c[0]+Math.cos(a)*d,z=c[1]+Math.sin(a)*d;if(clear(x,z,1.2))return [x,z];}return null;};
-  const L=[],cnt={fan:0,fork:0,rosette:0,pole:0,emergent:0,coat:0,climbJ:0,climbR:0},put=(P,q,r)=>{gvPut(L,P,q[0],q[1],rg()*TAU,X0,Z0,-0.1);taken.push([q[0],q[1],r]);};
+  const L=[],cnt={fan:0,rosette:0,pole:0,emergent:0,coat:0,climbJ:0,climbR:0},put=(P,q,r)=>{gvPut(L,P,q[0],q[1],rg()*TAU,X0,Z0,-0.1);taken.push([q[0],q[1],r]);};
   const frame=P=>{for(const q of P)L.push(q);};
   // the line-up, 14 m ahead, left to right: the trunked fan, forked, the rosette tree young (a pole) and old (branched); the two emergents 45–60 m ahead
-  STRATA.seen=[];const seen=STRATA.seen,LU=/** @type {Array<[string,()=>any[],'fan'|'fork'|'pole'|'rosette']>} */([['the trunked fan',()=>gvTreeFanB(tr(),6.5,0),'fan'],['the forked fan',()=>gvTreeFanB(tr(),8,1),'fork'],['the rosette tree, young',()=>gvRosetteB(tr(),4.5,false),'pole'],['the rosette tree, old',()=>gvRosetteB(tr(),5.5,true),'rosette']]);
-  LU.forEach((u,i)=>{const q=near(at(14,(i-1.5)*7),3);if(!q)return;put(u[1](),q,2.5);cnt[u[2]]++;seen.push([u[0],q[0],q[1]]);});
+  STRATA.seen=[];const seen=STRATA.seen,LU=/** @type {Array<[string,()=>any[],'fan'|'pole'|'rosette']>} */([['the trunked fan',()=>gvTreeFanB(tr(),6.5,0),'fan'],['the rosette tree, young',()=>gvRosetteB(tr(),4.5,false),'pole'],['the rosette tree, old',()=>gvRosetteB(tr(),5.5,true),'rosette']]); // v11.303: one stem, never forked (the person, 10 Dec 2026)
+  LU.forEach((u,i)=>{const q=near(at(14,(i-1)*7),3);if(!q)return;put(u[1](),q,2.5);cnt[u[2]]++;seen.push([u[0],q[0],q[1]]);});
   for(const [c,s] of [[0,-1],[1,1]]){const q=near(at(52,s*24),10);if(!q)continue;put(gvFixerB(tr(),Hc*(1.45+rg()*0.15),c),q,4);cnt.emergent++;seen.push(['the emergent, '+(c?'billowed':'parasol'),q[0],q[1]]);}
   // the real trees: the three nearest ahead show the coat, the root-climber and the rosette climber; round them the mix
   const ahead=trees.filter(t=>t.ah>0.5&&t.d>6&&t.d<40).slice(0,3),job=(t,w)=>{const A=gvTreeOf(t.v,t.m),r=tr();
-    if(w===0){frame(gvCoat([],A.T,A.B,0.4+0.6*r(),r));cnt.coat++;}else if(w===1){frame(gvClimbJB(r,A.T,0.5));cnt.climbJ++;}else{frame(gvClimbRB(r,A.T,0.48));cnt.climbR++;}};
+    if(w===0){frame(gvCoat([],A.T,A.B,0.7+0.3*r(),r));cnt.coat++;}else if(w===1){frame(gvClimbJB(r,A.T,0.5));cnt.climbJ++;}else{frame(gvClimbRB(r,A.T,0.48));cnt.climbR++;}};
   ahead.forEach((t,i)=>{job(t,i);seen.push([['the coat','the root-climber','the rosette climber'][i]+' on the tree',t.x,t.z]);});
   for(const t of trees){if(ahead.includes(t)||t.d>70)continue;const h=shHash(Math.round(t.x),Math.round(t.z),0x5c);if(h<0.45)job(t,0);else if(h<0.62)job(t,1);else if(h<0.72)job(t,2);}
-  for(let n=0;n<40;n++){const q=near([X0,Z0],70);if(!q)continue;if(Math.hypot(q[0]-X0,q[1]-Z0)<6)continue;const fk=rg()<0.25;put(gvTreeFanB(tr(),fk?6+rg()*4:3+rg()*5,fk?1+(rg()<0.3?1:0):0),q,1.8);cnt[fk?'fork':'fan']++;}
+  for(let n=0;n<40;n++){const q=near([X0,Z0],70);if(!q)continue;if(Math.hypot(q[0]-X0,q[1]-Z0)<6)continue;put(gvTreeFanB(tr(),3+rg()*5,0),q,1.8);cnt.fan++;}
   for(let n=0;n<14;n++){const q=near([X0,Z0],70);if(!q)continue;const old=rg()<0.6;put(gvRosetteB(tr(),old?4+rg()*2.5:2.5+rg()*2.5,old),q,1.5);cnt[old?'rosette':'pole']++;}
   for(let n=0;n<2;n++){const a=rg()*TAU,q=near([X0+Math.cos(a)*65,Z0+Math.sin(a)*65],15);if(!q)continue;put(gvFixerB(tr(),Hc*(1.4+rg()*0.2),n%2),q,4);cnt.emergent++;}
   STRATA.roof=Hc;gvMerge(L,X0,Z0,STRATA);shsDirty=true;
-  return 'the strata: '+(cnt.fan+cnt.fork)+' trunked fans ('+cnt.fork+' forked), '+(cnt.rosette+cnt.pole)+' rosette trees ('+cnt.pole+' young), '+cnt.emergent+' pale emergents, on the real pagodas '+cnt.coat+' coats, '+cnt.climbJ+' root-climbers and '+cnt.climbR+' rosette climbers — '+
+  return 'the strata: '+cnt.fan+' trunked fans, '+(cnt.rosette+cnt.pole)+' rosette trees ('+cnt.pole+' young), '+cnt.emergent+' pale emergents, on the real pagodas '+cnt.coat+' coats, '+cnt.climbJ+' root-climbers and '+cnt.climbR+' rosette climbers — '+
     Math.round(STRATA.tris/1000)+'k triangles, '+Math.round(performance.now()-t0)+' ms; the roof here '+Math.round(Hc)+' m. Ahead, left to right: '+seen.map(q=>q[0]+' '+gvTp([q[1],q[2]],0)).join('; ')+'. strata() again clears it';};
 // ---------- the scale figure (the person, 8 Dec 2026: "a human at scale … if you hit H, it would spawn a human shape next to you … just for me for fun") ----------
 // A 1.75 m person, standing, arms down, facing the camera: beside the player (on the ground when the body is near it, else at the body's height, as a diver

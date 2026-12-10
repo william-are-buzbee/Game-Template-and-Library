@@ -199,8 +199,8 @@ Grass-like tufts (LAND's "not yet placed"): none, there being no grasses; the tu
 
 **What changes in the game:** nothing in the world — every land form built is a spore plant (the jointed trees, the fan brake, the whorl herb,
 the split ribbon, the cushion, the reed, the scrub, the tussock) or a drift seed (the tidewood). In v11.301's trial (the console's `strata()`, not
-in the world): the rosette tree's purple spikes become a cone and its orange fruit sticky seeds; the rosette climber's orange cobs become cones;
-the emergent's pods become cones. The trunked fan, the root-climber and the coat are spore plants, untouched.
+in the world), rebuilt so in v11.303: the rosette tree's purple spikes became cones (a pollen plant's tan-yellow, a seed plant's olive-brown) and its
+orange fruit dull sticky seeds on stalks; the rosette climber's orange cobs became cones; the emergent's pods woody cones. The trunked fan, the root-climber and the coat are spore plants, untouched.
 
 ## Open — the person's
 
