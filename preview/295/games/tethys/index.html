@@ -226,7 +226,7 @@ body.creator #title{opacity:0!important}
 <div id="fade" class="layer"></div>
 <canvas id="spark" class="layer"></canvas>
 <div id="stats"></div>
-<script>window.TETHYS_BUILD={v:"v11.306",wh:"37aaef1c3ff9c90e"};</script>
+<script>window.TETHYS_BUILD={v:"v11.308",wh:"a435ef751f9e3939"};</script>
 <script>
 // loader.js — the page's loader, in tethys.html only, outside the game's bundle and before it: three.js and the world cache fetched side by side, then the
 // game. Since v11.215 (three.js-ready) three.js is loaded as a module — every release after r160 is only that — with import(); its exports are copied onto
@@ -3567,7 +3567,7 @@ const MIST_GLSL='float blR(float y,float e){float u=y-e+'+HAZE.soft.toFixed(1)+'
   // material, here made unconditional in the chunk so every built-in material has it; the sky shader adds the same line by hand).
   C.dithering_pars_fragment=DITHER_PARS;C.dithering_fragment='gl_FragColor.rgb=dithering(gl_FragColor.rgb);';
   C.fog_pars_vertex='#ifdef USE_FOG\nuniform vec3 uFogC;uniform mat3 uFogR;uniform vec4 uFogW;uniform vec4 uSpec;uniform vec4 uDeep;varying float vFogDepth;varying vec3 vFogPos;varying vec3 vFogRel;\n#endif'; // uFogW in the vertex stage too since v11.32: SUNK_V (the Lambert sun by depth) reads the tide from it, and until now only the fragment chunk declared it
-  C.fog_vertex='#ifdef USE_FOG\nvFogDepth=length(mvPosition.xyz);vFogRel=uFogR*mvPosition.xyz;vFogPos=uFogC+vFogRel;\n#endif'; // vFogRel (v11.306): the point from the camera, in the world's axes — small near the eye, so its screen derivatives keep their precision anywhere in the world (LIGHT_GLSL's face normal)
+  C.fog_vertex='#ifdef USE_FOG\nvFogDepth=length(mvPosition.xyz);vFogRel=uFogR*mvPosition.xyz;vFogPos=uFogC+vFogRel;\n#endif'; // vFogRel (v11.308): the point from the camera, in the world's axes — small near the eye, so its screen derivatives keep their precision anywhere in the world (LIGHT_GLSL's face normal)
   C.fog_pars_fragment='#ifdef USE_FOG\nuniform vec3 fogColor;uniform vec3 uFogC;uniform vec4 uFogP;uniform vec4 uFogW;uniform vec4 uFogS;uniform vec4 uFogT;uniform vec4 uFogA;uniform vec4 uFogAC;uniform vec4 uMist;uniform vec4 uMistC;uniform vec3 uMistL;uniform vec4 uMistW;uniform vec4 uCap;uniform vec4 uCapC;uniform vec4 uPool[4];uniform sampler2D uWaterMap;uniform sampler2D uFloorMap;uniform vec2 uWmO;uniform vec4 uFogB;uniform vec4 uSpec;uniform vec4 uDeep;uniform vec4 uHaloP[4];uniform vec4 uHaloC[4];uniform vec4 uMurk;float gMk=1.0;uniform vec4 uSkA,uSkB,uSkC,uSkD,uSkE,uSkF;varying float vFogDepth;varying vec3 vFogPos;varying vec3 vFogRel;\n#ifdef FOG_EXP2\nuniform float fogDensity;\n#else\nuniform float fogNear;uniform float fogFar;\n#endif\n'+EYE_GLSL+DIR_GLSL+SMX_GLSL+MIST_GLSL+SKYLITE_GLSL+WOPEN_GLSL+BLOOM_GLSL+WAVE_GLSL_FOG+WAVE_PAIR_GLSL+
     // the veil seen along a ray in water from o for L (v8–v11.32's fog body, now a function of its origin, v11.42): the water map at o and at the bounded point, the floor's colour only near the floor, the plankton's tint at each sample's own depth (v11.81: the bloom map through bloomC/bloomTint, world.js; the canopy's green to v11.80), daylight, the sun's glow, the sky's light and tint, the chemocline's brown
     'vec3 fogVeil(vec3 o,vec3 rd,float L){vec3 sp=o+rd*smn(L,uFogW.w,'+VEIL_K.reach.toFixed(1)+');vec2 m0=(o.xz-uWmO)*'+WM_SCALE+'+0.5,m1=(sp.xz-uWmO)*'+WM_SCALE+'+0.5;vec4 w0=texture2D(uWaterMap,m0),w1=texture2D(uWaterMap,m1),f0=texture2D(uFloorMap,m0),f1=texture2D(uFloorMap,m1);'+
