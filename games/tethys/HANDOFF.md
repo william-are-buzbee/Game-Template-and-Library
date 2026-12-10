@@ -4,6 +4,15 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.303 (10 Dec 2026): the strata chosen — the trial to the lineage, and the person's picks** (src/grove.js `gvCone`; LAND decided 14, Open 10
+closed). `strata()`'s seed plants rebuilt as LANDLIFE has them: the rosette tree a pollen plant (a tan-yellow cone in a rosette's heart) or a seed
+plant (an olive-brown cone there, dull sticky seeds on stalks under the rosette), the spent cone at each fork; the rosette climber's cobs and the
+emergent's pods cones. The person's picks: the emergent's crowns; both climbers, each by its physics (the root-climber, a spore plant, on the wettest
+trunks; the rosette climber, a seed plant, higher in the light); the trunked fan one stem; the rosette tree held out of the world (its line's ground
+is the cliffs); the coat thick; the nests; the colonnade their favourite to stand under. The trial now 830k triangles at the wet forest (713k; the
+thick coat most of it). **Next**: the chosen into the world by their physics, measured (the coat's cost to buy back). **Ask**: the cones' colours
+in the preview; the emergent's crown, both by place or one.
+
 **v11.302 (9 Dec 2026): the land's lineage — how it breeds and travels, and what crossed** (`LANDLIFE.md`, new, above LAND.md; LAND decided 13;
 TETHYS.md the lineages and the rule). Design only, nothing in the game changed. Earth's ladder sorted by how many times each step evolved: spores,
 cones, wind pollen, floating and clinging seeds certain or likely; the seed very likely; animal-carried pollen and fleshy seed coats likely where
@@ -51,20 +60,6 @@ its pool's 72 m tiles; at the seven bench places within 1% (the wood's ×0.96: t
 buffers at the load. **Ask:** the wet forest's floor (`tp(-500,0,2)`): enough herb, too much, the right green; the
 fan brake on a young flow (`tp(-21028,-3330,2)`); the ribbon on the spray belt (`tp(-54428,4369,2)`) — it is ankle-high and subtle; the trees' colour
 at the colonnade (`tp(-826,610,2)`).
-
-**v11.298 (8 Dec 2026): the wood's three forms, each where its shape wins** (LAND.md "The forms' places", "Built (v11.298)"; flora.js `pagodaB`,
-`candelabraB`, `colonnadeB`, `CAND_K`, `COL_K`; grow.js the jointed kit, `J_BAND`; world.js `woodForm`, `WOOD_FORM`, `woodSite`, `WOOD_SITE`; chunks.js
-`woodPick`, `woodPlace`, `tileFar`; far.js `farWoodGeo`, `WOOD_FAR`; scene.js `CAND_LOD`, `COL_LOD`, `HIDE_ALL`; test/woodform.js). The platewood is
-gone: its tries stand the pagoda where it is wet and the candelabra where it is dry, on ridges and over the inversion (each in three kinds by the
-place), and the colonnades stand on sites of their own — warm, wet, wooded, old and level ground, 520 in the world, up to 172 m across. Every far copy
-is its own form. The near tree now draws only to its 220 m cut (to v11.297 to 450 m, cut in the shader). Cost: in a wood the frame's triangles ×1.44 (1.66M → 2.40M) and draws ×1.20; elsewhere within 3%; 3.9 MB more texture at the load; the world, the
-simulation and a cell's build the same. The person, after the preview (LAND.md 11): the colonnades "look awesome", the browner soil
-under the widest the best colours — and too few leaves on them, so **v11.298.1** (flora.js `COL_LAT`): a lateral each side of every node to half the gap
-to the next limb, shoots along it, 3.1 m plates, a dome of shoots over the trunk — from overhead 62–74% of the crown in leaf (15–19% before); cost: a frame under a colonnade ×1.00–1.01, the seven places the same, 3.4 MB more texture at the load.
-The report (#286, v11.298): 120 Hz mostly held; the densest woods 7.5M triangles and 11.7 ms of GPU (60 Hz), no colonnade near them — the wood's next pass.
-Open from it: the trees' tint against the ferns (LAND Open 8, mended in v11.299), the far trees' see-through discs (Open 9, mended in v11.300). **Ask:** the colonnade
-now (`tp(-826,610,2)`, the widest `tp(103367,-7679,2)`) — enough leaf, and its edge over the pagodas; the dry woodland's candelabras (`tp(1000,250,2)`);
-the wet forest (`tp(-500,0,2)`) and its edge with the dry; the cloud forest's short pagodas (`tp(-5250,500,2)`).
 
 ## Open
 

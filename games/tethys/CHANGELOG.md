@@ -15382,3 +15382,42 @@ be inland environments. Colonies would not be places unless that's believable."*
 **Unseen, ask in this order** (LANDLIFE Open).
 1. A fleshy seed born on the islands, when an inland walker is made (Open 4).
 2. The lines' names (Open 6).
+
+## v11.303 — the strata chosen: the trial rebuilt to the lineage, cones for flowers, and the person's picks (10 Dec 2026)
+
+The person, 10 Dec 2026, of v11.301's trial (LAND.md decided 14, Open 10 closed): *"I enjoyed the emergents crown. I really love the colonial or
+collonade or whatever it is. That one is incredibly fun to be underneath. The climbers both look good, just depends on which is the most plausible
+for which tree … we might as well do both as long as that passes a smell check. I think the trunked stem was better as a single than a dual. I'd say
+the rosette tree is my least sold, but … maybe we hold off on fruit and such until we have actual land fauna. Thick coat, it can be thick if that
+makes sense. And nests on trees, yes."* And LANDLIFE (v11.302) had already struck the trial's flowers and fruit. `strata()` is a dev tool: nothing in
+the world changes.
+
+- **Cones** (grove.js `gvCone`): a shoot's scale-leaves packed tight, rings narrowing upward so each laps the next, a plain colour, the rings a shade
+  apart. **The rosette tree** (`gvRosetteB`) is a pollen plant (one in three, as Earth's cycads are each one or the other: a tan-yellow cone in a
+  rosette's heart, `ST_C.pollen`) or a seed plant (an olive-brown cone there, `ST_C.cone`, and dull sticky seeds two to a stalk on five stalks
+  under the rosette, `ST_C.seed` — carried on the crosser's body, so nothing in them is for an eye); a shoot that cones ends and forks, the spent
+  cone brown at the fork. Were purple spikes and orange fruit. **The rosette climber** (`gvClimbRB`): small olive cones in some hearts (were orange
+  cobs). **The emergent** (`gvFixerB`): small woody cones hanging under its leaf clusters (`ST_C.wcone`; were pods).
+- **The person's picks in the trial**: the trunked fans one stem only (the line-up's forked fan and the quarter forked among the 40 gone; the
+  builder keeps `fork`); the coat on the real pagodas thick, 0.7–1 of the builder's full (was 0.4–1). The rosette tree stays in the trial to be
+  looked at, held out of the world (decided 14: its line's ground is the cliffs, build order 7).
+- **LAND.md decided 14**: the emergent's two crowns by their physics; **both climbers, each where its physics puts it** — the smell check:
+  climbing evolved again and again on Earth (more than a hundred families), and the two differ as their lines do: the root-climber a spore plant,
+  breeding only where the bark stays wet (the wettest, shadiest trunks, low; the cloud band most), the rosette climber a seed plant whose rosettes
+  want light (higher, at gaps and edges, the less-wet parts); the trunked fan one stem; the rosette tree held for the cliffs, no fruit until land
+  animals; the coat thick by its wetness; the nests. Next: the chosen into the world by their physics, as v11.298 did the trees.
+- **test/grove.js**: the rosette tree's bands re-pinned to the new builder (young 548, old 2,842: the seed's draws moved with the cones').
+
+**Cost** (`strata()` only; the world untouched). The builders, mean of 40 seeds each, v11.302 → v11.303: the rosette tree young 416 → 452 (+9%),
+old 2,161 → 2,256 (+4%); the rosette climber 3,394 → 3,914 (+15%); the parasol emergent 38,725 → 40,172 (+4%). At the bench's wet forest
+(`tp(-500,0)`): the trial 713k → 830k triangles (+16%, the thick coat most of it: a coat at full is ~14.7k on a pagoda) in 18 meshes; the frame from
+the eye 3.24M → 3.32M triangles, 70 → 71 draws, and from 75 m up 3.03M → 3.18M, 65 → 68 draws (without the trial: 2.54M, 56 and 2.36M, 51);
+programs 48 as before. A coat that thick on two in five trees is the cost to buy back when the strata go into the world (as the tree's own variant,
+or its own pool).
+
+**Seen** (open ground, the dry lee's mockup place, and `strata()` at the wet forest): the pollen cones pale in the hearts from above, the seed cones
+olive, the seeds dark under the rosettes, the spent cones at the forks; from the ground the cones mostly hidden in the leaves, as a cycad's are.
+
+**Unseen, ask in this order.**
+1. The cones' colours in the preview's light: the pollen tan-yellow, the seed cone olive-brown, the seeds dark (`ST_C.pollen`, `cone`, `seed`).
+2. The emergent's crown: both by place (Claude's lean), or one.
