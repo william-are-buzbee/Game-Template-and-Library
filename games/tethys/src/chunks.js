@@ -391,7 +391,7 @@ function* placeFloraType(ch,rng,f){
   const cw=f.leePer?cellLee(ch):0;if(cw>0.03)maxN=Math.max(maxN,f.leePer);
   if(!maxN)return;
   const tries=Math.round(maxN*Q.flora),list=[],d=new THREE.Object3D(),maxSlope=f.maxSlope!==undefined?f.maxSlope:(f.big?9:0.9);
-  const WS=f===WOOD_FORMS[0]?woodSitesIn(ch.x0,ch.z0,ch.x0+CELL,ch.z0+CELL,[]):null,lists=WS?[list,[],[]]:null; // v11.298: the wood's stream — the colonnades' sites over the cell (asked before the tries: they call woodAt), a list a form
+  const WS=f===WOOD_FORMS[0]?woodSitesIn(ch.x0,ch.z0,ch.x0+CELL,ch.z0+CELL,[]):null,lists=WS?[list,[],[],[]]:null; // v11.298: the wood's stream — the colonnades' sites over the cell (asked before the tries: they call woodAt), a list a form
   const hAt=(x,z)=>hOut(ch,x,z); // settleOn's probes reach past the cell line (v11.31.3); ch.h alone clamps there
   for(let n=0;n<tries;n++){
     if(n%200===199)yield;
@@ -446,8 +446,21 @@ const WOOD_D=new THREE.Object3D();
 function woodPlace(ch,rng,lists,WS){
   for(const S of WS){if(S.x<ch.x0||S.x>=ch.x0+CELL||S.z<ch.z0||S.z>=ch.z0+CELL)continue;WOOD_D.position.set(S.x,S.h,S.z);WOOD_D.rotation.set(0,S.yaw,0,'XYZ');WOOD_D.scale.set(S.sc,S.sy,S.sc);WOOD_D.updateMatrix();
     lists[2].push({m:WOOD_D.matrix.clone(),x:S.x,y:S.h,z:S.z,sc:S.sc,v:S.k,tint:S.c.slice(),jit:S.j.slice(),chem:null});}
-  for(let k=0;k<3;k++){const L=lists[k],F=WOOD_FORMS[k];if(!L.length)continue;makeInstanced(ch,rng,F.geo,F.mat,F.tints,L,false,true,F);
-    for(const p of L){const fv=F.vars[p.v];if(fv.col)addFloraSolids(ch,fv,p.m,p.x,p.y,p.z,null,false);}}}
+  for(let k=0;k<WOOD_FORMS.length;k++){const L=lists[k],F=WOOD_FORMS[k];if(!L.length)continue;makeInstanced(ch,rng,F.geo,F.mat,F.tints,L,false,true,F); // v11.304: four forms (the pale emergent, world.js woodForm)
+    for(const p of L){const fv=F.vars[p.v];if(fv.col)addFloraSolids(ch,fv,p.m,p.x,p.y,p.z,null,false);}}
+  woodRiders(ch,rng,lists[0]);}
+// v11.304 (LAND.md decided 14; flora.js RIDE): what rides the pagodas — the coat (the thick one by the cloud band's share) and one climber or none — each
+// tree's by its own hash (its place, to a sixteenth of a metre) and the land's state at it (ch.lz, as the ground cover reads it), drawn on the tree's own
+// matrix (their variants are built on its variant's trunk and limbs: flora.js pagodaHost), tinted by their zone (zoneTint) with their own brightness. No
+// draw from the cell's stream (the pool takes none for an instance with its tint and jitter), so the forms' trees and their far copies stand as they did; no solids (a coat is soft, a climber hugs its trunk's)
+const RIDE_T=[0,0,0];
+function woodRiders(ch,rng,L){if(!ch.lz||!L.length)return;const R=RIDE,Z=ch.lz,out=[[],[],[],[]];
+  for(const p of L){const o=lzAt(ch,p.x,p.z),r=Z[o+LZ.r],cl=Z[o+LZ.cl],wc=Z[o+LZ.wc],xi=Math.round(p.x*16)|0,zi=Math.round(p.z*16)|0,h=m=>shHash(xi,zi,R.salt+m);
+    const ride=(k,u)=>{const f=RIDE_F[k];out[k].push({m:p.m,x:p.x,y:p.y,z:p.z,sc:p.sc,v:p.v,tint:zoneTint(f.lc,Z,o,RIDE_T).slice(),jit:lcJit(u),chem:null});};
+    if(h(0)<smooth(R.coat[0],R.coat[1],r))ride(h(1)<smooth(R.thick[0],R.thick[1],cl)?1:0,h(2)); // the coat, the thick one in the cloud band
+    const pj=R.j[0]*smooth(R.j[1],R.j[2],r)*(0.5+0.5*wc)*(1+cl),pr=R.r[0]*smooth(R.r[1],R.r[2],r)*(1-R.wet[2]*smooth(R.wet[0],R.wet[1],r))*(1-0.6*cl)*(1+1.5*(1-wc))*(p.v===0?1.5:1),u=h(3); // the root-climber: the wettest, the shadiest, the cloud band most; the rosette climber: the light (gaps, a young tree's), less in the cloud
+    if(u<pj)ride(2,h(4));else if(u<pj+pr)ride(3,h(4));}
+  for(let k=0;k<4;k++){const f=RIDE_F[k];if(out[k].length)makeInstanced(ch,rng,f.geo,f.mat,f.tints,out[k],false,true,f);}}
 function envsW(ch,E,x,z){let w=0;for(const e of E){const v=ch.w(e,x,z);if(v>w)w=v;}return w;} // the best tolerance among several envelopes (v11.66)
 function placeBigSolids(ch){
   const byGeo=new Map();

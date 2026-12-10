@@ -4,13 +4,26 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.304 (10 Dec 2026): the strata in the world — the trunked fan, the riders, the pale emergent** (LAND.md "The strata in the world (v11.304)",
+decided 14, 15; flora.js `fanTreeB`, `coatB`, `climbJB`, `climbRB`, `fixerB`, `RIDE`, `FIX_K`, `pagodaHost`; chunks.js `woodRiders`; world.js
+`WOOD_FORM.fix`; far.js `WOOD_FAR[3]`; test/strata.js). Decided 14's picks at game weight (180–2,500 triangles a plant), each by its physics: the trunked
+fan under the wet roof (the ground cover's envelopes); on the pagodas, by each tree's hash and the land's state, the coat (a moss skin on the bark — the
+trunk's own faces moved out 1.5 cm, the cloud band's 5 cm, torn at the edges; a ring at the foot, patches up the bole, the limbs' upper faces, beards,
+nests), the root-climber on the wettest, shadiest trunks and the rosette climber where it is lighter; the pale emergent as the wood's fourth form, in the
+emergent's place on young ground out of the cloud band, its crown by exposure (parasol where wind or dryness opens it, billowed in shelter, a quarter
+young). Riders are built on the pagoda variant's own trunk and drawn on its matrix. 189 pale emergents over the world; at the wet forest 5,274 of 6,114
+pagodas coated, 1,334 climbers, 3,189 trunked fans. Cost: at the wet forest from the eye a frame's draws ×1.22 (65 → 79) and triangles ×1.13 (2.99M →
+3.37M) — most of the draws the emergents' far copies, a draw a far region (to buy back if it lags); the wood place's draws ×1.12 (gpu.json updated);
+the world, the cells and the bodies the same. **Ask**: the coat as a skin (enough moss?); the emergents over the roof from a hill; the trunked
+fans' number; the root-climber reads only close. **Next**: the strand (decided 15, ahead of the dry lee): the drift line, the tidewood re-read.
+
 **v11.303 (10 Dec 2026): the strata chosen — the trial to the lineage, and the person's picks** (src/grove.js `gvCone`; LAND decided 14, Open 10
 closed). `strata()`'s seed plants rebuilt as LANDLIFE has them: the rosette tree a pollen plant (a tan-yellow cone in a rosette's heart) or a seed
 plant (an olive-brown cone there, dull sticky seeds on stalks under the rosette), the spent cone at each fork; the rosette climber's cobs and the
 emergent's pods cones. The person's picks: the emergent's crowns; both climbers, each by its physics (the root-climber, a spore plant, on the wettest
 trunks; the rosette climber, a seed plant, higher in the light); the trunked fan one stem; the rosette tree held out of the world (its line's ground
 is the cliffs); the coat thick; the nests; the colonnade their favourite to stand under. The trial now 830k triangles at the wet forest (713k; the
-thick coat most of it). **Next**: the chosen into the world by their physics, measured (the coat's cost to buy back). **Ask**: the cones' colours
+thick coat most of it). **Ask**: the cones' colours
 in the preview; the emergent's crown, both by place or one.
 
 **v11.302 (9 Dec 2026): the land's lineage — how it breeds and travels, and what crossed** (`LANDLIFE.md`, new, above LAND.md; LAND decided 13;
@@ -47,19 +60,6 @@ edge-on discs (the person's "flat parts that you can see through"). The swap sta
 visibly nearer from 50 m up — the person's call). Cost: the worst frame's triangles ×0.79 (7.35M → 5.78M), the wet forest's ×0.95 (3.14M → 2.99M), the
 bench places within 1% (the wood ×0.97); the culling 0.05 → 0.09 ms a frame there; the far copies 2–2.4× their triangles. **Ask:** a far stand from
 50 m (`tp(-500,0,50)`); 220 m or 160 m; the cloud forest's floor (`tp(-8776,-18815,2)`); F9 after a minute at `tp(46393,-14051,10)` against #286's 11.7 ms.
-
-**v11.299 (9 Dec 2026): the understory — the fan brake, the whorl herb, the split ribbon; the trees unstained** (LAND.md "The understory
-(v11.299)", Open 8; flora.js `fanBrakeB`, `FAN`, `whorlB`, `WHORL`, `splitRibbonB`, `RIBBON`, `LANDC` whorl and splitribbon; world.js `WOOD_WIND`, `_wd.wind`;
-grow.js `LZ.wd`; chunks.js `floraChem`, the `comb` yaw, `TC_L[6]`; far.js the trees' copies; scene.js `HERB_CUT`, `MATGH`; test/age.js 8). The three
-fronds the person kept in the grove, each where its shape wins: the fan brake in the brake's places (the brake and `frond` gone), the whorl herb on the
-floor of every wet wood (46% of the land), the split ribbon where the wind loads the ground (a new key of the land's state, `wd`: the windward face times
-a ridge or the spray belt's back; 3% of the land, mostly 18–40 m up the windward coasts), combed downwind. The trees and the ground cover no longer take
-the sea's stain (grow.js `tintBy`): its lime band, open above −22 m, had washed 64% of the wood toward cream — the person's "pinkish" trees. The herbs
-are drawn to 90 m. Cost: at the wet forest (`tp(-500,0)`) a frame's triangles ×1.18 (2.65M → 3.14M), the whorl herb's, most of it past the cut in
-its pool's 72 m tiles; at the seven bench places within 1% (the wood's ×0.96: the fan brake is lighter than the brake), a draw more where a herb is in sight; 2.8 MB more
-buffers at the load. **Ask:** the wet forest's floor (`tp(-500,0,2)`): enough herb, too much, the right green; the
-fan brake on a young flow (`tp(-21028,-3330,2)`); the ribbon on the spray belt (`tp(-54428,4369,2)`) — it is ankle-high and subtle; the trees' colour
-at the colonnade (`tp(-826,610,2)`).
 
 ## Open
 

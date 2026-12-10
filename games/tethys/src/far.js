@@ -268,14 +268,14 @@ function farTreeGeo(){
 // its crown on a ring of its columns (cols: [radius out, the column's radius, how many]). The other variants are scaled from it (scene.js WOOD_LOD,
 // CAND_LOD, COL_LOD: hs and hw). The pagoda's full copy 4 tiers on its trunk, 62 triangles since v11.300's lenses (26 as discs; 460–916 the real one); the
 // candelabra's 48 (21; 950–1,660); the colonnade's 84 (57; 2,270–9,980 since v11.298.1, its laterals; 1,240–4,290 to v11.298); the lite ones 23 each (13)
-const WOOD_FAR=[{r0:0.62,r1:0.17,y1:21.3,d:[[12.8,4.8],[16.3,7.9],[19.1,10.1],[21.6,7.5]],lite:2},{r0:1.7,r1:1.2,y1:9,d:[[10.6,11.6],[13.4,10.6],[16.5,8.2]],lite:1},{r0:1.1,r1:0.4,y1:22.5,d:[[11.2,26.5],[14.4,25],[22.4,5.5]],lite:1,cols:[[8,0.8,6],[15,0.6,6]]}]; // v11.298.1: the colonnade's discs 24 and 22 m to v11.298, before its laterals
+const WOOD_FAR=[{r0:0.62,r1:0.17,y1:21.3,d:[[12.8,4.8],[16.3,7.9],[19.1,10.1],[21.6,7.5]],lite:2},{r0:1.7,r1:1.2,y1:9,d:[[10.6,11.6],[13.4,10.6],[16.5,8.2]],lite:1},{r0:1.1,r1:0.4,y1:22.5,d:[[11.2,26.5],[14.4,25],[22.4,5.5]],lite:1,cols:[[8,0.8,6],[15,0.6,6]]},{r0:0.64,r1:0.46,y1:18.5,d:[[22,8],[25,12],[28.5,10.5],[31,6]],lite:2,tr:FIXC.pale,lk:FIXC.sickle}]; // v11.304: the pale emergent's (flora.js fixerB k 1, the billowed: 32 m, its crown 12.5 m in radius at 24–28 m), pale under a grey-green crown // v11.298.1: the colonnade's discs 24 and 22 m to v11.298, before its laterals
 // v11.300 (LAND.md Open 9, the person's "distant trees tend to have flat parts that you can see through"): each tier a lens (farLens) — up and dn its cones'
 // heights over its radius (a tier's plates spread ~2 m deep on the real ones), kd the shade under it; the full copy heptagons, the regions' pentagons
 const WOOD_LENS={up:0.14,dn:0.1,kd:0.72};
-function farWoodGeo(form,lite){const T=[],W=WOOD_FAR[form],TR=WOOD_C.trunk.map((v,i)=>v/WOOD_C.leaf[i]),n=W.d.length;
+function farWoodGeo(form,lite){const T=[],W=WOOD_FAR[form],TR=W.tr||WOOD_C.trunk.map((v,i)=>v/WOOD_C.leaf[i]),LK=W.lk||[1,1,1],n=W.d.length; // tr, lk (v11.304): a form's own bark and its crown's shade over the leaf (the pale emergent's)
   if(lite){const P=a=>[Math.cos(a)*W.r0,0,Math.sin(a)*W.r0],top=[0,W.y1,0];for(let k=0;k<3;k++)outTri(T,P(0.4+k/3*TAU),P(0.4+(k+1)/3*TAU),top,TR);}
   else{farStalk(T,3,W.r0,W.r1,0,W.y1,0.4,TR);if(W.cols)for(const [R,r,m] of W.cols)for(let c=0;c<m;c++){const a=c/m*TAU+R*0.1,x=Math.cos(a)*R,z=Math.sin(a)*R,Q=b=>[x+Math.cos(b)*r,0,z+Math.sin(b)*r],top=[x,W.d[0][0],z];for(let k=0;k<3;k++)outTri(T,Q(k/3*TAU),Q((k+1)/3*TAU),top,TR);}}
-  for(let t=lite?W.lite:0;t<n;t++)farLens(T,W.d[t][0],W.d[t][1],lite?5:7,0.4+t*0.9,t===n-1||(form===2&&t===0)?[1.06,1.06,1.0]:[0.86,0.88,0.9],WOOD_LENS.up,WOOD_LENS.dn,WOOD_LENS.kd);
+  for(let t=lite?W.lite:0;t<n;t++)farLens(T,W.d[t][0],W.d[t][1],lite?5:7,0.4+t*0.9,(t===n-1||(form===2&&t===0)?[1.06,1.06,1.0]:[0.86,0.88,0.9]).map((v,i)=>v*LK[i]),WOOD_LENS.up,WOOD_LENS.dn,WOOD_LENS.kd);
   return impGeo(T);}
 // stride: one impostor per that many of the real thing. w: card width factor on the kelp's scale. r: pad extent (local units of the real geometry) for rafts.
 // pig (v11.124): tinted as the real instances are — pigment(h, line) with the place's stain (grow.js tintBy) — not from the species' list. hs: the real
@@ -287,7 +287,8 @@ const FAR_IMP=[
   {f:FLORA_BY_ID.tidetree,geo:farTreeGeo(),stride:2,pig:true,hs:[6/9,1,12/9],lod:MATTRF}, // tidewoodB's 6, 9 and 12 m; lod (v11.188): the copy drawn on the real pool's instances past TREE_LOD.d (chunks.js poolLod)
   {f:FLORA_BY_ID.platewood,geo:farWoodGeo(0,true),lodGeo:farWoodGeo(0,false),stride:1,wood:true,lod:MATWDF}, // v11.290: every tree, where it stands (wood: the near's own stream and woodPick); lod the copy on the pool past WOOD_LOD.d
   {f:FLORA_BY_ID.candelabra,geo:farWoodGeo(1,true),lodGeo:farWoodGeo(1,false),stride:1,wood:true,lod:MATWDFC}, // v11.298: the platewood's stream's candelabras (woodImpGen sends them here)
-  {f:FLORA_BY_ID.colonnade,geo:farWoodGeo(2,true),lodGeo:farWoodGeo(2,false),stride:1,wood:true,lod:MATWDFL} // v11.298: the colonnades' sites (woodImpGen)
+  {f:FLORA_BY_ID.colonnade,geo:farWoodGeo(2,true),lodGeo:farWoodGeo(2,false),stride:1,wood:true,lod:MATWDFL}, // v11.298: the colonnades' sites (woodImpGen)
+  {f:FLORA_BY_ID.fixer,geo:farWoodGeo(3,true),lodGeo:farWoodGeo(3,false),stride:1,wood:true,lod:MATWDFX} // v11.304: the platewood's stream's pale emergents (woodImpGen sends them here)
 ];
 const WOOD_SI=WOOD_FORMS.map(F=>FAR_IMP.findIndex(e=>e.f===F)); // v11.298: each form's copies in FAR_IMP (woodImpGen)
 for(const sp of FAR_IMP)sp.f.card=true; // v11.52: a card species keeps an instanced mesh per cell (chunks.js makeInstanced) — its cards take over per cell at FLORA_FAR; every other species is pooled

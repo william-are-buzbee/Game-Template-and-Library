@@ -10,11 +10,11 @@
   "programs": 250,
   "uniforms": 11985,
   "passes": 54,
-  "bufferBytes": 39821904,
-  "textureBytes": 40764576,
+  "bufferBytes": 39820624,
+  "textureBytes": 43375776,
   "copyBytes": 0,
   "readbacks": 0,
-  "compiles": 49
+  "compiles": 50
  },
  "places": {
   "forest": {
@@ -63,12 +63,12 @@
    "sight": 0
   },
   "coast": {
-   "draws": 545,
+   "draws": 547,
    "instances": 29076,
    "triangles": 2364115,
    "vertices": 7094885,
-   "programs": 38,
-   "uniforms": 2464.7,
+   "programs": 39,
+   "uniforms": 2510.7,
    "passes": 4,
    "bufferBytes": 467824,
    "textureBytes": 0,
@@ -78,12 +78,12 @@
    "sight": 0
   },
   "wood": {
-   "draws": 78,
+   "draws": 87,
    "instances": 31227,
-   "triangles": 2220575,
-   "vertices": 6663525,
-   "programs": 28,
-   "uniforms": 1171,
+   "triangles": 2220799,
+   "vertices": 6664197,
+   "programs": 29,
+   "uniforms": 1245,
    "passes": 4,
    "bufferBytes": 63648,
    "textureBytes": 0,

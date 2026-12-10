@@ -1125,10 +1125,20 @@ function woodAt(x,z,h,sl,f,o,k){
 // Within the pagoda: an emergent (k 2) in a gully (emer: its chance on the open slope and its rise into a gully, gul), a young tree (k 0) in a gap (gap: its
 // chance and its rise as the cover opens, and in the cloud band, cloud: short there, LAND.md's table, and no emergent); within the candelabra a score of the dryness, the openness, the inversion and a ridge (candK) with a jitter
 // (candJ): under cand[0] the tall upright one (k 0, where the lee meets the wet), under cand[1] the thick one (k 1), else the short wide one (k 2). The
-// colonnade (2) is not a try's: woodSites.
-const WOOD_FORM={ridge:[0.55,0.75],ridgeK:0.7,hiK:1.2,gul:[0.5,0.35],emer:[0.12,0.25],gap:[0.2,0.25],cloud:0.6,cand:[0.75,1.3],candK:[0.5,0.8],candJ:0.35};
+// colonnade (2) is not a try's: woodSites. v11.304 (LAND.md decided 14): the emergent's place is the pale emergent's (form 3, flora.js fixerB) by the
+// share fix.k of it where the ground is young — a fixer has the nitrogen that young ground lacks, so it wins there (none past the development fix.dv[1],
+// all of fix.k under fix.dv[0]) — and none in the cloud band (stunted, no emergent: LAND.md; fewer from its share fix.cl[0], none past fix.cl[1]); else the pagoda's own emergent (k 2) as before. Its crown by
+// its exposure: the parasol (k 0) where the wind loads it (woodAt's _wd.wind over fix.wind: the windward ridges, the spray belt's back), on a ridge, or
+// where the forest is drier and so more open (the dryness over fix.dry: a flat crown sheds the wind and holds its leaves edge-on to a sun that a closed roof
+// would shade; Earth's umbrella acacias), none in a gully; the billowed (k 1) in the wet, closed shelter (the wet forest's relief is mostly planar at the
+// lattice's scale, so the wind alone left the parasol on 5 of 189 fixers); a share fix.young of them the young one (k 2) still racing up. No draw of its own: the emergent's w, scaled, picks the fixer and then its crown (w/e is even over
+// the emergent's band), so the near and far.js's copies agree and nothing else moves
+const WOOD_FORM={ridge:[0.55,0.75],ridgeK:0.7,hiK:1.2,gul:[0.5,0.35],emer:[0.12,0.25],gap:[0.2,0.25],cloud:0.6,cand:[0.75,1.3],candK:[0.5,0.8],candJ:0.35,fix:{k:0.6,dv:[4,5.5],young:0.25,wind:[0.15,0.5],dry:[0.1,0.45],cl:[0.3,0.8]}};
 function woodForm(rel,u,w,T){const F=WOOD_FORM,dry=_wd.dry,hi=_wd.hi,cov=_wd.cov,rd=smooth(F.ridge[0],F.ridge[1],rel),P=(1-dry)*(1-hi)*(1-F.ridgeK*rd),C=dry+F.hiK*hi+F.ridgeK*rd;
-  if(u*(P+C)<P){const e=F.emer[0]+F.emer[1]*smooth(F.gul[0],F.gul[1],rel)*(1-_wd.cl),y=F.gap[0]+F.gap[1]*(1-cov)+F.cloud*_wd.cl;T.form=0;T.v=w<e?2:w<e+y?0:1;}
+  if(u*(P+C)<P){const gl=smooth(F.gul[0],F.gul[1],rel),e=F.emer[0]+F.emer[1]*gl*(1-_wd.cl),y=F.gap[0]+F.gap[1]*(1-cov)+F.cloud*_wd.cl;
+    if(w<e){const X=F.fix,s=w/e,fk=X.k*(1-smooth(X.dv[0],X.dv[1],_wd.dev))*(1-smooth(X.cl[0],X.cl[1],_wd.cl));
+      if(s<fk){const t=s/fk;T.form=3;T.v=t<X.young?2:(t-X.young)/(1-X.young)<Math.max(smooth(X.wind[0],X.wind[1],_wd.wind),rd,smooth(X.dry[0],X.dry[1],dry))*(1-gl)?0:1;}else{T.form=0;T.v=2;}}
+    else{T.form=0;T.v=w<e+y?0:1;}}
   else{const s=dry+F.candK[0]*(1-cov)+hi+F.candK[1]*rd+(w-0.5)*2*F.candJ;T.form=1;T.v=s<F.cand[0]?0:s<F.cand[1]?1:2;}}
 // The colonnades' sites (v11.298): a tree that stands on its own roots and spreads for centuries, one candidate a square of g (m) at its hash's point,
 // p of them tried. Live where its shape wins: warm (h, m, and woodAt's cloud band under cl: under the band, which starts near 500 m — the lowland under

@@ -127,6 +127,10 @@ the wet forest's understory, the tree as one species that changes its form with 
       the most moss of any).
     - **The nests on the limbs**, yes.
     - **The colonnade** is the person's favourite to stand under (v11.298's form, [where its shape wins](#the-forms-places-claudes-8-dec-2026)).
+    In the world in v11.304: [the strata in the world](#the-strata-in-the-world-v11304).
+15. **The strand next, ahead of the dry lee** (build order). *"Love those plants. I really enjoy them, so go right ahead. And keep going with the
+    strand movement after."* (the person, 10 Dec 2026, of v11.303's picks and Claude's proposal to take the strand — the drift line, the tidewood
+    re-read — before the dry lee, since the shore is where the player first comes out of the water).
 
 ## Earth's record — what each step solved
 
@@ -470,6 +474,23 @@ the mix (45% coated, 17% root-climbers, 10% rosette climbers); 40 trunked fans (
 emergents 65 m out, all clear of the trunks. Its reply gives a `tp()` to each. At the bench's wet forest: 42 trunked fans, 16 rosette trees, 4
 emergents, 40 coats, 15 + 12 climbers, 713k triangles (v11.303: 830k — the cones, the coat thick and no forked fans). Where each stands in the world is Claude's, by its physics, once the forms are chosen (Open 10).
 
+## The strata in the world (v11.304)
+
+Decided 14's choices at game weight, each where its physics puts it (the trial's 830k triangles round the player were ~2–15k a plant; these
+150–2,500). Nothing placed by hand: every one is the wood's or the ground cover's rule.
+
+| | where (the rule) | built (src/flora.js) |
+|---|---|---|
+| **the trunked fan** (FLORA `fantree`) | under the wet roof: the cover closing (over 0.45: a spore plant's frond wants the shade and the still, wet air under a crown), the rain index over 0.72, ground the forest has held (the development over 3.3), the cloud band's too, never over the inversion — the ground cover's envelopes (grow.js `landEnv`), its zone's tint; ~200 tries a cell where they hold (about 30 a hectare at the bench's wet forest). After the wood in FLORA, so the trunks clear it and its stem clears what comes after | `fanTreeB`: one five-sided stem in four, 3.5, 5.5 and 7.5 m, the mantle thickening to a rooted foot, the old stalks' stubs, eight open fans of nine ribs, two folded, four dead in the skirt; every variant the same count (the pulled draw); ~250 triangles. On MATWD's program to `FAN_CUT` (140 m) |
+| **the coat** (`coat`, the thick `coatt`) | on a pagoda by its hash where the rain index is over 0.6 (all of them past 0.88: Earth's wet forests carry epiphytes on every trunk), the thick one by the cloud band's share (0.25–0.6) — flora.js `RIDE`, chunks.js `woodRiders` | `coatB`: a skin on the bark — the trunk's own faces moved out by its thickness (1.5 cm the wet forest's, 5 cm the cloud band's) and torn at its edges, a shade a patch: a ring on the foot's flare where the stemflow gathers, patches thinning up the bole (none 30% of the way to the crown in the wet forest, 85% in the cloud band) all round (a tree turned by its instance cannot keep a rain side; in a wet forest the drip and the stemflow wet every face); the inner limbs' upper faces (every limb's in the cloud band); beards; a nest now and then in a thick crotch (seven upright narrow fans round a litter mound). Built on the pagoda variant's own trunk and limbs (`pagodaHost`) and drawn on the tree's own matrix. The trial's cushions read as green gems on the bark in the first shots, so the skin |
+| **the root-climber** (`climbj`) | a pagoda's, 16% at most where the rain index is over 0.72–0.95, more in shade (the cover) and up to twice in the cloud band: a spore plant whose sperm swims, so the wettest, shadiest trunks | `climbJB`: two jointed strands spiralling to the crown's first tier, a half-whorl of plates at every node, strings hung from the top |
+| **the rosette climber** (`climbr`) | 12% at most over the rain index 0.5–0.75, more at gaps (the cover open, a young tree's) and less in the cloud band: a seed plant whose rosettes want light; where the root-climber could stand too, the wetness decides (its chance cut to 0.4 over the rain index 0.85–1). One climber a tree or none | `climbRB`: a steeper spiral, clasping roots every third step, a rosette of straps every third with a small cone in some hearts, a spray of rosettes at the top |
+| **the pale emergent** (wood form 3, `fixer`) | the emergent's place in the pagoda's wood (world.js `woodForm`), taken by the fixer by 0.6 of it where the ground is young (all of 0.6 under the development 4, none past 5.5: a fixer has the nitrogen young ground lacks) and out of the cloud band (none past its share 0.8); else the pagoda's own emergent as before. Its crown by exposure: the **parasol** where the wind loads it (the windward ridges, the spray belt's back), on a ridge, or where the forest is drier and so more open (a flat crown sheds the wind and holds its leaves edge-on to the sun a closed roof would shade; Earth's umbrella acacias), none in a gully; the **billowed** in the wet, closed shelter; a quarter of them the **young** one still racing up. No draw of its own (the emergent's draw, scaled), so its far copies stand where it does | `fixerB`: the trial's gvFixerB at a twentieth of its weight — a pale six-sided bole on five buttress fins, limbs forking in threes, ten edge-on sickles at each tip, a few woody cones; 1.45 of the roof (1.12 the young); 1.5–2.4k triangles. A far copy of its own (far.js `WOOD_FAR[3]`, scene.js `FIX_LOD`): a pale trunk under four grey-green lenses |
+
+Over the world (a 300 m lattice): 189 pale emergents in 13,653 wooded points (1.4%), 51 parasols, 93 billowed, 45 young; the pagoda's own emergent
+838. At the bench's wet forest: 6,114 pagodas, 5,274 coated (none thick: it is under the cloud band), 522 root-climbers and 812 rosette climbers (its
+rain index ~0.85, the rosette climber's side of the line), 3,189 trunked fans; 114 pale emergents of 2,275 trees round the player.
+
 ## Holdovers this finds
 
 - **TAXA stages 5–6** (the land line invented on the island): replaced by this doc. TAXA's descent of the sea is untouched.
@@ -490,10 +511,10 @@ emergents, 40 coats, 15 + 12 climbers, 713k triangles (v11.303: 830k — the con
    Then (8 Dec 2026, decided 4 above): **the ground cover** over the whole island by zone (v11.296: the brake, the cushion, the tussock and the scrub
    everywhere), **the tree** (v11.297 its trial, the grove; v11.298 the jointed line's forms, decided 9 and 10 above, each where [its shape wins](#the-forms-places-claudes-8-dec-2026)), **the wet forest's understory** (v11.299: the whorl herb; the fan brake for the brake) — the rest as below.
 3. **The wet forest's strata**: trunked fronds, rosette trees, climbers, coats, the fixers' emergents in the gulches (v11.301 its trial, `strata()`:
-   [the candidates](#the-wet-forests-strata--the-trial-v11301), the person's choice in Open 10). The forms waited on the land's lineage (decided 12); chosen 10 Dec 2026 (decided 14), into the world next.
-4. **The dry lee**: its forest and its cover.
-5. **The cloud forest and above the inversion.**
-6. **The strand**: the drift line; the tidewood re-read.
+   [the candidates](#the-wet-forests-strata--the-trial-v11301), the person's choice in Open 10). The forms waited on the land's lineage (decided 12); chosen 10 Dec 2026 (decided 14); [in the world](#the-strata-in-the-world-v11304) v11.304 (the rosette tree held for the cliffs).
+4. **The strand**: the drift line; the tidewood re-read. (Moved ahead of the dry lee, decided 15: the shore is where the player first comes out.)
+5. **The dry lee**: its forest and its cover.
+6. **The cloud forest and above the inversion.**
 7. **Cliffs, valleys, bogs.**
 
 Every step's cost is measured: land species are pools within `FLORA_FAR` as the sea's are. From a distance the roof carries the zones.

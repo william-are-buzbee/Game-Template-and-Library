@@ -15421,3 +15421,83 @@ olive, the seeds dark under the rosettes, the spent cones at the forks; from the
 **Unseen, ask in this order.**
 1. The cones' colours in the preview's light: the pollen tan-yellow, the seed cone olive-brown, the seeds dark (`ST_C.pollen`, `cone`, `seed`).
 2. The emergent's crown: both by place (Claude's lean), or one.
+
+## v11.304 — the strata in the world: the trunked fan, the riders, the pale emergent (10 Dec 2026)
+
+**Worse by more than 10%: at the wet forest a frame's draws ×1.22 and triangles ×1.13, the wood place's draws ×1.12** — the strata the
+person picked, drawn where they stand, at a twentieth of the trial's weight (below).
+
+The person, 10 Dec 2026, of v11.303's picks and the plan to put them in the world: *"Love those plants. I really enjoy them, so go right ahead. And
+keep going with the strand movement after."* (LAND.md decided 15: the strand next, ahead of the dry lee.) Decided 14's choices at game weight, each
+where its physics puts it (LAND.md "The strata in the world (v11.304)"); the trial's builders were ~2–15k triangles a plant, these 180–2,500.
+
+- **The trunked fan** (FLORA `fantree`, flora.js `fanTreeB`, `FANT`): one stem (decided 14), 3.5, 5.5 and 7.5 m — a five-sided stem in four, the
+  root mantle thickening to a rooted foot, the old stalks' stubs, eight open fans of nine ribs, two folded, four dead in the skirt; every variant
+  178 triangles (the pulled draw draws each at its heaviest's). Under the wet roof by the ground cover's envelopes (`landEnv`: the cover over 0.45,
+  the rain index over 0.72, the development over 3.3, never over the inversion), its zone's tint (`LANDC.fantree`); ~200 tries a cell. On
+  `MATFT` (MATWD's program, `FAN_CUT` 140 m), a stem capsule.
+- **What rides the pagodas** (chunks.js `woodRiders`, flora.js `RIDE`, `RIDE_F`, `pagodaHost`): each a species of three variants built on the
+  pagoda variant's own trunk and limbs and drawn on that tree's own matrix, by its hash and the land's state at it (`ch.lz`), on `MATRI` (MATWD's
+  program, `RIDE_CUT` 80 m). **The coat** (`coat`, the thick `coatt`; `coatB`): on every pagoda past the rain index 0.88 (from 0.6), the thick one
+  by the cloud band's share (0.25–0.6); a skin on the bark — the trunk's own faces moved out by its thickness (`RIDE.moss`: 1.5 cm, the cloud
+  band's 5 cm), torn at its edges, a shade a patch: a ring on the foot's flare where the stemflow gathers, patches thinning up the bole (gone 30% of
+  the way to the crown, the cloud band's 85%), the limbs' upper faces, beards, now and then a nest (seven upright narrow fans round a litter mound).
+  **The root-climber** (`climbj`, `climbJB`): the wettest, shadiest trunks, 16% at most over the rain index 0.72–0.95, up to twice in the cloud
+  band (a spore plant: its sperm swims). **The rosette climber** (`climbr`, `climbRB`): 12% at most over 0.5–0.75, more at gaps and on young trees,
+  less in the cloud band (a seed plant whose rosettes want light); where both could, the wetness decides (`RIDE.wet`). One climber a tree or none.
+- **The pale emergent** (wood form 3, FLORA `fixer`, flora.js `fixerB`, `FIX_K`, `FIXC`): takes the pagoda's emergent place by 0.6 of it on young
+  ground (none past the development 5.5: a fixer has the nitrogen young ground lacks) and out of the cloud band (none past its share 0.8) — world.js
+  `WOOD_FORM.fix`, from the emergent's own draw scaled, so nothing else in the wood moves. Its crown by exposure: the **parasol** where the wind
+  loads it, on a ridge or where the forest is drier and more open; the **billowed** in the wet shelter; a quarter **young**. A pale six-sided bole
+  on five buttress fins, limbs forking in threes, edge-on sickles at the tips, a few woody cones; 1.45 of the roof (the young 1.12); 1.5–2.4k
+  triangles. Its far copy (far.js `WOOD_FAR[3]`, scene.js `FIX_LOD`, `MATWDFX`): a pale trunk under grey-green lenses.
+- **Moved**: grove.js's `gvSegOf`, `gvTreeOf`, `gvAlong` to flora.js (`segOf`, `pagodaHost`, `alongT`), which the riders build from.
+- **Tests**: `test/strata.js` (new): the emergents over the world's lattice (their share, none on old ground or in the cloud's core, the parasol
+  drier, a quarter young); every builder in its band and each rider on its host; at the wet forest every rider on a pagoda of its own variant at
+  its matrix to the bit, none twice on one tree, the trunked fans clear of the trunks. `test/woodform.js` counts form 3 with the pagoda (and reads
+  `F[FI.rel]`, not the stale `WOOD_F`); `test/woodfar.js` matches the pale emergents' far copies to their trees.
+
+Over the world (a 300 m lattice): 189 pale emergents in 13,653 wooded points (1.4%): 51 parasols, 93 billowed, 45 young; the pagoda's own emergent
+838. At the bench's wet forest (`tp(-500,0)`): 6,114 pagodas, 5,274 coated (none thick: it is under the cloud band), 522 root-climbers and 812
+rosette climbers, 3,189 trunked fans; 114 pale emergents of 2,275 trees round the player.
+
+**Cost** (`node test/perf.js --ref a8e1cc72`, v11.303 → v11.304; the table below). **The wood place's draws ×1.12** (78 → 87, the triangles
+×1.00: +224): the pale emergent's far copy is a fourth wood form, so one more draw in each far region that holds one (as the candelabra and the
+colonnade each brought in v11.298) — test/gpu.json updated. One program more (MATWDFX, the emergent's far copy), and at the coast two draws;
+2.5 MB more to textures at the boot (the pulled variants' table: six species more). The world the same to the bit; the bodies and the simulation the
+same; the cells' builds within the noise (forest 56.6 → 56.6 ms, wood 14.4 → 14.8). The pictures at the forest, the shore and the canopy the same
+pixel for pixel. Flagged and not believed: the creatures' frame at the weed forest ×1.12 (×0.87 on a second run of five; nothing it runs changed),
+and the CPU's side of drawing under SwiftShader at the forest, shore and canopy ×1.15/×1.41/×1.68, then ×2.02/×1.18/×0.60 on the second run — places
+whose draws, uniforms and pictures did not move.
+At the wet forest itself (`AT=-500,225.6,0,0`, from the eye): **a frame's draws ×1.22 (65 → 79), its
+triangles ×1.13 (2.99M → 3.37M)**; from 75 m up (`AT=-500,298.9,0,0`) ×1.19 (67 → 80) and ×1.05 (2.47M → 2.60M); the instances ×1.03, programs
+28 → 29, nothing compiled at first sight. The strata drawn where they stand: four pools near (the fans, the coat, the two climbers), the emergents
+near, and their far copies a draw for each far region that holds one — most of the new draws. The trial put 830k triangles round the player; the
+world's strata are ~380k. Worth it: they are the person's picks, at a twentieth of the trial's weight; the draws are what to buy back if the wet
+forest lags (the far forms in one pulled mesh, as the near pools are).
+
+| measure | before | after | ratio |
+|---|---|---|---|
+| the world's load, s | 0.96 | 0.94 | ×0.98 |
+| sample() at world / w70 / ours / plat / east, µs | 0.765 / 0.969 / 1.851 / 1.162 / 1.172 | 0.732 / 1.017 / 1.861 / 1.111 / 1.132 | ×0.96–1.05 |
+| every kind's build, ms (first / again) | 103.3 / 7.3 | 101.3 / 7.3 | ×0.98 / ×1.00 |
+| a cell at forest / atoll / platform / sea / wood, ms | 56.6 / 38.8 / 27.0 / 11.3 / 14.4 | 56.6 / 38.0 / 27.2 / 11.6 / 14.8 | ×0.98–1.03 |
+| creatures' work a frame at the forest (Chromium), ms | 1.440 | 1.423 | ×0.99 |
+| wood: draws / triangles / programs / uniforms | 78 / 2,220,575 / 28 / 1,171 | 87 / 2,220,799 / 29 / 1,245 | ×1.12 / ×1.00 / ×1.04 / ×1.06 |
+| coast: draws / programs | 545 / 38 | 547 / 39 | ×1.00 / ×1.03 |
+| boot: compiles / to textures | 49 / 38.88 MB | 50 / 41.37 MB | ×1.02 / ×1.06 |
+
+
+**Seen** (scratchpad shots, not committed: the real build in headless Chromium at the wet forest `tp(-500,0)` and the cloud band `tp(-4700,-1550)`).
+The trunked fans under the roof: dark mantled stems, a shuttlecock of fans, the folded young ones, the dead skirt. The pale emergents over the roof
+from 26 m up, the billowed crowns clear of the pagodas' shelves; from the floor the pale bole forking at ~20 m. The coat's first build read as
+green gems pressed to the bark (cushions), so it was rebuilt as the skin: green patches on the trunk's faces, a ring at the foot, mottled; in the
+cloud band the trunks green to the crown with beards hanging from the limbs. The rosette climber's rosettes up a trunk from 7 m; the root-climber
+two thin strands, visible only close.
+
+**Unseen, ask in this order.**
+1. The coat as a skin: green patches torn at their edges on the bark, a ring at the foot; enough moss, or more (`RIDE.moss`)?
+2. The pale emergents over the roof from a hill, and which crown is where (parasols drier and on ridges, billowed in the wet).
+3. The trunked fans under the roof: how many (`FANT.per`), their darkness against the pagodas' trunks.
+4. The climbers: the root-climber is thin (two jointed strands) and reads only close; the rosette climber reads from 10 m.
+5. The thick coat in the cloud band (`tp(-4700,-1550)`).
