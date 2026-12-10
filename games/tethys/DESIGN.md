@@ -1252,7 +1252,9 @@ east–west over the zenith with declination 0, so three's `lookAt` never degene
 refracted sun `uSunW` (sin θw = sin θa / 1.33), in air the true one, blended by the crossing (`medK`), raised toward the zenith under cloud by
 `1 − lumL/lumLw` — and this is the Lambert key's direction too, since the light and its shadow are one `DirectionalLight` (`sun.position`
 and `sun.target` are set here; `FOG_S`, the veil's glow, keeps the true luminary). Per fragment: the receiver stepped two texels off its
-face along the light's side of it (a normal offset; the face normal is the caustics' `fn`), the map coordinate, the edge faded over the
+face along the light's side of it (a normal offset; the face normal is the caustics' `fn`, from the screen derivatives of `vFogRel`, the point
+from the camera — since v11.306; of `vFogPos`, the world point, to v11.305, which 32-bit floats hold to 4 mm at 46 km: the normal was noise near the eye
+far from the origin, the offset flipped into the surface and the ground shadowed itself in a speckle that changed every frame), the map coordinate, the edge faded over the
 outer 7% of the box, one centre tap for the metres between the caster and the fragment (`dm`, from the depth difference × the box's depth
 range), four taps on a rotated square whose radius is 1.5 texels + 5%·dm (the penumbra widening with distance), each a shadow if the
 caster is nearer the light, faded by `exp(−dm/35)` under water (scattering) and `/300` in air; a 0.3 m bias (`SHM_BIAS`). Strength
