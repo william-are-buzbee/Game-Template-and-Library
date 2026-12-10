@@ -45,7 +45,7 @@ the flank cone's ring shows (a tuff ring since v11.86, its downwind rim 49 m).
    designed: the kit had no land above a few metres. Add to the record a `land` block and to `islandH` a
    subaerial term inside the rim's radius: the shield rising at 5–8° to the summit (PLANET: pillow lava and hyaloclastite pile at 10–20°
    under water, subaerial flows at 4–8°), a caldera at the top if wanted, gullies cut by the rain on the windward side (the wind is `WIND_A`;
-   the lee is dry), a shore that is basalt and olivine sand by the existing rules (chunks.js `terrainColor`, DESIGN Land), flows as low
+   the lee is dry), a shore that is basalt and its sand by the existing rules (chunks.js `terrainColor`, DESIGN Land), flows as low
    ridges down the flank (the rifts' kit, scaled). Radii scale by `sc` (the giant is ~3× ours at the rim), heights by the record's own
    numbers, the terraces stay 12 m (eustatic). The conditions: `expo` and `nut` read the global wind and current as now; the lagoon and
    the passes follow the record. The giant's own noise offset `ns` so its pattern is not ours scaled. Land already exists in the game

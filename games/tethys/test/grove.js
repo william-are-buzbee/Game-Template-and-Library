@@ -3,13 +3,16 @@
 // candelabra grid's corners differ as the knobs say (the thick trunk wider at the foot, the wide spread lower). 2. A plant moved by gvPut keeps its shape
 // (the same triangles) and stands where it is put. 3. The figure is 1.75 m tall. 4. The strata (v11.301): every builder in its band (the stub's count when
 // it was made, ±40%) and as tall as asked; a cylinder read back from its vertices (segOf) is the one made; a wood tree rebuilt (pagodaHost) stands at its
-// matrix; the climbers hug the trunk they climb; the coat sits on the rain side. In --test.
+// matrix; the climbers hug the trunk they climb; the coat sits on the rain side. 5. The strand (v11.305): every builder in its band (the stub's count when it
+// was made, ±40%; the stub's spheres are their grids of points, so a count can be fractional), and each the shape the trial says: the creeper and the mat lie
+// on the ground they are given, sloped or flat; the spray shrub rises inland (+x); the leaning crown leans out to the sea (−x); the tree on stilts and the
+// tidewood stand on roots that reach the ground, the tidewood's foot held off it; the wrack lies on the ground along its line. In --test.
 'use strict';
 const fs=require('fs'),path=require('path'),os=require('os');
 const ROOT=path.join(__dirname,'..');
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
-js+='\nglobal.__A={gvPagodaB,gvCandelabraB,gvCand,gvColonnadeB,gvFanB,gvWhorlB,gvRibbonB,gvPut,humanB,merge,mulberry,sampleH,gvTreeFanB,gvRosetteB,gvFixerB,gvClimbJB,gvClimbRB,gvCoat,pagodaHost,segOf,jSeg,V3,WIND_A};';
+js+='\nglobal.__A={gvPagodaB,gvCandelabraB,gvCand,gvColonnadeB,gvFanB,gvWhorlB,gvRibbonB,gvPut,humanB,merge,mulberry,sampleH,gvTreeFanB,gvRosetteB,gvFixerB,gvClimbJB,gvClimbRB,gvCoat,pagodaHost,segOf,jSeg,V3,WIND_A,gvCreeperB,gvSucMatB,gvSprayB,gvCoastB,gvStiltB,gvTidewoodB,gvWrack};';
 const tmp=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'tethys-grove-')),'bundle.js');fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
 const log=console.log;console.log=()=>{};console.warn=()=>{};require('./stub.js');require(tmp);console.log=log;
 const Z=global.__A;let fails=0;const ok=(c,m)=>{log((c?'  ok   ':'  FAIL ')+m);if(!c)fails++;};
@@ -48,4 +51,18 @@ for(const [n,f,t] of cases){let k=0,e='';try{k=tris(f());}catch(x){e=' threw: '+
   const tc=Math.atan2(-Math.cos(Z.WIND_A),-Math.sin(Z.WIND_A)),ux=Math.sin(tc),uz=Math.cos(tc),y0=Math.min(...A.B.map(s=>Math.min(s.a.y,s.b.y))),a=Z.merge(Z.gvCoat([],T,A.B,0.5,R(8))).attributes.position.array;let sx=0,sz=0,k=0;
   for(let i=0;i<a.length;i+=3){if(a[i+1]>=y0)continue;const q=axis(a[i+1]),dx=a[i]-q.x,dz=a[i+2]-q.z,l=Math.hypot(dx,dz)||1;if(l>q.r*1.5)continue;sx+=dx/l;sz+=dz/l;k++;}
   ok(k>200&&(sx*ux+sz*uz)/k>0.7,'the coat on the bole below the limbs faces the rain: its mean bearing · the windward '+((sx*ux+sz*uz)/k).toFixed(2)+' over '+k+' vertices');}
+// 5. the strand (v11.305): the bands (the stub's counts, 10 Dec 2026), and the shapes
+{const g0=()=>0,gs=(x,z)=>0.3*x,arr=P=>Z.merge(P).attributes.position.array,band=(n,P,t)=>{let k=0,e='';try{k=Z.merge(P).attributes.position.count/3;}catch(x){e=' threw: '+x.message;}ok(!e&&k>t*0.6&&k<t*1.4,n+': '+Math.round(k)+' triangles (~'+t+')'+e);};
+  band('the creeper',Z.gvCreeperB(R(1),3,g0),1003);band('the succulent mat',Z.gvSucMatB(R(2),1,g0),4267);band('the spray shrub',Z.gvSprayB(R(3),1.4,g0),17148);
+  band('the leaning crown',Z.gvCoastB(R(4),9,g0),37088);band('the tree on stilts',Z.gvStiltB(R(5),7,g0),5413);band('the tidewood re-read',Z.gvTidewoodB(R(6),6,g0),25439);
+  for(const [n,P,gh,top] of [['the creeper on a slope of 0.3',Z.gvCreeperB(R(1),3,gs),gs,0.35],['the succulent mat on a slope of 0.3',Z.gvSucMatB(R(2),1,gs),gs,0.2]]){const a=arr(P);let lo=1e9,hi=-1e9;
+    for(let i=0;i<a.length;i+=3){const d=a[i+1]-gh(a[i],a[i+2]);lo=Math.min(lo,d);hi=Math.max(hi,d);}ok(lo>-0.12&&hi<top,n+' lies on it: '+lo.toFixed(2)+' to '+hi.toFixed(2)+' m over the ground');}
+  {const a=arr(Z.gvSprayB(R(3),1.4,g0));let s=0,l=0;for(let i=0;i<a.length;i+=3){if(a[i]<-0.8)s=Math.max(s,a[i+1]);if(a[i]>0.8)l=Math.max(l,a[i+1]);}ok(l>s*1.4,'the spray shrub rises inland: '+s.toFixed(2)+' m tall on the sea side, '+l.toFixed(2)+' m inland');}
+  {const a=arr(Z.gvCoastB(R(4),9,g0));let x=0,k=0;for(let i=0;i<a.length;i+=3)if(a[i+1]>4){x+=a[i];k++;}ok(k>0&&x/k<-1.5,'the leaning crown leans to the sea: its crown\'s centre '+(x/k).toFixed(2)+' m out over the strand');}
+  for(const [n,P,foot] of [['the tree on stilts',Z.gvStiltB(R(5),7,g0),0.03],['the tidewood re-read',Z.gvTidewoodB(R(6),6,g0),0.3]]){const a=arr(P);let far=0,near=1e9;
+    for(let i=0;i<a.length;i+=3){const r=Math.hypot(a[i],a[i+2]);if(a[i+1]<0.05)far=Math.max(far,r);if(a[i+1]<0.4)near=Math.min(near,r);}
+    ok(far>0.9&&near>foot,n+' stands on roots: they reach the ground '+far.toFixed(2)+' m out, nothing within '+near.toFixed(2)+' m of its axis below 0.4 m');}
+  {const C=[];for(let i=0;i<40;i++)C.push([i*0.7,0.3*i*0.7,0,0,1]);const a=arr(Z.gvWrack([],C,(x,z)=>0.3*x,R(7)));let lo=1e9,hi=-1e9,x0=1e9,x1=-1e9;
+    for(let i=0;i<a.length;i+=3){const d=a[i+1]-0.3*a[i];lo=Math.min(lo,d);hi=Math.max(hi,d);x0=Math.min(x0,a[i]);x1=Math.max(x1,a[i]);}
+    ok(lo>-0.15&&hi<0.6&&x1-x0>25,'the wrack lies along its line: '+lo.toFixed(2)+' to '+hi.toFixed(2)+' m over the ground, '+(x1-x0).toFixed(1)+' m of it');}}
 log(fails?'grove: '+fails+' FAILED':'grove: ok');process.exit(fails?1:0);
