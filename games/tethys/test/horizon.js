@@ -95,7 +95,7 @@ const names=rn.land.children.map(m=>m.name);ok(names[0]==='m168'&&names.indexOf(
   ok(cnt(X.WAVE_GLSL,/sin\(dot\(pw,/g)===wind&&cnt(X.WAVE_GLSL,/sin\(dot\(p,/g)===X.WAVES.length-wind+X.SEA_WARP.length&&cnt(X.WAVE_PAIR_GLSL,/sin\(dot\(pw,/g)===wind&&cnt(X.WAVE_SLOPE_GLSL,/dot\(pw,/g)===wind&&X.WAVE_SLOPE_GLSL.includes('*pj.xy+'),
     'every sum reads the wind sea ('+wind+' waves) at the warped point and the swell at the point; the slope turns by the warp');
   ok(X.RIP_GLSL.includes('swo=pw-ps;')&&X.CAU_GLSL.includes('swo=pw-ps;'),'the ripples and the caustics ride the warped wind sea, as the surface draws it');}
-// v11.306 (the shadows' flicker): the light block's face normal (the shadow's standoff side, the caustic's and the clouds' facing) is the screen derivatives of
+// v11.308 (the shadows' flicker): the light block's face normal (the shadow's standoff side, the caustic's and the clouds' facing) is the screen derivatives of
 // a position. vFogPos is the world's, and 32-bit floats hold it to 4 mm at 46 km — coarser than the pixels near the eye, so the normal was noise there and the
 // shadow's standoff flipped into the surface, a speckle that changed every frame (the person's settings, statics and ground on). vFogRel is the point from the
 // camera in the world's axes: small near the eye, so it keeps its precision anywhere. Here the arithmetic: a face 1 mm across at 46 km, in floats, both ways.

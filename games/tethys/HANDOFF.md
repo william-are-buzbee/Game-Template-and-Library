@@ -4,15 +4,23 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
-**v11.306 (10 Dec 2026): the shadows' flicker — the face normal from the camera, not the world** (scene.js `vFogRel`, `LIGHT_GLSL`,
+**v11.308 (10 Dec 2026): the shadows' flicker — the face normal from the camera, not the world** (scene.js `vFogRel`, `LIGHT_GLSL`,
 `LIGHT_CLD_POST`; test/horizon.js). The run of fixes' first. The light block's face normal was the screen derivatives of the world position, which
 32-bit floats hold to 4 mm at 46 km: noise near the eye far from the origin, so the shadow's standoff flipped into the surface and the ground shadowed
 itself in a speckle that changed every frame (the person plays with the world's shadows and the ground casting: report #286). Now from the point
 relative to the camera. At #286's place, a probe of frame-to-frame flicker ×0.15 (0.934 → 0.139); near the stage, where it barely showed, the same.
 Cost: none measurable (one varying more; no draw, uniform or program more). **Ask**: the flicker on the land far from the stage; if any is left,
 whether it steps as clouds pass (the world map's redraw on the light's turn, the next suspect). **Known, not changed**: the `texels` mode's world grid
-(`PIX_GRID_V` 'world') is a world position too, the same arithmetic (off by default). **Next**: the walkers' design doc (WALKERS.md, its own
-pull request), then the player as a species of the world.
+(`PIX_GRID_V` 'world') is a world position too, the same arithmetic (off by default). **Next**: the player as a species of the world (the run of
+fixes, 3); the walkers' doc is v11.307.
+
+**v11.307 (10 Dec 2026): the walkers — when each clade came ashore, and what walks on the islands** (`WALKERS.md`, new; design only).
+The person's ask: a timeline first, then how long evolution has had, then what it means; walkers before flyers; the sea says who comes ashore.
+Earth's deep clock by default (TETHYS lists no dates): clades ~550 Myr, tidal flats ~500, hingeshells ashore ~430, ringmouths ~350–300; the
+islands' 30 Myr allow radiations and a marine line ashore (Jamaica's crabs, 4 Myr), not a new body plan. Six candidates in outline; the forest
+walker first — a land hingeshell from the scuttle's line, spawning in the sea at the springs, eating fallen seeds and eggs. **Ask**: WALKERS
+Open 1–7 (the timeline, which walkers, slowbloods on land, the scuttle's size at ~1.4 m, the fleshy seed, playing a walker, names). **Next**: the
+player as a species of the world (the run of fixes, 3).
 
 **v11.305 (10 Dec 2026): the strand — black sand, the ground cover off the tide, and the drift line's trial, `strand()`** (LAND.md "The
 strand", Open 11; chunks.js `SHORE_SAND`; flora.js `STRAND_FOOT`; grove.js `strand()`, `gvTidewoodB`, `gvWrack`, `gvCreeperB`, `gvSucMatB`,
@@ -44,19 +52,6 @@ trunks; the rosette climber, a seed plant, higher in the light); the trunked fan
 is the cliffs); the coat thick; the nests; the colonnade their favourite to stand under. The trial now 830k triangles at the wet forest (713k; the
 thick coat most of it). **Ask**: the cones' colours
 in the preview; the emergent's crown, both by place or one.
-
-**v11.302 (9 Dec 2026): the land's lineage — how it breeds and travels, and what crossed** (`LANDLIFE.md`, new, above LAND.md; LAND decided 13;
-TETHYS.md the lineages and the rule). Design only, nothing in the game changed. Earth's ladder sorted by how many times each step evolved: spores,
-cones, wind pollen, floating and clinging seeds certain or likely; the seed very likely; animal-carried pollen and fleshy seed coats likely where
-their animal is; the flower and dust seeds once, so none. The person: no flowers; the islands' seed carrier a sea-feeding flyer that nests on land,
-seeds stuck to it ("for now"). So the islands are spore plants (wind), drift seeds (sea) and clinging seeds from the flyer's colonies; the dust-seed
-tree and the berries struck, the clinging shrubs added, the fixers and rosettes re-derived. Nothing built changes: every land form in the world is a
-spore plant or a drift seed. The person's second round (LANDLIFE decided 5–9): the crosser a flying ringmouth, small (a tern's size, 0.8 m across,
-0.2–0.3 kg: copper blood soars, it doesn't flap far); small flyers reach the islands on the wind; visited cones coloured for them; inland walkers
-will come; colonies places only if believable. LANDLIFE "How the ringmouths flew": tide flats → a lung → the trees → glides → flapping → back to
-sea → soaring the trades; floating ruled out, hovering only on the wind. Third round (decided 10, 11): colonies are generated places (where their
-causes hold now; their soil where they held), and an animal takes what it would and can reach, the player's eggs and young included. **Ask**
-(LANDLIFE Open): only the fleshy seed for an inland walker, later, and the names.
 
 ## Open
 
