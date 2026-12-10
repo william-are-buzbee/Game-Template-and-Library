@@ -15560,3 +15560,34 @@ cameras sank at high tide (the eye over the tide).
    leaning crown, the tree on stilts; and whether the wrack is worth its pieces.
 2. The black sand at the stage, in the game's own light (`tp(4952,-552)`); old coasts' pale sand is far from the stage.
 3. The ground cover from 5.5 m: the shore bare to it, then the tussock.
+
+## v11.307 — the walkers: when each clade came ashore, and what walks on the islands (10 Dec 2026)
+
+The person, 10 Dec 2026: *"The aquatic ecosystem implies what makes it onto land. Hingeshells obviously but also any plausible slow blood or
+ringmouth as well. Lets focus on walkers design first … We have to make a timeline of when these things occurred. And then how long we have for
+evolution to continue and progress, then what that means."* HANDOFF's run of fixes, 6 (the first walker and flyer, a design doc first), brought
+forward so the questions are with the person while the fixes are built. Design only: nothing in the game changes.
+
+- **`WALKERS.md`** (new; beside LANDLIFE.md, which it extends from the plants and the flyers to the walkers):
+  - **The timeline.** TETHYS.md lists no deep dates, so by the rule the default is Earth's clock, kept where the causes are the same: the four
+    clades in the sea ~550 Myr ago, the first excursions onto tidal flats ~500 (certain, and maybe earlier, with Tethys's tides), plants 470,
+    hingeshells ashore ~430, small flyers ~330, ringmouths ashore under the forests ~350–300; then the archipelago's 30 Myr, m109's 14, m168's 5.2.
+  - **How long the islands have had**: Earth's yardsticks (a crab line ashore on Jamaica in ~4 Myr; Hawaii's honeycreepers in ~5–6; its
+    drosophilids in ~25). Time for radiations from founders and for a marine line to go ashore locally; not for a new body plan.
+  - **The ladder of going ashore**, by LANDLIFE's method, with each clade's column: hingeshells certain and first; ringmouths certain for the
+    shelled and the small on the continents, and as low-tide excursions; slowbloods amphibious certainly (thirty-odd times on Earth), walkers once
+    on Earth — none unless the person adds them, and none could reach the islands anyway.
+  - **Three roads to the islands**: the province's own sea (the main one: larvae are shared), the wind (the smallest), the crosser (rare, small).
+  - **Six candidate walkers, in outline**: the scuttle (built), the forest walker (a land hingeshell from the scuttle's line, back to the sea to
+    spawn at the springs — the one to build first, and LANDLIFE Open 4's eater of fallen seeds), the litter crawlers, the pool walker (a ringmouth
+    at low tide), the rock-skipper (a slowblood of the splash zone), the litter shell (possible).
+  - **Open, the person's**: the deep timeline; slowbloods on the continents' land; which walkers; the fleshy seed; playing a walker; names; the
+    scuttle's size (~1.4 m as built, over Earth's land limit for a shelled walker).
+- LANDLIFE.md points to it from its land animals; CLAUDE.md and README.md list it.
+
+**Unseen, ask in this order** (WALKERS.md Open).
+1. The deep timeline: Earth's clock by default?
+2. Which island walkers, and the forest walker first?
+3. Slowbloods on the continents' land: none, by the method, unless added.
+4. The scuttle's size.
+5. The fleshy seed for the forest walker; playing a walker; names.
