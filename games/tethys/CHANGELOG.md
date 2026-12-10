@@ -15531,8 +15531,8 @@ water, and nothing on it said salt. Two fixes to the ground, as physics, and a t
   more of the low ones round it (4 tidewoods, 9 creepers, 11 mats, 9 shrubs, 2 of each tree). A trial's weight, not the game's: ~680k triangles.
 - **Tests**: test/grove.js §5: each builder in its triangle band; the creeper and the mat lie on a 0.3 slope; the spray shrub rises inland; the leaning
   crown's centre is out over the sea; the stilt tree and the tidewood stand on their roots; the wrack lies on the slope, along the shore.
-- **Recorded** (the person, 10 Dec 2026, after playing v11.304): no player species — you play a species of the world, about 1 m grown, or one you
-  make (PLANET.md, the roster's head); and the run of fixes before the strand's picks (HANDOFF.md: the shadows, a performance pass, the player's size,
+- **Recorded** (the person, 10 Dec 2026, after playing v11.304): no player species — you play a species of the world, grown (the arrow for the ringmouths,
+  the needle for the slowbloods), or one you make; no juvenile start (PLANET.md, the roster's head; DIRECTION.md decided 6 struck); and the run of fixes before the strand's picks (HANDOFF.md: the shadows, a performance pass, the player's size,
   distant trees and rocks, the first walker and flyer).
 
 **Cost** (`node test/perf.js --ref ef64c5ab`, the design commit → v11.305; the table below). Nothing worse by more than 10%. The cells' builds the same within the noise (the forest 56.5 → 56.2 ms); every body the same to the bit, built and posed; at the coast, the shore and the canopy a frame's instances and triangles ×1.00 (the coast 70 instances and 4,200 triangles fewer: the tussock and the scrub off the tide), every other count the same — test/gpu.json updated. The pictures: at the shore 871k pixels moved by up to 100 of 255 (the black sand), at the canopy 121k (its strand), at the forest 1.5k by up to 6. `strand()` itself is a dev tool, nothing in play: ~680k triangles round the player while it stands. Flagged and not believed: the CPU's side of drawing under SwiftShader at the forest ×0.62 and the canopy ×0.83 (nothing it draws there changed), the GPU proxy at the forest ×1.06.

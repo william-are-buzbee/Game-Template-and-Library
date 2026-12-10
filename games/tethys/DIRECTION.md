@@ -86,7 +86,7 @@ stages the way the fabricator opens on blueprints.
   first sticks; the reef for lime and the green; the drop and the terraces; the vents for iron and the sulfur bacterium behind the
   basker; the rim, the seep line, the abyssal; the channel crossing on reserves and the symbiont; the next island a new community with
   a different environment behind a different door (the atoll's brackish marsh, the crater lake behind the land key). Backtracking is
-  real because growth closes doors. **The player starts as the smallest body the creator allows** (decided) — the nursery means nothing otherwise.
+  real because growth closes doors. ~~**The player starts as the smallest body the creator allows** (decided) — the nursery means nothing otherwise.~~ Struck by the person, 10 Dec 2026: you start grown, as a species of the world (decided 6 below; PLANET.md, the roster's head).
 - **The base is a den.** Real: a ringmouth's crevice with a midden wall, then a garden (damselfish farm patches; octopuses keep
   gardens), then a pen of live prey; a hingeshell burrows; a slowblood holds a territory round a crevice. Heal, store, hide the clutch,
   return at night and on the spring flood. It escalates with mass and the clade's intelligence and never needs a wrench.
@@ -134,7 +134,10 @@ channel) → the archipelago (the chain, the saddles, the sill and its gaps) →
    continues and how you change bodies (`LINEAGE.md` §4).**
 5. **Reputation is a facet of intelligence in general.** Some species remember (the clever clade first); it is not a mechanic on its own
    but part of how intelligent animals behave.
-6. **The starting size is the smallest body the creator allows** for the clade — the juvenile, born in the nursery.
+6. ~~**The starting size is the smallest body the creator allows** for the clade — the juvenile, born in the nursery.~~ Struck by the person,
+   10 Dec 2026: *"ignore the juvenile growing stage thing. We can do whatever we want so let's just get rid of that. We might make you begin as a
+   child but for now, we have bigger things to deal with."* You start grown, as a species of the world: the arrow for the ringmouths, the needle
+   for the slowbloods (PLANET.md, the roster's head).
 
 ## Open — deferred by the person
 1. **How young "young" is** (a million years, Hawaiian, which the terraces and the exhumed dikes need; or a hundred thousand): decided
