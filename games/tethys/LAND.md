@@ -4,6 +4,9 @@
 (the sea's descent) and `FLORA.md` (the sea's grammar and roster). **It replaces TAXA's account of how plants reached the land** (stages 5 and 6:
 the land line invented on the island, up from the tide band, "no freshwater route"). That was written on 9 Sep, before GLOBE §1 put continents on
 the planet (25 Sep) and before the 3 Dec rule made everything not on the givens list Earth's. Where TAXA and this disagree about the land, this wins.
+**Since 9 Dec 2026 (v11.302) `LANDLIFE.md` is above this page**: how the land's life breeds and travels, sorted from Earth's ladder by how often
+Earth did each step, the land's animals in outline, and what crosses to the islands. No flowers; the seed carrier is a sea-feeding flyer. The
+lines below are re-derived from it, and where they disagree it wins.
 
 The brief (the person, 7 Dec 2026): islands "far closer in quality with the underwater environments"; how plants evolved on Earth, then what Tethys's
 timeline makes; size, niches, trunks and the ground's minerals; *"the same complexity and diversity we ought to given the time period and how long
@@ -15,7 +18,8 @@ life has existed on land."*
    soon. The person's leanings, not yet decisions: flying hingeshells make sense; flying ringmouths make some sense, with their high metabolism and a
    body that already holds gas (*"the opposite of ballast"*: the soft-arm lost its shell, and the floats show the line can carry gas); flying
    slowbloods are harder. What the flora needs of them is in [What came from elsewhere](#what-came-from-elsewhere); their bodies are CLADES'
-   and LINEAGE's work, later.
+   and LINEAGE's work, later. (9 Dec 2026, LANDLIFE decided 5: the crosser is a flying ringmouth about a tern's size; the gas helps in the sea,
+   not in the air, and what carries over is the shell the line shed — LANDLIFE, How the ringmouths flew.)
 2. **The land's plants came from the continents.** Life on land is Earth's age there (~470 Myr), by the rule, and the islands' plants are colonists
    that crossed ~3,000 km of sea and radiated through the archipelago. *"We just can't make the continent and have to make some clean decisions about
    what came from 'elsewhere' lest it get too magical or mystical or far away … if we decide we want to make the continental environments, we can't
@@ -93,6 +97,11 @@ the wet forest's understory, the tree as one species that changes its form with 
     of Earth's steps would happen again and which were one history's accident; and what of it crosses to the islands. The 7 Dec commitments in
     [What came from elsewhere](#what-came-from-elsewhere) (flowers and fruit evolved with flyers; three in four colonists by flyer) are Earth's
     ladder and Hawaii's birds taken whole, and are under review until then. v11.301's candidates stay a trial (Open 10 waits on it).
+13. **No flowers; the seed carrier feeds at sea** (after the lineage's first sketch: Earth's steps sorted by how many times each evolved, and three
+    ways a seed could cross — a fruit-eater, a sea-feeding flyer that nests on land with seeds stuck to it, or only the wind and the sea). *"I think
+    that for now, we go with B, but I do think that no flowers is perfect for Tethys. That means spores, fruits as a possibility. But I really enjoy
+    your breakdown of Tethys vs earth evolution based on how likely it is to have happened."* Written up as `LANDLIFE.md` (v11.302); the givens in
+    TETHYS.md (the lineages; the rule's test for a law or a thing). Below, the lines and the commitments are re-derived from it.
 
 ## Earth's record — what each step solved
 
@@ -129,14 +138,17 @@ anything, and no island line can be contradicted by it, because no line says mor
 
 **What the flora commits about the continents** (under review, decided 12: Earth's ladder and Hawaii's birds, taken whole):
 
-- **A mature land flora of every grade**: mats, spore plants of at least three kinds (fronds, jointed axes, scale-leaved stems), seed plants, and
-  plants with flowers and fruit, the last having evolved with flyers.
-- **Flyers that cross ~3,000 km of open sea** (Earth's birds cross 3,800 km to Hawaii), eat fruit and carry seeds inside them or stuck to them.
-- **Small flyers that carry pollen.**
-- **The trade winds** carry spores and dust-fine seeds; **the sea** carries buoyant seeds that survive salt.
-- Nothing about the flyers' bodies, sizes or clades.
+Rewritten 9 Dec 2026 (decided 13; `LANDLIFE.md` at length). Struck: flowers and fruit evolved with flyers; flyers that eat fruit and cross; dust-fine
+seeds on the wind; small flyers as a need.
+- **A mature land flora of every grade**: mats, spore plants of at least three kinds (fronds, jointed axes, scale-leaved stems), and seed plants
+  without flowers — naked seeds in cones or on stalks, seeds that float, seeds that cling.
+- **A flyer that feeds at sea and nests on coasts and islands, crossing ~3,000 km of open sea** (Earth's seabirds' life), with seeds stuck to it:
+  a flying ringmouth about a tern's size (LANDLIFE decided 5).
+- **The trade winds** carry spores; **the sea** carries buoyant seeds that survive salt.
+- Small flyers reach the islands on the wind (LANDLIFE decided 6); no island plant needs them. No fruit-eater; nothing more about the flyers'
+  bodies.
 
-**The crossing's statistics are Earth's.** Hawaii, 3,800 km from a continent: about 270 flowering-plant colonists became about 1,000 species, nine
+**The crossing's statistics were Earth's** (struck 9 Dec 2026: they are Hawaii's birds'; LANDLIFE "What reaches the islands" has Tethys's filter). Hawaii, 3,800 km from a continent: about 270 flowering-plant colonists became about 1,000 species, nine
 in ten found nowhere else. Of those colonists, about three in four came by bird (inside or stuck on), one in four floated, one or two in a hundred
 came on the wind (Carlquist 1974). The ferns and mosses came as spores on the wind, which is why remote islands are rich in them. So most of the
 islands' seed plants arrived in flyers; their colours (fruit a flyer sees) and forms follow.
@@ -147,11 +159,14 @@ islands' seed plants arrived in flyers; their colours (fruit a flyer sees) and f
   vines and bog forms. One became ~125 lobelias in ~13 Myr. Thirty million years of plume is room for several radiations like these. This is the
   sea's model already (five lines, each with a signature): diversity is a few lines times many forms, and the player reads the line.
 - **Herbs become trees.** Woodiness evolved on islands at least ~175 separate times, giving ~1,100 species (Zizka et al. 2022): Galápagos daisies
-  became a 15–20 m forest. The drivers are drought, no large plant-eaters, and a mild climate. On Tethys the scuttle is the only land animal, so the
-  rule applies in full.
+  became a 15–20 m forest. The drivers are drought, no large plant-eaters, and a mild climate. On Tethys the islands' land animals are the scuttle
+  on the strand, the small flyers that came on the wind and the crosser where it nests (LANDLIFE): nothing large eats plants, so the rule applies in
+  full.
 - **No armour.** Nothing browses, so no spines or thorns, and soft leaves.
-- **Small pale flowers.** Island flowers are mostly small and white or green: few pollinators reach an island, and those that do are generalists.
-  Colour on land is mostly fruit, young leaves and the ground, not flowers.
+- ~~**Small pale flowers.**~~ No flowers (decided 13): plain cones, pollen on the wind, and a few cones visited by the small flyers that came on
+  the wind, small and pale (LANDLIFE decided 6, 7). Island flowers on Earth are mostly small and white or green: few pollinators reach an island,
+  and those that do are generalists.
+  Colour on land is mostly young leaves, cones and the ground (9 Dec 2026: no fruit on the islands, LANDLIFE).
 
 ## Size
 
@@ -199,13 +214,15 @@ nothing more. Existing species are re-read into them; their looks stay until eac
 | **mats** | no tubes · spores on the wind | carpets, cushions, hanging beards; olive to bronze, grey when dry; crusts that house nitrogen-fixing bacteria (Earth's proof: mosses and their cyanobacteria) | lava crust, cushion, branch coat, beard | first on fresh rock; everywhere wet; the cloud forest's coat; bogs |
 | **fronds** | spores · wind | a forked blade webbed between its forks, unfolding pleated (decided 10: the fan; the coil struck as Earth's accident, decided 8), spore dots beneath, bright yellow-green when young | brake, trunked crown (3–12 m), climber, nest on a branch, filmy frond | flows and fresh slips (brakes), the wet forest's understory, the cloud forest |
 | **jointed** | spores · wind; the greens' oldest land grade | ribbed jointed segments, whorls at the nodes, silica's gritty grey-green | **reed**, **scrub**, **tussock** (exist), brake, tall stand to ~20 m | wet ground on young and middle basalt; seeps; the sheltered tide band (brackish) |
-| **dust-seed tree** | seed · dust-fine seed on the wind (Earth's proof: Hawaii's dominant tree arrived so, and is one form-changing species from lava pioneer to cloud-forest canopy) | polymorphic by site; dense brushes of flowers that flyers visit | the canopy tree (**platewood**, re-read), pioneer shrub, cloud-forest gnarl, bog dwarf | everywhere a tree stands: the matrix |
-| **fixers** | seed · sea or flyer | nitrogen-fixing root partners; leaves turned edge-on to the sun; pale bark; pods | emergent (25–35 m over the canopy), pioneer shrub, dry-forest tree | young ground (nitrogen-poor); mesic slopes; the lee |
-| **rosettes** | fruit · inside a flyer; an herb that turned woody here | leaves in rosettes at the stem tips, stems bare below with leaf scars, flowers on tall spikes (some flower once and die) | cliff rosette, branched rosette tree, silvery giant rosette, bog rosette | cliffs, the wet understory, above the inversion, bogs |
-| **berries** | fruit · inside a flyer | small leathery leaves, fruit in red, black or purple (colours a flyer sees), small pale flowers | understory shrub, small tree, dry-forest tree (leafless in the dry season), spreading shrub | the understory everywhere; the dry lee; above the inversion |
+| ~~**dust-seed tree**~~ (struck 9 Dec 2026: no flowers, so no dust seeds; LANDLIFE) | seed · dust-fine seed on the wind (Earth's proof: Hawaii's dominant tree arrived so, and is one form-changing species from lava pioneer to cloud-forest canopy) | polymorphic by site; dense brushes of flowers that flyers visit | the canopy tree (**platewood**, re-read), pioneer shrub, cloud-forest gnarl, bog dwarf | everywhere a tree stands: the matrix |
+| **fixers** | seed · the sea, or stuck to the sea-feeding flyer (LANDLIFE) | nitrogen-fixing root partners (cyanobacteria in the roots, or bacteria in nodules); leaves turned edge-on to the sun; pale bark; seeds on the scales of cones, no pods | emergent (25–35 m over the canopy), pioneer shrub, dry-forest tree | young ground (nitrogen-poor); mesic slopes; the lee |
+| **rosettes** | seed · glued to the sea-feeding flyer, from the cliffs it nests on (LANDLIFE; was fruit inside a flyer); an herb that turned woody here | leaves in rosettes at the stem tips, stems bare below with leaf scars, a cone at the tip that ends the shoot (some cone once and die); sticky seeds, the glue lost inland | cliff rosette, branched rosette tree, silvery giant rosette, bog rosette | cliffs, the wet understory, above the inversion, bogs |
+| ~~**berries**~~ (struck on the islands 9 Dec 2026: nothing carries a fleshy seed here; its forms go to the clinging shrubs) | fruit · inside a flyer | small leathery leaves, fruit in red, black or purple (colours a flyer sees), small pale flowers | understory shrub, small tree, dry-forest tree (leafless in the dry season), spreading shrub | the understory everywhere; the dry lee; above the inversion |
+| **the clinging shrubs** (9 Dec 2026, LANDLIFE; a placeholder name) | seed · hooked or glued to the sea-feeding flyer, from its colonies' ground | small leathery leaves, seeds in small cones or on stalks; colour in the young leaves | understory shrub, small tree, dry-forest tree, spreading shrub | the understory everywhere; the dry lee; above the inversion |
 | **drift** | seed · the sea (Earth's proof: mangrove and strand seeds float for months) | thick waxy salt-proof leaves, big buoyant seeds, low and spreading | creeper on sand, spray shrub, the coastal tree, the **tidewood** (re-read: a sea-carried seed that roots in the tide band) | the strand, the spray belt, the tide band |
 
-Not yet placed: grass-like tufts pollinated by the wind (most islands have them; the tussock stands in for now).
+Not yet placed: grass-like tufts pollinated by the wind (most islands have them; the tussock stands in for now). Since decided 13 there are no
+grasses (a grass is a flower's line): the tussock, the jointed line's, holds that ground for good.
 
 ## The grammar — land bauplans (proposed)
 
@@ -460,8 +477,8 @@ Every step's cost is measured: land species are pools within `FLORA_FAR` as the 
 
 1. The lines' names (placeholders above: mats, fronds, jointed, dust-seed tree, fixers, rosettes, berries, drift).
 2. ~~The platewood's rebuild~~ — decided 8 Dec 2026 (5 above): a believable crown, room for big variants. The tidewood's as a drift line, open.
-3. The flyers' bodies and clades (CLADES, LINEAGE): which clade, how big, whether the islands see them. The flora needs only what
-   [What came from elsewhere](#what-came-from-elsewhere) says.
+3. ~~The flyers' clades, sizes and whether the islands see them~~ — 9 Dec 2026 (LANDLIFE decided 5, 6): the crosser a flying ringmouth about a
+   tern's size; small flyers reach the islands on the wind. Their bodies are CLADES' and LINEAGE's.
 4. ~~Fruit colours on screen~~ — decided 8 Dec 2026 (6 above): by the flyers' eyes, Earth's range.
 5. Young 'a'ā as a pile of clinker rather than ground with relief (the person, 8 Dec 2026: left as is for now).
 6. ~~The fronds' own form~~ — decided 8 Dec 2026 (10 above): the fan brake for the brake, the whorl herb for the understory, the split ribbon on
@@ -477,7 +494,9 @@ Every step's cost is measured: land species are pools within `FLORA_FAR` as the 
    now. The fill (scene.js `WOOD_FILL`) still begins at 300 m; the swap stays at 220 m (160 m was tried: 10–15% fewer triangles, and the copies'
    band shows from 50 m up). The person, 9 Dec 2026, of v11.300's shots: *"I enjoy the tree line … looks great from the images"*; to be tried in the game.
 10. **The wet forest's strata** (v11.301's trial, `strata()` at `tp(-500,0)`; [the candidates](#the-wet-forests-strata--the-trial-v11301)). Waits on
-    the land's lineage (decided 12): the person found them "very adaptive" and wants the lineage defined first. Then, in this order: (a) the emergent's crown — the parasol, the billowed, both (Claude's lean: both, the parasol on spurs and ridges in the wind, the billowed in
+    the land's lineage (decided 12): the person found them "very adaptive" and wants the lineage defined first. LANDLIFE (v11.302) changes the
+    trial's seed plants: the rosette tree's spikes become a cone and its fruit sticky seeds, the rosette climber's cobs cones, the emergent's pods
+    cones; the trunked fan, the root-climber and the coat (spore plants) stand. Then, in this order: (a) the emergent's crown — the parasol, the billowed, both (Claude's lean: both, the parasol on spurs and ridges in the wind, the billowed in
     the sheltered gulches), or no second tree over the roof (the pagoda's own emergents only); (b) the climbers — the root-climber, the rosette climber, or
     both; (c) the trunked fan — one stem, forked, or both (forking rare: Claude's lean); (d) the rosette tree as one plant's life (the pole young, branched
     after its flowerings), or two kinds; (e) the coat — how thick (now 0.4–1 a tree; the thickest at the cloud band, by Earth's), its colour, and the

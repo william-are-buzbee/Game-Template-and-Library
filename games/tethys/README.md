@@ -22,6 +22,7 @@ Most upstream first. When a doc's Open list says a choice is the person's, it is
 | `TAXA.md` | the descent of the sessile life: greens, floaters, reds; colonisation order (built v11.15) |
 | `FLORA.md` | the sessile life's grammar and roster by depth band (TAXA wins where they differ) |
 | `LAND.md` | the land's plants: colonists from the continents (Earth's ~470 Myr of land life), the island rules, size, the ground's minerals and age, eight lines, the zones (7 Dec 2026; v11.293 the zones' colours) |
+| `LANDLIFE.md` | how the land's life breeds and travels (9 Dec 2026, v11.302): Earth's ladder sorted by how many times each step evolved (the seed, cones, animal-carried pollen and fleshy seed coats likely; the flower once, so none), what the continents hold, the land's animals in outline (the sea-feeding flyer that carries seeds to the islands), what crosses to the islands, and LAND's lines re-derived. Above LAND.md |
 | `REEF.md` | the reef as a landform (v11.20; the coat struck v11.22 — the head note says what stands) |
 | `CLADES.md` | the three clade signatures as built (v11.8–11.9.1), the raptor family, and the radiation (v11.222: individuals generated, species authored; the plumb) |
 | `VARIETY.md` | the individual (proposed 23 Nov 2026): what differs between two animals of one kind and why — morph, age, place, history, development — the growth laws by clade, palettes by physics, and how variants are built and budgeted |

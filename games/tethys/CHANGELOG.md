@@ -15311,3 +15311,74 @@ person's GPU.
 4. The rosette tree as one plant's life, young pole and old branched — or two kinds?
 5. The coat: how thick, the colour, the beards?
 6. The nests on the limbs: keep?
+
+## v11.302 — the land's lineage: how its life breeds and travels, and what crossed to the islands (9 Dec 2026)
+
+The person, 9 Dec 2026, after playing v11.301's trial (LAND.md decided 12): *"we probably should do more comprehensive 'what the hell evolved here
+on land' document because things like flowers or fruit especially are a specific evolutionary adaptation … I have a feeling that we will beeline
+for earth because I have given near zero input on these plants … Also hard to create fruit without an animal that can consume them — we should be
+making these decisions with a long term view."* Then, of the first sketch (Earth's steps sorted by how many times each evolved; three ways a seed
+could cross): *"for now, we go with B, but I do think that no flowers is perfect for Tethys. That means spores, fruits as a possibility. But I really
+enjoy your breakdown of Tethys vs earth evolution based on how likely it is to have happened."* Design only: nothing in the game changes.
+
+- **`LANDLIFE.md`** (new, under TETHYS.md, above LAND.md). The method: a step Earth's life arrived at many times independently is a law Tethys keeps
+  where its causes hold; a step that happened once is one history's thing, and Tethys's lineages do not have it — corrected for a single origin
+  whose first steps recur (the seed: spores of two sizes evolved at least eleven times) and for a step's partner (no pollinator, no visited cone).
+  The ladder, sorted: spores, root fungi, lignin, swimming sperm, two spore sizes, cones, wind pollen, floating seeds — certain; the seed — very likely;
+  winged seeds, clinging seeds, animal-carried pollen (before any flower on Earth), fleshy seed coats (cycads, ginkgo, yews, podocarps, junipers) —
+  likely where their animal is; nitrogen fixers — certain somewhere; the flower and dust seeds (only in flowering plants) — none.
+- **What the continents hold**: every spore grade; seed plants without flowers (naked seeds in cones or on stalks, mostly wind-pollinated, some cones
+  visited); nitrogen fixers; no flowers and so no grasses. Colour on land is young leaves, cones, mats, bark and ground.
+- **The land's animals, in outline** (sizes, food, range; the bodies CLADES' and LINEAGE's): small flyers visit cones on the continents and are not
+  needed on the islands; **the crosser** feeds at sea and nests in colonies on coasts and islands, 3,000 km and more over water, seeds stuck to it
+  (glue, hooks, mud) — and, for the long view, a predator at the surface, its colonies fertilising the ground, the islands' first large land animal;
+  the scuttle the islands' only land animal; no fruit-eater crosses, the safe choice (one added later only adds lines).
+- **What reaches the islands**: spores on the wind (every spore line: the forest, the floor, the coats), floating seeds on the sea (the drift line), the
+  clinging seeds of the crosser's colonies (coastal and cliff seed plants, which radiate inland and lose the glue there, Carlquist's island rule).
+- **LAND.md** (decided 13; its status points here): the commitments about the continents rewritten (flowers, fruit-eating crossers, dust seeds and
+  Hawaii's bird statistics struck); the lines re-derived — the dust-seed tree struck (no dust seeds), the berries struck on the islands (nothing carries
+  a fleshy seed), **the clinging shrubs** added (seed · hooked or glued to the crosser) in their place, the fixers (seed · the sea or the crosser; seeds
+  on cone scales, no pods) and the rosettes (seed · glued to the crosser from its cliffs; a cone at the tip ends the shoot) re-derived; no grasses, the
+  tussock holds that ground; the island rule's small pale flowers struck. Open 10 notes what changes in v11.301's trial: the rosette tree's spikes and
+  fruit, the rosette climber's cobs and the emergent's pods become cones and sticky seeds; the trunked fan, the root-climber and the coat stand.
+- **TETHYS.md**: the rule's test for a law or a thing (how many times Earth did it); the lineages' given — no flowers, and the seed carrier a
+  sea-feeder that nests on land.
+- **Nothing built changes**: every land form in the world is a spore plant (the jointed trees, the fan brake, the whorl herb, the split ribbon, the
+  cushion, the reed, the scrub, the tussock) or a drift seed (the tidewood).
+
+The person's second round, the same day, on LANDLIFE's Open list: *"Flying ring mouth, yes. Think in terms of plausibility, probably on the small
+size … For now let's get a safe pick, a safe size and let's reflect on HOW flight evolved. Also impossible without an ecology to spur said
+development but we can imagine hovering, floating, idk … Yes small flyers reach the islands. I'd bet the cones were colored for them … Yes there will
+be inland environments. Colonies would not be places unless that's believable."*
+
+- **LANDLIFE decided 5–9**: the crosser a flying ringmouth, small; small flyers reach the islands on the wind; visited cones coloured and scented
+  for their visitors (on the islands most plain, the few visited small and pale); inland walkers will come, so a fleshy seed may evolve there for
+  one later; colonies places only if believable.
+- **"How the ringmouths flew"** (new section). Earth: powered flight four times, every time from land; gliding dozens of times, nearly always from
+  climbers in forests; the sea's gliders (flying fish, flying squid) never flapped. So the road, each step paid for where it stands: onto the tide
+  flats (Tethys's 6–9 m tide strands prey twice a day; the crawlers walk on their arms) → breathing air with the mantle cavity (land snails did it
+  more than once) and a lime-shelled egg (the clade's mineral) → into the trees (the small flyers at the cones are food) → falls into glides on the
+  arms' web → flapping with the four oar arms (a row is a flap; webbed two a side, a bat's wing; the arms' rods the spars, a plate the keel, the
+  shell shed) → back to sea (seabird life in several bird lines and one bat) → crossing by soaring the trades. **Size: a tern's**, ~0.8 m across,
+  0.2–0.3 kg: copper blood carries a fraction of a bird's oxygen, flapping is the hardest work there is, and the power flight needs outgrows muscle
+  with size; the sooty tern lives years over the trade-wind ocean at that size. **Floating ruled out** (air ~850× thinner than seawater: 0.25 kg
+  needs a 0.76 m ball of pure hydrogen); **hovering** only for the small flyers, and for the crosser only on the wind, hanging in the trade wind as
+  terns and storm petrels do. The body sketched for CLADES (oar arms the wings, grasp arms to snatch, keel arms the tail and legs).
+- **The colonies** (Open 5, Claude's case): no colony is a site kept for millions of years; Earth's move over decades to millennia and leave their
+  soil. A colony is where its causes hold now (ledges or burrowable ground, no egg-eater on the ground, rich water within a day's flight), a
+  generator's output as a reef is.
+- **LAND.md**: decided 1 notes the gas helps in the sea, not the air; the crossing's commitments name the crosser and the small flyers; the island
+  rules' land animals (the scuttle, the small flyers, the crosser) and their colour (young leaves, cones, ground — "fruit" was stale); Open 3 closed.
+  **TETHYS.md**: the lineages row names the crosser and the small flyers.
+
+- **The third round** (LANDLIFE decided 10, 11): *"Yes please generated"* — the colonies are generated places, where their causes hold now, their
+  soil where they held before; and *"if the animal WOULD raid eggs, then they do. And if the players eggs are edible and ought to be targeted, then
+  they do"* — an animal takes what it would and can reach, the player's eggs and young included (as a clutch is already carrion in the sea). An
+  egg-raider shapes where the colonies stand: if the scuttle would raid them, as Earth's land crabs raid seabird nests, they stand on cliffs and
+  ledges or above the strand.
+
+**Cost.** None: documents only. **Checked:** the build and the suites as every version; nothing to look at.
+
+**Unseen, ask in this order** (LANDLIFE Open).
+1. A fleshy seed born on the islands, when an inland walker is made (Open 4).
+2. The lines' names (Open 6).

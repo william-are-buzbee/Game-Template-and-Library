@@ -13,7 +13,11 @@ person's word, dated here; the reasoning behind each lives in the doc it names.
 - **Where a given touches it,** the difference is derived from that given, and shows. That is what makes the place Tethys and not Earth.
 - **A difference from Earth with no given behind it** is a holdover, to derive or strike, or a new given. Only the person adds a given.
 - **Earth's laws and statistics, never its things.** No Hawaii, no octopus. This is "Earth is reference, never template" (8 Sep 2026)
-  made decidable.
+  made decidable. **A law or a thing is told by how many times Earth's life arrived at it independently** (the person, 9 Dec 2026, of
+  LANDLIFE.md's ladder: *"your breakdown of Tethys vs earth evolution based on how likely it is to have happened"*): arrived at many times (cones,
+  animal-carried pollen, a fleshy seed coat, the camera eye), it is a law, and Tethys has it where its causes hold; arrived at once (the flower), it
+  is one history's thing, and Tethys's lineages do not have it unless the person adds it. A single origin whose first steps recur (the seed) counts
+  as likely.
 - **Nothing pinned, nothing placed by hand** (the person, 3 Dec 2026). Every island, landform and landmark is a generator's output wherever its
   causes hold, so whatever exists once can exist anywhere its causes recur. Seeing the one vent field in the world is a tell, however well it
   is made. The 8 Sep rule (no biomes, no magic, nothing reads a place's name) is this rule applied to the game.
@@ -33,7 +37,7 @@ person's word, dated here; the reasoning behind each lives in the doc it names.
 | the plume | pulsing; 30 Myr of history; a pulse waxing now | | islands of every size and age side by side (GLOBE §2, §9) |
 | the plateau | the province stands on a plume-built ridge at −0.9 to −1.6 km, built where the plume met a spreading ridge: a younger plate under the young end, its crust thickened by the extra melt (decided 4 Dec 2026; **not built**: `REGION_K.plateAge` is still 45 Myr) | Iceland, the Azores, the Galápagos; the Réunion plume's track where the Central Indian Ridge crossed it | the floor's depth and its grain (ridge-parallel hills, fracture-zone troughs), the deep's water (analysis_archipelago §10.3) |
 | the ice ages | exist: the far continents carry the caps, our latitude stays warm; **the sea-level curve is Tethys's own** (the person, 3 Dec 2026), not designed yet | Earth's curve | every shoreline the sea has left, drowned or raised (below) |
-| the lineages | four animal clades from a few founders (ringmouths, slowbloods, hingeshells, the drifters), no clade with jaws, bone and a fast metabolism together; the sessile lines. **Flyers exist** (the person, 7 Dec 2026: *"100% we will have flyers"*), from the continents' land radiations, not designed: flying hingeshells and ringmouths the person's leanings, slowbloods unlikely | Earth's phyla | the roster (PLANET The three clades, TAXA, CLADES); the land's plants, most of which crossed inside flyers (LAND) |
+| the lineages | four animal clades from a few founders (ringmouths, slowbloods, hingeshells, the drifters), no clade with jaws, bone and a fast metabolism together; the sessile lines. **Flyers exist** (the person, 7 Dec 2026: *"100% we will have flyers"*), from the continents' land radiations, not designed: flying hingeshells and ringmouths the person's leanings, slowbloods unlikely; the flyer that carries seeds to the islands feeds at sea and nests on land, seeds riding its body (the person, 9 Dec 2026, "for now"): a flying ringmouth about a tern's size (the person, 9 Dec 2026: *"a safe pick, a safe size"*), and small flyers reach the islands on the wind. **No flowers** (the person, 9 Dec 2026: *"no flowers is perfect for Tethys"*): the land's seed plants bear naked seeds in cones or on stalks; a fleshy seed coat where an animal eats it | Earth's phyla; Earth's flowering plants | the roster (PLANET The three clades, TAXA, CLADES); the land's plants, which crossed on the wind, the sea and the flyers' bodies (LANDLIFE, LAND) |
 | the sparkle | a parallel ecosystem over the world, marked | none | LINEAGE §7c (a rough draft) |
 
 **Earth's, said because each was once in question:** gravity 1 g (14 to v9.3); oxygen ~21% (decided 12 Sep 2026; 28% before, still in some
