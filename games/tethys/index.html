@@ -226,7 +226,7 @@ body.creator #title{opacity:0!important}
 <div id="fade" class="layer"></div>
 <canvas id="spark" class="layer"></canvas>
 <div id="stats"></div>
-<script>window.TETHYS_BUILD={v:"v11.304",wh:"f09517b84eb5e6e2"};</script>
+<script>window.TETHYS_BUILD={v:"v11.305",wh:"75d3a4fe7ec1750d"};</script>
 <script>
 // loader.js — the page's loader, in tethys.html only, outside the game's bundle and before it: three.js and the world cache fetched side by side, then the
 // game. Since v11.215 (three.js-ready) three.js is loaded as a module — every release after r160 is only that — with import(); its exports are copied onto
@@ -12056,6 +12056,7 @@ function darkrindB(rg,k){const P=[],n=1+(k%2);
 // stand: [frequency, lo, hi, drop] (v11.234, the tidewood): a colony's stands — none at all where a low noise is under lo, the island's catchment lowering
 // both thresholds by up to drop (chunks.js standK, isleK).
 // minH: lowest ground an instance may stand on (land plants stay above the wet sand).
+const STRAND_FOOT=5.5; // v11.305 (LAND.md "The strand"): the ground cover's foot — over spring high water (world.js TIDE_A1, +4.5 m) and the swash a storm runs up past it, the drift line's; to v11.304 the tussock stood from 1.2 m, the scrub from 2 and the cushion from 4, where the sea covers them twice a day
 // col: colliders per instance in local units: {s:[x,y,z,r]} a sphere, {a:[..],b:[..],r} a capsule, {e:[cx,cy,cz,ax,ay,az]} an
 // ellipsoid (fans), {d:r} a dodecahedron of circumradius r (boulders: the rock's own twelve faces through the
 // instance's stretch and tilt) (physics.js addFloraSolids).
@@ -12391,10 +12392,10 @@ const FLORA = [
     {mat: MATRD, photo: true, line: 'green', tints: GREENT, s: [0.7, 1.4], air: true, per: 900, env: {h: [-5.5, 1.6], expo: [0, 0.4]}, field: 0.02, maxSlope: 0.6},
     reedB
   ), // the reed-bed: the sheltered tide band (the rim's inner slope, the island's flat) — under water at high tide, a swamp of stems; drawn to Q.reed (v11.239, scene.js: 160 m low, 300 high), not FLORA_FAR
-  species('tussock', {mat: MATGT, photo: true, line: 'green', tints: GREENT, s: [0.5, 1.3], per: 1500, field: 0.02, minH: 1.2, land: landEnv([{dv: [3.2, 99, 1], wc: [0, 0.3, 0.5], k: 0.45}, {dv: [3.2, 99, 1], wc: [0, 0.3, 0.5], r: [-9, 0.45, 0.15]}, {dv: [3.2, 99, 1], wc: [0, 0.3, 0.5], hi: [0.5, 1, 0.4]}]), lc: LANDC.tussock}, tussockB), // land (v11.296, grow.js landW): the turf's development, open ground, full where it is dry (and on the strand, which reads no rain) or over the inversion, under half on the wet's open ground, where the brake has it; to v11.295 `env: {h: [1.2, 60]}`, a holdover that kept it off two thirds of the land, and the development alone (`turf`) // turf (v11.295): as far as the ground's development has brought the turf (chunks.js placeFloraType, world.js AGE_D.turf): none on fresh lava
-  species('scrub', {mat: MATGL, photo: true, line: 'green', tints: GREENT, s: [0.7, 1.8], tilt: true, per: 110, env: {expo: [0, 0.65]}, minH: 2, land: landEnv([{dv: [3.2, 99, 1], wc: [0, 0.4, 0.4]}]), lc: LANDC.scrub}, scrubB), // v11.296: every height (to v11.295 h 2–60 m)
+  species('tussock', {mat: MATGT, photo: true, line: 'green', tints: GREENT, s: [0.5, 1.3], per: 1500, field: 0.02, minH: STRAND_FOOT, land: landEnv([{dv: [3.2, 99, 1], wc: [0, 0.3, 0.5], k: 0.45}, {dv: [3.2, 99, 1], wc: [0, 0.3, 0.5], r: [-9, 0.45, 0.15]}, {dv: [3.2, 99, 1], wc: [0, 0.3, 0.5], hi: [0.5, 1, 0.4]}]), lc: LANDC.tussock}, tussockB), // land (v11.296, grow.js landW): the turf's development, open ground, full where it is dry (and on the strand, which reads no rain) or over the inversion, under half on the wet's open ground, where the brake has it; to v11.295 `env: {h: [1.2, 60]}`, a holdover that kept it off two thirds of the land, and the development alone (`turf`) // turf (v11.295): as far as the ground's development has brought the turf (chunks.js placeFloraType, world.js AGE_D.turf): none on fresh lava
+  species('scrub', {mat: MATGL, photo: true, line: 'green', tints: GREENT, s: [0.7, 1.8], tilt: true, per: 110, env: {expo: [0, 0.65]}, minH: STRAND_FOOT, land: landEnv([{dv: [3.2, 99, 1], wc: [0, 0.4, 0.4]}]), lc: LANDC.scrub}, scrubB), // v11.296: every height (to v11.295 h 2–60 m)
   species('brake', {mat: MATGT, photo: true, line: 'green', tints: GREENT, s: [0.8, 1.6], per: 1200, field: 0.03, minH: 6, maxSlope: 1.3, land: landEnv([{dv: [2.8, 99, 0.6], r: [0.55, 9, 0.1], wc: [0, 0.4, 0.35], hi: [-1, 0.2, 0.3], bog: [-1, 0.1, 0.2], wd: [-1, 0.45, 0.3]}]), lc: LANDC.brake}, fanBrakeB), // v11.299: the fan brake (fanBrakeB; to v11.298 brakeB, a fern's fronds), yielding the wind's places to the split ribbon (wd). v11.296 (LAND.md the fronds): the wet's open ground from the turf's coming (young flows, fresh slips — a face's development is its slips', AGE_D — and the forest's gaps) to the oldest, under the inversion
-  species('cushion', {mat: MATGM, photo: true, line: 'green', tints: GREENT, s: [0.7, 1.7], per: 2000, field: 0.04, minH: 4, maxSlope: 1.2, land: landEnv([{dv: [1.8, 3.4, 0.5], r: [0.75, 9, 0.15]}, {dv: [2.2, 99, 0.5], cl: [0.4, 1, 0.3]}, {bog: [0.3, 1, 0.25]}, {dv: [1.8, 99, 0.5], hi: [0.5, 1, 0.4], k: 0.6}]), lc: LANDC.cushion}, cushionB), // v11.296 (LAND.md the mats): the first plants on a wet young flow (the crusts' moss, AGE_C), the cloud forest's floor under its trees too, a bog's, and over the inversion // v11.86: not on the shore the waves strike — salt-blasted; on the tuff cone that is its windward rim (the cone has its own exposure, world.js CONE)
+  species('cushion', {mat: MATGM, photo: true, line: 'green', tints: GREENT, s: [0.7, 1.7], per: 2000, field: 0.04, minH: STRAND_FOOT, maxSlope: 1.2, land: landEnv([{dv: [1.8, 3.4, 0.5], r: [0.75, 9, 0.15]}, {dv: [2.2, 99, 0.5], cl: [0.4, 1, 0.3]}, {bog: [0.3, 1, 0.25]}, {dv: [1.8, 99, 0.5], hi: [0.5, 1, 0.4], k: 0.6}]), lc: LANDC.cushion}, cushionB), // v11.296 (LAND.md the mats): the first plants on a wet young flow (the crusts' moss, AGE_C), the cloud forest's floor under its trees too, a bog's, and over the inversion // v11.86: not on the shore the waves strike — salt-blasted; on the tuff cone that is its windward rim (the cone has its own exposure, world.js CONE)
   species('whorl', {mat: MATGH, photo: true, line: 'green', tints: GREENT, s: [0.8, 1.4], per: 2000, field: 0.03, minH: 6, maxSlope: 1.2, land: landEnv([{dv: [3, 99, 0.5], wc: [0.45, 1, 0.25], r: [0.7, 9, 0.2], hi: [-1, 0.3, 0.3]}, {dv: [2.6, 99, 0.5], bog: [0.15, 0.6, 0.15], r: [0.55, 9, 0.15], k: 0.6}]), lc: LANDC.whorl}, whorlB), // v11.299 (LAND.md "The understory"): the wet forest's floor under its canopy (the cover over 0.45), thickest where wettest (the rain index over 0.7, from none at 0.5), the cloud forest's under its stunted trees, and a bog's wet margins; never over the inversion
   species('splitribbon', {mat: MATGH, photo: true, line: 'green', tints: GREENT, s: [0.7, 1.2], per: 2400, field: 0.03, minH: 6, maxSlope: 1.5, comb: 0.6, land: landEnv([{wd: [0.45, 1, 0.25], r: [0.45, 9, 0.15], wc: [-1, 0.5, 0.3], dv: [2.6, 99, 0.6], hi: [-1, 0.3, 0.3]}]), lc: LANDC.splitribbon}, splitRibbonB), // v11.299: the split ribbon where the wind loads the ground (wd: world.js WOOD_WIND, the windward ridges and the spray belt's back), open and wet enough, combed downwind (comb, chunks.js)
   species('platewood', {mat: MATWD, tints: WOODT, wood: true, air: true, s: [0.85, 1.15], per: 300, minH: 4, maxSlope: 1.3}, pagodaB), // the wood (v11.180): placed by world.js woodAt's cover and scaled to its canopy's height (chunks.js placeFloraType); no env. Since v11.290 a card (far.js FAR_IMP): its far copy past scene.js WOOD_LOD.d and to the far plane, the same trees (chunks.js woodPick), over the shell's fill; past that the shell is the wood (woodGLSL). v11.298: the stream of every tree and the pagoda's own pool — a try's form (world.js woodForm) sends a candelabra to its pool (WOOD_FORMS), and none stands in a colonnade's reach (woodSites)
@@ -14612,18 +14613,19 @@ function finishGrid(ch){
   ch.sphere=new THREE.Sphere(new THREE.Vector3(ch.cx,(ch.minH+top)/2,ch.cz),Math.hypot(CELL*0.71,(top-ch.minH)/2+12));
 }
 // Solids (colliders) live in physics.js: addSolid/addCapsule/addPad/addLumps register into the cell's hash, solidPush queries it.
-// The floor's colour at a vertex, from the conditions: mud, sand, rubble and rock by the substrate (olivine-green sand — the
-// rock is basalt), fresh basalt darker with rust where a mat has it, lime-pink patches on rock in clear bright water (the
+// The floor's colour at a vertex, from the conditions: mud, sand, rubble and rock by the substrate (the rock basalt; the strand's
+// sand by the shore's age, SHORE_SAND, v11.305), fresh basalt darker with rust where a mat has it, lime-pink patches on rock in clear bright water (the
 // polyps' crusts), sulfur and white around a vent, the shore by height and bare rock on steep ground. Shared by the cell
 // terrain and the far terrain (far.js), which pass it the same conditions, so the colour matches where they meet (the slope they
 // hand it is measured differently — see ch.slope — so a face's rock tint can differ by a shade across the seam). Writes rgb into tc at n.
 const ROCK_COL=[0.30,0.31,0.33];
 const SUB_COL=[[0.20,0.23,0.26],[0.70,0.66,0.48],[0.36,0.39,0.41],[0.30,0.31,0.33]]; // mud, sand, rubble, rock
+const SHORE_SAND={black:[0.25,0.24,0.23],reef:[0.80,0.75,0.60],age:[4.6,5.6],ageN:0.8,wet:[0.62,0.68],dry:[1.12,1.06]}; // v11.305 (terrainColor's shore): basalt sand (Kaimu's, albedo ~0.1 as the eye takes it under this light) and the reef's carbonate (paler than the floor's SUB_COL sand, washed and dried); the surface's age (log₁₀ years) over which the reef's takes over, and the noise's say in it (the boundary wanders a few hundred metres); wet and dry against them
 const FLOOR_COL={apron:[0.30,0.28,0.24],ooze:[0.56,0.55,0.50],pave:[0.11,0.10,0.09],crust:[0.12,0.10,0.09]}; // v11.97 (DEEP §2): the islands' volcanic apron, dark grey-brown with olivine; the open floor's foraminiferal ooze, pale grey-cream (above the carbonate compensation depth, as all of this floor is); iron-manganese pavement and nodules where the current keeps the floor bare; the crust on old rock
 // The seagrass beds on the floor (v11.156; the person, 16 Nov 2026: the grass popping in under water while the plateau it stands on is seen from far
 // off). A runner's meadow (strap, tress: FLORA `meadow`) is drawn as plants only to FLORA_FAR, and at 0.03 plants a square metre they cover a few
 // percent of the sand, so a bed was bare sand until its shoots came in. The floor under a bed is its own: the rhizome mat and the shoots too small to
-// draw, the detritus they hold — dark olive against the olivine sand. meadowCover is where the plants can be (the species' envelope, its meadow's
+// draw, the detritus they hold — dark olive against the pale sand. meadowCover is where the plants can be (the species' envelope, its meadow's
 // mask and its clumping: placeFloraType's terms through meadowM and fieldK, so the paint and the plants agree), and terrainColor lays MEADOW_C ×
 // the green line's pigment over the sand by it × MEADOW_K — on the cells' terrain and the far terrain alike, so a bed reads to the fog's end and
 // its shoots grow out of it at FLORA_FAR. No tier term: the bed is the bed; the low tier's fewer plants stand on the same floor.
@@ -14652,14 +14654,17 @@ function terrainColor(x,z,h,f,sl,tc,n,wo){ // wo (v11.180): the wood's shell for
     const yg=f[FI.young];if(yg>0.3){const q=smooth(0.3,0.8,yg);r=lerp(r,0.26*k,q*0.5);g=lerp(g,0.24*k,q*0.5);bl=lerp(bl,0.22*k,q*0.5);if(m>0.62){const rq=(m-0.62)*3*q;r=lerp(r,0.55,rq);g=lerp(g,0.28,rq);bl=lerp(bl,0.1,rq);}} // young basalt, rust where the mat is
     const ht=f[FI.heat];if(ht>0.2){const v=fbm(x*0.03+50,z*0.03+50,3);if(v>0.55){const q=Math.min(1,(v-0.55)*5)*smooth(0.2,0.7,ht);r=lerp(r,0.62,q);g=lerp(g,0.5,q);bl=lerp(bl,0.16,q);}} // sulfur round the fissure
     const mc=meadowCover(x,z,h,sl,f);if(mc>0){const pg=pigment(h,'green'),q=mc*MEADOW_K;r=lerp(r,pg[0]*MEADOW_C*k,q);g=lerp(g,pg[1]*MEADOW_C*k,q);bl=lerp(bl,pg[2]*MEADOW_C*k,q);} // the seagrass beds (v11.156, meadowCover below)
-    // the shore (v11, PLANET Geology): the sand is olivine — basalt sheds green sand (Papakolea's is the proof) — from a little below
-    // the waterline, dark and wet at it; above the tide the dry strand, then bare basalt: dark grey, and where it has weathered
-    // the iron in it has rusted (a lit red-brown that comes and goes with the noise). The rock's olive film and spray
-    // bleach come from the band (scene.js), not from here
-    if(h>-4){const sand=[0.58,0.62,0.40],wet=[0.40,0.44,0.30],dry=[0.50,0.50,0.34],land=[0.27,0.26,0.25],rust=[0.44,0.28,0.18];
-      const ks=smooth(-4,-1.5,h);r=lerp(r,sand[0]*k,ks);g=lerp(g,sand[1]*k,ks);bl=lerp(bl,sand[2]*k,ks);
-      const kw=smooth(-1.6,-0.6,h)*smooth(1.2,0.3,h);r=lerp(r,wet[0]*k,kw);g=lerp(g,wet[1]*k,kw);bl=lerp(bl,wet[2]*k,kw);
-      const kd=smooth(1.5,4,h);r=lerp(r,dry[0]*k,kd);g=lerp(g,dry[1]*k,kd);bl=lerp(bl,dry[2]*k,kd);
+    // the shore (v11, PLANET Geology): the strand's sand from a little below the waterline, dark and wet at it; above the tide the dry strand, then bare
+    // basalt: dark grey, and where it has weathered the iron in it has rusted (a lit red-brown that comes and goes with the noise). The rock's olive
+    // film and spray bleach come from the band (scene.js), not from here. v11.305 (LAND.md "The strand"): the sand by what the shore is made of — to
+    // v11.304 olivine green everywhere, Earth's exception (Papakolea's, a cinder cone's olivine), and with the band's olive film over it the strand read
+    // as turf to the water. A young coast's sand is its own basalt, black (lava shattered in the surf, Kaimu's and Punalu'u's); an old one's the
+    // reef's (the fringing reef the centuries grow sheds carbonate sand: Earth's older high islands' beaches are pale). By the surface's age (FI.age,
+    // log₁₀ years): SHORE_SAND.age, black under its first, the reef's over its second
+    if(h>-4){const S=SHORE_SAND,q=smooth(S.age[0],S.age[1],f[FI.age]+S.ageN*(m-0.5)),land=[0.27,0.26,0.25],rust=[0.44,0.28,0.18];
+      const ks=smooth(-4,-1.5,h);r=lerp(r,lerp(S.black[0],S.reef[0],q)*k,ks);g=lerp(g,lerp(S.black[1],S.reef[1],q)*k,ks);bl=lerp(bl,lerp(S.black[2],S.reef[2],q)*k,ks);
+      const kw=smooth(-1.6,-0.6,h)*smooth(1.2,0.3,h),wk=lerp(S.wet[0],S.wet[1],q);r=lerp(r,r*wk,kw);g=lerp(g,g*wk,kw);bl=lerp(bl,bl*wk,kw); // wet: darker by the water it holds
+      const kd=smooth(1.5,4,h),dk=lerp(S.dry[0],S.dry[1],q);r=lerp(r,r*dk,kd);g=lerp(g,g*dk,kd);bl=lerp(bl,bl*dk,kd); // dry: paler
       // v11.294 (LAND.md "The ground's age"; world.js AGE_C): the rock by what has grown on it — fresh lava black to the shore and no soil on young ground, the crusts' brown, grey or olive by the rain,
       // the weathered basalt and its rust as before, red clay where the soil is old and leached — the development woodAt reads (the age alone below
       // the spray's reach, where it reads none). The wood's call comes first for it; it writes only the shell (wo) and _wd
@@ -21979,6 +21984,156 @@ window.strata=function(){if(mode!=='play'||!player.clade)return 'start a game fi
   STRATA.roof=Hc;gvMerge(L,X0,Z0,STRATA);shsDirty=true;
   return 'the strata: '+cnt.fan+' trunked fans, '+(cnt.rosette+cnt.pole)+' rosette trees ('+cnt.pole+' young), '+cnt.emergent+' pale emergents, on the real pagodas '+cnt.coat+' coats, '+cnt.climbJ+' root-climbers and '+cnt.climbR+' rosette climbers — '+
     Math.round(STRATA.tris/1000)+'k triangles, '+Math.round(performance.now()-t0)+' ms; the roof here '+Math.round(Hc)+' m. Ahead, left to right: '+seen.map(q=>q[0]+' '+gvTp([q[1],q[2]],0)).join('; ')+'. strata() again clears it';};
+// ---------- the strand (v11.305; LAND.md "The strand — the drift line") ----------
+// strand() in the console plants on the real shore nearest the player the candidates for the drift line's plants (LAND.md build order 4), each in its band
+// by height over the sea: the tidewood re-read in the tide band (−4.5 to +4.5 m), the wrack along spring high water, the creeper and the succulent mat
+// on the strand above it, the spray shrub behind them, the two coastal trees at the spray belt's back. A trial, as the strata were: nothing in the world
+// changed. Every form is the drift line's (LANDLIFE: seeds that float and survive months of salt): seed plants with cones, their seeds big and corky,
+// their leaves thick, waxy or succulent (water held against the salt). A builder's frame: +x inland (the sea at −x), y up from the plant's foot, and
+// gh(x, z) the ground there over the foot's, so what lies on the ground (runners, roots, fallen cones) lies on it.
+const SD_C={run:[0.45,0.31,0.22],cleaf:[0.27,0.41,0.17],cleafG:[0.38,0.47,0.30],bead:[0.40,0.48,0.20],beadR:[0.60,0.30,0.20],beadY:[0.56,0.53,0.24],
+  sstem:[0.48,0.38,0.27],sleaf:[0.47,0.55,0.44],sleafD:[0.38,0.48,0.30],burnt:[0.45,0.34,0.24],
+  bark:[0.52,0.41,0.30],tleaf:[0.20,0.31,0.12],tleafR:[0.58,0.27,0.15],cork:[0.57,0.45,0.29],
+  stilt:[0.56,0.46,0.33],scar:[0.38,0.30,0.22],strap:[0.35,0.45,0.22],strapD:[0.52,0.44,0.26],head:[0.64,0.45,0.22],
+  mbark:[0.48,0.37,0.27],mroot:[0.55,0.42,0.30],mleaf:[0.21,0.33,0.15],prop:[0.36,0.38,0.17],
+  weed:[0.17,0.12,0.07],weedO:[0.27,0.20,0.10],drift:[0.66,0.58,0.48],seed:[0.52,0.40,0.25]}; // absolute, as GV_C (MATBIG)
+// the creeper (Earth's beach morning glory and sea purslane, twice over): runners over sand and rock from one crown, rooting at their nodes (the sand moves;
+// a plant tied down at every node keeps its place), a pair of fleshy leaves up on short stalks at every node, now and then a small cone. R its reach (m)
+function gvCreeperB(rg,R,gh){const P=[],n=4+Math.floor(rg()*4),ph=rg()*TAU,at=(x,z,dy)=>V3(x,gh(x,z)+dy,z);
+  P.push(part(G.sph(0.1,5,3),0,0.04,0,SD_C.run,{s:[1,0.5,1]})); // the crown
+  for(let i=0;i<n;i++){let a=ph+i/n*TAU+(rg()-0.5)*0.5,x=0,z=0,p=at(0,0,0.05);const L=R*(0.55+rg()*0.45),ns=Math.max(3,Math.round(L/0.4));
+    for(let k=1;k<=ns;k++){a+=(rg()-0.5)*0.5;x+=Math.cos(a)*L/ns;z+=Math.sin(a)*L/ns;const q=at(x,z,0.035);jSeg(P,p,q,0.02,0.017,3,SD_C.run);
+      const lc=gvShade(rg()<0.3?SD_C.cleafG:SD_C.cleaf,0.85+rg()*0.3,rg),s=0.75+0.5*(1-k/ns);
+      for(const sd of [-1,1]){const ya=a+sd*(1.1+(rg()-0.5)*0.4),st=q.clone().add(V3(Math.cos(ya)*0.07*s,0.09*s+0.03,Math.sin(ya)*0.07*s));jSeg(P,q,st,0.008,0.006,3,SD_C.run);
+        P.push(part(G.sph(0.08*s,5,3),st.x+Math.cos(ya)*0.06*s,st.y+0.015,st.z+Math.sin(ya)*0.06*s,lc,{r:[0,-ya,0.3],s:[1.15,0.3,1]}));} // a leaf: thick, held level
+      if(rg()<0.1){const c=q.clone().add(V3(0,0.12,0));jSeg(P,q,c,0.008,0.006,3,SD_C.run);gvCone(P,c,V3(0,1,0),0.07,0.025,SD_C.seed,rg);}
+      p=q;}}
+  return P;}
+// the succulent mat (Earth's sea purslane and ice plants on the rock): a low cushion of fleshy leaves like beads, the water held in them against the salt,
+// red where the salt and the sun stress them most (the rim). R its radius (m)
+function gvSucMatB(rg,R,gh){const P=[],n=Math.round(120+520*R*R),th=u=>(0.02+0.1*(1-u*u))*Math.min(1.3,R);
+  for(let i=0;i<n;i++){const a=rg()*TAU,u=Math.sqrt(rg()),x=Math.cos(a)*u*R,z=Math.sin(a)*u*R,y=gh(x,z)+th(u)*0.85,d=V3((rg()-0.5)*0.7+Math.cos(a)*u*0.9,1,(rg()-0.5)*0.7+Math.sin(a)*u*0.9),
+      c=u>0.6&&rg()<0.6?SD_C.beadR:rg()<0.12?SD_C.beadY:SD_C.bead;
+    P.push(part(G.sph(0.026+rg()*0.012,4,3),x,y,z,gvShade(c,0.85+rg()*0.3,rg),{dir:d,s:[0.9,1.35,0.9]}));}
+  return P;}
+// the spray shrub (Earth's naupaka and beach heliotrope): thick grey-green leaves in rosettes at the twigs' tips, the whole a dome the salt wind shears — a
+// shoot on the sea side is burnt back, so the crown rises inland in a ramp (the windward face's dead twigs show it). H its height at the back (m)
+function gvSprayB(rg,H,gh){const P=[],W=H*1.4,Wz=H*1.15,top=x=>H*(0.28+0.72*smooth(-W,W*0.55,x)),ends=[];
+  for(let k=0;k<5;k++){const x=(rg()-0.4)*W*0.9,z=(rg()-0.5)*Wz*0.9,e=V3(x,top(x)*0.45,z),b=V3((rg()-0.5)*0.2,0,(rg()-0.5)*0.2);jSeg(P,b,e,0.045,0.03,4,SD_C.sstem);ends.push(e);}
+  const nc=Math.round(110+60*H);for(let i=0;i<nc;i++){const a=rg()*TAU,u=Math.sqrt(rg()),x=Math.cos(a)*u*W,z=Math.sin(a)*u*Wz,y=Math.max(0.12,gh(x,z)*0.5+top(x)*Math.pow(Math.max(0,1-u*u),0.35)*(i%3?0.85+0.15*rg():0.45+0.3*rg())),q=V3(x,y,z);
+    let e=ends[0],dm=1e9;for(const s of ends){const d=(s.x-q.x)*(s.x-q.x)+(s.y-q.y)*(s.y-q.y)+(s.z-q.z)*(s.z-q.z);if(d<dm){dm=d;e=s;}}jSeg(P,e,q,0.02,0.01,3,SD_C.sstem);ends.push(q); // each twig off the nearest shoot already grown: short, hidden in the leaves
+    if(x<-W*0.35&&rg()<0.4){for(let t=0;t<3;t++)jSeg(P,q,q.clone().add(V3(-0.15-rg()*0.2,(rg()-0.3)*0.15,(rg()-0.5)*0.25)),0.01,0.006,3,SD_C.burnt);continue;} // burnt back by the salt
+    const n=7+Math.floor(rg()*3),ph=rg()*TAU,lc=gvShade(rg()<0.3?SD_C.sleafD:SD_C.sleaf,0.88+rg()*0.24,rg);
+    for(let j=0;j<n;j++)gvLeaf(P,q,ph+j/n*TAU,0.25+rg()*0.5,0.4,0.22+rg()*0.1,0.065,lc,3);
+    if(rg()<0.12)gvCone(P,q,V3(0,1,0),0.08,0.03,SD_C.cork,rg);}
+  return P;}
+// the coastal tree, the leaning crown (Earth's beach mahogany, tropical almond, fish-poison tree): a trunk leaning out over the strand to the sea's
+// light and turning up at its end, a broad crown of big leathery leaves in rosettes at the shoots' tips (an old leaf reddens before it falls), and big
+// corky cones under it, the seeds in them made to float for months; the fallen ones round its foot. H its height (m)
+function gvCoastB(rg,H,gh){const P=[],r0=0.1+0.025*H,lean=0.55+rg()*0.25,tips=[];let a=V3(0,0,0),d=V3(-Math.sin(lean),Math.cos(lean),(rg()-0.5)*0.2).normalize();const Lt=H*0.55/Math.cos(lean*0.6);
+  for(let k=0;k<4;k++){const b=a.clone().add(d.clone().multiplyScalar(Lt/4));jSeg(P,a,b,r0*(1-0.12*k),r0*(1-0.12*(k+1)),7,SD_C.bark);a=b;d.y+=0.16;d.normalize();}
+  P.push(part(G.cyl(r0,r0*1.7,0.7,7,true),0,0.3,0,SD_C.bark));
+  const limb=(p,dd,L,r,lev)=>{const b=p.clone().add(dd.clone().multiplyScalar(L)),m=p.clone().lerp(b,0.5).add(V3(0,L*0.05,0));jSeg(P,p,m,r,r*0.85,5,SD_C.bark);jSeg(P,m,b,r*0.85,r*0.65,5,SD_C.bark);
+    if(lev===0){tips.push(b);return;}tips.push(m);const n=2+(rg()<0.4?1:0),[u,v]=jPerp(dd),f0=rg()*TAU;
+    for(let i=0;i<n;i++){const f=f0+i/n*TAU,c=dd.clone().multiplyScalar(Math.cos(0.55)).add(u.clone().multiplyScalar(Math.cos(f)*Math.sin(0.55))).add(v.clone().multiplyScalar(Math.sin(f)*Math.sin(0.55)));c.y=Math.max(c.y,0.08);c.normalize();limb(b,c,L*0.62,r*0.65,lev-1);}};
+  const nl=6+Math.floor(rg()*2),ph=rg()*TAU;for(let i=0;i<nl;i++)limb(a,jDir(ph+i/nl*TAU+(rg()-0.5)*0.4,0.15+rg()*0.25),H*(0.32+rg()*0.08),r0*0.55,2);
+  for(const t of tips){const nr=4;for(let c=0;c<nr;c++){const q=t.clone().add(V3((rg()-0.5)*1.6,(rg()-0.3)*0.5,(rg()-0.5)*1.6)),n=10+Math.floor(rg()*4),ph2=rg()*TAU;jSeg(P,t,q,0.03,0.02,3,SD_C.bark);
+      for(let j=0;j<n;j++)gvLeaf(P,q,ph2+j*2.39996,0.1+rg()*0.4,0.6,0.45+rg()*0.2,0.14,rg()<0.07?gvShade(SD_C.tleafR,0.9+rg()*0.2,rg):gvShade(SD_C.tleaf,0.85+rg()*0.3,rg),4);}
+    if(rg()<0.3)gvCone(P,t.clone().add(V3(0,-0.1,0)),V3((rg()-0.5)*0.5,-1,(rg()-0.5)*0.5).normalize(),0.24,0.09,SD_C.cork,rg);}
+  for(let i=0;i<7;i++){const an=rg()*TAU,r=1+rg()*H*0.45,x=Math.cos(an)*r-H*0.15,z=Math.sin(an)*r,y=rg()*TAU;gvCone(P,V3(x,gh(x,z)+0.06,z),V3(Math.cos(y),0.1,Math.sin(y)).normalize(),0.22,0.08,gvShade(SD_C.cork,0.8+rg()*0.2,rg),rg);} // fallen
+  return P;}
+// the coastal tree on stilts (Earth's screw pine, Pandanus): a slender trunk held up on prop roots that it sends down as it grows (sand that shifts under
+// a foot needs the tripod), ringed with the scars of its leaves; it forks by twos, and every shoot ends in a spiral tuft of long straps that bend under their
+// own length, the old ones hung dead beneath. Its seed cone is big and round, the seeds in it corky wedges that float. H its height (m)
+function gvStiltB(rg,H,gh){const P=[],ys=1.1+rg()*0.8,tips=[];
+  const stem=(p,dd,L,r0,r1,lev)=>{const n=Math.max(2,Math.round(L/0.6)),d=dd.clone();let a=p;
+    for(let k=1;k<=n;k++){d.y+=0.06;d.x+=(rg()-0.5)*0.06;d.z+=(rg()-0.5)*0.06;d.normalize();const b=a.clone().add(d.clone().multiplyScalar(L/n)),r=lerp(r0,r1,k/n);jSeg(P,a,b,lerp(r0,r1,(k-1)/n),r,6,SD_C.bark);
+      P.push(part(G.cyl(r*1.12,r*1.12,0.03,6,true),b.x,b.y,b.z,SD_C.scar,{dir:d}));a=b;}
+    if(lev===0){tips.push({p:a,d:d});return;}const [u,v]=jPerp(d),f=rg()*TAU,w=u.clone().multiplyScalar(Math.cos(f)).add(v.clone().multiplyScalar(Math.sin(f)));
+    for(const s of [-1,1]){const c=d.clone().multiplyScalar(Math.cos(0.5)).add(w.clone().multiplyScalar(s*Math.sin(0.5))).normalize();stem(a,c,L*0.75,r1,r1*0.8,lev-1);}};
+  const Lt=H*0.5;jSeg(P,V3(0,0.25,0),V3(0,ys,0),0.07,0.12,6,SD_C.bark);stem(V3(0,ys,0),V3((rg()-0.5)*0.15,1,(rg()-0.5)*0.15).normalize(),Lt-ys,0.12,0.1,H>6?3:2);
+  const nr=6+Math.floor(rg()*4),ph=rg()*TAU;for(let i=0;i<nr;i++){const an=ph+i/nr*TAU+(rg()-0.5)*0.4,y0=0.5+rg()*(ys+0.4),D=0.7+rg()*0.9+y0*0.25,o=V3(Math.cos(an),0,Math.sin(an));
+    const S=o.clone().multiplyScalar(0.1).add(V3(0,y0,0)),E=o.clone().multiplyScalar(D),C=o.clone().multiplyScalar(D*0.35).add(V3(0,y0*0.85,0));E.y=gh(E.x,E.z)-0.05;let pr=S;
+    for(let k=1;k<=4;k++){const t=k/4,q=S.clone().multiplyScalar((1-t)*(1-t)).add(C.clone().multiplyScalar(2*t*(1-t))).add(E.clone().multiplyScalar(t*t));jSeg(P,pr,q,0.035+0.015*(k-1)/4,0.035+0.015*k/4,5,SD_C.stilt);pr=q;}
+    P.push(part(G.cyl(0.06,0.07,0.12,5,true),E.x,E.y+0.06,E.z,SD_C.scar));} // the prop roots, thickening to the ground; a root cap
+  for(const t of tips){const n=24+Math.floor(rg()*8),ph2=rg()*TAU;
+    for(let i=0;i<n;i++){const u=i/(n-1);gvLeaf(P,t.p,ph2+i*2.39996,lerp(-0.1,1.35,u)+(rg()-0.5)*0.15,lerp(1.7,0.6,u),(1.0+rg()*0.5)*lerp(1,0.7,u),0.045,gvShade(SD_C.strap,0.85+rg()*0.3,rg),5);}
+    for(let i=0,nd=3+Math.floor(rg()*4);i<nd;i++){const y=rg()*TAU,q=t.p.clone().add(V3(0,-0.1,0));gvLeaf(P,q,y,-1.2-rg()*0.3,0.2,0.8+rg()*0.4,0.04,gvShade(SD_C.strapD,0.85+rg()*0.3,rg),3);} // the dead straps
+    if(rg()<0.35){const q=t.p.clone().add(V3((rg()-0.5)*0.2,-0.15,(rg()-0.5)*0.2)),e=q.clone().add(V3(0,-0.25,0));jSeg(P,q,e,0.02,0.018,4,SD_C.bark);
+      gvCone(P,e,V3(0,-1,0),0.34,0.15,SD_C.head,rg);}} // the seed cone, big and round, hanging
+  return P;}
+// the tidewood re-read (Earth's mangroves, convergent in several families): a drift seed that roots in the tide. Its trunk stands on arching stilt roots
+// (mud is no footing, and roots under it would drown: these breathe through their bark above the water) and drops more from its lowest limbs; a dense
+// crown of leathery leaves in pairs; and its seedlings hang from its cones, each a long green spike grown on the tree (it germinates there, Earth's
+// mangroves' way) that drops and stands in the mud or floats until it finds some. H its height over the mud (m)
+function gvTidewoodB(rg,H,gh){const P=[],y0=1.4+rg()*0.8,r0=0.09+0.012*H,tips=[];
+  const N=axis(P,{segs:3,len:H*0.5-y0+0.5,y:y0-0.5,r0:r0,r1:r0*0.75,wander:0.04,lean:0.12,sides:6,open:true,col:SD_C.mbark},rg),top=N[N.length-1];
+  const arch=(S,o,D,hm,r)=>{const E=S.clone().add(o.clone().multiplyScalar(D)),C=S.clone().add(o.clone().multiplyScalar(D*0.42));C.y=S.y+hm;E.y=gh(E.x,E.z)-0.08;let pr=S;
+    for(let k=1;k<=5;k++){const t=k/5,q=S.clone().multiplyScalar((1-t)*(1-t)).add(C.clone().multiplyScalar(2*t*(1-t))).add(E.clone().multiplyScalar(t*t));jSeg(P,pr,q,r,r*0.92,5,SD_C.mroot);pr=q;}return {S:S,C:C,E:E};};
+  const nr=8+Math.floor(rg()*4),ph=rg()*TAU;
+  for(let i=0;i<nr;i++){const an=ph+i/nr*TAU+(rg()-0.5)*0.35,o=V3(Math.cos(an),0,Math.sin(an)),A=jAt(N,0.1+rg()*0.5),S=V3(A.p.x,A.p.y,A.p.z).add(o.clone().multiplyScalar(A.r*0.8)),
+      R=arch(S,o,1.3+rg()*1.5,0.5+rg()*0.5,0.06);
+    if(rg()<0.45){const t=0.45,M=R.S.clone().multiplyScalar((1-t)*(1-t)).add(R.C.clone().multiplyScalar(2*t*(1-t))).add(R.E.clone().multiplyScalar(t*t)),o2=V3(Math.cos(an+(rg()-0.5)*0.8),0,Math.sin(an+(rg()-0.5)*0.8));arch(M,o2,1+rg()*1.2,0.2+rg()*0.3,0.045);}} // a root branching on as it arches
+  const limb=(p,dd,L,r,lev)=>{const b=p.clone().add(dd.clone().multiplyScalar(L));jSeg(P,p,b,r,r*0.7,5,SD_C.mbark);if(lev===0){tips.push(b);return;}tips.push(p.clone().lerp(b,0.6));
+    const [u,v]=jPerp(dd),f0=rg()*TAU;for(let i=0;i<2;i++){const f=f0+i*Math.PI,c=dd.clone().multiplyScalar(Math.cos(0.5)).add(u.clone().multiplyScalar(Math.cos(f)*Math.sin(0.5))).add(v.clone().multiplyScalar(Math.sin(f)*Math.sin(0.5)));c.y=Math.max(c.y,0.15);c.normalize();limb(b,c,L*0.65,r*0.65,lev-1);}};
+  const T0=V3(top.x,top.y,top.z),nl=5+Math.floor(rg()*3);for(let i=0;i<nl;i++){const yw=ph+i/nl*TAU+(rg()-0.5)*0.4,dd=jDir(yw,0.3+rg()*0.45);limb(T0,dd,H*(0.22+rg()*0.08),top.r*0.6,2);
+    if(i<3){const q=T0.clone().add(dd.clone().multiplyScalar(H*0.12)),e=V3(q.x+(rg()-0.5)*0.3,gh(q.x,q.z)-0.05,q.z+(rg()-0.5)*0.3);jSeg(P,q,e,0.025,0.03,4,SD_C.mroot);}} // drop roots from the low limbs
+  for(const t of tips){for(let s=0;s<7;s++){const yw=rg()*TAU,q=t.clone().add(jDir(yw,0.1+rg()*0.7).multiplyScalar(0.4+rg()*0.5));jSeg(P,t,q,0.02,0.012,3,SD_C.mbark);
+      for(let j=0;j<4;j++){const qq=t.clone().lerp(q,0.4+j*0.2),ya=yw+(j%2?Math.PI/2:0);for(const sd of [-1,1])gvLeaf(P,qq,ya+sd*Math.PI/2,0.15+rg()*0.35,0.35,0.26+rg()*0.08,0.085,gvShade(SD_C.mleaf,0.85+rg()*0.3,rg),3);}} // leaves in pairs, each pair across the last
+    if(rg()<0.4)for(let k=0,np=1+Math.floor(rg()*3);k<np;k++){const q=t.clone().add(V3((rg()-0.5)*0.5,-0.05-rg()*0.15,(rg()-0.5)*0.5));gvCone(P,q,V3(0,-1,0),0.05,0.02,SD_C.seed,rg);
+      const L=0.25+rg()*0.25,e=q.clone().add(V3((rg()-0.5)*0.03,-0.05-L,(rg()-0.5)*0.03));jSeg(P,q.clone().add(V3(0,-0.05,0)),e,0.012,0.009,4,SD_C.prop);P.push(part(G.sph(0.016,4,3),e.x,e.y,e.z,SD_C.prop,{s:[1,1.6,1]}));}} // the seedlings, hanging
+  return P;}
+// the wrack, in the trial's own frame: along C (the contour's points on the ground, [x, y, z], their inland normals nx, nz), the drift line — what the
+// spring tides leave: the stranded weed in clumps and strands, the drift seeds and cones, and logs bleached by sun and salt
+function gvWrack(P,C,gw,rg){
+  for(let i=0;i<C.length-1;){const k=2+Math.floor(rg()*4),SW=[],WW=[];for(let j=i;j<Math.min(C.length,i+k);j++){const c=C[j];if(SW.length&&Math.hypot(c[0]-C[j-1][0],c[2]-C[j-1][2])>1.1)break;
+      const w=0.12+rg()*0.3,ax=c[0]+c[3]*w,az=c[2]+c[4]*w,bx=c[0]-c[3]*w,bz=c[2]-c[4]*w,ya=gw(ax,az),yb=gw(bx,bz);SW.push(V3(c[0],(ya+yb)/2+0.03,c[2]));WW.push(V3(c[3]*w,(ya-yb)/2,c[4]*w));}
+    if(SW.length>1&&rg()<0.7)gvStrip(P,SW,WW,gvShade(SD_C.weed,0.85+rg()*0.3,rg));i+=Math.max(1,SW.length-1)+Math.floor(rg()*3);} // the band, in patches
+  for(let i=0;i<C.length;i++){const c=C[i],tx=-c[4],tz=c[3];
+    if(rg()<0.85)for(let k=0,n=2+Math.floor(rg()*4);k<n;k++){const x=c[0]+(rg()-0.5)*1.4+c[3]*(rg()-0.5)*0.6,z=c[2]+(rg()-0.5)*1.4+c[4]*(rg()-0.5)*0.6,r=0.05+rg()*0.1;P.push(part(G.sph(r,5,3),x,gw(x,z)+r*0.2,z,gvShade(rg()<0.5?SD_C.weed:SD_C.weedO,0.85+rg()*0.3,rg),{r:[0,rg()*TAU,0],s:[1.3,0.35,0.8]}));}
+    if(rg()<0.6){const x=c[0]+(rg()-0.5),z=c[2]+(rg()-0.5),a=rg()*TAU,SC=[],SWd=[];for(let j=0;j<4;j++){const px=x+Math.cos(a)*j*0.3+(rg()-0.5)*0.1,pz=z+Math.sin(a)*j*0.3+(rg()-0.5)*0.1;SC.push(V3(px,gw(px,pz)+0.03,pz));SWd.push(V3(-Math.sin(a)*0.035,0,Math.cos(a)*0.035));}gvStrip(P,SC,SWd,SD_C.weedO);} // a strand of weed
+    if(rg()<0.22){const x=c[0]+(rg()-0.5)*1.4,z=c[2]+(rg()-0.5)*1.4,y=rg()*TAU;if(rg()<0.6)gvCone(P,V3(x,gw(x,z)+0.05,z),V3(Math.cos(y),0.05,Math.sin(y)),0.16+rg()*0.1,0.06,gvShade(SD_C.cork,0.75+rg()*0.25,rg),rg);
+      else P.push(part(G.sph(0.05+rg()*0.03,5,4),x,gw(x,z)+0.04,z,gvShade(SD_C.seed,0.8+rg()*0.3,rg)));} // a cone or a seed, stranded
+    if(i%16===8&&rg()<0.7){const L=1.8+rg()*2.5,a=Math.atan2(tz,tx)+(rg()-0.5)*0.8,dx=Math.cos(a)*L/2,dz=Math.sin(a)*L/2,r=0.1+rg()*0.1,A=V3(c[0]-dx,gw(c[0]-dx,c[2]-dz)+r*0.8,c[2]-dz),B=V3(c[0]+dx,gw(c[0]+dx,c[2]+dz)+r*0.8,c[2]+dz);
+      jSeg(P,A,B,r,r*0.85,6,gvShade(SD_C.drift,0.9+rg()*0.15,rg));for(let k=0;k<4;k++){const o=jDir(rg()*TAU,(rg()-0.3)*1.2);jSeg(P,A,A.clone().add(o.multiplyScalar(0.3+rg()*0.4)),r*0.35,r*0.15,4,SD_C.drift);}}} // a log, its root plate's stubs
+  return P;}
+// ---------- planting the strand ----------
+const SDT={meshes:/** @type {import('three').Mesh[]} */([]),tris:0,seen:/** @type {Array<[string,number,number]>} */([]),at:/** @type {number[]} */([])}; // seen: the line-up, [name, x, z]; at: the strand's point and its seaward normal [x, z, nx, nz]
+window.strand=function(){if(mode!=='play'||!player.clade)return 'start a game first';if(SDT.meshes.length){gvClear(SDT);return 'the strand cleared';}
+  const t0=performance.now(),p=player.pos,X0=p.x,Z0=p.z,rg=mulberry(0x57a2),HW=TIDE_A1;let seed=0x5d17;const tr=()=>mulberry(seed+=7919);
+  // the strand: the nearest ring round the player with a point at spring high water and the sea below it within 60 m; on it, the gentlest
+  let S=null;for(let r=0;r<=400&&!S;r+=4){const na=Math.max(1,Math.round(r*TAU/4));for(let k=0;k<na;k++){const a=k/na*TAU,x=X0+Math.cos(a)*r,z=Z0+Math.sin(a)*r;if(Math.abs(sampleH(x,z)-HW)>0.4)continue;
+      const gx=sampleH(x+2,z)-sampleH(x-2,z),gz=sampleH(x,z+2)-sampleH(x,z-2),gl=Math.hypot(gx,gz);if(gl<1e-3)continue;const nx=-gx/gl,nz=-gz/gl;
+      if(sampleH(x+nx*40,z+nz*40)>-0.5&&sampleH(x+nx*60,z+nz*60)>-0.5)continue;if(!S||gl<S.g)S={x:x,z:z,nx:nx,nz:nz,g:gl};}}
+  if(!S)return 'no strand within 400 m: go to a shore (the stage\'s windward strand: tp(4973,-523); a sheltered one: tp(-12363,9853))';
+  const ux=-S.nx,uz=-S.nz,tx=-S.nz,tz=S.nx,yaw0=Math.atan2(-uz,ux),HS=(x,z)=>sampleH(x,z);
+  // where the shore reaches height hT, a metres along it: from the strand's point along the shore, then inland (or seaward) to the height
+  const find=(a,hT)=>{const x0=S.x+tx*a,z0=S.z+tz*a,h=s=>HS(x0+ux*s,z0+uz*s)-hT;let best=null;
+    for(let s=-80;s<120;s+=2){const h0=h(s),h1=h(s+2);if(h0<0&&h1>=0&&(best===null||Math.abs(s)<Math.abs(best)))best=s;}if(best===null)return null;
+    let lo=best,hi=best+2;for(let k=0;k<8;k++){const m=(lo+hi)/2;if(h(m)<0)lo=m;else hi=m;}const s=(lo+hi)/2;return [x0+ux*s,z0+uz*s];};
+  const slope=(x,z)=>Math.hypot(HS(x+1,z)-HS(x-1,z),HS(x,z+1)-HS(x,z-1))/2,taken=[];
+  const clear=(q,r)=>{for(const t of taken)if((t[0]-q[0])*(t[0]-q[0])+(t[1]-q[1])*(t[1]-q[1])<(t[2]+r)*(t[2]+r))return false;return true;};
+  const spot=(a,h0,h1,r,maxSl)=>{for(let k=0;k<12;k++){const q=find(a+(k?(rg()-0.5)*6:0),lerp(h0,h1,k?rg():0.5));if(!q||!clear(q,r)||slope(q[0],q[1])>maxSl)continue;return q;}return null;};
+  const gfn=(x,z,yaw)=>{const cy=Math.cos(yaw),sy=Math.sin(yaw),b=HS(x,z);return (lx,lz)=>HS(x+lx*cy+lz*sy,z-lx*sy+lz*cy)-b;};
+  const L=[],cnt={tide:0,creeper:0,mat:0,shrub:0,lean:0,stilt:0},seen=SDT.seen;seen.length=0;
+  const put=(B,q,r,dy,yj)=>{const yaw=yaw0+(rg()-0.5)*(yj||0);gvPut(L,B(gfn(q[0],q[1],yaw)),q[0],q[1],yaw,X0,Z0,dy);taken.push([q[0],q[1],r]);};
+  const KIND=/** @type {Array<[string,string,number,number,number,number,number,(g:any)=>any[]]>} */([ // name, count's key, along, h from, h to, room, steepest, builder
+    ['the tidewood re-read','tide',-24,-0.8,2.2,2.5,1.2,g=>gvTidewoodB(tr(),5+rg()*2.5,g)],['the creeper','creeper',-9,HW+0.5,HW+2,1.5,1.5,g=>gvCreeperB(tr(),2+rg()*1.5,g)],
+    ['the succulent mat','mat',-4,HW+0.8,HW+3,1,3,g=>gvSucMatB(tr(),0.7+rg()*0.6,g)],['the spray shrub','shrub',1,HW+2,HW+5,2.2,1.2,g=>gvSprayB(tr(),1+rg()*0.9,g)],
+    ['the leaning crown','lean',9,HW+5,HW+9,4,1,g=>gvCoastB(tr(),8+rg()*3,g)],['the tree on stilts','stilt',19,HW+4,HW+8,3,1,g=>gvStiltB(tr(),5.5+rg()*2.5,g)]]);
+  // the line-up, from the sea up and left to right as one faces the shore: one of each near the strand's point; the wrack's line through it
+  for(const u of KIND){const q=spot(u[2],u[3],u[4],u[5],u[6]);if(!q)continue;put(u[7],q,u[5],u[1]==='tide'?0:u[1]==='lean'||u[1]==='stilt'?-0.15:-0.03,u[1]==='shrub'?0.3:0);cnt[u[1]]++;seen.push([u[0],q[0],q[1]]);}
+  const C=[];for(let a=-45;a<=45;a+=0.7){const q=find(a,HW+0.5+0.25*Math.sin(a*0.21));if(!q)continue;
+    const gx=HS(q[0]+1,q[1])-HS(q[0]-1,q[1]),gz=HS(q[0],q[1]+1)-HS(q[0],q[1]-1),gl=Math.hypot(gx,gz)||1;C.push([q[0]-X0,HS(q[0],q[1]),q[1]-Z0,gx/gl,gz/gl]);}
+  if(C.length){gvWrack(L,C,(fx,fz)=>HS(fx+X0,fz+Z0),rg);const m=C[C.length>>1];seen.splice(1,0,['the wrack',m[0]+X0,m[2]+Z0]);}
+  // the rest, along 90 m of the shore in their bands
+  const more=/** @type {Array<[number,string]>} */([[4,'tide'],[9,'creeper'],[11,'mat'],[9,'shrub'],[2,'lean'],[2,'stilt']]);
+  for(const [n,k] of more){const u=KIND.find(v=>v[1]===k);if(!u)continue;for(let i=0;i<n;i++){const a=k==='tide'?-40+rg()*25:-45+rg()*90,q=spot(a,u[3],u[4],u[5],u[6]);if(!q)continue;put(u[7],q,u[5],k==='tide'?0:k==='lean'||k==='stilt'?-0.15:-0.03,k==='shrub'?0.3:0);cnt[k]++;}}
+  SDT.at=[S.x,S.z,S.nx,S.nz];gvMerge(L,X0,Z0,SDT);shsDirty=true;
+  const f=new Float64Array(NF);sample(S.x,S.z,f);const sub=f[FI.sub],ex=f[FI.expo],eye=[S.x+S.nx*6-tx*8,S.z+S.nz*6-tz*8];
+  return 'the strand at '+gvTp([S.x,S.z],0)+' ('+(sub>0.55?'rock':'sand')+', sub '+sub.toFixed(2)+'; '+(ex>0.7?'windward':ex<0.4?'lee':'half open')+', expo '+ex.toFixed(2)+'): '+cnt.tide+' tidewoods, '+cnt.creeper+' creepers, '+cnt.mat+' succulent mats, '+cnt.shrub+
+    ' spray shrubs, '+cnt.lean+' leaning crowns, '+cnt.stilt+' trees on stilts, the wrack along '+Math.round(C.length*0.7)+' m — '+Math.round(SDT.tris/1000)+'k triangles, '+Math.round(performance.now()-t0)+' ms. From the sea up: '+
+    seen.map(q=>q[0]+' '+gvTp([q[1],q[2]],0)).join('; ')+'. To look along it from the water: '+gvTp(eye,-2)+'. strand() again clears it';};
 // ---------- the scale figure (the person, 8 Dec 2026: "a human at scale … if you hit H, it would spawn a human shape next to you … just for me for fun") ----------
 // A 1.75 m person, standing, arms down, facing the camera: beside the player (on the ground when the body is near it, else at the body's height, as a diver
 // would be), or beside the body in the lab and the creator. H again takes it away. Low-poly as everything is: 0.2 m per box, a six-sided head.
