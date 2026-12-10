@@ -491,6 +491,60 @@ Over the world (a 300 m lattice): 189 pale emergents in 13,653 wooded points (1.
 838. At the bench's wet forest: 6,114 pagodas, 5,274 coated (none thick: it is under the cloud band), 522 root-climbers and 812 rosette climbers (its
 rain index ~0.85, the rosette climber's side of the line), 3,189 trunked fans; 114 pale emergents of 2,275 trees round the player.
 
+## The strand — the drift line (Claude's design, 10 Dec 2026; build order 4)
+
+**What was there to v11.305** (the real shores near the stage and the tidewood's coast, scratchpad shots): green to the water — the turf's paint above
+4 m and the intertidal band's olive film below it meet at the tide pools; the windward strand is rock (`sub` 0.6–0.9) on steep coasts, a flat strand
+rare; the tussock (`minH` 1.2) and the scrub (`minH` 2) stand below spring high water (+4.5 m, world.js `TIDE_A1`), where the sea covers them twice a
+day. The tidewood is the jointed line's tree out of the sea's greens, a descent LANDLIFE struck (Holdovers below). Nothing on the shore says salt.
+
+**The physics, from the sea up** (Earth's zonation on high tropical islands, with Tethys's 6–9 m tide):
+
+1. **The tide band** (−4.5 to +4.5 m): flooded twice a day. No land plant but one rooted for it — the tidewood re-read, a drift seed that roots in
+   the tide (Earth's mangroves, convergent in several families): on the sheltered shores, where mud and sand stay; the exposed rock bare and banded
+   (the band's film, as now).
+2. **The drift line** (spring high water, +4.5 to ~+6 m): where the sea leaves what floats — the sea's stranded weed, cones and logs, and the drift
+   seeds. The line's plants start here, and the wrack itself is a strip of the shore (its colour; a scatter of pieces).
+3. **The spray belt** (from the drift line to the spray's reach: `WOOD.spray`, 4 m, and 10 + 28 on the windward face): salt on every leaf, the wind
+   off the sea. Only salt-proof leaves (thick, waxy, succulent: water held against the salt): **the creeper** (runners over sand and rock, rooting at
+   their nodes, paired fleshy leaves; Earth's beach morning glory and sea purslane), **the succulent mat** on the rock, **the spray shrub** (a dome
+   the salt wind shears into a ramp rising inland; Earth's naupaka, beach heliotrope), and behind them **the coastal tree** (a broad crown leaning to
+   the sea's light, big corky seeds that float for months; Earth's beach mahogany, fish-poison tree, screw pine on its stilts).
+4. **Then the turf and the forest**, as now, from where the spray lets go (the split ribbon already takes the belt's back, v11.299).
+
+Every form is the drift line's (LANDLIFE: seeds that float and survive salt, certain): seed plants with cones (no flowers), seeds big, corky and
+buoyant. **The ground's fixes are physics, so they go in directly**: no turf and no ground cover below spring high water; the tussock's and the
+scrub's foot above it; the spray belt's ground the strand's, not the turf's. **The forms are the person's to pick**, by decided 8's order: a trial,
+`strand()` (grove.js, as `strata()`), planting the candidates in their bands on the real shore nearest the player — the creeper, the succulent mat,
+the spray shrub, two coastal trees (a leaning broad crown; a stilt-rooted tree of strap rosettes), the tidewood re-read (arching stilt roots,
+leathery leaves, seedlings hanging from its cones: they germinate on the tree, Earth's mangroves' way), and the wrack.
+
+**Built (v11.305).** The ground's fixes, as physics, directly:
+- **The sand is what the shore is made of** (chunks.js `SHORE_SAND`): to v11.304 olivine green on every strand — PLANET's *"olivine — green sand on
+  the strand"*, Earth's exception (Papakōlea's, a cinder cone's olivine), and with the band's olive film over it the strand read as turf to the water.
+  A young coast's sand is its own basalt, black (lava shattered in the surf: Kaimu, Punalu'u); an old one's the fringing reef's, carbonate and pale
+  (Earth's older high islands' beaches). By the surface's age: black under 10^4.6 years, the reef's over 10^5.6, a noise moving the line a few hundred
+  metres. Every strand near the stage is young (10–4,000 years), so they are black now; the old islands' are pale.
+- **The ground cover's foot over spring high water** (flora.js `STRAND_FOOT`, 5.5 m): the tussock (from 1.2 m), the scrub (from 2) and the cushion
+  (from 4) to over +4.5 and the swash a storm runs past it. The turf's paint already began over the spray's foot (`WOOD.spray`, 4 m).
+
+**The trial, `strand()`** (grove.js; the console, within 400 m of a shore): the nearest point at spring high water with the sea below it, the gentlest
+on that ring; then, along 90 m of the shore, each candidate in its band by height over the sea, built in a frame whose +x is inland:
+
+| candidate | band | what it is (Earth's like) | builder |
+|---|---|---|---|
+| the tidewood re-read | −0.8 to +2.2 m (the tide band) | a trunk on arching stilt roots, more dropped from its low limbs; leathery leaves in pairs; seedlings hanging from its cones, grown on the tree (mangroves) | `gvTidewoodB` |
+| the wrack | +5.0 ± 0.25 m (spring high water) | stranded weed in clumps, strands and patches; drift cones and seeds; bleached logs with their root plates | `gvWrack` |
+| the creeper | +5 to +6.5 m | runners from one crown, rooting at their nodes; a pair of fleshy leaves at each; small cones (beach morning glory, sea purslane) | `gvCreeperB` |
+| the succulent mat | +5.3 to +7.5 m, on rock too | a low cushion of fleshy beads, red at the rim where the salt and sun stress it (ice plants) | `gvSucMatB` |
+| the spray shrub | +6.5 to +9.5 m | rosettes of thick grey-green leaves on a dome the salt wind shears into a ramp rising inland, its sea side burnt back (naupaka, beach heliotrope) | `gvSprayB` |
+| the leaning crown | +9.5 to +13.5 m | a trunk leaning out over the strand to the sea's light; a broad crown of big leathery leaves, an old one red before it falls; big corky cones, fallen round its foot (beach mahogany, tropical almond) | `gvCoastB` |
+| the tree on stilts | +8.5 to +12.5 m | a slender stem on prop roots, forked by twos; spiral tufts of long straps, the dead hung beneath; a big round seed cone (screw pine) | `gvStiltB` |
+
+Seen (scratchpad shots, 10 Dec 2026): the stage's windward strand (`tp(4952,-552)`, rock, `expo` 0.93: the spray's haze greys it) and the
+tidewood's coast (`tp(-12356,9843)`, black young lava to the water). The trial plants where it is told, so the tidewood stands on an exposed
+rock shore it would not hold in the world (sheltered shores only: the tide band's mud). The person's to pick (Open 11).
+
 ## Holdovers this finds
 
 - **TAXA stages 5–6** (the land line invented on the island): replaced by this doc. TAXA's descent of the sea is untouched.
@@ -513,6 +567,7 @@ rain index ~0.85, the rosette climber's side of the line), 3,189 trunked fans; 1
 3. **The wet forest's strata**: trunked fronds, rosette trees, climbers, coats, the fixers' emergents in the gulches (v11.301 its trial, `strata()`:
    [the candidates](#the-wet-forests-strata--the-trial-v11301), the person's choice in Open 10). The forms waited on the land's lineage (decided 12); chosen 10 Dec 2026 (decided 14); [in the world](#the-strata-in-the-world-v11304) v11.304 (the rosette tree held for the cliffs).
 4. **The strand**: the drift line; the tidewood re-read. (Moved ahead of the dry lee, decided 15: the shore is where the player first comes out.)
+   [The design](#the-strand--the-drift-line-claudes-design-10-dec-2026-build-order-4): the ground's fixes, then a trial, `strand()`.
 5. **The dry lee**: its forest and its cover.
 6. **The cloud forest and above the inversion.**
 7. **Cliffs, valleys, bogs.**
@@ -541,3 +596,6 @@ Every step's cost is measured: land species are pools within `FLORA_FAR` as the 
    band shows from 50 m up). The person, 9 Dec 2026, of v11.300's shots: *"I enjoy the tree line … looks great from the images"*; to be tried in the game.
 10. ~~The wet forest's strata~~ — decided 10 Dec 2026 (14 above): the emergent's two crowns, both climbers by their physics, the trunked fan one
     stem, the rosette tree held for the cliffs, the coat thick, the nests. Next: the chosen go into the world by their physics, measured, as v11.298 did the trees.
+11. **The strand's forms** (v11.305, [the trial](#the-strand--the-drift-line-claudes-design-10-dec-2026-build-order-4), `strand()`): which of the
+    tidewood re-read, the creeper, the succulent mat, the spray shrub, the leaning crown and the tree on stilts go into the world, and whether the wrack
+    is worth its pieces. Then they go in by their physics, measured, as the strata did.

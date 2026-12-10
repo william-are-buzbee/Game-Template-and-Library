@@ -15501,3 +15501,62 @@ two thin strands, visible only close.
 3. The trunked fans under the roof: how many (`FANT.per`), their darkness against the pagodas' trunks.
 4. The climbers: the root-climber is thin (two jointed strands) and reads only close; the rosette climber reads from 10 m.
 5. The thick coat in the cloud band (`tp(-4700,-1550)`).
+
+## v11.305 — the strand: black sand, the ground cover off the tide, and the drift line's trial (10 Dec 2026)
+
+The person, 10 Dec 2026, of v11.303's picks: *"Love those plants. I really enjoy them, so go right ahead. And keep going with the strand movement
+after."* LAND.md's build order 4, its design in the commit before this one (LAND.md "The strand — the drift line"): the strand read as turf to the
+water, and nothing on it said salt. Two fixes to the ground, as physics, and a trial of the forms for the person to pick from.
+
+- **The sand is what the shore is made of** (chunks.js `SHORE_SAND`, `terrainColor`'s shore): to v11.304 olivine green on every strand — PLANET's
+  *"olivine — green sand on the strand"*, Earth's exception (Papakōlea's, a cinder cone's olivine) with no given behind it, a holdover by TETHYS's
+  rule; under the intertidal band's olive film the strand read green to the water. A young coast's sand is its own basalt, black (lava shattered in
+  the surf: Kaimu, Punalu'u); an old one's the fringing reef's, carbonate and pale. By the surface's age (`FI.age`): black under 10^4.6 years
+  (`SHORE_SAND.age`), the reef's over 10^5.6, a noise of `ageN` 0.8 moving the line; wet sand darker (`wet` 0.62–0.68 of it), the dry strand lighter
+  (`dry` 1.06–1.12). Every strand near the stage is young (10–4,000 years), so black. PLANET.md lines 39 and 74, DESIGN.md's shore, ARCHIPELAGO.md say so.
+- **The ground cover's foot over spring high water** (flora.js `STRAND_FOOT`, 5.5 m): the tussock stood from 1.2 m, the scrub from 2 and the cushion
+  from 4 — under spring high water (+4.5 m, world.js `TIDE_A1`), where the sea covers them twice a day. Now all three from 5.5, over the tide and the
+  swash a storm runs past it. The turf's paint already began over the spray's foot (`WOOD.spray`).
+- **The trial, `strand()`** (grove.js, the console; again clears it): on the shore nearest the player (within 400 m), the gentlest point at spring
+  high water with the sea below it; then along 90 m of that shore each candidate in its band by height over the sea, built in a frame whose +x is
+  inland, with a `tp()` to each and one to look along the line-up:
+  the **tidewood re-read** (`gvTidewoodB`, −0.8 to +2.2 m: a trunk on 8–11 arching stilt roots, more dropped from its low limbs, leathery leaves in
+  pairs, seedlings hanging from its cones — grown on the tree, Earth's mangroves' way; LANDLIFE struck its old descent), the **wrack** (`gvWrack`,
+  spring high water + 0.5 m: stranded weed in patches, clumps and strands, drift cones and seeds, a bleached log every ~11 m), the **creeper**
+  (`gvCreeperB`, +5 to +6.5: runners rooting at their nodes, paired fleshy leaves), the **succulent mat** (`gvSucMatB`, +5.3 to +7.5, on rock too: a
+  cushion of fleshy beads, red at the rim), the **spray shrub** (`gvSprayB`, +6.5 to +9.5: rosettes of thick grey-green leaves on a dome the salt wind
+  shears into a ramp rising inland, burnt on its sea side), the **leaning crown** (`gvCoastB`, +9.5 to +13.5: a trunk leaning 0.55–0.8 seaward, a
+  broad crown of big leathery leaves, an old one red, corky cones fallen round its foot) and the **tree on stilts** (`gvStiltB`, +8.5 to +12.5: a
+  slender stem on prop roots, forked by twos, spiral tufts of straps with the dead hung beneath, a big round seed cone). One of each in a line-up,
+  more of the low ones round it (4 tidewoods, 9 creepers, 11 mats, 9 shrubs, 2 of each tree). A trial's weight, not the game's: ~680k triangles.
+- **Tests**: test/grove.js §5: each builder in its triangle band; the creeper and the mat lie on a 0.3 slope; the spray shrub rises inland; the leaning
+  crown's centre is out over the sea; the stilt tree and the tidewood stand on their roots; the wrack lies on the slope, along the shore.
+- **Recorded** (the person, 10 Dec 2026, after playing v11.304): no player species — you play a species of the world, grown (the arrow for the ringmouths,
+  the needle for the slowbloods), or one you make; no juvenile start (PLANET.md, the roster's head; DIRECTION.md decided 6 struck); and the run of fixes before the strand's picks (HANDOFF.md: the shadows, a performance pass, the player's size,
+  distant trees and rocks, the first walker and flyer).
+
+**Cost** (`node test/perf.js --ref ef64c5ab`, the design commit → v11.305; the table below). Nothing worse by more than 10%. The cells' builds the same within the noise (the forest 56.5 → 56.2 ms); every body the same to the bit, built and posed; at the coast, the shore and the canopy a frame's instances and triangles ×1.00 (the coast 70 instances and 4,200 triangles fewer: the tussock and the scrub off the tide), every other count the same — test/gpu.json updated. The pictures: at the shore 871k pixels moved by up to 100 of 255 (the black sand), at the canopy 121k (its strand), at the forest 1.5k by up to 6. `strand()` itself is a dev tool, nothing in play: ~680k triangles round the player while it stands. Flagged and not believed: the CPU's side of drawing under SwiftShader at the forest ×0.62 and the canopy ×0.83 (nothing it draws there changed), the GPU proxy at the forest ×1.06.
+
+| measure | before | after | ratio |
+|---|---|---|---|
+| every kind's build, ms (first / again) | 100.2 / 7.1 | 99.1 / 7.1 | ×0.99 / ×1.01 |
+| a cell at forest / atoll / platform / sea / wood, ms | 56.5 / 37.2 / 27.4 / 11.5 / 14.7 | 56.2 / 37.3 / 27.8 / 11.4 / 14.8 | ×0.99–1.02 |
+| creatures' work a frame at the forest (Chromium), ms | 1.561 | 1.561 | ×1.00 |
+| the GPU's time at forest / shore / canopy (software WebGL, a proxy), ms | 2,622 / 1,891 / 1,451 | 2,773 / 1,955 / 1,435 | ×1.06 / ×1.03 / ×0.99 |
+| coast: instances / triangles | 29,076 / 2,364,115 | 29,006 / 2,359,915 | ×1.00 / ×1.00 |
+| shore: instances / triangles | 25,350 / 2,003,375 | 25,297 / 2,000,195 | ×1.00 / ×1.00 |
+| canopy: instances / triangles | 25,869 / 1,653,813 | 25,834 / 1,651,713 | ×1.00 / ×1.00 |
+
+**Seen** (scratchpad shots, not committed: the real build in headless Chromium). The stage's windward strand (`tp(4952,-552)`: rock, `expo` 0.93, the
+spray's haze greying it) and the tidewood's coast (`tp(-12356,9843)`, young lava to the water): the strand black from the water to the turf at
+5.5 m, the tussock and scrub over it. The line-up from the water and from 22 m up: the tidewood on its arching roots with seedlings hanging, the
+wrack's dark patches and logs along the swash line, the creeper's runners, the mat's beads red at the rim, the shrubs' sheared domes, the leaning
+crown seen from the side, the tree on stilts like a screw pine. First builds fixed on looking: the shrub's dark heart read as green boulders (gone),
+the mat's mound plates floated on slopes (gone), the wrack's one strip folded zigzag (patches now), the crowns were sparse (densified), and the
+cameras sank at high tide (the eye over the tide).
+
+**Unseen, ask in this order.**
+1. Which of the strand's forms go into the world (LAND.md Open 11): the tidewood re-read, the creeper, the succulent mat, the spray shrub, the
+   leaning crown, the tree on stilts; and whether the wrack is worth its pieces.
+2. The black sand at the stage, in the game's own light (`tp(4952,-552)`); old coasts' pale sand is far from the stage.
+3. The ground cover from 5.5 m: the shore bare to it, then the tussock.

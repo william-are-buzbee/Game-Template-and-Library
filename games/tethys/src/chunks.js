@@ -46,18 +46,19 @@ function finishGrid(ch){
   ch.sphere=new THREE.Sphere(new THREE.Vector3(ch.cx,(ch.minH+top)/2,ch.cz),Math.hypot(CELL*0.71,(top-ch.minH)/2+12));
 }
 // Solids (colliders) live in physics.js: addSolid/addCapsule/addPad/addLumps register into the cell's hash, solidPush queries it.
-// The floor's colour at a vertex, from the conditions: mud, sand, rubble and rock by the substrate (olivine-green sand — the
-// rock is basalt), fresh basalt darker with rust where a mat has it, lime-pink patches on rock in clear bright water (the
+// The floor's colour at a vertex, from the conditions: mud, sand, rubble and rock by the substrate (the rock basalt; the strand's
+// sand by the shore's age, SHORE_SAND, v11.305), fresh basalt darker with rust where a mat has it, lime-pink patches on rock in clear bright water (the
 // polyps' crusts), sulfur and white around a vent, the shore by height and bare rock on steep ground. Shared by the cell
 // terrain and the far terrain (far.js), which pass it the same conditions, so the colour matches where they meet (the slope they
 // hand it is measured differently — see ch.slope — so a face's rock tint can differ by a shade across the seam). Writes rgb into tc at n.
 const ROCK_COL=[0.30,0.31,0.33];
 const SUB_COL=[[0.20,0.23,0.26],[0.70,0.66,0.48],[0.36,0.39,0.41],[0.30,0.31,0.33]]; // mud, sand, rubble, rock
+const SHORE_SAND={black:[0.25,0.24,0.23],reef:[0.80,0.75,0.60],age:[4.6,5.6],ageN:0.8,wet:[0.62,0.68],dry:[1.12,1.06]}; // v11.305 (terrainColor's shore): basalt sand (Kaimu's, albedo ~0.1 as the eye takes it under this light) and the reef's carbonate (paler than the floor's SUB_COL sand, washed and dried); the surface's age (log₁₀ years) over which the reef's takes over, and the noise's say in it (the boundary wanders a few hundred metres); wet and dry against them
 const FLOOR_COL={apron:[0.30,0.28,0.24],ooze:[0.56,0.55,0.50],pave:[0.11,0.10,0.09],crust:[0.12,0.10,0.09]}; // v11.97 (DEEP §2): the islands' volcanic apron, dark grey-brown with olivine; the open floor's foraminiferal ooze, pale grey-cream (above the carbonate compensation depth, as all of this floor is); iron-manganese pavement and nodules where the current keeps the floor bare; the crust on old rock
 // The seagrass beds on the floor (v11.156; the person, 16 Nov 2026: the grass popping in under water while the plateau it stands on is seen from far
 // off). A runner's meadow (strap, tress: FLORA `meadow`) is drawn as plants only to FLORA_FAR, and at 0.03 plants a square metre they cover a few
 // percent of the sand, so a bed was bare sand until its shoots came in. The floor under a bed is its own: the rhizome mat and the shoots too small to
-// draw, the detritus they hold — dark olive against the olivine sand. meadowCover is where the plants can be (the species' envelope, its meadow's
+// draw, the detritus they hold — dark olive against the pale sand. meadowCover is where the plants can be (the species' envelope, its meadow's
 // mask and its clumping: placeFloraType's terms through meadowM and fieldK, so the paint and the plants agree), and terrainColor lays MEADOW_C ×
 // the green line's pigment over the sand by it × MEADOW_K — on the cells' terrain and the far terrain alike, so a bed reads to the fog's end and
 // its shoots grow out of it at FLORA_FAR. No tier term: the bed is the bed; the low tier's fewer plants stand on the same floor.
@@ -86,14 +87,17 @@ function terrainColor(x,z,h,f,sl,tc,n,wo){ // wo (v11.180): the wood's shell for
     const yg=f[FI.young];if(yg>0.3){const q=smooth(0.3,0.8,yg);r=lerp(r,0.26*k,q*0.5);g=lerp(g,0.24*k,q*0.5);bl=lerp(bl,0.22*k,q*0.5);if(m>0.62){const rq=(m-0.62)*3*q;r=lerp(r,0.55,rq);g=lerp(g,0.28,rq);bl=lerp(bl,0.1,rq);}} // young basalt, rust where the mat is
     const ht=f[FI.heat];if(ht>0.2){const v=fbm(x*0.03+50,z*0.03+50,3);if(v>0.55){const q=Math.min(1,(v-0.55)*5)*smooth(0.2,0.7,ht);r=lerp(r,0.62,q);g=lerp(g,0.5,q);bl=lerp(bl,0.16,q);}} // sulfur round the fissure
     const mc=meadowCover(x,z,h,sl,f);if(mc>0){const pg=pigment(h,'green'),q=mc*MEADOW_K;r=lerp(r,pg[0]*MEADOW_C*k,q);g=lerp(g,pg[1]*MEADOW_C*k,q);bl=lerp(bl,pg[2]*MEADOW_C*k,q);} // the seagrass beds (v11.156, meadowCover below)
-    // the shore (v11, PLANET Geology): the sand is olivine — basalt sheds green sand (Papakolea's is the proof) — from a little below
-    // the waterline, dark and wet at it; above the tide the dry strand, then bare basalt: dark grey, and where it has weathered
-    // the iron in it has rusted (a lit red-brown that comes and goes with the noise). The rock's olive film and spray
-    // bleach come from the band (scene.js), not from here
-    if(h>-4){const sand=[0.58,0.62,0.40],wet=[0.40,0.44,0.30],dry=[0.50,0.50,0.34],land=[0.27,0.26,0.25],rust=[0.44,0.28,0.18];
-      const ks=smooth(-4,-1.5,h);r=lerp(r,sand[0]*k,ks);g=lerp(g,sand[1]*k,ks);bl=lerp(bl,sand[2]*k,ks);
-      const kw=smooth(-1.6,-0.6,h)*smooth(1.2,0.3,h);r=lerp(r,wet[0]*k,kw);g=lerp(g,wet[1]*k,kw);bl=lerp(bl,wet[2]*k,kw);
-      const kd=smooth(1.5,4,h);r=lerp(r,dry[0]*k,kd);g=lerp(g,dry[1]*k,kd);bl=lerp(bl,dry[2]*k,kd);
+    // the shore (v11, PLANET Geology): the strand's sand from a little below the waterline, dark and wet at it; above the tide the dry strand, then bare
+    // basalt: dark grey, and where it has weathered the iron in it has rusted (a lit red-brown that comes and goes with the noise). The rock's olive
+    // film and spray bleach come from the band (scene.js), not from here. v11.305 (LAND.md "The strand"): the sand by what the shore is made of — to
+    // v11.304 olivine green everywhere, Earth's exception (Papakolea's, a cinder cone's olivine), and with the band's olive film over it the strand read
+    // as turf to the water. A young coast's sand is its own basalt, black (lava shattered in the surf, Kaimu's and Punalu'u's); an old one's the
+    // reef's (the fringing reef the centuries grow sheds carbonate sand: Earth's older high islands' beaches are pale). By the surface's age (FI.age,
+    // log₁₀ years): SHORE_SAND.age, black under its first, the reef's over its second
+    if(h>-4){const S=SHORE_SAND,q=smooth(S.age[0],S.age[1],f[FI.age]+S.ageN*(m-0.5)),land=[0.27,0.26,0.25],rust=[0.44,0.28,0.18];
+      const ks=smooth(-4,-1.5,h);r=lerp(r,lerp(S.black[0],S.reef[0],q)*k,ks);g=lerp(g,lerp(S.black[1],S.reef[1],q)*k,ks);bl=lerp(bl,lerp(S.black[2],S.reef[2],q)*k,ks);
+      const kw=smooth(-1.6,-0.6,h)*smooth(1.2,0.3,h),wk=lerp(S.wet[0],S.wet[1],q);r=lerp(r,r*wk,kw);g=lerp(g,g*wk,kw);bl=lerp(bl,bl*wk,kw); // wet: darker by the water it holds
+      const kd=smooth(1.5,4,h),dk=lerp(S.dry[0],S.dry[1],q);r=lerp(r,r*dk,kd);g=lerp(g,g*dk,kd);bl=lerp(bl,bl*dk,kd); // dry: paler
       // v11.294 (LAND.md "The ground's age"; world.js AGE_C): the rock by what has grown on it — fresh lava black to the shore and no soil on young ground, the crusts' brown, grey or olive by the rain,
       // the weathered basalt and its rust as before, red clay where the soil is old and leached — the development woodAt reads (the age alone below
       // the spray's reach, where it reads none). The wood's call comes first for it; it writes only the shell (wo) and _wd

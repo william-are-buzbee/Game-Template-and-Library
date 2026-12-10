@@ -469,8 +469,11 @@ Shoreline slopes: median 0.12, p90 0.44 — flat enough to flop across.
 
 Ground above 0.5 is **the strand** (the old biome 13; no id since v10). Colours are done in `terrainColor` (chunks.js) by height:
 sand from −4, a dark wet band across the wave zone (−1.6 to 1.2), the dry strand above 1.5, bare rock above 6; the slope→rock
-lerp still applies on top. **v11 (PLANET, Geology):** the sand is olivine — green-olive `[0.58,0.62,0.40]`, wet `[0.40,0.44,0.30]`
-(basalt sheds green sand; Papakōlea) — and the rock above the spray zone is dark basalt `[0.27,0.26,0.25]` weathered to rust
+lerp still applies on top. **v11.305 (LAND.md "The strand"):** the sand is what the shore is made of, by the surface's age (`SHORE_SAND`:
+`FI.age` over 4.6–5.6, log₁₀ years, a noise of ±0.4 moving the line): a young coast's own basalt, black `[0.25,0.24,0.23]`, an old one's
+the fringing reef's carbonate `[0.80,0.75,0.60]`; wet ×0.62–0.68, dry ×1.12–1.06 of it. To v11.304 olivine green everywhere `[0.58,0.62,0.40]`
+(v11, PLANET: "basalt sheds green sand", which is Papakōlea's exception, not the rule), and under the band's olive film the strand read as
+turf to the water. The rock above the spray zone is dark basalt `[0.27,0.26,0.25]` weathered to rust
 `[0.44,0.28,0.18]` in patches (iron in a 28% atmosphere; a 20 m noise, 70% at most). The tide's film and bleach on rock are the
 band (scene.js), not this. Unseen; the old warm-grey land is `[0.44,0.42,0.36]` with no rust term.
 

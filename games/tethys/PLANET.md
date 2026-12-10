@@ -36,7 +36,8 @@ been answered is in [Open](#open), and is not to be decided by Claude.
   giant hingeshells; the big hingeshells stand on buoyancy, closed circulation and the moult, which work at 21%. world.js's and DESIGN's
   reasons that still lean on 28% (the lee's fires, the rust) are stale until the pass that touches them.* Surface water is oxygen-rich.
 - **The mountain.** An oceanic volcano that rose from the deep floor and built the island: basalt, so iron and
-  magnesium everywhere (olivine — green sand on the strand); still hot at the vents and the chimney. No continent, so
+  magnesium everywhere (the strand's sand its basalt, black, and the reef's pale on old coasts: v11.305, LAND.md "The strand"; to
+  v11.304 "olivine — green sand on the strand", Earth's exception, Papakōlea's, a holdover by TETHYS's rule); still hot at the vents and the chimney. No continent, so
   no river nutrients: productivity comes from the seamount effect, upwelling round the flanks. Island rules apply — a
   few founding lineages reached it and radiated into every niche (the Galápagos rule), so there are endemics, giants
   and dwarfs, and the family tree is lopsided and the species count modest. The above-water part of the world is due
@@ -71,7 +72,7 @@ to v11.279 and gone since v11.280: its ground the region model's, its one-offs �
 tidal cylinder — gone until generators put them wherever their causes hold. Read it as what those generators must make.)*
 
 - **The shield.** Gentle flanks: the shelf is the upper flank at 4–6°, −20 to −60 out to r 700; the slope ring to −250 at
-  r 1200; the apron of the volcano's own debris to −290 at 1600. Basalt everywhere: olivine-green sand.
+  r 1200; the apron of the volcano's own debris to −290 at 1600. Basalt everywhere (its sand: v11.305, the line above).
 - **The floor's depth — the rule (the person, 13 Nov 2026; analysis_archipelago §10.3):** believability decides it; liking the −1,100 m floor is no
   reason to keep it, and Earth is our evidence only while the planet is Earth-like where it matters. Checked then: the floor is a plume-built ridge
   (crest −0.9 to −1.6 km, the plate −3.5 to −3.8 km 120 km off) — inside Earth's plume plateaus (Kerguelen 1–2 km) — but the model gives it no
@@ -342,6 +343,8 @@ The jelly is an outsider (a cnidarian analogue); "all clades represented" does n
 *Since v11.26 the numbers are not guesses: `SPAWN.n` is a capacity, the world's count is the ledger's equilibrium (`test/census.js`), and a
 predator's number is what its prey feeds — DESIGN, The ecology. Where a species here was placed above nothing it could eat, its prey list or
 band was moved to the food (CHANGELOG v11.26).*
+
+**No player species** (the person, 10 Dec 2026; to be built): *"I want no special 'player' clades anymore. You play what exists in-game and that's it, that or something you make/mutate yourself."* The soft-arm and the arrow look the same (*"literally identical … except one has a buggy face"*), so they are one species, the arrow; no 3 m soft-arm unless the world has one, and no player-only finback or coilshell. What you play is a species of the world as it is: **the ringmouths' default is the arrow** (about 2 m long grown, its `size` 1.0 a half-length: *"2 M is fine, let's just say the arrow is what is the default player for the ringmouths"*), **the slowbloods' the needle** (*"or something like that"*), and *"no changes to any animals in-game, just change what you play"*. **You start grown**: the juvenile start is struck (*"ignore the juvenile growing stage thing … let's just get rid of that. We might make you begin as a child but for now, we have bigger things to deal with"*; DIRECTION.md decided 6). Until built, the roster's `soft`, `fin` and `coil` (`player:true`, `role:'player'`) are what this strikes.
 
 Species by niche, each with the family it belongs to, so the split is known. `size` is the half-length in metres as
 `creatures_defs.js` uses it. Existing species keep their builders and get the clade's eyes and tints when their turn

@@ -4,6 +4,15 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.305 (10 Dec 2026): the strand — black sand, the ground cover off the tide, and the drift line's trial, `strand()`** (LAND.md "The
+strand", Open 11; chunks.js `SHORE_SAND`; flora.js `STRAND_FOOT`; grove.js `strand()`, `gvTidewoodB`, `gvWrack`, `gvCreeperB`, `gvSucMatB`,
+`gvSprayB`, `gvCoastB`, `gvStiltB`). The strand read as turf to the water: its sand was olivine green everywhere (PLANET's, Earth's exception) under
+the band's olive film. Now the sand is what the shore is made of, by the surface's age: a young coast's basalt black, an old one's reef pale — every
+strand near the stage is young, so black. The tussock, the scrub and the cushion stand from 5.5 m, over spring high water (from 1.2, 2 and 4).
+`strand()` in the console plants on the shore nearest the player each candidate in its band by height over the sea: the tidewood re-read on
+stilt roots with seedlings hanging, the wrack, the creeper, the succulent mat, the wind-sheared spray shrub, the leaning crown, the tree on stilts.
+**Ask**: which forms go into the world (Open 11); the black sand at the stage. **Next** (the person, 10 Dec 2026, of v11.304 in play: *"outstanding"*; *"some of the distant trees need work and possibly the moss on the trees in some places"*): before the strand's picks, a run of fixes so the game plays better, in a chat of its own — (1) the shadows' flicker, an old one; (2) a performance pass (F9 reports from the worst places first); (3) the player a species of the world, grown, with no player clades: the arrow for the ringmouths, the needle for the slowbloods, no juvenile start (PLANET.md, the roster's head; DIRECTION.md decided 6 struck; the same day); (4) distant trees seen far off, and (5) distant rocks, without the pop on land, at little cost (one project with 2: the far tree forms one merged draw, the rocks faded in); (6) the first walker and flyer (LANDLIFE: the crosser, a tern-sized flying ringmouth nesting on the strand; the scuttle ashore), a design doc first. Order proposed: 1, 3, then 2 with 4 and 5, then 6.
+
 **v11.304 (10 Dec 2026): the strata in the world — the trunked fan, the riders, the pale emergent** (LAND.md "The strata in the world (v11.304)",
 decided 14, 15; flora.js `fanTreeB`, `coatB`, `climbJB`, `climbRB`, `fixerB`, `RIDE`, `FIX_K`, `pagodaHost`; chunks.js `woodRiders`; world.js
 `WOOD_FORM.fix`; far.js `WOOD_FAR[3]`; test/strata.js). Decided 14's picks at game weight (180–2,500 triangles a plant), each by its physics: the trunked
@@ -50,16 +59,6 @@ called. **Ask, in this order** (Open 10): the emergent's crown, parasol or billo
 plant's life; the coat's thickness and colour; the nests. Then they go into the world by their physics. **The person, after playing it (9 Dec,
 LAND decided 12): "very adaptive", but a defined lineage first** — how the land's plants breed and travel, beside the animals that carry them, with a
 long view; no new land form until it is written and discussed. That document is the next work, not more forms.
-
-**v11.300 (9 Dec 2026): the wood's rendering pass — the near plants culled at their own reach, the far trees' tiers as lenses** (LAND.md Open 9;
-chunks.js `POOL_TILE` `kf`, `fine`, a pool's `tk`, `ch.tvf`; scene.js `MOSS_CUT`, `MATGM`; far.js `farLens`, `WOOD_LENS`; test/pool.js). Report #286's
-densest wood (`tp(46393,-14051)`, 10 m over a cloud forest) measured by what is drawn: 7.35M triangles, much of it plants sent past their cut — a pool
-culled in whole 72 m tiles. A pool cut within 250 m (the ground cover, the herbs, the seagrass, the near trees) now culls in 36 m tiles, and the cushion
-is drawn to 50 m. Each far tree's tiers are shallow double cones, so a far stand from a low eye is its canopy's mass, not trunks with the sky between
-edge-on discs (the person's "flat parts that you can see through"). The swap stays at 220 m (160 m tried: 10–15% fewer triangles, the copies' band
-visibly nearer from 50 m up — the person's call). Cost: the worst frame's triangles ×0.79 (7.35M → 5.78M), the wet forest's ×0.95 (3.14M → 2.99M), the
-bench places within 1% (the wood ×0.97); the culling 0.05 → 0.09 ms a frame there; the far copies 2–2.4× their triangles. **Ask:** a far stand from
-50 m (`tp(-500,0,50)`); 220 m or 160 m; the cloud forest's floor (`tp(-8776,-18815,2)`); F9 after a minute at `tp(46393,-14051,10)` against #286's 11.7 ms.
 
 ## Open
 
