@@ -226,7 +226,7 @@ body.creator #title{opacity:0!important}
 <div id="fade" class="layer"></div>
 <canvas id="spark" class="layer"></canvas>
 <div id="stats"></div>
-<script>window.TETHYS_BUILD={v:"v11.308",wh:"a435ef751f9e3939"};</script>
+<script>window.TETHYS_BUILD={v:"v11.309",wh:"9086618c63a95573"};</script>
 <script>
 // loader.js — the page's loader, in tethys.html only, outside the game's bundle and before it: three.js and the world cache fetched side by side, then the
 // game. Since v11.215 (three.js-ready) three.js is loaded as a module — every release after r160 is only that — with import(); its exports are copied onto
@@ -9190,7 +9190,13 @@ function finForces(fins, F, V, Lb) {
   out.pitchM = V > 0 ? (out.pitch - out.munk) / V : 0;
   return out;
 }
-function derive(spec0) {
+// v11.309: derive builds the body to measure it, and the build draws (armRing's phases, a part's jitter): on the world's stream (util.js SIMR) that
+// made the world's random future hang on how many bodies were measured — each DEFS row at load, each founder, every lab edit and new line kind in
+// play (three presets struck took 32 draws off the load, and test/live.js's low tier lost its two hunts). It draws on a stream of its own now,
+// seeded the same every call, so a spec derives the same numbers whenever it is asked and the world's stream is the world's
+const DERIVE_SEED = 0xDE21;
+function derive(spec0) {const keep = SIMR; SIMR = mulberry(DERIVE_SEED); try {return deriveBody(spec0);} finally {SIMR = keep;}}
+function deriveBody(spec0) {
   const spec = fillSpec(spec0),
     s = spec.s || 1,
     gr = GRAMMAR[spec.clade] || GRAMMAR.ringmouths,
@@ -9647,23 +9653,6 @@ const FIN_PROF = [
     [0.02, -1.35]
   ];
 const SPECS = {
-  soft: {
-    id: 'soft',
-    clade: 'ringmouths',
-    size: 1.6,
-    s: 1.0,
-    coat: 'softP',
-    core: {kind: 'mantle', L: 2.5, R: 0.6, beat: [1.8, 0.45]},
-    parts: [
-      {kind: 'ridge'},
-      {kind: 'eyes', style: 'collar', n: 8},
-      {kind: 'eyes', style: 'cluster', n: 3},
-      {kind: 'mouth', style: 'beak'},
-      {kind: 'skirt'},
-      {kind: 'arms', style: 'jet', each: [{phi: -0.55, len: 1.35, w: 0.95, mirror: true}, {phi: -1.3, len: 0.5, w: 1.7, sp: 0.7, mirror: true}, {phi: -2.05, len: 0.5, w: 1.7, sp: 0.7, mirror: true}, {phi: -2.9, len: 0.5, w: 1.4, sp: -0.15, mirror: true}], n: 8, len: 2.1, w: 0.21, segs: 4}
-    ],
-    behaviour: {role: 'player'}
-  },
   arrow: {
     id: 'arrow',
     clade: 'ringmouths',
@@ -9680,26 +9669,6 @@ const SPECS = {
       {kind: 'arms', style: 'jet', each: [{phi: -0.55, len: 1.35, w: 0.95, mirror: true}, {phi: -1.3, len: 0.5, w: 1.7, sp: 0.7, mirror: true}, {phi: -2.05, len: 0.5, w: 1.7, sp: 0.7, mirror: true}, {phi: -2.9, len: 0.5, w: 1.4, sp: -0.15, mirror: true}], n: 8, len: 0.8, w: 0.08, segs: 3, ks: 80, damp: 10}
     ],
     behaviour: {role: 'hunter'}
-  },
-  coil: {
-    id: 'coil',
-    clade: 'ringmouths',
-    size: 1.5,
-    s: 1.0,
-    coat: 'coilP',
-    core: {kind: 'coilbody', R: 0.46, z: 0.15, beat: [2.2, 1]},
-    parts: [
-      {kind: 'shell', style: 'coil', n: 22, R0: 0.12, R1: 1.0, cy: 0.55, cz: -1.0, k: 0.36, carry: 'up'},
-      {kind: 'eyes', style: 'collar', n: 8},
-      {kind: 'eyes', style: 'cluster', n: 3},
-      {kind: 'mouth', style: 'beak'},
-      {kind: 'arms', style: 'withdraw', each: [{phi: -0.55, len: 1.35, w: 0.95, mirror: true}, {phi: -1.3, len: 0.5, w: 1.7, sp: 0.7, mirror: true}, {phi: -2.05, len: 0.5, w: 1.7, sp: 0.7, mirror: true}, {phi: -2.9, len: 0.5, w: 1.4, sp: -0.15, mirror: true}], n: 8, len: 0.95, w: 0.09, segs: 3, ks: 70, damp: 10, s0: 0.26, a0: 0.12}
-    ],
-    hit: [
-      {a: [0, 0.65, -1.1], b: [0, 1.1, -1.1], r: 0.8},
-      {a: [0, 0, -0.4], b: [0, 0, 0.9], r: 0.45}
-    ],
-    behaviour: {role: 'player'}
   },
   great: {
     id: 'great',
@@ -9826,29 +9795,6 @@ const SPECS = {
       {a: [0, 0, 3.4], b: [0, 0, 4.1], r: 0.56}
     ],
     behaviour: {role: 'ambush'}
-  },
-  fin: {
-    id: 'fin',
-    clade: 'slowbloods',
-    size: 1.8,
-    s: 1.05,
-    coat: 'finP',
-    core: {kind: 'lathe', prof: FIN_PROF, segs: 8, beat: [1.5, 0.9]},
-    parts: [
-      {kind: 'eyes', style: 'ring', z: 1.1, R: 0.37, pred: true},
-      {kind: 'chevrons', z0: 0.8, z1: -0.5, ds: 0.22, sz: 0.12},
-      {kind: 'mouth', style: 'hole', z: 1.38, r: 0.22, len: 0.5}, // v11.257: the petals as pieces below — v11.260 mirrored pairs, their ring turned until it is its own mirror (the mouth was tentacles: {z: 1.38, r: 0.22, len: 0.5, n: 6, w: 0.1, segs: 2, pulse: true})
-      {kind: 'limb', style: 'petal', x: -0.11, y: 0.190526, z: 1.38, yaw: 12.40738, pitch: -20.41285, twist: 0, len: 0.54626, segs: 2, w: 0.1, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: true, ring: 0, ringY: 0, fill: 0.970234, mirror: true, col: 'top', bloom: true},
-      {kind: 'limb', style: 'petal', x: -0.22, y: 0, z: 1.38, yaw: 23.74949, pitch: 0, twist: 0, len: 0.54626, segs: 2, w: 0.1, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: true, ring: 0, ringY: 0, fill: 0.970234, mirror: true, col: 'top', bloom: true},
-      {kind: 'limb', style: 'petal', x: -0.11, y: -0.190526, z: 1.38, yaw: 12.40746, pitch: 20.4128, twist: 0, len: 0.54626, segs: 2, w: 0.1, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: true, ring: 0, ringY: 0, fill: 0.970234, mirror: true, col: 'top', bloom: true},
-      {kind: 'fins', z: 0.35, R: 0.5, h: 0.55, len: 0.6, amp: 0.25, dorsal: 0.3},
-      {kind: 'tail', style: 'lathe', prof: FIN_TPROF, z: -0.55, lz: -1.25, lh: 0.85, ll: 0.5, amp: 0.45, sp0: 0.25, spk: 0.2, body: 0.05}
-    ],
-    hit: [
-      {a: [0, 0, -0.45], b: [0, 0, 1.6], r: 0.5},
-      {a: [0, 0, -1.8], b: [0, 0, -0.45], r: 0.24, own: 'tail'}
-    ],
-    behaviour: {role: 'player'}
   },
   ridge: {
     id: 'ridge',
@@ -12656,7 +12602,7 @@ const DEFS={
   needle:{build:()=>compile(SPECS.needle),size:0.9,pace:0.87,flee:true,hp:1,edible:true,food:16,role:'hunter',prey:['flicker','darter','sifter'],detect:12,reach:1.2,dmg:0,biteCD:1,home:24,cruise:6,cruiseF:0.5,cool:2},
   basker:{build:()=>compile(SPECS.basker),size:5,venom:{kind:'sting'},hp:120,role:'hunter',prey:['player','picker','grazer','needle','cinder'],detect:32,reach:4.6,dmg:22,biteCD:1.4,home:70,cruise:25,cruiseF:0.4,cool:5},
   stone:{build:()=>compile(SPECS.stone),size:3,hp:200,role:'trap',prey:['player','picker','rasp','grazer','plough'],cycle:5,detect:2.8,reach:3.0,dmg:22,strike:{tell:0.15,dur:0.35},cool:2.5,floor:true,clear:0.8},
-  crusher:{build:()=>compile(SPECS.crusher),size:4,hp:110,role:'hunter',prey:['rasp','scuttle','player','wedge'],preyClade:'coil',scav:40,detect:24,reach:4.2,dmg:28,biteCD:1.5,strike:{tell:0.3,dur:0.35,speed:9,range:1.7},home:50,cruise:14,cruiseF:0.4,cool:4},
+  crusher:{build:()=>compile(SPECS.crusher),size:4,hp:110,role:'hunter',prey:['rasp','scuttle','player','wedge'],preyClade:'coiled',scav:40,detect:24,reach:4.2,dmg:28,biteCD:1.5,strike:{tell:0.3,dur:0.35,speed:9,range:1.7},home:50,cruise:14,cruiseF:0.4,cool:4},
   trap:{build:()=>compile(SPECS.trap),size:2,hp:60,role:'trap',prey:['player','flicker','needle','darter','scuttle','sifter'],detect:4.5,reach:3.3,dmg:24,strike:{tell:0.35,dur:0.3},cool:3,floor:true,clear:0.45},
   plumb:{build:()=>compile(SPECS.plumb),size:11,hp:120,role:'ambush',upright:true,station:['wall','lee'],below:0.5,prey:['player','darter','needle','arrow','flicker','sifter','hose','eel','watcher','grazer'],radius:22,lunge:8,reach:6.5,dmg:26,clear:11}, // v11.223 (CLADES, The radiation): hangs shell-up at a wall in still water (station), strikes only down (below), rides the swarm's layer (creatures_ai.js updatePlumb); clear: its arms' tips under its origin
   quill:{build:()=>compile(SPECS.quill),size:1.8,hp:30,role:'ambush',upright:true,station:['canopy'],canopy:[2,9],below:0.5,prey:['darter','flicker','needle'],radius:7,lunge:5,reach:1.2,dmg:6,clear:1.9}, // v11.227: the plumb's small line in the weed (CLADES, The radiation): hangs among the stalks (canopy: its height over the floor, a band, each its own), drops on the small
@@ -12682,22 +12628,15 @@ const DEFS={
   wedge:{build:()=>compile(SPECS.wedge),stock:4,size:0.9,pace:0.58,flee:true,hp:1,edible:true,food:10,role:'graze',home:14,floor:true,legs:true,cruiseF:0.5,scav:20},
   plough:{build:()=>compile(SPECS.plough),stock:2,size:1.6,pace:0.6,flee:true,hp:60,role:'graze',home:40,floor:true,legs:true,cruiseF:0.6,clear:0.62},
   relict:{build:()=>compile(SPECS.relict),size:4,hp:120,role:'hunter',prey:['picker'],detect:22,reach:5.7,dmg:14,biteCD:1.5,strike:{tell:0.5,dur:0.4,speed:7,range:1.8},burst:{on:0.9,off:2.5},home:120,cruise:30,cruiseF:0.4,cool:5}, // slow: a life below the light on a diet of pickers
-  // The three players (v11.75): rows for the presets, which spawn nowhere (no SPAWN entry; role 'player' is dispatched by nothing). What a body carries
-  // that is not physics — its venom, what it eats, how it behaves — comes from its species' row here, for the player (player.js playerClade) and for the
-  // young of its line (line.js lineKind: the founder's row on the child's body), through founderDef below. The numbers are v11.69–74's line kind, so the
-  // presets' young are what they were: hp 100 (a body that fights), the player's food (DESIGN The player), detect 10 + 5 × size, home 20 + 10 × size.
-  // The coilshell's venom is COMBAT.md §3b's (player.js CLADE_PRESETS to v11.74)
-  soft:{build:()=>compile(SPECS.soft),size:1.6,hp:100,role:'player',prey:['arrow','needle','scuttle'],detect:18,biteCD:1.2,home:36,cruiseF:0.45,cool:3},
-  fin:{build:()=>compile(SPECS.fin),size:1.8,hp:100,role:'player',prey:['arrow','needle','scuttle'],detect:19,biteCD:1.2,home:38,cruiseF:0.45,cool:3},
-  coil:{build:()=>compile(SPECS.coil),size:1.5,hp:100,role:'player',prey:['arrow','needle','scuttle'],detect:17.5,biteCD:1.2,home:35,cruiseF:0.45,cool:3,venom:{kind:'paralyse',t:5,against:{slowbloods:1,ringmouths:1}}}
 };
 // The founder's row (v11.75, LINEAGE §8.2's seam): a player's spec carries `founder`, the species id its line began from (menu.js founderClade; a
 // child's spec inherits it through the editor at conception, which copies the parent's), and everything about the animal that the calculator does not
 // give — venom, immunity, its prey, its role and behaviour — is read off DEFS[founder] and carried down the line unchanged. A spec without the key (a
-// save from before v11.75) is its own id's row, or its id's root ('fin-3' → 'fin', the convention line.js conceiveClose names a child by), or the
-// preset of its kind. This is the seam §8.2's derived DEFS replaces: when role, prey, reach and diet are inferred from the build, founderDef goes and
+// save from before v11.75) is its own id's row, or its id's root ('needle-3' → 'needle', the convention line.js conceiveClose names a child by), or
+// its clade's founder (FOUNDER_OF: the species a new game offers for it; v11.309 — the three preset rows were struck with the player-only species). This is the seam §8.2's derived DEFS replaces: when role, prey, reach and diet are inferred from the build, founderDef goes and
 // lineKind reads the inference; until then a sickle's line eats what a sickle eats however its body is edited.
-function founderOf(spec){if(!spec)return null;if(spec.founder&&DEFS[spec.founder])return spec.founder;if(spec.id){if(DEFS[spec.id])return spec.id;const r=String(spec.id).replace(/-d+$/,'');if(DEFS[r])return r;}return spec.clade==='ringmouths'?(spec.core&&spec.core.kind==='coilbody'?'coil':'soft'):'fin';}
+const FOUNDER_OF={ringmouths:'arrow',slowbloods:'needle',hingeshells:'scuttle'}; // v11.309 (PLANET, the roster's head; the person, 10 Dec 2026): each clade's founder in a new game, a species of the world — the arrow, the needle, and the scuttle (the person: "let the player begin as a land animal"); founderOf's last resort
+function founderOf(spec){if(!spec)return null;if(spec.founder&&DEFS[spec.founder])return spec.founder;if(spec.id){if(DEFS[spec.id])return spec.id;const r=String(spec.id).replace(/-\d+$/,'');if(DEFS[r])return r;}return FOUNDER_OF[spec.clade]||null;} // v11.309: the root's pattern was /-d+$/ (a letter d), so a child's id never came back to its founder's
 function founderDef(spec){const k=founderOf(spec);return k?DEFS[k]:null;}
 // The physics off the build (v11.71): top is derive's speed, speed is what the AI has always read (top × pace), flee the top speed where a kind bolts,
 // turn and accel derive's. A kind made later (the lab's, the line's young) goes through the same function. accel reaches the AI through seek
@@ -12999,8 +12938,6 @@ const VARIETY={
 // The roster (PLANET.md) in the order the bestiary shows it (zoo.js). Display only: clade, family, niche, size is DEFS's (or the
 // clade's, for the three players), floor: sits on the ground (shown at the game's floor clearance), new: built and not yet placed.
 const ROSTER=[
-  {id:'soft',name:'soft-arm',clade:'ringmouths',family:'jetters',niche:'the player',player:true},
-  {id:'coil',name:'coilshell',clade:'ringmouths',family:'coilshells',niche:'the player',player:true},
   {id:'rasp',clade:'ringmouths',family:'coilshells',niche:'floor grazer, shelled',floor:true},
   {id:'great',clade:'ringmouths',family:'coilshells',niche:'shelf apex'},
   {id:'ortho',clade:'ringmouths',family:'straightshells',niche:'player-size predator, spear'},
@@ -13011,7 +12948,6 @@ const ROSTER=[
   {id:'watcher',clade:'ringmouths',family:'crawlers',niche:'a curious omnivore',floor:true},
   {id:'pall',clade:'ringmouths',family:'the deep line',niche:'the dark\'s resident'},
   {id:'veil',clade:'ringmouths',family:'the deep line',niche:'big filter feeder (unconfirmed)'},
-  {id:'fin',name:'finback',clade:'slowbloods',family:'finbacks',niche:'the player',player:true},
   {id:'darter',clade:'slowbloods',family:'finbacks',niche:'small forage'},
   {id:'needle',clade:'slowbloods',family:'finbacks',niche:'small-prey hunter, in threes'},
   {id:'grazer',clade:'slowbloods',family:'finbacks',niche:'floor grazer, herds',floor:true},
@@ -13637,7 +13573,7 @@ function setWander(c){
   c.wander.copy(p);c.wanderT=srnd(6,14);
 }
 function wander(c,dt){if(filterSeek(c,dt))return;c.wanderT-=dt;if(c.wanderT<=0||c.pos.distanceTo(c.wander)<3)setWander(c);const k=burstK(c,dt);seek(c,c.wander,c.def.speed*(c.def.cruiseF||0.45)*k,dt,0.8*k);} // v11.85: a hungry filter feeder goes to the swarm instead (the veil, the comb; the ram between hunts)
-// o is on d's prey list: by its kind, or (v11.69) a young of the player's line to whatever hunts the player (line.js lineKind; the crusher's preyClade by the line's preset)
+// o is on d's prey list: by its kind, or (v11.69) a young of the player's line to whatever hunts the player (line.js lineKind; the crusher's preyClade by the line's kind of body, player.js bodyKind)
 function preyOn(d,o){if(d.prey.indexOf(o.kind)>=0)return true;return !!(o.def.line&&d.prey.indexOf('player')>=0&&(!d.preyClade||o.def.lineId===d.preyClade));}
 // whether a hunter can go for a thing at p, dist away (v11.223): never below the depth its body is held above (deepY — a gas shell's); and for a body
 // that strikes only downward, only what is under it by d.below of the distance (the plumb's 0.5: 30° or more below level)
@@ -13646,7 +13582,7 @@ function reachable(c,d,p,dist){if(d.deepY!==undefined&&p.y<d.deepY-2)return fals
 // distance × (1 + risk); the player weighed as any body is (to v11.227 at 0.7 of its distance)
 function findPrey(c,R,thr){
   const d=c.def;let best=null,bd=1e9;if(R===undefined)R=d.detect;R*=c.therm;const n=needOf(c,thr===undefined?huntAt(c):thr);
-  if(!playerGone()&&player.inkT<=0&&((d.prey.indexOf('player')>=0&&(!d.preyClade||(player.clade&&player.clade.id===d.preyClade)))||(player.soft&&softPrey(c,player)))){const dp=c.pos.distanceTo(player.pos);if(dp<R&&reachable(c,d,player.pos,dp)&&notices(d,c.pos.y,player,dp,R)){const r=riskOf(c,player);if(dares(n,r)){best=player;bd=dp*(1+r);}}} // v11.76: the player through its moult is a soft body like any other — prey to whatever is big enough (MOULT.prey), listed or not
+  if(!playerGone()&&player.inkT<=0&&((d.prey.indexOf('player')>=0&&(!d.preyClade||(player.clade&&player.clade.kind===d.preyClade)))||(player.soft&&softPrey(c,player)))){const dp=c.pos.distanceTo(player.pos);if(dp<R&&reachable(c,d,player.pos,dp)&&notices(d,c.pos.y,player,dp,R)){const r=riskOf(c,player);if(dares(n,r)){best=player;bd=dp*(1+r);}}} // v11.76: the player through its moult is a soft body like any other — prey to whatever is big enough (MOULT.prey), listed or not
   for(const o of cgNear(c.pos.x,c.pos.z,R)||creatures){if(!o.alive||o===c)continue;if(!preyOn(d,o)&&!(o.soft&&softPrey(c,o)))continue;const dd=c.pos.distanceTo(o.pos);if(dd>=R||dd>=bd||!reachable(c,d,o.pos,dd)||!notices(d,c.pos.y,o,dd,R))continue;const r=riskOf(c,o),e=dd*(1+r);if(e<bd&&dares(n,r)){bd=e;best=o;}} // a soft body of any kind is prey to a hunter big enough (v11.66, MOULT)
   return best;
 }
@@ -16147,15 +16083,14 @@ function cullFar(){
 // the presets): the presets' hand numbers are gone. The camera's arm is the body's length (CAM_BODY), the jet's squeeze and the sprint are derive's own
 // terms (DERIVE_K.jetImp, .burst), what is not physics — venom, immunity — is the founder species' DEFS row (creatures_defs.js founderDef, the seam
 // LINEAGE §8.2's derived DEFS replaces), and an ability is a part's (ABILITIES below: the table stands in for the ganglion model the person described —
-// a neuron cluster driving a motor cortex, a body with a long list of things it can do — CREATOR.md). CLADE_PRESETS names the three roster players and
-// the kind of body a spec is (presetFor: a coiled ringmouth, another ringmouth, anything else — combat.js PLAYER_GRIP and the crusher's preyClade read
-// the id). size: the spec's half-length (disturbance, flow, contact); mass: for contact with creatures (size³ for them).
-const CLADE_PRESETS=[
-  {id:'soft',name:'soft-arm',spec:'soft'},
-  {id:'fin',name:'finback',spec:'fin'},
-  {id:'coil',name:'coilshell',spec:'coil'}
-];
-const CAM_BODY={at:1.04,per:1.79}; // v11.75: the third-person arm, m, from the body's length (derive's, nose to tail with the parts): at + per × L — the soft-arm's hand 6.5 at 3.06 m and the finback's 7.5 at 3.62 (the coilshell's 6.5 at 2.94 lands at 6.3); a sickle at 11.4 m is framed from 21
+// a neuron cluster driving a motor cortex, a body with a long list of things it can do — CREATOR.md). size: the spec's half-length (disturbance, flow,
+// contact); mass: for contact with creatures (size³ for them).
+// v11.309 (PLANET, the roster's head; the person, 10 Dec 2026: no player species — "scrap things at 3–3.5 m"; "let the player begin as a land animal"):
+// the soft-arm, the finback and the coilshell are gone, and with them the presets. A player is a species of the world, grown, or one made in the creator:
+// its clade's id is its founder's (creatures_defs.js founderOf), and a new game offers each clade's founder (FOUNDER_OF: the arrow, the needle, the
+// scuttle — a walker, which starts on the strand: startSpot) and every species seen up close. What the presets' id stood for besides — the kind of body,
+// for combat.js PLAYER_GRIP and the crusher's preyClade — is bodyKind's.
+const CAM_BODY={at:1.04,per:1.79}; // v11.75: the third-person arm, m, from the body's length (derive's, nose to tail with the parts): at + per × L — fitted to the old presets' hands (6.5 at 3.06 m, 7.5 at 3.62); a sickle at 11.4 m is framed from 21
 // An ability is a part's (v11.75): each of the game's abilities tied to the part that makes it physically possible, in this order — the first that fits
 // is Q, and a body with none of them has none. ink: the mantle (the ink sac is a mantle-cavity organ); stun: a tail that swings (the finback's blow);
 // withdraw: a coiled soft body with a shell wide enough to pull into (the shell's aperture at least the body's radius); ram: the ram's blow (combat.js
@@ -16171,14 +16106,15 @@ const ABILITIES=[
 const LEGS_BACK=['placed','walk','hang','march'],LEGS_AWK=0.55; // v11.78: the leg styles built to step backward — jointed pairs. v11.79 (the person, 22 Sep 2026: "any pair of legs should be able to back up as long as it makes sense … if your back legs don't work you can't use your front very well, but you could probably try"): a paddle row (rock, swim) and the raptors' rear pairs back too, awkwardly, at LEGS_AWK of a jointed pair's rate
 function legsBackOf(spec){let sp;try{sp=fillSpec(spec);}catch(e){return 0;}let k=0;for(const p of sp.parts)if(p.kind==='legs')k=Math.max(k,LEGS_BACK.indexOf(p.style)>=0?1:LEGS_AWK);return k;} // the best backing any pair of its legs can manage, 0 if it has none
 function abilitiesOf(spec){let sp;try{sp=fillSpec(spec);}catch(e){return [];}return ABILITIES.filter(a=>a.fits(sp)).map(a=>a.id);} // every ability the body has, in the table's order (fillSpec: the registry's defaults where the spec is silent)
-function presetFor(spec){const id=spec.clade==='ringmouths'?(spec.core&&spec.core.kind==='coilbody'?'coil':'soft'):'fin';return CLADE_PRESETS.find(p=>p.id===id);} // the kind of body a spec is: a coiled ringmouth the coilshell's, another ringmouth the soft-arm's, anything else the finback's
-function playerClade(spec,pre,j){ // the player's clade object from a spec (and its preset, if it is one): what player.js, combat.js and the rest read as player.clade. j: a hatchling's scale (v11.69: ECO.juv until grown; v11.76 a hingeshell's steps at its moults), the numbers scaled as the world's juveniles' are (creatures_ai.js scaledDef)
-  pre=pre||presetFor(spec);j=j||1;const st=statsOf(spec),base=SPECS[pre.spec],fd=founderDef(spec),ab=abilitiesOf(spec),sq=Math.sqrt(j);
-  return {id:pre.id,name:spec===base?pre.name:(spec.id&&spec.id!==pre.spec?spec.id:pre.name),spec:spec,preset:pre,build:j===1?()=>compile(spec):()=>compile(spec,j*(spec.s||1)),juv:j<1?j:0,
+function bodyKind(spec){return spec.clade==='ringmouths'?(spec.core&&spec.core.kind==='coilbody'?'coiled':'arms'):'other';} // the kind of body a spec is (v11.309; presetFor's to v11.308): a coiled ringmouth, another ringmouth, anything else — combat.js PLAYER_GRIP, the crusher's preyClade
+function nameOf(id){const r=ROSTER.find(q=>q.id===id);return r&&r.name||id;}
+function playerClade(spec,j){ // the player's clade object from a spec: what player.js, combat.js and the rest read as player.clade. j: a hatchling's scale (v11.69: ECO.juv until grown; v11.76 a hingeshell's steps at its moults), the numbers scaled as the world's juveniles' are (creatures_ai.js scaledDef)
+  j=j||1;const st=statsOf(spec),fo=founderOf(spec),fd=founderDef(spec),ab=abilitiesOf(spec),sq=Math.sqrt(j);
+  return {id:fo||spec.id,kind:bodyKind(spec),name:spec.id&&spec.id!==fo?spec.id:nameOf(fo||spec.id),spec:spec,build:j===1?()=>compile(spec):()=>compile(spec,j*(spec.s||1)),juv:j<1?j:0,
     speed:st.speed*sq,accel:st.accel,turn:st.turn,turnYaw:st.turnYaw,turnPitch:st.turnPitch,liftV:st.liftV*sq,mass:+(st.mass*1000*j*j*j).toFixed(1),bite:Math.round(st.mass*3+2)*j*j,size:spec.size*j,jet:!!st.jet,legs:!!st.legs,landSpeed:st.legs?st.walk*sq:undefined, // bite for a spec without the lock: the lab's DEFS rule (specExport, dmg = mass × 3)
     sprint:st.burst>1?st.burst:undefined,jetImp:st.jet?st.jetImp*sq:undefined,buoy:st.buoyancy,deepY:st.deepY,mode:st.mode,canSwim:st.mode!=='walk',legsBack:legsBackOf(spec),clear:fd&&fd.clear!==undefined?fd.clear*j:spec.size*j*0.35,cam:+(CAM_BODY.at+CAM_BODY.per*st.length*j).toFixed(1),venom:fd?fd.venom:undefined,immune:!!(fd&&fd.immune),founder:founderOf(spec),abilities:ab,ability:ab[0]||null}; // v11.75: every number off the build or the founder's row; a hatchling's arm and kick with its scale. mass (v11.91): derive's, in kg — every body's (combat.js kgOfBody)
 }
-const CLADES=CLADE_PRESETS.map(p=>playerClade(SPECS[p.spec],p));
+const CLADES=['ringmouths','slowbloods','hingeshells'].map(k=>playerClade(SPECS[FOUNDER_OF[k]])); // v11.309: each clade's founder as a new game offers it (the arrow, the needle, the scuttle), in that order — the tests' and the benches' choose(0), choose(1), choose(2)
 // The stage (v11.280; TETHYS.md, the person, 4 Dec 2026: "the player should start in the shallows somewhere"): where the bestiary, the lab, the title
 // screen's first shot, a respawn and every test's player stand — to v11.279 ours' lagoon at the origin (its floor −21.5). Now the generator's: the shallows
 // nearest the origin (the plume track's first anchor, region.js RG_ANCHOR), found at load by rings STAGE.step apart from it — the first point inside the
@@ -16190,9 +16126,11 @@ function shallowAt(x,z,lo,hi){const h=sampleH(x,z);if(!(h>=lo&&h<=hi))return fal
 let floor0=-1e9;for(let a=0;a<TAU;a+=0.3)for(let r=0;r<=16;r+=4)floor0=Math.max(floor0,sampleH(STAGE.x+Math.cos(a)*r,STAGE.z+Math.sin(a)*r));
 const dispY=floor0+4.5,spawnPos=V3(STAGE.x,floor0+3,STAGE.z);
 // a new game's start: shallows anywhere in the world, at random (the person, 4 Dec 2026: "any random shallows works because I can TP around"), the ground
-// within START_H and level as the stage's; the stage if nothing is found. Math.random: a new game's place is chosen once, before the sim runs, and saved
-const START_H=[-16,-6];
-function startSpot(){for(let k=0;k<20000;k++){const x=WX0+2000+(WX1-WX0-4000)*Math.random(),z=WZ0+2000+(WZ1-WZ0-4000)*Math.random();if(shallowAt(x,z,START_H[0],START_H[1]))return V3(x,sampleH(x,z)+3,z);}return spawnPos.clone();}
+// within START_H and level as the stage's; the stage if nothing is found. Math.random: a new game's place is chosen once, before the sim runs, and saved.
+// v11.309 (the person, 10 Dec 2026: "let the player begin as a land animal … right now I flop around on land"): a body with legs (the scuttle) starts
+// on the strand instead, the ground within START_LAND — over spring high water (world.js TIDE_A1, +4.5 m) and the swash, the strand cover's foot (flora.js STRAND_FOOT) — and set down on it
+const START_H=[-16,-6],START_LAND=[5.5,14];
+function startSpot(C){const land=!!(C&&C.legs),h=land?START_LAND:START_H;for(let k=0;k<20000;k++){const x=WX0+2000+(WX1-WX0-4000)*Math.random(),z=WZ0+2000+(WZ1-WZ0-4000)*Math.random();if(shallowAt(x,z,h[0],h[1]))return V3(x,sampleH(x,z)+(land?(C.clear||0.3)+0.3:3),z);}return spawnPos.clone();}
 /** @typedef {{clade:any,pos:any,vel:any,yaw:any,pitch:any,byaw:any,bpitch:any,angV:any,g:any,b:any,anim:any,inkT:any,withdrawn:any,cd:any,jetT:any,hurtT:any,lastHurt:any,dead:any,pulse:any,spd:any,biteCD:any,sub:any,wet:any,grounded:any,flopT:any,camAbove:any,camFlipT:any,fp:any,mass:any,bound:any,reach:any,shapesW:any,chainW:any,grab:any,grabT:any,heldT:any,heldK:any,holding:any,armT:any,touchF:any,hold:any,held:any,grabKey:any,grabCD:any,bleed:any,blood:any,wounds:any,paraT:any,stungT:any,sickT:any,hunger:any,starveT:any,waste:any,soft:any,shut:any,armsLost:any,regrow:any,cause:any,speedK:any,turnK:any,live:any,lost:any,cWith:any,onPad:any,def:any,hitRk:any,hitFl:any,landV:any,wasGrounded:any,away:any,sprint:any,eaten:any,oxyD:any,chokeT:any,hopT:any,snapT:any,fovKickT:any,nudgeT:any,nudgeD:any,sw:any,swT:any,ro:any,rollV:any,rollBias:any,turnV:any,accV:any,fxAcc:any,fxJet:any,fxFlop:any}} Player — every key the player carries, closed: the literal below in the same order; a key added to it goes here too (v11.193, test/types.js: its last twenty keys — fovKickT, eaten, away… — were set only as play went; they are declared in the literal now, unset, so the player is one shape) */
 const player=/** @type {Player} */({clade:null,pos:V3(STAGE.x,dispY,STAGE.z),vel:V3(0,0,0),yaw:0,pitch:0,byaw:0,bpitch:0,angV:0,g:null,b:null,anim:null,inkT:0,withdrawn:false,cd:0,jetT:0,hurtT:0,lastHurt:-100,dead:true,pulse:0,spd:0,biteCD:0,sub:1,wet:true,grounded:false,flopT:0,camAbove:false,camFlipT:0,fp:false,
   mass:6,bound:0,reach:0,shapesW:null,chainW:null,grab:null,grabT:0,heldT:0,heldK:1,holding:0,armT:0,touchF:-1,hold:null,held:0,grabKey:false,grabCD:0,bleed:0,blood:0,wounds:null,paraT:0,stungT:0,sickT:0,hunger:0,starveT:0,waste:0,soft:false,shut:false,armsLost:0,regrow:null,cause:'',speedK:1,turnK:1,live:null,lost:null,cWith:null,onPad:null,def:{size:1.6},hitRk:0,hitFl:0,landV:0,wasGrounded:false,away:undefined,sprint:undefined,eaten:undefined,oxyD:undefined,chokeT:undefined,hopT:undefined,snapT:undefined,fovKickT:undefined,nudgeT:undefined,nudgeD:undefined,sw:undefined,swT:undefined,ro:undefined,rollV:undefined,rollBias:undefined,turnV:undefined,accV:undefined,fxAcc:undefined,fxJet:undefined,fxFlop:undefined}); // hitRk/hitFl: this frame's push was against rock / a plant; landV: the speed of the last landing on the floor (audio.js consumes both) // def.size: creatures read it when the player is their target
@@ -17647,7 +17585,7 @@ const STRIKE={dur:1.2,min:0.3,pass:0.15,home:0.15,homeCone:0.97,bump:0.34,steer:
 const PLAYER_BITE=1.0; // m past the mouth's sphere the player's own bite and grab find their target (the click's convenience; the AI has none)
 const POISON={heat:0.45,deep:10,load:0.4,clear:3,min:0.35,t:45,slow:0.5}; // hingeshells feeding where the sulfur line lives (heat over this, or within deep m over a basin's chemocline — v11.96: none round ours; the -450 to v11.95) carry its toxin: full after load game days there, clear again after clear days away; a body over min sickens whatever eats it or its carcass for t seconds at slow (unless immune: the abyssal on its combs)
 const RAM={stun:2.5,cool:3,daze:2}; // the ram's blow (v11.66; COMBAT.md §2: `weapon:ram` is a blow, nothing through): a strike that lands on what the mouth cannot take whole is a knock, not a hold — the body stunned stun s (steering gone, sinking: creatures_ai.js), the player dazed daze s (the sting's slowness, no wound), the ram off it for cool s
-const PLAYER_GRIP={soft:1.2,fin:1.0,coil:0.6}; // the clades' grips: the jetter's arms are for this; the coilshell's are short
+const PLAYER_GRIP={arms:1.2,other:1.0,coiled:0.6}; // the grips by the kind of body (player.js bodyKind; by the presets' ids to v11.308): a jetter's arms are for this; a coiled shell's are short
 const BLOOD_COL={ringmouths:[0.16,0.24,0.34],slowbloods:[0.32,0.03,0.03],hingeshells:[0.52,0.5,0.32],drifters:[0.6,0.6,0.6]}; // copper, iron, vanadium (PLANET)
 // ---------- the wound and the blood (v11.91, COMBAT.md §10.5–6, pass A) ----------
 // The bite's radius ρ by the edge, as a share of the mouth's gape: the piece an edge takes out. cut: a crescent the size of the mouth (a shark's bite);
@@ -17870,7 +17808,7 @@ function updateHolds(dt){
       // the struggle: what the joint took off the held body this frame is a force on the grip (newtons: kg × m/s²); a grip has a strength by the
       // holder's mass (GRIP.k × kg^(2/3)), weakened as its blood goes, doubled through a swallow (SWALLOW.grip), and a struggle past half of it wears the
       // hold down — at the grip's strength in two seconds, at twice it in under one. The struggle fades as the held body's stamina goes (stamK in slowOf)
-      const F=mb*dv/dt,str=K.k*Math.pow(ma,2/3)*bloodK(a)*(a===P?PLAYER_GRIP[P.clade.id]||1:1)*(h.swallowT>0?SWALLOW.grip:1);
+      const F=mb*dv/dt,str=K.k*Math.pow(ma,2/3)*bloodK(a)*(a===P?PLAYER_GRIP[P.clade.kind]||1:1)*(h.swallowT>0?SWALLOW.grip:1);
       h.load=lerp(h.load,F,1-Math.exp(-5*dt));
       h.pull=Math.max(0,h.pull+dt*(h.load/str-0.5));
       if(h.pull>1){if(a===P)P.grabCD=1.2;else a.biteT=(a.def.biteCD||1.2)*2;releaseHold(h);thump(0.25,140,60,b===P?null:B,1.2,0.05);continue;}
@@ -17977,7 +17915,7 @@ function slowOf(o){return bloodK(o)*(o.stungT>0?STING.slow:1)*(o.sickT>0?POISON.
 function bleeding(o){return o===player?player.bleed>1e-5&&!playerGone()&&player.inkT<=0:o.bleed>1e-5;}
 function smellR(o){return SMELL_R*Math.min(2,Math.sqrt((o.bleed||0)/BLOOD.qRef));} // how far a wound is read from: by the square root of its rate — a pouring wound from 180 m, a thread from 40
 // the nearest bleeding body on c's prey list within R (creatures_ai.js updateHunter: past its detect, the water carries the blood)
-function findBleeding(c,R){const d=c.def;let best=null,bd=R*2;scentFrom(c);if(d.prey.indexOf('player')>=0&&bleeding(player)&&(!d.preyClade||(player.clade&&player.clade.id===d.preyClade))){const dp=c.pos.distanceTo(player.pos);if(dp<bd&&dp<smellR(player)*plumeK(c,player.pos,dp)){bd=dp;best=player;}} // v11.229: the blood carried down the current (creatures_ai.js plumeK): from further below a wound, hardly at all above it
+function findBleeding(c,R){const d=c.def;let best=null,bd=R*2;scentFrom(c);if(d.prey.indexOf('player')>=0&&bleeding(player)&&(!d.preyClade||(player.clade&&player.clade.kind===d.preyClade))){const dp=c.pos.distanceTo(player.pos);if(dp<bd&&dp<smellR(player)*plumeK(c,player.pos,dp)){bd=dp;best=player;}} // v11.229: the blood carried down the current (creatures_ai.js plumeK): from further below a wound, hardly at all above it
   for(const o of creatures){if(!o.alive||o===c||!(o.bleed>1e-5))continue;if(!preyOn(d,o))continue;const dd=c.pos.distanceTo(o.pos);if(dd<bd&&dd<smellR(o)*plumeK(c,o.pos,dd)){bd=dd;best=o;}}return best;}
 function missed(c,tg){c.biteT=(c.def.biteCD||1.2)*STRIKE.cool;c.missN=(c.missN||0)+1;thump(0.3,130,50,tg===player?null:c.pos,1.2,0.04);if(tg===player)player.fovKickT=0.15;} // the snap on water
 function sicken(o){if(o===player){player.sickT=POISON.t;hurtPlayer(0,null);}else{o.sickT=POISON.t;dropTarget(o,POISON.t);}}
@@ -18764,11 +18702,12 @@ function saveFinish(id){ // the fade's end: the walk finished and stored → its
   if(S.J.bp){const B=ECO_PT.bp;for(let i=0;i<B.length;i++)if(B[i]!==S.J.bp[i])return saveNow(true)?slotLast:null;} // a patch's slot moved meanwhile: the whole save at once
   S.rec.pop=popOut(S.J);curSave.played=S.rec.played;curSave.playT=S.rec.playT;slotPut(S.rec);if(profileDirty)profileSave();saveT=SAVE_EVERY;return S.rec;}
 function updateSave(dt){if(mode!=='play'||!curSave)return;playT+=dt;lineTick(dt);if(saveJob){saveStep();return;}saveT-=dt;if(saveT<=0)saveSoon();}
+const OLD_CLADES=['soft','fin','coil']; // v11.309 (the person, 10 Dec 2026: "I'd just let those old saves go"): a slot played as one of the presets the player was to v11.308 is deleted as the list is read
 function saveRefresh(cb){ // the slots read again; first, a shadow the page left on its way out (saveShadow) goes into the store — it is the latest state of that slot, nothing later can exist
   let sh=null;try{const ls=window.localStorage,s=ls&&ls.getItem('tethys.last');if(s){ls.removeItem('tethys.last');sh=JSON.parse(s);}}catch(e){}
   const go=()=>storeSums((sums,keys)=>{const have=new Set();for(const s of sums)if(s&&s.kind==='sum')have.add(s.slot);
     const miss=keys.filter(k=>k!=='profile'&&k.indexOf(SUM_P)!==0&&k.indexOf(WORLD_P)!==0&&!have.has(k)&&!slotNot.has(k)),list=sums.filter(s=>s&&s.kind==='sum');
-    const fin=()=>{saveList=list.map(slotEntry).sort((a,b)=>(b.played||b.made||0)-(a.played||a.made||0));if(cb)cb();};
+    const fin=()=>{for(const s of list)if(OLD_CLADES.indexOf(s.clade)>=0)slotDel(s.slot);saveList=list.filter(s=>OLD_CLADES.indexOf(s.clade)<0).map(slotEntry).sort((a,b)=>(b.played||b.made||0)-(a.played||a.made||0));if(cb)cb();};
     const next=()=>{if(!miss.length){fin();return;}const k=miss.shift();slotGet(k,r=>{if(r){const s=slotSum(r);list.push(s);storePut(s,next);}else{slotNot.add(k);next();}});}; // a slot from before the summaries: read whole once, its summary written
     next();});
   if(sh&&sh.kind==='save'&&sh.pop&&typeof sh.id==='string')slotPut(sh,go);else go();
@@ -18799,10 +18738,10 @@ function playerBody(C,pos,yaw,pitch){ // the player's body built and placed as t
   camera.position.copy(pos).add(V3(0,2,8));snapMed=true;seeSpec(C.spec.id);
 }
 function playerDrop(){const P=player;if(!P.g)return;releaseAll(P);for(const c of creatures)if(c.target===P)dropTarget(c);ghostBody(P.g,false);scene.remove(P.g);P.g.traverse(o=>{if(o.geometry)o.geometry.dispose();});P.g=null;P.b=null;P.anim=null;P.dead=true;P.fp=false;P.hold=null;P.held=0;P.grab=null;}
-function startNew(C){ // a new game (menu.js): a fresh ledger, the clock at boot, the player in shallows at random as the clade (v11.280, player.js startSpot; the peak to v11.279; #stage: at the stage, as the tests start), a new slot written at once so continue lists it
+function startNew(C){ // a new game (menu.js): a fresh ledger, the clock at boot, the player in shallows at random as the clade, a walker on the strand (v11.280, v11.309, player.js startSpot; the peak to v11.279; #stage: at the stage, as the tests start), a new slot written at once so continue lists it
   worldClear();ecoReset();fallsIn([]);t=0;clockH=0;TIDE=tideAt(0);hazeSnap=true;
   curSave={id:'s'+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36),name:saveName(),made:Date.now(),played:Date.now(),playT:0};playT=0;
-  lineStart(C);if(HASH_FLAGS.indexOf('stage')>=0)choose(C);else choose(C,startSpot(),Math.random()*TAU);saveNow();saveRefresh();
+  lineStart(C);if(HASH_FLAGS.indexOf('stage')>=0)choose(C);else choose(C,startSpot(C),Math.random()*TAU);saveNow();saveRefresh();
 }
 function startFrom(rec){ // continue a slot (menu.js): the clock and the ledger as saved, the player where it was
   if(rec.over)return false; // the line ended (v11.69): nothing to continue as
@@ -18823,7 +18762,7 @@ function playerRebody(C){const P=player,pos=P.pos.clone(),vel=P.vel.clone(),cam=
   playerBody(C,pos,P.yaw,P.pitch);P.vel.copy(vel);camera.position.copy(cam);injuriesLoad(inj);P.hunger=hun;P.starveT=stv;if(fp){P.fp=true;ghostBody(P.g,true);}} // the stomach stays what it was (v11.73)
 // the player's body from a record (v11.68): its spec when it has one that compiles, else (a version 1 record, or a spec that no longer compiles) the preset its clade id names
 function specOk(sp){if(!sp||typeof sp!=='object'||!sp.core||!sp.clade||!Array.isArray(sp.parts))return null;try{const b=compile(sp);b.g.traverse(o=>{if(o.geometry)o.geometry.dispose();});statsOf(sp);return sp;}catch(e){console.warn('save: the player spec does not compile ('+e.message+'); the preset instead');return null;}}
-function cladeOfRec(rec){const pre=CLADE_PRESETS.find(p=>p.id===rec.clade),sp=specOk(rec.spec);if(sp)return playerClade(sp,pre);return CLADES.find(c=>c.id===rec.clade)||CLADES[1];}
+function cladeOfRec(rec){const sp=specOk(rec.spec);if(sp)return playerClade(sp);return CLADES.find(c=>c.id===rec.clade)||CLADES[0];}
 function injuriesLoad(rec){const P=player;P.armsLost=Math.max(0,+rec.arms||0);P.regrow=Array.isArray(rec.regrow)&&rec.regrow.length?rec.regrow.map(v=>+v||0):null;P.blood=clamp(+rec.blood||0,0,1);P.eaten=clamp(+rec.eaten||0,0,1);P.wounds=Array.isArray(rec.wounds)?rec.wounds.filter(w=>w&&Array.isArray(w.at)&&w.at.length===3&&+w.q>0).map(w=>({ci:w.ci|0,at:w.at.map(v=>+v||0),q:+w.q,tau:Math.max(1,+w.tau||6),by:null,tT:0})):null;if(P.wounds&&!P.wounds.length)P.wounds=null;P.bleed=P.wounds?P.wounds.reduce((s,w)=>s+w.q,0):0;const rig=armsOf(P);if(rig){const n=Math.min(P.armsLost,Math.max(0,rig.chains.length-AUTOTOMY.keep));P.armsLost=n;rig.chains.forEach((c,i)=>{c.gone=i<n;c.grow=0;});}else P.armsLost=0;if(P.armsLost)armsLive(P);for(const pi of (Array.isArray(rec.lost)?rec.lost:[]))losePart(P,pi|0,null,null,true);} // the saved injuries back on the body (v11.56)
 // the slot's animal is dead (v11.55, COMBAT.md §9). Since v11.69 (LINEAGE §4.5): the death is written to the life and the slot, and you continue
 // as the nearest living child of this life (line.js lineNext: an unhatched clutch counts, and the world runs on to its hatch). None, and the
@@ -18890,7 +18829,7 @@ function wasteTick(L,P,m){const w=wasteOf(P);if(Math.abs(w-(P.waste||0))<0.02&&!
 function gauntClade(C,k){const sp=JSON.parse(specToJSON(C.spec)),core=CORES[sp.core.kind];if(k>0&&core&&core.params.R){const R0=sp.core.R!==undefined?sp.core.R:core.params.R.d;sp.core.R=+(R0*(1-k)).toFixed(4);}return Object.assign({},C,{build:()=>compile(sp)});} // the clade as it is, its body compiled thinner; spec stays the adult's (the save, the calculator's full body)
 function lineCur(){const L=curSave&&curSave.line;return L&&L.length?L[L.length-1]:null;}
 function lifeNew(spec,preset,parent,born,grown){return {spec:JSON.parse(specToJSON(spec)),preset:preset,born:r3(born),grown:r3(grown),died:null,cause:'',playT:0,parent:parent,track:[],lay:-1e9,broods:[],moults:0,hardAt:0};} // moults, hardAt (v11.76): the moults done and the clock the body hardens at (0: hard) — a moulting clade's
-function lifeClade(L,k){const sp=specOk(L.spec),pre=sp?presetFor(sp):CLADE_PRESETS.find(p=>p.id===L.preset);if(!sp)return CLADES.find(c=>c.id===L.preset)||CLADES[1];const C=playerClade(sp,pre,k);if(lineSoft(L))C.build=softBuild(sp,k);return C;} // soft (v11.76): the body built pale through the moult
+function lifeClade(L,k){const sp=specOk(L.spec);if(!sp)return CLADES.find(c=>c.id===L.preset)||CLADES[0];const C=playerClade(sp,k);if(lineSoft(L))C.build=softBuild(sp,k);return C;} // soft (v11.76): the body built pale through the moult
 function lineStart(C){curSave.line=[lifeNew(C.spec,C.id,-1,t-growS(C.spec),t)];const L=lineCur();if(moulting(L))L.moults=MOULT_P.juv;} // a new game: the founder, adult from the start — hatched a growth ago, so its age (v11.74) is an adult's; a moulting founder has its juvenile moults behind it (v11.76)
 function lineLoadRec(rec,C){ // the line from a record, or (a record from before v11.69) the animal on it as the founder
   const ok=Array.isArray(rec.line)&&rec.line.length&&rec.line.every(L=>L&&L.spec&&Array.isArray(L.broods)&&Array.isArray(L.track));
@@ -18899,13 +18838,13 @@ function lineLoadRec(rec,C){ // the line from a record, or (a record from before
   const L=lineCur();if(L&&lifeBreed(L)&&!(L.born<L.grown))L.born=L.grown-growS(L.spec); // a founder from before v11.74: adult at its start, so hatched a growth before it
 }
 // the kind the young of a spec are (a def per spec, as the lab's placed creature has one). v11.75: the founder's row (creatures_defs.js founderDef — the
-// species the line began from; the three presets have rows of their own) re-derived on the child's body: what is not physics — the role and its
+// species the line began from; v11.309: every founder is a species of the world, its clade's FOUNDER_OF row the fallback) re-derived on the child's body: what is not physics — the role and its
 // behaviour, the prey, venom, immunity, whether it is forage — comes down the line unchanged, the physics (speed, accel, turn, reach, the bite) is the
 // child's own build. The seam LINEAGE §8.2's derived DEFS replaces. A forage founder's young are a schoolless forage (graze: they wander and flee —
-// updateBoid wants a school), and the presets' rows are 'player', which the young run as hunters
-function lineKind(spec){const k='line:'+hashStr(specToJSON(spec)).toString(36);if(DEFS[k])return k;const C=playerClade(spec),st=statsOf(spec),fd=founderDef(spec)||DEFS.fin,d={};
+// updateBoid wants a school); a row whose role is 'player' (none since v11.309, the presets' to v11.308) runs as a hunter
+function lineKind(spec){const k='line:'+hashStr(specToJSON(spec)).toString(36);if(DEFS[k])return k;const C=playerClade(spec),st=statsOf(spec),fd=founderDef(spec)||DEFS[FOUNDER_OF.slowbloods],d={};
   for(const key in fd)if(key!=='build'&&key!=='spec'&&key!=='stock'&&key!=='top'&&key!=='speed'&&key!=='turn'&&key!=='accel')d[key]=fd[key];
-  Object.assign(d,{build:()=>compile(spec),spec:spec,line:true,lineId:C.id,size:spec.size,prey:(fd.prey||[]).filter(p=>p!=='player'&&DEFS[p]),reach:st.reach,dmg:C.bite,legs:C.legs,jetter:C.jet});
+  Object.assign(d,{build:()=>compile(spec),spec:spec,line:true,lineId:C.kind,size:spec.size,prey:(fd.prey||[]).filter(p=>p!=='player'&&DEFS[p]),reach:st.reach,dmg:C.bite,legs:C.legs,jetter:C.jet});
   if(d.role==='player')d.role='hunter';else if(d.role==='boid')d.role='graze';if(d.flee)d.flee=true;
   DEFS[k]=defPhysics(d,spec); // v11.71: speed, accel and turn off its own build, as every kind's (creatures_defs.js defPhysics) — a child edited at conception moves as its body says
   return k;}
@@ -19120,8 +19059,8 @@ function updateSpark(dt){
 
 // menu.js — the menu (v11.47, the person's ask): the world under the title screen's camera (v11.47.2: the sea shot at first, then wherever you last
 // left, died or saved — MENU_SHOTS, menuCam), the title, and a column — new game, continue,
-// options, and the creator once it is yours (save.js PROFILE.creator: the lab used once, or #creator in the URL). New game starts as the finback
-// (the slowblood) at the peak, in a new slot; continue lists the save files (save.js) to load, export to a file, or delete (twice: the word asks
+// options, and the creator once it is yours (save.js PROFILE.creator: the lab used once, or #creator in the URL). New game lists the founders
+// (v11.75; each clade's species of the world from the first visit, v11.309: the arrow, the needle, the scuttle — the scuttle on the strand) in a new slot; continue lists the save files (save.js) to load, export to a file, or delete (twice: the word asks
 // first); a file can be imported; options opens the effects list (effects.js) over the caldera; the creator opens the lab as the player's
 // (lab.js lab.player: only what has been seen). Esc in play with the pointer free saves and returns here; z and l still open the bestiary and
 // the lab from here (dev tools). choose() is the bare start the tests drive (anim, combat, physics): the body as the clade, the cells, play.
@@ -19138,13 +19077,13 @@ function updateMenu(){ // the column's rise and the idle fade (main.js, every fr
 addEventListener('mousemove',()=>{if(mode==='menu')menuWake();});addEventListener('touchstart',()=>{if(mode==='menu')menuWake();},{passive:true});addEventListener('keydown',()=>{if(mode==='menu')menuWake();});
 const mlistEl=document.getElementById('mlist'),msavesEl=document.getElementById('msaves'),mslotsEl=document.getElementById('mslots'),mcreatorEl=document.getElementById('mcreator'),mnoteEl=document.getElementById('mnote'),mfoundEl=document.getElementById('mfound'),mfoundersEl=document.getElementById('mfounders');
 // The founder (v11.75, the person, 21 Sep 2026: "the founder is any existing species of the chosen clade — the roster is the presets"): new game lists
-// the roster's players and every species the profile has seen up close (save.js PROFILE.seen, as the creator is gated), drifters excluded (LINEAGE §3:
+// each clade's founder (creatures_defs.js FOUNDER_OF; the roster's three players to v11.308) and every species the profile has seen up close (save.js PROFILE.seen, as the creator is gated), drifters excluded (LINEAGE §3:
 // maybe later), in the bestiary's order; a click starts a new slot as that species — its spec copied with `founder` on it (creatures_defs.js founderDef:
 // what is not physics comes from its row), its numbers derive's, its ability its parts' (player.js). Nothing here judges what can be played: the roster's
 // sessile, buried and forage species are offered as they are (HANDOFF asks which should not be)
-function founderList(){return ROSTER.filter(r=>r.clade!=='drifters'&&SPECS[r.id]&&(r.player||seen('sp',r.id)));}
-function founderClade(id){const pre=CLADES.find(c=>c.id===id);if(pre)return pre;const sp=SPECS[id];if(!sp)return null;const spec=JSON.parse(specToJSON(sp));spec.founder=id;return playerClade(spec);} // a preset is itself; another species a copy that knows its founder
-function menuFounders(){mfoundersEl.innerHTML=founderList().map(r=>{const d=r.player?CLADES.find(c=>c.id===r.id):DEFS[r.id];return '<div class="slot" data-id="'+escH(r.id)+'"><b>'+escH(r.name||r.id)+'</b><span>'+escH(r.clade)+', '+escH(r.family)+'</span><span class="w">'+escH(r.niche)+'</span><span>'+(d?d.size:'')+' m</span></div>';}).join('');}
+function founderList(){return ROSTER.filter(r=>r.clade!=='drifters'&&SPECS[r.id]&&(FOUNDER_OF[r.clade]===r.id||seen('sp',r.id)));} // v11.309: each clade's founder (creatures_defs.js FOUNDER_OF) from the first visit — the roster's three players to v11.308
+function founderClade(id){const sp=SPECS[id];if(!sp)return null;const spec=JSON.parse(specToJSON(sp));spec.founder=id;return playerClade(spec);} // a copy of the species' spec that knows its founder
+function menuFounders(){mfoundersEl.innerHTML=founderList().map(r=>{const d=DEFS[r.id];return '<div class="slot" data-id="'+escH(r.id)+'"><b>'+escH(r.name||r.id)+'</b><span>'+escH(r.clade)+', '+escH(r.family)+'</span><span class="w">'+escH(r.niche)+'</span><span>'+(d?d.size:'')+' m</span></div>';}).join('');}
 // The title screen's camera (v11.47.2, the person's ask): a table of shots — the sea shot is the start (from the water 6 m up over the stage, player.js
 // STAGE, the horizon in the middle, toward the nearest island with land; to v11.279 off ours' north-east coast toward its cone), the stage shot over
 // the stage's floor (v11.13.1's over the peak's shallows, kept) — and after any game at all the title screen opens from the exact camera of the moment you left, died or last saved
@@ -19162,8 +19101,8 @@ function fmtAgo(ms){const s=(Date.now()-ms)/1000;return s<90?'just now':s<5400?M
 function fmtPlay(s){return s<3600?Math.max(1,Math.round(s/60))+' min':(s/3600).toFixed(1)+' h';}
 function menuSlots(){
   if(!saveList.length){mslotsEl.innerHTML='<div class="mdim">no saved games</div>';return;}
-  mslotsEl.innerHTML=saveList.map(r=>{const C=CLADES.find(c=>c.id===r.clade),conf=menu.confirm===r.id,sp=r.specId&&(!C||r.specId!==C.spec.id)?r.specId:''; // the list is the slots' summaries (v11.195, save.js slotSum) // a spec that is no preset shows its own id (v11.68)
-    return '<div class="slot" data-id="'+escH(r.id)+'"><b>'+escH(r.name||'game')+'</b><span>'+escH(sp||(C?C.name:r.clade))+'</span>'+(r.gens>1?'<span>gen '+r.gens+'</span>':'')+'<span>'+fmtPlay(+r.playT||0)+'</span>'+(r.over?'<span>the line ended</span>':'')+'<span>'+fmtAgo(+r.played||+r.made||Date.now())+'</span>'+(r.dead?'<span>'+r.dead+' dead · '+escH(r.cause)+'</span>':'')+'<i data-act="export">export</i><i data-act="del"'+(conf?' class="warn"':'')+'>'+(conf?'sure?':'delete')+'</i></div>';}).join('');
+  mslotsEl.innerHTML=saveList.map(r=>{const conf=menu.confirm===r.id,sp=r.specId&&r.specId!==r.clade?r.specId:''; // the list is the slots' summaries (v11.195, save.js slotSum) // a spec that is no preset shows its own id (v11.68)
+    return '<div class="slot" data-id="'+escH(r.id)+'"><b>'+escH(r.name||'game')+'</b><span>'+escH(sp||nameOf(r.clade))+'</span>'+(r.gens>1?'<span>gen '+r.gens+'</span>':'')+'<span>'+fmtPlay(+r.playT||0)+'</span>'+(r.over?'<span>the line ended</span>':'')+'<span>'+fmtAgo(+r.played||+r.made||Date.now())+'</span>'+(r.dead?'<span>'+r.dead+' dead · '+escH(r.cause)+'</span>':'')+'<i data-act="export">export</i><i data-act="del"'+(conf?' class="warn"':'')+'>'+(conf?'sure?':'delete')+'</i></div>';}).join('');
 }
 function menuGo(fn){ // a quick fade to black round a change of world (a game starting, the menu coming back); the fade's own 1.8 s is the boot's and death's
   if(menu.busy)return;menu.busy=true;fadeEl.style.transition='opacity .35s';fadeEl.style.opacity=1;
@@ -19235,11 +19174,11 @@ function zooRadius(g){ // the bounding radius of a built creature in world units
 }
 function zooShow(i){
   if(zoo.b){scene.remove(zoo.b.g);zoo.b.g.traverse(o=>{if(o.geometry)o.geometry.dispose();});zoo.b=null;}
-  const n=ROSTER.length;zoo.i=((i%n)+n)%n;const r=ROSTER[zoo.i],d=r.player?CLADES.find(c=>c.id===r.id):DEFS[r.id];
+  const n=ROSTER.length;zoo.i=((i%n)+n)%n;const r=ROSTER[zoo.i],d=DEFS[r.id];
   // the coat: swap the species' PAL entry for the variant while it builds (the builders read PAL.x at call time), then put it back
   const pk=palKey(r.id),pal0=pk?PAL[pk]:null,vk=zoo.v%PAL_VARIANTS.length;
   if(pal0&&vk)PAL[pk]=palVariant(pal0,vk,r.clade);
-  const ind=zoo.ind&&!r.player&&VARIETY[r.id]?indiv(r.id,zoo.ind):null,vx=ind?variantOf(r.id,ind):null;
+  const ind=zoo.ind&&VARIETY[r.id]?indiv(r.id,zoo.ind):null,vx=ind?variantOf(r.id,ind):null;
   let b;if(vx){b=buildKind(vx.def,r.id,'',vx);b.g.scale.multiplyScalar(ind.k);}else try{b=d.build();}finally{if(pal0)PAL[pk]=pal0;}
   b.owner={b:b,pos:b.g.position,grab:null,reach:0,shapesW:null};
   const size=d.size,floor=r.floor||d.floor;
@@ -21364,7 +21303,7 @@ function labEnter(spec, asPlayer) {
     try {
       if (document.exitPointerLock) document.exitPointerLock();
     } catch (e) {}
-    const size = (spec || lab.spec || SPECS.soft).size || 2;
+    const size = (spec || lab.spec || SPECS.arrow).size || 2;
     lab.o.copy(
       V3(0, 0, 1)
         .applyQuaternion(player.g.quaternion)
@@ -21381,7 +21320,7 @@ function labEnter(spec, asPlayer) {
     ? 'drag to turn'
     : 'drag a knot or a part, wheel on it to size it, double-click the body for a knot · drag the water to turn · space, s, r, p, l as ever';
   hintEl.style.opacity = lab.player ? 0 : 1; // the creator says nothing it can show (v11.248)
-  labLoad(spec || lab.spec || SPECS.soft);
+  labLoad(spec || lab.spec || SPECS.arrow);
 }
 function labLeave() {
   if (mode !== 'lab') return;
