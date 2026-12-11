@@ -15783,7 +15783,7 @@ founders; back takes them out of the scene and puts the camera at the menu's sho
 the same click on a name, unchanged.
 
 **Cost**: none in play (nothing runs unless the new game page is open). Opening it builds three bodies (the bestiary's builds) and counts the
-loaded plants: SPOT_MS ms a look in headless Chromium, at most a few looks while the cells stream.
+loaded plants: 49 ms a look in headless Chromium (plain script, no drawing), at most a few looks while the cells stream, then none.
 
 **Unseen, ask in this order.**
 1. New game: do the three read at a glance — which is which, which walks — and is the click obvious?
