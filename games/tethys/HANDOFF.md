@@ -4,11 +4,13 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
-**v11.313 (11 Dec 2026): the shore's foam — white, lines that travel in** (atmosphere.js `FOAM_COV`, `FOAM_SUN`, `shoreFoam`, `SHORE`; scene.js
+**v11.316 (11 Dec 2026): the shore's foam — white, lines that travel in** (atmosphere.js `FOAM_COV`, `FOAM_SUN`, `shoreFoam`, `SHORE`; scene.js
 `waveBrk`, `BRK_CREST`). The foam was translucent and lit by the sky alone (the teal showed through: cyan), and the bores' phase was one over a
 whole shallow flat (a grey sheet pulsing). Now foam is opaque where it is and sunlit; a bore is a front at a falling depth, 1.2 m wide whatever the
 slope; the water's edge a line; the surf's breaking excess counts on the crests. The surface's draw unchanged (test/fill.js). **Ask**: CHANGELOG
-v11.313 Unseen 1–2 (white enough, moving as surf; too little anywhere).
+v11.316 Unseen 1–2 (white enough, moving as surf; too little anywhere).
+
+**v11.314 (11 Dec 2026): clouds from above, and the rain's design** (atmosphere.js `cloudVol`, `CLD_LID`, `cloudLid`; horizon.js `renderFrame`; CLOUDS.md §10). Over the deck the clouds were missing: the march returned nothing for a falling ray. Now it marches falling rays from the deck's top (or the eye) to its base into the same low-resolution target, and a lid at the deck's top (its base with the eye inside), in the near pass and the horizon's, lays it over the world with the depth test. Over the deck in SwiftShader the cloud target is 3.7 → 252 ms of a 577 → 802 ms frame; under it nothing changes. The march's dither, upscaled, read as hatching from above: a 4×4 box pass at the target's size and a magic-square dither cancel it (the target 170 → 174 ms). CLOUDS.md §10 is the rain's design: what shows a shower today and from where, and five options. **Ask**: CHANGELOG v11.314 Unseen 1–2 (the clouds from above and inside on the preview; which rain options, in what order — recommended the curtain on every ray and the footprint, then the tower). **Next**: the rain the person picks; the far trees for flight.
 
 **v11.311 (11 Dec 2026): the founder picker — the three founders alive on screen, to click** (pick.js, new; menu.js `menuFounders`,
 `menuPage`; shell.html `#pkrow`, `#pkseen`; test/player.js). New game shows the arrow, the needle and the scuttle as the bestiary's live bodies in
@@ -36,16 +38,6 @@ Found on the way: `derive` drew on the world's seeded stream (each measured body
 Tests that were pinned on the presets' bodies keep them as a fixture, `test/presets308.json`. **Ask**: CHANGELOG v11.309 Unseen 1–4 (play the
 scuttle; the list's order; its size; the arrow's eyes in the creator). **Next**: the performance pass with far trees and rocks (needs F9 reports),
 then the forest walker once WALKERS Open is answered.
-
-**v11.308 (10 Dec 2026): the shadows' flicker — the face normal from the camera, not the world** (scene.js `vFogRel`, `LIGHT_GLSL`,
-`LIGHT_CLD_POST`; test/horizon.js). The run of fixes' first. The light block's face normal was the screen derivatives of the world position, which
-32-bit floats hold to 4 mm at 46 km: noise near the eye far from the origin, so the shadow's standoff flipped into the surface and the ground shadowed
-itself in a speckle that changed every frame (the person plays with the world's shadows and the ground casting: report #286). Now from the point
-relative to the camera. At #286's place, a probe of frame-to-frame flicker ×0.15 (0.934 → 0.139); near the stage, where it barely showed, the same.
-Cost: none measurable (one varying more; no draw, uniform or program more). **Ask**: the flicker on the land far from the stage; if any is left,
-whether it steps as clouds pass (the world map's redraw on the light's turn, the next suspect). **Known, not changed**: the `texels` mode's world grid
-(`PIX_GRID_V` 'world') is a world position too, the same arithmetic (off by default). **Next**: the player as a species of the world (the run of
-fixes, 3); the walkers' doc is v11.307.
 
 ## Open
 

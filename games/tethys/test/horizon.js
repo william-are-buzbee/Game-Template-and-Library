@@ -93,7 +93,7 @@ const names=rn.land.children.map(m=>m.name);ok(names[0]==='m168'&&names.indexOf(
   const rms=Math.sqrt(g2/(n*2));ok(gm<0.3&&rms>0.08&&rms<0.2,'the warp bends a wave, never folds it: its slope '+rms.toFixed(3)+' rms ('+gm.toFixed(3)+' at most) — a heading and a length that wander by ~±8° and ±13%');
   const wind=X.WAVES.filter(w=>w.L<20).length,cnt=(s,r)=>(s.match(r)||[]).length;
   ok(cnt(X.WAVE_GLSL,/sin\(dot\(pw,/g)===2*wind&&cnt(X.WAVE_GLSL,/sin\(dot\(p,/g)===2*(X.WAVES.length-wind+X.SEA_WARP.length)&&cnt(X.WAVE_PAIR_GLSL,/sin\(dot\(pw,/g)===wind&&cnt(X.WAVE_SLOPE_GLSL,/dot\(pw,/g)===wind&&X.WAVE_SLOPE_GLSL.includes('*pj.xy+'),
-    'every sum reads the wind sea ('+wind+' waves) at the warped point and the swell at the point (the height and, since v11.313, the breaking on the crests); the slope turns by the warp');
+    'every sum reads the wind sea ('+wind+' waves) at the warped point and the swell at the point (the height and, since v11.316, the breaking on the crests); the slope turns by the warp');
   ok(X.RIP_GLSL.includes('swo=pw-ps;')&&X.CAU_GLSL.includes('swo=pw-ps;'),'the ripples and the caustics ride the warped wind sea, as the surface draws it');}
 // v11.308 (the shadows' flicker): the light block's face normal (the shadow's standoff side, the caustic's and the clouds' facing) is the screen derivatives of
 // a position. vFogPos is the world's, and 32-bit floats hold it to 4 mm at 46 km — coarser than the pixels near the eye, so the normal was noise there and the

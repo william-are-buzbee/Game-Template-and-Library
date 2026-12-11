@@ -15790,7 +15790,43 @@ loaded plants: 49 ms a look in headless Chromium (plain script, no drawing), at 
 2. The spot: it is chosen by the plants round the stage; when it lands somewhere ugly (a boulder or a shed in the foreground), say where.
 3. The seen row: names only. Small live bodies instead, or fine as names?
 
-## v11.313 — the shore's foam: white, and lines that travel in, not a sheet over the shallows (11 Dec 2026)
+## v11.314 — clouds from above, and the rain's design (11 Dec 2026)
+
+The person (11 Dec 2026): *"Make clouds visible when you're above them"*, and of the rain: *"we need to figure out how to make rain read really
+clearly from anywhere, even above the rain cloud."*
+
+**Clouds from above** (atmosphere.js `cloudVol`, `CLD_LID`, `cloudLid`; horizon.js `renderFrame`). The cloud march (`cloudVol`, CLOUDS.md §8)
+returned nothing for a ray that falls: over the deck, looking down, the ray met the ground or the sea first, and the dome is behind both. A flyer
+over the clouds saw the land through them as through a clear sky, the clouds' shadows on it and no cloud.
+- `cloudVol` marches a falling ray from the deck's top (or the eye, inside the deck) to its base, with the same light, bands and haze as a rising
+  one. The march runs where it did, into the low-resolution target (`CLDP`), so a pixel costs what a sky pixel's march costs, and only over the base.
+- **The lid** lays it over the world: a square 32 km on a side at the deck's top (at its base with the eye inside the deck), one copy in the near
+  pass and one in the horizon's, drawn after the world and the sea, with the depth test. A peak over the deck stands through it; the ground and
+  the sea under it are covered. Its fragment reads the target (the colour the dome reads), or marches itself where there is none.
+- The march stops at the base, not the ground: a summit inside the deck is wrapped in the cloud in front of it.
+- From under the base nothing changes: the lid is hidden and the march's falling rays end at once.
+- **The dither** (the person, 11 Dec 2026: *"Would you mind fixing the dithering of the clouds?"*). The march's start is dithered 4×4, and from
+  above, where a ray crosses the deck in a few long steps, the upsampled pattern read as diagonal hatching. A second pass at the target's size
+  (`CLDP` `box`) now averages each pixel's 4×4 block, which holds every offset once: the pattern cancels exactly where the cloud is even. The
+  dither itself is now a pandiagonal magic square (every row, column and diagonal the same sum), so the box cancels it where the cloud changes
+  across the block too; the old order climbed with x, and the box left faint vertical stripes in the far cloud. The sky's clouds, which read the
+  same target, lose their faint grain too and are a little softer at the edge.
+
+**The rain's design** (CLOUDS.md §10): what shows a shower today and from where (the curtain is drawn on rising rays only, the rings reach 34 m,
+so from a height a shower is a cloud like the others), how rain reads from a height on Earth, and five options for the person: the tower through
+the inversion, the curtain on every ray, the footprint on the sea, the streaks in flight, lightning. Recommended: the curtain and the footprint
+first, then the tower.
+
+**What it cost.** Timed in SwiftShader (`test/fill.js`, one browser alone) against v11.312's build. Over the deck, 2.6 km up looking down (`AT=5662,2600,-3741,-0.44`): the cloud target 3.7 → 252 ms, the frame 577 → 802 ms (×1.39), the horizon's lid 12.9 ms (new); 48% of the pixels change, the clouds that were missing. Before, that target cost nothing because every falling ray returned at once; 252 ms is what a sky of cloud costs there (the coast's, looking at the sky, is 155 ms of a 3100 ms frame), and it runs at 0.35 of the screen on low, 0.5 on high. Under the deck (the coast): the same pixels, the frame ×1.06, noise. On a real GPU the march is the cost to watch: an F9 report above the deck on the 4060 says what it is. The box pass (four reads a pixel at the target's size): the target's two draws 170 → 174 ms over the deck at 3.5 km, 152 → 163 ms at the coast; the frames ×0.94 and ×1.00, noise.
+
+**Seen.** Shots from the clouds build, daylight, the camera 2.6 km and 5 km over the sea off the north coast: white cloud with its bands and shading where before there were only the clouds' shadows on the sea; a summit inside the deck wrapped in it. Faint diagonal hatching showed in the cloud from above (the march's 4×4 dither, upscaled); with the box and the new dither, at 3.5 km, it is gone, the far cloud without stripes, a fine grain left; from the coast the sky's clouds are the same with softer edges. From 1.2 km, inside the deck, the cloud is all round and a darker band lies at the horizon, the lid's far edge seen edge-on. A shower under a full cell (`CELL`), shot from the sea, 1.5 km and 3.5 km: from 3.5 km it is a cloud like the others and nothing says rain, which is §10's problem.
+
+**Unseen, ask in this order.**
+1. On the preview, `tp(2006, 1654, 3000)` in the console and look down as you fall through the deck (and `tp(…, 1100)` to start inside it):
+   do the clouds read from above, and from inside?
+2. The rain's options (CLOUDS.md §10): which, and in what order?
+
+## v11.316 — the shore's foam: white, and lines that travel in, not a sheet over the shallows (11 Dec 2026)
 
 The person (11 Dec 2026): *"Fix the strange coloration of waves crashing into the shore- there tends to be a sortof cyan-blue that ought to be the
 white foamy characteristic. Also, foam is created just for being close to the surface. Might be believable but it looks a bit odd. Otherwise this

@@ -254,7 +254,7 @@ const wgOf=w=>w.L<20?'(vec2('+w.dx.toFixed(5)+','+w.dz.toFixed(5)+')+('+w.dx.toF
 const waveAmpGLSL=(w,chop)=>'min('+w.A.toFixed(3)+'*'+(w.L<20?'('+chop+'*dw.y)':'(0.5+0.5*dw.y)')+'*clamp(pow('+(w.L*0.5).toFixed(2)+'/dw.x,0.25),1.0,'+WAVE_SHOAL_MAX.toFixed(2)+'),cap)';
 const waveSumGLSL=(name,chop,wshName,fade)=>'float '+name+'(vec2 p,float t,float '+(fade==='sp'?'sp':'rm')+',vec2 dw){float h=0.0;float cap='+WAVE_BRK.toFixed(2)+'*dw.x;'+swGLSL('p',false)+
   WAVES.map((w,i)=>'h+='+waveAmpGLSL(w,chop)+'*mix('+WSH_MEAN.toFixed(4)+','+wshName+'(sin(dot('+wpOf(w)+',vec2('+w.dx.toFixed(5)+','+w.dz.toFixed(5)+'))*'+w.k.toFixed(5)+'-'+w.w.toFixed(5)+'*t+'+w.ph.toFixed(4)+')),1.0-smoothstep('+(fade==='sp'?(w.L*0.14).toFixed(2)+','+(w.L*0.30).toFixed(2):WAVE_FADE_D[i][0].toFixed(2)+','+WAVE_FADE_D[i][1].toFixed(2))+','+(fade==='sp'?'sp':'rm')+'));').join('')+'return h;}\n';
-// v11.313, the person (11 Dec 2026): "foam is created just for being close to the surface. Might be believable but it looks a bit odd." To v11.312 waveBrk was
+// v11.316, the person (11 Dec 2026): "foam is created just for being close to the surface. Might be believable but it looks a bit odd." To v11.312 waveBrk was
 // the excess alone, a function of the depth: wherever the floor shoals a wave past breaking, a sheet of foam lay still on the water. A wave breaks at its crest, and
 // its foam is where a crest has just been: each wave's excess now counts on its crest (sin of its phase over s), so the surf comes in as lines with the waves. Where
 // the mesh no longer draws the wave (its spacing over fade × L, the waves' own fade in waveH) the crest is gone too, and the excess is the steady band it was — the
