@@ -7,8 +7,9 @@ Add the new version's paragraph at the top; take out what is no longer true; kee
 **v11.316 (11 Dec 2026): the shore's foam — white, lines that travel in** (atmosphere.js `FOAM_COV`, `FOAM_SUN`, `shoreFoam`, `SHORE`; scene.js
 `waveBrk`, `BRK_CREST`). The foam was translucent and lit by the sky alone (the teal showed through: cyan), and the bores' phase was one over a
 whole shallow flat (a grey sheet pulsing). Now foam is opaque where it is and sunlit; a bore is a front at a falling depth, 1.2 m wide whatever the
-slope; the water's edge a line; the surf's breaking excess counts on the crests. The surface's draw unchanged (test/fill.js). **Ask**: CHANGELOG
-v11.316 Unseen 1–2 (white enough, moving as surf; too little anywhere).
+slope; the water's edge a line; the surf's breaking excess counts on the crests, held to 1 and fading past 1.5–4× breaking (the preview's white squares over the flats from the air,
+fixed in the same version). The surface's draw unchanged (test/fill.js). **Ask**: CHANGELOG v11.316 Unseen 1–3 (white enough, moving as surf; too
+little anywhere; no white blocks through a tide). Open: the shallows' green (the water's colour) — the person's call.
 
 **v11.314 (11 Dec 2026): clouds from above, and the rain's design** (atmosphere.js `cloudVol`, `CLD_LID`, `cloudLid`; horizon.js `renderFrame`; CLOUDS.md §10). Over the deck the clouds were missing: the march returned nothing for a falling ray. Now it marches falling rays from the deck's top (or the eye) to its base into the same low-resolution target, and a lid at the deck's top (its base with the eye inside), in the near pass and the horizon's, lays it over the world with the depth test. Over the deck in SwiftShader the cloud target is 3.7 → 252 ms of a 577 → 802 ms frame; under it nothing changes. The march's dither, upscaled, read as hatching from above: a 4×4 box pass at the target's size and a magic-square dither cancel it (the target 170 → 174 ms). CLOUDS.md §10 is the rain's design: what shows a shower today and from where, and five options. **Ask**: CHANGELOG v11.314 Unseen 1–2 (the clouds from above and inside on the preview; which rain options, in what order — recommended the curtain on every ray and the footprint, then the tower). **Next**: the rain the person picks; the far trees for flight.
 

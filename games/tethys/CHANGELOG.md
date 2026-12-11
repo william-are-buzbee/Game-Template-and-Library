@@ -15846,6 +15846,18 @@ grey translucent sheet over the whole shallow flat, pulsing once a swell period,
 - **The surf's breaking excess** (scene.js `waveBrk`, `BRK_CREST`) was a function of the depth alone: where the floor shoals a wave past
   breaking, foam lay still on the water. It now counts on each wave's crest (sin of its phase over 0.35–0.95), so it comes in with the waves;
   where the mesh no longer draws a wave the crest goes too and the excess is the steady band it was, which the far sea's `seaBrk` draws on.
+- **The sheets from the air** (the person, 11 Dec 2026, of this version's preview: *"I waited a bit longer and then noticed something worse, which was
+  the entire shore turning white around me. So I flew up to 400 feet over my position ... It was making white blocks in squares."*). Found with
+  the tide held (−1 m, +0.2 m) 120 m over the shore place, each object hidden in turn and then `waveBrk` alone: the breaking excess, not the
+  shore's foam. Three faults. Where the mesh no longer draws a wave this version left the excess whole, so seen from the air every flat under a
+  metre or two of water was white, its edges the floor map's ~36 m cells. Over a flat 0.5 m deep a wave is 2–3 times past breaking, and that
+  excess × the crest saturated over most of each wave's cycle, the waves together all of it. And the wave's excess has no end: the waves arrive
+  whole over any flat or lagoon, for want of shelter. Now the excess is held to 1 before the crest counts it; past 1.5–4 times breaking
+  (`BRK_CREST.over`) it fades, the surf over and spent; and where the crest is not drawn it counts at the crests' mean cover (`BRK_CREST.mean`
+  0.25), the far sea's `seaBrk` the same. The bores' slope gate (`SHORE.slope`, v11.169's, for the contour lines over a flat) was dropped by this
+  version's rewrite and is back, and the edge's width can no longer reach 0 on a dead flat (`SHORE.flat[0]` 0.02: `smoothstep(0, 0, x)` is
+  undefined in GLSL, and a GPU may answer 1 for a whole flat). Seen after, at −1 m and +0.2 m: the flats clear, a line at each waterline, a few
+  crest lines in the shallows.
 
 **What it cost.** test/fill.js beside main (SwiftShader, 1600×900, the least of 3 frames), the surface's draw: the shore place 266 ms against
 265 (×1.00), the coast 352 against 345 (×1.02, within the run's spread: unchanged draws moved −3% to +19%). `waveBrk` adds a sine per wave per
@@ -15857,3 +15869,4 @@ each of the shore's two foams alone: the bores now white lines on the bar's slop
 **Unseen, ask in this order.**
 1. The shore in play on the preview: white enough, and does the foam move as surf should (lines coming in, the edge running up and back)?
 2. Too little foam now anywhere you liked it? Each piece is one number: `FOAM_COV`, `SHORE.lw`, `SHORE.edge`/`run`, `BRK_CREST.s`.
+3. Wait through a tide and fly up 120 m: no white blocks? (The green of the shallows is the water's colour, not foam: a separate question.)

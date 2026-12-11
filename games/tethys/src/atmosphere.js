@@ -75,7 +75,7 @@ const CREST={col:[0.16,0.62,0.52],k:2.0,g:0.8,cap:12.0,h:[0.0,0.6]};
 // slope m — which bunches the lines as the water shoals and bends them to the depth contours, as refraction bends real breakers; each line sharp at its front and
 // decaying behind it (`tail`), broken by a value noise (`brk`). ω the longest swell's (9.8 s). Topside, and a paler patch from below. `shore foam` on the effects
 // list, its strength `shoreK`.
-const SHORE={H:[-12,4],edge:0.12,run:0.15,flat:[0.0,0.1],zone:[0.7,1.3],lw:1.2,trail:0.6,brk:[0.30,0.62],k:0.9,dmax:6.0}; // slope: the bores only where the floor rises (v11.169, seen: over a 2–3 m flat — all inside the breaking depth — the lines traced every bump of the depth like a contour map); mMin: the least slope the phase takes
+const SHORE={H:[-12,4],edge:0.12,run:0.15,flat:[0.02,0.1],slope:[0.02,0.07],zone:[0.7,1.3],lw:1.2,trail:0.6,brk:[0.30,0.62],k:0.9,dmax:6.0}; // slope: the bores only where the floor rises (v11.169, seen: over a 2–3 m flat — all inside the breaking depth — the lines traced every bump of the depth like a contour map); mMin: the least slope the phase takes
 const NEAR_N=5*CH_RES+1,NEAR_D=new Uint8Array(NEAR_N*NEAR_N*4),NEAR_F=new THREE.DataTexture(NEAR_D,NEAR_N,NEAR_N,THREE.RGBAFormat,THREE.UnsignedByteType);NEAR_F.minFilter=NEAR_F.magFilter=THREE.LinearFilter;NEAR_F.generateMipmaps=false;NEAR_F.wrapS=NEAR_F.wrapT=THREE.ClampToEdgeWrapping;NEAR_F.needsUpdate=true;
 // The foam's look (v11.316; the person, 11 Dec 2026: "a sortof cyan-blue that ought to be the white foamy characteristic. Also, foam is created just for
 // being close to the surface"). Seen at the start's shore, before: the bores a translucent grey sheet over the whole shallow flat, pulsing once a swell
@@ -106,7 +106,7 @@ const SHORE_GLSL='uniform sampler2D uNearF;uniform vec4 uNearO;uniform vec4 uSho
   'float A='+SH_SW.toFixed(3)+'*(0.5+0.5*en)+'+SH_CH.toFixed(3)+'*uChop*en;float H=2.0*A,db=H/0.78,dd=max(d,0.0);'+
   'float brk=smoothstep('+SHORE.brk[0].toFixed(2)+','+SHORE.brk[1].toFixed(2)+',shNoise(p*0.35+vec2(t*0.07,-t*0.05)));'+
   'float fr=fract('+(SH_W0/(2*Math.PI)).toFixed(5)+'*t+0.13*shNoise(p*0.06)),df=db*'+SHORE.zone[1].toFixed(2)+'*(1.0-fr),w=max(m,0.004)*'+SHORE.lw.toFixed(2)+',x=(dd-df)/w;'+
-  'float band=(x<0.0?exp(-4.0*x*x):exp(-'+SHORE.trail.toFixed(2)+'*x))*smoothstep(0.0,0.08,1.0-fr)*smoothstep(db*'+SHORE.zone[1].toFixed(2)+',db*'+SHORE.zone[0].toFixed(2)+',dd)*min(H/0.3,1.0)*mix(0.35,1.0,brk);'+
+  'float band=(x<0.0?exp(-4.0*x*x):exp(-'+SHORE.trail.toFixed(2)+'*x))*smoothstep(0.0,0.08,1.0-fr)*smoothstep(db*'+SHORE.zone[1].toFixed(2)+',db*'+SHORE.zone[0].toFixed(2)+',dd)*min(H/0.3,1.0)*mix(0.35,1.0,brk)*smoothstep('+SHORE.slope[0].toFixed(3)+','+SHORE.slope[1].toFixed(3)+',m);'+
 'float run=0.5+0.5*sin('+SH_W0.toFixed(4)+'*t);float edge=(1.0-smoothstep(0.0,('+SHORE.edge.toFixed(2)+'+'+SHORE.run.toFixed(2)+'*H*run)*clamp(m/'+SHORE.flat[1].toFixed(3)+','+SHORE.flat[0].toFixed(2)+',1.0),dd))*mix(0.5,1.0,brk)*(0.4+0.6*min(H/0.4,1.0));'+
   'return clamp(max(band*'+SHORE.k.toFixed(2)+',edge),0.0,1.0)*uShore.x;}\n';
 const SN=Q.surf,SR=FAR*1.05,SSTEP=SR*0.06*2/SN; // reaches past the far plane; ~1 unit between vertices under the camera (v11.4: was 2.1, which could not resolve the chop), ~50 at the edge
