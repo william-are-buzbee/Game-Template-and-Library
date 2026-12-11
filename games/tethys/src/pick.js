@@ -28,9 +28,9 @@ function pickEnter(){
 let PICK_G=null;
 function pickGrid(){const L=PICK.rings[PICK.rings.length-1]+40,c=PICK.cell,n=Math.ceil(2*L/c),G=PICK_G&&PICK_G.n===n?PICK_G:(PICK_G={n:n,L:L,a:new Float32Array(n*n)});G.a.fill(0);
   const x0=STAGE.x-L,z0=STAGE.z-L,ox=ORIGIN.x,oz=ORIGIN.z;
-  for(const P of POOLS.values()){const top=P.f&&P.f.top||0;if(top<0.3||!P.n)continue;const M=P.im.instanceMatrix.array;
+  for(const P of POOLS.values()){const top=P.f&&P.f.top||0;if(!P.n)continue;const M=P.im.instanceMatrix.array,R0=P.R0||0;
     for(let k=0;k<P.n;k++){const i=Math.floor((M[k*16+12]+ox-x0)/c),j=Math.floor((M[k*16+14]+oz-z0)/c);if(i<0||j<0||i>=n||j>=n)continue;
-      const h=top*len3(M[k*16+4],M[k*16+5],M[k*16+6]);if(h<=0.6)continue;const w=Math.min(h,6),q=Math.min(3,Math.floor(h*0.25/c)); // a tall stalk leans in the swell: counted over a disc a quarter of its height across
+      const sy=len3(M[k*16+4],M[k*16+5],M[k*16+6]),h=top*sy,rr=R0*sy;if(h<=0.6&&rr<0.8)continue;const w=Math.max(Math.min(h,6),Math.min(rr,3)),q=Math.min(3,Math.floor(h*0.25/c)); // low but wide (a table, a cup) counted by its reach // a tall stalk leans in the swell: counted over a disc a quarter of its height across
       for(let dj=-q;dj<=q;dj++)for(let di=-q;di<=q;di++){const a=i+di,b=j+dj;if(a>=0&&b>=0&&a<n&&b<n&&di*di+dj*dj<=q*q+1)G.a[b*n+a]+=w;}}}
   for(const ch of chunks.values())for(const m of ch.flora){const M=m.instanceMatrix.array; // a cell's own meshes (the buttons, the rafts, a few more): no height to hand, each counted as 2 m
     for(let k=0;k<m.count;k++){const i=Math.floor((M[k*16+12]+ch.ox-x0)/c),j=Math.floor((M[k*16+14]+ch.oz-z0)/c);if(i>=0&&j>=0&&i<n&&j<n)G.a[j*n+i]+=2;}}
