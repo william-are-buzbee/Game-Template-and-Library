@@ -49,6 +49,19 @@ canvas{display:block;outline:none;touch-action:none}
 #msaves.on,#mfound.on{display:flex}
 #mslots,#mfounders{display:flex;flex-direction:column;gap:6px;max-height:52vh;overflow-y:auto;pointer-events:auto;background:rgba(3,8,15,.6);padding:10px 16px;scrollbar-width:thin;scrollbar-color:rgba(200,215,225,.25) transparent}
 .slot span.w{min-width:16em;opacity:.6}
+/* v11.311 (pick.js): the founders alive at the stage — the page is the whole screen, each name under its body, the seen a row of names at the foot */
+#mfound{position:absolute;inset:0;margin:0;padding:0 0 7vh;background:none;justify-content:flex-end;gap:16px}
+#mfounders{display:block;max-height:none;overflow:visible;background:none;padding:0;pointer-events:none}
+#pkrow .pk{position:fixed;transform:translateX(-50%);padding:8px 22px;background:radial-gradient(ellipse at center,rgba(3,8,15,.42) 0%,rgba(3,8,15,.2) 50%,rgba(3,8,15,0) 75%);display:flex;flex-direction:column;align-items:center;gap:7px;pointer-events:auto;cursor:pointer;text-align:center;color:rgba(232,240,244,.9);text-shadow:0 0 8px rgba(0,0,0,.95),0 0 3px rgba(0,0,0,.9);transition:color .3s}
+#pkrow .pk b{font-weight:300;font-size:22px;letter-spacing:.45em;text-indent:.45em}
+#pkrow .pk span{font-size:11px;letter-spacing:.16em;opacity:.65;max-width:17em;line-height:1.6;transition:opacity .3s}
+#pkrow .pk.on,#pkrow .pk:hover{color:#fff}
+#pkrow .pk.on span,#pkrow .pk:hover span{opacity:1}
+#pkseen{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:8px 20px;max-width:70vw;pointer-events:auto;padding:9px 18px;background:rgba(3,8,15,.45)}
+#pkseen i{font-style:normal;font-size:12px;letter-spacing:.24em;cursor:pointer;color:rgba(232,240,244,.8);text-shadow:0 0 6px rgba(0,0,0,.9)}
+#pkseen i:hover{color:#fff}
+#menu.picking #title{opacity:0!important;transition:none}
+
 .slot{display:flex;align-items:baseline;gap:22px;padding:6px 14px;cursor:pointer;font-size:12px;letter-spacing:.18em;color:rgba(232,240,244,.92);text-shadow:0 0 6px rgba(0,0,0,.8);transition:color .3s;font-variant-numeric:tabular-nums;white-space:nowrap}
 .slot:hover{color:rgba(240,245,248,.95)}
 .slot b{font-weight:300;font-size:14px;letter-spacing:.3em;min-width:9em}
