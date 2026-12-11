@@ -15861,7 +15861,7 @@ grey translucent sheet over the whole shallow flat, pulsing once a swell period,
 
 **What it cost.** test/fill.js beside main (SwiftShader, 1600×900, the least of 3 frames), the surface's draw: the shore place 266 ms against
 265 (×1.00), the coast 352 against 345 (×1.02, within the run's spread: unchanged draws moved −3% to +19%). `waveBrk` adds a sine per wave per
-vertex of the surface (~37k vertices on the high tier); `shoreFoam` traded a square root and a division for an exponential.
+vertex of the surface (~37k vertices on the high tier); `shoreFoam` traded a square root and a division for an exponential. The sheets' fix (a min and a smoothstep a wave): the surface 258 → 252 ms at the shore, 335 → 343 at the coast (×0.98, ×1.02, the run's spread).
 
 **Seen.** Headless Chromium at the shore place, from the eye at the surface, from 6 m and from 60 m straight down, before and after; and with
 each of the shore's two foams alone: the bores now white lines on the bar's slope, the edge a line round the shore, the flat between clear.
