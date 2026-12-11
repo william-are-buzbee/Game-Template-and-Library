@@ -347,9 +347,9 @@ function poolCull(dt){ // after cullChunks has set every cell's visible and near
     if(moved){P.calm=0;P.nDraw=poolEnd(P);P.nNear=L?poolEndNear(P):P.nDraw;}else P.calm+=dt||0;
     const loose=P.nDraw-P.nVis+(L?P.nNear-(P.nVis-P.nFar):0); // hidden instances drawn, and (a copy's pool) far ones the whole plant's draw passes over
     if(P.calm>=POOL_CALM&&loose*8>P.nDraw&&loose>bl){best=P;bl=loose;}
-    else if(POOL_BUSY.on&&P.calm<POOL_CALM&&loose*8>P.nDraw&&(P.busyT=(P.busyT||0)+(dt||0))>=POOL_BUSY.gap){const w=loose*poolVerts(P);if(w>=POOL_BUSY.min)poolBusyQ.push(P,w);}
+    else if(POOL_BUSY.on&&P.calm<POOL_CALM&&loose*8>P.nDraw){const w=loose*poolVerts(P);if(w>=POOL_BUSY.min)poolBusyQ.push(P,w);}
     P.im.count=poolCount(P);}
-  if(!best&&poolBusyQ.length){best=poolBusy();if(best)best.busyT=0;}poolBusyQ.length=0;
+  if(!best&&poolBusyQ.length)best=poolBusy();poolBusyQ.length=0;
   if(best){poolPack(best);best.im.count=poolCount(best);}
 }
 // v11.310: packing in motion. Flying over the highland of report #297 (tp(−15576, 1967), 20 m/s and turning) the plants drew 11.8M triangles a frame
@@ -358,7 +358,7 @@ function poolCull(dt){ // after cullChunks has set every cell's visible and near
 // of the hidden *instances* for 25 times the bytes; reckoned by the hidden *vertices* the tall pools are the opposite case, a few thousand instances
 // each worth a thousand vertices. So while a pool's flags move, it may still be packed when its hidden instances' vertices are at least `min` and the
 // pack moves at most `cap` bytes: the most vertices saved a byte first, one pack a frame (a still pool's, as before, first).
-const POOL_BUSY={on:true,min:3e5,cap:1<<20,gap:0.1};
+const POOL_BUSY={on:true,min:3e5,cap:1<<20};
 const poolBusyQ=[]; // the pools in motion worth a pack this frame: pool, hidden vertices, …
 function poolVerts(P){const g=P.im.geometry;return g.index?g.index.count:g.attributes.position.count;} // a whole plant's vertices drawn an instance (pulled: its stride)
 function poolBusy(){let best=null,bw=0;

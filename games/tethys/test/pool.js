@@ -71,11 +71,11 @@ ok(s0.every(([f,ch,b])=>same(b,blockOf(f,ch))),'every block\'s data intact');
 const c5=all.find(ch=>ch!==m5);c5.near=false;X.poolCull(0);check('a corner cell past FLORA_FAR too');u=sent();ok(u.data===0&&s0.every(([f,ch,b])=>same(b,blockOf(f,ch))),'intact again, '+u.hide+' bytes of flags sent');
 // in motion (v11.310, POOL_BUSY): a pool whose hidden vertices pass `min` is packed though its flags have not stood still (dt 0: never calm), one a frame,
 // the bytes sent what poolPackBytes said, and no pack over `cap`
-{const B=X.POOL_BUSY,m0=B.min,c0=B.cap,g0=B.gap;B.min=1;B.gap=0;let packs=0,bad=[];
+{const B=X.POOL_BUSY,m0=B.min,c0=B.cap;B.min=1;let packs=0,bad=[];
   for(let f=0;f<6;f++){const want=new Map();for(const P of X.POOLS.values())want.set(P,X.poolPackBytes(P));const st=starts();X.poolCull(0);const u=sent();
     const moved=[...X.POOLS.values()].filter(P=>P.blocks.some(b=>b.start!==st.get(b)));if(moved.length>1)bad.push('frame '+f+': '+moved.length+' pools packed');
     if(moved.length===1){packs++;const w=want.get(moved[0]);if(u.data+u.hide!==w)bad.push(moved[0].f.id+': sent '+(u.data+u.hide)+' bytes, poolPackBytes '+w);if(w>B.cap)bad.push(moved[0].f.id+': '+w+' bytes over the cap');}}
-  B.cap=0;const st=starts();X.poolCull(0);const none=[...X.POOLS.values()].every(P=>P.blocks.every(b=>b.start===st.get(b)));sent();B.min=m0;B.cap=c0;B.gap=g0;
+  B.cap=0;const st=starts();X.poolCull(0);const none=[...X.POOLS.values()].every(P=>P.blocks.every(b=>b.start===st.get(b)));sent();B.min=m0;B.cap=c0;
   ok(packs>0&&bad.length===0&&none,'in motion: '+packs+' pools packed one a frame, each sending what poolPackBytes said; none over a cap of 0'+(bad.length?' — '+bad.slice(0,3).join('; '):''));
   ok(s0.every(([f,ch,b])=>same(b,blockOf(f,ch))),'every block\'s data intact after packing in motion');}
 // still: the pools pack one a frame once POOL_CALM has passed with an eighth of the draw hidden
