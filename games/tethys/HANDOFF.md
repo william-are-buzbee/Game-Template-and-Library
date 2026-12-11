@@ -4,6 +4,15 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.310 (11 Dec 2026): the performance pass, 1 — packing the tall pools in motion** (chunks.js `POOL_BUSY`, `poolBusy`, `poolPackBytes`,
+`poolPack`'s runs; test/pool.js). Report #297's worst place, a cloud forest 758 m up (tp(−15576, 1967)), read 14.6M triangles a frame where 7.6M
+are on screen once the pools are packed: the instances a turn hides stay in the draw until a pool stands still 0.4 s, and in flight none does.
+Now a pool in motion is packed when its hidden instances' vertices pass 300k and the pack is under 1 MB (the trees' pools; the herbs' are 2.5–2.9 MB
+and are not). Flying over the place: the plants' triangles 11.8M → 9.1M a frame, the trees within 10% of what is in sight, for 0.07 ms of CPU and
+~185 KB sent a frame. Still places: the same pixels and counts. **Ask**: CHANGELOG v11.310 Unseen 1–2 (an F9 report flying there; the trees'
+middle distance). **Next** (the person's order, 11 Dec 2026, "no rush"): the founder picker as live 3D animals; the shore foam; the map's natural
+colours; clouds from above; the rain's design; the far trees for flight as a series (Not done 1 is its first step).
+
 **v11.309 (10 Dec 2026): the player as a species of the world, and the scuttle playable from the strand** (PLANET "No player species";
 creatures_defs.js `FOUNDER_OF`; player.js `bodyKind`, `startSpot(C)`; save.js `OLD_CLADES`). The person: *"let the player begin as a land animal …
 right now I flop around on land"*, and *"let those old saves go"*. The soft-arm, finback and coilshell (SPECS, DEFS, ROSTER, `CLADE_PRESETS`) are
@@ -40,19 +49,6 @@ strand near the stage is young, so black. The tussock, the scrub and the cushion
 `strand()` in the console plants on the shore nearest the player each candidate in its band by height over the sea: the tidewood re-read on
 stilt roots with seedlings hanging, the wrack, the creeper, the succulent mat, the wind-sheared spray shrub, the leaning crown, the tree on stilts.
 **Ask**: which forms go into the world (Open 11); the black sand at the stage. **Next** (the person, 10 Dec 2026, of v11.304 in play: *"outstanding"*; *"some of the distant trees need work and possibly the moss on the trees in some places"*): before the strand's picks, a run of fixes so the game plays better, in a chat of its own — (1) the shadows' flicker, an old one; (2) a performance pass (F9 reports from the worst places first); (3) the player a species of the world, grown, with no player clades: the arrow for the ringmouths, the needle for the slowbloods, no juvenile start (PLANET.md, the roster's head; DIRECTION.md decided 6 struck; the same day); (4) distant trees seen far off, and (5) distant rocks, without the pop on land, at little cost (one project with 2: the far tree forms one merged draw, the rocks faded in); (6) the first walker and flyer (LANDLIFE: the crosser, a tern-sized flying ringmouth nesting on the strand; the scuttle ashore), a design doc first. Order proposed: 1, 3, then 2 with 4 and 5, then 6.
-
-**v11.304 (10 Dec 2026): the strata in the world — the trunked fan, the riders, the pale emergent** (LAND.md "The strata in the world (v11.304)",
-decided 14, 15; flora.js `fanTreeB`, `coatB`, `climbJB`, `climbRB`, `fixerB`, `RIDE`, `FIX_K`, `pagodaHost`; chunks.js `woodRiders`; world.js
-`WOOD_FORM.fix`; far.js `WOOD_FAR[3]`; test/strata.js). Decided 14's picks at game weight (180–2,500 triangles a plant), each by its physics: the trunked
-fan under the wet roof (the ground cover's envelopes); on the pagodas, by each tree's hash and the land's state, the coat (a moss skin on the bark — the
-trunk's own faces moved out 1.5 cm, the cloud band's 5 cm, torn at the edges; a ring at the foot, patches up the bole, the limbs' upper faces, beards,
-nests), the root-climber on the wettest, shadiest trunks and the rosette climber where it is lighter; the pale emergent as the wood's fourth form, in the
-emergent's place on young ground out of the cloud band, its crown by exposure (parasol where wind or dryness opens it, billowed in shelter, a quarter
-young). Riders are built on the pagoda variant's own trunk and drawn on its matrix. 189 pale emergents over the world; at the wet forest 5,274 of 6,114
-pagodas coated, 1,334 climbers, 3,189 trunked fans. Cost: at the wet forest from the eye a frame's draws ×1.22 (65 → 79) and triangles ×1.13 (2.99M →
-3.37M) — most of the draws the emergents' far copies, a draw a far region (to buy back if it lags); the wood place's draws ×1.12 (gpu.json updated);
-the world, the cells and the bodies the same. **Ask**: the coat as a skin (enough moss?); the emergents over the roof from a hill; the trunked
-fans' number; the root-climber reads only close. **Next**: the strand (decided 15, ahead of the dry lee): the drift line, the tidewood re-read.
 
 ## Open
 

@@ -15691,3 +15691,67 @@ Every other GPU count within 3%. derive's own stream costs one small allocation 
    the soft-arm was the mantle's body there and seated within it).
 5. Found, not changed: `compile` draws on the world's stream too (a spawn's build should; a lab rebuild, the bestiary's and the creator's builds
    should not). The same fix as derive's, when it matters.
+
+## v11.310 — the performance pass, 1: the highland's triangles, and packing the tall pools in motion (11 Dec 2026)
+
+The person, of v11.309: *"on to the performance pass"*, with F9 report #297 (kasd, 120 Hz). Its worst place was a cloud forest 758 m up,
+tp(−15576, 1967): p95 25.3 ms, the GPU 12.6 ms (main pass 8.9), 14.6M triangles a frame on average and 26.6M at worst, where the whole run's frame
+was 8.3 ms and the GPU 6.3.
+
+**What draws there.** Probes at the place (1600×900, the high tier). Still, once the pools are packed: 7.6M triangles — the candelabra 2.0M
+(1,266 a tree, 1,523 near), the platewood 1.7M (916, 1,731 near), the whorl 1.1M, the cushion 1.0M, the terrain 0.9M. The rest of the report's
+14.6M is not on screen: the same view a few frames after a turn drew 12.6M, the cushion alone 3.4M for its 1.0M. A pool draws to the end of its
+last seen block (v11.125), and the instances a turn hides stay in the draw — each running its plant's whole vertex list to the top of the
+shader, where it leaves — until the pool's flags stand still for `POOL_CALM` (0.4 s) and it is packed. Flying or turning, they never stand still.
+Flying over the place at 20 m/s, turning 0.6 rad/s, for 10 s: 11.8M triangles drawn a frame for the 5.2M of the instances in sight.
+
+**Packing in motion** (chunks.js `POOL_BUSY`, `poolBusy`, `poolPackBytes`). A pool whose flags are moving may still be packed when its hidden
+instances' vertices are at least `min` (300k) and the pack moves at most `cap` bytes (1 MB): the most vertices saved a byte first, one pack a frame,
+a still pool's (as before) first. v11.125 tried packing the small pools mid-turn by a byte cap and saved 6% of the hidden *instances* for 25 times
+the bytes; by the hidden *vertices* the tall pools are the other case — a few thousand instances, each a thousand vertices or more. And `poolPack`
+copies each run of blocks that were neighbours and stay so at once (a tree's pool is ~1,700 tiles, most of them neighbours), where it copied block
+by block: without that, packing in motion cost 0.24 ms a frame of CPU; with it, 0.07.
+
+The flight above (`/tmp` probe; the plants' triangles a frame, the CPU's `poolCull`, the bytes the packs sent):
+
+| | drawn | in sight | candelabra | platewood | whorl | cushion | poolCull ms | packs | uploaded |
+|---|---|---|---|---|---|---|---|---|---|
+| v11.309 | 11.80M | 5.24M | 2.97M | 2.47M | 2.42M | 2.31M | 0.20 | 18 | 0.7 MB |
+| v11.310 | 9.14M | 5.24M | 1.86M | 1.56M | 2.42M | 2.31M | 0.27 | 568 | 111 MB |
+
+So −23% of the plants' triangles in flight, the trees now drawn within 10% of what is in sight, for 0.07 ms of CPU and ~185 KB a frame sent
+(the uploads are ranged, one per attribute). Still, nothing changes: the pictures at the forest, the shore and the canopy are the same pixel
+for pixel; the GPU's counts the same within 0.1% (test/gpu.js; gpu.json unchanged). The herbs are not helped: the whorl's and the cushion's
+pools are 30,000+ instances, 2.5–2.9 MB a pack, over the cap.
+
+**Not done, and why** (the person's call, each a change of look):
+1. A middle distance for the trees. The candelabra and the platewood are drawn whole (1,266 and 916 triangles) to 220 m on the high tier, then as
+   their far copy (48 and 62). Halving their sides, as the ground cover's light copies do (grow.js `PLOD`), saves 7–13%: their triangles are
+   plates, flat fans with no sides to lose. A middle copy would be a new form of each tree (its plates kept, its limbs and rings fewer) from ~90 m.
+   The bound: moving the far copy in to 90 m (the low tier's switch) took the two from 2.9M to 1.6M at the highland's view; a middle copy of a
+   few hundred triangles keeps some of that. It is also the start of the far trees for flight.
+2. The high tier with light copies (`Q.lod` 60, the low tier's mechanism): −10% of the triangles at the highland, the cushion drawn twice over
+   (its cut, 50 m, is inside the copy's 60, so the copy's draw is all hidden instances). Not worth it as it stands.
+
+**Tests.** test/pool.js: in motion (dt 0, never calm) with `min` 1, a pool is packed one a frame, the bytes sent are what `poolPackBytes` said,
+a cap of 0 packs nothing, and every block's data is intact.
+
+**Cost**: the table above; test/perf.js against main:
+
+| measure | before | after | ratio |
+|---|---|---|---|
+| every kind's build, ms (first / again) | 89.3 / 6.7 | 87.8 / 6.6 | ×0.98 / ×0.99 |
+| a cell at forest / atoll / platform / sea / wood, ms | 50.9 / 36.2 / 25.4 / 10.5 / 13.5 | 52.4 / 34.8 / 25.8 / 10.8 / 13.4 | ×1.03 / 0.96 / 1.01 / 1.03 / 0.99 |
+| creatures' work a frame at the forest (Chromium), ms | 1.355 | 1.338 | ×0.99 |
+| the GPU's time at forest / shore / canopy (software WebGL, a proxy; N=5), ms | 2,265 / 1,656 / 1,327 | 2,298 / 1,715 / 1,315 | ×1.01 / 1.04 / 0.99 |
+| the CPU's side of drawing at forest / shore / canopy (N=5), ms | 9.3 / 7.9 / 4.6 | 7.4 / 6.8 / 3.8 | ×0.80 / 0.86 / 0.83 |
+| triangles at forest / atoll / shore (test/gpu.js, exact) | 2,636,001 / 2,876,626 / 1,991,595 | 2,638,465 / 2,878,034 / 1,992,279 | ×1.00 |
+
+The first run (N default) flagged the forest's proxy ×1.10 and its renderFrame ×1.36 and the canopy's ×1.22, with the shore's ×0.73 the other
+way; at N=5 none is past ±20% and all three drawing times fell — noise at places that stand still, where nothing but the packing order changes
+(the counts' 0.1%). Every other GPU count the same; every body the same to the bit; the pictures the same pixel for pixel.
+
+**Unseen, ask in this order.**
+1. Fly or swim fast over a forest and turn: does it feel smoother than v11.309, and does an F9 report at tp(−15576, 1967) show the triangles
+   nearer 8M than 15M? (The GPU time is the measure; none here can read it.)
+2. The middle distance for the trees (Not done 1): worth building, as the first of the far-trees passes?

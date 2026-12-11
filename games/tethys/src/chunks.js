@@ -290,12 +290,14 @@ const POOL_CALM=0.4; // s
 function poolArrays(P){const A=[[P.im.instanceMatrix.array,16],[P.im.instanceColor.array,3]];if(P.vars)A.push([P.geo.attributes.aVar.array,1]);if(P.cur){A.push([P.geo.attributes.aCur.array,2]);A.push([P.geo.attributes.aTide.array,2]);}A.push([P.geo.attributes.aHide.array,1]);return A;}
 function poolEnd(P){const B=P.blocks;for(let i=B.length-1;i>=0;i--)if(B[i].vis)return B[i].start+B[i].count;return 0;} // the end of the last seen block: what the pool draws
 function poolEndNear(P){const B=P.blocks;for(let i=B.length-1;i>=0;i--)if(B[i].vis&&!B[i].far)return B[i].start+B[i].count;return 0;} // v11.241: the end of the last near one — what the whole plant draws when the pool has a copy
-let packTmp=new Float32Array(0);
+let packTmp=new Float32Array(0);const packRuns=[];
 function poolPack(P){ // the seen blocks first — the near, then the far (v11.241) — each side in its old order: one pass from the first block out of place through a scratch copy, one ranged upload
   const B=P.blocks,O=[];for(const b of B)if(b.vis&&!b.far)O.push(b);for(const b of B)if(b.vis&&b.far)O.push(b);for(const b of B)if(!b.vis)O.push(b);
   let i=0;while(i<B.length&&O[i]===B[i])i++;if(i===B.length)return;
   const s0=B[i].start,n=P.n;
-  for(const [a,sz] of poolArrays(P)){const len=(n-s0)*sz;if(packTmp.length<len)packTmp=new Float32Array(len);packTmp.set(a.subarray(s0*sz,n*sz));let s=s0;for(let k=i;k<O.length;k++){const b=O[k];a.set(packTmp.subarray((b.start-s0)*sz,(b.start-s0+b.count)*sz),s*sz);s+=b.count;}}
+  const R=packRuns;R.length=0;for(let k=i;k<O.length;){const a=O[k].start;let e=a+O[k].count;k++;while(k<O.length&&O[k].start===e){e+=O[k].count;k++;}R.push(a,e);} // v11.310: the blocks that were neighbours and stay so, one copy a run (a tree's pool is ~1,700 tiles, most of them neighbours)
+  for(const [a,sz] of poolArrays(P)){const len=(n-s0)*sz;if(packTmp.length<len)packTmp=new Float32Array(len);packTmp.set(a.subarray(s0*sz,n*sz));let s=s0;
+    for(let r=0;r<R.length;r+=2){const c=(R[r+1]-R[r])*sz,o=(R[r]-s0)*sz,d=s*sz;if(c<=48)for(let q=0;q<c;q++)a[d+q]=packTmp[o+q];else a.set(packTmp.subarray(o,o+c),d);s+=R[r+1]-R[r];}}
   let s=s0;for(let k=i;k<O.length;k++){O[k].start=s;s+=O[k].count;}P.blocks=O;
   poolTouch(P,s0,n-s0);P.nDraw=P.nVis;P.nNear=P.nVis-P.nFar;
 }
@@ -345,9 +347,27 @@ function poolCull(dt){ // after cullChunks has set every cell's visible and near
     if(moved){P.calm=0;P.nDraw=poolEnd(P);P.nNear=L?poolEndNear(P):P.nDraw;}else P.calm+=dt||0;
     const loose=P.nDraw-P.nVis+(L?P.nNear-(P.nVis-P.nFar):0); // hidden instances drawn, and (a copy's pool) far ones the whole plant's draw passes over
     if(P.calm>=POOL_CALM&&loose*8>P.nDraw&&loose>bl){best=P;bl=loose;}
+    else if(POOL_BUSY.on&&P.calm<POOL_CALM&&loose*8>P.nDraw){const w=loose*poolVerts(P);if(w>=POOL_BUSY.min)poolBusyQ.push(P,w);}
     P.im.count=poolCount(P);}
+  if(!best&&poolBusyQ.length)best=poolBusy();poolBusyQ.length=0;
   if(best){poolPack(best);best.im.count=poolCount(best);}
 }
+// v11.310: packing in motion. Flying over the highland of report #297 (tp(−15576, 1967), 20 m/s and turning) the plants drew 11.8M triangles a frame
+// for the 5.2M of the instances in sight: the pools never stood still for POOL_CALM, so the instances hidden by a turn stayed in the draw, each running
+// its whole plant's vertices to the top of the shader (a candelabra 3,800). The v11.125 trial packed the small pools mid-turn by a byte cap and saved 6%
+// of the hidden *instances* for 25 times the bytes; reckoned by the hidden *vertices* the tall pools are the opposite case, a few thousand instances
+// each worth a thousand vertices. So while a pool's flags move, it may still be packed when its hidden instances' vertices are at least `min` and the
+// pack moves at most `cap` bytes: the most vertices saved a byte first, one pack a frame (a still pool's, as before, first).
+const POOL_BUSY={on:true,min:3e5,cap:1<<20};
+const poolBusyQ=[]; // the pools in motion worth a pack this frame: pool, hidden vertices, …
+function poolVerts(P){const g=P.im.geometry;return g.index?g.index.count:g.attributes.position.count;} // a whole plant's vertices drawn an instance (pulled: its stride)
+function poolBusy(){let best=null,bw=0;
+  for(let i=0;i<poolBusyQ.length;i+=2){const P=poolBusyQ[i],by=poolPackBytes(P);if(by>0&&by<=POOL_BUSY.cap&&poolBusyQ[i+1]/by>bw){best=P;bw=poolBusyQ[i+1]/by;}}
+  return best;}
+function poolPackBytes(P){ // what poolPack(P) would move: every attribute from the first block out of place to the end
+  const B=P.blocks,cat=b=>b.vis?(b.far?1:0):2;let lo=2,first=-1;
+  for(let i=B.length-1;i>=0;i--){const c=cat(B[i]);if(c>lo)first=i;else lo=c;} // a block is out of place when one after it sorts before it
+  if(first<0)return 0;let fl=0;for(const [,sz] of poolArrays(P))fl+=sz;return (P.n-B[first].start)*fl*4;}
 function poolStats(){let draws=0,inst=0,hid=0;for(const P of POOLS.values()){if(P.n>0)draws++;inst+=P.n;hid+=P.nDraw-P.nVis;}return {pools:POOLS.size,draws:draws,inst:inst,hid:hid};} // the readout (main.js); hid (v11.125): instances drawn hidden, not yet packed
 function cellLee(ch){return Math.max(leeW(ch.cx,ch.cz),leeW(ch.x0,ch.z0),leeW(ch.x0+CELL,ch.z0),leeW(ch.x0,ch.z0+CELL),leeW(ch.x0+CELL,ch.z0+CELL));} // the retention field over the cell (v11.81; cellCanopy to v11.80)
 // a generator (v11.12): turf is 1200 tries a cell and the strap 2400, an envW and an fbm each; a yield every 200 keeps a step under the budget (the rng is untouched by a yield)
