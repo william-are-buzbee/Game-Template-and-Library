@@ -15851,3 +15851,37 @@ world 1.6 s against 1.5, in headless Chromium.
 **Unseen, ask in this order.**
 1. The map on the preview: natural enough, and bright enough? The land's gain and the sea's are one number each (`WMAP_GAIN`, `WMAP_SEA.gain`).
 2. Keep `m` (the heights) or drop it?
+
+## v11.317 — the clouds: sharp without the dither, the deck to the horizon, and the march across the whole deck (11 Dec 2026)
+
+The person (11 Dec 2026), of v11.314 on the preview: *"On the work tower, clouds are incredibly blurry ... it occurred right after the [dither]
+pass"*; *"Clouds shrink as you approach the cloudline, then begin to re-emerge once you're below"*; *"The clouds also pop back in sometimes when
+you're falling (I tp to 5000 feet or 10000 feet and then fall down and watch as I pass through)."*
+
+- **The blur** (atmosphere.js `CLDP`, `CLDT`). v11.314 averaged each pixel of the cloud target over its 4×4 block to cancel the march's 4×4
+  dither. The target is a fraction of the drawing buffer (`Q.cloudRes`), and the buffer drops to half on a weak GPU (main.js `resStep`): on the
+  work tower the box was 10–16 screen pixels wide. A 2×2 box over a Bayer order (every 2×2 window holds its four coarse offsets) left the fine
+  half as a grid you could see; interleaved gradient noise left diagonal streaks. Now the dither turns every frame (`uFrJ`, the golden ratio's
+  steps) and a resolve pass at the target's size keeps a history: each pixel's ray is found in the last frame's view by its direction (the
+  projection and the turn, not the move: the clouds are hundreds of metres off), the history clamped to the pixel's 3×3 in this frame (a cloud
+  or an eye that moved leaves no trail), blended in at 1 − `CLDT.a` (0.12). In ~10 frames each pixel has taken every offset: the clouds at the
+  target's own sharpness, no pattern. A resize, the first frame, or a frame without the pass starts it over. Seen, 3.5 km over the deck: the 4×4
+  box soft, the first frame noisy, 24 frames on clean and sharp; turning 0.6° a frame (34°/s at 60 fps), no smear, a thin noisy strip on the edge
+  turned into for a few frames.
+- **The shrinking** (`cloudVol`). The march's step is the greater of 30 m and 1.8% of the distance, at most `Q.march` steps (28 on the low tier,
+  80 on the high): near the deck the step stayed 30 m and the steps ran out after 0.8 or 2.4 km of the ray, short of the deck's far side, so
+  the nearer the deck the thinner the cloud drawn. With the eye at or over the deck's base (`dk`, from 200 m under it) the step is now at least
+  the ray's path through the deck ÷ `Q.march`: every ray crosses all of it. Under the deck nothing changes.
+- **The band at the horizon.** Rays within ~3° of level were faded out (`hf`), which near the deck is where all of it is; and the lid, 32 km
+  across, ended short of where those rays meet the deck, so a hard line ran across the view with sea and no cloud past it. With `dk` the fade is
+  by the distance the cloud starts at (from half the reach), the reach is 48 km (`VOL_DECK.far`), the lid as wide, and a level ray inside the
+  deck marches rather than returning nothing. Under the deck the sky is as it was.
+- **The pop** falling through: one cause found, the steps running out as above (the deck thinning, then whole again under it); no other seen in
+  a descent of 2400 m → 500 m shot every 100–400 m. If it is still there, a recording of where would find the rest.
+
+**What it cost.** test/fill.js beside main (SwiftShader, 1600×900, the least of 3 frames). 3.5 km over the deck looking down: the cloud target's two draws 171 → 243 ms (×1.42), the frame 738 → 822 (×1.11): the march now crosses the whole deck to 48 km where it stopped short, and the resolve's ten reads a pixel stand where the box's one did. Under the deck (the coast): the target 169 → 178 (×1.05), the frame ×0.96 (the run's spread; a first run there moved draws this does not touch by ×1.2–1.4). The march's steps are no more than before (`Q.march`); the reach adds none. On a real GPU over the deck it is the cost to watch: an F9 report there on the 4060 and on the work tower says what it is.
+
+**Unseen, ask in this order.**
+1. The work tower: sharp now, at the resolution it drops to?
+2. Fall from `tp(2006, 1654, 3000)` through the deck: does the cloud hold as you near it, and any pop left?
+3. Turning fast over the deck: any smear or shimmer?
