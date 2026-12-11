@@ -15851,3 +15851,32 @@ world 1.6 s against 1.5, in headless Chromium.
 **Unseen, ask in this order.**
 1. The map on the preview: natural enough, and bright enough? The land's gain and the sea's are one number each (`WMAP_GAIN`, `WMAP_SEA.gain`).
 2. Keep `m` (the heights) or drop it?
+
+## v11.318 — the rain on every ray, and its footprint (11 Dec 2026)
+
+The person (11 Dec 2026), of CLOUDS.md §10's options: *"For rain, 2 sounds great. 3 also sounds good. 1 sounds physically correct and lightning
+will be down the line."*
+
+- **The rain on every ray** (clouds.js `rainAir`, `rainShaft`; scene.js `fogAir`; option 2). A shower's curtain was the dome's alone
+  (atmosphere.js `curtain`), on rays that rise: from a hill, from the air, or with land behind it, a shower was a cloud like the others. Now
+  every fogged fragment's air segment — the world, the sea's surface, the horizon's land — takes the ray's ground-distance chord through each
+  shaft (`SHWR.shaft` of the cell's radius), cut at the fragment and at the deck's base, its opacity the curtain's (`SHWR.vis`, denser toward the
+  axis), toward the curtain's own shade (`uRainC`, pushSky: the dome's `shdC` × 0.9), so the two meet where the land meets the sky; a hill in
+  front of a shower hides it, and a shower in front of a hill veils it.
+- **The footprint** (`RAIN_FOOT` 0.32; option 3). A fragment under a shaft (below the deck's base) is darkened by up to a third, the curtain's
+  falloff from the axis: the ground wet, the sea's face roughened by the rain. From the air under the deck, a dark patch on the sea under the shower.
+- With no shower (`uCellA.w`, `uCellB.w` both under 0.01) `rainAir` returns at once.
+
+**What it cost.** With no shower, nothing: test/fill.js beside main, the frame's GPU proxy 2828 → 2671 at the coast (×0.94) and 1866 → 1835 at the shore
+(×0.98), the picture the same pixel for pixel (the early return; the CPU's side only fills three floats in pushSky, and its wall-clock line read ×2.19 then ×0.63 on two runs at
+the coast: noise). With a shower in sight,
+each fogged fragment adds two footprint weights and two chords, a few dozen arithmetic operations and no texture reads; not measured, since no
+bench place has a shower, and the person's own check is a shower in play.
+
+**Seen.** A full-strength shower (2800 m) placed 2.5 km and 5 km off the flats' shore, shot from 40 m, 300 m, 1.5 km and 3.5 km beside main, and
+a build painting the shaft's rays red and the footprint green. From 300 m the near shower is a darker grey wall over the sea and the sea under it
+darker, where main has nothing; the far one is a band at the horizon, its true size (650 m of shaft at 5 km). From 40 m the hills stand in front
+of it in both. From over the deck the shaft is under its own cell's cloud: option 1 (the tower) is what reads from there, next.
+
+**Unseen, ask in this order.**
+1. A shower in play, from the sea, from a hill and from under the deck: does it read as rain, and is the footprint too dark or too faint?
