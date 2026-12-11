@@ -15591,3 +15591,38 @@ forward so the questions are with the person while the fixes are built. Design o
 3. Slowbloods on the continents' land: none, by the method, unless added.
 4. The scuttle's size.
 5. The fleshy seed for the forest walker; playing a walker; names.
+
+## v11.308 — the shadows' flicker: the face normal from the camera, not the world (10 Dec 2026)
+
+(Opened as v11.306; v11.307, the walkers' doc, merged first, so this is v11.308 and there is no v11.306.)
+
+The person, 10 Dec 2026: the flicker *"is almost universal … Sometimes it does not show and lighting looks normal but most of the time there is
+at least an obvious flicker … check land first"*, the same bug as Rootshock's, *"probably been around for over 20 PRs"*. HANDOFF's run of fixes, 1.
+
+- **The cause.** The light block (scene.js `LIGHT_GLSL`) takes each fragment's flat face normal `fn` from the screen derivatives of `vFogPos`, the
+  world position. A 32-bit float holds a world position to its last bit: 0.5 mm at 5 km from the origin, 4 mm at 46 km, 3 cm at the world's far
+  edge. Near the eye two neighbouring pixels are a millimetre or so apart, so far from the origin their difference is a step or two of rounding and
+  `fn` is noise. The shadow's receiver is stepped two texels off its face *on the light's side of it* (`sign(dot(fn,uShL))`), so a noisy `fn` stepped
+  it into the surface: the ground shadowed itself in a speckle that changed every frame. With the person's settings (report #286: `statics`,
+  `ground` and `sharp` on — the world's shadows with the ground casting) that is every sunlit surface near the eye; near the stage, where the floats
+  are fine, it barely shows. Rootshock's was the same family (its engine.md, on the same RTX 4060: a value read in the fragment that its
+  arithmetic cannot hold exactly, deciding light pixel by pixel), and its beam shadows' stripes the same acne.
+- **The fix** (scene.js `fog_vertex`, `fog_pars_*`, `LIGHT_GLSL`, `LIGHT_CLD_POST`): a varying `vFogRel`, the point from the camera in the world's
+  axes (`uFogR*mvPosition.xyz`), small near the eye wherever the eye is; `fn` is the cross of its derivatives (a rotation keeps a cross product, so
+  the same normal, held to the float's precision at a metre, not at 46 km). `vFogPos` is `uFogC + vFogRel`, the same arithmetic as before, so
+  everything else reading it is unchanged to the bit. The clouds' after-light rule (`LIGHT_CLD_POST`, the low tier) took its normal the same way and
+  is mended the same way.
+- **Tests**: test/horizon.js: a face 1 mm across at (46393, −14051) in 32-bit arithmetic — its normal from the camera-relative point right (cos
+  1.0000), from the world point 72° off (cos 0.31); the light block takes no derivative of `vFogPos`; the fog's vertex chunk writes `vFogRel`.
+- **CLAUDE.md, things that bite**: a screen derivative in a shader is of a camera-relative quantity.
+
+**Seen** (a probe in the scratchpad, not committed: the real build in headless Chromium, the body held, 24 frames at 60 Hz read back, each pixel's
+second difference in time summed — large for a flicker, small for smooth motion). At report #286's place (`tp(46393,-14051)`, 10 m over the cloud
+forest) with the person's settings, the same frames on both trees: **0.934 → 0.139** a pixel (×0.15). The near ground and the bark, solid
+salt-and-pepper before, are still; what is left is the edges of swaying leaves and the body moving. Near the stage (the `wood` place, defaults)
+0.212 → 0.211: there the floats are fine, and what moves is the body's shadow with the body.
+
+**Unseen, ask in this order.**
+1. The flicker, on the land, far from the stage: `tp(46393,-14051)` and anywhere else it was obvious. Gone, less, or the same?
+2. If any is left: where, and whether it steps a few times a second as a cloud passes (the world's shadow map redraws at most every 0.25 s when the
+   light turns; under cloud the shadows' light rises toward the zenith, `shadowFrame` — the next suspect, not changed here).
