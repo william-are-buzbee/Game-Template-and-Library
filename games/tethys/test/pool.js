@@ -8,7 +8,7 @@ const fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..');
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
-js+='\nglobal.__pool={POOL_TILE,CELL,ORIGIN,camera,cutFarOf,poolFar,POOLS,poolStats,poolCull,chunks,ckey,cellOf,loadChunkNow,unloadChunk,worldClear,FLORA,FAR_IMP,player,Q,NCELL,distAge,sample,FI};';
+js+='\nglobal.__pool={POOL_TILE,CELL,ORIGIN,camera,cutFarOf,poolFar,POOLS,poolStats,poolCull,chunks,ckey,cellOf,loadChunkNow,unloadChunk,worldClear,FLORA,FAR_IMP,player,Q,NCELL,distAge,sample,FI,POOL_BUSY,poolPackBytes};';
 const tmp=path.join(require('os').tmpdir(),'tethys_pool.js');
 fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
 process.env.PICK='0';
@@ -69,6 +69,15 @@ ok([...X.POOLS.values()].every(P=>P.blocks.every(b=>(b.ch!==m5)===b.vis)),'only 
 ok(u.data===0&&u.hide===mb&&[...st0].every(([b,s])=>b.start===s),'nothing moved: '+u.data+' bytes of instance data and '+u.hide+' of flags sent (its blocks\' '+mb+'), every block where it was');
 ok(s0.every(([f,ch,b])=>same(b,blockOf(f,ch))),'every block\'s data intact');
 const c5=all.find(ch=>ch!==m5);c5.near=false;X.poolCull(0);check('a corner cell past FLORA_FAR too');u=sent();ok(u.data===0&&s0.every(([f,ch,b])=>same(b,blockOf(f,ch))),'intact again, '+u.hide+' bytes of flags sent');
+// in motion (v11.310, POOL_BUSY): a pool whose hidden vertices pass `min` is packed though its flags have not stood still (dt 0: never calm), one a frame,
+// the bytes sent what poolPackBytes said, and no pack over `cap`
+{const B=X.POOL_BUSY,m0=B.min,c0=B.cap;B.min=1;let packs=0,bad=[];
+  for(let f=0;f<6;f++){const want=new Map();for(const P of X.POOLS.values())want.set(P,X.poolPackBytes(P));const st=starts();X.poolCull(0);const u=sent();
+    const moved=[...X.POOLS.values()].filter(P=>P.blocks.some(b=>b.start!==st.get(b)));if(moved.length>1)bad.push('frame '+f+': '+moved.length+' pools packed');
+    if(moved.length===1){packs++;const w=want.get(moved[0]);if(u.data+u.hide!==w)bad.push(moved[0].f.id+': sent '+(u.data+u.hide)+' bytes, poolPackBytes '+w);if(w>B.cap)bad.push(moved[0].f.id+': '+w+' bytes over the cap');}}
+  B.cap=0;const st=starts();X.poolCull(0);const none=[...X.POOLS.values()].every(P=>P.blocks.every(b=>b.start===st.get(b)));sent();B.min=m0;B.cap=c0;
+  ok(packs>0&&bad.length===0&&none,'in motion: '+packs+' pools packed one a frame, each sending what poolPackBytes said; none over a cap of 0'+(bad.length?' — '+bad.slice(0,3).join('; '):''));
+  ok(s0.every(([f,ch,b])=>same(b,blockOf(f,ch))),'every block\'s data intact after packing in motion');}
 // still: the pools pack one a frame once POOL_CALM has passed with an eighth of the draw hidden
 let frames=0;for(;frames<200;frames++){X.poolCull(0.05);if([...X.POOLS.values()].every(P=>(P.nDraw-P.nVis)*8<=P.nDraw))break;}check('the pools still, packed');
 ok([...X.POOLS.values()].every(P=>{let hid=false;for(const b of P.blocks){if(!b.vis)hid=true;else if(hid&&(P.nDraw-P.nVis)*8>P.nDraw)return false;}return true;}),'after '+frames+' frames every pool draws at most an eighth hidden: '+[...X.POOLS.values()].reduce((n,P)=>n+P.nDraw-P.nVis,0)+' hidden instances drawn, '+[...X.POOLS.values()].reduce((n,P)=>n+P.nVis,0)+' seen');
