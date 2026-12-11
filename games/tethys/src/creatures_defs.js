@@ -61,7 +61,7 @@ const DEFS={
   needle:{build:()=>compile(SPECS.needle),size:0.9,pace:0.87,flee:true,hp:1,edible:true,food:16,role:'hunter',prey:['flicker','darter','sifter'],detect:12,reach:1.2,dmg:0,biteCD:1,home:24,cruise:6,cruiseF:0.5,cool:2},
   basker:{build:()=>compile(SPECS.basker),size:5,venom:{kind:'sting'},hp:120,role:'hunter',prey:['player','picker','grazer','needle','cinder'],detect:32,reach:4.6,dmg:22,biteCD:1.4,home:70,cruise:25,cruiseF:0.4,cool:5},
   stone:{build:()=>compile(SPECS.stone),size:3,hp:200,role:'trap',prey:['player','picker','rasp','grazer','plough'],cycle:5,detect:2.8,reach:3.0,dmg:22,strike:{tell:0.15,dur:0.35},cool:2.5,floor:true,clear:0.8},
-  crusher:{build:()=>compile(SPECS.crusher),size:4,hp:110,role:'hunter',prey:['rasp','scuttle','player','wedge'],preyClade:'coil',scav:40,detect:24,reach:4.2,dmg:28,biteCD:1.5,strike:{tell:0.3,dur:0.35,speed:9,range:1.7},home:50,cruise:14,cruiseF:0.4,cool:4},
+  crusher:{build:()=>compile(SPECS.crusher),size:4,hp:110,role:'hunter',prey:['rasp','scuttle','player','wedge'],preyClade:'coiled',scav:40,detect:24,reach:4.2,dmg:28,biteCD:1.5,strike:{tell:0.3,dur:0.35,speed:9,range:1.7},home:50,cruise:14,cruiseF:0.4,cool:4},
   trap:{build:()=>compile(SPECS.trap),size:2,hp:60,role:'trap',prey:['player','flicker','needle','darter','scuttle','sifter'],detect:4.5,reach:3.3,dmg:24,strike:{tell:0.35,dur:0.3},cool:3,floor:true,clear:0.45},
   plumb:{build:()=>compile(SPECS.plumb),size:11,hp:120,role:'ambush',upright:true,station:['wall','lee'],below:0.5,prey:['player','darter','needle','arrow','flicker','sifter','hose','eel','watcher','grazer'],radius:22,lunge:8,reach:6.5,dmg:26,clear:11}, // v11.223 (CLADES, The radiation): hangs shell-up at a wall in still water (station), strikes only down (below), rides the swarm's layer (creatures_ai.js updatePlumb); clear: its arms' tips under its origin
   quill:{build:()=>compile(SPECS.quill),size:1.8,hp:30,role:'ambush',upright:true,station:['canopy'],canopy:[2,9],below:0.5,prey:['darter','flicker','needle'],radius:7,lunge:5,reach:1.2,dmg:6,clear:1.9}, // v11.227: the plumb's small line in the weed (CLADES, The radiation): hangs among the stalks (canopy: its height over the floor, a band, each its own), drops on the small
@@ -87,22 +87,15 @@ const DEFS={
   wedge:{build:()=>compile(SPECS.wedge),stock:4,size:0.9,pace:0.58,flee:true,hp:1,edible:true,food:10,role:'graze',home:14,floor:true,legs:true,cruiseF:0.5,scav:20},
   plough:{build:()=>compile(SPECS.plough),stock:2,size:1.6,pace:0.6,flee:true,hp:60,role:'graze',home:40,floor:true,legs:true,cruiseF:0.6,clear:0.62},
   relict:{build:()=>compile(SPECS.relict),size:4,hp:120,role:'hunter',prey:['picker'],detect:22,reach:5.7,dmg:14,biteCD:1.5,strike:{tell:0.5,dur:0.4,speed:7,range:1.8},burst:{on:0.9,off:2.5},home:120,cruise:30,cruiseF:0.4,cool:5}, // slow: a life below the light on a diet of pickers
-  // The three players (v11.75): rows for the presets, which spawn nowhere (no SPAWN entry; role 'player' is dispatched by nothing). What a body carries
-  // that is not physics — its venom, what it eats, how it behaves — comes from its species' row here, for the player (player.js playerClade) and for the
-  // young of its line (line.js lineKind: the founder's row on the child's body), through founderDef below. The numbers are v11.69–74's line kind, so the
-  // presets' young are what they were: hp 100 (a body that fights), the player's food (DESIGN The player), detect 10 + 5 × size, home 20 + 10 × size.
-  // The coilshell's venom is COMBAT.md §3b's (player.js CLADE_PRESETS to v11.74)
-  soft:{build:()=>compile(SPECS.soft),size:1.6,hp:100,role:'player',prey:['arrow','needle','scuttle'],detect:18,biteCD:1.2,home:36,cruiseF:0.45,cool:3},
-  fin:{build:()=>compile(SPECS.fin),size:1.8,hp:100,role:'player',prey:['arrow','needle','scuttle'],detect:19,biteCD:1.2,home:38,cruiseF:0.45,cool:3},
-  coil:{build:()=>compile(SPECS.coil),size:1.5,hp:100,role:'player',prey:['arrow','needle','scuttle'],detect:17.5,biteCD:1.2,home:35,cruiseF:0.45,cool:3,venom:{kind:'paralyse',t:5,against:{slowbloods:1,ringmouths:1}}}
 };
 // The founder's row (v11.75, LINEAGE §8.2's seam): a player's spec carries `founder`, the species id its line began from (menu.js founderClade; a
 // child's spec inherits it through the editor at conception, which copies the parent's), and everything about the animal that the calculator does not
 // give — venom, immunity, its prey, its role and behaviour — is read off DEFS[founder] and carried down the line unchanged. A spec without the key (a
-// save from before v11.75) is its own id's row, or its id's root ('fin-3' → 'fin', the convention line.js conceiveClose names a child by), or the
-// preset of its kind. This is the seam §8.2's derived DEFS replaces: when role, prey, reach and diet are inferred from the build, founderDef goes and
+// save from before v11.75) is its own id's row, or its id's root ('needle-3' → 'needle', the convention line.js conceiveClose names a child by), or
+// its clade's founder (FOUNDER_OF: the species a new game offers for it; v11.309 — the three preset rows were struck with the player-only species). This is the seam §8.2's derived DEFS replaces: when role, prey, reach and diet are inferred from the build, founderDef goes and
 // lineKind reads the inference; until then a sickle's line eats what a sickle eats however its body is edited.
-function founderOf(spec){if(!spec)return null;if(spec.founder&&DEFS[spec.founder])return spec.founder;if(spec.id){if(DEFS[spec.id])return spec.id;const r=String(spec.id).replace(/-d+$/,'');if(DEFS[r])return r;}return spec.clade==='ringmouths'?(spec.core&&spec.core.kind==='coilbody'?'coil':'soft'):'fin';}
+const FOUNDER_OF={ringmouths:'arrow',slowbloods:'needle',hingeshells:'scuttle'}; // v11.309 (PLANET, the roster's head; the person, 10 Dec 2026): each clade's founder in a new game, a species of the world — the arrow, the needle, and the scuttle (the person: "let the player begin as a land animal"); founderOf's last resort
+function founderOf(spec){if(!spec)return null;if(spec.founder&&DEFS[spec.founder])return spec.founder;if(spec.id){if(DEFS[spec.id])return spec.id;const r=String(spec.id).replace(/-\d+$/,'');if(DEFS[r])return r;}return FOUNDER_OF[spec.clade]||null;} // v11.309: the root's pattern was /-d+$/ (a letter d), so a child's id never came back to its founder's
 function founderDef(spec){const k=founderOf(spec);return k?DEFS[k]:null;}
 // The physics off the build (v11.71): top is derive's speed, speed is what the AI has always read (top × pace), flee the top speed where a kind bolts,
 // turn and accel derive's. A kind made later (the lab's, the line's young) goes through the same function. accel reaches the AI through seek
@@ -404,8 +397,6 @@ const VARIETY={
 // The roster (PLANET.md) in the order the bestiary shows it (zoo.js). Display only: clade, family, niche, size is DEFS's (or the
 // clade's, for the three players), floor: sits on the ground (shown at the game's floor clearance), new: built and not yet placed.
 const ROSTER=[
-  {id:'soft',name:'soft-arm',clade:'ringmouths',family:'jetters',niche:'the player',player:true},
-  {id:'coil',name:'coilshell',clade:'ringmouths',family:'coilshells',niche:'the player',player:true},
   {id:'rasp',clade:'ringmouths',family:'coilshells',niche:'floor grazer, shelled',floor:true},
   {id:'great',clade:'ringmouths',family:'coilshells',niche:'shelf apex'},
   {id:'ortho',clade:'ringmouths',family:'straightshells',niche:'player-size predator, spear'},
@@ -416,7 +407,6 @@ const ROSTER=[
   {id:'watcher',clade:'ringmouths',family:'crawlers',niche:'a curious omnivore',floor:true},
   {id:'pall',clade:'ringmouths',family:'the deep line',niche:'the dark\'s resident'},
   {id:'veil',clade:'ringmouths',family:'the deep line',niche:'big filter feeder (unconfirmed)'},
-  {id:'fin',name:'finback',clade:'slowbloods',family:'finbacks',niche:'the player',player:true},
   {id:'darter',clade:'slowbloods',family:'finbacks',niche:'small forage'},
   {id:'needle',clade:'slowbloods',family:'finbacks',niche:'small-prey hunter, in threes'},
   {id:'grazer',clade:'slowbloods',family:'finbacks',niche:'floor grazer, herds',floor:true},

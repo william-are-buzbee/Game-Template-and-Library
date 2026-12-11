@@ -8,7 +8,7 @@ const fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..');
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
-js+='\nglobal.__cb={INSTAR,NCELL,chunkIJ,fxStats,peak(x,z){player.pos.set(x,dispY,z);cellsAround();},groundAt,cellOf,creatures,carcasses,player,DEFS,SPAWN,spawn,choose,V3,keys,holds,GRIP,startHold,releaseHold,playerGrab,playerBite,updateHolds,cutAt,openWound,biteOn,bruise,blow,BLOOD,bloodK,VITAL,SEVER,EDGE_RHO,rhoOf,pointDepth,kgOf,kgOfBody,smellR,get blLive(){return blLive;},updateBlood,updateWounds,updateCreatures,updatePlayer,finishPlayer,bodies,updateSchools,get mode(){return mode;},get t(){return t;},setT:(v)=>{t=v;},massOf,cladeOf,gripOf,localToWorld,removeCreature,ECO,setWander,bodyExt,reachOf,BITE_M,ability,CLADES,EDGE_K,COVER_T,thruK,STAMINA,SHAKE,SPIN,PULL,SWALLOW,SUBDUE,stamK,stamOf,lengthOf,holderWork,conceivePrice,WHOLE,BLEED_T,STING,slowOf,envenom,SMELL_R,STRIKE,mouthOn,landsOn,aimAt,worldToLocal,swallows,get frameNo(){return frameNo;},seekTurn,POISON,kill,sicken,findBleeding,AUTOTOMY,DAY_S,LOSE,updateStates,edgeOf,coverAt,thruOf,bodyPointNear,freshShapes,get bpIdx(){return bpIdx;},worldShapes,VARY,MOULT,KIND_GEO,coatClassAt,coatChem,PAL,sheds,moult,harden,findPrey,FI,RAM,chunkAt,mulberry,injuriesLoad,faceQ,losePart,PIVOT};';
+js+='\nglobal.__cb={playerClade,INSTAR,NCELL,chunkIJ,fxStats,peak(x,z){player.pos.set(x,dispY,z);cellsAround();},groundAt,cellOf,creatures,carcasses,player,DEFS,SPAWN,spawn,choose,V3,keys,holds,GRIP,startHold,releaseHold,playerGrab,playerBite,updateHolds,cutAt,openWound,biteOn,bruise,blow,BLOOD,bloodK,VITAL,SEVER,EDGE_RHO,rhoOf,pointDepth,kgOf,kgOfBody,smellR,get blLive(){return blLive;},updateBlood,updateWounds,updateCreatures,updatePlayer,finishPlayer,bodies,updateSchools,get mode(){return mode;},get t(){return t;},setT:(v)=>{t=v;},massOf,cladeOf,gripOf,localToWorld,removeCreature,ECO,setWander,bodyExt,reachOf,BITE_M,ability,CLADES,EDGE_K,COVER_T,thruK,STAMINA,SHAKE,SPIN,PULL,SWALLOW,SUBDUE,stamK,stamOf,lengthOf,holderWork,conceivePrice,WHOLE,BLEED_T,STING,slowOf,envenom,SMELL_R,STRIKE,mouthOn,landsOn,aimAt,worldToLocal,swallows,get frameNo(){return frameNo;},seekTurn,POISON,kill,sicken,findBleeding,AUTOTOMY,DAY_S,LOSE,updateStates,edgeOf,coverAt,thruOf,bodyPointNear,freshShapes,get bpIdx(){return bpIdx;},worldShapes,VARY,MOULT,KIND_GEO,coatClassAt,coatChem,PAL,sheds,moult,harden,findPrey,FI,RAM,chunkAt,mulberry,injuriesLoad,faceQ,losePart,PIVOT};';
 const tmp=path.join(require('os').tmpdir(),'tethys_combat.js');
 fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
 process.env.PICK='0';
@@ -26,7 +26,10 @@ const ch=X.chunkIJ(X.cellOf(OX),X.cellOf(OZ));
 const P=X.player;
 // one frame of the game's combat path: the player, the creatures (contact, holds, arms), the wounds and the blood
 function frame(){X.setT(X.t+dt);if(X.mode==='play')X.updatePlayer(dt);X.updateSchools(dt);X.updateCreatures(dt);if(X.mode==='play')X.finishPlayer(dt,X.bodies);X.updateWounds(dt);X.updateStates(dt);X.updateBlood(dt);}
-const choose=(c)=>{X.choose(c);P.yaw=P.byaw=Math.PI;P.pitch=P.bpitch=0;X.faceQ(P);}; // faceQ (v11.92): the stub composes the matrix from the quaternion now, so the facing must be set, not only the yaw // v11.77: the body faces +z, as every placement below assumes (a yaw of 0 faces −z now: the body is composed from its facing, player.js faceQ)
+// v11.309: the player's bodies here are the presets as v11.308 had them (test/presets308.json; 0 the soft-arm, 1 the finback, 2 the coilshell, CLADES'
+// order then) — the bodies every hold, bite and grip below was pinned on; the founders' own numbers are test/player.js's
+const OLD=JSON.parse(fs.readFileSync(path.join(__dirname,'presets308.json'),'utf8')),PRE=['soft','fin','coil'].map(id=>Object.assign(X.playerClade(OLD[id]),{id:id}));
+const choose=(c)=>{X.choose(typeof c==='number'?PRE[c]:c);P.yaw=P.byaw=Math.PI;P.pitch=P.bpitch=0;X.faceQ(P);}; // faceQ (v11.92): the stub composes the matrix from the quaternion now, so the facing must be set, not only the yaw // v11.77: the body faces +z, as every placement below assumes (a yaw of 0 faces −z now: the body is composed from its facing, player.js faceQ)
 function clearAll(){for(const c of X.creatures.slice())X.removeCreature(c);for(const h of X.holds.slice())X.releaseHold(h);}
 function put(kind,pos,state,target){const c=X.spawn(ch,kind,pos,Math.random,{ent:-1});c.hunger=1;c.cool=0;c.scanT=0;if(state){c.state=state;c.target=target||null;c.chaseT=0;}c.home.copy(pos);return c;}
 function anchorGap(h){const A=X.localToWorld(h.a,h.la,X.V3()),B=X.localToWorld(h.b,h.lb,X.V3());return Math.hypot(A.x-B.x,A.y-B.y,A.z-B.z);}
@@ -185,7 +188,7 @@ const groundY=-12;
 }
 // ---- 11. the ink lets go of the arms as well as the target (analysis_review 5) ----
 {
-  let si=0;for(let i=0;i<X.CLADES.length;i++)if(X.CLADES[i].id==='soft')si=i;
+  let si=0;
   choose(si);clearAll();P.pos.copy(W3(0,-30,30));P.vel.set(0,0,0);P.dead=false;P.cd=0;
   const c=put('sickle',W3(0,-30,36),'chase',P);
   let reached=false;for(let i=0;i<60*8;i++){frame();if(c.grab===P)reached=true;}
@@ -210,11 +213,11 @@ const groundY=-12;
   const pairs=[];for(const k of kinds){const d=X.DEFS[k];if(!d.prey)continue;for(const p of d.prey)pairs.push([k,p]);}
   const rows=[],routes={};let far=0;
   for(const [hk,pk] of pairs){
-    const preys=pk==='player'?X.CLADES.map((C,i)=>({player:i})):[{kind:pk}];
+    const preys=pk==='player'?PRE.map((C,i)=>({player:i})):[{kind:pk}];
     for(const pr of preys){
       clearAll();let prey,pname;
       if(pr.kind!==undefined){prey=put(pr.kind,W3(0,-30,60),'wander');prey.vel.set(0,0,0);pname=pr.kind;}
-      else{choose(pr.player);prey=P;P.pos.copy(W3(0,-30,60));P.vel.set(0,0,0);P.dead=false;P.yaw=P.byaw=Math.PI;P.pitch=P.bpitch=0;X.faceQ(P);pname='you as '+X.CLADES[pr.player].id;}
+      else{choose(pr.player);prey=P;P.pos.copy(W3(0,-30,60));P.vel.set(0,0,0);P.dead=false;P.yaw=P.byaw=Math.PI;P.pitch=P.bpitch=0;X.faceQ(P);pname='you as '+PRE[pr.player].id;}
       const h=put(hk,W3(0,-30,0),'wander');h.vel.set(0,0,0); // no frame is run: a boid put by hand has no school, and the shapes are refreshed by hand below
       const reach=X.bodyExt(h).hitN+X.bodyExt(prey).hitB+X.BITE_M;h.pos.copy(W3(0,-30,60-reach));h.home.copy(h.pos);h.wander.copy(h.pos); // at contact, where a hold's rope ends up (the AI may take hold from its DEFS reach; the rope closes from there)
       X.freshShapes(h);if(prey===P){P.g.position.copy(P.pos);P.g.updateMatrix();X.worldShapes(P);}else X.freshShapes(prey);
@@ -274,7 +277,7 @@ const groundY=-12;
   let taken=-1;for(let i=0;i<60*12;i++){frame();if(P.cause){taken=i;break;}}
   console.log('  crippled, the finback '+(taken>=0?'is taken '+(taken*dt).toFixed(1)+' s later: '+P.cause:'is still alive 12 s later'));
   // the stump: the soft-arm drops an arm to a hook; one segment stays; halfway through five days half of it is back; then all of it
-  clearAll();let si=0;for(let i=0;i<X.CLADES.length;i++)if(X.CLADES[i].id==='soft')si=i;choose(si);P.pos.copy(W3(0,-30,30));P.vel.set(0,0,0);P.dead=false;P.cause='';P.blood=0;P.wounds=null;P.bleed=0;
+  clearAll();let si=0;choose(si);P.pos.copy(W3(0,-30,30));P.vel.set(0,0,0);P.dead=false;P.cause='';P.blood=0;P.wounds=null;P.bleed=0;
   const hk=put('hook',W3(0,-30,34),'lunge',P);hk.lungeT=3;hk.hunger=1;let dropped=-1;
   for(let i=0;i<60*8;i++){frame();if(P.armsLost>0){dropped=i;break;}if(P.cause)break;}
   const rig=P.b.rigs.find(r=>r.chains.length>=4),ch=rig&&rig.chains.find(c=>c.gone);
@@ -413,10 +416,10 @@ const groundY=-12;
   // the verdicts (the agreed ones of §7 and §10.5, now numbers): each hunter's k against a body's covering at its trunk capsule
   const kOn=(hk,prey,ci)=>{const h=put(hk,W3(0,-30,60),'wander');X.freshShapes(h);if(prey!==P)X.freshShapes(prey);else{P.g.position.copy(P.pos);P.g.updateMatrix();X.worldShapes(P);}const k=X.thruK(h,prey,ci||0);X.removeCreature(h);return k;};
   const gz=put('grazer',W3(0,-30,80),'wander'),pl=put('plough',W3(0,-30,90),'wander'),sk=X.spawn(ch,'sickle',W3(0,-30,100),X.mulberry(3),{ent:0,soft:false});
-  const kEel=kOn('eel',P),kRidge=kOn('ridge',P),kRidgePl=kOn('ridge',sk),kRidgeSh=kOn('ridge',pl),kSoft=(()=>{const si=X.CLADES.findIndex(C=>C.id==='soft');choose(si);P.pos.copy(W3(0,-30,30));P.g.position.copy(P.pos);P.g.updateMatrix();X.worldShapes(P);X.freshShapes(gz);const k=X.thruK(P,gz,0);choose(1);P.pos.copy(W3(0,-30,30));return k;})();
+  const kEel=kOn('eel',P),kRidge=kOn('ridge',P),kRidgePl=kOn('ridge',sk),kRidgeSh=kOn('ridge',pl),kSoft=(()=>{const si=0;choose(si);P.pos.copy(W3(0,-30,30));P.g.position.copy(P.pos);P.g.updateMatrix();X.worldShapes(P);X.freshShapes(gz);const k=X.thruK(P,gz,0);choose(1);P.pos.copy(W3(0,-30,30));return k;})();
   const kHood=kOn('hood',P),kSickle=kOn('sickle',P),kLash=kOn('lash',P);
-  const ci_=X.CLADES.findIndex(C=>C.id==='coil');choose(ci_);P.pos.copy(W3(0,-30,30));P.g.position.copy(P.pos);P.g.updateMatrix();X.worldShapes(P);const kCrush=kOn('crusher',P,0),kSickleSh=kOn('sickle',P,0),kOrthoSh=kOn('ortho',P,0);choose(1);P.pos.copy(W3(0,-30,30));
-  const si2=X.CLADES.findIndex(C=>C.id==='soft');choose(si2);P.pos.copy(W3(0,-30,30));P.g.position.copy(P.pos);P.g.updateMatrix();X.worldShapes(P);const kHoodSkin=kOn('hood',P,0);choose(1);P.pos.copy(W3(0,-30,30));
+  choose(2);P.pos.copy(W3(0,-30,30));P.g.position.copy(P.pos);P.g.updateMatrix();X.worldShapes(P);const kCrush=kOn('crusher',P,0),kSickleSh=kOn('sickle',P,0),kOrthoSh=kOn('ortho',P,0);choose(1);P.pos.copy(W3(0,-30,30));
+  const si2=0;choose(si2);P.pos.copy(W3(0,-30,30));P.g.position.copy(P.pos);P.g.updateMatrix();X.worldShapes(P);const kHoodSkin=kOn('hood',P,0);choose(1);P.pos.copy(W3(0,-30,30));
   console.log('  k: eel/finback hide '+kEel.toFixed(2)+'  ridge/finback '+kRidge.toFixed(2)+'  ridge/sickle plate '+kRidgePl.toFixed(2)+'  ridge/plough shell '+kRidgeSh.toFixed(2)+'  soft-arm beak/grazer '+kSoft.toFixed(2)+'  hood claws/finback '+kHood.toFixed(2)+' /soft-arm skin '+kHoodSkin.toFixed(2)+'  lash/finback '+kLash.toFixed(2)+'  sickle spears/finback '+kSickle.toFixed(2)+' /coil shell '+kSickleSh.toFixed(2)+'  crusher/coil shell '+kCrush.toFixed(2)+'  ortho/coil shell '+kOrthoSh.toFixed(2));
   check(kEel>0.5&&kEel<1&&kEel*X.SHAKE.sawMax>=1,'the eel\'s cut is short of the finback\'s hide at rest and through with the saw (k '+kEel.toFixed(2)+', ×'+X.SHAKE.sawMax+' with the shake)');
   check(kRidge>=1,'the ridge\'s is through it at rest (k '+kRidge.toFixed(2)+')');
@@ -462,7 +465,7 @@ const groundY=-12;
   check(touchAhead>0||!!ort.hold,'the finback ahead of it, the arms reach and touch ('+touchAhead+' chain contacts'+(ort.hold?', a hold':'')+')');
   clearAll();
   // the edge as a line's step: the mouth's edge changed at conception is priced as one item, BUDGET.edge, and named for what it is
-  {const parent=JSON.parse(JSON.stringify(X.CLADES[1].spec)),child=JSON.parse(JSON.stringify(parent));const m=child.parts.find(p=>p.kind==='mouth'&&(p.style==='tentacles'||p.style==='hole')); /* v11.257: the roster's petal mouths are a hole and a ring of appendages */m.edge='cut';
+  {const parent=JSON.parse(JSON.stringify(PRE[1].spec)),child=JSON.parse(JSON.stringify(parent));const m=child.parts.find(p=>p.kind==='mouth'&&(p.style==='tentacles'||p.style==='hole')); /* v11.257: the roster's petal mouths are a hole and a ring of appendages */m.edge='cut';
     const pr=X.conceivePrice(parent,child),it=pr.items.find(x=>/mouth's edge/.test(x.what));
     check(!!it&&it.cost===1.5&&/sawmouths/.test(it.what)&&pr.total<3,'the finback\'s child with a cutting edge: "'+(it?it.what:'-')+'" at '+(it?it.cost:'-')+' of the founder\'s 3 (COMBAT.md §10.10: the sawmouths\' step, a third origin of the saw)');}
   P.dead=false;P.cause='';P.stam=1;

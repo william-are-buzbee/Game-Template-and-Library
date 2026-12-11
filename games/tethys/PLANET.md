@@ -18,7 +18,7 @@ mechanics** (temperature, burst movement, moulting, the drain, detection modes) 
 creatures look right in the game. The rest of the planet was proposed in the audit and not objected to. What has not
 been answered is in [Open](#open), and is not to be decided by Claude.
 
-**Units: 1 unit = 1 metre**, so depths, sizes and speeds compare directly with Earth. The player is a 3–3.5 m animal.
+**Units: 1 unit = 1 metre**, so depths, sizes and speeds compare directly with Earth. The player is the size its species is (v11.309; a 3–3.5 m animal to v11.308).
 
 ## The planet
 
@@ -205,7 +205,7 @@ radial, stinging, eyeless; bells in the water, floats on the surface (the button
   1.2 speed) and *bloom* on contact; jetters go mantle-first with the arms trailing. The weapon is the grab, then a
   beak, venom or paralysis.
 - **Blood:** copper (haemocyanin): flesh tints grey-green to teal, never pink.
-- Existing species: soft-arm (player), coilshell (player), arrow, ortho, great, lurker, and the veil (**a ringmouth of the
+- Existing species: arrow (the founder), ortho, great, lurker, and the veil (**a ringmouth of the
   deep line, decided 9 Sep 2026**: a filter feeder with the collar of eyes and no forward eyes, its arms webbed into a funnel).
 
 ### Slowbloods — reptilian, two-eyed, biting
@@ -225,7 +225,7 @@ radial, stinging, eyeless; bells in the water, floats on the surface (the button
 - **Armour** when present is chitinous with the clade's own plate pattern — rows of plates along an unsegmented body,
   barbels, a mandible-ish jaw: the "bug presence" on a reptile. Skin scratchy or smooth otherwise.
 - **Blood:** iron: rust and red-brown flesh.
-- Existing species: finback (player), darter, glim, grazer, ridge, abyssal, eel.
+- Existing species: needle (the founder), darter, glim, grazer, ridge, abyssal, eel.
 
 ### Hingeshells — exoskeletal, Cambrian, machine-like
 
@@ -344,7 +344,7 @@ The jelly is an outsider (a cnidarian analogue); "all clades represented" does n
 predator's number is what its prey feeds — DESIGN, The ecology. Where a species here was placed above nothing it could eat, its prey list or
 band was moved to the food (CHANGELOG v11.26).*
 
-**No player species** (the person, 10 Dec 2026; to be built): *"I want no special 'player' clades anymore. You play what exists in-game and that's it, that or something you make/mutate yourself."* The soft-arm and the arrow look the same (*"literally identical … except one has a buggy face"*), so they are one species, the arrow; no 3 m soft-arm unless the world has one, and no player-only finback or coilshell. What you play is a species of the world as it is: **the ringmouths' default is the arrow** (about 2 m long grown, its `size` 1.0 a half-length: *"2 M is fine, let's just say the arrow is what is the default player for the ringmouths"*), **the slowbloods' the needle** (*"or something like that"*), and *"no changes to any animals in-game, just change what you play"*. **You start grown**: the juvenile start is struck (*"ignore the juvenile growing stage thing … let's just get rid of that. We might make you begin as a child but for now, we have bigger things to deal with"*; DIRECTION.md decided 6). Until built, the roster's `soft`, `fin` and `coil` (`player:true`, `role:'player'`) are what this strikes.
+**No player species** (the person, 10 Dec 2026; built in v11.309, with the scuttle as the hingeshells' founder — *"let the player begin as a land animal"* — and `creatures_defs.js` `FOUNDER_OF`): *"I want no special 'player' clades anymore. You play what exists in-game and that's it, that or something you make/mutate yourself."* The soft-arm and the arrow look the same (*"literally identical … except one has a buggy face"*), so they are one species, the arrow; no 3 m soft-arm unless the world has one, and no player-only finback or coilshell. What you play is a species of the world as it is: **the ringmouths' default is the arrow** (about 2 m long grown, its `size` 1.0 a half-length: *"2 M is fine, let's just say the arrow is what is the default player for the ringmouths"*), **the slowbloods' the needle** (*"or something like that"*), and *"no changes to any animals in-game, just change what you play"*. **You start grown**: the juvenile start is struck (*"ignore the juvenile growing stage thing … let's just get rid of that. We might make you begin as a child but for now, we have bigger things to deal with"*; DIRECTION.md decided 6). The roster's `soft`, `fin` and `coil` (`player:true`, `role:'player'`) are struck (v11.309), and a save played as one of them deleted.
 
 Species by niche, each with the family it belongs to, so the split is known. `size` is the half-length in metres as
 `creatures_defs.js` uses it. Existing species keep their builders and get the clade's eyes and tints when their turn
@@ -358,14 +358,14 @@ the clever ones) and **the deep line** (below the light, low metabolism, webbed 
 
 | species | family | niche | where | size | what it is |
 |---|---|---|---|---|---|
-| coilshell (player) | coilshells | — | reef, shelf | 1.5 | exists |
+| ~~coilshell (player)~~ | coilshells | — | reef, shelf | 1.5 | struck (v11.309) |
 | **rasp** | coilshells | floor grazer | reef, shallows, kelp | 0.5 | a fist-sized coiled shell dragged by six short arms that rasp algae off rock; eye ring on the mantle; cream on the reef, rust in the rockfall; edible. Loses the grazing niche to the herds and keeps the rock |
 | great | coilshells | shelf apex, coil | shallows, flats, bladders, terraces, the arch | 6 | exists |
 | ortho | straightshells | player-size predator, spear | spires, vent field, lantern fields — **out of the dark** | 8 | exists; gets a forward eye cluster. The abyssal's prey since v11.227 |
 | **plumb** | straightshells | hangs at walls, drops on what passes under | the walls in still water, −30 to −450 (v11.223: a station, CLADES The radiation) | 11 | v11.223, the person's hanger: the ortho's cone with no ballast, so it hangs shell-up, off the floor, swaying (v11.223.1); rises with the swarm's layer at night; strikes only down. A god candidate (LINEAGE §7c.6) |
 | **quill** | straightshells | hangs among the weed's stalks, drops on the small | the weed forest, −16 to −54 (v11.227: the canopy station, the stalks' own envelope) | 1.8 | v11.227, the person's small upright one (CLADES The radiation, there called the stipe — the kelp's name): the plumb's line at 3 m, a stalk among stalks, hung 2–9 m over the floor and still; strikes darters, flickers and needles under it. In stands of five (v11.227.1: shrimpfish hang together). Yellow morphs in the lit weed |
-| soft-arm (player) | jetters | — | — | 1.6 | exists |
-| arrow | jetters | small-prey hunter, pack | the shelf | 1.0 | exists; forward eyes |
+| ~~soft-arm (player)~~ | jetters | — | — | 1.6 | struck (v11.309): the arrow is the founder |
+| arrow | jetters | small-prey hunter, pack | the shelf | 1.0 | exists; forward eyes; the ringmouths' founder (v11.309) |
 | lurker | crawlers | floor ambush, grab | kelp, rockfall, spires, the arch | 2.4 | exists |
 | **watcher** | crawlers | none — a curious omnivore | kelp towers, bladders, terraces | 1.8 | walks on four arms with four held up; a raised head with a forward cluster of five eyes that tracks whatever is near; teal flesh, a gladius ridge under the skin of the back; never attacks, never flees far. Low priority |
 | **pall** | the deep line | the dark's resident | below −450: the void (DEEP §2: the oxygen minimum's core) | 9 | black; the arms webbed into a net held open; twelve pale eyes in a ring round the mantle; drifts more than swims; the vampire-squid precedent |
@@ -381,7 +381,7 @@ needle's spine, the grazer's rake, the crusher's plate).
 
 | species | family | niche | where | size | what it is |
 |---|---|---|---|---|---|
-| finback (player) | finbacks | — | — | 1.8 | exists |
+| ~~finback (player)~~ | finbacks | — | — | 1.8 | struck (v11.309): the needle is the founder |
 | darter, glim | finbacks | small forage | shallows, kelp | 0.6 | exist, unspawned (boids later) |
 | **needle** | finbacks | small-prey hunter | shallows, flats, kelp, bladders | 0.9 | a pencil with a needle jaw, in threes; hunts flickers and darters; edible. The arrow's counterpart: slower, but cheap to run in warm water |
 | grazer | finbacks | floor grazer, herd | flats, bladders, terraces | 2.6 | exists; gets a rake jaw |
@@ -400,7 +400,7 @@ water column).
 
 | species | family | niche | where | size | what it is |
 |---|---|---|---|---|---|
-| scuttle | walkers | floor grazer, walks on land | shallows, strand | 0.7 | exists; gets more eyes |
+| scuttle | walkers | floor grazer, walks on land | shallows, strand | 0.7 | exists; gets more eyes; the hingeshells' founder, starts on the strand (v11.309) |
 | **trap** | walkers | floor ambush, strike | flats, shallows | 2 | buried to the eyestalks in sand; a pair of folded raptorial arms that unfold in a fifth of a second (the mantis-shrimp strike); the tell is the eyestalks rising; rust-red shell |
 | **hook** | walkers | structure hunter | kelp towers, the massif, spires | 2.5 | hooked legs; climbs stalks and rock faces, hangs, drops on what passes below; pale joints; eight eyes in two rows |
 | **tread** | walkers | sediment feeder, the giant | terraces, plain, the massif | 7 | the Ohmu-class walker: a long low arched carapace of overlapping plates, fourteen legs, feeding combs under the front, a row of eyes along the shield's edge; walking pace; nothing hunts it; a few in the whole world |

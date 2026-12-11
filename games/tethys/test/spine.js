@@ -78,9 +78,9 @@ for(const id in X.SPECS){const sp=J(X.SPECS[id]),S=X.spineOf(sp),ax=X.spineAxis(
   if(!X.derive(sp).plausible.some(w=>/^bent /.test(w)))fail(id,'bent '+bd.toFixed(1)+'° and the readout does not say so');C.bend++;}
 // ---------- form: the roster is a swimmer's outline; a hand's lump, bend or fat rear costs speed ----------
 for(const id in X.SPECS){const d=X.derive(X.SPECS[id]);if(d.form!==1)fail(id,'the roster at form '+d.form+' ('+d.formWhy+'): its speed would not be its own');C.form++;}
-{const sp=J(X.SPECS.fin),S=X.spineOf(sp),k=S.H.find(h=>h.role==='k'&&h.z>0.5&&h.z<1),d0=X.derive(sp);X.spineAdd(sp,-0.4);const H=X.spineOf(sp).H,i=H.findIndex(h=>Math.abs(h.z+0.4)<1e-7);X.spineSize(sp,i,1.4,1.4); // in its back half, past its widest girth behind it
+{const sp=J(X.SPECS.needle),S=X.spineOf(sp),k=S.H.find(h=>h.role==='k'&&h.z>0.5&&h.z<1),d0=X.derive(sp);X.spineAdd(sp,-0.4);const H=X.spineOf(sp).H,i=H.findIndex(h=>Math.abs(h.z+0.4)<1e-7);X.spineSize(sp,i,1.4,1.4); // in its back half, past its widest girth behind it
   const d1=X.derive(sp);if(!(d1.form>1&&/lumpy/.test(d1.formWhy)&&d1.speed<d0.speed))fail('fin','a bulge put in its back: form '+d1.form+' '+d1.formWhy+', speed '+d0.speed+' → '+d1.speed);C.form++;}
-{const sp=J(X.SPECS.soft),S=X.spineOf(sp),b=S.H.findIndex(h=>h.role==='back'),d0=X.derive(sp);X.spineMove(sp,b,S.H[b].y+0.6,S.H[b].z);const d1=X.derive(sp);
+{const sp=J(X.SPECS.arrow),S=X.spineOf(sp),b=S.H.findIndex(h=>h.role==='back'),d0=X.derive(sp);X.spineMove(sp,b,S.H[b].y+0.6,S.H[b].z);const d1=X.derive(sp);
   if(!(d1.form>1&&/bent/.test(d1.formWhy)&&d1.speed<d0.speed))fail('soft','its back cocked up: form '+d1.form+' '+d1.formWhy+', speed '+d0.speed+' → '+d1.speed);C.form++;}
 {const sp=J(X.SPECS.lash),S=X.spineOf(sp),k=S.H.findIndex(h=>h.role==='k'),d0=X.derive(sp);X.spineSize(sp,k,3,3);const d1=X.derive(sp);
   if(!(d1.form>1&&/fat at the back/.test(d1.formWhy)))fail('lash','its back plate ×3: form '+d1.form+' '+d1.formWhy);C.form++;}

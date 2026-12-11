@@ -6,15 +6,14 @@
 // the presets): the presets' hand numbers are gone. The camera's arm is the body's length (CAM_BODY), the jet's squeeze and the sprint are derive's own
 // terms (DERIVE_K.jetImp, .burst), what is not physics — venom, immunity — is the founder species' DEFS row (creatures_defs.js founderDef, the seam
 // LINEAGE §8.2's derived DEFS replaces), and an ability is a part's (ABILITIES below: the table stands in for the ganglion model the person described —
-// a neuron cluster driving a motor cortex, a body with a long list of things it can do — CREATOR.md). CLADE_PRESETS names the three roster players and
-// the kind of body a spec is (presetFor: a coiled ringmouth, another ringmouth, anything else — combat.js PLAYER_GRIP and the crusher's preyClade read
-// the id). size: the spec's half-length (disturbance, flow, contact); mass: for contact with creatures (size³ for them).
-const CLADE_PRESETS=[
-  {id:'soft',name:'soft-arm',spec:'soft'},
-  {id:'fin',name:'finback',spec:'fin'},
-  {id:'coil',name:'coilshell',spec:'coil'}
-];
-const CAM_BODY={at:1.04,per:1.79}; // v11.75: the third-person arm, m, from the body's length (derive's, nose to tail with the parts): at + per × L — the soft-arm's hand 6.5 at 3.06 m and the finback's 7.5 at 3.62 (the coilshell's 6.5 at 2.94 lands at 6.3); a sickle at 11.4 m is framed from 21
+// a neuron cluster driving a motor cortex, a body with a long list of things it can do — CREATOR.md). size: the spec's half-length (disturbance, flow,
+// contact); mass: for contact with creatures (size³ for them).
+// v11.309 (PLANET, the roster's head; the person, 10 Dec 2026: no player species — "scrap things at 3–3.5 m"; "let the player begin as a land animal"):
+// the soft-arm, the finback and the coilshell are gone, and with them the presets. A player is a species of the world, grown, or one made in the creator:
+// its clade's id is its founder's (creatures_defs.js founderOf), and a new game offers each clade's founder (FOUNDER_OF: the arrow, the needle, the
+// scuttle — a walker, which starts on the strand: startSpot) and every species seen up close. What the presets' id stood for besides — the kind of body,
+// for combat.js PLAYER_GRIP and the crusher's preyClade — is bodyKind's.
+const CAM_BODY={at:1.04,per:1.79}; // v11.75: the third-person arm, m, from the body's length (derive's, nose to tail with the parts): at + per × L — fitted to the old presets' hands (6.5 at 3.06 m, 7.5 at 3.62); a sickle at 11.4 m is framed from 21
 // An ability is a part's (v11.75): each of the game's abilities tied to the part that makes it physically possible, in this order — the first that fits
 // is Q, and a body with none of them has none. ink: the mantle (the ink sac is a mantle-cavity organ); stun: a tail that swings (the finback's blow);
 // withdraw: a coiled soft body with a shell wide enough to pull into (the shell's aperture at least the body's radius); ram: the ram's blow (combat.js
@@ -30,14 +29,15 @@ const ABILITIES=[
 const LEGS_BACK=['placed','walk','hang','march'],LEGS_AWK=0.55; // v11.78: the leg styles built to step backward — jointed pairs. v11.79 (the person, 22 Sep 2026: "any pair of legs should be able to back up as long as it makes sense … if your back legs don't work you can't use your front very well, but you could probably try"): a paddle row (rock, swim) and the raptors' rear pairs back too, awkwardly, at LEGS_AWK of a jointed pair's rate
 function legsBackOf(spec){let sp;try{sp=fillSpec(spec);}catch(e){return 0;}let k=0;for(const p of sp.parts)if(p.kind==='legs')k=Math.max(k,LEGS_BACK.indexOf(p.style)>=0?1:LEGS_AWK);return k;} // the best backing any pair of its legs can manage, 0 if it has none
 function abilitiesOf(spec){let sp;try{sp=fillSpec(spec);}catch(e){return [];}return ABILITIES.filter(a=>a.fits(sp)).map(a=>a.id);} // every ability the body has, in the table's order (fillSpec: the registry's defaults where the spec is silent)
-function presetFor(spec){const id=spec.clade==='ringmouths'?(spec.core&&spec.core.kind==='coilbody'?'coil':'soft'):'fin';return CLADE_PRESETS.find(p=>p.id===id);} // the kind of body a spec is: a coiled ringmouth the coilshell's, another ringmouth the soft-arm's, anything else the finback's
-function playerClade(spec,pre,j){ // the player's clade object from a spec (and its preset, if it is one): what player.js, combat.js and the rest read as player.clade. j: a hatchling's scale (v11.69: ECO.juv until grown; v11.76 a hingeshell's steps at its moults), the numbers scaled as the world's juveniles' are (creatures_ai.js scaledDef)
-  pre=pre||presetFor(spec);j=j||1;const st=statsOf(spec),base=SPECS[pre.spec],fd=founderDef(spec),ab=abilitiesOf(spec),sq=Math.sqrt(j);
-  return {id:pre.id,name:spec===base?pre.name:(spec.id&&spec.id!==pre.spec?spec.id:pre.name),spec:spec,preset:pre,build:j===1?()=>compile(spec):()=>compile(spec,j*(spec.s||1)),juv:j<1?j:0,
+function bodyKind(spec){return spec.clade==='ringmouths'?(spec.core&&spec.core.kind==='coilbody'?'coiled':'arms'):'other';} // the kind of body a spec is (v11.309; presetFor's to v11.308): a coiled ringmouth, another ringmouth, anything else — combat.js PLAYER_GRIP, the crusher's preyClade
+function nameOf(id){const r=ROSTER.find(q=>q.id===id);return r&&r.name||id;}
+function playerClade(spec,j){ // the player's clade object from a spec: what player.js, combat.js and the rest read as player.clade. j: a hatchling's scale (v11.69: ECO.juv until grown; v11.76 a hingeshell's steps at its moults), the numbers scaled as the world's juveniles' are (creatures_ai.js scaledDef)
+  j=j||1;const st=statsOf(spec),fo=founderOf(spec),fd=founderDef(spec),ab=abilitiesOf(spec),sq=Math.sqrt(j);
+  return {id:fo||spec.id,kind:bodyKind(spec),name:spec.id&&spec.id!==fo?spec.id:nameOf(fo||spec.id),spec:spec,build:j===1?()=>compile(spec):()=>compile(spec,j*(spec.s||1)),juv:j<1?j:0,
     speed:st.speed*sq,accel:st.accel,turn:st.turn,turnYaw:st.turnYaw,turnPitch:st.turnPitch,liftV:st.liftV*sq,mass:+(st.mass*1000*j*j*j).toFixed(1),bite:Math.round(st.mass*3+2)*j*j,size:spec.size*j,jet:!!st.jet,legs:!!st.legs,landSpeed:st.legs?st.walk*sq:undefined, // bite for a spec without the lock: the lab's DEFS rule (specExport, dmg = mass × 3)
     sprint:st.burst>1?st.burst:undefined,jetImp:st.jet?st.jetImp*sq:undefined,buoy:st.buoyancy,deepY:st.deepY,mode:st.mode,canSwim:st.mode!=='walk',legsBack:legsBackOf(spec),clear:fd&&fd.clear!==undefined?fd.clear*j:spec.size*j*0.35,cam:+(CAM_BODY.at+CAM_BODY.per*st.length*j).toFixed(1),venom:fd?fd.venom:undefined,immune:!!(fd&&fd.immune),founder:founderOf(spec),abilities:ab,ability:ab[0]||null}; // v11.75: every number off the build or the founder's row; a hatchling's arm and kick with its scale. mass (v11.91): derive's, in kg — every body's (combat.js kgOfBody)
 }
-const CLADES=CLADE_PRESETS.map(p=>playerClade(SPECS[p.spec],p));
+const CLADES=['ringmouths','slowbloods','hingeshells'].map(k=>playerClade(SPECS[FOUNDER_OF[k]])); // v11.309: each clade's founder as a new game offers it (the arrow, the needle, the scuttle), in that order — the tests' and the benches' choose(0), choose(1), choose(2)
 // The stage (v11.280; TETHYS.md, the person, 4 Dec 2026: "the player should start in the shallows somewhere"): where the bestiary, the lab, the title
 // screen's first shot, a respawn and every test's player stand — to v11.279 ours' lagoon at the origin (its floor −21.5). Now the generator's: the shallows
 // nearest the origin (the plume track's first anchor, region.js RG_ANCHOR), found at load by rings STAGE.step apart from it — the first point inside the
@@ -49,9 +49,11 @@ function shallowAt(x,z,lo,hi){const h=sampleH(x,z);if(!(h>=lo&&h<=hi))return fal
 let floor0=-1e9;for(let a=0;a<TAU;a+=0.3)for(let r=0;r<=16;r+=4)floor0=Math.max(floor0,sampleH(STAGE.x+Math.cos(a)*r,STAGE.z+Math.sin(a)*r));
 const dispY=floor0+4.5,spawnPos=V3(STAGE.x,floor0+3,STAGE.z);
 // a new game's start: shallows anywhere in the world, at random (the person, 4 Dec 2026: "any random shallows works because I can TP around"), the ground
-// within START_H and level as the stage's; the stage if nothing is found. Math.random: a new game's place is chosen once, before the sim runs, and saved
-const START_H=[-16,-6];
-function startSpot(){for(let k=0;k<20000;k++){const x=WX0+2000+(WX1-WX0-4000)*Math.random(),z=WZ0+2000+(WZ1-WZ0-4000)*Math.random();if(shallowAt(x,z,START_H[0],START_H[1]))return V3(x,sampleH(x,z)+3,z);}return spawnPos.clone();}
+// within START_H and level as the stage's; the stage if nothing is found. Math.random: a new game's place is chosen once, before the sim runs, and saved.
+// v11.309 (the person, 10 Dec 2026: "let the player begin as a land animal … right now I flop around on land"): a body with legs (the scuttle) starts
+// on the strand instead, the ground within START_LAND — over spring high water (world.js TIDE_A1, +4.5 m) and the swash, the strand cover's foot (flora.js STRAND_FOOT) — and set down on it
+const START_H=[-16,-6],START_LAND=[5.5,14];
+function startSpot(C){const land=!!(C&&C.legs),h=land?START_LAND:START_H;for(let k=0;k<20000;k++){const x=WX0+2000+(WX1-WX0-4000)*Math.random(),z=WZ0+2000+(WZ1-WZ0-4000)*Math.random();if(shallowAt(x,z,h[0],h[1]))return V3(x,sampleH(x,z)+(land?(C.clear||0.3)+0.3:3),z);}return spawnPos.clone();}
 /** @typedef {{clade:any,pos:any,vel:any,yaw:any,pitch:any,byaw:any,bpitch:any,angV:any,g:any,b:any,anim:any,inkT:any,withdrawn:any,cd:any,jetT:any,hurtT:any,lastHurt:any,dead:any,pulse:any,spd:any,biteCD:any,sub:any,wet:any,grounded:any,flopT:any,camAbove:any,camFlipT:any,fp:any,mass:any,bound:any,reach:any,shapesW:any,chainW:any,grab:any,grabT:any,heldT:any,heldK:any,holding:any,armT:any,touchF:any,hold:any,held:any,grabKey:any,grabCD:any,bleed:any,blood:any,wounds:any,paraT:any,stungT:any,sickT:any,hunger:any,starveT:any,waste:any,soft:any,shut:any,armsLost:any,regrow:any,cause:any,speedK:any,turnK:any,live:any,lost:any,cWith:any,onPad:any,def:any,hitRk:any,hitFl:any,landV:any,wasGrounded:any,away:any,sprint:any,eaten:any,oxyD:any,chokeT:any,hopT:any,snapT:any,fovKickT:any,nudgeT:any,nudgeD:any,sw:any,swT:any,ro:any,rollV:any,rollBias:any,turnV:any,accV:any,fxAcc:any,fxJet:any,fxFlop:any}} Player — every key the player carries, closed: the literal below in the same order; a key added to it goes here too (v11.193, test/types.js: its last twenty keys — fovKickT, eaten, away… — were set only as play went; they are declared in the literal now, unset, so the player is one shape) */
 const player=/** @type {Player} */({clade:null,pos:V3(STAGE.x,dispY,STAGE.z),vel:V3(0,0,0),yaw:0,pitch:0,byaw:0,bpitch:0,angV:0,g:null,b:null,anim:null,inkT:0,withdrawn:false,cd:0,jetT:0,hurtT:0,lastHurt:-100,dead:true,pulse:0,spd:0,biteCD:0,sub:1,wet:true,grounded:false,flopT:0,camAbove:false,camFlipT:0,fp:false,
   mass:6,bound:0,reach:0,shapesW:null,chainW:null,grab:null,grabT:0,heldT:0,heldK:1,holding:0,armT:0,touchF:-1,hold:null,held:0,grabKey:false,grabCD:0,bleed:0,blood:0,wounds:null,paraT:0,stungT:0,sickT:0,hunger:0,starveT:0,waste:0,soft:false,shut:false,armsLost:0,regrow:null,cause:'',speedK:1,turnK:1,live:null,lost:null,cWith:null,onPad:null,def:{size:1.6},hitRk:0,hitFl:0,landV:0,wasGrounded:false,away:undefined,sprint:undefined,eaten:undefined,oxyD:undefined,chokeT:undefined,hopT:undefined,snapT:undefined,fovKickT:undefined,nudgeT:undefined,nudgeD:undefined,sw:undefined,swT:undefined,ro:undefined,rollV:undefined,rollBias:undefined,turnV:undefined,accV:undefined,fxAcc:undefined,fxJet:undefined,fxFlop:undefined}); // hitRk/hitFl: this frame's push was against rock / a plant; landV: the speed of the last landing on the floor (audio.js consumes both) // def.size: creatures read it when the player is their target

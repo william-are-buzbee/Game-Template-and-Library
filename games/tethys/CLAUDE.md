@@ -7,11 +7,11 @@ file is for, at length: `README.md`. The plan for the project as a whole: `analy
 ## What this is
 
 An underwater exploration game in one three.js file. Subnautica-like: no tech, no oxygen — swimming, an ecology, predators, a surface to breach
-and land to flop onto. The player is one animal of a convergent-evolution roster: the three roster players are **soft-arm** (a ringmouth jetter),
-**finback** (a slowblood) and **coilshell** (a ringmouth with a flat coiled shell), and any founder species can be played. three.js r128 from
+and land to walk on. The player is a species of the world, nothing made for it (v11.309): each clade's founder is offered — the **arrow** (a ringmouth
+jetter), the **needle** (a slowblood) and the **scuttle** (a hingeshell that walks; it starts on the strand) — and any species seen up close can be played. three.js r128 from
 cdnjs (its module build since v11.215, copied onto the global `THREE`), the game itself no module, no framework; the one library is `@wb/core`. Old-school low-poly: boxes, lathes and spheres, flat shading,
 countershaded vertex colours; the fog is the look. Text in the game: minimal, lowercase, letterspaced serif, only when needed. 1 unit = 1 m; the
-player is a 3–3.5 m animal.
+player is the size its species is (the arrow 2 m long, the scuttle 1.4 m).
 
 **The rule (the person, 3 Dec 2026; `TETHYS.md`): Tethys has Earth's physics and differs from Earth only in the givens `TETHYS.md` lists —
 anything not on the list is Earth's.** It sharpens 8 Sep's "the island is fully believable from its logic — no biomes, no magic, even for
@@ -267,6 +267,11 @@ diversity, believability, review) · `CHANGELOG.md` history · `HANDOFF.md` now 
   15 Sep 2026).
 
 ## Things that bite
+
+- **Measuring is not the world's business** (v11.309): the world's randomness is `SIMR` (util.js), and anything that draws on it changes every
+  creature's future. `derive` builds a body to measure it, and that build drew on it, so the world hung on how many bodies had been measured — three
+  presets struck took 32 draws off the load and a test's two hunts with them. derive has a stream of its own now (`DERIVE_SEED`); anything else
+  that builds or measures without changing the world (a preview, a lab rebuild, the creator's tabs) should do the same.
 
 - **A `//` mid-line swallows the rest of the line** (v11.219): the code style is dense, and a comment added before more code on the same line hides
   that code with no error — the fill light's colours for six days (v11.175 → v11.219), the tier's frame (v11.202 → v11.207), a test's placing of

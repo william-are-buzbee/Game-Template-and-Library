@@ -125,7 +125,7 @@ const STRIKE={dur:1.2,min:0.3,pass:0.15,home:0.15,homeCone:0.97,bump:0.34,steer:
 const PLAYER_BITE=1.0; // m past the mouth's sphere the player's own bite and grab find their target (the click's convenience; the AI has none)
 const POISON={heat:0.45,deep:10,load:0.4,clear:3,min:0.35,t:45,slow:0.5}; // hingeshells feeding where the sulfur line lives (heat over this, or within deep m over a basin's chemocline — v11.96: none round ours; the -450 to v11.95) carry its toxin: full after load game days there, clear again after clear days away; a body over min sickens whatever eats it or its carcass for t seconds at slow (unless immune: the abyssal on its combs)
 const RAM={stun:2.5,cool:3,daze:2}; // the ram's blow (v11.66; COMBAT.md §2: `weapon:ram` is a blow, nothing through): a strike that lands on what the mouth cannot take whole is a knock, not a hold — the body stunned stun s (steering gone, sinking: creatures_ai.js), the player dazed daze s (the sting's slowness, no wound), the ram off it for cool s
-const PLAYER_GRIP={soft:1.2,fin:1.0,coil:0.6}; // the clades' grips: the jetter's arms are for this; the coilshell's are short
+const PLAYER_GRIP={arms:1.2,other:1.0,coiled:0.6}; // the grips by the kind of body (player.js bodyKind; by the presets' ids to v11.308): a jetter's arms are for this; a coiled shell's are short
 const BLOOD_COL={ringmouths:[0.16,0.24,0.34],slowbloods:[0.32,0.03,0.03],hingeshells:[0.52,0.5,0.32],drifters:[0.6,0.6,0.6]}; // copper, iron, vanadium (PLANET)
 // ---------- the wound and the blood (v11.91, COMBAT.md §10.5–6, pass A) ----------
 // The bite's radius ρ by the edge, as a share of the mouth's gape: the piece an edge takes out. cut: a crescent the size of the mouth (a shark's bite);
@@ -348,7 +348,7 @@ function updateHolds(dt){
       // the struggle: what the joint took off the held body this frame is a force on the grip (newtons: kg × m/s²); a grip has a strength by the
       // holder's mass (GRIP.k × kg^(2/3)), weakened as its blood goes, doubled through a swallow (SWALLOW.grip), and a struggle past half of it wears the
       // hold down — at the grip's strength in two seconds, at twice it in under one. The struggle fades as the held body's stamina goes (stamK in slowOf)
-      const F=mb*dv/dt,str=K.k*Math.pow(ma,2/3)*bloodK(a)*(a===P?PLAYER_GRIP[P.clade.id]||1:1)*(h.swallowT>0?SWALLOW.grip:1);
+      const F=mb*dv/dt,str=K.k*Math.pow(ma,2/3)*bloodK(a)*(a===P?PLAYER_GRIP[P.clade.kind]||1:1)*(h.swallowT>0?SWALLOW.grip:1);
       h.load=lerp(h.load,F,1-Math.exp(-5*dt));
       h.pull=Math.max(0,h.pull+dt*(h.load/str-0.5));
       if(h.pull>1){if(a===P)P.grabCD=1.2;else a.biteT=(a.def.biteCD||1.2)*2;releaseHold(h);thump(0.25,140,60,b===P?null:B,1.2,0.05);continue;}
@@ -455,7 +455,7 @@ function slowOf(o){return bloodK(o)*(o.stungT>0?STING.slow:1)*(o.sickT>0?POISON.
 function bleeding(o){return o===player?player.bleed>1e-5&&!playerGone()&&player.inkT<=0:o.bleed>1e-5;}
 function smellR(o){return SMELL_R*Math.min(2,Math.sqrt((o.bleed||0)/BLOOD.qRef));} // how far a wound is read from: by the square root of its rate — a pouring wound from 180 m, a thread from 40
 // the nearest bleeding body on c's prey list within R (creatures_ai.js updateHunter: past its detect, the water carries the blood)
-function findBleeding(c,R){const d=c.def;let best=null,bd=R*2;scentFrom(c);if(d.prey.indexOf('player')>=0&&bleeding(player)&&(!d.preyClade||(player.clade&&player.clade.id===d.preyClade))){const dp=c.pos.distanceTo(player.pos);if(dp<bd&&dp<smellR(player)*plumeK(c,player.pos,dp)){bd=dp;best=player;}} // v11.229: the blood carried down the current (creatures_ai.js plumeK): from further below a wound, hardly at all above it
+function findBleeding(c,R){const d=c.def;let best=null,bd=R*2;scentFrom(c);if(d.prey.indexOf('player')>=0&&bleeding(player)&&(!d.preyClade||(player.clade&&player.clade.kind===d.preyClade))){const dp=c.pos.distanceTo(player.pos);if(dp<bd&&dp<smellR(player)*plumeK(c,player.pos,dp)){bd=dp;best=player;}} // v11.229: the blood carried down the current (creatures_ai.js plumeK): from further below a wound, hardly at all above it
   for(const o of creatures){if(!o.alive||o===c||!(o.bleed>1e-5))continue;if(!preyOn(d,o))continue;const dd=c.pos.distanceTo(o.pos);if(dd<bd&&dd<smellR(o)*plumeK(c,o.pos,dd)){bd=dd;best=o;}}return best;}
 function missed(c,tg){c.biteT=(c.def.biteCD||1.2)*STRIKE.cool;c.missN=(c.missN||0)+1;thump(0.3,130,50,tg===player?null:c.pos,1.2,0.04);if(tg===player)player.fovKickT=0.15;} // the snap on water
 function sicken(o){if(o===player){player.sickT=POISON.t;hurtPlayer(0,null);}else{o.sickT=POISON.t;dropTarget(o,POISON.t);}}

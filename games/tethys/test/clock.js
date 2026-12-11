@@ -9,7 +9,7 @@ const fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..');
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
-js+='\nglobal.__ck={currentAt,CK,clockTick,awakeOf,huntAt,needOf,riskOf,findPrey,findCarcass,carcGlow,REST,HOVER,RISK,DEFS,ECO,spawn,removeCreature,creatures,carcasses,schools,makeSchool,player,choose,faceQ,V3,groundAt,cellOf,chunkIJ,'
+js+='\nglobal.__ck={playerClade,currentAt,CK,clockTick,awakeOf,huntAt,needOf,riskOf,findPrey,findCarcass,carcGlow,REST,HOVER,RISK,DEFS,ECO,spawn,removeCreature,creatures,carcasses,schools,makeSchool,player,choose,faceQ,V3,groundAt,cellOf,chunkIJ,'
   +'at(x,z){player.pos.set(x,-60,z);cellsAround();},updateCreatures,updateSchools,kill,mulberry,kgOf,FX,solidPush,get mode(){return mode;},get t(){return t;},setT(v){t=v;},setClock(h){clockH=h;TIDE=tideAt(h);clockTick();},get clockH(){return clockH;}};';
 const tmp=path.join(require('os').tmpdir(),'tethys_clock_'+process.pid+'.js');
 fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
@@ -23,7 +23,7 @@ function clearAll(){for(const c of X.creatures.slice())X.removeCreature(c);X.sch
 function fish(kind,p){const it=X.makeSchool(ch,kind,p,1,Math.random,{ent:-1});while(!it.next().done);const s=X.schools[X.schools.length-1];s.scanT=1e9;s.t=1e9;s.target.copy(p);const c=s.members[0];c.pos.copy(p);c.home.copy(p);return c;} // a school of one held at p, blind to threats: prey that stays where it is put
 function put(kind,pos,hunger){const c=X.spawn(ch,kind,pos,Math.random,{ent:-1});c.hunger=hunger;c.cool=0;c.scanT=0;c.home.copy(pos);return c;}
 const face=(x,z)=>{const dx=x-P.pos.x,dz=z-P.pos.z,b=Math.atan2(-dx,-dz);P.yaw=P.byaw=b;P.pitch=P.bpitch=0;X.faceQ(P);}; // the player's body toward (x, z) (player.js faceQ: forward −sin byaw, −cos byaw)
-X.choose(1);Math.random=X.mulberry(+(process.env.SEED||31));P.dead=false; // the bodies' builds: the test's stream again after choose(), whose audio start drew from it (v11.269, before the noise buffers had their own stream, audio.js auRng); SEED=n another build of every body put here (v11.278: 31–100 pass)
+X.choose(X.playerClade(JSON.parse(fs.readFileSync(path.join(__dirname,'presets308.json'),'utf8')).fin));Math.random=X.mulberry(+(process.env.SEED||31));P.dead=false; // v11.309: the player the finback as v11.308 had it (test/presets308.json), the weight these risks are pinned on. the bodies' builds: the test's stream again after choose(), whose audio start drew from it (v11.269, before the noise buffers had their own stream, audio.js auRng); SEED=n another build of every body put here (v11.278: 31–100 pass)
 P.pos.set(AT[0],-60,AT[1]);
 // a place in deep enough water among the loaded cells, its floor well under the bodies put on it
 let S=null;for(let r=0;r<160&&!S;r+=20)for(let a=0;a<12&&!S;a++){const x=AT[0]+Math.cos(a*0.52)*r,z=AT[1]+Math.sin(a*0.52)*r,h=X.groundAt(x,z);if(h<-90&&X.groundAt(x+40,z)<-80&&X.groundAt(x-40,z)<-80&&X.groundAt(x,z+40)<-80&&X.groundAt(x,z-40)<-80)S={x,z,h};}

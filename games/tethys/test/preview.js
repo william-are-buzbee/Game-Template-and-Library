@@ -135,7 +135,7 @@ if(process.env.INDIV){
 if(COATS){
   const nv=Z.PAL_VARIANTS.length;
   for(const r of ids){
-    const build=r.player?Z.CLADES.find(c=>c.id===r.id).build:Z.DEFS[r.id].build,W=S*nv,H=S,img=new Uint8Array(W*H*3);
+    const build=Z.DEFS[r.id].build,W=S*nv,H=S,img=new Uint8Array(W*H*3);
     for(let k=0;k<nv;k++){const b=buildIn(r,build,k);b.anim(T0,SPD,{});if(b.rigs)for(const rig of b.rigs)Z.rigRest(rig);const tris=gather(b.g);
       let lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(const t of tris)for(let q=0;q<9;q+=3)for(let a=0;a<3;a++){lo[a]=Math.min(lo[a],t.p[q+a]);hi[a]=Math.max(hi[a],t.p[q+a]);}
       const centre=[(lo[0]+hi[0])/2,(lo[1]+hi[1])/2,(lo[2]+hi[2])/2],radius=Math.max(hi[0]-lo[0],hi[1]-lo[1],hi[2]-lo[2])/2||1;
@@ -145,7 +145,7 @@ if(COATS){
   console.log('wrote',ids.length,'coat strips to test/preview/');process.exit(0);
 }
 for(const r of ids){
-  const build0=r.spec?null:r.player?Z.CLADES.find(c=>c.id===r.id).build:Z.DEFS[r.id].build,build=()=>buildIn(r,build0,PALV);
+  const build0=r.spec?null:Z.DEFS[r.id].build,build=()=>buildIn(r,build0,PALV);
   const poses=[{name:'idle',st:{}}];
   if(POSE!=='idle')poses.push({name:'act',st:{tell:1,strike:1,jet:true,pulse:0.6,lunge:true}});
   if(POSE==='act')poses.shift();
@@ -156,7 +156,7 @@ for(const r of ids){
     const tris=gather(b.g);ntri=tris.length;
     let lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(const t of tris)for(let k=0;k<9;k+=3)for(let a=0;a<3;a++){lo[a]=Math.min(lo[a],t.p[k+a]);hi[a]=Math.max(hi[a],t.p[k+a]);}
     const centre=[(lo[0]+hi[0])/2,(lo[1]+hi[1])/2,(lo[2]+hi[2])/2],radius=Math.max(hi[0]-lo[0],hi[1]-lo[1],hi[2]-lo[2])/2||1;
-    const size=r.spec?r.spec.size:r.player?Z.CLADES.find(c=>c.id===r.id).size:Z.DEFS[r.id].size;
+    const size=r.spec?r.spec.size:Z.DEFS[r.id].size;
     const ground=r.floor?-size*0.35:null;
     let col=0;for(const v of ['quarter','side','front','top']){renderTile(img,W,col*S,row*S,S,tris,VIEWS[v],centre,radius,ground,PIX&&b.pat?{pat:b.pat}:null);col++;}
     if(pose.name==='idle')console.log(r.id.padEnd(9),'tris '+String(ntri).padStart(5),' extent x %s y %s z %s (m)',(hi[0]-lo[0]).toFixed(2),(hi[1]-lo[1]).toFixed(2),(hi[2]-lo[2]).toFixed(2),' y range '+lo[1].toFixed(2)+'..'+hi[1].toFixed(2),' z '+lo[2].toFixed(2)+'..'+hi[2].toFixed(2),ground!==null?' ground at '+ground.toFixed(2):'');

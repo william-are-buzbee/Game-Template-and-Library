@@ -4023,7 +4023,13 @@ function finForces(fins, F, V, Lb) {
   out.pitchM = V > 0 ? (out.pitch - out.munk) / V : 0;
   return out;
 }
-function derive(spec0) {
+// v11.309: derive builds the body to measure it, and the build draws (armRing's phases, a part's jitter): on the world's stream (util.js SIMR) that
+// made the world's random future hang on how many bodies were measured — each DEFS row at load, each founder, every lab edit and new line kind in
+// play (three presets struck took 32 draws off the load, and test/live.js's low tier lost its two hunts). It draws on a stream of its own now,
+// seeded the same every call, so a spec derives the same numbers whenever it is asked and the world's stream is the world's
+const DERIVE_SEED = 0xDE21;
+function derive(spec0) {const keep = SIMR; SIMR = mulberry(DERIVE_SEED); try {return deriveBody(spec0);} finally {SIMR = keep;}}
+function deriveBody(spec0) {
   const spec = fillSpec(spec0),
     s = spec.s || 1,
     gr = GRAMMAR[spec.clade] || GRAMMAR.ringmouths,
@@ -4480,23 +4486,6 @@ const FIN_PROF = [
     [0.02, -1.35]
   ];
 const SPECS = {
-  soft: {
-    id: 'soft',
-    clade: 'ringmouths',
-    size: 1.6,
-    s: 1.0,
-    coat: 'softP',
-    core: {kind: 'mantle', L: 2.5, R: 0.6, beat: [1.8, 0.45]},
-    parts: [
-      {kind: 'ridge'},
-      {kind: 'eyes', style: 'collar', n: 8},
-      {kind: 'eyes', style: 'cluster', n: 3},
-      {kind: 'mouth', style: 'beak'},
-      {kind: 'skirt'},
-      {kind: 'arms', style: 'jet', each: [{phi: -0.55, len: 1.35, w: 0.95, mirror: true}, {phi: -1.3, len: 0.5, w: 1.7, sp: 0.7, mirror: true}, {phi: -2.05, len: 0.5, w: 1.7, sp: 0.7, mirror: true}, {phi: -2.9, len: 0.5, w: 1.4, sp: -0.15, mirror: true}], n: 8, len: 2.1, w: 0.21, segs: 4}
-    ],
-    behaviour: {role: 'player'}
-  },
   arrow: {
     id: 'arrow',
     clade: 'ringmouths',
@@ -4513,26 +4502,6 @@ const SPECS = {
       {kind: 'arms', style: 'jet', each: [{phi: -0.55, len: 1.35, w: 0.95, mirror: true}, {phi: -1.3, len: 0.5, w: 1.7, sp: 0.7, mirror: true}, {phi: -2.05, len: 0.5, w: 1.7, sp: 0.7, mirror: true}, {phi: -2.9, len: 0.5, w: 1.4, sp: -0.15, mirror: true}], n: 8, len: 0.8, w: 0.08, segs: 3, ks: 80, damp: 10}
     ],
     behaviour: {role: 'hunter'}
-  },
-  coil: {
-    id: 'coil',
-    clade: 'ringmouths',
-    size: 1.5,
-    s: 1.0,
-    coat: 'coilP',
-    core: {kind: 'coilbody', R: 0.46, z: 0.15, beat: [2.2, 1]},
-    parts: [
-      {kind: 'shell', style: 'coil', n: 22, R0: 0.12, R1: 1.0, cy: 0.55, cz: -1.0, k: 0.36, carry: 'up'},
-      {kind: 'eyes', style: 'collar', n: 8},
-      {kind: 'eyes', style: 'cluster', n: 3},
-      {kind: 'mouth', style: 'beak'},
-      {kind: 'arms', style: 'withdraw', each: [{phi: -0.55, len: 1.35, w: 0.95, mirror: true}, {phi: -1.3, len: 0.5, w: 1.7, sp: 0.7, mirror: true}, {phi: -2.05, len: 0.5, w: 1.7, sp: 0.7, mirror: true}, {phi: -2.9, len: 0.5, w: 1.4, sp: -0.15, mirror: true}], n: 8, len: 0.95, w: 0.09, segs: 3, ks: 70, damp: 10, s0: 0.26, a0: 0.12}
-    ],
-    hit: [
-      {a: [0, 0.65, -1.1], b: [0, 1.1, -1.1], r: 0.8},
-      {a: [0, 0, -0.4], b: [0, 0, 0.9], r: 0.45}
-    ],
-    behaviour: {role: 'player'}
   },
   great: {
     id: 'great',
@@ -4659,29 +4628,6 @@ const SPECS = {
       {a: [0, 0, 3.4], b: [0, 0, 4.1], r: 0.56}
     ],
     behaviour: {role: 'ambush'}
-  },
-  fin: {
-    id: 'fin',
-    clade: 'slowbloods',
-    size: 1.8,
-    s: 1.05,
-    coat: 'finP',
-    core: {kind: 'lathe', prof: FIN_PROF, segs: 8, beat: [1.5, 0.9]},
-    parts: [
-      {kind: 'eyes', style: 'ring', z: 1.1, R: 0.37, pred: true},
-      {kind: 'chevrons', z0: 0.8, z1: -0.5, ds: 0.22, sz: 0.12},
-      {kind: 'mouth', style: 'hole', z: 1.38, r: 0.22, len: 0.5}, // v11.257: the petals as pieces below — v11.260 mirrored pairs, their ring turned until it is its own mirror (the mouth was tentacles: {z: 1.38, r: 0.22, len: 0.5, n: 6, w: 0.1, segs: 2, pulse: true})
-      {kind: 'limb', style: 'petal', x: -0.11, y: 0.190526, z: 1.38, yaw: 12.40738, pitch: -20.41285, twist: 0, len: 0.54626, segs: 2, w: 0.1, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: true, ring: 0, ringY: 0, fill: 0.970234, mirror: true, col: 'top', bloom: true},
-      {kind: 'limb', style: 'petal', x: -0.22, y: 0, z: 1.38, yaw: 23.74949, pitch: 0, twist: 0, len: 0.54626, segs: 2, w: 0.1, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: true, ring: 0, ringY: 0, fill: 0.970234, mirror: true, col: 'top', bloom: true},
-      {kind: 'limb', style: 'petal', x: -0.11, y: -0.190526, z: 1.38, yaw: 12.40746, pitch: 20.4128, twist: 0, len: 0.54626, segs: 2, w: 0.1, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: true, ring: 0, ringY: 0, fill: 0.970234, mirror: true, col: 'top', bloom: true},
-      {kind: 'fins', z: 0.35, R: 0.5, h: 0.55, len: 0.6, amp: 0.25, dorsal: 0.3},
-      {kind: 'tail', style: 'lathe', prof: FIN_TPROF, z: -0.55, lz: -1.25, lh: 0.85, ll: 0.5, amp: 0.45, sp0: 0.25, spk: 0.2, body: 0.05}
-    ],
-    hit: [
-      {a: [0, 0, -0.45], b: [0, 0, 1.6], r: 0.5},
-      {a: [0, 0, -1.8], b: [0, 0, -0.45], r: 0.24, own: 'tail'}
-    ],
-    behaviour: {role: 'player'}
   },
   ridge: {
     id: 'ridge',

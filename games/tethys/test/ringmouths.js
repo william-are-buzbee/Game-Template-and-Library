@@ -84,7 +84,7 @@ if(Pl){const away=()=>{P.pos.set(Pl.pos.x+300,-30,Pl.pos.z);hold();};away();cons
   {X.ROAM.hang.every=1e12;const jet=X.ROAM.hang.jet,g=X.V3(Pl.pos.x+20,Pl.pos.y,Pl.pos.z),cur0=Pl.cur,car0=Pl.carried;Pl.cur=X.V3(-0.75,0,0);Pl.carried=true;Pl.vel.set(0,0,0);let gx=0;
     for(let i=0;i<60*6;i++){X.hangGo(Pl,g,jet,dt);if(i>=60*4)gx+=(Pl.vel.x+Pl.cur.x)*dt;}Pl.cur=cur0;Pl.carried=car0;
     check(gx/2>=jet*0.9,'into a 0.75 m/s current it makes its '+jet+' m/s jet good over the ground ('+(gx/2).toFixed(2)+' m/s)');
-    Pl.state='sit';Pl.cool=1e9;X.ROAM.hang.every=1;Pl.scanT=0;const r0=frames(60*20,()=>{away();return Pl.state==='roam';});X.ROAM.hang.every=1e12;const at=Pl.pos.clone(),gl2=Pl.goal.clone();
+    Pl.state='sit';Pl.cool=1e9;X.ROAM.hang.every=1;Pl.scanT=0;const r0=frames(60*20,()=>{away();return Pl.state==='roam';});X.ROAM.hang.every=1e12;const gl2=Pl.goal.clone(),at=Pl.pos.clone(),dv=at.clone().sub(gl2);dv.y=0;if(dv.length()<8){dv.setLength(8);at.set(gl2.x+dv.x,at.y,gl2.z+dv.z);} // v11.309: held 8 m or more off its goal, so the stall is a stall whatever goal the stream drew (one 4 m off failed the 5 m test when derive stopped drawing on the world's stream)
     const st=frames(60*30,()=>{away();Pl.pos.copy(at);Pl.vel.set(0,0,0);return Pl.state!=='roam';});
     check(r0>=0&&st>=0&&Math.abs(st/60-X.ROAM.stall[0])<0.5&&Pl.state==='sit'&&Math.hypot(Pl.home.x-at.x,Pl.home.z-at.z)<0.01&&Math.hypot(gl2.x-at.x,gl2.z-at.z)>5,
       'held where it is, it gives its roam up in '+(st/60).toFixed(1)+' s and hangs there: its station now ('+Pl.state+')');Pl.cool=0;}

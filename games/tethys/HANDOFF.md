@@ -4,6 +4,16 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.309 (10 Dec 2026): the player as a species of the world, and the scuttle playable from the strand** (PLANET "No player species";
+creatures_defs.js `FOUNDER_OF`; player.js `bodyKind`, `startSpot(C)`; save.js `OLD_CLADES`). The person: *"let the player begin as a land animal …
+right now I flop around on land"*, and *"let those old saves go"*. The soft-arm, finback and coilshell (SPECS, DEFS, ROSTER, `CLADE_PRESETS`) are
+struck; new game offers the arrow, the needle and the scuttle (and what has been seen) at the sizes they are; the scuttle starts on dry strand
+5.5–14 m up and walks (2.3 m/s). Grip and the crusher's prey read the kind of body (`C.kind`). Old preset saves are deleted on the list's read.
+Found on the way: `derive` drew on the world's seeded stream (each measured body shifted the world's random future); it has its own now.
+Tests that were pinned on the presets' bodies keep them as a fixture, `test/presets308.json`. **Ask**: CHANGELOG v11.309 Unseen 1–4 (play the
+scuttle; the list's order; its size; the arrow's eyes in the creator). **Next**: the performance pass with far trees and rocks (needs F9 reports),
+then the forest walker once WALKERS Open is answered.
+
 **v11.308 (10 Dec 2026): the shadows' flicker — the face normal from the camera, not the world** (scene.js `vFogRel`, `LIGHT_GLSL`,
 `LIGHT_CLD_POST`; test/horizon.js). The run of fixes' first. The light block's face normal was the screen derivatives of the world position, which
 32-bit floats hold to 4 mm at 46 km: noise near the eye far from the origin, so the shadow's standoff flipped into the surface and the ground shadowed
@@ -43,15 +53,6 @@ pagodas coated, 1,334 climbers, 3,189 trunked fans. Cost: at the wet forest from
 3.37M) — most of the draws the emergents' far copies, a draw a far region (to buy back if it lags); the wood place's draws ×1.12 (gpu.json updated);
 the world, the cells and the bodies the same. **Ask**: the coat as a skin (enough moss?); the emergents over the roof from a hill; the trunked
 fans' number; the root-climber reads only close. **Next**: the strand (decided 15, ahead of the dry lee): the drift line, the tidewood re-read.
-
-**v11.303 (10 Dec 2026): the strata chosen — the trial to the lineage, and the person's picks** (src/grove.js `gvCone`; LAND decided 14, Open 10
-closed). `strata()`'s seed plants rebuilt as LANDLIFE has them: the rosette tree a pollen plant (a tan-yellow cone in a rosette's heart) or a seed
-plant (an olive-brown cone there, dull sticky seeds on stalks under the rosette), the spent cone at each fork; the rosette climber's cobs and the
-emergent's pods cones. The person's picks: the emergent's crowns; both climbers, each by its physics (the root-climber, a spore plant, on the wettest
-trunks; the rosette climber, a seed plant, higher in the light); the trunked fan one stem; the rosette tree held out of the world (its line's ground
-is the cliffs); the coat thick; the nests; the colonnade their favourite to stand under. The trial now 830k triangles at the wet forest (713k; the
-thick coat most of it). **Ask**: the cones' colours
-in the preview; the emergent's crown, both by place or one.
 
 ## Open
 

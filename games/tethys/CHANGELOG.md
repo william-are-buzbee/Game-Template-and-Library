@@ -15626,3 +15626,68 @@ salt-and-pepper before, are still; what is left is the edges of swaying leaves a
 1. The flicker, on the land, far from the stage: `tp(46393,-14051)` and anywhere else it was obvious. Gone, less, or the same?
 2. If any is left: where, and whether it steps a few times a second as a cloud passes (the world's shadow map redraws at most every 0.25 s when the
    light turns; under cloud the shadows' light rises toward the zenith, `shadowFrame` — the next suspect, not changed here).
+
+## v11.309 — the player as a species of the world, and the scuttle playable from the strand (10 Dec 2026)
+
+The person (10 Dec 2026, PLANET "No player species"): *"I want no special 'player' clades anymore. You play what exists in-game"*; then *"let's
+let the player begin as a land animal. So the walker should be something you can play as. Right now I flop around on land and it's… Not
+ideal. I'd just let those old saves go, it's ok."* Item 3 of the run of fixes (HANDOFF v11.305), with the walker brought in.
+
+- **The presets are struck.** `SPECS`, `DEFS` and `ROSTER` lose `soft`, `fin` and `coil` (the soft-arm, the finback and the coilshell, 3–3.5 m
+  animals nothing in the world was); player.js loses `CLADE_PRESETS` and `presetFor`. Their palettes and the fin profiles stay (the blank specs and
+  the coats use them).
+- **Each clade's founder is a species of the world** (creatures_defs.js `FOUNDER_OF`): the ringmouths' the **arrow**, the slowbloods' the
+  **needle**, the hingeshells' the **scuttle** — at the sizes they are (the arrow 2 m long, the needle 1.8 m, the scuttle 1.4 m). `CLADES` is the three
+  in that order; new game lists them from the first visit, and every species seen up close as before (menu.js `founderList`).
+- **The kind of body** (player.js `bodyKind`: a coiled ringmouth `coiled`, another ringmouth `arms`, anything else `other`) is what the preset's
+  id was read for: the grip (combat.js `PLAYER_GRIP`, the same numbers), the crusher's `preyClade` (now `'coiled'`), a line's `lineId`.
+- **A walker starts on the strand** (player.js `startSpot(C)`): a body with legs — the scuttle — starts on level ground 5.5–14 m up
+  (`START_LAND`: over spring high water, +4.5, and the swash, where the strand's cover starts), set down on its feet, and walks (v11.78's `WALK`:
+  derive's land speed, 2.3 m/s for the scuttle; the hop and the jump). It cannot swim (its legs are its only thrust): in the sea it walks the
+  floor. A swimmer starts in the shallows as before.
+- **Old saves go**: a slot played as one of the presets is deleted as the save list is read (save.js `OLD_CLADES`).
+- `founderOf`'s pattern was `/-d+$/` (a letter d), so a child's id (`needle-3`) never came back to its founder; now `/-\d+$/`, and a spec with
+  no founder falls back to its clade's (`FOUNDER_OF`).
+
+- **`derive` no longer moves the world's dice** (creatures_spec.js `derive`, `DERIVE_SEED`). It builds the body to measure it, and the build draws
+  (armRing's phases): on the world's seeded stream (util.js `SIMR`), so the world's random future hung on how many bodies had been measured — each
+  `DEFS` row at load, each founder, every lab edit and new line kind in play. Found because striking the presets took 32 draws off the load (256 →
+  224) and `test/live.js`'s low tier, two hunts in 180 s, lost both: every seed of Math.random the same, and burning the 32 draws back gave them
+  back exactly. derive draws on a stream of its own now, seeded the same every call; the load takes 2 draws from the world's. The world's seeded
+  future is therefore not v11.308's (a one-time shift, as any change to the load's builds was).
+
+**Tests.** `test/player.js` §1 pins the three founders' numbers (the jet's kick, the arm, the sprint, the ability; the scuttle's legs). The line's,
+the stomach's, the holds' and the tails' mechanics were tuned on the presets' bodies, so those tests keep them as specs: `test/presets308.json`
+(the three as v11.308 had them, raw), read by test/player.js §4–7, combat.js, anim.js, clock.js, fins.js, seat.js and creator.js — a fixture, not
+the game's. `test/slots.js` checks an old preset's slot is deleted and the rest stay. `test/ringmouths.js`'s stall check holds the plumb 8 m or more off its roam's goal (the
+new stream drew a goal 4 m off, under the check's 5). The tests that start a game from the menu start as the needle.
+
+**The benches** play `CLADES[0]`, the soft-arm until now and the arrow since. The arrow is neutral where the soft-arm floated: left at the coast
+place it settles to −1.8 m with its camera under, so the coast is held at the surface (`hold`, as the shore is). `test/gpu.json` updated: every
+count within 10% but the uploads (coast 457 → 395 KB a frame, wood 62 → 55: the arrow's eight short arms against the soft-arm's, and the world's
+stream). `test/sound.json` updated: the coast's mix, its low band 0.63 → 0.57 (the body held at the surface).
+
+**Cost** (`node test/perf.js` against main; the simulation is not the same on both sides — the world's stream moved — so the creatures' times
+compare different worlds):
+
+| measure | before | after | ratio |
+|---|---|---|---|
+| creatures' work a frame (node), ms mean | 1.161 | 1.221 | ×1.05 |
+| creatures' work a frame at the forest (Chromium), ms | 1.069 | 1.116 | ×1.04 |
+| every kind's build, ms (first / again) | 74.1 / 5.7 | 74.2 / 5.7 | ×1.00 |
+| a cell at forest / atoll / wood, ms | 45.1 / 30.7 / 11.8 | 45.0 / 31.1 / 11.8 | ×1.00 |
+| the CPU's side of drawing at canopy, ms | 5.7, then 6.0 | 7.6, then 3.3 | ×1.33, then ×0.55: noise |
+| uploads a frame at coast (exact) | 457 KB | 395 KB | ×0.87 |
+| boot: buffers, draws (exact) | 37.98 MB, 1794 | 37.91 MB, 1792 | ×1.00 |
+
+Every other GPU count within 3%. derive's own stream costs one small allocation a call; it is not on a per-frame path.
+
+**Unseen, ask in this order.**
+1. Play the scuttle from a new game: it should start on dry sand above the tide and walk (w, a/d, space to hop). Does it feel like a land animal,
+   and is 2.3 m/s right?
+2. The founder list's order is the bestiary's (the arrow, the needle, the scuttle among the seen); should the scuttle come first?
+3. The scuttle's size (WALKERS Open 4): 1.4 m long, over Earth's land limit for a shelled walker.
+4. Found, not changed: the arrow's collar eyes, pushed 1.16 m past its nose in the creator, reseat 3.8% off the body (test/seat.js's bound is 3%;
+   the soft-arm was the mantle's body there and seated within it).
+5. Found, not changed: `compile` draws on the world's stream too (a spawn's build should; a lab rebuild, the bestiary's and the creator's builds
+   should not). The same fix as derive's, when it matters.

@@ -48,7 +48,7 @@ check(!!CX,'cold deep water off the vents ('+CX.toFixed(0)+', '+CZ.toFixed(0)+')
   check(Math.abs(g.therm-want(g,-150))<1e-9&&g.therm>0.45&&g.therm<0.65,'a grazer at −150 ('+g.bodyT.toFixed(1)+' °C): activity '+g.therm.toFixed(2)+' (an ectotherm, Q10 '+X.THERM.q10+')');
   check(e.therm<0.4&&e.therm>=X.THERM_F.ecto&&e2.therm===1,'an eel at −250: '+e.therm.toFixed(2)+' (one at −30: '+e2.therm.toFixed(2)+'); the ridge there, a mixotherm, '+r.therm.toFixed(2)+' (its floor '+X.THERM_F.mixo+')');
   check(r.therm===X.THERM_F.mixo&&a.therm===X.THERM_F.giga&&s.therm===X.THERM_F.torpid,'the abyssal at −600 its bulk\'s '+a.therm.toFixed(2)+', the stone at −250 its torpor\'s '+s.therm.toFixed(2));
-  check(D.darter.thermF===undefined&&nd.therm===1&&D.arrow.thermF===undefined&&D.fin.thermF===undefined,'the shelf\'s needle at −20 all its activity; no school, no ringmouth, not the player\'s kind');
+  check(D.darter.thermF===undefined&&nd.therm===1&&D.arrow.thermF===undefined&&(!D.fin||D.fin.thermF===undefined),'the shelf\'s needle at −20 all its activity; no school, no ringmouth, not the player\'s kind');
   check(Math.abs(X.slowOf(e)-e.therm*X.slowOf(e2))<1e-9,'it slows the body (slowOf × '+e.therm.toFixed(2)+')');
   const h0=e.hunger,h2=e2.hunger;frames(60);
   check(e.hunger>h0&&Math.abs((e.hunger-h0)/(e2.hunger-h2)-e.therm)<0.02,'and its hunger\'s clock (the cold eel\'s '+((e.hunger-h0)/(e2.hunger-h2)).toFixed(2)+' of the warm one\'s in a second)');
