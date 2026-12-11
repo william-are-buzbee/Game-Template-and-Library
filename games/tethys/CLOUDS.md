@@ -252,3 +252,57 @@ a dark starless shape. By moonlight its moon side is silver and its core dark.
 the belt's and the shadow's (`TWI.bK`, `shK`). The sea's own reflection (`skyLite`) and the horizon pass's far sky do not carry the airglow or the
 twilight bands: the sea under them is the sky without them, which reads as the line between them.
 
+
+## 10. Rain that reads from anywhere (the design, 11 Dec 2026)
+
+The person (11 Dec 2026): *"Rain looks hard to read, despite the game actually reading super clearly at 5000 meters in the air … we need to figure
+out how to make rain read really clearly from anywhere, even above the rain cloud. I don't know how high some animals fly but I think the cloud
+level will be crossed for sure."*
+
+### What rain is today, and where each part can be seen
+
+A shower is a cell (§6): a bump in the cloud field 2.2–3.2 km across that grows to a tower 3× the deck's thickness, and a rain shaft half its
+radius wide. What shows it:
+
+| part | what draws it | seen from |
+|---|---|---|
+| the tower | the cloud march (`cloudVol`) | below the deck, looking up; from above since v11.314 (the lid) |
+| the curtain (the shaft from base to sea) | the dome (`SKY_FS` `curtain`), rising rays only | the sea and low ground, looking toward it; never looking down |
+| the dark under it | the clouds' shadow (`cloudSh`) | anywhere, but it is a cloud's shadow, not rain's: any thick cloud casts it |
+| streaks, rings, patter, haze | the camera's rain (`SKY.rain`: the shaft over the camera) | only inside the shaft, rings within 34 m |
+
+So from beside a shower at sea level it reads (the curtain and the tower); from a height it does not. The curtain is never drawn on a ray that
+falls, so over the deck's base it is gone. The sea under a shaft is the sea anywhere else, since the rings are the camera's and reach 34 m. From
+over the deck there is a whiter bump in the cloud, and nothing that says rain.
+
+### How Earth shows rain from a height
+
+- **From over the clouds: the tower.** A shower cloud is the tallest thing in the sky. A trade cumulus stops at the inversion (~2 km); a
+  shower's congestus pushes through it to 3–5 km, and a cumulonimbus to the tropopause, spreading into an anvil. From an aircraft, rain is where
+  the towers are: hard white cauliflower tops on the sun's side, their own shadow across the deck on the other, and at night lightning
+  lighting them from inside.
+- **From beside it, under the deck: the shaft.** A grey veil from the base to the sea, darker toward its core, ragged at its edges where it
+  evaporates (virga). This is the classic look from a ship, a beach or a low aircraft.
+- **From straight over it: the footprint.** Where rain falls on the sea there is no sun glint (the drops roughen the surface past the glint's
+  scale), the water is darker and matt, and its edge is a line. On land the ground darkens, wet.
+- **From inside it: the streaks**, slanting with the wind and lengthening with your speed, and the grey all round.
+
+### The options, each something to say yes or no to
+
+1. **The tower that reads as weather from above** (clouds.js `cellK`, the march's top). The cell's tower goes on through the inversion: to
+   3–5 km, its top lit hard on the sun's side and shadowed on the other, casting its shadow across the deck. Optional: an anvil, a flat
+   spreading top downwind (the cumulonimbus of CLOUDS.md §6's "after D"). Cost: only the rays near a cell march further (the top bound is the
+   tallest cell's; the march steps through empty air fast).
+2. **The curtain on every ray** (the cloud pass). The same shaft drawn for falling rays, from the base to the sea, so from a height beside a
+   shower, or through a gap in the deck, the grey column stands under its cloud. Cost: an analytic cylinder a pixel in the low-resolution
+   cloud target, as the dome's is.
+3. **The footprint** (the sea's surface, the terrain). Under a shaft the sea loses its glint and darkens a little, with the rings' texture at a
+   scale that reads from far (a grain, not rings), and the land darkens wet. A clear edge where the shaft ends. Cost: one distance to each of
+   the two cells a fragment (the cells are already uniforms).
+4. **Flying through it**: the streaks at any height under the base, slanting with the wind plus your speed, longer the faster you go; inside the
+   cloud, the grey of the fog. For when flyers come.
+5. **Lightning**: a tower's inside lit for a moment (from above, from the side, at night most of all), and thunder by the distance. Its own pass,
+   with sound.
+
+**Recommended:** 2 and 3 first (they make the rain itself visible from any height under or beside the deck, and the sea under a shower readable
+from the air), then 1 (what makes a shower read from over the clouds), then 4 with the first flyer, and 5 as its own pass.

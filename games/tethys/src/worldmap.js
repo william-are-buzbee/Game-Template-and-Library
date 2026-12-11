@@ -23,7 +23,7 @@ const wmap={open:false,cx:0,cz:0,mpp:0,cw:0,ch:0,dpr:1,comp:document.createEleme
   st:{open:0,frames:0,maxMs:0,sumMs:0,tiles:0,samples:0,viewAt:0,done:-1}}; // st: what it costs, for a look from the console (open ms, frames worked, the worst and the mean ms of a frame's map work, tiles and samples made, ms from a view's change to its last tile)
 function wmapBand(h,o){const B=WMAP_BANDS;let a=B[0][1];if(h<B[0][0]){a=B[B.length-1][1];for(let k=1;k<B.length;k++)if(h>=B[k][0]){const p=B[k-1][1],q=B[k][1],t=(B[k-1][0]-h)/(B[k-1][0]-B[k][0]);o[0]=p[0]+(q[0]-p[0])*t;o[1]=p[1]+(q[1]-p[1])*t;o[2]=p[2]+(q[2]-p[2])*t;return o;}}
   o[0]=a[0];o[1]=a[1];o[2]=a[2];return o;} // between the two stops round h, linearly
-// v11.312, the person (11 Dec 2026): "Change the map back to the natural colors of the world, then brighten if it's too dark." The map's colour
+// v11.315, the person (11 Dec 2026): "Change the map back to the natural colors of the world, then brighten if it's too dark." The map's colour
 // is the world's own (the default; m shows the height bands of v11.287 instead): the ground as terrainColor paints the cells and the far terrain,
 // the wood's canopy over it as the far terrain shows it (scene.js woodGLSL at full fill: aWood.x of the canopy's colour, aWood.z its light),
 // and the sea over the ground: the floor seen through WMAP_SEA.clear m, then the water's colour (world.js wcolAt) at WMAP_SEA.k of the depth, so the
