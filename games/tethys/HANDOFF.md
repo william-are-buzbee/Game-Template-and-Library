@@ -14,6 +14,16 @@ Tests that were pinned on the presets' bodies keep them as a fixture, `test/pres
 scuttle; the list's order; its size; the arrow's eyes in the creator). **Next**: the performance pass with far trees and rocks (needs F9 reports),
 then the forest walker once WALKERS Open is answered.
 
+**v11.308 (10 Dec 2026): the shadows' flicker — the face normal from the camera, not the world** (scene.js `vFogRel`, `LIGHT_GLSL`,
+`LIGHT_CLD_POST`; test/horizon.js). The run of fixes' first. The light block's face normal was the screen derivatives of the world position, which
+32-bit floats hold to 4 mm at 46 km: noise near the eye far from the origin, so the shadow's standoff flipped into the surface and the ground shadowed
+itself in a speckle that changed every frame (the person plays with the world's shadows and the ground casting: report #286). Now from the point
+relative to the camera. At #286's place, a probe of frame-to-frame flicker ×0.15 (0.934 → 0.139); near the stage, where it barely showed, the same.
+Cost: none measurable (one varying more; no draw, uniform or program more). **Ask**: the flicker on the land far from the stage; if any is left,
+whether it steps as clouds pass (the world map's redraw on the light's turn, the next suspect). **Known, not changed**: the `texels` mode's world grid
+(`PIX_GRID_V` 'world') is a world position too, the same arithmetic (off by default). **Next**: the player as a species of the world (the run of
+fixes, 3); the walkers' doc is v11.307.
+
 **v11.307 (10 Dec 2026): the walkers — when each clade came ashore, and what walks on the islands** (`WALKERS.md`, new; design only).
 The person's ask: a timeline first, then how long evolution has had, then what it means; walkers before flyers; the sea says who comes ashore.
 Earth's deep clock by default (TETHYS lists no dates): clades ~550 Myr, tidal flats ~500, hingeshells ashore ~430, ringmouths ~350–300; the
@@ -43,15 +53,6 @@ pagodas coated, 1,334 climbers, 3,189 trunked fans. Cost: at the wet forest from
 3.37M) — most of the draws the emergents' far copies, a draw a far region (to buy back if it lags); the wood place's draws ×1.12 (gpu.json updated);
 the world, the cells and the bodies the same. **Ask**: the coat as a skin (enough moss?); the emergents over the roof from a hill; the trunked
 fans' number; the root-climber reads only close. **Next**: the strand (decided 15, ahead of the dry lee): the drift line, the tidewood re-read.
-
-**v11.303 (10 Dec 2026): the strata chosen — the trial to the lineage, and the person's picks** (src/grove.js `gvCone`; LAND decided 14, Open 10
-closed). `strata()`'s seed plants rebuilt as LANDLIFE has them: the rosette tree a pollen plant (a tan-yellow cone in a rosette's heart) or a seed
-plant (an olive-brown cone there, dull sticky seeds on stalks under the rosette), the spent cone at each fork; the rosette climber's cobs and the
-emergent's pods cones. The person's picks: the emergent's crowns; both climbers, each by its physics (the root-climber, a spore plant, on the wettest
-trunks; the rosette climber, a seed plant, higher in the light); the trunked fan one stem; the rosette tree held out of the world (its line's ground
-is the cliffs); the coat thick; the nests; the colonnade their favourite to stand under. The trial now 830k triangles at the wet forest (713k; the
-thick coat most of it). **Ask**: the cones' colours
-in the preview; the emergent's crown, both by place or one.
 
 ## Open
 
