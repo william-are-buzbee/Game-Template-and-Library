@@ -333,8 +333,8 @@ const CL_LIT={sat:0.30,shD:0.92,shN:0.45,litN:0.80,moon:0.30,rain:0.55,soft:0.12
 // depression, and the backscattered light of the reddened sun above it as a pink band (the anti-twilight arch, `belt` × the horizon's brightness × `bK`, `bw`
 // wide); the shadow eased in over the lowest `foot` (sine): the haze line at the horizon stays the sea's far colour, which does not carry the shadow; the band from the sun at sin `b`[3] down to `b`[0], the shadow `s`; across the half of the sky away from the sun.
 const AIRGLOW={col:[0.0050,0.0058,0.0054],r:0.9723,max:4.0,ext:0.06},TWI={foot:0.025,e0:0.01,e1:0.85,bw:0.04,belt:[1.0,0.55,0.62],bK:0.6,shC:[0.55,0.62,0.88],shK:0.8,b:[-0.12,-0.06,0.02,0.06],s:[-0.14,-0.09,-0.01,0.01]};
-const VOL_GLSL=['vec4 cloudVol(vec3 d,vec3 zen,vec3 hor){float up=d.y;if(up<0.004||uFxCloud<0.5)return vec4(0.0);float base=uCldB.w-uCam.y,top=base+uVolT.y;if(top<=0.0)return vec4(0.0);',
-  '  float t0=base>0.0?base/up:0.0,t1=min(top/up,'+VOL_FAR.toFixed(1)+');if(t1<=t0)return vec4(0.0);float hf=smoothstep(0.004,0.05,up);',
+const VOL_GLSL=['vec4 cloudVol(vec3 d,vec3 zen,vec3 hor){float up=d.y;if(abs(up)<0.004||uFxCloud<0.5)return vec4(0.0);float base=uCldB.w-uCam.y,top=base+uVolT.y;float t0,t1;', // v11.314: down too, from over the base (CLD_LID)
+  '  if(up>0.0){if(top<=0.0)return vec4(0.0);t0=base>0.0?base/up:0.0;t1=min(top/up,'+VOL_FAR.toFixed(1)+');}else{if(base>=0.0)return vec4(0.0);t0=top<0.0?top/up:0.0;t1=min(base/up,'+VOL_FAR.toFixed(1)+');}if(t1<=t0)return vec4(0.0);float hf=smoothstep(0.004,0.05,abs(up));',
   '  vec2 bq=mod(floor(gl_FragCoord.xy),4.0);float jit=fract(dot(bq,vec2(0.25,0.0625))+0.5*mod(bq.x+bq.y,2.0));float rowW=cldRowW(uCam.xz+d.xz*t0);',
   '  vec3 dayLit=mix(zen*2.2+hor*0.8,uDeckC*1.3,uDeckL*0.9),litC,shdC;',
   '  if(uSkyFx.x>0.5){vec3 sk=zen*0.55+hor*0.45;vec3 amb=mix(vec3(dot(sk,vec3(0.25,0.62,0.13))),sk,'+CL_LIT.sat.toFixed(2)+');litC=mix(amb*'+CL_LIT.litN.toFixed(2)+'+uLumC*uMoonL*'+CL_LIT.moon.toFixed(2)+',dayLit,max(uDay,uDeckL));shdC=mix(amb*mix('+CL_LIT.shN.toFixed(2)+','+CL_LIT.shD.toFixed(2)+',smoothstep(0.0,0.5,uDay)),amb*'+CL_LIT.rain.toFixed(2)+',uRain*0.5);}', // v11.178 (CL_LIT): the light that reaches the cloud, not the sky's colour
@@ -423,6 +423,22 @@ const CLDP=(function(){const on=Q.cloudRes<1&&GL2,ext=on&&!!renderer.extensions.
   const m=new THREE.ShaderMaterial({uniforms:u,vertexShader:'uniform mat4 uPInv;uniform mat3 uCRot;varying vec3 vDir;void main(){vec4 v=uPInv*vec4(position.xy,1.0,1.0);vDir=uCRot*(v.xyz/v.w);gl_Position=vec4(position.xy,0.0,1.0);}',fragmentShader:fs,depthTest:false,depthWrite:false,fog:false});
   const sc=new THREE.Scene(),mesh=new THREE.Mesh(g,m);mesh.frustumCulled=false;sc.add(mesh);skyU.uCldRT.value=rt.texture;
   return {on:on,k:k,rt:rt,scene:sc,cam:new THREE.OrthographicCamera(-1,1,1,-1,0,1),u:u,v:new THREE.Vector2()};})();
+// The clouds from above (v11.314; the person, 11 Dec 2026: "Make clouds visible when you're above them"). To v11.313 cloudVol marched only rays that
+// rise (the dome's): over the deck, looking down, the ray met the ground or the sea first, and the dome is behind both, so a flyer over the clouds saw
+// the land through them as if the sky were clear, the clouds' shadows on it and no cloud. cloudVol now marches a falling ray too, from the deck's top
+// (or the eye, inside it) to its base, and the march's result is laid over the world by the lid: a square 2·VOL_FAR on a side at the deck's top (at its base
+// with the eye inside the deck), in the near pass and the horizon's (one copy each: a mesh has one parent), drawn after the world and the sea with
+// the depth test, so a peak over the deck stands through it and the ground under it is covered. Its fragment reads CLDP's target where the march is
+// drawn into one (the same premultiplied colour the dome reads), or marches itself where it is not (Q.cloudRes 1). The march stops at the base, not at
+// the ground: a summit inside the deck is wrapped in the cloud before it, which is where it is
+const CLD_LID=(function(){const g=new THREE.PlaneGeometry(2*VOL_FAR,2*VOL_FAR);g.rotateX(-HPI);
+  const vi=SKY_FS.indexOf(VOL_GLSL),fs=SKY_FS.slice(0,vi+VOL_GLSL.length)+'varying vec3 vLw;\nvoid main(){vec4 c;if(uCldRes.z>0.5){c=texture2D(uCldRT,gl_FragCoord.xy*uCldRes.xy);c.rgb*=uCldRes.w;}else{c=cloudVol(normalize(vLw-uCam),uZen,uHor);c.rgb*=c.a;}if(c.a<0.002)discard;gl_FragColor=c;}';
+  const m=new THREE.ShaderMaterial({uniforms:skyU,vertexShader:'varying vec3 vDir;varying vec3 vLw;void main(){vec4 w=modelMatrix*vec4(position,1.0);vLw=w.xyz;vDir=vec3(0.0);gl_Position=projectionMatrix*viewMatrix*w;}',fragmentShader:fs,
+    transparent:true,depthWrite:false,depthTest:true,blending:THREE.CustomBlending,blendEquation:THREE.AddEquation,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,side:THREE.DoubleSide,fog:false});
+  const mk=()=>{const o=new THREE.Mesh(g,m);o.frustumCulled=false;o.renderOrder=20;o.visible=false;return o;},near=mk(),far=mk();scene.add(near);
+  return {near:near,far:far};})();
+function cloudLid(){const L=CLD_LID,cy=camera.position.y,base=FOG_CLDB[3],top=base+skyU.uVolT.value.y,on=sky.visible&&skyU.uFxCloud.value>0.5&&cy>base; // pushSky's base and top
+  L.near.visible=L.far.visible=on;if(!on)return;const y=cy>top?top:base;L.near.position.set(camera.position.x,y,camera.position.z);L.far.position.copy(L.near.position);}
 // ---------- the sky under the water (v11.240) ----------
 // The person (25 Nov 2026), on the work tower's F8 (#208: under water at 10 m the sky 1.75 ms and the clouds 2.18 of a 15.8 ms GPU frame): "make sure being
 // deep underwater actually stops the sky from trying to render". It did not: under water the dome (renderOrder −10, after the water dome) and the cloud
@@ -457,7 +473,7 @@ function skyViewMaxY(){ // the highest a direction in the view rises (its y): 1 
   for(let i=0;i<=N;i++){const s=-1+2*i/N;
     for(const [a,b] of [[s,-1],[s,1],[-1,s],[1,s]]){const x=a*tx,y=b*ty,l=Math.sqrt(x*x+y*y+1),dy=(x*rx+y*uy+fy)/l;if(dy>m)m=dy;}}
   return m;}
-function cloudPass(){const P=CLDP,R=skyU.uCldRes.value,on=P.on&&sky.visible&&skyU.uFxCloud.value>0.5;R.z=on?1:0;if(!on)return; // horizon.js renderFrame, before the frame's passes
+function cloudPass(){const P=CLDP,R=skyU.uCldRes.value,on=P.on&&sky.visible&&skyU.uFxCloud.value>0.5;R.z=on?1:0;cloudLid();if(!on)return; // horizon.js renderFrame, before the frame's passes
   renderer.getDrawingBufferSize(P.v);const w=Math.max(1,Math.round(P.v.x*Q.cloudRes)),h=Math.max(1,Math.round(P.v.y*Q.cloudRes));if(P.rt.width!==w||P.rt.height!==h)P.rt.setSize(w,h);
   R.set(1/P.v.x,1/P.v.y,1,P.k);P.u.uPInv.value.copy(camera.projectionMatrixInverse);P.u.uCRot.value.setFromMatrix4(camera.matrixWorld);
   const prev=renderer.getRenderTarget();renderer.setRenderTarget(P.rt);recGpu(2);renderer.render(P.scene,P.cam);recGpuEnd();renderer.setRenderTarget(prev);}

@@ -15755,3 +15755,33 @@ way; at N=5 none is past ±20% and all three drawing times fell — noise at pla
 1. Fly or swim fast over a forest and turn: does it feel smoother than v11.309, and does an F9 report at tp(−15576, 1967) show the triangles
    nearer 8M than 15M? (The GPU time is the measure; none here can read it.)
 2. The middle distance for the trees (Not done 1): worth building, as the first of the far-trees passes?
+
+## v11.314 — clouds from above, and the rain's design (11 Dec 2026)
+
+The person (11 Dec 2026): *"Make clouds visible when you're above them"*, and of the rain: *"we need to figure out how to make rain read really
+clearly from anywhere, even above the rain cloud."*
+
+**Clouds from above** (atmosphere.js `cloudVol`, `CLD_LID`, `cloudLid`; horizon.js `renderFrame`). The cloud march (`cloudVol`, CLOUDS.md §8)
+returned nothing for a ray that falls: over the deck, looking down, the ray met the ground or the sea first, and the dome is behind both. A flyer
+over the clouds saw the land through them as through a clear sky, the clouds' shadows on it and no cloud.
+- `cloudVol` marches a falling ray from the deck's top (or the eye, inside the deck) to its base, with the same light, bands and haze as a rising
+  one. The march runs where it did, into the low-resolution target (`CLDP`), so a pixel costs what a sky pixel's march costs, and only over the base.
+- **The lid** lays it over the world: a square 32 km on a side at the deck's top (at its base with the eye inside the deck), one copy in the near
+  pass and one in the horizon's, drawn after the world and the sea, with the depth test. A peak over the deck stands through it; the ground and
+  the sea under it are covered. Its fragment reads the target (the colour the dome reads), or marches itself where there is none.
+- The march stops at the base, not the ground: a summit inside the deck is wrapped in the cloud in front of it.
+- From under the base nothing changes: the lid is hidden and the march's falling rays end at once.
+
+**The rain's design** (CLOUDS.md §10): what shows a shower today and from where (the curtain is drawn on rising rays only, the rings reach 34 m,
+so from a height a shower is a cloud like the others), how rain reads from a height on Earth, and five options for the person: the tower through
+the inversion, the curtain on every ray, the footprint on the sea, the streaks in flight, lightning. Recommended: the curtain and the footprint
+first, then the tower.
+
+**What it cost.** Timed in SwiftShader (`test/fill.js`, one browser alone) against v11.312's build. Over the deck, 2.6 km up looking down (`AT=5662,2600,-3741,-0.44`): the cloud target 3.7 → 252 ms, the frame 577 → 802 ms (×1.39), the horizon's lid 12.9 ms (new); 48% of the pixels change, the clouds that were missing. Before, that target cost nothing because every falling ray returned at once; 252 ms is what a sky of cloud costs there (the coast's, looking at the sky, is 155 ms of a 3100 ms frame), and it runs at 0.35 of the screen on low, 0.5 on high. Under the deck (the coast): the same pixels, the frame ×1.06, noise. On a real GPU the march is the cost to watch: an F9 report above the deck on the 4060 says what it is.
+
+**Seen.** Shots from the clouds build, daylight, the camera 2.6 km and 5 km over the sea off the north coast: white cloud with its bands and shading where before there were only the clouds' shadows on the sea; a summit inside the deck wrapped in it. Faint diagonal hatching shows in the cloud from above: the march's 4×4 dither, upscaled from the low-resolution target (it is in the sky's clouds too, less visible against blue). From 1.2 km, inside the deck, the cloud is all round and a darker band lies at the horizon, the lid's far edge seen edge-on. A shower under a full cell (`CELL`), shot from the sea, 1.5 km and 3.5 km: from 3.5 km it is a cloud like the others and nothing says rain, which is §10's problem.
+
+**Unseen, ask in this order.**
+1. On the preview, `tp(2006, 1654, 3000)` in the console and look down as you fall through the deck (and `tp(…, 1100)` to start inside it):
+   do the clouds read from above, and from inside?
+2. The rain's options (CLOUDS.md §10): which, and in what order?
