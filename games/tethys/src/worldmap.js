@@ -19,19 +19,30 @@ const WMAP_SUN=[Math.sin(35*Math.PI/180),Math.cos(35*Math.PI/180)*Math.SQRT1_2];
 const WMAP_CONT=[0,-60,-150,OXY.top,-800,-1000]; // test/map.js CONT: the sea, the shelf's edge, the light's end, the oxygen minimum's top (the chemocline to v11.95), the deep, the floor's top (the hills cross -1100 everywhere)
 const WMAP_MS=[[],[3,0],[0,1],[3,1],[1,2],[3,0,1,2],[0,2],[3,2],[2,3],[0,2],[0,1,2,3],[1,2],[1,3],[0,1],[3,0],[]]; // marching squares: a cell's corners above the level (bits: nw 1, ne 2, se 4, sw 8) → the edges its line joins (0 top, 1 right, 2 bottom, 3 left), in pairs
 const wmapEl=document.getElementById('wmap'),wmapC=document.getElementById('wmapc'),wmapL=document.getElementById('wmapl');
-const wmap={open:false,cx:0,cz:0,mpp:0,cw:0,ch:0,dpr:1,comp:document.createElement('canvas'),dirty:true,tiles:new Map(),need:[],needK:new Set(),gen:null,genK:'',viewK:'',marks:false,drag:null,moved:0,mx:0,mz:0,hover:false,
+const wmap={open:false,cx:0,cz:0,mpp:0,cw:0,ch:0,dpr:1,comp:document.createElement('canvas'),dirty:true,tiles:new Map(),nat:true,need:[],needK:new Set(),gen:null,genK:'',viewK:'',marks:false,drag:null,moved:0,mx:0,mz:0,hover:false,
   st:{open:0,frames:0,maxMs:0,sumMs:0,tiles:0,samples:0,viewAt:0,done:-1}}; // st: what it costs, for a look from the console (open ms, frames worked, the worst and the mean ms of a frame's map work, tiles and samples made, ms from a view's change to its last tile)
 function wmapBand(h,o){const B=WMAP_BANDS;let a=B[0][1];if(h<B[0][0]){a=B[B.length-1][1];for(let k=1;k<B.length;k++)if(h>=B[k][0]){const p=B[k-1][1],q=B[k][1],t=(B[k-1][0]-h)/(B[k-1][0]-B[k][0]);o[0]=p[0]+(q[0]-p[0])*t;o[1]=p[1]+(q[1]-p[1])*t;o[2]=p[2]+(q[2]-p[2])*t;return o;}}
   o[0]=a[0];o[1]=a[1];o[2]=a[2];return o;} // between the two stops round h, linearly
+// v11.315, the person (11 Dec 2026): "Change the map back to the natural colors of the world, then brighten if it's too dark." The map's colour
+// is the world's own (the default; m shows the height bands of v11.287 instead): the ground as terrainColor paints the cells and the far terrain,
+// the wood's canopy over it as the far terrain shows it (scene.js woodGLSL at full fill: aWood.x of the canopy's colour, aWood.z its light),
+// and the sea over the ground: the floor seen through WMAP_SEA.clear m, then the water's colour (world.js wcolAt) at WMAP_SEA.k of the depth, so the
+// shelf, the slope and the deep still read, × WMAP_SEA.gain. The ground's colours are albedos, ~0.2–0.45: WMAP_GAIN brightens them before the shade
+const WMAP_SEA={clear:6,k:0.25,gain:1.25},WMAP_GAIN=1.7,WMAP_WO=new Float32Array(4),WMAP_TC=[0,0,0];
+function wmapGround(x,z,h,f,sl,o){const tc=WMAP_TC,wo=WMAP_WO;wo[0]=0;wo[1]=0;wo[2]=1;wo[3]=0;terrainColor(x,z,h,fixF(f,sl),sl,tc,0,wo);
+  let r=tc[0],g=tc[1],b=tc[2];if(wo[0]>0){const w=wo[3],R=Math.floor(w/65536),q=w-R*65536,G=Math.floor(q/256),l=wo[2]/255,a=wo[0];r+=(R*l-r)*a;g+=(G*l-g)*a;b+=((q-G*256)*l-b)*a;}
+  r*=WMAP_GAIN;g*=WMAP_GAIN;b*=WMAP_GAIN;
+  if(h<0){const c=wcolAt(-h*WMAP_SEA.k),t=1-Math.exp(h/WMAP_SEA.clear),G=WMAP_SEA.gain;r+=(c[0]*G-r)*t;g+=(c[1]*G-g)*t;b+=(c[2]*G-b)*t;}
+  o[0]=r;o[1]=g;o[2]=b;return o;}
 function wmapMpp(L){return WMAP_MPP0*Math.pow(2,-L/2);}
 function wmapLevel(mpp){return Math.max(0,Math.min(40,Math.ceil(2*Math.log2(WMAP_MPP0/(mpp*WMAP_UP))-1e-9)));} // the coarsest level whose sample is no more than WMAP_UP of a device pixel of mpp metres
 // one tile: heights on a (T+2)² grid (a ring for the shade and for the lines to reach the edge), a row a step; the colours by height lit from the
 // north-west (test/mapdraw.js relief, the same numbers); the contours by marching squares through the sample points, stroked
-function* wmapTileGen(L,tx,tz){const T=WMAP_T,N=T+2,m=wmapMpp(L),X0=WX0+tx*T*m,Z0=WZ0+tz*T*m,H=new Float32Array(N*N),f=new Float32Array(NF);
-  for(let j=0;j<N;j++){const z=Z0+(j-0.5)*m;for(let i=0;i<N;i++)H[j*N+i]=sample(X0+(i-0.5)*m,z,f).h;wmap.st.samples+=N;yield;}
+function* wmapTileGen(L,tx,tz){const T=WMAP_T,N=T+2,m=wmapMpp(L),X0=WX0+tx*T*m,Z0=WZ0+tz*T*m,H=new Float32Array(N*N),f=new Float32Array(NF),nat=wmap.nat,F=nat?new Float32Array(N*N*NF):null;
+  for(let j=0;j<N;j++){const z=Z0+(j-0.5)*m;for(let i=0;i<N;i++){H[j*N+i]=sample(X0+(i-0.5)*m,z,f).h;if(nat)F.set(f,(j*N+i)*NF);}wmap.st.samples+=N;yield;}
   const cv=document.createElement('canvas');cv.width=T;cv.height=T;const g=cv.getContext('2d'),img=g.createImageData(T,T),d=img.data,c=[0,0,0];
   for(let y=0;y<T;y++){for(let x=0;x<T;x++){const k=(y+1)*N+(x+1),dx=(H[k+1]-H[k-1])/(2*m),dz=(H[k+N]-H[k-N])/(2*m),sh=0.35+0.75*Math.max(0,Math.min(1,(WMAP_SUN[0]+WMAP_SUN[1]*(dx+dz))/Math.sqrt(1+dx*dx+dz*dz)));
-      wmapBand(H[k],c);const o=(y*T+x)*4;d[o]=Math.min(255,c[0]*sh*255);d[o+1]=Math.min(255,c[1]*sh*255);d[o+2]=Math.min(255,c[2]*sh*255);d[o+3]=255;}
+      if(nat)wmapGround(X0+(x+0.5)*m,Z0+(y+0.5)*m,H[k],F.subarray(k*NF,(k+1)*NF),Math.hypot(dx,dz),c);else wmapBand(H[k],c);const o=(y*T+x)*4;d[o]=Math.min(255,c[0]*sh*255);d[o+1]=Math.min(255,c[1]*sh*255);d[o+2]=Math.min(255,c[2]*sh*255);d[o+3]=255;}
     if((y&31)===31)yield;}
   g.putImageData(img,0,0);yield;
   g.lineWidth=WMAP_LW;g.lineJoin='round';const P=[0,0,0,0,0,0,0,0];
@@ -92,7 +103,7 @@ function wmapDraw(){if(!wmap.open)return;if(wmap.dirty)wmapCompose();const d=wma
   g.fillStyle='rgba(240,240,230,0.85)';g.font=(11*d)+'px Georgia, serif';g.fillText((sb>=1000?sb/1000+' km':sb+' m'),x1+2*d,y0-9*d);
   const f=n=>{const v=Math.round(n);return (v<0?'−':'')+Math.abs(v);},sp='  ';let s=wmap.hover?'tp('+Math.round(wmap.mx)+', '+Math.round(wmap.mz)+')'+sp+'ground '+f(sampleH(wmap.mx,wmap.mz))+' m':'the world, north up';
   if(mode==='play'&&player.clade)s+=sp+'you  x '+f(player.pos.x)+'  z '+f(player.pos.z)+'  y '+f(player.pos.y);
-  s+=sp+(wmap.st.done<0?'drawing'+sp:'')+'n close · click go · wheel zoom · drag pan · o marks '+(wmap.marks?'on':'off');if(wmapL.textContent!==s)wmapL.textContent=s;}
+  s+=sp+(wmap.st.done<0?'drawing'+sp:'')+'n close · click go · wheel zoom · drag pan · o marks '+(wmap.marks?'on':'off')+' · m '+(wmap.nat?'ground':'heights');if(wmapL.textContent!==s)wmapL.textContent=s;}
 // after the loop's frame (main.js): the tiles' work under its budget, the dot moves
 function updateWMap(dt){if(!wmap.open)return;if(mode!=='play'&&mode!=='menu'){wmapShow(false);return;}
   const t0=performance.now();wmapSize();wmapClamp();wmapWork(WMAP_BUDGET);wmapDraw();const ms=performance.now()-t0;wmap.st.frames++;wmap.st.sumMs+=ms;if(ms>wmap.st.maxMs)wmap.st.maxMs=ms;}
@@ -104,5 +115,5 @@ addEventListener('mouseup',e=>{if(!wmap.open||!wmap.drag)return;wmap.drag=null;i
   if(mode==='play'&&player.clade){const p=wmapAt(e);window.tp(p[0],p[1]);wmapShow(false);}});
 wmapC.addEventListener('wheel',e=>{if(!wmap.open)return;e.preventDefault();const p=wmapAt(e),m0=wmap.mpp,m1=clamp(m0*Math.pow(1.25,e.deltaY>0?1:-1),wmapMin(),wmapMax()); // zoom about the cursor: the place under it stays under it (unless the world's edge holds the view)
   wmap.mpp=m1;wmap.cx=p[0]-(p[0]-wmap.cx)*m1/m0;wmap.cz=p[1]-(p[1]-wmap.cz)*m1/m0;wmapClamp();},{passive:false});
-addEventListener('keydown',e=>{if(e.code==='KeyN'&&(mode==='play'||mode==='menu')&&!showStats)wmapShow(!wmap.open);else if(e.code==='KeyO'&&wmap.open&&!showStats)wmap.marks=!wmap.marks;else if(e.code==='Escape'&&wmap.open){wmapShow(false);e.preventDefault();}}); // with the readout open n and o are the fog tuner's (main.js FOG_TUNE dlAt), so the map stands down then; the default prevented: menu.js's esc (play to the menu) runs after this and stands down
+addEventListener('keydown',e=>{if(e.code==='KeyN'&&(mode==='play'||mode==='menu')&&!showStats)wmapShow(!wmap.open);else if(e.code==='KeyO'&&wmap.open&&!showStats)wmap.marks=!wmap.marks;else if(e.code==='KeyM'&&wmap.open&&!showStats){wmap.nat=!wmap.nat;wmap.tiles.clear();wmap.gen=null;wmapNeed();wmap.dirty=true;}else if(e.code==='Escape'&&wmap.open){wmapShow(false);e.preventDefault();}}); // with the readout open n and o are the fog tuner's (main.js FOG_TUNE dlAt), so the map stands down then; the default prevented: menu.js's esc (play to the menu) runs after this and stands down
 document.addEventListener('pointerlockchange',()=>{if(wmap.open&&document.pointerLockElement===canvas)wmapShow(false);}); // a click on the game's canvas took the pointer back: the map is done with
