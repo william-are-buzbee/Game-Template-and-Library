@@ -239,7 +239,7 @@ body.creator #title{opacity:0!important}
 <div id="fade" class="layer"></div>
 <canvas id="spark" class="layer"></canvas>
 <div id="stats"></div>
-<script>window.TETHYS_BUILD={v:"v11.316",wh:"13af6356aeb3e66c"};</script>
+<script>window.TETHYS_BUILD={v:"v11.316",wh:"48c42ab0a5ed6aeb"};</script>
 <script>
 // loader.js — the page's loader, in tethys.html only, outside the game's bundle and before it: three.js and the world cache fetched side by side, then the
 // game. Since v11.215 (three.js-ready) three.js is loaded as a module — every release after r160 is only that — with import(); its exports are copied onto
@@ -3514,12 +3514,15 @@ const waveSumGLSL=(name,chop,wshName,fade)=>'float '+name+'(vec2 p,float t,float
 // v11.316, the person (11 Dec 2026): "foam is created just for being close to the surface. Might be believable but it looks a bit odd." To v11.312 waveBrk was
 // the excess alone, a function of the depth: wherever the floor shoals a wave past breaking, a sheet of foam lay still on the water. A wave breaks at its crest, and
 // its foam is where a crest has just been: each wave's excess now counts on its crest (sin of its phase over s), so the surf comes in as lines with the waves. Where
-// the mesh no longer draws the wave (its spacing over fade × L, the waves' own fade in waveH) the crest is gone too, and the excess is the steady band it was — the
-// surf line the far sea (horizon.js seaBrk) draws, which the near water hands over to
-const BRK_CREST={s:[0.35,0.95],fade:[0.14,0.30]};
+// the mesh no longer draws the wave (its spacing over fade × L, the waves' own fade in waveH) the crest is gone too, and the excess counts at the crests' mean
+// cover (BRK_CREST.mean; the far sea's seaBrk the same), not whole, and the excess is held to 1 before the crest counts it (over a flat 0.5 m deep a wave is
+// 2–3 times past breaking, and e × the crest saturated over most of each wave's cycle — the waves together, all of it); and past BRK_CREST.over the wave broke on its way in and spent itself, so the foam fades (on a flat or a lagoon behind a bar, where
+// the waves arrive whole for want of shelter, a wave 2–4 times its breaking height is surf that is over, not surf): at full, every flat under a metre of water turned white from the air in floor-map squares
+// (the person, 11 Dec 2026, of v11.316's preview: "the entire shore turning white around me ... It was making white blocks in squares")
+const BRK_CREST={s:[0.35,0.95],fade:[0.14,0.30],mean:0.25,over:[1.5,4.0]};
 const WAVE_GLSL='uniform float uChop;float wsh(float s){return 2.0*pow(max((s+1.0)*0.5,1e-4),1.7)-1.0;}\n'+waveSumGLSL('waveH','uChop','wsh','sp')+
   'float waveBrk(vec2 p,float t,float sp,vec2 dw){float cap='+WAVE_BRK.toFixed(2)+'*dw.x;float b=0.0;'+swGLSL('p',false)+WAVES.map(w=>'{float e=('+waveAmpGLSL(w,'uChop').replace(/^min\(/,'(').replace(/,cap\)$/,')')+'-cap)/cap;if(e>0.0){float s=sin(dot('+wpOf(w)+',vec2('+w.dx.toFixed(5)+','+w.dz.toFixed(5)+'))*'+w.k.toFixed(5)+'-'+w.w.toFixed(5)+'*t+'+w.ph.toFixed(4)+');'+
-    'b=max(b,e*mix(1.0,smoothstep('+BRK_CREST.s[0].toFixed(2)+','+BRK_CREST.s[1].toFixed(2)+',s),1.0-smoothstep('+(w.L*BRK_CREST.fade[0]).toFixed(2)+','+(w.L*BRK_CREST.fade[1]).toFixed(2)+',sp)));}}').join('')+'return clamp(b,0.0,1.0);}\n';
+    'b=max(b,min(e,1.0)*(1.0-smoothstep('+BRK_CREST.over[0].toFixed(2)+','+BRK_CREST.over[1].toFixed(2)+',e))*mix(smoothstep('+BRK_CREST.s[0].toFixed(2)+','+BRK_CREST.s[1].toFixed(2)+',s),'+BRK_CREST.mean.toFixed(2)+',smoothstep('+(w.L*BRK_CREST.fade[0]).toFixed(2)+','+(w.L*BRK_CREST.fade[1]).toFixed(2)+',sp)));}}').join('')+'return clamp(b,0.0,1.0);}\n';
 // The slopes (v11.46). chopSlope: the wind sea's gradient (L < 20, the full amplitude — the physics' chop) for the foam by steepness (WATER.md E): a whitecap
 // is where the short waves are locally too steep, not where the swell is high. restSlope (to v11.288; seaRough since v11.289, below): for the surface's fragment, the gradient of what the mesh has faded
 // out — each component by the complement of its drawn weight (the vertex's fade by aSpace) — so a facet tilts its reflection by the wave it no longer carries
@@ -3901,7 +3904,7 @@ const seaRoughGLSL=(name,chop)=>'vec4 '+name+'(vec2 p,float t,float sp,vec2 dw){
   WAVES.map(w=>'{vec2 g='+wgOf(w)+';float ph=dot('+wpOf(w)+',vec2('+w.dx.toFixed(5)+','+w.dz.toFixed(5)+'))*'+w.k.toFixed(5)+'-'+w.w.toFixed(5)+'*t+'+w.ph.toFixed(4)+';float s=sin(ph);float am='+waveAmpGLSL(w,chop)+';float fs=smoothstep('+(w.L*0.14).toFixed(2)+','+(w.L*0.30).toFixed(2)+',sp),fa=smoothstep('+SLOPE_AA[0].toFixed(2)+','+SLOPE_AA[1].toFixed(2)+',fwidth(ph));'+
     'sl+=am*'+w.k.toFixed(5)+'*g*cos(ph)*wshD(s)*(fs*(1.0-fa));float k2=am*am*'+(w.k*w.k).toExponential(6)+(w.L<20?'*dot(g,g)':'')+';vr+=k2*(fs*fa);vt+=k2;}').join('')+'return vec4(sl,vec2(vr,vt)*'+SEA_RGH.kap.toFixed(5)+');}\n';
 // seaBrk: the breaking excess (WAVE_GLSL's waveBrk, which the surface takes per vertex) for the far sea, which has none: the same sum with its chop's name
-const seaBrkGLSL=chop=>'float seaBrk(vec2 dw){float cap='+WAVE_BRK.toFixed(2)+'*dw.x;float b=0.0;'+WAVES.map(w=>'b=max(b,('+waveAmpGLSL(w,chop).replace(/^min\(/,'(').replace(/,cap\)$/,')')+'-cap)/cap);').join('')+'return clamp(b,0.0,1.0);}\n';
+const seaBrkGLSL=chop=>'float seaBrk(vec2 dw){float cap='+WAVE_BRK.toFixed(2)+'*dw.x;float b=0.0;'+WAVES.map(w=>'{float e=('+waveAmpGLSL(w,chop).replace(/^min\(/,'(').replace(/,cap\)$/,')')+'-cap)/cap;b=max(b,min(e,1.0)*(1.0-smoothstep('+BRK_CREST.over[0].toFixed(2)+','+BRK_CREST.over[1].toFixed(2)+',e)));}').join('')+'return b*'+BRK_CREST.mean.toFixed(2)+';}\n'; // v11.316: the crests' mean cover, as the near water's waveBrk where it no longer draws them
 // the far sea's column: what the water under the surface sends up past it, as v11.65 tuned it for the far sea against the surface's far end from 300 m
 // up (horizon.js, its weight 1 since); the near surface's last stretch (SEA_RGH.band) goes over to it, and the far sea is it
 // The glint's masking (v11.289). three's Blinn-Phong is F·D/4 with no 1/(N·L N·V) — its masking is N·L·N·V, the implicit one, near enough for a mirror
@@ -16542,7 +16545,7 @@ const CREST={col:[0.16,0.62,0.52],k:2.0,g:0.8,cap:12.0,h:[0.0,0.6]};
 // slope m — which bunches the lines as the water shoals and bends them to the depth contours, as refraction bends real breakers; each line sharp at its front and
 // decaying behind it (`tail`), broken by a value noise (`brk`). ω the longest swell's (9.8 s). Topside, and a paler patch from below. `shore foam` on the effects
 // list, its strength `shoreK`.
-const SHORE={H:[-12,4],edge:0.12,run:0.15,flat:[0.0,0.1],zone:[0.7,1.3],lw:1.2,trail:0.6,brk:[0.30,0.62],k:0.9,dmax:6.0}; // slope: the bores only where the floor rises (v11.169, seen: over a 2–3 m flat — all inside the breaking depth — the lines traced every bump of the depth like a contour map); mMin: the least slope the phase takes
+const SHORE={H:[-12,4],edge:0.12,run:0.15,flat:[0.02,0.1],slope:[0.02,0.07],zone:[0.7,1.3],lw:1.2,trail:0.6,brk:[0.30,0.62],k:0.9,dmax:6.0}; // slope: the bores only where the floor rises (v11.169, seen: over a 2–3 m flat — all inside the breaking depth — the lines traced every bump of the depth like a contour map); mMin: the least slope the phase takes
 const NEAR_N=5*CH_RES+1,NEAR_D=new Uint8Array(NEAR_N*NEAR_N*4),NEAR_F=new THREE.DataTexture(NEAR_D,NEAR_N,NEAR_N,THREE.RGBAFormat,THREE.UnsignedByteType);NEAR_F.minFilter=NEAR_F.magFilter=THREE.LinearFilter;NEAR_F.generateMipmaps=false;NEAR_F.wrapS=NEAR_F.wrapT=THREE.ClampToEdgeWrapping;NEAR_F.needsUpdate=true;
 // The foam's look (v11.316; the person, 11 Dec 2026: "a sortof cyan-blue that ought to be the white foamy characteristic. Also, foam is created just for
 // being close to the surface"). Seen at the start's shore, before: the bores a translucent grey sheet over the whole shallow flat, pulsing once a swell
@@ -16573,7 +16576,7 @@ const SHORE_GLSL='uniform sampler2D uNearF;uniform vec4 uNearO;uniform vec4 uSho
   'float A='+SH_SW.toFixed(3)+'*(0.5+0.5*en)+'+SH_CH.toFixed(3)+'*uChop*en;float H=2.0*A,db=H/0.78,dd=max(d,0.0);'+
   'float brk=smoothstep('+SHORE.brk[0].toFixed(2)+','+SHORE.brk[1].toFixed(2)+',shNoise(p*0.35+vec2(t*0.07,-t*0.05)));'+
   'float fr=fract('+(SH_W0/(2*Math.PI)).toFixed(5)+'*t+0.13*shNoise(p*0.06)),df=db*'+SHORE.zone[1].toFixed(2)+'*(1.0-fr),w=max(m,0.004)*'+SHORE.lw.toFixed(2)+',x=(dd-df)/w;'+
-  'float band=(x<0.0?exp(-4.0*x*x):exp(-'+SHORE.trail.toFixed(2)+'*x))*smoothstep(0.0,0.08,1.0-fr)*smoothstep(db*'+SHORE.zone[1].toFixed(2)+',db*'+SHORE.zone[0].toFixed(2)+',dd)*min(H/0.3,1.0)*mix(0.35,1.0,brk);'+
+  'float band=(x<0.0?exp(-4.0*x*x):exp(-'+SHORE.trail.toFixed(2)+'*x))*smoothstep(0.0,0.08,1.0-fr)*smoothstep(db*'+SHORE.zone[1].toFixed(2)+',db*'+SHORE.zone[0].toFixed(2)+',dd)*min(H/0.3,1.0)*mix(0.35,1.0,brk)*smoothstep('+SHORE.slope[0].toFixed(3)+','+SHORE.slope[1].toFixed(3)+',m);'+
 'float run=0.5+0.5*sin('+SH_W0.toFixed(4)+'*t);float edge=(1.0-smoothstep(0.0,('+SHORE.edge.toFixed(2)+'+'+SHORE.run.toFixed(2)+'*H*run)*clamp(m/'+SHORE.flat[1].toFixed(3)+','+SHORE.flat[0].toFixed(2)+',1.0),dd))*mix(0.5,1.0,brk)*(0.4+0.6*min(H/0.4,1.0));'+
   'return clamp(max(band*'+SHORE.k.toFixed(2)+',edge),0.0,1.0)*uShore.x;}\n';
 const SN=Q.surf,SR=FAR*1.05,SSTEP=SR*0.06*2/SN; // reaches past the far plane; ~1 unit between vertices under the camera (v11.4: was 2.1, which could not resolve the chop), ~50 at the edge
@@ -18505,19 +18508,30 @@ const WMAP_SUN=[Math.sin(35*Math.PI/180),Math.cos(35*Math.PI/180)*Math.SQRT1_2];
 const WMAP_CONT=[0,-60,-150,OXY.top,-800,-1000]; // test/map.js CONT: the sea, the shelf's edge, the light's end, the oxygen minimum's top (the chemocline to v11.95), the deep, the floor's top (the hills cross -1100 everywhere)
 const WMAP_MS=[[],[3,0],[0,1],[3,1],[1,2],[3,0,1,2],[0,2],[3,2],[2,3],[0,2],[0,1,2,3],[1,2],[1,3],[0,1],[3,0],[]]; // marching squares: a cell's corners above the level (bits: nw 1, ne 2, se 4, sw 8) → the edges its line joins (0 top, 1 right, 2 bottom, 3 left), in pairs
 const wmapEl=document.getElementById('wmap'),wmapC=document.getElementById('wmapc'),wmapL=document.getElementById('wmapl');
-const wmap={open:false,cx:0,cz:0,mpp:0,cw:0,ch:0,dpr:1,comp:document.createElement('canvas'),dirty:true,tiles:new Map(),need:[],needK:new Set(),gen:null,genK:'',viewK:'',marks:false,drag:null,moved:0,mx:0,mz:0,hover:false,
+const wmap={open:false,cx:0,cz:0,mpp:0,cw:0,ch:0,dpr:1,comp:document.createElement('canvas'),dirty:true,tiles:new Map(),nat:true,need:[],needK:new Set(),gen:null,genK:'',viewK:'',marks:false,drag:null,moved:0,mx:0,mz:0,hover:false,
   st:{open:0,frames:0,maxMs:0,sumMs:0,tiles:0,samples:0,viewAt:0,done:-1}}; // st: what it costs, for a look from the console (open ms, frames worked, the worst and the mean ms of a frame's map work, tiles and samples made, ms from a view's change to its last tile)
 function wmapBand(h,o){const B=WMAP_BANDS;let a=B[0][1];if(h<B[0][0]){a=B[B.length-1][1];for(let k=1;k<B.length;k++)if(h>=B[k][0]){const p=B[k-1][1],q=B[k][1],t=(B[k-1][0]-h)/(B[k-1][0]-B[k][0]);o[0]=p[0]+(q[0]-p[0])*t;o[1]=p[1]+(q[1]-p[1])*t;o[2]=p[2]+(q[2]-p[2])*t;return o;}}
   o[0]=a[0];o[1]=a[1];o[2]=a[2];return o;} // between the two stops round h, linearly
+// v11.315, the person (11 Dec 2026): "Change the map back to the natural colors of the world, then brighten if it's too dark." The map's colour
+// is the world's own (the default; m shows the height bands of v11.287 instead): the ground as terrainColor paints the cells and the far terrain,
+// the wood's canopy over it as the far terrain shows it (scene.js woodGLSL at full fill: aWood.x of the canopy's colour, aWood.z its light),
+// and the sea over the ground: the floor seen through WMAP_SEA.clear m, then the water's colour (world.js wcolAt) at WMAP_SEA.k of the depth, so the
+// shelf, the slope and the deep still read, × WMAP_SEA.gain. The ground's colours are albedos, ~0.2–0.45: WMAP_GAIN brightens them before the shade
+const WMAP_SEA={clear:6,k:0.25,gain:1.25},WMAP_GAIN=1.7,WMAP_WO=new Float32Array(4),WMAP_TC=[0,0,0];
+function wmapGround(x,z,h,f,sl,o){const tc=WMAP_TC,wo=WMAP_WO;wo[0]=0;wo[1]=0;wo[2]=1;wo[3]=0;terrainColor(x,z,h,fixF(f,sl),sl,tc,0,wo);
+  let r=tc[0],g=tc[1],b=tc[2];if(wo[0]>0){const w=wo[3],R=Math.floor(w/65536),q=w-R*65536,G=Math.floor(q/256),l=wo[2]/255,a=wo[0];r+=(R*l-r)*a;g+=(G*l-g)*a;b+=((q-G*256)*l-b)*a;}
+  r*=WMAP_GAIN;g*=WMAP_GAIN;b*=WMAP_GAIN;
+  if(h<0){const c=wcolAt(-h*WMAP_SEA.k),t=1-Math.exp(h/WMAP_SEA.clear),G=WMAP_SEA.gain;r+=(c[0]*G-r)*t;g+=(c[1]*G-g)*t;b+=(c[2]*G-b)*t;}
+  o[0]=r;o[1]=g;o[2]=b;return o;}
 function wmapMpp(L){return WMAP_MPP0*Math.pow(2,-L/2);}
 function wmapLevel(mpp){return Math.max(0,Math.min(40,Math.ceil(2*Math.log2(WMAP_MPP0/(mpp*WMAP_UP))-1e-9)));} // the coarsest level whose sample is no more than WMAP_UP of a device pixel of mpp metres
 // one tile: heights on a (T+2)² grid (a ring for the shade and for the lines to reach the edge), a row a step; the colours by height lit from the
 // north-west (test/mapdraw.js relief, the same numbers); the contours by marching squares through the sample points, stroked
-function* wmapTileGen(L,tx,tz){const T=WMAP_T,N=T+2,m=wmapMpp(L),X0=WX0+tx*T*m,Z0=WZ0+tz*T*m,H=new Float32Array(N*N),f=new Float32Array(NF);
-  for(let j=0;j<N;j++){const z=Z0+(j-0.5)*m;for(let i=0;i<N;i++)H[j*N+i]=sample(X0+(i-0.5)*m,z,f).h;wmap.st.samples+=N;yield;}
+function* wmapTileGen(L,tx,tz){const T=WMAP_T,N=T+2,m=wmapMpp(L),X0=WX0+tx*T*m,Z0=WZ0+tz*T*m,H=new Float32Array(N*N),f=new Float32Array(NF),nat=wmap.nat,F=nat?new Float32Array(N*N*NF):null;
+  for(let j=0;j<N;j++){const z=Z0+(j-0.5)*m;for(let i=0;i<N;i++){H[j*N+i]=sample(X0+(i-0.5)*m,z,f).h;if(nat)F.set(f,(j*N+i)*NF);}wmap.st.samples+=N;yield;}
   const cv=document.createElement('canvas');cv.width=T;cv.height=T;const g=cv.getContext('2d'),img=g.createImageData(T,T),d=img.data,c=[0,0,0];
   for(let y=0;y<T;y++){for(let x=0;x<T;x++){const k=(y+1)*N+(x+1),dx=(H[k+1]-H[k-1])/(2*m),dz=(H[k+N]-H[k-N])/(2*m),sh=0.35+0.75*Math.max(0,Math.min(1,(WMAP_SUN[0]+WMAP_SUN[1]*(dx+dz))/Math.sqrt(1+dx*dx+dz*dz)));
-      wmapBand(H[k],c);const o=(y*T+x)*4;d[o]=Math.min(255,c[0]*sh*255);d[o+1]=Math.min(255,c[1]*sh*255);d[o+2]=Math.min(255,c[2]*sh*255);d[o+3]=255;}
+      if(nat)wmapGround(X0+(x+0.5)*m,Z0+(y+0.5)*m,H[k],F.subarray(k*NF,(k+1)*NF),Math.hypot(dx,dz),c);else wmapBand(H[k],c);const o=(y*T+x)*4;d[o]=Math.min(255,c[0]*sh*255);d[o+1]=Math.min(255,c[1]*sh*255);d[o+2]=Math.min(255,c[2]*sh*255);d[o+3]=255;}
     if((y&31)===31)yield;}
   g.putImageData(img,0,0);yield;
   g.lineWidth=WMAP_LW;g.lineJoin='round';const P=[0,0,0,0,0,0,0,0];
@@ -18578,7 +18592,7 @@ function wmapDraw(){if(!wmap.open)return;if(wmap.dirty)wmapCompose();const d=wma
   g.fillStyle='rgba(240,240,230,0.85)';g.font=(11*d)+'px Georgia, serif';g.fillText((sb>=1000?sb/1000+' km':sb+' m'),x1+2*d,y0-9*d);
   const f=n=>{const v=Math.round(n);return (v<0?'−':'')+Math.abs(v);},sp='  ';let s=wmap.hover?'tp('+Math.round(wmap.mx)+', '+Math.round(wmap.mz)+')'+sp+'ground '+f(sampleH(wmap.mx,wmap.mz))+' m':'the world, north up';
   if(mode==='play'&&player.clade)s+=sp+'you  x '+f(player.pos.x)+'  z '+f(player.pos.z)+'  y '+f(player.pos.y);
-  s+=sp+(wmap.st.done<0?'drawing'+sp:'')+'n close · click go · wheel zoom · drag pan · o marks '+(wmap.marks?'on':'off');if(wmapL.textContent!==s)wmapL.textContent=s;}
+  s+=sp+(wmap.st.done<0?'drawing'+sp:'')+'n close · click go · wheel zoom · drag pan · o marks '+(wmap.marks?'on':'off')+' · m '+(wmap.nat?'ground':'heights');if(wmapL.textContent!==s)wmapL.textContent=s;}
 // after the loop's frame (main.js): the tiles' work under its budget, the dot moves
 function updateWMap(dt){if(!wmap.open)return;if(mode!=='play'&&mode!=='menu'){wmapShow(false);return;}
   const t0=performance.now();wmapSize();wmapClamp();wmapWork(WMAP_BUDGET);wmapDraw();const ms=performance.now()-t0;wmap.st.frames++;wmap.st.sumMs+=ms;if(ms>wmap.st.maxMs)wmap.st.maxMs=ms;}
@@ -18590,7 +18604,7 @@ addEventListener('mouseup',e=>{if(!wmap.open||!wmap.drag)return;wmap.drag=null;i
   if(mode==='play'&&player.clade){const p=wmapAt(e);window.tp(p[0],p[1]);wmapShow(false);}});
 wmapC.addEventListener('wheel',e=>{if(!wmap.open)return;e.preventDefault();const p=wmapAt(e),m0=wmap.mpp,m1=clamp(m0*Math.pow(1.25,e.deltaY>0?1:-1),wmapMin(),wmapMax()); // zoom about the cursor: the place under it stays under it (unless the world's edge holds the view)
   wmap.mpp=m1;wmap.cx=p[0]-(p[0]-wmap.cx)*m1/m0;wmap.cz=p[1]-(p[1]-wmap.cz)*m1/m0;wmapClamp();},{passive:false});
-addEventListener('keydown',e=>{if(e.code==='KeyN'&&(mode==='play'||mode==='menu')&&!showStats)wmapShow(!wmap.open);else if(e.code==='KeyO'&&wmap.open&&!showStats)wmap.marks=!wmap.marks;else if(e.code==='Escape'&&wmap.open){wmapShow(false);e.preventDefault();}}); // with the readout open n and o are the fog tuner's (main.js FOG_TUNE dlAt), so the map stands down then; the default prevented: menu.js's esc (play to the menu) runs after this and stands down
+addEventListener('keydown',e=>{if(e.code==='KeyN'&&(mode==='play'||mode==='menu')&&!showStats)wmapShow(!wmap.open);else if(e.code==='KeyO'&&wmap.open&&!showStats)wmap.marks=!wmap.marks;else if(e.code==='KeyM'&&wmap.open&&!showStats){wmap.nat=!wmap.nat;wmap.tiles.clear();wmap.gen=null;wmapNeed();wmap.dirty=true;}else if(e.code==='Escape'&&wmap.open){wmapShow(false);e.preventDefault();}}); // with the readout open n and o are the fog tuner's (main.js FOG_TUNE dlAt), so the map stands down then; the default prevented: menu.js's esc (play to the menu) runs after this and stands down
 document.addEventListener('pointerlockchange',()=>{if(wmap.open&&document.pointerLockElement===canvas)wmapShow(false);}); // a click on the game's canvas took the pointer back: the map is done with
 
 // save.js — the save files and the profile (v11.47, the person's ask): a slot is a whole game — the player, the clock, the world's ledger — kept
