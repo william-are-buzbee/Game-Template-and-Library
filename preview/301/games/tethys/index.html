@@ -49,6 +49,19 @@ canvas{display:block;outline:none;touch-action:none}
 #msaves.on,#mfound.on{display:flex}
 #mslots,#mfounders{display:flex;flex-direction:column;gap:6px;max-height:52vh;overflow-y:auto;pointer-events:auto;background:rgba(3,8,15,.6);padding:10px 16px;scrollbar-width:thin;scrollbar-color:rgba(200,215,225,.25) transparent}
 .slot span.w{min-width:16em;opacity:.6}
+/* v11.311 (pick.js): the founders alive at the stage — the page is the whole screen, each name under its body, the seen a row of names at the foot */
+#mfound{position:absolute;inset:0;margin:0;padding:0 0 7vh;background:none;justify-content:flex-end;gap:16px}
+#mfounders{display:block;max-height:none;overflow:visible;background:none;padding:0;pointer-events:none}
+#pkrow .pk{position:fixed;transform:translateX(-50%);padding:8px 22px;background:radial-gradient(ellipse at center,rgba(3,8,15,.42) 0%,rgba(3,8,15,.2) 50%,rgba(3,8,15,0) 75%);display:flex;flex-direction:column;align-items:center;gap:7px;pointer-events:auto;cursor:pointer;text-align:center;color:rgba(232,240,244,.9);text-shadow:0 0 8px rgba(0,0,0,.95),0 0 3px rgba(0,0,0,.9);transition:color .3s}
+#pkrow .pk b{font-weight:300;font-size:22px;letter-spacing:.45em;text-indent:.45em}
+#pkrow .pk span{font-size:11px;letter-spacing:.16em;opacity:.65;max-width:17em;line-height:1.6;transition:opacity .3s}
+#pkrow .pk.on,#pkrow .pk:hover{color:#fff}
+#pkrow .pk.on span,#pkrow .pk:hover span{opacity:1}
+#pkseen{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:8px 20px;max-width:70vw;pointer-events:auto;padding:9px 18px;background:rgba(3,8,15,.45)}
+#pkseen i{font-style:normal;font-size:12px;letter-spacing:.24em;cursor:pointer;color:rgba(232,240,244,.8);text-shadow:0 0 6px rgba(0,0,0,.9)}
+#pkseen i:hover{color:#fff}
+#menu.picking #title{opacity:0!important;transition:none}
+
 .slot{display:flex;align-items:baseline;gap:22px;padding:6px 14px;cursor:pointer;font-size:12px;letter-spacing:.18em;color:rgba(232,240,244,.92);text-shadow:0 0 6px rgba(0,0,0,.8);transition:color .3s;font-variant-numeric:tabular-nums;white-space:nowrap}
 .slot:hover{color:rgba(240,245,248,.95)}
 .slot b{font-weight:300;font-size:14px;letter-spacing:.3em;min-width:9em}
@@ -226,7 +239,7 @@ body.creator #title{opacity:0!important}
 <div id="fade" class="layer"></div>
 <canvas id="spark" class="layer"></canvas>
 <div id="stats"></div>
-<script>window.TETHYS_BUILD={v:"v11.313",wh:"43baa47f0bfdf7a7"};</script>
+<script>window.TETHYS_BUILD={v:"v11.316",wh:"13af6356aeb3e66c"};</script>
 <script>
 // loader.js — the page's loader, in tethys.html only, outside the game's bundle and before it: three.js and the world cache fetched side by side, then the
 // game. Since v11.215 (three.js-ready) three.js is loaded as a module — every release after r160 is only that — with import(); its exports are copied onto
@@ -3498,7 +3511,7 @@ const wgOf=w=>w.L<20?'(vec2('+w.dx.toFixed(5)+','+w.dz.toFixed(5)+')+('+w.dx.toF
 const waveAmpGLSL=(w,chop)=>'min('+w.A.toFixed(3)+'*'+(w.L<20?'('+chop+'*dw.y)':'(0.5+0.5*dw.y)')+'*clamp(pow('+(w.L*0.5).toFixed(2)+'/dw.x,0.25),1.0,'+WAVE_SHOAL_MAX.toFixed(2)+'),cap)';
 const waveSumGLSL=(name,chop,wshName,fade)=>'float '+name+'(vec2 p,float t,float '+(fade==='sp'?'sp':'rm')+',vec2 dw){float h=0.0;float cap='+WAVE_BRK.toFixed(2)+'*dw.x;'+swGLSL('p',false)+
   WAVES.map((w,i)=>'h+='+waveAmpGLSL(w,chop)+'*mix('+WSH_MEAN.toFixed(4)+','+wshName+'(sin(dot('+wpOf(w)+',vec2('+w.dx.toFixed(5)+','+w.dz.toFixed(5)+'))*'+w.k.toFixed(5)+'-'+w.w.toFixed(5)+'*t+'+w.ph.toFixed(4)+')),1.0-smoothstep('+(fade==='sp'?(w.L*0.14).toFixed(2)+','+(w.L*0.30).toFixed(2):WAVE_FADE_D[i][0].toFixed(2)+','+WAVE_FADE_D[i][1].toFixed(2))+','+(fade==='sp'?'sp':'rm')+'));').join('')+'return h;}\n';
-// v11.313, the person (11 Dec 2026): "foam is created just for being close to the surface. Might be believable but it looks a bit odd." To v11.312 waveBrk was
+// v11.316, the person (11 Dec 2026): "foam is created just for being close to the surface. Might be believable but it looks a bit odd." To v11.312 waveBrk was
 // the excess alone, a function of the depth: wherever the floor shoals a wave past breaking, a sheet of foam lay still on the water. A wave breaks at its crest, and
 // its foam is where a crest has just been: each wave's excess now counts on its crest (sin of its phase over s), so the surf comes in as lines with the waves. Where
 // the mesh no longer draws the wave (its spacing over fade × L, the waves' own fade in waveH) the crest is gone too, and the excess is the steady band it was — the
@@ -16531,7 +16544,7 @@ const CREST={col:[0.16,0.62,0.52],k:2.0,g:0.8,cap:12.0,h:[0.0,0.6]};
 // list, its strength `shoreK`.
 const SHORE={H:[-12,4],edge:0.12,run:0.15,flat:[0.0,0.1],zone:[0.7,1.3],lw:1.2,trail:0.6,brk:[0.30,0.62],k:0.9,dmax:6.0}; // slope: the bores only where the floor rises (v11.169, seen: over a 2–3 m flat — all inside the breaking depth — the lines traced every bump of the depth like a contour map); mMin: the least slope the phase takes
 const NEAR_N=5*CH_RES+1,NEAR_D=new Uint8Array(NEAR_N*NEAR_N*4),NEAR_F=new THREE.DataTexture(NEAR_D,NEAR_N,NEAR_N,THREE.RGBAFormat,THREE.UnsignedByteType);NEAR_F.minFilter=NEAR_F.magFilter=THREE.LinearFilter;NEAR_F.generateMipmaps=false;NEAR_F.wrapS=NEAR_F.wrapT=THREE.ClampToEdgeWrapping;NEAR_F.needsUpdate=true;
-// The foam's look (v11.313; the person, 11 Dec 2026: "a sortof cyan-blue that ought to be the white foamy characteristic. Also, foam is created just for
+// The foam's look (v11.316; the person, 11 Dec 2026: "a sortof cyan-blue that ought to be the white foamy characteristic. Also, foam is created just for
 // being close to the surface"). Seen at the start's shore, before: the bores a translucent grey sheet over the whole shallow flat, pulsing once a swell
 // period, and streaks of it on the teal further out. Three causes:
 //  - the amount was the foam's alpha and its share of the colour as it came, so foam under 0.5 let the teal through, and its light was the sky's
@@ -16761,7 +16774,7 @@ const skyU={uVig:{value:VIG},uZen:{value:new THREE.Vector3()},uHor:{value:new TH
   uDay:{value:1},uNight:{value:0},uCover:{value:0},uRain:{value:0},uMoonL:{value:0},uLumL:{value:1},uStarT:{value:0},uTime:timeU,uBow:{value:0},uCloudH:{value:CLOUD_H},uCirrusH:{value:CIRRUS_H},uCirr:{value:0},uCamH:{value:0},uSkyStep:{value:0},uEclS:{value:0},uEclL:{value:0},uFxCloud:{value:1},
   uDeckC:{value:new THREE.Vector3(1,1,1)},uDeckL:{value:0},uCld:{value:FOG_CLD},uCldB:{value:FOG_CLDB},uCellA:{value:FOG_CELLA},uCellB:{value:FOG_CELLB},uCldTex:cldTexU,uVolT:{value:new THREE.Vector2(CLOUD_T,CLOUD_T)},uSkyFx:{value:new THREE.Vector4(1,1,1,1)},uSkD:{value:FOG_SKD},uFloorMap:{value:floorMap},uWmO:{value:WM_O}, // v11.178: the switches (cloud light, airglow, twilight, lagoon glow), the tone's, the floor map for the lagoon glow
    // v11.89 (clouds.js): the atlas, the deck's depth (a plain deck's, the deepest cell's) // v11.87 (clouds.js): the deck's sunlight and its colour, the lumps' share (the deck fades out under them), the field's state
-  uCldRT:{value:null},uCldRes:{value:new THREE.Vector4(1,1,0,1)},uEye:{value:1},uMist:{value:MIST_P},uMistC:{value:MIST_C},uMistL:{value:MIST_L},uMistW:{value:MIST_W},uPlanD:{value:new Float32Array(9)},uPlanC:{value:new Float32Array(PLANETS.map(p=>[p[1][0],p[1][1],p[1][2],p[2]]).flat())}};
+  uCldRT:{value:null},uCldRes:{value:new THREE.Vector4(1,1,0,1)},uCldO:{value:new THREE.Vector2()},uEye:{value:1},uMist:{value:MIST_P},uMistC:{value:MIST_C},uMistL:{value:MIST_L},uMistW:{value:MIST_W},uPlanD:{value:new Float32Array(9)},uPlanC:{value:new Float32Array(PLANETS.map(p=>[p[1][0],p[1][1],p[1][2],p[2]]).flat())}};
 const SKY_VS='varying vec3 vDir;void main(){vDir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}';
 // The sky's noise and its clouds as strings (v11.49): the cumulus deck (marched base to top), the scud and the cirrus were inline in SKY_FS; the surface's
 // window draws them too now, refracted per facet, so the clouds are seen from under the water (WATER.md item 6 said the window had none — the person, 14 Sep:
@@ -16776,7 +16789,7 @@ const CLOUD_GLSL=['float cirrusA(vec3 d){float up=d.y;float cv=0.0;',
   '    float cov=fbm(cp*0.30+vec2(5.7,1.3));float thc=0.70-0.30*uCirr;float wh=smoothstep(thc,thc+0.16,cov);if(wh>0.002){float fib=fbm(cp)*0.7+0.3*fbm(cp*vec2(1.0,2.5)+vec2(2.3,7.1));cv=wh*smoothstep(0.50,0.76,fib)*0.45*smoothstep(0.012,0.09,up);}}return cv;}',
 ].join('\n')+'\n';
 // The volume (v11.89, CLOUDS.md §8): the deck marched as a slab of density — the ray's entry and exit of the slab (the base uCldB.w to the deepest top uVolT.y; a camera
-// inside it starts at itself: fogged in on the giant's summit), up to Q.march steps growing with the distance (VOL_DT) with an ordered 4×4 dither of the start (the sky's own dither hides it; a hashed jitter was speckle, a small one bands), the density off the atlas (clouds.js cldDensT), the transmittance by
+// inside it starts at itself: fogged in on the giant's summit), up to Q.march steps growing with the distance (VOL_DT) with an ordered 4×4 dither of the start (a hashed jitter was speckle, a small one bands; since v11.314 a pandiagonal magic square, each row, column and diagonal the same sum, so CLDP's 4×4 box cancels it where the cloud changes across the block too: the old order climbed with x and left vertical stripes), the density off the atlas (clouds.js cldDensT), the transmittance by
 // VOL_SIG; at every step with cloud two samples toward the luminary (VOL_L1, VOL_L2 m) give the light that reaches it — the sun's share is the mean over the ray's cloud,
 // quantised to three steps (the light banded after it has passed through the cloud: terminator lines on a form, not contours of a map), the ambient by the mean height in the
 // deck (the base darker); a low sun lights the bases and the sunward sides on its own, since the light samples from a base leave the cloud sideways into clear air; the
@@ -16800,9 +16813,9 @@ const CL_LIT={sat:0.30,shD:0.92,shN:0.45,litN:0.80,moon:0.30,rain:0.55,soft:0.12
 // depression, and the backscattered light of the reddened sun above it as a pink band (the anti-twilight arch, `belt` × the horizon's brightness × `bK`, `bw`
 // wide); the shadow eased in over the lowest `foot` (sine): the haze line at the horizon stays the sea's far colour, which does not carry the shadow; the band from the sun at sin `b`[3] down to `b`[0], the shadow `s`; across the half of the sky away from the sun.
 const AIRGLOW={col:[0.0050,0.0058,0.0054],r:0.9723,max:4.0,ext:0.06},TWI={foot:0.025,e0:0.01,e1:0.85,bw:0.04,belt:[1.0,0.55,0.62],bK:0.6,shC:[0.55,0.62,0.88],shK:0.8,b:[-0.12,-0.06,0.02,0.06],s:[-0.14,-0.09,-0.01,0.01]};
-const VOL_GLSL=['vec4 cloudVol(vec3 d,vec3 zen,vec3 hor){float up=d.y;if(up<0.004||uFxCloud<0.5)return vec4(0.0);float base=uCldB.w-uCam.y,top=base+uVolT.y;if(top<=0.0)return vec4(0.0);',
-  '  float t0=base>0.0?base/up:0.0,t1=min(top/up,'+VOL_FAR.toFixed(1)+');if(t1<=t0)return vec4(0.0);float hf=smoothstep(0.004,0.05,up);',
-  '  vec2 bq=mod(floor(gl_FragCoord.xy),4.0);float jit=fract(dot(bq,vec2(0.25,0.0625))+0.5*mod(bq.x+bq.y,2.0));float rowW=cldRowW(uCam.xz+d.xz*t0);',
+const VOL_GLSL=['vec4 cloudVol(vec3 d,vec3 zen,vec3 hor){float up=d.y;if(abs(up)<0.004||uFxCloud<0.5)return vec4(0.0);float base=uCldB.w-uCam.y,top=base+uVolT.y;float t0,t1;', // v11.314: down too, from over the base (CLD_LID)
+  '  if(up>0.0){if(top<=0.0)return vec4(0.0);t0=base>0.0?base/up:0.0;t1=min(top/up,'+VOL_FAR.toFixed(1)+');}else{if(base>=0.0)return vec4(0.0);t0=top<0.0?top/up:0.0;t1=min(base/up,'+VOL_FAR.toFixed(1)+');}if(t1<=t0)return vec4(0.0);float hf=smoothstep(0.004,0.05,abs(up));',
+  '  vec2 bq=mod(floor(gl_FragCoord.xy),4.0);vec4 bm=bq.y<0.5?vec4(0.0,11.0,6.0,13.0):bq.y<1.5?vec4(14.0,5.0,8.0,3.0):bq.y<2.5?vec4(9.0,2.0,15.0,4.0):vec4(7.0,12.0,1.0,10.0);float jit=(dot(bm,vec4(equal(vec4(bq.x),vec4(0.0,1.0,2.0,3.0))))+0.5)/16.0;float rowW=cldRowW(uCam.xz+d.xz*t0);',
   '  vec3 dayLit=mix(zen*2.2+hor*0.8,uDeckC*1.3,uDeckL*0.9),litC,shdC;',
   '  if(uSkyFx.x>0.5){vec3 sk=zen*0.55+hor*0.45;vec3 amb=mix(vec3(dot(sk,vec3(0.25,0.62,0.13))),sk,'+CL_LIT.sat.toFixed(2)+');litC=mix(amb*'+CL_LIT.litN.toFixed(2)+'+uLumC*uMoonL*'+CL_LIT.moon.toFixed(2)+',dayLit,max(uDay,uDeckL));shdC=mix(amb*mix('+CL_LIT.shN.toFixed(2)+','+CL_LIT.shD.toFixed(2)+',smoothstep(0.0,0.5,uDay)),amb*'+CL_LIT.rain.toFixed(2)+',uRain*0.5);}', // v11.178 (CL_LIT): the light that reaches the cloud, not the sky's colour
   '  else{litC=mix(zen*1.6+hor*0.6+uLumC*uMoonL*0.30,dayLit,max(uDay,uDeckL));shdC=mix(mix(zen*0.9+hor*0.2,mix(zen*0.5+hor*0.45,vec3(0.62,0.64,0.67),0.5),uDay),hor*0.5,uRain*0.5);}', // `cloud light` off: v11.90–177
@@ -16812,7 +16825,7 @@ const VOL_GLSL=['vec4 cloudVol(vec3 d,vec3 zen,vec3 hor){float up=d.y;if(up<0.00
   '  if(uSkyFx.w>0.5){float dep=texture2D(uFloorMap,(sP/sA-uWmO)*'+WM_SCALE+'+0.5).r*'+FM_SCALE.toFixed(1)+';float lg=step('+LAGOON.land.toFixed(2)+',dep)*(1.0-smoothstep('+LAGOON.d0.toFixed(1)+','+LAGOON.d1.toFixed(1)+',dep))*pow(1.0-clamp(sM/sA,0.0,1.0),1.5)*(1.0-0.8*q)*(1.0-uRain)*'+LAGOON.k.toFixed(2)+';col*=mix(vec3(1.0),vec3('+LAGOON.tint.map(v=>v.toFixed(3)).join(',')+'),lg);}', // v11.178 (LAGOON): the base over shallow water lit from below by it
   'float fk=1.0-exp(-(sT/sA)/9000.0);col=mix(col,hor,fk*0.85)*(1.0-0.35*uRain);return vec4(col,sA*hf);}'].join('\n')+'\n';
 const SKY_FS=[DITHER_PARS,EYE_GLSL,'uniform vec3 uZen,uHor,uGlow,uSunC,uLumC,uCirrC,uSun,uMoon,uLum,uCam,uDeckC;uniform vec2 uWind,uUpper;uniform float uDay,uNight,uCover,uRain,uMoonL,uLumL,uStarT,uTime,uBow,uCloudH,uCirrusH,uCirr,uCamH,uSkyStep,uEclS,uEclL,uFxCloud,uDeckL,uEye;uniform vec4 uSkyFx,uSkD;uniform sampler2D uFloorMap;uniform vec2 uWmO;',
-  'uniform vec3 uMistL;uniform vec4 uMist,uMistC,uMistW,uCld,uCldB,uCellA,uCellB;uniform vec2 uVolT;uniform vec3 uPlanD[3];uniform vec4 uPlanC[3];uniform sampler2D uCldRT;uniform vec4 uCldRes;varying vec3 vDir;',
+  'uniform vec3 uMistL;uniform vec4 uMist,uMistC,uMistW,uCld,uCldB,uCellA,uCellB;uniform vec2 uVolT;uniform vec3 uPlanD[3];uniform vec4 uPlanC[3];uniform sampler2D uCldRT;uniform vec4 uCldRes;uniform vec2 uCldO;varying vec3 vDir;',
   MIST_GLSL,
   SKY_NOISE_GLSL,CLD_GLSL,CLOUD_GLSL,CLD_VOL_GLSL,VOL_GLSL,
   'float curtain(vec3 d,inout vec3 col,vec4 C,vec3 shd){if(C.w<0.01||d.y<0.0)return 0.0;vec2 c=C.xy-uCld.xy-uCam.xz;float R=inversesqrt(C.z)*'+SHWR.shaft.toFixed(2)+';float hz=max(length(d.xz),1e-4);vec2 dd=d.xz/hz;float tc=dot(c,dd),h2=dot(c,c)-tc*tc;if(h2>R*R||tc+R<0.0)return 0.0;',
@@ -16853,7 +16866,7 @@ const SKY_FS=[DITHER_PARS,EYE_GLSL,'uniform vec3 uZen,uHor,uGlow,uSunC,uLumC,uCi
   // the cirrus: a thin streaked field high up, stretched along the upper wind, seen through the deck below it
   '  col=mix(col,uCirrC,cirrusA(d));',
   // the cumulus deck, marched base to top
-  '  vec4 cdk;float ca;if(uCldRes.z>0.5){cdk=texture2D(uCldRT,gl_FragCoord.xy*uCldRes.xy);ca=cdk.a;col=col*(1.0-ca)+cdk.rgb*uCldRes.w;}else{cdk=cloudVol(d,uZen,uHor);ca=cdk.a;if(ca>0.001)col=mix(col,cdk.rgb,ca);}', // the volume (v11.89); since v11.188 marched at Q.cloudRes of the screen (CLDP below), premultiplied, read back here — the same blend
+  '  vec4 cdk;float ca;if(uCldRes.z>0.5){cdk=texture2D(uCldRT,gl_FragCoord.xy*uCldRes.xy+uCldO);ca=cdk.a;col=col*(1.0-ca)+cdk.rgb*uCldRes.w;}else{cdk=cloudVol(d,uZen,uHor);ca=cdk.a;if(ca>0.001)col=mix(col,cdk.rgb,ca);}', // the volume (v11.89); since v11.188 marched at Q.cloudRes of the screen (CLDP below), premultiplied, read back here — the same blend
   // the showers' rain curtains (v11.88): the shaft under each cell as a vertical cylinder from the sea to the base, the ray's path through it
   '  float cta=0.0;if(uFxCloud>0.5){vec3 shdC=mix(uZen*0.42+uHor*0.36,uHor*0.5,0.5)*(0.85-0.35*uRain);cta=max(curtain(d,col,uCellA,shdC),curtain(d,col,uCellB,shdC));}',
   // the boundary layer seen edge on: the marine haze (and the spray) to infinity, whitening the lowest degrees and glowing toward the light
@@ -16882,14 +16895,38 @@ const sky=(function(){const g=new THREE.SphereGeometry(FAR*0.94,24,12);
 // own pixel (uCldRes); the disc, the moon, the stars, the bow and the haze stay the dome's own at full size. The ray is the camera's through the pass's pixel —
 // exact, where the dome's vDir is its 24×12 facets' chords (a degree off at most). Half floats where the target can be one, else bytes at half scale (uCldRes.w).
 // Q.cloudRes 1 (or CLDP.on false) marches in the dome as to v11.187.
+// The box (v11.314; the person, 11 Dec 2026, of the clouds from above: "Would you mind fixing the dithering of the clouds?"). The march's start is
+// dithered 4×4 (VOL_GLSL `jit`), each pixel of the target one of 16 offsets, and upsampled that read as diagonal hatching, worst from above, where a
+// ray crosses the deck's whole depth in a few long steps. A second pass at the target's size averages each pixel's 4×4 block, which holds every
+// offset once: the 16 starts a pixel would take supersampled, the pattern gone exactly, for four bilinear reads a pixel (each at a texel corner, so
+// each is the mean of a 2×2). The block is centred half a texel off its pixel; the reads take it back (uCldO).
 const CLDP=(function(){const on=Q.cloudRes<1&&GL2,ext=on&&!!renderer.extensions.get('EXT_color_buffer_float'),k=ext?1:2;
-  const rt=new THREE.WebGLRenderTarget(4,4,{type:ext?THREE.HalfFloatType:THREE.UnsignedByteType,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,depthBuffer:false,stencilBuffer:false,generateMipmaps:false});
+  const rtO={type:ext?THREE.HalfFloatType:THREE.UnsignedByteType,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,depthBuffer:false,stencilBuffer:false,generateMipmaps:false},rt=new THREE.WebGLRenderTarget(4,4,rtO);
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3));
   const u=Object.assign({},skyU,{uPInv:{value:new THREE.Matrix4()},uCRot:{value:new THREE.Matrix3()},uCldK:{value:1/k}});
   const vi=SKY_FS.indexOf(VOL_GLSL);if(vi<0)throw new Error('CLDP: the sky shader has no cloudVol');const fs=SKY_FS.slice(0,vi+VOL_GLSL.length)+'uniform float uCldK;\nvoid main(){vec4 c=cloudVol(normalize(vDir),uZen,uHor);gl_FragColor=vec4(c.rgb*c.a*uCldK,c.a);}'; // the dome's declarations and functions to cloudVol, then the march alone
   const m=new THREE.ShaderMaterial({uniforms:u,vertexShader:'uniform mat4 uPInv;uniform mat3 uCRot;varying vec3 vDir;void main(){vec4 v=uPInv*vec4(position.xy,1.0,1.0);vDir=uCRot*(v.xyz/v.w);gl_Position=vec4(position.xy,0.0,1.0);}',fragmentShader:fs,depthTest:false,depthWrite:false,fog:false});
-  const sc=new THREE.Scene(),mesh=new THREE.Mesh(g,m);mesh.frustumCulled=false;sc.add(mesh);skyU.uCldRT.value=rt.texture;
-  return {on:on,k:k,rt:rt,scene:sc,cam:new THREE.OrthographicCamera(-1,1,1,-1,0,1),u:u,v:new THREE.Vector2()};})();
+  const sc=new THREE.Scene(),mesh=new THREE.Mesh(g,m);mesh.frustumCulled=false;sc.add(mesh);
+  const rb=new THREE.WebGLRenderTarget(4,4,rtO),bu={uSrc:{value:rt.texture},uTx:{value:new THREE.Vector2(1,1)}};skyU.uCldRT.value=rb.texture;
+  const bm=new THREE.ShaderMaterial({uniforms:bu,vertexShader:'void main(){gl_Position=vec4(position.xy,0.0,1.0);}',fragmentShader:'uniform sampler2D uSrc;uniform vec2 uTx;void main(){vec2 p=gl_FragCoord.xy*uTx,a=p-1.5*uTx,b=p+0.5*uTx;gl_FragColor=0.25*(texture2D(uSrc,a)+texture2D(uSrc,vec2(b.x,a.y))+texture2D(uSrc,vec2(a.x,b.y))+texture2D(uSrc,b));}',depthTest:false,depthWrite:false,fog:false});
+  const bs=new THREE.Scene(),bmesh=new THREE.Mesh(g,bm);bmesh.frustumCulled=false;bs.add(bmesh);
+  return {on:on,k:k,rt:rt,rb:rb,bu:bu,scene:sc,box:bs,cam:new THREE.OrthographicCamera(-1,1,1,-1,0,1),u:u,v:new THREE.Vector2()};})();
+// The clouds from above (v11.314; the person, 11 Dec 2026: "Make clouds visible when you're above them"). To v11.316 cloudVol marched only rays that
+// rise (the dome's): over the deck, looking down, the ray met the ground or the sea first, and the dome is behind both, so a flyer over the clouds saw
+// the land through them as if the sky were clear, the clouds' shadows on it and no cloud. cloudVol now marches a falling ray too, from the deck's top
+// (or the eye, inside it) to its base, and the march's result is laid over the world by the lid: a square 2·VOL_FAR on a side at the deck's top (at its base
+// with the eye inside the deck), in the near pass and the horizon's (one copy each: a mesh has one parent), drawn after the world and the sea with
+// the depth test, so a peak over the deck stands through it and the ground under it is covered. Its fragment reads CLDP's target where the march is
+// drawn into one (the same premultiplied colour the dome reads), or marches itself where it is not (Q.cloudRes 1). The march stops at the base, not at
+// the ground: a summit inside the deck is wrapped in the cloud before it, which is where it is
+const CLD_LID=(function(){const g=new THREE.PlaneGeometry(2*VOL_FAR,2*VOL_FAR);g.rotateX(-HPI);
+  const vi=SKY_FS.indexOf(VOL_GLSL),fs=SKY_FS.slice(0,vi+VOL_GLSL.length)+'varying vec3 vLw;\nvoid main(){vec4 c;if(uCldRes.z>0.5){c=texture2D(uCldRT,gl_FragCoord.xy*uCldRes.xy+uCldO);c.rgb*=uCldRes.w;}else{c=cloudVol(normalize(vLw-uCam),uZen,uHor);c.rgb*=c.a;}if(c.a<0.002)discard;gl_FragColor=c;}';
+  const m=new THREE.ShaderMaterial({uniforms:skyU,vertexShader:'varying vec3 vDir;varying vec3 vLw;void main(){vec4 w=modelMatrix*vec4(position,1.0);vLw=w.xyz;vDir=vec3(0.0);gl_Position=projectionMatrix*viewMatrix*w;}',fragmentShader:fs,
+    transparent:true,depthWrite:false,depthTest:true,blending:THREE.CustomBlending,blendEquation:THREE.AddEquation,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,side:THREE.DoubleSide,fog:false});
+  const mk=()=>{const o=new THREE.Mesh(g,m);o.frustumCulled=false;o.renderOrder=20;o.visible=false;return o;},near=mk(),far=mk();scene.add(near);
+  return {near:near,far:far};})();
+function cloudLid(){const L=CLD_LID,cy=camera.position.y,base=FOG_CLDB[3],top=base+skyU.uVolT.value.y,on=sky.visible&&skyU.uFxCloud.value>0.5&&cy>base; // pushSky's base and top
+  L.near.visible=L.far.visible=on;if(!on)return;const y=cy>top?top:base;L.near.position.set(camera.position.x,y,camera.position.z);L.far.position.copy(L.near.position);}
 // ---------- the sky under the water (v11.240) ----------
 // The person (25 Nov 2026), on the work tower's F8 (#208: under water at 10 m the sky 1.75 ms and the clouds 2.18 of a 15.8 ms GPU frame): "make sure being
 // deep underwater actually stops the sky from trying to render". It did not: under water the dome (renderOrder −10, after the water dome) and the cloud
@@ -16924,10 +16961,10 @@ function skyViewMaxY(){ // the highest a direction in the view rises (its y): 1 
   for(let i=0;i<=N;i++){const s=-1+2*i/N;
     for(const [a,b] of [[s,-1],[s,1],[-1,s],[1,s]]){const x=a*tx,y=b*ty,l=Math.sqrt(x*x+y*y+1),dy=(x*rx+y*uy+fy)/l;if(dy>m)m=dy;}}
   return m;}
-function cloudPass(){const P=CLDP,R=skyU.uCldRes.value,on=P.on&&sky.visible&&skyU.uFxCloud.value>0.5;R.z=on?1:0;if(!on)return; // horizon.js renderFrame, before the frame's passes
-  renderer.getDrawingBufferSize(P.v);const w=Math.max(1,Math.round(P.v.x*Q.cloudRes)),h=Math.max(1,Math.round(P.v.y*Q.cloudRes));if(P.rt.width!==w||P.rt.height!==h)P.rt.setSize(w,h);
+function cloudPass(){const P=CLDP,R=skyU.uCldRes.value,on=P.on&&sky.visible&&skyU.uFxCloud.value>0.5;R.z=on?1:0;cloudLid();if(!on)return; // horizon.js renderFrame, before the frame's passes
+  renderer.getDrawingBufferSize(P.v);const w=Math.max(1,Math.round(P.v.x*Q.cloudRes)),h=Math.max(1,Math.round(P.v.y*Q.cloudRes));if(P.rt.width!==w||P.rt.height!==h){P.rt.setSize(w,h);P.rb.setSize(w,h);P.bu.uTx.value.set(1/w,1/h);skyU.uCldO.value.set(0.5/w,0.5/h);}
   R.set(1/P.v.x,1/P.v.y,1,P.k);P.u.uPInv.value.copy(camera.projectionMatrixInverse);P.u.uCRot.value.setFromMatrix4(camera.matrixWorld);
-  const prev=renderer.getRenderTarget();renderer.setRenderTarget(P.rt);recGpu(2);renderer.render(P.scene,P.cam);recGpuEnd();renderer.setRenderTarget(prev);}
+  const prev=renderer.getRenderTarget();renderer.setRenderTarget(P.rt);recGpu(2);renderer.render(P.scene,P.cam);renderer.setRenderTarget(P.rb);renderer.render(P.box,P.cam);recGpuEnd();renderer.setRenderTarget(prev);}
 function pushSky(){const K=SKY,U=skyU;U.uZen.value.fromArray(K.zen);U.uHor.value.fromArray(K.hor);U.uGlow.value.fromArray(K.glow);U.uSunC.value.fromArray(K.sunC);U.uLumC.value.fromArray(K.lumC);U.uCirrC.value.fromArray(K.cirrC);
   U.uSun.value.copy(K.sun);U.uMoon.value.copy(K.moon);U.uLum.value.copy(K.lum);U.uCam.value.copy(camera.position);U.uWind.value.set(K.windOff[0],K.windOff[1]);U.uUpper.value.set(K.upperOff[0],K.upperOff[1]);
   U.uSkyFx.value.set(FX.cloudLight?1:0,FX.airglow?1:0,FX.twilight?1:0,FX.lagoon?1:0);U.uDay.value=K.dayK;U.uEye.value=K.eye;U.uNight.value=K.night;U.uCover.value=K.cover;U.uRain.value=K.rainA;U.uMoonL.value=K.moonL/MOONL;U.uLumL.value=clamp(K.lumL,0,1);U.uStarT.value=K.starT;U.uBow.value=K.bow;U.uCirr.value=K.cirrus;U.uEclS.value=K.eclS;U.uEclL.value=K.eclL;U.uFxCloud.value=FX.clouds?1:0;
@@ -17491,7 +17528,7 @@ function hzStep(){if(!HZ)return;const t0=performance.now();try{while(performance
 function renderFrame(){const above=wasAbove===true&&!!renderer.clearDepth;if(!above&&!skyUnder())sky.visible=false;cloudPass(); // v11.240 (atmosphere.js skyUnder): under the water the dome and its clouds only when they can reach the screen // the cloud volume's own pass first (v11.188, atmosphere.js CLDP)
   if(above&&!hzTried){hzTried=true;try{hzSeaBuild();hzSetup();}catch(e){console.warn('the horizon tier could not build: '+e.message);}}
   if(above&&HZ){hzWatch(camera.position.x,camera.position.y,camera.position.z);hzStep();}
-  if(above&&hzSea){if(sky.parent!==hzScene)hzScene.add(sky);hzLight();skyU.uSkyStep.value=1; // v11.237: in this pass the sky is cut at the water a pixel's step down: the cut is one fragment for every sample of a pixel, and on the sea line it took the pixel whole, leaving the samples over the disc's curved horizon to the clear colour (the disc and the land draw over the sky where they are)
+  if(above&&hzSea){if(sky.parent!==hzScene)hzScene.add(sky);if(CLD_LID.far.parent!==hzScene)hzScene.add(CLD_LID.far);hzLight();skyU.uSkyStep.value=1; // v11.237: in this pass the sky is cut at the water a pixel's step down: the cut is one fragment for every sample of a pixel, and on the sea line it took the pixel whole, leaving the samples over the disc's curved horizon to the clear colour (the disc and the land draw over the sky where they are)
     hzCam.position.copy(camera.position);hzCam.quaternion.copy(camera.quaternion);if(hzCam.fov!==camera.fov||hzCam.aspect!==camera.aspect){hzCam.fov=camera.fov;hzCam.aspect=camera.aspect;hzCam.updateProjectionMatrix();}hzCam.updateMatrixWorld();
     hzSea.position.set(camera.position.x,TIDE,camera.position.z);HZ_SEA_MAT.uniforms.uHzIn.value=hzIn(camera.position.y-TIDE);
     const bg=scene.background;hzScene.background=bg;scene.background=null; // three clears to a scene's background colour whatever autoClear says (WebGLBackground forces it), so the main pass takes none while the horizon pass is under it
@@ -19123,7 +19160,7 @@ const mlistEl=document.getElementById('mlist'),msavesEl=document.getElementById(
 // sessile, buried and forage species are offered as they are (HANDOFF asks which should not be)
 function founderList(){return ROSTER.filter(r=>r.clade!=='drifters'&&SPECS[r.id]&&(FOUNDER_OF[r.clade]===r.id||seen('sp',r.id)));} // v11.309: each clade's founder (creatures_defs.js FOUNDER_OF) from the first visit — the roster's three players to v11.308
 function founderClade(id){const sp=SPECS[id];if(!sp)return null;const spec=JSON.parse(specToJSON(sp));spec.founder=id;return playerClade(spec);} // a copy of the species' spec that knows its founder
-function menuFounders(){mfoundersEl.innerHTML=founderList().map(r=>{const d=DEFS[r.id];return '<div class="slot" data-id="'+escH(r.id)+'"><b>'+escH(r.name||r.id)+'</b><span>'+escH(r.clade)+', '+escH(r.family)+'</span><span class="w">'+escH(r.niche)+'</span><span>'+(d?d.size:'')+' m</span></div>';}).join('');}
+function menuFounders(){pickEnter();} // v11.311: the founders alive at the stage, the seen in a row of names (pick.js); to v11.310 a list of words
 // The title screen's camera (v11.47.2, the person's ask): a table of shots — the sea shot is the start (from the water 6 m up over the stage, player.js
 // STAGE, the horizon in the middle, toward the nearest island with land; to v11.279 off ours' north-east coast toward its cone), the stage shot over
 // the stage's floor (v11.13.1's over the peak's shallows, kept) — and after any game at all the title screen opens from the exact camera of the moment you left, died or last saved
@@ -19134,7 +19171,7 @@ function menuCam(shot){const p=shot.p,d=shot.d;menu.shot={p:p.slice(),d:d.slice(
 function camNow(){const d=V3(0,0,-1).applyQuaternion(camera.quaternion);return {p:[camera.position.x,camera.position.y,camera.position.z],d:[d.x,d.y,d.z]};}
 function layoutMenu(){menuCam(menu.shot);} // the current shot again (a resize; the bestiary and the lab moved the camera)
 menuCam(camRead()||MENU_SHOTS.sea); // the column rises when the boot has faded in (main.js BOOT), not at a fixed time (to v11.188 MENU_RISE after load)
-function menuPage(p){menu.page=p;menu.confirm=null;mlistEl.style.display=p==='main'?'':'none';msavesEl.classList.toggle('on',p==='saves');mfoundEl.classList.toggle('on',p==='found');if(p==='saves')menuSlots();if(p==='found')menuFounders();if(p==='main')contShow();menuWake();} // 'main' | 'saves' | 'found' (the founder, v11.75) | 'none' (the bestiary and the lab)
+function menuPage(p){if(menu.page==='found'&&p!=='found')pickLeave(p==='none');menu.page=p;menu.confirm=null;mlistEl.style.display=p==='main'?'':'none';msavesEl.classList.toggle('on',p==='saves');mfoundEl.classList.toggle('on',p==='found');if(p==='saves')menuSlots();if(p==='found')menuFounders();if(p==='main')contShow();menuWake();} // 'main' | 'saves' | 'found' (the founder, v11.75) | 'none' (the bestiary and the lab)
 function menuRefresh(cb){mcreatorEl.style.display=PROFILE.creator?'':'none';saveRefresh(()=>{if(menu.page==='saves')menuSlots();contShow();if(cb)cb();});} // the profile and the slots read again (boot, main.js; the creator granted)
 function menuNote(s){mnoteEl.textContent=s;mnoteEl.style.opacity=s?1:0;if(s)setTimeout(()=>{if(mnoteEl.textContent===s)mnoteEl.style.opacity=0;},3000);}
 function fmtAgo(ms){const s=(Date.now()-ms)/1000;return s<90?'just now':s<5400?Math.round(s/60)+' min ago':s<172800?Math.round(s/3600)+' h ago':Math.round(s/86400)+' days ago';}
@@ -19163,7 +19200,7 @@ function toMenu(){ // play to the menu (esc with the pointer free): the game sav
 }
 document.getElementById('mnew').addEventListener('click',()=>{if(mode==='menu'&&menu.page==='main')menuPage('found');}); // v11.75: the founder's list (the finback was the start to v11.74)
 document.getElementById('mfback').addEventListener('click',()=>{if(mode==='menu')menuPage('main');});
-mfoundersEl.addEventListener('click',e=>{if(mode!=='menu'||menu.page!=='found')return;let el=e.target;while(el&&el!==mfoundersEl&&!(el.dataset&&el.dataset.id))el=el.parentNode;if(!el||el===mfoundersEl)return;const C=founderClade(el.dataset.id);if(C)menuGo(()=>{startNew(C);});});
+mfoundersEl.addEventListener('click',e=>{if(mode!=='menu'||menu.page!=='found')return;let el=e.target;while(el&&el!==mfoundersEl&&!(el.dataset&&el.dataset.id))el=el.parentNode;if(!el||el===mfoundersEl)return;pickStart(el.dataset.id);});
 // Continue (v11.189; the person, 20 Nov 2026: "a game world that you can enter by hitting continue, just like that, right in the world you already see"):
 // the slot whose world the menu shows (menu.worldOf: the boot opened it under the last camera, or play left it there), the player put into it where it
 // was — no fade, nothing cleared — when its body is within CONT_NEAR of the camera; any other slot, or one whose body is elsewhere (a death that continued
@@ -19283,6 +19320,85 @@ canvas.addEventListener('touchstart',e=>{if(mode!=='zoo')return;const tc=e.chang
 canvas.addEventListener('touchmove',e=>{if(mode!=='zoo'||!zoo.drag)return;const tc=e.changedTouches[0],dx=tc.clientX-zoo.drag.x,dy=tc.clientY-zoo.drag.y;zoo.drag.x=tc.clientX;zoo.drag.y=tc.clientY;zoo.drag.moved+=Math.abs(dx)+Math.abs(dy);zoo.yaw-=dx*0.008;zoo.pitch=clamp(zoo.pitch+dy*0.005,-0.3,1.2);zoo.auto=4;},{passive:true});
 canvas.addEventListener('touchend',()=>{if(mode!=='zoo'||!zoo.drag)return;const d=zoo.drag;zoo.drag=null;if(d.moved>=12)return;if(d.x0<innerWidth*0.2)zooShow(zoo.i-1);else if(d.x0>innerWidth*0.8)zooShow(zoo.i+1);else zooAct();});
 if(HASH_FLAGS.indexOf('zoo')>=0)zooEnter(); // the flags, not the whole hash (v11.31.4): a spec's base64 in #lab= can hold 'zoo'
+
+// pick.js — new game's founder picker (v11.311; the person, 11 Dec 2026: "the biggest barrier to entry when starting playing. Better to have a
+// selection of 3d animals to click from, with there being the new 3 on screen for you to click"). The founders (creatures_defs.js FOUNDER_OF: the
+// arrow, the needle, the scuttle) stand in a row at the stage, alive — the bestiary's bodies, swimming and turning in the game's own light and water —
+// each with its name and a line under it; a click on one (or its words) starts a new game as it. The species seen up close (menu.js founderList) are a
+// row of names under them, smaller. To v11.310 all of them were a list of words (v11.75).
+const pick={on:false,shot:null,B:[],hover:-1,cx:0,cy:0,cz:0,ux:0,uz:1,W:2,dist:8,t:0,fixed:false,wait:0,score:0};
+// gap m between bodies; sway rad each body swings about its profile, at swayF Hz; face rad turned from the profile toward the camera (hface the hovered one's);
+// margin the row's width over the view's; lift, drop the camera's rise and the aim's drop over the distance (the row above the middle, the words under it);
+// the spot: rings m out from the stage, dirs directions for the centre and for the view, cell m the grid the plants are counted on, back m behind the row counted
+const PICK={gap:0.9,sway:0.25,swayF:0.07,face:0.3,hface:1.0,margin:1.3,lift:0.16,drop:0.2,rings:[0,15,30,50,75,100,130,160],dirs:12,cell:2,back:8,lo:-40,hi:-7};
+function pickSplit(){const L=founderList();return {main:L.filter(r=>FOUNDER_OF[r.clade]===r.id),seen:L.filter(r=>FOUNDER_OF[r.clade]!==r.id)};}
+function pickLine(r){const d=DEFS[r.id];return r.niche+(d&&d.legs?' · starts on the shore':' · starts in the shallows')+(d?' · '+(2*d.size).toFixed(1)+' m':'');} // a walker starts on the strand (player.js startSpot, C.legs)
+function pickEnter(){
+  if(pick.on)pickClear();pick.on=true;menuEl.classList.add('picking');pick.shot=menu.shot;pick.hover=-1;pick.t=0;pick.fixed=false;pick.wait=0;
+  const S=pickSplit(),B=pick.B;
+  for(const r of S.main){const d=DEFS[r.id];let b;try{b=d.build();}catch(e){console.warn('pick: '+r.id+': '+e.message);continue;}
+    b.owner={b:b,pos:b.g.position,grab:null,reach:0,shapesW:null};castOn(b.g);scene.add(b.g);
+    B.push({r:r,b:b,d:d,R:Math.max(0.5,zooRadius(b.g)),floor:!!(r.floor||d.floor),ph:B.length*2.1,off:0,x:0,y:0,z:0,f:0});}
+  let W=-PICK.gap;for(const o of B)W+=2*o.R+PICK.gap;let x=-W/2;for(const o of B){x+=o.R;o.off=x;x+=o.R+PICK.gap;}pick.W=Math.max(W,2);pickFit();
+  pick.cx=STAGE.x;pick.cz=STAGE.z;pick.ux=0;pick.uz=1;pickSpot();pickLayout();
+  mfoundersEl.innerHTML='<div id="pkrow">'+B.map((o,i)=>'<div class="pk" id="pk'+i+'" data-id="'+escH(o.r.id)+'"><b>'+escH(o.r.name||o.r.id)+'</b><span>'+escH(pickLine(o.r))+'</span></div>').join('')+'</div>'+
+    (S.seen.length?'<div id="pkseen"><span class="mdim">also seen</span>'+S.seen.map(r=>'<i data-id="'+escH(r.id)+'">'+escH(r.name||r.id)+'</i>').join('')+'</div>':'');
+  pickPlace();}
+// The spot: the stage is wherever the shallows nearest the origin are, often a stalk forest, whose stalks stood between the camera and the row.
+// So the row stands where the fewest plants do: round the stage, every centre on the rings and every way to look at it, the pooled plants over
+// knee height counted on a grid by their height, in the corridor from the camera to the row and a little behind it (half weight), and the ground
+// rising into the view counted too. Only cells already loaded are judged; it looks again while the cells round it stream in.
+let PICK_G=null;
+function pickGrid(){const L=PICK.rings[PICK.rings.length-1]+40,c=PICK.cell,n=Math.ceil(2*L/c),G=PICK_G&&PICK_G.n===n?PICK_G:(PICK_G={n:n,L:L,a:new Float32Array(n*n)});G.a.fill(0);
+  const x0=STAGE.x-L,z0=STAGE.z-L,ox=ORIGIN.x,oz=ORIGIN.z;
+  for(const P of POOLS.values()){const top=P.f&&P.f.top||0;if(!P.n)continue;const M=P.im.instanceMatrix.array,R0=P.R0||0;
+    for(let k=0;k<P.n;k++){const i=Math.floor((M[k*16+12]+ox-x0)/c),j=Math.floor((M[k*16+14]+oz-z0)/c);if(i<0||j<0||i>=n||j>=n)continue;
+      const sy=len3(M[k*16+4],M[k*16+5],M[k*16+6]),h=top*sy,rr=R0*sy;if(h<=0.6&&rr<0.8)continue;const w=Math.max(Math.min(h,6),Math.min(rr,3)),q=Math.min(3,Math.floor(h*0.25/c)); // low but wide (a table, a cup) counted by its reach // a tall stalk leans in the swell: counted over a disc a quarter of its height across
+      for(let dj=-q;dj<=q;dj++)for(let di=-q;di<=q;di++){const a=i+di,b=j+dj;if(a>=0&&b>=0&&a<n&&b<n&&di*di+dj*dj<=q*q+1)G.a[b*n+a]+=w;}}}
+  for(const ch of chunks.values())for(const m of ch.flora){const M=m.instanceMatrix.array; // a cell's own meshes (the buttons, the rafts, a few more): no height to hand, each counted as 2 m
+    for(let k=0;k<m.count;k++){const i=Math.floor((M[k*16+12]+ch.ox-x0)/c),j=Math.floor((M[k*16+14]+ch.oz-z0)/c);if(i>=0&&j>=0&&i<n&&j<n)G.a[j*n+i]+=2;}}
+  return G;}
+function pickSpot(){const G=pickGrid(),c=PICK.cell,x0=STAGE.x-G.L,z0=STAGE.z-G.L,D=pick.dist,hw=pick.W/2+1.5;let best=null,bs=1e18;
+  const at=(x,z)=>{const i=Math.floor((x-x0)/c),j=Math.floor((z-z0)/c);return i<0||j<0||i>=G.n||j>=G.n?-1:G.a[j*G.n+i];};
+  for(const r of PICK.rings)for(let a=0;a<(r?PICK.dirs:1);a++){const ang=a/PICK.dirs*TAU,cx=STAGE.x+Math.cos(ang)*r,cz=STAGE.z+Math.sin(ang)*r,g=sampleH(cx,cz);
+    if(g<PICK.lo||g>PICK.hi||!chunks.has(ckey(cellOf(cx),cellOf(cz))))continue;
+    for(let q=0;q<PICK.dirs;q++){const b=q/PICK.dirs*TAU+0.3,ux=Math.cos(b),uz=Math.sin(b),vx=uz,vz=-ux,camX=cx+ux*D,camZ=cz+uz*D;
+      if(!chunks.has(ckey(cellOf(camX),cellOf(camZ))))continue;let sc=r*0.04,ok=true;
+      for(let s=-PICK.back;s<=D+1&&ok;s+=c)for(let w=-hw;w<=hw;w+=c){const v=at(cx+ux*s+vx*w,cz+uz*s+vz*w);if(v<0){ok=false;break;}sc+=v*(s<0?0.5:s>D*0.45?1.6:1);} // behind the row half, near the camera more (it hides more)
+      if(!ok)continue;for(let s=1;s<=D;s+=1.5){const h=sampleH(cx+ux*s,cz+uz*s)-g;if(h>0.6)sc+=(h-0.6)*20;} // a rise between the camera and the row
+      let lo=g,hi=g;for(let w=-hw;w<=hw;w+=1.5)for(const s of [-3,0,D*0.5]){const h=sampleH(cx+ux*s+vx*w,cz+uz*s+vz*w);if(h<lo)lo=h;if(h>hi)hi=h;}sc+=Math.max(0,hi-lo-0.8)*12; // a slope: the row and the ground before and behind it level
+      if(sc<bs){bs=sc;best=[cx,cz,ux,uz];}}}
+  if(best){pick.cx=best[0];pick.cz=best[1];pick.ux=best[2];pick.uz=best[3];pick.score=bs;}
+  player.pos.set(pick.cx,sampleH(pick.cx,pick.cz)+4,pick.cz);} // the cells stream round player.pos
+function pickLayout(){const vx=pick.uz,vz=-pick.ux;let ys=0; // v: the screen's right (the camera looks along −u)
+  for(const o of pick.B){o.x=pick.cx+vx*o.off;o.z=pick.cz+vz*o.off;const g=sampleH(o.x,o.z);
+    o.y=o.floor?g+o.d.size*0.35:clamp(g+2.2+o.d.size*0.5,g+1.5,TIDE-2-o.d.size*0.4);o.b.g.position.set(o.x,o.y,o.z);ys+=o.y;}
+  pick.cy=pick.B.length?ys/pick.B.length:dispY;}
+function pickFit(){const a=camera.aspect||16/9,v=(camera.fov||60)*Math.PI/360,h=Math.atan(Math.tan(v)*a); // the distance that fits the row's width, and its height
+  pick.dist=Math.max(4,(pick.W*PICK.margin/2)/Math.tan(h),2.4/Math.tan(v));}
+function pickClear(){for(const o of pick.B){scene.remove(o.b.g);o.b.g.traverse(q=>{if(q.geometry)q.geometry.dispose();});}pick.B.length=0;pick.hover=-1;}
+function pickLeave(starting){ // back to the main page (the camera as it was), or into a game (the fade's cover: nothing to put back)
+  if(!pick.on)return;pick.on=false;menuEl.classList.remove('picking');pickClear();mfoundersEl.innerHTML='';if(!starting&&pick.shot)menuCam(pick.shot);}
+const _pkV=V3(0,0,0);
+function pickScreen(o){_pkV.set(o.x,o.y,o.z).project(camera);const k=1/(pick.dist*Math.tan((camera.fov||60)*Math.PI/360));
+  return {x:(_pkV.x+1)/2*innerWidth,y:(1-_pkV.y)/2*innerHeight,r:o.R*k*innerHeight/2};} // a body's centre on the screen and its reach in px
+function pickPlace(){for(let i=0;i<pick.B.length;i++){const o=pick.B[i],s=pickScreen(o),el=document.getElementById('pk'+i);if(!el||!el.style)continue;
+  el.style.left=s.x.toFixed(0)+'px';el.style.top=(s.y+Math.max(s.r*0.5,30)).toFixed(0)+'px';if(el.classList)el.classList.toggle('on',i===pick.hover);}}
+function pickAt(px,py){let best=-1,bd=1e9;for(let i=0;i<pick.B.length;i++){const s=pickScreen(pick.B[i]),d=Math.hypot(px-s.x,py-s.y)/Math.max(s.r,20);if(d<1.15&&d<bd){bd=d;best=i;}}return best;}
+function pickStart(id){const C=founderClade(id);if(C)menuGo(()=>{pickLeave(true);startNew(C);});}
+function updatePick(dt){
+  if(!pick.on||mode!=='menu')return;pick.t+=dt||0;
+  if(!pick.fixed&&(pick.wait-=dt||0)<=0){pick.wait=0.5;const done=cellsPending()===0||pick.t>8;pickSpot();pickLayout();if(done)pick.fixed=true;} // the cells round it streaming: look again
+  const vx=pick.uz,vz=-pick.ux,ux=pick.ux,uz=pick.uz;
+  for(let i=0;i<pick.B.length;i++){const o=pick.B[i],b=o.b,hov=i===pick.hover,want=hov?PICK.hface:PICK.face+PICK.sway*Math.sin(TAU*PICK.swayF*pick.t+o.ph);
+    o.f+=(want-o.f)*Math.min(1,(dt||0)*3);const fx=vx*Math.cos(o.f)+ux*Math.sin(o.f),fz=vz*Math.cos(o.f)+uz*Math.sin(o.f); // facing: the profile (the screen's right) turned toward the camera
+    b.g.rotation.set(0,Math.atan2(fx,fz),0);b.anim(t,hov?1.1:0.35,{});b.g.updateMatrix();worldShapes(b.owner);stepRigs(b.owner,null,dt);}
+  const D=pick.dist,x=pick.cx+ux*D,z=pick.cz+uz*D,y=clamp(pick.cy+D*PICK.lift,sampleH(x,z)+1.2,TIDE-1.0);
+  camera.position.set(x,y,z);camera.lookAt(pick.cx,pick.cy-D*PICK.drop,pick.cz);camera.updateMatrixWorld();pickPlace();}
+addEventListener('mousemove',e=>{if(!pick.on||mode!=='menu')return;const h=pickAt(e.clientX,e.clientY);if(h!==pick.hover){pick.hover=h;if(document.body&&document.body.style)document.body.style.cursor=h>=0?'pointer':'';}});
+addEventListener('click',e=>{if(!pick.on||mode!=='menu'||menu.busy)return;const t=/** @type {Element|null} */(e.target);if(t&&t.closest&&t.closest('.mi,[data-id]'))return; // the words have their own (menu.js)
+  const h=pickAt(e.clientX,e.clientY);if(h>=0){if(document.body&&document.body.style)document.body.style.cursor='';pickStart(pick.B[h].r.id);}});
+addEventListener('resize',()=>{if(pick.on){pickFit();pickSpot();pickLayout();pickPlace();}});
 
 // creator.js — the creator as the player sees it (v11.248): the lab with its words taken away. The person, 27 Nov 2026: "we should be able to
 // remove 95% of the text on the left side of the screen and have a perfectly functional creature creator … a tasteful, minimalist thing my dad
@@ -22586,7 +22702,7 @@ function loop(now){
   readTouch();bootTick(iv); // the boot's stages (v11.189), before the streaming they gate
   // the streaming gets what the rest of the last frame left of Q.target (v11.12): a 3 ms frame leaves 4.5 for the cells, a 6 ms frame 2 (the floor)
   const g0=performance.now(),bl=!BOOT.done&&BOOT.stage==='load';if(BOOT.done||BOOT.stage!=='store')manageChunks(bl?BOOT.budget:Math.min(Q.budgetMs,Math.max(2,Q.target-(frameMs-genMs))));manageFar(bl?BOOT.budget:Q.farMs);genMs=performance.now()-g0;bloomTick();const a0=performance.now(); // a0…: the phases' marks for the recorder (v11.191, rec.js recFrame) // v11.189: the cells wait for the boot's slot (its ledger is what they spawn from); behind the loading page both stream with BOOT.budget (to v11.188 the far layer had 14 ms through the menu's first 2.4 s) // the plankton's clock (far.js, v11.81): the front by the tide's amplitude, the storm's pulse // the far layer streams in behind the fade (black until ~2.2 s), then in the gaps (v11.12: 14 ms all through the menu had its creatures stuttering for the first second)
-  updateMenu();updateZoo(dt);updateLab(dt); // updateMenu (v11.47.1): the column's rise and the idle fade
+  updateMenu();updateZoo(dt);updatePick(dt);updateLab(dt); // updateMenu (v11.47.1): the column's rise and the idle fade
   const p0=performance.now();
   stepAcc=Math.min(stepAcc+dt,SIM_STEP*SIM_STEP_MAX);while(stepAcc>=SIM_STEP-1e-9){lerpSnap();simStep(SIM_STEP);simSteps++;stepAcc-=SIM_STEP;}if(stepAcc<0)stepAcc=0;labClock(); // the sim (v11.210, step.js): as many whole steps as the frame's time holds (then the lab's stage pins the light's hour, labClock), at most SIM_STEP_MAX
   physMs=performance.now()-p0;const x0=performance.now();
