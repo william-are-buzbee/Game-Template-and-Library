@@ -11,6 +11,11 @@ slope; the water's edge a line; the surf's breaking excess counts on the crests,
 fixed in the same version). The surface's draw unchanged (test/fill.js). **Ask**: CHANGELOG v11.316 Unseen 1–3 (white enough, moving as surf; too
 little anywhere; no white blocks through a tide). Open: the shallows' green (the water's colour) — the person's call.
 
+**v11.315 (11 Dec 2026): the map in the world's own colours** (worldmap.js `wmapGround`, `WMAP_GAIN`, `WMAP_SEA`). The map (`n`) is coloured
+by the ground as the world paints it (`terrainColor`: the turf, the flows, the strand, the bog; the wood's canopy over it), brightened ×1.7, and the
+sea by the floor through its first metres, then the water's colour by depth. `m` swaps to the height colours of v11.287. Nothing in play; the
+map's tiles ~35% slower to make. **Ask**: CHANGELOG v11.315 Unseen 1–2 (natural and bright enough; keep `m`).
+
 **v11.314 (11 Dec 2026): clouds from above, and the rain's design** (atmosphere.js `cloudVol`, `CLD_LID`, `cloudLid`; horizon.js `renderFrame`; CLOUDS.md §10). Over the deck the clouds were missing: the march returned nothing for a falling ray. Now it marches falling rays from the deck's top (or the eye) to its base into the same low-resolution target, and a lid at the deck's top (its base with the eye inside), in the near pass and the horizon's, lays it over the world with the depth test. Over the deck in SwiftShader the cloud target is 3.7 → 252 ms of a 577 → 802 ms frame; under it nothing changes. The march's dither, upscaled, read as hatching from above: a 4×4 box pass at the target's size and a magic-square dither cancel it (the target 170 → 174 ms). CLOUDS.md §10 is the rain's design: what shows a shower today and from where, and five options. **Ask**: CHANGELOG v11.314 Unseen 1–2 (the clouds from above and inside on the preview; which rain options, in what order — recommended the curtain on every ray and the footprint, then the tower). **Next**: the rain the person picks; the far trees for flight.
 
 **v11.311 (11 Dec 2026): the founder picker — the three founders alive on screen, to click** (pick.js, new; menu.js `menuFounders`,
@@ -29,16 +34,6 @@ and are not). Flying over the place: the plants' triangles 11.8M → 9.1M a fram
 ~185 KB sent a frame. Still places: the same pixels and counts. **Ask**: CHANGELOG v11.310 Unseen 1–2 (an F9 report flying there; the trees'
 middle distance). **Next** (the person's order, 11 Dec 2026, "no rush"): the founder picker as live 3D animals; the shore foam; the map's natural
 colours; clouds from above; the rain's design; the far trees for flight as a series (Not done 1 is its first step).
-
-**v11.309 (10 Dec 2026): the player as a species of the world, and the scuttle playable from the strand** (PLANET "No player species";
-creatures_defs.js `FOUNDER_OF`; player.js `bodyKind`, `startSpot(C)`; save.js `OLD_CLADES`). The person: *"let the player begin as a land animal …
-right now I flop around on land"*, and *"let those old saves go"*. The soft-arm, finback and coilshell (SPECS, DEFS, ROSTER, `CLADE_PRESETS`) are
-struck; new game offers the arrow, the needle and the scuttle (and what has been seen) at the sizes they are; the scuttle starts on dry strand
-5.5–14 m up and walks (2.3 m/s). Grip and the crusher's prey read the kind of body (`C.kind`). Old preset saves are deleted on the list's read.
-Found on the way: `derive` drew on the world's seeded stream (each measured body shifted the world's random future); it has its own now.
-Tests that were pinned on the presets' bodies keep them as a fixture, `test/presets308.json`. **Ask**: CHANGELOG v11.309 Unseen 1–4 (play the
-scuttle; the list's order; its size; the arrow's eyes in the creator). **Next**: the performance pass with far trees and rocks (needs F9 reports),
-then the forest walker once WALKERS Open is answered.
 
 ## Open
 
