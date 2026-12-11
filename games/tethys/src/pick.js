@@ -73,6 +73,6 @@ function updatePick(dt){
   const D=pick.dist,x=pick.cx+ux*D,z=pick.cz+uz*D,y=clamp(pick.cy+D*PICK.lift,sampleH(x,z)+1.2,TIDE-1.0);
   camera.position.set(x,y,z);camera.lookAt(pick.cx,pick.cy-D*PICK.drop,pick.cz);camera.updateMatrixWorld();pickPlace();}
 addEventListener('mousemove',e=>{if(!pick.on||mode!=='menu')return;const h=pickAt(e.clientX,e.clientY);if(h!==pick.hover){pick.hover=h;if(document.body&&document.body.style)document.body.style.cursor=h>=0?'pointer':'';}});
-addEventListener('click',e=>{if(!pick.on||mode!=='menu'||menu.busy)return;let el=e.target;while(el&&el!==document.body){if(el.classList&&(el.classList.contains('mi')||el.dataset&&el.dataset.id))return;el=el.parentNode;} // the words have their own (menu.js)
+addEventListener('click',e=>{if(!pick.on||mode!=='menu'||menu.busy)return;const t=/** @type {Element|null} */(e.target);if(t&&t.closest&&t.closest('.mi,[data-id]'))return; // the words have their own (menu.js)
   const h=pickAt(e.clientX,e.clientY);if(h>=0){if(document.body&&document.body.style)document.body.style.cursor='';pickStart(pick.B[h].r.id);}});
 addEventListener('resize',()=>{if(pick.on){pickFit();pickSpot();pickLayout();pickPlace();}});
