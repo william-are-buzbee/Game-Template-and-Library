@@ -15755,3 +15755,29 @@ way; at N=5 none is past ±20% and all three drawing times fell — noise at pla
 1. Fly or swim fast over a forest and turn: does it feel smoother than v11.309, and does an F9 report at tp(−15576, 1967) show the triangles
    nearer 8M than 15M? (The GPU time is the measure; none here can read it.)
 2. The middle distance for the trees (Not done 1): worth building, as the first of the far-trees passes?
+
+## v11.312 — the map in the world's own colours (11 Dec 2026)
+
+The person (11 Dec 2026): *"Change the map back to the natural colors of the world, then brighten if it's too dark."* Since v11.287 the map (`n`)
+has been coloured by height (a map's convention: sand, green by 300 m, brown by 1,200, pale by 3,000), not by what is on the ground, and before it
+the land was one grey-brown. The world's own colours are the ground's: the turf, the black of a young flow, the strand, the wood.
+
+- **The ground as the world paints it** (worldmap.js `wmapGround`). Each sample of a tile is coloured by `terrainColor`, the function that colours
+  the cells' and the far terrain's vertices (the rock, the strand by its age, the turf by the rain, the bog, the meadows under the water), with the
+  wood's canopy over it as the far terrain draws it (the shell's colour and light at full fill, scene.js `woodGLSL`). The ground's colours are
+  albedos, 0.2–0.45: `WMAP_GAIN` 1.7 brightens them before the hillshade, which is as it was.
+- **The sea over it**: the floor through the first few metres (`WMAP_SEA.clear` 6 m), then the water's own colour (world.js `wcolAt`) at a quarter
+  of the depth, so a lagoon is light over its sand, the shelf teal and the deep a dark blue that still shows the slope; × 1.25.
+- **`m`** with the map open swaps to the height colours of v11.287 and back (the legend says which). The contours, the marks and the rest are as
+  they were.
+
+**What it cost.** Nothing in play: the map is a dev tool, drawn only while it is open, under its budget a frame. Its tiles take ~35% longer to make
+(`terrainColor` and the wood's call a sample): the 24 km view round the stage 6.4 s against 4.7 s for the heights' to finish every tile, the whole
+world 1.6 s against 1.5, in headless Chromium.
+
+**Seen.** The map opened over the menu in headless Chromium, its canvas shot in both colourings: the whole world, the 24 km round the stage, the
+12 km round report #297's cloud forest (tp(−15576, 1967)): the turf green, the flows black, the strands pale, the lagoons light.
+
+**Unseen, ask in this order.**
+1. The map on the preview: natural enough, and bright enough? The land's gain and the sea's are one number each (`WMAP_GAIN`, `WMAP_SEA.gain`).
+2. Keep `m` (the heights) or drop it?

@@ -4,6 +4,11 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.312 (11 Dec 2026): the map in the world's own colours** (worldmap.js `wmapGround`, `WMAP_GAIN`, `WMAP_SEA`). The map (`n`) is coloured
+by the ground as the world paints it (`terrainColor`: the turf, the flows, the strand, the bog; the wood's canopy over it), brightened ×1.7, and the
+sea by the floor through its first metres, then the water's colour by depth. `m` swaps to the height colours of v11.287. Nothing in play; the
+map's tiles ~35% slower to make. **Ask**: CHANGELOG v11.312 Unseen 1–2 (natural and bright enough; keep `m`).
+
 **v11.310 (11 Dec 2026): the performance pass, 1 — packing the tall pools in motion** (chunks.js `POOL_BUSY`, `poolBusy`, `poolPackBytes`,
 `poolPack`'s runs; test/pool.js). Report #297's worst place, a cloud forest 758 m up (tp(−15576, 1967)), read 14.6M triangles a frame where 7.6M
 are on screen once the pools are packed: the instances a turn hides stay in the draw until a pool stands still 0.4 s, and in flight none does.
@@ -40,15 +45,6 @@ islands' 30 Myr allow radiations and a marine line ashore (Jamaica's crabs, 4 My
 walker first — a land hingeshell from the scuttle's line, spawning in the sea at the springs, eating fallen seeds and eggs. **Ask**: WALKERS
 Open 1–7 (the timeline, which walkers, slowbloods on land, the scuttle's size at ~1.4 m, the fleshy seed, playing a walker, names). **Next**: the
 player as a species of the world (the run of fixes, 3).
-
-**v11.305 (10 Dec 2026): the strand — black sand, the ground cover off the tide, and the drift line's trial, `strand()`** (LAND.md "The
-strand", Open 11; chunks.js `SHORE_SAND`; flora.js `STRAND_FOOT`; grove.js `strand()`, `gvTidewoodB`, `gvWrack`, `gvCreeperB`, `gvSucMatB`,
-`gvSprayB`, `gvCoastB`, `gvStiltB`). The strand read as turf to the water: its sand was olivine green everywhere (PLANET's, Earth's exception) under
-the band's olive film. Now the sand is what the shore is made of, by the surface's age: a young coast's basalt black, an old one's reef pale — every
-strand near the stage is young, so black. The tussock, the scrub and the cushion stand from 5.5 m, over spring high water (from 1.2, 2 and 4).
-`strand()` in the console plants on the shore nearest the player each candidate in its band by height over the sea: the tidewood re-read on
-stilt roots with seedlings hanging, the wrack, the creeper, the succulent mat, the wind-sheared spray shrub, the leaning crown, the tree on stilts.
-**Ask**: which forms go into the world (Open 11); the black sand at the stage. **Next** (the person, 10 Dec 2026, of v11.304 in play: *"outstanding"*; *"some of the distant trees need work and possibly the moss on the trees in some places"*): before the strand's picks, a run of fixes so the game plays better, in a chat of its own — (1) the shadows' flicker, an old one; (2) a performance pass (F9 reports from the worst places first); (3) the player a species of the world, grown, with no player clades: the arrow for the ringmouths, the needle for the slowbloods, no juvenile start (PLANET.md, the roster's head; DIRECTION.md decided 6 struck; the same day); (4) distant trees seen far off, and (5) distant rocks, without the pop on land, at little cost (one project with 2: the far tree forms one merged draw, the rocks faded in); (6) the first walker and flyer (LANDLIFE: the crosser, a tern-sized flying ringmouth nesting on the strand; the scuttle ashore), a design doc first. Order proposed: 1, 3, then 2 with 4 and 5, then 6.
 
 ## Open
 
