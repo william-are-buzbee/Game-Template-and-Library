@@ -6,6 +6,14 @@ Add the new version's paragraph at the top; take out what is no longer true; kee
 
 **v11.314 (11 Dec 2026): clouds from above, and the rain's design** (atmosphere.js `cloudVol`, `CLD_LID`, `cloudLid`; horizon.js `renderFrame`; CLOUDS.md §10). Over the deck the clouds were missing: the march returned nothing for a falling ray. Now it marches falling rays from the deck's top (or the eye) to its base into the same low-resolution target, and a lid at the deck's top (its base with the eye inside), in the near pass and the horizon's, lays it over the world with the depth test. Over the deck in SwiftShader the cloud target is 3.7 → 252 ms of a 577 → 802 ms frame; under it nothing changes. The march's dither, upscaled, read as hatching from above: a 4×4 box pass at the target's size and a magic-square dither cancel it (the target 170 → 174 ms). CLOUDS.md §10 is the rain's design: what shows a shower today and from where, and five options. **Ask**: CHANGELOG v11.314 Unseen 1–2 (the clouds from above and inside on the preview; which rain options, in what order — recommended the curtain on every ray and the footprint, then the tower). **Next**: the rain the person picks; the far trees for flight.
 
+**v11.311 (11 Dec 2026): the founder picker — the three founders alive on screen, to click** (pick.js, new; menu.js `menuFounders`,
+`menuPage`; shell.html `#pkrow`, `#pkseen`; test/player.js). New game shows the arrow, the needle and the scuttle as the bestiary's live bodies in
+a row on the floor near the stage, each with its name, niche, where it starts and its length; hover turns one toward you, a click starts as it; the
+species seen up close are a row of names under them. The spot is chosen where the fewest plants stand between the camera and the row (`pickSpot`:
+rings round the stage, twelve views each, the pooled plants counted on a 2 m grid), 49 ms a look while the cells stream. Nothing runs in play.
+**Ask**: CHANGELOG v11.311 Unseen 1–3 (do the three read at a glance; an ugly spot, where; the seen row as names or small bodies). **Next**: the
+shore foam, the map's colours, clouds from above, the rain's design (the person's order, 11 Dec 2026).
+
 **v11.310 (11 Dec 2026): the performance pass, 1 — packing the tall pools in motion** (chunks.js `POOL_BUSY`, `poolBusy`, `poolPackBytes`,
 `poolPack`'s runs; test/pool.js). Report #297's worst place, a cloud forest 758 m up (tp(−15576, 1967)), read 14.6M triangles a frame where 7.6M
 are on screen once the pools are packed: the instances a turn hides stay in the draw until a pool stands still 0.4 s, and in flight none does.
@@ -34,14 +42,6 @@ Cost: none measurable (one varying more; no draw, uniform or program more). **As
 whether it steps as clouds pass (the world map's redraw on the light's turn, the next suspect). **Known, not changed**: the `texels` mode's world grid
 (`PIX_GRID_V` 'world') is a world position too, the same arithmetic (off by default). **Next**: the player as a species of the world (the run of
 fixes, 3); the walkers' doc is v11.307.
-
-**v11.307 (10 Dec 2026): the walkers — when each clade came ashore, and what walks on the islands** (`WALKERS.md`, new; design only).
-The person's ask: a timeline first, then how long evolution has had, then what it means; walkers before flyers; the sea says who comes ashore.
-Earth's deep clock by default (TETHYS lists no dates): clades ~550 Myr, tidal flats ~500, hingeshells ashore ~430, ringmouths ~350–300; the
-islands' 30 Myr allow radiations and a marine line ashore (Jamaica's crabs, 4 Myr), not a new body plan. Six candidates in outline; the forest
-walker first — a land hingeshell from the scuttle's line, spawning in the sea at the springs, eating fallen seeds and eggs. **Ask**: WALKERS
-Open 1–7 (the timeline, which walkers, slowbloods on land, the scuttle's size at ~1.4 m, the fleshy seed, playing a walker, names). **Next**: the
-player as a species of the world (the run of fixes, 3).
 
 ## Open
 

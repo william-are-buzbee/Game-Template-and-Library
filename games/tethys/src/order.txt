@@ -35,6 +35,7 @@ save
 line
 menu
 zoo
+pick
 creator
 lab
 grove
