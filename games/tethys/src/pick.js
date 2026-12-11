@@ -43,6 +43,7 @@ function pickSpot(){const G=pickGrid(),c=PICK.cell,x0=STAGE.x-G.L,z0=STAGE.z-G.L
       if(!chunks.has(ckey(cellOf(camX),cellOf(camZ))))continue;let sc=r*0.04,ok=true;
       for(let s=-PICK.back;s<=D+1&&ok;s+=c)for(let w=-hw;w<=hw;w+=c){const v=at(cx+ux*s+vx*w,cz+uz*s+vz*w);if(v<0){ok=false;break;}sc+=v*(s<0?0.5:s>D*0.45?1.6:1);} // behind the row half, near the camera more (it hides more)
       if(!ok)continue;for(let s=1;s<=D;s+=1.5){const h=sampleH(cx+ux*s,cz+uz*s)-g;if(h>0.6)sc+=(h-0.6)*20;} // a rise between the camera and the row
+      let lo=g,hi=g;for(let w=-hw;w<=hw;w+=1.5)for(const s of [-3,0,D*0.5]){const h=sampleH(cx+ux*s+vx*w,cz+uz*s+vz*w);if(h<lo)lo=h;if(h>hi)hi=h;}sc+=Math.max(0,hi-lo-0.8)*12; // a slope: the row and the ground before and behind it level
       if(sc<bs){bs=sc;best=[cx,cz,ux,uz];}}}
   if(best){pick.cx=best[0];pick.cz=best[1];pick.ux=best[2];pick.uz=best[3];pick.score=bs;}
   player.pos.set(pick.cx,sampleH(pick.cx,pick.cz)+4,pick.cz);} // the cells stream round player.pos
