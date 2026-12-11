@@ -15756,6 +15756,40 @@ way; at N=5 none is past ±20% and all three drawing times fell — noise at pla
    nearer 8M than 15M? (The GPU time is the measure; none here can read it.)
 2. The middle distance for the trees (Not done 1): worth building, as the first of the far-trees passes?
 
+## v11.311 — new game's founders alive on screen, to click (11 Dec 2026)
+
+The person, 11 Dec 2026: *"Make the 'select a character' list more legible and clear, probably the biggest barrier to entry when starting playing.
+Better to have a selection of 3d animals to click from, with there being the new 3 on screen for you to click. Like how it was in the very first …
+one-shot"* — and of the plan (the founders standing as live models, the seen in a smaller row under them): *"pretty much what I had in mind"*.
+
+**The picker** (pick.js, new; menu.js `menuFounders`, `menuPage`; shell.html `#pkrow`, `#pkseen`). New game no longer opens a list of words. The
+three founders (creatures_defs.js `FOUNDER_OF`: the arrow, the needle, the scuttle) stand in a row on the floor near the stage, the bestiary's own
+bodies in the game's light and water: the swimmers 2.2 m over the sand, the scuttle on it, each swinging gently about its profile (`PICK.sway`,
+`face`), all facing the screen's right. Under each its name and a line: its niche, where it starts (the shore for a walker, the shallows for a
+swimmer) and its length. Hover turns the one under the pointer toward you and lifts its words; a click on the body or its words starts a new game as
+it, through the same fade as before. Species seen up close (menu.js `founderList`, unchanged) are a row of names at the foot, "also seen", each a
+click. Back or escape puts the menu's camera where it was; the title hides while it is open. The original one-shot is not in this repository
+(Tethys came in at v11.253), so this is to the plan, not a copy.
+
+**The spot** (`pickSpot`, `pickGrid`). The stage is the shallows nearest the origin, a stalk forest, and the first look had stalks across every
+body. So the row stands where the fewest plants would come between: centres on rings 0–160 m round the stage, twelve ways to look at each, the
+pooled plants counted on a 2 m grid by their height (a tall stalk over a disc a quarter of its height across, for its lean in the swell; a low wide
+one, a table or a cup, by its reach) and the cells' own meshes as 2 m each, in the corridor from the camera to the row (×1.6 near the camera,
+½ behind the row), plus a rise between them and any slope across the row. Only loaded cells are judged; it looks again every 0.5 s while the
+cells round it stream, then holds. Not counted: the structures and sheds the far layer draws, which can stand in the foreground under the row.
+
+**Tests.** test/player.js: new game builds the three founders, in the scene, at finite places; the seen are names under them and not the
+founders; back takes them out of the scene and puts the camera at the menu's shot. test/smoke.js, audio.js, glow.js and snow.js start through
+the same click on a name, unchanged.
+
+**Cost**: none in play (nothing runs unless the new game page is open). Opening it builds three bodies (the bestiary's builds) and counts the
+loaded plants: 49 ms a look in headless Chromium (plain script, no drawing), at most a few looks while the cells stream, then none.
+
+**Unseen, ask in this order.**
+1. New game: do the three read at a glance — which is which, which walks — and is the click obvious?
+2. The spot: it is chosen by the plants round the stage; when it lands somewhere ugly (a boulder or a shed in the foreground), say where.
+3. The seen row: names only. Small live bodies instead, or fine as names?
+
 ## v11.312 — the map in the world's own colours (11 Dec 2026)
 
 The person (11 Dec 2026): *"Change the map back to the natural colors of the world, then brighten if it's too dark."* Since v11.287 the map (`n`)
