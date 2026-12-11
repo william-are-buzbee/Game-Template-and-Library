@@ -15738,7 +15738,18 @@ a cap of 0 packs nothing, and every block's data is intact.
 
 **Cost**: the table above; test/perf.js against main:
 
-PERF_TABLE
+| measure | before | after | ratio |
+|---|---|---|---|
+| every kind's build, ms (first / again) | 89.3 / 6.7 | 87.8 / 6.6 | ×0.98 / ×0.99 |
+| a cell at forest / atoll / platform / sea / wood, ms | 50.9 / 36.2 / 25.4 / 10.5 / 13.5 | 52.4 / 34.8 / 25.8 / 10.8 / 13.4 | ×1.03 / 0.96 / 1.01 / 1.03 / 0.99 |
+| creatures' work a frame at the forest (Chromium), ms | 1.355 | 1.338 | ×0.99 |
+| the GPU's time at forest / shore / canopy (software WebGL, a proxy; N=5), ms | 2,265 / 1,656 / 1,327 | 2,298 / 1,715 / 1,315 | ×1.01 / 1.04 / 0.99 |
+| the CPU's side of drawing at forest / shore / canopy (N=5), ms | 9.3 / 7.9 / 4.6 | 7.4 / 6.8 / 3.8 | ×0.80 / 0.86 / 0.83 |
+| triangles at forest / atoll / shore (test/gpu.js, exact) | 2,636,001 / 2,876,626 / 1,991,595 | 2,638,465 / 2,878,034 / 1,992,279 | ×1.00 |
+
+The first run (N default) flagged the forest's proxy ×1.10 and its renderFrame ×1.36 and the canopy's ×1.22, with the shore's ×0.73 the other
+way; at N=5 none is past ±20% and all three drawing times fell — noise at places that stand still, where nothing but the packing order changes
+(the counts' 0.1%). Every other GPU count the same; every body the same to the bit; the pictures the same pixel for pixel.
 
 **Unseen, ask in this order.**
 1. Fly or swim fast over a forest and turn: does it feel smoother than v11.309, and does an F9 report at tp(−15576, 1967) show the triangles
