@@ -30,7 +30,8 @@ function pickGrid(){const L=PICK.rings[PICK.rings.length-1]+40,c=PICK.cell,n=Mat
   const x0=STAGE.x-L,z0=STAGE.z-L,ox=ORIGIN.x,oz=ORIGIN.z;
   for(const P of POOLS.values()){const top=P.f&&P.f.top||0;if(top<0.3||!P.n)continue;const M=P.im.instanceMatrix.array;
     for(let k=0;k<P.n;k++){const i=Math.floor((M[k*16+12]+ox-x0)/c),j=Math.floor((M[k*16+14]+oz-z0)/c);if(i<0||j<0||i>=n||j>=n)continue;
-      const h=top*len3(M[k*16+4],M[k*16+5],M[k*16+6]);if(h>0.6)G.a[j*n+i]+=Math.min(h,6);}}
+      const h=top*len3(M[k*16+4],M[k*16+5],M[k*16+6]);if(h<=0.6)continue;const w=Math.min(h,6),q=Math.min(3,Math.floor(h*0.25/c)); // a tall stalk leans in the swell: counted over a disc a quarter of its height across
+      for(let dj=-q;dj<=q;dj++)for(let di=-q;di<=q;di++){const a=i+di,b=j+dj;if(a>=0&&b>=0&&a<n&&b<n&&di*di+dj*dj<=q*q+1)G.a[b*n+a]+=w;}}}
   for(const ch of chunks.values())for(const m of ch.flora){const M=m.instanceMatrix.array; // a cell's own meshes (the buttons, the rafts, a few more): no height to hand, each counted as 2 m
     for(let k=0;k<m.count;k++){const i=Math.floor((M[k*16+12]+ch.ox-x0)/c),j=Math.floor((M[k*16+14]+ch.oz-z0)/c);if(i>=0&&j>=0&&i<n&&j<n)G.a[j*n+i]+=2;}}
   return G;}
