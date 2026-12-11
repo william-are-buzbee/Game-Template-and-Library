@@ -421,13 +421,13 @@ const sky=(function(){const g=new THREE.SphereGeometry(FAR*0.94,24,12);
 // offset once: the 16 starts a pixel would take supersampled, the pattern gone exactly, for four bilinear reads a pixel (each at a texel corner, so
 // each is the mean of a 2×2). The block is centred half a texel off its pixel; the reads take it back (uCldO).
 const CLDP=(function(){const on=Q.cloudRes<1&&GL2,ext=on&&!!renderer.extensions.get('EXT_color_buffer_float'),k=ext?1:2;
-  const rt=new THREE.WebGLRenderTarget(4,4,{type:ext?THREE.HalfFloatType:THREE.UnsignedByteType,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,depthBuffer:false,stencilBuffer:false,generateMipmaps:false});
+  const rtO={type:ext?THREE.HalfFloatType:THREE.UnsignedByteType,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,depthBuffer:false,stencilBuffer:false,generateMipmaps:false},rt=new THREE.WebGLRenderTarget(4,4,rtO);
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3));
   const u=Object.assign({},skyU,{uPInv:{value:new THREE.Matrix4()},uCRot:{value:new THREE.Matrix3()},uCldK:{value:1/k}});
   const vi=SKY_FS.indexOf(VOL_GLSL);if(vi<0)throw new Error('CLDP: the sky shader has no cloudVol');const fs=SKY_FS.slice(0,vi+VOL_GLSL.length)+'uniform float uCldK;\nvoid main(){vec4 c=cloudVol(normalize(vDir),uZen,uHor);gl_FragColor=vec4(c.rgb*c.a*uCldK,c.a);}'; // the dome's declarations and functions to cloudVol, then the march alone
   const m=new THREE.ShaderMaterial({uniforms:u,vertexShader:'uniform mat4 uPInv;uniform mat3 uCRot;varying vec3 vDir;void main(){vec4 v=uPInv*vec4(position.xy,1.0,1.0);vDir=uCRot*(v.xyz/v.w);gl_Position=vec4(position.xy,0.0,1.0);}',fragmentShader:fs,depthTest:false,depthWrite:false,fog:false});
   const sc=new THREE.Scene(),mesh=new THREE.Mesh(g,m);mesh.frustumCulled=false;sc.add(mesh);
-  const rb=rt.clone(),bu={uSrc:{value:rt.texture},uTx:{value:new THREE.Vector2(1,1)}};skyU.uCldRT.value=rb.texture;
+  const rb=new THREE.WebGLRenderTarget(4,4,rtO),bu={uSrc:{value:rt.texture},uTx:{value:new THREE.Vector2(1,1)}};skyU.uCldRT.value=rb.texture;
   const bm=new THREE.ShaderMaterial({uniforms:bu,vertexShader:'void main(){gl_Position=vec4(position.xy,0.0,1.0);}',fragmentShader:'uniform sampler2D uSrc;uniform vec2 uTx;void main(){vec2 p=gl_FragCoord.xy*uTx,a=p-1.5*uTx,b=p+0.5*uTx;gl_FragColor=0.25*(texture2D(uSrc,a)+texture2D(uSrc,vec2(b.x,a.y))+texture2D(uSrc,vec2(a.x,b.y))+texture2D(uSrc,b));}',depthTest:false,depthWrite:false,fog:false});
   const bs=new THREE.Scene(),bmesh=new THREE.Mesh(g,bm);bmesh.frustumCulled=false;bs.add(bmesh);
   return {on:on,k:k,rt:rt,rb:rb,bu:bu,scene:sc,box:bs,cam:new THREE.OrthographicCamera(-1,1,1,-1,0,1),u:u,v:new THREE.Vector2()};})();
