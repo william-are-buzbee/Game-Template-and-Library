@@ -15755,3 +15755,35 @@ way; at N=5 none is past ±20% and all three drawing times fell — noise at pla
 1. Fly or swim fast over a forest and turn: does it feel smoother than v11.309, and does an F9 report at tp(−15576, 1967) show the triangles
    nearer 8M than 15M? (The GPU time is the measure; none here can read it.)
 2. The middle distance for the trees (Not done 1): worth building, as the first of the far-trees passes?
+
+## v11.313 — the shore's foam: white, and lines that travel in, not a sheet over the shallows (11 Dec 2026)
+
+The person (11 Dec 2026): *"Fix the strange coloration of waves crashing into the shore- there tends to be a sortof cyan-blue that ought to be the
+white foamy characteristic. Also, foam is created just for being close to the surface. Might be believable but it looks a bit odd. Otherwise this
+effect is really positive."* Seen at the bench's shore place (the flats 6.5 km from the stage, a floor 1.5 m down facing its bar), before: one
+grey translucent sheet over the whole shallow flat, pulsing once a swell period, and on the teal further out, cyan streaks of the same.
+
+- **White** (atmosphere.js `FOAM_COV`, `FOAM_SUN`). The foam's amount was its alpha and its share of the colour as it came, so foam under half let
+  the water's teal through it, and its light was the sky's alone (`uWin`). Now its amount goes through a smoothstep (`FOAM_COV` 0.15–0.55: none
+  under the first, whole over the second) and it is lit by the sky and the sun over it (`uGlint` × 0.6 × the sun's height): white in the sun,
+  grey under cloud, no teal through it.
+- **Lines, not a sheet** (`shoreFoam`'s bores). A bore's phase was the travel time on a plane slope (√depth / the local slope): on a bumpy flat
+  neither changes much, so the whole flat took one phase and foamed at once. A bore is now a front at a depth that falls from the zone's outer
+  edge to the shore over a swell period, a line `SHORE.lw` 1.2 m wide whatever the slope (its width in depth is the slope × that: on a dead flat,
+  none), sharp on the shore side with its foam trailing seaward, staggered along the shore by the noise as before.
+- **The water's edge** was foam to 0.18 m + half the wave's height deep: on a flat, the whole flat. Now 0.12 m + 0.15 of the wave's height,
+  narrowing with the floor's slope under 0.1: a line at the waterline that runs up and back with the swell; a flat awash is glassy water.
+- **The surf's breaking excess** (scene.js `waveBrk`, `BRK_CREST`) was a function of the depth alone: where the floor shoals a wave past
+  breaking, foam lay still on the water. It now counts on each wave's crest (sin of its phase over 0.35–0.95), so it comes in with the waves;
+  where the mesh no longer draws a wave the crest goes too and the excess is the steady band it was, which the far sea's `seaBrk` draws on.
+
+**What it cost.** test/fill.js beside main (SwiftShader, 1600×900, the least of 3 frames), the surface's draw: the shore place 266 ms against
+265 (×1.00), the coast 352 against 345 (×1.02, within the run's spread: unchanged draws moved −3% to +19%). `waveBrk` adds a sine per wave per
+vertex of the surface (~37k vertices on the high tier); `shoreFoam` traded a square root and a division for an exponential.
+
+**Seen.** Headless Chromium at the shore place, from the eye at the surface, from 6 m and from 60 m straight down, before and after; and with
+each of the shore's two foams alone: the bores now white lines on the bar's slope, the edge a line round the shore, the flat between clear.
+
+**Unseen, ask in this order.**
+1. The shore in play on the preview: white enough, and does the foam move as surf should (lines coming in, the edge running up and back)?
+2. Too little foam now anywhere you liked it? Each piece is one number: `FOAM_COV`, `SHORE.lw`, `SHORE.edge`/`run`, `BRK_CREST.s`.

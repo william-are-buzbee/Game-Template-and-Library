@@ -254,8 +254,15 @@ const wgOf=w=>w.L<20?'(vec2('+w.dx.toFixed(5)+','+w.dz.toFixed(5)+')+('+w.dx.toF
 const waveAmpGLSL=(w,chop)=>'min('+w.A.toFixed(3)+'*'+(w.L<20?'('+chop+'*dw.y)':'(0.5+0.5*dw.y)')+'*clamp(pow('+(w.L*0.5).toFixed(2)+'/dw.x,0.25),1.0,'+WAVE_SHOAL_MAX.toFixed(2)+'),cap)';
 const waveSumGLSL=(name,chop,wshName,fade)=>'float '+name+'(vec2 p,float t,float '+(fade==='sp'?'sp':'rm')+',vec2 dw){float h=0.0;float cap='+WAVE_BRK.toFixed(2)+'*dw.x;'+swGLSL('p',false)+
   WAVES.map((w,i)=>'h+='+waveAmpGLSL(w,chop)+'*mix('+WSH_MEAN.toFixed(4)+','+wshName+'(sin(dot('+wpOf(w)+',vec2('+w.dx.toFixed(5)+','+w.dz.toFixed(5)+'))*'+w.k.toFixed(5)+'-'+w.w.toFixed(5)+'*t+'+w.ph.toFixed(4)+')),1.0-smoothstep('+(fade==='sp'?(w.L*0.14).toFixed(2)+','+(w.L*0.30).toFixed(2):WAVE_FADE_D[i][0].toFixed(2)+','+WAVE_FADE_D[i][1].toFixed(2))+','+(fade==='sp'?'sp':'rm')+'));').join('')+'return h;}\n';
+// v11.313, the person (11 Dec 2026): "foam is created just for being close to the surface. Might be believable but it looks a bit odd." To v11.312 waveBrk was
+// the excess alone, a function of the depth: wherever the floor shoals a wave past breaking, a sheet of foam lay still on the water. A wave breaks at its crest, and
+// its foam is where a crest has just been: each wave's excess now counts on its crest (sin of its phase over s), so the surf comes in as lines with the waves. Where
+// the mesh no longer draws the wave (its spacing over fade × L, the waves' own fade in waveH) the crest is gone too, and the excess is the steady band it was — the
+// surf line the far sea (horizon.js seaBrk) draws, which the near water hands over to
+const BRK_CREST={s:[0.35,0.95],fade:[0.14,0.30]};
 const WAVE_GLSL='uniform float uChop;float wsh(float s){return 2.0*pow(max((s+1.0)*0.5,1e-4),1.7)-1.0;}\n'+waveSumGLSL('waveH','uChop','wsh','sp')+
-  'float waveBrk(vec2 p,vec2 dw){float cap='+WAVE_BRK.toFixed(2)+'*dw.x;float b=0.0;'+WAVES.map(w=>'b=max(b,('+waveAmpGLSL(w,'uChop').replace(/^min\(/,'(').replace(/,cap\)$/,')')+'-cap)/cap);').join('')+'return clamp(b,0.0,1.0);}\n';
+  'float waveBrk(vec2 p,float t,float sp,vec2 dw){float cap='+WAVE_BRK.toFixed(2)+'*dw.x;float b=0.0;'+swGLSL('p',false)+WAVES.map(w=>'{float e=('+waveAmpGLSL(w,'uChop').replace(/^min\(/,'(').replace(/,cap\)$/,')')+'-cap)/cap;if(e>0.0){float s=sin(dot('+wpOf(w)+',vec2('+w.dx.toFixed(5)+','+w.dz.toFixed(5)+'))*'+w.k.toFixed(5)+'-'+w.w.toFixed(5)+'*t+'+w.ph.toFixed(4)+');'+
+    'b=max(b,e*mix(1.0,smoothstep('+BRK_CREST.s[0].toFixed(2)+','+BRK_CREST.s[1].toFixed(2)+',s),1.0-smoothstep('+(w.L*BRK_CREST.fade[0]).toFixed(2)+','+(w.L*BRK_CREST.fade[1]).toFixed(2)+',sp)));}}').join('')+'return clamp(b,0.0,1.0);}\n';
 // The slopes (v11.46). chopSlope: the wind sea's gradient (L < 20, the full amplitude — the physics' chop) for the foam by steepness (WATER.md E): a whitecap
 // is where the short waves are locally too steep, not where the swell is high. restSlope (to v11.288; seaRough since v11.289, below): for the surface's fragment, the gradient of what the mesh has faded
 // out — each component by the complement of its drawn weight (the vertex's fade by aSpace) — so a facet tilts its reflection by the wave it no longer carries
