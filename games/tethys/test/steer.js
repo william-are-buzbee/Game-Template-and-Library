@@ -100,7 +100,7 @@ function run(C,label){
   P.yaw+=Math.PI;global.__step(1);const ahead=Math.abs(((P.yaw-P.byaw+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI);check(ahead<=X.HEAD_MAX+0.01,label+': a flick of the mouse round the back stops '+(ahead*DEG).toFixed(0)+'° off the body (HEAD_MAX '+(X.HEAD_MAX*DEG).toFixed(0)+'°): the camera never looks it in the face');global.__step(120);
   return R;
 }
-const soft=X.founderClade('soft'),finC=X.founderClade('fin'),coil=X.founderClade('coil'),hose=X.founderClade('hose'),sickle=X.founderClade('sickle');
+const soft=X.founderClade('arrow'),finC=X.founderClade('needle'),coil=X.founderClade('rasp'),hose=X.founderClade('hose'),sickle=X.founderClade('sickle');
 run(finC,'finback');run(soft,'soft-arm');run(coil,'coilshell');run(hose,'hose (hingeshell)');run(sickle,'sickle (the slowest hingeshell)');
 // ---- lift (v11.264): a sinker's flat fins carry it at speed — the finback held level at a swim keeps its depth, at rest it settles at BUOY_V; with its lift taken away it settles swimming too ----
 {X.setMode('menu');X.choose(finC);P.dead=false;clearKeys();X.setT(120);if(X.FX.freeLook)X.fxToggle('freeLook');place(DX,-90,DZ);P.yaw=P.byaw=0.4;P.pitch=P.bpitch=0;global.__step(30);
@@ -111,7 +111,7 @@ run(finC,'finback');run(soft,'soft-arm');run(coil,'coilshell');run(hose,'hose (h
   check(Math.abs(swim)<0.02&&Math.abs(rest-X.BUOY_V.sinks)<0.03&&Math.abs(none-X.BUOY_V.sinks)<0.03,'finback: swimming level it holds its depth ('+swim.toFixed(3)+' m/s), at rest it settles ('+rest.toFixed(3)+'), swimming without its lift it settles ('+none.toFixed(3)+')');
   if(!X.FX.freeLook)X.fxToggle('freeLook');}
 // ---- the creatures' chase (v11.264, creatures_ai.js seekTurn): a hose swimming level turns its velocity toward a prey beside it at its yaw rate and toward one above it at its pitch rate; a body with the two equal turns at its turn as before ----
-for(const id of ['hose','fin']){const d=X.DEFS[id],q=P.g.quaternion.clone().set(0,0,0,1);
+for(const id of ['hose','needle']){const d=X.DEFS[id],q=P.g.quaternion.clone().set(0,0,0,1);
   const turned=to=>{const c={def:d,pos:new V(0,0,0),vel:new V(0,0,d.speed),g:{quaternion:q},turnK:1,therm:1,blood:0,stungT:0,sickT:0,speedK:1,held:0,turnedF:0};X.seekTurn(c,to,d.speed,DT,2);return Math.acos(Math.max(-1,Math.min(1,c.vel.z/c.vel.length())))/DT;};
   const yw=turned(new V(50,0,0)),pt=turned(new V(0,50,0));
   check(Math.abs(yw/d.turnYaw-1)<0.01&&Math.abs(pt/d.turnPitch-1)<0.01,id+' (a creature): its chase turns '+yw.toFixed(2)+' rad/s toward a prey beside it (its yaw rate '+d.turnYaw+') and '+pt.toFixed(2)+' toward one above (its pitch rate '+d.turnPitch+')');}

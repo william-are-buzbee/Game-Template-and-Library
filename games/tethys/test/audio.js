@@ -16,7 +16,7 @@ require('./stub.js');
 require(tmp);
 const h=global.__h;
 for(let i=0;i<30;i++)__step(1);
-h['mnew:click'][0]();h['mfounders:click'][0]({target:{dataset:{id:'fin'}}}); // v11.47: the menu's new game, then (v11.75) the finback from the founder's list
+h['mnew:click'][0]();h['mfounders:click'][0]({target:{dataset:{id:'needle'}}}); // v11.47: the menu's new game, then (v11.75) a founder from the list (the finback to v11.308, the needle since v11.309)
 let failed=false;
 function ok(c,msg){console.log((c?'  ok   ':'  FAIL ')+msg);if(!c)failed=true;}
 ok(__au.on(),'the audio graph built against the stub');

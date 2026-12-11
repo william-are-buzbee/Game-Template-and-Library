@@ -124,7 +124,7 @@ const S=frontOn(side),best=S.reduce((m,e)=>e.fr>m.fr?e:m,S[0]);
 // filter feeding (v11.85, pass 5, §11): the sieve off the build, the swarm on the filter feeders' paper prey and on no hunter's chase, the intake through a swarm
 {const F=k=>P.derive(P.SPECS[k]).filter,ch={creatures:[],schools:[],eggs:[],i:0,j:0}; // a cell for spawn to keep its creatures in (nothing here is on the ledger: ent -1)
   ok(F('veil')>F('comb')&&F('comb')>F('ram')&&F('ram')>F('sifter')&&F('sifter')>0,'the sieve off the build: the veil '+F('veil')+' m², the comb '+F('comb')+', the ram '+F('ram')+', the sifter '+F('sifter'));
-  ok(F('tread')===0&&F('pall')===0&&F('lash')===0&&F('fin')===0,'no sieve on the tread\'s floor combs, the pall\'s net, the lash, the finback');
+  ok(F('tread')===0&&F('pall')===0&&F('lash')===0&&F('needle')===0,'no sieve on the tread\'s floor combs, the pall\'s net, the lash, the needle (the finback to v11.308)');
   ok(P.DEFS.veil.filter===F('veil')&&P.ecoOf('veil').prey.join()==='swarm'&&P.ecoOf('veil').hunter&&!P.DEFS.veil.prey,'the veil hunts the swarm on paper (ecoOf) and chases nothing (no DEFS prey)');
   ok(P.ecoOf('ram').prey.indexOf('swarm')>=0&&P.DEFS.ram.prey.indexOf('swarm')<0&&P.ecoOf('tread').prey.length===0,'the ram\'s paper prey has the swarm, its chase list has not; the tread hunts nothing');
   ok(P.ecoOf('swarm').mortal&&P.ecoOf('swarm').food===216,'the swarm is mortal on the ledger, 216 t of food');

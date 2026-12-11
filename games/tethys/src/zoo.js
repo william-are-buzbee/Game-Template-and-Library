@@ -18,11 +18,11 @@ function zooRadius(g){ // the bounding radius of a built creature in world units
 }
 function zooShow(i){
   if(zoo.b){scene.remove(zoo.b.g);zoo.b.g.traverse(o=>{if(o.geometry)o.geometry.dispose();});zoo.b=null;}
-  const n=ROSTER.length;zoo.i=((i%n)+n)%n;const r=ROSTER[zoo.i],d=r.player?CLADES.find(c=>c.id===r.id):DEFS[r.id];
+  const n=ROSTER.length;zoo.i=((i%n)+n)%n;const r=ROSTER[zoo.i],d=DEFS[r.id];
   // the coat: swap the species' PAL entry for the variant while it builds (the builders read PAL.x at call time), then put it back
   const pk=palKey(r.id),pal0=pk?PAL[pk]:null,vk=zoo.v%PAL_VARIANTS.length;
   if(pal0&&vk)PAL[pk]=palVariant(pal0,vk,r.clade);
-  const ind=zoo.ind&&!r.player&&VARIETY[r.id]?indiv(r.id,zoo.ind):null,vx=ind?variantOf(r.id,ind):null;
+  const ind=zoo.ind&&VARIETY[r.id]?indiv(r.id,zoo.ind):null,vx=ind?variantOf(r.id,ind):null;
   let b;if(vx){b=buildKind(vx.def,r.id,'',vx);b.g.scale.multiplyScalar(ind.k);}else try{b=d.build();}finally{if(pal0)PAL[pk]=pal0;}
   b.owner={b:b,pos:b.g.position,grab:null,reach:0,shapesW:null};
   const size=d.size,floor=r.floor||d.floor;

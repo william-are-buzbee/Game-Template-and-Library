@@ -184,11 +184,12 @@ function saveFinish(id){ // the fade's end: the walk finished and stored → its
   if(S.J.bp){const B=ECO_PT.bp;for(let i=0;i<B.length;i++)if(B[i]!==S.J.bp[i])return saveNow(true)?slotLast:null;} // a patch's slot moved meanwhile: the whole save at once
   S.rec.pop=popOut(S.J);curSave.played=S.rec.played;curSave.playT=S.rec.playT;slotPut(S.rec);if(profileDirty)profileSave();saveT=SAVE_EVERY;return S.rec;}
 function updateSave(dt){if(mode!=='play'||!curSave)return;playT+=dt;lineTick(dt);if(saveJob){saveStep();return;}saveT-=dt;if(saveT<=0)saveSoon();}
+const OLD_CLADES=['soft','fin','coil']; // v11.309 (the person, 10 Dec 2026: "I'd just let those old saves go"): a slot played as one of the presets the player was to v11.308 is deleted as the list is read
 function saveRefresh(cb){ // the slots read again; first, a shadow the page left on its way out (saveShadow) goes into the store — it is the latest state of that slot, nothing later can exist
   let sh=null;try{const ls=window.localStorage,s=ls&&ls.getItem('tethys.last');if(s){ls.removeItem('tethys.last');sh=JSON.parse(s);}}catch(e){}
   const go=()=>storeSums((sums,keys)=>{const have=new Set();for(const s of sums)if(s&&s.kind==='sum')have.add(s.slot);
     const miss=keys.filter(k=>k!=='profile'&&k.indexOf(SUM_P)!==0&&k.indexOf(WORLD_P)!==0&&!have.has(k)&&!slotNot.has(k)),list=sums.filter(s=>s&&s.kind==='sum');
-    const fin=()=>{saveList=list.map(slotEntry).sort((a,b)=>(b.played||b.made||0)-(a.played||a.made||0));if(cb)cb();};
+    const fin=()=>{for(const s of list)if(OLD_CLADES.indexOf(s.clade)>=0)slotDel(s.slot);saveList=list.filter(s=>OLD_CLADES.indexOf(s.clade)<0).map(slotEntry).sort((a,b)=>(b.played||b.made||0)-(a.played||a.made||0));if(cb)cb();};
     const next=()=>{if(!miss.length){fin();return;}const k=miss.shift();slotGet(k,r=>{if(r){const s=slotSum(r);list.push(s);storePut(s,next);}else{slotNot.add(k);next();}});}; // a slot from before the summaries: read whole once, its summary written
     next();});
   if(sh&&sh.kind==='save'&&sh.pop&&typeof sh.id==='string')slotPut(sh,go);else go();
@@ -219,10 +220,10 @@ function playerBody(C,pos,yaw,pitch){ // the player's body built and placed as t
   camera.position.copy(pos).add(V3(0,2,8));snapMed=true;seeSpec(C.spec.id);
 }
 function playerDrop(){const P=player;if(!P.g)return;releaseAll(P);for(const c of creatures)if(c.target===P)dropTarget(c);ghostBody(P.g,false);scene.remove(P.g);P.g.traverse(o=>{if(o.geometry)o.geometry.dispose();});P.g=null;P.b=null;P.anim=null;P.dead=true;P.fp=false;P.hold=null;P.held=0;P.grab=null;}
-function startNew(C){ // a new game (menu.js): a fresh ledger, the clock at boot, the player in shallows at random as the clade (v11.280, player.js startSpot; the peak to v11.279; #stage: at the stage, as the tests start), a new slot written at once so continue lists it
+function startNew(C){ // a new game (menu.js): a fresh ledger, the clock at boot, the player in shallows at random as the clade, a walker on the strand (v11.280, v11.309, player.js startSpot; the peak to v11.279; #stage: at the stage, as the tests start), a new slot written at once so continue lists it
   worldClear();ecoReset();fallsIn([]);t=0;clockH=0;TIDE=tideAt(0);hazeSnap=true;
   curSave={id:'s'+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36),name:saveName(),made:Date.now(),played:Date.now(),playT:0};playT=0;
-  lineStart(C);if(HASH_FLAGS.indexOf('stage')>=0)choose(C);else choose(C,startSpot(),Math.random()*TAU);saveNow();saveRefresh();
+  lineStart(C);if(HASH_FLAGS.indexOf('stage')>=0)choose(C);else choose(C,startSpot(C),Math.random()*TAU);saveNow();saveRefresh();
 }
 function startFrom(rec){ // continue a slot (menu.js): the clock and the ledger as saved, the player where it was
   if(rec.over)return false; // the line ended (v11.69): nothing to continue as
@@ -243,7 +244,7 @@ function playerRebody(C){const P=player,pos=P.pos.clone(),vel=P.vel.clone(),cam=
   playerBody(C,pos,P.yaw,P.pitch);P.vel.copy(vel);camera.position.copy(cam);injuriesLoad(inj);P.hunger=hun;P.starveT=stv;if(fp){P.fp=true;ghostBody(P.g,true);}} // the stomach stays what it was (v11.73)
 // the player's body from a record (v11.68): its spec when it has one that compiles, else (a version 1 record, or a spec that no longer compiles) the preset its clade id names
 function specOk(sp){if(!sp||typeof sp!=='object'||!sp.core||!sp.clade||!Array.isArray(sp.parts))return null;try{const b=compile(sp);b.g.traverse(o=>{if(o.geometry)o.geometry.dispose();});statsOf(sp);return sp;}catch(e){console.warn('save: the player spec does not compile ('+e.message+'); the preset instead');return null;}}
-function cladeOfRec(rec){const pre=CLADE_PRESETS.find(p=>p.id===rec.clade),sp=specOk(rec.spec);if(sp)return playerClade(sp,pre);return CLADES.find(c=>c.id===rec.clade)||CLADES[1];}
+function cladeOfRec(rec){const sp=specOk(rec.spec);if(sp)return playerClade(sp);return CLADES.find(c=>c.id===rec.clade)||CLADES[0];}
 function injuriesLoad(rec){const P=player;P.armsLost=Math.max(0,+rec.arms||0);P.regrow=Array.isArray(rec.regrow)&&rec.regrow.length?rec.regrow.map(v=>+v||0):null;P.blood=clamp(+rec.blood||0,0,1);P.eaten=clamp(+rec.eaten||0,0,1);P.wounds=Array.isArray(rec.wounds)?rec.wounds.filter(w=>w&&Array.isArray(w.at)&&w.at.length===3&&+w.q>0).map(w=>({ci:w.ci|0,at:w.at.map(v=>+v||0),q:+w.q,tau:Math.max(1,+w.tau||6),by:null,tT:0})):null;if(P.wounds&&!P.wounds.length)P.wounds=null;P.bleed=P.wounds?P.wounds.reduce((s,w)=>s+w.q,0):0;const rig=armsOf(P);if(rig){const n=Math.min(P.armsLost,Math.max(0,rig.chains.length-AUTOTOMY.keep));P.armsLost=n;rig.chains.forEach((c,i)=>{c.gone=i<n;c.grow=0;});}else P.armsLost=0;if(P.armsLost)armsLive(P);for(const pi of (Array.isArray(rec.lost)?rec.lost:[]))losePart(P,pi|0,null,null,true);} // the saved injuries back on the body (v11.56)
 // the slot's animal is dead (v11.55, COMBAT.md §9). Since v11.69 (LINEAGE §4.5): the death is written to the life and the slot, and you continue
 // as the nearest living child of this life (line.js lineNext: an unhatched clutch counts, and the world runs on to its hatch). None, and the

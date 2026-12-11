@@ -17,6 +17,9 @@ const log=console.log,warn=console.warn;console.log=()=>{};console.warn=()=>{};
 require('./stub.js');require('./geo.js')(global.THREE);require(tmp);
 console.log=log;console.warn=warn;
 const X=global.__cr,bad=[],fail=(...a)=>bad.push(a.join(' '));
+// v11.309: the presets as v11.308 had them (test/presets308.json: the soft-arm, the finback, the coilshell) put back among the species for this test —
+// the game has no presets now, and they are the bodies much of what follows was pinned on (their limbs, beaks and rings)
+{const OLD=JSON.parse(require('fs').readFileSync(require('path').join(__dirname,'presets308.json'),'utf8'));for(const id in OLD)X.SPECS[id]=OLD[id];}
 // everything seen, as a profile that has met every species
 for(const id in X.SPECS){const sp=X.SPECS[id],S=X.PROFILE.seen;if(S.sp.indexOf(id)<0)S.sp.push(id);if(S.cl.indexOf(sp.clade)<0)S.cl.push(sp.clade);if(S.co.indexOf(sp.core.kind)<0)S.co.push(sp.core.kind);
   for(const p of sp.parts){const v=p.kind+':'+(p.style||X.PARTS[p.kind].styles[0]);if(S.pt.indexOf(v)<0)S.pt.push(v);}}

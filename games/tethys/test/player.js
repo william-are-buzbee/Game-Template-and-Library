@@ -7,7 +7,7 @@ const fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..');
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
-js+='\nglobal.__pl={contRec,mcontShown:()=>document.getElementById(\'mcont\').style.display!==\'none\',CLADES,SPECS,DEFS,derive,statsOf,playerClade,player,startNew,startFrom,saveNow,saveRefresh,get saveList(){return saveList;},rec:(id)=>{let o=null;slotGet(id,r=>{o=r;});return o;},get curSave(){return curSave;},get mode(){return mode;},SAVE_V,saveSoon,saveStep,saveLeave,saveFinish,get saveJob(){return saveJob;},ECO_PT,POP_SLICE,specToJSON,founderClade,founderList,founderOf,abilitiesOf,lineKind,keys,CAM_BODY,DERIVE_K,PROFILE,seeSpec};';
+js+='\nglobal.__pl={founderClade,contRec,mcontShown:()=>document.getElementById(\'mcont\').style.display!==\'none\',CLADES,SPECS,DEFS,derive,statsOf,playerClade,player,startNew,startFrom,saveNow,saveRefresh,get saveList(){return saveList;},rec:(id)=>{let o=null;slotGet(id,r=>{o=r;});return o;},get curSave(){return curSave;},get mode(){return mode;},SAVE_V,saveSoon,saveStep,saveLeave,saveFinish,get saveJob(){return saveJob;},ECO_PT,POP_SLICE,specToJSON,founderClade,founderList,founderOf,abilitiesOf,lineKind,keys,CAM_BODY,DERIVE_K,PROFILE,seeSpec};';
 js+='\nglobal.__line={get t(){return t;},setT(v){t=v;clockH=t*CLOCK_RATE;},DAY_S,LINE,BREED,MOULT_P,MOULT,kindOf:()=>lineKind(player.clade.spec),moultAt:(n)=>moultAt(lineCur(),n),moultN:(v)=>moultN(lineCur(),v),scale:()=>lineScale(lineCur()),soft:()=>lineSoft(lineCur()),sheds:()=>sheds,denAt:(x,z)=>{const ch=chunkAt(x,z),h=groundAt(x,z);return !!ch&&denAt(V3(x,h,z),ch,BREED.hingeshells.den);},solidNear:(x,z,r)=>{const ch=chunkAt(x,z),h=groundAt(x,z);return !!ch&&!!solidPush(V3(x,h+0.6,z),r,null,ch,true);},shel:(x,z)=>{const ch=chunkAt(x,z);return ch?ch.f(x,z)[FI.shel]:-1;},breed:()=>lifeBreed(lineCur()),brooding:()=>lineBrooding(),guarded:(b)=>broodGuarded(b),lifeS:()=>lifeS(lineCur()),hint:()=>hintEl.textContent,findCarcass:(c,R)=>findCarcass(c,R),groundAt,lay:()=>playerLay()&&conceiveClose(true),eggs:()=>eggs,cur:()=>lineCur(),line:()=>curSave?curSave.line:null,die:(c)=>die(c),live:(b)=>broodLive(b),young:(b)=>creatures.filter(c=>c.alive&&c.brood===b),tick:(dt)=>lineTick(dt),children:()=>lineChildren(),clear:()=>worldClear(),cells:()=>cellsAround()};';
 js+='\nglobal.__ox={oxyTick,oxySlow,oxyTol,OXYD,oxyAt,ability:()=>ability(),chemoHere:(x,z,c)=>{chemoInit();const B=CHEMO_B,i=Math.floor((x-B.x0)/B.G),j=Math.floor((z-B.z0)/B.G);B.lab[j*B.nx+i]=B.ch.length;B.ch.push(c);},chemoClear:()=>{CHEMO_B=null;}};';
 js+='\nglobal.__cb={coverAt,thruOf,MOULT,sheds,softPrey,findPrey,spawn,chunkAt,solidPush,V3,creatures,FI,groundAt};';
@@ -16,23 +16,25 @@ const tmp=path.join(require('os').tmpdir(),'tethys_player.js');
 fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
 require('./stub.js');require(tmp);
 const X=global.__pl;let fails=0;
+// v11.309: the line's, the stomach's and the ringmouths' mechanics (§4–7) are pinned on the bodies they were tuned on — the three presets as v11.308 had them
+// (soft-arm, finback, coilshell), kept here as specs (test/presets308.json) since the game has no presets; the founders' own numbers are §1's
+const OLD=JSON.parse(fs.readFileSync(path.join(__dirname,'presets308.json'),'utf8')),OLDM={},OLDC=id=>OLDM[id]||(OLDM[id]=X.playerClade(OLD[id])); // one clade per preset, as CLADES' were
 function check(ok,msg){if(!ok){fails++;console.error('  FAIL '+msg);}else console.log('  ok   '+msg);}
-// ---- 1. the presets (v11.71): speed, accel and turn are derive's, as every animal's; the contact mass is the creatures' rule; the fixed few are the preset's ----
-const FIXED={soft:{jet:true,jetImp:10.3,cam:6.5,size:1.6,sprint:undefined,venom:undefined,ability:'ink'},fin:{sprint:1.75,cam:7.5,size:1.8,jet:false,jetImp:undefined,venom:undefined,ability:'stun'},
-  coil:{jet:true,jetImp:7,cam:6.3,size:1.5,sprint:undefined,venom:{kind:'paralyse',t:5,against:{slowbloods:1,ringmouths:1}},ability:'withdraw'}}; // v11.75: the numbers are the build's and the founder's row (player.js): the jet's kick and the sprint derive's terms, the arm the body's length (the coilshell's 6.5 is 6.3), the venom DEFS.coil's, the ability its parts'
-// v11.262: the soft-arm's kick 10 → 10.3 — the jet's kick is derive's share of its top speed, and that went 8.1 → 8.4 with its skirt's hand-drawn drag gone (fins as plates)
-for(const id in FIXED){const C=X.CLADES.find(c=>c.id===id),o=FIXED[id];if(!C){check(false,id+': no preset');continue;}
+// ---- 1. the presets (v11.71): speed, accel and turn are derive's, as every animal's; the contact mass is the creatures' rule; the fixed few are the founder's (v11.309: the founders, the presets to v11.308) ----
+const FIXED={arrow:{jet:true,jetImp:7.8,cam:3.8,size:1,sprint:undefined,venom:undefined,ability:'ink',legs:false},needle:{sprint:1.75,cam:4.4,size:0.9,jet:false,jetImp:undefined,venom:undefined,ability:'stun',legs:false},
+  scuttle:{jet:false,jetImp:undefined,cam:4.3,size:0.7,sprint:undefined,venom:undefined,ability:'shut',legs:true,canSwim:false}}; // v11.309: the founders (creatures_defs.js FOUNDER_OF), species of the world — the soft-arm, the finback and the coilshell to v11.308. The numbers are the build's and the row's (player.js, v11.75): the jet's kick and the sprint derive's terms, the arm the body's length, the venom the row's, the ability the parts'
+for(const id in FIXED){const C=X.CLADES.find(c=>c.id===id),o=FIXED[id];if(!C){check(false,id+': no founder');continue;}
   const d=X.derive(X.SPECS[id]),bad=Object.keys(o).filter(k=>JSON.stringify(!!o[k]===o[k]?!!C[k]:C[k])!==JSON.stringify(o[k]));
   check(C.speed===d.speed&&C.accel===d.accel&&C.turn===d.turn,id+': speed '+C.speed+' accel '+C.accel+' turn '+C.turn+' off derive ('+d.mode+', '+d.length+' m)');
   check(Math.abs(C.mass-d.mass*1000)<1,id+': the contact mass is derive\'s, in kilograms, as for any creature (v11.91; '+C.mass.toFixed(0)+' kg)');
-  check(!bad.length,id+': the jet\'s kick, the sprint, the arm, the venom and the ability as v11.74 had them, off the build and the row (v11.75)'+(bad.length?' — '+bad.map(k=>k+' '+JSON.stringify(C[k])).join(', '):''));
+  check(!bad.length,id+': the jet\'s kick, the sprint, the arm, the venom and the ability off the build and the row (v11.75; the founders since v11.309)'+(bad.length?' — '+bad.map(k=>k+' '+JSON.stringify(C[k])).join(', '):''));
   check(C.spec===X.SPECS[id],id+': built from SPECS.'+id);}
 {const locked=Object.keys(X.SPECS).filter(k=>X.SPECS[k].stats);check(!locked.length,'no species ships with a lock'+(locked.length?': '+locked.join(', '):' ('+Object.keys(X.SPECS).length+' specs)'));
   const hand=Object.keys(X.DEFS).filter(k=>X.SPECS[k]&&(X.DEFS[k].top!==X.derive(X.SPECS[k]).speed||X.DEFS[k].turn!==X.derive(X.SPECS[k]).turn||X.DEFS[k].accel!==X.derive(X.SPECS[k]).accel));
   check(!hand.length,'every kind in DEFS moves on the top speed, turn and accel derive gives'+(hand.length?' but '+hand.join(', '):''));
   const over=Object.keys(X.DEFS).filter(k=>X.DEFS[k].top&&(X.DEFS[k].speed>X.DEFS[k].top+0.01||(X.DEFS[k].flee&&X.DEFS[k].flee!==X.DEFS[k].top)));
   check(!over.length,'no kind goes about faster than its top speed, and what bolts bolts at it'+(over.length?' but '+over.join(', '):''));
-  const lk=JSON.parse(JSON.stringify(X.SPECS.fin));lk.stats={speed:99};
+  const lk=JSON.parse(JSON.stringify(X.SPECS.needle));lk.stats={speed:99};
   check(X.statsOf(lk).speed===X.derive(lk).speed&&X.playerClade(lk).speed===X.derive(lk).speed&&X.statsOf(lk,true).speed===99,'a lock is read only when asked for (the dev lab): the player ignores it');
   const big=JSON.parse(JSON.stringify(X.SPECS.ridge)),v=[1,3,6,12,24,56].map(k=>{big.s=X.SPECS.ridge.s*k;const d=X.derive(big);return d.length.toFixed(0)+' m '+d.speed;});
   big.s=X.SPECS.ridge.s*2.8;const a=X.derive(big);big.s=X.SPECS.ridge.s*56;const b=X.derive(big);
@@ -48,14 +50,14 @@ const rec=X.rec(X.curSave.id);
 check(rec&&rec.v===X.SAVE_V&&X.SAVE_V>=2&&rec.spec&&rec.spec.id==='mine','the record carries the spec (v '+(rec&&rec.v)+')');
 X.startFrom(rec);
 check(X.player.clade.spec.id==='mine'&&X.player.clade.speed===Cs.speed&&X.specToJSON(X.player.clade.spec)===X.specToJSON(sick),'continue builds the saved spec, speed '+X.player.clade.speed);
-const r1=JSON.parse(JSON.stringify(rec));delete r1.spec;r1.v=1;r1.clade='coil';X.startFrom(r1);
-check(X.player.clade===X.CLADES.find(c=>c.id==='coil'),'a version 1 record (clade id only) loads as its preset');
-const r2=JSON.parse(JSON.stringify(rec));r2.spec={clade:'ringmouths',core:{kind:'nothing'},parts:[]};r2.clade='soft';X.startFrom(r2);
-check(X.player.clade===X.CLADES.find(c=>c.id==='soft'),'a spec that no longer compiles falls back to the preset its clade id names');
-const f=X.CLADES.find(c=>c.id==='fin');X.startNew(f);X.saveRefresh();const rf=X.rec(X.curSave.id);X.startFrom(rf);
-const Cf=X.player.clade;check(['speed','accel','turn','mass','bite','cam','sprint','size'].every(k=>Cf[k]===f[k])&&Cf.name==='finback','the finback round trip plays on the same numbers ('+Cf.name+')');
+const r1=JSON.parse(JSON.stringify(rec));delete r1.spec;r1.v=1;r1.clade='arrow';X.startFrom(r1);
+check(X.player.clade===X.CLADES.find(c=>c.id==='arrow'),'a version 1 record (clade id only) loads as its preset');
+const r2=JSON.parse(JSON.stringify(rec));r2.spec={clade:'ringmouths',core:{kind:'nothing'},parts:[]};r2.clade='needle';X.startFrom(r2);
+check(X.player.clade===X.CLADES.find(c=>c.id==='needle'),'a spec that no longer compiles falls back to the preset its clade id names');
+const f=X.CLADES.find(c=>c.id==='needle');X.startNew(f);X.saveRefresh();const rf=X.rec(X.curSave.id);X.startFrom(rf);
+const Cf=X.player.clade;check(['speed','accel','turn','mass','bite','cam','sprint','size'].every(k=>Cf[k]===f[k])&&Cf.name==='needle','the needle\'s round trip plays on the same numbers ('+Cf.name+')');
 // ---- 4. the line (v11.69, LINEAGE.md §13.1–2): lay, hatch, die, continue as the child; an unhatched clutch runs the world on to its hatch; no child ends the save (v11.72: x opens the editor at conception; here every laying is declined, a copy) ----
-{const L=global.__line,P=X.player,fin=X.CLADES.find(c=>c.id==='fin'),floor=()=>{const h=L.groundAt(P.pos.x,P.pos.z);P.pos.y=h+1.5;P.vel.set(0,0,0);P.sub=1;};
+{const L=global.__line,P=X.player,fin=OLDC('fin'),floor=()=>{const h=L.groundAt(P.pos.x,P.pos.z);P.pos.y=h+1.5;P.vel.set(0,0,0);P.sub=1;};
   X.startNew(fin);floor();const t0=L.t;
   check(L.lay()===true&&L.eggs().some(g=>g.brood),'the finback lays a clutch on the floor ('+L.cur().broods[0].n+' eggs, hatch in '+((L.cur().broods[0].hatch-t0)/L.DAY_S).toFixed(2)+' game days)');
   check(L.lay()===false&&P.hunger>global.__cv.ECO.hungry,'a second clutch at once is refused: the first took '+P.hunger.toFixed(2)+' of the stomach and laying hungry (past '+global.__cv.ECO.hungry+') is refused (v11.73)');
@@ -103,12 +105,12 @@ const Cf=X.player.clade;check(['speed','accel','turn','mass','bite','cam','sprin
   }
 }
 // ---- 5. the editor at conception (v11.72, LINEAGE §13.4): declined, edited within the budget, refused over it, the child on its own derived numbers ----
-{const L=global.__line,V=global.__cv,P=X.player,fin=X.CLADES.find(c=>c.id==='fin'),floor=()=>{const h=L.groundAt(P.pos.x,P.pos.z);P.pos.y=h+1.5;P.vel.set(0,0,0);P.sub=1;};
+{const L=global.__line,V=global.__cv,P=X.player,fin=OLDC('fin'),floor=()=>{const h=L.groundAt(P.pos.x,P.pos.z);P.pos.y=h+1.5;P.vel.set(0,0,0);P.sub=1;};
   const wait=()=>{P.hunger=0;P.starveT=0;},tailOf=s=>s.parts.find(p=>p.kind==='tail'); // v11.73: a fed stomach where the cooldown was
   X.startNew(fin);floor();V.noSpark();const par=X.specToJSON(L.cur().spec);
   check(V.open()===true&&X.mode==='lab'&&!!V.lab.conceive&&V.lab.player===true&&L.cur().broods.length===0,'x opens the lab as the creator on the parent\'s spec; nothing is laid while the window is open');
   check(V.lab.conceive.budget===V.budget(1)&&V.budget(3)>V.budget(1),'the budget grows with the generation: '+V.budget(1)+' for the founder\'s child, '+V.budget(3)+' for the third life\'s, '+V.budget(10)+' for the tenth\'s');
-  const before=X.specToJSON(V.lab.spec);V.load(X.SPECS.soft);
+  const before=X.specToJSON(V.lab.spec);V.load(X.SPECS.arrow);
   check(X.specToJSON(V.lab.spec)===before&&V.lab.spec.clade==='slowbloods','another clade cannot be loaded at conception (a child never changes clade)');
   V.build();check(V.close(false)===true&&X.mode==='play','closing the window unchanged lays the clutch');
   let b=L.cur().broods[0];
@@ -141,7 +143,7 @@ const Cf=X.player.clade;check(['speed','accel','turn','mass','bite','cam','sprin
   floor();V.open();check(V.lab.conceive&&V.lab.conceive.gen===2&&V.lab.conceive.budget===V.budget(2)&&X.specToJSON(V.lab.conceive.parent)===X.specToJSON(kid2),'and its own conception starts from its spec with generation 2\'s budget ('+V.budget(2)+')');V.close(true);
 }
 // ---- 6. the stomach (v11.73, LINEAGE §6's fuel half): fed by a gulp, a kill and a carcass on the ledger's numbers; starved to death with a child and with none; a clutch refused for want of reserves and one afforded; a child twice the mass costs twice ----
-{const L=global.__line,V=global.__cv,P=X.player,fin=X.CLADES.find(c=>c.id==='fin'),floor=()=>{const h=L.groundAt(P.pos.x,P.pos.z);P.pos.y=h+1.5;P.vel.set(0,0,0);P.sub=1;};
+{const L=global.__line,V=global.__cv,P=X.player,fin=OLDC('fin'),floor=()=>{const h=L.groundAt(P.pos.x,P.pos.z);P.pos.y=h+1.5;P.vel.set(0,0,0);P.sub=1;};
   const wait=()=>{P.hunger=0;P.starveT=0;};X.startNew(fin);floor();const K=V.K(),Kc=V.eco(Object.keys(X.DEFS).find(k=>k.indexOf('line:')===0&&X.DEFS[k].spec===P.clade.spec));
   check(K===Kc&&K.hunter&&K.cycle>0.5&&K.cycle<1&&K.meal>0.1&&K.meal<0.2,'the player runs on its line kind\'s numbers: cycle '+K.cycle.toFixed(2)+' game days, need '+(K.need*1000).toFixed(0)+' kg a day, meal '+(K.meal*1000).toFixed(0)+' kg');
   P.hunger=0;V.tick(K.cycle*L.DAY_S*0.5);check(Math.abs(P.hunger-0.5)<1e-6,'the clock: half a cycle of play is hunger 0.50');
@@ -179,7 +181,7 @@ const Cf=X.player.clade;check(['speed','accel','turn','mass','bite','cam','sprin
   P.hunger=0.3;floor();check(V.open()===true&&V.close(true)===true&&Math.abs(P.hunger-(0.3+fp))<1e-6,'a copy at 0.30 is afforded: '+P.hunger.toFixed(2)+' after');
 }
 // ---- 7. the ringmouths (v11.74, LINEAGE §3, §12.26–28): the mode off the body; the soft-arm spawns once, broods (no feeding, the losses off it, the wasting), guards and strays, dies at the hatch and continues as a hatchling, killed brooding the clutch stands, dies of age unspawned with no child; the coilshell lays again and again; the stem's cap ----
-{const L=global.__line,V=global.__cv,P=X.player,soft=X.CLADES.find(c=>c.id==='soft'),coil=X.CLADES.find(c=>c.id==='coil'),floor=()=>{const h=L.groundAt(P.pos.x,P.pos.z);P.pos.y=h+1.5;P.vel.set(0,0,0);P.sub=1;},wait=()=>{P.hunger=0;P.starveT=0;};
+{const L=global.__line,V=global.__cv,P=X.player,soft=OLDC('soft'),coil=OLDC('coil'),floor=()=>{const h=L.groundAt(P.pos.x,P.pos.z);P.pos.y=h+1.5;P.vel.set(0,0,0);P.sub=1;},wait=()=>{P.hunger=0;P.starveT=0;};
   X.startNew(soft);floor();V.noSpark();const m=L.breed(),K=V.K();
   check(m===L.BREED.soft&&m.once===true&&m.n>=20&&m.egg<0.005,'the soft-arm\'s mode is read off its body — soft: '+m.n+' eggs at '+m.egg+' of the child\'s mass, once, a life of '+m.life+' × mass^¼ days');
   check(Math.abs(V.fuel(soft.spec)-m.egg*m.n*X.derive(soft.spec).mass/K.meal)<1e-6&&V.fuel(soft.spec)>0.5&&V.fuel(soft.spec)<0.8,'its one clutch costs '+(V.cost(soft.spec)*1000).toFixed(0)+' kg, '+V.fuel(soft.spec).toFixed(2)+' of its '+(K.meal*1000).toFixed(0)+' kg stomach');
@@ -217,7 +219,7 @@ const Cf=X.player.clade;check(['speed','accel','turn','mass','bite','cam','sprin
   P.hunger=0.1;L.tick(0.5);check(P.waste===0&&P.speedK===1,'fed again (a test\'s stomach): whole');
   // killed while brooding: the clutch stands and hatches, and you are one of what hatches (v11.69's run-on)
   const t0=L.t;L.die('the test: killed brooding');
-  check(X.mode==='play'&&!P.dead&&L.line().length===2&&L.line()[0].cause==='the test: killed brooding'&&L.t>=b.hatch&&P.clade.juv>0&&P.clade.id==='soft'&&Math.hypot(P.pos.x-b.pos[0],P.pos.z-b.pos[2])<3,'killed brooding: the world ran on '+((L.t-t0)/L.DAY_S).toFixed(2)+' d to the hatch and you are a hatchling at the clutch ('+P.clade.size.toFixed(2)+' m)');
+  check(X.mode==='play'&&!P.dead&&L.line().length===2&&L.line()[0].cause==='the test: killed brooding'&&L.t>=b.hatch&&P.clade.juv>0&&P.clade.id==='arrow'&&Math.hypot(P.pos.x-b.pos[0],P.pos.z-b.pos[2])<3,'killed brooding: the world ran on '+((L.t-t0)/L.DAY_S).toFixed(2)+' d to the hatch and you are a hatchling at the clutch ('+P.clade.size.toFixed(2)+' m)');
   check(L.lay()===false&&L.hint()==='not yet grown','a hatchling cannot spawn');
   // dies at the hatch: the clutch hatches loaded, the parent is spent, the nearest child is a hatchling at the clutch among its siblings
   X.startNew(soft);floor();V.noSpark();P.hunger=0.1;L.lay();const b2=L.cur().broods[0];b2._egg.t=0.01;const id2=X.curSave.id;__step(3);
@@ -235,25 +237,25 @@ const Cf=X.player.clade;check(['speed','accel','turn','mass','bite','cam','sprin
   wait();floor();check(L.lay()===true&&L.cur().broods.length===2&&L.cur().broods[1].n===mc.n,'and lays again: two clutches of '+mc.n);
   check(V.hline().indexOf(' of ')<0||V.hline().indexOf('age ')>0&&!/age [\d.]+ d of/.test(V.hline()),'the readout\'s age has no span (nothing else ages yet)');
   // the finback as before: a slowblood, its mode
-  X.startNew(X.CLADES.find(c=>c.id==='fin'));check(L.breed()===L.BREED.slowbloods&&L.breed().n===4,'the finback is a slowblood: 4 eggs, again and again');
+  X.startNew(X.CLADES.find(c=>c.id==='needle'));check(L.breed()===L.BREED.slowbloods&&L.breed().n===4,'the finback is a slowblood: 4 eggs, again and again');
   // the stem's cap (DERIVE_K.stemM): v11.73's tall lobe held to the muscle that swings it; no roster kind capped
-  const fin=JSON.parse(X.specToJSON(X.SPECS.fin)),tl=fin.parts.find(p=>p.kind==='tail'),d0=X.derive(fin);tl.lh=3.7;const d1=X.derive(fin);
+  const fin=JSON.parse(X.specToJSON(X.SPECS.needle)),tl=fin.parts.find(p=>p.kind==='tail'),d0=X.derive(fin);tl.lh=3.7;const d1=X.derive(fin);
   check(d1.plausible.some(q=>q.indexOf('outrun')>=0)&&d1.speed/d0.speed<1.35,'a lobe 3.7 m tall on the fin outruns its stem: '+d0.speed+' → '+d1.speed+' (×'+(d1.speed/d0.speed).toFixed(2)+'; +48% before the cap) — "'+d1.plausible.find(q=>q.indexOf('outrun')>=0)+'"');
   const capped=Object.keys(X.SPECS).filter(k=>X.derive(X.SPECS[k]).plausible.some(q=>q.indexOf('outrun')>=0));
   check(!capped.length,'no roster kind is capped'+(capped.length?': '+capped.join(', '):''));
 }
 // ---- 8. any species as the player (v11.75): the abilities off the parts, appearing and going with them; the founder's list by what is seen; a founder of each clade boots and swims; its line's young on its row ----
 {const P=X.player,L=global.__line,copy=s=>JSON.parse(X.specToJSON(s));
-  const fin=copy(X.SPECS.fin),tl=fin.parts.findIndex(p=>p.kind==='tail');check(X.abilitiesOf(fin).join()==='stun','the finback\'s tail is its stun');
+  const fin=copy(X.SPECS.needle),tl=fin.parts.findIndex(p=>p.kind==='tail');check(X.abilitiesOf(fin).join()==='stun','the finback\'s tail is its stun');
   fin.parts.splice(tl,1);check(X.abilitiesOf(fin).join()==='','and without the tail it has nothing');fin.parts.push({kind:'tail',style:'stub'});check(X.abilitiesOf(fin).join()==='','a stub is no tail');
-  const soft=copy(X.SPECS.soft);check(X.abilitiesOf(soft).join()==='ink','the soft-arm\'s mantle is its ink');soft.core={kind:'coilbody',R:0.46,beat:[2,1]};check(X.abilitiesOf(soft).join()==='','on a coiled body without a shell it has none');
+  const soft=copy(X.SPECS.arrow);check(X.abilitiesOf(soft).join()==='ink','the soft-arm\'s mantle is its ink');soft.core={kind:'coilbody',R:0.46,beat:[2,1]};check(X.abilitiesOf(soft).join()==='','on a coiled body without a shell it has none');
   soft.parts.push({kind:'shell',style:'coil',R1:1.0});check(X.abilitiesOf(soft).join()==='withdraw','with a shell wide enough to hide in it withdraws');soft.parts[soft.parts.length-1].R1=0.3;check(X.abilitiesOf(soft).join()==='','a shell narrower than the body is no hiding place');
   const sick=copy(X.SPECS.sickle);check(X.abilitiesOf(sick).join()==='shut','the sickle\'s valves shut');sick.parts=sick.parts.filter(p=>p.kind!=='valves');check(X.abilitiesOf(sick).join()==='','without them, nothing');
   const ram=copy(X.SPECS.ram);check(X.abilitiesOf(ram).join()==='ram,shut'&&X.playerClade(ram).ability==='ram','the ram has the blow and the valves: '+X.abilitiesOf(ram).join(', ')+' — Q is the first');
   check(X.abilitiesOf(copy(X.SPECS.rasp)).join()==='withdraw'&&X.abilitiesOf(copy(X.SPECS.lurker)).join()===''&&X.abilitiesOf(copy(X.SPECS.darter)).join()==='stun','the rasp withdraws into its shell, the lurker (no shell) has nothing, a darter\'s tail is a stun');
   // the list: the roster's players first, and what has been seen; never a drifter
   const seen0=X.PROFILE.seen.sp.slice();X.PROFILE.seen.sp.length=0;let fl=X.founderList().map(r=>r.id);
-  check(fl.join()==='soft,coil,fin','with nothing seen the founder\'s list is the three roster players ('+fl.join(', ')+')');
+  check(fl.join()==='arrow,needle,scuttle','with nothing seen the founder\'s list is each clade\'s founder (v11.309; the three roster players to v11.308: '+fl.join(', ')+')');
   X.seeSpec('hose');X.seeSpec('jelly');X.seeSpec('arrow');fl=X.founderList().map(r=>r.id);
   check(fl.indexOf('hose')>=0&&fl.indexOf('jelly')<0&&fl.length>=4,'seen species join it, a drifter never: '+fl.join(', '));
   X.PROFILE.seen.sp.length=0;for(const id of seen0)X.PROFILE.seen.sp.push(id);
@@ -327,7 +329,7 @@ const Cf=X.player.clade;check(['speed','accel','turn','mass','bite','cam','sprin
     check(X.contRec()===null&&X.mcontShown()===false,'and continue is not there: nothing to continue (v11.213, the person: "If you died, no continue")');}
 }
 // ---- the oxygen debt (v11.101, DEEP §9): survivable in the minimum, a death only under a chemocline ----
-{const O=global.__ox,P=X.player,soft=X.CLADES.find(c=>c.id==='soft'),fin=X.CLADES.find(c=>c.id==='fin');
+{const O=global.__ox,P=X.player,soft=X.CLADES.find(c=>c.id==='arrow'),fin=X.CLADES.find(c=>c.id==='needle');
   const at=(x,y,z)=>{P.pos.set(x,y,z);P.vel.set(0,0,0);P.sub=1;P.dead=false;},run=(sec)=>{for(let k=0;k<sec*10;k++){if(O.oxyTick(P,0.1))return true;}return false;};
   const OS=require('./places.js').stage;let OX=null;for(let r=0;r<20000&&!OX;r+=250)for(let k=0;k<24&&!OX;k++){const x=OS[0]+Math.cos(k/24*6.283)*r,z=OS[1]+Math.sin(k/24*6.283)*r;if(O.oxyAt(x,-650,z)<=0.26)OX=[x,z];} // the minimum's core at its lowest (0.25 where the food rains), the nearest the stage (v11.280; over ours' fed flank at (3200, 600) to v11.279)
   X.startNew(soft);at(OX[0],-650,OX[1]);P.oxyD=0;const o=O.oxyAt(OX[0],-650,OX[1]),tol=O.oxyTol(P);

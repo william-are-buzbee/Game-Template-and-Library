@@ -4,6 +4,16 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.309 (10 Dec 2026): the player as a species of the world, and the scuttle playable from the strand** (PLANET "No player species";
+creatures_defs.js `FOUNDER_OF`; player.js `bodyKind`, `startSpot(C)`; save.js `OLD_CLADES`). The person: *"let the player begin as a land animal …
+right now I flop around on land"*, and *"let those old saves go"*. The soft-arm, finback and coilshell (SPECS, DEFS, ROSTER, `CLADE_PRESETS`) are
+struck; new game offers the arrow, the needle and the scuttle (and what has been seen) at the sizes they are; the scuttle starts on dry strand
+5.5–14 m up and walks (2.3 m/s). Grip and the crusher's prey read the kind of body (`C.kind`). Old preset saves are deleted on the list's read.
+Found on the way: `derive` drew on the world's seeded stream (each measured body shifted the world's random future); it has its own now.
+Tests that were pinned on the presets' bodies keep them as a fixture, `test/presets308.json`. **Ask**: CHANGELOG v11.309 Unseen 1–4 (play the
+scuttle; the list's order; its size; the arrow's eyes in the creator). **Next**: the performance pass with far trees and rocks (needs F9 reports),
+then the forest walker once WALKERS Open is answered.
+
 **v11.307 (10 Dec 2026): the walkers — when each clade came ashore, and what walks on the islands** (`WALKERS.md`, new; design only).
 The person's ask: a timeline first, then how long evolution has had, then what it means; walkers before flyers; the sea says who comes ashore.
 Earth's deep clock by default (TETHYS lists no dates): clades ~550 Myr, tidal flats ~500, hingeshells ashore ~430, ringmouths ~350–300; the
@@ -42,19 +52,6 @@ trunks; the rosette climber, a seed plant, higher in the light); the trunked fan
 is the cliffs); the coat thick; the nests; the colonnade their favourite to stand under. The trial now 830k triangles at the wet forest (713k; the
 thick coat most of it). **Ask**: the cones' colours
 in the preview; the emergent's crown, both by place or one.
-
-**v11.302 (9 Dec 2026): the land's lineage — how it breeds and travels, and what crossed** (`LANDLIFE.md`, new, above LAND.md; LAND decided 13;
-TETHYS.md the lineages and the rule). Design only, nothing in the game changed. Earth's ladder sorted by how many times each step evolved: spores,
-cones, wind pollen, floating and clinging seeds certain or likely; the seed very likely; animal-carried pollen and fleshy seed coats likely where
-their animal is; the flower and dust seeds once, so none. The person: no flowers; the islands' seed carrier a sea-feeding flyer that nests on land,
-seeds stuck to it ("for now"). So the islands are spore plants (wind), drift seeds (sea) and clinging seeds from the flyer's colonies; the dust-seed
-tree and the berries struck, the clinging shrubs added, the fixers and rosettes re-derived. Nothing built changes: every land form in the world is a
-spore plant or a drift seed. The person's second round (LANDLIFE decided 5–9): the crosser a flying ringmouth, small (a tern's size, 0.8 m across,
-0.2–0.3 kg: copper blood soars, it doesn't flap far); small flyers reach the islands on the wind; visited cones coloured for them; inland walkers
-will come; colonies places only if believable. LANDLIFE "How the ringmouths flew": tide flats → a lung → the trees → glides → flapping → back to
-sea → soaring the trades; floating ruled out, hovering only on the wind. Third round (decided 10, 11): colonies are generated places (where their
-causes hold now; their soil where they held), and an animal takes what it would and can reach, the player's eggs and young included. **Ask**
-(LANDLIFE Open): only the fleshy seed for an inland walker, later, and the names.
 
 ## Open
 

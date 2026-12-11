@@ -2,7 +2,7 @@
 // context of its own, on the memory backend and on a localStorage (the browser's IndexedDB is test/boot.js's, in Chromium), every read of the store
 // counted. Checks: a slot written has its summary, with what the list shows (name, clade, the spec's id, the generations, the time played, ended,
 // the dead and the last cause, where the body is); the list made from the summaries reads no slot whole; a record that is no slot is read once a session; a slot from before the summaries is read
-// once and given one, and the next list reads none; an import-like write and a death's write keep the summary current; delete takes both; the
+// once and given one, and the next list reads none; a slot played as an old preset deleted (v11.309); an import-like write and a death's write keep the summary current; delete takes both; the
 // localStorage backend's list parses no slot. In --test (build.js SIDE).
 'use strict';
 const fs=require('fs'),path=require('path'),vm=require('vm');
@@ -13,7 +13,7 @@ function page(ls){const g={console,Math,JSON,Date,Map,Set,Array,Object,String,Nu
   g.window=g;if(ls)g.localStorage=ls;vm.createContext(g);vm.runInContext(SRC+'\n;this.__S={store,kvSync,slotSum,slotPut,slotDel,slotGet,storeSums,saveRefresh,storePut,get saveList(){return saveList;},SUM_P,encNew,encRun,encVal,encEnd,runsOk,runsInto,runsArr,slotJSON};',g,{filename:'save.js'});
   // every whole read counted: the memory backend's get, the localStorage's getItem of a slot
   const S=g.__S;S.storeOpen=null;return {g,S};}
-function rec(id,o){return Object.assign({id,kind:'save',v:3,name:'game 1',made:1000,played:2000,playT:600,clade:'fin',spec:{id:'needle'},pos:[1,2,3],yaw:0,pitch:0,deaths:[],line:[{},{}],over:false,pop:{ents:['x'],n:[[1]]}},o||{});}
+function rec(id,o){return Object.assign({id,kind:'save',v:3,name:'game 1',made:1000,played:2000,playT:600,clade:'needle',spec:{id:'needle'},pos:[1,2,3],yaw:0,pitch:0,deaths:[],line:[{},{}],over:false,pop:{ents:['x'],n:[[1]]}},o||{});}
 
 console.log('the memory backend');
 {const {g,S}=page(null);let reads=0;const get0=S.kvSync;
@@ -21,7 +21,7 @@ console.log('the memory backend');
   const R=()=>vm.runInContext('__reads',g),Z=()=>vm.runInContext('__reads=0',g);
   S.slotPut(rec('s1',{deaths:[{cause:'bled out'}],name:'game 1'}));S.slotPut(rec('s2',{name:'game 2',played:5000,line:[{}],spec:{id:'finback'}}));
   const s1=vm.runInContext('store.mem.get("sum:s1")',g);
-  ok(s1&&s1.kind==='sum'&&s1.slot==='s1'&&s1.name==='game 1'&&s1.clade==='fin'&&s1.specId==='needle'&&s1.gens===2&&s1.playT===600&&s1.over===false&&s1.dead===1&&s1.cause==='bled out'&&s1.pos.join()==='1,2,3','a slot written has its summary: '+JSON.stringify(s1));
+  ok(s1&&s1.kind==='sum'&&s1.slot==='s1'&&s1.name==='game 1'&&s1.clade==='needle'&&s1.specId==='needle'&&s1.gens===2&&s1.playT===600&&s1.over===false&&s1.dead===1&&s1.cause==='bled out'&&s1.pos.join()==='1,2,3','a slot written has its summary: '+JSON.stringify(s1));
   Z();let n=0;S.saveRefresh(()=>{n++;});const L=S.saveList;
   ok(n===1&&L.length===2&&L[0].id==='s2'&&L[1].id==='s1','the list from the summaries, newest played first: '+L.map(r=>r.id+' '+r.name).join(', '));
   ok(R()===0,'and no slot read whole for it ('+R()+' reads)');
@@ -37,6 +37,8 @@ console.log('the memory backend');
   let got=null;S.slotGet('s1',r=>{got=r;});ok(got&&got.pop&&got.over===true,'a slot read whole when asked (slotGet)');
   let none='x';S.slotGet('sum:s1',r=>{none=r;});ok(none===null,'a summary is not a slot to slotGet');
   S.slotDel('s1');S.saveRefresh();ok(!S.saveList.some(r=>r.id==='s1')&&!vm.runInContext('store.mem.has("s1")||store.mem.has("sum:s1")',g),'delete takes the slot and its summary');
+  // v11.309: a slot played as one of the presets the player was to v11.308 (soft, fin, coil) goes as the list is read
+  S.slotPut(rec('sold',{clade:'fin'}));S.saveRefresh();ok(!S.saveList.some(r=>r.id==='sold')&&!vm.runInContext('store.mem.has("sold")||store.mem.has("sum:sold")',g)&&S.saveList.some(r=>r.id==='s2'),'a slot played as an old preset (fin) is deleted as the list is read; the rest stay');
   // a record of another kind stored beside them is never taken for a slot
   S.storePut({id:'profile',kind:'profile'});Z();S.saveRefresh();ok(R()===0&&S.saveList.length===2,'the profile is no slot ('+S.saveList.length+' slots)');
   S.storePut({id:'x1',kind:'other'});Z();S.saveRefresh();const r1=R();Z();S.saveRefresh();

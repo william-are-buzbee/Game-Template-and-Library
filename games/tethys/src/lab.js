@@ -1501,7 +1501,7 @@ function labEnter(spec, asPlayer) {
     try {
       if (document.exitPointerLock) document.exitPointerLock();
     } catch (e) {}
-    const size = (spec || lab.spec || SPECS.soft).size || 2;
+    const size = (spec || lab.spec || SPECS.arrow).size || 2;
     lab.o.copy(
       V3(0, 0, 1)
         .applyQuaternion(player.g.quaternion)
@@ -1518,7 +1518,7 @@ function labEnter(spec, asPlayer) {
     ? 'drag to turn'
     : 'drag a knot or a part, wheel on it to size it, double-click the body for a knot · drag the water to turn · space, s, r, p, l as ever';
   hintEl.style.opacity = lab.player ? 0 : 1; // the creator says nothing it can show (v11.248)
-  labLoad(spec || lab.spec || SPECS.soft);
+  labLoad(spec || lab.spec || SPECS.arrow);
 }
 function labLeave() {
   if (mode !== 'lab') return;

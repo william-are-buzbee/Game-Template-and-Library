@@ -6,7 +6,7 @@ const fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..');
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
-js+='\nglobal.__pl={ROAM,CK,clockTick,setClock(h){clockH=h;TIDE=tideAt(h);clockTick();},CLADES,NCELL,CELL,HALF,FI,STATION,HANG,DEFS,SPAWN,SKY,POP,stationW,gridRise,stationPoint,envW,sample,ecoCap,ecoId,swarmDepth,plumbY,chunkIJ,loadChunkNow,cellOf,groundAt,creatures,player,spawn,removeCreature,placeKind,findPrey,updateCreatures,updatePlayer,finishPlayer,get bodies(){return bodies;},get mode(){return mode;},choose,faceQ,V3,mulberry,setT(v){t=v;},get t(){return t;}};';
+js+='\nglobal.__pl={founderClade,ROAM,CK,clockTick,setClock(h){clockH=h;TIDE=tideAt(h);clockTick();},CLADES,NCELL,CELL,HALF,FI,STATION,HANG,DEFS,SPAWN,SKY,POP,stationW,gridRise,stationPoint,envW,sample,ecoCap,ecoId,swarmDepth,plumbY,chunkIJ,loadChunkNow,cellOf,groundAt,creatures,player,spawn,removeCreature,placeKind,findPrey,updateCreatures,updatePlayer,finishPlayer,get bodies(){return bodies;},get mode(){return mode;},choose,faceQ,V3,mulberry,setT(v){t=v;},get t(){return t;}};';
 const tmp=path.join(require('os').tmpdir(),'tethys_plumb.js');
 fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
 process.env.PICK='0';
@@ -98,10 +98,10 @@ console.log('a gas shell\'s floor');
 // ---- 7. the player's gas shell (v11.223.1: the coilshell held above −450 as every chambered body is) ----
 console.log('the player\'s gas shell');
 {let dx=0,dz=0;for(let r=500;r<20000&&!dx;r+=250)for(let a=0;a<32;a++){const x=Math.cos(a/32*Math.PI*2)*r,z=Math.sin(a/32*Math.PI*2)*r;if(X.groundAt(x,z)<-900){dx=x;dz=z;break;}}
-  for(const id of ['coil','soft']){const ci=X.CLADES.findIndex(C=>C.id===id);X.choose(ci);const P2=X.player;P2.pos.set(dx,-420,dz);P2.vel.set(0,-12,0);let low=0;
+  for(const id of ['rasp','arrow']){const ci=X.founderClade(id);X.choose(ci);const P2=X.player;P2.pos.set(dx,-420,dz);P2.vel.set(0,-12,0);let low=0;
     for(let i=0;i<60*4;i++){P2.vel.y=Math.min(P2.vel.y,-12);frames(1);low=Math.min(low,P2.pos.y);} // driven down every step
-    if(id==='coil')check(X.CLADES[ci].deepY===-450&&low>=-450-1e-6,'the coilshell driven down at 12 m/s for 4 s stops at −450 (lowest '+low.toFixed(1)+')');
-    else check(X.CLADES[ci].deepY===undefined&&low<-460,'the soft-arm, no gas in it, goes on ('+low.toFixed(0)+')');}}
+    if(id==='rasp')check(ci.deepY===-450&&low>=-450-1e-6,'the coilshell driven down at 12 m/s for 4 s stops at −450 (lowest '+low.toFixed(1)+')');
+    else check(ci.deepY===undefined&&low<-460,'the soft-arm, no gas in it, goes on ('+low.toFixed(0)+')');}}
 
 // ---- 8. the quill (v11.227): the plumb's small line, hung among the weed forest's stalks ----
 console.log('the quill');

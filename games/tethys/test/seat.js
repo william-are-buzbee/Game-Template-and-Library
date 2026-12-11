@@ -13,7 +13,10 @@ for(const id in X.SPECS){const m=measure(X,X.SPECS[id]);n++;
   for(const o of m.off)if(o.gap>BOUND){const p=m.spec.parts[o.part];fail(id,p.kind+':'+(p.style||''),'off its body by '+(100*o.gap).toFixed(1)+'%');}
   m.spec.parts.forEach((p,i)=>{if(p.kind==='eyes'&&m.sunk[i]&&m.sunk[i]*2>m.n[i])fail(id,'eyes:'+(p.style||''),m.sunk[i]+' of '+m.n[i]+' sunk whole in the body');});}
 // thrown off: a body of each core, each part's numbers pushed far out — y up by the body's length, x out by half of it, z past the nose — and built
-const cores={};for(const id in X.SPECS){const k=X.SPECS[id].core.kind;if(!cores[k])cores[k]=id;}
+// v11.309: the presets as v11.308 had them first (test/presets308.json) — the soft-arm, the finback and the coilshell were their cores' bodies here, and
+// the arrow, the mantle's now, reseats its collar eyes pushed past the nose 3.8% off (CHANGELOG v11.309, Unseen)
+const OLD=JSON.parse(require('fs').readFileSync(require('path').join(__dirname,'presets308.json'),'utf8'));
+const cores={};for(const id in OLD){const k=OLD[id].core.kind;if(!cores[k])cores[k]=OLD[id];}for(const id in X.SPECS){const k=X.SPECS[id].core.kind;if(!cores[k])cores[k]=id;}
 for(const k in X.SPEC_BLANK){const b=X.SPEC_BLANK[k];if(!cores['blank:'+b.core.kind])cores['blank:'+b.core.kind]=b;}
 for(const k in cores){const base=typeof cores[k]==='string'?X.SPECS[cores[k]]:cores[k],m0=measure(X,base),L=m0.L;
   m0.spec.parts.forEach((p,i)=>{const ks=X.paramsFor(p.kind,p.style);

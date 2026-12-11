@@ -50,7 +50,7 @@ function wasteTick(L,P,m){const w=wasteOf(P);if(Math.abs(w-(P.waste||0))<0.02&&!
 function gauntClade(C,k){const sp=JSON.parse(specToJSON(C.spec)),core=CORES[sp.core.kind];if(k>0&&core&&core.params.R){const R0=sp.core.R!==undefined?sp.core.R:core.params.R.d;sp.core.R=+(R0*(1-k)).toFixed(4);}return Object.assign({},C,{build:()=>compile(sp)});} // the clade as it is, its body compiled thinner; spec stays the adult's (the save, the calculator's full body)
 function lineCur(){const L=curSave&&curSave.line;return L&&L.length?L[L.length-1]:null;}
 function lifeNew(spec,preset,parent,born,grown){return {spec:JSON.parse(specToJSON(spec)),preset:preset,born:r3(born),grown:r3(grown),died:null,cause:'',playT:0,parent:parent,track:[],lay:-1e9,broods:[],moults:0,hardAt:0};} // moults, hardAt (v11.76): the moults done and the clock the body hardens at (0: hard) — a moulting clade's
-function lifeClade(L,k){const sp=specOk(L.spec),pre=sp?presetFor(sp):CLADE_PRESETS.find(p=>p.id===L.preset);if(!sp)return CLADES.find(c=>c.id===L.preset)||CLADES[1];const C=playerClade(sp,pre,k);if(lineSoft(L))C.build=softBuild(sp,k);return C;} // soft (v11.76): the body built pale through the moult
+function lifeClade(L,k){const sp=specOk(L.spec);if(!sp)return CLADES.find(c=>c.id===L.preset)||CLADES[0];const C=playerClade(sp,k);if(lineSoft(L))C.build=softBuild(sp,k);return C;} // soft (v11.76): the body built pale through the moult
 function lineStart(C){curSave.line=[lifeNew(C.spec,C.id,-1,t-growS(C.spec),t)];const L=lineCur();if(moulting(L))L.moults=MOULT_P.juv;} // a new game: the founder, adult from the start — hatched a growth ago, so its age (v11.74) is an adult's; a moulting founder has its juvenile moults behind it (v11.76)
 function lineLoadRec(rec,C){ // the line from a record, or (a record from before v11.69) the animal on it as the founder
   const ok=Array.isArray(rec.line)&&rec.line.length&&rec.line.every(L=>L&&L.spec&&Array.isArray(L.broods)&&Array.isArray(L.track));
@@ -59,13 +59,13 @@ function lineLoadRec(rec,C){ // the line from a record, or (a record from before
   const L=lineCur();if(L&&lifeBreed(L)&&!(L.born<L.grown))L.born=L.grown-growS(L.spec); // a founder from before v11.74: adult at its start, so hatched a growth before it
 }
 // the kind the young of a spec are (a def per spec, as the lab's placed creature has one). v11.75: the founder's row (creatures_defs.js founderDef — the
-// species the line began from; the three presets have rows of their own) re-derived on the child's body: what is not physics — the role and its
+// species the line began from; v11.309: every founder is a species of the world, its clade's FOUNDER_OF row the fallback) re-derived on the child's body: what is not physics — the role and its
 // behaviour, the prey, venom, immunity, whether it is forage — comes down the line unchanged, the physics (speed, accel, turn, reach, the bite) is the
 // child's own build. The seam LINEAGE §8.2's derived DEFS replaces. A forage founder's young are a schoolless forage (graze: they wander and flee —
-// updateBoid wants a school), and the presets' rows are 'player', which the young run as hunters
-function lineKind(spec){const k='line:'+hashStr(specToJSON(spec)).toString(36);if(DEFS[k])return k;const C=playerClade(spec),st=statsOf(spec),fd=founderDef(spec)||DEFS.fin,d={};
+// updateBoid wants a school); a row whose role is 'player' (none since v11.309, the presets' to v11.308) runs as a hunter
+function lineKind(spec){const k='line:'+hashStr(specToJSON(spec)).toString(36);if(DEFS[k])return k;const C=playerClade(spec),st=statsOf(spec),fd=founderDef(spec)||DEFS[FOUNDER_OF.slowbloods],d={};
   for(const key in fd)if(key!=='build'&&key!=='spec'&&key!=='stock'&&key!=='top'&&key!=='speed'&&key!=='turn'&&key!=='accel')d[key]=fd[key];
-  Object.assign(d,{build:()=>compile(spec),spec:spec,line:true,lineId:C.id,size:spec.size,prey:(fd.prey||[]).filter(p=>p!=='player'&&DEFS[p]),reach:st.reach,dmg:C.bite,legs:C.legs,jetter:C.jet});
+  Object.assign(d,{build:()=>compile(spec),spec:spec,line:true,lineId:C.kind,size:spec.size,prey:(fd.prey||[]).filter(p=>p!=='player'&&DEFS[p]),reach:st.reach,dmg:C.bite,legs:C.legs,jetter:C.jet});
   if(d.role==='player')d.role='hunter';else if(d.role==='boid')d.role='graze';if(d.flee)d.flee=true;
   DEFS[k]=defPhysics(d,spec); // v11.71: speed, accel and turn off its own build, as every kind's (creatures_defs.js defPhysics) — a child edited at conception moves as its body says
   return k;}

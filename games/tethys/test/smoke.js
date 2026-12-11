@@ -52,7 +52,7 @@ for(const pick of [0,1,2,3,4,5]){
       key('KeyL');__step(5);if(__zoo.mode()!=='lab')throw new Error('l on the menu did not open the lab');
       let nl=0;for(const id of __zoo.specs()){__zoo.labLoad(id);__step(4);key('Space');__step(30);key('KeyS');__step(10);key('KeyS');nl++;}
       for(const c of ['ringmouths','slowbloods','hingeshells','drifters']){__zoo.labBlank(c);__step(6);}
-      __zoo.labLoad('fin');__step(3);key('KeyP');__step(20);
+      __zoo.labLoad('needle');__step(3);key('KeyP');__step(20);
       key('KeyL');__step(5);console.log('  lab:',nl,'specs built, one placed, mode',__zoo.mode(),'creatures',__dbg().creatures);
       if(__zoo.mode()!=='menu')throw new Error('the lab did not return to the menu');
     }
@@ -95,7 +95,7 @@ for(const pick of [0,1,2,3,4,5]){
       const dead=S0.slots().find(r=>r.deaths>0);if(!dead)throw new Error('the death was not written to the slot');
       if(!dead.over)throw new Error('a death with no young did not end the slot (v11.69, LINEAGE §4.5)');
       if(S0.cont(dead.id)!==false||__zoo.mode()!=='menu')throw new Error('an ended slot was continued');
-      h['mnew:click'].forEach(f=>f({}));h['mfounders:click'].forEach(f=>f({target:{dataset:{id:'fin'}}}));__step(3);if(__zoo.mode()!=='play')throw new Error('new game after the line ended did not start play');}
+      h['mnew:click'].forEach(f=>f({}));h['mfounders:click'].forEach(f=>f({target:{dataset:{id:'needle'}}}));__step(3);if(__zoo.mode()!=='play')throw new Error('new game after the line ended did not start play');}
     const d=__dbg();console.log('  killed and '+(pick===1?'the line ended; a new game':'respawned')+':',JSON.stringify(d));
     if(d.hp<=0||Math.hypot(d.pos[0]-ST[0],d.pos[2]-ST[1])>20)throw new Error('respawn did not put the player back at the stage alive');
     if(pick===1){
@@ -106,7 +106,7 @@ for(const pick of [0,1,2,3,4,5]){
       let t1=Date.now();
       for(let k=0;k<12;k++){__step(700);const d=__dbg();console.log('  frame',(k+1)*700,'wall',(Date.now()-t1)+'ms',JSON.stringify(d));t1=Date.now();if(k===6)key('KeyC',true);}
       const e=__eco();console.log('  ecology:',JSON.stringify(e));if(e.nan)throw new Error('NaN in the ledger');if(!(e.ledger>500))throw new Error('the ledger holds almost nothing');
-      if(!global.__save.cur()){console.log('  caught on the swim (gameplay, not a fault): a new game for the saves');h['mnew:click'].forEach(f=>f({}));h['mfounders:click'].forEach(f=>f({target:{dataset:{id:'fin'}}}));__step(3);if(__zoo.mode()!=='play')throw new Error('new game after the swim did not start play');
+      if(!global.__save.cur()){console.log('  caught on the swim (gameplay, not a fault): a new game for the saves');h['mnew:click'].forEach(f=>f({}));h['mfounders:click'].forEach(f=>f({target:{dataset:{id:'needle'}}}));__step(3);if(__zoo.mode()!=='play')throw new Error('new game after the swim did not start play');
         key('KeyW',false);key('ShiftLeft',false);key('KeyC',false);__step(700);} // still at the peak while its cells stream in and spawn, as the swim gave the first game
       { // the saves (v11.47): the slot new game wrote, esc to the menu (the pointer freed by tab first), continue from the list, the world back as it was, delete
         const S=global.__save,id=S.cur();if(!id)throw new Error('new game made no slot');

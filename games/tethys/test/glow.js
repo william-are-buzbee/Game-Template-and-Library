@@ -18,7 +18,7 @@ require('./stub.js');
 require(tmp);
 const h=global.__h;
 for(let i=0;i<30;i++)__step(1);
-h['mnew:click'][0]();h['mfounders:click'][0]({target:{dataset:{id:'fin'}}}); // the menu's new game, the finback
+h['mnew:click'][0]();h['mfounders:click'][0]({target:{dataset:{id:'needle'}}}); // the menu's new game, the needle (the finback to v11.308)
 for(let i=0;i<30;i++)__step(1);
 const G=global.__gl;let failed=false;
 function ok(c,msg){console.log((c?'  ok   ':'  FAIL ')+msg);if(!c)failed=true;}
