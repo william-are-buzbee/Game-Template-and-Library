@@ -7,7 +7,7 @@ const pick={on:false,shot:null,B:[],hover:-1,cx:0,cy:0,cz:0,ux:0,uz:1,W:2,dist:8
 // gap m between bodies; sway rad each body swings about its profile, at swayF Hz; face rad turned from the profile toward the camera (hface the hovered one's);
 // margin the row's width over the view's; lift, drop the camera's rise and the aim's drop over the distance (the row above the middle, the words under it);
 // the spot: rings m out from the stage, dirs directions for the centre and for the view, cell m the grid the plants are counted on, back m behind the row counted
-const PICK={gap:0.9,sway:0.4,swayF:0.07,face:0.45,hface:1.1,margin:1.3,lift:0.16,drop:0.2,rings:[0,12,24,36,48],dirs:8,cell:2,back:8,lo:-40,hi:-7};
+const PICK={gap:0.9,sway:0.25,swayF:0.07,face:0.3,hface:1.0,margin:1.3,lift:0.16,drop:0.2,rings:[0,15,30,50,75,100,130,160],dirs:12,cell:2,back:8,lo:-40,hi:-7};
 function pickSplit(){const L=founderList();return {main:L.filter(r=>FOUNDER_OF[r.clade]===r.id),seen:L.filter(r=>FOUNDER_OF[r.clade]!==r.id)};}
 function pickLine(r){const d=DEFS[r.id];return r.niche+(d&&d.legs?' · starts on the shore':' · starts in the shallows')+(d?' · '+(2*d.size).toFixed(1)+' m':'');} // a walker starts on the strand (player.js startSpot, C.legs)
 function pickEnter(){
@@ -31,14 +31,16 @@ function pickGrid(){const L=PICK.rings[PICK.rings.length-1]+40,c=PICK.cell,n=Mat
   for(const P of POOLS.values()){const top=P.f&&P.f.top||0;if(top<0.3||!P.n)continue;const M=P.im.instanceMatrix.array;
     for(let k=0;k<P.n;k++){const i=Math.floor((M[k*16+12]+ox-x0)/c),j=Math.floor((M[k*16+14]+oz-z0)/c);if(i<0||j<0||i>=n||j>=n)continue;
       const h=top*len3(M[k*16+4],M[k*16+5],M[k*16+6]);if(h>0.6)G.a[j*n+i]+=Math.min(h,6);}}
+  for(const ch of chunks.values())for(const m of ch.flora){const M=m.instanceMatrix.array; // a cell's own meshes (the buttons, the rafts, a few more): no height to hand, each counted as 2 m
+    for(let k=0;k<m.count;k++){const i=Math.floor((M[k*16+12]+ch.ox-x0)/c),j=Math.floor((M[k*16+14]+ch.oz-z0)/c);if(i>=0&&j>=0&&i<n&&j<n)G.a[j*n+i]+=2;}}
   return G;}
 function pickSpot(){const G=pickGrid(),c=PICK.cell,x0=STAGE.x-G.L,z0=STAGE.z-G.L,D=pick.dist,hw=pick.W/2+1.5;let best=null,bs=1e18;
   const at=(x,z)=>{const i=Math.floor((x-x0)/c),j=Math.floor((z-z0)/c);return i<0||j<0||i>=G.n||j>=G.n?-1:G.a[j*G.n+i];};
   for(const r of PICK.rings)for(let a=0;a<(r?PICK.dirs:1);a++){const ang=a/PICK.dirs*TAU,cx=STAGE.x+Math.cos(ang)*r,cz=STAGE.z+Math.sin(ang)*r,g=sampleH(cx,cz);
     if(g<PICK.lo||g>PICK.hi||!chunks.has(ckey(cellOf(cx),cellOf(cz))))continue;
     for(let q=0;q<PICK.dirs;q++){const b=q/PICK.dirs*TAU+0.3,ux=Math.cos(b),uz=Math.sin(b),vx=uz,vz=-ux,camX=cx+ux*D,camZ=cz+uz*D;
-      if(!chunks.has(ckey(cellOf(camX),cellOf(camZ))))continue;let sc=r*0.3,ok=true;
-      for(let s=-PICK.back;s<=D+1&&ok;s+=c)for(let w=-hw;w<=hw;w+=c){const v=at(cx+ux*s+vx*w,cz+uz*s+vz*w);if(v<0){ok=false;break;}sc+=v*(s<0?0.5:1);}
+      if(!chunks.has(ckey(cellOf(camX),cellOf(camZ))))continue;let sc=r*0.04,ok=true;
+      for(let s=-PICK.back;s<=D+1&&ok;s+=c)for(let w=-hw;w<=hw;w+=c){const v=at(cx+ux*s+vx*w,cz+uz*s+vz*w);if(v<0){ok=false;break;}sc+=v*(s<0?0.5:s>D*0.45?1.6:1);} // behind the row half, near the camera more (it hides more)
       if(!ok)continue;for(let s=1;s<=D;s+=1.5){const h=sampleH(cx+ux*s,cz+uz*s)-g;if(h>0.6)sc+=(h-0.6)*20;} // a rise between the camera and the row
       if(sc<bs){bs=sc;best=[cx,cz,ux,uz];}}}
   if(best){pick.cx=best[0];pick.cz=best[1];pick.ux=best[2];pick.uz=best[3];pick.score=bs;}
