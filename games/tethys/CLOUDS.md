@@ -306,3 +306,9 @@ over the deck there is a whiter bump in the cloud, and nothing that says rain.
 
 **Recommended:** 2 and 3 first (they make the rain itself visible from any height under or beside the deck, and the sea under a shower readable
 from the air), then 1 (what makes a shower read from over the clouds), then 4 with the first flyer, and 5 as its own pass.
+
+**Decided** (the person, 11 Dec 2026): *"For rain, 2 sounds great. 3 also sounds good. 1 sounds physically correct and lightning will be down the
+line."* 2 and 3 are v11.318 (clouds.js `rainAir`: the shaft's chord on every fogged ray and the footprint under it); 1 next; 5 later; 4 with
+the flyers. Seen with v11.318: from 300 m a shower 2.5 km off is a darker wall over the sea with the sea under it darkened, where it was nothing;
+one 5 km off is a band at the horizon, its true size (650 m of shaft under the deck); from over the deck the shaft is under its own cell's
+cloud, which is why 1 is the one that reads from there.
