@@ -4,6 +4,14 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.321 (12 Dec 2026): the clouds — no zoom, the deck downwind, no square, no line inside** (clouds.js `CLD.stretch`, `SHWR.drop`, `cldBaseAt`,
+`cldDensT`; atmosphere.js `K.windS`, `FOG_CLD`, `CLD_LID`, `VOL_LID`, `uLid`). The zoom through storms and the clouds shrinking were one term: the
+field's stretch along the wind followed the streets' weight, which moved with the weather and the camera's rain, and it scaled the field's absolute
+coordinate (tens of km with the drift in it), so every cloud slid along the wind (229 m/s a minute after boot, km/s later) and shrank 15%: the stretch is
+fixed. The sky's drift and base no longer follow the shaft at the camera (the drift the weather's wind eased over a minute; the base lowered in a
+bowl under the cell itself); the deck drifts with the wind, not against it; the lid is a 240 km disc bent with the planet, not a 96 km square; inside
+the deck the lid takes the dome's tone, so no line at the level. Unseen: v11.321 Unseen 1–5.
+
 **v11.319 (12 Dec 2026): the clouds from above — no hole under you, the deck to its own horizon** (horizon.js `hzIn`, `HZ_REACH`, `hzSeaBuild`;
 atmosphere.js `cloudVol`, `VOL_DECK`, `uLid`, `CLD_LID`). From 2000 m a flat circle under the eye was the horizon sea's hole, which the main pass's
 sea fills only to its far plane: the hole now stays inside what the main pass reaches and closes from 1520 m up. From a summit the line along the
@@ -21,11 +29,6 @@ whole shallow flat (a grey sheet pulsing). Now foam is opaque where it is and su
 slope; the water's edge a line; the surf's breaking excess counts on the crests, held to 1 and fading past 1.5–4× breaking (the preview's white squares over the flats from the air,
 fixed in the same version). The surface's draw unchanged (test/fill.js). **Ask**: CHANGELOG v11.316 Unseen 1–3 (white enough, moving as surf; too
 little anywhere; no white blocks through a tide). Open: the shallows' green (the water's colour) — the person's call.
-
-**v11.315 (11 Dec 2026): the map in the world's own colours** (worldmap.js `wmapGround`, `WMAP_GAIN`, `WMAP_SEA`). The map (`n`) is coloured
-by the ground as the world paints it (`terrainColor`: the turf, the flows, the strand, the bog; the wood's canopy over it), brightened ×1.7, and the
-sea by the floor through its first metres, then the water's colour by depth. `m` swaps to the height colours of v11.287. Nothing in play; the
-map's tiles ~35% slower to make. **Ask**: CHANGELOG v11.315 Unseen 1–2 (natural and bright enough; keep `m`).
 
 ## Open
 
