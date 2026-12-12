@@ -20,7 +20,7 @@ js+='\nglobal.__sn={set:(x,y,z)=>{player.pos.set(x,y,z);player.vel.set(0,0,0);ca
   'W:(x,y,z)=>{snowSeed(0,x,y,z);const w=[];let W=0;for(let k=0;k<6;k++){w.push(+snowW(k,0,y).toFixed(3));W+=w[k];}return {W:+W.toFixed(3),w:w};}};';
 // v11.236: the light at the snow's points by the shader's sum over its uniforms, against the ground's from three's lights (below)
 function snowLit(){const f=(dx,dy,dz,D)=>{const u=Math.max(0,1-Math.sqrt(dx*dx+dy*dy+dz*dz)/D);return u*u;},lum=(r,g,b)=>0.2126*r+0.7152*g+0.0722*b;
-  return {pl:on=>{FX.plight=on;},dayl:y=>daylightAt(y),hour:h=>{const now=(clockH+SOLAR_H0)%DAY_H;window.skip(((h-now+DAY_H)%DAY_H)/DAY_H);},
+  return {pl:on=>{FX.plight=on;},clear:on=>{if(on){if(!window.__cA)window.__cA=cloudAt;cloudAt=()=>0;}else if(window.__cA)cloudAt=window.__cA;}, /* v11.321: no cloud between the point and the sun (cloudAt, atmosphere.js K.cloudHere), so the noon light is the clear sky's wherever the clouds fall */dayl:y=>daylightAt(y),hour:h=>{const now=(clockH+SOLAR_H0)%DAY_H;window.skip(((h-now+DAY_H)%DAY_H)/DAY_H);},
     src:(x,y,z)=>{const s={x:x,y:y,z:z,color:0x6fe0c8,intensity:1,distance:12,d:0};lightSources.push(s);return s;},/* v11.269: mid() the drawn flake nearest the camera (past 2 m), deep in the shell; to v11.268 the first in the buffer, which could be one about to be recycled at the shell's edge, by Math.random's draws before it (the noise buffers' own stream, audio.js auRng, moved them, and the light had nothing within 4 m) */mid:()=>{let b=-1,bd=1e9;for(let i=0;i<PN;i++){if(pk[i]===255||ps[i*2+1]<=0)continue;const d=Math.hypot(ppG[i*3]+ORIGIN.x-camera.position.x,ppG[i*3+1]-camera.position.y,ppG[i*3+2]+ORIGIN.z-camera.position.z);if(d>2&&d<bd){bd=d;b=i;}}return b<0?null:{x:ppG[b*3]+ORIGIN.x+1,y:ppG[b*3+1],z:ppG[b*3+2]+ORIGIN.z};},unsrc:s=>{const k=lightSources.indexOf(s);if(k>=0)lightSources.splice(k,1);},
     eval:s=>{let n=0,maxL=0,maxG=0,worst=0,nearL=0;const ox=ORIGIN.x,oz=ORIGIN.z,L=[0,0,0],G=[0,0,0];
       for(let i=0;i<PN;i++){if(pk[i]===255||ps[i*2+1]<=0)continue;n++;const x=ppG[i*3],y=ppG[i*3+1],z=ppG[i*3+2],wx=x+ox,wz=z+oz,dl=daylightAt(y);
@@ -88,7 +88,7 @@ ok(sites[14].W.w[0]>sites[15].W.w[0]*1.5&&sh(sites[14],0)>0.15,'the deep maximum
 // the pool's by r128's falloff; the sun's per-channel loss with depth left out, it only lowers it) against the light the ground facing up takes there
 // from three's own lights (hemi's sky colour, the sun by depth, plight and the pool by the same falloff) × SN_ALB: never over it. To v11.233 the
 // ambient's floor (0.45, 0.75, 0.95) lit the snow at 480 m by day at ~60% of its noon light, where the ground had under 1%.
-{const lt=__lt;
+{const lt=__lt;lt.clear(true); // v11.321: the light under a clear sky — the noon shallows' 0.957 is a clear noon's; a cloud drifting over the point dims the ground and the snow alike (the drift's direction and the field's stretch moved the clouds, and one now stands over the forest)
   const at=(name,x,y,z,hour,pl,src)=>{__sn.set(x,y,z);lt.hour(hour);lt.pl(pl);__step(90);let s=null;if(src){const m=lt.mid()||{x:x+3,y:y,z:z+1};s=lt.src(m.x,m.y,m.z);__step(3);} /* v11.262: a metre off a flake that is drawn (the snow is a shell round the camera, which the body's turn places): beside the body, 3 m off, it fell outside the shell once the soft-arm's turn rate moved */const o=lt.eval(src?s:null);if(s)lt.unsrc(s);o.name=name;
     console.log('  '+name+': '+o.n+' points, the snow\'s light up to '+o.maxL.toFixed(4)+' (luminance; the ground\'s facing up × SN_ALB '+o.maxG.toFixed(4)+'), at most '+o.worst.toFixed(3)+' of the ground\'s'+(src?', within 4 m of the light '+o.nearL.toFixed(3):''));return o;};
   const sh=at('the lit shallows at noon (a stalk forest, 8 m)',PL.weed[0],-8,PL.weed[1],15,true);
@@ -97,7 +97,7 @@ ok(sites[14].W.w[0]>sites[15].W.w[0]*1.5&&sh(sites[14],0)>0.15,'the deep maximum
   const dl=at('the same, the own light on',PL.abyss[0],-480,PL.abyss[1],15,true);
   const ng=at('the shallows at midnight, the own light off',PL.weed[0],-8,PL.weed[1],0,false);
   const ls=at('the dark deep with a light source a metre off a flake (the pool: a bacterial glow\'s)',PL.abyss[0],-480,PL.abyss[1],15,false,true);
-  lt.pl(true);
+  lt.clear(false);lt.pl(true);
   for(const o of [sh,mid,dk,dl,ng,ls])ok(o.n>50&&o.worst<=1+1e-6,o.name+': never brighter than the ground facing up takes ('+o.worst.toFixed(3)+' of it × SN_ALB, '+o.n+' points)');
   ok(dk.maxL<0.015*sh.maxL,'black water with nothing lit leaves the snow dark: its light at 480 m by day '+(100*dk.maxL/sh.maxL).toFixed(2)+'% of the noon shallows\' (the daylight there '+(100*lt.dayl(-480)).toFixed(2)+'%; to v11.233 ~60%)');
   ok(Math.abs(mid.maxL/sh.maxL-mid.maxG/sh.maxG)<0.25*mid.maxG/sh.maxG,'at 120 m it falls with the world\'s light: '+(100*mid.maxL/sh.maxL).toFixed(0)+'% of the shallows\' against the ground\'s '+(100*mid.maxG/sh.maxG).toFixed(0)+'%');
