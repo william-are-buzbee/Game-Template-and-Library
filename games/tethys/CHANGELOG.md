@@ -16003,3 +16003,39 @@ white of the person's second shot (just under the base, #304) did not come back 
 1. From 2000 m and higher, looking down: no circle, and the sea under the gaps in the clouds?
 2. From the summit (or any height over the deck), day and night: does the deck meet the sky with no line?
 3. Through the base: anything like the straight-edged white again?
+
+## v11.320 — the shallows from the air: no deep sea's green under a hand of water (12 Dec 2026)
+
+The person on main (12 Dec 2026), after v11.316's foam: "the green coloring is still breaching through. The foam/shore looks good but the green
+parts are still coming through"; then, with stills from 20 m and 500 m: from above the patches look like damp sand, from lower or farther they are
+green, and from 500 m dark blobs sit on the sand islands' edges — "the green part is still there it's just hidden or obfuscated" by the angle.
+
+**Why.** Not the surface, not the foam, not the horizon's sea: with the surface hidden, the floor itself was dark green right up to the sand. From
+the air the fog chunk fogs a point under the water over the ray's whole length `d` (v11.42.1: nothing under water seen further from above than
+from below), and it read the veil's colour over that same length from the crossing — so the colour was the water's `d` metres on along the ray,
+hundreds of metres under a floor 20 cm down: the deep sea's dark green (`wopen` at that depth). The surface covers most of it with its body,
+but the sand just under the water at the edges — where the surface's coarse far vertices and its troughs dip under the sand while the fog's own
+level says water, at a high tide on the flooded rims and hollows — showed it bare: light from close above (short `d`), dark green from farther or
+lower. At a grazing angle `SCAT` then hid the sand under any depth at all, even a few centimetres.
+
+**Built** (scene.js, the fog chunk from the air): `fogWater` takes the veil's colour over its own reach `Lv` — from the air the water the ray is
+in, the crossing to the fragment (`dO`); under water as before. The fade is over the water's own path (`ls`, the refracted ray through the
+point's depth) for a floor within `SCAT_D` (3 m) of the surface, easing to the old whole ray by 3 m, and `SCAT`'s scramble takes hold over the
+same 3 m (a slope moves the image under it by about the depth times the tilt: a hand of water cannot hide its sand). Deeper water from above
+is as it was.
+
+**Seen** (headless, software WebGL, before and after from the same frames): from 500 m over the stage's coast at noon, and over the two
+islands at (5500, −1000) at the high tide nearest noon — the flooded rims and the band inside the surf were the deep sea's colour, now sand
+under shallow water, fading to the sea's colour by 3 m; with the surface hidden the floor goes from sand to the water's colour over the first
+metres instead of dark green at the edge. From 25 m across the islands, and the bench's shore from 1.5 m: the same, the mid-distance water a
+shade lighter. Out on a sandy bank 10–20 m down the water is a little greener than before — the veil now reads the water's own colour there
+(the shallows' tint by depth, world.js) rather than the deep's from far below. The person's own islands (the pale reef sand) were not found from
+here.
+
+**Cost** (test/fill.js beside main, shore and coast): one smoothstep and a mix in the fog chunk, no texture read; the frame ×0.95 at the shore,
+×1.09 at the coast (the untouched creatures ×1.20 there: the bench's noise).
+
+**Unseen, ask in this order.**
+1. The islands of the 12 Dec stills, from 500 m and from 20 m: no dark green blobs or strips at the sand's edge — sand under thin water instead?
+2. Out over the banks: is the water's green there now too strong (a look question: the shallows' tint by depth, world.js)?
+3. From just above the water near a shore: nothing seen too far or too clearly under the surface.
