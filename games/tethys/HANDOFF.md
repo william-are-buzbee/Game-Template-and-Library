@@ -4,6 +4,13 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.316 (11 Dec 2026): the shore's foam — white, lines that travel in** (atmosphere.js `FOAM_COV`, `FOAM_SUN`, `shoreFoam`, `SHORE`; scene.js
+`waveBrk`, `BRK_CREST`). The foam was translucent and lit by the sky alone (the teal showed through: cyan), and the bores' phase was one over a
+whole shallow flat (a grey sheet pulsing). Now foam is opaque where it is and sunlit; a bore is a front at a falling depth, 1.2 m wide whatever the
+slope; the water's edge a line; the surf's breaking excess counts on the crests, held to 1 and fading past 1.5–4× breaking (the preview's white squares over the flats from the air,
+fixed in the same version). The surface's draw unchanged (test/fill.js). **Ask**: CHANGELOG v11.316 Unseen 1–3 (white enough, moving as surf; too
+little anywhere; no white blocks through a tide). Open: the shallows' green (the water's colour) — the person's call.
+
 **v11.315 (11 Dec 2026): the map in the world's own colours** (worldmap.js `wmapGround`, `WMAP_GAIN`, `WMAP_SEA`). The map (`n`) is coloured
 by the ground as the world paints it (`terrainColor`: the turf, the flows, the strand, the bog; the wood's canopy over it), brightened ×1.7, and the
 sea by the floor through its first metres, then the water's colour by depth. `m` swaps to the height colours of v11.287. Nothing in play; the
@@ -27,16 +34,6 @@ and are not). Flying over the place: the plants' triangles 11.8M → 9.1M a fram
 ~185 KB sent a frame. Still places: the same pixels and counts. **Ask**: CHANGELOG v11.310 Unseen 1–2 (an F9 report flying there; the trees'
 middle distance). **Next** (the person's order, 11 Dec 2026, "no rush"): the founder picker as live 3D animals; the shore foam; the map's natural
 colours; clouds from above; the rain's design; the far trees for flight as a series (Not done 1 is its first step).
-
-**v11.309 (10 Dec 2026): the player as a species of the world, and the scuttle playable from the strand** (PLANET "No player species";
-creatures_defs.js `FOUNDER_OF`; player.js `bodyKind`, `startSpot(C)`; save.js `OLD_CLADES`). The person: *"let the player begin as a land animal …
-right now I flop around on land"*, and *"let those old saves go"*. The soft-arm, finback and coilshell (SPECS, DEFS, ROSTER, `CLADE_PRESETS`) are
-struck; new game offers the arrow, the needle and the scuttle (and what has been seen) at the sizes they are; the scuttle starts on dry strand
-5.5–14 m up and walks (2.3 m/s). Grip and the crusher's prey read the kind of body (`C.kind`). Old preset saves are deleted on the list's read.
-Found on the way: `derive` drew on the world's seeded stream (each measured body shifted the world's random future); it has its own now.
-Tests that were pinned on the presets' bodies keep them as a fixture, `test/presets308.json`. **Ask**: CHANGELOG v11.309 Unseen 1–4 (play the
-scuttle; the list's order; its size; the arrow's eyes in the creator). **Next**: the performance pass with far trees and rocks (needs F9 reports),
-then the forest walker once WALKERS Open is answered.
 
 ## Open
 
