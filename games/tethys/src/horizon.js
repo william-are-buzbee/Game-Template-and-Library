@@ -122,9 +122,16 @@ function* hzGen(cx0,cz0){const H=hzSetup(),order=H.tops.slice().sort((a,b)=>(Mat
 // than HZ_DIP under the tide past HZ_SEA0·FAR: the faded waves' mean and what the grid still draws of the 150 m swell's trough, shoaled) beyond the
 // far plane, so it reaches the tide past FAR·h/(h+HZ_DIP) for an eye h over it — where the disc now starts.
 const HZ_IN=5,HZ_DIP=0.9; // the rings inside HZ_SEA0·FAR; m, the most the drawn sea sits under the tide past HZ_SEA0·FAR (0.73 by test/horizon.js: WAVE_MEAN shoaled to the cap, 0.48, and what is left there of the 150 m swell's trough)
-function hzIn(h){return Math.min(FAR*HZ_SEA0,FAR*Math.max(h,0)/(Math.max(h,0)+HZ_DIP));} // m: the disc's inner radius for an eye h over the tide
-function hzSeaBuild(){const K=18,NS=96,r0=FAR*HZ_SEA0,p=[],c=[],ix=[];for(let k=-HZ_IN;k<=K;k++){const r=r0*Math.pow(HZ_FAR/r0,k/K);for(let s=0;s<NS;s++){const a=s/NS*TAU;p.push(Math.cos(a)*r,0,Math.sin(a)*r);c.push(1,1,1);}}
-  for(let k=0;k<K+HZ_IN;k++)for(let s=0;s<NS;s++){const a=k*NS+s,b=k*NS+(s+1)%NS,cc=a+NS,d=b+NS;ix.push(a,cc,b,b,cc,d);}
+// v11.319 (the person, 12 Dec 2026, from 2000 m on #304's preview: "I look down and see this empty circle below me"): the disc's hole is the main pass's
+// sea to fill, and that sea is drawn only to the far plane, so from an eye high over the tide it drew none of it and the hole showed the pass's clear colour
+// under the clouds, as wide as HZ_SEA0·FAR. A point within HZ_REACH·FAR of the eye is in front of the far plane whatever the view (its depth is at most its
+// distance), so the hole is held inside that sphere's crossing of the tide, √((HZ_REACH·FAR)² − h²), and closes from an eye HZ_REACH·FAR up; the
+// ring at HZ_EPS m is the centre that closes it (the shader's max(r, uHzIn)/max(r, 1) pushes it out with the rest while there is a hole; at 1 m, so the
+// division leaves it where it is when there is none: a metre from 1500 m up is a hundredth of a pixel).
+const HZ_REACH=0.95,HZ_EPS=1;
+function hzIn(h){const e=Math.max(h,0),f=HZ_REACH*FAR;return Math.min(FAR*HZ_SEA0,FAR*e/(e+HZ_DIP),Math.sqrt(Math.max(f*f-e*e,0)));} // m: the disc's inner radius for an eye h over the tide
+function hzSeaBuild(){const K=18,NS=96,r0=FAR*HZ_SEA0,p=[],c=[],ix=[];for(let k=-HZ_IN-1;k<=K;k++){const r=k<-HZ_IN?HZ_EPS:r0*Math.pow(HZ_FAR/r0,k/K);for(let s=0;s<NS;s++){const a=s/NS*TAU;p.push(Math.cos(a)*r,0,Math.sin(a)*r);c.push(1,1,1);}}
+  for(let k=0;k<K+HZ_IN+1;k++)for(let s=0;s<NS;s++){const a=k*NS+s,b=k*NS+(s+1)%NS,cc=a+NS,d=b+NS;ix.push(a,cc,b,b,cc,d);}
   const sgm=new THREE.BufferGeometry();sgm.setAttribute('position',new THREE.Float32BufferAttribute(p,3));sgm.setAttribute('color',new THREE.Float32BufferAttribute(c,3));sgm.setIndex(ix);hzSea=new THREE.Mesh(sgm,HZ_SEA_MAT);hzSea.frustumCulled=false;hzScene.add(hzSea);}
 function hzStep(){if(!HZ)return;const t0=performance.now();try{while(performance.now()-t0<HZ_MS){if(!hzG){const q=HZ.queue.shift();if(!q)return;q.queued=false;if(HZ.built.has(q))continue;hzG=hzMember(q);}if(hzG.next().done)hzG=null;}}catch(e){hzG=null;console.warn('the horizon tier could not build: '+e.message);}} // the queue's members one at a time, HZ_MS a frame (v11.113)
 // the frame's render (main.js): above the water the horizon pass first, then the world over it with the depth cleared; below, the world alone
