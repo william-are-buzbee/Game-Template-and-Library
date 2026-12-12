@@ -4,6 +4,12 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.320 (12 Dec 2026): the shallows from the air — no deep sea's green under a hand of water** (scene.js `fogWater`'s `Lv`, `SCAT_D`). The
+person's dark green at the sand's edges (12 Dec) was the floor fogged from the air with the veil's colour read hundreds of metres on along the ray —
+the deep sea's — wherever the surface left a submerged edge bare (its coarse far vertices, its troughs, the flooded rims at high tide). The colour is
+now the water's between the surface and the floor, and a floor within 3 m keeps its sand. **Ask**: CHANGELOG v11.320 Unseen 1–3 (no green at the
+edges; the banks' green not too strong).
+
 **v11.319 (12 Dec 2026): the clouds from above — no hole under you, the deck to its own horizon** (horizon.js `hzIn`, `HZ_REACH`, `hzSeaBuild`;
 atmosphere.js `cloudVol`, `VOL_DECK`, `uLid`, `CLD_LID`). From 2000 m a flat circle under the eye was the horizon sea's hole, which the main pass's
 sea fills only to its far plane: the hole now stays inside what the main pass reaches and closes from 1520 m up. From a summit the line along the
@@ -20,12 +26,7 @@ square to it). Unseen: v11.319 Unseen 1–3 (no circle from high up; no line fro
 whole shallow flat (a grey sheet pulsing). Now foam is opaque where it is and sunlit; a bore is a front at a falling depth, 1.2 m wide whatever the
 slope; the water's edge a line; the surf's breaking excess counts on the crests, held to 1 and fading past 1.5–4× breaking (the preview's white squares over the flats from the air,
 fixed in the same version). The surface's draw unchanged (test/fill.js). **Ask**: CHANGELOG v11.316 Unseen 1–3 (white enough, moving as surf; too
-little anywhere; no white blocks through a tide). Open: the shallows' green (the water's colour) — the person's call.
-
-**v11.315 (11 Dec 2026): the map in the world's own colours** (worldmap.js `wmapGround`, `WMAP_GAIN`, `WMAP_SEA`). The map (`n`) is coloured
-by the ground as the world paints it (`terrainColor`: the turf, the flows, the strand, the bog; the wood's canopy over it), brightened ×1.7, and the
-sea by the floor through its first metres, then the water's colour by depth. `m` swaps to the height colours of v11.287. Nothing in play; the
-map's tiles ~35% slower to make. **Ask**: CHANGELOG v11.315 Unseen 1–2 (natural and bright enough; keep `m`).
+little anywhere; no white blocks through a tide). The shallows' green: v11.320.
 
 ## Open
 
