@@ -12,6 +12,12 @@ fixed. The sky's drift and base no longer follow the shaft at the camera (the dr
 bowl under the cell itself); the deck drifts with the wind, not against it; the lid is a 240 km disc bent with the planet, not a 96 km square; inside
 the deck the lid takes the dome's tone, so no line at the level. Unseen: v11.321 Unseen 1–5.
 
+**v11.320 (12 Dec 2026): the shallows from the air — no deep sea's green under a hand of water** (scene.js `fogWater`'s `Lv`, `SCAT_D`). The
+person's dark green at the sand's edges (12 Dec) was the floor fogged from the air with the veil's colour read hundreds of metres on along the ray —
+the deep sea's — wherever the surface left a submerged edge bare (its coarse far vertices, its troughs, the flooded rims at high tide). The colour is
+now the water's between the surface and the floor, and a floor within 3 m keeps its sand. **Ask**: CHANGELOG v11.320 Unseen 1–3 (no green at the
+edges; the banks' green not too strong).
+
 **v11.319 (12 Dec 2026): the clouds from above — no hole under you, the deck to its own horizon** (horizon.js `hzIn`, `HZ_REACH`, `hzSeaBuild`;
 atmosphere.js `cloudVol`, `VOL_DECK`, `uLid`, `CLD_LID`). From 2000 m a flat circle under the eye was the horizon sea's hole, which the main pass's
 sea fills only to its far plane: the hole now stays inside what the main pass reaches and closes from 1520 m up. From a summit the line along the
@@ -23,12 +29,7 @@ square to it). Unseen: v11.319 Unseen 1–3 (no circle from high up; no line fro
 
 **v11.317 (11 Dec 2026): the clouds — sharp without the dither, the deck to the horizon, the march across the whole deck** (atmosphere.js `cloudVol`, `CLDP`, `CLDT`, `VOL_DECK`, `CLD_LID`). v11.314's 4×4 box blurred the clouds 10–16 screen pixels on the work tower (its buffer at half). Now the dither turns each frame and a resolve pass keeps a reprojected, clamped history: sharp at the target's size. Near the deck the march's steps ran out short of its far side (the clouds shrank as you neared it) and rays near level were faded and fell past the lid's edge (a band at the horizon): over the deck's base the steps span the deck, the fade is by distance, the reach and the lid 48 km. **Ask**: CHANGELOG v11.317 Unseen 1–3 (the work tower sharp; falling through, no shrink or pop; turning, no smear).
 
-**v11.316 (11 Dec 2026): the shore's foam — white, lines that travel in** (atmosphere.js `FOAM_COV`, `FOAM_SUN`, `shoreFoam`, `SHORE`; scene.js
-`waveBrk`, `BRK_CREST`). The foam was translucent and lit by the sky alone (the teal showed through: cyan), and the bores' phase was one over a
-whole shallow flat (a grey sheet pulsing). Now foam is opaque where it is and sunlit; a bore is a front at a falling depth, 1.2 m wide whatever the
-slope; the water's edge a line; the surf's breaking excess counts on the crests, held to 1 and fading past 1.5–4× breaking (the preview's white squares over the flats from the air,
-fixed in the same version). The surface's draw unchanged (test/fill.js). **Ask**: CHANGELOG v11.316 Unseen 1–3 (white enough, moving as surf; too
-little anywhere; no white blocks through a tide). Open: the shallows' green (the water's colour) — the person's call.
+little anywhere; no white blocks through a tide). The shallows' green: v11.320.
 
 ## Open
 
