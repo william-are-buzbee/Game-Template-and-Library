@@ -6,29 +6,21 @@ Add the new version's paragraph at the top; take out what is no longer true; kee
 
 **v11.318 (11 Dec 2026): the rain on every ray, and its footprint** (clouds.js `rainAir`, `rainShaft`, `RAIN_FOOT`; scene.js `fogAir`; CLOUDS.md §10, options 2 and 3). A shower's curtain was the dome's alone, on rising rays. Now every fogged fragment's air segment takes the ray's chord through each shaft, cut at the fragment and the deck's base, toward the curtain's shade, and a fragment under a shaft is darkened (the ground wet, the sea roughened). From 300 m a shower 2.5 km off reads as a darker wall over a darker sea. **Ask**: CHANGELOG v11.318 Unseen 1. **Next**: option 1, the tower (what reads from over the deck); lightning later.
 
+**v11.317 (11 Dec 2026): the clouds — sharp without the dither, the deck to the horizon, the march across the whole deck** (atmosphere.js `cloudVol`, `CLDP`, `CLDT`, `VOL_DECK`, `CLD_LID`). v11.314's 4×4 box blurred the clouds 10–16 screen pixels on the work tower (its buffer at half). Now the dither turns each frame and a resolve pass keeps a reprojected, clamped history: sharp at the target's size. Near the deck the march's steps ran out short of its far side (the clouds shrank as you neared it) and rays near level were faded and fell past the lid's edge (a band at the horizon): over the deck's base the steps span the deck, the fade is by distance, the reach and the lid 48 km. **Ask**: CHANGELOG v11.317 Unseen 1–3 (the work tower sharp; falling through, no shrink or pop; turning, no smear).
+
+**v11.316 (11 Dec 2026): the shore's foam — white, lines that travel in** (atmosphere.js `FOAM_COV`, `FOAM_SUN`, `shoreFoam`, `SHORE`; scene.js
+`waveBrk`, `BRK_CREST`). The foam was translucent and lit by the sky alone (the teal showed through: cyan), and the bores' phase was one over a
+whole shallow flat (a grey sheet pulsing). Now foam is opaque where it is and sunlit; a bore is a front at a falling depth, 1.2 m wide whatever the
+slope; the water's edge a line; the surf's breaking excess counts on the crests, held to 1 and fading past 1.5–4× breaking (the preview's white squares over the flats from the air,
+fixed in the same version). The surface's draw unchanged (test/fill.js). **Ask**: CHANGELOG v11.316 Unseen 1–3 (white enough, moving as surf; too
+little anywhere; no white blocks through a tide). Open: the shallows' green (the water's colour) — the person's call.
+
 **v11.315 (11 Dec 2026): the map in the world's own colours** (worldmap.js `wmapGround`, `WMAP_GAIN`, `WMAP_SEA`). The map (`n`) is coloured
 by the ground as the world paints it (`terrainColor`: the turf, the flows, the strand, the bog; the wood's canopy over it), brightened ×1.7, and the
 sea by the floor through its first metres, then the water's colour by depth. `m` swaps to the height colours of v11.287. Nothing in play; the
 map's tiles ~35% slower to make. **Ask**: CHANGELOG v11.315 Unseen 1–2 (natural and bright enough; keep `m`).
 
 **v11.314 (11 Dec 2026): clouds from above, and the rain's design** (atmosphere.js `cloudVol`, `CLD_LID`, `cloudLid`; horizon.js `renderFrame`; CLOUDS.md §10). Over the deck the clouds were missing: the march returned nothing for a falling ray. Now it marches falling rays from the deck's top (or the eye) to its base into the same low-resolution target, and a lid at the deck's top (its base with the eye inside), in the near pass and the horizon's, lays it over the world with the depth test. Over the deck in SwiftShader the cloud target is 3.7 → 252 ms of a 577 → 802 ms frame; under it nothing changes. The march's dither, upscaled, read as hatching from above: a 4×4 box pass at the target's size and a magic-square dither cancel it (the target 170 → 174 ms). CLOUDS.md §10 is the rain's design: what shows a shower today and from where, and five options. **Ask**: CHANGELOG v11.314 Unseen 1–2 (the clouds from above and inside on the preview; which rain options, in what order — recommended the curtain on every ray and the footprint, then the tower). **Next**: the rain the person picks; the far trees for flight.
-
-**v11.311 (11 Dec 2026): the founder picker — the three founders alive on screen, to click** (pick.js, new; menu.js `menuFounders`,
-`menuPage`; shell.html `#pkrow`, `#pkseen`; test/player.js). New game shows the arrow, the needle and the scuttle as the bestiary's live bodies in
-a row on the floor near the stage, each with its name, niche, where it starts and its length; hover turns one toward you, a click starts as it; the
-species seen up close are a row of names under them. The spot is chosen where the fewest plants stand between the camera and the row (`pickSpot`:
-rings round the stage, twelve views each, the pooled plants counted on a 2 m grid), 49 ms a look while the cells stream. Nothing runs in play.
-**Ask**: CHANGELOG v11.311 Unseen 1–3 (do the three read at a glance; an ugly spot, where; the seen row as names or small bodies). **Next**: the
-shore foam, the map's colours, clouds from above, the rain's design (the person's order, 11 Dec 2026).
-
-**v11.310 (11 Dec 2026): the performance pass, 1 — packing the tall pools in motion** (chunks.js `POOL_BUSY`, `poolBusy`, `poolPackBytes`,
-`poolPack`'s runs; test/pool.js). Report #297's worst place, a cloud forest 758 m up (tp(−15576, 1967)), read 14.6M triangles a frame where 7.6M
-are on screen once the pools are packed: the instances a turn hides stay in the draw until a pool stands still 0.4 s, and in flight none does.
-Now a pool in motion is packed when its hidden instances' vertices pass 300k and the pack is under 1 MB (the trees' pools; the herbs' are 2.5–2.9 MB
-and are not). Flying over the place: the plants' triangles 11.8M → 9.1M a frame, the trees within 10% of what is in sight, for 0.07 ms of CPU and
-~185 KB sent a frame. Still places: the same pixels and counts. **Ask**: CHANGELOG v11.310 Unseen 1–2 (an F9 report flying there; the trees'
-middle distance). **Next** (the person's order, 11 Dec 2026, "no rush"): the founder picker as live 3D animals; the shore foam; the map's natural
-colours; clouds from above; the rain's design; the far trees for flight as a series (Not done 1 is its first step).
 
 ## Open
 

@@ -15852,6 +15852,85 @@ world 1.6 s against 1.5, in headless Chromium.
 1. The map on the preview: natural enough, and bright enough? The land's gain and the sea's are one number each (`WMAP_GAIN`, `WMAP_SEA.gain`).
 2. Keep `m` (the heights) or drop it?
 
+## v11.316 — the shore's foam: white, and lines that travel in, not a sheet over the shallows (11 Dec 2026)
+
+The person (11 Dec 2026): *"Fix the strange coloration of waves crashing into the shore- there tends to be a sortof cyan-blue that ought to be the
+white foamy characteristic. Also, foam is created just for being close to the surface. Might be believable but it looks a bit odd. Otherwise this
+effect is really positive."* Seen at the bench's shore place (the flats 6.5 km from the stage, a floor 1.5 m down facing its bar), before: one
+grey translucent sheet over the whole shallow flat, pulsing once a swell period, and on the teal further out, cyan streaks of the same.
+
+- **White** (atmosphere.js `FOAM_COV`, `FOAM_SUN`). The foam's amount was its alpha and its share of the colour as it came, so foam under half let
+  the water's teal through it, and its light was the sky's alone (`uWin`). Now its amount goes through a smoothstep (`FOAM_COV` 0.15–0.55: none
+  under the first, whole over the second) and it is lit by the sky and the sun over it (`uGlint` × 0.6 × the sun's height): white in the sun,
+  grey under cloud, no teal through it.
+- **Lines, not a sheet** (`shoreFoam`'s bores). A bore's phase was the travel time on a plane slope (√depth / the local slope): on a bumpy flat
+  neither changes much, so the whole flat took one phase and foamed at once. A bore is now a front at a depth that falls from the zone's outer
+  edge to the shore over a swell period, a line `SHORE.lw` 1.2 m wide whatever the slope (its width in depth is the slope × that: on a dead flat,
+  none), sharp on the shore side with its foam trailing seaward, staggered along the shore by the noise as before.
+- **The water's edge** was foam to 0.18 m + half the wave's height deep: on a flat, the whole flat. Now 0.12 m + 0.15 of the wave's height,
+  narrowing with the floor's slope under 0.1: a line at the waterline that runs up and back with the swell; a flat awash is glassy water.
+- **The surf's breaking excess** (scene.js `waveBrk`, `BRK_CREST`) was a function of the depth alone: where the floor shoals a wave past
+  breaking, foam lay still on the water. It now counts on each wave's crest (sin of its phase over 0.35–0.95), so it comes in with the waves;
+  where the mesh no longer draws a wave the crest goes too and the excess is the steady band it was, which the far sea's `seaBrk` draws on.
+- **The sheets from the air** (the person, 11 Dec 2026, of this version's preview: *"I waited a bit longer and then noticed something worse, which was
+  the entire shore turning white around me. So I flew up to 400 feet over my position ... It was making white blocks in squares."*). Found with
+  the tide held (−1 m, +0.2 m) 120 m over the shore place, each object hidden in turn and then `waveBrk` alone: the breaking excess, not the
+  shore's foam. Three faults. Where the mesh no longer draws a wave this version left the excess whole, so seen from the air every flat under a
+  metre or two of water was white, its edges the floor map's ~36 m cells. Over a flat 0.5 m deep a wave is 2–3 times past breaking, and that
+  excess × the crest saturated over most of each wave's cycle, the waves together all of it. And the wave's excess has no end: the waves arrive
+  whole over any flat or lagoon, for want of shelter. Now the excess is held to 1 before the crest counts it; past 1.5–4 times breaking
+  (`BRK_CREST.over`) it fades, the surf over and spent; and where the crest is not drawn it counts at the crests' mean cover (`BRK_CREST.mean`
+  0.25), the far sea's `seaBrk` the same. The bores' slope gate (`SHORE.slope`, v11.169's, for the contour lines over a flat) was dropped by this
+  version's rewrite and is back, and the edge's width can no longer reach 0 on a dead flat (`SHORE.flat[0]` 0.02: `smoothstep(0, 0, x)` is
+  undefined in GLSL, and a GPU may answer 1 for a whole flat). Seen after, at −1 m and +0.2 m: the flats clear, a line at each waterline, a few
+  crest lines in the shallows.
+
+**What it cost.** test/fill.js beside main (SwiftShader, 1600×900, the least of 3 frames), the surface's draw: the shore place 266 ms against
+265 (×1.00), the coast 352 against 345 (×1.02, within the run's spread: unchanged draws moved −3% to +19%). `waveBrk` adds a sine per wave per
+vertex of the surface (~37k vertices on the high tier); `shoreFoam` traded a square root and a division for an exponential. The sheets' fix (a min and a smoothstep a wave): the surface 258 → 252 ms at the shore, 335 → 343 at the coast (×0.98, ×1.02, the run's spread).
+
+**Seen.** Headless Chromium at the shore place, from the eye at the surface, from 6 m and from 60 m straight down, before and after; and with
+each of the shore's two foams alone: the bores now white lines on the bar's slope, the edge a line round the shore, the flat between clear.
+
+**Unseen, ask in this order.**
+1. The shore in play on the preview: white enough, and does the foam move as surf should (lines coming in, the edge running up and back)?
+2. Too little foam now anywhere you liked it? Each piece is one number: `FOAM_COV`, `SHORE.lw`, `SHORE.edge`/`run`, `BRK_CREST.s`.
+3. Wait through a tide and fly up 120 m: no white blocks? (The green of the shallows is the water's colour, not foam: a separate question.)
+
+## v11.317 — the clouds: sharp without the dither, the deck to the horizon, and the march across the whole deck (11 Dec 2026)
+
+The person (11 Dec 2026), of v11.314 on the preview: *"On the work tower, clouds are incredibly blurry ... it occurred right after the [dither]
+pass"*; *"Clouds shrink as you approach the cloudline, then begin to re-emerge once you're below"*; *"The clouds also pop back in sometimes when
+you're falling (I tp to 5000 feet or 10000 feet and then fall down and watch as I pass through)."*
+
+- **The blur** (atmosphere.js `CLDP`, `CLDT`). v11.314 averaged each pixel of the cloud target over its 4×4 block to cancel the march's 4×4
+  dither. The target is a fraction of the drawing buffer (`Q.cloudRes`), and the buffer drops to half on a weak GPU (main.js `resStep`): on the
+  work tower the box was 10–16 screen pixels wide. A 2×2 box over a Bayer order (every 2×2 window holds its four coarse offsets) left the fine
+  half as a grid you could see; interleaved gradient noise left diagonal streaks. Now the dither turns every frame (`uFrJ`, the golden ratio's
+  steps) and a resolve pass at the target's size keeps a history: each pixel's ray is found in the last frame's view by its direction (the
+  projection and the turn, not the move: the clouds are hundreds of metres off), the history clamped to the pixel's 3×3 in this frame (a cloud
+  or an eye that moved leaves no trail), blended in at 1 − `CLDT.a` (0.12). In ~10 frames each pixel has taken every offset: the clouds at the
+  target's own sharpness, no pattern. A resize, the first frame, or a frame without the pass starts it over. Seen, 3.5 km over the deck: the 4×4
+  box soft, the first frame noisy, 24 frames on clean and sharp; turning 0.6° a frame (34°/s at 60 fps), no smear, a thin noisy strip on the edge
+  turned into for a few frames.
+- **The shrinking** (`cloudVol`). The march's step is the greater of 30 m and 1.8% of the distance, at most `Q.march` steps (28 on the low tier,
+  80 on the high): near the deck the step stayed 30 m and the steps ran out after 0.8 or 2.4 km of the ray, short of the deck's far side, so
+  the nearer the deck the thinner the cloud drawn. With the eye at or over the deck's base (`dk`, from 200 m under it) the step is now at least
+  the ray's path through the deck ÷ `Q.march`: every ray crosses all of it. Under the deck nothing changes.
+- **The band at the horizon.** Rays within ~3° of level were faded out (`hf`), which near the deck is where all of it is; and the lid, 32 km
+  across, ended short of where those rays meet the deck, so a hard line ran across the view with sea and no cloud past it. With `dk` the fade is
+  by the distance the cloud starts at (from half the reach), the reach is 48 km (`VOL_DECK.far`), the lid as wide, and a level ray inside the
+  deck marches rather than returning nothing. Under the deck the sky is as it was.
+- **The pop** falling through: one cause found, the steps running out as above (the deck thinning, then whole again under it); no other seen in
+  a descent of 2400 m → 500 m shot every 100–400 m. If it is still there, a recording of where would find the rest.
+
+**What it cost.** test/fill.js beside main (SwiftShader, 1600×900, the least of 3 frames). 3.5 km over the deck looking down: the cloud target's two draws 171 → 243 ms (×1.42), the frame 738 → 822 (×1.11): the march now crosses the whole deck to 48 km where it stopped short, and the resolve's ten reads a pixel stand where the box's one did. Under the deck (the coast): the target 169 → 178 (×1.05), the frame ×0.96 (the run's spread; a first run there moved draws this does not touch by ×1.2–1.4). The march's steps are no more than before (`Q.march`); the reach adds none. On a real GPU over the deck it is the cost to watch: an F9 report there on the 4060 and on the work tower says what it is.
+
+**Unseen, ask in this order.**
+1. The work tower: sharp now, at the resolution it drops to?
+2. Fall from `tp(2006, 1654, 3000)` through the deck: does the cloud hold as you near it, and any pop left?
+3. Turning fast over the deck: any smear or shimmer?
+
 ## v11.318 — the rain on every ray, and its footprint (11 Dec 2026)
 
 The person (11 Dec 2026), of CLOUDS.md §10's options: *"For rain, 2 sounds great. 3 also sounds good. 1 sounds physically correct and lightning
