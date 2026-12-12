@@ -15930,3 +15930,47 @@ you're falling (I tp to 5000 feet or 10000 feet and then fall down and watch as 
 1. The work tower: sharp now, at the resolution it drops to?
 2. Fall from `tp(2006, 1654, 3000)` through the deck: does the cloud hold as you near it, and any pop left?
 3. Turning fast over the deck: any smear or shimmer?
+
+## v11.319 — the clouds from above: no hole under you, and the deck to its own horizon (12 Dec 2026)
+
+The person (12 Dec 2026), on #304's preview: *"Im at 2000 meters … I look down and see this empty circle below me"*; and from the giant's summit at
+night, *"there is a strange line on the horizon also cutting through. I wonder if it's related."* It was: both are the clouds from above (v11.314).
+
+- **The circle** (horizon.js `hzIn`, `HZ_REACH`, `HZ_EPS`, `hzSeaBuild`). The horizon pass's sea has a hole under the eye (HZ_SEA0·FAR, 1200 m on high)
+  for the main pass's sea to fill, and the main pass draws only to its far plane (FAR, 1600 m): from an eye higher than that it drew no sea, and the
+  hole showed the pass's clear colour, flat, under the clouds (the squares in it were the horizon's land). The hole is now held inside the sphere the
+  main pass always reaches (HZ_REACH·FAR: a point's depth is at most its distance), √((0.95·FAR)² − h²) for an eye h over the tide, and closes from
+  1520 m up (950 on low) to a ring at 1 m, the centre the disc now has. From under ~900 m it is as it was (test/horizon.js pins both).
+- **The line** (atmosphere.js `cloudVol`, `VOL_DECK.R`, `graze`). From over the deck the march met a flat deck and faded it from 24 km to its 48 km reach,
+  so from a summit a band of the sky's horizon showed between the deck's far edge (1.4° down from 2.7 km) and the horizon. A falling ray now meets the
+  deck curved with the planet (its samples raised by t²·|d.xz|²/2R, the entry and exits the quadratic's stable roots), so the deck runs to its own
+  horizon (122 km from 1.2 km over its top, 1.1° down) and fades only where the ray grazes it. Three things then kept a line where it met the sky,
+  each measured row by row at the summit at night and taken out:
+  - the haze took a far cloud only 0.85 of the way to the horizon's colour at any distance, so 15% of the far tops' moonlight stayed: past VOL_FAR
+    (which only a ray from the deck or over it reaches) it now goes the whole way by the reach;
+  - and to `uHor`, where the dome shows the gradient's `uHor × (0.92 + 0.10·cs²)` under the marine haze: from the deck or over it, now what the dome shows
+    on that ray; from under the deck, as it was;
+  - the lid (CLD_LID) laid its cloud without the eye's gain at night (`eyeC`), which the dome and the world under it have: from over the deck at night
+    every cloud the lid laid was darker than the same cloud on the dome. Now with it; by day the eye is 1, so nothing changes (the tone curve stays off
+    the lid: on, the tops it clips to white went cream).
+- **Each ray's cloud once** (`uLid`). With the fade gone the lid's square would end in a seam where the dome's cloud goes on past it: the dome now leaves
+  a ray that meets the lid's square to the lid, and the dome's marine haze, which is under the deck, goes under the cloud from the deck or over it.
+
+**What it cost.** test/fill.js beside main (#304 merged), the GPU's proxy at 1600×900. Under the deck nothing: the picture the same pixel for pixel
+at the coast and the shore, the cloud target 161 → 161 and 150 → 125, the frame 2565 → 2422 and 1740 → 1825 (the swings are the terrain's and the
+creatures', untouched: noise; the haze's new target is computed only from the deck or over it). Over it, where the frames differ by design: from the
+giant's summit the cloud target 245 → 284 (×1.16: the band to the horizon is marched now, where it returned at the reach) and the far sea 189 → 210
+(×1.11: the hole is drawn), the frame 1222 → 1326 (×1.09); from 2400 m over the stage's coast the target 340 → 354 (×1.04), the frame 948 → 970
+(×1.02). The CPU's side unchanged (its wall-clock line moved ×0.5–×1.3 between runs either way).
+
+**Seen.** Beside main (#304 merged), at 1280×720: from 2000 m looking down at the stage's coast at noon, main's flat disc with the land's squares in it,
+now the sea and the coast through the gaps (and from 1200 m, inside the deck, none either); from the giant's summit (2726 m, (−18830, −18010)) at night,
+row by row across the horizon: main's two rows of a pinker line under the sky, then the deck; now the sky's own colour down to the deck's horizon and
+the deck brightening from it as its moonlit tops come out of the haze, no line; from 2400 m at noon the deck the same but for its last degrees, which now
+run softly to the horizon; a fall through the base at 2.5 m a frame from 690 m to 620 m, the cloud thinning over ~25 m with no edge. The straight-edged
+white of the person's second shot (just under the base, #304) did not come back in that fall: if it does, the shot's place and height.
+
+**Unseen, ask in this order.**
+1. From 2000 m and higher, looking down: no circle, and the sea under the gaps in the clouds?
+2. From the summit (or any height over the deck), day and night: does the deck meet the sky with no line?
+3. Through the base: anything like the straight-edged white again?
