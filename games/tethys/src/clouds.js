@@ -57,8 +57,9 @@ for(const k in THREE.ShaderLib){const u=THREE.ShaderLib[k]&&THREE.ShaderLib[k].u
 //   nearest within `far` m. Valleys are not in it: a valley has no centre or floor to put a lens on (analysis_fog §8).
 const CFOG={k:0.03,q:1.5,top:0.6,deck:0.03,deckR:500,lift:0.2,shade:0.35,pool:{k:0.03,fill:0.6,rim:0.9,calm:[0.5,0.15],cover:[0.45,0.15],from:-6.0,peak:-0.5,to:1.5,far:30000}};
 const CAP_GLSL='float erfA(float x){float x2=x*x,ax=0.147*x2;return sign(x)*sqrt(max(1.0-exp(-x2*(1.2732395+ax)/(1.0+ax)),0.0));}\n'+ // Winitzki's erf
-  'float capFog(vec3 o,vec3 rd,float L,float fl){float dy=rd.y+fl/max(L,1.0),b0=uCap.y,b1=uCap.z,ta,tb;if(abs(dy)<1e-6){if(o.y<b0||o.y>b1)return 0.0;ta=0.0;tb=L;}else{float s0=(b0-o.y)/dy,s1=(b1-o.y)/dy;ta=max(min(s0,s1),0.0);tb=min(max(s0,s1),L);}if(tb<=ta)return 0.0;'+
-  'float t=uCap.w*min(tb-ta,'+CFOG.deckR.toFixed(1)+'),tc=0.0;vec2 wa=vec2('+WA0.toFixed(5)+','+WA1.toFixed(5)+'),wq=vec2('+WP0.toFixed(5)+','+WP1.toFixed(5)+');float ad=dot(rd.xz,wa),cd=dot(rd.xz,wq);\n'+
+  'vec2 capBand(vec3 o,float dy,float b0,float b1,float L){if(abs(dy)<1e-6)return (o.y<b0||o.y>b1)?vec2(0.0):vec2(0.0,L);float s0=(b0-o.y)/dy,s1=(b1-o.y)/dy;return vec2(max(min(s0,s1),0.0),min(max(s0,s1),L));}\n'+ // the ray's interval in a level band
+  'float capFog(vec3 o,vec3 rd,float L,float fl){float dy=rd.y+fl/max(L,1.0);vec2 dI=capBand(o,dy,uCap.y,uCapC.w,L),cI=capBand(o,dy,uCap.y,uCap.z,L);float t=uCap.w*clamp(dI.y-dI.x,0.0,'+CFOG.deckR.toFixed(1)+'),tc=0.0;if(cI.y<=cI.x)return t;float ta=cI.x,tb=cI.y;'+ // v11.325: the deck's own band, its base to its top over the camera (uCapC.w): to v11.324 it shared the caps' lower 60%, and from the deck's upper part the near land took no cloud at all
+  'vec2 wa=vec2('+WA0.toFixed(5)+','+WA1.toFixed(5)+'),wq=vec2('+WP0.toFixed(5)+','+WP1.toFixed(5)+');float ad=dot(rd.xz,wa),cd=dot(rd.xz,wq);\n'+
   CLD_CAPS.map(C=>{const ia=(C.ia*CFOG.q).toExponential(4),ic=(C.ic*CFOG.q).toExponential(4);return '  {vec2 dd=o.xz-vec2('+C.x.toFixed(1)+','+C.z.toFixed(1)+');float a0=dot(dd,wa),c0=dot(dd,wq);float A=ad*ad*'+ia+'+cd*cd*'+ic+',B=2.0*(a0*ad*'+ia+'+c0*cd*'+ic+'),C=a0*a0*'+ia+'+c0*c0*'+ic+';'+
     'if(A<1e-12)tc+=exp(-C)*(tb-ta);else{float sa=sqrt(A),m=B/(2.0*A);tc+=0.8862269/sa*exp(min(B*m*0.5-C,0.0))*(erfA(sa*(tb+m))-erfA(sa*(ta+m)));}}';}).join('\n')+
   '\n  return t+uCap.x*tc;}\n'+
@@ -78,7 +79,7 @@ function updateCloudFog(dt,hs,rising){const K=SKY,P=CFOG.pool,b=FOG_CLDB[3];
   // thick cloud, which is what the dome shows from in one) lifted `lift` toward the light's white, × the volume's own darkening under rain; no forward glow — a
   // brighter colour than the dome's in-cloud grey stood the far trees out as white shapes inside the cap (seen)
   {const z=K.zen,h=K.hor,r=z[0]*0.55+h[0]*0.45,g=z[1]*0.55+h[1]*0.45,bl=z[2]*0.55+h[2]*0.45,lm=0.25*r+0.62*g+0.13*bl,s=CL_LIT.sat,k=lerp(CL_LIT.shN,CL_LIT.shD,smooth(0,0.5,K.dayK)),rk=1-CFOG.shade*K.rainA;
-    FOG_CAPC[0]=lerp((lm+(r-lm)*s)*k,0.96*K.tint[0]*K.skyL,CFOG.lift)*rk;FOG_CAPC[1]=lerp((lm+(g-lm)*s)*k,0.96*K.tint[1]*K.skyL,CFOG.lift)*rk;FOG_CAPC[2]=lerp((lm+(bl-lm)*s)*k,0.96*K.tint[2]*K.skyL,CFOG.lift)*rk;FOG_CAPC[3]=0;}
+    FOG_CAPC[0]=lerp((lm+(r-lm)*s)*k,0.96*K.tint[0]*K.skyL,CFOG.lift)*rk;FOG_CAPC[1]=lerp((lm+(g-lm)*s)*k,0.96*K.tint[1]*K.skyL,CFOG.lift)*rk;FOG_CAPC[2]=lerp((lm+(bl-lm)*s)*k,0.96*K.tint[2]*K.skyL,CFOG.lift)*rk;{const c=camera.position;FOG_CAPC[3]=cldBaseAt(c.x,c.z)+CLOUD_T*(WX.deep||1)*(1+2*cellKAt(c.x,c.z));}} // v11.325: w the deck's top over the camera (its own band, below; to v11.324 a forward glow, always 0)
   // the pools: calm, clear, the night's second half to the hour after sunrise; the two nearest
   const win=rising?smooth(P.from,P.peak,hs)*smooth(P.to,P.peak,hs):0,on=P.k*win*smooth(P.calm[0],P.calm[1],K.windK)*smooth(P.cover[0],P.cover[1],K.cover)*(1-K.rainA);K.pool=on;
   let i0=-1,i1=-1,d0=P.far,d1=P.far;const cx=camera.position.x,cz=camera.position.z;
