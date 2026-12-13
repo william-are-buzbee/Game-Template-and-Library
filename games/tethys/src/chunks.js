@@ -127,7 +127,7 @@ function terrainColor(x,z,h,f,sl,tc,n,wo){ // wo (v11.180): the wood's shell for
     if(cq>0){r=lerp(r,FLOOR_COL.crust[0]*k,cq);g=lerp(g,FLOOR_COL.crust[1]*k,cq);bl=lerp(bl,FLOOR_COL.crust[2]*k,cq);}
     tc[n*3]=r;tc[n*3+1]=g;tc[n*3+2]=bl;
 }
-// The far terrain's twin of a cell (v11.322; the person, 12 Dec 2026, from 500 m: "you can see a line there that is essentially the rendering of higher
+// The far terrain's twin of a cell (v11.323; the person, 12 Dec 2026, from 500 m: "you can see a line there that is essentially the rendering of higher
 // res or fidelity ground"). far.js's region mesh is every FS-th vertex of this grid, coloured with the slope over its own step (FSTEP), so small steep
 // faces the cell reads as rock (fixF) are sand there, and its relief is the coarse triangles'. From high up the loaded block was a square of mottled,
 // greyer ground with an edge. Here, for every vertex of the cell, what the far mesh is at that point — its height, colour and normal, interpolated over
@@ -166,7 +166,7 @@ function* buildTerrain(ch){
   for(let jj=0;jj<GR;jj++){for(let ii=0;ii<GR;ii++){const n=jj*GR+ii,h=hg[n];
     const c1=h-(hAt1(ii-1,jj)+hAt1(ii+1,jj)+hAt1(ii,jj-1)+hAt1(ii,jj+1))*0.25,c2=h-(hAt2(ii-2,jj)+hAt2(ii+2,jj)+hAt2(ii,jj-2)+hAt2(ii,jj+2))*0.25,cav=c1*0.7+c2*0.15;
     const ao=cav<0?1-Math.min(0.3,-cav*0.14):1+Math.min(0.12,cav*0.06);tc[n*3]*=ao;tc[n*3+1]*=ao;tc[n*3+2]*=ao;}if(jj%8===7)yield;}
-  const fm=farTwin(ch);yield; // v11.322: the far terrain's own height, colour and normal under each vertex, for the hand-over at the loaded block's edge (scene.js FAR_TWIN)
+  const fm=farTwin(ch);yield; // v11.323: the far terrain's own height, colour and normal under each vertex, for the hand-over at the loaded block's edge (scene.js FAR_TWIN)
   tg.setAttribute('color',new THREE.BufferAttribute(tc,3));tg.setAttribute('aFar',new THREE.BufferAttribute(fm.f,4));tg.setAttribute('aFarN',new THREE.BufferAttribute(fm.n,3));if(tw)tg.setAttribute('aWood',new THREE.BufferAttribute(tw,4));if(!Q.phong)tg.computeVertexNormals();tg.computeBoundingSphere();
   const m=shadowCaster(new THREE.Mesh(tg,TERRAIN_MAT),TERRAIN_MAT);ch.group.add(m);ch.meshes.push(m);ch.terrain=m; // a caster into the world's map when FX.ground (v11.30)
 }

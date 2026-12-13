@@ -6,7 +6,7 @@ const fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..');
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
-js+='\nglobal.__sky={sampleH,weatherAt,CLD_TH,cldThOf,cldTh0,cldN,cldDensity,cloudAt,CLD_S,CLD,CLD_CAPS,FZ0,DAY_H,SOLAR_H0,YEAR_D,seasonAt,SKY,CLOUD_H,camera,player,WX,ISLANDS,HALF,step:__step,SHWR,CELLS,updateCells,WIND_A,updateSky,eyeK,eyeStep,NIGHT_EYE,STARL,setClock:h=>{clockH=h;},updateHaze,MIST_P,MIST_W,HAZE,AIR,CLOCK_RATE,snapHaze:()=>{hazeSnap=true;},updateCloudFog,FOG_CAP,FOG_CAPC,FOG_POOL,POOLS_C,CFOG};';
+js+='\nglobal.__sky={sampleH,weatherAt,CLD_TH,cldThOf,cldTh0,cldN,cldDensity,cloudAt,CLD_S,CLD,CLD_CAPS,FZ0,DAY_H,SOLAR_H0,YEAR_D,seasonAt,SKY,CLOUD_H,camera,player,WX,ISLANDS,HALF,step:__step,SHWR,CELLS,updateCells,WIND_A,updateSky,eyeK,eyeStep,NIGHT_EYE,STARL,setClock:h=>{clockH=h;},updateHaze,MIST_P,MIST_W,HAZE,AIR,CLOCK_RATE,snapHaze:()=>{hazeSnap=true;},updateCloudFog,FOG_CAP,FOG_CLD,FOG_CLDB,cellMax,cldBaseAt,skyU,pushSky,FOG_CAPC,FOG_POOL,POOLS_C,CFOG};';
 const tmp=path.join(require('os').tmpdir(),'tethys_sky_bundle.js');
 fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
 process.env.PICK='1';
@@ -57,10 +57,24 @@ console.log('the showers');
   ok(c.s>0.5,'grown to '+T(c.s));
   S.CLD_S.th=S.cldThOf(0.15);S.CLD_S.street=0;S.CLD_S.cap=0;ok(S.cldDensity(c.x,c.z,c.ax,c.az)>0.9,'the field is cloud over its centre under a clear sky (density '+T(S.cldDensity(c.x,c.z,c.ax,c.az))+')');
   ok(S.cldDensity(c.x+4*c.R,c.z,c.ax+4*c.R,c.az)<0.5,'and not four radii off');
-  c.ax=px+K.windOff[0];c.az=pz+K.windOff[1];S.updateCells(0.02);ok(K.rain>0.9*c.s,'over the player it rains ('+T(K.rain)+' of its strength '+T(c.s)+')');
-  c.ax=px+K.windOff[0]+c.R*3.5;S.updateCells(0.02);ok(K.rain<0.01&&K.cellNear<0.2,'three and a half radii off, no rain and the cover barely lifted');
+  c.ax=px-K.windOff[0];c.az=pz-K.windOff[1];S.updateCells(0.02);ok(K.rain>0.9*c.s,'over the player it rains ('+T(K.rain)+' of its strength '+T(c.s)+')');
+  c.ax=px-K.windOff[0]+c.R*3.5;S.updateCells(0.02);ok(K.rain<0.01&&K.cellNear<0.2,'three and a half radii off, no rain and the cover barely lifted');
+  // v11.321: the base falls under the cell's centre, not across the sky (it was the whole sky's, with the camera in the rain)
+  c.ax=px-K.windOff[0];c.az=pz-K.windOff[1];c.s=1;c.t=S.SHWR.grow+10;S.updateCells(0.02);S.FOG_CLDB[3]=S.CLOUD_H*(1-S.SHWR.drop*S.cellMax());
+  {const b0=S.cldBaseAt(c.x,c.z),b1=S.cldBaseAt(c.x+3*c.R,c.z);ok(Math.abs(b0-S.CLOUD_H*(1-S.SHWR.drop))<S.CLOUD_H*S.SHWR.drop*0.05,'the base under the cell\'s centre is down '+Math.round(S.CLOUD_H-b0)+' m');
+   ok(Math.abs(b1-S.CLOUD_H)<5,'three radii off it is the deck\'s own ('+Math.round(b1)+' m)');}
   c.t=S.SHWR.life+1;S.updateCells(0.02);ok(S.CELLS.length===0,'gone at its life\'s end');
   S.setClock(3.5);for(let i=0;i<3;i++)S.updateCells(0.02);ok(S.CELLS.length===0,'the same episode births no second cell');}
+// ---------- the drift (v11.321) ----------
+// the deck drifts with the wind (it drifted against it: its field's offset was the wind's integral, not its negative), and the streets' weight changes the
+// rows only: the field's along-wind coordinate is its absolute one, so a stretch that moved slid every cloud along the wind (the person: "Everything just ZOOMED")
+console.log('the drift');
+{const K=S.SKY;S.setClock(10);const w0=[K.windOff[0],K.windOff[1]];for(let i=0;i<20;i++)S.updateSky(0.05);const dx=K.windOff[0]-w0[0],dz=K.windOff[1]-w0[1];
+  S.pushSky();const fo=-(dx*Math.cos(S.WIND_A)+dz*Math.sin(S.WIND_A)),U=S.skyU.uWind.value;
+  ok(dx*Math.cos(S.WIND_A)+dz*Math.sin(S.WIND_A)>0&&Math.abs(U.x+K.windOff[0])<1e-6&&Math.abs(S.FOG_CLD[0]+K.windOff[0])<1e-6,'the field\'s offset runs against the wind ('+T(fo)+' m in a second), so a cloud runs with it');
+  S.CLD_S.th=S.cldThOf(0.45);let worst=0;for(let i=0;i<300;i++){const x=(rng()-0.5)*4e5,z=(rng()-0.5)*4e5;S.CLD_S.street=0;const n0=S.cldN(x,z,x,z,S.FZ0);S.CLD_S.street=1;const n1=S.cldN(x,z,x,z,S.FZ0);worst=Math.max(worst,Math.abs(n1-n0));}
+  ok(worst<=S.CLD.rowA+1e-9,'the streets\' weight moves the field by the rows alone, 200 km out ('+T(worst)+' ≤ '+S.CLD.rowA+')');
+  let hw=-1;for(let h=0;h<200&&hw<0;h+=0.25){S.weatherAt(h,S.WX);if(S.WX.wind>0.95)hw=h;}S.setClock(hw);K.windS=0;S.updateSky(1);ok(hw>=0&&K.windS<0.05,'the sky\'s wind follows the weather\'s over about a minute, not at once ('+T(K.windS)+' after 1 s)');}
 // ---------- the eye (v11.159; an animal's since v11.162) ----------
 // the gain the frame is multiplied by at night (world.js NIGHT_EYE, atmosphere.js eyeK, eyeStep): 1 in the day's full light, rising through dusk to a moonless
 // night's ~3.1, never over the cap, never NaN; over a month of the real sky (updateSky) — the bright day untouched, the moonlit and the moonless nights
