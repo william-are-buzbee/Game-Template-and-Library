@@ -37,7 +37,7 @@ tilt, a 30 h day, a 185-day year, a spin 0.8× Earth's. Earth's cloud physics, s
   level (~650 m over a warm sea) and tops under the inversion; showers from the odd one grown to congestus. Built in v11.17; this pass makes it
   read (§3).
 - **Cloud streets.** A trade wind over a warm sea rolls the boundary layer into counter-rotating tubes along the wind, and the cumulus form in
-  rows along it, a few kilometres apart. Built: the field stretched along `WIND_A` while the trades blow, rows `CLD.rowL` 4200 m apart; a calm
+  rows along it, a few kilometres apart. Built: the field stretched along `WIND_A` (by a fixed 1.25 since v11.321), rows `CLD.rowL` 4200 m apart; a calm
   dissolves them (a street needs a wind).
 - **The day is long, so its cycle is strong.** Over a tropical ocean cloud and showers peak in the last hours of the night and at dawn — the
   cloud tops cool by radiation all night and the layer destabilises; the sea's own surface hardly warms by day — and thin by mid afternoon.
@@ -64,8 +64,8 @@ tilt, a 30 h day, a 185-day year, a spin 0.8× Earth's. Earth's cloud physics, s
 One field, `cldN(w, f, fz)`, written twice — GLSL for the dome, the sea's topside and the land in air; JavaScript for the beam at the player
 and the lumps — from a hash exact in float32 (Ashima's permute: integer products under 2^24), so the GPU and the CPU agree to the pixel. The
 field: value noise in three dimensions, the first octave plain (a cloud's outline is a blob), three finer octaves billowed (1−|2n−1|: the
-cauliflower inside it), gains 0.5/0.225/0.10/0.045, in the wind's frame (`WA`/`WP`), stretched along the wind by `CLD.street` 0.5 × the
-trades, rows `CLD.rowA` 0.07 across it, the tops leaning downwind `CLD.lean` 0.16 per unit height, the vertical scale `CLD.zk` 0.55 (a top is
+cauliflower inside it), gains 0.5/0.225/0.10/0.045, in the wind's frame (`WA`/`WP`), stretched along the wind by `CLD.stretch` 1.25 (v11.321:
+fixed — it followed the trades, and a stretch that moves slides the whole field along the wind), rows `CLD.rowA` 0.07 across it, the tops leaning downwind `CLD.lean` 0.16 per unit height, the vertical scale `CLD.zk` 0.55 (a top is
 related to its base, not a copy), plus the caps. The threshold is the field's own quantile of the cover, calibrated at load (`CLD_TH`: 21
 quantiles of 6000 samples), so cover 0.4 is four tenths of the sky (`test/sky.js`: 0.149 / 0.469 / 0.749 for 0.15 / 0.45 / 0.75). The
 march is as before (`Q.cloud` slices, the threshold rising `CLD.rise` 0.30·fz²), but each slice is its own shape; the thickness darkening is

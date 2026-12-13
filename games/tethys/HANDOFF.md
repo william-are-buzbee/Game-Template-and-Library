@@ -4,10 +4,18 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
-**v11.321 (12 Dec 2026): the deep floor from the air as before — no ring round you at 500 m** (scene.js `fogWater`, `SCAT_D`). v11.320 read the
+**v11.322 (12 Dec 2026): the deep floor from the air as before — no ring round you at 500 m** (scene.js `fogWater`, `SCAT_D`). v11.320 read the
 veil's colour over the column at every depth, so a deep floor seen through the surface was a shade greener than the sea where no floor is drawn: the
-person's ring and wedges from 500 m. The column's colour now only over the first 3 m. **Ask**: CHANGELOG v11.321 Unseen 1–2. **Next**: the land's seam
+person's ring and wedges from 500 m. The column's colour now only over the first 3 m. **Ask**: CHANGELOG v11.322 Unseen 1–2. **Next**: the land's seam
 from high up (the cells' square against the far regions: mottled, greyer, a hard edge).
+
+**v11.321 (12 Dec 2026): the clouds — no zoom, the deck downwind, no square, no line inside** (clouds.js `CLD.stretch`, `SHWR.drop`, `cldBaseAt`,
+`cldDensT`; atmosphere.js `K.windS`, `FOG_CLD`, `CLD_LID`, `VOL_LID`, `uLid`). The zoom through storms and the clouds shrinking were one term: the
+field's stretch along the wind followed the streets' weight, which moved with the weather and the camera's rain, and it scaled the field's absolute
+coordinate (tens of km with the drift in it), so every cloud slid along the wind (229 m/s a minute after boot, km/s later) and shrank 15%: the stretch is
+fixed. The sky's drift and base no longer follow the shaft at the camera (the drift the weather's wind eased over a minute; the base lowered in a
+bowl under the cell itself); the deck drifts with the wind, not against it; the lid is a 240 km disc bent with the planet, not a 96 km square; inside
+the deck the lid takes the dome's tone, so no line at the level. Unseen: v11.321 Unseen 1–5.
 
 **v11.320 (12 Dec 2026): the shallows from the air — no deep sea's green under a hand of water** (scene.js `fogWater`'s `Lv`, `SCAT_D`). The
 person's dark green at the sand's edges (12 Dec) was the floor fogged from the air with the veil's colour read hundreds of metres on along the ray —
@@ -23,8 +31,6 @@ its own horizon, fades fully into the dome's colour there, the lid has the eye's
 square to it). Unseen: v11.319 Unseen 1–3 (no circle from high up; no line from the summit, day and night; anything at the base again).
 
 **v11.318 (11 Dec 2026): the rain on every ray, and its footprint** (clouds.js `rainAir`, `rainShaft`, `RAIN_FOOT`; scene.js `fogAir`; CLOUDS.md §10, options 2 and 3). A shower's curtain was the dome's alone, on rising rays. Now every fogged fragment's air segment takes the ray's chord through each shaft, cut at the fragment and the deck's base, toward the curtain's shade, and a fragment under a shaft is darkened (the ground wet, the sea roughened). From 300 m a shower 2.5 km off reads as a darker wall over a darker sea. **Ask**: CHANGELOG v11.318 Unseen 1. **Next**: option 1, the tower (what reads from over the deck); lightning later.
-
-**v11.317 (11 Dec 2026): the clouds — sharp without the dither, the deck to the horizon, the march across the whole deck** (atmosphere.js `cloudVol`, `CLDP`, `CLDT`, `VOL_DECK`, `CLD_LID`). v11.314's 4×4 box blurred the clouds 10–16 screen pixels on the work tower (its buffer at half). Now the dither turns each frame and a resolve pass keeps a reprojected, clamped history: sharp at the target's size. Near the deck the march's steps ran out short of its far side (the clouds shrank as you neared it) and rays near level were faded and fell past the lid's edge (a band at the horizon): over the deck's base the steps span the deck, the fade is by distance, the reach and the lid 48 km. **Ask**: CHANGELOG v11.317 Unseen 1–3 (the work tower sharp; falling through, no shrink or pop; turning, no smear).
 
 ## Open
 

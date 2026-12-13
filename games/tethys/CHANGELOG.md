@@ -16040,7 +16040,72 @@ here.
 2. Out over the banks: is the water's green there now too strong (a look question: the shallows' tint by depth, world.js)?
 3. From just above the water near a shore: nothing seen too far or too clearly under the surface.
 
-## v11.321 — the deep floor from the air as before: no ring round you at 500 m (12 Dec 2026)
+## v11.321 — the clouds: no zoom, the deck downwind, no square, no line inside (12 Dec 2026)
+
+The person (12 Dec 2026), on main with v11.319: *"once I broke below, there was an insane speedup. The clouds started moving at like 5x speed or something.
+Everything just ZOOMED across the screen. Then I realized that has happened quite a bit. It usually interacts with storms too … when I dipped below the
+cloud, I couldn't even see it above me it had moved so fast. By the time I broke through, it was somehow also gone in a flash"*; *"I still see these
+horizon lines punching through the clouds. And the pic with the arrow in it shows a sortof square or something that is also punching through the
+clouds. I could sorta swivel my head and I could tell that it was a square that was flickering beyond where it should"*; and *"Once I passed through and
+was at 1000 meters or whatever it is, I looked up and saw all the clouds around me shrinking in size."*
+
+- **The zoom and the shrinking** (clouds.js `CLD.stretch`, `cldN`, `CLD_FIELD`, `CLD_VOL_GLSL`). The field was stretched along the wind by
+  1 + 0.5 × the streets' weight (`CLD_S.street`, the weather's wind less 0.7 of the rain at the camera), and the coordinate it stretched is the field's
+  absolute one, the wind's drift in it: tens of kilometres, more every minute played. Any change of the weight rescaled that, so every cloud slid
+  along the wind by its distance from the field's origin times the change — measured with the sky's state traced as a shower's shaft reached the
+  camera a minute after boot (the field's coordinate there 3.7 km): 229, 148, 93, 58 m/s over the first seconds, 18× the wind, and the same at km/s an
+  hour on — and every cloud's length along the wind fell 15% (1.36 → 1.15 of its across): the zoom, the storms, the cloud gone in a flash, the
+  shrinking. The stretch is now fixed at 1.25 (the old range's middle); the streets' weight moves only the rows' density term, which slides nothing
+  (test/sky.js: 200 km out, the field moves by the rows' 0.07 at most).
+- **The sky's wind and base, not the camera's** (atmosphere.js `K.windS`, `WIND_EASE`; clouds.js `SHWR.drop`, `cellKAt`, `cellMax`, `cldBaseAt`,
+  `cldDensT`). Two more of the whole sky's numbers were the shaft's at the camera: the drift ×1.8 and the base 35% lower (650 → 423 m) within a few
+  seconds of a shaft reaching you — the clouds overhead ~2.8× faster across the sky, the whole deck dropping. The drift is now the weather's wind eased
+  over a minute (WIND_EASE 60 s; the trades' 7 m/s at full, a calm's 1 m/s), the streets' weight the same; the base falls under the cell itself, by
+  SHWR.drop × the cells' field (a bowl 228 m deep at the centre of a full cell, a third of that a radius out, nothing at three) — the march's slab
+  starts at the lowest base and each sample is cut at its own. The giant's cap thins in the weather's rain, not the camera's.
+- **The deck drifted upwind** (atmosphere.js `FOG_CLD`, `uWind`, `uUpper`; clouds.js the cells, `updateCloudFog`, `cloudAt`). The field's offset was
+  the wind's integral itself, so a cloud moved against WIND_A while the waves and the caustics' gusts went with it, and a cell (whose motion was written
+  for the right sign) went the other way from the deck in a calm. The offset is now the integral's negative: the deck goes with the wind, a cell at
+  15.4 m/s with it, the cirrus on the upper wind the same way it was meant (test/sky.js).
+- **The square** (atmosphere.js `CLD_LID`, `VOL_LID`, the dome's `lw`). The lid that lays the march over the world from over the deck was a flat
+  square 96 km across centred under the eye; a ray past its edge was the dome's, whose cloud under the horizon the far sea covers — so from high the
+  deck ended at a square that turned with the head, the sea through the gap. It is now a disc 240 km in radius (inside the horizon pass's 250 km far
+  plane; test/horizon.js), rings spaced by the square of their index, bent with the planet in its vertex shader as the march's falling ray is: it sinks
+  behind its own horizon with the deck before its rim (from 3 km over the deck, the deck's horizon is 196 km out). The dome leaves a ray to it where
+  the ray meets it on the curve.
+- **The line inside the deck** (the lid's fragment, `uLid.w`, `LID_TONE`). With the eye in the deck the lid lies at the base: under the level the cloud
+  was the lid's, untoned, clipped to white; over it the dome's, through the tone curve, its true warm white — a hard line at the level across the cloud,
+  in main as well. The lid now takes the tone curve with the eye inside the deck (eased in over the top 100 m); from over the deck it stays off, the
+  tops white as they were.
+
+**What it cost.** test/fill.js beside main (#306 merged), the GPU's proxy at 1600×900. Under the deck nothing: the frame at the seven bench places
+×0.90–×1.07 (forest 2388 → 2353, atoll 2810 → 3006, open 663 → 669, coast 2560 → 2543, wood 1953 → 1757, shore 1812 → 1633, canopy 1330 → 1209), the
+cloud target ×0.87–×1.15, the pictures alike where no cloud is in them (forest, atoll, open: ≤ 3 of 255) and different where one is (the layout: the
+stretch and the drift). From 3000 m over the deck, run twice as the numbers swung: the frame 659 → 780 and 783 → 658 (×1.18, ×0.84; 1442 → 1438 over
+both), the cloud target 213 → 264 and 259 → 217; the one draw that rose both times is the lid's in the horizon pass, 11.9 → 27.3 and 14.8 → 23.0 — the
+deck laid to its own horizon now, where the square stopped at 48 km — its 9,217 vertices 1.7–2.0 of it. The CPU's side unchanged (its wall clock
+×0.71–×1.34 between places either way).
+
+**Tests.** test/sky.js: the deck drifts downwind; the streets' weight moves the field by the rows alone, 200 km out; the sky's wind eases, not
+jumps; the base 228 m down under a full cell's centre and the deck's own three radii off. test/horizon.js: the lid a 240 km disc inside the horizon
+pass's far plane, bent. test/snow.js holds the sky clear over its points (`clear`, cloudAt): its noon shallows' 0.957 is a clear noon's, and with the
+clouds moved one now stood over the stalk forest — the ground's light and the snow's both fell (0.863 → 0.625, 0.815 → 0.576), the snow still 0.96 of the
+ground's; held clear, main's 0.815 to the digit.
+
+**Seen.** Beside main (#306 merged), at 960×540, noon: from 3000 m over the deck, main's far edge stepping at the square's corner, now a soft edge
+to the haze; from 1650 m just over the top, alike; from 1000 m inside the deck looking level, main's (and the branch's before the tone) white under
+the level against cream over it, now one cloud; a shower 7 km off from the beach, alike (the base's bowl is under the cell); a level view from 10 m and
+from 250 m under the base, the far deck a grey layer at the one and open cloud to the horizon at the other, nothing vanishing between. The layout of
+the clouds differs from main's everywhere (the stretch, and the drift's direction). The zoom is in the numbers, not in a still: the field cannot
+slide now (no term rescales its coordinate), the drift's wind moves over a minute, and a shaft reaching the camera changes neither.
+
+**Unseen, ask in this order.**
+1. Through a raincloud and out under it (the same teleport): the clouds moving at the wind's pace, nothing zooming, nothing shrinking?
+2. From over the deck, turning the head: no square, no lines through the clouds near the horizon?
+3. Inside the deck (between ~650 and ~1550 m): no line at the level?
+4. The clouds now drift the other way (with the wind, the way the waves go): does the sky look right moving that way?
+5. Under a shower, from the beach and from the air: the base lower under it (a darker, lower bowl), the deck elsewhere at its height?
+## v11.322 — the deep floor from the air as before: no ring round you at 500 m (12 Dec 2026)
 
 The person on v11.320's preview (12 Dec 2026): "Looks much better" at the shores, then from 500 m over the sea "you can see a circle around your
 character … shows the underside of water in the ocean", with stills: flat dark green wedges with straight edges in the sea under the eye.
