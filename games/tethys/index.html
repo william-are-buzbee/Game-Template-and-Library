@@ -239,7 +239,7 @@ body.creator #title{opacity:0!important}
 <div id="fade" class="layer"></div>
 <canvas id="spark" class="layer"></canvas>
 <div id="stats"></div>
-<script>window.TETHYS_BUILD={v:"v11.323",wh:"9b5168e2e22cfaa9"};</script>
+<script>window.TETHYS_BUILD={v:"v11.324",wh:"39ac0286797f751f"};</script>
 <script>
 // loader.js — the page's loader, in tethys.html only, outside the game's bundle and before it: three.js and the world cache fetched side by side, then the
 // game. Since v11.215 (three.js-ready) three.js is loaded as a module — every release after r160 is only that — with import(); its exports are copied onto
@@ -4193,9 +4193,19 @@ TERRAIN_MAT.defaultAttributeValues={aWood:[0,0,1,0],aFar:[0,0,0,0],aFarN:[0,0,0]
 // no hand-over. Not in the depth pass (its casters are near). The flora still stands on the cell's ground; where the two differ by a metre at 300–430 m
 // a plant's foot does too.
 const FAR_TWIN={band:150}; // m: the hand-over's width, ending at LOAD_R·CELL (chunks.js: read when the program compiles, after every file has loaded)
+// The hand-over to the horizon pass (v11.324; the person, 12 Dec 2026, from 440 m over land: a line across the view ~900 m out). The main pass's ground
+// ends at its far plane (FAR, by view depth); past it the horizon pass's own coarse land (horizon.js), drawn first and everywhere, under the main pass.
+// From the ground the air hides the change; from high up there is little air, and the two met at a line. Over the last HZ_FADE.band of the far plane's
+// depth the ground's alpha falls to nothing and it blends onto what the horizon pass left in the frame — its land at the same place — with custom
+// blending, so it stays in the opaque pass (three blends a non-transparent material only by CustomBlending) and still writes depth. uHzF: the camera's
+// forward in the world's axes (the view depth is vFogRel along it) and 1 while the horizon pass is drawn (horizon.js renderFrame); 0 under the water,
+// where there is no horizon pass and the far plane is the fog's end: the ground opaque as ever.
+const HZ_FADE={band:[0.82,0.97],u:new THREE.Vector4(0,0,-1,0)};
+TERRAIN_MAT.blending=THREE.CustomBlending;TERRAIN_MAT.blendSrc=THREE.SrcAlphaFactor;TERRAIN_MAT.blendDst=THREE.OneMinusSrcAlphaFactor;
 {const prev=TERRAIN_MAT.onBeforeCompile;TERRAIN_MAT.onBeforeCompile=function(sh,r){prev.call(this,sh,r);const G='\n#if defined(USE_FOG)&&!defined(DEPTH_PASS)\n';
   sh.vertexShader='attribute vec4 aFar;attribute vec3 aFarN;\n'+sh.vertexShader.replace('#include <beginnormal_vertex>',G+'float ftW=0.0;if(dot(aFarN,aFarN)>0.5)ftW=smoothstep('+(LOAD_R*CELL-FAR_TWIN.band).toFixed(1)+','+(LOAD_R*CELL).toFixed(1)+',distance((modelMatrix*vec4(position,1.0)).xyz,uFogC));\n#ifdef USE_COLOR\nvColor.rgb=mix(vColor.rgb,aFar.yzw,ftW);\n#endif\n#endif\n#include <beginnormal_vertex>'+G+'objectNormal=normalize(mix(objectNormal,aFarN,ftW));\n#endif\n')
-    .replace('#include <begin_vertex>','#include <begin_vertex>'+G+'transformed.y=mix(transformed.y,aFar.x,ftW);\n#endif\n');};}
+    .replace('#include <begin_vertex>','#include <begin_vertex>'+G+'transformed.y=mix(transformed.y,aFar.x,ftW);\n#endif\n');
+  sh.uniforms.uHzF={value:HZ_FADE.u};sh.fragmentShader='uniform vec4 uHzF;\n'+sh.fragmentShader.replace('#include <dithering_fragment>','#include <dithering_fragment>'+G+'gl_FragColor.a=1.0-uHzF.w*smoothstep('+(FAR*HZ_FADE.band[0]).toFixed(1)+','+(FAR*HZ_FADE.band[1]).toFixed(1)+',dot(vFogRel,uHzF.xyz));\n#endif\n');};}
 // Instanced sway: displacement in world units, scaled per instance so tall and short plants bend alike.
 // bob: the whole instance rides the wave at its origin (surface rafts) and sinks by its aDip attribute (a pad under a body).
 // H: the geometry's height along its growth axis in local units (dir: +1 grows up from the root, -1 hangs down from it).
@@ -17611,16 +17621,17 @@ function hzSeaBuild(){const K=18,NS=96,r0=FAR*HZ_SEA0,p=[],c=[],ix=[];for(let k=
   for(let k=0;k<K+HZ_IN+1;k++)for(let s=0;s<NS;s++){const a=k*NS+s,b=k*NS+(s+1)%NS,cc=a+NS,d=b+NS;ix.push(a,cc,b,b,cc,d);}
   const sgm=new THREE.BufferGeometry();sgm.setAttribute('position',new THREE.Float32BufferAttribute(p,3));sgm.setAttribute('color',new THREE.Float32BufferAttribute(c,3));sgm.setIndex(ix);hzSea=new THREE.Mesh(sgm,HZ_SEA_MAT);hzSea.frustumCulled=false;hzScene.add(hzSea);}
 function hzStep(){if(!HZ)return;const t0=performance.now();try{while(performance.now()-t0<HZ_MS){if(!hzG){const q=HZ.queue.shift();if(!q)return;q.queued=false;if(HZ.built.has(q))continue;hzG=hzMember(q);}if(hzG.next().done)hzG=null;}}catch(e){hzG=null;console.warn('the horizon tier could not build: '+e.message);}} // the queue's members one at a time, HZ_MS a frame (v11.113)
+const HZ_FWD=new THREE.Vector3(); // v11.324: the camera's forward for the ground's hand-over to this pass (scene.js HZ_FADE)
 // the frame's render (main.js): above the water the horizon pass first, then the world over it with the depth cleared; below, the world alone
 function renderFrame(){const above=wasAbove===true&&!!renderer.clearDepth;if(!above&&!skyUnder())sky.visible=false;cloudPass(); // v11.240 (atmosphere.js skyUnder): under the water the dome and its clouds only when they can reach the screen // the cloud volume's own pass first (v11.188, atmosphere.js CLDP)
   if(above&&!hzTried){hzTried=true;try{hzSeaBuild();hzSetup();}catch(e){console.warn('the horizon tier could not build: '+e.message);}}
   if(above&&HZ){hzWatch(camera.position.x,camera.position.y,camera.position.z);hzStep();}
   if(above&&hzSea){if(sky.parent!==hzScene)hzScene.add(sky);if(CLD_LID.far.parent!==hzScene)hzScene.add(CLD_LID.far);hzLight();skyU.uSkyStep.value=1; // v11.237: in this pass the sky is cut at the water a pixel's step down: the cut is one fragment for every sample of a pixel, and on the sea line it took the pixel whole, leaving the samples over the disc's curved horizon to the clear colour (the disc and the land draw over the sky where they are)
     hzCam.position.copy(camera.position);hzCam.quaternion.copy(camera.quaternion);if(hzCam.fov!==camera.fov||hzCam.aspect!==camera.aspect){hzCam.fov=camera.fov;hzCam.aspect=camera.aspect;hzCam.updateProjectionMatrix();}hzCam.updateMatrixWorld();
-    hzSea.position.set(camera.position.x,TIDE,camera.position.z);HZ_SEA_MAT.uniforms.uHzIn.value=hzIn(camera.position.y-TIDE);
+    camera.getWorldDirection(HZ_FWD);HZ_FADE.u.set(HZ_FWD.x,HZ_FWD.y,HZ_FWD.z,1);hzSea.position.set(camera.position.x,TIDE,camera.position.z);HZ_SEA_MAT.uniforms.uHzIn.value=hzIn(camera.position.y-TIDE);
     const bg=scene.background;hzScene.background=bg;scene.background=null; // three clears to a scene's background colour whatever autoClear says (WebGLBackground forces it), so the main pass takes none while the horizon pass is under it
     renderer.autoClear=false;recGpu(1);renderer.clear();renderer.render(hzScene,hzCam);renderer.clearDepth();recGpu(0);MW.hide=true;renderer.render(scene,camera);MW.hide=false;recGpuEnd();renderer.autoClear=true;scene.background=bg;}
-  else{if(sky.parent!==scene)scene.add(sky);skyU.uSkyStep.value=0;recGpu(0);MW.hide=true;renderer.render(scene,camera);MW.hide=false;recGpuEnd();}} // MW.hide (v11.238, creatures_ai.js crMW): the main pass recomposes only the creatures' parts it draws // recGpu (v11.191, rec.js): the GPU's own time of each pass, where the browser can time it
+  else{HZ_FADE.u.w=0;if(sky.parent!==scene)scene.add(sky);skyU.uSkyStep.value=0;recGpu(0);MW.hide=true;renderer.render(scene,camera);MW.hide=false;recGpuEnd();}} // MW.hide (v11.238, creatures_ai.js crMW): the main pass recomposes only the creatures' parts it draws // recGpu (v11.191, rec.js): the GPU's own time of each pass, where the browser can time it
 
 // combat.js — how combat happens (v11.31). Before this a bite was a number subtracted when two centres came within `reach`: the
 // bodies had real shapes and contact (physics.js) and the fight ignored them. Now a fight is a hold. Nothing here eats or kills by
