@@ -229,7 +229,7 @@ function weatherAt(h,out){const o=out||{};const s=seasonAt(h),lh=(h+SOLAR_H0)%DA
 // a film run fast, and the waves are already real-time.
 // The upper wind (v11.17): above the trade inversion the wind backs and strengthens — Earth's anti-trades — so the cirrus streams the
 // other way and faster; the two decks crossing is the look of a trade-wind sky.
-const WIND_U=7.0,UPPER_A=WIND_A+2.6,UPPER_U=18.0; // WIND_U is the trades'; a calm (weatherAt().wind) brings it to 0.15 of that
+const WIND_U=7.0,WIND_EASE=60,UPPER_A=WIND_A+2.6,UPPER_U=18.0; // WIND_U is the trades'; a calm (weatherAt().wind) brings it to 0.15 of that; WIND_EASE (s, v11.321): the sky's wind follows the weather's over about a minute
 // ---------- the clouds and the fog above the water (v11.17) ----------
 // What the climate gives (from PLANET, not a look): a small island in a steady trade wind over a 26–28 °C sea, no seasons, no
 // continent, no cold current. That is the trade-wind sky — subsiding air with an inversion at ~2 km and under it a deck of small
