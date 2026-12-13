@@ -16164,3 +16164,27 @@ drawing ×0.87, ×0.51 and ×1.36 at the three (the bench's noise: nothing on th
 **Unseen, ask in this order.**
 1. From 500 m over land: no square or line round the loaded ground? (The line further out is the next version's.)
 2. On the ground: does the ground 300–430 m off look any flatter than before? A plant's foot there may float or sink by a metre.
+
+## v11.324 — the ground hands over to the horizon pass: no line at the far plane from above (13 Dec 2026)
+
+The person (12 Dec 2026), on v11.323's work from 440 m over land: "The image shows a line across the screen, which was above the circle you smoothed
+out." Seen headless at the same place: with the horizon pass's land hidden, the ground stops at that line — the main pass's far plane (`FAR`, 1000 m
+on the low tier, by view depth), past which the horizon pass's own coarse land (horizon.js `hzLand`, every island sampled at `Q.hz` m, lit by
+`hzLight`) is all there is. From the ground the air hides the change; from high up there is little air between, and the two met at a line.
+
+**Built** (scene.js `HZ_FADE`; horizon.js `renderFrame`, `HZ_FWD`). The horizon pass draws its land everywhere, under the main pass, so over the last
+`band` (0.82–0.97) of the far plane's depth the ground's alpha falls to nothing and it blends onto that land, already in the frame. `TERRAIN_MAT`
+takes custom blending (three blends a non-transparent material only so): it stays in the opaque pass and still writes depth. `uHzF` is the camera's
+forward (the view depth is `vFogRel` along it) and 1 while the horizon pass is drawn; under the water it is 0 and the ground is opaque as before.
+Not in the depth pass. The far layer's rocks and structures still end at the far plane as they did.
+
+**Seen** (headless, low tier, noon): from 440 m over the person's land (−36724, −16563), the line gone — the ground passes into the horizon's
+without an edge; the bench's shore from 1.5 m, the same as main pixel for pixel (and test/perf.js's three places the same, pixel for pixel).
+
+**Cost** (test/perf.js beside main): every GPU count the same at every place; the GPU's time ×1.00 at the forest and the canopy (under water: the
+fade off), ×1.06 at the shore (the blend on the ground's pixels; a proxy, SwiftShader's); the CPU's side of drawing ×1.34, ×0.92, ×0.67 at the three
+(noise: one uniform set a frame).
+
+**Unseen, ask in this order.**
+1. From 500 m and higher over land, looking round: no line where the detailed ground ends?
+2. From the beach looking at a far island's slopes: nothing ghostly or doubled where the two lands meet (~800–1000 m on the low tier, 1300–1550 on the high)?
