@@ -16188,3 +16188,38 @@ fade off), ×1.06 at the shore (the blend on the ground's pixels; a proxy, Swift
 **Unseen, ask in this order.**
 1. From 500 m and higher over land, looking round: no line where the detailed ground ends?
 2. From the beach looking at a far island's slopes: nothing ghostly or doubled where the two lands meet (~800–1000 m on the low tier, 1300–1550 on the high)?
+
+## v11.325 — the clouds over the land from inside the deck: no mountain through the cloud (13 Dec 2026)
+
+The person (13 Dec 2026), with two shots over the giant at night, a big cloud round its summit and the plateau's land drawn clear through it: *"the
+mountain shows right through for some reason … Happens to any type of cloud, big one was just a good shot for you to see."*
+
+- **Inside, by the deck where the eye is** (atmosphere.js `cloudLid`; clouds.js `cldBaseAt`, `cellKAt`). The lid that lays the march over the world
+  lay on the deck's top with the eye over it and on its base with the eye inside — inside judged against the slab's bounds, the lowest base and the
+  highest top of any cell. A cell anywhere raised that top to ~3.3 km, and a cell is alive most of the time: from 3 km over the giant the eye counted
+  as inside, the lid lay at the base (420 m) under the mountain, and the mountain, nearer than the lid, hid every cloud between the eye and it. Inside
+  and over are now judged by the deck's base and top where the eye is (a cell's own bowl and tower there).
+- **Inside, a shell** (`CLD_LID.shell`, `LID_IN`, the dome's `lw`). Truly inside the deck the base lid failed the same way for any land above the base
+  — a flank inside the cloud, or under a cell's tower the summit itself — and land above the eye hid the dome's cloud. With the eye inside the deck the
+  cloud is now laid on a sphere 30 m round the eye, every ray up and down, and the dome lays none (`uLid.x` 2): past 30 m every ray's land is behind
+  it and wrapped in that ray's cloud, as a summit has been from over the deck (the march runs to the deck's bounds, not the ground); nearer, the land
+  and the body show as they are. A lid only under the eye was tried first: the flank under the level wrapped, the flank over it clear, a hard line
+  between.
+
+**Tests.** test/horizon.js: over the deck the disc on its top, inside it the shell, under it none; a full cell 30 km off leaves the disc on the deck's
+own top here; one overhead puts the eye inside its tower.
+
+**What it cost.** test/fill.js beside main (#311 merged), the GPU's proxy at 1600×900. Under the deck nothing: the coast and the shore the same pixel
+for pixel, the frame 2631 → 2780 and 1630 → 1589 (noise). Inside the deck on the giant's flank (1100 m): the shell, a full screen of one texture read
+and a blend in the near pass, 6.8 → 32.0, where the disc's far copy it replaces went 17.6 → 0 — +7.6 net; the frame 2006 → 1807 (the rest swung either
+way). Over the deck the disc as it was.
+
+**Seen.** Beside main (#311 merged), 960×540, noon, after 20 frames (the first frame's cloud history shows seams that settle): over the giant at
+3100 m with a full cell on its summit, main's plateau clear under the tower's cloud, now the tower's cloud all round; at 1100 m on the giant's flank
+inside the deck looking upslope, main's hillside clear with cloud only against the sky, now the cloud in front of the slope and a band of it across
+the hillside, no line at the level; with a cell 30 km off from 3100 m, the eye over the deck: the disc on the deck's own top (main put it at the base).
+
+**Unseen, ask in this order.**
+1. Over the giant, or any hill, in or by a cloud: is the land behind the cloud now, not through it?
+2. Inside the deck near a hillside: does the cloud sit right on the slope, and nothing too close to you looks clouded over (within 30 m it is not)?
+3. Flying in and out of a cloud's top and base: no jump as the lid changes (the disc over the deck, the shell inside)?

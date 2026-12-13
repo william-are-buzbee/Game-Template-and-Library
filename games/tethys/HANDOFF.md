@@ -4,6 +4,12 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.325 (13 Dec 2026): the clouds over the land from inside the deck — no mountain through the cloud** (atmosphere.js `cloudLid`,
+`CLD_LID.shell`, `LID_IN`, the dome's `lw`). The lid lay at the base whenever the eye was inside the slab's bounds, which a cell anywhere raised to
+~3.3 km: land above the base, nearer than the lid, hid the cloud before it (the person's plateau through a big cloud). Inside and over are judged by the
+deck where the eye is; inside, the cloud is laid on a shell 30 m round the eye for every ray, so land past it is wrapped in its ray's cloud. Unseen:
+v11.325 Unseen 1–3.
+
 **v11.324 (13 Dec 2026): the ground hands over to the horizon pass — no line at the far plane from above** (scene.js `HZ_FADE`; horizon.js
 `renderFrame`). From high up the main pass's ground ended at its far plane against the horizon pass's coarser land. Over the last 15% of the far plane's
 depth the ground now blends onto that land (custom blending, still opaque and writing depth); under the water nothing changes. **Ask**: CHANGELOG
@@ -26,12 +32,6 @@ coordinate (tens of km with the drift in it), so every cloud slid along the wind
 fixed. The sky's drift and base no longer follow the shaft at the camera (the drift the weather's wind eased over a minute; the base lowered in a
 bowl under the cell itself); the deck drifts with the wind, not against it; the lid is a 240 km disc bent with the planet, not a 96 km square; inside
 the deck the lid takes the dome's tone, so no line at the level. Unseen: v11.321 Unseen 1–5.
-
-**v11.320 (12 Dec 2026): the shallows from the air — no deep sea's green under a hand of water** (scene.js `fogWater`'s `Lv`, `SCAT_D`). The
-person's dark green at the sand's edges (12 Dec) was the floor fogged from the air with the veil's colour read hundreds of metres on along the ray —
-the deep sea's — wherever the surface left a submerged edge bare (its coarse far vertices, its troughs, the flooded rims at high tide). The colour is
-now the water's between the surface and the floor, and a floor within 3 m keeps its sand. **Ask**: CHANGELOG v11.320 Unseen 1–3 (no green at the
-edges; the banks' green not too strong).
 
 ## Open
 
