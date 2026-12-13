@@ -4,11 +4,12 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
-**v11.325 (13 Dec 2026): the clouds over the land from inside the deck — no mountain through the cloud** (atmosphere.js `cloudLid`,
-`CLD_LID.shell`, `LID_IN`, the dome's `lw`). The lid lay at the base whenever the eye was inside the slab's bounds, which a cell anywhere raised to
+**v11.325 (13 Dec 2026): the clouds over the land — no mountain through the cloud, no cloud through the mountain** (atmosphere.js `cloudLid`,
+`CLD_LID.shell`, `LID_IN`, the dome's `lw`, `GND`). The lid lay at the base whenever the eye was inside the slab's bounds, which a cell anywhere raised to
 ~3.3 km: land above the base, nearer than the lid, hid the cloud before it (the person's plateau through a big cloud). Inside and over are judged by the
-deck where the eye is; inside, the cloud is laid on a shell 30 m round the eye for every ray, so land past it is wrapped in its ray's cloud. Unseen:
-v11.325 Unseen 1–3.
+deck where the eye is; inside, the cloud is laid on a shell 30 m round the eye for every ray, so land past it is wrapped in its ray's cloud. And the march
+stops at the ground (the horizon lattice's heights, 200 m, over the islands that reach the deck), with the lid or shell on: a slope under the lid took
+every cloud behind the mountain, the hill cut level (the person: "sliced in two"). Unseen: v11.325 Unseen 1–4.
 
 **v11.324 (13 Dec 2026): the ground hands over to the horizon pass — no line at the far plane from above** (scene.js `HZ_FADE`; horizon.js
 `renderFrame`). From high up the main pass's ground ended at its far plane against the horizon pass's coarser land. Over the last 15% of the far plane's

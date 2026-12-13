@@ -16189,7 +16189,7 @@ fade off), ×1.06 at the shore (the blend on the ground's pixels; a proxy, Swift
 1. From 500 m and higher over land, looking round: no line where the detailed ground ends?
 2. From the beach looking at a far island's slopes: nothing ghostly or doubled where the two lands meet (~800–1000 m on the low tier, 1300–1550 on the high)?
 
-## v11.325 — the clouds over the land from inside the deck: no mountain through the cloud (13 Dec 2026)
+## v11.325 — the clouds over the land: no mountain through the cloud, no cloud through the mountain (13 Dec 2026)
 
 The person (13 Dec 2026), with two shots over the giant at night, a big cloud round its summit and the plateau's land drawn clear through it: *"the
 mountain shows right through for some reason … Happens to any type of cloud, big one was just a good shot for you to see."*
@@ -16205,21 +16205,37 @@ mountain shows right through for some reason … Happens to any type of cloud, b
   it and wrapped in that ray's cloud, as a summit has been from over the deck (the march runs to the deck's bounds, not the ground); nearer, the land
   and the body show as they are. A lid only under the eye was tried first: the flank under the level wrapped, the flank over it clear, a hard line
   between.
+- **The march stops at the ground** (atmosphere.js `GND`, `gndSetup`, `gndPut`, `gndFlush`, `uGnd`; horizon.js `hzMember`). The person, on this
+  pull request's preview, from over the deck by the giant: *"I just see the mountain on top. like it's just sortof been sliced in two or something"*,
+  and *"Very strange looking"* from its flank at night. The march ran from the deck's top to its base whatever stood in the way, and the lid lays it
+  over everything under the top, so a slope under the lid's height took every cloud behind the mountain: the hill cut level at that height, the clouds
+  past it drawn over its foot (it was so before this version too, the lid on the base or the top). The march now breaks where its ray goes under the
+  ground, read from a texture of the horizon's lattice heights every 200 m (bytes of 16 m), filled as each member is built, over the box of the islands
+  that reach the deck's lowest base (422 m: the giant, m122 and m109; 997 × 475 texels, 1.9 MB). One read a step, below the highest ground, and only
+  while the lid or the shell lays the march: under the deck it is the dome's, behind the world, and the read is off.
 
 **Tests.** test/horizon.js: over the deck the disc on its top, inside it the shell, under it none; a full cell 30 km off leaves the disc on the deck's
-own top here; one overhead puts the eye inside its tower.
+own top here; one overhead puts the eye inside its tower. The march's ground: every land texel its lattice point's height to 8 m, 400 spot points
+present, the highest (2720 m) on its texel's centre, the read on with the disc or the shell and off under the deck; the march's break in its GLSL.
 
 **What it cost.** test/fill.js beside main (#311 merged), the GPU's proxy at 1600×900. Under the deck nothing: the coast and the shore the same pixel
 for pixel, the frame 2631 → 2780 and 1630 → 1589 (noise). Inside the deck on the giant's flank (1100 m): the shell, a full screen of one texture read
 and a blend in the near pass, 6.8 → 32.0, where the disc's far copy it replaces went 17.6 → 0 — +7.6 net; the frame 2006 → 1807 (the rest swung either
-way). Over the deck the disc as it was.
+way). Over the deck the disc as it was. The ground (beside this pull request's first push): under the deck the same pixel for pixel, the march
+165 against 145 at the coast and 173 against 133 at the shore, but swapped (the first push as the new) 154 against 139 the other way — the second
+build timed runs ~10–15% slower here whichever it is, so nothing; over the deck by the giant (−4000, 2300) the march 342 → 313, its rays ending at
+the mountain. CPU: the texture's upload as each of the three members that touch it is built (1.9 MB each time).
 
 **Seen.** Beside main (#311 merged), 960×540, noon, after 20 frames (the first frame's cloud history shows seams that settle): over the giant at
 3100 m with a full cell on its summit, main's plateau clear under the tower's cloud, now the tower's cloud all round; at 1100 m on the giant's flank
 inside the deck looking upslope, main's hillside clear with cloud only against the sky, now the cloud in front of the slope and a band of it across
-the hillside, no line at the level; with a cell 30 km off from 3100 m, the eye over the deck: the disc on the deck's own top (main put it at the base).
+the hillside, no line at the level; with a cell 30 km off from 3100 m, the eye over the deck: the disc on the deck's own top (main put it at the base). From
+(−4000, 2300, −18010) over the deck looking west at the giant, noon and dusk, beside the first push: the person's slice — the mountain cut level, a
+field of cloud from behind it across its foot — and now the slope whole to the plateau, the few clouds in front of it with their shadows on it; from
+(−5200, 1500) inside the deck on the flank, a wall of cloud from behind the slope before, now the near clouds alone.
 
 **Unseen, ask in this order.**
-1. Over the giant, or any hill, in or by a cloud: is the land behind the cloud now, not through it?
-2. Inside the deck near a hillside: does the cloud sit right on the slope, and nothing too close to you looks clouded over (within 30 m it is not)?
-3. Flying in and out of a cloud's top and base: no jump as the lid changes (the disc over the deck, the shell inside)?
+1. Over the deck by the giant, and on its flank: the mountain whole, no level cut, the clouds behind it hidden by it?
+2. Over the giant, or any hill, in or by a cloud: is the land behind the cloud now, not through it?
+3. Inside the deck near a hillside: does the cloud sit right on the slope, and nothing too close to you looks clouded over (within 30 m it is not)?
+4. Flying in and out of a cloud's top and base: no jump as the lid changes (the disc over the deck, the shell inside)?
