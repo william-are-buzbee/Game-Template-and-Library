@@ -16131,3 +16131,36 @@ hard edge): the person's other half of the report, next.
 **Unseen, ask in this order.**
 1. From 500 m over the sea, looking round and down while regions load: no ring, no flat green wedges?
 2. The shores as v11.320 left them (no green at the sand's edges)?
+
+## v11.323 — the cells hand over to the far terrain: no square of fine ground from above (12 Dec 2026)
+
+The person (12 Dec 2026), from 500 m over land: "you can see a line there that is essentially the rendering of higher res or fidelity ground … the
+transition looks odd on land".
+
+**Why.** The loaded cells (5×5, `LOAD_R` 2) draw the ground on a 4.5 m grid; past them far.js's regions draw every 8th vertex of it (every 4th on the
+high tier). Both colour by `terrainColor`, but each with its own slope: the cell's over 4.5 m reads the small steep faces as rock (`fixF`), grey,
+where the far mesh's over 36 m reads sand; and the relief is the coarse triangles'. Under the fog at ground level the edge is 4% (chunks.js); from
+high up there is little air between, and the block showed as a square of mottled, greyer ground with a lip. Not the cavity term: with it off the
+square was the same (seen).
+
+**Built.** chunks.js `farTwin`: each cell's vertex carries what the far mesh is under it — the height, the colour taken as far.js takes it (a fresh
+`sample()` at each far vertex, the slope over its own step, `fixF`, `terrainColor`) and a normal, interpolated over the far mesh's own triangles —
+as `aFar` and `aFarN`. scene.js `FAR_TWIN`: on `TERRAIN_MAT` the cell becomes it — colour, normal and height — over the last `band` (150 m) of
+distance from the camera before `LOAD_R`·`CELL` (430 m, the nearest the block's edge can be). The distance, not the level one: from 450 m up the
+whole block is the far mesh's, so no disc of detail sits under you. A mesh without the attributes (a far region) reads defaults that leave it as it
+is. Not in the depth pass.
+
+**Seen** (headless, low tier, at the person's place (−36724, −16563)): from 440 m over the ground looking down, the square and its lip gone, the
+ground one surface to the main pass's end; at the ground, looking over the slope, the same as before (the near 280 m untouched); the bench's shore
+from 1.5 m, the same (the far hills' shading a hair smoother).
+
+**Not this.** A second line, ~900 m out from 440 m up: the main pass's far plane (1000 m on the low tier), past which the horizon pass draws its own,
+coarser land (with it hidden the ground stops at the line; seen). Next.
+
+**Cost** (test/perf.js beside main): a cell's build +1–5% (forest 43.5 → 44.1 ms, wood 11.5 → 12.0); the GPU's time at the forest, shore and canopy
+×1.00, ×0.99, ×0.99; the boot's buffer bytes 37.92 → 38.49 MB (×1.02; seven floats a cell vertex); every other GPU count the same; the CPU's side of
+drawing ×0.87, ×0.51 and ×1.36 at the three (the bench's noise: nothing on the CPU's side of a frame changed).
+
+**Unseen, ask in this order.**
+1. From 500 m over land: no square or line round the loaded ground? (The line further out is the next version's.)
+2. On the ground: does the ground 300–430 m off look any flatter than before? A plant's foot there may float or sink by a metre.

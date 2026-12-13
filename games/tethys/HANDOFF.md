@@ -4,6 +4,11 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.323 (12 Dec 2026): the cells hand over to the far terrain — no square of fine ground from above** (chunks.js `farTwin`; scene.js `FAR_TWIN`). From
+500 m the loaded cells were a square of mottled, greyer ground with a lip (their slope reads small steep faces as rock; the far mesh's does not).
+Each cell vertex now carries the far mesh's height, colour and normal under it and becomes it over the last 150 m before 430 m of distance. **Ask**:
+CHANGELOG v11.323 Unseen 1–2. **Next**: the main pass's far plane against the horizon pass's land (a line ~900 m out from high up).
+
 **v11.322 (12 Dec 2026): the deep floor from the air as before — no ring round you at 500 m** (scene.js `fogWater`, `SCAT_D`). v11.320 read the
 veil's colour over the column at every depth, so a deep floor seen through the surface was a shade greener than the sea where no floor is drawn: the
 person's ring and wedges from 500 m. The column's colour now only over the first 3 m. **Ask**: CHANGELOG v11.322 Unseen 1–2. **Next**: the land's seam
@@ -29,8 +34,6 @@ sea fills only to its far plane: the hole now stays inside what the main pass re
 horizon was the flat deck's far edge, the haze stopping at 0.85, and the lid's cloud without the night eye: the deck is curved with the planet to
 its own horizon, fades fully into the dome's colour there, the lid has the eye's gain, and each ray's cloud is laid once (the dome leaves the lid's
 square to it). Unseen: v11.319 Unseen 1–3 (no circle from high up; no line from the summit, day and night; anything at the base again).
-
-**v11.318 (11 Dec 2026): the rain on every ray, and its footprint** (clouds.js `rainAir`, `rainShaft`, `RAIN_FOOT`; scene.js `fogAir`; CLOUDS.md §10, options 2 and 3). A shower's curtain was the dome's alone, on rising rays. Now every fogged fragment's air segment takes the ray's chord through each shaft, cut at the fragment and the deck's base, toward the curtain's shade, and a fragment under a shaft is darkened (the ground wet, the sea roughened). From 300 m a shower 2.5 km off reads as a darker wall over a darker sea. **Ask**: CHANGELOG v11.318 Unseen 1. **Next**: option 1, the tower (what reads from over the deck); lightning later.
 
 ## Open
 

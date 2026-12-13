@@ -127,6 +127,26 @@ function terrainColor(x,z,h,f,sl,tc,n,wo){ // wo (v11.180): the wood's shell for
     if(cq>0){r=lerp(r,FLOOR_COL.crust[0]*k,cq);g=lerp(g,FLOOR_COL.crust[1]*k,cq);bl=lerp(bl,FLOOR_COL.crust[2]*k,cq);}
     tc[n*3]=r;tc[n*3+1]=g;tc[n*3+2]=bl;
 }
+// The far terrain's twin of a cell (v11.323; the person, 12 Dec 2026, from 500 m: "you can see a line there that is essentially the rendering of higher
+// res or fidelity ground"). far.js's region mesh is every FS-th vertex of this grid, coloured with the slope over its own step (FSTEP), so small steep
+// faces the cell reads as rock (fixF) are sand there, and its relief is the coarse triangles'. From high up the loaded block was a square of mottled,
+// greyer ground with an edge. Here, for every vertex of the cell, what the far mesh is at that point — its height, colour and normal, interpolated over
+// its own triangles (a, c, b and b, c, d: the diagonal from (i+1, j) to (i, j+1)) from samples taken as far.js takes them — so the terrain's shader can
+// hand the cell over to it before the block's edge (scene.js FAR_TWIN): at the edge the two are the same surface. Normals by central differences
+// (three's are the triangles' area-weighted mean: the light differs by a hair at the edge, never the shape or the colour).
+const FT_F=new Float32Array(NF),FT_C=new Float32Array(3);
+function farTwin(ch){const fq=CH_RES/FS,M=fq+1,hh=new Float32Array((M+2)*(M+2)),fc=new Float32Array(M*M*3),fn=new Float32Array(M*M*3);
+  const gx=a=>(ch.i*CH_RES+a*FS)*STEP-HALF,gz=b=>(ch.j*CH_RES+b*FS)*STEP-HALF;
+  for(let b=-1;b<=M;b++)for(let a=-1;a<=M;a++)hh[(b+1)*(M+2)+a+1]=a>=0&&a<M&&b>=0&&b<M?ch.hg[b*FS*GR+a*FS]:sampleH(gx(a),gz(b));
+  for(let b=0;b<M;b++)for(let a=0;a<M;a++){const k=(b+1)*(M+2)+a+1,n=b*M+a,x=gx(a),z=gz(b),dx=(hh[k+1]-hh[k-1])/(2*FSTEP),dz=(hh[k+M+2]-hh[k-M-2])/(2*FSTEP),sl=Math.hypot(dx,dz);
+    sample(x,z,FT_F);terrainColor(x,z,hh[k],fixF(FT_F,sl),sl,FT_C,0,null);fc[n*3]=FT_C[0];fc[n*3+1]=FT_C[1];fc[n*3+2]=FT_C[2];
+    const l=Math.sqrt(dx*dx+1+dz*dz);fn[n*3]=-dx/l;fn[n*3+1]=1/l;fn[n*3+2]=-dz/l;}
+  const f=new Float32Array(GR*GR*4),nn=new Float32Array(GR*GR*3),H=(a,b)=>hh[(b+1)*(M+2)+a+1];
+  for(let jj=0;jj<GR;jj++)for(let ii=0;ii<GR;ii++){const a=Math.min((ii/FS)|0,fq-1),b=Math.min((jj/FS)|0,fq-1),u=ii/FS-a,v=jj/FS-b,n=jj*GR+ii;
+    let p,q,r,wp,wq,wr;if(u+v<=1){p=b*M+a;q=b*M+a+1;r=(b+1)*M+a;wp=1-u-v;wq=u;wr=v;}else{p=(b+1)*M+a+1;q=(b+1)*M+a;r=b*M+a+1;wp=u+v-1;wq=1-u;wr=1-v;}
+    const hp=H(p%M,(p/M)|0),hq=H(q%M,(q/M)|0),hr=H(r%M,(r/M)|0);f[n*4]=hp*wp+hq*wq+hr*wr;
+    for(let c=0;c<3;c++){f[n*4+1+c]=fc[p*3+c]*wp+fc[q*3+c]*wq+fc[r*3+c]*wr;nn[n*3+c]=fn[p*3+c]*wp+fn[q*3+c]*wq+fn[r*3+c]*wr;}}
+  return {f:f,n:nn};}
 // a generator (v11.12): the colouring is 2401 vertices with three or four fbm each, ~10 ms in one step against a 6 ms budget; eight rows a step
 function* buildTerrain(ch){
   const tg=new THREE.PlaneGeometry(CELL,CELL,CH_RES,CH_RES);tg.rotateX(-HPI);
@@ -146,7 +166,8 @@ function* buildTerrain(ch){
   for(let jj=0;jj<GR;jj++){for(let ii=0;ii<GR;ii++){const n=jj*GR+ii,h=hg[n];
     const c1=h-(hAt1(ii-1,jj)+hAt1(ii+1,jj)+hAt1(ii,jj-1)+hAt1(ii,jj+1))*0.25,c2=h-(hAt2(ii-2,jj)+hAt2(ii+2,jj)+hAt2(ii,jj-2)+hAt2(ii,jj+2))*0.25,cav=c1*0.7+c2*0.15;
     const ao=cav<0?1-Math.min(0.3,-cav*0.14):1+Math.min(0.12,cav*0.06);tc[n*3]*=ao;tc[n*3+1]*=ao;tc[n*3+2]*=ao;}if(jj%8===7)yield;}
-  tg.setAttribute('color',new THREE.BufferAttribute(tc,3));if(tw)tg.setAttribute('aWood',new THREE.BufferAttribute(tw,4));if(!Q.phong)tg.computeVertexNormals();tg.computeBoundingSphere();
+  const fm=farTwin(ch);yield; // v11.323: the far terrain's own height, colour and normal under each vertex, for the hand-over at the loaded block's edge (scene.js FAR_TWIN)
+  tg.setAttribute('color',new THREE.BufferAttribute(tc,3));tg.setAttribute('aFar',new THREE.BufferAttribute(fm.f,4));tg.setAttribute('aFarN',new THREE.BufferAttribute(fm.n,3));if(tw)tg.setAttribute('aWood',new THREE.BufferAttribute(tw,4));if(!Q.phong)tg.computeVertexNormals();tg.computeBoundingSphere();
   const m=shadowCaster(new THREE.Mesh(tg,TERRAIN_MAT),TERRAIN_MAT);ch.group.add(m);ch.meshes.push(m);ch.terrain=m; // a caster into the world's map when FX.ground (v11.30)
 }
 function makeInstanced(ch,rng,geo,mat,tints,list,dip,vars,f){
