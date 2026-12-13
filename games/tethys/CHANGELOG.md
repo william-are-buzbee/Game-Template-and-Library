@@ -16105,3 +16105,29 @@ slide now (no term rescales its coordinate), the drift's wind moves over a minut
 3. Inside the deck (between ~650 and ~1550 m): no line at the level?
 4. The clouds now drift the other way (with the wind, the way the waves go): does the sky look right moving that way?
 5. Under a shower, from the beach and from the air: the base lower under it (a darker, lower bowl), the deck elsewhere at its height?
+## v11.322 — the deep floor from the air as before: no ring round you at 500 m (12 Dec 2026)
+
+The person on v11.320's preview (12 Dec 2026): "Looks much better" at the shores, then from 500 m over the sea "you can see a circle around your
+character … shows the underside of water in the ocean", with stills: flat dark green wedges with straight edges in the sea under the eye.
+
+**Why.** v11.320's own: it read the veil's colour over the water the ray is in (the crossing to the floor) at every depth, so a floor 45 m down took
+that column's colour — a little greener and yellower than the whole ray's, which is what the far sea and the water under no floor take (scene.js
+`seaUnder`, horizon.js). Seen through the translucent surface, the edge of the drawn floor — the cells' square, the far regions still loading
+(the person's `far 6/25`), the far plane — showed as a ring and wedges. Measured at the person's place, low tier, looking down: the sea with the
+floor drawn and hidden differed by (1, 0, 1) of 255 on v11.319 and by (3, 4, −2) on v11.320.
+
+**Built** (scene.js, the fog chunk from the air): the veil's colour, like its fade, eases from the column's to the whole ray's over the first
+`SCAT_D` (3 m) of water. Deeper floors are v11.319's again; a floor a hand under keeps v11.320's sand.
+
+**Seen** (headless, the person's place (48510, 501, −30274) on the low tier at noon): floor drawn against hidden (2, 1, 1), as v11.319. From 500 m
+over the islands at (5500, −1000) at high tide: the flooded rims still sand under thin water, the banks no greener than v11.319's.
+
+**Cost** (test/fill.js beside main, shore and coast): one mix in the fog chunk; the frame ×1.10 at the shore and ×0.93 at the coast (noise), the
+pictures by at most 5 of 255.
+
+**Not in this version.** From high over land, the cells' square of fine ground stands out from the far regions round it (mottled and greyer, a
+hard edge): the person's other half of the report, next.
+
+**Unseen, ask in this order.**
+1. From 500 m over the sea, looking round and down while regions load: no ring, no flat green wedges?
+2. The shores as v11.320 left them (no green at the sand's edges)?
