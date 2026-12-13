@@ -936,9 +936,19 @@ TERRAIN_MAT.defaultAttributeValues={aWood:[0,0,1,0],aFar:[0,0,0,0],aFarN:[0,0,0]
 // no hand-over. Not in the depth pass (its casters are near). The flora still stands on the cell's ground; where the two differ by a metre at 300–430 m
 // a plant's foot does too.
 const FAR_TWIN={band:150}; // m: the hand-over's width, ending at LOAD_R·CELL (chunks.js: read when the program compiles, after every file has loaded)
+// The hand-over to the horizon pass (v11.324; the person, 12 Dec 2026, from 440 m over land: a line across the view ~900 m out). The main pass's ground
+// ends at its far plane (FAR, by view depth); past it the horizon pass's own coarse land (horizon.js), drawn first and everywhere, under the main pass.
+// From the ground the air hides the change; from high up there is little air, and the two met at a line. Over the last HZ_FADE.band of the far plane's
+// depth the ground's alpha falls to nothing and it blends onto what the horizon pass left in the frame — its land at the same place — with custom
+// blending, so it stays in the opaque pass (three blends a non-transparent material only by CustomBlending) and still writes depth. uHzF: the camera's
+// forward in the world's axes (the view depth is vFogRel along it) and 1 while the horizon pass is drawn (horizon.js renderFrame); 0 under the water,
+// where there is no horizon pass and the far plane is the fog's end: the ground opaque as ever.
+const HZ_FADE={band:[0.82,0.97],u:new THREE.Vector4(0,0,-1,0)};
+TERRAIN_MAT.blending=THREE.CustomBlending;TERRAIN_MAT.blendSrc=THREE.SrcAlphaFactor;TERRAIN_MAT.blendDst=THREE.OneMinusSrcAlphaFactor;
 {const prev=TERRAIN_MAT.onBeforeCompile;TERRAIN_MAT.onBeforeCompile=function(sh,r){prev.call(this,sh,r);const G='\n#if defined(USE_FOG)&&!defined(DEPTH_PASS)\n';
   sh.vertexShader='attribute vec4 aFar;attribute vec3 aFarN;\n'+sh.vertexShader.replace('#include <beginnormal_vertex>',G+'float ftW=0.0;if(dot(aFarN,aFarN)>0.5)ftW=smoothstep('+(LOAD_R*CELL-FAR_TWIN.band).toFixed(1)+','+(LOAD_R*CELL).toFixed(1)+',distance((modelMatrix*vec4(position,1.0)).xyz,uFogC));\n#ifdef USE_COLOR\nvColor.rgb=mix(vColor.rgb,aFar.yzw,ftW);\n#endif\n#endif\n#include <beginnormal_vertex>'+G+'objectNormal=normalize(mix(objectNormal,aFarN,ftW));\n#endif\n')
-    .replace('#include <begin_vertex>','#include <begin_vertex>'+G+'transformed.y=mix(transformed.y,aFar.x,ftW);\n#endif\n');};}
+    .replace('#include <begin_vertex>','#include <begin_vertex>'+G+'transformed.y=mix(transformed.y,aFar.x,ftW);\n#endif\n');
+  sh.uniforms.uHzF={value:HZ_FADE.u};sh.fragmentShader='uniform vec4 uHzF;\n'+sh.fragmentShader.replace('#include <dithering_fragment>','#include <dithering_fragment>'+G+'gl_FragColor.a=1.0-uHzF.w*smoothstep('+(FAR*HZ_FADE.band[0]).toFixed(1)+','+(FAR*HZ_FADE.band[1]).toFixed(1)+',dot(vFogRel,uHzF.xyz));\n#endif\n');};}
 // Instanced sway: displacement in world units, scaled per instance so tall and short plants bend alike.
 // bob: the whole instance rides the wave at its origin (surface rafts) and sinks by its aDip attribute (a pad under a body).
 // H: the geometry's height along its growth axis in local units (dir: +1 grows up from the root, -1 hangs down from it).

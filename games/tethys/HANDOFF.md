@@ -4,10 +4,15 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.324 (13 Dec 2026): the ground hands over to the horizon pass — no line at the far plane from above** (scene.js `HZ_FADE`; horizon.js
+`renderFrame`). From high up the main pass's ground ended at its far plane against the horizon pass's coarser land. Over the last 15% of the far plane's
+depth the ground now blends onto that land (custom blending, still opaque and writing depth); under the water nothing changes. **Ask**: CHANGELOG
+v11.324 Unseen 1–2.
+
 **v11.323 (12 Dec 2026): the cells hand over to the far terrain — no square of fine ground from above** (chunks.js `farTwin`; scene.js `FAR_TWIN`). From
 500 m the loaded cells were a square of mottled, greyer ground with a lip (their slope reads small steep faces as rock; the far mesh's does not).
 Each cell vertex now carries the far mesh's height, colour and normal under it and becomes it over the last 150 m before 430 m of distance. **Ask**:
-CHANGELOG v11.323 Unseen 1–2. **Next**: the main pass's far plane against the horizon pass's land (a line ~900 m out from high up).
+CHANGELOG v11.323 Unseen 1–2.
 
 **v11.322 (12 Dec 2026): the deep floor from the air as before — no ring round you at 500 m** (scene.js `fogWater`, `SCAT_D`). v11.320 read the
 veil's colour over the column at every depth, so a deep floor seen through the surface was a shade greener than the sea where no floor is drawn: the
@@ -27,13 +32,6 @@ person's dark green at the sand's edges (12 Dec) was the floor fogged from the a
 the deep sea's — wherever the surface left a submerged edge bare (its coarse far vertices, its troughs, the flooded rims at high tide). The colour is
 now the water's between the surface and the floor, and a floor within 3 m keeps its sand. **Ask**: CHANGELOG v11.320 Unseen 1–3 (no green at the
 edges; the banks' green not too strong).
-
-**v11.319 (12 Dec 2026): the clouds from above — no hole under you, the deck to its own horizon** (horizon.js `hzIn`, `HZ_REACH`, `hzSeaBuild`;
-atmosphere.js `cloudVol`, `VOL_DECK`, `uLid`, `CLD_LID`). From 2000 m a flat circle under the eye was the horizon sea's hole, which the main pass's
-sea fills only to its far plane: the hole now stays inside what the main pass reaches and closes from 1520 m up. From a summit the line along the
-horizon was the flat deck's far edge, the haze stopping at 0.85, and the lid's cloud without the night eye: the deck is curved with the planet to
-its own horizon, fades fully into the dome's colour there, the lid has the eye's gain, and each ray's cloud is laid once (the dome leaves the lid's
-square to it). Unseen: v11.319 Unseen 1–3 (no circle from high up; no line from the summit, day and night; anything at the base again).
 
 ## Open
 
