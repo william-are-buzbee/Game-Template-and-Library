@@ -16307,3 +16307,68 @@ preview: F8's GPU time with and without `#nodepth`. The low tier (no antialiasin
 1. Anything different at all, anywhere — above the water, under it, in the menu, on resizing the window? It should look exactly as v11.325.
 2. F8's GPU time at the same spot with the address ending in `#nodepth` and without: how much the target costs on your machines (the RTX 4060,
    and a work tower's Intel UHD 730 on the low tier).
+
+## v11.327 — the clouds marched to the world's depth: the clouds' rewrite, stage 2 (14 Dec 2026)
+
+The person (13 Dec 2026), on v11.326: *"Looks the same"* (as it should), F8 with and without `#nodepth` (#314: the main pass 3.98 against 4.20 ms, the
+GPU's frame 10.75 against 11.25 at the median — the target costs nothing that shows), *"Merged. Go right ahead."* Stage 2 (CLOUDS.md §11): the cloud
+is marched for each pixel to what the world drew there, and laid over it. Above the water on WebGL2 the disc on the deck, the shell round the eye, the
+ground texture and the cloud fog's deck and caps are no longer used; one march does the sky, the land, the sea, near and far, below, inside and over.
+
+- **The depth holds both passes** (horizon.js `renderFrame`; scene.js `WD.split`). The horizon pass is drawn into the back half of the depth range and
+  the world into the front half (`gl.depthRange`), so neither is cleared and each pixel's depth says how far the nearest thing drawn on it is, whichever
+  pass drew it. `wdZ` (atmosphere.js `WD_GLSL`) turns a stored depth back into metres with that pass's camera.
+- **The march stops there** (`cldMarch`, `vMaxT`). After the world the depth is resolved mid-frame (scene.js `wdDepth`), the march runs, each ray
+  from the eye to its pixel's depth or the deck's far side. Its last step is cut at the world (`vCut`): a step is at least 30 m, and without the cut a
+  ray to anything nearer than that — the near trees, the ground at your feet — took no cloud at all.
+- **Laid over the world** (`CLD_OVR`, `cloudOver`). A full-screen pass at the far end of the depth range with the depth test `greater`, so it touches
+  every sample something was drawn on and none of the sky's; the dome is drawn after it on the rest, with its own rays' cloud as ever. The march is at
+  half the screen's size: each pixel takes the four march pixels round it weighted by how close their depth is to its own (`CLD_OVER.k`), so a march
+  pixel that ran to the sky past a tree's edge gives the tree none of that sky's cloud. Where none is close (a leaf thinner than a march pixel), the
+  nearest one, its cloud scaled to the leaf's distance. Then the eye's gain, the tone curve and the screen's vignette, as the world under it had them.
+- **Inside a cloud, the fog as before** (`uNearK`). The march's cloud is thinner than the cloud fog the world took inside the deck (1/120 a metre
+  against 0.03 at full density): the forest at the person's in-cloud spot came out half clear. The deck's density at the eye (clouds.js
+  `updateCloudFog`, FOG_CAP[3]) is now added to the march over the first 500 m (CFOG.deckR), as the world's fog had it, but stopped at the world
+  like the rest. The dome's marine haze stays under the cloud from in or over the deck (`uLid.x` 0.25), as v11.319 had it with the lid.
+- **On the preview** (the person, 14 Dec 2026: *"Massive improvement, wow … dropping through them made sense for the first time"*), two lines:
+  - *Inside a cloud, a band at the horizon* (the western forest): a ray near the level runs tens of km through the deck, so its least step
+    (`dmin`, the ray over Q.march) was ~600 m and its first sample fell anywhere in the near fog's first 600 m by the dither — a brighter,
+    checkered band with a darker one under it. Inside the near fog the steps keep their fine size (VOL_DT).
+  - *From under the deck, the land through the cloud on a hard line* (a high island from the sea, and the western forest's dark horizon): the
+    dome lays the marine haze over its cloud from under the deck, the overlay laid none over the land's, so land in or behind cloud was a shade
+    darker than the sky beside it and its silhouette drew a line. The overlay now lays the same haze over its cloud, to the land's distance
+    (`mistRay`), with the eye under the base. Tried first and kept out: a denser march (×2, ×3.6 the extinction) — it hardly changed the ridge
+    and took the deck's inner shading.
+- **The old path** stays for WebGL1, under the water, with the clouds off, and with `#nodepth` in the address (the same build both ways: compare the
+  look and F8's GPU time).
+
+**Tests.** test/depth_page.js: with the clouds off the frame is still the same pixel for pixel as `#nodepth`'s, and with them on they were laid by
+the depth; the depth points read with the world in the front half; a third place, in the deck over the forest west of the giant looking up at a hill's
+ridge against the sky, where no two neighbouring pixels may differ by more than 8 levels (it is 1.8; with the vignette left off the overlay, 68.9 —
+the ridge line the dome's vignetted cloud drew against the overlay's). test/horizon.js: `cloudLid` in that frame (no disc, shell or ground; the
+fog's deck and caps zeroed and the deck's density handed to the march; the haze flag over and under the base) and the march's cut at the depth.
+test/three187.js: on r187 too, the wood above the water with the clouds laid by the depth, the overlay's program compiled with the rest.
+
+**What it cost.** test/gpu.js at the seven bench places, 1600×900, against v11.326's counts: under the water every count the same; above it (the
+coast, the wood, the shore) one draw and one program more (the overlay; the disc and the shell were already off there), uniforms 1–2% fewer (their
+setup gone), `passes` 9 → 11 and `copied` 11.0 → 16.5 MB a frame — the depth resolved on its own mid-frame, one more frame-sized copy (the colour's
+resolve now carries none). test/gpu.json updated. The whole frame on the wall clock, the same build with and without `#nodepth` (the old clouds),
+1280×720, swiftshader, the median of 30 frames, a b b a: the coast 1335 against 1293 ms (×1.032), the wood 1236 against 1234 (×1.002); v11.326's
+target alone measured ×0.997 and ×1.009 the same way, so ~3% at the coast is this stage on a software GPU. On a real one the new work is the depth
+resolve (~6 MB at that size), the overlay (a full-screen pass, eight depth reads and four of the march a pixel) and, inside a cloud only, the march's
+light samples over its first 500 m; the march's rays that end on the land are shorter than they were. F8's GPU time with and without `#nodepth` is the
+number to read.
+
+**Seen** (640×360, beside v11.325's build). The in-cloud forest: the grey fog as before, the near trees fading into it, the hill and the sky one
+cloud (to the first try: a white hill under a grey sky, a step along the ridge, dark specks on far leaves, a blue strip at the horizon — each fixed
+above). The coast at noon: the same but for the far hills a shade hazier. Over the deck by the giant and on its flank: the same cloud, its near edges
+a little softer; on the flank a few dark specks where the cloud's lower edge meets the grass (stage 3). In a cell over the sea: the grey as before,
+now with the screen's corners darkened like everything else (v11.325's shell had no vignette). Under the water: the same pixel for pixel.
+
+**Unseen, ask in this order.**
+1. Inside a cloud (the forest, a storm cell): fog that wraps the trees as v11.325's did, with nothing coming out in front of you and no line where the
+   land meets the sky?
+2. From over the deck and from below it: the clouds where they were, the land through the gaps, no cloud on top of a mountain that stands in front of it?
+3. Thin things against cloud — leaves, branches, the creatures' fins: any dark or light fringe round them? (Stage 3 is for exactly this.)
+4. F8's GPU time with and without `#nodepth` at the same spot, above the water with clouds in view: what the march to the depth and the overlay cost
+   on your machines.
