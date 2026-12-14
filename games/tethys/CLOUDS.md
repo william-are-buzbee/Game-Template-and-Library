@@ -338,3 +338,9 @@ browser keeps the clouds as they are, which is what everyone gets where WebGL2 i
 And (14 Dec 2026), told that WebGL2 is what nearly everyone has: *"Yes, webGL2, thats perfect. Clearly the correct choice and we can make new
 clouds for webgl1 later. As long as we note that, we're good to just keep moving forward."* **Noted for later:** WebGL1 browsers keep the v11.325
 clouds (the dome's march, the disc, the shell, the ground texture) until a WebGL1 version of the new clouds is made.
+
+**Stage 2 done** (v11.327). The horizon pass and the world share one depth buffer (the back and front halves of the depth range), the depth is resolved
+mid-frame, the march (CLDP) runs from the eye to each pixel's depth, and the overlay (`CLD_OVR`) lays it over what was drawn by depth-weighted
+upsampling; the dome takes the rest. Inside the deck the cloud fog's density at the eye is added to the march's first 500 m, so the in-cloud fog is as
+thick as v11.325's — stopped at the world like the rest. Above the water on WebGL2 the disc, the shell, the ground texture and the fog's deck and caps
+are no longer used. Left for stage 3: a fringe on thin things (leaves, a cloud's lower edge on the grass) where the half-size march meets them.

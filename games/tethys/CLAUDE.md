@@ -439,6 +439,13 @@ diversity, believability, review) · `CHANGELOG.md` history · `HANDOFF.md` now 
   `WD.rt`, not null, inside the frame (a check for "the screen" takes either — atmosphere.js `refrMark`); a multisampled framebuffer cannot be
   copied from (`copyFramebufferToTexture`), it is blitted (`wdRefr`); WD's framebuffer binds are raw GL and put back as three left them. WebGL1 and
   `#nodepth` draw to the canvas as before. test/depth_page.js holds the picture the same as `#nodepth`'s and the depth on the ground.
+- **Above the water the clouds are laid by the world's depth** (v11.327, atmosphere.js `cloudOver`, `CLD_OVR`; horizon.js `renderFrame`'s `cn`). With
+  WD on, the clouds on and the horizon tier built, the horizon pass draws into the depth range's back half and the world into its front half
+  (`gl.depthRange`, `WD.split`; nothing clears the depth between them), so a depth read in `WD.depth` means a different camera in each half (`wdZ`).
+  Then the depth is resolved mid-frame, the march stops at it, the overlay is drawn over what was drawn and the dome last, on the rest. In that frame
+  `cloudLid` hides the disc and the shell and zeroes the cloud fog's deck and caps (FOG_CAP[0], [3]): anything that reads them after `cloudPass` reads
+  0. Something new drawn in the world takes the cloud in front of it for free — if it writes depth. A transparent thing that does not is drawn
+  before the cloud and covered by the cloud of whatever is behind it.
 - **Three clears to `scene.background`** whatever `renderer.autoClear` says (r128's WebGLBackground): a pass drawn before the main one is wiped
   unless the main scene's background is nulled for that frame (horizon.js `renderFrame`). Near-plane clipping is by view depth, not distance:
   a near plane at the far plane cuts a dome and anything off-axis to a 32° cone.

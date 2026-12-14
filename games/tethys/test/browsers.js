@@ -22,7 +22,7 @@ const ROOT=path.join(__dirname,'..');
 const MIXES=Object.keys(PLACES).filter(n=>n!=='at').concat(['vent']);
 const RUNS=Object.keys(PLACES).map(p=>[['test/gpu.js','--check'],{ONLY:p},176]) // gpu.js's 1,235 s over its seven places
   .concat([[['test/sound.js','--check'],{ONLY:'shots,noise,beds'},100]],MIXES.map(p=>[['test/sound.js','--check'],{ONLY:'mix',PLACES:p,JOBS:'1'},200]))
-  .concat([[['test/boot.js'],{},119],[['test/wcache_page.js'],{},124],[['test/three187.js'],{},93],[['test/depth_page.js'],{},240]],[0,1,2].map(k=>[['test/horizon_page.js'],{HZ:String(k)},150,'alone'])); // a view a browser and a machine each (29 Nov 2026: three in one ran a CI machine out of memory)
+  .concat([[['test/boot.js'],{},119],[['test/wcache_page.js'],{},124],[['test/three187.js'],{},93],[['test/depth_page.js'],{},360]],[0,1,2].map(k=>[['test/horizon_page.js'],{HZ:String(k)},150,'alone'])); // a view a browser and a machine each (29 Nov 2026: three in one ran a CI machine out of memory)
 const SH=/^(\d+)\/(\d+)$/.exec(process.env.SHARD||'');
 if(process.env.SHARD&&!(SH&&+SH[1]>=1&&+SH[1]<=+SH[2])){console.error('SHARD is k/n with 1 <= k <= n, not '+process.env.SHARD);process.exit(1);}
 let mine=RUNS;

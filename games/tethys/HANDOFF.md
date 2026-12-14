@@ -4,6 +4,12 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.327 (14 Dec 2026): the clouds marched to the world's depth — the clouds' rewrite, stage 2** (atmosphere.js `cloudOver`, `CLD_OVR`, `cldMarch`,
+`WD_GLSL`; horizon.js `renderFrame`; scene.js `wdDepth`, `WD.split`; CLOUDS.md §11). Above the water on WebGL2 the horizon pass and the world share
+one depth, the march stops at it, and the cloud is laid over what was drawn; the dome takes the sky. The disc, the shell, the ground texture and the
+cloud fog's deck and caps are WebGL1's and the underwater frame's only. Inside the deck the fog's density at the eye rides the march's first 500 m (as
+thick as before). `#nodepth` gives the old clouds for comparing. Next: stage 3, the fringes on thin things. Unseen: v11.327 Unseen 1–4.
+
 **v11.326 (13 Dec 2026): the world drawn into its own target, its depth kept — the clouds' rewrite, stage 1** (scene.js `WD`, `wdBegin`, `wdEnd`,
 `wdRefr`; CLOUDS.md §11). On WebGL2 the frame's passes draw into a 4-sample framebuffer of their own, resolved into `WD.color` and `WD.depth` and
 blitted to the canvas; `#nodepth` draws to the canvas as before, for comparing the cost. Nothing seen changes (test/depth_page.js: the same picture
@@ -28,11 +34,6 @@ v11.324 Unseen 1–2.
 500 m the loaded cells were a square of mottled, greyer ground with a lip (their slope reads small steep faces as rock; the far mesh's does not).
 Each cell vertex now carries the far mesh's height, colour and normal under it and becomes it over the last 150 m before 430 m of distance. **Ask**:
 CHANGELOG v11.323 Unseen 1–2.
-
-**v11.322 (12 Dec 2026): the deep floor from the air as before — no ring round you at 500 m** (scene.js `fogWater`, `SCAT_D`). v11.320 read the
-veil's colour over the column at every depth, so a deep floor seen through the surface was a shade greener than the sea where no floor is drawn: the
-person's ring and wedges from 500 m. The column's colour now only over the first 3 m. **Ask**: CHANGELOG v11.322 Unseen 1–2. **Next**: the land's seam
-from high up (the cells' square against the far regions: mottled, greyer, a hard edge).
 
 ## Open
 
