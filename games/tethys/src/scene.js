@@ -58,12 +58,15 @@ if(T187)/** @type {any} */(renderer).outputColorSpace=/** @type {any} */(THREE).
 const GL2=!!(renderer.capabilities&&renderer.capabilities.isWebGL2); // WebGL2 (v11.187): the caustic's tiles as one array (CAU_ARR) and the flora's variants pulled (VPULL_GLSL); WebGL1 (and the tests' stub) as before
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,Q.pr));
 // WD (v11.326): the world's buffers. fb is what the world is drawn into (three binds it through WD.rt, a target whose framebuffer is this one): with
-// samples, renderbuffers resolved into rfb by wdEnd; without (the low tier: no antialiasing), the textures themselves. color and depth wrap the two
+// samples, renderbuffers resolved into rfb by wdEnd; without (the low tier: no antialiasing), renderbuffers too since v11.327 (the clouds read the depth
+// while they draw over the world, and a texture read while its framebuffer is bound is a feedback loop), copied into rfb the same way. wdDepth: the
+// depth alone resolved mid-frame (atmosphere.js cloudOver), so wdEnd resolves only the colour (dDone). WD.split: the horizon pass's share of the depth
+// range when the clouds are laid by it (horizon.js renderFrame). color and depth wrap the two
 // textures for the shaders (three binds a texture's __webglTexture when it has nothing to upload). The canvas then takes the colour by a blit. Raw GL
 // throughout: r128 resolves a multisampled target after every render into it (the horizon pass and the world would be two resolves) and keeps no depth
 // in a canvas; framebuffer binds go round three's cache and are put back as three left them.
 const WD={on:!!WD_CTX,samples:0,w:0,h:0,fb:/** @type {any} */(null),rfb:/** @type {any} */(null),cb:/** @type {any} */(null),db:/** @type {any} */(null),ct:/** @type {any} */(null),dt:/** @type {any} */(null),
-  rf:/** @type {any} */(null),rft:/** @type {any} */(null),rw:0,rh:0,rt:/** @type {any} */(null),color:/** @type {any} */(null),depth:/** @type {any} */(null),refr:/** @type {any} */(null),v:new THREE.Vector2(),why:'',frames:0}; // color, depth, refr: three textures, made with the target (none without it: the tests' stub has no Texture)
+  rf:/** @type {any} */(null),rft:/** @type {any} */(null),rw:0,rh:0,dDone:false,split:0.5,rt:/** @type {any} */(null),color:/** @type {any} */(null),depth:/** @type {any} */(null),refr:/** @type {any} */(null),v:new THREE.Vector2(),why:'',frames:0}; // color, depth, refr: three textures, made with the target (none without it: the tests' stub has no Texture)
 if(WD.on){const gl=/** @type {WebGL2RenderingContext} */(WD_CTX);WD.samples=Q.aa?Math.min(4,gl.getParameter(gl.MAX_SAMPLES)||0):0;
   WD.rt=new THREE.WebGLRenderTarget(1,1,{depthBuffer:true,stencilBuffer:false,generateMipmaps:false});
   for(const k of ['color','depth','refr']){WD[k]=new THREE.Texture();WD[k].generateMipmaps=false;}}
@@ -74,11 +77,11 @@ function wdFree(gl){for(const k of ['fb','rfb'])if(WD[k]){gl.deleteFramebuffer(W
 function wdBuild(gl,w,h){wdFree(gl);const S=WD.samples,ok=fb=>{const s=gl.checkFramebufferStatus(gl.FRAMEBUFFER);if(s!==gl.FRAMEBUFFER_COMPLETE)throw new Error('the world\'s framebuffer incomplete ('+s+')');return fb;};
   WD.ct=wdTex(gl,w,h,gl.RGBA8,gl.LINEAR);WD.dt=wdTex(gl,w,h,gl.DEPTH_COMPONENT24,gl.NEAREST);
   const tex=()=>{const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,WD.ct,0);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,WD.dt,0);return ok(f);};
-  try{if(S>0){WD.fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,WD.fb);
-      WD.cb=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,WD.cb);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,S,gl.RGBA8,w,h);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.RENDERBUFFER,WD.cb);
-      WD.db=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,WD.db);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,S,gl.DEPTH_COMPONENT24,w,h);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,WD.db);
-      gl.bindRenderbuffer(gl.RENDERBUFFER,null);ok(WD.fb);WD.rfb=tex();}
-    else WD.fb=WD.rfb=tex();}
+  const store=(f)=>S>0?gl.renderbufferStorageMultisample(gl.RENDERBUFFER,S,f,w,h):gl.renderbufferStorage(gl.RENDERBUFFER,f,w,h); // v11.327: renderbuffers without samples too — the clouds read WD.depth while they draw over the world, and a texture read while it is the bound framebuffer's is a feedback loop
+  try{WD.fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,WD.fb);
+    WD.cb=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,WD.cb);store(gl.RGBA8);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.RENDERBUFFER,WD.cb);
+    WD.db=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,WD.db);store(gl.DEPTH_COMPONENT24);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,WD.db);
+    gl.bindRenderbuffer(gl.RENDERBUFFER,null);ok(WD.fb);WD.rfb=tex();}
   finally{gl.bindFramebuffer(gl.FRAMEBUFFER,null);}
   WD.w=w;WD.h=h;wdWrap(WD.color,WD.ct);wdWrap(WD.depth,WD.dt);
   const R=WD.rt,P=/** @type {any} */(renderer);if(typeof P.setRenderTargetFramebuffer==='function')P.setRenderTargetFramebuffer(R,WD.fb);else /** @type {any} */(renderer.properties.get(R)).__webglFramebuffer=WD.fb;
@@ -91,7 +94,9 @@ function wdBegin(){ // horizon.js renderFrame, before the frame's passes: the wo
 function wdBlit(gl,from,to,w,h,mask){gl.bindFramebuffer(gl.READ_FRAMEBUFFER,from);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,to);gl.blitFramebuffer(0,0,w,h,0,0,w,h,mask,gl.NEAREST);}
 function wdEnd(){ // after the frame's passes: resolved (with samples) into the textures, the colour onto the canvas, three's binding back to the canvas
   const gl=/** @type {WebGL2RenderingContext} */(WD_CTX),w=WD.w,h=WD.h;renderer.setRenderTarget(null);
-  if(WD.samples>0)wdBlit(gl,WD.fb,WD.rfb,w,h,gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);wdBlit(gl,WD.rfb,null,w,h,gl.COLOR_BUFFER_BIT);gl.bindFramebuffer(gl.FRAMEBUFFER,null);WD.frames++;}
+  wdBlit(gl,WD.fb,WD.rfb,w,h,gl.COLOR_BUFFER_BIT|(WD.dDone?0:gl.DEPTH_BUFFER_BIT));wdBlit(gl,WD.rfb,null,w,h,gl.COLOR_BUFFER_BIT);gl.bindFramebuffer(gl.FRAMEBUFFER,null);WD.dDone=false;WD.frames++;}
+function wdDepth(){ // v11.327 (horizon.js renderFrame, the clouds over the world): the depth so far resolved into WD.depth mid-frame, three's binding back to fb
+  const gl=/** @type {WebGL2RenderingContext} */(WD_CTX);wdBlit(gl,WD.fb,WD.rfb,WD.w,WD.h,gl.DEPTH_BUFFER_BIT);gl.bindFramebuffer(gl.FRAMEBUFFER,WD.fb);WD.dDone=true;}
 function wdRefr(){ // atmosphere.js refrMark, under the water, in the world's pass: the frame so far into WD.refr (a texture of its own: the colour texture is fb's own without samples), three's binding back to fb
   const gl=/** @type {WebGL2RenderingContext} */(WD_CTX),w=WD.w,h=WD.h;
   if(WD.rw!==w||WD.rh!==h){if(WD.rf){gl.deleteFramebuffer(WD.rf);gl.deleteTexture(WD.rft);}WD.rft=wdTex(gl,w,h,gl.RGBA8,gl.LINEAR);WD.rf=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,WD.rf);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,WD.rft,0);WD.rw=w;WD.rh=h;wdWrap(WD.refr,WD.rft);}
