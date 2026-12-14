@@ -344,3 +344,14 @@ mid-frame, the march (CLDP) runs from the eye to each pixel's depth, and the ove
 upsampling; the dome takes the rest. Inside the deck the cloud fog's density at the eye is added to the march's first 500 m, so the in-cloud fog is as
 thick as v11.325's — stopped at the world like the rest. Above the water on WebGL2 the disc, the shell, the ground texture and the fog's deck and caps
 are no longer used. Left for stage 3: a fringe on thin things (leaves, a cloud's lower edge on the grass) where the half-size march meets them.
+
+**Stage 3 done** (v11.328). Three faults, each seen in a shot before it was fixed. (1) The dome read the march bilinearly, so a sky pixel beside a
+leaf or a branch took a share of the march pixel that ran to the leaf and stopped there: a rim of clear sky round everything against a cloud. The
+overlay's depth-weighted upsample is now one function (`cldUp`) and the dome's too, for the sky (depth 1e9). (2) The march is kept over frames, its
+history clamped to the 3×3 of march pixels around it; with a leaf's and the sky's in the same 3×3, moving, a pixel kept the other's — the rim again and
+flecks of cloud on the leaves. The clamp now takes only the neighbours at the pixel's own depth (`CLDT.dz`). (3) The world's far plane (1600 m) is
+stored as the depth split, which a 24-bit depth rounds a step past; `wdZ` read it as the horizon pass's near plane, 20 m, and the land at the world's
+edge took no cloud — a dotted line along a cloud's lower edge on the giant's flank. Tried and dropped: a wider ring of four march pixels for a sky gap
+thinner than a march pixel (no measurable change in the views tried). Left: a twig a pixel wide inside the deck can be a little darker than the fog
+round it (its fallback has only the eye's fog, not the march's cloud, to its depth); the history is still found by direction, not by the eye's move —
+near cloud smears in flight, which is stage 4's.

@@ -4,11 +4,17 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.328 (14 Dec 2026): the clouds' edges against thin things — the clouds' rewrite, stage 3** (atmosphere.js `cldUp`, `CLDT.dz`, `wdZ`; CLOUDS.md
+§11). The dome lays the march through the overlay's depth-weighted upsample (`cldUp`, with the sky's depth), so no rim of clear sky round leaves; the
+march's history is clamped only by neighbours at its own depth, so none while moving either; `wdZ` reads the world's far plane a step past the split
+as 1600 m, not 20 (the dotted line along a cloud's lower edge on the giant's flank). Next: stage 4, flight (close detail, wisps, the far layer, the
+history by the eye's move). Unseen: v11.328 Unseen 1–3.
+
 **v11.327 (14 Dec 2026): the clouds marched to the world's depth — the clouds' rewrite, stage 2** (atmosphere.js `cloudOver`, `CLD_OVR`, `cldMarch`,
 `WD_GLSL`; horizon.js `renderFrame`; scene.js `wdDepth`, `WD.split`; CLOUDS.md §11). Above the water on WebGL2 the horizon pass and the world share
 one depth, the march stops at it, and the cloud is laid over what was drawn; the dome takes the sky. The disc, the shell, the ground texture and the
 cloud fog's deck and caps are WebGL1's and the underwater frame's only. Inside the deck the fog's density at the eye rides the march's first 500 m (as
-thick as before). `#nodepth` gives the old clouds for comparing. Next: stage 3, the fringes on thin things. Unseen: v11.327 Unseen 1–4.
+thick as before). `#nodepth` gives the old clouds for comparing. Unseen: v11.327 Unseen 1–4.
 
 **v11.326 (13 Dec 2026): the world drawn into its own target, its depth kept — the clouds' rewrite, stage 1** (scene.js `WD`, `wdBegin`, `wdEnd`,
 `wdRefr`; CLOUDS.md §11). On WebGL2 the frame's passes draw into a 4-sample framebuffer of their own, resolved into `WD.color` and `WD.depth` and
@@ -29,11 +35,6 @@ v11.325 Unseen 1–6.
 `renderFrame`). From high up the main pass's ground ended at its far plane against the horizon pass's coarser land. Over the last 15% of the far plane's
 depth the ground now blends onto that land (custom blending, still opaque and writing depth); under the water nothing changes. **Ask**: CHANGELOG
 v11.324 Unseen 1–2.
-
-**v11.323 (12 Dec 2026): the cells hand over to the far terrain — no square of fine ground from above** (chunks.js `farTwin`; scene.js `FAR_TWIN`). From
-500 m the loaded cells were a square of mottled, greyer ground with a lip (their slope reads small steep faces as rock; the far mesh's does not).
-Each cell vertex now carries the far mesh's height, colour and normal under it and becomes it over the last 150 m before 430 m of distance. **Ask**:
-CHANGELOG v11.323 Unseen 1–2.
 
 ## Open
 
