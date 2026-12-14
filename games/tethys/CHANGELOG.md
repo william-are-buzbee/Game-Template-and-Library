@@ -16372,3 +16372,44 @@ now with the screen's corners darkened like everything else (v11.325's shell had
 3. Thin things against cloud — leaves, branches, the creatures' fins: any dark or light fringe round them? (Stage 3 is for exactly this.)
 4. F8's GPU time with and without `#nodepth` at the same spot, above the water with clouds in view: what the march to the depth and the overlay cost
    on your machines.
+
+## v11.328 — the clouds' edges against thin things: the clouds' rewrite, stage 3 (14 Dec 2026)
+
+The person (14 Dec 2026), on v11.327: *"Massive improvement, wow … dropping through them made sense for the first time"*; merged. Stage 3 (CLOUDS.md
+§11): the cloud's edges where the half-size march meets leaves, branches and the land's edge. Three faults, each found in a shot before it was fixed.
+
+- **No rim of clear sky round leaves** (atmosphere.js `cldUp`, `CLDUP_GLSL`; the dome's cumulus line). The dome read the march with a plain bilinear
+  read, so a sky pixel beside a leaf or branch took a share of the march pixel whose ray ran to the leaf and stopped: a rim of clear blue, a pixel or
+  two wide, round everything against a cloud. The overlay's depth-weighted upsample (v11.327) is now one function, `cldUp`, and the dome lays its cloud
+  through it too, with the sky's depth (1e9): a sky pixel takes only the march pixels that ran to the sky. Where all four march pixels are at the
+  pixel's own depth (most pixels, and nearly all the sky's) it is the one filtered read it was (`CLD_OVER.same`).
+- **No rim or flecks while moving** (`CLDT.dz`, the march's history). The march is kept over frames, each pixel's history clamped to the 3×3 of march
+  pixels round it in this frame. With a leaf's and the sky's in the same 3×3, moving, a pixel kept the other's cloud: the rim again, the leaves blurred,
+  and flecks of cloud on them. The clamp now takes only the neighbours at the pixel's own depth (within 10% of it).
+- **No dotted line at 1600 m** (`wdZ`). The world's far plane is stored as the depth split, which a 24-bit depth rounds to a step past it; `wdZ` read
+  that as the horizon pass's near plane, 20 m. The land at the world's edge took no cloud (dark dots along a cloud's lower edge on the giant's flank,
+  `-5200,1500,-18010`) and the march's rays there stopped at 20 m. To `WD.split + 1e-6` is now the world's.
+
+Tried and dropped: a second ring of four march pixels (the 4×4's corners) for a gap in the leaves thinner than a march pixel — no measurable change in
+the wood or the deck.
+
+**Tests.** test/depth_page.js draws `cldUp` and `wdZ` on made-up 2×2 textures (a march pixel that ran to a leaf 10 m off, three to the sky): a sky
+pixel among them takes the sky's cloud (0.800 of 0.8; bilinearly it was 0.605), a leaf pixel the leaf's (0.020 of 0.02), the world's far plane a step
+past the split reads 1600 m (it read 20). test/horizon.js: the overlay and the dome through `cldUp`, the history clamp by depth, `wdZ`'s step.
+
+**What it cost.** Wall time of a whole frame in headless Chromium (software WebGL, 1280×720, the high tier, the median of 40 frames, main and this
+branch alternated twice): the coast 1349.5 → 1372.3 ms (+1.7%), the wood 1247.2 → 1256.4 (+0.7%); the runs' own spread is about ±2%. Before the
+filtered-read path the coast was +2.1%. No draw, pass or program is added (test/gpu.js --check at the seven bench places, 1600×900: every count within 10% of test/gpu.json, the draws,
+programs and passes the same); each sky pixel reads four depths more, each march pixel's history eight.
+
+**Seen** (1280×720, beside main): the wood's leaves against the cloud, still and moving 8 m sideways over 20 frames; the giant's flank; the coast, the
+giant, the sea cell and under the water (640×360: under the water identical, elsewhere only the title's fade and the flank's dots differ); the deck
+over the forest (the same within 23 levels, on a few twigs).
+
+**Left.** Inside the deck a twig a pixel wide can be a few levels darker than the fog round it (with no march pixel at its depth it has the eye's
+fog to it, not the march's cloud). The history is still found by direction, not by the eye's move: near cloud smears in fast flight — stage 4's.
+
+**Unseen, ask in this order.**
+1. Walk or fly through a wood under a cloudy sky, looking up through the branches: any rim of blue round the leaves, or flecks on them, moving or still.
+2. The giant's flank from about 1500 m, a cloud's lower edge on the grass: no dotted line.
+3. F8 against v11.327 at the same spot, looking at mostly sky: the dome's time.

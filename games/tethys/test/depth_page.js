@@ -10,6 +10,9 @@
 //  - under the water the surface had its copy (surfaceU.uRefrOn) from WD's buffers;
 //  - in the deck the cloud is one over the land and the sky: across DECK.box (a hill's ridge against the sky, where to stage 1 the lid's cloud met
 //    the dome's on a line 50 levels deep) no two neighbouring pixels differ by more than DECK.step;
+//  - the march laid at full size by depth (v11.328, atmosphere.js cldUp), on made-up 2×2 textures (one march pixel ran to a leaf 10 m off, three to
+//    the sky): a sky pixel among them takes the three's cloud only, not a quarter of the leaf's (the rim of clear sky round leaves), and a leaf pixel
+//    the leaf's; and the world's far plane, stored a step past WD.split by a 24-bit depth, is read as 1600 m, not the horizon pass's 20 m (wdZ);
 //  - and on any page error. Needs Playwright and cdnjs; `npm run smoke` (CI), not --test. ~3 min.
 //   node test/depth_page.js            BASE=<dir> the same against another tree's sources
 'use strict';
@@ -41,7 +44,18 @@ async function shoot(pw,name,flat,clouds){const P=await open(pw,ROOT,{width:W,he
         if(d>=(r.laid?r.split:0.999999)){r.pts.push({d,u,t});continue;}const dm=r.laid?d/r.split:d;
         v.set(u*2-1,t*2-1,dm*2-1).applyMatrix4(camera.projectionMatrixInverse).applyMatrix4(camera.matrixWorld);r.pts.push({d,u,t,x:v.x,y:v.y,z:v.z,g:groundAt(v.x,v.z),dist:v.distanceTo(camera.position)});}
       rt.dispose();m.dispose();g.dispose();return r;},[p,GX,GY,clouds]);
+    if(name==='wood'&&!flat&&clouds)o.unit=await page.evaluate(UNIT);
     o.errs=P.errs.slice();return o;}finally{await P.close();}}
+// cldUp and wdZ on made-up textures (v11.328): drawn into four pixels of a byte target and read back
+const UNIT=()=>{const n=0.2,f=1600,dLeaf=0.5*f*(1-n/10)/(f-n),tex=(a)=>{const t=new THREE.DataTexture(new Float32Array(a),2,2,THREE.RGBAFormat,THREE.FloatType);t.minFilter=t.magFilter=THREE.NearestFilter;t.needsUpdate=true;return t;};
+  const S=0.8,L=0.02,cld=tex([0,0,0,L, S,S,S,S, S,S,S,S, S,S,S,S]),dep=tex([dLeaf,0,0,1, 1,0,0,1, 1,0,0,1, 1,0,0,1]); // texel (0,0) the leaf's, the rest the sky's
+  const u={uCldRT:{value:cld},uWD:{value:dep},uWDk:{value:new THREE.Vector4(0.5,n,f,1)},uHzK:{value:new THREE.Vector2(20,250000)},uFwd:{value:new THREE.Vector3(0,0,-1)},uNearK:{value:0},uLoTx:{value:new THREE.Vector2(0.5,0.5)}};
+  const m=new THREE.ShaderMaterial({uniforms:u,vertexShader:'void main(){gl_Position=vec4(position.xy,0.0,1.0);}',depthTest:false,depthWrite:false,
+    fragmentShader:'uniform sampler2D uCldRT;\n'+WD_GLSL+CLDUP_GLSL+'void main(){float i=floor(gl_FragCoord.x),o;if(i<0.5)o=cldUp(vec2(0.5),1e9).a;else if(i<1.5)o=cldUp(vec2(0.5),10.0).a;else if(i<2.5)o=wdZ('+(8388608/16777215).toFixed(9)+')/2000.0;else o=wdZ('+dLeaf.toFixed(9)+')/20.0;gl_FragColor=vec4(o);}'});
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3));const ms=new THREE.Mesh(g,m);ms.frustumCulled=false;const sc=new THREE.Scene();sc.add(ms);
+  const rt=new THREE.WebGLRenderTarget(4,1,{depthBuffer:false,stencilBuffer:false}),prev=renderer.getRenderTarget();renderer.setRenderTarget(rt);renderer.render(sc,new THREE.OrthographicCamera(-1,1,1,-1,0,1));renderer.setRenderTarget(prev);
+  const b=new Uint8Array(16);renderer.readRenderTargetPixels(rt,0,0,4,1,b);rt.dispose();m.dispose();g.dispose();cld.dispose();dep.dispose();
+  return {sky:b[0]/255,leaf:b[4]/255,far:b[8]/255*2000,near:b[12]/255*20,S,L};};
 (async()=>{const pw=playwright();let fails=0;const ok=(c,m)=>{console.log((c?'  ok   ':'  FAIL ')+m);if(!c)fails++;};
   for(const name of ['wood','canopy']){const above=PLACES[name].above;console.log(name+' ('+(above?'above':'under')+' the water):');
     const a=await shoot(pw,name,false,true),s=above?await shoot(pw,name,false,false):a,b=await shoot(pw,name,true,!above);
@@ -56,6 +70,9 @@ async function shoot(pw,name,flat,clouds){const P=await open(pw,ROOT,{width:W,he
       ok(pts.length>=GX*GY/3,'the world in front of the far plane at '+pts.length+' of '+GX*GY+' points');
       ok(under.length===0,'no point under the ground'+(under.length?': '+under.slice(0,4).map(p=>'('+p.x.toFixed(1)+', '+p.y.toFixed(1)+', '+p.z.toFixed(1)+') ground '+p.g.toFixed(1)).join(' '):''));
       ok(near.length>=REACH*pts.length,near.length+' of '+pts.length+' points on the ground (within 1.5 m)');
+      const U=a.unit;ok(U&&Math.abs(U.sky-U.S)<0.02,'a sky pixel beside a leaf takes the sky\'s cloud ('+(U&&U.sky.toFixed(3))+' of '+(U&&U.S)+'; read bilinearly '+(U&&(0.25*U.L+0.75*U.S).toFixed(3))+')');
+      ok(U&&Math.abs(U.leaf-U.L)<0.01,'a leaf pixel takes the leaf\'s ('+(U&&U.leaf.toFixed(3))+' of '+(U&&U.L)+')');
+      ok(U&&Math.abs(U.far-1600)<20&&Math.abs(U.near-10)<0.2,'the world\'s far plane read as 1600 m a step past WD.split ('+(U&&U.far.toFixed(0))+'), a leaf\'s depth as 10 m ('+(U&&U.near.toFixed(2))+')');
       ok(far.every(p=>p.t>0.3),'the sky and the horizon pass past the world\'s, and only above the lower third ('+far.length+' points)');}
     else ok(a.under>0.5&&a.refr===1&&b.refr===1,'under the water the surface had its copy of the frame ('+a.refr+', '+b.refr+')');}
   {console.log('deck (in the cloud over the forest):');const a=await shoot(pw,'deck',false,true);ok(!a.errs.length,'no page errors'+(a.errs.length?': '+a.errs.slice(0,3).join(' | '):''));

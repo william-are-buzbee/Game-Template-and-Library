@@ -446,6 +446,10 @@ diversity, believability, review) · `CHANGELOG.md` history · `HANDOFF.md` now 
   `cloudLid` hides the disc and the shell and zeroes the cloud fog's deck and caps (FOG_CAP[0], [3]): anything that reads them after `cloudPass` reads
   0. Something new drawn in the world takes the cloud in front of it for free — if it writes depth. A transparent thing that does not is drawn
   before the cloud and covered by the cloud of whatever is behind it.
+  The world's far plane is stored as `WD.split`, which a 24-bit depth rounds a step past: `wdZ` counts to `WD.split + 1e-6` as the world's (v11.328;
+  read as the horizon pass's near plane, 20 m, the land at 1600 m took no cloud). Anything that reads `WD.depth` reads it through `wdZ`, and anything
+  that lays the march at full size through `cldUp` (the overlay; the dome with depth 1e9): a plain bilinear read takes the cloud of a leaf's march
+  pixel into the sky beside it.
 - **Three clears to `scene.background`** whatever `renderer.autoClear` says (r128's WebGLBackground): a pass drawn before the main one is wiped
   unless the main scene's background is nulled for that frame (horizon.js `renderFrame`). Near-plane clipping is by view depth, not distance:
   a near plane at the far plane cuts a dome and anything off-axis to a 32° cone.
