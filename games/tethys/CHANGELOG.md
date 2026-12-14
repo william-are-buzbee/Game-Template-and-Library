@@ -16510,3 +16510,54 @@ alternated twice): the person's spot at the deck's height (−41447, 1000, −21
 1. Fall through the cloud base, and fly level just under it: any line crossing the clouds, any step in their size or haze.
 2. Fly fast past a near cloud (inside the deck or just under it): any smear trailing it.
 3. F8 against v11.329 at the same spot: the clouds' pass.
+
+## v11.331 — the clouds' close detail: lumps at the edge near the eye; cldUp quiet on Windows: the clouds' rewrite, stage 4 (14 Dec 2026)
+
+The person (14 Dec 2026): *"go ahead with the close range detail part."*
+
+- **The close detail** (clouds.js `CLD_DET`, `cldDetData`, `cldDetTex`; `cldDensT`; atmosphere.js `VOL_GLSL`'s `vDetW`; CLOUDS.md). The field is a
+  baked atlas at 750 m a cell behind a 0.05-wide edge, so from a few hundred metres a cloud's side was a smooth wall with flat shadow planes across
+  it. Within 1200 m of the eye (wholly to 300 m) the march now adds a billowed noise to the field's value before the edge: a 32³ tile of inverted cell
+  noise in three octaves, 240 m a side, made at load, carried by the wind with the field and rising through it at 0.6 m/s. Near clouds' sides break
+  into lumps and their fringes into fragments; the light march sees the same lumps. The tile is centred on its own mean (0.485 before), so the edge
+  moves out as much as in: a cloud is the same size near as far, nothing grows or shrinks as the eye comes up to it. Amplitude 0.25 of the field's
+  value; 0.07 was tried first and could hardly be seen. The tile is mipmapped and read at the level of the march's step (`vDetL`: full to a 15 m
+  step, a level coarser per doubling, at most one): read whole at the near steps, its finest octave (15 m) is finer than the steps (30 m), and inside
+  the deck before the history had settled it showed the jitter's 4×4 grid — test/depth_page.js's deck check, 12.2 levels between neighbours against
+  its 8 (main 1.8), now 3.9. Coarser levels at a distance washed the lumps out, so the level stops at one. WebGL2 only (a 3D texture); WebGL1's
+  clouds are as before.
+- **`cldUp` without the warnings** (atmosphere.js `CLDUP_GLSL`). Windows' shader compiler (FXC) warned on every load since v11.328, in the
+  person's F9 reports #321 and #322: a gradient read in a loop (X3595) and `rr`, `zz` read unset (X4000). The four texels are written out, the two
+  vectors set to 0 first, and the reads are at level 0 (`textureLod` on WebGL2, which is what a texture without mipmaps gave anyway). The same values:
+  test/depth_page.js's made-up textures (a leaf beside the sky) give what they gave.
+
+**Tests.** test/horizon.js: the tile (32³, centred to 0.500, its seam as smooth as its inside: the tile repeats without a line), the march's string,
+`cldUp` unrolled and set. test/depth_page.js (Chromium, WebGL2): the tile made as a 3D texture and mipmapped, read at its step's level in the march, given to the
+dome, `cldUp`'s level-0 reads; and its deck check (above), which the first version failed. The sandbox of horizon.js is WebGL1 (CLAUDE.md "Things that bite").
+
+**Seen** (960×540, beside main's build). From the deck's height facing a cloud bank 300–1500 m off: the bank's near side and the grey under it
+break into lumps and puffs where main has smooth walls and flat shadow planes; small fragments stand off the fringe. From under the base (−46447,
+560, −24851) and past 1200 m: as main. Shimmer, the eye held still 12 frames: the mean change from frame to frame 0.05 → 0.10 levels in 255 (p99
+0.7 → 1.0; with the mip read 0.08, p99 1.0); moving 1 m a frame, 0.11 → 0.20 (p99 1.0 → 1.7): soft, no grain. Inside the deck at
+night, three frames after a still (the history not yet settled): main's smooth fog, the first version a 4×4 grid over the right half, this a
+trace of it (3.9 levels between neighbours at most).
+
+**What it cost.** Wall time of a whole frame in headless Chromium (software WebGL, 1280×720, the high tier, the median of 40
+frames, main and this alternated twice). At the deck's height, where the detail is: the person's spot (−41447, 1000, −21851) 811.0 → 881.9 ms
+(+8.7%); facing the near bank (−48000, 1000, −25800) 734.0 → 842.7 (+14.8%). Elsewhere nothing: just under the base (−46447, 640, −24851)
+754.5 → 742.9; over the flank from 1500 m 1061.9 → 1036.4; the coast 1332.0 → 1328.4 (each within the runs' ±2.5%). On the way: the first
+version read the tile at every sample within 1200 m and cost +3.3% on the flank and +1.4% under the base as well; it now reads it only where it
+can move the edge (the tile's reach either side is `CLD_DET.dev`, so a sample further than amp·dev inside or outside the cloud is left as it was:
+the same picture to the pixel), which took both to nothing. The mip read then added about 3 points at the bank (+11.3% → +14.8%): a trilinear 3D
+read is sixteen texels where a bilinear one is eight, and software WebGL pays for each; a GPU's texture unit does it in hardware. Tried and
+dropped: the light march without the detail (about half the deck's cost), because the lumps lost their shaded undersides and went flat. On the
+person's machine the clouds' pass was 1.0 ms of 7.8 (F9 #321); expect a fraction of a millisecond, at the deck's height only. F8 is the check
+(Unseen 3).
+At load: the tile takes about 20 ms to make (the first version took 60: the loop was rewritten, the bytes the same).
+
+**Unseen, ask in this order.**
+1. Fly at the deck's height toward a cloud and along its side: do the lumps look like cloud, or like noise pasted on? Any fragments that pop in
+   or out, any boil that looks too fast.
+2. Inside the deck and just under the base: any shimmer or grain on near cloud.
+3. F8 against v11.330 at the same spot: the clouds' pass.
+4. On Windows, F9: the X3595 and X4000 warnings gone.

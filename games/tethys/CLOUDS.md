@@ -367,3 +367,16 @@ under the base the overlay laid the whole haze over the cloud at once while the 
 went milky in one frame. Both are continuous now (`VOL_DECK.soft`, `uLid.z`). The history is found by the eye's move too (the march's second output,
 the cloud's distance): measured on the fall, it took 11% off the pixels that differ between the frame on arrival and the settled one, so the
 history's lag was a small part. Still to do in stage 4: close-range detail, wisps, the far layer.
+
+**Stage 4, close detail** (v11.331, clouds.js `CLD_DET`, `cldDetData`). The field is a baked atlas at 750 m a cell, smoothed by its 0.05 edge: from
+a few hundred metres a cloud's side was a smooth wall with flat shadow planes on it. Within 1200 m of the eye (all of it to 300 m, none past 1200)
+the march adds a billowed noise to the field's value before the edge: a 32³ tile of inverted cell noise, three octaves, 240 m a side, made at load
+(about 20 ms), carried with the field by the wind and rising through it at 0.6 m/s. The edge breaks into lumps and a cloud's fringe throws small
+fragments; the light march sees the same lumps. The tile is centred on its mean, so the detail moves the edge out as much as in: a cloud is the same
+size near as far, and nothing grows or shrinks as the eye comes to it. Amplitude 0.25 of the field's value (the edge is 0.05 wide); 0.07 was tried
+first and could hardly be seen. The tile is read only where it can move the edge (within amp·`CLD_DET.dev` of it), so deep inside a cloud and
+in clear air it costs nothing; at the deck's height, where the near field is mostly edge, it costs 9–15% of a software frame. The light march sees
+the detail too: without it (tried) the lumps had no shaded undersides and read flat. The tile is mipmapped and read at the march's step (`vDetL`, at
+most a level down): read whole at the near steps (30 m) its finest octave (15 m) aliased into the jitter's 4×4 grid inside the deck until the
+history settled; read coarser at a distance, the lumps washed out. WebGL2 only (a 3D texture); WebGL1's clouds are as before.
+Still to do in stage 4: wisps, the far layer.

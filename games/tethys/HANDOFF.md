@@ -4,6 +4,13 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.331 (14 Dec 2026): the clouds' close detail — stage 4** (clouds.js `CLD_DET`, `cldDetData`; atmosphere.js `vDetW`, `CLDUP_GLSL`;
+CLOUDS.md). Within 1200 m of the eye the march adds a billowed 3D noise (a 32³ tile made at load, ~20 ms) to the field before its edge, so a near
+cloud's side breaks into lumps with shaded undersides instead of a smooth wall; centred, so a cloud is the same size near as far. WebGL2 only.
+Mipmapped, read at the march's step (the near steps showed the jitter's grid). +9–15% of a software frame at the deck's height, nothing
+elsewhere. `cldUp` unrolled: Windows' X3595 and X4000 warnings gone. Next in stage 4:
+wisps, the far layer. Unseen: v11.331 Unseen 1–4.
+
 **v11.330 (14 Dec 2026): through the cloud base without a seam; the clouds' history by the eye's move — stage 4 begun** (atmosphere.js
 `VOL_DECK.soft`, `uLid.z`, `CLDP`'s second output, `cldZAttach`; CLOUDS.md). Falling past the base, the eye's fog ended at a plane (a line across
 the clouds) and the haze came on in one frame under it; both are continuous now. The march writes its cloud's distance and the history is found
@@ -23,12 +30,6 @@ first shot ran CI's machine down to the 1 GB floor. The page's `requestPointerLo
 march's history is clamped only by neighbours at its own depth, so none while moving either; `wdZ` reads the world's far plane a step past the split
 as 1600 m, not 20 (the dotted line along a cloud's lower edge on the giant's flank). Next: stage 4, flight (close detail, wisps, the far layer, the
 history by the eye's move). Unseen: v11.328 Unseen 1–3.
-
-**v11.327 (14 Dec 2026): the clouds marched to the world's depth — the clouds' rewrite, stage 2** (atmosphere.js `cloudOver`, `CLD_OVR`, `cldMarch`,
-`WD_GLSL`; horizon.js `renderFrame`; scene.js `wdDepth`, `WD.split`; CLOUDS.md §11). Above the water on WebGL2 the horizon pass and the world share
-one depth, the march stops at it, and the cloud is laid over what was drawn; the dome takes the sky. The disc, the shell, the ground texture and the
-cloud fog's deck and caps are WebGL1's and the underwater frame's only. Inside the deck the fog's density at the eye rides the march's first 500 m (as
-thick as before). `#nodepth` gives the old clouds for comparing. Unseen: v11.327 Unseen 1–4.
 
 ## Open
 
