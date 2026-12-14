@@ -16330,6 +16330,15 @@ ground texture and the cloud fog's deck and caps are no longer used; one march d
   against 0.03 at full density): the forest at the person's in-cloud spot came out half clear. The deck's density at the eye (clouds.js
   `updateCloudFog`, FOG_CAP[3]) is now added to the march over the first 500 m (CFOG.deckR), as the world's fog had it, but stopped at the world
   like the rest. The dome's marine haze stays under the cloud from in or over the deck (`uLid.x` 0.25), as v11.319 had it with the lid.
+- **On the preview** (the person, 14 Dec 2026: *"Massive improvement, wow … dropping through them made sense for the first time"*), two lines:
+  - *Inside a cloud, a band at the horizon* (the western forest): a ray near the level runs tens of km through the deck, so its least step
+    (`dmin`, the ray over Q.march) was ~600 m and its first sample fell anywhere in the near fog's first 600 m by the dither — a brighter,
+    checkered band with a darker one under it. Inside the near fog the steps keep their fine size (VOL_DT).
+  - *From under the deck, the land through the cloud on a hard line* (a high island from the sea, and the western forest's dark horizon): the
+    dome lays the marine haze over its cloud from under the deck, the overlay laid none over the land's, so land in or behind cloud was a shade
+    darker than the sky beside it and its silhouette drew a line. The overlay now lays the same haze over its cloud, to the land's distance
+    (`mistRay`), with the eye under the base. Tried first and kept out: a denser march (×2, ×3.6 the extinction) — it hardly changed the ridge
+    and took the deck's inner shading.
 - **The old path** stays for WebGL1, under the water, with the clouds off, and with `#nodepth` in the address (the same build both ways: compare the
   look and F8's GPU time).
 
