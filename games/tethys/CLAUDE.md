@@ -36,7 +36,7 @@ node build.js            tethys.html (everything inlined), dev.html (src/*.js lo
 node build.js --test     the build, then every headless test on both tiers; exit 1 on any failure (JOBS=n side by side, SHARD=k/n one part)
 node serve.js            http://localhost:8080/dev.html (edit and refresh) or /tethys.html (the build)
 node test/types.js       the type checker over src/ against its baseline, test/types.json (also `npm run typecheck`, which CI runs)
-npm run smoke            the browser tests CI runs (test/browsers.js): node test/gpu.js --check a place at a time, test/sound.js --check a group or a mix at a time, test/boot.js, test/wcache_page.js, test/three187.js, test/horizon_page.js; SHARD=k/n one part (CI: package.json "smokeShards" 10)
+npm run smoke            the browser tests CI runs (test/browsers.js): node test/gpu.js --check a place at a time, test/sound.js --check a group or a mix at a time, test/boot.js, test/wcache_page.js, test/three187.js, test/depth_page.js, test/horizon_page.js; SHARD=k/n one part (CI: package.json "smokeShards" 10)
 ```
 
 - Node 22. Python is **not** on the person's PC; `build.py` is the same build for sandbox sessions. Change `build.js` and `build.py` together:
@@ -433,6 +433,12 @@ diversity, believability, review) · `CHANGELOG.md` history · `HANDOFF.md` now 
   debris and blood keep doubles (`pp`, `fxP`, `blP`) and give the GPU copies — write the doubles. A horizon member's mesh sits at a lattice
   point. A mesh added in world coordinates lands a cell's or region's width away. Shaders take world positions through `modelMatrix` or the
   fog's `vFogPos`, never `position`.
+- **The world is drawn into its own target, not the canvas** (v11.326, scene.js `WD`; horizon.js `renderFrame`: `wdBegin`, `wdEnd`). On WebGL2
+  the context is made without antialiasing and the frame's passes draw into WD's multisampled buffers (Q.aa: 4 samples, else none), resolved into
+  `WD.color` and `WD.depth` (the main pass's depth; the horizon pass's is cleared) and blitted to the canvas. So: `renderer.getRenderTarget()` is
+  `WD.rt`, not null, inside the frame (a check for "the screen" takes either — atmosphere.js `refrMark`); a multisampled framebuffer cannot be
+  copied from (`copyFramebufferToTexture`), it is blitted (`wdRefr`); WD's framebuffer binds are raw GL and put back as three left them. WebGL1 and
+  `#nodepth` draw to the canvas as before. test/depth_page.js holds the picture the same as `#nodepth`'s and the depth on the ground.
 - **Three clears to `scene.background`** whatever `renderer.autoClear` says (r128's WebGLBackground): a pass drawn before the main one is wiped
   unless the main scene's background is nulled for that frame (horizon.js `renderFrame`). Near-plane clipping is by view depth, not distance:
   a near plane at the far plane cuts a dome and anything off-axis to a 32° cone.
@@ -455,7 +461,7 @@ diversity, believability, review) · `CHANGELOG.md` history · `HANDOFF.md` now 
   days, a fraction moving the hour; boot is phase 0.6 of `YEAR_D` 185, so `skip(28)` is the windy peak and `skip(120)` the still); `falls()`, `palls()` (pall ground nearest the stage: `tp(4830,3361,-650)`, test/places.js `deep`), `milky()` (each with the `tp()` or `skip()` to it); `wmap.st`
   (what the world map cost); `report()` (F9); `probe()` (F8);
   `machine('home')` (this browser's name in its reports); `tier()` (this start's tier, why, and the machine's verdict; `tier('forget')` judges again).
-- **The URL**: `#low` `#high`, `#zoo`, `#lab` or `#lab=<base64 spec>`, `#bench` (it arms the first click: an audio context needs a gesture),
+- **The URL**: `#low` `#high`, `#nodepth` (v11.326: the world drawn to the canvas as to v11.325, nothing kept — for comparing the cost on one machine), `#zoo`, `#lab` or `#lab=<base64 spec>`, `#bench` (it arms the first click: an audio context needs a gesture),
   `#creator` (grants the menu's creator word), `#stage` (v11.280: a new game starts at the stage, player.js `STAGE`, the shallows nearest the
   origin, not in random shallows (save.js `startNew`, `startSpot`); test/stub.js always sets it, so a test's start is the same every run).
 - **The menu**: new game, continue — the slot whose world the menu shows, into it at once, and only it: not there after a death that ended the

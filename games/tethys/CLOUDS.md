@@ -312,3 +312,29 @@ line."* 2 and 3 are v11.318 (clouds.js `rainAir`: the shaft's chord on every fog
 the flyers. Seen with v11.318: from 300 m a shower 2.5 km off is a darker wall over the sea with the sea under it darkened, where it was nothing;
 one 5 km off is a band at the horizon, its true size (650 m of shaft under the deck); from over the deck the shaft is under its own cell's
 cloud, which is why 1 is the one that reads from there.
+
+## 11. The clouds marched to the world (the rewrite, 13 Dec 2026)
+
+**Why.** Since v11.314 the volume has been laid over the world by pieces that guess where the world is: the dome behind it, a disc on the deck's top
+(v11.314), a shell round the eye inside the deck (v11.325), a 200 m ground texture to stop the march (v11.325), a fixed distance inside a cloud
+(v11.325). None of them knows what the world drew at a pixel, so each fix leaked somewhere else. The person, 13 Dec 2026, on #312's preview: the
+cloud "just exist on top" of the trees, "spots where the clouds just come out and exist in front of you rather than there being fog", a hard line where
+the 200 m ground and the real hill disagree — and the storm's fog, worked out on each surface, "looked great". And: *"We are ultimately going to add
+flying animals who go above the cloudline and pass through clouds during gameplay. So we have to get this right in a way that allows for real
+physical clouds that feel good, particle effects, trailing wisps of clouds, rendering far out into the distance."*
+
+**The plan** (proposed 13 Dec 2026): the world drawn first into a target that keeps its depth; the cloud marched for each pixel of its low-resolution
+pass from the eye to the world's surface there (or the volume's far side); laid over the world. Below, inside, above and through the deck are one
+path, and the disc, the shell, the ground texture and the in-cloud fog band go. In stages, each its own pull request with its cost measured:
+1. the world into its own target, its depth kept (nothing seen changes; what it costs) — v11.326;
+2. the march reads the depth (on WebGL2 the disc, the shell and the ground texture are no longer used; they stay as WebGL1's path, below);
+3. the cloud's edges against thin things (leaves, branches) when the half-size march is laid at full size;
+4. for flight: the cloud's detail up close (a 3D noise), wisps and particles in it, the far layer past the march.
+
+**Decided** (the person, 13 Dec 2026): *"go ahead and go with our current version of tethys"* — three.js r128, not the r187 upgrade first; *"I don't
+mind everything being on WebGL1, if that's what everyone has … We can always make an upgraded version eventually"*; *"Go for your stages and order."*
+The new path is WebGL2's — nearly every browser in use has it, and the cloud volume's pass (CLDP) has been WebGL2-only since v11.188 — and a WebGL1
+browser keeps the clouds as they are, which is what everyone gets where WebGL2 is missing.
+And (14 Dec 2026), told that WebGL2 is what nearly everyone has: *"Yes, webGL2, thats perfect. Clearly the correct choice and we can make new
+clouds for webgl1 later. As long as we note that, we're good to just keep moving forward."* **Noted for later:** WebGL1 browsers keep the v11.325
+clouds (the dome's march, the disc, the shell, the ground texture) until a WebGL1 version of the new clouds is made.
