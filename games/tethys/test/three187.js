@@ -21,12 +21,13 @@ const BAD=/not as expected|program not valid|Shader Error|THREE\.WebGLProgram|TH
       let pools=0,drawn=0;for(const P of POOLS.values()){pools++;if(P.nDraw>0)drawn++;}let casters=0,packed=0;
       for(const c of creatures){if(!c.cast)continue;for(const o of c.shM){casters++;if(o.customDepthMaterial&&o.customDepthMaterial.depthPacking===THREE.RGBADepthPacking)packed++;}}
       const gl=renderer.getContext(),px=new Uint8Array(4);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);
-      return {rev:THREE.REVISION,done:done,pools:pools,drawn:drawn,casters:casters,packed:packed,progs:renderer.info.programs.length,refr:surfaceU.uRefrOn.value,cons:window.__cons};},a);
+      return {rev:THREE.REVISION,done:done,pools:pools,drawn:drawn,casters:casters,packed:packed,progs:renderer.info.programs.length,refr:surfaceU.uRefrOn.value,wd:[WD.on,WD.samples,WD.frames],cons:window.__cons};},a);
     ok(r.rev==='187','three.js r'+r.rev+' loaded (its module, its minified core by the import map)');
     ok(r.done,'the boot through on r187');
     ok(r.drawn>0,'the plants drawn under water: '+r.drawn+' of '+r.pools+' pools with plants in view (their pulled colour compiles: a vec4 on r187)');
     ok(r.casters>0&&r.packed===r.casters,'the creatures cast with their depth packed as r128 packs it: '+r.packed+' of '+r.casters+' meshes');
-    ok(r.refr===1,'the refraction\'s copy of the frame taken (a FramebufferTexture)');
+    ok(r.wd[0]&&r.wd[2]>0,'the world drawn into its own target (v11.326, scene.js WD: '+r.wd.join(', ')+'; setRenderTargetFramebuffer)');
+    ok(r.refr===1,'the refraction\'s copy of the frame taken (blitted from the world\'s target; a FramebufferTexture under #nodepth)');
     const bad=[...new Set(r.cons.concat(cons))].filter(s=>BAD.test(s));
     ok(!bad.length,'no shader failed and no light chunk was not as expected'+(bad.length?': '+bad.slice(0,3).join(' | '):'')+' ('+r.progs+' programs)');
     ok(!P.errs.length,'no page errors'+(P.errs.length?': '+P.errs.slice(0,3).join(' | '):''));

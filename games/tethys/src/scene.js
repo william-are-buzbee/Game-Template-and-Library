@@ -46,10 +46,56 @@ const Q=(function(){
   // made 10 ms frames all through a cell's load: fine at 60 Hz, a hitch at 120.
 })();
 
-const renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:Q.aa});
+// The world's own target (v11.326; the person, 13 Dec 2026, on the clouds' rewrite: "Go for your stages and order"). The clouds are to be marched to
+// whatever the world drew at each pixel (stage 2), so the world's depth has to outlive its pass: a canvas's depth cannot be read. On WebGL2 the canvas
+// is asked for without its own antialiasing and the world is drawn into WD's buffers instead — multisampled as the canvas was (Q.aa: WD.samples), then
+// resolved, colour and depth in one blit, into two textures, and the colour blitted to the canvas. #nodepth in the address keeps the old way (the
+// canvas antialiased, nothing kept), for comparing the two on one machine; WebGL1, or a context or buffer refused, is the old way too.
+const WD_CTX=(function(){if(HASH_FLAGS.indexOf('nodepth')>=0||typeof canvas.getContext!=='function')return null;
+  try{const g=canvas.getContext('webgl2',{alpha:false,depth:true,stencil:false,antialias:false,premultipliedAlpha:true,preserveDrawingBuffer:false,powerPreference:'default'});return typeof WebGL2RenderingContext!=='undefined'&&g instanceof WebGL2RenderingContext?g:null;}catch(e){return null;}})(); // a WebGL2 context or none (the tests' stub canvas answers anything)
+const renderer=new THREE.WebGLRenderer(WD_CTX?{canvas:canvas,context:/** @type {any} */(WD_CTX)}:{canvas:canvas,antialias:Q.aa});
 if(T187)/** @type {any} */(renderer).outputColorSpace=/** @type {any} */(THREE).LinearSRGBColorSpace; // v11.218: written as computed, as r128 wrote it
 const GL2=!!(renderer.capabilities&&renderer.capabilities.isWebGL2); // WebGL2 (v11.187): the caustic's tiles as one array (CAU_ARR) and the flora's variants pulled (VPULL_GLSL); WebGL1 (and the tests' stub) as before
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,Q.pr));
+// WD (v11.326): the world's buffers. fb is what the world is drawn into (three binds it through WD.rt, a target whose framebuffer is this one): with
+// samples, renderbuffers resolved into rfb by wdEnd; without (the low tier: no antialiasing), the textures themselves. color and depth wrap the two
+// textures for the shaders (three binds a texture's __webglTexture when it has nothing to upload). The canvas then takes the colour by a blit. Raw GL
+// throughout: r128 resolves a multisampled target after every render into it (the horizon pass and the world would be two resolves) and keeps no depth
+// in a canvas; framebuffer binds go round three's cache and are put back as three left them.
+const WD={on:!!WD_CTX,samples:0,w:0,h:0,fb:/** @type {any} */(null),rfb:/** @type {any} */(null),cb:/** @type {any} */(null),db:/** @type {any} */(null),ct:/** @type {any} */(null),dt:/** @type {any} */(null),
+  rf:/** @type {any} */(null),rft:/** @type {any} */(null),rw:0,rh:0,rt:/** @type {any} */(null),color:/** @type {any} */(null),depth:/** @type {any} */(null),refr:/** @type {any} */(null),v:new THREE.Vector2(),why:'',frames:0}; // color, depth, refr: three textures, made with the target (none without it: the tests' stub has no Texture)
+if(WD.on){const gl=/** @type {WebGL2RenderingContext} */(WD_CTX);WD.samples=Q.aa?Math.min(4,gl.getParameter(gl.MAX_SAMPLES)||0):0;
+  WD.rt=new THREE.WebGLRenderTarget(1,1,{depthBuffer:true,stencilBuffer:false,generateMipmaps:false});
+  for(const k of ['color','depth','refr']){WD[k]=new THREE.Texture();WD[k].generateMipmaps=false;}}
+function wdTex(gl,w,h,ifmt,filt){const t=gl.createTexture(),st=/** @type {any} */(renderer.state);st.bindTexture(gl.TEXTURE_2D,t);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,filt);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,filt);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texStorage2D(gl.TEXTURE_2D,1,ifmt,w,h);st.bindTexture(gl.TEXTURE_2D,null);return t;}
+function wdWrap(t,glt){/** @type {any} */(renderer.properties.get(t)).__webglTexture=glt;}
+function wdFree(gl){for(const k of ['fb','rfb'])if(WD[k]){gl.deleteFramebuffer(WD[k]);WD[k]=null;}for(const k of ['cb','db'])if(WD[k]){gl.deleteRenderbuffer(WD[k]);WD[k]=null;}for(const k of ['ct','dt'])if(WD[k]){gl.deleteTexture(WD[k]);WD[k]=null;}}
+function wdBuild(gl,w,h){wdFree(gl);const S=WD.samples,ok=fb=>{const s=gl.checkFramebufferStatus(gl.FRAMEBUFFER);if(s!==gl.FRAMEBUFFER_COMPLETE)throw new Error('the world\'s framebuffer incomplete ('+s+')');return fb;};
+  WD.ct=wdTex(gl,w,h,gl.RGBA8,gl.LINEAR);WD.dt=wdTex(gl,w,h,gl.DEPTH_COMPONENT24,gl.NEAREST);
+  const tex=()=>{const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,WD.ct,0);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,WD.dt,0);return ok(f);};
+  try{if(S>0){WD.fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,WD.fb);
+      WD.cb=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,WD.cb);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,S,gl.RGBA8,w,h);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.RENDERBUFFER,WD.cb);
+      WD.db=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,WD.db);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,S,gl.DEPTH_COMPONENT24,w,h);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,WD.db);
+      gl.bindRenderbuffer(gl.RENDERBUFFER,null);ok(WD.fb);WD.rfb=tex();}
+    else WD.fb=WD.rfb=tex();}
+  finally{gl.bindFramebuffer(gl.FRAMEBUFFER,null);}
+  WD.w=w;WD.h=h;wdWrap(WD.color,WD.ct);wdWrap(WD.depth,WD.dt);
+  const R=WD.rt,P=/** @type {any} */(renderer);if(typeof P.setRenderTargetFramebuffer==='function')P.setRenderTargetFramebuffer(R,WD.fb);else /** @type {any} */(renderer.properties.get(R)).__webglFramebuffer=WD.fb;
+  R.width=w;R.height=h;R.viewport.set(0,0,w,h);R.scissor.set(0,0,w,h);}
+function wdOff(why){WD.on=false;WD.why=why;console.warn('the world\'s own target is off, drawing to the canvas: '+why);try{wdFree(/** @type {WebGL2RenderingContext} */(WD_CTX));}catch(e){}}
+function wdBegin(){ // horizon.js renderFrame, before the frame's passes: the world's target bound, at the drawing buffer's size; false: draw to the canvas
+  if(!WD.on)return false;const gl=/** @type {WebGL2RenderingContext} */(WD_CTX);renderer.getDrawingBufferSize(WD.v);const w=WD.v.x|0,h=WD.v.y|0;
+  if(w<1||h<1)return false;if(w!==WD.w||h!==WD.h){try{wdBuild(gl,w,h);}catch(e){wdOff(e.message);return false;}}
+  renderer.setRenderTarget(WD.rt);return true;}
+function wdBlit(gl,from,to,w,h,mask){gl.bindFramebuffer(gl.READ_FRAMEBUFFER,from);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,to);gl.blitFramebuffer(0,0,w,h,0,0,w,h,mask,gl.NEAREST);}
+function wdEnd(){ // after the frame's passes: resolved (with samples) into the textures, the colour onto the canvas, three's binding back to the canvas
+  const gl=/** @type {WebGL2RenderingContext} */(WD_CTX),w=WD.w,h=WD.h;renderer.setRenderTarget(null);
+  if(WD.samples>0)wdBlit(gl,WD.fb,WD.rfb,w,h,gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);wdBlit(gl,WD.rfb,null,w,h,gl.COLOR_BUFFER_BIT);gl.bindFramebuffer(gl.FRAMEBUFFER,null);WD.frames++;}
+function wdRefr(){ // atmosphere.js refrMark, under the water, in the world's pass: the frame so far into WD.refr (a texture of its own: the colour texture is fb's own without samples), three's binding back to fb
+  const gl=/** @type {WebGL2RenderingContext} */(WD_CTX),w=WD.w,h=WD.h;
+  if(WD.rw!==w||WD.rh!==h){if(WD.rf){gl.deleteFramebuffer(WD.rf);gl.deleteTexture(WD.rft);}WD.rft=wdTex(gl,w,h,gl.RGBA8,gl.LINEAR);WD.rf=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,WD.rf);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,WD.rft,0);WD.rw=w;WD.rh=h;wdWrap(WD.refr,WD.rft);}
+  wdBlit(gl,WD.fb,WD.rf,w,h,gl.COLOR_BUFFER_BIT);gl.bindFramebuffer(gl.FRAMEBUFFER,WD.fb);}
 // ---------- the resolution that holds the frame (v11.188) ----------
 // The person, 20 Nov 2026, on v11.187's third call (a low tier for a weak machine): "I'm not knowledgeable about dynamic resolution, but I'm open to whatever
 // you think would help run on lower end GPUs." A weak GPU is held by its pixels (test/fill.js: the terrain, the sky, the surface, the fog in every

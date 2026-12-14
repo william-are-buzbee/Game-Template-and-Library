@@ -32,7 +32,7 @@ try{ast=acorn.parse(js,{ecmaVersion:2022,sourceType:'script',locations:true,onCo
 catch(e){console.error('lint: parse error '+e.message);process.exit(1);}
 
 // what the browser (and the test stub) provide
-const GLOBALS=new Set(('THREE window document navigator location screen innerWidth innerHeight devicePixelRatio performance '+
+const GLOBALS=new Set(('THREE window document navigator location screen innerWidth innerHeight devicePixelRatio performance WebGL2RenderingContext '+
   'requestAnimationFrame setTimeout clearTimeout setInterval clearInterval addEventListener removeEventListener console '+
   'Math Object Array Number String Boolean JSON Date Error RegExp Symbol Promise Set Map WeakMap Function '+
   'Float32Array Float64Array Uint8Array Uint16Array Uint32Array Int8Array Int16Array Int32Array ArrayBuffer '+

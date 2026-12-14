@@ -16264,3 +16264,46 @@ it; from the flank's clear air (−5200, 1500) the near clouds soft on the slope
 5. Flying in and out of a cloud's top and base: no jump as the lid changes (the disc over the deck, the shell inside)?
 6. Inside any cloud, on land or over the sea: no line at the level; things fade into it by their distance; walking out of a cloud, does the near
    cloud come in smoothly?
+
+## v11.326 — the world drawn into its own target, its depth kept: the clouds' rewrite, stage 1 (13 Dec 2026)
+
+The person (13 Dec 2026), on #312's preview: inside the deck the cloud still sat on top of the trees and came out "in front of you rather than there
+being fog", and from above "you can see the clouds again"; then, *"Is there some just, larger solution that will fix the entirety of these issues?
+… We are ultimately going to add flying animals who go above the cloudline and pass through clouds during gameplay."* The answer (CLOUDS.md §11):
+every fix since v11.314 has guessed where the world is — the deck's top, a 200 m ground, a fixed distance — because the world's depth is gone once
+its pass is drawn. March the cloud to what the world drew at each pixel and the guesses go. *"Go for your stages and order."* This is stage 1: the
+depth kept. Nothing seen changes.
+
+- **The world's own target** (scene.js `WD`, `WD_CTX`, `wdBegin`, `wdEnd`; horizon.js `renderFrame`). On WebGL2 the canvas's context is made without
+  antialiasing, and the frame's passes — the horizon pass, then the world — draw into WD's framebuffer: 4-sample colour and depth renderbuffers
+  (Q.aa; none on the low tier, which draws into the textures themselves), resolved in one blit into a colour texture and a 24-bit depth texture
+  (`WD.color`, `WD.depth`: the world's depth, the horizon pass's cleared under it as before), and the colour blitted to the canvas. Raw GL: r128
+  resolves a multisampled target after every render into it (two resolves a frame here), and three binds WD's framebuffer through a target that
+  holds it (`WD.rt`; r187's `setRenderTargetFramebuffer`). The binds go round three's cache and are put back as three left them.
+- **Under the water** the surface's refraction copies the frame so far (atmosphere.js `refrMark`), and a multisampled framebuffer cannot be copied
+  from: it is blitted into a texture of its own (`wdRefr`, `WD.refr`).
+- **`#nodepth`** in the address draws to the canvas as v11.325 did (antialiased by the canvas, nothing kept): the same build both ways, for the
+  person's GPU to say what the target costs. WebGL1, or a context or buffer refused, is that way too.
+
+**Tests.** test/depth_page.js (smoke, new): in the coast wood and under the water off the flats, the world in its target with 4 samples, `#nodepth`
+on the canvas, the frame the same pixel for pixel both ways (it is: 0 channels differ, both places); in the wood a 16 × 9 grid of points rebuilt
+from the kept depth — none under the ground, 104 of 119 within 1.5 m of it (the rest bark and leaves), the sky past the far plane reading 1;
+under the water the surface had its copy. test/gpu.json: the counts that move, below.
+
+**What it cost.** The draws, triangles, programs and uniforms the same at all seven bench places (test/gpu.js); what moves is the resolve and the
+blit: `copied` +11.0 MB a frame at 1600×900 (two blits of the frame; under the water the refraction's copy was one already: 5.5 → 16.5 MB), and
+`passes` 5 → 9 above the water and 11 below (the counter counts framebuffer binds, and the blits make four). test/gpu.json updated with them (and
+with what had drifted under 10% since it was last written, v11.314: uniforms ±3%, the ground texture's 1.9 MB at boot). The whole frame on the wall
+clock, the same build with and without `#nodepth` (1280×720, swiftshader, the median of 30 frames, a b b a): the coast 1325 against 1329 ms (×0.997),
+the wood 1237 against 1225 (×1.009) — noise. A software GPU is a poor judge of a resolve, though: on a real one the new work is one depth resolve
+(4 samples of 24 bits) and one copy of the colour at the drawing buffer's size, which at the person's 1.5× pixel ratio on a 1080p screen is ~100 MB
+of memory traffic a frame — about 0.4 ms on an RTX 4060 by its bandwidth, more on a laptop's integrated GPU. That is the number to read on the
+preview: F8's GPU time with and without `#nodepth`. The low tier (no antialiasing) draws into the textures directly: no resolve, only the copy.
+
+**Seen.** The bench's coast at noon, 800×448, beside main (#312 merged): the same pixel for pixel (and test/depth_page.js's two places at
+640×360, both ways).
+
+**Unseen, ask in this order.**
+1. Anything different at all, anywhere — above the water, under it, in the menu, on resizing the window? It should look exactly as v11.325.
+2. F8's GPU time at the same spot with the address ending in `#nodepth` and without: how much the target costs on your machines (the RTX 4060,
+   and a work tower's Intel UHD 730 on the low tier).
