@@ -239,7 +239,7 @@ body.creator #title{opacity:0!important}
 <div id="fade" class="layer"></div>
 <canvas id="spark" class="layer"></canvas>
 <div id="stats"></div>
-<script>window.TETHYS_BUILD={v:"v11.327",wh:"da82fb849cf0e5f5"};</script>
+<script>window.TETHYS_BUILD={v:"v11.328",wh:"5a333ce84e2f02d9"};</script>
 <script>
 // loader.js — the page's loader, in tethys.html only, outside the game's bundle and before it: three.js and the world cache fetched side by side, then the
 // game. Since v11.215 (three.js-ready) three.js is loaded as a module — every release after r160 is only that — with import(); its exports are copied onto
@@ -16951,6 +16951,26 @@ const CL_LIT={sat:0.30,shD:0.92,shN:0.45,litN:0.80,moon:0.30,rain:0.55,soft:0.12
 // depression, and the backscattered light of the reddened sun above it as a pink band (the anti-twilight arch, `belt` × the horizon's brightness × `bK`, `bw`
 // wide); the shadow eased in over the lowest `foot` (sine): the haze line at the horizon stays the sea's far colour, which does not carry the shadow; the band from the sun at sin `b`[3] down to `b`[0], the shadow `s`; across the half of the sky away from the sun.
 const AIRGLOW={col:[0.0050,0.0058,0.0054],r:0.9723,max:4.0,ext:0.06},TWI={foot:0.025,e0:0.01,e1:0.85,bw:0.04,belt:[1.0,0.55,0.62],bK:0.6,shC:[0.55,0.62,0.88],shK:0.8,b:[-0.12,-0.06,0.02,0.06],s:[-0.14,-0.09,-0.01,0.01]};
+// The world's depth for the clouds (v11.327; CLOUDS.md §11, stage 2). WD.depth (scene.js) holds both passes: the horizon pass drawn into the back
+// half of the depth range (uWDk.x = WD.split to 1) with its own camera's planes (uHzK), the world into the front half (0 to WD.split) with the camera's
+// (uWDk.yz), so nothing between them is cleared. wdZ: a stored depth back to the view's depth (m), 1e9 where nothing was drawn (the sky).
+// The world's far plane is stored as WD.split, which a 24-bit depth rounds to a step past it (v11.328): to WD.split + 1e-6 is the world's (the horizon pass's
+// near plane would be 20.00004 m there, where it draws nothing), not the horizon pass's 20 m — read as that, a pixel at the world's edge took no cloud (dark specks
+// along 1600 m on the giant's flank) and the march's rays there stopped at 20 m.
+const WD_U={uWD:{value:WD.depth},uWDk:{value:new THREE.Vector4(0.5,0.2,1600,0)},uHzK:{value:new THREE.Vector2(20,250000)},uFwd:{value:new THREE.Vector3(0,0,-1)},uNearK:{value:0},uLoTx:{value:new THREE.Vector2(1,1)}};Object.assign(skyU,WD_U); // v11.328: the dome's too (cldUp)
+const WD_GLSL='uniform sampler2D uWD;uniform vec4 uWDk;uniform vec2 uHzK;uniform vec3 uFwd;uniform float uNearK;uniform vec2 uLoTx;\nfloat wdZ(float d){if(d<uWDk.x+1e-6){float w=min(d/uWDk.x,1.0);return uWDk.y*uWDk.z/(uWDk.z-w*(uWDk.z-uWDk.y));}if(d<1.0){float w=(d-uWDk.x)/(1.0-uWDk.x);return uHzK.x*uHzK.y/(uHzK.y-w*(uHzK.y-uHzK.x));}return 1e9;}\n';
+// cldUp (v11.328, from CLD_OVR's own of v11.327): the march's cloud at a full-size pixel uv whose depth is z (1e9 the sky) — the four march pixels
+// round it, each weighted by its share (bilinear) and by how near its depth is to z (CLD_OVER.k: e^(−k·r²), r the difference over the nearer); where none
+// is near (a twig thinner than a march pixel), the nearest-depth one, its cloud scaled by the depths' ratio, no less than the eye's cloud fog to z (uNearK).
+// The overlay's for what the world drew; the dome's for the sky (z 1e9) since v11.328: read bilinearly, a sky pixel beside a leaf took the march pixel that
+// ran to the leaf and stopped, and every leaf and branch against a cloud wore a rim of clear sky.
+const CLD_OVER={k:400,same:'0.0015'}; // same: under it all four march pixels count as at the pixel's depth (e^(−k·r²) over 0.999)
+const CLDUP_GLSL='vec4 cldUp(vec2 uv,float z){vec2 q=uv/uLoTx-0.5,i0=floor(q),f=q-i0;vec4 rr,zz;'+
+  'for(int k=0;k<4;k++){vec2 o=vec2(mod(float(k),2.0),floor(float(k)*0.5));float zi=wdZ(texture2D(uWD,(i0+o+0.5)*uLoTx).r);zz[k]=zi;rr[k]=abs(zi-z)/max(min(zi,z),1e-3);}'+
+  'if(max(max(rr.x,rr.y),max(rr.z,rr.w))<'+CLD_OVER.same+')return texture2D(uCldRT,uv);vec4 acc=vec4(0.0),best=vec4(0.0);float ws=0.0,bz=1e9,br=1e9;'+ // all four at its depth: the filtered read (most pixels; the sky's)
+  'for(int k=0;k<4;k++){vec2 o=vec2(mod(float(k),2.0),floor(float(k)*0.5)),tuv=(i0+o+0.5)*uLoTx;vec4 c=texture2D(uCldRT,tuv);float r=rr[k];'+
+  'float w=mix(1.0-f.x,f.x,o.x)*mix(1.0-f.y,f.y,o.y)*exp(-'+CLD_OVER.k.toFixed(1)+'*r*r);acc+=c*w;ws+=w;if(r<br){br=r;best=c;bz=zz[k];}}'+
+  'if(ws>1e-4)return acc/ws;float an=1.0-exp(-uNearK*min(z,'+CFOG.deckR.toFixed(1)+')),a=min(best.a,max(best.a*clamp(z/bz,0.0,1.0),an));return best*(a/max(best.a,1e-4));}\n';
 const VOL_GLSL=['float vMaxT=1e9,vNearK=0.0;\nfloat gndH(vec2 p){return texture2D(uGnd,(p-uGndT.xy)*uGndT.zw).r*'+(255*GND.q).toFixed(1)+'-uGndE;}\nvec4 cloudVol(vec3 d,vec3 zen,vec3 hor){float up=d.y;float base=uCldB.w-uCam.y,top=base+uVolT.y;float dk=smoothstep(-'+VOL_DECK.blend.toFixed(1)+',0.0,-base);if((abs(up)<0.004&&dk<=0.0)||uFxCloud<0.5)return vec4(0.0);float far=mix('+VOL_FAR.toFixed(1)+','+(VOL_FAR*VOL_DECK.far).toFixed(1)+',dk);float t0,t1,cv=0.0,gk=1.0;', // v11.314: down too, from over the base (CLD_LID); v11.317: dk, the eye at the deck (below)
   '  if(up>=0.0){up=max(up,1e-5);if(top<=0.0)return vec4(0.0);t0=base>0.0?base/up:0.0;t1=min(top/up,far);}else{up=min(up,-1e-5);if(base>=0.0)return vec4(0.0);cv=dot(d.xz,d.xz)*'+(0.5/VOL_DECK.R).toExponential(6)+';float qt=-top,qb=-base,Dt=up*up-4.0*cv*qt;if(Dt<0.0)return vec4(0.0);float sD=sqrt(Dt);'+ // v11.319: the deck curved with the planet (VOL_DECK.R), the roots in their stable forms
   't0=qt>0.0?2.0*qt/(sD-up):0.0;float tx=qt>0.0?(cv>1e-12?qt/(cv*t0):1e9):(-up-sD<-1e-9?2.0*qt/(-up-sD):1e9),Db=up*up-4.0*cv*qb,tb=Db>=0.0?2.0*qb/(sqrt(Db)-up):1e9;t1=min(min(tb,tx),t0+far);gk=smoothstep(0.0,'+VOL_DECK.graze.toFixed(2)+',sD/(-up));}'+
@@ -16967,7 +16987,7 @@ const VOL_GLSL=['float vMaxT=1e9,vNearK=0.0;\nfloat gndH(vec2 p){return texture2
 const SKY_FS=[DITHER_PARS,EYE_GLSL,'uniform vec3 uZen,uHor,uGlow,uSunC,uLumC,uCirrC,uSun,uMoon,uLum,uCam,uDeckC;uniform vec2 uWind,uUpper;uniform float uDay,uNight,uCover,uRain,uMoonL,uLumL,uStarT,uTime,uBow,uCloudH,uCirrusH,uCirr,uCamH,uSkyStep,uEclS,uEclL,uFxCloud,uDeckL,uEye;uniform vec4 uSkyFx,uSkD;uniform sampler2D uFloorMap;uniform vec2 uWmO;',
   'uniform vec3 uMistL;uniform vec4 uMist,uMistC,uMistW,uCld,uCldB,uCellA,uCellB;uniform vec2 uVolT;uniform vec3 uPlanD[3];uniform vec4 uPlanC[3];uniform sampler2D uCldRT;uniform vec4 uCldRes;uniform float uFrJ;uniform vec4 uLid;uniform sampler2D uGnd;uniform vec4 uGndT;uniform float uGndM,uGndE,uLidS;varying vec3 vDir;',
   MIST_GLSL,
-  SKY_NOISE_GLSL,CLD_GLSL,CLOUD_GLSL,CLD_VOL_GLSL,VOL_GLSL,
+  SKY_NOISE_GLSL,CLD_GLSL,CLOUD_GLSL,CLD_VOL_GLSL,WD_GLSL+CLDUP_GLSL,VOL_GLSL,
   'float curtain(vec3 d,inout vec3 col,vec4 C,vec3 shd){if(C.w<0.01||d.y<0.0)return 0.0;vec2 c=C.xy-uCld.xy-uCam.xz;float R=inversesqrt(C.z)*'+SHWR.shaft.toFixed(2)+';float hz=max(length(d.xz),1e-4);vec2 dd=d.xz/hz;float tc=dot(c,dd),h2=dot(c,c)-tc*tc;if(h2>R*R||tc+R<0.0)return 0.0;',
   '  float w=sqrt(R*R-h2),t0=max(tc-w,0.0),t1=min(tc+w,uCloudH*hz/max(d.y,1e-3));if(t1<=t0)return 0.0;float a=(1.0-exp(-(t1-t0)/(hz*'+SHWR.vis.toFixed(1)+')))*C.w*smoothstep(0.0,0.35,1.0-h2/(R*R));float fk=1.0-exp(-t0/9000.0),mh=1.0-exp(-mistRay(uCamH,uCamH+d.y*(t0/hz),t0/hz));col=mix(col,mix(mix(shd*0.9,uHor,fk*0.85),uMistC.rgb,mh),a);return a;}', // a ray\'s ground-distance entry and exit of the shaft (a circle in xz), the exit cut where the ray reaches the base; denser toward the axis; fogged toward the horizon by its distance
   'vec3 rotAx(vec3 v,vec3 ax,float a){float c=cos(a),s=sin(a);return v*c+cross(ax,v)*s+ax*dot(ax,v)*(1.0-c);}',
@@ -17007,7 +17027,7 @@ const SKY_FS=[DITHER_PARS,EYE_GLSL,'uniform vec3 uZen,uHor,uGlow,uSunC,uLumC,uCi
   '  col=mix(col,uCirrC,cirrusA(d));',
   // the cumulus deck, marched base to top
   '  vec4 cdk;float ca;float lw=uLid.x>1.5?0.0:1.0;if(uLid.x>0.5&&uLid.x<1.5&&d.y<0.0){float hz=dot(d.xz,d.xz),cv=hz*'+(0.5/VOL_DECK.R).toExponential(6)+',D=d.y*d.y+4.0*cv*uLid.y;if(D>=0.0)lw=step(uLid.z,-2.0*uLid.y/(sqrt(D)-d.y)*sqrt(hz));}'+ // v11.319: a ray that meets the lid is the lid's (CLD_LID), so the cloud is laid once; v11.321: met on the planet's curve, as the disc is bent (uLid.y the lid's height from the eye, uLid.z its inner radius)
-  'if(uCldRes.z>0.5){cdk=texture2D(uCldRT,gl_FragCoord.xy*uCldRes.xy)*lw;ca=cdk.a;col=col*(1.0-ca)+cdk.rgb*uCldRes.w;}else{cdk=cloudVol(d,uZen,uHor);ca=cdk.a*lw;if(ca>0.001)col=mix(col,cdk.rgb,ca);}', // the volume (v11.89); since v11.188 marched at Q.cloudRes of the screen (CLDP below), premultiplied, read back here — the same blend
+  'if(uCldRes.z>0.5){vec2 cuv=gl_FragCoord.xy*uCldRes.xy;cdk=(uWDk.w>0.5?cldUp(cuv,1e9):texture2D(uCldRT,cuv))*lw;ca=cdk.a;col=col*(1.0-ca)+cdk.rgb*uCldRes.w;}else{cdk=cloudVol(d,uZen,uHor);ca=cdk.a*lw;if(ca>0.001)col=mix(col,cdk.rgb,ca);}', // the volume (v11.89); since v11.188 marched at Q.cloudRes of the screen (CLDP below), premultiplied, read back here — the same blend
   // the showers' rain curtains (v11.88): the shaft under each cell as a vertical cylinder from the sea to the base, the ray's path through it
   '  float cta=0.0;if(uFxCloud>0.5){vec3 shdC=mix(uZen*0.42+uHor*0.36,uHor*0.5,0.5)*(0.85-0.35*uRain);cta=max(curtain(d,col,uCellA,shdC),curtain(d,col,uCellB,shdC));}',
   // the boundary layer seen edge on: the marine haze (and the spray) to infinity, whitening the lowest degrees and glowing toward the light
@@ -17045,22 +17065,20 @@ const sky=(function(){const g=new THREE.SphereGeometry(FAR*0.94,24,12);
 // hundreds of metres off) and the history is clamped to the 3×3 around the pixel in this frame (so a cloud that moved, or the eye that did, leaves no
 // trail), then blended in at 1 − CLDT.a. Over ~10 frames every pixel has taken every offset, at the target's own sharpness. Reset (CLDT.a 1) on the
 // first frame, a resize, or a frame the pass did not run.
-const CLDT={a:0.12};
-// The world's depth for the clouds (v11.327; CLOUDS.md §11, stage 2). WD.depth (scene.js) holds both passes: the horizon pass drawn into the back
-// half of the depth range (uWDk.x = WD.split to 1) with its own camera's planes (uHzK), the world into the front half (0 to WD.split) with the camera's
-// (uWDk.yz), so nothing between them is cleared. wdZ: a stored depth back to the view's depth (m), 1e9 where nothing was drawn (the sky).
-const WD_U={uWD:{value:WD.depth},uWDk:{value:new THREE.Vector4(0.5,0.2,1600,0)},uHzK:{value:new THREE.Vector2(20,250000)},uFwd:{value:new THREE.Vector3(0,0,-1)},uNearK:{value:0}};
-const WD_GLSL='uniform sampler2D uWD;uniform vec4 uWDk;uniform vec2 uHzK;uniform vec3 uFwd;uniform float uNearK;\nfloat wdZ(float d){if(d<uWDk.x){float w=d/uWDk.x;return uWDk.y*uWDk.z/(uWDk.z-w*(uWDk.z-uWDk.y));}if(d<1.0){float w=(d-uWDk.x)/(1.0-uWDk.x);return uHzK.x*uHzK.y/(uHzK.y-w*(uHzK.y-uHzK.x));}return 1e9;}\n';
+// Since v11.328 the clamp's 3×3 is only the pixels at the centre's depth (the world's, WD; within CLDT.dz of it, as a share of the nearer): one that ran
+// to a leaf and one that ran past it to the sky hold different clouds, and with both in the range a pixel kept the other's history while the eye moved —
+// a rim of clear sky round the leaves and flecks of cloud on them. With none at its depth (a twig one pixel wide) it keeps only this frame's.
+const CLDT={a:0.12,dz:0.1};
 const CLDP=(function(){const on=Q.cloudRes<1&&GL2,ext=on&&!!renderer.extensions.get('EXT_color_buffer_float'),k=ext?1:2;
   const rtO={type:ext?THREE.HalfFloatType:THREE.UnsignedByteType,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,depthBuffer:false,stencilBuffer:false,generateMipmaps:false},rt=new THREE.WebGLRenderTarget(4,4,rtO);
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3));
-  const tx=new THREE.Vector2(1,1),u=Object.assign({},skyU,WD_U,{uPInv:{value:new THREE.Matrix4()},uCRot:{value:new THREE.Matrix3()},uCldK:{value:1/k},uFrJ:{value:0},uLoTx:{value:tx}});
-  const vi=SKY_FS.indexOf(VOL_GLSL);if(vi<0)throw new Error('CLDP: the sky shader has no cloudVol');const fs=SKY_FS.slice(0,vi+VOL_GLSL.length)+WD_GLSL+'uniform float uCldK;uniform vec2 uLoTx;\nvoid main(){vec3 d=normalize(vDir);if(uWDk.w>0.5){float z=wdZ(texture2D(uWD,gl_FragCoord.xy*uLoTx).r);vMaxT=z>=1e9?1e9:z*length(vDir)/max(dot(vDir,uFwd),1e-6);vNearK=uNearK;}vec4 c=cloudVol(d,uZen,uHor);gl_FragColor=vec4(c.rgb*c.a*uCldK,c.a);}'; // the dome's declarations and functions to cloudVol, then the march alone
+  const tx=WD_U.uLoTx.value,u=Object.assign({},skyU,WD_U,{uPInv:{value:new THREE.Matrix4()},uCRot:{value:new THREE.Matrix3()},uCldK:{value:1/k},uFrJ:{value:0},uLoTx:{value:tx}});
+  const vi=SKY_FS.indexOf(VOL_GLSL);if(vi<0)throw new Error('CLDP: the sky shader has no cloudVol');const fs=SKY_FS.slice(0,vi+VOL_GLSL.length)+'uniform float uCldK;\nvoid main(){vec3 d=normalize(vDir);if(uWDk.w>0.5){float z=wdZ(texture2D(uWD,gl_FragCoord.xy*uLoTx).r);vMaxT=z>=1e9?1e9:z*length(vDir)/max(dot(vDir,uFwd),1e-6);vNearK=uNearK;}vec4 c=cloudVol(d,uZen,uHor);gl_FragColor=vec4(c.rgb*c.a*uCldK,c.a);}'; // the dome's declarations and functions to cloudVol, then the march alone
   const m=new THREE.ShaderMaterial({uniforms:u,vertexShader:'uniform mat4 uPInv;uniform mat3 uCRot;varying vec3 vDir;void main(){vec4 v=uPInv*vec4(position.xy,1.0,1.0);vDir=uCRot*(v.xyz/v.w);gl_Position=vec4(position.xy,0.0,1.0);}',fragmentShader:fs,depthTest:false,depthWrite:false,fog:false});
   const sc=new THREE.Scene(),mesh=new THREE.Mesh(g,m);mesh.frustumCulled=false;sc.add(mesh);
-  const rh=[new THREE.WebGLRenderTarget(4,4,rtO),new THREE.WebGLRenderTarget(4,4,rtO)],bu={uCur:{value:rt.texture},uHist:{value:rh[1].texture},uTx:{value:tx},uA:{value:1},uPInv:u.uPInv,uCRot:u.uCRot,uPrevVP:{value:new THREE.Matrix4()}};skyU.uCldRT.value=rh[0].texture;
-  const nb=[[-1,-1],[0,-1],[1,-1],[-1,0],[1,0],[-1,1],[0,1],[1,1]].map(o=>'n=texture2D(uCur,uv+vec2('+o[0]+'.0,'+o[1]+'.0)*uTx);mn=min(mn,n);mx=max(mx,n);').join('');
-  const bm=new THREE.ShaderMaterial({uniforms:bu,vertexShader:m.vertexShader,fragmentShader:'uniform sampler2D uCur,uHist;uniform vec2 uTx;uniform float uA;uniform mat4 uPrevVP;varying vec3 vDir;void main(){vec2 uv=gl_FragCoord.xy*uTx;vec4 c=texture2D(uCur,uv),mn=c,mx=c,n;'+nb+
+  const rh=[new THREE.WebGLRenderTarget(4,4,rtO),new THREE.WebGLRenderTarget(4,4,rtO)],bu={uCur:{value:rt.texture},uHist:{value:rh[1].texture},uTx:{value:tx},uA:{value:1},uPInv:u.uPInv,uCRot:u.uCRot,uPrevVP:{value:new THREE.Matrix4()},uWD:WD_U.uWD,uWDk:WD_U.uWDk,uHzK:WD_U.uHzK};skyU.uCldRT.value=rh[0].texture;
+  const nb=[[-1,-1],[0,-1],[1,-1],[-1,0],[1,0],[-1,1],[0,1],[1,1]].map(o=>'q=uv+vec2('+o[0]+'.0,'+o[1]+'.0)*uTx;n=texture2D(uCur,q);zn=wdZ(texture2D(uWD,q).r);if(uWDk.w<0.5||abs(zn-z)<'+CLDT.dz+'*min(zn,z)){mn=min(mn,n);mx=max(mx,n);}').join(''); // v11.328: only the neighbours at the pixel's own depth (within CLDT.dz of it), over the world
+  const bm=new THREE.ShaderMaterial({uniforms:bu,vertexShader:m.vertexShader,fragmentShader:WD_GLSL+'uniform sampler2D uCur,uHist;uniform vec2 uTx;uniform float uA;uniform mat4 uPrevVP;varying vec3 vDir;void main(){vec2 uv=gl_FragCoord.xy*uTx,q;vec4 c=texture2D(uCur,uv),mn=c,mx=c,n;float zn,z=uWDk.w>0.5?wdZ(texture2D(uWD,uv).r):0.0;'+nb+
     'vec4 p=uPrevVP*vec4(normalize(vDir),0.0);vec2 pu=p.xy/max(p.w,1e-6)*0.5+0.5;float ok=step(1e-6,p.w)*step(0.0,pu.x)*step(pu.x,1.0)*step(0.0,pu.y)*step(pu.y,1.0);gl_FragColor=mix(c,clamp(texture2D(uHist,pu),mn,mx),ok*(1.0-uA));}',depthTest:false,depthWrite:false,fog:false});
   const bs=new THREE.Scene(),bmesh=new THREE.Mesh(g,bm);bmesh.frustumCulled=false;bs.add(bmesh);
   return {on:on,k:k,rt:rt,rh:rh,ph:0,bu:bu,scene:sc,box:bs,cam:new THREE.OrthographicCamera(-1,1,1,-1,0,1),u:u,v:new THREE.Vector2(),vp:new THREE.Matrix4(),rot:new THREE.Matrix4(),fr:0,last:-2,frame:0};})();
@@ -17110,13 +17128,9 @@ const CLD_LID=(function(){const S=VOL_LID.seg,K=VOL_LID.rings,pos=new Float32Arr
 // the nearer) — a march pixel that ran to the sky behind a tree's edge gives the tree none of that sky's cloud. Where none is near (a twig thinner than
 // a march pixel), the nearest-depth one, its cloud scaled by the depths' ratio (the optical depth goes with the distance). Then the eye's gain and
 // the tone curve as the lid had them (uLid.w).
-const CLD_OVER={k:400};
 const CLD_OVR=(function(){const vi=SKY_FS.indexOf(VOL_GLSL),g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3));
-  const fs=SKY_FS.slice(0,vi+VOL_GLSL.length)+WD_GLSL+'uniform vec2 uLoTx;\nvoid main(){vec2 uv=gl_FragCoord.xy*uCldRes.xy,ln=1.0/uLoTx,q=uv*ln-0.5,i0=floor(q),f=q-i0;float z=wdZ(texture2D(uWD,uv).r);vec4 acc=vec4(0.0),best=vec4(0.0);float ws=0.0,bz=1e9,br=1e9;'+
-    'for(int k=0;k<4;k++){vec2 o=vec2(mod(float(k),2.0),floor(float(k)*0.5)),tuv=(i0+o+0.5)*uLoTx;vec4 c=texture2D(uCldRT,tuv);float zi=wdZ(texture2D(uWD,tuv).r),r=abs(zi-z)/max(min(zi,z),1e-3);'+
-    'float w=mix(1.0-f.x,f.x,o.x)*mix(1.0-f.y,f.y,o.y)*exp(-'+CLD_OVER.k.toFixed(1)+'*r*r);acc+=c*w;ws+=w;if(r<br){br=r;best=c;bz=zi;}}'+
-    'vec4 c=acc/max(ws,1e-6);if(ws<=1e-4){float an=1.0-exp(-uNearK*min(z,'+CFOG.deckR.toFixed(1)+')),a=min(best.a,max(best.a*clamp(z/bz,0.0,1.0),an));c=best*(a/max(best.a,1e-4));}c.rgb*=uCldRes.w;if(c.a<0.002)discard;if(uLid.x<0.1){vec3 d=normalize(vDir);float L=z*length(vDir)/max(dot(vDir,uFwd),1e-6),hm=1.0-exp(-mistRay(uCamH,uCamH+d.y*L,L));c.rgb=mix(c.rgb,(uMistC.rgb+uMistL*(uMistC.w*pow(max(dot(d,uLum),0.0),6.0)))*c.a,hm);}vec3 e=eyeC(c.rgb/c.a,uEye);c.rgb=mix(e,toneC(e,uSkD.w),uLid.w)*c.a;vec2 vq=(gl_FragCoord.xy*uVig.xy-0.5)*1.41421;float vs=clamp(length(vq)*2.0-1.0,0.0,1.0);c.rgb=min(c.rgb,vec3(c.a))*(1.0-uVig.z*vs*vs);gl_FragColor=c;}'; // the vignette as dithering() has it (scene.js DITHER_PARS): the world under is vignetted, so the cloud laid over it is too
-  const m=new THREE.ShaderMaterial({uniforms:Object.assign({},skyU,WD_U,{uLoTx:CLDP.u.uLoTx,uPInv:CLDP.u.uPInv,uCRot:CLDP.u.uCRot}),vertexShader:'uniform mat4 uPInv;uniform mat3 uCRot;varying vec3 vDir;void main(){vec4 v=uPInv*vec4(position.xy,1.0,1.0);vDir=uCRot*(v.xyz/v.w);gl_Position=vec4(position.xy,0.0,1.0);}',fragmentShader:fs,
+  const fs=SKY_FS.slice(0,vi+VOL_GLSL.length)+'void main(){vec2 uv=gl_FragCoord.xy*uCldRes.xy;float z=wdZ(texture2D(uWD,uv).r);vec4 c=cldUp(uv,z);c.rgb*=uCldRes.w;if(c.a<0.002)discard;if(uLid.x<0.1){vec3 d=normalize(vDir);float L=z*length(vDir)/max(dot(vDir,uFwd),1e-6),hm=1.0-exp(-mistRay(uCamH,uCamH+d.y*L,L));c.rgb=mix(c.rgb,(uMistC.rgb+uMistL*(uMistC.w*pow(max(dot(d,uLum),0.0),6.0)))*c.a,hm);}vec3 e=eyeC(c.rgb/c.a,uEye);c.rgb=mix(e,toneC(e,uSkD.w),uLid.w)*c.a;vec2 vq=(gl_FragCoord.xy*uVig.xy-0.5)*1.41421;float vs=clamp(length(vq)*2.0-1.0,0.0,1.0);c.rgb=min(c.rgb,vec3(c.a))*(1.0-uVig.z*vs*vs);gl_FragColor=c;}'; // the vignette as dithering() has it (scene.js DITHER_PARS): the world under is vignetted, so the cloud laid over it is too
+  const m=new THREE.ShaderMaterial({uniforms:Object.assign({},skyU,WD_U,{uPInv:CLDP.u.uPInv,uCRot:CLDP.u.uCRot}),vertexShader:'uniform mat4 uPInv;uniform mat3 uCRot;varying vec3 vDir;void main(){vec4 v=uPInv*vec4(position.xy,1.0,1.0);vDir=uCRot*(v.xyz/v.w);gl_Position=vec4(position.xy,0.0,1.0);}',fragmentShader:fs,
     depthTest:true,depthWrite:false,depthFunc:THREE.GreaterDepth,transparent:true,blending:THREE.CustomBlending,blendEquation:THREE.AddEquation,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,fog:false});
   const sc=new THREE.Scene(),o=new THREE.Mesh(g,m);o.frustumCulled=false;sc.add(o);return {scene:sc,mesh:o,sky:new THREE.Scene()};})(); // sky: the dome's scene in that frame, drawn last
 // v11.325: the deck's base and top where the eye is (cldBaseAt, cellKAt), not the slab's lowest and highest: a cell anywhere raised the slab to ~3.3 km,
