@@ -4,6 +4,11 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.329 (14 Dec 2026): solid clouds from beside them and passing through** (atmosphere.js `VOL_GLSL`, `VOL_DECK.k`, `VOL_DECK.n`). From the deck's
+height or over it, a ray's march steps were its length over the budget all along (600 m level), so a near cloud was hit or missed by the jitter and
+read half transparent — the horizon through it. The steps now start at 30 m and grow to that size (100 m at 1 km), on top of the old budget. Costs
++2.5–4.7% of a software frame at the deck's height, nothing under it. Next: stage 4. Unseen: v11.329 Unseen 1–3.
+
 **v11.328.1 (14 Dec 2026): the benches' page asks for no pointer lock** (test/benchpage.js). Main's red depth_page after #317: headless
 Chrome grants the pointer lock `choose()` asks for, and then leaks ~1 GB every 10 s of wall clock when the machine is short of cores; the test's
 first shot ran CI's machine down to the 1 GB floor. The page's `requestPointerLock` does nothing now; no bench moves the mouse. Not the game.
@@ -25,15 +30,6 @@ thick as before). `#nodepth` gives the old clouds for comparing. Unseen: v11.327
 blitted to the canvas; `#nodepth` draws to the canvas as before, for comparing the cost. Nothing seen changes (test/depth_page.js: the same picture
 pixel for pixel). Next: stage 2, the cloud march stopped at `WD.depth` (the disc, the shell and the ground texture then WebGL1's only). Unseen:
 v11.326 Unseen 1–2.
-
-**v11.325 (13 Dec 2026): the clouds over the land — no mountain through the cloud, no cloud through the mountain, no line inside a cloud** (atmosphere.js `cloudLid`,
-`CLD_LID.shell`, `LID_IN`, the dome's `lw`, `GND`). The lid lay at the base whenever the eye was inside the slab's bounds, which a cell anywhere raised to
-~3.3 km: land above the base, nearer than the lid, hid the cloud before it (the person's plateau through a big cloud). Inside and over are judged by the
-deck where the eye is; inside, the cloud is laid on a shell 30 m round the eye for every ray, so land past it is wrapped in its ray's cloud. And the march
-stops at the ground (the horizon lattice's heights, 200 m, over the islands that reach the deck), with the lid or shell on: a slope under the lid took
-every cloud behind the mountain, the hill cut level (the person: "sliced in two"). Inside a cloud the air's cloud fog (capFog, now the deck's
-whole depth) has the near field and the shell lays the march from where it has hidden 95% (uLidS, drawn there): no line at the level. Unseen:
-v11.325 Unseen 1–6.
 
 ## Open
 

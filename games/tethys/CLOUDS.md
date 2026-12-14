@@ -355,3 +355,7 @@ edge took no cloud — a dotted line along a cloud's lower edge on the giant's f
 thinner than a march pixel (no measurable change in the views tried). Left: a twig a pixel wide inside the deck can be a little darker than the fog
 round it (its fallback has only the eye's fog, not the march's cloud, to its depth); the history is still found by direction, not by the eye's move —
 near cloud smears in flight, which is stage 4's.
+
+**After stage 3** (v11.329). From the deck's height a near cloud read half transparent — the horizon through it, near and passing through — because a
+ray's steps there were 600 m all along and a cloud a step wide was hit or missed by the jitter. The steps now start at 30 m and grow to that, on top of
+the old budget (`VOL_DECK.k`, `.n`).
