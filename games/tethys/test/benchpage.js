@@ -12,6 +12,10 @@
 // In the page: performance.now and requestAnimationFrame are the bench's (the page's clock is still between steps, so a streaming budget never
 // runs out: each frame generates one whole cell and one whole far region), setTimeout runs at once, and `__step(n)` runs n frames of 1000/60 ms (`window.__FRAME_MS` another: v11.210, a screen at another rate).
 // `__real()` is the wall clock, for the benches' own timings.
+// Pointer lock is never asked for (v11.328.1): choose() asks for it (input.js tryLock), headless Chrome grants it without a click, and from then on
+// its renderer and browser processes grow by up to 1 GB every 10 s of wall clock whenever the machine is short of cores (none with four free; ~1 GB
+// per 10 s on one core, the page idle) — on CI the first shot of depth_page lost 7 GB to it on v11.327 and was killed at 1 GB free on v11.328 (main,
+// 14 Dec 2026). The lock only steers the mouse (input.js `locked`), which no bench moves.
 'use strict';
 const fs=require('fs'),path=require('path'),http=require('http'),{execSync}=require('child_process');
 const here=path.join(__dirname,'..');
@@ -25,6 +29,7 @@ function pageOf(root){const shell=fs.readFileSync(path.join(fs.existsSync(path.j
   const seed='<script>(function(){let s=20261114>>>0;Math.random=function(){s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};'+ // mulberry32: the same draws in every run
     'const real=performance.now.bind(performance);window.__real=real;let now=0,raf=null;performance.now=()=>now;window.requestAnimationFrame=f=>{raf=f;return 1;};window.setTimeout=(f)=>{f();return 1;};'+ // the page's own clock: still between the bench's steps
     'let su=777;window.__uuidR=function(){su=(su+0x6D2B79F5)>>>0;let t=su;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};'+ // three's UUIDs on a stream of their own (below)
+    'Element.prototype.requestPointerLock=function(){};'+ // no pointer lock (above)
     'window.__step=n=>{for(let i=0;i<n;i++){const f=raf;raf=null;if(!f)break;now+=window.__FRAME_MS||1000/60;f(now);}};})();</script>\n';
   // three.js as dev.html takes it (v11.215): its module, then the src files deferred — the two run in order, before the page's load event
   return shell.replace('<!--SCRIPTS-->',()=>(THREE_PAGE.map?'<script type="importmap">'+JSON.stringify({imports:THREE_PAGE.map})+'</script>\n':'')+seed+'<script type="module">import * as T from "'+THREE_PAGE.url+'";window.THREE=Object.assign({},T);</script>\n'+order.map(n=>'<script defer src="src/'+n+'.js"></script>\n').join(''));}

@@ -4,6 +4,10 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.328.1 (14 Dec 2026): the benches' page asks for no pointer lock** (test/benchpage.js). Main's red depth_page after #317: headless
+Chrome grants the pointer lock `choose()` asks for, and then leaks ~1 GB every 10 s of wall clock when the machine is short of cores; the test's
+first shot ran CI's machine down to the 1 GB floor. The page's `requestPointerLock` does nothing now; no bench moves the mouse. Not the game.
+
 **v11.328 (14 Dec 2026): the clouds' edges against thin things — the clouds' rewrite, stage 3** (atmosphere.js `cldUp`, `CLDT.dz`, `wdZ`; CLOUDS.md
 §11). The dome lays the march through the overlay's depth-weighted upsample (`cldUp`, with the sky's depth), so no rim of clear sky round leaves; the
 march's history is clamped only by neighbours at its own depth, so none while moving either; `wdZ` reads the world's far plane a step past the split
@@ -30,11 +34,6 @@ stops at the ground (the horizon lattice's heights, 200 m, over the islands that
 every cloud behind the mountain, the hill cut level (the person: "sliced in two"). Inside a cloud the air's cloud fog (capFog, now the deck's
 whole depth) has the near field and the shell lays the march from where it has hidden 95% (uLidS, drawn there): no line at the level. Unseen:
 v11.325 Unseen 1–6.
-
-**v11.324 (13 Dec 2026): the ground hands over to the horizon pass — no line at the far plane from above** (scene.js `HZ_FADE`; horizon.js
-`renderFrame`). From high up the main pass's ground ended at its far plane against the horizon pass's coarser land. Over the last 15% of the far plane's
-depth the ground now blends onto that land (custom blending, still opaque and writing depth); under the water nothing changes. **Ask**: CHANGELOG
-v11.324 Unseen 1–2.
 
 ## Open
 

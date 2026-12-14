@@ -16413,3 +16413,27 @@ fog to it, not the march's cloud). The history is still found by direction, not 
 1. Walk or fly through a wood under a cloudy sky, looking up through the branches: any rim of blue round the leaves, or flecks on them, moving or still.
 2. The giant's flank from about 1500 m, a cloud's lower edge on the grass: no dotted line.
 3. F8 against v11.327 at the same spot, looking at mostly sky: the dome's time.
+
+## v11.328.1 — the benches' page asks for no pointer lock: main's red depth_page (14 Dec 2026)
+
+Main went red on #317's merge: test/depth_page.js on CI part 4 was killed twice for want of memory ("starved, then starved", 337 s), the
+machine's free memory falling from 14.0 GB to 1.0 within the first shot. The game was not the cause; the page the browser tests run it in was.
+
+- **What it was.** `choose()` asks for pointer lock (input.js `tryLock`), and headless Chrome grants it without a click. From then on, whenever
+  the machine is short of cores, the renderer's and the browser's own processes grow at the wall clock's pace, not the frames': on one core here,
+  the page idle after `choose()`, 1 GB every 10 s, all of it private memory outside the JS heap (the heap stayed at ~100 MB, the GPU process at
+  400 MB). With four free cores it does not grow at all, so no run here showed it; on CI's four cores under the shard's load it does, and
+  slowed everything with it (ten steps: 25 s against 2 s without the lock). It was there before v11.328: the first shot on v11.327's main run
+  went down to 7.9 GB free, on #317's own run to 2.4, on main to 1.0, the floor test/browsers.js kills at. Each version's first shot ran a
+  little longer, so lost a little more.
+- **The fix** (test/benchpage.js): the page's `Element.prototype.requestPointerLock` does nothing. The lock steers only the mouse (input.js
+  `locked`), and no bench moves the mouse, so nothing any bench measures or draws changes. test/boot.js runs the real build with its own
+  browser; its click is not a real one, so its lock is refused (it already filters that error) and never taken.
+
+**Tests.** depth_page's wood shots on one core (`taskset -c 0`), before and after: before, the first shot had not finished at 217 s, free memory
+was down to 2.0 GB, and the page crashed in its next step; after, the three wood shots finished in 178 s with free memory never under 14.4 GB, every
+check passing. The whole of depth_page on four cores: all ok, as before. `npm run check`, `npm run build`.
+
+**What it cost.** Nothing in the game changes. The browser tests should run faster on CI wherever they come into play (gpu.js, sound.js,
+fill.js, depth_page, horizon_page all reach `choose()` through this page). The horizon_page hangs of 28–29 Nov (test/browsers.js, "its part's
+machine lost under it") may have been this; not shown.
