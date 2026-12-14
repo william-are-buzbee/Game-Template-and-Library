@@ -359,3 +359,11 @@ near cloud smears in flight, which is stage 4's.
 **After stage 3** (v11.329). From the deck's height a near cloud read half transparent — the horizon through it, near and passing through — because a
 ray's steps there were 600 m all along and a cloud a step wide was hit or missed by the jitter. The steps now start at 30 m and grow to that, on top of
 the old budget (`VOL_DECK.k`, `.n`).
+
+**Stage 4, first part** (v11.330). The person (14 Dec 2026), on v11.329: falling past the cloud base the clouds "warp or change shape just a
+touch … like a line is being dragged down that is cutting them". A filmstrip of the fall (1 m a frame, 666 to 635 m, the base at 650) showed two
+switches at the base, not the history: the eye's fog ended at a plane at the base (a hard line across the clouds seen from just inside it), and
+under the base the overlay laid the whole haze over the cloud at once while the march's own haze (`dk`) went out over 200 m — at 649 m the clouds
+went milky in one frame. Both are continuous now (`VOL_DECK.soft`, `uLid.z`). The history is found by the eye's move too (the march's second output,
+the cloud's distance): measured on the fall, it took 11% off the pixels that differ between the frame on arrival and the settled one, so the
+history's lag was a small part. Still to do in stage 4: close-range detail, wisps, the far layer.

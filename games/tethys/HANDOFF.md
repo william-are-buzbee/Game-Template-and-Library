@@ -4,6 +4,11 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.330 (14 Dec 2026): through the cloud base without a seam; the clouds' history by the eye's move — stage 4 begun** (atmosphere.js
+`VOL_DECK.soft`, `uLid.z`, `CLDP`'s second output, `cldZAttach`; CLOUDS.md). Falling past the base, the eye's fog ended at a plane (a line across
+the clouds) and the haze came on in one frame under it; both are continuous now. The march writes its cloud's distance and the history is found
+from where the eye was. Next in stage 4: close detail, wisps, the far layer. Unseen: v11.330 Unseen 1–3.
+
 **v11.329 (14 Dec 2026): solid clouds from beside them and passing through** (atmosphere.js `VOL_GLSL`, `VOL_DECK.k`, `VOL_DECK.n`). From the deck's
 height or over it, a ray's march steps were its length over the budget all along (600 m level), so a near cloud was hit or missed by the jitter and
 read half transparent — the horizon through it. The steps now start at 30 m and grow to that size (100 m at 1 km), on top of the old budget. Costs
@@ -24,12 +29,6 @@ history by the eye's move). Unseen: v11.328 Unseen 1–3.
 one depth, the march stops at it, and the cloud is laid over what was drawn; the dome takes the sky. The disc, the shell, the ground texture and the
 cloud fog's deck and caps are WebGL1's and the underwater frame's only. Inside the deck the fog's density at the eye rides the march's first 500 m (as
 thick as before). `#nodepth` gives the old clouds for comparing. Unseen: v11.327 Unseen 1–4.
-
-**v11.326 (13 Dec 2026): the world drawn into its own target, its depth kept — the clouds' rewrite, stage 1** (scene.js `WD`, `wdBegin`, `wdEnd`,
-`wdRefr`; CLOUDS.md §11). On WebGL2 the frame's passes draw into a 4-sample framebuffer of their own, resolved into `WD.color` and `WD.depth` and
-blitted to the canvas; `#nodepth` draws to the canvas as before, for comparing the cost. Nothing seen changes (test/depth_page.js: the same picture
-pixel for pixel). Next: stage 2, the cloud march stopped at `WD.depth` (the disc, the shell and the ground texture then WebGL1's only). Unseen:
-v11.326 Unseen 1–2.
 
 ## Open
 
