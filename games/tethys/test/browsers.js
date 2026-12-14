@@ -1,6 +1,6 @@
 // test/browsers.js — the browser tests (`npm run smoke`), all of them one after another, or one part of them for CI. Each run is a real build in
 // headless Chromium under software WebGL: test/gpu.js --check a place at a time (its seven places, each in a browser of its own already),
-// test/sound.js --check a group or a mix at a time (v11.249), then test/boot.js, test/wcache_page.js, test/three187.js, test/depth_page.js (v11.326; its seconds a guess until CI says) and test/horizon_page.js. On one CI machine they took 31 minutes in a row (27 Nov 2026: gpu.js
+// test/sound.js --check a group or a mix at a time (v11.249), then test/boot.js, test/wcache_page.js, test/three187.js, test/depth_page.js (v11.326; 600 s: CI took 587 s on 14 Dec 2026, and a slow runner passed 1080 s, the kill at the old guess of 360) and test/horizon_page.js. On one CI machine they took 31 minutes in a row (27 Nov 2026: gpu.js
 // 20.5, horizon_page 4.3, boot 2, wcache_page 2, three187 1.5) against a 45-minute limit, so a slow runner cancelled a good pull request; package.json's
 // "smokeShards" splits them across that many CI jobs (tools/lib/jobs.ts: tethys-browser-1 … -n), each given SHARD=k/n, as "shards" splits the suite.
 //   node test/browsers.js            every run, in order (what `npm run smoke` is locally)
@@ -22,7 +22,7 @@ const ROOT=path.join(__dirname,'..');
 const MIXES=Object.keys(PLACES).filter(n=>n!=='at').concat(['vent']);
 const RUNS=Object.keys(PLACES).map(p=>[['test/gpu.js','--check'],{ONLY:p},176]) // gpu.js's 1,235 s over its seven places
   .concat([[['test/sound.js','--check'],{ONLY:'shots,noise,beds'},100]],MIXES.map(p=>[['test/sound.js','--check'],{ONLY:'mix',PLACES:p,JOBS:'1'},200]))
-  .concat([[['test/boot.js'],{},119],[['test/wcache_page.js'],{},124],[['test/three187.js'],{},93],[['test/depth_page.js'],{},360]],[0,1,2].map(k=>[['test/horizon_page.js'],{HZ:String(k)},150,'alone'])); // a view a browser and a machine each (29 Nov 2026: three in one ran a CI machine out of memory)
+  .concat([[['test/boot.js'],{},119],[['test/wcache_page.js'],{},124],[['test/three187.js'],{},93],[['test/depth_page.js'],{},600]],[0,1,2].map(k=>[['test/horizon_page.js'],{HZ:String(k)},150,'alone'])); // a view a browser and a machine each (29 Nov 2026: three in one ran a CI machine out of memory)
 const SH=/^(\d+)\/(\d+)$/.exec(process.env.SHARD||'');
 if(process.env.SHARD&&!(SH&&+SH[1]>=1&&+SH[1]<=+SH[2])){console.error('SHARD is k/n with 1 <= k <= n, not '+process.env.SHARD);process.exit(1);}
 let mine=RUNS;
