@@ -4,6 +4,11 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.329 (14 Dec 2026): solid clouds from beside them and passing through** (atmosphere.js `VOL_GLSL`, `VOL_DECK.k`, `VOL_DECK.n`). From the deck's
+height or over it, a ray's march steps were its length over the budget all along (600 m level), so a near cloud was hit or missed by the jitter and
+read half transparent — the horizon through it. The steps now start at 30 m and grow to that size (100 m at 1 km), on top of the old budget. Costs
++2.5–4.7% of a software frame at the deck's height, nothing under it. Next: stage 4. Unseen: v11.329 Unseen 1–3.
+
 **v11.328 (14 Dec 2026): the clouds' edges against thin things — the clouds' rewrite, stage 3** (atmosphere.js `cldUp`, `CLDT.dz`, `wdZ`; CLOUDS.md
 §11). The dome lays the march through the overlay's depth-weighted upsample (`cldUp`, with the sky's depth), so no rim of clear sky round leaves; the
 march's history is clamped only by neighbours at its own depth, so none while moving either; `wdZ` reads the world's far plane a step past the split
@@ -30,11 +35,6 @@ stops at the ground (the horizon lattice's heights, 200 m, over the islands that
 every cloud behind the mountain, the hill cut level (the person: "sliced in two"). Inside a cloud the air's cloud fog (capFog, now the deck's
 whole depth) has the near field and the shell lays the march from where it has hidden 95% (uLidS, drawn there): no line at the level. Unseen:
 v11.325 Unseen 1–6.
-
-**v11.324 (13 Dec 2026): the ground hands over to the horizon pass — no line at the far plane from above** (scene.js `HZ_FADE`; horizon.js
-`renderFrame`). From high up the main pass's ground ended at its far plane against the horizon pass's coarser land. Over the last 15% of the far plane's
-depth the ground now blends onto that land (custom blending, still opaque and writing depth); under the water nothing changes. **Ask**: CHANGELOG
-v11.324 Unseen 1–2.
 
 ## Open
 

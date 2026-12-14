@@ -16413,3 +16413,36 @@ fog to it, not the march's cloud). The history is still found by direction, not 
 1. Walk or fly through a wood under a cloudy sky, looking up through the branches: any rim of blue round the leaves, or flecks on them, moving or still.
 2. The giant's flank from about 1500 m, a cloud's lower edge on the grass: no dotted line.
 3. F8 against v11.327 at the same spot, looking at mostly sky: the dome's time.
+
+## v11.329 — solid clouds from beside them and passing through: the march's steps near the eye (14 Dec 2026)
+
+The person (14 Dec 2026), on #317's preview, falling through cloud near (−41447, 913–1013, −21851): *"I do see through what ought to be solid cloud when
+I'm passing through one … typically I see right through the clouds and into the horizon or the mountain line. Should be solid there."*
+
+- **Fine steps near the eye from the deck** (atmosphere.js `VOL_GLSL`, `VOL_DECK.k`, `VOL_DECK.n`). With the eye at the deck's height or over it, a ray's
+  steps were its length over the march's budget, the same all along: 600 m on a level ray (1.7 km on the low tier). A cloud a step wide was hit or
+  missed by the step's jitter, which turns every frame, so over the frames its opacity was the share of frames that hit it, not the cloud's: from
+  beside a thick cloud the horizon line ran straight through it, and passing through one it showed until the eye was deep in. The steps now start
+  at 30 m and grow with the ray's way into the deck, (t − t0) × 0.1, until they reach the old size: 100 m at 1 km, 300 at 3 (the low tier: × 0.3, 90 m
+  at 300 m). Seen at (−48000, 1000, −25800), 150 m from a thick cloud: the horizon line through it, near and far, gone. The fine near steps inside a
+  cloud (v11.327: while the eye's own fog was on) are part of this now.
+- Tried first and dropped: the same budget spread geometrically over the whole ray (75 m at 1 km, 750 at 10). The near cloud was solid, but past
+  ~8 km the steps were coarser than 600 m and the deck from over the flank and the giant went grainy. The added near steps come on top of the old
+  budget instead: a level ray takes at most 108 (high tier, from 80) or 44 (low, from 28).
+
+**Tests.** test/horizon.js: from the deck a ray's steps are 30 m at 300 m, 100 at 1 km, 300 at 3, then the old 600; a level ray reaches the deck's
+whole reach (48 km) in VOL_DECK.n steps, and the loop runs to that.
+
+**What it cost.** Wall time of a whole frame in headless Chromium (software WebGL, 1280×720, the high tier, the median of 40 frames, v11.328 and this
+alternated twice): at the person's spot at the deck's height (−41447, 1000, −21851) 770.6 → 806.8 ms (+4.7%); over the flank from 1500 m 1014.9 →
+1040.3 (+2.5%); the coast, under the deck, 1343.1 → 1349.7 (+0.5%, within the runs' spread). Only rays from the deck's height or over it take more steps
+(a level ray at most 108 against 80), and in software every step is dear; no draw or pass is added. On a GPU this is a share of the clouds' pass, not of
+the frame: F8's `clouds` with the eye in the deck says how much.
+
+**Seen** (960×540 and 640×360, beside v11.328's build): 150 m from a thick cloud, both ways, the horizon line through the cloud gone; inside it and at its
+edge, solid; over the flank and from over the giant the deck as smooth as before; the coast, the sea cell and under the water the same.
+
+**Unseen, ask in this order.**
+1. Fly or fall through clouds at the deck's height: any horizon or mountain line through a cloud you are beside or in.
+2. F8 with the eye in the deck against v11.328 at the same spot: the clouds' pass.
+3. On the low tier, if you have a machine that takes it: the same, with its coarser steps (90 m at 300 m).
