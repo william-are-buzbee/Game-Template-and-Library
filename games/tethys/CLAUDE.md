@@ -450,6 +450,11 @@ diversity, believability, review) · `CHANGELOG.md` history · `HANDOFF.md` now 
   read as the horizon pass's near plane, 20 m, the land at 1600 m took no cloud). Anything that reads `WD.depth` reads it through `wdZ`, and anything
   that lays the march at full size through `cldUp` (the overlay; the dome with depth 1e9): a plain bilinear read takes the cloud of a leaf's march
   pixel into the sky beside it.
+- **The cloud march has two outputs** (v11.330, atmosphere.js `CLDP`, `cldZAttach`): its shader is GLSL3 (`glslVersion`), writing the cloud to
+  location 0 and the cloud's distance to location 1, and the march's framebuffer takes `P.rz` as its second attachment by raw GL with the draw
+  buffers set once (r128 has no multiple render targets and never touches the draw buffers). A three that does (r150 and on) would undo it, so a
+  three.js upgrade moves this to its own multiple targets. Under the cloud base the haze over the cloud comes in by `uLid.z` (0 at the base, 1 at
+  `VOL_DECK.blend` under it) as the march's own haze (`dk`) goes out; the eye's fog fades over `VOL_DECK.soft` above the base.
 - **Three clears to `scene.background`** whatever `renderer.autoClear` says (r128's WebGLBackground): a pass drawn before the main one is wiped
   unless the main scene's background is nulled for that frame (horizon.js `renderFrame`). Near-plane clipping is by view depth, not distance:
   a near plane at the far plane cuts a dome and anything off-axis to a 32° cone.

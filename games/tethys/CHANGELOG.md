@@ -16470,3 +16470,43 @@ edge, solid; over the flank and from over the giant the deck as smooth as before
 1. Fly or fall through clouds at the deck's height: any horizon or mountain line through a cloud you are beside or in.
 2. F8 with the eye in the deck against v11.328 at the same spot: the clouds' pass.
 3. On the low tier, if you have a machine that takes it: the same, with its coarser steps (90 m at 300 m).
+
+## v11.330 — through the cloud base without a seam; the clouds' history by the eye's move: the clouds' rewrite, stage 4 begun (14 Dec 2026)
+
+The person (14 Dec 2026), on v11.329: *"There is a small visual artifact when you are falling pass the line where the fog kicks in (once you pass below
+the cloud line) where the clouds sortof warp or change shape just a touch … Its like a line is being dragged down that is cutting them, or telling them
+to shrink, but they somehow end up being the correct size once you're under them."*
+
+A filmstrip of the fall (first person, 1 m a frame from 666 to 635 m, the base at 650, at (−46447, −24851) facing west) showed two switches at the base:
+
+- **The eye's fog ended at a plane** (atmosphere.js `VOL_GLSL`'s `nk`, `VOL_DECK.soft`). Inside the deck the eye's own fog was laid on every sample above
+  the base within 500 m and none below, so from just inside the cloud the clear air under it began at a hard line across the view, the clouds under
+  that line cut flat. The fog now thins over the 40 m above the base, so the line is soft and, as the eye comes down to the base, the clouds under it
+  come up out of the fog instead of being uncovered by a line.
+- **The haze came on all at once under the base** (`CLD_OVR`, the dome's `hm`, `uLid.z`). Under the base the overlay laid the whole haze over the cloud
+  to the world's depth, and the dome its haze over the cloud too, from the first frame under, while the march's own haze from the deck (`dk`) went
+  out over the 200 m under it. Just under the base both were on: at 649 m the clouds went milky and soft in one frame. The overlay's and the dome's
+  haze now come in by `uLid.z`, 0 at the base to 1 at 200 m under it, as the march's goes out. 200 m under the base and more, the frame is as before.
+- **The history by the eye's move** (`CLDP`'s march, `cldZAttach`, `CLDT.zFar`; CLOUDS.md stage 4). The march's history was found by the ray's direction
+  alone, so a near cloud's history lagged while the eye moved. The march now writes its cloud's distance (`cloudVol`'s weighted mean distance, `vCldZ`)
+  as a second output, and the resolve finds each pixel's ray from where the eye was. r128 has no multiple render targets: the march's shader is GLSL3
+  with two outputs, and its framebuffer takes the distance's target as a second attachment by raw GL (CLAUDE.md "Things that bite"). On the fall, the
+  pixels that differ by more than 10 levels between the frame on arrival and the frame settled at the same eye: 16,957 → 15,098 (−11%) — the
+  history's lag was a small part of what was seen; the two switches above were the rest. Half floats only; on bytes the history goes by its turn as before.
+
+**Tests.** test/horizon.js: the march's second output and its GLSL3, the history's ray from where the eye was (a point after a 7 m move lands where
+the last frame saw it, to 1e-14 m), the overlay's haze by `uLid.z`.
+
+**Seen** (960×540, beside v11.329's build). The fall's filmstrip: the clouds come up out of the fog from 657 m, no line moving across them, and no
+step at 650/649; the haze comes on over the next 200 m. At 430 m (220 m under the base) and from 1500 m, standing still: the same picture as v11.329
+to one level in 255.
+
+**What it cost.** Wall time of a whole frame in headless Chromium (software WebGL, 1280×720, the high tier, the median of 40 frames, v11.329 and this
+alternated twice): the person's spot at the deck's height (−41447, 1000, −21851) 795.9 → 800.5 ms (+0.6%); just under the base (−46447, 640, −24851)
+732.7 → 735.8 (+0.4%); over the flank from 1500 m 1021.4 → 1030.4 (+0.9%); the coast 1315.1 → 1322.4 (+0.6%) — each within the runs' spread of about
+±2%, all four the same way: about +0.6%. Each march pixel writes one half float more and the resolve reads it; no draw or pass is added.
+
+**Unseen, ask in this order.**
+1. Fall through the cloud base, and fly level just under it: any line crossing the clouds, any step in their size or haze.
+2. Fly fast past a near cloud (inside the deck or just under it): any smear trailing it.
+3. F8 against v11.329 at the same spot: the clouds' pass.
