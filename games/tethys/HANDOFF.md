@@ -4,6 +4,11 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.334 (15 Dec 2026): the clouds on the world map** (worldmap.js `WMAP_CLD`, `wmapCloudRow`, `wmapCloudGen`). The `n` map draws the deck's
+cover where it is now: the field's density at the base (clouds.js `cldDensity`, the showers' bumps and the giant's cap in it), white at 0.8 of it,
+remade every second or two under 2 ms a frame and slid by the wind's drift in between, so it moves. `u` turns it off. The person chose it on the map
+and as cover (15 Dec 2026). Only while the map is open. Unseen: v11.334 Unseen 1–3.
+
 **v11.332 (15 Dec 2026): wisps — the clouds' tops combed by the wind** (clouds.js `CLD_WISP`, `wsk`; CLOUDS.md). Toward a cloud's top, near the
 eye, the close detail's tile is read stretched along the wind and leaning downwind, so the tops' edges comb out into strands; the sides stay lumpy.
 +2–7% of a software frame at the deck's height. The person chose both kinds of wisps, these first; next the particles past the camera while flying
@@ -25,10 +30,6 @@ from where the eye was. Next in stage 4: close detail, wisps, the far layer. Uns
 height or over it, a ray's march steps were its length over the budget all along (600 m level), so a near cloud was hit or missed by the jitter and
 read half transparent — the horizon through it. The steps now start at 30 m and grow to that size (100 m at 1 km), on top of the old budget. Costs
 +2.5–4.7% of a software frame at the deck's height, nothing under it. Next: stage 4. Unseen: v11.329 Unseen 1–3.
-
-**v11.328.1 (14 Dec 2026): the benches' page asks for no pointer lock** (test/benchpage.js). Main's red depth_page after #317: headless
-Chrome grants the pointer lock `choose()` asks for, and then leaks ~1 GB every 10 s of wall clock when the machine is short of cores; the test's
-first shot ran CI's machine down to the 1 GB floor. The page's `requestPointerLock` does nothing now; no bench moves the mouse. Not the game.
 
 ## Open
 

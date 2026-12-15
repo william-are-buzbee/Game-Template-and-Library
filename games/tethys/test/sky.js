@@ -6,7 +6,7 @@ const fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..');
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
-js+='\nglobal.__sky={sampleH,weatherAt,CLD_TH,cldThOf,cldTh0,cldN,cldDensity,cloudAt,CLD_S,CLD,CLD_CAPS,FZ0,DAY_H,SOLAR_H0,YEAR_D,seasonAt,SKY,CLOUD_H,camera,player,WX,ISLANDS,HALF,step:__step,SHWR,CELLS,updateCells,WIND_A,updateSky,eyeK,eyeStep,NIGHT_EYE,STARL,setClock:h=>{clockH=h;},updateHaze,MIST_P,MIST_W,HAZE,AIR,CLOCK_RATE,snapHaze:()=>{hazeSnap=true;},updateCloudFog,FOG_CAP,FOG_CLD,FOG_CLDB,cellMax,cldBaseAt,skyU,pushSky,FOG_CAPC,FOG_POOL,POOLS_C,CFOG};';
+js+='\nglobal.__sky={wmapCloudRow,WMAP_CLD,sampleH,weatherAt,CLD_TH,cldThOf,cldTh0,cldN,cldDensity,cloudAt,CLD_S,CLD,CLD_CAPS,FZ0,DAY_H,SOLAR_H0,YEAR_D,seasonAt,SKY,CLOUD_H,camera,player,WX,ISLANDS,HALF,step:__step,SHWR,CELLS,updateCells,WIND_A,updateSky,eyeK,eyeStep,NIGHT_EYE,STARL,setClock:h=>{clockH=h;},updateHaze,MIST_P,MIST_W,HAZE,AIR,CLOCK_RATE,snapHaze:()=>{hazeSnap=true;},updateCloudFog,FOG_CAP,FOG_CLD,FOG_CLDB,cellMax,cldBaseAt,skyU,pushSky,FOG_CAPC,FOG_POOL,POOLS_C,CFOG};';
 const tmp=path.join(require('os').tmpdir(),'tethys_sky_bundle.js');
 fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
 process.env.PICK='1';
@@ -75,6 +75,21 @@ console.log('the drift');
   S.CLD_S.th=S.cldThOf(0.45);let worst=0;for(let i=0;i<300;i++){const x=(rng()-0.5)*4e5,z=(rng()-0.5)*4e5;S.CLD_S.street=0;const n0=S.cldN(x,z,x,z,S.FZ0);S.CLD_S.street=1;const n1=S.cldN(x,z,x,z,S.FZ0);worst=Math.max(worst,Math.abs(n1-n0));}
   ok(worst<=S.CLD.rowA+1e-9,'the streets\' weight moves the field by the rows alone, 200 km out ('+T(worst)+' ≤ '+S.CLD.rowA+')');
   let hw=-1;for(let h=0;h<200&&hw<0;h+=0.25){S.weatherAt(h,S.WX);if(S.WX.wind>0.95)hw=h;}S.setClock(hw);K.windS=0;S.updateSky(1);ok(hw>=0&&K.windS<0.05,'the sky\'s wind follows the weather\'s over about a minute, not at once ('+T(K.windS)+' after 1 s)');}
+// ---------- the map's clouds (v11.334) ----------
+// worldmap.js draws the deck's cover over the map: its alpha at a sample is the field's density there (cldDensity, the base slice), the cover's share
+// of the sky is the cover asked for, and a picture made at one wind offset and slid by the drift since (wmapCloudDraw) is the field now
+console.log('the map\'s clouds');
+{const A=255*S.WMAP_CLD.a,n=400,st=50,ox=1234,oz=-5678,row=new Uint8ClampedArray(n);S.CLD_S.th=S.cldThOf(0.45);S.CLD_S.street=1;S.CLD_S.cap=S.CLD.capA;let bad=0,cov=0,N=0;
+  for(let r=0;r<60;r++){const x0=(rng()-0.5)*1.2e5,z=(rng()-0.5)*1.2e5;S.wmapCloudRow(row,0,x0,z,st,n,ox,oz);
+    for(let i=0;i<n;i++){const x=x0+(i+0.5)*st;if(row[i]!==Math.round(A*S.cldDensity(x,z,x-ox,z-oz)))bad++;if(row[i]>0)cov++;N++;}}
+  ok(bad===0,'the layer\'s alpha is the field\'s density at every sample ('+N+' samples, '+bad+' off)');
+  S.CLD_S.cap=0;cov=0;N=0;for(let r=0;r<60;r++){const x0=(rng()-0.5)*1.2e5,z=(rng()-0.5)*1.2e5;S.wmapCloudRow(row,0,x0,z,st,n,ox,oz);for(let i=0;i<n;i++){if(row[i]>0)cov++;N++;}}
+  ok(Math.abs(cov/N-0.45)<0.08,'at cover 0.45 the map is clouded over '+T(cov/N)+' of the world');
+  const dx=830,dz=-410,r0=new Uint8ClampedArray(n),r1=new Uint8ClampedArray(n);let worst=0;
+  for(let r=0;r<20;r++){const x0=(rng()-0.5)*1e5,z=(rng()-0.5)*1e5;S.wmapCloudRow(r0,0,x0-dx,z-dz,st,n,ox,oz);S.wmapCloudRow(r1,0,x0,z,st,n,ox+dx,oz+dz);for(let i=0;i<n;i++)worst=Math.max(worst,Math.abs(r0[i]-r1[i]));}
+  ok(worst<=1,'a picture slid by the wind\'s drift since it was made is the deck now (worst '+worst+'/255)');
+  const t0=process.hrtime.bigint();for(let r=0;r<50;r++)S.wmapCloudRow(row,0,r*977,r*313,st,n,ox,oz);const us=Number(process.hrtime.bigint()-t0)/(50*n)/1000;
+  console.log('  cost: a map sample '+us.toFixed(2)+' µs');S.CLD_S.street=0;}
 // ---------- the eye (v11.159; an animal's since v11.162) ----------
 // the gain the frame is multiplied by at night (world.js NIGHT_EYE, atmosphere.js eyeK, eyeStep): 1 in the day's full light, rising through dusk to a moonless
 // night's ~3.1, never over the cap, never NaN; over a month of the real sky (updateSky) — the bright day untouched, the moonlit and the moonless nights
