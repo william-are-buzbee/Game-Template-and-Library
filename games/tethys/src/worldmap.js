@@ -120,7 +120,9 @@ function wmapCloudRow(out,o,x0,z,st,n,ox,oz,k){const A=255*WMAP_CLD.a;k=k||1;for
 function* wmapCloudGen(k){const C=wmap.cld,d=wmap.dpr,m=wmap.mpp/d,W=wmap.comp.width,Hh=wmap.comp.height,x0=wmap.cx-W*m/2,z0=wmap.cz-Hh*m/2;let px=WMAP_CLD.px;
   if((W/px)*(Hh/px)>WMAP_CLD.max)px=Math.sqrt(W*Hh/WMAP_CLD.max);let kk=1;if(px*m>WMAP_CLD.fine){kk=WMAP_CLD.k;px*=Math.sqrt(kk);}px*=k;const nx=Math.ceil(W/px),nz=Math.ceil(Hh/px),st=px*m,ox=SKY.windOff[0],oz=SKY.windOff[1],t0=performance.now();
   const cv=document.createElement('canvas');cv.width=nx;cv.height=nz;const g=cv.getContext('2d'),img=g.createImageData(nx,nz),dt=img.data,row=new Uint8Array(nx);
-  for(let j=0;j<nz;j++){wmapCloudRow(row,0,x0,z0+(j+0.5)*st,st,nx,ox,oz,kk);for(let i=0;i<nx;i++){const q=(j*nx+i)*4;dt[q]=dt[q+1]=dt[q+2]=255;dt[q+3]=row[i];}C.n+=nx*kk;yield;}
+  const ch=Math.max(1,Math.floor(256/kk)); // samples a step: ~256 of the field's reads, ~1.2 ms
+  for(let j=0;j<nz;j++){const z=z0+(j+0.5)*st;for(let i0=0;i0<nx;i0+=ch){const n=Math.min(ch,nx-i0);wmapCloudRow(row,i0,x0+i0*st,z,st,n,ox,oz,kk);C.n+=n*kk;yield;}
+    for(let i=0;i<nx;i++){const q=(j*nx+i)*4;dt[q]=dt[q+1]=dt[q+2]=255;dt[q+3]=row[i];}}
   g.putImageData(img,0,0);const now=performance.now();if(C.lastAt)C.every=now-C.lastAt;C.lastAt=now;C.ms=now-t0;C.pics++;return {cv:cv,x0:x0,z0:z0,w:nx*st,h:nz*st,ox:ox,oz:oz};}
 function wmapCloudWork(ms){const C=wmap.cld;if(!C.on)return;const t0=performance.now();let t=t0,step=0,w=0;
   while(t-t0+step<ms){if(!C.gen){C.gen=wmapCloudGen(C.first?WMAP_CLD.first:1);C.first=false;}const r=C.gen.next(),t1=performance.now();step=t1-t;w+=step;t=t1;if(r.done){C.at=r.value;C.gen=null;break;}} // one picture a frame at most, whatever the clock says
