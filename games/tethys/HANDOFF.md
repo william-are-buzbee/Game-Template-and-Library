@@ -4,6 +4,12 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.337 (15 Dec 2026): one shower cell an episode, and none taken away** (clouds.js `updateCells`, `cellBirth`, `CELL_DRY`). The person's
+big cloud that vanished: the episode was found by walking back from a moving clock, so every 20 real seconds of rain made a new cell and the
+oldest of two was dropped in one frame (a year: 4982 cells for 865 episodes, 1047 dropped at over half strength). Now an episode is rain after a
+dry quarter hour, born once; a third waits while the oldest fades. A year: 785 cells for 853 episodes, none taken away. Ask: does a shower's
+tower now grow, pass and fade without blinking out?
+
 **v11.336 (15 Dec 2026): sheets in the fog inside a cloud — stage 4** (clouds.js `CLD_SHEET`, `cldSheet`; atmosphere.js `cloudVol`; CLOUDS.md).
 Inside the deck the near fog was the eye's one density to 500 m; now each near sample takes the cloud's own density there, varied by a wind-carried
 flattened noise (sheets) and shaded by the sheet's slope toward the light, with 12 m steps near the eye. Flying through a cloud, lighter and
@@ -26,11 +32,6 @@ is now hazed by the air on its ray (the world's model, and a thin air thinning w
 line at the horizon), and a far sample's edge is softened by its step (the
 far march's streaks). Under the deck nothing changes. +2.3% of a software frame from 6 km, nothing elsewhere. The motes (#325) were dropped (the
 person: "looks like snow"). Unseen: v11.333 Unseen 1–4.
-
-**v11.332 (15 Dec 2026): wisps — the clouds' tops combed by the wind** (clouds.js `CLD_WISP`, `wsk`; CLOUDS.md). Toward a cloud's top, near the
-eye, the close detail's tile is read stretched along the wind and leaning downwind, so the tops' edges comb out into strands; the sides stay lumpy.
-+2–7% of a software frame at the deck's height. The person chose both kinds of wisps, these first; the particles (#325)
-were dropped. Unseen: v11.332 Unseen 1–4.
 
 ## Open
 
