@@ -239,7 +239,7 @@ body.creator #title{opacity:0!important}
 <div id="fade" class="layer"></div>
 <canvas id="spark" class="layer"></canvas>
 <div id="stats"></div>
-<script>window.TETHYS_BUILD={v:"v11.333",wh:"83a7348506d58e37"};</script>
+<script>window.TETHYS_BUILD={v:"v11.333",wh:"6f8c6f2c37a140f4"};</script>
 <script>
 // loader.js — the page's loader, in tethys.html only, outside the game's bundle and before it: three.js and the world cache fetched side by side, then the
 // game. Since v11.215 (three.js-ready) three.js is loaded as a module — every release after r160 is only that — with import(); its exports are copied onto
@@ -16967,7 +16967,7 @@ const CLOUD_GLSL=['float cirrusA(vec3 d){float up=d.y;float cv=0.0;',
 // quantised to three steps (the light banded after it has passed through the cloud: terminator lines on a form, not contours of a map), the ambient by the mean height in the
 // deck (the base darker); a low sun lights the bases and the sunward sides on its own, since the light samples from a base leave the cloud sideways into clear air; the
 // silver lining stays (forward scatter for thin cloud); the whole fogged toward the horizon by the mean distance of what was seen (aerial perspective). VOL_FAR caps the march: the lowest degrees of the sky ran 45 km through the slab.
-const VOL_AIR={H:8000,b:2.5e-5,soft:0.12,s0:300,s1:1500};
+const VOL_AIR={H:8000,b:6e-5,soft:0.12,s0:300,s1:1500};
 const VOL_SIG=1/120,VOL_SIGL=1/150,VOL_L1=120,VOL_L2=300,VOL_FAR=16000,VOL_DT=[30,0.018],VOL_DECK={soft:40,blend:200,far:3,fade:0.5,R:6.371e6,graze:0.25,k:Q.march>=60?0.1:0.3,n:0};
 // v11.329: from the deck or over it (dk) a ray's steps start fine and grow with its way into the deck, (t − t0)·VOL_DECK.k, to the ray's length over
 // Q.march (as to v11.328, all along it: 600 m on a level ray, 1.7 km on the low tier) — on the high tier 30 m to 300 m, 100 at 1 km, 300 at 3; the low
