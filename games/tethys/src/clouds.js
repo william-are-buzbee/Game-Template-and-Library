@@ -184,7 +184,20 @@ const cldDetU={value:GL2?cldDetTex():null};
 // f1) where the two mix. (One read at the mix of the two places fails: they are hundreds of tiles apart, so the mix runs through the tile in
 // metres of height — stripes.)
 const CLD_WISP={f0:0.40,f1:0.55,amp:0.50,la:1400,lc:260,lv:160,shear:400,slide:3};
-const CLD_VOL_GLSL=CLD_ATLAS_GLSL+(GL2?'uniform highp sampler3D uCldDet;':'')+'float vDetW=0.0,vDetL=0.0,vFarE=0.0;\n'+[(GL2?'vec3 wsk(float a,float y,float c){return vec3(a+0.37,y*0.8+c*0.6+0.11,c*0.8-y*0.6+0.53);}\n':'')+'float cldDensT(vec3 wp,float rowW,out float fz){vec2 f=wp.xz+uCld.xy;float al=dot(f,vec2('+WA0.toFixed(5)+','+WA1.toFixed(5)+')),cr=dot(f,vec2('+WP0.toFixed(5)+','+WP1.toFixed(5)+'));float ck=cellK(f);float Tl=uVolT.x*(1.0+2.0*ck);fz=(wp.y-uCldB.w-'+(SHWR.drop*CLOUD_H).toFixed(1)+'*max((uVolT.y/uVolT.x-1.0)*0.5-ck,0.0))/Tl;if(fz<0.0||fz>1.0)return 0.0;',
+// Sheets (v11.336, CLOUDS.md stage 4): inside a cloud the fog near the eye is the field's density at each point (the march's own, its close detail and
+// wisps with it) × CFOG.deck, varied by the close detail's tile read flattened (h m a tile along, v m up: sheets about three times as wide as they are
+// thick), carried by the wind with the field and boiling up as the detail does. m = max(lo, 1 + k·(tile − 0.5)): the tile's spread (0.11) × k, mean ~1,
+// so the fog is as thick on the whole as the eye's was to v11.335 and passes thicker and thinner as the eye moves. To v11.335 it was the eye's one
+// density to 500 m whatever the cloud did there: nothing passed. Near the eye the march steps `fine` m (from VOL_DT[0]'s 30) while the eye is in cloud
+// (gate: the eye's density over gate×CFOG.deck, eased), `extra` more steps for it; on those the light toward the sun is read again only past `lt` m.
+// Seen first without it: deep in a cloud a thicker or thinner fog is grey before grey — only where the world shows through did anything pass. So each
+// near sample is shaded by the sheet's own slope toward the light (its density `ls` m sunward against here, × g, clamped to 1 ± r): the side of a sheet
+// toward the sun lit, the far side in its shade, laid on the march's colour by the near samples' share of it. The tile is read at the step's mip level
+// (its texel up is v/32 m) less `bias`: at level 0 its finest octave under a 12 m step showed the jitter's 4×4 grid (seen; as v11.331's detail did),
+// at the step's own level the sheets went flat (seen).
+const CLD_SHEET={h:340,v:120,k:6,lo:0.15,fine:12,gate:0.25,extra:8,lt:20,ls:12,g:0.9,r:0.4,bias:1};
+const CLD_VOL_GLSL=CLD_ATLAS_GLSL+(GL2?'uniform highp sampler3D uCldDet;':'')+'float vDetW=0.0,vDetL=0.0,vFarE=0.0;\n'+[(GL2?'vec3 wsk(float a,float y,float c){return vec3(a+0.37,y*0.8+c*0.6+0.11,c*0.8-y*0.6+0.53);}\n'+
+  'float cldSheet(vec3 wp,float l){vec2 f=wp.xz+uCld.xy;return max('+CLD_SHEET.lo.toFixed(2)+',1.0+'+CLD_SHEET.k.toFixed(1)+'*(textureLod(uCldDet,vec3(f.x*'+(1/CLD_SHEET.h).toExponential(4)+'+0.31,(wp.y-uTime*'+CLD_DET.boil.toFixed(2)+')*'+(1/CLD_SHEET.v).toExponential(4)+'+0.17,f.y*'+(1/CLD_SHEET.h).toExponential(4)+'+0.73),l).r-0.5));}\n':'')+'float cldDensT(vec3 wp,float rowW,out float fz){vec2 f=wp.xz+uCld.xy;float al=dot(f,vec2('+WA0.toFixed(5)+','+WA1.toFixed(5)+')),cr=dot(f,vec2('+WP0.toFixed(5)+','+WP1.toFixed(5)+'));float ck=cellK(f);float Tl=uVolT.x*(1.0+2.0*ck);fz=(wp.y-uCldB.w-'+(SHWR.drop*CLOUD_H).toFixed(1)+'*max((uVolT.y/uVolT.x-1.0)*0.5-ck,0.0))/Tl;if(fz<0.0||fz>1.0)return 0.0;',
   '  vec3 p=vec3(al*'+(CLD.sc/CLD.stretch).toFixed(8)+'-fz*'+CLD.lean.toFixed(3)+',cr*'+CLD.sc.toFixed(7)+',fz*'+CLD.zk.toFixed(3)+');float n=cldFT(p)+'+CLD.rowA.toFixed(3)+'*uCldB.x*cos(cr*'+(TAU/CLD.rowL).toFixed(7)+'+4.0*rowW);',
   CLD_CAPS.map(C=>'  {vec2 dd=wp.xz-vec2('+C.x.toFixed(1)+','+C.z.toFixed(1)+');float a=dot(dd,vec2('+WA0.toFixed(5)+','+WA1.toFixed(5)+')),c=dot(dd,vec2('+WP0.toFixed(5)+','+WP1.toFixed(5)+'));n+=uCldB.y*exp(-(a*a*'+C.ia.toExponential(4)+'+c*c*'+C.ic.toExponential(4)+'));}').join('\n'),
   '  n+='+CLD.bump.toFixed(2)+'*ck;float th=uCld.z+uCldB.z*fz*fz+'+(0.8*CLD.rise).toFixed(3)+'*pow(max('+CLD.base.toFixed(3)+'-fz,0.0)*'+(1/CLD.base).toFixed(4)+',2.0);'+

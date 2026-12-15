@@ -4,6 +4,12 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.336 (15 Dec 2026): sheets in the fog inside a cloud — stage 4** (clouds.js `CLD_SHEET`, `cldSheet`; atmosphere.js `cloudVol`; CLOUDS.md).
+Inside the deck the near fog was the eye's one density to 500 m; now each near sample takes the cloud's own density there, varied by a wind-carried
+flattened noise (sheets) and shaded by the sheet's slope toward the light, with 12 m steps near the eye. Flying through a cloud, lighter and
+darker drifts pass; the world shows where the cloud thins. WebGL2 only; out of cloud nothing changes. In cloud, no cost measurable in software (the run's noise ±7%).
+Unseen: v11.336 Unseen 1–4.
+
 **v11.335 (15 Dec 2026): the far trees** (far.js `WOOD_FAR`, `farStar`, `farLimb`; scene.js `WOOD_MID`, `midMat`, `AFAR`; grow.js `JMID`; chunks.js
 `poolMid`; LAND.md decided 16, "The far trees"). The person chose all three of the look's options: each far copy its own tree's shape (the candelabra a
 cup of leaders and rosettes, the pale emergent a forked trunk under a dome), every tier opened into lobes, and on the high tier a middle copy from 220 to
@@ -19,20 +25,12 @@ the deck went to a flat haze band a third of the way to its horizon: the clouds'
 is now hazed by the air on its ray (the world's model, and a thin air thinning with height: 6e-5, the person's choice over 2.5e-5, which left a
 line at the horizon), and a far sample's edge is softened by its step (the
 far march's streaks). Under the deck nothing changes. +2.3% of a software frame from 6 km, nothing elsewhere. The motes (#325) were dropped (the
-person: "looks like snow"). Next: the in-cloud fog varying along the line of sight. Unseen: v11.333 Unseen 1–4.
+person: "looks like snow"). Unseen: v11.333 Unseen 1–4.
 
 **v11.332 (15 Dec 2026): wisps — the clouds' tops combed by the wind** (clouds.js `CLD_WISP`, `wsk`; CLOUDS.md). Toward a cloud's top, near the
 eye, the close detail's tile is read stretched along the wind and leaning downwind, so the tops' edges comb out into strands; the sides stay lumpy.
 +2–7% of a software frame at the deck's height. The person chose both kinds of wisps, these first; the particles (#325)
 were dropped. Unseen: v11.332 Unseen 1–4.
-
-**v11.331 (14 Dec 2026): the clouds' close detail — stage 4** (clouds.js `CLD_DET`, `cldDetData`; atmosphere.js `vDetW`, `CLDUP_GLSL`;
-CLOUDS.md). Within 1200 m of the eye the march adds a billowed 3D noise (a 32³ tile made at load, ~20 ms) to the field before its edge, so a near
-cloud's side breaks into lumps with shaded undersides instead of a smooth wall; centred, so a cloud is the same size near as far. WebGL2 only.
-Mipmapped, read at the march's step (the near steps showed the jitter's grid). +9–15% of a software frame at the deck's height, nothing
-elsewhere. `cldUp` unrolled: Windows' X3595 and X4000 warnings gone. Next in stage 4:
-wisps, the far layer. Unseen: v11.331 Unseen 1–4.
-
 
 ## Open
 
