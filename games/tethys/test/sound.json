@@ -393,6 +393,34 @@
    "clip": 0,
    "pcm": "89dff9611494"
   },
+  "mix_glide": {
+   "fp": "55aa643c1881",
+   "secs": 8,
+   "lufs": -39.2,
+   "stmax": -39.1,
+   "peak": -29.1,
+   "centroid": 326,
+   "roll": 563,
+   "bands": [0.23,0.59,0.17,0.01,0],
+   "decay": -1,
+   "steady": 0.72,
+   "clip": 0,
+   "pcm": "674649037eb1"
+  },
+  "mix_high": {
+   "fp": "94aab4aa19b7",
+   "secs": 8,
+   "lufs": -38.8,
+   "stmax": -38.7,
+   "peak": -27.7,
+   "centroid": 296,
+   "roll": 516,
+   "bands": [0.3,0.54,0.15,0.01,0],
+   "decay": -1,
+   "steady": 0.7,
+   "clip": 0,
+   "pcm": "31d66a228dd0"
+  },
   "mix_open": {
    "fp": "d1847b08ea51",
    "secs": 8,
@@ -406,6 +434,20 @@
    "steady": 0.62,
    "clip": 0,
    "pcm": "7a07d3a642a3"
+  },
+  "mix_peak": {
+   "fp": "00c79e1c22ec",
+   "secs": 8,
+   "lufs": -38.2,
+   "stmax": -38,
+   "peak": -27.3,
+   "centroid": 327,
+   "roll": 516,
+   "bands": [0.23,0.59,0.17,0.01,0],
+   "decay": -1,
+   "steady": 0.72,
+   "clip": 0,
+   "pcm": "38200110d0ed"
   },
   "mix_shore": {
    "fp": "c71b5d718697",

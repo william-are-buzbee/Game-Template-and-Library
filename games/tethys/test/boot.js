@@ -32,6 +32,14 @@ async function boot(page){ // the store's answer waited for with no frame steppe
       ok(b.worldOf===null&&b.mode==='menu','no slot\'s world on a first visit; the menu');
       {const cs=await page.evaluate(()=>getComputedStyle(document.getElementById('mcont')).display);ok(cs==='none','no continue on a first visit (v11.213: nothing to continue)');}
       ok(b.cells>=9,'the world round the camera streamed before the fade: '+b.cells+' cells');
+      { // v11.338 (scene.js resPrSync): a browser zoom moves the device's pixel ratio, and the buffer follows it — to v11.337 the boot's ratio was kept,
+        // so a page zoomed out drew more pixels than the screen has (the person's F9 reports: 3600×2025 on a panel of 2304×1440, at 60%)
+        const cdp=await ctx.newCDPSession(page),rd=()=>page.evaluate(()=>{const c=renderer.domElement,pr=Math.min(devicePixelRatio,Q.pr)*resK;return {w:c.width,h:c.height,ew:Math.floor(innerWidth*pr),eh:Math.floor(innerHeight*pr),dpr:devicePixelRatio};}),
+          at=async(w,h,d)=>{await cdp.send('Emulation.setDeviceMetricsOverride',{width:w,height:h,deviceScaleFactor:d,mobile:false});await page.waitForFunction(d=>devicePixelRatio===d,d);await wait(300);return rd();};
+        const out=await at(1600,900,0.5),inn=await at(400,225,2);await cdp.send('Emulation.clearDeviceMetricsOverride');await wait(300);const back=await rd();
+        ok(Math.abs(out.w-out.ew)<=1&&Math.abs(out.h-out.eh)<=1&&out.w<=800,'zoomed out to 50%: the buffer '+out.w+'×'+out.h+', the screen\'s pixels (not 1600×900, the boot\'s ratio kept)');
+        ok(Math.abs(inn.w-inn.ew)<=1&&Math.abs(inn.h-inn.eh)<=1,'zoomed in to 200%: '+inn.w+'×'+inn.h+' (the high tier\'s cap of 1.5 a CSS pixel)');
+        ok(Math.abs(back.w-back.ew)<=1&&Math.abs(back.h-back.eh)<=1,'back to 100%: '+back.w+'×'+back.h);await cdp.detach();}
       console.log('a game, played and saved');
       s=await page.evaluate(()=>{const rf=window.renderFrame,sh=FX.shadows;window.renderFrame=function(){};FX.shadows=false;startNew(CLADES[0]);for(let i=0;i<120;i++)__step(1);saveNow();window.renderFrame=rf;FX.shadows=sh;return {id:curSave.id,t:t,pos:[player.pos.x,player.pos.y,player.pos.z],mode:mode};}); // played undrawn: under software WebGL a hundred frames drawn queue minutes of the GPU's work
       ok(s.mode==='play'&&typeof s.id==='string','playing, saved as '+s.id+' at t '+s.t.toFixed(2));
