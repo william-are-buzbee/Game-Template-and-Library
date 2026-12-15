@@ -4,6 +4,11 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.338 (15 Dec 2026): the buffer follows a browser zoom; the flight in the benches** (scene.js `resPrSync`; test/benchpage.js `high`,
+`glide`, `peak`). The person's slow reports were drawn at 60–75% zoom: the pixel ratio was read once at boot, so the buffer was 2.4 times the
+panel's pixels (3600×2025 on 2304×1440). It follows the ratio now. The proxy at their place: the frame −47%, the clouds −58%. Their flight's
+first three legs are bench places, held in CI; the forested highland draws 9.2M triangles a frame. Ask: a new F9 at tp(-33003,-21003).
+
 **v11.337 (15 Dec 2026): one shower cell an episode, and none taken away** (clouds.js `updateCells`, `cellBirth`, `CELL_DRY`). The person's
 big cloud that vanished: the episode was found by walking back from a moving clock, so every 20 real seconds of rain made a new cell and the
 oldest of two was dropped in one frame (a year: 4982 cells for 865 episodes, 1047 dropped at over half strength). Now an episode is rain after a
@@ -25,13 +30,6 @@ cup of leaders and rosettes, the pale emergent a forked trunk under a dome), eve
 cover where it is now: the field's density at the base (clouds.js `cldDensity`, the showers' bumps and the giant's cap in it), white at 0.8 of it,
 remade every second or two under 2 ms a frame and slid by the wind's drift in between, so it moves. `u` turns it off. Each point over its own ground:
 none over ground above the deck (the giant's summit, the person's first look). The person chose it on the map and as cover (15 Dec 2026). Only while the map is open. Unseen: v11.334 Unseen 1–4.
-
-**v11.333 (15 Dec 2026): the far layer — the deck to its horizon from over it** (atmosphere.js `VOL_AIR`, `vFarE`; CLOUDS.md). From 3–6 km up
-the deck went to a flat haze band a third of the way to its horizon: the clouds' haze was 9 km of air at any height. From the deck or over it a cloud
-is now hazed by the air on its ray (the world's model, and a thin air thinning with height: 6e-5, the person's choice over 2.5e-5, which left a
-line at the horizon), and a far sample's edge is softened by its step (the
-far march's streaks). Under the deck nothing changes. +2.3% of a software frame from 6 km, nothing elsewhere. The motes (#325) were dropped (the
-person: "looks like snow"). Unseen: v11.333 Unseen 1–4.
 
 ## Open
 

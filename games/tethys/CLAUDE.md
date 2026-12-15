@@ -268,6 +268,11 @@ diversity, believability, review) · `CHANGELOG.md` history · `HANDOFF.md` now 
 
 ## Things that bite
 
+- **The device's pixel ratio is not a constant** (v11.338): a browser zoom changes it (and the page's CSS size), and so does a window moved to
+  another screen. Read once at boot, it let a page zoomed out to 60% draw 2.4 times the panel's pixels — every full-screen pass paying — and the
+  person's F9 reports looked like a slow GPU. scene.js `resPrSync` reads it again on a resize; anything else sized by it should too. A report
+  now says the ratio at its end (`dprNow`) beside the boot's.
+
 - **Measuring is not the world's business** (v11.309): the world's randomness is `SIMR` (util.js), and anything that draws on it changes every
   creature's future. `derive` builds a body to measure it, and that build drew on it, so the world hung on how many bodies had been measured — three
   presets struck took 32 draws off the load and a test's two hunts with them. derive has a stream of its own now (`DERIVE_SEED`); anything else

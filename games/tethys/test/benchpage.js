@@ -66,6 +66,11 @@ const PLACES={
   wood:{x:PL.wood[0],y:119.1,z:PL.wood[1],yaw:0,above:true,what:'inside m168\'s coast wood above the stage, 3 m over the ground (109.5 to v11.285) (the giant\'s windward forest to v11.279)'},
   shore:{x:5662,y:0.6,z:-3741,yaw:-0.44,above:true,hold:true,what:'the flats\' shore 6.5 km from the stage, from the water\'s surface over a floor 1.5 m under the mean sea, facing its bar 1 m up and 20 m on ((1719, 2449) at yaw 0.61 to v11.285) (ours\' north shore to v11.279); the body held at 0.6'},
   canopy:{x:PL.flats[0],y:-4,z:PL.flats[1],yaw:-0.44,above:false,what:'4 m down off the same shore, 40 m out over 6.5 m of water, facing it (3 m down at yaw 0.61 to v11.285: here at 3 the camera stood above the water)'},
+  // the person's flight (v11.338, 15 Dec 2026: "from high up in the clouds to flying down to the forest-dense area (but 30-40 m above it) before gliding
+  // down to coastline level before plummeting into the ocean"): the coast and the canopy are its last two legs; these, its first three
+  high:{x:PL.wood[0],y:2200,z:PL.wood[1],yaw:2.69,above:true,hold:true,what:'2.2 km over m168\'s coast wood, over the deck, facing the sea: the clouds from above, the far layer, the land through the gaps (the flight\'s first leg)'},
+  glide:{x:PL.wood[0],y:151,z:PL.wood[1],yaw:2.69,above:true,hold:true,what:'35 m over m168\'s coast wood (the ground +116), facing the sea across it: the canopy from above, the flora at its densest in sight (the flight\'s second leg)'},
+  peak:{x:-33005,y:1172,z:-21006,yaw:-5.73,above:true,hold:true,what:'a highland 42 km from the stage, on its ground (+1,171) in the cloud\'s base, the forest round it: the person\'s heaviest place in F9 reports #330–332 (the GPU 24 ms: the clouds 8.7, the sky 7.7, the flora 5.7)'},
 };
 // AT=x,y,z[,yaw] (v11.191): one more place, `at`, where a flight recorder's report says the worst frame was (test/report.js prints the line); the benches
 // then stand there alone (test/gpu.js and test/fill.js take ONLY=at when AT is set and ONLY is not). y absolute as above; the camera above the water at y >= 0,
