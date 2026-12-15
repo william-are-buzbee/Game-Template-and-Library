@@ -380,3 +380,13 @@ the detail too: without it (tried) the lumps had no shaded undersides and read f
 most a level down): read whole at the near steps (30 m) its finest octave (15 m) aliased into the jitter's 4×4 grid inside the deck until the
 history settled; read coarser at a distance, the lumps washed out. WebGL2 only (a 3D texture); WebGL1's clouds are as before.
 Still to do in stage 4: wisps, the far layer.
+
+**Stage 4, motes** (v11.333, atmosphere.js `MOTE`, `moteUpdate`, `moteDraw`). The second kind of wisps the person chose (15 Dec 2026): flying through
+cloud, soft flecks of it stream past the eye. 420 of them (200 on the low tier) in a 64 m box round the eye, each at its own place in it, wrapped
+as the eye moves and carried by the wind with the field; each a capsule drawn out along its move across the view over the last 0.06 s, so at speed
+they streak radially away from where the eye is going, tapering to their tails, and standing they are soft round flecks, 0.6 to 1.8 m across. They
+come in with the fog's density at the eye and are not drawn outside cloud. Their colour the in-cloud light's hue at the horizon's brightness, lifted
+by 1.35: they read as lighter wisps in the grey. Tried and dropped: the in-cloud light as it is (`FOG_CAPC`, 0.57 by day where the march shows the
+cloud at 0.76: grey flecks on white), the horizon's own colour (blue flecks on a warm fog), the same brightness as the fog (not seen at all), and
+0.45 m flecks (snow, not cloud). A pass of their own after the clouds are laid, in the world's depth range: in the main pass the overlay laid the
+cloud over them. Settable in the effects menu (`cloud motes`).

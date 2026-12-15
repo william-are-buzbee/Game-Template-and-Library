@@ -16561,3 +16561,40 @@ At load: the tile takes about 20 ms to make (the first version took 60: the loop
 2. Inside the deck and just under the base: any shimmer or grain on near cloud.
 3. F8 against v11.330 at the same spot: the clouds' pass.
 4. On Windows, F9: the X3595 and X4000 warnings gone.
+
+## v11.333 — motes: cloud streaming past the eye in flight: the clouds' rewrite, stage 4 (15 Dec 2026)
+
+The second kind of wisps the person chose (15 Dec 2026, v11.332's entry): particles past the camera while flying through cloud.
+
+- **Motes** (atmosphere.js `MOTE`, `MOTE_U`, `moteUpdate`, `moteDraw`; horizon.js `renderFrame`). 420 soft flecks (200 on the low tier) in a 64 m
+  box round the eye, each at its own place in it, wrapped as the eye moves and carried by the wind with the cloud field (`FOG_CLD`, the boil). Each
+  is a capsule drawn out across the view along its move over the last 0.06 s, tapering to its tail: at speed they streak radially away from where
+  the eye is going, standing they are soft round flecks 0.6 to 1.8 m across, each its own size and strength. Not within 1.5 m of the eye (no fleck
+  filling the view) and faded out toward the box's edge, so the wrap is not seen. They come in with the fog's density at the eye (`FOG_CAP[3]` over
+  `CFOG.deck`, eased over a third of a second) and are not drawn outside cloud; a jump (a teleport: a streak of more than 20 m) draws
+  none. Their colour is the in-cloud light's hue at the horizon's brightness, lifted by 1.35, so they read as lighter wisps in the grey fog. A
+  pass of their own after the clouds' overlay, in the world's depth range (in the main pass the overlay laid the cloud over them); on WebGL1 after
+  the frame. In the effects menu as `cloud motes`, on by default. Both WebGL1 and WebGL2: they need no 3D texture.
+- **Tried and dropped.** The in-cloud light as it is (`FOG_CAPC`, 0.57 by day where the march shows the cloud at 0.76: grey flecks on white); the
+  horizon's own colour (blue flecks on a warm fog); the fog's own brightness (not seen at all); square flecks with a soft edge (grey squares);
+  0.45 m flecks (snow, not cloud); streaks of even width (tubes).
+
+**Tests.** test/horizon.js: in cloud they come in to `MOTE.a`, out of it they go and are not drawn, off with `FX.motes`; the streak is the eye's
+move over the shutter (−7.20 m for 2 m a frame), none for a jump; the box's offset is wrapped into [0, 64) at world coordinates of 10⁵; drawn after
+the clouds are laid. test/depth_page.js (Chromium, WebGL2): inside the deck the motes are in (0.99) and drawn — the density at the eye is read in
+the frame's update, before the clouds' pass zeroes it for the world. test/three187.js ok.
+
+**Seen** (960×540, inside a cloud at the deck's height, −19964, 1232, −27288, facing −0.6, by day). Still: soft round lighter flecks scattered
+through the grey, the brightest 12.7 levels over the fog (p99 against v11.331's frame). Moving 2 m a frame: tapered streaks running out from the
+centre of the view, p99 6.3 levels (spread thinner along their length). Outside cloud: nothing drawn, the frame as v11.331's.
+
+**What it cost.** Wall time of a whole frame in headless Chromium (software WebGL, 1280×720, the high tier, the median of 40 frames, v11.331 and
+this alternated twice). Inside the cloud at 10:00 (−19964, 1232, −27288, facing −0.6), the motes in (0.9995) and drawn: 1861.9 → 1855.4 ms
+(nothing: 420 quads, one draw, against a frame of the clouds' march). Out of cloud, where they are not drawn: the person's spot (−41447, 1000,
+−21851) 870.6 → 865.7; the coast 1295.2 → 1298.2. At load: one buffer of 420 quads and one small program.
+
+**Unseen, ask in this order.**
+1. Fly through a cloud: do the motes read as cloud streaming past, or as snow, dust, rain? Too many, too few, too bright, too faint?
+2. At speed: do the streaks read as speed, and is their length right? Standing in cloud: are the flecks too still or too busy?
+3. Coming out of a cloud: do they fade out with the fog, or linger or cut off?
+4. F8 in cloud against v11.332: what the pass costs on a GPU (expect well under a tenth of a millisecond: 420 quads).

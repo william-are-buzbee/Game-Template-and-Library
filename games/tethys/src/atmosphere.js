@@ -625,6 +625,37 @@ function cldMarch(){const P=CLDP,R=skyU.uCldRes.value; // the march and its reso
 function cloudOver(){ // v11.327 (horizon.js renderFrame, the frame's clouds by the world's depth): after the horizon pass and the world, the depth resolved, the march to it, laid over what was drawn (CLD_OVR), then the dome over the rest; the world's target bound throughout
   const U=WD_U,gl=/** @type {WebGL2RenderingContext} */(WD_CTX);U.uWDk.value.set(WD.split,camera.near,camera.far,1);U.uHzK.value.set(hzCam.near,hzCam.far);camera.getWorldDirection(U.uFwd.value);U.uWD.value=WD.depth;
   wdDepth();cldMarch();gl.depthRange(1,1);recGpu(2);renderer.render(CLD_OVR.scene,CLDP.cam);recGpuEnd();renderer.render(CLD_OVR.sky,camera);gl.depthRange(0,1);}
+// Motes (v11.333, CLOUDS.md stage 4, the wisps' second kind): flying through cloud, soft flecks of it stream past the eye. MOTE.n of them in a box
+// MOTE.box metres a side round the eye, each at its own place in the box, wrapped as the eye moves (so the box never runs out and none is moved by
+// the CPU), carried by the wind as the field is (uCld) and rising at the detail's boil; drawn as a quad drawn out along the way it moves across the
+// view — the eye's own motion over the last MOTE.shut s — so at speed they streak and standing they are round flecks, their light spread along the
+// streak and fading out to its tail; each its own size (0.5 to 1.5 of MOTE.r) and strength, from its place. Their alpha: the cloud's density at the eye (FOG_CAP[3], the field as the fog reads it, eased), faded in from MOTE.near metres and out
+// toward the box's edge, so the wrap is never seen. The box's offset (the wind's carry less the eye) wrapped on the CPU, in doubles. Their colour the in-cloud light's hue (FOG_CAPC) at the sky's horizon's brightness (what the march's cloud shows from inside it, by day 0.76 against FOG_CAPC's 0.57: grey flecks on white; the horizon's own hue: blue flecks on warm fog), lifted a little. A pass of their own after the
+// clouds are laid (horizon.js renderFrame, moteDraw), in the world's depth range, so they stand in front of the cloud laid to the world and
+// behind the land. Nothing drawn when the eye is not in cloud.
+const MOTE={n:Q.tier==='low'?200:420,box:64,r:1.2,near:1.5,shut:0.06,lift:1.35,a:0.45,spread:0.35,ease:3};
+const MOTE_U={uBox:{value:MOTE.box},uOff:{value:new THREE.Vector3()},uTrail:{value:new THREE.Vector3()},uR:{value:MOTE.r},uIn:{value:0},uCol:{value:new THREE.Color()},uAsp:{value:1}};
+const moteM=new THREE.ShaderMaterial({uniforms:MOTE_U,transparent:true,depthWrite:false,depthTest:true,fog:false,
+  vertexShader:'attribute vec2 aC;uniform float uBox,uR,uIn,uAsp;uniform vec3 uOff,uTrail;varying vec3 vQ;varying float vL;\n'+
+    'void main(){vec3 p=mod(position*uBox+uOff,uBox)-0.5*uBox;float d=length(p);'+ // its place in the box round the eye, from the eye
+    'mat3 R=mat3(viewMatrix);vec4 a=projectionMatrix*vec4(R*p,1.0);vec3 t=uTrail*min(1.0,0.5*d/max(length(uTrail),1e-3));vec4 b=projectionMatrix*vec4(R*(p+t),1.0);'+ // the streak: where it was across the view a moment ago (no further than half its distance)
+    'float aw=max(a.w,1e-3),bw=max(b.w,1e-3);vec2 A=a.xy/aw,B=b.xy/bw,D=(B-A)*vec2(uAsp,1.0);float L=length(D);vec2 u=L>1e-5?D/L:vec2(1.0,0.0),n=vec2(-u.y,u.x);'+
+    'float sz=fract(position.x*7.13+position.y*3.71+position.z*5.37);float w=uR*(0.5+sz)*projectionMatrix[1][1]/aw;vec2 q=mix(A,B,aC.x)*vec2(uAsp,1.0)+(n*aC.y+u*(2.0*aC.x-1.0))*w;'+ // a capsule from A to B, w wide (NDC, the height's unit)
+    'float ww=mix(aw,bw,aC.x);gl_Position=vec4(q/vec2(uAsp,1.0)*ww,mix(a.z,b.z,aC.x),ww);'+
+    'float f=uIn*(0.45+0.55*fract(sz*13.7))*smoothstep('+MOTE.near.toFixed(1)+','+(MOTE.near*2.5).toFixed(1)+',d)*(1.0-smoothstep(0.30*uBox,0.48*uBox,d))*clamp(2.0*w/(L+2.0*w),'+MOTE.spread.toFixed(2)+',1.0);'+ // in from MOTE.near, out to the box's edge; the light spread along the streak
+    'vQ=vec3(aC.y,mix(-1.0,L/w+1.0,aC.x),f);vL=L/w;if(a.w<0.05)vQ.z=0.0;}',
+  fragmentShader:'uniform vec3 uCol;varying vec3 vQ;varying float vL;void main(){float dx=max(-vQ.y,0.0)+max(vQ.y-vL,0.0),r2=dx*dx+vQ.x*vQ.x;if(r2>=1.0)discard;float s=1.0-r2;float tq=clamp(vQ.y/max(vL,1.0),0.0,1.0);float k=vQ.z*s*s*(1.0-tq)*(1.0-tq);gl_FragColor=vec4(uCol,k);}'});
+const MOTE_G=(function(){const N=MOTE.n,P=new Float32Array(N*12),C=new Float32Array(N*8),I=new Uint16Array(N*6),h=(i,c)=>{let x=Math.imul(i*0x9e3779b1+c*0x85ebca77,0x2c1b3c6d)>>>0;x=Math.imul(x^(x>>>15),0x297a2d39)>>>0;return ((x^(x>>>13))>>>0)/4294967296;};
+  for(let i=0;i<N;i++){const x=h(i,1),y=h(i,2),z=h(i,3);for(let k=0;k<4;k++){P[i*12+k*3]=x;P[i*12+k*3+1]=y;P[i*12+k*3+2]=z;C[i*8+k*2]=k&1;C[i*8+k*2+1]=k&2?1:-1;}
+    const v=i*4;I.set([v,v+1,v+3,v,v+3,v+2],i*6);}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('aC',new THREE.BufferAttribute(C,2));g.setIndex(new THREE.BufferAttribute(I,1));return g;})();
+const MOTE_O=(function(){const o=new THREE.Mesh(MOTE_G,moteM);o.frustumCulled=false;const sc=new THREE.Scene();sc.add(o);return {scene:sc,mesh:o,k:0,last:new THREE.Vector3(),t:0,have:false};})();
+function moteUpdate(dt,above){const M=MOTE_O,U=MOTE_U,c=camera.position,want=above&&FX.clouds&&FX.motes?clamp(FOG_CAP[3]/CFOG.deck,0,1):0;
+  M.k+=(want-M.k)*Math.min(1,dt*MOTE.ease);if(M.k<0.003)M.k=want>0?M.k:0;U.uIn.value=M.k*MOTE.a;
+  const tr=U.uTrail.value;if(M.have&&dt>1e-4){tr.copy(M.last).sub(c).multiplyScalar(MOTE.shut/dt);if(tr.lengthSq()>400)tr.set(0,0,0);}else tr.set(0,0,0); // the eye's move over the shutter; a jump (over 20 m in it) none
+  M.last.copy(c);M.have=true;M.t+=dt;const B=MOTE.box,w=(v)=>v-Math.floor(v/B)*B;U.uOff.value.set(w(-FOG_CLD[0]-c.x),w(M.t*CLD_DET.boil-c.y),w(-FOG_CLD[1]-c.z));U.uAsp.value=camera.aspect; // the wind's carry less the eye, wrapped here in doubles: the world's numbers never reach the shader
+  {const h=SKY.hor,C=FOG_CAPC,k=MOTE.lift*(0.25*h[0]+0.62*h[1]+0.13*h[2])/Math.max(0.25*C[0]+0.62*C[1]+0.13*C[2],1e-3);U.uCol.value.setRGB(C[0]*k,C[1]*k,C[2]*k);} /* the in-cloud light's hue at the horizon's brightness */M.mesh.visible=U.uIn.value>0.002;}
+function moteDraw(){if(!MOTE_O.mesh.visible)return;const ac=renderer.autoClear;renderer.autoClear=false;renderer.render(MOTE_O.scene,camera);renderer.autoClear=ac;}
 function pushSky(){const K=SKY,U=skyU;U.uZen.value.fromArray(K.zen);U.uHor.value.fromArray(K.hor);U.uGlow.value.fromArray(K.glow);U.uSunC.value.fromArray(K.sunC);U.uLumC.value.fromArray(K.lumC);U.uCirrC.value.fromArray(K.cirrC);
   U.uSun.value.copy(K.sun);U.uMoon.value.copy(K.moon);U.uLum.value.copy(K.lum);U.uCam.value.copy(camera.position);U.uWind.value.set(-K.windOff[0],-K.windOff[1]);U.uUpper.value.set(-K.upperOff[0],-K.upperOff[1]);
   U.uSkyFx.value.set(FX.cloudLight?1:0,FX.airglow?1:0,FX.twilight?1:0,FX.lagoon?1:0);U.uDay.value=K.dayK;U.uEye.value=K.eye;U.uNight.value=K.night;U.uCover.value=K.cover;U.uRain.value=K.rainA;{const z=K.zen,h=K.hor,r=U.uRain.value,k=(0.85-0.35*r)*0.9;for(let i=0;i<3;i++)FOG_RAINC[i]=((z[i]*0.42+h[i]*0.36)*0.5+h[i]*0.25)*k;}/* the rain's shade (clouds.js rainAir): the dome curtain's shdC × 0.9 */U.uMoonL.value=K.moonL/MOONL;U.uLumL.value=clamp(K.lumL,0,1);U.uStarT.value=K.starT;U.uBow.value=K.bow;U.uCirr.value=K.cirrus;U.uEclS.value=K.eclS;U.uEclL.value=K.eclL;U.uFxCloud.value=FX.clouds?1:0;
@@ -1034,7 +1065,7 @@ function updateAtmosphere(dt){
   updateHaze(dt,above);sky.visible=true;sky.position.copy(camera.position);pushSky();updateClouds(dt); // the volume's atlas, once (clouds.js) // every frame since v11.43: the surface's window reads the sky's uniforms from under the water, where the sphere is hidden // the sky stays up within SKY_NEAR under the line (v11.42): a camera just under sees air through the near plane's gap above the water, and that is the sky, not the dome
   plankton.visible=FX.snow;snAU.value.set(TIDE,1/2.5,above?1:0,0);tintU.value.set(TIDE,above?1:0,K.skyL,0); // the snow from the air too (v11.82.1, the person: none showed below the surface): the top few metres, fading over 2.5 m, through the surface's body // x the water level (LIGHT_GLSL's depth); the through-water tint that read y and z went with v11.42 (scene.js)
   snowLight(above,wk); // the light on the snow, the debris and the blood: the world's where each point is (v11.236; to v11.233 lerp((0.45,0.75,0.95),1,df), the floor that lit it in black water)
-  updateRain(dt,above);
+  updateRain(dt,above);moteUpdate(dt,above);
   if(mode!=='play')return;
   // the depth, and nothing else: no place has a name (the person, Sep 2026). Shown under the water, in whole metres, faded at the surface
   const dm=Math.round(depth);if(dm!==curDepth){curDepth=dm;biomeEl.textContent=dm>0?dm+' m':'';}

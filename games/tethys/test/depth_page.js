@@ -15,6 +15,7 @@
 //    the leaf's; and the world's far plane, stored a step past WD.split by a 24-bit depth, is read as 1600 m, not the horizon pass's 20 m (wdZ);
 //  - the close detail there (v11.331, clouds.js CLD_DET): its 3D tile made, centred and mipmapped, read in the march at its step's level, given to
 //    the dome; cldUp read at level 0 (and the deck's check above: the tile's finest octave read at the near steps showed the jitter's grid);
+//  - in the deck the motes drawn (v11.333, atmosphere.js MOTE: the fog's density at the eye read in the frame's update, before cloudLid zeroes it);
 //  - and on any page error. Needs Playwright and cdnjs; `npm run smoke` (CI), not --test. ~3 min.
 //   node test/depth_page.js            BASE=<dir> the same against another tree's sources
 'use strict';
@@ -33,7 +34,7 @@ async function shoot(pw,name,flat,clouds){const P=await open(pw,ROOT,{width:W,he
       for(let i=0;i<30;i++){hold();window.__step(1);}window.renderFrame=rf;for(let i=0;i<3;i++){hold();window.__step(1);}
       const gl=renderer.getContext(),w=gl.drawingBufferWidth,h=gl.drawingBufferHeight,px=new Uint8Array(w*h*4);gl.bindFramebuffer(gl.READ_FRAMEBUFFER,null);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,px);
       let bin='';for(let i=0;i<px.length;i+=32768)bin+=String.fromCharCode.apply(null,px.subarray(i,i+32768));
-      const r={on:WD.on,samples:WD.samples,frames:WD.frames,why:WD.why,pixels:btoa(bin),w,h,refr:surfaceU.uRefrOn.value,under:surfaceU.uUnder.value,laid:WD_U.uWDk.value.w,split:WD.split,pts:[]};
+      const r={on:WD.on,samples:WD.samples,frames:WD.frames,why:WD.why,pixels:btoa(bin),w,h,refr:surfaceU.uRefrOn.value,under:surfaceU.uUnder.value,laid:WD_U.uWDk.value.w,split:WD.split,pts:[],mote:[MOTE_O.k,MOTE_O.mesh.visible]};
       if(!WD.on)return r;
       // the depth at a grid's points, read through a shader into bytes (a depth texture cannot be read back): 24 bits over three channels
       const rt=new THREE.WebGLRenderTarget(GX,GY,{depthBuffer:false,stencilBuffer:false}),sc=new THREE.Scene(),cam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
@@ -82,6 +83,7 @@ const UNIT=()=>{const n=0.2,f=1600,dLeaf=0.5*f*(1-n/10)/(f-n),tex=(a)=>{const t=
     else ok(a.under>0.5&&a.refr===1&&b.refr===1,'under the water the surface had its copy of the frame ('+a.refr+', '+b.refr+')');}
   {console.log('deck (in the cloud over the forest):');const a=await shoot(pw,'deck',false,true);ok(!a.errs.length,'no page errors'+(a.errs.length?': '+a.errs.slice(0,3).join(' | '):''));
     ok(a.laid===1,'the clouds laid by the depth');
+    ok(a.mote[0]>0.5&&a.mote[1],'v11.333: in the cloud the motes drawn ('+a.mote.join(', ')+'): the eye\'s density read before the clouds\' pass zeroes it for the world');
     const px=Buffer.from(a.pixels,'base64'),[x0,y0,x1,y1]=DECK.box.map((v,i)=>Math.round(v*(i%2?a.h/H:a.w/W))),L=(x,y)=>{const k=((a.h-1-y)*a.w+x)*4;return 0.25*px[k]+0.62*px[k+1]+0.13*px[k+2];};let mx=0,at='';
     for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const l=L(x,y);for(const [u,v] of [[x+1,y],[x,y+1]]){if(u>=x1||v>=y1)continue;const d=Math.abs(L(u,v)-l);if(d>mx){mx=d;at=x+','+y;}}}
     ok(mx<=DECK.step,'one cloud over the ridge and the sky: neighbours within '+DECK.step+' levels (at most '+mx.toFixed(1)+' at '+at+')');}
