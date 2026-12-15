@@ -16849,7 +16849,8 @@ full-screen pass (the march, the dome, the composite) paid for them. The other t
 - test/benchpage.js: the person's flight (15 Dec: "from high up in the clouds to flying down to the forest-dense area (but 30-40 m above it)
   before gliding down to coastline level before plummeting into the ocean") — `high` (2.2 km over m168's coast wood, over the deck), `glide`
   (35 m over the wood) and `peak` (the reports' heaviest place, in the cloud's base on a forested highland); the coast and the canopy are its
-  last legs. test/gpu.js counts them, CI holds them (test/gpu.json), test/fill.js times them.
+  last legs. test/gpu.js counts them, CI holds them (test/gpu.json), test/fill.js times them; test/sound.js mixes them too, and CI holds
+  those (test/sound.json: its first run failed three browser jobs for the want of them).
 
 **Checked.** test/boot.js, new: zoomed to 50% the buffer is 800×450, the screen's (v11.337: 1600×900), to 200% 600×337 (the cap of 1.5), back
 to 100% 800×450; the same test on the sources without the fix fails both. `npm run check`, `npm run build`.
