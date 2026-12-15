@@ -120,7 +120,7 @@ function* wmapCloudGen(k){const C=wmap.cld,d=wmap.dpr,m=wmap.mpp/d,W=wmap.comp.w
   for(let j=0;j<nz;j++){wmapCloudRow(row,0,x0,z0+(j+0.5)*st,st,nx,ox,oz);for(let i=0;i<nx;i++){const q=(j*nx+i)*4;dt[q]=dt[q+1]=dt[q+2]=255;dt[q+3]=row[i];}C.n+=nx;yield;}
   g.putImageData(img,0,0);const now=performance.now();if(C.lastAt)C.every=now-C.lastAt;C.lastAt=now;C.ms=now-t0;C.pics++;return {cv:cv,x0:x0,z0:z0,w:nx*st,h:nz*st,ox:ox,oz:oz};}
 function wmapCloudWork(ms){const C=wmap.cld;if(!C.on)return;const t0=performance.now();let t=t0,step=0,w=0;
-  while(t-t0+step<ms){if(!C.gen){C.gen=wmapCloudGen(C.first?WMAP_CLD.first:1);C.first=false;}const r=C.gen.next(),t1=performance.now();step=t1-t;w+=step;t=t1;if(r.done){C.at=r.value;C.gen=null;}}
+  while(t-t0+step<ms){if(!C.gen){C.gen=wmapCloudGen(C.first?WMAP_CLD.first:1);C.first=false;}const r=C.gen.next(),t1=performance.now();step=t1-t;w+=step;t=t1;if(r.done){C.at=r.value;C.gen=null;break;}} // one picture a frame at most, whatever the clock says
   C.sumMs+=w;if(w>C.maxMs)C.maxMs=w;}
 function wmapCloudDraw(g,px,pz,m){const C=wmap.cld,A=C.at;if(!C.on||!A)return;const sx=SKY.windOff[0]-A.ox,sz=SKY.windOff[1]-A.oz; // the drift since it was made
   g.save();g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(A.cv,px(A.x0+sx),pz(A.z0+sz),A.w/m,A.h/m);g.restore();}
