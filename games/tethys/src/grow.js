@@ -147,10 +147,11 @@ function line(P,x,z,L,kind,rg,segs,w,col,knob,drift){let sx=x,sy=0,sz=z,dx=(rg()
 function jDir(yaw,el){return V3(Math.cos(el)*Math.cos(yaw),Math.sin(el),-Math.cos(el)*Math.sin(yaw));}
 // a rod from a to b, its radius r0 at a and r1 at b, s sides, open
 // The wood's middle copy (v11.335, the person 15 Dec 2026, LAND.md "The far trees" 3; grow.js midVariants): while JMID.on the jointed kit builds the
-// same tree with less — a limb under minR m of radius not at all (under a pixel past the real tree's cut: a pixel is ~0.3 m at 220 m), no node bands, a
-// plate's fan of five ribs as two triangles over its first, middle and last (rib) for four, and every other leaf (leaf). Nothing here draws from the
+// same tree with less — a limb under minR m of radius not at all (0.4 m across: about a pixel past the real tree's cut, ~0.3 m at 220 m), no node bands,
+// a plate's fan of five ribs as one triangle over its first and last (rib) for four, and every third leaf (leaf); 0.12, 2 and 2 were twice the vertices
+// and showed nothing more at 300 m. Nothing here draws from the
 // builder's stream, so the tree is the same tree, limb for limb, with fewer facets. Off everywhere else
-const JMID={on:false,minR:0.12,rib:2,leaf:2,n:0};
+const JMID={on:false,minR:0.2,rib:4,leaf:3,n:0};
 function jSeg(P,a,b,r0,r1,s,col){if(JMID.on&&Math.max(r0,r1)<JMID.minR)return;const v=b.clone().sub(a),L=v.length();if(L<1e-4)return;P.push(part(G.cyl(r1,r0,L*1.03,s,true),(a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2,col,{dir:v}));}
 // a node's ring: k its swelling over the stem, hk its height over the stem's radius (the person, 8 Dec 2026, of the grove's thickest: "the bands get too thick")
 function jRing(P,p,d,r,s,k,hk,col){if(JMID.on)return;const t=Math.min(1,J_BAND.r/r);P.push(part(G.cyl(r*(1+(k-1)*t),r*(1+(k-1)*t),Math.max(0.03,Math.min(r*hk,J_BAND.h)),s,true),p.x,p.y,p.z,col,{dir:d}));} // v11.298: a thick member's band no taller than J_BAND.h and its swell eased past J_BAND.r

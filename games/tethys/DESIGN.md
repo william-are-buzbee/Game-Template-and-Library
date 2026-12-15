@@ -603,8 +603,8 @@ by its hash and the land's state at it (`ch.lz`), on `MATRI` (MATWD's program, c
 `fanTreeB`, `FANT`): the ground cover's envelopes under the wet roof, on `MATFT` (MATWD's program, `FAN_CUT` 140 m), a stem capsule. The node bands of the jointed kit (grow.js
 `jRing`, `J_BAND`) are no taller than 9 cm and swell less past a 25 cm radius. All three `MATWD` (a slow sway, thin 0.25, `land`), cut at `WOOD_LOD.d`
 (220 m; 90 on the low tier); **on the high tier, 220 → 450 m (`WOOD_MID.d`), the tree's middle copy** (v11.335; grow.js `JMID`, `midVariants`; chunks.js
-`poolMid`; scene.js `midMat`, `HIDE_MID`, `AFAR`): the form's builder run again on its own seeds with no limb under 0.12 m of radius, no node bands, each
-plate two triangles and every other leaf, at half the bark's sides — the same tree at about half the vertices, on the pool's buffers, its tiles past 450 m
+`poolMid`; scene.js `midMat`, `HIDE_MID`, `AFAR`): the form's builder run again on its own seeds with no limb under 0.2 m of radius, no node bands, each
+plate one triangle and every third leaf, at half the bark's sides — the same tree at a fifth to two fifths of the vertices, on the pool's buffers, its tiles past 450 m
 flagged `AFAR` (the far copy's alone), and the far copy past it; a tile whose nearest tree is past the tree's cut is the middle and far copies' (chunks.js `tileFar` with a far copy, v11.298: to v11.297 the
 tree was drawn to 450 m and cut in the shader). **Its far copy** (v11.290, GLOBE §11.3; far.js `farPlatewoodGeo` — since v11.298 `farWoodGeo`, a copy a form from its measured crown, `WOOD_FAR`, and scene.js `CAND_LOD`, `COL_LOD`, each variant's height and width apart, `hs`, `hw`; scene.js `WOOD_LOD`, `MATWDF`): past that, the same tree as a
 three-sided trunk and a flat heptagon a tier (21 triangles; since v11.300 each tier a lens, far.js `farLens`, `WOOD_LENS`: a cone 0.14 of the tier's

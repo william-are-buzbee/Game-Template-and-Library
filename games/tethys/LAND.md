@@ -560,9 +560,9 @@ rock shore it would not hold in the world (sheltered shores only: the tide band'
 The person's 16 above. A wood tree is now drawn three ways by its distance, all on its pool's own buffers (chunks.js `poolMid`, `poolLod`):
 - **To 220 m the tree** (`WOOD_LOD.d`; 90 m on the low tier).
 - **220 → 450 m its middle copy** (the high tier; scene.js `WOOD_MID`, grow.js `JMID`, `midVariants`): the form's own builder run again on its own seeds,
-  so the same tree limb for limb, with no limb under 0.12 m of radius (under a pixel there), no node bands, each plate two triangles for four, every
-  other leaf, the bark at half its sides — about half the tree's vertices (the pagoda 992 of 1,920, the candelabra 1,454 of 2,652, the colonnade
-  13,120 of 30,308, the pale emergent 3,976 of 7,322). A pool's tiles carry a third sight flag past it (`AFAR`); the low tier keeps its copy from 90 m.
+  so the same tree limb for limb, with no limb under 0.2 m of radius (about a pixel there), no node bands, each plate one triangle for four, every
+  third leaf, the bark at half its sides — a fifth to two fifths of the tree's vertices (the pagoda 444 of 1,920, the candelabra 995 of 2,652, the
+  colonnade 6,192 of 30,308, the pale emergent 2,536 of 7,322). A pool's tiles carry a third sight flag past it (`AFAR`); the low tier keeps its copy from 90 m.
 - **Past 450 m the far copy** (far.js `WOOD_FAR`, `farStar`, `farLimb`), each its own tree's shape: the pagoda's tiers four- and five-lobed stars
   turned tier to tier as the whorls are; the candelabra a bole and three leaders up to three rosettes; the colonnade a ring of eight clumps round an
   inner tier on its columns; the pale emergent a pale trunk forking into four leaders under a lobed dome, grey-green over cream. Each lobe fills
