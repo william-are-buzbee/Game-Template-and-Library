@@ -4,6 +4,11 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.332 (15 Dec 2026): wisps — the clouds' tops combed by the wind** (clouds.js `CLD_WISP`, `wsk`; CLOUDS.md). Toward a cloud's top, near the
+eye, the close detail's tile is read stretched along the wind and leaning downwind, so the tops' edges comb out into strands; the sides stay lumpy.
++2–7% of a software frame at the deck's height. The person chose both kinds of wisps, these first; next the particles past the camera while flying
+through cloud, then the far layer. Unseen: v11.332 Unseen 1–4.
+
 **v11.331 (14 Dec 2026): the clouds' close detail — stage 4** (clouds.js `CLD_DET`, `cldDetData`; atmosphere.js `vDetW`, `CLDUP_GLSL`;
 CLOUDS.md). Within 1200 m of the eye the march adds a billowed 3D noise (a 32³ tile made at load, ~20 ms) to the field before its edge, so a near
 cloud's side breaks into lumps with shaded undersides instead of a smooth wall; centred, so a cloud is the same size near as far. WebGL2 only.
@@ -24,12 +29,6 @@ read half transparent — the horizon through it. The steps now start at 30 m an
 **v11.328.1 (14 Dec 2026): the benches' page asks for no pointer lock** (test/benchpage.js). Main's red depth_page after #317: headless
 Chrome grants the pointer lock `choose()` asks for, and then leaks ~1 GB every 10 s of wall clock when the machine is short of cores; the test's
 first shot ran CI's machine down to the 1 GB floor. The page's `requestPointerLock` does nothing now; no bench moves the mouse. Not the game.
-
-**v11.328 (14 Dec 2026): the clouds' edges against thin things — the clouds' rewrite, stage 3** (atmosphere.js `cldUp`, `CLDT.dz`, `wdZ`; CLOUDS.md
-§11). The dome lays the march through the overlay's depth-weighted upsample (`cldUp`, with the sky's depth), so no rim of clear sky round leaves; the
-march's history is clamped only by neighbours at its own depth, so none while moving either; `wdZ` reads the world's far plane a step past the split
-as 1600 m, not 20 (the dotted line along a cloud's lower edge on the giant's flank). Next: stage 4, flight (close detail, wisps, the far layer, the
-history by the eye's move). Unseen: v11.328 Unseen 1–3.
 
 ## Open
 

@@ -164,6 +164,8 @@ event, thunder by the distance, a squall line; and a distant shower's hush.
 - **18 Nov 2026 (v11.178, §9):** the clouds' dark undersides "resemble the night sky in a way that is hard to distinguish", and "not being sure where
   is sky until you see stars can be off-putting"; "make the sky and the clouds part of the palette". All four proposals yes (the clouds lit by light, the
   airglow, the twilight's far side, the lagoon glow); a moonless night "believably dark" ("we might add the readability back"); §8's three bands: "soften them a touch".
+- **15 Dec 2026, on v11.331 (stage 4's close detail):** "Looks great". Of the wisps offered — strands in the clouds themselves (wind-combed, along
+  their edges, seen from anywhere near) or particles past the camera while flying through cloud — "yes do both. in that order."
 
 ## 8. The volume (v11.89): one cloud system, marched
 
@@ -380,3 +382,12 @@ the detail too: without it (tried) the lumps had no shaded undersides and read f
 most a level down): read whole at the near steps (30 m) its finest octave (15 m) aliased into the jitter's 4×4 grid inside the deck until the
 history settled; read coarser at a distance, the lumps washed out. WebGL2 only (a 3D texture); WebGL1's clouds are as before.
 Still to do in stage 4: wisps, the far layer.
+
+**Stage 4, wisps in the clouds** (v11.332, clouds.js `CLD_WISP`). The person (15 Dec 2026) chose both kinds, these first, then particles past the
+camera. Toward a cloud's top (`fz` 0.40 to 0.55 and above), where the wind shears it, the close detail's tile is read stretched along the wind (1400 m
+a tile against 260 across and 160 up), leaning 400 m downwind over the cloud's depth and sliding along it 3 m/s faster than the field, at a larger
+amplitude (0.50 against the sides' 0.25): the tops' edges comb out into strands trailing downwind; the sides stay lumpy. One read per sample where the
+edge can move, two in the band where the two kinds mix. Tried first and dropped: a separate faint density in a band outside the edge (strands round
+the clouds). At the march's resolution its strands blurred, and along a ray they summed into a milky veil over the near view, and the tile's repeat up
+(every 160 m) stacked into stripes — the combed tile is read on a skew (`wsk`) for that. And the two reads as one, at the mix of the two places: they
+are hundreds of tiles apart, so the mix ran through the tile in metres of height (fine stripes).
