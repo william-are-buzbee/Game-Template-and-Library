@@ -16595,3 +16595,35 @@ both reads in the wider band, and the larger amplitude widening where the edge c
 2. Any line where the tops' streaks meet the sides' lumps, as the eye rises past a cloud.
 3. Any shimmer or grain on near cloud tops while flying.
 4. F8 against v11.331 at the same spot: the clouds' pass.
+
+## v11.334 — the clouds on the world map: the deck's cover, live (15 Dec 2026)
+
+The person (15 Dec 2026): *"a world map that is a live version including clouds."* Asked where and how, they chose the in-game map (`n`) with
+a layer on a key, over a page of its own, and the clouds as cover (white, translucent), over a weather map's contours and radar.
+
+- **The layer** (worldmap.js `WMAP_CLD`, `wmapCloudRow`, `wmapCloudGen`, `wmapCloudWork`, `wmapCloudDraw`). Over the map's ground, white at 0.7 of
+  the deck's density where it is now: clouds.js `cldDensity`, the field's base slice, so the showers' bumps, the streets and the giant's cap are in
+  it, and it is what shades the ground and the sea in the game. A sample every 4 device pixels, at most 40,000 a picture, made under 2 ms a frame
+  after the tiles' 6 and swapped in whole; a new view's first picture 4× coarser, in a few frames. Between pictures the last is drawn moved by the
+  wind's drift since it was made, so the deck slides; the caps and the showers move a picture's few metres more. Past 250 m a sample the field
+  (clouds ~750 m, its finest octave ~90) aliases into static, so there a sample is the mean of 16 points over its cell: from the whole world the
+  deck is a mottled haze, the caps and the showers brighter in it. Clipped to the world's edge. `u` turns it off and on; the readout gives the
+  density under the cursor. Nothing while the map is shut.
+- Tried: a sample at each cell's centre at every zoom (static at the widest view); one row a step (a row of 16-point samples was ~5 ms).
+
+**Tests.** test/sky.js, the map's clouds: the layer's alpha is the field's density at all 24,000 samples tried (exact), a far sample is the
+mean of its 16 points (exact), cover 0.45 clouds 0.43 of the world, a picture slid by the drift equals the deck now (0/255). A sample costs ~6 µs
+in node, 4.4 in the page (two of the field's noises with the streets on).
+
+**Seen** (headless Chromium, 1280×720, cover 0.5, from the stage): at 15 m a pixel the clouds as white patches over the coast and the sea, the
+ground faint through them; at 60 a blurred mottle (the 16-point mean starts at 250 m a sample); the whole world a haze over the islands, nothing
+past the world's edge.
+
+**What it cost.** Nothing with the map shut (`updateWMap` returns first). Open, the layer's work 1.2 ms a frame on average, the worst frame
+2.5 ms at the widest view and 4.4 at 60 m a pixel (a first coarse picture's row); a picture every 0.18 s at 60 m a pixel, 1.2 s from the whole
+world; its draw 0.008 ms a frame more (0.016 against 0.008). The tiles keep their 6 ms.
+
+**Unseen, ask in this order.**
+1. Open `n` in play and watch a minute: do the clouds drift, smoothly, the way the sky's do overhead? Do they match what is overhead in the game?
+2. Zoom from the whole world to close: is the haze far out useful, or should the layer turn off past some zoom?
+3. A shower (before dawn on a disturbed day): is it visible on the map as a thicker patch?
