@@ -407,3 +407,12 @@ metre at the sea, a scale height of 8 km; 2.5e-5 left a line where the deck met 
 so a sample's edge is softened by its step and the far steps read the light once. The 2D far layer (a baked, mipmapped cover map past ~20 km) was
 the plan had that not been enough; it was. Under the deck nothing changes. Next (the person, 15 Dec 2026): the in-cloud fog varying along the line
 of sight — the stage 2 fog inside the deck is one density, the eye's, all the way to the world, so flying through a cloud nothing passes.
+
+**Stage 4, the fog's sheets** (v11.336, clouds.js `CLD_SHEET`, `cldSheet`). The person (15 Dec 2026) chose it over the motes. Inside the deck the near
+fog was the eye's density added to every sample to 500 m; now each near sample takes the field's own density there × `CFOG.deck`, varied by the
+close detail's tile read flattened (340 m along, 120 m up: sheets ~30 m thick), carried by the wind and boiling, mean about 1, at the step's
+mip level less one (level 0's finest octave showed the jitter's grid; the step's own level flattened the sheets). Seen first unshaded: grey before
+grey, nothing passed but where the world showed through; so each sample is shaded by the sheet's slope toward the light (a sheet's sunward side
+lit, its far side in its shade). Near the eye in cloud the steps are 12 m (30 m was a sheet's thickness; 8 m looked the same at twice the cost),
+and the light is read again only past 20 m. The world now shows where the cloud thins, where the eye's fog ran 500 m past its edge. WebGL2 only;
+out of cloud, and on WebGL1, as it was. No cost measurable in software in a cloud's base.

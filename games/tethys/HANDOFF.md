@@ -4,12 +4,18 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.336 (15 Dec 2026): sheets in the fog inside a cloud — stage 4** (clouds.js `CLD_SHEET`, `cldSheet`; atmosphere.js `cloudVol`; CLOUDS.md).
+Inside the deck the near fog was the eye's one density to 500 m; now each near sample takes the cloud's own density there, varied by a wind-carried
+flattened noise (sheets) and shaded by the sheet's slope toward the light, with 12 m steps near the eye. Flying through a cloud, lighter and
+darker drifts pass; the world shows where the cloud thins. WebGL2 only; out of cloud nothing changes. In cloud, no cost measurable in software (the run's noise ±7%).
+Unseen: v11.336 Unseen 1–4.
+
 **v11.333 (15 Dec 2026): the far layer — the deck to its horizon from over it** (atmosphere.js `VOL_AIR`, `vFarE`; CLOUDS.md). From 3–6 km up
 the deck went to a flat haze band a third of the way to its horizon: the clouds' haze was 9 km of air at any height. From the deck or over it a cloud
 is now hazed by the air on its ray (the world's model, and a thin air thinning with height: 6e-5, the person's choice over 2.5e-5, which left a
 line at the horizon), and a far sample's edge is softened by its step (the
 far march's streaks). Under the deck nothing changes. +2.3% of a software frame from 6 km, nothing elsewhere. The motes (#325) were dropped (the
-person: "looks like snow"). Next: the in-cloud fog varying along the line of sight. Unseen: v11.333 Unseen 1–4.
+person: "looks like snow"). Unseen: v11.333 Unseen 1–4.
 
 **v11.332 (15 Dec 2026): wisps — the clouds' tops combed by the wind** (clouds.js `CLD_WISP`, `wsk`; CLOUDS.md). Toward a cloud's top, near the
 eye, the close detail's tile is read stretched along the wind and leaning downwind, so the tops' edges comb out into strands; the sides stay lumpy.
@@ -27,11 +33,6 @@ wisps, the far layer. Unseen: v11.331 Unseen 1–4.
 `VOL_DECK.soft`, `uLid.z`, `CLDP`'s second output, `cldZAttach`; CLOUDS.md). Falling past the base, the eye's fog ended at a plane (a line across
 the clouds) and the haze came on in one frame under it; both are continuous now. The march writes its cloud's distance and the history is found
 from where the eye was. Next in stage 4: close detail, wisps, the far layer. Unseen: v11.330 Unseen 1–3.
-
-**v11.329 (14 Dec 2026): solid clouds from beside them and passing through** (atmosphere.js `VOL_GLSL`, `VOL_DECK.k`, `VOL_DECK.n`). From the deck's
-height or over it, a ray's march steps were its length over the budget all along (600 m level), so a near cloud was hit or missed by the jitter and
-read half transparent — the horizon through it. The steps now start at 30 m and grow to that size (100 m at 1 km), on top of the old budget. Costs
-+2.5–4.7% of a software frame at the deck's height, nothing under it. Next: stage 4. Unseen: v11.329 Unseen 1–3.
 
 ## Open
 

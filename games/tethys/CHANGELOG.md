@@ -16648,3 +16648,51 @@ deck was always marched, only hidden.
 2. The same at night and at dusk.
 3. The far deck while flying: any crawl or shimmer at its far edge?
 4. From the deck's height and under it: nothing should have changed.
+
+## v11.336 — sheets in the fog inside a cloud: the clouds' rewrite, stage 4 (15 Dec 2026)
+
+The person (15 Dec 2026), offered it in place of the motes: the in-cloud fog varying along the line of sight — "That sounds physical. How about
+after the far layer we do that." (v11.334 and v11.335 are the live map's clouds, #327, and the far trees, in their own sessions.)
+
+- **What was there** (atmosphere.js `cloudVol`). Inside the deck the march added the cloud's density *at the eye* (CPU, `FOG_CAP[3]` → `uNearK`,
+  ×`CFOG.deck` 0.03/m) to every sample within 500 m, wherever that sample was: one fog to 500 m, as thick looking out of a cloud's edge as into its
+  heart, and nothing in it to pass. Flying through a cloud the screen was one grey.
+- **The fog from the cloud along the ray** (clouds.js `CLD_SHEET`, `cldSheet`; WebGL2). Each near sample now takes the field's own density there —
+  the march's, its close detail and wisps with it — × `CFOG.deck`, × a variation `m`: the close detail's tile read flattened, 340 m a tile along and
+  120 m up (sheets about 30 m thick and three times as wide), carried by the wind with the field and boiling up as the detail does, at the
+  step's mip level less one (at level 0 its finest octave, 4 m up, under a 12 m step, showed the jitter's 4×4 grid: the deck check below failed at
+  8.8; at the full step's level the sheets went flat);
+  `m = max(0.15, 1 + 6·(tile − 0.5))`, mean about 1, so the fog is as thick on the whole as the eye's was. Gated by the eye being in cloud (its
+  density over a quarter of full, eased), as before.
+- **Shaded, or it does not show.** Seen first without it: deep in a cloud a thicker or thinner fog is grey before grey; only where the world
+  showed through did anything pass. Each near sample is now shaded by the sheet's slope toward the light (its `m` 12 m sunward against here,
+  ×0.9, clamped to 0.6–1.4): a sheet's sunward side lit, its far side in its own shade, laid on the march's colour by the near samples' share.
+- **Steps to see them.** The march's first steps were 30 m, a sheet's thickness; near the eye in cloud they are 12 m now (`fine`; 8 more steps
+  allowed), and on those the light toward the sun (two field reads) is read again only past 20 m. 8 m was tried first: the same picture, twice
+  the cost (below).
+- WebGL1 and every view with the eye out of cloud: as they were — the eye's one fog on WebGL1, and out of cloud the same steps and reads (the
+  light's reuse never applies to steps 30 m apart).
+
+**Tests.** test/horizon.js: the steps' floor eased to 12 m by the eye's cloud, the light read again past 20 m, and on WebGL1 (its sandbox) the eye's
+one fog and no sheets. test/depth_page.js (Chromium, WebGL2): the sheet strings in the march; and in a cloud's base over the coast forest by day
+(−19964, 1232, −27288), the light over the cloud above the trees, smoothed 3 px less smoothed 48 px (the march's 4×4 jitter out, the gradient to
+the sky out), spreads 7.4 levels, at least 5 (v11.335 2.2: one fog). The deck check (in the cloud at night, a ridge
+against the sky: no neighbours more than 8 apart) 1.9 → 4.2. test/three187.js ok.
+
+**Seen** (960×540 first person, beside v11.335). In the cloud's base over the forest by day: v11.335 one grey wash over the trees; now drifts of
+lighter and darker cloud over them and the slope, changing as the eye moves (a strip at 15 m a frame and one at 1 m). At 1300 m, deep in the
+cloud: v11.335 flat grey; now mostly grey with soft light and shade, and the hill seen where the cloud thins 100 m off (the eye's fog no longer runs
+500 m past the cloud's edge). At night there: darker and lighter bands, the trees under them. Out of the cloud (1380 m, 1500 m, and from 6 km): the
+same picture. Held still in the cloud's base, frame to frame: 0.31 → 0.26 levels (p99 1.7 → 1.7).
+
+**What it cost.** Wall time of a whole frame in headless Chromium (software WebGL, 1280×720, the high tier, the median of 40 frames, v11.335 and
+this alternated twice, at 10:00). In the cloud's base (−19964, 1232, −27288), as shipped: 2190.1 → 2162.2 ms, within the run's noise (its two
+v11.335 runs alone 2347 and 2033); the coast 1484.0 → 1535.5, the same (out of cloud the work is v11.335's). On the way: the tile read at level 0
+with 12 m steps 2058.7 → 2173.3 (+5.6%), with 8 m steps 2125.8 → 2364.7 (+11%) — read at the step's level the sheets cost about nothing
+measurable here. Out of cloud nothing is added but the loop's 8 spare iterations, never reached.
+
+**Unseen, ask in this order.**
+1. Fly through a cloud by day: do sheets pass you? Too strong, too faint, too regular, too streaky?
+2. The same at night and at dusk.
+3. Coming out of a cloud: the world should show through where the cloud thins, before you leave it. Does it, without a jump?
+4. Does it feel slower in cloud on your machine?
