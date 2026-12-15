@@ -239,7 +239,7 @@ body.creator #title{opacity:0!important}
 <div id="fade" class="layer"></div>
 <canvas id="spark" class="layer"></canvas>
 <div id="stats"></div>
-<script>window.TETHYS_BUILD={v:"v11.336",wh:"77442d7251d6719c"};</script>
+<script>window.TETHYS_BUILD={v:"v11.336",wh:"1e1fa40b3a94ebf8"};</script>
 <script>
 // loader.js — the page's loader, in tethys.html only, outside the game's bundle and before it: three.js and the world cache fetched side by side, then the
 // game. Since v11.215 (three.js-ready) three.js is loaded as a module — every release after r160 is only that — with import(); its exports are copied onto
@@ -4170,13 +4170,16 @@ const GONE='{gl_Position=vec4(2.0,2.0,2.0,1.0);return;}';
 const AHIDE=2;
 // v11.241: the window of aHide an instanced draw shows, a uniform — 0 (seen, near) for every tinted material, 1 (seen, far) for a plant's light copy
 // (chunks.js poolCull); AHIDE out of sight for both. A pool with no copy never writes 1.
-const HIDE_NEAR={value:new THREE.Vector2(-1,0.5)},HIDE_FAR={value:new THREE.Vector2(0.5,1.5)},HIDE_ALL={value:new THREE.Vector2(-1,1.5)}; // HIDE_ALL (v11.298): a far copy's (lodMaterial: m.hideAll), on a pool whose tiles past its near cut poolCull marks far (chunks.js tileFar)
+const HIDE_NEAR={value:new THREE.Vector2(-1,0.5)},HIDE_FAR={value:new THREE.Vector2(0.5,1.5)},HIDE_ALL={value:new THREE.Vector2(-1,1.5)};
+// v11.335, a pool with a middle copy (chunks.js poolMid): a seen tile past the middle copy's end shows AFAR, which the far copy's window holds and the
+// whole tree's (HIDE_WOOD, m.hideWin) and the middle copy's (HIDE_MID: near and middle, past the tree's cut by its own) do not
+const AFAR=-0.5,HIDE_WOOD={value:new THREE.Vector2(-0.25,0.5)},HIDE_MID={value:new THREE.Vector2(-0.25,1.5)}; // HIDE_ALL (v11.298): a far copy's (lodMaterial: m.hideAll), on a pool whose tiles past its near cut poolCull marks far (chunks.js tileFar)
 const HIDE_V='#ifdef USE_INSTANCING\nattribute float aHide;\nuniform vec2 uHide;\n#endif\n',HIDE_GLSL='\n#if defined(USE_INSTANCING)&&!defined(DEPTH_PASS)\nif(aHide<uHide.x||aHide>uHide.y)'+GONE+'\n#endif\n';
 function addTint(m,key,small,band,grid,cls){ // grid (v11.40): 'world' puts the de-res texels on the world grid; default the object's or instance's own. cls (v11.41): the texel pattern's class — terr, rock, plant, blade, card, body (PIX_CLASS)
   const prev=m.onBeforeCompile;
   m.onBeforeCompile=function(sh){
     if(prev)prev.call(m,sh);
-    sh.vertexShader=HIDE_V+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>'+HIDE_GLSL);sh.uniforms.uHide=m.hideAll?HIDE_ALL:HIDE_NEAR; // before the material's own code at begin_vertex (prev put it there first)
+    sh.vertexShader=HIDE_V+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>'+HIDE_GLSL);sh.uniforms.uHide=m.hideWin||(m.hideAll?HIDE_ALL:HIDE_NEAR); // before the material's own code at begin_vertex (prev put it there first)
     sh.uniforms.uTint=tintU;if(small)sh.uniforms.uFogP={value:FOG_PS};
     const lit=LIGHT_FX&&key!=='glow';if(lit){sh.uniforms.uTime=timeU;sh.uniforms.uChop=chopU;sh.uniforms.uSunW={value:SUN_W};if(CAU_ARR)sh.uniforms.uCauA={value:CAU_ARR};else for(let i=0;i<CAU_TEX.length;i++){sh.uniforms['uCauS'+i]={value:CAU_TEX[i].s};sh.uniforms['uCauC'+i]={value:CAU_TEX[i].c};}sh.uniforms.uCauG={value:CAU_GTEX};sh.uniforms.uPix=pixU;sh.uniforms.uTex=texU;sh.uniforms.uTexL=texLU;sh.uniforms.uWindOff=windOffU;sh.uniforms.uLightK=lightKU;sh.uniforms.uShMap=shMapU;sh.uniforms.uShMat=shMatU;sh.uniforms.uShP=shPU;sh.uniforms.uShL=shLU;sh.uniforms.uShMapS=shMapSU;sh.uniforms.uShMatS=shMatSU;sh.uniforms.uShPS=shPSU;sh.uniforms.uShLS=shLSU;}
     sh.vertexShader='varying float vWy;'+(lit?'varying vec3 vGrid;':'')+(lit&&cls==='body'?'varying vec3 vPat;\n#ifndef USE_INSTANCING\nattribute vec3 aPat;\n#endif\n':'')+'\n'+(lit?sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvec3 pGrid=transformed;'):sh.vertexShader).replace('#include <worldpos_vertex>','#include <worldpos_vertex>\n{vec4 wpp=vec4(transformed,1.0);\n#ifdef USE_INSTANCING\nwpp=instanceMatrix*wpp;\n#endif\nvWy=(modelMatrix*wpp).y;'+(lit?PIX_GRID_V(grid):'')+(lit&&cls==='body'?'\n#ifdef USE_INSTANCING\nvPat=vec3(0.0);\n#else\nvPat=aPat;\n#endif\n':'')+'}');
@@ -4355,11 +4358,14 @@ const WOOD_RISE=[FAR*0.65,FAR*0.85]; // m: the wood's shell rises the rest of th
 // lowest tier (0.66) wherever the canopy is closed.
 const WOOD_FILL={r:[300,450],h:0.6,l:1};
 function woodK(d){return 'float wdF=smoothstep('+WOOD_FILL.r[0].toFixed(1)+','+WOOD_FILL.r[1].toFixed(1)+','+d+'),wdR=smoothstep('+WOOD_RISE[0].toFixed(1)+','+WOOD_RISE[1].toFixed(1)+','+d+'),wdK=mix('+WOOD_FILL.h.toFixed(3)+'*wdF,1.0,wdR),wdL=mix('+WOOD_FILL.l.toFixed(3)+',1.0,wdR);';} // the shell's height share (wdK), its colour's weight (wdF) and light (wdL) at distance d: woodGLSL and HZ_WOOD's one rule
-const WOOD_LOD={d:Q.lod>0?90:220,fade:1,hs:[0.65,1,1.24],hw:[0.63,1,1.14],far:WOOD_RISE[1],ffade:WOOD_RISE[1]-WOOD_RISE[0],axis:[1.0,300,450]}; // axis [r, from, to]: the copy's vertices within r m of its axis (the trunk) drawn in to it over from … to — a trunk is under a pixel wide past ~500 m, and drawn it is a broken line
+const WOOD_LOD={d:Q.lod>0?90:220,fade:1,mid:true,hs:[0.65,1,1.24],hw:[0.63,1,1.14],far:WOOD_RISE[1],ffade:WOOD_RISE[1]-WOOD_RISE[0],axis:[1.0,300,450]}; // axis [r, from, to]: the copy's vertices within r m of its axis (the trunk) drawn in to it over from … to — a trunk is under a pixel wide past ~500 m, and drawn it is a broken line
 // v11.298: one a form (flora.js pagodaB, candelabraB, colonnadeB; far.js farWoodGeo): hs and hw a variant's height and width over its form's k 1 (to v11.297 the platewood's
 // three scaled whole, xyz), from the builders' own (the tops and the crowns' reach); axis the trunk's radius drawn in (the candelabra's bole and the colonnade's are thicker)
+// The wood's middle copy (v11.335, the person 15 Dec 2026: LAND.md "The far trees" 3): past WOOD_LOD.d the tree itself, built again with less (grow.js JMID,
+// midVariants), on the pool's own buffers to d (chunks.js poolMid, midMat), and the far copy only past it. The high tier's: the low keeps its copy from 90 m
+const WOOD_MID={on:!(Q.lod>0),d:450,fade:1};
 const CAND_LOD=Object.assign({},WOOD_LOD,{hs:[1.13,1,0.82],hw:[1,1,0.95],axis:[2.2,300,450]}),COL_LOD=Object.assign({},WOOD_LOD,{hs:[1,1,1],hw:[0.69,1,1.41],axis:[1.6,300,450]}),FIX_LOD=Object.assign({},WOOD_LOD,{hs:[1,1,0.75],hw:[1.36,1,0.76],axis:[1.0,300,450]}); // v11.304: the pale emergent's (flora.js fixerB: the parasol as tall as the billowed and 1.36 as wide, the young 0.75 and 0.76) // v11.298.1: the colonnade's hw [0.72, 1, 1.32] to v11.298 (its laterals reach further on the big one)
-function lodMaterial(L){const m=farMaterial(),ob=m.onBeforeCompile;m.onBeforeCompile=function(sh){ob.call(m,sh);sh.vertexShader='attribute float aVar;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n#if defined(USE_FOG)&&defined(USE_INSTANCING)\n{float ld=distance((modelMatrix*vec4(instanceMatrix[3].xyz,1.0)).xyz,uFogC);if(ld<'+(L.d-L.fade).toFixed(1)+')'+GONE+(L.far?'if(ld>'+L.far.toFixed(1)+')'+GONE+'transformed*=1.0-smoothstep('+(L.far-L.ffade).toFixed(1)+','+L.far.toFixed(1)+',ld);':'')+(L.axis?'if(dot(transformed.xz,transformed.xz)<'+(L.axis[0]*L.axis[0]).toFixed(2)+')transformed.xz*=1.0-smoothstep('+L.axis[1].toFixed(1)+','+L.axis[2].toFixed(1)+',ld);':'')+'}\n#endif\ntransformed'+(L.xyz?'':'.y')+'*=aVar<0.5?'+L.hs[0].toFixed(4)+':(aVar<1.5?'+L.hs[1].toFixed(4)+':'+L.hs[2].toFixed(4)+');\n'+(L.hw?'transformed.xz*=aVar<0.5?'+L.hw[0].toFixed(4)+':(aVar<1.5?'+L.hw[1].toFixed(4)+':'+L.hw[2].toFixed(4)+');\n':''));};m.hideAll=true;return m;} // hideAll (v11.298): it shows the pool's far instances and its near ones past the cut (HIDE_ALL) // far, ffade (v11.290, the wood's): shrunk into its root over the shell's rise; xyz: the variant scaled whole; hw (v11.298): its width apart from its height (hs) // the near cut where the real one's fade begins, so the two overlap by the fade, never leave a gap
+function lodMaterial(L){const m=farMaterial(),ob=m.onBeforeCompile;m.onBeforeCompile=function(sh){ob.call(m,sh);sh.vertexShader='attribute float aVar;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n#if defined(USE_FOG)&&defined(USE_INSTANCING)\n{float ld=distance((modelMatrix*vec4(instanceMatrix[3].xyz,1.0)).xyz,uFogC);if(ld<'+(L.mid&&WOOD_MID.on?WOOD_MID.d-WOOD_MID.fade:L.d-L.fade).toFixed(1)+')'+GONE+(L.far?'if(ld>'+L.far.toFixed(1)+')'+GONE+'transformed*=1.0-smoothstep('+(L.far-L.ffade).toFixed(1)+','+L.far.toFixed(1)+',ld);':'')+(L.axis?'if(dot(transformed.xz,transformed.xz)<'+(L.axis[0]*L.axis[0]).toFixed(2)+')transformed.xz*=1.0-smoothstep('+L.axis[1].toFixed(1)+','+L.axis[2].toFixed(1)+',ld);':'')+'}\n#endif\ntransformed'+(L.xyz?'':'.y')+'*=aVar<0.5?'+L.hs[0].toFixed(4)+':(aVar<1.5?'+L.hs[1].toFixed(4)+':'+L.hs[2].toFixed(4)+');\n'+(L.hw?'transformed.xz*=aVar<0.5?'+L.hw[0].toFixed(4)+':(aVar<1.5?'+L.hw[1].toFixed(4)+':'+L.hw[2].toFixed(4)+');\n':''));};m.hideAll=true;return m;} // hideAll (v11.298): it shows the pool's far instances and its near ones past the cut (HIDE_ALL) // far, ffade (v11.290, the wood's): shrunk into its root over the shell's rise; xyz: the variant scaled whole; hw (v11.298): its width apart from its height (hs) // the near cut where the real one's fade begins, so the two overlap by the fade, never leave a gap
 const DIST_R=90,DIST_GUARD='\n#ifdef USE_FOG\nif(distance(base,uFogC)<'+DIST_R.toFixed(1)+')\n#endif\n';
 // cut: collapsed beyond FLORA_FAR (the small things); the impostored species leave it off
 function swayMaterial(amp,freq,hn,dir,bob,H,strand,cap,cut,thin){
@@ -4411,6 +4417,7 @@ const MATG=swayMaterial(0.35,1.6,2.4,1,false,2.4,false,true,true,0.35),MATSG=swa
   MATRI=swayMaterial(0.25,0.35,18,1,false,27,false,false,RIDE_CUT,0.25); // v11.304: the pagodas' riders (the coats, the climbers), MATWD's program to RIDE_CUT: they bend as their host does
 MATTR.land=true;MATWD.land=true;MATFT.land=true;MATRI.land=true; // thin (the last argument, v11.13): the share of the far face's light that comes through a blade — the weed, bladders, rafts, whips, the tussock; not the stipe, not the trunks
 const MATTRF=addTint(lodMaterial(TREE_LOD),'lamdslod',true,undefined,undefined,'card'); // the tidewood's far copy near (v11.188, TREE_LOD): MATFAR's light and sway, cut inside TREE_LOD.d, scaled by the variant
+if(WOOD_MID.on)MATWD.hideWin=HIDE_WOOD; // v11.335: the whole tree shows its near tiles only, never one past its middle copy (AFAR)
 const MATWDF=addTint(lodMaterial(WOOD_LOD),'lamdslodw',true,undefined,undefined,'card'); // the platewood's far copy (v11.290, WOOD_LOD): on its pool past WOOD_LOD.d and on every far region's instances, one program
 const MATWDFC=addTint(lodMaterial(CAND_LOD),'lamdslodc',true,undefined,undefined,'card'),MATWDFL=addTint(lodMaterial(COL_LOD),'lamdslodl',true,undefined,undefined,'card'); // v11.298: the candelabra's and the colonnade's far copies (CAND_LOD, COL_LOD), as MATWDF
 const MATWDFX=addTint(lodMaterial(FIX_LOD),'lamdslodx',true,undefined,undefined,'card'); // v11.304: the pale emergent's far copy (FIX_LOD), as MATWDF
@@ -4425,8 +4432,11 @@ const VPULL_V='uniform highp sampler2D uPull;attribute vec2 aPull;vec3 pPos,pNor
 const VPULL_MAIN=()=>'{int v=int(aPull.x+aVar*aPull.y+0.5);ivec2 q=ivec2((v%'+VPULL.row+')*3,v/'+VPULL.row+');vec4 pa=texelFetch(uPull,q,0);if(pa.w>0.5)'+GONE+'pPos=pa.xyz;pNor=texelFetch(uPull,q+ivec2(1,0),0).xyz;pCol=texelFetch(uPull,q+ivec2(2,0),0).xyz;}\n';
 const VPULL_COLOR=T187?'\n#if defined( USE_COLOR ) || defined( USE_COLOR_ALPHA ) || defined( USE_INSTANCING_COLOR ) || defined( USE_BATCHING_COLOR )\nvColor=vec4(1.0);\n#endif\n#ifdef USE_COLOR\nvColor.rgb*=pCol;\n#endif\n#ifdef USE_INSTANCING_COLOR\nvColor.rgb*=instanceColor.xyz;\n#endif\n' // v11.218: r187's vColor is a vec4 whenever it is declared (its color_pars_vertex)
   :'\n#if defined( USE_COLOR_ALPHA )\nvColor=vec4(1.0);\n#elif defined( USE_COLOR ) || defined( USE_INSTANCING_COLOR )\nvColor=vec3(1.0);\n#endif\n#ifdef USE_COLOR\nvColor.rgb*=pCol;\n#endif\n#ifdef USE_INSTANCING_COLOR\nvColor.rgb*=instanceColor.xyz;\n#endif\n'; // r128's color_vertex on the fetched colour (a vec3 unless USE_COLOR_ALPHA)
+// v11.335: an instance that draws nothing leaves before the pull's three fetches — hidden (aHide outside its window) or past its cut (uCut, by its own
+// distance: the wood's middle copy draws its pool's near trees' instances and leaves them here) — where to v11.334 it left after them, at begin_vertex
+function vpullEarly(vs){return (vs.indexOf('uniform vec2 uHide')>=0?'\n#if defined(USE_INSTANCING)&&!defined(DEPTH_PASS)\nif(aHide<uHide.x||aHide>uHide.y)'+GONE+'\n#endif\n':'')+(vs.indexOf('uniform vec4 uCut')>=0?'\n#if defined(USE_FOG)&&defined(USE_INSTANCING)\n{float fdk0=distance((modelMatrix*vec4(instanceMatrix[3].xyz,1.0)).xyz,uFogC);if(fdk0>uCut.y||fdk0<uCut.x)'+GONE+'}\n#endif\n':'');}
 function vpullGLSL(sh){sh.uniforms.uPull={value:VPULL_TEX};
-  sh.vertexShader=VPULL_V+sh.vertexShader.split(VAR_COLLAPSE).join('').replace('void main() {','void main() {\n'+VPULL_MAIN()).replace('#include <color_vertex>',VPULL_COLOR).replace('#include <beginnormal_vertex>','vec3 objectNormal=pNor;').replace('#include <begin_vertex>','vec3 transformed=pPos;');}
+  sh.vertexShader=VPULL_V+sh.vertexShader.split(VAR_COLLAPSE).join('').replace('void main() {','void main() {\n'+vpullEarly(sh.vertexShader)+VPULL_MAIN()).replace('#include <color_vertex>',VPULL_COLOR).replace('#include <beginnormal_vertex>','vec3 objectNormal=pNor;').replace('#include <begin_vertex>','vec3 transformed=pPos;');}
 function vpullMat(m){let p=vpullMats.get(m);if(p)return p;p=m.clone();const ob=m.onBeforeCompile,key=m.customProgramCacheKey();
   if(m.cutAt!==undefined||m.cutU){p.cutU={value:cutUOf(m).value.clone()};} // v11.194: its own cut (poolLod moves it); the depth pass keeps the base's
   p.onBeforeCompile=function(sh){ob.call(m,sh);vpullGLSL(sh);if(p.cutU&&!(sh.defines&&sh.defines.DEPTH_PASS))sh.uniforms.uCut=p.cutU;};p.customProgramCacheKey=function(){return key+'pull';};
@@ -4436,6 +4446,12 @@ const plodMats=new Map();
 function plodMat(m){const p0=vpullMat(m);let p=plodMats.get(p0);if(p)return p;p=p0.clone();const ob=p0.onBeforeCompile,key=p0.customProgramCacheKey;
   p.onBeforeCompile=function(sh){ob.call(p0,sh);sh.uniforms.uHide=HIDE_FAR;};p.customProgramCacheKey=key;if(p0.cutU)p.cutU=p0.cutU;
   for(const k of ['sway','land','extensions','defaultAttributeValues','cutAt','cutR'])if(p0[k]!==undefined)p[k]=p0[k];plodMats.set(p0,p);return p;}
+// the wood's middle copy (v11.335) draws with its tree's material's twin — pulled or not, as the tree's pool is — the same program, its own window (HIDE_MID)
+// and its own cut: from where the tree's fade begins to WOOD_MID.d, fading over the last WOOD_MID.fade as the tree does into it
+const midMats=new Map();
+function midMat(b){let p=midMats.get(b);if(p)return p;p=b.clone();const ob=b.onBeforeCompile;p.cutU={value:new THREE.Vector4(WOOD_LOD.d-WOOD_LOD.fade,WOOD_MID.d,WOOD_MID.fade,0)};
+  p.onBeforeCompile=function(sh){ob.call(b,sh);sh.uniforms.uHide=HIDE_MID;if(!(sh.defines&&sh.defines.DEPTH_PASS))sh.uniforms.uCut=p.cutU;};p.customProgramCacheKey=function(){return b.customProgramCacheKey();};
+  for(const k of ['sway','land','extensions','defaultAttributeValues'])if(b[k]!==undefined)p[k]=b[k];midMats.set(b,p);return p;}
 
 // clouds.js — the cloud field and the near clouds (v11.87, CLOUDS.md). The trade-wind deck as one function of a point, written twice — in GLSL for
 // the dome, the sea's topside and the land in air, in JavaScript for the beam at the player — from a hash that is exact in float32
@@ -5021,9 +5037,15 @@ function line(P,x,z,L,kind,rg,segs,w,col,knob,drift){let sx=x,sy=0,sz=z,dx=(rg()
 // yaw turns +x toward -z (bladeAt's convention), el up from level
 function jDir(yaw,el){return V3(Math.cos(el)*Math.cos(yaw),Math.sin(el),-Math.cos(el)*Math.sin(yaw));}
 // a rod from a to b, its radius r0 at a and r1 at b, s sides, open
-function jSeg(P,a,b,r0,r1,s,col){const v=b.clone().sub(a),L=v.length();if(L<1e-4)return;P.push(part(G.cyl(r1,r0,L*1.03,s,true),(a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2,col,{dir:v}));}
+// The wood's middle copy (v11.335, the person 15 Dec 2026, LAND.md "The far trees" 3; grow.js midVariants): while JMID.on the jointed kit builds the
+// same tree with less — a limb under minR m of radius not at all (0.4 m across: about a pixel past the real tree's cut, ~0.3 m at 220 m), no node bands,
+// a plate's fan of five ribs as one triangle over its first and last (rib) for four, and every third leaf (leaf); 0.12, 2 and 2 were twice the vertices
+// and showed nothing more at 300 m. Nothing here draws from the
+// builder's stream, so the tree is the same tree, limb for limb, with fewer facets. Off everywhere else
+const JMID={on:false,minR:0.2,rib:4,leaf:3,n:0};
+function jSeg(P,a,b,r0,r1,s,col){if(JMID.on&&Math.max(r0,r1)<JMID.minR)return;const v=b.clone().sub(a),L=v.length();if(L<1e-4)return;P.push(part(G.cyl(r1,r0,L*1.03,s,true),(a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2,col,{dir:v}));}
 // a node's ring: k its swelling over the stem, hk its height over the stem's radius (the person, 8 Dec 2026, of the grove's thickest: "the bands get too thick")
-function jRing(P,p,d,r,s,k,hk,col){const t=Math.min(1,J_BAND.r/r);P.push(part(G.cyl(r*(1+(k-1)*t),r*(1+(k-1)*t),Math.max(0.03,Math.min(r*hk,J_BAND.h)),s,true),p.x,p.y,p.z,col,{dir:d}));} // v11.298: a thick member's band no taller than J_BAND.h and its swell eased past J_BAND.r
+function jRing(P,p,d,r,s,k,hk,col){if(JMID.on)return;const t=Math.min(1,J_BAND.r/r);P.push(part(G.cyl(r*(1+(k-1)*t),r*(1+(k-1)*t),Math.max(0.03,Math.min(r*hk,J_BAND.h)),s,true),p.x,p.y,p.z,col,{dir:d}));} // v11.298: a thick member's band no taller than J_BAND.h and its swell eased past J_BAND.r
 const J_BAND={h:0.09,r:0.25}; // m: the node band's most height, and the radius past which its swelling eases (the person, 8 Dec 2026, of the thick candelabras: "the bands get too thick and it looks weird on those")
 // a plate (the line's leaf, LAND.md): a fan of `ribs` over `span` radians, the odd ribs `lob` shorter and lifted or dropped by `pleat` (a folded fan's
 // pleats), the rim `droop` below the stalk. mid: a ring at half the reach, so the droop bends (the grove's; three times the triangles); two: both faces
@@ -5032,7 +5054,8 @@ function plateGeo(R,span,ribs,droop,pleat,lob,rg,mid,two){const M=[],T=[],O=[0,0
   for(let i=0;i<ribs;i++){const a=-span/2+span*i/(ribs-1)+(rg()-0.5)*0.06,c=Math.cos(a),s=Math.sin(a),L=R*(0.88+rg()*0.24)*(i%2?lob:1),pl=(i%2?1:-1)*pleat*L;
     M.push([c*L*0.5,-droop*0.12*L+pl*0.5,-s*L*0.5]);T.push([c*L,-droop*0.45*L+pl,-s*L]);}
   const t=(p,q,r)=>{A.push(p[0],p[1],p[2],q[0],q[1],q[2],r[0],r[1],r[2]);if(two)A.push(r[0],r[1],r[2],q[0],q[1],q[2],p[0],p[1],p[2]);};
-  for(let i=0;i<ribs-1;i++){if(mid){t(O,M[i],M[i+1]);t(M[i],T[i],T[i+1]);t(M[i],T[i+1],M[i+1]);}else t(O,T[i],T[i+1]);}
+  const st=JMID.on&&!mid?JMID.rib:1; // v11.335: the middle copy's plate, its ribs every st-th
+  for(let i=0;i<ribs-1;i+=st){const j=Math.min(ribs-1,i+st);if(mid){t(O,M[i],M[j]);t(M[i],T[i],T[j]);t(M[i],T[j],M[j]);}else t(O,T[i],T[j]);}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(A,3));return g;}
 // a plate at p, turned yaw and pitched; o: span, ribs, droop, pleat, lob, mid, two (plateGeo)
 function plateAt(P,p,yaw,pitch,R,col,rg,o){P.push(part(plateGeo(R,o.span||2.4,o.ribs||5,o.droop===undefined?0.5:o.droop,o.pleat||0.03,o.lob||0.8,rg,!!o.mid,!!o.two),p.x,p.y,p.z,col,{r:[0,yaw,pitch],order:'YXZ'}));}
@@ -5095,6 +5118,7 @@ function species(id,f,build){const vars=[],geos=[];let top=0,hasPads=false;
     vars.push({col:v.col||null,pads:v.pads||null});geos.push(g);if(t>top)top=t;if(v.pads)hasPads=true;}
   const e=Object.assign({id:id,geo:packVariants(geos),vars:vars,top:top},f);if(hasPads)e.pads=true;
   if(Q.lod>0&&GL2&&VPULL.on&&!hasPads){const L=plodVariants(id,build,e.geo);if(L)e.geoL=L;} // the light copy (v11.241), the tier's, drawn pulled (WebGL2) only
+  if(f.wood&&WOOD_MID.on)e.geoM=midVariants(id,build); // the wood's middle copy (v11.335, JMID), past WOOD_LOD.d to WOOD_MID.d (chunks.js poolMid)
   return e;}
 // ---------- the plants' light copies (v11.241) ----------
 // The person (25 Nov 2026), on the work tower's F8 (#208: the plants 6.35 ms of a 15.8 ms GPU frame, under water at 10 m on the low tier): "YES we want to
@@ -5118,6 +5142,8 @@ function plodVariants(id,build,full){const fv=full.attributes.vid.array,fc=[0,0,
   finally{GEO_LK=1;}
   const n=Math.max(...geos.map(g=>g.attributes.position.count));if(n>PLOD.gain*fn){for(const g of geos)g.dispose();return null;}
   return packVariants(geos);}
+// the wood's middle copy (v11.335): the species' builder run again on its own seeds with JMID on and every primitive at half its sides (GEO_LK)
+function midVariants(id,build){const geos=[];GEO_LK=0.5;JMID.on=true;JMID.n=0;try{for(let k=0;k<3;k++)geos.push(merge(build(mulberry(hashStr(id)+k*7919),k).P));}finally{GEO_LK=1;JMID.on=false;}return packVariants(geos);}
 
 // creatures_builders.js — how each creature is put together from primitives (all face +z)
 // Each builder returns {g, anim(t,spd,state), hit, rigs}: hit is the body as capsules {a,b,r} in the unscaled frame (what
@@ -11885,7 +11911,7 @@ function woodCols(){const L=WOOD_C.leaf,u=c=>c.map((v,i)=>v/L[i]);return {bark:u
 function wShade(k,rg){const j=1+(rg()-0.5)*0.08;return [k*j,k*j,k*j];} // a plate's light: the top tier sunlit, the lower shaded and older
 // a limb: two segments, the second bent down by its weight; at the tip a fan of o.fan plates, at the bend a pair when o.bend (the long lower limbs)
 function jLimb(P,p,yaw,L,el,r,droop,u,rg,C,o){const d1=jDir(yaw,el),m=p.clone().add(d1.clone().multiplyScalar(L*0.55)),d2=jDir(yaw+(rg()-0.5)*0.3,el-droop),e=m.clone().add(d2.clone().multiplyScalar(L*0.45));
-  jSeg(P,p,m,r,r*0.7,3,C.bark);jSeg(P,m,e,r*0.7,r*0.35,3,C.bark);
+  if(JMID.on)jSeg(P,p,e,r,r*0.35,3,C.bark);else{jSeg(P,p,m,r,r*0.7,3,C.bark);jSeg(P,m,e,r*0.7,r*0.35,3,C.bark);} /* v11.335: the middle copy's limb one segment */
   const R=o.R||(0.26*L+0.8),lc=wShade(0.84+0.24*u,rg),pt=-0.08+(rg()-0.5)*0.12,nf=o.fan||3;
   for(let k=0;k<nf;k++){const s=nf>1?k/(nf-1)*2-1:0;plateAt(P,e,yaw+s*(nf>3?1.0:0.7)+(rg()-0.5)*0.2,pt+(s?-0.05:0.04),R*(s?0.85:1),lc,rg,WOOD_J.plate);}
   if(o.bend)for(const s of [-1,1])plateAt(P,m,yaw+s*(1.25+(rg()-0.5)*0.3),pt-0.04,R*0.7,wShade(0.8+0.24*u,rg),rg,WOOD_J.plate);
@@ -11917,7 +11943,7 @@ function pagodaB(rg,k){const P=[],C=woodCols(),H=WOOD.H*[0.65,1,1.25][k],r0=0.02
 const CAND_K=[{h:1,rk:0.065,h0:0.4,n:3,el:[0.68,0.92],nf:[3,2],a:0.55,up:0.1,L1:0.25,ring:1.1},{h:0.9,rk:0.085,h0:0.36,n:3,el:[0.5,0.75],nf:[3,2],a:0.65,up:0.06,L1:0.27,ring:1.14},{h:0.75,rk:0.1,h0:0.34,n:3,el:[0.3,0.52],nf:[2,2],a:0.78,up:0.01,L1:0.3,ring:1.18}];
 function jFork(P,p,d,L,r,lev,R,rg,C,o){const b=p.clone().add(d.clone().multiplyScalar(L)),[u,v]=jPerp(d);
   if(lev===0){jSeg(P,p,b,r,r*0.76,4,C.bark);const ph=rg()*TAU,lc=wShade(1+(rg()-0.5)*0.1,rg);for(let i=0;i<4;i++)plateAt(P,b,ph+i/4*TAU,-0.12+(rg()-0.5)*0.15,R*(0.85+rg()*0.3),lc,rg,WOOD_J.plate);plateAt(P,b,rg()*TAU,1.1,R*0.6,wShade(1.1,rg),rg,WOOD_J.plate);return;} // a tip: a rosette of plates and one upright
-  const m=p.clone().add(d.clone().multiplyScalar(L*0.5));jSeg(P,p,m,r,r*0.88,4,C.bark);jSeg(P,m,b,r*0.93,r*0.76,4,C.bark);jRing(P,b,d,r*0.78,5,o.ring,WOOD_J.ring[1],C.node);
+  const m=p.clone().add(d.clone().multiplyScalar(L*0.5));if(JMID.on)jSeg(P,p,b,r,r*0.76,4,C.bark);else{jSeg(P,p,m,r,r*0.88,4,C.bark);jSeg(P,m,b,r*0.93,r*0.76,4,C.bark);} /* v11.335: the middle copy's fork one segment */jRing(P,b,d,r*0.78,5,o.ring,WOOD_J.ring[1],C.node);
   if(L>2.2)for(let s=0;s<(L>4?2:1);s++){const f=rg()*TAU,q=p.clone().add(d.clone().multiplyScalar(L*(0.35+0.3*rg()))),c=d.clone().multiplyScalar(0.5).add(u.clone().multiplyScalar(Math.cos(f))).add(v.clone().multiplyScalar(Math.sin(f)));c.y=Math.max(c.y,0)+0.5;c.normalize();
     const e=q.clone().add(c.multiplyScalar(L*0.28)),lc=wShade(0.92+(rg()-0.5)*0.1,rg),ph=rg()*TAU;jSeg(P,q,e,r*0.3,r*0.18,3,C.bark);for(let i=0;i<3;i++)plateAt(P,e,ph+i/3*TAU,-0.1,R*0.55,lc,rg,WOOD_J.plate);} // a shoot off a long limb
   const n=o.nf[lev===2?0:1],ph=rg()*TAU;
@@ -11970,7 +11996,7 @@ function stripG(P,C,W,col){const A=[];for(let i=0;i<C.length-1;i++){const a=C[i]
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(A,3));P.push(part(g,0,0,0,col));}
 // a leaf from p, turned yaw, leaving a0 above level and bending down by droop over its length L; w its half-width at its widest (0.4 of the way), pointed;
 // edge: turned on its edge (a leaf hung edge-on to the sun), else flat. Where it ends
-function leafG(P,p,yaw,a0,droop,L,w,col,segs,edge){const C=[],W=[],cy=Math.cos(yaw),sy=Math.sin(yaw);let x=0,y=0,a=a0;
+function leafG(P,p,yaw,a0,droop,L,w,col,segs,edge){if(JMID.on&&(JMID.n++)%JMID.leaf)return p; /* v11.335: the middle copy's, every other leaf (its arguments drawn as ever) */const C=[],W=[],cy=Math.cos(yaw),sy=Math.sin(yaw);let x=0,y=0,a=a0;
   for(let k=0;k<=segs;k++){const t=k/segs,ww=w*(t<0.4?lerp(0.35,1,t/0.4):Math.sqrt(Math.max(0,(1-t)/0.6)));C.push(V3(p.x+cy*x,p.y+y,p.z-sy*x));
     W.push(edge?V3(-Math.sin(a)*cy,Math.cos(a),Math.sin(a)*sy).multiplyScalar(ww):V3(sy,0,cy).multiplyScalar(ww));x+=Math.cos(a)*L/segs;y+=Math.sin(a)*L/segs;a-=droop/segs;}
   stripG(P,C,W,col);return C[segs];}
@@ -14882,9 +14908,9 @@ const ORIGIN={on:true,x:0,z:0,snap:4000,grid:1000};
 // float texture and each species its pulled geometry (f.gp) and material (f.mp), which makeInstanced draws in place of f.geo and f.mat. WebGL2 only.
 // And a species whose variants are uneven (v11.242, grow.js VSPLIT) its light pool's geometry, f.split.geo: the light variants' largest count, the same stride
 // — not one with a light copy on this tier (v11.241): its far instances draw the copy, and the near few would buy two draws more for ×0.9–1.0.
-const VPULL_N=(function(){if(!VPULL.on||!GL2||!THREE.FloatType)return 0;const LE=FLORA.filter(f=>f.geoL).map(f=>({geo:f.geoL,lodOf:f})),pk=vpullPack(FLORA.concat(LE)); // v11.241: the light copies' variants in the same texture, each its own entry
+const VPULL_N=(function(){if(!VPULL.on||!GL2||!THREE.FloatType)return 0;const LE=FLORA.filter(f=>f.geoL).map(f=>({geo:f.geoL,lodOf:f,midOf:null})).concat(FLORA.filter(f=>f.geoM).map(f=>({geo:f.geoM,lodOf:null,midOf:f}))),pk=vpullPack(FLORA.concat(LE)); // v11.241: the light copies' variants in the same texture, each its own entry
   const t=new THREE.DataTexture(pk.data,VPULL.row*3,pk.rows,THREE.RGBAFormat,THREE.FloatType);t.minFilter=t.magFilter=THREE.NearestFilter;t.generateMipmaps=false;t.needsUpdate=true;t.clone=function(){return this;};VPULL_TEX=t;
-  for(const [f,a] of pk.at){const o=/** @type {any} */(f).lodOf;if(o){o.gpL=vpullGeo(a);o.mpL=plodMat(o.mat);}else{f.gp=vpullGeo(a);f.mp=vpullMat(f.mat);if(f.geoL)plodMat(f.mat);const s=f.geoL?null:vsplitOf(a);if(s)f.split={geo:vpullGeo(a,s.n),heavy:s.heavy,key:{id:f.id+' (light)'}};}}return pk.at.size;})(); // the species pulled; a copy's material made beside its twin (v11.241): r128 sorts these draws by the material's id, so the two draw together, one program
+  for(const [f,a] of pk.at){const o=/** @type {any} */(f).lodOf,om=/** @type {any} */(f).midOf;if(om){om.gpM=vpullGeo(a);}else if(o){o.gpL=vpullGeo(a);o.mpL=plodMat(o.mat);}else{f.gp=vpullGeo(a);f.mp=vpullMat(f.mat);if(f.geoL)plodMat(f.mat);const s=f.geoL?null:vsplitOf(a);if(s)f.split={geo:vpullGeo(a,s.n),heavy:s.heavy,key:{id:f.id+' (light)'}};}}return pk.at.size;})(); // the species pulled; a copy's material made beside its twin (v11.241): r128 sorts these draws by the material's id, so the two draw together, one program
 const POOLS=new Map(),poolGroup=new THREE.Group();scene.add(poolGroup); // entry → pool (the group at the render origin, v11.110)
 function poolSnap(px,pz){if(!ORIGIN.on||(Math.abs(px-ORIGIN.x)<ORIGIN.snap&&Math.abs(pz-ORIGIN.z)<ORIGIN.snap))return false; // the render origin to the camera's square; every pooled instance moved by the change
   const nx=Math.round(px/ORIGIN.grid)*ORIGIN.grid,nz=Math.round(pz/ORIGIN.grid)*ORIGIN.grid,dx=nx-ORIGIN.x,dz=nz-ORIGIN.z;
@@ -14894,7 +14920,7 @@ function poolSnap(px,pz){if(!ORIGIN.on||(Math.abs(px-ORIGIN.x)<ORIGIN.snap&&Math
 function originOf(x0,z0){return ORIGIN.on?[x0,z0]:[0,0];}
 function instLocal(im,list,ox,oz,get){const a=im.instanceMatrix.array;for(let i=0;i<list.length;i++){const e=get(list[i]).elements;a[i*16+12]=e[12]-ox;a[i*16+14]=e[14]-oz;}}
 const POOL_SPHERE=new THREE.Sphere(new THREE.Vector3(0,0,0),2*Math.max(-WX0,WX1,-WZ0,WZ1)+2000);
-function poolFor(f,geo,mat,vars,cur,key){const K=key||f;let P=POOLS.get(K);if(P)return P;P={f:f,src:geo,mat:mat,vars:!!vars,cur:cur,cap:0,n:0,nVis:0,nDraw:0,calm:0,blocks:[],geo:null,im:null,R0:poolReach(f,geo),nFar:0,nNear:0,lod:null,plod:null,tk:cutFarOf(mat)<=POOL_TILE.fine?POOL_TILE.kf:POOL_TILE.k};poolAlloc(P,Math.max(64,Math.round((f.per||60)*Q.flora*12)));POOLS.set(K,P);return P;} // key (v11.242): a split species' light pool's (f.split.key); nFar, nNear, plod (v11.241): the seen instances its light copy draws, the end of its last near block, the copy's mesh; tk (v11.300): its tiles a side (POOL_TILE)
+function poolFor(f,geo,mat,vars,cur,key){const K=key||f;let P=POOLS.get(K);if(P)return P;P={f:f,src:geo,mat:mat,vars:!!vars,cur:cur,cap:0,n:0,nVis:0,nDraw:0,calm:0,blocks:[],geo:null,im:null,R0:poolReach(f,geo),nFar:0,nNear:0,lod:null,plod:null,mid:null,nFx:0,nMid:0,tk:cutFarOf(mat)<=POOL_TILE.fine?POOL_TILE.kf:POOL_TILE.k};poolAlloc(P,Math.max(64,Math.round((f.per||60)*Q.flora*12)));POOLS.set(K,P);return P;} // key (v11.242): a split species' light pool's (f.split.key); mid, nFx, nMid (v11.335): the wood's middle copy, its seen instances past it, the end of its last block before them; nFar, nNear, plod (v11.241): the seen instances its light copy draws, the end of its last near block, the copy's mesh; tk (v11.300): its tiles a side (POOL_TILE)
 function poolAlloc(P,cap){ // the pool's mesh at capacity cap, what is written carried over; the old geometry disposed
   const old=P.im,g=P.src.clone();
   if(P.vars)g.setAttribute('aVar',new THREE.InstancedBufferAttribute(new Float32Array(cap),1));
@@ -14904,7 +14930,7 @@ function poolAlloc(P,cap){ // the pool's mesh at capacity cap, what is written c
   if(old){const n=P.n;im.instanceMatrix.array.set(old.instanceMatrix.array.subarray(0,n*16));im.instanceColor.array.set(old.instanceColor.array.subarray(0,n*3));
     if(P.vars)g.attributes.aVar.array.set(old.geometry.attributes.aVar.array.subarray(0,n));if(P.cur){g.attributes.aCur.array.set(old.geometry.attributes.aCur.array.subarray(0,n*2));g.attributes.aTide.array.set(old.geometry.attributes.aTide.array.subarray(0,n*2));}g.attributes.aHide.array.set(old.geometry.attributes.aHide.array.subarray(0,n));
     poolGroup.remove(old);old.geometry.dispose();old.dispose();}
-  P.geo=g;P.im=im;P.cap=cap;im.count=poolCount(P);shadowCaster(im,P.mat,POOL_SPHERE);poolGroup.add(im);poolLod(P);poolPlod(P);
+  P.geo=g;P.im=im;P.cap=cap;im.count=poolCount(P);shadowCaster(im,P.mat,POOL_SPHERE);poolGroup.add(im);poolLod(P);poolPlod(P);poolMid(P);
 }
 // The far copy's mirror (v11.188, scene.js TREE_LOD): a card species whose FAR_IMP entry has a `lod` material draws its far copy on the pool's own instance
 // buffers — the matrices, the tints, the variant, the sight flags shared, not copied, so whatever the pool writes, moves, packs or hides the mirror follows,
@@ -14922,11 +14948,20 @@ function poolPlod(P){const f=P.f;if(!(Q.lod>0)||!f||!f.gpL||P.lod)return;
   const g=f.gpL.clone();for(const k of ['aHide','aVar','aCur','aTide'])if(P.geo.attributes[k])g.setAttribute(k,P.geo.attributes[k]);
   const m=new THREE.InstancedMesh(g,f.mpL,P.cap);cutFit(f.mpL,f.geo);m.instanceMatrix=P.im.instanceMatrix;m.instanceColor=P.im.instanceColor;m.frustumCulled=false;
   m.count=P.nDraw;m.onBeforeRender=function(){this.count=P.nDraw;};P.plod=m;poolGroup.add(m);}
+// The wood's middle copy (v11.335, scene.js WOOD_MID, grow.js midVariants): on the pool's own buffers as the far copy is, drawn to the end of the last block
+// before the tiles past its own end (nMid), showing near and middle tiles (HIDE_MID) and cutting each instance to WOOD_LOD.d … WOOD_MID.d by its own
+// distance; pulled when the tree's pool is (f.gpM), else the packed variants (f.geoM). The far copy then begins at WOOD_MID.d (lodMaterial)
+function poolMid(P){const f=P.f;if(!WOOD_MID.on||!f||!f.geoM||!P.lod)return;
+  if(P.mid){poolGroup.remove(P.mid);P.mid.geometry.dispose();}
+  const pulled=!!f.mp&&P.mat===f.mp,g=(pulled?f.gpM:f.geoM).clone(),mt=midMat(P.mat);for(const k of ['aHide','aVar'])if(P.geo.attributes[k])g.setAttribute(k,P.geo.attributes[k]);
+  const m=new THREE.InstancedMesh(g,mt,P.cap);cutFit(mt,f.geoM);m.instanceMatrix=P.im.instanceMatrix;m.instanceColor=P.im.instanceColor;m.frustumCulled=false;
+  m.count=P.nMid;m.onBeforeRender=function(){this.count=P.nMid;};P.mid=m;poolGroup.add(m);}
 function poolCount(P){return P.plod||P.lod?P.nNear:P.nDraw;} // what the whole plant's mesh draws (v11.298: with a far copy too)
 function tileFar(b,was,P){const v=b.k===POOL_TILE.k?b.ch.tv:b.ch.tvf;if(v===null)return false;const d=v[b.t*7+6]-b.re;if(P.lod){const c=cutFarOf(P.mat);return d>(was?c:c+PLOD_HYS);}return was?d>Q.lod-PLOD_HYS:d>Q.lod+PLOD_HYS;} // its nearest instance past Q.lod (a few metres' hysteresis); v11.298, a pool with a far copy (poolLod): past the tree's own cut, the hysteresis only beyond it (the copy is cut inside it, so a far tile never comes nearer than the cut)
 // v11.298: to v11.297 a pool with a far copy drew the whole tree on every seen tile to the copy's end (FLORA_FAR), the shader cutting it at WOOD_LOD.d —
 // 66 triangles a platewood; the forms' 900–1,300 made it 2.6M triangles at the wood
 const PLOD_HYS=4; // m
+function tileFx(b,was){const v=b.k===POOL_TILE.k?b.ch.tv:b.ch.tvf;if(v===null)return false;const d=v[b.t*7+6]-b.re;return d>(was?WOOD_MID.d:WOOD_MID.d+PLOD_HYS);} // v11.335: a tile past the middle copy's end, as tileFar (its nearest instance, the hysteresis beyond the end only)
 function poolUp(a,s,c,sz){if(!a.updateRange){const R=a.updateRanges;if(R.length){const q=R[0],lo=Math.min(q.start,s*sz),hi=Math.max(q.start+q.count,(s+c)*sz);q.start=lo;q.count=hi-lo;}else a.addUpdateRange(s*sz,c*sz);a.needsUpdate=true;return;} /* v11.215 (three.js-ready): a later three keeps a list of ranges, updateRanges (r159+); r128 one, updateRange */const r=a.updateRange;if(r.count>0){const lo=Math.min(r.offset,s*sz),hi=Math.max(r.offset+r.count,(s+c)*sz);r.offset=lo;r.count=hi-lo;}else{r.offset=s*sz;r.count=c*sz;}a.needsUpdate=true;} // one attribute's range [s,s+c) uploaded at the next draw, joined to a range still pending
 function poolTouch(P,s,c){ // every attribute's range [s,s+c)
   poolUp(P.im.instanceMatrix,s,c,16);poolUp(P.im.instanceColor,s,c,3);if(P.vars)poolUp(P.geo.attributes.aVar,s,c,1);if(P.cur){poolUp(P.geo.attributes.aCur,s,c,2);poolUp(P.geo.attributes.aTide,s,c,2);}poolUp(P.geo.attributes.aHide,s,c,1);
@@ -14953,8 +14988,8 @@ function poolRemove(P,ch){ // the cell's blocks out (v11.212: its tiles, whereve
   const s0=B[first].start,keep=[];let gone=0,goneV=0;for(const b of B){if(b.ch===ch){gone+=b.count;if(b.vis)goneV+=b.count;}else keep.push(b);}
   for(const [a,sz] of poolArrays(P)){let s=s0;for(let i=first;i<B.length;i++){const b=B[i];if(b.ch===ch)continue;if(b.start!==s)a.copyWithin(s*sz,b.start*sz,(b.start+b.count)*sz);s+=b.count;}}
   {let s=s0;for(let i=first;i<B.length;i++){const b=B[i];if(b.ch===ch)continue;b.start=s;s+=b.count;}}
-  let goneF=0;for(const b of B)if(b.ch===ch&&b.vis&&b.far)goneF+=b.count;
-  P.blocks=keep;P.n-=gone;P.nVis-=goneV;P.nFar-=goneF;P.nDraw=poolEnd(P);P.nNear=poolEndNear(P);P.im.count=poolCount(P);if(s0<P.n)poolTouch(P,s0,P.n-s0);
+  let goneF=0,goneX=0;for(const b of B)if(b.ch===ch&&b.vis){if(b.far)goneF+=b.count;if(b.fx)goneX+=b.count;}
+  P.blocks=keep;P.n-=gone;P.nVis-=goneV;P.nFar-=goneF;P.nFx-=goneX;P.nDraw=poolEnd(P);P.nNear=poolEndNear(P);P.nMid=poolEndMid(P);P.im.count=poolCount(P);if(s0<P.n)poolTouch(P,s0,P.n-s0);
 }
 // v11.52.1: the pools partitioned by sight. The person's readouts on v11.52: the CPU halved and the vsync interval rose (9.3 ms in the forest
 // against 8.7, 16 in the air over it) — a pool drew every loaded cell's instances, behind the camera and all (tris 4.7M → 9.6M), and their GPU
@@ -14977,16 +15012,17 @@ const POOL_CALM=0.4; // s
 function poolArrays(P){const A=[[P.im.instanceMatrix.array,16],[P.im.instanceColor.array,3]];if(P.vars)A.push([P.geo.attributes.aVar.array,1]);if(P.cur){A.push([P.geo.attributes.aCur.array,2]);A.push([P.geo.attributes.aTide.array,2]);}A.push([P.geo.attributes.aHide.array,1]);return A;}
 function poolEnd(P){const B=P.blocks;for(let i=B.length-1;i>=0;i--)if(B[i].vis)return B[i].start+B[i].count;return 0;} // the end of the last seen block: what the pool draws
 function poolEndNear(P){const B=P.blocks;for(let i=B.length-1;i>=0;i--)if(B[i].vis&&!B[i].far)return B[i].start+B[i].count;return 0;} // v11.241: the end of the last near one — what the whole plant draws when the pool has a copy
+function poolEndMid(P){const B=P.blocks;for(let i=B.length-1;i>=0;i--)if(B[i].vis&&!B[i].fx)return B[i].start+B[i].count;return 0;} // v11.335: the end of the last seen block before the tiles past the middle copy — what it draws
 let packTmp=new Float32Array(0);const packRuns=[];
 function poolPack(P){ // the seen blocks first — the near, then the far (v11.241) — each side in its old order: one pass from the first block out of place through a scratch copy, one ranged upload
-  const B=P.blocks,O=[];for(const b of B)if(b.vis&&!b.far)O.push(b);for(const b of B)if(b.vis&&b.far)O.push(b);for(const b of B)if(!b.vis)O.push(b);
+  const B=P.blocks,O=[];for(const b of B)if(b.vis&&!b.far)O.push(b);for(const b of B)if(b.vis&&b.far&&!b.fx)O.push(b);for(const b of B)if(b.vis&&b.fx)O.push(b);for(const b of B)if(!b.vis)O.push(b); // v11.335: the middle copy's before the tiles past it
   let i=0;while(i<B.length&&O[i]===B[i])i++;if(i===B.length)return;
   const s0=B[i].start,n=P.n;
   const R=packRuns;R.length=0;for(let k=i;k<O.length;){const a=O[k].start;let e=a+O[k].count;k++;while(k<O.length&&O[k].start===e){e+=O[k].count;k++;}R.push(a,e);} // v11.310: the blocks that were neighbours and stay so, one copy a run (a tree's pool is ~1,700 tiles, most of them neighbours)
   for(const [a,sz] of poolArrays(P)){const len=(n-s0)*sz;if(packTmp.length<len)packTmp=new Float32Array(len);packTmp.set(a.subarray(s0*sz,n*sz));let s=s0;
     for(let r=0;r<R.length;r+=2){const c=(R[r+1]-R[r])*sz,o=(R[r]-s0)*sz,d=s*sz;if(c<=48)for(let q=0;q<c;q++)a[d+q]=packTmp[o+q];else a.set(packTmp.subarray(o,o+c),d);s+=R[r+1]-R[r];}}
   let s=s0;for(let k=i;k<O.length;k++){O[k].start=s;s+=O[k].count;}P.blocks=O;
-  poolTouch(P,s0,n-s0);P.nDraw=P.nVis;P.nNear=P.nVis-P.nFar;
+  poolTouch(P,s0,n-s0);P.nDraw=P.nVis;P.nNear=P.nVis-P.nFar;P.nMid=P.nVis-P.nFx;
 }
 // v11.212: a cell's block in each pool is cut into POOL_TILE.k × k tiles, each a block of its own with its sphere, hidden like a cell when it is wholly
 // out of view or past the pool's reach — the same flags (aHide) and the same packing once still (POOL_CALM) as v11.125's cells, so turning writes only
@@ -15024,15 +15060,15 @@ function poolTiles(P,ch,s,n){ // the block [s, s+n) just written: put in tile or
   for(let t=0;t<K*K;t++){const c=TILE_N[t];if(!c)continue;const s0=s+TILE_AT[t];let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,z0=1e9,z1=-1e9,sc=0;
     for(let k=s0;k<s0+c;k++){const x=M[k*16+12]+ox,y=M[k*16+13],z=M[k*16+14]+oz;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;if(z<z0)z0=z;if(z>z1)z1=z;const q=Math.max(len3(M[k*16],M[k*16+1],M[k*16+2]),len3(M[k*16+4],M[k*16+5],M[k*16+6]),len3(M[k*16+8],M[k*16+9],M[k*16+10]));if(q>sc)sc=q;}
     const e=0.5*len3(x1-x0,y1-y0,z1-z0),bx=(x0+x1)/2,by=(y0+y1)/2,bz=(z0+z1)/2,ti=t%K,tj=(t-ti)/K,off=len3(bx-(ch.x0+(ti+0.5)*CELL/K),by-(ch.sphere?ch.sphere.center.y:by),bz-(ch.z0+(tj+0.5)*CELL/K)),r=e+P.R0*sc+2;
-    P.blocks.push({ch:ch,start:s0,count:c,vis:false,far:false,t:t,k:K,x:bx,y:by,z:bz,e:e,r:r,rr:off+r,re:off+e});}} // rr, re: its sphere's and its extent's reach about the tile's centre (tileView's point)
+    P.blocks.push({ch:ch,start:s0,count:c,vis:false,far:false,fx:false,t:t,k:K,x:bx,y:by,z:bz,e:e,r:r,rr:off+r,re:off+e});}} // rr, re: its sphere's and its extent's reach about the tile's centre (tileView's point)
 function poolCull(dt){ // after cullChunks has set every cell's visible and near (and `frustum`): each block's flags to its cell's and its tile's sight — and, with a light copy (v11.241), near or far — the counts to the last seen and the last near block; the loosest pool packed
   let best=null,bl=0;tileView();
   for(const P of POOLS.values()){const B=P.blocks,H=P.geo.attributes.aHide,L=P.plod!==null||P.lod!==null;let moved=false;
-    const reach=poolFar(P);for(let i=0;i<B.length;i++){const b=B[i],ch=b.ch,v=ch.group.visible&&ch.near&&(!POOL_TILE.on||tileSeen(b,reach)),fr=v&&L&&tileFar(b,b.far,P);if(v===b.vis&&fr===b.far)continue;
-      if(b.vis&&b.far)P.nFar-=b.count;if(fr)P.nFar+=b.count;if(v!==b.vis)P.nVis+=v?b.count:-b.count;b.vis=v;b.far=fr;
-      H.array.fill(v?(fr?1:0):AHIDE,b.start,b.start+b.count);poolUp(H,b.start,b.count,1);moved=true;}
-    if(moved){P.calm=0;P.nDraw=poolEnd(P);P.nNear=L?poolEndNear(P):P.nDraw;}else P.calm+=dt||0;
-    const loose=P.nDraw-P.nVis+(L?P.nNear-(P.nVis-P.nFar):0); // hidden instances drawn, and (a copy's pool) far ones the whole plant's draw passes over
+    const reach=poolFar(P);for(let i=0;i<B.length;i++){const b=B[i],ch=b.ch,v=ch.group.visible&&ch.near&&(!POOL_TILE.on||tileSeen(b,reach)),fr=v&&L&&tileFar(b,b.far,P),fx=fr&&P.mid!==null&&tileFx(b,b.fx);if(v===b.vis&&fr===b.far&&fx===b.fx)continue;
+      if(b.vis&&b.far)P.nFar-=b.count;if(fr)P.nFar+=b.count;if(b.vis&&b.fx)P.nFx-=b.count;if(fx)P.nFx+=b.count;if(v!==b.vis)P.nVis+=v?b.count:-b.count;b.vis=v;b.far=fr;b.fx=fx;
+      H.array.fill(v?(fx?AFAR:fr?1:0):AHIDE,b.start,b.start+b.count);poolUp(H,b.start,b.count,1);moved=true;}
+    if(moved){P.calm=0;P.nDraw=poolEnd(P);P.nNear=L?poolEndNear(P):P.nDraw;if(P.mid)P.nMid=poolEndMid(P);}else P.calm+=dt||0;
+    const loose=P.nDraw-P.nVis+(L?P.nNear-(P.nVis-P.nFar):0)+(P.mid?P.nMid-(P.nVis-P.nFx):0); // hidden instances drawn, and (a copy's pool) far ones the whole plant's draw passes over
     if(P.calm>=POOL_CALM&&loose*8>P.nDraw&&loose>bl){best=P;bl=loose;}
     else if(POOL_BUSY.on&&P.calm<POOL_CALM&&loose*8>P.nDraw){const w=loose*poolVerts(P);if(w>=POOL_BUSY.min)poolBusyQ.push(P,w);}
     P.im.count=poolCount(P);}
@@ -15052,7 +15088,7 @@ function poolBusy(){let best=null,bw=0;
   for(let i=0;i<poolBusyQ.length;i+=2){const P=poolBusyQ[i],by=poolPackBytes(P);if(by>0&&by<=POOL_BUSY.cap&&poolBusyQ[i+1]/by>bw){best=P;bw=poolBusyQ[i+1]/by;}}
   return best;}
 function poolPackBytes(P){ // what poolPack(P) would move: every attribute from the first block out of place to the end
-  const B=P.blocks,cat=b=>b.vis?(b.far?1:0):2;let lo=2,first=-1;
+  const B=P.blocks,cat=b=>b.vis?(b.fx?2:b.far?1:0):3;let lo=3,first=-1;
   for(let i=B.length-1;i>=0;i--){const c=cat(B[i]);if(c>lo)first=i;else lo=c;} // a block is out of place when one after it sorts before it
   if(first<0)return 0;let fl=0;for(const [,sz] of poolArrays(P))fl+=sz;return (P.n-B[first].start)*fl*4;}
 function poolStats(){let draws=0,inst=0,hid=0;for(const P of POOLS.values()){if(P.n>0)draws++;inst+=P.n;hid+=P.nDraw-P.nVis;}return {pools:POOLS.size,draws:draws,inst:inst,hid:hid};} // the readout (main.js); hid (v11.125): instances drawn hidden, not yet packed
@@ -15946,10 +15982,6 @@ function farBlade(T,y,a,L,w0,w1,dy,k){const c=Math.cos(a),s=Math.sin(a),r0=0.05,
   for(const t of [[A,B,C],[A,C,D]]){const [a1,b1,c1]=t,ny=(c1[0]-a1[0])*(b1[2]-a1[2])-(b1[0]-a1[0])*(c1[2]-a1[2]);T.push(ny<0?[a1,c1,b1,k]:[a1,b1,c1,k]);}}
 // a flat disc of n sides at height y, radius r (a float laid flat), as a fan from its first corner: n−2 triangles, facing up
 function farDisc(T,y,r,n,ph,k){const P=i=>[Math.cos(ph+i/n*TAU)*r,y,Math.sin(ph+i/n*TAU)*r];for(let i=1;i<n-1;i++){const a=P(0),b=P(i),c=P(i+1),ny=(c[0]-a[0])*(b[2]-a[2])-(b[0]-a[0])*(c[2]-a[2]);T.push(ny<0?[a,c,b,k]:[a,b,c,k]);}}
-// a lens of n sides at height y, radius r (v11.300, LAND.md Open 9: a far tree's tier): a cone up to y + up·r over it and one down to y − dn·r under it, 2n
-// triangles, the under one in the shade (kd of k) — a flat disc seen from a low eye is a line, and a stand of them trunks with the sky between
-function farLens(T,y,r,n,ph,k,up,dn,kd){const P=i=>[Math.cos(ph+i/n*TAU)*r,y,Math.sin(ph+i/n*TAU)*r],U=[0,y+up*r,0],D=[0,y-dn*r,0],ku=[k[0]*kd,k[1]*kd,k[2]*kd];
-  for(let i=0;i<n;i++){const a=P(i),b=P(i+1);for(const [c,q,s] of [[U,k,1],[D,ku,-1]]){const ny=(c[0]-a[0])*(b[2]-a[2])-(b[0]-a[0])*(c[2]-a[2]);T.push(ny*s<0?[a,c,b,q]:[a,b,c,q]);}}}
 // The stipe (v11.155): flora.js stipeB's middle ecotype (k 1) — the stalk 0.16 → 0.065 m (three sides for its five), four nodes of two flat
 // blades each for its seven, spiralling as its do and 1.3× longer and wider for the nodes left out, and the canopy whorl's five blades just under
 // the top; its vertex colours (WSTEM, W) under the real tint (FAR_IMP `pig`). 32 triangles (the cards were 10).
@@ -15993,14 +16025,42 @@ function farTreeGeo(){
 // its crown on a ring of its columns (cols: [radius out, the column's radius, how many]). The other variants are scaled from it (scene.js WOOD_LOD,
 // CAND_LOD, COL_LOD: hs and hw). The pagoda's full copy 4 tiers on its trunk, 62 triangles since v11.300's lenses (26 as discs; 460–916 the real one); the
 // candelabra's 48 (21; 950–1,660); the colonnade's 84 (57; 2,270–9,980 since v11.298.1, its laterals; 1,240–4,290 to v11.298); the lite ones 23 each (13)
-const WOOD_FAR=[{r0:0.62,r1:0.17,y1:21.3,d:[[12.8,4.8],[16.3,7.9],[19.1,10.1],[21.6,7.5]],lite:2},{r0:1.7,r1:1.2,y1:9,d:[[10.6,11.6],[13.4,10.6],[16.5,8.2]],lite:1},{r0:1.1,r1:0.4,y1:22.5,d:[[11.2,26.5],[14.4,25],[22.4,5.5]],lite:1,cols:[[8,0.8,6],[15,0.6,6]]},{r0:0.64,r1:0.46,y1:18.5,d:[[22,8],[25,12],[28.5,10.5],[31,6]],lite:2,tr:FIXC.pale,lk:FIXC.sickle}]; // v11.304: the pale emergent's (flora.js fixerB k 1, the billowed: 32 m, its crown 12.5 m in radius at 24–28 m), pale under a grey-green crown // v11.298.1: the colonnade's discs 24 and 22 m to v11.298, before its laterals
-// v11.300 (LAND.md Open 9, the person's "distant trees tend to have flat parts that you can see through"): each tier a lens (farLens) — up and dn its cones'
-// heights over its radius (a tier's plates spread ~2 m deep on the real ones), kd the shade under it; the full copy heptagons, the regions' pentagons
+// v11.335 (the person, 15 Dec 2026, LAND.md "The far trees" 1 and 2): each copy cut to its own tree's shape, and every tier opened. From a height the
+// copies were a carpet of solid domes past the swap — each tier a lens over its whole reach, where the real crown is limbs ending in fans with the floor
+// between — and the candelabra and the pale emergent were the pagoda's stack of discs, their crowns floating over their trunks. Now a tier is a star
+// (farStar): n lobes, each `fill` of its share of the circle, turned tier to tier as the real whorls are (0.63 rad, pagodaB's); the candelabra a bole
+// and three leaders (farLimb) up and out to three rosettes, the cup its forks make; the pale emergent a pale trunk forking into four leaders under a
+// dome of lobes, its leaves' grey-green over its twigs' cream (FIXC). Fewer or as many triangles as the lenses: below.
+// WOOD_FAR[form]: r0, r1, y1 the trunk (the lite's spike to y1, or ly); t the tiers on the axis [y, r, n, fill, sunlit]; lim the leaders [m, R, y, r0, r1]
+// and c the cluster at each one's end [y, r, n, fill, sunlit] (the lite's without the leaders, its clusters n − 2, none with lc false); lite the first tier the lite copy keeps;
+// cols the colonnade's columns [radius out, the column's radius, how many]; tr the bark over the leaf, lk the crown's shade over it, ck the clusters'.
+// Triangles, full and lite (to v11.334): the pagoda 44 and 19 (62, 23), the candelabra 62 and 21 (48, 23), the colonnade 144 and 69 (84, 23: 520 in
+// the world), the pale emergent 76 and 15 (62, 23).
+const WOOD_FAR=[
+  {r0:0.62,r1:0.17,y1:21.3,t:[[12.8,4.8,4,0.4,0],[16.3,7.9,5,0.35,0],[19.1,10.1,5,0.35,0],[21.6,7.5,5,0.5,1]],lite:2}, // the pagoda: its whorls of four and five limbs, the leader's shelf at the top
+  {r0:1.7,r1:1.2,y1:7.1,ly:9,t:[[17.2,3.6,4,0.8,1]],lim:[3,7,13.5,0.85,0.5],c:[14.5,5,5,0.8,1],lite:1}, // the candelabra k 1: the bole to 0.36 of 19.8 m, three leaders at 0.5–0.75 rad forking to rosettes 11 m out at most, an upright in the middle
+  {r0:1.1,r1:0.4,y1:22.5,t:[[14.4,13,6,0.7,0],[22.4,5.5,5,1,1]],lim:[8,18,0,0,0],c:[12.5,8.5,5,0.8,1],lite:0,cols:[[8,0.8,6],[15,0.6,6]]}, // the colonnade: its crown a ring of eight clumps (the laterals' shoots) round an inner tier, on its columns (lim's radii 0: no leaders)
+  {r0:0.64,r1:0.46,y1:18.5,ly:26,t:[[28,10.5,7,0.4,1]],lim:[4,6,24.5,0.42,0.28],c:[25.5,5.5,4,0.5,0],lite:0,lc:false,tr:FIXC.pale,lk:FIXC.sickle,ck:[0.3,FIXC.pale]}]; // the pale emergent k 1 (fixerB's billowed: 32 m, its crown 12.5 m in radius at 24–28 m): the trunk to 0.58, four steep leaders, the twigs' dome
+// v11.300 (LAND.md Open 9, the person's "distant trees tend to have flat parts that you can see through"): each tier a lens — up and dn its cones' heights
+// over its radius (a tier's plates spread ~2 m deep on the real ones), kd the shade under it
 const WOOD_LENS={up:0.14,dn:0.1,kd:0.72};
-function farWoodGeo(form,lite){const T=[],W=WOOD_FAR[form],TR=W.tr||WOOD_C.trunk.map((v,i)=>v/WOOD_C.leaf[i]),LK=W.lk||[1,1,1],n=W.d.length; // tr, lk (v11.304): a form's own bark and its crown's shade over the leaf (the pale emergent's)
-  if(lite){const P=a=>[Math.cos(a)*W.r0,0,Math.sin(a)*W.r0],top=[0,W.y1,0];for(let k=0;k<3;k++)outTri(T,P(0.4+k/3*TAU),P(0.4+(k+1)/3*TAU),top,TR);}
-  else{farStalk(T,3,W.r0,W.r1,0,W.y1,0.4,TR);if(W.cols)for(const [R,r,m] of W.cols)for(let c=0;c<m;c++){const a=c/m*TAU+R*0.1,x=Math.cos(a)*R,z=Math.sin(a)*R,Q=b=>[x+Math.cos(b)*r,0,z+Math.sin(b)*r],top=[x,W.d[0][0],z];for(let k=0;k<3;k++)outTri(T,Q(k/3*TAU),Q((k+1)/3*TAU),top,TR);}}
-  for(let t=lite?W.lite:0;t<n;t++)farLens(T,W.d[t][0],W.d[t][1],lite?5:7,0.4+t*0.9,(t===n-1||(form===2&&t===0)?[1.06,1.06,1.0]:[0.86,0.88,0.9]).map((v,i)=>v*LK[i]),WOOD_LENS.up,WOOD_LENS.dn,WOOD_LENS.kd);
+// a star at (cx, y, cz), radius r (v11.335): n lobes, each a triangle from the centre over `fill` of its share of the circle, a cone's face up to y + up·r over
+// it and one down to y − dn·r under it in the shade (kd), 2n triangles; fill 1 is v11.300's lens (farLens, to v11.334)
+function farStar(T,cx,cz,y,r,n,ph,fill,k,up,dn,kd){const w=fill*Math.PI/n,P=a=>[cx+Math.cos(a)*r,y,cz+Math.sin(a)*r],U=[cx,y+up*r,cz],D=[cx,y-dn*r,cz],ku=[k[0]*kd,k[1]*kd,k[2]*kd];
+  for(let i=0;i<n;i++){const c=ph+i/n*TAU,a=P(c-w),b=P(c+w);for(const [o,q,s] of [[U,k,1],[D,ku,-1]]){const ny=(o[0]-a[0])*(b[2]-a[2])-(b[0]-a[0])*(o[2]-a[2]);T.push(ny*s<0?[a,o,b,q]:[a,b,o,q]);}}}
+// a limb of three sides from a to b, its radius r0 at a and r1 at b (v11.335: the candelabra's and the pale emergent's leaders), each face turned away from its axis
+function farLimb(T,a,b,r0,r1,k){const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],l=Math.hypot(d[0],d[1],d[2]);d[0]/=l;d[1]/=l;d[2]/=l;
+  const h=Math.abs(d[1])<0.9?[0,1,0]:[1,0,0],u=[h[1]*d[2]-h[2]*d[1],h[2]*d[0]-h[0]*d[2],h[0]*d[1]-h[1]*d[0]],ul=Math.hypot(u[0],u[1],u[2]);u[0]/=ul;u[1]/=ul;u[2]/=ul;const v=[d[1]*u[2]-d[2]*u[1],d[2]*u[0]-d[0]*u[2],d[0]*u[1]-d[1]*u[0]];
+  const Q=(p,r,t)=>[p[0]+(Math.cos(t)*u[0]+Math.sin(t)*v[0])*r,p[1]+(Math.cos(t)*u[1]+Math.sin(t)*v[1])*r,p[2]+(Math.cos(t)*u[2]+Math.sin(t)*v[2])*r],m=[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2];
+  const tri=(p,q,s)=>{const ux=q[0]-p[0],uy=q[1]-p[1],uz=q[2]-p[2],vx=s[0]-p[0],vy=s[1]-p[1],vz=s[2]-p[2],nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,cx=(p[0]+q[0]+s[0])/3-m[0],cy=(p[1]+q[1]+s[1])/3-m[1],cz=(p[2]+q[2]+s[2])/3-m[2];T.push(nx*cx+ny*cy+nz*cz<0?[p,s,q,k]:[p,q,s,k]);};
+  for(let i=0;i<3;i++){const t0=i/3*TAU,t1=(i+1)/3*TAU;tri(Q(a,r0,t0),Q(a,r0,t1),Q(b,r1,t1));tri(Q(a,r0,t0),Q(b,r1,t1),Q(b,r1,t0));}}
+function farWoodGeo(form,lite){const T=[],W=WOOD_FAR[form],TR=W.tr||WOOD_C.trunk.map((v,i)=>v/WOOD_C.leaf[i]),LK=W.lk||[1,1,1],L=WOOD_LENS; // tr, lk (v11.304): a form's own bark and its crown's shade over the leaf (the pale emergent's)
+  const sh=(sun,K)=>(sun?[1.06,1.06,1.0]:[0.86,0.88,0.9]).map((v,i)=>v*K[i]),CK=W.ck?LK.map((v,i)=>lerp(v,W.ck[1][i],W.ck[0])):LK; // ck (v11.335): the clusters' shade, a share of the twigs' over the leaves'
+  if(lite){const P=a=>[Math.cos(a)*W.r0,0,Math.sin(a)*W.r0],top=[0,W.ly||W.y1,0];for(let k=0;k<3;k++)outTri(T,P(0.4+k/3*TAU),P(0.4+(k+1)/3*TAU),top,TR);}
+  else{farStalk(T,3,W.r0,W.r1,0,W.y1,0.4,TR);if(W.cols)for(const [R,r,m] of W.cols)for(let c=0;c<m;c++){const a=c/m*TAU+R*0.1,x=Math.cos(a)*R,z=Math.sin(a)*R,Q=b=>[x+Math.cos(b)*r,0,z+Math.sin(b)*r],top=[x,W.c?W.c[0]:W.t[0][0],z];for(let k=0;k<3;k++)outTri(T,Q(k/3*TAU),Q((k+1)/3*TAU),top,TR);}}
+  if(W.lim&&!(lite&&W.lc===false)){const [m,R,y,a0,a1]=W.lim,c=W.c;for(let i=0;i<m;i++){const a=0.4+i/m*TAU,x=Math.cos(a)*R,z=Math.sin(a)*R;if(!lite&&a0>0)farLimb(T,[0,W.y1-0.5,0],[x,y,z],a0,a1,TR);
+    farStar(T,x,z,c[0],c[1],lite?Math.max(3,c[2]-2):c[2],a+0.3,c[3],sh(c[4],CK),L.up*2,L.dn,L.kd);}} // a rosette's plates and its upright: twice the lens's rise
+  for(let t=lite?W.lite:0;t<W.t.length;t++){const [y,r,n,fill,sun]=W.t[t];farStar(T,0,0,y,r,lite?Math.max(4,n-1):n,0.4+t*0.63,lite?Math.min(1,fill+0.1):fill,sh(sun,LK),L.up,L.dn,L.kd);}
   return impGeo(T);}
 // stride: one impostor per that many of the real thing. w: card width factor on the kelp's scale. r: pad extent (local units of the real geometry) for rafts.
 // pig (v11.124): tinted as the real instances are — pigment(h, line) with the place's stain (grow.js tintBy) — not from the species' list. hs: the real
