@@ -6,7 +6,7 @@ const fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..');
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
-js+='\nglobal.__sky={wmapCloudRow,wmapCldAt,cldBaseAt,CLOUD_T,WMAP_CLD,WMAP_R2,sampleH,weatherAt,CLD_TH,cldThOf,cldTh0,cldN,cldDensity,cloudAt,CLD_S,CLD,CLD_CAPS,FZ0,DAY_H,SOLAR_H0,YEAR_D,seasonAt,SKY,CLOUD_H,camera,player,WX,ISLANDS,HALF,step:__step,SHWR,CELLS,updateCells,WIND_A,updateSky,eyeK,eyeStep,NIGHT_EYE,STARL,setClock:h=>{clockH=h;},updateHaze,MIST_P,MIST_W,HAZE,AIR,CLOCK_RATE,snapHaze:()=>{hazeSnap=true;},updateCloudFog,FOG_CAP,FOG_CLD,FOG_CLDB,cellMax,cldBaseAt,skyU,pushSky,FOG_CAPC,FOG_POOL,POOLS_C,CFOG};';
+js+='\nglobal.__sky={CELL_DRY,wmapCloudRow,wmapCldAt,cldBaseAt,CLOUD_T,WMAP_CLD,WMAP_R2,sampleH,weatherAt,CLD_TH,cldThOf,cldTh0,cldN,cldDensity,cloudAt,CLD_S,CLD,CLD_CAPS,FZ0,DAY_H,SOLAR_H0,YEAR_D,seasonAt,SKY,CLOUD_H,camera,player,WX,ISLANDS,HALF,step:__step,SHWR,CELLS,updateCells,WIND_A,updateSky,eyeK,eyeStep,NIGHT_EYE,STARL,setClock:h=>{clockH=h;},updateHaze,MIST_P,MIST_W,HAZE,AIR,CLOCK_RATE,snapHaze:()=>{hazeSnap=true;},updateCloudFog,FOG_CAP,FOG_CLD,FOG_CLDB,cellMax,cldBaseAt,skyU,pushSky,FOG_CAPC,FOG_POOL,POOLS_C,CFOG};';
 const tmp=path.join(require('os').tmpdir(),'tethys_sky_bundle.js');
 fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
 process.env.PICK='1';
@@ -46,6 +46,8 @@ console.log('the weather');
 console.log('the showers');
 {const K=S.SKY,W=S.WX,px=200,pz=-300;S.player.pos.set(px,pz*0+6,pz);K.windOff[0]=0;K.windOff[1]=0;K.wind[0]=Math.cos(S.WIND_A)*7;K.wind[1]=Math.sin(S.WIND_A)*7;
   // an episode: the first shower's hour (test above: 3.25 h in); the trigger births one cell upwind of the player, and one only
+  // an episode is rain after CELL_DRY game hours without (v11.337): the clock comes to it through a dry half hour
+  S.setClock(3.0);W.rain=0;S.updateCells(0.02);S.setClock(3.3);W.rain=0;S.updateCells(0.02);
   S.setClock(3.5);S.weatherAt(3.5,W);ok(W.rain>0.5,'the trigger is on at h 3.5 ('+T(W.rain)+')');
   S.updateCells(0.02);S.updateCells(0.02);ok(S.CELLS.length===1,'one cell for the episode after two frames');
   const c=S.CELLS[0],al0=(c.x-px)*Math.cos(S.WIND_A)+(c.z-pz)*Math.sin(S.WIND_A),cr0=-(c.x-px)*Math.sin(S.WIND_A)+(c.z-pz)*Math.cos(S.WIND_A);
@@ -158,6 +160,19 @@ console.log('the cloud as fog');
   ok(noon===0&&trade<0.05*C.pool.k&&cloudy<0.05*C.pool.k,'off by mid-morning ('+noon+'), in the trades ('+T(trade)+'), under cloud ('+T(cloudy)+')');
   K.cover=0.1;K.windK=0;S.updateCloudFog(1/60,-3,false);ok(P[3]===0,'none in the evening half of the night (it builds after midnight)');
   let nan=0;for(const v of F)if(v!==v)nan++;for(const v of P)if(v!==v)nan++;for(const v of S.FOG_CAPC)if(!(v>=0))nan++;ok(nan===0,'the uniforms finite');}
+// ---------- the showers' cells over a year (v11.337) ----------
+// One cell an episode (rain after CELL_DRY game hours without), and none taken away before its fade: to v11.336 the episode was found by walking
+// back from a moving clock, a new cell every 20 real seconds of rain and the oldest dropped in one frame (1047 times a year at over half strength)
+console.log('the showers');
+{const dt=4,hrs=S.YEAR_D*S.DAY_H;let births=0,eps=0,dry=0,drop=0,dropS=0,grown=0,seen=new Set(),wasRain=false;S.CELLS.length=0;
+  for(let rt=0;rt<hrs/S.CLOCK_RATE;rt+=dt){const h=rt*S.CLOCK_RATE;S.weatherAt(h,S.WX);S.setClock(h);const rain=S.WX.rain>0.001;if(rain&&dry>=S.CELL_DRY&&rt>0)eps++;if(rain)dry=0;else dry+=dt*S.CLOCK_RATE;
+    const before=S.CELLS.slice();S.updateCells(dt);for(const c of S.CELLS)if(!seen.has(c)){seen.add(c);births++;}
+    for(const c of before)if(S.CELLS.indexOf(c)<0){if(c.t<=S.SHWR.life){drop++;dropS=Math.max(dropS,c.s);}if(c.peak>0.99)grown++;}
+    for(const c of S.CELLS)c.peak=Math.max(c.peak||0,c.s);}
+  ok(births>0&&births<=eps+1&&births>0.85*eps,'a cell an episode at most: '+births+' cells for '+eps+' episodes in a year (v11.336: 4982 for 865; one begun while two live waits for the oldest to fade, and a later one takes its place)');
+  ok(drop===0,'none taken away before its fade ends ('+drop+', strongest '+T(dropS)+'; v11.336: 1047 over half strength)');
+  ok(grown>0.9*births-2,'nearly every cell grows full before it goes: '+grown+' of '+births);
+  S.CELLS.length=0;}
 // ---------- costs ----------
 {let t0=process.hrtime.bigint();for(let i=0;i<10000;i++)S.cloudAt(i*0.3,-5,i*0.1,{x:0.3,y:0.8,z:0.2});const us=Number(process.hrtime.bigint()-t0)/1e4/1000;
   console.log('  cost: cloudAt '+us.toFixed(2)+' µs');ok(us<20,'the cost is small');}
