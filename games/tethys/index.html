@@ -239,7 +239,7 @@ body.creator #title{opacity:0!important}
 <div id="fade" class="layer"></div>
 <canvas id="spark" class="layer"></canvas>
 <div id="stats"></div>
-<script>window.TETHYS_BUILD={v:"v11.336",wh:"1e1fa40b3a94ebf8"};</script>
+<script>window.TETHYS_BUILD={v:"v11.337",wh:"56575840164ef2a7"};</script>
 <script>
 // loader.js — the page's loader, in tethys.html only, outside the game's bundle and before it: three.js and the world cache fetched side by side, then the
 // game. Since v11.215 (three.js-ready) three.js is loaded as a module — every release after r160 is only that — with import(); its exports are copied onto
@@ -4569,7 +4569,7 @@ function cloudAt(x,y,z,dir){if(dir.y<0.05||y>CLOUD_H)return SKY.cover;const k=(C
 // (SHWR.shaft of its radius: the rain shaft is narrower than the cloud), and the dome draws the shaft as a curtain from the base to the sea
 // (atmosphere.js SKY_FS curtain). Everything that read the weather's rain reads the cell's here now — the rain, its rings, the patter, the haze,
 // the gust, the base's drop, the scud, the bow (which stands on the curtain). Two cells at most (an episode every ~7 game hours, a cell alive 13
-// real minutes: they overlap). Born from the player's position at the episode's start, so a cell is a place from then on; a save loaded mid-episode
+// real minutes: they overlap; since v11.337 a third waits for the oldest's fade, below). Born from the player's position at the episode's start, so a cell is a place from then on; a save loaded mid-episode
 // gets none (the shower passed).
 const SHWR={n:2,u:2.2,drop:0.35,life:800,grow:120,fade:220,R:[2200,3200],shaft:0.5,band:4500,ahead:6000,vis:2500}; // cells at once; the cell's speed in trade winds; how far the base falls under a cell's centre at full strength, a share of CLOUD_H (v11.321: the cell's own, cellKAt — it was the whole sky's, with the camera in the rain); its life, growth and fade (real s); its radius (m); the rain shaft as a share of the radius; the track's spread across the wind (m); how far upwind it is born; the curtain's visibility (m: the path through the shaft that hides half)
 // The rain on every ray (v11.318, CLOUDS.md §10 option 2; the person, 11 Dec 2026: "For rain, 2 sounds great. 3 also sounds good"). The dome drew a shower's
@@ -4587,8 +4587,17 @@ const RAIN_AIR_GLSL='float rainK(vec2 p,vec4 C){if(C.w<0.01)return 0.0;vec2 c=C.
   'vec3 rainAir(vec3 col,vec3 o,vec3 rd,float L){if(uCellA.w<0.01&&uCellB.w<0.01)return col;vec3 p=o+rd*L;if(p.y<uCldB.w)col*=1.0-'+RAIN_FOOT.toFixed(2)+'*max(rainK(p.xz,uCellA),rainK(p.xz,uCellB));'+
   'return mix(col,uRainC,max(rainShaft(o,rd,L,uCellA),rainShaft(o,rd,L,uCellB)));}\n';
 THREE.ShaderChunk.fog_pars_fragment+='\n#ifdef USE_FOG\n'+RAIN_AIR_GLSL+'#endif\n'; // after the chunk's own (clouds.js above, scene.js's fogAir declares it)
-const CELLS=[],cellTmp={};let cellLast=-1; // cellLast: the episode (its start hour ×4) last given a cell
-function cellEpisode(h){let hs=h;for(let i=0;i<12;i++){weatherAt(hs-0.25,cellTmp);if(cellTmp.rain<=0.001)break;hs-=0.25;}return Math.floor(hs*4);} // the episode's start, walked back a quarter hour at a time
+const CELLS=[];let cellH=null,cellDry=0,cellWait=null; // cellH: the clock at the last update; cellDry: game hours since it last rained; cellWait: an episode begun while two lived, born (upwind of where the player is then) when the oldest has faded; a later one in that wait takes its place
+// An episode (v11.337) is a stretch of rain after at least CELL_DRY game hours without: its cell is born on the frame the rain starts, seeded by that
+// quarter hour. To v11.336 the episode was found each frame by walking back from the clock a quarter hour at a time — from a clock that moves, so the
+// walk landed on a different quarter hour every 20 real seconds of rain: a new cell each time, born 6 km upwind, and with two alive the oldest dropped
+// in one frame, full grown or not (a year of the clock: 865 episodes, 4982 cells, 1047 dropped at over half strength — the person's tower that
+// vanished). Now a third cell waits, and the oldest starts its fade (SHWR.fade) for it; an episode that begins in that wait takes the waiting one's place (69 of
+// the year's 853: one cell is never seen, none is taken away). A clock that jumps (a save loaded, time skipped) starts dry
+// at 0: a save loaded mid-episode gets none, as before.
+const CELL_DRY=0.25,CELL_JUMP=0.5;
+function cellBirth(ep){const K=SKY,r=mulberry(ep*7919+31),px=player.pos.x,pz=player.pos.z,al=px*WA0+pz*WA1-SHWR.ahead,cr=px*WP0+pz*WP1+(r()-0.5)*2*SHWR.band,R=lerp(SHWR.R[0],SHWR.R[1],r());
+  const x=al*WA0+cr*WP0,z=al*WA1+cr*WP1;return {ax:x-K.windOff[0],az:z-K.windOff[1],R:R,t:0,s:0,here:0,x:x,z:z};}
 function cellStrength(c){return smooth(0,SHWR.grow,c.t)*smooth(SHWR.life,SHWR.life-SHWR.fade,c.t);}
 // the cells' field at a world point, as the shaders' cellK reads it (the first two: uCellA, uCellB); the strongest cell; the deck's base at a point (v11.321): the
 // lowest base (FOG_CLDB[3], under the strongest cell's centre) and above it by SHWR.drop of CLOUD_H × how much weaker the cells are there — cldDensT's bl
@@ -4596,8 +4605,10 @@ function cellKAt(x,z){let k=0;for(let i=0;i<2&&i<CELLS.length;i++){const c=CELLS
 function cellMax(){let m=0;for(const c of CELLS)m=Math.max(m,c.s);return m;}
 function cldBaseAt(x,z){return FOG_CLDB[3]+SHWR.drop*CLOUD_H*Math.max(cellMax()-cellKAt(x,z),0);}
 function updateCells(dt){const K=SKY;
-  if(WX.rain>0.001){const ep=cellEpisode(clockH);if(ep!==cellLast){cellLast=ep;const r=mulberry(ep*7919+31),px=player.pos.x,pz=player.pos.z,al=px*WA0+pz*WA1-SHWR.ahead,cr=px*WP0+pz*WP1+(r()-0.5)*2*SHWR.band,R=lerp(SHWR.R[0],SHWR.R[1],r());
-    const x=al*WA0+cr*WP0,z=al*WA1+cr*WP1;if(CELLS.length>=SHWR.n)CELLS.shift();CELLS.push({ax:x-K.windOff[0],az:z-K.windOff[1],R:R,t:0,s:0,here:0,x:x,z:z});}}
+  const dh=cellH===null?0:clockH-cellH;cellH=clockH;if(dh<0||dh>CELL_JUMP)cellDry=0;
+  if(WX.rain>0.001){if(cellDry>=CELL_DRY){const ep=Math.floor(clockH*4);if(CELLS.length>=SHWR.n){CELLS[0].t=Math.max(CELLS[0].t,SHWR.life-SHWR.fade);cellWait=ep;}else CELLS.push(cellBirth(ep));}cellDry=0;}
+  else if(dh>=0&&dh<=CELL_JUMP)cellDry+=dh;
+  if(cellWait!==null&&CELLS.length<SHWR.n){CELLS.push(cellBirth(cellWait));cellWait=null;}
   const vx=SHWR.u*WIND_U*WA0-K.wind[0],vz=SHWR.u*WIND_U*WA1-K.wind[1]; // the cell's motion in the field's frame: its own steering less the field's drift
   let rain=0,near=0;for(let i=CELLS.length-1;i>=0;i--){const c=CELLS[i];c.t+=dt;if(c.t>SHWR.life){CELLS.splice(i,1);continue;}c.ax+=vx*dt;c.az+=vz*dt;c.x=c.ax+K.windOff[0];c.z=c.az+K.windOff[1];c.s=cellStrength(c);
     const dx=c.x-player.pos.x,dz=c.z-player.pos.z,d=Math.sqrt(dx*dx+dz*dz),rs=c.R*SHWR.shaft;c.here=c.s*smooth(rs*1.15,rs*0.5,d);rain=Math.max(rain,c.here);near=Math.max(near,c.s*smooth(c.R*3,c.R,d));}
