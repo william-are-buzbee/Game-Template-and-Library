@@ -4,6 +4,11 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.334 (15 Dec 2026): the clouds on the world map** (worldmap.js `WMAP_CLD`, `wmapCloudRow`, `wmapCloudGen`). The `n` map draws the deck's
+cover where it is now: the field's density at the base (clouds.js `cldDensity`, the showers' bumps and the giant's cap in it), white at 0.8 of it,
+remade every second or two under 2 ms a frame and slid by the wind's drift in between, so it moves. `u` turns it off. Each point over its own ground:
+none over ground above the deck (the giant's summit, the person's first look). The person chose it on the map and as cover (15 Dec 2026). Only while the map is open. Unseen: v11.334 Unseen 1–4.
+
 **v11.333 (15 Dec 2026): the far layer — the deck to its horizon from over it** (atmosphere.js `VOL_AIR`, `vFarE`; CLOUDS.md). From 3–6 km up
 the deck went to a flat haze band a third of the way to its horizon: the clouds' haze was 9 km of air at any height. From the deck or over it a cloud
 is now hazed by the air on its ray (the world's model, and a thin air thinning with height: 6e-5, the person's choice over 2.5e-5, which left a
@@ -28,10 +33,6 @@ wisps, the far layer. Unseen: v11.331 Unseen 1–4.
 the clouds) and the haze came on in one frame under it; both are continuous now. The march writes its cloud's distance and the history is found
 from where the eye was. Next in stage 4: close detail, wisps, the far layer. Unseen: v11.330 Unseen 1–3.
 
-**v11.329 (14 Dec 2026): solid clouds from beside them and passing through** (atmosphere.js `VOL_GLSL`, `VOL_DECK.k`, `VOL_DECK.n`). From the deck's
-height or over it, a ray's march steps were its length over the budget all along (600 m level), so a near cloud was hit or missed by the jitter and
-read half transparent — the horizon through it. The steps now start at 30 m and grow to that size (100 m at 1 km), on top of the old budget. Costs
-+2.5–4.7% of a software frame at the deck's height, nothing under it. Next: stage 4. Unseen: v11.329 Unseen 1–3.
 
 ## Open
 
