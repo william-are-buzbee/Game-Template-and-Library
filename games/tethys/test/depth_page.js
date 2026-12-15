@@ -16,6 +16,7 @@
 //  - the close detail there (v11.331, clouds.js CLD_DET): its 3D tile made, centred and mipmapped, read in the march at its step's level, given to
 //    the dome; toward a cloud's top the same tile read along the wind (v11.332, CLD_WISP: the wisps); cldUp read at level 0 (and the deck's
 //    check above: the tile's finest octave read at the near steps showed the jitter's grid);
+//  - from 6 km over the deck its far rows are cloud, not haze (v11.333, atmosphere.js VOL_AIR: the far layer);
 //  - and on any page error. Needs Playwright and cdnjs; `npm run smoke` (CI), not --test. ~3 min.
 //   node test/depth_page.js            BASE=<dir> the same against another tree's sources
 'use strict';
@@ -26,8 +27,11 @@ const W=640,H=360,GX=16,GY=9,GROUND_SLACK=0.6,REACH=0.35; // the page's size; th
 const NODEPTH=()=>{history.replaceState(null,'',location.pathname+'#nodepth');};
 // in the deck over the forest west of the giant, looking up the slope at a hill's ridge against the sky (the person's in-cloud forest, 13 Dec 2026)
 const DECK={x:-20085,y:1232,z:-27167,yaw:-0.6,pitch:0.25,hour:1,box:[450,0,640,110],step:8};
+// from 6 km over the deck toward its horizon at noon (v11.333, the far layer): the deck's far rows (`band`, of the height) are cloud, not haze — the
+// spread of the light across a row at least `std` levels (at 960×540, v11.332's haze there 5.8, with its march's speckles in it; v11.333 11.2)
+const FARV={x:-41447,y:6000,z:-21851,yaw:0,pitch:-0.1,hour:10,band:[0.50,0.53],std:8.5};
 async function shoot(pw,name,flat,clouds){const P=await open(pw,ROOT,{width:W,height:H,init:flat?[NODEPTH]:[]});
-  try{const page=P.page;await bootThrough(page);const p=name==='deck'?DECK:PLACES[name];
+  try{const page=P.page;await bootThrough(page);const p=name==='deck'?DECK:name==='far'?FARV:PLACES[name];
     const o=await page.evaluate(([p,GX,GY,clouds])=>{const rf=window.renderFrame,pi=p.pitch!==undefined?p.pitch:-0.25;window.renderFrame=function(){};choose(0,V3(p.x,p.y,p.z),p.yaw,pi);player.fp=true;FX.clouds=clouds;
       const hold=()=>{player.pos.set(p.x,p.y,p.z);player.vel.set(0,0,0);player.yaw=player.byaw=p.yaw;player.pitch=player.bpitch=pi;if(p.hour!==undefined){t=p.hour/CLOCK_RATE;clockH=p.hour;TIDE=tideAt(clockH);}};
       let q=0;for(let i=0;i<900&&q<30;i++){const c=chunks.size;hold();window.__step(1);q=(chunks.size===c&&cellsPending()===0)?q+1:0;}
@@ -86,4 +90,8 @@ const UNIT=()=>{const n=0.2,f=1600,dLeaf=0.5*f*(1-n/10)/(f-n),tex=(a)=>{const t=
     const px=Buffer.from(a.pixels,'base64'),[x0,y0,x1,y1]=DECK.box.map((v,i)=>Math.round(v*(i%2?a.h/H:a.w/W))),L=(x,y)=>{const k=((a.h-1-y)*a.w+x)*4;return 0.25*px[k]+0.62*px[k+1]+0.13*px[k+2];};let mx=0,at='';
     for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const l=L(x,y);for(const [u,v] of [[x+1,y],[x,y+1]]){if(u>=x1||v>=y1)continue;const d=Math.abs(L(u,v)-l);if(d>mx){mx=d;at=x+','+y;}}}
     ok(mx<=DECK.step,'one cloud over the ridge and the sky: neighbours within '+DECK.step+' levels (at most '+mx.toFixed(1)+' at '+at+')');}
+  {console.log('far (from 6 km over the deck):');const a=await shoot(pw,'far',false,true);ok(!a.errs.length,'no page errors'+(a.errs.length?': '+a.errs.slice(0,3).join(' | '):''));
+    const px=Buffer.from(a.pixels,'base64'),L=(x,y)=>{const k=((a.h-1-y)*a.w+x)*4;return 0.25*px[k]+0.62*px[k+1]+0.13*px[k+2];};let sd=0,n=0;
+    for(let y=Math.round(a.h*FARV.band[0]);y<Math.round(a.h*FARV.band[1]);y++){let s=0,s2=0,m=0;for(let x=Math.round(a.w*0.08);x<Math.round(a.w*0.92);x++){const l=L(x,y);s+=l;s2+=l*l;m++;}sd+=Math.sqrt(Math.max(s2/m-(s/m)*(s/m),0));n++;}sd/=n;
+    ok(sd>=FARV.std,'v11.333: the far deck to its horizon, cloud not haze: the light across its far rows spread '+sd.toFixed(1)+' levels (at least '+FARV.std+')');}
   console.log(fails?fails+' FAILED':'all ok');process.exit(fails?1:0);})().catch(e=>{console.error(e);process.exit(1);});

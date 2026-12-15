@@ -184,7 +184,7 @@ const cldDetU={value:GL2?cldDetTex():null};
 // f1) where the two mix. (One read at the mix of the two places fails: they are hundreds of tiles apart, so the mix runs through the tile in
 // metres of height — stripes.)
 const CLD_WISP={f0:0.40,f1:0.55,amp:0.50,la:1400,lc:260,lv:160,shear:400,slide:3};
-const CLD_VOL_GLSL=CLD_ATLAS_GLSL+(GL2?'uniform highp sampler3D uCldDet;':'')+'float vDetW=0.0,vDetL=0.0;\n'+[(GL2?'vec3 wsk(float a,float y,float c){return vec3(a+0.37,y*0.8+c*0.6+0.11,c*0.8-y*0.6+0.53);}\n':'')+'float cldDensT(vec3 wp,float rowW,out float fz){vec2 f=wp.xz+uCld.xy;float al=dot(f,vec2('+WA0.toFixed(5)+','+WA1.toFixed(5)+')),cr=dot(f,vec2('+WP0.toFixed(5)+','+WP1.toFixed(5)+'));float ck=cellK(f);float Tl=uVolT.x*(1.0+2.0*ck);fz=(wp.y-uCldB.w-'+(SHWR.drop*CLOUD_H).toFixed(1)+'*max((uVolT.y/uVolT.x-1.0)*0.5-ck,0.0))/Tl;if(fz<0.0||fz>1.0)return 0.0;',
+const CLD_VOL_GLSL=CLD_ATLAS_GLSL+(GL2?'uniform highp sampler3D uCldDet;':'')+'float vDetW=0.0,vDetL=0.0,vFarE=0.0;\n'+[(GL2?'vec3 wsk(float a,float y,float c){return vec3(a+0.37,y*0.8+c*0.6+0.11,c*0.8-y*0.6+0.53);}\n':'')+'float cldDensT(vec3 wp,float rowW,out float fz){vec2 f=wp.xz+uCld.xy;float al=dot(f,vec2('+WA0.toFixed(5)+','+WA1.toFixed(5)+')),cr=dot(f,vec2('+WP0.toFixed(5)+','+WP1.toFixed(5)+'));float ck=cellK(f);float Tl=uVolT.x*(1.0+2.0*ck);fz=(wp.y-uCldB.w-'+(SHWR.drop*CLOUD_H).toFixed(1)+'*max((uVolT.y/uVolT.x-1.0)*0.5-ck,0.0))/Tl;if(fz<0.0||fz>1.0)return 0.0;',
   '  vec3 p=vec3(al*'+(CLD.sc/CLD.stretch).toFixed(8)+'-fz*'+CLD.lean.toFixed(3)+',cr*'+CLD.sc.toFixed(7)+',fz*'+CLD.zk.toFixed(3)+');float n=cldFT(p)+'+CLD.rowA.toFixed(3)+'*uCldB.x*cos(cr*'+(TAU/CLD.rowL).toFixed(7)+'+4.0*rowW);',
   CLD_CAPS.map(C=>'  {vec2 dd=wp.xz-vec2('+C.x.toFixed(1)+','+C.z.toFixed(1)+');float a=dot(dd,vec2('+WA0.toFixed(5)+','+WA1.toFixed(5)+')),c=dot(dd,vec2('+WP0.toFixed(5)+','+WP1.toFixed(5)+'));n+=uCldB.y*exp(-(a*a*'+C.ia.toExponential(4)+'+c*c*'+C.ic.toExponential(4)+'));}').join('\n'),
   '  n+='+CLD.bump.toFixed(2)+'*ck;float th=uCld.z+uCldB.z*fz*fz+'+(0.8*CLD.rise).toFixed(3)+'*pow(max('+CLD.base.toFixed(3)+'-fz,0.0)*'+(1/CLD.base).toFixed(4)+',2.0);'+
@@ -193,7 +193,7 @@ const CLD_VOL_GLSL=CLD_ATLAS_GLSL+(GL2?'uniform highp sampler3D uCldDet;':'')+'f
     'float dd=0.0;if(sh<1.0)dd+=(1.0-sh)*(textureLod(uCldDet,vec3(f.x,wp.y-uTime*'+CLD_DET.boil.toFixed(2)+',f.y)*'+(1/CLD_DET.span).toExponential(6)+',vDetL).r-0.5);'+
     'if(sh>0.0)dd+=sh*(textureLod(uCldDet,wsk((al-fz*'+CLD_WISP.shear.toFixed(1)+'+uTime*'+CLD_WISP.slide.toFixed(1)+')*'+(1/CLD_WISP.la).toExponential(5)+',(wp.y-uTime*'+CLD_DET.boil.toFixed(2)+')*'+(1/CLD_WISP.lv).toExponential(5)+',cr*'+(1/CLD_WISP.lc).toExponential(5)+'),vDetL).r-0.5);'+ // v11.332: toward the tops the edge combed by the wind (CLD_WISP); both reads only in the narrow band where the two mix
     'n+=vDetW*am*dd;}':'')+
-  'float sd=smoothstep(th,th+'+CLD.edge.toFixed(3)+',n);'+
+  'float sd=smoothstep(th-vFarE,th+'+CLD.edge.toFixed(3)+'+vFarE,n);'+
   'return sd;}', // the threshold rises with the height (the tops narrower) and again under CLD.base (the bottom rounded)
   'float cldRowW(vec2 wxz){vec2 f=wxz+uCld.xy;float al=dot(f,vec2('+WA0.toFixed(5)+','+WA1.toFixed(5)+')),cr=dot(f,vec2('+WP0.toFixed(5)+','+WP1.toFixed(5)+'));return cldFT(vec3(al*'+(CLD.sc*0.18).toFixed(8)+',cr*'+(CLD.sc*0.3).toFixed(8)+',0.3));}'].join('\n')+'\n';
 function cldBake(){if(cldBaked)return;cldBaked=true;
