@@ -239,7 +239,7 @@ body.creator #title{opacity:0!important}
 <div id="fade" class="layer"></div>
 <canvas id="spark" class="layer"></canvas>
 <div id="stats"></div>
-<script>window.TETHYS_BUILD={v:"v11.339",wh:"3e53b50a41b186b7"};</script>
+<script>window.TETHYS_BUILD={v:"v11.339",wh:"966a87761a2ee60a"};</script>
 <script>
 // loader.js — the page's loader, in tethys.html only, outside the game's bundle and before it: three.js and the world cache fetched side by side, then the
 // game. Since v11.215 (three.js-ready) three.js is loaded as a module — every release after r160 is only that — with import(); its exports are copied onto
@@ -567,7 +567,7 @@ function recPlaceRow(c){const n=c.n||1,S=c.sum,g=c.gN||0,f=v=>+v.toFixed(2);
     Math.round(c.w[0]),+c.w[1].toFixed(1),Math.round(c.w[2]),+c.w[3].toFixed(2),+c.w[4].toFixed(1),+c.w[5].toFixed(1),g?f(c.gp[4]/g):-1];}
 function recNav(){const f=v=>+v.toFixed(2);try{const e=performance.getEntriesByType('navigation')[0],fcp=performance.getEntriesByType('paint').find(p=>p.name==='first-contentful-paint');return {loaded:e?f(e.loadEventEnd/1000):-1,fcp:fcp?f(fcp.startTime/1000):-1,bytes:e?e.transferSize|0:0};}catch(e){return null;}}
 function recFull(){const n=REC.n||1,S=REC.sum,X=REC.mx,f=v=>+v.toFixed(2),g=REC.gN,d=REC.dev||{};
-  try{const v=renderer.getDrawingBufferSize(new THREE.Vector2());d.buf=[v.x|0,v.y|0];d.fx=Object.assign({},FX);}catch(e){}
+  try{const v=renderer.getDrawingBufferSize(new THREE.Vector2());d.buf=[v.x|0,v.y|0];d.winNow=[innerWidth,innerHeight];d.dprNow=window.devicePixelRatio||1;d.fx=Object.assign({},FX);}catch(e){}
   let vs=0,vb=0;for(let b=4;b<70;b++)if(REC.H[b]>REC.H[vb]){vb=b;}if(REC.H[vb]>0)vs=recBinMs(vb); // the interval most frames take: the display's refresh when the frame has room
   const over=ms=>{let c=0;for(let b=recBin(ms)+1;b<REC_NB;b++)c+=REC.H[b];return f(c/n);};
   const places=[];for(const c of REC.places.values())places.push(c);if(REC.other.n)places.push(REC.other);places.sort((a,b)=>b.s-a.s);
@@ -602,7 +602,7 @@ function recTp(x,z,y){return 'tp('+x+','+z+(y<0?','+Math.round(y):'')+')';}
 function recPlayed(s){return s<60?Math.round(s)+' s':(s/60).toFixed(1)+' min';} // a visit's play: seconds under a minute (v11.220)
 function recMd(p,tok,cut){const a=p.all,d=p.dev||{},b=p.boot||{},pc=p.pc,I=k=>pc.indexOf(k),L=[];
   L.push('**tethys '+p.v+'** · '+recPlayed(p.play)+' played · '+recWhere(p)+(p.before?' · this visit (under a minute: the session before is below it)':'')+' · '+p.at.slice(0,16).replace('T',' ')+' UTC');
-  L.push('**machine** '+(d.mid?'`'+d.mid+'` ':'')+recGpuName(d.gpu)+' · WebGL'+d.gl+' · '+d.cores+' threads'+(d.mem?' · '+d.mem+' GB':'')+(d.plat?' · '+d.plat.trim():'')+(d.flags?' · '+d.flags:'')+(d.lod?' · lod '+d.lod:'')+' · screen '+(d.screen||[]).join('×')+' ×'+d.dpr+' · drawn '+(d.buf||[]).join('×')+' · '+d.tier+(a.vsync?' · vsync '+a.vsync.toFixed(1)+' ms':''));
+  L.push('**machine** '+(d.mid?'`'+d.mid+'` ':'')+recGpuName(d.gpu)+' · WebGL'+d.gl+' · '+d.cores+' threads'+(d.mem?' · '+d.mem+' GB':'')+(d.plat?' · '+d.plat.trim():'')+(d.flags?' · '+d.flags:'')+(d.lod?' · lod '+d.lod:'')+' · screen '+(d.screen||[]).join('×')+' ×'+d.dpr+(d.dprNow&&d.dprNow!==d.dpr?' (×'+(+d.dprNow).toFixed(2)+' at the report: a browser zoom)':'')+' · drawn '+(d.buf||[]).join('×')+' · '+d.tier+(a.vsync?' · vsync '+a.vsync.toFixed(1)+' ms':''));
   L.push('**frames** p50 '+recMs(a.iv[0])+' · p95 '+recMs(a.iv[2])+' · p99 '+recMs(a.iv[3])+' · max '+recMs(a.iv[4])+' ms · '+(100*a.over[1]).toFixed(1)+'% over 33 ms · CPU '+recMs(a.work[0])+' ms (sim '+recMs(a.ph.sim)+' · gen '+recMs(a.ph.gen)+' · render '+recMs(a.ph.render)+')');
   L.push(a.gpu?'**gpu** p50 '+recMs(a.gpu.p50)+' · p95 '+recMs(a.gpu.p95)+' ms (main '+recMs(a.gpu.pass.main)+' · horizon '+recMs(a.gpu.pass.horizon)+' · clouds '+recMs(a.gpu.pass.clouds)+' · shadows '+recMs(a.gpu.pass.shadows)+' · sky '+recMs(a.gpu.pass.sky)+')':'**gpu** no timer in this browser');
   if(p.probe&&p.probe.length)for(const q of p.probe)L.push('**probe** at `'+recTp(q.at[0],q.at[2],q.at[1])+'` ('+q.buf.join('×')+', '+q.tier+'): the GPU '+recMs(q.gpu)+' ms'+(q.noise!==undefined?' (noise ±'+recMs(q.noise)+')':'')+' — '+q.parts.concat(q.fx).filter(x=>x[1]!==null).sort((x,y)=>y[1]-x[1]).slice(0,8).map(x=>x[0]+' '+recMs(x[1])).join(' · ')+(q.exit!==undefined&&q.exit!==null?' · the off-screen exit saved '+q.exit.toFixed(2):'')); // v11.208 (probe.js): what each part cost the GPU there
@@ -3370,7 +3370,12 @@ function wdRefr(){ // atmosphere.js refrMark, under the water, in the world's pa
 // browser stretches the smaller buffer to the window (the text is the page's, sharp); each step reallocates the buffer once. `hold the frame` on the
 // effects list (FX.autoRes); the readout's `res`. resStep is pure on its state (test/res.js drives it with simulated machines).
 const RES={target:16.7,slow:1.2,cpu:0.6,min:0.5,step:0.1,down:1.0,check:1.5,gain:0.93,hold:60,holdMax:600,up:4,maxUp:64}; // target ms (60 fps); slow: a frame this many targets is a dropped one; cpu: the CPU's share under which the wait is the GPU's; min, step: the scale; down: seconds of drops before a step; check: seconds a step has to show; gain: the frame's ratio after it that counts as helped; hold, holdMax: seconds before trying again after one that did not; up: seconds clean before a step up; maxUp: the longest wait for one
-const RES_PR=Math.min(window.devicePixelRatio||1,Q.pr),RES_S={k:1,ema:RES.target,cpu:0,bad:0,good:0,upW:RES.up,lastUp:-1e9,t:0,holdT:0,holdW:RES.hold,probe:null,moves:0};
+let RES_PR=Math.min(window.devicePixelRatio||1,Q.pr);const RES_S={k:1,ema:RES.target,cpu:0,bad:0,good:0,upW:RES.up,lastUp:-1e9,t:0,holdT:0,holdW:RES.hold,probe:null,moves:0};
+// The device's pixel ratio read again when it changes (v11.338). It was read once, at boot: a browser zoomed out after it (the page's CSS pixels
+// grow, the device's ratio falls with them) kept the boot's ratio, and the buffer outgrew the screen — the person's F9 reports, at 60% zoom: drawn
+// 3600×2025 on a panel of 2304×1440, 2.4 times its pixels, every full-screen pass (the clouds, the sky) paying for them. Called on a resize (a zoom
+// is one) and when the ratio's media query stops matching (a window moved to another screen); keeps autoRes's scale (resK).
+function resPrSync(){const pr=Math.min(window.devicePixelRatio||1,Q.pr);if(pr===RES_PR)return false;const k=renderer.getPixelRatio()/RES_PR;RES_PR=pr;renderer.setPixelRatio(pr*k);return true;}
 function resStep(S,ivMs,cpuMs){ // a frame's interval and the CPU's work in it (ms) → the scale
   if(!(ivMs>0)||ivMs>250)return S.k; // a stall or a hidden tab is not a frame
   const dt=ivMs/1000;S.t+=dt;S.ema+=(ivMs-S.ema)*0.1;S.cpu+=(cpuMs-S.cpu)*0.1;
@@ -17104,9 +17109,9 @@ const CLD_OVER={k:400,same:'0.0015'}; // same: under it all four march pixels co
 const CLDUP_O=[[0,0,'x'],[1,0,'y'],[0,1,'z'],[1,1,'w']],cldUpTx=(s,uv)=>GL2?'textureLod('+s+','+uv+',0.0)':'texture2D('+s+','+uv+')';
 const CLDUP_GLSL='vec4 cldUp(vec2 uv,float z){vec2 q=uv/uLoTx-0.5,i0=floor(q),f=q-i0;vec4 rr=vec4(0.0),zz=vec4(0.0);float zi;'+
   CLDUP_O.map(([x,y,c])=>'zi=wdZ('+cldUpTx('uWD','(i0+vec2('+x+'.0,'+y+'.0)+0.5)*uLoTx')+'.r);zz.'+c+'=zi;rr.'+c+'=abs(zi-z)/max(min(zi,z),1e-3);').join('')+
-  'if(max(max(rr.x,rr.y),max(rr.z,rr.w))<'+CLD_OVER.same+')return '+cldUpTx('uCldRT','uv')+';vec4 acc=vec4(0.0),best=vec4(0.0),c;float ws=0.0,bz=1e9,br=1e9,w;'+ // all four at its depth: the filtered read (most pixels; the sky's)
+  'vec4 res;if(max(max(rr.x,rr.y),max(rr.z,rr.w))<'+CLD_OVER.same+')res='+cldUpTx('uCldRT','uv')+';else{vec4 acc=vec4(0.0),best=vec4(0.0),c;float ws=0.0,bz=1e9,br=1e9,w;'+ // all four at its depth: the filtered read (most pixels; the sky's)
   CLDUP_O.map(([x,y,k])=>'c='+cldUpTx('uCldRT','(i0+vec2('+x+'.0,'+y+'.0)+0.5)*uLoTx')+';w='+(x?'f.x':'(1.0-f.x)')+'*'+(y?'f.y':'(1.0-f.y)')+'*exp(-'+CLD_OVER.k.toFixed(1)+'*rr.'+k+'*rr.'+k+');acc+=c*w;ws+=w;if(rr.'+k+'<br){br=rr.'+k+';best=c;bz=zz.'+k+';}').join('')+
-  'if(ws>1e-4)return acc/ws;float an=1.0-exp(-uNearK*min(z,'+CFOG.deckR.toFixed(1)+')),a=min(best.a,max(best.a*clamp(z/bz,0.0,1.0),an));return best*(a/max(best.a,1e-4));}\n';
+  'if(ws>1e-4)res=acc/ws;else{float an=1.0-exp(-uNearK*min(z,'+CFOG.deckR.toFixed(1)+')),a=min(best.a,max(best.a*clamp(z/bz,0.0,1.0),an));res=best*(a/max(best.a,1e-4));}}return res;}\n'; // one return (v11.338): Direct3D's compiler (ANGLE on Windows) warned X4000, "potentially uninitialized variable (f_cldUp)", at the early ones
 const VOL_GLSL=['float vMaxT=1e9,vNearK=0.0,vCldZ=1e9;\nfloat gndH(vec2 p){return texture2D(uGnd,(p-uGndT.xy)*uGndT.zw).r*'+(255*GND.q).toFixed(1)+'-uGndE;}\nvec4 cloudVol(vec3 d,vec3 zen,vec3 hor){float up=d.y;float base=uCldB.w-uCam.y,top=base+uVolT.y;float dk=smoothstep(-'+VOL_DECK.blend.toFixed(1)+',0.0,-base);if((abs(up)<0.004&&dk<=0.0)||uFxCloud<0.5)return vec4(0.0);float far=mix('+VOL_FAR.toFixed(1)+','+(VOL_FAR*VOL_DECK.far).toFixed(1)+',dk);float t0,t1,cv=0.0,gk=1.0;', // v11.314: down too, from over the base (CLD_LID); v11.317: dk, the eye at the deck (below)
   '  if(up>=0.0){up=max(up,1e-5);if(top<=0.0)return vec4(0.0);t0=base>0.0?base/up:0.0;t1=min(top/up,far);}else{up=min(up,-1e-5);if(base>=0.0)return vec4(0.0);cv=dot(d.xz,d.xz)*'+(0.5/VOL_DECK.R).toExponential(6)+';float qt=-top,qb=-base,Dt=up*up-4.0*cv*qt;if(Dt<0.0)return vec4(0.0);float sD=sqrt(Dt);'+ // v11.319: the deck curved with the planet (VOL_DECK.R), the roots in their stable forms
   't0=qt>0.0?2.0*qt/(sD-up):0.0;float tx=qt>0.0?(cv>1e-12?qt/(cv*t0):1e9):(-up-sD<-1e-9?2.0*qt/(-up-sD):1e9),Db=up*up-4.0*cv*qb,tb=Db>=0.0?2.0*qb/(sqrt(Db)-up):1e9;t1=min(min(tb,tx),t0+far);gk=smoothstep(0.0,'+VOL_DECK.graze.toFixed(2)+',sD/(-up));}'+
@@ -22880,7 +22885,9 @@ function touchEnd(e){
 }
 canvas.addEventListener('touchend',touchEnd);canvas.addEventListener('touchcancel',touchEnd);
 function readTouch(){syncLock();const r=tstate.R;touchGrab=!!(r&&r.moved<12&&performance.now()-r.t0>350);const s=tstate.L;if(!s){touchL=null;return;}const mx=clamp((s.x-s.x0)/70,-1,1),mz=clamp(-(s.y-s.y0)/70,-1,1);touchL={mx:mx,mz:mz,sprint:(s.y0-s.y)/70>1.5};}
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);vigSize();if(mode==='menu')layoutMenu();});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();resPrSync();renderer.setSize(innerWidth,innerHeight);vigSize();if(mode==='menu')layoutMenu();});
+(function dprWatch(){if(!window.matchMedia)return;const m=window.matchMedia('(resolution: '+(window.devicePixelRatio||1)+'dppx)');if(!m||!m.addEventListener)return; // the ratio changed without a resize (v11.338, scene.js resPrSync)
+  const f=()=>{m.removeEventListener('change',f);if(resPrSync())vigSize();dprWatch();};m.addEventListener('change',f);})();
 
 // step.js — the fixed step (v11.210; analysis_project.md §7 — the person, 22 Nov 2026: "yes please option 2"): the sim advanced SIM_STEP at a time, whatever the
 // screen's rate, and the drawing set between its last two steps

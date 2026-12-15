@@ -470,6 +470,42 @@
    ]
   },
   {
+   "name": "mix_glide",
+   "group": "mix",
+   "what": "35 m over m168's coast wood (the ground +116), facing the sea across it: the canopy from above, the flora at its densest in sight (the flight's second leg)",
+   "fp": "55aa643c1881",
+   "secs": 8,
+   "lufs": -39.2,
+   "stmax": -39.1,
+   "peak": -29.1,
+   "centroid": 326,
+   "bands": [
+    0.23,
+    0.59,
+    0.17,
+    0.01,
+    0
+   ]
+  },
+  {
+   "name": "mix_high",
+   "group": "mix",
+   "what": "2.2 km over m168's coast wood, over the deck, facing the sea: the clouds from above, the far layer, the land through the gaps (the flight's first leg)",
+   "fp": "94aab4aa19b7",
+   "secs": 8,
+   "lufs": -38.8,
+   "stmax": -38.7,
+   "peak": -27.7,
+   "centroid": 296,
+   "bands": [
+    0.3,
+    0.54,
+    0.15,
+    0.01,
+    0
+   ]
+  },
+  {
    "name": "mix_open",
    "group": "mix",
    "what": "open water over the deep floor (−1,382; under −1,250 for 1.2 km round), no fan under it, 17 km south-south-west of m122: the water column, the snow and the fog alone ((32000, −8000) to v11.285, which m122 put on its flank; (20000, 40000) to v11.283)",
@@ -484,6 +520,24 @@
     0.41,
     0.1,
     0,
+    0
+   ]
+  },
+  {
+   "name": "mix_peak",
+   "group": "mix",
+   "what": "a highland 42 km from the stage, on its ground (+1,171) in the cloud's base, the forest round it: the person's heaviest place in F9 reports #330–332 (the GPU 24 ms: the clouds 8.7, the sky 7.7, the flora 5.7)",
+   "fp": "00c79e1c22ec",
+   "secs": 8,
+   "lufs": -38.2,
+   "stmax": -38,
+   "peak": -27.3,
+   "centroid": 327,
+   "bands": [
+    0.23,
+    0.59,
+    0.17,
+    0.01,
     0
    ]
   },
