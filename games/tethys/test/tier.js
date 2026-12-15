@@ -46,11 +46,12 @@ console.log('one verdict a session; the menu after play');
 
 console.log('the start\'s tier, from a stored verdict');
 const start=(json,tier,fx)=>JSON.parse(cp.execFileSync(process.execPath,[__filename,'--start'],{env:Object.assign({},process.env,{TIER_JSON:json||'',TIER:tier||'',FX_JSON:fx||''}),encoding:'utf8'}).trim().split('\n').pop());
-{const a=start('',''),b=start(JSON.stringify({tier:'low',ms:82,from:'high',at:1}),''),c=start(JSON.stringify({tier:'low',ms:82,from:'high',at:1}),'high'),d=start('{"tier":"ultra"}','');
+{const a=start('',''),b=start(JSON.stringify({tier:'low',ms:82,from:'high',at:1,form:2}),''),c=start(JSON.stringify({tier:'low',ms:82,from:'high',at:1,form:2}),'high'),d=start('{"tier":"ultra","form":2}',''),e=start(JSON.stringify({tier:'low',ms:24,from:'high',at:1,v:'[object Object]',re:0,fresh:0}),'');
   ok(a.tier==='high'&&a.why==='default','no verdict: high, by default');
   ok(b.tier==='low'&&b.why==='machine'&&b.flora<1,'a verdict of low: the low tier, the machine\'s (flora '+b.flora+')');
   ok(c.tier==='high'&&c.why==='hash','#high over the verdict');
-  ok(d.tier==='high'&&d.why==='default','a stored verdict that is no tier: ignored');}
+  ok(d.tier==='high'&&d.why==='default','a stored verdict that is no tier: ignored');
+  ok(e.tier==='high'&&e.why==='default','a verdict saved before v11.340 (no form: timed on a buffer that ignored the zoom, v11.338): ignored, judged again');}
 
 console.log('the low tier\'s own effects (v11.203)');
 {const hi=JSON.stringify({v:999,statics:true,ground:true,sharp:true,refract:true,caustics:false}),a=start('','high',hi),b=start('','low',hi);
@@ -62,7 +63,7 @@ console.log('the game\'s frame loop: the verdict stored, the reload');
   T.RG.on=false;T.BOOT.done=true;T.mode='menu';T.tierFrame(70,3); // the first frame after the boot: the settle starts
   for(let i=0;i<200;i++){clock+=70;T.tierFrame(70,3);} // frames of 70 ms with 3 of work: past the settle, then the menu's seconds
   const v=JSON.parse(store.get(T.TIER_LS)||'null');
-  ok(reloads.length===1&&v&&v.tier==='low'&&v.from==='high'&&v.re===1&&v.fresh===1&&Math.abs(v.ms-70)<5,'70 ms frames on the menu: stored low ('+(v&&v.ms)+' ms) and reloaded once');}
+  ok(reloads.length===1&&v&&v.tier==='low'&&v.from==='high'&&v.re===1&&v.fresh===1&&v.form===2&&v.v!=='[object Object]'&&Math.abs(v.ms-70)<5,'70 ms frames on the menu: stored low ('+(v&&v.ms)+' ms, form '+(v&&v.form)+', build \''+(v&&v.v)+'\') and reloaded once');}
 console.log('no verdict where no one plays');
 {const d0=T.REC.dev,w0=global.navigator.webdriver;T.REC.dev={gpu:'NVIDIA GeForce RTX 4060'};const real=T.tierOff();
   global.navigator.webdriver=true;const auto=T.tierOff();global.navigator.webdriver=w0;
