@@ -268,6 +268,11 @@ diversity, believability, review) · `CHANGELOG.md` history · `HANDOFF.md` now 
 
 ## Things that bite
 
+- **A bound is only as good as the point it is measured from** (v11.339): a pool's tiles were judged from their cell's height, and on a slope
+  tiles hundreds of metres past a cut counted as inside it — half the triangles at the person's highland, invisible in every picture (the vertex
+  shader collapsed them). A tile is judged by its own box now (chunks.js `tileD`); test/tilereach.js holds both sides: nothing inside an edge
+  left out, and what is sent within 1.6 of what is within it.
+
 - **Measuring is not the world's business** (v11.309): the world's randomness is `SIMR` (util.js), and anything that draws on it changes every
   creature's future. `derive` builds a body to measure it, and that build drew on it, so the world hung on how many bodies had been measured — three
   presets struck took 32 draws off the load and a test's two hunts with them. derive has a stream of its own now (`DERIVE_SEED`); anything else
