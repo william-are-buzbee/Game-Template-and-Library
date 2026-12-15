@@ -129,7 +129,8 @@ whether the whole deck should some day be lumps (a far field of small ones, inst
 ## 6. Pass D, built (v11.88): showers with a place
 
 A shower is a cell with a place (clouds.js `SHWR`, `CELLS`, `updateCells`). The weather's rain (`weatherAt().rain`, ~8% of hours, before dawn and
-on a disturbed day) is only the trigger now: an episode (its start hour, walked back a quarter hour at a time) births one cell `SHWR.ahead` 6 km
+on a disturbed day) is only the trigger now: an episode (rain after a dry quarter hour, counted as the clock passes since v11.337 — the walk back
+from the clock it replaced birthed a cell every 20 real seconds of rain) births one cell `SHWR.ahead` 6 km
 upwind of the player, on a track across the wind hashed from the episode (±`SHWR.band` 4.5 km: most pass beside you, about a quarter over you),
 radius 2.2–3.2 km. It is steered along the wind at `SHWR.u` 2.2 × the trades — the flow at 1–3 km that carries a congestus outruns the surface
 wind and the deck's drift, so a shower visibly overtakes the cumulus round it — and lives `SHWR.life` 800 real seconds (the deck drifts in

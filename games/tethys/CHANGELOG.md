@@ -16807,6 +16807,29 @@ measurable here. Out of cloud nothing is added but the loop's 8 spare iterations
 3. Coming out of a cloud: the world should show through where the cloud thins, before you leave it. Does it, without a jump?
 4. Does it feel slower in cloud on your machine?
 
+## v11.337 — one shower cell an episode, and none taken away (15 Dec 2026)
+
+**What was wrong.** The person: a big cloud disappearing randomly. A shower's cell (clouds.js `CELLS`, v11.88) is born when an episode of rain
+starts, and the episode was found each frame by walking back from the clock a quarter hour at a time to the last dry one. The clock moves, so
+the walk landed on a new quarter hour every 20 real seconds of rain, and each was taken for a new episode: a new cell 6 km upwind, and with two
+alive (`SHWR.n`) the oldest went in one frame, `CELLS.shift()`, full grown or not. Over a year of the clock (185 days):
+865 episodes made 4982 cells; 4615 were taken away alive, 1047 of them at over half strength. The towers that vanished were these.
+
+**What changed.** An episode is rain after at least `CELL_DRY` (a quarter of a game hour) without, counted by the clock as it passes
+(`cellDry`), so the cell is born on the frame the rain starts and once. A clock that jumps (`CELL_JUMP`, more than half an hour, or backward: a
+save loaded, time skipped) counts as wet, so a save loaded mid-episode still gets no cell, as before. With two alive, a third no longer pushes one
+out: the oldest starts its fade (`SHWR.fade`, 220 s) and the new one waits (`cellWait`) and is born, upwind of where the player is then, when the
+oldest is gone. An episode that begins in that wait takes the waiting one's place.
+
+**Checked.** `test/sky.js` "the showers", new: the year again with the fix, 853 episodes make 785 cells (69 never seen, each replaced in a
+wait; none counted twice), none taken away before its fade ends (v11.336: 1047 over half strength), and 784 of 785 grow full before they go.
+The v11.88 test of a single episode now comes to the rain through a dry half hour. `npm run check`, `npm run build`.
+
+**What it cost.** Nothing measurable: a few comparisons a frame on the CPU, and fewer cells born (785 a year, not 4982). Nothing on the GPU.
+
+**Unseen.** Watch a shower come in and pass (a few rainy game hours; `?dev` and the clock keys help): the tower should grow, cross and fade,
+never blink out.
+
 ## v11.338 — the buffer follows a browser zoom; the person's flight in the benches (15 Dec 2026)
 
 **What was wrong.** The person's F9 reports (#330–332) read like a slow GPU at their heaviest place, tp(-33003,-21003): 24.4 ms, the clouds 8.7,
