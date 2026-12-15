@@ -4,6 +4,11 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.335 (15 Dec 2026): the far trees** (far.js `WOOD_FAR`, `farStar`, `farLimb`; scene.js `WOOD_MID`, `midMat`, `AFAR`; grow.js `JMID`; chunks.js
+`poolMid`; LAND.md decided 16, "The far trees"). The person chose all three of the look's options: each far copy its own tree's shape (the candelabra a
+cup of leaders and rosettes, the pale emergent a forked trunk under a dome), every tier opened into lobes, and on the high tier a middle copy from 220 to
+450 m — the tree itself built with less. Triangles inside the wood ×1.30, the software GPU's time ×0.98. Unseen: v11.335 Unseen 1–4.
+
 **v11.334 (15 Dec 2026): the clouds on the world map** (worldmap.js `WMAP_CLD`, `wmapCloudRow`, `wmapCloudGen`). The `n` map draws the deck's
 cover where it is now: the field's density at the base (clouds.js `cldDensity`, the showers' bumps and the giant's cap in it), white at 0.8 of it,
 remade every second or two under 2 ms a frame and slid by the wind's drift in between, so it moves. `u` turns it off. Each point over its own ground:
@@ -27,11 +32,6 @@ cloud's side breaks into lumps with shaded undersides instead of a smooth wall; 
 Mipmapped, read at the march's step (the near steps showed the jitter's grid). +9–15% of a software frame at the deck's height, nothing
 elsewhere. `cldUp` unrolled: Windows' X3595 and X4000 warnings gone. Next in stage 4:
 wisps, the far layer. Unseen: v11.331 Unseen 1–4.
-
-**v11.330 (14 Dec 2026): through the cloud base without a seam; the clouds' history by the eye's move — stage 4 begun** (atmosphere.js
-`VOL_DECK.soft`, `uLid.z`, `CLDP`'s second output, `cldZAttach`; CLOUDS.md). Falling past the base, the eye's fog ended at a plane (a line across
-the clouds) and the haze came on in one frame under it; both are continuous now. The march writes its cloud's distance and the history is found
-from where the eye was. Next in stage 4: close detail, wisps, the far layer. Unseen: v11.330 Unseen 1–3.
 
 
 ## Open

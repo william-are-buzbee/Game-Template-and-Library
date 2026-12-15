@@ -1,4 +1,4 @@
-// test/woodfar.js — the wood's far copies (v11.290, GLOBE §11.3; chunks.js woodPick, far.js woodImpGen, woodPack; v11.298 a form each, the colonnades' sites): the whole game against the stub in
+// test/woodfar.js — (3, v11.335: the middle copy's flags and draws) the wood's far copies (v11.290, GLOBE §11.3; chunks.js woodPick, far.js woodImpGen, woodPack; v11.298 a form each, the colonnades' sites): the whole game against the stub in
 // m168's coast wood (test/places.js `wood`), its cells loaded and its regions built round it. 1. Every near tree has a far copy where it stands, as it
 // stands — the same place, size, variant and colour (the near's own stream and woodPick, so the swap at a cell's FLORA_FAR edge moves nothing) — and the
 // copies with no tree are few (the trees the near's clearOf took out: a boulder, a trunk). 2. The camera swum 600 m up the wood and back, then held:
@@ -9,7 +9,7 @@ const fs=require('fs'),path=require('path'),os=require('os');
 const ROOT=path.join(__dirname,'..');
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
-js+='\nglobal.__L={ckey,POOLS,FLORA_BY_ID,WOOD_FORMS,WOOD_SI,impostorsGen,impCache,FAR_IMP,farList,camera,player,cellsAround,cullFar,chunkIJ,ORIGIN,CELL,HALF,FR,WOOD_LOD,WOOD_HYS,dispY,tp:(x,z)=>{player.pos.set(x,dispY,z);cellsAround();}};';
+js+='\nglobal.__L={ckey,POOLS,FLORA_BY_ID,WOOD_FORMS,WOOD_SI,impostorsGen,impCache,FAR_IMP,farList,camera,player,cellsAround,cullFar,chunkIJ,ORIGIN,CELL,HALF,FR,WOOD_LOD,WOOD_HYS,WOOD_MID,AFAR,AHIDE,poolCull,chunks,dispY,tp:(x,z)=>{player.pos.set(x,dispY,z);cellsAround();}};';
 const tmp=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'tethys-woodfar-')),'bundle.js');fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
 const log=console.log;console.log=()=>{};console.warn=()=>{};process.env.PICK='1';require('./stub.js');require(tmp);console.log=log;
 const X=global.__L;let fails=0;const ok=(c,m)=>{log((c?'  ok   ':'  FAIL ')+m);if(!c)fails++;};
@@ -51,4 +51,22 @@ const WX=W[0],WZ=W[1];X.tp(WX,WZ);__step(400);
   for(const [x,z] of path_){X.camera.position.set(x,y,z);X.cullFar();frames++;check('frame '+frames);}
   for(let i=0;i<30;i++){X.cullFar();frames++;check('still '+i);}
   ok(bad.length===0&&regs>0&&drawn>0,frames+' frames swum and held: every region in sight draws its wood\'s cells short of '+R+' m that are not the pool\'s (to '+(R+H)+' m once drawn), each tree once, its own; a mesh shown only with trees — '+drawn+' tree-frames over '+regs+' region-frames'+(bad.length?' — '+bad.slice(0,4).join('; '):''));}
+// 3. the middle copy (v11.335, chunks.js poolMid): each wood pool's tiles flagged near, middle or past it, swum and held; the tree drawn to its last near
+// block, the middle copy to its last block before the tiles past it, the far copy to the last seen; every seen tree in the draw of the mesh whose cut holds it
+{const pools=[...X.POOLS.values()].filter(P=>P.mid&&P.n>0);let bad=[],frames=0,midSeen=0,fxSeen=0;
+  function check(tag){const c=X.camera.position;
+    for(const P of pools){const B=P.blocks,H=P.geo.attributes.aHide.array,M=P.im.instanceMatrix.array;let nv=0,nf=0,nx=0,eN=0,eM=0,eD=0;
+      for(const b of B){const want=b.vis?(b.fx?X.AFAR:b.far?1:0):X.AHIDE;for(let k=b.start;k<b.start+b.count;k++)if(H[k]!==want){bad.push(tag+' '+P.f.id+': flag '+H[k]+', its block '+want);break;}
+        if(!b.vis)continue;nv+=b.count;eD=b.start+b.count;if(b.far)nf+=b.count;if(b.fx)nx+=b.count;if(!b.far)eN=eD;if(!b.fx)eM=eD;
+        for(let k=b.start;k<b.start+b.count;k++){const d=Math.hypot(M[k*16+12]+X.ORIGIN.x-c.x,M[k*16+13]-c.y,M[k*16+14]+X.ORIGIN.z-c.z);
+          if(d<X.WOOD_LOD.d&&(b.far||k>=P.nNear)){bad.push(tag+' '+P.f.id+': a tree at '+d.toFixed(1)+' m not in the tree\'s draw');break;}
+          if(d>=X.WOOD_LOD.d&&d<X.WOOD_MID.d){midSeen++;if(b.fx||k>=P.nMid){bad.push(tag+' '+P.f.id+': a tree at '+d.toFixed(1)+' m not in the middle copy\'s draw');break;}}
+          if(d>=X.WOOD_MID.d)fxSeen++;}}
+      if(nv!==P.nVis||nf!==P.nFar||nx!==P.nFx||eN!==P.nNear||eM!==P.nMid||eD!==P.nDraw||P.im.count!==P.nNear)bad.push(tag+' '+P.f.id+': counts vis '+nv+'/'+P.nVis+' far '+nf+'/'+P.nFar+' past '+nx+'/'+P.nFx+' ends '+eN+'/'+P.nNear+' '+eM+'/'+P.nMid+' '+eD+'/'+P.nDraw);}}
+  for(const ch of X.chunks.values()){ch.group.visible=true;ch.near=true;}
+  const y=X.camera.position.y,path_=[];for(let i=0;i<=60;i++)path_.push([WX-i*9,WZ-i*6]);for(let i=60;i>=0;i--)path_.push([WX-i*9,WZ-i*6]);
+  for(const [x,z] of path_){X.camera.position.set(x,y,z);X.poolCull(1/60);frames++;check('frame '+frames);}
+  for(let i=0;i<60;i++){X.poolCull(1/60);frames++;check('still '+i);}
+  if(X.WOOD_MID.on)ok(bad.length===0&&pools.length>0&&midSeen>0&&fxSeen>0,frames+' frames swum and held, '+pools.length+' pools with a middle copy: every tile\'s flag near, middle or past it, the counts its blocks\', every seen tree in the draw of the mesh whose cut holds it — '+midSeen+' middle and '+fxSeen+' past it, tree-frames'+(bad.length?' — '+bad.slice(0,4).join('; '):''));
+  else ok(pools.length===0,'no middle copy on this tier');}
 log(fails?'woodfar: '+fails+' FAILED':'woodfar: ok');process.exit(fails?1:0);

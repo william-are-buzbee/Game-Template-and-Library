@@ -221,10 +221,6 @@ function farBlade(T,y,a,L,w0,w1,dy,k){const c=Math.cos(a),s=Math.sin(a),r0=0.05,
   for(const t of [[A,B,C],[A,C,D]]){const [a1,b1,c1]=t,ny=(c1[0]-a1[0])*(b1[2]-a1[2])-(b1[0]-a1[0])*(c1[2]-a1[2]);T.push(ny<0?[a1,c1,b1,k]:[a1,b1,c1,k]);}}
 // a flat disc of n sides at height y, radius r (a float laid flat), as a fan from its first corner: n−2 triangles, facing up
 function farDisc(T,y,r,n,ph,k){const P=i=>[Math.cos(ph+i/n*TAU)*r,y,Math.sin(ph+i/n*TAU)*r];for(let i=1;i<n-1;i++){const a=P(0),b=P(i),c=P(i+1),ny=(c[0]-a[0])*(b[2]-a[2])-(b[0]-a[0])*(c[2]-a[2]);T.push(ny<0?[a,c,b,k]:[a,b,c,k]);}}
-// a lens of n sides at height y, radius r (v11.300, LAND.md Open 9: a far tree's tier): a cone up to y + up·r over it and one down to y − dn·r under it, 2n
-// triangles, the under one in the shade (kd of k) — a flat disc seen from a low eye is a line, and a stand of them trunks with the sky between
-function farLens(T,y,r,n,ph,k,up,dn,kd){const P=i=>[Math.cos(ph+i/n*TAU)*r,y,Math.sin(ph+i/n*TAU)*r],U=[0,y+up*r,0],D=[0,y-dn*r,0],ku=[k[0]*kd,k[1]*kd,k[2]*kd];
-  for(let i=0;i<n;i++){const a=P(i),b=P(i+1);for(const [c,q,s] of [[U,k,1],[D,ku,-1]]){const ny=(c[0]-a[0])*(b[2]-a[2])-(b[0]-a[0])*(c[2]-a[2]);T.push(ny*s<0?[a,c,b,q]:[a,b,c,q]);}}}
 // The stipe (v11.155): flora.js stipeB's middle ecotype (k 1) — the stalk 0.16 → 0.065 m (three sides for its five), four nodes of two flat
 // blades each for its seven, spiralling as its do and 1.3× longer and wider for the nodes left out, and the canopy whorl's five blades just under
 // the top; its vertex colours (WSTEM, W) under the real tint (FAR_IMP `pig`). 32 triangles (the cards were 10).
@@ -268,14 +264,42 @@ function farTreeGeo(){
 // its crown on a ring of its columns (cols: [radius out, the column's radius, how many]). The other variants are scaled from it (scene.js WOOD_LOD,
 // CAND_LOD, COL_LOD: hs and hw). The pagoda's full copy 4 tiers on its trunk, 62 triangles since v11.300's lenses (26 as discs; 460–916 the real one); the
 // candelabra's 48 (21; 950–1,660); the colonnade's 84 (57; 2,270–9,980 since v11.298.1, its laterals; 1,240–4,290 to v11.298); the lite ones 23 each (13)
-const WOOD_FAR=[{r0:0.62,r1:0.17,y1:21.3,d:[[12.8,4.8],[16.3,7.9],[19.1,10.1],[21.6,7.5]],lite:2},{r0:1.7,r1:1.2,y1:9,d:[[10.6,11.6],[13.4,10.6],[16.5,8.2]],lite:1},{r0:1.1,r1:0.4,y1:22.5,d:[[11.2,26.5],[14.4,25],[22.4,5.5]],lite:1,cols:[[8,0.8,6],[15,0.6,6]]},{r0:0.64,r1:0.46,y1:18.5,d:[[22,8],[25,12],[28.5,10.5],[31,6]],lite:2,tr:FIXC.pale,lk:FIXC.sickle}]; // v11.304: the pale emergent's (flora.js fixerB k 1, the billowed: 32 m, its crown 12.5 m in radius at 24–28 m), pale under a grey-green crown // v11.298.1: the colonnade's discs 24 and 22 m to v11.298, before its laterals
-// v11.300 (LAND.md Open 9, the person's "distant trees tend to have flat parts that you can see through"): each tier a lens (farLens) — up and dn its cones'
-// heights over its radius (a tier's plates spread ~2 m deep on the real ones), kd the shade under it; the full copy heptagons, the regions' pentagons
+// v11.335 (the person, 15 Dec 2026, LAND.md "The far trees" 1 and 2): each copy cut to its own tree's shape, and every tier opened. From a height the
+// copies were a carpet of solid domes past the swap — each tier a lens over its whole reach, where the real crown is limbs ending in fans with the floor
+// between — and the candelabra and the pale emergent were the pagoda's stack of discs, their crowns floating over their trunks. Now a tier is a star
+// (farStar): n lobes, each `fill` of its share of the circle, turned tier to tier as the real whorls are (0.63 rad, pagodaB's); the candelabra a bole
+// and three leaders (farLimb) up and out to three rosettes, the cup its forks make; the pale emergent a pale trunk forking into four leaders under a
+// dome of lobes, its leaves' grey-green over its twigs' cream (FIXC). Fewer or as many triangles as the lenses: below.
+// WOOD_FAR[form]: r0, r1, y1 the trunk (the lite's spike to y1, or ly); t the tiers on the axis [y, r, n, fill, sunlit]; lim the leaders [m, R, y, r0, r1]
+// and c the cluster at each one's end [y, r, n, fill, sunlit] (the lite's without the leaders, its clusters n − 2, none with lc false); lite the first tier the lite copy keeps;
+// cols the colonnade's columns [radius out, the column's radius, how many]; tr the bark over the leaf, lk the crown's shade over it, ck the clusters'.
+// Triangles, full and lite (to v11.334): the pagoda 44 and 19 (62, 23), the candelabra 62 and 21 (48, 23), the colonnade 144 and 69 (84, 23: 520 in
+// the world), the pale emergent 76 and 15 (62, 23).
+const WOOD_FAR=[
+  {r0:0.62,r1:0.17,y1:21.3,t:[[12.8,4.8,4,0.4,0],[16.3,7.9,5,0.35,0],[19.1,10.1,5,0.35,0],[21.6,7.5,5,0.5,1]],lite:2}, // the pagoda: its whorls of four and five limbs, the leader's shelf at the top
+  {r0:1.7,r1:1.2,y1:7.1,ly:9,t:[[17.2,3.6,4,0.8,1]],lim:[3,7,13.5,0.85,0.5],c:[14.5,5,5,0.8,1],lite:1}, // the candelabra k 1: the bole to 0.36 of 19.8 m, three leaders at 0.5–0.75 rad forking to rosettes 11 m out at most, an upright in the middle
+  {r0:1.1,r1:0.4,y1:22.5,t:[[14.4,13,6,0.7,0],[22.4,5.5,5,1,1]],lim:[8,18,0,0,0],c:[12.5,8.5,5,0.8,1],lite:0,cols:[[8,0.8,6],[15,0.6,6]]}, // the colonnade: its crown a ring of eight clumps (the laterals' shoots) round an inner tier, on its columns (lim's radii 0: no leaders)
+  {r0:0.64,r1:0.46,y1:18.5,ly:26,t:[[28,10.5,7,0.4,1]],lim:[4,6,24.5,0.42,0.28],c:[25.5,5.5,4,0.5,0],lite:0,lc:false,tr:FIXC.pale,lk:FIXC.sickle,ck:[0.3,FIXC.pale]}]; // the pale emergent k 1 (fixerB's billowed: 32 m, its crown 12.5 m in radius at 24–28 m): the trunk to 0.58, four steep leaders, the twigs' dome
+// v11.300 (LAND.md Open 9, the person's "distant trees tend to have flat parts that you can see through"): each tier a lens — up and dn its cones' heights
+// over its radius (a tier's plates spread ~2 m deep on the real ones), kd the shade under it
 const WOOD_LENS={up:0.14,dn:0.1,kd:0.72};
-function farWoodGeo(form,lite){const T=[],W=WOOD_FAR[form],TR=W.tr||WOOD_C.trunk.map((v,i)=>v/WOOD_C.leaf[i]),LK=W.lk||[1,1,1],n=W.d.length; // tr, lk (v11.304): a form's own bark and its crown's shade over the leaf (the pale emergent's)
-  if(lite){const P=a=>[Math.cos(a)*W.r0,0,Math.sin(a)*W.r0],top=[0,W.y1,0];for(let k=0;k<3;k++)outTri(T,P(0.4+k/3*TAU),P(0.4+(k+1)/3*TAU),top,TR);}
-  else{farStalk(T,3,W.r0,W.r1,0,W.y1,0.4,TR);if(W.cols)for(const [R,r,m] of W.cols)for(let c=0;c<m;c++){const a=c/m*TAU+R*0.1,x=Math.cos(a)*R,z=Math.sin(a)*R,Q=b=>[x+Math.cos(b)*r,0,z+Math.sin(b)*r],top=[x,W.d[0][0],z];for(let k=0;k<3;k++)outTri(T,Q(k/3*TAU),Q((k+1)/3*TAU),top,TR);}}
-  for(let t=lite?W.lite:0;t<n;t++)farLens(T,W.d[t][0],W.d[t][1],lite?5:7,0.4+t*0.9,(t===n-1||(form===2&&t===0)?[1.06,1.06,1.0]:[0.86,0.88,0.9]).map((v,i)=>v*LK[i]),WOOD_LENS.up,WOOD_LENS.dn,WOOD_LENS.kd);
+// a star at (cx, y, cz), radius r (v11.335): n lobes, each a triangle from the centre over `fill` of its share of the circle, a cone's face up to y + up·r over
+// it and one down to y − dn·r under it in the shade (kd), 2n triangles; fill 1 is v11.300's lens (farLens, to v11.334)
+function farStar(T,cx,cz,y,r,n,ph,fill,k,up,dn,kd){const w=fill*Math.PI/n,P=a=>[cx+Math.cos(a)*r,y,cz+Math.sin(a)*r],U=[cx,y+up*r,cz],D=[cx,y-dn*r,cz],ku=[k[0]*kd,k[1]*kd,k[2]*kd];
+  for(let i=0;i<n;i++){const c=ph+i/n*TAU,a=P(c-w),b=P(c+w);for(const [o,q,s] of [[U,k,1],[D,ku,-1]]){const ny=(o[0]-a[0])*(b[2]-a[2])-(b[0]-a[0])*(o[2]-a[2]);T.push(ny*s<0?[a,o,b,q]:[a,b,o,q]);}}}
+// a limb of three sides from a to b, its radius r0 at a and r1 at b (v11.335: the candelabra's and the pale emergent's leaders), each face turned away from its axis
+function farLimb(T,a,b,r0,r1,k){const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],l=Math.hypot(d[0],d[1],d[2]);d[0]/=l;d[1]/=l;d[2]/=l;
+  const h=Math.abs(d[1])<0.9?[0,1,0]:[1,0,0],u=[h[1]*d[2]-h[2]*d[1],h[2]*d[0]-h[0]*d[2],h[0]*d[1]-h[1]*d[0]],ul=Math.hypot(u[0],u[1],u[2]);u[0]/=ul;u[1]/=ul;u[2]/=ul;const v=[d[1]*u[2]-d[2]*u[1],d[2]*u[0]-d[0]*u[2],d[0]*u[1]-d[1]*u[0]];
+  const Q=(p,r,t)=>[p[0]+(Math.cos(t)*u[0]+Math.sin(t)*v[0])*r,p[1]+(Math.cos(t)*u[1]+Math.sin(t)*v[1])*r,p[2]+(Math.cos(t)*u[2]+Math.sin(t)*v[2])*r],m=[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2];
+  const tri=(p,q,s)=>{const ux=q[0]-p[0],uy=q[1]-p[1],uz=q[2]-p[2],vx=s[0]-p[0],vy=s[1]-p[1],vz=s[2]-p[2],nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,cx=(p[0]+q[0]+s[0])/3-m[0],cy=(p[1]+q[1]+s[1])/3-m[1],cz=(p[2]+q[2]+s[2])/3-m[2];T.push(nx*cx+ny*cy+nz*cz<0?[p,s,q,k]:[p,q,s,k]);};
+  for(let i=0;i<3;i++){const t0=i/3*TAU,t1=(i+1)/3*TAU;tri(Q(a,r0,t0),Q(a,r0,t1),Q(b,r1,t1));tri(Q(a,r0,t0),Q(b,r1,t1),Q(b,r1,t0));}}
+function farWoodGeo(form,lite){const T=[],W=WOOD_FAR[form],TR=W.tr||WOOD_C.trunk.map((v,i)=>v/WOOD_C.leaf[i]),LK=W.lk||[1,1,1],L=WOOD_LENS; // tr, lk (v11.304): a form's own bark and its crown's shade over the leaf (the pale emergent's)
+  const sh=(sun,K)=>(sun?[1.06,1.06,1.0]:[0.86,0.88,0.9]).map((v,i)=>v*K[i]),CK=W.ck?LK.map((v,i)=>lerp(v,W.ck[1][i],W.ck[0])):LK; // ck (v11.335): the clusters' shade, a share of the twigs' over the leaves'
+  if(lite){const P=a=>[Math.cos(a)*W.r0,0,Math.sin(a)*W.r0],top=[0,W.ly||W.y1,0];for(let k=0;k<3;k++)outTri(T,P(0.4+k/3*TAU),P(0.4+(k+1)/3*TAU),top,TR);}
+  else{farStalk(T,3,W.r0,W.r1,0,W.y1,0.4,TR);if(W.cols)for(const [R,r,m] of W.cols)for(let c=0;c<m;c++){const a=c/m*TAU+R*0.1,x=Math.cos(a)*R,z=Math.sin(a)*R,Q=b=>[x+Math.cos(b)*r,0,z+Math.sin(b)*r],top=[x,W.c?W.c[0]:W.t[0][0],z];for(let k=0;k<3;k++)outTri(T,Q(k/3*TAU),Q((k+1)/3*TAU),top,TR);}}
+  if(W.lim&&!(lite&&W.lc===false)){const [m,R,y,a0,a1]=W.lim,c=W.c;for(let i=0;i<m;i++){const a=0.4+i/m*TAU,x=Math.cos(a)*R,z=Math.sin(a)*R;if(!lite&&a0>0)farLimb(T,[0,W.y1-0.5,0],[x,y,z],a0,a1,TR);
+    farStar(T,x,z,c[0],c[1],lite?Math.max(3,c[2]-2):c[2],a+0.3,c[3],sh(c[4],CK),L.up*2,L.dn,L.kd);}} // a rosette's plates and its upright: twice the lens's rise
+  for(let t=lite?W.lite:0;t<W.t.length;t++){const [y,r,n,fill,sun]=W.t[t];farStar(T,0,0,y,r,lite?Math.max(4,n-1):n,0.4+t*0.63,lite?Math.min(1,fill+0.1):fill,sh(sun,LK),L.up,L.dn,L.kd);}
   return impGeo(T);}
 // stride: one impostor per that many of the real thing. w: card width factor on the kelp's scale. r: pad extent (local units of the real geometry) for rafts.
 // pig (v11.124): tinted as the real instances are — pigment(h, line) with the place's stain (grow.js tintBy) — not from the species' list. hs: the real

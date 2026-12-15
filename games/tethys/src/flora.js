@@ -1040,7 +1040,7 @@ function woodCols(){const L=WOOD_C.leaf,u=c=>c.map((v,i)=>v/L[i]);return {bark:u
 function wShade(k,rg){const j=1+(rg()-0.5)*0.08;return [k*j,k*j,k*j];} // a plate's light: the top tier sunlit, the lower shaded and older
 // a limb: two segments, the second bent down by its weight; at the tip a fan of o.fan plates, at the bend a pair when o.bend (the long lower limbs)
 function jLimb(P,p,yaw,L,el,r,droop,u,rg,C,o){const d1=jDir(yaw,el),m=p.clone().add(d1.clone().multiplyScalar(L*0.55)),d2=jDir(yaw+(rg()-0.5)*0.3,el-droop),e=m.clone().add(d2.clone().multiplyScalar(L*0.45));
-  jSeg(P,p,m,r,r*0.7,3,C.bark);jSeg(P,m,e,r*0.7,r*0.35,3,C.bark);
+  if(JMID.on)jSeg(P,p,e,r,r*0.35,3,C.bark);else{jSeg(P,p,m,r,r*0.7,3,C.bark);jSeg(P,m,e,r*0.7,r*0.35,3,C.bark);} /* v11.335: the middle copy's limb one segment */
   const R=o.R||(0.26*L+0.8),lc=wShade(0.84+0.24*u,rg),pt=-0.08+(rg()-0.5)*0.12,nf=o.fan||3;
   for(let k=0;k<nf;k++){const s=nf>1?k/(nf-1)*2-1:0;plateAt(P,e,yaw+s*(nf>3?1.0:0.7)+(rg()-0.5)*0.2,pt+(s?-0.05:0.04),R*(s?0.85:1),lc,rg,WOOD_J.plate);}
   if(o.bend)for(const s of [-1,1])plateAt(P,m,yaw+s*(1.25+(rg()-0.5)*0.3),pt-0.04,R*0.7,wShade(0.8+0.24*u,rg),rg,WOOD_J.plate);
@@ -1072,7 +1072,7 @@ function pagodaB(rg,k){const P=[],C=woodCols(),H=WOOD.H*[0.65,1,1.25][k],r0=0.02
 const CAND_K=[{h:1,rk:0.065,h0:0.4,n:3,el:[0.68,0.92],nf:[3,2],a:0.55,up:0.1,L1:0.25,ring:1.1},{h:0.9,rk:0.085,h0:0.36,n:3,el:[0.5,0.75],nf:[3,2],a:0.65,up:0.06,L1:0.27,ring:1.14},{h:0.75,rk:0.1,h0:0.34,n:3,el:[0.3,0.52],nf:[2,2],a:0.78,up:0.01,L1:0.3,ring:1.18}];
 function jFork(P,p,d,L,r,lev,R,rg,C,o){const b=p.clone().add(d.clone().multiplyScalar(L)),[u,v]=jPerp(d);
   if(lev===0){jSeg(P,p,b,r,r*0.76,4,C.bark);const ph=rg()*TAU,lc=wShade(1+(rg()-0.5)*0.1,rg);for(let i=0;i<4;i++)plateAt(P,b,ph+i/4*TAU,-0.12+(rg()-0.5)*0.15,R*(0.85+rg()*0.3),lc,rg,WOOD_J.plate);plateAt(P,b,rg()*TAU,1.1,R*0.6,wShade(1.1,rg),rg,WOOD_J.plate);return;} // a tip: a rosette of plates and one upright
-  const m=p.clone().add(d.clone().multiplyScalar(L*0.5));jSeg(P,p,m,r,r*0.88,4,C.bark);jSeg(P,m,b,r*0.93,r*0.76,4,C.bark);jRing(P,b,d,r*0.78,5,o.ring,WOOD_J.ring[1],C.node);
+  const m=p.clone().add(d.clone().multiplyScalar(L*0.5));if(JMID.on)jSeg(P,p,b,r,r*0.76,4,C.bark);else{jSeg(P,p,m,r,r*0.88,4,C.bark);jSeg(P,m,b,r*0.93,r*0.76,4,C.bark);} /* v11.335: the middle copy's fork one segment */jRing(P,b,d,r*0.78,5,o.ring,WOOD_J.ring[1],C.node);
   if(L>2.2)for(let s=0;s<(L>4?2:1);s++){const f=rg()*TAU,q=p.clone().add(d.clone().multiplyScalar(L*(0.35+0.3*rg()))),c=d.clone().multiplyScalar(0.5).add(u.clone().multiplyScalar(Math.cos(f))).add(v.clone().multiplyScalar(Math.sin(f)));c.y=Math.max(c.y,0)+0.5;c.normalize();
     const e=q.clone().add(c.multiplyScalar(L*0.28)),lc=wShade(0.92+(rg()-0.5)*0.1,rg),ph=rg()*TAU;jSeg(P,q,e,r*0.3,r*0.18,3,C.bark);for(let i=0;i<3;i++)plateAt(P,e,ph+i/3*TAU,-0.1,R*0.55,lc,rg,WOOD_J.plate);} // a shoot off a long limb
   const n=o.nf[lev===2?0:1],ph=rg()*TAU;
@@ -1125,7 +1125,7 @@ function stripG(P,C,W,col){const A=[];for(let i=0;i<C.length-1;i++){const a=C[i]
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(A,3));P.push(part(g,0,0,0,col));}
 // a leaf from p, turned yaw, leaving a0 above level and bending down by droop over its length L; w its half-width at its widest (0.4 of the way), pointed;
 // edge: turned on its edge (a leaf hung edge-on to the sun), else flat. Where it ends
-function leafG(P,p,yaw,a0,droop,L,w,col,segs,edge){const C=[],W=[],cy=Math.cos(yaw),sy=Math.sin(yaw);let x=0,y=0,a=a0;
+function leafG(P,p,yaw,a0,droop,L,w,col,segs,edge){if(JMID.on&&(JMID.n++)%JMID.leaf)return p; /* v11.335: the middle copy's, every other leaf (its arguments drawn as ever) */const C=[],W=[],cy=Math.cos(yaw),sy=Math.sin(yaw);let x=0,y=0,a=a0;
   for(let k=0;k<=segs;k++){const t=k/segs,ww=w*(t<0.4?lerp(0.35,1,t/0.4):Math.sqrt(Math.max(0,(1-t)/0.6)));C.push(V3(p.x+cy*x,p.y+y,p.z-sy*x));
     W.push(edge?V3(-Math.sin(a)*cy,Math.cos(a),Math.sin(a)*sy).multiplyScalar(ww):V3(sy,0,cy).multiplyScalar(ww));x+=Math.cos(a)*L/segs;y+=Math.sin(a)*L/segs;a-=droop/segs;}
   stripG(P,C,W,col);return C[segs];}

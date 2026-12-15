@@ -132,6 +132,16 @@ the wet forest's understory, the tree as one species that changes its form with 
     strand movement after."* (the person, 10 Dec 2026, of v11.303's picks and Claude's proposal to take the strand — the drift line, the tidewood
     re-read — before the dry lee, since the shore is where the player first comes out of the water).
 
+## Decided (15 Dec 2026)
+
+16. **The far trees** (the person, 15 Dec 2026, of the look at the wood's far copies: *"1, 2 and 3 — perfect, great ideas. Go right ahead"*). What
+    the look found (wet forest (−500, 0), dry wood (1000, 250), headless): past the 220 m swap the pagoda's copy kept its silhouette, but every copy
+    was a solid lens a tier over its whole reach, so from a height the wood past the swap was a darker carpet of domes against the open near
+    crowns, and a line at the swap; the candelabra's and the pale emergent's copies were the pagoda's stack of discs, their crowns floating over
+    their trunks. Asked, with their costs: 1 each copy cut to its own tree; 2 every tier opened, lobes with gaps; 3 a middle copy, the tree itself
+    built with less, between the tree and its far copy; 4 (not recommended) the swap moved out. Chosen: 1, 2 and 3 — built in v11.335
+    ([the far trees](#the-far-trees-v11335)).
+
 ## Earth's record — what each step solved
 
 | when | the step | what it solved |
@@ -544,6 +554,19 @@ on that ring; then, along 90 m of the shore, each candidate in its band by heigh
 Seen (scratchpad shots, 10 Dec 2026): the stage's windward strand (`tp(4952,-552)`, rock, `expo` 0.93: the spray's haze greys it) and the
 tidewood's coast (`tp(-12356,9843)`, black young lava to the water). The trial plants where it is told, so the tidewood stands on an exposed
 rock shore it would not hold in the world (sheltered shores only: the tide band's mud). The person's to pick (Open 11).
+
+## The far trees (v11.335)
+
+The person's 16 above. A wood tree is now drawn three ways by its distance, all on its pool's own buffers (chunks.js `poolMid`, `poolLod`):
+- **To 220 m the tree** (`WOOD_LOD.d`; 90 m on the low tier).
+- **220 → 450 m its middle copy** (the high tier; scene.js `WOOD_MID`, grow.js `JMID`, `midVariants`): the form's own builder run again on its own seeds,
+  so the same tree limb for limb, with no limb under 0.2 m of radius (about a pixel there), no node bands, each plate one triangle for four, every
+  third leaf, the bark at half its sides — a fifth to two fifths of the tree's vertices (the pagoda 444 of 1,920, the candelabra 995 of 2,652, the
+  colonnade 6,192 of 30,308, the pale emergent 2,536 of 7,322). A pool's tiles carry a third sight flag past it (`AFAR`); the low tier keeps its copy from 90 m.
+- **Past 450 m the far copy** (far.js `WOOD_FAR`, `farStar`, `farLimb`), each its own tree's shape: the pagoda's tiers four- and five-lobed stars
+  turned tier to tier as the whorls are; the candelabra a bole and three leaders up to three rosettes; the colonnade a ring of eight clumps round an
+  inner tier on its columns; the pale emergent a pale trunk forking into four leaders under a lobed dome, grey-green over cream. Each lobe fills
+  part of its share of the circle, so the floor and the shell show between, as between the real limbs.
 
 ## Holdovers this finds
 

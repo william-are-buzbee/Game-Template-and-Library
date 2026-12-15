@@ -16688,3 +16688,73 @@ world; its draw 0.008 ms a frame more (0.016 against 0.008). The tiles keep thei
 2. Zoom from the whole world to close: is the haze far out useful, or should the layer turn off past some zoom?
 3. A shower (before dawn on a disturbed day): is it visible on the map as a thicker patch?
 4. The giant (`tp(-20477,-19879)`, then `n`): the summit clear, the cloud on its flanks where the game has it?
+
+## v11.335 — the far trees: each copy its own tree, its tiers opened, and a middle copy between (15 Dec 2026)
+
+The person, 15 Dec 2026, of a look at the wood's far trees (LAND.md decided 16): *"1, 2 and 3 — perfect, great ideas. Go right ahead."* What the look
+found, at the wet forest (−500, 0) and the dry wood (1000, 250), from 25 and 80 m up and by telephoto at 100–1000 m: past the 220 m swap every copy
+was a solid lens a tier over its whole reach, so from a height the wood past the swap was a darker carpet of domes against the open near crowns, with a
+line at the swap; the candelabra's and the pale emergent's copies were the pagoda's stack of discs, their crowns floating over their trunks; in the dry
+wood the band past the swap was greener and bluer than the olive-and-rust candelabras near (the copies had no bark). From the ground none of it shows.
+
+- **1. Each copy its own tree** (far.js `WOOD_FAR`, `farLimb`): the candelabra a bole and three leaders up and out to three rosettes, the cup its forks
+  make; the pale emergent a pale trunk forking into four steep leaders under a lobed dome, the leaves' grey-green over the twigs' cream (`ck`); the
+  colonnade a ring of eight clumps round an inner tier, on its columns. Every crown on its trunk.
+- **2. Every tier opened** (far.js `farStar`, v11.300's `farLens` folded in): a tier is n lobes, each `fill` of its share of the circle, turned tier to
+  tier by the pagoda's whorl (0.63 rad), so the floor and the shell show between as between the real limbs. Triangles full and lite: the pagoda 44
+  and 19 (62, 23), the candelabra 62 and 21 (48, 23), the colonnade 144 and 69 (84, 23; 520 in the world), the pale emergent 76 and 15 (62, 23).
+- **3. The middle copy** (high tier; scene.js `WOOD_MID`, `midMat`, `HIDE_MID`, `HIDE_WOOD`, `AFAR`; grow.js `JMID`, `midVariants`; chunks.js `poolMid`,
+  `tileFx`, `poolEndMid`): from 220 to 450 m the tree itself, its builder run again on its own seeds — the same tree limb for limb — with no limb under
+  0.2 m of radius, no node bands, each plate one triangle for four, every third leaf, each limb and fork one segment, the bark at half its sides: the
+  pagoda 444 vertices of 1,920, the candelabra 899 of 2,652, the colonnade 6,192 of 30,308, the pale emergent 2,536 of 7,322. It draws on its pool's
+  own buffers as the far copy does; the pool's tiles past 450 m are flagged `AFAR` (−0.5), which the tree's window and the middle copy's leave out and
+  the far copy's holds, packed after the middle ones; the far copy begins at 450 m (`lodMaterial`, `L.mid`). Pulled or packed as the tree's pool is,
+  so it runs in the tests too. The low tier keeps its copy from 90 m (no middle copy).
+- **A pulled plant's empty instances leave before the pull** (scene.js `vpullEarly`): hidden by its window, or past its cut by its own distance, a
+  pulled instance's vertices left the shader after the pull's three texture reads; now before them. Every pulled species; the middle copy's draw
+  passes over its pool's near trees (a draw starts at the pool's first instance) and leaves them here.
+- **Tests**: test/woodfar.js 3 (the middle copy's flags, counts and draws, swum and held; on the low tier, none). test/stub.js: a material's `clone`.
+- **Docs**: LAND.md "Decided (15 Dec 2026)" 16 and "The far trees (v11.335)"; DESIGN.md the wood; CLAUDE.md the wood is the terrain's; test/README.md.
+
+**Seen** (scratchpad shots, headless, software WebGL; 11 h). From 80 m over the wet forest, west and north: to v11.334 a ring of solid stacked domes at
+220 m and a dark carpet past it; now the forest runs on as open crowns to the shell, the pale emergents showing out to it. From 25 m: the horizon band
+was dark saucers edge-on; now crowns on trunks. The dry wood from 60 m: the candelabras keep their rust trunks and olive crowns into the distance,
+the greener band gone. The same candelabra by telephoto: at 300 m to v11.334 a three-tiered hat; now the tree, limb for limb, its plates single triangles; at 600 m
+three rosette lobes over the fill. Alone on a plain ground (each form's tree beside its two copies, side and top): every copy now its tree's
+silhouette.
+
+**Cost** (test/perf.js against main, 8037ce6 (v11.332); FILL_PLACES=wood,coast; test/gpu.json updated). **Inside the wood the triangles ×1.30** — the
+middle copies, which are what option 3 is: the 220–450 m ring has 3.2 times the 0–220 m disc's area, so even at a fifth to two fifths of the tree each,
+its trees outweigh the near ones. About a third of the added count is instances the middle copy's draw passes over and leaves at once (its pool's near
+trees and the 450 m tiles' far ones; a draw starts at the pool's first instance), counted by test/gpu.js though they draw nothing. The first cut of the
+middle copy (limbs to 0.12 m, plates two triangles, every other leaf) was ×1.46; the leaner one here ×1.30. By telephoto at 300 m the leaner one's plates read as points where the first's were fans;
+at the game's own view that tree is ten pixels across, and from 80 m over the wood the two are the same picture. In the
+software proxy the wood's frame is ×0.98: the middle copies 180 ms, the far copies' fewer triangles and the pulled plants' early exit about as much back.
+
+| measure | before | after | ratio |
+|---|---|---|---|
+| triangles inside the wood (test/gpu.js, exact) | 2,214,546 | 2,877,027 | **×1.30** |
+| draws inside the wood | 89 | 92 | ×1.03 |
+| instances inside the wood | 31,178 | 32,714 | ×1.05 |
+| triangles at the shore, the canopy, the coast | 1.99M, 1.66M, 2.35M | 2.02M, 1.68M, 2.35M | ×1.01, ×1.01, ×1.00 |
+| the forest, the atoll, the open sea | | | the same (uniforms ×1.01: the windows) |
+| the GPU's time inside the wood (software WebGL, a proxy), ms | 2,411 | 2,369 | ×0.98 |
+| — of it the middle copies (poolGroup's new draws) | 116 | 296 | +180 |
+| — of it the far copies (MATWDF, MATWDFC, MATWDFX) | 222 | 155 | ×0.70 |
+| — of it the candelabras near | 475 | 420 | ×0.88 |
+| the GPU's time at the coast (proxy), ms | 2,791 | 2,688 | ×0.96 |
+| the CPU's side of drawing inside the wood (renderFrame), ms | 4.8 | 4.2 | ×0.87 |
+| the CPU's side of drawing at the coast (renderFrame), ms | 9.3 | 10.4 | ×1.12 (×1.49 and ×1.13 in two earlier runs; the coast's picture and counts the same: its unsynced clock, as v11.290 found) |
+| textures uploaded at the boot | 43.2 MB | 45.0 MB | ×1.04 (the middle copies' vertices in `VPULL_TEX`; 46.9 MB with the first cut) |
+| programs linked at the boot, compiled at first sight | 54, 0 | 54, 0 | the same (the middle copy shares its tree's program) |
+| a cell's build at the wood (test/bench_creatures.js), ms | 17.8 | 18.1 | ×1.02 (every body the same to the bit) |
+
+Not measured: the person's GPU. 2.9M triangles in the wood is under the reports' worst (3.9M on the work tower's Intel UHD 730, high tier); the low
+tier has no middle copy and its wood moves only by the far copies' shapes.
+
+**Unseen, ask in this order.**
+1. From a height over the wet forest (`tp(-500,0)`, `hover(80)`) and the dry wood (`tp(1000,250)`, `hover(60)`): does the forest run on past 220 m
+   without a line, and do the far copies past 450 m read as the same trees?
+2. Walking and flying through the wood: any pop at 220 m (the tree to its middle copy) or at 450 m (to the far copy)?
+3. Any shimmer in the opened far copies' lobes at a distance, flying.
+4. The frame rate inside and over the wood on your GPU (F9 after a minute there): the triangles there are ×1.30.
