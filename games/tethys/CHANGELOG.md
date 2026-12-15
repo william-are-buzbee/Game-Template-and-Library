@@ -16907,5 +16907,7 @@ time on the stub (25 cells, 3,809 tiles, the camera nudged each call): 0.08–0.
 side of drawing at the shore ×1.14 (3.6 → 4.1 ms) and the forest ×1.07, more than poolCull's whole time: the run's noise (its GPU proxy at the
 forest read ×1.08 for fewer triangles).
 
+test/boot.js's zoom check (v11.338) waits for the buffer to follow, not a fixed 300 ms: on CI's loaded runner the resize came later and "back to 100%" read the 200% buffer (#335's tethys-browser-8). It also waits for the window's own width to come back, so a zoom not yet undone cannot pass as one followed.
+
 **Unseen.** The person's GPU: the flora's share at the highland should fall by about half (their probe: 5.7 ms).
 
