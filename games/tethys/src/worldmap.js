@@ -107,23 +107,26 @@ function wmapDraw(){if(!wmap.open)return;if(wmap.dirty)wmapCompose();const d=wma
 // v11.334, the clouds on the map (the person, 15 Dec 2026: "a world map that is a live version including clouds"; asked: the n map, a layer on a
 // key, as cover — white, translucent — not a weather map). The deck where it is now: the field's density at its base (clouds.js cldDensity, what
 // shades the ground and the sea, the cells' bumps and the caps in it) at a sample every WMAP_CLD.px device pixels over the view, white at
-// WMAP_CLD.a of the density. Made a row a step under WMAP_CLD.budget ms a frame, after the tiles, into a picture of its own that replaces the shown
+// WMAP_CLD.a of the density, inside the world's edge. Made a row a step under WMAP_CLD.budget ms a frame, after the tiles, into a picture of its own that replaces the shown
 // one when it is whole, then begun again (a new view's first one WMAP_CLD.first times coarser, in a few frames): a refresh every ~1–2 s. Between refreshes the shown one is drawn moved by the
 // wind's drift since it was made (the field is the world less SKY.windOff), so the deck slides smoothly; the caps, fixed to their islands, and the
 // showers, which outrun the deck, move by that refresh's few metres more. u turns it on and off; the cursor's readout says the density there.
-const WMAP_CLD={px:4,budget:2,a:0.8,max:40000,first:4}; // device pixels a sample; ms a frame; the opacity at full density; the most samples a picture (a bigger view is sampled coarser: a sample is ~6 µs, two of the field's noises with the streets on); a new view's first picture this many times coarser (1/16 the samples: in a few frames)
-// a row of the layer's alpha: n samples from x0 every `st` m at z, the field's frame the world less (ox, oz); out[o+i] the alpha 0..255 (test/sky.js holds it to cldDensity)
-function wmapCloudRow(out,o,x0,z,st,n,ox,oz){const k=255*WMAP_CLD.a;for(let i=0;i<n;i++){const x=x0+(i+0.5)*st;out[o+i]=Math.round(k*cldDensity(x,z,x-ox,z-oz));}return out;}
+const WMAP_CLD={px:4,budget:2,a:0.7,max:40000,first:4,fine:250,k:16}; // device pixels a sample; ms a frame; the opacity at full density; the most samples a picture (a bigger view is sampled coarser: a sample is ~6 µs, two of the field's noises with the streets on); a new view's first picture this many times coarser (1/16 the samples: in a few frames); past `fine` m a sample the field (clouds ~750 m, its finest octave ~90) aliases into static, so a sample there is the mean of `k` points spread over its cell (R2's sequence, the same every picture: no flicker) — the deck as the haze it is from that far, the caps and the showers brighter in it
+// a row of the layer's alpha: n samples from x0 every `st` m at z, the field's frame the world less (ox, oz); out[o+i] the alpha 0..255, of the mean of
+// k points over the sample's cell (k 1: its centre; test/sky.js holds both to cldDensity)
+const WMAP_R2=(function(){const a=[],g=1.32471795724475;for(let i=0;i<64;i++)a.push((i+0.5)/g%1-0.5,(i+0.5)/(g*g)%1-0.5);return a;})();
+function wmapCloudRow(out,o,x0,z,st,n,ox,oz,k){const A=255*WMAP_CLD.a;k=k||1;for(let i=0;i<n;i++){const xc=x0+(i+0.5)*st;let s=0;
+  if(k===1)s=cldDensity(xc,z,xc-ox,z-oz);else{for(let q=0;q<k;q++){const x=xc+WMAP_R2[2*q]*st,y=z+WMAP_R2[2*q+1]*st;s+=cldDensity(x,y,x-ox,y-oz);}s/=k;}out[o+i]=Math.round(A*s);}return out;}
 function* wmapCloudGen(k){const C=wmap.cld,d=wmap.dpr,m=wmap.mpp/d,W=wmap.comp.width,Hh=wmap.comp.height,x0=wmap.cx-W*m/2,z0=wmap.cz-Hh*m/2;let px=WMAP_CLD.px;
-  if((W/px)*(Hh/px)>WMAP_CLD.max)px=Math.sqrt(W*Hh/WMAP_CLD.max);px*=k;const nx=Math.ceil(W/px),nz=Math.ceil(Hh/px),st=px*m,ox=SKY.windOff[0],oz=SKY.windOff[1],t0=performance.now();
+  if((W/px)*(Hh/px)>WMAP_CLD.max)px=Math.sqrt(W*Hh/WMAP_CLD.max);let kk=1;if(px*m>WMAP_CLD.fine){kk=WMAP_CLD.k;px*=Math.sqrt(kk);}px*=k;const nx=Math.ceil(W/px),nz=Math.ceil(Hh/px),st=px*m,ox=SKY.windOff[0],oz=SKY.windOff[1],t0=performance.now();
   const cv=document.createElement('canvas');cv.width=nx;cv.height=nz;const g=cv.getContext('2d'),img=g.createImageData(nx,nz),dt=img.data,row=new Uint8Array(nx);
-  for(let j=0;j<nz;j++){wmapCloudRow(row,0,x0,z0+(j+0.5)*st,st,nx,ox,oz);for(let i=0;i<nx;i++){const q=(j*nx+i)*4;dt[q]=dt[q+1]=dt[q+2]=255;dt[q+3]=row[i];}C.n+=nx;yield;}
+  for(let j=0;j<nz;j++){wmapCloudRow(row,0,x0,z0+(j+0.5)*st,st,nx,ox,oz,kk);for(let i=0;i<nx;i++){const q=(j*nx+i)*4;dt[q]=dt[q+1]=dt[q+2]=255;dt[q+3]=row[i];}C.n+=nx*kk;yield;}
   g.putImageData(img,0,0);const now=performance.now();if(C.lastAt)C.every=now-C.lastAt;C.lastAt=now;C.ms=now-t0;C.pics++;return {cv:cv,x0:x0,z0:z0,w:nx*st,h:nz*st,ox:ox,oz:oz};}
 function wmapCloudWork(ms){const C=wmap.cld;if(!C.on)return;const t0=performance.now();let t=t0,step=0,w=0;
   while(t-t0+step<ms){if(!C.gen){C.gen=wmapCloudGen(C.first?WMAP_CLD.first:1);C.first=false;}const r=C.gen.next(),t1=performance.now();step=t1-t;w+=step;t=t1;if(r.done){C.at=r.value;C.gen=null;break;}} // one picture a frame at most, whatever the clock says
   C.sumMs+=w;if(w>C.maxMs)C.maxMs=w;}
 function wmapCloudDraw(g,px,pz,m){const C=wmap.cld,A=C.at;if(!C.on||!A)return;const sx=SKY.windOff[0]-A.ox,sz=SKY.windOff[1]-A.oz; // the drift since it was made
-  g.save();g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(A.cv,px(A.x0+sx),pz(A.z0+sz),A.w/m,A.h/m);g.restore();}
+  g.save();g.beginPath();g.rect(px(WX0),pz(WZ0),(WX1-WX0)/m,(WZ1-WZ0)/m);g.clip();g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(A.cv,px(A.x0+sx),pz(A.z0+sz),A.w/m,A.h/m);g.restore();}
 // after the loop's frame (main.js): the tiles' work under its budget, the dot moves
 function updateWMap(dt){if(!wmap.open)return;if(mode!=='play'&&mode!=='menu'){wmapShow(false);return;}
   const t0=performance.now();wmapSize();wmapClamp();wmapWork(WMAP_BUDGET);wmapCloudWork(WMAP_CLD.budget);wmapDraw();const ms=performance.now()-t0;wmap.st.frames++;wmap.st.sumMs+=ms;if(ms>wmap.st.maxMs)wmap.st.maxMs=ms;}
