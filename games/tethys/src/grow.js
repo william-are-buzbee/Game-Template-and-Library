@@ -146,9 +146,14 @@ function line(P,x,z,L,kind,rg,segs,w,col,knob,drift){let sx=x,sy=0,sz=z,dx=(rg()
 // yaw turns +x toward -z (bladeAt's convention), el up from level
 function jDir(yaw,el){return V3(Math.cos(el)*Math.cos(yaw),Math.sin(el),-Math.cos(el)*Math.sin(yaw));}
 // a rod from a to b, its radius r0 at a and r1 at b, s sides, open
-function jSeg(P,a,b,r0,r1,s,col){const v=b.clone().sub(a),L=v.length();if(L<1e-4)return;P.push(part(G.cyl(r1,r0,L*1.03,s,true),(a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2,col,{dir:v}));}
+// The wood's middle copy (v11.335, the person 15 Dec 2026, LAND.md "The far trees" 3; grow.js midVariants): while JMID.on the jointed kit builds the
+// same tree with less — a limb under minR m of radius not at all (under a pixel past the real tree's cut: a pixel is ~0.3 m at 220 m), no node bands, a
+// plate's fan of five ribs as two triangles over its first, middle and last (rib) for four, and every other leaf (leaf). Nothing here draws from the
+// builder's stream, so the tree is the same tree, limb for limb, with fewer facets. Off everywhere else
+const JMID={on:false,minR:0.12,rib:2,leaf:2,n:0};
+function jSeg(P,a,b,r0,r1,s,col){if(JMID.on&&Math.max(r0,r1)<JMID.minR)return;const v=b.clone().sub(a),L=v.length();if(L<1e-4)return;P.push(part(G.cyl(r1,r0,L*1.03,s,true),(a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2,col,{dir:v}));}
 // a node's ring: k its swelling over the stem, hk its height over the stem's radius (the person, 8 Dec 2026, of the grove's thickest: "the bands get too thick")
-function jRing(P,p,d,r,s,k,hk,col){const t=Math.min(1,J_BAND.r/r);P.push(part(G.cyl(r*(1+(k-1)*t),r*(1+(k-1)*t),Math.max(0.03,Math.min(r*hk,J_BAND.h)),s,true),p.x,p.y,p.z,col,{dir:d}));} // v11.298: a thick member's band no taller than J_BAND.h and its swell eased past J_BAND.r
+function jRing(P,p,d,r,s,k,hk,col){if(JMID.on)return;const t=Math.min(1,J_BAND.r/r);P.push(part(G.cyl(r*(1+(k-1)*t),r*(1+(k-1)*t),Math.max(0.03,Math.min(r*hk,J_BAND.h)),s,true),p.x,p.y,p.z,col,{dir:d}));} // v11.298: a thick member's band no taller than J_BAND.h and its swell eased past J_BAND.r
 const J_BAND={h:0.09,r:0.25}; // m: the node band's most height, and the radius past which its swelling eases (the person, 8 Dec 2026, of the thick candelabras: "the bands get too thick and it looks weird on those")
 // a plate (the line's leaf, LAND.md): a fan of `ribs` over `span` radians, the odd ribs `lob` shorter and lifted or dropped by `pleat` (a folded fan's
 // pleats), the rim `droop` below the stalk. mid: a ring at half the reach, so the droop bends (the grove's; three times the triangles); two: both faces
@@ -157,7 +162,8 @@ function plateGeo(R,span,ribs,droop,pleat,lob,rg,mid,two){const M=[],T=[],O=[0,0
   for(let i=0;i<ribs;i++){const a=-span/2+span*i/(ribs-1)+(rg()-0.5)*0.06,c=Math.cos(a),s=Math.sin(a),L=R*(0.88+rg()*0.24)*(i%2?lob:1),pl=(i%2?1:-1)*pleat*L;
     M.push([c*L*0.5,-droop*0.12*L+pl*0.5,-s*L*0.5]);T.push([c*L,-droop*0.45*L+pl,-s*L]);}
   const t=(p,q,r)=>{A.push(p[0],p[1],p[2],q[0],q[1],q[2],r[0],r[1],r[2]);if(two)A.push(r[0],r[1],r[2],q[0],q[1],q[2],p[0],p[1],p[2]);};
-  for(let i=0;i<ribs-1;i++){if(mid){t(O,M[i],M[i+1]);t(M[i],T[i],T[i+1]);t(M[i],T[i+1],M[i+1]);}else t(O,T[i],T[i+1]);}
+  const st=JMID.on&&!mid?JMID.rib:1; // v11.335: the middle copy's plate, its ribs every st-th
+  for(let i=0;i<ribs-1;i+=st){const j=Math.min(ribs-1,i+st);if(mid){t(O,M[i],M[j]);t(M[i],T[i],T[j]);t(M[i],T[j],M[j]);}else t(O,T[i],T[j]);}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(A,3));return g;}
 // a plate at p, turned yaw and pitched; o: span, ribs, droop, pleat, lob, mid, two (plateGeo)
 function plateAt(P,p,yaw,pitch,R,col,rg,o){P.push(part(plateGeo(R,o.span||2.4,o.ribs||5,o.droop===undefined?0.5:o.droop,o.pleat||0.03,o.lob||0.8,rg,!!o.mid,!!o.two),p.x,p.y,p.z,col,{r:[0,yaw,pitch],order:'YXZ'}));}
@@ -220,6 +226,7 @@ function species(id,f,build){const vars=[],geos=[];let top=0,hasPads=false;
     vars.push({col:v.col||null,pads:v.pads||null});geos.push(g);if(t>top)top=t;if(v.pads)hasPads=true;}
   const e=Object.assign({id:id,geo:packVariants(geos),vars:vars,top:top},f);if(hasPads)e.pads=true;
   if(Q.lod>0&&GL2&&VPULL.on&&!hasPads){const L=plodVariants(id,build,e.geo);if(L)e.geoL=L;} // the light copy (v11.241), the tier's, drawn pulled (WebGL2) only
+  if(f.wood&&WOOD_MID.on)e.geoM=midVariants(id,build); // the wood's middle copy (v11.335, JMID), past WOOD_LOD.d to WOOD_MID.d (chunks.js poolMid)
   return e;}
 // ---------- the plants' light copies (v11.241) ----------
 // The person (25 Nov 2026), on the work tower's F8 (#208: the plants 6.35 ms of a 15.8 ms GPU frame, under water at 10 m on the low tier): "YES we want to
@@ -243,3 +250,5 @@ function plodVariants(id,build,full){const fv=full.attributes.vid.array,fc=[0,0,
   finally{GEO_LK=1;}
   const n=Math.max(...geos.map(g=>g.attributes.position.count));if(n>PLOD.gain*fn){for(const g of geos)g.dispose();return null;}
   return packVariants(geos);}
+// the wood's middle copy (v11.335): the species' builder run again on its own seeds with JMID on and every primitive at half its sides (GEO_LK)
+function midVariants(id,build){const geos=[];GEO_LK=0.5;JMID.on=true;JMID.n=0;try{for(let k=0;k<3;k++)geos.push(merge(build(mulberry(hashStr(id)+k*7919),k).P));}finally{GEO_LK=1;JMID.on=false;}return packVariants(geos);}

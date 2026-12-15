@@ -1125,7 +1125,7 @@ function stripG(P,C,W,col){const A=[];for(let i=0;i<C.length-1;i++){const a=C[i]
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(A,3));P.push(part(g,0,0,0,col));}
 // a leaf from p, turned yaw, leaving a0 above level and bending down by droop over its length L; w its half-width at its widest (0.4 of the way), pointed;
 // edge: turned on its edge (a leaf hung edge-on to the sun), else flat. Where it ends
-function leafG(P,p,yaw,a0,droop,L,w,col,segs,edge){const C=[],W=[],cy=Math.cos(yaw),sy=Math.sin(yaw);let x=0,y=0,a=a0;
+function leafG(P,p,yaw,a0,droop,L,w,col,segs,edge){if(JMID.on&&(JMID.n++)%JMID.leaf)return p; /* v11.335: the middle copy's, every other leaf (its arguments drawn as ever) */const C=[],W=[],cy=Math.cos(yaw),sy=Math.sin(yaw);let x=0,y=0,a=a0;
   for(let k=0;k<=segs;k++){const t=k/segs,ww=w*(t<0.4?lerp(0.35,1,t/0.4):Math.sqrt(Math.max(0,(1-t)/0.6)));C.push(V3(p.x+cy*x,p.y+y,p.z-sy*x));
     W.push(edge?V3(-Math.sin(a)*cy,Math.cos(a),Math.sin(a)*sy).multiplyScalar(ww):V3(sy,0,cy).multiplyScalar(ww));x+=Math.cos(a)*L/segs;y+=Math.sin(a)*L/segs;a-=droop/segs;}
   stripG(P,C,W,col);return C[segs];}
