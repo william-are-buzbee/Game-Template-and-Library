@@ -10,6 +10,11 @@ flattened noise (sheets) and shaded by the sheet's slope toward the light, with 
 darker drifts pass; the world shows where the cloud thins. WebGL2 only; out of cloud nothing changes. In cloud, no cost measurable in software (the run's noise ±7%).
 Unseen: v11.336 Unseen 1–4.
 
+**v11.335 (15 Dec 2026): the far trees** (far.js `WOOD_FAR`, `farStar`, `farLimb`; scene.js `WOOD_MID`, `midMat`, `AFAR`; grow.js `JMID`; chunks.js
+`poolMid`; LAND.md decided 16, "The far trees"). The person chose all three of the look's options: each far copy its own tree's shape (the candelabra a
+cup of leaders and rosettes, the pale emergent a forked trunk under a dome), every tier opened into lobes, and on the high tier a middle copy from 220 to
+450 m — the tree itself built with less. Triangles inside the wood ×1.30, the software GPU's time ×0.98. Unseen: v11.335 Unseen 1–4.
+
 **v11.334 (15 Dec 2026): the clouds on the world map** (worldmap.js `WMAP_CLD`, `wmapCloudRow`, `wmapCloudGen`). The `n` map draws the deck's
 cover where it is now: the field's density at the base (clouds.js `cldDensity`, the showers' bumps and the giant's cap in it), white at 0.8 of it,
 remade every second or two under 2 ms a frame and slid by the wind's drift in between, so it moves. `u` turns it off. Each point over its own ground:
@@ -26,13 +31,6 @@ person: "looks like snow"). Unseen: v11.333 Unseen 1–4.
 eye, the close detail's tile is read stretched along the wind and leaning downwind, so the tops' edges comb out into strands; the sides stay lumpy.
 +2–7% of a software frame at the deck's height. The person chose both kinds of wisps, these first; the particles (#325)
 were dropped. Unseen: v11.332 Unseen 1–4.
-
-**v11.331 (14 Dec 2026): the clouds' close detail — stage 4** (clouds.js `CLD_DET`, `cldDetData`; atmosphere.js `vDetW`, `CLDUP_GLSL`;
-CLOUDS.md). Within 1200 m of the eye the march adds a billowed 3D noise (a 32³ tile made at load, ~20 ms) to the field before its edge, so a near
-cloud's side breaks into lumps with shaded undersides instead of a smooth wall; centred, so a cloud is the same size near as far. WebGL2 only.
-Mipmapped, read at the march's step (the near steps showed the jitter's grid). +9–15% of a software frame at the deck's height, nothing
-elsewhere. `cldUp` unrolled: Windows' X3595 and X4000 warnings gone. Next in stage 4:
-wisps, the far layer. Unseen: v11.331 Unseen 1–4.
 
 ## Open
 

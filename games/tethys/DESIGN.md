@@ -602,11 +602,16 @@ rosette climber (`climbRB`), each a species of three variants built on the pagod
 by its hash and the land's state at it (`ch.lz`), on `MATRI` (MATWD's program, cut at `RIDE_CUT` 80 m). **The trunked fan** (`fantree`,
 `fanTreeB`, `FANT`): the ground cover's envelopes under the wet roof, on `MATFT` (MATWD's program, `FAN_CUT` 140 m), a stem capsule. The node bands of the jointed kit (grow.js
 `jRing`, `J_BAND`) are no taller than 9 cm and swell less past a 25 cm radius. All three `MATWD` (a slow sway, thin 0.25, `land`), cut at `WOOD_LOD.d`
-(220 m; 90 on the low tier); a tile whose nearest tree is past it is the far copy's alone (chunks.js `tileFar` with a far copy, v11.298: to v11.297 the
+(220 m; 90 on the low tier); **on the high tier, 220 → 450 m (`WOOD_MID.d`), the tree's middle copy** (v11.335; grow.js `JMID`, `midVariants`; chunks.js
+`poolMid`; scene.js `midMat`, `HIDE_MID`, `AFAR`): the form's builder run again on its own seeds with no limb under 0.2 m of radius, no node bands, each
+plate one triangle and every third leaf, at half the bark's sides — the same tree at a fifth to two fifths of the vertices, on the pool's buffers, its tiles past 450 m
+flagged `AFAR` (the far copy's alone), and the far copy past it; a tile whose nearest tree is past the tree's cut is the middle and far copies' (chunks.js `tileFar` with a far copy, v11.298: to v11.297 the
 tree was drawn to 450 m and cut in the shader). **Its far copy** (v11.290, GLOBE §11.3; far.js `farPlatewoodGeo` — since v11.298 `farWoodGeo`, a copy a form from its measured crown, `WOOD_FAR`, and scene.js `CAND_LOD`, `COL_LOD`, each variant's height and width apart, `hs`, `hw`; scene.js `WOOD_LOD`, `MATWDF`): past that, the same tree as a
 three-sided trunk and a flat heptagon a tier (21 triangles; since v11.300 each tier a lens, far.js `farLens`, `WOOD_LENS`: a cone 0.14 of the tier's
 radius up over it and 0.1 down under it, the underside in shade at 0.72 — a flat disc from a low eye is a line, and a far stand was its trunks with the sky
-between, LAND.md Open 9; the pagoda's copy 62 triangles, the candelabra's 48, the colonnade's 84, the regions' 23 each, from 26, 21, 57 and 13) on the pool's own instances (chunks.js `poolLod`, as the tidewood's) to the near cells' edge,
+between, LAND.md Open 9; the pagoda's copy 62 triangles, the candelabra's 48, the colonnade's 84, the regions' 23 each, from 26, 21, 57 and 13; **since v11.335** each copy its own tree's
+shape and every tier opened — far.js `farStar`, `farLimb`: a tier n lobes each `fill` of its share, the candelabra a bole and three leaders to three rosettes, the
+colonnade a ring of clumps, the pale emergent four leaders under a lobed dome; 44, 62, 144 and 76 triangles, the regions' 19, 21, 69 and 15; LAND.md "The far trees") on the pool's own instances (chunks.js `poolLod`, as the tidewood's) to the near cells' edge,
 and past a cell's `FLORA_FAR` edge the far regions' copies (13: the top two tiers on a three-faced spike, the lowest under the fill), scaled whole by the
 variant, their trunks drawn in to the axis over 300 → 450 m (under a pixel past it, drawn as a picket of pink pixels), shrunk into their roots over `WOOD_RISE` as the shell rises over them. The
 copies are the trees: a tree's size, turn, variant and tint are its try's hash (chunks.js `woodPick`), not the cell's stream, and far.js `woodImpGen` walks
