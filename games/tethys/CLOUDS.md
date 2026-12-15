@@ -166,6 +166,14 @@ event, thunder by the distance, a squall line; and a distant shower's hush.
   airglow, the twilight's far side, the lagoon glow); a moonless night "believably dark" ("we might add the readability back"); §8's three bands: "soften them a touch".
 - **15 Dec 2026, on v11.331 (stage 4's close detail):** "Looks great". Of the wisps offered — strands in the clouds themselves (wind-combed, along
   their edges, seen from anywhere near) or particles past the camera while flying through cloud — "yes do both. in that order."
+- **15 Dec 2026, on #325 (v11.333 as first written: motes, flecks of cloud streaming past the eye in cloud):** "it 100% looks like snow and I can't
+  really think of any effect like this that wouldn't look like snow … we might have to remove this effect for now"; and "I couldn't really notice any
+  movement when I passed through a cloud". #325 closed unmerged (the code is on the branch `claude/tethys-clouds-motes`). Offered instead: the in-cloud
+  fog varying along the line of sight (thicker and thinner sheets passing as you fly): "That sounds physical. How about after the far layer we do
+  that." So: the far layer, then the in-cloud fog's sheets.
+- **15 Dec 2026, on #326 (v11.333, the far layer), from 2.5 km up with the sun at 61°:** "looks beautiful, I just do see a horizon line. but it
+  looks amazing". The line is the cloud tops' own horizon (~50 km), and only more air softens it; offered the far layer as it was (2.5e-5 per metre)
+  or a hazier air (6e-5: the edge over ~10 rows, not 3; the far deck greyer from 6 km): "326 with hazier air please."
 
 ## 8. The volume (v11.89): one cloud system, marched
 
@@ -391,3 +399,11 @@ edge can move, two in the band where the two kinds mix. Tried first and dropped:
 the clouds). At the march's resolution its strands blurred, and along a ray they summed into a milky veil over the near view, and the tile's repeat up
 (every 160 m) stacked into stripes — the combed tile is read on a skew (`wsk`) for that. And the two reads as one, at the mix of the two places: they
 are hundreds of tiles apart, so the mix ran through the tile in metres of height (fine stripes).
+
+**Stage 4, the far layer** (v11.333, atmosphere.js `VOL_AIR`, `vFarE`). From over the deck the march has reached the deck's own horizon since v11.319;
+what hid it was the clouds' haze, 9 km of air at any height (99% at 40 km), where the world's own haze is the boundary layer and the cloud layer, clear
+above. From the deck or over it a cloud is now hazed by the air on its ray: the world's (`mistRay`) and a thin air thinning with height (6e-5 per
+metre at the sea, a scale height of 8 km; 2.5e-5 left a line where the deck met the sky, below). Unhazed, the far steps (1–2 km) showed streaks and speckles — a 1 km cloud hit or missed by the jitter —
+so a sample's edge is softened by its step and the far steps read the light once. The 2D far layer (a baked, mipmapped cover map past ~20 km) was
+the plan had that not been enough; it was. Under the deck nothing changes. Next (the person, 15 Dec 2026): the in-cloud fog varying along the line
+of sight — the stage 2 fog inside the deck is one density, the eye's, all the way to the world, so flying through a cloud nothing passes.

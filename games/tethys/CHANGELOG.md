@@ -16596,6 +16596,99 @@ both reads in the wider band, and the larger amplitude widening where the edge c
 3. Any shimmer or grain on near cloud tops while flying.
 4. F8 against v11.331 at the same spot: the clouds' pass.
 
+## v11.333 — the far layer: the deck to its horizon from over it: the clouds' rewrite, stage 4 (15 Dec 2026)
+
+The last of stage 4's plan (CLOUDS.md §11: "the far layer past the march"). The person (15 Dec 2026) dropped the motes (#325, closed: "it 100% looks
+like snow") and chose next the in-cloud fog varying along the line of sight, after this.
+
+- **What hid the far deck** (atmosphere.js `cloudVol`, `VOL_AIR`). From over the deck the march has run to the deck's own horizon since v11.319, but a
+  cloud's haze was 9 km of air at any height: `1 − exp(−distance/9000)`, 99% at 40 km. So from 3 or 6 km up the deck went to a flat band of haze
+  a third of the way to its horizon, while the sea between the clouds, hazed by the world's own model (the boundary layer under the deck, its cloud
+  layer, clear above), stayed sharp beyond it. From the deck or over it (`dk`) a cloud's haze is now the air's along its ray: the world's (`mistRay`
+  from the eye to the cloud's height) and a thin air that thins with height (`VOL_AIR`: 6e-5 per metre at the sea, a scale height of 8 km — the
+  free troposphere's aerosol and the air's own blue; at 3 km, 95 km of visibility by itself; 1.2e-5, the air's blue alone, left the deck's
+  far edge white against a dark night sky; 2.5e-5, as this was first pushed, left a line where the deck met the sky — the person (15 Dec 2026),
+  on the preview: "looks beautiful, I just do see a horizon line", and chose the hazier air). From 6 km a top 60 km off is 90% haze where it was 99.9%;
+  at the deck's horizon (~230 km) most of the way to the horizon's colour, so the deck meets the sky softly. Under the deck (`dk` 0) as it was, the
+  picture the same pixel for pixel.
+- **The far steps without grain** (`vFarE`; clouds.js `cldDensT`). Unhazed, the far march showed what the haze had hidden: its steps there are 1–2 km,
+  and a 1 km cloud was hit or missed by the step's jitter — vertical streaks and speckles over the far third. A sample's edge is now softened by its
+  step (the threshold's band widened by up to 0.12 from 300 m to 1500 m steps), so a coarse step sees a soft density where it saw a hit or a miss;
+  near, where the steps are short, nothing changes. On those far steps the light is read once, not twice (below). Tried first: the haze alone (the streaks); a separate 2D layer past 20 km from a baked, mipmapped
+  cover map was the plan if the softened edge was not enough — it was, at no cost.
+
+**Tests.** test/horizon.js: the haze's two terms in the march, from the deck or over it only; the softened edge (and v11.331's string, which the
+first placement broke). test/depth_page.js (Chromium, WebGL2): from 6 km toward the horizon at noon the deck's far rows are cloud — the light across the
+rows from 58% to 64% of the frame's height (a little under its horizon) spread 25.7 levels, at least 23 (v11.332 19.8: haze, fails; with 2.5e-5 the
+band was 50–53% and 12.9 against 6.1, but the hazier air leaves that band haze too). test/three187.js ok.
+
+**Seen** (1280×720, beside v11.332). From 6 km at noon: v11.332's clouds went to a flat haze band at about a third of the way, speckled; now the
+cumulus carpet to its horizon, paling into the sky. From 3 km the same. At night from 4 km: v11.332's deck faded into the dark at about 40 km; now
+the moonlit deck to its horizon, rising from the sky's own colour there (25, 29, 43) over about 30 rows: no line (v11.319's was two rows of another
+colour). From the deck's height (−41447, 1000, −21851): the mean change 0.4 levels in 255. Under the deck (450 m): the same pixel for pixel. Shimmer
+held still from 6 km: the far band 0.02 → 0.21 levels from frame to frame (p99 0.7 → 2.7) — where there was haze there is cloud, and its coarse
+steps move with the jitter; the whole frame 0.25 → 0.50 (measured with 2.5e-5; the hazier air hides more of the far band, so no more).
+The hazier air (6e-5), at the person's own place and hour (2.5 km up, the sun at 59°): where the deck's tops meet the sky the light rose 15 levels
+in 3 rows (of 720); now it rises over about 10. That edge is the real horizon of the cloud tops, ~50 km off; the rays just over it skim to tops far
+past it, which is why a line can be seen at all, and only more air on the way softens it — a graze band at the slab's tangent, a longer march and an
+8-sample haze along the curved ray were each tried and changed nothing. From 6 km the deck past ~40 km is greyer than with 2.5e-5, still cloud;
+near clouds unchanged. At night from 4 km the far deck dims into the dark sky rather than ending in a lit edge.
+
+**What it cost.** Wall time of a whole frame in headless Chromium (software WebGL, 1280×720, the high tier, the median of 40 frames, v11.332 and
+this alternated twice, at noon): from 6 km (−41447, 6000, −21851) 439.6 → 463.9 ms (+5.5%) as first written, then 459.4 → 469.9 (+2.3%) with one
+light read on the far steps (below), and with 2.5e-5 — 6e-5 is one constant in the shader, the same work; from 3 km 555.6 → 541.8; at the deck's height 899.5 → 873.4; the coast 1331.1 → 1330.9 (each within the runs'
+±3%). What 6 km paid for: with its edge softened a far step counts as cloud more often, and each such step reads the field twice more toward the
+light. A step whose edge is more than half softened (`vFarE` over 0.06, steps past ~900 m) now reads it once and takes the second as the first —
+the far band 1.5 levels different on average, the light there a step's guess anyway. The march's steps and their number are as they were: the far
+deck was always marched, only hidden.
+
+**Unseen, ask in this order.**
+1. Fly up to 3–6 km by day: does the deck run to the horizon like a cloud field from an airliner? Too clear, too hazy? Is the line where it meets
+   the sky soft enough now, at your spot (−39344, 2513, −14485)?
+2. The same at night and at dusk.
+3. The far deck while flying: any crawl or shimmer at its far edge?
+4. From the deck's height and under it: nothing should have changed.
+
+## v11.334 — the clouds on the world map: the deck's cover, live (15 Dec 2026)
+
+The person (15 Dec 2026): *"a world map that is a live version including clouds."* Asked where and how, they chose the in-game map (`n`) with
+a layer on a key, over a page of its own, and the clouds as cover (white, translucent), over a weather map's contours and radar.
+
+- **The layer** (worldmap.js `WMAP_CLD`, `wmapCloudRow`, `wmapCloudGen`, `wmapCloudWork`, `wmapCloudDraw`). Over the map's ground, white at 0.7 of
+  the deck's density where it is now: clouds.js `cldDensity`, the field's base slice, so the showers' bumps, the streets and the giant's cap are in
+  it, and it is what shades the ground and the sea in the game. A sample every 4 device pixels, at most 40,000 a picture, made under 2 ms a frame
+  after the tiles' 6 and swapped in whole; a new view's first picture 4× coarser, in a few frames. Between pictures the last is drawn moved by the
+  wind's drift since it was made, so the deck slides; the caps and the showers move a picture's few metres more. Past 250 m a sample the field
+  (clouds ~750 m, its finest octave ~90) aliases into static, so there a sample is the mean of 16 points over its cell: from the whole world the
+  deck is a mottled haze, the caps and the showers brighter in it. Clipped to the world's edge. `u` turns it off and on; the readout gives the
+  density under the cursor. Nothing while the map is shut.
+- **The ground under the deck** (worldmap.js `wmapCldAt`; the person on the first build: *"clouds show through elevation they are not at- clouds
+  don't exist above the cloud line yet, like on top of the big mountain. no clouds there but it renders in the map like they do exist there"*).
+  The layer read the base slice everywhere, so the giant's summit (2,700 m, the deck 650–1,550) wore its cap on the map. Now each point is read
+  over its own ground: under the base slice the base's density as before; ground inside the deck the field at the ground's height, its
+  threshold rising with height as the eye's cloud fog reads it (clouds.js updateCloudFog); ground over the deck's top (deeper under a shower)
+  no cloud. The ground is `sampleH` at every point (~3 µs), taken with a view's first picture and kept for the view (the deck drifts, the
+  ground does not), so later pictures cost what they did.
+- Tried: a sample at each cell's centre at every zoom (static at the widest view); one row a step (a row of 16-point samples was ~5 ms).
+
+**Tests.** test/sky.js, the map's clouds: the layer's alpha is the field's density at all 24,000 samples tried (exact), a far sample is the
+mean of its 16 points (exact), cover 0.45 clouds 0.43 of the world; over the highest summit no cloud at cover 0.9 with the cap on, on its flanks (213 samples with the ground in the deck) the map's samples are `wmapCldAt`'s at the ground's height, ground under the base the base's density; a picture slid by the drift equals the deck now (0/255). A sample costs ~6 µs
+in node, 4.4 in the page (two of the field's noises with the streets on).
+
+**Seen** (headless Chromium, 1280×720, cover 0.5, from the stage): at 15 m a pixel the clouds as white patches over the coast and the sea, the
+ground faint through them; at 60 a blurred mottle (the 16-point mean starts at 250 m a sample); the whole world a haze over the islands, nothing
+past the world's edge.
+
+**What it cost.** Nothing with the map shut (`updateWMap` returns first). Open, the layer's work 1.2 ms a frame on average, the worst frame
+2.5 ms at the widest view and 4.4 at 60 m a pixel (a first coarse picture's row); a picture every 0.18 s at 60 m a pixel, 1.2 s from the whole
+world; its draw 0.008 ms a frame more (0.016 against 0.008). The tiles keep their 6 ms. With the ground (over the giant, 40 m a pixel): a new view's first fine picture 0.76 s (its grounds sampled), the next 0.31 s; the worst frame 2.1 ms.
+
+**Unseen, ask in this order.**
+1. Open `n` in play and watch a minute: do the clouds drift, smoothly, the way the sky's do overhead? Do they match what is overhead in the game?
+2. Zoom from the whole world to close: is the haze far out useful, or should the layer turn off past some zoom?
+3. A shower (before dawn on a disturbed day): is it visible on the map as a thicker patch?
+4. The giant (`tp(-20477,-19879)`, then `n`): the summit clear, the cloud on its flanks where the game has it?
+
 ## v11.335 — the far trees: each copy its own tree, its tiers opened, and a middle copy between (15 Dec 2026)
 
 The person, 15 Dec 2026, of a look at the wood's far trees (LAND.md decided 16): *"1, 2 and 3 — perfect, great ideas. Go right ahead."* What the look
