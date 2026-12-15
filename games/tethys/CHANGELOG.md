@@ -16626,7 +16626,7 @@ wood the band past the swap was greener and bluer than the olive-and-rust candel
 **Seen** (scratchpad shots, headless, software WebGL; 11 h). From 80 m over the wet forest, west and north: to v11.334 a ring of solid stacked domes at
 220 m and a dark carpet past it; now the forest runs on as open crowns to the shell, the pale emergents showing out to it. From 25 m: the horizon band
 was dark saucers edge-on; now crowns on trunks. The dry wood from 60 m: the candelabras keep their rust trunks and olive crowns into the distance,
-the greener band gone. The same candelabra by telephoto: at 300 m to v11.334 a three-tiered hat; now the tree, limb for limb, fewer facets; at 600 m
+the greener band gone. The same candelabra by telephoto: at 300 m to v11.334 a three-tiered hat; now the tree, limb for limb, its plates single triangles; at 600 m
 three rosette lobes over the fill. Alone on a plain ground (each form's tree beside its two copies, side and top): every copy now its tree's
 silhouette.
 
@@ -16634,7 +16634,8 @@ silhouette.
 middle copies, which are what option 3 is: the 220–450 m ring has 3.2 times the 0–220 m disc's area, so even at a fifth to two fifths of the tree each,
 its trees outweigh the near ones. About a third of the added count is instances the middle copy's draw passes over and leaves at once (its pool's near
 trees and the 450 m tiles' far ones; a draw starts at the pool's first instance), counted by test/gpu.js though they draw nothing. The first cut of the
-middle copy (limbs to 0.12 m, plates two triangles, every other leaf) was ×1.46; the leaner one here ×1.30, with nothing more seen at 300 m. In the
+middle copy (limbs to 0.12 m, plates two triangles, every other leaf) was ×1.46; the leaner one here ×1.30. By telephoto at 300 m the leaner one's plates read as points where the first's were fans;
+at the game's own view that tree is ten pixels across, and from 80 m over the wood the two are the same picture. In the
 software proxy the wood's frame is ×0.98: the middle copies 180 ms, the far copies' fewer triangles and the pulled plants' early exit about as much back.
 
 | measure | before | after | ratio |
