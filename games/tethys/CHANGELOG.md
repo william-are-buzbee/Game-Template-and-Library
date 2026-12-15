@@ -16562,6 +16562,40 @@ At load: the tile takes about 20 ms to make (the first version took 60: the loop
 3. F8 against v11.330 at the same spot: the clouds' pass.
 4. On Windows, F9: the X3595 and X4000 warnings gone.
 
+## v11.332 — wisps: the clouds' tops combed out by the wind near the eye: the clouds' rewrite, stage 4 (15 Dec 2026)
+
+The person (15 Dec 2026), on v11.331: *"Looks great"*; of the wisps offered (strands in the clouds themselves, or particles past the camera while
+flying through), *"yes do both. in that order."* These are the first.
+
+- **Combed tops** (clouds.js `CLD_WISP`, `wsk`, `cldDensT`). Toward a cloud's top (`fz` 0.40 to 0.55 and above), where the wind shears it, the close
+  detail's tile is read stretched along the wind (1400 m a tile, against 260 across and 160 up), leaning 400 m downwind over the cloud's depth and
+  sliding along the wind 3 m/s faster than the field, at twice the detail's amplitude (0.50 against 0.25). The edges there comb out into streaks
+  trailing downwind, where v11.331 made lumps; the sides are as v11.331. Read on a skew (`wsk`, up and across turned by 37°) so the tile's repeat
+  up does not stack into stripes. Within the detail's 1200 m, WebGL2 only, read only where the edge can move, as v11.331.
+- **Tried and dropped.** (1) A separate faint density in a band just outside each cloud's edge, the strands round the clouds: at the march's
+  resolution the strands blurred, along a ray they summed into a milky veil over the near view, and the tile's repeat stacked them into stripes
+  across the clouds' shadowed faces. (2) The two reads (sides and tops) as one, at the mix of the two places: they are hundreds of tiles apart,
+  so the mix runs through the tile in metres of height — fine stripes.
+
+**Tests.** test/depth_page.js (Chromium, WebGL2): the combed read in the march; its deck check (one cloud over the ridge, inside the deck before the
+history settles): 1.9 levels between neighbours at most (main 1.8; limit 8). test/horizon.js: the march's string. test/three187.js ok.
+
+**Seen** (960×540, beside v11.331). From the deck's height looking up at a near cloud's top edge (−48000, 1000, −25800, facing 2.4 rad, pitched
+0.3): the edge that v11.331 left lumpy and soft is streaked along the wind into strands; facing the bank (3.14) the fragments over it are streaked
+too. Shimmer: the eye still, 0.07 → 0.08 levels from frame to frame (p99 0.7 → 1.0); moving 1 m a frame 0.14 → 0.16 (p99 1.3 both).
+
+**What it cost.** Wall time of a whole frame in headless Chromium (software WebGL, 1280×720, the high tier, the median of 40 frames, v11.331 and
+this alternated twice): the person's spot at the deck's height (−41447, 1000, −21851) 898.3 → 920.1 ms (+2.4%); the near cloud's top
+(−48000, 1000, −25800, 2.4) 776.8 → 827.0 (+6.5%); facing the bank (3.14) 830.5 → 866.6 (+4.3%). Under the base and at the coast nothing (764.0 →
+747.9, 1375.0 → 1333.5, in a first run). The first version (the combed band from `fz` 0.30 to 0.70 and amplitude 0.60) cost +7.2%, +10.5%, +10.5%:
+both reads in the wider band, and the larger amplitude widening where the edge can move.
+
+**Unseen, ask in this order.**
+1. Fly at the deck's height round a cloud's top: do the tops trail strands downwind, and do they read as wind or as noise? Too much, too little?
+2. Any line where the tops' streaks meet the sides' lumps, as the eye rises past a cloud.
+3. Any shimmer or grain on near cloud tops while flying.
+4. F8 against v11.331 at the same spot: the clouds' pass.
+
 ## v11.333 — motes: cloud streaming past the eye in flight: the clouds' rewrite, stage 4 (15 Dec 2026)
 
 The second kind of wisps the person chose (15 Dec 2026, v11.332's entry): particles past the camera while flying through cloud.
