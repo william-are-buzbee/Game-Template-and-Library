@@ -468,7 +468,7 @@ diversity, believability, review) · `CHANGELOG.md` history · `HANDOFF.md` now 
 
 ## Dev tools in the game
 
-- **Keys.** `n` the world map (wheel zooms, drag pans, a click teleports, `o` the marks); `z` the bestiary (←→ step, space strike, s cruise);
+- **Keys.** `n` the world map (wheel zooms, drag pans, a click teleports, `o` the marks, `u` the clouds — the deck's cover live, on by default; the person, 15 Dec 2026: on this map, as white translucent cover, not a weather map nor a page of its own); `z` the bestiary (←→ step, space strike, s cruise);
   `l` the lab, `p` place its spec; `e` the effects list; `b` the sound bench (1 one-shots, 2 noise and irs, 3 the beds, 4 a live capture, 5 the mix here offline; needs
   `node serve.js`; `node test/sound.js` runs 1–3 and the mixes headless, v11.249); `f` first person; `H` a 1.75 m person beside you for scale (in play, the lab and the creator; again takes it away; v11.297); `x` lay a clutch (any body but a drifter's, grown, on the floor; a soft ringmouth once, then it broods; a
   hingeshell at a den; it opens the editor at conception, where `l` lays); `r` or right mouse grab, click bite; `Q` the body's ability; `M` mute; **F9** send a report; **F8** the probe: what each part of the frame costs this GPU here (~15–30 s, hold still, leave the window be; kept for the next report).

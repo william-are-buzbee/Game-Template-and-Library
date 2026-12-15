@@ -16649,10 +16649,50 @@ deck was always marched, only hidden.
 3. The far deck while flying: any crawl or shimmer at its far edge?
 4. From the deck's height and under it: nothing should have changed.
 
+## v11.334 — the clouds on the world map: the deck's cover, live (15 Dec 2026)
+
+The person (15 Dec 2026): *"a world map that is a live version including clouds."* Asked where and how, they chose the in-game map (`n`) with
+a layer on a key, over a page of its own, and the clouds as cover (white, translucent), over a weather map's contours and radar.
+
+- **The layer** (worldmap.js `WMAP_CLD`, `wmapCloudRow`, `wmapCloudGen`, `wmapCloudWork`, `wmapCloudDraw`). Over the map's ground, white at 0.7 of
+  the deck's density where it is now: clouds.js `cldDensity`, the field's base slice, so the showers' bumps, the streets and the giant's cap are in
+  it, and it is what shades the ground and the sea in the game. A sample every 4 device pixels, at most 40,000 a picture, made under 2 ms a frame
+  after the tiles' 6 and swapped in whole; a new view's first picture 4× coarser, in a few frames. Between pictures the last is drawn moved by the
+  wind's drift since it was made, so the deck slides; the caps and the showers move a picture's few metres more. Past 250 m a sample the field
+  (clouds ~750 m, its finest octave ~90) aliases into static, so there a sample is the mean of 16 points over its cell: from the whole world the
+  deck is a mottled haze, the caps and the showers brighter in it. Clipped to the world's edge. `u` turns it off and on; the readout gives the
+  density under the cursor. Nothing while the map is shut.
+- **The ground under the deck** (worldmap.js `wmapCldAt`; the person on the first build: *"clouds show through elevation they are not at- clouds
+  don't exist above the cloud line yet, like on top of the big mountain. no clouds there but it renders in the map like they do exist there"*).
+  The layer read the base slice everywhere, so the giant's summit (2,700 m, the deck 650–1,550) wore its cap on the map. Now each point is read
+  over its own ground: under the base slice the base's density as before; ground inside the deck the field at the ground's height, its
+  threshold rising with height as the eye's cloud fog reads it (clouds.js updateCloudFog); ground over the deck's top (deeper under a shower)
+  no cloud. The ground is `sampleH` at every point (~3 µs), taken with a view's first picture and kept for the view (the deck drifts, the
+  ground does not), so later pictures cost what they did.
+- Tried: a sample at each cell's centre at every zoom (static at the widest view); one row a step (a row of 16-point samples was ~5 ms).
+
+**Tests.** test/sky.js, the map's clouds: the layer's alpha is the field's density at all 24,000 samples tried (exact), a far sample is the
+mean of its 16 points (exact), cover 0.45 clouds 0.43 of the world; over the highest summit no cloud at cover 0.9 with the cap on, on its flanks (213 samples with the ground in the deck) the map's samples are `wmapCldAt`'s at the ground's height, ground under the base the base's density; a picture slid by the drift equals the deck now (0/255). A sample costs ~6 µs
+in node, 4.4 in the page (two of the field's noises with the streets on).
+
+**Seen** (headless Chromium, 1280×720, cover 0.5, from the stage): at 15 m a pixel the clouds as white patches over the coast and the sea, the
+ground faint through them; at 60 a blurred mottle (the 16-point mean starts at 250 m a sample); the whole world a haze over the islands, nothing
+past the world's edge.
+
+**What it cost.** Nothing with the map shut (`updateWMap` returns first). Open, the layer's work 1.2 ms a frame on average, the worst frame
+2.5 ms at the widest view and 4.4 at 60 m a pixel (a first coarse picture's row); a picture every 0.18 s at 60 m a pixel, 1.2 s from the whole
+world; its draw 0.008 ms a frame more (0.016 against 0.008). The tiles keep their 6 ms. With the ground (over the giant, 40 m a pixel): a new view's first fine picture 0.76 s (its grounds sampled), the next 0.31 s; the worst frame 2.1 ms.
+
+**Unseen, ask in this order.**
+1. Open `n` in play and watch a minute: do the clouds drift, smoothly, the way the sky's do overhead? Do they match what is overhead in the game?
+2. Zoom from the whole world to close: is the haze far out useful, or should the layer turn off past some zoom?
+3. A shower (before dawn on a disturbed day): is it visible on the map as a thicker patch?
+4. The giant (`tp(-20477,-19879)`, then `n`): the summit clear, the cloud on its flanks where the game has it?
+
 ## v11.336 — sheets in the fog inside a cloud: the clouds' rewrite, stage 4 (15 Dec 2026)
 
 The person (15 Dec 2026), offered it in place of the motes: the in-cloud fog varying along the line of sight — "That sounds physical. How about
-after the far layer we do that." (v11.334 and v11.335 are the live map's clouds, #327, and the far trees, in their own sessions.)
+after the far layer we do that." (v11.334 is the live map's clouds, #327; v11.335 the far trees, #328 — each its own session.)
 
 - **What was there** (atmosphere.js `cloudVol`). Inside the deck the march added the cloud's density *at the eye* (CPU, `FOG_CAP[3]` → `uNearK`,
   ×`CFOG.deck` 0.03/m) to every sample within 500 m, wherever that sample was: one fog to 500 m, as thick looking out of a cloud's edge as into its
