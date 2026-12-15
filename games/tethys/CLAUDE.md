@@ -455,6 +455,9 @@ diversity, believability, review) · `CHANGELOG.md` history · `HANDOFF.md` now 
   buffers set once (r128 has no multiple render targets and never touches the draw buffers). A three that does (r150 and on) would undo it, so a
   three.js upgrade moves this to its own multiple targets. Under the cloud base the haze over the cloud comes in by `uLid.z` (0 at the base, 1 at
   `VOL_DECK.blend` under it) as the march's own haze (`dk`) goes out; the eye's fog fades over `VOL_DECK.soft` above the base.
+- **Test sandboxes are WebGL1** (`GL2` false in test/horizon.js's page stub): code only WebGL2 runs — the clouds' close detail (v11.331,
+  `CLD_DET`'s 3D texture), `cldUp`'s level-0 reads — is checked in test/depth_page.js's `UNIT`, in Chromium. A check in horizon.js guarded by `GL2`
+  never runs.
 - **Three clears to `scene.background`** whatever `renderer.autoClear` says (r128's WebGLBackground): a pass drawn before the main one is wiped
   unless the main scene's background is nulled for that frame (horizon.js `renderFrame`). Near-plane clipping is by view depth, not distance:
   a near plane at the far plane cuts a dome and anything off-axis to a 32° cone.

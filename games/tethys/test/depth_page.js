@@ -13,6 +13,8 @@
 //  - the march laid at full size by depth (v11.328, atmosphere.js cldUp), on made-up 2×2 textures (one march pixel ran to a leaf 10 m off, three to
 //    the sky): a sky pixel among them takes the three's cloud only, not a quarter of the leaf's (the rim of clear sky round leaves), and a leaf pixel
 //    the leaf's; and the world's far plane, stored a step past WD.split by a 24-bit depth, is read as 1600 m, not the horizon pass's 20 m (wdZ);
+//  - the close detail there (v11.331, clouds.js CLD_DET): its 3D tile made, centred and mipmapped, read in the march at its step's level, given to
+//    the dome; cldUp read at level 0 (and the deck's check above: the tile's finest octave read at the near steps showed the jitter's grid);
 //  - and on any page error. Needs Playwright and cdnjs; `npm run smoke` (CI), not --test. ~3 min.
 //   node test/depth_page.js            BASE=<dir> the same against another tree's sources
 'use strict';
@@ -55,7 +57,9 @@ const UNIT=()=>{const n=0.2,f=1600,dLeaf=0.5*f*(1-n/10)/(f-n),tex=(a)=>{const t=
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3));const ms=new THREE.Mesh(g,m);ms.frustumCulled=false;const sc=new THREE.Scene();sc.add(ms);
   const rt=new THREE.WebGLRenderTarget(4,1,{depthBuffer:false,stencilBuffer:false}),prev=renderer.getRenderTarget();renderer.setRenderTarget(rt);renderer.render(sc,new THREE.OrthographicCamera(-1,1,1,-1,0,1));renderer.setRenderTarget(prev);
   const b=new Uint8Array(16);renderer.readRenderTargetPixels(rt,0,0,4,1,b);rt.dispose();m.dispose();g.dispose();cld.dispose();dep.dispose();
-  return {sky:b[0]/255,leaf:b[4]/255,far:b[8]/255*2000,near:b[12]/255*20,S,L};};
+  const dt=cldDetU.value,dd=dt&&dt.image&&dt.image.data;let mu=0;if(dd){for(const v of dd)mu+=v;mu/=dd.length;}
+  const det={gl2:GL2,tex:!!(dt&&dt.isDataTexture3D),n:dd?dd.length:0,mu,dev:CLD_DET.dev,march:CLD_VOL_GLSL.includes('float dw=vDetW*'+(CLD_DET.amp*CLD_DET.dev).toFixed(4)+';')&&CLD_VOL_GLSL.includes('+dw)n+=vDetW*'+CLD_DET.amp.toFixed(3)+'*(textureLod(uCldDet,')&&VOL_GLSL.includes('vDetL=min(log2(dt*'),mip:!!(dt&&dt.generateMipmaps&&dt.minFilter===THREE.LinearMipmapLinearFilter)&&VOL_GLSL.includes('vDetW=1.0-smoothstep('),sky:skyU.uCldDet===cldDetU,lod:CLDUP_GLSL.includes('textureLod(uWD,')&&CLDUP_GLSL.includes('textureLod(uCldRT,')};
+  return {sky:b[0]/255,leaf:b[4]/255,far:b[8]/255*2000,near:b[12]/255*20,S,L,det};};
 (async()=>{const pw=playwright();let fails=0;const ok=(c,m)=>{console.log((c?'  ok   ':'  FAIL ')+m);if(!c)fails++;};
   for(const name of ['wood','canopy']){const above=PLACES[name].above;console.log(name+' ('+(above?'above':'under')+' the water):');
     const a=await shoot(pw,name,false,true),s=above?await shoot(pw,name,false,false):a,b=await shoot(pw,name,true,!above);
@@ -73,6 +77,7 @@ const UNIT=()=>{const n=0.2,f=1600,dLeaf=0.5*f*(1-n/10)/(f-n),tex=(a)=>{const t=
       const U=a.unit;ok(U&&Math.abs(U.sky-U.S)<0.02,'a sky pixel beside a leaf takes the sky\'s cloud ('+(U&&U.sky.toFixed(3))+' of '+(U&&U.S)+'; read bilinearly '+(U&&(0.25*U.L+0.75*U.S).toFixed(3))+')');
       ok(U&&Math.abs(U.leaf-U.L)<0.01,'a leaf pixel takes the leaf\'s ('+(U&&U.leaf.toFixed(3))+' of '+(U&&U.L)+')');
       ok(U&&Math.abs(U.far-1600)<20&&Math.abs(U.near-10)<0.2,'the world\'s far plane read as 1600 m a step past WD.split ('+(U&&U.far.toFixed(0))+'), a leaf\'s depth as 10 m ('+(U&&U.near.toFixed(2))+')');
+      const D=U&&U.det;ok(D&&D.gl2&&D.tex&&D.n===32768&&Math.abs(D.mu-127.5)<1&&D.dev>0.2&&D.dev<0.5&&D.march&&D.mip&&D.sky&&D.lod,'v11.331: the close detail on WebGL2: a 3D tile, mipmapped ('+(D&&D.n)+' texels, mean '+(D&&D.mu.toFixed(1))+'), in the march, given to the dome; cldUp read at level 0 ('+JSON.stringify(D)+')');
       ok(far.every(p=>p.t>0.3),'the sky and the horizon pass past the world\'s, and only above the lower third ('+far.length+' points)');}
     else ok(a.under>0.5&&a.refr===1&&b.refr===1,'under the water the surface had its copy of the frame ('+a.refr+', '+b.refr+')');}
   {console.log('deck (in the cloud over the forest):');const a=await shoot(pw,'deck',false,true);ok(!a.errs.length,'no page errors'+(a.errs.length?': '+a.errs.slice(0,3).join(' | '):''));

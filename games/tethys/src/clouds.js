@@ -156,10 +156,33 @@ function updateClouds(dt){if(!cldBaked)cldBake();} // the atlas once, when the r
 // the caps as in cldN; the rows' wander is taken once a ray (rowW) since it changes over kilometres. The procedural cldN stays for the shadows and the beam (their materials have
 // no texture unit to spare; the two agree to the atlas's interpolation).
 const cldTexU={value:null};let cldBaked=false,cldRT=null; // cldRT: the atlas's render target, kept for a read-back
-const CLD_VOL_GLSL=CLD_ATLAS_GLSL+['float cldDensT(vec3 wp,float rowW,out float fz){vec2 f=wp.xz+uCld.xy;float al=dot(f,vec2('+WA0.toFixed(5)+','+WA1.toFixed(5)+')),cr=dot(f,vec2('+WP0.toFixed(5)+','+WP1.toFixed(5)+'));float ck=cellK(f);float Tl=uVolT.x*(1.0+2.0*ck);fz=(wp.y-uCldB.w-'+(SHWR.drop*CLOUD_H).toFixed(1)+'*max((uVolT.y/uVolT.x-1.0)*0.5-ck,0.0))/Tl;if(fz<0.0||fz>1.0)return 0.0;',
+// Close detail (v11.331, CLOUDS.md stage 4): the field above is km across (CLD.sc), so a cloud met close was smooth fog with a smooth edge. Near the
+// eye the march adds a small billowed noise to the field's value before the edge (cldDensT, vDetW: 1 to CLD_DET.near, 0 from CLD_DET.far), so
+// the edge breaks into lumps and the inside thins and thickens; past CLD_DET.far nothing changes. The noise is a recipe: a 32³ tile of inverted
+// cell noise, three octaves (4, 8, 16 cells a side), made at load, CLD_DET.span metres a side, carried by the wind with the field and rising
+// through it at CLD_DET.boil m/s. It is mipmapped and read at the level of the march's step (vDetL: a texel half a step), so an octave finer
+// than the steps is not sampled — sampled, it showed the jitter's 4×4 grid inside the deck. WebGL2 only (a 3D texture); WebGL1's as before.
+const CLD_DET={n:32,span:240,amp:0.25,near:300,far:1200,boil:0.6,lodS:15,lodMax:1,dev:0.5}; // lodS: the step (m) the tile's full level is read to, a level coarser for each doubling, to lodMax; dev: the tile's reach either side of 0.5, set as it is made
+function cldDetData(){const N=CLD_DET.n,d=new Uint8Array(N*N*N),fv=new Float32Array(N*N*N),oct=[[4,0.625],[8,0.25],[16,0.125]];
+  const h=(i,j,k,o,c)=>{let x=(i*73856093^j*19349663^k*83492791^o*2654435761^c*40503)>>>0;x=Math.imul(x^(x>>>15),0x2c1b3c6d)>>>0;x=Math.imul(x^(x>>>12),0x297a2d39)>>>0;return ((x^(x>>>15))>>>0)/4294967296;};
+  const pts=oct.map(([G],o)=>{const a=new Float32Array(G*G*G*3);for(let k=0;k<G;k++)for(let j=0;j<G;j++)for(let i=0;i<G;i++){const q=3*(i+G*(j+G*k));a[q]=i+h(i,j,k,o,1);a[q+1]=j+h(i,j,k,o,2);a[q+2]=k+h(i,j,k,o,3);}return a;});
+  const AI=new Int32Array(N*3),AO=new Float32Array(N*3); // per axis, a texel's three cells round it: the wrapped index and the offset to its point
+  for(let o=0;o<oct.length;o++){const G=oct[o][0],w=oct[o][1],P=pts[o];
+    for(let x=0;x<N;x++){const p=(x+0.5)*G/N,c=Math.floor(p);for(let a=0;a<3;a++){const i=c+a-1,ii=(i+G)%G;AI[x*3+a]=ii;AO[x*3+a]=i-ii-p;}}
+    for(let z=0;z<N;z++)for(let y=0;y<N;y++)for(let x=0;x<N;x++){let m=9; // octave by octave, each texel's nearest point among the 27 cells round it
+      for(let c=0;c<3;c++){const kz=G*G*AI[z*3+c],oz=AO[z*3+c];for(let b=0;b<3;b++){const ky=kz+G*AI[y*3+b],oy=AO[y*3+b];for(let a=0;a<3;a++){const q=3*(ky+AI[x*3+a]),dx=P[q]+AO[x*3+a],dy=P[q+1]+oy,dz=P[q+2]+oz,e=dx*dx+dy*dy+dz*dz;if(e<m)m=e;}}}
+      fv[x+N*(y+N*z)]+=w*(1-Math.min(Math.sqrt(m),1));}}
+  let mu=0;for(let i=0;i<fv.length;i++)mu+=fv[i];mu/=fv.length;let dv=0;for(let i=0;i<fv.length;i++){d[i]=Math.round(clamp(fv[i]-mu+0.5,0,1)*255);dv=Math.max(dv,Math.abs(d[i]/255-0.5));}CLD_DET.dev=dv+1/255; // centred: the detail moves the edge both ways, the cloud's size stays
+  return d;}
+function cldDetTex(){const N=CLD_DET.n,t=new (/** @type {any} */(THREE).Data3DTexture||THREE.DataTexture3D)(cldDetData(),N,N,N); // r138 renamed it Data3DTexture (test/three187.js)
+  t.format=THREE.RedFormat;t.type=THREE.UnsignedByteType;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.wrapS=t.wrapT=THREE.RepeatWrapping;/** @type {any} */(t).wrapR=THREE.RepeatWrapping;t.unpackAlignment=1;t.needsUpdate=true;return t;} // any: r128's types call wrapR a boolean
+const cldDetU={value:GL2?cldDetTex():null};
+const CLD_VOL_GLSL=CLD_ATLAS_GLSL+(GL2?'uniform highp sampler3D uCldDet;':'')+'float vDetW=0.0,vDetL=0.0;\n'+['float cldDensT(vec3 wp,float rowW,out float fz){vec2 f=wp.xz+uCld.xy;float al=dot(f,vec2('+WA0.toFixed(5)+','+WA1.toFixed(5)+')),cr=dot(f,vec2('+WP0.toFixed(5)+','+WP1.toFixed(5)+'));float ck=cellK(f);float Tl=uVolT.x*(1.0+2.0*ck);fz=(wp.y-uCldB.w-'+(SHWR.drop*CLOUD_H).toFixed(1)+'*max((uVolT.y/uVolT.x-1.0)*0.5-ck,0.0))/Tl;if(fz<0.0||fz>1.0)return 0.0;',
   '  vec3 p=vec3(al*'+(CLD.sc/CLD.stretch).toFixed(8)+'-fz*'+CLD.lean.toFixed(3)+',cr*'+CLD.sc.toFixed(7)+',fz*'+CLD.zk.toFixed(3)+');float n=cldFT(p)+'+CLD.rowA.toFixed(3)+'*uCldB.x*cos(cr*'+(TAU/CLD.rowL).toFixed(7)+'+4.0*rowW);',
   CLD_CAPS.map(C=>'  {vec2 dd=wp.xz-vec2('+C.x.toFixed(1)+','+C.z.toFixed(1)+');float a=dot(dd,vec2('+WA0.toFixed(5)+','+WA1.toFixed(5)+')),c=dot(dd,vec2('+WP0.toFixed(5)+','+WP1.toFixed(5)+'));n+=uCldB.y*exp(-(a*a*'+C.ia.toExponential(4)+'+c*c*'+C.ic.toExponential(4)+'));}').join('\n'),
-  '  n+='+CLD.bump.toFixed(2)+'*ck;float th=uCld.z+uCldB.z*fz*fz+'+(0.8*CLD.rise).toFixed(3)+'*pow(max('+CLD.base.toFixed(3)+'-fz,0.0)*'+(1/CLD.base).toFixed(4)+',2.0);return smoothstep(th,th+'+CLD.edge.toFixed(3)+',n);}', // the threshold rises with the height (the tops narrower) and again under CLD.base (the bottom rounded)
+  '  n+='+CLD.bump.toFixed(2)+'*ck;float th=uCld.z+uCldB.z*fz*fz+'+(0.8*CLD.rise).toFixed(3)+'*pow(max('+CLD.base.toFixed(3)+'-fz,0.0)*'+(1/CLD.base).toFixed(4)+',2.0);'+
+  (GL2?'float dw=vDetW*'+(CLD_DET.amp*CLD_DET.dev).toFixed(4)+';if(dw>0.0&&n>th-dw&&n<th+'+CLD.edge.toFixed(3)+'+dw)n+=vDetW*'+CLD_DET.amp.toFixed(3)+'*(textureLod(uCldDet,vec3(f.x,wp.y-uTime*'+CLD_DET.boil.toFixed(2)+',f.y)*'+(1/CLD_DET.span).toExponential(6)+',vDetL).r-0.5);':'')+ // v11.331: read only where it can move the edge: the tile's reach is ±dev, so a sample further than amp·dev inside the cloud or out of it stays as it was
+  'return smoothstep(th,th+'+CLD.edge.toFixed(3)+',n);}', // the threshold rises with the height (the tops narrower) and again under CLD.base (the bottom rounded)
   'float cldRowW(vec2 wxz){vec2 f=wxz+uCld.xy;float al=dot(f,vec2('+WA0.toFixed(5)+','+WA1.toFixed(5)+')),cr=dot(f,vec2('+WP0.toFixed(5)+','+WP1.toFixed(5)+'));return cldFT(vec3(al*'+(CLD.sc*0.18).toFixed(8)+',cr*'+(CLD.sc*0.3).toFixed(8)+',0.3));}'].join('\n')+'\n';
 function cldBake(){if(cldBaked)return;cldBaked=true;
   try{const A=CLD_ATLAS,mk=type=>new THREE.WebGLRenderTarget(A.w,A.h,{type:type,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,depthBuffer:false,stencilBuffer:false,generateMipmaps:false});
