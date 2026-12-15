@@ -113,7 +113,12 @@ function wdRefr(){ // atmosphere.js refrMark, under the water, in the world's pa
 // browser stretches the smaller buffer to the window (the text is the page's, sharp); each step reallocates the buffer once. `hold the frame` on the
 // effects list (FX.autoRes); the readout's `res`. resStep is pure on its state (test/res.js drives it with simulated machines).
 const RES={target:16.7,slow:1.2,cpu:0.6,min:0.5,step:0.1,down:1.0,check:1.5,gain:0.93,hold:60,holdMax:600,up:4,maxUp:64}; // target ms (60 fps); slow: a frame this many targets is a dropped one; cpu: the CPU's share under which the wait is the GPU's; min, step: the scale; down: seconds of drops before a step; check: seconds a step has to show; gain: the frame's ratio after it that counts as helped; hold, holdMax: seconds before trying again after one that did not; up: seconds clean before a step up; maxUp: the longest wait for one
-const RES_PR=Math.min(window.devicePixelRatio||1,Q.pr),RES_S={k:1,ema:RES.target,cpu:0,bad:0,good:0,upW:RES.up,lastUp:-1e9,t:0,holdT:0,holdW:RES.hold,probe:null,moves:0};
+let RES_PR=Math.min(window.devicePixelRatio||1,Q.pr);const RES_S={k:1,ema:RES.target,cpu:0,bad:0,good:0,upW:RES.up,lastUp:-1e9,t:0,holdT:0,holdW:RES.hold,probe:null,moves:0};
+// The device's pixel ratio read again when it changes (v11.338). It was read once, at boot: a browser zoomed out after it (the page's CSS pixels
+// grow, the device's ratio falls with them) kept the boot's ratio, and the buffer outgrew the screen — the person's F9 reports, at 60% zoom: drawn
+// 3600×2025 on a panel of 2304×1440, 2.4 times its pixels, every full-screen pass (the clouds, the sky) paying for them. Called on a resize (a zoom
+// is one) and when the ratio's media query stops matching (a window moved to another screen); keeps autoRes's scale (resK).
+function resPrSync(){const pr=Math.min(window.devicePixelRatio||1,Q.pr);if(pr===RES_PR)return false;const k=renderer.getPixelRatio()/RES_PR;RES_PR=pr;renderer.setPixelRatio(pr*k);return true;}
 function resStep(S,ivMs,cpuMs){ // a frame's interval and the CPU's work in it (ms) → the scale
   if(!(ivMs>0)||ivMs>250)return S.k; // a stall or a hidden tab is not a frame
   const dt=ivMs/1000;S.t+=dt;S.ema+=(ivMs-S.ema)*0.1;S.cpu+=(cpuMs-S.cpu)*0.1;

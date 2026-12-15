@@ -9,7 +9,7 @@
 //   node test/gpu.js --check         against test/gpu.json: fails if any count moved more than 10% either way (CI: `npm run smoke`)
 //   node test/gpu.js --update        writes test/gpu.json — a change that moves a count updates it in the same pull request, which says why
 // The page is test/benchpage.js's (the bench's clock, Math.random seeded): each place in a browser of its own, so a place's counts depend on no
-// other. At each (five since v11.180, the wood: inside the forest on the giant; seven since v11.187, the shore and the canopy: test/benchpage.js PLACES): the boot and three menu frames drawn (`boot`: warmShaders' compiles and the first uploads), the player put there as the finback
+// other. At each (five since v11.180, the wood: inside the forest on the giant; seven since v11.187, the shore and the canopy; ten since v11.338, the person's flight — high, glide, peak: test/benchpage.js PLACES): the boot and three menu frames drawn (`boot`: warmShaders' compiles and the first uploads), the player put there as the finback
 // (menu.js `choose`), the cells and the far regions round it streamed in with the render left out until 20 frames pass with none started, 150
 // more (the pools packed, the fades done), 8 frames drawn (`sight`: what compiles at the place's first sight, which warmShaders should have done
 // behind the fade), then FRAMES frames drawn and counted: the mean a frame. At the person's 1600×900, so the bytes are theirs.

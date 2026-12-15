@@ -121,6 +121,51 @@
    "readbacks": 0,
    "compiles": 0,
    "sight": 0
+  },
+  "high": {
+   "draws": 27,
+   "instances": 2751,
+   "triangles": 497042,
+   "vertices": 1492926,
+   "programs": 30,
+   "uniforms": 1136,
+   "passes": 11,
+   "bufferBytes": 56736,
+   "textureBytes": 0,
+   "copyBytes": 17280000,
+   "readbacks": 0,
+   "compiles": 0,
+   "sight": 0
+  },
+  "glide": {
+   "draws": 91,
+   "instances": 26528,
+   "triangles": 2389275,
+   "vertices": 7169625,
+   "programs": 34,
+   "uniforms": 1388.1,
+   "passes": 11,
+   "bufferBytes": 56736,
+   "textureBytes": 0,
+   "copyBytes": 17280000,
+   "readbacks": 0,
+   "compiles": 0,
+   "sight": 0
+  },
+  "peak": {
+   "draws": 79,
+   "instances": 55098,
+   "triangles": 9186140,
+   "vertices": 27560220,
+   "programs": 30,
+   "uniforms": 1065,
+   "passes": 11,
+   "bufferBytes": 56736,
+   "textureBytes": 0,
+   "copyBytes": 17280000,
+   "readbacks": 0,
+   "compiles": 0,
+   "sight": 0
   }
  }
 }

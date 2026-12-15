@@ -16806,3 +16806,45 @@ measurable here. Out of cloud nothing is added but the loop's 8 spare iterations
 2. The same at night and at dusk.
 3. Coming out of a cloud: the world should show through where the cloud thins, before you leave it. Does it, without a jump?
 4. Does it feel slower in cloud on your machine?
+
+## v11.338 — the buffer follows a browser zoom; the person's flight in the benches (15 Dec 2026)
+
+**What was wrong.** The person's F9 reports (#330–332) read like a slow GPU at their heaviest place, tp(-33003,-21003): 24.4 ms, the clouds 8.7,
+the sky 7.7, the flora 5.7 — drawn at 3600×2025, on a screen of 1440×900 CSS pixels at a ratio of 1.6 (a panel of 2304×1440). The window at
+boot was 1252×882. Emulated in headless Chromium: booted at that window and ratio, then a page zoom of 60% (the CSS viewport 2400×1350, the ratio
+0.96), the canvas went to exactly 3600×2025. The ratio was read once, at boot (`RES_PR`, capped at the high tier's 1.5), and a zoom after it
+was never seen: the buffer was the CSS size × 1.5 while the screen showed the CSS size × 0.96. 2.4 times the panel's pixels, and every
+full-screen pass (the march, the dome, the composite) paid for them. The other two reports: 3129×2025 (60%, a narrower window) and 2880×1620 (75%).
+
+**What changed.**
+- scene.js `resPrSync`: the ratio read again on a resize (a zoom is one) and when its media query stops matching (a window moved to another
+  screen; input.js `dprWatch`), autoRes's scale kept. `RES_PR` is a `let`.
+- rec.js: a report keeps the window and ratio at its end (`winNow`, `dprNow`) beside the boot's, and says so when they differ; test/report.js
+  the same.
+- atmosphere.js `cldUp` returns once (Direct3D's compiler on Windows warned X4000, "potentially uninitialized variable (f_cldUp)", at its early
+  returns; the same arithmetic).
+- test/benchpage.js: the person's flight (15 Dec: "from high up in the clouds to flying down to the forest-dense area (but 30-40 m above it)
+  before gliding down to coastline level before plummeting into the ocean") — `high` (2.2 km over m168's coast wood, over the deck), `glide`
+  (35 m over the wood) and `peak` (the reports' heaviest place, in the cloud's base on a forested highland); the coast and the canopy are its
+  last legs. test/gpu.js counts them, CI holds them (test/gpu.json), test/fill.js times them.
+
+**Checked.** test/boot.js, new: zoomed to 50% the buffer is 800×450, the screen's (v11.337: 1600×900), to 200% 600×337 (the cap of 1.5), back
+to 100% 800×450; the same test on the sources without the fix fails both. `npm run check`, `npm run build`.
+
+**What it cost, and saved.** The fix costs nothing a frame (it runs on a resize). At the person's place zoomed to 60%, test/fill.js (SwiftShader,
+each draw alone, a proxy — not the person's GPU):
+
+| at tp(-33005,-21006), 60% zoom | 3600×2025 (v11.337) | 2304×1296 (now) | |
+|---|---|---|---|
+| the frame | 8782 ms | 4656 | −47% |
+| its pixels' share | 7502 | 3450 | −54% |
+| the cloud march (ShaderMaterial ×3) | 2100 | 880 | −58% |
+| the dome | 199 | 83 | −58% |
+| flora candelabra | 1654 | 1021 | −38% (410 of it vertices, the same) |
+
+On the person's GPU the clouds' and the sky's 16.4 ms are per pixel and should fall to about 7, the frame from 24 to about 14 ms there: an
+estimate, for their next F9 to say. test/gpu.js's counts at the new places (1600×900): high 27 draws, 0.50M triangles; glide 91, 2.39M; peak 79,
+**9.19M** — the reports' own maximum, 9,308k: the trees, the next pass's subject.
+
+**Unseen.** The person's GPU. Their next F9 at the same place, at whatever zoom they play.
+
