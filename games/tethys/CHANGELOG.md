@@ -16630,11 +16630,37 @@ the greener band gone. The same candelabra by telephoto: at 300 m to v11.334 a t
 three rosette lobes over the fill. Alone on a plain ground (each form's tree beside its two copies, side and top): every copy now its tree's
 silhouette.
 
-COST_PLACEHOLDER
+**Cost** (test/perf.js against main, 8037ce6 (v11.332); FILL_PLACES=wood,coast; test/gpu.json updated). **Inside the wood the triangles ×1.30** — the
+middle copies, which are what option 3 is: the 220–450 m ring has 3.2 times the 0–220 m disc's area, so even at a fifth to two fifths of the tree each,
+its trees outweigh the near ones. About a third of the added count is instances the middle copy's draw passes over and leaves at once (its pool's near
+trees and the 450 m tiles' far ones; a draw starts at the pool's first instance), counted by test/gpu.js though they draw nothing. The first cut of the
+middle copy (limbs to 0.12 m, plates two triangles, every other leaf) was ×1.46; the leaner one here ×1.30, with nothing more seen at 300 m. In the
+software proxy the wood's frame is ×0.98: the middle copies 180 ms, the far copies' fewer triangles and the pulled plants' early exit about as much back.
+
+| measure | before | after | ratio |
+|---|---|---|---|
+| triangles inside the wood (test/gpu.js, exact) | 2,214,546 | 2,877,027 | **×1.30** |
+| draws inside the wood | 89 | 92 | ×1.03 |
+| instances inside the wood | 31,178 | 32,714 | ×1.05 |
+| triangles at the shore, the canopy, the coast | 1.99M, 1.66M, 2.35M | 2.02M, 1.68M, 2.35M | ×1.01, ×1.01, ×1.00 |
+| the forest, the atoll, the open sea | | | the same (uniforms ×1.01: the windows) |
+| the GPU's time inside the wood (software WebGL, a proxy), ms | 2,411 | 2,369 | ×0.98 |
+| — of it the middle copies (poolGroup's new draws) | 116 | 296 | +180 |
+| — of it the far copies (MATWDF, MATWDFC, MATWDFX) | 222 | 155 | ×0.70 |
+| — of it the candelabras near | 475 | 420 | ×0.88 |
+| the GPU's time at the coast (proxy), ms | 2,791 | 2,688 | ×0.96 |
+| the CPU's side of drawing inside the wood (renderFrame), ms | 4.8 | 4.2 | ×0.87 |
+| the CPU's side of drawing at the coast (renderFrame), ms | 9.3 | 10.4 | ×1.12 (×1.49 and ×1.13 in two earlier runs; the coast's picture and counts the same: its unsynced clock, as v11.290 found) |
+| textures uploaded at the boot | 43.2 MB | 45.0 MB | ×1.04 (the middle copies' vertices in `VPULL_TEX`; 46.9 MB with the first cut) |
+| programs linked at the boot, compiled at first sight | 54, 0 | 54, 0 | the same (the middle copy shares its tree's program) |
+| a cell's build at the wood (test/bench_creatures.js), ms | 17.8 | 18.1 | ×1.02 (every body the same to the bit) |
+
+Not measured: the person's GPU. 2.9M triangles in the wood is under the reports' worst (3.9M on the work tower's Intel UHD 730, high tier); the low
+tier has no middle copy and its wood moves only by the far copies' shapes.
 
 **Unseen, ask in this order.**
 1. From a height over the wet forest (`tp(-500,0)`, `hover(80)`) and the dry wood (`tp(1000,250)`, `hover(60)`): does the forest run on past 220 m
    without a line, and do the far copies past 450 m read as the same trees?
 2. Walking and flying through the wood: any pop at 220 m (the tree to its middle copy) or at 450 m (to the far copy)?
 3. Any shimmer in the opened far copies' lobes at a distance, flying.
-4. The frame rate inside and over the wood on your GPU (F9 after a minute there): the triangles there are ×TRIS.
+4. The frame rate inside and over the wood on your GPU (F9 after a minute there): the triangles there are ×1.30.
