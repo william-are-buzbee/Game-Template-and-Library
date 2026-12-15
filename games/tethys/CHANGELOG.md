@@ -16595,3 +16595,46 @@ both reads in the wider band, and the larger amplitude widening where the edge c
 2. Any line where the tops' streaks meet the sides' lumps, as the eye rises past a cloud.
 3. Any shimmer or grain on near cloud tops while flying.
 4. F8 against v11.331 at the same spot: the clouds' pass.
+
+## v11.335 — the far trees: each copy its own tree, its tiers opened, and a middle copy between (15 Dec 2026)
+
+The person, 15 Dec 2026, of a look at the wood's far trees (LAND.md decided 16): *"1, 2 and 3 — perfect, great ideas. Go right ahead."* What the look
+found, at the wet forest (−500, 0) and the dry wood (1000, 250), from 25 and 80 m up and by telephoto at 100–1000 m: past the 220 m swap every copy
+was a solid lens a tier over its whole reach, so from a height the wood past the swap was a darker carpet of domes against the open near crowns, with a
+line at the swap; the candelabra's and the pale emergent's copies were the pagoda's stack of discs, their crowns floating over their trunks; in the dry
+wood the band past the swap was greener and bluer than the olive-and-rust candelabras near (the copies had no bark). From the ground none of it shows.
+
+- **1. Each copy its own tree** (far.js `WOOD_FAR`, `farLimb`): the candelabra a bole and three leaders up and out to three rosettes, the cup its forks
+  make; the pale emergent a pale trunk forking into four steep leaders under a lobed dome, the leaves' grey-green over the twigs' cream (`ck`); the
+  colonnade a ring of eight clumps round an inner tier, on its columns. Every crown on its trunk.
+- **2. Every tier opened** (far.js `farStar`, v11.300's `farLens` folded in): a tier is n lobes, each `fill` of its share of the circle, turned tier to
+  tier by the pagoda's whorl (0.63 rad), so the floor and the shell show between as between the real limbs. Triangles full and lite: the pagoda 44
+  and 19 (62, 23), the candelabra 62 and 21 (48, 23), the colonnade 144 and 69 (84, 23; 520 in the world), the pale emergent 76 and 15 (62, 23).
+- **3. The middle copy** (high tier; scene.js `WOOD_MID`, `midMat`, `HIDE_MID`, `HIDE_WOOD`, `AFAR`; grow.js `JMID`, `midVariants`; chunks.js `poolMid`,
+  `tileFx`, `poolEndMid`): from 220 to 450 m the tree itself, its builder run again on its own seeds — the same tree limb for limb — with no limb under
+  0.2 m of radius, no node bands, each plate one triangle for four, every third leaf, each limb and fork one segment, the bark at half its sides: the
+  pagoda 444 vertices of 1,920, the candelabra 899 of 2,652, the colonnade 6,192 of 30,308, the pale emergent 2,536 of 7,322. It draws on its pool's
+  own buffers as the far copy does; the pool's tiles past 450 m are flagged `AFAR` (−0.5), which the tree's window and the middle copy's leave out and
+  the far copy's holds, packed after the middle ones; the far copy begins at 450 m (`lodMaterial`, `L.mid`). Pulled or packed as the tree's pool is,
+  so it runs in the tests too. The low tier keeps its copy from 90 m (no middle copy).
+- **A pulled plant's empty instances leave before the pull** (scene.js `vpullEarly`): hidden by its window, or past its cut by its own distance, a
+  pulled instance's vertices left the shader after the pull's three texture reads; now before them. Every pulled species; the middle copy's draw
+  passes over its pool's near trees (a draw starts at the pool's first instance) and leaves them here.
+- **Tests**: test/woodfar.js 3 (the middle copy's flags, counts and draws, swum and held; on the low tier, none). test/stub.js: a material's `clone`.
+- **Docs**: LAND.md "Decided (15 Dec 2026)" 16 and "The far trees (v11.335)"; DESIGN.md the wood; CLAUDE.md the wood is the terrain's; test/README.md.
+
+**Seen** (scratchpad shots, headless, software WebGL; 11 h). From 80 m over the wet forest, west and north: to v11.334 a ring of solid stacked domes at
+220 m and a dark carpet past it; now the forest runs on as open crowns to the shell, the pale emergents showing out to it. From 25 m: the horizon band
+was dark saucers edge-on; now crowns on trunks. The dry wood from 60 m: the candelabras keep their rust trunks and olive crowns into the distance,
+the greener band gone. The same candelabra by telephoto: at 300 m to v11.334 a three-tiered hat; now the tree, limb for limb, fewer facets; at 600 m
+three rosette lobes over the fill. Alone on a plain ground (each form's tree beside its two copies, side and top): every copy now its tree's
+silhouette.
+
+COST_PLACEHOLDER
+
+**Unseen, ask in this order.**
+1. From a height over the wet forest (`tp(-500,0)`, `hover(80)`) and the dry wood (`tp(1000,250)`, `hover(60)`): does the forest run on past 220 m
+   without a line, and do the far copies past 450 m read as the same trees?
+2. Walking and flying through the wood: any pop at 220 m (the tree to its middle copy) or at 450 m (to the far copy)?
+3. Any shimmer in the opened far copies' lobes at a distance, flying.
+4. The frame rate inside and over the wood on your GPU (F9 after a minute there): the triangles there are ×TRIS.
