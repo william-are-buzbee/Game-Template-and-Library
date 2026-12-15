@@ -6,7 +6,7 @@ const fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..');
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
-js+='\nglobal.__sky={wmapCloudRow,WMAP_CLD,WMAP_R2,sampleH,weatherAt,CLD_TH,cldThOf,cldTh0,cldN,cldDensity,cloudAt,CLD_S,CLD,CLD_CAPS,FZ0,DAY_H,SOLAR_H0,YEAR_D,seasonAt,SKY,CLOUD_H,camera,player,WX,ISLANDS,HALF,step:__step,SHWR,CELLS,updateCells,WIND_A,updateSky,eyeK,eyeStep,NIGHT_EYE,STARL,setClock:h=>{clockH=h;},updateHaze,MIST_P,MIST_W,HAZE,AIR,CLOCK_RATE,snapHaze:()=>{hazeSnap=true;},updateCloudFog,FOG_CAP,FOG_CLD,FOG_CLDB,cellMax,cldBaseAt,skyU,pushSky,FOG_CAPC,FOG_POOL,POOLS_C,CFOG};';
+js+='\nglobal.__sky={wmapCloudRow,wmapCldAt,cldBaseAt,CLOUD_T,WMAP_CLD,WMAP_R2,sampleH,weatherAt,CLD_TH,cldThOf,cldTh0,cldN,cldDensity,cloudAt,CLD_S,CLD,CLD_CAPS,FZ0,DAY_H,SOLAR_H0,YEAR_D,seasonAt,SKY,CLOUD_H,camera,player,WX,ISLANDS,HALF,step:__step,SHWR,CELLS,updateCells,WIND_A,updateSky,eyeK,eyeStep,NIGHT_EYE,STARL,setClock:h=>{clockH=h;},updateHaze,MIST_P,MIST_W,HAZE,AIR,CLOCK_RATE,snapHaze:()=>{hazeSnap=true;},updateCloudFog,FOG_CAP,FOG_CLD,FOG_CLDB,cellMax,cldBaseAt,skyU,pushSky,FOG_CAPC,FOG_POOL,POOLS_C,CFOG};';
 const tmp=path.join(require('os').tmpdir(),'tethys_sky_bundle.js');
 fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
 process.env.PICK='1';
@@ -88,6 +88,18 @@ console.log('the map\'s clouds');
     ok(worst===0,'far out a sample is the mean of the field over its cell (16 points, 500 samples of 2 km)');}
   S.CLD_S.cap=0;cov=0;N=0;for(let r=0;r<60;r++){const x0=(rng()-0.5)*1.2e5,z=(rng()-0.5)*1.2e5;S.wmapCloudRow(row,0,x0,z,st,n,ox,oz);for(let i=0;i<n;i++){if(row[i]>0)cov++;N++;}}
   ok(Math.abs(cov/N-0.45)<0.08,'at cover 0.45 the map is clouded over '+T(cov/N)+' of the world');
+  // the ground under the deck (the person: no cloud shown on top of the big mountain, which stands over the deck's top)
+  {S.CLD_S.th=S.cldThOf(0.9);S.CLD_S.cap=S.CLD.capA;const R=S.ISLANDS.filter(r=>r.land&&r.land.h>S.CLOUD_H*0.8).sort((a,b)=>b.land.h*b.sc-a.land.h*a.sc)[0];
+    let x0=R.x,z0=R.z,hm=-1e9;for(let i=-20;i<=20;i++)for(let j=-20;j<=20;j++){const x=R.x+i*100,z=R.z+j*100,h=S.sampleH(x,z);if(h>hm){hm=h;x0=x;z0=z;}}
+    const top=S.cldBaseAt(x0,z0)+S.CLOUD_T*(S.WX.deep||1),H=new Float32Array(9),r9=new Uint8Array(9);S.wmapCloudRow(r9,0,x0-4.5*30,z0,30,9,ox,oz,1,H,0,true);
+    const over=[];for(let i=0;i<9;i++)if(H[i]>=top)over.push(r9[i]);
+    ok(hm>top&&over.length>0&&over.every(v=>v===0),'over the highest summit ('+Math.round(hm)+' m, the deck\'s top '+Math.round(top)+') no cloud on the map at cover 0.9 with the cap on: '+over.join(' '));
+    // on its flanks, ground in the deck: the field at the ground's height; the map's samples are wmapCldAt's
+    let bad=0,inDeck=0;const n2=60,H2=new Float32Array(n2),r2=new Uint8Array(n2);for(let r=0;r<12;r++){const z=R.z+(r-6)*700,xs=R.x-12000;S.wmapCloudRow(r2,0,xs,z,400,n2,ox,oz,1,H2,0,true);
+      for(let i=0;i<n2;i++){const x=xs+(i+0.5)*400,h=S.sampleH(x,z),want=Math.round(A*(h<=0?S.cldDensity(x,z,x-ox,z-oz):S.wmapCldAt(x,z,ox,oz,h)));if(r2[i]!==want||H2[i]!==Math.fround(h))bad++;if(h>S.cldBaseAt(x,z)+0.1*S.CLOUD_T&&h<top)inDeck++;}}
+    ok(bad===0&&inDeck>20,'on its flanks the map reads the deck at the ground\'s height ('+inDeck+' samples with the ground in the deck, '+bad+' off)');
+    let lo=0;for(let q=0;q<200;q++){const x=(rng()-0.5)*1e5,z=(rng()-0.5)*1e5;if(Math.abs(S.wmapCldAt(x,z,ox,oz,100)-S.cldDensity(x,z,x-ox,z-oz))>1e-12)lo++;}
+    ok(lo===0,'ground under the deck\'s base: the base\'s density, as before');S.CLD_S.th=S.cldThOf(0.45);S.CLD_S.cap=0;}
   const dx=830,dz=-410,r0=new Uint8ClampedArray(n),r1=new Uint8ClampedArray(n);let worst=0;
   for(let r=0;r<20;r++){const x0=(rng()-0.5)*1e5,z=(rng()-0.5)*1e5;S.wmapCloudRow(r0,0,x0-dx,z-dz,st,n,ox,oz);S.wmapCloudRow(r1,0,x0,z,st,n,ox+dx,oz+dz);for(let i=0;i<n;i++)worst=Math.max(worst,Math.abs(r0[i]-r1[i]));}
   ok(worst<=1,'a picture slid by the wind\'s drift since it was made is the deck now (worst '+worst+'/255)');

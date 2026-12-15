@@ -16609,10 +16609,17 @@ a layer on a key, over a page of its own, and the clouds as cover (white, transl
   (clouds ~750 m, its finest octave ~90) aliases into static, so there a sample is the mean of 16 points over its cell: from the whole world the
   deck is a mottled haze, the caps and the showers brighter in it. Clipped to the world's edge. `u` turns it off and on; the readout gives the
   density under the cursor. Nothing while the map is shut.
+- **The ground under the deck** (worldmap.js `wmapCldAt`; the person on the first build: *"clouds show through elevation they are not at- clouds
+  don't exist above the cloud line yet, like on top of the big mountain. no clouds there but it renders in the map like they do exist there"*).
+  The layer read the base slice everywhere, so the giant's summit (2,700 m, the deck 650–1,550) wore its cap on the map. Now each point is read
+  over its own ground: under the base slice the base's density as before; ground inside the deck the field at the ground's height, its
+  threshold rising with height as the eye's cloud fog reads it (clouds.js updateCloudFog); ground over the deck's top (deeper under a shower)
+  no cloud. The ground is `sampleH` at every point (~3 µs), taken with a view's first picture and kept for the view (the deck drifts, the
+  ground does not), so later pictures cost what they did.
 - Tried: a sample at each cell's centre at every zoom (static at the widest view); one row a step (a row of 16-point samples was ~5 ms).
 
 **Tests.** test/sky.js, the map's clouds: the layer's alpha is the field's density at all 24,000 samples tried (exact), a far sample is the
-mean of its 16 points (exact), cover 0.45 clouds 0.43 of the world, a picture slid by the drift equals the deck now (0/255). A sample costs ~6 µs
+mean of its 16 points (exact), cover 0.45 clouds 0.43 of the world; over the highest summit no cloud at cover 0.9 with the cap on, on its flanks (213 samples with the ground in the deck) the map's samples are `wmapCldAt`'s at the ground's height, ground under the base the base's density; a picture slid by the drift equals the deck now (0/255). A sample costs ~6 µs
 in node, 4.4 in the page (two of the field's noises with the streets on).
 
 **Seen** (headless Chromium, 1280×720, cover 0.5, from the stage): at 15 m a pixel the clouds as white patches over the coast and the sea, the
@@ -16627,3 +16634,4 @@ world; its draw 0.008 ms a frame more (0.016 against 0.008). The tiles keep thei
 1. Open `n` in play and watch a minute: do the clouds drift, smoothly, the way the sky's do overhead? Do they match what is overhead in the game?
 2. Zoom from the whole world to close: is the haze far out useful, or should the layer turn off past some zoom?
 3. A shower (before dawn on a disturbed day): is it visible on the map as a thicker patch?
+4. The giant (`tp(-20477,-19879)`, then `n`): the summit clear, the cloud on its flanks where the game has it?

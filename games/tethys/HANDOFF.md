@@ -6,8 +6,8 @@ Add the new version's paragraph at the top; take out what is no longer true; kee
 
 **v11.334 (15 Dec 2026): the clouds on the world map** (worldmap.js `WMAP_CLD`, `wmapCloudRow`, `wmapCloudGen`). The `n` map draws the deck's
 cover where it is now: the field's density at the base (clouds.js `cldDensity`, the showers' bumps and the giant's cap in it), white at 0.8 of it,
-remade every second or two under 2 ms a frame and slid by the wind's drift in between, so it moves. `u` turns it off. The person chose it on the map
-and as cover (15 Dec 2026). Only while the map is open. Unseen: v11.334 Unseen 1–3.
+remade every second or two under 2 ms a frame and slid by the wind's drift in between, so it moves. `u` turns it off. Each point over its own ground:
+none over ground above the deck (the giant's summit, the person's first look). The person chose it on the map and as cover (15 Dec 2026). Only while the map is open. Unseen: v11.334 Unseen 1–4.
 
 **v11.332 (15 Dec 2026): wisps — the clouds' tops combed by the wind** (clouds.js `CLD_WISP`, `wsk`; CLOUDS.md). Toward a cloud's top, near the
 eye, the close detail's tile is read stretched along the wind and leaning downwind, so the tops' edges comb out into strands; the sides stay lumpy.
