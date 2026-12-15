@@ -16628,7 +16628,7 @@ past the world's edge.
 
 **What it cost.** Nothing with the map shut (`updateWMap` returns first). Open, the layer's work 1.2 ms a frame on average, the worst frame
 2.5 ms at the widest view and 4.4 at 60 m a pixel (a first coarse picture's row); a picture every 0.18 s at 60 m a pixel, 1.2 s from the whole
-world; its draw 0.008 ms a frame more (0.016 against 0.008). The tiles keep their 6 ms.
+world; its draw 0.008 ms a frame more (0.016 against 0.008). The tiles keep their 6 ms. With the ground (over the giant, 40 m a pixel): a new view's first fine picture 0.76 s (its grounds sampled), the next 0.31 s; the worst frame 2.1 ms.
 
 **Unseen, ask in this order.**
 1. Open `n` in play and watch a minute: do the clouds drift, smoothly, the way the sky's do overhead? Do they match what is overhead in the game?
