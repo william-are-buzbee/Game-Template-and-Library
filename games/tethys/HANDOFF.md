@@ -6,7 +6,8 @@ Add the new version's paragraph at the top; take out what is no longer true; kee
 
 **v11.333 (15 Dec 2026): the far layer — the deck to its horizon from over it** (atmosphere.js `VOL_AIR`, `vFarE`; CLOUDS.md). From 3–6 km up
 the deck went to a flat haze band a third of the way to its horizon: the clouds' haze was 9 km of air at any height. From the deck or over it a cloud
-is now hazed by the air on its ray (the world's model, and a thin air thinning with height), and a far sample's edge is softened by its step (the
+is now hazed by the air on its ray (the world's model, and a thin air thinning with height: 6e-5, the person's choice over 2.5e-5, which left a
+line at the horizon), and a far sample's edge is softened by its step (the
 far march's streaks). Under the deck nothing changes. +2.3% of a software frame from 6 km, nothing elsewhere. The motes (#325) were dropped (the
 person: "looks like snow"). Next: the in-cloud fog varying along the line of sight. Unseen: v11.333 Unseen 1–4.
 

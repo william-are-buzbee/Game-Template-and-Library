@@ -29,7 +29,7 @@ const NODEPTH=()=>{history.replaceState(null,'',location.pathname+'#nodepth');};
 const DECK={x:-20085,y:1232,z:-27167,yaw:-0.6,pitch:0.25,hour:1,box:[450,0,640,110],step:8};
 // from 6 km over the deck toward its horizon at noon (v11.333, the far layer): the deck's far rows (`band`, of the height) are cloud, not haze — the
 // spread of the light across a row at least `std` levels (at 960×540, v11.332's haze there 5.8, with its march's speckles in it; v11.333 11.2)
-const FARV={x:-41447,y:6000,z:-21851,yaw:0,pitch:-0.1,hour:10,band:[0.50,0.53],std:8.5};
+const FARV={x:-41447,y:6000,z:-21851,yaw:0,pitch:-0.1,hour:10,band:[0.58,0.64],std:23};
 async function shoot(pw,name,flat,clouds){const P=await open(pw,ROOT,{width:W,height:H,init:flat?[NODEPTH]:[]});
   try{const page=P.page;await bootThrough(page);const p=name==='deck'?DECK:name==='far'?FARV:PLACES[name];
     const o=await page.evaluate(([p,GX,GY,clouds])=>{const rf=window.renderFrame,pi=p.pitch!==undefined?p.pitch:-0.25;window.renderFrame=function(){};choose(0,V3(p.x,p.y,p.z),p.yaw,pi);player.fp=true;FX.clouds=clouds;

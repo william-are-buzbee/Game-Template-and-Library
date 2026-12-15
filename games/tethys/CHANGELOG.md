@@ -16605,9 +16605,10 @@ like snow") and chose next the in-cloud fog varying along the line of sight, aft
   cloud's haze was 9 km of air at any height: `1 − exp(−distance/9000)`, 99% at 40 km. So from 3 or 6 km up the deck went to a flat band of haze
   a third of the way to its horizon, while the sea between the clouds, hazed by the world's own model (the boundary layer under the deck, its cloud
   layer, clear above), stayed sharp beyond it. From the deck or over it (`dk`) a cloud's haze is now the air's along its ray: the world's (`mistRay`
-  from the eye to the cloud's height) and a thin air that thins with height (`VOL_AIR`: 2.5e-5 per metre at the sea, a scale height of 8 km — the
-  free troposphere's aerosol and the air's own blue; at 3 km, 230 km of visibility by itself; 1.2e-5, the air's blue alone, left the deck's
-  far edge white against a dark night sky). From 6 km a top 60 km off is 61% haze where it was 99.9%;
+  from the eye to the cloud's height) and a thin air that thins with height (`VOL_AIR`: 6e-5 per metre at the sea, a scale height of 8 km — the
+  free troposphere's aerosol and the air's own blue; at 3 km, 95 km of visibility by itself; 1.2e-5, the air's blue alone, left the deck's
+  far edge white against a dark night sky; 2.5e-5, as this was first pushed, left a line where the deck met the sky — the person (15 Dec 2026),
+  on the preview: "looks beautiful, I just do see a horizon line", and chose the hazier air). From 6 km a top 60 km off is 90% haze where it was 99.9%;
   at the deck's horizon (~230 km) most of the way to the horizon's colour, so the deck meets the sky softly. Under the deck (`dk` 0) as it was, the
   picture the same pixel for pixel.
 - **The far steps without grain** (`vFarE`; clouds.js `cldDensT`). Unhazed, the far march showed what the haze had hidden: its steps there are 1–2 km,
@@ -16617,26 +16618,33 @@ like snow") and chose next the in-cloud fog varying along the line of sight, aft
   cover map was the plan if the softened edge was not enough — it was, at no cost.
 
 **Tests.** test/horizon.js: the haze's two terms in the march, from the deck or over it only; the softened edge (and v11.331's string, which the
-first placement broke). test/depth_page.js (Chromium, WebGL2): from 6 km toward the horizon at noon the deck's far rows are cloud — the light across a
-row just under its horizon spread 12.9 levels at least 8.5 (v11.332 6.1: haze, fails). test/three187.js ok.
+first placement broke). test/depth_page.js (Chromium, WebGL2): from 6 km toward the horizon at noon the deck's far rows are cloud — the light across the
+rows from 58% to 64% of the frame's height (a little under its horizon) spread 25.7 levels, at least 23 (v11.332 19.8: haze, fails; with 2.5e-5 the
+band was 50–53% and 12.9 against 6.1, but the hazier air leaves that band haze too). test/three187.js ok.
 
 **Seen** (1280×720, beside v11.332). From 6 km at noon: v11.332's clouds went to a flat haze band at about a third of the way, speckled; now the
 cumulus carpet to its horizon, paling into the sky. From 3 km the same. At night from 4 km: v11.332's deck faded into the dark at about 40 km; now
 the moonlit deck to its horizon, rising from the sky's own colour there (25, 29, 43) over about 30 rows: no line (v11.319's was two rows of another
 colour). From the deck's height (−41447, 1000, −21851): the mean change 0.4 levels in 255. Under the deck (450 m): the same pixel for pixel. Shimmer
 held still from 6 km: the far band 0.02 → 0.21 levels from frame to frame (p99 0.7 → 2.7) — where there was haze there is cloud, and its coarse
-steps move with the jitter; the whole frame 0.25 → 0.50.
+steps move with the jitter; the whole frame 0.25 → 0.50 (measured with 2.5e-5; the hazier air hides more of the far band, so no more).
+The hazier air (6e-5), at the person's own place and hour (2.5 km up, the sun at 59°): where the deck's tops meet the sky the light rose 15 levels
+in 3 rows (of 720); now it rises over about 10. That edge is the real horizon of the cloud tops, ~50 km off; the rays just over it skim to tops far
+past it, which is why a line can be seen at all, and only more air on the way softens it — a graze band at the slab's tangent, a longer march and an
+8-sample haze along the curved ray were each tried and changed nothing. From 6 km the deck past ~40 km is greyer than with 2.5e-5, still cloud;
+near clouds unchanged. At night from 4 km the far deck dims into the dark sky rather than ending in a lit edge.
 
 **What it cost.** Wall time of a whole frame in headless Chromium (software WebGL, 1280×720, the high tier, the median of 40 frames, v11.332 and
 this alternated twice, at noon): from 6 km (−41447, 6000, −21851) 439.6 → 463.9 ms (+5.5%) as first written, then 459.4 → 469.9 (+2.3%) with one
-light read on the far steps (below); from 3 km 555.6 → 541.8; at the deck's height 899.5 → 873.4; the coast 1331.1 → 1330.9 (each within the runs'
+light read on the far steps (below), and with 2.5e-5 — 6e-5 is one constant in the shader, the same work; from 3 km 555.6 → 541.8; at the deck's height 899.5 → 873.4; the coast 1331.1 → 1330.9 (each within the runs'
 ±3%). What 6 km paid for: with its edge softened a far step counts as cloud more often, and each such step reads the field twice more toward the
 light. A step whose edge is more than half softened (`vFarE` over 0.06, steps past ~900 m) now reads it once and takes the second as the first —
 the far band 1.5 levels different on average, the light there a step's guess anyway. The march's steps and their number are as they were: the far
 deck was always marched, only hidden.
 
 **Unseen, ask in this order.**
-1. Fly up to 3–6 km by day: does the deck run to the horizon like a cloud field from an airliner? Too clear, too hazy? Any line where it meets the sky?
+1. Fly up to 3–6 km by day: does the deck run to the horizon like a cloud field from an airliner? Too clear, too hazy? Is the line where it meets
+   the sky soft enough now, at your spot (−39344, 2513, −14485)?
 2. The same at night and at dusk.
 3. The far deck while flying: any crawl or shimmer at its far edge?
 4. From the deck's height and under it: nothing should have changed.

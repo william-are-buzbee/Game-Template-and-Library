@@ -135,7 +135,7 @@ const names=rn.land.children.map(m=>m.name);ok(names[0]==='m168'&&names.indexOf(
     // thin air thinning with height (VOL_AIR) — where it was 9 km of haze at any height; under the deck as it was. And a far sample's edge is softened
     // by its step (vFarE), so the coarse far steps see a soft density, not hits and misses
     {const A=S.VOL_AIR,ra=(a,b)=>(Math.exp(-a/A.H)-Math.exp(-b/A.H))*A.H/(b-a),fNew=1-Math.exp(-ra(6000,1500)*60000*A.b),fOld=1-Math.exp(-60000/9000);
-      ok(fNew<0.9&&fOld>0.99&&S.VOL_GLSL.includes("if(dk>0.0){float yc=uCamH+d.y*tm+cv*tm*tm;")&&S.VOL_GLSL.includes('-ra*tm*'+A.b.toExponential(4)+'),dk);}')&&
+      ok(fNew<0.95&&fOld>0.99&&S.VOL_GLSL.includes("if(dk>0.0){float yc=uCamH+d.y*tm+cv*tm*tm;")&&S.VOL_GLSL.includes('-ra*tm*'+A.b.toExponential(4)+'),dk);}')&&
         S.VOL_GLSL.includes('vFarE='+A.soft.toFixed(2)+'*smoothstep('+A.s0.toFixed(1)+','+A.s1.toFixed(1)+',dt);')&&S.CLD_VOL_GLSL.includes('smoothstep(th-vFarE,th+')&&S.VOL_GLSL.includes('l2=vFarE>'+(A.soft*0.5).toFixed(3)+'?l1:'),
         'v11.333: the far deck hazed by the air on its ray from the deck or over it: from 6 km a top 60 km off '+(fNew*100).toFixed(0)+'% haze (v11.332 '+(fOld*100).toFixed(1)+'%); a far sample\'s edge softened by its step, its light read once');}
   // the dome's code: the cut at the drawn sea (fogWaveH2's x) a pixel's step above the fragment (the derivatives on), the tide's under water; the sky's

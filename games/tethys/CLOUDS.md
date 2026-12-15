@@ -171,6 +171,9 @@ event, thunder by the distance, a squall line; and a distant shower's hush.
   movement when I passed through a cloud". #325 closed unmerged (the code is on the branch `claude/tethys-clouds-motes`). Offered instead: the in-cloud
   fog varying along the line of sight (thicker and thinner sheets passing as you fly): "That sounds physical. How about after the far layer we do
   that." So: the far layer, then the in-cloud fog's sheets.
+- **15 Dec 2026, on #326 (v11.333, the far layer), from 2.5 km up with the sun at 61°:** "looks beautiful, I just do see a horizon line. but it
+  looks amazing". The line is the cloud tops' own horizon (~50 km), and only more air softens it; offered the far layer as it was (2.5e-5 per metre)
+  or a hazier air (6e-5: the edge over ~10 rows, not 3; the far deck greyer from 6 km): "326 with hazier air please."
 
 ## 8. The volume (v11.89): one cloud system, marched
 
@@ -399,8 +402,8 @@ are hundreds of tiles apart, so the mix ran through the tile in metres of height
 
 **Stage 4, the far layer** (v11.333, atmosphere.js `VOL_AIR`, `vFarE`). From over the deck the march has reached the deck's own horizon since v11.319;
 what hid it was the clouds' haze, 9 km of air at any height (99% at 40 km), where the world's own haze is the boundary layer and the cloud layer, clear
-above. From the deck or over it a cloud is now hazed by the air on its ray: the world's (`mistRay`) and a thin air thinning with height (2.5e-5 per
-metre at the sea, a scale height of 8 km). Unhazed, the far steps (1–2 km) showed streaks and speckles — a 1 km cloud hit or missed by the jitter —
+above. From the deck or over it a cloud is now hazed by the air on its ray: the world's (`mistRay`) and a thin air thinning with height (6e-5 per
+metre at the sea, a scale height of 8 km; 2.5e-5 left a line where the deck met the sky, below). Unhazed, the far steps (1–2 km) showed streaks and speckles — a 1 km cloud hit or missed by the jitter —
 so a sample's edge is softened by its step and the far steps read the light once. The 2D far layer (a baked, mipmapped cover map past ~20 km) was
 the plan had that not been enough; it was. Under the deck nothing changes. Next (the person, 15 Dec 2026): the in-cloud fog varying along the line
 of sight — the stage 2 fog inside the deck is one density, the eye's, all the way to the world, so flying through a cloud nothing passes.
