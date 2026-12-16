@@ -16987,8 +16987,11 @@ test/fill.js (SwiftShader, a proxy): glide the frame 1,659 → 1,764 ms (×1.06;
 wood at their place (unchanged: the near trees hide the far). `npm run check`, `npm run build`.
 
 **Also: the zoom test's way back** (test/boot.js). CI's browser test 8 failed on this PR and on some runs of main (fe8ccf7a, 52d93ad1): 'back to
-100%' read the 200% zoom's buffer, 600×337, after waiting 10 s for it to follow. A first fix, the frame loop checking the window's size each frame,
-failed the same way on CI — so no frame ran there after the test ended the device override (CI's Chromium; never seen here), and it was taken out.
-The test now returns to 100% by an override of the boot's own metrics, as its two steps before it do, and ends the override after; the game is unchanged.
+100%' read the 200% zoom's buffer, 600×337, after waiting 10 s for it to follow. The wait was `waitForFunction`, whose poll runs on the page's
+frames — and after a change of the device override headless Chromium can go on without one: here, polled the same way for 30 s, the way back ran
+out the 30 s with the buffer already right. (A frame-loop size check in the game, tried first, failed on CI the same way and was taken out; a timer
+poll overflowed the stack on the bench page's own setTimeout.) The test now asks the page from Node every 100 ms, for 30 s, for the ratio and then
+the buffer, returns to 100% by an override of the boot's own metrics, ends the override after, and says how long the buffer took (here ~105 ms)
+and, if it fails, what the page was doing. The game is unchanged.
 
 **Unseen.** Shimmer in motion (the crowns fade to their mean as a square nears a pixel, so they should not crawl); the person's GPU.
