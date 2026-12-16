@@ -1015,6 +1015,31 @@ TERRAIN_MAT.blending=THREE.CustomBlending;TERRAIN_MAT.blendSrc=THREE.SrcAlphaFac
   sh.vertexShader='attribute vec4 aFar;attribute vec3 aFarN;\n'+sh.vertexShader.replace('#include <beginnormal_vertex>',G+'float ftW=0.0;if(dot(aFarN,aFarN)>0.5)ftW=smoothstep('+(LOAD_R*CELL-FAR_TWIN.band).toFixed(1)+','+(LOAD_R*CELL).toFixed(1)+',distance((modelMatrix*vec4(position,1.0)).xyz,uFogC));\n#ifdef USE_COLOR\nvColor.rgb=mix(vColor.rgb,aFar.yzw,ftW);\n#endif\n#endif\n#include <beginnormal_vertex>'+G+'objectNormal=normalize(mix(objectNormal,aFarN,ftW));\n#endif\n')
     .replace('#include <begin_vertex>','#include <begin_vertex>'+G+'transformed.y=mix(transformed.y,aFar.x,ftW);\n#endif\n');
   sh.uniforms.uHzF={value:HZ_FADE.u};sh.fragmentShader='uniform vec4 uHzF;\n'+sh.fragmentShader.replace('#include <dithering_fragment>','#include <dithering_fragment>'+G+'gl_FragColor.a=1.0-uHzF.w*smoothstep('+(FAR*HZ_FADE.band[0]).toFixed(1)+','+(FAR*HZ_FADE.band[1]).toFixed(1)+',dot(vFogRel,uHzF.xyz));\n#endif\n');};}
+// The canopy painted (v11.342; LAND.md decision 17, the person 16 Dec 2026). Past WOOD_RISE the trees have sunk into the shell and the shell is the
+// wood; to v11.341 it was a smooth sheet in the canopy's colour, lit as ground, so where the copies ended the wood went from crowns with shade between
+// to a lawn — a line round the eye, and from a height every far forest a plain. Now the shell is painted with crowns as it rises: a grid of WOOD_PAINT.g
+// m squares (about the trees' spacing), each holding a crown by the hash of the square against the cover (aWood.x) — its place, its radius (r, of the
+// square), lit by the luminary as a dome is (uFogS: kS on its shaded side, kL facing it), and between the crowns the floor's shade (kG) and in a crown's
+// shadow kGS (thrown h squares across per unit of the luminary's fall). The four squares round the point are asked, so crowns overlap as a closed
+// canopy's do; where a square is under a pixel the pattern's mean (woodPaintMean). The same function on the horizon's land (horizon.js), so the far
+// plane changes nothing. No vertices, no draws: a varying, four hashes a pixel of wood.
+const WOOD_PAINT={g:13,r:[0.5,0.75],on:1.6,j:0.6,kL:1.04,kS:0.74,kG:0.62,kGS:0.52,h:0.8,lobe:0.12,aa:[0.25,0.7]};
+function woodPaintGLSL(){const P=WOOD_PAINT,f=v=>v.toFixed(4),rm=(P.r[0]*P.r[0]+P.r[0]*P.r[1]+P.r[1]*P.r[1])/3*Math.PI;
+  return 'vec3 wpHash(vec2 c){vec3 p3=fract(vec3(c.xyx)*vec3(0.1031,0.1030,0.0973));p3+=dot(p3,p3.yzx+33.33);return fract((p3.xxy+p3.yzz)*p3.zyx);}\n'+
+    'float woodPaintMean(float cov,vec3 L){float p=min(cov*'+f(P.on)+',1.0),C=1.0-exp(-p*'+f(rm)+'),lt=0.5*L.y+0.25*length(L.xz);'+ /* a dome's mean light over its disc, roughly */
+    'return C*mix('+f(P.kS)+','+f(P.kL)+',lt)+(1.0-C)*mix(1.0,mix('+f(P.kG)+','+f(P.kGS)+',C),C);}\n'+
+    'float woodPaint(vec2 xz,float cov,vec3 L){vec2 cp=xz*'+f(1/P.g)+';float pw=max(fwidth(cp.x),fwidth(cp.y)),m=woodPaintMean(cov,L);if(pw>'+f(P.aa[1])+')return m;'+
+    'vec2 b=floor(cp-0.5),ls=L.xz/max(L.y,0.2)*'+f(P.h)+';float best=-1.0,e=0.0,sh=0.0;vec2 bo=vec2(0.0);float p=min(cov*'+f(P.on)+',1.0);'+
+    'for(int i=0;i<4;i++){vec2 c=b+vec2(mod(float(i),2.0),floor(float(i)*0.5));vec3 h=wpHash(mod(c,4096.0));if(h.z>=p)continue;'+
+      'float rc=mix('+f(P.r[0])+','+f(P.r[1])+',fract(h.z*7.31+h.x*2.17));vec2 ct=c+0.5+(h.xy-0.5)*'+f(P.j)+',o=(cp-ct)/rc;float r=length(o);r*=1.0+'+f(P.lobe)+'*sin(atan(o.y,o.x)*5.0+h.y*6.28);'+ /* the crown's lobes */
+      'if(r<1.0){float z=sqrt(1.0-r*r)*rc+h.y*0.2;if(z>best){best=z;bo=o;e=1.0-smoothstep(1.0-2.0*pw/rc,1.0,r);}}'+
+      'vec2 os=(cp+ls-ct)/rc;sh=max(sh,1.0-smoothstep(0.85,1.0,length(os)));}'+
+    'float C=1.0-exp(-p*'+f(rm)+'),g=mix(1.0,mix('+f(P.kG)+','+f(P.kGS)+',sh),C),k=g;if(best>-0.5){vec3 n=vec3(bo.x,sqrt(max(1.0-dot(bo,bo),0.0)),bo.y);k=mix(g,mix('+f(P.kS)+','+f(P.kL)+',max(dot(n,L),0.0)),e);}'+
+    'return mix(k,m,smoothstep('+f(P.aa[0])+','+f(P.aa[1])+',pw));}\n';}
+{const prev=TERRAIN_MAT.onBeforeCompile;TERRAIN_MAT.onBeforeCompile=function(sh,r){prev.call(this,sh,r);const G='\n#if defined(USE_FOG)&&!defined(DEPTH_PASS)\n';
+  sh.vertexShader='varying float vWdC;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvWdC=aWood.x;');
+  sh.fragmentShader='varying float vWdC;\n'+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>'+G+'if(vWdC>0.01){float wpR=smoothstep('+WOOD_RISE[0].toFixed(1)+','+WOOD_RISE[1].toFixed(1)+',length(vFogRel));'+
+    'if(wpR>0.0)diffuseColor.rgb*=mix(1.0,woodPaint(vFogPos.xz,vWdC,uFogS.xyz),wpR);}\n#endif\n').replace('void main()',G+woodPaintGLSL()+'#endif\nvoid main()');};}
 // Instanced sway: displacement in world units, scaled per instance so tall and short plants bend alike.
 // bob: the whole instance rides the wave at its origin (surface rafts) and sinks by its aDip attribute (a pad under a body).
 // H: the geometry's height along its growth axis in local units (dir: +1 grows up from the root, -1 hangs down from it).
@@ -1111,7 +1136,10 @@ const WOOD_RISE=[FAR*0.65,FAR*0.85]; // m: the wood's shell rises the rest of th
 // low eye a far stand is its trunks, the plates edge-on between them (the real trees at 300–450 m were that to v11.289, the shell hiding it past them): the fill is the
 // crowns' mass below the top tiers (0.81 and 0.96 of the height) and the shade under them, the way the shell stood for all of it before. Its line is under the
 // lowest tier (0.66) wherever the canopy is closed.
-const WOOD_FILL={r:[300,450],h:0.6,l:1};
+// v11.342 (LAND.md decided 17): h 0 — the fill stands no higher than the ground, so the regions' copies stand whole on it to the rise, and it is the
+// shade under them (l 0.65: about the painted canopy's gaps, WOOD_PAINT) — to v11.341 0.6 of the height at the canopy's full light, a bright lawn the
+// copies' upper tiers poked through, and the line where the near trees ended was the line the person saw from 848 m (16 Dec 2026).
+const WOOD_FILL={r:[300,450],h:0,l:0.65};
 function woodK(d){return 'float wdF=smoothstep('+WOOD_FILL.r[0].toFixed(1)+','+WOOD_FILL.r[1].toFixed(1)+','+d+'),wdR=smoothstep('+WOOD_RISE[0].toFixed(1)+','+WOOD_RISE[1].toFixed(1)+','+d+'),wdK=mix('+WOOD_FILL.h.toFixed(3)+'*wdF,1.0,wdR),wdL=mix('+WOOD_FILL.l.toFixed(3)+',1.0,wdR);';} // the shell's height share (wdK), its colour's weight (wdF) and light (wdL) at distance d: woodGLSL and HZ_WOOD's one rule
 const WOOD_LOD={d:Q.lod>0?90:220,fade:1,mid:true,hs:[0.65,1,1.24],hw:[0.63,1,1.14],far:WOOD_RISE[1],ffade:WOOD_RISE[1]-WOOD_RISE[0],axis:[1.0,300,450]}; // axis [r, from, to]: the copy's vertices within r m of its axis (the trunk) drawn in to it over from … to — a trunk is under a pixel wide past ~500 m, and drawn it is a broken line
 // v11.298: one a form (flora.js pagodaB, candelabraB, colonnadeB; far.js farWoodGeo): hs and hw a variant's height and width over its form's k 1 (to v11.297 the platewood's

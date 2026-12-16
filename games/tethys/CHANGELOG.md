@@ -16958,3 +16958,32 @@ side, enlarged: the same clouds. 1600×900 is unchanged by construction (the cap
 
 **Unseen.** The person's GPU at their largest window: by the proxy's share, the clouds' 7.9 ms there should be about 4.7.
 
+
+## v11.342 — the wood to the horizon: the far copies whole, the canopy painted on the shell (16 Dec 2026)
+
+**What was wrong.** The person, from 848 m over tp(−32351, −18416): *"a hard cutoff line where the trees just cease to exist … I just can't really
+abide the lack of any plants and then they grow out of the ground in a circle around you"* (LAND.md decided 17). The look there: the plain is 200–900 m
+off and wooded throughout (about 250 trees a cell), and every tree stood — the pool's copies to 450 m, the far regions' to 1.36 km — but past 450 m the
+regions' copy was its top tiers alone over the shell's fill, a sheet at 0.6 of the canopy's height in its full-lit colour: from the air a bright lawn
+with specks (the copies coloured magenta to see them: a few pixels each, most under the fill). Past 1.36 km the shell was one smooth sheet, so every far
+forest read as a plain. (A first attempt at the person's plan A, the small plants' spots on the ground past their cut, was built and parked: it
+changed almost nothing seen — the ring in their shot is the wood.)
+
+**What changed.**
+- scene.js `WOOD_FILL`: h 0.6 → 0 and l 1 → 0.65 — over 300–450 m the ground under a wood takes the canopy's colour in shade and stays on the ground.
+- far.js `farWoodGeo`: the regions' (lite) copy keeps every tier (a lobe fewer, no leaders, on its spike), so the trees stand whole to the rise:
+  the pagoda 35 triangles (19 to v11.341), the candelabra 29 (21), the colonnade 69 (69), the pale emergent 15 (15). `WOOD_FAR`'s `lite` is gone.
+- scene.js `WOOD_PAINT`, `woodPaintGLSL` (TERRAIN_MAT; horizon.js `HZ_TERRAIN_MAT` the same): as the shell rises (`WOOD_RISE`) it is painted with
+  crowns — a 13 m grid, a crown a square by its hash against the cover (aWood.x), radius 0.5–0.75 of the square with five lobes, lit as a dome by the
+  luminary (uFogS), the floor's shade and the crowns' shadows between; the four squares round a pixel asked, so a closed canopy's crowns overlap; where a
+  square is under a pixel, the pattern's mean (`woodPaintMean`). The horizon's land is painted alike, so the far plane changes nothing.
+
+**What it cost** (against v11.341's main, 1600×900). test/gpu.js: triangles a frame — wood 2.52M → 2.72M (×1.08), glide 2.13 → 2.25M (×1.06), peak
+4.42 → 4.58M (×1.04), high ×1.02; draws, programs and uploads unchanged. The regions' whole copies (the pool's full ones, tried first) were ×1.13–1.23.
+test/fill.js (SwiftShader, a proxy): glide the frame 1,659 → 1,764 ms (×1.06; the horizon's land 131 → 201, the terrain 302 → 332, the wood's copies
+54 → 135), the person's place at yaw 1.57 2,308 → 2,410 (×1.04; the horizon's land 258 → 326).
+
+**Checked.** Before and after at the person's place (the high tier and the low), the glide, the peak and the high place, and from the ground in the
+wood at their place (unchanged: the near trees hide the far). `npm run check`, `npm run build`.
+
+**Unseen.** Shimmer in motion (the crowns fade to their mean as a square nears a pixel, so they should not crawl); the person's GPU.

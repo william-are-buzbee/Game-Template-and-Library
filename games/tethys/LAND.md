@@ -142,6 +142,20 @@ the wet forest's understory, the tree as one species that changes its form with 
     built with less, between the tree and its far copy; 4 (not recommended) the swap moved out. Chosen: 1, 2 and 3 — built in v11.335
     ([the far trees](#the-far-trees-v11335)).
 
+## Decided (16 Dec 2026)
+
+17. **No ring where the plants end; the wood to the horizon** (the person, 16 Dec 2026, after v11.342's tree cards — closed unmerged, *"I don't
+    really see much of a difference"*). What they meant: *"our shot … has a hard cutoff line where the trees just cease to exist and it would be great
+    if we could get some distant distant LODs so that the entire visual space is filled with progressively lower poly versions of those trees … I
+    just can't really abide the lack of any plants and then they grow out of the ground in a circle around you."* Their aims, kept together: *"the
+    end of the visual range will have as many trees as possible"*, and the flight *"seamless, smooth, near transitionless"*. Claude's plan, approved
+    (*"Go right ahead with A, then B, then C"*): **A** the ground under the small plants carrying them past their cut; **B** the trees out to the end of
+    the view, then painted on the ground past it; **C** a far shrub layer. What the look found first (tp(−32351, −18416), 848 m up, the person's
+    shot): the ring there is the wood, not the small plants — its trees all stand in the far regions to 1.36 km, but as their top tiers over the
+    shell's fill, a bright sheet at 0.6 of the canopy, so past 450 m the wood read as a lawn, and past 1.36 km the shell was smooth to the horizon.
+    So B went first, and A, built (a speckle of the tussocks' and herbs' spots on the ground past their cut), was parked: from the air and on the
+    ground it changed almost nothing seen. Built in v11.342: [the far wood](#the-far-wood-v11342).
+
 ## Earth's record — what each step solved
 
 | when | the step | what it solved |
@@ -567,6 +581,22 @@ The person's 16 above. A wood tree is now drawn three ways by its distance, all 
   turned tier to tier as the whorls are; the candelabra a bole and three leaders up to three rosettes; the colonnade a ring of eight clumps round an
   inner tier on its columns; the pale emergent a pale trunk forking into four leaders under a lobed dome, grey-green over cream. Each lobe fills
   part of its share of the circle, so the floor and the shell show between, as between the real limbs.
+
+## The far wood (v11.342)
+
+The person's 17 above. Three changes, one rule each:
+- **The fill is the shade, not a sheet** (scene.js `WOOD_FILL`): over 300 → 450 m the ground under a wood takes the canopy's colour at 0.65 of its
+  light and stays on the ground (to v11.341: 0.6 of the canopy's height, at full light).
+- **The regions' copies whole** (far.js `farWoodGeo`'s lite copy): every tier, a lobe fewer, no leaders, on a spike — the pagoda 35 triangles, the
+  candelabra 29, the colonnade 69, the pale emergent 15 (the pool's full copies 44, 62, 144, 76). So the trees stand to the rise (1,040 → 1,360 m on
+  the high tier, 650 → 850 on the low), sinking into the shell over it as before.
+- **The canopy painted on the shell** (scene.js `WOOD_PAINT`, `woodPaintGLSL`; horizon.js on its land): as the shell rises, crowns on a 13 m grid
+  (about the trees' spacing), one a square by its hash against the cover, a radius 0.5–0.75 of the square with five lobes, lit as a dome by the
+  luminary, the floor's shade between and the crowns' shadows on it; the four squares round a pixel asked, so a closed canopy's crowns overlap; where
+  a square is under a pixel, the pattern's mean. The far forests are crowns to the horizon.
+
+What it cost (v11.342's PR): the triangles a frame ×1.02–1.08 at the flight's places (test/gpu.js), the frame ×1.04–1.06 by the proxy (test/fill.js,
+the horizon's land ×1.26–1.54 of its own draw).
 
 ## Holdovers this finds
 
