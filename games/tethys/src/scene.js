@@ -24,7 +24,11 @@ const HASH_FLAGS=(location.hash||'').replace('#','').split(/[&,]/),HASH_TIER=HAS
 // Quality tier: numbers only, never code paths. Override with #low or #high in the URL; else this browser's verdict (v11.199, TIER_SAVED below: the
 // tier its GPU chose); else low on a small touch screen, high anywhere else. why: 'hash', 'machine', 'touch' or 'default'.
 const TIER_LS='tethys.tier';
-const TIER_SAVED=(function(){try{const o=JSON.parse((window.localStorage&&window.localStorage.getItem(TIER_LS))||'null');return o&&(o.tier==='low'||o.tier==='high')?o:null;}catch(e){return null;}})();
+// TIER_FORM (v11.340): a verdict counts only if saved in this form. To v11.337 the buffer kept the boot's pixel ratio through a browser zoom, so a
+// page zoomed out timed a GPU drawing up to 2.4 times the screen's pixels: the person's card read over 20 ms on high and was put low (15 Dec 2026),
+// and on low it read 7, never under the 6 that raises it. Every verdict saved before is that evidence; dropped, the next start judges again.
+const TIER_FORM=2;
+const TIER_SAVED=(function(){try{const o=JSON.parse((window.localStorage&&window.localStorage.getItem(TIER_LS))||'null');return o&&o.form===TIER_FORM&&(o.tier==='low'||o.tier==='high')?o:null;}catch(e){return null;}})();
 const Q=(function(){
   const small=Math.min(screen.width||9999,screen.height||9999)<900;
   const tier=HASH_TIER||(TIER_SAVED?TIER_SAVED.tier:(isTouch&&small)?'low':'high'),why=HASH_TIER?'hash':TIER_SAVED?'machine':(isTouch&&small)?'touch':'default';
@@ -162,7 +166,7 @@ function tierFrame(iv,work){ // main.js, every frame: a sample to tierStep, and 
   else{if(!(iv>0)||iv>250||work>iv*TIER_K.cpu)return;ms=iv;} // no timer: a frame the CPU did not make slow
   const v=tierStep(TIER_S,ms,iv/1000,pl===1);if(!v)return;
   const m=+TIER_S.med.toFixed(1),re=v==='now'&&!(TIER_SAVED&&TIER_SAVED.re&&Date.now()-TIER_SAVED.at<TIER_K.again*1000);
-  try{window.localStorage.setItem(TIER_LS,JSON.stringify({tier:v==='high'?'high':'low',ms:m,from:Q.tier,timer:TIER_S.timer,at:Date.now(),v:String(window.TETHYS_BUILD||''),re:re?1:0,fresh:1}));}catch(e){return;}
+  try{window.localStorage.setItem(TIER_LS,JSON.stringify({tier:v==='high'?'high':'low',ms:m,from:Q.tier,timer:TIER_S.timer,at:Date.now(),v:String((window.TETHYS_BUILD&&window.TETHYS_BUILD.v)||''),form:TIER_FORM,re:re?1:0,fresh:1}));}catch(e){return;}
   if(re){location.reload();return;}
   if(v==='low'||v==='high'){const msg=v==='low'?'this machine\'s GPU: '+m+' ms a frame — the lighter world from the next start (#high keeps this one)':'this machine\'s GPU: '+m+' ms a frame here — the full world from the next start (#low keeps this one)';
     hintEl.textContent=msg;hintEl.style.opacity='1';setTimeout(()=>{if(hintEl.textContent===msg)hintEl.style.opacity='0';},8000);}}

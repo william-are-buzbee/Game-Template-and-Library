@@ -16911,3 +16911,29 @@ test/boot.js's zoom check (v11.338) waits for the buffer to follow, not a fixed 
 
 **Unseen.** The person's GPU: the flora's share at the highland should fall by about half (their probe: 5.7 ms).
 
+## v11.340 — every saved tier judged again: the person was on the low tier for a zoom (15 Dec 2026)
+
+**What was wrong.** The person's screenshots after v11.338 read `low` in the HUD, and they did not know why. Since v11.199 each browser keeps a
+verdict of its machine (scene.js `tierFrame`): a minute of play on the high tier at a median over 20 ms of the GPU's own time is the low tier from
+the next start, and the low is raised again only under 6 ms. Their verdict was timed while the buffer kept the boot's pixel ratio through a browser
+zoom (v11.338's bug): at 60–75% zoom it drew up to 2.4 times their panel's pixels, and their card read over 20. On low it reads 7 ms (their
+screenshots) — never under 6, so it stayed low. The low tier has no antialiasing and a pixel ratio of 1, and the flicker they saw at the trees' edges and
+the dark specks of far crowns over a hill look like that (their crops, enlarged: jagged leaf edges, crowns under a pixel). Not compared on the
+high tier at that place; their next start on high is the test.
+
+The verdict also stored the build as `String(window.TETHYS_BUILD)`, an object: every one says `[object Object]`, so the bad ones could not be told
+from good by their version.
+
+**What changed.** scene.js `TIER_FORM` (2): a saved verdict counts only if it carries this form. Every verdict saved before is dropped, so the
+next start is the default — high on a desktop — and judged again from that start (a machine like the work tower is put low on the menu within
+3 s, as v11.199 does, with one reload). A verdict stores its form and the build's version string. Not changed: the thresholds (20 down, 6 up),
+the person's option 2 of 21 Nov 2026.
+
+**Checked.** test/tier.js: a verdict without the form (as every one saved to v11.339) starts the default tier and is judged again; one with it is
+honoured as before; the frame loop's stored verdict carries form 2 and a version that is not `[object Object]`. `npm run check`, `npm run build`.
+
+**What it cost.** Nothing a frame: the verdict is read once at load.
+
+**Unseen.** Whether the person's card holds high under 20 ms at 100% zoom: by v11.338's proxy about 14 ms at their heaviest place. If it reads
+over 20 again, it goes low again — then the thresholds are the question, and the person's to answer.
+

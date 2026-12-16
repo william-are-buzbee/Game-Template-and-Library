@@ -225,7 +225,7 @@ diversity, believability, review) · `CHANGELOG.md` history · `HANDOFF.md` now 
   silently.** Creatures past 150 m step every other step; `lodNear`/`lodFar` swap parts for baked meshes.
 - **The quality tier** `Q` (scene.js) is numbers, never code paths; `#low`/`#high` force it; else this browser's verdict from its GPU's own time
   (v11.199, `TIER_SAVED`, `tierFrame`: low at once from the menu when high is far too heavy, else from the next start; `tier('forget')` in the console to judge
-  again); else low on small touch screens, high elsewhere. A tier is read at load only: never change `Q` in a session. `Q.cldSh` 0
+  again; a verdict counts only in the form `TIER_FORM` — raise it when the evidence of every saved one is bad, as v11.340 did for the zoom); else low on small touch screens, high elsewhere. A tier is read at load only: never change `Q` in a session. `Q.cldSh` 0
   leaves the cloud shadows out of the shaders (the low tier). `Q.march` is the cloud volume's steps and `Q.vol` the master volume — never one for the other (it once played the game at 80× gain).
 - **Sound** (audio.js): one `AudioContext`; the space read from the geometry round the listener four times a second; beds from the world's
   numbers; an eight-voice pool for placed emitters; `M` mutes.
