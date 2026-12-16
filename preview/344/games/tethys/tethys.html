@@ -239,7 +239,7 @@ body.creator #title{opacity:0!important}
 <div id="fade" class="layer"></div>
 <canvas id="spark" class="layer"></canvas>
 <div id="stats"></div>
-<script>window.TETHYS_BUILD={v:"v11.342",wh:"3d9c95ec8f6a76c3"};</script>
+<script>window.TETHYS_BUILD={v:"v11.342",wh:"e3c40da567ed18f7"};</script>
 <script>
 // loader.js — the page's loader, in tethys.html only, outside the game's bundle and before it: three.js and the world cache fetched side by side, then the
 // game. Since v11.215 (three.js-ready) three.js is loaded as a module — every release after r160 is only that — with import(); its exports are copied onto
@@ -22924,14 +22924,7 @@ function touchEnd(e){
 }
 canvas.addEventListener('touchend',touchEnd);canvas.addEventListener('touchcancel',touchEnd);
 function readTouch(){syncLock();const r=tstate.R;touchGrab=!!(r&&r.moved<12&&performance.now()-r.t0>350);const s=tstate.L;if(!s){touchL=null;return;}const mx=clamp((s.x-s.x0)/70,-1,1),mz=clamp(-(s.y-s.y0)/70,-1,1);touchL={mx:mx,mz:mz,sprint:(s.y0-s.y)/70>1.5};}
-// sizeSync (v11.342): the window's size and pixel ratio as last applied; the resize event applies them, and the frame loop asks again each frame
-// (main.js loop): a browser can change both at once with no resize event (CI's Chromium, ending a device override: boot.js 'back to 100%' failed
-// on some runs of main from v11.338 — the buffer left at the 200% zoom's), so a missed event costs one frame, not the session.
-const SIZE_AT={w:0,h:0,d:0};
-function sizeSync(){if(innerWidth===SIZE_AT.w&&innerHeight===SIZE_AT.h&&(window.devicePixelRatio||1)===SIZE_AT.d)return;SIZE_AT.w=innerWidth;SIZE_AT.h=innerHeight;SIZE_AT.d=window.devicePixelRatio||1;
-  camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();resPrSync();renderer.setSize(innerWidth,innerHeight);vigSize();if(mode==='menu')layoutMenu();}
-SIZE_AT.w=innerWidth;SIZE_AT.h=innerHeight;SIZE_AT.d=window.devicePixelRatio||1; // as scene.js set them at load
-addEventListener('resize',sizeSync);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();resPrSync();renderer.setSize(innerWidth,innerHeight);vigSize();if(mode==='menu')layoutMenu();});
 (function dprWatch(){if(!window.matchMedia)return;const m=window.matchMedia('(resolution: '+(window.devicePixelRatio||1)+'dppx)');if(!m||!m.addEventListener)return; // the ratio changed without a resize (v11.338, scene.js resPrSync)
   const f=()=>{m.removeEventListener('change',f);if(resPrSync())vigSize();dprWatch();};m.addEventListener('change',f);})();
 
@@ -23178,7 +23171,7 @@ window.bootFinish=bootFinish;window.__boot=BOOT; // the benches (test/gpu.js): t
 profileLoad(()=>{if(HASH_FLAGS.indexOf('creator')>=0)grantCreator();menuRefresh(bootSlot);}); // the profile and the slots (save.js), then the menu's creator word and its list; #creator grants the creator
 let last=performance.now();
 function loop(now){
-  requestAnimationFrame(loop);sizeSync();chemoStep(4); // sizeSync (v11.342, input.js): a resize no event announced // the basins' flood a slice a frame until it is built (v11.113, world.js)
+  requestAnimationFrame(loop);chemoStep(4); // the basins' flood a slice a frame until it is built (v11.113, world.js)
   const idleM=mode==='menu'&&menu.idle&&BOOT.done;if(idleM&&now-last<MENU_IDLE_IV)return; // v11.202: the menu nobody is moving the mouse over draws at ~30 fps, not the screen's rate (menu.js MENU_IDLE_IV)
   const f0=performance.now(),iv=now-last,dt=clamp(iv/1000,0,0.05);last=now; // dt: the frame's own interval, for what is only seen; the sim steps SIM_STEP below (v11.210, step.js)
   readTouch();bootTick(iv); // the boot's stages (v11.189), before the streaming they gate
