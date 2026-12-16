@@ -30,19 +30,19 @@ function hzUniforms(){const L=(THREE.ShaderLib&&THREE.ShaderLib.lambert&&THREE.S
 const HZ_VS_HEAD='uniform vec3 uFogC;uniform mat3 uFogR;uniform vec4 uFogW;varying float vFogDepth;varying vec3 vFogPos;\n'; // the fog's vertex stage by hand: vFogPos is the dropped world position
 const HZ_FS_HEAD='#define USE_FOG\n'+DITHER_PARS+'\n'; // then the chunk: fogAir, skyLite, the mist
 function hzMat(vs,fs){return new THREE.ShaderMaterial({uniforms:hzUniforms(),vertexShader:vs,fragmentShader:fs,vertexColors:true,side:THREE.DoubleSide,fog:false});}
-const HZ_WOOD=woodK('distance(w,uFogC)')+'float wdY=aWood.y*wdK;'; // the wood's shell (v11.180, scene.js woodGLSL): the same rule by hand — past the far plane it is always up (WOOD_RISE ends at 0.85 of it)
+const HZ_WOOD=woodK('distance(w,uFogC)')+'float wdY=aWood.y*wdK;'; // the wood's shell (v11.180, scene.js woodGLSL): the same rule by hand — down past the far plane to WOOD_RISE, the field's end (v11.344; to v11.342 always up here, the rise ending at 0.85 of it)
 const HZ_TERRAIN_MAT=hzMat(HZ_VS_HEAD+'attribute vec4 aWood;varying vec3 vCol;varying vec3 vN;void main(){vec3 w=(modelMatrix*vec4(position,1.0)).xyz;vec2 dd=w.xz-uFogC.xz;float dr=dot(dd,dd)*'+(0.5/HZ_R).toExponential(6)+';'+HZ_WOOD+'vec4 mv=modelViewMatrix*vec4(position.x,position.y-dr+wdY,position.z,1.0);vFogDepth=length(mv.xyz);vFogPos=vec3(w.x,w.y-dr+wdY,w.z);'+WOOD_DEC+'vCol=mix(color,wdC*aWood.z*wdL,aWood.x*wdF);vN=normal;gl_Position=projectionMatrix*mv;}',
   HZ_FS_HEAD+THREE.ShaderChunk.fog_pars_fragment+'\nvarying vec3 vCol;varying vec3 vN;void main(){vec3 dv=vFogPos-uFogC;float d=length(dv);if(d<uHzMin)discard;float dr=dot(dv.xz,dv.xz)*'+(0.5/HZ_R).toExponential(6)+';vec3 n=normalize(vN);float sd=max(dot(n,uFogS.xyz),0.0);'+(Q.cldSh?'if(sd>0.0)sd*=cloudKs(vec3(vFogPos.x,vFogPos.y+dr,vFogPos.z)).x;':'')+'vec3 col=vCol*(mix(uHzFG,uHzFS,0.5+0.5*n.y)+uHzKey*sd);'+ // v11.288: the world's lights (HZ_LIT) and the point's cloud at its height over the curve, not the dropped one
   'vec3 rd=dv/max(d,1e-3);col=fogAir(col,uFogC,rd,d,1.0,dr);gl_FragColor=vec4(dithering(toneC(eyeC(col,uSkE.w),uSkD.w)),1.0);}'); // uSkE.w: the eye's gain (v11.159; v11.162 its colour, eyeC), as the world's fog chunk takes it // lit by the sky's own uniforms (the zenith and horizon as the ambient, the sun's colour by dayK), an approximation of the world's hemisphere and sun that the haze at 1.3 km hides
 HZ_TERRAIN_MAT.defaultAttributeValues=Object.assign({},HZ_TERRAIN_MAT.defaultAttributeValues,{aWood:[0,0,1,0]}); // every member carries aWood; the default is for safety (scene.js TERRAIN_MAT)
 HZ_TERRAIN_MAT.uniforms.uHzMin={value:FAR*HZ_SEA0};HZ_TERRAIN_MAT.uniforms.uHzKey=HZ_LIT.key;HZ_TERRAIN_MAT.uniforms.uHzFS=HZ_LIT.fs;HZ_TERRAIN_MAT.uniforms.uHzFG=HZ_LIT.fg;HZ_TERRAIN_MAT.fragmentShader='uniform float uHzMin;uniform vec3 uHzKey;uniform vec3 uHzFS;uniform vec3 uHzFG;\n'+HZ_TERRAIN_MAT.fragmentShader; // v11.86.1: the land mesh draws only past HZ_SEA0 of the far plane, where the sea disc starts and the main pass hands over — nearer, its Q.hz-metre triangles can stand over the camera where the fine ground is a hollow (the tuff cone's crater: from its floor the sky was the mesh's tan underside; the person, 23 Sep 2026), and nothing in the main pass covers the sky
 // The crown copies past the far plane (v11.343, scene.js WOOD_CROWN; far.js farCrownGeo, woodPack): the regions' crowns from their tree's hand-over
-// (by view depth, as the main pass's crown material leaves it) to WOOD_RISE, where they sink into the shell as it rises — drawn here because the main
+// (by view depth, as the main pass's crown material leaves it) to its own end (WOOD_FIELD.end, v11.344: the field's start; to v11.343 sunk over WOOD_RISE) — drawn here because the main
 // pass ends at FAR. The land's light and air (HZ_TERRAIN_MAT's fragment, every distance), the curve's drop;
 // its shape by the instance (aShape; scene.js CROWN_GLSL). On the regions' own instance buffers (the main pass's crown mesh's), so one pack serves both.
 const HZ_CROWN_MAT=(()=>{const C=WOOD_CROWN,m=hzMat(HZ_VS_HEAD+'attribute vec4 aShape;uniform vec4 uHzF;varying vec3 vCol;varying vec3 vN;'+CROWN_N_GLSL+'void main(){vec3 cb=(modelMatrix*vec4(instanceMatrix[3].xyz,1.0)).xyz;float ld=distance(cb,uFogC),hh='+crownHash('instanceMatrix')+';'+
   'if(dot(cb-uFogC,uHzF.xyz)<=mix('+C.hz[0].toFixed(1)+','+C.hz[1].toFixed(1)+',hh)){gl_Position=vec4(2.0,2.0,2.0,1.0);return;}'+CROWN_GLSL+
-  'vec4 w=modelMatrix*instanceMatrix*vec4(cp*(1.0-smoothstep('+WOOD_RISE[0].toFixed(1)+','+WOOD_RISE[1].toFixed(1)+',ld)),1.0);vec2 dd=w.xz-uFogC.xz;w.y-=dot(dd,dd)*'+(0.5/HZ_R).toExponential(6)+';'+
+  'if(ld>mix('+WOOD_FIELD.end[0].toFixed(1)+','+WOOD_FIELD.end[1].toFixed(1)+',hh)){gl_Position=vec4(2.0,2.0,2.0,1.0);return;}vec4 w=modelMatrix*instanceMatrix*vec4(cp,1.0);vec2 dd=w.xz-uFogC.xz;w.y-=dot(dd,dd)*'+(0.5/HZ_R).toExponential(6)+';'+
   'vec4 mv=viewMatrix*w;vFogDepth=length(mv.xyz);vFogPos=w.xyz;vCol=color*instanceColor;mat3 im=mat3(instanceMatrix);vN=mat3(modelMatrix)*im*(crownN()/vec3(dot(im[0],im[0]),dot(im[1],im[1]),dot(im[2],im[2])));gl_Position=projectionMatrix*mv;}',
   HZ_TERRAIN_MAT.fragmentShader.replace('if(d<uHzMin)discard;',''));
   Object.assign(m.uniforms,{uHzF:{value:HZ_FADE.u},uHzMin:{value:0},uHzKey:HZ_LIT.key,uHzFS:HZ_LIT.fs,uHzFG:HZ_LIT.fg});return m;})();
@@ -93,7 +93,7 @@ function hzSetup(){if(HZ)return HZ;const E=hzExtent(),S=Q.hz,C=S*HZ_C,x0=E[0],z0
   // (v11.107: and a bare summit over the sea, to its terraces' foot — the low island m150, 50 m, the first record with no land or rim above water)
   // are sampled at all; of them, a cell is live with a corner over the cut or a rim through it. h: the top's height for its sight (v11.113)
   const tops=ISLANDS.map(R=>({x:R.x,z:R.z,t:((R.land?R.land.r:R.rimR!==undefined?R.rimR+R.rimW:R.h0>0&&R.terr?R.terr.r1:0)*1.16)*R.sc+C*0.75,r:(R.rimR||0)*R.sc,w:(R.rimW||0)*R.sc+C,id:R.id,
-    h:R.land?R.land.h:R.rimR!==undefined?(R.rimH||0)+6:R.h0+(R.knob||0),to:0})).filter(q=>q.t>C*0.75); // to: set below, in the literal so every top is one shape (v11.193, test/types.js)
+    h:R.land?R.land.h:R.rimR!==undefined?(R.rimH||0)+6:R.h0+(R.knob||0),to:0,lat:null})).filter(q=>q.t>C*0.75); // to: set below, in the literal so every top is one shape (v11.193, test/types.js); lat (v11.344): its land's lattice once built, for the field (hzLat)
   for(const q of tops){const R=ISLANDS.find(I=>I.id===q.id);q.to=R&&R.lmax?(q.t-C*0.75)/R.lmax+C*0.75:q.t;} // v11.135: the order by an island's size without its farthest lobe (t, the cells' and the sight's, is its bound)
   HZ={S,C,x0,z0,nx,nz,cx:Math.ceil((nx-1)/HZ_C),cz:Math.ceil((nz-1)/HZ_C),tops,built:new Set(),queue:[],n:{cells:0,v:0,t:0,ms:0}};gndSetup(x0,z0,S,tops);return HZ;} // v11.325: the march's ground (atmosphere.js GND), filled as the members are built
 function hzSight(q,cy){return 3570*(Math.sqrt(Math.max(cy,2))+Math.sqrt(Math.max(q.h,1)))+q.t;} // m: how far off the member's top can stand above the camera's horizon
@@ -115,7 +115,7 @@ function* hzMember(m){const H=hzSetup(),{S,C,x0,z0,nx,nz,cx,cz,tops}=H,t0=perfor
   for(let c=0;c<cells.length;c+=2){const ci=cells[c],cj=cells[c+1];
     for(let j=cj*HZ_C;j<Math.min((cj+1)*HZ_C,nz-1);j++)for(let i=ci*HZ_C;i<Math.min((ci+1)*HZ_C,nx-1);i++){if(hAt(i,j)<HZ_CUT&&hAt(i+1,j)<HZ_CUT&&hAt(i,j+1)<HZ_CUT&&hAt(i+1,j+1)<HZ_CUT)continue;const A=use(i,j),B=use(i+1,j),Cc=use(i,j+1),D=use(i+1,j+1);idx.push(A,Cc,B,B,Cc,D);} // a→b along +x, a→c along +z, the far layer's winding
     if(performance.now()-tq>HZ_MS){yield;tq=performance.now();}}
-  H.built.add(m);H.n.cells+=cells.length/2;gndFlush();H.n.ms+=performance.now()-t0;if(!idx.length)return;
+  H.built.add(m);H.n.cells+=cells.length/2;gndFlush();H.n.ms+=performance.now()-t0;if(!idx.length)return;hzLat(m,keep,pos,wd,nx);
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nrm,3));g.setAttribute('aWood',new THREE.Float32BufferAttribute(wd,4));g.setIndex(idx);
   g.computeBoundingSphere();if(g.boundingSphere)g.boundingSphere.radius+=HZ_DROP;
   const mesh=new THREE.Mesh(g,HZ_TERRAIN_MAT);mesh.name=m.id;mesh.position.set(ox,0,oz);hzLand.add(mesh);H.n.v+=pos.length/3;H.n.t+=idx.length/3;}
@@ -144,12 +144,73 @@ function hzSeaBuild(){const K=18,NS=96,r0=FAR*HZ_SEA0,p=[],c=[],ix=[];for(let k=
   for(let k=0;k<K+HZ_IN+1;k++)for(let s=0;s<NS;s++){const a=k*NS+s,b=k*NS+(s+1)%NS,cc=a+NS,d=b+NS;ix.push(a,cc,b,b,cc,d);}
   const sgm=new THREE.BufferGeometry();sgm.setAttribute('position',new THREE.Float32BufferAttribute(p,3));sgm.setAttribute('color',new THREE.Float32BufferAttribute(c,3));sgm.setIndex(ix);hzSea=new THREE.Mesh(sgm,HZ_SEA_MAT);hzSea.frustumCulled=false;hzScene.add(hzSea);}
 function hzStep(){if(!HZ)return;const t0=performance.now();try{while(performance.now()-t0<HZ_MS){if(!hzG){const q=HZ.queue.shift();if(!q)return;q.queued=false;if(HZ.built.has(q))continue;hzG=hzMember(q);}if(hzG.next().done)hzG=null;}}catch(e){hzG=null;console.warn('the horizon tier could not build: '+e.message);}} // the queue's members one at a time, HZ_MS a frame (v11.113)
+// The field (v11.344, LAND.md decided 19; scene.js WOOD_FIELD): the wood past the regions, to WOOD_FIELD.far — crowns made from the horizon's own land
+// as each member is built (hzLat: its lattice's heights and aWood, kept where it has any wood), in tiles of WOOD_FIELD.tile lattice steps made as the
+// camera comes near them (fieldTile, WOOD_FIELD.ms a frame). In each lattice quad, k×k places a side (WOOD_FIELD.sp apart), each jittered and kept
+// where its hash is under the cover there; it stands on the horizon mesh's own triangle (so on the land drawn under it), as tall as the canopy there
+// (aWood.y, ±15%), in the canopy's colour and light (aWood.w, .z: the shell's). A tile's crowns are sorted by a second hash, hf: past WOOD_FIELD.end[1]
+// a crown stands where hf < k(d) = (end[1]/d)² — the farther, the fewer, by the square, so as many a degree of the view at every distance — and the
+// survivors are widened by 1/√k, so the wood covers its ground as it did (fieldPack takes the prefix a tile can need; the shader thins each
+// crown by its own distance, shrinking it away over the last WOOD_FIELD.fade of its share — no pop). Its near end is the regions' crowns' far one
+// (each by its own hash over WOOD_FIELD.end), its far end the shell's rise (WOOD_RISE), where it shrinks into the shell. One draw, in this pass.
+const FIELD={tiles:new Map(),geo:null,mesh:null,cap:0,n:0,px:NaN,py:NaN,pz:NaN,fwd:new THREE.Vector3(),dirty:false,f:0};
+function fieldHash(a,b,s){let h=Math.imul(a,0x27d4eb2d)^Math.imul(b,0x165667b1)^Math.imul(s,0x9e3779b1);h=Math.imul(h^(h>>>15),0x85ebca6b);h=Math.imul(h^(h>>>13),0xc2b2ae35);return ((h^(h>>>16))>>>0)/4294967296;} // [0, 1) from three integers
+function hzLat(m,keep,pos,wd,nx){let i0=1e9,i1=-1,j0=1e9,j1=-1,any=false;for(const [k,v] of keep){const i=k%nx,j=(k-i)/nx;if(i<i0)i0=i;if(i>i1)i1=i;if(j<j0)j0=j;if(j>j1)j1=j;if(wd[v*4]>0.02)any=true;}
+  if(!any)return;const w=i1-i0+1,h=j1-j0+1,Hh=new Float32Array(w*h).fill(NaN),W=new Float32Array(w*h*4);
+  for(const [k,v] of keep){const i=k%nx,j=(k-i)/nx,q=(j-j0)*w+(i-i0);Hh[q]=pos[v*3+1];for(let t=0;t<4;t++)W[q*4+t]=wd[v*4+t];}
+  m.lat={i0:i0,j0:j0,w:w,h:h,H:Hh,W:W};fieldDrop(i0,j0,i1,j1);} // NaN where the member has no vertex
+function fieldDrop(i0,j0,i1,j1){const T=WOOD_FIELD.tile;for(const [k,t] of FIELD.tiles)if(t.ti*T<=i1&&(t.ti+1)*T>=i0&&t.tj*T<=j1&&(t.tj+1)*T>=j0)FIELD.tiles.delete(k);FIELD.dirty=true;} // a new member's tiles made again
+function fieldTile(ti,tj){const H=hzSetup(),S=H.S,FL=WOOD_FIELD,T=FL.tile,k=Math.max(1,Math.round(S/FL.sp)),a0=ti*T,b0=tj*T,L=[];
+  const mem=H.tops.filter(m=>m.lat&&m.lat.i0<a0+T&&m.lat.i0+m.lat.w>a0&&m.lat.j0<b0+T&&m.lat.j0+m.lat.h>b0).map(m=>m.lat);
+  for(let j=b0;j<b0+T&&mem.length;j++)for(let i=a0;i<a0+T;i++){let M=null,q=0;
+    for(const A of mem){const ii=i-A.i0,jj=j-A.j0;if(ii<0||jj<0||ii+1>=A.w||jj+1>=A.h)continue;q=jj*A.w+ii;const h=A.H;if(isNaN(h[q])||isNaN(h[q+1])||isNaN(h[q+A.w])||isNaN(h[q+A.w+1]))continue;M=A;break;}
+    if(!M)continue;const W=M.W,qa=q*4,qb=qa+4,qc=(q+M.w)*4,qd=qc+4;if(Math.max(W[qa],W[qb],W[qc],W[qd])<0.02)continue;
+    const ha=M.H[q],hb=M.H[q+1],hc=M.H[q+M.w],hd=M.H[q+M.w+1];
+    for(let b=0;b<k;b++)for(let a=0;a<k;a++){const gi=i*k+a,gj=j*k+b,u=(a+fieldHash(gi,gj,1))/k,v=(b+fieldHash(gi,gj,2))/k,wa=(1-u)*(1-v),wb=u*(1-v),wc=(1-u)*v,wq=u*v;
+      if(fieldHash(gi,gj,3)>=wa*W[qa]+wb*W[qb]+wc*W[qc]+wq*W[qd])continue;const ch=wa*W[qa+1]+wb*W[qb+1]+wc*W[qc+1]+wq*W[qd+1];if(ch<4)continue;
+      const y=u+v<=1?ha+u*(hb-ha)+v*(hc-ha):hd+(1-u)*(hc-hd)+(1-v)*(hb-hd); // the mesh's own triangles: a,c,b and b,c,d (hzMember's winding)
+      const qn=wa>=Math.max(wb,wc,wq)?qa:wb>=Math.max(wc,wq)?qb:wc>=wq?qc:qd,p=W[qn+3],R=Math.floor(p/65536),g=Math.floor((p-R*65536)/256),B=p-R*65536-g*256,kl=(wa*W[qa+2]+wb*W[qb+2]+wc*W[qc+2]+wq*W[qd+2])*FL.l/255; // the colour the nearest corner's (packed, scene.js WOOD_DEC), the light the bilinear's
+      L.push(fieldHash(gi,gj,4),H.x0+(i+u)*S,y,H.z0+(j+v)*S,ch*(FL.hk[0]+FL.hk[1]*fieldHash(gi,gj,5)),R*kl,g*kl,B*kl);}}
+  const n=L.length/8,o=Array.from({length:n},(_,t)=>t).sort((x,y)=>L[x*8]-L[y*8]),P=new Float32Array(n*4),Qd=new Float32Array(n*4);let y0=Infinity,y1=-Infinity;
+  o.forEach((s,t)=>{P[t*4]=L[s*8+1];P[t*4+1]=L[s*8+2];P[t*4+2]=L[s*8+3];P[t*4+3]=L[s*8];for(let c=0;c<4;c++)Qd[t*4+c]=L[s*8+4+c];y0=Math.min(y0,L[s*8+2]);y1=Math.max(y1,L[s*8+2]+L[s*8+4]);});
+  return {ti:ti,tj:tj,n:n,P:P,Q:Qd,y0:y0,y1:y1};} // P: x, y, z, hf; Q: the height, the colour
+function fieldSees(x,y,z,r){const P=frustum.planes;if(!P)return true;for(let i=0;i<4;i++){const p=P[i];if(p.normal.x*x+p.normal.y*y+p.normal.z*z+p.constant<-r)return false;}return true;} // the view's four sides (chunks.js frustum), the far plane not: the field is past it
+function fieldShare(d){const r=WOOD_FIELD.end[1]/Math.max(d,1);return Math.min(1,r*r);} // the share of a tile's crowns standing at d (the shader's k)
+const FIELD_MAT=(()=>{const FL=WOOD_FIELD,f=v=>v.toFixed(4),E0=f(FL.end[0]),E1=f(FL.end[1]),G='{gl_Position=vec4(2.0,2.0,2.0,1.0);return;}',m=hzMat(HZ_VS_HEAD+'attribute vec4 aP;attribute vec4 aQ;varying vec3 vCol;varying vec3 vN;void main(){'+
+  'vec3 cb=(modelMatrix*vec4(aP.xyz,1.0)).xyz;float ld=distance(cb,uFogC),hf=aP.w,k=min(1.0,'+E1+'/max(ld,1.0));k*=k;if(hf>=k||ld<mix('+E0+','+E1+',fract(hf*61.7)))'+G+
+  'float s=(1.0-smoothstep(k*'+f(1-FL.fade)+',k,hf))*(1.0-smoothstep('+f(WOOD_RISE[0])+','+f(WOOD_RISE[1])+',ld)),H=aQ.x*s,r='+f(FL.r*FL.w)+'*min(inversesqrt(k),'+f(FL.wmax)+')*H,yw=fract(hf*113.0)*6.2832,cy=cos(yw),sy=sin(yw);'+
+  'vec2 px=vec2(cy*position.x-sy*position.z,sy*position.x+cy*position.z),nx=vec2(cy*normal.x-sy*normal.z,sy*normal.x+cy*normal.z);float yy=position.y>0.5?'+f(FL.shape[1])+':(position.y<-0.5?'+f(FL.shape[2])+':'+f(FL.shape[0])+');'+
+  'vN=vec3(nx.x,normal.y,nx.y);'+ // the ring's out, the apex's up, the foot's down: smooth between
+  'vec4 w=vec4(cb.x+px.x*r,cb.y+yy*H,cb.z+px.y*r,1.0);vec2 dd=w.xz-uFogC.xz;w.y-=dot(dd,dd)*'+(0.5/HZ_R).toExponential(6)+';vec4 mv=viewMatrix*w;vFogDepth=length(mv.xyz);vFogPos=w.xyz;vCol=color*aQ.yzw;gl_Position=projectionMatrix*mv;}',
+  HZ_TERRAIN_MAT.fragmentShader.replace('if(d<uHzMin)discard;',''));Object.assign(m.uniforms,{uHzMin:{value:0},uHzKey:HZ_LIT.key,uHzFS:HZ_LIT.fs,uHzFG:HZ_LIT.fg});return m;})();
+function fieldGeo(cap){const g=new THREE.InstancedBufferGeometry(),pos=[],nor=[],col=[],ku=[1.06,1.06,1.0],kd=[0.86,0.88,0.9].map(v=>v*WOOD_LENS.kd),ix=[]; // far.js CROWN_GEO's colours, three sides on five shared vertices (the ring, the apex, the foot: smooth, a blob at its distance; 6 triangles, 5 vertices)
+  for(let i=0;i<3;i++){const a=i/3*TAU;pos.push(Math.cos(a),0,Math.sin(a));nor.push(Math.cos(a),0,Math.sin(a));col.push(ku[0],ku[1],ku[2]);ix.push(i,3,(i+1)%3,i,(i+1)%3,4);} // wound as CROWN_GEO's: the face looks out
+  pos.push(0,1,0,0,-1,0);nor.push(0,1,0,0,-1,0);col.push(ku[0],ku[1],ku[2],kd[0],kd[1],kd[2]);
+  g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(ix);
+  for(const a of ['aP','aQ'])g.setAttribute(a,new THREE.InstancedBufferAttribute(new Float32Array(cap*4),4).setUsage(THREE.DynamicDrawUsage));g.instanceCount=0;return g;}
+// each frame above the water: the tiles within WOOD_FIELD.far made (WOOD_FIELD.ms of them a frame) and, once the camera has moved WOOD_FIELD.step or
+// a tile has changed, the crowns each can show packed into the one mesh about the camera (a tile's prefix to k at its nearest, a step nearer)
+const FLD_FWD=new THREE.Vector3();
+function fieldStep(){const H=HZ,F=FIELD,c=camera.position,FL=WOOD_FIELD;if(!H)return;camera.getWorldDirection(FLD_FWD);if(Math.hypot(c.x-F.px,c.y-F.py,c.z-F.pz)<FL.step&&FLD_FWD.dot(F.fwd)>Math.cos(FL.turn)&&!F.dirty)return;
+  const t0=performance.now(),T=FL.tile*H.S,mi=Math.ceil((H.nx-1)/FL.tile)-1,mj=Math.ceil((H.nz-1)/FL.tile)-1,R=FL.far+FL.step,ia=Math.max(0,Math.floor((c.x-R-H.x0)/T)),ib=Math.min(mi,Math.floor((c.x+R-H.x0)/T)),ja=Math.max(0,Math.floor((c.z-R-H.z0)/T)),jb=Math.min(mj,Math.floor((c.z+R-H.z0)/T));
+  const got=[];let miss=0,need=0;
+  for(let tj=ja;tj<=jb;tj++)for(let ti=ia;ti<=ib;ti++){const x0=H.x0+ti*T,z0=H.z0+tj*T,dn=Math.hypot(Math.max(x0-c.x,0,c.x-x0-T),Math.max(z0-c.z,0,c.z-z0-T));if(dn>FL.far+FL.step)continue; /* a step's margin each way: what the next step can bring in */
+    const key=tj*(mi+1)+ti;let t=F.tiles.get(key);if(!t){if(performance.now()-t0>FL.ms){miss++;continue;}t=fieldTile(ti,tj);F.tiles.set(key,t);}if(!t.n)continue;
+    if(Math.hypot(Math.max(Math.abs(c.x-x0),Math.abs(c.x-x0-T)),Math.max(Math.abs(c.z-z0),Math.abs(c.z-z0-T)),Math.max(Math.abs(c.y-t.y0),Math.abs(c.y-t.y1)))<FL.end[0]-FL.step)continue;
+    if(!fieldSees(x0+T/2,(t.y0+t.y1)/2,z0+T/2,Math.hypot(T*0.7072,(t.y1-t.y0)/2)+(dn+T)*Math.sin(FL.cone)))continue;const kk=fieldShare(dn-FL.step);let lo=0,hi=t.n;while(lo<hi){const m=(lo+hi)>>1;if(t.P[m*4+3]<kk)lo=m+1;else hi=m;}if(lo){got.push(t,lo);need+=lo;}}
+  F.dirty=miss>0;if(miss&&(F.f++%8))return;F.px=c.x;F.py=c.y;F.pz=c.z;F.fwd.copy(FLD_FWD);if(F.dirty)F.px=NaN; // while tiles are still being made, a pack every 8 frames of what there is
+  if(F.tiles.size>4096)for(const [k,t] of F.tiles){const x0=H.x0+t.ti*T,z0=H.z0+t.tj*T;if(Math.hypot(Math.max(x0-c.x,0,c.x-x0-T),Math.max(z0-c.z,0,c.z-z0-T))>FL.far*1.5)F.tiles.delete(k);}
+  if(!F.mesh){F.geo=fieldGeo(F.cap=Math.max(4096,need*1.5|0));F.mesh=new THREE.Mesh(F.geo,FIELD_MAT);F.mesh.frustumCulled=false;F.mesh.name='field';F.mesh.renderOrder=-1; /* before the land: what it covers is not lit too */hzScene.add(F.mesh);}
+  else if(need>F.cap){const g=fieldGeo(F.cap=need*1.5|0);F.mesh.geometry=g;F.geo.dispose();F.geo=g;}
+  const aP=/** @type {any} */(F.geo.attributes.aP),aQ=/** @type {any} */(F.geo.attributes.aQ),P=aP.array,Qd=aQ.array,ox=Math.round(c.x),oz=Math.round(c.z);let o=0;
+  for(let g=0;g<got.length;g+=2){const t=got[g],m=got[g+1];P.set(t.P.subarray(0,m*4),o*4);Qd.set(t.Q.subarray(0,m*4),o*4);for(let s=o;s<o+m;s++){P[s*4]-=ox;P[s*4+2]-=oz;}o+=m;}
+  F.mesh.position.set(ox,0,oz);F.geo.instanceCount=o;F.n=o;F.mesh.visible=o>0;if(o){poolUp(aP,0,o,4);poolUp(aQ,0,o,4);}}
 const HZ_FWD=new THREE.Vector3(); // v11.324: the camera's forward for the ground's hand-over to this pass (scene.js HZ_FADE)
 // the frame's render (main.js): above the water the horizon pass first, then the world over it with the depth cleared; below, the world alone
 function renderFrame(){const above=wasAbove===true&&!!renderer.clearDepth;if(!above&&!skyUnder())sky.visible=false;const wd=wdBegin(); // v11.326 (scene.js WD): the world into its own target, its depth kept
   // v11.240 (atmosphere.js skyUnder): under the water the dome and its clouds only when they can reach the screen // the cloud volume's own pass first (v11.188, atmosphere.js CLDP)
   if(above&&!hzTried){hzTried=true;try{hzSeaBuild();hzSetup();}catch(e){console.warn('the horizon tier could not build: '+e.message);}}
-  if(above&&HZ){hzWatch(camera.position.x,camera.position.y,camera.position.z);hzStep();}
+  if(above&&HZ){hzWatch(camera.position.x,camera.position.y,camera.position.z);hzStep();fieldStep();}
   // v11.327 (CLOUDS.md §11, stage 2): above the water with the world's target and the cloud pass, the clouds by the world's depth (atmosphere.js
   // cloudOver): the horizon pass into the depth range's back half and the world into its front half (WD.split), so neither is cleared and the
   // depth holds both; then the march to it, laid over what was drawn, and the dome last, on the samples nothing was drawn on (its cloud its own)

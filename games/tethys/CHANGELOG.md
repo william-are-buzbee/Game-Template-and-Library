@@ -17024,3 +17024,42 @@ to 0.6: the glide's frame 2,261 → 2,447 ms (×1.08), the wood's 2,871 → 2,70
 pass draws them; test/woodfar.js packs them (every cell in reach, each tree its own, both passes on one buffer). `npm run check`, `npm run build`.
 
 **Unseen.** The person's GPU; the flight through it (a crown changing pass or tier mid-flight, the regions built late at the edge of 2.1 km).
+
+## v11.344 — the field: the wood to 8 km (16 Dec 2026)
+
+**What was asked.** The person, with v11.343's crowns: *"Keep going after that with the distant tree ideas."* (LAND.md decided 19; their 17: *"the
+end of the visual range will have as many trees as possible"*). To v11.343 the crowns ended where the built regions end, 2.1 km (1.5 low), sinking
+into the shell, smooth from there to the horizon.
+
+**What changed.**
+- horizon.js `hzLat`: each horizon member keeps its lattice as it is built — the heights and the wood (`aWood`: cover, canopy height, light, colour)
+  at every point, where it has any wood — and a new member's tiles are made again (`fieldDrop`).
+- horizon.js `fieldTile`: a tile of 5×5 lattice quads (500 m high, 1 km low); in each quad 5×5 places (20 m apart high, 40 low), each jittered and
+  kept where its hash is under the bilinear cover, standing on the horizon mesh's own triangle under it, as tall as the canopy there (0.75–1.05 of
+  it), in its colour at 1.26 of its light, sorted by a second hash. Matched to the regions' crowns round m168's coast wood: the regions stand 92,686
+  crowns where the field makes 33,232, so a field crown is 1.8 times as wide; their tops 16.4 m on both; their colours within 3%.
+- horizon.js `FIELD_MAT`, `fieldGeo`: one three-sided crown on 5 shared vertices, 6 triangles; past `WOOD_FIELD.end[1]` a crown stands where its hash
+  is under k = (end[1] / d)², widened by 1/√k (to 4×), shrinking away over the last fifth of its share; it starts at its own distance over
+  `WOOD_FIELD.end` (far plane + 250 → + 500 m) and shrinks into the shell over `WOOD_RISE`.
+- horizon.js `fieldStep` (each frame above the water, after `hzStep`): the tiles within reach made 2 ms a frame, and every 50 m moved or quarter
+  radian turned the crowns each tile can show (its prefix to k a step nearer than its nearest point, within 20° of the view's sides) packed into
+  one mesh in the horizon pass, drawn before the land. One draw.
+- scene.js `WOOD_FIELD`; `WOOD_RISE` the field's end, 6.4 → 8 km high, 4 → 5 low (v11.343 1.85 → 2.1 km). The regions' crowns end each at its own
+  distance over `WOOD_FIELD.end` (`crownMaterial`, horizon.js `HZ_CROWN_MAT`; to v11.343 they sank into the shell there).
+- In review: the first build drew every crown in reach, all the way round, 18 vertices each — at the high place (2.2 km up) triangles ×2.10 and the
+  proxy's frame ×1.20; packing the view's cone, 5 shared vertices and drawing before the land brought it to ×1.41 and ×1.14. From 2 km up a white
+  patch on a hill showed the crowns standing out of it: the cloud there lies mostly inside the land, its top skimming the ground (made 100 m tall the
+  crowns stood clear of it too), and the flat shell never showed it.
+
+**What it cost** (against v11.343, 1600×900). test/gpu.js: draws +1 where the field shows; triangles — high 0.49 → 0.69M (×1.41), wood 2.97 →
+3.25M (×1.09), glide 2.44 → 2.64M (×1.08), coast ×1.06, peak ×1.05, shore ×1.04; forest, atoll, open and canopy unchanged; a program more.
+test/fill.js (SwiftShader, a proxy): the frame at the high place 1,166 → 1,329 ms (×1.14; the field ~190 ms, mostly its pixels — 200k triangles a
+few pixels each), the glide 2,265 → 2,302 (×1.02), the wood 2,638 → 2,783 (×1.05). The CPU's side unchanged (2.4–4.0 ms, the noise); a pack
+copies ~50k crowns, about every second of a fast glide.
+
+**Checked.** Before and after at the glide (high and low), the high place from 2 km up and the person's place; the field hidden, flattened and made
+giant to see what the cloud on the hill was; test/horizon.js: the members' lattices, the tiles, the cover's rate, and the pack against the shader's
+own rule after a move and a turn; test/woodfar.js packs the regions' crowns to their new end. `npm run check`, `npm run build`.
+
+**Unseen.** The person's GPU; the flight (a pack every 50 m and quarter turn, tiles made as they come into reach), and the person's place in clear air
+(the shots there were in cloud and at night).
