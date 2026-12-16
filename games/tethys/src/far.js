@@ -302,6 +302,21 @@ function farWoodGeo(form,lite){const T=[],W=WOOD_FAR[form],TR=W.tr||WOOD_C.trunk
     farStar(T,x,z,c[0],c[1],lite?Math.max(3,c[2]-2):c[2],a+0.3,c[3],sh(c[4],CK),L.up*2,L.dn,L.kd);}} // a rosette's plates and its upright: twice the lens's rise
   for(let t=0;t<W.t.length;t++){const [y,r,n,fill,sun]=W.t[t];farStar(T,0,0,y,r,lite?Math.max(4,n-1):n,0.4+t*0.63,lite?Math.min(1,fill+0.1):fill,sh(sun,LK),L.up,L.dn,L.kd);}
   return impGeo(T);}
+// The crown copy (v11.343, scene.js WOOD_CROWN): a form's crown as two four-sided cones on its widest ring — the tier or the clusters' reach the region
+// copy draws widest (WOOD_CROWN.r of it, the lobes' gaps taken in), at that ring's height, its apex at the highest lens's top and its foot at the lowest's
+// underside — the top lit as the sunlit tier, the underside in the lens's shade; no trunk (past 960 m one is under a pixel, and the region copy's is drawn in to its axis past 450 m). 8 triangles a tree.
+// crownShape: a form's [ring's height, apex, foot, ring's radius] at k 1 (the instance's aShape, by the variant: WOOD_LODS hs and hw); CROWN_GEO the
+// unit crown every form shares (scene.js CROWN_GLSL: y 0 the ring, 1 the apex, −1 the foot; its normal the face's mid-angle and side), its colours the
+// lit top's and the shaded underside's over a leaf of 1 (the form's own shade, WOOD_FAR lk, on the instance's colour)
+function crownShape(form){const W=WOOD_FAR[form],L=WOOD_LENS,P=[];
+  for(const [y,r] of W.t)P.push([y,r,y+L.up*r,y-L.dn*r]);
+  if(W.lim&&W.lc!==false){const c=W.c;P.push([c[0],W.lim[1]+c[1],c[0]+L.up*2*c[1],c[0]-L.dn*c[1]]);}
+  let w=P[0];for(const p of P)if(p[1]>w[1])w=p;return [w[0],Math.max(...P.map(p=>p[2])),Math.min(...P.map(p=>p[3])),w[1]*WOOD_CROWN.r];}
+const CROWN_SHAPE=WOOD_FAR.map((_,k)=>crownShape(k));
+const CROWN_GEO=(()=>{const pos=[],nor=[],col=[],ku=[1.06,1.06,1.0],kd=[0.86,0.88,0.9].map(v=>v*WOOD_LENS.kd),R=a=>[Math.cos(a),0,Math.sin(a)];
+  for(let i=0;i<4;i++){const a0=0.4+i/4*TAU,a1=0.4+(i+1)/4*TAU,m=(a0+a1)/2,A=R(a0),B=R(a1);
+    for(const s of [1,-1]){const P=[0,s,0],k=s>0?ku:kd,V=s>0?[A,P,B]:[A,B,P];for(const v of V){pos.push(v[0],v[1],v[2]);nor.push(Math.cos(m),s,Math.sin(m));col.push(k[0],k[1],k[2]);}}} // wound so the face looks out (impGeo's rule)
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(pos),3));g.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(nor),3));g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(col),3));g.computeBoundingSphere();return g;})();
 // v11.342 (LAND.md decided 17, the person 16 Dec 2026: no ring where the trees end): the regions' copy is the lite one *whole* — every tier, a lobe
 // fewer, no leaders, on its spike: the pagoda 35 triangles (44 full), the candelabra 29 (62), the colonnade 69 (144), the pale emergent 15 (76). To v11.341
 // it was the upper tiers alone over the shell's fill (0.6 of the canopy, scene.js WOOD_FILL), so from a height the wood past 450 m was a lawn with specks.
@@ -313,10 +328,10 @@ const FAR_IMP=[
   {f:FLORA_BY_ID.bladder,geo:farBladderGeo(),stride:2,pig:true}, // v11.155: the same; to v11.154 a card dimmed 0.7, one in three
   {f:FLORA_BY_ID.button,geo:farRaftGeo([0.56,0.82,0.78]),stride:2,r:1.1}, // the buttons' fleets, green-blue
   {f:FLORA_BY_ID.tidetree,geo:farTreeGeo(),stride:2,pig:true,hs:[6/9,1,12/9],lod:MATTRF}, // tidewoodB's 6, 9 and 12 m; lod (v11.188): the copy drawn on the real pool's instances past TREE_LOD.d (chunks.js poolLod)
-  {f:FLORA_BY_ID.platewood,geo:farWoodGeo(0,true),lodGeo:farWoodGeo(0,false),stride:1,wood:true,lod:MATWDF}, // v11.290: every tree, where it stands (wood: the near's own stream and woodPick); lod the copy on the pool past WOOD_LOD.d
-  {f:FLORA_BY_ID.candelabra,geo:farWoodGeo(1,true),lodGeo:farWoodGeo(1,false),stride:1,wood:true,lod:MATWDFC}, // v11.298: the platewood's stream's candelabras (woodImpGen sends them here)
-  {f:FLORA_BY_ID.colonnade,geo:farWoodGeo(2,true),lodGeo:farWoodGeo(2,false),stride:1,wood:true,lod:MATWDFL}, // v11.298: the colonnades' sites (woodImpGen)
-  {f:FLORA_BY_ID.fixer,geo:farWoodGeo(3,true),lodGeo:farWoodGeo(3,false),stride:1,wood:true,lod:MATWDFX} // v11.304: the platewood's stream's pale emergents (woodImpGen sends them here)
+  {f:FLORA_BY_ID.platewood,geo:farWoodGeo(0,true),lodGeo:farWoodGeo(0,false),form:0,stride:1,wood:true,lod:MATWDF}, // v11.290: every tree, where it stands (wood: the near's own stream and woodPick); lod the copy on the pool past WOOD_LOD.d
+  {f:FLORA_BY_ID.candelabra,geo:farWoodGeo(1,true),lodGeo:farWoodGeo(1,false),form:1,stride:1,wood:true,lod:MATWDFC}, // v11.298: the platewood's stream's candelabras (woodImpGen sends them here)
+  {f:FLORA_BY_ID.colonnade,geo:farWoodGeo(2,true),lodGeo:farWoodGeo(2,false),form:2,stride:1,wood:true,lod:MATWDFL}, // v11.298: the colonnades' sites (woodImpGen)
+  {f:FLORA_BY_ID.fixer,geo:farWoodGeo(3,true),lodGeo:farWoodGeo(3,false),form:3,stride:1,wood:true,lod:MATWDFX} // v11.304: the platewood's stream's pale emergents (woodImpGen sends them here)
 ];
 const WOOD_SI=WOOD_FORMS.map(F=>FAR_IMP.findIndex(e=>e.f===F)); // v11.298: each form's copies in FAR_IMP (woodImpGen)
 for(const sp of FAR_IMP)sp.f.card=true; // v11.52: a card species keeps an instanced mesh per cell (chunks.js makeInstanced) — its cards take over per cell at FLORA_FAR; every other species is pooled
@@ -432,7 +447,7 @@ function* genRegion(ri,rj){
   if(wd){let W=wd;if(P.length/3>FG*FG){W=new Float32Array(P.length/3*4);W.set(wd);for(let v=FG*FG;v<P.length/3;v++)W[v*4+2]=1;}geo.setAttribute('aWood',new THREE.BufferAttribute(W,4));} // the apron's vertices (past the world's edge, the open floor) carry none
   geo.computeVertexNormals();
   const mesh=new THREE.Mesh(geo,TERRAIN_MAT);mesh.frustumCulled=false;
-  const reg={ri:ri,rj:rj,ci0:ci0,cj0:cj0,cx:x0+FR*CELL/2,cz:z0+FR*CELL/2,hg:hg,N:N,geo:geo,group:new THREE.Group(),sphere:null,imps:[],ext:ext,lods:[],lodAll:-1,lodP:[0,0,0],nearM:0}; /* lods, lodAll, lodP: the kits' light copies (farLod; lodAll −1 never packed, 1 all the copy, 0 split) */reg.group.position.set(ox,0,oz);
+  const reg={ri:ri,rj:rj,ci0:ci0,cj0:cj0,cx:x0+FR*CELL/2,cz:z0+FR*CELL/2,hg:hg,N:N,geo:geo,group:new THREE.Group(),sphere:null,imps:[],ext:ext,lods:[],lodAll:-1,lodP:[0,0,0],nearM:0,hz:null,cr:null,y0:minH,y1:Math.max(maxH,minH)+WOOD_TOP}; /* hz, cr (v11.343): the crowns' group in the horizon pass and their lists (crownPack); y0, y1 the span their roots can stand in (WOOD_TOP: the ground between the grid's points) */ /* lods, lodAll, lodP: the kits' light copies (farLod; lodAll −1 never packed, 1 all the copy, 0 split) */reg.group.position.set(ox,0,oz);
   reg.group.add(mesh);
   const top=Math.max(maxH,0)+120; // structures stand up to ~100 over the ground
   reg.sphere=new THREE.Sphere(new THREE.Vector3(reg.cx,(minH+top)/2,reg.cz),Math.hypot(FR*CELL*0.71+80+ext,(top-minH)/2+(ext?600:0))); // an edge region's sphere takes its apron in (the void floor is ~550 under the apron)
@@ -470,6 +485,16 @@ function* genRegion(ri,rj){
     let cm=0;for(let k=0;k<FR*FR;k++)if(ranges[k])cm|=1<<k;
     reg.imps.push({im:im,mats:mats,ranges:ranges,wood:!!sp.wood,cells:cm,cols:cols,vars:vars,mask:-1}); // cells, cols, vars, mask (v11.290, the wood's): the cells holding any of it, every instance's colour and variant as built, the cells packed (woodPack)
   });
+  // the crowns (v11.343, scene.js WOOD_CROWN): every wood tree of the region, by the cell, its shape its form's by its variant (aShape) and its colour
+  // under its form's shade (WOOD_FAR lk); one mesh in the world's group and one in the horizon pass's on the same buffers, packed by crownPack
+  {const R=new Array(FR*FR).fill(null),M=[],Cl=[],S=[];let n=0,cm=0;
+    for(let k=0;k<FR*FR;k++){const n0=n;for(const e of cellL[k]){const sp=FAR_IMP[e.si];if(!sp.wood)continue;const W=WOOD_FAR[sp.form],LK=W.lk||[1,1,1],L=WOOD_LODS[sp.form],sh=CROWN_SHAPE[sp.form],hs=L.hs[e.v],hw=L.hw[e.v],q=e.m.elements;
+        for(let t=0;t<16;t++)M.push(q[t]);M[n*16+12]=q[12]-ox;M[n*16+14]=q[14]-oz;Cl.push(e.col[0]*LK[0],e.col[1]*LK[1],e.col[2]*LK[2]);S.push(sh[0]*hs,sh[1]*hs,sh[2]*hs,sh[3]*hw);n++;}
+      if(n>n0){R[k]=[n0,n-n0];cm|=1<<k;}}
+    if(n){const g=new THREE.BufferGeometry();for(const a of ['position','normal','color'])g.setAttribute(a,CROWN_GEO.attributes[a]);g.setAttribute('aShape',new THREE.InstancedBufferAttribute(new Float32Array(n*4),4));
+      const ci=new THREE.InstancedMesh(g,MATWDK,n),hi=new THREE.InstancedMesh(g,HZ_CROWN_MAT,n);ci.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(n*3),3);hi.instanceMatrix=ci.instanceMatrix;hi.instanceColor=ci.instanceColor;
+      for(const o of [ci,hi]){o.frustumCulled=false;o.count=0;o.visible=false;}reg.group.add(ci);reg.hz=new THREE.Group();reg.hz.position.set(ox,0,oz);reg.hz.visible=false;reg.hz.add(hi);hzScene.add(reg.hz);
+      reg.cr={im:ci,hz:hi,g:g,mats:new Float32Array(M),cols:new Float32Array(Cl),shp:new Float32Array(S),ranges:R,cells:cm,mask:-1};}}
   scene.add(reg.group);regions.set(ckey(ri,rj),reg);farList.push(reg);farBuilt++;
   farPushRegion(reg);
 }
@@ -544,7 +569,7 @@ function manageFar(budgetMs){
 }
 function farPending(){const px=player.pos.x,pz=player.pos.z,L=FR*CELL,a0=Math.max(RX0,Math.floor((px-FAR_R+HALF)/L)),a1=Math.min(RX1,Math.floor((px+FAR_R+HALF)/L)),b0=Math.max(RZ0,Math.floor((pz-FAR_R+HALF)/L)),b1=Math.min(RZ1,Math.floor((pz+FAR_R+HALF)/L));let n=(farGen?1:0)+(wmGen?1:0); // the far regions manageFar still owes within FAR_R, and its maps' window (v11.189: the boot waits for none)
   for(let rj=b0;rj<=b1;rj++)for(let ri=a0;ri<=a1;ri++){if(regions.has(ckey(ri,rj)))continue;const dx=(ri+0.5)*L-HALF-px,dz=(rj+0.5)*L-HALF-pz;if(dx*dx+dz*dz<FAR_R*FAR_R)n++;}return n;}
-function dropRegion(reg){scene.remove(reg.group);reg.geo.dispose();for(let dj=0;dj<FR;dj++)for(let di=0;di<FR;di++){const k=ckey(reg.ci0+di,reg.cj0+dj);rockCache.delete(k);impCache.delete(k);} // the boulders' lists go with it (v11.157), and the cards' (v11.290: a wooded cell's are ~200 trees, and kept they grew with every island flown over); a loaded cell keeps its own in its hash
+function dropRegion(reg){scene.remove(reg.group);if(reg.cr){hzScene.remove(reg.hz);reg.cr.hz.dispose();reg.cr.g.dispose();} /* v11.343: the crowns' horizon mesh and their geometry (its shared attributes, CROWN_GEO's, stay: three frees a buffer by its attribute only when told) */reg.geo.dispose();for(let dj=0;dj<FR;dj++)for(let di=0;di<FR;di++){const k=ckey(reg.ci0+di,reg.cj0+dj);rockCache.delete(k);impCache.delete(k);} // the boulders' lists go with it (v11.157), and the cards' (v11.290: a wooded cell's are ~200 trees, and kept they grew with every island flown over); a loaded cell keeps its own in its hash
   for(const o of reg.group.children)if(o.isInstancedMesh){o.dispose();if(o.userData.ownGeo)o.geometry.dispose();}regions.delete(ckey(reg.ri,reg.rj));farList.splice(farList.indexOf(reg),1);farBuilt--;} // the structure and card geometries are shared (FLORA's, FAR_IMP's): only the instance buffers go, and the wood's own clone (its aVar, v11.290)
 // ---------- the kits' light copies (v11.285) ----------
 // A heap is 3,600 triangles and a sheet 1,680 at any distance to v11.284, and a slide's fan holds thousands of them in sight (v11.284 thinned them
@@ -577,7 +602,24 @@ function woodPack(reg,I){const c=camera.position,R=WOOD_LOD.far;let m=0;
   const im=I.im,M=im.instanceMatrix,C=im.instanceColor,V=im.geometry.attributes.aVar;let n=0;
   for(let k=0;k<FR*FR;k++){if(!((m>>k)&1))continue;const s0=I.ranges[k][0],cn=I.ranges[k][1];M.array.set(I.mats.subarray(s0*16,(s0+cn)*16),n*16);C.array.set(I.cols.subarray(s0*3,(s0+cn)*3),n*3);V.array.set(I.vars.subarray(s0,s0+cn),n);n+=cn;}
   im.count=n;if(n){poolUp(M,0,n,16);poolUp(C,0,n,3);poolUp(V,0,n,1);}}
+// The crowns (v11.343, scene.js WOOD_CROWN): a region's cells whose trees can stand from the swap's start (sw[0]) to the shell's top (WOOD_RISE[1]) in 3D
+// — the cell's square and the region's ground span, as the shaders cut by — packed as woodPack packs, WOOD_HYS of hysteresis at both ends; each pass's
+// mesh drawn only if some packed cell's trees can stand in its share of the view depth (the main pass's short of hz[1], the horizon pass's past hz[0]).
+function crownPack(reg){const K=reg.cr,c=camera.position,F=CROWN_FWD,C0=WOOD_CROWN.sw[0],C1=WOOD_RISE[1],dyn=Math.max(c.y-reg.y1,reg.y0-c.y,0),dyf=Math.max(Math.abs(c.y-reg.y0),Math.abs(c.y-reg.y1));let m=0,vm=1e9,vx=-1e9;
+  for(let k=0;k<FR*FR;k++){if(!((K.cells>>k)&1)||((reg.nearM>>k)&1))continue;const x0=(reg.ci0+k%FR)*CELL-HALF,z0=(reg.cj0+(k/FR|0))*CELL-HALF,dx=Math.max(x0-c.x,c.x-x0-CELL,0),dz=Math.max(z0-c.z,c.z-z0-CELL,0),
+      fx=Math.max(Math.abs(c.x-x0),Math.abs(c.x-x0-CELL)),fz=Math.max(Math.abs(c.z-z0),Math.abs(c.z-z0-CELL)),h=K.mask>=0&&((K.mask>>k)&1)?WOOD_HYS:0,n3=dx*dx+dz*dz+dyn*dyn,f3=fx*fx+fz*fz+dyf*dyf;
+    if(n3<(C1+h)*(C1+h)&&f3>(C0-h)*(C0-h)){m|=1<<k;const v=(x0+CELL/2-c.x)*F.x+((reg.y0+reg.y1)/2-c.y)*F.y+(z0+CELL/2-c.z)*F.z,e=(Math.abs(F.x)+Math.abs(F.z))*CELL/2+Math.abs(F.y)*(reg.y1-reg.y0)/2;if(v-e<vm)vm=v-e;if(v+e>vx)vx=v+e;}}
+  K.im.visible=m!==0&&(HZ_FADE.u.w<0.5||vm<WOOD_CROWN.hz[1]);K.hz.visible=m!==0&&vx>WOOD_CROWN.hz[0];if(m===K.mask)return;K.mask=m;
+  const M=K.im.instanceMatrix,C=K.im.instanceColor,S=K.g.attributes.aShape;let n=0;
+  for(let k=0;k<FR*FR;k++){if(!((m>>k)&1))continue;const s0=K.ranges[k][0],cn=K.ranges[k][1];M.array.set(K.mats.subarray(s0*16,(s0+cn)*16),n*16);C.array.set(K.cols.subarray(s0*3,(s0+cn)*3),n*3);S.array.set(K.shp.subarray(s0*4,(s0+cn)*4),n*4);n+=cn;}
+  K.im.count=K.hz.count=n;if(n){poolUp(M,0,n,16);poolUp(C,0,n,3);poolUp(S,0,n,4);}}
+// the horizon pass's sight of a region (v11.343, the crowns): the frustum's four sides alone (its far plane is the main pass's) (the stub has no planes: all seen)
+function hzSees(s){const P=frustum.planes;if(!P)return true;for(let i=0;i<4;i++)if(P[i].distanceToPoint(s.center)<-s.radius)return false;return true;}
+const CROWN_FWD=new THREE.Vector3(); // v11.343: the camera's forward, for the crowns' view depths (woodPack)
 function cullFar(){
-  visibleRegions=0;
-  for(const reg of farList){const d=Math.hypot(reg.cx-camera.position.x,reg.cz-camera.position.z);const v=d<FAR+FR*CELL*0.71+reg.ext&&frustum.intersectsSphere(reg.sphere);reg.group.visible=v;if(v){visibleRegions++;if(reg.lods.length)farLod(reg);for(const I of reg.imps){if(I.im.tide)I.im.position.y=TIDE;else if(I.im.reach)I.im.position.y=Math.min(TIDE,0);else if(I.wood)woodPack(reg,I);}}}
+  visibleRegions=0;camera.getWorldDirection(CROWN_FWD);
+  for(const reg of farList){const d=Math.hypot(reg.cx-camera.position.x,reg.cz-camera.position.z);const v=d<FAR+FR*CELL*0.71+reg.ext&&frustum.intersectsSphere(reg.sphere);reg.group.visible=v;
+    const vh=!!reg.hz&&d<WOOD_RISE[1]+FR*CELL*0.71&&hzSees(reg.sphere);if(reg.hz)reg.hz.visible=vh; // v11.343: the crowns past the far plane, in the horizon pass
+    if(v){visibleRegions++;if(reg.lods.length)farLod(reg);for(const I of reg.imps){if(I.im.tide)I.im.position.y=TIDE;else if(I.im.reach)I.im.position.y=Math.min(TIDE,0);else if(I.wood)woodPack(reg,I);}}
+    if(reg.cr&&(v||vh))crownPack(reg);}
 }

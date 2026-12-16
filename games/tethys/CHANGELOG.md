@@ -16993,3 +16993,34 @@ and, if it fails, what the page was doing. The game is unchanged.
 wood at their place (unchanged: the near trees hide the far). `npm run check`, `npm run build`.
 
 **Unseen.** The person's GPU.
+
+## v11.343 — the crowns: the wood's trees to 2.1 km, lower-poly past the copies (16 Dec 2026)
+
+**What was asked.** The person, on v11.342 with its painted canopy struck: *"Go right ahead with next lower poly crowns. Keep going after that with
+the distant tree ideas."* (LAND.md decided 18; their 17: *"the entire visual space is filled with progressively lower poly versions of those
+trees"*). To v11.342 the regions' copies stood to 1.36 km (850 m low) and sank into the shell, smooth from there to the horizon.
+
+**What changed.**
+- far.js `crownShape`, `CROWN_GEO`: a tree's crown alone — two four-sided cones on the widest ring its copy draws (0.9 of it), its apex the highest
+  lens's top and its foot the lowest's underside, the top lit and the underside shaded; 8 triangles (the copies 15–69). One unit crown for every form:
+  each tree's shape is its instance's `aShape` (its form's, by its variant's height and width), its faces' normals made from it (scene.js `CROWN_GLSL`).
+- scene.js `WOOD_CROWN`: each tree goes from its copy to its crown at its own distance in 0.6–0.75 of the far plane (`crownHash`, its place: a
+  scatter over 240 m, no line); the main pass draws the crowns to 0.955 of the far plane by view depth (`crownMaterial`), the horizon pass past it
+  (horizon.js `HZ_CROWN_MAT`, on the same buffers). `WOOD_RISE` far plane + 250 → + 500 m (1,850 → 2,100 high, 1,250 → 1,500 low), where the built
+  regions end; the crowns sink into the shell over it.
+- far.js `crownPack`: a region's crowns, every form, are one mesh a pass, packed by the cell from the swap's start to the rise in 3D (the region's
+  ground span), each pass's mesh drawn only where its share of the view depth can hold a tree.
+- In review: a crown in the horizon pass from 0.93 of the far plane stood under the main pass's ground half faded and took the horizon land's air,
+  not that ground's, so in a cloud on a hill it showed as specks; it hands over at 0.955 now (1.3% of the ground left). A swap at 0.55–0.7 made the
+  low tier's nearest crowns, 550 m off, read as flat saucers: 0.6–0.75. A mesh a form a pass, built first, drew ×1.6–1.8 the draws in the wood.
+
+**What it cost** (against v11.342, 1600×900). test/gpu.js: draws — wood 92 → 106 (×1.15), glide 91 → 108 (×1.19), peak 78 → 91 (×1.17), the
+rest ≤ ×1.03; triangles — wood 2.72 → 2.97M (×1.09), glide 2.25 → 2.44M (×1.08), peak 4.58 → 4.97M (×1.09), high 0.50 → 0.49M (×0.97); two
+programs more; uploads unchanged. A crown is drawn by both passes' meshes and cut by its distance in each, so the instances counted are about
+twice the trees. test/fill.js (SwiftShader, a proxy; the candelabras' pool, unchanged, read ×1.28 and ×0.85 — the noise) before the swap moved
+to 0.6: the glide's frame 2,261 → 2,447 ms (×1.08), the wood's 2,871 → 2,709 (×0.94); of them the region copies and crowns together 175 → 291 ms at the glide and 296 → 417 at the wood.
+
+**Checked.** Before and after at the person's place, the glide (high and low) and the high place from 2 km up; the crowns coloured to see which
+pass draws them; test/woodfar.js packs them (every cell in reach, each tree its own, both passes on one buffer). `npm run check`, `npm run build`.
+
+**Unseen.** The person's GPU; the flight through it (a crown changing pass or tier mid-flight, the regions built late at the edge of 2.1 km).
