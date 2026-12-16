@@ -4,7 +4,13 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
-**v11.342 (16 Dec 2026): the far wood's trees whole** (scene.js `WOOD_FILL`; far.js `farWoodGeo`; LAND.md decided 17 and "The far wood"). The
+**v11.343 (16 Dec 2026): the crowns** (scene.js `WOOD_CROWN`, `crownMaterial`; far.js `crownShape`, `CROWN_GEO`, `crownPack`; horizon.js
+`HZ_CROWN_MAT`; LAND.md decided 18 and "The crowns"). The person's "progressively lower poly" trees: past 0.6–0.75 of the far plane (each tree at
+its own distance) every region tree is its crown, 8 triangles, one mesh a region a pass; the main pass draws them to 0.955 of the far plane, the
+horizon pass past it, and the shell rises only where the built regions end (far plane + 250 → + 500 m), so the trees go on to 2.1 km (1.5 low).
+Stacked on v11.342 (#344). Next, the person's "distant tree ideas": the forest's texture past 2.1 km.
+
+ (scene.js `WOOD_FILL`; far.js `farWoodGeo`; LAND.md decided 17 and "The far wood"). The
 person's ring from 848 m was the wood: past 450 m the regions' trees were top tiers over a bright fill. Now the fill is shade on the ground and the
 regions' copies stand whole to the rise (1.36 km); the risen shell at 0.84 of the canopy's light. A painted canopy on the shell was built and struck
 (the person: "looks a little odd"); the tussock-and-herb speckle (plan A) is parked. Next, the person's: lower-poly tiers past 1.36 km, thinned and
@@ -25,11 +31,6 @@ preview started at the default, high (the person, 16 Dec 2026; report #338: the 
 the plants sent 8.77M triangles a frame for what drew 4.4M: a tile's distance was bounded from its cell's height, and on a slope tiles hundreds of
 metres past the tree's 220 m counted as inside it (the candelabra 2,453 sent whole for 657). Bounded by the tile's own box, nothing drawn changes;
 8.77M → 4.44M there, −12% in the bench's wood. Ask: a new F9 at tp(-33003,-21003) (with v11.338's zoom fix, the two together).
-
-**v11.338 (15 Dec 2026): the buffer follows a browser zoom; the flight in the benches** (scene.js `resPrSync`; test/benchpage.js `high`,
-`glide`, `peak`). The person's slow reports were drawn at 60–75% zoom: the pixel ratio was read once at boot, so the buffer was 2.4 times the
-panel's pixels (3600×2025 on 2304×1440). It follows the ratio now. The proxy at their place: the frame −47%, the clouds −58%. Their flight's
-first three legs are bench places, held in CI; the forested highland draws 9.2M triangles a frame. Ask: a new F9 at tp(-33003,-21003).
 
 ## Open
 

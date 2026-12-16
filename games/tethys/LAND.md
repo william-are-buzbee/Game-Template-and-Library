@@ -159,6 +159,9 @@ the wet forest's understory, the tree as one species that changes its form with 
     progressively lower poly plants and trees, can we continuing on with the assumption we may not keep the painted portion?"* So the paint is struck
     (its mean kept as the far shell's light), and the far wood is to be geometry: lower-poly tiers past the regions' copies, thinned with the
     survivors scaled up (next).
+18. **The crowns past the region copies** (the person, 16 Dec 2026, on v11.342 with the paint struck: *"Go right ahead with next lower poly crowns.
+    Keep going after that with the distant tree ideas."*). Built in v11.343: [the crowns](#the-crowns-v11343). Thinning (fewer crowns, each larger)
+    is not in it: every tree keeps its crown, at 8 triangles one costs less than the copy it replaces, and a thinned tree would pop in or out.
 
 ## Earth's record — what each step solved
 
@@ -598,6 +601,19 @@ The person's 17 above. Two changes, and the shell's light:
   that sink into it. A canopy painted on the shell (crowns hashed on a 13 m grid, lit as domes) was built and struck: its crowns read as scales.
 
 What it cost (v11.342's PR): the triangles a frame ×1.02–1.08 at the flight's places (test/gpu.js).
+
+## The crowns (v11.343)
+
+The person's 18 above. Past the region copies every tree is its crown alone (far.js `farCrownGeo`; scene.js `WOOD_CROWN`): two four-sided cones on
+the widest ring its copy draws (0.9 of it, the lobes' gaps taken in), from the lowest lens's underside to the highest's top, the top lit and the
+underside in the shade — 8 triangles, against the copy's 15–69. No trunk: past 900 m one is under a pixel.
+- **The swap is a scatter**: each tree goes from its copy to its crown at its own distance between 0.6 and 0.75 of the far plane (960–1,200 m high,
+  600–750 low; at 0.55–0.7 the low tier's nearest crowns, 550 m off, read as flat saucers), by a number from its place (`crownHash`), so no line marks it.
+- **Past the far plane, in the horizon pass** (horizon.js `HZ_CROWN_MAT`): from 0.955 of the far plane by view depth (where the main pass's ground has
+  handed over to the horizon's land) to the shell's rise, on the same instance buffers. Short of it, a crown drawn in the horizon pass under the main
+  ground's last fade took the horizon land's air, not that ground's, and showed through a cloud on a hill as specks; so the main pass keeps them to there.
+- **The shell rises past where the built regions end** (`WOOD_RISE` = far plane + 250 → + 500 m: 1,850 → 2,100 m high, 1,250 → 1,500 low; to
+  v11.342 1,040 → 1,360 and 650 → 850), and the crowns sink into it over the same band. Past 2.1 km the forest is the shell, at 0.84 of the canopy's light.
 
 ## Holdovers this finds
 
