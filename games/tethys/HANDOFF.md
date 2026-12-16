@@ -10,7 +10,7 @@ its own distance) every region tree is its crown, 8 triangles, one mesh a region
 horizon pass past it, and the shell rises only where the built regions end (far plane + 250 → + 500 m), so the trees go on to 2.1 km (1.5 low).
 Stacked on v11.342 (#344). Next, the person's "distant tree ideas": the forest's texture past 2.1 km.
 
- (scene.js `WOOD_FILL`; far.js `farWoodGeo`; LAND.md decided 17 and "The far wood"). The
+**v11.342 (16 Dec 2026): the far wood's trees whole** (scene.js `WOOD_FILL`; far.js `farWoodGeo`; LAND.md decided 17 and "The far wood"). The
 person's ring from 848 m was the wood: past 450 m the regions' trees were top tiers over a bright fill. Now the fill is shade on the ground and the
 regions' copies stand whole to the rise (1.36 km); the risen shell at 0.84 of the canopy's light. A painted canopy on the shell was built and struck
 (the person: "looks a little odd"); the tussock-and-herb speckle (plan A) is parked. Next, the person's: lower-poly tiers past 1.36 km, thinned and
