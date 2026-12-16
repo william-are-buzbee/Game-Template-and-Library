@@ -146,6 +146,7 @@ dist.js; `archive/` old docs kept whole; `parked/` code kept out of the game, un
 | grow.js | the flora grammar: bauplans, `pigment(h,line)`, `species()`, `VPULL` |
 | creatures_builders.js · creatures_spec.js | `PAL` and the part kit · the spec compiler: cores, the spine (`SPINE`, v11.246), `PARTS`, `compile`, `validate`, `derive`, `coatFor`, `SPECS` |
 | flora.js · reef.js | the species, rocks, big structures and `FLORA` · the sessile structures appended to it |
+| cards.js | the wood's cards (v11.342, the high tier): the atlas of each tree drawn at load (`cardBake`), the card's quad and material, the far copies' in far.js `FAR_IMP` |
 | creatures_defs.js | `DEFS` (roles, behaviour, `defPhysics`), `SPAWN`, `ROSTER` |
 | creatures_ai.js | spawning, LOD, behaviour by role, hunger, the clock and the risk (v11.228), carcasses, eggs, the frame's update |
 | chunks.js | cell streaming: grid, terrain, flora placement (`settleOn`, `clearOf`), the pools `POOLS`, solids, spawns, culling, `ORIGIN` |

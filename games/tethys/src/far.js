@@ -314,6 +314,7 @@ const FAR_IMP=[
   {f:FLORA_BY_ID.colonnade,geo:farWoodGeo(2,true),lodGeo:farWoodGeo(2,false),stride:1,wood:true,lod:MATWDFL}, // v11.298: the colonnades' sites (woodImpGen)
   {f:FLORA_BY_ID.fixer,geo:farWoodGeo(3,true),lodGeo:farWoodGeo(3,false),stride:1,wood:true,lod:MATWDFX} // v11.304: the platewood's stream's pale emergents (woodImpGen sends them here)
 ];
+if(CARD.on)for(const sp of FAR_IMP)if(sp.wood){const fi=WOOD_FORMS.indexOf(sp.f);sp.geo=sp.lodGeo=CARD.geo[fi];sp.lod=CARD.mat[fi];} // v11.342 (cards.js): the wood's copies, on its pools past WOOD_MID.d and in the regions, are cards
 const WOOD_SI=WOOD_FORMS.map(F=>FAR_IMP.findIndex(e=>e.f===F)); // v11.298: each form's copies in FAR_IMP (woodImpGen)
 for(const sp of FAR_IMP)sp.f.card=true; // v11.52: a card species keeps an instanced mesh per cell (chunks.js makeInstanced) — its cards take over per cell at FLORA_FAR; every other species is pooled
 const impCache=new Map(); // by ckey (v11.111; a dense array over the world's cells to v11.110)

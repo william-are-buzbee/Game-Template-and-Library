@@ -32,6 +32,16 @@ async function boot(page){ // the store's answer waited for with no frame steppe
       ok(b.worldOf===null&&b.mode==='menu','no slot\'s world on a first visit; the menu');
       {const cs=await page.evaluate(()=>getComputedStyle(document.getElementById('mcont')).display);ok(cs==='none','no continue on a first visit (v11.213: nothing to continue)');}
       ok(b.cells>=9,'the world round the camera streamed before the fade: '+b.cells+' cells');
+      { // v11.342 (cards.js): the wood's cards — on the high tier the atlas drawn at load, every form's every variant in it (a cell from the side and
+        // above: some of it the tree, most of it empty; its normals unit vectors), and the far copies' entries (far.js FAR_IMP) drawing them
+        const c=await page.evaluate(()=>{const o={tier:Q.tier,on:CARD.on,cells:[],imp:FAR_IMP.filter(s=>s.wood).every(s=>CARD.on?CARD.mat.includes(s.lod)&&CARD.geo.includes(s.geo):!CARD.mat.length)};
+          if(!CARD.on)return o;const px=CARD.px,R=CARD.rows.length,b=new Uint8Array(px*px*4),n=new Uint8Array(px*px*4);
+          for(let f=0;f<WOOD_FORMS.length;f++)for(let v=0;v<3;v++){const y=((f*3+v)*R+1)*px;renderer.readRenderTargetPixels(CARD.rt,0,y,px,px,b);renderer.readRenderTargetPixels(CARD.rt,CARD.az*px,y,px,px,n);
+            let a=0,u=0;for(let i=0;i<px*px;i++)if(b[i*4+3]>127){a++;const x=n[i*4]/127.5-1,yy=n[i*4+1]/127.5-1,z=n[i*4+2]/127.5-1,l=Math.hypot(x,yy,z);if(l>0.8&&l<1.2)u++;}
+            o.cells.push({f,v,cover:a/(px*px),unit:a?u/a:0});}return o;});
+        if(c.tier==='high'){ok(c.on&&c.imp,'the wood\'s cards on the high tier: drawn at load, the far copies\' entries drawing them');
+          const bad=c.cells.filter(e=>!(e.cover>0.005&&e.cover<0.95&&e.unit>0.9));ok(c.cells.length===12&&!bad.length,'the atlas: every form\'s every variant drawn (cover '+c.cells.map(e=>(e.cover*100).toFixed(0)).join('/')+'%, normals unit)'+(bad.length?': '+JSON.stringify(bad):''));}
+        else ok(!c.on&&c.imp,'no cards on the '+c.tier+' tier; the far copies stay');}
       { // v11.338 (scene.js resPrSync): a browser zoom moves the device's pixel ratio, and the buffer follows it — to v11.337 the boot's ratio was kept,
         // so a page zoomed out drew more pixels than the screen has (the person's F9 reports: 3600×2025 on a panel of 2304×1440, at 60%)
         const cdp=await ctx.newCDPSession(page),rd=()=>page.evaluate(()=>{const c=renderer.domElement,pr=Math.min(devicePixelRatio,Q.pr)*resK;return {w:c.width,h:c.height,ew:Math.floor(innerWidth*pr),eh:Math.floor(innerHeight*pr),dpr:devicePixelRatio,iw:innerWidth};}),

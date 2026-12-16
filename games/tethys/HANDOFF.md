@@ -4,6 +4,11 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.342 (16 Dec 2026): the far trees as cards** (src/cards.js; far.js `FAR_IMP`; LAND.md decision 17). The person's choice of 15 Dec: past
+the middle copy (450 m) a wood tree is a card of the tree itself, drawn into an atlas at load from 8 directions and 3 heights, lit per pixel, its edge by
+alpha to coverage — the high tier only. Triangles at the wood ×0.83, the glide and the peak ×0.87–0.88; the proxy's far-tree time ×1.03–1.26, the frame
+×1.02. Ask: does the far forest from the glide and the peak read as trees, does it shimmer in motion at the largest window, and the GPU readout there.
+
 **v11.341 (16 Dec 2026): the clouds marched at a fixed number of pixels** (scene.js `Q.cloudPx`; atmosphere.js `cldMarch`). The person's
 report #338 at their largest window (3240×1822, their worst case on purpose): in the cloud's base the sky and the clouds 16 of 25 ms, the march
 growing with every pixel. It now marches Q.cloudRes of the buffer to 0.8M pixels at most (0.35M on low): their usual window and 1600×900 unchanged,
@@ -24,12 +29,6 @@ metres past the tree's 220 m counted as inside it (the candelabra 2,453 sent who
 `glide`, `peak`). The person's slow reports were drawn at 60–75% zoom: the pixel ratio was read once at boot, so the buffer was 2.4 times the
 panel's pixels (3600×2025 on 2304×1440). It follows the ratio now. The proxy at their place: the frame −47%, the clouds −58%. Their flight's
 first three legs are bench places, held in CI; the forested highland draws 9.2M triangles a frame. Ask: a new F9 at tp(-33003,-21003).
-
-**v11.337 (15 Dec 2026): one shower cell an episode, and none taken away** (clouds.js `updateCells`, `cellBirth`, `CELL_DRY`). The person's
-big cloud that vanished: the episode was found by walking back from a moving clock, so every 20 real seconds of rain made a new cell and the
-oldest of two was dropped in one frame (a year: 4982 cells for 865 episodes, 1047 dropped at over half strength). Now an episode is rain after a
-dry quarter hour, born once; a third waits while the oldest fades. A year: 785 cells for 853 episodes, none taken away. Ask: does a shower's
-tower now grow, pass and fade without blinking out?
 
 ## Open
 

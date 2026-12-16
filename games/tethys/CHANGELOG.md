@@ -16958,3 +16958,51 @@ side, enlarged: the same clouds. 1600×900 is unchanged by construction (the cap
 
 **Unseen.** The person's GPU at their largest window: by the proxy's share, the clouds' 7.9 ms there should be about 4.7.
 
+
+## v11.342 — the far trees as cards (16 Dec 2026)
+
+**What the person chose.** LAND.md decision 17 (15 Dec 2026): past the middle copy, a textured card of the tree itself — *"The trees sound like a
+clever solution, textured like that"* — toward their aim, *"the end of the visual range will have as many trees as possible"*.
+
+**What changed.** src/cards.js (new, after flora in order.txt), on the high tier only:
+- `cardBake` draws an atlas at load: each of the wood's four forms (`WOOD_FORMS`), each of its three variants, its real geometry (`f.geo`) from 8
+  azimuths and 3 heights (0, 0.6, 1.2 rad) into a 96-pixel cell, its colour and its normals (the face seen's), each cell the tree's own box from that
+  height; 1,536 × 3,456 with mipmaps, made once at the end; 576 draws.
+- `cardMaterial`: MeshPhong on one quad an instance, turned to the eye about the instance's own axis; the cell for the eye in the tree's frame, the two
+  nearest azimuths and heights by an ordered dither; lit per pixel by the cell's normals bent halfway to the tree's up, with the tree's thin light
+  (0.25); lodMaterial's window (gone inside the middle copy's end, shrunk over the shell's rise, gone past it); alpha to coverage on the multisampled
+  world, the mip read with `textureGrad` from the card's own coordinates.
+- far.js: the wood's `FAR_IMP` entries take the cards' geometry and material, so the pools' far copies (past 450 m) and the regions' (to 1,360 m) are
+  cards. The low tier, WebGL1 and a failed bake keep the far copies.
+
+**What went wrong on the way, and why it matters.** The first draft tested alpha at one half and let the hardware choose the mip: the far forest drew as
+black specks. Edge-on plates and limbs thinner than a mip's texel fell under the test and left only trunks; the dither's jumps between cells made the
+derivatives huge, so pixels read the smallest mip. Its normals were flipped toward the bake's direction, which a plate seen almost edge-on gets wrong
+half the time. Fixed: coverage, `textureGrad`, the normal of the face seen.
+
+**What it cost.** test/gpu.js, against main (fe8ccf7a):
+
+| place | triangles | programs |
+|---|---|---|
+| wood | 2.52M → 2.10M (×0.83) | 31 → 28 |
+| glide | 2.13M → 1.85M (×0.87) | 34 → 31 |
+| peak | 4.42M → 3.87M (×0.88) | 30 → 28 |
+| high | 497k → 482k (×0.97) | 30 → 28 |
+| boot | 1,800 → 2,376 draws; 54 → 57 programs; buffers 38.5 → 43.3 MB | |
+
+test/fill.js (SwiftShader, a proxy; the far trees' draws are the pools' `poolGroup` and the regions' copies together):
+
+| place | far trees, main | far trees, cards | ratio | the frame |
+|---|---|---|---|---|
+| glide (`AT=696,151,826,2.69`, 7 frames) | 247 ms | 311 ms | ×1.26 | 1,519 → 1,556 (×1.02) |
+| peak (`AT=-33005,1172,-21006,-5.73`) | 472 ms | 485 ms | ×1.03 | 2,905 → 2,961 (×1.02) |
+
+The proxy is a CPU: a card's cost is its pixels' shading (two lookups, per-pixel light), the far copy's its many small triangles, which a real GPU
+shades four pixels at a time. What that does on the person's GPU is not measured here. The picture: past 450 m a forest of trees, crowns and all,
+where the far copies were a scatter of small specks (glide); from the peak, the far hill's trees grainier than the far copies' crisp plates (the
+dither and the coverage at a quarter of their cell).
+
+**Checked.** `npm run check`, `npm run build`; test/boot.js now holds the cards on the high tier and every cell of the atlas drawn (none empty or full,
+its normals unit vectors), test/three187.js on r187.
+
+**Unseen.** The person's GPU: the bake's time at load, and whether the cards shimmer in motion at their largest window.

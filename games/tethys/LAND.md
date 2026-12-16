@@ -142,6 +142,12 @@ the wet forest's understory, the tree as one species that changes its form with 
     built with less, between the tree and its far copy; 4 (not recommended) the swap moved out. Chosen: 1, 2 and 3 — built in v11.335
     ([the far trees](#the-far-trees-v11335)).
 
+17. **The far trees as cards** (the person, 15 Dec 2026, of the tiers proposed for the wood past the middle copy — the tree near, its middle copy, then a
+    textured card of the tree itself: *"That sounds perfect. Please continue with your suggestions. The trees sound like a clever solution, textured like
+    that"*). Their aim, in their words: *"the end of the visual range will have as many trees as possible"*, and a flight from the clouds to the canopy
+    to the shore *"seamless, smooth, near transitionless"*. Built in v11.342 ([the far trees' cards](#the-far-trees-cards-v11342)), to the shell's rise
+    (1,360 m) as the far copies were; past it, out to 3–5 km, is the next step.
+
 ## Earth's record — what each step solved
 
 | when | the step | what it solved |
@@ -567,6 +573,24 @@ The person's 16 above. A wood tree is now drawn three ways by its distance, all 
   turned tier to tier as the whorls are; the candelabra a bole and three leaders up to three rosettes; the colonnade a ring of eight clumps round an
   inner tier on its columns; the pale emergent a pale trunk forking into four leaders under a lobed dome, grey-green over cream. Each lobe fills
   part of its share of the circle, so the floor and the shell show between, as between the real limbs.
+
+## The far trees' cards (v11.342)
+
+The person's 17 above. On the high tier, past the middle copy (450 m) a wood tree is a card — two triangles — where the far copy (v11.335) was 15 to 144;
+the far copies stay on the low tier and wherever the card cannot be made (src/cards.js).
+- **The atlas, drawn at load** (`cardBake`): each form's every variant, its real geometry (the tree itself, `f.geo`), drawn from 8 directions round it
+  and 3 heights over it (level, 0.6 and 1.2 radians) into a 96-pixel cell, twice: its colour (the vertex colours, which the tree's material multiplies
+  by the instance's tint) and its normals (the face seen's, as the tree's own double-sided light takes it). A cell is the tree's own box from that
+  height. 1,536 × 3,456 pixels with mipmaps, 576 draws at load. A recipe: nothing stored.
+- **The card** (`cardMaterial`): one quad an instance, turned to the eye about the tree's own axis; the cell for the eye's direction in the tree's own
+  frame, the two nearest azimuths and heights chosen pixel by pixel by an ordered dither; lit per pixel by the cell's normals bent halfway to the
+  tree's up (a crown, not a heap of glints), with the tree's own share of light through a plate (thin 0.25); the fog, tint, shadows and windows as
+  every other plant (`addTint`).
+- **Its edge**: alpha to coverage on the multisampled world (the high tier's), the mip level read from the card's own coordinates (`textureGrad`; the
+  dither's jumps between cells would pick the smallest). A test at one half (the first draft) dropped every plate seen edge-on and every limb thinner
+  than a texel of the mip, and left the trunks as black specks; by coverage a tree smaller than its cell covers a pixel by its share, as the tree would.
+- **What it cost** (v11.342's CHANGELOG): the triangles drawn at the wood, the glide and the peak ×0.83–0.88; in SwiftShader's proxy the far trees'
+  draws about the same at the peak and more at the glide, for a forest drawn as trees, crowns and all, where the far copies were a scatter of specks.
 
 ## Holdovers this finds
 
