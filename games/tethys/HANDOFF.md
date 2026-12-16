@@ -4,6 +4,11 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.339 (15 Dec 2026): a pool's tiles judged by their own boxes** (chunks.js `tileD`; test/tilereach.js). At the person's forested highland
+the plants sent 8.77M triangles a frame for what drew 4.4M: a tile's distance was bounded from its cell's height, and on a slope tiles hundreds of
+metres past the tree's 220 m counted as inside it (the candelabra 2,453 sent whole for 657). Bounded by the tile's own box, nothing drawn changes;
+8.77M → 4.44M there, −12% in the bench's wood. Ask: a new F9 at tp(-33003,-21003) (with v11.338's zoom fix, the two together).
+
 **v11.338 (15 Dec 2026): the buffer follows a browser zoom; the flight in the benches** (scene.js `resPrSync`; test/benchpage.js `high`,
 `glide`, `peak`). The person's slow reports were drawn at 60–75% zoom: the pixel ratio was read once at boot, so the buffer was 2.4 times the
 panel's pixels (3600×2025 on 2304×1440). It follows the ratio now. The proxy at their place: the frame −47%, the clouds −58%. Their flight's
@@ -25,11 +30,6 @@ Unseen: v11.336 Unseen 1–4.
 `poolMid`; LAND.md decided 16, "The far trees"). The person chose all three of the look's options: each far copy its own tree's shape (the candelabra a
 cup of leaders and rosettes, the pale emergent a forked trunk under a dome), every tier opened into lobes, and on the high tier a middle copy from 220 to
 450 m — the tree itself built with less. Triangles inside the wood ×1.30, the software GPU's time ×0.98. Unseen: v11.335 Unseen 1–4.
-
-**v11.334 (15 Dec 2026): the clouds on the world map** (worldmap.js `WMAP_CLD`, `wmapCloudRow`, `wmapCloudGen`). The `n` map draws the deck's
-cover where it is now: the field's density at the base (clouds.js `cldDensity`, the showers' bumps and the giant's cap in it), white at 0.8 of it,
-remade every second or two under 2 ms a frame and slid by the wind's drift in between, so it moves. `u` turns it off. Each point over its own ground:
-none over ground above the deck (the giant's summit, the person's first look). The person chose it on the map and as cover (15 Dec 2026). Only while the map is open. Unseen: v11.334 Unseen 1–4.
 
 ## Open
 

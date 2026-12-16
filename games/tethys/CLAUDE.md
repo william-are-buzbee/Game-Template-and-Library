@@ -268,6 +268,11 @@ diversity, believability, review) · `CHANGELOG.md` history · `HANDOFF.md` now 
 
 ## Things that bite
 
+- **A bound is only as good as the point it is measured from** (v11.339): a pool's tiles were judged from their cell's height, and on a slope
+  tiles hundreds of metres past a cut counted as inside it — half the triangles at the person's highland, invisible in every picture (the vertex
+  shader collapsed them). A tile is judged by its own box now (chunks.js `tileD`); test/tilereach.js holds both sides: nothing inside an edge
+  left out, and what is sent within 1.6 of what is within it.
+
 - **The device's pixel ratio is not a constant** (v11.338): a browser zoom changes it (and the page's CSS size), and so does a window moved to
   another screen. Read once at boot, it let a page zoomed out to 60% draw 2.4 times the panel's pixels — every full-screen pass paying — and the
   person's F9 reports looked like a slow GPU. scene.js `resPrSync` reads it again on a resize; anything else sized by it should too. A report

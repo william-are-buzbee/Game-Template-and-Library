@@ -16872,3 +16872,42 @@ estimate, for their next F9 to say. test/gpu.js's counts at the new places (1600
 
 **Unseen.** The person's GPU. Their next F9 at the same place, at whatever zoom they play.
 
+## v11.339 — a pool's tiles judged by their own boxes: half the triangles at the person's highland (15 Dec 2026)
+
+**What was wrong.** At the person's heaviest place (tp(-33003,-21003), F9 reports #330–332: a forested highland at 1,171 m in the cloud's base)
+a frame sent 8.77M triangles, the flora nearly all of it. Counted by what drew them (test/benchpage.js's bench page at 1600×900): the candelabra's
+whole tree 2,453 instances (3.1M triangles) for 657 within its 220 m, its middle copy 3,020 (1.5M) for some 1,300 within its 450 m, the whorl herb
+6,139 (0.8M) for a fraction within its 90 m. The rest were collapsed in the vertex shader, every vertex of them run. A pool's 36 m tiles
+(chunks.js `poolTiles`, v11.212/v11.300) choose which draw sends them by their nearest instance's distance, and that was bounded from the tile's
+centre at its *cell's* height (tileView, ch.sphere) less the reach to its instances: on a slope the tile's own height and its cell's part by tens
+of metres, the reach with them, and the bound fell by as much — tiles hundreds of metres past a cut counted as inside it.
+
+**What changed.** chunks.js `tileD`: a tile's distance is the camera's to the box of its instances' roots (kept on the block, world
+coordinates), what the shaders cut by — never more than any instance's, so what is drawn is the same and only what is sent changes. Once a block a
+frame (`poolCull`), for its reach, its copy's cut and the middle copy's. tileView's distance ([6]) is no longer read.
+
+**Checked.** test/tilereach.js, new: the 5×5 cells round the highland on the stub, the camera on its ground — no instance left out, sent to its
+copy or past the middle copy inside its edge; what is drawn ×1.05 of what is within reach, what is sent whole ×1.13 of what is within the cut
+(v11.338: ×2.23 and ×5.77, the candelabra 3,749 for 654). test/pool.js, test/plod.js, test/woodfar.js. `npm run check`, `npm run build`.
+
+**What it cost, and saved.** At the highland (the bench page, 1600×900): **8.77M → 4.44M triangles** (the candelabra's tree 3.10M → 0.92M,
+its middle copy 1.46M → 1.03M, the whorl 0.81M → 0.09M, the platewood's tree 0.83M → 0.21M); test/fill.js (SwiftShader, a proxy) its vertices
+1,145 → 728 ms, the frame 2,987 → 2,618 (×0.88), the picture 1 pixel of 1.44M by 4 of 255 (the order of two overlapping trees in a repacked
+pool). test/perf.js at the bench's places (mostly under water or flat, where the old bound was nearly right):
+
+| place | triangles before | after | |
+|---|---|---|---|
+| wood | 2,877,027 | 2,519,184 | ×0.88 |
+| atoll | 2,877,997 | 2,784,801 | ×0.97 |
+| forest, coast, shore, canopy | | | ×0.99 |
+
+v11.338's flight places, held in CI (test/gpu.js): peak 9.19M → **4.42M** triangles (79 → 78 draws), glide 2.39M → 2.13M, high the same.
+Every picture the same, pixel for pixel (forest, shore, canopy); every body the same to the bit; the cells' generation ×1.00–1.01. poolCull's own
+time on the stub (25 cells, 3,809 tiles, the camera nudged each call): 0.08–0.12 ms → 0.11–0.17, about 0.04 more a frame. perf.js read the CPU's
+side of drawing at the shore ×1.14 (3.6 → 4.1 ms) and the forest ×1.07, more than poolCull's whole time: the run's noise (its GPU proxy at the
+forest read ×1.08 for fewer triangles).
+
+test/boot.js's zoom check (v11.338) waits for the buffer to follow, not a fixed 300 ms: on CI's loaded runner the resize came later and "back to 100%" read the 200% buffer (#335's tethys-browser-8). It also waits for the window's own width to come back, so a zoom not yet undone cannot pass as one followed.
+
+**Unseen.** The person's GPU: the flora's share at the highland should fall by about half (their probe: 5.7 ms).
+
