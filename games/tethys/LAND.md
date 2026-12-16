@@ -155,6 +155,10 @@ the wet forest's understory, the tree as one species that changes its form with 
     shell's fill, a bright sheet at 0.6 of the canopy, so past 450 m the wood read as a lawn, and past 1.36 km the shell was smooth to the horizon.
     So B went first, and A, built (a speckle of the tussocks' and herbs' spots on the ground past their cut), was parked: from the air and on the
     ground it changed almost nothing seen. Built in v11.342: [the far wood](#the-far-wood-v11342).
+    Of v11.342's first form, a canopy painted on the far shell (the person, 16 Dec 2026): *"The painted canopy looks a little odd- I like the idea of
+    progressively lower poly plants and trees, can we continuing on with the assumption we may not keep the painted portion?"* So the paint is struck
+    (its mean kept as the far shell's light), and the far wood is to be geometry: lower-poly tiers past the regions' copies, thinned with the
+    survivors scaled up (next).
 
 ## Earth's record — what each step solved
 
@@ -584,19 +588,16 @@ The person's 16 above. A wood tree is now drawn three ways by its distance, all 
 
 ## The far wood (v11.342)
 
-The person's 17 above. Three changes, one rule each:
+The person's 17 above. Two changes, and the shell's light:
 - **The fill is the shade, not a sheet** (scene.js `WOOD_FILL`): over 300 → 450 m the ground under a wood takes the canopy's colour at 0.65 of its
   light and stays on the ground (to v11.341: 0.6 of the canopy's height, at full light).
 - **The regions' copies whole** (far.js `farWoodGeo`'s lite copy): every tier, a lobe fewer, no leaders, on a spike — the pagoda 35 triangles, the
   candelabra 29, the colonnade 69, the pale emergent 15 (the pool's full copies 44, 62, 144, 76). So the trees stand to the rise (1,040 → 1,360 m on
   the high tier, 650 → 850 on the low), sinking into the shell over it as before.
-- **The canopy painted on the shell** (scene.js `WOOD_PAINT`, `woodPaintGLSL`; horizon.js on its land): as the shell rises, crowns on a 13 m grid
-  (about the trees' spacing), one a square by its hash against the cover, a radius 0.5–0.75 of the square with five lobes, lit as a dome by the
-  luminary, the floor's shade between and the crowns' shadows on it; the four squares round a pixel asked, so a closed canopy's crowns overlap; where
-  a square is under a pixel, the pattern's mean. The far forests are crowns to the horizon.
+- **The risen shell at `lFar` 0.84 of the canopy's light** (1 to v11.341): a stand's mean from afar, so the far forest is no brighter than the trees
+  that sink into it. A canopy painted on the shell (crowns hashed on a 13 m grid, lit as domes) was built and struck: its crowns read as scales.
 
-What it cost (v11.342's PR): the triangles a frame ×1.02–1.08 at the flight's places (test/gpu.js), the frame ×1.04–1.06 by the proxy (test/fill.js,
-the horizon's land ×1.26–1.54 of its own draw).
+What it cost (v11.342's PR): the triangles a frame ×1.02–1.08 at the flight's places (test/gpu.js).
 
 ## Holdovers this finds
 

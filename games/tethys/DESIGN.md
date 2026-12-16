@@ -579,10 +579,8 @@ the cells' terrain, the far regions' and the horizon's meshes; the vertex shader
 (scene.js `woodK`, v11.290): over `WOOD_FILL.r` (300 → 450 m) the canopy's colour at `WOOD_FILL.l` 0.65 of its light, the shade under the trees (since
 v11.342; to v11.341 it also rose to 0.6 of the canopy's height at full light — a bright lawn the regions' copies poked their top tiers through, LAND.md
 decided 17) — and over `WOOD_RISE` (0.65 → 0.85 of `FAR`: 1,040 → 1,360 m on the high tier, 650 → 850 on the low) all the way up, so past that the
-forest is the island's own surface to the horizon — a roof whose edge is a wall where the cover drops — and inside 300 m it is down. As it rises the
-**canopy is painted on it** (v11.342, scene.js `WOOD_PAINT`, `woodPaintGLSL`; horizon.js the same on its land): crowns on a 13 m grid by the hash of
-each square against the cover, each lit as a dome by the luminary, the floor's shade and the crowns' shadows between, the four squares round a pixel
-asked so a closed canopy's crowns overlap, and where a square is under a pixel the pattern's mean — so the far forests are crowns to the horizon, not a sheet. The **trees** stand on it
+forest is the island's own surface to the horizon — a roof whose edge is a wall where the cover drops — and inside 300 m it is down. Risen, its
+light is `WOOD_FILL.lFar` 0.84 of the canopy's (v11.342; 1 to v11.341), a stand's mean from afar. The **trees** stand on it
 (v11.298, LAND.md "The forms' places"; to v11.297 the platewood, three ribbed segments and two or three tiers of seven plates, 52–66 triangles): the
 `platewood` entry's tries — `per` 300 a cell, accepted by the cover, scaled to the canopy's height where it stands (`f.wood`), a trunk capsule — each stand
 the **pagoda** (flora.js `pagodaB`: a leader with whorled tiers, the lower shed; 460/660/916 triangles for the young, the canopy and the emergent) or

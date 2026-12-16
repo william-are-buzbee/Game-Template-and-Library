@@ -4,11 +4,11 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
-**v11.342 (16 Dec 2026): the wood to the horizon** (scene.js `WOOD_FILL`, `WOOD_PAINT`; far.js `farWoodGeo`; horizon.js; LAND.md decided 17 and
-"The far wood"). The person's ring from 848 m was the wood: past 450 m the regions' trees were top tiers over a bright fill, past 1.36 km a smooth sheet.
-Now the fill is shade on the ground, the regions' copies stand whole to the rise, and the shell is painted with crowns from there to the horizon.
-Triangles ×1.02–1.08, the frame ×1.04–1.06 (proxy). The tussock-and-herb speckle (plan A) is parked, not shipped. Ask: the same flight — does the
-ring read gone, do the painted crowns crawl in motion; then plan C (the far shrubs) or more of B.
+**v11.342 (16 Dec 2026): the far wood's trees whole** (scene.js `WOOD_FILL`; far.js `farWoodGeo`; LAND.md decided 17 and "The far wood"). The
+person's ring from 848 m was the wood: past 450 m the regions' trees were top tiers over a bright fill. Now the fill is shade on the ground and the
+regions' copies stand whole to the rise (1.36 km); the risen shell at 0.84 of the canopy's light. A painted canopy on the shell was built and struck
+(the person: "looks a little odd"); the tussock-and-herb speckle (plan A) is parked. Next, the person's: lower-poly tiers past 1.36 km, thinned and
+scaled up. Also: boot.js's zoom check polls from Node (CI's browser test 8 was red on main too).
 
 **v11.341 (16 Dec 2026): the clouds marched at a fixed number of pixels** (scene.js `Q.cloudPx`; atmosphere.js `cldMarch`). The person's
 report #338 at their largest window (3240×1822, their worst case on purpose): in the cloud's base the sky and the clouds 16 of 25 ms, the march
