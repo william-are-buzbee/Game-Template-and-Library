@@ -7,8 +7,13 @@ Add the new version's paragraph at the top; take out what is no longer true; kee
 **v11.340 (15 Dec 2026): every saved tier judged again** (scene.js `TIER_FORM`). The person's screenshots were on the low tier, and they
 did not know why: the machine's verdict (v11.199) had timed their GPU on high while the buffer ignored their browser's zoom (to v11.337), over the
 20 ms that puts a machine low, and on low it read 7 ms, never under the 6 that raises it. Low also has no antialiasing, the likely cause of the flicker
-they saw at the trees' edges and the specks of far crowns (not compared on high there). A verdict now counts only in the new form, so the next start is high and judged again. Ask: the
-next start on high? `tier()` in the console says so.
+they saw at the trees' edges and the specks of far crowns (not compared on high there). A verdict now counts only in the new form, so the next start is high and judged again. Seen: the
+preview started at the default, high (the person, 16 Dec 2026; report #338: the GPU's median 11.8 ms, under the 20).
+
+**v11.339 (15 Dec 2026): a pool's tiles judged by their own boxes** (chunks.js `tileD`; test/tilereach.js). At the person's forested highland
+the plants sent 8.77M triangles a frame for what drew 4.4M: a tile's distance was bounded from its cell's height, and on a slope tiles hundreds of
+metres past the tree's 220 m counted as inside it (the candelabra 2,453 sent whole for 657). Bounded by the tile's own box, nothing drawn changes;
+8.77M → 4.44M there, −12% in the bench's wood. Ask: a new F9 at tp(-33003,-21003) (with v11.338's zoom fix, the two together).
 
 **v11.338 (15 Dec 2026): the buffer follows a browser zoom; the flight in the benches** (scene.js `resPrSync`; test/benchpage.js `high`,
 `glide`, `peak`). The person's slow reports were drawn at 60–75% zoom: the pixel ratio was read once at boot, so the buffer was 2.4 times the
@@ -26,11 +31,6 @@ Inside the deck the near fog was the eye's one density to 500 m; now each near s
 flattened noise (sheets) and shaded by the sheet's slope toward the light, with 12 m steps near the eye. Flying through a cloud, lighter and
 darker drifts pass; the world shows where the cloud thins. WebGL2 only; out of cloud nothing changes. In cloud, no cost measurable in software (the run's noise ±7%).
 Unseen: v11.336 Unseen 1–4.
-
-**v11.335 (15 Dec 2026): the far trees** (far.js `WOOD_FAR`, `farStar`, `farLimb`; scene.js `WOOD_MID`, `midMat`, `AFAR`; grow.js `JMID`; chunks.js
-`poolMid`; LAND.md decided 16, "The far trees"). The person chose all three of the look's options: each far copy its own tree's shape (the candelabra a
-cup of leaders and rosettes, the pale emergent a forked trunk under a dome), every tier opened into lobes, and on the high tier a middle copy from 220 to
-450 m — the tree itself built with less. Triangles inside the wood ×1.30, the software GPU's time ×0.98. Unseen: v11.335 Unseen 1–4.
 
 ## Open
 
