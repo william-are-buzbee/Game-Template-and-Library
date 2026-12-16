@@ -16986,4 +16986,10 @@ test/fill.js (SwiftShader, a proxy): glide the frame 1,659 → 1,764 ms (×1.06;
 **Checked.** Before and after at the person's place (the high tier and the low), the glide, the peak and the high place, and from the ground in the
 wood at their place (unchanged: the near trees hide the far). `npm run check`, `npm run build`.
 
+**Also: a resize no event announced** (input.js `sizeSync`, main.js `loop`). CI's browser test 8 failed on this PR and on main (fe8ccf7a,
+52d93ad1; not on the commits between): boot.js's 'back to 100%' read the 200% zoom's buffer, 600×337, after waiting 10 s — ending the device override
+changed the size and the ratio with no resize event reaching the page. The resize handler is now `sizeSync`, which applies the size and ratio only
+when they differ from those last applied, and the frame loop calls it each frame too (three numbers compared), so a missed event costs a frame.
+Checked: with the resize listener taken out of the page, a 200% override and its end still moved the buffer both ways; boot.js passes here.
+
 **Unseen.** Shimmer in motion (the crowns fade to their mean as a square nears a pixel, so they should not crawl); the person's GPU.

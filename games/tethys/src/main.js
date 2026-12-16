@@ -127,7 +127,7 @@ window.bootFinish=bootFinish;window.__boot=BOOT; // the benches (test/gpu.js): t
 profileLoad(()=>{if(HASH_FLAGS.indexOf('creator')>=0)grantCreator();menuRefresh(bootSlot);}); // the profile and the slots (save.js), then the menu's creator word and its list; #creator grants the creator
 let last=performance.now();
 function loop(now){
-  requestAnimationFrame(loop);chemoStep(4); // the basins' flood a slice a frame until it is built (v11.113, world.js)
+  requestAnimationFrame(loop);sizeSync();chemoStep(4); // sizeSync (v11.342, input.js): a resize no event announced // the basins' flood a slice a frame until it is built (v11.113, world.js)
   const idleM=mode==='menu'&&menu.idle&&BOOT.done;if(idleM&&now-last<MENU_IDLE_IV)return; // v11.202: the menu nobody is moving the mouse over draws at ~30 fps, not the screen's rate (menu.js MENU_IDLE_IV)
   const f0=performance.now(),iv=now-last,dt=clamp(iv/1000,0,0.05);last=now; // dt: the frame's own interval, for what is only seen; the sim steps SIM_STEP below (v11.210, step.js)
   readTouch();bootTick(iv); // the boot's stages (v11.189), before the streaming they gate

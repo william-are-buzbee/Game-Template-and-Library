@@ -32,6 +32,13 @@ function touchEnd(e){
 }
 canvas.addEventListener('touchend',touchEnd);canvas.addEventListener('touchcancel',touchEnd);
 function readTouch(){syncLock();const r=tstate.R;touchGrab=!!(r&&r.moved<12&&performance.now()-r.t0>350);const s=tstate.L;if(!s){touchL=null;return;}const mx=clamp((s.x-s.x0)/70,-1,1),mz=clamp(-(s.y-s.y0)/70,-1,1);touchL={mx:mx,mz:mz,sprint:(s.y0-s.y)/70>1.5};}
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();resPrSync();renderer.setSize(innerWidth,innerHeight);vigSize();if(mode==='menu')layoutMenu();});
+// sizeSync (v11.342): the window's size and pixel ratio as last applied; the resize event applies them, and the frame loop asks again each frame
+// (main.js loop): a browser can change both at once with no resize event (CI's Chromium, ending a device override: boot.js 'back to 100%' failed
+// on some runs of main from v11.338 — the buffer left at the 200% zoom's), so a missed event costs one frame, not the session.
+const SIZE_AT={w:0,h:0,d:0};
+function sizeSync(){if(innerWidth===SIZE_AT.w&&innerHeight===SIZE_AT.h&&(window.devicePixelRatio||1)===SIZE_AT.d)return;SIZE_AT.w=innerWidth;SIZE_AT.h=innerHeight;SIZE_AT.d=window.devicePixelRatio||1;
+  camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();resPrSync();renderer.setSize(innerWidth,innerHeight);vigSize();if(mode==='menu')layoutMenu();}
+SIZE_AT.w=innerWidth;SIZE_AT.h=innerHeight;SIZE_AT.d=window.devicePixelRatio||1; // as scene.js set them at load
+addEventListener('resize',sizeSync);
 (function dprWatch(){if(!window.matchMedia)return;const m=window.matchMedia('(resolution: '+(window.devicePixelRatio||1)+'dppx)');if(!m||!m.addEventListener)return; // the ratio changed without a resize (v11.338, scene.js resPrSync)
   const f=()=>{m.removeEventListener('change',f);if(resPrSync())vigSize();dprWatch();};m.addEventListener('change',f);})();
