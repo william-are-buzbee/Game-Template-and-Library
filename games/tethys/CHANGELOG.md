@@ -16937,3 +16937,24 @@ honoured as before; the frame loop's stored verdict carries form 2 and a version
 **Unseen.** Whether the person's card holds high under 20 ms at 100% zoom: by v11.338's proxy about 14 ms at their heaviest place. If it reads
 over 20 again, it goes low again — then the thresholds are the question, and the person's to answer.
 
+## v11.341 — the clouds marched at a fixed number of pixels, however large the window (16 Dec 2026)
+
+**What was wrong.** The person's report #338 (v11.340, the high tier) found its heaviest place in the cloud's base (tp(-29920,-25509), 1,315 m):
+the GPU 22.6 ms a frame, and their probe there, at their largest window on purpose (3240×1822, the worst case they measure), the sky 7.9 ms and the
+clouds 7.9 of 24.6. The cloud volume is marched into a target Q.cloudRes (0.5) of the drawing buffer on a side (v11.188): 1.48M pixels at that window,
+2.07M full-screen on their 4096×2304 panel, though the cloud is soft and upsampled — its cost grew with every pixel of the window.
+
+**What changed.** scene.js `Q.cloudPx` (0.8M on the high tier, 0.35M on the low): atmosphere.js `cldMarch` marches Q.cloudRes of the buffer on a side,
+to Q.cloudPx pixels at most. The person's usual window (2087×1463: 0.76M marched), CI's and the benches' 1600×900 (0.36M) and the low tier's screens
+are under it, so unchanged.
+
+**What it cost, and saved.** test/fill.js (SwiftShader, a proxy) at that place at 3240×1822, against v11.340's main: the clouds' three passes (the
+march, its resolve, the lay over the world) **1,464 → 839 ms** (×0.59), the frame 5,525 → 4,890 (×0.89). The picture: 11.7% of pixels differ, all in
+the clouds — the march's dither, which three frames of the bench do not resolve (play takes ~10), at a coarser cell (2.7 screen pixels to 2);
+4,315 differ by more than 24 of 255, the most along the hill's trees against the cloud (the upsampling's depth test at the coarser grid). Seen side by
+side, enlarged: the same clouds. 1600×900 is unchanged by construction (the cap is not reached).
+
+**Checked.** `npm run check`, `npm run build`.
+
+**Unseen.** The person's GPU at their largest window: by the proxy's share, the clouds' 7.9 ms there should be about 4.7.
+

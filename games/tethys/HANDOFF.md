@@ -4,6 +4,11 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.341 (16 Dec 2026): the clouds marched at a fixed number of pixels** (scene.js `Q.cloudPx`; atmosphere.js `cldMarch`). The person's
+report #338 at their largest window (3240×1822, their worst case on purpose): in the cloud's base the sky and the clouds 16 of 25 ms, the march
+growing with every pixel. It now marches Q.cloudRes of the buffer to 0.8M pixels at most (0.35M on low): their usual window and 1600×900 unchanged,
+at their largest the clouds' passes ×0.59 (the proxy). Ask: a report at the largest window in the cloud's base, tp(-29920,-25509).
+
 **v11.340 (15 Dec 2026): every saved tier judged again** (scene.js `TIER_FORM`). The person's screenshots were on the low tier, and they
 did not know why: the machine's verdict (v11.199) had timed their GPU on high while the buffer ignored their browser's zoom (to v11.337), over the
 20 ms that puts a machine low, and on low it read 7 ms, never under the 6 that raises it. Low also has no antialiasing, the likely cause of the flicker
@@ -25,12 +30,6 @@ big cloud that vanished: the episode was found by walking back from a moving clo
 oldest of two was dropped in one frame (a year: 4982 cells for 865 episodes, 1047 dropped at over half strength). Now an episode is rain after a
 dry quarter hour, born once; a third waits while the oldest fades. A year: 785 cells for 853 episodes, none taken away. Ask: does a shower's
 tower now grow, pass and fade without blinking out?
-
-**v11.336 (15 Dec 2026): sheets in the fog inside a cloud — stage 4** (clouds.js `CLD_SHEET`, `cldSheet`; atmosphere.js `cloudVol`; CLOUDS.md).
-Inside the deck the near fog was the eye's one density to 500 m; now each near sample takes the cloud's own density there, varied by a wind-carried
-flattened noise (sheets) and shaded by the sheet's slope toward the light, with 12 m steps near the eye. Flying through a cloud, lighter and
-darker drifts pass; the world shows where the cloud thins. WebGL2 only; out of cloud nothing changes. In cloud, no cost measurable in software (the run's noise ±7%).
-Unseen: v11.336 Unseen 1–4.
 
 ## Open
 

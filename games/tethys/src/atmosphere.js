@@ -615,7 +615,7 @@ function skyViewMaxY(){ // the highest a direction in the view rises (its y): 1 
   return m;}
 function cloudPass(cn){const P=CLDP,R=skyU.uCldRes.value,on=P.on&&sky.visible&&skyU.uFxCloud.value>0.5;R.z=on?1:0;cloudLid(cn);P.frame++;WD_U.uWDk.value.w=0;if(!on||cn)return;cldMarch();} // horizon.js renderFrame, before the frame's passes; cn (v11.327): the march waits for the world (cloudOver)
 function cldMarch(){const P=CLDP,R=skyU.uCldRes.value; // the march and its resolve into P.rh (skyU.uCldRT)
-  renderer.getDrawingBufferSize(P.v);const w=Math.max(1,Math.round(P.v.x*Q.cloudRes)),h=Math.max(1,Math.round(P.v.y*Q.cloudRes));let reset=P.last!==P.frame-1;
+  renderer.getDrawingBufferSize(P.v);const sr=Math.min(Q.cloudRes,Math.sqrt(Q.cloudPx/Math.max(1,P.v.x*P.v.y))),w=Math.max(1,Math.round(P.v.x*sr)),h=Math.max(1,Math.round(P.v.y*sr)); /* sr: Q.cloudRes of the buffer on a side, to Q.cloudPx pixels at most (v11.341) */let reset=P.last!==P.frame-1;
   if(P.rt.width!==w||P.rt.height!==h){P.rt.setSize(w,h);P.rh[0].setSize(w,h);P.rh[1].setSize(w,h);if(P.rz)P.rz.setSize(w,h);P.bu.uTx.value.set(1/w,1/h);reset=true;}P.last=P.frame;
   R.set(1/P.v.x,1/P.v.y,1,P.k);P.u.uPInv.value.copy(camera.projectionMatrixInverse);P.u.uCRot.value.setFromMatrix4(camera.matrixWorld);
   P.fr=(P.fr+1)%4096;P.u.uFrJ.value=(P.fr*0.6180339887)%1;P.bu.uA.value=reset?1:CLDT.a;P.bu.uPrevVP.value.copy(P.vp); // the last frame's view, then this one's for the next
