@@ -4,6 +4,12 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.342 (16 Dec 2026): the far wood's trees whole** (scene.js `WOOD_FILL`; far.js `farWoodGeo`; LAND.md decided 17 and "The far wood"). The
+person's ring from 848 m was the wood: past 450 m the regions' trees were top tiers over a bright fill. Now the fill is shade on the ground and the
+regions' copies stand whole to the rise (1.36 km); the risen shell at 0.84 of the canopy's light. A painted canopy on the shell was built and struck
+(the person: "looks a little odd"); the tussock-and-herb speckle (plan A) is parked. Next, the person's: lower-poly tiers past 1.36 km, thinned and
+scaled up. Also: boot.js's zoom check polls from Node (CI's browser test 8 was red on main too).
+
 **v11.341 (16 Dec 2026): the clouds marched at a fixed number of pixels** (scene.js `Q.cloudPx`; atmosphere.js `cldMarch`). The person's
 report #338 at their largest window (3240×1822, their worst case on purpose): in the cloud's base the sky and the clouds 16 of 25 ms, the march
 growing with every pixel. It now marches Q.cloudRes of the buffer to 0.8M pixels at most (0.35M on low): their usual window and 1600×900 unchanged,
@@ -24,12 +30,6 @@ metres past the tree's 220 m counted as inside it (the candelabra 2,453 sent who
 `glide`, `peak`). The person's slow reports were drawn at 60–75% zoom: the pixel ratio was read once at boot, so the buffer was 2.4 times the
 panel's pixels (3600×2025 on 2304×1440). It follows the ratio now. The proxy at their place: the frame −47%, the clouds −58%. Their flight's
 first three legs are bench places, held in CI; the forested highland draws 9.2M triangles a frame. Ask: a new F9 at tp(-33003,-21003).
-
-**v11.337 (15 Dec 2026): one shower cell an episode, and none taken away** (clouds.js `updateCells`, `cellBirth`, `CELL_DRY`). The person's
-big cloud that vanished: the episode was found by walking back from a moving clock, so every 20 real seconds of rain made a new cell and the
-oldest of two was dropped in one frame (a year: 4982 cells for 865 episodes, 1047 dropped at over half strength). Now an episode is rain after a
-dry quarter hour, born once; a third waits while the oldest fades. A year: 785 cells for 853 episodes, none taken away. Ask: does a shower's
-tower now grow, pass and fade without blinking out?
 
 ## Open
 

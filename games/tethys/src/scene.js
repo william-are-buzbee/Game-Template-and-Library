@@ -1111,8 +1111,13 @@ const WOOD_RISE=[FAR*0.65,FAR*0.85]; // m: the wood's shell rises the rest of th
 // low eye a far stand is its trunks, the plates edge-on between them (the real trees at 300–450 m were that to v11.289, the shell hiding it past them): the fill is the
 // crowns' mass below the top tiers (0.81 and 0.96 of the height) and the shade under them, the way the shell stood for all of it before. Its line is under the
 // lowest tier (0.66) wherever the canopy is closed.
-const WOOD_FILL={r:[300,450],h:0.6,l:1};
-function woodK(d){return 'float wdF=smoothstep('+WOOD_FILL.r[0].toFixed(1)+','+WOOD_FILL.r[1].toFixed(1)+','+d+'),wdR=smoothstep('+WOOD_RISE[0].toFixed(1)+','+WOOD_RISE[1].toFixed(1)+','+d+'),wdK=mix('+WOOD_FILL.h.toFixed(3)+'*wdF,1.0,wdR),wdL=mix('+WOOD_FILL.l.toFixed(3)+',1.0,wdR);';} // the shell's height share (wdK), its colour's weight (wdF) and light (wdL) at distance d: woodGLSL and HZ_WOOD's one rule
+// v11.342 (LAND.md decided 17): h 0 — the fill stands no higher than the ground, so the regions' copies stand whole on it to the rise, and it is the
+// shade under them (l 0.65) — to v11.341 0.6 of the height at the canopy's full light, a bright lawn the copies' upper tiers poked through, and the
+// line where the near trees ended was the line the person saw from 848 m (16 Dec 2026). lFar: the shell's light once risen (1 to v11.341) — a
+// stand's mean seen from afar, its crowns' lit and shaded sides and the shade between them, so the far forest is no brighter than the trees that
+// sink into it (a painted canopy, crowns hashed on the shell, was tried for it and struck: from near enough to see, its crowns read as scales).
+const WOOD_FILL={r:[300,450],h:0,l:0.65,lFar:0.84};
+function woodK(d){return 'float wdF=smoothstep('+WOOD_FILL.r[0].toFixed(1)+','+WOOD_FILL.r[1].toFixed(1)+','+d+'),wdR=smoothstep('+WOOD_RISE[0].toFixed(1)+','+WOOD_RISE[1].toFixed(1)+','+d+'),wdK=mix('+WOOD_FILL.h.toFixed(3)+'*wdF,1.0,wdR),wdL=mix('+WOOD_FILL.l.toFixed(3)+','+WOOD_FILL.lFar.toFixed(3)+',wdR);';} // the shell's height share (wdK), its colour's weight (wdF) and light (wdL) at distance d: woodGLSL and HZ_WOOD's one rule
 const WOOD_LOD={d:Q.lod>0?90:220,fade:1,mid:true,hs:[0.65,1,1.24],hw:[0.63,1,1.14],far:WOOD_RISE[1],ffade:WOOD_RISE[1]-WOOD_RISE[0],axis:[1.0,300,450]}; // axis [r, from, to]: the copy's vertices within r m of its axis (the trunk) drawn in to it over from … to — a trunk is under a pixel wide past ~500 m, and drawn it is a broken line
 // v11.298: one a form (flora.js pagodaB, candelabraB, colonnadeB; far.js farWoodGeo): hs and hw a variant's height and width over its form's k 1 (to v11.297 the platewood's
 // three scaled whole, xyz), from the builders' own (the tops and the crowns' reach); axis the trunk's radius drawn in (the candelabra's bole and the colonnade's are thicker)

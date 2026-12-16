@@ -576,9 +576,11 @@ canopy 11.4 → 8.8 m and m109's 5.2 → 3.8 m (the leached planezes; their vall
 **Three tiers, one rule:** `terrainColor` writes four floats a vertex — the cover, the canopy's height × cover with the crowns' relief (`WOOD.H` 22 m in the
 wet, 0.45 of it in the dry and stunted 0.55 by the cloud forest's top, ±30% on a ~14 m noise), the crowns' light 0.82–1.18, the canopy's colour (v11.293; the dry share to v11.292) — as `aWood` on
 the cells' terrain, the far regions' and the horizon's meshes; the vertex shader raises the vertex and mixes the canopy's colour by the cover by distance
-(scene.js `woodK`, v11.290): over `WOOD_FILL.r` (300 → 450 m) to `WOOD_FILL.h` 0.6 of the canopy's height — the fill, the crowns' mass under the top two
-tiers — and over `WOOD_RISE` (0.65 → 0.85 of `FAR`: 1,040 → 1,360 m on the high tier, 650 → 850 on the low) the rest of the way, so past that the forest is
-the island's own surface to the horizon — a roof whose edge is a wall where the cover drops — and inside 300 m it is down. The **trees** stand on it
+(scene.js `woodK`, v11.290): over `WOOD_FILL.r` (300 → 450 m) the canopy's colour at `WOOD_FILL.l` 0.65 of its light, the shade under the trees (since
+v11.342; to v11.341 it also rose to 0.6 of the canopy's height at full light — a bright lawn the regions' copies poked their top tiers through, LAND.md
+decided 17) — and over `WOOD_RISE` (0.65 → 0.85 of `FAR`: 1,040 → 1,360 m on the high tier, 650 → 850 on the low) all the way up, so past that the
+forest is the island's own surface to the horizon — a roof whose edge is a wall where the cover drops — and inside 300 m it is down. Risen, its
+light is `WOOD_FILL.lFar` 0.84 of the canopy's (v11.342; 1 to v11.341), a stand's mean from afar. The **trees** stand on it
 (v11.298, LAND.md "The forms' places"; to v11.297 the platewood, three ribbed segments and two or three tiers of seven plates, 52–66 triangles): the
 `platewood` entry's tries — `per` 300 a cell, accepted by the cover, scaled to the canopy's height where it stands (`f.wood`), a trunk capsule — each stand
 the **pagoda** (flora.js `pagodaB`: a leader with whorled tiers, the lower shed; 460/660/916 triangles for the young, the canopy and the emergent) or
