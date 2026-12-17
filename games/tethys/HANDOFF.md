@@ -4,6 +4,12 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.347 (17 Dec 2026): the far shrubs** (far.js `SHRUB`, `shrubsGen`, `shrubPack`; scene.js `SHRUB_FAR`, `MATSHR`; LAND.md decided 22 and
+"The far shrubs"). Plan C: past their own cut (the turf 160 m, the fan tree 140, the scrub 450) the tussock, brake, scrub and fan tree go on as
+crude copies the far regions place by each species' own rule, growing in where the near plant shrinks away, thinned by (240 m / d)² with the
+survivors widened, gone by 0.94 of FAR. One draw. Matched to the near plants by A/B where they meet. Stacked on #349. Ask: the open plains at
+the ground and from the air — does the middle distance read as scrub, and are the copies' colours the plants'.
+
 **v11.346 (17 Dec 2026): the near cells' crowns** (far.js `crownPack`; scene.js `crownHash`; LAND.md decided 21). The person's line that
 moved with the camera from ~1 km over a wood: past the swap to the crowns (0.6–0.75 of FAR) the loaded cells' trees were drawn by neither the
 pool's far copy (it ends there) nor the crowns (they skipped the loaded cells) — a bare patch under the camera. Now the crowns take them too, and
@@ -27,12 +33,6 @@ Ask: a flight at the glide and over the person's plain from 848 m — the hand-o
 its own distance) every region tree is its crown, 8 triangles, one mesh a region a pass; the main pass draws them to 0.955 of the far plane, the
 horizon pass past it, and the shell rises only where the built regions end (far plane + 250 → + 500 m), so the trees go on to 2.1 km (1.5 low).
 Stacked on v11.342 (#344). Next, the person's "distant tree ideas": the forest's texture past 2.1 km.
-
-**v11.342 (16 Dec 2026): the far wood's trees whole** (scene.js `WOOD_FILL`; far.js `farWoodGeo`; LAND.md decided 17 and "The far wood"). The
-person's ring from 848 m was the wood: past 450 m the regions' trees were top tiers over a bright fill. Now the fill is shade on the ground and the
-regions' copies stand whole to the rise (1.36 km); the risen shell at 0.84 of the canopy's light. A painted canopy on the shell was built and struck
-(the person: "looks a little odd"); the tussock-and-herb speckle (plan A) is parked. Next, the person's: lower-poly tiers past 1.36 km, thinned and
-scaled up. Also: boot.js's zoom check polls from Node (CI's browser test 8 was red on main too).
 
 ## Open
 
