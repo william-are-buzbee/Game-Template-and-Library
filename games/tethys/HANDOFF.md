@@ -4,6 +4,11 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.349 (17 Dec 2026): the cirrus with a depth** (atmosphere.js `CIRR`, `cirrusA`; CLOUDS.md §13). The person chose "Looks 3D now, volume
+later": two sheared sheets of the fibres sliding over each other, each fibre lit by its slope to the sun, soft fall streaks trailing under the
+heads. The sky ×1.4 under a full cirrus (the frame ×1.02). Stacked on #351. Ask: a day with cirrus, flying and turning — one thick layer or two,
+do the tails read. Next, later: the volume at 9.5 km (§13).
+
 **v11.348 (17 Dec 2026): the clouds' variety** (clouds.js `CLD_VAR`, `cldVar`, `cldMix`; atmosphere.js the march's `vCv`; CLOUDS.md §12).
 The person's "more varied and less uniform and of different sizes": two slow fields drifting with the wind — regions of small clouds and of
 clouds twice as wide, and a cover by region (clusters, clear gaps), the weather's cover kept over all. The peak ×1.06 in test/fill.js. Ask: a
@@ -26,12 +31,6 @@ line between the lighter trees and the darker ones", seen from the air: the hori
 full n·l, where the main pass gives them 0.65 of the sun (the far material's thin rule) — half as much light again on every lit top past the
 hand-over, the field's too. Now one rule both sides. Stacked on #346. Ask: the same flight — is the line gone, and do the far crowns still read neon
 (the colour pass waits behind the shrubs if so). Next: C, the far shrub layer.
-
-**v11.344 (16 Dec 2026): the field — the wood to 8 km** (horizon.js `FIELD`, `hzLat`, `fieldTile`, `fieldStep`, `FIELD_MAT`; scene.js
-`WOOD_FIELD`; LAND.md decided 19 and "The field"). The person's "distant tree ideas": past where the regions end (2.1 km; 1.5 low) the wood is
-crowns made from the horizon's own land, thinned by (2.1 km / d)² with the survivors widened, each shrinking away rather than popping, to 8 km
-(5 low), where the shell now rises; matched to the regions' crowns where they meet (cover, height, colour). One draw. Stacked on #345 (on #344).
-Ask: a flight at the glide and over the person's plain from 848 m — the hand-over at 1.85–2.1 km, and whether the far crowns read as forest.
 
 ## Open
 

@@ -452,3 +452,32 @@ samples take the step's; the first version, read at every sample with a two-octa
 **Unseen.** The person's GPU and eye: whether the size regions read as weather (a field of big cumulus beside one of small) or as a seam where
 they meet (the band is a few kilometres wide), and whether the clear regions are too clear at low cover.
 
+## 13. The cirrus with a depth (v11.349, 17 Dec 2026)
+
+**The person's choice** (17 Dec 2026), of three: a cirrus that *looks* 3D now (a thickness, a light, a fall, cheap), the true volume (a march you can
+fly into) later — "Looks 3D now, volume later". The flat field of v11.87 (§3) was one plane at 9.5 km: it moved with the eye as a whole, every
+fibre the same white, nothing under it.
+
+**What it is now** (atmosphere.js `CIRR`, `cirrusA`, `cirrP`, `cirrN2`, `vCirL`). Where the cirrus is: the coarse field once, at `CIRRUS_H`, as before;
+nothing more where it is clear. Then:
+
+- **A thickness.** Two sheets of the same fibres 120 m under and over `CIRRUS_H`, each read at its own place in the sky, so as the eye moves or
+  turns they slide over each other; slid along the upper wind by its shear (1.5 m a metre up, so the fibres lean); each 0.26 at its densest.
+- **A light.** Each fibre lit by the slope of its own density toward the sun (read 900 m sunward on its first two octaves): its sunward edge ×1.30,
+  its lee side ×0.82, and its thickest cores ×0.82 (the light that came through more ice). None at night or under an overcast (`uCover` 0.55–0.85).
+  The first cut (cores ×0.55, lee ×0.70) read as smoke; the cut before it (no core term) as two layers, not one thick one.
+- **A fall.** Two faint sheets 500 and 1,000 m under, of the fibres read soft and broad, where the heads were: falling ice meets the slower wind
+  below and trails behind its head (1.2 m upwind a metre down), so each head hangs a softer tail toward the horizon. 0.16 and 0.10 at their densest.
+
+At its densest the cirrus now covers 0.59 of what is behind it, where the flat field did 0.45. From over the layer (the eye within 1,050 m
+of it, or above it) nothing is drawn, as before — the true volume is that case.
+
+**What it costs.** Four full noise reads a pixel where the cirrus is, and four of two octaves (the flat field: three full). test/fill.js
+(SwiftShader) with the cirrus forced to full cover in both builds: the sky's pass ×1.35–1.43, the frame ×0.99–1.02. With no cirrus, nothing.
+
+**Next: the volume** (the person's "later"). A thin march through 9.5 ± 0.3 km when the eye is within a few kilometres of the layer, in the
+cloud pass at its resolution, the same fibres as density; from below past that, this. Wanted only once flying near 9.5 km matters.
+
+**Unseen.** The person's eye and GPU: whether the sheets read as one thick layer when moving, whether the tails read as tails, and the sky's
+cost under a full cirrus at 1600×900 on the 4060.
+
