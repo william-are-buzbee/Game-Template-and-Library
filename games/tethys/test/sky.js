@@ -6,7 +6,7 @@ const fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..');
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
-js+='\nglobal.__sky={CELL_DRY,wmapCloudRow,wmapCldAt,cldBaseAt,CLOUD_T,WMAP_CLD,WMAP_R2,sampleH,weatherAt,CLD_TH,cldThOf,cldTh0,cldN,cldDensity,cloudAt,CLD_S,CLD,CLD_CAPS,FZ0,DAY_H,SOLAR_H0,YEAR_D,seasonAt,SKY,CLOUD_H,camera,player,WX,ISLANDS,HALF,step:__step,SHWR,CELLS,updateCells,WIND_A,updateSky,eyeK,eyeStep,NIGHT_EYE,STARL,setClock:h=>{clockH=h;},updateHaze,MIST_P,MIST_W,HAZE,AIR,CLOCK_RATE,snapHaze:()=>{hazeSnap=true;},updateCloudFog,FOG_CAP,FOG_CLD,FOG_CLDB,cellMax,cldBaseAt,skyU,pushSky,FOG_CAPC,FOG_POOL,POOLS_C,CFOG};';
+js+='\nglobal.__sky={CELL_DRY,wmapCloudRow,wmapCldAt,cldBaseAt,CLOUD_T,WMAP_CLD,WMAP_R2,sampleH,weatherAt,CLD_TH,cldThOf,cldTh0,cldN,cldDensity,cloudAt,CLD_S,CLD,CLD_CAPS,FZ0,DAY_H,SOLAR_H0,YEAR_D,seasonAt,SKY,CLOUD_H,camera,player,WX,ISLANDS,HALF,step:__step,SHWR,CELLS,updateCells,WIND_A,updateSky,eyeK,eyeStep,NIGHT_EYE,STARL,setClock:h=>{clockH=h;},updateHaze,MIST_P,MIST_W,HAZE,AIR,CLOCK_RATE,snapHaze:()=>{hazeSnap=true;},updateCloudFog,FOG_CAP,FOG_CLD,FOG_CLDB,cellMax,cldBaseAt,skyU,pushSky,FOG_CAPC,FOG_POOL,POOLS_C,CFOG,CLD_VAR,cldVar,cldMix,cldF,CLD_GLSL,CLD_VOL_GLSL,VOL_GLSL,WA0,WA1,WP0,WP1};';
 const tmp=path.join(require('os').tmpdir(),'tethys_sky_bundle.js');
 fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
 process.env.PICK='1';
@@ -26,6 +26,25 @@ for(const cv of [0.15,0.45,0.75]){S.CLD_S.th=S.cldThOf(cv);let c=0;const N=4000,
 S.CLD_S.street=1;{let c=0;const N=4000,th0=S.cldTh0();for(let i=0;i<N;i++){const x=(rng()-0.5)*40000,z=(rng()-0.5)*40000;if(S.cldN(x,z,x+123,z+456,S.FZ0)>th0)c++;}ok(Math.abs(c/N-0.75)<0.08,'with the streets on cover 0.75 is '+(c/N).toFixed(3));}
 {let nan=0,lo=1e9,hi=-1e9;S.CLD_S.cap=S.CLD.capA;for(let i=0;i<6000;i++){const x=(rng()-0.5)*2*S.HALF*1.4,z=(rng()-0.5)*2*S.HALF*1.4,n=S.cldN(x,z,x+9000,z-4000,rng());if(n!==n)nan++;lo=Math.min(lo,n);hi=Math.max(hi,n);}
   ok(nan===0&&lo>=0&&hi<=1.5,'no NaN over the world at any height with the cap on: '+T(lo)+' .. '+T(hi));}
+// the variety (v11.348, CLOUDS.md §12): two slow fields over the field, drifting with it — a regional cover (clusters and clear gaps, the weather's
+// cover kept over all) and a size (the same noise read at half the scale where it is high); the mixed field keeps the noise's spread, so the
+// threshold table still means the cover
+console.log('the variety');
+{const r=(s=>()=>{s=(s*16807)%2147483647;return s/2147483647;})(5),cs=S.CLD_S,k0=[cs.street,cs.cap,cs.th];cs.street=0;cs.cap=0;S.CLD_S.th=S.cldThOf(0.35);const th=S.cldTh0(),at=(x,z)=>S.cldN(x,z,x,z,S.FZ0)>th;
+  const fr=[];for(let k=0;k<120;k++){const cx=(r()-0.5)*3e5,cz=(r()-0.5)*3e5;let c=0;for(let i=0;i<150;i++)if(at(cx+(r()-0.5)*2000,cz+(r()-0.5)*2000))c++;fr.push(c/150);}fr.sort((a,b)=>a-b);
+  const mf=fr.reduce((a,b)=>a+b)/fr.length,p10=fr[12],p90=fr[108];
+  ok(Math.abs(mf-0.35)<0.05&&p10<0.12&&p90>0.6,'cover 0.35 over the world is '+mf.toFixed(3)+'; in 2 km squares from '+p10.toFixed(2)+' (the tenth) to '+p90.toFixed(2)+' (the ninetieth): clusters and clear gaps');
+  const a=[],b=[];for(let i=0;i<12000;i++){const al=(r()-0.5)*4e5,cr=(r()-0.5)*4e5,px=al*S.CLD.sc/S.CLD.stretch-S.FZ0*S.CLD.lean,py=cr*S.CLD.sc,pz=S.FZ0*S.CLD.zk;a.push(S.cldMix(px,py,pz,al,cr));b.push(S.cldF(px,py,pz));}
+  const st=v=>{const m=v.reduce((x,y)=>x+y)/v.length;return [m,Math.sqrt(v.reduce((x,y)=>x+(y-m)*(y-m),0)/v.length)];},A=st(a),B=st(b);
+  ok(Math.abs(A[0]-B[0])<0.03&&A[1]>B[1]*0.95&&A[1]<B[1]*1.25,'the mixed field '+A[0].toFixed(3)+' ± '+A[1].toFixed(3)+' against the noise\'s '+B[0].toFixed(3)+' ± '+B[1].toFixed(3)+' (the regional cover adds a little)');
+  const runs={s:[],b:[]};let both=0,nw=0;for(let k=0;k<1500;k++){const al0=(r()-0.5)*4e5,cr=(r()-0.5)*4e5,w=S.cldVar(al0,cr)[1];nw++;if(w>0&&w<1)both++;const key=w>0.95?'b':w<0.05?'s':null;if(!key)continue;
+    let inC=false,len=0;for(let j=0;j<400;j++){const al=al0+j*25,x=al*S.WA0+cr*S.WP0,z=al*S.WA1+cr*S.WP1;if(at(x,z)){len+=25;inC=true;}else if(inC){runs[key].push(len);len=0;inC=false;}}}
+  const mean=v=>v.reduce((x,y)=>x+y,0)/Math.max(v.length,1),rs=mean(runs.s),rb=mean(runs.b);
+  ok(runs.s.length>500&&runs.b.length>200&&rb>1.35*rs&&both/nw<0.35,'along the wind a cloud is '+rs.toFixed(0)+' m where the size is small, '+rb.toFixed(0)+' where it is big (×'+(rb/rs).toFixed(2)+'; the noise ×2, a 10 km line leaving the region); '+(100*both/nw).toFixed(0)+'% of the sky reads both sizes');
+  cs.street=k0[0];cs.cap=k0[1];cs.th=k0[2];
+  ok(S.CLD_GLSL.includes('vec2 cldVar(float al,float cr)')&&S.CLD_GLSL.includes('vec2 cv=cldVar(al,cr);float n=0.0;{float w=cv.y;')&&S.CLD_VOL_GLSL.includes('float n=0.0;{float w=vCv.y;if(w<1.0)n+=(1.0-w)*cldFT(p);')&&
+    S.VOL_GLSL.includes('vCv=mix(vCvA,vCvB,clamp((ts-vCvTA)/max(vCvTB-vCvTA,1.0),0.0,1.0));vDetW=')&&S.VOL_GLSL.includes('vCvTB=max(vCvTA+'+S.CLD_VAR.step.toFixed(1)+',ts)'),
+    'the shadows read both fields at each point, the march every '+S.CLD_VAR.step+' m along its ray and between by a line');}
 {const C=S.CLD_CAPS[0];ok(!!C,'a cap over the first high island ('+(C?C.x.toFixed(0)+', '+C.z.toFixed(0):'none')+')');
   if(C){S.CLD_S.th=S.cldThOf(0.15);S.CLD_S.cap=S.CLD.capA;S.CLD_S.street=0;let inC=0,out=0;for(let i=0;i<400;i++){const a=rng()*Math.PI*2,r=rng()*1200;inC+=S.cldDensity(C.x+Math.cos(a)*r,C.z+Math.sin(a)*r,C.x+Math.cos(a)*r+5000,C.z+Math.sin(a)*r+7000);out+=S.cldDensity(C.x+20000+Math.cos(a)*r,C.z+Math.sin(a)*r,C.x+20000+Math.cos(a)*r+5000,C.z+Math.sin(a)*r+7000);}
     ok(inC/400>out/400+0.3,'under a clear sky (cover 0.15) it wears its cap: density '+T(inC/400)+' over it against '+T(out/400)+' 20 km off');}}

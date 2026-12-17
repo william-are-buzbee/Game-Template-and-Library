@@ -417,3 +417,38 @@ grey, nothing passed but where the world showed through; so each sample is shade
 lit, its far side in its shade). Near the eye in cloud the steps are 12 m (30 m was a sheet's thickness; 8 m looked the same at twice the cost),
 and the light is read again only past 20 m. The world now shows where the cloud thins, where the eye's fog ran 500 m past its edge. WebGL2 only;
 out of cloud, and on WebGL1, as it was. No cost measurable in software in a cloud's base.
+
+## 12. The variety (v11.348, 17 Dec 2026)
+
+The person (17 Dec 2026): "making the clouds more varied and less uniform and of different sizes? Or working on cirrus clouds in 3d." Variety
+first, the 3D cirrus its own change after.
+
+**What was there.** One noise (`cldF`, four octaves on a 16-unit tile) at one size (`CLD.sc`, 1/750 per metre) cut by one threshold for the
+whole sky: every cloud a sibling, the cover the same everywhere (only the streets and the shower cells lifted it), and the tile's repeat
+(20 km along the wind) readable from the air as a lattice of like clouds.
+
+**What it is now** (clouds.js `CLD_VAR`, `cldVar`, `cldMix`; GLSL `cldVarGLSL`, `cldMixGLSL`). Two slow fields over the field, both at the
+field's point (so they drift with the wind, as the clouds do):
+
+- **The size.** A value noise of cells 18 km across the wind and 22 along, through smoothstep(0.42, 0.58): regions where the field is the noise as
+  it was, regions where it is the same noise read at half the frequency (`big`, at its own place in the tile, `off`) — clouds twice as wide and,
+  the height read as slowly, deeper — and narrow bands where it is a mix (27% of the sky reads both, the only place the noise is read twice). A
+  mix of two noises is flatter than either, so it is rescaled about the noise's mean by 1/√((1−w)² + w²).
+- **The cover.** A second value noise, cells 10–13 km, × 0.3 added to the field: a region of more cloud and one of less. The threshold table
+  (`CLD_TH`) is the mixed field's quantiles over 400 km, so the weather's cover is still the cover over all: asked 0.35, measured 0.33–0.38 (test/sky.js and a 60 km map),
+  from under 0.04 to over 0.8 in 2 km squares (the tenth to the ninetieth).
+
+**Not a size that varies smoothly.** The obvious way — a scale that changes with place — is the v11.321 trap: the field's point carries the
+wind's drift (tens of kilometres and growing), so a scale that changes with place slides every cloud along by that drift times the change ("Everything just ZOOMED across the screen").
+Two fixed sizes blended by a slow field never do: each is a plain read of the field's point.
+
+**Where it is read.** All three twins: the shadows' procedural field (`CLD_FIELD`, every world material, both slow fields at each fragment), the
+march's atlas field (`cldDensT` reads `vCv`), the JavaScript (`cldN`: the fog at the eye, `cloudAt`, the world map). In the march the slow
+fields change over kilometres, so atmosphere.js takes them every `CLD_VAR.step` (300 m) along the ray and between by a line, and the light
+samples take the step's; the first version, read at every sample with a two-octave cover, cost the cloud pass ×1.44 in a cloud's base.
+
+**What was tried and taken out.** The big clouds' rise eased (taller towers): their tops flattened against the deck's ceiling.
+
+**Unseen.** The person's GPU and eye: whether the size regions read as weather (a field of big cumulus beside one of small) or as a seam where
+they meet (the band is a few kilometres wide), and whether the clear regions are too clear at low cover.
+
