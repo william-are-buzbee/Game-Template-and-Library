@@ -27,7 +27,7 @@ const ROOT=process.env.BASE?path.resolve(process.env.BASE):here;
 const W=640,H=360,GX=16,GY=9,GROUND_SLACK=0.6,REACH=0.35; // the page's size; the grid of depth samples; m under the ground a point may be; the share of points that must be within 1.5 m of the ground
 const NODEPTH=()=>{history.replaceState(null,'',location.pathname+'#nodepth');};
 // in the deck over the forest west of the giant, looking up the slope at a hill's ridge against the sky (the person's in-cloud forest, 13 Dec 2026)
-const DECK={x:-20085,y:1232,z:-27167,yaw:-0.6,pitch:0.25,hour:1,box:[450,0,640,110],step:8};
+const DECK={x:-20085,y:1232,z:-27167,yaw:-0.6,pitch:0.25,hour:1,box:[450,0,640,110],step:8,drift:[-3800,-800]}; // drift: the wind's offset held (SKY.windOff), so the eye is in cloud by the field, not by where the wind had it on the boot (v11.348: the field's variety left this spot in clear air at the boot's −30, −11)
 // from 6 km over the deck toward its horizon at noon (v11.333, the far layer): the deck's far rows (`band`, of the height) are cloud, not haze — the
 // spread of the light across a row at least `std` levels (at 960×540, v11.332's haze there 5.8, with its march's speckles in it; v11.333 11.2)
 const FARV={x:-41447,y:6000,z:-21851,yaw:0,pitch:-0.1,hour:10,band:[0.58,0.64],std:23};
@@ -44,7 +44,7 @@ function sheetSpread(a){const px=Buffer.from(a.pixels,'base64'),w=a.w,h=a.h,S=ne
 async function shoot(pw,name,flat,clouds){const P=await open(pw,ROOT,{width:W,height:H,init:flat?[NODEPTH]:[]});
   try{const page=P.page;await bootThrough(page);const p=name==='deck'?DECK:name==='far'?FARV:name==='sheet'?SHEETV:PLACES[name];
     const o=await page.evaluate(([p,GX,GY,clouds])=>{const rf=window.renderFrame,pi=p.pitch!==undefined?p.pitch:-0.25;window.renderFrame=function(){};choose(0,V3(p.x,p.y,p.z),p.yaw,pi);player.fp=true;FX.clouds=clouds;
-      const hold=()=>{player.pos.set(p.x,p.y,p.z);player.vel.set(0,0,0);player.yaw=player.byaw=p.yaw;player.pitch=player.bpitch=pi;if(p.hour!==undefined){t=p.hour/CLOCK_RATE;clockH=p.hour;TIDE=tideAt(clockH);}};
+      const hold=()=>{player.pos.set(p.x,p.y,p.z);player.vel.set(0,0,0);player.yaw=player.byaw=p.yaw;player.pitch=player.bpitch=pi;if(p.hour!==undefined){t=p.hour/CLOCK_RATE;clockH=p.hour;TIDE=tideAt(clockH);}if(p.drift){SKY.windOff[0]=p.drift[0];SKY.windOff[1]=p.drift[1];}};
       let q=0;for(let i=0;i<900&&q<30;i++){const c=chunks.size;hold();window.__step(1);q=(chunks.size===c&&cellsPending()===0)?q+1:0;}
       for(let i=0;i<30;i++){hold();window.__step(1);}window.renderFrame=rf;for(let i=0;i<3;i++){hold();window.__step(1);}
       const gl=renderer.getContext(),w=gl.drawingBufferWidth,h=gl.drawingBufferHeight,px=new Uint8Array(w*h*4);gl.bindFramebuffer(gl.READ_FRAMEBUFFER,null);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,px);

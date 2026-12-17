@@ -4,17 +4,22 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.348 (17 Dec 2026): the clouds' variety** (clouds.js `CLD_VAR`, `cldVar`, `cldMix`; atmosphere.js the march's `vCv`; CLOUDS.md §12).
+The person's "more varied and less uniform and of different sizes": two slow fields drifting with the wind — regions of small clouds and of
+clouds twice as wide, and a cover by region (clusters, clear gaps), the weather's cover kept over all. The peak ×1.06 in test/fill.js. Ask: a
+flight over the deck and a look up from the ground — do the big and small regions read as weather, is any seam where they meet. Next: 3D cirrus.
+
 **v11.347 (17 Dec 2026): the far shrubs** (far.js `SHRUB`, `shrubsGen`, `shrubPack`; scene.js `SHRUB_FAR`, `MATSHR`; LAND.md decided 22 and
 "The far shrubs"). Plan C: past their own cut (the turf 160 m, the fan tree 140, the scrub 450) the tussock, brake, scrub and fan tree go on as
 crude copies the far regions place by each species' own rule, growing in where the near plant shrinks away, thinned by (240 m / d)² with the
-survivors widened, gone by 0.94 of FAR. One draw. Matched to the near plants by A/B where they meet. Stacked on #349. Ask: the open plains at
+survivors widened, gone by 0.94 of FAR. One draw. Matched to the near plants by A/B where they meet. Ask: the open plains at
 the ground and from the air — does the middle distance read as scrub, and are the copies' colours the plants'.
 
 **v11.346 (17 Dec 2026): the near cells' crowns** (far.js `crownPack`; scene.js `crownHash`; LAND.md decided 21). The person's line that
 moved with the camera from ~1 km over a wood: past the swap to the crowns (0.6–0.75 of FAR) the loaded cells' trees were drawn by neither the
 pool's far copy (it ends there) nor the crowns (they skipped the loaded cells) — a bare patch under the camera. Now the crowns take them too, and
 the pool's copy and the crown swap by one number, the tree's place in the world. test/woodfar.js 4. Ask: the same spot and turns — is the line
-gone. The far shrub layer (C) is under way on its own branch.
+gone.
 
 **v11.345 (17 Dec 2026): the far crowns' light** (horizon.js `HZ_CROWN_FS`; scene.js `FAR_THIN`; LAND.md decided 20). The person's "bright
 line between the lighter trees and the darker ones", seen from the air: the horizon pass lit the crowns past 0.955 of the far plane by the land's
@@ -27,12 +32,6 @@ hand-over, the field's too. Now one rule both sides. Stacked on #346. Ask: the s
 crowns made from the horizon's own land, thinned by (2.1 km / d)² with the survivors widened, each shrinking away rather than popping, to 8 km
 (5 low), where the shell now rises; matched to the regions' crowns where they meet (cover, height, colour). One draw. Stacked on #345 (on #344).
 Ask: a flight at the glide and over the person's plain from 848 m — the hand-over at 1.85–2.1 km, and whether the far crowns read as forest.
-
-**v11.343 (16 Dec 2026): the crowns** (scene.js `WOOD_CROWN`, `crownMaterial`; far.js `crownShape`, `CROWN_GEO`, `crownPack`; horizon.js
-`HZ_CROWN_MAT`; LAND.md decided 18 and "The crowns"). The person's "progressively lower poly" trees: past 0.6–0.75 of the far plane (each tree at
-its own distance) every region tree is its crown, 8 triangles, one mesh a region a pass; the main pass draws them to 0.955 of the far plane, the
-horizon pass past it, and the shell rises only where the built regions end (far plane + 250 → + 500 m), so the trees go on to 2.1 km (1.5 low).
-Stacked on v11.342 (#344). Next, the person's "distant tree ideas": the forest's texture past 2.1 km.
 
 ## Open
 

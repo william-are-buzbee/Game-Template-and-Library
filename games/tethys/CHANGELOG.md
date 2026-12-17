@@ -17153,3 +17153,37 @@ hash; a region dropped and built again makes the same copies float for float; th
 
 **Unseen.** The person's GPU and eye: whether the speckle past 160 m reads as plants or as dots, and whether the copies' olive is the plants'.
 Stacked on #349 (v11.346).
+
+## v11.348 — the clouds: two sizes and a cover by region (17 Dec 2026)
+
+The person: "Can we go ahead and work on the cloud variations? Like making the clouds more varied and less uniform and of different sizes? Or
+working on cirrus clouds in 3d." The variety first; the 3D cirrus after, on its own. Every cloud was one noise at one size under one threshold:
+siblings, the cover the same everywhere, the tile's 20 km repeat a lattice from the air. CLOUDS.md §12.
+
+- clouds.js `CLD_VAR`, `cldVar`, `cldMix` (and the GLSL `cldVarGLSL`, `cldMixGLSL`): two slow value noises at the field's point (drifting with
+  the wind). The size: cells 18–22 km through smoothstep(0.42, 0.58) between the noise as it was and the same noise at half the frequency —
+  regions of small clouds, regions of clouds twice as wide and deeper, narrow bands of both (27% of the sky), rescaled so the mix keeps the
+  noise's spread. The cover: cells 10–13 km, × 0.3 on the field — clusters and clear gaps.
+- `CLD_TH` is the mixed field's quantiles over 400 km: the weather's cover is still the cover over all.
+- All three twins: the shadows' `CLD_FIELD`, the march's `cldDensT` (reads `vCv`), the JavaScript `cldN` (the fog at the eye, `cloudAt`, the
+  world map). `cldN` floored at 0 (the mix's spread took the streets' trough to −0.003).
+- atmosphere.js, the march: the slow fields taken every 300 m along the ray (`CLD_VAR.step`) and between by a line; the light samples take the step's.
+- Not a size varying smoothly with place: the field's point carries the wind's drift, and a scale that changes with place slides the clouds by
+  that drift — v11.321's "ZOOMED". Two fixed sizes blended never do.
+- Tried and taken out: the big clouds' rise eased (taller towers) — their tops flattened against the deck's ceiling.
+
+**What it cost.** test/fill.js (SwiftShader, a proxy) against v11.347 (main): the first version (the slow fields at every march sample, a
+two-octave cover, a wide band) ×1.19 at the peak (the cloud pass ×1.44, the terrain and flora ×1.18, the shadows) and ×1.06 high. As built:
+the peak ×1.06 twice (the cloud pass ×1.10–1.11, the terrain ×1.05–1.06), high ×1.00 (×0.97), the coast ×0.98 (×0.81–0.86; a first run read
+×1.10 by its water surface, which this does not touch, and ×0.98 again). The horizon's sea is reported in hzScene on both builds' runs here.
+test/gpu.js: every count within 10% of test/gpu.json, 115 of 120 the same (a shader change). Nothing at load but the threshold table's sample (12,000 points of two noises, as before but two).
+
+**Checked.** test/sky.js "the variety": cover 0.35 over the world 0.379, in 2 km squares 0.04 to 0.81 (the tenth to the ninetieth); the mixed
+field 0.558 ± 0.154 against the noise's 0.565 ± 0.137; along the wind a cloud 620 m where the size is small, 961 m where big (×1.55 — the
+noise's ×2, the 10 km line leaving the region); the strings in the shadows' field, the march's density and its loop. The covers 0.15/0.45/0.75
+still within 0.06. A 60 km map of the base at cover 0.35 before and after (the lattice broken into masses, clear regions and fields of small
+puffs); from 5.5 km over m168. `npm run check`, `npm run build`.
+
+**Unseen.** The person's GPU and eye: whether a size region reads as weather or its edge as a seam; whether the clear regions are too clear
+at low cover; the cost on a real GPU in a cloud's base (the shadows now read two slow noises per fragment).
+
