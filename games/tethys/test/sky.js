@@ -6,7 +6,7 @@ const fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..');
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
-js+='\nglobal.__sky={CELL_DRY,wmapCloudRow,wmapCldAt,cldBaseAt,CLOUD_T,WMAP_CLD,WMAP_R2,sampleH,weatherAt,CLD_TH,cldThOf,cldTh0,cldN,cldDensity,cloudAt,CLD_S,CLD,CLD_CAPS,FZ0,DAY_H,SOLAR_H0,YEAR_D,seasonAt,SKY,CLOUD_H,camera,player,WX,ISLANDS,HALF,step:__step,SHWR,CELLS,updateCells,WIND_A,updateSky,eyeK,eyeStep,NIGHT_EYE,STARL,setClock:h=>{clockH=h;},updateHaze,MIST_P,MIST_W,HAZE,AIR,CLOCK_RATE,snapHaze:()=>{hazeSnap=true;},updateCloudFog,FOG_CAP,FOG_CLD,FOG_CLDB,cellMax,cldBaseAt,skyU,pushSky,FOG_CAPC,FOG_POOL,POOLS_C,CFOG,CLD_VAR,cldVar,cldMix,cldF,CLD_GLSL,CLD_VOL_GLSL,VOL_GLSL,WA0,WA1,WP0,WP1};';
+js+='\nglobal.__sky={CELL_DRY,wmapCloudRow,wmapCldAt,cldBaseAt,CLOUD_T,WMAP_CLD,WMAP_R2,sampleH,weatherAt,CLD_TH,cldThOf,cldTh0,cldN,cldDensity,cloudAt,CLD_S,CLD,CLD_CAPS,FZ0,DAY_H,SOLAR_H0,YEAR_D,seasonAt,SKY,CLOUD_H,camera,player,WX,ISLANDS,HALF,step:__step,SHWR,CELLS,updateCells,WIND_A,updateSky,eyeK,eyeStep,NIGHT_EYE,STARL,setClock:h=>{clockH=h;},updateHaze,MIST_P,MIST_W,HAZE,AIR,CLOCK_RATE,snapHaze:()=>{hazeSnap=true;},updateCloudFog,FOG_CAP,FOG_CLD,FOG_CLDB,cellMax,cldBaseAt,skyU,pushSky,FOG_CAPC,FOG_POOL,POOLS_C,CFOG,CLD_VAR,cldVar,cldMix,cldF,CLD_GLSL,CLD_VOL_GLSL,VOL_GLSL,WA0,WA1,WP0,WP1,CLOUD_GLSL,CIRR,SKY_FS};';
 const tmp=path.join(require('os').tmpdir(),'tethys_sky_bundle.js');
 fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
 process.env.PICK='1';
@@ -29,6 +29,14 @@ S.CLD_S.street=1;{let c=0;const N=4000,th0=S.cldTh0();for(let i=0;i<N;i++){const
 // the variety (v11.348, CLOUDS.md §12): two slow fields over the field, drifting with it — a regional cover (clusters and clear gaps, the weather's
 // cover kept over all) and a size (the same noise read at half the scale where it is high); the mixed field keeps the noise's spread, so the
 // threshold table still means the cover
+// the cirrus (v11.349, CLOUDS.md §13): two sheets of the fibres with a thickness and a shear, each lit by its slope to the sun, two fall streaks under
+// them read where the heads were; one coarse read for where it is, nothing past it where it is clear; none from over the layer
+console.log('the cirrus');
+{const C=S.CIRR,G=S.CLOUD_GLSL,amax=1-(1-C.amp)*(1-C.amp)*(1-C.fa[0])*(1-C.fa[1]);
+  ok(G.includes('for(int k=0;k<2;k++){float dz=k==0?-'+C.dz.toFixed(1)+':'+C.dz.toFixed(1))&&G.includes('float sl=cirrN2(cp)-cirrN2(cp+su)')&&G.includes('cirrP(d,uCirrusH-dz,dz*'+C.lag.toFixed(2))&&
+    G.includes('if(wh<0.002)return 0.0;')&&G.includes('uCirrusH<'+(C.fall[1]+50)+'.0)return 0.0;')&&S.SKY_FS.includes('col=mix(col,uCirrC*vCirL,ci);')&&(G.match(/\bfbm\(/g)||[]).length===3,
+    'two sheets '+(2*C.dz)+' m apart, sheared '+C.shear+' m a metre; lit by the slope sunward ('+C.ls+' m, soft reads); fall streaks '+C.fall.join(' and ')+' m under, trailing '+C.lag+' m a metre; four full noise reads a pixel at most (the coarse, two sheets, one fine cross-read)');
+  ok(amax>0.45&&amax<0.6,'at its densest the cirrus covers '+amax.toFixed(2)+' of the sky behind it (the flat field 0.45)');}
 console.log('the variety');
 {const r=(s=>()=>{s=(s*16807)%2147483647;return s/2147483647;})(5),cs=S.CLD_S,k0=[cs.street,cs.cap,cs.th];cs.street=0;cs.cap=0;S.CLD_S.th=S.cldThOf(0.35);const th=S.cldTh0(),at=(x,z)=>S.cldN(x,z,x,z,S.FZ0)>th;
   const fr=[];for(let k=0;k<120;k++){const cx=(r()-0.5)*3e5,cz=(r()-0.5)*3e5;let c=0;for(let i=0;i<150;i++)if(at(cx+(r()-0.5)*2000,cz+(r()-0.5)*2000))c++;fr.push(c/150);}fr.sort((a,b)=>a-b);

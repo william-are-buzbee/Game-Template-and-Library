@@ -17187,3 +17187,26 @@ puffs); from 5.5 km over m168. `npm run check`, `npm run build`.
 **Unseen.** The person's GPU and eye: whether a size region reads as weather or its edge as a seam; whether the clear regions are too clear
 at low cover; the cost on a real GPU in a cloud's base (the shadows now read two slow noises per fragment).
 
+## v11.349 — the cirrus with a depth (17 Dec 2026)
+
+The sky's pass ×1.35–1.43 under a full cirrus (test/fill.js, SwiftShader), the frame ×0.99–1.02; nothing without cirrus. Worth it as the cost of
+the "3D cirrus" the person asked for — three times the noise of the flat field cut back to under twice by soft reads.
+
+The person: "working on cirrus clouds in 3d", then, of three ways, "Looks 3D now, volume later". The cirrus was one flat plane at 9.5 km: one white,
+no thickness, nothing under it. CLOUDS.md §13.
+
+- atmosphere.js `CIRR`, `cirrusA`: two sheets of the fibres 240 m apart, sheared along the upper wind (1.5 m a metre), sliding over each other as
+  the eye moves; each fibre lit by its density's slope toward the sun (`cirrN2`, two octaves, 900 m sunward), its thick cores a little grey; two
+  soft fall streaks 500 and 1,000 m under, trailing their heads upwind (1.2 m a metre). Its light is `vCirL`, read by SKY_FS.
+- Tried and changed: the first cut's cores (×0.55) and lee (×0.70) read as smoke; the one before had no core term and read as two layers.
+
+**What it cost.** test/fill.js with the cirrus forced on in both builds (v11.348 the base): the sky ×1.43 high, ×1.40 glide, ×1.35 peak (×1.71,
+×1.56, ×1.53 before the soft reads), the frames ×1.02, ×0.99, ×1.02. At the fill places' own weather the cirrus is off: nothing. Nothing at load.
+
+**Checked.** test/sky.js "the cirrus": the two sheets, the light's read, the streaks' trail, one coarse read and an early out, none from over the
+layer, four full noise reads at most; at its densest 0.59 of the sky (the flat field 0.45). Shots with the cirrus forced, low afternoon sun and
+the sunset, against v11.348 from 2.2 km. `npm run check`, `npm run build`.
+
+**Unseen.** The person's eye in motion (the sheets' parallax is the point and a still cannot show it) and the sky's cost on the 4060 under a full
+cirrus. Stacked on #351 (v11.348).
+
