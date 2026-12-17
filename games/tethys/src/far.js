@@ -659,8 +659,10 @@ function woodPack(reg,I){const c=camera.position,R=WOOD_LOD.far;let m=0;
 // The crowns (v11.343, scene.js WOOD_CROWN): a region's cells whose trees can stand from the swap's start (sw[0]) to their end (WOOD_FIELD.end[1]; v11.343 the shell's top) in 3D
 // — the cell's square and the region's ground span, as the shaders cut by — packed as woodPack packs, WOOD_HYS of hysteresis at both ends; each pass's
 // mesh drawn only if some packed cell's trees can stand in its share of the view depth (the main pass's short of hz[1], the horizon pass's past hz[0]).
+// v11.346: the near cells too (to v11.345 skipped, as woodPack skips them for the pool's own): the pool's far copy ends at the same swap, so from
+// high over a wood (the person at 1 km, 17 Dec 2026) the loaded cells' trees past it were drawn by neither, a bare patch that slid as the camera rose and fell
 function crownPack(reg){const K=reg.cr,c=camera.position,F=CROWN_FWD,C0=WOOD_CROWN.sw[0],C1=WOOD_FIELD.end[1],dyn=Math.max(c.y-reg.y1,reg.y0-c.y,0),dyf=Math.max(Math.abs(c.y-reg.y0),Math.abs(c.y-reg.y1));let m=0,vm=1e9,vx=-1e9;
-  for(let k=0;k<FR*FR;k++){if(!((K.cells>>k)&1)||((reg.nearM>>k)&1))continue;const x0=(reg.ci0+k%FR)*CELL-HALF,z0=(reg.cj0+(k/FR|0))*CELL-HALF,dx=Math.max(x0-c.x,c.x-x0-CELL,0),dz=Math.max(z0-c.z,c.z-z0-CELL,0),
+  for(let k=0;k<FR*FR;k++){if(!((K.cells>>k)&1))continue;const x0=(reg.ci0+k%FR)*CELL-HALF,z0=(reg.cj0+(k/FR|0))*CELL-HALF,dx=Math.max(x0-c.x,c.x-x0-CELL,0),dz=Math.max(z0-c.z,c.z-z0-CELL,0),
       fx=Math.max(Math.abs(c.x-x0),Math.abs(c.x-x0-CELL)),fz=Math.max(Math.abs(c.z-z0),Math.abs(c.z-z0-CELL)),h=K.mask>=0&&((K.mask>>k)&1)?WOOD_HYS:0,n3=dx*dx+dz*dz+dyn*dyn,f3=fx*fx+fz*fz+dyf*dyf;
     if(n3<(C1+h)*(C1+h)&&f3>(C0-h)*(C0-h)){m|=1<<k;const v=(x0+CELL/2-c.x)*F.x+((reg.y0+reg.y1)/2-c.y)*F.y+(z0+CELL/2-c.z)*F.z,e=(Math.abs(F.x)+Math.abs(F.z))*CELL/2+Math.abs(F.y)*(reg.y1-reg.y0)/2;if(v-e<vm)vm=v-e;if(v+e>vx)vx=v+e;}}
   K.im.visible=m!==0&&(HZ_FADE.u.w<0.5||vm<WOOD_CROWN.hz[1]);K.hz.visible=m!==0&&vx>WOOD_CROWN.hz[0];if(m===K.mask)return;K.mask=m;
