@@ -179,6 +179,8 @@ the wet forest's understory, the tree as one species that changes its form with 
     Built in v11.345: the horizon pass lights them by the same rule (horizon.js `HZ_CROWN_FS`). The brightest crown pixels past the line, against
     those inside it, went from ×1.4 to ×1.1 (the rest a sunlit slope and the haze). Whether the far crowns still read neon is the person's to say:
     the colour pass (paler with distance) waits behind the shrubs if they do.
+22. **The far shrubs** (the person, 17 Dec 2026, on Claude's plan C — the bigger scrub and tussocks as crude far copies on the far regions out to
+    1–2 km, sparse, filling the middle distance on open plains: *"go ahead, please do."*). Built in v11.347: [the far shrubs](#the-far-shrubs-v11347).
 
 ## Earth's record — what each step solved
 
@@ -654,6 +656,27 @@ horizon pass, one draw:
 - **The shell rises at the field's end** (`WOOD_RISE`: 6.4 → 8 km high, 4 → 5 low; v11.343 1.85 → 2.1 km), and the crowns shrink into it.
 - **A cloud lying on a hill** shows the field's crowns standing out of it: where the deck's cloud sits mostly inside the land, only its top skims
   the ground, and a 17 m crown stands above it (made a hundred metres tall, they stood clear of it too). The shell, flat, never showed it.
+
+## The far shrubs (v11.347)
+
+The person's 22 above. Past their own cut the tussock, fan brake, scrub and fan tree go on as crude copies placed by the far regions (far.js `SHRUB`,
+`shrubsGen`, `shrubPack`; scene.js `SHRUB_FAR`, `MATSHR`), one draw for all of them:
+- **Where they stand.** Each species by its own rule, placeFloraType's: its land envelope at the region grid's nearest point (the land's state
+  there, terrainColor's, kept by the region as it is built), its field, env, slope and foot, from a stream of its own a cell. Not the near plants
+  one for one (the near reads the 4.5 m grid, this the 18 m one) — the density: in the dry plain's 24 loaded cells, each cut's copies within 20% of
+  the near plants they stand for (the tussock and brake 2,082 for 2,028, the scrub 196 for 184, the fan tree 803 for 699 — its clearOf not
+  modelled). The dense turf (tussock, brake) one try in two, each copy √2 as wide.
+- **What they are.** Each variant's crown: CROWN_GEO's two cones on a ring at the variant's height (the ring at a quarter of it for the tussock,
+  a half for the brake, 0.3 the scrub, 0.8 the fan tree), its foot on the ground, its radius 0.4 of its box's half-width (the gaps between the
+  blades taken out), in the variant's mean colour (its faces' by their area) under its zone's tint and jitter, as the near one is coloured. Lit
+  by the far material's thin rule, as the crowns.
+- **The hand-over.** Each copy grows in over 25 m from its own distance in the band where its near plant shrinks away (the tussock's and brake's
+  120–135 m, the scrub's 360–425, the fan tree's 110–115). Matched by A/B on the shrubby plain (−33432, −16017) from 22 m up: in the 115–155 m
+  band where they meet, what the near plants add to the ground's colour (−0.51, −0.50, −0.83) and what the copies add (−0.50, −0.49, −0.78).
+- **Thinned with distance.** Past 240 m (0.15 of FAR) a copy stands where its hash is under (240 / d)², the survivors widened by its root (to
+  4×), shrinking away over the last fifth of its share; all gone over 0.75–0.94 of FAR, short of the far plane. Packed about the camera every 30
+  m moved or a region built or dropped: each cell's copies sorted by their hash, a cell its prefix to the share a step nearer than its nearest
+  point, so the shader's own rule decides. 3,000–18,000 packed (the plain from 880 m, the shrubby plain at the ground).
 
 ## Holdovers this finds
 
