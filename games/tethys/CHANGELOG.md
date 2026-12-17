@@ -17063,3 +17063,28 @@ own rule after a move and a turn; test/woodfar.js packs the regions' crowns to t
 
 **Unseen.** The person's GPU; the flight (a pack every 50 m and quarter turn, tiles made as they come into reach), and the person's place in clear air
 (the shots there were in cloud and at night).
+
+## v11.345 — the far crowns' light (17 Dec 2026)
+
+The person flew v11.344 at home (17 Dec 2026): *"the bright line between the lighter trees and the darker ones was the biggest noticeable thing.
+I actually think the trees look remarkably good for what they are, they just genuinely don't match the ground until you get close enough … Pretty
+sure it's just a lighting thing"* (LAND.md decided 20; their shots from ~800 m over a wood and from a cliff in cloud). It went ahead of the far
+shrub layer they had put first.
+
+- Found by A/B from 800 m over the m168 lowland wood: moving the swap to the crowns changed the band's colour by under 1%, and so did pushing it out;
+  the line stood at ~1.55 km whatever the swap did — the crowns' hand-over to the horizon pass (`WOOD_CROWN.hz`, 0.955 of FAR). The main pass lights a
+  crown with `farMaterial`'s thin rule (scene.js `thinLight`, now `FAR_THIN` 0.35: 0.65 of the sun on the lit side, 0.35 through to the other); the
+  horizon pass lit it with the land's fragment, the full n·l, so every lit top past the hand-over took half as much sun again — the region crowns'
+  (`HZ_CROWN_MAT`) and the field's (`FIELD_MAT`).
+- horizon.js `HZ_CROWN_FS`: the land's fragment with the thin rule, for both. scene.js `FAR_THIN`: the share, `farMaterial`'s and the horizon's one
+  number.
+- The brightest 15% of the pixels in the band past the hand-over, against the band inside it, from the same place: ×1.4 → ×1.1 (what is left is a
+  slope turned to the sun, and the haze).
+
+**What it cost.** A fragment-shader term on the crowns past the far plane: draws, triangles and programs unchanged (test/gpu.js). test/fill.js
+(SwiftShader, a proxy) against v11.344: the high place 990 → 1,017 ms (×1.03), the glide 1,685 → 1,628 (×0.97), the wood 2,000 → 2,033 (×1.02) — the noise.
+
+**Checked.** Before and after from 800 m over the lowland wood and from the headwall's top (clouds off); test/horizon.js pins the rule on both
+materials and the land's full n·l. `npm run check`, `npm run build`.
+
+**Unseen.** The person's GPU and eye: whether the far crowns still read neon with the line gone.

@@ -4,6 +4,12 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.345 (17 Dec 2026): the far crowns' light** (horizon.js `HZ_CROWN_FS`; scene.js `FAR_THIN`; LAND.md decided 20). The person's "bright
+line between the lighter trees and the darker ones", seen from the air: the horizon pass lit the crowns past 0.955 of the far plane by the land's
+full n·l, where the main pass gives them 0.65 of the sun (the far material's thin rule) — half as much light again on every lit top past the
+hand-over, the field's too. Now one rule both sides. Stacked on #346. Ask: the same flight — is the line gone, and do the far crowns still read neon
+(the colour pass waits behind the shrubs if so). Next: C, the far shrub layer.
+
 **v11.344 (16 Dec 2026): the field — the wood to 8 km** (horizon.js `FIELD`, `hzLat`, `fieldTile`, `fieldStep`, `FIELD_MAT`; scene.js
 `WOOD_FIELD`; LAND.md decided 19 and "The field"). The person's "distant tree ideas": past where the regions end (2.1 km; 1.5 low) the wood is
 crowns made from the horizon's own land, thinned by (2.1 km / d)² with the survivors widened, each shrinking away rather than popping, to 8 km
@@ -26,12 +32,6 @@ scaled up. Also: boot.js's zoom check polls from Node (CI's browser test 8 was r
 report #338 at their largest window (3240×1822, their worst case on purpose): in the cloud's base the sky and the clouds 16 of 25 ms, the march
 growing with every pixel. It now marches Q.cloudRes of the buffer to 0.8M pixels at most (0.35M on low): their usual window and 1600×900 unchanged,
 at their largest the clouds' passes ×0.59 (the proxy). Ask: a report at the largest window in the cloud's base, tp(-29920,-25509).
-
-**v11.340 (15 Dec 2026): every saved tier judged again** (scene.js `TIER_FORM`). The person's screenshots were on the low tier, and they
-did not know why: the machine's verdict (v11.199) had timed their GPU on high while the buffer ignored their browser's zoom (to v11.337), over the
-20 ms that puts a machine low, and on low it read 7 ms, never under the 6 that raises it. Low also has no antialiasing, the likely cause of the flicker
-they saw at the trees' edges and the specks of far crowns (not compared on high there). A verdict now counts only in the new form, so the next start is high and judged again. Seen: the
-preview started at the default, high (the person, 16 Dec 2026; report #338: the GPU's median 11.8 ms, under the 20).
 
 ## Open
 
