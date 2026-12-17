@@ -166,6 +166,20 @@ the wet forest's understory, the tree as one species that changes its form with 
     [the field](#the-field-v11344). Past 2.1 km no tree is built (the regions end there), so the crowns are made from the horizon's own land, and
     thinning is the design: fewer, larger crowns with distance, each shrinking away rather than popping, to 8 km (5 low), where the shell rises.
 
+## Decided (17 Dec 2026)
+
+20. **The far crowns' light** (the person, 17 Dec 2026, on v11.344's shots from the m168 headwall: *"Trees might be a little neon green, but the
+    placement looks very solid."* The order then: *"let's leave it for after the shrub work"* — C, the far shrub layer, first, then a colour pass.
+    Then, having flown it at home: *"the bright line between the lighter trees and the darker ones was the biggest noticeable thing. I actually think
+    the trees look remarkably good for what they are, they just genuinely don't match the ground until you get close enough … Pretty sure it's just
+    a lighting thing, it defaults to some brightness at a certain distance and that's genuinely all we need to change I think. for now."*) So the line
+    went ahead of the shrubs. What it was: the crowns' hand-over from the main pass to the horizon pass (0.955 of FAR, 1.53 km high). The main pass
+    lights a crown by the far material's thin rule (scene.js `thinLight`: 0.65 of the sun on the lit side, 0.35 through to the other); the horizon
+    pass lit it as the land, by the full n·l, so past the hand-over every lit top took half as much sun again — the region crowns' and the field's.
+    Built in v11.345: the horizon pass lights them by the same rule (horizon.js `HZ_CROWN_FS`). The brightest crown pixels past the line, against
+    those inside it, went from ×1.4 to ×1.1 (the rest a sunlit slope and the haze). Whether the far crowns still read neon is the person's to say:
+    the colour pass (paler with distance) waits behind the shrubs if they do.
+
 ## Earth's record — what each step solved
 
 | when | the step | what it solved |

@@ -40,11 +40,17 @@ HZ_TERRAIN_MAT.uniforms.uHzMin={value:FAR*HZ_SEA0};HZ_TERRAIN_MAT.uniforms.uHzKe
 // (by view depth, as the main pass's crown material leaves it) to its own end (WOOD_FIELD.end, v11.344: the field's start; to v11.343 sunk over WOOD_RISE) — drawn here because the main
 // pass ends at FAR. The land's light and air (HZ_TERRAIN_MAT's fragment, every distance), the curve's drop;
 // its shape by the instance (aShape; scene.js CROWN_GLSL). On the regions' own instance buffers (the main pass's crown mesh's), so one pack serves both.
+// The crowns' light past the far plane (v11.345): the land's, but the sun on a face by the far material's thin rule (scene.js FAR_THIN, thinLight:
+// 0.65 of it on the lit side, 0.35 through to the other), as the main pass lights the same crowns to the hand-over. To v11.344 the land's full
+// n·l: from the hand-over at 0.955 of FAR out, every crown's lit top took half as much sun again, a line of yellow-green the person saw from the
+// air (17 Dec 2026) — the region crowns' and the field's alike.
+const HZ_CROWN_FS=(()=>{const f=HZ_TERRAIN_MAT.fragmentShader.replace('if(d<uHzMin)discard;',''),a='float sd=max(dot(n,uFogS.xyz),0.0);';if(f.indexOf(a)<0)throw new Error('HZ_CROWN_FS: the land fragment changed');
+  return f.replace(a,'float sd=mix(max(dot(n,uFogS.xyz),0.0),max(-dot(n,uFogS.xyz),0.0),'+FAR_THIN.toFixed(2)+');');})();
 const HZ_CROWN_MAT=(()=>{const C=WOOD_CROWN,m=hzMat(HZ_VS_HEAD+'attribute vec4 aShape;uniform vec4 uHzF;varying vec3 vCol;varying vec3 vN;'+CROWN_N_GLSL+'void main(){vec3 cb=(modelMatrix*vec4(instanceMatrix[3].xyz,1.0)).xyz;float ld=distance(cb,uFogC),hh='+crownHash('instanceMatrix')+';'+
   'if(dot(cb-uFogC,uHzF.xyz)<=mix('+C.hz[0].toFixed(1)+','+C.hz[1].toFixed(1)+',hh)){gl_Position=vec4(2.0,2.0,2.0,1.0);return;}'+CROWN_GLSL+
   'if(ld>mix('+WOOD_FIELD.end[0].toFixed(1)+','+WOOD_FIELD.end[1].toFixed(1)+',hh)){gl_Position=vec4(2.0,2.0,2.0,1.0);return;}vec4 w=modelMatrix*instanceMatrix*vec4(cp,1.0);vec2 dd=w.xz-uFogC.xz;w.y-=dot(dd,dd)*'+(0.5/HZ_R).toExponential(6)+';'+
   'vec4 mv=viewMatrix*w;vFogDepth=length(mv.xyz);vFogPos=w.xyz;vCol=color*instanceColor;mat3 im=mat3(instanceMatrix);vN=mat3(modelMatrix)*im*(crownN()/vec3(dot(im[0],im[0]),dot(im[1],im[1]),dot(im[2],im[2])));gl_Position=projectionMatrix*mv;}',
-  HZ_TERRAIN_MAT.fragmentShader.replace('if(d<uHzMin)discard;',''));
+  HZ_CROWN_FS);
   Object.assign(m.uniforms,{uHzF:{value:HZ_FADE.u},uHzMin:{value:0},uHzKey:HZ_LIT.key,uHzFS:HZ_LIT.fs,uHzFG:HZ_LIT.fg});return m;})();
 // The far sea (v11.289, GLOBE §11 2): the surface's topside at its far end, term for term — atmosphere.js SURF_MAT as three lights it (Blinn-Phong:
 // the body by the key along the luminary and the fill by the normal, the glint by the key, the emissive body, the sky mirrored at R, the foam) — with
@@ -182,7 +188,7 @@ const FIELD_MAT=(()=>{const FL=WOOD_FIELD,f=v=>v.toFixed(4),E0=f(FL.end[0]),E1=f
   'vec2 px=vec2(cy*position.x-sy*position.z,sy*position.x+cy*position.z),nx=vec2(cy*normal.x-sy*normal.z,sy*normal.x+cy*normal.z);float yy=position.y>0.5?'+f(FL.shape[1])+':(position.y<-0.5?'+f(FL.shape[2])+':'+f(FL.shape[0])+');'+
   'vN=vec3(nx.x,normal.y,nx.y);'+ // the ring's out, the apex's up, the foot's down: smooth between
   'vec4 w=vec4(cb.x+px.x*r,cb.y+yy*H,cb.z+px.y*r,1.0);vec2 dd=w.xz-uFogC.xz;w.y-=dot(dd,dd)*'+(0.5/HZ_R).toExponential(6)+';vec4 mv=viewMatrix*w;vFogDepth=length(mv.xyz);vFogPos=w.xyz;vCol=color*aQ.yzw;gl_Position=projectionMatrix*mv;}',
-  HZ_TERRAIN_MAT.fragmentShader.replace('if(d<uHzMin)discard;',''));Object.assign(m.uniforms,{uHzMin:{value:0},uHzKey:HZ_LIT.key,uHzFS:HZ_LIT.fs,uHzFG:HZ_LIT.fg});return m;})();
+  HZ_CROWN_FS);Object.assign(m.uniforms,{uHzMin:{value:0},uHzKey:HZ_LIT.key,uHzFS:HZ_LIT.fs,uHzFG:HZ_LIT.fg});return m;})();
 function fieldGeo(cap){const g=new THREE.InstancedBufferGeometry(),pos=[],nor=[],col=[],ku=[1.06,1.06,1.0],kd=[0.86,0.88,0.9].map(v=>v*WOOD_LENS.kd),ix=[]; // far.js CROWN_GEO's colours, three sides on five shared vertices (the ring, the apex, the foot: smooth, a blob at its distance; 6 triangles, 5 vertices)
   for(let i=0;i<3;i++){const a=i/3*TAU;pos.push(Math.cos(a),0,Math.sin(a));nor.push(Math.cos(a),0,Math.sin(a));col.push(ku[0],ku[1],ku[2]);ix.push(i,3,(i+1)%3,i,(i+1)%3,4);} // wound as CROWN_GEO's: the face looks out
   pos.push(0,1,0,0,-1,0);nor.push(0,1,0,0,-1,0);col.push(ku[0],ku[1],ku[2],kd[0],kd[1],kd[2]);
