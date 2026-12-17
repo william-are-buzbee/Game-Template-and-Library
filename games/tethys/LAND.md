@@ -179,6 +179,16 @@ the wet forest's understory, the tree as one species that changes its form with 
     Built in v11.345: the horizon pass lights them by the same rule (horizon.js `HZ_CROWN_FS`). The brightest crown pixels past the line, against
     those inside it, went from ×1.4 to ×1.1 (the rest a sunlit slope and the haze). Whether the far crowns still read neon is the person's to say:
     the colour pass (paler with distance) waits behind the shrubs if they do.
+21. **The near cells' crowns** (the person, 17 Dec 2026, with four shots from ~1 km over a wood: *"if you turn your angle the line between the
+    perceptively lighter trees and darker ones below it moves. It moves with the camera … then you move closer, and it comes into view directly as
+    well. It's that area of transition that stands out to me right now."*) Not light this time: a bug of v11.343's. Past the swap (0.6–0.75 of FAR,
+    each tree at its own distance) a tree is its crown; but the crowns left out the cells loaded near the camera (`reg.nearM`, as the region copies
+    rightly do, the pool drawing those), while the pool's far copy ends at the same swap — so from high over a wood the loaded cells' trees past the
+    swap were drawn by neither, a patch of bare ground and the near copies' dark crowns under the camera, sliding as it rose and fell (a 3D distance
+    of ~1 km from 1 km up is anywhere from straight down to 660 m out). And the two cut by different numbers (`crownHash`: each mesh's own origin).
+    Built in v11.346: the near cells' crowns packed too, and the swap's number from the tree's place in the world, so the pool's copy and the crown
+    hand over tree by tree. Measured first: the far copies and the crowns, each drawn alone over the whole view from 1 km, differ by under 2% in
+    colour, so the line was the missing trees, not their light.
 
 ## Earth's record — what each step solved
 

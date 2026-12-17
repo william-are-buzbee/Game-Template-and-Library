@@ -17088,3 +17088,32 @@ shrub layer they had put first.
 materials and the land's full n·l. `npm run check`, `npm run build`.
 
 **Unseen.** The person's GPU and eye: whether the far crowns still read neon with the line gone.
+
+## v11.346 — the near cells' crowns (17 Dec 2026)
+
+The person flew v11.345 over a wood at ~1 km (17 Dec 2026, four shots): *"if you turn your angle the line between the perceptively lighter trees
+and darker ones below it moves. It moves with the camera … then you move closer, and it comes into view directly as well. It's that area of
+transition that stands out to me right now."* (LAND.md decided 21.)
+
+- Measured first, at their place (−24446, 1807, −11556): every tree drawn as the region's far copy, then every tree as its crown, over the whole
+  view — the two within 2% in colour, band by band. So not the light.
+- What it was: past the swap (`WOOD_CROWN.sw`, 0.6–0.75 of FAR, each tree at its own distance) the pool's far copy of a loaded cell's tree is cut,
+  and its crown should stand in — but `crownPack` skipped the loaded cells (`reg.nearM`), as `woodPack` rightly does for the region copies. From high
+  over a wood, a loaded cell's trees past the swap were drawn by neither: bare ground under the camera with the copies' dark crowns scattered over
+  it, its edge sliding as the camera rose and fell on its arm (a 3D distance of ~1 km from 1 km up lands anywhere from straight down to 660 m out).
+  And the copy and the crown cut by different numbers (`crownHash`, from each mesh's own origin: the pool's and the region's differ), so even packed
+  they would have doubled some trees and dropped others.
+- far.js `crownPack`: the loaded cells' crowns packed too (the shader cuts each short of its swap, so nothing doubles). scene.js `crownHash`: the
+  tree's place in the world (the instance's root through `modelMatrix`), the same in the pool's copy, the region's copy, the crowns and the horizon
+  pass.
+
+**What it cost.** The trees that were missing, drawn: test/gpu.js at the person's place, 1 km up (AT=−24446,1807,−11556): draws 71 → 72,
+instances 107.4k → 113.1k (×1.05), triangles 1.76M → 1.81M (×1.03). At the ten named places, every count unchanged (none is high over loaded
+wood). Loading: none (the crowns' lists were already built; only the pack's cells).
+
+**Checked.** test/woodfar.js 4 (new): 4,696 of 4,696 far-copied trees in the wood's loaded cells have a crown at their place (1 cm), the swap's number
+from the world, and from 1 km over the wood 25 of 25 loaded cells' crowns packed (0 of 25 before: it fails on v11.345). Before and after from the
+person's place 1 km up, clouds off: the bare square gone. From 60 m over the m168 wood at the ground, 80 pixels of 1.44M changed (the swap's
+scatter reshuffled on the skyline). `npm run check`, `npm run build`.
+
+**Unseen.** The person's flight: whether anything of the line is left in the same turns.
