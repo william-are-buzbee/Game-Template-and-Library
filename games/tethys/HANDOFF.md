@@ -4,6 +4,12 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.344 (16 Dec 2026): the field — the wood to 8 km** (horizon.js `FIELD`, `hzLat`, `fieldTile`, `fieldStep`, `FIELD_MAT`; scene.js
+`WOOD_FIELD`; LAND.md decided 19 and "The field"). The person's "distant tree ideas": past where the regions end (2.1 km; 1.5 low) the wood is
+crowns made from the horizon's own land, thinned by (2.1 km / d)² with the survivors widened, each shrinking away rather than popping, to 8 km
+(5 low), where the shell now rises; matched to the regions' crowns where they meet (cover, height, colour). One draw. Stacked on #345 (on #344).
+Ask: a flight at the glide and over the person's plain from 848 m — the hand-over at 1.85–2.1 km, and whether the far crowns read as forest.
+
 **v11.343 (16 Dec 2026): the crowns** (scene.js `WOOD_CROWN`, `crownMaterial`; far.js `crownShape`, `CROWN_GEO`, `crownPack`; horizon.js
 `HZ_CROWN_MAT`; LAND.md decided 18 and "The crowns"). The person's "progressively lower poly" trees: past 0.6–0.75 of the far plane (each tree at
 its own distance) every region tree is its crown, 8 triangles, one mesh a region a pass; the main pass draws them to 0.955 of the far plane, the
@@ -26,11 +32,6 @@ did not know why: the machine's verdict (v11.199) had timed their GPU on high wh
 20 ms that puts a machine low, and on low it read 7 ms, never under the 6 that raises it. Low also has no antialiasing, the likely cause of the flicker
 they saw at the trees' edges and the specks of far crowns (not compared on high there). A verdict now counts only in the new form, so the next start is high and judged again. Seen: the
 preview started at the default, high (the person, 16 Dec 2026; report #338: the GPU's median 11.8 ms, under the 20).
-
-**v11.339 (15 Dec 2026): a pool's tiles judged by their own boxes** (chunks.js `tileD`; test/tilereach.js). At the person's forested highland
-the plants sent 8.77M triangles a frame for what drew 4.4M: a tile's distance was bounded from its cell's height, and on a slope tiles hundreds of
-metres past the tree's 220 m counted as inside it (the candelabra 2,453 sent whole for 657). Bounded by the tile's own box, nothing drawn changes;
-8.77M → 4.44M there, −12% in the bench's wood. Ask: a new F9 at tp(-33003,-21003) (with v11.338's zoom fix, the two together).
 
 ## Open
 

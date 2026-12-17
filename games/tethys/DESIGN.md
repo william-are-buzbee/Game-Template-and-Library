@@ -578,8 +578,8 @@ wet, 0.45 of it in the dry and stunted 0.55 by the cloud forest's top, ±30% on 
 the cells' terrain, the far regions' and the horizon's meshes; the vertex shader raises the vertex and mixes the canopy's colour by the cover by distance
 (scene.js `woodK`, v11.290): over `WOOD_FILL.r` (300 → 450 m) the canopy's colour at `WOOD_FILL.l` 0.65 of its light, the shade under the trees (since
 v11.342; to v11.341 it also rose to 0.6 of the canopy's height at full light — a bright lawn the regions' copies poked their top tiers through, LAND.md
-decided 17) — and over `WOOD_RISE` (`FAR` + 250 → + 500 m since v11.343, where the built regions end: 1,850 → 2,100 m on the high tier, 1,250 → 1,500
-on the low; to v11.342 0.65 → 0.85 of `FAR`, 1,040 → 1,360 and 650 → 850) all the way up, so past that the
+decided 17) — and over `WOOD_RISE` (since v11.344 the field's end, 6.4 → 8 km on the high tier, 4 → 5 on the low; v11.343 `FAR` + 250 → + 500 m,
+where the built regions end; to v11.342 0.65 → 0.85 of `FAR`, 1,040 → 1,360 and 650 → 850) all the way up, so past that the
 forest is the island's own surface to the horizon — a roof whose edge is a wall where the cover drops — and inside 300 m it is down. Risen, its
 light is `WOOD_FILL.lFar` 0.84 of the canopy's (v11.342; 1 to v11.341), a stand's mean from afar. The **trees** stand on it
 (v11.298, LAND.md "The forms' places"; to v11.297 the platewood, three ribbed segments and two or three tiers of seven plates, 52–66 triangles): the
@@ -618,8 +618,10 @@ colonnade a ring of clumps, the pale emergent four leaders under a lobed dome; 4
 and past a cell's `FLORA_FAR` edge the far regions' copies (13: the top two tiers on a three-faced spike, the lowest under the fill), scaled whole by the
 variant, their trunks drawn in to the axis over 300 → 450 m (under a pixel past it, drawn as a picket of pink pixels), to v11.342 shrunk into their roots over `WOOD_RISE` as the shell rose over them; **since v11.343** each tree goes over to its **crown** (far.js
 `farCrownGeo`, scene.js `WOOD_CROWN`: two four-sided cones on its widest ring, 8 triangles) at its own distance in 0.6 → 0.75 of `FAR` (`crownHash`), the crowns
-drawn by the main pass to 0.955 of `FAR` by view depth and by the horizon pass past it (horizon.js `HZ_CROWN_MAT`, the same buffers), sinking into the shell
-over `WOOD_RISE` (LAND.md decided 18, "The crowns"). The
+drawn by the main pass to 0.955 of `FAR` by view depth and by the horizon pass past it (horizon.js `HZ_CROWN_MAT`, the same buffers), each ending at its own
+distance where the built regions end (`WOOD_FIELD.end`; v11.343 sinking into the shell there; LAND.md decided 18, "The crowns"); **since v11.344** past them
+the **field** (horizon.js `FIELD`, scene.js `WOOD_FIELD`: crowns made from the horizon members' own lattices, 20 m apart at full cover, thinned by
+(2.1 km / d)² with the survivors widened, one draw in the horizon pass) to 8 km (5 low), where the shell rises (LAND.md decided 19, "The field"). The
 copies are the trees: a tree's size, turn, variant and tint are its try's hash (chunks.js `woodPick`), not the cell's stream, and far.js `woodImpGen` walks
 the cell's stream with sample() for its grid, so every near tree has its copy where it stands (test/woodfar.js: 4,841 of 4,842 in the wood; the 4% of
 copies with no tree are those the near's `clearOf` took out). A region's copies draw only its cells that are not the pool's and come within `WOOD_LOD.far`

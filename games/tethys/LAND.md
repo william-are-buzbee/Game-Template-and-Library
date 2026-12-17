@@ -162,6 +162,9 @@ the wet forest's understory, the tree as one species that changes its form with 
 18. **The crowns past the region copies** (the person, 16 Dec 2026, on v11.342 with the paint struck: *"Go right ahead with next lower poly crowns.
     Keep going after that with the distant tree ideas."*). Built in v11.343: [the crowns](#the-crowns-v11343). Thinning (fewer crowns, each larger)
     is not in it: every tree keeps its crown, at 8 triangles one costs less than the copy it replaces, and a thinned tree would pop in or out.
+19. **The wood past the regions** (the same message: *"Keep going after that with the distant tree ideas"*). Built in v11.344:
+    [the field](#the-field-v11344). Past 2.1 km no tree is built (the regions end there), so the crowns are made from the horizon's own land, and
+    thinning is the design: fewer, larger crowns with distance, each shrinking away rather than popping, to 8 km (5 low), where the shell rises.
 
 ## Earth's record — what each step solved
 
@@ -614,6 +617,29 @@ underside in the shade — 8 triangles, against the copy's 15–69. No trunk: pa
   ground's last fade took the horizon land's air, not that ground's, and showed through a cloud on a hill as specks; so the main pass keeps them to there.
 - **The shell rises past where the built regions end** (`WOOD_RISE` = far plane + 250 → + 500 m: 1,850 → 2,100 m high, 1,250 → 1,500 low; to
   v11.342 1,040 → 1,360 and 650 → 850), and the crowns sink into it over the same band. Past 2.1 km the forest is the shell, at 0.84 of the canopy's light.
+
+## The field (v11.344)
+
+The person's 19 above. Past the regions the wood is crowns made from the horizon's own land (horizon.js `FIELD`; scene.js `WOOD_FIELD`), in the
+horizon pass, one draw:
+- **Where they stand.** Each horizon member keeps its lattice as it is built (`hzLat`: the heights and the wood's cover, canopy height, light and
+  colour at each point, where it has any wood). In each lattice quad, 5×5 places (20 m apart high, 40 low), each jittered and kept where its hash is
+  under the cover there, standing on the horizon mesh's own triangle under it (so on the land drawn), as tall as the canopy there (0.75–1.05 of
+  it), in its colour and light. Made in tiles of 5×5 quads (500 m high, 1 km low) as the camera comes within reach, 2 ms a frame.
+- **Matched to the regions' crowns** where they meet (measured round m168's coast wood, 32 regions): the regions stand 92,686 crowns where the
+  field makes 33,232 (0.36), so a field crown is 1.8 times the width (the same ground covered, by the crowns' area); their mean top 16.4 m against
+  16.4; their colour within 3% once the canopy's colour is taken at 1.26 of its light. One shape for all (the pagoda's: ring at 0.85 of the height,
+  top 1.03, foot 0.56, radius 0.41 of it), three-sided, 6 triangles on 5 shared vertices (smooth: at 2 km and on, a blob).
+- **Thinned with distance.** Past 2.1 km a crown stands where its hash is under k = (2.1 km / d)²: the same number of crowns a degree of view at
+  every distance, the survivors widened by 1/√k (to 4×) so the ground stays covered. Each shrinks away over the last fifth of its share as the eye
+  goes back, and grows back the same way: no pop. Packed about the camera each 50 m moved (a tile's crowns sorted by the hash, each tile its prefix
+  to k a step nearer than its nearest point, and only the tiles within 20° of the view's sides, packed again after a quarter radian's turn), so the
+  shader's own k, by the crown's distance, decides; drawn before the land, so the land under a crown is not lit for nothing.
+- **The hand-over** from the regions' crowns is a scatter over the band where the regions end (far plane + 250 → + 500 m): each region crown ends,
+  and each field crown starts, at its own distance in it (to v11.343 the region crowns sank into the shell there).
+- **The shell rises at the field's end** (`WOOD_RISE`: 6.4 → 8 km high, 4 → 5 low; v11.343 1.85 → 2.1 km), and the crowns shrink into it.
+- **A cloud lying on a hill** shows the field's crowns standing out of it: where the deck's cloud sits mostly inside the land, only its top skims
+  the ground, and a 17 m crown stands above it (made a hundred metres tall, they stood clear of it too). The shell, flat, never showed it.
 
 ## Holdovers this finds
 
