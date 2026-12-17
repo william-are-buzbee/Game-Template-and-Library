@@ -4,6 +4,12 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.346 (17 Dec 2026): the near cells' crowns** (far.js `crownPack`; scene.js `crownHash`; LAND.md decided 21). The person's line that
+moved with the camera from ~1 km over a wood: past the swap to the crowns (0.6–0.75 of FAR) the loaded cells' trees were drawn by neither the
+pool's far copy (it ends there) nor the crowns (they skipped the loaded cells) — a bare patch under the camera. Now the crowns take them too, and
+the pool's copy and the crown swap by one number, the tree's place in the world. test/woodfar.js 4. Ask: the same spot and turns — is the line
+gone. The far shrub layer (C) is under way on its own branch.
+
 **v11.345 (17 Dec 2026): the far crowns' light** (horizon.js `HZ_CROWN_FS`; scene.js `FAR_THIN`; LAND.md decided 20). The person's "bright
 line between the lighter trees and the darker ones", seen from the air: the horizon pass lit the crowns past 0.955 of the far plane by the land's
 full n·l, where the main pass gives them 0.65 of the sun (the far material's thin rule) — half as much light again on every lit top past the
@@ -27,11 +33,6 @@ person's ring from 848 m was the wood: past 450 m the regions' trees were top ti
 regions' copies stand whole to the rise (1.36 km); the risen shell at 0.84 of the canopy's light. A painted canopy on the shell was built and struck
 (the person: "looks a little odd"); the tussock-and-herb speckle (plan A) is parked. Next, the person's: lower-poly tiers past 1.36 km, thinned and
 scaled up. Also: boot.js's zoom check polls from Node (CI's browser test 8 was red on main too).
-
-**v11.341 (16 Dec 2026): the clouds marched at a fixed number of pixels** (scene.js `Q.cloudPx`; atmosphere.js `cldMarch`). The person's
-report #338 at their largest window (3240×1822, their worst case on purpose): in the cloud's base the sky and the clouds 16 of 25 ms, the march
-growing with every pixel. It now marches Q.cloudRes of the buffer to 0.8M pixels at most (0.35M on low): their usual window and 1600×900 unchanged,
-at their largest the clouds' passes ×0.59 (the proxy). Ask: a report at the largest window in the cloud's base, tp(-29920,-25509).
 
 ## Open
 

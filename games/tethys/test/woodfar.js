@@ -3,13 +3,14 @@
 // stands — the same place, size, variant and colour (the near's own stream and woodPick, so the swap at a cell's FLORA_FAR edge moves nothing) — and the
 // copies with no tree are few (the trees the near's clearOf took out: a boulder, a trunk). 2. The camera swum 600 m up the wood and back, then held:
 // after every frame (cullFar) each region in sight draws its wood's cells that are not the pool's and come within WOOD_LOD.far (WOOD_HYS of hysteresis)
-// and only those, and its crowns (v11.343) the cells reaching from WOOD_CROWN.sw[0] to their end (WOOD_FIELD.end[1], v11.344; v11.343 WOOD_RISE[1]) in 3D, in both passes, each tree once, from its lists as built, and shows the mesh only with trees in it. In --test.
+// and only those, and its crowns (v11.343) the cells reaching from WOOD_CROWN.sw[0] to their end (WOOD_FIELD.end[1], v11.344; v11.343 WOOD_RISE[1]) in 3D, in both passes, each tree once, from its lists as built, and shows the mesh only with trees in it. 4. (v11.346) The near cells' crowns: every
+// far-copied tree a crown at its place, the swap's number from the world, and packed from 1 km over the wood. In --test.
 'use strict';
 const fs=require('fs'),path=require('path'),os=require('os');
 const ROOT=path.join(__dirname,'..');
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
-js+='\nglobal.__L={ckey,POOLS,FLORA_BY_ID,WOOD_FORMS,WOOD_SI,impostorsGen,impCache,FAR_IMP,farList,camera,player,cellsAround,cullFar,chunkIJ,ORIGIN,CELL,HALF,FR,WOOD_LOD,WOOD_HYS,WOOD_MID,WOOD_CROWN,WOOD_RISE,WOOD_FIELD,AFAR,AHIDE,poolCull,chunks,dispY,tp:(x,z)=>{player.pos.set(x,dispY,z);cellsAround();}};';
+js+='\nglobal.__L={ckey,POOLS,FLORA_BY_ID,WOOD_FORMS,WOOD_SI,impostorsGen,impCache,FAR_IMP,farList,camera,player,cellsAround,cullFar,chunkIJ,ORIGIN,CELL,HALF,FR,WOOD_LOD,WOOD_HYS,WOOD_MID,WOOD_CROWN,WOOD_RISE,WOOD_FIELD,AFAR,AHIDE,poolCull,chunks,dispY,crownHash,sampleH,farApplyCell,tp:(x,z)=>{player.pos.set(x,dispY,z);cellsAround();}};';
 const tmp=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'tethys-woodfar-')),'bundle.js');fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
 const log=console.log;console.log=()=>{};console.warn=()=>{};process.env.PICK='1';require('./stub.js');require(tmp);console.log=log;
 const X=global.__L;let fails=0;const ok=(c,m)=>{log((c?'  ok   ':'  FAIL ')+m);if(!c)fails++;};
@@ -45,7 +46,7 @@ const WX=W[0],WZ=W[1];X.tp(WX,WZ);__step(400);
   function wantC(reg,k){const K=reg.cr,c=X.camera.position,x0=(reg.ci0+k%X.FR)*X.CELL-X.HALF,z0=(reg.cj0+(k/X.FR|0))*X.CELL-X.HALF,dx=Math.max(x0-c.x,c.x-x0-X.CELL,0),dz=Math.max(z0-c.z,c.z-z0-X.CELL,0),
       fx=Math.max(Math.abs(c.x-x0),Math.abs(c.x-x0-X.CELL)),fz=Math.max(Math.abs(c.z-z0),Math.abs(c.z-z0-X.CELL)),dyn=Math.max(c.y-reg.y1,reg.y0-c.y,0),dyf=Math.max(Math.abs(c.y-reg.y0),Math.abs(c.y-reg.y1)),
       n=Math.sqrt(dx*dx+dz*dz+dyn*dyn),f=Math.sqrt(fx*fx+fz*fz+dyf*dyf),C0=X.WOOD_CROWN.sw[0],C1=X.WOOD_FIELD.end[1];
-    if(!((K.cells>>k)&1)||((reg.nearM>>k)&1))return 0;return n<C1&&f>C0?1:n<C1+H&&f>C0-H?2:0;} // v11.343: the crowns' cells by their 3D reach (sw[0] … WOOD_FIELD.end[1], their end since v11.344; v11.343 WOOD_RISE[1])
+    if(!((K.cells>>k)&1))return 0;return n<C1&&f>C0?1:n<C1+H&&f>C0-H?2:0;} // v11.346: the near cells' too (the pool's far copy ends at the same swap) // v11.343: the crowns' cells by their 3D reach (sw[0] … WOOD_FIELD.end[1], their end since v11.344; v11.343 WOOD_RISE[1])
   let cdrawn=0,cregs=0;
   function checkC(tag,reg){const K=reg.cr,A=K.im.instanceMatrix.array,S=K.g.attributes.aShape.array;let n=0;cregs++;
     if(K.hz.instanceMatrix!==K.im.instanceMatrix||K.hz.instanceColor!==K.im.instanceColor||K.hz.geometry!==K.im.geometry){bad.push(tag+': the horizon crowns not on the main ones\' buffers');return;}
@@ -79,4 +80,20 @@ const WX=W[0],WZ=W[1];X.tp(WX,WZ);__step(400);
   for(let i=0;i<60;i++){X.poolCull(1/60);frames++;check('still '+i);}
   if(X.WOOD_MID.on)ok(bad.length===0&&pools.length>0&&midSeen>0&&fxSeen>0,frames+' frames swum and held, '+pools.length+' pools with a middle copy: every tile\'s flag near, middle or past it, the counts its blocks\', every seen tree in the draw of the mesh whose cut holds it — '+midSeen+' middle and '+fxSeen+' past it, tree-frames'+(bad.length?' — '+bad.slice(0,4).join('; '):''));
   else ok(pools.length===0,'no middle copy on this tier');}
+// 4. (v11.346) the near cells' crowns: past the swap a tree of a loaded cell is the pool's far copy no more, so its region's crown must stand in for it.
+// Every far-copied tree of the pool has a crown at its place in its region's lists (within 1 cm); the two cut by one number (crownHash: the place in
+// the world, the pool and the regions counting from different origins); and from 1 km over the wood (the person, 17 Dec 2026, a bare patch under them
+// that slid as the camera rose and fell) every region packs the near cells' crowns.
+{let tot=0,hit=0,packed=0,want=0;const near=new Map();for(const reg of X.farList)for(let k=0;k<X.FR*X.FR;k++)X.farApplyCell(reg,reg.ci0+k%X.FR,reg.cj0+(k/X.FR|0)); /* section 3 marked every loaded cell near */
+  for(const reg of X.farList)if(reg.cr){const K=reg.cr,ox=reg.group.position.x,oz=reg.group.position.z;
+    for(let k=0;k<X.FR*X.FR;k++){if(!((reg.nearM>>k)&1)||!K.ranges[k])continue;const L=[];for(let t=K.ranges[k][0];t<K.ranges[k][0]+K.ranges[k][1];t++)L.push([K.mats[t*16+12]+ox,K.mats[t*16+14]+oz]);near.set((reg.ci0+k%X.FR)+','+(reg.cj0+(k/X.FR|0)),L);}}
+  for(const P of X.POOLS.values()){if(!P.lod||!X.WOOD_FORMS.includes(P.f))continue;const M=P.im.instanceMatrix.array;
+    for(const b of P.blocks){const L=near.get(b.ch.i+','+b.ch.j);if(!L)continue;
+      for(let n=b.start;n<b.start+b.count;n++){tot++;const x=M[n*16+12]+X.ORIGIN.x,z=M[n*16+14]+X.ORIGIN.z;if(L.some(q=>Math.abs(q[0]-x)<0.01&&Math.abs(q[1]-z)<0.01))hit++;}}}
+  const H=X.crownHash('instanceMatrix');
+  ok(tot>1000&&hit>=tot*0.995&&H.includes('modelMatrix'),tot+' trees of the near cells in the wood pools, '+hit+' with a crown at their place in their region\'s lists; the swap\'s number from the place in the world ('+H+')');
+  const c=X.camera.position,y0=c.y;c.set(WX,X.sampleH(WX,WZ)+1000,WZ);X.cullFar();
+  for(const reg of X.farList)if(reg.cr&&reg.nearM){for(let k=0;k<X.FR*X.FR;k++)if(((reg.nearM&reg.cr.cells)>>k)&1){want++;if(((reg.cr.mask>>k)&1))packed++;}}
+  c.y=y0;X.cullFar();
+  ok(want>0&&packed===want,'from 1 km over the wood the near cells\' crowns packed: '+packed+' of '+want+' cells');}
 log(fails?'woodfar: '+fails+' FAILED':'woodfar: ok');process.exit(fails?1:0);
