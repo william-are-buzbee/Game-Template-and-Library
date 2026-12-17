@@ -333,6 +333,57 @@ const FAR_IMP=[
   {f:FLORA_BY_ID.colonnade,geo:farWoodGeo(2,true),lodGeo:farWoodGeo(2,false),form:2,stride:1,wood:true,lod:MATWDFL}, // v11.298: the colonnades' sites (woodImpGen)
   {f:FLORA_BY_ID.fixer,geo:farWoodGeo(3,true),lodGeo:farWoodGeo(3,false),form:3,stride:1,wood:true,lod:MATWDFX} // v11.304: the platewood's stream's pale emergents (woodImpGen sends them here)
 ];
+// ---------- the far ground plants (v11.347, LAND.md decided 22, "The far shrubs"; scene.js SHRUB_FAR, MATSHR) ----------
+// The bigger ground plants past their own cut: each species' copies placed by the regions (genRegion) by its own rule — placeFloraType's for a land plant:
+// its land envelope (grow.js landW) at the region grid's nearest point (the land's state there, terrainColor's TC_L as the region colours it), its env,
+// field, slope and foot — from a stream of its own a cell (they do not match the near one for one: only the density, where the near's envelope reads the
+// 4.5 m grid and this the region's 18 m one). Each is its variant's crown: two cones on a ring (CROWN_GEO, aShape) the variant's height and reach, the ring
+// at `ring` of the height and its foot on the ground (a cone; the brake's and the fan tree's a spread on a spindle), in the variant's own mean colour (its faces' by their area) under its
+// zone's tint and jitter, as the near one is coloured. cut: the real one's material's (where it shrinks away: scene.js THIN_CUT, FAN_CUT, FLORA_FAR),
+// the copy growing in at its own distance in that band. thin: one try in so many (the dense turf's), the copy widened by its root to cover the same.
+// A cell's copies are sorted by their hash, so a pack takes a prefix (shrubPack).
+const SHRUB=[{f:FLORA_BY_ID.tussock,cut:THIN_CUT,ring:0.25,thin:2},{f:FLORA_BY_ID.brake,cut:THIN_CUT,ring:0.55,thin:2},{f:FLORA_BY_ID.scrub,cut:[FLORA_FAR,FLORA_FADE],ring:0.3},{f:FLORA_BY_ID.fantree,cut:FAN_CUT,ring:0.8}].filter(sp=>sp.f&&sp.f.land);
+const SHRUB_REC=14,SHRUB_YIELD=64,SHRUB_K={r:0.4}; // a copy's floats (x, y, z, yaw, ring, apex, foot, radius, r, g, b, hash, near, near'); r: a variant's radius over its box's half-width (the plant's gaps between its blades and fronds taken out)
+function shrubVars(g){const P=g.attributes.position.array,C=g.attributes.color?g.attributes.color.array:null,V=g.attributes.vid?g.attributes.vid.array:null,I=g.index?g.index.array:null,nt=(I?I.length:P.length/3)/3,O=[];
+  for(let k=0;k<3;k++)O.push({x0:1e9,x1:-1e9,y0:1e9,y1:-1e9,z0:1e9,z1:-1e9,c:[0,0,0],a:0});
+  for(let t=0;t<nt;t++){const a=I?I[t*3]:t*3,b=I?I[t*3+1]:t*3+1,c=I?I[t*3+2]:t*3+2,o=O[V?Math.round(V[a]):0];if(!o)continue;
+    const ux=P[b*3]-P[a*3],uy=P[b*3+1]-P[a*3+1],uz=P[b*3+2]-P[a*3+2],vx=P[c*3]-P[a*3],vy=P[c*3+1]-P[a*3+1],vz=P[c*3+2]-P[a*3+2],ar=0.5*Math.hypot(uy*vz-uz*vy,uz*vx-ux*vz,ux*vy-uy*vx);
+    for(const q of [a,b,c]){const x=P[q*3],y=P[q*3+1],z=P[q*3+2];if(x<o.x0)o.x0=x;if(x>o.x1)o.x1=x;if(y<o.y0)o.y0=y;if(y>o.y1)o.y1=y;if(z<o.z0)o.z0=z;if(z>o.z1)o.z1=z;if(C)for(let i=0;i<3;i++)o.c[i]+=C[q*3+i]*ar/3;}o.a+=ar;}
+  return O.filter(o=>o.a>0).map(o=>({h:o.y1,r:SHRUB_K.r*0.25*((o.x1-o.x0)+(o.z1-o.z0)),c:C?o.c.map(v=>v/o.a):[1,1,1]}));}
+for(const sp of SHRUB){sp.v=shrubVars(sp.f.geo);sp.near=[sp.cut[0]-sp.cut[1],Math.max(sp.cut[0]-sp.cut[1],sp.cut[0]-SHRUB_FAR.grow)];}
+const SHRUB_NEAR=SHRUB.length?Math.min(...SHRUB.map(sp=>sp.near[0])):1e9,SHRUB_C=[0,0,0];
+// a cell's copies: rx0, rz0 the region's corner, hg (N×N, a ring round its FG×FG grid) its heights, fg their fields, lz its grid's land state (FG×FG)
+function* shrubsGen(i,j,rx0,rz0,hg,fg,lz,N){const x0=i*CELL-HALF,z0=j*CELL-HALF,R=[];let tn=0;
+  for(const sp of SHRUB){const f=sp.f,rng=mulberry((((i*73856093)^(j*19349663)^hashStr(f.id)^0x2f6b1d3)>>>0)),th=sp.thin||1,tries=Math.round((f.per||0)*Q.flora/th),ms=f.maxSlope!==undefined?f.maxSlope:0.9,wt=Math.sqrt(th);
+    for(let n=0;n<tries;n++){if(++tn%SHRUB_YIELD===0)yield;
+      const x=x0+rng()*CELL,z=z0+rng()*CELL,u=rng(),a=clamp(Math.round((x-rx0)/FSTEP),0,FG-1),b=clamp(Math.round((z-rz0)/FSTEP),0,FG-1),k=(b+1)*N+a+1,o=(b*FG+a)*LZN;
+      if(hg[k]<(f.minH||0)-WOOD_TOP)continue;
+      let p=landW(lz,f.land,o);if(p<=0)continue;if(f.field)p*=fieldK(f.field,x,z);if(u>=p)continue;
+      const sl=Math.hypot((hg[k+1]-hg[k-1])/(2*FSTEP),(hg[k+N]-hg[k-N])/(2*FSTEP));if(sl>ms)continue;
+      if(f.env){p*=envW(f.env,hg[k],sl,fixF(fg.subarray(k*NF,(k+1)*NF),sl));if(u>=p)continue;}
+      const h=sampleH(x,z);if(f.minH!==undefined&&h<f.minH)continue;
+      const V=sp.v[Math.min(sp.v.length-1,Math.floor(rng()*sp.v.length))],sc=f.s?f.s[0]+rng()*(f.s[1]-f.s[0]):1,yaw=rng()*TAU,q=lcJit(rng())[0],hh=rng();zoneTint(f.lc,lz,o,SHRUB_C);
+      R.push([x,h,z,yaw,sp.ring*V.h*sc,V.h*sc,0,V.r*sc*wt,SHRUB_C[0]*V.c[0]*q,SHRUB_C[1]*V.c[1]*q,SHRUB_C[2]*V.c[2]*q,hh,sp.near[0],sp.near[1]]);}}
+  R.sort((p,q)=>p[11]-q[11]);const A=new Float32Array(R.length*SHRUB_REC);for(let n=0;n<R.length;n++)A.set(R[n],n*SHRUB_REC);return A;}
+// The pack (cullFar, every SHRUB_FAR.step metres moved or a region built or dropped): one mesh for every region's copies round the camera, at a render
+// origin of its own (the nearest km). A cell takes the copies its nearest point can show: none if the whole cell is short of the nearest cut or past
+// the end, else those whose hash is under the share (d0 / d)² a step nearer than its nearest point — the shader's own rule, so every copy it keeps is in.
+const SHR={im:null,cap:0,n:0,px:1e9,py:1e9,pz:1e9,ver:-1,group:new THREE.Group()};scene.add(SHR.group);let shrubVer=0;
+function shrubGeo(cap){const g=new THREE.BufferGeometry();for(const a of ['position','normal','color'])g.setAttribute(a,CROWN_GEO.attributes[a]);
+  g.setAttribute('aShape',new THREE.InstancedBufferAttribute(new Float32Array(cap*4),4));g.setAttribute('aShr',new THREE.InstancedBufferAttribute(new Float32Array(cap*4),4));
+  const im=new THREE.InstancedMesh(g,MATSHR,cap);im.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(cap*3),3);im.frustumCulled=false;im.count=0;return im;}
+function shrubPack(){const c=camera.position,S=SHRUB_FAR;if(SHR.ver===shrubVer&&Math.hypot(c.x-SHR.px,c.y-SHR.py,c.z-SHR.pz)<S.step)return;
+  SHR.ver=shrubVer;SHR.px=c.x;SHR.py=c.y;SHR.pz=c.z;const L=[];let tot=0;
+  for(const reg of farList){const H=reg.sh;if(!H)continue;const dy=Math.max(reg.y0-c.y,c.y-reg.y1,0);
+    for(let k=0;k<FR*FR;k++){const rg=H.ranges[k];if(!rg)continue;const x0=(reg.ci0+k%FR)*CELL-HALF,z0=(reg.cj0+((k/FR)|0))*CELL-HALF,dx=Math.max(x0-c.x,c.x-x0-CELL,0),dz=Math.max(z0-c.z,c.z-z0-CELL,0),
+        d=Math.sqrt(dx*dx+dz*dz+dy*dy),fx=Math.max(Math.abs(c.x-x0),Math.abs(c.x-x0-CELL)),fz=Math.max(Math.abs(c.z-z0),Math.abs(c.z-z0-CELL)),fy=Math.max(Math.abs(c.y-reg.y0),Math.abs(c.y-reg.y1)),D=Math.sqrt(fx*fx+fz*fz+fy*fy);
+      if(D+S.step<SHRUB_NEAR||d-S.step>S.end[1])continue;let q=Math.min(1,S.d0/Math.max(d-S.step,1));q*=q;
+      const A=H.a;let lo=0,hi=rg[1];while(lo<hi){const md=(lo+hi)>>1;if(A[(rg[0]+md)*SHRUB_REC+11]<q)lo=md+1;else hi=md;}if(lo){L.push(A,rg[0],lo);tot+=lo;}}} // the run is sorted by hash: the prefix under q
+  if(tot>SHR.cap){if(SHR.im){SHR.group.remove(SHR.im);SHR.im.geometry.dispose();SHR.im.dispose();}SHR.cap=Math.max(4096,Math.ceil(tot*1.5));SHR.im=shrubGeo(SHR.cap);SHR.group.add(SHR.im);}
+  SHR.n=tot;if(!SHR.im)return;const ox=Math.round(c.x/1000)*1000,oz=Math.round(c.z/1000)*1000,im=SHR.im,M=im.instanceMatrix.array,C=im.instanceColor.array,G=im.geometry.attributes,Sh=G.aShape.array,Sr=G.aShr.array;SHR.group.position.set(ox,0,oz);let n=0;
+  for(let t=0;t<L.length;t+=3){const A=L[t];for(let e=L[t+1];e<L[t+1]+L[t+2];e++){const o=e*SHRUB_REC,cy=Math.cos(A[o+3]),sy=Math.sin(A[o+3]);
+    const b=n*16;M[b]=cy;M[b+1]=0;M[b+2]=-sy;M[b+3]=0;M[b+4]=0;M[b+5]=1;M[b+6]=0;M[b+7]=0;M[b+8]=sy;M[b+9]=0;M[b+10]=cy;M[b+11]=0;M[b+12]=A[o]-ox;M[b+13]=A[o+1];M[b+14]=A[o+2]-oz;M[b+15]=1;Sh[n*4]=A[o+4];Sh[n*4+1]=A[o+5];Sh[n*4+2]=A[o+6];Sh[n*4+3]=A[o+7];C[n*3]=A[o+8];C[n*3+1]=A[o+9];C[n*3+2]=A[o+10];Sr[n*4]=A[o+11];Sr[n*4+1]=A[o+12];Sr[n*4+2]=A[o+13];Sr[n*4+3]=0;n++;}}
+  im.count=n;im.visible=n>0;if(n){poolUp(im.instanceMatrix,0,n,16);poolUp(im.instanceColor,0,n,3);poolUp(G.aShape,0,n,4);poolUp(G.aShr,0,n,4);}} // only what is packed is uploaded
 const WOOD_SI=WOOD_FORMS.map(F=>FAR_IMP.findIndex(e=>e.f===F)); // v11.298: each form's copies in FAR_IMP (woodImpGen)
 for(const sp of FAR_IMP)sp.f.card=true; // v11.52: a card species keeps an instanced mesh per cell (chunks.js makeInstanced) — its cards take over per cell at FLORA_FAR; every other species is pooled
 const impCache=new Map(); // by ckey (v11.111; a dense array over the world's cells to v11.110)
@@ -433,11 +484,11 @@ function* genRegion(ri,rj){
       if(ii>0&&ii<N-1&&jj>0&&jj<N-1){if(s.h<minH)minH=s.h;if(s.h>maxH)maxH=s.h;}}
     yield;
   }
-  const pos=new Float32Array(FG*FG*3),col=new Float32Array(FG*FG*3),idx=[],wd=maxH>0.5?new Float32Array(FG*FG*4):null; // wd (v11.180): the wood's shell, on a region with land
+  const pos=new Float32Array(FG*FG*3),col=new Float32Array(FG*FG*3),idx=[],wd=maxH>0.5?new Float32Array(FG*FG*4):null;const lz=wd&&SHRUB.length?new Float32Array(FG*FG*LZN):null; // lz (v11.347): the land's state a grid point (terrainColor's TC_L), for the far ground plants (shrubsGen) // wd (v11.180): the wood's shell, on a region with land
   for(let jj=0;jj<FG;jj++){
     for(let ii=0;ii<FG;ii++){const n=jj*FG+ii,k=(jj+1)*N+(ii+1),gx=ci0*CH_RES+ii*FS,gz=cj0*CH_RES+jj*FS,x=gx*STEP-HALF,z=gz*STEP-HALF,h=hg[k];
       pos[n*3]=x-ox;pos[n*3+1]=h;pos[n*3+2]=z-oz;
-      const sl=Math.hypot((hg[k+1]-hg[k-1])/(2*FSTEP),(hg[k+N]-hg[k-N])/(2*FSTEP));terrainColor(x,z,h,fixF(fg.subarray(k*NF,(k+1)*NF),sl),sl,col,n,wd);}
+      const sl=Math.hypot((hg[k+1]-hg[k-1])/(2*FSTEP),(hg[k+N]-hg[k-N])/(2*FSTEP));terrainColor(x,z,h,fixF(fg.subarray(k*NF,(k+1)*NF),sl),sl,col,n,wd);if(lz)lz.set(TC_L,n*LZN);}
     if(jj%8===7)yield;
   }
   for(let jj=0;jj<FG-1;jj++)for(let ii=0;ii<FG-1;ii++){const a=jj*FG+ii,b=a+1,c=a+FG,d=c+1;idx.push(a,c,b,b,c,d);}
@@ -495,6 +546,9 @@ function* genRegion(ri,rj){
       const ci=new THREE.InstancedMesh(g,MATWDK,n),hi=new THREE.InstancedMesh(g,HZ_CROWN_MAT,n);ci.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(n*3),3);hi.instanceMatrix=ci.instanceMatrix;hi.instanceColor=ci.instanceColor;
       for(const o of [ci,hi]){o.frustumCulled=false;o.count=0;o.visible=false;}reg.group.add(ci);reg.hz=new THREE.Group();reg.hz.position.set(ox,0,oz);reg.hz.visible=false;reg.hz.add(hi);hzScene.add(reg.hz);
       reg.cr={im:ci,hz:hi,g:g,mats:new Float32Array(M),cols:new Float32Array(Cl),shp:new Float32Array(S),ranges:R,cells:cm,mask:-1};}}
+  // the far ground plants (v11.347, SHRUB): every cell's copies, one array, each cell's run sorted by hash (shrubPack takes a prefix)
+  if(lz){const R=new Array(FR*FR).fill(null),A=[];let n=0;for(let dj=0;dj<FR;dj++)for(let di=0;di<FR;di++){const a=yield* shrubsGen(ci0+di,cj0+dj,x0,z0,hg,fg,lz,N),m=a.length/SHRUB_REC;if(m){R[dj*FR+di]=[n,m];A.push(a);n+=m;}yield;}
+    if(n){const a=new Float32Array(n*SHRUB_REC);let o=0;for(const b of A){a.set(b,o);o+=b.length;}reg.sh={a:a,ranges:R,n:n};shrubVer++;}}
   scene.add(reg.group);regions.set(ckey(ri,rj),reg);farList.push(reg);farBuilt++;
   farPushRegion(reg);
 }
@@ -570,7 +624,7 @@ function manageFar(budgetMs){
 function farPending(){const px=player.pos.x,pz=player.pos.z,L=FR*CELL,a0=Math.max(RX0,Math.floor((px-FAR_R+HALF)/L)),a1=Math.min(RX1,Math.floor((px+FAR_R+HALF)/L)),b0=Math.max(RZ0,Math.floor((pz-FAR_R+HALF)/L)),b1=Math.min(RZ1,Math.floor((pz+FAR_R+HALF)/L));let n=(farGen?1:0)+(wmGen?1:0); // the far regions manageFar still owes within FAR_R, and its maps' window (v11.189: the boot waits for none)
   for(let rj=b0;rj<=b1;rj++)for(let ri=a0;ri<=a1;ri++){if(regions.has(ckey(ri,rj)))continue;const dx=(ri+0.5)*L-HALF-px,dz=(rj+0.5)*L-HALF-pz;if(dx*dx+dz*dz<FAR_R*FAR_R)n++;}return n;}
 function dropRegion(reg){scene.remove(reg.group);if(reg.cr){hzScene.remove(reg.hz);reg.cr.hz.dispose();reg.cr.g.dispose();} /* v11.343: the crowns' horizon mesh and their geometry (its shared attributes, CROWN_GEO's, stay: three frees a buffer by its attribute only when told) */reg.geo.dispose();for(let dj=0;dj<FR;dj++)for(let di=0;di<FR;di++){const k=ckey(reg.ci0+di,reg.cj0+dj);rockCache.delete(k);impCache.delete(k);} // the boulders' lists go with it (v11.157), and the cards' (v11.290: a wooded cell's are ~200 trees, and kept they grew with every island flown over); a loaded cell keeps its own in its hash
-  for(const o of reg.group.children)if(o.isInstancedMesh){o.dispose();if(o.userData.ownGeo)o.geometry.dispose();}regions.delete(ckey(reg.ri,reg.rj));farList.splice(farList.indexOf(reg),1);farBuilt--;} // the structure and card geometries are shared (FLORA's, FAR_IMP's): only the instance buffers go, and the wood's own clone (its aVar, v11.290)
+  for(const o of reg.group.children)if(o.isInstancedMesh){o.dispose();if(o.userData.ownGeo)o.geometry.dispose();}regions.delete(ckey(reg.ri,reg.rj));farList.splice(farList.indexOf(reg),1);farBuilt--;if(reg.sh)shrubVer++;} // the structure and card geometries are shared (FLORA's, FAR_IMP's): only the instance buffers go, and the wood's own clone (its aVar, v11.290)
 // ---------- the kits' light copies (v11.285) ----------
 // A heap is 3,600 triangles and a sheet 1,680 at any distance to v11.284, and a slide's fan holds thousands of them in sight (v11.284 thinned them
 // for it). Now a region draws each kit with a light copy (flora.js ROCK_LITE: the same lumps a facet level coarser, a quarter of the triangles)
@@ -624,4 +678,5 @@ function cullFar(){
     const vh=!!reg.hz&&d<WOOD_RISE[1]+FR*CELL*0.71&&hzSees(reg.sphere);if(reg.hz)reg.hz.visible=vh; // v11.343: the crowns past the far plane, in the horizon pass
     if(v){visibleRegions++;if(reg.lods.length)farLod(reg);for(const I of reg.imps){if(I.im.tide)I.im.position.y=TIDE;else if(I.im.reach)I.im.position.y=Math.min(TIDE,0);else if(I.wood)woodPack(reg,I);}}
     if(reg.cr&&(v||vh))crownPack(reg);}
+  shrubPack(); // v11.347: the far ground plants, every region's in one mesh
 }

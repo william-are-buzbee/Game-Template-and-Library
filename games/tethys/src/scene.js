@@ -1213,6 +1213,18 @@ const MATWDF=addTint(lodMaterial(WOOD_LOD),'lamdslodw',true,undefined,undefined,
 const MATWDFC=addTint(lodMaterial(CAND_LOD),'lamdslodc',true,undefined,undefined,'card'),MATWDFL=addTint(lodMaterial(COL_LOD),'lamdslodl',true,undefined,undefined,'card'); // v11.298: the candelabra's and the colonnade's far copies (CAND_LOD, COL_LOD), as MATWDF
 const MATWDFX=addTint(lodMaterial(FIX_LOD),'lamdslodx',true,undefined,undefined,'card'); // v11.304: the pale emergent's far copy (FIX_LOD), as MATWDF
 const MATWDK=addTint(crownMaterial(),'lamdscrown',true,undefined,undefined,'card'); // v11.343: the crown copies (WOOD_CROWN), every form
+// The far ground plants (v11.347, LAND.md decided 22, "The far shrubs"; far.js SHRUB, shrubsGen, shrubPack): the bigger ground plants past their own cut —
+// the tussock, the fan brake, the scrub, the trunked fan — each a crown's two cones (CROWN_GEO, aShape: ring, apex, foot, radius in metres: a squat
+// dome, the fan tree's a fan on a spindle), placed by the regions by the plant's own rules. aShr: its hash, and the band it grows in over (`grow`) at
+// its own distance — where the real one shrinks away (its material's cut), so the two cross. Past d0 it thins by (d0 / d)² with the survivors widened
+// by the share's root (to wmax: the same ground covered, the speckle's strength kept), shrinking away over the last `fade` of its share; it ends over
+// `end`, short of the far plane. step: the metres moved between packs (one mesh, far.js shrubPack: each cell's prefix by its hash to its share).
+const SHRUB_FAR={d0:FAR*0.15,end:[FAR*0.75,FAR*0.94],wmax:4,fade:0.2,grow:25,step:30};
+function shrubMaterial(){const m=farMaterial(),ob=m.onBeforeCompile,S=SHRUB_FAR,f=v=>v.toFixed(4);m.onBeforeCompile=function(sh){ob.call(m,sh);
+  sh.vertexShader='attribute vec4 aShape;attribute vec4 aShr;\n'+CROWN_N_GLSL+'\n'+sh.vertexShader.replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\nobjectNormal=crownN();').replace('#include <begin_vertex>','#include <begin_vertex>\n'+CROWN_GLSL+
+    '\n#if defined(USE_FOG)&&defined(USE_INSTANCING)\n{vec3 cb=(modelMatrix*vec4(instanceMatrix[3].xyz,1.0)).xyz;float ld=distance(cb,uFogC),hh=aShr.x,nc=mix(aShr.y,aShr.z,fract(hh*61.7)),k=min(1.0,'+f(S.d0)+'/max(ld,1.0));k*=k;if(ld<nc||hh>=k)'+GONE+
+    'float s=smoothstep(nc,nc+'+f(S.grow)+',ld)*(1.0-smoothstep(k*'+f(1-S.fade)+',k,hh))*(1.0-smoothstep('+f(S.end[0])+','+f(S.end[1])+',ld));if(s<=0.0)'+GONE+'cp.xz*=s*min(inversesqrt(k),'+f(S.wmax)+');cp.y*=s;}\n#endif\ntransformed=cp;');};m.hideAll=true;return m;}
+const MATSHR=addTint(shrubMaterial(),'lamdsshrub',true,undefined,undefined,'card');
 // ---------- the variants pulled (v11.187, grow.js VPULL; DESIGN "The flora's vertices") ----------
 // A pulled species' geometry is n vertices that carry only their number (aPull); the vertex shader fetches the instance's own variant's vertex from
 // VPULL_TEX (chunks.js fills it from every species once FLORA is whole) before three's chunks read it: position, normal and colour stand in for the

@@ -17117,3 +17117,39 @@ person's place 1 km up, clouds off: the bare square gone. From 60 m over the m16
 scatter reshuffled on the skyline). `npm run check`, `npm run build`.
 
 **Unseen.** The person's flight: whether anything of the line is left in the same turns.
+
+## v11.347 — the far shrubs (17 Dec 2026)
+
+The person, on Claude's plan C (the bigger scrub and tussocks as crude far copies out to 1–2 km, sparse, filling the middle distance on open
+plains): *"go ahead, please do."* (LAND.md decided 22 and "The far shrubs".) To v11.346 every ground plant ended at its own cut — the tussock and
+brake at 160 m, the fan tree at 140, the scrub at 450 — and past them the plain was bare ground to the horizon.
+
+- far.js `SHRUB`, `shrubsGen`: the tussock, fan brake, scrub and fan tree placed by the far regions as genRegion builds them, each by its own rule
+  (placeFloraType's land envelope, field, env, slope and foot, at the region grid's nearest point; the land's state kept a grid point, `lz`), from
+  a stream of its own a cell, sorted by a hash. The dense turf (tussock, brake) one try in two, each copy √2 as wide.
+- Each copy is its variant's crown (CROWN_GEO, `aShape`): the variant's height, its ring at the species' share of it, its foot on the ground,
+  its radius 0.4 of the box's half-width, in the variant's mean colour (its faces' by area) under its zone's tint and jitter (`shrubVars`).
+- scene.js `SHRUB_FAR`, `MATSHR`: grown in over 25 m from its own distance in the band where its near plant shrinks away; past 240 m (0.15 of
+  FAR) kept where its hash is under (240/d)², the survivors widened by its root (to 4×), shrinking over the last fifth of the share; gone over
+  0.75–0.94 of FAR. Lit as the crowns (the far material's thin rule).
+- far.js `shrubPack`: one mesh round the camera at its own origin, packed every 30 m moved or region built or dropped: each cell its prefix of
+  copies to the share a step nearer than its nearest point (a binary search), only what is packed uploaded.
+- Calibrated by A/B on the shrubby plain (−33432, −16017), the near plants hidden, the copies drawn everywhere: in the 115–155 m band where they
+  meet, the near plants add (−0.51, −0.50, −0.83) to the ground's colour and the copies (−0.50, −0.49, −0.78). The first cut added 2.3× the near
+  plants' darkening (sized by the leaf's box, not its cover): the radius came down to 0.4 of the half-width and the turf thinned.
+
+**What it cost.** test/gpu.js against v11.345 (main): one draw and one program more; triangles ×1.00–1.04, instances ×1.00–1.28 (the canopy
+place, the copies on its shore; the shore ×1.19, the glide ×1.10, high and open unchanged); per-frame uploads unchanged once packed (a pack is
+3–4k copies on the plain, 2.7–3.4 ms in Node; up to 18k on the shrubby plain at the ground). At load: 0.7 MB more to buffers, 8 more draws in
+the warm-up; a region's build 230 → 276 ms of steps (×1.2, its longest step 13 → 7.6 ms: the copies yield every 64 tries). test/fill.js
+(SwiftShader, a proxy) against v11.345: MATSHR 18–34 ms of 1,035–2,430 (1–2% of the frame); the frames ×1.03 high, ×1.02 glide, ×1.16 wood,
+×0.91 canopy (×1.05 on the first run) — the noise round MATSHR's own share. test/gpu.json brought up to date.
+
+**Checked.** test/shrubfar.js (new): on the dry plain, each cut's copies (times their thinning) within 20% of the near plants they stand for
+(the tussock and brake 2,082 for 2,028, the scrub 196 for 184, the fan tree 803 for 699 — its clearOf not modelled); each cell's run sorted by
+hash; a region dropped and built again makes the same copies float for float; the pack holds every copy the shader keeps from the ground and
+300 m up, and after a move short of a step. Before and after on the shrubby plain at the ground and the plain from 880 m. `npm run check`,
+`npm run build`.
+
+**Unseen.** The person's GPU and eye: whether the speckle past 160 m reads as plants or as dots, and whether the copies' olive is the plants'.
+Stacked on #349 (v11.346).
