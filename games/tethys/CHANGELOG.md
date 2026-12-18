@@ -17210,3 +17210,32 @@ the sunset, against v11.348 from 2.2 km. `npm run check`, `npm run build`.
 **Unseen.** The person's eye in motion (the sheets' parallax is the point and a still cannot show it) and the sky's cost on the 4060 under a full
 cirrus. Stacked on #351 (v11.348).
 
+
+## v11.350 — the hand-overs to the horizon pass by distance: no line sliding over the land as you turn (18 Dec 2026)
+
+The person, 17 Dec 2026, with a video from the m168 headwall (−24933, 1823, −14353): *"Watch as I do nothing but rotate my camera, and you can see
+the line move … the line that moves (making some trees appear darker/lighter) as you tilt the camera."* LAND.md decided 23.
+
+**What was wrong.** The main pass hands the ground (scene.js `HZ_FADE`, its alpha over 0.82–0.97 of FAR) and the region crowns (`WOOD_CROWN.hz`,
+0.955 of FAR to 40 m short of it, each tree at its own) to the horizon pass by view depth — the distance along the camera's forward — so the
+hand-over is a plane square to the view, and it swept across the land with every turn and tilt. From the headwall the lowland is 1.5–3 km off,
+at the hand-over. The same trees drawn by each pass (the hand-over moved in to 1.1 km to compare them) differ by ×0.99 and ×1.05 in brightness,
+and at the line itself the horizon pass's crowns read 5–8% brighter; still, that is a step a sliding line makes plain.
+
+**What changed.** Both by distance from the eye: the ground's fade on `length(vFogRel)`, the crowns' hand-over on the distance `ld` the swap and
+the field already use (scene.js `crownMaterial`, horizon.js `HZ_CROWN_MAT`), and far.js `crownPack`'s choice of which pass's mesh to draw by the
+cells' nearest and furthest 3D distance. A band by distance ending at 0.97 of FAR is inside the far plane at any angle, so nothing nearer is lost;
+off the view's axis the main pass's detail now ends a little nearer than it did (at a screen's edge, where the plane reached furthest). Now the
+hand-over is a ring fixed on the land, moving only as the eye does, as every other distance there does.
+
+The person then found the line they meant: the swap before it, from the region copies to the crowns (0.6–0.75 of FAR, already by distance), seen
+by its colour. That is next, measured tree by tree.
+
+**What it cost.** test/gpu.js: every count within 10% of test/gpu.json (86 of 120 the same). test/fill.js (SwiftShader, a proxy) against v11.349:
+the frames ×0.98 high, ×0.99 glide, ×0.99 peak; the pictures 0–0.7% of pixels different, at the hand-over. Nothing at load.
+
+**Checked.** test/horizon.js: the crowns' hand-over in both passes and the ground's fade by distance. Shots from the headwall at two headings and two
+tilts against v11.349, and the passes' crowns tinted (the main pass's blue, the horizon's red): before, the boundary between them crossed the wood
+differently at each heading; after, every crown in sight there is past the ring and in one pass. `npm run check`, `npm run build`.
+
+**Unseen.** The person's eye on the headwall, turning.

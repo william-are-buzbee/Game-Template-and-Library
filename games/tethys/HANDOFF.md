@@ -4,6 +4,12 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.350 (18 Dec 2026): the hand-overs by distance** (scene.js `HZ_FADE`, `crownMaterial`; horizon.js `HZ_CROWN_MAT`; far.js `crownPack`;
+LAND.md decided 23). The person's video from the m168 headwall: a line across the far trees that moved as they turned. The ground's fade and the
+crowns' hand-over to the horizon pass were by view depth and swept across the land with the camera; now by distance, a ring fixed on the land.
+The line the person meant turned out to be the swap to the crowns (by its colour), next after the clouds. Ask: the headwall, turning — does
+anything still slide across the land.
+
 **v11.349 (17 Dec 2026): the cirrus with a depth** (atmosphere.js `CIRR`, `cirrusA`; CLOUDS.md §13). The person chose "Looks 3D now, volume
 later": two sheared sheets of the fibres sliding over each other, each fibre lit by its slope to the sun, soft fall streaks trailing under the
 heads. The sky ×1.4 under a full cirrus (the frame ×1.02). Stacked on #351. Ask: a day with cirrus, flying and turning — one thick layer or two,
@@ -25,12 +31,6 @@ moved with the camera from ~1 km over a wood: past the swap to the crowns (0.6�
 pool's far copy (it ends there) nor the crowns (they skipped the loaded cells) — a bare patch under the camera. Now the crowns take them too, and
 the pool's copy and the crown swap by one number, the tree's place in the world. test/woodfar.js 4. Ask: the same spot and turns — is the line
 gone.
-
-**v11.345 (17 Dec 2026): the far crowns' light** (horizon.js `HZ_CROWN_FS`; scene.js `FAR_THIN`; LAND.md decided 20). The person's "bright
-line between the lighter trees and the darker ones", seen from the air: the horizon pass lit the crowns past 0.955 of the far plane by the land's
-full n·l, where the main pass gives them 0.65 of the sun (the far material's thin rule) — half as much light again on every lit top past the
-hand-over, the field's too. Now one rule both sides. Stacked on #346. Ask: the same flight — is the line gone, and do the far crowns still read neon
-(the colour pass waits behind the shrubs if so). Next: C, the far shrub layer.
 
 ## Open
 

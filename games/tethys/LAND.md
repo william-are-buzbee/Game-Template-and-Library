@@ -191,6 +191,14 @@ the wet forest's understory, the tree as one species that changes its form with 
     colour, so the line was the missing trees, not their light.
 22. **The far shrubs** (the person, 17 Dec 2026, on Claude's plan C — the bigger scrub and tussocks as crude far copies on the far regions out to
     1–2 km, sparse, filling the middle distance on open plains: *"go ahead, please do."*). Built in v11.347: [the far shrubs](#the-far-shrubs-v11347).
+23. **The hand-overs by distance** (the person, 17 Dec 2026, with a video from the m168 headwall, −24933, 1823, −14353: *"Watch as I do nothing but
+    rotate my camera, and you can see the line move … the line that moves (making some trees appear darker/lighter) as you tilt the camera."*)
+    The main pass hands the ground (scene.js `HZ_FADE`, 0.82–0.97 of FAR) and the region crowns (`WOOD_CROWN.hz`, 0.955 of FAR to 40 m short of it)
+    to the horizon pass by view depth, the distance along the camera's forward, so the hand-over swept across the land with every turn and tilt;
+    from the headwall the whole lowland is 1.5–3 km off, at the hand-over. The passes differ there by a few percent (the same trees drawn by each:
+    ×0.99 and ×1.05 in brightness), which a line that slides makes plain. Built in v11.350: both by distance from the eye, a ring fixed on the land
+    that moves only as you do; the band ends inside the far plane at any angle. The person then found the line they meant is the one before it, the
+    swap from the region copies to the crowns (0.6–0.75 of FAR, already by distance), seen by its colour: next, measured tree by tree.
 
 ## Earth's record — what each step solved
 

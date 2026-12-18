@@ -47,7 +47,7 @@ HZ_TERRAIN_MAT.uniforms.uHzMin={value:FAR*HZ_SEA0};HZ_TERRAIN_MAT.uniforms.uHzKe
 const HZ_CROWN_FS=(()=>{const f=HZ_TERRAIN_MAT.fragmentShader.replace('if(d<uHzMin)discard;',''),a='float sd=max(dot(n,uFogS.xyz),0.0);';if(f.indexOf(a)<0)throw new Error('HZ_CROWN_FS: the land fragment changed');
   return f.replace(a,'float sd=mix(max(dot(n,uFogS.xyz),0.0),max(-dot(n,uFogS.xyz),0.0),'+FAR_THIN.toFixed(2)+');');})();
 const HZ_CROWN_MAT=(()=>{const C=WOOD_CROWN,m=hzMat(HZ_VS_HEAD+'attribute vec4 aShape;uniform vec4 uHzF;varying vec3 vCol;varying vec3 vN;'+CROWN_N_GLSL+'void main(){vec3 cb=(modelMatrix*vec4(instanceMatrix[3].xyz,1.0)).xyz;float ld=distance(cb,uFogC),hh='+crownHash('instanceMatrix')+';'+
-  'if(dot(cb-uFogC,uHzF.xyz)<=mix('+C.hz[0].toFixed(1)+','+C.hz[1].toFixed(1)+',hh)){gl_Position=vec4(2.0,2.0,2.0,1.0);return;}'+CROWN_GLSL+
+  'if(ld<=mix('+C.hz[0].toFixed(1)+','+C.hz[1].toFixed(1)+',hh)){gl_Position=vec4(2.0,2.0,2.0,1.0);return;}'+CROWN_GLSL+
   'if(ld>mix('+WOOD_FIELD.end[0].toFixed(1)+','+WOOD_FIELD.end[1].toFixed(1)+',hh)){gl_Position=vec4(2.0,2.0,2.0,1.0);return;}vec4 w=modelMatrix*instanceMatrix*vec4(cp,1.0);vec2 dd=w.xz-uFogC.xz;w.y-=dot(dd,dd)*'+(0.5/HZ_R).toExponential(6)+';'+
   'vec4 mv=viewMatrix*w;vFogDepth=length(mv.xyz);vFogPos=w.xyz;vCol=color*instanceColor;mat3 im=mat3(instanceMatrix);vN=mat3(modelMatrix)*im*(crownN()/vec3(dot(im[0],im[0]),dot(im[1],im[1]),dot(im[2],im[2])));gl_Position=projectionMatrix*mv;}',
   HZ_CROWN_FS);
@@ -211,7 +211,7 @@ function fieldStep(){const H=HZ,F=FIELD,c=camera.position,FL=WOOD_FIELD;if(!H)re
   const aP=/** @type {any} */(F.geo.attributes.aP),aQ=/** @type {any} */(F.geo.attributes.aQ),P=aP.array,Qd=aQ.array,ox=Math.round(c.x),oz=Math.round(c.z);let o=0;
   for(let g=0;g<got.length;g+=2){const t=got[g],m=got[g+1];P.set(t.P.subarray(0,m*4),o*4);Qd.set(t.Q.subarray(0,m*4),o*4);for(let s=o;s<o+m;s++){P[s*4]-=ox;P[s*4+2]-=oz;}o+=m;}
   F.mesh.position.set(ox,0,oz);F.geo.instanceCount=o;F.n=o;F.mesh.visible=o>0;if(o){poolUp(aP,0,o,4);poolUp(aQ,0,o,4);}}
-const HZ_FWD=new THREE.Vector3(); // v11.324: the camera's forward for the ground's hand-over to this pass (scene.js HZ_FADE)
+const HZ_FWD=new THREE.Vector3(); // v11.324: the camera's forward for the ground's hand-over to this pass (scene.js HZ_FADE; since v11.350 the hand-overs are by distance and read only its w, whether this pass is drawn)
 // the frame's render (main.js): above the water the horizon pass first, then the world over it with the depth cleared; below, the world alone
 function renderFrame(){const above=wasAbove===true&&!!renderer.clearDepth;if(!above&&!skyUnder())sky.visible=false;const wd=wdBegin(); // v11.326 (scene.js WD): the world into its own target, its depth kept
   // v11.240 (atmosphere.js skyUnder): under the water the dome and its clouds only when they can reach the screen // the cloud volume's own pass first (v11.188, atmosphere.js CLDP)
