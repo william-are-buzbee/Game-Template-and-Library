@@ -239,7 +239,7 @@ body.creator #title{opacity:0!important}
 <div id="fade" class="layer"></div>
 <canvas id="spark" class="layer"></canvas>
 <div id="stats"></div>
-<script>window.TETHYS_BUILD={v:"v11.350",wh:"5c702ea94d016313"};</script>
+<script>window.TETHYS_BUILD={v:"v11.351",wh:"7cfe489c1d59a903"};</script>
 <script>
 // loader.js — the page's loader, in tethys.html only, outside the game's bundle and before it: three.js and the world cache fetched side by side, then the
 // game. Since v11.215 (three.js-ready) three.js is loaded as a module — every release after r160 is only that — with import(); its exports are copied onto
@@ -17301,13 +17301,13 @@ const WD_GLSL='uniform sampler2D uWD;uniform vec4 uWDk;uniform vec2 uHzK;uniform
 // is near (a twig thinner than a march pixel), the nearest-depth one, its cloud scaled by the depths' ratio, no less than the eye's cloud fog to z (uNearK).
 // The overlay's for what the world drew; the dome's for the sky (z 1e9) since v11.328: read bilinearly, a sky pixel beside a leaf took the march pixel that
 // ran to the leaf and stopped, and every leaf and branch against a cloud wore a rim of clear sky.
-const CLD_OVER={k:400,same:'0.0015'}; // same: under it all four march pixels count as at the pixel's depth (e^(−k·r²) over 0.999)
+const CLD_OVER={k:400,same:'0.0015',zs:30000}; // zs (v11.351, CLOUDS.md §14): past it every depth is the sky's in the matching — from inside the deck the far sea (40 km) and the sky beside it read as a leaf and the sky, and the sea's horizon became a row of dashes // same: under it all four march pixels count as at the pixel's depth (e^(−k·r²) over 0.999)
 // v11.331: the four texels written out, not looped, rr and zz set before use, and read at level 0 (textureLod on WebGL2): Windows' compiler (FXC)
 // warned of a gradient in a loop (X3595) and of rr, zz read unset (X4000) — harmless, but every load printed them, and a level-0 read is what
 // a texture without mipmaps gives anyway
 const CLDUP_O=[[0,0,'x'],[1,0,'y'],[0,1,'z'],[1,1,'w']],cldUpTx=(s,uv)=>GL2?'textureLod('+s+','+uv+',0.0)':'texture2D('+s+','+uv+')';
-const CLDUP_GLSL='vec4 cldUp(vec2 uv,float z){vec2 q=uv/uLoTx-0.5,i0=floor(q),f=q-i0;vec4 rr=vec4(0.0),zz=vec4(0.0);float zi;'+
-  CLDUP_O.map(([x,y,c])=>'zi=wdZ('+cldUpTx('uWD','(i0+vec2('+x+'.0,'+y+'.0)+0.5)*uLoTx')+'.r);zz.'+c+'=zi;rr.'+c+'=abs(zi-z)/max(min(zi,z),1e-3);').join('')+
+const CLDUP_GLSL='vec4 cldUp(vec2 uv,float z){vec2 q=uv/uLoTx-0.5,i0=floor(q),f=q-i0;vec4 rr=vec4(0.0),zz=vec4(0.0);float zi,zs=min(z,'+CLD_OVER.zs.toFixed(1)+'),zt;'+
+  CLDUP_O.map(([x,y,c])=>'zi=wdZ('+cldUpTx('uWD','(i0+vec2('+x+'.0,'+y+'.0)+0.5)*uLoTx')+'.r);zz.'+c+'=zi;zt=min(zi,'+CLD_OVER.zs.toFixed(1)+');rr.'+c+'=abs(zt-zs)/max(min(zt,zs),1e-3);').join('')+
   'vec4 res;if(max(max(rr.x,rr.y),max(rr.z,rr.w))<'+CLD_OVER.same+')res='+cldUpTx('uCldRT','uv')+';else{vec4 acc=vec4(0.0),best=vec4(0.0),c;float ws=0.0,bz=1e9,br=1e9,w;'+ // all four at its depth: the filtered read (most pixels; the sky's)
   CLDUP_O.map(([x,y,k])=>'c='+cldUpTx('uCldRT','(i0+vec2('+x+'.0,'+y+'.0)+0.5)*uLoTx')+';w='+(x?'f.x':'(1.0-f.x)')+'*'+(y?'f.y':'(1.0-f.y)')+'*exp(-'+CLD_OVER.k.toFixed(1)+'*rr.'+k+'*rr.'+k+');acc+=c*w;ws+=w;if(rr.'+k+'<br){br=rr.'+k+';best=c;bz=zz.'+k+';}').join('')+
   'if(ws>1e-4)res=acc/ws;else{float an=1.0-exp(-uNearK*min(z,'+CFOG.deckR.toFixed(1)+')),a=min(best.a,max(best.a*clamp(z/bz,0.0,1.0),an));res=best*(a/max(best.a,1e-4));}}return res;}\n'; // one return (v11.338): Direct3D's compiler (ANGLE on Windows) warned X4000, "potentially uninitialized variable (f_cldUp)", at the early ones
@@ -17414,7 +17414,7 @@ const sky=(function(){const g=new THREE.SphereGeometry(FAR*0.94,24,12);
 // steps' distances weighted by what each gave: vCldZ) as a second output into P.rz, and the resolve takes the ray from where the eye was: the last
 // frame's view (still rotation only) of r·zc + uDE, uDE the eye's move. A pixel with no cloud, or past CLDT.zFar, is taken by its direction as before.
 // Half floats only (P.rz needs EXT_color_buffer_float): on bytes the history goes by the turn alone.
-const CLDT={a:0.12,dz:0.1,zFar:60000};
+const CLDT={a:0.12,dz:0.1,zFar:60000,mv:[0.25,2.0]}; // mv (v11.351): the history's move in march pixels over which this frame's part is taken as its neighbours' mean (the dither, which a moving history cannot average, averaged across instead)
 const CLDP=(function(){const on=Q.cloudRes<1&&GL2,ext=on&&!!renderer.extensions.get('EXT_color_buffer_float'),k=ext?1:2;
   const rtO={type:ext?THREE.HalfFloatType:THREE.UnsignedByteType,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,depthBuffer:false,stencilBuffer:false,generateMipmaps:false},rt=new THREE.WebGLRenderTarget(4,4,rtO);
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3));
@@ -17423,9 +17423,14 @@ const CLDP=(function(){const on=Q.cloudRes<1&&GL2,ext=on&&!!renderer.extensions.
   const m=new THREE.ShaderMaterial({uniforms:u,vertexShader:'uniform mat4 uPInv;uniform mat3 uCRot;varying vec3 vDir;void main(){vec4 v=uPInv*vec4(position.xy,1.0,1.0);vDir=uCRot*(v.xyz/v.w);gl_Position=vec4(position.xy,0.0,1.0);}',fragmentShader:fs,glslVersion:THREE.GLSL3,depthTest:false,depthWrite:false,fog:false});
   const sc=new THREE.Scene(),mesh=new THREE.Mesh(g,m);mesh.frustumCulled=false;sc.add(mesh);
   const rh=[new THREE.WebGLRenderTarget(4,4,rtO),new THREE.WebGLRenderTarget(4,4,rtO)],bu={uCur:{value:rt.texture},uHist:{value:rh[1].texture},uTx:{value:tx},uA:{value:1},uPInv:u.uPInv,uCRot:u.uCRot,uPrevVP:{value:new THREE.Matrix4()},uZ:{value:null},uZOn:{value:0},uDE:{value:new THREE.Vector3()},uWD:WD_U.uWD,uWDk:WD_U.uWDk,uHzK:WD_U.uHzK};skyU.uCldRT.value=rh[0].texture;
-  const nb=[[-1,-1],[0,-1],[1,-1],[-1,0],[1,0],[-1,1],[0,1],[1,1]].map(o=>'q=uv+vec2('+o[0]+'.0,'+o[1]+'.0)*uTx;n=texture2D(uCur,q);zn=wdZ(texture2D(uWD,q).r);if(uWDk.w<0.5||abs(zn-z)<'+CLDT.dz+'*min(zn,z)){mn=min(mn,n);mx=max(mx,n);}').join(''); // v11.328: only the neighbours at the pixel's own depth (within CLDT.dz of it), over the world
-  const bm=new THREE.ShaderMaterial({uniforms:bu,vertexShader:m.vertexShader,fragmentShader:WD_GLSL+'uniform sampler2D uCur,uHist,uZ;uniform vec2 uTx;uniform float uA,uZOn;uniform mat4 uPrevVP;uniform vec3 uDE;varying vec3 vDir;void main(){vec2 uv=gl_FragCoord.xy*uTx,q;vec4 c=texture2D(uCur,uv),mn=c,mx=c,n;float zn,z=uWDk.w>0.5?wdZ(texture2D(uWD,uv).r):0.0;'+nb+
-    'vec3 r=normalize(vDir);float zc=uZOn>0.5?texture2D(uZ,uv).r:'+CLDT.zFar.toFixed(1)+';vec4 p=zc<'+(CLDT.zFar*0.99).toFixed(1)+'?uPrevVP*vec4(r*zc+uDE,1.0):uPrevVP*vec4(r,0.0);vec2 pu=p.xy/max(p.w,1e-6)*0.5+0.5;float ok=step(1e-6,p.w)*step(0.0,pu.x)*step(pu.x,1.0)*step(0.0,pu.y)*step(pu.y,1.0);gl_FragColor=mix(c,clamp(texture2D(uHist,pu),mn,mx),ok*(1.0-uA));}',depthTest:false,depthWrite:false,fog:false});
+  const nb=[[-1,-1],[0,-1],[1,-1],[-1,0],[1,0],[-1,1],[0,1],[1,1]].map(o=>'q=uv+vec2('+o[0]+'.0,'+o[1]+'.0)*uTx;n=texture2D(uCur,q);zn=wdZ(texture2D(uWD,q).r);zn=min(zn,'+CLD_OVER.zs.toFixed(1)+');if(uWDk.w<0.5||abs(zn-z)<'+CLDT.dz+'*min(zn,z)){mn=min(mn,n);mx=max(mx,n);sm+=n;cn+=1.0;}').join(''); // v11.328: only the neighbours at the pixel's own depth (within CLDT.dz of it), over the world
+  // v11.351: the distance the history is taken by, over the march's 4×4 (every offset of its Bayer once): the march's own (vCldZ) is dithered with
+  // its start, so pixel to pixel it ran 1.7 to 4.7 m in the fog of a cloud's inside, and with the eye moving each pixel's history came from its own
+  // distance's place — the dither's grid printed into the history (the person's dots mid-jump, 18 Dec 2026). Averaged as 1/z, the parallax's own
+  // measure, so the sky's 60 km beside a near cloud counts as none of it.
+  const ZB=[-1,0,1,2].map(y=>[-1,0,1,2].map(x=>'iz+=1.0/max(texture2D(uZ,uv+vec2('+x+'.0,'+y+'.0)*uTx).r,0.1);').join('')).join('');
+  const bm=new THREE.ShaderMaterial({uniforms:bu,vertexShader:m.vertexShader,fragmentShader:WD_GLSL+'uniform sampler2D uCur,uHist,uZ;uniform vec2 uTx;uniform float uA,uZOn;uniform mat4 uPrevVP;uniform vec3 uDE;varying vec3 vDir;void main(){vec2 uv=gl_FragCoord.xy*uTx,q;vec4 c=texture2D(uCur,uv),mn=c,mx=c,n,sm=c;float cn=1.0,zn,z=uWDk.w>0.5?min(wdZ(texture2D(uWD,uv).r),'+CLD_OVER.zs.toFixed(1)+'):0.0;'+nb+
+    'vec3 r=normalize(vDir);float zc='+CLDT.zFar.toFixed(1)+';if(uZOn>0.5){float iz=0.0;'+ZB+'zc=16.0/max(iz,1e-9);}vec4 p=zc<'+(CLDT.zFar*0.99).toFixed(1)+'?uPrevVP*vec4(r*zc+uDE,1.0):uPrevVP*vec4(r,0.0);vec2 pu=p.xy/max(p.w,1e-6)*0.5+0.5;float ok=step(1e-6,p.w)*step(0.0,pu.x)*step(pu.x,1.0)*step(0.0,pu.y)*step(pu.y,1.0);vec2 sh=(pu-uv)/uTx;c=mix(c,sm/cn,smoothstep('+CLDT.mv[0].toFixed(2)+','+CLDT.mv[1].toFixed(2)+',length(sh)));gl_FragColor=mix(c,clamp(texture2D(uHist,pu),mn,mx),ok*(1.0-uA));}',depthTest:false,depthWrite:false,fog:false});
   const bs=new THREE.Scene(),bmesh=new THREE.Mesh(g,bm);bmesh.frustumCulled=false;bs.add(bmesh);
   const rz=ext?new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,format:THREE.RedFormat,minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter,depthBuffer:false,stencilBuffer:false,generateMipmaps:false}):null;bu.uZ.value=rz?rz.texture:null;bu.uZOn.value=rz?1:0; // v11.330: the cloud's distance, the march's second output (cldZ); half floats only, else the history by its turn alone
   return {on:on,k:k,rt:rt,rh:rh,rz:rz,zfb:null,ztx:null,ph:0,bu:bu,scene:sc,box:bs,cam:new THREE.OrthographicCamera(-1,1,1,-1,0,1),u:u,v:new THREE.Vector2(),vp:new THREE.Matrix4(),rot:new THREE.Matrix4(),eye:new THREE.Vector3(),fr:0,last:-2,frame:0};})();
