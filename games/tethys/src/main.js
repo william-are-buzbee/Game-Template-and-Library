@@ -157,6 +157,13 @@ window.tp=function(x,z,y){if(mode!=='play'||!player.clade)return 'start a game f
 // height — or y over the ground here — and still, until hover() again lets it fall; a tp() while it holds moves the hold to the new height. step.js simStep
 // holds it after the player's own step (TP_HOLD). A dev tool beside tp: nothing saves it, nothing reads it but the step.
 window.hover=function(y){if(mode!=='play'||!player.clade)return 'start a game first';if(y===undefined&&TP_HOLD===TP_HOLD){TP_HOLD=NaN;return 'hover off: falling';}TP_HOLD=y===undefined?player.pos.y:groundAt(player.pos.x,player.pos.z)+(+y);player.pos.y=TP_HOLD;player.vel.set(0,0,0);return 'hovering at y '+TP_HOLD.toFixed(0)+' (ground '+groundAt(player.pos.x,player.pos.z).toFixed(0)+'); hover() again to fall';};
+// cloudPx(m) from the console (v11.352, the cloud performance pass): the most pixels the clouds' march takes a frame (Q.cloudPx, scene.js; atmosphere.js
+// cldMarch), in millions — for trying a budget on this GPU, F8 measuring it, before one is chosen (the high tier's 0.8, the low's 0.35). No argument: what it
+// is now. Nothing saves it: a reload is the tier's again. The march is most of the clouds' cost, and its pixels are what it scales by (test/fill.js).
+window.cloudPx=function(m){if(m!==undefined){const v=+m;if(!(v>0))return 'cloudPx(m): m in millions of pixels, e.g. cloudPx(0.45)';Q.cloudPx=Math.min(Math.max(v,0.05),4)*1e6;}
+  const P=CLDP;if(!P.on)return 'this machine marches the clouds in the dome, at full size (Q.cloudRes 1 or WebGL1): cloudPx does nothing here';
+  renderer.getDrawingBufferSize(P.v);const sr=Math.min(Q.cloudRes,Math.sqrt(Q.cloudPx/Math.max(1,P.v.x*P.v.y)));
+  return 'the clouds march up to '+(Q.cloudPx/1e6).toFixed(2)+'M pixels: '+Math.round(P.v.x*sr)+'×'+Math.round(P.v.y*sr)+' of '+P.v.x+'×'+P.v.y+(sr>=Q.cloudRes?' (at its most here: Q.cloudRes '+Q.cloudRes+' a side)':'');};
 // skip(days) from the console (v11.76): the world clock moved on by that many game days, in play — for looking at what a clock brings (a moult, a hatch, a
 // brood's losses) without waiting for it; the ledger's model catches up over its next ticks (ecology.js ECO_MAX_STEP), the broods lazily (line.js
 // broodCatchUp). A dev tool beside tp: nothing saves it, nothing reads it

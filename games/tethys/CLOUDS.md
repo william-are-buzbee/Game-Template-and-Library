@@ -501,3 +501,44 @@ were the march's resolve (§11, atmosphere.js `CLDP`), not the march.
   beyond the march's reach under the deck) every depth now counts as the sky's in the matching; the march still stops at the world.
 
 Not seen from here: whether this is the blur the person met flying through clouds (likely the same history taken from the wrong places, at speed).
+
+
+## 15. What the clouds cost (v11.352, 18 Dec 2026)
+
+The person, 18 Dec 2026 (report #354, v11.345, 3600×2025 on the 4060): the clouds *"a horrendous FPS drop"*; wanted as core — *"there is land,
+there is ocean, there is the sky"* — and cheap enough to play with rather than a feature to turn off. The probe (F8) at two places in the air: the
+GPU 15.0 and 17.5 ms a frame, the clouds 6.9 and ~6.5 of it; without them the frame is ~8 ms, the 121 Hz the screen runs at. Over 80 minutes of
+play the clouds' own pass took 0.86 ms at the median: the cost is where they fill the view.
+
+**Where it goes** (test/fill.js, SwiftShader, a proxy; the clouds' three passes named apart since v11.352). From over the deck (`high`) at
+2400×1350: the march 803 ms, its resolve 76, the lay over the world 78, the dome 124. In the deck's base (`peak`): the march 886. The march runs
+at most Q.cloudPx pixels (0.8M on the high tier) whatever the window, so it is the same at the person's 3600×2025; the dome there is 483 (its
+own shading 430 of it: the matching of the clouds by depth, `cldUp`, 26%; the cirrus 17%), the lay over the world 33.
+
+Inside the march (each part taken out alone, the march's picture compared):
+
+| taken out | high | peak |
+|---|---|---|
+| the light (two density reads toward the sun at each step in cloud) | −26% | −22% |
+| the field's second read where the cloud types blend (v11.348) | −25% (most of the cloud there: w ≈ 1) | 0 |
+| the close detail (v11.331) | −5% | −30% |
+| the shower cells' two exps (cellK), as a constant 0 | −13% | 0 |
+| the islands' caps (four exps) | −1% | −2% |
+| half the steps | −2% | −1% |
+
+None of it is free: each changes the picture, except the shower cells when no shower is in the sky — and skipping a cell of no strength by a
+branch measured nothing (the −13% was the compiler folding a constant through the whole function; tried and dropped). Half the steps saves
+little because the rays stop where the cloud goes opaque. So the march costs what it marches: its pixels.
+
+On a GPU the proportions differ: a full-screen pass of a few hundred instructions (the dome, the lay over the world) is cheap beside the march's
+0.8M rays of up to 116 steps with three density reads each in cloud, and the proxy weighs per-pixel work far more than a GPU does.
+
+**The choices** (the person's, asked 18 Dec 2026):
+
+- **The march's pixels** (Q.cloudPx). 0.45M is 44% less of the march, 0.2M 75%. Shot at 3600×2025: from over the deck 0.2M is barely softer;
+  in the base, the far crowns that show through the cloud as dark flecks (as they do at 0.8M, smaller) grow coarser. `cloudPx(m)` in the
+  console (main.js) sets it in play, F8 measuring it on the person's own GPU.
+- **A budget by the GPU's own clock** (rec.js already times the clouds' pass): the march at 0.8M where it is cheap, down toward a floor where it
+  is not, with a margin so it does not hunt (a change of size starts the history again: a frame of the dither).
+- **A quarter of the march's pixels a frame**, the rest from the history (the usual temporal way): 75% less at full size in a still view, but smear
+  in motion — the history is what gave the dots and the blur before (§14). Not recommended.
