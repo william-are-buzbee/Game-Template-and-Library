@@ -1122,9 +1122,9 @@ const TREE_LOD={d:120,fade:1,hs:[6/9,1,12/9]};
 // cone radians of the view's sides), ms its tiles' making a frame; shape a crown's ring, apex and foot over its height (the pagoda's, far.js
 // crownShape, near enough for all), wmax the most it is widened, lift its ring's normal's rise (v11.353, the high tier: to v11.352 level, so a
 // crown's flat top took the light of a steep one — 5–10% darker than the regions' crowns, their faces ~0.9 up, at a high sun; LAND.md "The
-// field"), l its light on the canopy's. The low tier keeps v11.352's (rs 0, lift 0): there it matched at the headwall, and no width or lift tried
+// field"). (l, its light on the canopy's, went with v11.354: a crown's colour is now its own tree's, horizon.js fieldPick.) The low tier keeps v11.352's (rs 0, lift 0): there it matched at the headwall, and no width or lift tried
 // bettered both places measured.
-const WOOD_FIELD={end:[FAR+250,FAR+500],far:Q.lod>0?5000:8000,sp:Q.hz/5,tile:5,rs:Q.lod>0?0:0.6,w:1.8,wmax:4,fade:0.2,step:50,turn:0.25,cone:0.35,ms:2,shape:[0.85,1.03,0.56],r:0.41,lift:Q.lod>0?0:0.2,l:1.26,hk:[0.75,0.3]};
+const WOOD_FIELD={end:[FAR+250,FAR+500],far:Q.lod>0?5000:8000,sp:Q.hz/5,tile:5,rs:Q.lod>0?0:0.6,w:1.8,wmax:4,fade:0.2,step:50,turn:0.25,cone:0.35,ms:2,shape:[0.85,1.03,0.56],r:0.41,lift:Q.lod>0?0:0.2,hk:[0.75,0.3]};
 const WOOD_RISE=[WOOD_FIELD.far*0.8,WOOD_FIELD.far]; // v11.344: the field's end; v11.343 [FAR+250, FAR+500], where the regions end; to v11.342 [FAR*0.65,FAR*0.85] — m: the wood's shell rises the rest of the way to the canopy's top over these (woodGLSL, horizon.js HZ_WOOD); to v11.289 all of it over FLORA_FAR − FLORA_FADE … FLORA_FAR, where the trees ended
 // The fill (v11.290): from r[0] to r[1] the shell rises to h of the canopy's height, in the canopy's colour at l of its light. The plates are a sheet thick, so from a
 // low eye a far stand is its trunks, the plates edge-on between them (the real trees at 300–450 m were that to v11.289, the shell hiding it past them): the fill is the

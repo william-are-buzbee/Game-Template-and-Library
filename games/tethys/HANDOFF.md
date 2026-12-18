@@ -4,6 +4,12 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.354 (18 Dec 2026): each far crown its own tree** (horizon.js `fieldPick`, `hzLat`'s F; LAND.md "The field"). The person: the most
+distant trees should read as the same plants as the near. Each field crown is now picked by the regions' own rule (chunks.js `woodPick`) from
+what its lattice point keeps: its form, its species' tint, its jitter, its form's shade — the regions' mosaic, the mean within 1% of theirs.
++6 MB of lattices, the field's tiles ×1.46 to make, nothing a frame. Stacked on #358. Ask: from the headwall and from the air, do the far woods
+read as the same trees; is the mosaic too busy at 5–8 km.
+
 **v11.353 (18 Dec 2026): the field's crowns as wide and as lit as the regions'** (scene.js `WOOD_FIELD.rs`, `lift`; horizon.js `FIELD_MAT`,
 `fieldGeo`; LAND.md "The field"). The person's line where the painted field takes over from the region crowns (1.85–2.1 km high). Not the colour
 (within 3%): the field's crowns were sized by their height, so short dense wood was left bare (56% cover against 80%), and lit as steep blobs.
@@ -27,11 +33,6 @@ LAND.md decided 23). The person's video from the m168 headwall: a line across th
 crowns' hand-over to the horizon pass were by view depth and swept across the land with the camera; now by distance, a ring fixed on the land.
 The line the person meant turned out to be the swap to the crowns (by its colour), next after the clouds. Ask: the headwall, turning — does
 anything still slide across the land.
-
-**v11.349 (17 Dec 2026): the cirrus with a depth** (atmosphere.js `CIRR`, `cirrusA`; CLOUDS.md §13). The person chose "Looks 3D now, volume
-later": two sheared sheets of the fibres sliding over each other, each fibre lit by its slope to the sun, soft fall streaks trailing under the
-heads. The sky ×1.4 under a full cirrus (the frame ×1.02). Stacked on #351. Ask: a day with cirrus, flying and turning — one thick layer or two,
-do the tails read. Next, later: the volume at 9.5 km (§13).
 
 ## Open
 

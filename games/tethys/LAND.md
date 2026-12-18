@@ -659,7 +659,7 @@ horizon pass, one draw:
 - **Where they stand.** Each horizon member keeps its lattice as it is built (`hzLat`: the heights and the wood's cover, canopy height, light and
   colour at each point, where it has any wood). In each lattice quad, 5×5 places (20 m apart high, 40 low), each jittered and kept where its hash is
   under the cover there, standing on the horizon mesh's own triangle under it (so on the land drawn), as tall as the canopy there (0.75–1.05 of
-  it), in its colour and light. Made in tiles of 5×5 quads (500 m high, 1 km low) as the camera comes within reach, 2 ms a frame.
+  it), in its own tree's colour (v11.354, below; to v11.353 the canopy's colour and light there). Made in tiles of 5×5 quads (500 m high, 1 km low) as the camera comes within reach, 2 ms a frame.
 - **Matched to the regions' crowns** where they meet (measured round m168's coast wood, 32 regions): the regions stand 92,686 crowns where the
   field makes 33,232 (0.36), so a field crown is 1.8 times the width (the same ground covered, by the crowns' area); their mean top 16.4 m against
   16.4; their colour within 3% once the canopy's colour is taken at 1.26 of its light. One shape for all (the pagoda's: ring at 0.85 of the height,
@@ -684,10 +684,20 @@ horizon pass, one draw:
 
   The pair with the smallest worst step of five tried (radius 0.6–0.7 of the spacing, lift 0–0.6) over three suns (70°, 33°, 16°) at both
   places. What is left turns with the sun (a level normal takes a low sun better than the regions' faces do). Not matched: the regions' crowns'
-  mosaic, each tree its own species' tint (the "more color"); a field crown's colour is the canopy's at its place.
+  mosaic, each tree its own species' tint (the "more color"); a field crown's colour was the canopy's at its place (since v11.354 its own tree's, below).
 - **The low tier keeps v11.352's** (`rs` and `lift` 0 there). Its hand-over is at 1.25–1.5 km, its regions' trees thinned to 0.45, its field's
   places 40 m apart. There the field matched at the headwall (−0.6% at 70°, −3.1% at 33°) and was 19% dark at the highland at 70°; of a 10 or
   12 m radius, the lift, and both, none bettered both places — each traded the headwall (to −8 to −12%) for the highland (to +8 to +13%).
+- **Each crown its own tree (v11.354).** The person, 18 Dec 2026: *"I'd want the trees that are most distant to still read as the same plants as
+  the nearer ones."* A region tree's colour is three things (chunks.js `woodPick`): the zone's crown colour where it stands, its species' tint (a
+  pick from the platewood's list) and a jitter of 0.85–1.1 a channel (its hue's share as the zone's saturation), under its form's shade (`WOOD_FAR`
+  lk: the pale emergent's). The field had the first alone, so it read as one paint. Now each lattice point keeps what `woodForm` and `woodPick`
+  read (`hzLat`'s F, three floats: dry, hi, cloud, cover, wind and relief a byte each, and the development), and each crown is picked by the same
+  rule from its place's own hash at the nearest wooded corner (`fieldPick`): its form (the pagoda, the candelabra, the pale emergent in their
+  shares there), its tint, its jitter, its shade. Not the very tree that would stand there (out there no tree is ever made) but one of the same
+  plants, in the same proportions. The colonnades, from their own sites, are not drawn by it. Measured as the instances' mean colour against the
+  regions' crowns by distance from the headwall and the highland: within 1% (to v11.353 3%, the field a shade greener); the band's tone as
+  v11.353's (within 1%). The light's noise (the canopy's 0.82–1.18, `WOOD_FIELD.l` 1.26 over it) went with it: the regions' crowns never had it.
 - **Thinned with distance.** Past 2.1 km a crown stands where its hash is under k = (2.1 km / d)²: the same number of crowns a degree of view at
   every distance, the survivors widened by 1/√k (to 4×) so the ground stays covered. Each shrinks away over the last fifth of its share as the eye
   goes back, and grows back the same way: no pop. Packed about the camera each 50 m moved (a tile's crowns sorted by the hash, each tile its prefix
