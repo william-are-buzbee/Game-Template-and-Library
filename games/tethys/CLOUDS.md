@@ -481,3 +481,23 @@ cloud pass at its resolution, the same fibres as density; from below past that, 
 **Unseen.** The person's eye and GPU: whether the sheets read as one thick layer when moving, whether the tails read as tails, and the sky's
 cost under a full cirrus at 1600×900 on the 4060.
 
+
+## 14. The dots and the line at the sea (v11.351, 18 Dec 2026)
+
+The person, 18 Dec 2026, on the live build at night on a highland in the deck (−31912, 1301, −18854 and −31472, 1367, −18274), with
+screenshots: a grid of dots over everything mid-jump, and *"the old flickering on the horizon"*: thin broken lines across the far clouds. Both
+were the march's resolve (§11, atmosphere.js `CLDP`), not the march.
+
+- **The dots.** The march's start is dithered on a 4×4 (VOL_GLSL `jit`) and the resolve averages it over ~10 frames, taking each pixel's
+  history from where its cloud was (v11.330: the cloud's distance, `cldZ`, and the eye's move). But that distance comes out of the same dithered
+  march, so in a cloud's inside it ran 1.7 to 4.7 m from pixel to pixel on the dither's pattern, and with the eye moving each pixel took its history
+  from its own place: the pattern printed into the history instead of averaging out. Mid-jump the dither's strength was ×4.25 a still frame's
+  (its 4- and 8-pixel frequencies against the picture's own). Now the history is taken by the distance over the 4×4 (every offset once), averaged as
+  1/z, the parallax's own measure (`ZB`); and as the history moves (0.25 to 2 march pixels, `CLDT.mv`) this frame's part is its neighbours' mean, the
+  dither averaged across where a moving history cannot average it over time. Mid-jump ×1.17, a still frame ×1.14 (as before).
+- **The line.** Seen from inside the deck the far sea is 40 km off and the sky beside it has no depth (1e9). The matching by depth (`cldUp`, and the
+  history's clamp to the neighbours at the pixel's depth, v11.328) took the two for different things, a leaf against the sky, and along the sea's
+  horizon each pixel picked one march pixel or the other: a row of bright and dark dashes, crawling as the eye moved. Past `CLD_OVER.zs` (30 km,
+  beyond the march's reach under the deck) every depth now counts as the sky's in the matching; the march still stops at the world.
+
+Not seen from here: whether this is the blur the person met flying through clouds (likely the same history taken from the wrong places, at speed).
