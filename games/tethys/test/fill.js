@@ -17,6 +17,7 @@ const {here,playwright,open,PLACES}=require('./benchpage.js');
 const [W,H]=(process.env.SIZE||'1600x900').split('x').map(Number),SMALL=+(process.env.SMALL||10),FRAMES=+(process.env.FRAMES||3),TOP=+(process.env.TOP||18);
 const only=(process.env.ONLY||(process.env.AT?'at':Object.keys(PLACES).join(','))).split(',').filter(k=>k in PLACES); // AT= (v11.191, benchpage.js): the report's place alone
 const roots=(process.env.BASE?[path.resolve(process.env.BASE)]:[]).concat([here]);
+const PARTS=['CLDP.scene.children[0]','CLDP.box.children[0]','CLD_OVR.mesh']; // the clouds' three passes by their own names (v11.352): the march, its resolve, the lay over the world (three draws of ShaderMaterial to v11.351)
 const names=root=>{const f=path.join(root,'src/INDEX.md');if(fs.existsSync(f))return [...fs.readFileSync(f,'utf8').matchAll(/`([A-Za-z_$][\w$]*)`/g)].map(m=>m[1]); // the build's index of top-level names, or (a kept tree has none) the sources' top-level declarations read roughly
   const o=[];for(const n of fs.readdirSync(path.join(root,'src')).filter(n=>n.endsWith('.js')))for(const l of fs.readFileSync(path.join(root,'src',n),'utf8').split('\n'))if(/^(const|let|var) /.test(l))for(const m of l.matchAll(/(?:^(?:const|let|var)\s+|,)\s*([A-Za-z_$][\w$]*)\s*=/g))o.push(m[1]);return o;};
 // ---- in the page, before any script: every draw and copy timed when __fill.on ----
@@ -68,7 +69,7 @@ function atPlace(a){
   return {full,small,cpu,pixels:btoa(bin),idle:i0,cells:chunks.size,creatures:typeof visibleCreatures==='number'?visibleCreatures:-1,above:wasAbove===true,mode};
 }
 async function place(pw,root,name){const p=PLACES[name],P=await open(pw,root,{width:W,height:H,init:[fillTiming]});
-  try{const o=await P.page.evaluate(atPlace,Object.assign({frames:FRAMES,small:SMALL,names:names(root)},p));o.errs=P.errs.slice();return o;}finally{await P.close();}}
+  try{const o=await P.page.evaluate(atPlace,Object.assign({frames:FRAMES,small:SMALL,names:names(root).concat(PARTS)},p));o.errs=P.errs.slice();return o;}finally{await P.close();}}
 const ms=v=>v>=100?v.toFixed(0):v>=10?v.toFixed(1):v.toFixed(2);
 (async()=>{const pw=playwright(),res=[];
   for(const r of roots){const o={};for(const n of only){const q=await place(pw,r,n);o[n]=q;if(q.errs.length)console.log('page errors at '+n+(r===here?'':' (base)')+': '+q.errs.slice(0,3).join(' | '));
