@@ -17239,3 +17239,29 @@ tilts against v11.349, and the passes' crowns tinted (the main pass's blue, the 
 differently at each heading; after, every crown in sight there is past the ring and in one pass. `npm run check`, `npm run build`.
 
 **Unseen.** The person's eye on the headwall, turning.
+
+## v11.351 — the clouds' resolve: no dots mid-jump, no dashed line at the sea's horizon (18 Dec 2026)
+
+The person, 18 Dec 2026, on the live build at night on a highland in the deck, with screenshots: a grid of dots over everything mid-jump
+(−31912, 1301, −18854), and *"the old flickering on the horizon"*, thin broken lines across the far clouds (−31472, 1367, −18274). CLOUDS.md §14.
+
+- **The dots** (atmosphere.js `CLDP`'s resolve, `ZB`, `CLDT.mv`). The resolve takes each pixel's history from where its cloud was (v11.330),
+  by a distance the dithered march itself writes — in a cloud's inside 1.7 to 4.7 m from pixel to pixel on the dither's 4×4 — so with the eye
+  moving the history came from a different place for each pixel of the pattern, and printed it. Now that distance is taken over the 4×4 (16 reads,
+  every offset once) as 1/z, and while the history moves (0.25 to 2 march pixels) this frame's part is the mean of its neighbours at its depth.
+  Measured as the 4- and 8-pixel frequencies against the picture's own, mid-jump 20 frames in: ×4.25 → ×1.17 (still frames ×1.14 before and after).
+  Tried first: the distance over the 4×4 alone (×2.19); the clamp off (no change: the clamp was not it).
+- **The line** (`cldUp`, the resolve's matching by depth, `CLD_OVER.zs`). From inside the deck the far sea is 40 km off and the sky beside it has no
+  depth; matched by depth they read as a leaf and the sky, and along the sea's horizon each pixel took one or the other — a row of dashes crawling
+  with the eye. Found by hiding the horizon pass's sea (the line went with it). Past 30 km every depth counts as the sky's in the matching; the march
+  still stops at the world.
+
+**What it cost.** test/fill.js (SwiftShader, a proxy) against v11.350: the clouds' passes ×1.01 high, ×0.98 glide, ×1.02 peak; the frames ×0.98,
+×0.95, ×1.02. test/gpu.js: every count within 10% of test/gpu.json (86 of 120 the same). Nothing at load.
+
+**Checked.** test/horizon.js: the 4×4's sixteen reads as 1/z, the neighbours' mean as the history moves, the depth cap in the matching and the
+clamp. Shots at both of the person's places at midnight, the cover forced to theirs: a jump (the eye 7 m/s up) against standing; a turn of
+0.03 rad a frame; the sea, the land and the dome hidden in turn. `npm run check`, `npm run build`.
+
+**Unseen.** Whether the blur the person saw flying through clouds was this (likely: the history taken from the wrong places at speed); the
+dither at a turn's newly seen edge, which has no history at all (softer now, not gone).

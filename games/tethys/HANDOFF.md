@@ -4,6 +4,12 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.351 (18 Dec 2026): the clouds' resolve** (atmosphere.js `CLDP`'s resolve, `cldUp`, `CLD_OVER.zs`; CLOUDS.md §14). The person's dots
+mid-jump and dashed line across the far clouds, at night in the deck. The history was taken by a distance the dithered march writes, so moving it
+printed the dither (×4.25 → ×1.17 mid-jump); and the far sea against the sky beside it was matched by depth as a leaf against the sky (now past
+30 km all depths are the sky's there). Stacked on #355. Ask: the same two places — jump, turn, and fly through a cloud: dots, dashes, blur. Next:
+the clouds' cost.
+
 **v11.350 (18 Dec 2026): the hand-overs by distance** (scene.js `HZ_FADE`, `crownMaterial`; horizon.js `HZ_CROWN_MAT`; far.js `crownPack`;
 LAND.md decided 23). The person's video from the m168 headwall: a line across the far trees that moved as they turned. The ground's fade and the
 crowns' hand-over to the horizon pass were by view depth and swept across the land with the camera; now by distance, a ring fixed on the land.
@@ -25,12 +31,6 @@ flight over the deck and a look up from the ground — do the big and small regi
 crude copies the far regions place by each species' own rule, growing in where the near plant shrinks away, thinned by (240 m / d)² with the
 survivors widened, gone by 0.94 of FAR. One draw. Matched to the near plants by A/B where they meet. Ask: the open plains at
 the ground and from the air — does the middle distance read as scrub, and are the copies' colours the plants'.
-
-**v11.346 (17 Dec 2026): the near cells' crowns** (far.js `crownPack`; scene.js `crownHash`; LAND.md decided 21). The person's line that
-moved with the camera from ~1 km over a wood: past the swap to the crowns (0.6–0.75 of FAR) the loaded cells' trees were drawn by neither the
-pool's far copy (it ends there) nor the crowns (they skipped the loaded cells) — a bare patch under the camera. Now the crowns take them too, and
-the pool's copy and the crown swap by one number, the tree's place in the world. test/woodfar.js 4. Ask: the same spot and turns — is the line
-gone.
 
 ## Open
 
