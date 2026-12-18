@@ -239,7 +239,7 @@ body.creator #title{opacity:0!important}
 <div id="fade" class="layer"></div>
 <canvas id="spark" class="layer"></canvas>
 <div id="stats"></div>
-<script>window.TETHYS_BUILD={v:"v11.348",wh:"905879f1ee62b44d"};</script>
+<script>window.TETHYS_BUILD={v:"v11.349",wh:"df9cc05eb265c655"};</script>
 <script>
 // loader.js — the page's loader, in tethys.html only, outside the game's bundle and before it: three.js and the world cache fetched side by side, then the
 // game. Since v11.215 (three.js-ready) three.js is loaded as a module — every release after r160 is only that — with import(); its exports are copied onto
@@ -17231,9 +17231,27 @@ const SKY_NOISE_GLSL=['float h21(vec2 p){p=fract(p*vec2(233.34,851.73));p+=dot(p
 // v11.87 (CLOUDS.md §3): the cirrus is thresholded on a coarse field for where it is (sheets ~20 km along the upper wind) and a fine one for its fibres, so half
 // cover is fewer streaks, not shorter ones (it was one threshold on the fine field: a sky of dashes at any partial cover, seen 23 Sep). The cumulus deck that lived
 // here (five marched slices of a flat map, v11.17–v11.89) is struck (v11.90): cloudVol below is the clouds.
-const CLOUD_GLSL=['float cirrusA(vec3 d){float up=d.y;float cv=0.0;',
-  '  if(uCirr>0.002&&up>0.012){vec2 cq=uCam.xz+d.xz*(uCirrusH/up)+uUpper;vec2 ua=vec2('+Math.cos(UPPER_A).toFixed(4)+','+Math.sin(UPPER_A).toFixed(4)+');vec2 cp=vec2(dot(cq,ua),dot(cq,vec2(-ua.y,ua.x)))*vec2(1.0/7000.0,1.0/1600.0);',
-  '    float cov=fbm(cp*0.30+vec2(5.7,1.3));float thc=0.70-0.30*uCirr;float wh=smoothstep(thc,thc+0.16,cov);if(wh>0.002){float fib=fbm(cp)*0.7+0.3*fbm(cp*vec2(1.0,2.5)+vec2(2.3,7.1));cv=wh*smoothstep(0.50,0.76,fib)*0.45*smoothstep(0.012,0.09,up);}}return cv;}',
+// v11.349 (CLOUDS.md §13; the person, 17 Dec 2026: "looks 3D now, volume later"): the cirrus with a thickness, a light and a fall. Two sheets of the
+// same fibres (CIRR.dz under and over CIRRUS_H, each its own place in the sky, so as the eye moves or turns they slide over each other, where one
+// plane moved as a whole), slid along the upper wind by its shear (CIRR.shear m a metre up: the fibres lean); each fibre lit by the slope of its
+// own density toward the sun (read CIRR.ls m sunward: a fibre's sunward edge bright, its lee side in its own shade, CIRR.lit/CIRR.shade; none at
+// night or under an overcast); under them the fall streaks, two faint sheets (CIRR.fall m under) of the same fibres read where the heads were
+// (CIRR.lag m upwind a metre down: falling ice meets the slower wind below and trails behind its head), so a head hangs a hooked tail. The
+// coarse field (where the cirrus is) once, at CIRRUS_H; nothing past it where it is clear. Its light is vCirL, read after cirrusA by SKY_FS.
+const CIRR={dz:120,shear:1.5,ls:900,lit:0.30,shade:0.18,core:0.18,amp:0.26,fall:[500,1000],lag:1.2,fa:[0.16,0.10],fl:0.80,blur:[0.75,0.45]};
+const CLOUD_GLSL=['float vCirL=1.0;','float cirrN2(vec2 p){return (vn(p)*0.5+vn(p*2.07+vec2(17.3,9.1))*0.25)*1.3333;}', // fbm's first two octaves, for what is read soft
+  'vec2 cirrP(vec3 d,float h,float s){vec2 ua=vec2('+Math.cos(UPPER_A).toFixed(4)+','+Math.sin(UPPER_A).toFixed(4)+');vec2 cq=uCam.xz+d.xz*(h/d.y)+uUpper+ua*s;return vec2(dot(cq,ua),dot(cq,vec2(-ua.y,ua.x)))*vec2(1.0/7000.0,1.0/1600.0);}',
+  'float cirrusA(vec3 d){float up=d.y;vCirL=1.0;',
+  '  if(uCirr<0.002||up<0.012||uCirrusH<'+(CIRR.fall[1]+50)+'.0)return 0.0;',
+  '  float cov=fbm(cirrP(d,uCirrusH,0.0)*0.30+vec2(5.7,1.3));float thc=0.70-0.30*uCirr;float wh=smoothstep(thc,thc+0.16,cov);if(wh<0.002)return 0.0;',
+  '  float fade=smoothstep(0.012,0.09,up),sk=smoothstep(-0.06,0.05,uSun.y)*(1.0-smoothstep(0.55,0.85,uCover));vec2 su=normalize(vec2(dot(uSun.xz,vec2('+Math.cos(UPPER_A).toFixed(4)+','+Math.sin(UPPER_A).toFixed(4)+')),dot(uSun.xz,vec2('+(-Math.sin(UPPER_A)).toFixed(4)+','+Math.cos(UPPER_A).toFixed(4)+')))+1e-5)*vec2('+(CIRR.ls/7000).toFixed(5)+','+(CIRR.ls/1600).toFixed(5)+');',
+  '  float tr=1.0,lt=0.0,wl=0.0;',
+  '  for(int k=0;k<2;k++){float dz=k==0?-'+CIRR.dz.toFixed(1)+':'+CIRR.dz.toFixed(1)+';vec2 cp=cirrP(d,uCirrusH+dz,dz*'+CIRR.shear.toFixed(2)+');',
+  '    float a=fbm(cp),fib=k==0?a*0.7+0.3*fbm(cp*vec2(1.0,2.5)+vec2(2.3,7.1)):a,dn=wh*smoothstep(0.50,0.76,fib);if(dn<0.002)continue;',
+  '    float sl=cirrN2(cp)-cirrN2(cp+su),l=1.0+sk*('+CIRR.lit.toFixed(2)+'*smoothstep(0.0,0.12,sl)-'+CIRR.shade.toFixed(2)+'*smoothstep(0.0,0.12,-sl));float al=dn*'+CIRR.amp.toFixed(2)+'*fade;l*=1.0-'+CIRR.core.toFixed(2)+'*sk*smoothstep(0.35,0.9,dn);lt+=tr*al*l;wl+=tr*al;tr*=1.0-al;}',
+  '  for(int k=0;k<2;k++){float dz=k==0?'+CIRR.fall[0].toFixed(1)+':'+CIRR.fall[1].toFixed(1)+';vec2 cp=cirrP(d,uCirrusH-dz,dz*'+CIRR.lag.toFixed(2)+'-'+CIRR.dz.toFixed(1)+'*'+CIRR.shear.toFixed(2)+');',
+  '    float dn=wh*smoothstep(0.50,0.78,cirrN2(cp*vec2('+CIRR.blur[0].toFixed(2)+','+CIRR.blur[1].toFixed(2)+')));float al=dn*(k==0?'+CIRR.fa[0].toFixed(2)+':'+CIRR.fa[1].toFixed(2)+')*fade;lt+=tr*al*'+CIRR.fl.toFixed(2)+';wl+=tr*al;tr*=1.0-al;}',
+  '  vCirL=wl>1e-4?lt/wl:1.0;return 1.0-tr;}',
 ].join('\n')+'\n';
 // The volume (v11.89, CLOUDS.md §8): the deck marched as a slab of density — the ray's entry and exit of the slab (the base uCldB.w to the deepest top uVolT.y; a camera
 // inside it starts at itself: fogged in on the giant's summit), up to Q.march steps growing with the distance (VOL_DT) with an ordered 4×4 dither of the start (a hashed jitter was speckle, a small one bands; since v11.314 a pandiagonal magic square, each row, column and diagonal the same sum, so CLDP's 4×4 box cancels it where the cloud changes across the block too: the old order climbed with x and left vertical stripes), the density off the atlas (clouds.js cldDensT), the transmittance by
@@ -17346,7 +17364,7 @@ const SKY_FS=[DITHER_PARS,EYE_GLSL,'uniform vec3 uZen,uHor,uGlow,uSunC,uLumC,uCi
   // the sun: its disc, then the clouds over it, then the glare that spills round them
   
   // the cirrus: a thin streaked field high up, stretched along the upper wind, seen through the deck below it
-  '  col=mix(col,uCirrC,cirrusA(d));',
+  '  {float ci=cirrusA(d);col=mix(col,uCirrC*vCirL,ci);}', // v11.349: its light (vCirL) by each fibre's slope to the sun
   // the cumulus deck, marched base to top
   '  vec4 cdk;float ca;float lw=uLid.x>1.5?0.0:1.0;if(uLid.x>0.5&&uLid.x<1.5&&d.y<0.0){float hz=dot(d.xz,d.xz),cv=hz*'+(0.5/VOL_DECK.R).toExponential(6)+',D=d.y*d.y+4.0*cv*uLid.y;if(D>=0.0)lw=step(uLid.z,-2.0*uLid.y/(sqrt(D)-d.y)*sqrt(hz));}'+ // v11.319: a ray that meets the lid is the lid's (CLD_LID), so the cloud is laid once; v11.321: met on the planet's curve, as the disc is bent (uLid.y the lid's height from the eye, uLid.z its inner radius)
   'if(uCldRes.z>0.5){vec2 cuv=gl_FragCoord.xy*uCldRes.xy;cdk=(uWDk.w>0.5?cldUp(cuv,1e9):texture2D(uCldRT,cuv))*lw;ca=cdk.a;col=col*(1.0-ca)+cdk.rgb*uCldRes.w;}else{cdk=cloudVol(d,uZen,uHor);ca=cdk.a*lw;if(ca>0.001)col=mix(col,cdk.rgb,ca);}', // the volume (v11.89); since v11.188 marched at Q.cloudRes of the screen (CLDP below), premultiplied, read back here — the same blend
