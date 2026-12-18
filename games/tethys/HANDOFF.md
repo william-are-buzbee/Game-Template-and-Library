@@ -11,6 +11,11 @@ Now 12 m whatever the height, the ring's normal lifted 0.2: the step 9.8% at wor
 tier only; the low keeps v11.352's (nothing tried bettered both places there). Numbered after #357's v11.352. Ask: the headwall, turning, at noon
 and evening — is the line gone; does the far wood read too bright now.
 
+**v11.352 (18 Dec 2026): the clouds' cost** (CLOUDS.md §15; main.js `cloudPx`). Report #354: the clouds 6.9 ms of a 15 ms frame where
+they fill the view. The march is most of it and costs what it marches: no part of a sample is free to cut without changing the picture. Ask the
+person: in the preview, `cloudPx(0.45)` and `cloudPx(0.2)` against `cloudPx(0.8)`, F8 at each and a look while flying — then a fixed budget, one
+by the GPU's clock, or as it is. Next: the tree colour step at the mid→far crown swap.
+
 **v11.351 (18 Dec 2026): the clouds' resolve** (atmosphere.js `CLDP`'s resolve, `cldUp`, `CLD_OVER.zs`; CLOUDS.md §14). The person's dots
 mid-jump and dashed line across the far clouds, at night in the deck. The history was taken by a distance the dithered march writes, so moving it
 printed the dither (×4.25 → ×1.17 mid-jump); and the far sea against the sky beside it was matched by depth as a leaf against the sky (now past
@@ -27,11 +32,6 @@ anything still slide across the land.
 later": two sheared sheets of the fibres sliding over each other, each fibre lit by its slope to the sun, soft fall streaks trailing under the
 heads. The sky ×1.4 under a full cirrus (the frame ×1.02). Stacked on #351. Ask: a day with cirrus, flying and turning — one thick layer or two,
 do the tails read. Next, later: the volume at 9.5 km (§13).
-
-**v11.348 (17 Dec 2026): the clouds' variety** (clouds.js `CLD_VAR`, `cldVar`, `cldMix`; atmosphere.js the march's `vCv`; CLOUDS.md §12).
-The person's "more varied and less uniform and of different sizes": two slow fields drifting with the wind — regions of small clouds and of
-clouds twice as wide, and a cover by region (clusters, clear gaps), the weather's cover kept over all. The peak ×1.06 in test/fill.js. Ask: a
-flight over the deck and a look up from the ground — do the big and small regions read as weather, is any seam where they meet. Next: 3D cirrus.
 
 ## Open
 

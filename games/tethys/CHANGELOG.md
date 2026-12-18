@@ -17266,6 +17266,25 @@ clamp. Shots at both of the person's places at midnight, the cover forced to the
 **Unseen.** Whether the blur the person saw flying through clouds was this (likely: the history taken from the wrong places at speed); the
 dither at a turn's newly seen edge, which has no history at all (softer now, not gone).
 
+## v11.352 — the clouds' cost measured, and `cloudPx()` to try a budget (18 Dec 2026)
+
+The person, 18 Dec 2026 (report #354): the clouds *"a horrendous FPS drop"*, wanted cheap enough to be core. The probe at two places in the air:
+the clouds 6.9 and ~6.5 ms of a 15–17 ms frame on the 4060 at 3600×2025. CLOUDS.md §15 has where it goes.
+
+- **Measured.** The march is 84% of the clouds' cost in the proxy (803 of 957 ms over the deck), and nothing inside a sample is free to cut
+  without changing the picture: the light −26%, the blended field's second read −25%, the close detail −5 to −30%, half the steps −2%. Skipping a
+  shower cell of no strength (an exact branch) measured nothing in an alternating A/B, and was dropped. The march costs what it marches: its pixels.
+- **`cloudPx(m)`** (main.js): from the console, the most pixels the march takes, in millions (the high tier's 0.8), for trying a budget on the
+  person's GPU with F8 before one is chosen. Nothing saves it.
+- **test/fill.js** names the clouds' three passes apart (the march, its resolve, the lay over the world: three draws of ShaderMaterial to v11.351).
+
+**What it cost.** Nothing that runs: a console function. Nothing at load.
+
+**Checked.** `cloudPx()` in a page: its answer, the march's size after a frame, a bad argument. Shots at 3600×2025 at 0.8M, 0.45M and 0.2M
+over the deck and in its base. `npm run check`, `npm run build`.
+
+**Unseen.** The person's GPU: what 0.45M and 0.2M save there (the proxy says the march scales with its pixels), and how they look in motion.
+
 ## v11.353 — the field's crowns as wide and as lit as the regions' where they meet (18 Dec 2026)
 
 The person's line across the wood from the m168 headwall (their video, 17 Dec 2026), and on 18 Dec: *"you're right it's the painted ones vs the
