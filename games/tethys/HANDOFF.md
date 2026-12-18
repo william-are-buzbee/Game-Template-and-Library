@@ -4,6 +4,13 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.353 (18 Dec 2026): the field's crowns as wide and as lit as the regions'** (scene.js `WOOD_FIELD.rs`, `lift`; horizon.js `FIELD_MAT`,
+`fieldGeo`; LAND.md "The field"). The person's line where the painted field takes over from the region crowns (1.85–2.1 km high). Not the colour
+(within 3%): the field's crowns were sized by their height, so short dense wood was left bare (56% cover against 80%), and lit as steep blobs.
+Now 12 m whatever the height, the ring's normal lifted 0.2: the step 9.8% at worst → 3.6% (headwall and highland, 70° and 33° suns). The high
+tier only; the low keeps v11.352's (nothing tried bettered both places there). Numbered after #357's v11.352. Ask: the headwall, turning, at noon
+and evening — is the line gone; does the far wood read too bright now.
+
 **v11.351 (18 Dec 2026): the clouds' resolve** (atmosphere.js `CLDP`'s resolve, `cldUp`, `CLD_OVER.zs`; CLOUDS.md §14). The person's dots
 mid-jump and dashed line across the far clouds, at night in the deck. The history was taken by a distance the dithered march writes, so moving it
 printed the dither (×4.25 → ×1.17 mid-jump); and the far sea against the sky beside it was matched by depth as a leaf against the sky (now past
@@ -25,12 +32,6 @@ do the tails read. Next, later: the volume at 9.5 km (§13).
 The person's "more varied and less uniform and of different sizes": two slow fields drifting with the wind — regions of small clouds and of
 clouds twice as wide, and a cover by region (clusters, clear gaps), the weather's cover kept over all. The peak ×1.06 in test/fill.js. Ask: a
 flight over the deck and a look up from the ground — do the big and small regions read as weather, is any seam where they meet. Next: 3D cirrus.
-
-**v11.347 (17 Dec 2026): the far shrubs** (far.js `SHRUB`, `shrubsGen`, `shrubPack`; scene.js `SHRUB_FAR`, `MATSHR`; LAND.md decided 22 and
-"The far shrubs"). Plan C: past their own cut (the turf 160 m, the fan tree 140, the scrub 450) the tussock, brake, scrub and fan tree go on as
-crude copies the far regions place by each species' own rule, growing in where the near plant shrinks away, thinned by (240 m / d)² with the
-survivors widened, gone by 0.94 of FAR. One draw. Matched to the near plants by A/B where they meet. Ask: the open plains at
-the ground and from the air — does the middle distance read as scrub, and are the copies' colours the plants'.
 
 ## Open
 

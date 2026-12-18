@@ -663,7 +663,31 @@ horizon pass, one draw:
 - **Matched to the regions' crowns** where they meet (measured round m168's coast wood, 32 regions): the regions stand 92,686 crowns where the
   field makes 33,232 (0.36), so a field crown is 1.8 times the width (the same ground covered, by the crowns' area); their mean top 16.4 m against
   16.4; their colour within 3% once the canopy's colour is taken at 1.26 of its light. One shape for all (the pagoda's: ring at 0.85 of the height,
-  top 1.03, foot 0.56, radius 0.41 of it), three-sided, 6 triangles on 5 shared vertices (smooth: at 2 km and on, a blob).
+  top 1.03, foot 0.56, radius 0.41 of it — the low tier's still; the high's since v11.353, below), three-sided, 6 triangles on 5 shared vertices
+  (smooth: at 2 km and on, a blob).
+- **Its width and its light (v11.353, the high tier).** The person's line where the field takes over (their video from the m168 headwall, 17–18
+  Dec 2026: "the painted ones vs the ones loading in with more color and detail"). The colours were never it: the regions' crowns and the
+  field's within 3% at every distance from both places measured. Two things were. *Cover:* a crown's radius was 0.74 of its height, right for
+  m168's tall coast wood, but where the trees are short and many (the highland west of the headwall: 7.6 m tops against 16) the field left bare a
+  quarter of the ground the regions' crowns cover (56% of the band's pixels against 80%); now the radius is 0.6 of the places' spacing
+  (`WOOD_FIELD.rs`: 12 m), the ground one place stands for, whatever the height. *Light:* the ring's normals lay level, so a crown's flat top (its
+  apex 0.18 of its height over a ring as wide as 0.74) took the light of a steep one, while the regions' crowns' faces stand ~0.9 up; now the
+  ring's normal rises 0.2 (`WOOD_FIELD.lift`). Measured across the hand-over (the band where the field replaces the crowns, the field moved in to
+  compare the two on the same pixels; + is the field darker):
+
+  | place, sun | to v11.352 | v11.353 |
+  |---|---|---|
+  | headwall, 70° | +4.8% | +1.8% |
+  | headwall, 33° | −1.3% | −3.6% |
+  | highland, 70° | +9.8% | +3.3% |
+  | highland, 33° | +1.9% | −2.2% |
+
+  The pair with the smallest worst step of five tried (radius 0.6–0.7 of the spacing, lift 0–0.6) over three suns (70°, 33°, 16°) at both
+  places. What is left turns with the sun (a level normal takes a low sun better than the regions' faces do). Not matched: the regions' crowns'
+  mosaic, each tree its own species' tint (the "more color"); a field crown's colour is the canopy's at its place.
+- **The low tier keeps v11.352's** (`rs` and `lift` 0 there). Its hand-over is at 1.25–1.5 km, its regions' trees thinned to 0.45, its field's
+  places 40 m apart. There the field matched at the headwall (−0.6% at 70°, −3.1% at 33°) and was 19% dark at the highland at 70°; of a 10 or
+  12 m radius, the lift, and both, none bettered both places — each traded the headwall (to −8 to −12%) for the highland (to +8 to +13%).
 - **Thinned with distance.** Past 2.1 km a crown stands where its hash is under k = (2.1 km / d)²: the same number of crowns a degree of view at
   every distance, the survivors widened by 1/√k (to 4×) so the ground stays covered. Each shrinks away over the last fifth of its share as the eye
   goes back, and grows back the same way: no pop. Packed about the camera each 50 m moved (a tile's crowns sorted by the hash, each tile its prefix
