@@ -76,6 +76,16 @@ async function boot(page){ // the store's answer waited for with no frame steppe
       const r=await page.evaluate(async()=>{const f=__rec.full(),o=await __rec.body();return {frames:f.all.frames,menu:f.menu.frames,gpu:f.dev.gpu,gl:f.dev.gl,timer:f.dev.timer,boot:f.boot,len:o.len,max:__rec.K.url,url:o.url};});
       ok(r.frames>=30&&r.menu>0&&r.gpu&&r.gl===2,'the recorder: '+r.frames+' play frames, '+r.menu+' menu frames, on '+r.gpu+' (WebGL'+r.gl+', GPU timer '+(r.timer?'yes':'no')+')');
       ok(r.boot.done>0&&r.boot.first<=r.boot.done,'the boot\'s stages recorded: first frame '+r.boot.first+' s, in '+r.boot.done+' s (the bench\'s clock)');
-      const p=require('./report.js').decode(decodeURIComponent(r.url.split('&body=')[1]));ok(r.len<=r.max&&p&&p.all.frames===r.frames,'its report: '+r.len+' characters, decoded by test/report.js');});
+      const p=require('./report.js').decode(decodeURIComponent(r.url.split('&body=')[1]));ok(r.len<=r.max&&p&&p.all.frames===r.frames,'its report: '+r.len+' characters, decoded by test/report.js');
+      // at() (v11.355, main.js; the person, 19 Dec 2026: "you have trouble pivoting once at my tp position"): a place, the camera's angles and the clock
+      // from the readout's own order — the body held there, the camera looking along the heading at once, the report's pose the same, at() with nothing the pose back
+      const A=await page.evaluate(()=>{const x=Math.round(player.pos.x)+40,z=Math.round(player.pos.z)-30,g=groundAt(x,z),y=Math.round(g+60),h=+(clockH+3).toFixed(2);
+        const said=window.at(x,y,z,1.1,-0.35,h);const rf=window.renderFrame;window.renderFrame=function(){};for(let i=0;i<20;i++)__step(1);window.renderFrame=rf;__step(1);
+        const d=camera.getWorldDirection(new THREE.Vector3()),f=__rec.full();return {x,y,z,h,said,pos:[player.pos.x,player.pos.y,player.pos.z],yaw:Math.atan2(-d.x,-d.z),pitch:Math.asin(d.y),
+          dip:player.pitch-Math.asin(d.y),clock:clockH,pose:f.pose,again:window.at(),hold:TP_HOLD};});
+      ok(Math.abs(A.pos[0]-A.x)<0.01&&Math.abs(A.pos[1]-A.y)<0.01&&Math.abs(A.pos[2]-A.z)<0.01&&A.hold===A.y,'at() puts the body there and holds it ('+A.pos.map(v=>v.toFixed(1)).join(',')+' after 21 frames): '+A.said);
+      ok(Math.abs(A.yaw-1.1)<0.01&&A.dip>=0&&A.dip<0.3,'the camera looks along the yaw given ('+A.yaw.toFixed(3)+') and the pitch less the third person\'s dip ('+A.pitch.toFixed(3)+', dip '+A.dip.toFixed(3)+')');
+      ok(A.clock>=A.h&&A.clock<A.h+0.1,'the clock set: '+A.clock.toFixed(3)+' (asked '+A.h+')');
+      ok(A.pose[0]===A.x&&A.pose[1]===A.y&&A.pose[2]===A.z&&A.pose[3]===1.1&&A.pose[4]===-0.35&&A.again.indexOf('at('+A.x+','+A.y+','+A.z+',1.1,-0.35,')===0,'the report\'s pose and at() say it back: '+A.again);});
   }catch(e){ok(false,'threw: '+e.message);}finally{await browser.close();server.close();}
   console.log(failed?'boot: FAILED':'boot: all ok');process.exit(failed?1:0);})();

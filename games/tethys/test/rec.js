@@ -34,7 +34,7 @@ function page(opt){opt=opt||{};let now=1000,frame=0,disjoint=false;const handler
     renderer:{info:{render:{calls:0,triangles:0},programs:[]},getContext:()=>gl,getDrawingBufferSize:v=>{v.x=2400;v.y=1350;return v;},domElement:{addEventListener(){}}}};
   g.window=g;g.open=opt.open||(()=>({location:{href:''},opener:{}}));vm.createContext(g);vm.runInContext(SRC,g,{filename:'rec.js'});
   // one frame: the passes timed (ms each), then the loop's end (main.js recFrame)
-  function step(iv,o){o=o||{};const R=g.__rec;frame++;now+=iv;g.mode=o.mode||'play';if(o.pos){g.player.pos.x=o.pos[0];g.player.pos.y=o.pos[1];g.player.pos.z=o.pos[2];}
+  function step(iv,o){o=o||{};const R=g.__rec;frame++;now+=iv;g.mode=o.mode||'play';if(o.pos){g.player.pos.x=o.pos[0];g.player.pos.y=o.pos[1];g.player.pos.z=o.pos[2];}if(o.look){g.player.yaw=o.look[0];g.player.pitch=o.look[1];g.player.byaw=o.look[2];}
     g.renderer.info.render.calls=o.draws||100;g.renderer.info.render.triangles=o.tris||1e6;if(o.compile)for(let i=0;i<o.compile;i++)g.renderer.info.programs.push({});
     const ps=o.gpu||[3,0,0,0,0];for(let k=0;k<5;k++)if(ps[k]>0){gl.ns=ps[k]*1e6;g.recGpu(k);}g.recGpuEnd();
     const w=o.work||4;g.recFrame(iv,w,o.gen||0.2,0.1,1.5,0.3,0.4,0.1,0.8);return R;}
@@ -62,9 +62,9 @@ async function unpack(tok){const m=/tethys-rec:1:([zj])([A-Za-z0-9_-]+)/.exec(to
   for(let i=0;i<1800;i++){const iv=6.9;ivs.push(iv);P.step(iv,{pos:A,gpu:[3,0,0.5,0],draws:120,tris:2e6});} // the forest: 12.4 s at 145 fps, 3.5 ms on the GPU
   P.g.wasAbove=true;
   for(let i=0;i<1200;i++){const iv=i%10<8?16.7:33.3;ivs.push(iv);P.step(iv,{pos:B,gpu:[9,1.5,1,0,0.5],draws:300,tris:4.8e6,work:5});} // the shore: 30 s, every fifth frame dropped, 12 ms on the GPU
-  ivs.push(120);P.step(120,{pos:B,gpu:[9,1.5,1,0.5,0.5],work:60,gen:11,compile:2}); // a slow frame: two programs and a cell
+  P.g.clockH=123.456;ivs.push(120);P.step(120,{pos:B,gpu:[9,1.5,1,0.5,0.5],work:60,gen:11,compile:2,look:[7.0,-0.3,0.5]}); // a slow frame: two programs and a cell; the camera's yaw unwrapped (the mouse's), as the game has it
   P.g.document.hidden=true;P.step(5000,{pos:B,gpu:[9,1.5,1,0,0.5]});P.g.document.hidden=false;P.step(4000,{pos:B,gpu:[9,1.5,1,0,0.5]}); // a hidden tab and the gap after it
-  for(let i=0;i<4;i++)P.step(16.7,{pos:B,gpu:[9,1.5,1,0,0.5]});ivs.push(16.7,16.7,16.7,16.7);
+  for(let i=0;i<4;i++)P.step(16.7,{pos:B,gpu:[9,1.5,1,0,0.5],look:[1.2,-0.25,1.0]});ivs.push(16.7,16.7,16.7,16.7);
   {const R=P.R(),f=R.full(),a=f.all,pc=f.pc,c=k=>r=>r[pc.indexOf(k)];
     ok(a.frames===ivs.length,'play frames '+a.frames+' (fed '+ivs.length+'; the hidden tab and its gap not frames)');
     const s=ivs.slice().sort((x,y)=>x-y),pct=p=>s[Math.max(0,Math.ceil(p*s.length)-1)];
@@ -85,7 +85,15 @@ async function unpack(tok){const m=/tethys-rec:1:([zj])([A-Za-z0-9_-]+)/.exec(to
     ok(R.gpu.ema>3&&R.gpu.n<=10,'the readout\'s EMA '+R.gpu.ema.toFixed(2)+' ms; '+R.gpu.n+' queries in flight; '+P.gl.made+' made in all');
     ok(Math.abs(a.vsync-6.75)<0.01,'the interval most frames take: '+a.vsync+' ms');
     ok(f.tl.rows.length>=16&&f.tl.rows.length<=19&&f.tl.every===2,'the timeline: '+f.tl.rows.length+' rows of '+f.tl.every+' s');
-    const bad=nanFree(f,'session');ok(!bad.length,'no NaN or Infinity'+(bad.length?': '+bad.slice(0,5).join(' '):''));}
+    const bad=nanFree(f,'session');ok(!bad.length,'no NaN or Infinity'+(bad.length?': '+bad.slice(0,5).join(' '):''));
+    // v11.355 (the person, 19 Dec 2026: "angle you are facing and also angle of camera is really important"): the pose at the report, the worst frame's angles, the path
+    ok(JSON.stringify(f.pose)==='[110,0.6,-380,1.2,-0.25,123.46,1]'&&f.poseK.join()==='x,y,z,yaw,pitch,h,body','the pose at the report: '+f.pose.join(',')+' ('+f.poseK.join(',')+')');
+    ok(f.view&&f.view.tier==='high'&&f.view.fp===false&&f.view.above===true,'the view: '+JSON.stringify(f.view));
+    ok(c('wyaw')(pB)===0.72&&c('wpitch')(pB)===-0.3&&c('wh')(pB)===123.46,'the worst frame\'s angles (its yaw wrapped from 7.0) and clock: '+[c('wyaw')(pB),c('wpitch')(pB),c('wh')(pB)].join(','));
+    const PR=f.path.rows,pc2=k=>f.path.cols.indexOf(k),gaps=PR.slice(1,-1).map((r,i)=>r[0]-PR[i][0]),last=PR[PR.length-1];
+    ok(PR.length===R.K.path&&Math.min(...gaps)>=0.099&&Math.max(...gaps)<0.1+0.121&&Math.abs(last[0]-R.state.s)<0.006,'the path: the last '+PR.length+' points, a frame\'s sampling apart ('+Math.min(...gaps).toFixed(3)+'–'+Math.max(...gaps).toFixed(3)+' s, the slow frame 120 ms), the last the report\'s own moment, at '+last[0]+' s of '+R.state.s.toFixed(2));
+    ok(last[pc2('x')]===110&&last[pc2('yaw')]===1.2&&last[pc2('pitch')]===-0.25&&last[pc2('body')]===1,'its last point the pose: '+last.join(','));
+    const sh=R.shrink(f,3);ok(sh.path.rows.length===50&&sh.path.dt===0.2&&sh.path.rows[49]===last&&R.shrink(f,5).path.rows.length===25&&R.shrink(f,1).path.rows.length===50,'thinned for a long link from its end, the moment of the report kept: '+sh.path.rows.length+' and '+R.shrink(f,5).path.rows.length+' points');}
 
   console.log('a disjoint, the warnings, the errors');
   {const g=P.g,R=P.R(),n0=R.state.gN;for(let i=0;i<3;i++)P.step(16.7,{pos:B,gpu:[9,2,1,0]});P.setDisjoint();for(let i=0;i<10;i++)P.step(16.7,{pos:B,gpu:[9,2,1,0]});
@@ -106,8 +114,11 @@ async function unpack(tok){const m=/tethys-rec:1:([zj])([A-Za-z0-9_-]+)/.exec(to
     ok(JSON.stringify(await unpack(tok))===JSON.stringify(f),'back to the bit');
     const o=await R.body();ok(o.len<=R.K.url&&o.level===0&&/^https:\/\/github\.com\/william-are-buzbee\/Game-Template-and-Library\/issues\/new\?title=/.test(o.url),'a short session\'s link whole: '+o.len+' characters, level '+o.level);
     const body=decodeURIComponent(o.url.split('&body=')[1]),p=decode(body);ok(p&&p.play===f.play&&p.places.length===2,'test/report.js decodes the issue\'s body');
-    ok(/RTX 4060/.test(body)&&/preview #135/.test(body)&&/tp\(110,-380\)/.test(body),'the body says the card, the preview and the worst place for a person');
-    const txt=show(p,'test');ok(/AT=110,0.6,-380/.test(txt)&&/RTX 4060/.test(txt),'report.js prints it, with the bench line');}
+    ok(/RTX 4060/.test(body)&&/preview #135/.test(body)&&/`at\(110,0\.6,-380,0\.72,-0\.3,123\.46\)`/.test(body),'the body says the card, the preview and the worst place for a person, as at() with its angles and clock');
+    ok(/\*\*at the report\*\* `at\(110,0\.6,-380,1\.2,-0\.25,123\.46,1\)` · camera yaw 69° pitch -14° · body faces 57° · third person · high tier/.test(body),'and the pose at the report: '+(/\*\*at the report\*\*[^\n]*/.exec(body)||['none'])[0]);
+    const txt=show(p,'test');ok(/AT=110,0.6,-380/.test(txt)&&/RTX 4060/.test(txt),'report.js prints it, with the bench line');
+    ok(/pose     at\(110,0\.6,-380,1\.2,-0\.25,123\.46,1\)/.test(txt)&&/AT=110,0\.6,-380,1\.2,-0\.25,123\.46 /.test(txt)&&/AT=110,0\.6,-380,0\.72,-0\.3,123\.46 /.test(txt)&&/the path: 100 points/.test(txt),'and the pose, its bench line and the path: '+txt.split('\n').filter(l=>/^pose|the path:/.test(l.trim())).join(' / '));
+    const pj=JSON.parse(require('./report.js').pathOf(p));ok(pj.rows.length===100&&pj.cols[0]==='t'&&pj.h===123.46,'--path gives the path back: '+pj.rows.length+' points');}
 
   console.log('two hours over 900 places');
   {const Q=page();Q.g.BOOT.done=true;Q.R().K.tlMax=400;let x=0,z=0,k=0;

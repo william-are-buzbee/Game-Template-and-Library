@@ -7,7 +7,7 @@
 // submits it. The repository is public, so the issue is (their answer, 20 Nov 2026: "the public issue works well too"). test/report.js reads one back.
 // Nothing here changes the game: it reads what the frame already measured. It loads first (src/order.txt) so the warnings and errors of every file's
 // load are caught; everything else it reads (renderer, player, BOOT, mode) is read at a frame, never at load.
-const REC_K={repo:'william-are-buzbee/Game-Template-and-Library',url:7400,spike:50,work:33,places:600,spikes:40,errs:40,tl:2,tlMax:1800,save:60,minPlay:60,key:'tethys.rec'};
+const REC_K={repo:'william-are-buzbee/Game-Template-and-Library',url:7400,spike:50,work:33,places:600,spikes:40,errs:40,tl:2,tlMax:1800,path:100,pathDt:0.1,save:60,minPlay:60,key:'tethys.rec'};
 // url: the longest link sent (GitHub refuses a new-issue address past about 8 KB); spike, work: a frame this long (its interval, or the CPU's work) is kept
 // with what it was doing; places: the cells kept apart (the rest pool as one); tl: the timeline's row every this many seconds of play, tlMax rows before
 // they are merged in pairs; save: seconds between writes to localStorage; minPlay: a session shorter than this is not stored over the last, and F9 sends the last instead
@@ -22,10 +22,10 @@ const REC={v:(window.TETHYS_BUILD&&window.TETHYS_BUILD.v)||'dev',at:new Date().t
   gN:0,gSum:0,gMax:0,gPass:new Float64Array(5),places:new Map(),cur:null,other:null,progs:0,heap:0,
   sec:{s:0,n:0,ivMax:0,gN:0,g:0,sum:new Float64Array(REC_NM)},tl:[],tlEvery:2,sp:[],spN:0,errs:new Map(),errN:0,
   menu:{n:0,iv:0,work:0,max:0},boot:{scripts:0,first:-1,store:-1,load:-1,done:-1,progs:0,seen:false,wc:'',wcMs:-1},loaf:{n:0,ms:0,block:0,by:new Map()},
-  prev:null,saveT:0,sent:0,skip:true,mid:'',probe:[]}; // probe (v11.208, probe.js): the last PROBE_K.keep probes' results // skip: the next frame is not one (the first, and the one after the tab was hidden)
+  prev:null,saveT:0,sent:0,skip:true,mid:'',probe:[],path:[],pathT:-1}; // probe (v11.208, probe.js): the last PROBE_K.keep probes' results // skip: the next frame is not one (the first, and the one after the tab was hidden)
 REC.boot.scripts=+(REC.t0/1000).toFixed(2); // the page's own clock: seconds from the navigation to this file's first line (the scripts fetched and parsed)
 function recPlace(key,i,j){return {key:key,i:i,j:j,n:0,s:0,x:0,y:0,z:0,H:new Uint32Array(REC_NB),sum:new Float64Array(REC_NM),dMax:0,tMax:0,
-  gN:0,g:0,gp:new Float64Array(5),wIv:0,w:new Float64Array(6)};} // one shape (CLAUDE.md "the shape rule"); w: the worst frame there — x, y, z, the body's yaw, its interval, its work
+  gN:0,g:0,gp:new Float64Array(5),wIv:0,w:new Float64Array(8)};} // one shape (CLAUDE.md "the shape rule"); w: the worst frame there — x, y, z, the camera's yaw, its interval, its work, the camera's pitch, the clock (v11.355)
 REC.other=recPlace(-1,0,0);
 
 // ---------- the GPU's own time (EXT_disjoint_timer_query_webgl2) ----------
@@ -92,12 +92,13 @@ function recFrame(iv,work,gen,pl,sim,fx,sc,hud,rd){
   const ci=Math.floor(P.x/CELL),cj=Math.floor(P.z/CELL),key=(ci+32768)*65536+(cj+32768);let c=REC.cur;
   if(!c||c.key!==key){c=REC.places.get(key)||null;if(!c){if(REC.places.size<REC_K.places){c=recPlace(key,ci,cj);REC.places.set(key,c);}else c=REC.other;}REC.cur=c;}
   c.n++;c.s+=iv/1000;c.x+=P.x;c.y+=P.y;c.z+=P.z;c.H[b]++;const cs=c.sum;for(let m=0;m<REC_NM;m++)cs[m]+=F[m];if(F[9]>c.dMax)c.dMax=F[9];if(F[10]>c.tMax)c.tMax=F[10];
-  if(iv>c.wIv){c.wIv=iv;const w=c.w;w[0]=P.x;w[1]=P.y;w[2]=P.z;w[3]=player.yaw;w[4]=iv;w[5]=work;}
+  if(iv>c.wIv){c.wIv=iv;const w=c.w;w[0]=P.x;w[1]=P.y;w[2]=P.z;w[3]=recWrap(player.yaw);w[4]=iv;w[5]=work;w[6]=player.pitch||0;w[7]=recClock();}
+  if(REC.s-REC.pathT>=REC_K.pathDt){REC.pathT=REC.s;const L=REC.path;L.push(recPathRow());if(L.length>REC_K.path)L.shift();} // the last ten seconds' path (v11.355), ten points a second
   const T=REC.sec;T.n++;T.s+=iv/1000;if(iv>T.ivMax)T.ivMax=iv;for(let m=0;m<REC_NM;m++)T.sum[m]+=F[m];if(T.s>=REC.tlEvery)recRow();
   if(iv>=REC_K.spike||work>=REC_K.work){REC.spN++;let what='';
     if(gen>4)what+=' gen';if(comp>0)what+=' compile×'+comp;if(did&8)what+=' world-shadows';if(iv-work>33&&work<iv/2)what+=' outside';if(!BOOT.done)what+=' boot';
     const hp=performance.memory?performance.memory.usedJSHeapSize/1048576:0;if(hp&&REC.heap-hp>4)what+=' gc';
-    const row=[fr,+(REC.s).toFixed(1),Math.round(P.x),+P.y.toFixed(1),Math.round(P.z),+player.yaw.toFixed(2),+iv.toFixed(1),+work.toFixed(1),+gen.toFixed(1),+pl.toFixed(1),+sim.toFixed(1),+fx.toFixed(1),+sc.toFixed(1),+hud.toFixed(1),+rd.toFixed(1),-1,r.calls,Math.round(r.triangles/1000),what.trim()];
+    const row=[fr,+(REC.s).toFixed(1),Math.round(P.x),+P.y.toFixed(1),Math.round(P.z),+recWrap(player.yaw).toFixed(2),+iv.toFixed(1),+work.toFixed(1),+gen.toFixed(1),+pl.toFixed(1),+sim.toFixed(1),+fx.toFixed(1),+sc.toFixed(1),+hud.toFixed(1),+rd.toFixed(1),-1,r.calls,Math.round(r.triangles/1000),what.trim(),+(player.pitch||0).toFixed(2),+recClock().toFixed(2)];
     const L=REC.sp;if(L.length<REC_K.spikes)L.push(row);else{let k=0;for(let i=1;i<L.length;i++)if(L[i][6]<L[k][6])k=i;if(iv>L[k][6])L[k]=row;}}}
 function recRow(){const T=REC.sec,n=T.n||1,S=T.sum,P=player.pos,hp=performance.memory?performance.memory.usedJSHeapSize/1048576:0;REC.heap=hp;
   REC.tl.push([+REC.s.toFixed(1),Math.round(P.x),+P.y.toFixed(1),Math.round(P.z),+player.yaw.toFixed(2),T.n,+(S[0]/n).toFixed(2),+T.ivMax.toFixed(1),+(S[1]/n).toFixed(2),+(S[2]/n).toFixed(2),+(S[4]/n).toFixed(2),
@@ -134,13 +135,29 @@ function recLoaf(e){const L=REC.loaf;L.n++;L.ms+=e.duration;L.block+=e.blockingD
 function recStore(){if(REC.s<REC_K.minPlay)return;try{const p=recShrink(recFull(),1);window.localStorage.setItem(REC_K.key,JSON.stringify({v:REC.v,at:REC.at,p:p}));}catch(e){}}
 
 // ---------- the session as data ----------
-const REC_PC=['x','z','y','s','frames','p50','p95','p99','max','work','gen','sim','render','gpu','gMain','gHorizon','gClouds','gShadows','draws','drawsMax','tris','trisMax','creatures','above','wx','wy','wz','wyaw','wiv','wwork','gSky'];
-const REC_SC=['frame','t','x','y','z','yaw','iv','work','gen','play','sim','fx','scene','hud','render','gpu','draws','tris','what'];
+const REC_PC=['x','z','y','s','frames','p50','p95','p99','max','work','gen','sim','render','gpu','gMain','gHorizon','gClouds','gShadows','draws','drawsMax','tris','trisMax','creatures','above','wx','wy','wz','wyaw','wiv','wwork','gSky','wpitch','wh'];
+const REC_SC=['frame','t','x','y','z','yaw','iv','work','gen','play','sim','fx','scene','hud','render','gpu','draws','tris','what','pitch','h'];
 function recPlaceRow(c){const n=c.n||1,S=c.sum,g=c.gN||0,f=v=>+v.toFixed(2);
   return [Math.round(c.x/n),Math.round(c.z/n),+(c.y/n).toFixed(1),+c.s.toFixed(1),c.n,recPct(c.H,c.n,0.5),recPct(c.H,c.n,0.95),recPct(c.H,c.n,0.99),+c.wIv.toFixed(1),f(S[1]/n),f(S[2]/n),f(S[4]/n),f(S[8]/n),
     g?f(c.g/g):-1,g?f(c.gp[0]/g):-1,g?f(c.gp[1]/g):-1,g?f(c.gp[2]/g):-1,g?f(c.gp[3]/g):-1,Math.round(S[9]/n),c.dMax,Math.round(S[10]/n),Math.round(c.tMax),Math.round(S[11]/n),f(S[14]/n),
-    Math.round(c.w[0]),+c.w[1].toFixed(1),Math.round(c.w[2]),+c.w[3].toFixed(2),+c.w[4].toFixed(1),+c.w[5].toFixed(1),g?f(c.gp[4]/g):-1];}
+    Math.round(c.w[0]),+c.w[1].toFixed(1),Math.round(c.w[2]),+c.w[3].toFixed(2),+c.w[4].toFixed(1),+c.w[5].toFixed(1),g?f(c.gp[4]/g):-1,f(c.w[6]),f(c.w[7])];}
 function recNav(){const f=v=>+v.toFixed(2);try{const e=performance.getEntriesByType('navigation')[0],fcp=performance.getEntriesByType('paint').find(p=>p.name==='first-contentful-paint');return {loaded:e?f(e.loadEventEnd/1000):-1,fcp:fcp?f(fcp.startTime/1000):-1,bytes:e?e.transferSize|0:0};}catch(e){return null;}}
+// the pose (v11.355; the person, 19 Dec 2026: "angle you are facing and also angle of camera is really important"): where the player is and where the
+// camera looks, in the order the console's at() takes it (main.js) — x, y (absolute: under 0 under the water), z, the camera's yaw (0 faces north, −z; π/2
+// west) and pitch (radians, up +), the clock (clockH: game hours since the start, which the sun, the weather and the clouds are of), and the body's facing.
+// The readout shows it, F9 and F8 carry it, so a photo or a report can be stood in again at the angle it was seen from. Guarded: rec.js is the error
+// catcher, and test/rec.js runs it alone
+function recWrap(a){a=+a||0;const T=2*Math.PI;return ((a+Math.PI)%T+T)%T-Math.PI;}
+function recClock(){return typeof clockH==='number'?clockH:0;}
+const REC_POSE=['x','y','z','yaw','pitch','h','body'],REC_PATH=['t','x','y','z','yaw','pitch','body'];
+function recPose(){const P=player,p=P.pos,f2=v=>+(+v||0).toFixed(2);return [Math.round(p.x),+p.y.toFixed(1),Math.round(p.z),f2(recWrap(P.yaw)),f2(P.pitch),f2(recClock()),f2(recWrap(P.byaw))];}
+function recPathRow(){const P=player,p=P.pos,f3=v=>+(+v||0).toFixed(3);return [+REC.s.toFixed(2),+p.x.toFixed(1),+p.y.toFixed(1),+p.z.toFixed(1),f3(recWrap(P.yaw)),f3(P.pitch),f3(recWrap(P.byaw))];}
+// at(...) as the console takes it: x, y, z, then yaw, pitch and the clock where known, and the body's facing only where it is not the camera's (by over 0.05 rad)
+function recAt(a){const n=a.length,v=a.slice(0,3);if(n>3&&a[3]!==undefined&&a[3]!==null){v.push(a[3]);if(n>4&&a[4]!==undefined&&a[4]!==null){v.push(a[4]);if(n>5&&a[5]!==undefined&&a[5]!==null){v.push(a[5]);
+  if(n>6&&a[6]!==undefined&&a[6]!==null&&Math.abs(recWrap(a[6]-a[3]))>0.05)v.push(a[6]);}}}return 'at('+v.join(',')+')';}
+function recPathNow(){const L=REC.path.slice(),l=L[L.length-1];if(REC.n&&(!l||REC.s-l[0]>0.005)){L.push(recPathRow());if(L.length>REC_K.path)L.shift();}return L;} // ending at the report's own moment
+function recView(){const P=player,o={fp:!!P.fp,tier:typeof Q==='object'&&Q?Q.tier:'',hold:typeof TP_HOLD==='number'&&TP_HOLD===TP_HOLD,sub:+(+P.sub||0).toFixed(2),grounded:!!P.grounded,above:wasAbove===true,cam:null,fov:0,arm:0,wind:null};
+  try{o.cam=[Math.round(camera.position.x),+camera.position.y.toFixed(1),Math.round(camera.position.z)];o.fov=camera.fov;o.arm=CAM_K.arm;o.wind=[Math.round(SKY.windOff[0]),Math.round(SKY.windOff[1])];}catch(e){}return o;} // wind: the clouds' drift so far (atmosphere.js SKY.windOff), which the clock alone does not give back
 function recFull(){const n=REC.n||1,S=REC.sum,X=REC.mx,f=v=>+v.toFixed(2),g=REC.gN,d=REC.dev||{};
   try{const v=renderer.getDrawingBufferSize(new THREE.Vector2());d.buf=[v.x|0,v.y|0];d.winNow=[innerWidth,innerHeight];d.dprNow=window.devicePixelRatio||1;d.fx=Object.assign({},FX);}catch(e){}
   let vs=0,vb=0;for(let b=4;b<70;b++)if(REC.H[b]>REC.H[vb]){vb=b;}if(REC.H[vb]>0)vs=recBinMs(vb); // the interval most frames take: the display's refresh when the frame has room
@@ -156,13 +173,15 @@ function recFull(){const n=REC.n||1,S=REC.sum,X=REC.mx,f=v=>+v.toFixed(2),g=REC.
       draws:[Math.round(S[9]/n),X[9]],tris:[Math.round(S[10]/n),Math.round(X[10])],creatures:Math.round(S[11]/n),cells:Math.round(S[12]/n),res:f(S[13]/n),above:f(S[14]/n),vsync:vs,over:[over(16.7),over(33.3),over(50)]},
     menu:{frames:REC.menu.n,iv:REC.menu.n?f(REC.menu.iv/REC.menu.n):0,max:f(REC.menu.max),work:REC.menu.n?f(REC.menu.work/REC.menu.n):0},
     pc:REC_PC,places:places.map(recPlaceRow),tl:{every:REC.tlEvery,cols:REC_TL,rows:REC.tl.slice()},
-    sc:REC_SC,spikes:REC.sp.slice().sort((a,b)=>b[6]-a[6]),spN:REC.spN,errs:errs,errN:REC.errN,loaf:{n:REC.loaf.n,ms:Math.round(REC.loaf.ms),block:Math.round(REC.loaf.block),by:loaf.slice(0,10)},probe:REC.probe.slice()};}
+    sc:REC_SC,spikes:REC.sp.slice().sort((a,b)=>b[6]-a[6]),spN:REC.spN,errs:errs,errN:REC.errN,loaf:{n:REC.loaf.n,ms:Math.round(REC.loaf.ms),block:Math.round(REC.loaf.block),by:loaf.slice(0,10)},probe:REC.probe.slice(),
+    poseK:REC_POSE,pose:recPose(),view:recView(),path:{dt:REC_K.pathDt,cols:REC_PATH,rows:recPathNow()}};}
 // a level of detail: 0 everything, each step fewer places, frames and errors, and a coarser timeline — for the link's length (recBody)
 function recShrink(p,L){if(!L)return p;const o=Object.assign({},p),K=[0,60,40,25,15,10][Math.min(L,5)],pc=p.pc,iS=pc.indexOf('s'),i95=pc.indexOf('p95');
   const byS=p.places.slice().sort((a,b)=>b[iS]-a[iS]),byP=p.places.filter(r=>r[iS]>=5).sort((a,b)=>b[i95]-a[i95]),keep=new Set();
   for(let i=0;keep.size<Math.min(K,p.places.length)&&i<p.places.length;i++){if(byP[i])keep.add(byP[i]);if(keep.size<K&&byS[i])keep.add(byS[i]);}
   o.places=byS.filter(r=>keep.has(r));o.spikes=p.spikes.slice(0,[0,40,25,15,10,6][Math.min(L,5)]);o.errs=p.errs.slice(0,[0,40,20,12,8,5][Math.min(L,5)]);
   let rows=p.tl.rows,every=p.tl.every;const cap=[0,600,300,150,80,40][Math.min(L,5)];while(rows.length>cap){rows=recHalve(rows);every*=2;}o.tl={every:every,cols:p.tl.cols,rows:rows};
+  if(p.path&&L>=1){const k=L>=4?4:2;o.path={dt:p.path.dt*k,cols:p.path.cols,rows:p.path.rows.filter((r,i,a)=>(a.length-1-i)%k===0)};} // the path thinned from its end, the moment of the report kept: ten points a second are ~2.1 kB of a 7.4 kB link
   if(L>=4){o.loaf=Object.assign({},p.loaf,{by:p.loaf.by.slice(0,4)});o.dev=Object.assign({},p.dev,{ua:p.dev.ua?p.dev.ua.slice(0,160):''});}return o;}
 
 // ---------- sending it (F9, report()) ----------
@@ -174,20 +193,28 @@ function recMs(v){return v<0?'–':v>=100?v.toFixed(0):v.toFixed(1);}
 function recWcMd(b){return b.wc?' · world cache '+b.wc+(b.wcMs>=0?' (read '+b.wcMs+' s)':''):'';}
 function recWhere(p){const m=/\/preview\/(\d+)\//.exec(p.url||'');return m?'preview #'+m[1]:/github\.io/.test(p.url||'')||/Game-Template-and-Library\/games/.test(p.url||'')?'live':'local';}
 function recTp(x,z,y){return 'tp('+x+','+z+(y<0?','+Math.round(y):'')+')';}
+// a place row's spot: its worst frame's, with the angle it looked along and the clock, as at() (v11.355); a session before v11.355 has no pitch there: tp() at the place's mean
+function recPlaceAt(r,I){return I('wpitch')>=0&&r[I('wpitch')]!==undefined?recAt([r[I('wx')],r[I('wy')],r[I('wz')],r[I('wyaw')],r[I('wpitch')],r[I('wh')]]):recTp(r[I('x')],r[I('z')],r[I('y')]);}
+const REC_DEG=v=>Math.round(v*180/Math.PI)+'°';
+function recPoseMd(p){const a=p.pose,v=p.view||{},K=p.poseK||REC_POSE,J=k=>a[K.indexOf(k)],path=p.path&&p.path.rows||[];if(!a)return null;
+  const lh=typeof SOLAR_H0==='number'&&typeof DAY_H==='number'?' ('+((J('h')+SOLAR_H0)%DAY_H).toFixed(1)+' h local)':'';
+  return '**at the report** `'+recAt(a)+'` · camera yaw '+REC_DEG(J('yaw'))+' pitch '+REC_DEG(J('pitch'))+' · body faces '+REC_DEG(J('body'))+' · '+(v.fp?'first':'third')+' person · '+(v.tier||'?')+' tier · clock '+J('h')+lh+
+    (v.hold?' · held (hover)':'')+(v.above?' · above the water':' · under the water')+(v.cam?' · camera at '+v.cam.join(','):'')+(path.length>1?' · the last '+Math.round(path[path.length-1][0]-path[0][0])+' s of the path in the data (test/report.js --path)':'');}
 function recPlayed(s){return s<60?Math.round(s)+' s':(s/60).toFixed(1)+' min';} // a visit's play: seconds under a minute (v11.220)
 function recMd(p,tok,cut){const a=p.all,d=p.dev||{},b=p.boot||{},pc=p.pc,I=k=>pc.indexOf(k),L=[];
   L.push('**tethys '+p.v+'** · '+recPlayed(p.play)+' played · '+recWhere(p)+(p.before?' · this visit (under a minute: the session before is below it)':'')+' · '+p.at.slice(0,16).replace('T',' ')+' UTC');
   L.push('**machine** '+(d.mid?'`'+d.mid+'` ':'')+recGpuName(d.gpu)+' · WebGL'+d.gl+' · '+d.cores+' threads'+(d.mem?' · '+d.mem+' GB':'')+(d.plat?' · '+d.plat.trim():'')+(d.flags?' · '+d.flags:'')+(d.lod?' · lod '+d.lod:'')+' · screen '+(d.screen||[]).join('×')+' ×'+d.dpr+(d.dprNow&&d.dprNow!==d.dpr?' (×'+(+d.dprNow).toFixed(2)+' at the report: a browser zoom)':'')+' · drawn '+(d.buf||[]).join('×')+' · '+d.tier+(a.vsync?' · vsync '+a.vsync.toFixed(1)+' ms':''));
   L.push('**frames** p50 '+recMs(a.iv[0])+' · p95 '+recMs(a.iv[2])+' · p99 '+recMs(a.iv[3])+' · max '+recMs(a.iv[4])+' ms · '+(100*a.over[1]).toFixed(1)+'% over 33 ms · CPU '+recMs(a.work[0])+' ms (sim '+recMs(a.ph.sim)+' · gen '+recMs(a.ph.gen)+' · render '+recMs(a.ph.render)+')');
+  const pm=recPoseMd(p);if(pm)L.push(pm);
   L.push(a.gpu?'**gpu** p50 '+recMs(a.gpu.p50)+' · p95 '+recMs(a.gpu.p95)+' ms (main '+recMs(a.gpu.pass.main)+' · horizon '+recMs(a.gpu.pass.horizon)+' · clouds '+recMs(a.gpu.pass.clouds)+' · shadows '+recMs(a.gpu.pass.shadows)+' · sky '+recMs(a.gpu.pass.sky)+')':'**gpu** no timer in this browser');
-  if(p.probe&&p.probe.length)for(const q of p.probe)L.push('**probe** at `'+recTp(q.at[0],q.at[2],q.at[1])+'` ('+q.buf.join('×')+', '+q.tier+'): the GPU '+recMs(q.gpu)+' ms'+(q.noise!==undefined?' (noise ±'+recMs(q.noise)+')':'')+' — '+q.parts.concat(q.fx).filter(x=>x[1]!==null).sort((x,y)=>y[1]-x[1]).slice(0,8).map(x=>x[0]+' '+recMs(x[1])).join(' · ')+(q.exit!==undefined&&q.exit!==null?' · the off-screen exit saved '+q.exit.toFixed(2):'')); // v11.208 (probe.js): what each part cost the GPU there
+  if(p.probe&&p.probe.length)for(const q of p.probe)L.push('**probe** at `'+(q.pose?recAt(q.pose):recTp(q.at[0],q.at[2],q.at[1]))+'` ('+q.buf.join('×')+', '+q.tier+'): the GPU '+recMs(q.gpu)+' ms'+(q.noise!==undefined?' (noise ±'+recMs(q.noise)+')':'')+' — '+q.parts.concat(q.fx).filter(x=>x[1]!==null).sort((x,y)=>y[1]-x[1]).slice(0,8).map(x=>x[0]+' '+recMs(x[1])).join(' · ')+(q.exit!==undefined&&q.exit!==null?' · the off-screen exit saved '+q.exit.toFixed(2):'')); // v11.208 (probe.js): what each part cost the GPU there
   L.push('**boot** scripts '+b.scripts+' s · first frame '+b.first+' s · world in '+b.done+' s · '+b.progs+' programs'+(b.seen?' (seen this version before)':' (first visit of this version)')+recWcMd(b));
   const w=p.places.filter(r=>r[I('s')]>=5).sort((x,y)=>y[I('p95')]-x[I('p95')]).slice(0,5);
-  if(w.length){L.push('**worst places** (p95 · gpu · time there)');for(const r of w)L.push('- `'+recTp(r[I('x')],r[I('z')],r[I('y')])+'` '+recMs(r[I('p95')])+' · '+recMs(r[I('gpu')])+' ms · '+(r[I('s')]/60).toFixed(1)+' min');}
+  if(w.length){L.push('**worst places** (p95 · gpu · time there)');for(const r of w)L.push('- `'+recPlaceAt(r,I)+'` '+recMs(r[I('p95')])+' · '+recMs(r[I('gpu')])+' ms · '+(r[I('s')]/60).toFixed(1)+' min');}
   if(p.errs.length)L.push('**errors** '+p.errs.length+(p.errN?'+':'')+' kinds: '+p.errs.slice(0,2).map(e=>e[0]+' ×'+e[1]+' "'+String(e[5]).slice(0,70)+'"').join(' · '));
   if(p.before){const q=p.before,qa=q.all,qb=q.boot||{},J=k=>q.pc.indexOf(k); // v11.220: the session before, briefly (recBrief)
     L.push('**the session before** '+q.v+' · '+recPlayed(q.play)+' played · '+q.at.slice(0,16).replace('T',' ')+' UTC · frames p50 '+recMs(qa.iv[0])+' · p95 '+recMs(qa.iv[2])+' · p99 '+recMs(qa.iv[3])+' ms · CPU '+recMs(qa.work[0])+' ms'+(qa.gpu?' · gpu p50 '+recMs(qa.gpu.p50)+' · p95 '+recMs(qa.gpu.p95)+' ms':'')+' · its boot: first frame '+qb.first+' s, world in '+qb.done+' s'+recWcMd(qb));
-    for(const r of q.places)L.push('- `'+recTp(r[J('x')],r[J('z')],r[J('y')])+'` '+recMs(r[J('p95')])+' · '+recMs(r[J('gpu')])+' ms · '+(r[J('s')]/60).toFixed(1)+' min');}
+    for(const r of q.places)L.push('- `'+recPlaceAt(r,J)+'` '+recMs(r[J('p95')])+' · '+recMs(r[J('gpu')])+' ms · '+(r[J('s')]/60).toFixed(1)+' min');}
   if(cut)L.push('_detail was cut to fit the link; the whole log is on the clipboard: paste it below this line to add it._');
   return L.join('\n')+'\n\n<details><summary>data (test/report.js)</summary>\n\n```\n'+tok+'\n```\n</details>\n';}
 // F9 (v11.220; the person, 23 Nov 2026, of a visit under a minute: "This visit first"): the report is always this visit's — its title, its time played,

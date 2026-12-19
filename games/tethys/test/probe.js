@@ -43,6 +43,7 @@ ok(crMesh&&P.probeCat(crMesh,crMesh.material)==='creatures','a creature\'s mesh 
 const R=P.REC.probe[0];
 ok(R&&R.noise===0,'its noise: '+(R&&R.noise)+' ms (the frame as it is never moved here)');
 ok(P.REC.probe.length===1&&R&&Math.abs(R.gpu-full)<1e-6,'kept for the report: the frame as it is '+(R&&R.gpu)+' ms (made up: '+full+')');
+ok(R&&Array.isArray(R.pose)&&R.pose.length===7&&R.pose.every(v=>typeof v==='number'&&isFinite(v)),'with the pose it was taken from, as at() takes it (v11.355): '+(R&&R.pose));
 {const bad=R.parts.filter(x=>Math.abs(x[1]-COST[x[0]])>0.011);ok(R.parts.length===P.PROBE_PARTS.length&&!bad.length,'every part\'s cost given back: '+R.parts.map(x=>x[0]+' '+x[1]).join(', ')+(bad.length?' — wrong: '+bad.map(x=>x[0]).join(' '):''));}
 {const bad=R.fx.filter(x=>Math.abs(x[1]-FXC[x[0]])>0.011);ok(R.fx.length===fxOn.length&&!bad.length,'every effect that was on: '+R.fx.map(x=>x[0]+' '+x[1]).join(', '));}
 ok(R&&Math.abs(R.exit-EXIT_SAVE)<0.011&&P.VIEW_EXIT===false,'the off-screen exit (v11.211): '+(R&&R.exit)+' ms saved (made up: '+EXIT_SAVE+'), and off again after');

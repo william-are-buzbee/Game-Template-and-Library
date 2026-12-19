@@ -4,6 +4,13 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.355 (19 Dec 2026): reports and photos you can stand in again** (main.js `at`; rec.js `recPose`, `recAt`, the path; test/report.js
+`--path`). The person: the same bugs keep coming back, and a report should carry *"angle you are facing and also angle of camera"*. The
+readout's position is now `at(x,y,z,yaw,pitch,clock[,body])`, and the console's `at()` takes exactly that — the place, the camera's angles, the
+clock — holding the body there. F9 says the pose at the report, the worst places as `at()` with their angles, and keeps the last 10 s of the path
+(10 points a second); F8 the pose it was taken at. Benches take `AT=x,y,z,yaw,pitch,h`. One of four the person said yes to on 19 Dec 2026: a
+register of the bugs that come back, motion tests on both tiers, this, and exact fog inside the cloud deck. Ask: a photo with the readout, or an F9.
+
 **v11.354 (18 Dec 2026): each far crown its own tree** (horizon.js `fieldPick`, `hzLat`'s F; LAND.md "The field"). The person: the most
 distant trees should read as the same plants as the near. Each field crown is now picked by the regions' own rule (chunks.js `woodPick`) from
 what its lattice point keeps: its form, its species' tint, its jitter, its form's shade — the regions' mosaic, the mean within 1% of theirs.
@@ -27,12 +34,6 @@ mid-jump and dashed line across the far clouds, at night in the deck. The histor
 printed the dither (×4.25 → ×1.17 mid-jump); and the far sea against the sky beside it was matched by depth as a leaf against the sky (now past
 30 km all depths are the sky's there). Stacked on #355. Ask: the same two places — jump, turn, and fly through a cloud: dots, dashes, blur. Next:
 the clouds' cost.
-
-**v11.350 (18 Dec 2026): the hand-overs by distance** (scene.js `HZ_FADE`, `crownMaterial`; horizon.js `HZ_CROWN_MAT`; far.js `crownPack`;
-LAND.md decided 23). The person's video from the m168 headwall: a line across the far trees that moved as they turned. The ground's fade and the
-crowns' hand-over to the horizon pass were by view depth and swept across the land with the camera; now by distance, a ring fixed on the land.
-The line the person meant turned out to be the swap to the crowns (by its colour), next after the clouds. Ask: the headwall, turning — does
-anything still slide across the land.
 
 ## Open
 

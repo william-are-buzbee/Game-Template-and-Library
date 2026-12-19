@@ -39,7 +39,7 @@ function probe(){ // start one; what it says is for the console
   for(const k of PROBE_FX)if(FX[k]===true){st.push(probeState('fx',k));st.push(probeState('base',''));}
   if(!VIEW_EXIT){st.push(probeState('exit','off-screen exit'));st.push(probeState('base',''));} // v11.211 (scene.js viewExit): the plants off screen leaving their vertex shader at its top, switched ON for one state — what it saves, on this GPU
   const v=renderer.getDrawingBufferSize(new THREE.Vector2());
-  PROBE={st:st,i:-1,skip:null,roots:null,end:-1,at:[Math.round(camera.position.x),+camera.position.y.toFixed(1),Math.round(camera.position.z),+(player.yaw||0).toFixed(2)],buf:[v.x|0,v.y|0],tier:Q.tier,above:wasAbove===true?1:0};
+  PROBE={st:st,i:-1,skip:null,roots:null,end:-1,at:[Math.round(camera.position.x),+camera.position.y.toFixed(1),Math.round(camera.position.z),+(player.yaw||0).toFixed(2)],buf:[v.x|0,v.y|0],tier:Q.tier,above:wasAbove===true?1:0,pose:recPose()}; // pose (v11.355, rec.js): the player's place and the camera's angles, as at() takes them (at is the camera's own)
   probeNext();const s0=Math.round(st.length*(PROBE_K.settleMs/1000+PROBE_K.frames/120)),s1=Math.round(st.length*(PROBE_K.settleMs/1000+PROBE_K.frames/30));
   probeSay('measuring what each part costs the GPU here: hold still, and leave the window as it is (about '+s0+'–'+s1+' s)');return 'started: '+st.length+' states';}
 function probeNext(){const P=PROBE,o=P.i>=0?P.st[P.i]:null; // the current state undone, the next one set
@@ -69,7 +69,7 @@ function probeEnd(cut,why){const P=PROBE;if(P===null)return;
   const dif=[];for(let j=1;j<bases.length;j++)dif.push(Math.abs(bases[j]-bases[j-1]));dif.sort((x,y)=>x-y);const noise=dif.length?f(dif[dif.length>>1]):-1; // v11.212: how far the frame as it is moved between neighbouring measurements (the median) — a cost under it is not measured
   bases.sort((x,y)=>x-y);const base=bases.length?f(bases[bases.length>>1]):-1;
   const by=(x,y)=>(y[1]===null?-1e9:y[1])-(x[1]===null?-1e9:x[1]);parts.sort(by);fx.sort(by);
-  const r={at:P.at,buf:P.buf,tier:P.tier,above:P.above,gpu:base,noise:noise,parts:parts,fx:fx,exit:exitS};REC.probe.push(r);if(REC.probe.length>PROBE_K.keep)REC.probe.shift();
+  const r={at:P.at,pose:P.pose,buf:P.buf,tier:P.tier,above:P.above,gpu:base,noise:noise,parts:parts,fx:fx,exit:exitS};REC.probe.push(r);if(REC.probe.length>PROBE_K.keep)REC.probe.shift();
   const top=parts.concat(fx).filter(x=>x[1]!==null).sort(by).slice(0,5);
   probeSay('the GPU here '+base+' ms a frame (noise ±'+noise+') — '+top.map(x=>x[0]+' '+x[1]).join(' · ')+' (kept for the next report, F9)');
   console.log('probe at tp('+P.at[0]+','+P.at[2]+'), '+P.buf.join('×')+', '+P.tier+': the GPU '+base+' ms a frame, noise ±'+noise+'\n'+parts.map(x=>'  '+x[0].padEnd(11)+String(x[1]).padStart(7)+' ms  '+x[2]+' draws').join('\n')+'\n'+fx.map(x=>'  '+x[0].padEnd(11)+String(x[1]).padStart(7)+' ms  (effect)').join('\n'));}
