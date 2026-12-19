@@ -17284,3 +17284,42 @@ the clouds 6.9 and ~6.5 ms of a 15–17 ms frame on the 4060 at 3600×2025. CLOU
 over the deck and in its base. `npm run check`, `npm run build`.
 
 **Unseen.** The person's GPU: what 0.45M and 0.2M save there (the proxy says the march scales with its pixels), and how they look in motion.
+
+## v11.353 — the field's crowns as wide and as lit as the regions' where they meet (18 Dec 2026)
+
+The person's line across the wood from the m168 headwall (their video, 17 Dec 2026), and on 18 Dec: *"you're right it's the painted ones vs the
+ones loading in with more color and detail. Go right ahead with separating the crowns share from the ground."* LAND.md "The field".
+
+- **Not the colour.** The regions' crowns and the field's carry the same colour within 3% at every distance band from the headwall and from the
+  highland west of it (the regions' e.col × the form's shade against the lattice's canopy × its light), so the step was the shape's.
+- **Cover** (scene.js `WOOD_FIELD.rs`, horizon.js `FIELD_MAT`). A field crown's radius was 0.74 of its height, matched on m168's tall coast wood
+  (16 m tops). On the highland (7.6 m tops, many) the regions' crowns cover 80% of the hand-over band's pixels and the field 56%. Now a crown's
+  radius is 0.6 of the places' spacing, 12 m, the ground one place stands for, whatever its height.
+- **Light** (`WOOD_FIELD.lift`, horizon.js `fieldGeo`). The field's crown is a smooth blob on five vertices, its ring's normals level, so its flat
+  top (0.18 of its height over a ring 0.74 wide) took the light of a steep one; the regions' crowns' top faces stand ~0.9 up. The ring's normal
+  now rises 0.2.
+- The two numbers from a grid of five (radius 0.6–0.7 of the spacing, lift 0–0.6) over three suns (70°, 33°, 16°) at both places, the field moved
+  in to the regions' crowns to compare them on the same pixels; the one with the smallest worst step. The band's colour, + the field darker:
+
+  | place, sun | v11.352 | v11.353 |
+  |---|---|---|
+  | headwall, 70° | +4.8% | +1.8% |
+  | headwall, 33° | −1.3% | −3.6% |
+  | highland, 70° | +9.8% | +3.3% |
+  | highland, 33° | +1.9% | −2.2% |
+
+- **The low tier keeps v11.352's** (`rs`, `lift` 0 there: its shader and geometry as before). Its field matched at the headwall (−0.6%, −3.1%)
+  and was 19% dark at the highland at 70°; a 10 or 12 m radius, the lift, and both each traded one place for the other (headwall to −8 to −12%,
+  highland to +8 to +13%).
+
+**What it cost.** The same draws, vertices and crowns; wider crowns where the trees are short, so more of the field's pixels and fewer of the
+land's under them (the field is drawn first). test/fill.js (SwiftShader, a proxy) against v11.351: at the highland (peak) the horizon pass's
+draws ×1.12 (331 → 369 ms), its land ×0.92 (244 → 224), the frame ×1.02 (2,924 → 2,977); 2.2 km over the coast wood (high) the frame ×0.99.
+test/gpu.js: every count the same at every place. test/perf.js read the CPU's side of drawing ×1.19 at the shore and ×1.11 at the canopy, where
+the picture is the same pixel for pixel and the draws are the same: the shared machine (identical sources read up to ×1.09 there).
+
+**Checked.** test/horizon.js pins the radius (by the spacing, not the height) and the ring's lift on the high tier. Shots of the real hand-over
+from the headwall and the highland before and after, at 70° and 33°; the low tier's at both. `npm run check`, `npm run build`.
+
+**Unseen.** The person's eye at the headwall, turning. What is left turns with the sun (level normals take a low sun better than the regions'
+faces). The regions' crowns' mosaic of tints (each tree its species') the field does not have: its colour is the canopy's at its place.

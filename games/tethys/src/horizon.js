@@ -184,13 +184,13 @@ function fieldSees(x,y,z,r){const P=frustum.planes;if(!P)return true;for(let i=0
 function fieldShare(d){const r=WOOD_FIELD.end[1]/Math.max(d,1);return Math.min(1,r*r);} // the share of a tile's crowns standing at d (the shader's k)
 const FIELD_MAT=(()=>{const FL=WOOD_FIELD,f=v=>v.toFixed(4),E0=f(FL.end[0]),E1=f(FL.end[1]),G='{gl_Position=vec4(2.0,2.0,2.0,1.0);return;}',m=hzMat(HZ_VS_HEAD+'attribute vec4 aP;attribute vec4 aQ;varying vec3 vCol;varying vec3 vN;void main(){'+
   'vec3 cb=(modelMatrix*vec4(aP.xyz,1.0)).xyz;float ld=distance(cb,uFogC),hf=aP.w,k=min(1.0,'+E1+'/max(ld,1.0));k*=k;if(hf>=k||ld<mix('+E0+','+E1+',fract(hf*61.7)))'+G+
-  'float s=(1.0-smoothstep(k*'+f(1-FL.fade)+',k,hf))*(1.0-smoothstep('+f(WOOD_RISE[0])+','+f(WOOD_RISE[1])+',ld)),H=aQ.x*s,r='+f(FL.r*FL.w)+'*min(inversesqrt(k),'+f(FL.wmax)+')*H,yw=fract(hf*113.0)*6.2832,cy=cos(yw),sy=sin(yw);'+
+  'float s=(1.0-smoothstep(k*'+f(1-FL.fade)+',k,hf))*(1.0-smoothstep('+f(WOOD_RISE[0])+','+f(WOOD_RISE[1])+',ld)),H=aQ.x*s,r='+(FL.rs>0?f(FL.rs*FL.sp)+'*min(inversesqrt(k),'+f(FL.wmax)+')*s,':f(FL.r*FL.w)+'*min(inversesqrt(k),'+f(FL.wmax)+')*H,')+'yw=fract(hf*113.0)*6.2832,cy=cos(yw),sy=sin(yw);'+
   'vec2 px=vec2(cy*position.x-sy*position.z,sy*position.x+cy*position.z),nx=vec2(cy*normal.x-sy*normal.z,sy*normal.x+cy*normal.z);float yy=position.y>0.5?'+f(FL.shape[1])+':(position.y<-0.5?'+f(FL.shape[2])+':'+f(FL.shape[0])+');'+
-  'vN=vec3(nx.x,normal.y,nx.y);'+ // the ring's out, the apex's up, the foot's down: smooth between
+  'vN=vec3(nx.x,normal.y,nx.y);'+ // the ring's out and a little up (WOOD_FIELD.lift), the apex's up, the foot's down: smooth between
   'vec4 w=vec4(cb.x+px.x*r,cb.y+yy*H,cb.z+px.y*r,1.0);vec2 dd=w.xz-uFogC.xz;w.y-=dot(dd,dd)*'+(0.5/HZ_R).toExponential(6)+';vec4 mv=viewMatrix*w;vFogDepth=length(mv.xyz);vFogPos=w.xyz;vCol=color*aQ.yzw;gl_Position=projectionMatrix*mv;}',
   HZ_CROWN_FS);Object.assign(m.uniforms,{uHzMin:{value:0},uHzKey:HZ_LIT.key,uHzFS:HZ_LIT.fs,uHzFG:HZ_LIT.fg});return m;})();
 function fieldGeo(cap){const g=new THREE.InstancedBufferGeometry(),pos=[],nor=[],col=[],ku=[1.06,1.06,1.0],kd=[0.86,0.88,0.9].map(v=>v*WOOD_LENS.kd),ix=[]; // far.js CROWN_GEO's colours, three sides on five shared vertices (the ring, the apex, the foot: smooth, a blob at its distance; 6 triangles, 5 vertices)
-  for(let i=0;i<3;i++){const a=i/3*TAU;pos.push(Math.cos(a),0,Math.sin(a));nor.push(Math.cos(a),0,Math.sin(a));col.push(ku[0],ku[1],ku[2]);ix.push(i,3,(i+1)%3,i,(i+1)%3,4);} // wound as CROWN_GEO's: the face looks out
+  for(let i=0;i<3;i++){const a=i/3*TAU;pos.push(Math.cos(a),0,Math.sin(a));nor.push(Math.cos(a),WOOD_FIELD.lift,Math.sin(a));col.push(ku[0],ku[1],ku[2]);ix.push(i,3,(i+1)%3,i,(i+1)%3,4);} // wound as CROWN_GEO's: the face looks out
   pos.push(0,1,0,0,-1,0);nor.push(0,1,0,0,-1,0);col.push(ku[0],ku[1],ku[2],kd[0],kd[1],kd[2]);
   g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(ix);
   for(const a of ['aP','aQ'])g.setAttribute(a,new THREE.InstancedBufferAttribute(new Float32Array(cap*4),4).setUsage(THREE.DynamicDrawUsage));g.instanceCount=0;return g;}

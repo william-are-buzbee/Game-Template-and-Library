@@ -1114,12 +1114,17 @@ const TREE_LOD={d:120,fade:1,hs:[6/9,1,12/9]};
 // v11.344 (LAND.md decided 19, "The field"): past the regions, the field (horizon.js FIELD) — crowns made from the horizon's own land, thinned by
 // distance with the survivors widened — to WOOD_FIELD.far, and the rise moved out to its end. end: where the regions' crowns hand over to it, each
 // tree at its own distance (where the built regions end); sp the field's spacing at full cover (a fifth of the horizon's lattice step: 20 m high,
-// 40 low), tile its tiles in lattice steps, w its crowns' width over r (round m168's coast wood the regions stand 92,686 crowns where the field
-// makes 33,232: 1.8 covers the same ground by the crowns' area), hk its height over the canopy's (0.75 + 0.3 × a hash: the regions' mean top), fade the share of a
-// tree's thinning over which it shrinks away (no pop), step the metres moved between packs and turn the radians turned (a pack
-// holds the tiles within cone radians of the view's sides), ms its tiles' making a frame; shape a crown's ring, apex and
-// foot over its height and r its radius (the pagoda's, far.js crownShape, near enough for all), wmax the most it is widened, l its light on the canopy's.
-const WOOD_FIELD={end:[FAR+250,FAR+500],far:Q.lod>0?5000:8000,sp:Q.hz/5,tile:5,w:1.8,wmax:4,fade:0.2,step:50,turn:0.25,cone:0.35,ms:2,shape:[0.85,1.03,0.56],r:0.41,l:1.26,hk:[0.75,0.3]};
+// 40 low), tile its tiles in lattice steps, rs a crown's radius over sp (v11.353, the high tier: the ground one place stands for, whatever the
+// trees' height — to v11.352 r × w of the crown's height, w its crowns' width over r: round m168's coast wood the regions stand 92,686 crowns where
+// the field makes 33,232, so 1.8 covers the same ground by the crowns' area there; where the trees are short and many it left a quarter of the
+// ground the regions' crowns cover bare), hk its height over the canopy's (0.75 + 0.3 × a hash: the regions' mean top), fade the share of a tree's
+// thinning over which it shrinks away (no pop), step the metres moved between packs and turn the radians turned (a pack holds the tiles within
+// cone radians of the view's sides), ms its tiles' making a frame; shape a crown's ring, apex and foot over its height (the pagoda's, far.js
+// crownShape, near enough for all), wmax the most it is widened, lift its ring's normal's rise (v11.353, the high tier: to v11.352 level, so a
+// crown's flat top took the light of a steep one — 5–10% darker than the regions' crowns, their faces ~0.9 up, at a high sun; LAND.md "The
+// field"), l its light on the canopy's. The low tier keeps v11.352's (rs 0, lift 0): there it matched at the headwall, and no width or lift tried
+// bettered both places measured.
+const WOOD_FIELD={end:[FAR+250,FAR+500],far:Q.lod>0?5000:8000,sp:Q.hz/5,tile:5,rs:Q.lod>0?0:0.6,w:1.8,wmax:4,fade:0.2,step:50,turn:0.25,cone:0.35,ms:2,shape:[0.85,1.03,0.56],r:0.41,lift:Q.lod>0?0:0.2,l:1.26,hk:[0.75,0.3]};
 const WOOD_RISE=[WOOD_FIELD.far*0.8,WOOD_FIELD.far]; // v11.344: the field's end; v11.343 [FAR+250, FAR+500], where the regions end; to v11.342 [FAR*0.65,FAR*0.85] — m: the wood's shell rises the rest of the way to the canopy's top over these (woodGLSL, horizon.js HZ_WOOD); to v11.289 all of it over FLORA_FAR − FLORA_FADE … FLORA_FAR, where the trees ended
 // The fill (v11.290): from r[0] to r[1] the shell rises to h of the canopy's height, in the canopy's colour at l of its light. The plates are a sheet thick, so from a
 // low eye a far stand is its trunks, the plates edge-on between them (the real trees at 300–450 m were that to v11.289, the shell hiding it past them): the fill is the

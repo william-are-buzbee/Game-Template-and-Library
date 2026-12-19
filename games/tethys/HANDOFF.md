@@ -4,6 +4,13 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.353 (18 Dec 2026): the field's crowns as wide and as lit as the regions'** (scene.js `WOOD_FIELD.rs`, `lift`; horizon.js `FIELD_MAT`,
+`fieldGeo`; LAND.md "The field"). The person's line where the painted field takes over from the region crowns (1.85–2.1 km high). Not the colour
+(within 3%): the field's crowns were sized by their height, so short dense wood was left bare (56% cover against 80%), and lit as steep blobs.
+Now 12 m whatever the height, the ring's normal lifted 0.2: the step 9.8% at worst → 3.6% (headwall and highland, 70° and 33° suns). The high
+tier only; the low keeps v11.352's (nothing tried bettered both places there). Numbered after #357's v11.352. Ask: the headwall, turning, at noon
+and evening — is the line gone; does the far wood read too bright now.
+
 **v11.352 (18 Dec 2026): the clouds' cost** (CLOUDS.md §15; main.js `cloudPx`). Report #354: the clouds 6.9 ms of a 15 ms frame where
 they fill the view. The march is most of it and costs what it marches: no part of a sample is free to cut without changing the picture. Ask the
 person: in the preview, `cloudPx(0.45)` and `cloudPx(0.2)` against `cloudPx(0.8)`, F8 at each and a look while flying — then a fixed budget, one
@@ -25,11 +32,6 @@ anything still slide across the land.
 later": two sheared sheets of the fibres sliding over each other, each fibre lit by its slope to the sun, soft fall streaks trailing under the
 heads. The sky ×1.4 under a full cirrus (the frame ×1.02). Stacked on #351. Ask: a day with cirrus, flying and turning — one thick layer or two,
 do the tails read. Next, later: the volume at 9.5 km (§13).
-
-**v11.348 (17 Dec 2026): the clouds' variety** (clouds.js `CLD_VAR`, `cldVar`, `cldMix`; atmosphere.js the march's `vCv`; CLOUDS.md §12).
-The person's "more varied and less uniform and of different sizes": two slow fields drifting with the wind — regions of small clouds and of
-clouds twice as wide, and a cover by region (clusters, clear gaps), the weather's cover kept over all. The peak ×1.06 in test/fill.js. Ask: a
-flight over the deck and a look up from the ground — do the big and small regions read as weather, is any seam where they meet. Next: 3D cirrus.
 
 ## Open
 
