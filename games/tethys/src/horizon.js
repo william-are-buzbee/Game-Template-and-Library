@@ -114,14 +114,14 @@ function* hzMember(m){const H=hzSetup(),{S,C,x0,z0,nx,nz,cx,cz,tops}=H,t0=perfor
       for(const q of tops){const d=Math.hypot(mx-q.x,mz-q.z);if(d<q.t){const u=d/q.t;if(u<bu){bu=u;own=q;}if(q.r>0&&Math.abs(d-q.r)<q.w)rim=true;}}
       if(own!==m)continue;if(rim||Math.max(cH(i,j),cH(i+1,j),cH(i,j+1),cH(i+1,j+1))>HZ_CUT)cells.push(i,j);}
     if(performance.now()-tq>HZ_MS){yield;tq=performance.now();}}
-  const keep=new Map(),pos=[],col=[],nrm=[],wd=[],idx=[],li=Math.round((m.x-x0)/S),lj=Math.round((m.z-z0)/S),[ox,oz]=originOf(x0+li*S,z0+lj*S),OL=ORIGIN.on; // v11.110: the mesh at a lattice point by the member, its vertices whole steps from it
+  const keep=new Map(),pos=[],col=[],nrm=[],wd=[],wf=[],idx=[],li=Math.round((m.x-x0)/S),lj=Math.round((m.z-z0)/S),[ox,oz]=originOf(x0+li*S,z0+lj*S),OL=ORIGIN.on; // v11.110: the mesh at a lattice point by the member, its vertices whole steps from it
   const use=(i,j)=>{const k=j*nx+i;let v=keep.get(k);if(v!==undefined)return v;const x=x0+i*S,z=z0+j*S,h=sample(x,z,f).h;
     const gx=(hAt(Math.min(i+1,nx-1),j)-hAt(Math.max(i-1,0),j))/(2*S),gz=(hAt(i,Math.min(j+1,nz-1))-hAt(i,Math.max(j-1,0)))/(2*S),sl=Math.sqrt(gx*gx+gz*gz),L=Math.sqrt(gx*gx+1+gz*gz);
-    terrainColor(x,z,h,fixF(f,sl),sl,cT,0,wT);gndPut(i,j,h);v=pos.length/3;pos.push(OL?(i-li)*S:x,h,OL?(j-lj)*S:z);col.push(cT[0],cT[1],cT[2]);wd.push(wT[0],wT[1],wT[2],wT[3]);nrm.push(-gx/L,1/L,-gz/L);keep.set(k,v);return v;};
+    terrainColor(x,z,h,fixF(f,sl),sl,cT,0,wT);gndPut(i,j,h);v=pos.length/3;pos.push(OL?(i-li)*S:x,h,OL?(j-lj)*S:z);col.push(cT[0],cT[1],cT[2]);wd.push(wT[0],wT[1],wT[2],wT[3]);wf.push(hzB3(_wd.dry,_wd.hi,_wd.cl),hzB3(_wd.cov,_wd.wind,f[FI.rel]),_wd.dev);nrm.push(-gx/L,1/L,-gz/L);keep.set(k,v);return v;};
   for(let c=0;c<cells.length;c+=2){const ci=cells[c],cj=cells[c+1];
     for(let j=cj*HZ_C;j<Math.min((cj+1)*HZ_C,nz-1);j++)for(let i=ci*HZ_C;i<Math.min((ci+1)*HZ_C,nx-1);i++){if(hAt(i,j)<HZ_CUT&&hAt(i+1,j)<HZ_CUT&&hAt(i,j+1)<HZ_CUT&&hAt(i+1,j+1)<HZ_CUT)continue;const A=use(i,j),B=use(i+1,j),Cc=use(i,j+1),D=use(i+1,j+1);idx.push(A,Cc,B,B,Cc,D);} // a→b along +x, a→c along +z, the far layer's winding
     if(performance.now()-tq>HZ_MS){yield;tq=performance.now();}}
-  H.built.add(m);H.n.cells+=cells.length/2;gndFlush();H.n.ms+=performance.now()-t0;if(!idx.length)return;hzLat(m,keep,pos,wd,nx);
+  H.built.add(m);H.n.cells+=cells.length/2;gndFlush();H.n.ms+=performance.now()-t0;if(!idx.length)return;hzLat(m,keep,pos,wd,wf,nx);
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nrm,3));g.setAttribute('aWood',new THREE.Float32BufferAttribute(wd,4));g.setIndex(idx);
   g.computeBoundingSphere();if(g.boundingSphere)g.boundingSphere.radius+=HZ_DROP;
   const mesh=new THREE.Mesh(g,HZ_TERRAIN_MAT);mesh.name=m.id;mesh.position.set(ox,0,oz);hzLand.add(mesh);H.n.v+=pos.length/3;H.n.t+=idx.length/3;}
@@ -161,11 +161,18 @@ function hzStep(){if(!HZ)return;const t0=performance.now();try{while(performance
 // (each by its own hash over WOOD_FIELD.end), its far end the shell's rise (WOOD_RISE), where it shrinks into the shell. One draw, in this pass.
 const FIELD={tiles:new Map(),geo:null,mesh:null,cap:0,n:0,px:NaN,py:NaN,pz:NaN,fwd:new THREE.Vector3(),dirty:false,f:0};
 function fieldHash(a,b,s){let h=Math.imul(a,0x27d4eb2d)^Math.imul(b,0x165667b1)^Math.imul(s,0x9e3779b1);h=Math.imul(h^(h>>>15),0x85ebca6b);h=Math.imul(h^(h>>>13),0xc2b2ae35);return ((h^(h>>>16))>>>0)/4294967296;} // [0, 1) from three integers
-function hzLat(m,keep,pos,wd,nx){let i0=1e9,i1=-1,j0=1e9,j1=-1,any=false;for(const [k,v] of keep){const i=k%nx,j=(k-i)/nx;if(i<i0)i0=i;if(i>i1)i1=i;if(j<j0)j0=j;if(j>j1)j1=j;if(wd[v*4]>0.02)any=true;}
-  if(!any)return;const w=i1-i0+1,h=j1-j0+1,Hh=new Float32Array(w*h).fill(NaN),W=new Float32Array(w*h*4);
-  for(const [k,v] of keep){const i=k%nx,j=(k-i)/nx,q=(j-j0)*w+(i-i0);Hh[q]=pos[v*3+1];for(let t=0;t<4;t++)W[q*4+t]=wd[v*4+t];}
-  m.lat={i0:i0,j0:j0,w:w,h:h,H:Hh,W:W};fieldDrop(i0,j0,i1,j1);} // NaN where the member has no vertex
+function hzLat(m,keep,pos,wd,wf,nx){let i0=1e9,i1=-1,j0=1e9,j1=-1,any=false;for(const [k,v] of keep){const i=k%nx,j=(k-i)/nx;if(i<i0)i0=i;if(i>i1)i1=i;if(j<j0)j0=j;if(j>j1)j1=j;if(wd[v*4]>0.02)any=true;}
+  if(!any)return;const w=i1-i0+1,h=j1-j0+1,Hh=new Float32Array(w*h).fill(NaN),W=new Float32Array(w*h*4),F=new Float32Array(w*h*HZ_WF);
+  for(const [k,v] of keep){const i=k%nx,j=(k-i)/nx,q=(j-j0)*w+(i-i0);Hh[q]=pos[v*3+1];for(let t=0;t<4;t++)W[q*4+t]=wd[v*4+t];for(let t=0;t<HZ_WF;t++)F[q*HZ_WF+t]=wf[v*HZ_WF+t];}
+  m.lat={i0:i0,j0:j0,w:w,h:h,H:Hh,W:W,F:F};fieldDrop(i0,j0,i1,j1);} // NaN where the member has no vertex
 function fieldDrop(i0,j0,i1,j1){const T=WOOD_FIELD.tile;for(const [k,t] of FIELD.tiles)if(t.ti*T<=i1&&(t.ti+1)*T>=i0&&t.tj*T<=j1&&(t.tj+1)*T>=j0)FIELD.tiles.delete(k);FIELD.dirty=true;} // a new member's tiles made again
+const HZ_WF=3,ONE3=[1,1,1]; // v11.354: a lattice point's wood for woodForm and woodPick (hzLat's F): dry, hi, cl and cov, wind, rel, a byte each in two floats (hzB3), and dev (world.js _wd)
+function hzB3(a,b,c){const q=v=>Math.round(Math.min(Math.max(v,0),1)*255);return q(a)*65536+q(b)*256+q(c);} // three shares in [0, 1] as three bytes in one float (exact to 2^24, as scene.js WOOD_DEC)
+const FPK_C=[0,0,0],FPK_B=[0,0,0];
+function hzU3(p){const a=Math.floor(p/65536),b=Math.floor((p-a*65536)/256);FPK_B[0]=a/255;FPK_B[1]=b/255;FPK_B[2]=(p-a*65536-b*256)/255;return FPK_B;}
+function fieldPick(F,o,p,gi,gj){let u=hzU3(F[o]);_wd.dry=u[0];_wd.hi=u[1];_wd.cl=u[2];u=hzU3(F[o+1]);_wd.cov=u[0];_wd.wind=u[1];const rel=u[2];_wd.dev=F[o+2];
+  const Z=WOOD_Z.can,R=Math.floor(p/65536),g=Math.floor((p-R*65536)/256);FPK_C[0]=R/255/Z[0];FPK_C[1]=g/255/Z[1];FPK_C[2]=(p-R*65536-g*256)/255/Z[2]; // the zone's crown, from the canopy's packed colour (world.js woodAt: its crown × WOOD_Z.can)
+  return woodPick(WOOD_FORMS[0],gi,gj,0x7fff,FPK_C,rel);} // the platewood's stream (far.js woodImpGen), a place's own (gi, gj) and a try no cell reaches: _wd and WOOD_T are scratch, set here as woodAt sets them
 function fieldTile(ti,tj){const H=hzSetup(),S=H.S,FL=WOOD_FIELD,T=FL.tile,k=Math.max(1,Math.round(S/FL.sp)),a0=ti*T,b0=tj*T,L=[];
   const mem=H.tops.filter(m=>m.lat&&m.lat.i0<a0+T&&m.lat.i0+m.lat.w>a0&&m.lat.j0<b0+T&&m.lat.j0+m.lat.h>b0).map(m=>m.lat);
   for(let j=b0;j<b0+T&&mem.length;j++)for(let i=a0;i<a0+T;i++){let M=null,q=0;
@@ -175,8 +182,8 @@ function fieldTile(ti,tj){const H=hzSetup(),S=H.S,FL=WOOD_FIELD,T=FL.tile,k=Math
     for(let b=0;b<k;b++)for(let a=0;a<k;a++){const gi=i*k+a,gj=j*k+b,u=(a+fieldHash(gi,gj,1))/k,v=(b+fieldHash(gi,gj,2))/k,wa=(1-u)*(1-v),wb=u*(1-v),wc=(1-u)*v,wq=u*v;
       if(fieldHash(gi,gj,3)>=wa*W[qa]+wb*W[qb]+wc*W[qc]+wq*W[qd])continue;const ch=wa*W[qa+1]+wb*W[qb+1]+wc*W[qc+1]+wq*W[qd+1];if(ch<4)continue;
       const y=u+v<=1?ha+u*(hb-ha)+v*(hc-ha):hd+(1-u)*(hc-hd)+(1-v)*(hb-hd); // the mesh's own triangles: a,c,b and b,c,d (hzMember's winding)
-      const qn=wa>=Math.max(wb,wc,wq)?qa:wb>=Math.max(wc,wq)?qb:wc>=wq?qc:qd,p=W[qn+3],R=Math.floor(p/65536),g=Math.floor((p-R*65536)/256),B=p-R*65536-g*256,kl=(wa*W[qa+2]+wb*W[qb+2]+wc*W[qc+2]+wq*W[qd+2])*FL.l/255; // the colour the nearest corner's (packed, scene.js WOOD_DEC), the light the bilinear's
-      L.push(fieldHash(gi,gj,4),H.x0+(i+u)*S,y,H.z0+(j+v)*S,ch*(FL.hk[0]+FL.hk[1]*fieldHash(gi,gj,5)),R*kl,g*kl,B*kl);}}
+      const ea=W[qa]>0.02?wa:-1,eb=W[qb]>0.02?wb:-1,ec=W[qc]>0.02?wc:-1,ed=W[qd]>0.02?wq:-1,qn=ea>=Math.max(eb,ec,ed)?qa:eb>=Math.max(ec,ed)?qb:ec>=ed?qc:qd,K=fieldPick(M.F,qn/4*HZ_WF,W[qn+3],gi,gj),LK=WOOD_FAR[K.form].lk||ONE3; // v11.354: the tree a place stands for, by the regions' own rule (chunks.js woodPick): its form, its species' tint, its jitter, its form's shade
+      L.push(fieldHash(gi,gj,4),H.x0+(i+u)*S,y,H.z0+(j+v)*S,ch*(FL.hk[0]+FL.hk[1]*fieldHash(gi,gj,5)),K.c[0]*K.j[0]*LK[0],K.c[1]*K.j[1]*LK[1],K.c[2]*K.j[2]*LK[2]);}}
   const n=L.length/8,o=Array.from({length:n},(_,t)=>t).sort((x,y)=>L[x*8]-L[y*8]),P=new Float32Array(n*4),Qd=new Float32Array(n*4);let y0=Infinity,y1=-Infinity;
   o.forEach((s,t)=>{P[t*4]=L[s*8+1];P[t*4+1]=L[s*8+2];P[t*4+2]=L[s*8+3];P[t*4+3]=L[s*8];for(let c=0;c<4;c++)Qd[t*4+c]=L[s*8+4+c];y0=Math.min(y0,L[s*8+2]);y1=Math.max(y1,L[s*8+2]+L[s*8+4]);});
   return {ti:ti,tj:tj,n:n,P:P,Q:Qd,y0:y0,y1:y1};} // P: x, y, z, hf; Q: the height, the colour

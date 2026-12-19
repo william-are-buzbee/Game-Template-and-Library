@@ -17323,3 +17323,34 @@ from the headwall and the highland before and after, at 70° and 33°; the low t
 
 **Unseen.** The person's eye at the headwall, turning. What is left turns with the sun (level normals take a low sun better than the regions'
 faces). The regions' crowns' mosaic of tints (each tree its species') the field does not have: its colour is the canopy's at its place.
+
+## v11.354 — each far crown its own tree: the field in the regions' tints (18 Dec 2026)
+
+The person, 18 Dec 2026, on v11.353: *"The transition looks much better, but also I'd want the trees that are most distant to still read as the
+same plants as the nearer ones."* LAND.md "The field". Stacked on #358 (v11.353).
+
+- **What a tree's colour is** (chunks.js `woodPick`): the zone's crown colour where it stands, its species' tint (a pick from the platewood's
+  list), a jitter of 0.85–1.1 a channel, and its form's shade (`WOOD_FAR` lk). The field had the zone's colour alone (× the canopy's light noise,
+  × `WOOD_FIELD.l` 1.26 to match the mean): one paint, where the regions' crowns are a mosaic.
+- **Now each crown is a tree** (horizon.js `fieldPick`): each horizon lattice point keeps what `woodForm` and `woodPick` read (`hzLat`'s F, three
+  floats a point: dry, hi, cloud, cover, wind and relief a byte each, and the development), and each crown is picked by the same rule from its
+  place's own hash at its nearest wooded corner — its form in that place's shares (round m168's wood: the pagoda 72,100 of the wooded points' picks,
+  the candelabra 49,077, the pale emergent 1,741), its tint, its jitter, its shade. Not the very tree (out there none is made), one of the same
+  plants in the same proportions. The colonnades, from their own sites, are not among them. `WOOD_FIELD.l` and the light noise went: the regions'
+  crowns never had them.
+- **Measured.** The crowns' mean colour against the regions' by distance band (1.2–3.5 km) from the headwall and the highland: within 1% in every
+  band (v11.353: within 3%, the field a shade greener). The hand-over band's tone, the field moved in onto the regions' pixels, as v11.353's
+  within 1% (headwall +2.1%/−2.4% at 70°/33°, highland +3.6%/−1.6%). Shots of the band: the field's crowns now pink, olive and green as the
+  regions' are.
+
+**What it cost.** At load the horizon's lattice keeps 3 floats more a point: 10.2 → 16.3 MB of lattices at the headwall. Building the members'
+meshes in node 2,477/2,240 → 2,658/2,472 ms (two runs each, another test running beside them: ~+8%). Making the field's tiles (2 ms a frame
+over many frames): every tile in reach at the headwall, 1,758 tiles, 411,937 crowns, the best of 5, 114 → 166 ms (0.065 → 0.094 ms a tile,
+0.28 → 0.40 µs a crown). Each frame: nothing (each crown's colour was already its own). test/gpu.js: every count within 10% of test/gpu.json.
+
+**Checked.** test/horizon.js: in the 7×7 tiles round m168's wood, every crown lit, more than four hues in every lattice quad of six crowns or more
+(a corner's colour each gave four at most), and three forms drawn over the members' wooded points. Shots of the band at both places, 70° and 33°.
+`npm run check`, `npm run build`.
+
+**Unseen.** The person's eye: whether the far wood now reads as the same plants. The forms' shapes are still the one blob (a pagoda's), and the
+crowns' heights by form not drawn — a next step if the colour alone isn't enough.
