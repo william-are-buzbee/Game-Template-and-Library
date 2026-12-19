@@ -17392,3 +17392,43 @@ points a frame's sampling apart and ending on the pose, its thinning, the body's
 clock set, the report's pose and `at()` say it back. test/probe.js: F8 keeps the pose. `npm run check`, `npm run build`.
 
 **Unseen.** The person's own F9 and photo: whether the line reads where they look, and `at()` from it stands me where they stood.
+
+## v11.356 — the bugs that come back: a register, and the game flown on both tiers (19 Dec 2026)
+
+The person, 19 Dec 2026: *"we've had a few passes through the same sort of bug fixes multiple times … the ring of rendering around the player …
+generating things below you in higher fidelity even if you're 2000 meters in the air … Flickering through clouds, especially on the horizon …
+there is also low and high settings … I wonder if we truly are fixing these bugs or just on one version of the game … Help me help you."* Their
+yes the same day to four things: the pose in reports (v11.355), this register, these motion tests, and the fog inside the deck made exact (next).
+
+- **`REGRESSIONS.md`**: each class of bug that came back — the ring of detail round the player, the clouds' flicker, dots and blur, low against
+  high, a colour step at a hand-over, and the five smaller ones (the sea's edge, a `//` swallowing code, float precision, the screen's size taken
+  as constant, rings in smooth gradients) — with the person's words, each version that caused or fixed it, and the rule those causes break.
+  What they share: each was closed on still frames (seven came back in motion), on one tier, the woods judged with the clouds off; and each fix
+  added a hand-over. CLAUDE.md sends any change to a hand-over, a level of detail, the clouds, the sea's edge or a tier's constants there first.
+- **`test/motion.js`**: the game flown in the bench's page on both tiers, first person, the body hidden, each path from the same clock and the
+  same cloud drift:
+  - *ring*: over the coast wood at 300, 1,000 and 2,000 m, the clouds cleared, looking straight down, flying east 10 m a frame; the 36 frames'
+    mean, in which the ground blurs and whatever is fixed to the eye stays sharp (`fixed`, the steepest 1% of the mean's gradient along the flight).
+  - *deck*: inside the cloud by the peak (the field's density at the eye nearest 0.6 over a 6 km grid, a quarter of the way up), looking 14° down;
+    held still (`flick`: each pixel's second difference in time; `dots`: the march's 4×4 dither's imprint, by its phases), then flown 30 frames
+    and the arriving frame against the same pose held 60 (`smear`, `blur`, `dotsMoving`).
+  - *horizon*: 2.2 km up, level, over the deck; held still and turning 0.02 rad a frame, each frame's columns brought onto the middle one's
+    (`flick`, `turnFlick` on the horizon's rows).
+  The numbers are held per tier in `test/motion.json`; `--check` fails one grown ×1.3 and past its kind's floor; `--update` holds a fix.
+  CI runs it in `npm run smoke`, a tier and a path a run (test/browsers.js).
+- **What it found on its first flight**, nothing changed: on the high tier at 1,000 m, a disc of other ground ~0.9 km out, its rim
+bluish, fixed round the eye while the land scrolls (`fixed` 3.74, against 1.23 at 300 m; on low 1.32: no disc) — the person's ring, centred
+behind the flight; at 2,000 m on both tiers, a pale patch of sea with a stepped edge where the coast comes into view, fixed to the eye the same
+way (2.54 high, 2.60 low). Inside the deck the arriving frame differs from the held one by 6.6 (high) and 7.4 (low) of 255 on the mean, and
+the dither's imprint is six times the high tier's on low (0.85 against 0.13; its march target 0.35 of the buffer). Neither is diagnosed yet:
+found, held, and the next fixes' measure.
+
+**What it cost.** Nothing in the game. CI: four browser runs more (~200 and ~250 s each here), dealt into the smoke's shards (the longest ~19
+min on CI's guessed seconds).
+
+**Checked.** test/motion.js on both tiers twice over, the subsets CI runs against the whole's held numbers (the same to the place: each path from
+its own moment); the shots of every path. `npm run check`, `npm run build`.
+
+**Unseen.** Whether these numbers move with what the person sees: the first fix to the disc (above) is where that is learned. The motion paths
+are the bench's places, not yet the person's own F9 paths (v11.355's `--path`); flying a report's path is next.
+
