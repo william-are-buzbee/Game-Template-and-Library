@@ -29,7 +29,7 @@ function atPlace(a){const take=()=>window.__gl.take(),mean=F=>{const o={};for(co
   let gens=0;for(const n of ['genChunk','genRegion']){const f=window[n];if(typeof f==='function')window[n]=function(){gens++;return f.apply(this,arguments);};}
   window.__step(3);const boot=take(); // the load and the menu's first frames, drawn (since v11.189 place() has run the boot through first — its stages, the warm-up, the menu's world, its settling frames — and this is all of it)
   const rf=window.renderFrame;window.renderFrame=function(){};
-  choose(0,V3(a.x,a.y,a.z),a.yaw,0);
+  choose(0,V3(a.x,a.y,a.z),a.yaw,a.pitch||0);if(a.h!==undefined){t=a.h/CLOCK_RATE;clockH=t*CLOCK_RATE;TIDE=tideAt(clockH);} // AT='s pitch and clock (v11.355, benchpage.js); the named places look level, at the boot's clock
   if(a.hold){const st=window.__step;window.__step=n=>{for(let i=0;i<n;i++){player.pos.y=a.y;player.vel.y=0;st(1);}};} // the body held at its height (benchpage.js PLACES `hold`)
   let k=0,quiet=0;for(;k<600&&quiet<20;k++){const n=gens;window.__step(1);quiet=gens===n?quiet+1:0;}window.__step(150);
   window.renderFrame=rf;if(a.shot){window.__step(1);return {};} // for a picture: one frame drawn, so the GPU has one to finish, not twenty

@@ -72,11 +72,11 @@ const PLACES={
   glide:{x:PL.wood[0],y:151,z:PL.wood[1],yaw:2.69,above:true,hold:true,what:'35 m over m168\'s coast wood (the ground +116), facing the sea across it: the canopy from above, the flora at its densest in sight (the flight\'s second leg)'},
   peak:{x:-33005,y:1172,z:-21006,yaw:-5.73,above:true,hold:true,what:'a highland 42 km from the stage, on its ground (+1,171) in the cloud\'s base, the forest round it: the person\'s heaviest place in F9 reports #330–332 (the GPU 24 ms: the clouds 8.7, the sky 7.7, the flora 5.7)'},
 };
-// AT=x,y,z[,yaw] (v11.191): one more place, `at`, where a flight recorder's report says the worst frame was (test/report.js prints the line); the benches
+// AT=x,y,z[,yaw[,pitch[,h]]] (v11.191; the pitch and the clock v11.355, as a report's pose has them): one more place, `at`, where a flight recorder's report says the worst frame was (test/report.js prints the line); the benches
 // then stand there alone (test/gpu.js and test/fill.js take ONLY=at when AT is set and ONLY is not). y absolute as above; the camera above the water at y >= 0,
 // the body held there. Not for gpu.js --check or --update: gpu.json holds the named places only
-if(process.env.AT){const a=process.env.AT.split(',').map(Number);if(a.length<3||a.slice(0,3).some(v=>!isFinite(v)))throw new Error('AT=x,y,z[,yaw]: '+process.env.AT);
-  PLACES.at={x:a[0],y:a[1],z:a[2],yaw:isFinite(a[3])?a[3]:0,above:a[1]>=0,hold:a[1]>=0,what:'AT='+process.env.AT+', from a flight recorder\'s report (test/report.js)'};}
+if(process.env.AT){const a=process.env.AT.split(',').map(Number);if(a.length<3||a.slice(0,3).some(v=>!isFinite(v)))throw new Error('AT=x,y,z[,yaw[,pitch[,h]]]: '+process.env.AT);
+  PLACES.at={x:a[0],y:a[1],z:a[2],yaw:isFinite(a[3])?a[3]:0,pitch:isFinite(a[4])?a[4]:0,h:isFinite(a[5])?a[5]:undefined,above:a[1]>=0,hold:a[1]>=0,what:'AT='+process.env.AT+', from a flight recorder\'s report (test/report.js)'};}
 // the boot through (test/gpu.js's to v11.249, shared with test/sound.js) to the scene (v11.189, main.js BOOT), as the game has it before anyone can play: its store answers between the steps, so a few at a time.
 // A tree from before v11.189 has no __boot, and atPlace's three frames are its boot
 async function bootThrough(page){ // the store's answer waited for with no frame stepped, then the rest stepped: the same frames, so the same clock, in every run

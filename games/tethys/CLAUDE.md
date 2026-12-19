@@ -118,8 +118,8 @@ request says what it cost before the person plays it (the root `docs/decisions.m
   the sites thrown out again and again during play (v11.200; islandH's was 25 times and 2.5× the time, v11.197).
   Open: the `FLORA` entries are 46 shapes for 92 (read at a cell's generation, not every frame).
 - **When the person says it lags:** ask for a report — F9 after playing — and read it with `node test/report.js --search`: the machine, the
-  frames by phase, the GPU's own time by pass, the worst places with their `tp()` and an `AT=` line that stands test/fill.js and test/gpu.js at
-  the worst frame. GPU time running away from the CPU's is draws, shaders and fill, which no CPU pass helps. Else measure the place
+  frames by phase, the GPU's own time by pass, the worst places with their `at()` and an `AT=` line that stands test/fill.js and test/gpu.js at
+  the worst frame, looking where it looked (v11.355: and the pose at the report, and `--path` the last 10 s flown before it). GPU time running away from the CPU's is draws, shaders and fill, which no CPU pass helps. Else measure the place
   (`PX= PZ= node test/frames.js`), then `BASE=` older versions to find the one that moved it. The reports' table by machine and version shows a
   creep on the person's own hardware.
 - **In CI** no time is held (shared runners are noise). The deterministic proxies are: the records' shape (`test/records.js`), the creatures'
@@ -268,6 +268,9 @@ diversity, believability, review) · `CHANGELOG.md` history · `HANDOFF.md` now 
 
 ## Things that bite
 
+- **`tp(x,z,y)` takes z second; the readout says x,y,z** (v11.355): a place read off a photo and typed into `tp` in the readout's order
+  went 14 km under the sea (#358, #359's texts). Give the person `at(...)`, which is the readout's own order and carries the camera's angles and the
+  clock; the readout, F9 and F8 print it.
 - **A bound is only as good as the point it is measured from** (v11.339): a pool's tiles were judged from their cell's height, and on a slope
   tiles hundreds of metres past a cut counted as inside it — half the triangles at the person's highland, invisible in every picture (the vertex
   shader collapsed them). A tile is judged by its own box now (chunks.js `tileD`); test/tilereach.js holds both sides: nothing inside an edge
@@ -486,7 +489,7 @@ diversity, believability, review) · `CHANGELOG.md` history · `HANDOFF.md` now 
   submit and any wait), **gpu** (the card's own time, where the browser times it), heap, the tier, the medium, the place, oxygen, tide, hour,
   year, sun, moon, light, cloud, rain; the fog, audio and ecology lines. With it open the keys tune — the fog (`FOG_TUNE`: 1-2 3-4 5-6 7-8 9-0 -= [] ,. ;/
   o-n t-y u-i), the sound (`AU_TUNE`: g-h j-k v-b), the camera (`CAM_TUNE`: ←→ fov, pgdn-pgup the first person's, ↓↑ the arm); Backspace resets.
-- **The console**: `tp(x,z,y)` (y above the ground, or a negative absolute depth; clamped to the world); `hover(y)` (held in the air where you are, or y over the ground; `hover()` again falls; v11.294); `grove()` (v11.297: the jointed trees and fronds of the 8 Dec mockups planted round you on land, with a `tp()` to each part; again clears it); `strata()` (v11.301: the wet forest's candidate strata — trunked fans, rosette trees, pale emergents, and coats and climbers on the real pagodas — at the wet forest, `tp(-500,0)`; again clears it); `strand()` (v11.305: the drift line's candidates — the tidewood re-read, the wrack, the creeper, the succulent mat, the spray shrub, two coastal trees — each in its band on the shore nearest you, within 400 m; again clears it); `skip(days)` (in play; the clock on by game
+- **The console**: `at(x,y,z,yaw,pitch,h,body)` (v11.355: the readout's own order — y absolute, the camera's yaw and pitch in radians, the clock `clockH`, the body's facing; each left out stays; the body held there until `hover()`; `at()` alone says the pose now — the readout, F9 and F8 all write it); `tp(x,z,y)` (z second: y above the ground, or a negative absolute depth; clamped to the world); `hover(y)` (held in the air where you are, or y over the ground; `hover()` again falls; v11.294); `grove()` (v11.297: the jointed trees and fronds of the 8 Dec mockups planted round you on land, with a `tp()` to each part; again clears it); `strata()` (v11.301: the wet forest's candidate strata — trunked fans, rosette trees, pale emergents, and coats and climbers on the real pagodas — at the wet forest, `tp(-500,0)`; again clears it); `strand()` (v11.305: the drift line's candidates — the tidewood re-read, the wrack, the creeper, the succulent mat, the spray shrub, two coastal trees — each in its band on the shore nearest you, within 400 m; again clears it); `skip(days)` (in play; the clock on by game
   days, a fraction moving the hour; boot is phase 0.6 of `YEAR_D` 185, so `skip(28)` is the windy peak and `skip(120)` the still); `falls()`, `palls()` (pall ground nearest the stage: `tp(4830,3361,-650)`, test/places.js `deep`), `milky()` (each with the `tp()` or `skip()` to it); `wmap.st`
   (what the world map cost); `report()` (F9); `probe()` (F8);
   `machine('home')` (this browser's name in its reports); `tier()` (this start's tier, why, and the machine's verdict; `tier('forget')` judges again).

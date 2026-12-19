@@ -17354,3 +17354,41 @@ over many frames): every tile in reach at the headwall, 1,758 tiles, 411,937 cro
 
 **Unseen.** The person's eye: whether the far wood now reads as the same plants. The forms' shapes are still the one blob (a pagoda's), and the
 crowns' heights by form not drawn — a next step if the colour alone isn't enough.
+
+## v11.355 — reports and photos you can stand in again: the pose, the camera's angles, the path (19 Dec 2026)
+
+The person, 19 Dec 2026, on the bugs that keep coming back (the ring of detail under you from 2 km up, the flicker in the clouds, low and high):
+*"Help me help you"*; and of the reports: *"angle you are facing and also angle of camera is really important … Seems like you have trouble
+pivoting once at my tp position. I'd like you to have whatever tools you need."* The first of four things they said yes to that day: this; a
+register of the bugs that return, with the rule each broke; motion tests on both tiers; the fog inside the cloud deck made exact.
+
+- **What a report could not say.** F9 kept the worst places' mean x, y, z and the worst frame's heading; nothing of where the player was at
+  the report, which way the camera looked or how steeply, the body's facing, the clock (the sun, the weather) or what was done just before. The
+  readout said x,y,z, and `tp` takes x,z,y: a place read off a photo and typed in that order went 14 km under the sea (the texts of #358 and #359
+  did it).
+- **The pose** (rec.js `recPose`, `recAt`): x, y (absolute), z, the camera's yaw and pitch (wrapped, radians), the clock (`clockH`), the body's
+  facing — written as the console's `at(...)`. The readout's position is it now (with `fp` in first person). F9's report says it on a line of
+  its own (`**at the report**`, with the angles in degrees, first or third person, the tier, held or not, the camera's own spot), and its
+  data keeps the view (the tier, the camera at, its fov and arm, the clouds' drift `SKY.windOff`, which the clock alone does not give back).
+- **The worst places** are their worst frame's `at()` now, with its pitch and clock (`wpitch`, `wh` in the place rows; `pitch`, `h` in the slow
+  frames'); a report from before keeps its `tp()`.
+- **The path**: the last 10 s, ten points a second (t, x, y, z, yaw, pitch, body), ending at the report's own moment; ~5 kB of JSON, ~2.1 kB
+  of the link's 7.4 once deflated, so a long session's link thins it first (to 5 a second, then 2.5; the clipboard keeps all ten). `node test/report.js --path` prints it, for a motion test to fly again.
+- **F8** keeps the pose it was taken at (probe.js `pose`); its line in the report is that `at()` (to v11.354 a `tp` of the camera's spot).
+- **`at(x,y,z,yaw,pitch,h,body)`** (main.js): the player put there and held (as `hover()` holds; `hover()` lets go), the camera's angles and
+  the body's facing set, the clock set (with the eye and the haze snapped, as `skip()` does), the camera put at its spot at once. Each left out
+  stays as it is; `at()` alone says the pose. `tp` is as it was.
+- **The benches**: `AT=x,y,z,yaw,pitch,h` (benchpage.js), the pitch and the clock set at the place (test/gpu.js, test/fill.js); the named
+  places as before.
+
+**What it cost.** A frame: one comparison in the recorder, and ten times a second a row of seven numbers (100 kept). The readout: one pose a
+quarter second. Measured (test/perf.js against v11.354): test/frames.js mean 1.318 → 1.311 ms a frame (×0.99, p95 ×0.94, the simulation the
+same to the bit); test/gpu.js every count at all ten places the same (draws, triangles, programs, uploads). test/fill.js did not finish (its
+browser closed under it on the old version's run); nothing drawn changed.
+
+**Checked.** test/rec.js: the pose at the report, the worst frame's angles (its yaw wrapped from the mouse's 7.0) and clock, the path's 100
+points a frame's sampling apart and ending on the pose, its thinning, the body's and report.js's lines, `--path`. test/boot.js in a browser:
+`at()` puts the body there and holds it 21 frames, the camera looks along the yaw given (to 0.01) and the pitch less the third person's dip, the
+clock set, the report's pose and `at()` say it back. test/probe.js: F8 keeps the pose. `npm run check`, `npm run build`.
+
+**Unseen.** The person's own F9 and photo: whether the line reads where they look, and `at()` from it stands me where they stood.
