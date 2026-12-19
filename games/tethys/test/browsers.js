@@ -22,6 +22,7 @@ const ROOT=path.join(__dirname,'..');
 const MIXES=Object.keys(PLACES).filter(n=>n!=='at').concat(['vent']);
 const RUNS=Object.keys(PLACES).map(p=>[['test/gpu.js','--check'],{ONLY:p},176]) // gpu.js's 1,235 s over its seven places (v11.338 added three)
   .concat([[['test/sound.js','--check'],{ONLY:'shots,noise,beds'},100]],MIXES.map(p=>[['test/sound.js','--check'],{ONLY:'mix',PLACES:p,JOBS:'1'},200]))
+  .concat(['high','low'].flatMap(t=>[[['test/motion.js','--check'],{TIER:t,ONLY:'ring'},600],[['test/motion.js','--check'],{TIER:t,ONLY:'deck,horizon'},700]])) // v11.356 (REGRESSIONS.md): the bugs that come back, flown on both tiers; 200 and 250 s here, CI's guessed ×2.5 until a CI run says
   .concat([[['test/boot.js'],{},119],[['test/wcache_page.js'],{},124],[['test/three187.js'],{},93],[['test/depth_page.js'],{},600]],[0,1,2].map(k=>[['test/horizon_page.js'],{HZ:String(k)},150,'alone'])); // a view a browser and a machine each (29 Nov 2026: three in one ran a CI machine out of memory)
 const SH=/^(\d+)\/(\d+)$/.exec(process.env.SHARD||'');
 if(process.env.SHARD&&!(SH&&+SH[1]>=1&&+SH[1]<=+SH[2])){console.error('SHARD is k/n with 1 <= k <= n, not '+process.env.SHARD);process.exit(1);}
@@ -30,7 +31,7 @@ if(SH){const n=+SH[2],load=new Array(n).fill(0),part=new Map(),alone=RUNS.filter
   alone.forEach((r,i)=>{if(i<n-1){part.set(r,i+1);load[i]=Infinity;}}); // each in a part of its own, the first parts (while one is left for the rest)
   for(const r of RUNS.slice().sort((a,b)=>b[2]-a[2])){if(part.has(r))continue;let k=0;for(let i=1;i<n;i++)if(load[i]<load[k])k=i;if(load[k]===Infinity)k=n-1;load[k]+=r[2];part.set(r,k+1);}
   mine=RUNS.filter(r=>part.get(r)===+SH[1]);}
-const name=r=>r[0].join(' ')+(r[1].ONLY?' (ONLY='+r[1].ONLY+(r[1].PLACES?' PLACES='+r[1].PLACES:'')+')':'')+(r[1].HZ!==undefined?' (HZ='+r[1].HZ+')':'');
+const name=r=>r[0].join(' ')+(r[1].TIER?' (TIER='+r[1].TIER+')':'')+(r[1].ONLY?' (ONLY='+r[1].ONLY+(r[1].PLACES?' PLACES='+r[1].PLACES:'')+')':'')+(r[1].HZ!==undefined?' (HZ='+r[1].HZ+')':'');
 console.log('browser tests'+(SH?' (part '+SH[1]+' of '+SH[2]+', SHARD)':'')+': '+mine.map(name).join('; '));
 if(process.env.DRY){console.log('  (DRY: the list only; ~'+mine.reduce((a,r)=>a+r[2],0)+' s on CI)');process.exit(0);}
 // A run that hangs (28–29 Nov 2026: horizon_page three times on main, its part's machine lost under it or still running at 55 minutes, green on
