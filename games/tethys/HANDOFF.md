@@ -4,6 +4,15 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.357 (19 Dec 2026): the in-cloud fog made exact, tried and dropped; the motion test measures the right things** (CLOUDS.md §16;
+test/motion.js `grain`, `hold`). The exact fog (the register's way out, approved that morning) turned the view inside a cloud into a grey wall: it
+knows only the eye's density, and the land showing through where the cloud thins is the march's. The person chose A: measure the faults where
+they are. Two of v11.356's cloud numbers were the test: low's dots (the screen grouped by the dither's phases reads low's 0.35 scale; 0.63 with
+the clouds off) and the smear (a second of cloud drift). Measured in the clouds' own target and at a held moment, the history leaves the same
+small residue on both tiers, its lag 2 of 255, and low's march size cannot be told from the whole buffer's inside a cloud. Ask the person for
+an F9 the moment the blur in a cloud shows (the pose and path since v11.355), to fly it. Still open from v11.356: the disc at 1 km on high, the
+sea at 2 km.
+
 **v11.356 (19 Dec 2026): the bugs that come back** (`REGRESSIONS.md`; test/motion.js, test/motion.json). The person: the same fixes keep
 coming back, on one tier or the other. The register lists each class — the ring of detail round you, the clouds' flicker and blur, low against
 high, colour steps at hand-overs — the versions behind it and the rule broken. test/motion.js flies them on both tiers (in CI): what stays fixed
@@ -30,13 +39,10 @@ Now 12 m whatever the height, the ring's normal lifted 0.2: the step 9.8% at wor
 tier only; the low keeps v11.352's (nothing tried bettered both places there). Numbered after #357's v11.352. Ask: the headwall, turning, at noon
 and evening — is the line gone; does the far wood read too bright now.
 
-**v11.352 (18 Dec 2026): the clouds' cost** (CLOUDS.md §15; main.js `cloudPx`). Report #354: the clouds 6.9 ms of a 15 ms frame where
-they fill the view. The march is most of it and costs what it marches: no part of a sample is free to cut without changing the picture. Ask the
-person: in the preview, `cloudPx(0.45)` and `cloudPx(0.2)` against `cloudPx(0.8)`, F8 at each and a look while flying — then a fixed budget, one
-by the GPU's clock, or as it is. Next: the tree colour step at the mid→far crown swap.
-
 ## Open
 
+- **The clouds' budget** (v11.352, CLOUDS.md §15): ask the person to try, in the preview, `cloudPx(0.45)` and `cloudPx(0.2)` against
+  `cloudPx(0.8)`, F8 at each and a look while flying — then a fixed budget, one by the GPU's clock, or as it is.
 - **The plan** (analysis_project.md, the person's order, 20 Nov 2026): 1 the recorder (v11.191), 2 the docs (v11.192) and 3 the type checker (v11.193)
   done; 4 the flora's far copies built (v11.194) and struck (v11.201), and the tier that follows the machine (v11.199, the person's call); 7 a fixed step and seeded sim done
   (v11.209, v11.210); 6 three.js: the spike scoped it (4–6 days, analysis_project.md §6), v11.215 did the loading and the fixes that work on both

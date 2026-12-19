@@ -21,10 +21,10 @@
   "deck": {
    "flick": 0.152,
    "flick8": 0,
-   "dots": 0.134,
-   "dotsMoving": 0.087,
-   "smear": 6.56,
-   "blur": 0.058,
+   "dots": 0.989,
+   "dotsMoving": 1.08,
+   "smear": 1.75,
+   "blur": 0.011,
    "scale": 0.5,
    "at": "at(-36005,875,-21906)",
    "dn": 0.94
@@ -56,12 +56,12 @@
    }
   },
   "deck": {
-   "flick": 0.151,
+   "flick": 0.152,
    "flick8": 0.0001,
-   "dots": 0.848,
-   "dotsMoving": 0.948,
-   "smear": 7.35,
-   "blur": 0.207,
+   "dots": 1.325,
+   "dotsMoving": 1.967,
+   "smear": 2.39,
+   "blur": 0.064,
    "scale": 0.35,
    "at": "at(-35705,875,-21906)",
    "dn": 0.26
