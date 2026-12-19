@@ -17432,3 +17432,36 @@ its own moment); the shots of every path. `npm run check`, `npm run build`.
 **Unseen.** Whether these numbers move with what the person sees: the first fix to the disc (above) is where that is learned. The motion paths
 are the bench's places, not yet the person's own F9 paths (v11.355's `--path`); flying a report's path is next.
 
+
+## v11.357 — the in-cloud fog made exact, tried and dropped; the motion test's cloud numbers made right (19 Dec 2026)
+
+The register's way out of the clouds' seesaw (v11.356, item 4, the person that morning: *"And 4, yes that sounds great"*) was the fog near the
+eye inside the deck worked out exactly at every pixel — the eye's density × the ray's length in the deck's band — instead of stepped, dithered
+and kept over frames by the march. **Built, seen, dropped** (CLOUDS.md §16). At the motion test's place in the deck the view went to a flat grey
+wall: the exact fog knows only the density at the eye (0.94 there), carried 500 m; the march takes the field's density at each point, and where
+the cloud thins ahead the land shows through, which is most of what is seen from in a cloud (v11.336). Its flicker, dots and smear were zero
+because nothing was left. On low it took the old dots measure only from 0.85 to 0.52, and smear and blur grew. Sent to the person side by side;
+the person: *"Yes please for the clouds, go with A"* — measure the faults where they are.
+
+**Measured** (a harness at one moment and pose, both tiers; what is kept is now test/motion.js):
+- **Low's "six times the dots" was the test.** `dots` grouped the screen's pixels by the dither's 16 phases; at low's 0.35 scale a march pixel is
+  two or three screen pixels, so the groups read the picture itself: 0.63 with the clouds off. Read in the clouds' own resolved target (its
+  opacity's mean |laplacian| between march pixels, ×1000) the history leaves 1.4 on low and 1.1 on high when still, against 7.2–7.4 with it off.
+- **The smear was the clouds' drift.** The arriving frame was compared with the same pose a second later. With the clock and the drift put back
+  each frame (the same moment held, only the history settling): 1–3 of 255 at 30 m/s, 3–5 at 180 m/s, under 1 in a turn of 0.03 rad a frame.
+- **Low's march size is not the blur in a cloud.** At 0.35, 0.5 and the whole buffer, the same moment: hard to tell apart.
+- **The specks** in low's shot are the trees below through the fog: as many with the upsampling made plain bilinear (1,766 against 1,820).
+- Tried: the history's move threshold scaled to low's march size (the moving residue 2.0 → 1.8, within the run's noise). Not kept.
+
+**Changed** (test only): test/motion.js `grain` (the dither left, read in CLDP's resolved target) for `dots` and `dotsMoving`; `hold` (the clock,
+the tide and the clouds' drift put back before each frame) for the held frame, and the arriving frame snapped as each held one is, so the camera
+is where the pose puts it in both; `FXOFF=a,b` runs with those switches off. Held (test/motion.json, deck): high dots 0.989, dotsMoving 1.08,
+smear 1.75, blur 0.011; low 1.325, 1.967, 2.39, 0.064 (flicker unchanged). The run gives the same numbers twice. REGRESSIONS.md: the findings
+corrected, and a rule — check a new measure against the thing switched off before believing it.
+
+**What it cost.** Nothing in the game (no source changed). CI: the deck runs as long as before.
+
+**Checked.** test/motion.js deck on both tiers, twice, the same to the digit; `npm run check`, `npm run build`.
+
+**Unseen.** What the person sees as blur in a cloud on low, if not the march's size: the next evidence is their F9 at that moment (the pose and
+path since v11.355), flown by the motion test.

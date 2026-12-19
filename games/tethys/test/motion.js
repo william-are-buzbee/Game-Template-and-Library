@@ -11,10 +11,14 @@
 //            to the eye at 2,000 m.
 //   deck     inside the deck by the peak (the person's highland): the field's density at the eye nearest 0.6 over a grid 3 km round it, a
 //            quarter of the way up, looking 14° down at the land through it (as the person's photo of 19 Dec 2026): `flick` the still frames'
-//            flicker (each pixel's |second difference in time|, luminance of 255, mean), `flick8` the share over 8; `dots` the imprint of the
-//            march's 4×4 dither (the luminance's mean over each of its 16 phases, their spread); then flown 30 frames (0.5 m and 0.01 rad a frame)
-//            and the frame it arrives at against the same pose held 60 frames: `smear` their mean |difference|, `blur` the detail lost (1 −
-//            the arriving frame's mean |laplacian| over the held one's), `dotsMoving` the dither's imprint arriving.
+//            flicker (each pixel's |second difference in time|, luminance of 255, mean), `flick8` the share over 8; `dots` what is left of the
+//            march's 4×4 dither after its history, read in the clouds' own target (the resolved cloud's opacity, its mean |laplacian| between
+//            neighbouring march pixels, ×1000 — the same on every tier whatever its scale); then flown 30 frames (0.5 m and 0.01 rad a frame)
+//            and the frame it arrives at against the same pose and the same moment held 60 frames (the clock and the clouds' drift put back
+//            each frame, so only the history settles): `smear` their mean |difference|, `blur` the detail lost (1 − the arriving frame's mean
+//            |laplacian| over the settled one's), `dotsMoving` the dither left arriving.
+//            To v11.356 `dots` was the screen's luminance over the 16 phases, which read low's 0.35 scale (2 or 3 pixels a march pixel) as dots
+//            with the clouds off (0.63); and the held frame was a second later, so `smear` was the clouds' drift (6.6 of it; 1.9 the history's).
 //   horizon  2.2 km over the coast wood facing the sea, level (PLACES.high): the horizon's rows (±24 round the middle) held still, then turning
 //            0.02 rad a frame, each frame's columns brought onto the middle one's (a level turn moves the horizon's rows sideways only):
 //            `flick`, `flick8`, `turnFlick`, `turnFlick8`.
@@ -22,7 +26,7 @@
 // Each number is a fault's size (lower is better). test/motion.json holds them per tier; --check fails a number grown past both ×(1+GROW) and
 // +FLOOR of its kind over the held one (a fix makes it smaller: --update commits the new); with neither it prints the table only.
 //   node test/motion.js [--check|--update]     TIER=low|high one tier (both by default); ONLY=ring,deck,horizon; BASE=<dir> another tree's sources
-//   SIZE=640x360 (the held numbers are at it); SHOTS=1 writes the frames' means and the arriving/held frames to test/render/motion_*.png
+//   FXOFF=deckFog,… those switches off (what one of them does); SIZE=640x360 (the held numbers are at it); SHOTS=1 writes the frames' means and the arriving/held frames to test/render/motion_*.png
 // Needs Playwright and cdnjs; `npm run smoke` (CI: test/browsers.js, a tier and a path a run), not --test. ~5 min a tier here; the same run twice agrees to ~7% (cells and creatures stream on their own time)
 'use strict';
 const fs=require('fs'),path=require('path');
@@ -34,7 +38,7 @@ const [W,H]=(process.env.SIZE||'640x360').split('x').map(Number);
 const TIERS=(process.env.TIER||'high,low').split(',');
 const ONLY=(process.env.ONLY||'ring,deck,horizon').split(',');
 const JSONF=path.join(here,'test','motion.json');
-const GROW=0.3,FLOOR={fixed:1,frame:Infinity,flick:0.4,flick8:0.01,dots:0.4,smear:1.5,blur:0.08}; // a number fails grown past both; `at` is where, never a fault
+const GROW=0.3,FLOOR={fixed:1,frame:Infinity,flick:0.4,flick8:0.01,dots:0.5,smear:1.5,blur:0.08}; // a number fails grown past both; `at` is where, never a fault
 const HEIGHTS=[300,1000,2000],RING_F=36,DECK_DN=0.6;
 
 // ---- in the page: the grab and the measures (installed once) ----
@@ -57,6 +61,11 @@ function install(){
     for(let i=0;i<w;i++){const x=i+0.5-w/2,xs=f*Math.tan(Math.atan(x/f)-t)+w/2-0.5,i0=Math.floor(xs),u=xs-i0;if(i0<0||i0+1>=w)continue;for(let j=0;j<h;j++){const k=j*w;O[k+i]=L[k+i0]*(1-u)+L[k+i0+1]*u;}}return {w,h,L:O};};
   M.sec=(A,B,C,rows)=>{const {w,h}=B;if(A.L.length!==B.L.length||C.L.length!==B.L.length)throw new Error('motion: the frames are of two sizes');let s=0,o=0,n=0;const j0=rows?rows[0]:0,j1=rows?rows[1]:h;for(let j=j0;j<j1;j++)for(let i=0;i<w;i++){const k=j*w+i,d=Math.abs(B.L[k]-(A.L[k]+C.L[k])/2);if(d!==d)continue;s+=d;if(d>8)o++;n++;}return [s/n,o/n];};
   // the march's dither: its 4×4 cells are the clouds' target's pixels (atmosphere.js CLDP), scale s of the drawing buffer's
+  // the dither left in the clouds' resolved target (atmosphere.js CLDP: the history's output this frame), its opacity's mean |laplacian| ×1000
+  M.grain=()=>{const P=CLDP,rt=P.rh[1-P.ph],gl=renderer.getContext(),w=rt.width,h=rt.height,f=new Float32Array(w*h*4);renderer.setRenderTarget(rt);gl.readPixels(0,0,w,h,gl.RGBA,gl.FLOAT,f);renderer.setRenderTarget(null);
+    let s=0,n=0;for(let j=1;j<h-1;j++)for(let i=1;i<w-1;i++){const k=(j*w+i)*4+3;s+=Math.abs(4*f[k]-f[k-4]-f[k+4]-f[k-4*w]-f[k+4*w]);n++;}return {dots:250*s/n,s:w/renderer.getContext().drawingBufferWidth};};
+  // the clock and the clouds' drift kept, put back before each frame: the same moment held, so only the march's history moves
+  M.hold=()=>{const S={t,h:clockH,w:[SKY.windOff[0],SKY.windOff[1]]};return ()=>{t=S.t;clockH=S.h;TIDE=tideAt(clockH);SKY.windOff[0]=S.w[0];SKY.windOff[1]=S.w[1];};};
   M.dots=(G)=>{const {w,h,L}=G;let s=1;try{if(CLDP&&CLDP.rt)s=CLDP.rt.width/w;}catch(e){}const S=new Float64Array(16),N=new Float64Array(16);
     for(let j=0;j<h;j++){const cj=Math.floor(j*s)&3;for(let i=0;i<w;i++){const c=cj*4+(Math.floor(i*s)&3);S[c]+=L[j*w+i];N[c]++;}}
     let m=0,c=0;const v=[];for(let k=0;k<16;k++)if(N[k]){v.push(S[k]/N[k]);m+=S[k]/N[k];c++;}m/=c;let q=0;for(const x of v)q+=(x-m)*(x-m);return {dots:Math.sqrt(q/c),s};};
@@ -93,12 +102,14 @@ async function deck(page,shots){const p=PLACES.peak;await page.evaluate(()=>wind
   const still=[];for(let f=0;f<10;f++)still.push(await page.evaluate(()=>{const M=window.__mo;M.step(1,true);const G=M.grab(),F=window.__f;F.push(G);if(F.length>3)F.shift();
     if(F.length<3)return null;return M.sec(F[0],F[1],F[2]);}));
   const s=still.filter(Boolean),flick=s.reduce((a,v)=>a+v[0],0)/s.length,flick8=s.reduce((a,v)=>a+v[1],0)/s.length;
-  const d=await page.evaluate(()=>{const M=window.__mo;return M.dots(window.__f[window.__f.length-1]);});
+  const d=await page.evaluate(()=>window.__mo.grain());
   const fly=()=>{const M=window.__mo,P=player,yw=P.yaw+0.01;M.pose(P.pos.x-Math.sin(yw)*0.5,P.pos.y,P.pos.z-Math.cos(yw)*0.5,yw,-0.25,false);M.step(1,true);};
   for(let f=0;f<29;f++)await page.evaluate(fly);
-  // the last frame flown and read in one task: the drawing buffer is the page's only until the browser shows it (a read in the next call is black)
-  const m=await page.evaluate(([sh,fs])=>{const M=window.__mo;(0,eval)('('+fs+')')();const A=M.grab();window.__A=A;M.step(60,true);const B=M.grab(),o={smear:M.mad(A,B),blur:Math.max(0,1-M.lap(A)/M.lap(B)),dotsMoving:M.dots(A).dots};
-    if(sh){o.a=M.png(A);o.b=M.png(B);}window.__A=null;window.__f=null;return o;},[!!shots,fly.toString()]);
+  // the 30th frame flown (snapped, as each held one is: the camera where the pose puts it) and read in one task: the drawing buffer is the page's only until the browser shows it (a read in the next call is black)
+  const m=await page.evaluate(sh=>{const M=window.__mo,P=player,yw=P.yaw+0.01,x=P.pos.x-Math.sin(yw)*0.5,y=P.pos.y,z=P.pos.z-Math.cos(yw)*0.5,back=M.hold();
+    M.pose(x,y,z,yw,-0.25,true);M.step(1,true);const A=M.grab(),dm=M.grain().dots;window.__A=A;for(let i=0;i<60;i++){back();M.pose(x,y,z,yw,-0.25,true);M.step(1,true);}
+    const B=M.grab(),o={smear:M.mad(A,B),blur:Math.max(0,1-M.lap(A)/M.lap(B)),dotsMoving:dm};
+    if(sh){o.a=M.png(A);o.b=M.png(B);}window.__A=null;window.__f=null;return o;},!!shots);
   if(m.a){shots('deck_arriving',m.a);shots('deck_held',m.b);}
   return {flick:+flick.toFixed(3),flick8:+flick8.toFixed(4),dots:+d.dots.toFixed(3),dotsMoving:+m.dotsMoving.toFixed(3),smear:+m.smear.toFixed(2),blur:+m.blur.toFixed(3),scale:+d.s.toFixed(3),at:'at('+Math.round(at.x)+','+Math.round(at.y)+','+Math.round(at.z)+')',dn:+at.dn.toFixed(2)};}
 async function horizon(page,shots){const p=PLACES.high;await page.evaluate(()=>window.__mo.moment());
@@ -117,7 +128,7 @@ const KIND=k=>k.replace(/^turn(.)/,(m,c)=>c.toLowerCase()).replace(/Moving$/,'')
   for(const tier of TIERS){process.env.TIER=tier;const P=await open(pw,ROOT,{width:W,height:H});
     try{await bootThrough(P.page);
       await P.page.evaluate(()=>{const rf=window.renderFrame;window.renderFrame=function(){};choose(0);window.__step(3);window.renderFrame=rf;});
-      const info=await P.page.evaluate(install);if(info.tier!==tier){console.log('the page is at the '+info.tier+' tier, not '+tier);fails++;}
+      const info=await P.page.evaluate(install);if(process.env.FXOFF)await P.page.evaluate(k=>{for(const n of k.split(','))FX[n]=false;fxApply();},process.env.FXOFF); // FXOFF=a,b: those switches off, to measure what one of them doesif(info.tier!==tier){console.log('the page is at the '+info.tier+' tier, not '+tier);fails++;}
       const shots=process.env.SHOTS?(name,g)=>{const {png}=require('./png.js');fs.mkdirSync(shotDir,{recursive:true});const f=path.join(shotDir,'motion_'+tier+'_'+name+'.png');fs.writeFileSync(f,png(Buffer.from(g.rgb),g.w,g.h));console.log('  '+path.relative(here,f));}:null;
       const r={buf:info.buf};
       if(ONLY.includes('ring'))r.ring=await ring(P.page,shots);

@@ -542,3 +542,33 @@ On a GPU the proportions differ: a full-screen pass of a few hundred instruction
   is not, with a margin so it does not hunt (a change of size starts the history again: a frame of the dither).
 - **A quarter of the march's pixels a frame**, the rest from the history (the usual temporal way): 75% less at full size in a still view, but smear
   in motion — the history is what gave the dots and the blur before (§14). Not recommended.
+
+## 16. The fog inside the deck made exact: tried and dropped (v11.357, 19 Dec 2026)
+
+**Proposed** (19 Dec 2026, with the regression register, REGRESSIONS.md class 2): inside the deck, the fog near the eye computed exactly at every
+pixel (the eye's density × the ray's length in the deck's band, to 500 m or the world), not stepped, dithered and kept over frames by the march.
+The person: *"And 4, yes that sounds great."*
+
+**Built and seen** (unpushed): at the motion test's place in the deck (the eye's density 0.94), the view went to a flat grey wall. The prototype's
+flicker, dots and smear were zero only because nothing was left to see. The exact fog can know only the density at the eye; the marched fog
+(v11.336's sheets, §11) takes the field's density at each point along the ray. Where the cloud thins 100 m ahead, the land shows through, and that
+is most of what the person sees in a cloud. The proposal's premise, that inside the deck there is only fog, was wrong. On low it took the dots
+from 0.85 to 0.52 by the old measure, and smear and blur grew.
+
+**Decided** (the person, 19 Dec 2026): *"Yes please for the clouds, go with A"* — the exact fog dropped; the faults measured and fixed where they
+are. **Measured**, at the same moment and pose on both tiers (scratch harness; test/motion.js since v11.357):
+- **The dots.** Read in the clouds' own target (the resolved opacity's mean |laplacian| between march pixels, ×1000), the history leaves the
+  same small residue on both tiers when still (1.4 low, 1.1 high; 7.2–7.4 without the history). Low's "six times high's" was the test's own error:
+  its measure grouped the screen's pixels by the dither's 16 phases, and at low's 0.35 scale (two or three pixels a march pixel) that reads the
+  picture itself — 0.63 with the clouds off.
+- **The smear.** The frame on arriving against the same pose held a second later was mostly the clouds' drift in that second. Against the same
+  moment held, the history settled: 1–3 of 255 at 30 m/s, 3–5 at 180 m/s (the near sheets, reprojected by the cloud's mean distance), under 1 in a
+  turn of 0.03 rad a frame.
+- **The resolution.** Low's march at 0.35, 0.5 and the whole buffer, same moment: in a cloud the three can hardly be told apart. The fog is soft
+  because fog is; the march's size is not what blurs it there.
+- **The specks** in low's shot are the trees on the land below, seen through the fog — the same marks with the cloud's upsampling made plain
+  bilinear (1,766 against 1,820 outliers).
+
+Left: the moving residue on low (2.0 against high's 1.1, at different places in the deck); scaling the history's move threshold to low's march
+size took it to 1.8, within the run's noise, so not kept. The next evidence is an F9 from the person at the moment the blur shows: since v11.355
+it carries the pose, the camera's angles and the path, and the motion test can fly it.

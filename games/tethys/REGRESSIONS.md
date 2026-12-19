@@ -66,9 +66,9 @@ cut away by distance, the regions round them not — a disc under you by constru
 **The rule.** The march is undersampled three ways at once (a part-resolution target, a 4×4 dithered start, steps up to 600 m–2 km) and leans on
 a history to hide it. **Anything computed per pixel from the dithered march prints the dither** (dots, a grid, hatching, streaks) unless averaged
 over the 4×4; **anything averaged over time breaks in motion** (smear, flecks, blur); fixed steps give **rings by distance**; and the horizon
-collects all three, its rays the longest. The seesaw: less history shows the steps and the dither, more history smears in motion. The way out
-the person chose on 19 Dec 2026: the fog inside the deck made exact (density × path, no steps, no history there; CLOUDS.md). → test/motion.js
-`deck`, `horizon`.
+collects all three, its rays the longest. The seesaw: less history shows the steps and the dither, more history smears in motion. Tried and
+dropped (v11.357, CLOUDS.md §16): the fog inside the deck made exact — it can know only the eye's density, and the land showing through where the
+cloud thins ahead is what the march's steps buy. → test/motion.js `deck`, `horizon`.
 
 ## 3. Low and high
 
@@ -120,12 +120,18 @@ there from then on — the way a fix stops coming back. `SHOTS=1` writes what it
 | path | what it flies | numbers | the class |
 |---|---|---|---|
 | ring | over the coast wood at 300, 1,000 and 2,000 m, the clouds cleared, looking straight down, flying east 10 m a frame: the frames' mean, in which the ground blurs and whatever is fixed to the eye stays sharp | `fixed` (the steepest 1% of the mean's gradient along the flight) | 1 |
-| deck | inside the deck by the peak, looking 14° down at the land through it; held still, then flown 30 frames and the arriving frame against the same pose held | `flick`, `flick8`, `dots`, `dotsMoving`, `smear`, `blur` | 2 |
+| deck | inside the deck by the peak, looking 14° down at the land through it; held still, then flown 30 frames and the arriving frame against the same pose at the same moment held | `flick`, `flick8`, `dots`, `dotsMoving`, `smear`, `blur` | 2 |
 | horizon | 2.2 km over the coast wood, level, facing the sea over the deck; held still, then turning 0.02 rad a frame | `flick`, `flick8`, `turnFlick`, `turnFlick8` | 2 |
 
 What it found on its first flight (v11.356): on the high tier at 1,000 m, a disc of other ground ~0.9 km out, its rim
 bluish, fixed round the eye while the land scrolls (`fixed` 3.74, against 1.23 at 300 m; on low 1.32: no disc) — the person's ring, centred
 behind the flight; at 2,000 m on both tiers, a pale patch of sea with a stepped edge where the coast comes into view, fixed to the eye the same
-way (2.54 high, 2.60 low). Inside the deck the arriving frame differs from the held one by 6.6 (high) and 7.4 (low) of 255 on the mean, and
-the dither's imprint is six times the high tier's on low (0.85 against 0.13; its march target 0.35 of the buffer). Neither is diagnosed yet:
-found, held, and the next fixes' measure.
+way (2.54 high, 2.60 low). Inside the deck, v11.356 read a smear of 6.6
+(high) and 7.4 (low) of 255 and low's dither six times high's: both were the test. The held frame was a second later, so the smear was the
+clouds' drift; the dots were the screen grouped by the dither's phases, which at low's 0.35 scale reads the picture (0.63 with the clouds off).
+Measured right (v11.357: the dither left in the clouds' own target, the arriving frame against the same moment held): dots 1.0 high and 1.3 low
+still, 1.1 and 2.0 arriving; the history's lag 1.8 and 2.4 of 255 (CLOUDS.md §16). The disc and the sea are not diagnosed yet: found, held, and
+the next fixes' measure.
+
+**A measure can be the bug.** Check a new number against the thing switched off (the clouds off, the history off, the same moment) before
+believing it; v11.356's two cloud numbers were each mostly something else.
