@@ -239,7 +239,7 @@ body.creator #title{opacity:0!important}
 <div id="fade" class="layer"></div>
 <canvas id="spark" class="layer"></canvas>
 <div id="stats"></div>
-<script>window.TETHYS_BUILD={v:"v11.352",wh:"df82e0a3d5053255"};</script>
+<script>window.TETHYS_BUILD={v:"v11.353",wh:"3c16df5414578a91"};</script>
 <script>
 // loader.js — the page's loader, in tethys.html only, outside the game's bundle and before it: three.js and the world cache fetched side by side, then the
 // game. Since v11.215 (three.js-ready) three.js is loaded as a module — every release after r160 is only that — with import(); its exports are copied onto
@@ -4371,12 +4371,17 @@ const TREE_LOD={d:120,fade:1,hs:[6/9,1,12/9]};
 // v11.344 (LAND.md decided 19, "The field"): past the regions, the field (horizon.js FIELD) — crowns made from the horizon's own land, thinned by
 // distance with the survivors widened — to WOOD_FIELD.far, and the rise moved out to its end. end: where the regions' crowns hand over to it, each
 // tree at its own distance (where the built regions end); sp the field's spacing at full cover (a fifth of the horizon's lattice step: 20 m high,
-// 40 low), tile its tiles in lattice steps, w its crowns' width over r (round m168's coast wood the regions stand 92,686 crowns where the field
-// makes 33,232: 1.8 covers the same ground by the crowns' area), hk its height over the canopy's (0.75 + 0.3 × a hash: the regions' mean top), fade the share of a
-// tree's thinning over which it shrinks away (no pop), step the metres moved between packs and turn the radians turned (a pack
-// holds the tiles within cone radians of the view's sides), ms its tiles' making a frame; shape a crown's ring, apex and
-// foot over its height and r its radius (the pagoda's, far.js crownShape, near enough for all), wmax the most it is widened, l its light on the canopy's.
-const WOOD_FIELD={end:[FAR+250,FAR+500],far:Q.lod>0?5000:8000,sp:Q.hz/5,tile:5,w:1.8,wmax:4,fade:0.2,step:50,turn:0.25,cone:0.35,ms:2,shape:[0.85,1.03,0.56],r:0.41,l:1.26,hk:[0.75,0.3]};
+// 40 low), tile its tiles in lattice steps, rs a crown's radius over sp (v11.353, the high tier: the ground one place stands for, whatever the
+// trees' height — to v11.352 r × w of the crown's height, w its crowns' width over r: round m168's coast wood the regions stand 92,686 crowns where
+// the field makes 33,232, so 1.8 covers the same ground by the crowns' area there; where the trees are short and many it left a quarter of the
+// ground the regions' crowns cover bare), hk its height over the canopy's (0.75 + 0.3 × a hash: the regions' mean top), fade the share of a tree's
+// thinning over which it shrinks away (no pop), step the metres moved between packs and turn the radians turned (a pack holds the tiles within
+// cone radians of the view's sides), ms its tiles' making a frame; shape a crown's ring, apex and foot over its height (the pagoda's, far.js
+// crownShape, near enough for all), wmax the most it is widened, lift its ring's normal's rise (v11.353, the high tier: to v11.352 level, so a
+// crown's flat top took the light of a steep one — 5–10% darker than the regions' crowns, their faces ~0.9 up, at a high sun; LAND.md "The
+// field"), l its light on the canopy's. The low tier keeps v11.352's (rs 0, lift 0): there it matched at the headwall, and no width or lift tried
+// bettered both places measured.
+const WOOD_FIELD={end:[FAR+250,FAR+500],far:Q.lod>0?5000:8000,sp:Q.hz/5,tile:5,rs:Q.lod>0?0:0.6,w:1.8,wmax:4,fade:0.2,step:50,turn:0.25,cone:0.35,ms:2,shape:[0.85,1.03,0.56],r:0.41,lift:Q.lod>0?0:0.2,l:1.26,hk:[0.75,0.3]};
 const WOOD_RISE=[WOOD_FIELD.far*0.8,WOOD_FIELD.far]; // v11.344: the field's end; v11.343 [FAR+250, FAR+500], where the regions end; to v11.342 [FAR*0.65,FAR*0.85] — m: the wood's shell rises the rest of the way to the canopy's top over these (woodGLSL, horizon.js HZ_WOOD); to v11.289 all of it over FLORA_FAR − FLORA_FADE … FLORA_FAR, where the trees ended
 // The fill (v11.290): from r[0] to r[1] the shell rises to h of the canopy's height, in the canopy's colour at l of its light. The plates are a sheet thick, so from a
 // low eye a far stand is its trunks, the plates edge-on between them (the real trees at 300–450 m were that to v11.289, the shell hiding it past them): the fill is the
@@ -18161,13 +18166,13 @@ function fieldSees(x,y,z,r){const P=frustum.planes;if(!P)return true;for(let i=0
 function fieldShare(d){const r=WOOD_FIELD.end[1]/Math.max(d,1);return Math.min(1,r*r);} // the share of a tile's crowns standing at d (the shader's k)
 const FIELD_MAT=(()=>{const FL=WOOD_FIELD,f=v=>v.toFixed(4),E0=f(FL.end[0]),E1=f(FL.end[1]),G='{gl_Position=vec4(2.0,2.0,2.0,1.0);return;}',m=hzMat(HZ_VS_HEAD+'attribute vec4 aP;attribute vec4 aQ;varying vec3 vCol;varying vec3 vN;void main(){'+
   'vec3 cb=(modelMatrix*vec4(aP.xyz,1.0)).xyz;float ld=distance(cb,uFogC),hf=aP.w,k=min(1.0,'+E1+'/max(ld,1.0));k*=k;if(hf>=k||ld<mix('+E0+','+E1+',fract(hf*61.7)))'+G+
-  'float s=(1.0-smoothstep(k*'+f(1-FL.fade)+',k,hf))*(1.0-smoothstep('+f(WOOD_RISE[0])+','+f(WOOD_RISE[1])+',ld)),H=aQ.x*s,r='+f(FL.r*FL.w)+'*min(inversesqrt(k),'+f(FL.wmax)+')*H,yw=fract(hf*113.0)*6.2832,cy=cos(yw),sy=sin(yw);'+
+  'float s=(1.0-smoothstep(k*'+f(1-FL.fade)+',k,hf))*(1.0-smoothstep('+f(WOOD_RISE[0])+','+f(WOOD_RISE[1])+',ld)),H=aQ.x*s,r='+(FL.rs>0?f(FL.rs*FL.sp)+'*min(inversesqrt(k),'+f(FL.wmax)+')*s,':f(FL.r*FL.w)+'*min(inversesqrt(k),'+f(FL.wmax)+')*H,')+'yw=fract(hf*113.0)*6.2832,cy=cos(yw),sy=sin(yw);'+
   'vec2 px=vec2(cy*position.x-sy*position.z,sy*position.x+cy*position.z),nx=vec2(cy*normal.x-sy*normal.z,sy*normal.x+cy*normal.z);float yy=position.y>0.5?'+f(FL.shape[1])+':(position.y<-0.5?'+f(FL.shape[2])+':'+f(FL.shape[0])+');'+
-  'vN=vec3(nx.x,normal.y,nx.y);'+ // the ring's out, the apex's up, the foot's down: smooth between
+  'vN=vec3(nx.x,normal.y,nx.y);'+ // the ring's out and a little up (WOOD_FIELD.lift), the apex's up, the foot's down: smooth between
   'vec4 w=vec4(cb.x+px.x*r,cb.y+yy*H,cb.z+px.y*r,1.0);vec2 dd=w.xz-uFogC.xz;w.y-=dot(dd,dd)*'+(0.5/HZ_R).toExponential(6)+';vec4 mv=viewMatrix*w;vFogDepth=length(mv.xyz);vFogPos=w.xyz;vCol=color*aQ.yzw;gl_Position=projectionMatrix*mv;}',
   HZ_CROWN_FS);Object.assign(m.uniforms,{uHzMin:{value:0},uHzKey:HZ_LIT.key,uHzFS:HZ_LIT.fs,uHzFG:HZ_LIT.fg});return m;})();
 function fieldGeo(cap){const g=new THREE.InstancedBufferGeometry(),pos=[],nor=[],col=[],ku=[1.06,1.06,1.0],kd=[0.86,0.88,0.9].map(v=>v*WOOD_LENS.kd),ix=[]; // far.js CROWN_GEO's colours, three sides on five shared vertices (the ring, the apex, the foot: smooth, a blob at its distance; 6 triangles, 5 vertices)
-  for(let i=0;i<3;i++){const a=i/3*TAU;pos.push(Math.cos(a),0,Math.sin(a));nor.push(Math.cos(a),0,Math.sin(a));col.push(ku[0],ku[1],ku[2]);ix.push(i,3,(i+1)%3,i,(i+1)%3,4);} // wound as CROWN_GEO's: the face looks out
+  for(let i=0;i<3;i++){const a=i/3*TAU;pos.push(Math.cos(a),0,Math.sin(a));nor.push(Math.cos(a),WOOD_FIELD.lift,Math.sin(a));col.push(ku[0],ku[1],ku[2]);ix.push(i,3,(i+1)%3,i,(i+1)%3,4);} // wound as CROWN_GEO's: the face looks out
   pos.push(0,1,0,0,-1,0);nor.push(0,1,0,0,-1,0);col.push(ku[0],ku[1],ku[2],kd[0],kd[1],kd[2]);
   g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(ix);
   for(const a of ['aP','aQ'])g.setAttribute(a,new THREE.InstancedBufferAttribute(new Float32Array(cap*4),4).setUsage(THREE.DynamicDrawUsage));g.instanceCount=0;return g;}
