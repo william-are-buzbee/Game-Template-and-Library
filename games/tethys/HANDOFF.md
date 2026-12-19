@@ -4,6 +4,12 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.356 (19 Dec 2026): the bugs that come back** (`REGRESSIONS.md`; test/motion.js, test/motion.json). The person: the same fixes keep
+coming back, on one tier or the other. The register lists each class — the ring of detail round you, the clouds' flicker and blur, low against
+high, colour steps at hand-overs — the versions behind it and the rule broken. test/motion.js flies them on both tiers (in CI): what stays fixed
+to the eye while flying over land at 300 m–2 km, flicker, the dither's dots and the smear inside the deck, flicker at the horizon still and
+turning. First flight: a disc of other ground ~0.9 km out fixed round you at 1,000 m on high (not on low), a pale sea fixed to the eye at the coast from 2 km on both, the low tier's dither imprint 6× high's inside the deck. Next: the fog inside the deck made exact (the person's yes, 19 Dec), then the disc.
+
 **v11.355 (19 Dec 2026): reports and photos you can stand in again** (main.js `at`; rec.js `recPose`, `recAt`, the path; test/report.js
 `--path`). The person: the same bugs keep coming back, and a report should carry *"angle you are facing and also angle of camera"*. The
 readout's position is now `at(x,y,z,yaw,pitch,clock[,body])`, and the console's `at()` takes exactly that — the place, the camera's angles, the
@@ -28,12 +34,6 @@ and evening — is the line gone; does the far wood read too bright now.
 they fill the view. The march is most of it and costs what it marches: no part of a sample is free to cut without changing the picture. Ask the
 person: in the preview, `cloudPx(0.45)` and `cloudPx(0.2)` against `cloudPx(0.8)`, F8 at each and a look while flying — then a fixed budget, one
 by the GPU's clock, or as it is. Next: the tree colour step at the mid→far crown swap.
-
-**v11.351 (18 Dec 2026): the clouds' resolve** (atmosphere.js `CLDP`'s resolve, `cldUp`, `CLD_OVER.zs`; CLOUDS.md §14). The person's dots
-mid-jump and dashed line across the far clouds, at night in the deck. The history was taken by a distance the dithered march writes, so moving it
-printed the dither (×4.25 → ×1.17 mid-jump); and the far sea against the sky beside it was matched by depth as a leaf against the sky (now past
-30 km all depths are the sky's there). Stacked on #355. Ask: the same two places — jump, turn, and fly through a cloud: dots, dashes, blur. Next:
-the clouds' cost.
 
 ## Open
 

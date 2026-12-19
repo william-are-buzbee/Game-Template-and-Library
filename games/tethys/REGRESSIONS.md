@@ -1,0 +1,131 @@
+# REGRESSIONS — tethys: the bugs that come back
+
+The person, 19 Dec 2026: *"we've had a few passes through the same sort of bug fixes multiple times … I wonder if we truly are fixing these bugs
+or just on one version of the game … Help me help you."* This file lists each class of bug that has come back, what caused it each time,
+the rule those causes break, and the test that now holds it. **Read it before any change to a hand-over, a level of detail, the clouds, the
+sea's edge or a tier's constants**, and add a row when the class comes back. Each version's full story is its CHANGELOG entry.
+
+How to stand where the person saw it: their photo's readout and their F9 report give `at(x,y,z,yaw,pitch,clock)` (v11.355), which the console's
+`at()` takes as it is; `node test/report.js --search` gives the report's `AT=` line for the benches, and `--path` the 10 s flown before it.
+
+## What every class has in common
+
+- **Checked held still, seen in motion.** v11.317, 321, 324→350, 328, 330, 346 and 351 each closed on still frames and came back in a video, a
+  filmstrip or mid-jump. A still proves the picture, not the frame after it. → test/motion.js flies.
+- **Checked on one tier.** The low tier is not a quality knob but another world: FAR 1000 against 1600, 28 cloud steps against 80, the clouds'
+  target 0.35 of the buffer against 0.5, no multisampling, its own distances for every copy (`Q`, scene.js). Every hand-over sits elsewhere on it,
+  and a constant tuned on one tier is a different fix on the other (v11.343, v11.353). The person may be on low without knowing (v11.340).
+  → test/motion.js runs both.
+- **Judged with the clouds off.** The woods were judged with the deck cleared (v11.345, v11.346); the person flies in it.
+- **Each fix added a hand-over.** v11.290 → v11.354 added the middle copy, the far copy, the regions' copy, the crowns, the field, the far shrubs,
+  the shell's rise, the ground's fade: each a band with its own constants a tier, each a new place for a line.
+
+## 1. The ring of detail round the player
+
+*"a ring of rendering around the player … generating things below you in higher fidelity even if you're 2000 meters in the air"* (19 Dec 2026);
+*"Im at 2000 meters … I look down and see this empty circle below me"* (v11.319); *"a line there that is essentially the rendering of higher
+res or fidelity ground"* (v11.323); *"they grow out of the ground in a circle around you"* (v11.342); *"if you turn your angle the line … moves"*
+(v11.346); *"Watch as I do nothing but rotate my camera, and you can see the line move"* (v11.350).
+
+| version | cause | fix |
+|---|---|---|
+| v11.155, 157 | a hard cut at a plant's reach; rocks drawn only as far as cells load (430 m) | a fade into the plant's own origin; boulders to the far layer |
+| v11.289 | the near sea's grid cut by the far plane, the far disc a flat mirror | a blend by distance (round) |
+| v11.290 | trees stopped at the cells' edge (450 m), a smooth shell behind | far copies to the roof; the same tree near and far (`woodPick`) |
+| v11.319 (#304) | the horizon sea's hole under the eye assumed the main pass filled it; from 1.6 km up it did not | the hole held inside what the main pass reaches |
+| v11.322 | the veil over a drawn floor differed from an undrawn one (3, 4, −2 of 255) | the veil eased to the whole ray's |
+| v11.323 | cells and the far mesh each coloured the ground by their own slope: a square of greyer ground under the player | `FAR_TWIN` by 3D distance |
+| v11.324 | the ground's fade at 0.82–0.97 of FAR **by view depth** | (became v11.350's line) |
+| v11.342 | past 450 m the regions' copy over a bright fill sheet | the fill in shade |
+| v11.346 (#349) | near cells' crowns skipped while their pool copies ended at the same swap: neither drew | the near cells' crowns packed |
+| v11.350 (#355) | the ground's fade and the crowns' hand-over by view depth: a plane square to the view, sweeping with each turn | both by distance from the eye |
+| v11.353 (#358) | the field's crowns sized and lit unlike the regions' (high tier only fixed) | the radius by spacing, the normal lifted |
+
+**The rule.** A hand-over is invisible only if (a) it is measured as **3D distance from the eye**: view depth sweeps with the head (v11.324 →
+v11.350), distance along the ground leaves a disc under you at height; (b) **both sides draw the same thing**: the same tree, light, cover; (c)
+**nothing is in neither** (v11.319's hole, v11.346's gap). Open (19 Dec 2026): the cells stream round the player's place on the ground (chunks.js,
+the 5×5 round `player.pos.x/z`) whatever the height, while the cuts are by 3D distance: from 2 km up the cells under you are made in full and
+cut away by distance, the regions round them not — a disc under you by construction. → test/motion.js `ring`.
+
+## 2. Flicker, dots, streaks and blur in the clouds
+
+*"Flickering through clouds, especially on the horizon"* (19 Dec 2026); *"the old flickering on the horizon"*, a grid of dots mid-jump (v11.351);
+*"clouds are incredibly blurry"* (v11.317); the blur inside the deck in the 19 Dec photo, `at(-32457,1275,-19490,…)`, low tier.
+
+| version | cause | fix |
+|---|---|---|
+| v11.314 | from above, a ray crosses the deck in a few long steps; the upsampled 4×4 dither read as hatching | a 4×4 box; a magic-square dither |
+| v11.317 | the box 10–16 px wide at a halved buffer; low's 28 steps ran out short of the deck | the dither turned each frame and a history (CLDT) |
+| v11.327 | a level ray's least step ~600 m, its first sample anywhere in it: a checkered band | fine steps near the fog |
+| v11.328 (#317) | the history clamped across leaf and sky: flecks while moving | the clamp by depth |
+| v11.329 | steps of 600 m from inside the deck: a cloud a step wide hit or missed by the jitter, its opacity the share of frames | steps from 30 m |
+| v11.330 | the history found by direction only: a line dragged down while falling | the history by the eye's move |
+| v11.331, 333, 336 | a noise octave finer than a step aliased into the jitter's grid: speckle, streaks | read at the step's mip |
+| v11.351 (#355) | the history taken by a distance the dithered march writes: the pattern printed when moving (×4.25); far sea against sky by depth: dashes | the distance over the 4×4; past 30 km all sky |
+
+**The rule.** The march is undersampled three ways at once (a part-resolution target, a 4×4 dithered start, steps up to 600 m–2 km) and leans on
+a history to hide it. **Anything computed per pixel from the dithered march prints the dither** (dots, a grid, hatching, streaks) unless averaged
+over the 4×4; **anything averaged over time breaks in motion** (smear, flecks, blur); fixed steps give **rings by distance**; and the horizon
+collects all three, its rays the longest. The seesaw: less history shows the steps and the dither, more history smears in motion. The way out
+the person chose on 19 Dec 2026: the fog inside the deck made exact (density × path, no steps, no history there; CLOUDS.md). → test/motion.js
+`deck`, `horizon`.
+
+## 3. Low and high
+
+*"there is also low and high settings … I wonder if we truly are fixing these bugs or just on one version of the game"* (19 Dec 2026); *"not sure
+why I'm on low at all"* (v11.340).
+
+| version | what |
+|---|---|
+| v11.207 | a `//` swallowed the tier's sampling: no verdicts for five versions |
+| v11.317 | low's 28 steps ran out after 0.8 km (2.4 km high): the work tower's blur |
+| v11.322–324 | measured and seen on the low tier only |
+| v11.340 | the person on low: the verdict timed under a browser zoom (v11.338's pixel ratio) |
+| v11.343 | the crowns' swap made low's nearest crowns flat saucers |
+| v11.353 | the field fixed on high; on low still 19% dark at the highland |
+
+**The rule.** Every change to a distance, a step count, a budget or a hand-over is looked at **on both tiers** (`TIER=low` on any bench;
+`npm run look -- games/tethys --query "#low"`), and its pull request says both. A report's tier and buffer are part of the bug. → test/motion.js
+runs every path at both.
+
+## 4. A colour or light step at a hand-over
+
+*"Trees might be a little neon green"*, *"the bright line between the lighter trees and the darker ones"* (v11.345); *"it's the painted ones vs
+the ones loading in with more color and detail"* (v11.353); *"still read as the same plants"* (v11.354).
+
+**The rule.** Two drawings of one thing (near and far copy, main pass and horizon pass, dome, lid and overlay) each carrying **their own copy**
+of a light, tone, haze, gain, tint or cover rule drift apart (v11.288, 319, 321, 327, 345, 354). What held was one shared function or number
+(`FAR_THIN`, `cldUp`, `woodPick`/`fieldPick`), pinned by test/horizon.js. "It's the light" was the first guess and wrong twice (v11.346: missing
+trees; v11.353: cover and normals): measure each side alone over the same pixels, by distance band, first.
+
+## 5. The rest that came back three times or more
+
+- **The sea's edge** (v11.237, 289, 291, 319, 322, 351): three drawings of the sea (the grid, the dome, the disc) set for an eye at the surface;
+  each new eye height finds another line. Check at many heights (v11.237: eight heights, three headings).
+- **A `//` mid-line swallowing code** (v11.89, 207, 219): test/lint.js fails on it; a unit test calling the function directly does not prove the
+  loop calls it (v11.207).
+- **Float precision far from the origin** (v11.110, 113, 308): anything read per pixel is camera-relative; invisible near the stage where the tests
+  stand.
+- **The screen's size and pixel ratio taken as constant** (v11.317, 338, 340, 341): re-read on resize, capped; a report carries `dprNow` and the
+  buffer.
+- **Rings and bands in smooth gradients** (v11.29, 177, 291): a gradient smooth in its slope, dithered after every overlay.
+
+## The motion tests (test/motion.js, v11.356)
+
+The classes above, flown in the bench's page on both tiers (its clock, its seeded randomness; first person, the body hidden), each number a
+fault's size, held per tier in test/motion.json. CI runs `--check` (test/browsers.js, a tier and a path a run): a number grown past ×1.3 and its
+kind's floor over the held one fails. A change that makes one smaller commits `node test/motion.js --update` with it, and the number is held
+there from then on — the way a fix stops coming back. `SHOTS=1` writes what it measured to test/render/motion_*.png.
+
+| path | what it flies | numbers | the class |
+|---|---|---|---|
+| ring | over the coast wood at 300, 1,000 and 2,000 m, the clouds cleared, looking straight down, flying east 10 m a frame: the frames' mean, in which the ground blurs and whatever is fixed to the eye stays sharp | `fixed` (the steepest 1% of the mean's gradient along the flight) | 1 |
+| deck | inside the deck by the peak, looking 14° down at the land through it; held still, then flown 30 frames and the arriving frame against the same pose held | `flick`, `flick8`, `dots`, `dotsMoving`, `smear`, `blur` | 2 |
+| horizon | 2.2 km over the coast wood, level, facing the sea over the deck; held still, then turning 0.02 rad a frame | `flick`, `flick8`, `turnFlick`, `turnFlick8` | 2 |
+
+What it found on its first flight (v11.356): on the high tier at 1,000 m, a disc of other ground ~0.9 km out, its rim
+bluish, fixed round the eye while the land scrolls (`fixed` 3.74, against 1.23 at 300 m; on low 1.32: no disc) — the person's ring, centred
+behind the flight; at 2,000 m on both tiers, a pale patch of sea with a stepped edge where the coast comes into view, fixed to the eye the same
+way (2.54 high, 2.60 low). Inside the deck the arriving frame differs from the held one by 6.6 (high) and 7.4 (low) of 255 on the mean, and
+the dither's imprint is six times the high tier's on low (0.85 against 0.13; its march target 0.35 of the buffer). Neither is diagnosed yet:
+found, held, and the next fixes' measure.

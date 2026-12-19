@@ -1,7 +1,8 @@
 # CLAUDE.md — tethys
 
 The rules and a short map. Read this first, then `HANDOFF.md` (where things stand), then the `DESIGN.md` section of any system before touching
-it. History is `CHANGELOG.md` (every version; grep it, never read it whole). Every test and bench: `test/README.md`. What every doc and source
+it. **Before any change to a hand-over, a level of detail, the clouds, the sea's edge or a tier's constants, read `REGRESSIONS.md`** (v11.356: the
+bugs that came back, the rule each broke, and test/motion.js, which flies them on both tiers). History is `CHANGELOG.md` (every version; grep it, never read it whole). Every test and bench: `test/README.md`. What every doc and source
 file is for, at length: `README.md`. The plan for the project as a whole: `analysis_project.md`.
 
 ## What this is
