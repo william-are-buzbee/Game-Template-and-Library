@@ -22,10 +22,16 @@
 //   horizon  2.2 km over the coast wood facing the sea, level (PLACES.high): the horizon's rows (±24 round the middle) held still, then turning
 //            0.02 rad a frame, each frame's columns brought onto the middle one's (a level turn moves the horizon's rows sideways only):
 //            `flick`, `flick8`, `turnFlick`, `turnFlick8`.
+//   body     the person's place (20 Dec 2026, at(-1697,762.8,-6223,-1.4,0.38,24.66), its clock): third person, the clouds behind the body;
+//            held 30 frames, then turned 0.06 rad a frame for 8 as a player turns (the camera following the yaw as the game eases it), the
+//            same twice from the same moment, the body shown and hidden: `ghost` the share of their frames' pixels off the body's own (drawn
+//            alone, white on black, 2 pixels round) that differ by over 8 of 255 (the mean is not kept: the eye's exposure meters the body, and
+//            moves the whole frame ~1.5); `bodyShare` the screen it covers (not a fault). At v11.358 0.0062, the hole's print beside the fin; 0.0004 after.
+//            To v11.359 the march's hole at the body was carried by the history across the cloud behind it ("You can see my tail outline on it").
 //
 // Each number is a fault's size (lower is better). test/motion.json holds them per tier; --check fails a number grown past both ×(1+GROW) and
 // +FLOOR of its kind over the held one (a fix makes it smaller: --update commits the new); with neither it prints the table only.
-//   node test/motion.js [--check|--update]     TIER=low|high one tier (both by default); ONLY=ring,deck,horizon; BASE=<dir> another tree's sources
+//   node test/motion.js [--check|--update]     TIER=low|high one tier (both by default); ONLY=ring,deck,horizon,body; BASE=<dir> another tree's sources
 //   FXOFF=deckFog,… those switches off (what one of them does); SIZE=640x360 (the held numbers are at it); SHOTS=1 writes the frames' means and the arriving/held frames to test/render/motion_*.png
 // Needs Playwright and cdnjs; `npm run smoke` (CI: test/browsers.js, a tier and a path a run), not --test. ~5 min a tier here; the same run twice agrees to ~7% (cells and creatures stream on their own time)
 'use strict';
@@ -36,10 +42,10 @@ const ROOT=process.env.BASE?path.resolve(process.env.BASE):here;
 const CHECK=process.argv.includes('--check'),UPDATE=process.argv.includes('--update');
 const [W,H]=(process.env.SIZE||'640x360').split('x').map(Number);
 const TIERS=(process.env.TIER||'high,low').split(',');
-const ONLY=(process.env.ONLY||'ring,deck,horizon').split(',');
+const ONLY=(process.env.ONLY||'ring,deck,horizon,body').split(',');
 const JSONF=path.join(here,'test','motion.json');
-const GROW=0.3,FLOOR={fixed:1,frame:Infinity,flick:0.4,flick8:0.01,dots:0.5,smear:1.5,blur:0.08}; // a number fails grown past both; `at` is where, never a fault
-const HEIGHTS=[300,1000,2000],RING_F=36,DECK_DN=0.6;
+const GROW=0.3,FLOOR={fixed:1,frame:Infinity,flick:0.4,flick8:0.01,dots:0.5,smear:1.5,blur:0.08,ghost:0.003,bodyShare:Infinity}; // a number fails grown past both; `at` is where, never a fault
+const HEIGHTS=[300,1000,2000],RING_F=36,DECK_DN=0.6,BODY={x:-1697,y:762.8,z:-6223,yaw:-1.4,pitch:0.38,h:24.66,turn:0.06,n:8};
 
 // ---- in the page: the grab and the measures (installed once) ----
 function install(){
@@ -48,11 +54,11 @@ function install(){
     const L=new Float32Array(w*h);for(let i=0,k=0;i<w*h;i++,k+=4)L[i]=0.2126*px[k]+0.7152*px[k+1]+0.0722*px[k+2];return {w,h,L,px};};
   // the player put at a pose and held (as the console's at(): v11.355), first person, the body hidden; the camera's eased spot snapped
   M.pose=(x,y,z,yaw,pitch,snap)=>{const P=player;P.pos.set(x,y,z);P.vel.set(0,0,0);P.hold=null;P.yaw=yaw;P.byaw=yaw;P.pitch=pitch;P.bpitch=0;P.angV=0;faceQ(P);TP_HOLD=y;
-    if(!P.fp)toggleFP();if(P.g)P.g.visible=false;if(snap){P.g.position.copy(P.pos);camFrame(1);}};
+    if(M.tp){if(P.fp)toggleFP();}else if(!P.fp)toggleFP();if(P.g)P.g.visible=!!M.show;if(snap){P.g.position.copy(P.pos);camFrame(1);}};
   // each path from the same moment, whichever ran before it (CI runs them apart): the clock and the clouds' drift set (the bench's own clock
   // at the boot's end, ~0.6 game hours; SKY.windOff the drift the clock alone does not give back — rec.js's view keeps it)
   M.moment=()=>{t=M.t0/CLOCK_RATE;clockH=M.t0;TIDE=tideAt(clockH);SKY.windOff[0]=0;SKY.windOff[1]=0;eyeSnap=true;hazeSnap=true;};M.t0=+clockH.toFixed(3);
-  M.step=(n,draw)=>{const rf=window.renderFrame;if(!draw)window.renderFrame=function(){};try{window.__step(n);}finally{window.renderFrame=rf;}if(player.g)player.g.visible=false;};
+  M.step=(n,draw)=>{const rf=window.renderFrame;if(!draw)window.renderFrame=function(){};try{window.__step(n);}finally{window.renderFrame=rf;}if(player.g)player.g.visible=!!M.show;};
   M.lap=(G)=>{const {w,h,L}=G;let s=0,n=0;for(let j=1;j<h-1;j++)for(let i=1;i<w-1;i++){const k=j*w+i;s+=Math.abs(4*L[k]-L[k-1]-L[k+1]-L[k-w]-L[k+w]);n++;}return s/n;};
   M.mad=(A,B,rows)=>{const {w,h}=A;if(A.L.length!==B.L.length)throw new Error('motion: the frames are of two sizes ('+A.w+'×'+A.h+', '+B.w+'×'+B.h+')');let s=0,n=0;const j0=rows?rows[0]:0,j1=rows?rows[1]:h;for(let j=j0;j<j1;j++)for(let i=0;i<w;i++){const k=j*w+i;s+=Math.abs(A.L[k]-B.L[k]);n++;}return s/n;};
   // a turn's frames brought onto the middle one's: each column moved where a turn of t radians about the vertical takes it (x' = f·tan(atan(x/f)+t)),
@@ -64,6 +70,9 @@ function install(){
   // the dither left in the clouds' resolved target (atmosphere.js CLDP: the history's output this frame), its opacity's mean |laplacian| ×1000
   M.grain=()=>{const P=CLDP,rt=P.rh[1-P.ph],gl=renderer.getContext(),w=rt.width,h=rt.height,f=new Float32Array(w*h*4);renderer.setRenderTarget(rt);gl.readPixels(0,0,w,h,gl.RGBA,gl.FLOAT,f);renderer.setRenderTarget(null);
     let s=0,n=0;for(let j=1;j<h-1;j++)for(let i=1;i<w-1;i++){const k=(j*w+i)*4+3;s+=Math.abs(4*f[k]-f[k-4]-f[k+4]-f[k-4*w]-f[k+4*w]);n++;}return {dots:250*s/n,s:w/renderer.getContext().drawingBufferWidth};};
+  // the clouds' resolved opacity (atmosphere.js CLDP: the history's output this frame), a march pixel a value
+  M.alpha=()=>{const P=CLDP,rt=P.rh[1-P.ph],gl=renderer.getContext(),w=rt.width,h=rt.height,f=new Float32Array(w*h*4);renderer.setRenderTarget(rt);gl.readPixels(0,0,w,h,gl.RGBA,gl.FLOAT,f);renderer.setRenderTarget(null);
+    const a=new Float32Array(w*h);for(let i=0;i<w*h;i++)a[i]=f[i*4+3];return a;};
   // the clock and the clouds' drift kept, put back before each frame: the same moment held, so only the march's history moves
   M.hold=()=>{const S={t,h:clockH,w:[SKY.windOff[0],SKY.windOff[1]]};return ()=>{t=S.t;clockH=S.h;TIDE=tideAt(clockH);SKY.windOff[0]=S.w[0];SKY.windOff[1]=S.w[1];};};
   M.dots=(G)=>{const {w,h,L}=G;let s=1;try{if(CLDP&&CLDP.rt)s=CLDP.rt.width/w;}catch(e){}const S=new Float64Array(16),N=new Float64Array(16);
@@ -121,6 +130,25 @@ async function horizon(page,shots){const p=PLACES.high;await page.evaluate(()=>w
   if(shots){const g=await page.evaluate(()=>{window.__mo.step(1,true);return window.__mo.png(window.__mo.grab());});shots('horizon',g);}
   return {flick:+a[0].toFixed(3),flick8:+a[1].toFixed(4),turnFlick:+b[0].toFixed(3),turnFlick8:+b[1].toFixed(4)};}
 
+async function body(page,shots){const run=show=>page.evaluate(([a,show,sh])=>{const M=window.__mo,P=player;M.show=show;M.tp=true; // third person both times, the body only shown or not
+    t=a.h/CLOCK_RATE;clockH=a.h;TIDE=tideAt(clockH);SKY.windOff[0]=0;SKY.windOff[1]=0;eyeSnap=true;hazeSnap=true;
+    M.pose(a.x,a.y,a.z,a.yaw,a.pitch,true);M.step(60,false);CLDP.fr=0;const back=M.hold();for(let i=0;i<30;i++){back();M.step(1,true);} // the march's dither from the same phase both times
+    for(let i=0;i<a.n;i++){back();P.yaw+=a.turn;P.byaw=P.yaw;M.step(1,true);} // turned as a player turns: the camera follows the yaw as the game eases it
+    const G=M.grab();let mask=null;
+    if(show){ // the body's own pixels in this frame: it alone, drawn white on black with this camera (its meshes on a layer of their own)
+      const lay=[];P.g.traverse(o=>{lay.push([o,o.layers.mask]);o.layers.set(7);});const cm=camera.layers.mask,ov=scene.overrideMaterial,bg=scene.background,cc=renderer.getClearColor(new THREE.Color()),ca=renderer.getClearAlpha();
+      const rt=new THREE.WebGLRenderTarget(G.w,G.h);camera.layers.set(7);scene.overrideMaterial=new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide});scene.background=null;renderer.setClearColor(0x000000,1);
+      renderer.setRenderTarget(rt);renderer.clear();renderer.render(scene,camera);const px=new Uint8Array(G.w*G.h*4);renderer.readRenderTargetPixels(rt,0,0,G.w,G.h,px);renderer.setRenderTarget(null);
+      camera.layers.mask=cm;scene.overrideMaterial=ov;scene.background=bg;renderer.setClearColor(cc,ca);for(const [o,m] of lay)o.layers.mask=m;rt.dispose();
+      mask=new Uint8Array(G.w*G.h);for(let j=0;j<G.h;j++)for(let i=0;i<G.w;i++)if(px[(j*G.w+i)*4]>0)for(let y=Math.max(0,j-2);y<=Math.min(G.h-1,j+2);y++)for(let x=Math.max(0,i-2);x<=Math.min(G.w-1,i+2);x++)mask[y*G.w+x]=1;}
+    M.show=false;M.tp=false;if(P.g)P.g.visible=false;window.__bd=window.__bd||{};window.__bd[show?1:0]={L:G.L,mask,png:sh?M.png(G):null};
+    return true;},[BODY,show,!!shots]);
+  await run(true);await run(false);
+  const r=await page.evaluate(()=>{const B=window.__bd,A=B[1],H=B[0],m=A.mask;let s=0,n=0,o=0,mb=0;for(let i=0;i<A.L.length;i++){if(m[i]){mb++;continue;}const d=Math.abs(A.L[i]-H.L[i]);s+=d;if(d>8)o++;n++;}
+    const out={ghost:o/n,bodyShare:mb/A.L.length,a:A.png,h:H.png};window.__bd=null;return out;});
+  if(r.a){shots('body_shown',r.a);shots('body_hidden',r.h);}
+  return {ghost:+r.ghost.toFixed(4),bodyShare:+r.bodyShare.toFixed(3)};}
+
 // ---- the run ----
 const KIND=k=>k.replace(/^turn(.)/,(m,c)=>c.toLowerCase()).replace(/Moving$/,'');
 (async()=>{const pw=playwright(),res={};let fails=0;const t0=Date.now();
@@ -134,12 +162,13 @@ const KIND=k=>k.replace(/^turn(.)/,(m,c)=>c.toLowerCase()).replace(/Moving$/,'')
       if(ONLY.includes('ring'))r.ring=await ring(P.page,shots);
       if(ONLY.includes('deck'))r.deck=await deck(P.page,shots);
       if(ONLY.includes('horizon'))r.horizon=await horizon(P.page,shots);
+      if(ONLY.includes('body'))r.body=await body(P.page,shots);
       if(P.errs.length){console.log(tier+': page errors: '+P.errs.slice(0,3).join(' | '));fails++;}
       res[tier]=r;}finally{await P.close();}}
   // the table
   const rows=[];for(const tier of Object.keys(res)){const r=res[tier];
     if(r.ring)for(const h of Object.keys(r.ring))rows.push([tier,'ring '+h+' m',r.ring[h]]);
-    if(r.deck)rows.push([tier,'deck',r.deck]);if(r.horizon)rows.push([tier,'horizon',r.horizon]);}
+    if(r.deck)rows.push([tier,'deck',r.deck]);if(r.horizon)rows.push([tier,'horizon',r.horizon]);if(r.body)rows.push([tier,'body',r.body]);}
   const held=fs.existsSync(JSONF)?JSON.parse(fs.readFileSync(JSONF,'utf8')):{};
   console.log('the faults flown at '+W+'×'+H+' (test/motion.js; lower is better; held: test/motion.json)');
   for(const [tier,name,o] of rows){const hk=held[tier]&&(name.startsWith('ring')?held[tier].ring&&held[tier].ring[name.split(' ')[1]]:held[tier][name]);
