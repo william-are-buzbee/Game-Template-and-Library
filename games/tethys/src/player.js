@@ -357,8 +357,12 @@ function camFrame(dt){ // the camera, once a frame (v11.210, step.js): not stepp
 // under water, low, by a cliff, among trees or beside another animal it is 0.2 as before; from the air over a small body's shoulder, 1.35 m: the
 // step a seventh of what it was. Nothing but the projection reads it (atmosphere.js passes camera.near to wdZ each frame).
 const CAM_NEAR={min:0.2,max:4,body:0.5,other:0.5,gnd:0.25,plant:60,r:8,down:0.85,steps:4};
-const _cnS=new THREE.Sphere(),_cnV=new THREE.Vector3();let _cnZ=1e9,_cnL=T1;
-function _cnMesh(o){if(!o.isMesh||!o.geometry||!o.visible)return;const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();_cnS.copy(g.boundingSphere).applyMatrix4(o.matrixWorld);const z=_cnV.copy(_cnS.center).sub(camera.position).dot(_cnL)-_cnS.radius;if(z<_cnZ)_cnZ=z;}
+let _cnZ=1e9,_cnL=T1;
+function _cnMesh(o){ // a mesh's bounding sphere in the world, by its matrix: its nearest depth along the look
+  if(!o.isMesh||!o.geometry||!o.visible)return;const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();const S=g.boundingSphere;if(!S)return;
+  const e=o.matrixWorld.elements,x=S.center.x,y=S.center.y,z=S.center.z,c=camera.position,L=_cnL;
+  const r=S.radius*Math.sqrt(Math.max(e[0]*e[0]+e[1]*e[1]+e[2]*e[2],e[4]*e[4]+e[5]*e[5]+e[6]*e[6],e[8]*e[8]+e[9]*e[9]+e[10]*e[10]));
+  const d=(e[0]*x+e[4]*y+e[8]*z+e[12]-c.x)*L.x+(e[1]*x+e[5]*y+e[9]*z+e[13]-c.y)*L.y+(e[2]*x+e[6]*y+e[10]*z+e[14]-c.z)*L.z-r;if(d<_cnZ)_cnZ=d;}
 function camNearFor(P,look){ // the ground first: under water, low or among trees it is the least, and the animals are not counted
   const K=CAM_NEAR,c=camera.position;if(P.fp||!P.g)return K.min;
   let g=groundAt(c.x,c.z);for(let k=0;k<4;k++){const a=k*Math.PI/2;g=Math.max(g,groundAt(c.x+K.r*Math.cos(a),c.z+K.r*Math.sin(a)));}
