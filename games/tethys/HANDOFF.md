@@ -4,6 +4,12 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.359 (20 Dec 2026): the body's print on the clouds in a fast turn** (atmosphere.js `CLDP`, `PZ_GLSL`; CLOUDS.md §17; test/motion.js `body`).
+The person: no blur inside the cloud any more, but a fast turn 100 m up left the tail's outline on the cloud and dotted columns. The history took a
+pixel's past from where the body had stood (a hole in the march) and the clamp let it through; a pixel with no past showed the dither. Now the
+resolve keeps the depth it saw and weighs the past's four texels by whether their depth matches, and fills such a pixel from the 4×4 box. The motion test now flies the body
+in view. Ask the person: the same quick look round at their place, at night and by day.
+
 **v11.358 (20 Dec 2026): the blue ring** (atmosphere.js `waterDome`; REGRESSIONS.md §1). The person's *"perfect blue circle surrounding the
 player"*, at 1 km on low: the ground's fade at 0.82–0.97 of FAR fell onto the water dome's sea colour, not the horizon pass's land. The dome is now
 cut in air where its ray crosses the tide over land (the floor map, under 2 m or under the tide's fall). The detail change at the circle is the
@@ -31,12 +37,6 @@ readout's position is now `at(x,y,z,yaw,pitch,clock[,body])`, and the console's 
 clock — holding the body there. F9 says the pose at the report, the worst places as `at()` with their angles, and keeps the last 10 s of the path
 (10 points a second); F8 the pose it was taken at. Benches take `AT=x,y,z,yaw,pitch,h`. One of four the person said yes to on 19 Dec 2026: a
 register of the bugs that come back, motion tests on both tiers, this, and exact fog inside the cloud deck. Ask: a photo with the readout, or an F9.
-
-**v11.354 (18 Dec 2026): each far crown its own tree** (horizon.js `fieldPick`, `hzLat`'s F; LAND.md "The field"). The person: the most
-distant trees should read as the same plants as the near. Each field crown is now picked by the regions' own rule (chunks.js `woodPick`) from
-what its lattice point keeps: its form, its species' tint, its jitter, its form's shade — the regions' mosaic, the mean within 1% of theirs.
-+6 MB of lattices, the field's tiles ×1.46 to make, nothing a frame. Stacked on #358. Ask: from the headwall and from the air, do the far woods
-read as the same trees; is the mosaic too busy at 5–8 km.
 
 ## Open
 
