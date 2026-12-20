@@ -17508,3 +17508,57 @@ on high at the photo's pose and from 1.5 km. test/horizon.js pins the cut (the f
 **Unseen.** The sea's edge at the far plane at other heights (REGRESSIONS.md, "The sea's edge"): the cut only removes the dome over land, so
 the open sea's horizon is as v11.357's, but a shore exactly at 0.95 of FAR is where a 36 m texel's blur meets the dome's chords.
 
+
+
+## v11.360 — the coast's flicker: a near plane that follows what is near (20 Dec 2026)
+
+The person, at `at(99562,762.8,-14635,0.61,-0.37,2.54,2.58)` on high, a small body 755 m over a sand-flat archipelago: *"flickering along the
+coastline that is rendering nearer to you."*
+
+**The cause.** Depth precision. The main camera's near plane was 0.2 m always, and the world has half of a 24-bit depth buffer (WD.split), so
+the step between two depths it can tell apart at distance z is z²/(0.2·2²³): 0.15 m at 500 m, 0.6 m at 1 km. A shallow flat lies about that far
+above or below the tide, so along every coast in view from the air the sea and the sand took turns from frame to frame (and with each wave).
+Measured in a replay of the photo, the flicker (each pixel's second difference over ten frames, clock running) over the near shore: 0.24 mean,
+1.6% of pixels over 4 levels; with the near plane at 3 m by hand, 0.05 and 0.09% — the rest is the surf's own motion.
+
+**The fix** (player.js `camNearFor`, `camNearSet`, `CAM_NEAR`). The step is in inverse proportion to the near plane, so it is pushed out each
+frame as far as the nearest thing allows: half the body's nearest depth (its meshes' bounding spheres), half the clearance to any other animal or
+carcass, and a quarter of the height above the highest ground or water within 8 m, less 60 m for what grows there when that ground is dry. In
+quarter-octave steps, never past that ask, down at once when the ask falls under it, up only with 15% to spare, so a body that bobs never moves it;
+at most 4 m. First person, under water, low over land, by a cliff, among trees or beside another animal it is 0.2 as before; from the air over a
+small body's shoulder 1.35 m (a step a seventh of what it was); 0.2 again in the menu. Nothing but the projection reads it: `wdZ` takes
+`camera.near` each frame (atmosphere.js `uWDk.y`).
+
+| the near shore at the photo's pose | before | after |
+|---|---|---|
+| high: mean flicker / share over 4 | 0.242 / 1.57% | 0.081 / 0.18% |
+| low: mean flicker / share over 4 | 0.662 / 1.31% | 0.138 / 0.26% |
+
+The same frame drawn at 0.2 and at 1.35 m (clock held): the only pixels that differ are on the coastlines (0.4% and 1.1% of the frame at the
+photo's two poses, 0.01% over the cliff at the motion test's `body` pose); none on the body.
+
+**What it cost** (test/perf.js; a few distances and five ground reads a frame):
+
+| measure | before | after | ratio |
+|---|---|---|---|
+| the GPU's time at forest (software WebGL, a proxy), ms | 2,293 | 2,057 | ×0.90 |
+| the GPU's time at shore (proxy), ms | 1,568 | 1,547 | ×0.99 |
+| the GPU's time at canopy (proxy), ms | 1,091 | 1,147 | ×1.05 |
+| the CPU's side of drawing at forest / shore / canopy, ms | 5.9 / 4.4 / 4.6 | 5.3 / 4.6 / 4.1 | ×0.89–1.05 |
+| updateSchools + updateCreatures (test/frames.js, best of 6), ms a frame | 1.468 | 1.409 | ×0.96 |
+| `camNearFor` itself, µs a frame | — | 6 (in air, 171 animals) / 2 (under water, 1,335) | |
+
+What a frame asks of the GPU (test/gpu.js): the same at every place, every count (coast's uniforms 2,498 → 2,501). The three benches' pictures
+the same pixel for pixel. The first frames run flagged updateSchools + updateCreatures ×1.12 and ×1.17 though nothing it runs changed; six runs
+each gave ×0.96: its noise. The proxy's ±10% likewise.
+
+**Checked.** The photo's poses replayed on both tiers before and after; the same frame at both planes, diffed; test/player.js pins the steps (never
+past the ask, never past 4 m, no creep, down at once, 0.2 in first person); test/motion.js --check on both tiers; `npm run check`, `npm run build`.
+
+**Not reproduced: "something is loading in when I rotate the camera".** Settling facing the photo, turning away and back: the first frame back
+and the one a second later differ only in the body, the surf and the horizon's band. Nothing that builds land is ordered by the view (the regions
+and the horizon's members are built nearest first, culled the same frame); the far-crown field repacks on a turn with a margin wider than the turn,
+and the sharp shadows' box sits ahead of the eye. The next evidence is the person's F9 at the moment it happens.
+
+**Unseen.** Rain streaks and splashes nearer the eye than the plane are cut (from the air over a small body, within 1.35 m); whether a big body's
+plane (up to 4 m) cuts anything that shows.

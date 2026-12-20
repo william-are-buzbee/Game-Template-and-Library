@@ -10,6 +10,7 @@ let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join(
 js+='\nglobal.__pl={founderClade,contRec,mcontShown:()=>document.getElementById(\'mcont\').style.display!==\'none\',CLADES,SPECS,DEFS,derive,statsOf,playerClade,player,startNew,startFrom,saveNow,saveRefresh,get saveList(){return saveList;},rec:(id)=>{let o=null;slotGet(id,r=>{o=r;});return o;},get curSave(){return curSave;},get mode(){return mode;},SAVE_V,saveSoon,saveStep,saveLeave,saveFinish,get saveJob(){return saveJob;},ECO_PT,POP_SLICE,specToJSON,founderClade,founderList,founderOf,abilitiesOf,lineKind,keys,CAM_BODY,DERIVE_K,PROFILE,seeSpec};';
 js+='\nglobal.__line={get t(){return t;},setT(v){t=v;clockH=t*CLOCK_RATE;},DAY_S,LINE,BREED,MOULT_P,MOULT,kindOf:()=>lineKind(player.clade.spec),moultAt:(n)=>moultAt(lineCur(),n),moultN:(v)=>moultN(lineCur(),v),scale:()=>lineScale(lineCur()),soft:()=>lineSoft(lineCur()),sheds:()=>sheds,denAt:(x,z)=>{const ch=chunkAt(x,z),h=groundAt(x,z);return !!ch&&denAt(V3(x,h,z),ch,BREED.hingeshells.den);},solidNear:(x,z,r)=>{const ch=chunkAt(x,z),h=groundAt(x,z);return !!ch&&!!solidPush(V3(x,h+0.6,z),r,null,ch,true);},shel:(x,z)=>{const ch=chunkAt(x,z);return ch?ch.f(x,z)[FI.shel]:-1;},breed:()=>lifeBreed(lineCur()),brooding:()=>lineBrooding(),guarded:(b)=>broodGuarded(b),lifeS:()=>lifeS(lineCur()),hint:()=>hintEl.textContent,findCarcass:(c,R)=>findCarcass(c,R),groundAt,lay:()=>playerLay()&&conceiveClose(true),eggs:()=>eggs,cur:()=>lineCur(),line:()=>curSave?curSave.line:null,die:(c)=>die(c),live:(b)=>broodLive(b),young:(b)=>creatures.filter(c=>c.alive&&c.brood===b),tick:(dt)=>lineTick(dt),children:()=>lineChildren(),clear:()=>worldClear(),cells:()=>cellsAround()};';
 js+='\nglobal.__pk={pick,pickSplit,menuPage,menu,scene,camera,player,mfoundersEl};';
+js+='\nglobal.__cn={CAM_NEAR,camNearSet,camNearFor,camera,player,get k(){return camNearK;}};';
 js+='\nglobal.__ox={oxyTick,oxySlow,oxyTol,OXYD,oxyAt,ability:()=>ability(),chemoHere:(x,z,c)=>{chemoInit();const B=CHEMO_B,i=Math.floor((x-B.x0)/B.G),j=Math.floor((z-B.z0)/B.G);B.lab[j*B.nx+i]=B.ch.length;B.ch.push(c);},chemoClear:()=>{CHEMO_B=null;}};';
 js+='\nglobal.__cb={coverAt,thruOf,MOULT,sheds,softPrey,findPrey,spawn,chunkAt,solidPush,V3,creatures,FI,groundAt};';
 js+='\nglobal.__cv={lab,open:()=>playerLay(),close:(d)=>conceiveClose(d),build:()=>labBuild(),load:(sp)=>labLoad(sp),price:(a,b)=>conceivePrice(a,b),budget:(g)=>conceiveBudget(g),BUDGET,paramOf,frame:(sp)=>compileFrame(sp),spark:()=>spark,gone:()=>playerGone(),hunter:(kind,dx)=>{const p=V3(player.pos.x+dx,player.pos.y+1,player.pos.z),c=spawn(chunkAt(p.x,p.z),kind,p,mulberry(11),{ent:-1});c.hunger=1;return c;},noSpark:()=>{spark=null;},bite:()=>{player.biteCD=0;playerBite();},put:(kind,dx,dz)=>{const p=V3(player.pos.x+dx,player.pos.y,player.pos.z+dz);return spawn(chunkAt(p.x,p.z),kind,p,mulberry(12),{ent:-1});},kill:(c,by)=>kill(c,by),eco:(k)=>ecoOf(k),K:()=>eaterK(player),carc:()=>carcasses,tick:(dt)=>hungerTick(player,dt),EAT,STARVE_T,ECO,cost:(s)=>clutchCost(s),fuel:(s)=>clutchHunger(s),hline:()=>hungerLine()};';
@@ -356,5 +357,18 @@ const Cf=X.player.clade;check(['speed','accel','turn','mass','bite','cam','sprin
   check(O.oxyAt(6000,-750,0)===0,'under a chemocline the water has no oxygen');
   const died=run(80);check(died,'the soft-arm under it: full in 35 s, dead 20 s later (it took '+(died?'under 80 s':'more than 80 s')+')');
   O.chemoClear();}
+// ---- the near plane (v11.360, player.js camNearSet): the depth buffer's step at a distance is in inverse proportion to it, so it is pushed out
+// as far as what is near allows. Pinned: never past what is asked, never past CAM_NEAR.max, quarter-octave steps, no creep while the ask holds, at
+// once back down when something comes close, and 0.2 in first person ----
+{const N=global.__cn,K=N.CAM_NEAR,cam=N.camera,set=n=>{N.camNearSet(n);return cam.near;};set(K.min);
+  check(cam.near===K.min,'the near plane starts at '+K.min);
+  const a=set(1.65);check(Math.abs(a-K.min*Math.pow(2,11/4))<1e-9,'asked 1.65 m (half a small body\'s nearest depth from the air), it takes the step with room to spare under it: '+a.toFixed(3));
+  let same=true;for(const n of [1.6,1.5,1.4,1.35,1.58,1.6])if(set(n)!==a)same=false;check(same,'and holds it while the ask wanders between 1.35 and 1.6 m (no plane that creeps from frame to frame)');
+  const b=set(1.3);check(b<=1.3&&b>K.min,'something nearer (1.3 m, under the plane): down at once, to '+b.toFixed(3));
+  check(set(0.05)===K.min,'nearer than the least: the least, '+K.min);
+  let worst=0,past=0;const r=(()=>{let x=7;return ()=>(x=(x*16807)%2147483647)/2147483647;})();
+  for(let i=0;i<5000;i++){const n=r()<0.1?r()*0.5:r()*12,v=set(n);if(v>Math.max(n,K.min)+1e-9)past++;worst=Math.max(worst,v);}
+  check(past===0&&worst<=K.max,'5,000 random asks from 0 to 12 m: never past the ask ('+past+' times) nor past '+K.max+' m (the most '+worst.toFixed(2)+')');
+  const P=N.player,fp=P.fp;P.fp=true;check(N.camNearFor(P,{x:0,y:0,z:-1})===K.min,'in first person the camera is at the body\'s nose: the least');P.fp=fp;set(K.min);}
 console.log(fails?'player: '+fails+' FAILED':'player: all ok');
 process.exit(fails?1:0);
