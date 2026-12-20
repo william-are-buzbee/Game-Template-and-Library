@@ -63,13 +63,16 @@ cut away by distance, the regions round them not — a disc under you by constru
 | v11.330 | the history found by direction only: a line dragged down while falling | the history by the eye's move |
 | v11.331, 333, 336 | a noise octave finer than a step aliased into the jitter's grid: speckle, streaks | read at the step's mip |
 | v11.351 (#355) | the history taken by a distance the dithered march writes: the pattern printed when moving (×4.25); far sea against sky by depth: dashes | the distance over the 4×4; past 30 km all sky |
+| v11.359 | the history taken where the body stood the frame before (the march stops at it: a hole), carried across the cloud behind in a fast turn — *"You can see my tail outline on it"* (20 Dec 2026); a pixel with no history showed the 4×4 dither in columns | no history where last frame's depth there differs; such a pixel the 4×4 box |
 
 **The rule.** The march is undersampled three ways at once (a part-resolution target, a 4×4 dithered start, steps up to 600 m–2 km) and leans on
 a history to hide it. **Anything computed per pixel from the dithered march prints the dither** (dots, a grid, hatching, streaks) unless averaged
 over the 4×4; **anything averaged over time breaks in motion** (smear, flecks, blur); fixed steps give **rings by distance**; and the horizon
 collects all three, its rays the longest. The seesaw: less history shows the steps and the dither, more history smears in motion. Tried and
 dropped (v11.357, CLOUDS.md §16): the fog inside the deck made exact — it can know only the eye's density, and the land showing through where the
-cloud thins ahead is what the march's steps buy. → test/motion.js `deck`, `horizon`.
+cloud thins ahead is what the march's steps buy. **The history is only as good as the test of whether the past pixel was the same thing**
+(v11.328 the clamp by depth, v11.359 the depth itself kept): the motion test flew first person with the body hidden, so the body's hole was
+never in view (v11.359). → test/motion.js `deck`, `horizon`, `body`.
 
 ## 3. Low and high
 

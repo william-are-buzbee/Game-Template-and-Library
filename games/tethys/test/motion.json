@@ -34,6 +34,10 @@
    "flick8": 0,
    "turnFlick": 0.367,
    "turnFlick8": 0.0001
+  },
+  "body": {
+   "ghost": 0.0004,
+   "bodyShare": 0.033
   }
  },
  "low": {
@@ -71,6 +75,10 @@
    "flick8": 0,
    "turnFlick": 0.397,
    "turnFlick8": 0.0002
+  },
+  "body": {
+   "ghost": 0.0003,
+   "bodyShare": 0.033
   }
  }
 }

@@ -572,3 +572,24 @@ are. **Measured**, at the same moment and pose on both tiers (scratch harness; t
 Left: the moving residue on low (2.0 against high's 1.1, at different places in the deck); scaling the history's move threshold to low's march
 size took it to 1.8, within the run's noise, so not kept. The next evidence is an F9 from the person at the moment the blur shows: since v11.355
 it carries the pose, the camera's angles and the path, and the motion test can fly it.
+
+## 17. The body's hole in the history (v11.359, 20 Dec 2026)
+
+The person, on the live site (v11.357): *"The blurring did NOT occur at all once inside the cloud. Seemed perfect. BUT, when 100 meters in the
+air, i noticed hard blurring when I looked quickly past the screen. You can see my tail outline on it."* Two photos at
+`at(-1697,762.8,-6223,-1.4,0.38,24.66,-3.14)`, high, night: a dark print of the tail beside it on the cloud, and dotted vertical columns.
+
+- **The print.** The march stops at what was drawn (WD), so the body's pixels hold almost no cloud: a hole the body's shape. In a fast turn the
+  history at a pixel beside the body is fetched from where the turn puts that cloud's direction in the last frame, and there the body was. The
+  clamp to this frame's 3×3 at the pixel's depth (v11.328) did not stop it: the 3×3 is the dither's own spread, and in a cloud's flank that spread
+  holds the hole's value. So the hole was blended in at 88% and faded over ~10 frames, trailing the turn. With the camera snapped each frame
+  (as the motion test flew) the clamp caught it; with the game's own eased camera it did not.
+- **The columns.** A pixel with no history (the edge a turn uncovers, and the strip the body leaves) took this frame's 3×3 mean, which holds
+  part of the 4×4 Bayer: the dither in columns.
+
+Fixed: the resolve keeps the world's depth it saw (P.pz, 1/z at the march's size; half floats only) and reads the history by hand: of the four
+texels its bilinear read blends, only those whose depth then was within 25% of this pixel's now (CLDT.dis) are kept, reweighted, so a pixel at a
+silhouette keeps its own past while still and the body's is dropped; with under 5% of the weight left, no history, and the pixel takes the 4×4
+box round it at its own depth. (First tried: no history at all if any of the four differed. That refused the past at every silhouette even held
+still — 945 pixels along the skyline at the bench's shore took the box for good.) Inside a cloud there is nothing behind the body to print, which is why it never showed there.
+→ test/motion.js `body`.

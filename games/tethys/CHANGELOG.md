@@ -17509,6 +17509,52 @@ on high at the photo's pose and from 1.5 km. test/horizon.js pins the cut (the f
 the open sea's horizon is as v11.357's, but a shore exactly at 0.95 of FAR is where a 36 m texel's blur meets the dome's chords.
 
 
+## v11.359 — the body's print on the clouds in a fast turn (20 Dec 2026)
+
+The person, on the live site (v11.357), high, at night, `at(-1697,762.8,-6223,-1.4,0.38,24.66,-3.14)`: *"The blurring did NOT occur at all once
+inside the cloud. Seemed perfect. BUT, when 100 meters in the air, i noticed hard blurring when I looked quickly past the screen. You can see my
+tail outline on it, but nothing like that inside the cloud."* Two photos: a dark print of the tail beside it on the cloud, and dotted vertical
+columns where the turn had swept.
+
+**Two causes, both the clouds' history** (CLOUDS.md §17):
+- **The print.** The march stops at what was drawn, so the body's pixels hold almost no cloud: a hole the body's shape. In a fast turn a pixel
+  beside the body fetched its history from where the body had been the frame before, and the clamp to this frame's 3×3 at its depth (v11.328)
+  let it through: in a cloud's flank the dither's own spread holds the hole's value. Blended at 88%, faded over ~10 frames: a trail of the tail.
+- **The columns.** A pixel with no history (the edge a turn uncovers, the strip the body leaves) took this frame's 3×3 mean, which holds only part
+  of the 4×4 dither: the pattern in columns until the history built.
+Inside a cloud there is nothing behind the body to print, which is why it never showed there. The motion test missed it: it flew first person
+with the body hidden, and its camera snapped each frame, where the clamp does catch it (the game's eased camera does not).
+
+**The fix** (atmosphere.js `CLDP`, `PZ_GLSL`, `CLDT.dis`). The resolve keeps the world's depth it saw (P.pz: 1/z at the march's size, half floats,
+one small pass a frame) and reads its history by hand: of the four texels the bilinear read blends, only those whose depth then was within 25% of
+this pixel's now are kept, reweighted. A pixel with under 5% of the weight left takes the 4×4 box round it at its own depth (every offset of the
+dither once), and the history builds from there as anywhere. First tried: no history if any of the four differed — which refused the past at
+every silhouette even held still (945 pixels of the bench's shore, along the skyline, the box for good); the weights keep a pixel's own.
+
+**The test.** test/motion.js `body` (both tiers, in CI with the deck and the horizon): the person's place, third person, turned 0.06 rad a frame
+for 8 the way a player turns, twice from the same moment with the body shown and hidden; `ghost` the share of pixels off the body's own that
+differ by over 8 of 255. v11.358 high 0.0062, low 0.0093; now 0.0004 and 0.0003 (held). Every other motion number the same within the run's noise
+(deck smear 1.77 against 1.75 held on high, 2.42 against 2.39 on low; the rest the same or lower).
+
+**What it cost** (test/perf.js; the resolve reads 4 depths and 4 history texels a pixel for 1, at the march's size, and one small pass writes the
+depth):
+
+| measure | before | after | ratio |
+|---|---|---|---|
+| the GPU's time at forest / shore / canopy (software WebGL, a proxy), ms | 1,956 / 1,630 / 1,126 | 2,014 / 1,504 / 1,153 | ×1.03 / ×0.92 / ×1.02 |
+| the CPU's side of drawing at forest / shore / canopy, ms | 5.7 / 5.3 / 4.7 | 5.6 / 4.4 / 4.4 | ×0.98 / ×0.83 / ×0.94 |
+| what a frame asks of the GPU (test/gpu.js), every place | | +1 draw, +1 pass, +1 program | |
+
+A first run read forest's CPU side ×1.16 and shore's ×0.98; run again, ×1.09 and ×0.84; the third above. Noise on a shared machine, both ways.
+The pictures: forest and canopy the same pixel for pixel; the shore 945 pixels, 928 of them twigs and leaf dots on the skyline a pixel over (the
+new target, material, mesh and scene each draw three.js's UUIDs from the bench's seeded stream, which moves the scatter), 17 in the sky.
+
+**Checked.** The person's pose replayed turning (1600×800, high): the print and the columns before, neither after, against the same turn with the
+body hidden. test/motion.js both tiers; `npm run check`, `npm run build`.
+
+**Unseen.** The person's GPU; a turn faster than 0.06 rad a frame (the uncovered edge is wider, and filled the same way); the bytes path (no half
+floats: no depth kept, the history as before).
+
 
 ## v11.360 — the coast's flicker: a near plane that follows what is near (20 Dec 2026)
 
