@@ -17465,3 +17465,46 @@ corrected, and a rule — check a new measure against the thing switched off bef
 
 **Unseen.** What the person sees as blur in a cloud on low, if not the march's size: the next evidence is their F9 at that moment (the pose and
 path since v11.355), flown by the motion test.
+
+
+## v11.358 — the blue ring: the sea's backdrop showing through the land's fade (20 Dec 2026)
+
+The person, from the live site on low, `at(-21953,271.7,1916,-0.21,-0.4,9.41,0.42)`: *"a perfect blue circle surrounding the player … You can
+even see the detail change, the blue ring is signifying some change in detail as the shore is much more detailed below the circle and is low poly
+above it."* A translucent cyan arc over the headland across the bay, about a kilometre out.
+
+**The cause.** In air the water dome (atmosphere.js, a sphere at 0.95 of FAR behind everything) draws the sea's column colour wherever its point
+lies under the drawn sea — over land too, since there the ground in front hid it. Since v11.324 the main pass's ground fades out over 0.82–0.97 of
+FAR (HZ_FADE; by distance from the eye since v11.350) onto what is behind it, meant to be the horizon pass's coarse land. Behind it was the dome:
+a ring of sea colour over the land from 0.82 of FAR to the dome, round the eye, on both tiers (1 km on low, 1.6 km on high). Found by hiding one
+drawing at a time in a replay of the photo: the sea's grid, the horizon pass's land and disc changed nothing; the dome alone took it away.
+
+**The fix.** In air the dome is drawn only where its ray crosses the tide over sea, by the floor map (the floor's depth under each 36 m texel, the
+same one the waves and the veil read). The map holds depths only, in 4 m steps, so all land reads 0: the dome is cut where the floor lies under 2 m down (half a
+step, the map's shoreline), or at low water under what the tide has fallen. A first try that took the tide alone worked at the photo's ebb and would have
+left the ring at high water (the tide reaches ±4.5 m); seen at both. The ray reaches the dome below the tide only through the water at that
+crossing, so where it is land the land stands in front: nothing that should show is cut. Under water, as before.
+
+**Not changed: the detail change at the circle.** That is the designed hand-over: inside it the cells and far meshes (36 m and finer), past it the
+horizon pass's coarse land (one mesh per island). It was the blue that made the line; without it the hand-over is the fade it was meant to be.
+A coarser shore past 1 km is the horizon pass's resolution, and is the person's call if it still reads as a step.
+
+**What it cost** (test/perf.js; one texture read a dome pixel in air):
+
+| measure | before | after | ratio |
+|---|---|---|---|
+| the GPU's time at forest (software WebGL, a proxy), ms | 1,775 | 1,858 | ×1.05 |
+| the GPU's time at shore (proxy), ms | 1,434 | 1,419 | ×0.99 |
+| the GPU's time at canopy (proxy), ms | 1,037 | 1,024 | ×0.99 |
+| the CPU's side of drawing at forest / shore / canopy, ms | 4.1 / 3.1 / 3.7 | 4.2 / 3.2 / 3.8 | ×1.02–1.03 |
+
+What a frame asks of the GPU (test/gpu.js): the same at every place, every count. The three benches' pictures the same pixel for pixel (none
+stands where a fade meets land under the dome). The proxy's ±5% is its run-to-run noise in both directions.
+
+**Checked.** The photo's pose replayed on low at the ebb (h 9.41) and at high water (h 19.5), and from 700 m straight down, before and after;
+on high at the photo's pose and from 1.5 km. test/horizon.js pins the cut (the floor map read at the crossing, the 2 m test). `npm run check`,
+`npm run build`.
+
+**Unseen.** The sea's edge at the far plane at other heights (REGRESSIONS.md, "The sea's edge"): the cut only removes the dome over land, so
+the open sea's horizon is as v11.357's, but a shore exactly at 0.95 of FAR is where a 36 m texel's blur meets the dome's chords.
+

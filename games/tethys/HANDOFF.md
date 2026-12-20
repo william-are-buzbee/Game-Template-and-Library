@@ -4,6 +4,12 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.358 (20 Dec 2026): the blue ring** (atmosphere.js `waterDome`; REGRESSIONS.md §1). The person's *"perfect blue circle surrounding the
+player"*, at 1 km on low: the ground's fade at 0.82–0.97 of FAR fell onto the water dome's sea colour, not the horizon pass's land. The dome is now
+cut in air where its ray crosses the tide over land (the floor map, under 2 m or under the tide's fall). The detail change at the circle is the
+designed hand-over to the horizon pass's coarse land; ask the person whether it still reads as a step now the blue is gone, at their photo's
+place (`at(-21953,271.7,1916,-0.21,-0.4,9.41,0.42)`).
+
 **v11.357 (19 Dec 2026): the in-cloud fog made exact, tried and dropped; the motion test measures the right things** (CLOUDS.md §16;
 test/motion.js `grain`, `hold`). The exact fog (the register's way out, approved that morning) turned the view inside a cloud into a grey wall: it
 knows only the eye's density, and the land showing through where the cloud thins is the march's. The person chose A: measure the faults where
@@ -31,13 +37,6 @@ distant trees should read as the same plants as the near. Each field crown is no
 what its lattice point keeps: its form, its species' tint, its jitter, its form's shade — the regions' mosaic, the mean within 1% of theirs.
 +6 MB of lattices, the field's tiles ×1.46 to make, nothing a frame. Stacked on #358. Ask: from the headwall and from the air, do the far woods
 read as the same trees; is the mosaic too busy at 5–8 km.
-
-**v11.353 (18 Dec 2026): the field's crowns as wide and as lit as the regions'** (scene.js `WOOD_FIELD.rs`, `lift`; horizon.js `FIELD_MAT`,
-`fieldGeo`; LAND.md "The field"). The person's line where the painted field takes over from the region crowns (1.85–2.1 km high). Not the colour
-(within 3%): the field's crowns were sized by their height, so short dense wood was left bare (56% cover against 80%), and lit as steep blobs.
-Now 12 m whatever the height, the ring's normal lifted 0.2: the step 9.8% at worst → 3.6% (headwall and highland, 70° and 33° suns). The high
-tier only; the low keeps v11.352's (nothing tried bettered both places there). Numbered after #357's v11.352. Ask: the headwall, turning, at noon
-and evening — is the line gone; does the far wood read too bright now.
 
 ## Open
 

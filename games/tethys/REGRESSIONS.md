@@ -40,6 +40,7 @@ res or fidelity ground"* (v11.323); *"they grow out of the ground in a circle ar
 | v11.346 (#349) | near cells' crowns skipped while their pool copies ended at the same swap: neither drew | the near cells' crowns packed |
 | v11.350 (#355) | the ground's fade and the crowns' hand-over by view depth: a plane square to the view, sweeping with each turn | both by distance from the eye |
 | v11.353 (#358) | the field's crowns sized and lit unlike the regions' (high tier only fixed) | the radius by spacing, the normal lifted |
+| v11.358 | the ground's fade at 0.82–0.97 of FAR fell onto the water dome's sea colour over land: *"a perfect blue circle surrounding the player"* (20 Dec 2026) | the dome cut in air where its ray crosses the tide over land (the floor map) |
 
 **The rule.** A hand-over is invisible only if (a) it is measured as **3D distance from the eye**: view depth sweeps with the head (v11.324 →
 v11.350), distance along the ground leaves a disc under you at height; (b) **both sides draw the same thing**: the same tree, light, cover; (c)
@@ -100,8 +101,9 @@ trees; v11.353: cover and normals): measure each side alone over the same pixels
 
 ## 5. The rest that came back three times or more
 
-- **The sea's edge** (v11.237, 289, 291, 319, 322, 351): three drawings of the sea (the grid, the dome, the disc) set for an eye at the surface;
-  each new eye height finds another line. Check at many heights (v11.237: eight heights, three headings).
+- **The sea's edge** (v11.237, 289, 291, 319, 322, 351, 358): three drawings of the sea (the grid, the dome, the disc) set for an eye at the surface;
+  each new eye height finds another line. Check at many heights (v11.237: eight heights, three headings), and at both tides (v11.358: a test of
+  land by the tide alone held at the ebb and failed at high water, ±4.5 m). Whatever a fade falls onto is a drawing too (v11.358: the dome).
 - **A `//` mid-line swallowing code** (v11.89, 207, 219): test/lint.js fails on it; a unit test calling the function directly does not prove the
   loop calls it (v11.207).
 - **Float precision far from the origin** (v11.110, 113, 308): anything read per pixel is camera-relative; invisible near the stage where the tests
