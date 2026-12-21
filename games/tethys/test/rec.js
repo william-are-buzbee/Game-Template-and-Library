@@ -24,7 +24,7 @@ function page(opt){opt=opt||{};let now=1000,frame=0,disjoint=false;const handler
     getQueryParameter(q,k){if(k===this.QUERY_RESULT_AVAILABLE)return q.end>=0&&frame>=q.end+2;return q.ns;}};
   const g={console:{log(){},warn(...a){warned.push(a.join(' '));},error(...a){warned.push(a.join(' '));}},Math,JSON,Date,Map,Set,Array,Object,String,Number,Error,Promise,
     Uint8Array,Uint32Array,Int8Array,Int32Array,Float64Array,Blob,crypto:opt.crypto===false?undefined:globalThis.crypto,Response,CompressionStream,TextEncoder,btoa,unescape,encodeURIComponent,setTimeout:f=>f(),
-    performance:{now:()=>now},navigator:{hardwareConcurrency:16,deviceMemory:8,userAgent:'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0'},
+    performance:{now:()=>now},navigator:{clipboard:opt.clip,hardwareConcurrency:16,deviceMemory:8,userAgent:'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0'},
     screen:{width:2560,height:1440},innerWidth:1600,innerHeight:900,devicePixelRatio:1.5,location:{pathname:'/Game-Template-and-Library/preview/135/games/tethys/tethys.html',hash:'#low'},
     localStorage:{getItem:k=>store.has(k)?store.get(k):null,setItem:(k,v)=>store.set(k,String(v))},
     document:{hidden:false,addEventListener(n,f){(handlers['doc:'+n]=handlers['doc:'+n]||[]).push(f);}},
@@ -142,6 +142,20 @@ async function unpack(tok){const m=/tethys-rec:1:([zj])([A-Za-z0-9_-]+)/.exec(to
     const b2=decodeURIComponent(o2.url.split('&body=')[1]),p2=decode(b2);ok(/\*\*probe\*\*/.test(b2)&&(o2.level>5||p2&&p2.probe.length>=1&&p2.probe[p2.probe.length-1].gpu===probe(3).gpu),'the newest probe in it ('+(p2?p2.probe.length+' of 4 in the data':'the summary alone')+')');
     const full2=await unpack(o2.full);ok(full2.probe.length===4,'the clipboard holds all four');
     R.K.url=3000;const o3=await R.body();R.K.url=7400;ok(o3.len<=3000&&o3.level===6&&/clipboard/.test(decodeURIComponent(o3.url.split('&body=')[1])),'past every level the summary alone, pointing at the clipboard: '+o3.len+' characters at level '+o3.level);}
+
+  // v11.365: F9 writes the clipboard before the issue's tab takes the focus (a browser keeps a page without it off the clipboard: #377 had nothing on it)
+  {console.log('F9\'s clipboard: written while the page has the focus, the session packed ahead (recPkKeep)');
+    const C={focus:true,got:[],writeText(t){if(!this.focus)return Promise.reject(new Error('Document is not focused.'));this.got.push(t);return Promise.resolve();}};
+    const Pc=page({clip:C,open:()=>{C.focus=false;return {location:{href:''},opener:{}};}}),R=Pc.R(),A=[300,-12,40];Pc.g.BOOT.done=true;
+    for(let i=0;i<120;i++)Pc.step(16.7,{pos:A});
+    const o1=await Pc.g.report();ok(C.got.length===1&&/^tethys-rec:1:j/.test(C.got[0])&&o1.clip===true,'a report before the first pack: the session packed there and then, on the clipboard before the tab opened');
+    const f1=await unpack(C.got[0]);ok(f1.all.frames>=100,'and it decodes: '+f1.all.frames+' frames');
+    C.focus=true;for(let i=0;i<60*31;i++)Pc.step(16.7,{pos:A});await new Promise(r=>setTimeout(r,300));
+    ok(/^tethys-rec:1:z/.test(R.state.pk)&&R.state.pkT>30,'after 30 s of play the session is packed ahead ('+R.state.pk.length+' characters, at '+R.state.pkT.toFixed(1)+' s)');
+    const t0=R.state.pkT;R.state.probe.push({at:[0,0,0],buf:[1,1],tier:'high',gpu:1,noise:0,parts:[],fx:[],exit:0});Pc.step(16.7,{pos:A});await new Promise(r=>setTimeout(r,300));
+    ok(R.state.pkT>t0&&R.state.pkN===R.state.probe.length,'a probe packs it again at once');
+    const o2=await Pc.g.report();ok(C.got.length===2&&C.got[1]===R.state.pk&&o2.clip===true,'F9 puts the kept pack on the clipboard, first');
+    C.focus=false;const o3=await Pc.g.report();ok(o3.clip===false,'refused (no focus): the report knows, and its hint says so');}
 
   console.log('the store: a long session kept, a short one not over it; F9 sends this visit, and the session before with it when this one is short');
   {const store=new Map(),P1=page({store});P1.g.BOOT.done=true;for(let i=0;i<5000;i++)P1.step(16.7,{pos:A});for(const h of P1.handlers.pagehide)h();
