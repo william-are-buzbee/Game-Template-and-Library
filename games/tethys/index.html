@@ -239,7 +239,7 @@ body.creator #title{opacity:0!important}
 <div id="fade" class="layer"></div>
 <canvas id="spark" class="layer"></canvas>
 <div id="stats"></div>
-<script>window.TETHYS_BUILD={v:"v11.363",wh:"25fc652443ca861a"};</script>
+<script>window.TETHYS_BUILD={v:"v11.364",wh:"d6e51a035941ff21"};</script>
 <script>
 // loader.js — the page's loader, in tethys.html only, outside the game's bundle and before it: three.js and the world cache fetched side by side, then the
 // game. Since v11.215 (three.js-ready) three.js is loaded as a module — every release after r160 is only that — with import(); its exports are copied onto
@@ -17503,8 +17503,8 @@ const PZ_GLSL='vec4 hq=texture2D(uHist,pu);if(uPZOn>0.5&&ok>0.5){float iz0='+PZ_
 const CLDP=(function(){const on=CLD_SEP,ext=on&&!!renderer.extensions.get('EXT_color_buffer_float'),k=ext?1:2;
   const rtO={type:ext?THREE.HalfFloatType:THREE.UnsignedByteType,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,depthBuffer:false,stencilBuffer:false,generateMipmaps:false},rt=new THREE.WebGLRenderTarget(4,4,rtO);
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3));
-  const tx=WD_U.uLoTx.value,u=Object.assign({},skyU,WD_U,{uPInv:{value:new THREE.Matrix4()},uCRot:{value:new THREE.Matrix3()},uCldK:{value:1/k},uFrJ:{value:0},uLoTx:{value:tx}});
-  const vi=SKY_FS.indexOf(VOL_GLSL);if(vi<0)throw new Error('CLDP: the sky shader has no cloudVol');const fs=SKY_FS.slice(0,vi+VOL_GLSL.length)+'uniform float uCldK;\nlayout(location=0) out highp vec4 cldC;layout(location=1) out highp vec4 cldZ;\nvoid main(){vec3 d=normalize(vDir);if(uWDk.w>0.5){float z=wdZ(texture2D(uWD,gl_FragCoord.xy*uLoTx).r);vMaxT=z>=1e9?1e9:z*length(vDir)/max(dot(vDir,uFwd),1e-6);vNearK=uNearK;}vec4 c=cloudVol(d,uZen,uHor);cldC=vec4(c.rgb*c.a*uCldK,c.a);cldZ=vec4(c.a>0.0?min(vCldZ,'+CLDT.zFar.toFixed(1)+'):'+CLDT.zFar.toFixed(1)+');}'; // the dome's declarations and functions to cloudVol, then the march alone; v11.330: GLSL3, its second output the cloud's distance (P.rz)
+  const tx=WD_U.uLoTx.value,u=Object.assign({},skyU,WD_U,{uPInv:{value:new THREE.Matrix4()},uCRot:{value:new THREE.Matrix3()},uCldK:{value:1/k},uFrJ:{value:0},uLoTx:{value:tx},uUwY:{value:-2}});
+  const vi=SKY_FS.indexOf(VOL_GLSL);if(vi<0)throw new Error('CLDP: the sky shader has no cloudVol');const fs=SKY_FS.slice(0,vi+VOL_GLSL.length)+'uniform float uCldK,uUwY;\nlayout(location=0) out highp vec4 cldC;layout(location=1) out highp vec4 cldZ;\nvoid main(){vec3 d=normalize(vDir);if(d.y<uUwY){cldC=vec4(0.0);cldZ=vec4('+CLDT.zFar.toFixed(1)+');return;}/* v11.364: under the water, a ray whose window is too faint to show (skyUnder) */if(uWDk.w>0.5){float z=wdZ(texture2D(uWD,gl_FragCoord.xy*uLoTx).r);vMaxT=z>=1e9?1e9:z*length(vDir)/max(dot(vDir,uFwd),1e-6);vNearK=uNearK;}vec4 c=cloudVol(d,uZen,uHor);cldC=vec4(c.rgb*c.a*uCldK,c.a);cldZ=vec4(c.a>0.0?min(vCldZ,'+CLDT.zFar.toFixed(1)+'):'+CLDT.zFar.toFixed(1)+');}'; // the dome's declarations and functions to cloudVol, then the march alone; v11.330: GLSL3, its second output the cloud's distance (P.rz)
   const m=new THREE.ShaderMaterial({uniforms:u,vertexShader:'uniform mat4 uPInv;uniform mat3 uCRot;varying vec3 vDir;void main(){vec4 v=uPInv*vec4(position.xy,1.0,1.0);vDir=uCRot*(v.xyz/v.w);gl_Position=vec4(position.xy,0.0,1.0);}',fragmentShader:fs,glslVersion:THREE.GLSL3,depthTest:false,depthWrite:false,fog:false});
   const sc=new THREE.Scene(),mesh=new THREE.Mesh(g,m);mesh.frustumCulled=false;sc.add(mesh);
   const rh=[new THREE.WebGLRenderTarget(4,4,rtO),new THREE.WebGLRenderTarget(4,4,rtO)],bu={uPZ:{value:null},uPZOn:{value:0},uCur:{value:rt.texture},uHist:{value:rh[1].texture},uTx:{value:tx},uA:{value:1},uPInv:u.uPInv,uCRot:u.uCRot,uPrevVP:{value:new THREE.Matrix4()},uZ:{value:null},uZOn:{value:0},uDE:{value:new THREE.Vector3()},uWD:WD_U.uWD,uWDk:WD_U.uWDk,uHzK:WD_U.uHzK};skyU.uCldRT.value=rh[0].texture;
@@ -17602,16 +17602,27 @@ function cloudLid(cn){const L=CLD_LID,cp=camera.position,cy=cp.y,base=cldBaseAt(
 //    checked and the view's edges sampled with a margin wider than the samples' spacing.
 // And with the frame not refracted the occluder (SURF_OCC) covers to the window's own edge, WIN_LO, where the surface is opaque (winT 0, alpha 1), not
 // OCC.cv's margin, which is the refraction's reach.
-const SKY_UW={need:true,why:'',w:0},_skD=new THREE.Vector3();
+// v11.364: and ray by ray (SKY_UW.y, the march's uUwY): the window's weight falls with the water between, and a ray rising at y (its direction's
+// height) meets the surface no nearer than (D − 2·WAVE_AMP)/y, so below the y at which that distance takes the weight under half a level of 255 no
+// cloud the march finds can reach the screen. The march's rays below it are left out, less a margin: the refraction's reach (REFR_MAX of the screen's
+// height, at most 0.1·tan(fov/2) of angle) and the resolve's and the dome's reads around a pixel (CLD_YPX of the march's pixels). Deep under (#374,
+// 48 m) the clouds were 2.3 ms of the 4060's frame, the march over the whole screen for the little circle overhead that shows them.
+const CLD_YPX=6;
+function skyRayY(D,refr){const d0=D-2*WAVE_AMP;if(!(d0>0))return -2; // the camera in reach of a trough: every ray may show
+  const P=FOG_PSURF,dn=FOG_A[3],k=refr?surfaceU.uWinD.value:0,lim=0.5/255,w=s=>WIN_T*((1-P[1])*Math.exp(-P[0]*s)+P[1]*Math.exp(-dn*dn*s*s))*Math.exp(-s*k);
+  let lo=d0,hi=d0*64;if(w(hi)>=lim)return -2;for(let i=0;i<40;i++){const m=0.5*(lo+hi);if(w(m)>=lim)lo=m;else hi=m;} // the distance the weight falls to the limit at
+  const h=1/camera.projectionMatrix.elements[5],H=Math.max(1,CLDP.rt.height),mg=h*((refr?2*REFR_MAX:0)+2*CLD_YPX/H)+0.005;
+  return Math.sin(Math.asin(Math.min(1,d0/hi))-mg);}
+const SKY_UW={need:true,why:'',w:0,y:-2},_skD=new THREE.Vector3();
 function skyUnder(){ // horizon.js renderFrame, under the water, before the cloud pass: whether the dome and its clouds can reach the screen this frame
   const refr=!!FX.refract;OCC.cvU.value=refr?OCC.cv:WIN_LO;
-  const D=TIDE-camera.position.y;if(!(D>0)){SKY_UW.need=true;SKY_UW.why='';return true;}
+  const D=TIDE-camera.position.y;SKY_UW.y=-2;if(!(D>0)){SKY_UW.need=true;SKY_UW.why='';return true;}
   const d=Math.max(0,D-2*WAVE_AMP),P=FOG_PSURF,dn=FOG_A[3],trw=(1-P[1])*Math.exp(-P[0]*d)+P[1]*Math.exp(-dn*dn*d*d);
   const w=WIN_T*trw*(refr?Math.exp(-d*surfaceU.uWinD.value):1);SKY_UW.w=w;
   if(w*255<0.5){SKY_UW.need=false;SKY_UW.why='deep';return false;}
   const yT=D/(FAR*0.94);if(yT>=1){SKY_UW.need=false;SKY_UW.why='deep';return false;}
   if(skyViewMaxY()<yT-0.03){SKY_UW.need=false;SKY_UW.why='away';return false;}
-  SKY_UW.need=true;SKY_UW.why='';return true;}
+  SKY_UW.need=true;SKY_UW.why='';SKY_UW.y=skyRayY(D,refr);return true;}
 function skyViewMaxY(){ // the highest a direction in the view rises (its y): 1 if the zenith is in view, else the most along its edges, sampled
   const e=camera.matrixWorld.elements,pm=camera.projectionMatrix.elements,tx=1/pm[0],ty=1/pm[5];
   const rx=e[1],uy=e[5],fy=-e[9]; // the view's right, up and forward vectors' y
@@ -17624,7 +17635,7 @@ function cloudPass(cn){const P=CLDP,R=skyU.uCldRes.value,on=P.on&&sky.visible&&s
 function cldMarch(){const P=CLDP,R=skyU.uCldRes.value; // the march and its resolve into P.rh (skyU.uCldRT)
   renderer.getDrawingBufferSize(P.v);const sr=Math.min(Q.cloudRes,Math.sqrt(Q.cloudPx/Math.max(1,P.v.x*P.v.y))),w=Math.max(1,Math.round(P.v.x*sr)),h=Math.max(1,Math.round(P.v.y*sr)); /* sr: Q.cloudRes of the buffer on a side, to Q.cloudPx pixels at most (v11.341) */let reset=P.last!==P.frame-1;
   if(P.rt.width!==w||P.rt.height!==h){P.rt.setSize(w,h);P.rh[0].setSize(w,h);P.rh[1].setSize(w,h);if(P.rz)P.rz.setSize(w,h);if(P.pz)P.pz.setSize(w,h);P.bu.uTx.value.set(1/w,1/h);reset=true;}P.last=P.frame;
-  R.set(1/P.v.x,1/P.v.y,1,P.k);P.u.uPInv.value.copy(camera.projectionMatrixInverse);P.u.uCRot.value.setFromMatrix4(camera.matrixWorld);
+  R.set(1/P.v.x,1/P.v.y,1,P.k);P.u.uUwY.value=SKY_UW.y;P.u.uPInv.value.copy(camera.projectionMatrixInverse);P.u.uCRot.value.setFromMatrix4(camera.matrixWorld);
   P.fr=(P.fr+1)%4096;P.u.uFrJ.value=(P.fr*0.6180339887)%1;P.bu.uA.value=reset?1:CLDT.a;P.bu.uPrevVP.value.copy(P.vp); // the last frame's view, then this one's for the next
   {const e=camera.matrixWorld.elements;P.bu.uDE.value.set(e[12]-P.eye.x,e[13]-P.eye.y,e[14]-P.eye.z);P.eye.set(e[12],e[13],e[14]);} // v11.330: the eye's move since the last frame (the history's ray from where the eye was)
   P.rot.copy(camera.matrixWorldInverse);{const e=P.rot.elements;e[12]=e[13]=e[14]=0;}P.vp.multiplyMatrices(camera.projectionMatrix,P.rot);
@@ -18291,7 +18302,7 @@ function fieldStep(){const H=HZ,F=FIELD,c=camera.position,FL=WOOD_FIELD;if(!H)re
   F.mesh.position.set(ox,0,oz);F.geo.instanceCount=o;F.n=o;F.mesh.visible=o>0;if(o){poolUp(aP,0,o,4);poolUp(aQ,0,o,4);}}
 const HZ_FWD=new THREE.Vector3(); // v11.324: the camera's forward for the ground's hand-over to this pass (scene.js HZ_FADE; since v11.350 the hand-overs are by distance and read only its w, whether this pass is drawn)
 // the frame's render (main.js): above the water the horizon pass first, then the world over it with the depth cleared; below, the world alone
-function renderFrame(){const above=wasAbove===true&&!!renderer.clearDepth;if(!above&&!skyUnder())sky.visible=false;const wd=wdBegin(); // v11.326 (scene.js WD): the world into its own target, its depth kept
+function renderFrame(){const above=wasAbove===true&&!!renderer.clearDepth;SKY_UW.y=-2;if(!above&&!skyUnder())sky.visible=false;const wd=wdBegin(); // v11.326 (scene.js WD): the world into its own target, its depth kept
   // v11.240 (atmosphere.js skyUnder): under the water the dome and its clouds only when they can reach the screen // the cloud volume's own pass first (v11.188, atmosphere.js CLDP)
   if(above&&!hzTried){hzTried=true;try{hzSeaBuild();hzSetup();}catch(e){console.warn('the horizon tier could not build: '+e.message);}}
   if(above&&HZ){hzWatch(camera.position.x,camera.position.y,camera.position.z);hzStep();fieldStep();}
