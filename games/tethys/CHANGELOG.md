@@ -17663,3 +17663,27 @@ and the clouds lines against #363's and #366's. (2) An F9 after a while of play 
 looks different: it should not. (4) The tower's first boot of a version: 14 s on v11.316, 45 on v11.356, against 5–9 with the
 shader cache warm (#303, #363, #208, #152) — most likely Direct3D compiling the shaders, the march's among the largest; the dome without its copy
 is one large compile less. The next first visit's report says.
+
+## v11.362 — F9's link always fits (21 Dec 2026)
+
+The person, on v11.361's preview: an F9 *"got a bad request for a too long URL"*; one later worked. F9 opens a GitHub issue with the session in its
+address, cut to fit by levels (rec.js `recShrink`, 0–5: fewer places, frames, errors, timeline rows, path points) until it is under `REC_K.url`
+(7,400 characters; GitHub refuses past about 8 KB). The probes F8 leaves for the next report (`PROBE_K.keep` 4) were never cut, and past level 5 the
+loop sent the last link whatever its length. After several F8s in a long session that was over the limit at every level.
+
+- **The probes thin with the level** (`recShrink`): four at level 1, two at 2–3, one from 4, the newest kept — the one the person just ran.
+- **Level 6** (`recBody`, `recMd`): no data in the link, only the summary (the probe's line among it) and a line saying the data is on the clipboard,
+  to paste below it. The clipboard has always held the whole session (`o.full`); now the link can never be one GitHub refuses.
+- **test/rec.js**: the two-hour session with four probes and forty long errors — 7,706 characters at level 5 before, 6,751 at level 4 now with the
+  newest probe in it, the clipboard holding all four; and with the limit at 3,000, level 6, 2,714 characters, pointing at the clipboard.
+
+**What it cost:** nothing a frame — F9 only.
+
+**The first reports of v11.361** (#369, #370; the 4060, high, 2913×1410 and 2443×1410): F8 in the air at `at(86326,14.4,-5126,-0.6,0.31,0.23)` put
+the dome's draw at **0.07 ms** (21.8 under water in #366, 7.7 at the peak in #330–332); the sky pass over a session 0.60 and 0.73 ms (1.1–2.2 in
+#339–#366, 6.1 at the peak in #332). The GPU 7.7 and 9.3 ms a frame (p95 9.3 and 12.3). **#371, under water at #366's own pose** (3600×2025, the
+same): the GPU's frame **13.9 ms against 37.8**; the dome's draw 0.81 against 21.83, the clouds' effect 1.45 against 21.54, the refraction 0.46
+against 6.24 and the shadows 0.72 against 4.29 (both measured over the dome's hidden march in #366); the flora 4.54 (4.32), now the largest part.
+
+**Unseen, ask in this order:** (1) An F9 after a few F8s in a long session: it should open, and if it says the data is on the clipboard, paste it below.
+(2) The F8 at the peak, `tp(-33005,-21006)`, and the tower's at #363's pose.

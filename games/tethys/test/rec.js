@@ -130,7 +130,18 @@ async function unpack(tok){const m=/tethys-rec:1:([zj])([A-Za-z0-9_-]+)/.exec(to
     const o=await R.body();ok(o.len<=R.K.url,'the link fits: '+o.len+' characters at level '+o.level);
     const p=decode(decodeURIComponent(o.url.split('&body=')[1]));ok(p&&p.places.length>=10&&p.spikes.length>=6,'and decodes: '+p.places.length+' places, '+p.spikes.length+' frames, '+p.tl.rows.length+' rows');
     const full=await unpack(o.full);ok(full.places.length===601&&full.tl.rows.length===f.tl.rows.length,'the clipboard holds the whole: '+o.full.length+' characters');
-    ok(!nanFree(f,'s').length,'no NaN');}
+    ok(!nanFree(f,'s').length,'no NaN');
+    // v11.361: four F8 probes kept (PROBE_K.keep) rode every level whole, and a long session's link stayed over the limit at level 5 — sent anyway, GitHub's
+    // "bad request" (the person, 21 Dec 2026). The probes thin with the level, the newest kept; past the last level the link is the summary alone, the data on the clipboard
+    const PN=['horizon','creatures','flora','sky','rocks','far','water','terrain'],FN=['shadows','clouds','sharp','texelLight','statics','caustics','halo','murk','shafts','snow','cloudLight','refract','mirror','rain','ground'];
+    const probe=k=>({at:[86326.4+k,14.43,-5126.2],pose:[86326.4+k,14.43,-5126.2,-0.6012,0.3141,0.2312,-0.6012],buf:[2913,1410],tier:'high',above:true,gpu:7.8812+k,noise:0.3911,
+      parts:PN.map((n,i)=>[n,1.6412-i*0.2731+k*0.01,12+i*7]),fx:FN.map((n,i)=>[n,2.1012-i*0.1913+k*0.01]),exit:-0.1812});
+    R.state.probe.push(probe(0),probe(1),probe(2),probe(3));
+    for(let i=0;i<40;i++)Q.g.console.error('a long error number '+i+' '+'x'.repeat(120));
+    const o2=await R.body();ok(o2.len<=R.K.url,'with four probes and long errors the link fits: '+o2.len+' characters at level '+o2.level);
+    const b2=decodeURIComponent(o2.url.split('&body=')[1]),p2=decode(b2);ok(/\*\*probe\*\*/.test(b2)&&(o2.level>5||p2&&p2.probe.length>=1&&p2.probe[p2.probe.length-1].gpu===probe(3).gpu),'the newest probe in it ('+(p2?p2.probe.length+' of 4 in the data':'the summary alone')+')');
+    const full2=await unpack(o2.full);ok(full2.probe.length===4,'the clipboard holds all four');
+    R.K.url=3000;const o3=await R.body();R.K.url=7400;ok(o3.len<=3000&&o3.level===6&&/clipboard/.test(decodeURIComponent(o3.url.split('&body=')[1])),'past every level the summary alone, pointing at the clipboard: '+o3.len+' characters at level '+o3.level);}
 
   console.log('the store: a long session kept, a short one not over it; F9 sends this visit, and the session before with it when this one is short');
   {const store=new Map(),P1=page({store});P1.g.BOOT.done=true;for(let i=0;i<5000;i++)P1.step(16.7,{pos:A});for(const h of P1.handlers.pagehide)h();
