@@ -4,6 +4,12 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.360 (20 Dec 2026): the coast's flicker** (player.js `camNearSet`; CLAUDE.md "The main camera's near plane moves"). The person's
+*"flickering along the coastline"* from 755 m: depth precision, the sea and the sand a step apart at a fixed 0.2 m near plane. The plane now
+follows what is near (half the body's nearest depth, the clearance to animals and the ground), 1.35 m from the air over a small body; the shore's
+flicker a third (high) and a fifth (low) of what it was. Their "something is loading in when I rotate" was not reproduced: ask for an F9 at that
+moment (`at(99562,762.8,-14635,0.61,-0.37,2.54,2.58)` is where they saw it, slabs of flat sand at the upper left).
+
 **v11.359 (20 Dec 2026): the body's print on the clouds in a fast turn** (atmosphere.js `CLDP`, `PZ_GLSL`; CLOUDS.md §17; test/motion.js `body`).
 The person: no blur inside the cloud any more, but a fast turn 100 m up left the tail's outline on the cloud and dotted columns. The history took a
 pixel's past from where the body had stood (a hole in the march) and the clamp let it through; a pixel with no past showed the dither. Now the
@@ -30,13 +36,6 @@ coming back, on one tier or the other. The register lists each class — the rin
 high, colour steps at hand-overs — the versions behind it and the rule broken. test/motion.js flies them on both tiers (in CI): what stays fixed
 to the eye while flying over land at 300 m–2 km, flicker, the dither's dots and the smear inside the deck, flicker at the horizon still and
 turning. First flight: a disc of other ground ~0.9 km out fixed round you at 1,000 m on high (not on low), a pale sea fixed to the eye at the coast from 2 km on both, the low tier's dither imprint 6× high's inside the deck. Next: the fog inside the deck made exact (the person's yes, 19 Dec), then the disc.
-
-**v11.355 (19 Dec 2026): reports and photos you can stand in again** (main.js `at`; rec.js `recPose`, `recAt`, the path; test/report.js
-`--path`). The person: the same bugs keep coming back, and a report should carry *"angle you are facing and also angle of camera"*. The
-readout's position is now `at(x,y,z,yaw,pitch,clock[,body])`, and the console's `at()` takes exactly that — the place, the camera's angles, the
-clock — holding the body there. F9 says the pose at the report, the worst places as `at()` with their angles, and keeps the last 10 s of the path
-(10 points a second); F8 the pose it was taken at. Benches take `AT=x,y,z,yaw,pitch,h`. One of four the person said yes to on 19 Dec 2026: a
-register of the bugs that come back, motion tests on both tiers, this, and exact fog inside the cloud deck. Ask: a photo with the readout, or an F9.
 
 ## Open
 

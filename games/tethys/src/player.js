@@ -346,4 +346,33 @@ function camFrame(dt){ // the camera, once a frame (v11.210, step.js): not stepp
   T2.copy(camera.position).add(T1);
   _m.lookAt(camera.position,T2,T4);camera.quaternion.setFromRotationMatrix(_m); // the look with the camera's own up (v11.77): never a lookAt against UP
   plight.position.copy(bp).add(V3(0,1,0));
+  camNearSet(camNearFor(P,T1));
 }
+// The near plane follows what is near (v11.360). At 0.2 m always, the depth buffer's step at distance z is z²/(near·2²³) (the world has half of 24
+// bits, WD.split): 0.15 m at 500 m, 0.6 m at 1 km, about what a shallow flat stands above or below the tide, so the sea and the sand fought along
+// every coast in view from the air (the person, 20 Dec 2026: "flickering along the coastline that is rendering nearer to you"). The step is in
+// inverse proportion to the near plane, so it is pushed out as far as the nearest thing allows and no further: half the body's nearest depth (its
+// meshes' bounding spheres, so a bent tail is covered), half the clearance to any other animal or carcass, and a quarter of the height above the
+// highest ground or water within CAM_NEAR.r, less CAM_NEAR.plant for whatever grows there when that ground is not under the sea. First person,
+// under water, low, by a cliff, among trees or beside another animal it is 0.2 as before; from the air over a small body's shoulder, 1.35 m: the
+// step a seventh of what it was. Nothing but the projection reads it (atmosphere.js passes camera.near to wdZ each frame).
+const CAM_NEAR={min:0.2,max:4,body:0.5,other:0.5,gnd:0.25,plant:60,r:8,down:0.85,steps:4};
+let _cnZ=1e9,_cnL=T1;
+function _cnMesh(o){ // a mesh's bounding sphere in the world, by its matrix: its nearest depth along the look
+  if(!o.isMesh||!o.geometry||!o.visible)return;const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();const S=g.boundingSphere;if(!S)return;
+  const e=o.matrixWorld.elements,x=S.center.x,y=S.center.y,z=S.center.z,c=camera.position,L=_cnL;
+  const r=S.radius*Math.sqrt(Math.max(e[0]*e[0]+e[1]*e[1]+e[2]*e[2],e[4]*e[4]+e[5]*e[5]+e[6]*e[6],e[8]*e[8]+e[9]*e[9]+e[10]*e[10]));
+  const d=(e[0]*x+e[4]*y+e[8]*z+e[12]-c.x)*L.x+(e[1]*x+e[5]*y+e[9]*z+e[13]-c.y)*L.y+(e[2]*x+e[6]*y+e[10]*z+e[14]-c.z)*L.z-r;if(d<_cnZ)_cnZ=d;}
+function camNearFor(P,look){ // the ground first: under water, low or among trees it is the least, and the animals are not counted
+  const K=CAM_NEAR,c=camera.position;if(P.fp||!P.g)return K.min;
+  let g=groundAt(c.x,c.z);for(let k=0;k<4;k++){const a=k*Math.PI/2;g=Math.max(g,groundAt(c.x+K.r*Math.cos(a),c.z+K.r*Math.sin(a)));}
+  const w=waveH(c.x,c.z);let n=K.gnd*(c.y-Math.max(g,w)-(g>w-2?K.plant:0));if(n<=K.min)return K.min; // over open water nothing grows above the waves
+  _cnZ=1e9;_cnL=look;P.g.updateMatrixWorld();P.g.traverse(_cnMesh);n=Math.min(n,K.body*_cnZ);if(n<=K.min)return K.min;
+  for(const L of [creatures,carcasses])for(let i=0;i<L.length;i++){const o=L[i];if(o===P||!o.pos||!o.g)continue;const s=o.def&&o.def.size?o.def.size:1,d=o.pos.distanceTo(c)-Math.max(2*s*o.g.scale.x,2);if(d*K.other<n)n=d*K.other;}
+  return n;}
+let camNearK=0; // the plane's step now: CAM_NEAR.min·2^(k/steps)
+function camNearSet(n){ // to a quarter-octave step above CAM_NEAR.min, never past the ask: down at once when the ask falls under the plane, up only to a step with CAM_NEAR.down's room to spare under the ask, so an ask that wanders a little never moves it
+  const K=CAM_NEAR;n=Math.min(n,K.max);const kn=n>K.min?Math.floor(K.steps*Math.log2(n/K.min)):0;let k=camNearK;
+  if(kn<k)k=kn;else if(kn>k){k=n*K.down>=K.min*Math.pow(2,kn/K.steps)?kn:Math.max(k,kn-1);}
+  if(k===camNearK&&camera.near===K.min*Math.pow(2,k/K.steps))return;
+  camNearK=k;camera.near=K.min*Math.pow(2,k/K.steps);camera.updateProjectionMatrix();}

@@ -475,6 +475,10 @@ diversity, believability, review) · `CHANGELOG.md` history · `HANDOFF.md` now 
 - **Three clears to `scene.background`** whatever `renderer.autoClear` says (r128's WebGLBackground): a pass drawn before the main one is wiped
   unless the main scene's background is nulled for that frame (horizon.js `renderFrame`). Near-plane clipping is by view depth, not distance:
   a near plane at the far plane cuts a dome and anything off-axis to a 32° cone.
+- **The main camera's near plane moves** (v11.360, player.js `camNearSet`): 0.2 m by the ground, under water, in first person or beside an
+  animal, out to a quarter-octave step under half the body's nearest depth from the air (1.35 m for a small body), for the depth buffer's
+  precision along the coasts. Anything that turns a depth back into a distance reads `camera.near` that frame (`wdZ` through `uWDk.y`), never 0.2;
+  anything drawn nearer the eye than the body (a new effect at the lens) is counted in `camNearFor` or clipped.
 - **The stub**: `setTimeout` runs at once; `location.hash` comes from `TIER`; `Matrix4.lookAt`, `setFromRotationMatrix` and `slerp` are real and
   an object's matrix composes from its quaternion; `add` takes an object from its old parent, as three's does. A body placed by hand faces +z
   until something turns it: set the player's facing with `faceQ(P)` after its yaw.
