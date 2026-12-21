@@ -17608,3 +17608,58 @@ and the sharp shadows' box sits ahead of the eye. The next evidence is the perso
 
 **Unseen.** Rain streaks and splashes nearer the eye than the plane are cut (from the air over a small body, within 1.35 m); whether a big body's
 plane (up to 4 m) cuts anything that shows.
+
+## v11.361 — the dome's hidden march: what Windows ran that nothing measured (21 Dec 2026)
+
+The person (21 Dec 2026): look at the F8 and F9 reports and improve the clouds' performance, and any other pass worth doing. The reports:
+**#366** (the home machine, the 4060, high, 3600×2025, v11.359): the probe under water at 50 m put the dome's one draw at 21.8 ms of a 37.8 ms GPU
+frame and the clouds at 21.5; in the air the dome's own pass (rec.js pass 4) ran 1.5–7.7 ms a place. **#363** (the work tower, the UHD 730, low,
+1002×492, v11.356): the probe in the air put the dome at 8.1 of 23.1 ms and the clouds at 8.1; its sky pass averaged 6.75 ms of 21.8. The software
+proxy (test/fill.js) at the same poses put the dome at a twentieth of the frame (39 of 693 proxy-ms at the tower's; 70 of 3,197 under water).
+
+**The cause.** The dome's shader has carried the whole cloud march since v11.188, in the `else` of `if(uCldRes.z>0.5)` — the arm for when the
+march has no pass of its own (WebGL1, Q.cloudRes 1). With the pass it is never taken. But both of the person's machines are Windows, where Chrome
+draws WebGL through ANGLE's Direct3D 11 back end, and ANGLE writes `[flatten]` before every `if` whose arms hold a loop with a gradient in it (a
+texture read with an implicit level of detail, or a derivative), in its own code or anything it calls (ANGLE's OutputHLSL.cpp `visitIfElse`:
+"D3D errors when there is a gradient operation in a loop in an unflattened if"; Renderer11.cpp compiles with ANGLE_ENABLE_LOOP_FLATTEN). A flattened
+if runs both arms for every pixel. So every dome pixel on Windows marched the clouds at full resolution and threw the result away — and as the
+march grew (the close detail v11.331, the wisps v11.332, the sheets v11.336, the variety v11.348) the dome grew with it: the tower's sky pass 0.54 ms
+on v11.249 and 0.64 on v11.316, 6.75 on v11.356 (2.6× the pixels, 10× the time); the 4060's probe 0.76 ms on v11.309 (2.5 MP), 6.5 on v11.345
+(7.3 MP). The software GPU takes the branch, so no bench here ever saw it; the person's probes did.
+
+**The fix** (atmosphere.js `CLD_SEP`, `cldUpTx`). With the march's own pass the dome and the lid have no march in their shaders at all (the arm is
+`vec4(0.0)`, what it gave with the clouds off). And the four other ifs the same rule flattened, all in the march and its resolve, read their
+textures with `textureLod(…,0.0)` on WebGL2, which is no gradient: the ground the march stops at (`gndH`: its four halvings, each a read, ran at
+every step of every ray, not only at the step that crosses the ground), and the resolve's history read by hand (v11.359) and its 4×4 box (v11.359:
+every pixel, not only those with no history). None of those textures has mipmaps, so level 0 is what an implicit read gave: the same pixels.
+
+**Kept from coming back** (test/flatten.js, test/flatlib.js, test/flatten_unit.js). The game booted in headless Chromium on both tiers, every
+fragment shader kept as it reached the GPU and read as ANGLE reads it (the preprocessor, the functions and their calls, the loops, the ifs): each
+if Windows would flatten is listed with its function, its condition and which arm holds the loop. Before: five (the dome's, and the four above).
+After: none. `--check` fails on any not in test/flatten.json (empty), and runs in the smoke tests; flatten_unit.js pins the rule on shaders whose
+answer is known (in `--test`).
+
+**What it cost.** Nothing on the bench's GPU, as expected — it takes the branch (test/fill.js against main's tree, SwiftShader; the dome alone
+first, then the whole change, the second run beside other work and the third alone):
+
+| run (the frame in proxy-ms, main → this) | high (2.2 km, over the deck) | coast | peak (in the deck's base) |
+|---|---|---|---|
+| 1: the dome alone | 1,122 → 1,107 | 1,978 → 1,995 | 3,041 → 3,013 |
+| 2: the whole change, beside other work | 1,414 → 995 | 2,049 → 2,404 | 3,267 → 3,066 |
+| 3: the whole change, alone | 1,030 → 991 | 1,934 → 2,206 | 3,021 → 3,046 |
+
+The picture the same, pixel for pixel, at every place in every run. The coast's ×1.14 is in draws the change does not touch (the surface, the terrain, a flora pool, the creatures ×1.53): the proxy's noise.
+
+What a frame asks of the GPU (test/gpu.js --check): every count within 10% (the draws, programs and uploads the same). On the person's machines
+the dome's draw should fall to what its own shading costs (the 4060's probe on v11.309: 0.76 ms at 2.5 MP) and the march's pass by what its
+halvings and the box cost every pixel: measured only by their probe.
+
+**Checked.** `node build.js --test`; `node test/types.js`; `node test/gpu.js --check`; test/flatten.js on both tiers, before and after; the pictures
+at three places against main's.
+
+**Unseen, ask in this order.** (1) F8 at the probes' own poses, on the preview: the tower at `at(-20261,683.5,251,1.63,-0.01,8.66,-3.14)` (#low is
+its tier), the 4060 under water at `at(207524,-50.1,31249,1.15,0.71,8.59,-0.09)` and in the deck's base at the peak, `tp(-33005,-21006)` — the sky
+and the clouds lines against #363's and #366's. (2) An F9 after a while of play on each, for the passes by place. (3) Whether anything in the sky
+looks different: it should not. (4) The tower's first boot of a version: 14 s on v11.316, 45 on v11.356, against 5–9 with the
+shader cache warm (#303, #363, #208, #152) — most likely Direct3D compiling the shaders, the march's among the largest; the dome without its copy
+is one large compile less. The next first visit's report says.

@@ -37,7 +37,7 @@ node build.js            tethys.html (everything inlined), dev.html (src/*.js lo
 node build.js --test     the build, then every headless test on both tiers; exit 1 on any failure (JOBS=n side by side, SHARD=k/n one part)
 node serve.js            http://localhost:8080/dev.html (edit and refresh) or /tethys.html (the build)
 node test/types.js       the type checker over src/ against its baseline, test/types.json (also `npm run typecheck`, which CI runs)
-npm run smoke            the browser tests CI runs (test/browsers.js): node test/gpu.js --check a place at a time, test/sound.js --check a group or a mix at a time, test/boot.js, test/wcache_page.js, test/three187.js, test/depth_page.js, test/horizon_page.js; SHARD=k/n one part (CI: package.json "smokeShards" 10)
+npm run smoke            the browser tests CI runs (test/browsers.js): node test/gpu.js --check a place at a time, test/flatten.js --check, test/sound.js --check a group or a mix at a time, test/boot.js, test/wcache_page.js, test/three187.js, test/depth_page.js, test/horizon_page.js; SHARD=k/n one part (CI: package.json "smokeShards" 10)
 ```
 
 - Node 22. Python is **not** on the person's PC; `build.py` is the same build for sandbox sessions. Change `build.js` and `build.py` together:
@@ -272,6 +272,13 @@ diversity, believability, review) · `CHANGELOG.md` history · `HANDOFF.md` now 
 - **`tp(x,z,y)` takes z second; the readout says x,y,z** (v11.355): a place read off a photo and typed into `tp` in the readout's order
   went 14 km under the sea (#358, #359's texts). Give the person `at(...)`, which is the readout's own order and carries the camera's angles and the
   clock; the readout, F9 and F8 print it.
+- **Windows runs both arms of an `if` that holds a gradient loop** (v11.361; test/flatten.js, CLOUDS.md §18). The person's machines are Windows,
+  where Chrome draws through ANGLE's Direct3D 11, and ANGLE flattens every `if` whose arms hold a loop with an implicit-level texture read
+  (`texture`, `texture2D`) or a derivative in it, directly or in anything it calls: both arms run for every pixel. The dome carried the cloud march
+  in an arm it never took (v11.188–v11.360) — over half the 4060's frame under water, invisible in the software proxy, which takes the branch. A
+  texture without mipmaps reads the same through `textureLod(…,0.0)` (atmosphere.js `cldUpTx`), which is no gradient; a path a build never takes
+  is left out of the string, not branched round. `node test/flatten.js` lists them (`--check` in the smoke tests, test/flatten.json the known ones: none).
+
 - **A bound is only as good as the point it is measured from** (v11.339): a pool's tiles were judged from their cell's height, and on a slope
   tiles hundreds of metres past a cut counted as inside it — half the triangles at the person's highland, invisible in every picture (the vertex
   shader collapsed them). A tile is judged by its own box now (chunks.js `tileD`); test/tilereach.js holds both sides: nothing inside an edge

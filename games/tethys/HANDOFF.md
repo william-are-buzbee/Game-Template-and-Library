@@ -4,6 +4,12 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.361 (21 Dec 2026): the dome's hidden march** (atmosphere.js `CLD_SEP`, `cldUpTx`; CLOUDS.md §18; test/flatten.js). The person's probes put the
+dome's one draw at 8 of 23 ms (the tower, #363) and 22 of 38 under water (the 4060, #366); the proxy at a twentieth. The dome held the march in an arm
+it never takes, and Direct3D (Chrome on Windows, through ANGLE) runs both arms of an if that holds a gradient loop. Gone, with four smaller ones in the
+march and its resolve; test/flatten.js finds them in every shader (five before, none after). The picture the same. Ask the person: F8 at #363's and #366's
+poses on the preview (the at() lines are in the CHANGELOG), then an F9 — and only then §15's choices for what the clouds still cost.
+
 **v11.360 (20 Dec 2026): the coast's flicker** (player.js `camNearSet`; CLAUDE.md "The main camera's near plane moves"). The person's
 *"flickering along the coastline"* from 755 m: depth precision, the sea and the sand a step apart at a fixed 0.2 m near plane. The plane now
 follows what is near (half the body's nearest depth, the clearance to animals and the ground), 1.35 m from the air over a small body; the shore's
@@ -31,15 +37,9 @@ small residue on both tiers, its lag 2 of 255, and low's march size cannot be to
 an F9 the moment the blur in a cloud shows (the pose and path since v11.355), to fly it. Still open from v11.356: the disc at 1 km on high, the
 sea at 2 km.
 
-**v11.356 (19 Dec 2026): the bugs that come back** (`REGRESSIONS.md`; test/motion.js, test/motion.json). The person: the same fixes keep
-coming back, on one tier or the other. The register lists each class — the ring of detail round you, the clouds' flicker and blur, low against
-high, colour steps at hand-overs — the versions behind it and the rule broken. test/motion.js flies them on both tiers (in CI): what stays fixed
-to the eye while flying over land at 300 m–2 km, flicker, the dither's dots and the smear inside the deck, flicker at the horizon still and
-turning. First flight: a disc of other ground ~0.9 km out fixed round you at 1,000 m on high (not on low), a pale sea fixed to the eye at the coast from 2 km on both, the low tier's dither imprint 6× high's inside the deck. Next: the fog inside the deck made exact (the person's yes, 19 Dec), then the disc.
-
 ## Open
 
-- **The clouds' budget** (v11.352, CLOUDS.md §15): ask the person to try, in the preview, `cloudPx(0.45)` and `cloudPx(0.2)` against
+- **The clouds' budget** (v11.352, CLOUDS.md §15; since v11.361 §18: most of what the probes called the clouds was the dome's hidden march — measure again first): ask the person to try, in the preview, `cloudPx(0.45)` and `cloudPx(0.2)` against
   `cloudPx(0.8)`, F8 at each and a look while flying — then a fixed budget, one by the GPU's clock, or as it is.
 - **The plan** (analysis_project.md, the person's order, 20 Nov 2026): 1 the recorder (v11.191), 2 the docs (v11.192) and 3 the type checker (v11.193)
   done; 4 the flora's far copies built (v11.194) and struck (v11.201), and the tier that follows the machine (v11.199, the person's call); 7 a fixed step and seeded sim done

@@ -593,3 +593,18 @@ silhouette keeps its own past while still and the body's is dropped; with under 
 box round it at its own depth. (First tried: no history at all if any of the four differed. That refused the past at every silhouette even held
 still — 945 pixels along the skyline at the bench's shore took the box for good.) Inside a cloud there is nothing behind the body to print, which is why it never showed there.
 → test/motion.js `body`.
+
+## 18. What Windows ran (v11.361, 21 Dec 2026)
+
+The person's probes on both their machines (#363, the tower, low; #366, the 4060, high) put the dome's one draw at a third to over half of the GPU's
+frame — 8.1 of 23 ms in the air on the tower, 21.8 of 38 under water on the 4060 — where the software proxy put it at a twentieth. The dome's
+shader still held the march (§8) in the arm of an if it has not taken since v11.188, and Chrome on Windows draws through ANGLE's Direct3D 11, which
+flattens an if holding a loop with a gradient (an implicit-level texture read or a derivative) — both arms run. So the dome marched every pixel at
+full size, and §15's "the clouds cost 6.9 ms" on the 4060 was mostly that: the march's own pass was 0.86 ms at the median over the same 80 minutes.
+The dome and the lid now carry no march where the pass exists (`CLD_SEP`), and the march's ground halvings and the resolve's history and box read
+by `textureLod` (`cldUpTx`): test/flatten.js lists the flattened ifs in every shader the game compiles — five before, none after — and fails on a
+new one. A loop with texture reads inside an if, in any shader, is the thing to avoid; a texture without mipmaps reads the same through
+`textureLod(…,0.0)`.
+
+§15's choices (the march's pixels, a budget by the GPU's clock) wait for the person's probes on this version: what is left of the clouds' cost
+once the dome no longer marches.
