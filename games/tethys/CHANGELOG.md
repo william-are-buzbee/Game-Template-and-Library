@@ -17687,3 +17687,30 @@ against 6.24 and the shadows 0.72 against 4.29 (both measured over the dome's hi
 
 **Unseen, ask in this order:** (1) An F9 after a few F8s in a long session: it should open, and if it says the data is on the clipboard, paste it below.
 (2) The F8 at the peak, `tp(-33005,-21006)`, and the tower's at #363's pose.
+
+## v11.363 — F8 splits the flora: by species, and its vertices from its pixels (21 Dec 2026)
+
+The person, after v11.361: *"start on the flora under water"*. Under water at #366's pose the flora is now the largest part of the 4060's frame: 4.54
+of 13.9 ms (#371, 40 draws). What it is made of could not be told from here.
+
+**What the proxy says** (test/fill.js, `AT=207524,-49.9,31249,1.18,0.7,8.91`, 1600×900; proxy-ms): the stipe (the tower kelp) 1,091 of the flora's
+~1,500 — vertices 170, pixels 921; the bladder 250, the stipeling 139, the rest under 40 each. Counted at the GL (the stipe's draw into the target's
+alpha, a pass a fragment): the stipe covers **43% of the screen** from below and shades **1.74 fragments a pixel** it covers (the stipeling 1.32, the bladder
+1.61) — overdraw is moderate, since the cells load nearest first and the pools keep that order. Its fragment shader timed with parts taken out: the
+light block ~450 of 1,066 (caustics: seven sines of warp, six array taps at 50 m; two shadow maps, five taps each), the fog ~370, the texel step ~10,
+the rest ~260. But on the 4060 the probe puts the caustics at 0.17 ms and the shadows at 0.72 for the whole frame: SwiftShader weighs sines and taps
+far heavier than a GPU, so these ratios say what to measure, not what to cut.
+
+**What changed** (probe.js; nothing a frame, F8 only):
+- **The three pools drawing the most** (`PROBE_FLORA` 3, `probeFloraTop`: seen instances × indices at the probe's start) are each skipped alone, as
+  `flora <species>` (`light` for a split species' light pool), with every mesh of the pool (its far, light and middle copies).
+- **`flora pixels`**: the flora drawn under a one-pixel scissor, three's scissor put back after each draw. Every vertex runs and almost no pixel is
+  shaded, so its cost is the flora's pixels and `flora` less it its vertices; test/report.js prints the split. In Chromium the frame with the flora cut
+  to one pixel differs from the frame with the flora skipped in 576 pixels of 360,000 (the flora's own are ~197,000).
+- Eight states more: a probe is ~18% longer.
+- test/probe.js: the three pools picked by what they draw, each skipped alone while another pool and the sky are drawn, the flora under a one-pixel
+  scissor and three's put back, every cost given back.
+
+**Unseen, ask in this order:** (1) F8 under water at `at(207524,-49.9,31249,1.18,0.7,8.34)`, then F9. If `flora pixels` is most of `flora`, the next
+step is the stipe's pixels: a depth pre-pass (each pixel shaded once: up to ~40% of them, at the price of its vertices twice) or a cheaper shader for it;
+if the vertices, fewer of them (the stipe's blades and floats, or a light copy under water). (2) The same at the peak, `tp(-33005,-21006)`, and on the tower.

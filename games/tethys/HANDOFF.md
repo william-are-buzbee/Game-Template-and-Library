@@ -4,6 +4,13 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.363 (21 Dec 2026): F8 splits the flora** (probe.js `PROBE_FLORA`, `probeFloraTop`; test/probe.js; test/report.js). Under water at #366's pose the
+flora is 4.5 of the 4060's 13.9 ms (#371). In the proxy (test/fill.js at that pose) the stipe is ~70% of it, 85% of that its pixels: it covers 43% of the
+screen from below at 1.74 fragments a pixel, and its fragment shader is the light block (~42%: caustics' warp and taps, two shadow maps) and the fog
+(~34%) — but the 4060's own probe puts the caustics at 0.17 ms and the shadows at 0.72, so the proxy's ratios are not the GPU's. F8 now measures it
+there: the three pools drawing the most each skipped alone ('flora <species>'), and 'flora pixels' (the flora under a one-pixel scissor: its vertices
+run, its pixels not). Ask the person: F8 at #371's pose, then an F9; the fix (a depth pre-pass for the stipe, cheaper pixels, or fewer vertices) waits on it.
+
 **v11.362 (21 Dec 2026): F9's link always fits** (rec.js `recShrink`, `recBody`, `recMd`; test/rec.js). The person's F9 after several F8s was GitHub's
 "bad request": the four probes a report keeps rode every level of the shrink whole, and at the last a long session's link was still over 7.4 kB and
 was sent anyway. The probes thin with the level now (four, two, one; the newest kept), and past the last level the link is the summary alone, the data
@@ -28,14 +35,9 @@ pixel's past from where the body had stood (a hole in the march) and the clamp l
 resolve keeps the depth it saw and weighs the past's four texels by whether their depth matches, and fills such a pixel from the 4×4 box. The motion test now flies the body
 in view. Ask the person: the same quick look round at their place, at night and by day.
 
-**v11.358 (20 Dec 2026): the blue ring** (atmosphere.js `waterDome`; REGRESSIONS.md §1). The person's *"perfect blue circle surrounding the
-player"*, at 1 km on low: the ground's fade at 0.82–0.97 of FAR fell onto the water dome's sea colour, not the horizon pass's land. The dome is now
-cut in air where its ray crosses the tide over land (the floor map, under 2 m or under the tide's fall). The detail change at the circle is the
-designed hand-over to the horizon pass's coarse land; ask the person whether it still reads as a step now the blue is gone, at their photo's
-place (`at(-21953,271.7,1916,-0.21,-0.4,9.41,0.42)`).
-
 ## Open
 
+- **From v11.358, still to ask:** whether the hand-over to the horizon pass's coarse land at ~1 km still reads as a step now the blue ring is gone, at the person's photo's place `at(-21953,271.7,1916,-0.21,-0.4,9.41,0.42)` (REGRESSIONS.md §1).
 - **From v11.356, still open:** the disc at 1 km on high, the sea at 2 km (test/motion.js found both; CHANGELOG v11.356).
 - **The clouds' budget** (v11.352, CLOUDS.md §15; since v11.361 §18: most of what the probes called the clouds was the dome's hidden march — measure again first): ask the person to try, in the preview, `cloudPx(0.45)` and `cloudPx(0.2)` against
   `cloudPx(0.8)`, F8 at each and a look while flying — then a fixed budget, one by the GPU's clock, or as it is.

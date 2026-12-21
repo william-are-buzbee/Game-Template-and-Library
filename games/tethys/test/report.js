@@ -59,9 +59,10 @@ function show(p,label){const a=p.all,d=p.dev||{},b=p.boot||{},L=[];
   L.push('         draws '+a.draws[0]+' (max '+a.draws[1]+') · triangles '+a.tris[0]+'k (max '+a.tris[1]+'k) · creatures in sight '+a.creatures+' · cells in sight '+a.cells+' · resolution ×'+a.res+' · above the water '+Math.round(100*a.above)+'% of frames');
   if(p.probe&&p.probe.length)for(const q of p.probe){L.push('probe    at '+(q.pose?atOf(q.pose):tp(q.at[0],q.at[2],q.at[1])+' (yaw '+q.at[3]+')')+' · '+q.buf.join('×')+' · '+q.tier+(q.above?' · in the air':' · under water')+': the GPU '+f2(q.gpu)+' ms a frame'+(q.noise!==undefined?', noise ±'+f2(q.noise)+' (the frame as it is between neighbouring measurements; ~ marks a cost within it)':'')+'; each part, the frame without it (F8, v11.208):');
     const pc=v=>v===null?'–':((q.noise!==undefined&&Math.abs(v)<=q.noise?'~':'')+(+v).toFixed(2)); // v11.212: a negative cost printed as one (the noise, made visible)
-    for(const x of q.parts)L.push('           '+x[0].padEnd(11)+pc(x[1]).padStart(7)+' ms  '+x[2]+' draws');
-    for(const x of q.fx)L.push('           '+x[0].padEnd(11)+pc(x[1]).padStart(7)+' ms  an effect');
-    if(q.exit!==undefined)L.push('           the off-screen exit (v11.211, off in play) saved '+pc(q.exit)+' ms a frame here (negative: it cost)');}
+    for(const x of q.parts)L.push('           '+x[0].padEnd(18)+pc(x[1]).padStart(7)+' ms  '+x[2]+' draws');
+    for(const x of q.fx)L.push('           '+x[0].padEnd(18)+pc(x[1]).padStart(7)+' ms  an effect');
+    if(q.exit!==undefined)L.push('           the off-screen exit (v11.211, off in play) saved '+pc(q.exit)+' ms a frame here (negative: it cost)');
+    {const fl=q.parts.find(x=>x[0]==='flora'),fp=q.parts.find(x=>x[0]==='flora pixels');if(fl&&fp&&fl[1]!==null&&fp[1]!==null)L.push('           the flora (v11.363): its pixels '+pc(fp[1])+' ms, its vertices the rest, ~'+pc(fl[1]-fp[1])+' ms (the flora less its pixels); the species apart are "flora <id>"');}}
   L.push(...poseLines(p));
   if(p.menu&&p.menu.frames)L.push('menu     '+p.menu.frames+' frames: interval '+f1(p.menu.iv)+' ms (max '+f1(p.menu.max)+'), work '+f2(p.menu.work)+' ms');
   const pc=p.pc,c=k=>col(p,pc,k),S=c('s'),P95=c('p95'),rowOf=r=>[tp(c('x')(r),c('z')(r),c('y')(r)),f1(S(r)),f1(c('p50')(r)),f1(P95(r)),f1(c('p99')(r)),f1(c('max')(r)),f2(c('work')(r)),f2(c('sim')(r)),f2(c('gen')(r)),f2(c('render')(r)),
