@@ -7,7 +7,7 @@
 // submits it. The repository is public, so the issue is (their answer, 20 Nov 2026: "the public issue works well too"). test/report.js reads one back.
 // Nothing here changes the game: it reads what the frame already measured. It loads first (src/order.txt) so the warnings and errors of every file's
 // load are caught; everything else it reads (renderer, player, BOOT, mode) is read at a frame, never at load.
-const REC_K={repo:'william-are-buzbee/Game-Template-and-Library',url:7400,spike:50,work:33,places:600,spikes:40,errs:40,tl:2,tlMax:1800,path:100,pathDt:0.1,save:60,minPlay:60,key:'tethys.rec'};
+const REC_K={repo:'william-are-buzbee/Game-Template-and-Library',url:7400,spike:50,work:33,places:600,spikes:40,errs:40,tl:2,tlMax:1800,path:100,pathDt:0.1,save:60,minPlay:60,key:'tethys.rec',pk:30};
 // url: the longest link sent (GitHub refuses a new-issue address past about 8 KB); spike, work: a frame this long (its interval, or the CPU's work) is kept
 // with what it was doing; places: the cells kept apart (the rest pool as one); tl: the timeline's row every this many seconds of play, tlMax rows before
 // they are merged in pairs; save: seconds between writes to localStorage; minPlay: a session shorter than this is not stored over the last, and F9 sends the last instead
@@ -22,7 +22,7 @@ const REC={v:(window.TETHYS_BUILD&&window.TETHYS_BUILD.v)||'dev',at:new Date().t
   gN:0,gSum:0,gMax:0,gPass:new Float64Array(5),places:new Map(),cur:null,other:null,progs:0,heap:0,
   sec:{s:0,n:0,ivMax:0,gN:0,g:0,sum:new Float64Array(REC_NM)},tl:[],tlEvery:2,sp:[],spN:0,errs:new Map(),errN:0,
   menu:{n:0,iv:0,work:0,max:0},boot:{scripts:0,first:-1,store:-1,load:-1,done:-1,progs:0,seen:false,wc:'',wcMs:-1},loaf:{n:0,ms:0,block:0,by:new Map()},
-  prev:null,saveT:0,sent:0,skip:true,mid:'',probe:[],path:[],pathT:-1}; // probe (v11.208, probe.js): the last PROBE_K.keep probes' results // skip: the next frame is not one (the first, and the one after the tab was hidden)
+  prev:null,saveT:0,sent:0,skip:true,mid:'',probe:[],path:[],pathT:-1,pk:'',pkT:0,pkN:0,pkBusy:false}; // probe (v11.208, probe.js): the last PROBE_K.keep probes' results // skip: the next frame is not one (the first, and the one after the tab was hidden)
 REC.boot.scripts=+(REC.t0/1000).toFixed(2); // the page's own clock: seconds from the navigation to this file's first line (the scripts fetched and parsed)
 function recPlace(key,i,j){return {key:key,i:i,j:j,n:0,s:0,x:0,y:0,z:0,H:new Uint32Array(REC_NB),sum:new Float64Array(REC_NM),dMax:0,tMax:0,
   gN:0,g:0,gp:new Float64Array(5),wIv:0,w:new Float64Array(8)};} // one shape (CLAUDE.md "the shape rule"); w: the worst frame there — x, y, z, the camera's yaw, its interval, its work, the camera's pitch, the clock (v11.355)
@@ -87,7 +87,7 @@ function recFrame(iv,work,gen,pl,sim,fx,sc,hud,rd){
   if(mode!=='play'){const M=REC.menu;M.n++;M.iv+=iv;M.work+=work;if(iv>M.max)M.max=iv;return;}
   const r=renderer.info.render,P=player.pos,F=REC.F;
   F[0]=iv;F[1]=work;F[2]=gen;F[3]=pl;F[4]=sim;F[5]=fx;F[6]=sc;F[7]=hud;F[8]=rd;F[9]=r.calls;F[10]=r.triangles/1000;F[11]=visibleCreatures;F[12]=visibleChunks;F[13]=resK;F[14]=wasAbove===true?1:0;
-  REC.n++;REC.s+=iv/1000;const b=recBin(iv);REC.H[b]++;REC.HW[recBin(work)]++;
+  REC.n++;REC.s+=iv/1000;if(!REC.pkBusy&&(REC.s-REC.pkT>REC_K.pk||REC.probe.length!==REC.pkN))recPkKeep(); /* v11.365: the clipboard's copy kept ready (recSend) */const b=recBin(iv);REC.H[b]++;REC.HW[recBin(work)]++;
   const S=REC.sum,X=REC.mx;for(let m=0;m<REC_NM;m++){S[m]+=F[m];if(F[m]>X[m])X[m]=F[m];}
   const ci=Math.floor(P.x/CELL),cj=Math.floor(P.z/CELL),key=(ci+32768)*65536+(cj+32768);let c=REC.cur;
   if(!c||c.key!==key){c=REC.places.get(key)||null;if(!c){if(REC.places.size<REC_K.places){c=recPlace(key,ci,cj);REC.places.set(key,c);}else c=REC.other;}REC.cur=c;}
@@ -191,6 +191,14 @@ function recB64(u8){let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCha
 function recPack(p){const s=JSON.stringify(p),CS=window.CompressionStream,TE=window.TextEncoder;
   if(CS&&window.Response){try{const st=new Blob([s]).stream().pipeThrough(new CS('deflate-raw'));return new window.Response(st).arrayBuffer().then(b=>'tethys-rec:1:z'+recB64(new Uint8Array(b)));}catch(e){}}
   return Promise.resolve('tethys-rec:1:j'+recB64(TE?new TE().encode(s):new Uint8Array(Array.from(unescape(encodeURIComponent(s)),ch=>ch.charCodeAt(0)))));}
+// v11.365: the session packed ahead, for F9 to put on the clipboard in the key's own moment. To v11.364 the copy was written after the report was
+// compressed, by which time the issue's tab had opened and had the focus, and a browser takes nothing onto the clipboard from a page without it: every
+// report whose data did not fit the link said "it is on the clipboard" and nothing was (the person, #377, 21 Dec 2026). Every REC_K.pk s of play and after
+// each probe; the paste is at most that old (the issue's own lines are the moment's). A report before the first is packed there and then, uncompressed.
+function recPkKeep(){REC.pkBusy=true;REC.pkN=REC.probe.length;const ric=window.requestIdleCallback;if(ric)ric(recPkRun,{timeout:2000});else recPkRun();} // in the frame's idle time where the browser has it: ~3 ms for a two-hour session (99 kB), 1 for twenty minutes
+function recPkRun(){const s=REC.s;let p;try{p=recPack(recFull());}catch(e){REC.pkBusy=false;REC.pkT=s;return;}
+  p.then(t=>{REC.pk=t;REC.pkT=s;REC.pkBusy=false;},()=>{REC.pkT=s;REC.pkBusy=false;});}
+function recPackNow(p){const s=JSON.stringify(p),TE=window.TextEncoder;return 'tethys-rec:1:j'+recB64(TE?new TE().encode(s):new Uint8Array(Array.from(unescape(encodeURIComponent(s)),ch=>ch.charCodeAt(0))));}
 function recMs(v){return v<0?'–':v>=100?v.toFixed(0):v.toFixed(1);}
 function recWcMd(b){return b.wc?' · world cache '+b.wc+(b.wcMs>=0?' (read '+b.wcMs+' s)':''):'';}
 function recWhere(p){const m=/\/preview\/(\d+)\//.exec(p.url||'');return m?'preview #'+m[1]:/github\.io/.test(p.url||'')||/Game-Template-and-Library\/games/.test(p.url||'')?'live':'local';}
@@ -232,11 +240,12 @@ async function recBody(){const prev=REC.s<REC_K.minPlay&&REC.prev&&REC.prev.p&&R
     o={url:url,level:L,len:url.length,full:L?await recPack(full):tok,prev:!!prev};if(url.length<=REC_K.url)break;}
   return o;}
 function recHint(s){try{hintEl.textContent=s;hintEl.style.opacity=1;setTimeout(()=>{hintEl.style.opacity=0;},6000);}catch(e){}}
-function recSend(){const w=window.open?window.open('','_blank'):null; // the tab now, in the key's own gesture: the compression is a promise, and a pop-up blocker allows only the gesture's own call
-  REC.sent++;return recBody().then(o=>{let clip=false;
-    try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(o.full).then(()=>{},()=>{});clip=true;}}catch(e){}
-    if(w){try{w.opener=null;}catch(e){}w.location.href=o.url;recHint('report: a github issue opened in a new tab — submit it there');}
-    else recHint(clip?'the browser blocked the tab: the report is on the clipboard':'the browser blocked the tab');return o;},e=>{if(w)try{w.close();}catch(_){}recErr('error','report: '+(e&&e.message));recHint('the report failed: '+(e&&e.message));});}
+function recSend(){let clip=Promise.resolve(false); // v11.365: the clipboard first, while this page has the focus (recPkKeep), then the tab
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){let t=REC.pk;if(!t)try{t=recPackNow(recFull());}catch(e){t='';}if(t)clip=navigator.clipboard.writeText(t).then(()=>true,()=>false);}}catch(e){}
+  const w=window.open?window.open('','_blank'):null; // the tab now, in the key's own gesture: the compression is a promise, and a pop-up blocker allows only the gesture's own call
+  REC.sent++;return Promise.all([recBody(),clip]).then(([o,cl])=>{o.clip=cl;const miss=o.level>0&&!cl?' — but the browser kept the data off the clipboard: the report has the summary only':'';
+    if(w){try{w.opener=null;}catch(e){}w.location.href=o.url;recHint('report: a github issue opened in a new tab — submit it there'+miss);}
+    else recHint(cl?'the browser blocked the tab: the report is on the clipboard':'the browser blocked the tab');return o;},e=>{if(w)try{w.close();}catch(_){}recErr('error','report: '+(e&&e.message));recHint('the report failed: '+(e&&e.message));});}
 window.report=function(){return recSend();};
 window.machine=function(name){name=String(name||'').trim().slice(0,24);if(!name)return 'this browser reports as '+REC.mid;try{window.localStorage.setItem('tethys.mid',name);}catch(e){}REC.mid=name;if(REC.dev)REC.dev.mid=name;return 'this browser reports as '+name;}; // machine('home'): the name its reports carry // from the console; the tab may be blocked there (no gesture), the clipboard has it
 window.__rec={full:()=>recFull(),body:()=>recBody(),shrink:recShrink,pack:recPack,name:recGpuName,state:REC,gpu:RG,K:REC_K}; // the tests (test/rec.js, test/boot.js) and the console

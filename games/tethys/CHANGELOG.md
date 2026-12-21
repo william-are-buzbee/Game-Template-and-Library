@@ -17746,3 +17746,26 @@ rippled, but over half a level. Marching them cheaper (a coarser march, fewer st
 about a fifth, more looking level, nothing looking straight up. (2) A look up from 20–50 m down while turning: the window's clouds should be as they were,
 with no edge or band at the circle's rim.
 
+## v11.365 — F9's clipboard: written while the game has the focus (21 Dec 2026)
+
+The person, on #377 (17 minutes, the data past every level of the link): *"the F9 is not saving anything to clipboard"*. It never could once the
+report was long: `recSend` opened the issue's tab in the key's moment (a pop-up blocker allows only that), then compressed the report and only
+then wrote the clipboard — by which time the new tab had the focus, and a browser keeps a page without it off the clipboard. The refusal was
+swallowed and the hint, and the issue's own line, said the data was there.
+
+**What changed** (rec.js `recPkKeep`, `recPkRun`, `recPackNow`, `recSend`; REC's `pk`, `pkT`, `pkN`, `pkBusy`; `REC_K.pk` 30):
+- The session is packed ahead: every 30 s of play and at once after each probe (F8), in the browser's idle time where it has one
+  (`requestIdleCallback`). Measured: recFull and its JSON ~3.2 ms for a two-hour session of 600 places (99 kB), ~1 ms for twenty minutes; the
+  compression is the browser's, off the frame.
+- F9 writes that pack to the clipboard first, then opens the tab — both in the key's moment, while the game has the focus. Before the first pack
+  (under 30 s of play) the session is packed there and then, uncompressed. So the paste is the session up to 30 s before the key; the issue's own
+  lines are the moment's.
+- The clipboard's answer is waited for: if it refused, the hint says the report has the summary only.
+
+**Checked:** test/rec.js: written before the tab opens and decodable; packed ahead after 30 s and again after a probe; F9 puts the kept pack on the
+clipboard; a refusal known. In headless Chromium, F9 in play: the tab opened and the clipboard held the session (4,813 characters, decoded by
+test/report.js's reader). Not checkable here: Brave on Windows with the tab taking the focus — the order is now the one that works there.
+
+**Unseen, ask in this order:** (1) After a long session (15 min or more), F9, then paste into the issue below its line and submit:
+`node test/report.js --search` should read the whole session.
+

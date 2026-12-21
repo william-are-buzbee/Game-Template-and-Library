@@ -4,6 +4,10 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.365 (21 Dec 2026): F9's clipboard** (rec.js `recPkKeep`, `recSend`; test/rec.js). The person's #377 had nothing on the clipboard: it was written
+after the issue's tab had taken the focus. Now the session is packed ahead (every 30 s of play and after each F8) and F9 writes it first, in the key's
+moment. Ask: a long session, F9, paste into the issue.
+
 **v11.364 (21 Dec 2026): the clouds under water, only where the window shows them** (atmosphere.js `skyRayY`, the march's `uUwY`; test/skyunder.js).
 Under water the clouds were ~2.3 ms of the 4060's frame (#374, #375, 48 m down): the march over the whole screen. v11.240's deep test now runs ray by
 ray: a ray whose nearest possible surface is too faint to show the dome (under half a level of 255, with the refraction's reach and the resolve's reads as
@@ -29,14 +33,9 @@ it never takes, and Direct3D (Chrome on Windows, through ANGLE) runs both arms o
 march and its resolve; test/flatten.js finds them in every shader (five before, none after). The picture the same. Ask the person: F8 at #363's and #366's
 poses on the preview (the at() lines are in the CHANGELOG), then an F9 — and only then §15's choices for what the clouds still cost.
 
-**v11.360 (20 Dec 2026): the coast's flicker** (player.js `camNearSet`; CLAUDE.md "The main camera's near plane moves"). The person's
-*"flickering along the coastline"* from 755 m: depth precision, the sea and the sand a step apart at a fixed 0.2 m near plane. The plane now
-follows what is near (half the body's nearest depth, the clearance to animals and the ground), 1.35 m from the air over a small body; the shore's
-flicker a third (high) and a fifth (low) of what it was. Their "something is loading in when I rotate" was not reproduced: ask for an F9 at that
-moment (`at(99562,762.8,-14635,0.61,-0.37,2.54,2.58)` is where they saw it, slabs of flat sand at the upper left).
-
 ## Open
 
+- **From v11.360, still to ask:** the coast's flicker from the air, and the "something is loading in when I rotate" not reproduced: an F9 at that moment (`at(99562,762.8,-14635,0.61,-0.37,2.54,2.58)`, slabs of flat sand at the upper left).
 - **From v11.359, still to ask:** a quick look round 100 m up at the person's place, at night and by day: no print of the body's tail on the clouds in a fast turn (CHANGELOG v11.359).
 - **From v11.358, still to ask:** whether the hand-over to the horizon pass's coarse land at ~1 km still reads as a step now the blue ring is gone, at the person's photo's place `at(-21953,271.7,1916,-0.21,-0.4,9.41,0.42)` (REGRESSIONS.md §1).
 - **From v11.356, still open:** the disc at 1 km on high, the sea at 2 km (test/motion.js found both; CHANGELOG v11.356).
