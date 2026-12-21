@@ -239,7 +239,7 @@ body.creator #title{opacity:0!important}
 <div id="fade" class="layer"></div>
 <canvas id="spark" class="layer"></canvas>
 <div id="stats"></div>
-<script>window.TETHYS_BUILD={v:"v11.361",wh:"7a683d6664821429"};</script>
+<script>window.TETHYS_BUILD={v:"v11.362",wh:"ef543d8bbd6ec040"};</script>
 <script>
 // loader.js — the page's loader, in tethys.html only, outside the game's bundle and before it: three.js and the world cache fetched side by side, then the
 // game. Since v11.215 (three.js-ready) three.js is loaded as a module — every release after r160 is only that — with import(); its exports are copied onto
@@ -607,7 +607,9 @@ function recShrink(p,L){if(!L)return p;const o=Object.assign({},p),K=[0,60,40,25
   o.places=byS.filter(r=>keep.has(r));o.spikes=p.spikes.slice(0,[0,40,25,15,10,6][Math.min(L,5)]);o.errs=p.errs.slice(0,[0,40,20,12,8,5][Math.min(L,5)]);
   let rows=p.tl.rows,every=p.tl.every;const cap=[0,600,300,150,80,40][Math.min(L,5)];while(rows.length>cap){rows=recHalve(rows);every*=2;}o.tl={every:every,cols:p.tl.cols,rows:rows};
   if(p.path&&L>=1){const k=L>=4?4:2;o.path={dt:p.path.dt*k,cols:p.path.cols,rows:p.path.rows.filter((r,i,a)=>(a.length-1-i)%k===0)};} // the path thinned from its end, the moment of the report kept: ten points a second are ~2.1 kB of a 7.4 kB link
-  if(L>=4){o.loaf=Object.assign({},p.loaf,{by:p.loaf.by.slice(0,4)});o.dev=Object.assign({},p.dev,{ua:p.dev.ua?p.dev.ua.slice(0,160):''});}return o;}
+  if(L>=4){o.loaf=Object.assign({},p.loaf,{by:p.loaf.by.slice(0,4)});o.dev=Object.assign({},p.dev,{ua:p.dev.ua?p.dev.ua.slice(0,160):''});}
+  if(p.probe&&p.probe.length)o.probe=p.probe.slice(-[0,4,2,2,1,1][Math.min(L,5)]); // v11.361: the probes thinned too, the newest kept — four rode every level whole and a long session's link stayed over the limit (the person's "bad request", 21 Dec 2026)
+  return o;}
 
 // ---------- sending it (F9, report()) ----------
 function recB64(u8){let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
@@ -640,6 +642,7 @@ function recMd(p,tok,cut){const a=p.all,d=p.dev||{},b=p.boot||{},pc=p.pc,I=k=>pc
   if(p.before){const q=p.before,qa=q.all,qb=q.boot||{},J=k=>q.pc.indexOf(k); // v11.220: the session before, briefly (recBrief)
     L.push('**the session before** '+q.v+' · '+recPlayed(q.play)+' played · '+q.at.slice(0,16).replace('T',' ')+' UTC · frames p50 '+recMs(qa.iv[0])+' · p95 '+recMs(qa.iv[2])+' · p99 '+recMs(qa.iv[3])+' ms · CPU '+recMs(qa.work[0])+' ms'+(qa.gpu?' · gpu p50 '+recMs(qa.gpu.p50)+' · p95 '+recMs(qa.gpu.p95)+' ms':'')+' · its boot: first frame '+qb.first+' s, world in '+qb.done+' s'+recWcMd(qb));
     for(const r of q.places)L.push('- `'+recPlaceAt(r,J)+'` '+recMs(r[J('p95')])+' · '+recMs(r[J('gpu')])+' ms · '+(r[J('s')]/60).toFixed(1)+' min');}
+  if(!tok)return L.join('\n')+'\n\n_the data did not fit the link: it is on the clipboard — paste it below this line (test/report.js reads it)._\n'; // v11.361: past every level the summary alone (recBody)
   if(cut)L.push('_detail was cut to fit the link; the whole log is on the clipboard: paste it below this line to add it._');
   return L.join('\n')+'\n\n<details><summary>data (test/report.js)</summary>\n\n```\n'+tok+'\n```\n</details>\n';}
 // F9 (v11.220; the person, 23 Nov 2026, of a visit under a minute: "This visit first"): the report is always this visit's — its title, its time played,
@@ -650,7 +653,7 @@ function recBrief(p){const pc=p.pc,I=k=>pc.indexOf(k),w=(p.places||[]).filter(r=
 async function recBody(){const prev=REC.s<REC_K.minPlay&&REC.prev&&REC.prev.p&&REC.prev.p.play>REC.s,full=recFull(),d=full.dev||{};
   if(prev)full.before=recBrief(REC.prev.p);
   const title='tethys report · '+full.v+' · '+(d.mid?d.mid+' · ':'')+recGpuName(d.gpu)+' · '+recPlayed(full.play)+(prev?' (+ the session before)':'');let o=null;
-  for(let L=0;L<=5;L++){const p=recShrink(full,L),tok=await recPack(p),url='https://github.com/'+REC_K.repo+'/issues/new?title='+encodeURIComponent(title)+'&body='+encodeURIComponent(recMd(p,tok,L>0));
+  for(let L=0;L<=6;L++){const p=recShrink(full,L),tok=L<6?await recPack(p):'',url='https://github.com/'+REC_K.repo+'/issues/new?title='+encodeURIComponent(title)+'&body='+encodeURIComponent(recMd(p,tok,L>0)); // level 6 (v11.361): no data in the link, never one GitHub refuses
     o={url:url,level:L,len:url.length,full:L?await recPack(full):tok,prev:!!prev};if(url.length<=REC_K.url)break;}
   return o;}
 function recHint(s){try{hintEl.textContent=s;hintEl.style.opacity=1;setTimeout(()=>{hintEl.style.opacity=0;},6000);}catch(e){}}
