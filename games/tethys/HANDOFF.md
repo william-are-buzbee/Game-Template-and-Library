@@ -4,6 +4,12 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.362 (21 Dec 2026): F9's link always fits** (rec.js `recShrink`, `recBody`, `recMd`; test/rec.js). The person's F9 after several F8s was GitHub's
+"bad request": the four probes a report keeps rode every level of the shrink whole, and at the last a long session's link was still over 7.4 kB and
+was sent anyway. The probes thin with the level now (four, two, one; the newest kept), and past the last level the link is the summary alone, the data
+on the clipboard to paste. v11.361 on the 4060 (#369–#371): under water at #366's pose the GPU's frame 13.9 ms against 37.8 (the dome 0.81 against
+21.8); in the air the dome's draw 0.07 ms, the sky pass 0.4–0.7 over a session (1.1–2.2 in #339–#366). Still to probe: the peak and the tower.
+
 **v11.361 (21 Dec 2026): the dome's hidden march** (atmosphere.js `CLD_SEP`, `cldUpTx`; CLOUDS.md §18; test/flatten.js). The person's probes put the
 dome's one draw at 8 of 23 ms (the tower, #363) and 22 of 38 under water (the 4060, #366); the proxy at a twentieth. The dome held the march in an arm
 it never takes, and Direct3D (Chrome on Windows, through ANGLE) runs both arms of an if that holds a gradient loop. Gone, with four smaller ones in the
@@ -28,17 +34,9 @@ cut in air where its ray crosses the tide over land (the floor map, under 2 m or
 designed hand-over to the horizon pass's coarse land; ask the person whether it still reads as a step now the blue is gone, at their photo's
 place (`at(-21953,271.7,1916,-0.21,-0.4,9.41,0.42)`).
 
-**v11.357 (19 Dec 2026): the in-cloud fog made exact, tried and dropped; the motion test measures the right things** (CLOUDS.md §16;
-test/motion.js `grain`, `hold`). The exact fog (the register's way out, approved that morning) turned the view inside a cloud into a grey wall: it
-knows only the eye's density, and the land showing through where the cloud thins is the march's. The person chose A: measure the faults where
-they are. Two of v11.356's cloud numbers were the test: low's dots (the screen grouped by the dither's phases reads low's 0.35 scale; 0.63 with
-the clouds off) and the smear (a second of cloud drift). Measured in the clouds' own target and at a held moment, the history leaves the same
-small residue on both tiers, its lag 2 of 255, and low's march size cannot be told from the whole buffer's inside a cloud. Ask the person for
-an F9 the moment the blur in a cloud shows (the pose and path since v11.355), to fly it. Still open from v11.356: the disc at 1 km on high, the
-sea at 2 km.
-
 ## Open
 
+- **From v11.356, still open:** the disc at 1 km on high, the sea at 2 km (test/motion.js found both; CHANGELOG v11.356).
 - **The clouds' budget** (v11.352, CLOUDS.md §15; since v11.361 §18: most of what the probes called the clouds was the dome's hidden march — measure again first): ask the person to try, in the preview, `cloudPx(0.45)` and `cloudPx(0.2)` against
   `cloudPx(0.8)`, F8 at each and a look while flying — then a fixed budget, one by the GPU's clock, or as it is.
 - **The plan** (analysis_project.md, the person's order, 20 Nov 2026): 1 the recorder (v11.191), 2 the docs (v11.192) and 3 the type checker (v11.193)
