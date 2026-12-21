@@ -3,6 +3,8 @@
 // where the window's weight on the dome is under half a level — from ~135 m with the frame refracted and its detail term on (the high tier), never in
 // reach with it off (the low tier: the window is the dome); the occluder's threshold OCC.cv while refracted, WIN_LO when not. And the view's highest
 // direction, as skyViewMaxY finds it, never under the true one by the margin skyUnder allows, over 2,000 random looks with roll and three fields of view.
+// v11.364, ray by ray (skyRayY, the march's uUwY): no gate within a trough's reach of the surface; deeper, a ray at the gate, and one the refraction's
+// reach above it, meets the surface where the window's weight is under half a level; the gate rises with the depth, and is lower without the detail term.
 // The pictures themselves (main and this, at three depths and six pitches, both tiers) were compared in headless Chromium when it was built (CHANGELOG
 // v11.240). In --test (build.js SIDE).
 'use strict';
@@ -10,7 +12,7 @@ const fs=require('fs'),path=require('path'),os=require('os');
 const ROOT=path.join(__dirname,'..');
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 const js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n')+
-  '\nglobal.__K={skyUnder,skyViewMaxY,SKY_UW,OCC,FX,camera,surfaceU,WIN_LO,WIN_T,WAVE_AMP,FAR,WIN_DET,get TIDE(){return TIDE;},THREE};';
+  '\nglobal.__K={skyUnder,skyViewMaxY,skyRayY,CLDP,REFR_MAX,FOG_PSURF,FOG_A,SKY_UW,OCC,FX,camera,surfaceU,WIN_LO,WIN_T,WAVE_AMP,FAR,WIN_DET,get TIDE(){return TIDE;},THREE};';
 const tmp=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'tethys-skyunder-')),'bundle.js');fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
 const log=console.log;console.log=()=>{};console.warn=()=>{};require('./stub.js');require(tmp);console.log=log;
 const K=global.__K,T=K.THREE,cam=K.camera;let fails=0;const ok=(c,m)=>{log((c?'  ok   ':'  FAIL ')+m);if(!c)fails++;};
@@ -31,6 +33,16 @@ ok(nd.d>=1500,'refracted with the window\'s detail off (the frame\'s copy all th
 ok(K.SKY_UW.w>=0,'the weight kept for the readout');
 K.FX.refract=true;look(-10,0,0);K.skyUnder();const a=K.OCC.cvU.value;K.FX.refract=false;K.skyUnder();const b=K.OCC.cvU.value;
 ok(a===K.OCC.cv&&b===K.WIN_LO,'the occluder covers to '+a+' while refracted (the refraction\'s reach), to WIN_LO '+b+' when not');
+// v11.364: the march's gate, ray by ray
+{K.CLDP.rt.height=450; // the march at 1600×900 at half a side
+ const wt=(s,k)=>{const P=K.FOG_PSURF,dn=K.FOG_A[3];return K.WIN_T*((1-P[1])*Math.exp(-P[0]*s)+P[1]*Math.exp(-dn*dn*s*s))*Math.exp(-s*k);},lim=0.5/255;
+  under(-1,0.5,true,true);ok(K.SKY_UW.y===-2,'1 m down: no ray left out of the march (a trough within reach)');
+  const g=(d,refr,winD)=>{under(-d,0.5,refr,winD);return K.SKY_UW.need?K.SKY_UW.y:NaN;};let bad=0,prev=-2,rows=[];
+  for(const d of [10,20,48,80,105]){const y=g(d,true,true),k=1/K.WIN_DET.L,d0=d-2*K.WAVE_AMP,h=1/cam.projectionMatrix.elements[5];
+    if(!(y>prev))bad++;prev=y;rows.push(d+' m: '+y.toFixed(3));
+    if(y>0){const s0=d0/y,s1=d0/Math.sin(Math.asin(y)+0.1*h);if(!(wt(s0,k)<lim&&wt(s1,k)<lim))bad++;}
+    const yl=g(d,false,false);if(!(yl<=y))bad++;}
+  ok(bad===0,'the gate rises with the depth ('+rows.join(', ')+'); a ray at it and the refraction\'s reach above it under half a level; lower on the low tier');}
 // the view's highest direction against a dense search, with roll
 let worst=0,n=0;const R=(()=>{let s=7;return ()=>{s=(s*16807)%2147483647;return s/2147483647;};})();
 for(const f of [50,70,95]){fov=f;for(let i=0;i<700;i++){const yaw=R()*6.28,pitch=(R()*2-1)*1.5,roll=(R()*2-1)*0.6;look(-10,yaw,pitch,roll);const got=K.skyViewMaxY();

@@ -17714,3 +17714,35 @@ far heavier than a GPU, so these ratios say what to measure, not what to cut.
 **Unseen, ask in this order:** (1) F8 under water at `at(207524,-49.9,31249,1.18,0.7,8.34)`, then F9. If `flora pixels` is most of `flora`, the next
 step is the stipe's pixels: a depth pre-pass (each pixel shaded once: up to ~40% of them, at the price of its vertices twice) or a cheaper shader for it;
 if the vertices, fewer of them (the stipe's blades and floats, or a light copy under water). (2) The same at the peak, `tp(-33005,-21006)`, and on the tower.
+
+## v11.364 — the clouds under water: the march only where the window can show it (21 Dec 2026)
+
+The person: *"Start on the clouds under water"*. Under water at #374's and #375's pose (48 m down) F8 puts the clouds' effect at 2.28 and 2.33 ms of the
+4060's frame, and the recorder's cloud pass at ~2.1–2.2: the march over the whole screen for the little circle overhead that shows the sky.
+
+**What changed** (atmosphere.js `skyRayY`, `SKY_UW.y`, the march's `uUwY`; horizon.js renderFrame):
+- The window's weight on the dome falls with the water between (the surface's own fog, FOG_PSURF, and the detail term e^(−s/L) when the frame is
+  refracted): v11.240's *deep* test, which drops the dome and its march when the nearest surface is too faint to show, now also runs ray by ray. A ray
+  rising at y meets the surface no nearer than (D − 2·WAVE_AMP)/y, so below the y where that distance takes the weight under half a level of 255 the
+  march writes no cloud and returns before its loop.
+- Less a margin: the refraction's reach (REFR_MAX of the screen's height, at most 0.1·tan(fov/2) of angle) and the resolve's and the dome's reads
+  around a pixel (`CLD_YPX`, 6 of the march's pixels). Within a trough's reach of the surface (D ≤ 2·WAVE_AMP) nothing is gated; in the air the gate is off.
+- The gate at 1600×900 on the high tier: −0.04 at 10 m (none), 0.04 at 20 m, 0.26 at 48 m, 0.52 at 80 m, 0.72 at 105 m (from ~135 m the whole dome is
+  left out, as before). An early return in front of the loop, as cloudVol's own: no `if` around a gradient loop for Direct3D to flatten (test/flatten.js).
+
+**Checked:** the frame with the gate and without it from one state (the history reset, the same jitter; two runs without it agree to the pixel), high
+tier: at 43 m looking 25° up (47% of the march gated), level (83%) and straight up (0%), at 15 m (37%), at 2–3 m and in the air (none gated) — **the same,
+pixel for pixel**; at 85 m looking up (10% gated) 86 pixels of 1.44 M moved by one level of 255, the half-level bound the deep test has always allowed.
+The low tier (not refracted: its window is the dome, and fades slowly): the gate is the horizontal at 43 m and 85 m, so only the rays looking down
+are left out (22% of the march at 25° up, 59% level, none up); the same, pixel for pixel. The saving is the high tier's.
+test/fill.js at #374's pose: the march's draw **665 → 516 proxy-ms (×0.78)**, the picture the same pixel for pixel, the frame ×0.95. Less than the
+share gated: the rays near the horizon under the deck are the march's cheap ones. test/skyunder.js: no gate within a trough's reach; the gate rises with
+the depth; a ray at it, and one the refraction's reach above it, meets the surface under half a level; the low tier's gate lower.
+
+**What it does not do:** most of the march under water is still the window's own rays, which show the clouds through 50–100 m of water — faint and
+rippled, but over half a level. Marching them cheaper (a coarser march, fewer steps, under water only) would change the picture: the person's call.
+
+**Unseen, ask in this order:** (1) F8 under water at #374's pose, `tp(207541,31250,-48)`, then F9: the clouds' effect should fall from ~2.3 ms by
+about a fifth, more looking level, nothing looking straight up. (2) A look up from 20–50 m down while turning: the window's clouds should be as they were,
+with no edge or band at the circle's rim.
+
