@@ -17769,3 +17769,25 @@ test/report.js's reader). Not checkable here: Brave on Windows with the tab taki
 **Unseen, ask in this order:** (1) After a long session (15 min or more), F9, then paste into the issue below its line and submit:
 `node test/report.js --search` should read the whole session.
 
+## v11.366 — the cloud line on the horizon: one tone curve for every cloud (21 Dec 2026)
+
+The person (#377, 2.7 km up, a shower's tower ahead): a pale cap over a white wall, cut by a dead-straight line — *"is that normal? … it appears to
+keep coming up … if we want flying in the game we need clouds that are stable and actually cover what they should"*. The F9's data did not reach
+the issue (v11.365), so it was rebuilt here: a shower cell put 8 km ahead of their pose gave their picture.
+
+**Why.** The line is the sea's horizon (1.7° down from 2.7 km). Above it a pixel is the sky's and its cloud is laid by the dome; below it the far
+sea is drawn and the cloud is laid over it by the overlay (CLD_OVR, v11.327; by the lid on WebGL1). The march is the same on both sides (read from
+its target down one column: 0.93 lit, 0.99 opaque, either side), but the dome puts everything through the tone curve (`toneC`, soft highlights) and
+the overlay and the lid left the cloud untoned from over the deck (`uLid.w` 0 above the deck's top, since v11.319: toned, the tops went cream). So
+the same cloud was 235 below the horizon and 218 above it, and every tall cloud standing across the horizon from over the deck was cut.
+
+**What changed** (atmosphere.js `cloudLid`; `LID_TONE` gone): `uLid.w` is 1 always, so the overlay and the lid take the curve as the dome does.
+Shown both ways (the cap untoned like the wall, or both toned), the person chose the curve (21 Dec 2026): the tops roll off instead of clipping —
+which is also their earlier picture's "too bright" (27% of the lower half at 255 then). Nothing a frame costs moved (a uniform's value).
+
+**Checked:** at the 8 km cell, down the column through the horizon: 218 above and 216 below (218 and 235 before); the lower half of the frame
+clipped at 255: 0.0% (3.5% before). `node test/gpu.js --check`: every count within 10%.
+
+**Unseen, ask in this order:** (1) Fly over the deck toward a shower's tower until it stands across the horizon: one cloud, no line. (2) The deck
+from above by day: the tops softer, slightly cream — say if they read grey.
+
