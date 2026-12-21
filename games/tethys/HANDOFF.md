@@ -4,6 +4,12 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.364 (21 Dec 2026): the clouds under water, only where the window shows them** (atmosphere.js `skyRayY`, the march's `uUwY`; test/skyunder.js).
+Under water the clouds were ~2.3 ms of the 4060's frame (#374, #375, 48 m down): the march over the whole screen. v11.240's deep test now runs ray by
+ray: a ray whose nearest possible surface is too faint to show the dome (under half a level of 255, with the refraction's reach and the resolve's reads as
+margin) returns before the loop. At #374's pose the proxy's march ×0.78, the picture the same pixel for pixel at seven poses. The rest is the window's own
+rays; a cheaper march under water would change the picture (the person's call). Ask: F8 and F9 at `tp(207541,31250,-48)`.
+
 **v11.363 (21 Dec 2026): F8 splits the flora** (probe.js `PROBE_FLORA`, `probeFloraTop`; test/probe.js; test/report.js). Under water at #366's pose the
 flora is 4.5 of the 4060's 13.9 ms (#371). In the proxy (test/fill.js at that pose) the stipe is ~70% of it, 85% of that its pixels: it covers 43% of the
 screen from below at 1.74 fragments a pixel, and its fragment shader is the light block (~42%: caustics' warp and taps, two shadow maps) and the fog
@@ -29,14 +35,9 @@ follows what is near (half the body's nearest depth, the clearance to animals an
 flicker a third (high) and a fifth (low) of what it was. Their "something is loading in when I rotate" was not reproduced: ask for an F9 at that
 moment (`at(99562,762.8,-14635,0.61,-0.37,2.54,2.58)` is where they saw it, slabs of flat sand at the upper left).
 
-**v11.359 (20 Dec 2026): the body's print on the clouds in a fast turn** (atmosphere.js `CLDP`, `PZ_GLSL`; CLOUDS.md §17; test/motion.js `body`).
-The person: no blur inside the cloud any more, but a fast turn 100 m up left the tail's outline on the cloud and dotted columns. The history took a
-pixel's past from where the body had stood (a hole in the march) and the clamp let it through; a pixel with no past showed the dither. Now the
-resolve keeps the depth it saw and weighs the past's four texels by whether their depth matches, and fills such a pixel from the 4×4 box. The motion test now flies the body
-in view. Ask the person: the same quick look round at their place, at night and by day.
-
 ## Open
 
+- **From v11.359, still to ask:** a quick look round 100 m up at the person's place, at night and by day: no print of the body's tail on the clouds in a fast turn (CHANGELOG v11.359).
 - **From v11.358, still to ask:** whether the hand-over to the horizon pass's coarse land at ~1 km still reads as a step now the blue ring is gone, at the person's photo's place `at(-21953,271.7,1916,-0.21,-0.4,9.41,0.42)` (REGRESSIONS.md §1).
 - **From v11.356, still open:** the disc at 1 km on high, the sea at 2 km (test/motion.js found both; CHANGELOG v11.356).
 - **The clouds' budget** (v11.352, CLOUDS.md §15; since v11.361 §18: most of what the probes called the clouds was the dome's hidden march — measure again first): ask the person to try, in the preview, `cloudPx(0.45)` and `cloudPx(0.2)` against
