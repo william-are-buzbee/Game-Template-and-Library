@@ -101,6 +101,9 @@ the ones loading in with more color and detail"* (v11.353); *"still read as the 
 of a light, tone, haze, gain, tint or cover rule drift apart (v11.288, 319, 321, 327, 345, 354). What held was one shared function or number
 (`FAR_THIN`, `cldUp`, `woodPick`/`fieldPick`), pinned by test/horizon.js. "It's the light" was the first guess and wrong twice (v11.346: missing
 trees; v11.353: cover and normals): measure each side alone over the same pixels, by distance band, first.
+v11.366: one cloud across the sea's horizon cut by a straight line (#377, *"clouds that are stable and actually cover what they should"*):
+the dome toned its cloud, the overlay (CLD_OVR) and the lid did not from over the deck (`uLid.w`). The march was the same on both sides; read the
+march's own target first (half floats: `gl.HALF_FLOAT` into a Uint16Array), then the final pixel.
 
 ## 5. The rest that came back three times or more
 

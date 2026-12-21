@@ -4,6 +4,11 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.366 (21 Dec 2026): the cloud line on the horizon** (atmosphere.js `cloudLid`: `uLid.w` 1; REGRESSIONS.md §4). The person's straight line through a
+tower from over the deck (#377) was the sea's horizon: the dome toned the cloud above it, the overlay laid the same cloud untoned below it. Both
+toned now (the person's choice of two, shown side by side), which also rolls off the tops they found too bright. Ask: a tower across the horizon from
+over the deck; the tops' colour by day.
+
 **v11.365 (21 Dec 2026): F9's clipboard** (rec.js `recPkKeep`, `recSend`; test/rec.js). The person's #377 had nothing on the clipboard: it was written
 after the issue's tab had taken the focus. Now the session is packed ahead (every 30 s of play and after each F8) and F9 writes it first, in the key's
 moment. Ask: a long session, F9, paste into the issue.
@@ -26,12 +31,6 @@ run, its pixels not). Ask the person: F8 at #371's pose, then an F9; the fix (a 
 was sent anyway. The probes thin with the level now (four, two, one; the newest kept), and past the last level the link is the summary alone, the data
 on the clipboard to paste. v11.361 on the 4060 (#369–#371): under water at #366's pose the GPU's frame 13.9 ms against 37.8 (the dome 0.81 against
 21.8); in the air the dome's draw 0.07 ms, the sky pass 0.4–0.7 over a session (1.1–2.2 in #339–#366). Still to probe: the peak and the tower.
-
-**v11.361 (21 Dec 2026): the dome's hidden march** (atmosphere.js `CLD_SEP`, `cldUpTx`; CLOUDS.md §18; test/flatten.js). The person's probes put the
-dome's one draw at 8 of 23 ms (the tower, #363) and 22 of 38 under water (the 4060, #366); the proxy at a twentieth. The dome held the march in an arm
-it never takes, and Direct3D (Chrome on Windows, through ANGLE) runs both arms of an if that holds a gradient loop. Gone, with four smaller ones in the
-march and its resolve; test/flatten.js finds them in every shader (five before, none after). The picture the same. Ask the person: F8 at #363's and #366's
-poses on the preview (the at() lines are in the CHANGELOG), then an F9 — and only then §15's choices for what the clouds still cost.
 
 ## Open
 
