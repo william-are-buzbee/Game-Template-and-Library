@@ -23,7 +23,7 @@ const MIXES=Object.keys(PLACES).filter(n=>n!=='at').concat(['vent']);
 const RUNS=Object.keys(PLACES).map(p=>[['test/gpu.js','--check'],{ONLY:p},176]) // gpu.js's 1,235 s over its seven places (v11.338 added three)
   .concat([[['test/sound.js','--check'],{ONLY:'shots,noise,beds'},100]],MIXES.map(p=>[['test/sound.js','--check'],{ONLY:'mix',PLACES:p,JOBS:'1'},200]))
   .concat(['high','low'].flatMap(t=>[[['test/motion.js','--check'],{TIER:t,ONLY:'ring'},600],[['test/motion.js','--check'],{TIER:t,ONLY:'deck,horizon,body'},900]])) // v11.356 (REGRESSIONS.md): the bugs that come back, flown on both tiers; 200 and 250 s here, CI's guessed ×2.5 until a CI run says; v11.359 the body with the deck and the horizon (+110 s here)
-  .concat([[['test/flatten.js','--check'],{},150]]) // v11.361 (test/flatten.js): no if that Windows runs both ways but the known ones; a boot a tier: a guess until CI says
+  .concat([[['test/flatten.js','--check'],{},80]]) // v11.361 (test/flatten.js): no if that Windows runs both ways but the known ones; a boot a tier, the streaming undrawn as test/gpu.js's (66 s in a session; 90 frames drawn while it streamed passed CI's 450 s)
   .concat([[['test/boot.js'],{},119],[['test/wcache_page.js'],{},124],[['test/three187.js'],{},93],[['test/depth_page.js'],{},600]],[0,1,2].map(k=>[['test/horizon_page.js'],{HZ:String(k)},150,'alone'])); // a view a browser and a machine each (29 Nov 2026: three in one ran a CI machine out of memory)
 const SH=/^(\d+)\/(\d+)$/.exec(process.env.SHARD||'');
 if(process.env.SHARD&&!(SH&&+SH[1]>=1&&+SH[1]<=+SH[2])){console.error('SHARD is k/n with 1 <= k <= n, not '+process.env.SHARD);process.exit(1);}

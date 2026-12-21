@@ -13,7 +13,7 @@
 // and the peak added none on v11.361). Not in --test (a browser); in the smoke tests (test/browsers.js).
 'use strict';
 const fs=require('fs'),path=require('path');
-const {here,playwright,open,PLACES}=require('./benchpage.js');
+const {here,playwright,open,PLACES,bootThrough}=require('./benchpage.js');
 const {flattened}=require('./flatlib.js');
 const ROOT=process.env.BASE?path.resolve(process.env.BASE):here;
 const JSON_F=path.join(__dirname,'flatten.json');
@@ -22,14 +22,18 @@ function keep(){ // in the page, before any script: every fragment shader's sour
   const K=window.__frag=new Set();for(const P of [window.WebGL2RenderingContext,window.WebGLRenderingContext]){if(!P)continue;const cs=P.prototype.createShader,ss=P.prototype.shaderSource,T=new WeakMap();
     P.prototype.createShader=function(type){const s=cs.call(this,type);if(s)T.set(s,type);return s;};
     P.prototype.shaderSource=function(s,src){if(T.get(s)===this.FRAGMENT_SHADER)K.add(src);return ss.call(this,s,src);};}}
-function stand(a){window.__step(3);choose(0,V3(a.x,a.y,a.z),a.yaw,0);
+function stand(a){ // as test/gpu.js stands: the streaming run with the render left out, then frames drawn — 90 frames drawn while the cells
+  // streamed ran 75 s a tier here and past CI's 450 s on its four cores; the warm-up has compiled every program by then, and what the place adds is in the drawn frames
+  let gens=0;for(const n of ['genChunk','genRegion']){const f=window[n];if(typeof f==='function')window[n]=function(){gens++;return f.apply(this,arguments);};}
+  window.__step(3);const rf=window.renderFrame;window.renderFrame=function(){};choose(0,V3(a.x,a.y,a.z),a.yaw,0);
   if(a.hold){const st=window.__step;window.__step=n=>{for(let i=0;i<n;i++){player.pos.y=a.y;player.vel.y=0;st(1);}};}
-  window.__step(90);return window.__frag.size;}
+  let k=0,quiet=0;for(;k<600&&quiet<20;k++){const n=gens;window.__step(1);quiet=gens===n?quiet+1:0;}
+  window.renderFrame=rf;window.__step(8);return window.__frag.size;}
 const nameOf=src=>{const m=/#define SHADER_NAME (.*)/.exec(src);return m?m[1].trim():'';};
 const SEEN=new Set();
 async function tier(pw,t){const found=new Map();process.env.TIER=t;
   for(const p of ONLY){const P=await open(pw,ROOT,{width:800,height:450,init:[keep]});
-    try{await P.page.evaluate(stand,PLACES[p]);const srcs=await P.page.evaluate(()=>[...window.__frag]);const nw=srcs.filter(x=>!SEEN.has(x));for(const x of srcs)SEEN.add(x);console.log('  '+t+', '+p+': '+srcs.length+' fragment shaders read, '+nw.length+' not seen before');
+    try{await bootThrough(P.page);await P.page.evaluate(stand,PLACES[p]);const srcs=await P.page.evaluate(()=>[...window.__frag]);const nw=srcs.filter(x=>!SEEN.has(x));for(const x of srcs)SEEN.add(x);console.log('  '+t+', '+p+': '+srcs.length+' fragment shaders read, '+nw.length+' not seen before');
       for(const s of srcs){let fl;try{fl=flattened(s);}catch(e){throw new Error('could not read a shader ('+nameOf(s)+'): '+e.message);}
         for(const f of fl){const k=f.fn+' | '+f.cond+' | '+f.heavy;const o=found.get(k)||{fn:f.fn,cond:f.cond,heavy:f.heavy,then:f.then,else:f.else,line:f.line,programs:new Set()};
           o.then=Math.max(o.then,f.then);o.else=Math.max(o.else,f.else);o.programs.add(nameOf(s)||String(s.length));found.set(k,o);}}
