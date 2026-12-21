@@ -111,6 +111,7 @@ export async function migrateFromLocalStorage() {
 // ==================== SAVE-IN-PROGRESS GUARD ====================
 // Prevents overlapping async saves if the player acts twice quickly.
 let _saveInProgress = false;
+let _saveAgain = false;  // a turn ended while a save was writing: save once more when it lands
 
 // ==================== TRANSIENT FIELD MANAGEMENT ====================
 // Add any new per-turn recomputed fields here to prevent save bloat.
@@ -621,7 +622,10 @@ function serializeFeatures(allFeatures) {
 
 export async function saveGame() {
   if (state.gameState !== 'play') return; // Only save during active play
-  if (_saveInProgress) return;            // Prevent overlapping async saves
+  // No overlapping saves, but a turn that ends during one is not dropped: it was,
+  // so a reload after quick keypresses came back a turn short (CI's smoke test,
+  // 21 Dec 2026: turn 20 reloaded as 19). The last request is saved when the write lands.
+  if (_saveInProgress) { _saveAgain = true; return; }
   _saveInProgress = true;
 
   try {
@@ -725,6 +729,7 @@ export async function saveGame() {
   } finally {
     _saveInProgress = false;
   }
+  if (_saveAgain) { _saveAgain = false; return saveGame(); }
 }
 
 // ==================== LOAD ====================
