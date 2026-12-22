@@ -175,6 +175,8 @@ event, thunder by the distance, a squall line; and a distant shower's hush.
 - **15 Dec 2026, on #326 (v11.333, the far layer), from 2.5 km up with the sun at 61°:** "looks beautiful, I just do see a horizon line. but it
   looks amazing". The line is the cloud tops' own horizon (~50 km), and only more air softens it; offered the far layer as it was (2.5e-5 per metre)
   or a hazier air (6e-5: the edge over ~10 rows, not 3; the far deck greyer from 6 km): "326 with hazier air please."
+- **22 Dec 2026, on the clouds from above (§19):** "I really am a fan of that new look for the clouds. Go right ahead with 1-6"; "Smooth light please"
+  (§8's bands gone); clouds lift flyers, "and should thus grow and die"; ringmouths do not see polarised light, "for now at least".
 
 ## 8. The volume (v11.89): one cloud system, marched
 
@@ -608,3 +610,40 @@ new one. A loop with texture reads inside an if, in any shader, is the thing to 
 
 §15's choices (the march's pixels, a budget by the GPU's clock) wait for the person's probes on this version: what is left of the clouds' cost
 once the dome no longer marches.
+
+## 19. From above, as a flyer sees it (v11.367, 22 Dec 2026)
+
+The person: *"Take images of the clouds above the cloudline, compare … to how it looks on earth"*, for *"something an animal would really see
+flying that high, or a human in an airplane"* — here, a flying ringmouth. Compared (stills of the live game at 2.2–10.5 km beside what is known of
+Earth's and one airliner photograph at sunset): from 8–10 km ours already read right; from under 5 km they were smooth as dunes. The faults, and
+the answers (*"These are fantastic ideas … Go right ahead with 1-6"*):
+
+1. **The lumps** (clouds.js `CLD_MID`). A cumulus is read by heads 60–300 m across. The field's octaves stop near 90 m and give those 2% of
+   its height; the close detail (v11.331) is finer and near only. The same tile is read once more at 1,150 m, to 14 km.
+2. **Smooth light, the shade deeper and bluer** (atmosphere.js `CL_LIT`, `cldShade`). The person: *"Smooth light please"* — §8's three bands are
+   gone. The hollows between lumps are darker and their crowns lighter (`vCav`); the light through a cloud has a fast part and a slow one; under a low sun
+   the second sample stands further out. The photograph's shaded sides are 0.42 as bright as its lit ones, and blue; ours were 0.70, and grey.
+   The eye's fog in a cloud (`FOG_CAPC`) takes the same function, where it had a copy of the formula (REGRESSIONS.md §4).
+3. **Tops that close** (`CLD_TOP`). A shower's tower was a table and a full overcast a blank sheet, both cut by the layer's ceiling. The threshold now
+   rises over any value the field has before the ceiling, and a tower's own field bulges in heads 700, 350 and 170 m across.
+4. **The sky by the eye's height** (`skyAir`, `FOG_SKG`). At 10 km two thirds of the air is below: the zenith there is 0.30 of the sea's, and the
+   pale band over the horizon narrower. The dome and the far colour of the fog (`skyFar`) read one array. What the sea mirrors is unchanged.
+5. **One air for cloud and land** (`FOG_A`, `uAirX`). From above, the clouds had a grey haze and the land did not, so an island stood sharp and
+   blue among faded clouds. Both now fade by the clear air by channel, and from the deck up a grey part. For the clouds their sum in green is
+   the 6e-5 /m the person chose on 15 Dec 2026 ("326 with hazier air please"). The ground takes 0.35 of the grey (`VOL_AIR.land`): it is already seen
+   through the haze layer the clouds stand over, and with the whole of it the sea from 6 km was milk and the deck lost its contrast (test/depth_page.js).
+   From the sea nothing changed.
+6. **The glory and the cloudbow** (`GLORY`): rings of colour round the point opposite the sun, and a pale arc at 39°. The glory's rings are wider
+   where the droplets are smaller, which varies from cloud to cloud.
+
+**The person's answers (22 Dec 2026).** Smooth light, not bands. Clouds lift a flyer *"if that is physically believable and accurate to physics and
+evolution"*, and *"should thus grow and die"*: the next version's. Ringmouths do **not** see polarised light, *"for now at least"*, so the cloudbow is as faint
+to them as to us.
+
+**What it cost.** The lumps are one more read of a 3D texture at the samples near a cloud's edge, and first took the march to ×1.8. Three things brought it
+to ×1.2–1.3: the read only where it can move the edge; one level of the texture, picked by the march's own dither, not two blended; and the
+light deep in a cloud read every 150 m.
+
+**Offered, not built** (the page of 22 Dec 2026): the ring of cloud a dying shower's outflow raises on the sea (prototyped: `n` + a ring of 0.42 at the
+radius, −0.6 inside); the 22° halo in the cirrus (prototyped); roll clouds, ripples downwind of an island, a clear wake, a cap over a tower,
+waterspouts, a milky sea lighting the bases, steam off a wet forest; vortex streets later.

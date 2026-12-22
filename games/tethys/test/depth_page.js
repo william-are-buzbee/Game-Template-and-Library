@@ -30,7 +30,7 @@ const NODEPTH=()=>{history.replaceState(null,'',location.pathname+'#nodepth');};
 const DECK={x:-20085,y:1232,z:-27167,yaw:-0.6,pitch:0.25,hour:1,box:[450,0,640,110],step:8,drift:[-3800,-800]}; // drift: the wind's offset held (SKY.windOff), so the eye is in cloud by the field, not by where the wind had it on the boot (v11.348: the field's variety left this spot in clear air at the boot's −30, −11)
 // from 6 km over the deck toward its horizon at noon (v11.333, the far layer): the deck's far rows (`band`, of the height) are cloud, not haze — the
 // spread of the light across a row at least `std` levels (at 960×540, v11.332's haze there 5.8, with its march's speckles in it; v11.333 11.2)
-const FARV={x:-41447,y:6000,z:-21851,yaw:0,pitch:-0.1,hour:10,band:[0.58,0.64],std:23};
+const FARV={x:-41447,y:6000,z:-21851,yaw:0,pitch:-0.1,hour:10,band:[0.58,0.64],std:18.5}; // std: 23 to v11.366 (25.7 there, 19.8 with the clouds lost in haze); since v11.367 the sea between the clouds has haze too: 20.4, and 16.7 with v11.332's haze put back on the clouds
 // in a cloud's base over the same forest by day, looking level (v11.336, clouds.js CLD_SHEET: the in-cloud fog's sheets): over `box` (of the frame:
 // the cloud above the trees, between the wings) the light smoothed over `lo` px less the same over `hi` (box blurs, at the page's 640 wide: the
 // march's 4×4 jitter out, the gradient toward the sky out) spreads at least `std` levels — the sheets; v11.335's one fog 2.2, v11.336 7.4
@@ -77,7 +77,8 @@ const UNIT=()=>{const n=0.2,f=1600,dLeaf=0.5*f*(1-n/10)/(f-n),tex=(a)=>{const t=
   const det={gl2:GL2,tex:!!(dt&&dt.isDataTexture3D),n:dd?dd.length:0,mu,dev:CLD_DET.dev,march:CLD_VOL_GLSL.includes(',dw=vDetW*am*'+CLD_DET.dev.toFixed(4)+';')&&CLD_VOL_GLSL.includes('dd+=(1.0-sh)*(textureLod(uCldDet,vec3(f.x,')&&CLD_VOL_GLSL.includes('n+=vDetW*am*dd;')&&VOL_GLSL.includes('vDetL=min(log2(dt*'),mip:!!(dt&&dt.generateMipmaps&&dt.minFilter===THREE.LinearMipmapLinearFilter)&&VOL_GLSL.includes('vDetW=1.0-smoothstep('),wisp:CLD_VOL_GLSL.includes('float sh=smoothstep('+CLD_WISP.f0.toFixed(2)+','+CLD_WISP.f1.toFixed(2)+',fz),am=mix('+CLD_DET.amp.toFixed(3)+','+CLD_WISP.amp.toFixed(3)+',sh)')&&CLD_VOL_GLSL.includes('dd+=sh*(textureLod(uCldDet,wsk((al-fz*'),sheet:CLD_VOL_GLSL.includes('float cldSheet(vec3 wp,float l)')&&VOL_GLSL.includes(',0.0),m0=cldSheet(wp,lS);nk=gS*')&&VOL_GLSL.includes('if(shd>=0.0){sH+=w*shd;sHw+=w;}')&&VOL_GLSL.includes('col*=mix(1.0,sH/max(sHw,1e-4),sHw/sA);')&&VOL_GLSL.includes('for(int i=0;i<'+(VOL_DECK.n+CLD_SHEET.extra)+';i++)'),sky:skyU.uCldDet===cldDetU,lod:CLDUP_GLSL.includes('textureLod(uWD,')&&CLDUP_GLSL.includes('textureLod(uCldRT,')};
   return {sky:b[0]/255,leaf:b[4]/255,far:b[8]/255*2000,near:b[12]/255*20,S,L,det};};
 (async()=>{const pw=playwright();let fails=0;const ok=(c,m)=>{console.log((c?'  ok   ':'  FAIL ')+m);if(!c)fails++;};
-  for(const name of ['wood','canopy']){const above=PLACES[name].above;console.log(name+' ('+(above?'above':'under')+' the water):');
+  const only=process.env.ONLY?process.env.ONLY.split(','):null,want=n=>!only||only.includes(n); // ONLY=wood,canopy,deck,far,sheet: those alone (v11.367)
+  for(const name of ['wood','canopy'].filter(want)){const above=PLACES[name].above;console.log(name+' ('+(above?'above':'under')+' the water):');
     const a=await shoot(pw,name,false,true),s=above?await shoot(pw,name,false,false):a,b=await shoot(pw,name,true,!above);
     for(const [o,t] of [[a,'the target'],[b,'#nodepth']])ok(!o.errs.length,'no page errors with '+t+(o.errs.length?': '+o.errs.slice(0,3).join(' | '):''));
     ok(a.on&&a.samples===4&&a.frames>0,'the world drawn into its own target, 4 samples ('+[a.on,a.samples,a.frames,a.why].join(', ')+')');
@@ -96,15 +97,15 @@ const UNIT=()=>{const n=0.2,f=1600,dLeaf=0.5*f*(1-n/10)/(f-n),tex=(a)=>{const t=
       const D=U&&U.det;ok(D&&D.gl2&&D.tex&&D.n===32768&&Math.abs(D.mu-127.5)<1&&D.dev>0.2&&D.dev<0.5&&D.march&&D.mip&&D.wisp&&D.sheet&&D.sky&&D.lod,'v11.331–336: the close detail on WebGL2: a 3D tile, mipmapped, combed along the wind toward the tops, read flat for the in-cloud fog\'s sheets ('+(D&&D.n)+' texels, mean '+(D&&D.mu.toFixed(1))+'), in the march, given to the dome; cldUp read at level 0 ('+JSON.stringify(D)+')');
       ok(far.every(p=>p.t>0.3),'the sky and the horizon pass past the world\'s, and only above the lower third ('+far.length+' points)');}
     else ok(a.under>0.5&&a.refr===1&&b.refr===1,'under the water the surface had its copy of the frame ('+a.refr+', '+b.refr+')');}
-  {console.log('deck (in the cloud over the forest):');const a=await shoot(pw,'deck',false,true);ok(!a.errs.length,'no page errors'+(a.errs.length?': '+a.errs.slice(0,3).join(' | '):''));
+  if(want('deck')){console.log('deck (in the cloud over the forest):');const a=await shoot(pw,'deck',false,true);ok(!a.errs.length,'no page errors'+(a.errs.length?': '+a.errs.slice(0,3).join(' | '):''));
     ok(a.laid===1,'the clouds laid by the depth');
     const px=Buffer.from(a.pixels,'base64'),[x0,y0,x1,y1]=DECK.box.map((v,i)=>Math.round(v*(i%2?a.h/H:a.w/W))),L=(x,y)=>{const k=((a.h-1-y)*a.w+x)*4;return 0.25*px[k]+0.62*px[k+1]+0.13*px[k+2];};let mx=0,at='';
     for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const l=L(x,y);for(const [u,v] of [[x+1,y],[x,y+1]]){if(u>=x1||v>=y1)continue;const d=Math.abs(L(u,v)-l);if(d>mx){mx=d;at=x+','+y;}}}
     ok(mx<=DECK.step,'one cloud over the ridge and the sky: neighbours within '+DECK.step+' levels (at most '+mx.toFixed(1)+' at '+at+')');}
-  {console.log('far (from 6 km over the deck):');const a=await shoot(pw,'far',false,true);ok(!a.errs.length,'no page errors'+(a.errs.length?': '+a.errs.slice(0,3).join(' | '):''));
+  if(want('far')){console.log('far (from 6 km over the deck):');const a=await shoot(pw,'far',false,true);ok(!a.errs.length,'no page errors'+(a.errs.length?': '+a.errs.slice(0,3).join(' | '):''));
     const px=Buffer.from(a.pixels,'base64'),L=(x,y)=>{const k=((a.h-1-y)*a.w+x)*4;return 0.25*px[k]+0.62*px[k+1]+0.13*px[k+2];};let sd=0,n=0;
     for(let y=Math.round(a.h*FARV.band[0]);y<Math.round(a.h*FARV.band[1]);y++){let s=0,s2=0,m=0;for(let x=Math.round(a.w*0.08);x<Math.round(a.w*0.92);x++){const l=L(x,y);s+=l;s2+=l*l;m++;}sd+=Math.sqrt(Math.max(s2/m-(s/m)*(s/m),0));n++;}sd/=n;
     ok(sd>=FARV.std,'v11.333: the far deck to its horizon, cloud not haze: the light across its far rows spread '+sd.toFixed(1)+' levels (at least '+FARV.std+')');}
-  {console.log('sheet (in a cloud\'s base by day):');const a=await shoot(pw,'sheet',false,true);ok(!a.errs.length,'no page errors'+(a.errs.length?': '+a.errs.slice(0,3).join(' | '):''));
+  if(want('sheet')){console.log('sheet (in a cloud\'s base by day):');const a=await shoot(pw,'sheet',false,true);ok(!a.errs.length,'no page errors'+(a.errs.length?': '+a.errs.slice(0,3).join(' | '):''));
     const sd=sheetSpread(a);ok(sd>=SHEETV.std,'v11.336: the fog in a cloud in sheets: the light over the cloud, its sheets\' scale, spread '+sd.toFixed(2)+' levels (at least '+SHEETV.std+')');}
   console.log(fails?fails+' FAILED':'all ok');process.exit(fails?1:0);})().catch(e=>{console.error(e);process.exit(1);});

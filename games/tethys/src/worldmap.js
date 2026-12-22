@@ -117,7 +117,7 @@ const WMAP_CLD={px:4,budget:2,a:0.7,max:40000,first:4,fine:250,k:16}; // device 
 // base's density (cldDensity, what shades it). Ground in the deck: the field at the ground's height, the threshold rising with height as at the eye
 // (clouds.js updateCloudFog's FOG_CAP[3], the caps in); ground over the deck's top (650 + 900 m, deeper under a shower): none
 function wmapCldAt(x,z,ox,oz,h){const b=cldBaseAt(x,z),T=CLOUD_T*(WX.deep||1)*(1+2*cellKAt(x,z)),fz=(h-b)/T;if(fz<=FZ0)return cldDensity(x,z,x-ox,z-oz);if(fz>=1)return 0;
-  const th=CLD_S.th+CLD_S.rise*fz*fz+0.8*CLD.rise*Math.pow(Math.max(CLD.base-fz,0)/CLD.base,2);return smooth(th,th+CLD.edge,cldN(x,z,x-ox,z-oz,fz));}
+  const th=cldThAt(fz,cellKAt(x,z));return smooth(th,th+CLD.edge,cldN(x,z,x-ox,z-oz,fz));}
 // a row of the layer's alpha: n samples from x0 every `st` m at z, the field's frame the world less (ox, oz); out[o+i] the alpha 0..255, of the mean of
 // k points over the sample's cell (k 1: its centre), each over its ground: H[ho + i·k + q] the ground at point q of sample i, sampled first when `fill`
 // (a view's grounds are kept: the deck drifts, the ground does not); no H, the sea (test/sky.js holds both to cldDensity and wmapCldAt)
