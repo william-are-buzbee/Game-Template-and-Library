@@ -26,6 +26,7 @@ ecology
 far
 player
 atmosphere
+spout
 horizon
 combat
 fx

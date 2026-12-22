@@ -644,7 +644,7 @@ to them as to us.
 to ×1.2–1.3: the read only where it can move the edge; one level of the texture, picked by the march's own dither, not two blended; and the
 light deep in a cloud read every 150 m.
 
-**Offered then** (the page of 22 Dec 2026): new formations. Six are built, §21; a cap over a tower, waterspouts, steam off a wet forest and vortex streets are not.
+**Offered then** (the page of 22 Dec 2026): new formations. Six are built, §21; waterspouts are §22; a cap over a tower, steam off a wet forest and vortex streets are not built.
 
 ## 20. Clouds that grow and die, and lift (v11.368, 22 Dec 2026)
 
@@ -696,5 +696,29 @@ were taken at every sample in the world; an island is now left out where it adds
 
 **For flyers later** (§20): a front's edge is rising air all the way round, and a ripple's upwind side too; a wake is sinking.
 
-**Not built, and why.** A cap over a rising tower: our towers rise once, over two minutes, so there is nothing to cap for long. A waterspout wants a funnel of its own, not a cloud field: a small
-job of its own, and the best of what is left. Steam off a wet forest: with the caldera fog's machinery, next to the plants. Vortex streets: seen only from far over anything that flies here.
+**Not built, and why.** A cap over a rising tower: our towers rise once, over two minutes, so there is nothing to cap for long. The waterspout, left out here because it wants a funnel of its own
+and not a cloud field, is §22. Steam off a wet forest: with the caldera fog's machinery, next to the plants. Vortex streets: seen only from far over anything that flies here.
+
+## 22. Waterspouts (v11.370, 22 Dec 2026)
+
+The person, of §21: *"Looks beautiful. Fantastic job. Continue on with water spouts, I think these look awesome."* (src/spout.js.)
+
+**What one is.** The fair-weather kind, not a tornado at sea. The air under the flank of a shower still growing turns a little; the updraught stretches it and it spins up, a thread of low pressure from the base to the
+sea. In it damp air cools enough to condense, so the funnel is itself a cloud; at its foot the wind tears water off the sea.
+
+**When** (`updateSpouts`). A shower born into light wind (`SPT.calm`: a strong one shears a spout apart) lets one down `SPT.at` seconds into its life, outside its rain (`off`), if there is sea under it. One in seven showers is, and near the
+coast some of those find land: 18 to 23 in 40 game days at three places, about one an hour of play. One at a time. It travels with its shower, its foot lagging the top. Come to the shallows, it is gone in 25 s; it ends too as the shower's cold air gets under it, which is when §21's ring sets out.
+
+**How it goes** (`spoutStage`), about seven minutes: a dark spot on the water with a spiral of slicks round it; the ring of spray; the funnel, from the cloud down; whole for four minutes; then a thin leaning rope that lets go of the sea.
+
+**How it is drawn** (`SPT_PASS`). One draw after the clouds and the dome, a box round the funnel and its mark, over the frame, cut by the world's depth, so an island stands in front of it. Nothing at all while there is none. The funnel is a bent axis
+with a radius by the height: each ray's nearest approach is found in four steps, its path through the wall in closed form, a shell, so the edges are denser than the middle. The spray is 16 samples of a ring; ten left a nick in the middle (seen). The mark is read where the ray meets
+the sea. Lit as the clouds are, behind the rain where the rain is nearer, under the clouds from over them; on a milky night the spray over rich water glows. Its shader is compiled at the boot, so the first one seen does not stall the frame.
+
+**What it does.** Its wind is felt within 260 m of the foot (`SKY.gust`: the sea, the plants, the sound). It does not move anything it touches: the person's call.
+
+**Not there:** from under the water, and with the clouds switched off, it is not drawn. It has no reflection and no shadow of its own.
+
+**Found on the way.** With the eye in a shower's cloud under 650 m, its rain stood through the fog as a dark bar from the level up: the dome's curtain was cut at the sky's base, not the shower's own, lower one. It now goes as the eye reaches that base (atmosphere.js `curtain`).
+
+`cloud('spout')` in the console, facing open sea, puts one 1.3 km ahead.

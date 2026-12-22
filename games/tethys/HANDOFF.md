@@ -4,6 +4,10 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.370 (22 Dec 2026): waterspouts** (src/spout.js `SPT`, `updateSpouts`, `SPT_PASS`; CLOUDS.md §22). A shower born into light wind lets one down over the sea: a dark mark on the water, a ring of spray, the funnel from the cloud
+down, a leaning rope that breaks. About seven minutes, about one an hour of play; none over land. Its own draw after the clouds: nothing while there is none. `cloud('spout')` facing open sea. Ask: does it turn and drift as it
+should; the cost from 300 m and from inside (F8); should it move what it touches (now only its wind is felt)?
+
 **v11.369 (22 Dec 2026): cloud formations** (clouds.js `cldForm`, `CLD_FNT`, `CLD_ROLL`, `CLD_LEE`; atmosphere.js `ICE`; world.js `MILKY.under`; CLOUDS.md §21). The ring a dying shower
 leaves, a dawn roll off the giant, the giant's clear wake, ripples behind the 1.1 km island, a halo with sun dogs, a milky sea lighting the bases. No cost found in the
 march. `cloud('ring')`, `'roll'`, `'wake'`, `'ripples'` show them. Ask: does the ring spread without boiling; are the ripples too neat; is the halo too common (one day in four)?
@@ -22,12 +26,9 @@ tower from over the deck (#377) was the sea's horizon: the dome toned the cloud 
 toned now (the person's choice of two, shown side by side), which also rolls off the tops they found too bright. Ask: a tower across the horizon from
 over the deck; the tops' colour by day.
 
-**v11.365 (21 Dec 2026): F9's clipboard** (rec.js `recPkKeep`, `recSend`; test/rec.js). The person's #377 had nothing on the clipboard: it was written
-after the issue's tab had taken the focus. Now the session is packed ahead (every 30 s of play and after each F8) and F9 writes it first, in the key's
-moment. Ask: a long session, F9, paste into the issue.
-
 ## Open
 
+- F9's clipboard (v11.365): a long session, F9, then paste into the issue: is the whole session there?
 - **From v11.364, still to ask:** F8 and F9 at `tp(207541,31250,-48)`: the clouds' march under water, now only where the window shows the sky.
 - **From v11.363, still to ask:** F8 at #371's pose, then an F9: the stipe's fix (a depth pre-pass, cheaper pixels, or fewer vertices) waits on the flora's split.
 - **From v11.361, still to probe on the 4060:** the peak and the tower (F8 there).

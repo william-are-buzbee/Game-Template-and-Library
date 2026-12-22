@@ -17884,3 +17884,23 @@ round the eye now, the held limits unchanged. Looked at: each of the six on high
 
 **Unseen, ask in this order:** (1) `cloud('ring')` from 3–5 km up, for some minutes: does it spread, or boil? (`CLD_FNT.k` is its pace.) (2) `cloud('ripples')` and `cloud('wake')`: too neat? (`CLD_LEE.rp`, `wk`.) (3) `cloud('roll')` at dawn from
 the sea. (4) The halo: pretty, or too common?
+
+## v11.370 — waterspouts (22 Dec 2026)
+
+The person: *"Looks beautiful. Fantastic job. Continue on with water spouts, I think these look awesome."* (#387, v11.369; CLOUDS.md §22).
+
+**What changed:**
+- **Waterspouts** (src/spout.js, new). A shower born into light wind lets one down over the sea, outside its rain: a dark spot on the water and a spiral of slicks, a ring of spray, the funnel from the cloud down, and at the end a thin leaning rope that breaks.
+  About seven minutes, about one an hour of play, one at a time; it travels with its shower and dies at a shore. Its wind is felt near its foot. On a milky night its spray glows.
+- **`cloud('spout')`** in the console, facing open sea: one 1.3 km ahead.
+- **Fixed: a dark bar in a shower's cloud** (atmosphere.js `curtain`): with the eye in the cloud under 650 m the rain stood through the fog as a bar. Older than this version; found while looking.
+
+**Tried and dropped:** a funnel 9–17 m in radius (a thread, lost against the grey behind it; now 13–24); foam as one patch (a white blot); a top that ended at the base (a cut trumpet: it now thins into the cloud); one shower in fourteen (one in two hours of play).
+
+**What it cost.** Nothing while there is none. By turns in one page, software GL, 800×450, the frame without it and with it: 387 → 394 ms at 1.3 km, 367 → 423 at 300 m, 495 → 537 from 450 m up, 386 → 547 standing in it (clouds and all else at their usual cost). No program is compiled when the first one appears (59 before and after).
+
+**Checked:** `npm run check` and `npm run build`. test/sky.js, new: one is born where and when it should be, outside the rain, and not in the trades nor over land; it dies at a shore; its stages in order; one at a time. test/gpu.js (nothing compiled
+at first sight), test/flatten.js, test/depth_page.js, test/horizon_page.js, test/motion.js on both tiers: ok. Looked at, high: from 3 m to 3.5 km, from 300 and 450 m up, from under it, by day, at dusk, by night and over a milky sea, behind an island, each stage, and six frames half a second
+apart (the marks on the sea turned against the funnel; now one way). Low: from the sea and from above.
+
+**Unseen, ask in this order:** (1) `cloud('spout')`: does it turn, and does the spray move as spray? No session can see it move. (2) The cost on the 4060 from 300 m and from inside. (3) Should it move what it touches?
