@@ -1528,7 +1528,13 @@ inside HZ_SEA0, drawn onto that circle by the vertex shader; the disc v11.233's 
 eye and shoaled water — at 720 and 900 rows the sky's step below covers the line without it), and the sky in this pass is cut at the water a
 pixel's step down (`uSkyStep` 1: it was cut per pixel too, leaving the samples over the disc's curved horizon to the clear colour; not cut at all,
 it would shade the whole sea under the disc for nothing). test/horizon.js holds
-the numbers, test/horizon_page.js (smoke) the picture.
+the numbers, test/horizon_page.js (smoke) the picture. *v11.373 (the land seen from the air; the person, 22 Dec 2026):* three things on the land, `HZ_SHORE`, `HZ_BAND`, `HZ_GRAIN`.
+**The shore is four times finer**: a quad that is wrong about the ground between the tides by more than `tol` 0.6 m (`hzFine`: five points of the half step against its own triangles)
+is drawn 4 × 4, and the edge it shares with a plain quad stays on that quad's edge, so nothing opens (`fuse`). A live coarse cell now reaches to `deep` −30 m, for the islets whose
+cell had every corner in the pass beside them. **It is drawn in tiles** of 12.8 km, each an index on its member's one set of points, culled apart; a tile past `far` 30 km
+swaps to its plain quads (`hzTiles`). **The tide's bands and the ground's grain are drawn a pixel at a time**: the near ground's own `BAND_GLSL`, so the sand keeps its colour where the two
+meet, and two sizes of value noise at half the contrast the 100 m step was measured to drop (the near mesh drops as much), each gone before its patches are a pixel wide and none
+under a wood. Colours are still a point's: the edges between grounds stay as soft as the step.
 
 ## Flora and materials
 
