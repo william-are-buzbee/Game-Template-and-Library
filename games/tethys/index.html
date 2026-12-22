@@ -239,7 +239,7 @@ body.creator #title{opacity:0!important}
 <div id="fade" class="layer"></div>
 <canvas id="spark" class="layer"></canvas>
 <div id="stats"></div>
-<script>window.TETHYS_BUILD={v:"v11.369",wh:"e791e57f00b6044f"};</script>
+<script>window.TETHYS_BUILD={v:"v11.370",wh:"a847b02941ff63d9"};</script>
 <script>
 // loader.js — the page's loader, in tethys.html only, outside the game's bundle and before it: three.js and the world cache fetched side by side, then the
 // game. Since v11.215 (three.js-ready) three.js is loaded as a module — every release after r160 is only that — with import(); its exports are copied onto
@@ -4803,7 +4803,7 @@ function updateCells(dt){const K=SKY;
   let rain=0,near=0;for(let i=CELLS.length-1;i>=0;i--){const c=CELLS[i];c.t+=dt;if(c.t>SHWR.life){CELLS.splice(i,1);continue;}c.ax+=vx*dt;c.az+=vz*dt;c.x=c.ax+K.windOff[0];c.z=c.az+K.windOff[1];c.s=cellStrength(c);if(!c.front&&c.t>=SHWR.life-SHWR.fade){c.front=true;if(FRONTS.length<CLD_FNT.n)FRONTS.push({x:c.x,z:c.z,ax:c.ax,az:c.az,t:0,r:CLD_FNT.r0,s:0,roll:null});}
     const dx=c.x-player.pos.x,dz=c.z-player.pos.z,d=Math.sqrt(dx*dx+dz*dz),rs=c.R*SHWR.shaft;c.here=c.s*smooth(rs*1.15,rs*0.5,d);rain=Math.max(rain,c.here);near=Math.max(near,c.s*smooth(c.R*3,c.R,d));}
   for(let i=0;i<2;i++){const c=CELLS[i],F=i?FOG_CELLB:FOG_CELLA;if(c){F[0]=c.ax;F[1]=c.az;F[2]=1/(c.R*c.R);F[3]=c.s;}else{F[0]=0;F[1]=0;F[2]=1;F[3]=0;}}
-  K.rain=rain;K.cellNear=near;updateFronts(dt);} // rain: the shaft over the camera; cellNear: a cell within three radii, for the cover's lift and the bow
+  K.rain=rain;K.cellNear=near;updateFronts(dt);updateSpouts(dt);} // rain: the shaft over the camera; cellNear: a cell within three radii, for the cover's lift and the bow
 // ---------- the volume (v11.89, CLOUDS.md §8; the only clouds since v11.90 — the slice deck of v11.17 and the lumps of v11.87 are struck, the person: "this is definitely the system we are going with") ----------
 function updateClouds(dt){if(!cldBaked)cldBake();} // the atlas once, when the renderer is up (atmosphere.js updateAtmosphere)
 // The deck as a volume: the same field, read from an atlas the GPU bakes once from CLD_NOISE_GLSL (cldBake: a quad over a render target, the noise at every texel of every
@@ -17517,8 +17517,8 @@ const SKY_FS=[DITHER_PARS,EYE_GLSL,'uniform vec4 uAir,uIce,uSkF;uniform vec3 uSh
   'uniform vec3 uMistL;uniform vec4 uMist,uMistC,uMistW,uCld,uCldB,uCellA,uCellB,uFntA,uFntB,uCldL;uniform vec2 uVolT;uniform vec3 uPlanD[3];uniform vec4 uPlanC[3];uniform sampler2D uCldRT;uniform vec4 uCldRes;uniform float uFrJ;uniform vec4 uLid;uniform sampler2D uGnd;uniform vec4 uGndT;uniform float uGndM,uGndE,uLidS;varying vec3 vDir;',
   MIST_GLSL,
   SKY_NOISE_GLSL,CLD_GLSL,CLOUD_GLSL,CLD_VOL_GLSL,WD_GLSL+CLDUP_GLSL,VOL_GLSL,
-  'float curtain(vec3 d,inout vec3 col,vec4 C,vec3 shd){if(C.w<0.01||d.y<0.0)return 0.0;vec2 c=C.xy-uCld.xy-uCam.xz;float R=inversesqrt(C.z)*'+SHWR.shaft.toFixed(2)+';float hz=max(length(d.xz),1e-4);vec2 dd=d.xz/hz;float tc=dot(c,dd),h2=dot(c,c)-tc*tc;if(h2>R*R||tc+R<0.0)return 0.0;',
-  '  float w=sqrt(R*R-h2),t0=max(tc-w,0.0),t1=min(tc+w,uCloudH*hz/max(d.y,1e-3));if(t1<=t0)return 0.0;float a=(1.0-exp(-(t1-t0)/(hz*'+SHWR.vis.toFixed(1)+')))*C.w*smoothstep(0.0,0.35,1.0-h2/(R*R));float fk=1.0-exp(-t0/9000.0),mh=1.0-exp(-mistRay(uCamH,uCamH+d.y*(t0/hz),t0/hz));col=mix(col,mix(mix(shd*0.9,uHor,fk*0.85),uMistC.rgb,mh),a);return a;}', // a ray\'s ground-distance entry and exit of the shaft (a circle in xz), the exit cut where the ray reaches the base; denser toward the axis; fogged toward the horizon by its distance
+  'float curtain(vec3 d,inout vec3 col,vec4 C,vec3 shd){C.w*=1.0-smoothstep(-40.0,20.0,uCam.y-uCldB.w);if(C.w<0.01||d.y<0.0)return 0.0;vec2 c=C.xy-uCld.xy-uCam.xz;float R=inversesqrt(C.z)*'+SHWR.shaft.toFixed(2)+';float hz=max(length(d.xz),1e-4);vec2 dd=d.xz/hz;float tc=dot(c,dd),h2=dot(c,c)-tc*tc;if(h2>R*R||tc+R<0.0)return 0.0;',
+  '  float w=sqrt(R*R-h2),t0=max(tc-w,0.0),t1=min(tc+w,uCloudH*hz/max(d.y,1e-3));if(t1<=t0)return 0.0;float a=(1.0-exp(-(t1-t0)/(hz*'+SHWR.vis.toFixed(1)+')))*C.w*smoothstep(0.0,0.35,1.0-h2/(R*R));float fk=1.0-exp(-t0/9000.0),mh=1.0-exp(-mistRay(uCamH,uCamH+d.y*(t0/hz),t0/hz));col=mix(col,mix(mix(shd*0.9,uHor,fk*0.85),uMistC.rgb,mh),a);return a;}', // v11.370: none with the eye at the shower's own base or over it (to v11.369 a dark bar through the fog of the cloud from the level up to CLOUD_H) // a ray\'s ground-distance entry and exit of the shaft (a circle in xz), the exit cut where the ray reaches the base; denser toward the axis; fogged toward the horizon by its distance
   'vec3 rotAx(vec3 v,vec3 ax,float a){float c=cos(a),s=sin(a);return v*c+cross(ax,v)*s+ax*dot(ax,v)*(1.0-c);}',
   // a star: the cell of a 3D grid over the unit sphere holds one at a hashed point, its angular size by its brightness (the chord
   // is the angle at these sizes), a core and a faint halo on the brightest, a twinkle, a tint by hash
@@ -17763,7 +17763,7 @@ function cldMarch(){const P=CLDP,R=skyU.uCldRes.value; // the march and its reso
   const prev=renderer.getRenderTarget();if(P.rz&&!renderer.properties.get(P.rz.texture).__webglTexture)renderer.setRenderTarget(P.rz);renderer.setRenderTarget(P.rt);if(P.rz)cldZAttach();recGpu(2);renderer.render(P.scene,P.cam);renderer.setRenderTarget(out);renderer.render(P.box,P.cam);if(P.pz){renderer.setRenderTarget(P.pz);renderer.render(P.zs,P.cam);}recGpuEnd();renderer.setRenderTarget(prev);}
 function cloudOver(){ // v11.327 (horizon.js renderFrame, the frame's clouds by the world's depth): after the horizon pass and the world, the depth resolved, the march to it, laid over what was drawn (CLD_OVR), then the dome over the rest; the world's target bound throughout
   const U=WD_U,gl=/** @type {WebGL2RenderingContext} */(WD_CTX);U.uWDk.value.set(WD.split,camera.near,camera.far,1);U.uHzK.value.set(hzCam.near,hzCam.far);camera.getWorldDirection(U.uFwd.value);U.uWD.value=WD.depth;
-  wdDepth();cldMarch();gl.depthRange(1,1);recGpu(2);renderer.render(CLD_OVR.scene,CLDP.cam);recGpuEnd();renderer.render(CLD_OVR.sky,camera);gl.depthRange(0,1);}
+  wdDepth();cldMarch();gl.depthRange(1,1);recGpu(2);renderer.render(CLD_OVR.scene,CLDP.cam);recGpuEnd();renderer.render(CLD_OVR.sky,camera);if(SPOUTS.length){recGpu(2);spoutDraw();recGpuEnd();}gl.depthRange(0,1);}
 // The sky by the eye's height (v11.367, CLOUDS.md §19): the zenith is the air over the eye lit by the sun, and at 10 km two thirds of the air is below. uSkG (and
 // the dome's uAir, the same array): xyz the zenith's share of itself at the sea, by channel — (1 − e^−τa)/(1 − e^−τ), a = e^(−y/8000) of the air left, τ
 // a clear sky's depth in red, green, blue; w the way to none left (1 − a), by which the pale band over the horizon, the long way through the air, draws in
@@ -18211,6 +18211,77 @@ function updateCompass(dt){
   if(turned){lastHdg=hdg;cstripEl.style.transform='translateX('+(130-(hdg+360)*2.4).toFixed(1)+'px)';}
   else if(P.spd<0.6)return;
 }
+
+// ---------- waterspouts (v11.370, CLOUDS.md §22) ----------
+// The person, 22 Dec 2026: "Continue on with water spouts, I think these look awesome". The fair-weather kind: the air under the flank of a shower still growing
+// already turns a little; the updraught stretches it and it spins up, a thread of low pressure from the base to the sea. The pressure in it falls enough for the
+// damp air to condense, so what is seen is a cloud, from the base down as it deepens; at the foot the wind tears water off the sea. In order (Golden's
+// stages): a dark spot on the water and a spiral of slicks round it, the ring of spray, the funnel whole, and, as the shower's cold air gets under it, a thin leaning
+// rope that breaks. It wants light wind (a strong one shears it apart) and warm sea, and it dies at a shore.
+// The sim: one at a time (SPOUTS), hung from its shower (c) at SPT.off of its radius, outside the rain. The foot lags the top (`lag` m at first and last).
+const SPT={calm:0.6,at:170,life:430,off:0.72,r:[13,24],lag:[40,330],spot:45,spray:[35,80],fun:[25,110],die:95,shore:25,far:16000,deep:-4,sea:16,hs:32};
+/** @type {any[]} */
+const SPOUTS=[];
+// p: {f funnel 0..1 down from the base, s spray, k the spot on the sea, o rope} at t seconds of its life
+function spoutStage(t,p){const L=SPT.life,d=smooth(L-SPT.die,L,t),e=smooth(L,L-25,t);p.k=smooth(0,SPT.spot,t)*e;p.s=smooth(SPT.spray[0],SPT.spray[1],t)*(1-smooth(L-60,L-10,t));p.f=smooth(SPT.fun[0],SPT.fun[1],t)*(1-0.75*smooth(L-45,L,t));p.v=smooth(SPT.fun[0],SPT.fun[0]+20,t)*e;p.o=d;return p;}
+function spoutBirth(c,seed){const r=mulberry(seed*4271+59),a=r()*TAU;return {c:c,ox:Math.cos(a)*c.R*SPT.off,oz:Math.sin(a)*c.R*SPT.off,t:0,r:lerp(SPT.r[0],SPT.r[1],r()),ph:r()*TAU,x:0,z:0,lx:0,lz:0,f:0,s:0,k:0,v:0,o:0,glow:0,chk:0};}
+function spoutPlace(q){const l=lerp(SPT.lag[0],SPT.lag[1],smooth(0.3*SPT.life,SPT.life,q.t));q.lx=WA0*l;q.lz=WA1*l;q.x=q.c.x+q.ox-q.lx;q.z=q.c.z+q.oz-q.lz;}
+function updateSpouts(dt){const K=SKY;
+  // a shower born into light wind (K.windS, the wind before its own gust: v11.321) carries one, if there is sea under it when its hour comes: about one shower in seven
+  for(const c of CELLS)if(c.spout===undefined){c.sd=Math.floor(Math.abs(c.ax)+Math.abs(c.az));c.spout=K.windS<SPT.calm;}
+    else if(c.spout&&c.t>=SPT.at&&c.t<SHWR.life-SHWR.fade){c.spout=false;if(!SPOUTS.length){const q=spoutBirth(c,c.sd);spoutPlace(q);if(sampleH(q.x,q.z)<SPT.deep)SPOUTS.push(q);}}
+  for(let i=SPOUTS.length-1;i>=0;i--){const q=SPOUTS[i];q.t+=dt;if(q.t>SPT.life||CELLS.indexOf(q.c)<0){SPOUTS.splice(i,1);continue;}
+    spoutPlace(q);q.chk-=dt;if(q.chk<=0){q.chk=1;const s=sample(q.x,q.z);if(s.h>TIDE+SPT.deep)q.t=Math.max(q.t,SPT.life-SPT.shore);q.glow=FOG_SKF[3]>0?FOG_SKF[3]*smooth(MILKY.gold[0],MILKY.gold[1],plank(q.x,q.z,s,[0,0,0,0])[0]):0;} // come ashore, its water is gone and so is it
+    spoutStage(q.t,q);const dx=q.x-player.pos.x,dz=q.z-player.pos.z;K.gust=Math.max(K.gust,q.s*smooth(260,60,Math.sqrt(dx*dx+dz*dz)));}}
+// The look: one draw after the clouds and the dome (atmosphere.js cloudOver), its box round the funnel and the marked sea, over the frame, cut by the world's depth
+// (uWD): nothing at all while there is none, and only its own pixels while there is. The funnel is a bent axis with a radius by the height; each ray's nearest
+// approach to it is found by three steps of line against tangent, its path through the wall in closed form (a tube is a shell: thin in the middle, dense at
+// the edges, as they are in photographs); the spray is SPT_N samples; the marks on the sea are read where the ray met it. The skin is the close detail's tile wound
+// round it. Lit as a cloud, hazed by its distance, behind the rain where the rain is nearer, and under the clouds from over them.
+const SPT_N=16,SPT_PASS=(function(){if(!GL2)return null;
+  const u={uSpA:{value:new THREE.Vector4()},uSpT:{value:new THREE.Vector4()},uSpS:{value:new THREE.Vector4()},uSpG:{value:new THREE.Vector4()},uSpLo:{value:new THREE.Vector3()},uSpHi:{value:new THREE.Vector3()}};
+  const vi=SKY_FS.indexOf(VOL_GLSL),rs=RAIN_AIR_GLSL.slice(0,RAIN_AIR_GLSL.indexOf('vec3 rainAir('));
+  const fs=SKY_FS.slice(0,vi+VOL_GLSL.length)+rs+'uniform vec4 uSpA,uSpT,uSpS,uSpG;varying vec3 vBx;\n'+
+  // the axis at height h (0 the sea, 1 the base), from the foot; its radius
+  'vec2 spAx(float h){float w=(10.0+70.0*uSpS.w)*4.0*h*max(1.0-h,0.0);return uSpT.xy*h*(0.35+0.65*h)+vec2(-uSpT.y,uSpT.x)/max(length(uSpT.xy),1.0)*w*sin(h*4.6+uSpG.y+uSpA.w*0.06)+uSpT.xy/max(length(uSpT.xy),1.0)*w*0.6*sin(h*7.1+uSpG.y*2.0-uSpA.w*0.045);}\n'+
+  'float spR(float h){float tip=1.0-uSpS.x;float k=clamp((h-tip)*3.0,0.0,1.0);h=clamp(h,0.0,1.1);float h2=h*h,h4=h2*h2;return uSpT.w*(0.40+0.60*h+1.1*h4+3.4*h4*h4)*mix(1.0,0.36,uSpS.w)*sqrt(k)*uSpG.z;}\n'+
+  'void main(){vec3 d=normalize(vBx);vec2 uv=gl_FragCoord.xy*uCldRes.xy;float L=wdZ(texture2D(uWD,uv).r)/max(dot(d,uFwd),1e-4);vec3 F=uSpA.xyz;float H=uSpT.z,rm=uSpT.w;'+
+  'vec3 sk=uZen*0.55+uHor*0.45,litC=mix(sk*1.1+uLumC*uMoonL*0.30,uDeckC*1.15,max(uDay,uDeckL)),shdC=mix(uShdC,sk*0.7,uRain*0.5);vec4 o=vec4(0.0);float tF=1e9;'+
+  // (everything turns one way: the angle grows with the time) the marks on the sea: the dark spot, the ring round it, the spiral of slicks, the foam torn round the foot
+  'if(uSpS.z>0.003&&d.y<-0.002){vec3 p=d*L-F;float q=length(p.xz)/rm;if(abs(p.y)<5.0&&q<'+SPT.sea.toFixed(1)+'){tF=L;float an=atan(p.z,p.x),lq=log(max(q,0.3)),W=uSpA.w;'+
+    'float sp=0.5+0.5*sin(2.0*an+5.2*lq-W*0.55),nz=textureLod(uCldDet,vec3(p.x+W*2.0,W*3.0,p.z)*0.011,max(log2(L*0.0006),0.0)).r,nb=textureLod(uCldDet,vec3(cos(W*0.5)*p.x+sin(W*0.5)*p.z,W*6.0,cos(W*0.5)*p.z-sin(W*0.5)*p.x)*0.027,max(log2(L*0.0012),0.0)).r;'+
+    'float fd=1.0-smoothstep(9.0,'+SPT.sea.toFixed(1)+',q),dk=0.55*exp(-q*q*0.045)+0.30*fd*smoothstep(0.45,0.95,sp+0.6*(nz-0.5)),lt=0.30*exp(-(q-7.0)*(q-7.0)*0.35)+0.16*fd*smoothstep(0.75,1.0,1.0-sp+0.5*(nz-0.5));'+
+    'float fm=uSpS.y*0.8*smoothstep(0.42,0.80,nz+(nb-0.5)*0.9+0.10*sin(3.0*an+7.0*lq-W*1.6)+0.20*exp(-(q-2.2)*(q-2.2)*0.35)-0.02*q)*(1.0-smoothstep(3.0,6.5,q));'+
+    'dk*=uSpS.z;lt*=uSpS.z;float a=dk+(1.0-dk)*lt;vec3 c=uShdC*0.10*dk+mix(shdC,uHor,0.4)*lt*(1.0-dk);o=vec4(c,a);o=vec4(mix(shdC,litC,0.55)*0.95,1.0)*fm+o*(1.0-fm);o.rgb+=vec3('+MILKY.col.map(v=>v.toFixed(2)).join(',')+')*uSpG.x*fm*1.6;}}\n'+
+  // the funnel
+  'if(uSpS.x>0.01){float t=max(dot(F.xz,d.xz),0.0)/max(dot(d.xz,d.xz),1e-3),h=0.0;vec2 c=vec2(0.0);vec3 T=vec3(0.0,1.0,0.0);float sn=1.0;'+
+    'for(int i=0;i<4;i++){h=clamp((d.y*t-F.y)/H,0.0,1.1);c=spAx(h);vec2 g=(spAx(h+0.02)-c)*50.0/H;T=normalize(vec3(g.x,1.0,g.y));vec3 w=F+vec3(c.x,h*H,c.y);float b=dot(d,T);sn=max(1.0-b*b,0.02);t=max((dot(d,w)-b*dot(T,w))/sn,0.0);}'+
+    'h=(d.y*t-F.y)/H;c=spAx(clamp(h,0.0,1.1));vec3 x=d*t-F-vec3(c.x,h*H,c.y);x-=T*dot(x,T);float ro=length(x),r=spR(h);sn=sqrt(sn);'+
+    'if(h>-0.02&&h<1.1&&r>0.05&&ro<r*1.3){float en=sqrt(max(r*r-ro*ro,0.0))/sn;vec3 pe=x-d*en+T*dot(d*en,T);float an=atan(pe.z,pe.x),W=uSpA.w,ld=max(log2(t*0.0011*32.0/(6.28*r)),0.0);'+
+      'float v=h*H,sw=an/6.28318+v*0.006-W*0.30;float n1=textureLod(uCldDet,vec3(sw,v*0.0045-W*0.05,0.3),ld).r-0.5,n2=textureLod(uCldDet,vec3(sw*2.0+0.3,v*0.017-W*0.11,0.7),ld).r-0.5;'+
+      'float R=r*(1.0+0.35*n1+0.15*n2),ri=R*0.66,co=sqrt(max(R*R-ro*ro,0.0))/sn,ci=sqrt(max(ri*ri-ro*ro,0.0))/sn;'+
+      'float path=max(min(t+co,L)-max(t-co,0.0),0.0)-0.82*max(min(t+ci,L)-max(t-ci,0.0),0.0);'+
+      'float a=1.0-exp(-path/R*(1.7+2.6*n2+1.5*n1)*mix(0.45,1.0,smoothstep(0.0,0.35,h))*mix(1.0,0.7+1.2*n1,uSpS.w));a*=(1.0-smoothstep(0.62,1.04,h)*smoothstep(0.62,1.04,h))*smoothstep(0.0,max(0.0018*t,0.06*R),R-ro)*smoothstep(-0.02,0.01,h)*uSpG.w*smoothstep(0.0,0.10,(h-1.0+uSpS.x)+step(0.999,uSpS.x));'+
+      'vec3 n=pe/max(length(pe),1e-3);float wr=0.5+0.5*dot(n,uLum),bk=pow(max(dot(d,uLum),0.0),5.0);vec3 c3=mix(shdC*mix(1.0,0.78,smoothstep(0.6,1.0,h)),litC,clamp((0.02+0.95*wr*wr)*(1.0-0.6*smoothstep(0.45,1.0,h))+0.55*n1,0.0,1.0))*mix(0.62,1.0,smoothstep(0.0,0.75,wr+0.5*n2))+litC*bk*0.35*(1.0-0.6*a);'+
+      'if(t-en<tF&&a>0.0){o=vec4(c3,1.0)*a+o*(1.0-a);tF=min(tF,t);}}}\n'+
+  // the spray round the foot: a ring of it thrown up and out, falling back outside
+  'if(uSpS.y>0.003){float hs='+SPT.hs.toFixed(1)+'*(0.6+0.05*rm),Rb=rm*4.6,hz2=max(dot(d.xz,d.xz),1e-4),tc=dot(F.xz,d.xz)/hz2,m2=dot(F.xz,F.xz)-tc*tc*hz2;if(m2<Rb*Rb){float w=sqrt((Rb*Rb-m2)/hz2),t0=max(tc-w,0.0),t1=min(tc+w,L);'+
+    'float ya=F.y/(abs(d.y)>1e-4?d.y:1e-4),yb=(F.y+4.0*hs)/(abs(d.y)>1e-4?d.y:1e-4);t0=max(t0,min(ya,yb));t1=min(t1,max(ya,yb));if(t1>t0){float dt=(t1-t0)/'+SPT_N.toFixed(1)+',tau=0.0,wl=0.0,W=uSpA.w,ld=max(log2(tc*0.0011*32.0/90.0),0.0);'+
+    'for(int i=0;i<'+SPT_N+';i++){vec3 p=d*(t0+(float(i)+0.5)*dt)-F;float y=max(p.y,0.0),q=length(p.xz)/rm,an=atan(p.z,p.x),e=(q-1.5-0.75*y/hs)/(0.62+0.50*y/hs);'+
+      'float n=textureLod(uCldDet,vec3(an*0.31831-W*0.22,y*0.011-W*0.10,q*0.16),ld).r-0.5;float k=exp(-e*e-y/hs*1.15)*max(1.0+5.5*n,0.0)*(1.0-smoothstep(3.0,4.5,q));tau+=k;wl+=k*(p.x*uLum.x+p.z*uLum.z)/(max(q,0.2)*rm);}'+
+    'float a=(1.0-exp(-tau*dt*0.085))*uSpS.y;if(a>0.002){float l=wl/max(tau,1e-3);vec3 c3=mix(shdC,litC,clamp(0.42+0.34*l,0.0,1.0))+litC*0.4*pow(max(dot(d,uLum),0.0),5.0)*(1.0-a);o=vec4(c3+vec3('+MILKY.col.map(v=>v.toFixed(2)).join(',')+')*uSpG.x*1.9,1.0)*a+o*(1.0-a);tF=min(tF,tc);}}}}\n'+
+  'if(o.a<0.003)discard;float tt=min(tF,L);'+
+  // the air between: the rain's curtain, the distance and the haze as the dome's curtain has them; the clouds over it when the eye is over their base
+  'float rn=max(rainShaft(uCam,d,tt,uCellA),rainShaft(uCam,d,tt,uCellB));o*=1.0-rn;vec3 cc=mix(o.rgb/o.a,uHor,0.7*(1.0-exp(-tt/11000.0)));float mh=1.0-exp(-mistRay(uCamH,uCamH+d.y*tt,tt));cc=mix(cc,uMistC.rgb+uMistL*(uMistC.w*pow(max(dot(d,uLum),0.0),6.0)),mh);'+
+  'o.a*=1.0-texture2D(uCldRT,uv).a*smoothstep(-30.0,30.0,uCam.y-uCldB.w);'+
+  'cc=toneC(eyeC(cc,uEye),uSkD.w);vec2 vq=(gl_FragCoord.xy*uVig.xy-0.5)*1.41421;float vs=clamp(length(vq)*2.0-1.0,0.0,1.0);gl_FragColor=vec4(min(cc,vec3(1.0))*(1.0-uVig.z*vs*vs)*o.a,o.a);}';
+  const m=new THREE.ShaderMaterial({uniforms:Object.assign({},skyU,WD_U,u,{uRainC:{value:FOG_RAINC}}),
+    vertexShader:'uniform vec3 uSpLo,uSpHi;varying vec3 vBx;varying vec3 vDir;void main(){vec3 p=mix(uSpLo,uSpHi,position+0.5);vBx=p;vDir=p;gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*p,1.0);gl_Position.z=0.0;}', // about the eye, in metres; no near or far plane (z 0)
+    fragmentShader:fs,side:THREE.BackSide,depthTest:false,depthWrite:false,transparent:true,blending:THREE.CustomBlending,blendEquation:THREE.AddEquation,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,fog:false});
+  const o=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),m),sc=new THREE.Scene();o.frustumCulled=false;sc.add(o);return {scene:sc,mesh:o,u:u};})();
+function spoutDraw(){const P=SPT_PASS,q=SPOUTS[0];if(!P||!q||q.k<=0)return;const c=camera.position,U=P.u,x=q.x-c.x,z=q.z-c.z,y=TIDE-c.y,H=cldBaseAt(q.x+q.lx,q.z+q.lz)-TIDE+15,R=q.r*SPT.sea,m=q.r*5+80,D=Math.sqrt(x*x+z*z);if(D>SPT.far)return;
+  U.uSpA.value.set(x,y,z,q.t);U.uSpT.value.set(q.lx,q.lz,H,q.r);U.uSpS.value.set(q.f,q.s,q.k,q.o);U.uSpG.value.set(q.glow,q.ph,1,q.v*smooth(SPT.far,0.7*SPT.far,D));
+  U.uSpLo.value.set(x+Math.min(-R,q.lx-m),y-4,z+Math.min(-R,q.lz-m));U.uSpHi.value.set(x+Math.max(R,q.lx+m),y+H*1.1,z+Math.max(R,q.lz+m));renderer.render(P.scene,camera);}
 
 // horizon.js — the horizon tier (v11.64, ARCHIPELAGO step 3): what lies past the far plane, seen from above the water. The far layer ends at
 // FAR (1600/1000) and to v11.63 the air's fog closed there (FOG_CUT), so the giant 18 km off could not exist for the eye. Now, with the camera
@@ -23626,7 +23697,7 @@ function warmStep(W){ // the next program (or the depth pass); true when there i
     if(!W.rest){W.rest=true;W.more=[];renderer.shadowMap.enabled=FX.shadows&&LIGHT_K[1]>0;const seen=new Set(),pr=m=>{const p=renderer.properties.get(m);return p&&(p.currentProgram||p.program);}; // then the scene's own, one object a step: the sky, the surface and its occluder, the dome, the snow, what has streamed in
       if(renderer.properties)scene.traverse(o=>{const m=o.material;if(o!==W.g&&m&&!Array.isArray(m)&&!seen.has(m)&&!pr(m)){seen.add(m);W.more.push(o);}});return false;}
     if(W.more.length){warmOne(scene,camera,W.more.shift());return false;}
-    if(!W.passes){W.passes=true;if(CLDP.on)renderer.compile(CLDP.scene,CLDP.cam);return false;} // the clouds' pass (v11.188)
+    if(!W.passes){W.passes=true;if(CLDP.on)renderer.compile(CLDP.scene,CLDP.cam);if(SPT_PASS)renderer.compile(SPT_PASS.scene,camera);return false;} // the clouds' pass (v11.188); the waterspout's (v11.370), so the first one seen compiles nothing
     if(!W.hz){W.hz=true;if(wasAbove===true&&!hzTried){hzTried=true;try{hzSeaBuild();hzSetup();}catch(e){console.warn('the horizon tier could not build: '+e.message);}} // the horizon pass's scene, built here as renderFrame would at the first frame in air
       if(hzSea){const sp=sky.parent,tm=new THREE.Mesh(W.g.children[0].geometry,HZ_TERRAIN_MAT);hzScene.add(sky);hzScene.add(tm);renderer.compile(hzScene,hzCam);hzScene.remove(tm);if(sp)sp.add(sky);}return false;} // its programs with its own lights and fog: the sky in it, the sea disc, the members' land (tm: the first member is built later, hzStep)
     if(!W.depth){W.depth=true;if(FX.statics){scene.add(W.g);W.g.traverse(o=>{if(o.isMesh){shadowCaster(o,o.material);o.castShadow=true;o.frustumCulled=false;}});shadowFrame();updateShadowS(0,true);scene.remove(W.g);}} // the depth programs of the world's shadow map (v11.30), one forced pass, only when it is on
@@ -23733,7 +23804,10 @@ window.cloudPx=function(m){if(m!==undefined){const v=+m;if(!(v>0))return 'cloudP
 window.cloud=function(what){if(mode!=='play'||!player.clade)return 'start a game first';const P=player,put=q=>{if(FRONTS.length>=CLD_FNT.n)FRONTS.shift();FRONTS.push(q);};
   if(what==='ring'){const x=P.pos.x-Math.sin(P.yaw)*4000,z=P.pos.z-Math.cos(P.yaw)*4000;put({x:x,z:z,ax:x-SKY.windOff[0],az:z-SKY.windOff[1],t:120,r:0,s:0,roll:null});return 'a ring round a place 4 km ahead, spreading for '+Math.round((CLD_FNT.life-120)/60)+' minutes';}
   if(what==='roll'){const q=rollBirth(1200);if(!q)return 'the roll runs off the giant: be '+CLD_ROLL.D.map(v=>v/1000).join(' to ')+' km from it';q.t=CLD_ROLL.grow;q.roll-=CLD_ROLL.u*q.t;put(q);return 'a roll of cloud from the giant, over you in about two minutes';}
-  const C=CLD_CAPS.find(c=>what==='wake'?c.h>CLD_LEE.split:what==='ripples'&&c.h<=CLD_LEE.split);if(!C)return "cloud('ring'), cloud('roll'), cloud('wake') or cloud('ripples')";
+  if(what==='spout'){const x=P.pos.x-Math.sin(P.yaw)*1300,z=P.pos.z-Math.cos(P.yaw)*1300;if(sampleH(x,z)>SPT.deep-6)return 'face the open sea: a waterspout needs it, 1.3 km ahead of you';
+    const R=2600,l=SPT.lag[0],cx=x+WP0*R*SPT.off+WA0*l,cz=z+WP1*R*SPT.off+WA1*l,c={ax:cx-SKY.windOff[0],az:cz-SKY.windOff[1],R:R,t:SPT.at,s:1,here:0,x:cx,z:cz,spout:false};if(CELLS.length>=SHWR.n)CELLS.shift();CELLS.push(c);
+    const q=spoutBirth(c,Math.floor(t));q.ox=-WP0*R*SPT.off;q.oz=-WP1*R*SPT.off;spoutPlace(q);SPOUTS.length=0;SPOUTS.push(q);return 'a waterspout 1.3 km ahead: the mark on the sea now, the funnel in a minute, gone in '+Math.round(SPT.life/60)+'; it goes downwind with its shower';}
+  const C=CLD_CAPS.find(c=>what==='wake'?c.h>CLD_LEE.split:what==='ripples'&&c.h<=CLD_LEE.split);if(!C)return "cloud('spout'), cloud('ring'), cloud('roll'), cloud('wake') or cloud('ripples')";
   const x=C.x+WA0*22000,z=C.z+WA1*22000,y=Math.atan2(WA0,WA1);return 'at('+x.toFixed(0)+',5000,'+z.toFixed(0)+','+y.toFixed(2)+',-0.35) — '+(SKY.windS<0.6?'the wind is '+(SKY.windS*100).toFixed(0)+'% of the trades now: faint':'the trades are blowing');};
 // skip(days) from the console (v11.76): the world clock moved on by that many game days, in play — for looking at what a clock brings (a moult, a hatch, a
 // brood's losses) without waiting for it; the ledger's model catches up over its next ticks (ecology.js ECO_MAX_STEP), the broods lazily (line.js
