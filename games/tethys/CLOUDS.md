@@ -176,7 +176,7 @@ event, thunder by the distance, a squall line; and a distant shower's hush.
   looks amazing". The line is the cloud tops' own horizon (~50 km), and only more air softens it; offered the far layer as it was (2.5e-5 per metre)
   or a hazier air (6e-5: the edge over ~10 rows, not 3; the far deck greyer from 6 km): "326 with hazier air please."
 - **22 Dec 2026, on the clouds from above (§19):** "I really am a fan of that new look for the clouds. Go right ahead with 1-6"; "Smooth light please"
-  (§8's bands gone); clouds lift flyers, "and should thus grow and die"; ringmouths do not see polarised light, "for now at least".
+  (§8's bands gone); clouds lift flyers, "and should thus grow and die" (§20); ringmouths do not see polarised light, "for now at least".
 
 ## 8. The volume (v11.89): one cloud system, marched
 
@@ -647,3 +647,28 @@ light deep in a cloud read every 150 m.
 **Offered, not built** (the page of 22 Dec 2026): the ring of cloud a dying shower's outflow raises on the sea (prototyped: `n` + a ring of 0.42 at the
 radius, −0.6 inside); the 22° halo in the cirrus (prototyped); roll clouds, ripples downwind of an island, a clear wake, a cap over a tower,
 waterspouts, a milky sea lighting the bases, steam off a wet forest; vortex streets later.
+
+## 20. Clouds that grow and die, and lift (v11.368, 22 Dec 2026)
+
+The person, asked whether clouds should lift a flyer: *"yes if that is physically believable and accurate to physics and evolution, then yes clouds should
+lift flyers. and should thus grow and die."*
+
+**Is it?** Yes to both. A cumulus is the top of a rising parcel: 1–3 m/s in a trade cumulus's core, 5 and more in a big one, with slow sinking round it
+and through it once it dies, after ten to forty minutes. And an animal does use it: great frigatebirds over the Indian Ocean circle up under cumulus and
+climb on inside them to over 4,000 m, at 4–5 m/s and hardly flapping, then glide for tens of kilometres (Weimerskirch and others, Science, 2016). The
+crosser is a soarer short of oxygen (LANDLIFE.md), so it has more to gain than a bird has.
+
+**What was there.** One frozen shape carried by the wind: no cloud was ever born, and none died.
+
+**What is there now** (clouds.js `CLD_LIFE`, `cldLife`): a third slow term in the regional cover (§12), over cells of about 1.2 × 1.5 km. Each swings between
+growing and dying once in about 25 minutes, at its own moment and its own pace. The crown follows the base by about four minutes: a young cloud is
+low and flat-based with its top still climbing, and an old one is a top whose base has gone. The shadows, the map and the eye's fog read the same term, so they
+follow. Of the sky under cloud at one moment, two thirds is still under it ten minutes later, and half at mid-depth. The cover over all stays the weather's.
+
+**Tried and dropped:** one pace for every cell (the whole sky came back the same every turn); a stronger swing, 0.75 (quicker lives, but the field spread 1.41
+of the noise's, and the heights and the caps are set in those units; test/sky.js holds it under 1.25).
+
+**The lift, for when something flies** (nothing does yet, so no code). `cldLife` returns the swing's cosine and sine at a place, so its rate of growth is there
+for nothing: the lift is −(the second number)/`CLD_LIFE.a`, −1 to 1, times about 3 m/s where the field is cloud, ten in a shower's tower (`cellK`), from ~300 m under the
+base to the top; sinking of 0.5–1 m/s between. So a flyer that knows its clouds goes to the low, crisp, growing ones and leaves the tall ragged ones, and
+an eye can learn the same.

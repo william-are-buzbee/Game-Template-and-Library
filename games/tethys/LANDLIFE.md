@@ -158,6 +158,12 @@ the mantle rim sees all round (a flyer's warning); the forward cluster aims the 
 - A tern's size is enough for the crossing: Earth's sooty tern, about this size, lives over the tropical trade-wind ocean for years without
   landing, and the wedge-tailed shearwater, a little bigger, crosses the tropical Pacific. Bigger versions on the continents are for later (decided 5).
 
+**It climbs in clouds** (the person, 22 Dec 2026: *"if that is physically believable and accurate to physics and evolution, then yes clouds should lift
+flyers"*). It is: Earth's great frigatebirds circle up under and inside trade cumulus to over 4,000 m at 4–5 m/s, hardly flapping, and glide for tens of
+kilometres between. For a flyer short of oxygen it is the cheapest height there is, and the island's cloud is its landmark. The clouds grow and die
+since v11.368: a growing one lifts, a dying one sinks (the numbers: CLOUDS.md §20). It does **not** see polarised light, *"for now at least"* (the
+same day), so it steers by the sun, the stars and the clouds over islands.
+
 **Floating and hovering.** Floating is out. Air is about 850 times thinner than seawater, so gas that floats a ringmouth in the sea lifts nearly
 nothing in air: hydrogen lifts about 1.1 kg a cubic metre, and a 0.25 kg flyer would need a ball of pure hydrogen 0.76 m across in a weightless
 skin. Nothing on Earth heavier than a spider on a silk thread floats. The line's gas (LAND decided 1, *"the opposite of ballast"*) is the sea's

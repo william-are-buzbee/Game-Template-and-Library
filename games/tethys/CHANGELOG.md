@@ -17824,3 +17824,34 @@ glory, 6 and 10.5 km; the overcast, moonlight, the shore and the low tier (2.2 k
 **Unseen, ask in this order:** (1) From over the deck by day and at a low sun, while flying: do the lumps shimmer or crawl? Still frames cannot say.
 (2) F8 over the deck and at the shore: the clouds' pass against v11.366. (3) A shower's tower from 9 km. (4) The glory: over the deck, back to the
 sun, looking down. (5) From 10 km: is the sky dark enough, or too dark? (6) Noon tops: white enough, or too cream?
+
+## v11.368 — clouds grow and die (22 Dec 2026)
+
+The person, asked whether clouds should lift a flyer: *"yes if that is physically believable and accurate to physics and evolution, then yes clouds should
+lift flyers. and should thus grow and die."* It is (CLOUDS.md §20: a cumulus is a rising parcel of air, and Earth's frigatebirds climb inside them). But ours
+were one frozen shape carried by the wind: none was ever born or died.
+
+**What changed** (clouds.js `CLD_LIFE`, `cldLife`, in `cldVar`; atmosphere.js, horizon.js: the uniform `uCldL`):
+- Each patch of sky about 1.2 × 1.5 km swings between growing and dying once in about 25 minutes, at its own moment and pace. The crown follows the base by about
+  four minutes: a young cloud is low and flat-based, an old one a top whose base has gone.
+- It is a third slow term in the regional cover (v11.348), so the clouds, their shadows, the map and the fog inside a cloud all follow it. The cover over all is
+  still the weather's. Its clock is the game's, saved with it: a save reopens under the clouds it left.
+- The rule for flyers' lift is written down (CLOUDS.md §20, LANDLIFE.md), not built: nothing flies yet. The ringmouths do not see polarised light, *"for now at
+  least"* (the same day).
+- test/browsers.js: test/motion.js's high deck, horizon and body are three runs on CI, not one: together 1,992 s at v11.367, 38 of their machine's 45 minutes.
+
+**Tried and dropped:** one pace for every patch: the whole sky came back the same every 22 minutes. A stronger swing (0.75): lives a little shorter, but the field
+spread 1.41 of the noise's, past what the heights and the caps are set for (test/sky.js holds it under 1.25).
+
+**What it cost.** Timed by turns in one page (this session's machine was too noisy to compare separate runs). The shadows' function, which every lit pixel runs: 50.6 → 52.6 ms
+a full screen at 960×540, +4%; 56.6 as first written, with sines and one hash at a time. The four corners' hash is now taken at once (`cldC4`, the
+same numbers bit for bit), for the older terms too. The march, the term computed against left out, the picture the same: side 290 → 302 ms, tower 368 → 428, from the
+sea 220 → 235: +4 to +16%, on top of v11.367's. The person's F8 says what the 4060 makes of it.
+
+**Checked:** `npm run check` and `npm run build`. test/sky.js, new: the cover over all steady to 300 hours in; two thirds of the sky under cloud still under it after ten
+minutes, half at mid-depth; no common turn; the crown four and a half minutes behind the base; the shader's clock the same as the script's. test/motion.js on both tiers,
+test/flatten.js, test/gpu.js, test/depth_page.js: ok (the deck test lands in another cloud now the field has changed: its limits are that cloud's where they are lower). Looked at: one view with the wind held, over 15 minutes in six steps, a bank heaping up and falling apart and small
+clouds forming over the island; two of the steps on both tiers with the final code.
+
+**Unseen, ask in this order:** (1) Watch one cloud for five minutes from the shore or from 2 km: does it live, or does it boil? (`CLD_LIFE.P` is its pace,
+`a` its strength.) (2) The shadows on the sea and the land: do they change with their clouds, without flicker?
