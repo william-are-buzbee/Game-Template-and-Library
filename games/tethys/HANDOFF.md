@@ -4,6 +4,9 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.371 (22 Dec 2026): the first flyer** (src/flight.js `FLY`, `airAt`; the part `wings`; `SPECS.soarer`; FLIGHT.md). A ringmouth 3 m across that soars and dives, playable from a new game, starting in the air. Real lift and drag; growing clouds,
+gust fronts and windward slopes lift it. A rough body: next is the body and its motion (FLIGHT.md decided 3), then feeding, colonies and other flyers, then the islands' flightless ones. Ask: how it feels by hand; whether lift is where the clouds say; its name.
+
 **v11.370 (22 Dec 2026): waterspouts** (src/spout.js `SPT`, `updateSpouts`, `SPT_PASS`; CLOUDS.md §22). A shower born into light wind lets one down over the sea: a dark mark on the water, a ring of spray, the funnel from the cloud
 down, a leaning rope that breaks. About seven minutes, about one an hour of play; none over land. Its own draw after the clouds: nothing while there is none. `cloud('spout')` facing open sea. Ask: does it turn and drift as it
 should; the cost from 300 m and from inside (F8); should it move what it touches (now only its wind is felt)?
@@ -21,14 +24,10 @@ CLOUDS.md §19). The person's yes to six fixes: lumps 70–290 m across, smooth 
 the zenith darker by the eye's height, the ground in haze from the deck up as the clouds are, the glory and the cloudbow. The march ×1.2–1.3 in the proxy; the
 4060 unmeasured. Ask: shimmer in the lumps while flying; F8 over the deck; a tower from 9 km; the sky at 10 km; noon tops white enough.
 
-**v11.366 (21 Dec 2026): the cloud line on the horizon** (atmosphere.js `cloudLid`: `uLid.w` 1; REGRESSIONS.md §4). The person's straight line through a
-tower from over the deck (#377) was the sea's horizon: the dome toned the cloud above it, the overlay laid the same cloud untoned below it. Both
-toned now (the person's choice of two, shown side by side), which also rolls off the tops they found too bright. Ask: a tower across the horizon from
-over the deck; the tops' colour by day.
-
 ## Open
 
-- F9's clipboard (v11.365): a long session, F9, then paste into the issue: is the whole session there?
+- **Decided 22 Dec 2026, to build:** an overhaul of whirlpools, storms and waves, a waterspout throwing things with it; an overhaul of the rain, which *"looks like a perfect circle in the map and stands out visually"*.
+- **From #390** (v11.369, the 4060; the first report pasted from the clipboard, which works): the GPU 9.3 ms at the median, 15.8 at the 95th; ~19 ms over forest at `tp(-7948,-19138)` from 1,270 m (flora 5.3, the horizon 4.5); 200–258 ms freezes as cells generate, which a fast flyer will meet more often.
 - **From v11.364, still to ask:** F8 and F9 at `tp(207541,31250,-48)`: the clouds' march under water, now only where the window shows the sky.
 - **From v11.363, still to ask:** F8 at #371's pose, then an F9: the stipe's fix (a depth pre-pass, cheaper pixels, or fewer vertices) waits on the flora's split.
 - **From v11.361, still to probe on the 4060:** the peak and the tower (F8 there).

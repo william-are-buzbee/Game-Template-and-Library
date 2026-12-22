@@ -24,6 +24,7 @@ creatures_ai
 chunks
 ecology
 far
+flight
 player
 atmosphere
 spout

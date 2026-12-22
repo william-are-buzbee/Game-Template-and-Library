@@ -38,6 +38,7 @@ const DEFS={
   darter:{build:()=>compile(SPECS.darter),stock:8,size:0.6,pace:0.65,flee:true,hp:1,edible:true,food:14,role:'boid'},
   glim:{build:()=>compile(SPECS.glim),size:0.55,pace:0.6,flee:true,hp:1,edible:true,food:12,role:'boid'},
   arrow:{build:()=>compile(SPECS.arrow),size:1.0,hp:1,edible:true,food:24,role:'hunter',jetter:true,prey:['darter','flicker','scuttle','sifter'],detect:14,reach:0.9,dmg:0,biteCD:1,home:26,cruise:8,cruiseF:0.5,cool:2}, // jetter (v11.228): mantle-first with the arms trailing in the chase (PLANET, the jet pose) — only the player's line carried it
+  soarer:{build:()=>compile(SPECS.soarer),size:0.5,hp:1,edible:true,food:10,role:'hunter',jetter:true,prey:['darter','flicker','sifter','glim'],detect:40,reach:0.7,dmg:0,biteCD:1,home:200,cruise:40,cruiseF:0.5,cool:2,clear:0.22}, // v11.371 (FLIGHT.md): the flyer, the player's only yet: no SPAWN row, so none lives in the world
   grazer:{build:()=>compile(SPECS.grazer),stock:3,size:2.6,venom:{kind:'sting'},pace:0.55,flee:true,hp:70,role:'graze',home:32,floor:true}, // mortal since v11.26: the ridge's and the sickle's meal (it was 1e9 and every hunt ended bored)
   veil:{build:()=>compile(SPECS.veil),size:16,pace:0.19,hp:900,role:'wander',home:200,cruise:70,cruiseF:1},
   great:{build:()=>compile(SPECS.great),size:6,ram:5,dmg:12,radius:9,reach:5.2,hp:600,role:'hunter',prey:['player','grazer','eel','plough'],detect:30,biteCD:2,home:60,cruise:10,cruiseF:0.4,cool:6}, // v11.230 (BEHAVIOUR §4, the ringmouths' pass): the shelf's apex hunts at last — the shelf's bodies of a tonne and more — its ram the strike's opening blow (landBite): the prey stunned, then the beak. To v11.229 a 'coil' that rammed the player and ate nothing. Not the lurker: on the ledger the great took a third of them (103k → 72k at 120 days against main's 101k), and live its venom makes it a risk the great rarely takes
@@ -95,6 +96,7 @@ const DEFS={
 // its clade's founder (FOUNDER_OF: the species a new game offers for it; v11.309 — the three preset rows were struck with the player-only species). This is the seam §8.2's derived DEFS replaces: when role, prey, reach and diet are inferred from the build, founderDef goes and
 // lineKind reads the inference; until then a sickle's line eats what a sickle eats however its body is edited.
 const FOUNDER_OF={ringmouths:'arrow',slowbloods:'needle',hingeshells:'scuttle'}; // v11.309 (PLANET, the roster's head; the person, 10 Dec 2026): each clade's founder in a new game, a species of the world — the arrow, the needle, and the scuttle (the person: "let the player begin as a land animal"); founderOf's last resort
+const FOUNDER_ALSO={soarer:1}; // v11.371 (the person, 22 Dec 2026: the flyer): offered in a new game's row beside the three, from the first visit; its clade's founder stays the arrow
 function founderOf(spec){if(!spec)return null;if(spec.founder&&DEFS[spec.founder])return spec.founder;if(spec.id){if(DEFS[spec.id])return spec.id;const r=String(spec.id).replace(/-\d+$/,'');if(DEFS[r])return r;}return FOUNDER_OF[spec.clade]||null;} // v11.309: the root's pattern was /-d+$/ (a letter d), so a child's id never came back to its founder's
 function founderDef(spec){const k=founderOf(spec);return k?DEFS[k]:null;}
 // The physics off the build (v11.71): top is derive's speed, speed is what the AI has always read (top × pace), flee the top speed where a kind bolts,
@@ -403,6 +405,7 @@ const ROSTER=[
   {id:'plumb',clade:'ringmouths',family:'straightshells',niche:'hangs at walls, drops on what passes under'},
   {id:'quill',clade:'ringmouths',family:'straightshells',niche:'hangs among the weed\'s stalks, drops on the small'},
   {id:'arrow',clade:'ringmouths',family:'jetters',niche:'small-prey hunter, in packs'},
+  {id:'soarer',clade:'ringmouths',family:'flyers',niche:'soars from cloud to cloud, dives for fish',new:true},
   {id:'lurker',clade:'ringmouths',family:'crawlers',niche:'floor ambush, grab',floor:true},
   {id:'watcher',clade:'ringmouths',family:'crawlers',niche:'a curious omnivore',floor:true},
   {id:'pall',clade:'ringmouths',family:'the deep line',niche:'the dark\'s resident'},

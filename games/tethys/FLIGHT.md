@@ -1,0 +1,75 @@
+# FLIGHT — the flyers: what they are, and how flight works in the game
+
+**Status (22 Dec 2026, v11.371):** the first flyable flyer is built, a rough body with real flight (`src/flight.js`; the body `SPECS.soarer`, its wings the part `wings`,
+creatures_builders.js `webWings`). Its name, *soarer*, is a working name. Under `TETHYS.md` and beside `LANDLIFE.md`, which says how the ringmouths came to fly and what the
+common small flyer (the crosser) carries to the islands. The numbers are held by `test/fly.js`.
+
+## Decided (22 Dec 2026)
+
+The person: *"I want to be able to soar through the clouds and such and begin experiencing that in testing"*; *"these animals likely came from a continent far away, so they are the
+first animal that originated somewhere else. This means they can have their own distinct sort of biology"*; *"we will eventually need to speciate it on an island to island basis if any
+of these flyers lose their wings and become fully terrestrial"*; and, of the plan below, *"let's build the first flyable version as one that can dive"*.
+
+1. **The player's flyer is a soaring ringmouth about 3 m across that dives.** The tern-sized crosser (LANDLIFE decided 5) stays the common small one; this is its larger cousin. It
+   corrects a line of LANDLIFE's: poor oxygen keeps a *flapping* flyer small. A soaring one is held up by the air it finds, and Earth's largest flyers all soared.
+2. **It is the first animal here from somewhere else**, and its biology is the continental line's, not the sea's (below).
+3. **The order:** (1) a rough body with real gliding, lifted by clouds, gust fronts and slopes (this version); (2) the body and its motion done properly; (3) feeding from the air,
+   colonies, other flyers; (4) the islands' own species, the flightless ones among them.
+4. **Rising air from clouds** was decided the same day (CLOUDS.md §20): *"yes clouds should lift flyers. and should thus grow and die."*
+
+## What it is modelled on
+
+| Earth | what is taken | what is not |
+|---|---|---|
+| bats | a wing of skin between long limbs, and a body that flies with it | bones: these arms are muscle and shorten instead of folding |
+| the frigatebird | climbs in trade cumulus for days, nests on islands | it cannot wet itself; ours dives |
+| gannets, tropicbirds | the plunge, wings drawn in | |
+| Quetzalcoatlus | the launch off all four limbs at once, which lets a heavy flyer leave flat ground | its size |
+| the bar-headed goose (the person's *"that bird that goes to like, 7000m elevation"*) | blood that grips oxygen hard, for thin air: copper blood's version | the flapping that takes it there |
+| flying squid | they leave the water by the funnel's jet, at 9–11 m/s | the way flight began: they never got past gliding (LANDLIFE) |
+
+**Its biology, the continental line's** (none of it in the game yet but the body, the lung and the launch): the mantle's cavity, a sea ringmouth's jet, is a lung and makes the body light;
+a dry, velvety skin; eggs in lime shells, laid on land; a long life with few young, where the sea's ringmouths breed once and die. Long-lived, wide-ranging and few-young is
+the life that on Earth goes with a good memory, so it is a fair candidate for the clever one: it would show as others seeing you circle, and coming to share the lift.
+
+**On the islands:** a line that finds its food on land stops flying, as rails, pigeons and ducks did over and over, and differently on each island; one that finds it in the sea gives up the air for the water, as
+the penguins did. That would be the islands' first large land animals, and the plants would then need defences.
+
+## The body
+
+0.55 m of mantle, 1.05 m with its arms, 3 m across, 6.5 kg (derived: the build's volume less a quarter of the mantle for the lung, `DERIVE_K.sac`). The eight arms: the four oar arms are the wings, two a side, the
+first the leading edge past a wrist to the tip, the second through the web to the trailing edge; the web runs back along the mantle; two grasp arms forward under the ring, two keel arms its legs. The squid's fins at
+the mantle's end lie flat, a forked tail. Dark above, pale below, as birds that fish in clear water are. An arm has no bones, so the wing is not folded at joints: it is **shortened**, and lies along the body.
+
+## The flight
+
+Lift, drag, weight and the beat, on a real wing in Earth's air (`FLY`). Nothing is scripted. At 6.5 kg on 0.85 m² it stalls at 9 m/s, glides best at 11–12 (15 to 1), sinks 0.7 m/s, and circles in 15 m.
+
+- **The beat.** Steady, it climbs at half a metre a second for minutes (a bar-headed goose climbing over the Himalaya does about that). Hard, 2–4 m/s, spent in about 12 s, back after 40 s of gliding.
+- **The dive.** Folded, 35–45 m/s; the plunge goes some 10 m deep. A pull out of it is held to 4 g.
+- **Out of the water** by one gulp through the funnel; **off the ground** by every arm at once. Both need the surface, or the floor, and a second between.
+- **What it does by itself:** keeps its speed over the stall by lowering its nose, draws its wings in as it speeds up, spreads them to pull.
+
+**The air** (`airAt`, `UPDR`), read ten times a second where the body is:
+
+| | m/s | |
+|---|---|---|
+| a growing cloud | up to 4.5 | in its core, from its base to its top; a third of that far below it (CLOUDS.md §20) |
+| a dying one | down to −1.6 | |
+| between clouds | −0.35 | |
+| a shower's tower | up to 8 more | while it grows; under it, once it pours, 4 down |
+| a gust front's edge | up to 2.8 | the ring a dying shower leaves, all the way round (CLOUDS.md §21) |
+| a slope the wind climbs | up to 5 | the wind times the slope, gone by some 400 m over it; its lee sinks |
+| the wind near the sea | slower | a log profile, so a low flyer in a strong wind meets less of it |
+
+Not in it: turbulence, the waves' own lift, lift over warm ground by day.
+
+## Not built
+
+Breath under water (it can stay down as long as it likes). Harm from flying into the ground: it stops, and walks away. Laying (the line's `x` says *not yet: it nests on land*). Feeding from the air: it can bite and grab as any body can, but nothing is made for the snatch.
+Others of its kind: none lives in the world. Colonies, the crosser, the flightless ones.
+
+## Open — the person's
+
+1. **Its name.**
+2. Should it know where the lift is — a sign the animal would feel — or should you read the clouds?

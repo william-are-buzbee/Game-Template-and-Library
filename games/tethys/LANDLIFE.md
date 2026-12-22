@@ -117,7 +117,7 @@ The walkers — when each clade came ashore, what reaches the islands and what w
 - **No fruit-eater crosses**, for now. This is the safe choice: each line on the islands names only its crossing, so adding a fruit-eating
   crosser later adds fleshy-seeded lines and breaks none; committing one now and striking it later would break every line it brought.
 
-## How the ringmouths flew (Claude's, 9 Dec 2026)
+## How the ringmouths flew (Claude's, 9 Dec 2026; the first flyer built v11.371, `FLIGHT.md`)
 
 Flight is nobody's goal: each step has to pay where it stands, in the ecology it stands in (the person: *"impossible without an ecology to spur said
 development"*). What Earth says:
@@ -154,7 +154,8 @@ the mantle rim sees all round (a flyer's warning); the forward cluster aims the 
   work an animal does. So it flaps little: it soars and glides, and goes where soaring is cheap, over the sea on the trade winds (Tethys's islands
   are at ~11.5°, in the trades).
 - The power a flyer needs grows faster with its size than the power its muscles give, which is why Earth's biggest flyers soared and could barely
-  flap. A flyer short of oxygen stays small.
+  flap. A flyer short of oxygen stays small. *(Corrected 22 Dec 2026: true of one that flaps. One that soars does not pay in oxygen, so the line has a larger cousin,
+  3 m across: the player's, `FLIGHT.md`.)*
 - A tern's size is enough for the crossing: Earth's sooty tern, about this size, lives over the tropical trade-wind ocean for years without
   landing, and the wedge-tailed shearwater, a little bigger, crosses the tropical Pacific. Bigger versions on the continents are for later (decided 5).
 
