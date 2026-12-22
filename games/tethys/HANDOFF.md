@@ -4,9 +4,13 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.369 (22 Dec 2026): cloud formations** (clouds.js `cldForm`, `CLD_FNT`, `CLD_ROLL`, `CLD_LEE`; atmosphere.js `ICE`; world.js `MILKY.under`; CLOUDS.md §21). The ring a dying shower
+leaves, a dawn roll off the giant, the giant's clear wake, ripples behind the 1.1 km island, a halo with sun dogs, a milky sea lighting the bases. No cost found in the
+march. `cloud('ring')`, `'roll'`, `'wake'`, `'ripples'` show them. Ask: does the ring spread without boiling; are the ripples too neat; is the halo too common (one day in four)?
+
 **v11.368 (22 Dec 2026): clouds grow and die** (clouds.js `CLD_LIFE`, `cldLife`; CLOUDS.md §20, LANDLIFE.md). Each ~1.2 km of cloud swings between growing and
 dying in about 25 minutes, its crown four minutes behind its base; shadows, map and fog with it. The lift for flyers is written down, not built: nothing
-flies yet. Ask: watch one cloud for five minutes; does it live, or does it boil?
+flies yet. The person on its preview: *"the large clouds were fantastic"*. Ask: watch one cloud for five minutes; does it live, or does it boil?
 
 **v11.367 (22 Dec 2026): the clouds from above** (clouds.js `CLD_TOP`, `CLD_MID`, `cldThAt`; atmosphere.js `CL_LIT`, `cldShade`, `GLORY`, `skyAir`, `VOL_AIR.b`;
 CLOUDS.md §19). The person's yes to six fixes: lumps 70–290 m across, smooth light and a bluer shade (§8's bands gone), tops that close under the ceiling,
@@ -22,14 +26,9 @@ over the deck; the tops' colour by day.
 after the issue's tab had taken the focus. Now the session is packed ahead (every 30 s of play and after each F8) and F9 writes it first, in the key's
 moment. Ask: a long session, F9, paste into the issue.
 
-**v11.364 (21 Dec 2026): the clouds under water, only where the window shows them** (atmosphere.js `skyRayY`, the march's `uUwY`; test/skyunder.js).
-Under water the clouds were ~2.3 ms of the 4060's frame (#374, #375, 48 m down): the march over the whole screen. v11.240's deep test now runs ray by
-ray: a ray whose nearest possible surface is too faint to show the dome (under half a level of 255, with the refraction's reach and the resolve's reads as
-margin) returns before the loop. At #374's pose the proxy's march ×0.78, the picture the same pixel for pixel at seven poses. The rest is the window's own
-rays; a cheaper march under water would change the picture (the person's call). Ask: F8 and F9 at `tp(207541,31250,-48)`.
-
 ## Open
 
+- **From v11.364, still to ask:** F8 and F9 at `tp(207541,31250,-48)`: the clouds' march under water, now only where the window shows the sky.
 - **From v11.363, still to ask:** F8 at #371's pose, then an F9: the stipe's fix (a depth pre-pass, cheaper pixels, or fewer vertices) waits on the flora's split.
 - **From v11.361, still to probe on the 4060:** the peak and the tower (F8 there).
 - **From v11.360, still to ask:** the coast's flicker from the air, and the "something is loading in when I rotate" not reproduced: an F9 at that moment (`at(99562,762.8,-14635,0.61,-0.37,2.54,2.58)`, slabs of flat sand at the upper left).

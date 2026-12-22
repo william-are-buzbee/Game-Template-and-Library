@@ -6,7 +6,7 @@ const fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..');
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
-js+='\nglobal.__sky={THREE_LIFE:()=>THREE.ShaderLib.lambert.uniforms.uCldL.value===FOG_LIFE,FOG_LIFE,CLD_LIFE,CLD_VAR,cldLifeAt,cldLife,cldThAt,CELL_DRY,wmapCloudRow,wmapCldAt,cldBaseAt,CLOUD_T,WMAP_CLD,WMAP_R2,sampleH,weatherAt,CLD_TH,cldThOf,cldTh0,cldN,cldDensity,cloudAt,CLD_S,CLD,CLD_CAPS,FZ0,DAY_H,SOLAR_H0,YEAR_D,seasonAt,SKY,CLOUD_H,camera,player,WX,ISLANDS,HALF,step:__step,SHWR,CELLS,updateCells,WIND_A,updateSky,eyeK,eyeStep,NIGHT_EYE,STARL,setClock:h=>{clockH=h;},updateHaze,MIST_P,MIST_W,HAZE,AIR,CLOCK_RATE,snapHaze:()=>{hazeSnap=true;},updateCloudFog,FOG_CAP,FOG_CLD,FOG_CLDB,cellMax,cldBaseAt,skyU,pushSky,FOG_CAPC,FOG_POOL,POOLS_C,CFOG,CLD_VAR,cldVar,cldMix,cldF,CLD_GLSL,CLD_VOL_GLSL,VOL_GLSL,WA0,WA1,WP0,WP1,CLOUD_GLSL,CIRR,SKY_FS};';
+js+='\nglobal.__sky={ICE,iceU,iceAt,CLD_FNT,CLD_LEE,CLD_ROLL,FOG_FNTA,FOG_FNTB,FRONTS,rollBirth,updateFronts,cldForm,WA0,WA1,WP0,WP1,THREE_LIFE:()=>THREE.ShaderLib.lambert.uniforms.uCldL.value===FOG_LIFE,FOG_LIFE,CLD_LIFE,CLD_VAR,cldLifeAt,cldLife,cldThAt,CELL_DRY,wmapCloudRow,wmapCldAt,cldBaseAt,CLOUD_T,WMAP_CLD,WMAP_R2,sampleH,weatherAt,CLD_TH,cldThOf,cldTh0,cldN,cldDensity,cloudAt,CLD_S,CLD,CLD_CAPS,FZ0,DAY_H,SOLAR_H0,YEAR_D,seasonAt,SKY,CLOUD_H,camera,player,WX,ISLANDS,HALF,step:__step,SHWR,CELLS,updateCells,WIND_A,updateSky,eyeK,eyeStep,NIGHT_EYE,STARL,setClock:h=>{clockH=h;},updateHaze,MIST_P,MIST_W,HAZE,AIR,CLOCK_RATE,snapHaze:()=>{hazeSnap=true;},updateCloudFog,FOG_CAP,FOG_CLD,FOG_CLDB,cellMax,cldBaseAt,skyU,pushSky,FOG_CAPC,FOG_POOL,POOLS_C,CFOG,CLD_VAR,cldVar,cldMix,cldF,CLD_GLSL,CLD_VOL_GLSL,VOL_GLSL,WA0,WA1,WP0,WP1,CLOUD_GLSL,CIRR,SKY_FS};';
 const tmp=path.join(require('os').tmpdir(),'tethys_sky_bundle.js');
 fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
 process.env.PICK='1';
@@ -71,6 +71,38 @@ console.log('growth and death');
     ok(inC/400>out/400+0.3,'under a clear sky (cover 0.15) it wears its cap: density '+T(inC/400)+' over it against '+T(out/400)+' 20 km off');}}
 {S.CLD_S.th=S.cldThOf(0.5);S.CLD_S.cap=0;let bad=0;for(let i=0;i<2000;i++){const c=S.cloudAt((rng()-0.5)*4000,-5,(rng()-0.5)*4000,{x:0.3,y:0.2+0.8*rng(),z:0.2});if(!(c>=0&&c<=1))bad++;}ok(bad===0,'the density over a point is 0..1');
   ok(S.cloudAt(0,-5,0,{x:1,y:0.01,z:0})===S.SKY.cover,'a ray flatter than the deck reads the cover');}
+// ---------- the formations (v11.369, CLOUDS.md §21) ----------
+console.log('the formations');
+{const F=S.CLD_FNT,E=S.CLD_LEE,R=S.CLD_ROLL,cs=S.CLD_S,k0=[cs.street,cs.cap,cs.th];cs.street=0;cs.cap=0;cs.th=S.cldThOf(0.45);const far=1e6,X=3e4,Z=-2e4;
+  const share=(a,b)=>{let k=0,n=0;for(let i=0;i<4000;i++){const r=a+(b-a)*rng(),q=rng()*Math.PI*2,x=X+Math.cos(q)*r,z=Z+Math.sin(q)*r;n++;if(S.cldN(x+far,z,x,z,S.FZ0)>S.cldTh0())k++;}return k/n;};
+  const r=Math.sqrt(F.r0*F.r0+F.k*500),h0=share(0,r-2000),e0=share(r-400,r+400);S.FOG_FNTA.set([X,Z,r,1]);const h1=share(0,r-2000),e1=share(r-400,r+400),o1=share(r+4500,r+7000);
+  ok(h1<0.02&&e1>e0+0.15&&e1<0.97,'500 s after a shower its front stands '+(r/1000).toFixed(1)+' km out: '+T(e1)+' of it under cloud (was '+T(e0)+'), a broken ring; '+T(h1)+' inside (was '+T(h0)+')');
+  S.FOG_FNTA.set([X,Z,r,0]);ok(share(r+4500,r+7000)<1&&Math.abs(o1-share(r+4500,r+7000))<0.05,'past it the sky is as it was');
+  // a shower leaves one as it dies, and it goes; no more than two at once
+  S.CELLS.length=0;S.FRONTS.length=0;S.WX.rain=0;const cell=t=>({ax:X,az:Z,R:2600,t:t,s:1,here:0,x:X,z:Z}),step=(n,d)=>{for(let i=0;i<n;i++)S.updateCells(d);};
+  S.CELLS.push(cell(S.SHWR.life-S.SHWR.fade-1));step(1,0.5);const n0=S.FRONTS.length;step(3,0.5);const n1=S.FRONTS.length,sp=[];for(let i=0;i<8;i++){const a=S.FRONTS[0].r;step(100,1);if(S.FRONTS.length)sp.push((S.FRONTS[0].r-a)/100);}step(200,1);
+  ok(n0===0&&n1===1&&S.FRONTS.length===0&&S.FOG_FNTA[3]===0,'a shower leaves one front, as it starts to die, and '+F.life+' s later it is gone');
+  ok(sp[0]<10&&sp[sp.length-1]>1.5&&sp.every((v,i)=>!i||v<sp[i-1]),'it spreads at '+sp[0].toFixed(1)+' m/s and slows to '+sp[sp.length-1].toFixed(1));
+  for(let i=0;i<4;i++){S.CELLS.push(cell(S.SHWR.life-S.SHWR.fade));step(2,1);}ok(S.FRONTS.length===F.n,'four showers dying together leave '+S.FRONTS.length);S.CELLS.length=0;S.FRONTS.length=0;step(1,0.1);
+  // the lees: the giant's lane, the lower island's bars, both only while the trades blow
+  const lee=(C,a,c)=>{const x=C.x+S.WA0*a+S.WP0*c,z=C.z+S.WA1*a+S.WP1*c;return S.cldForm(x,z,x,z,0.5);},G=S.CLD_CAPS.find(c=>c.h>E.split),I=S.CLD_CAPS.find(c=>c.h<=E.split);
+  ok(lee(G,15000,0)===0||Math.abs(lee(G,15000,0))<1e-6,'in a calm the islands leave the deck alone');cs.street=1;
+  ok(lee(G,15000,0)<-0.3&&lee(G,15000,1.35*E.ww*G.sc)>0.1&&Math.abs(lee(G,15000,3*E.ww*G.sc))<0.01&&Math.abs(lee(G,E.wl[1]+1,0))<1e-6&&Math.abs(lee(G,-15000,0))<1e-3,'in the trades the giant has a clear lane behind it with a line of cloud down each side, gone by '+E.wl[1]/1000+' km, nothing ahead of it');
+  let up=0,last=lee(I,3000,0);for(let a=3000;a<3000+4*E.rl;a+=50){const v=lee(I,a,0);if(last<=0&&v>0)up++;last=v;}ok(up===4,'behind the '+Math.round(I.h)+' m island a bar of cloud every '+E.rl+' m: '+up+' in four lengths');
+  // the dawn roll: rare, on a still night, and only within reach of the giant
+  const p=S.player.pos,px=p.x,pz=p.z;p.x=G.x+20000;p.z=G.z;let nights=0,rolls=0;S.FRONTS.length=0;for(let d=0;d<4*S.YEAR_D;d++){const h=d*S.DAY_H-S.SOLAR_H0+R.at+0.1;if(h<0)continue;S.setClock(h);S.weatherAt(h,S.WX);S.WX.rain=0;S.updateFronts(0);nights++;rolls+=S.FRONTS.filter(q=>q.roll!==null).length;S.FRONTS.length=0;}
+  const yr=rolls/nights*S.YEAR_D;ok(yr>2&&yr<16,'the dawn roll comes '+yr.toFixed(1)+' mornings a year ('+S.YEAR_D+' days)');
+  const q=S.rollBirth(R.ahead);S.FRONTS.push(q);const lead=20000-q.r;p.x=G.x+3000;const near=S.rollBirth(R.ahead);p.x=G.x+20000;ok(q&&!near&&Math.abs(lead-R.ahead)<1,'it starts '+Math.round(lead)+' m short of the player; none on the giant itself');
+  let g=0,at=0;for(let i=0;i<R.life/2+2;i++){S.updateFronts(2);if(S.SKY.gust>g){g=S.SKY.gust;at=i*2;}}ok(g>0.9&&S.FRONTS.length===0,'its gust reaches the player after '+at+' s ('+T(g)+'), and it goes');
+  p.x=px;p.z=pz;S.FRONTS.length=0;S.updateFronts(0);
+  ok(S.CLD_GLSL.includes('float cldForm(vec2 w,vec2 f,float v)')&&S.CLD_VOL_GLSL.includes('n+=cldForm(wp.xz,f,vCv.x);')&&S.CLD_GLSL.includes('n+=cldForm(w,f,cv.x);')&&S.skyU.uFntA.value===S.FOG_FNTA&&S.skyU.uFntB.value===S.FOG_FNTB,'the march and the shadows take the one term, and the dome the same fronts');
+  cs.street=k0[0];cs.cap=k0[1];cs.th=k0[2];}
+{const K=S.SKY,I=S.ICE,k0=[K.ice,K.dayK,K.cover,K.rainA,K.moonL],l0=K.lum.clone(),s0=K.sun.clone(),v={a:null,set(...q){this.a=q;}},at=(deg,ice)=>{const a=deg*Math.PI/180;K.ice=ice;K.dayK=1;K.cover=0.2;K.rainA=0;K.sun.set(Math.cos(a),Math.sin(a),0);K.lum.copy(K.sun);S.iceU(v);return v.a;};
+  const lo=at(5,1),mid=at(40,1),hi=at(65,1),no=at(40,0),D=180/Math.PI,across=(q,deg)=>2*Math.asin(Math.sin(q[1]/2)*Math.cos(deg/D))*D;ok(no[0]===0&&no[3]===0&&mid[0]>0.1,'no halo and no veil without the ice');
+  ok(Math.abs(across(lo,5)-22)<0.6&&across(mid,40)>27&&across(mid,40)<29&&lo[2]>0&&hi[2]===0,'the sun dogs stand '+across(lo,5).toFixed(1)+'° across the sky from a sun 5° up, '+across(mid,40).toFixed(1)+'° from one 40° up, and none at 65°');
+  K.ice=k0[0];K.dayK=k0[1];K.cover=k0[2];K.rainA=k0[3];K.moonL=k0[4];K.lum.copy(l0);K.sun.copy(s0);
+  let n=0,days=0;const o={};for(let d=0;d<S.YEAR_D;d++){let m=0;for(let q=0;q<13;q++){const h=d*S.DAY_H+4-6+q;if(h<0)continue;S.weatherAt(h,o);m=Math.max(m,S.iceAt(h,o.cirrus)*(o.cover<0.6?1:0));}days++;if(m>0.5)n++;}
+  ok(n/days>0.03&&n/days<0.35,'a halo day comes '+n+' days in '+days);}
 // ---------- the weather's clocks ----------
 console.log('the weather');
 {const o={};let n=0,rain=0,calm=0,cov=0,cir=[0,0],cN=[0,0],rD=[0,0],rN=[0,0],spread=0,deepMax=0;
@@ -114,7 +146,7 @@ console.log('the drift');
 {const K=S.SKY;S.setClock(10);const w0=[K.windOff[0],K.windOff[1]];for(let i=0;i<20;i++)S.updateSky(0.05);const dx=K.windOff[0]-w0[0],dz=K.windOff[1]-w0[1];
   S.pushSky();const fo=-(dx*Math.cos(S.WIND_A)+dz*Math.sin(S.WIND_A)),U=S.skyU.uWind.value;
   ok(dx*Math.cos(S.WIND_A)+dz*Math.sin(S.WIND_A)>0&&Math.abs(U.x+K.windOff[0])<1e-6&&Math.abs(S.FOG_CLD[0]+K.windOff[0])<1e-6,'the field\'s offset runs against the wind ('+T(fo)+' m in a second), so a cloud runs with it');
-  S.CLD_S.th=S.cldThOf(0.45);let worst=0;for(let i=0;i<300;i++){const x=(rng()-0.5)*4e5,z=(rng()-0.5)*4e5;S.CLD_S.street=0;const n0=S.cldN(x,z,x,z,S.FZ0);S.CLD_S.street=1;const n1=S.cldN(x,z,x,z,S.FZ0);worst=Math.max(worst,Math.abs(n1-n0));}
+  S.CLD_S.th=S.cldThOf(0.45);let worst=0;for(let i=0;i<300;i++){const x=(rng()-0.5)*4e5,z=(rng()-0.5)*4e5;S.CLD_S.street=0;const n0=S.cldN(x+1e6,z,x,z,S.FZ0);S.CLD_S.street=1;const n1=S.cldN(x+1e6,z,x,z,S.FZ0);worst=Math.max(worst,Math.abs(n1-n0));}
   ok(worst<=S.CLD.rowA+1e-9,'the streets\' weight moves the field by the rows alone, 200 km out ('+T(worst)+' ≤ '+S.CLD.rowA+')');
   let hw=-1;for(let h=0;h<200&&hw<0;h+=0.25){S.weatherAt(h,S.WX);if(S.WX.wind>0.95)hw=h;}S.setClock(hw);K.windS=0;S.updateSky(1);ok(hw>=0&&K.windS<0.05,'the sky\'s wind follows the weather\'s over about a minute, not at once ('+T(K.windS)+' after 1 s)');}
 // ---------- the map's clouds (v11.334) ----------
@@ -143,7 +175,7 @@ console.log('the map\'s clouds');
     let lo=0;for(let q=0;q<200;q++){const x=(rng()-0.5)*1e5,z=(rng()-0.5)*1e5;if(Math.abs(S.wmapCldAt(x,z,ox,oz,100)-S.cldDensity(x,z,x-ox,z-oz))>1e-12)lo++;}
     ok(lo===0,'ground under the deck\'s base: the base\'s density, as before');S.CLD_S.th=S.cldThOf(0.45);S.CLD_S.cap=0;}
   const dx=830,dz=-410,r0=new Uint8ClampedArray(n),r1=new Uint8ClampedArray(n);let worst=0;
-  for(let r=0;r<20;r++){const x0=(rng()-0.5)*1e5,z=(rng()-0.5)*1e5;S.wmapCloudRow(r0,0,x0-dx,z-dz,st,n,ox,oz);S.wmapCloudRow(r1,0,x0,z,st,n,ox+dx,oz+dz);for(let i=0;i<n;i++)worst=Math.max(worst,Math.abs(r0[i]-r1[i]));}
+  for(let r=0;r<20;r++){const x0=1e6+(rng()-0.5)*1e5,z=(rng()-0.5)*1e5;S.wmapCloudRow(r0,0,x0-dx,z-dz,st,n,ox,oz);S.wmapCloudRow(r1,0,x0,z,st,n,ox+dx,oz+dz);for(let i=0;i<n;i++)worst=Math.max(worst,Math.abs(r0[i]-r1[i]));}
   ok(worst<=1,'a picture slid by the wind\'s drift since it was made is the deck now (worst '+worst+'/255)');
   const t0=process.hrtime.bigint();for(let r=0;r<50;r++)S.wmapCloudRow(row,0,r*977,r*313,st,n,ox,oz);const us=Number(process.hrtime.bigint()-t0)/(50*n)/1000;
   console.log('  cost: a map sample '+us.toFixed(2)+' µs');S.CLD_S.street=0;}

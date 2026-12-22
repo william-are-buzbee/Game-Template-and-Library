@@ -17855,3 +17855,32 @@ clouds forming over the island; two of the steps on both tiers with the final co
 
 **Unseen, ask in this order:** (1) Watch one cloud for five minutes from the shore or from 2 km: does it live, or does it boil? (`CLD_LIFE.P` is its pace,
 `a` its strength.) (2) The shadows on the sea and the land: do they change with their clouds, without flicker?
+
+## v11.369 — cloud formations (22 Dec 2026)
+
+The person: *"continue on new formations. I tested 286 and the large clouds were fantastic"* (#386, v11.368). Six of those offered on 22 Dec, chosen for being real, cheap and different from one another (CLOUDS.md §21).
+
+**What changed:**
+- **The ring a shower leaves** (clouds.js `CLD_FNT`, `updateFronts`): as a shower starts to die, the air its rain cooled runs out over the sea and raises a broken ring of cumulus, clear inside, 5 km out
+  after 15 minutes. A gust as it passes the player.
+- **The dawn roll** (`CLD_ROLL`): the same front, very large, off the giant's slopes on a still night: one low bank of cloud tens of kilometres long, passing about dawn. Some eleven mornings a year, 11–45 km from the giant.
+- **The giant's wake and the ripples** (`CLD_LEE`), while the trades blow: a clear lane behind the giant with a line of cloud down each side, and bars of cloud 3.7 km apart behind the 1.1 km island. Why each has its own: the air
+  can climb some 600 m, so it goes round the one and partly over the other.
+- **The halo and the sun dogs** (atmosphere.js `ICE`): round the sun or a bright moon, on about one day in four, with a thin veil of ice.
+- **A milky sea lights the cloud bases over it** (world.js `MILKY.under`).
+- The first four are one term (`cldForm`), which took in the giant's cap: the march, the shadows, the map and the eye's fog read the one.
+- **`cloud('ring')`**, `'roll'`, `'wake'`, `'ripples'` in the console: the rare ones without the wait (main.js).
+
+**Tried and dropped:** the prototype's ring (0.42, even, 800 m wide): a white table with a hole. The halo in the streaked cirrus alone: scraps of arc; and at first an even ring with a blue outside, a compass's work. The milky light by
+the one point under a cloud: a hard line across it.
+
+**What it cost.** By turns in one page, software GL. The march, against v11.368's term: side 276 → 269 ms, tower 340 → 342, from the sea 289 → 304, a ring in view 168 → 167. The shadows' function: 52.5 → 55.6 ms a full screen at the median, 47.8 → 47.0
+at the lowest; 57.4 with a front up. As first written the march was +5 to +8%: an island is now left out where it adds nothing, which the caps never were.
+
+**Checked:** `npm run check` and `npm run build`. test/sky.js, new: a front clears its middle, raises a broken ring, slows as it spreads and goes; two at once at most; the lane, its lines and the
+bars where they should be and none in a calm; the roll's mornings in a year, its reach and its gust; the sun dogs' angle at two heights; the halo's days. test/gpu.js, test/flatten.js, test/depth_page.js: ok. test/motion.js: ok on both tiers, its place
+in the deck picked again: the giant's wake had left the old one in clear air (0.12 of the view under cloud, 0.98 before), where the dither's measure reads the outline of the far clouds (5.6 against 0.45; looked at: no dither). It asks for cloud all
+round the eye now, the held limits unchanged. Looked at: each of the six on high; the ring, the roll, the halo and the milky sea on low.
+
+**Unseen, ask in this order:** (1) `cloud('ring')` from 3–5 km up, for some minutes: does it spread, or boil? (`CLD_FNT.k` is its pace.) (2) `cloud('ripples')` and `cloud('wake')`: too neat? (`CLD_LEE.rp`, `wk`.) (3) `cloud('roll')` at dawn from
+the sea. (4) The halo: pretty, or too common?

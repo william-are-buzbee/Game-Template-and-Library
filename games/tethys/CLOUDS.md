@@ -644,9 +644,7 @@ to them as to us.
 to ×1.2–1.3: the read only where it can move the edge; one level of the texture, picked by the march's own dither, not two blended; and the
 light deep in a cloud read every 150 m.
 
-**Offered, not built** (the page of 22 Dec 2026): the ring of cloud a dying shower's outflow raises on the sea (prototyped: `n` + a ring of 0.42 at the
-radius, −0.6 inside); the 22° halo in the cirrus (prototyped); roll clouds, ripples downwind of an island, a clear wake, a cap over a tower,
-waterspouts, a milky sea lighting the bases, steam off a wet forest; vortex streets later.
+**Offered then** (the page of 22 Dec 2026): new formations. Six are built, §21; a cap over a tower, waterspouts, steam off a wet forest and vortex streets are not.
 
 ## 20. Clouds that grow and die, and lift (v11.368, 22 Dec 2026)
 
@@ -672,3 +670,31 @@ of the noise's, and the heights and the caps are set in those units; test/sky.js
 for nothing: the lift is −(the second number)/`CLD_LIFE.a`, −1 to 1, times about 3 m/s where the field is cloud, ten in a shower's tower (`cellK`), from ~300 m under the
 base to the top; sinking of 0.5–1 m/s between. So a flyer that knows its clouds goes to the low, crisp, growing ones and leaves the tall ragged ones, and
 an eye can learn the same.
+
+## 21. Formations (v11.369, 22 Dec 2026)
+
+The person: *"continue on new formations. I tested 286 and the large clouds were fantastic"* (#386, v11.368). Six from the page's list, each the air doing something
+the sky did not show before. Four are one term in the field (clouds.js `cldForm`), so the clouds, their shadows, the map and the fog in a cloud take them alike; two are light.
+
+1. **The ring a shower leaves** (`CLD_FNT`, `updateFronts`). Rain cools the air under a shower; the cold air falls, spreads over the sea and shoulders the warm
+   air up at its edge. As a shower starts to die its front runs out from it, 9 m/s at first and under 3 at the end, to 5 km in 15 minutes: a broken ring of cumulus,
+   clear sky inside, a little less cloud just outside. A gust as it passes the player (`SKY.gust`). Two at once at most. The first was an even ring 0.42 strong: a white table with a hole (seen).
+2. **The dawn roll** (`CLD_ROLL`). The same front, very large. On a still night cold air drains off the giant's slopes and runs out over the sea; about dawn its
+   edge is one low bank tens of kilometres long, 10 m/s, clear behind (Earth's is the Morning Glory of the Gulf of Carpentaria). About eleven mornings a year of 185 days, 11–45 km from the giant.
+3. **The giant's wake** (`CLD_LEE.wk`). Trades of 7 m/s in air as stable as theirs can climb some 600 m, so they part round 3.8 km of giant: a lane without cloud for 26–40 km downwind, a line of
+   cloud down each side. From the sea it points at the giant.
+4. **Ripples** (`CLD_LEE.rp`) behind the 1.1 km island, which some of the air does climb: bars of cloud across the wind, 2π·U/N = 3.7 km apart, swept back at the sides, fading over 16 km. The bars stand still and
+   the cloud drifts through them.
+5. **The halo and the sun dogs** (atmosphere.js `ICE`, `iceAt`, `iceU`). Ice turns light by 22° at the least: a ring round the sun or a bright moon, red inside. Flat crystals give a bright patch
+   each side at the sun's height, further out the higher it is, none past 60°. On about one day in four, and with it a thin veil of ice over the sky: our cirrus is all streaks, and a halo in streaks alone was scraps (seen).
+6. **A milky sea lights the clouds** (world.js `MILKY.under`): on a milky night the bases over the rich water glow faintly, softly, by the sea a kilometre round.
+
+**To see them without the wait**, in the game's console: `cloud('ring')`, `cloud('roll')`, `cloud('wake')`, `cloud('ripples')`; `milky()` as before.
+
+**What it cost.** The field's term, by turns in one page: the march −3 to +5% at four places, the shadows' function +6% (0 at the lowest), 3% more with a front up. The caps' exponentials
+were taken at every sample in the world; an island is now left out where it adds nothing, which paid for the rest.
+
+**For flyers later** (§20): a front's edge is rising air all the way round, and a ripple's upwind side too; a wake is sinking.
+
+**Not built, and why.** A cap over a rising tower: our towers rise once, over two minutes, so there is nothing to cap for long. A waterspout wants a funnel of its own, not a cloud field: a small
+job of its own, and the best of what is left. Steam off a wet forest: with the caldera fog's machinery, next to the plants. Vortex streets: seen only from far over anything that flies here.

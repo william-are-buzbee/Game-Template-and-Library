@@ -9,7 +9,7 @@
 //            reach — stays sharp. `fixed` the steepest 1% of the mean's gradient along the flight (luminance a pixel); `frame` the same of one
 //            frame, for scale (not a fault). At v11.356: a disc's edge ~870 m out at 1,000 m (3.7, against 1.2 at 300 m), and a pale sea fixed
 //            to the eye at 2,000 m.
-//   deck     inside the deck by the peak (the person's highland): the field's density at the eye nearest 0.6 over a grid 3 km round it, a
+//   deck     inside the deck by the peak (the person's highland): the field's density at the eye nearest 0.6 with cloud round it, over a grid 3 km round it, a
 //            quarter of the way up, looking 14° down at the land through it (as the person's photo of 19 Dec 2026): `flick` the still frames'
 //            flicker (each pixel's |second difference in time|, luminance of 255, mean), `flick8` the share over 8; `dots` what is left of the
 //            march's 4×4 dither after its history, read in the clouds' own target (the resolved cloud's opacity, its mean |laplacian| between
@@ -105,7 +105,9 @@ async function deck(page,shots){const p=PLACES.peak;await page.evaluate(()=>wind
   const at=await page.evaluate(a=>{const M=window.__mo,K=SKY;M.pose(a.x,groundAt(a.x,a.z)+300,a.z,a.yaw,0,true);M.step(30,false);let best=null;
     for(let j=-10;j<=10;j++)for(let i=-10;i<=10;i++){const x=a.x+i*300,z=a.z+j*300,b=cldBaseAt(x,z),y=b+0.25*CLOUD_T;if(y<groundAt(x,z)+150)continue;
       const fz=0.25,n=cldN(x,z,x-K.windOff[0],z-K.windOff[1],fz),th=CLD_S.th+CLD_S.rise*fz*fz+0.8*CLD.rise*Math.pow(Math.max(CLD.base-fz,0)/CLD.base,2),dn=smooth(th,th+CLD.edge,n);
-      if(!best||Math.abs(dn-a.dn)<Math.abs(best.dn-a.dn))best={x,y,z,dn};}
+      // v11.369: with cloud round it too — the giant's wake (clouds.js CLD_LEE) left the nearest 0.6 a scrap in clear air, 0.12 of the view under cloud, where these are the fog's numbers
+      let c=0;for(let q=0;q<12;q++){const r=q<6?200:450,X=x+r*Math.cos(q*TAU/6),Z=z+r*Math.sin(q*TAU/6);c+=smooth(th,th+CLD.edge,cldN(X,Z,X-K.windOff[0],Z-K.windOff[1],fz))/12;}
+      const e=Math.abs(dn-a.dn)+(1-c);if(!best||e<best.e)best={x,y,z,dn,e};}
     if(best){M.pose(best.x,best.y,best.z,a.yaw,-0.25,true);M.step(90,false);M.step(16,true);}window.__f=[];return best;},Object.assign({dn:DECK_DN},p));
   if(!at)return {none:'no cloud near the peak at this clock'};
   const still=[];for(let f=0;f<10;f++)still.push(await page.evaluate(()=>{const M=window.__mo;M.step(1,true);const G=M.grab(),F=window.__f;F.push(G);if(F.length>3)F.shift();
