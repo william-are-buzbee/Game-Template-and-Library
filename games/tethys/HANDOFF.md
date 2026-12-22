@@ -4,6 +4,10 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.368 (22 Dec 2026): clouds grow and die** (clouds.js `CLD_LIFE`, `cldLife`; CLOUDS.md §20, LANDLIFE.md). Each ~1.2 km of cloud swings between growing and
+dying in about 25 minutes, its crown four minutes behind its base; shadows, map and fog with it. The lift for flyers is written down, not built: nothing
+flies yet. Ask: watch one cloud for five minutes; does it live, or does it boil?
+
 **v11.367 (22 Dec 2026): the clouds from above** (clouds.js `CLD_TOP`, `CLD_MID`, `cldThAt`; atmosphere.js `CL_LIT`, `cldShade`, `GLORY`, `skyAir`, `VOL_AIR.b`;
 CLOUDS.md §19). The person's yes to six fixes: lumps 70–290 m across, smooth light and a bluer shade (§8's bands gone), tops that close under the ceiling,
 the zenith darker by the eye's height, the ground in haze from the deck up as the clouds are, the glory and the cloudbow. The march ×1.2–1.3 in the proxy; the
@@ -24,15 +28,9 @@ ray: a ray whose nearest possible surface is too faint to show the dome (under h
 margin) returns before the loop. At #374's pose the proxy's march ×0.78, the picture the same pixel for pixel at seven poses. The rest is the window's own
 rays; a cheaper march under water would change the picture (the person's call). Ask: F8 and F9 at `tp(207541,31250,-48)`.
 
-**v11.363 (21 Dec 2026): F8 splits the flora** (probe.js `PROBE_FLORA`, `probeFloraTop`; test/probe.js; test/report.js). Under water at #366's pose the
-flora is 4.5 of the 4060's 13.9 ms (#371). In the proxy (test/fill.js at that pose) the stipe is ~70% of it, 85% of that its pixels: it covers 43% of the
-screen from below at 1.74 fragments a pixel, and its fragment shader is the light block (~42%: caustics' warp and taps, two shadow maps) and the fog
-(~34%) — but the 4060's own probe puts the caustics at 0.17 ms and the shadows at 0.72, so the proxy's ratios are not the GPU's. F8 now measures it
-there: the three pools drawing the most each skipped alone ('flora <species>'), and 'flora pixels' (the flora under a one-pixel scissor: its vertices
-run, its pixels not). Ask the person: F8 at #371's pose, then an F9; the fix (a depth pre-pass for the stipe, cheaper pixels, or fewer vertices) waits on it.
-
 ## Open
 
+- **From v11.363, still to ask:** F8 at #371's pose, then an F9: the stipe's fix (a depth pre-pass, cheaper pixels, or fewer vertices) waits on the flora's split.
 - **From v11.361, still to probe on the 4060:** the peak and the tower (F8 there).
 - **From v11.360, still to ask:** the coast's flicker from the air, and the "something is loading in when I rotate" not reproduced: an F9 at that moment (`at(99562,762.8,-14635,0.61,-0.37,2.54,2.58)`, slabs of flat sand at the upper left).
 - **From v11.359, still to ask:** a quick look round 100 m up at the person's place, at night and by day: no print of the body's tail on the clouds in a fast turn (CHANGELOG v11.359).

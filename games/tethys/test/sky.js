@@ -6,7 +6,7 @@ const fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..');
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
-js+='\nglobal.__sky={CELL_DRY,wmapCloudRow,wmapCldAt,cldBaseAt,CLOUD_T,WMAP_CLD,WMAP_R2,sampleH,weatherAt,CLD_TH,cldThOf,cldTh0,cldN,cldDensity,cloudAt,CLD_S,CLD,CLD_CAPS,FZ0,DAY_H,SOLAR_H0,YEAR_D,seasonAt,SKY,CLOUD_H,camera,player,WX,ISLANDS,HALF,step:__step,SHWR,CELLS,updateCells,WIND_A,updateSky,eyeK,eyeStep,NIGHT_EYE,STARL,setClock:h=>{clockH=h;},updateHaze,MIST_P,MIST_W,HAZE,AIR,CLOCK_RATE,snapHaze:()=>{hazeSnap=true;},updateCloudFog,FOG_CAP,FOG_CLD,FOG_CLDB,cellMax,cldBaseAt,skyU,pushSky,FOG_CAPC,FOG_POOL,POOLS_C,CFOG,CLD_VAR,cldVar,cldMix,cldF,CLD_GLSL,CLD_VOL_GLSL,VOL_GLSL,WA0,WA1,WP0,WP1,CLOUD_GLSL,CIRR,SKY_FS};';
+js+='\nglobal.__sky={THREE_LIFE:()=>THREE.ShaderLib.lambert.uniforms.uCldL.value===FOG_LIFE,FOG_LIFE,CLD_LIFE,CLD_VAR,cldLifeAt,cldLife,cldThAt,CELL_DRY,wmapCloudRow,wmapCldAt,cldBaseAt,CLOUD_T,WMAP_CLD,WMAP_R2,sampleH,weatherAt,CLD_TH,cldThOf,cldTh0,cldN,cldDensity,cloudAt,CLD_S,CLD,CLD_CAPS,FZ0,DAY_H,SOLAR_H0,YEAR_D,seasonAt,SKY,CLOUD_H,camera,player,WX,ISLANDS,HALF,step:__step,SHWR,CELLS,updateCells,WIND_A,updateSky,eyeK,eyeStep,NIGHT_EYE,STARL,setClock:h=>{clockH=h;},updateHaze,MIST_P,MIST_W,HAZE,AIR,CLOCK_RATE,snapHaze:()=>{hazeSnap=true;},updateCloudFog,FOG_CAP,FOG_CLD,FOG_CLDB,cellMax,cldBaseAt,skyU,pushSky,FOG_CAPC,FOG_POOL,POOLS_C,CFOG,CLD_VAR,cldVar,cldMix,cldF,CLD_GLSL,CLD_VOL_GLSL,VOL_GLSL,WA0,WA1,WP0,WP1,CLOUD_GLSL,CIRR,SKY_FS};';
 const tmp=path.join(require('os').tmpdir(),'tethys_sky_bundle.js');
 fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
 process.env.PICK='1';
@@ -50,9 +50,22 @@ console.log('the variety');
   const mean=v=>v.reduce((x,y)=>x+y,0)/Math.max(v.length,1),rs=mean(runs.s),rb=mean(runs.b);
   ok(runs.s.length>500&&runs.b.length>200&&rb>1.35*rs&&both/nw<0.35,'along the wind a cloud is '+rs.toFixed(0)+' m where the size is small, '+rb.toFixed(0)+' where it is big (×'+(rb/rs).toFixed(2)+'; the noise ×2, a 10 km line leaving the region); '+(100*both/nw).toFixed(0)+'% of the sky reads both sizes');
   cs.street=k0[0];cs.cap=k0[1];cs.th=k0[2];
-  ok(S.CLD_GLSL.includes('vec2 cldVar(float al,float cr)')&&S.CLD_GLSL.includes('vec2 cv=cldVar(al,cr);float n=0.0;{float w=cv.y;')&&S.CLD_VOL_GLSL.includes('float n=0.0;{float w=vCv.y;if(w<1.0)n+=(1.0-w)*cldFT(p);')&&
+  ok(S.CLD_GLSL.includes('vec3 cldVar(float al,float cr)')&&S.CLD_GLSL.includes('vec3 cv=cldVar(al,cr);float n=0.0;{float w=cv.y;')&&S.CLD_VOL_GLSL.includes('float n=0.0;{float w=vCv.y;if(w<1.0)n+=(1.0-w)*cldFT(p);')&&
     S.VOL_GLSL.includes('vCv=mix(vCvA,vCvB,clamp((ts-vCvTA)/max(vCvTB-vCvTA,1.0),0.0,1.0));vDetW=')&&S.VOL_GLSL.includes('vCvTB=max(vCvTA+'+S.CLD_VAR.step.toFixed(1)+',ts)'),
     'the shadows read both fields at each point, the march every '+S.CLD_VAR.step+' m along its ray and between by a line');}
+// growth and death (v11.368, CLOUDS.md §20): the clouds come and go where they are, the cover over all staying what the weather says; the crown behind the base
+console.log('growth and death');
+{const L=S.CLD_LIFE,cs=S.CLD_S,k0=[cs.street,cs.cap,cs.th,cs.life];cs.street=0;cs.cap=0;cs.th=S.cldThOf(0.45);const r=(s=>()=>{s=(s*16807)%2147483647;return s/2147483647;})(9),P=[];for(let i=0;i<2500;i++)P.push([(r()-0.5)*3e5,(r()-0.5)*3e5]);
+  const at=(f,s)=>{cs.life=S.cldLifeAt(s);const th=S.cldThAt(f,0);return P.map(p=>S.cldN(p[0],p[1],p[0],p[1],f)>th);},sh=b=>b.filter(Boolean).length/P.length,left=(a,b)=>{let k=0,n=0;for(let i=0;i<a.length;i++)if(a[i]){n++;if(b[i])k++;}return k/n;};
+  const b0=at(0.1,5e4),c0=at(0.5,5e4),t2=[at(0.1,5e4+60),at(0.5,5e4+60)],t10=[at(0.1,5e4+600),at(0.5,5e4+600)],cov=[0,300,600,900,1200,20*3600,300*3600].map(s=>sh(at(0.1,s))),tr=at(0.5,5e4+L.P);
+  ok(cov.every(c=>Math.abs(c-0.45)<0.05),'cover 0.45 stays '+Math.min(...cov).toFixed(3)+'–'+Math.max(...cov).toFixed(3)+' at every moment tried, to 300 hours in: as many clouds grow as die');
+  ok(left(b0,t2[0])>0.9&&left(c0,t2[1])>0.85&&left(b0,t10[0])<0.8&&left(c0,t10[1])<0.6,'of the sky under a cloud, still under it after a minute '+left(b0,t2[0]).toFixed(2)+' (half way up '+left(c0,t2[1]).toFixed(2)+'), after ten '+left(b0,t10[0]).toFixed(2)+' ('+left(c0,t10[1]).toFixed(2)+')');
+  ok(left(c0,tr)<0.93,'a turn on ('+L.P+' s) the sky is not the same one: '+left(c0,tr).toFixed(2)+' of it (the cells\' own paces)');
+  let lag=0,n=0;for(let i=0;i<60;i++){const p=P[i];let hb=-9,hc=-9,sb=0,sc=0;for(let k=0;k<150;k++){const s=k/150*L.P;cs.life=S.cldLifeAt(s);const a=S.cldN(p[0],p[1],p[0],p[1],0),c=S.cldN(p[0],p[1],p[0],p[1],0.8);if(a>hb){hb=a;sb=k;}if(c>hc){hc=c;sc=k;}}let d=(sc-sb)/150;d-=Math.round(d);lag+=d;n++;}
+  ok(lag/n>0.05&&lag/n<0.4,'a crown at 0.8 of the depth is at its fullest '+(lag/n*L.P).toFixed(0)+' s after its base');
+  const m=S.cldLife(12.3,-7.7).slice();cs.life+=1/600;const m2=S.cldLife(12.3,-7.7);ok(Math.abs(m[0]-m2[0])<0.01,'and smooth: '+Math.abs(m[0]-m2[0]).toFixed(4)+' of the cover in '+(L.P/600).toFixed(1)+' s');
+  ok(S.CLD_GLSL.includes('vec2 cldLife(vec2 p)')&&S.CLD_GLSL.includes('*fract(h*7.0))')&&S.skyU.uCldL.value===S.FOG_LIFE&&S.THREE_LIFE(),'the shader\'s twin takes the same cells and paces; the dome and every fogged material the same clock');
+  cs.street=k0[0];cs.cap=k0[1];cs.th=k0[2];cs.life=k0[3];}
 {const C=S.CLD_CAPS[0];ok(!!C,'a cap over the first high island ('+(C?C.x.toFixed(0)+', '+C.z.toFixed(0):'none')+')');
   if(C){S.CLD_S.th=S.cldThOf(0.15);S.CLD_S.cap=S.CLD.capA;S.CLD_S.street=0;let inC=0,out=0;for(let i=0;i<400;i++){const a=rng()*Math.PI*2,r=rng()*1200;inC+=S.cldDensity(C.x+Math.cos(a)*r,C.z+Math.sin(a)*r,C.x+Math.cos(a)*r+5000,C.z+Math.sin(a)*r+7000);out+=S.cldDensity(C.x+20000+Math.cos(a)*r,C.z+Math.sin(a)*r,C.x+20000+Math.cos(a)*r+5000,C.z+Math.sin(a)*r+7000);}
     ok(inC/400>out/400+0.3,'under a clear sky (cover 0.15) it wears its cap: density '+T(inC/400)+' over it against '+T(out/400)+' 20 km off');}}
