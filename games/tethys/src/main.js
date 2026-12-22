@@ -179,6 +179,13 @@ window.cloudPx=function(m){if(m!==undefined){const v=+m;if(!(v>0))return 'cloudP
   const P=CLDP;if(!P.on)return 'this machine marches the clouds in the dome, at full size (Q.cloudRes 1 or WebGL1): cloudPx does nothing here';
   renderer.getDrawingBufferSize(P.v);const sr=Math.min(Q.cloudRes,Math.sqrt(Q.cloudPx/Math.max(1,P.v.x*P.v.y)));
   return 'the clouds march up to '+(Q.cloudPx/1e6).toFixed(2)+'M pixels: '+Math.round(P.v.x*sr)+'×'+Math.round(P.v.y*sr)+' of '+P.v.x+'×'+P.v.y+(sr>=Q.cloudRes?' (at its most here: Q.cloudRes '+Q.cloudRes+' a side)':'');};
+// cloud(what) from the console (v11.369): the rare clouds without the wait. 'ring': a shower's cold front, two minutes old, its middle 4 km ahead of the view;
+// 'roll': the dawn roll, two minutes from you (the giant 11–45 km off; the hour stays as it is); 'wake' and 'ripples': the at() to go and see them (they need the trades). Nothing saves it.
+window.cloud=function(what){if(mode!=='play'||!player.clade)return 'start a game first';const P=player,put=q=>{if(FRONTS.length>=CLD_FNT.n)FRONTS.shift();FRONTS.push(q);};
+  if(what==='ring'){const x=P.pos.x-Math.sin(P.yaw)*4000,z=P.pos.z-Math.cos(P.yaw)*4000;put({x:x,z:z,ax:x-SKY.windOff[0],az:z-SKY.windOff[1],t:120,r:0,s:0,roll:null});return 'a ring round a place 4 km ahead, spreading for '+Math.round((CLD_FNT.life-120)/60)+' minutes';}
+  if(what==='roll'){const q=rollBirth(1200);if(!q)return 'the roll runs off the giant: be '+CLD_ROLL.D.map(v=>v/1000).join(' to ')+' km from it';q.t=CLD_ROLL.grow;q.roll-=CLD_ROLL.u*q.t;put(q);return 'a roll of cloud from the giant, over you in about two minutes';}
+  const C=CLD_CAPS.find(c=>what==='wake'?c.h>CLD_LEE.split:what==='ripples'&&c.h<=CLD_LEE.split);if(!C)return "cloud('ring'), cloud('roll'), cloud('wake') or cloud('ripples')";
+  const x=C.x+WA0*22000,z=C.z+WA1*22000,y=Math.atan2(WA0,WA1);return 'at('+x.toFixed(0)+',5000,'+z.toFixed(0)+','+y.toFixed(2)+',-0.35) — '+(SKY.windS<0.6?'the wind is '+(SKY.windS*100).toFixed(0)+'% of the trades now: faint':'the trades are blowing');};
 // skip(days) from the console (v11.76): the world clock moved on by that many game days, in play — for looking at what a clock brings (a moult, a hatch, a
 // brood's losses) without waiting for it; the ledger's model catches up over its next ticks (ecology.js ECO_MAX_STEP), the broods lazily (line.js
 // broodCatchUp). A dev tool beside tp: nothing saves it, nothing reads it

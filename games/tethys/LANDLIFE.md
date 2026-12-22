@@ -162,7 +162,7 @@ the mantle rim sees all round (a flyer's warning); the forward cluster aims the 
 flyers"*). It is: Earth's great frigatebirds circle up under and inside trade cumulus to over 4,000 m at 4–5 m/s, hardly flapping, and glide for tens of
 kilometres between. For a flyer short of oxygen it is the cheapest height there is, and the island's cloud is its landmark. The clouds grow and die
 since v11.368: a growing one lifts, a dying one sinks (the numbers: CLOUDS.md §20). It does **not** see polarised light, *"for now at least"* (the
-same day), so it steers by the sun, the stars and the clouds over islands.
+same day), so it steers by the sun, the stars and the clouds over islands, and by the clear lane downwind of the giant, which points home from 30 km (v11.369, CLOUDS.md §21).
 
 **Floating and hovering.** Floating is out. Air is about 850 times thinner than seawater, so gas that floats a ringmouth in the sea lifts nearly
 nothing in air: hydrogen lifts about 1.1 kg a cubic metre, and a 0.25 kg flyer would need a ball of pure hydrogen 0.76 m across in a weightless
