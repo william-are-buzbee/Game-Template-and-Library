@@ -2840,6 +2840,38 @@ const PARTS = {
     }
   },
   // ---------- hingeshells (buildRaptor's choices) ----------
+  // the web wings (v11.371, FLIGHT.md): the ringmouths' four oar arms as two wings (creatures_builders.js webWings). Their area and span go to derive
+  // (wingS, wingB) and from there to the flight (flight.js); folded in the water they are no propulsor
+  wings: {
+    reg:{
+      web:{clades:['ringmouths'],cores:['mantle']}
+    },
+    cost: 6,
+    params: {
+      span: {label: 'span', k: 'len', b: [3, 8], x: [1, 14], d: F => F.L * 6.5},
+      chord: {label: 'chord at the root', k: 'len', b: [0.4, 1.4], x: [0.2, 3], d: F => F.L * 1.0},
+      taper: {label: 'taper', k: 'k', b: [0.3, 0.8], x: [0, 0.95], d: 0.6},
+      sweep: {label: 'sweep of the tips', k: 'k', b: [0.1, 0.5], x: [0, 0.8], d: 0.28},
+      dih: {label: 'tilt up', k: 'k', b: [0, 0.2], x: [-0.2, 0.5], d: 0.05},
+      x: {label: 'x (out)', k: 'len', b: [0, 0.4], x: [0, 1], d: F => F.Rmax * 0.6},
+      y: {label: 'y (up)', k: 'len', b: [-0.1, 0.3], x: [-1, 1], d: F => F.Rmax * 0.45},
+      z: {label: 'z (fore–aft)', k: 'z', b: [-0.3, 0.5], x: [-2, 2], d: F => (F.anchors.collar ? F.anchors.collar.z * 0.8 : 0)},
+      tl: {label: 'tail length', k: 'len', b: [0.2, 0.8], x: [0, 2], d: F => F.L * 0.5},
+      tw: {label: 'tail width', k: 'len', b: [0.2, 1], x: [0, 3], d: F => F.L * 0.6},
+      w: {label: 'arm width', k: 'len', b: [0.02, 0.12], x: [0.01, 0.4], d: F => F.Rmax * 0.3},
+      th: {label: 'web thickness', k: 'len', b: [0.003, 0.02], x: [0.002, 0.1], d: 0.005}
+    },
+    build: (ctx, p0) => {
+      const p = Object.assign({}, p0, {tz: ctx.F.tail, ty: ctx.F.Rmax * 0.1}), S = wingArea(p), out = {wingS: S, wingB: p.span + 2 * p.x, mass: p.span * p.w * p.w * 1.6 + S * p.th};
+      if (ctx.fp) return out; // the calculator's dry build: the numbers, no mesh
+      const W = webWings(ctx.bf || ctx.g, ctx.pal, p, ctx.mat), show = {k: 0, amp: 0, ph: 0, load: 1, brake: 0}, ck = ctx.clock(4.5, 0.3);
+      out.anim = (t, spd, st) => {
+        if (st.fly) {W.pose(st.fly); return;} // the player's (flight.js flyLook)
+        show.k = st.withdrawn ? 1 : 0; show.amp = 0.28; show.ph = ck(t, spd); W.pose(show); // the picker, the bestiary, the lab: spread and beating slowly
+      };
+      return out;
+    }
+  },
   comb: {
     reg:{
       rake:{clades:['hingeshells'],params:['n','y','z','w','len','snap','sieve']},
@@ -3975,6 +4007,7 @@ const DERIVE_K = {
   ceilL: 60, // m: the length the speed ceiling bends at (CREATOR.md, The size ceiling, item 4). Power ∝ L³ against drag ∝ L²v³ has no ceiling, but a burst is an anaerobic store that lasts ~mass^0.25 while the time to reach speed grows faster (Hirt et al. 2017: the fastest animals are mid-sized) — past ceilL speed is flat in L
   ceilN: 4, // how sharply: the factor is (1+(L/ceilL)^n)^(-lenExp/n) — 0.999 at the abyssal's 19 m, 0.994 at 30 m, 0.93 at 60, and a 600 m body does what a 60 m one does
   accel: 1.4, // 1/s: the rate a body closes on the speed it wants, at thrust/drag 1 and 1 t (the three presets' hand numbers fit 0.97 of this)
+  sac: 0.25, // v11.371: a flyer's mantle holds air for this share of its volume (birds' and pterosaurs' air sacs)
   accMass: 0.15, // accel against mass: falls with it, gently — no ceiling term: a 10⁶ t body is already at 0.12 of a 1 t one's
   turn: 8, // rad/s at 1 m long (the roster's fit over thirty kinds: 1.04, spread ×1.5 — a facing rate, the loosest of the three)
   turnExp: 0.85, // turn against length: 0.04 rad/s at 600 m needs no ceiling either
@@ -4066,6 +4099,8 @@ function deriveBody(spec0) {
     capped = 0,
     eyes = 0,
     filter = 0,
+    wingS = 0,
+    wingB = 0,
     zmin = F.tail,
     zmax = F.nose;
   const fins = F.fins ? F.fins.slice() : [];
@@ -4090,6 +4125,7 @@ function deriveBody(spec0) {
     if (r.paddle) flaps = true;
     if (r.reach) reach = Math.max(reach, r.reach);
     if (r.fins) for (const q of r.fins) fins.push(q);
+    if (r.wingS) {wingS += r.wingS; wingB = Math.max(wingB, r.wingB);} // v11.371: the wings (flight.js)
     if (r.filter) filter += r.filter; // v11.85: the sieve's area (the combs, a webbed net that sieves) — the filter feeder's intake is this × the water it passes (creatures_ai.js filterIntake)
     if (r.streamline) cd *= r.streamline;
     if (r.capped) capped = r.capped;
@@ -4183,6 +4219,9 @@ function deriveBody(spec0) {
     jetImp: jetImp,
     reach: +(reach * s + L * 0.5).toFixed(1),
     filter: +filter.toFixed(3), // m² of sieve (v11.85, PLANKTON §11): 0 on a body with none — the stomach then has no swarm in its model
+    wingS: +(wingS * s2).toFixed(4), // m² of wing, both, and their span in m (v11.371): 0 on a body with none
+    wingB: +(wingB * s).toFixed(3),
+    wingM: wingS > 0 ? +((vol - DERIVE_K.sac * F.volume * s3) * dens * 1000).toFixed(2) : 0, // the flyer's mass in kg (`mass` is tonnes to the hundredth, ten kilos): the mantle's cavity, a sea ringmouth's jet, holds air (the lung), a quarter of the body
     cost: cost,
     length: +L.toFixed(2),
     form: fm ? +fm.form.toFixed(2) : 1, // v11.247: the shape's drag, × the core's cd (1: a swimmer's outline)
@@ -4500,6 +4539,25 @@ const SPECS = {
       {kind: 'mouth', style: 'beak'},
       {kind: 'skirt'},
       {kind: 'arms', style: 'jet', each: [{phi: -0.55, len: 1.35, w: 0.95, mirror: true}, {phi: -1.3, len: 0.5, w: 1.7, sp: 0.7, mirror: true}, {phi: -2.05, len: 0.5, w: 1.7, sp: 0.7, mirror: true}, {phi: -2.9, len: 0.5, w: 1.4, sp: -0.15, mirror: true}], n: 8, len: 0.8, w: 0.08, segs: 3, ks: 80, damp: 10}
+    ],
+    behaviour: {role: 'hunter'}
+  },
+  // the soarer (v11.371; FLIGHT.md; a working name): the flying ringmouth of the far continents, the crosser's larger cousin (LANDLIFE.md). 3 m across, about 5 kg:
+  // its four oar arms are its wings, the two grasp arms the spear it dives with, the two keel arms its legs, the fins at its mantle's end its tail
+  soarer: {
+    id: 'soarer',
+    clade: 'ringmouths',
+    size: 0.5,
+    s: 0.4,
+    coat: 'soarer',
+    core: {kind: 'mantle', L: 1.1, R: 0.16, beat: [1.4, 0.3]},
+    parts: [
+      {kind: 'ridge'},
+      {kind: 'eyes', style: 'collar', n: 8},
+      {kind: 'eyes', style: 'cluster', n: 3},
+      {kind: 'mouth', style: 'beak'},
+      {kind: 'wings', style: 'web', span: 7.2, chord: 1.2, w: 0.05, x: 0.06},
+      {kind: 'arms', style: 'jet', each: [{phi: -2.05, len: 0.7, w: 1.1, sp: 0.06, mirror: true}, {phi: -2.75, len: 1.35, w: 0.9, sp: -0.12, mirror: true}], n: 4, z: 0.44, len: 0.62, w: 0.055, segs: 3, ks: 90, damp: 11}
     ],
     behaviour: {role: 'hunter'}
   },

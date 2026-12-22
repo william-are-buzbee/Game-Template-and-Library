@@ -180,7 +180,7 @@ for(const id of ['fin','soft','sickle']){const sp=JSON.parse(JSON.stringify(X.SP
 // the ring by the hand (its twin the other way); a ring of copies alike (the pall's) written out as pairs at its first edit; each an undo back
 let armsN=0;
 {const sig=b=>{const o=[];for(const r of b.rigs)for(const c of r.chains)o.push(Array.from(c.restL).join(),c.n,Array.from(c.rl).join(),Array.from(c.rr).join());b.g.traverse(m=>{if(m.geometry&&m.geometry.attributes&&m.geometry.attributes.position)o.push(Array.from(m.geometry.attributes.position.array).join());});return o.join('|');};
-  for(const id in X.SPECS){const sp=X.SPECS[id];if(!sp.parts.some(p=>p.kind==='arms'&&p.each))continue;const old=JSON.parse(JSON.stringify(sp));for(const p of old.parts)if(p.kind==='arms'&&p.each){p.plan=p.plan||'242';delete p.each;}
+  for(const id in X.SPECS){const sp=X.SPECS[id];if(!sp.parts.some(p=>p.kind==='arms'&&p.each)||sp.parts.some(p=>p.kind==='wings'))continue; /* v11.371: a flyer's oar arms are its wings, its ring the four left: no plan by name */ const old=JSON.parse(JSON.stringify(sp));for(const p of old.parts)if(p.kind==='arms'&&p.each){p.plan=p.plan||'242';delete p.each;}
     X.simSeed(7);const a=X.compile(X.validate(old).spec,1);X.simSeed(7);const b=X.compile(X.validate(JSON.parse(JSON.stringify(sp))).spec,1);
     for(const t of [0.3,1.7])for(const st of [{},{jet:1}]){a.anim(t,0.5,st,a);b.anim(t,0.5,st,b);}
     if(sig(a)!==sig(b))fail(id,'its arms as pieces do not build as its plan did');if(JSON.stringify(X.derive(X.validate(old).spec))!==JSON.stringify(X.derive(X.validate(JSON.parse(JSON.stringify(sp))).spec)))fail(id,'its arms as pieces derive another body');armsN++;}

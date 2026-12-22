@@ -2832,6 +2832,12 @@ life with the parent's index, the save written. No child: `over` on the slot, th
 earlier lives' still load as animals of the world. **The sparkle** (`updateSpark`, the canvas `#spark` over the fade): a four-point star (`starPath`, the
 mark) with a 16-point trail comes down from high in the view onto the child over 1.2 s, flickers there and goes — 2.2 s, at the handover only (§7's rule).
 
+### Flight (v11.371; `FLIGHT.md`)
+
+`playerClade` gives a body with wings `C.flies` (`wingsOf`: area, span, mass, the stall's and the best glide's speeds, from derive's `wingS`, `wingB`, `wingM`). In the air `updatePlayer` hands the step to `flyStep` in place of the swim,
+and takes the ground and the water back after it; in the water and on land `flyRest` draws the wings in. The state is `player.fl`, one shape. The body's roll is the flight's bank (fx.js `bodyPose`). `airAt` is read ten times a second.
+A save made in the air resumes gliding (`flyStart`).
+
 ## The body's effects
 
 **fx.js (v11.53, POLISH.md pass B).** The water answering a body and the body answering a hit, all from numbers the game already has.

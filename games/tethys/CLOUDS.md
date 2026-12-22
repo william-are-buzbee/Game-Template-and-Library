@@ -694,7 +694,7 @@ the sky did not show before. Four are one term in the field (clouds.js `cldForm`
 **What it cost.** The field's term, by turns in one page: the march −3 to +5% at four places, the shadows' function +6% (0 at the lowest), 3% more with a front up. The caps' exponentials
 were taken at every sample in the world; an island is now left out where it adds nothing, which paid for the rest.
 
-**For flyers later** (§20): a front's edge is rising air all the way round, and a ripple's upwind side too; a wake is sinking.
+**Built v11.371** (flight.js `airAt`; FLIGHT.md): the clouds', the showers' and the fronts' rising air; not the ripples' nor the wake's. **For flyers later** (§20): a front's edge is rising air all the way round, and a ripple's upwind side too; a wake is sinking.
 
 **Not built, and why.** A cap over a rising tower: our towers rise once, over two minutes, so there is nothing to cap for long. The waterspout, left out here because it wants a funnel of its own
 and not a cloud field, is §22. Steam off a wet forest: with the caldera fog's machinery, next to the plants. Vortex streets: seen only from far over anything that flies here.

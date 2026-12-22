@@ -119,7 +119,8 @@ function broodLive(b){let n=0;for(const c of creatures)if(c.alive&&c.brood===b)n
 function playerLay(){
   const P=player,C=P.clade,L=lineCur();if(mode!=='play'||P.dead||!C||!L)return false;
   const h=groundAt(P.pos.x,P.pos.z),ch=chunkAt(P.pos.x,P.pos.z),m=lifeBreed(L);let why='';
-  if(!m)why='not this body'; // every clade but the drifters has a mode (BREED, v11.74–76)
+  if(C.flies)why='not yet: it nests on land'; // v11.371 (LANDLIFE decided 9: the colonies): not built
+  else if(!m)why='not this body'; // every clade but the drifters has a mode (BREED, v11.74–76)
   else if(C.juv)why='not yet grown';
   else if(m.once&&L.broods.length)why='brooding'; // v11.74: the semelparous spawn once — after it the clutch is all it has, and it dies at the hatch
   else if(P.hunger>ECO.hungry)why='hungry'; // v11.73: the ledger's own line (ECO.hungry, where a hunter goes hunting) — a hungry animal does not lay

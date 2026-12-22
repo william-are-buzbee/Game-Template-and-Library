@@ -22,7 +22,7 @@ const mlistEl=document.getElementById('mlist'),msavesEl=document.getElementById(
 // maybe later), in the bestiary's order; a click starts a new slot as that species — its spec copied with `founder` on it (creatures_defs.js founderDef:
 // what is not physics comes from its row), its numbers derive's, its ability its parts' (player.js). Nothing here judges what can be played: the roster's
 // sessile, buried and forage species are offered as they are (HANDOFF asks which should not be)
-function founderList(){return ROSTER.filter(r=>r.clade!=='drifters'&&SPECS[r.id]&&(FOUNDER_OF[r.clade]===r.id||seen('sp',r.id)));} // v11.309: each clade's founder (creatures_defs.js FOUNDER_OF) from the first visit — the roster's three players to v11.308
+function founderList(){return ROSTER.filter(r=>r.clade!=='drifters'&&SPECS[r.id]&&(FOUNDER_OF[r.clade]===r.id||FOUNDER_ALSO[r.id]||seen('sp',r.id)));} // v11.309: each clade's founder (creatures_defs.js FOUNDER_OF) from the first visit — the roster's three players to v11.308
 function founderClade(id){const sp=SPECS[id];if(!sp)return null;const spec=JSON.parse(specToJSON(sp));spec.founder=id;return playerClade(spec);} // a copy of the species' spec that knows its founder
 function menuFounders(){pickEnter();} // v11.311: the founders alive at the stage, the seen in a row of names (pick.js); to v11.310 a list of words
 // The title screen's camera (v11.47.2, the person's ask): a table of shots — the sea shot is the start (from the water 6 m up over the stage, player.js
@@ -53,7 +53,7 @@ function choose(c,pos,yaw,pitch){ // into play as clade c (an index or the clade
   const C=typeof c==='number'?CLADES[c]:c;
   playerBody(C,pos||V3(STAGE.x,dispY,STAGE.z),yaw,pitch);cellsAround();
   mode='play';menuEl.classList.add('gone');fxShow(false);
-  hintEl.textContent=isTouch?'left side: drag to swim. right side: drag to steer, tap to bite, hold to grab. two fingers: ability':(FX.freeLook?'mouse looks, w a d swim, s reverse,':'mouse steers, w a s d swim,')+' space rise, c dive, shift burst, q ability, x lay, click bite, right button or r hold, f first person, tab cursor, m mute, esc menu';
+  hintEl.textContent=C.flies?(isTouch?'left side: drag up to fly where you look, further to beat the wings. right side: drag to look':(FX.freeLook?'mouse looks, w flies where you look,':'mouse steers,')+' a d circle, space beats the wings, shift harder, s brakes, c folds and dives. space off the ground or the water'):isTouch?'left side: drag to swim. right side: drag to steer, tap to bite, hold to grab. two fingers: ability':(FX.freeLook?'mouse looks, w a d swim, s reverse,':'mouse steers, w a s d swim,')+' space rise, c dive, shift burst, q ability, x lay, click bite, right button or r hold, f first person, tab cursor, m mute, esc menu';
   hintEl.style.opacity=1;setTimeout(()=>{hintEl.style.opacity=0;},10000);
   saveT=SAVE_EVERY;initAudio();tryLock();
 }

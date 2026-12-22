@@ -9,7 +9,7 @@ file is for, at length: `README.md`. The plan for the project as a whole: `analy
 
 An underwater exploration game in one three.js file. Subnautica-like: no tech, no oxygen — swimming, an ecology, predators, a surface to breach
 and land to walk on. The player is a species of the world, nothing made for it (v11.309): each clade's founder is offered — the **arrow** (a ringmouth
-jetter), the **needle** (a slowblood) and the **scuttle** (a hingeshell that walks; it starts on the strand) — and any species seen up close can be played. three.js r128 from
+jetter), the **needle** (a slowblood) and the **scuttle** (a hingeshell that walks; it starts on the strand) — with the **soarer** (v11.371: a ringmouth that flies; it starts in the air) and any species seen up close can be played. three.js r128 from
 cdnjs (its module build since v11.215, copied onto the global `THREE`), the game itself no module, no framework; the one library is `@wb/core`. Old-school low-poly: boxes, lathes and spheres, flat shading,
 countershaded vertex colours; the fog is the look. Text in the game: minimal, lowercase, letterspaced serif, only when needed. 1 unit = 1 m; the
 player is the size its species is (the arrow 2 m long, the scuttle 1.4 m).
@@ -152,6 +152,7 @@ dist.js; `archive/` old docs kept whole; `parked/` code kept out of the game, un
 | chunks.js | cell streaming: grid, terrain, flora placement (`settleOn`, `clearOf`), the pools `POOLS`, solids, spawns, culling, `ORIGIN` |
 | ecology.js | the ledger `POP`: capacity, the off-screen model, births owed; the fine box and coarse patches |
 | far.js | past the cells: far terrain, the apron, big structures, impostors, the water and floor maps (`wmAt`) |
+| flight.js | flight (v11.371, `FLIGHT.md`): the air at a point (`airAt`), the winged body in it (`flyStep`), the launches |
 | player.js · line.js | the player as a spec, movement, camera, abilities, the stomach · the line across generations: clutches, broods, moults, the editor at conception, the handover |
 | atmosphere.js · clouds.js · horizon.js | the surface, sky, rain, haze, shafts, snow, fog and light by medium, HUD · the cloud field, caps, cloud fog, showers, the volume · the horizon tier; `renderFrame()` |
 | combat.js · fx.js | holds, the edge and covering, wounds, blood, the player's grab and bite · debris, `bodyPose`, `hitFx`, the night's lights |
@@ -163,7 +164,7 @@ dist.js; `archive/` old docs kept whole; `parked/` code kept out of the game, un
 
 **The docs**, most upstream first (each at length in README.md). When a doc's Open list says a choice is the person's, ask.
 **`TETHYS.md` what Tethys is: the rule, the givens, what is not derived yet — above everything** · `PLANET.md` the planet, its rules and the roster — the game changes when it conflicts · `TAXA.md`, `FLORA.md`, `REEF.md` the sessile life
-(TAXA wins) · `LANDLIFE.md` how the land's life breeds and travels, and what crossed to the islands (no flowers; above LAND) · `WALKERS.md` the land's walkers: when each clade came ashore, and what walks on the islands (beside LANDLIFE) · `LAND.md` the land's plants, where they came from and where they stand (wins over TAXA on the land) · `CLADES.md`, `DRIFTERS.md`, `CREATOR.md` the bodies and the lab, `VARIETY.md` the individual, `BEHAVIOUR.md` what they do · `ARCHIPELAGO.md`, `GLOBE.md`, `DEEP.md`, `SEAFLOOR.md` the
+(TAXA wins) · `LANDLIFE.md` how the land's life breeds and travels, and what crossed to the islands (no flowers; above LAND) · `WALKERS.md` the land's walkers: when each clade came ashore, and what walks on the islands (beside LANDLIFE) · `FLIGHT.md` the flyers and how flight works (beside LANDLIFE) · `LAND.md` the land's plants, where they came from and where they stand (wins over TAXA on the land) · `CLADES.md`, `DRIFTERS.md`, `CREATOR.md` the bodies and the lab, `VARIETY.md` the individual, `BEHAVIOUR.md` what they do · `ARCHIPELAGO.md`, `GLOBE.md`, `DEEP.md`, `SEAFLOOR.md` the
 islands, the region and the deep — read before placing an island or touching `CHEMO` · `PLANKTON.md`, `BIOLUM.md` (before any light on a
 creature), `CLOUDS.md`, `WATER.md`, `PIXEL.md`, `POLISH.md`, `COMBAT.md`, `AUDIO.md` (every number chosen blind), `LINEAGE.md` ·
 `DIRECTION.md` the game's loop; its Open list is the person's · **`DESIGN.md` the reference: a section per system, its numbers, knobs and

@@ -17904,3 +17904,32 @@ at first sight), test/flatten.js, test/depth_page.js, test/horizon_page.js, test
 apart (the marks on the sea turned against the funnel; now one way). Low: from the sea and from above.
 
 **Unseen, ask in this order:** (1) `cloud('spout')`: does it turn, and does the spray move as spray? No session can see it move. (2) The cost on the 4060 from 300 m and from inside. (3) Should it move what it touches?
+
+## v11.371 — the first flyer (22 Dec 2026)
+
+The person: *"I want to work on making a flyer now. I want to be able to soar through the clouds and such and begin experiencing that in testing."* Then, of the plan: *"let's build the first flyable version as one that can
+dive. that's awesome and feels right."* (FLIGHT.md: the decisions, the models on Earth, the biology, the body, the numbers.)
+
+**What changed:**
+- **The soarer** (a working name; `SPECS.soarer`): a ringmouth 3 m across and 6.5 kg, its four oar arms two webbed wings, a squid's end fins its tail. In a new game's row beside the other three (creatures_defs.js `FOUNDER_ALSO`). It starts
+  gliding at 320 m, facing the highest land in sight. None lives in the world yet.
+- **Flight** (src/flight.js, new: `FLY`, `flyStep`). Lift, drag and weight on a real wing in Earth's air. w flies where you look, a and d circle (the view goes round with them), space beats the wings, shift beats them hard and tires, s brakes, c folds and dives.
+  No key: it holds its course and glides. Space launches it off the water or the ground. On land it walks, slowly.
+- **Rising air** (`airAt`, `UPDR`): growing clouds, a shower's tower, a gust front's edge and slopes facing the wind lift; dying clouds, rain, lees and the gaps between clouds sink (CLOUDS.md §20).
+- **The wings** (creatures_builders.js `webWings`, the part `wings`): one mesh posed point by point each frame: spread, drawn in, beaten, bent by the load, braked.
+- The camera is carried along with a flyer's speed (player.js `CAM_FLY`): a dive left it behind. The wind is heard by airspeed. The readout says airspeed, climb, the air's own climb, g and bank.
+- The creator offers the wings to any ringmouth. Whether the result flies is up to its weight.
+- **Decided, not built** (the person, the same day): a waterspout should throw things, with an overhaul of whirlpools, storms and waves; the rain gets an overhaul of its own (*"rudimentary and looks like a perfect circle in the map and stands out visually"*).
+
+**Found on the way:** `derive` gives a mass in tonnes to the hundredth: the flyer weighed "10 kg" whatever was done to it (`wingM` now, in kg). A bank ordered by compass heading rocked a steep dive ±60°. A course held over the
+ground instead of through the air did the same in a cross wind. In a pull-out it kept its wings half in, and lost most of the dive's height to drag.
+
+**What it cost.** Nothing for a player who does not fly. Flying, about 45 µs of a frame (headless, the medians of seven runs): the wings and arms posed 34, a step of flight 5, the air 20 µs ten times a second; and 33 KB of the wings' points uploaded a frame. The GPU's counts at the ten places are within the held 10%, and nothing compiles at first sight. A dive or a long glide crosses cells
+faster than swimming does, so the quarter-second freezes of a cell's generation (#390) will be met more often; not touched here.
+
+**Checked:** `npm run check` and `npm run build`. test/fly.js, new, on both tiers: the glide 11.1 m/s at 15.6 to 1, sinking 0.72; the beat's climb; a dive to 40 m/s and 45% of its height back, no energy from nothing; a circle of 15 m; the climb in rising
+air; the plunge, 10 m; launches off land, and off the sea eight ways round in a 7 m/s wind; a landing; and the sky's own air (−1.6 to 4.5 m/s over the base, over 1.5 in 18% of it). Looked at, high: gliding, circling, beating, diving, in a cloud, over the deck, over
+a wood, over a lagoon, on land, under water, the picker.
+
+**Unseen, ask in this order:** (1) How it feels: the turn, the weight, the dive. Nobody has flown it by hand. (2) Finding lift: circle under a low, crisp, growing cloud with the readout open; does the climb come where the cloud says it should? (3) The camera in a dive and out of it. (4) The sound of the
+wind and the beat. (5) Its name.

@@ -140,7 +140,7 @@ function crtBtn(act, tip, on) {return '<button data-crt="' + act + '" title="' +
 // each shape the clade's species wear, sizes aside, then each style none wears), dragged onto the body to add one, or clicked to give the part
 // picked on the body that shape (a click on a part picks it and opens its tab; v11.253's list beside the column is gone into this).
 const CRT_STD = {
-  ringmouths: {eyes: 'collar', mouth: 'beak', arms: 'jet', limb: 'feeder', fin: 'fold', shell: 'coil', ridge: 'gladius', skirt: 'trio', head: 'turret'},
+  ringmouths: {eyes: 'collar', mouth: 'beak', arms: 'jet', limb: 'feeder', fin: 'fold', shell: 'coil', ridge: 'gladius', skirt: 'trio', head: 'turret', wings: 'web'},
   slowbloods: {eyes: 'ring', mouth: 'tentacles', limb: 'petal', fin: 'ray', chevrons: 'rows', spines: 'row', barbels: 'cone', plates: 'rows', fins: 'trio', tail: 'lathe'},
   hingeshells: {eyes: 'stalks', mouth: 'plates', limb: 'mandible', fin: 'blade', spines: 'thorns', comb: 'rake', tailplate: 'spine', legs: 'walk', keel: 'ventral', valves: 'placed', flaps: 'sides', weapon: 'claws'},
   drifters: {arms: 'hang'}
