@@ -4,6 +4,11 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.367 (22 Dec 2026): the clouds from above** (clouds.js `CLD_TOP`, `CLD_MID`, `cldThAt`; atmosphere.js `CL_LIT`, `cldShade`, `GLORY`, `skyAir`, `VOL_AIR.b`;
+CLOUDS.md §19). The person's yes to six fixes: lumps 70–290 m across, smooth light and a bluer shade (§8's bands gone), tops that close under the ceiling,
+the zenith darker by the eye's height, the ground in haze from the deck up as the clouds are, the glory and the cloudbow. The march ×1.2–1.3 in the proxy; the
+4060 unmeasured. Ask: shimmer in the lumps while flying; F8 over the deck; a tower from 9 km; the sky at 10 km; noon tops white enough.
+
 **v11.366 (21 Dec 2026): the cloud line on the horizon** (atmosphere.js `cloudLid`: `uLid.w` 1; REGRESSIONS.md §4). The person's straight line through a
 tower from over the deck (#377) was the sea's horizon: the dome toned the cloud above it, the overlay laid the same cloud untoned below it. Both
 toned now (the person's choice of two, shown side by side), which also rolls off the tops they found too bright. Ask: a tower across the horizon from
@@ -26,18 +31,13 @@ screen from below at 1.74 fragments a pixel, and its fragment shader is the ligh
 there: the three pools drawing the most each skipped alone ('flora <species>'), and 'flora pixels' (the flora under a one-pixel scissor: its vertices
 run, its pixels not). Ask the person: F8 at #371's pose, then an F9; the fix (a depth pre-pass for the stipe, cheaper pixels, or fewer vertices) waits on it.
 
-**v11.362 (21 Dec 2026): F9's link always fits** (rec.js `recShrink`, `recBody`, `recMd`; test/rec.js). The person's F9 after several F8s was GitHub's
-"bad request": the four probes a report keeps rode every level of the shrink whole, and at the last a long session's link was still over 7.4 kB and
-was sent anyway. The probes thin with the level now (four, two, one; the newest kept), and past the last level the link is the summary alone, the data
-on the clipboard to paste. v11.361 on the 4060 (#369–#371): under water at #366's pose the GPU's frame 13.9 ms against 37.8 (the dome 0.81 against
-21.8); in the air the dome's draw 0.07 ms, the sky pass 0.4–0.7 over a session (1.1–2.2 in #339–#366). Still to probe: the peak and the tower.
-
 ## Open
 
+- **From v11.361, still to probe on the 4060:** the peak and the tower (F8 there).
 - **From v11.360, still to ask:** the coast's flicker from the air, and the "something is loading in when I rotate" not reproduced: an F9 at that moment (`at(99562,762.8,-14635,0.61,-0.37,2.54,2.58)`, slabs of flat sand at the upper left).
 - **From v11.359, still to ask:** a quick look round 100 m up at the person's place, at night and by day: no print of the body's tail on the clouds in a fast turn (CHANGELOG v11.359).
 - **From v11.358, still to ask:** whether the hand-over to the horizon pass's coarse land at ~1 km still reads as a step now the blue ring is gone, at the person's photo's place `at(-21953,271.7,1916,-0.21,-0.4,9.41,0.42)` (REGRESSIONS.md §1).
-- **From v11.356, still open:** the disc at 1 km on high, the sea at 2 km (test/motion.js found both; CHANGELOG v11.356).
+- **From v11.356, still open:** the sea at 2 km (test/motion.js; CHANGELOG v11.356). The disc at 1 km on high is gone: 3.74 when held, 1.38 at v11.366 already (measured at v11.367; which version did it is not known).
 - **The clouds' budget** (v11.352, CLOUDS.md §15; since v11.361 §18: most of what the probes called the clouds was the dome's hidden march — measure again first): ask the person to try, in the preview, `cloudPx(0.45)` and `cloudPx(0.2)` against
   `cloudPx(0.8)`, F8 at each and a look while flying — then a fixed budget, one by the GPU's clock, or as it is.
 - **The plan** (analysis_project.md, the person's order, 20 Nov 2026): 1 the recorder (v11.191), 2 the docs (v11.192) and 3 the type checker (v11.193)

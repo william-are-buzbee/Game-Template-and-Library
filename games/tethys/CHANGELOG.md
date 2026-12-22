@@ -17791,3 +17791,36 @@ clipped at 255: 0.0% (3.5% before). `node test/gpu.js --check`: every count with
 **Unseen, ask in this order:** (1) Fly over the deck toward a shower's tower until it stands across the horizon: one cloud, no line. (2) The deck
 from above by day: the tops softer, slightly cream — say if they read grey.
 
+
+## v11.367 — the clouds from above: lumps, smooth light, tops that close, the sky by height (22 Dec 2026)
+
+The person asked for the clouds seen from over the deck to come closer to *"something an animal would really see flying that high, or a human in an
+airplane"*, then on the prototypes: *"I really am a fan of that new look for the clouds. Go right ahead with 1-6"*, and *"Smooth light please"*.
+Why each, and the answers: CLOUDS.md §19.
+
+**What changed:**
+1. **Lumps** (clouds.js `CLD_MID`): heads ~290, 140 and 70 m across, to 14 km, where the clouds were smooth as dunes. The close detail reaches
+   2.4 km (`CLD_DET.far`, from 1.2). WebGL2 only, as the close detail is.
+2. **Smooth light** (atmosphere.js `CL_LIT`, `cldShade`): the three bands gone; hollows darker, crowns lighter; the shade bluer and deeper the lower
+   the sun. The eye's fog in a cloud takes the same shade by the same function. With `cloud light` off, three hard bands as before.
+3. **Tops that close** (`CLD_TOP`, `cldThAt`): a shower's tower had a flat top and a full overcast was a blank sheet. The map and the eye's fog read
+   the same threshold.
+4. **The sky by the eye's height** (`skyAir`, `FOG_SKG`, `SKY_AIR`): at 10 km the zenith is 0.30 of the sea's. Under 100 m, no change to see.
+5. **One air for cloud and land** (`VOL_AIR`, `FOG_A`, `uAirX`): from the deck up the land and the sea fade by the haze the clouds always had, at 0.35 of its
+   strength. The whole of it, as first built, turned the sea to milk from 6 km: test/depth_page.js's far deck caught it (its light spread 15.3 levels, 25.7 before).
+6. **The glory and the cloudbow** (`GLORY`), round the point opposite the sun.
+
+**What it cost.** The march's own pass (software GL, 960×540, median of 5, one after the other on an idle machine): beside the deck at 2.2 km 147 → 194 ms,
+a shower's tower 190 → 229, from the sea 149 → 190: ×1.2–1.3. On the person's 4060 that pass was 0.86 ms at the median, so perhaps 0.2–0.3 ms more; their
+F8 says. As first built it was ×1.8 (CLOUDS.md §19, what brought it down).
+
+**Checked:** `npm run check` and `npm run build`. test/motion.js on both tiers, every fault at or under what is held or within its floor: in the deck on high the dither left
+0.64 (0.99 held), the smear 1.24 (1.75), the horizon's flicker 0.12 (0.22). test/motion.json holds the better numbers now, and the old where one is a shade worse. test/gpu.js: every count within 10% at the ten places. test/flatten.js: none.
+test/horizon.js: four new checks (every top closes under the ceiling, the sky by height, the haze, the smooth light). test/depth_page.js: its far-deck floor went
+from 23 to 18.5, since part of what it measured was a sea without haze; the clouds are as bright as they were (the brightest 5% at 200, 204 before), and
+with v11.332's fault put back it reads 16.7, against 20.4 now. Looked at on high: from 2.2 km by day, at a low sun and into it, a shower's tower, a full overcast, the
+glory, 6 and 10.5 km; the overcast, moonlight, the shore and the low tier (2.2 km, a low sun) before the last change to the ground's haze.
+
+**Unseen, ask in this order:** (1) From over the deck by day and at a low sun, while flying: do the lumps shimmer or crawl? Still frames cannot say.
+(2) F8 over the deck and at the shore: the clouds' pass against v11.366. (3) A shower's tower from 9 km. (4) The glory: over the deck, back to the
+sun, looking down. (5) From 10 km: is the sky dark enough, or too dark? (6) Noon tops: white enough, or too cream?

@@ -10,29 +10,29 @@
     "frame": 12.99
    },
    "1000": {
-    "fixed": 3.74,
-    "frame": 11.01
+    "fixed": 1.36,
+    "frame": 10.63
    },
    "2000": {
-    "fixed": 2.54,
-    "frame": 17.92
+    "fixed": 2.45,
+    "frame": 17.24
    }
   },
   "deck": {
-   "flick": 0.152,
+   "flick": 0.121,
    "flick8": 0,
-   "dots": 0.989,
-   "dotsMoving": 1.08,
-   "smear": 1.75,
-   "blur": 0.011,
+   "dots": 0.644,
+   "dotsMoving": 0.793,
+   "smear": 1.24,
+   "blur": 0.003,
    "scale": 0.5,
    "at": "at(-36005,875,-21906)",
    "dn": 0.94
   },
   "horizon": {
-   "flick": 0.224,
+   "flick": 0.119,
    "flick8": 0,
-   "turnFlick": 0.367,
+   "turnFlick": 0.335,
    "turnFlick8": 0.0001
   },
   "body": {
@@ -51,29 +51,29 @@
     "frame": 12.83
    },
    "1000": {
-    "fixed": 1.32,
-    "frame": 12.44
+    "fixed": 1.31,
+    "frame": 12.28
    },
    "2000": {
-    "fixed": 2.6,
-    "frame": 16.59
+    "fixed": 2.5,
+    "frame": 15.93
    }
   },
   "deck": {
    "flick": 0.152,
    "flick8": 0.0001,
-   "dots": 1.325,
-   "dotsMoving": 1.967,
-   "smear": 2.39,
-   "blur": 0.064,
+   "dots": 1.232,
+   "dotsMoving": 1.494,
+   "smear": 2.13,
+   "blur": 0.051,
    "scale": 0.35,
    "at": "at(-35705,875,-21906)",
    "dn": 0.26
   },
   "horizon": {
-   "flick": 0.287,
+   "flick": 0.181,
    "flick8": 0,
-   "turnFlick": 0.397,
+   "turnFlick": 0.348,
    "turnFlick8": 0.0002
   },
   "body": {
