@@ -17933,3 +17933,24 @@ a wood, over a lagoon, on land, under water, the picker.
 
 **Unseen, ask in this order:** (1) How it feels: the turn, the weight, the dive. Nobody has flown it by hand. (2) Finding lift: circle under a low, crisp, growing cloud with the readout open; does the climb come where the cloud says it should? (3) The camera in a dive and out of it. (4) The sound of the
 wind and the beat. (5) Its name.
+
+## v11.372 — up is up, and it can stall (22 Dec 2026)
+
+The person, having flown v11.371: *"WOW its so much fun holy shit."* And: *"it was quite hard to go up. Or to even attempt and fail, like an airplane. I felt like going down could be looser too, like the controls were trying to make me not crash … maybe could be a bit
+more punishing, as in you have to have some skill to fly properly, like knowing to go down sometimes into an obstacle to gain enough velocity to clear it. … if I look up or press space, it doesn't try to send me upwards."* And: *"when I hit the ground underwater as a bird, I stuck
+to it and couldn't get up."*
+
+**What changed** (src/flight.js, FLIGHT.md):
+- **It goes where you tell it.** v11.371 never raised the nose past what its speed could pay for, so looking up did next to nothing. That governor is gone from the look.
+- **It stalls** (`FLY.stall`): pulled up with no speed it shudders, drops a wing and falls until it flies again. A look near the horizon still trims itself, so holding w level does not stall.
+- **Space climbs at once** (`FLY.rise`, `lift`): the nose up, each stroke a heave, a slower stall while it beats. Stronger too: the steady beat 14 → 19 W/kg, the hard one 42 → 58, both tiring sooner.
+- **Down is loose** (`FLY.push`): looking down pushes over and draws the wings in.
+- **It can crash** (`flyHit`, `FLY.crash`): the ground, a rock or a tree at 7 m/s or more tumbles it for a second or two, unhurt. The readout says STALL and tumbled.
+- **Fixed: stuck to the sea's floor** (player.js). The rule that keeps a walker's feet on the ground down a step held the flyer under water too, and pulled it back every step of its rise.
+
+**What it cost.** A few sums in one body's step: nothing to measure. Nothing drawn changed.
+
+**Checked:** `npm run check` and `npm run build`. test/fly.js, both tiers, new: a second of space climbs at 3.7 m/s, nose 39° up; a pull from a glide wins 2.7 m, stalls, loses 10.3; a dive first clears 34 m; w at the horizon for 20 s never stalls; off the sea's floor by space and by w (both fail with
+the old rule put back); a dive into the ground tumbles it, and it gets up. Looked at: the climb.
+
+**Unseen, ask in this order:** (1) Is the stall fair, or does it come too soon? (`FLY.stall`.) (2) Is space now enough, or too much? (`FLY.pw`, `pb`.) (3) Should a hard crash wound it?

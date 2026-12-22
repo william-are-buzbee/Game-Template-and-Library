@@ -229,11 +229,11 @@ function updatePlayer(dt){
   // The medium. sub is how much of the body is under the local water level: 1 swimming, 0 in the air or on the strand.
   // Thrust and water drag scale with it; gravity with what is left. Nothing stops you leaving the water except gravity.
   const wl=waveH(P.pos.x,P.pos.z),R=C.flies?0.35:0.9,sub=clamp((wl-(P.pos.y-R))/(2*R),0,1);P.sub=sub;
-  const still=P.withdrawn||P.shut||P.paraT>0; // withdrawn, shut, or paralysed (COMBAT.md §3b): the body does nothing you ask of it
+  const still=P.withdrawn||P.shut||P.paraT>0||P.fl.down>0; // withdrawn, shut, or paralysed (COMBAT.md §3b): the body does nothing you ask of it
   const airborne=sub<0.5&&!P.grounded,strand=sub<0.5&&P.grounded,walker=(C.legs||(C.flies&&sub<0.5))&&P.grounded&&!P.dead; // v11.78: a legged body on the ground, wet or dry, walks
   P.hopT=Math.max(0,(P.hopT||0)-dt);
   // v11.371 (flight.js): a winged body in the air flies; space launches it off the ground, or off the water it floats in
-  let flying=false;if(C.flies){const f=P.fl;f.cd=Math.max(0,f.cd-dt);f.out=Math.max(0,f.out-dt);if(my>0&&!still&&!P.dead&&f.cd<=0&&!airborne&&(strand||(sub>0.15&&sub<0.97)))flyLaunch(P,C,!strand);flying=!P.dead&&(airborne||f.out>0);if(!flying)flyRest(P,dt);}
+  let flying=false;if(C.flies){const f=P.fl;f.down=Math.max(0,f.down-dt);f.cd=Math.max(0,f.cd-dt);f.out=Math.max(0,f.out-dt);if(my>0&&!still&&!P.dead&&f.cd<=0&&!airborne&&(strand||(sub>0.15&&sub<0.97)))flyLaunch(P,C,!strand);flying=!P.dead&&(airborne||f.out>0);if(!flying)flyRest(P,dt);}
   if(flying)flyStep(P,C,dt,mx,mz,my,sprint,still);else{
   // the heading (v11.77): the mouse's, held within HEAD_MAX of the body's facing (v11.77.1) — the camera looks along it
   const fz=mz>0?1:0,dirK=!still&&!P.dead&&(fz||mx||(my&&!walker)); // a direction key is down (the keys' direction, below)
@@ -288,7 +288,7 @@ function updatePlayer(dt){
   }
   P.pos.addScaledVector(P.vel,dt);
   if(sub>0&&!walker){currentAt(P.pos.x,P.pos.z,P.pos.y,CURV);P.pos.addScaledVector(CURV,dt*sub);} // carried by the current (chunks.js); not a walker with its feet on the ground (v11.78, as the world's floor creatures hold on)
-  contactK=0;const pad=bodyPush(P.pos,P.vel,P.g.quaternion,C.size*0.7,0.9,0.5);P.hitFl=contactK&1;P.hitRk=contactK&2; // rock and pads first (centre, nose and tail), then the floor has the last word
+  const hx0=P.vel.x,hy0=P.vel.y,hz0=P.vel.z;contactK=0;const pad=bodyPush(P.pos,P.vel,P.g.quaternion,C.size*0.7,0.9,0.5);P.hitFl=contactK&1;P.hitRk=contactK&2; // rock and pads first (centre, nose and tail), then the floor has the last word
   // floor: gentle slopes clamp you up, steep walls push you back
   const clr=C.legs||C.flies?C.clear:1.1;let fh=groundAt(P.pos.x,P.pos.z)+clr;P.grounded=false;const vy0=P.vel.y; // v11.78: a legged body stands at its kind's clearance
   if(P.pos.y<fh){
@@ -296,7 +296,9 @@ function updatePlayer(dt){
     if(gl>1.2){const pen=fh-P.pos.y,k=pen/(gl*gl);P.pos.x-=gx*k;P.pos.z-=gz*k;const vn=(P.vel.x*gx+P.vel.z*gz)/gl;if(vn>0){P.vel.x-=gx/gl*vn;P.vel.z-=gz/gl*vn;}fh=groundAt(P.pos.x,P.pos.z)+clr;if(P.pos.y<fh){P.pos.y=fh;P.grounded=true;}}
     else{P.pos.y=fh;if(P.vel.y<0)P.vel.y*=-0.2;P.grounded=true;}
   }
-  else if((C.legs||C.flies)&&!flying&&P.wasGrounded&&!(P.hopT>0)&&!P.dead&&P.pos.y-fh<WALK.step*Math.max(0.8,C.size)){P.pos.y=fh;if(P.vel.y<0)P.vel.y=0;P.grounded=true;} // v11.78: a walker keeps its feet down a step; a deeper drop is a ledge and it falls
+  else if((C.legs||(C.flies&&sub<0.5))&&!flying&&P.wasGrounded&&!(P.hopT>0)&&!P.dead&&P.pos.y-fh<WALK.step*Math.max(0.8,C.size)){P.pos.y=fh;if(P.vel.y<0)P.vel.y=0;P.grounded=true;} // v11.78: a walker keeps its feet down a step; a deeper drop is a ledge and it falls
+  if(flying&&sub<0.5&&(contactK||P.grounded)){ // v11.372: how hard a flyer hit: a rock or a tree by the speed it lost, the ground by its speed into the slope
+    let dv=contactK?len3(P.vel.x-hx0,P.vel.y-hy0,P.vel.z-hz0):0;if(P.grounded){const g=groundGrad(P.pos.x,P.pos.z,GG);dv=Math.max(dv,(g.x*hx0+g.z*hz0-hy0)/Math.sqrt(1+g.x*g.x+g.z*g.z));}flyHit(P,dv);}
   // a gas shell's floor (v11.223.1; the person, 23 Nov 2026: the coilshell too, "no rule skip"): a chambered body (derive's deepY, −450) is
   // held above the depth its chambers flood at, as every one in the world is (creatures_ai.js) — the descent slows over its last DEEP_SOFT m and stops
   if(C.deepY!==undefined&&P.pos.y<C.deepY+DEEP_SOFT&&!P.held){if(P.vel.y<0)P.vel.y*=clamp((P.pos.y-C.deepY)/DEEP_SOFT,0,1);if(P.pos.y<C.deepY){P.pos.y=C.deepY;if(P.vel.y<0)P.vel.y=0;}}

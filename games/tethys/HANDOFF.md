@@ -4,6 +4,9 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.372 (22 Dec 2026): up is up, and it can stall** (src/flight.js `FLY.stall`, `push`, `crash`, `flyHit`; FLIGHT.md). The person flew v11.371 (*"so much fun"*) and found it hard to go up and too careful going down. Looking up now climbs until the speed runs out, then it stalls; a dive
+first buys the height; space climbs at once; a hard landing tumbles it. The flyer no longer sticks to the sea's floor. Ask: is the stall fair; is space enough; should a crash wound?
+
 **v11.371 (22 Dec 2026): the first flyer** (src/flight.js `FLY`, `airAt`; the part `wings`; `SPECS.soarer`; FLIGHT.md). A ringmouth 3 m across that soars and dives, playable from a new game, starting in the air. Real lift and drag; growing clouds,
 gust fronts and windward slopes lift it. A rough body: next is the body and its motion (FLIGHT.md decided 3), then feeding, colonies and other flyers, then the islands' flightless ones. Ask: how it feels by hand; whether lift is where the clouds say; its name.
 
@@ -18,11 +21,6 @@ march. `cloud('ring')`, `'roll'`, `'wake'`, `'ripples'` show them. Ask: does the
 **v11.368 (22 Dec 2026): clouds grow and die** (clouds.js `CLD_LIFE`, `cldLife`; CLOUDS.md §20, LANDLIFE.md). Each ~1.2 km of cloud swings between growing and
 dying in about 25 minutes, its crown four minutes behind its base; shadows, map and fog with it. The lift for flyers is written down, not built: nothing
 flies yet. The person on its preview: *"the large clouds were fantastic"*. Ask: watch one cloud for five minutes; does it live, or does it boil?
-
-**v11.367 (22 Dec 2026): the clouds from above** (clouds.js `CLD_TOP`, `CLD_MID`, `cldThAt`; atmosphere.js `CL_LIT`, `cldShade`, `GLORY`, `skyAir`, `VOL_AIR.b`;
-CLOUDS.md §19). The person's yes to six fixes: lumps 70–290 m across, smooth light and a bluer shade (§8's bands gone), tops that close under the ceiling,
-the zenith darker by the eye's height, the ground in haze from the deck up as the clouds are, the glory and the cloudbow. The march ×1.2–1.3 in the proxy; the
-4060 unmeasured. Ask: shimmer in the lumps while flying; F8 over the deck; a tower from 9 km; the sky at 10 km; noon tops white enough.
 
 ## Open
 
