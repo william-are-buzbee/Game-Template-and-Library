@@ -6,7 +6,7 @@ const fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..');
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
-js+='\nglobal.__sky={ICE,iceU,iceAt,CLD_FNT,CLD_LEE,CLD_ROLL,FOG_FNTA,FOG_FNTB,FRONTS,rollBirth,updateFronts,cldForm,WA0,WA1,WP0,WP1,THREE_LIFE:()=>THREE.ShaderLib.lambert.uniforms.uCldL.value===FOG_LIFE,FOG_LIFE,CLD_LIFE,CLD_VAR,cldLifeAt,cldLife,cldThAt,CELL_DRY,wmapCloudRow,wmapCldAt,cldBaseAt,CLOUD_T,WMAP_CLD,WMAP_R2,sampleH,weatherAt,CLD_TH,cldThOf,cldTh0,cldN,cldDensity,cloudAt,CLD_S,CLD,CLD_CAPS,FZ0,DAY_H,SOLAR_H0,YEAR_D,seasonAt,SKY,CLOUD_H,camera,player,WX,ISLANDS,HALF,step:__step,SHWR,CELLS,updateCells,WIND_A,updateSky,eyeK,eyeStep,NIGHT_EYE,STARL,setClock:h=>{clockH=h;},updateHaze,MIST_P,MIST_W,HAZE,AIR,CLOCK_RATE,snapHaze:()=>{hazeSnap=true;},updateCloudFog,FOG_CAP,FOG_CLD,FOG_CLDB,cellMax,cldBaseAt,skyU,pushSky,FOG_CAPC,FOG_POOL,POOLS_C,CFOG,CLD_VAR,cldVar,cldMix,cldF,CLD_GLSL,CLD_VOL_GLSL,VOL_GLSL,WA0,WA1,WP0,WP1,CLOUD_GLSL,CIRR,SKY_FS};';
+js+='\nglobal.__sky={SPT,SPOUTS,spoutBirth,spoutStage,updateSpouts,SPT_PASS,ICE,iceU,iceAt,CLD_FNT,CLD_LEE,CLD_ROLL,FOG_FNTA,FOG_FNTB,FRONTS,rollBirth,updateFronts,cldForm,WA0,WA1,WP0,WP1,THREE_LIFE:()=>THREE.ShaderLib.lambert.uniforms.uCldL.value===FOG_LIFE,FOG_LIFE,CLD_LIFE,CLD_VAR,cldLifeAt,cldLife,cldThAt,CELL_DRY,wmapCloudRow,wmapCldAt,cldBaseAt,CLOUD_T,WMAP_CLD,WMAP_R2,sampleH,weatherAt,CLD_TH,cldThOf,cldTh0,cldN,cldDensity,cloudAt,CLD_S,CLD,CLD_CAPS,FZ0,DAY_H,SOLAR_H0,YEAR_D,seasonAt,SKY,CLOUD_H,camera,player,WX,ISLANDS,HALF,step:__step,SHWR,CELLS,updateCells,WIND_A,updateSky,eyeK,eyeStep,NIGHT_EYE,STARL,setClock:h=>{clockH=h;},updateHaze,MIST_P,MIST_W,HAZE,AIR,CLOCK_RATE,snapHaze:()=>{hazeSnap=true;},updateCloudFog,FOG_CAP,FOG_CLD,FOG_CLDB,cellMax,cldBaseAt,skyU,pushSky,FOG_CAPC,FOG_POOL,POOLS_C,CFOG,CLD_VAR,cldVar,cldMix,cldF,CLD_GLSL,CLD_VOL_GLSL,VOL_GLSL,WA0,WA1,WP0,WP1,CLOUD_GLSL,CIRR,SKY_FS};';
 const tmp=path.join(require('os').tmpdir(),'tethys_sky_bundle.js');
 fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
 process.env.PICK='1';
@@ -103,6 +103,20 @@ console.log('the formations');
   K.ice=k0[0];K.dayK=k0[1];K.cover=k0[2];K.rainA=k0[3];K.moonL=k0[4];K.lum.copy(l0);K.sun.copy(s0);
   let n=0,days=0;const o={};for(let d=0;d<S.YEAR_D;d++){let m=0;for(let q=0;q<13;q++){const h=d*S.DAY_H+4-6+q;if(h<0)continue;S.weatherAt(h,o);m=Math.max(m,S.iceAt(h,o.cirrus)*(o.cover<0.6?1:0));}days++;if(m>0.5)n++;}
   ok(n/days>0.03&&n/days<0.35,'a halo day comes '+n+' days in '+days);}
+// ---------- the waterspouts (v11.370, CLOUDS.md §22) ----------
+console.log('the waterspouts');
+{const K=S.SKY,P=S.SPT,p=S.player.pos,k0=[p.x,p.z,K.windS,S.WX.rain,K.gust];S.WX.rain=0;S.FRONTS.length=0;
+  const cell=(x,z,t)=>({ax:x-K.windOff[0],az:z-K.windOff[1],R:2600,t:t,s:1,here:0,x:x,z:z}),run=(x,z,wind)=>{S.CELLS.length=0;S.SPOUTS.length=0;K.windS=wind;const c=cell(x,z,0);S.CELLS.push(c);let born=-1,end=-1,q=null,g=0,far=1e9;
+    for(let i=0;i<900;i++){S.updateCells(1);if(S.SPOUTS[0]&&!q){q=S.SPOUTS[0];born=i;far=Math.hypot(q.x-c.x,q.z-c.z)/c.R;}if(q&&end<0&&!S.SPOUTS.length)end=i;if(q&&end<0&&i===born+200){p.x=q.x;p.z=q.z;S.updateSpouts(0);g=K.gust;p.x=k0[0];p.z=k0[1];}}return {born:born,end:end,q:q,g:g,far:far};};
+  const X=36000,Z=-32000,sea=run(X,Z,0.3),windy=run(X,Z,0.9);
+  ok(S.sampleH(X,Z)<-100&&sea.q&&Math.abs(sea.born-P.at)<3&&sea.end-sea.born>P.life-3,'a shower born in light wind over the sea lets one down at '+sea.born+' s, gone '+(sea.end-sea.born)+' s after');ok(!windy.q,'one born in the trades has none');
+  ok(sea.far>S.SHWR.shaft*1.15,'it hangs outside the rain, '+T(sea.far)+' of the shower\'s radius from its middle');ok(sea.g>0.9,'its wind at its foot: '+T(sea.g));
+  let I=null;for(const i of S.ISLANDS)if(!I||S.sampleH(i.x,i.z)>S.sampleH(I.x,I.z))I=i;const land=run(I.x,I.z,0.3);ok(!land.q,'none over an island');
+  // sea when it is born, land when it moves: it dies within `shore` seconds of the shallows
+  {S.CELLS.length=0;S.SPOUTS.length=0;const c=cell(I.x,I.z,P.at);c.spout=false;S.CELLS.push(c);const q=S.spoutBirth(c,3);q.ox=q.oz=0;q.t=100;S.SPOUTS.push(q);let n=0;while(S.SPOUTS.length&&n<400){S.updateCells(1);n++;}ok(n<=P.shore+3,'come ashore, it is gone in '+n+' s');}
+  const st=t=>Object.assign({},S.spoutStage(t,{})),a=st(30),b=st(70),m=st(220),e=st(P.life-12);ok(a.k>0.5&&a.f<0.05&&a.s===0&&b.s>a.s&&b.f<0.7&&b.f>0.2&&m.k===1&&m.s===1&&m.f===1&&m.o===0&&e.o>0.8&&e.f<0.6&&e.s<0.05,'the mark on the sea, the spray, the funnel from the cloud down, whole, and a rope that leaves the sea');
+  S.CELLS.length=0;S.SPOUTS.length=0;for(let i=0;i<2;i++)S.CELLS.push(cell(X+i*9000,Z,P.at-5));K.windS=0.3;let most=0;for(let i=0;i<60;i++){S.updateCells(1);most=Math.max(most,S.SPOUTS.length);}ok(most===1,'one at a time');
+  S.CELLS.length=0;S.SPOUTS.length=0;p.x=k0[0];p.z=k0[1];K.windS=k0[2];S.WX.rain=k0[3];S.updateCells(0);K.gust=k0[4];}
 // ---------- the weather's clocks ----------
 console.log('the weather');
 {const o={};let n=0,rain=0,calm=0,cov=0,cir=[0,0],cN=[0,0],rD=[0,0],rN=[0,0],spread=0,deepMax=0;

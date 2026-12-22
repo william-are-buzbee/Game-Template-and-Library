@@ -240,7 +240,7 @@ function updateCells(dt){const K=SKY;
   let rain=0,near=0;for(let i=CELLS.length-1;i>=0;i--){const c=CELLS[i];c.t+=dt;if(c.t>SHWR.life){CELLS.splice(i,1);continue;}c.ax+=vx*dt;c.az+=vz*dt;c.x=c.ax+K.windOff[0];c.z=c.az+K.windOff[1];c.s=cellStrength(c);if(!c.front&&c.t>=SHWR.life-SHWR.fade){c.front=true;if(FRONTS.length<CLD_FNT.n)FRONTS.push({x:c.x,z:c.z,ax:c.ax,az:c.az,t:0,r:CLD_FNT.r0,s:0,roll:null});}
     const dx=c.x-player.pos.x,dz=c.z-player.pos.z,d=Math.sqrt(dx*dx+dz*dz),rs=c.R*SHWR.shaft;c.here=c.s*smooth(rs*1.15,rs*0.5,d);rain=Math.max(rain,c.here);near=Math.max(near,c.s*smooth(c.R*3,c.R,d));}
   for(let i=0;i<2;i++){const c=CELLS[i],F=i?FOG_CELLB:FOG_CELLA;if(c){F[0]=c.ax;F[1]=c.az;F[2]=1/(c.R*c.R);F[3]=c.s;}else{F[0]=0;F[1]=0;F[2]=1;F[3]=0;}}
-  K.rain=rain;K.cellNear=near;updateFronts(dt);} // rain: the shaft over the camera; cellNear: a cell within three radii, for the cover's lift and the bow
+  K.rain=rain;K.cellNear=near;updateFronts(dt);updateSpouts(dt);} // rain: the shaft over the camera; cellNear: a cell within three radii, for the cover's lift and the bow
 // ---------- the volume (v11.89, CLOUDS.md §8; the only clouds since v11.90 — the slice deck of v11.17 and the lumps of v11.87 are struck, the person: "this is definitely the system we are going with") ----------
 function updateClouds(dt){if(!cldBaked)cldBake();} // the atlas once, when the renderer is up (atmosphere.js updateAtmosphere)
 // The deck as a volume: the same field, read from an atlas the GPU bakes once from CLD_NOISE_GLSL (cldBake: a quad over a render target, the noise at every texel of every
