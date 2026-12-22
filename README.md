@@ -20,6 +20,7 @@ Needs [Node.js](https://nodejs.org) 22.18 or later.
 ```
 npm install                          once, and whenever a package.json changes
 npm run dev -w games/<name>          play a game while working on it (reloads on save); labs/<name> likewise
+npm run check:quick                  types, the tools' tests and the catalog: with the tests of what you touched, before a push
 npm run check                        types, the catalog, and the tests of what you changed (check:all: every test)
 npm run build                        build everything
 npm run new -- game <name> "<one line>"   start a game (or: lab)

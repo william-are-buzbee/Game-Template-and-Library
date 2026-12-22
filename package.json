@@ -18,6 +18,7 @@
     "test:tools": "node --test \"tools/test/*.test.ts\"",
     "test:templates": "node tools/try-templates.ts",
     "test": "node tools/each.ts test",
+    "check:quick": "npm run typecheck && npm run test:tools && node tools/catalog.ts --check",
     "check": "npm run typecheck && npm run test:tools && node tools/each.ts test --changed && node tools/catalog.ts --check",
     "check:all": "npm run typecheck && npm run test:tools && npm test && node tools/catalog.ts --check",
     "build": "node tools/each.ts build",

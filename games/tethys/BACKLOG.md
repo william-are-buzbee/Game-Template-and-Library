@@ -1,0 +1,52 @@
+# BACKLOG.md — the person's list, sorted
+
+The person's list of 22 Dec 2026, in their words (*italic*), with what the code says about each and the order proposed. Nothing here is built
+until its version says so in CHANGELOG.md; strike an item when it ships. Older: `IDEAS.txt`; what waits on the person: HANDOFF.md's Open.
+
+**How it is worked:** one stream of versions, batched by area; a change that can cost frames alone in its pull request. Studies (looking, comparing, no
+code) can run beside a build.
+
+## A. Bugs and seams seen from the air
+
+1. **Broken small islands.** *"Small island pieces show visual bugs at the furthest level of detail … seems like the islands are smaller than the smallest
+   unit of the furthest LOD … you see some weird combo of missing land, water and the reflection from the sun … important to have relatively clear
+   looking land if we're playing as flying animals"*. **Read in the code, not yet reproduced:** the reading is right. The far land (horizon.js) is one height sample every `Q.hz` metres,
+   100 on high and 200 on low, joined by triangles. An islet narrower than that falls between samples, or keeps one corner above the sea.
+2. **The far land's look.** *"Furthest land LOD looks eerily similar to google maps … Things like the tide lines might be useful as their own LOD … We might also just
+   have to increase the polygon count"*. The same cause as 1, so the same version. Proposed: finer triangles only where they show (the shoreline and small islands, near before far), and
+   the shore's line drawn per pixel from a height map, not from the triangles' edges. Not a finer grid everywhere: halving the step is four times the triangles and the samples at load.
+3. **Bands over the clouds.** *"passing through somewhere from 500 to 1000m shows a band or two that passes over the clouds and changes their shape subtly, but it is
+   clear to see"*. **Suspect, not confirmed:** the cloud base is 650 m and the drawing changes hands around it (`VOL_DECK.blend` 200 m under the base, `soft` 40 m over it, and the
+   deck's step lengths). To do: fly the camera up a metre at a time, find which hand-over moves the picture, and add the climb to test/motion.js. Read REGRESSIONS.md first.
+4. **The sea's texture tiles.** *"looks fantastic at night close up, but at different heights while flying, can look like tiling."* To do: look from 50 to 3000 m, day and night, and find which layer repeats.
+
+## B. Creative mode
+
+*"Consider F12 console commands as real, in-game toggle buttons"*; *"Fly button to let you press space/c to move around"*; *"Teleport button opens the map and lets you TP … otherwise
+map does not TP you at all"*; *"hit bottom, water line, clouds … or type in a metric value"*; *"Spawn button, so you click it and a list comes up (could use the headshots from the creature creator)"*;
+*"Allows you to change your character through a similar method"*; *"a fully functional debug AND player friendly mode for goofing off"*.
+Most of the parts exist as console commands (`tp`, `hover`, `at`, `skip`) or screens (the map, the founder's pick); this is a panel over them, plus spawning by hand. Today a click on the map always teleports.
+
+## C. The world from above
+
+*"world map being a realtime, low-poly zoomout of the actual gameworld"*; *"fast travel that zooms out to the same thing"*; *"view-only tool, where you can select which creature you'd like to begin inhabitting"*;
+*"tool for better camera shots, as in, tethys home screen might be underwater, might be in a forest, might be a sunset, might be a 500m or a 3000m view"*.
+One camera, four uses. It draws the far land, so it waits for A1 and A2. The home screen's shots need only a free camera and can come with B.
+
+## D. Studies: look, compare with Earth, discuss; nothing built before the person answers
+
+1. **Sunsets and the twilight band.** From sea level, 500 m and 2500 m, with the band and without, beside photographs; then the ideas, the cheap ones first.
+2. **The milky sea at night, and brightness through the day and night.** *"Check for any quick or sudden changes in brightness"*: measured over a whole day, above and below the water. The milky sea against
+   what is known of Earth's, from above and under it; then the ideas.
+
+## Already in hand (HANDOFF.md)
+
+The flyer's body and animation (FLIGHT.md); the storms, waves and whirlpools; the rain, *"a perfect circle in the map"*.
+
+## The order proposed (22 Dec 2026, waiting on the person)
+
+1. A1 and A2, one version. Beside it, both studies (D).
+2. A3 and A4.
+3. B, with the free camera and the home screen's shots.
+4. The flyer's body.
+5. C, then what the studies led to, then the weather.

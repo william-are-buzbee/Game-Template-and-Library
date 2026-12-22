@@ -16,6 +16,7 @@ of these flyers lose their wings and become fully terrestrial"*; and, of the pla
 3. **The order:** (1) a rough body with real gliding, lifted by clouds, gust fronts and slopes (this version); (2) the body and its motion done properly; (3) feeding from the air,
    colonies, other flyers; (4) the islands' own species, the flightless ones among them.
 4. **Rising air from clouds** was decided the same day (CLOUDS.md §20): *"yes clouds should lift flyers. and should thus grow and die."*
+5. **A hard crash only tumbles it,** no wound (the person, asked: *"Only tumble"*).
 
 ## What it is modelled on
 
@@ -76,5 +77,4 @@ Others of its kind: none lives in the world. Colonies, the crosser, the flightle
 ## Open — the person's
 
 1. **Its name.**
-2. Should a hard crash wound it?
-3. Should it know where the lift is — a sign the animal would feel — or should you read the clouds?
+2. Should it know where the lift is — a sign the animal would feel — or should you read the clouds?

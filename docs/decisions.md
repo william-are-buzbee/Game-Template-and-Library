@@ -227,3 +227,11 @@ which found four repositories sharing no code, copying it instead (the same rand
     register), never a stranger's. Written into CLAUDE.md's "The person". Advised the same day: limit the repository's interactions to
     collaborators (Settings → Moderation options → Interaction limits, at most six months at a time, so renewed), block the
     account and delete the comment.
+
+32. **A push is checked by the tests of what it touched; the whole suite is CI's** (22 Dec 2026; the person: *"I find that each PR takes so
+    long to verify (and for good reason, the testing is important for performance)"*, and on the change: *"Yes, change the testing rule that
+    way."*). `npm run check` ran every test of a changed workspace: 21 minutes a version for Tethys, a three-line note's included, and
+    then CI ran the same tests again and the browser ones (31 minutes on pull request 392, 46 on 394). Now a session runs `npm run check:quick`,
+    the build, the tests its change touches and the cost where there is one, and CI's run stands before the merge. Nothing goes untested; the
+    price is that CI will sometimes find what a session would have, a round later. Small fixes to one area go together in one pull request, so
+    they share a round; a change that can cost frames stays alone, so a slowdown has one suspect.

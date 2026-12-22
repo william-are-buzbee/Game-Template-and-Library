@@ -70,7 +70,8 @@ npm run smoke            the browser tests CI runs (test/browsers.js): node test
    envelope by hand. A part the kit lacks goes in `PARTS`: its styles in `reg` with their clades (and `cores`, `params`), every parameter with
    its `label`, bands and default on its line (`test/registry.js` fails otherwise). There are no hand builders. A new plant is a `species()` in
    flora.js from grow.js's bauplans.
-2. `node build.js --test` green on both tiers; `node test/types.js` holding (or `test/types.json` lowered with `--update` when errors were
+2. The tests of what the change touches green on both tiers (`node test/<name>.js`, and `TIER=low`; `test/README.md` lists what each checks), side by side; the whole
+   suite is CI's (the root `docs/decisions.md` 32), and `node build.js --test` here is for a change whose reach is unclear; `node test/types.js` holding (or `test/types.json` lowered with `--update` when errors were
    fixed); **what it costs measured** if it touches a hot path ("Performance"); `node test/gpu.js --check` passing or `test/gpu.json` updated
    with the change.
 3. **Look at it.** `node serve.js` (or the `tethys` launch config in the repository's `.claude/launch.json`) and `dev.html` in the app's browser
@@ -169,7 +170,7 @@ islands, the region and the deep — read before placing an island or touching `
 creature), `CLOUDS.md`, `WATER.md`, `PIXEL.md`, `POLISH.md`, `COMBAT.md`, `AUDIO.md` (every number chosen blind), `LINEAGE.md` ·
 `DIRECTION.md` the game's loop; its Open list is the person's · **`DESIGN.md` the reference: a section per system, its numbers, knobs and
 reasons** · `analysis_*.md` reviews with the person's answers (project, loading, fog, sessile, creators, archipelago with its working notes, flora
-diversity, believability, review) · `CHANGELOG.md` history · `HANDOFF.md` now · `IDEAS.txt` the person's backlog · `archive/` old docs whole.
+diversity, believability, review) · `CHANGELOG.md` history · `HANDOFF.md` now · `BACKLOG.md` the person's list of 22 Dec 2026, sorted, and what is next · `IDEAS.txt` their older one · `archive/` old docs whole.
 
 ## Architecture
 
