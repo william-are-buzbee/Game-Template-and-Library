@@ -239,7 +239,7 @@ body.creator #title{opacity:0!important}
 <div id="fade" class="layer"></div>
 <canvas id="spark" class="layer"></canvas>
 <div id="stats"></div>
-<script>window.TETHYS_BUILD={v:"v11.370",wh:"a847b02941ff63d9"};</script>
+<script>window.TETHYS_BUILD={v:"v11.371",wh:"94db62d496d731e4"};</script>
 <script>
 // loader.js — the page's loader, in tethys.html only, outside the game's bundle and before it: three.js and the world cache fetched side by side, then the
 // game. Since v11.215 (three.js-ready) three.js is loaded as a module — every release after r160 is only that — with import(); its exports are copied onto
@@ -5372,6 +5372,7 @@ const PAL={
   finP:{top:[0.17,0.30,0.35],belly:[0.78,0.82,0.80],mouth:[0.06,0.04,0.04],band:[0.30,0.14,0.10],plate:[0.14,0.24,0.28],eye:[0.06,0.06,0.07]},
   coilP:{shell:[0.90,0.82,0.66],band:[0.62,0.30,0.20],flesh:[0.42,0.56,0.54],belly:[0.62,0.72,0.68],mouth:[0.05,0.06,0.07],eye:[0.80,0.84,0.76],pupil:[0.04,0.04,0.05]},
   arrow:{mantle:[0.46,0.60,0.60],belly:[0.72,0.80,0.76],ridge:[0.34,0.48,0.48],arm:[0.52,0.64,0.62],mouth:[0.05,0.06,0.07],eye:[0.82,0.86,0.80],pupil:[0.04,0.04,0.05]},
+  soarer:{mantle:[0.20,0.30,0.34],belly:[0.80,0.85,0.82],ridge:[0.13,0.20,0.23],arm:[0.15,0.23,0.27],web:[0.27,0.38,0.41],mouth:[0.05,0.06,0.07],eye:[0.84,0.86,0.76],pupil:[0.04,0.04,0.05]}, // v11.371: dark above against the sea, pale below against the sky, as the birds that fish in clear water are
   darter:{top:[0.20,0.30,0.42],belly:[0.75,0.80,0.82],mouth:[0.06,0.04,0.04],band:[0.28,0.14,0.10],eye:[0.05,0.05,0.06]},
   grazer:{top:[0.42,0.40,0.33],belly:[0.72,0.70,0.62],mouth:[0.06,0.04,0.04],band:[0.30,0.16,0.10],plate:[0.34,0.32,0.26],eye:[0.06,0.05,0.05]},
   veil:{top:[0.22,0.28,0.30],belly:[0.42,0.50,0.50],web:[0.30,0.38,0.40],ridge:[0.16,0.22,0.24],mouth:[0.04,0.05,0.06],eye:[0.72,0.76,0.70]},
@@ -5460,6 +5461,51 @@ const PLAN242=[{phi:-0.55,len:1.35,w:0.95},{phi:0.55,len:1.35,w:0.95},{phi:-1.3,
 function ringMouth(P,pal,y,z,R){P.push(part(G.cyl(R,R*1.15,R*0.7,8,true),0,y,z,pal.mouth,{r:[HPI,0,0]}));P.push(part(G.cone(R*0.38,R*0.9,4),0,y,z+R*0.35,pal.mouth,{r:[HPI,0,0]}));}
 // the three-lobed skirt at z (one up, two down and out), lobes of height h and length L on a body of radius R; returns the meshes
 function skirtTrio(g,pal,z,R,h,L){const lobes=[];for(let i=0;i<3;i++){const G3=new THREE.Group();G3.position.set(0,0,z);G3.rotation.z=i*TAU/3;g.add(G3);const m=new THREE.Mesh(merge([part(G.box(R*0.14,h,L),0,R*0.45+h/2,0,pal.mantle||pal.top,{c2:pal.belly})]),MAT);G3.add(m);lobes.push(m);}return lobes;}
+// The web wings (v11.371; LANDLIFE.md "How the ringmouths flew", FLIGHT.md): the four oar arms, two a side, with a web between them and run back along the mantle.
+// The first arm is the leading edge, out past a wrist at WING.wr of the half span to the tip; the second runs back through the web to its trailing edge at WING.fb.
+// An arm is muscle, not bone, so a wing does not fold at joints: it shortens. One pose is a mix of the wing spread and the wing drawn in along the body (k),
+// flapped by a wave that runs out along it (amp, ph), bent up at the tips by its load, its trailing edge dropped to brake.
+// The mesh is posed vertex by vertex each frame (both wings and the tail one mesh, 464 triangles), in the body's frame before the scale. o: {k, amp, ph, load, brake}.
+const WING={N:9,M:3,wr:0.42,fb:0.56,notch:0.15,fold:1.5,foldX:0.1,foldC:0.3};
+function wingLE(p,u){const h=p.span/2;return p.z+h*(0.11*smooth(0,WING.wr,u)-p.sweep*Math.pow(Math.max(0,(u-WING.wr)/(1-WING.wr)),1.5));} // the leading edge's z at u of the half span
+function wingC(p,u){const f=WING.fb,q=Math.sin(Math.PI*(u<f?u/f:(u-f)/(1-f)));return p.chord*(1-p.taper*u)*Math.sqrt(Math.max(0,1-Math.pow(u,7)))*(1-WING.notch*q*q);} // the chord, scalloped between the arms' ends
+function wingArea(p){let S=0;for(let i=0;i<60;i++)S+=wingC(p,(i+0.5)/60);return S/60*p.span;} // both wings, spread
+function webWings(g,pal,p,mat){
+  const N=WING.N,M=WING.M,nT=2*(N*M*4+(N+N-3)*8+4),pos=new Float32Array(nT*9),nor=new Float32Array(nT*9),col=new Float32Array(nT*9),h=p.span/2;
+  const web=pal.web||pal.mantle,arm=pal.arm||pal.mantle,bel=pal.belly||web,U=[];for(let i=0;i<=N;i++)U.push(i/N);
+  const sh=(c,k)=>[c[0]*k,c[1]*k,c[2]*k],mixc=(a,b,k)=>[lerp(a[0],b[0],k),lerp(a[1],b[1],k),lerp(a[2],b[2],k)];
+  let o=0;const T=(ax,ay,az,bx,by,bz,cx,cy,cz)=>{const ux=bx-ax,uy=by-ay,uz=bz-az,vx=cx-ax,vy=cy-ay,vz=cz-az;let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.sqrt(nx*nx+ny*ny+nz*nz)||1;nx/=l;ny/=l;nz/=l;
+    pos[o]=ax;pos[o+1]=ay;pos[o+2]=az;pos[o+3]=bx;pos[o+4]=by;pos[o+5]=bz;pos[o+6]=cx;pos[o+7]=cy;pos[o+8]=cz;for(let q=0;q<9;q+=3){nor[o+q]=nx;nor[o+q+1]=ny;nor[o+q+2]=nz;}o+=9;};
+  {let c=0;const tri=q=>{for(let k=0;k<3;k++){col[c++]=q[0];col[c++]=q[1];col[c++]=q[2];}}; // the colours once, in the order pose() writes the triangles
+    for(let s=0;s<2;s++){for(let i=0;i<N;i++)for(let j=0;j<M;j++){const u=(i+0.5)/N,v=(j+0.5)/M,top=sh(mixc(web,arm,0.55*smooth(0.55,1,u)+0.25*(v>0.6?1:0)),1.05-0.05*j-0.03*(i%2)),bot=mixc(bel,arm,0.75*smooth(0.7,1,u)+(v>0.66?0.35:0));tri(top);tri(top);tri(bot);tri(bot);}
+      for(let i=0;i<N+N-3;i++)for(let q=0;q<4;q++){const cc=q<2?arm:mixc(arm,bel,0.5);tri(cc);tri(cc);}tri(sh(web,0.95));tri(sh(web,0.82));tri(bel);tri(bel);}}
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('normal',new THREE.BufferAttribute(nor,3));geo.setAttribute('color',new THREE.BufferAttribute(col,3));
+  geo.boundingSphere=new THREE.Sphere(V3(0,p.y,p.z-0.3*h),h*1.15);
+  const mesh=new THREE.Mesh(geo,mat);mesh.frustumCulled=false;g.add(mesh);
+  const G3=new Float32Array((N+1)*(M+1)*3),L3=new Float32Array((N+1)*3),B3=new Float32Array((N-2)*3),th=p.th/2;
+  const tube=(A,n,r0,r1,sx)=>{let px=0,py=0,pz=0,qx=0,qy=0,qz=0;for(let i=0;i<=n;i++){const a=Math.max(0,i-1)*3,b=Math.min(n,i+1)*3,dx=A[b]-A[a],dz=A[b+2]-A[a+2],l=Math.sqrt(dx*dx+dz*dz)||1,r=lerp(r0,r1,i/n),ex=-dz/l*r*sx,ez=dx/l*r*sx,cx=A[i*3],cy=A[i*3+1],cz=A[i*3+2]; // a square rod on its edge, along the arm
+      if(i){const a0=[px+qx,py,pz+qz],a1=[px,py+qy,pz],a2=[px-qx,py,pz-qz],a3=[px,py-qy,pz],b0=[cx+ex,cy,cz+ez],b1=[cx,cy+r,cz],b2=[cx-ex,cy,cz-ez],b3=[cx,cy-r,cz],R=[[a0,a1,b1,b0],[a1,a2,b2,b1],[a2,a3,b3,b2],[a3,a0,b0,b3]];
+        for(const e of R){const [a,b,c,d]=e;if(sx>0){T(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2]);T(a[0],a[1],a[2],c[0],c[1],c[2],d[0],d[1],d[2]);}else{T(a[0],a[1],a[2],c[0],c[1],c[2],b[0],b[1],b[2]);T(a[0],a[1],a[2],d[0],d[1],d[2],c[0],c[1],c[2]);}}}
+      px=cx;py=cy;pz=cz;qx=ex;qy=r;qz=ez;}};
+  const pose=q=>{o=0;const k=clamp(q.k+0.22*q.amp*Math.max(0,-Math.sin(q.ph)),0,1),fl=1-0.85*k; // the upstroke drawn in a little, as a bird's and a bat's are
+    for(let s=0;s<2;s++){const sx=s?-1:1;let X=p.x,Y=p.y;
+      for(let i=0;i<=N;i++){const u=U[i],c=wingC(p,u)*lerp(1,WING.foldC,k),z=lerp(wingLE(p,u),p.z+0.05-WING.fold*u,k);
+        if(i){const um=(u+U[i-1])/2,a=(p.dih+q.amp*(0.3+0.7*um)*Math.cos(q.ph-0.9*um)+(0.05+0.09*(q.load-1))*um*2)*fl,d=h/N*lerp(1,WING.foldX,k);X+=d*Math.cos(a);Y+=d*Math.sin(a);}
+        const tw=c*(-0.05+0.5*q.amp*u*Math.sin(q.ph-0.9*u)-0.35*q.brake)*fl;
+        for(let j=0;j<=M;j++){const v=j/M,e=(i*(M+1)+j)*3;G3[e]=sx*X;G3[e+1]=Y+v*tw+4*v*(1-v)*c*0.05*(0.6+0.6*q.load)*fl;G3[e+2]=z-v*c;}
+        L3[i*3]=sx*X;L3[i*3+1]=Y;L3[i*3+2]=z;}
+      for(let i=0;i<N;i++)for(let j=0;j<M;j++){const a=(i*(M+1)+j)*3,b=((i+1)*(M+1)+j)*3,c=b+3,d=a+3,W=G3;for(let f=0;f<2;f++){const y=f?-th:th;
+          if((f===0)===(sx>0)){T(W[a],W[a+1]+y,W[a+2],W[b],W[b+1]+y,W[b+2],W[c],W[c+1]+y,W[c+2]);T(W[a],W[a+1]+y,W[a+2],W[c],W[c+1]+y,W[c+2],W[d],W[d+1]+y,W[d+2]);}
+          else{T(W[a],W[a+1]+y,W[a+2],W[c],W[c+1]+y,W[c+2],W[b],W[b+1]+y,W[b+2]);T(W[a],W[a+1]+y,W[a+2],W[d],W[d+1]+y,W[d+2],W[c],W[c+1]+y,W[c+2]);}}}
+      tube(L3,N,p.w,p.w*0.3,sx);
+      const nb=N-3;for(let i=0;i<=nb;i++){const f=i/nb,uf=f*WING.fb*N,i0=Math.min(N-1,Math.floor(uf)),fr=uf-i0,v=0.15+0.85*Math.pow(f,1.3),jf=v*M,j0=Math.min(M-1,Math.floor(jf)),fj=jf-j0,at=(a,b)=>(a*(M+1)+b)*3; // the second arm, laid in the web
+        for(let e=0;e<3;e++)B3[i*3+e]=lerp(lerp(G3[at(i0,j0)+e],G3[at(i0,j0+1)+e],fj),lerp(G3[at(i0+1,j0)+e],G3[at(i0+1,j0+1)+e],fj),fr);}
+      tube(B3,nb,p.w*0.8,p.w*0.25,sx);
+      const kt=1-0.75*k,x1=p.tw*0.5*kt,x2=0.12*p.tw*kt,z0=p.tz+0.12,z1=p.tz-p.tl*0.8,z2=p.tz-p.tl*(0.55+0.3*k),dy=-p.tl*(0.45*q.brake+0.06*q.amp*Math.sin(q.ph)); // the tail: the fins a squid has at its mantle's end, flat, forked, dropped to brake
+      for(let f=0;f<2;f++){const y=p.ty+(f?-th:th),A=[0.02*sx,y,z0],B=[sx*x1,y+dy,z1],C=[sx*x2,y+dy*0.8,z2],D=[0,y+dy*0.7,z2+0.05*p.tl];
+        if((f===0)===(sx>0)){T(...A,...B,...C);T(...A,...C,...D);}else{T(...A,...C,...B);T(...A,...D,...C);}}}
+    geo.attributes.position.needsUpdate=true;geo.attributes.normal.needsUpdate=true;};
+  pose({k:0,amp:0,ph:0,load:1,brake:0});return {mesh:mesh,pose:pose,pos:pos};}
 // The coiled shell of the coilshells: a log spiral of N spheres from R0 to R1 (1.75 turns), banded, spined on the outer whorl if
 // asked. Parts pushed to S. Three carries: the Earth read (the yz plane round (cy,cz), the aperture at the mantle: a nautilus); flat
 // (v11.8: the xz plane at height cy, a wheel carried level — the person: "sitting flatside on top of the animal"); up (v11.8.2, the
@@ -8413,6 +8459,38 @@ const PARTS = {
     }
   },
   // ---------- hingeshells (buildRaptor's choices) ----------
+  // the web wings (v11.371, FLIGHT.md): the ringmouths' four oar arms as two wings (creatures_builders.js webWings). Their area and span go to derive
+  // (wingS, wingB) and from there to the flight (flight.js); folded in the water they are no propulsor
+  wings: {
+    reg:{
+      web:{clades:['ringmouths'],cores:['mantle']}
+    },
+    cost: 6,
+    params: {
+      span: {label: 'span', k: 'len', b: [3, 8], x: [1, 14], d: F => F.L * 6.5},
+      chord: {label: 'chord at the root', k: 'len', b: [0.4, 1.4], x: [0.2, 3], d: F => F.L * 1.0},
+      taper: {label: 'taper', k: 'k', b: [0.3, 0.8], x: [0, 0.95], d: 0.6},
+      sweep: {label: 'sweep of the tips', k: 'k', b: [0.1, 0.5], x: [0, 0.8], d: 0.28},
+      dih: {label: 'tilt up', k: 'k', b: [0, 0.2], x: [-0.2, 0.5], d: 0.05},
+      x: {label: 'x (out)', k: 'len', b: [0, 0.4], x: [0, 1], d: F => F.Rmax * 0.6},
+      y: {label: 'y (up)', k: 'len', b: [-0.1, 0.3], x: [-1, 1], d: F => F.Rmax * 0.45},
+      z: {label: 'z (fore–aft)', k: 'z', b: [-0.3, 0.5], x: [-2, 2], d: F => (F.anchors.collar ? F.anchors.collar.z * 0.8 : 0)},
+      tl: {label: 'tail length', k: 'len', b: [0.2, 0.8], x: [0, 2], d: F => F.L * 0.5},
+      tw: {label: 'tail width', k: 'len', b: [0.2, 1], x: [0, 3], d: F => F.L * 0.6},
+      w: {label: 'arm width', k: 'len', b: [0.02, 0.12], x: [0.01, 0.4], d: F => F.Rmax * 0.3},
+      th: {label: 'web thickness', k: 'len', b: [0.003, 0.02], x: [0.002, 0.1], d: 0.005}
+    },
+    build: (ctx, p0) => {
+      const p = Object.assign({}, p0, {tz: ctx.F.tail, ty: ctx.F.Rmax * 0.1}), S = wingArea(p), out = {wingS: S, wingB: p.span + 2 * p.x, mass: p.span * p.w * p.w * 1.6 + S * p.th};
+      if (ctx.fp) return out; // the calculator's dry build: the numbers, no mesh
+      const W = webWings(ctx.bf || ctx.g, ctx.pal, p, ctx.mat), show = {k: 0, amp: 0, ph: 0, load: 1, brake: 0}, ck = ctx.clock(4.5, 0.3);
+      out.anim = (t, spd, st) => {
+        if (st.fly) {W.pose(st.fly); return;} // the player's (flight.js flyLook)
+        show.k = st.withdrawn ? 1 : 0; show.amp = 0.28; show.ph = ck(t, spd); W.pose(show); // the picker, the bestiary, the lab: spread and beating slowly
+      };
+      return out;
+    }
+  },
   comb: {
     reg:{
       rake:{clades:['hingeshells'],params:['n','y','z','w','len','snap','sieve']},
@@ -9548,6 +9626,7 @@ const DERIVE_K = {
   ceilL: 60, // m: the length the speed ceiling bends at (CREATOR.md, The size ceiling, item 4). Power ∝ L³ against drag ∝ L²v³ has no ceiling, but a burst is an anaerobic store that lasts ~mass^0.25 while the time to reach speed grows faster (Hirt et al. 2017: the fastest animals are mid-sized) — past ceilL speed is flat in L
   ceilN: 4, // how sharply: the factor is (1+(L/ceilL)^n)^(-lenExp/n) — 0.999 at the abyssal's 19 m, 0.994 at 30 m, 0.93 at 60, and a 600 m body does what a 60 m one does
   accel: 1.4, // 1/s: the rate a body closes on the speed it wants, at thrust/drag 1 and 1 t (the three presets' hand numbers fit 0.97 of this)
+  sac: 0.25, // v11.371: a flyer's mantle holds air for this share of its volume (birds' and pterosaurs' air sacs)
   accMass: 0.15, // accel against mass: falls with it, gently — no ceiling term: a 10⁶ t body is already at 0.12 of a 1 t one's
   turn: 8, // rad/s at 1 m long (the roster's fit over thirty kinds: 1.04, spread ×1.5 — a facing rate, the loosest of the three)
   turnExp: 0.85, // turn against length: 0.04 rad/s at 600 m needs no ceiling either
@@ -9639,6 +9718,8 @@ function deriveBody(spec0) {
     capped = 0,
     eyes = 0,
     filter = 0,
+    wingS = 0,
+    wingB = 0,
     zmin = F.tail,
     zmax = F.nose;
   const fins = F.fins ? F.fins.slice() : [];
@@ -9663,6 +9744,7 @@ function deriveBody(spec0) {
     if (r.paddle) flaps = true;
     if (r.reach) reach = Math.max(reach, r.reach);
     if (r.fins) for (const q of r.fins) fins.push(q);
+    if (r.wingS) {wingS += r.wingS; wingB = Math.max(wingB, r.wingB);} // v11.371: the wings (flight.js)
     if (r.filter) filter += r.filter; // v11.85: the sieve's area (the combs, a webbed net that sieves) — the filter feeder's intake is this × the water it passes (creatures_ai.js filterIntake)
     if (r.streamline) cd *= r.streamline;
     if (r.capped) capped = r.capped;
@@ -9756,6 +9838,9 @@ function deriveBody(spec0) {
     jetImp: jetImp,
     reach: +(reach * s + L * 0.5).toFixed(1),
     filter: +filter.toFixed(3), // m² of sieve (v11.85, PLANKTON §11): 0 on a body with none — the stomach then has no swarm in its model
+    wingS: +(wingS * s2).toFixed(4), // m² of wing, both, and their span in m (v11.371): 0 on a body with none
+    wingB: +(wingB * s).toFixed(3),
+    wingM: wingS > 0 ? +((vol - DERIVE_K.sac * F.volume * s3) * dens * 1000).toFixed(2) : 0, // the flyer's mass in kg (`mass` is tonnes to the hundredth, ten kilos): the mantle's cavity, a sea ringmouth's jet, holds air (the lung), a quarter of the body
     cost: cost,
     length: +L.toFixed(2),
     form: fm ? +fm.form.toFixed(2) : 1, // v11.247: the shape's drag, × the core's cd (1: a swimmer's outline)
@@ -10073,6 +10158,25 @@ const SPECS = {
       {kind: 'mouth', style: 'beak'},
       {kind: 'skirt'},
       {kind: 'arms', style: 'jet', each: [{phi: -0.55, len: 1.35, w: 0.95, mirror: true}, {phi: -1.3, len: 0.5, w: 1.7, sp: 0.7, mirror: true}, {phi: -2.05, len: 0.5, w: 1.7, sp: 0.7, mirror: true}, {phi: -2.9, len: 0.5, w: 1.4, sp: -0.15, mirror: true}], n: 8, len: 0.8, w: 0.08, segs: 3, ks: 80, damp: 10}
+    ],
+    behaviour: {role: 'hunter'}
+  },
+  // the soarer (v11.371; FLIGHT.md; a working name): the flying ringmouth of the far continents, the crosser's larger cousin (LANDLIFE.md). 3 m across, about 5 kg:
+  // its four oar arms are its wings, the two grasp arms the spear it dives with, the two keel arms its legs, the fins at its mantle's end its tail
+  soarer: {
+    id: 'soarer',
+    clade: 'ringmouths',
+    size: 0.5,
+    s: 0.4,
+    coat: 'soarer',
+    core: {kind: 'mantle', L: 1.1, R: 0.16, beat: [1.4, 0.3]},
+    parts: [
+      {kind: 'ridge'},
+      {kind: 'eyes', style: 'collar', n: 8},
+      {kind: 'eyes', style: 'cluster', n: 3},
+      {kind: 'mouth', style: 'beak'},
+      {kind: 'wings', style: 'web', span: 7.2, chord: 1.2, w: 0.05, x: 0.06},
+      {kind: 'arms', style: 'jet', each: [{phi: -2.05, len: 0.7, w: 1.1, sp: 0.06, mirror: true}, {phi: -2.75, len: 1.35, w: 0.9, sp: -0.12, mirror: true}], n: 4, z: 0.44, len: 0.62, w: 0.055, segs: 3, ks: 90, damp: 11}
     ],
     behaviour: {role: 'hunter'}
   },
@@ -12985,6 +13089,7 @@ const DEFS={
   darter:{build:()=>compile(SPECS.darter),stock:8,size:0.6,pace:0.65,flee:true,hp:1,edible:true,food:14,role:'boid'},
   glim:{build:()=>compile(SPECS.glim),size:0.55,pace:0.6,flee:true,hp:1,edible:true,food:12,role:'boid'},
   arrow:{build:()=>compile(SPECS.arrow),size:1.0,hp:1,edible:true,food:24,role:'hunter',jetter:true,prey:['darter','flicker','scuttle','sifter'],detect:14,reach:0.9,dmg:0,biteCD:1,home:26,cruise:8,cruiseF:0.5,cool:2}, // jetter (v11.228): mantle-first with the arms trailing in the chase (PLANET, the jet pose) — only the player's line carried it
+  soarer:{build:()=>compile(SPECS.soarer),size:0.5,hp:1,edible:true,food:10,role:'hunter',jetter:true,prey:['darter','flicker','sifter','glim'],detect:40,reach:0.7,dmg:0,biteCD:1,home:200,cruise:40,cruiseF:0.5,cool:2,clear:0.22}, // v11.371 (FLIGHT.md): the flyer, the player's only yet: no SPAWN row, so none lives in the world
   grazer:{build:()=>compile(SPECS.grazer),stock:3,size:2.6,venom:{kind:'sting'},pace:0.55,flee:true,hp:70,role:'graze',home:32,floor:true}, // mortal since v11.26: the ridge's and the sickle's meal (it was 1e9 and every hunt ended bored)
   veil:{build:()=>compile(SPECS.veil),size:16,pace:0.19,hp:900,role:'wander',home:200,cruise:70,cruiseF:1},
   great:{build:()=>compile(SPECS.great),size:6,ram:5,dmg:12,radius:9,reach:5.2,hp:600,role:'hunter',prey:['player','grazer','eel','plough'],detect:30,biteCD:2,home:60,cruise:10,cruiseF:0.4,cool:6}, // v11.230 (BEHAVIOUR §4, the ringmouths' pass): the shelf's apex hunts at last — the shelf's bodies of a tonne and more — its ram the strike's opening blow (landBite): the prey stunned, then the beak. To v11.229 a 'coil' that rammed the player and ate nothing. Not the lurker: on the ledger the great took a third of them (103k → 72k at 120 days against main's 101k), and live its venom makes it a risk the great rarely takes
@@ -13042,6 +13147,7 @@ const DEFS={
 // its clade's founder (FOUNDER_OF: the species a new game offers for it; v11.309 — the three preset rows were struck with the player-only species). This is the seam §8.2's derived DEFS replaces: when role, prey, reach and diet are inferred from the build, founderDef goes and
 // lineKind reads the inference; until then a sickle's line eats what a sickle eats however its body is edited.
 const FOUNDER_OF={ringmouths:'arrow',slowbloods:'needle',hingeshells:'scuttle'}; // v11.309 (PLANET, the roster's head; the person, 10 Dec 2026): each clade's founder in a new game, a species of the world — the arrow, the needle, and the scuttle (the person: "let the player begin as a land animal"); founderOf's last resort
+const FOUNDER_ALSO={soarer:1}; // v11.371 (the person, 22 Dec 2026: the flyer): offered in a new game's row beside the three, from the first visit; its clade's founder stays the arrow
 function founderOf(spec){if(!spec)return null;if(spec.founder&&DEFS[spec.founder])return spec.founder;if(spec.id){if(DEFS[spec.id])return spec.id;const r=String(spec.id).replace(/-\d+$/,'');if(DEFS[r])return r;}return FOUNDER_OF[spec.clade]||null;} // v11.309: the root's pattern was /-d+$/ (a letter d), so a child's id never came back to its founder's
 function founderDef(spec){const k=founderOf(spec);return k?DEFS[k]:null;}
 // The physics off the build (v11.71): top is derive's speed, speed is what the AI has always read (top × pace), flee the top speed where a kind bolts,
@@ -13350,6 +13456,7 @@ const ROSTER=[
   {id:'plumb',clade:'ringmouths',family:'straightshells',niche:'hangs at walls, drops on what passes under'},
   {id:'quill',clade:'ringmouths',family:'straightshells',niche:'hangs among the weed\'s stalks, drops on the small'},
   {id:'arrow',clade:'ringmouths',family:'jetters',niche:'small-prey hunter, in packs'},
+  {id:'soarer',clade:'ringmouths',family:'flyers',niche:'soars from cloud to cloud, dives for fish',new:true},
   {id:'lurker',clade:'ringmouths',family:'crawlers',niche:'floor ambush, grab',floor:true},
   {id:'watcher',clade:'ringmouths',family:'crawlers',niche:'a curious omnivore',floor:true},
   {id:'pall',clade:'ringmouths',family:'the deep line',niche:'the dark\'s resident'},
@@ -13549,7 +13656,7 @@ function auTick(dt,P,play){
   auP(AU.cur.out.gain,B*0.14*Math.pow(clamp(cur/1.3,0,1),1.4)*(1-k),0.25);auP(AU.cur.f.frequency,300+500*Math.min(1,cur),0.25);
   const crk=B*0.025*nut*smooth(140,8,depth)*(0.55+0.45*(1-K.skyL))*(1-k);auP(AU.crk[0].out.gain,crk,0.3);auP(AU.crk[1].out.gain,crk*0.9,0.3);
   auP(AU.heat.out.gain,B*0.05*heat*(1-k),0.3);
-  const wind=Math.hypot(K.wind[0],K.wind[1])/WIND_U;auP(AU.wind.out.gain,B*0.1*wind*k,0.3);auP(AU.rainAir.out.gain,B*0.09*K.rainA*k,0.3);auP(AU.rainHush.out.gain,B*0.06*K.rainA*k,0.3);
+  const wind=Math.hypot(K.wind[0],K.wind[1])/WIND_U,rush=play&&P.fl.on?Math.min(2.5,P.fl.v*P.fl.v/250):0;auP(AU.wind.out.gain,B*0.1*Math.max(wind,rush)*k,rush>0?0.12:0.3); /* v11.371: a flyer hears its own speed */auP(AU.rainAir.out.gain,B*0.09*K.rainA*k,0.3);auP(AU.rainHush.out.gain,B*0.06*K.rainA*k,0.3);
   // the body: the flow past it (by speed, a swish on a turn), the finback's beat as a slow swell, the scrape on rock, the brush through weed
   if(play&&P.clade){const C=P.clade,vmax=C.speed*(C.sprint||1),yr=P.angV||0; // the body's own turn (player.js faceToward, v11.77)
     let s=clamp(P.spd/vmax,0,1.3)+clamp(yr*0.12,0,0.3);AU.ph+=dt*(1.1+P.spd*0.22);const beat=C.spec.clade==='slowbloods'?0.7+0.3*Math.sin(AU.ph*TAU):1;
@@ -16665,6 +16772,92 @@ function cullFar(){
   shrubPack(); // v11.347: the far ground plants, every region's in one mesh
 }
 
+// flight.js — flight (v11.371; FLIGHT.md; the person, 22 Dec 2026: "I want to be able to soar through the clouds"): the air a flyer moves through, and a winged body in it.
+// Earth's air at 1 g (TETHYS.md), so a wing here is a wing there: lift ½ρV²S·CL at right angles to the flow, up to a stall; drag from the skin (CD0) and from the lift
+// itself (CL²/πeA); weight. Nothing is scripted — a glide's slope, the speed it trims at, the height a dive buys back and the radius of a circle all come from the body's
+// mass, wing area and span, which derive reads off its spec (creatures_spec.js wings, wingS, wingB). What the animal does by itself is what a bird does
+// by itself: it banks to turn, keeps its speed over its stall by lowering its nose, draws its wings in as it goes faster.
+// The keys: w flies where you look (without free look it always does), a and d bank into a circle, space beats the wings, shift beats them hard, s brakes, c folds and dives.
+// Off the ground or the water, space launches. In the water it is a small jetter with its wings folded (player.js), on land it walks, slowly.
+// rho kg/m³; cl, clB the lift coefficient at the stall, wings plain and braked; cd0, cdB the skin's drag and the brake's; e the span's efficiency; cla lift per rad of attack; n the most g it pulls;
+// tuck the span and area a folded wing loses, and cdT the drag folded; turn, turnMax the heading's rate (1/s, rad/s) and climb the path's; roll the bank's rate
+// (1/s); bank, bankK the steepest bank steering by the look and by a and d; pw, pb W/kg of body: the steady beat and the hard one (steady climbs ~0.7 m/s, a bar-headed goose's over the Himalaya;
+// hard ~3); rest, tire, tireB s to rest from empty, to empty at the steady beat and at the hard; weak the steady beat's share when spent: level flight, no climb
+const FLY={rho:1.2,cl:1.5,clB:2,cd0:0.03,cdB:0.2,e:0.9,cla:4.6,n:4,tuck:[0.62,0.6],cdT:0.045,turn:2.2,turnMax:1.8,climb:2,roll:5,bank:1.1,bankK:0.7,pw:14,pb:42,tMax:0.95,rest:40,tire:240,tireB:12,weak:0.55,
+  beat:[2.1,3.1],amp:[0.5,0.85],wet:2.5,vMax:55,launch:{sea:[9,7],land:[8,6],free:2.5,cd:1.2},walk:1.4};
+// The air: the wind by height (a log profile over the waves, z0 m of roughness: slower in the lee of a trough, so a low flyer in a strong wind has less against it), and what
+// rises. Clouds (CLOUDS.md §20): up m/s in the core of a cloud at its fastest growth, down as it dies, sink between them; below its base a share of that, down to `low` near the sea. A
+// shower: tower m/s in it while it grows, rain falling air under it once it pours. A front's edge (§21) front m/s. A slope the wind climbs: the wind along it times its steepness, fading over rh m.
+const UPDR={up:4.5,down:1.6,sink:0.35,low:0.3,tower:8,rain:4,front:2.8,ridge:[-2,5],rh:200,z0:0.0004,every:0.1,ease:3};
+function airAt(x,y,z,o){ // the air's velocity at a point, m/s → o.x, o.y, o.z
+  const K=SKY,fx=x-K.windOff[0],fz=z-K.windOff[1],g=sampleH(x,z),sea=Math.max(g,waveH(x,z)),a=Math.max(y-sea,0.02),f=Math.min(Math.log(1+a/UPDR.z0)/Math.log(1+10/UPDR.z0),1.3);
+  o.x=K.wind[0]*f;o.z=K.wind[1]*f;let w=0;
+  const base=cldBaseAt(x,z),up=(y-base)/CLOUD_T,pr=(y<base?lerp(UPDR.low,1,smooth(0.1*base,base,y)):1-smooth(0.7,1.05,up))*smooth(0,40,a); // the column's share at this height
+  const n=cldN(x,z,fx,fz,FZ0),gr=clamp(-CLD_LF[1]/CLD_LIFE.a*1.4,-1,1),th=cldTh0(),d=smooth(th-0.04,th+0.08,n); // CLD_LF: cldN's own cldLife, its growth and its decay
+  w+=pr*(d*(gr>0?UPDR.up*(0.25+0.75*gr):UPDR.down*gr)-UPDR.sink*(1-d));
+  for(let i=0;i<2&&i<CELLS.length;i++){const c=CELLS[i],dx=x-c.x,dz=z-c.z,r2=(dx*dx+dz*dz)/(c.R*c.R),yg=1-smooth(0.35,0.6,c.t/SHWR.life);
+    w+=pr*c.s*yg*UPDR.tower*Math.exp(-r2*3);if(y<base)w-=c.s*(1-yg)*UPDR.rain*smooth(1,0.5,Math.sqrt(r2)/SHWR.shaft)*smooth(0,120,a);}
+  for(let i=0;i<2&&i<FRONTS.length;i++){const q=FRONTS[i],dx=x-q.x,dz=z-q.z,e=(Math.sqrt(dx*dx+dz*dz)-q.r)/CLD_FNT.w;w+=UPDR.front*Math.min(q.s,1)*Math.exp(-2*e*e)*smooth(0,150,a)*(1-smooth(1200,1700,y));}
+  if(a<5*UPDR.rh){const r=50,H=(u,v)=>Math.max(sampleH(u,v),TIDE);w+=clamp(K.wind[0]*(H(x+r,z)-H(x-r,z))/(2*r)+K.wind[1]*(H(x,z+r)-H(x,z-r))/(2*r),UPDR.ridge[0],UPDR.ridge[1])*Math.exp(-a/UPDR.rh);}
+  o.y=w;return o;}
+const _air={x:0,y:0,z:0};
+/** @returns {any} the flight's state on the player (player.fl), one shape: on: in the air; k, amp, ph, load, brake the wings' (webWings pose); bank rad, right down positive; yaw the course held; v airspeed; aoa; tired 0 fresh..1 spent; free s of launch power left; cd, out: the launch's wait and the s it is flying whatever the water says; ax, ay, az the air here, tx, ty, tz what it eases to, at the s to the next reading */
+function flyState(){return {on:false,k:1,amp:0,ph:0,load:1,brake:0,bank:0,yaw:0,v:0,aoa:0,tired:0,free:0,cd:0,out:0,ax:0,ay:0,az:0,tx:0,ty:0,tz:0,at:-1};}
+function wingsOf(st,j){ // the flight's constants for a clade (player.js playerClade), from derive's: j a juvenile's scale. vs the stall, vg the speed of the flattest glide, m/s
+  if(!(st.wingS>0))return null;const S=st.wingS*j*j,b=st.wingB*j,m=st.wingM*j*j*j,A=b*b/S,q=2*m*GRAV/(FLY.rho*S),cl=Math.min(Math.sqrt(FLY.cd0*Math.PI*FLY.e*A),0.8*FLY.cl);
+  return {S:S,b:b,m:m,A:A,vs:Math.sqrt(q/FLY.cl),vg:Math.sqrt(q/cl)};}
+function flyLaunch(P,C,sea){ // off the water: one gulp out through the funnel, as a flying squid goes (they leave the water at 9–11 m/s); off the ground: every arm at once
+  const L=FLY.launch,f=P.fl,u=sea?L.sea:L.land,cy=-Math.sin(P.yaw),cz=-Math.cos(P.yaw),k=1-0.25*f.tired;f.out=0.35;f.cd=L.cd;f.free=L.free;f.k=Math.min(f.k,0.4);f.yaw=P.yaw;P.byaw=P.yaw;
+  P.vel.set(cy*u[0]*k,u[1]*k,cz*u[0]*k);P.grounded=false;P.wasGrounded=false;if(sea){P.pulse=1;thump(0.3,300,90,null,1.6,0.4);}else thump(0.2,120,50,null,1.2,0.2);}
+function flyStep(P,C,dt,mx,mz,my,hard,still){ // one step in the air: the velocity and the facing (player.js moves it, and takes the ground and the water from there)
+  const f=P.fl,W=C.flies,K=FLY,v=P.vel,free=!!FX.freeLook,look=!still&&(!free||mz>0);
+  P.heldT=Math.max(0,P.heldT-dt);P.grabT=Math.max(0,P.grabT-dt);if(P.grabT<=0||(P.grab&&!P.grab.alive))P.grab=null;P.rollBias=0;
+  const first=!f.on;if(first){f.on=true;f.at=-1;f.bank=0;}
+  // the air here: read ten times a second, eased between
+  if((f.at-=dt)<=0){const s=f.at<-0.5;airAt(P.pos.x,P.pos.y,P.pos.z,_air);f.tx=_air.x;f.ty=_air.y;f.tz=_air.z;f.at=UPDR.every;if(s){f.ax=f.tx;f.ay=f.ty;f.az=f.tz;}}
+  {const e=1-Math.exp(-UPDR.ease*dt);f.ax+=(f.tx-f.ax)*e;f.ay+=(f.ty-f.ay)*e;f.az+=(f.tz-f.az)*e;}
+  let ux=v.x-f.ax,uy=v.y-f.ay,uz=v.z-f.az,V=Math.sqrt(ux*ux+uy*uy+uz*uz);f.v=V;
+  if(V>0.5){ux/=V;uy/=V;uz/=V;}else{const b=bodyFwd(P,T1);ux=b.x;uy=b.y;uz=b.z;}
+  const gam=Math.asin(clamp(uy,-1,1)),hz=Math.max(0.05,Math.sqrt(ux*ux+uz*uz)),psi=ux*ux+uz*uz>1e-6?Math.atan2(-ux,-uz):P.byaw;
+  if(first)f.yaw=psi; // the course it holds is its heading through the air, not over the ground
+  // the wings: folded by c, drawn in with speed, spread to brake or turn
+  const dive=!still&&my<0,brake=!still&&mz<0&&!dive,beat=!still&&(my>0||hard)&&!dive,kT=dive?1:brake?0:clamp((V-1.6*W.vg)/45,0,0.45)*(1-Math.min(1,Math.abs(f.bank)))*clamp(1.6-0.5*f.load,0,1); // spread again to pull: the lift's own drag goes by the span squared
+  f.k+=(kT-f.k)*(1-Math.exp(-(dive?5:4)*dt));f.brake+=((brake?1:0)-f.brake)*(1-Math.exp(-5*dt));
+  const S=W.S*(1-K.tuck[1]*f.k),b=W.b*(1-K.tuck[0]*f.k),q=0.5*K.rho*V*V,clm=lerp(K.cl,K.clB,f.brake);
+  // where it wants to go: the look, or the course it holds; on the beat it climbs; its nose never higher than its speed can pay for
+  let yc=f.yaw,gc=dive?-1.25:beat?0.35:0,bk=null;if(look){yc=P.yaw;gc=dive?Math.min(P.pitch,-0.15):P.pitch;f.yaw=psi;}
+  if(mx&&!still){bk=mx*K.bankK;f.yaw=psi;}
+  if(!dive){const vs=W.vs*Math.sqrt(K.cl/clm),r=(V-vs)/(W.vg-W.vs);gc=Math.min(gc,r<1?lerp(-0.35,0,Math.max(r,-0.5)):1.3*smooth(1,5,r));}
+  const dg=clamp(K.climb*(gc-gam),-1.6,1.6),dpsi=clamp(K.turn*(dive?0.35:1)*wrapA(yc-psi),-K.turnMax,K.turnMax);
+  const up=Math.max(0,GRAV*Math.cos(gam)+V*dg),lat=-V*hz*hz*dpsi; // m/s²: what the wings must give across the path, up (never less than nothing but to tip into a dive: over the top of a climb it falls free) and to the right (hz twice: near the vertical a heading means little)
+  const bT=bk!==null?bk:clamp(Math.atan2(lat,Math.max(up,4)),dive?-0.5:-K.bank,dive?0.5:K.bank);f.bank+=clamp((bT-f.bank)*K.roll,-3.2,3.2)*dt;
+  const cb=Math.cos(f.bank),sb=Math.sin(f.bank),aMax=Math.min(q*S*clm/W.m,K.n*GRAV),aL=Math.min((GRAV*Math.cos(gam)+V*dg)/Math.max(cb,0.35),aMax),L=Math.max(aL,dive?-0.5*aMax:0),cl=q*S>1e-6?L*W.m/(q*S):0;f.load=L/GRAV;
+  // drag; near the water or the ground the lift costs less (the vortices have no room: half at a seventh of the span)
+  const hgt=Math.max(0.05,P.pos.y-Math.max(groundAt(P.pos.x,P.pos.z),waveH(P.pos.x,P.pos.z))),ge=(16*hgt/b)*(16*hgt/b),aD=(q*S*(lerp(K.cd0,K.cdT,f.k*f.k)+K.cdB*f.brake+cl*cl/(Math.PI*K.e*b*b/S)*ge/(1+ge)))/W.m;
+  // the beat: power over speed, in pulses on the downstroke; hard tires it in seconds, steady in minutes, a glide rests it
+  let pw=0;f.free=Math.max(0,f.free-dt);if(f.free>0&&!dive)pw=K.pb;else if(beat){const h=hard&&f.tired<0.98;pw=h?K.pb:K.pw*lerp(1,K.weak,smooth(0.8,1,f.tired));f.tired=Math.min(1,f.tired+dt/(h?K.tireB:K.tire));}
+  if(!(pw>0)||f.free>0)f.tired=Math.max(0,f.tired-dt/K.rest);
+  const hd=pw>=K.pb*0.9,aT0=pw>0?(hd?K.amp[1]:K.amp[0]):0;f.amp+=(aT0-f.amp)*(1-Math.exp(-4*dt));
+  if(f.amp>0.02||pw>0){const p0=f.ph;f.ph=(f.ph+TAU*(hd?K.beat[1]:K.beat[0])*dt)%TAU;if(f.ph<p0&&pw>0)thump(hd?0.12:0.07,130,55,null,1.4,0.5);}else f.ph=0; // 0: the top of the stroke, its whoosh as it starts down
+  const aT=Math.min(pw/Math.max(V,4),K.tMax*GRAV)*(1+0.7*Math.sin(f.ph));
+  // the sum: along the flow the beat less the drag; across it the lift, up in the path's own plane by cos bank, to the right by sin; the weight, less what the water holds up
+  const nx=-ux*uy/hz,ny=hz,nz=-uz*uy/hz,rx=-uz/hz,rz=ux/hz,al=aT-aD,lu=L*cb,lr=L*sb;
+  v.x+=(ux*al+nx*lu+rx*lr)*dt;v.y+=(uy*al+ny*lu-GRAV*(1-P.sub))*dt;v.z+=(uz*al+nz*lu+rz*lr)*dt;
+  if(P.sub>0&&f.out<=0)v.multiplyScalar(Math.exp(-K.wet*P.sub*dt)); // through a crest
+  const vl=v.length();if(vl>K.vMax)v.multiplyScalar(K.vMax/vl);
+  // the facing: along the flow, raised by the angle the wing meets it at
+  const aT1=clamp(cl/K.cla,-0.15,0.45)*Math.max(0,cb)*(1-0.8*f.k);f.aoa+=(aT1-f.aoa)*(1-Math.exp(-6*dt));
+  const y0=P.byaw,p0=P.bpitch,e=1-Math.exp(-12*dt);P.byaw=wrapA(P.byaw+wrapA(psi-P.byaw)*e);P.bpitch=clamp(P.bpitch+(clamp(gam+f.aoa,-PITCH_MAX,PITCH_MAX)-P.bpitch)*e,-PITCH_MAX,PITCH_MAX);
+  const dy=wrapA(P.byaw-y0);P.angV=dt>0?Math.sqrt(dy*dy+(P.bpitch-p0)*(P.bpitch-p0))/dt:0;faceQ(P);
+  if(mx&&!still)P.yaw+=dy; // circling on a or d the view goes round with it; else the mouse alone turns it
+  if(free)P.pitch=clamp(P.pitch,-PITCH_MAX,PITCH_MAX);else{P.yaw=P.byaw+clamp(wrapA(P.yaw-P.byaw),-HEAD_MAX,HEAD_MAX);P.pitch=clamp(P.bpitch+clamp(P.pitch-P.bpitch,-HEAD_MAX,HEAD_MAX),-PITCH_MAX,PITCH_MAX);}}
+function flyRest(P,dt){const f=P.fl;f.on=false;f.v=0;f.k+=(1-f.k)*(1-Math.exp(-6*dt));f.brake=0;f.bank*=Math.exp(-6*dt);f.amp*=Math.exp(-6*dt);f.load+=(1-f.load)*(1-Math.exp(-6*dt));f.aoa=0;f.tired=Math.max(0,f.tired-dt/FLY.rest);} // on the ground or in the water: the wings in, the breath back
+function flyStart(P){const C=P.clade;if(!C||!C.flies||P.pos.y<Math.max(groundAt(P.pos.x,P.pos.z),TIDE)+8)return;const v=1.15*C.flies.vg;P.vel.set(-Math.sin(P.yaw)*v,0,-Math.cos(P.yaw)*v);} // put into the world in the air (a new game, a save loaded): gliding, not dropped
+// a new game's start (player.js startSpot): over shallows, FLY_H m up, toward the highest ground within sight, so there is land ahead and a slope to try
+const FLY_H=320;
+function flyYaw(p){let b=-1e9,y=0;for(let k=0;k<16;k++){const a=k*TAU/16;let h=0;for(let r=600;r<=2400;r+=600)h=Math.max(h,sampleH(p.x-Math.sin(a)*r,p.z-Math.cos(a)*r));if(h>b){b=h;y=a;}}return y;}
+function flyLine(P){const f=P.fl;return f.on?'air '+f.v.toFixed(1)+' m/s  climb '+(P.vel.y>=0?'+':'')+P.vel.y.toFixed(1)+' (the air '+(f.ay>=0?'+':'')+f.ay.toFixed(1)+')  '+f.load.toFixed(1)+' g  bank '+(f.bank*180/Math.PI).toFixed(0)+'°  tired '+(f.tired*100).toFixed(0)+'%':'';} // the readout's line
+
 // player.js — the player as a spec (any species of the roster since v11.75), movement in water / air / on land, camera, bite, abilities, damage and death
 // legs (derive's, off the spec) make it a walker on the ground, wet or dry (v11.78, WALK below: landSpeed, the calculator's Froude speed; the hop and the jump) instead of a swimmer that flops.
 // The player is a spec (v11.68): the numbers come off the build (statsOf: derive with the spec's locks over it). v11.71: no preset carries a lock — speed,
@@ -16700,9 +16893,10 @@ function bodyKind(spec){return spec.clade==='ringmouths'?(spec.core&&spec.core.k
 function nameOf(id){const r=ROSTER.find(q=>q.id===id);return r&&r.name||id;}
 function playerClade(spec,j){ // the player's clade object from a spec: what player.js, combat.js and the rest read as player.clade. j: a hatchling's scale (v11.69: ECO.juv until grown; v11.76 a hingeshell's steps at its moults), the numbers scaled as the world's juveniles' are (creatures_ai.js scaledDef)
   j=j||1;const st=statsOf(spec),fo=founderOf(spec),fd=founderDef(spec),ab=abilitiesOf(spec),sq=Math.sqrt(j);
+  const wg=wingsOf(st,j); // v11.371 (flight.js): the wings' numbers, null on a body with none
   return {id:fo||spec.id,kind:bodyKind(spec),name:spec.id&&spec.id!==fo?spec.id:nameOf(fo||spec.id),spec:spec,build:j===1?()=>compile(spec):()=>compile(spec,j*(spec.s||1)),juv:j<1?j:0,
-    speed:st.speed*sq,accel:st.accel,turn:st.turn,turnYaw:st.turnYaw,turnPitch:st.turnPitch,liftV:st.liftV*sq,mass:+(st.mass*1000*j*j*j).toFixed(1),bite:Math.round(st.mass*3+2)*j*j,size:spec.size*j,jet:!!st.jet,legs:!!st.legs,landSpeed:st.legs?st.walk*sq:undefined, // bite for a spec without the lock: the lab's DEFS rule (specExport, dmg = mass × 3)
-    sprint:st.burst>1?st.burst:undefined,jetImp:st.jet?st.jetImp*sq:undefined,buoy:st.buoyancy,deepY:st.deepY,mode:st.mode,canSwim:st.mode!=='walk',legsBack:legsBackOf(spec),clear:fd&&fd.clear!==undefined?fd.clear*j:spec.size*j*0.35,cam:+(CAM_BODY.at+CAM_BODY.per*st.length*j).toFixed(1),venom:fd?fd.venom:undefined,immune:!!(fd&&fd.immune),founder:founderOf(spec),abilities:ab,ability:ab[0]||null}; // v11.75: every number off the build or the founder's row; a hatchling's arm and kick with its scale. mass (v11.91): derive's, in kg — every body's (combat.js kgOfBody)
+    speed:st.speed*sq,accel:st.accel,turn:st.turn,turnYaw:st.turnYaw,turnPitch:st.turnPitch,liftV:st.liftV*sq,mass:wg?+wg.m.toFixed(2):+(st.mass*1000*j*j*j).toFixed(1),bite:Math.round(st.mass*3+2)*j*j,size:spec.size*j,jet:!!st.jet,legs:!!st.legs,landSpeed:st.legs?st.walk*sq:wg?FLY.walk*sq:undefined,flies:wg, // bite for a spec without the lock: the lab's DEFS rule (specExport, dmg = mass × 3)
+    sprint:st.burst>1?st.burst:undefined,jetImp:st.jet?st.jetImp*sq:undefined,buoy:wg?'floats':st.buoyancy,deepY:st.deepY,mode:st.mode,canSwim:st.mode!=='walk',legsBack:legsBackOf(spec),clear:fd&&fd.clear!==undefined?fd.clear*j:spec.size*j*0.35,cam:+(CAM_BODY.at+CAM_BODY.per*Math.max(st.length*j,wg?0.85*wg.b:0)).toFixed(1),venom:fd?fd.venom:undefined,immune:!!(fd&&fd.immune),founder:founderOf(spec),abilities:ab,ability:ab[0]||null}; // v11.75: every number off the build or the founder's row; a hatchling's arm and kick with its scale. mass (v11.91): derive's, in kg — every body's (combat.js kgOfBody)
 }
 const CLADES=['ringmouths','slowbloods','hingeshells'].map(k=>playerClade(SPECS[FOUNDER_OF[k]])); // v11.309: each clade's founder as a new game offers it (the arrow, the needle, the scuttle), in that order — the tests' and the benches' choose(0), choose(1), choose(2)
 // The stage (v11.280; TETHYS.md, the person, 4 Dec 2026: "the player should start in the shallows somewhere"): where the bestiary, the lab, the title
@@ -16720,10 +16914,11 @@ const dispY=floor0+4.5,spawnPos=V3(STAGE.x,floor0+3,STAGE.z);
 // v11.309 (the person, 10 Dec 2026: "let the player begin as a land animal … right now I flop around on land"): a body with legs (the scuttle) starts
 // on the strand instead, the ground within START_LAND — over spring high water (world.js TIDE_A1, +4.5 m) and the swash, the strand cover's foot (flora.js STRAND_FOOT) — and set down on it
 const START_H=[-16,-6],START_LAND=[5.5,14];
-function startSpot(C){const land=!!(C&&C.legs),h=land?START_LAND:START_H;for(let k=0;k<20000;k++){const x=WX0+2000+(WX1-WX0-4000)*Math.random(),z=WZ0+2000+(WZ1-WZ0-4000)*Math.random();if(shallowAt(x,z,h[0],h[1]))return V3(x,sampleH(x,z)+(land?(C.clear||0.3)+0.3:3),z);}return spawnPos.clone();}
-/** @typedef {{clade:any,pos:any,vel:any,yaw:any,pitch:any,byaw:any,bpitch:any,angV:any,g:any,b:any,anim:any,inkT:any,withdrawn:any,cd:any,jetT:any,hurtT:any,lastHurt:any,dead:any,pulse:any,spd:any,biteCD:any,sub:any,wet:any,grounded:any,flopT:any,camAbove:any,camFlipT:any,fp:any,mass:any,bound:any,reach:any,shapesW:any,chainW:any,grab:any,grabT:any,heldT:any,heldK:any,holding:any,armT:any,touchF:any,hold:any,held:any,grabKey:any,grabCD:any,bleed:any,blood:any,wounds:any,paraT:any,stungT:any,sickT:any,hunger:any,starveT:any,waste:any,soft:any,shut:any,armsLost:any,regrow:any,cause:any,speedK:any,turnK:any,live:any,lost:any,cWith:any,onPad:any,def:any,hitRk:any,hitFl:any,landV:any,wasGrounded:any,away:any,sprint:any,eaten:any,oxyD:any,chokeT:any,hopT:any,snapT:any,fovKickT:any,nudgeT:any,nudgeD:any,sw:any,swT:any,ro:any,rollV:any,rollBias:any,turnV:any,accV:any,fxAcc:any,fxJet:any,fxFlop:any}} Player — every key the player carries, closed: the literal below in the same order; a key added to it goes here too (v11.193, test/types.js: its last twenty keys — fovKickT, eaten, away… — were set only as play went; they are declared in the literal now, unset, so the player is one shape) */
+function startSpot(C){if(C&&C.flies){const p=startSpot(null);p.y=FLY_H;return p;} // v11.371: a flyer starts gliding (flight.js flyStart)
+  const land=!!(C&&C.legs),h=land?START_LAND:START_H;for(let k=0;k<20000;k++){const x=WX0+2000+(WX1-WX0-4000)*Math.random(),z=WZ0+2000+(WZ1-WZ0-4000)*Math.random();if(shallowAt(x,z,h[0],h[1]))return V3(x,sampleH(x,z)+(land?(C.clear||0.3)+0.3:3),z);}return spawnPos.clone();}
+/** @typedef {{clade:any,pos:any,vel:any,yaw:any,pitch:any,byaw:any,bpitch:any,angV:any,g:any,b:any,anim:any,inkT:any,withdrawn:any,cd:any,jetT:any,hurtT:any,lastHurt:any,dead:any,pulse:any,spd:any,biteCD:any,sub:any,wet:any,grounded:any,flopT:any,camAbove:any,camFlipT:any,fp:any,mass:any,bound:any,reach:any,shapesW:any,chainW:any,grab:any,grabT:any,heldT:any,heldK:any,holding:any,armT:any,touchF:any,hold:any,held:any,grabKey:any,grabCD:any,bleed:any,blood:any,wounds:any,paraT:any,stungT:any,sickT:any,hunger:any,starveT:any,waste:any,soft:any,shut:any,armsLost:any,regrow:any,cause:any,speedK:any,turnK:any,live:any,lost:any,cWith:any,onPad:any,def:any,hitRk:any,hitFl:any,landV:any,wasGrounded:any,away:any,sprint:any,eaten:any,oxyD:any,chokeT:any,hopT:any,snapT:any,fovKickT:any,nudgeT:any,nudgeD:any,sw:any,swT:any,ro:any,fl:any,rollV:any,rollBias:any,turnV:any,accV:any,fxAcc:any,fxJet:any,fxFlop:any}} Player — every key the player carries, closed: the literal below in the same order; a key added to it goes here too (v11.193, test/types.js: its last twenty keys — fovKickT, eaten, away… — were set only as play went; they are declared in the literal now, unset, so the player is one shape) */
 const player=/** @type {Player} */({clade:null,pos:V3(STAGE.x,dispY,STAGE.z),vel:V3(0,0,0),yaw:0,pitch:0,byaw:0,bpitch:0,angV:0,g:null,b:null,anim:null,inkT:0,withdrawn:false,cd:0,jetT:0,hurtT:0,lastHurt:-100,dead:true,pulse:0,spd:0,biteCD:0,sub:1,wet:true,grounded:false,flopT:0,camAbove:false,camFlipT:0,fp:false,
-  mass:6,bound:0,reach:0,shapesW:null,chainW:null,grab:null,grabT:0,heldT:0,heldK:1,holding:0,armT:0,touchF:-1,hold:null,held:0,grabKey:false,grabCD:0,bleed:0,blood:0,wounds:null,paraT:0,stungT:0,sickT:0,hunger:0,starveT:0,waste:0,soft:false,shut:false,armsLost:0,regrow:null,cause:'',speedK:1,turnK:1,live:null,lost:null,cWith:null,onPad:null,def:{size:1.6},hitRk:0,hitFl:0,landV:0,wasGrounded:false,away:undefined,sprint:undefined,eaten:undefined,oxyD:undefined,chokeT:undefined,hopT:undefined,snapT:undefined,fovKickT:undefined,nudgeT:undefined,nudgeD:undefined,sw:undefined,swT:undefined,ro:undefined,rollV:undefined,rollBias:undefined,turnV:undefined,accV:undefined,fxAcc:undefined,fxJet:undefined,fxFlop:undefined}); // hitRk/hitFl: this frame's push was against rock / a plant; landV: the speed of the last landing on the floor (audio.js consumes both) // def.size: creatures read it when the player is their target
+  mass:6,bound:0,reach:0,shapesW:null,chainW:null,grab:null,grabT:0,heldT:0,heldK:1,holding:0,armT:0,touchF:-1,hold:null,held:0,grabKey:false,grabCD:0,bleed:0,blood:0,wounds:null,paraT:0,stungT:0,sickT:0,hunger:0,starveT:0,waste:0,soft:false,shut:false,armsLost:0,regrow:null,cause:'',speedK:1,turnK:1,live:null,lost:null,cWith:null,onPad:null,def:{size:1.6},hitRk:0,hitFl:0,landV:0,wasGrounded:false,away:undefined,sprint:undefined,eaten:undefined,oxyD:undefined,chokeT:undefined,hopT:undefined,snapT:undefined,fovKickT:undefined,nudgeT:undefined,nudgeD:undefined,sw:undefined,swT:undefined,ro:undefined,fl:flyState(),rollV:undefined,rollBias:undefined,turnV:undefined,accV:undefined,fxAcc:undefined,fxJet:undefined,fxFlop:undefined}); // hitRk/hitFl: this frame's push was against rock / a plant; landV: the speed of the last landing on the floor (audio.js consumes both) // def.size: creatures read it when the player is their target
 // Out of the world (v11.72.1, the person, 21 Sep 2026: "the game should teleport the player out of existence temporarily or make them invis/invuln while
 // they edit"): while the editor at conception is open (line.js conceiveOpen) the body is hidden and nothing in the world can see, smell, chase, hold,
 // sting or flee it — every read of the player as a thing to react to in creatures_ai.js and combat.js asks playerGone(), which death answers too.
@@ -16893,10 +17088,13 @@ function updatePlayer(dt){
   }else{P.withdrawn=false;P.shut=false;P.sprint=false;}
   // The medium. sub is how much of the body is under the local water level: 1 swimming, 0 in the air or on the strand.
   // Thrust and water drag scale with it; gravity with what is left. Nothing stops you leaving the water except gravity.
-  const wl=waveH(P.pos.x,P.pos.z),R=0.9,sub=clamp((wl-(P.pos.y-R))/(2*R),0,1);P.sub=sub;
+  const wl=waveH(P.pos.x,P.pos.z),R=C.flies?0.35:0.9,sub=clamp((wl-(P.pos.y-R))/(2*R),0,1);P.sub=sub;
   const still=P.withdrawn||P.shut||P.paraT>0; // withdrawn, shut, or paralysed (COMBAT.md §3b): the body does nothing you ask of it
-  const airborne=sub<0.5&&!P.grounded,strand=sub<0.5&&P.grounded,walker=C.legs&&P.grounded&&!P.dead; // v11.78: a legged body on the ground, wet or dry, walks
+  const airborne=sub<0.5&&!P.grounded,strand=sub<0.5&&P.grounded,walker=(C.legs||(C.flies&&sub<0.5))&&P.grounded&&!P.dead; // v11.78: a legged body on the ground, wet or dry, walks
   P.hopT=Math.max(0,(P.hopT||0)-dt);
+  // v11.371 (flight.js): a winged body in the air flies; space launches it off the ground, or off the water it floats in
+  let flying=false;if(C.flies){const f=P.fl;f.cd=Math.max(0,f.cd-dt);f.out=Math.max(0,f.out-dt);if(my>0&&!still&&!P.dead&&f.cd<=0&&!airborne&&(strand||(sub>0.15&&sub<0.97)))flyLaunch(P,C,!strand);flying=!P.dead&&(airborne||f.out>0);if(!flying)flyRest(P,dt);}
+  if(flying)flyStep(P,C,dt,mx,mz,my,sprint,still);else{
   // the heading (v11.77): the mouse's, held within HEAD_MAX of the body's facing (v11.77.1) — the camera looks along it
   const fz=mz>0?1:0,dirK=!still&&!P.dead&&(fz||mx||(my&&!walker)); // a direction key is down (the keys' direction, below)
   let rk=turnPaceOf(P);if(walker||dirK)rk=P.turnK||1; // legs pivot at any pace; and a body thrusting into a turn turns at its full rate whatever its speed (v11.77.3: the sickle at rest turned at 15°/s and a free-look pivot took twelve seconds) — the pace's share is for a body looking round at rest
@@ -16945,19 +17143,20 @@ function updatePlayer(dt){
   else P.jetT=Math.min(P.jetT,0.1);
   if(P.withdrawn||P.shut){P.vel.y-=0.6*dt;P.vel.multiplyScalar(1-1.5*dt);}
   const vmax=C.speed*(C.sprint||1)*1.7;
-  if(sub>=0.5){if(P.vel.length()>vmax)P.vel.setLength(vmax);}
+  if(sub>=0.5){if(P.vel.length()>vmax&&!C.flies)P.vel.setLength(vmax);} // v11.371: a diver goes in at its dive's speed and the water slows it (the thrust's rate, above)
   else{const hv=Math.hypot(P.vel.x,P.vel.z);if(hv>vmax){P.vel.x*=vmax/hv;P.vel.z*=vmax/hv;}if(P.vel.y<-30)P.vel.y=-30;}
+  }
   P.pos.addScaledVector(P.vel,dt);
   if(sub>0&&!walker){currentAt(P.pos.x,P.pos.z,P.pos.y,CURV);P.pos.addScaledVector(CURV,dt*sub);} // carried by the current (chunks.js); not a walker with its feet on the ground (v11.78, as the world's floor creatures hold on)
   contactK=0;const pad=bodyPush(P.pos,P.vel,P.g.quaternion,C.size*0.7,0.9,0.5);P.hitFl=contactK&1;P.hitRk=contactK&2; // rock and pads first (centre, nose and tail), then the floor has the last word
   // floor: gentle slopes clamp you up, steep walls push you back
-  const clr=C.legs?C.clear:1.1;let fh=groundAt(P.pos.x,P.pos.z)+clr;P.grounded=false;const vy0=P.vel.y; // v11.78: a legged body stands at its kind's clearance
+  const clr=C.legs||C.flies?C.clear:1.1;let fh=groundAt(P.pos.x,P.pos.z)+clr;P.grounded=false;const vy0=P.vel.y; // v11.78: a legged body stands at its kind's clearance
   if(P.pos.y<fh){
     const gx=(groundAt(P.pos.x+1,P.pos.z)-groundAt(P.pos.x-1,P.pos.z))*0.5,gz=(groundAt(P.pos.x,P.pos.z+1)-groundAt(P.pos.x,P.pos.z-1))*0.5,gl=Math.hypot(gx,gz);
     if(gl>1.2){const pen=fh-P.pos.y,k=pen/(gl*gl);P.pos.x-=gx*k;P.pos.z-=gz*k;const vn=(P.vel.x*gx+P.vel.z*gz)/gl;if(vn>0){P.vel.x-=gx/gl*vn;P.vel.z-=gz/gl*vn;}fh=groundAt(P.pos.x,P.pos.z)+clr;if(P.pos.y<fh){P.pos.y=fh;P.grounded=true;}}
     else{P.pos.y=fh;if(P.vel.y<0)P.vel.y*=-0.2;P.grounded=true;}
   }
-  else if(C.legs&&P.wasGrounded&&!(P.hopT>0)&&!P.dead&&P.pos.y-fh<WALK.step*Math.max(0.8,C.size)){P.pos.y=fh;if(P.vel.y<0)P.vel.y=0;P.grounded=true;} // v11.78: a walker keeps its feet down a step; a deeper drop is a ledge and it falls
+  else if((C.legs||C.flies)&&!flying&&P.wasGrounded&&!(P.hopT>0)&&!P.dead&&P.pos.y-fh<WALK.step*Math.max(0.8,C.size)){P.pos.y=fh;if(P.vel.y<0)P.vel.y=0;P.grounded=true;} // v11.78: a walker keeps its feet down a step; a deeper drop is a ledge and it falls
   // a gas shell's floor (v11.223.1; the person, 23 Nov 2026: the coilshell too, "no rule skip"): a chambered body (derive's deepY, −450) is
   // held above the depth its chambers flood at, as every one in the world is (creatures_ai.js) — the descent slows over its last DEEP_SOFT m and stops
   if(C.deepY!==undefined&&P.pos.y<C.deepY+DEEP_SOFT&&!P.held){if(P.vel.y<0)P.vel.y*=clamp((P.pos.y-C.deepY)/DEEP_SOFT,0,1);if(P.pos.y<C.deepY){P.pos.y=C.deepY;if(P.vel.y<0)P.vel.y=0;}}
@@ -16976,11 +17175,12 @@ function finishPlayer(dt,near){
   const P=player,C=P.clade;
   P.g.position.copy(P.pos);P.spd=P.vel.length();
   {const ro=P.sub>0.95?1:0;if(P.ro!==ro){P.ro=ro;P.g.traverse(o=>{if(o.isMesh)o.renderOrder=ro;});}} // the body's place in the opaque pass (v11.51, atmosphere.js refrMark): under water it draws after the refraction's copy of the frame, so the surface never samples it and smears its edge into the sky; in the air, or crossing, it is in the copy and seen through the surface refracted like the land
-  P.anim(t,P.spd,{jet:P.sprint&&C.jet,withdrawn:P.withdrawn,pulse:P.pulse,strike:P.hold?1:0,soft:(P.soft||P.shut)?1:0,turn:P.turnV||0,acc:P.accV||0}); // strike: the mouth stays open on what is held (the finback's ring blooms); soft (v11.75–76): the valves clamped — shut by Q, or through the moult
+  P.anim(t,P.spd,{fly:C.flies?P.fl:undefined,jet:(P.sprint&&C.jet)||(!!C.flies&&P.fl.on),withdrawn:P.withdrawn,pulse:P.pulse,strike:P.hold?1:0,soft:(P.soft||P.shut)?1:0,turn:P.turnV||0,acc:P.accV||0}); // strike: the mouth stays open on what is held (the finback's ring blooms); soft (v11.75–76): the valves clamped — shut by Q, or through the moult
   bodyPose(P,dt,P.byaw); // v11.53 (fx.js): squash and stretch, banking, the bite's snap — after the anim, before the rigs step. v11.77: the bank from the body's own turn, not the heading's
   stepRigs(P,near,dt);
   P.pulse=Math.max(0,P.pulse-dt*2);P.snapT=Math.max(0,(P.snapT||0)-dt);P.nudgeT=Math.max(0,(P.nudgeT||0)-dt);P.fovKickT=Math.max(0,(P.fovKickT||0)-dt); // v11.53 (fx.js): the bite's snap, the camera's nudge toward it, the hurt's fov kick; squash and stretch and banking
 }
+const CAM_FLY=0.105; // s of a flyer's own speed the camera is carried ahead, of the 0.125 it lags: what is left lets a dive pull away by under a metre
 function camFrame(dt){ // the camera, once a frame (v11.210, step.js): not stepped — from the body as drawn (P.g.position, set between the last two steps by lerpApply) and the heading as the mouse left it, so the look has no step's lag and the body does not slide in the frame while the camera orbits. Nothing the sim reads is the camera's
   const P=player,C=P.clade;if(!C)return;const bp=P.g.position;
   // the camera's angles are the heading's — the mouse's, as before v11.77 (v11.77.1, the person: a camera that moves on its own disorients); the heading
@@ -16991,7 +17191,7 @@ function camFrame(dt){ // the camera, once a frame (v11.210, step.js): not stepp
   const fwd=T3.set(-sy*cp,sp,-cy*cp); // the heading's direction: where the camera's arm runs back from, and (dipped) where it looks — its up is composed at the look, below
   const arm=C.cam+CAM_K.arm,lift=arm*CAM_LIFT; // the third-person arm and how far above the body's line it sits — a share of the arm, so a 21 m sickle is looked down on as much as a 3 m finback (v11.79: 1.4 m flat put the camera on the body's own axis, "positioned exactly behind … like I was driving a racecar")
   if(P.fp){const nose=(P.b&&P.b.F?P.b.F.nose*P.g.scale.x:C.size)+FP_AHEAD;T2.copy(bp).addScaledVector(bodyFwd(P,T1),nose);} // at the nose, along the body
-  else{T2.copy(bp).addScaledVector(fwd,-arm).addScaledVector(UP,lift); // v11.48: CAM_K.arm from the readout's tuner
+  else{T2.copy(bp).addScaledVector(fwd,-arm).addScaledVector(UP,lift);if(P.fl.on)T2.addScaledVector(P.vel,CAM_FLY); /* v11.371: the camera eases after the body at 8/s, an eighth of a second behind: at a dive's 40 m/s the body left the frame */ // v11.48: CAM_K.arm from the readout's tuner
   const ch=groundAt(T2.x,T2.z)+1.0;if(T2.y<ch)T2.y=ch;}
   // camAbove is which side the camera's natural spot is on, with hysteresis: it flips CAM_FLIP past the wave and never within CAM_DWELL of
   // the last flip (a wave passing the spot is not a reason to change the light). Since v11.42 it drives only the light's crossfade, the sound
@@ -19158,6 +19358,7 @@ function bodyPose(o,dt,yaw){
   const sqT=clamp(acc*POSE_K.sq,-0.1,POSE_K.sqMax)+strike*POSE_K.strike+(o.snapT>0?POSE_K.snap:0);
   o.sq=(o.sq||0)+(sqT-(o.sq||0))*(1-Math.exp(-9*dt));
   const rigged=!!(b.rigs&&b.rigs.length),cap=rigged?POSE_K.bankRig:POSE_K.bankMax;let rollT=clamp(-POSE_K.bank*rate*spd,-cap,cap)+(o.rollBias||0); // rollBias (v11.78): a walker's lean into the side slope (player.js)
+  if(o===player&&o.fl.on)rollT=o.fl.bank; // v11.371: a flyer's roll is its bank (flight.js); right side down positive, as the frame's z turn is
   if(o.stun>0)rollT=POSE_K.stunRoll*(o.stunSide||1)*(rigged?0.5:1);
   if(o.spinV){o.roll=wrapA((o.roll||0)+o.spinV*dt);o.rollV=0;} // the roll (v11.93, combat.js holderWork SPIN): a chain body with a hold spins on its axis, the frame with it; the held is carried round in combat.js
   else{o.rollV=(o.rollV||0)*Math.exp(-3*dt);o.roll=(o.roll||0)+(rollT-(o.roll||0))*(1-Math.exp(-4*dt))+o.rollV*dt;}
@@ -19844,13 +20045,14 @@ function playerBody(C,pos,yaw,pitch){ // the player's body built and placed as t
   const P=player;playerDrop();const b=C.build();castOn(b.g);scene.add(b.g);
   P.clade=C;P.b=b;P.g=b.g;P.anim=b.anim;P.mass=C.mass;P.def.size=C.size;P.paraT=0;P.stungT=0;P.sickT=0;P.hunger=0;P.starveT=0;P.waste=0;P.armsLost=0;P.regrow=null;P.cause='';P.live=null;P.lost=null;P.speedK=1;P.turnK=1;
   P.pos.copy(pos);b.g.position.copy(pos);P.vel.set(0,0,0);P.yaw=+yaw||0;P.pitch=clamp(+pitch||0,-PITCH_MAX,PITCH_MAX);P.byaw=P.yaw;P.bpitch=P.pitch;P.angV=0;faceQ(P);P.dead=false;P.cd=0;P.inkT=0;P.bleed=0;P.blood=0;P.eaten=0;P.wounds=null;P.hold=null;P.held=0;P.grab=null;P.holding=0;P.withdrawn=false;P.shut=false;P.soft=false;P.fp=false;P.camAbove=false;P.camFlipT=0;P.wet=true;P.sub=1;P.hurtT=0;P.lastHurt=-100;P.jetT=0;P.pulse=0;P.biteCD=0;P.flopT=0; // v11.77: the body faces its heading at the start (byaw, bpitch, faceQ)
+  P.fl=flyState();flyStart(P); // v11.371: a flyer put into the world in the air is gliding
   camera.position.copy(pos).add(V3(0,2,8));snapMed=true;seeSpec(C.spec.id);
 }
 function playerDrop(){const P=player;if(!P.g)return;releaseAll(P);for(const c of creatures)if(c.target===P)dropTarget(c);ghostBody(P.g,false);scene.remove(P.g);P.g.traverse(o=>{if(o.geometry)o.geometry.dispose();});P.g=null;P.b=null;P.anim=null;P.dead=true;P.fp=false;P.hold=null;P.held=0;P.grab=null;}
 function startNew(C){ // a new game (menu.js): a fresh ledger, the clock at boot, the player in shallows at random as the clade, a walker on the strand (v11.280, v11.309, player.js startSpot; the peak to v11.279; #stage: at the stage, as the tests start), a new slot written at once so continue lists it
   worldClear();ecoReset();fallsIn([]);t=0;clockH=0;TIDE=tideAt(0);hazeSnap=true;
   curSave={id:'s'+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36),name:saveName(),made:Date.now(),played:Date.now(),playT:0};playT=0;
-  lineStart(C);if(HASH_FLAGS.indexOf('stage')>=0)choose(C);else choose(C,startSpot(C),Math.random()*TAU);saveNow();saveRefresh();
+  lineStart(C);if(HASH_FLAGS.indexOf('stage')>=0)choose(C);else{const p=startSpot(C);choose(C,p,C.flies?flyYaw(p):Math.random()*TAU);}saveNow();saveRefresh();
 }
 function startFrom(rec){ // continue a slot (menu.js): the clock and the ledger as saved, the player where it was
   if(rec.over)return false; // the line ended (v11.69): nothing to continue as
@@ -20007,7 +20209,8 @@ function broodLive(b){let n=0;for(const c of creatures)if(c.alive&&c.brood===b)n
 function playerLay(){
   const P=player,C=P.clade,L=lineCur();if(mode!=='play'||P.dead||!C||!L)return false;
   const h=groundAt(P.pos.x,P.pos.z),ch=chunkAt(P.pos.x,P.pos.z),m=lifeBreed(L);let why='';
-  if(!m)why='not this body'; // every clade but the drifters has a mode (BREED, v11.74–76)
+  if(C.flies)why='not yet: it nests on land'; // v11.371 (LANDLIFE decided 9: the colonies): not built
+  else if(!m)why='not this body'; // every clade but the drifters has a mode (BREED, v11.74–76)
   else if(C.juv)why='not yet grown';
   else if(m.once&&L.broods.length)why='brooding'; // v11.74: the semelparous spawn once — after it the clutch is all it has, and it dies at the hatch
   else if(P.hunger>ECO.hungry)why='hungry'; // v11.73: the ledger's own line (ECO.hungry, where a hunter goes hunting) — a hungry animal does not lay
@@ -20190,7 +20393,7 @@ const mlistEl=document.getElementById('mlist'),msavesEl=document.getElementById(
 // maybe later), in the bestiary's order; a click starts a new slot as that species — its spec copied with `founder` on it (creatures_defs.js founderDef:
 // what is not physics comes from its row), its numbers derive's, its ability its parts' (player.js). Nothing here judges what can be played: the roster's
 // sessile, buried and forage species are offered as they are (HANDOFF asks which should not be)
-function founderList(){return ROSTER.filter(r=>r.clade!=='drifters'&&SPECS[r.id]&&(FOUNDER_OF[r.clade]===r.id||seen('sp',r.id)));} // v11.309: each clade's founder (creatures_defs.js FOUNDER_OF) from the first visit — the roster's three players to v11.308
+function founderList(){return ROSTER.filter(r=>r.clade!=='drifters'&&SPECS[r.id]&&(FOUNDER_OF[r.clade]===r.id||FOUNDER_ALSO[r.id]||seen('sp',r.id)));} // v11.309: each clade's founder (creatures_defs.js FOUNDER_OF) from the first visit — the roster's three players to v11.308
 function founderClade(id){const sp=SPECS[id];if(!sp)return null;const spec=JSON.parse(specToJSON(sp));spec.founder=id;return playerClade(spec);} // a copy of the species' spec that knows its founder
 function menuFounders(){pickEnter();} // v11.311: the founders alive at the stage, the seen in a row of names (pick.js); to v11.310 a list of words
 // The title screen's camera (v11.47.2, the person's ask): a table of shots — the sea shot is the start (from the water 6 m up over the stage, player.js
@@ -20221,7 +20424,7 @@ function choose(c,pos,yaw,pitch){ // into play as clade c (an index or the clade
   const C=typeof c==='number'?CLADES[c]:c;
   playerBody(C,pos||V3(STAGE.x,dispY,STAGE.z),yaw,pitch);cellsAround();
   mode='play';menuEl.classList.add('gone');fxShow(false);
-  hintEl.textContent=isTouch?'left side: drag to swim. right side: drag to steer, tap to bite, hold to grab. two fingers: ability':(FX.freeLook?'mouse looks, w a d swim, s reverse,':'mouse steers, w a s d swim,')+' space rise, c dive, shift burst, q ability, x lay, click bite, right button or r hold, f first person, tab cursor, m mute, esc menu';
+  hintEl.textContent=C.flies?(isTouch?'left side: drag up to fly where you look, further to beat the wings. right side: drag to look':(FX.freeLook?'mouse looks, w flies where you look,':'mouse steers,')+' a d circle, space beats the wings, shift harder, s brakes, c folds and dives. space off the ground or the water'):isTouch?'left side: drag to swim. right side: drag to steer, tap to bite, hold to grab. two fingers: ability':(FX.freeLook?'mouse looks, w a d swim, s reverse,':'mouse steers, w a s d swim,')+' space rise, c dive, shift burst, q ability, x lay, click bite, right button or r hold, f first person, tab cursor, m mute, esc menu';
   hintEl.style.opacity=1;setTimeout(()=>{hintEl.style.opacity=0;},10000);
   saveT=SAVE_EVERY;initAudio();tryLock();
 }
@@ -20363,14 +20566,15 @@ const pick={on:false,shot:null,B:[],hover:-1,cx:0,cy:0,cz:0,ux:0,uz:1,W:2,dist:8
 // margin the row's width over the view's; lift, drop the camera's rise and the aim's drop over the distance (the row above the middle, the words under it);
 // the spot: rings m out from the stage, dirs directions for the centre and for the view, cell m the grid the plants are counted on, back m behind the row counted
 const PICK={gap:0.9,sway:0.25,swayF:0.07,face:0.3,hface:1.0,margin:1.3,lift:0.16,drop:0.2,rings:[0,15,30,50,75,100,130,160],dirs:12,cell:2,back:8,lo:-40,hi:-7};
-function pickSplit(){const L=founderList();return {main:L.filter(r=>FOUNDER_OF[r.clade]===r.id),seen:L.filter(r=>FOUNDER_OF[r.clade]!==r.id)};}
-function pickLine(r){const d=DEFS[r.id];return r.niche+(d&&d.legs?' · starts on the shore':' · starts in the shallows')+(d?' · '+(2*d.size).toFixed(1)+' m':'');} // a walker starts on the strand (player.js startSpot, C.legs)
+function pickFounder(r){return FOUNDER_OF[r.clade]===r.id||!!FOUNDER_ALSO[r.id];}
+function pickSplit(){const L=founderList();return {main:L.filter(pickFounder),seen:L.filter(r=>!pickFounder(r))};}
+function pickLine(r){const d=DEFS[r.id];return r.niche+(d&&d.legs?' · starts on the shore':FOUNDER_ALSO[r.id]?' · starts in the air':' · starts in the shallows')+(FOUNDER_ALSO[r.id]?' · '+derive(SPECS[r.id]).wingB.toFixed(1)+' m across':d?' · '+(2*d.size).toFixed(1)+' m':'');} // a walker starts on the strand (player.js startSpot, C.legs)
 function pickEnter(){
   if(pick.on)pickClear();pick.on=true;menuEl.classList.add('picking');pick.shot=menu.shot;pick.hover=-1;pick.t=0;pick.fixed=false;pick.wait=0;
   const S=pickSplit(),B=pick.B;
   for(const r of S.main){const d=DEFS[r.id];let b;try{b=d.build();}catch(e){console.warn('pick: '+r.id+': '+e.message);continue;}
     b.owner={b:b,pos:b.g.position,grab:null,reach:0,shapesW:null};castOn(b.g);scene.add(b.g);
-    B.push({r:r,b:b,d:d,R:Math.max(0.5,zooRadius(b.g)),floor:!!(r.floor||d.floor),ph:B.length*2.1,off:0,x:0,y:0,z:0,f:0});}
+    B.push({r:r,b:b,d:d,R:Math.max(0.5,zooRadius(b.g)),floor:!!(r.floor||d.floor),ph:B.length*2.1,off:0,x:0,y:0,z:0,f:0,fly:FOUNDER_ALSO[r.id]?{k:0.35,amp:0.2,ph:0,load:1,brake:0}:undefined});}
   let W=-PICK.gap;for(const o of B)W+=2*o.R+PICK.gap;let x=-W/2;for(const o of B){x+=o.R;o.off=x;x+=o.R+PICK.gap;}pick.W=Math.max(W,2);pickFit();
   pick.cx=STAGE.x;pick.cz=STAGE.z;pick.ux=0;pick.uz=1;pickSpot();pickLayout();
   mfoundersEl.innerHTML='<div id="pkrow">'+B.map((o,i)=>'<div class="pk" id="pk'+i+'" data-id="'+escH(o.r.id)+'"><b>'+escH(o.r.name||o.r.id)+'</b><span>'+escH(pickLine(o.r))+'</span></div>').join('')+'</div>'+
@@ -20424,7 +20628,7 @@ function updatePick(dt){
   const vx=pick.uz,vz=-pick.ux,ux=pick.ux,uz=pick.uz;
   for(let i=0;i<pick.B.length;i++){const o=pick.B[i],b=o.b,hov=i===pick.hover,want=hov?PICK.hface:PICK.face+PICK.sway*Math.sin(TAU*PICK.swayF*pick.t+o.ph);
     o.f+=(want-o.f)*Math.min(1,(dt||0)*3);const fx=vx*Math.cos(o.f)+ux*Math.sin(o.f),fz=vz*Math.cos(o.f)+uz*Math.sin(o.f); // facing: the profile (the screen's right) turned toward the camera
-    b.g.rotation.set(0,Math.atan2(fx,fz),0);b.anim(t,hov?1.1:0.35,{});b.g.updateMatrix();worldShapes(b.owner);stepRigs(b.owner,null,dt);}
+    b.g.rotation.set(0,Math.atan2(fx,fz),0);if(o.fly){o.fly.k+=((hov?0:0.35)-o.fly.k)*Math.min(1,(dt||0)*4);o.fly.ph=pick.t*(hov?4:2.5);b.frame.rotation.z=-0.9;} /* v11.371: the flyer, rowing with its wings half in, open under the mouse; banked to show its pale belly: level it is a line, and its back is the water's own colour */ b.anim(t,hov?1.1:0.35,{fly:o.fly});b.g.updateMatrix();worldShapes(b.owner);stepRigs(b.owner,null,dt);}
   const D=pick.dist,x=pick.cx+ux*D,z=pick.cz+uz*D,y=clamp(pick.cy+D*PICK.lift,sampleH(x,z)+1.2,TIDE-1.0);
   camera.position.set(x,y,z);camera.lookAt(pick.cx,pick.cy-D*PICK.drop,pick.cz);camera.updateMatrixWorld();pickPlace();}
 addEventListener('mousemove',e=>{if(!pick.on||mode!=='menu')return;const h=pickAt(e.clientX,e.clientY);if(h!==pick.hover){pick.hover=h;if(document.body&&document.body.style)document.body.style.cursor=h>=0?'pointer':'';}});
@@ -20574,7 +20778,7 @@ function crtBtn(act, tip, on) {return '<button data-crt="' + act + '" title="' +
 // each shape the clade's species wear, sizes aside, then each style none wears), dragged onto the body to add one, or clicked to give the part
 // picked on the body that shape (a click on a part picks it and opens its tab; v11.253's list beside the column is gone into this).
 const CRT_STD = {
-  ringmouths: {eyes: 'collar', mouth: 'beak', arms: 'jet', limb: 'feeder', fin: 'fold', shell: 'coil', ridge: 'gladius', skirt: 'trio', head: 'turret'},
+  ringmouths: {eyes: 'collar', mouth: 'beak', arms: 'jet', limb: 'feeder', fin: 'fold', shell: 'coil', ridge: 'gladius', skirt: 'trio', head: 'turret', wings: 'web'},
   slowbloods: {eyes: 'ring', mouth: 'tentacles', limb: 'petal', fin: 'ray', chevrons: 'rows', spines: 'row', barbels: 'cone', plates: 'rows', fins: 'trio', tail: 'lathe'},
   hingeshells: {eyes: 'stalks', mouth: 'plates', limb: 'mandible', fin: 'blade', spines: 'thorns', comb: 'rake', tailplate: 'spine', legs: 'walk', keel: 'ventral', valves: 'placed', flaps: 'sides', weapon: 'claws'},
   drifters: {arms: 'hang'}
@@ -21784,7 +21988,7 @@ const LAB_SP = {
   ringHot: new THREE.LineBasicMaterial({color: 0xffffff, transparent: true, opacity: 0.8, depthTest: false, fog: false})
 };
 // what a part's wheel scales: its main proportions (VARY_AUTO's, creatures_defs.js), those its style has
-const LAB_SIZE = {fin: ['span', 'chord'], eyes: ['r'], mouth: ['R', 'r', 'len'], arms: ['len', 'w'], shell: ['R1', 'R0', 'L', 'r0', 'r1'], ridge: ['len', 'h', 'w'], skirt: ['len', 'h'], chevrons: ['sz'], spines: ['h'],
+const LAB_SIZE = {fin: ['span', 'chord'], eyes: ['r'], mouth: ['R', 'r', 'len'], arms: ['len', 'w'], shell: ['R1', 'R0', 'L', 'r0', 'r1'], ridge: ['len', 'h', 'w'], skirt: ['len', 'h'], wings: ['span', 'chord'], chevrons: ['sz'], spines: ['h'],
   barbels: ['len'], plates: ['w'], fins: ['len', 'h'], tail: ['L', 'll', 'lh'], comb: ['len'], tailplate: ['w'], legs: ['len', 'll', 'wl'], keel: ['h'], valves: ['w', 'th'], flaps: ['len', 'w'], weapon: ['len', 'w'], head: ['sy'], limb: ['len', 'w']};
 // where a handle is drawn in the body's frame: on its knot, a bell's on its ring's rim (its axis is upright: the rim is what the hand reads)
 function labHandleAt(h) {return LAB_SP.ax === 'y' ? V3(0, h.y, h.w) : V3(0, h.y, h.z);}
@@ -23667,7 +23871,7 @@ function updateStats(dt){
   statT-=dt;if(statT>0||!showStats)return;statT=0.25;
   const fMax=frameMax;frameMax=0; // read and reset: the max belongs to the quarter second just gone, not to the session
   const r=renderer.info.render;
-  statsEl.textContent=fpsEma.toFixed(0)+' fps  '+msEma.toFixed(1)+' ms  work '+frameEma.toFixed(1)+'/'+fMax.toFixed(1)+'ms'+(genEma>0.05?'  gen '+genEma.toFixed(1)+'ms':'')+(resK<1?'  res '+resK.toFixed(1):'')+'  draws '+r.calls+'  tris '+(r.triangles/1000).toFixed(0)+'k  cells '+visibleChunks+'/'+chunks.size+'  pools '+poolLine()+'  far '+visibleRegions+'/'+farBuilt+'  creatures '+visibleCreatures+'/'+creatures.length+'  phys '+physEma.toFixed(2)+'ms  render '+renderEma.toFixed(2)+'ms'+(RG.ema>=0?'  gpu '+RG.ema.toFixed(2)+'ms':'')+(SHS_P[1]>0?'  wshadow '+shsMs.toFixed(2)+'ms/'+shsN:'')+'  lights '+lightSources.length+(performance.memory?'  heap '+(performance.memory.usedJSHeapSize/1048576).toFixed(0)+'M':'')+'  '+Q.tier+'  '+(player.sub<0.5?(player.grounded?'strand':'air'):'sea')+'  '+recAt(recPose())+(player.fp?' fp':'')+'  oxy '+oxyAt(player.pos.x,player.pos.y,player.pos.z).toFixed(2)+'  tide '+(TIDE>=0?'+':'')+TIDE.toFixed(1)+'m '+(tideRate(clockH)>0.02?'rising':tideRate(clockH)<-0.02?'falling':'slack')+' '+((clockH+SOLAR_H0)%DAY_H).toFixed(1)+'h  year '+yearPhase(clockH).toFixed(3)+(seasonAt(clockH)>0.3?' windy':seasonAt(clockH)<-0.3?' still':' between')+'  sun '+(Math.asin(SKY.sunAlt)*180/Math.PI).toFixed(0)+'°  moon '+(Math.asin(SKY.moonAlt)*180/Math.PI).toFixed(0)+'° '+(SKY.illum*100).toFixed(0)+'%  light '+SKY.skyL.toFixed(2)+(wasAbove===false?'/'+SKY.skyLw.toFixed(2):'')+(SKY.eye>1.005||SKY.eyeT>1.005?'  eye ×'+SKY.eye.toFixed(2)+(Math.abs(SKY.eyeT-SKY.eye)>0.05?'→'+SKY.eyeT.toFixed(2):''):'')+(DSP.g*DSP.hab>0.01?'  displays '+(DSP.g*DSP.hab).toFixed(2):'')+(MILKY_P[0]>0.01?'  milky '+MILKY_P[0].toFixed(2):'')+'  cloud '+SKY.cover.toFixed(2)+'  vis '+SKY.vis.toFixed(0)+' km'+(SKY.rainA>0.02?'  rain '+SKY.rainA.toFixed(2):'')+(SKY.windK<0.5?'  calm':'')+(SKY.eclL>0.02?'  eclipse '+SKY.eclL.toFixed(2):'')+(SKY.dawn>0.02?'  mist '+SKY.dawn.toFixed(2):'')+(SKY.pool>0.002?'  pool '+(SKY.pool/CFOG.pool.k).toFixed(2):'')+(FOG_CAP[3]>0.0005?'  in cloud':'')+'\n'+fogLine()+'\n'+audioLine()+'\n'+camLine()+'\n'+(mode==='play'?hungerLine()+'\n':'')+ecoLine()+holdLine(); // the stomach's line (player.js, v11.73)
+  statsEl.textContent=fpsEma.toFixed(0)+' fps  '+msEma.toFixed(1)+' ms  work '+frameEma.toFixed(1)+'/'+fMax.toFixed(1)+'ms'+(genEma>0.05?'  gen '+genEma.toFixed(1)+'ms':'')+(resK<1?'  res '+resK.toFixed(1):'')+'  draws '+r.calls+'  tris '+(r.triangles/1000).toFixed(0)+'k  cells '+visibleChunks+'/'+chunks.size+'  pools '+poolLine()+'  far '+visibleRegions+'/'+farBuilt+'  creatures '+visibleCreatures+'/'+creatures.length+'  phys '+physEma.toFixed(2)+'ms  render '+renderEma.toFixed(2)+'ms'+(RG.ema>=0?'  gpu '+RG.ema.toFixed(2)+'ms':'')+(SHS_P[1]>0?'  wshadow '+shsMs.toFixed(2)+'ms/'+shsN:'')+'  lights '+lightSources.length+(performance.memory?'  heap '+(performance.memory.usedJSHeapSize/1048576).toFixed(0)+'M':'')+'  '+Q.tier+'  '+(player.fl.on?flyLine(player):player.sub<0.5?(player.grounded?'strand':'air'):'sea')+'  '+recAt(recPose())+(player.fp?' fp':'')+'  oxy '+oxyAt(player.pos.x,player.pos.y,player.pos.z).toFixed(2)+'  tide '+(TIDE>=0?'+':'')+TIDE.toFixed(1)+'m '+(tideRate(clockH)>0.02?'rising':tideRate(clockH)<-0.02?'falling':'slack')+' '+((clockH+SOLAR_H0)%DAY_H).toFixed(1)+'h  year '+yearPhase(clockH).toFixed(3)+(seasonAt(clockH)>0.3?' windy':seasonAt(clockH)<-0.3?' still':' between')+'  sun '+(Math.asin(SKY.sunAlt)*180/Math.PI).toFixed(0)+'°  moon '+(Math.asin(SKY.moonAlt)*180/Math.PI).toFixed(0)+'° '+(SKY.illum*100).toFixed(0)+'%  light '+SKY.skyL.toFixed(2)+(wasAbove===false?'/'+SKY.skyLw.toFixed(2):'')+(SKY.eye>1.005||SKY.eyeT>1.005?'  eye ×'+SKY.eye.toFixed(2)+(Math.abs(SKY.eyeT-SKY.eye)>0.05?'→'+SKY.eyeT.toFixed(2):''):'')+(DSP.g*DSP.hab>0.01?'  displays '+(DSP.g*DSP.hab).toFixed(2):'')+(MILKY_P[0]>0.01?'  milky '+MILKY_P[0].toFixed(2):'')+'  cloud '+SKY.cover.toFixed(2)+'  vis '+SKY.vis.toFixed(0)+' km'+(SKY.rainA>0.02?'  rain '+SKY.rainA.toFixed(2):'')+(SKY.windK<0.5?'  calm':'')+(SKY.eclL>0.02?'  eclipse '+SKY.eclL.toFixed(2):'')+(SKY.dawn>0.02?'  mist '+SKY.dawn.toFixed(2):'')+(SKY.pool>0.002?'  pool '+(SKY.pool/CFOG.pool.k).toFixed(2):'')+(FOG_CAP[3]>0.0005?'  in cloud':'')+'\n'+fogLine()+'\n'+audioLine()+'\n'+camLine()+'\n'+(mode==='play'?hungerLine()+'\n':'')+ecoLine()+holdLine(); // the stomach's line (player.js, v11.73)
 }
 // Every shader program compiled behind the fade instead of on first sight (v11.12): a sway program is ~90 ms, and the flicker's
 // translucent material, the big creatures' far ghost, the sky (on the first breach) and the rain compiled mid-play. One tiny mesh per
