@@ -1,6 +1,6 @@
 # FLIGHT — the flyers: what they are, and how flight works in the game
 
-**Status (22 Dec 2026, v11.371):** the first flyable flyer is built, a rough body with real flight (`src/flight.js`; the body `SPECS.soarer`, its wings the part `wings`,
+**Status (22 Dec 2026, v11.372):** the first flyable flyer is built (v11.371; its climb, stall and crash v11.372), a rough body with real flight (`src/flight.js`; the body `SPECS.soarer`, its wings the part `wings`,
 creatures_builders.js `webWings`). Its name, *soarer*, is a working name. Under `TETHYS.md` and beside `LANDLIFE.md`, which says how the ringmouths came to fly and what the
 common small flyer (the crosser) carries to the islands. The numbers are held by `test/fly.js`.
 
@@ -45,10 +45,14 @@ the mantle's end lie flat, a forked tail. Dark above, pale below, as birds that 
 
 Lift, drag, weight and the beat, on a real wing in Earth's air (`FLY`). Nothing is scripted. At 6.5 kg on 0.85 m² it stalls at 9 m/s, glides best at 11–12 (15 to 1), sinks 0.7 m/s, and circles in 15 m.
 
-- **The beat.** Steady, it climbs at half a metre a second for minutes (a bar-headed goose climbing over the Himalaya does about that). Hard, 2–4 m/s, spent in about 12 s, back after 40 s of gliding.
+- **The beat.** The nose comes up at once and it climbs: steady, 1.3 m/s for about two minutes; hard, 5 m/s, spent in about 10 s, back after 30 s of gliding. That is a big bird's sprint, not its day's work
+  (a bar-headed goose over the Himalaya climbs at a third of the steady beat): raised in v11.372 for play, still inside what muscle gives.
+- **Up is paid for** (v11.372; the person: *"to even attempt and fail, like an airplane"*, *"you have to have some skill to fly properly, like knowing to go down sometimes into an obstacle to gain enough velocity to clear it"*).
+  It goes where you look, can afford it or not. Pulled up from a glide it wins about 3 m, runs out of speed and **stalls**: it shudders, a wing drops, and it falls some 10 m before it flies again. Looked steeply down for 2.5 s first, the same pull clears 34 m.
+- **Down is loose:** looking down pushes it over and draws the wings in. Nothing levels it before the ground. Into the ground or a tree at 7 m/s or more it **tumbles**: down for a second or two, unhurt.
 - **The dive.** Folded, 35–45 m/s; the plunge goes some 10 m deep. A pull out of it is held to 4 g.
 - **Out of the water** by one gulp through the funnel; **off the ground** by every arm at once. Both need the surface, or the floor, and a second between.
-- **What it does by itself:** keeps its speed over the stall by lowering its nose, draws its wings in as it speeds up, spreads them to pull.
+- **What it does by itself,** hands off or looking near the horizon: keeps its speed over the stall by lowering its nose, draws its wings in as it speeds up, spreads them to pull.
 
 **The air** (`airAt`, `UPDR`), read ten times a second where the body is:
 
@@ -66,10 +70,11 @@ Not in it: turbulence, the waves' own lift, lift over warm ground by day.
 
 ## Not built
 
-Breath under water (it can stay down as long as it likes). Harm from flying into the ground: it stops, and walks away. Laying (the line's `x` says *not yet: it nests on land*). Feeding from the air: it can bite and grab as any body can, but nothing is made for the snatch.
+Breath under water (it can stay down as long as it likes). Wounds from flying into the ground: it tumbles, and gets up. Laying (the line's `x` says *not yet: it nests on land*). Feeding from the air: it can bite and grab as any body can, but nothing is made for the snatch.
 Others of its kind: none lives in the world. Colonies, the crosser, the flightless ones.
 
 ## Open — the person's
 
 1. **Its name.**
-2. Should it know where the lift is — a sign the animal would feel — or should you read the clouds?
+2. Should a hard crash wound it?
+3. Should it know where the lift is — a sign the animal would feel — or should you read the clouds?
