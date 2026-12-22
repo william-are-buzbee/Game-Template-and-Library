@@ -89,7 +89,7 @@ Mean of the frame, by day → at night (full moon): **6 m above** 115–124 → 
 
 **1. The milky sea blinks. A bug.** [M]
 Its strength goes from nothing to full and back in 8–15 real seconds, several times a night. In a 40-minute day above the water it is the biggest step of the night: the frame's mean fell **27 → 17 in 8 s** (h 12.23–12.33) and 32 → 20 in 8 s (h 13.78–13.88). **Under water it is worse**: at 5 m 13 → 32 in 12 s (h 12.0–12.13), where full noon is only 54; at 40 m 11 → 24.
-Cause: `fx.js` milkyPulse sums the rain of the past 20 days, but looks at it only every 8 hours (`world.js:952`, `step:8`). Showers are shorter than that, so as the clock moves, the samples slide over single showers. Computed over 180 h: as played the pulse swings 0.11–0.65 and
+Cause: `far.js:47` milkyPulse sums the rain of the past 20 days, but looks at it only every 8 hours (`world.js:952`, `step:8`). Showers are shorter than that, so as the clock moves, the samples slide over single showers. Computed over 180 h: as played the pulse swings 0.11–0.65 and
 crosses its half-way mark **211 times**, nearly repeating every 8 h; sampled every half hour it is a smooth line, 0.35–0.40, and crosses **0** times (sheet 5).
 **And with it sampled properly there are no milky seas at all**: over 4000 h the true pulse peaks at 0.385, under the 0.42 threshold. Every one seen so far was the sampling's.
 Fix: step 0.5 (kept as a running table, so no cost) and `on` near [0.30, 0.34]. That gives two spells, of 12 and 4 game days, in 4000 h (133 game days). Real ones last weeks to months and come two or three times a year, so this is both the fix and the physical option.
