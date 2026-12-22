@@ -17953,4 +17953,4 @@ to it and couldn't get up."*
 **Checked:** `npm run check` and `npm run build`. test/fly.js, both tiers, new: a second of space climbs at 3.7 m/s, nose 39° up; a pull from a glide wins 2.7 m, stalls, loses 10.3; a dive first clears 34 m; w at the horizon for 20 s never stalls; off the sea's floor by space and by w (both fail with
 the old rule put back); a dive into the ground tumbles it, and it gets up. Looked at: the climb.
 
-**Unseen, ask in this order:** (1) Is the stall fair, or does it come too soon? (`FLY.stall`.) (2) Is space now enough, or too much? (`FLY.pw`, `pb`.) (3) Should a hard crash wound it?
+**Unseen, ask in this order:** (1) Is the stall fair, or does it come too soon? (`FLY.stall`.) (2) Is space now enough, or too much? (`FLY.pw`, `pb`.) Asked and answered: a hard crash only tumbles it, no wound.

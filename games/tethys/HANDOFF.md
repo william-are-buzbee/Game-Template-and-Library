@@ -5,7 +5,7 @@ CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
 **v11.372 (22 Dec 2026): up is up, and it can stall** (src/flight.js `FLY.stall`, `push`, `crash`, `flyHit`; FLIGHT.md). The person flew v11.371 (*"so much fun"*) and found it hard to go up and too careful going down. Looking up now climbs until the speed runs out, then it stalls; a dive
-first buys the height; space climbs at once; a hard landing tumbles it. The flyer no longer sticks to the sea's floor. Ask: is the stall fair; is space enough; should a crash wound?
+first buys the height; space climbs at once; a hard landing tumbles it. The flyer no longer sticks to the sea's floor. Ask: is the stall fair; is space enough? A crash only tumbles, no wound (decided).
 
 **v11.371 (22 Dec 2026): the first flyer** (src/flight.js `FLY`, `airAt`; the part `wings`; `SPECS.soarer`; FLIGHT.md). A ringmouth 3 m across that soars and dives, playable from a new game, starting in the air. Real lift and drag; growing clouds,
 gust fronts and windward slopes lift it. A rough body: next is the body and its motion (FLIGHT.md decided 3), then feeding, colonies and other flyers, then the islands' flightless ones. Ask: how it feels by hand; whether lift is where the clouds say; its name.
