@@ -35,9 +35,13 @@ These are the repository standard (`docs/standard.md`); `main` is locked by the 
 - **Identity.** Commits are authored as `WB <willbuzbee@gmail.com>` (`git config user.name WB` and
   `git config user.email willbuzbee@gmail.com` in the clone's local config, never any other name), with a
   `Co-Authored-By:` line for Claude on every commit. GitHub shows them "Unverified"; that is accepted.
-- **Before every push:** `npm run check` and `npm run build`. `check` is the types, the tools' own tests, the catalog,
-  and the tests of what the branch changed and of everything that uses it (a change outside any workspace means all of
-  them); `npm run check:all` runs every test. CI does the same on a pull request, everything on `main`, one job per
+- **Before every push** (`docs/decisions.md` 32): `npm run check:quick` (the types, the tools' own tests, the catalog), the
+  build of what changed (`npm run build -w <dir>`), and **the tests of what the change touches**, picked by hand from the
+  project's own list, on both tiers where it has them; what it costs where it can cost ("And measure", below). A change to
+  words alone needs only `check:quick`. The whole suite is CI's: the pull request says which tests were run and which were
+  left to it, and is not called ready until CI is green. `npm run check` (the tests of every workspace changed, whole, and
+  of everything that uses it) is still there for a change whose reach is unclear; `npm run check:all` runs every test. CI
+  runs `check`'s on a pull request, everything on `main`, one job per
   workspace (named for it), each of which also builds it and boots it in headless Chromium; a suite too slow for one
   machine is split across several (`"shards": n` in its package.json: `<name>-1` … `<name>-n` run its tests, each
   given `SHARD=k/n`, which its test script must honour — Tethys's does), and browser tests too slow for one the same way
