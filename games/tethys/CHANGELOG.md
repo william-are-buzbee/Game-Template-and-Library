@@ -17974,3 +17974,28 @@ shore, the coast, the wood and 2.2 km: the culling moved them. The land's build 
 coast from 500 m to 2.2 km, beside v11.372, at the high tier's step and the low's. Not seen: a real GPU, and the land building while flying fast. The rest of the suite is CI's.
 
 **Unseen, ask in this order:** (1) Flying at an island, does the land still change as it comes within ~1.5 km? (2) Is the grain right, too much or too little? (`HZ_GRAIN.lum`, `rel`.) (3) F8 over a coast from 500 m.
+
+## v11.374 — dusk, the milky sea, and the shade under the clouds (23 Dec 2026)
+
+The person: *"Go right ahead and build the milky sea/dusk sunset"* (STUDY-LIGHT.md), and on the way: *"I wonder if the shadows under the clouds aren't being rendered darker than they should."*
+
+- **Sunsets** (scene.js `SKY_GLOW`): gold on the horizon, pale over it, then blue, drawing down to a line as the sun sinks. It was one broad salmon glow, purple all round. An island stands dark before it. No glitter from a sun that has set, and no emerald swell under an orange sky.
+- **The far side** (`TWI`): the pink band is redder, not brighter: a tint, where it was light added like a lit stripe. The planet's shadow under it now falls on the haze, the far sea and the far clouds too; from the air it used to end in a hard line at the horizon.
+- **Stars** come out brightest first, from 4° under to 12°.
+- **Dusk's light** (world.js `TWIL`, `KEY`): it falls all the way to the night. It used to drop to a fifth in 46 seconds, then stop: a black sea under a bright sky. The one key light fades between the sun and the moon where they are equal; it used to swing across the sky in one frame.
+- **The milky sea** no longer blinks (far.js `rainPulse`). It read the rain at moments 8 hours apart, so single showers slid in and out of it. Now off a table of every half hour, as are the gold and the flashers. About one a year, lasting 2 to 17 days, and a high full moon drowns it to a tenth.
+- **Under a milky sea** the light is by how much of the ray is in the glowing layer (scene.js `milkW`): brightest along the surface, fading below. It was all or nothing, cut along a straight line.
+- **The shade under a cloud** (world.js `CLD_DIFF`): the person was right. Dry ground at noon in the shade stood at 0.45 of the sunlit on screen, which is a sixth of the light; it is 0.60 now, a third, the middle of what is measured under a cumulus. v11.292 had the physics right and put a share of the light where a share of the screen goes. The sea hardly changes: most of what is seen of it is sky.
+- **Before it was merged** (23 Dec 2026): the gold tint stayed on all night over the sun under the world, a faint olive patch on the horizon. It goes with the glow now, and test/horizon.js holds it.
+
+**A new game opens in a milky sea** of ten days, over the rich water: it is what the weather of those days gives, and it was there before, blinking.
+
+**Tried and put back:** a greener milk, as Earth's is described: greyer beside the one the person called *"exactly what I wanted"*.
+
+**What it cost.** Nothing measurable. test/fill.js beside v11.373 (software, so a proxy): the glide ×0.98 of the frame, the shore ×1.01, the clouds' march ×1.02 and ×0.98; no draw more. The table of the rain costs 1.4 ms the first time and 0.1 ms each half hour of the game's clock (40 s).
+
+**Not done** (STUDY-LIGHT.md, ideas): black wakes in the milk, light from below on cliffs and bellies, the far mountains' last light, rays opposite the sun.
+
+**Checked:** `check:quick`, the build, types, lint. test/glow.js and test/sky.js, both tiers, new: a milky sea about once a year and up to 17 days, no pulse changing faster than hours, the same at an hour however it is come to; dusk loses at most 1.7% of the light seen a second and is still falling from 6° to 13° under; the key light gives at most 0.002 of noon's where it turns. test/horizon.js, new: one glow and one far side for all their readers. test/plankton.js, senses.js, hoop.js, boot.js. In the browser: test/gpu.js at five places, flatten.js, depth_page.js, one of horizon_page.js's three views, motion.js (the ring and the horizon, both tiers). Looked at beside v11.373: the sun from 6° up to 9° under, toward it and away, from 3, 500 and 2,500 m; a milky sea from the surface, 700 m, and 3 and 30 m down, and by a full moon; land and sea under broken cloud at noon. Not seen: a real GPU, dawn, the low tier's picture, the whole dusk in motion. The rest of the suite is CI's.
+
+**Unseen, ask in this order:** (1) The sunset: too gold, or not enough? (`SKYC`, `SKY_GLOW.tint`.) (2) The shade on land from the air: right now, or still dark? (`CLD_DIFF`.) (3) The pink band, now that it is quiet: too quiet? (`TWI.bK`.) (4) Dusk under water: does the light still go too fast? (`TWIL.k`.) (5) `milky()` in the console gives the skip to the next one.
