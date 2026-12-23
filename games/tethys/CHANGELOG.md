@@ -18109,3 +18109,13 @@ Going up is as it was, and so are `n`, the way back with `v`, and every game's s
 **Checked:** `check:quick`, the build, types (five old errors fewer), lint. test/above.js, both tiers, with new checks: a click draws the way and goes nowhere, another moves it, esc puts it away; enter and a click on its end go; the eye is 5 m behind the animal, where it was, before it is picked up; no black, no jump; as it was, with the ground there; leaving half way up. creative.js and smoke.js, both tiers; maps.js (the sea map's values the same to the bit), horizon.js, step.js, deopts.js; on the first try, whose streaming is the same, plankton.js, wcache.js, cells.js. In the browser: horizon_page.js, three187.js, flatten.js, boot.js, wcache_page.js, gpu.js at one of its ten places. Looked at: the way drawn from 42 and 90 km, and the pick-up frame by frame. The rest of the suite is CI's.
 
 **Unseen, ask in this order:** (1) Does it feel like `n` now: seen, picked up, moved? Is the drop to your animal the right length? (`ABV_G.T`.) (2) Does `v` now do all you used `n` for? Then `n` could go.
+
+## v11.381 — one long frame a game, gone (23 Dec 2026)
+
+A minute or two into every game one frame took 150 to 230 ms. The wildlife ledger's opening census ended there, and settled every hunter to what its prey allows by running its whole model at once (ecology.js `ecoSettle`). The model runs a piece a frame everywhere else; now the settle does too, eight pieces a frame in the model's place, after the run the model is in (`POP.due`, `ECO_PACE`). About 13 s from the census's end to the settle's, during which the hunters stand at the census's number.
+
+**What it cost.** The ledger's own ms a frame, in a session, driven alone through the census: the frame the census ends in 147 ms before; after, the settle's longest 18, and nothing over that from the census's end on. It comes to the same number of hunters (48,239). The rest of the ledger's frames are as they were: the longest, twice in the first 25 s, is ~35 ms.
+
+**Checked:** `check:quick`, the build, types, lint. live.js on both tiers, smoke.js, ledger.js, falls.js, slots.js, records.js, deopts.js, and boot.js in the browser. census.js (120 days) and the rest are CI's.
+
+**Unseen:** nothing to look at. If a hitch is still there a minute or two in, F9.

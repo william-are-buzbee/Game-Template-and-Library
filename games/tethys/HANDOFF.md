@@ -4,6 +4,8 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.381 (23 Dec 2026): one long frame a game, gone** (ecology.js `ecoSettleGen`, `ECO_PACE`). The ledger's opening census ended in one frame of 150-230 ms; it is settled a few pieces a frame now, to the same numbers.
+
 **v11.380 (23 Dec 2026): draw the way in `v`, and go** (above.js `abvGo`, `abvFrom`; far.js `wmShiftGen`; horizon.js `HZ_FILL`; DESIGN.md "The world from above"). The person: the view is to be the real map, and *"I'm here, then I'm picked up and move over here"*, as on `n`. The eye drops to the animal, then it is `n`'s trip. The card of animals is gone. The sea map's 40-180 ms freezes are gone too. New games start as they did (the person). Ask: does it feel like `n`, and is `n` still wanted?
 
 **v11.379 (23 Dec 2026): the world from above** (src/above.js; horizon.js `WW`, `hzSeaHi`, `hzPlanes`; atmosphere.js `VOL_HIGH`; DESIGN.md "The world from above"). BACKLOG C. `v`: the eye rises to 42 km over the live world, wheel 2.3–210 km, drag, `u` the clouds aside, `v` back. In creative mode a click goes
@@ -13,9 +15,6 @@ there, or into an animal that lives there. Ask: does it run smoothly at the top?
 the camera in as the wings close. The flight is as it was. Ask: does the beat look right in motion; is the camera comfortable at take-off; is it too blue?
 
 **v11.377 (23 Dec 2026): the title screen turns through five views** (creative.js `HOME_OWN`, `homeNext`): under the stalks, over a mountain at evening, a misty cloud forest, an island from 500 m, the open sea at sunset, and where you last left. Kept views take their place. Decided by the person the same day (*"It should indeed rotate"*). Ask: which of the five is weakest?
-
-**v11.376 (23 Dec 2026): creative mode** (src/creative.js; DESIGN.md "Creative mode"). BACKLOG B. `g` in any game: fly, a free camera, go to a height or by the map (across the world in sight), the hour, the rare clouds, animals put here or been, unhurt and unseen, and views kept for the
-home screen. It marks the save for good; in any other game the map goes nowhere. Ask: is the trip the right length; is unhurt right as the default?
 
 ## Open
 
