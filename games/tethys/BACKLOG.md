@@ -38,7 +38,7 @@ Most of the parts exist as console commands (`tp`, `hover`, `at`, `skip`) or scr
 the camera crosses the world, no cut to black.
 
 One camera, four uses: the live map, the way to travel, choosing the animal (creative mode), and the home screen's shots (with B, v11.377).
-**To ask:** should a new game begin this way too, choosing the animal and its place from above?
+**Decided 23 Dec 2026** (v11.380): `v` is the real map, *"clicking always moves your guy to where you're going (by default)"*, by a flight and not a cut; new games start as they did (*"for now our player starts remain the same"*); it is of use in creative mode only.
 
 ## D. Studies: look, compare with Earth, discuss; nothing built before the person answers
 

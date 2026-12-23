@@ -4,8 +4,11 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.380 (23 Dec 2026): click in `v` and fly there** (above.js `abvDive`; far.js `wmShiftGen`; horizon.js `HZ_FILL`; DESIGN.md "The world from above"). The person: the view is to be the real map, a click a flight like `n`'s. 3 s, nothing waited for; the right button has the animals. The sea map's 40-180 ms freezes are gone
+with it. New games start as they did (the person). Ask: is it smooth, is 3 s right, and is `n` still wanted?
+
 **v11.379 (23 Dec 2026): the world from above** (src/above.js; horizon.js `WW`, `hzSeaHi`, `hzPlanes`; atmosphere.js `VOL_HIGH`; DESIGN.md "The world from above"). BACKLOG C. `v`: the eye rises to 42 km over the live world, wheel 2.3–210 km, drag, `u` the clouds aside, `v` back. In creative mode a click goes
-there, or into an animal that lives there. Ask: should a new game begin this way too; is the way up and down the right length; does it run smoothly at the top; are the clouds in the way?
+there, or into an animal that lives there. Ask: does it run smoothly at the top?
 
 **v11.378 (23 Dec 2026): the flyer's body and its motion** (creatures_builders.js `webWings`, parts.js `flyArms`, scene.js `MATWEB`, player.js `camArm`; FLIGHT.md "How it moves"). Wings that draw in from the tip and close round the body, light through the web, a stance on its wrists, arms that tuck and come down to land,
 the camera in as the wings close. The flight is as it was. Ask: does the beat look right in motion; is the camera comfortable at take-off; is it too blue?
@@ -15,11 +18,9 @@ the camera in as the wings close. The flight is as it was. Ask: does the beat lo
 **v11.376 (23 Dec 2026): creative mode** (src/creative.js; DESIGN.md "Creative mode"). BACKLOG B. `g` in any game: fly, a free camera, go to a height or by the map (across the world in sight), the hour, the rare clouds, animals put here or been, unhurt and unseen, and views kept for the
 home screen. It marks the save for good; in any other game the map goes nowhere. Ask: is the trip the right length; is unhurt right as the default?
 
-**v11.375 (23 Dec 2026): the clouds keep their shape as you climb, and the sea does not tile** (atmosphere.js `cloudVol`; clouds.js `CLD_SHEET.turn`; world.js `SWELL_WARP`, `CHOP_WARP`, `WARP_SET`). BACKLOG A3 and A4. What is read of a cloud goes by its distance, not by the ray's step; the
-swell's crests bend and go in groups instead of crossing in a net, in the physics as on the screen. Ask: is the band gone in motion; is the sea from the air right, or too busy? Open: the sun's glare has a dull grey middle near the eye (BACKLOG A5).
-
 ## Open
 
+- **From v11.375, still to ask:** is the band over the clouds gone in motion; is the sea from the air right, or too busy? The sun's glare has a dull grey middle near the eye (BACKLOG A5).
 - **From v11.374, still to ask:** is the sunset too orange or not enough; is the shade under a cloud right on land; a new game opens in a milky sea of ~10 days: wanted?
 - **From v11.373, still to ask:** does the far land's hand-over at ~1.5 km read as a step; is its grain too much or too little?
 - **From v11.371, still to ask:** the flyer's name; whether lift is where the clouds say. Is the stall fair, is space enough (v11.372)? Next for it (FLIGHT.md decided 3): feeding, colonies, other flyers, the islands' flightless ones.
