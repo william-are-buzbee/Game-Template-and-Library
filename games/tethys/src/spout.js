@@ -58,7 +58,7 @@ const SPT_N=16,SPT_PASS=(function(){if(!GL2)return null;
     'float a=(1.0-exp(-tau*dt*0.085))*uSpS.y;if(a>0.002){float l=wl/max(tau,1e-3);vec3 c3=mix(shdC,litC,clamp(0.42+0.34*l,0.0,1.0))+litC*0.4*pow(max(dot(d,uLum),0.0),5.0)*(1.0-a);o=vec4(c3+vec3('+MILKY.col.map(v=>v.toFixed(2)).join(',')+')*uSpG.x*1.9,1.0)*a+o*(1.0-a);tF=min(tF,tc);}}}}\n'+
   'if(o.a<0.003)discard;float tt=min(tF,L);'+
   // the air between: the rain's curtain, the distance and the haze as the dome's curtain has them; the clouds over it when the eye is over their base
-  'float rn=max(rainShaft(uCam,d,tt,uCellA),rainShaft(uCam,d,tt,uCellB));o*=1.0-rn;vec3 cc=mix(o.rgb/o.a,uHor,0.7*(1.0-exp(-tt/11000.0)));float mh=1.0-exp(-mistRay(uCamH,uCamH+d.y*tt,tt));cc=mix(cc,uMistC.rgb+uMistL*(uMistC.w*pow(max(dot(d,uLum),0.0),6.0)),mh);'+
+  'float rn=max(rainShaft0(uCam,d,tt),rainShaft1(uCam,d,tt));o*=1.0-rn;vec3 cc=mix(o.rgb/o.a,uHor,0.7*(1.0-exp(-tt/11000.0)));float mh=1.0-exp(-mistRay(uCamH,uCamH+d.y*tt,tt));cc=mix(cc,uMistC.rgb+uMistL*(uMistC.w*pow(max(dot(d,uLum),0.0),6.0)),mh);'+
   'o.a*=1.0-texture2D(uCldRT,uv).a*smoothstep(-30.0,30.0,uCam.y-uCldB.w);'+
   'cc=toneC(eyeC(cc,uEye),uSkD.w);vec2 vq=(gl_FragCoord.xy*uVig.xy-0.5)*1.41421;float vs=clamp(length(vq)*2.0-1.0,0.0,1.0);gl_FragColor=vec4(min(cc,vec3(1.0))*(1.0-uVig.z*vs*vs)*o.a,o.a);}';
   const m=new THREE.ShaderMaterial({uniforms:Object.assign({},skyU,WD_U,u,{uRainC:{value:FOG_RAINC}}),

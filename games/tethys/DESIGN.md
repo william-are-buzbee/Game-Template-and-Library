@@ -951,9 +951,9 @@ from `pool.from` −6 h of the sun's altitude after midnight to `pool.to` 1.5 h 
 a cap is near the haze's colour by the time the haze has had the ray, so the summit lost in its cloud shows at a few kilometres, not across the channel.
 The readout's cloud line says `in cloud` and `pool`. Valleys are not pooled: a valley has no centre or floor to put a lens on.
 
-**Rain (`updateRain`).** `RAIN_N` 420 (180 low) line segments in a 36×24×36 box round the camera, each 60 ms of its own travel
-(each drop its own 6.5–10 m/s down + 0.5 of the wind, v11.18), drawn above the water only within a ±`RAIN_R` 14 box, the alpha fading
-with distance in the vertex shader (no pop at the edge) and tapering down the streak, 0.6·rain, lit by the sky; on the sea the drops'
+**Rain (`updateRain`, `RAIND`).** Line segments the vertex shader moves (v11.382; a loop and an upload a frame before): 8000 drops (2400 low), each with
+its own 6.5–10 m/s down and 0.5 of the wind, hanging in the world and wrapped in two boxes round the eye, ±14 m and, fainter, ±48 m, the alpha fading
+with distance and down the streak, lit by the sky; a light rain is fewer drops, not fainter ones. The shower they fall from is CLOUDS.md §25; on the sea the drops'
 rings (`uRain`, v11.18: per 0.8 m cell a splash and a ring growing to 0.34 m over 1.1 s, within ~30 m; the surface matte, specular ×0.4).
 The light under a shower: `shade = 1 − 0.30·cover − 0.20·rain` (v11.18; ~0.52 of noon at the worst — it was 0.24, under a moonlit
 night) while the direct beam still goes. The ambience opens (the medium's lowpass to 16 kHz, v11.14); the rain in air is a patter over a

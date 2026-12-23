@@ -18119,3 +18119,19 @@ A minute or two into every game one frame took 150 to 230 ms. The wildlife ledge
 **Checked:** `check:quick`, the build, types, lint. live.js on both tiers, smoke.js, ledger.js, falls.js, slots.js, records.js, deopts.js, and boot.js in the browser. census.js (120 days) and the rest are CI's.
 
 **Unseen:** nothing to look at. If a hitch is still there a minute or two in, F9.
+
+## v11.382 — the rain (23 Dec 2026)
+
+The person: *"the rain itself is rudimentary and looks like a perfect circle in the map and stands out visually, where in real life rain showers do not stand out so much."* It was a circle: every shower's rain was one upright cylinder, so a dark disc on the sea from above, and from the sea a grey box pasted under the cloud.
+
+- **A shower is up to five cores now** (clouds.js `RAINC`, `rainCores`), a few hundred metres each, that come up, rain out and are replaced elsewhere in the shower over minutes. From above its foot is a ragged patch that changes.
+- **It hangs from the cloud and leans.** The cloud outruns the air under it, so the rain trails behind. Soft sheets, falling, in the cloud's own grey, with no edge at the top. Fainter from afar than it was.
+- **In it, the rain comes and goes** as cores pass: heavy, light, a gap.
+- **The drops round you:** 8000 where there were 620, out to 48 m where they ended at 14, hanging in the world where they were carried along with the camera. A light rain is fewer drops, not fainter ones. The graphics card moves them now (atmosphere.js `RAIND`).
+- **`rain` in creative's panel**, or `cloud('rain')`: a shower 2.4 km ahead.
+
+**What it cost.** Nothing measurable. A frame with a shower on, drawn in software in a session, 640×360: 2.6 km off 426 ms before, 406 after; in it 328 and 310; from 420 m up 515 and 507; no shower 439 and 419. One run each. The drops: 4.4 µs a frame of the main thread before and 0.7 after, and no upload. The rain on a ray is a formula, not a march. gpu.js's counts within the kept ones.
+
+**Checked:** `check:quick`, the build, types, lint. sky.js on both tiers, with new checks: some core always raining, no disc, nothing past the shower's own radius, no step from frame to frame, rain on the player under the strongest core. fly.js, skyunder.js, horizon.js, creative.js, smoke.js on both tiers, sound.js, deopts.js. In the browser: horizon_page.js, three187.js, flatten.js, boot.js, gpu.js at three of its ten places. Looked at, old beside new: a shower from 6 km, 2.6 km and its edge, from inside, from 420 m, 1.5 km, 5 km and 12 km up, late in the day, and with the clouds put aside. The rest of the suite is CI's.
+
+**Unseen, ask in this order:** (1) From afar, is it now too faint? (`RAINC.vis`, less is thicker.) (2) In it, is it enough? (`RAIND.n`.) (3) The sheets in motion: they were only seen still.
