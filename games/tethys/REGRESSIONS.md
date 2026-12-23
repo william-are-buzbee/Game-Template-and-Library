@@ -104,6 +104,8 @@ trees; v11.353: cover and normals): measure each side alone over the same pixels
 v11.366: one cloud across the sea's horizon cut by a straight line (#377, *"clouds that are stable and actually cover what they should"*):
 the dome toned its cloud, the overlay (CLD_OVR) and the lid did not from over the deck (`uLid.w`). The march was the same on both sides; read the
 march's own target first (half floats: `gl.HALF_FLOAT` into a Uint16Array), then the final pixel.
+v11.373: the far land (horizon.js) had neither the tide's bands nor the ground's grain, so yellow sand turned pink and the ground went smooth ~1.5 km out, and its 100 m coast stood
+as a pale ghost round the near one: the bands are now the near ground's own function (`BAND_GLSL`), the grain set by drawing both over the same ground.
 
 ## 5. The rest that came back three times or more
 

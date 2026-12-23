@@ -4,6 +4,9 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.373 (22 Dec 2026): the land from the air** (horizon.js `HZ_SHORE`, `HZ_BAND`, `HZ_GRAIN`; DESIGN.md "The horizon tier"). BACKLOG A1 and A2. The far land's shore is four times finer, so the atolls' islets are islets and not shards; the tide's bands and the
+ground's grain are drawn on it by the pixel; it goes in tiles the view can cull. Its build takes twice as long, in the same slices. Ask: does the hand-over at ~1.5 km still read as a step (v11.358's question too); is the grain too much or too little?
+
 **v11.372 (22 Dec 2026): up is up, and it can stall** (src/flight.js `FLY.stall`, `push`, `crash`, `flyHit`; FLIGHT.md). The person flew v11.371 (*"so much fun"*) and found it hard to go up and too careful going down. Looking up now climbs until the speed runs out, then it stalls; a dive
 first buys the height; space climbs at once; a hard landing tumbles it. The flyer no longer sticks to the sea's floor. Ask: is the stall fair; is space enough? A crash only tumbles, no wound (decided).
 
@@ -18,10 +21,6 @@ should; the cost from 300 m and from inside (F8); should it move what it touches
 leaves, a dawn roll off the giant, the giant's clear wake, ripples behind the 1.1 km island, a halo with sun dogs, a milky sea lighting the bases. No cost found in the
 march. `cloud('ring')`, `'roll'`, `'wake'`, `'ripples'` show them. Ask: does the ring spread without boiling; are the ripples too neat; is the halo too common (one day in four)?
 
-**v11.368 (22 Dec 2026): clouds grow and die** (clouds.js `CLD_LIFE`, `cldLife`; CLOUDS.md §20, LANDLIFE.md). Each ~1.2 km of cloud swings between growing and
-dying in about 25 minutes, its crown four minutes behind its base; shadows, map and fog with it. The lift for flyers is written down, not built: nothing
-flies yet. The person on its preview: *"the large clouds were fantastic"*. Ask: watch one cloud for five minutes; does it live, or does it boil?
-
 ## Open
 
 - **Decided 22 Dec 2026, to build:** an overhaul of whirlpools, storms and waves, a waterspout throwing things with it; an overhaul of the rain, which *"looks like a perfect circle in the map and stands out visually"*.
@@ -31,7 +30,6 @@ flies yet. The person on its preview: *"the large clouds were fantastic"*. Ask: 
 - **From v11.361, still to probe on the 4060:** the peak and the tower (F8 there).
 - **From v11.360, still to ask:** the coast's flicker from the air, and the "something is loading in when I rotate" not reproduced: an F9 at that moment (`at(99562,762.8,-14635,0.61,-0.37,2.54,2.58)`, slabs of flat sand at the upper left).
 - **From v11.359, still to ask:** a quick look round 100 m up at the person's place, at night and by day: no print of the body's tail on the clouds in a fast turn (CHANGELOG v11.359).
-- **From v11.358, still to ask:** whether the hand-over to the horizon pass's coarse land at ~1 km still reads as a step now the blue ring is gone, at the person's photo's place `at(-21953,271.7,1916,-0.21,-0.4,9.41,0.42)` (REGRESSIONS.md §1).
 - **From v11.356, still open:** the sea at 2 km (test/motion.js; CHANGELOG v11.356). The disc at 1 km on high is gone: 3.74 when held, 1.38 at v11.366 already (measured at v11.367; which version did it is not known).
 - **The clouds' budget** (v11.352, CLOUDS.md §15; since v11.361 §18: most of what the probes called the clouds was the dome's hidden march — measure again first): ask the person to try, in the preview, `cloudPx(0.45)` and `cloudPx(0.2)` against
   `cloudPx(0.8)`, F8 at each and a look while flying — then a fixed budget, one by the GPU's clock, or as it is.

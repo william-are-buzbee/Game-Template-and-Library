@@ -8,11 +8,11 @@ code) can run beside a build.
 
 ## A. Bugs and seams seen from the air
 
-1. **Broken small islands.** *"Small island pieces show visual bugs at the furthest level of detail … seems like the islands are smaller than the smallest
+1. **Shipped, v11.373. Broken small islands.** *"Small island pieces show visual bugs at the furthest level of detail … seems like the islands are smaller than the smallest
    unit of the furthest LOD … you see some weird combo of missing land, water and the reflection from the sun … important to have relatively clear
-   looking land if we're playing as flying animals"*. **Read in the code, not yet reproduced:** the reading is right. The far land (horizon.js) is one height sample every `Q.hz` metres,
+   looking land if we're playing as flying animals"*. The reading was right: 80 of 110 pieces of land under 300 m across had no point on dry ground. The far land (horizon.js) is one height sample every `Q.hz` metres,
    100 on high and 200 on low, joined by triangles. An islet narrower than that falls between samples, or keeps one corner above the sea.
-2. **The far land's look.** *"Furthest land LOD looks eerily similar to google maps … Things like the tide lines might be useful as their own LOD … We might also just
+2. **Shipped, v11.373** (the shore finer and its bands and the ground's grain by the pixel; the soft edges between two grounds are left). **The far land's look.** *"Furthest land LOD looks eerily similar to google maps … Things like the tide lines might be useful as their own LOD … We might also just
    have to increase the polygon count"*. The same cause as 1, so the same version. Proposed: finer triangles only where they show (the shoreline and small islands, near before far), and
    the shore's line drawn per pixel from a height map, not from the triangles' edges. Not a finer grid everywhere: halving the step is four times the triangles and the samples at load.
 3. **Bands over the clouds.** *"passing through somewhere from 500 to 1000m shows a band or two that passes over the clouds and changes their shape subtly, but it is
@@ -26,11 +26,15 @@ code) can run beside a build.
 map does not TP you at all"*; *"hit bottom, water line, clouds … or type in a metric value"*; *"Spawn button, so you click it and a list comes up (could use the headshots from the creature creator)"*;
 *"Allows you to change your character through a similar method"*; *"a fully functional debug AND player friendly mode for goofing off"*.
 Most of the parts exist as console commands (`tp`, `hover`, `at`, `skip`) or screens (the map, the founder's pick); this is a panel over them, plus spawning by hand. Today a click on the map always teleports.
+**Decided 22 Dec 2026:** a switch in any game, not a mode chosen at the start (*"Creative as switch yes"*); it marks the save as creative for good.
 
 ## C. The world from above
 
 *"world map being a realtime, low-poly zoomout of the actual gameworld"*; *"fast travel that zooms out to the same thing"*; *"view-only tool, where you can select which creature you'd like to begin inhabitting"*;
 *"tool for better camera shots, as in, tethys home screen might be underwater, might be in a forest, might be a sunset, might be a 500m or a 3000m view"*.
+**Decided 22 Dec 2026:** the `n` map stays beside the live view (*"keep both maps yes"*). Fast travel *"is creative version of tp. And it should move you across the world so you don't get a black screen and maintain immersion"*:
+the camera crosses the world, no cut to black.
+
 One camera, four uses. It draws the far land, so it waits for A1 and A2. The home screen's shots need only a free camera and can come with B.
 
 ## D. Studies: look, compare with Earth, discuss; nothing built before the person answers
@@ -39,13 +43,15 @@ One camera, four uses. It draws the far land, so it waits for A1 and A2. The hom
 2. **The milky sea at night, and brightness through the day and night.** *"Check for any quick or sudden changes in brightness"*: measured over a whole day, above and below the water. The milky sea against
    what is known of Earth's, from above and under it; then the ideas.
 
+**Done 22 Dec 2026: STUDY-LIGHT.md**, waiting on the person for what to build. A bug came of it: the milky sea goes out and comes back in seconds, because its rain is read every 8 hours (world.js `MILKY.step`); read finely, the threshold is never reached.
+
 ## Already in hand (HANDOFF.md)
 
 The flyer's body and animation (FLIGHT.md); the storms, waves and whirlpools; the rain, *"a perfect circle in the map"*.
 
-## The order proposed (22 Dec 2026, waiting on the person)
+## The order (agreed 22 Dec 2026)
 
-1. A1 and A2, one version. Beside it, both studies (D).
+1. ~~A1 and A2, one version~~ (v11.373). Beside it, both studies (D).
 2. A3 and A4.
 3. B, with the free camera and the home screen's shots.
 4. The flyer's body.

@@ -17954,3 +17954,23 @@ to it and couldn't get up."*
 the old rule put back); a dive into the ground tumbles it, and it gets up. Looked at: the climb.
 
 **Unseen, ask in this order:** (1) Is the stall fair, or does it come too soon? (`FLY.stall`.) (2) Is space now enough, or too much? (`FLY.pw`, `pb`.) Asked and answered: a hard crash only tumbles it, no wound.
+
+## v11.373 — the land from the air: islets, shores and their bands (22 Dec 2026)
+
+The person: *"seems like the islands are smaller than the smallest unit of the furthest LOD … some weird combo of missing land, water and the reflection from the sun"*, and the furthest land *"looks eerily similar to google maps"* (BACKLOG A1, A2). Both were the far land past ~1.5 km,
+one height and one colour every 100 m (200 on low). Of 110 pieces of land under 300 m across in six islands, 80 had no point on dry ground: they were missing, or a shard round one corner.
+
+- **The shore is four times finer** (horizon.js `HZ_SHORE`, `hzFine`), and only the shore: 25 m where the 100 m triangles are wrong about the ground between the tides. 97 of the 110 pieces are drawn (46 before); most of the 13 missing are rocks under 35 m across. Finer everywhere was 16 times the triangles.
+- **The tide's bands are on the far land** (`HZ_BAND`), a pixel at a time, by the near ground's own rule. The person's idea, and it was also why yellow sand turned pink at the hand-over.
+- **The ground has grain** (`HZ_GRAIN`): bare ground went smooth past 1.5 km. Its patches are drawn a pixel at a time and matched to the near ground over the same place; none under a wood.
+- **The land goes in tiles** of 12.8 km, so what is behind the camera is not sent; past 30 km a tile is the old plain land.
+
+**What it cost.** A frame, by test/gpu.js (exact), with v11.372 beside: from 2.2 km 690k triangles → 496k, the shore 2.20M → 1.94M, the glide 2.74M → 2.55M, the peak 5.25M → 5.07M, for 5 to 10 more draws. The land's own time is unchanged (test/fill.js at 2.2 km: 230 against 231; software, so a proxy). test/gpu.json is updated for the
+shore, the coast, the wood and 2.2 km: the culling moved them. The land's build in the background takes longer: the home island 1.6 s → 2.4 of CPU, the whole world 6.4 → 12.5, still 6 ms a frame at most, nearest land first; so far islands arrive later. Its memory: 0.8M points kept for 0.28M.
+
+**Not done:** the soft edges between two grounds (forest to sand) stay as soft as before; their colours are still a point's.
+
+**Checked:** `check:quick`, the build, types, lint. test/horizon.js, new: 25,620 joins of the fine shore to the plain land, none open; far tiles the plain land; an atoll's islets all drawn. In the browser: test/motion.js (the ring and the horizon, both tiers), test/flatten.js, test/depth_page.js, one of test/horizon_page.js's three views. test/woodfar.js. Looked at: an atoll, a small island and the home
+coast from 500 m to 2.2 km, beside v11.372, at the high tier's step and the low's. Not seen: a real GPU, and the land building while flying fast. The rest of the suite is CI's.
+
+**Unseen, ask in this order:** (1) Flying at an island, does the land still change as it comes within ~1.5 km? (2) Is the grain right, too much or too little? (`HZ_GRAIN.lum`, `rel`.) (3) F8 over a coast from 500 m.
