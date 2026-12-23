@@ -7,7 +7,7 @@
 //   time, the sky's rare things, the animals by their pictures — put one here, or be one;
 //   unhurt (nothing wounds you, starves you or ends the line; on by default) and unseen (no animal minds you).
 // While you fly, look through the camera or travel no animal sees you or touches you (crvGhost, player.js playerGone). The console's tp, at, hover and skip are as they were, in any game.
-const CRV={on:false,open:false,page:'main',sure:false,mv:'',back:'',spd:20,unhurt:true,unseen:false,still:false,vx:0,vy:0,vz:0,lx:NaN,ly:0,lz:0,px:0,py:0,pz:0,byaw:0,made:[],go:null,note:'',noteT:0,key:'',drawn:''}; // mv: '' play, 'fly', 'cam', 'go' (on the way); back: what it goes back to when the camera or the way ends; v: the flight's velocity; l: the body as last drawn (the camera's ride); p, byaw: where the camera left the animal; made: the animals put here
+const CRV={on:false,open:false,page:'main',sure:false,mv:'',back:'',spd:20,unhurt:true,unseen:false,still:false,vx:0,vy:0,vz:0,lx:NaN,ly:0,lz:0,px:0,py:0,pz:0,byaw:0,made:[],go:null,fill:false,note:'',noteT:0,key:'',drawn:''}; // mv: '' play, 'fly', 'cam', 'go' (on the way); back: what it goes back to when the camera or the way ends; v: the flight's velocity; l: the body as last drawn (the camera's ride); p, byaw: where the camera left the animal; made: the animals put here; fill: after a trip, the horizon's land stands in for the far regions not yet built (v11.380, horizon.js HZ_FILL)
 // spd m/s: least, most, a wheel's notch; hard: shift's share more; ease 1/s; top m: the highest it goes; put: the most animals put here at once, school: of a schooling kind at a click; over: m over the clouds' tops; dive: the deepest a click on the map leaves an animal
 const CRV_K={spd:[2,500],notch:1.25,hard:3,ease:6,top:12000,put:80,school:12,over:350,dive:25};
 // the way (crvGo): T s: base, per doubling of the distance (km), least, most; up: the height it climbs over the higher end, a share of the distance [share, least, most] m; clear m over the highest ground on the line; look: the pitch at the top;
@@ -60,17 +60,19 @@ function crvGo(x,y,z,after,look){ // to x, y, z in sight, then `after` ('' or 'f
   const c=camera.position,D=Math.hypot(x-c.x,z-c.z),K=CRV_GO,far=D>K.short,yaw=look?look[0]:far?Math.atan2(-(x-c.x),-(z-c.z)):P.yaw,pit=look?look[1]:far?-0.12:P.pitch,wy=far?Math.atan2(-(x-c.x),-(z-c.z)):yaw,dy=Math.abs(y-c.y);
   crvEnd(x,y,z,yaw,pit,cam,_crvF);let top=Math.max(c.y,_crvF.y);if(far){let g=-1e9;for(let k=0;k<=40;k++)g=Math.max(g,sampleH(lerp(c.x,x,k/40),lerp(c.z,z,k/40)));top=Math.min(CRV_K.top+2000,Math.max(top+clamp(D*K.up[0],K.up[1],K.up[2]),g+K.clear));}
   if(!cam){releaseAll(P);P.hold=null;for(const q of creatures)if(q.target===P)dropTarget(q);}TP_HOLD=NaN;
-  CRV.go={x0:c.x,y0:c.y,z0:c.z,x1:x,y1:y,z1:z,ex:_crvF.x,ey:_crvF.y,ez:_crvF.z,yaw0:P.yaw,pit0:P.pitch,yawM:wy,yaw1:yaw,pit1:pit,top:top,far:far,s:0,T:far?clamp(K.T[0]+K.T[1]*Math.log2(1+D/1000),K.T[2],K.T[3]):clamp(0.8+dy/900,0.9,2.6),wait:0,cam:cam,after:after||''};
-  CRV.back=cam?CRV.back:after||'';CRV.mv='go';CRV.vx=CRV.vy=CRV.vz=0;P.vel.set(0,0,0);return true;}
-function crvTravel(dt){const P=player,G=CRV.go,K=CRV_GO,c=camera.position;if(!G)return;let v=dt/G.T;
+  CRV.go={x0:c.x,y0:c.y,z0:c.z,x1:x,y1:y,z1:z,ex:_crvF.x,ey:_crvF.y,ez:_crvF.z,yaw0:P.yaw,pit0:P.pitch,yawM:wy,yaw1:yaw,pit1:pit,top:top,far:far,s:0,T:far?clamp(K.T[0]+K.T[1]*Math.log2(1+D/1000),K.T[2],K.T[3]):clamp(0.8+dy/900,0.9,2.6),wait:0,cam:cam,after:after||'',from:null};
+  CRV.back=cam?CRV.back:after||'';CRV.mv='go';CRV.fill=CRV.fill||far;CRV.vx=CRV.vy=CRV.vz=0;P.vel.set(0,0,0);return true;}
+function crvFarMs(){if(!CRV.go&&farPending()===0)CRV.fill=false;return !CRV.go?5:cellsPending()?1:9;} // v11.380: the far regions' share of a frame round a trip: the near cells first, then most of it, then a little till they stand
+function crvTravel(dt){const P=player,G=CRV.go,K=CRV_GO,c=camera.position;if(!G)return;let v=dt/G.T;const F=G.from&&G.from.s<1?G.from:null;if(ABV.ck)ABV.ck=ABV.ck<0.002?0:ABV.ck*Math.exp(-4*dt);if(F){F.s=Math.min(1,F.s+dt/F.T);if(F.s<1)v=0;} // from the view above: the eye first comes to rest behind the animal, and only then is it picked up: seen here, then moved (above.js abvGo)
   if(G.far&&G.s>K.hold&&G.wait<K.wait&&!crvReady(G.x1,G.z1)){v*=0.12;G.wait+=dt;} // the world under the end is not all there: slower, a while
   G.s=Math.min(1,G.s+v);const s=G.s,q=clamp((s-0.05)/0.9,0,1),h=q*q*q*(q*(q*6-15)+10),e=smooth(0,1,s);
   if(G.far){const up=smooth(0,0.34,s),dn=smooth(0.5,1,s);c.set(lerp(G.x0,G.ex,h),s<0.5?lerp(G.y0,G.top,up):lerp(G.top,G.ey,dn),lerp(G.z0,G.ez,h));P.yaw=wrapA(G.yaw0+wrapA(G.yawM-G.yaw0)*smooth(0,0.22,s)+wrapA(G.yaw1-G.yawM)*smooth(0.62,1,s));P.pitch=lerp(lerp(G.pit0,K.look,smooth(0.02,0.35,s)),G.pit1,smooth(0.6,1,s));}
   else{c.set(lerp(G.x0,G.ex,e),lerp(G.y0,G.ey,e),lerp(G.z0,G.ez,e));P.yaw=wrapA(G.yaw0+wrapA(G.yaw1-G.yaw0)*e);P.pitch=lerp(G.pit0,G.pit1,e);}
   if(s<1){const g=groundAt(c.x,c.z)+0.8;if(c.y<g)c.y=g;}
   if(G.far&&s>K.load||!G.far)P.pos.set(G.x1,c.y,G.z1);else P.pos.set(c.x,c.y,c.z);
-  const dip=G.cam||P.fp?0:camDip(P.clade);camSide(P,c,dt);applyCam();crvLookQ(P.yaw,P.pitch-dip);const lx=T1.x,ly=T1.y,lz=T1.z;
+  const dip=G.cam||P.fp?0:camDip(P.clade);if(!F)camSide(P,c,dt);applyCam();crvLookQ(P.yaw,P.pitch-dip);let lx=T1.x,ly=T1.y,lz=T1.z;
   if(!G.cam){const C=P.clade,arm=P.fp?0:camArm(C),cp=Math.cos(P.pitch),b=P.g.position;b.set(c.x-Math.sin(P.yaw)*cp*arm,c.y+Math.sin(P.pitch)*arm-(P.fp?0:arm*CAM_LIFT),c.z-Math.cos(P.yaw)*cp*arm);P.byaw=P.yaw;P.bpitch=0.4*P.pitch;faceQ(P);P.g.updateMatrix();plight.position.set(b.x,b.y+1,b.z);} // the animal goes with you, where the camera has it
+  if(F){abvFrom(F,c);camSide(P,c,dt);crvLookQ(wrapA(F.yaw+wrapA(P.yaw-F.yaw)*smooth(0.1,0.85,F.s)),lerp(F.pit,P.pitch-dip,smooth(0.35,1,F.s)));lx=T1.x;ly=T1.y;lz=T1.z;}
   T1.set(lx,ly,lz);camNearSet(camNearFor(P,T1));if(s>=1)crvArrive();}
 function crvArrive(){const P=player,G=CRV.go;if(!G)return;P.pos.set(G.x1,G.y1,G.z1);if(!crvReady(G.x1,G.z1))cellsAround();CRV.go=null;CRV.lx=NaN;
   if(G.cam){P.pos.copy(camera.position);CRV.mv='cam';}else{P.pos.y=Math.max(P.pos.y,groundAt(P.pos.x,P.pos.z)+crvClear(P));P.g.position.copy(P.pos);CRV.mv=G.after;P.wasGrounded=true;P.wet=waveH(P.pos.x,P.pos.z)>P.pos.y;if(!G.after&&P.clade.flies)flyStart(P);}crvDraw();}

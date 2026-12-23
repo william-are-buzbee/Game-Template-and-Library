@@ -78,14 +78,14 @@ function wmSample(x,z,out){
   return out;
 }
 function wmUpload(){waterMap.needsUpdate=true;floorMap.needsUpdate=true;} // v11.200: on its own — the texture's setter, read in wmBlur's optimised code, threw it out 8–19 times a session (its feedback never held)
-function wmBlur(i0,i1,j0,j1){
+function wmBlur(i0,i1,j0,j1){wmBlurN(i0,i1,j0,j1);wmUpload();}
+function wmBlurN(i0,i1,j0,j1){ // the same, the upload left to the caller (v11.380)
   for(let j=Math.max(0,j0);j<Math.min(WM_N,j1);j++)for(let i=Math.max(0,i0);i<Math.min(WM_N,i1);i++){
     let r=0,g=0,b=0,a=0,f=0,wf=0,pg=0,pf=0,n=0;
     for(let dj=-1;dj<=1;dj++){const jj=j+dj;if(jj<0||jj>=WM_N)continue;for(let di=-1;di<=1;di++){const ii=i+di;if(ii<0||ii>=WM_N)continue;const k=(jj*WM_N+ii)*4,m=jj*WM_N+ii;r+=wmRaw[k];g+=wmRaw[k+1];b+=wmRaw[k+2];a+=wmRaw[k+3];f+=fmRaw[m];wf+=wfRaw[m];pg+=pgRaw[m];pf+=pfRaw[m];n++;}}
     const k=(j*WM_N+i)*4;WM_DATA[k]=Math.round(255*clamp(r/n,0,1));WM_DATA[k+1]=Math.round(255*clamp(g/n,0,1));WM_DATA[k+2]=Math.round(255*clamp(b/n,0,1));WM_DATA[k+3]=Math.round(255*clamp(a/n,0,1));
     FM_DATA[k]=Math.round(255*clamp(f/n,0,1));FM_DATA[k+1]=Math.round(255*clamp(wf/n,0,1));FM_DATA[k+2]=Math.round(255*clamp(pg/n,0,1));FM_DATA[k+3]=Math.round(255*clamp(pf/n,0,1));
   }
-  wmUpload();
 }
 WM_O[0]=WM_A+WM_I0*WM_T+WM_HALF;WM_O[1]=WM_A+WM_J0*WM_T+WM_HALF; // the window's centre, the shaders' uWmO (0 today: −25800 + 0 + 25800)
 if(!wcMaps()){wmFill(0,WM_N,0,WM_N,4);wmBlur(0,WM_N,0,WM_N);}wcKeepMaps(); // v11.214: the first fill from the world cache when this build has one (wcache.js)
@@ -105,12 +105,20 @@ function wcKeepMaps(){if(WC.hit.maps){if(!WC.hit.cau)for(const k of ['mapC','map
 const WM_MOVE=Math.max(WX1-WX0,WZ1-WZ0)>2*WM_HALF;let wmGen=null,wmShifts=0;
 function wmRecentre(px,pz){if(!WM_MOVE||wmGen)return;if(Math.max(Math.abs(px-WM_O[0]),Math.abs(pz-WM_O[1]))<WM_HALF/2)return;
   const I=Math.round(((px-WM_A)/WM_T-WM_N/2)/24)*24,J=Math.round(((pz-WM_A)/WM_T-WM_N/2)/24)*24;if(I!==WM_I0||J!==WM_J0)wmGen=wmShiftGen(I-WM_I0,J-WM_J0);}
-function* wmShiftGen(di,dj){const N=WM_N;
-  for(const [A,c] of [[wmRaw,4],[fmRaw,1],[wfRaw,1],[pgRaw,1],[pfRaw,1],[WM_DATA,4],[FM_DATA,4]]){const T=A.slice(),i0=Math.max(0,-di),i1=Math.min(N,N-di);
-    for(let j=0;j<N;j++){const sj=j+dj;if(sj<0||sj>=N||i0>=i1)continue;A.set(T.subarray((sj*N+i0+di)*c,(sj*N+i1+di)*c),(j*N+i0)*c);}}
-  WM_I0+=di;WM_J0+=dj;WM_O[0]=WM_A+WM_I0*WM_T+WM_HALF;WM_O[1]=WM_A+WM_J0*WM_T+WM_HALF;wmShifts++;waterMap.needsUpdate=true;floorMap.needsUpdate=true;yield;
-  const strips=[];if(di>0)strips.push([Math.max(0,N-di),N,0,N]);if(di<0)strips.push([0,Math.min(N,-di),0,N]);if(dj>0)strips.push([0,N,Math.max(0,N-dj),N]);if(dj<0)strips.push([0,N,0,Math.min(N,-dj)]);
-  for(const [a0,a1,b0,b1] of strips){for(let j=b0;j<b1;j+=4){wmFill(a0,a1,j,Math.min(b1,j+4),4);if(((j-b0)&31)===28)yield;}wmBlur(a0-1,a1+1,b0-1,b1+1);yield;}}
+// v11.380: a slice is a few ms. It was the roll through a copy of every map (40 ms), 32 rows filled at a time (25) and a strip blurred in one go (up to 180): a freeze at the end of every long trip and now and then in a
+// fast flight. Now the maps roll in place, a map a slice; the strips are filled 4 rows and blurred 16 at a time; and the box round the player (WM_BOX texels each way: the far regions' whole reach) comes first, so the
+// regions need not wait for the rest (manageFar) where the far sea has the wide map to show meanwhile (wmFar: horizon.js wideK). A move past the whole window rolls nothing and fills once, not twice.
+const WM_BOX=120;let wmMid=false,wmFar=false;
+function wmRoll(A,c,di,dj){const N=WM_N,i0=Math.max(0,-di),i1=Math.min(N,N-di),a=dj<0?N-1:0,s=dj<0?-1:1;for(let q=0,j=a;q<N;q++,j+=s){const k=j+dj;if(k>=0&&k<N)A.copyWithin((j*N+i0)*c,(k*N+i0+di)*c,(k*N+i1+di)*c);}}
+function* wmShiftGen(di,dj){const N=WM_N,over=Math.abs(di)<N&&Math.abs(dj)<N,c0=N/2-WM_BOX,c1=N/2+WM_BOX;wmMid=false;wmFar=!over;if(over){wmRoll(WM_DATA,4,di,dj);wmRoll(FM_DATA,4,di,dj);wmUpload();}
+  WM_I0+=di;WM_J0+=dj;WM_O[0]=WM_A+WM_I0*WM_T+WM_HALF;WM_O[1]=WM_A+WM_J0*WM_T+WM_HALF;wmShifts++;yield;
+  if(over)for(const [A,c] of /** @type {[Float32Array,number][]} */([[wmRaw,4],[fmRaw,1],[wfRaw,1],[pgRaw,1],[pfRaw,1]])){wmRoll(A,c,di,dj);yield;}
+  const S=[];if(!over)S.push([0,N,0,N]);else{if(di>0)S.push([N-di,N,0,N]);if(di<0)S.push([0,-di,0,N]);if(dj>0)S.push([0,N,N-dj,N]);if(dj<0)S.push([0,N,0,-dj]);}
+  let any=false;for(const [a0,a1,b0,b1] of S){const x0=Math.max(a0,c0),x1=Math.min(a1,c1),y0=Math.max(b0,c0),y1=Math.min(b1,c1);if(x0>=x1||y0>=y1)continue;any=true;for(let j=y0;j<y1;j+=4){wmFill(x0,x1,j,j+4,4);if((j&15)===12)yield;}wmBlurN(x0-1,x1+1,y0-1,y1+1);yield;}
+  if(any){wmUpload();yield;}wmMid=true;
+  for(const [a0,a1,b0,b1] of S){for(let j=b0;j<b1;j+=4){if(j>=c0&&j<c1){if(a0<c0)wmFill(a0,Math.min(a1,c0),j,j+4,4);if(a1>c1)wmFill(Math.max(a0,c1),a1,j,j+4,4);}else wmFill(a0,a1,j,j+4,4);yield;} // the box is done, and a region may have refined it since
+    for(let j=b0-1;j<b1+1;j+=16){wmBlurN(a0-1,a1+1,j,Math.min(b1+1,j+16));yield;}}
+  wmUpload();wmFar=false;}
 
 // ---------- big structures ----------
 // Where every structure stands, per cell, from the analytic terrain and a per-(cell, type) rng: computed on
@@ -621,12 +629,14 @@ function farCellChanged(i,j){ // the regions that can hold the cell's block: its
 const FAR_R=FAR+FR*CELL*0.71+500,FAR_DROP=FAR_R+900;
 function manageFar(budgetMs){
   const t0=performance.now(),px=player.pos.x,pz=player.pos.z;
-  wmRecentre(px,pz);while(wmGen&&performance.now()-t0<budgetMs){if(wmGen.next().done)wmGen=null;} // the maps' window first (v11.104): never moves yet
+  wmRecentre(px,pz);const first=()=>wmGen&&!(wmMid&&wmFar&&WW.on>=1);while(first()&&performance.now()-t0<budgetMs)if(wmGen.next().done)wmGen=null; // the maps' window first (v11.104); after a trip past the whole of it, its middle, and the rest after the regions (v11.380)
+  if(first())return;
   if(!farGen){let best=null,bd=FAR_R*FAR_R;
     const L=FR*CELL,a0=Math.max(RX0,Math.floor((px-FAR_R+HALF)/L)),a1=Math.min(RX1,Math.floor((px+FAR_R+HALF)/L)),b0=Math.max(RZ0,Math.floor((pz-FAR_R+HALF)/L)),b1=Math.min(RZ1,Math.floor((pz+FAR_R+HALF)/L));
     for(let rj=b0;rj<=b1;rj++)for(let ri=a0;ri<=a1;ri++){if(regions.has(ckey(ri,rj)))continue;const dx=(ri+0.5)*L-HALF-px,dz=(rj+0.5)*L-HALF-pz,d=dx*dx+dz*dz;if(d<bd){bd=d;best=[ri,rj];}}
     if(best)farGen=genRegion(best[0],best[1]);}
   while(farGen&&performance.now()-t0<budgetMs){if(farGen.next().done){farGen=null;break;}}
+  while(wmGen&&!farGen&&performance.now()-t0<budgetMs)if(wmGen.next().done)wmGen=null;
   for(const reg of farList){if(Math.hypot(reg.cx-px,reg.cz-pz)>FAR_DROP+reg.ext){dropRegion(reg);break;}}
 }
 function farPending(){const px=player.pos.x,pz=player.pos.z,L=FR*CELL,a0=Math.max(RX0,Math.floor((px-FAR_R+HALF)/L)),a1=Math.min(RX1,Math.floor((px+FAR_R+HALF)/L)),b0=Math.max(RZ0,Math.floor((pz-FAR_R+HALF)/L)),b1=Math.min(RZ1,Math.floor((pz+FAR_R+HALF)/L));let n=(farGen?1:0)+(wmGen?1:0); // the far regions manageFar still owes within FAR_R, and its maps' window (v11.189: the boot waits for none)

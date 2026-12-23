@@ -90,7 +90,7 @@ function crtIconsStep() {
   const t0 = performance.now();
   while (CRT.queue.length && performance.now() - t0 < 12) {
     const q = CRT.queue.shift(), url = crtIcon(q.key, q.spec, q.which);
-    for (const root of [crtEl, crvEl, abvEl]) if (root && root.querySelectorAll) for (const im of /** @type {NodeListOf<HTMLImageElement>} */ (root.querySelectorAll('img[data-key="' + q.key + '"]'))) { // crvEl (v11.376): creative mode's lists
+    for (const root of [crtEl, crvEl]) if (root && root.querySelectorAll) for (const im of /** @type {NodeListOf<HTMLImageElement>} */ (root.querySelectorAll('img[data-key="' + q.key + '"]'))) { // crvEl (v11.376): creative mode's lists
       if (url) im.src = url;
       else if (url === '' && q.key.indexOf('v|') === 0) {const id = q.key.split('|')[1]; im.dataset.key = 'b|' + id; im.src = crtIconFor('b|' + id, SPECS[id], -1) || '';} // a variant with no mesh of its own (eyes on the valves): its species whole
     }

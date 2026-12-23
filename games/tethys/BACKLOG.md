@@ -21,6 +21,7 @@ code) can run beside a build.
 5. **The sun's glare has a dull middle** (seen 23 Dec 2026, older than v11.374). From 150 m to 1 km up, the near sea's part of the sun's road, out to ~700 m, is a mid grey (~120 of 255) where the far sea's beyond it is white. Not the blend holding the colour to 1 before its alpha (tried: no
    change). To do: find what holds the near surface's glint down (atmosphere.js SURF_MAT), then decide how bright it should be: it is every sparkle at sea level too.
 - **A6. A flat blue disc ahead of the camera in the dark water** (seen 23 Dec 2026 while looking at v11.376; there in v11.375): `tp(69848,-16130,-396)`, a hard-edged ball of light straight ahead under ~350 m. Looked at once more for v11.379: it reads as a light's halo with its middle flat at one brightness, and it is not the moon's disc under the horizon, which v11.379 fixed. Which light is not known: start at `HALO_C` (scene.js).
+- **A7. One long frame a game** (found 23 Dec 2026 while timing v11.380; older than it): a minute or two in, ~230 ms in a session, when the ledger's opening census ends and `ecoSettle` (ecology.js) runs the whole model in one frame. The model is a generator already: a piece a frame, with nothing else moving the ledger between. test/ledger.js is its test.
 
 ## B. Creative mode (built, v11.376: src/creative.js)
 
@@ -38,7 +39,7 @@ Most of the parts exist as console commands (`tp`, `hover`, `at`, `skip`) or scr
 the camera crosses the world, no cut to black.
 
 One camera, four uses: the live map, the way to travel, choosing the animal (creative mode), and the home screen's shots (with B, v11.377).
-**To ask:** should a new game begin this way too, choosing the animal and its place from above?
+**Decided 23 Dec 2026** (v11.380): `v` is the real map, *"clicking always moves your guy to where you're going (by default)"*, by a way drawn and then `go`, the animal picked up from where it is, and no card asking which animal to be; new games start as they did (*"for now our player starts remain the same"*); it is of use in creative mode only.
 
 ## D. Studies: look, compare with Earth, discuss; nothing built before the person answers
 
