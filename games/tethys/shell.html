@@ -34,7 +34,7 @@ canvas{display:block;outline:none;touch-action:none}
 #menu{position:fixed;inset:0;display:flex;flex-direction:column;opacity:1;transition:opacity 1.3s;pointer-events:none} /* the canvas takes the drag (bestiary, lab); only the words are clickable */
 #menu.gone{opacity:0;pointer-events:none}
 #menu.gone .mi,#menu.gone .slot{pointer-events:none} /* v11.13.1: a child's pointer-events:auto beats the parent's none — the invisible picks were taking every click below the title */
-#title{text-align:center;padding-top:8vh;font-size:20px;letter-spacing:.6em;text-indent:.6em;font-weight:300;color:rgba(215,225,232,.8)}
+#title{text-align:center;padding-top:8vh;font-size:20px;letter-spacing:.6em;text-indent:.6em;font-weight:300;color:rgba(225,233,239,.9);text-shadow:0 0 12px rgba(0,0,0,.55),0 1px 3px rgba(0,0,0,.5)}
 /* the menu (v11.47): a column of words — new game, continue, options, the creator once it is yours; continue is a list of the save files */
 /* v11.47.1 (the person's ask): the column in the centre of the screen, rising in over 1.6 s a second after the fade has cleared (menu.js sets .up), and
    the whole menu fading away after MENU_IDLE seconds without the mouse moving (.idle on #menu), back on the first move — the caldera alone meanwhile */
