@@ -2282,6 +2282,7 @@ const PARTS = {
       if (st0 === 'jet') {
         const jetK = easer(7);
         anim = (t, spd, st) => {
+          if (st.fly && (st.fly.on || st.fly.stand > 0.02)) {flyArms(rig, st.fly, t); return;} // v11.378: in the air or stood on the ground, not swimming
           const j = jetK(t, st.jet ? 1 : 0),
             k = Math.min(1, spd * 0.15);
           ringPose(rig, lerp(0.32 - 0.12 * k + 0.06 * Math.sin(t * 1.1), 0.05, j), lerp(0.09 + 0.11 * k, 0.06, j), ck(t, spd));
@@ -2859,15 +2860,17 @@ const PARTS = {
       tl: {label: 'tail length', k: 'len', b: [0.2, 0.8], x: [0, 2], d: F => F.L * 0.5},
       tw: {label: 'tail width', k: 'len', b: [0.2, 1], x: [0, 3], d: F => F.L * 0.6},
       w: {label: 'arm width', k: 'len', b: [0.02, 0.12], x: [0.01, 0.4], d: F => F.Rmax * 0.3},
+      sx: {label: 'the wrist stood on, out', k: 'len', b: [0.2, 0.8], x: [0, 2], d: F => F.Rmax * 3.4},
+      sy: {label: 'and down', k: 'len', b: [-0.8, -0.2], x: [-2, 0], d: F => -F.Rmax * 3.5},
       th: {label: 'web thickness', k: 'len', b: [0.003, 0.02], x: [0.002, 0.1], d: 0.005}
     },
     build: (ctx, p0) => {
       const p = Object.assign({}, p0, {tz: ctx.F.tail, ty: ctx.F.Rmax * 0.1}), S = wingArea(p), out = {wingS: S, wingB: p.span + 2 * p.x, mass: p.span * p.w * p.w * 1.6 + S * p.th};
       if (ctx.fp) return out; // the calculator's dry build: the numbers, no mesh
-      const W = webWings(ctx.bf || ctx.g, ctx.pal, p, ctx.mat), show = {k: 0, amp: 0, ph: 0, load: 1, brake: 0}, ck = ctx.clock(4.5, 0.3);
+      const W = webWings(ctx.bf || ctx.g, ctx.pal, p, ctx.mat === MAT ? MATWEB : ctx.mat, ctx.F.rAt), show = wingQ(), ck = ctx.clock(4.5, 0.3);
       out.anim = (t, spd, st) => {
-        if (st.fly) {W.pose(st.fly); return;} // the player's (flight.js flyLook)
-        show.k = st.withdrawn ? 1 : 0; show.amp = 0.28; show.ph = ck(t, spd); W.pose(show); // the picker, the bestiary, the lab: spread and beating slowly
+        if (st.fly) {W.pose(st.fly, t); return;} // the player's (flight.js flyLook)
+        show.k = st.withdrawn ? 1 : 0; show.amp = 0.28; show.ph = ck(t, spd); W.pose(show, t); // the picker, the bestiary, the lab: spread and beating slowly
       };
       return out;
     }
@@ -4550,14 +4553,14 @@ const SPECS = {
     size: 0.5,
     s: 0.4,
     coat: 'soarer',
-    core: {kind: 'mantle', L: 1.1, R: 0.16, beat: [1.4, 0.3]},
+    core: {kind: 'mantle', L: 1.12, R: 0.14, kb: 0.16, kf: 0.86, rings: [{u: 0.3, k: 0.6, y: 0}, {u: 0.62, k: 0.98, y: 0}, {u: 0.84, k: 1.04, y: 0}], beat: [1.4, 0.3]}, // v11.378: a drop, deepest at the shoulders
     parts: [
       {kind: 'ridge'},
       {kind: 'eyes', style: 'collar', n: 8},
       {kind: 'eyes', style: 'cluster', n: 3},
       {kind: 'mouth', style: 'beak'},
       {kind: 'wings', style: 'web', span: 7.2, chord: 1.2, w: 0.05, x: 0.06},
-      {kind: 'arms', style: 'jet', each: [{phi: -2.05, len: 0.7, w: 1.1, sp: 0.06, mirror: true}, {phi: -2.75, len: 1.35, w: 0.9, sp: -0.12, mirror: true}], n: 4, z: 0.44, len: 0.62, w: 0.055, segs: 3, ks: 90, damp: 11}
+      {kind: 'arms', style: 'jet', each: [{phi: -2.05, len: 0.95, w: 1.05, sp: 0.06, mirror: true}, {phi: -2.75, len: 1.35, w: 0.95, sp: -0.12, mirror: true}], n: 4, z: 0.44, len: 0.62, w: 0.054, segs: 4, taper: 0.84, col: 'belly', ks: 90, damp: 11}
     ],
     behaviour: {role: 'hunter'}
   },

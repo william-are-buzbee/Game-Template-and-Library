@@ -4,6 +4,9 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.378 (23 Dec 2026): the flyer's body and its motion** (creatures_builders.js `webWings`, parts.js `flyArms`, scene.js `MATWEB`, player.js `camArm`; FLIGHT.md "How it moves"). Wings that draw in from the tip and close round the body, light through the web, a stance on its wrists, arms that tuck and come down to land,
+the camera in as the wings close. The flight is as it was. Ask: does the beat look right in motion; is the camera comfortable at take-off; is it too blue?
+
 **v11.377 (23 Dec 2026): the title screen turns through five views** (creative.js `HOME_OWN`, `homeNext`): under the stalks, over a mountain at evening, a misty cloud forest, an island from 500 m, the open sea at sunset, and where you last left. Kept views take their place. Decided by the person the same day (*"It should indeed rotate"*). Ask: which of the five is weakest?
 
 **v11.376 (23 Dec 2026): creative mode** (src/creative.js; DESIGN.md "Creative mode"). BACKLOG B. `g` in any game: fly, a free camera, go to a height or by the map (across the world in sight), the hour, the rare clouds, animals put here or been, unhurt and unseen, and views kept for the
@@ -15,12 +18,10 @@ swell's crests bend and go in groups instead of crossing in a net, in the physic
 **v11.374 (23 Dec 2026): dusk, the milky sea, and the clouds' shadows** (scene.js `SKY_GLOW`, `TWI`; world.js `TWIL`, `KEY`, `MILKY`, `CLD_DIFF`; far.js `rainPulse`; DESIGN.md "Dusk"). STUDY-LIGHT.md built. Sunsets go gold, pale, blue, drawing down to a line; the pink band opposite is a tint; the
 light falls all the way to the night with no cliff and no swing of the key light. A milky sea lasts days, about once a year (a new game opens in one), and does not blink. The shade under a cloud is a third of the light, not a sixth. Ask: is the sunset too orange or not enough; is the shade right on land?
 
-**v11.373 (22 Dec 2026): the land from the air** (horizon.js `HZ_SHORE`, `HZ_BAND`, `HZ_GRAIN`; DESIGN.md "The horizon tier"). BACKLOG A1 and A2. The far land's shore is four times finer, so the atolls' islets are islets and not shards; the tide's bands and the
-ground's grain are drawn on it by the pixel; it goes in tiles the view can cull. Its build takes twice as long, in the same slices. Ask: does the hand-over at ~1.5 km still read as a step (v11.358's question too); is the grain too much or too little?
-
 ## Open
 
-- **From v11.371, still to ask:** the flyer's name; whether lift is where the clouds say. Is the stall fair, is space enough (v11.372)? Next for it: the body and its motion (FLIGHT.md decided 3), then feeding, colonies, other flyers, the islands' flightless ones.
+- **From v11.373, still to ask:** does the far land's hand-over at ~1.5 km read as a step; is its grain too much or too little?
+- **From v11.371, still to ask:** the flyer's name; whether lift is where the clouds say. Is the stall fair, is space enough (v11.372)? Next for it (FLIGHT.md decided 3): feeding, colonies, other flyers, the islands' flightless ones.
 - **Decided 22 Dec 2026, to build:** an overhaul of whirlpools, storms and waves, a waterspout throwing things with it; an overhaul of the rain, which *"looks like a perfect circle in the map and stands out visually"*.
 - **From #390** (v11.369, the 4060; the first report pasted from the clipboard, which works): the GPU 9.3 ms at the median, 15.8 at the 95th; ~19 ms over forest at `tp(-7948,-19138)` from 1,270 m (flora 5.3, the horizon 4.5); 200–258 ms freezes as cells generate, which a fast flyer will meet more often.
 - **From v11.364, still to ask:** F8 and F9 at `tp(207541,31250,-48)`: the clouds' march under water, now only where the window shows the sky.

@@ -50,12 +50,12 @@ One camera, four uses. It draws the far land, so it waits for A1 and A2. The hom
 
 ## Already in hand (HANDOFF.md)
 
-The flyer's body and animation (FLIGHT.md); the storms, waves and whirlpools; the rain, *"a perfect circle in the map"*.
+~~The flyer's body and animation~~ (FLIGHT.md; v11.378); the storms, waves and whirlpools; the rain, *"a perfect circle in the map"*.
 
 ## The order (agreed 22 Dec 2026)
 
 1. ~~A1 and A2, one version~~ (v11.373). Beside it, both studies (D), built as v11.374.
 2. ~~A3 and A4~~ (v11.375).
 3. ~~B, with the free camera and the home screen's shots~~ (v11.376); the title turns through five of its own (decided 23 Dec 2026, *"It should indeed rotate"*; v11.377).
-4. The flyer's body.
+4. ~~The flyer's body.~~ (v11.378)
 5. C, then the weather.

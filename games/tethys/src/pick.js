@@ -16,7 +16,7 @@ function pickEnter(){
   const S=pickSplit(),B=pick.B;
   for(const r of S.main){const d=DEFS[r.id];let b;try{b=d.build();}catch(e){console.warn('pick: '+r.id+': '+e.message);continue;}
     b.owner={b:b,pos:b.g.position,grab:null,reach:0,shapesW:null};castOn(b.g);scene.add(b.g);
-    B.push({r:r,b:b,d:d,R:Math.max(0.5,zooRadius(b.g)),floor:!!(r.floor||d.floor),ph:B.length*2.1,off:0,x:0,y:0,z:0,f:0,fly:FOUNDER_ALSO[r.id]?{k:0.35,amp:0.2,ph:0,load:1,brake:0}:undefined});}
+    B.push({r:r,b:b,d:d,R:Math.max(0.5,zooRadius(b.g)),floor:!!(r.floor||d.floor),ph:B.length*2.1,off:0,x:0,y:0,z:0,f:0,fly:FOUNDER_ALSO[r.id]?wingQ({k:0.35,amp:0.2,on:true}):undefined});}
   let W=-PICK.gap;for(const o of B)W+=2*o.R+PICK.gap;let x=-W/2;for(const o of B){x+=o.R;o.off=x;x+=o.R+PICK.gap;}pick.W=Math.max(W,2);pickFit();
   pick.cx=STAGE.x;pick.cz=STAGE.z;pick.ux=0;pick.uz=1;pickSpot();pickLayout();
   mfoundersEl.innerHTML='<div id="pkrow">'+B.map((o,i)=>'<div class="pk" id="pk'+i+'" data-id="'+escH(o.r.id)+'"><b>'+escH(o.r.name||o.r.id)+'</b><span>'+escH(pickLine(o.r))+'</span></div>').join('')+'</div>'+

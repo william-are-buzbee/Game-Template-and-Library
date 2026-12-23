@@ -54,7 +54,7 @@ function crvCam(dt){const P=player,c=camera.position;crvEase(dt);c.x=worldX(c.x+
   P.pos.copy(c);camSide(P,c,dt);applyCam();crvLookQ(P.yaw,P.pitch);plight.position.set(CRV.px,CRV.py+1,CRV.pz);camNearSet(camNearFor(P,T1));}
 // ---------- the way there ----------
 function crvReady(x,z){const ci=cellOf(x),cj=cellOf(z);for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++)if(gridIn(ci+di,cj+dj)&&!chunks.has(ckey(ci+di,cj+dj)))return false;return true;}
-function crvEnd(x,y,z,yaw,pit,cam,o){if(cam||player.fp)return o.set(x,y,z);const C=player.clade,arm=C.cam+CAM_K.arm,cp=Math.cos(pit);o.set(x+Math.sin(yaw)*cp*arm,y-Math.sin(pit)*arm+arm*CAM_LIFT,z+Math.cos(yaw)*cp*arm);o.y=Math.max(o.y,groundAt(o.x,o.z)+1);return o;} // where the camera stands when the animal (or the eye) is at x, y, z
+function crvEnd(x,y,z,yaw,pit,cam,o){if(cam||player.fp)return o.set(x,y,z);const C=player.clade,arm=camArm(C),cp=Math.cos(pit);o.set(x+Math.sin(yaw)*cp*arm,y-Math.sin(pit)*arm+arm*CAM_LIFT,z+Math.cos(yaw)*cp*arm);o.y=Math.max(o.y,groundAt(o.x,o.z)+1);return o;} // where the camera stands when the animal (or the eye) is at x, y, z
 function crvGo(x,y,z,after,look){ // to x, y, z in sight, then `after` ('' or 'fly'; the camera, when it is out, goes alone); look [yaw, pitch]: how it ends, else the way it came
   const P=player,C=P.clade;if(mode!=='play'||!P.g||P.dead||CRV.mv==='go')return false;const cam=CRV.mv==='cam';x=worldX(+x,30);z=worldZ(+z,30);y=clamp(+y,sampleH(x,z)+(cam?1.5:crvClear(P)),CRV_K.top);
   const c=camera.position,D=Math.hypot(x-c.x,z-c.z),K=CRV_GO,far=D>K.short,yaw=look?look[0]:far?Math.atan2(-(x-c.x),-(z-c.z)):P.yaw,pit=look?look[1]:far?-0.12:P.pitch,wy=far?Math.atan2(-(x-c.x),-(z-c.z)):yaw,dy=Math.abs(y-c.y);
@@ -70,7 +70,7 @@ function crvTravel(dt){const P=player,G=CRV.go,K=CRV_GO,c=camera.position;if(!G)
   if(s<1){const g=groundAt(c.x,c.z)+0.8;if(c.y<g)c.y=g;}
   if(G.far&&s>K.load||!G.far)P.pos.set(G.x1,c.y,G.z1);else P.pos.set(c.x,c.y,c.z);
   const dip=G.cam||P.fp?0:camDip(P.clade);camSide(P,c,dt);applyCam();crvLookQ(P.yaw,P.pitch-dip);const lx=T1.x,ly=T1.y,lz=T1.z;
-  if(!G.cam){const C=P.clade,arm=P.fp?0:C.cam+CAM_K.arm,cp=Math.cos(P.pitch),b=P.g.position;b.set(c.x-Math.sin(P.yaw)*cp*arm,c.y+Math.sin(P.pitch)*arm-(P.fp?0:arm*CAM_LIFT),c.z-Math.cos(P.yaw)*cp*arm);P.byaw=P.yaw;P.bpitch=0.4*P.pitch;faceQ(P);P.g.updateMatrix();plight.position.set(b.x,b.y+1,b.z);} // the animal goes with you, where the camera has it
+  if(!G.cam){const C=P.clade,arm=P.fp?0:camArm(C),cp=Math.cos(P.pitch),b=P.g.position;b.set(c.x-Math.sin(P.yaw)*cp*arm,c.y+Math.sin(P.pitch)*arm-(P.fp?0:arm*CAM_LIFT),c.z-Math.cos(P.yaw)*cp*arm);P.byaw=P.yaw;P.bpitch=0.4*P.pitch;faceQ(P);P.g.updateMatrix();plight.position.set(b.x,b.y+1,b.z);} // the animal goes with you, where the camera has it
   T1.set(lx,ly,lz);camNearSet(camNearFor(P,T1));if(s>=1)crvArrive();}
 function crvArrive(){const P=player,G=CRV.go;if(!G)return;P.pos.set(G.x1,G.y1,G.z1);if(!crvReady(G.x1,G.z1))cellsAround();CRV.go=null;CRV.lx=NaN;
   if(G.cam){P.pos.copy(camera.position);CRV.mv='cam';}else{P.pos.y=Math.max(P.pos.y,groundAt(P.pos.x,P.pos.z)+crvClear(P));P.g.position.copy(P.pos);CRV.mv=G.after;P.wasGrounded=true;P.wet=waveH(P.pos.x,P.pos.z)>P.pos.y;if(!G.after&&P.clade.flies)flyStart(P);}crvDraw();}

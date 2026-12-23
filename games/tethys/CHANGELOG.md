@@ -18057,3 +18057,20 @@ The person: *"tethys home screen might be underwater, might be in a forest, migh
 **Checked:** `check:quick`, the build, types, lint. test/creative.js, both tiers: the turn goes through all six and round again, a first visit has its five, kept views come alone, and each of the five is clear of the ground, wet or dry, by day or at dusk as it should be. test/smoke.js, both tiers; test/boot.js and test/wcache_page.js. In the browser, looked at: the five, the picker opened from the sunset.
 
 **Unseen, ask in this order:** (1) Which of the five is the weakest? (2) Is the wait at the loading page longer on the forest ones?
+
+## v11.378 — the flyer's body and its motion (23 Dec 2026)
+
+FLIGHT.md's second step, *"the body and its motion done properly"*. To v11.377 it was a rough body: arms trailing like twigs, a black underside, a dive that looked like a bundle of sticks. The flight itself is not changed.
+
+- **The wings** (creatures_builders.js `webWings`, rewritten). They draw in from the tip with the wrist pushed forward, a gannet's M, and close round the body as a cloak, so a dive is one smooth drop. On the upstroke the outer half draws in and the tip trails the wrist. They twist against each other to roll, the tail with them; their edge shivers when braking and shakes in a stall. Darker lines run through the web: the arm's side fingers, as a deep octopus has.
+- **Light comes through the web** (scene.js `MATWEB`): against the sun it glows blue-green, the colour of copper blood, where it was black.
+- **On land it stands on its wrists,** as pterosaurs did, the wing tips laid back along the body and its two short arms under its head; it steps when it walks.
+- **Its other arms** (parts.js `flyArms`) are pale, like a stork's bill and legs. The two long ones are held together ahead of it, straight in a dive; the two short ones are folded under the body and come down to brake and to land.
+- **The body** is a drop, deepest at the shoulders, at the weight it had (6.6 kg).
+- **The camera comes in as the wings close** (player.js `camArm`): on land, in the water and, less, in a dive. It stood back for a 3 m span and left a speck.
+
+**What it cost.** The pose, 0.020 to 0.024 ms a frame; 248 more triangles; one more shader program, made on the new game's page. Only the player's flyer pays it.
+
+**Checked:** `check:quick`, the build, types, lint. test/fly.js, both tiers, with new checks: the wing drawn has the area it flies on, lies along the body when drawn in, reaches the ground when stood on, twists the right way to roll, moves between poses without a jump, and loses no point in 400 poses at random; the flight's own checks are all as they were. test/player.js, live.js, smoke.js and creative.js, both tiers; creator.js, ringmouths.js, registry.js, physics.js, deopts.js, fins.js, three187.js, spine.js, seat.js, measures.js. test/spine.js took every mantle for the plain cone; this is the roster's first shaped one, and it now reads the spec's own rings as the default. In the browser, looked at: every pose from four sides, and in play a walk, a launch, a bank, a beat, a dive, a pull out of it, braking, a plunge, a swim and the way out. Not looked at: the touch-down itself, and anything in motion.
+
+**Unseen, ask in this order:** (1) In motion, does the beat look right, or too stiff or too loose? (2) Is the camera's coming in and going out comfortable at take-off? (3) Is it too blue?

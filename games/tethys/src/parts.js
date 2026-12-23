@@ -175,6 +175,18 @@ function ringCurl(c,R,ct,st,cp,sp,ps,zoff){
     if(k<n){const f=c.curl*(k+0.5)/n,cf=Math.cos(f),sf=Math.sin(f),a=c.kind===0?c.curve*c.dz:0,b=c.dz;u+=a*cf-b*sf;v+=a*sf+b*cf;}
   }
 }
+// The arms of a flyer that are not its wings (v11.378), in the air and stood on the ground: the two long grasp arms held together ahead, a slight bend in them as a heron's neck, straight
+// for a dive; the two short keel arms folded back under the body, put down and forward to land and to stand on. f: the flight's state (flight.js flyState). In the yz plane each segment
+// has its angle (0 ahead, −π/2 down), and the arm goes in to its own line x. No joint turns more than the chains allow (cosMax).
+const FARM={g:[-0.22,-0.02,0.12,0.2],gd:[-0.1,0.02,0.04,0.04],gl:[-0.75,-0.3,0.25,0.6],k:[-2.35,-2.95,-3.15,-3.1],kl:[-1.15,-1.45,-1.2,-0.75],ks:[-1.45,-1.5,-1.35,-0.6]};
+function flyArms(rig,f,t){
+  const k=clamp(f.k,0,1),lg=clamp(f.legs||0,0,1),s=clamp(f.stand||0,0,1),lo=clamp(f.loose||0,0,1);
+  for(const c of rig.chains){const R=c.restL,n=c.n,cp=Math.cos(c.phi),sp=Math.sin(c.phi),keel=cp>-0.75,sx=sp>0?-1:1,L=c.dz,wk=keel?Math.sin((f.walk||0)+(sx>0?Math.PI/2:-Math.PI/2)):0;
+    let x=-sp*c.ringR,y=cp*c.ringR,z=c.z+c.z0;R[0]=x;R[1]=y;R[2]=z;
+    for(let i=0;i<n;i++){const q=Math.min(3,Math.floor((i+0.5)/n*4));let a=keel?lerp(lerp(FARM.k[q],FARM.kl[q],lg),FARM.ks[q]+0.35*wk,s):lerp(lerp(lerp(FARM.g[q],FARM.gd[q],k),FARM.gl[q],Math.max(lg*0.7,0)),FARM.g[q],s);
+      a+=(0.03+0.5*lo)*Math.sin(t*(1.6+7*lo)-i*0.9+c.ph);const tx=keel?sx*lerp(0.05,0.17,Math.max(lg,s)):sx*lerp(0.022,0.09,lg),dx=clamp((tx-x)*0.6,-0.6*L,0.6*L),h=Math.sqrt(L*L-dx*dx);
+      x+=dx;y+=Math.sin(a)*h;z+=Math.cos(a)*h;R[i*3+3]=x;R[i*3+4]=y;R[i*3+5]=z;}}
+  rig.hold=1;} // held: it goes with the body, as a ring closed on the jet does
 // A tail behind a head (the eel): n segments of length L running -z from the origin, the body wave as a yaw per segment
 // that accumulates down the chain, so the rest pose is the old nested-group animation and the chain adds lag, contact
 // and the bend limit.

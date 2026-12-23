@@ -46,7 +46,7 @@ for(const id in X.SPECS){const sp0=X.SPECS[id],base=sig(sp0),c=X.fillSpec(sp0).c
   if(k==='trunk'||k==='arches')sp.core.knots=[{u:0,w:c.w0,h:c.h0,y:c.y||0},{u:1,w:c.w1,h:c.h1,y:c.y||0}];
   else if(k==='chain'){sp.core.knots=[{u:0,w:c.w0+c.w1},{u:1,w:c.w0}];tol=1e-6;}
   else if(k==='lathe'||(k==='sac'&&c.shape==='lathe'&&c.prof))sp.core.prof=c.prof.map(p=>[p[0],p[1],0,p[0]]);
-  else if(k==='mantle'){sp.core.kb=0.28;sp.core.kf=0.92;sp.core.yb=0;sp.core.rings=[];}
+  else if(k==='mantle'){sp.core.kb=c.kb===undefined?0.28:c.kb;sp.core.kf=c.kf===undefined?0.92:c.kf;sp.core.yb=c.yb||0;sp.core.rings=c.rings||[];} // its own where the spec has them (v11.378: the soarer's, the first shaped mantle in the roster)
   else if(ELL.indexOf(k)>=0||k==='sac')sp.core.ek=[-1,-0.5,0,0.25,0.5,1].map(u=>({u:u,kw:1,kh:1,dy:0,dz:0}));
   else continue;
   const s=sig(sp);if(tol?!near(s,base,tol):!same(s,base))fail(id,'default knots: not the very body');C.default++;}
