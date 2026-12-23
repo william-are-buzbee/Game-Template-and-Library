@@ -4,6 +4,9 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.374 (23 Dec 2026): dusk, the milky sea, and the clouds' shadows** (scene.js `SKY_GLOW`, `TWI`; world.js `TWIL`, `KEY`, `MILKY`, `CLD_DIFF`; far.js `rainPulse`; DESIGN.md "Dusk"). STUDY-LIGHT.md built. Sunsets go gold, pale, blue, drawing down to a line; the pink band opposite is a tint; the
+light falls all the way to the night with no cliff and no swing of the key light. A milky sea lasts days, about once a year (a new game opens in one), and does not blink. The shade under a cloud is a third of the light, not a sixth. Ask: is the sunset too orange or not enough; is the shade right on land?
+
 **v11.373 (22 Dec 2026): the land from the air** (horizon.js `HZ_SHORE`, `HZ_BAND`, `HZ_GRAIN`; DESIGN.md "The horizon tier"). BACKLOG A1 and A2. The far land's shore is four times finer, so the atolls' islets are islets and not shards; the tide's bands and the
 ground's grain are drawn on it by the pixel; it goes in tiles the view can cull. Its build takes twice as long, in the same slices. Ask: does the hand-over at ~1.5 km still read as a step (v11.358's question too); is the grain too much or too little?
 
@@ -16,10 +19,6 @@ gust fronts and windward slopes lift it. A rough body: next is the body and its 
 **v11.370 (22 Dec 2026): waterspouts** (src/spout.js `SPT`, `updateSpouts`, `SPT_PASS`; CLOUDS.md §22). A shower born into light wind lets one down over the sea: a dark mark on the water, a ring of spray, the funnel from the cloud
 down, a leaning rope that breaks. About seven minutes, about one an hour of play; none over land. Its own draw after the clouds: nothing while there is none. `cloud('spout')` facing open sea. Ask: does it turn and drift as it
 should; the cost from 300 m and from inside (F8); should it move what it touches (now only its wind is felt)?
-
-**v11.369 (22 Dec 2026): cloud formations** (clouds.js `cldForm`, `CLD_FNT`, `CLD_ROLL`, `CLD_LEE`; atmosphere.js `ICE`; world.js `MILKY.under`; CLOUDS.md §21). The ring a dying shower
-leaves, a dawn roll off the giant, the giant's clear wake, ripples behind the 1.1 km island, a halo with sun dogs, a milky sea lighting the bases. No cost found in the
-march. `cloud('ring')`, `'roll'`, `'wake'`, `'ripples'` show them. Ask: does the ring spread without boiling; are the ripples too neat; is the halo too common (one day in four)?
 
 ## Open
 

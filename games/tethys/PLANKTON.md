@@ -222,7 +222,7 @@ The night's eye and the milky seas: "exactly what I wanted". The glowing carcass
 scavengers from further; the dusk displays are Earth's sea fireflies' strings, the displayers **tiny hingeshells** by their trade (a hinged shell —
 my assumption from PLANET's lines, **for the person to confirm**), over shallow sheltered floor in the hour after a dark sunset; the milky seas come
 a week after a stormy spell (the gold's bloom dying, its bacteria lit), a night or two, ~2–3 a year, over the fed flanks. The chain: a storm → the gold
-a day later → the flashers in four → a milky sea in seven.
+a day later → the flashers in four → a milky sea in seven. (v11.374: it stays for days, about once a year, and a high full moon drowns it.)
 
 ## 9. Marine snow, refined
 

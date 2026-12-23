@@ -194,6 +194,13 @@ console.log('the map\'s clouds');
   const t0=process.hrtime.bigint();for(let r=0;r<50;r++)S.wmapCloudRow(row,0,r*977,r*313,st,n,ox,oz);const us=Number(process.hrtime.bigint()-t0)/(50*n)/1000;
   console.log('  cost: a map sample '+us.toFixed(2)+' µs');S.CLD_S.street=0;}
 // ---------- the eye (v11.159; an animal's since v11.162) ----------
+// dusk (v11.374, world.js TWIL, KEY): the light falls all the way to the night, with no cliff and no stop, and the one directional light does not swing over the sky while it is lit
+console.log('dusk');
+{const K=S.SKY;S.player.pos.set(0,-10,0);let worst=0,wAt=0,swing=0,n=0,rise=0;const L=[],w0=S.weatherAt;
+  for(let d=0;d<26;d++){let p=null,l0=null,s0=0;for(let h=d*S.DAY_H+9;h<d*S.DAY_H+17;h+=0.0125){S.setClock(h);S.updateSky(1);const a=Math.asin(K.sunAlt)*57.3;if(l0&&K.lum.distanceTo(l0)>0.05&&Math.abs(K.sunL-s0)<0.02)swing=Math.max(swing,K.lumL);l0=l0?l0.copy(K.lum):K.lum.clone();s0=K.sunL; // not where a cloud's edge crosses the player between two samples
+    if(a<2&&a>-17&&K.moonL<0.01&&K.rain<0.01){if(p!==null){const f=K.skyLw*S.eyeK(K.skyLw)/p;if(1-f>worst){worst=1-f;wAt=a;}if(a<-6&&a>-13&&f<0.9999)n++;rise=Math.max(rise,f-1);}p=K.skyLw*S.eyeK(K.skyLw);if(d===13&&L.length<1&&a<-7)L.push(K.skyLw/S.STARL);}else p=null;}}
+  ok(worst<0.02,'a second of play takes at most '+(worst*100).toFixed(2)+'% of the light seen (at '+wAt.toFixed(1)+'°)');ok(n>50,'it is still falling from 6° to 13° under');
+  ok(swing<0.02,'where the key light turns from the sun to the moon it gives at most '+swing.toFixed(3)+' of noon\'s');}
 // the gain the frame is multiplied by at night (world.js NIGHT_EYE, atmosphere.js eyeK, eyeStep): 1 in the day's full light, rising through dusk to a moonless
 // night's ~3.1, never over the cap, never NaN; over a month of the real sky (updateSky) — the bright day untouched, the moonlit and the moonless nights
 // where world.js says, and the light they show; and its clock — opening over a game hour, closing in seconds

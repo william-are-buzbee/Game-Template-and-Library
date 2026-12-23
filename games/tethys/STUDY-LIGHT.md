@@ -1,6 +1,8 @@
 <!-- BACKLOG.md section D, 22 Dec 2026. A study: nothing here is built until CHANGELOG.md says so. -->
 # Sunsets and the twilight band; milky seas and brightness through the day
 
+**Built in v11.374:** sunsets 1–7; the milky sea and brightness 1–5. **Not built:** the far mountains' last light, the far side's rays, black wakes, light from below, a greener milk (tried: greyer beside the one the person liked). The belt is redder now, not brighter.
+
 Tethys v11.372, frozen copy. No game code was changed. Marks: **[M]** measured here, **[C]** read in the code, **[J]** judgement.
 Colours are screen values 0–255 (R, G, B). Line numbers are those of v11.372.
 

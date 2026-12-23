@@ -97,7 +97,7 @@ where it is, a fine one (`0.50–0.76`) for its fibres; unlit it is darker than 
   person's dalmatian):** a cloud's shadow is lit by the light it scatters down through itself. `cloudC` is the cloud along the luminary at a point
   (0–1), `cloudKs` its two shares over the player's: the diffuse light 1 − `CLD_DIFF` 0.75·c (a cumulus of τ ~25–30 lets out ~a quarter of the
   sun on its top), the beam and the glints 1 − `CLD_SHADE` 0.85·c, as before. The shade on screen 0.155 → 0.21 of the sunlit ground from 80 m
-  over the stage at noon; `cloudSh` (the beam's) stays for what reads only the beam.
+  over the stage at noon; **v11.374: `CLD_DIFF` 0.55** — the quarter is of the light and the frame is the screen's (no sRGB step), where a quarter looks a half; dry ground at noon 0.45 → 0.60 of the sunlit on screen, a third of the light; `cloudSh` (the beam's) stays for what reads only the beam.
 - **The cap** as above.
 
 ## 5. The low-poly exploration: the lumps (struck v11.90 — the record of what was tried; the volume of §8 replaced them)

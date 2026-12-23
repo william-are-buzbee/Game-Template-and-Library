@@ -16,7 +16,7 @@ code) can run beside a build.
    have to increase the polygon count"*. The same cause as 1, so the same version. Proposed: finer triangles only where they show (the shoreline and small islands, near before far), and
    the shore's line drawn per pixel from a height map, not from the triangles' edges. Not a finer grid everywhere: halving the step is four times the triangles and the samples at load.
 3. **Bands over the clouds.** *"passing through somewhere from 500 to 1000m shows a band or two that passes over the clouds and changes their shape subtly, but it is
-   clear to see"*. **Suspect, not confirmed:** the cloud base is 650 m and the drawing changes hands around it (`VOL_DECK.blend` 200 m under the base, `soft` 40 m over it, and the
+   clear to see"*. **Found (23 Dec 2026), one of them:** in a cloud the mist's sheets (clouds.js `CLD_SHEET.v`) repeat every 120 m of height, so a climb plays the same dark and bright bands again and again. **Suspect, not confirmed, outside a cloud:** the cloud base is 650 m and the drawing changes hands around it (`VOL_DECK.blend` 200 m under the base, `soft` 40 m over it, and the
    deck's step lengths). To do: fly the camera up a metre at a time, find which hand-over moves the picture, and add the climb to test/motion.js. Read REGRESSIONS.md first.
 4. **The sea's texture tiles.** *"looks fantastic at night close up, but at different heights while flying, can look like tiling."* To do: look from 50 to 3000 m, day and night, and find which layer repeats.
 
@@ -43,7 +43,8 @@ One camera, four uses. It draws the far land, so it waits for A1 and A2. The hom
 2. **The milky sea at night, and brightness through the day and night.** *"Check for any quick or sudden changes in brightness"*: measured over a whole day, above and below the water. The milky sea against
    what is known of Earth's, from above and under it; then the ideas.
 
-**Done 22 Dec 2026: STUDY-LIGHT.md**, waiting on the person for what to build. A bug came of it: the milky sea goes out and comes back in seconds, because its rain is read every 8 hours (world.js `MILKY.step`); read finely, the threshold is never reached.
+**Done 22 Dec 2026: STUDY-LIGHT.md**, and built the same day (v11.374; the person: *"Go right ahead and build the milky sea/dusk sunset"*). Left there as ideas: black wakes in the milk, light from below, the far mountains' last light, rays opposite the sun.
+3. **Shipped, v11.374. The clouds' shadows.** *"At times I wonder if the shadows under the clouds aren't being rendered darker than they should."* They were: 0.45 of the sunlit on screen, a sixth of the light; now 0.60, a third (world.js `CLD_DIFF`).
 
 ## Already in hand (HANDOFF.md)
 
@@ -51,8 +52,8 @@ The flyer's body and animation (FLIGHT.md); the storms, waves and whirlpools; th
 
 ## The order (agreed 22 Dec 2026)
 
-1. ~~A1 and A2, one version~~ (v11.373). Beside it, both studies (D).
+1. ~~A1 and A2, one version~~ (v11.373). Beside it, both studies (D), built as v11.374.
 2. A3 and A4.
 3. B, with the free camera and the home screen's shots.
 4. The flyer's body.
-5. C, then what the studies led to, then the weather.
+5. C, then the weather.

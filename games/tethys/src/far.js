@@ -44,12 +44,20 @@ function bloomAt(x,y,z,out){wmBloom(x,z,bmB);return bloomC(bmB,bmB[3],TIDE-y,out
 // the rain of the past four days (weatherAt, 2 h steps) through a kernel rising over a day and decaying over three, recomputed every 2 s
 let bmPulse=0,bmPulseT=-1e9,bmFlash=0,bmFlashT=-1e9,bmMilkyT=-1e9;
 // the milky seas' pulse at hour h (v11.161, world.js MILKY): the rain through a kernel peaking MILKY.T later, a weighted mean × e (the gold's units)
-function milkyPulse(h){let p=0,w=0;for(let tau=MILKY.step;tau<=MILKY.span;tau+=MILKY.step){const u=tau/MILKY.T,k=Math.pow(u,MILKY.n)*Math.exp(MILKY.n*(1-u));p+=weatherAt(h-tau).rain*k;w+=k;}return p/w*Math.E;}
+// v11.374 (STUDY-LIGHT.md): the three pulses read the rain from one table, a value each RAIN_STEP h. To v11.373 each read weatherAt at its own coarse step (2, 6 and 8 h) and
+// a shower is shorter than that, so as the clock moved the samples slid over single showers: the milky sea went out and came back in 8–15 seconds, 211 times in 180 h.
+const RAIN_STEP=0.5,RAIN_T=new Float32Array(2048),RAIN_K=new Float64Array(2048).fill(NaN),RAIN_O={}; // a ring of 1,024 h, over twice the longest kernel's span
+function rainStep(k){const i=((k%2048)+2048)%2048;if(RAIN_K[i]!==k){RAIN_K[i]=k;RAIN_T[i]=weatherAt(k*RAIN_STEP,RAIN_O).rain;}return RAIN_T[i];}
+function rainKernel(T,n,span,all){const N=Math.round(span/RAIN_STEP),w=new Float64Array(N+1);let s=0;for(let i=1;i<=N;i++){const u=i*RAIN_STEP/T;s+=w[i]=Math.pow(u,n)*Math.exp(n*(1-u));}for(let i=1;i<=N;i++)w[i]*=(all||Math.E)/s;return {w:w,k:NaN,a:0,b:0};} // a weighted mean × e (`all`), about the gold's units
+function rainSum(K,k){let p=0;const w=K.w;for(let i=1;i<w.length;i++)p+=rainStep(k-i)*w[i];return p;}
+function rainPulse(K,h){const x=h/RAIN_STEP,k=Math.floor(x);if(K.k!==k){K.a=K.k===k-1?K.b:rainSum(K,k);K.b=rainSum(K,k+1);K.k=k;}return K.a+(K.b-K.a)*(x-k);} // straight between two steps
+const KER_GOLD=rainKernel(30,1,96,2.2636),KER_FLASH=rainKernel(FLASH.T,FLASH.n,FLASH.span),KER_MILKY=rainKernel(MILKY.T,MILKY.n,MILKY.span);
+function milkyPulse(h){return rainPulse(KER_MILKY,h);}
 function bloomTick(){
   FOG_B[0]=PLK.xc+3*Math.log10(tideAmp(clockH)/TIDE_A1);
-  if(clockH-bmPulseT>2*CLOCK_RATE||clockH<bmPulseT){let p=0;for(let tau=2;tau<=96;tau+=2)p+=weatherAt(clockH-tau).rain*(tau/30)*Math.exp(1-tau/30);bmPulse=p*2/30;bmPulseT=clockH;}
+  if(clockH-bmPulseT>2*CLOCK_RATE||clockH<bmPulseT){bmPulse=rainPulse(KER_GOLD,clockH);bmPulseT=clockH;}
   FOG_B[2]=PLK.storm*Math.max(0,bmPulse-PLK.calm);FOG_B[3]=seasonAt(clockH); // the season (v11.83)
-  if(clockH-bmFlashT>2*CLOCK_RATE||clockH<bmFlashT){let p=0,w=0;for(let tau=FLASH.step;tau<=FLASH.span;tau+=FLASH.step){const u=tau/FLASH.T,k=Math.pow(u,FLASH.n)*Math.exp(FLASH.n*(1-u));p+=weatherAt(clockH-tau).rain*k;w+=k;}bmFlash=p/w*Math.E;bmFlashT=clockH;} // the flashers' pulse (v11.160, world.js FLASH): the rain through a kernel peaking FLASH.T later, as a weighted mean × e so a steady rain gives what the gold's kernel gives it and the same calm applies
+  if(clockH-bmFlashT>2*CLOCK_RATE||clockH<bmFlashT){bmFlash=rainPulse(KER_FLASH,clockH);bmFlashT=clockH;} // the flashers' pulse (v11.160, world.js FLASH): the rain through a kernel peaking FLASH.T later, as a weighted mean × e so a steady rain gives what the gold's kernel gives it and the same calm applies
   FLASH_P[0]=PLK.storm*Math.max(0,bmFlash-PLK.calm);
   if(clockH-bmMilkyT>2*CLOCK_RATE||clockH<bmMilkyT){MILKY_P[1]=milkyPulse(clockH);MILKY_P[0]=smooth(MILKY.on[0],MILKY.on[1],MILKY_P[1]);bmMilkyT=clockH;} // v11.161: the milky seas (world.js MILKY)
 }

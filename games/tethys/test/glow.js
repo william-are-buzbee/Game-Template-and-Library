@@ -75,12 +75,16 @@ ok(G.dspHab(-5,0)>0.99&&G.dspHab(-130,0)===0&&G.dspHab(2,0)===0&&Math.abs(G.dspH
   G.setClock(G.DAY_H*0+((best-G.SOLAR_H0)%G.DAY_H+G.DAY_H)%G.DAY_H);G.updateSky(0.016);for(const S of G.DSP_S)S.on=false;const n1=G.SPK.n;for(let k=0;k<600;k++)G.updateNightLights(1/60);
   ok(G.SPK.n===n1,'a full moon\'s dusk: none (the moon\'s light '+T(G.SKY.moonL/G.MOONL)+')');night();}
 console.log('milky seas');
-{const years=10;let runs=0,on=false,nights=0,bad=0;for(let d=0;d<185*years;d++){const h=d*G.DAY_H+((0-G.SOLAR_H0)%G.DAY_H+G.DAY_H)%G.DAY_H,p=G.milkyPulse(h),m=smooth01((p-G.MILKY.on[0])/(G.MILKY.on[1]-G.MILKY.on[0]));if(!(m>=0&&m<=1))bad++;if(m>0.5){nights++;if(!on){runs++;on=true;}}else on=false;}
-  ok(bad===0,'the strength within 0..1');ok(runs/years>=1&&runs/years<=8,(runs/years).toFixed(1)+' milky seas a year ('+nights+' nights in '+years+' years)');}
+// v11.374: rare, and lasting days; and nothing in it faster than hours (to v11.373 it read showers 8 h apart and blinked out in 8–15 s, 211 times in 180 h)
+{const years=6,k=h=>smooth01((G.milkyPulse(h)-G.MILKY.on[0])/(G.MILKY.on[1]-G.MILKY.on[0]));let runs=0,len=0,share=0,bad=0,fast=0,p0=null;const E=[];for(let h=0;h<185*years*G.DAY_H;h++){const m=k(h);if(!(m>=0&&m<=1))bad++;if(p0!==null)fast=Math.max(fast,Math.abs(m-p0));p0=m;if(m>0.5){len++;share++;}else if(len){E.push(len/G.DAY_H);len=0;}}
+  const L=E.filter(d=>d>1);ok(bad===0,'the strength within 0..1');ok(L.length/years>=0.5&&L.length/years<=4&&Math.max(...E)>5,(L.length/years).toFixed(1)+' milky seas a year of over a day, the longest '+Math.max(...E).toFixed(1)+' days ('+T(share/(185*years*G.DAY_H)*100)+'% of the time)');
+  ok(fast<0.12,'it comes and goes over many hours: at most '+T(fast)+' of itself in one');
+  let g=0,f=0;let a=null;for(let h=3000;h<3200;h+=0.05){G.setClock(h);G.bloomTick();const v=[G.FOG_B[2],G.FLASH_P[0]];if(a){g=Math.max(g,Math.abs(v[0]-a[0]));f=Math.max(f,Math.abs(v[1]-a[1]));}a=v;}ok(g<0.06&&f<0.02,'nor do the gold (at most '+T(g)+' in 4 s of play) and the flashers ('+T(f)+')');
+  const h0=1234.5,p1=G.milkyPulse(h0);G.milkyPulse(9000);G.milkyPulse(77);ok(Math.abs(G.milkyPulse(h0)-p1)<1e-9,'the same at an hour however it is come to');}
 {const step=2,N=Math.floor(120*G.DAY_H/step),fl=new Float64Array(N),mk=new Float64Array(N);for(let i=0;i<N;i++){G.setClock(i*step);G.bloomTick();fl[i]=G.FLASH_P[0];mk[i]=G.MILKY_P[1];}
   const mean=a=>a.reduce((s,v)=>s+v,0)/a.length,mf=mean(fl),mm=mean(mk);let best=-2,bl=0;for(let lag=0;lag<=10*G.DAY_H/step;lag++){let sxy=0,sxx=0,syy=0;for(let i=0;i+lag<N;i++){const a=fl[i]-mf,b=mk[i+lag]-mm;sxy+=a*b;sxx+=a*a;syy+=b*b;}const r=sxy/Math.sqrt(sxx*syy+1e-12);if(r>best){best=r;bl=lag;}}
   ok(bl*step/G.DAY_H>=1.5,'it follows the flashers\' bloom by '+(bl*step/G.DAY_H).toFixed(1)+' days (the dying bloom\'s bacteria)');}
-{let found=-1;for(let d=0;d<185*3&&found<0;d++){const h=d*G.DAY_H+((0-G.SOLAR_H0)%G.DAY_H+G.DAY_H)%G.DAY_H;G.setClock(h);G.bloomTick();if(G.MILKY_P[0]>0.6)found=h;}
+{let found=-1;for(let d=0;d<185*3&&found<0;d++){const h=d*G.DAY_H+((0-G.SOLAR_H0)%G.DAY_H+G.DAY_H)%G.DAY_H;G.setClock(h);G.bloomTick();if(G.MILKY_P[0]>0.6&&(G.updateSky(0.016),G.SKY.moonL<0.2*G.MOONL))found=h;}
   if(found<0)ok(false,'no milky night in three years');else{G.updateSky(0.016);G.updateNightLights(0.016);const mN=G.FOG_SKF[3];G.setClock(found+15);G.bloomTick();G.updateSky(0.016);G.updateNightLights(0.016);ok(mN>0.02&&G.FOG_SKF[3]<1e-6,'its midnight lights the water ('+T(mN)+'), its noon does not');}}
 // ---------- the pall's lights (v11.163, BIOLUM.md §8; fx.js PHO, world.js lightPhys) ----------
 console.log('the pall'+"'"+'s lights');
