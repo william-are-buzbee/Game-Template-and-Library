@@ -757,3 +757,22 @@ from 0.3 of the base's height up, and take the grey of the cloud's underside (`R
 The drops round the eye are the vertex shader's now (DESIGN.md, Rain). `cloud('rain')`, and creative's `rain`, puts a shower 2.4 km ahead.
 
 Not done: the sea under a far shower keeps its glitter; the cloud's base over a shower is no darker than its neighbours'; no lightning.
+
+## 26. Lightning (v11.384, 23 Dec 2026)
+
+The person, 23 Dec 2026: *"Go right ahead with the storms, whirlpools and waves."* The second of three (WATER.md Part 6 is the first): the storm's sky. §12 had left lightning "a pass of its own".
+
+On Earth a cloud charges itself when hail falls through ice crystals, so it takes a tower deep enough to freeze. The trades' small showers have none. A gale's squalls do, and so do the towers of a still, warm season. Most strokes stay in the
+cloud; a third or so come down. One flash is several strokes down one channel, a few hundredths to a few tenths of a second apart. The channel is an inch wide and as bright as anything is; what the eye sees far off is the cloud lit from inside.
+
+Built (src/bolt.js `BOLT`). In a full gale a flash every 14 s, 0.9 to 13 km off; in the still season one shower in three, a flash every 20 s, inside it. Three parts of light. The sky: one swell a flash, half gone in a sixth of a second, on
+everything the sky lights, the water too (`K.flash`). The cloud: a pass over the marched clouds, by how near the ray goes to the stroke, how much cloud it met and how light that cloud was, so its lumps show. It is not in the march, whose history would hold
+it for frames; and the march's history is cut short while the sky is lit, for the same reason. The channel: made by halving, up to seven branches, ribbons at least a pixel and a half wide. The distance reddens nothing yet; haze takes it.
+
+Eyes a strobe can harm: at most three strokes in any second, never two flashes within 1.4 s, and the whole sky swells once a flash. test/bolt.js holds it.
+
+Thunder (audio.js `thunder`): at 343 m/s, so three seconds a kilometre; a rumble in rolls, longer and duller with the distance, a crack on top within 2.4 km, silent past 16. A fifth of it gets through the surface.
+
+A gale's cloud now lies under a higher sheet, so the gaps no longer show noon's white edges.
+
+**Not there:** a strike does nothing to what it hits; no anvil; the flash has no reflection of its own on the sea; with the clouds switched off, only the sky swells. `cloud('lightning')`, or creative's `lightning`: one stroke 2.6 km ahead.

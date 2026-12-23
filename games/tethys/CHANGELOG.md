@@ -18151,3 +18151,19 @@ COST
 **Checked:** `check:quick`, the build, types, lint. A new test, sea.js: the height and the level of each sea, the shaders' share of a gale against the physics', a body afloat, the weather over four years, the sea behind the wind. horizon.js holds the sea's far end in a full gale too. TESTS
 
 **Unseen, ask in this order:** (1) The gale in motion: stills only from here. (2) Is being moved by the waves pleasant in the trades, or does it make aiming a bite harder? (3) Is a gale every nine days too often or too rare? (4) The sound, which cannot be heard from a session.
+
+## v11.384 — lightning (23 Dec 2026)
+
+The person: *"Go right ahead with the storms, whirlpools and waves."* The second of three: the storm's sky.
+
+- **Lightning**, in a gale (a flash every 14 s or so) and in about one in three of the still season's showers. Most of it lights the cloud from inside; four in ten come down to the sea, forked. It lights the clouds, the sea and the water under it.
+- **Thunder**, three seconds behind for every kilometre: a crack when it is near, a long low roll when it is far, little of it under the water.
+- **For eyes a strobe can harm:** never more than three strokes in a second, never two flashes within 1.4 s, and the whole sky swells once a flash and does not flicker.
+- **A gale's sky is darker:** its clouds no longer show noon's white edges.
+- **`lightning` in creative's panel**, or `cloud('lightning')`: one stroke 2.6 km ahead.
+
+COST
+
+**Checked:** `check:quick`, the build, types, lint. A new test, bolt.js: how often and how far, the flicker's limit, the channel's shape, the thunder's delay. TESTS
+
+**Unseen, ask in this order:** (1) The flash in motion: stills only from here. (2) The thunder, which cannot be heard from a session. (3) Is one every 14 s in a gale too many?
