@@ -61,7 +61,7 @@ function updateDebris(dt){
 function fxStats(){let n=0,nan=0,k=[0,0,0];for(let i=0;i<FX_N;i++){if(fxS[i*2+1]<=0)continue;n++;k[fxK[i]]++;const i3=i*3;if(!isFinite(fxP[i3]+fxP[i3+1]+fxP[i3+2]+fxV[i3]+fxV[i3+1]+fxV[i3+2]))nan++;}return {live:n,nan:nan,silt:k[0],bubbles:k[1],scraps:k[2]};} // the tests
 // ---------- the flush (POLISH 24): a flinch of pallor on a bitten body for FLUSH_T, off by default (the person, 9 Sep: faint, easy to strike) ----------
 const FLUSH_T=0.15,flushes=[];
-function flushBody(o){if(!FX.flush||!o||!o.g)return;for(const f of flushes)if(f.o===o){f.t=FLUSH_T;return;}const ms=[];o.g.traverse(m=>{if(m.isMesh&&m.material!==MAT_HIT&&(m.material===MAT||m.material===MATBIG)){ms.push([m,m.material]);m.material=MAT_HIT;}});if(ms.length)flushes.push({o:o,ms:ms,t:FLUSH_T});}
+function flushBody(o){if(!FX.flush||!o||!o.g)return;for(const f of flushes)if(f.o===o){f.t=FLUSH_T;return;}const ms=[];o.g.traverse(m=>{if(m.isMesh&&m.material!==MAT_HIT&&(m.material===MAT||m.material===MATBIG||m.material===MATWEB)){ms.push([m,m.material]);m.material=MAT_HIT;}});if(ms.length)flushes.push({o:o,ms:ms,t:FLUSH_T});}
 function updateFlush(dt){for(let i=flushes.length-1;i>=0;i--){const f=flushes[i];f.t-=dt;if(f.t<=0){for(const [m,m0] of f.ms)if(m.material===MAT_HIT)m.material=m0;flushes.splice(i,1);}}}
 // ---------- the secondary motion (POLISH 19–21): squash and stretch, banking, the stun shown ----------
 // After the body's own anim: the frame (the hull and everything on it) scaled along +z by 1+s and across by 1−s/2, s from the acceleration

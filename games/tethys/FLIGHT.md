@@ -1,6 +1,6 @@
 # FLIGHT — the flyers: what they are, and how flight works in the game
 
-**Status (22 Dec 2026, v11.372):** the first flyable flyer is built (v11.371; its climb, stall and crash v11.372), a rough body with real flight (`src/flight.js`; the body `SPECS.soarer`, its wings the part `wings`,
+**Status (23 Dec 2026, v11.378):** the flyer flies (v11.371; its climb, stall and crash v11.372) and has its body and motion (v11.378) (`src/flight.js`; the body `SPECS.soarer`, its wings the part `wings`,
 creatures_builders.js `webWings`). Its name, *soarer*, is a working name. Under `TETHYS.md` and beside `LANDLIFE.md`, which says how the ringmouths came to fly and what the
 common small flyer (the crosser) carries to the islands. The numbers are held by `test/fly.js`.
 
@@ -41,6 +41,10 @@ the penguins did. That would be the islands' first large land animals, and the p
 0.55 m of mantle, 1.05 m with its arms, 3 m across, 6.5 kg (derived: the build's volume less a quarter of the mantle for the lung, `DERIVE_K.sac`). The eight arms: the four oar arms are the wings, two a side, the
 first the leading edge past a wrist to the tip, the second through the web to the trailing edge; the web runs back along the mantle; two grasp arms forward under the ring, two keel arms its legs. The squid's fins at
 the mantle's end lie flat, a forked tail. Dark above, pale below, as birds that fish in clear water are. An arm has no bones, so the wing is not folded at joints: it is **shortened**, and lies along the body.
+
+**How it moves** (v11.378; creatures_builders.js `webWings`, parts.js `flyArms`, `FARM`). A wing is a mix of three: spread; drawn in, a cloak round the mantle; stood on, its wrist on the ground. It draws in from the tip, the wrist forward (a gannet's M), and a little on
+each upstroke. The two wings twist against each other to roll. On land it stands on its wrists and its two keel arms, as pterosaurs stood on their hands. In the air the grasp arms are held together ahead, straight for a dive, and the keel arms folded under the body until it brakes or lands.
+The web passes 0.45 of the light on its far side (`MATWEB`), blue-green from its copper blood; its darker lines are the arms' side fingers (cirri).
 
 ## The flight
 

@@ -5,7 +5,7 @@ const fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..');
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
-js+='\nconst __air0=airAt;global.__fl={player,choose,keys,founderClade,waveH,groundAt,sampleH,cellsAround,creatures,removeCreature,FX,fxToggle,FLY,UPDR,SKY,CELLS,FRONTS,CLD_LF,CLD_LIFE,CLD_S,SPECS,derive,compile,startSpot,startNew,flyYaw,founderList,seen,setMode:m=>{mode=m;},setT:v=>{t=v;clockH=v*CLOCK_RATE;},setAir:f=>{airAt=f||__air0;},airAt:(x,y,z)=>__air0(x,y,z,{x:0,y:0,z:0}),cldTh0,cldN,cldBaseAt,FZ0,CLOUD_H,CLOUD_T,groundIn:inWorld};';
+js+='\nconst __air0=airAt;global.__fl={webWings,wingQ,wingArea,WING,camArm,player,choose,keys,founderClade,waveH,groundAt,sampleH,cellsAround,creatures,removeCreature,FX,fxToggle,FLY,UPDR,SKY,CELLS,FRONTS,CLD_LF,CLD_LIFE,CLD_S,SPECS,derive,compile,startSpot,startNew,flyYaw,founderList,seen,setMode:m=>{mode=m;},setT:v=>{t=v;clockH=v*CLOCK_RATE;},setAir:f=>{airAt=f||__air0;},airAt:(x,y,z)=>__air0(x,y,z,{x:0,y:0,z:0}),cldTh0,cldN,cldBaseAt,FZ0,CLOUD_H,CLOUD_T,groundIn:inWorld};';
 const tmp=path.join(require('os').tmpdir(),'tethys_fly'+(process.env.TIER||'')+'.js');
 fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
 process.env.PICK='0';
@@ -75,5 +75,17 @@ put(60,W.vg);fly(1,{KeyC:true});{let vin=0,deep=0;for(let i=0;i<600&&P.sub<0.5;i
   let a=0;for(let i=0;i<60;i++)a=Math.max(a,X.airAt(DX+i*700,3,DZ).y);check(a<1,'close over the sea there is next to none');const lo=X.airAt(DX,1,DZ),hi=X.airAt(DX,200,DZ),u=o=>Math.hypot(o.x,o.z);check(u(lo)<u(hi),'the wind is slower near the waves');}
 // 10 a new game's start
 {X.setAir(null);{const p=X.startSpot(C);X.choose(C,p,X.flyYaw(p));}clearKeys();fly(8);check(P.pos.y>150&&!P.grounded&&P.fl.on&&!P.dead,'put into the world in the air it is gliding ('+P.pos.y.toFixed(0)+' m up after 8 s)');check(X.founderList().some(r=>r.id==='soarer'),'and a new game offers it from the first visit');}
+// 11 (v11.378) the wings as they are drawn: the grid of webWings posed by itself, in the body's frame
+{const R=0.148,p={span:7.2,chord:1.2,taper:0.6,sweep:0.28,dih:0.05,x:0.06,y:0.07,z:0.34,tz:-1.02,ty:0.015,tl:0.56,tw:0.67,w:0.05,th:0.005,sx:R*3.4,sy:-R*3.5},g={add(){}},pal={mantle:[1,1,1]},rAt=z=>z>0.1?R:Math.max(0.03,R*(z+1.1)/1.2),w=X.webWings(g,pal,p,null,rAt),V=w.pos,Q=X.wingQ,{N,M}=X.WING,side=N*M*36+(N+N-3)*72+36;
+  const pose=(o,t)=>{w.pose(Q(o),t||0);return V.slice();},ext=(A,k)=>{let a=1e9,b=-1e9;for(let i=k;i<A.length;i+=3){a=Math.min(a,A[i]);b=Math.max(b,A[i]);}return [a,b];};check(side*2===V.length,'two wings and the tail, '+V.length/9+' triangles');
+  const topArea=A=>{let S=0;for(let s=0;s<2;s++)for(let q=0;q<N*M;q++)for(let r=0;r<2;r++){const o=s*side+q*36+r*9;S+=Math.abs((A[o+3]-A[o])*(A[o+8]-A[o+2])-(A[o+5]-A[o+2])*(A[o+6]-A[o]))/2;}return S;};
+  const S0=pose({}),a=topArea(S0),d=X.wingArea(p);check(Math.abs(a/d-1)<0.08,'the wing drawn is the wing it flies on ('+a.toFixed(2)+' and '+d.toFixed(2)+')');
+  const F=pose({k:1}),fx=ext(F,0),fz=ext(F,2);check(fx[1]<0.3&&fx[0]>-0.3&&fz[0]>-1.8,'drawn in it lies along the body ('+(fx[1]-fx[0]).toFixed(2)+' across, from '+ext(S0,0)[1].toFixed(1)+' a side)');
+  const H=pose({k:0.5}),hx=ext(H,0);check(hx[1]>0.9&&hx[1]<2.6&&ext(H,2)[1]>p.z+0.12,'half in it is shorter, the wrist pushed forward ('+hx[1].toFixed(2)+', '+ext(H,2)[1].toFixed(2)+' ahead, the shoulder '+p.z+')');
+  const G0=pose({stand:1,k:1}),gy=ext(G0,1)[0],cl=0.22/0.4;check(gy>-cl-0.07&&gy<-cl+0.07,'stood on, its wrists reach the ground ('+(gy*0.4).toFixed(2)+' m, the body '+(cl*0.4).toFixed(2)+' up)');
+  const L=pose({rr:1}),te=s=>{const i=Math.floor(N*0.7),q=s*side+(i*M+M-1)*36;let y=0;for(let k=0;k<6;k++)y+=L[q+k*3+1];return y;};check(te(1)>te(0)+0.05,'rolling right, the right wing\'s trailing edge is up');
+  let far=0,bad=0,last=pose({});for(let i=1;i<=50;i++){const n=pose({k:i/50});for(let e=0;e<n.length;e+=3)far=Math.max(far,Math.hypot(n[e]-last[e],n[e+1]-last[e+1],n[e+2]-last[e+2]));last=n;}check(far<0.25,'it draws in without a jump ('+far.toFixed(2)+' at most in a fiftieth)');
+  for(let i=0;i<400;i++){const r=k=>((i*k)%97)/96,n=pose({k:r(13),amp:r(29),ph:r(31)*6.3,load:r(37)*4,brake:r(41),rr:r(43)*2-1,stand:i%4?0:r(53),walk:r(59)*6.3,loose:r(61)},i);for(const v of n)if(!(Math.abs(v)<4.5))bad++;}check(!bad,'and in 400 poses at random no point is lost');
+  check(X.camArm(C)<=C.cam&&X.camArm(C)>C.cam*0.4,'the camera stands no further than its span asks');}
 check(nan===0,'no NaN');
 console.log(fails?fails+' FAILED':'flight: all as it should be');process.exit(fails?1:0);

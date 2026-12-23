@@ -10,9 +10,9 @@
 // (1/s); bank, bankK the steepest bank steering by the look and by a and d; pw, pb W/kg of body: the steady beat and the hard one (v11.372, the person: "quite hard to go up": 14 and 42 before,
 // what a goose keeps up for hours; now what a big bird has for a minute or two, and for seconds); rest, tire, tireB s to rest from empty, to empty at the steady beat and at the hard; weak the steady beat's share when spent: level flight, no climb
 // v11.372: lift the share a beat adds to the most lift (times amp); rise the nose-up of a beat with speed to spare, rad; stall [s of asking too much before it goes, the lift left, the speed over the stall's that ends it, the nose-down, rad];
-// push the share of the most lift it can push down with; crash [m/s into the ground or a tree that tumbles it, s down]
+// step rad of its walk's stride a metre; push the share of the most lift it can push down with; crash [m/s into the ground or a tree that tumbles it, s down]
 const FLY={rho:1.2,cl:1.5,clB:2,cd0:0.03,cdB:0.2,e:0.9,cla:4.6,n:4,tuck:[0.62,0.6],cdT:0.045,turn:2.2,turnMax:1.8,climb:3,climbMax:2.6,roll:5,bank:1.1,bankK:0.7,pw:19,pb:58,lift:0.5,rise:0.45,stall:[0.2,0.45,1.35,0.8],push:0.5,crash:[7,1.6],tMax:0.95,rest:30,tire:120,tireB:10,weak:0.55,
-  beat:[2.1,3.1],amp:[0.5,0.85],wet:2.5,vMax:55,launch:{sea:[9,7],land:[8,6],free:2.5,cd:1.2},walk:1.4};
+  beat:[2.1,3.1],amp:[0.5,0.85],wet:2.5,vMax:55,launch:{sea:[9,7],land:[8,6],free:2.5,cd:1.2},walk:1.4,step:5};
 // The air: the wind by height (a log profile over the waves, z0 m of roughness: slower in the lee of a trough, so a low flyer in a strong wind has less against it), and what
 // rises. Clouds (CLOUDS.md §20): up m/s in the core of a cloud at its fastest growth, down as it dies, sink between them; below its base a share of that, down to `low` near the sea. A
 // shower: tower m/s in it while it grows, rain falling air under it once it pours. A front's edge (§21) front m/s. A slope the wind climbs: the wind along it times its steepness, fading over rh m.
@@ -29,8 +29,8 @@ function airAt(x,y,z,o){ // the air's velocity at a point, m/s → o.x, o.y, o.z
   if(a<5*UPDR.rh){const r=50,H=(u,v)=>Math.max(sampleH(u,v),TIDE);w+=clamp(K.wind[0]*(H(x+r,z)-H(x-r,z))/(2*r)+K.wind[1]*(H(x,z+r)-H(x,z-r))/(2*r),UPDR.ridge[0],UPDR.ridge[1])*Math.exp(-a/UPDR.rh);}
   o.y=w;return o;}
 const _air={x:0,y:0,z:0};
-/** @returns {any} the flight's state on the player (player.fl), one shape: on: in the air; k, amp, ph, load, brake the wings' (webWings pose); bank rad, right down positive; yaw the course held; v airspeed; aoa; tired 0 fresh..1 spent; free s of launch power left; stall 1 while stalled, sT s asking too much, sd the wing that drops; down s left tumbled; cd, out: the launch's wait and the s it is flying whatever the water says; ax, ay, az the air here, tx, ty, tz what it eases to, at the s to the next reading */
-function flyState(){return {on:false,k:1,amp:0,ph:0,load:1,brake:0,bank:0,yaw:0,v:0,aoa:0,tired:0,free:0,cd:0,out:0,stall:0,sT:0,sd:1,down:0,ax:0,ay:0,az:0,tx:0,ty:0,tz:0,at:-1};}
+/** @returns {any} the flight's state on the player (player.fl), one shape: on: in the air; k, amp, ph, load, brake, rr (the roll it is making, −1..1), stand (on the ground, 0..1), walk (its step's phase), loose (stalled or tumbling, 0..1) the wings' (webWings pose), legs the keel arms put down to land (flyArms); near the camera in, wings folded (player.js camArm); bank rad, right down positive; yaw the course held; v airspeed; aoa; tired 0 fresh..1 spent; free s of launch power left; stall 1 while stalled, sT s asking too much, sd the wing that drops; down s left tumbled; cd, out: the launch's wait and the s it is flying whatever the water says; ax, ay, az the air here, tx, ty, tz what it eases to, at the s to the next reading */
+function flyState(){return {on:false,k:1,amp:0,ph:0,load:1,brake:0,rr:0,stand:0,walk:0,loose:0,legs:0,near:0,bank:0,yaw:0,v:0,aoa:0,tired:0,free:0,cd:0,out:0,stall:0,sT:0,sd:1,down:0,ax:0,ay:0,az:0,tx:0,ty:0,tz:0,at:-1};}
 function wingsOf(st,j){ // the flight's constants for a clade (player.js playerClade), from derive's: j a juvenile's scale. vs the stall, vg the speed of the flattest glide, m/s
   if(!(st.wingS>0))return null;const S=st.wingS*j*j,b=st.wingB*j,m=st.wingM*j*j*j,A=b*b/S,q=2*m*GRAV/(FLY.rho*S),cl=Math.min(Math.sqrt(FLY.cd0*Math.PI*FLY.e*A),0.8*FLY.cl);
   return {S:S,b:b,m:m,A:A,vs:Math.sqrt(q/FLY.cl),vg:Math.sqrt(q/cl)};}
@@ -65,10 +65,11 @@ function flyStep(P,C,dt,mx,mz,my,hard,still){ // one step in the air: the veloci
   const clm=f.down>0?0.05:clF*(f.stall?K.stall[1]:1);
   const dg=clamp(K.climb*(gc-gam),-K.climbMax,K.climbMax),dpsi=clamp(K.turn*(dive?0.35:1)*wrapA(yc-psi),-K.turnMax,K.turnMax),push=dive||(look&&gc<gam-0.1);
   const up=Math.max(0,GRAV*Math.cos(gam)+V*dg),lat=-V*hz*hz*dpsi; // m/s²: what the wings must give across the path, up and to the right (hz twice: near the vertical a heading means little)
-  const bT=bk!==null?bk:clamp(Math.atan2(lat,Math.max(up,4)),dive?-0.5:-K.bank,dive?0.5:K.bank);f.bank+=clamp((bT-f.bank)*K.roll,-3.2,3.2)*dt;
+  const bT=bk!==null?bk:clamp(Math.atan2(lat,Math.max(up,4)),dive?-0.5:-K.bank,dive?0.5:K.bank);{const rr=clamp((bT-f.bank)*K.roll,-3.2,3.2);f.bank+=rr*dt;f.rr+=(clamp(rr*0.6,-1,1)-f.rr)*(1-Math.exp(-9*dt));}
   const cb=Math.cos(f.bank),sb=Math.sin(f.bank),aMax=Math.min(q*S*clm/W.m,K.n*GRAV),aL=Math.min((GRAV*Math.cos(gam)+V*dg)/Math.max(cb,0.35),aMax),L=Math.max(aL,push?-K.push*aMax:0), /* it pushes down only when told to: else over the top of a climb it falls free */ cl=q*S>1e-6?L*W.m/(q*S):0;f.load=L/GRAV;
   // drag; near the water or the ground the lift costs less (the vortices have no room: half at a seventh of the span)
-  const hgt=Math.max(0.05,P.pos.y-Math.max(groundAt(P.pos.x,P.pos.z),waveH(P.pos.x,P.pos.z))),ge=(16*hgt/b)*(16*hgt/b),aD=(q*S*(lerp(K.cd0,K.cdT,f.k*f.k)+K.cdB*Math.max(f.brake,f.stall*0.6)+cl*cl/(Math.PI*K.e*b*b/S)*ge/(1+ge)))/W.m;
+  const hgt=Math.max(0.05,P.pos.y-Math.max(groundAt(P.pos.x,P.pos.z),waveH(P.pos.x,P.pos.z))),ge=(16*hgt/b)*(16*hgt/b),lg=dive?0:Math.max(f.brake,smooth(3.5,1.2,hgt)*smooth(1,-0.5,v.y)*(P.sub>0||waterAt(P)?0:1)),aD=(q*S*(lerp(K.cd0,K.cdT,f.k*f.k)+K.cdB*Math.max(f.brake,f.stall*0.6)+cl*cl/(Math.PI*K.e*b*b/S)*ge/(1+ge)))/W.m;
+  f.legs+=(lg-f.legs)*(1-Math.exp(-6*dt));f.near+=(0.7*f.k*f.k-f.near)*(1-Math.exp(-2*dt));f.stand*=Math.exp(-9*dt);f.loose+=((f.stall||f.down>0?1:f.sT>0?0.5:0)-f.loose)*(1-Math.exp(-8*dt));
   // the beat: power over speed, in pulses on the downstroke; hard tires it in seconds, steady in minutes, a glide rests it
   let pw=0;f.free=Math.max(0,f.free-dt);if(f.free>0&&!dive)pw=K.pb;else if(beat){const h=hard&&f.tired<0.98;pw=h?K.pb:K.pw*lerp(1,K.weak,smooth(0.8,1,f.tired));f.tired=Math.min(1,f.tired+dt/(h?K.tireB:K.tire));}
   if(!(pw>0)||f.free>0)f.tired=Math.max(0,f.tired-dt/K.rest);
@@ -87,7 +88,8 @@ function flyStep(P,C,dt,mx,mz,my,hard,still){ // one step in the air: the veloci
   if(mx&&!still)P.yaw+=dy; // circling on a or d the view goes round with it; else the mouse alone turns it
   if(free)P.pitch=clamp(P.pitch,-PITCH_MAX,PITCH_MAX);else{P.yaw=P.byaw+clamp(wrapA(P.yaw-P.byaw),-HEAD_MAX,HEAD_MAX);P.pitch=clamp(P.bpitch+clamp(P.pitch-P.bpitch,-HEAD_MAX,HEAD_MAX),-PITCH_MAX,PITCH_MAX);}}
 function flyHit(P,dv){const f=P.fl;if(dv<FLY.crash[0]||f.down>0||P.dead)return;f.down=FLY.crash[1]*clamp(dv/12,0.8,1.8);f.stall=0;P.vel.multiplyScalar(0.35);hurtPlayer(0,null);thump(clamp(dv/22,0.25,0.7),140,38,null,1.4,0.3);} // v11.372: into the ground, a rock or a tree at speed: it tumbles, down for a second or two, unhurt
-function flyRest(P,dt){const f=P.fl;f.on=false;f.v=0;f.stall=0;f.sT=0;f.k+=(1-f.k)*(1-Math.exp(-6*dt));f.brake=0;f.bank*=Math.exp(-6*dt);f.amp*=Math.exp(-6*dt);f.load+=(1-f.load)*(1-Math.exp(-6*dt));f.aoa=0;f.tired=Math.max(0,f.tired-dt/FLY.rest);} // on the ground or in the water: the wings in, the breath back
+function waterAt(P){return waveH(P.pos.x,P.pos.z)>groundAt(P.pos.x,P.pos.z);}
+function flyRest(P,dt){const f=P.fl,on=P.wasGrounded&&P.sub<0.5&&!P.dead;f.stand+=((on?1:0)-f.stand)*(1-Math.exp(-7*dt));if(on)f.walk=(f.walk+FLY.step*Math.min(P.vel.length(),3)*dt)%TAU;f.rr*=Math.exp(-6*dt);f.loose+=((P.dead?0.6:0)-f.loose)*(1-Math.exp(-3*dt));f.legs*=Math.exp(-5*dt);f.near+=(1-f.near)*(1-Math.exp(-1.6*dt));f.on=false;f.v=0;f.stall=0;f.sT=0;f.k+=(1-f.k)*(1-Math.exp(-6*dt));f.brake=0;f.bank*=Math.exp(-6*dt);f.amp*=Math.exp(-6*dt);f.load+=(1-f.load)*(1-Math.exp(-6*dt));f.aoa=0;f.tired=Math.max(0,f.tired-dt/FLY.rest);} // on the ground or in the water: the wings in, the breath back
 function flyStart(P){const C=P.clade;if(!C||!C.flies||P.pos.y<Math.max(groundAt(P.pos.x,P.pos.z),TIDE)+8)return;const v=1.15*C.flies.vg;P.vel.set(-Math.sin(P.yaw)*v,0,-Math.cos(P.yaw)*v);} // put into the world in the air (a new game, a save loaded): gliding, not dropped
 // a new game's start (player.js startSpot): over shallows, FLY_H m up, toward the highest ground within sight, so there is land ahead and a slope to try
 const FLY_H=320;

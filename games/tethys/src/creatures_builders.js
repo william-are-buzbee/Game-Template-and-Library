@@ -8,7 +8,7 @@ const PAL={
   finP:{top:[0.17,0.30,0.35],belly:[0.78,0.82,0.80],mouth:[0.06,0.04,0.04],band:[0.30,0.14,0.10],plate:[0.14,0.24,0.28],eye:[0.06,0.06,0.07]},
   coilP:{shell:[0.90,0.82,0.66],band:[0.62,0.30,0.20],flesh:[0.42,0.56,0.54],belly:[0.62,0.72,0.68],mouth:[0.05,0.06,0.07],eye:[0.80,0.84,0.76],pupil:[0.04,0.04,0.05]},
   arrow:{mantle:[0.46,0.60,0.60],belly:[0.72,0.80,0.76],ridge:[0.34,0.48,0.48],arm:[0.52,0.64,0.62],mouth:[0.05,0.06,0.07],eye:[0.82,0.86,0.80],pupil:[0.04,0.04,0.05]},
-  soarer:{mantle:[0.20,0.30,0.34],belly:[0.80,0.85,0.82],ridge:[0.13,0.20,0.23],arm:[0.15,0.23,0.27],web:[0.27,0.38,0.41],mouth:[0.05,0.06,0.07],eye:[0.84,0.86,0.76],pupil:[0.04,0.04,0.05]}, // v11.371: dark above against the sea, pale below against the sky, as the birds that fish in clear water are
+  soarer:{mantle:[0.20,0.30,0.34],belly:[0.80,0.85,0.82],ridge:[0.13,0.20,0.23],arm:[0.15,0.23,0.27],web:[0.27,0.38,0.41],thru:[0.50,0.80,0.94],mouth:[0.05,0.06,0.07],eye:[0.84,0.86,0.76],pupil:[0.04,0.04,0.05]}, // v11.371: dark above against the sea, pale below against the sky, as the birds that fish in clear water are
   darter:{top:[0.20,0.30,0.42],belly:[0.75,0.80,0.82],mouth:[0.06,0.04,0.04],band:[0.28,0.14,0.10],eye:[0.05,0.05,0.06]},
   grazer:{top:[0.42,0.40,0.33],belly:[0.72,0.70,0.62],mouth:[0.06,0.04,0.04],band:[0.30,0.16,0.10],plate:[0.34,0.32,0.26],eye:[0.06,0.05,0.05]},
   veil:{top:[0.22,0.28,0.30],belly:[0.42,0.50,0.50],web:[0.30,0.38,0.40],ridge:[0.16,0.22,0.24],mouth:[0.04,0.05,0.06],eye:[0.72,0.76,0.70]},
@@ -97,51 +97,69 @@ const PLAN242=[{phi:-0.55,len:1.35,w:0.95},{phi:0.55,len:1.35,w:0.95},{phi:-1.3,
 function ringMouth(P,pal,y,z,R){P.push(part(G.cyl(R,R*1.15,R*0.7,8,true),0,y,z,pal.mouth,{r:[HPI,0,0]}));P.push(part(G.cone(R*0.38,R*0.9,4),0,y,z+R*0.35,pal.mouth,{r:[HPI,0,0]}));}
 // the three-lobed skirt at z (one up, two down and out), lobes of height h and length L on a body of radius R; returns the meshes
 function skirtTrio(g,pal,z,R,h,L){const lobes=[];for(let i=0;i<3;i++){const G3=new THREE.Group();G3.position.set(0,0,z);G3.rotation.z=i*TAU/3;g.add(G3);const m=new THREE.Mesh(merge([part(G.box(R*0.14,h,L),0,R*0.45+h/2,0,pal.mantle||pal.top,{c2:pal.belly})]),MAT);G3.add(m);lobes.push(m);}return lobes;}
-// The web wings (v11.371; LANDLIFE.md "How the ringmouths flew", FLIGHT.md): the four oar arms, two a side, with a web between them and run back along the mantle.
-// The first arm is the leading edge, out past a wrist at WING.wr of the half span to the tip; the second runs back through the web to its trailing edge at WING.fb.
-// An arm is muscle, not bone, so a wing does not fold at joints: it shortens. One pose is a mix of the wing spread and the wing drawn in along the body (k),
-// flapped by a wave that runs out along it (amp, ph), bent up at the tips by its load, its trailing edge dropped to brake.
-// The mesh is posed vertex by vertex each frame (both wings and the tail one mesh, 464 triangles), in the body's frame before the scale. o: {k, amp, ph, load, brake}.
-const WING={N:9,M:3,wr:0.42,fb:0.56,notch:0.15,fold:1.5,foldX:0.1,foldC:0.3};
+// The web wings (v11.371, made properly v11.378; LANDLIFE.md "How the ringmouths flew", FLIGHT.md "The body"): the four oar arms, two a side, with a web between them and run back
+// along the mantle. The first arm is the leading edge, out past a wrist at WING.wr of the half span to the tip; the second runs back through the web to its trailing edge at WING.fb;
+// between them the arm's side fingers (the cirri of a deep octopus) stiffen the web, drawn as its darker lines.
+// An arm is muscle, not bone, so a wing does not fold at joints: it shortens. Three wings are kept, each a grid of points — spread; drawn in, a cloak round the mantle from the arm on the
+// flank up over the back; and stood on, the wrist on the ground beside the ring and the tip laid back along the body — and a pose is a mix of them: k draws the wing in, the tip before the
+// root, the wrist pushed forward on the way (the gannet's M); stand puts it down. On that: a wave of the beat out along the arm (amp, ph), the tip trailing the wrist, the wing drawn in on
+// the upstroke; the load bending the tips up; the trailing edge dropped to brake; the two wings twisted against each other to roll (rr); the web's edge shivering, more when it is stalled (loose).
+// The mesh is posed vertex by vertex each frame (both wings and the tail one mesh), in the body's frame before the scale. q: {k, amp, ph, load, brake, rr, stand, walk, loose}, all numbers (wingQ).
+const WING={N:12,M:3,wr:0.42,fb:0.56,notch:0.15,foldL:1.75,fz:0.16,gap:0.03,rib:3,thin:0.45};
+function wingQ(o){return Object.assign({k:0,amp:0,ph:0,load:1,brake:0,rr:0,stand:0,walk:0,loose:0},o);}
 function wingLE(p,u){const h=p.span/2;return p.z+h*(0.11*smooth(0,WING.wr,u)-p.sweep*Math.pow(Math.max(0,(u-WING.wr)/(1-WING.wr)),1.5));} // the leading edge's z at u of the half span
 function wingC(p,u){const f=WING.fb,q=Math.sin(Math.PI*(u<f?u/f:(u-f)/(1-f)));return p.chord*(1-p.taper*u)*Math.sqrt(Math.max(0,1-Math.pow(u,7)))*(1-WING.notch*q*q);} // the chord, scalloped between the arms' ends
 function wingArea(p){let S=0;for(let i=0;i<60;i++)S+=wingC(p,(i+0.5)/60);return S/60*p.span;} // both wings, spread
-function webWings(g,pal,p,mat){
-  const N=WING.N,M=WING.M,nT=2*(N*M*4+(N+N-3)*8+4),pos=new Float32Array(nT*9),nor=new Float32Array(nT*9),col=new Float32Array(nT*9),h=p.span/2;
-  const web=pal.web||pal.mantle,arm=pal.arm||pal.mantle,bel=pal.belly||web,U=[];for(let i=0;i<=N;i++)U.push(i/N);
+function webWings(g,pal,p,mat,rAt){ // rAt: the body's radius at a z, for the wing laid along it
+  const N=WING.N,M=WING.M,W1=M+1,nb=N-3,RN=N,nT=2*(N*M*4+(RN+nb)*8+4),pos=new Float32Array(nT*9),nor=new Float32Array(nT*9),col=new Float32Array(nT*9),h=p.span/2,th=p.th/2;
+  const web=pal.web||pal.mantle,arm=pal.arm||pal.mantle,bel=pal.belly||web,rB=z=>Math.max(rAt?rAt(z):0.1,0.045),thru=pal.thru||bel; // thru: the web's underside, seen by the light that comes through it
   const sh=(c,k)=>[c[0]*k,c[1]*k,c[2]*k],mixc=(a,b,k)=>[lerp(a[0],b[0],k),lerp(a[1],b[1],k),lerp(a[2],b[2],k)];
-  let o=0;const T=(ax,ay,az,bx,by,bz,cx,cy,cz)=>{const ux=bx-ax,uy=by-ay,uz=bz-az,vx=cx-ax,vy=cy-ay,vz=cz-az;let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.sqrt(nx*nx+ny*ny+nz*nz)||1;nx/=l;ny/=l;nz/=l;
-    pos[o]=ax;pos[o+1]=ay;pos[o+2]=az;pos[o+3]=bx;pos[o+4]=by;pos[o+5]=bz;pos[o+6]=cx;pos[o+7]=cy;pos[o+8]=cz;for(let q=0;q<9;q+=3){nor[o+q]=nx;nor[o+q+1]=ny;nor[o+q+2]=nz;}o+=9;};
-  {let c=0;const tri=q=>{for(let k=0;k<3;k++){col[c++]=q[0];col[c++]=q[1];col[c++]=q[2];}}; // the colours once, in the order pose() writes the triangles
-    for(let s=0;s<2;s++){for(let i=0;i<N;i++)for(let j=0;j<M;j++){const u=(i+0.5)/N,v=(j+0.5)/M,top=sh(mixc(web,arm,0.55*smooth(0.55,1,u)+0.25*(v>0.6?1:0)),1.05-0.05*j-0.03*(i%2)),bot=mixc(bel,arm,0.75*smooth(0.7,1,u)+(v>0.66?0.35:0));tri(top);tri(top);tri(bot);tri(bot);}
-      for(let i=0;i<N+N-3;i++)for(let q=0;q<4;q++){const cc=q<2?arm:mixc(arm,bel,0.5);tri(cc);tri(cc);}tri(sh(web,0.95));tri(sh(web,0.82));tri(bel);tri(bel);}}
+  // the colours, a grid's point at a time: dark to the tip and the trailing edge, a line at each finger; below pale, dark only at the tip and the edge
+  const Ct=[],Cb=[];for(let i=0;i<=N;i++)for(let j=0;j<=M;j++){const u=i/N,v=j/M,rib=i>0&&i<N&&i%2===0?1:0,tip=smooth(0.6,1,u);Ct.push(sh(mixc(web,arm,0.6*tip+0.25*smooth(0.6,1,v)),1.32-0.25*rib));Cb.push(sh(mixc(thru,arm,0.8*tip+0.3*smooth(0.7,1,v)*(1-tip)),1-0.22*rib));}
+  const armU=sh(arm,1.05),armD=mixc(arm,bel,0.55);
+  let o=0,paint=true; // paint: the first pose writes the colours, in the order it writes the triangles
+  const T=(A,a,B,b,C,c,ca,cb,cc)=>{const ax=A[a],ay=A[a+1],az=A[a+2],bx=B[b],by=B[b+1],bz=B[b+2],cx=C[c],cy=C[c+1],cz=C[c+2],ux=bx-ax,uy=by-ay,uz=bz-az,vx=cx-ax,vy=cy-ay,vz=cz-az;let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.sqrt(nx*nx+ny*ny+nz*nz)||1;nx/=l;ny/=l;nz/=l;
+    pos[o]=ax;pos[o+1]=ay;pos[o+2]=az;pos[o+3]=bx;pos[o+4]=by;pos[o+5]=bz;pos[o+6]=cx;pos[o+7]=cy;pos[o+8]=cz;for(let q=0;q<9;q+=3){nor[o+q]=nx;nor[o+q+1]=ny;nor[o+q+2]=nz;}
+    if(paint)for(let q=0;q<3;q++){col[o+q]=ca[q];col[o+3+q]=cb[q];col[o+6+q]=cc[q];}o+=9;};
+  const quad=(A,a,b,c,d,f,ca,cb,cc,cd)=>{if(f){T(A,a,A,b,A,c,ca,cb,cc);T(A,a,A,c,A,d,ca,cc,cd);}else{T(A,a,A,c,A,b,ca,cc,cb);T(A,a,A,d,A,c,ca,cd,cc);}};
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('normal',new THREE.BufferAttribute(nor,3));geo.setAttribute('color',new THREE.BufferAttribute(col,3));
   geo.boundingSphere=new THREE.Sphere(V3(0,p.y,p.z-0.3*h),h*1.15);
   const mesh=new THREE.Mesh(geo,mat);mesh.frustumCulled=false;g.add(mesh);
-  const G3=new Float32Array((N+1)*(M+1)*3),L3=new Float32Array((N+1)*3),B3=new Float32Array((N-2)*3),th=p.th/2;
-  const tube=(A,n,r0,r1,sx)=>{let px=0,py=0,pz=0,qx=0,qy=0,qz=0;for(let i=0;i<=n;i++){const a=Math.max(0,i-1)*3,b=Math.min(n,i+1)*3,dx=A[b]-A[a],dz=A[b+2]-A[a+2],l=Math.sqrt(dx*dx+dz*dz)||1,r=lerp(r0,r1,i/n),ex=-dz/l*r*sx,ez=dx/l*r*sx,cx=A[i*3],cy=A[i*3+1],cz=A[i*3+2]; // a square rod on its edge, along the arm
-      if(i){const a0=[px+qx,py,pz+qz],a1=[px,py+qy,pz],a2=[px-qx,py,pz-qz],a3=[px,py-qy,pz],b0=[cx+ex,cy,cz+ez],b1=[cx,cy+r,cz],b2=[cx-ex,cy,cz-ez],b3=[cx,cy-r,cz],R=[[a0,a1,b1,b0],[a1,a2,b2,b1],[a2,a3,b3,b2],[a3,a0,b0,b3]];
-        for(const e of R){const [a,b,c,d]=e;if(sx>0){T(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2]);T(a[0],a[1],a[2],c[0],c[1],c[2],d[0],d[1],d[2]);}else{T(a[0],a[1],a[2],c[0],c[1],c[2],b[0],b[1],b[2]);T(a[0],a[1],a[2],d[0],d[1],d[2],c[0],c[1],c[2]);}}}
-      px=cx;py=cy;pz=cz;qx=ex;qy=r;qz=ez;}};
-  const pose=q=>{o=0;const k=clamp(q.k+0.22*q.amp*Math.max(0,-Math.sin(q.ph)),0,1),fl=1-0.85*k; // the upstroke drawn in a little, as a bird's and a bat's are
-    for(let s=0;s<2;s++){const sx=s?-1:1;let X=p.x,Y=p.y;
-      for(let i=0;i<=N;i++){const u=U[i],c=wingC(p,u)*lerp(1,WING.foldC,k),z=lerp(wingLE(p,u),p.z+0.05-WING.fold*u,k);
-        if(i){const um=(u+U[i-1])/2,a=(p.dih+q.amp*(0.3+0.7*um)*Math.cos(q.ph-0.9*um)+(0.05+0.09*(q.load-1))*um*2)*fl,d=h/N*lerp(1,WING.foldX,k);X+=d*Math.cos(a);Y+=d*Math.sin(a);}
-        const tw=c*(-0.05+0.5*q.amp*u*Math.sin(q.ph-0.9*u)-0.35*q.brake)*fl;
-        for(let j=0;j<=M;j++){const v=j/M,e=(i*(M+1)+j)*3;G3[e]=sx*X;G3[e+1]=Y+v*tw+4*v*(1-v)*c*0.05*(0.6+0.6*q.load)*fl;G3[e+2]=z-v*c;}
-        L3[i*3]=sx*X;L3[i*3+1]=Y;L3[i*3+2]=z;}
-      for(let i=0;i<N;i++)for(let j=0;j<M;j++){const a=(i*(M+1)+j)*3,b=((i+1)*(M+1)+j)*3,c=b+3,d=a+3,W=G3;for(let f=0;f<2;f++){const y=f?-th:th;
-          if((f===0)===(sx>0)){T(W[a],W[a+1]+y,W[a+2],W[b],W[b+1]+y,W[b+2],W[c],W[c+1]+y,W[c+2]);T(W[a],W[a+1]+y,W[a+2],W[c],W[c+1]+y,W[c+2],W[d],W[d+1]+y,W[d+2]);}
-          else{T(W[a],W[a+1]+y,W[a+2],W[c],W[c+1]+y,W[c+2],W[b],W[b+1]+y,W[b+2]);T(W[a],W[a+1]+y,W[a+2],W[d],W[d+1]+y,W[d+2],W[c],W[c+1]+y,W[c+2]);}}}
-      tube(L3,N,p.w,p.w*0.3,sx);
-      const nb=N-3;for(let i=0;i<=nb;i++){const f=i/nb,uf=f*WING.fb*N,i0=Math.min(N-1,Math.floor(uf)),fr=uf-i0,v=0.15+0.85*Math.pow(f,1.3),jf=v*M,j0=Math.min(M-1,Math.floor(jf)),fj=jf-j0,at=(a,b)=>(a*(M+1)+b)*3; // the second arm, laid in the web
-        for(let e=0;e<3;e++)B3[i*3+e]=lerp(lerp(G3[at(i0,j0)+e],G3[at(i0,j0+1)+e],fj),lerp(G3[at(i0+1,j0)+e],G3[at(i0+1,j0+1)+e],fj),fr);}
-      tube(B3,nb,p.w*0.8,p.w*0.25,sx);
-      const kt=1-0.75*k,x1=p.tw*0.5*kt,x2=0.12*p.tw*kt,z0=p.tz+0.12,z1=p.tz-p.tl*0.8,z2=p.tz-p.tl*(0.55+0.3*k),dy=-p.tl*(0.45*q.brake+0.06*q.amp*Math.sin(q.ph)); // the tail: the fins a squid has at its mantle's end, flat, forked, dropped to brake
-      for(let f=0;f<2;f++){const y=p.ty+(f?-th:th),A=[0.02*sx,y,z0],B=[sx*x1,y+dy,z1],C=[sx*x2,y+dy*0.8,z2],D=[0,y+dy*0.7,z2+0.05*p.tl];
-        if((f===0)===(sx>0)){T(...A,...B,...C);T(...A,...C,...D);}else{T(...A,...C,...B);T(...A,...D,...C);}}}
+  // the wing laid along the body, and the one stood on: fixed grids of the +x side, made once
+  const GF=new Float32Array((N+1)*W1*3),GS=new Float32Array((N+1)*W1*3);
+  for(let i=0;i<=N;i++)for(let j=0;j<=M;j++){const u=i/N,v=j/M,e=(i*W1+j)*3,z=p.z+WING.fz-WING.foldL*Math.pow(u,0.85),r=(rB(z)+WING.gap)*lerp(1,0.55,smooth(0.75,1,u)),a=lerp(-0.45,1.5,v)*(1-0.35*smooth(0.7,1,u));
+    GF[e]=r*Math.cos(a);GF[e+1]=r*Math.sin(a)+0.02*(1-u);GF[e+2]=z-0.1*v*(1-u); // the arm on the flank, the web up over the back
+    const w=WING.wr,s=u<w?u/w:(u-w)/(1-w),lx=u<w?lerp(p.x+0.1,p.sx,Math.pow(s,0.8)):lerp(p.sx,0.16,Math.pow(s,0.7)),ly=u<w?lerp(p.y,p.sy,s*s):lerp(p.sy,0.12,Math.pow(s,0.55)),lz=u<w?p.z+0.14*Math.sin(s*2.4):lerp(p.z+0.14*Math.sin(2.4),p.z-1.75,s),bz=p.z-1.15*u; // down to the wrist, and back up along the flank
+    GS[e]=lerp(lx,0.05,v*(1-0.3*u));GS[e+1]=lerp(ly,rB(bz)+0.05,v*(1-0.45*u))-0.12*4*v*(1-v)*Math.sin(Math.PI*Math.min(1,u*1.2));GS[e+2]=lerp(lz,Math.min(bz,lz),v);}
+  const G3=new Float32Array((N+1)*W1*3),GT=new Float32Array((N+1)*W1*6),L3=new Float32Array((RN+1)*3),B3=new Float32Array((nb+1)*3),K=new Float32Array(24),TL=new Float32Array(24);
+  const rod=(A,n,r0,r1,f)=>{for(let i=0;i<=n;i++){const a=Math.max(0,i-1)*3,b=Math.min(n,i+1)*3;let dx=A[b]-A[a],dy=A[b+1]-A[a+1],dz=A[b+2]-A[a+2];const l=Math.sqrt(dx*dx+dy*dy+dz*dz)||1;dx/=l;dy/=l;dz/=l; // a square rod on its edge, along the arm
+      const st=Math.abs(dy)>0.92,rx=0,ry=st?0:1,rz=st?1:0;let ex=dy*rz-dz*ry,ey=dz*rx-dx*rz,ez=dx*ry-dy*rx;const m=Math.sqrt(ex*ex+ey*ey+ez*ez)||1,r=lerp(r0,r1,Math.pow(i/n,0.8));ex*=r/m;ey*=r/m;ez*=r/m;const nx=(ey*dz-ez*dy),ny=(ez*dx-ex*dz),nz=(ex*dy-ey*dx),q=i%2*12,x=A[i*3],y=A[i*3+1],z=A[i*3+2];
+      K[q]=x+ex;K[q+1]=y+ey;K[q+2]=z+ez;K[q+3]=x+nx;K[q+4]=y+ny;K[q+5]=z+nz;K[q+6]=x-ex;K[q+7]=y-ey;K[q+8]=z-ez;K[q+9]=x-nx;K[q+10]=y-ny;K[q+11]=z-nz;
+      if(i)for(let e=0;e<4;e++){const c=(ny>0)===(e<2)?armU:armD;quad(K,12-q+e*3,12-q+(e+1)%4*3,q+(e+1)%4*3,q+e*3,f,c,c,c,c);}}};
+  const pose=(q,t)=>{o=0;const T0=t||0,up=Math.max(0,-Math.sin(q.ph)),S=q.stand,fl=1-0.85*clamp(q.k,0,1);
+    for(let s=0;s<2;s++){const sx=s?-1:1,kS=clamp(q.k+0.16*Math.max(0,sx*q.rr)*(1-q.k),0,1),wk=S>0?Math.sin(q.walk+s*Math.PI):0,wl=S>0?Math.max(0,Math.cos(q.walk+s*Math.PI)):0;let X=p.x,Y=p.y;
+      for(let i=0;i<=N;i++){const u=i/N,c=wingC(p,u),um=(u+Math.max(0,i-1)/N)/2,ku=clamp(kS*(1+0.7*u*(1-kS))+0.34*q.amp*up*smooth(0.15,1,u)*(1-kS),0,1); // drawn in from the tip; on the upstroke a little, as a bird's and a bat's are
+        if(i){const a=(p.dih+q.amp*(0.35+0.75*um)*Math.cos(q.ph-1.15*um)+(0.05+0.1*(q.load-1))*um*2-0.1*um*um+0.012*Math.sin(T0*1.3+sx*0.6+um*2))*fl;X+=h/N*Math.cos(a);Y+=h/N*Math.sin(a);}
+        const z=wingLE(p,u)+0.55*4*ku*(1-ku)*Math.exp(-Math.pow((u-WING.wr)/0.28,2)),tw=c*(-0.05+0.55*q.amp*u*Math.sin(q.ph-1.15*u)-0.4*q.brake*(1-0.4*u)-sx*0.3*q.rr*u+0.02*Math.sin(T0*2.1+u*3+s*2))*fl;
+        for(let j=0;j<=M;j++){const v=j/M,e=(i*W1+j)*3,shv=v*v*c*(0.006+0.03*q.brake+0.07*q.loose)*Math.sin(T0*(17+9*q.loose)-u*8-v*2+s*1.7);
+          let x=X,y=Y+v*tw+4*v*(1-v)*c*0.055*(0.5+0.7*q.load)+shv,zz=z-v*c;
+          x=lerp(x,GF[e],ku);y=lerp(y,GF[e+1]+0.3*shv,ku);zz=lerp(zz,GF[e+2],ku);
+          if(S>0){const sw=Math.sin(Math.PI*Math.min(1,u/(2*WING.wr)))*(1-0.6*v);x=lerp(x,GS[e],S);y=lerp(y,GS[e+1]+0.12*wl*sw,S);zz=lerp(zz,GS[e+2]+0.2*wk*sw,S);}
+          G3[e]=sx*x;G3[e+1]=y;G3[e+2]=zz;}}
+      for(let i=0;i<(N+1)*W1;i++){const e=i*3,f=e+(N+1)*W1*3;GT[e]=GT[f]=G3[e];GT[e+2]=GT[f+2]=G3[e+2];GT[e+1]=G3[e+1]+th;GT[f+1]=G3[e+1]-th;}
+      const hf=(N+1)*W1*3,F=sx>0;for(let i=0;i<N;i++)for(let j=0;j<M;j++){const a=i*W1+j,b=a+W1,cc=b+1,d=a+1;quad(GT,a*3,b*3,cc*3,d*3,F,Ct[a],Ct[b],Ct[cc],Ct[d]);quad(GT,hf+a*3,hf+b*3,hf+cc*3,hf+d*3,!F,Cb[a],Cb[b],Cb[cc],Cb[d]);}
+      for(let i=0;i<=N;i++)for(let e=0;e<3;e++)L3[i*3+e]=G3[i*W1*3+e];
+      rod(L3,RN,p.w*1.45,p.w*0.3,F);
+      for(let i=0;i<=nb;i++){const f=i/nb,uf=f*WING.fb*N,i0=Math.min(N-1,Math.floor(uf)),fr=uf-i0,v=0.12+0.88*Math.pow(f,1.3),jf=v*M,j0=Math.min(M-1,Math.floor(jf)),fj=jf-j0,a=(i0*W1+j0)*3,b=a+W1*3; // the second arm, laid in the web
+        for(let e=0;e<3;e++)B3[i*3+e]=lerp(lerp(G3[a+e],G3[a+3+e],fj),lerp(G3[b+e],G3[b+3+e],fj),fr);}
+      rod(B3,nb,p.w*1.05,p.w*0.25,F);
+      // the tail: the fins a squid has at its mantle's end, flat, forked; fanned to brake, twisted against a roll, shut in a dive and on the ground
+      const kt=clamp(1-0.75*q.k+0.35*q.brake-0.5*S,0.2,1.35),x1=p.tw*0.5*kt,z0=p.tz+0.16,z1=p.tz-p.tl*(0.85+0.15*q.k),z2=p.tz-p.tl*(0.5+0.35*q.k),dy=-p.tl*(0.45*q.brake+0.07*q.amp*Math.sin(q.ph)-0.12*S)+0.01*Math.sin(T0*2.3),rl=sx*q.rr*0.25;
+      for(let f=0;f<2;f++){const y=p.ty+(f?-th:th),e=f*12;TL[e]=0.03*sx;TL[e+1]=y;TL[e+2]=z0;TL[e+3]=sx*x1*0.72;TL[e+4]=y+(dy+rl*x1)*0.5;TL[e+5]=lerp(z0,z1,0.62);TL[e+6]=sx*x1;TL[e+7]=y+dy+rl*x1;TL[e+8]=z1;TL[e+9]=0;TL[e+10]=y+dy*0.7;TL[e+11]=z2;
+        const c0=f?bel:sh(web,0.9),c1=f?mixc(bel,arm,0.5):arm;quad(TL,e,e+3,e+6,e+9,F===(f===0),c0,c0,c1,c0);}}
+    if(o!==pos.length)throw new Error('webWings: '+o+' of '+pos.length);
     geo.attributes.position.needsUpdate=true;geo.attributes.normal.needsUpdate=true;};
-  pose({k:0,amp:0,ph:0,load:1,brake:0});return {mesh:mesh,pose:pose,pos:pos};}
+  pose(wingQ(),0);paint=false;return {mesh:mesh,pose:pose,pos:pos};}
 // The coiled shell of the coilshells: a log spiral of N spheres from R0 to R1 (1.75 turns), banded, spined on the outer whorl if
 // asked. Parts pushed to S. Three carries: the Earth read (the yz plane round (cy,cz), the aperture at the mantle: a nautilus); flat
 // (v11.8: the xz plane at height cy, a wheel carried level — the person: "sitting flatside on top of the animal"); up (v11.8.2, the
