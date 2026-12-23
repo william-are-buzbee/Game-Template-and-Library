@@ -34,7 +34,7 @@ canvas{display:block;outline:none;touch-action:none}
 #menu{position:fixed;inset:0;display:flex;flex-direction:column;opacity:1;transition:opacity 1.3s;pointer-events:none} /* the canvas takes the drag (bestiary, lab); only the words are clickable */
 #menu.gone{opacity:0;pointer-events:none}
 #menu.gone .mi,#menu.gone .slot{pointer-events:none} /* v11.13.1: a child's pointer-events:auto beats the parent's none — the invisible picks were taking every click below the title */
-#title{text-align:center;padding-top:8vh;font-size:20px;letter-spacing:.6em;text-indent:.6em;font-weight:300;color:rgba(215,225,232,.8)}
+#title{text-align:center;padding-top:8vh;font-size:20px;letter-spacing:.6em;text-indent:.6em;font-weight:300;color:rgba(225,233,239,.9);text-shadow:0 0 12px rgba(0,0,0,.55),0 1px 3px rgba(0,0,0,.5)}
 /* the menu (v11.47): a column of words — new game, continue, options, the creator once it is yours; continue is a list of the save files */
 /* v11.47.1 (the person's ask): the column in the centre of the screen, rising in over 1.6 s a second after the fade has cleared (menu.js sets .up), and
    the whole menu fading away after MENU_IDLE seconds without the mouse moving (.idle on #menu), back on the first move — the caldera alone meanwhile */
@@ -266,7 +266,7 @@ body.crvcam #compass,body.crvcam #biome{opacity:0!important}
 <div id="fade" class="layer"></div>
 <canvas id="spark" class="layer"></canvas>
 <div id="stats"></div>
-<script>window.TETHYS_BUILD={v:"v11.376",wh:"b2f3f5d003f817d2"};</script>
+<script>window.TETHYS_BUILD={v:"v11.377",wh:"13367401dfbe2aab"};</script>
 <script>
 // loader.js — the page's loader, in tethys.html only, outside the game's bundle and before it: three.js and the world cache fetched side by side, then the
 // game. Since v11.215 (three.js-ready) three.js is loaded as a module — every release after r160 is only that — with import(); its exports are copied onto
@@ -20058,13 +20058,19 @@ function crvSky(w){let s;if(w==='milky'){const n=milkyNext();if(!n)s='none in 40
 // ---------- the home screen's views ----------
 // The person (22 Dec 2026): "tethys home screen might be underwater, might be in a forest, might be a sunset, might be a 500m or a 3000m view". crvView flies the camera to a first framing of one,
 // from where it is moved by hand; `keep` puts the view and its hour with the others, on this computer (localStorage tethys.home), and the title screen then opens on them in turn (main.js bootSlot).
-// None kept, it opens where you last left, as before (v11.47.2)
+// None kept (v11.377; the person, 23 Dec 2026: "It should indeed rotate"), it turns through HOME_OWN and the place you last left. To v11.376 it was always the last place
 const HOME={key:'tethys.home',max:12,find:[400,30000]}; // the most kept; m: the search's step and reach
+// the game's own, chosen by eye at the hour each is best: x, y over the sea or up over the ground, z, yaw, pitch, h. The world is generated, so one that a change of it spoils is found again (test/creative.js holds
+// each clear of the ground, in the water or out of it, by day or at dusk as its word says). Five, the person's words: underwater, a forest, a sunset, 500 m, 3,000 m
+const HOME_OWN=[{w:'under',x:-2514,up:17,z:13094,yaw:1.2,pitch:0.3,h:4},{w:'3000',x:2006,y:3000,z:8000,yaw:0.6,pitch:-0.18,h:10.4},{w:'wood',x:-3569,up:2.5,z:-7160,yaw:4.5,pitch:0.12,h:9},{w:'500',x:57000,y:500,z:-11000,yaw:1.12,pitch:-0.14,h:5},{w:'dusk',x:9000,y:30,z:2000,yaw:1.57,pitch:0.03,h:11.3}];
+function homeOwn(o){const c=Math.cos(o.pitch);return {p:[o.x,o.up===undefined?o.y:sampleH(o.x,o.z)+o.up,o.z],d:[-Math.sin(o.yaw)*c,Math.sin(o.pitch),-Math.cos(o.yaw)*c],h:o.h};}
+const HOME_DAY=4; // the founders are picked by day, whatever the view's hour (pick.js)
 function homeList(){try{const ls=window.localStorage,L=ls&&JSON.parse(ls.getItem(HOME.key)||'[]');return Array.isArray(L)?L.filter(o=>o&&Array.isArray(o.p)&&Array.isArray(o.d)&&o.p.length===3&&o.d.length===3&&o.p.concat(o.d,[o.h]).every(v=>typeof v==='number'&&isFinite(v))&&inWorld(o.p[0],o.p[2],0)&&o.h>=0):[];}catch(e){return [];}}
 function homeWrite(L){try{const ls=window.localStorage;if(!ls)return false;ls.setItem(HOME.key,JSON.stringify(L));return true;}catch(e){return false;}}
 function homeKeep(){if(CRV.mv!=='cam')return;const L=homeList(),s=camNow();if(L.length>=HOME.max){crvSay('it holds '+HOME.max+': forget them first');return;}L.push({p:s.p.map(r3),d:s.d.map(r3),h:r3(clockH)});crvSay(homeWrite(L)?'kept: the home screen opens on '+(L.length>1?'one of these '+L.length+' in turn':'this'):'this browser keeps nothing');}
-function homeNext(){const L=homeList();if(!L.length)return null;let i=0;try{i=(+window.localStorage.getItem(HOME.key+'.i')||0)%L.length;window.localStorage.setItem(HOME.key+'.i',String(i+1));}catch(e){}return L[i];} // the title screen's, a different one each time it opens
-function homeShow(o){t=o.h/CLOCK_RATE;clockH=o.h;TIDE=tideAt(clockH);hazeSnap=true;eyeSnap=true;menuCam(o);} // main.js bootSlot: no slot's world under it, its own hour
+function homeNext(last){if(window.__noHome)return null;let L=homeList(),i=0;if(!L.length){L=HOME_OWN.map(homeOwn);if(last)L.push(null);}try{const s=window.localStorage.getItem(HOME.key+'.i');i=(s===null?Math.floor(Math.random()*L.length):+s||0)%L.length;window.localStorage.setItem(HOME.key+'.i',String(i+1));}catch(e){}return L[i];} // the title screen's, a different one each time it opens; null: where you last left (last: there is such a place). __noHome: the benches', which stand at the sea shot (test/benchpage.js)
+function homeClock(h){t=h/CLOCK_RATE;clockH=h;TIDE=tideAt(clockH);hazeSnap=true;eyeSnap=true;}
+function homeShow(o){menu.home=o;homeClock(o.h);menuCam(o);} // main.js bootSlot: no slot's world under it, its own hour
 function crvFind(ok){const c=camera.position;for(let r=0;r<=HOME.find[1];r+=HOME.find[0]){const n=r?Math.ceil(TAU*r/HOME.find[0]/1.5):1;for(let k=0;k<n;k++){const a=TAU*k/n,x=c.x+Math.cos(a)*r,z=c.z+Math.sin(a)*r;if(inWorld(x,z,200)&&ok(x,z))return [x,z];}}return null;} // the nearest place that will do
 function crvUp(x,z){const e=30;return Math.atan2(-(sampleH(x+e,z)-sampleH(x-e,z)),-(sampleH(x,z+e)-sampleH(x,z-e)));} // the yaw that looks up the slope
 function crvLand(x,z){let b=null,bd=1e18;for(const R of ISLANDS){if(!R.land)continue;const d=Math.hypot(R.x-x,R.z-z);if(d<bd){bd=d;b=R;}}return b?Math.atan2(-(b.x-x),-(b.z-z)):player.yaw;} // toward the nearest island
@@ -20119,7 +20125,7 @@ function crvShow(on){if(on===CRV.open)return;if(on&&(mode!=='play'||player.dead)
 function crvDo(a){const i=a.indexOf(':'),k=i<0?a:a.slice(0,i),v=i<0?'':a.slice(i+1);
   if(k==='on'){if(CRV.sure)crvTurnOn();else{CRV.sure=true;crvDraw();}return;}
   if(!CRV.on)return;
-  if(k==='m')crvMode(v);else if(k==='main')CRV.page='main';else if(k==='p')CRV.page=v;else if(k==='bring')crvBring();else if(k==='v')crvView(v);else if(k==='keep')homeKeep();else if(k==='forget'){homeWrite([]);crvSay('forgotten: it opens where you last left');}else if(k==='still')CRV.still=!CRV.still;else if(k==='unhurt')CRV.unhurt=!CRV.unhurt;else if(k==='unseen')CRV.unseen=!CRV.unseen;
+  if(k==='m')crvMode(v);else if(k==='main')CRV.page='main';else if(k==='p')CRV.page=v;else if(k==='bring')crvBring();else if(k==='v')crvView(v);else if(k==='keep')homeKeep();else if(k==='forget'){homeWrite([]);crvSay('forgotten: it turns through its own again');}else if(k==='still')CRV.still=!CRV.still;else if(k==='unhurt')CRV.unhurt=!CRV.unhurt;else if(k==='unseen')CRV.unseen=!CRV.unseen;
   else if(k==='h'){if(v==='n'){const el=/** @type {any} */(document.getElementById('crvh')),y=el?parseFloat(el.value):NaN;if(isFinite(y))crvHeight(y);else crvSay('type a height first');}else crvHeight(v);}
   else if(k==='map'){crvShow(false);wmapShow(true);return;}else if(k==='t')crvSkip(v==='day'?DAY_H:crvWhen(v));else if(k==='s')crvSky(v);else if(k==='clear')crvClearMade();else if(k==='stats')toggleStats();
   crvDraw();}
@@ -20683,7 +20689,7 @@ function updateSpark(dt){
 // first); a file can be imported; options opens the effects list (effects.js) over the caldera; the creator opens the lab as the player's
 // (lab.js lab.player: only what has been seen). Esc in play with the pointer free saves and returns here; z and l still open the bestiary and
 // the lab from here (dev tools). choose() is the bare start the tests drive (anim, combat, physics): the body as the clade, the cells, play.
-const menu={page:'main',confirm:null,busy:false,rise:0,wakeAt:0,idle:false,worldOf:null,worldRec:null,shot:null,contOf:null}; // contOf (v11.376): the last slot when the title opened on a kept view, not on its world (creative.js homeShow): continue is still its, through the fade
+const menu={page:'main',confirm:null,busy:false,rise:0,wakeAt:0,idle:false,worldOf:null,worldRec:null,shot:null,contOf:null,home:null}; // home (v11.377): the view the title opened on, until play or the picker's daylight // contOf (v11.376): the last slot when the title opened on a kept view, not on its world (creative.js homeShow): continue is still its, through the fade
 // worldRec (v11.195): that slot's whole record, kept from its read (the boot's) or its write (toMenu's), so continue need not read it again // worldOf (v11.189): the slot whose world is under the menu (continue's straight way in) // rise: the wall-clock ms at which the column comes up; wakeAt: the wall-clock ms the mouse last moved on the menu (the wall clock, not dt: a throttled loop — the app's pane — still idles at the right time)
 const MENU_IDLE_IV=1000/30-2; // ms (v11.202): the least interval between the idle menu's frames — ~30 fps at 60, 120 or 144 Hz (the 2 ms the vsync's jitter); the person's #143 drew the menu at 120 fps for 57 min, 3 ms of the CPU a frame for a screen nobody watched
 const MENU_RISE=2400,MENU_RISE_BACK=1200,MENU_IDLE=12000; // ms after the boot's black begins to fade (v11.189, main.js bootIn; to v11.188 after load) and after a return from play before the column rises; ms still before the menu fades away (v11.47.1)
@@ -20728,10 +20734,11 @@ function menuGo(fn){ // a quick fade to black round a change of world (a game st
   if(menu.busy)return;menu.busy=true;fadeEl.style.transition='opacity .35s';fadeEl.style.opacity=1;
   setTimeout(()=>{fn();menu.busy=false;setTimeout(()=>{fadeEl.style.opacity=0;setTimeout(()=>{fadeEl.style.transition='';},500);},120);},380);
 }
+function menuTurn(p){if(menu.home)menuGo(()=>{menuPage(p);cellsAround();});else menuPage(p);} // to the founders and back (v11.377): from one of the title's views the stage is a world away, so through the short fade, its ground built behind it
 function choose(c,pos,yaw,pitch){ // into play as clade c (an index or the clade), at pos (the stage by default, player.js STAGE): the body, the cells round it, the mode
   const C=typeof c==='number'?CLADES[c]:c;
   playerBody(C,pos||V3(STAGE.x,dispY,STAGE.z),yaw,pitch);cellsAround();
-  mode='play';menu.contOf=null;menuEl.classList.add('gone');fxShow(false);
+  mode='play';menu.contOf=null;menu.home=null;menuEl.classList.add('gone');fxShow(false);
   hintEl.textContent=C.flies?(isTouch?'left side: drag up to fly where you look, further to beat the wings. right side: drag to look':(FX.freeLook?'mouse looks, w flies where you look,':'mouse steers,')+' a d circle, space beats the wings, shift harder, s brakes, c folds and dives. space off the ground or the water'):isTouch?'left side: drag to swim. right side: drag to steer, tap to bite, hold to grab. two fingers: ability':(FX.freeLook?'mouse looks, w a d swim, s reverse,':'mouse steers, w a s d swim,')+' space rise, c dive, shift burst, q ability, x lay, click bite, right button or r hold, f first person, tab cursor, m mute, g creative, esc menu';
   hintEl.style.opacity=1;setTimeout(()=>{hintEl.style.opacity=0;},10000);
   saveT=SAVE_EVERY;initAudio();tryLock();
@@ -20741,8 +20748,8 @@ function toMenu(){ // play to the menu (esc with the pointer free): the game sav
   const shot=camNow(); // the camera as it is: the title screen opens from here (v11.47.2)
   menuGo(()=>{const wrec=saveFinish(wid);curSave=null;playerDrop();mode='menu';worldClear();menuCam(shot);cellsAround();menu.worldOf=wid;menu.worldRec=wrec&&wrec.id===wid?wrec:null;menuEl.classList.remove('gone');menuPage('main');menuRise(MENU_RISE_BACK);hintEl.style.opacity=0;menuRefresh();});
 }
-document.getElementById('mnew').addEventListener('click',()=>{if(mode==='menu'&&menu.page==='main')menuPage('found');}); // v11.75: the founder's list (the finback was the start to v11.74)
-document.getElementById('mfback').addEventListener('click',()=>{if(mode==='menu')menuPage('main');});
+document.getElementById('mnew').addEventListener('click',()=>{if(mode==='menu'&&menu.page==='main')menuTurn('found');}); // v11.75: the founder's list (the finback was the start to v11.74)
+document.getElementById('mfback').addEventListener('click',()=>{if(mode==='menu')menuTurn('main');});
 mfoundersEl.addEventListener('click',e=>{if(mode!=='menu'||menu.page!=='found')return;let el=e.target;while(el&&el!==mfoundersEl&&!(el.dataset&&el.dataset.id))el=el.parentNode;if(!el||el===mfoundersEl)return;pickStart(el.dataset.id);});
 // Continue (v11.189; the person, 20 Nov 2026: "a game world that you can enter by hitting continue, just like that, right in the world you already see"):
 // the slot whose world the menu shows (menu.worldOf: the boot opened it under the last camera, or play left it there), the player put into it where it
@@ -20772,7 +20779,7 @@ mslotsEl.addEventListener('click',e=>{
   else if(rec.over)menuNote('this line has ended'); // v11.69: no living child at the last death — the slot is kept to look at (the shrine, later), never continued
   else menuContinue(rec); // the shown slot straight in (v11.189), another through the fade
 });
-addEventListener('keydown',e=>{if(e.code!=='Escape'||e.defaultPrevented)return;if(mode==='play'&&!locked&&!player.dead)toMenu();else if(mode==='menu'&&(menu.page==='saves'||menu.page==='found'))menuPage('main');}); // effects.js takes esc first when its list is open (and prevents the default); with the pointer locked the browser keeps the first esc for the lock
+addEventListener('keydown',e=>{if(e.code!=='Escape'||e.defaultPrevented)return;if(mode==='play'&&!locked&&!player.dead)toMenu();else if(mode==='menu'&&menu.page==='saves')menuPage('main');else if(mode==='menu'&&menu.page==='found')menuTurn('main');}); // effects.js takes esc first when its list is open (and prevents the default); with the pointer locked the browser keeps the first esc for the lock
 
 // zoo.js — the bestiary: every species of the roster (creatures_defs.js ROSTER), one at a time, in the water at the peak under the
 // menu's camera (v11.47: the menu no longer shows the clades), with the game's own light and fog. For looking at a builder before it is placed. Open the game
@@ -20878,7 +20885,7 @@ function pickFounder(r){return FOUNDER_OF[r.clade]===r.id||!!FOUNDER_ALSO[r.id];
 function pickSplit(){const L=founderList();return {main:L.filter(pickFounder),seen:L.filter(r=>!pickFounder(r))};}
 function pickLine(r){const d=DEFS[r.id];return r.niche+(d&&d.legs?' · starts on the shore':FOUNDER_ALSO[r.id]?' · starts in the air':' · starts in the shallows')+(FOUNDER_ALSO[r.id]?' · '+derive(SPECS[r.id]).wingB.toFixed(1)+' m across':d?' · '+(2*d.size).toFixed(1)+' m':'');} // a walker starts on the strand (player.js startSpot, C.legs)
 function pickEnter(){
-  if(pick.on)pickClear();pick.on=true;menuEl.classList.add('picking');pick.shot=menu.shot;pick.hover=-1;pick.t=0;pick.fixed=false;pick.wait=0;
+  if(pick.on)pickClear();if(menu.home)homeClock(HOME_DAY);pick.on=true;menuEl.classList.add('picking');pick.shot=menu.shot;pick.hover=-1;pick.t=0;pick.fixed=false;pick.wait=0;
   const S=pickSplit(),B=pick.B;
   for(const r of S.main){const d=DEFS[r.id];let b;try{b=d.build();}catch(e){console.warn('pick: '+r.id+': '+e.message);continue;}
     b.owner={b:b,pos:b.g.position,grab:null,reach:0,shapesW:null};castOn(b.g);scene.add(b.g);
@@ -20922,7 +20929,7 @@ function pickFit(){const a=camera.aspect||16/9,v=(camera.fov||60)*Math.PI/360,h=
   pick.dist=Math.max(4,(pick.W*PICK.margin/2)/Math.tan(h),2.4/Math.tan(v));}
 function pickClear(){for(const o of pick.B){scene.remove(o.b.g);o.b.g.traverse(q=>{if(q.geometry)q.geometry.dispose();});}pick.B.length=0;pick.hover=-1;}
 function pickLeave(starting){ // back to the main page (the camera as it was), or into a game (the fade's cover: nothing to put back)
-  if(!pick.on)return;pick.on=false;menuEl.classList.remove('picking');pickClear();mfoundersEl.innerHTML='';if(!starting&&pick.shot)menuCam(pick.shot);}
+  if(!pick.on)return;pick.on=false;menuEl.classList.remove('picking');pickClear();mfoundersEl.innerHTML='';if(!starting&&pick.shot){if(menu.home)homeClock(menu.home.h);menuCam(pick.shot);}}
 const _pkV=V3(0,0,0);
 function pickScreen(o){_pkV.set(o.x,o.y,o.z).project(camera);const k=1/(pick.dist*Math.tan((camera.fov||60)*Math.PI/360));
   return {x:(_pkV.x+1)/2*innerWidth,y:(1-_pkV.y)/2*innerHeight,r:o.R*k*innerHeight/2};} // a body's centre on the screen and its reach in px
@@ -24238,7 +24245,7 @@ const BOOT={stage:'store',done:false,W:null,world0:0,t0:0,n:0,settleT:0,asked:fa
 function bootLine(f){const L=BOOT.lineEl;if(!L)return;L.classList.remove('wait');const i=L.firstElementChild;if(i)i.style.transform='scaleX('+clamp(f,0,1).toFixed(3)+')';}
 function bootSlot(){if(BOOT.done||BOOT.stage!=='store'||BOOT.asked)return; // the store's answer (main.js profileLoad → menuRefresh), or its timeout
   // v11.195: the list is the slots' summaries; the last slot's record is read whole here, the one slot the boot opens (save.js slotGet), and kept for continue
-  if(mode==='menu'){const note=camRead(),s=note&&note.id?saveList.find(r=>r.id===note.id):null,home=homeNext();if(home){menu.contOf=s?s.id:null;homeShow(home);contShow();bootGo();return;}if(s&&!s.over){BOOT.asked=true;BOOT.askT=performance.now();
+  if(mode==='menu'){const note=camRead(),s=note&&note.id?saveList.find(r=>r.id===note.id):null,home=homeNext(!!(s&&!s.over));if(home){menu.contOf=s?s.id:null;homeShow(home);contShow();bootGo();return;}if(s&&!s.over){BOOT.asked=true;BOOT.askT=performance.now();
     slotGet(s.id,rec=>{if(!BOOT.asked)return;BOOT.asked=false;if(BOOT.done||BOOT.stage!=='store'||mode!=='menu')return; // the boot went on without it (bootTick's wait), or play began
       if(rec&&!rec.over){try{slotWorld(rec);menu.worldOf=rec.id;menu.worldRec=rec;}catch(e){console.warn('the last slot\'s world: '+e.message);}}contShow();bootGo();});return;}}
   bootGo();}
