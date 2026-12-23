@@ -330,7 +330,7 @@ function camSide(P,p,dt){const cw=waveH(p.x,p.z);P.camFlipT=Math.max(0,(P.camFli
 function camArm(C){return (C.flies?C.cam*(1-0.55*player.fl.near):C.cam)+CAM_K.arm;} // the third-person arm; a flyer's is its span's, and comes in as its wings do (v11.378)
 function camDip(C){const arm=camArm(C);return Math.atan2(arm*CAM_LIFT*(1-CAM_AIM),arm+3);} // the angle the third-person look is dipped by
 function camFrame(dt){ // the camera, once a frame (v11.210, step.js): not stepped — from the body as drawn (P.g.position, set between the last two steps by lerpApply) and the heading as the mouse left it, so the look has no step's lag and the body does not slide in the frame while the camera orbits. Nothing the sim reads is the camera's
-  const P=player,C=P.clade;if(!C)return;if(CRV.mv==='cam'){crvCam(dt);return;}if(CRV.mv==='go'){crvTravel(dt);return;}const bp=P.g.position;
+  const P=player,C=P.clade;if(!C)return;if(ABV.on){abvCam(dt);return;}if(CRV.mv==='cam'){crvCam(dt);return;}if(CRV.mv==='go'){crvTravel(dt);return;}const bp=P.g.position;
   if(CRV.mv==='fly'){if(CRV.lx===CRV.lx){const c=camera.position;c.x+=bp.x-CRV.lx;c.y+=bp.y-CRV.ly;c.z+=bp.z-CRV.lz;}CRV.lx=bp.x;CRV.ly=bp.y;CRV.lz=bp.z;} // v11.376: at 500 m/s the eased camera would trail 60 m behind: it rides with the body, and only its turn is eased
   // the camera's angles are the heading's — the mouse's, as before v11.77 (v11.77.1, the person: a camera that moves on its own disorients); the heading
   // is held within HEAD_MAX of the body's facing (updatePlayer), so the camera never looks the animal in the face. Its up is composed from the same

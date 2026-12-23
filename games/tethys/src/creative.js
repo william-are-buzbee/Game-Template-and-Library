@@ -30,7 +30,7 @@ function crvMode(m){const P=player,was=CRV.mv;if(mode!=='play'||!P.g||P.dead||wa
   if(m==='cam'){if(P.fp)toggleFP();CRV.back=was;CRV.px=P.pos.x;CRV.py=P.pos.y;CRV.pz=P.pos.z;CRV.byaw=P.byaw;CRV.vx=CRV.vy=CRV.vz=0;P.vel.set(0,0,0);P.bpitch=0;faceQ(P);P.pos.copy(camera.position);{const q=T1.set(0,0,-1).applyQuaternion(camera.quaternion);P.pitch=Math.asin(clamp(q.y,-1,1));}} // the look as it was, undipped
   CRV.mv=m;CRV.lx=NaN;if(m===''&&P.clade.flies)flyStart(P);
   if(document.body&&document.body.classList)document.body.classList.toggle('crvcam',m==='cam');crvDraw();}
-function crvStop(){if(CRV.mv==='')return;const P=player;if(CRV.mv==='cam'||CRV.go){const p=crvPos(P);P.pos.copy(p);if(P.g)P.g.position.copy(P.pos);}CRV.mv='';CRV.go=null;CRV.still=false;if(document.body&&document.body.classList)document.body.classList.remove('crvcam');crvDraw();} // at once, wherever it was: a death, the menu, the console's at() and tp()
+function crvStop(){abvStop();if(CRV.mv==='')return;const P=player;if(CRV.mv==='cam'||CRV.go){const p=crvPos(P);P.pos.copy(p);if(P.g)P.g.position.copy(P.pos);}CRV.mv='';CRV.go=null;CRV.still=false;if(document.body&&document.body.classList)document.body.classList.remove('crvcam');crvDraw();} // at once, wherever it was: a death, the menu, the console's at() and tp()
 function crvBring(){const P=player;if(CRV.mv!=='cam')return;T1.set(0,0,-1).applyQuaternion(camera.quaternion);const d=2+P.clade.size*2.5,x=worldX(camera.position.x+T1.x*d,25),z=worldZ(camera.position.z+T1.z*d,25);CRV.px=x;CRV.pz=z;CRV.py=Math.max(camera.position.y+T1.y*d,groundAt(x,z)+crvClear(P));CRV.byaw=wrapA(P.yaw+Math.PI/2);P.byaw=CRV.byaw;faceQ(P);P.g.position.copy(crvPos(P));} // the animal in front of the eye, side on
 function crvClear(P){return Math.max(0.5,P.clade.size*0.4);}
 function crvKeep(P){P.hunger=0;P.starveT=0;P.oxyD=0;P.chokeT=0;P.blood=0;P.bleed=0;P.eaten=0;if(P.wounds)P.wounds=null;P.paraT=0;P.stungT=0;P.sickT=0;} // unhurt, every step
@@ -74,8 +74,9 @@ function crvTravel(dt){const P=player,G=CRV.go,K=CRV_GO,c=camera.position;if(!G)
   T1.set(lx,ly,lz);camNearSet(camNearFor(P,T1));if(s>=1)crvArrive();}
 function crvArrive(){const P=player,G=CRV.go;if(!G)return;P.pos.set(G.x1,G.y1,G.z1);if(!crvReady(G.x1,G.z1))cellsAround();CRV.go=null;CRV.lx=NaN;
   if(G.cam){P.pos.copy(camera.position);CRV.mv='cam';}else{P.pos.y=Math.max(P.pos.y,groundAt(P.pos.x,P.pos.z)+crvClear(P));P.g.position.copy(P.pos);CRV.mv=G.after;P.wasGrounded=true;P.wet=waveH(P.pos.x,P.pos.z)>P.pos.y;if(!G.after&&P.clade.flies)flyStart(P);}crvDraw();}
-function crvMapGo(x,z){const P=player,g=sampleH(x,z),up=CRV.mv!==''; // the map's click: at the height you are flying at, or for an animal that is not, where it can live
-  const y=up?Math.max(CRV.mv==='cam'?camera.position.y:P.pos.y,g+15):P.clade.flies?Math.max(g,TIDE)+120:g<TIDE-3?clamp(g+10,TIDE-CRV_K.dive,TIDE-1.5):g+2;return crvGo(x,y,z,CRV.mv==='fly'?'fly':'');}
+function crvMapY(x,z){const P=player,g=sampleH(x,z),up=CRV.mv!==''; // the map's click: at the height you are flying at, or for an animal that is not, where it can live
+  return up?Math.max(CRV.mv==='cam'?camera.position.y:P.pos.y,g+15):P.clade.flies?Math.max(g,TIDE)+120:g<TIDE-3?clamp(g+10,TIDE-CRV_K.dive,TIDE-1.5):g+2;}
+function crvMapGo(x,z){return crvGo(x,crvMapY(x,z),z,CRV.mv==='fly'?'fly':'');}
 function crvHeight(w){const P=player,eye=CRV.mv==='cam'?camera.position:P.pos,x=eye.x,z=eye.z,g=groundAt(x,z),base=cldBaseAt(x,z),y=w==='bottom'?g+2+crvClear(P):w==='water'?TIDE:w==='clouds'?base+60:w==='over'?base+CLOUD_T*(WX.deep||1)+CRV_K.over:+w;
   if(!isFinite(y))return;const yy=clamp(y,g+crvClear(P),CRV_K.top),air=yy>Math.max(g,TIDE)+3;crvGo(x,yy,z,CRV.mv==='fly'||(air&&!P.clade.flies)?'fly':'');
   if(y<g)crvSay('the ground here is at '+Math.round(g)+' m');}
@@ -140,7 +141,7 @@ function crvHTML(){
     (mv?'<div class="row sl"><span>speed</span><input type="range" data-s="spd" min="0" max="1" step="0.01" value="'+crvSpdU().toFixed(2)+'"><b id="crvspd">'+crvSpdS()+'</b></div><p>w a s d, space up, c down, shift faster, the wheel for speed</p>':'')+
     (cam?'<div class="row">'+crvBtn('bring','bring the animal')+crvBtn('still','hold time still',CRV.still)+'</div>':'')+
     '<h4>go to</h4><div class="row">'+crvBtn('h:bottom','the bottom')+crvBtn('h:water','the water line')+crvBtn('h:clouds','the clouds')+crvBtn('h:over','over them')+'</div>'+
-    '<div class="row"><input type="number" id="crvh" step="10" placeholder="metres"><span>− under the sea</span>'+crvBtn('h:n','go')+'</div><div class="row">'+crvBtn('map','the map: click a place (n)')+'</div>'+
+    '<div class="row"><input type="number" id="crvh" step="10" placeholder="metres"><span>− under the sea</span>'+crvBtn('h:n','go')+'</div><div class="row">'+crvBtn('map','the map (n)')+crvBtn('above','the world from above (v)')+'</div>'+
     '<h4>time</h4><div class="row">'+['dawn','noon','dusk','midnight'].map(w=>crvBtn('t:'+w,w)).join('')+crvBtn('t:day','a day on')+'</div>'+
     '<h4>sky and sea</h4><div class="row">'+crvBtn('s:spout','waterspout')+crvBtn('s:ring','cloud ring')+crvBtn('s:roll','roll cloud')+crvBtn('s:milky','milky sea')+'</div>'+
     '<h4>animals</h4><div class="row">'+crvBtn('p:put','put one here')+crvBtn('p:be','be one')+(n?crvBtn('clear','clear the '+n):'')+'</div>'+
@@ -156,14 +157,14 @@ function crvDo(a){const i=a.indexOf(':'),k=i<0?a:a.slice(0,i),v=i<0?'':a.slice(i
   if(!CRV.on)return;
   if(k==='m')crvMode(v);else if(k==='main')CRV.page='main';else if(k==='p')CRV.page=v;else if(k==='bring')crvBring();else if(k==='v')crvView(v);else if(k==='keep')homeKeep();else if(k==='forget'){homeWrite([]);crvSay('forgotten: it turns through its own again');}else if(k==='still')CRV.still=!CRV.still;else if(k==='unhurt')CRV.unhurt=!CRV.unhurt;else if(k==='unseen')CRV.unseen=!CRV.unseen;
   else if(k==='h'){if(v==='n'){const el=/** @type {any} */(document.getElementById('crvh')),y=el?parseFloat(el.value):NaN;if(isFinite(y))crvHeight(y);else crvSay('type a height first');}else crvHeight(v);}
-  else if(k==='map'){crvShow(false);wmapShow(true);return;}else if(k==='t')crvSkip(v==='day'?DAY_H:crvWhen(v));else if(k==='s')crvSky(v);else if(k==='clear')crvClearMade();else if(k==='stats')toggleStats();
+  else if(k==='map'){crvShow(false);wmapShow(true);return;}else if(k==='above'){abvShow(true);return;}else if(k==='t')crvSkip(v==='day'?DAY_H:crvWhen(v));else if(k==='s')crvSky(v);else if(k==='clear')crvClearMade();else if(k==='stats')toggleStats();
   crvDraw();}
 function updateCreative(dt){ // once a frame (main.js): the panel and the camera go when play does; the note fades
-  if(mode!=='play'){if(CRV.open)crvShow(false);if(CRV.mv)crvStop();return;}
+  if(mode!=='play'){if(CRV.open)crvShow(false);if(CRV.mv||ABV.on)crvStop();return;}
   if(CRV.noteT>0&&(CRV.noteT-=dt)<=0)crvSay('');}
 if(crvEl){crvEl.addEventListener('click',e=>{let el=/** @type {any} */(e.target);while(el&&el!==crvEl&&!(el.dataset&&(el.dataset.a||el.dataset.id)))el=el.parentNode;if(!el||el===crvEl)return;if(el.dataset.a)crvDo(el.dataset.a);else if(CRV.page==='be')crvBe(el.dataset.id);else crvPut(el.dataset.id);});
   crvEl.addEventListener('input',e=>{const el=/** @type {any} */(e.target);if(el.dataset&&el.dataset.s==='spd')crvSpeed(CRV_K.spd[0]*Math.pow(CRV_K.spd[1]/CRV_K.spd[0],+el.value));});
   crvEl.addEventListener('keydown',e=>{const el=/** @type {any} */(e.target);if(!el||el.id!=='crvh')return;if(e.code==='Escape'){el.blur();e.preventDefault();}else if(e.code==='Enter'||e.code==='NumpadEnter'){crvDo('h:n');el.blur();}e.stopPropagation();});} // a height being typed is no key of the game's
-addEventListener('keydown',e=>{if(e.code==='KeyG'&&mode==='play'&&!showStats&&!wmap.open&&!e.repeat)crvShow(!CRV.open);else if(e.code==='Escape'&&CRV.open&&!e.defaultPrevented){if(CRV.page!=='main'){CRV.page='main';crvDraw();}else crvShow(false);e.preventDefault();}}); // with the readout open g is the sound tuner's (audio.js AU_TUNE)
-addEventListener('wheel',e=>{if(mode!=='play'||wmap.open||(CRV.mv!=='fly'&&CRV.mv!=='cam'))return;const el=/** @type {any} */(e.target);if(el&&el.closest&&el.closest('#crv'))return;crvSpeed(CRV.spd*(e.deltaY>0?1/CRV_K.notch:CRV_K.notch));crvHint(crvSpdS());crvDraw();},{passive:true});
+addEventListener('keydown',e=>{if(e.code==='KeyG'&&mode==='play'&&!ABV.on&&!showStats&&!wmap.open&&!e.repeat)crvShow(!CRV.open);else if(e.code==='Escape'&&CRV.open&&!e.defaultPrevented){if(CRV.page!=='main'){CRV.page='main';crvDraw();}else crvShow(false);e.preventDefault();}}); // with the readout open g is the sound tuner's (audio.js AU_TUNE)
+addEventListener('wheel',e=>{if(mode!=='play'||wmap.open||ABV.on||(CRV.mv!=='fly'&&CRV.mv!=='cam'))return;const el=/** @type {any} */(e.target);if(el&&el.closest&&el.closest('#crv'))return;crvSpeed(CRV.spd*(e.deltaY>0?1/CRV_K.notch:CRV_K.notch));crvHint(crvSpdS());crvDraw();},{passive:true});
 document.addEventListener('pointerlockchange',()=>{if(CRV.open&&document.pointerLockElement===canvas)crvShow(false);}); // a click on the canvas took the pointer back: the panel is done with

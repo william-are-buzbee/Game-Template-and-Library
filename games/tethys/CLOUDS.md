@@ -734,3 +734,8 @@ steps (`fn`, `tc`, `VOL_DECK.back`). Held to the same picture marched finely all
 **The repeat.** The mist's sheets (§11) are a tile 120 m tall, so in a cloud 760, 880 and 1,000 m were one picture. Each time round it is now read further along and across (`CLD_SHEET.turn`), and no height comes back.
 
 **Left:** between 450 and 650 m the far deck still comes out of the haze along the horizon as the eye rises, a fade in place.
+
+## 24. From very high (v11.379, 23 Dec 2026)
+
+The world from above (above.js) takes the eye to 210 km. The march's step grows with the distance, so from 60 km up one step was longer than the deck is deep: a cloud was met by one ray in two, then in five, and the deck faded off over its own shadows. No step is now longer than an eighth of the
+ray's stretch through the deck (`VOL_HIGH.n`), and what is read of the clouds is blurred to about two pixels (`VOL_HIGH.px`). `u` in the view raises the field's threshold (`ABV.ck`), so clouds and their shadows go together.

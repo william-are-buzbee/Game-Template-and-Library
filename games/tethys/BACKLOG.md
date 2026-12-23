@@ -20,7 +20,7 @@ code) can run beside a build.
 4. **Shipped, v11.375. The sea's texture tiles.** *"looks fantastic at night close up, but at different heights while flying, can look like tiling."* It was the swell, straight waves crossing in a net, from 400 m to 3 km.
 5. **The sun's glare has a dull middle** (seen 23 Dec 2026, older than v11.374). From 150 m to 1 km up, the near sea's part of the sun's road, out to ~700 m, is a mid grey (~120 of 255) where the far sea's beyond it is white. Not the blend holding the colour to 1 before its alpha (tried: no
    change). To do: find what holds the near surface's glint down (atmosphere.js SURF_MAT), then decide how bright it should be: it is every sparkle at sea level too.
-- **A6. A flat blue disc ahead of the camera in the dark water** (seen 23 Dec 2026 while looking at v11.376; there in v11.375): `tp(69848,-16130,-396)`, a hard-edged ball of light straight ahead under ~350 m. Not looked into.
+- **A6. A flat blue disc ahead of the camera in the dark water** (seen 23 Dec 2026 while looking at v11.376; there in v11.375): `tp(69848,-16130,-396)`, a hard-edged ball of light straight ahead under ~350 m. Looked at once more for v11.379: it reads as a light's halo with its middle flat at one brightness, and it is not the moon's disc under the horizon, which v11.379 fixed. Which light is not known: start at `HALO_C` (scene.js).
 
 ## B. Creative mode (built, v11.376: src/creative.js)
 
@@ -30,14 +30,15 @@ map does not TP you at all"*; *"hit bottom, water line, clouds … or type in a 
 Most of the parts exist as console commands (`tp`, `hover`, `at`, `skip`) or screens (the map, the founder's pick); this is a panel over them, plus spawning by hand. To v11.375 a click on the map always teleported.
 **Decided 22 Dec 2026:** a switch in any game, not a mode chosen at the start (*"Creative as switch yes"*); it marks the save as creative for good.
 
-## C. The world from above
+## C. The world from above (built, v11.379: src/above.js)
 
 *"world map being a realtime, low-poly zoomout of the actual gameworld"*; *"fast travel that zooms out to the same thing"*; *"view-only tool, where you can select which creature you'd like to begin inhabitting"*;
 *"tool for better camera shots, as in, tethys home screen might be underwater, might be in a forest, might be a sunset, might be a 500m or a 3000m view"*.
 **Decided 22 Dec 2026:** the `n` map stays beside the live view (*"keep both maps yes"*). Fast travel *"is creative version of tp. And it should move you across the world so you don't get a black screen and maintain immersion"*:
 the camera crosses the world, no cut to black.
 
-One camera, four uses. It draws the far land, so it waits for A1 and A2. The home screen's shots need only a free camera and can come with B.
+One camera, four uses: the live map, the way to travel, choosing the animal (creative mode), and the home screen's shots (with B, v11.377).
+**To ask:** should a new game begin this way too, choosing the animal and its place from above?
 
 ## D. Studies: look, compare with Earth, discuss; nothing built before the person answers
 
