@@ -4553,7 +4553,7 @@ const SPECS = {
     size: 0.5,
     s: 0.4,
     coat: 'soarer',
-    core: {kind: 'mantle', L: 1.12, R: 0.14, kb: 0.16, kf: 0.86, rings: [{u: 0.3, k: 0.6}, {u: 0.62, k: 0.98, y: 0.01}, {u: 0.84, k: 1.04, y: 0.01}], beat: [1.4, 0.3]}, // v11.378: a drop, deepest at the shoulders
+    core: {kind: 'mantle', L: 1.12, R: 0.14, kb: 0.16, kf: 0.86, rings: [{u: 0.3, k: 0.6, y: 0}, {u: 0.62, k: 0.98, y: 0}, {u: 0.84, k: 1.04, y: 0}], beat: [1.4, 0.3]}, // v11.378: a drop, deepest at the shoulders
     parts: [
       {kind: 'ridge'},
       {kind: 'eyes', style: 'collar', n: 8},
