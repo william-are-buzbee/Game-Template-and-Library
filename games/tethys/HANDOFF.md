@@ -4,6 +4,8 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.382 (23 Dec 2026): the rain** (clouds.js `RAINC`; atmosphere.js `RAIND`; CLOUDS.md §25). It was one upright cylinder: a disc from above, a grey box from beside. Now five leaning cores a shower that come and go, soft sheets of the cloud's own grey; the drops are the vertex shader's, more and deeper. `cloud('rain')` or creative's `rain`. Ask: is it now too faint from afar; is it enough when you are in it?
+
 **v11.381 (23 Dec 2026): one long frame a game, gone** (ecology.js `ecoSettleGen`, `ECO_PACE`). The ledger's opening census ended in one frame of 150-230 ms; it is settled a few pieces a frame now, to the same numbers.
 
 **v11.380 (23 Dec 2026): draw the way in `v`, and go** (above.js `abvGo`, `abvFrom`; far.js `wmShiftGen`; horizon.js `HZ_FILL`; DESIGN.md "The world from above"). The person: the view is to be the real map, and *"I'm here, then I'm picked up and move over here"*, as on `n`. The eye drops to the animal, then it is `n`'s trip. The card of animals is gone. The sea map's 40-180 ms freezes are gone too. New games start as they did (the person). Ask: does it feel like `n`, and is `n` still wanted?
@@ -18,11 +20,12 @@ the camera in as the wings close. The flight is as it was. Ask: does the beat lo
 
 ## Open
 
+- **From v11.376:** is the `n` trip the right length; is unhurt right as creative's default?
 - **From v11.375, still to ask:** is the band over the clouds gone in motion; is the sea from the air right, or too busy? The sun's glare has a dull grey middle near the eye (BACKLOG A5).
 - **From v11.374, still to ask:** is the sunset too orange or not enough; is the shade under a cloud right on land; a new game opens in a milky sea of ~10 days: wanted?
 - **From v11.373, still to ask:** does the far land's hand-over at ~1.5 km read as a step; is its grain too much or too little?
 - **From v11.371, still to ask:** the flyer's name; whether lift is where the clouds say. Is the stall fair, is space enough (v11.372)? Next for it (FLIGHT.md decided 3): feeding, colonies, other flyers, the islands' flightless ones.
-- **Decided 22 Dec 2026, to build:** an overhaul of whirlpools, storms and waves, a waterspout throwing things with it; an overhaul of the rain, which *"looks like a perfect circle in the map and stands out visually"*.
+- **Decided 22 Dec 2026, to build:** an overhaul of whirlpools, storms and waves, a waterspout throwing things with it (the rain is v11.382).
 - **From #390** (v11.369, the 4060; the first report pasted from the clipboard, which works): the GPU 9.3 ms at the median, 15.8 at the 95th; ~19 ms over forest at `tp(-7948,-19138)` from 1,270 m (flora 5.3, the horizon 4.5); 200–258 ms freezes as cells generate, which a fast flyer will meet more often.
 - **From v11.364, still to ask:** F8 and F9 at `tp(207541,31250,-48)`: the clouds' march under water, now only where the window shows the sky.
 - **From v11.363, still to ask:** F8 at #371's pose, then an F9: the stipe's fix (a depth pre-pass, cheaper pixels, or fewer vertices) waits on the flora's split.

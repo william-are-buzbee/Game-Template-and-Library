@@ -139,7 +139,7 @@ episode every ~7 game hours, a cell alive 13 real minutes). Its congestus is a G
 0.5: the deck thickens there, `T` up to 3× under it, the lumps grow to 3× their height — a tower — and the sea goes dark under it through
 `cloudSh`). Its rain at the camera is the cell's profile at the camera's distance (`SHWR.shaft` 0.5 of the radius: the rain shaft is narrower
 than the cloud), and the dome draws the shaft as a curtain from the base to the sea (`SKY_FS` `curtain`: the ray's path through a vertical
-cylinder, denser toward the axis, fogged to its own distance, the far haze cut behind it; `SHWR.vis` 2500 m hides half). Everything that read
+cylinder, denser toward the axis, fogged to its own distance, the far haze cut behind it; `SHWR.vis` 2500 m hides half; since v11.382 leaning cores, §25). Everything that read
 the weather's rain reads the cell's here: the rain and its rings, the patter, the haze, the gust (`windK`), the base's drop, the scud, the sky's
 darkening. The bow needs a cell in reach (`cellNear`, within three radii) and stands only on the curtain along the ray or in the rain here. The
 cover lifts a quarter near a cell (the weather's own +0.5·rain lift is gone). The lumps stand down as the cover closes (`CLD_S.lump` × smooth
@@ -739,3 +739,21 @@ steps (`fn`, `tc`, `VOL_DECK.back`). Held to the same picture marched finely all
 
 The world from above (above.js) takes the eye to 210 km. The march's step grows with the distance, so from 60 km up one step was longer than the deck is deep: a cloud was met by one ray in two, then in five, and the deck faded off over its own shadows. No step is now longer than an eighth of the
 ray's stretch through the deck (`VOL_HIGH.n`), and what is read of the clouds is blurred to about two pixels (`VOL_HIGH.px`). `u` in the view raises the field's threshold (`ABV.ck`), so clouds and their shadows go together.
+
+## 25. The rain (v11.382, 23 Dec 2026)
+
+The person, 22 Dec 2026: *"the rain itself is rudimentary and looks like a perfect circle in the map and stands out visually, where in real life rain showers do not stand out so much."* It was a circle: a shaft was one
+upright cylinder of half the cell's radius (§6), so a disc on the sea from above and a grey box under the cloud from beside, darker than the cloud it fell from.
+
+What a shower is on Earth. The rain falls from a few cores a few hundred metres to a kilometre wide, each alive for minutes, new ones rising as the old rain out, so its foot is a ragged patch that changes. The cloud
+is steered faster than the air under it, so its rain trails behind it and slants. From some kilometres off it is a soft grey veil in sheets, the cloud's own grey, with no top edge: it hangs out of the base.
+
+Built (clouds.js `RAINC`, `rainCores`, `RAIN_SH_GLSL`): five cores a cell, each 0.11–0.23 of its radius, within a third of it of the middle, coming up and going over 140–260 s, each turn drawn anew by the cell's seed. They lean
+0.6 m back upwind for each metre fallen, less in a calm. A core is a Gaussian across the ground; a straight ray through a leaning Gaussian column is itself a Gaussian along the ray, so the rain on a ray is a sum of error
+functions: exact, soft at every edge, no march. Its sheets are one noise, by how far to the side the ray passes the cell's middle (85 m) and at what height (800 m), falling at 9 m/s. The sheets melt into the cloud
+from 0.3 of the base's height up, and take the grey of the cloud's underside (`RAINC.lit`). One function for the sky's curtain, the air before land and sea, and the waterspout, so they meet. The foot is darker by up to
+0.2 (it was 0.32), broken by a noise. The CPU's twin (`rainAt`) is the rain at the player: gusts of it as the cores pass, and dry gaps.
+
+The drops round the eye are the vertex shader's now (DESIGN.md, Rain). `cloud('rain')`, and creative's `rain`, puts a shower 2.4 km ahead.
+
+Not done: the sea under a far shower keeps its glitter; the cloud's base over a shower is no darker than its neighbours'; no lightning.
