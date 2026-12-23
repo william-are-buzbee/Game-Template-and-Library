@@ -276,7 +276,7 @@ body.crvcam #compass,body.crvcam #biome{opacity:0!important}
 <div id="fade" class="layer"></div>
 <canvas id="spark" class="layer"></canvas>
 <div id="stats"></div>
-<script>window.TETHYS_BUILD={v:"v11.381",wh:"9eb271035b21ea3a"};</script>
+<script>window.TETHYS_BUILD={v:"v11.382",wh:"e3c01b01afeff4be"};</script>
 <script>
 // loader.js — the page's loader, in tethys.html only, outside the game's bundle and before it: three.js and the world cache fetched side by side, then the
 // game. Since v11.215 (three.js-ready) three.js is loaded as a module — every release after r160 is only that — with import(); its exports are copied onto
@@ -4823,27 +4823,42 @@ function cloudAt(x,y,z,dir){if(dir.y<0.05||y>CLOUD_H)return SKY.cover;const k=(C
 // most pass beside you, a quarter over you), steered along the wind at SHWR.u × the trades — the flow at 1–3 km that carries a congestus outruns
 // the surface wind and the deck's drift — and alive SHWR.life real seconds (the deck drifts in real time; a shower crossing at 45× would be a film
 // run fast), growing over SHWR.grow and dying over SHWR.fade. Its congestus is a bump in the cloud field at its anchor (cellK: the deck thickens and
-// darkens there and grows to a tower, the sea goes dark under it through cloudSh), its rain at the camera the cell's profile at the camera's distance
-// (SHWR.shaft of its radius: the rain shaft is narrower than the cloud), and the dome draws the shaft as a curtain from the base to the sea
-// (atmosphere.js SKY_FS curtain). Everything that read the weather's rain reads the cell's here now — the rain, its rings, the patter, the haze,
+// darkens there and grows to a tower, the sea goes dark under it through cloudSh), its rain is its cores' (RAINC, below; about
+// SHWR.shaft of its radius: narrower than the cloud), and the dome draws them as a curtain from the base to the sea (atmosphere.js SKY_FS curtain). Everything that read the weather's rain reads the cell's here now — the rain, its rings, the patter, the haze,
 // the gust, the base's drop, the scud, the bow (which stands on the curtain). Two cells at most (an episode every ~7 game hours, a cell alive 13
 // real minutes: they overlap; since v11.337 a third waits for the oldest's fade, below). Born from the player's position at the episode's start, so a cell is a place from then on; a save loaded mid-episode
 // gets none (the shower passed).
-const SHWR={n:2,u:2.2,drop:0.35,life:800,grow:120,fade:220,R:[2200,3200],shaft:0.5,band:4500,ahead:6000,vis:2500}; // cells at once; the cell's speed in trade winds; how far the base falls under a cell's centre at full strength, a share of CLOUD_H (v11.321: the cell's own, cellKAt — it was the whole sky's, with the camera in the rain); its life, growth and fade (real s); its radius (m); the rain shaft as a share of the radius; the track's spread across the wind (m); how far upwind it is born; the curtain's visibility (m: the path through the shaft that hides half)
+const SHWR={n:2,u:2.2,drop:0.35,life:800,grow:120,fade:220,R:[2200,3200],shaft:0.5,band:4500,ahead:6000}; // cells at once; the cell's speed in trade winds; how far the base falls under a cell's centre at full strength, a share of CLOUD_H (v11.321: the cell's own, cellKAt — it was the whole sky's, with the camera in the rain); its life, growth and fade (real s); its radius (m); the rain shaft as a share of the radius; the track's spread across the wind (m); how far upwind it is born
 // The rain on every ray (v11.318, CLOUDS.md §10 option 2; the person, 11 Dec 2026: "For rain, 2 sounds great. 3 also sounds good"). The dome drew a shower's
 // curtain (atmosphere.js curtain) on rays that rise only: from a hill, from the air, or with land behind it, a shower was a cloud like the others.
-// rainAir, from every fogged fragment's air segment (scene.js fogAir — the world, the surface, the horizon's land): the ray's ground-distance chord
-// through each shaft, cut at the fragment and at the deck's base, its opacity as the curtain's (SHWR.vis, denser toward the axis), toward the shaft's
-// shade (uRainC: the curtain's colour, pushSky) — so the two meet where the land meets the sky, and a hill in front of a shower hides it. And the
-// footprint (option 3, RAIN_FOOT): a fragment under a shaft is darkened, the ground wet and the sea's face roughened by the rain — from the air
-// a dark patch under the shower, through the gaps in the deck.
-const RAIN_FOOT=0.32;
-const RAIN_AIR_GLSL='float rainK(vec2 p,vec4 C){if(C.w<0.01)return 0.0;vec2 c=C.xy-uCld.xy-p;float R=inversesqrt(C.z)*'+SHWR.shaft.toFixed(2)+';return C.w*smoothstep(0.0,0.35,1.0-dot(c,c)/(R*R));}\n'+
-  'float rainShaft(vec3 o,vec3 rd,float L,vec4 C){if(C.w<0.01)return 0.0;vec2 c=C.xy-uCld.xy-o.xz;float R=inversesqrt(C.z)*'+SHWR.shaft.toFixed(2)+';float hz=max(length(rd.xz),1e-4);vec2 dd=rd.xz/hz;float tc=dot(c,dd),h2=dot(c,c)-tc*tc;if(h2>R*R||tc+R<0.0)return 0.0;'+
-  'float w=sqrt(R*R-h2),t0=max(tc-w,0.0),t1=min(tc+w,L*hz),bt=(uCldB.w-o.y)*hz/(abs(rd.y)>1e-4?rd.y:1e-4);if(rd.y>0.0)t1=min(t1,bt);else if(o.y>uCldB.w)t0=max(t0,bt);if(t1<=t0)return 0.0;'+
-  'return (1.0-exp(-(t1-t0)/(hz*'+SHWR.vis.toFixed(1)+')))*C.w*smoothstep(0.0,0.35,1.0-h2/(R*R));}\n'+
-  'vec3 rainAir(vec3 col,vec3 o,vec3 rd,float L){if(uCellA.w<0.01&&uCellB.w<0.01)return col;vec3 p=o+rd*L;if(p.y<uCldB.w)col*=1.0-'+RAIN_FOOT.toFixed(2)+'*max(rainK(p.xz,uCellA),rainK(p.xz,uCellB));'+
-  'return mix(col,uRainC,max(rainShaft(o,rd,L,uCellA),rainShaft(o,rd,L,uCellB)));}\n';
+// rainAir, from every fogged fragment's air segment (scene.js fogAir — the world, the surface, the horizon's land): the rain on the ray,
+// cut at the fragment and at the deck's base, toward the rain's shade (uRainC: the curtain's colour, pushSky) — so the two meet where the land meets the sky, and a hill in front of a shower hides it. And the
+// footprint (option 3, RAIN_FOOT): a fragment under a shaft is darkened, the ground wet and the sea's face roughened by the rain.
+// The cores (v11.382; the person: "looks like a perfect circle in the map and stands out visually, where in real life rain showers do not stand out so
+// much"). To v11.381 a shaft was one upright cylinder: a disc from above, a dark column from beside. A shower is a handful of cores, each a few hundred
+// metres across, coming and going over minutes while the cell lives: RAINC.n of them, each a Gaussian in the ground plane, its place, size and weight
+// drawn by the cell's seed and its own turn (rainCores), leaning back from the cloud that outruns it by RAINC.lean m a metre fallen. Along a straight ray
+// a leaning Gaussian column is a Gaussian, so the rain on a ray is a sum of error functions and needs no march (rnCore). Its sheets: a noise by where the
+// ray passes the cell and at what height, falling at RAINC.fall m/s (st). The dome's curtain, the air before the land and the spout read the one function.
+// n cores a cell; r their radii, at how far out, both a share of the cell's; a weights; T a core's life, s; vis: m of full rain that hide 63%; far: past this of the cell's radius a ray is let off; top: from this share of the base's height up a sheet melts into the cloud; lit: its grey, of the sky's (0.77 to v11.381: darker than the cloud it fell from)
+const RAINC={n:5,r:[0.11,0.23],at:0.33,a:[0.5,1],T:[140,260],lean:0.6,vis:1600,fall:9,sheet:[85,800,0.75],far:0.95,lit:0.94,top:0.3},RAIN_FOOT=0.2;
+const FOG_RAINK=new Float32Array(8*RAINC.n),FOG_RAINL=new Float32Array(3); // a core: x, z from its cell's anchor, 1/r, weight; the lean x, z and the metres the sheets have fallen
+const RAIN_SH_GLSL='uniform vec4 uRainK['+2*RAINC.n+'];uniform vec3 uRainL;float rnE(float x){return x*inversesqrt(x*x+0.785);}\n'+
+  'float rnCore(vec2 q0,vec2 u,float A,float s0,float s1,vec4 k){vec2 q=q0-k.xy;float B=dot(q,u)/A;q-=u*B;float g=dot(q,q)*k.z*k.z;if(g>5.0)return 0.0;float w=sqrt(A)*k.z;return k.w*(exp(-g)-0.0067)*0.886/w*(rnE((s1+B)*w)-rnE((s0+B)*w));}\n'+
+  [0,1].map(c=>{const C=c?'uCellB':'uCellA',K=i=>'uRainK['+(c*RAINC.n+i)+']',each=f=>Array.from({length:RAINC.n},(_,i)=>f(K(i))).join('+');
+    return 'float rainK'+c+'(vec3 p){if('+C+'.w<0.01)return 0.0;vec2 q=p.xz+uCld.xy-'+C+'.xy-uRainL.xy*(uCldB.w-p.y);if(dot(q,q)*'+C+'.z>1.2)return 0.0;float k='+each(k=>k+'.w*exp(-dot(q-'+k+'.xy,q-'+k+'.xy)*'+k+'.z*'+k+'.z)')+';return '+C+'.w*smoothstep(0.12,1.0,k*(0.45+1.1*cldV2(q*0.0045,3.0)));}\n'+
+      'float rainShaft'+c+'(vec3 o,vec3 rd,float L){if('+C+'.w<0.01)return 0.0;float up=uCldB.w-o.y,s0=0.0,s1=L;if(up<0.0){if(rd.y>-1e-4)return 0.0;s0=up/rd.y;}else if(rd.y>1e-4)s1=min(s1,up/rd.y);if(s1<=s0)return 0.0;'+
+      'vec2 q0=o.xz+uCld.xy-'+C+'.xy-uRainL.xy*up,u=rd.xz+uRainL.xy*rd.y;float A=max(dot(u,u),1e-4),B=dot(q0,u)/A;vec2 m=q0-u*B;if(dot(m,m)*'+C+'.z>'+(RAINC.far*RAINC.far).toFixed(3)+')return 0.0;'+
+      'float d='+each(k=>'rnCore(q0,u,A,s0,s1,'+k+')')+';if(d<1.0)return 0.0;float st=mix(1.0,0.3+1.4*cldV2(vec2((q0.x*u.y-q0.y*u.x)*inversesqrt(A)*'+(1/RAINC.sheet[0]).toFixed(5)+',(o.y-rd.y*B+uRainL.z)*'+(1/RAINC.sheet[1]).toFixed(5)+'),7.0),'+RAINC.sheet[2].toFixed(2)+');return (1.0-exp(-d*st*'+(1/RAINC.vis).toExponential(4)+'))*'+C+'.w*(1.0-smoothstep('+RAINC.top.toFixed(2)+',1.0,(o.y+rd.y*clamp(-B,s0,s1))/uCldB.w));}\n';}).join('');
+const RAIN_AIR_GLSL=RAIN_SH_GLSL+'vec3 rainAir(vec3 col,vec3 o,vec3 rd,float L){if(uCellA.w<0.01&&uCellB.w<0.01)return col;vec3 p=o+rd*L;if(p.y<uCldB.w)col*=1.0-'+RAIN_FOOT.toFixed(2)+'*max(rainK0(p),rainK1(p));'+
+  'return mix(col,uRainC,max(rainShaft0(o,rd,L),rainShaft1(o,rd,L)));}\n';
+for(const k in THREE.ShaderLib){const u=THREE.ShaderLib[k]&&THREE.ShaderLib[k].uniforms;if(u&&u.fogColor){u.uRainK={value:FOG_RAINK};u.uRainL={value:FOG_RAINL};}}
+// a cell's cores now, into FOG_RAINK at slot i (0, 1; past them only the cell's own copy): each comes up, drifts a little on through the cell and goes, and its next turn is drawn anew
+function rainCores(c,i){const Z=RAINC;if(!c.rk){c.rk=new Float32Array(4*Z.n);c.rs=Math.floor(Math.abs(c.ax)+Math.abs(c.az))%100003;}const K=c.rk;
+  for(let k=0;k<Z.n;k++){const h=mulberry(c.rs*31+k*7919),T=lerp(Z.T[0],Z.T[1],h()),ph=c.t/T+h()+k/Z.n,g=Math.floor(ph),u=ph-g,r=mulberry(c.rs*131+k*7919+g*104729),a=r()*TAU,d=Math.sqrt(r())*Z.at*c.R,R=lerp(Z.r[0],Z.r[1],r())*c.R*(0.8+0.4*u),al=d*Math.cos(a)*1.3+(u-0.5)*0.12*c.R,cr=d*Math.sin(a)*0.9;
+    K[k*4]=al*WA0+cr*WP0;K[k*4+1]=al*WA1+cr*WP1;K[k*4+2]=1/R;K[k*4+3]=lerp(Z.a[0],Z.a[1],r())*smooth(0,0.3,u)*smooth(1,0.6,u);}
+  if(i<2)FOG_RAINK.set(K,i*4*Z.n);}
+function rainAt(c,x,y,z){const K=c.rk,up=Math.max(FOG_CLDB[3]-y,0),qx=x-c.x-FOG_RAINL[0]*up,qz=z-c.z-FOG_RAINL[1]*up;if(!K||y>FOG_CLDB[3]+100)return 0;let s=0;for(let k=0;k<4*RAINC.n;k+=4){const a=qx-K[k],b=qz-K[k+1];s+=K[k+3]*Math.exp(-(a*a+b*b)*K[k+2]*K[k+2]);}return c.s*Math.min(1,1.15*s);} // how hard a cell rains at a point, 0 to 1: the shaders' columns
 THREE.ShaderChunk.fog_pars_fragment+='\n#ifdef USE_FOG\n'+RAIN_AIR_GLSL+'#endif\n'; // after the chunk's own (clouds.js above, scene.js's fogAir declares it)
 const CELLS=[];let cellH=null,cellDry=0,cellWait=null; // cellH: the clock at the last update; cellDry: game hours since it last rained; cellWait: an episode begun while two lived, born (upwind of where the player is then) when the oldest has faded; a later one in that wait takes its place
 // An episode (v11.337) is a stretch of rain after at least CELL_DRY game hours without: its cell is born on the frame the rain starts, seeded by that
@@ -4884,8 +4899,9 @@ function updateCells(dt){const K=SKY;
   else if(dh>=0&&dh<=CELL_JUMP)cellDry+=dh;
   if(cellWait!==null&&CELLS.length<SHWR.n){CELLS.push(cellBirth(cellWait));cellWait=null;}
   const vx=SHWR.u*WIND_U*WA0-K.wind[0],vz=SHWR.u*WIND_U*WA1-K.wind[1]; // the cell's motion in the field's frame: its own steering less the field's drift
+  {const l=-RAINC.lean*(0.3+0.7*K.windS);FOG_RAINL[0]=l*WA0;FOG_RAINL[1]=l*WA1;FOG_RAINL[2]=(FOG_RAINL[2]+RAINC.fall*dt)%(4096*RAINC.sheet[1]);}
   let rain=0,near=0;for(let i=CELLS.length-1;i>=0;i--){const c=CELLS[i];c.t+=dt;if(c.t>SHWR.life){CELLS.splice(i,1);continue;}c.ax+=vx*dt;c.az+=vz*dt;c.x=c.ax+K.windOff[0];c.z=c.az+K.windOff[1];c.s=cellStrength(c);if(!c.front&&c.t>=SHWR.life-SHWR.fade){c.front=true;if(FRONTS.length<CLD_FNT.n)FRONTS.push({x:c.x,z:c.z,ax:c.ax,az:c.az,t:0,r:CLD_FNT.r0,s:0,roll:null});}
-    const dx=c.x-player.pos.x,dz=c.z-player.pos.z,d=Math.sqrt(dx*dx+dz*dz),rs=c.R*SHWR.shaft;c.here=c.s*smooth(rs*1.15,rs*0.5,d);rain=Math.max(rain,c.here);near=Math.max(near,c.s*smooth(c.R*3,c.R,d));}
+    rainCores(c,i);const dx=c.x-player.pos.x,dz=c.z-player.pos.z,d=Math.sqrt(dx*dx+dz*dz);c.here=rainAt(c,player.pos.x,player.pos.y,player.pos.z);rain=Math.max(rain,c.here);near=Math.max(near,c.s*smooth(c.R*3,c.R,d));}
   for(let i=0;i<2;i++){const c=CELLS[i],F=i?FOG_CELLB:FOG_CELLA;if(c){F[0]=c.ax;F[1]=c.az;F[2]=1/(c.R*c.R);F[3]=c.s;}else{F[0]=0;F[1]=0;F[2]=1;F[3]=0;}}
   K.rain=rain;K.cellNear=near;updateFronts(dt);updateSpouts(dt);} // rain: the shaft over the camera; cellNear: a cell within three radii, for the cover's lift and the bow
 // ---------- the volume (v11.89, CLOUDS.md §8; the only clouds since v11.90 — the slice deck of v11.17 and the lumps of v11.87 are struck, the person: "this is definitely the system we are going with") ----------
@@ -17713,7 +17729,7 @@ function updateSky(dt){const K=SKY;
 const skyU={uVig:{value:VIG},uAir:{value:FOG_SKG},uSkH:{value:FOG_SKH},uShdC:{value:new THREE.Vector3()},uAirX:{value:new THREE.Vector3(AIR.ray[0],AIR.ray[1],AIR.ray[2])},uZen:{value:new THREE.Vector3()},uHor:{value:new THREE.Vector3()},uGlow:{value:new THREE.Vector3()},uSunC:{value:new THREE.Vector3()},uLumC:{value:new THREE.Vector3()},uCirrC:{value:new THREE.Vector3()},
   uSun:{value:new THREE.Vector3()},uMoon:{value:new THREE.Vector3()},uLum:{value:new THREE.Vector3()},uCam:{value:new THREE.Vector3()},uWind:{value:new THREE.Vector2()},uUpper:{value:new THREE.Vector2()},uIce:{value:new THREE.Vector4()},uSkF:{value:FOG_SKF},
   uDay:{value:1},uNight:{value:0},uCover:{value:0},uRain:{value:0},uMoonL:{value:0},uLumL:{value:1},uStarT:{value:0},uTime:timeU,uBow:{value:0},uCloudH:{value:CLOUD_H},uCirrusH:{value:CIRRUS_H},uCirr:{value:0},uCamH:{value:0},uSkyStep:{value:0},uEclS:{value:0},uEclL:{value:0},uFxCloud:{value:1},
-  uDeckC:{value:new THREE.Vector3(1,1,1)},uDeckL:{value:0},uCld:{value:FOG_CLD},uCldB:{value:FOG_CLDB},uCellA:{value:FOG_CELLA},uCellB:{value:FOG_CELLB},uFntA:{value:FOG_FNTA},uFntB:{value:FOG_FNTB},uCldL:{value:FOG_LIFE},uCldTex:cldTexU,uCldDet:cldDetU,uVolT:{value:new THREE.Vector2(CLOUD_T,CLOUD_T)},uSkyFx:{value:new THREE.Vector4(1,1,1,1)},uSkD:{value:FOG_SKD},uFloorMap:{value:floorMap},uWmO:{value:WM_O}, // v11.178: the switches (cloud light, airglow, twilight, lagoon glow), the tone's, the floor map for the lagoon glow
+  uDeckC:{value:new THREE.Vector3(1,1,1)},uDeckL:{value:0},uCld:{value:FOG_CLD},uCldB:{value:FOG_CLDB},uCellA:{value:FOG_CELLA},uCellB:{value:FOG_CELLB},uRainK:{value:FOG_RAINK},uRainL:{value:FOG_RAINL},uFntA:{value:FOG_FNTA},uFntB:{value:FOG_FNTB},uCldL:{value:FOG_LIFE},uCldTex:cldTexU,uCldDet:cldDetU,uVolT:{value:new THREE.Vector2(CLOUD_T,CLOUD_T)},uSkyFx:{value:new THREE.Vector4(1,1,1,1)},uSkD:{value:FOG_SKD},uFloorMap:{value:floorMap},uWmO:{value:WM_O}, // v11.178: the switches (cloud light, airglow, twilight, lagoon glow), the tone's, the floor map for the lagoon glow
    // v11.89 (clouds.js): the atlas, the deck's depth (a plain deck's, the deepest cell's) // v11.87 (clouds.js): the deck's sunlight and its colour, the lumps' share (the deck fades out under them), the field's state
   uCldRT:{value:null},uCldRes:{value:new THREE.Vector4(1,1,0,1)},uLid:{value:new THREE.Vector4()},uFrJ:{value:0},uEye:{value:1},uMist:{value:MIST_P},uMistC:{value:MIST_C},uMistL:{value:MIST_L},uMistW:{value:MIST_W},uPlanD:{value:new Float32Array(9)},uPlanC:{value:new Float32Array(PLANETS.map(p=>[p[1][0],p[1][1],p[1][2],p[2]]).flat())}};
 // The ground under the deck (v11.325, a second part; the person, 13 Dec 2026, of v11.325 from over the deck by the giant: "I just see the mountain on top. like it's just
@@ -17883,8 +17899,8 @@ const SKY_FS=[DITHER_PARS,EYE_GLSL,SKYGLOW_GLSL,'uniform vec4 uAir,uIce,uSkF;uni
   'uniform vec3 uMistL;uniform vec4 uMist,uMistC,uMistW,uCld,uCldB,uCellA,uCellB,uFntA,uFntB,uCldL;uniform vec2 uVolT;uniform vec3 uPlanD[3];uniform vec4 uPlanC[3];uniform sampler2D uCldRT;uniform vec4 uCldRes;uniform float uFrJ;uniform vec4 uLid;uniform sampler2D uGnd;uniform vec4 uGndT;uniform float uGndM,uGndE,uLidS;varying vec3 vDir;',
   MIST_GLSL,
   SKY_NOISE_GLSL,CLD_GLSL,CLOUD_GLSL,CLD_VOL_GLSL,WD_GLSL+CLDUP_GLSL,VOL_GLSL,
-  'float curtain(vec3 d,inout vec3 col,vec4 C,vec3 shd){C.w*=1.0-smoothstep(-40.0,20.0,uCam.y-uCldB.w);if(C.w<0.01||d.y<0.0)return 0.0;vec2 c=C.xy-uCld.xy-uCam.xz;float R=inversesqrt(C.z)*'+SHWR.shaft.toFixed(2)+';float hz=max(length(d.xz),1e-4);vec2 dd=d.xz/hz;float tc=dot(c,dd),h2=dot(c,c)-tc*tc;if(h2>R*R||tc+R<0.0)return 0.0;',
-  '  float w=sqrt(R*R-h2),t0=max(tc-w,0.0),t1=min(tc+w,uCloudH*hz/max(d.y,1e-3));if(t1<=t0)return 0.0;float a=(1.0-exp(-(t1-t0)/(hz*'+SHWR.vis.toFixed(1)+')))*C.w*smoothstep(0.0,0.35,1.0-h2/(R*R));float fk=1.0-exp(-t0/9000.0),mh=1.0-exp(-mistRay(uCamH,uCamH+d.y*(t0/hz),t0/hz));col=mix(col,mix(mix(shd*0.9,uHor,fk*0.85),uMistC.rgb,mh),a);return a;}', // v11.370: none with the eye at the shower's own base or over it (to v11.369 a dark bar through the fog of the cloud from the level up to CLOUD_H) // a ray\'s ground-distance entry and exit of the shaft (a circle in xz), the exit cut where the ray reaches the base; denser toward the axis; fogged toward the horizon by its distance
+  RAIN_SH_GLSL,'float curtain(vec3 d,inout vec3 col,vec4 C,float a,vec3 shd){a*=1.0-smoothstep(-40.0,20.0,uCam.y-uCldB.w);if(a<0.002||d.y<0.0)return 0.0;float t0=max(length(C.xy-uCld.xy-uCam.xz)-0.3*inversesqrt(C.z),0.0)/max(length(d.xz),0.1),fk=1.0-exp(-t0/9000.0),mh=1.0-exp(-mistRay(uCamH,uCamH+d.y*t0,t0));', // v11.370: none with the eye at the shower's own base or over it (to v11.369 a dark bar through the fog of the cloud from the level up to CLOUD_H)
+  '  col=mix(col,mix(mix(shd,uHor,fk*0.85),uMistC.rgb,mh),a);return a;}', // v11.382: the opacity is the air's own (clouds.js rainShaft0, 1); here its colour, fogged toward the horizon by its distance
   'vec3 rotAx(vec3 v,vec3 ax,float a){float c=cos(a),s=sin(a);return v*c+cross(ax,v)*s+ax*dot(ax,v)*(1.0-c);}',
   // a star: the cell of a 3D grid over the unit sphere holds one at a hashed point, its angular size by its brightness (the chord
   // is the angle at these sizes), a core and a faint halo on the brightest, a twinkle, a tint by hash
@@ -17928,7 +17944,7 @@ const SKY_FS=[DITHER_PARS,EYE_GLSL,SKYGLOW_GLSL,'uniform vec4 uAir,uIce,uSkF;uni
   '  vec4 cdk;float ca;float lw=uLid.x>1.5?0.0:1.0;if(uLid.x>0.5&&uLid.x<1.5&&d.y<0.0){float hz=dot(d.xz,d.xz),cv=hz*'+(0.5/VOL_DECK.R).toExponential(6)+',D=d.y*d.y+4.0*cv*uLid.y;if(D>=0.0)lw=step(uLid.z,-2.0*uLid.y/(sqrt(D)-d.y)*sqrt(hz));}'+ // v11.319: a ray that meets the lid is the lid's (CLD_LID), so the cloud is laid once; v11.321: met on the planet's curve, as the disc is bent (uLid.y the lid's height from the eye, uLid.z its inner radius)
   'if(uCldRes.z>0.5){vec2 cuv=gl_FragCoord.xy*uCldRes.xy;cdk=(uWDk.w>0.5?cldUp(cuv,1e9):texture2D(uCldRT,cuv))*lw;ca=cdk.a;col=col*(1.0-ca)+cdk.rgb*uCldRes.w;}else{'+(CLD_SEP?'cdk=vec4(0.0);ca=0.0;':'cdk=cloudVol(d,uZen,uHor);ca=cdk.a*lw;if(ca>0.001)col=mix(col,cdk.rgb,ca);')+'}', /* v11.361 (CLD_SEP): with the march's own pass the dome has no march in it at all */ // the volume (v11.89); since v11.188 marched at Q.cloudRes of the screen (CLDP below), premultiplied, read back here — the same blend
   // the showers' rain curtains (v11.88): the shaft under each cell as a vertical cylinder from the sea to the base, the ray's path through it
-  '  float cta=0.0;if(uFxCloud>0.5){vec3 shdC=mix(uZen*0.42+uHor*0.36,uHor*0.5,0.5)*(0.85-0.35*uRain);cta=max(curtain(d,col,uCellA,shdC),curtain(d,col,uCellB,shdC));}',
+  '  float cta=0.0;if(uFxCloud>0.5){vec3 shdC=mix(uZen*0.42+uHor*0.36,uHor*0.5,0.5)*('+RAINC.lit.toFixed(2)+'-0.35*uRain);cta=max(curtain(d,col,uCellA,rainShaft0(uCam,d,1e6),shdC),curtain(d,col,uCellB,rainShaft1(uCam,d,1e6),shdC));}',
   // the boundary layer seen edge on: the marine haze (and the spray) to infinity, whitening the lowest degrees and glowing toward the light
   '  float hm=(1.0-exp(-mistFar(uCamH,up)))*(1.0-cta)*(uLid.x>0.1?1.0-ca:uWDk.w>0.5?mix(1.0-ca,1.0,uLid.z):1.0);{vec3 hc=uMistC.rgb+uMistL*(uMistC.w*pow(max(dot(d,uLum),0.0),6.0));col=mix(col,twiSide(hc*gGT+gGH,up,uSun.y),hm);}', // v11.88: a ray into a rain curtain takes the haze to the curtain, not to infinity (the curtain fogs itself to its own distance). v11.319: from the deck or over it (uLid) the haze is under the cloud, as the lid has it; v11.327: uLid.x 0.25 when the clouds are laid by the world's depth (CLD_OVR) with the eye over the base
   // the sun's disc, over the haze (a low sun through haze is still a disc, dimmed and reddened by it) and under the clouds. v11.292 (SUN_DISC): put on
@@ -18140,7 +18156,7 @@ function iceU(v){const K=SKY,y=clamp(K.lum.y,0,1),day=K.lum.y===K.sun.y,c=Math.s
   v.set(k,s<1?2*Math.asin(s)-Math.PI/3:0,s<1?ICE.dog/ICE.k*smooth(1,0.85,s)*(day?1:0.5):0,ICE.veil*K.ice*(1-0.5*K.cover));}
 function pushSky(){const K=SKY,U=skyU;U.uZen.value.fromArray(K.zen);U.uHor.value.fromArray(K.hor);U.uGlow.value.fromArray(K.glow);U.uSunC.value.fromArray(K.sunC);U.uLumC.value.fromArray(K.lumC);U.uCirrC.value.fromArray(K.cirrC);
   U.uSun.value.copy(K.sun);U.uMoon.value.copy(K.moon);U.uLum.value.copy(K.lum);U.uCam.value.copy(camera.position);U.uWind.value.set(-K.windOff[0],-K.windOff[1]);U.uUpper.value.set(-K.upperOff[0],-K.upperOff[1]);
-  U.uSkyFx.value.set(FX.cloudLight?1:0,FX.airglow?1:0,FX.twilight?1:0,FX.lagoon?1:0);skyDusk(K.sunAlt,FX.twilight);U.uDay.value=K.dayK;U.uEye.value=K.eye;U.uNight.value=K.night;U.uCover.value=K.cover;U.uRain.value=K.rainA;{const z=K.zen,h=K.hor,r=U.uRain.value,k=(0.85-0.35*r)*0.9;for(let i=0;i<3;i++)FOG_RAINC[i]=((z[i]*0.42+h[i]*0.36)*0.5+h[i]*0.25)*k;}/* the rain's shade (clouds.js rainAir): the dome curtain's shdC × 0.9 */U.uMoonL.value=K.moonL/MOONL;U.uLumL.value=clamp(K.lumL,0,1);U.uStarT.value=K.starT;U.uBow.value=K.bow;U.uCirr.value=K.cirrus;iceU(U.uIce.value);U.uEclS.value=K.eclS;U.uEclL.value=K.eclL;U.uFxCloud.value=FX.clouds?1:0;
+  U.uSkyFx.value.set(FX.cloudLight?1:0,FX.airglow?1:0,FX.twilight?1:0,FX.lagoon?1:0);skyDusk(K.sunAlt,FX.twilight);U.uDay.value=K.dayK;U.uEye.value=K.eye;U.uNight.value=K.night;U.uCover.value=K.cover;U.uRain.value=K.rainA;{const z=K.zen,h=K.hor,r=U.uRain.value,k=RAINC.lit-0.35*r;for(let i=0;i<3;i++)FOG_RAINC[i]=((z[i]*0.42+h[i]*0.36)*0.5+h[i]*0.25)*k;}/* the rain's shade (clouds.js rainAir): the dome curtain's shdC × 0.9 */U.uMoonL.value=K.moonL/MOONL;U.uLumL.value=clamp(K.lumL,0,1);U.uStarT.value=K.starT;U.uBow.value=K.bow;U.uCirr.value=K.cirrus;iceU(U.uIce.value);U.uEclS.value=K.eclS;U.uEclL.value=K.eclL;U.uFxCloud.value=FX.clouds?1:0;
   const cy=camera.position.y;U.uCloudH.value=CLOUD_H*(1-0.35*K.rainA)-cy;U.uCirrusH.value=CIRRUS_H-cy;U.uCamH.value=cy-TIDE; // under a shower the base drops (the congestus is the cell's, in the volume)
   U.uShdC.value.fromArray(cldShade());U.uAirX.value.fromArray(AIR_X);skyAir(camera.position.y);
   U.uDeckC.value.fromArray(CLD_S.deckC);U.uDeckL.value=CLD_S.deckL;{const cm=cellMax(),T0=CLOUD_T*(WX.deep||1);U.uVolT.value.set(T0,T0*(1+2*cm));}FOG_CLD[0]=-K.windOff[0];FOG_CLD[1]=-K.windOff[1];FOG_CLD[2]=CLD_S.th+ABV.ck;FOG_CLD[3]=CLD_S.here;FOG_CLDB[0]=CLD_S.street;FOG_CLDB[1]=CLD_S.cap;FOG_CLDB[2]=CLD_S.rise;FOG_CLDB[3]=CLOUD_H*(1-SHWR.drop*cellMax()); // the field's state for every shader that reads it (v11.87, clouds.js): the dome, the sea's topside, the land in air; v11.89: the deck's depth and the deepest cell's (uVolT)
@@ -18219,24 +18235,28 @@ function updateShafts(above,wk){
   shU.uK.value=SH_A*SUN_W[3]*K.skyL*K.eye*wk*(1-smooth(30,70,TIDE-camera.position.y)); // and gone for a camera deeper than ~50 m: rays are a thing of the top of the column
   shU.uCol.value.setRGB(0.55*K.lumC[0],0.72*K.lumC[1],0.8*K.lumC[2]); // the shafts take the lamp's colour (v11.31.4): warm at a low sun, silver under the moon
 }
-// Rain: streaks that fall round the camera, only drawn above the water while a shower is on — each a short line along its own
-// velocity (the fall plus the wind), wrapped in a box that follows the camera like the marine snow. The drops' crowns on the sea
-// are in the surface shader (uRain); the ambience opens up with it (audio, updateAtmosphere).
-// v11.18: the drops fade with distance in the vertex shader (RAIN_R), so nothing pops at the box's edge, and each streak tapers
-// from the drop to its tail; per drop its own fall speed (drop size) and streak length. The box is ±RAIN_R round the camera, -6..+12 up.
-const RAIN_N=Q.tier==='low'?260:620,RAIN_R=14,rainP=new Float32Array(RAIN_N*6),rainQ=new Float32Array(RAIN_N*5),rainA=new Float32Array(RAIN_N*2); // rainQ: x,y,z, fall speed, streak s
-for(let i=0;i<RAIN_N;i++){const a=rnd(0.45,1);rainQ[i*5]=rnd(-RAIN_R,RAIN_R);rainQ[i*5+1]=rnd(-6,12);rainQ[i*5+2]=rnd(-RAIN_R,RAIN_R);rainQ[i*5+3]=rnd(6.5,10);rainQ[i*5+4]=rnd(0.045,0.08);rainA[i*2]=a;rainA[i*2+1]=a*0.3;}
-const rainG=new THREE.BufferGeometry();rainG.setAttribute('position',new THREE.BufferAttribute(rainP,3));rainG.setAttribute('aA',new THREE.BufferAttribute(rainA,1));
-const rainM=new THREE.ShaderMaterial({uniforms:{uCol:{value:new THREE.Color(0.8,0.85,0.9)},uOp:{value:0},uR:{value:RAIN_R}},
-  vertexShader:'attribute float aA;uniform float uR;varying float vA;void main(){vec4 mv=modelViewMatrix*vec4(position,1.0);vA=aA*(1.0-smoothstep(uR*0.4,uR,length(mv.xyz)));gl_Position=projectionMatrix*mv;}',
+// Rain: streaks that fall round the camera, only drawn above the water while a shower is on, each a short line along its own velocity (the fall plus half
+// the wind). The drops' crowns on the sea are in the surface shader (uRain); the ambience opens up with it (audio, updateAtmosphere). Each tapers from the
+// drop to its tail and fades with distance, so nothing pops at the box's edge (v11.18).
+// v11.382: the vertex shader moves them (to v11.381 a loop here and an upload a frame, 620 of them within 14 m, carried along with the camera). They hang in
+// the world now, wrapped in two boxes round the eye: RAIND.share of them within R m, the rest, fainter, in one F times as wide, so the rain has a depth. A
+// drop falls a whole number of its box's heights in RAIND.T s, so the clock can wrap. A light rain is fewer drops, not fainter ones.
+const RAIND={n:Q.tier==='low'?2400:8000,R:14,F:3.4,H:18,low:6,share:0.4,v:[6.5,10],tail:[0.03,0.055],far:0.75,T:120},rainO=[new THREE.Vector3(),new THREE.Vector3()],rainW={x:0,z:0,t:0};
+const rainG=new THREE.BufferGeometry();{const n=RAIND.n,p=new Float32Array(n*6),d=new Float32Array(n*8);
+  for(let i=0;i<n;i++){const f=i%5<RAIND.share*5?0:1,x=rnd(0,1),y=rnd(0,1),z=rnd(0,1),k=Math.round(rnd(RAIND.v[0],RAIND.v[1])*RAIND.T/(RAIND.H*(f?RAIND.F:1))),L=rnd(RAIND.tail[0],RAIND.tail[1])*(f?1.4:1),a=rnd(0.45,1)*(f?RAIND.far:1);
+    for(let e=0;e<2;e++){const q=i*6+e*3,r=i*8+e*4;p[q]=x;p[q+1]=y;p[q+2]=z;d[r]=f;d[r+1]=k;d[r+2]=e*L;d[r+3]=e?a*0.3:a;}} // the box, the heights fallen in T, how long ago the tail was at the drop (s), the alpha
+  rainG.setAttribute('position',new THREE.BufferAttribute(p,3));rainG.setAttribute('aD',new THREE.BufferAttribute(d,4));}
+const rainM=new THREE.ShaderMaterial({uniforms:{uCol:{value:new THREE.Color(0.8,0.85,0.9)},uOp:{value:0},uO:{value:rainO},uV:{value:new THREE.Vector3()}}, // uO: the eye less the wind's drift, within each box; uV: the drift x, z (m/s) and the clock's share of T
+  vertexShader:'attribute vec4 aD;uniform vec3 uO[2];uniform vec3 uV;varying float vA;void main(){float F=aD.x>0.5?'+RAIND.F.toFixed(2)+':1.0;vec3 W=vec3('+(2*RAIND.R).toFixed(1)+','+RAIND.H.toFixed(1)+','+(2*RAIND.R).toFixed(1)+')*F,o=aD.x>0.5?uO[1]:uO[0];'+
+    'vec3 p=mod(position*W-o-vec3(0.0,fract(aD.y*uV.z)*W.y,0.0),W)-vec3('+RAIND.R.toFixed(1)+','+RAIND.low.toFixed(1)+','+RAIND.R.toFixed(1)+')*F;float l=length(p);p-=vec3(uV.x,-aD.y*W.y/'+RAIND.T.toFixed(1)+',uV.y)*aD.z;'+
+    'vA=aD.w*(1.0-smoothstep('+(0.45*RAIND.R).toFixed(1)+'*F,'+RAIND.R.toFixed(1)+'*F,l))*smoothstep(0.7,2.2,l);gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.0);}',
   fragmentShader:'uniform vec3 uCol;uniform float uOp;varying float vA;void main(){gl_FragColor=vec4(uCol,vA*uOp);}',transparent:true,depthWrite:false});
 const rainL=new THREE.LineSegments(rainG,rainM);rainL.frustumCulled=false;rainL.visible=false;rainL.renderOrder=2;scene.add(rainL); // after the surface (renderOrder 1 from above): the streaks fall in front of the sea, not under it
 function updateRain(dt,above){const K=SKY,on=above&&K.rainA>0.02&&FX.rain&&FX.clouds;rainL.visible=on;if(!on)return;
-  const cx=camera.position.x,cy=camera.position.y,cz=camera.position.z,vx=K.wind[0]*0.5,vz=K.wind[1]*0.5,R=RAIN_R,W=2*R;
-  for(let i=0;i<RAIN_N;i++){const q=i*5,vy=-rainQ[q+3],L=rainQ[q+4];let x=rainQ[q]+vx*dt,y=rainQ[q+1]+vy*dt,z=rainQ[q+2]+vz*dt;
-    if(x>R)x-=W;else if(x<-R)x+=W;if(z>R)z-=W;else if(z<-R)z+=W;if(y<-6)y+=18;
-    rainQ[q]=x;rainQ[q+1]=y;rainQ[q+2]=z;const k=i*6;rainP[k]=x;rainP[k+1]=y;rainP[k+2]=z;rainP[k+3]=x-vx*L;rainP[k+4]=y-vy*L;rainP[k+5]=z-vz*L;}
-  rainL.position.set(cx,cy,cz);/* the streaks about the camera, the lines placed there (v11.113: to v11.112 written at the world's numbers) */rainG.attributes.position.needsUpdate=true;const c=0.5+0.45*Math.min(1,K.skyL);rainM.uniforms.uCol.value.setRGB(c*0.9,c*0.95,c);rainM.uniforms.uOp.value=0.6*K.rainA;} // lit by the sky: grey by day, dim by night
+  const c=camera.position,vx=K.wind[0]*0.5,vz=K.wind[1]*0.5,U=rainM.uniforms;rainW.x+=vx*dt;rainW.z+=vz*dt;rainW.t=(rainW.t+dt/RAIND.T)%1;
+  for(let i=0;i<2;i++){const F=i?RAIND.F:1,W=2*RAIND.R*F,H=RAIND.H*F;rainO[i].set((c.x-rainW.x)%W,c.y%H,(c.z-rainW.z)%W);}
+  U.uV.value.set(vx,vz,rainW.t);rainG.setDrawRange(0,2*Math.ceil(RAIND.n*Math.min(1,0.08+0.92*K.rainA)));rainL.position.copy(c);
+  const l=0.5+0.45*Math.min(1,K.skyL);U.uCol.value.setRGB(l*0.9,l*0.95,l);U.uOp.value=0.6*Math.min(1,3*K.rainA);} // lit by the sky: grey by day, dim by night
 // Under water the "sky" is the fog itself: a black dome just inside the far plane, fogged like everything else, so the last
 // of the water in every direction is the water's colour there (the map) at its daylight — dark toward the deep, sunlit
 // toward the shallows and the surface — instead of one flat background colour with a visible edge against the surface.
@@ -18636,7 +18656,7 @@ const SPT_N=16,SPT_PASS=(function(){if(!GL2)return null;
     'float a=(1.0-exp(-tau*dt*0.085))*uSpS.y;if(a>0.002){float l=wl/max(tau,1e-3);vec3 c3=mix(shdC,litC,clamp(0.42+0.34*l,0.0,1.0))+litC*0.4*pow(max(dot(d,uLum),0.0),5.0)*(1.0-a);o=vec4(c3+vec3('+MILKY.col.map(v=>v.toFixed(2)).join(',')+')*uSpG.x*1.9,1.0)*a+o*(1.0-a);tF=min(tF,tc);}}}}\n'+
   'if(o.a<0.003)discard;float tt=min(tF,L);'+
   // the air between: the rain's curtain, the distance and the haze as the dome's curtain has them; the clouds over it when the eye is over their base
-  'float rn=max(rainShaft(uCam,d,tt,uCellA),rainShaft(uCam,d,tt,uCellB));o*=1.0-rn;vec3 cc=mix(o.rgb/o.a,uHor,0.7*(1.0-exp(-tt/11000.0)));float mh=1.0-exp(-mistRay(uCamH,uCamH+d.y*tt,tt));cc=mix(cc,uMistC.rgb+uMistL*(uMistC.w*pow(max(dot(d,uLum),0.0),6.0)),mh);'+
+  'float rn=max(rainShaft0(uCam,d,tt),rainShaft1(uCam,d,tt));o*=1.0-rn;vec3 cc=mix(o.rgb/o.a,uHor,0.7*(1.0-exp(-tt/11000.0)));float mh=1.0-exp(-mistRay(uCamH,uCamH+d.y*tt,tt));cc=mix(cc,uMistC.rgb+uMistL*(uMistC.w*pow(max(dot(d,uLum),0.0),6.0)),mh);'+
   'o.a*=1.0-texture2D(uCldRT,uv).a*smoothstep(-30.0,30.0,uCam.y-uCldB.w);'+
   'cc=toneC(eyeC(cc,uEye),uSkD.w);vec2 vq=(gl_FragCoord.xy*uVig.xy-0.5)*1.41421;float vs=clamp(length(vq)*2.0-1.0,0.0,1.0);gl_FragColor=vec4(min(cc,vec3(1.0))*(1.0-uVig.z*vs*vs)*o.a,o.a);}';
   const m=new THREE.ShaderMaterial({uniforms:Object.assign({},skyU,WD_U,u,{uRainC:{value:FOG_RAINC}}),
@@ -18675,7 +18695,7 @@ const hzScene=new THREE.Scene(),hzCam=new THREE.PerspectiveCamera(CAM_K.fov,inne
 const hzLand=new THREE.Group();hzScene.add(hzLand);let hzSea=null,hzTried=false; // hzLand: the members' land meshes (v11.106: one mesh, hzMesh)
 sky.onBeforeRender=function(){if(sky.parent===hzScene||sky.parent===CLD_OVR.sky)recGpu(4);};sky.onAfterRender=function(){if(sky.parent===hzScene)recGpu(1);else if(sky.parent===CLD_OVR.sky)recGpuEnd();}; // v11.206: the sky's GPU time apart from the far land and sea (rec.js pass 4) — the timer switched round its one draw, no draw or pass more; the tower's horizon pass was 6.5 ms in air (#149–152), and which of the two it is decides the cut
 // the shared fog and sky uniforms, the same objects the world's materials read (scene.js shares them through ShaderLib)
-function hzUniforms(){const L=(THREE.ShaderLib&&THREE.ShaderLib.lambert&&THREE.ShaderLib.lambert.uniforms)||{},u={};for(const k of ['uFogC','uFogR','uFogW','uFogP','uFogS','uFogT','uFogA','uFogAC','uMist','uMistC','uMistL','uMistW','uWaterMap','uFloorMap','uWmO','uFogB','uSpec','uDeep','uHaloP','uHaloC','uMurk','uFogTC','uSkA','uSkB','uSkC','uSkD','uSkE','uSkF','uSkG','uSkH','uVig','uCld','uCldB','uCellA','uCellB','uFntA','uFntB','uCldL','uRainC','uCap','uCapC','uPool'])if(L[k])u[k]=L[k];return u;}
+function hzUniforms(){const L=(THREE.ShaderLib&&THREE.ShaderLib.lambert&&THREE.ShaderLib.lambert.uniforms)||{},u={};for(const k of ['uFogC','uFogR','uFogW','uFogP','uFogS','uFogT','uFogA','uFogAC','uMist','uMistC','uMistL','uMistW','uWaterMap','uFloorMap','uWmO','uFogB','uSpec','uDeep','uHaloP','uHaloC','uMurk','uFogTC','uSkA','uSkB','uSkC','uSkD','uSkE','uSkF','uSkG','uSkH','uVig','uCld','uCldB','uCellA','uCellB','uFntA','uFntB','uCldL','uRainC','uRainK','uRainL','uCap','uCapC','uPool'])if(L[k])u[k]=L[k];return u;}
 const HZ_VS_HEAD='uniform vec3 uFogC;uniform mat3 uFogR;uniform vec4 uFogW;varying float vFogDepth;varying vec3 vFogPos;\n'; // the fog's vertex stage by hand: vFogPos is the dropped world position
 const HZ_FS_HEAD='#define USE_FOG\n'+DITHER_PARS+'\n'; // then the chunk: fogAir, skyLite, the mist
 function hzMat(vs,fs){return new THREE.ShaderMaterial({uniforms:hzUniforms(),vertexShader:vs,fragmentShader:fs,vertexColors:true,side:THREE.DoubleSide,fog:false});}
@@ -20216,7 +20236,7 @@ function crvHTML(){
     '<h4>go to</h4><div class="row">'+crvBtn('h:bottom','the bottom')+crvBtn('h:water','the water line')+crvBtn('h:clouds','the clouds')+crvBtn('h:over','over them')+'</div>'+
     '<div class="row"><input type="number" id="crvh" step="10" placeholder="metres"><span>− under the sea</span>'+crvBtn('h:n','go')+'</div><div class="row">'+crvBtn('map','the map (n)')+crvBtn('above','the world from above (v)')+'</div>'+
     '<h4>time</h4><div class="row">'+['dawn','noon','dusk','midnight'].map(w=>crvBtn('t:'+w,w)).join('')+crvBtn('t:day','a day on')+'</div>'+
-    '<h4>sky and sea</h4><div class="row">'+crvBtn('s:spout','waterspout')+crvBtn('s:ring','cloud ring')+crvBtn('s:roll','roll cloud')+crvBtn('s:milky','milky sea')+'</div>'+
+    '<h4>sky and sea</h4><div class="row">'+crvBtn('s:rain','rain')+crvBtn('s:spout','waterspout')+crvBtn('s:ring','cloud ring')+crvBtn('s:roll','roll cloud')+crvBtn('s:milky','milky sea')+'</div>'+
     '<h4>animals</h4><div class="row">'+crvBtn('p:put','put one here')+crvBtn('p:be','be one')+(n?crvBtn('clear','clear the '+n):'')+'</div>'+
     '<h4>you</h4><div class="row">'+crvBtn('unhurt','unhurt',CRV.unhurt)+crvBtn('unseen','unseen',CRV.unseen)+crvBtn('stats','readout',showStats)+'</div>'+
     (cam?'<h4>views for the home screen</h4><div class="row">'+[['under','underwater'],['wood','a forest'],['dusk','sunset'],['500','500 m'],['3000','3,000 m']].map(v=>crvBtn('v:'+v[0],v[1])).join('')+'</div><div class="row">'+crvBtn('keep','keep this view')+(nh?crvBtn('forget','forget the '+nh+' kept'):'')+'</div>':'');}
@@ -24511,7 +24531,7 @@ window.cloudPx=function(m){if(m!==undefined){const v=+m;if(!(v>0))return 'cloudP
   const P=CLDP;if(!P.on)return 'this machine marches the clouds in the dome, at full size (Q.cloudRes 1 or WebGL1): cloudPx does nothing here';
   renderer.getDrawingBufferSize(P.v);const sr=Math.min(Q.cloudRes,Math.sqrt(Q.cloudPx/Math.max(1,P.v.x*P.v.y)));
   return 'the clouds march up to '+(Q.cloudPx/1e6).toFixed(2)+'M pixels: '+Math.round(P.v.x*sr)+'×'+Math.round(P.v.y*sr)+' of '+P.v.x+'×'+P.v.y+(sr>=Q.cloudRes?' (at its most here: Q.cloudRes '+Q.cloudRes+' a side)':'');};
-// cloud(what) from the console (v11.369): the rare clouds without the wait. 'ring': a shower's cold front, two minutes old, its middle 4 km ahead of the view;
+// cloud(what) from the console (v11.369): the rare clouds without the wait. 'rain': a shower 2.4 km ahead (v11.382); 'ring': a shower's cold front, two minutes old, its middle 4 km ahead of the view;
 // 'roll': the dawn roll, two minutes from you (the giant 11–45 km off; the hour stays as it is); 'wake' and 'ripples': the at() to go and see them (they need the trades). Nothing saves it.
 window.cloud=function(what){if(mode!=='play'||!player.clade)return 'start a game first';const P=player,put=q=>{if(FRONTS.length>=CLD_FNT.n)FRONTS.shift();FRONTS.push(q);};
   if(what==='ring'){const x=P.pos.x-Math.sin(P.yaw)*4000,z=P.pos.z-Math.cos(P.yaw)*4000;put({x:x,z:z,ax:x-SKY.windOff[0],az:z-SKY.windOff[1],t:120,r:0,s:0,roll:null});return 'a ring round a place 4 km ahead, spreading for '+Math.round((CLD_FNT.life-120)/60)+' minutes';}
@@ -24519,7 +24539,9 @@ window.cloud=function(what){if(mode!=='play'||!player.clade)return 'start a game
   if(what==='spout'){const x=P.pos.x-Math.sin(P.yaw)*1300,z=P.pos.z-Math.cos(P.yaw)*1300;if(sampleH(x,z)>SPT.deep-6)return 'face the open sea: a waterspout needs it, 1.3 km ahead of you';
     const R=2600,l=SPT.lag[0],cx=x+WP0*R*SPT.off+WA0*l,cz=z+WP1*R*SPT.off+WA1*l,c={ax:cx-SKY.windOff[0],az:cz-SKY.windOff[1],R:R,t:SPT.at,s:1,here:0,x:cx,z:cz,spout:false};if(CELLS.length>=SHWR.n)CELLS.shift();CELLS.push(c);
     const q=spoutBirth(c,Math.floor(t));q.ox=-WP0*R*SPT.off;q.oz=-WP1*R*SPT.off;spoutPlace(q);SPOUTS.length=0;SPOUTS.push(q);return 'a waterspout 1.3 km ahead: the mark on the sea now, the funnel in a minute, gone in '+Math.round(SPT.life/60)+'; it goes downwind with its shower';}
-  const C=CLD_CAPS.find(c=>what==='wake'?c.h>CLD_LEE.split:what==='ripples'&&c.h<=CLD_LEE.split);if(!C)return "cloud('spout'), cloud('ring'), cloud('roll'), cloud('wake') or cloud('ripples')";
+  if(what==='rain'){const x=P.pos.x-Math.sin(P.yaw)*2400,z=P.pos.z-Math.cos(P.yaw)*2400,c=cellBirth(Math.floor(t));c.ax=x-SKY.windOff[0];c.az=z-SKY.windOff[1];c.x=x;c.z=z;c.t=SHWR.grow*0.6;if(CELLS.length>=SHWR.n)CELLS.shift();CELLS.push(c);
+    return 'a shower 2.4 km ahead, full in a minute, gone in '+Math.round((SHWR.life-c.t)/60)+'; it goes downwind';}
+  const C=CLD_CAPS.find(c=>what==='wake'?c.h>CLD_LEE.split:what==='ripples'&&c.h<=CLD_LEE.split);if(!C)return "cloud('rain'), cloud('spout'), cloud('ring'), cloud('roll'), cloud('wake') or cloud('ripples')";
   const x=C.x+WA0*22000,z=C.z+WA1*22000,y=Math.atan2(WA0,WA1);return 'at('+x.toFixed(0)+',5000,'+z.toFixed(0)+','+y.toFixed(2)+',-0.35) — '+(SKY.windS<0.6?'the wind is '+(SKY.windS*100).toFixed(0)+'% of the trades now: faint':'the trades are blowing');};
 // skip(days) from the console (v11.76): the world clock moved on by that many game days, in play — for looking at what a clock brings (a moult, a hatch, a
 // brood's losses) without waiting for it; the ledger's model catches up over its next ticks (ecology.js ECO_MAX_STEP), the broods lazily (line.js
