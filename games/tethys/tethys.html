@@ -212,32 +212,33 @@ body.creator #title{opacity:0!important}
 #crv:not(.on) *{pointer-events:none!important}
 #crvhd{font-size:14px;letter-spacing:.35em;text-indent:.35em;text-align:center;padding-bottom:6px;border-bottom:1px solid rgba(200,215,225,.15)}
 #crvbody{overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(200,215,225,.25) transparent}
-#crv h4,#abvcard h4{margin:9px 0 4px;font-size:11px;font-weight:300;letter-spacing:.24em;opacity:.55}
+#crv h4{margin:9px 0 4px;font-size:11px;font-weight:300;letter-spacing:.24em;opacity:.55}
 #crv p{margin:8px 0;font-size:12px;line-height:1.6;opacity:.75}
-#crv .row,#abvcard .row{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:4px 0}
+#crv .row{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:4px 0}
 #crv .row.big{justify-content:center;margin:12px 0 4px}
-#crv i,#abvcard i{font-style:normal;padding:3px 8px;cursor:pointer;background:rgba(200,215,225,.09);transition:background .2s}
-#crv i:hover,#abvcard i:hover{background:rgba(200,215,225,.2)}
+#crv i{font-style:normal;padding:3px 8px;cursor:pointer;background:rgba(200,215,225,.09);transition:background .2s}
+#crv i:hover{background:rgba(200,215,225,.2)}
 #crv i.on{background:rgba(224,176,96,.32)}
-#crv .row span,#abvcard .row span{font-size:12px;opacity:.75}
+#crv .row span{font-size:12px;opacity:.75}
 #crv input[type=range]{flex:1;min-width:60px;height:2px;accent-color:rgba(200,215,225,.8);cursor:pointer}
 #crv .row b{font-weight:300;font-size:12px;min-width:5em;text-align:right;font-variant-numeric:tabular-nums}
 #crv input[type=number]{width:84px;font:inherit;color:inherit;background:rgba(255,255,255,.07);border:1px solid rgba(200,215,225,.25);padding:3px 6px}
-#crv .grid,#abvcard .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
-#crv .grid h4,#abvcard .grid h4{grid-column:1/-1;margin:10px 0 2px}
-#crv .an,#abvcard .an{display:flex;flex-direction:column;align-items:center;padding:4px 2px 5px;cursor:pointer;background:rgba(200,215,225,.05);transition:background .2s}
-#crv .an:hover,#abvcard .an:hover{background:rgba(200,215,225,.18)}
-#crv .an img,#abvcard .an img{width:64px;height:64px;pointer-events:none}
-#crv .an img[src=""],#abvcard .an img[src=""]{visibility:hidden}
-#crv .an span,#abvcard .an span{font-size:11px}
+#crv .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+#crv .grid h4{grid-column:1/-1;margin:10px 0 2px}
+#crv .an{display:flex;flex-direction:column;align-items:center;padding:4px 2px 5px;cursor:pointer;background:rgba(200,215,225,.05);transition:background .2s}
+#crv .an:hover{background:rgba(200,215,225,.18)}
+#crv .an img{width:64px;height:64px;pointer-events:none}
+#crv .an img[src=""]{visibility:hidden}
+#crv .an span{font-size:11px}
 #crvnote{margin:6px 0;font-size:12px;line-height:1.4;color:#e8c98c}
 #crvfoot{font-size:11px;letter-spacing:.2em;opacity:.45;text-align:center}
 #abv{position:fixed;inset:0;z-index:4;cursor:grab;pointer-events:none;opacity:0;transition:opacity .4s} /* the world from above (above.js, v11.379), on v: the picture is the game's own, this only takes the mouse and holds the marks */
 #abv.on{pointer-events:auto;opacity:1}#abv.drag{cursor:grabbing}
 #abvl{position:absolute;left:50%;transform:translateX(-50%);bottom:14px;padding:6px 16px;background:rgba(3,8,15,.5);font-size:12px;letter-spacing:.22em;color:rgba(232,240,245,.92);text-shadow:0 0 6px rgba(0,0,0,.9),0 1px 2px rgba(0,0,0,.8);font-variant-numeric:tabular-nums;white-space:pre;pointer-events:none}
 #abvme,#abvat{position:absolute;left:-8px;top:-8px;width:16px;height:16px;box-sizing:border-box;border-radius:50%;border:1.5px solid rgba(255,230,120,.95);box-shadow:0 0 5px rgba(0,0,0,.8),inset 0 0 4px rgba(0,0,0,.5);opacity:0;pointer-events:none}
-#abvcard{position:absolute;width:300px;max-height:calc(100vh - 60px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(200,215,225,.25) transparent;padding:12px 14px;box-sizing:border-box;background:rgba(3,8,15,.78);color:rgba(222,230,236,.92);font-size:13px;letter-spacing:.05em;cursor:default;opacity:0;pointer-events:none;transition:opacity .2s}
-#abvcard.on{opacity:1;pointer-events:auto}
+#abvgo{position:absolute;left:0;top:0;padding:4px 11px;background:rgba(3,8,15,.72);color:rgba(255,230,120,.97);font-size:14px;letter-spacing:.16em;cursor:pointer;opacity:0;pointer-events:none;white-space:nowrap;transition:opacity .2s,background .2s}
+#abvgo.on{opacity:1;pointer-events:auto}#abvgo:hover{background:rgba(40,52,64,.9)}#abvgo span{margin-left:10px;font-size:11px;letter-spacing:.1em;color:rgba(232,240,245,.8);font-variant-numeric:tabular-nums}
+#abv svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#abvway{fill:none;stroke:rgba(255,230,120,.9);stroke-width:2.2;stroke-dasharray:8 6;filter:drop-shadow(0 0 1.5px rgba(0,0,0,.95)) drop-shadow(0 0 3px rgba(0,0,0,.6))}
 #abvat{border-color:rgba(255,255,255,.95)}
 body.abv #compass,body.abv #biome{opacity:0!important}
 body.crvcam #compass,body.crvcam #biome{opacity:0!important}
@@ -270,12 +271,12 @@ body.crvcam #compass,body.crvcam #biome{opacity:0!important}
 <div id="zoo"><div id="zooname"></div><div id="zooline"></div><div id="zoohint"></div></div>
 <div id="lab"><div id="labpanel"></div><div id="labcap"></div><div id="crt"></div></div>
 <div id="crv"><div id="crvhd">creative</div><div id="crvbody"></div><div id="crvnote"></div><div id="crvfoot">g to close</div></div>
-<div id="abv"><div id="abvme"></div><div id="abvat"></div><div id="abvl"></div><div id="abvcard"></div></div>
+<div id="abv"><svg><polyline id="abvway"/></svg><div id="abvme"></div><div id="abvat"></div><div id="abvl"></div><div id="abvgo"></div></div>
 <div id="wmap"><canvas id="wmapc"></canvas><div id="wmapl"></div></div>
 <div id="fade" class="layer"></div>
 <canvas id="spark" class="layer"></canvas>
 <div id="stats"></div>
-<script>window.TETHYS_BUILD={v:"v11.379",wh:"68e84d5e804a50bf"};</script>
+<script>window.TETHYS_BUILD={v:"v11.380",wh:"6751c2a931c72638"};</script>
 <script>
 // loader.js — the page's loader, in tethys.html only, outside the game's bundle and before it: three.js and the world cache fetched side by side, then the
 // game. Since v11.215 (three.js-ready) three.js is loaded as a module — every release after r160 is only that — with import(); its exports are copied onto
@@ -16285,14 +16286,14 @@ function wmSample(x,z,out){
   return out;
 }
 function wmUpload(){waterMap.needsUpdate=true;floorMap.needsUpdate=true;} // v11.200: on its own — the texture's setter, read in wmBlur's optimised code, threw it out 8–19 times a session (its feedback never held)
-function wmBlur(i0,i1,j0,j1){
+function wmBlur(i0,i1,j0,j1){wmBlurN(i0,i1,j0,j1);wmUpload();}
+function wmBlurN(i0,i1,j0,j1){ // the same, the upload left to the caller (v11.380)
   for(let j=Math.max(0,j0);j<Math.min(WM_N,j1);j++)for(let i=Math.max(0,i0);i<Math.min(WM_N,i1);i++){
     let r=0,g=0,b=0,a=0,f=0,wf=0,pg=0,pf=0,n=0;
     for(let dj=-1;dj<=1;dj++){const jj=j+dj;if(jj<0||jj>=WM_N)continue;for(let di=-1;di<=1;di++){const ii=i+di;if(ii<0||ii>=WM_N)continue;const k=(jj*WM_N+ii)*4,m=jj*WM_N+ii;r+=wmRaw[k];g+=wmRaw[k+1];b+=wmRaw[k+2];a+=wmRaw[k+3];f+=fmRaw[m];wf+=wfRaw[m];pg+=pgRaw[m];pf+=pfRaw[m];n++;}}
     const k=(j*WM_N+i)*4;WM_DATA[k]=Math.round(255*clamp(r/n,0,1));WM_DATA[k+1]=Math.round(255*clamp(g/n,0,1));WM_DATA[k+2]=Math.round(255*clamp(b/n,0,1));WM_DATA[k+3]=Math.round(255*clamp(a/n,0,1));
     FM_DATA[k]=Math.round(255*clamp(f/n,0,1));FM_DATA[k+1]=Math.round(255*clamp(wf/n,0,1));FM_DATA[k+2]=Math.round(255*clamp(pg/n,0,1));FM_DATA[k+3]=Math.round(255*clamp(pf/n,0,1));
   }
-  wmUpload();
 }
 WM_O[0]=WM_A+WM_I0*WM_T+WM_HALF;WM_O[1]=WM_A+WM_J0*WM_T+WM_HALF; // the window's centre, the shaders' uWmO (0 today: −25800 + 0 + 25800)
 if(!wcMaps()){wmFill(0,WM_N,0,WM_N,4);wmBlur(0,WM_N,0,WM_N);}wcKeepMaps(); // v11.214: the first fill from the world cache when this build has one (wcache.js)
@@ -16312,12 +16313,20 @@ function wcKeepMaps(){if(WC.hit.maps){if(!WC.hit.cau)for(const k of ['mapC','map
 const WM_MOVE=Math.max(WX1-WX0,WZ1-WZ0)>2*WM_HALF;let wmGen=null,wmShifts=0;
 function wmRecentre(px,pz){if(!WM_MOVE||wmGen)return;if(Math.max(Math.abs(px-WM_O[0]),Math.abs(pz-WM_O[1]))<WM_HALF/2)return;
   const I=Math.round(((px-WM_A)/WM_T-WM_N/2)/24)*24,J=Math.round(((pz-WM_A)/WM_T-WM_N/2)/24)*24;if(I!==WM_I0||J!==WM_J0)wmGen=wmShiftGen(I-WM_I0,J-WM_J0);}
-function* wmShiftGen(di,dj){const N=WM_N;
-  for(const [A,c] of [[wmRaw,4],[fmRaw,1],[wfRaw,1],[pgRaw,1],[pfRaw,1],[WM_DATA,4],[FM_DATA,4]]){const T=A.slice(),i0=Math.max(0,-di),i1=Math.min(N,N-di);
-    for(let j=0;j<N;j++){const sj=j+dj;if(sj<0||sj>=N||i0>=i1)continue;A.set(T.subarray((sj*N+i0+di)*c,(sj*N+i1+di)*c),(j*N+i0)*c);}}
-  WM_I0+=di;WM_J0+=dj;WM_O[0]=WM_A+WM_I0*WM_T+WM_HALF;WM_O[1]=WM_A+WM_J0*WM_T+WM_HALF;wmShifts++;waterMap.needsUpdate=true;floorMap.needsUpdate=true;yield;
-  const strips=[];if(di>0)strips.push([Math.max(0,N-di),N,0,N]);if(di<0)strips.push([0,Math.min(N,-di),0,N]);if(dj>0)strips.push([0,N,Math.max(0,N-dj),N]);if(dj<0)strips.push([0,N,0,Math.min(N,-dj)]);
-  for(const [a0,a1,b0,b1] of strips){for(let j=b0;j<b1;j+=4){wmFill(a0,a1,j,Math.min(b1,j+4),4);if(((j-b0)&31)===28)yield;}wmBlur(a0-1,a1+1,b0-1,b1+1);yield;}}
+// v11.380: a slice is a few ms. It was the roll through a copy of every map (40 ms), 32 rows filled at a time (25) and a strip blurred in one go (up to 180): a freeze at the end of every long trip and now and then in a
+// fast flight. Now the maps roll in place, a map a slice; the strips are filled 4 rows and blurred 16 at a time; and the box round the player (WM_BOX texels each way: the far regions' whole reach) comes first, so the
+// regions need not wait for the rest (manageFar) where the far sea has the wide map to show meanwhile (wmFar: horizon.js wideK). A move past the whole window rolls nothing and fills once, not twice.
+const WM_BOX=120;let wmMid=false,wmFar=false;
+function wmRoll(A,c,di,dj){const N=WM_N,i0=Math.max(0,-di),i1=Math.min(N,N-di),a=dj<0?N-1:0,s=dj<0?-1:1;for(let q=0,j=a;q<N;q++,j+=s){const k=j+dj;if(k>=0&&k<N)A.copyWithin((j*N+i0)*c,(k*N+i0+di)*c,(k*N+i1+di)*c);}}
+function* wmShiftGen(di,dj){const N=WM_N,over=Math.abs(di)<N&&Math.abs(dj)<N,c0=N/2-WM_BOX,c1=N/2+WM_BOX;wmMid=false;wmFar=!over;if(over){wmRoll(WM_DATA,4,di,dj);wmRoll(FM_DATA,4,di,dj);wmUpload();}
+  WM_I0+=di;WM_J0+=dj;WM_O[0]=WM_A+WM_I0*WM_T+WM_HALF;WM_O[1]=WM_A+WM_J0*WM_T+WM_HALF;wmShifts++;yield;
+  if(over)for(const [A,c] of /** @type {[Float32Array,number][]} */([[wmRaw,4],[fmRaw,1],[wfRaw,1],[pgRaw,1],[pfRaw,1]])){wmRoll(A,c,di,dj);yield;}
+  const S=[];if(!over)S.push([0,N,0,N]);else{if(di>0)S.push([N-di,N,0,N]);if(di<0)S.push([0,-di,0,N]);if(dj>0)S.push([0,N,N-dj,N]);if(dj<0)S.push([0,N,0,-dj]);}
+  let any=false;for(const [a0,a1,b0,b1] of S){const x0=Math.max(a0,c0),x1=Math.min(a1,c1),y0=Math.max(b0,c0),y1=Math.min(b1,c1);if(x0>=x1||y0>=y1)continue;any=true;for(let j=y0;j<y1;j+=4){wmFill(x0,x1,j,j+4,4);if((j&15)===12)yield;}wmBlurN(x0-1,x1+1,y0-1,y1+1);yield;}
+  if(any){wmUpload();yield;}wmMid=true;
+  for(const [a0,a1,b0,b1] of S){for(let j=b0;j<b1;j+=4){if(j>=c0&&j<c1){if(a0<c0)wmFill(a0,Math.min(a1,c0),j,j+4,4);if(a1>c1)wmFill(Math.max(a0,c1),a1,j,j+4,4);}else wmFill(a0,a1,j,j+4,4);yield;} // the box is done, and a region may have refined it since
+    for(let j=b0-1;j<b1+1;j+=16){wmBlurN(a0-1,a1+1,j,Math.min(b1+1,j+16));yield;}}
+  wmUpload();wmFar=false;}
 
 // ---------- big structures ----------
 // Where every structure stands, per cell, from the analytic terrain and a per-(cell, type) rng: computed on
@@ -16828,12 +16837,14 @@ function farCellChanged(i,j){ // the regions that can hold the cell's block: its
 const FAR_R=FAR+FR*CELL*0.71+500,FAR_DROP=FAR_R+900;
 function manageFar(budgetMs){
   const t0=performance.now(),px=player.pos.x,pz=player.pos.z;
-  wmRecentre(px,pz);while(wmGen&&performance.now()-t0<budgetMs){if(wmGen.next().done)wmGen=null;} // the maps' window first (v11.104): never moves yet
+  wmRecentre(px,pz);const first=()=>wmGen&&!(wmMid&&wmFar&&WW.on>=1);while(first()&&performance.now()-t0<budgetMs)if(wmGen.next().done)wmGen=null; // the maps' window first (v11.104); after a trip past the whole of it, its middle, and the rest after the regions (v11.380)
+  if(first())return;
   if(!farGen){let best=null,bd=FAR_R*FAR_R;
     const L=FR*CELL,a0=Math.max(RX0,Math.floor((px-FAR_R+HALF)/L)),a1=Math.min(RX1,Math.floor((px+FAR_R+HALF)/L)),b0=Math.max(RZ0,Math.floor((pz-FAR_R+HALF)/L)),b1=Math.min(RZ1,Math.floor((pz+FAR_R+HALF)/L));
     for(let rj=b0;rj<=b1;rj++)for(let ri=a0;ri<=a1;ri++){if(regions.has(ckey(ri,rj)))continue;const dx=(ri+0.5)*L-HALF-px,dz=(rj+0.5)*L-HALF-pz,d=dx*dx+dz*dz;if(d<bd){bd=d;best=[ri,rj];}}
     if(best)farGen=genRegion(best[0],best[1]);}
   while(farGen&&performance.now()-t0<budgetMs){if(farGen.next().done){farGen=null;break;}}
+  while(wmGen&&!farGen&&performance.now()-t0<budgetMs)if(wmGen.next().done)wmGen=null;
   for(const reg of farList){if(Math.hypot(reg.cx-px,reg.cz-pz)>FAR_DROP+reg.ext){dropRegion(reg);break;}}
 }
 function farPending(){const px=player.pos.x,pz=player.pos.z,L=FR*CELL,a0=Math.max(RX0,Math.floor((px-FAR_R+HALF)/L)),a1=Math.min(RX1,Math.floor((px+FAR_R+HALF)/L)),b0=Math.max(RZ0,Math.floor((pz-FAR_R+HALF)/L)),b1=Math.min(RZ1,Math.floor((pz+FAR_R+HALF)/L));let n=(farGen?1:0)+(wmGen?1:0); // the far regions manageFar still owes within FAR_R, and its maps' window (v11.189: the boot waits for none)
@@ -18725,11 +18736,11 @@ const HZ_SEA_MAT=hzMat(HZ_VS_HEAD+'uniform float uHzIn;void main(){vec3 q=positi
 // block of WW.k texels first, straight between them; then every texel of a block whose floor differs from its neighbours' by WW.tol of the map's range (the open deep is one colour for 100 km), nearest first.
 const WW={n:[512,320],k:8,ms:4,from:400,tol:0.02,edge:[0.44,0.49],up:20,gen:null,done:false,on:0,f:0,n1:0,cost:0,data:new Uint8Array(512*320*8),tex:null};
 WW.tex=new THREE.DataTexture(WW.data,WW.n[0],WW.n[1]*2,THREE.RGBAFormat,THREE.UnsignedByteType);WW.tex.minFilter=WW.tex.magFilter=THREE.LinearFilter;WW.tex.wrapS=WW.tex.wrapT=THREE.ClampToEdgeWrapping;WW.tex.generateMipmaps=false;
-const WW_GLSL='uniform sampler2D uWide;uniform float uWideK;\nfloat wideK(vec2 m){vec2 e=abs(m-0.5);return uWideK*smoothstep('+WW.edge[0].toFixed(2)+','+WW.edge[1].toFixed(2)+',max(e.x,e.y));}\n'+
+const WW_GLSL='uniform sampler2D uWide;uniform float uWideK;uniform float uWideF;\nfloat wideK(vec2 m){vec2 e=abs(m-0.5);return uWideK*max(uWideF,smoothstep('+WW.edge[0].toFixed(2)+','+WW.edge[1].toFixed(2)+',max(e.x,e.y)));}\n'+
   'vec4 wideT(vec2 m,float hi){vec2 w=((m-0.5)*'+(2*WM_HALF).toFixed(1)+'+uWmO-vec2('+WX0.toFixed(1)+','+WZ0.toFixed(1)+'))/vec2('+(WX1-WX0).toFixed(1)+','+(WZ1-WZ0).toFixed(1)+');w.y=(clamp(w.y,'+(0.5/WW.n[1]).toFixed(6)+','+(1-0.5/WW.n[1]).toFixed(6)+')+hi)*0.5;return texture2D(uWide,w);}\n'+
   'vec4 wideW(vec2 m){float k=wideK(m);vec4 a=texture2D(uWaterMap,m);return k>0.0?mix(a,wideT(m,0.0),k):a;}\nvec4 wideF(vec2 m){float k=wideK(m);vec4 a=texture2D(uFloorMap,m);return k>0.0?mix(a,wideT(m,1.0),k):a;}\n';
 {const mk='varying float vFogDepth;varying vec3 vFogPos;varying vec3 vFogRel;',F=HZ_SEA_MAT.fragmentShader;if(F.split(mk).length!==2)console.warn('the far sea: the fog chunk is not as the wide map expects');else HZ_SEA_MAT.fragmentShader=F.replace(/texture2D\(uFloorMap,/g,'wideF(').replace(/texture2D\(uWaterMap,/g,'wideW(').replace(mk,mk+'\n'+WW_GLSL);}
-HZ_SEA_MAT.uniforms.uHzGl={value:1};HZ_SEA_MAT.uniforms.uWide={value:WW.tex};HZ_SEA_MAT.uniforms.uWideK={value:0};
+HZ_SEA_MAT.uniforms.uHzGl={value:1};HZ_SEA_MAT.uniforms.uWide={value:WW.tex};HZ_SEA_MAT.uniforms.uWideK={value:0};HZ_SEA_MAT.uniforms.uWideF={value:0}; // uWideF (v11.380): the wide map all over, while the window is somewhere new and not filled (far.js wmFar)
 function wwTexel(i,j,o){const x=WX0+(i+0.5)/WW.n[0]*(WX1-WX0),z=WZ0+(j+0.5)/WW.n[1]*(WZ1-WZ0),s=sample(x,z),c=waterColor(s),p=plankTexel(x,z,s,wmTx);o[0]=c[0];o[1]=c[1];o[2]=c[2];o[3]=p[2];o[4]=clamp(-s.h/FM_SCALE,0,1);o[5]=waveEnergy(x,z,s);o[6]=p[0];o[7]=p[1];WW.n1++;} // far.js wmFill's eight
 function wwPut(i,j,o){const D=WW.data,a=(j*WW.n[0]+i)*4,b=a+D.length/2;for(let c=0;c<4;c++){D[a+c]=Math.round(255*clamp(o[c],0,1));D[b+c]=Math.round(255*clamp(o[4+c],0,1));}}
 function* wwGen(cx,cz){const [nx,nz]=WW.n,k=WW.k,bx=nx/k,bz=nz/k,C=new Float32Array(bx*bz*8),o=new Float32Array(8);
@@ -18740,7 +18751,7 @@ function* wwGen(cx,cz){const [nx,nz]=WW.n,k=WW.k,bx=nx/k,bz=nz/k,C=new Float32Ar
   for(let j=0;j<bz;j++)for(let i=0;i<bx;i++){let lo=2,hi=-1;for(let b=Math.max(0,j-1);b<=Math.min(bz-1,j+1);b++)for(let a=Math.max(0,i-1);a<=Math.min(bx-1,i+1);a++){const d=C[(b*bx+a)*8+4];if(d<lo)lo=d;if(d>hi)hi=d;}
     if(hi-lo>WW.tol)L.push([i,j,Math.hypot(WX0+(i+0.5)/bx*(WX1-WX0)-cx,WZ0+(j+0.5)/bz*(WZ1-WZ0)-cz)]);}
   L.sort((p,q)=>p[2]-q[2]);for(const q of L){for(let j=q[1]*k;j<(q[1]+1)*k;j++){for(let i=q[0]*k;i<(q[0]+1)*k;i++){wwTexel(i,j,o);wwPut(i,j,o);}yield;}}}
-function wwStep(dt){if(WW.on>0&&WW.on<1)WW.on=Math.min(1,WW.on+dt);HZ_SEA_MAT.uniforms.uWideK.value=WW.on;WW.f++;if(WW.done||camera.position.y<WW.from||HZ&&(hzG||HZ.queue.length)&&WW.on)return;
+function wwStep(dt){if(WW.on>0&&WW.on<1)WW.on=Math.min(1,WW.on+dt);HZ_SEA_MAT.uniforms.uWideK.value=WW.on;{const F=HZ_SEA_MAT.uniforms.uWideF;F.value=wmFar?1:Math.max(0,F.value-2*dt);}WW.f++;if(WW.done||camera.position.y<WW.from||HZ&&(hzG||HZ.queue.length)&&WW.on)return;
   if(!WW.gen)WW.gen=wwGen(camera.position.x,camera.position.z);const t0=performance.now();while(performance.now()-t0<WW.ms)if(WW.gen.next().done){WW.done=true;WW.gen=null;WW.tex.needsUpdate=true;break;}WW.cost+=performance.now()-t0;if(WW.on&&WW.f%WW.up===0)WW.tex.needsUpdate=true;}
 if(HZ_SEA_MAT.extensions)HZ_SEA_MAT.extensions.derivatives=true; // fwidth (seaRough, ripVar) on WebGL1 (a ShaderMaterial has the object; the stub's has none)
 HZ_SEA_MAT.uniforms.uHzIn={value:FAR*HZ_SEA0};HZ_SEA_MAT.uniforms.uBody=surfaceU.uBody;HZ_SEA_MAT.uniforms.uWin=surfaceU.uWin;HZ_SEA_MAT.uniforms.uRain=surfaceU.uRain;HZ_SEA_MAT.uniforms.uHzKey=HZ_LIT.key;HZ_SEA_MAT.uniforms.uHzFS=HZ_LIT.fs;HZ_SEA_MAT.uniforms.uHzFG=HZ_LIT.fg;HZ_SEA_MAT.uniforms.uCauG={value:CAU_GTEX};HZ_SEA_MAT.uniforms.uWindOff=windOffU; // v11.237: where the disc starts this frame (hzIn); its rings nearer are drawn onto it. v11.289: the surface's own objects
@@ -18859,7 +18870,9 @@ function hzHighBuild(){const K=HZ_HIGHS.rings,S=HZ_HIGHS.seg,p=[0,0,0],c=[1,1,1]
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));g.setIndex(ix);hzSeaHi=new THREE.Mesh(g,HZ_SEA_MAT);hzSeaHi.frustumCulled=false;hzSeaHi.visible=false;hzScene.add(hzSeaHi);}
 function hzRim(h){return Math.max(HZ_FAR,HZ_HIGHS.out*Math.sqrt(2*HZ_R*Math.max(h,0)));} // m: how far the far pass reaches from an eye h over the tide
 function hzPlanes(h){const far=hzRim(h),near=Math.max(HZ_NEAR,HZ_HIGHS.near*(h-HZ_HIGHS.top));if(hzCam.far!==far||hzCam.near!==near){hzCam.far=far;hzCam.near=near;hzCam.updateProjectionMatrix();}
-  const hi=h>HZ_HIGH*FAR;if(hi&&!hzSeaHi)hzHighBuild();hzSea.visible=!hi;if(hzSeaHi){hzSeaHi.visible=hi;hzSeaHi.scale.set(far,1,far);hzSeaHi.position.set(camera.position.x,TIDE,camera.position.z);}HZ_SEA_MAT.uniforms.uHzGl.value=lerp(1,HZ_HIGHS.gl[0],smooth(HZ_HIGHS.gl[1],HZ_HIGHS.gl[2],h));HZ_TERRAIN_MAT.uniforms.uHzCut.value=hi?TIDE:-1e9;}
+  const hi=h>HZ_HIGH*FAR;if(hi&&!hzSeaHi)hzHighBuild();hzSea.visible=!hi;if(hzSeaHi){hzSeaHi.visible=hi;hzSeaHi.scale.set(far,1,far);hzSeaHi.position.set(camera.position.x,TIDE,camera.position.z);}HZ_SEA_MAT.uniforms.uHzGl.value=lerp(1,HZ_HIGHS.gl[0],smooth(HZ_HIGHS.gl[1],HZ_HIGHS.gl[2],h));HZ_TERRAIN_MAT.uniforms.uHzCut.value=hi?TIDE:-1e9;
+  HZ_TERRAIN_MAT.uniforms.uHzMin.value=CRV.fill?HZ_FILL*(1-smooth(20,60,camera.position.y-sampleH(camera.position.x,camera.position.z))):FAR*HZ_SEA0;}
+const HZ_FILL=230; // m (v11.380): after a trip the far regions round the end take 2-5 s to build. Until they stand the horizon's own land is drawn from here, just past the nine cells, and they come up over it; from right under the eye while it is well over the ground, where no triangle of it can stand over the eye
 function hzStep(){if(!HZ)return;const t0=performance.now();try{while(performance.now()-t0<HZ_MS){if(!hzG){const q=HZ.queue.shift();if(!q)return;q.queued=false;if(HZ.built.has(q))continue;hzG=hzMember(q);}if(hzG.next().done)hzG=null;}}catch(e){hzG=null;console.warn('the horizon tier could not build: '+e.message);}} // the queue's members one at a time, HZ_MS a frame (v11.113)
 // The field (v11.344, LAND.md decided 19; scene.js WOOD_FIELD): the wood past the regions, to WOOD_FIELD.far — crowns made from the horizon's own land
 // as each member is built (hzLat: its lattice's heights and aWood, kept where it has any wood), in tiles of WOOD_FIELD.tile lattice steps made as the
@@ -20061,7 +20074,7 @@ document.addEventListener('pointerlockchange',()=>{if(wmap.open&&document.pointe
 //   time, the sky's rare things, the animals by their pictures — put one here, or be one;
 //   unhurt (nothing wounds you, starves you or ends the line; on by default) and unseen (no animal minds you).
 // While you fly, look through the camera or travel no animal sees you or touches you (crvGhost, player.js playerGone). The console's tp, at, hover and skip are as they were, in any game.
-const CRV={on:false,open:false,page:'main',sure:false,mv:'',back:'',spd:20,unhurt:true,unseen:false,still:false,vx:0,vy:0,vz:0,lx:NaN,ly:0,lz:0,px:0,py:0,pz:0,byaw:0,made:[],go:null,note:'',noteT:0,key:'',drawn:''}; // mv: '' play, 'fly', 'cam', 'go' (on the way); back: what it goes back to when the camera or the way ends; v: the flight's velocity; l: the body as last drawn (the camera's ride); p, byaw: where the camera left the animal; made: the animals put here
+const CRV={on:false,open:false,page:'main',sure:false,mv:'',back:'',spd:20,unhurt:true,unseen:false,still:false,vx:0,vy:0,vz:0,lx:NaN,ly:0,lz:0,px:0,py:0,pz:0,byaw:0,made:[],go:null,fill:false,note:'',noteT:0,key:'',drawn:''}; // mv: '' play, 'fly', 'cam', 'go' (on the way); back: what it goes back to when the camera or the way ends; v: the flight's velocity; l: the body as last drawn (the camera's ride); p, byaw: where the camera left the animal; made: the animals put here; fill: after a trip, the horizon's land stands in for the far regions not yet built (v11.380, horizon.js HZ_FILL)
 // spd m/s: least, most, a wheel's notch; hard: shift's share more; ease 1/s; top m: the highest it goes; put: the most animals put here at once, school: of a schooling kind at a click; over: m over the clouds' tops; dive: the deepest a click on the map leaves an animal
 const CRV_K={spd:[2,500],notch:1.25,hard:3,ease:6,top:12000,put:80,school:12,over:350,dive:25};
 // the way (crvGo): T s: base, per doubling of the distance (km), least, most; up: the height it climbs over the higher end, a share of the distance [share, least, most] m; clear m over the highest ground on the line; look: the pitch at the top;
@@ -20114,17 +20127,19 @@ function crvGo(x,y,z,after,look){ // to x, y, z in sight, then `after` ('' or 'f
   const c=camera.position,D=Math.hypot(x-c.x,z-c.z),K=CRV_GO,far=D>K.short,yaw=look?look[0]:far?Math.atan2(-(x-c.x),-(z-c.z)):P.yaw,pit=look?look[1]:far?-0.12:P.pitch,wy=far?Math.atan2(-(x-c.x),-(z-c.z)):yaw,dy=Math.abs(y-c.y);
   crvEnd(x,y,z,yaw,pit,cam,_crvF);let top=Math.max(c.y,_crvF.y);if(far){let g=-1e9;for(let k=0;k<=40;k++)g=Math.max(g,sampleH(lerp(c.x,x,k/40),lerp(c.z,z,k/40)));top=Math.min(CRV_K.top+2000,Math.max(top+clamp(D*K.up[0],K.up[1],K.up[2]),g+K.clear));}
   if(!cam){releaseAll(P);P.hold=null;for(const q of creatures)if(q.target===P)dropTarget(q);}TP_HOLD=NaN;
-  CRV.go={x0:c.x,y0:c.y,z0:c.z,x1:x,y1:y,z1:z,ex:_crvF.x,ey:_crvF.y,ez:_crvF.z,yaw0:P.yaw,pit0:P.pitch,yawM:wy,yaw1:yaw,pit1:pit,top:top,far:far,s:0,T:far?clamp(K.T[0]+K.T[1]*Math.log2(1+D/1000),K.T[2],K.T[3]):clamp(0.8+dy/900,0.9,2.6),wait:0,cam:cam,after:after||''};
-  CRV.back=cam?CRV.back:after||'';CRV.mv='go';CRV.vx=CRV.vy=CRV.vz=0;P.vel.set(0,0,0);return true;}
-function crvTravel(dt){const P=player,G=CRV.go,K=CRV_GO,c=camera.position;if(!G)return;let v=dt/G.T;
+  CRV.go={x0:c.x,y0:c.y,z0:c.z,x1:x,y1:y,z1:z,ex:_crvF.x,ey:_crvF.y,ez:_crvF.z,yaw0:P.yaw,pit0:P.pitch,yawM:wy,yaw1:yaw,pit1:pit,top:top,far:far,s:0,T:far?clamp(K.T[0]+K.T[1]*Math.log2(1+D/1000),K.T[2],K.T[3]):clamp(0.8+dy/900,0.9,2.6),wait:0,cam:cam,after:after||'',from:null};
+  CRV.back=cam?CRV.back:after||'';CRV.mv='go';CRV.fill=CRV.fill||far;CRV.vx=CRV.vy=CRV.vz=0;P.vel.set(0,0,0);return true;}
+function crvFarMs(){if(!CRV.go&&farPending()===0)CRV.fill=false;return !CRV.go?5:cellsPending()?1:9;} // v11.380: the far regions' share of a frame round a trip: the near cells first, then most of it, then a little till they stand
+function crvTravel(dt){const P=player,G=CRV.go,K=CRV_GO,c=camera.position;if(!G)return;let v=dt/G.T;const F=G.from&&G.from.s<1?G.from:null;if(ABV.ck)ABV.ck=ABV.ck<0.002?0:ABV.ck*Math.exp(-4*dt);if(F){F.s=Math.min(1,F.s+dt/F.T);if(F.s<1)v=0;} // from the view above: the eye first comes to rest behind the animal, and only then is it picked up: seen here, then moved (above.js abvGo)
   if(G.far&&G.s>K.hold&&G.wait<K.wait&&!crvReady(G.x1,G.z1)){v*=0.12;G.wait+=dt;} // the world under the end is not all there: slower, a while
   G.s=Math.min(1,G.s+v);const s=G.s,q=clamp((s-0.05)/0.9,0,1),h=q*q*q*(q*(q*6-15)+10),e=smooth(0,1,s);
   if(G.far){const up=smooth(0,0.34,s),dn=smooth(0.5,1,s);c.set(lerp(G.x0,G.ex,h),s<0.5?lerp(G.y0,G.top,up):lerp(G.top,G.ey,dn),lerp(G.z0,G.ez,h));P.yaw=wrapA(G.yaw0+wrapA(G.yawM-G.yaw0)*smooth(0,0.22,s)+wrapA(G.yaw1-G.yawM)*smooth(0.62,1,s));P.pitch=lerp(lerp(G.pit0,K.look,smooth(0.02,0.35,s)),G.pit1,smooth(0.6,1,s));}
   else{c.set(lerp(G.x0,G.ex,e),lerp(G.y0,G.ey,e),lerp(G.z0,G.ez,e));P.yaw=wrapA(G.yaw0+wrapA(G.yaw1-G.yaw0)*e);P.pitch=lerp(G.pit0,G.pit1,e);}
   if(s<1){const g=groundAt(c.x,c.z)+0.8;if(c.y<g)c.y=g;}
   if(G.far&&s>K.load||!G.far)P.pos.set(G.x1,c.y,G.z1);else P.pos.set(c.x,c.y,c.z);
-  const dip=G.cam||P.fp?0:camDip(P.clade);camSide(P,c,dt);applyCam();crvLookQ(P.yaw,P.pitch-dip);const lx=T1.x,ly=T1.y,lz=T1.z;
+  const dip=G.cam||P.fp?0:camDip(P.clade);if(!F)camSide(P,c,dt);applyCam();crvLookQ(P.yaw,P.pitch-dip);let lx=T1.x,ly=T1.y,lz=T1.z;
   if(!G.cam){const C=P.clade,arm=P.fp?0:camArm(C),cp=Math.cos(P.pitch),b=P.g.position;b.set(c.x-Math.sin(P.yaw)*cp*arm,c.y+Math.sin(P.pitch)*arm-(P.fp?0:arm*CAM_LIFT),c.z-Math.cos(P.yaw)*cp*arm);P.byaw=P.yaw;P.bpitch=0.4*P.pitch;faceQ(P);P.g.updateMatrix();plight.position.set(b.x,b.y+1,b.z);} // the animal goes with you, where the camera has it
+  if(F){abvFrom(F,c);camSide(P,c,dt);crvLookQ(wrapA(F.yaw+wrapA(P.yaw-F.yaw)*smooth(0.1,0.85,F.s)),lerp(F.pit,P.pitch-dip,smooth(0.35,1,F.s)));lx=T1.x;ly=T1.y;lz=T1.z;}
   T1.set(lx,ly,lz);camNearSet(camNearFor(P,T1));if(s>=1)crvArrive();}
 function crvArrive(){const P=player,G=CRV.go;if(!G)return;P.pos.set(G.x1,G.y1,G.z1);if(!crvReady(G.x1,G.z1))cellsAround();CRV.go=null;CRV.lx=NaN;
   if(G.cam){P.pos.copy(camera.position);CRV.mv='cam';}else{P.pos.y=Math.max(P.pos.y,groundAt(P.pos.x,P.pos.z)+crvClear(P));P.g.position.copy(P.pos);CRV.mv=G.after;P.wasGrounded=true;P.wet=waveH(P.pos.x,P.pos.z)>P.pos.y;if(!G.after&&P.clade.flies)flyStart(P);}crvDraw();}
@@ -20228,14 +20243,16 @@ document.addEventListener('pointerlockchange',()=>{if(CRV.open&&document.pointer
 // back. It is the game, not a picture of it: horizon.js's far land and sea, the clouds and their shadows as they stand, the hour's light. The `n` map stays beside it (the person: "keep both maps yes").
 //   the wheel zooms about the cursor, a drag or w a s d pans; the ring is where you are;
 //   u puts the clouds aside, as on the `n` map: under a wet week's deck there is no island to see;
-//   in creative mode a click on a place asks: go there, or be one of the animals that live there (abvLives: the ledger's own rows, creatures_defs.js SPAWN), and the eye comes down to it.
+//   in creative mode a click draws the way to a place, and `go` takes you: what you are is the panel's (g), not asked here (the person, 23 Dec 2026).
 // The world goes on underneath, as it does under the `n` map: the animal floats where it was left, and a wound or a death brings the eye down. In a plain game it is a view and nothing else.
-// The eye never comes nearer the ground than ABV_K.low by itself: under that the land near it is the fine ground's (chunks.js, far.js), which stands round the animal alone. The way down to a new place puts the
-// animal there first, out of sight under the clouds, and waits at ABV_K.hold for its ground (crvReady, farPending), so nothing is seen being made.
-const ABV={on:false,ph:'',s:0,T:1,x:0,z:0,h:0,hT:0,ax:0,az:0,hv:0,ex:0,ey:0,ez:0,yaw0:0,pit0:0,yaw:0,pit:0,hurt:0,wait:0,dest:false,drag:null,moved:0,mx:0,my:0,pick:null,said:'',clear:false,ck:0,best:null,held:false,vx:0,vz:0,k:{},b:null}; // ph: 'up', 'view', 'back', 'down'; s: the way's share; x, z: the ground under the view's middle; h: the eye over it (m), hT where the wheel has it going, ax, az the place that holds still meanwhile; hv: the height it opens at (kept); e, yaw0, pit0: where a way began; pick: the place clicked; v: the keys' pan, k its keys (its own: the game's `keys` would swim the animal); b: the way back to over the animal (abvShow); clear: the clouds put aside (u), ck how far they are (the sky's own threshold raised, atmosphere.js, so they thin and come back rather than blink)
-// low, top m: the eye's least and most over the ground; open: the first time's height; notch: the wheel's; ease 1/s; pit: the look down at `low` and from `pitH` up; T: s of a way [base, a doubling of the height's more, least, most]; hold m: where the way down waits for the ground, wait s at most; pan: heights a second; ms: the cells' share of a frame on the way; near: how far round a click what lives there is looked for: m, or a share of the height (a pixel is 40 m from 40 km)
-const ABV_K={low:2300,top:210000,open:42000,notch:1.22,ease:7,pit:[-0.85,-1.42],pitH:60000,T:[1.7,0.24,2.2,5.6],h0:8,hold:2600,wait:7,pan:0.7,ms:10,near:[700,0.03],lives:12,drag:5};
-const abvEl=document.getElementById('abv'),abvL=document.getElementById('abvl'),abvMe=document.getElementById('abvme'),abvAt=document.getElementById('abvat'),abvCard=document.getElementById('abvcard');
+// The eye never comes nearer the ground than ABV_K.low by itself: under that the land near it is the fine ground's (chunks.js, far.js), which stands round the animal alone.
+// To another place (v11.380, creative mode): a click draws the way there from where you are, and enter, `go` or a click on its end sets off. The eye drops back to the animal, which is picked up from where it stands and
+// carried over as from the `n` map (creative.js crvGo). To v11.379 the eye went down to the place by itself (the person: "you click on a new area and just sort of materialize there … the act of flying from where you
+// are to where you want to be … is infinitely more fun"; and of a first try that dived straight from the view: "I'm here, then I'm picked up and move over here").
+const ABV={on:false,ph:'',s:0,T:1,x:0,z:0,h:0,hT:0,ax:0,az:0,hv:0,ex:0,ey:0,ez:0,yaw0:0,pit0:0,yaw:0,pit:0,hurt:0,drag:null,moved:0,mx:0,my:0,pick:null,said:'',clear:false,ck:0,held:false,vx:0,vz:0,k:{},b:null,line:'',dist:''}; // ph: 'up', 'view', 'back', 'down'; s: the way's share; x, z: the ground under the view's middle; h: the eye over it (m), hT where the wheel has it going, ax, az the place that holds still meanwhile; hv: the height it opens at (kept); e, yaw0, pit0: where a way began; pick: the place clicked; v: the keys' pan, k its keys (its own: the game's `keys` would swim the animal); b: the way back to over the animal (abvShow); clear: the clouds put aside (u), ck how far they are (the sky's own threshold raised, atmosphere.js, so they thin and come back rather than blink)
+// low, top m: the eye's least and most over the ground; open: the first time's height; notch: the wheel's; ease 1/s; pit: the look down at `low` and from `pitH` up; T: s of a way [base, a doubling of the height's more, least, most]; pan: heights a second;
+const ABV_K={low:2300,top:210000,open:42000,notch:1.22,ease:7,pit:[-0.85,-1.42],pitH:60000,T:[1.7,0.24,2.2,5.6],h0:8,pan:0.7,drag:5};
+const abvEl=document.getElementById('abv'),abvL=document.getElementById('abvl'),abvMe=document.getElementById('abvme'),abvAt=document.getElementById('abvat'),abvBtn=document.getElementById('abvgo'),abvWay=document.getElementById('abvway');
 const _abvP=V3(0,0,0),_abvD=V3(0,0,0),_abvE={x:0,y:0,z:0,yaw:0,pit:0};
 function abvGround(x,z){return Math.max(0,sampleH(x,z));}
 function abvPitch(h){const K=ABV_K,u=clamp(Math.log(h/K.low)/Math.log(K.pitH/K.low),0,1);return lerp(K.pit[0],K.pit[1],u);}
@@ -20245,71 +20262,68 @@ function abvHome(o){const P=player,b=crvPos(P);if(CRV.mv==='cam'||CRV.go&&CRV.go
 function abvBody(c,on){const b=document.body;if(b&&b.classList)b.classList.toggle(c,on);} // the tests' page has none
 function abvKeys(){for(const k in keys)keys[k]=false;ABV.k={};mouseGrab=false;drag=null;}
 function abvShow(on){const P=player;if(on){if(ABV.on||mode!=='play'||!P.g||P.dead||CRV.mv==='go'||wmap.open||fxOpen)return;
-    crvShow(false);unlock();abvKeys();const c=camera.position;ABV.on=true;ABV.ph='up';ABV.s=0;ABV.ex=c.x;ABV.ey=c.y;ABV.ez=c.z;const h=abvHome(_abvE);ABV.yaw0=h.yaw;ABV.pit0=h.pit;ABV.hurt=P.lastHurt;ABV.dest=false;ABV.vx=ABV.vz=0;
+    crvShow(false);unlock();abvKeys();const c=camera.position;ABV.on=true;ABV.ph='up';ABV.s=0;ABV.ex=c.x;ABV.ey=c.y;ABV.ez=c.z;const h=abvHome(_abvE);ABV.yaw0=h.yaw;ABV.pit0=h.pit;ABV.hurt=P.lastHurt;ABV.vx=ABV.vz=0;
     ABV.x=c.x;ABV.z=c.z;ABV.h=ABV.hT=ABV.hv||ABV_K.open;ABV.ax=ABV.x;ABV.az=ABV.z;abvTime();abvCard0();abvEl.classList.add('on');abvBody('abv',true);return;}
-  if(!ABV.on||ABV.ph==='down'||ABV.ph==='back')return;if(ABV.ph==='view'&&!ABV.dest){const b=crvPos(P),D=Math.hypot(b.x-ABV.x,b.z-ABV.z); // panned away: out until both places are in sight, over the animal, and then down (or it would skim the sea all the way)
+  if(!ABV.on||ABV.ph==='down'||ABV.ph==='back')return;if(ABV.ph==='view'){const b=crvPos(P),D=Math.hypot(b.x-ABV.x,b.z-ABV.z); // panned away: out until both places are in sight, over the animal, and then down (or it would skim the sea all the way)
     if(D>1.1*ABV.h){const h1=Math.min(ABV_K.top,Math.max(ABV.h,D*0.9));ABV.b={x0:ABV.x,z0:ABV.z,h0:ABV.h,x1:b.x,z1:b.z,h1:h1};ABV.hv=ABV.hT;ABV.ph='back';ABV.s=0;ABV.T=clamp(0.7+0.4*Math.log(h1/ABV.h)+0.25*D/h1,0.9,4);abvCard0();abvEl.classList.remove('on');return;}ABV.hv=ABV.hT;}
   abvDown();}
-function abvDown(){ABV.ph='down';ABV.s=0;ABV.wait=0;const c=camera.position;ABV.ex=c.x;ABV.ey=c.y;ABV.ez=c.z;ABV.yaw0=ABV.yaw;ABV.pit0=ABV.pit;abvTime();abvCard0();abvEl.classList.remove('on');}
+function abvDown(){ABV.ph='down';ABV.s=0;const c=camera.position;ABV.ex=c.x;ABV.ey=c.y;ABV.ez=c.z;ABV.yaw0=ABV.yaw;ABV.pit0=ABV.pit;abvTime();abvCard0();abvEl.classList.remove('on');}
 function abvTime(){const K=ABV_K,up=ABV.ph==='up'?ABV.h:Math.max(ABV.ey-abvHome(_abvE).y,10);ABV.T=clamp(K.T[0]+K.T[1]*Math.log2(1+up/K.h0),K.T[2],K.T[3]);}
 function abvFar(){return ABV.on&&(ABV.ph==='view'||ABV.ph==='back');} // nothing of the main pass is within its far plane (ABV_K.low over it): horizon.js leaves it out
 function abvStop(){if(!ABV.on)return;ABV.on=false;ABV.ck=0;ABV.ph='';ABV.drag=null;abvCard0();abvEl.classList.remove('on');abvBody('abv',false);} // at once: the menu, a death, tp() and at()
 function abvCam(dt){ // the camera while the view is up (player.js camFrame)
-  const P=player,c=camera.position,K=ABV_K;if(P.dead){abvStop();camFrame(1);return;}ABV.ck+=((ABV.clear&&ABV.ph!=='down'?1:0)-ABV.ck)*(1-Math.exp(-3*dt));if(ABV.ck<0.002)ABV.ck=0;if(P.lastHurt!==ABV.hurt&&!ABV.dest&&(ABV.ph==='up'||ABV.ph==='view'))abvShow(false);
+  const P=player,c=camera.position,K=ABV_K;if(P.dead){abvStop();camFrame(1);return;}ABV.ck+=((ABV.clear&&ABV.ph!=='down'?1:0)-ABV.ck)*(1-Math.exp(-3*dt));if(ABV.ck<0.002)ABV.ck=0;if(P.lastHurt!==ABV.hurt&&(ABV.ph==='up'||ABV.ph==='view'))abvShow(false);
   if(ABV.ph==='view'){const kk=ABV.k,fx=(kk.KeyD||kk.ArrowRight?1:0)-(kk.KeyA||kk.ArrowLeft?1:0),fz=(kk.KeyS||kk.ArrowDown?1:0)-(kk.KeyW||kk.ArrowUp?1:0),e=1-Math.exp(-K.ease*dt),v=K.pan*ABV.h;ABV.vx+=(fx*v-ABV.vx)*e;ABV.vz+=(fz*v-ABV.vz)*e;
     const h1=ABV.h*Math.exp(Math.log(ABV.hT/ABV.h)*e),k=h1/ABV.h;ABV.h=h1;ABV.x=worldX(ABV.ax+(ABV.x-ABV.ax)*k+ABV.vx*dt,25);ABV.z=worldZ(ABV.az+(ABV.z-ABV.az)*k+ABV.vz*dt,25);
     const o=abvEye(_abvE);c.set(o.x,o.y,o.z);ABV.yaw=o.yaw;ABV.pit=o.pit;}
   else if(ABV.ph==='back'){const b=ABV.b;ABV.s=Math.min(1,ABV.s+dt/ABV.T);const s=0.35*ABV.s+0.65*smooth(0,1,ABV.s),k=Math.log(b.h1/b.h0),w=k>0.01?(Math.exp(k*s)-1)/(Math.exp(k)-1):s;ABV.h=ABV.hT=lerp(b.h0,b.h1,w);ABV.x=lerp(b.x0,b.x1,w);ABV.z=lerp(b.z0,b.z1,w);const o=abvEye(_abvE);c.set(o.x,o.y,o.z);ABV.yaw=o.yaw;ABV.pit=o.pit;}
-  else{const down=ABV.ph==='down';let v=dt/ABV.T;const o=down?abvHome(_abvE):abvEye(_abvE);
-    if(down&&ABV.dest&&c.y-o.y<K.hold*1.6&&ABV.wait<K.wait&&!(crvReady(P.pos.x,P.pos.z)&&farPending()===0)){v*=c.y-o.y<K.hold?0:0.3;ABV.wait+=dt;}
+  else{const down=ABV.ph==='down';const v=dt/ABV.T,o=down?abvHome(_abvE):abvEye(_abvE);
     ABV.s=Math.min(1,ABV.s+v);const s=0.35*ABV.s+0.65*smooth(0,1,ABV.s),far=down?ABV.ey-o.y:o.y-ABV.ey,k=Math.log(Math.max(far,K.h0*2)/K.h0),u=down?1-s:s,w=(Math.exp(k*u)-1)/(Math.exp(k)-1); // by even shares of the height's logarithm: each second as much farther as the last
     const t=smooth(down?0.4:0.05,down?0.97:0.65,ABV.s),q=down?1-w:w;c.set(lerp(ABV.ex,o.x,q),lerp(ABV.ey,o.y,q),lerp(ABV.ez,o.z,q));ABV.yaw=wrapA(ABV.yaw0+wrapA(o.yaw-ABV.yaw0)*t);ABV.pit=lerp(ABV.pit0,o.pit,t);
     if(ABV.s<1){const g=groundAt(c.x,c.z)+0.8;if(c.y<g)c.y=g;}}
   camSide(P,c,dt);applyCam();crvLookQ(ABV.yaw,ABV.pit);plight.position.set(P.g.position.x,P.g.position.y+1,P.g.position.z);camNearSet(camNearFor(P,T1));
   if(ABV.ph!=='view'&&ABV.s>=1){if(ABV.ph==='up')ABV.ph='view';else if(ABV.ph==='back')abvDown();else abvDone();}
   abvHud();}
-function abvDone(){const to=ABV.dest;abvStop();if(to&&CRV.go)crvArrive();CRV.lx=NaN;if(!isTouch&&mode==='play')tryLock();}
+function abvDone(){abvStop();CRV.lx=NaN;if(!isTouch&&mode==='play')tryLock();}
 // ---------- to a place ----------
-function abvTop(id,x,z){let top=0;const h=sampleH(x,z);for(const e of SPAWN)if(e.kind===id&&!e.land&&e.env&&e.env.h&&h<=e.env.h[1]+60)top=Math.min(top,e.env.h[1]);return top;} // the top of the depths a kind lives in here (0: the surface)
-function abvGo(x,z,id){const P=player,at=id&&ABV.best&&ABV.best.get(id);if(at){x=at.x;z=at.z;}if(!CRV.on||ABV.ph!=='view'||!P.g||P.dead)return false;const cam=CRV.mv==='cam'&&!id;
-  if(CRV.mv==='cam'&&!cam){CRV.mv='';P.pos.set(CRV.px,CRV.py,CRV.pz);P.g.position.copy(P.pos);abvBody('crvcam',false);}
-  if(id&&!crvBe(id))return false;x=worldX(x,30);z=worldZ(z,30);let y=cam?Math.max(P.pos.y,sampleH(x,z)+15):crvMapY(x,z);if(id&&!P.clade.flies&&sampleH(x,z)<TIDE-3){const top=abvTop(id,x,z);if(top<-CRV_K.dive)y=Math.max(sampleH(x,z)+10,top-5);}
-  y=clamp(y,sampleH(x,z)+(cam?1.5:crvClear(P)),CRV_K.top);const after=CRV.mv==='fly'?'fly':'';
-  if(!cam){releaseAll(P);P.hold=null;for(const q of creatures)if(q.target===P)dropTarget(q);}TP_HOLD=NaN;P.vel.set(0,0,0);
-  if(!cam){P.pitch=-0.06;P.yaw=crvLand(x,z);P.byaw=P.yaw;P.bpitch=0;faceQ(P);}
-  P.pos.set(x,y,z);CRV.go={x0:x,y0:y,z0:z,x1:x,y1:y,z1:z,ex:x,ey:y,ez:z,yaw0:P.yaw,pit0:P.pitch,yawM:P.yaw,yaw1:P.yaw,pit1:P.pitch,top:y,far:true,s:0,T:1,wait:0,cam:cam,after:after};CRV.back=cam?CRV.back:after;CRV.mv='go';CRV.vx=CRV.vy=CRV.vz=0;if(!cam)P.g.position.copy(P.pos);
-  ABV.dest=true;abvShow(false);return true;}
-const ABV_AT=[[0,0]];for(let k=0;k<24;k++){const r=Math.sqrt((k+0.5)/24),a=k*2.39996;ABV_AT.push([r*Math.cos(a),r*Math.sin(a)]);}
-function abvLives(x,z){ // the animals that live round a place, the most at home first: every row of the ledger at 25 points round it, its tolerance there by the best of them, and that point kept (ABV.best): one chosen is put where it can live, not at the pixel
-  const W=new Map(),F=new Float32Array(NF),e=12,R=Math.max(ABV_K.near[0],ABV_K.near[1]*ABV.h);ABV.best=W;for(const q of ABV_AT){const a=worldX(x+q[0]*R,25),b=worldZ(z+q[1]*R,25),h=sample(a,b,F).h,sl=Math.hypot(sampleH(a+e,b)-h,sampleH(a,b+e)-h)/e;
-    for(const r of SPAWN){if(r.land?h<0.5:h>-5&&!(r.env&&r.env.h&&r.env.h[1]>0))continue;const w=r.env?envW(r.env,h,sl,F):1;const m=W.get(r.kind);if(w>0.05&&(!m||w>m.w+0.02))W.set(r.kind,{w:w,x:a,z:b});}}
-  const L=crvList(true).filter(r=>W.has(r.id)).sort((a,b)=>W.get(b.id).w-W.get(a.id).w).slice(0,ABV_K.lives-1),fl=crvList(true).find(r=>r.id==='soarer');if(fl)L.push(fl);return L;} // the flyer over anywhere
+function abvGo(){ // off to the place picked: the trip is the map's own (crvGo) from where the animal is, and the eye falls to it from the view (abvFrom)
+  const P=player,q=ABV.pick;if(!q||!CRV.on||!ABV.on||(ABV.ph!=='view'&&ABV.ph!=='up')||!P.g||P.dead)return false;const c=camera.position,x=c.x,y=c.y,z=c.z,yaw=ABV.yaw,pit=ABV.pit,ck=ABV.ck;abvStop();
+  const h=abvHome(_abvE);c.set(h.x,h.y,h.z);if(!crvGo(q.x,crvMapY(q.x,q.z),q.z,CRV.mv==='fly'?'fly':'')){CRV.lx=NaN;return false;}
+  const H=Math.max(1,y-h.y);CRV.go.from={x:x-h.x,y:y-h.y,z:z-h.z,yaw:yaw,pit:pit,s:0,T:clamp(ABV_G.T[0]+ABV_G.T[1]*Math.log2(H/1000),ABV_G.T[2],ABV_G.T[3]),k:Math.log(1+H/ABV_K.h0),r:smooth(0.3,1.5,Math.hypot(x-h.x,z-h.z)/H)};
+  c.set(x,y,z);ABV.ck=ck;if(!isTouch)tryLock();return true;}
+// T: s of the fall [base, a doubling of the height over 1 km, least, most]; over: how much sooner a view panned away is back over it than down
+const ABV_G={T:[1.1,0.2,0.9,2.7],over:0.3};
+function abvE(k,u){return Math.exp(k*u)-1;}
+function abvFrom(F,c){ // the trip's eye c, and what is left of the view's height and place on top of it, by even shares of its logarithm
+  const s=F.s,u=1-(0.12*(s*s*s-2*s*s+s)+s*s*(3-2*s)),e=abvE(F.k,u)/abvE(F.k,1),o=Math.max(0,(u-ABV_G.over)/(1-ABV_G.over)),q=lerp(e,abvE(F.k,o)/abvE(F.k,1),F.r);c.x+=F.x*q;c.y+=F.y*e;c.z+=F.z*q;const g=groundAt(c.x,c.z)+0.8;if(c.y<g)c.y=g;}
 // ---------- the page over it ----------
 function abvRay(px,py,o){const c=camera.position,tn=Math.tan(camera.fov*Math.PI/360),d=_abvP.set((px/innerWidth*2-1)*tn*innerWidth/innerHeight,(1-py/innerHeight*2)*tn,-1).applyQuaternion(camera.quaternion);let y=0;if(d.y>-1e-3)return null; // the ground under a point of the screen: the curve's drop and the land's height, by turns
   for(let i=0;i<8;i++){const t=(y-c.y)/d.y,x=c.x+d.x*t,z=c.z+d.z*t,r=Math.hypot(x-c.x,z-c.z);o.x=x;o.z=z;if(!inWorld(x,z,30))return null;y=abvGround(x,z)-r*r/(2*HZ_R);}return o;}
 function abvPx(x,y,z,o){const c=camera.position,r=Math.hypot(x-c.x,z-c.z),vx=x-c.x,vy=y-r*r/(2*HZ_R)-c.y,vz=z-c.z,q=camera.quaternion,on=(a,b,e)=>{_abvD.set(a,b,e).applyQuaternion(q);return vx*_abvD.x+vy*_abvD.y+vz*_abvD.z;},f=on(0,0,-1),k=innerHeight/2/Math.tan(camera.fov*Math.PI/360)/Math.max(f,1e-6);o.x=innerWidth/2+on(1,0,0)*k;o.z=innerHeight/2-on(0,1,0)*k;return f>0;}
 function abvMark(el,on,x,y,z){let v=on&&abvPx(x,y,z,_abvE);el.style.opacity=v?'1':'0';if(v)el.style.transform='translate('+_abvE.x.toFixed(1)+'px,'+_abvE.z.toFixed(1)+'px)';}
 function abvKm(h){return h<9950?(h/1000).toFixed(1):String(Math.round(h/1000));}
-function abvHud(){const v=ABV.on&&ABV.ph==='view',P=player;if(!v)return;const b=crvPos(P);abvMark(abvMe,true,b.x,Math.max(b.y,0),b.z);abvMark(abvAt,!!ABV.pick,ABV.pick?ABV.pick.x:0,ABV.pick?ABV.pick.y:0,ABV.pick?ABV.pick.z:0);
-  if(ABV.pick){abvPx(ABV.pick.x,ABV.pick.y,ABV.pick.z,_abvE);const w=abvCard.offsetWidth||300,h=abvCard.offsetHeight||200;abvCard.style.left=clamp(_abvE.x+22+w>innerWidth-12?_abvE.x-22-w:_abvE.x+22,12,Math.max(12,innerWidth-w-12)).toFixed(0)+'px';abvCard.style.top=clamp(_abvE.z-h/2,12,Math.max(12,innerHeight-h-44)).toFixed(0)+'px';}
-  const s=abvKm(ABV.h)+' km up  ·  wheel  ·  drag'+(CRV.on?'  ·  click a place':'')+'  ·  u clouds  ·  v back';if(s!==ABV.said){ABV.said=s;abvL.textContent=s;}}
-function abvCard0(){ABV.pick=null;abvCard.classList.remove('on');abvMe.style.opacity='0';abvAt.style.opacity='0';}
-function abvClick(px,py){if(ABV.pick){abvCard0();return;}if(!CRV.on){return;}const p=abvRay(px,py,_abvE);if(!p)return;const x=p.x,z=p.z,h=sampleH(x,z);ABV.pick={x:x,y:Math.max(h,0),z:z};
-  abvCard.innerHTML='<div class="row"><i data-go="1">'+(CRV.mv==='cam'?'go there':'go there as '+(/^[aeiou]/.test(nameOf(player.clade.id))?'an ':'a ')+escH(nameOf(player.clade.id)))+'</i><span>'+(h>0?Math.round(h)+' m high':Math.round(-h)+' m deep')+'</span></div><h4>or be one that lives here</h4><div class="grid">'+
-    abvLives(x,z).map(r=>'<div class="an" data-id="'+escH(r.id)+'" title="'+escH(r.niche)+'"><img data-key="b|'+escH(r.id)+'" src="'+crtIconFor('b|'+r.id,SPECS[r.id],-1)+'" draggable="false"><span>'+escH(r.name||r.id)+'</span></div>').join('')+'</div>';abvCard.classList.add('on');}
+function abvHud(){const v=ABV.on&&(ABV.ph==='view'||ABV.ph==='up'&&!!ABV.pick),P=player;if(!v)return;const b=crvPos(P);abvMark(abvMe,true,b.x,Math.max(b.y,0),b.z);abvMark(abvAt,!!ABV.pick,ABV.pick?ABV.pick.x:0,ABV.pick?ABV.pick.y:0,ABV.pick?ABV.pick.z:0);abvLine(b);
+  const s=abvKm(ABV.h)+' km up  ·  wheel  ·  drag'+(CRV.on?ABV.pick?'  ·  enter to go':'  ·  click a place':'')+'  ·  u clouds  ·  v back';if(s!==ABV.said){ABV.said=s;abvL.textContent=s;}}
+function abvLine(b){if(!abvWay||!abvWay.setAttribute)return;const q=ABV.pick;let s='';if(q){const D=Math.hypot(q.x-b.x,q.z-b.z),up=clamp(D*CRV_GO.up[0],CRV_GO.up[1],CRV_GO.up[2]);let on=true; // the way as it will be flown: up over it and down, on the curve
+    for(let i=0;i<=32&&on;i++){const t=i/32;on=abvPx(lerp(b.x,q.x,t),lerp(Math.max(b.y,0),q.y,t)+up*4*t*(1-t),lerp(b.z,q.z,t),_abvE);if(on)s+=_abvE.x.toFixed(1)+','+_abvE.z.toFixed(1)+' ';}
+    if(!on)s='';on=abvPx(q.x,q.y,q.z,_abvE);abvBtn.style.transform='translate('+clamp(_abvE.x+16,8,innerWidth-130).toFixed(0)+'px,'+clamp(_abvE.z-13,8,innerHeight-80).toFixed(0)+'px)';const d='go<span>'+abvKm(D)+' km</span>';if(ABV.dist!==d){ABV.dist=d;abvBtn.innerHTML=d;}}
+  if(s!==ABV.line){ABV.line=s;abvWay.setAttribute('points',s);}}
+function abvCard0(){ABV.pick=null;abvBtn.classList.remove('on');abvMe.style.opacity='0';abvAt.style.opacity='0';abvLine(player.pos);}
+function abvClick(px,py){if(!CRV.on)return;if(ABV.pick){abvPx(ABV.pick.x,ABV.pick.y,ABV.pick.z,_abvE);if(Math.hypot(_abvE.x-px,_abvE.z-py)<14){abvGo();return;}} // on the end of the way: go
+  const p=abvRay(px,py,_abvE);if(!p)return;ABV.pick={x:p.x,y:Math.max(sampleH(p.x,p.z),0),z:p.z};abvBtn.classList.add('on');abvHud();}
 function abvZoom(px,py,f){const K=ABV_K,p=abvRay(px,py,_abvE);ABV.hT=clamp(ABV.hT*f,K.low,K.top);if(p){ABV.ax=p.x;ABV.az=p.z;}else{ABV.ax=ABV.x;ABV.az=ABV.z;}}
 if(abvEl){
-  abvEl.addEventListener('mousedown',e=>{e.preventDefault();if(!ABV.on||e.button!==0||ABV.ph!=='view'||abvCard.contains(/** @type {any} */(e.target)))return;ABV.drag=abvRay(e.clientX,e.clientY,{x:0,z:0});ABV.moved=0;ABV.mx=e.clientX;ABV.my=e.clientY;ABV.held=true;abvEl.classList.add('drag');});
+  abvEl.addEventListener('mousedown',e=>{e.preventDefault();if(!ABV.on||e.button!==0||(ABV.ph!=='view'&&ABV.ph!=='up')||abvBtn.contains(/** @type {any} */(e.target)))return;ABV.drag=abvRay(e.clientX,e.clientY,{x:0,z:0});ABV.moved=0;ABV.mx=e.clientX;ABV.my=e.clientY;ABV.held=true;abvEl.classList.add('drag');});
   addEventListener('mousemove',e=>{if(!ABV.on||ABV.ph!=='view'||!(e.buttons&1)||!ABV.held)return;ABV.moved=Math.max(ABV.moved,Math.abs(e.clientX-ABV.mx)+Math.abs(e.clientY-ABV.my));if(ABV.moved<=ABV_K.drag)return;const p=ABV.drag&&abvRay(e.clientX,e.clientY,_abvE);if(!p)return; // the ground taken hold of stays under the hand
     ABV.x=worldX(ABV.x+ABV.drag.x-p.x,25);ABV.z=worldZ(ABV.z+ABV.drag.z-p.z,25);ABV.ax=ABV.x;ABV.az=ABV.z;ABV.hT=ABV.h;const o=abvEye(_abvE);camera.position.set(o.x,o.y,o.z);camera.updateMatrixWorld();});
-  addEventListener('mouseup',e=>{if(!ABV.held)return;ABV.held=false;abvEl.classList.remove('drag');if(ABV.on&&ABV.ph==='view'&&ABV.moved<=ABV_K.drag)abvClick(e.clientX,e.clientY);ABV.drag=null;});
-  abvEl.addEventListener('wheel',e=>{e.preventDefault();e.stopPropagation();if(ABV.ph!=='view')return;abvCard0();abvZoom(e.clientX,e.clientY,e.deltaY>0?ABV_K.notch:1/ABV_K.notch);},{passive:false});
+  addEventListener('mouseup',e=>{if(!ABV.held)return;ABV.held=false;abvEl.classList.remove('drag');if(ABV.on&&(ABV.ph==='view'||ABV.ph==='up')&&ABV.moved<=ABV_K.drag)abvClick(e.clientX,e.clientY);ABV.drag=null;});
+  abvEl.addEventListener('wheel',e=>{e.preventDefault();e.stopPropagation();if(ABV.ph!=='view')return;abvZoom(e.clientX,e.clientY,e.deltaY>0?ABV_K.notch:1/ABV_K.notch);},{passive:false});
   abvEl.addEventListener('contextmenu',e=>e.preventDefault());
-  abvCard.addEventListener('click',e=>{e.stopPropagation();let el=/** @type {any} */(e.target);while(el&&el!==abvCard&&!(el.dataset&&(el.dataset.go||el.dataset.id)))el=el.parentNode;if(!el||el===abvCard||!ABV.pick)return;abvGo(ABV.pick.x,ABV.pick.z,el.dataset.id||'');});}
+  abvBtn.addEventListener('click',e=>{e.stopPropagation();abvGo();});}
 // its keys, before the game's own (capture): while it is up nothing else hears one but the readout's and the recorder's
 function abvKey(e){const typing=/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?document.activeElement.tagName:'');if(!ABV.on){if(e.code==='KeyV'&&mode==='play'&&!showStats&&!typing&&!e.repeat&&!e.ctrlKey&&!e.metaKey)abvShow(true);return;}
   if(/^F\d|^Backquote$|^KeyM$/.test(e.code)||e.ctrlKey||e.metaKey)return;e.stopImmediatePropagation();if(/^(Arrow|Space|Tab)/.test(e.code))e.preventDefault();if(e.code==='Escape'){e.preventDefault();if(ABV.pick)abvCard0();else abvShow(false);return;}if(e.code==='KeyV'){if(!e.repeat)abvShow(false);return;}
-  if(e.code==='KeyU'&&!e.repeat)ABV.clear=!ABV.clear;if(ABV.ph==='view')ABV.k[e.code]=true;}
+  if(/^(Enter|NumpadEnter|Space)$/.test(e.code)&&!e.repeat)abvGo();if(e.code==='KeyU'&&!e.repeat)ABV.clear=!ABV.clear;if(ABV.ph==='view')ABV.k[e.code]=true;}
 addEventListener('keyup',e=>{ABV.k[e.code]=false;});addEventListener('blur',()=>{ABV.k={};});
 addEventListener('keydown',abvKey,true);
 
@@ -21217,7 +21231,7 @@ function crtIconsStep() {
   const t0 = performance.now();
   while (CRT.queue.length && performance.now() - t0 < 12) {
     const q = CRT.queue.shift(), url = crtIcon(q.key, q.spec, q.which);
-    for (const root of [crtEl, crvEl, abvEl]) if (root && root.querySelectorAll) for (const im of /** @type {NodeListOf<HTMLImageElement>} */ (root.querySelectorAll('img[data-key="' + q.key + '"]'))) { // crvEl (v11.376): creative mode's lists
+    for (const root of [crtEl, crvEl]) if (root && root.querySelectorAll) for (const im of /** @type {NodeListOf<HTMLImageElement>} */ (root.querySelectorAll('img[data-key="' + q.key + '"]'))) { // crvEl (v11.376): creative mode's lists
       if (url) im.src = url;
       else if (url === '' && q.key.indexOf('v|') === 0) {const id = q.key.split('|')[1]; im.dataset.key = 'b|' + id; im.src = crtIconFor('b|' + id, SPECS[id], -1) || '';} // a variant with no mesh of its own (eyes on the valves): its species whole
     }
@@ -24445,7 +24459,7 @@ function loop(now){
   const f0=performance.now(),iv=now-last,dt=clamp(iv/1000,0,0.05);last=now; // dt: the frame's own interval, for what is only seen; the sim steps SIM_STEP below (v11.210, step.js)
   readTouch();bootTick(iv); // the boot's stages (v11.189), before the streaming they gate
   // the streaming gets what the rest of the last frame left of Q.target (v11.12): a 3 ms frame leaves 4.5 for the cells, a 6 ms frame 2 (the floor)
-  const g0=performance.now(),bl=!BOOT.done&&BOOT.stage==='load';if(BOOT.done||BOOT.stage!=='store')manageChunks(bl?BOOT.budget:CRV.mv==='go'?CRV_GO.ms:Math.min(Q.budgetMs,Math.max(2,Q.target-(frameMs-genMs))));manageFar(bl?BOOT.budget:ABV.on&&ABV.dest?ABV_K.ms:Q.farMs);genMs=performance.now()-g0;bloomTick();const a0=performance.now(); // a0…: the phases' marks for the recorder (v11.191, rec.js recFrame) // v11.189: the cells wait for the boot's slot (its ledger is what they spawn from); behind the loading page both stream with BOOT.budget (to v11.188 the far layer had 14 ms through the menu's first 2.4 s) // the plankton's clock (far.js, v11.81): the front by the tide's amplitude, the storm's pulse // the far layer streams in behind the fade (black until ~2.2 s), then in the gaps (v11.12: 14 ms all through the menu had its creatures stuttering for the first second)
+  const g0=performance.now(),bl=!BOOT.done&&BOOT.stage==='load';if(BOOT.done||BOOT.stage!=='store')manageChunks(bl?BOOT.budget:CRV.mv==='go'?CRV_GO.ms:Math.min(Q.budgetMs,Math.max(2,Q.target-(frameMs-genMs))));manageFar(bl?BOOT.budget:CRV.fill?crvFarMs():Q.farMs);genMs=performance.now()-g0;bloomTick();const a0=performance.now(); // a0…: the phases' marks for the recorder (v11.191, rec.js recFrame) // v11.189: the cells wait for the boot's slot (its ledger is what they spawn from); behind the loading page both stream with BOOT.budget (to v11.188 the far layer had 14 ms through the menu's first 2.4 s) // the plankton's clock (far.js, v11.81): the front by the tide's amplitude, the storm's pulse // the far layer streams in behind the fade (black until ~2.2 s), then in the gaps (v11.12: 14 ms all through the menu had its creatures stuttering for the first second)
   updateMenu();updateZoo(dt);updatePick(dt);updateLab(dt); // updateMenu (v11.47.1): the column's rise and the idle fade
   const p0=performance.now();
   if(!CRV.still)stepAcc=Math.min(stepAcc+dt,SIM_STEP*SIM_STEP_MAX);while(stepAcc>=SIM_STEP-1e-9){lerpSnap();simStep(SIM_STEP);simSteps++;stepAcc-=SIM_STEP;}if(stepAcc<0)stepAcc=0;labClock(); // the sim (v11.210, step.js): as many whole steps as the frame's time holds (then the lab's stage pins the light's hour, labClock), at most SIM_STEP_MAX
