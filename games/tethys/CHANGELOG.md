@@ -18146,8 +18146,12 @@ The person: *"Go right ahead with the storms, whirlpools and waves."* The first 
 - **The sound:** the wind in gusts, the breaking crests' hiss, louder surf.
 - **`gale` in creative's panel**, or `cloud('gale')`: on until it is asked for again.
 
-COST
+**What it cost** (software WebGL, 640×360, one run each before and after, so ±10% is noise): median frame at sea 555 → 511 ms, under it 481 → 429, at the shore 1,608 → 1,539: no worse. In a gale the frame at sea is 540 against 511, 6% more, for the foam. `orbitAt` is 1 µs a body, for those within 120 m.
 
-**Checked:** `check:quick`, the build, types, lint. A new test, sea.js: the height and the level of each sea, the shaders' share of a gale against the physics', a body afloat, the weather over four years, the sea behind the wind. horizon.js holds the sea's far end in a full gale too. TESTS
+**Checked:** `check:quick`, the build, types, lint. A new test, sea.js: the height and the level of each sea, the shaders' share of a gale against the physics', a body afloat, the weather over four years, the sea behind the wind. horizon.js holds the sea's far end in a full gale too. Then both tiers of sea, sky, fly, live, smoke; skyunder, horizon, player, combat, senses, step, steer, drifters, snow, audio, clock, simrand, hoop, plod, slots, physics, deopts; in the browser horizon_page (three views), three187, boot, flatten, gpu.js at high, glide and peak, creative, and every sound. The atoll's mix moved by one step of the analysis (the sound of the animals swaying near you) and its entry was renewed.
+
+**A test changed, on purpose:** live.js asked for any one hunt in three minutes of play. On the low tier v11.382 had exactly one, 242 m from the player, out of the waves' reach; it did not happen here, as the least change can move it. It now makes every loaded hunter hungry and asks for hunts and kills within a minute: 2 and 2 at v11.382, 4 and 2 here.
+
+**Known before this:** skyunder.js on the low tier fails two lines at v11.382 as well; CI runs it on high only.
 
 **Unseen, ask in this order:** (1) The gale in motion: stills only from here. (2) Is being moved by the waves pleasant in the trades, or does it make aiming a bite harder? (3) Is a gale every nine days too often or too rare? (4) The sound, which cannot be heard from a session.
