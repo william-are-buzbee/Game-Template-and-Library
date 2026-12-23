@@ -22,7 +22,7 @@ function updateBolts(dt){const K=SKY,r=boltR;boltT+=dt;let gale=K.storm*K.storm/
     if(Math.hypot(x-player.pos.x,z-player.pos.z)<BOLT.far)boltStrike(x,z,r()<BOLT.ground);}
   K.flash*=Math.exp(-dt/BOLT.swell);if(K.flash<0.002)K.flash=0;
   for(let i=BOLTS.length-1;i>=0;i--){const q=BOLTS[i];q.k=boltE(q);if(q.t<0.06){const d=q.D/BOLT.half;K.flash=Math.max(K.flash,1/(1+d*d));}q.t+=dt;if(q.t>BOLT.life)BOLTS.splice(i,1);}
-  for(let i=RUMBLE.length-1;i>=0;i--){const m=RUMBLE[i];if(t>=m.at){if(t-m.at<1)thunder(m.D,m.k);RUMBLE.splice(i,1);}}}
+  for(let i=RUMBLE.length-1;i>=0;i--){const m=RUMBLE[i];if(t>=m.at){if(t-m.at<1)thunder(m.D,m.k,player.sub>0.5?0.22:1);RUMBLE.splice(i,1);}}}
 // the channel: from the cloud to the foot by halving, each half's middle moved off its line; branches leave it downward and end in the air. P: x, y, z, strength, width, a row a point; a break is a strength below 0
 function boltPath(q){const r=mulberry(q.sd),out=[],line=(a,b,n,amp,k0,k1,w)=>{const P=[a,b];let A=amp;while(P.length-1<n){for(let i=P.length-1;i>0;i--){const u=P[i-1],v=P[i];P.splice(i,0,[(u[0]+v[0])/2+(r()-0.5)*A,(u[1]+v[1])/2+(r()-0.5)*A*0.5,(u[2]+v[2])/2+(r()-0.5)*A]);}A*=0.54;}
     P.forEach((p,i)=>out.push([p[0],p[1],p[2],lerp(k0,k1,i/(P.length-1))*smooth(q.b+260,q.b-40,p[1]),w]));out[out.length-1].push(1);return P;};

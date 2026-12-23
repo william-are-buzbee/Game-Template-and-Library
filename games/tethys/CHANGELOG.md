@@ -18166,8 +18166,8 @@ The person: *"Go right ahead with the storms, whirlpools and waves."* The second
 - **A gale's sky is darker:** its clouds no longer show noon's white edges.
 - **`lightning` in creative's panel**, or `cloud('lightning')`: one stroke 2.6 km ahead.
 
-COST
+**What it cost** (software WebGL, 640×360, one run each): median frame at sea 460 → 452 ms in a calm, 464 → 452 in a gale, 456 with a flash and 455 with a bolt: nothing to see. `updateBolts` 0.07 µs a frame; a bolt's mesh 0.06 ms, once a stroke. Two shaders more to compile at the title.
 
-**Checked:** `check:quick`, the build, types, lint. A new test, bolt.js: how often and how far, the flicker's limit, the channel's shape, the thunder's delay. TESTS
+**Checked:** `check:quick`, the build, types, lint. A new test, bolt.js: how often and how far, the flicker's limit, the channel's shape, the thunder's delay. Three thunders in the sound check (0.9, 3.5 and 10 km). Then both tiers of bolt, sea, sky and smoke; skyunder, snow, audio, simrand, deopts; in the browser three187, boot, flatten, gpu.js at high, glide and peak, creative, and the one-shots.
 
 **Unseen, ask in this order:** (1) The flash in motion: stills only from here. (2) The thunder, which cannot be heard from a session. (3) Is one every 14 s in a gale too many?

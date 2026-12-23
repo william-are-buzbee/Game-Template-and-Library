@@ -111,12 +111,15 @@ const BN_SHOTS=[
   {id:'breach',f:()=>thump(0.4,260,40,null,2.5,0.3),c:'player.js: crossing the surface, v≈6'},
   {id:'clamp_blocked',f:()=>thump(0.3,90,40,null,0.8,0.06),c:'combat.js: a hold that did no damage'},
   {id:'hold_break',f:()=>thump(0.25,140,60,null,1.2,0.05),c:'combat.js: a hold torn free'},
-  {id:'bite_landed',f:()=>thump(0.3,110,45,null,0.9,0.05),c:'combat.js: a bite on the player, dmg≈15'}
+  {id:'bite_landed',f:()=>thump(0.3,110,45,null,0.9,0.05),c:'combat.js: a bite on the player, dmg≈15'},
+  {id:'thunder_near',s:4,f:()=>thunder(900,1,1),c:'bolt.js: a stroke to the sea 900 m off, heard in the air'},
+  {id:'thunder_mid',s:7,f:()=>thunder(3500,1,1),c:'bolt.js: 3.5 km off'},
+  {id:'thunder_far',s:11,f:()=>thunder(10000,1,1),c:'bolt.js: 10 km off'}
 ];
 // ---------- the runs ----------
-function bnShots(){ // every one-shot, offline. 1.2 s each: thump's longest tail is 0.45 plus the noise's
+function bnShots(){ // every one-shot, offline. 1.2 s each (thump's longest tail is 0.45 plus the noise's) but the thunder's, s
   let p=Promise.resolve();
-  for(const s of BN_SHOTS)p=p.then(()=>bnOffline(1.2,()=>{s.f();}).then(b=>bnOut('shot_'+s.id+'.wav',bnBufFromCtx(b),BN_SR)).then(bnSay));
+  for(const s of BN_SHOTS)p=p.then(()=>bnOffline(s.s||1.2,()=>{s.f();}).then(b=>bnOut('shot_'+s.id+'.wav',bnBufFromCtx(b),BN_SR)).then(bnSay));
   return p;}
 function bnNoises(){ // the raw material: the four noise buffers and the two impulse responses, as auNoise and auIR make them
   const kinds=[['white','white'],['brown','brown'],['pink','pink'],['crackle',45]];
