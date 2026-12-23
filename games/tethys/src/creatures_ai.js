@@ -1263,7 +1263,7 @@ function updateCreatures(dt0){
   // contact: bodies near the player push apart by their actual shapes (the player among them), the player is kept out
   // of every arm and tail near it, then the arms and tails of everything at near LOD are simulated against the bodies.
   for(const c of near){c.g.updateMatrix();worldShapes(c);c.shapeF=frameNo;if((c.def.role==='ambush'&&c.state==='sit'&&!c.def.upright)||c.def.role==='trap'||c.dead)c.mass=1e6;else c.mass=c.mass0;}
-  const P=player,live=mode==='play'&&!P.dead;let heldBy=0;bodies.length=0;for(const c of near)bodies.push(c);if(live)bodies.push(P);
+  const P=player,live=mode==='play'&&!P.dead&&CRV.mv==='';let heldBy=0;bodies.length=0;for(const c of near)bodies.push(c);if(live)bodies.push(P);
   resolveBodies(bodies);
   updateHolds(dt0); // the holds' ropes (combat.js, v11.31): after the bodies have pushed apart, before the arms are simulated
   if(live)for(const c of near){if(c.chainW&&c.chainW.length&&c.pos.distanceTo(P.pos)<c.reach+2&&c.target!==P)sphereOutOf(P.pos,0.75,P.vel,c.chainW);} // not out of the arms that hold you (v11.92: the joint keeps you at the beak), nor (v11.184) out of the limbs of a hunter reaching for you — they are pushed off your body (simChain) and their touch is the bite or the grab (combat.js landsOn); to v11.183 the reaching petals and arms shoved you clear first

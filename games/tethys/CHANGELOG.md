@@ -18017,3 +18017,27 @@ The person: *"passing through somewhere from 500 to 1000m shows a band or two th
 **Checked:** `check:quick`, the build, types, lint. test/horizon.js, new: the shaders' wander is the physics' to a tenth of a millimetre and folds no wave; a pair's sum holds; a 300 m patch of swell is found again within 900 m to 0.83, where it was 1.00; the clouds' detail is read by distance. test/physics.js, fly.js (both tiers), steer.js, seat.js, skyunder.js, sky.js, tier.js, rec.js, wcache.js, deopts.js, smoke.js, boot.js. In the browser: test/motion.js (the deck, the ring and the horizon on both tiers, the body on high), gpu.js at seven places, depth_page.js, one of horizon_page.js's three views. Looked at: a climb from 440 to 1,800 m between clouds and inside one; open sea from 3 m to 3 km by day, 400 and 1,500 m by night. Not seen: a real GPU, the climb in motion, the low tier's picture. The rest of the suite is CI's.
 
 **Unseen, ask in this order:** (1) Climbing through 500 to 1,400 m between clouds: is the band gone? (2) The sea from 400 m to 3 km, by day toward the sun and by moonlight: a sea, or still a pattern? Too busy? (`SWELL_WARP`.) (3) Riding the swell at the surface: does it feel different? It should only be less regular.
+
+## v11.376 — creative mode (23 Dec 2026)
+
+The person: *"Consider F12 console commands as real, in-game toggle buttons … a fully functional debug AND player friendly mode for goofing off"*; *"Creative as switch yes"*; *"Fast travel is creative version of tp. And it should move you across the world so you don't get a black screen."* (BACKLOG B; src/creative.js, new.)
+
+- **`g` opens it**, in any game. Turning it on asks twice, since it marks the save as creative for good; the list of saves says so.
+- **Fly**: `w a s d` where you look, space up, `c` down, shift three times faster, the wheel for the speed, 2 to 500 m/s. Any body, in water or air, up to 12 km.
+- **Camera**: the animal stays and the eye goes. Hold time still, or bring the animal to where you are looking. The save keeps the animal's place, not the eye's.
+- **Go to** the bottom, the water line, the clouds, over them, or a height typed in metres; or **a click on the map**, which goes nowhere in any other game now. You cross the world in sight, up over the clouds and down: 22 km in about 8 seconds, nothing cut to black.
+- **Time**: dawn, noon, dusk, midnight, a day on. The animal gets no older for it.
+- **Sky and sea**: a waterspout, a cloud ring, a roll cloud, the next milky sea.
+- **Animals** by their pictures: put any of 41 here (a school, of the small ones; up to 80 at once), or be any of 38. Being another is saved. The ones put here are not: they go when you leave the place.
+- **Unhurt** (on when creative is) and **unseen** (off). Unhurt, things still chase and grab you; nothing wounds, starves or kills you.
+- **The home screen's views** (under camera): underwater, a forest, sunset, 500 m, 3,000 m each fly you to a first framing; move it, then keep it. The title screen opens on the kept ones in turn, each at its own hour. With none kept it opens where you last left, as before.
+
+The console's `tp`, `at`, `hover` and `skip` work as they did, in any game.
+
+**What it cost.** Off, a few compares a frame and a step: the creatures' frame beside v11.375 ×0.95 at the mean and ×1.12 at the 95th (test/frames.js, two runs each: noise either way), and the simulation the same to the bit. Nothing more is drawn or built. On the way across the world the ground is built with 10 ms a frame for it, so a slower machine may drop frames for those seconds.
+
+**Not done.** The flyer cannot be put here, only been: it does not fly by itself yet. No panel on touch. A blue disc in the dark water, there before this, is BACKLOG A6.
+
+**Checked:** `check:quick`, the build, types, lint. test/creative.js, new, both tiers: the map moves nobody in a plain game; the mark is saved and comes back; the flight's speed and limits; the way across 22.8 km with no black and no jump; the save's place while the camera is out; the clock; every species put here, and been. test/smoke.js, live.js, player.js, fly.js and steer.js on both tiers; step.js, simrand.js, combat.js, physics.js, slots.js, rec.js, audio.js, creator.js, deopts.js, scangrid.js, snow.js, sky.js, wcache.js. In the browser, looked at: the panel, the pictures, a click on the map followed all the way, the five views, the title opening on a kept view and continue going back to the last game.
+
+**Unseen, ask in this order:** (1) The way across the world on your machine: smooth, or does it stutter on the way down? (`CRV_GO.ms`.) (2) Its length: too quick or too slow? (`CRV_GO.T`.) (3) Fly and the camera by hand: is 20 m/s the right start, and the wheel enough? (4) Unhurt on by default: right?

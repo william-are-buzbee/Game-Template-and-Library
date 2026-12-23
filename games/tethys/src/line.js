@@ -117,7 +117,7 @@ function lineTick(dt){ // in play (save.js updateSave): the life's clock and tra
 function broodLive(b){let n=0;for(const c of creatures)if(c.alive&&c.brood===b)n++;return n;}
 // ---------- laying (x) ----------
 function playerLay(){
-  const P=player,C=P.clade,L=lineCur();if(mode!=='play'||P.dead||!C||!L)return false;
+  const P=player,C=P.clade,L=lineCur();if(mode!=='play'||P.dead||!C||!L||CRV.mv)return false;
   const h=groundAt(P.pos.x,P.pos.z),ch=chunkAt(P.pos.x,P.pos.z),m=lifeBreed(L);let why='';
   if(C.flies)why='not yet: it nests on land'; // v11.371 (LANDLIFE decided 9: the colonies): not built
   else if(!m)why='not this body'; // every clade but the drifters has a mode (BREED, v11.74–76)

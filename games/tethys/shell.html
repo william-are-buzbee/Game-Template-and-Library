@@ -207,6 +207,32 @@ body.creator #title{opacity:0!important}
 #wmap.on{display:flex}
 #wmapc{cursor:crosshair;box-shadow:0 0 30px rgba(0,0,0,.8);image-rendering:auto}
 #wmapl{margin-top:10px;font-size:12px;letter-spacing:.22em;color:rgba(215,228,235,.72);text-shadow:0 0 6px rgba(0,0,0,.9);font-variant-numeric:tabular-nums;white-space:nowrap}
+#crv{position:fixed;left:28px;top:50%;transform:translateY(-50%);width:330px;max-height:92vh;display:flex;flex-direction:column;padding:14px 18px 12px;box-sizing:border-box;background:rgba(3,8,15,.72);color:rgba(222,230,236,.92);text-shadow:0 0 6px rgba(0,0,0,.9),0 1px 2px rgba(0,0,0,.9);font-size:13px;letter-spacing:.05em;opacity:0;pointer-events:none;transition:opacity .3s} /* creative mode's panel (creative.js, v11.376), on g */
+#crv.on{opacity:1;pointer-events:auto}
+#crv:not(.on) *{pointer-events:none!important}
+#crvhd{font-size:14px;letter-spacing:.35em;text-indent:.35em;text-align:center;padding-bottom:6px;border-bottom:1px solid rgba(200,215,225,.15)}
+#crvbody{overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(200,215,225,.25) transparent}
+#crv h4{margin:9px 0 4px;font-size:11px;font-weight:300;letter-spacing:.24em;opacity:.55}
+#crv p{margin:8px 0;font-size:12px;line-height:1.6;opacity:.75}
+#crv .row{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:4px 0}
+#crv .row.big{justify-content:center;margin:12px 0 4px}
+#crv i{font-style:normal;padding:3px 8px;cursor:pointer;background:rgba(200,215,225,.09);transition:background .2s}
+#crv i:hover{background:rgba(200,215,225,.2)}
+#crv i.on{background:rgba(224,176,96,.32)}
+#crv .row span{font-size:12px;opacity:.75}
+#crv input[type=range]{flex:1;min-width:60px;height:2px;accent-color:rgba(200,215,225,.8);cursor:pointer}
+#crv .row b{font-weight:300;font-size:12px;min-width:5em;text-align:right;font-variant-numeric:tabular-nums}
+#crv input[type=number]{width:84px;font:inherit;color:inherit;background:rgba(255,255,255,.07);border:1px solid rgba(200,215,225,.25);padding:3px 6px}
+#crv .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+#crv .grid h4{grid-column:1/-1;margin:10px 0 2px}
+#crv .an{display:flex;flex-direction:column;align-items:center;padding:4px 2px 5px;cursor:pointer;background:rgba(200,215,225,.05);transition:background .2s}
+#crv .an:hover{background:rgba(200,215,225,.18)}
+#crv .an img{width:64px;height:64px;pointer-events:none}
+#crv .an img[src=""]{visibility:hidden}
+#crv .an span{font-size:11px}
+#crvnote{margin:6px 0;font-size:12px;line-height:1.4;color:#e8c98c}
+#crvfoot{font-size:11px;letter-spacing:.2em;opacity:.45;text-align:center}
+body.crvcam #compass,body.crvcam #biome{opacity:0!important}
 #fxnote{font-size:11px;letter-spacing:.2em;opacity:.45;margin-top:10px;text-align:center}
 #stats{position:fixed;top:10px;left:12px;display:none;font:11px/1.5 Menlo,Consolas,monospace;color:rgba(225,235,240,.92);background:rgba(0,0,0,.55);padding:4px 8px;border-radius:3px;white-space:pre;pointer-events:none}
 </style>
@@ -235,6 +261,7 @@ body.creator #title{opacity:0!important}
 <div id="fx"><div id="fxhd">effects</div><div id="fxlist"></div><div id="fxnote">e to close</div></div>
 <div id="zoo"><div id="zooname"></div><div id="zooline"></div><div id="zoohint"></div></div>
 <div id="lab"><div id="labpanel"></div><div id="labcap"></div><div id="crt"></div></div>
+<div id="crv"><div id="crvhd">creative</div><div id="crvbody"></div><div id="crvnote"></div><div id="crvfoot">g to close</div></div>
 <div id="wmap"><canvas id="wmapc"></canvas><div id="wmapl"></div></div>
 <div id="fade" class="layer"></div>
 <canvas id="spark" class="layer"></canvas>
