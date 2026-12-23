@@ -17986,6 +17986,7 @@ The person: *"Go right ahead and build the milky sea/dusk sunset"* (STUDY-LIGHT.
 - **The milky sea** no longer blinks (far.js `rainPulse`). It read the rain at moments 8 hours apart, so single showers slid in and out of it. Now off a table of every half hour, as are the gold and the flashers. About one a year, lasting 2 to 17 days, and a high full moon drowns it to a tenth.
 - **Under a milky sea** the light is by how much of the ray is in the glowing layer (scene.js `milkW`): brightest along the surface, fading below. It was all or nothing, cut along a straight line.
 - **The shade under a cloud** (world.js `CLD_DIFF`): the person was right. Dry ground at noon in the shade stood at 0.45 of the sunlit on screen, which is a sixth of the light; it is 0.60 now, a third, the middle of what is measured under a cumulus. v11.292 had the physics right and put a share of the light where a share of the screen goes. The sea hardly changes: most of what is seen of it is sky.
+- **Before it was merged** (23 Dec 2026): the gold tint stayed on all night over the sun under the world, a faint olive patch on the horizon. It goes with the glow now, and test/horizon.js holds it.
 
 **A new game opens in a milky sea** of ten days, over the rich water: it is what the weather of those days gives, and it was there before, blinking.
 
