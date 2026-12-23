@@ -4,6 +4,9 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.375 (23 Dec 2026): the clouds keep their shape as you climb, and the sea does not tile** (atmosphere.js `cloudVol`; clouds.js `CLD_SHEET.turn`; world.js `SWELL_WARP`, `CHOP_WARP`, `WARP_SET`). BACKLOG A3 and A4. What is read of a cloud goes by its distance, not by the ray's step; the
+swell's crests bend and go in groups instead of crossing in a net, in the physics as on the screen. Ask: is the band gone in motion; is the sea from the air right, or too busy? Open: the sun's glare has a dull grey middle near the eye (BACKLOG A5).
+
 **v11.374 (23 Dec 2026): dusk, the milky sea, and the clouds' shadows** (scene.js `SKY_GLOW`, `TWI`; world.js `TWIL`, `KEY`, `MILKY`, `CLD_DIFF`; far.js `rainPulse`; DESIGN.md "Dusk"). STUDY-LIGHT.md built. Sunsets go gold, pale, blue, drawing down to a line; the pink band opposite is a tint; the
 light falls all the way to the night with no cliff and no swing of the key light. A milky sea lasts days, about once a year (a new game opens in one), and does not blink. The shade under a cloud is a third of the light, not a sixth. Ask: is the sunset too orange or not enough; is the shade right on land?
 
@@ -15,10 +18,6 @@ first buys the height; space climbs at once; a hard landing tumbles it. The flye
 
 **v11.371 (22 Dec 2026): the first flyer** (src/flight.js `FLY`, `airAt`; the part `wings`; `SPECS.soarer`; FLIGHT.md). A ringmouth 3 m across that soars and dives, playable from a new game, starting in the air. Real lift and drag; growing clouds,
 gust fronts and windward slopes lift it. A rough body: next is the body and its motion (FLIGHT.md decided 3), then feeding, colonies and other flyers, then the islands' flightless ones. Ask: how it feels by hand; whether lift is where the clouds say; its name.
-
-**v11.370 (22 Dec 2026): waterspouts** (src/spout.js `SPT`, `updateSpouts`, `SPT_PASS`; CLOUDS.md §22). A shower born into light wind lets one down over the sea: a dark mark on the water, a ring of spray, the funnel from the cloud
-down, a leaning rope that breaks. About seven minutes, about one an hour of play; none over land. Its own draw after the clouds: nothing while there is none. `cloud('spout')` facing open sea. Ask: does it turn and drift as it
-should; the cost from 300 m and from inside (F8); should it move what it touches (now only its wind is felt)?
 
 ## Open
 
