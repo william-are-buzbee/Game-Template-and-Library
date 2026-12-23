@@ -300,7 +300,7 @@ const HAZE={dens:0.9e-4,cl:0.5,soft:60,calm:0.5,season:0.4,slow:6,wet:0.6,rain:5
 // v11.46: the 46 m swell is two trains at ±0.15 rad of 0.28 (the person on v11.45: the rows "could be a little less row-like"): a swell has a directional
 // spread, so its crests are ~150 m long and the sea is a lattice of lozenges rather than rulings to the horizon; 0.56 where they meet, 0.4 rms — the same sea.
 // The first CAU_SWELL entries carry the caustic's ripples (both 46 m trains, the 29 and the 15 now; the 8.5 dropped out of the carry, a centimetre of it).
-const WAVES=[[46,0.28,WIND_A-0.15],[46,0.28,WIND_A+0.15],[29,0.32,WIND_A-0.19],[15,0.18,WIND_A+0.36],[8.5,0.11,WIND_A-0.49],[6,0.06,WIND_A+0.56],[150,0.30,WIND_A+0.08]].map(w=>{const k=TAU/w[0];return {L:w[0],A:w[1],dx:Math.cos(w[2]),dz:Math.sin(w[2]),k:k,w:Math.sqrt(9.8*k),ph:w[2]*7.3};});
+const WAVES=[[46,0.28,WIND_A-0.15,1,1],[46,0.28,WIND_A+0.15,-1,-1],[29,0.32,WIND_A-0.19,-1],[15,0.18,WIND_A+0.36],[8.5,0.11,WIND_A-0.49,1,1],[6,0.06,WIND_A+0.56,-1,-1],[150,0.30,WIND_A+0.08,1]].map(w=>{const k=TAU/w[0];return {L:w[0],A:w[1],dx:Math.cos(w[2]),dz:Math.sin(w[2]),k:k,w:Math.sqrt(9.8*k),ph:w[2]*7.3,sw:w[3]||0,set:w[4]||0};});
 const WAVE_AMP=WAVES.reduce((a,w)=>a+w.A,0);
 // The wind sea short-crested (v11.292, GLOBE §11.4 3). Each wave above is one sine, so its crests run straight to the horizon, and from height a crest that
 // points at the eye is a line the light draws to 1.5 km: seaRough (scene.js) keeps a component in the light while its phase turns slowly a pixel, and along
@@ -311,6 +311,18 @@ const WAVE_AMP=WAVES.reduce((a,w)=>a+w.A,0);
 // length wander by ±~8° and ±13% and its phase along a crest turns by π every ~3–4 wavelengths. Static: the crests run through it, forming and breaking.
 // Every sum reads it (seaWarp here, scene.js swGLSL there), the slopes with its Jacobian.
 const SEA_WARP=[[3,127,0.31,0.4],[3,173,2.49,2.2],[3,149,1.02,5.1],[3,193,2.87,3.3]].map(w=>({a:w[0],k:TAU/w[1],dx:Math.cos(w[2]),dz:Math.sin(w[2]),ph:w[3]})); // the first two move x, the last two z
+// The long waves wander too (v11.375; the person, 22 Dec 2026: the sea "at different heights while flying, can look like tiling"). The four of 20 m and over were
+// straight sines still, and the two 46 m trains ±0.15 rad apart are a lattice, 46 m by 154, to the horizon: from 400 m to 3 km up the sun's or the moon's
+// glitter drew it as a basket's weave. Each is now read sw·δ(p) metres further along its own way: δ three slow sines (SWELL_WARP, as SEA_WARP's rows), its
+// slope 0.12 rms, so a crest's heading wanders ±7° and its spacing ±12% over a few hundred metres; the two trains the opposite ways, so where they meet changes.
+// The two shortest, 8.5 and 6 m, crossed in a plaid from 150 to 900 m up for the same reason (seen with each of the trains off in turn): SEA_WARP's turns are
+// twenty of their lengths. CHOP_WARP is theirs, on top of it, slope 0.16 rms.
+const SWELL_WARP=[[5.5,330,2.05,0.9],[9,570,0.62,3.7],[14,890,1.38,5.3]].map(w=>({a:w[0],k:TAU/w[1],dx:Math.cos(w[2]),dz:Math.sin(w[2]),ph:w[3]})),CHOP_WARP=[[1.1,43,0.85,1.7],[1.7,67,2.62,4.4]].map(w=>({a:w[0],k:TAU/w[1],dx:Math.cos(w[2]),dz:Math.sin(w[2]),ph:w[3]}));
+function swellWarp(x,z,W){let d=0;for(let i=0;i<W.length;i++){const w=W[i];d+=w.a*Math.sin((x*w.dx+z*w.dz)*w.k+w.ph);}return d;}
+// Sets (v11.375): bent alone, two trains still cross at one strength and show as a net. The wander moves their strength too, WARP_SET of the amplitude a metre of
+// it: where one of a pair runs high the other runs low, so the sea goes in groups, as it does, and the sum of a pair's amplitudes stays what it was to 5 cm
+// (the far sea lies under the deepest trough by it: horizon.js). The 29 and the 150 m have no pair and keep theirs.
+const WARP_SET=[0.03,0.3];
 const _swp=new Float64Array(2);
 function seaWarp(x,z,o){const W=SEA_WARP,a=W[0],b=W[1],c=W[2],d=W[3];o[0]=x+a.a*Math.sin((x*a.dx+z*a.dz)*a.k+a.ph)+b.a*Math.sin((x*b.dx+z*b.dz)*b.k+b.ph);o[1]=z+c.a*Math.sin((x*c.dx+z*c.dz)*c.k+c.ph)+d.a*Math.sin((x*d.dx+z*d.dz)*d.k+d.ph);return o;}
 const GRAV=9.8; // 1 g, 1 unit = 1 m (PLANET.md); what pulls a body back down once it is out of the water. Was 14 to v9.3.
@@ -332,8 +344,8 @@ const WAVE_BRK=0.39,WAVE_SHOAL_MAX=1.6; // the breaking limit as amplitude over 
 // (shelterBuild), when the waves' pass is built.
 function waveEnergy(x,z,s){return 1-0.75*s.f[FI.shel];}
 const _wfac=new Float32Array(WAVES.length*2);
-function waveFac(x,z,out){const d=Math.max(wmFloor(x,z)+TIDE,0.05),wf=wmWave(x,z),cap=WAVE_BRK*d;for(let i=0;i<WAVES.length;i++){const w=WAVES[i];const a=w.A*(w.L<20?SEA_CHOP*wf:0.5+0.5*wf)*Math.min(Math.max(Math.pow(w.L*0.5/d,0.25),1),WAVE_SHOAL_MAX);out[i]=Math.min(a,cap);out[WAVES.length+i]=Math.max(0,(a-cap)/cap);}return out;} // out: the amplitude now per wave, then the breaking excess per wave
-function waveH(x,z){const f=waveFac(x,z,_wfac),q=seaWarp(x,z,_swp),qx=q[0],qz=q[1];let h=TIDE;for(let i=0;i<WAVES.length;i++){const w=WAVES[i],px=w.L<20?qx:x,pz=w.L<20?qz:z;h+=f[i]*wsh(Math.sin((px*w.dx+pz*w.dz)*w.k-w.w*t+w.ph));}return h;} // the wind sea at the warped point (SEA_WARP)
+function waveFac(x,z,out){const d=Math.max(wmFloor(x,z)+TIDE,0.05),wf=wmWave(x,z),cap=WAVE_BRK*d,gl=WARP_SET[0]*swellWarp(x,z,SWELL_WARP),gs=WARP_SET[1]*swellWarp(x,z,CHOP_WARP);for(let i=0;i<WAVES.length;i++){const w=WAVES[i];const a=w.A*(1+w.set*(w.L<20?gs:gl))*(w.L<20?SEA_CHOP*wf:0.5+0.5*wf)*Math.min(Math.max(Math.pow(w.L*0.5/d,0.25),1),WAVE_SHOAL_MAX);out[i]=Math.min(a,cap);out[WAVES.length+i]=Math.max(0,(a-cap)/cap);}return out;} // out: the amplitude now per wave, then the breaking excess per wave
+function waveH(x,z){const f=waveFac(x,z,_wfac),q=seaWarp(x,z,_swp),qx=q[0],qz=q[1],sd=swellWarp(x,z,SWELL_WARP),se=swellWarp(x,z,CHOP_WARP);let h=TIDE;for(let i=0;i<WAVES.length;i++){const w=WAVES[i],px=w.L<20?qx:x,pz=w.L<20?qz:z;h+=f[i]*wsh(Math.sin((px*w.dx+pz*w.dz+w.sw*(w.L<20?se:sd))*w.k-w.w*t+w.ph));}return h;} // the wind sea at the warped point (SEA_WARP), the long waves and the two shortest by theirs (SWELL_WARP, CHOP_WARP)
 // ---------- land ----------
 // Ground above 0.5 is the strand at mean sea level; with the tide the water's edge walks ±3–4.5 m up and down it twice a day.
 // 1 inside a sector of half-width hw around centre c (angles wrap), fading to 0 over the last `fade` radians

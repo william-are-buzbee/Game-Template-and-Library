@@ -707,7 +707,8 @@ The physics, the surface mesh and the rafts' bob all read the same formula: `sce
 `WAVES`, so the GLSL cannot drift from the JS (checked numerically to 1e-3). *v11.292 (GLOBE §11.4.1): the wind sea (L < 20) short-crested —
 read at a warped point, p + `SEA_WARP`'s four slow sines (3 m, 127–193 m; slope 0.12 rms), the same in `waveH` (`seaWarp`) and every GLSL sum
 (`swGLSL`; the slopes with its Jacobian), so its crests wander ±8° and break every 3–4 wavelengths instead of running to the horizon as lines;
-test/horizon.js holds the shaders' warp to the physics' to 3 mm.*
+test/horizon.js holds the shaders' warp to the physics' to 3 mm.* *v11.375: the long waves and the two shortest wander too, each along its own way (`SWELL_WARP`, `CHOP_WARP`; `swellWarp`, `wanderGLSL`): straight, the two 46 m trains were a net, 46 m by 154,
+to the horizon, and from 400 m to 3 km the sun's glitter drew it as a basket's weave. The two of a pair bend opposite ways and trade strength as they go (`WARP_SET`), so the sea goes in sets and its height is what it was.*
 
 **The mesh (`atmosphere.js` `sg`, `SURF_MAT`, `surface`).** One `BufferGeometry`, a 192×192 grid (96 on low) mapped by
 `x = 1.05·FAR·(0.06u+0.94u³)` (v11.4; 0.12/0.88 before) so it reaches past the far plane with quads ~1.05 units under the

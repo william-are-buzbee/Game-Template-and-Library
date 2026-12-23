@@ -722,3 +722,15 @@ the sea. Lit as the clouds are, behind the rain where the rain is nearer, under 
 **Found on the way.** With the eye in a shower's cloud under 650 m, its rain stood through the fog as a dark bar from the level up: the dome's curtain was cut at the sky's base, not the shower's own, lower one. It now goes as the eye reaches that base (atmosphere.js `curtain`).
 
 `cloud('spout')` in the console, facing open sea, puts one 1.3 km ahead.
+
+## 23. One shape from any height (v11.375, 23 Dec 2026)
+
+The person: *"passing through somewhere from 500 to 1000m shows a band or two that passes over the clouds and changes their shape subtly, but it is clear to see"*.
+
+**The strip.** From 200 m under the base the march must reach across 48 km of cloud, so a near-level ray takes steps of up to 600 m where from the sea it takes 0.018 of the distance. The lumps' and the close detail's tiles were read at the level of the step, and a cloud was met up to a step too
+deep. Only the rays near level go so far, so it was a strip at the eye's own height, and it went up the clouds as the eye climbed. Now the detail goes by the distance alone (`dL`), and a long step crosses clear air only: one that lands in cloud goes back to the last clear sample and on by the distance's own
+steps (`fn`, `tc`, `VOL_DECK.back`). Held to the same picture marched finely all the way, the worst error went from 54 of 255 to 24, and what is left is specks, not a strip.
+
+**The repeat.** The mist's sheets (§11) are a tile 120 m tall, so in a cloud 760, 880 and 1,000 m were one picture. Each time round it is now read further along and across (`CLD_SHEET.turn`), and no height comes back.
+
+**Left:** between 450 and 650 m the far deck still comes out of the haze along the horizon as the eye rises, a fade in place.

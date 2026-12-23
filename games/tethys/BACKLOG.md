@@ -15,10 +15,11 @@ code) can run beside a build.
 2. **Shipped, v11.373** (the shore finer and its bands and the ground's grain by the pixel; the soft edges between two grounds are left). **The far land's look.** *"Furthest land LOD looks eerily similar to google maps … Things like the tide lines might be useful as their own LOD … We might also just
    have to increase the polygon count"*. The same cause as 1, so the same version. Proposed: finer triangles only where they show (the shoreline and small islands, near before far), and
    the shore's line drawn per pixel from a height map, not from the triangles' edges. Not a finer grid everywhere: halving the step is four times the triangles and the samples at load.
-3. **Bands over the clouds.** *"passing through somewhere from 500 to 1000m shows a band or two that passes over the clouds and changes their shape subtly, but it is
-   clear to see"*. **Found (23 Dec 2026), one of them:** in a cloud the mist's sheets (clouds.js `CLD_SHEET.v`) repeat every 120 m of height, so a climb plays the same dark and bright bands again and again. **Suspect, not confirmed, outside a cloud:** the cloud base is 650 m and the drawing changes hands around it (`VOL_DECK.blend` 200 m under the base, `soft` 40 m over it, and the
-   deck's step lengths). To do: fly the camera up a metre at a time, find which hand-over moves the picture, and add the climb to test/motion.js. Read REGRESSIONS.md first.
-4. **The sea's texture tiles.** *"looks fantastic at night close up, but at different heights while flying, can look like tiling."* To do: look from 50 to 3000 m, day and night, and find which layer repeats.
+3. **Shipped, v11.375. Bands over the clouds.** *"passing through somewhere from 500 to 1000m shows a band or two that passes over the clouds and changes their shape subtly, but it is
+   clear to see"*. Outside a cloud it was the march's long steps on the rays near level: a strip at the eye's own height with the lumps lost, going up the clouds as the eye did. Inside one, the mist's sheets came round again every 120 m of height.
+4. **Shipped, v11.375. The sea's texture tiles.** *"looks fantastic at night close up, but at different heights while flying, can look like tiling."* It was the swell, straight waves crossing in a net, from 400 m to 3 km.
+5. **The sun's glare has a dull middle** (seen 23 Dec 2026, older than v11.374). From 150 m to 1 km up, the near sea's part of the sun's road, out to ~700 m, is a mid grey (~120 of 255) where the far sea's beyond it is white. Not the blend holding the colour to 1 before its alpha (tried: no
+   change). To do: find what holds the near surface's glint down (atmosphere.js SURF_MAT), then decide how bright it should be: it is every sparkle at sea level too.
 
 ## B. Creative mode
 
@@ -53,7 +54,7 @@ The flyer's body and animation (FLIGHT.md); the storms, waves and whirlpools; th
 ## The order (agreed 22 Dec 2026)
 
 1. ~~A1 and A2, one version~~ (v11.373). Beside it, both studies (D), built as v11.374.
-2. A3 and A4.
+2. ~~A3 and A4~~ (v11.375).
 3. B, with the free camera and the home screen's shots.
 4. The flyer's body.
 5. C, then the weather.

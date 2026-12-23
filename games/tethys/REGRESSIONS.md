@@ -108,6 +108,8 @@ v11.373: the far land (horizon.js) had neither the tide's bands nor the ground's
 as a pale ghost round the near one: the bands are now the near ground's own function (`BAND_GLSL`), the grain set by drawing both over the same ground.
 v11.374: the dusk's glow was written in the dome and again in `skyLiteA`, its far side in the dome alone, so from the air the planet's shadow stopped at a hard line on the horizon and the far clouds and sea under it stayed lit. One function each now
 (scene.js `skyGl`, `twiSide`) for the dome, the haze, the clouds' air and the reflection. Put on twice (a cloud's air and then the dome over it) it was a dark line: it goes on each thing once, before the clouds are laid.
+v11.375: *"a band or two that passes over the clouds and changes their shape"*: the clouds' detail was read by the march's step, and the step by the ray's length through the deck, so by the eye's height. What a thing looks like may go by its distance and by nothing else of the eye's.
+To find such a one: hold the eye still, move the one number that hands over (a uniform), and look at the difference × 10.
 **A share of the light is not a share of the screen** (v11.292's shade, v11.374): the frame is written as computed, with no sRGB step, so a physical quarter must be ~0.53 here.
 
 ## 5. The rest that came back three times or more
