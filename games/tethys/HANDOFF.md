@@ -4,8 +4,7 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
-**v11.380 (23 Dec 2026): click in `v` and fly there** (above.js `abvDive`; far.js `wmShiftGen`; horizon.js `HZ_FILL`; DESIGN.md "The world from above"). The person: the view is to be the real map, a click a flight like `n`'s. 3 s, nothing waited for; the right button has the animals. The sea map's 40-180 ms freezes are gone
-with it. New games start as they did (the person). Ask: is it smooth, is 3 s right, and is `n` still wanted?
+**v11.380 (23 Dec 2026): draw the way in `v`, and go** (above.js `abvGo`, `abvFrom`; far.js `wmShiftGen`; horizon.js `HZ_FILL`; DESIGN.md "The world from above"). The person: the view is to be the real map, and *"I'm here, then I'm picked up and move over here"*, as on `n`. The eye drops to the animal, then it is `n`'s trip. The card of animals is gone. The sea map's 40-180 ms freezes are gone too. New games start as they did (the person). Ask: does it feel like `n`, and is `n` still wanted?
 
 **v11.379 (23 Dec 2026): the world from above** (src/above.js; horizon.js `WW`, `hzSeaHi`, `hzPlanes`; atmosphere.js `VOL_HIGH`; DESIGN.md "The world from above"). BACKLOG C. `v`: the eye rises to 42 km over the live world, wheel 2.3–210 km, drag, `u` the clouds aside, `v` back. In creative mode a click goes
 there, or into an animal that lives there. Ask: does it run smoothly at the top?
