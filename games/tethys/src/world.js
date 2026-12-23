@@ -252,7 +252,11 @@ const CLOUD_H=650,CLOUD_T=900,CIRRUS_H=9500,CLD_SHADE=0.85; // the cumulus base 
 // took CLD_SHADE of everything, the shade lit by the sky alone: the person's dalmatian, 7 Dec 2026. Measured on screen, the same ground from 80 m over
 // the stage at noon with and without the shade: 0.155 → 0.21 of the sunlit (the median, after the tone curve); the far island 0.33 → 0.37.
 // The beam's share stays CLD_SHADE: the glitter, the caustics, the shafts and the sharp shadows are the beam's.
-const CLD_DIFF=0.75;
+// v11.374 (the person, 22 Dec 2026: are the shadows under the clouds darker than they should be?): they were. The quarter is of the light, and these numbers are the screen's: the frame is
+// written as computed (scene.js, no sRGB step), where a quarter of the light looks a half. Measured, the same dry ground from 130 m at noon in the sun and wholly in the shade: 0.45 of
+// the sunlit on screen, which is 0.17 of the light; at 0.55 about 0.6, a third of the light, the middle of what is measured under a cumulus. The open sea hardly moves (0.87: most of
+// what is seen of it is the sky).
+const CLD_DIFF=0.55;
 // SUN_DISC (v11.292): the sun's disc is ~10⁵ times the sky's brightness at noon, past any display, so it is drawn at the display's white in the
 // beam's colour (SKYC's sunlight) after the tone curve, and overexposed: whitened by `white` while the haze along the ray (atmosphere.js, the dome:
 // 1 − hm) lets more than `clear` of it through, which holds to ~4° up; in the last degrees it is the beam's own deep orange, a disc one can look at.
@@ -930,7 +934,7 @@ function plankAt(x,y,z,out){const s=sample(x,z);return bloomC(plankTexel(x,z,s,_
 // not at all) with the gold's part fed not by the gold's own storm pulse but by a later one: the rain of the past fifteen days through a kernel
 // (τ/T)^n·e^{n(1−τ/T)} that peaks T after it (far.js bloomTick, FLASH_P) — the bright nights come four days after a stormy spell, on the flanks the
 // storm fed. They float: the stock is the surface's, gone by the mixed layer's base. What it draws is fx.js's (the sparks); this is only the stock.
-const FLASH={share:1.0,half:5.0,T:120,n:3,step:6,span:360}; // share: the stock as a share of the lit crop (mg/m³ of pigment, the cells' stand-in); half: the stock at half the full brightness (flashK); the lagged pulse's kernel: its peak T hours after the rain (4 days), its power n, sampled every step hours over span (15 days)
+const FLASH={share:1.0,half:5.0,T:120,n:3,span:360}; // share: the stock as a share of the lit crop (mg/m³ of pigment, the cells' stand-in); half: the stock at half the full brightness (flashK); the lagged pulse's kernel: its peak T hours after the rain (4 days), its power n, sampled every step hours over span (15 days)
 const FLASH_P=new Float32Array([0]); // the lagged storm's pulse now (far.js bloomTick: storm·max(0, the lagged rain − calm), as FOG_B[2] is the gold's own)
 const _flC=[0,0,0];
 // the stock at depth d (from the tide) over a floor fd deep, from a texel b (as bloomC): the green and the gold here by the clock, the gold's own pulse
@@ -945,11 +949,11 @@ function flashAt(x,y,z){const s=sample(x,z);return flashC(plankTexel(x,z,s,_plkT
 // harveyi on Earth) grown on a dying algal bloom, glowing all the time (a bacterium's light is on once its neighbours are dense: quorum
 // sensing), not on a stir. A few are seen a decade on Earth. Here: the gold's bloom dies a week after the storm that fed it, so the trigger is the
 // same rain through a kernel peaking MILKY.T later (far.js bloomTick, MILKY_P: storm → the gold a day later → the flashers in four → the milky sea in
-// seven), with a high threshold — over ten game years at midnight, ~3 episodes a year of a night or two (the 98th percentile, test/glow.js) — and
-// only over water whose gold is rich (the floor map's gold crop: the fed flanks). The water itself glows: scene.js fogVeil adds MILKY.col × the
+// seven), with a high threshold — v11.374: ~1 spell a year, of 2 to 17 game days (3% of the time, test/glow.js); to v11.373 the pulse was read off showers sampled 8 h apart, and
+// blinked — drowned by a full moon to a tenth (`moon`), and only over water whose gold is rich (the floor map's gold crop: the fed flanks). The water itself glows: scene.js fogVeil adds MILKY.col × the
 // strength in the top MILKY.top metres (uSkF.w: E × MILKY_P × the night), so the far water under it is light and everything in it a silhouette;
 // the far sea by the gold at each point as the surface takes it (horizon.js, v11.289). Gated by the dark only because by day nothing would see it.
-const MILKY={T:200,n:4,step:8,span:480,on:[0.42,0.50],top:[10,25],gold:[0.15,0.6],col:[0.62,0.80,0.88],E:0.12,under:1.5}; // v11.369, under: the light the cloud bases over it send back (atmosphere.js), so a base over nothing but milk shows about half as bright as the sea does // the kernel's peak (h), power, step and span; the pulse's ramp (rain × e, the gold's units: 0.23 a mean night, 0.45 the 98th percentile); the glowing layer's depth (m: full to, gone by); the gold crop (mg/m³) it needs; its colour and strength
+const MILKY={T:200,n:4,span:480,on:[0.31,0.35],moon:0.9,top:[10,25],gold:[0.15,0.6],col:[0.62,0.80,0.88],E:0.12,under:1.5}; // v11.369, under: the light the cloud bases over it send back (atmosphere.js), so a base over nothing but milk shows about half as bright as the sea does // the kernel's peak (h), power and span; the pulse's ramp (rain × e: 0.23 a mean night, 0.34 the 98th percentile); the glowing layer's depth (m: full to, gone by); the gold crop (mg/m³) it needs; its colour and strength
 const MILKY_P=new Float32Array([0,0]); // the strength now (0..1, far.js bloomTick) and the pulse it came from
 const _v3=v=>'vec3('+v.map(n=>n.toFixed(3)).join(',')+')';
 const BLOOM_GLSL='vec3 bloomC(vec3 b,float fd,float d){float fx=(b.z*5.0+1.0-uFogB.x)*uFogB.y;float fr=exp(-fx*fx);float lit=1.0+'+PLK.front.toFixed(2)+'*fr;float s=uFogB.w;float ml=64.0*(1.0+0.3*s);float r=(d-ml-31.0)/(35.0*(1.0+0.2*s));'+
@@ -1012,10 +1016,19 @@ const AIR={fog:[0.72,0.80,0.86],ray:[0.63e-5,1.24e-5,2.8e-5],zenith:[0.34,0.55,0
 // Overcast pulls the sky toward grey (GREYC) by the cover, and a shower darkens it further.
 const SKYC=[ // [sinAlt, zenith, horizon, glow, sunlight]
   [-0.30,[0.012,0.016,0.035],[0.030,0.036,0.058],[0,0,0],[0,0,0]],
-  [-0.12,[0.045,0.060,0.135],[0.170,0.130,0.170],[0.55,0.22,0.12],[0,0,0]],
-  [-0.03,[0.140,0.200,0.400],[0.500,0.400,0.420],[1.00,0.42,0.16],[1.0,0.40,0.16]],
-  [0.06,[0.240,0.400,0.660],[0.700,0.640,0.640],[1.00,0.60,0.28],[1.0,0.62,0.32]],
+  [-0.12,[0.045,0.062,0.135],[0.118,0.128,0.180],[0.62,0.30,0.08],[0,0,0]],
+  [-0.03,[0.140,0.205,0.400],[0.410,0.400,0.435],[1.00,0.61,0.15],[1.0,0.40,0.16]],
+  [0.06,[0.240,0.400,0.660],[0.680,0.645,0.640],[1.00,0.68,0.27],[1.0,0.62,0.32]],
   [0.35,AIR.zenith,AIR.fog,[0.30,0.24,0.14],[1.0,0.94,0.84]]];
+// v11.374 (STUDY-LIGHT.md, beside photographs from the sea, 500 m and an airliner; the person, 22 Dec 2026): the dusk's horizon had green its lowest channel all round the sky, a
+// purple; the pink is the twilight band's alone now (scene.js TWI), and the sun's side is SKY_GLOW's.
+// The light after sunset (TWIL): to v11.373 the world's light was all dayK, which is nothing from 6.9° under, while the dome's colours go on to 17°: on a moonless evening it fell to a
+// fifth in 46 s, then stopped, a black sea under a bright sky. `k` of noon's light, from the sky (the zenith's colour), falling as the power `p` of the way from sin `lo` to `hi`; it comes
+// in as the daylight goes (under `day` of it), so the sunset is as it was. KEY: the one directional light is the sun's or the moon's, whichever gives more, and where they are near
+// equal (their difference under `ease` of their sum) it fades out and in again, `fill` of what it gives up going to the sky's light: to v11.373 it swung across the sky in one frame.
+const TWIL={k:0.12,lo:-0.30,hi:-0.05,p:2,day:0.22},KEY={ease:0.3,fill:0.4};
+function twilAt(s,day){const u=clamp((s-TWIL.lo)/(TWIL.hi-TWIL.lo),0,1);return TWIL.k*Math.pow(u,TWIL.p)*Math.max(0,1-day/TWIL.day);}
+function keyEase(a,b){return smooth(0,KEY.ease,Math.abs(a-b)/(a+b+1e-6));}
 const MOONC=[0.72,0.80,0.96],MOONL=0.28,GREYC=[0.52,0.55,0.59],STARL=0.035;
 // The air's light and the highlights (v11.175, WATER.md Part 5 item 7 and F; the person, 17 Nov 2026: "Above: yes please"). Above the water the frame was pale:
 // the fill (the hemisphere's 0.85 × the pale AIR.hemiSky) gave shade two thirds of the sunlit side's light in a near-white, so shade was grey and the scene flat,
