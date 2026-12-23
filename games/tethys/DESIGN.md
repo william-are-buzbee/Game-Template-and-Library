@@ -2856,6 +2856,20 @@ the distance, goes over and comes down; from a quarter of the way the world unde
 A species put here has no ledger row (`ent: -1`): it goes with its cell and is in no save. Being another species rewrites the line's current life as one of it, grown (`crvBe`), or the next load would bring the old one back.
 **The home screen's views** (`HOME`, `localStorage['tethys.home']`): a camera and an hour each. With none kept they are `HOME_OWN`'s five and, once there is a game to go back to, the place last left (v11.377). The boot opens on the next of them, at its hour, with no slot's world under it; continue is still the last slot's, through the fade (`menu.contOf`).
 
+### The world from above (v11.379; src/above.js; the person, 22 Dec 2026)
+
+*"World map being a realtime, low-poly zoomout of the actual gameworld … fast travel that zooms out to the same thing … view-only tool, where you can select which creature you'd like to begin inhabitting"*. `v` lifts the camera off the animal to 42 km (then the height it was last left at) over it, north up. It is the game itself: the horizon tier's land and sea, the clouds and the hour as they are. The `n` map stays (*"keep both maps yes"*).
+`ABV.ph`: `'up'`, `'view'`, `'back'` (panned away: out until both places are in sight and over to the animal), `'down'`. The height is a power of the way's share, so a way looks the same speed throughout. Between `low` 2.3 and `top` 210 km the wheel zooms about the ground under the cursor and a drag holds it. In the view the main pass is left out (`abvFar`): nothing of it is within its far plane.
+The world goes on under it and the animal floats; its keys are its own (`ABV.k`, never `keys`); a wound brings the eye down.
+**A click**, in creative mode only: go there, or be one of the animals of the place. `abvLives` asks 25 points round the click, over a disc that widens with the height, for the `SPAWN` rows whose `envW` is over 0, and keeps each kind's best point: that is where it is put. The animal is moved first, while the eye is over the clouds, and the eye waits at 2.6 km (`hold`, 7 s at most) for the ground, near and far.
+
+**What the horizon tier draws for it (horizon.js).** Three things in it were made for an eye under 5 km:
+- *The sea's disc* ended at 250 km with its rings 60 km apart. Above 1.25 × `FAR` another is drawn (`hzSeaHi`), whose rim is 1.12 × the horizon's distance √(2Rh); the pass's near and far planes go out with it (`hzPlanes`). There the land under the tide is dropped by the pixel, so a shore is the tide's own line.
+- *The water's maps* are a window of 52 km about the player, and past it their edges were smeared to the horizon. Past it the far sea reads the wide map (`WW`): 512 × 320 over the world, both maps in one texture, made from `sample()` over 4 ms a frame once the eye has been 400 m up; a sample a block of eight first, then every texel where the floor changes (71,616 of 163,840).
+- *The sun's glint* is turned down to an eighth between 9 and 50 km (`uHzGl`): a sun's road 100 km wide hid the shelves.
+**The clouds:** the march's step grows with the distance, and from 60 km up it was longer than the deck is deep. It is now at most an eighth of the ray's stretch through the deck (`VOL_HIGH`).
+**The moon's disc** is not drawn below the horizon (scene.js `skyLiteA`), as the sun's was not: from above it was mirrored in the sea as a dark dot.
+
 ## The body's effects
 
 **fx.js (v11.53, POLISH.md pass B).** The water answering a body and the body answering a hit, all from numbers the game already has.
