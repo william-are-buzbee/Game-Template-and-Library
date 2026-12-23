@@ -13,6 +13,7 @@
 const FALL_ON=typeof fallDeath==='function'; // the falls (v11.99, creatures_ai.js) are the game's; test/census.js runs the paper model without them
 const ECO_MAX_STEP=0.5; // game days the model will run in one tick; the rest is carried on POP.last (v11.33)
 const ECO_STEP=3; // real seconds between ticks of the model
+const ECO_PACE=8; // the pieces a frame of the settle, and of the run it waits for (v11.381); the model's own is one
 // ---------- the tiers (v11.105, GLOBE §10.1 step 3) ----------
 // The ledger keeps its cells one by one inside the fine box (ECO_FB: the world's cells [i0, i0+w)², aligned to patches — the v11.65 square;
 // v11.105 built it while the world was that square, so all of it; since v11.106 the world is ±WHALF and the box its middle 240²). Past it the world is coarse: patches of PATCH×PATCH cells (1.72 km), each one cell of the
@@ -49,7 +50,7 @@ function ecoOf(kind){
 // fraction of its need it has met lately, 0..1), ow the births a *loaded* cell is owed and has not laid yet (v11.31.2: the model banks
 // a loaded cell's growth there and not in n, since the living are the truth in a loaded cell and n follows them — ecoTick lays it as a
 // clutch); done: the cell's capacity is known; tally: what has happened, for the readout
-const POP={n:[],k:[],ke:[],cd:[],ow:[],done:new Uint8Array(ECO_CELLS),byKind:{},cells:[],mark:[],kcells:{},kmark:{},last:0,acc:0,births:0,deaths:0,kills:0,chases:0,stung:0,starved:0,eaten:0,recruits:0,laid:0,hatched:0,gen:null,model:null};
+const POP={due:false,pace:1,n:[],k:[],ke:[],cd:[],ow:[],done:new Uint8Array(ECO_CELLS),byKind:{},cells:[],mark:[],kcells:{},kmark:{},last:0,acc:0,births:0,deaths:0,kills:0,chases:0,stung:0,starved:0,eaten:0,recruits:0,laid:0,hatched:0,gen:null,model:null};
 // the cells by place and the places by cell (v11.105): ecoId(i, j) is a world cell's index in the ledger's fine tables, or -1 (off the world, or
 // in a coarse patch not split); ecoIJ(c) writes the world cell of index c into ECO_IJ. ECO_PT: the coarse patches — per entry n, k, ke, cd over
 // them, their census (done), whether each is outside the fine box (coarse), the slot it is split into (blk, -1 none) and each slot's patch (bp)
@@ -72,7 +73,7 @@ function ecoInit(){
   if(ECO_PT.on){const P=ECO_PT,B=ECO_FB;P.coarse=new Uint8Array(P.np);P.blk=new Int32Array(P.np).fill(-1);P.bp.fill(-1);P.free=[];for(let s=ECO_SLOTS-1;s>=0;s--)P.free.push(s);P.done=new Uint8Array(P.np);P.rt=new Uint8Array(P.np);P.row=new Int32Array(P.np).fill(-1);P.nrow=0;P.rcap=0;
     for(let p=0;p<P.np;p++){const i=ecoPI(p),j=ecoPJ(p);P.coarse[p]=i<B.i0||j<B.j0||i>=B.i0+B.w||j>=B.j0+B.w?1:0;}
     SPAWN.forEach((e,i)=>{P.n[i]=new Float32Array(P.np);P.k[i]=new Float32Array(P.np);P.ke[i]=new Float32Array(P.np);P.cd[i]=new Float32Array(P.np).fill(0.7);P.cells[i]=[];P.mark[i]=new Uint8Array(P.np);});}
-  POP.gen=ecoGen();
+  POP.gen=ecoGen();POP.due=false;POP.pace=1;
 }
 // The index (v11.65, ARCHIPELAGO step 4): the cells an entry has any capacity or count in, and a kind's union of its entries'. The world is
 // 57,600 cells and the basin's floor is most of it, where two or three kinds live; every loop of the model, the settle and the drift walks
@@ -104,11 +105,13 @@ function ecoCap(c,ch){
 function* ecoGen(load){let fresh=!load,n=0;if(!load)for(let c=0;c<ECO_FINE;c++){if(!POP.done[c])ecoCap(c,null);if((c&31)===31)yield;}
   if(ECO_PT.on){const P=ECO_PT;if(load)for(let p=0;p<P.np;p++){if(P.coarse[p]&&P.blk[p]<0&&P.done[p]&&!P.rt[p]){ecoPatchCap(p,true);if((++n&3)===0)yield;}} // a save's patches: their hunters' tables back, nothing else
     for(const p of ecoNear(player.pos.x,player.pos.z,ECO_PR)){ecoPatchCap(p);if(load)ecoPatchSettle(p);else fresh=true;if((++n&3)===0)yield;}} // the patches within ECO_PR, nearest first (v11.112; every one to v11.111)
-  if(fresh)ecoSettle(ecoLoaded,false);} // v11.105: the fine box's cells (the slots are censused as they split), then the coarse patches, 4 a step (a patch is 256 samples); v11.106 (load: after a save, popLoad): the fine cells are the save's, a patch from it gets its hunters' tables back (they are not saved) and nothing else, one it lacks (within ECO_PR) its census and its own settle (ecoPatchSettle, v11.112) // 32 cells a step since v11.58 (~1.3 ms; a cell is ~42 µs): the basin's 14,400 cells in eight seconds, not a minute
+  if(fresh)POP.due=true;} // v11.105: the fine box's cells (the slots are censused as they split), then the coarse patches, 4 a step (a patch is 256 samples); v11.106 (load: after a save, popLoad): the fine cells are the save's, a patch from it gets its hunters' tables back (they are not saved) and nothing else, one it lacks (within ECO_PR) its census and its own settle (ecoPatchSettle, v11.112) // 32 cells a step since v11.58 (~1.3 ms; a cell is ~42 µs): the basin's 14,400 cells in eight seconds, not a minute
 // the census done, the hunters of the unloaded cells start at what their prey allows (ke, from one step of the model), not at the
 // envelope's full number — a ridge over a terrace with no grazers in reach was starving from the first day otherwise
-function ecoSettle(isLoaded,onlyP){ecoModel(1e-4,isLoaded);for(let ei=0;ei<SPAWN.length;ei++){if(!ecoOf(SPAWN[ei].kind).hunter)continue;const N=POP.n[ei],KE=POP.ke[ei],CL=POP.cells[ei];if(!onlyP)for(const c of CL)if(!isLoaded(c))N[c]=Math.min(N[c],KE[c]*0.8);
-  if(ECO_PT.on){const P=ECO_PT,M=P.n[ei],PK=P.ke[ei];for(const p of P.cells[ei])if(P.blk[p]<0)M[p]=Math.min(M[p],PK[p]*0.8);}}} // and the coarse patches' (v11.105)
+// v11.381: a piece at a time, as the model it runs (POP.due, ecoTick); in one frame to v11.380, ~230 ms once a game
+function* ecoSettleGen(isLoaded){yield* ecoModelGen(1e-4,isLoaded);for(let ei=0;ei<SPAWN.length;ei++){if(!ecoOf(SPAWN[ei].kind).hunter)continue;const N=POP.n[ei],KE=POP.ke[ei],CL=POP.cells[ei];for(const c of CL)if(!isLoaded(c))N[c]=Math.min(N[c],KE[c]*0.8);
+  if(ECO_PT.on){const P=ECO_PT,M=P.n[ei],PK=P.ke[ei];for(const p of P.cells[ei])if(P.blk[p]<0)M[p]=Math.min(M[p],PK[p]*0.8);}yield;}} // and the coarse patches' (v11.105)
+function ecoSettle(isLoaded){const g=ecoSettleGen(isLoaded);while(!g.next().done){}}
 // what a loading cell spawns for an entry: the ledger's count, rounded by the cell's rng — and the ledger takes the rounding, so
 // the living are the truth from here until the cell unloads
 function ecoTake(ei,c,rng){const want=POP.n[ei][c]*Q.creatures,n=Math.floor(want)+(rng()<(want%1)?1:0);POP.n[ei][c]=n/Q.creatures;return n;}
@@ -278,7 +281,8 @@ function ecoBubble(px,pz){const P=ECO_PT;if(!P.on)return;
 const ECO_CNT=new Float32Array(64);
 function ecoTick(dt0){
   if(POP.gen){const r=POP.gen.next();if(r.done)POP.gen=null;}
-  if(POP.model){if(!POP.model.next().done)return;POP.model=null;} // a piece of the model a frame, the reconcile when it is done
+  if(POP.due){POP.pace=ECO_PACE;if(!POP.model){POP.due=false;POP.model=ecoSettleGen(ecoLoaded);}} // the boot's census done: the settle in the model's place once the run it is in is out, so the two never share its tables
+  if(POP.model){for(let k=POP.pace;k>0;k--)if(POP.model.next().done){POP.model=null;POP.pace=1;break;}if(POP.model)return;} // a piece of the model a frame, the reconcile when it is done
   else{POP.acc+=dt0;if(POP.acc<ECO_STEP)return;fallsTick();const dtDays=(clockH-POP.last)/DAY_H;POP.acc=0;if(dtDays<=0)return;const use=Math.min(dtDays,ECO_MAX_STEP);POP.last=clockH-(dtDays-use)*DAY_H;ecoBubble(player.pos.x,player.pos.z);ecoCensusNear(player.pos.x,player.pos.z);POP.model=ecoModelGen(use,ecoLoaded);return;}
   for(const ch of chunks.values()){const c=ecoId(ch.i,ch.j);if(c<0||!POP.done[c])continue;ECO_CNT.fill(0);for(const o of ch.creatures)if(o.alive&&o.ent>=0)ECO_CNT[o.ent]+=1;for(const g of ch.eggs)if(g.ent>=0)ECO_CNT[g.ent]+=g.n;
     for(let ei=0;ei<SPAWN.length;ei++){const e=SPAWN[ei],K=ecoOf(e.kind);if(!K.mortal)continue;

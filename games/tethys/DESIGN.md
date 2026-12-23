@@ -2653,7 +2653,7 @@ the save brings it all back. The model's step costs ~6% more for the lookups (th
   `m` still comes off (nothing dies of age in a loaded cell, and nothing is born there either until the clutch), and `ow` survives an
   unload, which is what `n` never did. It starts at a random phase, `rng()·min(1,K)/Q.creatures` in `ecoCap` (a population is not
   everywhere at the same point in its cycle; every cell starting at zero was why the first clutch took two game days).
-  `ecoSettle` starts the paper hunters at 0.8 of `ke`.
+  `ecoSettle` starts the paper hunters at 0.8 of `ke`. v11.381: at the boot's census's end by `ecoSettleGen`, `ECO_PACE` pieces a frame in the model's place (`POP.due`).
 - **Derived per kind** (`ecoOf`): mass = size³ (the unit is the metre), `stock` (def; the small forage: flicker 8, darter 8, rasp 8,
   scuttle 4, picker 3, grazer 3 — one drawn stands for that many, as the snow's points do), food = mass × stock, r, m, cycle
   `ECO.cyc·mass^¼` days (fed to starving), need, meal = need × cycle, prey (kinds), mortal, grow. A def may override `r`, `cycle`,

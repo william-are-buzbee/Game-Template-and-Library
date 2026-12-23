@@ -152,7 +152,7 @@ function popLoad(p){ // the ledger from a record; a save from another roster (SP
       for(let x=0;x<snp;x++)if(to[x]>=0)P.done[to[x]]=dn[x];
       P.blk.fill(-1);P.free=[];for(let s2=ECO_SLOTS-1;s2>=0;s2--){const p0=q.bp[s2],pp=Number.isInteger(p0)&&p0>=0&&p0<snp?to[p0]:-1;if(pp>=0&&P.coarse[pp]&&P.blk[pp]<0){P.bp[s2]=pp;P.blk[pp]=s2;}else{P.bp[s2]=-1;P.free.push(s2);const c0=ECO_FINE+s2*64;POP.done.fill(0,c0,c0+64);for(let ei=0;ei<SPAWN.length;ei++){POP.n[ei].fill(0,c0,c0+64);POP.ow[ei].fill(0,c0,c0+64);}}} /* a free slot holds nothing (v11.115: its patch may be past this world's edge) */
       for(let ei=0;ei<SPAWN.length;ei++){P.cells[ei].length=0;P.mark[ei].fill(0);for(let x=0;x<P.np;x++)if(P.k[ei][x]>0||P.n[ei][x]>0){P.mark[ei][x]=1;P.cells[ei].push(x);}}}}
-  let all=true;for(let c=0;c<ECO_FINE;c++)if(!POP.done[c]){all=false;break;}if(all)POP.gen=ECO_PT.on?ecoGen(true):null; // the paper census was done in the saved game; the settle after it is boot's, not a load's (v11.106: the patches still want their hunters' tables, or a census if the save had none — ecoGen's load pass)
+  let all=true;for(let c=0;c<ECO_FINE;c++)if(!POP.done[c]){all=false;break;}if(all){POP.gen=ECO_PT.on?ecoGen(true):null;POP.due=false;} // the paper census was done in the saved game; the settle after it is boot's, not a load's (v11.106: the patches still want their hunters' tables, or a census if the save had none — ecoGen's load pass)
   for(let ei=0;ei<SPAWN.length;ei++){const N=POP.n[ei];for(let c=0;c<ECO_CELLS;c++)if(!(N[c]>=0))N[c]=0;} // a hand-edited file: nothing negative or NaN into the model
   ecoIndexAll(); // the ledger's index from the loaded tables (v11.65)
   return true;
