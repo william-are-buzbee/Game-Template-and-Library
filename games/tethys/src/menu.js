@@ -5,7 +5,7 @@
 // first); a file can be imported; options opens the effects list (effects.js) over the caldera; the creator opens the lab as the player's
 // (lab.js lab.player: only what has been seen). Esc in play with the pointer free saves and returns here; z and l still open the bestiary and
 // the lab from here (dev tools). choose() is the bare start the tests drive (anim, combat, physics): the body as the clade, the cells, play.
-const menu={page:'main',confirm:null,busy:false,rise:0,wakeAt:0,idle:false,worldOf:null,worldRec:null,shot:null,contOf:null}; // contOf (v11.376): the last slot when the title opened on a kept view, not on its world (creative.js homeShow): continue is still its, through the fade
+const menu={page:'main',confirm:null,busy:false,rise:0,wakeAt:0,idle:false,worldOf:null,worldRec:null,shot:null,contOf:null,home:null}; // home (v11.377): the view the title opened on, until play or the picker's daylight // contOf (v11.376): the last slot when the title opened on a kept view, not on its world (creative.js homeShow): continue is still its, through the fade
 // worldRec (v11.195): that slot's whole record, kept from its read (the boot's) or its write (toMenu's), so continue need not read it again // worldOf (v11.189): the slot whose world is under the menu (continue's straight way in) // rise: the wall-clock ms at which the column comes up; wakeAt: the wall-clock ms the mouse last moved on the menu (the wall clock, not dt: a throttled loop — the app's pane — still idles at the right time)
 const MENU_IDLE_IV=1000/30-2; // ms (v11.202): the least interval between the idle menu's frames — ~30 fps at 60, 120 or 144 Hz (the 2 ms the vsync's jitter); the person's #143 drew the menu at 120 fps for 57 min, 3 ms of the CPU a frame for a screen nobody watched
 const MENU_RISE=2400,MENU_RISE_BACK=1200,MENU_IDLE=12000; // ms after the boot's black begins to fade (v11.189, main.js bootIn; to v11.188 after load) and after a return from play before the column rises; ms still before the menu fades away (v11.47.1)
@@ -50,10 +50,11 @@ function menuGo(fn){ // a quick fade to black round a change of world (a game st
   if(menu.busy)return;menu.busy=true;fadeEl.style.transition='opacity .35s';fadeEl.style.opacity=1;
   setTimeout(()=>{fn();menu.busy=false;setTimeout(()=>{fadeEl.style.opacity=0;setTimeout(()=>{fadeEl.style.transition='';},500);},120);},380);
 }
+function menuTurn(p){if(menu.home)menuGo(()=>{menuPage(p);cellsAround();});else menuPage(p);} // to the founders and back (v11.377): from one of the title's views the stage is a world away, so through the short fade, its ground built behind it
 function choose(c,pos,yaw,pitch){ // into play as clade c (an index or the clade), at pos (the stage by default, player.js STAGE): the body, the cells round it, the mode
   const C=typeof c==='number'?CLADES[c]:c;
   playerBody(C,pos||V3(STAGE.x,dispY,STAGE.z),yaw,pitch);cellsAround();
-  mode='play';menu.contOf=null;menuEl.classList.add('gone');fxShow(false);
+  mode='play';menu.contOf=null;menu.home=null;menuEl.classList.add('gone');fxShow(false);
   hintEl.textContent=C.flies?(isTouch?'left side: drag up to fly where you look, further to beat the wings. right side: drag to look':(FX.freeLook?'mouse looks, w flies where you look,':'mouse steers,')+' a d circle, space beats the wings, shift harder, s brakes, c folds and dives. space off the ground or the water'):isTouch?'left side: drag to swim. right side: drag to steer, tap to bite, hold to grab. two fingers: ability':(FX.freeLook?'mouse looks, w a d swim, s reverse,':'mouse steers, w a s d swim,')+' space rise, c dive, shift burst, q ability, x lay, click bite, right button or r hold, f first person, tab cursor, m mute, g creative, esc menu';
   hintEl.style.opacity=1;setTimeout(()=>{hintEl.style.opacity=0;},10000);
   saveT=SAVE_EVERY;initAudio();tryLock();
@@ -63,8 +64,8 @@ function toMenu(){ // play to the menu (esc with the pointer free): the game sav
   const shot=camNow(); // the camera as it is: the title screen opens from here (v11.47.2)
   menuGo(()=>{const wrec=saveFinish(wid);curSave=null;playerDrop();mode='menu';worldClear();menuCam(shot);cellsAround();menu.worldOf=wid;menu.worldRec=wrec&&wrec.id===wid?wrec:null;menuEl.classList.remove('gone');menuPage('main');menuRise(MENU_RISE_BACK);hintEl.style.opacity=0;menuRefresh();});
 }
-document.getElementById('mnew').addEventListener('click',()=>{if(mode==='menu'&&menu.page==='main')menuPage('found');}); // v11.75: the founder's list (the finback was the start to v11.74)
-document.getElementById('mfback').addEventListener('click',()=>{if(mode==='menu')menuPage('main');});
+document.getElementById('mnew').addEventListener('click',()=>{if(mode==='menu'&&menu.page==='main')menuTurn('found');}); // v11.75: the founder's list (the finback was the start to v11.74)
+document.getElementById('mfback').addEventListener('click',()=>{if(mode==='menu')menuTurn('main');});
 mfoundersEl.addEventListener('click',e=>{if(mode!=='menu'||menu.page!=='found')return;let el=e.target;while(el&&el!==mfoundersEl&&!(el.dataset&&el.dataset.id))el=el.parentNode;if(!el||el===mfoundersEl)return;pickStart(el.dataset.id);});
 // Continue (v11.189; the person, 20 Nov 2026: "a game world that you can enter by hitting continue, just like that, right in the world you already see"):
 // the slot whose world the menu shows (menu.worldOf: the boot opened it under the last camera, or play left it there), the player put into it where it
@@ -94,4 +95,4 @@ mslotsEl.addEventListener('click',e=>{
   else if(rec.over)menuNote('this line has ended'); // v11.69: no living child at the last death — the slot is kept to look at (the shrine, later), never continued
   else menuContinue(rec); // the shown slot straight in (v11.189), another through the fade
 });
-addEventListener('keydown',e=>{if(e.code!=='Escape'||e.defaultPrevented)return;if(mode==='play'&&!locked&&!player.dead)toMenu();else if(mode==='menu'&&(menu.page==='saves'||menu.page==='found'))menuPage('main');}); // effects.js takes esc first when its list is open (and prevents the default); with the pointer locked the browser keeps the first esc for the lock
+addEventListener('keydown',e=>{if(e.code!=='Escape'||e.defaultPrevented)return;if(mode==='play'&&!locked&&!player.dead)toMenu();else if(mode==='menu'&&menu.page==='saves')menuPage('main');else if(mode==='menu'&&menu.page==='found')menuTurn('main');}); // effects.js takes esc first when its list is open (and prevents the default); with the pointer locked the browser keeps the first esc for the lock

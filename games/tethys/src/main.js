@@ -106,7 +106,7 @@ const BOOT={stage:'store',done:false,W:null,world0:0,t0:0,n:0,settleT:0,asked:fa
 function bootLine(f){const L=BOOT.lineEl;if(!L)return;L.classList.remove('wait');const i=L.firstElementChild;if(i)i.style.transform='scaleX('+clamp(f,0,1).toFixed(3)+')';}
 function bootSlot(){if(BOOT.done||BOOT.stage!=='store'||BOOT.asked)return; // the store's answer (main.js profileLoad → menuRefresh), or its timeout
   // v11.195: the list is the slots' summaries; the last slot's record is read whole here, the one slot the boot opens (save.js slotGet), and kept for continue
-  if(mode==='menu'){const note=camRead(),s=note&&note.id?saveList.find(r=>r.id===note.id):null,home=homeNext();if(home){menu.contOf=s?s.id:null;homeShow(home);contShow();bootGo();return;}if(s&&!s.over){BOOT.asked=true;BOOT.askT=performance.now();
+  if(mode==='menu'){const note=camRead(),s=note&&note.id?saveList.find(r=>r.id===note.id):null,home=homeNext(!!(s&&!s.over));if(home){menu.contOf=s?s.id:null;homeShow(home);contShow();bootGo();return;}if(s&&!s.over){BOOT.asked=true;BOOT.askT=performance.now();
     slotGet(s.id,rec=>{if(!BOOT.asked)return;BOOT.asked=false;if(BOOT.done||BOOT.stage!=='store'||mode!=='menu')return; // the boot went on without it (bootTick's wait), or play began
       if(rec&&!rec.over){try{slotWorld(rec);menu.worldOf=rec.id;menu.worldRec=rec;}catch(e){console.warn('the last slot\'s world: '+e.message);}}contShow();bootGo();});return;}}
   bootGo();}

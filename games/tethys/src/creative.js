@@ -87,13 +87,19 @@ function crvSky(w){let s;if(w==='milky'){const n=milkyNext();if(!n)s='none in 40
 // ---------- the home screen's views ----------
 // The person (22 Dec 2026): "tethys home screen might be underwater, might be in a forest, might be a sunset, might be a 500m or a 3000m view". crvView flies the camera to a first framing of one,
 // from where it is moved by hand; `keep` puts the view and its hour with the others, on this computer (localStorage tethys.home), and the title screen then opens on them in turn (main.js bootSlot).
-// None kept, it opens where you last left, as before (v11.47.2)
+// None kept (v11.377; the person, 23 Dec 2026: "It should indeed rotate"), it turns through HOME_OWN and the place you last left. To v11.376 it was always the last place
 const HOME={key:'tethys.home',max:12,find:[400,30000]}; // the most kept; m: the search's step and reach
+// the game's own, chosen by eye at the hour each is best: x, y over the sea or up over the ground, z, yaw, pitch, h. The world is generated, so one that a change of it spoils is found again (test/creative.js holds
+// each clear of the ground, in the water or out of it, by day or at dusk as its word says). Five, the person's words: underwater, a forest, a sunset, 500 m, 3,000 m
+const HOME_OWN=[{w:'under',x:-2514,up:17,z:13094,yaw:1.2,pitch:0.3,h:4},{w:'3000',x:2006,y:3000,z:8000,yaw:0.6,pitch:-0.18,h:10.4},{w:'wood',x:-3569,up:2.5,z:-7160,yaw:4.5,pitch:0.12,h:9},{w:'500',x:57000,y:500,z:-11000,yaw:1.12,pitch:-0.14,h:5},{w:'dusk',x:9000,y:30,z:2000,yaw:1.57,pitch:0.03,h:11.3}];
+function homeOwn(o){const c=Math.cos(o.pitch);return {p:[o.x,o.up===undefined?o.y:sampleH(o.x,o.z)+o.up,o.z],d:[-Math.sin(o.yaw)*c,Math.sin(o.pitch),-Math.cos(o.yaw)*c],h:o.h};}
+const HOME_DAY=4; // the founders are picked by day, whatever the view's hour (pick.js)
 function homeList(){try{const ls=window.localStorage,L=ls&&JSON.parse(ls.getItem(HOME.key)||'[]');return Array.isArray(L)?L.filter(o=>o&&Array.isArray(o.p)&&Array.isArray(o.d)&&o.p.length===3&&o.d.length===3&&o.p.concat(o.d,[o.h]).every(v=>typeof v==='number'&&isFinite(v))&&inWorld(o.p[0],o.p[2],0)&&o.h>=0):[];}catch(e){return [];}}
 function homeWrite(L){try{const ls=window.localStorage;if(!ls)return false;ls.setItem(HOME.key,JSON.stringify(L));return true;}catch(e){return false;}}
 function homeKeep(){if(CRV.mv!=='cam')return;const L=homeList(),s=camNow();if(L.length>=HOME.max){crvSay('it holds '+HOME.max+': forget them first');return;}L.push({p:s.p.map(r3),d:s.d.map(r3),h:r3(clockH)});crvSay(homeWrite(L)?'kept: the home screen opens on '+(L.length>1?'one of these '+L.length+' in turn':'this'):'this browser keeps nothing');}
-function homeNext(){const L=homeList();if(!L.length)return null;let i=0;try{i=(+window.localStorage.getItem(HOME.key+'.i')||0)%L.length;window.localStorage.setItem(HOME.key+'.i',String(i+1));}catch(e){}return L[i];} // the title screen's, a different one each time it opens
-function homeShow(o){t=o.h/CLOCK_RATE;clockH=o.h;TIDE=tideAt(clockH);hazeSnap=true;eyeSnap=true;menuCam(o);} // main.js bootSlot: no slot's world under it, its own hour
+function homeNext(last){if(window.__noHome)return null;let L=homeList(),i=0;if(!L.length){L=HOME_OWN.map(homeOwn);if(last)L.push(null);}try{const s=window.localStorage.getItem(HOME.key+'.i');i=(s===null?Math.floor(Math.random()*L.length):+s||0)%L.length;window.localStorage.setItem(HOME.key+'.i',String(i+1));}catch(e){}return L[i];} // the title screen's, a different one each time it opens; null: where you last left (last: there is such a place). __noHome: the benches', which stand at the sea shot (test/benchpage.js)
+function homeClock(h){t=h/CLOCK_RATE;clockH=h;TIDE=tideAt(clockH);hazeSnap=true;eyeSnap=true;}
+function homeShow(o){menu.home=o;homeClock(o.h);menuCam(o);} // main.js bootSlot: no slot's world under it, its own hour
 function crvFind(ok){const c=camera.position;for(let r=0;r<=HOME.find[1];r+=HOME.find[0]){const n=r?Math.ceil(TAU*r/HOME.find[0]/1.5):1;for(let k=0;k<n;k++){const a=TAU*k/n,x=c.x+Math.cos(a)*r,z=c.z+Math.sin(a)*r;if(inWorld(x,z,200)&&ok(x,z))return [x,z];}}return null;} // the nearest place that will do
 function crvUp(x,z){const e=30;return Math.atan2(-(sampleH(x+e,z)-sampleH(x-e,z)),-(sampleH(x,z+e)-sampleH(x,z-e)));} // the yaw that looks up the slope
 function crvLand(x,z){let b=null,bd=1e18;for(const R of ISLANDS){if(!R.land)continue;const d=Math.hypot(R.x-x,R.z-z);if(d<bd){bd=d;b=R;}}return b?Math.atan2(-(b.x-x),-(b.z-z)):player.yaw;} // toward the nearest island
@@ -148,7 +154,7 @@ function crvShow(on){if(on===CRV.open)return;if(on&&(mode!=='play'||player.dead)
 function crvDo(a){const i=a.indexOf(':'),k=i<0?a:a.slice(0,i),v=i<0?'':a.slice(i+1);
   if(k==='on'){if(CRV.sure)crvTurnOn();else{CRV.sure=true;crvDraw();}return;}
   if(!CRV.on)return;
-  if(k==='m')crvMode(v);else if(k==='main')CRV.page='main';else if(k==='p')CRV.page=v;else if(k==='bring')crvBring();else if(k==='v')crvView(v);else if(k==='keep')homeKeep();else if(k==='forget'){homeWrite([]);crvSay('forgotten: it opens where you last left');}else if(k==='still')CRV.still=!CRV.still;else if(k==='unhurt')CRV.unhurt=!CRV.unhurt;else if(k==='unseen')CRV.unseen=!CRV.unseen;
+  if(k==='m')crvMode(v);else if(k==='main')CRV.page='main';else if(k==='p')CRV.page=v;else if(k==='bring')crvBring();else if(k==='v')crvView(v);else if(k==='keep')homeKeep();else if(k==='forget'){homeWrite([]);crvSay('forgotten: it turns through its own again');}else if(k==='still')CRV.still=!CRV.still;else if(k==='unhurt')CRV.unhurt=!CRV.unhurt;else if(k==='unseen')CRV.unseen=!CRV.unseen;
   else if(k==='h'){if(v==='n'){const el=/** @type {any} */(document.getElementById('crvh')),y=el?parseFloat(el.value):NaN;if(isFinite(y))crvHeight(y);else crvSay('type a height first');}else crvHeight(v);}
   else if(k==='map'){crvShow(false);wmapShow(true);return;}else if(k==='t')crvSkip(v==='day'?DAY_H:crvWhen(v));else if(k==='s')crvSky(v);else if(k==='clear')crvClearMade();else if(k==='stats')toggleStats();
   crvDraw();}

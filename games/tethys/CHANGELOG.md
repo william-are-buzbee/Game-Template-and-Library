@@ -18041,3 +18041,19 @@ The console's `tp`, `at`, `hover` and `skip` work as they did, in any game.
 **Checked:** `check:quick`, the build, types, lint. test/creative.js, new, both tiers: the map moves nobody in a plain game; the mark is saved and comes back; the flight's speed and limits; the way across 22.8 km with no black and no jump; the save's place while the camera is out; the clock; every species put here, and been. test/smoke.js, live.js, player.js, fly.js and steer.js on both tiers; step.js, simrand.js, combat.js, physics.js, slots.js, rec.js, audio.js, creator.js, deopts.js, scangrid.js, snow.js, sky.js, wcache.js. In the browser, looked at: the panel, the pictures, a click on the map followed all the way, the five views, the title opening on a kept view and continue going back to the last game.
 
 **Unseen, ask in this order:** (1) The way across the world on your machine: smooth, or does it stutter on the way down? (`CRV_GO.ms`.) (2) Its length: too quick or too slow? (`CRV_GO.T`.) (3) Fly and the camera by hand: is 20 m/s the right start, and the wheel enough? (4) Unhurt on by default: right?
+
+## v11.377 — the title screen turns through five views (23 Dec 2026)
+
+The person: *"tethys home screen might be underwater, might be in a forest, might be a sunset, might be a 500m or a 3000m view"*; asked whether it should before any view is kept: *"It should indeed rotate."*
+
+- **Each visit opens on another** (creative.js `HOME_OWN`): under the sea among the stalks, over an evening mountain at 3,000 m, in a cloud forest in the mist, 500 m off an island by day, the open sea at sunset; and, once you have a game to go back to, where you last left it. Then round again. Chosen by eye, out of some thirty.
+- **Views you keep** (creative mode, camera) take their place; forgetting them brings the five back.
+- **Continue** is there as before, and takes you to your last game whatever the view.
+- **The new game's animals are picked by daylight**, whatever hour the view is at.
+- **The title** has a soft shadow: over bright cloud it could not be read.
+
+**What it cost.** Nothing in play. The title draws whatever it looks at: a forest or a mountain costs more than the open sea it used to open on.
+
+**Checked:** `check:quick`, the build, types, lint. test/creative.js, both tiers: the turn goes through all six and round again, a first visit has its five, kept views come alone, and each of the five is clear of the ground, wet or dry, by day or at dusk as it should be. test/smoke.js, both tiers; test/boot.js and test/wcache_page.js. In the browser, looked at: the five, the picker opened from the sunset.
+
+**Unseen, ask in this order:** (1) Which of the five is the weakest? (2) Is the wait at the loading page longer on the forest ones?

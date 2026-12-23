@@ -2854,7 +2854,7 @@ A switch in any game (`g`), which marks the save for good (`rec.creative`: null,
 **The camera's trick:** the world streams round `player.pos`, so while the camera is out `player.pos` is the eye's and the animal's own place is `CRV.px, py, pz`; `crvPos(P)` gives the animal's, and is what the save writes. **The way** (`crvGo`) climbs over the higher end by a share of
 the distance, goes over and comes down; from a quarter of the way the world under the end streams (`CRV_GO.load`), and it slows near the end until the nine cells there are in (`hold`), so nothing is cut to black.
 A species put here has no ledger row (`ent: -1`): it goes with its cell and is in no save. Being another species rewrites the line's current life as one of it, grown (`crvBe`), or the next load would bring the old one back.
-**The home screen's views** (`HOME`, `localStorage['tethys.home']`): a camera and an hour each. With any kept, the boot opens on the next of them, at its hour, with no slot's world under it; continue is still the last slot's, through the fade (`menu.contOf`).
+**The home screen's views** (`HOME`, `localStorage['tethys.home']`): a camera and an hour each. With none kept they are `HOME_OWN`'s five and, once there is a game to go back to, the place last left (v11.377). The boot opens on the next of them, at its hour, with no slot's world under it; continue is still the last slot's, through the fade (`menu.contOf`).
 
 ## The body's effects
 
