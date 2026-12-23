@@ -449,3 +449,25 @@ light, blue overhead at sunset); the warm light reaches the top few metres by th
 (5–15°), gone at the sunset itself — and as the glow toward the sun just under the surface. Found: the game cut the beam harder than the surface does (0% at 2° of
 sun where Fresnel lets 20% through, 12% at 5° against 42%), and its glow toward the sun was the water's teal. "Yes, build both" — v11.176.
 
+
+## Part 6 — the sea the wind raises (v11.383, 23 Dec 2026)
+
+The person, 22 Dec 2026: *"we will also do a whirlpool/storms/waves overhaul"*, and on 23 Dec: *"Go right ahead with the storms, whirlpools and waves."* Three steps: the sea and the gale (this); the storm's sky, with lightning; the whirlpools,
+with the waterspout that throws things.
+
+Before: seven waves of fixed height. The wind took the short ones down in a calm and nothing raised any of them, so no weather had a sea.
+
+On Earth. A shower is too small and too brief to raise a sea: waves want hours of wind over a long reach. 20 m/s (Beaufort 8) for half a day gives 4 to 6 m at the significant height, most of it in waves
+100 to 150 m long, 9 to 10 s apart. The short waves hardly grow, for the trades have them as steep as they can stand already. The crests break and leave white patches, the wind draws the foam out in lines, and about a twelfth of the sea is white.
+
+Built. `weatherAt().storm` (world.js `GALE`): one in about nine game days, some 25 real minutes long, the first ~85 minutes into a new game; the whole region at once. The wind goes from 7 to 20 m/s under a full sky, with rain in squalls. The sea
+(`SKY.sea`) follows it by game hours and goes down slower than it rose. The same seven waves, each with a gain of its own (`WAVES`' g): the 150 m over four times as high, the 46 m over three. The gale is carried in the chop,
+which goes from 1 to 2, so nothing that reads the waves needed a new uniform. The crests are sharpened and so their mean is low; the gale's share of that is put back (`galeUp`), so the sea's level and its far end stay where they were.
+The 150 m wave is let go by the mesh at ~800 m where it was 1,400 (`wfd`), for the trough of a gale's must not reach the sea's far end (horizon.js `HZ_DIP`).
+
+What it does to a body: the water goes round under a wave, forward on the crest and back in the trough, less with depth (`orbitAt`). To v11.382 only the snow knew it. The player and what swims near are carried by it now, in the trades by a third
+of a metre a second and in a gale by two or three, and still felt at 30 m down. A walker on the floor holds on.
+
+The foam (`GFOAM`): the whitecaps were taken out in v11.50.2 at the person's word, and the trades' sea has none still. Only a gale has them, and only from above.
+
+Not done: spray torn off the crests as something seen (it is a haze low over the water); kelp and sails do not feel the gale more than the trades; nothing in the world dives deeper to be out of it.

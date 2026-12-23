@@ -59,16 +59,17 @@ const names=[...new Set(rn.land.children.map(m=>m.name))];ok(names[0]==='m168'&&
 {const S=N.sea,M=S.WSH_MEAN,TAUx=2*Math.PI,wsh=s=>2*Math.pow((s+1)/2,1.7)-1,ss=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t);};
   const wOf=(i,rm)=>1-ss(S.WAVE_FADE_D[i][0],S.WAVE_FADE_D[i][1],rm),amax=W=>W.A*S.WAVE_SHOAL_MAX; // a wave's drawn share at a grid distance (the mesh's fade, as the fog chunk has it); its amplitude at most: the chop and the place's energy whole, shoaled to the cap
   // the lowest the drawn sea sits under the tide past the disc's HZ_SEA0: every wave in its trough where it is drawn finest (the diagonal, rm = d/√2)
-  let low=0,lowAt=0;for(let d=S.FAR*S.HZ_SEA0;d<=S.FOG_SR*Math.SQRT2;d+=10){let h=0;S.WAVES.forEach((W,i)=>{h+=amax(W)*(M-wOf(i,d/Math.SQRT2)*(1+M));});if(-h>low){low=-h;lowAt=d;}}
-  ok(low<=S.HZ_DIP,`the drawn sea past ${(S.FAR*S.HZ_SEA0).toFixed(0)} m is never more than HZ_DIP (${S.HZ_DIP} m) under the tide: at most ${low.toFixed(2)} m, at ${lowAt.toFixed(0)} m, shoaled`);
+  for(const gk of [0,1]){const G=W=>1+W.g*gk,up=W=>W.g?-M*(1-1/(1+W.g*gk)):0; // v11.383: the trades' sea and a full gale's (world.js WAVES' g, galeUp)
+  let low=0,lowAt=0;for(let d=S.FAR*S.HZ_SEA0;d<=S.FOG_SR*Math.SQRT2;d+=10){let h=0;S.WAVES.forEach((W,i)=>{h+=amax(W)*G(W)*(M-wOf(i,d/Math.SQRT2)*(1+M)+up(W));});if(-h>low){low=-h;lowAt=d;}}
+  ok(low<=S.HZ_DIP,`${gk?'in a full gale':'in the trades'} the drawn sea past ${(S.FAR*S.HZ_SEA0).toFixed(0)} m is never more than HZ_DIP (${S.HZ_DIP} m) under the tide: at most ${low.toFixed(2)} m, at ${lowAt.toFixed(0)} m, shoaled`);
   // the mesh's chords against the wave sum at the dome's radius: at each bearing the grid's two spacings there (as atmosphere.js lays it out), a
   // triangle's longest edge their hypotenuse, and each drawn wave's worst gap between its shape and the straight edge over that step, summed
   const R=Math.max(...(()=>{const p=S.dome.geometry.attributes.position.array,r=[];for(let k=0;k<p.length;k+=3)r.push(Math.hypot(p[k],p[k+1],p[k+2]));return r;})());
   const SR=S.FOG_SR,SN=S.FOG_SN,uOf=x=>{let a=0,b=1;for(let k=0;k<50;k++){const m=(a+b)/2;if(SR*(0.06*m+0.94*m*m*m)<x)a=m;else b=m;}return a;},dmap=u=>SR*(0.06+2.82*u*u)*(2/SN);
   const gap=(dt)=>{let g=0;for(let t0=0;t0<TAUx;t0+=0.02)for(let f=0.05;f<1;f+=0.05){const a=wsh(Math.sin(t0)),b=wsh(Math.sin(t0+dt)),v=wsh(Math.sin(t0+f*dt));g=Math.max(g,Math.abs(v-(a+(b-a)*f)));}return g;};
   let chord=0,chAt=0;for(let ph=0;ph<=Math.PI/4+1e-9;ph+=Math.PI/72){const x=R*Math.cos(ph),z=R*Math.sin(ph),rm=Math.max(x,z),e=Math.hypot(dmap(uOf(x)),dmap(uOf(z)));let c=0;
-    S.WAVES.forEach((W,i)=>{const w=wOf(i,rm);if(w>0)c+=amax(W)*w*gap(W.k*e);});if(c>chord){chord=c;chAt=ph;}}
-  ok(chord<=S.DOME_M,`at the dome's ${R.toFixed(0)} m the drawn mesh strays from the wave sum by at most ${chord.toFixed(3)} m (bearing ${(chAt*180/Math.PI).toFixed(0)}° off the grid, shoaled), within DOME_M ${S.DOME_M}`);
+    S.WAVES.forEach((W,i)=>{const w=wOf(i,rm);if(w>0)c+=amax(W)*G(W)*w*gap(W.k*e);});if(c>chord){chord=c;chAt=ph;}}
+  ok(chord<=S.DOME_M,`at the dome's ${R.toFixed(0)} m the drawn mesh strays from the wave sum by at most ${chord.toFixed(3)} m (bearing ${(chAt*180/Math.PI).toFixed(0)}° off the grid, shoaled), within DOME_M ${S.DOME_M}`);}
   // the disc: from an eye over ~3 m it starts at HZ_SEA0 as to v11.233, its rings and triangles as they were; from a low one it reaches in
   S.hzSeaBuild();const g=S.disc().geometry,p=g.attributes.position.array,ix=g.index.array||g.index,r0=S.FAR*S.HZ_SEA0,K=18,NS=96;
   const at=(v,rin)=>{const x=p[3*v],z=p[3*v+2],r=Math.hypot(x,z),k=r>=rin-1e-3?1:rin/r;return [x*k,z*k];},key=q=>q.map(v=>v.toFixed(2)).join(','); // the shader's max(r,uHzIn)/r: 1 on the rings it leaves (a ring's float32 radius is within a millimetre of its own)

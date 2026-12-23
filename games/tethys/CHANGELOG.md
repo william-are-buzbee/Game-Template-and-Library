@@ -18135,3 +18135,19 @@ The person: *"the rain itself is rudimentary and looks like a perfect circle in 
 **Checked:** `check:quick`, the build, types, lint. sky.js on both tiers, with new checks: some core always raining, no disc, nothing past the shower's own radius, no step from frame to frame, rain on the player under the strongest core. fly.js, skyunder.js, horizon.js, creative.js, smoke.js on both tiers, sound.js, deopts.js. In the browser: horizon_page.js, three187.js, flatten.js, boot.js, gpu.js at three of its ten places. Looked at, old beside new: a shower from 6 km, 2.6 km and its edge, from inside, from 420 m, 1.5 km, 5 km and 12 km up, late in the day, and with the clouds put aside. The rest of the suite is CI's.
 
 **Unseen, ask in this order:** (1) From afar, is it now too faint? (`RAINC.vis`, less is thicker.) (2) In it, is it enough? (`RAIND.n`.) (3) The sheets in motion: they were only seen still.
+
+## v11.383 — a sea with a gale on it (23 Dec 2026)
+
+The person: *"Go right ahead with the storms, whirlpools and waves."* The first of three: the waves and the wind. The storm's sky and lightning come next, then the whirlpools and the waterspout that throws things.
+
+- **Gales.** About one every nine game days, some 25 minutes long, the first ~85 minutes into a new game. The wind goes from 7 to 20 m/s, the sky closes, rain comes in squalls, and a sea of about 6 m builds behind the wind and goes down slowly after it. The trades' sea is as it was.
+- **The waves move you.** A passing wave carries a swimmer up and over and back, gently in the trades and hard in a gale, less the deeper you are. It carries the animals near you too.
+- **Foam**, in a gale only and from above only: torn patches on the crests and long lines down the wind. The trough is dark, the crest lets light through. The surf at the shore grows with it.
+- **The sound:** the wind in gusts, the breaking crests' hiss, louder surf.
+- **`gale` in creative's panel**, or `cloud('gale')`: on until it is asked for again.
+
+COST
+
+**Checked:** `check:quick`, the build, types, lint. A new test, sea.js: the height and the level of each sea, the shaders' share of a gale against the physics', a body afloat, the weather over four years, the sea behind the wind. horizon.js holds the sea's far end in a full gale too. TESTS
+
+**Unseen, ask in this order:** (1) The gale in motion: stills only from here. (2) Is being moved by the waves pleasant in the trades, or does it make aiming a bite harder? (3) Is a gale every nine days too often or too rare? (4) The sound, which cannot be heard from a session.
