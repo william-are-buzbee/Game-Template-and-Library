@@ -2847,6 +2847,15 @@ mark) with a 16-point trail comes down from high in the view onto the child over
 and takes the ground and the water back after it; in the water and on land `flyRest` draws the wings in. The state is `player.fl`, one shape. The body's roll is the flight's bank (fx.js `bodyPose`). `airAt` is read ten times a second.
 A save made in the air resumes gliding (`flyStart`).
 
+### Creative mode (v11.376; src/creative.js)
+
+A switch in any game (`g`), which marks the save for good (`rec.creative`: null, or `{fly, unhurt, unseen}`). `CRV.mv` says who moves: `''` the animal, as ever; `'fly'` `crvStep` moves the body in place of the swim; `'cam'` `crvCam` moves the eye alone;
+`'go'` `crvTravel` is on the way. Every hook in the rest of the game asks that one word, or `crvSafe()` (unhurt) or `crvGhost()` (nothing hunts it); off, each is a compare.
+**The camera's trick:** the world streams round `player.pos`, so while the camera is out `player.pos` is the eye's and the animal's own place is `CRV.px, py, pz`; `crvPos(P)` gives the animal's, and is what the save writes. **The way** (`crvGo`) climbs over the higher end by a share of
+the distance, goes over and comes down; from a quarter of the way the world under the end streams (`CRV_GO.load`), and it slows near the end until the nine cells there are in (`hold`), so nothing is cut to black.
+A species put here has no ledger row (`ent: -1`): it goes with its cell and is in no save. Being another species rewrites the line's current life as one of it, grown (`crvBe`), or the next load would bring the old one back.
+**The home screen's views** (`HOME`, `localStorage['tethys.home']`): a camera and an hour each. With any kept, the boot opens on the next of them, at its hour, with no slot's world under it; continue is still the last slot's, through the fade (`menu.contOf`).
+
 ## The body's effects
 
 **fx.js (v11.53, POLISH.md pass B).** The water answering a body and the body answering a hit, all from numbers the game already has.

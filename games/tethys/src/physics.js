@@ -391,7 +391,7 @@ function updateDisturbers(dt){
   const P=player,C=P.clade;let n=0;
   const put=(x,y,z,R,tx,ty,tz,amp,ux,uy,uz,a)=>{if(n>=DIST_N)return;const i=n*4;DIST_A[i]=x;DIST_A[i+1]=y;DIST_A[i+2]=z;DIST_A[i+3]=R;DIST_B[i]=tx;DIST_B[i+1]=ty;DIST_B[i+2]=tz;DIST_B[i+3]=amp;DIST_U[i]=ux||0;DIST_U[i+1]=uy||0;DIST_U[i+2]=uz||0;DIST_U[i+3]=a||0;n++;};
   flowN=0;
-  if(mode==='play'&&!P.dead&&C){
+  if(mode==='play'&&!P.dead&&C&&CRV.mv!=='cam'&&CRV.mv!=='go'){
     const R=1.5+C.size*0.4,vx=P.vel.x,vy=P.vel.y,vz=P.vel.z,fa=0.9+C.size*0.35,hl=C.size*0.8;
     T3.set(0,0,1).applyQuaternion(P.g.quaternion); // the body itself, nose to tail (v9.1's capsule trailed the velocity, so plants dodged the tail)
     put(P.pos.x+T3.x*hl,P.pos.y+T3.y*hl,P.pos.z+T3.z*hl,R,P.pos.x-T3.x*hl,P.pos.y-T3.y*hl,P.pos.z-T3.z*hl,1.15,vx,vy,vz,fa);

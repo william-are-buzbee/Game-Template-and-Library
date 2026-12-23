@@ -4,6 +4,9 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.376 (23 Dec 2026): creative mode** (src/creative.js; DESIGN.md "Creative mode"). BACKLOG B. `g` in any game: fly, a free camera, go to a height or by the map (across the world in sight), the hour, the rare clouds, animals put here or been, unhurt and unseen, and views kept for the
+home screen. It marks the save for good; in any other game the map goes nowhere. Ask: is the trip the right length; is unhurt right as the default; should the home screen have views of its own before any is kept?
+
 **v11.375 (23 Dec 2026): the clouds keep their shape as you climb, and the sea does not tile** (atmosphere.js `cloudVol`; clouds.js `CLD_SHEET.turn`; world.js `SWELL_WARP`, `CHOP_WARP`, `WARP_SET`). BACKLOG A3 and A4. What is read of a cloud goes by its distance, not by the ray's step; the
 swell's crests bend and go in groups instead of crossing in a net, in the physics as on the screen. Ask: is the band gone in motion; is the sea from the air right, or too busy? Open: the sun's glare has a dull grey middle near the eye (BACKLOG A5).
 
@@ -16,11 +19,9 @@ ground's grain are drawn on it by the pixel; it goes in tiles the view can cull.
 **v11.372 (22 Dec 2026): up is up, and it can stall** (src/flight.js `FLY.stall`, `push`, `crash`, `flyHit`; FLIGHT.md). The person flew v11.371 (*"so much fun"*) and found it hard to go up and too careful going down. Looking up now climbs until the speed runs out, then it stalls; a dive
 first buys the height; space climbs at once; a hard landing tumbles it. The flyer no longer sticks to the sea's floor. Ask: is the stall fair; is space enough? A crash only tumbles, no wound (decided).
 
-**v11.371 (22 Dec 2026): the first flyer** (src/flight.js `FLY`, `airAt`; the part `wings`; `SPECS.soarer`; FLIGHT.md). A ringmouth 3 m across that soars and dives, playable from a new game, starting in the air. Real lift and drag; growing clouds,
-gust fronts and windward slopes lift it. A rough body: next is the body and its motion (FLIGHT.md decided 3), then feeding, colonies and other flyers, then the islands' flightless ones. Ask: how it feels by hand; whether lift is where the clouds say; its name.
-
 ## Open
 
+- **From v11.371, still to ask:** the flyer's name; whether lift is where the clouds say. Next for it: the body and its motion (FLIGHT.md decided 3), then feeding, colonies, other flyers, the islands' flightless ones.
 - **Decided 22 Dec 2026, to build:** an overhaul of whirlpools, storms and waves, a waterspout throwing things with it; an overhaul of the rain, which *"looks like a perfect circle in the map and stands out visually"*.
 - **From #390** (v11.369, the 4060; the first report pasted from the clipboard, which works): the GPU 9.3 ms at the median, 15.8 at the 95th; ~19 ms over forest at `tp(-7948,-19138)` from 1,270 m (flora 5.3, the horizon 4.5); 200–258 ms freezes as cells generate, which a fast flyer will meet more often.
 - **From v11.364, still to ask:** F8 and F9 at `tp(207541,31250,-48)`: the clouds' march under water, now only where the window shows the sky.

@@ -33,6 +33,7 @@ combat
 fx
 effects
 worldmap
+creative
 save
 line
 menu

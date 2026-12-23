@@ -62,7 +62,7 @@ const player=/** @type {Player} */({clade:null,pos:V3(STAGE.x,dispY,STAGE.z),vel
 // Out of the world (v11.72.1, the person, 21 Sep 2026: "the game should teleport the player out of existence temporarily or make them invis/invuln while
 // they edit"): while the editor at conception is open (line.js conceiveOpen) the body is hidden and nothing in the world can see, smell, chase, hold,
 // sting or flee it — every read of the player as a thing to react to in creatures_ai.js and combat.js asks playerGone(), which death answers too.
-function playerGone(){return player.dead||!!player.away;}
+function playerGone(){return player.dead||!!player.away||crvGhost();} // crvGhost (v11.376, creative.js): unseen, flying by hand, or the camera out
 // The stomach (v11.73, LINEAGE §6's fuel half; DIRECTION decision 3). One rule for every animal (the person, 21 Sep 2026): player.hunger is the
 // clock every hunter runs — 0 fed, 1 starving, over its kind's cycle (ecology.js ecoOf on the line kind: the finback's 0.78 game days), fed by a
 // gulp or a kill by the prey's food over the kind's meal (creatures_ai.js kill), by a mouthful at a carcass at the world's rate (eatAt: a
@@ -148,21 +148,21 @@ function faceToward(P,ty,tp,ry,rp,dt){ // the facing toward a yaw and a pitch at
 function faceQ(P){P.g.quaternion.setFromEuler(_E.set(-P.bpitch,P.byaw+Math.PI,0,'YXZ'));} // the body's orientation from its facing: forward (−sin byaw·cos bpitch, sin bpitch, −cos byaw·cos bpitch), as the heading's fwd is from yaw and pitch
 function bodyFwd(P,out){const cp=Math.cos(P.bpitch);return out.set(-Math.sin(P.byaw)*cp,Math.sin(P.bpitch),-Math.cos(P.byaw)*cp);}
 function applyCam(){const f=(mode==='play'&&player.fp?CAM_K.fovFP:CAM_K.fov)+(player.fovKickT>0&&FX.camFx?2*player.fovKickT/0.2:0);if(camera.fov===f)return;camera.fov=f;camera.updateProjectionMatrix();if(mode==='menu')layoutMenu();} // v11.48: the field by mode (CAM_K, scene.js); cheap when nothing changed, so every frame may ask
-function toggleFP(){const P=player;P.fp=!P.fp;if(P.g)ghostBody(P.g,P.fp);applyCam();hintEl.textContent=P.fp?'first person':'third person';hintEl.style.opacity=1;setTimeout(()=>{hintEl.style.opacity=0;},1500);} // the camera's clearance from the water on its side (> the near plane), and the least time between its side changing
+function toggleFP(){const P=player;if(CRV.mv==='cam'||CRV.mv==='go')return;P.fp=!P.fp;if(P.g)ghostBody(P.g,P.fp);applyCam();hintEl.textContent=P.fp?'first person':'third person';hintEl.style.opacity=1;setTimeout(()=>{hintEl.style.opacity=0;},1500);} // the camera's clearance from the water on its side (> the near plane), and the least time between its side changing
 
 function hurtPlayer(dmg,from){
-  const P=player;if(P.dead||mode!=='play')return;if(P.withdrawn)return;
+  const P=player;if(P.dead||mode!=='play'||crvSafe())return;if(P.withdrawn)return;
   P.hurtT=0.7;P.lastHurt=t;P.fovKickT=0.2;P.rollV=(P.rollV||0)+srnd(-1,1)*2.5;hurtEl.style.opacity=1;setTimeout(()=>{hurtEl.style.opacity=0;},240);thump(0.6,80,30,from,0.5,0.1);
   if(from){T4.copy(P.pos).sub(from).normalize();P.vel.addScaledVector(T4,7);}
 }
 function die(cause){ // v11.55: a placed act (combat.js killBy) — swallowed, opened, skewered, crushed, the nerve cord; the slot's animal is dead (the person, 15 Sep 2026): its world kept, the menu, a new animal on continue
-  const P=player;if(P.dead)return;camNote();P.dead=true;P.cause=cause||'';P.bleed=0;P.blood=0;P.eaten=0;P.wounds=null;P.paraT=0;P.stungT=0;releaseAll(P);fadeEl.style.opacity=1;const slot=curSave; // camNote (save.js, v11.47.2): the title screen opens from the spot you died in
+  const P=player;if(P.dead)return;if(crvSafe()){if(cause!=='old'&&cause!=='spent'){releaseAll(P);P.hold=null;P.held=0;for(const c of creatures)if(c.target===P)dropTarget(c,20);}return;} /* v11.376: unhurt, nothing ends it */crvStop();camNote();P.dead=true;P.cause=cause||'';P.bleed=0;P.blood=0;P.eaten=0;P.wounds=null;P.paraT=0;P.stungT=0;releaseAll(P);fadeEl.style.opacity=1;const slot=curSave; // camNote (save.js, v11.47.2): the title screen opens from the spot you died in
   setTimeout(()=>{if(slot&&curSave!==slot)return;if(curSave&&mode==='play'){slotDeath(P.cause);return;} // v11.74: a death is the slot's it happened in — a new game started inside the fade (seen driving the look by hand) must not be ended by it // a slot: the death is written and the menu comes back (save.js); without one (the tests, the lab) the respawn as before
     P.pos.copy(spawnPos);P.vel.set(0,0,0);P.inkT=0;P.bleed=0;P.blood=0;P.wounds=null;P.hold=null;P.held=0;P.camAbove=false;P.camFlipT=0;snapMed=true;P.wet=true;P.sub=1;for(const c of creatures){if(c.target===player)dropTarget(c);}camera.position.copy(P.pos).add(V3(0,2,8));setTimeout(()=>{fadeEl.style.opacity=0;P.dead=false;},500);},2800);
 }
-function bite(){playerBite();} // v11.31: combat.js — a gulp, a mouthful of a carcass, or a wound (a tear on what you hold)
+function bite(){if(CRV.mv)return;playerBite();} // v11.31: combat.js — a gulp, a mouthful of a carcass, or a wound (a tear on what you hold)
 function ability(){
-  const P=player,C=P.clade;if(mode!=='play'||P.dead||!C||P.cd>0||P.paraT>0||collapsed(P)||(P.oxyD||0)>OXYD.ability)return; // paralysed, nothing answers (v11.55); collapsed by blood loss, nothing either (v11.91); deep in the oxygen debt, nothing (v11.101)
+  const P=player,C=P.clade;if(CRV.mv||mode!=='play'||P.dead||!C||P.cd>0||P.paraT>0||collapsed(P)||(P.oxyD||0)>OXYD.ability)return; // paralysed, nothing answers (v11.55); collapsed by blood loss, nothing either (v11.91); deep in the oxygen debt, nothing (v11.101)
   if(C.ability==='ink'){spawnInk(P.pos);P.inkT=6;P.cd=12;for(const c of creatures){if(c.target===player)dropTarget(c,6);}} // v11.31.1: dropTarget lets go of the arms too, not only the target
   else if(C.ability==='stun'){let hit=false;for(const c of creatures){if(!c.alive)continue;const r=c.def.role;if(!(r==='hunter'||r==='ambush'))continue;if(c.pos.distanceTo(P.pos)<6+c.def.size*0.3){c.stun=2.5;T1.copy(c.pos).sub(P.pos).normalize();c.vel.addScaledVector(T1,9);dropTarget(c,5);hit=true;}}P.cd=hit?9:1.5;P.pulse=1;thump(0.7,60,25,null,0.25,0.12);}
   else if(C.ability==='ram'){const tg=playerTarget(false);P.pulse=1;P.snapT=0.1; // v11.75: the ram's blow, the world's rule on the striker (combat.js combatBite, RAM): a knock on what is ahead in reach — stunned, thrown, nothing through
@@ -212,6 +212,7 @@ function updateSplashes(dt){
 function updatePlayer(dt){
   const P=player,C=P.clade;
   P.cd=Math.max(0,P.cd-dt);P.biteCD=Math.max(0,P.biteCD-dt);P.inkT=Math.max(0,P.inkT-dt);P.hurtT=Math.max(0,P.hurtT-dt);
+  if(crvSafe())crvKeep(P);if(CRV.mv&&!P.dead){crvStep(dt);return;} // v11.376 (creative.js)
   if(!P.dead&&!P.away&&C&&eaterK(P).hunter&&hungerTick(P,dt))return; // the stomach (v11.73): the ledger's clock on the player's line kind, and starvation is a death like any other. v11.75: a body whose founder hunts nothing (a grazer) feeds off the model as the world's grazers do — no clock, as they have none. v11.85: a body with a sieve is a hunter of the swarms (ecoOf) and runs the clock
   if(!P.dead&&!P.away&&C&&oxyTick(P,dt))return; // v11.101 (DEEP §9): the oxygen debt — survivable in the minimum, a death only under a chemocline
   if(!P.dead&&!P.away&&C)filterPlayer(dt); // v11.85 (PLANKTON §11): the sieve, if the body has one, fills the stomach from a swarm it is inside (creatures_ai.js)
@@ -315,7 +316,7 @@ function updatePlayer(dt){
 // arms simulated against the creatures around it. The camera is camFrame's, once a frame (v11.210).
 function finishPlayer(dt,near){
   const P=player,C=P.clade;
-  P.g.position.copy(P.pos);P.spd=P.vel.length();
+  if(CRV.mv!=='go')P.g.position.copy(crvPos(P));P.spd=P.vel.length();
   {const ro=P.sub>0.95?1:0;if(P.ro!==ro){P.ro=ro;P.g.traverse(o=>{if(o.isMesh)o.renderOrder=ro;});}} // the body's place in the opaque pass (v11.51, atmosphere.js refrMark): under water it draws after the refraction's copy of the frame, so the surface never samples it and smears its edge into the sky; in the air, or crossing, it is in the copy and seen through the surface refracted like the land
   P.anim(t,P.spd,{fly:C.flies?P.fl:undefined,jet:(P.sprint&&C.jet)||(!!C.flies&&P.fl.on),withdrawn:P.withdrawn,pulse:P.pulse,strike:P.hold?1:0,soft:(P.soft||P.shut)?1:0,turn:P.turnV||0,acc:P.accV||0}); // strike: the mouth stays open on what is held (the finback's ring blooms); soft (v11.75–76): the valves clamped — shut by Q, or through the moult
   bodyPose(P,dt,P.byaw); // v11.53 (fx.js): squash and stretch, banking, the bite's snap — after the anim, before the rigs step. v11.77: the bank from the body's own turn, not the heading's
@@ -323,8 +324,13 @@ function finishPlayer(dt,near){
   P.pulse=Math.max(0,P.pulse-dt*2);P.snapT=Math.max(0,(P.snapT||0)-dt);P.nudgeT=Math.max(0,(P.nudgeT||0)-dt);P.fovKickT=Math.max(0,(P.fovKickT||0)-dt); // v11.53 (fx.js): the bite's snap, the camera's nudge toward it, the hurt's fov kick; squash and stretch and banking
 }
 const CAM_FLY=0.105; // s of a flyer's own speed the camera is carried ahead, of the 0.125 it lags: what is left lets a dive pull away by under a metre
+function camSide(P,p,dt){const cw=waveH(p.x,p.z);P.camFlipT=Math.max(0,(P.camFlipT||0)-dt); // which side of the surface the camera is on (camFrame)
+  if(P.camAbove){if(p.y<cw-CAM_FLIP&&P.camFlipT<=0){P.camAbove=false;P.camFlipT=CAM_DWELL;}}
+  else{if(p.y>cw+CAM_FLIP&&P.camFlipT<=0){P.camAbove=true;P.camFlipT=CAM_DWELL;}}}
+function camDip(C){const arm=C.cam+CAM_K.arm;return Math.atan2(arm*CAM_LIFT*(1-CAM_AIM),arm+3);} // the angle the third-person look is dipped by
 function camFrame(dt){ // the camera, once a frame (v11.210, step.js): not stepped — from the body as drawn (P.g.position, set between the last two steps by lerpApply) and the heading as the mouse left it, so the look has no step's lag and the body does not slide in the frame while the camera orbits. Nothing the sim reads is the camera's
-  const P=player,C=P.clade;if(!C)return;const bp=P.g.position;
+  const P=player,C=P.clade;if(!C)return;if(CRV.mv==='cam'){crvCam(dt);return;}if(CRV.mv==='go'){crvTravel(dt);return;}const bp=P.g.position;
+  if(CRV.mv==='fly'){if(CRV.lx===CRV.lx){const c=camera.position;c.x+=bp.x-CRV.lx;c.y+=bp.y-CRV.ly;c.z+=bp.z-CRV.lz;}CRV.lx=bp.x;CRV.ly=bp.y;CRV.lz=bp.z;} // v11.376: at 500 m/s the eased camera would trail 60 m behind: it rides with the body, and only its turn is eased
   // the camera's angles are the heading's — the mouse's, as before v11.77 (v11.77.1, the person: a camera that moves on its own disorients); the heading
   // is held within HEAD_MAX of the body's facing (updatePlayer), so the camera never looks the animal in the face. Its up is composed from the same
   // angles, so the look never degenerates however steep the pitch
@@ -339,9 +345,7 @@ function camFrame(dt){ // the camera, once a frame (v11.210, step.js): not stepp
   // the last flip (a wave passing the spot is not a reason to change the light). Since v11.42 it drives only the light's crossfade, the sound
   // and the water's own things (updateAtmosphere): the fog and the surface's look are decided per fragment, so the camera itself is no longer
   // nudged or held clear of the water — it goes where the player takes it, and at the line the view is half air, half water.
-  const cw=waveH(T2.x,T2.z);P.camFlipT=Math.max(0,(P.camFlipT||0)-dt);
-  if(P.camAbove){if(T2.y<cw-CAM_FLIP&&P.camFlipT<=0){P.camAbove=false;P.camFlipT=CAM_DWELL;}}
-  else{if(T2.y>cw+CAM_FLIP&&P.camFlipT<=0){P.camAbove=true;P.camFlipT=CAM_DWELL;}}
+  camSide(P,T2,dt);
   applyCam();if(P.fp)camera.position.copy(T2);else{solidPush(T2,0.6,null,null,true);camera.position.lerp(T2,1-Math.exp(-8*dt));if(P.nudgeT>0&&P.nudgeD&&FX.camFx)camera.position.addScaledVector(P.nudgeD,P.nudgeT*2.0);}
   if(P.hurtT>0&&FX.camFx){camera.position.x+=rnd(-1,1)*P.hurtT*0.3;camera.position.y+=rnd(-1,1)*P.hurtT*0.3;} // v11.80: the effects list's `camera shake` covers the three camera effects (the shake, the nudge, the fov kick)
   // The look is the heading's, dipped by a constant (v11.80). Until here it was a lookAt at the *body*, from a camera position that lags it: any
@@ -350,7 +354,7 @@ function camFrame(dt){ // the camera, once a frame (v11.210, step.js): not stepp
   // the camera"). Now nothing about the animal enters the camera's orientation: it looks exactly where the mouse points, dipped by `dip` — the angle
   // the lift and CAM_AIM imply over the arm — so the body sits low in the frame by construction and drifts within it as it sidesteps, which is what a
   // free camera means. Its up is that same dipped angle's, so the look never degenerates and never rolls.
-  const dip=P.fp?0:Math.atan2(lift*(1-CAM_AIM),arm+3),lp=cpit-dip,lcp=Math.cos(lp),lsp=Math.sin(lp);
+  const dip=P.fp?0:camDip(C),lp=cpit-dip,lcp=Math.cos(lp),lsp=Math.sin(lp);
   T1.set(-sy*lcp,lsp,-cy*lcp);T4.set(lsp*sy,lcp,lsp*cy);
   T2.copy(camera.position).add(T1);
   _m.lookAt(camera.position,T2,T4);camera.quaternion.setFromRotationMatrix(_m); // the look with the camera's own up (v11.77): never a lookAt against UP
@@ -376,7 +380,7 @@ function camNearFor(P,look){ // the ground first: under water, low or among tree
   const K=CAM_NEAR,c=camera.position;if(P.fp||!P.g)return K.min;
   let g=groundAt(c.x,c.z);for(let k=0;k<4;k++){const a=k*Math.PI/2;g=Math.max(g,groundAt(c.x+K.r*Math.cos(a),c.z+K.r*Math.sin(a)));}
   const w=waveH(c.x,c.z);let n=K.gnd*(c.y-Math.max(g,w)-(g>w-2?K.plant:0));if(n<=K.min)return K.min; // over open water nothing grows above the waves
-  _cnZ=1e9;_cnL=look;P.g.updateMatrixWorld();P.g.traverse(_cnMesh);n=Math.min(n,K.body*_cnZ);if(n<=K.min)return K.min;
+  _cnZ=1e9;_cnL=look;if(CRV.mv==='cam'){n=Math.min(n,K.body*Math.max(0,P.g.position.distanceTo(c)-3*P.clade.size));}else{P.g.updateMatrixWorld();P.g.traverse(_cnMesh);n=Math.min(n,K.body*_cnZ);}if(n<=K.min)return K.min;
   for(const L of [creatures,carcasses])for(let i=0;i<L.length;i++){const o=L[i];if(o===P||!o.pos||!o.g)continue;const s=o.def&&o.def.size?o.def.size:1,d=o.pos.distanceTo(c)-Math.max(2*s*o.g.scale.x,2);if(d*K.other<n)n=d*K.other;}
   return n;}
 let camNearK=0; // the plane's step now: CAM_NEAR.min·2^(k/steps)

@@ -20,13 +20,14 @@ code) can run beside a build.
 4. **Shipped, v11.375. The sea's texture tiles.** *"looks fantastic at night close up, but at different heights while flying, can look like tiling."* It was the swell, straight waves crossing in a net, from 400 m to 3 km.
 5. **The sun's glare has a dull middle** (seen 23 Dec 2026, older than v11.374). From 150 m to 1 km up, the near sea's part of the sun's road, out to ~700 m, is a mid grey (~120 of 255) where the far sea's beyond it is white. Not the blend holding the colour to 1 before its alpha (tried: no
    change). To do: find what holds the near surface's glint down (atmosphere.js SURF_MAT), then decide how bright it should be: it is every sparkle at sea level too.
+- **A6. A flat blue disc ahead of the camera in the dark water** (seen 23 Dec 2026 while looking at v11.376; there in v11.375): `tp(69848,-16130,-396)`, a hard-edged ball of light straight ahead under ~350 m. Not looked into.
 
-## B. Creative mode
+## B. Creative mode (built, v11.376: src/creative.js)
 
 *"Consider F12 console commands as real, in-game toggle buttons"*; *"Fly button to let you press space/c to move around"*; *"Teleport button opens the map and lets you TP … otherwise
 map does not TP you at all"*; *"hit bottom, water line, clouds … or type in a metric value"*; *"Spawn button, so you click it and a list comes up (could use the headshots from the creature creator)"*;
 *"Allows you to change your character through a similar method"*; *"a fully functional debug AND player friendly mode for goofing off"*.
-Most of the parts exist as console commands (`tp`, `hover`, `at`, `skip`) or screens (the map, the founder's pick); this is a panel over them, plus spawning by hand. Today a click on the map always teleports.
+Most of the parts exist as console commands (`tp`, `hover`, `at`, `skip`) or screens (the map, the founder's pick); this is a panel over them, plus spawning by hand. To v11.375 a click on the map always teleported.
 **Decided 22 Dec 2026:** a switch in any game, not a mode chosen at the start (*"Creative as switch yes"*); it marks the save as creative for good.
 
 ## C. The world from above
@@ -55,6 +56,6 @@ The flyer's body and animation (FLIGHT.md); the storms, waves and whirlpools; th
 
 1. ~~A1 and A2, one version~~ (v11.373). Beside it, both studies (D), built as v11.374.
 2. ~~A3 and A4~~ (v11.375).
-3. B, with the free camera and the home screen's shots.
+3. ~~B, with the free camera and the home screen's shots~~ (v11.376).
 4. The flyer's body.
 5. C, then the weather.

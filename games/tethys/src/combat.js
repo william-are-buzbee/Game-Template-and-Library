@@ -212,7 +212,7 @@ function cutAt(o,by,ci,at,edge,rho,pd,from,atNape){
 function severLimb(o,by,ci,pi,at,rho){const W=o.shapesW,r=W&&W[ci]?W[ci].r:trunkR(o),share=losePart(o,pi,by,at);feedPiece(by,o,share);if(o===player||o.alive)openWound(o,by,ci,Math.min(rho||r,r),at,BLOOD.vessel.root);return 'severed';}
 // a bite in a hold: the holder's edge on the held at the capsule the hold is on. v11.93: through when the verdict's ratio × the saw the shake has worked up (h.k, h.saw)
 // reaches 1; nothing through is a bruise, and false. placed: the body is subdued — arms that have pinned a body have turned it, so their beak is at the nape
-function biteOn(h,placed){const a=h.a,b=h.b;if(b!==player&&!b.alive)return null;if(b===player&&playerGone())return null;
+function biteOn(h,placed){const a=h.a,b=h.b;if(b!==player&&!b.alive)return null;if(b===player&&(playerGone()||crvSafe()))return null; /* unhurt (v11.376, creative.js): held and shaken, never opened */
   const at=h.near&&h.at?h.at:localToWorld(b,h.lb,HP1);
   if(b===player&&player.withdrawn){if(a!==player)a.bored++;return false;}
   if(b!==player&&b.def.hp>=1e8){if(a!==player)a.bored++;bruise(b,a,at);return false;}
