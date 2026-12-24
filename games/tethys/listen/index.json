@@ -1,5 +1,5 @@
 {
- "version": "v11.383",
+ "version": "v11.384",
  "sounds": [
   {
    "name": "bed_body_pass",
@@ -808,6 +808,60 @@
     0.03,
     0,
     0,
+    0
+   ]
+  },
+  {
+   "name": "shot_thunder_far",
+   "group": "shot",
+   "what": "bolt.js: 10 km off",
+   "fp": "664f0f739e55",
+   "secs": 11,
+   "lufs": -35,
+   "stmax": -32.9,
+   "peak": -17.5,
+   "centroid": 113,
+   "bands": [
+    0.59,
+    0.41,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "shot_thunder_mid",
+   "group": "shot",
+   "what": "bolt.js: 3.5 km off",
+   "fp": "9ef62cc3370d",
+   "secs": 7,
+   "lufs": -29.4,
+   "stmax": -27.9,
+   "peak": -10.4,
+   "centroid": 186,
+   "bands": [
+    0.37,
+    0.6,
+    0.03,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "shot_thunder_near",
+   "group": "shot",
+   "what": "bolt.js: a stroke to the sea 900 m off, heard in the air",
+   "fp": "0c8f1863d799",
+   "secs": 4,
+   "lufs": -24.6,
+   "stmax": -23.9,
+   "peak": -2.7,
+   "centroid": 321,
+   "bands": [
+    0.38,
+    0.47,
+    0.13,
+    0.01,
     0
    ]
   }
