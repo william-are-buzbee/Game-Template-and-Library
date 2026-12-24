@@ -43,6 +43,7 @@ function updateFXEmit(dt){
     for(const s of ch.seeps){const ex=s.x-cam.x,ez=s.z-cam.z;if(ex*ex+ez*ez>FX_SEEP_R*FX_SEEP_R)continue;s.t=(s.t||0)-dt;if(s.t<=0){s.t=rnd(0.35,0.8);fxBubbles(s.x,s.y,s.z,1);}}}
 }
 function updateDebris(dt){
+  whirlShow(whirlAir,dt);
   updateFXEmit(dt);
   if(!fxLive){fxPts.visible=false;return;}
   fxM.color.copy(pm.color); // the light on the snow is the light on the debris
@@ -326,3 +327,4 @@ function updatePho(dt,on){
     const n=S.b.length;mx/=n;my/=n;mz/=n;const dd=Math.hypot(mx-cam.x,my-cam.y,mz-cam.z);if(on&&g>bl&&dd<PHO.R){bl=g;PHO_L.x=mx;PHO_L.y=my;PHO_L.z=mz;PHO_L.intensity=PHO.cl.lightK*g;}}
   PHO_B.count=nb;PHO_B.visible=nb>0;PHO_B.position.set(ox,0,oz);if(nb){PHO_B.instanceMatrix.needsUpdate=true;PHO_B.geometry.attributes.aGl.needsUpdate=true;}
 }
+const whirlAir=whirlLook(); // v11.385 (whirl.js): the bubbles a whirlpool takes down

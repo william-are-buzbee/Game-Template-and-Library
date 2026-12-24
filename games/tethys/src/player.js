@@ -287,10 +287,11 @@ function updatePlayer(dt){
   if(sub>=0.5){if(P.vel.length()>vmax&&!C.flies)P.vel.setLength(vmax);} // v11.371: a diver goes in at its dive's speed and the water slows it (the thrust's rate, above)
   else{const hv=Math.hypot(P.vel.x,P.vel.z);if(hv>vmax){P.vel.x*=vmax/hv;P.vel.z*=vmax/hv;}if(P.vel.y<-30)P.vel.y=-30;}
   }
+  if(SPOUTS.length&&!flying)spoutThrow(P.pos,P.vel,P.mass,sub,dt); // v11.385
   P.pos.addScaledVector(P.vel,dt);
   if(sub>0&&!walker){currentAt(P.pos.x,P.pos.z,P.pos.y,CURV);P.pos.addScaledVector(CURV,dt*sub);if(P.pos.y>TIDE-ORB_D&&!P.dead)P.pos.addScaledVector(orbitAt(P.pos.x,P.pos.y,P.pos.z,groundAt(P.pos.x,P.pos.z)+1.1,CURV),dt*sub);} // v11.383: and by the waves (world.js orbitAt)
   // // carried by the current (chunks.js); not a walker with its feet on the ground (v11.78, as the world's floor creatures hold on)
-  const hx0=P.vel.x,hy0=P.vel.y,hz0=P.vel.z;contactK=0;const pad=bodyPush(P.pos,P.vel,P.g.quaternion,C.size*0.7,0.9,0.5);P.hitFl=contactK&1;P.hitRk=contactK&2; // rock and pads first (centre, nose and tail), then the floor has the last word
+  const hx0=P.vel.x,hy0=P.vel.y,hz0=P.vel.z,wx0=P.pos.x,wy0=P.pos.y,wz0=P.pos.z;contactK=0;const pad=bodyPush(P.pos,P.vel,P.g.quaternion,C.size*0.7,0.9,0.5);P.hitFl=contactK&1;P.hitRk=contactK&2; // rock and pads first (centre, nose and tail), then the floor has the last word
   // floor: gentle slopes clamp you up, steep walls push you back
   const clr=C.legs||C.flies?C.clear:1.1;let fh=groundAt(P.pos.x,P.pos.z)+clr;P.grounded=false;const vy0=P.vel.y; // v11.78: a legged body stands at its kind's clearance
   if(P.pos.y<fh){
@@ -304,6 +305,7 @@ function updatePlayer(dt){
   // a gas shell's floor (v11.223.1; the person, 23 Nov 2026: the coilshell too, "no rule skip"): a chambered body (derive's deepY, −450) is
   // held above the depth its chambers flood at, as every one in the world is (creatures_ai.js) — the descent slows over its last DEEP_SOFT m and stops
   if(C.deepY!==undefined&&P.pos.y<C.deepY+DEEP_SOFT&&!P.held){if(P.vel.y<0)P.vel.y*=clamp((P.pos.y-C.deepY)/DEEP_SOFT,0,1);if(P.pos.y<C.deepY){P.pos.y=C.deepY;if(P.vel.y<0)P.vel.y=0;}}
+  if(WHIRL.on&&sub>0)whirlKnock(P,wx0,wy0,wz0,dt); // v11.385: thrown on the rock by a whirlpool
   if(P.grounded&&!P.wasGrounded&&vy0<0)P.landV=-vy0;P.wasGrounded=P.grounded; // the landing's speed, for its thud (audio.js)
   // on a lily pad: it takes your weight (dips more the smaller it is) and you are ashore on it
   P.onPad=pad;if(pad){P.grounded=true;loadPad(pad,clamp(0.6/pad.r,0.03,0.45));}

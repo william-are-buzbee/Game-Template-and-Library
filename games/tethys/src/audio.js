@@ -176,6 +176,7 @@ function auTick(dt,P,play){
   const gx=groundAt(lx+4,lz)-groundAt(lx-4,lz),gz=groundAt(lx,lz+4)-groundAt(lx,lz-4),gl=Math.hypot(gx,gz)||1,shal=smooth(28,5,TIDE-gh)*expo;
   const swell=0.45+0.55*Math.pow(0.5+0.5*Math.sin(t*WAVES[0].w*0.5+lx*0.01),2);
   AU.surf.x=AU.surfW.x=lx+gx/gl*22;AU.surf.z=AU.surfW.z=lz+gz/gl*22;AU.surf.y=AU.surfW.y=TIDE;{const g=1+K.sea;AU.surf.a=B*0.32*shal*swell*g*(under?1:1.3);AU.surfW.a=B*0.16*shal*swell*g*(under?0.6:1.3);}
+  if(WHIRL.on){const W=WHIRL,d=Math.hypot(W.x-lx,W.z-lz),a=B*0.95*W.k*smooth(420,20,d);if(a>AU.surf.a){AU.surf.x=AU.surfW.x=W.x;AU.surf.z=AU.surfW.z=W.z;AU.surf.y=AU.surfW.y=TIDE-3;AU.surf.a=a;AU.surfW.a=a*0.4;}} // v11.385: the whirlpool's roar is the breakers' bed, where it stands
   // 6 the vent: none in the world since v11.280 (TETHYS.md: nothing placed by hand; to v11.279 at ours' chimney, LM.chimney) — its two emitters kept, silent, for the vents a generator will place
   AU.ventR.a=AU.ventB.a=0;
   // 7 the forest: the flora's height in the cells' 4×4 buckets (chunks.js), summed with a reach of 30 m; placed at the weighted centre; loud in a stream, near silent in slack water
