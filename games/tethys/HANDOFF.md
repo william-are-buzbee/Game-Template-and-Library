@@ -4,7 +4,9 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
-**v11.389 (24 Dec 2026): the picker without a world** (pick.js `pickDraw`, `pickStream`, `PICK`; save.js `worldNew`, `startNew(C, at)`; menu.js `menuGo(fn, how)`). The founders in dark open water, on a layer of their own; the new game's shallows and strand built behind them, the one under the mouse first; the sim waits. Ask: smooth while it builds; the black after a click; too dark or too bare.
+**v11.390 (24 Dec 2026): the picker is a place** (pick.js `PICK`, `pickPose`, `pickMove`, `pickWorld`, `pickPrep`; far.js `wmRefine`). A real islet, `tp(-32261,-8233)`, at a fixed hour: the swimmers under water, the flyer over it, the scuttle on it; a choice moves the camera, the same again starts. The shot is built behind the first station, then the two starts. Ask: the rise as one shot, its pace; choose then begin; the black after begin; the flyer's size and bank.
+
+**v11.389 (24 Dec 2026): the picker without a world.** The new game's two starts built behind the picker (save.js `worldNew`, `startNew(C, at)`; menu.js `menuGo(fn, how)`), the sim waiting. Its backdrop went with v11.390.
 
 **v11.388 (24 Dec 2026): the first frames, and where the title opens** (save.js `HOLD`, `worldHold`, `worldLeave`, `camHere`; creative.js `homeNext`; main.js `bootSlot`, `statCopy`). A change of world holds the black till the ground is built, a line showing how far. Esc keeps the world. The title is where you last were in the same tab, a view at random in a new one. The tilde bar: the place first, enter copies it. Ask: how long the black is; whether anything still pops in. Next: the picker (BACKLOG E).
 
@@ -12,10 +14,9 @@ Add the new version's paragraph at the top; take out what is no longer true; kee
 
 **v11.386 (24 Dec 2026): the sun's glare is white near the eye too** (scene.js `SEA_OUT_GLSL`, `seaFogFrag`). The surface is a blend, and its glint was cut to white before the blend took its share: a third of white. The curve comes after the share now. Every sparkle at sea level is brighter by it, and the finest ripples bend (`RIP_BEND`), or they were a lattice of dots. Ask: is the road too bright, from the air and at sea level; by the moon?
 
-**v11.385 (24 Dec 2026): whirlpools, and a waterspout that throws** (src/whirl.js `WHL`, `whirlAt`, `whirlKnock`; spout.js `SPT_W`; WATER.md Part 7). Found behind sills in the tide, running with it. The person: it may kill only if believable, never by an invisible hitbox; so only rock hurts. `cloud('whirlpool')`, `whirls()`. Ask: how it is to be in one; too strong or weak; the roar; too many near the start?
-
 ## Open
 
+- **From v11.385, still to ask:** how it is to be in a whirlpool; too strong or weak; its roar; too many near the start?
 - **From v11.384, still to ask:** the lightning's flash in motion, its thunder, how often.
 - **From v11.383, still to ask:** the gale in motion; whether being moved by the waves spoils aiming.
 - **From v11.382, still to ask:** is the rain too faint from afar; is it enough when you are in it?

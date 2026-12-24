@@ -49,14 +49,16 @@ canvas{display:block;outline:none;touch-action:none}
 #msaves.on,#mfound.on{display:flex}
 #mslots,#mfounders{display:flex;flex-direction:column;gap:6px;max-height:52vh;overflow-y:auto;pointer-events:auto;background:rgba(3,8,15,.6);padding:10px 16px;scrollbar-width:thin;scrollbar-color:rgba(200,215,225,.25) transparent}
 .slot span.w{min-width:16em;opacity:.6}
-/* v11.311 (pick.js): the founders alive at the stage — the page is the whole screen, each name under its body, the seen a row of names at the foot */
-#mfound{position:absolute;inset:0;margin:0;padding:0 0 7vh;background:none;justify-content:flex-end;gap:16px}
+/* v11.311 (pick.js): the founders alive at the stage — the page is the whole screen, the names at the foot */
+#mfound{position:absolute;inset:0;margin:0;padding:0 0 4vh;background:linear-gradient(to top,rgba(3,8,15,.72) 0%,rgba(3,8,15,.55) 20%,rgba(3,8,15,0) 40%);justify-content:flex-end;gap:16px}
 #mfounders{display:block;max-height:none;overflow:visible;background:none;padding:0;pointer-events:none}
-#pkrow .pk{position:fixed;transform:translateX(-50%);padding:8px 22px;background:radial-gradient(ellipse at center,rgba(3,8,15,.42) 0%,rgba(3,8,15,.2) 50%,rgba(3,8,15,0) 75%);display:flex;flex-direction:column;align-items:center;gap:7px;pointer-events:auto;cursor:pointer;text-align:center;color:rgba(232,240,244,.9);text-shadow:0 0 8px rgba(0,0,0,.95),0 0 3px rgba(0,0,0,.9);transition:color .3s}
-#pkrow .pk b{font-weight:300;font-size:22px;letter-spacing:.45em;text-indent:.45em}
-#pkrow .pk span{font-size:11px;letter-spacing:.16em;opacity:.65;max-width:17em;line-height:1.6;transition:opacity .3s}
+#pkrow{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 14px} /* v11.390: the names in a row at the foot, the chosen one's line under them, then begin */
+#pkrow .pk{padding:6px 14px;pointer-events:auto;cursor:pointer;color:rgba(232,240,244,.8);text-shadow:0 0 8px rgba(0,0,0,.95),0 0 3px rgba(0,0,0,.9);transition:color .3s}
+#pkrow .pk b{font-weight:300;font-size:20px;letter-spacing:.42em;text-indent:.42em}
 #pkrow .pk.on,#pkrow .pk:hover{color:#fff}
-#pkrow .pk.on span,#pkrow .pk:hover span{opacity:1}
+#pkline{text-align:center;font-size:12px;letter-spacing:.16em;line-height:1.6;margin:6px 0 14px;padding:0 20px;color:rgba(232,240,244,.88);text-shadow:0 0 6px rgba(0,0,0,.95),0 0 3px rgba(0,0,0,.9)}
+#pkgo{width:max-content;margin:0 auto 4px;padding:6px 22px;font-size:17px;letter-spacing:.42em;text-indent:.42em;pointer-events:auto;cursor:pointer;color:#fff;text-shadow:0 0 8px rgba(0,0,0,.95),0 0 3px rgba(0,0,0,.9);border-bottom:1px solid rgba(232,240,244,.35)}
+#pkgo:hover{border-color:#fff}
 #pkseen{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:8px 20px;max-width:70vw;pointer-events:auto;padding:9px 18px;background:rgba(3,8,15,.45)}
 #pkseen i{font-style:normal;font-size:12px;letter-spacing:.24em;cursor:pointer;color:rgba(232,240,244,.8);text-shadow:0 0 6px rgba(0,0,0,.9)}
 #pkseen i:hover{color:#fff}

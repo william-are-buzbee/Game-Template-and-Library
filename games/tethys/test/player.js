@@ -264,7 +264,7 @@ const Cf=X.player.clade;check(['speed','accel','turn','mass','bite','cam','sprin
   { // v11.311 (pick.js): new game shows the founders alive, the seen as names under them; back puts the menu's camera where it was
     const K=global.__pk,pp=K.player.pos.clone(),cp=K.camera.position.clone(),pg=K.menu.page,shot=K.menu.shot;K.menuPage('found');const ids=K.pick.B.map(o=>o.r.id),inScene=K.pick.B.every(o=>K.scene.children.indexOf(o.b.g)>=0),gs=K.pick.B.map(o=>o.b.g);
     const html=String(K.mfoundersEl.innerHTML||''),seenIds=K.pickSplit().seen.map(r=>r.id);
-    check(ids.join()==='arrow,soarer,needle,scuttle'&&inScene&&K.pick.B.every(o=>isFinite(o.x)&&isFinite(o.y)&&isFinite(o.z)),'new game: the founders and the flyer (v11.371) built and standing in the water ('+ids.join(', ')+')');
+    check(ids.join()==='arrow,needle,soarer,scuttle'&&inScene&&K.pick.B.every(o=>isFinite(o.x)&&isFinite(o.y)&&isFinite(o.z)),'new game: the founders and the flyer (v11.371) built, each in its place ('+ids.join(', ')+')');
     check(seenIds.indexOf('hose')>=0&&seenIds.indexOf('arrow')<0&&html.indexOf('pkseen')>=0&&html.indexOf('data-id="hose"')>=0&&html.indexOf('data-id="scuttle"')>=0,'the seen are names under them, the founders not among them: '+seenIds.join(', '));
     K.menuPage('main');const gone=gs.every(g=>K.scene.children.indexOf(g)<0);
     check(!K.pick.on&&gone&&(!shot||Math.abs(K.camera.position.x-shot.p[0])<1e-6&&Math.abs(K.camera.position.z-shot.p[2])<1e-6),'back: the bodies gone from the scene, the camera at the menu\'s shot again');

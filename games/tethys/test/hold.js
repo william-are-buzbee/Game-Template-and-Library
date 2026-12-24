@@ -1,11 +1,11 @@
 // Headless check of a change of world (v11.388; src/save.js HOLD, main.js bootSlot): the whole bundle, driven through the frame loop by the menu's own clicks. Fails when the black lifts on a world with cells
-// missing, when a frame builds more than its share, when the sim steps while the world is not there, when esc throws away the world you are in, when a slot continued after esc is not as it was left, or when the
+// missing, when the picker's camera comes up before its shot stands, when a frame builds more than its share, when the sim steps while the world is not there, when esc throws away the world you are in, when a slot continued after esc is not as it was left, or when the
 // title is not where you last were in a tab that has been played in. `node test/hold.js`; TIER=low.
 const fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..');
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
-js+='\nglobal.__c={HASH_FLAGS,HOLD,BOOT,menu,pick,player,camera,chunks,creatures,CRV,STAGE,pickStart,PICK,scene,startSpot,POP,sampleH,FLY_H,toMenu,menuTurn,menuContinue,contRec,cellsPending,farPending,mapsPending,startNew,founderClade,saveNow,camHere,camRead,homeNext,HOME_OWN,homeOwn,menuCam,fadeEl,crvReady,cellOf,get mode(){return mode;},get t(){return t;},get clockH(){return clockH;},get TIDE(){return TIDE;},get curSave(){return curSave;}};';
+js+='\nglobal.__c={HASH_FLAGS,HOLD,BOOT,menu,pick,player,camera,chunks,creatures,CRV,STAGE,pickStart,PICK,scene,startSpot,POP,sampleH,FLY_H,toMenu,menuTurn,menuContinue,contRec,cellsPending,farPending,mapsPending,startNew,founderClade,saveNow,camHere,camRead,homeNext,HOME_OWN,homeOwn,menuCam,fadeEl,crvReady,cellOf,pickChoose,pickPose,pickClick,wmRefine,farList,WM_O,get wmEpoch(){return wmEpoch;},get wmGen(){return wmGen;},get mode(){return mode;},get t(){return t;},get clockH(){return clockH;},get TIDE(){return TIDE;},get curSave(){return curSave;}};';
 const tmp=path.join(require('os').tmpdir(),'tethys_hold'+(process.env.TIER||'')+'.js');
 fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
 process.env.PICK='0';global.devicePixelRatio=1;
@@ -25,17 +25,21 @@ const change=(what,f,wet)=>{const n0=new Set(X.chunks.keys());f();const at=[...X
 // new game from a view elsewhere, and back
 {const F=X.HASH_FLAGS,i=F.indexOf('stage');if(i>=0)F.splice(i,1);} // the starts as the game has them, not at the tests' stage
 X.menuCam({p:[57000,500,-11000],d:[0,-0.1,-1]});for(let i=0;i<900&&X.cellsPending();i++)step(1);
-// the picker (v11.389, pick.js): up with no ground at all, the world standing still behind it, the new game's own, the place under the mouse the one that is built; a founder starts in it
-const K=X.pick,over=id=>{const e={clientX:-9e9,clientY:-9e9,target:{closest:()=>id?{dataset:{id:id}}:null}};for(const f of global.__h['win:mousemove'])f(e);},till=(f,n)=>{let k=0;while(!f()&&k++<n)step(1);return k;};
-const h0=X.clockH,shot0=X.camera.position.clone();X.menuTurn('found');check(K.on&&!X.HOLD.on&&+X.fadeEl.style.opacity===0&&K.B.length===4&&X.cellsPending()>20,'new game: the founders at once, '+X.cellsPending()+' cells still to build');
-{const own=new Set();for(const o of K.B)o.b.g.traverse(q=>own.add(q));let n=0,strange=0;X.scene.traverse(q=>{if((q.layers.mask&1<<X.PICK.layer)&&(q.isMesh||q.isPoints)&&!own.has(q)){n++;if(!(q.renderOrder===-1000||q.isPoints))strange++;}});check([...own].every(q=>q.layers.mask===1<<X.PICK.layer)&&strange===0,'only they, the backdrop and the motes are on the layer it draws ('+n+' beside them)');}
-{const t0=X.t,y=K.cy;step(40);check(X.t===t0&&X.clockH===0&&K.cy===y&&K.t>0.3,'the row moves, the world waits, at a new game\'s hour');}
-till(()=>K.ok.water,900);check(K.ok.water,'the shallows built behind it');step(2);check(K.at==='land','then the strand');
-over('needle');step(5);check(K.at==='land','a mouse passing over changes nothing');step(20);check(K.at==='water','one that rests on the needle asks for the water');over('scuttle');step(30);check(K.at==='land','on the scuttle, for the strand');over('');till(()=>K.ok.land,900);step(3);check(K.ok.land&&K.at==='water'&&X.chunks.size===50,'both stand ('+X.chunks.size+' cells), the water\'s last');
+// the picker (v11.389; v11.390, pick.js): up with no ground at all, under the water of one real place; a founder of the air or the land takes the camera up when its shot stands, not before; the world stands still behind it, the
+// new game's own, and its two starts are built after the shot, the chosen founder's first; a founder starts in the one made ready
+const K=X.pick,I=X.PICK.isle,cam=X.camera,till=(f,n)=>{let k=0;while(!f()&&k++<n)step(1);return k;},who=id=>K.B.findIndex(o=>o.r.id===id),word=q=>X.pickClick({dataset:q}),key=c=>{for(const f of global.__h['win:keydown'])f({code:c,key:c,preventDefault(){},stopPropagation(){},target:{}});};
+const h0=X.clockH,shot0=cam.position.clone();X.menuTurn('found');{const n=till(()=>+X.fadeEl.style.opacity===0,900);check(K.on&&!X.HOLD.on&&K.B.length===4&&!X.mapsPending()&&!K.ok.shot,'new game: the founders in '+n+' frames, when the water\'s maps stand, no ground waited for');}
+check(K.B.map(o=>o.st).join()==='sea,sea,air,land'&&K.sel===0&&cam.position.y<X.TIDE-5&&-X.sampleH(cam.position.x,cam.position.z)>200,'the swimmers first, in deep water ('+K.B.map(o=>o.r.id).join(', ')+')');
+{const n=X.creatures.length,t0=K.t;step(20);check(K.t>t0+0.2&&X.creatures.every(c=>!c.g.visible)&&Math.abs(X.clockH-X.PICK.hour)<0.1,'the shot\'s own hour, and nothing standing frozen in it ('+n+' animals)');}
+word({id:'soarer'});check(K.sel===who('soarer')&&X.mode==='menu','one click on the flyer chooses it');{let early=false,k=0;while(!(K.st==='air'&&K.k>=1)&&k++<1500){step(1);if(!K.ok.shot&&cam.position.y>X.TIDE)early=true;}
+  check(!early&&K.ok.shot,'up when the shot stands and not before, after '+k+' frames');check(cam.position.y>X.TIDE+5&&Math.hypot(cam.position.x-I[0],cam.position.z-I[1])<200,'over the water, the islet '+Math.hypot(cam.position.x-I[0],cam.position.z-I[1]).toFixed(0)+' m off');}
+check(X.sampleH(I[0],I[1])>4&&X.chunks.has((()=>{let k=null;for(const [q,c] of X.chunks)if(Math.abs(c.cx-I[0])<108&&Math.abs(c.cz-I[1])<108)k=q;return k;})()),'the islet is a real one, '+X.sampleH(I[0],I[1]).toFixed(1)+' m high, its cell built');
+key('ArrowRight');till(()=>K.st==='land'&&K.k>=1,400);{const o=K.B[who('scuttle')];check(K.sel===who('scuttle')&&Math.hypot(o.x-I[0],o.z-I[1])<1&&o.y>X.sampleH(I[0],I[1])&&o.y<X.sampleH(I[0],I[1])+1.5&&cam.position.distanceTo(o.b.g.position)<12,'the arrow key: the walker, on the islet\'s top');}
+till(()=>K.ok.land,2500);check(K.ok.isle&&K.ok.land,'then the strand it would start on');key('ArrowRight');till(()=>K.st==='sea'&&K.k>=1,400);check(K.sel===0&&cam.position.y<X.TIDE-5,'and round to the arrow, back under');till(()=>K.ok.water,2500);check(K.ok.water,'and the shallows');
 // back: the title as it was
-X.menuTurn('main');till(()=>!X.HOLD.on,900);check(!K.on&&Math.abs(X.clockH-h0)<0.05&&X.camera.position.distanceTo(shot0)<1&&X.cellsPending()===0,'back: the title\'s place and hour, its ground there');
-till(()=>X.chunks.size<=36,60);check(X.chunks.size<=36,'and the two places let go');
-X.menuTurn('found');till(()=>K.ok.water,900);{const p=K.P.water.clone(),k=X.HOLD;X.pickStart('arrow');const n=till(()=>!k.on,900);check(X.mode==='play'&&X.curSave&&Math.hypot(P.pos.x-p.x,P.pos.z-p.z)<3&&n<10&&X.cellsPending()===0&&X.t<0.3,'an arrow in the place made ready: '+n+' frames of black, the clock at the start ('+X.t.toFixed(2)+' s)');}
+X.menuTurn('main');till(()=>!X.HOLD.on&&+X.fadeEl.style.opacity===0,900);check(!K.on&&Math.abs(X.clockH-h0)<0.05&&cam.position.distanceTo(shot0)<1&&X.cellsPending()===0,'back: the title\'s place and hour, its ground there');
+till(()=>X.chunks.size<=36,90);check(X.chunks.size<=36,'and the rest let go');till(()=>!X.wmGen,2500);{const L=X.farList.filter(r=>Math.max(Math.abs(r.cx-X.WM_O[0]),Math.abs(r.cz-X.WM_O[1]))<15000);check(L.length>0&&L.every(r=>r.wm===X.wmEpoch),'the maps as fine under the regions that stood as under ones built now ('+L.length+')');}
+X.menuTurn('found');till(()=>K.ok.water,2500);{const p=K.P.water.clone(),k=X.HOLD;word({id:'arrow'});const n=till(()=>!k.on,900);check(X.mode==='play'&&X.curSave&&Math.hypot(P.pos.x-p.x,P.pos.z-p.z)<3&&n<60&&X.cellsPending()===0&&X.t<0.3,'an arrow in the place made ready: '+n+' frames of black, the clock at the start ('+X.t.toFixed(2)+' s)');}
 step(30);
 // esc: the world stays
 {const ks=[...X.chunks.keys()].join(),n=X.creatures.length,id=X.curSave.id,at=P.pos.clone();X.toMenu();let k=0;while(X.HOLD.on&&k++<60)step(1);check(X.mode==='menu'&&[...X.chunks.keys()].join()===ks&&Math.abs(X.creatures.length-n)<=2,'esc: the title over the world as it stands, in '+k+' frames ('+X.creatures.length+' animals, '+n+' before)');
@@ -44,7 +48,9 @@ step(30);
 {const c=X.camRead();check(X.camHere()&&c&&Math.hypot(c.p[0]-P.pos.x,c.p[2]-P.pos.z)<30&&c.h===c.h,'the tab knows it has been played in, the place and its hour');
   global.__noHome=0;const seen=new Set();let twice=false,was='';for(let i=0;i<40;i++){const k=X.homeNext().p.join();if(k===was)twice=true;was=k;seen.add(k);}check(seen.size===X.HOME_OWN.length&&!twice,'a new tab: all '+seen.size+' of its own views come up, none twice running');global.__noHome=1;}
 // a flyer, from the menu
-const slot=X.curSave.id;X.toMenu();step(20);X.menuTurn('found');check(X.menu.worldOf===null&&X.menu.contOf===slot,'the picker takes the world from under the title: continue is still the slot\'s, through the fade');
-over('scuttle');step(40);{const p=K.P.land.clone();change('a scuttle, asked for early',()=>X.pickStart('scuttle'),false);check(Math.hypot(P.pos.x-p.x,P.pos.z-p.z)<3&&X.sampleH(p.x,p.z)>4,'on its strand');}
-X.toMenu();step(20);X.menuTurn('found');{const p=K.P.water.clone();change('a founder in the air',()=>X.pickStart('soarer'),false);check(Math.hypot(P.pos.x-p.x,P.pos.z-p.z)<20&&P.pos.y>X.FLY_H-20,'over the shallows, '+P.pos.y.toFixed(0)+' m up');}
+const slot=X.curSave.id;X.toMenu();step(20);X.menuTurn('found');till(()=>!X.menu.busy,900);check(X.menu.worldOf===null&&X.menu.contOf===slot,'the picker takes the world from under the title: continue is still the slot\'s, through the fade');
+step(5);{const p=K.P.land.clone();change('a scuttle, asked for early',()=>X.pickStart('scuttle'),false);check(Math.hypot(P.pos.x-p.x,P.pos.z-p.z)<3&&X.sampleH(p.x,p.z)>4,'on its strand');}
+X.toMenu();step(20);X.menuTurn('found');till(()=>!X.menu.busy,900);
+{Object.defineProperty(K.ok,'shot',{get:()=>false,set(){},configurable:true});word({id:'soarer'});let top=-99,k=0;while(k++<200){step(1);top=Math.max(top,cam.position.y-X.TIDE);}check(K.st==='brim'&&top<-1&&cam.position.y>X.TIDE-5,'a flyer asked for before its shot stands: the camera waits just under the surface, '+(-top).toFixed(1)+' m down');Object.defineProperty(K.ok,'shot',{value:true,writable:true,configurable:true,enumerable:true});}
+{const p=K.P.water.clone();change('a founder in the air',()=>word({go:'1'}),false);check(Math.hypot(P.pos.x-p.x,P.pos.z-p.z)<20&&P.pos.y>X.FLY_H-20,'over the shallows, '+P.pos.y.toFixed(0)+' m up');}
 console.log(fails?'hold: '+fails+' FAILED':'hold: ok');process.exit(fails?1:0);
