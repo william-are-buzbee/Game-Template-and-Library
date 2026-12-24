@@ -18263,3 +18263,34 @@ So the black is longer than it was, by half a second to three and a half on this
 **Known before this:** above.js fails one line on this machine, the same on v11.386.
 
 **Unseen, ask in this order:** (1) How long the black is on a real machine. (2) Does anything still pop in after it lifts? (3) The first frame's own hitch, if any: the drawing's cost cannot be seen from a session.
+
+## v11.389 — the picker without a world (24 Dec 2026)
+
+The person: *"we should discuss a better way to select a character at start that doesn't involve loading in a pretty looking shallows area … they are all renderings of the world and I think we could be smarter about how much we throw that around."* Put to them: the animals alone in dark open water, the start built behind them. *"yes that's a great idea for the character select. Go for it"*.
+
+- **The founders hang in dark open water,** and nothing of the world is drawn (pick.js `pickDraw`, `PICK.layer`): the bodies, a backdrop with slow light from above, the motes. The lights and the programs are the game's own, so nothing new compiles for the bodies. The search for a clear spot among the plants is gone with the plants.
+- **It opens at once.** No ground to wait for.
+- **The new game's world is made behind it** (`pickStream`): shallows for the swimmers and the flyer, a strand for the scuttle. The one under the mouse first; with no mouse on any, the shallows, then the strand. 10 ms of each frame, and the sim waits, so the game starts at its first hour however long you look.
+- **A start is as random as it was.** One place for all four would have been simpler, but 2% of the shallows have a strand within 300 m: every game would have begun beside a beach.
+- **Back** goes to the title's place and hour, built again behind the black. `continue` is still the slot's.
+- **A narrow window** has the four in two rows; their words ran over each other.
+
+**What it cost, and saved** (a session's machine; the times with the drawing left out, high and low, the starts at random, so one run each is a rough figure):
+
+| | v11.388 | now |
+|---|---|---|
+| the picker's frame | 228 draws, 1,290,475 triangles | 42 draws, 8,618 |
+| click to picker | 3.1, 1.8 s | 0.5, 0.5 |
+| longest frame while it builds behind | | 44, 33 ms |
+| the flyer, after 4 s of looking | 5.0, 4.7 s | 2.0, 2.2 |
+| the arrow, clicked at once | | 2.1, 1.6 |
+| the scuttle, after its strand stands (low) | | 1.5 |
+| back to the title | | 2.1, 2.0 |
+
+The game's own frame is unchanged (gpu.js, shore).
+
+**Checked:** `check:quick`, the build, lint, types; both tiers of hold (the picker's own checks are there now), smoke, player and fly; creative, slots, step, rec, probe; in the browser boot, three187 and gpu.js at shore; the picker on r187 too; pictures at 1280×720, 1600×760 and 560×900, and the first frame of a game from three founders.
+
+**Test changed, on purpose:** hold.js expected new game to wait for ground. It now expects the opposite.
+
+**Unseen, ask in this order:** (1) Does the row turn smoothly while the world builds behind it? (2) How long is the black after a click on a real machine? (3) Is it too dark, or too bare?

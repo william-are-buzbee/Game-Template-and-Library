@@ -745,9 +745,9 @@ function unloadChunk(ch){
 }
 let activeGen=null,activeKey=null;
 function manageChunks(budgetMs){
-  const t0=performance.now();poolSnap(camera.position.x,camera.position.z); // the render origin follows the camera (v11.110; v11.113 the camera, not the player: the GPU's numbers matter round the eye)
+  const t0=performance.now();if(pick.on)poolSnap(player.pos.x,player.pos.z);else poolSnap(camera.position.x,camera.position.z); // the render origin follows the camera (v11.110; v11.113 the camera, not the player: the GPU's numbers matter round the eye)
   const ci=cellOf(player.pos.x),cj=cellOf(player.pos.z);
-  for(const ch of chunks.values())if(Math.max(Math.abs(ch.i-ci),Math.abs(ch.j-cj))>LOAD_R+1){unloadChunk(ch);break;} // one a frame (v11.12): crossing a cell line used to drop a whole column at once — forty creatures and two dozen geometries each
+  if(!pick.on)for(const ch of chunks.values())if(Math.max(Math.abs(ch.i-ci),Math.abs(ch.j-cj))>LOAD_R+1){unloadChunk(ch);break;} // one a frame (v11.12): crossing a cell line used to drop a whole column at once — forty creatures and two dozen geometries each
   if(!activeGen){
     let best=null,bd=1e9;
     for(let dj=-LOAD_R;dj<=LOAD_R;dj++)for(let di=-LOAD_R;di<=LOAD_R;di++){const i=ci+di,j=cj+dj;if(!gridIn(i,j))continue;if(chunks.has(ckey(i,j)))continue;const d=di*di+dj*dj;if(d<bd){bd=d;best=[i,j];}}
