@@ -276,7 +276,7 @@ body.crvcam #compass,body.crvcam #biome{opacity:0!important}
 <div id="fade" class="layer"></div>
 <canvas id="spark" class="layer"></canvas>
 <div id="stats"></div>
-<script>window.TETHYS_BUILD={v:"v11.382",wh:"e3c01b01afeff4be"};</script>
+<script>window.TETHYS_BUILD={v:"v11.383",wh:"5137aeff99916baf"};</script>
 <script>
 // loader.js — the page's loader, in tethys.html only, outside the game's bundle and before it: three.js and the world cache fetched side by side, then the
 // game. Since v11.215 (three.js-ready) three.js is loaded as a module — every release after r160 is only that — with import(); its exports are copied onto
@@ -1009,7 +1009,13 @@ function weatherAt(h,out){const o=out||{};const s=seasonAt(h),lh=(h+SOLAR_H0)%DA
   o.cover=clamp(0.15+1.4*(w-0.32)+0.10*wv+0.06*di,0.08,0.92);o.cirrus=clamp(2.4*(c-0.36)-0.22-0.35*s+0.15*wv,0,1);
   o.wind=Math.max(smooth(0.33-0.06*s,0.46-0.06*s,fbm(h*0.09+77.3,2.2,2)+0.05*wv),o.rain); // rain ~8% of the time; wind 1 the trades, 0 a calm (~25% of the time at the year's mean — v11.83: ~15% at the windy peak, ~40% at the still one, hours at a stretch; a shower is a gust front)
   o.deep=1+0.5*Math.max(0,-s)+0.3*Math.max(0,wv);o.spread=smooth(0.5,0.75,o.cover-0.5*o.rain)*(1-o.rain)*smooth(-0.3,0.6,di);o.hazeK=1+0.5*Math.max(0,-s);
+  const st=o.storm=smooth(GALE.th,GALE.th+0.07,fbm(h*0.03+GALE.seed,31.7,2));if(st>0){o.wind=Math.max(o.wind,st);o.cover=Math.min(lerp(o.cover,0.92,st),0.92);o.deep+=0.4*st;}
   o.season=s;o.wave=wv;o.day=di;return o;}
+// Gales (v11.383; the person, 22 Dec 2026: "a whirlpool/storms/waves overhaul"). A shower is a few kilometres of cloud for a few minutes: too small and too brief to raise a sea. What does is
+// hours of wind over hundreds of kilometres: a surge of the trades, or a disturbance going by. `storm` 0..1 is that: about one in ten game days, half a day
+// long (~20 real minutes), over the whole region at once. The wind goes from the trades' 7 m/s to `u` times as much, 20 (Beaufort 8), under a full sky with rain in squalls; the sea follows
+// behind it (SKY.sea, atmosphere.js updateSky): `up` game hours to rise, `down` to go. on: cloud('gale') holds one up, for looking.
+const GALE={th:0.685,seed:341.5,u:2.9,up:1.5,down:5,rain:[0.2,0.75],on:false};
 // The wind (PLANET, Wind and current): one prevailing wind toward WIND_A at WIND_U m/s — the waves travel with it and so do the
 // clouds and the rain; the wind blows harder under a shower. Real time, not game time: a cloud crossing the sky at 45× would be
 // a film run fast, and the waves are already real-time.
@@ -1050,7 +1056,7 @@ const SUN_DISC={white:1.0,clear:0.3};
 // v11.87: the deck itself is clouds.js — one field in the wind's frame (streets while the trades blow, the tops leaning downwind, a cap over the giant, whose
 // summit at 900 m stands into a deck based at 650: the trades forced up its flank wear a cloud on it all day that swells through the afternoon), read by
 // the dome, the sea, the land and the beam at the player alike. Our own island is still too small to make cloud.
-let SEA_CHOP=1; // the short waves' amplitude now, 0.25 in a calm to 1 in the trades (atmosphere.js updateHaze; read by waveH and the wave GLSL's uChop): the swell (L ≥ 20) is from weather far away and keeps running
+let SEA_CHOP=1; // the short waves' amplitude now, 0.25 in a calm to 1 in the trades, to 2 in a gale (v11.383: what it is over 1 raises the long waves too, WAVES' g) (atmosphere.js updateHaze; read by waveH and the wave GLSL's uChop): the swell (L ≥ 20) is from weather far away and keeps running
 // The fumarole and the vog (v11.17.1, the person's call of 10 Sep) are struck (v11.86, the person, 23 Sep 2026: the summit read as a "cute little
 // volcano", a tutorial zone): the island is a tuff cone now (CONE, below) — a monogenetic vent that erupted once into shallow water and went cold,
 // so it neither steams nor degasses. The steam plume (FUME) and the sulfate haze downwind (VOG) went with it; the dawn mist stays.
@@ -1086,8 +1092,15 @@ const HAZE={dens:0.9e-4,cl:0.5,soft:60,calm:0.5,season:0.4,slow:6,wet:0.6,rain:5
 // v11.46: the 46 m swell is two trains at ±0.15 rad of 0.28 (the person on v11.45: the rows "could be a little less row-like"): a swell has a directional
 // spread, so its crests are ~150 m long and the sea is a lattice of lozenges rather than rulings to the horizon; 0.56 where they meet, 0.4 rms — the same sea.
 // The first CAU_SWELL entries carry the caustic's ripples (both 46 m trains, the 29 and the 15 now; the 8.5 dropped out of the carry, a centimetre of it).
-const WAVES=[[46,0.28,WIND_A-0.15,1,1],[46,0.28,WIND_A+0.15,-1,-1],[29,0.32,WIND_A-0.19,-1],[15,0.18,WIND_A+0.36],[8.5,0.11,WIND_A-0.49,1,1],[6,0.06,WIND_A+0.56,-1,-1],[150,0.30,WIND_A+0.08,1]].map(w=>{const k=TAU/w[0];return {L:w[0],A:w[1],dx:Math.cos(w[2]),dz:Math.sin(w[2]),k:k,w:Math.sqrt(9.8*k),ph:w[2]*7.3,sw:w[3]||0,set:w[4]||0};});
-const WAVE_AMP=WAVES.reduce((a,w)=>a+w.A,0);
+// g (v11.383): how much more of a long wave a full gale raises. 20 m/s blowing for hours over an open sea: ~5.5 m from trough to crest at the significant height (WMO's "very rough"), most of it
+// in waves of 100-150 m, 9-10 s apart. The table has them already, so a gale is the same seven waves, grown: the 150 m over four times, the 46 m over three, the 29 by half; the wind sea hardly
+// (the trades have it as steep as it stands already; doubled, it drew a weave over the sea from 300 m up: seen). Each stays under the steepness it would break at. No wave more, and no uniform: everything that reads the chop has the gale.
+const WAVES=[[46,0.28,WIND_A-0.15,1,1,2.3],[46,0.28,WIND_A+0.15,-1,-1,2.3],[29,0.32,WIND_A-0.19,-1,0,0.6],[15,0.18,WIND_A+0.36,0,0,0.6],[8.5,0.11,WIND_A-0.49,1,1,0.15],[6,0.06,WIND_A+0.56,-1,-1,0.1],[150,0.30,WIND_A+0.08,1,0,3.4]].map(w=>{const k=TAU/w[0];return {L:w[0],A:w[1],dx:Math.cos(w[2]),dz:Math.sin(w[2]),k:k,w:Math.sqrt(9.8*k),ph:w[2]*7.3,sw:w[3]||0,set:w[4]||0,g:w[5]||0};});
+const WAVE_AMP=WAVES.reduce((a,w)=>a+w.A,0),GALE_AMP=WAVES.reduce((a,w)=>a+w.A*w.g,0); // the crests' height with every wave at its top, in the trades; what a full gale adds
+let SEA_TOP=WAVE_AMP; // that height now (updateHaze)
+// The crests are sharpened, so a wave's mean lies WSH_MEAN (scene.js) of its height under the tide, and what is drawn far off is that mean. A gale's share is raised back by it (galeUp), or the
+// sea would stand 0.6 m lower to the horizon in a storm, and the far sea with it.
+const galeUp=(w,s)=>w.g?-WSH_MEAN*(1-1/(1+w.g*s)):0;
 // The wind sea short-crested (v11.292, GLOBE §11.4 3). Each wave above is one sine, so its crests run straight to the horizon, and from height a crest that
 // points at the eye is a line the light draws to 1.5 km: seaRough (scene.js) keeps a component in the light while its phase turns slowly a pixel, and along
 // a crest it does not turn at all. The person's picture of 7 Dec, stripes running to a point on the horizon, is the 15 m wave's crests (WIND_A+0.36−π/2;
@@ -1130,8 +1143,16 @@ const WAVE_BRK=0.39,WAVE_SHOAL_MAX=1.6; // the breaking limit as amplitude over 
 // (shelterBuild), when the waves' pass is built.
 function waveEnergy(x,z,s){return 1-0.75*s.f[FI.shel];}
 const _wfac=new Float32Array(WAVES.length*2);
-function waveFac(x,z,out){const d=Math.max(wmFloor(x,z)+TIDE,0.05),wf=wmWave(x,z),cap=WAVE_BRK*d,gl=WARP_SET[0]*swellWarp(x,z,SWELL_WARP),gs=WARP_SET[1]*swellWarp(x,z,CHOP_WARP);for(let i=0;i<WAVES.length;i++){const w=WAVES[i];const a=w.A*(1+w.set*(w.L<20?gs:gl))*(w.L<20?SEA_CHOP*wf:0.5+0.5*wf)*Math.min(Math.max(Math.pow(w.L*0.5/d,0.25),1),WAVE_SHOAL_MAX);out[i]=Math.min(a,cap);out[WAVES.length+i]=Math.max(0,(a-cap)/cap);}return out;} // out: the amplitude now per wave, then the breaking excess per wave
-function waveH(x,z){const f=waveFac(x,z,_wfac),q=seaWarp(x,z,_swp),qx=q[0],qz=q[1],sd=swellWarp(x,z,SWELL_WARP),se=swellWarp(x,z,CHOP_WARP);let h=TIDE;for(let i=0;i<WAVES.length;i++){const w=WAVES[i],px=w.L<20?qx:x,pz=w.L<20?qz:z;h+=f[i]*wsh(Math.sin((px*w.dx+pz*w.dz+w.sw*(w.L<20?se:sd))*w.k-w.w*t+w.ph));}return h;} // the wind sea at the warped point (SEA_WARP), the long waves and the two shortest by theirs (SWELL_WARP, CHOP_WARP)
+function waveFac(x,z,out){const d=Math.max(wmFloor(x,z)+TIDE,0.05),wf=wmWave(x,z),cap=WAVE_BRK*d,gl=WARP_SET[0]*swellWarp(x,z,SWELL_WARP),gs=WARP_SET[1]*swellWarp(x,z,CHOP_WARP),gk=Math.max(SEA_CHOP-1,0);for(let i=0;i<WAVES.length;i++){const w=WAVES[i];const a=w.A*(1+w.set*(w.L<20?gs:gl))*(w.L<20?Math.min(SEA_CHOP,1)*wf:0.5+0.5*wf)*(1+w.g*gk)*Math.min(Math.max(Math.pow(w.L*0.5/d,0.25),1),WAVE_SHOAL_MAX);out[i]=Math.min(a,cap);out[WAVES.length+i]=Math.max(0,(a-cap)/cap);}return out;} // out: the amplitude now per wave, then the breaking excess per wave
+function waveH(x,z){const f=waveFac(x,z,_wfac),q=seaWarp(x,z,_swp),qx=q[0],qz=q[1],sd=swellWarp(x,z,SWELL_WARP),se=swellWarp(x,z,CHOP_WARP),gk=Math.max(SEA_CHOP-1,0);let h=TIDE;for(let i=0;i<WAVES.length;i++){const w=WAVES[i],px=w.L<20?qx:x,pz=w.L<20?qz:z;h+=f[i]*(wsh(Math.sin((px*w.dx+pz*w.dz+w.sw*(w.L<20?se:sd))*w.k-w.w*t+w.ph))+galeUp(w,gk));}return h;} // the wind sea at the warped point (SEA_WARP), the long waves and the two shortest by theirs (SWELL_WARP, CHOP_WARP)
+// What a wave does to a body in it (v11.383): the water goes round in circles under a passing crest, forward on it and back in the trough, less with the depth (e^-kd): in the trades a third of a
+// metre a second at the face, in a gale two or three, still a metre at 30 m down. The long waves only (L >= 20: a body is not moved by a ripple), out in m/s; nothing at the floor's face, up or down.
+const ORB_D=70,ORBV=new THREE.Vector3(),_orb=new Float64Array(WAVES.length*2);
+function orbitAt(x,y,z,fl,out){out.set(0,0,0);if(TIDE-y>ORB_D)return out;const f=waveFac(x,z,_wfac),sd=swellWarp(x,z,SWELL_WARP),n=WAVES.length,kb=smooth(0,4,y-fl);let h=TIDE;
+  for(let i=0;i<n;i++){const w=WAVES[i];if(w.L<20)continue;const p=(x*w.dx+z*w.dz+w.sw*sd)*w.k-w.w*t+w.ph,s=Math.sin(p);_orb[i]=s;_orb[n+i]=Math.cos(p);h+=f[i]*wsh(s);}
+  const d=Math.max(h-y,0); // under the wave over it, not under the tide; and up and down as the sharpened face goes (wsh's slope), so what floats stays afloat
+  let gx=0,gz=0;for(let i=0;i<n;i++){const w=WAVES[i];if(w.L<20||w.k*d>4)continue;const e=f[i]*Math.exp(-w.k*d),u=e*w.w,q=e*w.w*_orb[n+i]*1.7*Math.pow((_orb[i]+1)*0.5,0.7);out.x+=u*_orb[i]*w.dx;out.z+=u*_orb[i]*w.dz;out.y-=q;gx+=q/w.w*w.k*w.dx;gz+=q/w.w*w.k*w.dz;}
+  out.y=(out.y+out.x*gx+out.z*gz)*kb;return out;} // the last two: carried along the slope as well as lifted by it
 // ---------- land ----------
 // Ground above 0.5 is the strand at mean sea level; with the tide the water's edge walks ±3–4.5 m up and down it twice a day.
 // 1 inside a sector of half-width hw around centre c (angles wrap), fading to 0 over the last `fade` radians
@@ -3676,7 +3697,10 @@ const timeU={value:0},tideU={value:0},tideRU={value:0}; // the time; the tide no
 // WSH_MEAN of its amplitude below zero; a faded wave keeps that mean, so the far, flat sea sits at the same level as the near one.
 const WSH_MEAN=-0.19514;
 const FOG_SN=Q.surf,FOG_SR=FAR*1.05; // the surface grid's side and reach, as atmosphere.js SN and SR — change both or neither
-const WAVE_FADE_D=WAVES.map(w=>[w.L*0.14,w.L*0.30].map(sp=>{const s0=FOG_SR*0.06*2/FOG_SN;if(sp<=s0)return 0;const u=Math.sqrt((sp*FOG_SN/(2*FOG_SR)-0.06)/2.82);return FOG_SR*(0.06*u+0.94*u*u*u);})); // per wave: the distance (max of |dx|,|dz| from the camera) at which it starts to fade, and where it is gone (the fog chunk's sum, v11.42.2)
+// where the mesh lets a wave go, by its grid's spacing. The 150 m sooner (v11.383): what is left of a wave past HZ_SEA0 of the far plane is a trough the sea's far end must lie under
+// (horizon.js HZ_DIP), and a gale's is five times as deep. Drawn to ~800 m, where it was 1,400; past that it is in the light, as every faded wave is (seaRough).
+const wfd=w=>w.L>100?[w.L*0.11,w.L*0.21]:[w.L*0.14,w.L*0.30];
+const WAVE_FADE_D=WAVES.map(w=>wfd(w).map(sp=>{const s0=FOG_SR*0.06*2/FOG_SN;if(sp<=s0)return 0;const u=Math.sqrt((sp*FOG_SN/(2*FOG_SR)-0.06)/2.82);return FOG_SR*(0.06*u+0.94*u*u*u);})); // per wave: the distance (max of |dx|,|dz| from the camera) at which it starts to fade, and where it is gone (the fog chunk's sum, v11.42.2)
 const chopU={value:1}; // SEA_CHOP for the shaders (atmosphere.js writes it)
 // The sums (v11.44): waveAmpGLSL is a wave's amplitude at a point — its deep-water amplitude × the chop (the wind sea) or half the place's wave
 // energy (the swell) × Green's law as the floor comes up, no more than the breaking limit (world.js waveFac, the same numbers: WAVE_BRK,
@@ -3689,9 +3713,10 @@ const wanderGLSL=(v,g,W,p,j)=>'float '+v+'=0.0;'+(j?'vec2 '+g+'=vec2(0.0);':'')+
 const swGLSL=(p,j,long)=>'vec2 pw='+p+';'+(j?'vec4 pj=vec4(0.0);':'')+SEA_WARP.map((w,i)=>{const arg='dot('+p+',vec2('+w.dx.toFixed(6)+','+w.dz.toFixed(6)+'))*'+w.k.toFixed(7)+'+'+w.ph.toFixed(4),c=i<2?'x':'y';return j?'{float sa='+arg+';pw.'+c+'+='+w.a.toFixed(2)+'*sin(sa);pj.'+(i<2?'xy':'zw')+'+='+(w.a*w.k).toFixed(6)+'*cos(sa)*vec2('+w.dx.toFixed(6)+','+w.dz.toFixed(6)+');}':'pw.'+c+'+='+w.a.toFixed(2)+'*sin('+arg+');';}).join('')+(long===false?'':wanderGLSL('sd','sj',SWELL_WARP,p,j))+wanderGLSL('se','ej',CHOP_WARP,p,j); // sd, se: the long waves' and the shortest's wander in metres (SWELL_WARP, CHOP_WARP), sj, ej their gradients
 const wswOf=(w,a,b)=>w.sw?(w.sw>0?'+':'-')+(w.L<20?b:a):'',wphOf=w=>'(dot('+(w.L<20?'pw':'p')+',vec2('+w.dx.toFixed(5)+','+w.dz.toFixed(5)+'))'+wswOf(w,'sd','se')+')'; // how far along its way a wave is read, in metres
 const wgOf=w=>'(vec2('+w.dx.toFixed(5)+','+w.dz.toFixed(5)+')'+(w.L<20?'+('+w.dx.toFixed(5)+')*pj.xy+('+w.dz.toFixed(5)+')*pj.zw':'')+wswOf(w,'sj','ej')+')';
-const waveAmpGLSL=(w,chop,still)=>'min('+w.A.toFixed(3)+(w.set&&!still?'*(1.0'+(w.set>0?'+':'-')+WARP_SET[w.L<20?1:0].toFixed(3)+'*'+(w.L<20?'se':'sd')+')':'')+'*'+(w.L<20?'('+chop+'*dw.y)':'(0.5+0.5*dw.y)')+'*clamp(pow('+(w.L*0.5).toFixed(2)+'/dw.x,0.25),1.0,'+WAVE_SHOAL_MAX.toFixed(2)+'),cap)';
+const galeGLSL=(w,chop)=>w.g?'*(1.0+'+w.g.toFixed(2)+'*max('+chop+'-1.0,0.0))':'',galeUpGLSL=(w,chop)=>w.g?'+'+(-WSH_MEAN).toFixed(5)+'*(1.0-1.0/(1.0+'+w.g.toFixed(2)+'*max('+chop+'-1.0,0.0)))':''; // v11.383: a gale's share of a long wave, and its mean put back (world.js WAVES' g, galeUp)
+const waveAmpGLSL=(w,chop,still)=>'min('+w.A.toFixed(3)+(w.set&&!still?'*(1.0'+(w.set>0?'+':'-')+WARP_SET[w.L<20?1:0].toFixed(3)+'*'+(w.L<20?'se':'sd')+')':'')+'*'+(w.L<20?'(min('+chop+',1.0)*dw.y)':'(0.5+0.5*dw.y)')+galeGLSL(w,chop)+'*clamp(pow('+(w.L*0.5).toFixed(2)+'/dw.x,0.25),1.0,'+WAVE_SHOAL_MAX.toFixed(2)+'),cap)';
 const waveSumGLSL=(name,chop,wshName,fade)=>'float '+name+'(vec2 p,float t,float '+(fade==='sp'?'sp':'rm')+',vec2 dw){float h=0.0;float cap='+WAVE_BRK.toFixed(2)+'*dw.x;'+swGLSL('p',false)+
-  WAVES.map((w,i)=>'h+='+waveAmpGLSL(w,chop)+'*mix('+WSH_MEAN.toFixed(4)+','+wshName+'(sin('+wphOf(w)+'*'+w.k.toFixed(5)+'-'+w.w.toFixed(5)+'*t+'+w.ph.toFixed(4)+')),1.0-smoothstep('+(fade==='sp'?(w.L*0.14).toFixed(2)+','+(w.L*0.30).toFixed(2):WAVE_FADE_D[i][0].toFixed(2)+','+WAVE_FADE_D[i][1].toFixed(2))+','+(fade==='sp'?'sp':'rm')+'));').join('')+'return h;}\n';
+  WAVES.map((w,i)=>'h+='+waveAmpGLSL(w,chop)+'*(mix('+WSH_MEAN.toFixed(4)+','+wshName+'(sin('+wphOf(w)+'*'+w.k.toFixed(5)+'-'+w.w.toFixed(5)+'*t+'+w.ph.toFixed(4)+')),1.0-smoothstep('+(fade==='sp'?wfd(w)[0].toFixed(2)+','+wfd(w)[1].toFixed(2):WAVE_FADE_D[i][0].toFixed(2)+','+WAVE_FADE_D[i][1].toFixed(2))+','+(fade==='sp'?'sp':'rm')+'))'+galeUpGLSL(w,chop)+');').join('')+'return h;}\n';
 // v11.316, the person (11 Dec 2026): "foam is created just for being close to the surface. Might be believable but it looks a bit odd." To v11.312 waveBrk was
 // the excess alone, a function of the depth: wherever the floor shoals a wave past breaking, a sheet of foam lay still on the water. A wave breaks at its crest, and
 // its foam is where a crest has just been: each wave's excess now counts on its crest (sin of its phase over s), so the surf comes in as lines with the waves. Where
@@ -3730,7 +3755,7 @@ const WAVE_GLSL_FOG='uniform vec2 uFogTC;float fogWsh(float s){return 2.0*pow(ma
 // calls of fogWaveH and two reads of the floor map, every pixel within 3 m of the tide (the shore, a kelp's top, anything breaching): the same terms, each
 // sine and power taken once. x is fogWaveH(p, t, rm, dw), y fogWaveH(p, t, 0, dw), to the bit.
 const WAVE_PAIR_GLSL='vec2 fogWaveH2(vec2 p,float t,float rm,vec2 dw){vec2 h=vec2(0.0);float cap='+WAVE_BRK.toFixed(2)+'*dw.x;'+swGLSL('p',false)+
-  WAVES.map((w,i)=>'{float a='+waveAmpGLSL(w,'uFogTC.y')+';float s=fogWsh(sin('+wphOf(w)+'*'+w.k.toFixed(5)+'-'+w.w.toFixed(5)+'*t+'+w.ph.toFixed(4)+'));h.x+=a*mix('+WSH_MEAN.toFixed(4)+',s,1.0-smoothstep('+WAVE_FADE_D[i][0].toFixed(2)+','+WAVE_FADE_D[i][1].toFixed(2)+',rm));h.y+=a*mix('+WSH_MEAN.toFixed(4)+',s,1.0-smoothstep('+WAVE_FADE_D[i][0].toFixed(2)+','+WAVE_FADE_D[i][1].toFixed(2)+',0.0));}').join('')+'return h;}\n';
+  WAVES.map((w,i)=>'{float a='+waveAmpGLSL(w,'uFogTC.y')+';float s=fogWsh(sin('+wphOf(w)+'*'+w.k.toFixed(5)+'-'+w.w.toFixed(5)+'*t+'+w.ph.toFixed(4)+'));h.x+=a*(mix('+WSH_MEAN.toFixed(4)+',s,1.0-smoothstep('+WAVE_FADE_D[i][0].toFixed(2)+','+WAVE_FADE_D[i][1].toFixed(2)+',rm))'+galeUpGLSL(w,'uFogTC.y')+');h.y+=a*(mix('+WSH_MEAN.toFixed(4)+',s,1.0-smoothstep('+WAVE_FADE_D[i][0].toFixed(2)+','+WAVE_FADE_D[i][1].toFixed(2)+',0.0))'+galeUpGLSL(w,'uFogTC.y')+');}').join('')+'return h;}\n';
 const FOG_SPEC=new Float32Array(4); // (v11.164, world.js SPECTRAL) x, y the red's and the green's extra loss over the blue's per metre × the effects list's strength, z the metres the eye has adapted to (v11.164.1, updateFogCamera), w the view path's share; effects.js specApply writes it, 0 is off
 // The lights' halo in the water (v11.166, WATER.md Part 4 item 2; BIOLUM §1: a light that reads here is on a body's faces or is a volume). A light in water
 // lights the water round it: what a ray passes through near a lamp scatters some of the lamp's light into the eye — the cone of murk round a diver's torch,
@@ -3825,7 +3850,7 @@ const MIST_GLSL='float blR(float y,float e){float u=y-e+'+HAZE.soft.toFixed(1)+'
   // sample point all moved by facet — the dome's latitude rings (one of them the horizon) and meridians as faint lines in the veil, and in the dark the own
   // light's glow a third weaker on the dome than on the floor in front of it: the world's edge (the person, 18 Nov 2026). horizon.js the same.
   C.fog_fragment='#ifdef USE_FOG\n{vec3 dv=vFogPos-uFogC;float d=length(dv);vec3 rd=dv/max(d,1e-3);float cy=uFogC.y,fy=vFogPos.y,wl=uFogAC.w;float ck=1.0'+FOG_CUT_GLSL+';'+
-    'bool cu=cy<wl;float lev=uFogW.x;if(abs(fy-uFogW.x)<3.0){vec2 lh=fogWaveH2(vFogPos.xz,uFogTC.x,max(abs(vFogPos.x-uFogC.x),abs(vFogPos.z-uFogC.z)),waveDep(vFogPos.xz,uFogW.x));lev+=max(lh.x,lh.y);}else lev+='+WAVE_MEAN.toFixed(4)+';bool fu=fy<lev;float s=1.0;'+
+    'bool cu=cy<wl;float lev=uFogW.x;if(abs(fy-uFogW.x)<3.0+3.0*max(uFogTC.y-1.0,0.0)){vec2 lh=fogWaveH2(vFogPos.xz,uFogTC.x,max(abs(vFogPos.x-uFogC.x),abs(vFogPos.z-uFogC.z)),waveDep(vFogPos.xz,uFogW.x));lev+=max(lh.x,lh.y);}else lev+='+WAVE_MEAN.toFixed(4)+';bool fu=fy<lev;float s=1.0;'+
     'if(uFogP.w>0.5&&cu!=fu){float den=cy-fy;if(abs(den)<1e-4)den=1e-4;float s0=clamp((cy-wl)/den,0.0,1.0);s=clamp((cy-mix(wl,lev,s0))/den,0.0,1.0);}'+
     'float dC=s*d,dO=d-dC;vec3 cp=uFogC+rd*dC;vec3 col=gl_FragColor.rgb;'+
     'if(cu){if(dO>0.0)col=fogAir(col,cp,rd,dO,1.0,0.0);col=fogWater(col,uFogC,rd,dC,dC,dC,vec3(dirK(rd)),ck);col+=haloL(uFogC,rd,dC);}'+
@@ -4049,7 +4074,7 @@ const RIP_CAP=[[0.22,0.10,-0.5],[0.15,0.09,0.3],[0.11,0.08,0.9]]; // slopes to a
 const RIP_PARS=CAU_TEX.map((r,i)=>'uniform sampler2D uCauR'+i+';').join('')+'uniform sampler2D uCauG;uniform vec2 uWindOff;';
 function ripGLSL(name,caps){let s='vec2 '+name+'(vec2 wp,float dist,float ct){vec2 ps=wp;'; // caps: with the capillary trains (the glitter's ripSlope) or the rings alone (ripSlopeR, v11.51: the underside's refraction — a capillary 0.11–0.22 m long is 4–8 px from 17 m and shifts the image by more than that, so the sky folded into an interlace of stripes; the rings are 0.5 m and up and shift it by a fraction of themselves)
   s+='vec2 swo;float sdo;{'+swGLSL('ps',false)+'swo=pw-ps;sdo=sd;}'; // the wind sea's warp here (world.js SEA_WARP): its waves carry the ripples as the surface draws them
-  for(let i=0;i<CAU_SWELL;i++){const w=WAVES[i];s+='ps+=vec2('+w.dx.toFixed(5)+','+w.dz.toFixed(5)+')*('+w.A.toFixed(3)+(w.L<20?'*uChop':'')+'*sin((dot(ps'+(w.L<20?'+swo':'')+',vec2('+w.dx.toFixed(5)+','+w.dz.toFixed(5)+'))'+(w.L<20?'':wswOf(w,'sdo',''))+')*'+w.k.toFixed(5)+'-'+w.w.toFixed(5)+'*ct+'+w.ph.toFixed(4)+'));';}
+  for(let i=0;i<CAU_SWELL;i++){const w=WAVES[i];s+='ps+=vec2('+w.dx.toFixed(5)+','+w.dz.toFixed(5)+')*('+w.A.toFixed(3)+(w.L<20?'*min(uChop,1.0)':'')+galeGLSL(w,'uChop')+'*sin((dot(ps'+(w.L<20?'+swo':'')+',vec2('+w.dx.toFixed(5)+','+w.dz.toFixed(5)+'))'+(w.L<20?'':wswOf(w,'sdo',''))+')*'+w.k.toFixed(5)+'-'+w.w.toFixed(5)+'*ct+'+w.ph.toFixed(4)+'));';}
   s+='vec2 cu=ps*'+(1/CAU_TILE).toFixed(6)+';float gu=1.0-'+CAU_GUST[1].toFixed(2)+'*(1.0-texture2D(uCauG,(ps-uWindOff)*'+(1/CAU_GUST[0]).toFixed(6)+').r);vec2 sl=vec2(0.0);';
   for(let i=0;i<CAU_TEX.length;i++){const r=CAU_TEX[i];s+='{float g=1.0-smoothstep('+(r.L*RIP_FAR[0]).toFixed(1)+','+(r.L*RIP_FAR[1]).toFixed(1)+',dist);if(g>0.002){float ph='+r.w.toFixed(5)+'*ct;vec4 t=texture2D(uCauR'+i+',cu)*2.0-1.0;sl+=(t.ba*cos(ph)+t.rg*sin(ph))*('+r.sm.toFixed(4)+'*g*gu);}}';}
   if(caps)for(const c of RIP_CAP){const k=TAU/c[0],w=Math.sqrt(9.8*k+7.4e-5*k*k*k),a=WIND_A+c[2],dx=Math.cos(a),dz=Math.sin(a);s+='{float ph=dot(wp,vec2('+dx.toFixed(5)+','+dz.toFixed(5)+'))*'+k.toFixed(4)+'-'+w.toFixed(4)+'*ct+'+(c[2]*5.1).toFixed(3)+';sl+=vec2('+dx.toFixed(5)+','+dz.toFixed(5)+')*('+c[1].toFixed(3)+'*cos(ph))*(1.0-smoothstep(0.8,1.6,fwidth(ph)));}';}
@@ -4087,7 +4112,7 @@ const RIP_VAR_GLSL='vec2 ripVar(vec2 wp,float dist,float ch){float tx=length(fwi
 // and as w the whole of it, drawn or not (v11.291: the Fresnel at grazing, below). sp is the grid's
 // spacing (the surface's aSpace; the far sea's 1e9: no grid). chop: the chop's name in that shader.
 const seaRoughGLSL=(name,chop)=>'vec4 '+name+'(vec2 p,float t,float sp,vec2 dw){vec2 sl=vec2(0.0);float vr=0.0,vt=0.0;float cap='+WAVE_BRK.toFixed(2)+'*dw.x;'+swGLSL('p',true)+
-  WAVES.map(w=>'{vec2 g='+wgOf(w)+';float ph='+wphOf(w)+'*'+w.k.toFixed(5)+'-'+w.w.toFixed(5)+'*t+'+w.ph.toFixed(4)+';float s=sin(ph);float am='+waveAmpGLSL(w,chop)+';float fs=smoothstep('+(w.L*0.14).toFixed(2)+','+(w.L*0.30).toFixed(2)+',sp),fa=smoothstep('+SLOPE_AA[0].toFixed(2)+','+SLOPE_AA[1].toFixed(2)+',fwidth(ph));'+
+  WAVES.map(w=>'{vec2 g='+wgOf(w)+';float ph='+wphOf(w)+'*'+w.k.toFixed(5)+'-'+w.w.toFixed(5)+'*t+'+w.ph.toFixed(4)+';float s=sin(ph);float am='+waveAmpGLSL(w,chop)+';float fs=smoothstep('+wfd(w)[0].toFixed(2)+','+wfd(w)[1].toFixed(2)+',sp),fa=smoothstep('+SLOPE_AA[0].toFixed(2)+','+SLOPE_AA[1].toFixed(2)+',fwidth(ph));'+
     'sl+=am*'+w.k.toFixed(5)+'*g*cos(ph)*wshD(s)*(fs*(1.0-fa));float k2=am*am*'+(w.k*w.k).toExponential(6)+'*dot(g,g)'+';vr+=k2*(fs*fa);vt+=k2;}').join('')+'return vec4(sl,vec2(vr,vt)*'+SEA_RGH.kap.toFixed(5)+');}\n';
 // seaBrk: the breaking excess (WAVE_GLSL's waveBrk, which the surface takes per vertex) for the far sea, which has none: the same sum with its chop's name
 const seaBrkGLSL=chop=>'float seaBrk(vec2 dw){float cap='+WAVE_BRK.toFixed(2)+'*dw.x;float b=0.0;'+WAVES.map(w=>'{float e=('+waveAmpGLSL(w,chop,true).replace(/^min\(/,'(').replace(/,cap\)$/,')')+'-cap)/cap;b=max(b,min(e,1.0)*(1.0-smoothstep('+BRK_CREST.over[0].toFixed(2)+','+BRK_CREST.over[1].toFixed(2)+',e)));}').join('')+'return b*'+BRK_CREST.mean.toFixed(2)+';}\n'; // v11.316: the crests' mean cover, as the near water's waveBrk where it no longer draws them
@@ -4117,7 +4142,7 @@ const CAU_PARS=(CAU_ARR?'uniform lowp sampler2DArray uCauA;':CAU_TEX.map((r,i)=>
 const CAU_GLSL=(function(){let s='vec2 ps=vFogPos.xz+uSunW.xz*(dep/max(uSunW.y,0.3));vec3 H=vec3(0.0);float ct='+(CAU_STEP>0?'floor(uTime*'+CAU_STEP.toFixed(1)+')/'+CAU_STEP.toFixed(1):'uTime')+';';
   // the ripples ride the swell: the surface's horizontal orbital displacement (A sin, along the wave) carries the ripple field with it — for a 1.6 m ripple on a 46 m swell of 0.5 m that is ~2 rad of phase, and it is what keeps three fixed trains from interfering into a lattice (seen, 13 Sep)
   s+='vec2 swo;float sdo;{'+swGLSL('ps',false)+'swo=pw-ps;sdo=sd;}'; // the wind sea's warp here (world.js SEA_WARP): its waves carry the ripples as the surface draws them
-  for(let i=0;i<CAU_SWELL;i++){const w=WAVES[i];s+='ps+=vec2('+w.dx.toFixed(5)+','+w.dz.toFixed(5)+')*('+w.A.toFixed(3)+(w.L<20?'*uChop':'')+'*sin((dot(ps'+(w.L<20?'+swo':'')+',vec2('+w.dx.toFixed(5)+','+w.dz.toFixed(5)+'))'+(w.L<20?'':wswOf(w,'sdo',''))+')*'+w.k.toFixed(5)+'-'+w.w.toFixed(5)+'*ct+'+w.ph.toFixed(4)+'));';}
+  for(let i=0;i<CAU_SWELL;i++){const w=WAVES[i];s+='ps+=vec2('+w.dx.toFixed(5)+','+w.dz.toFixed(5)+')*('+w.A.toFixed(3)+(w.L<20?'*min(uChop,1.0)':'')+galeGLSL(w,'uChop')+'*sin((dot(ps'+(w.L<20?'+swo':'')+',vec2('+w.dx.toFixed(5)+','+w.dz.toFixed(5)+'))'+(w.L<20?'':wswOf(w,'sdo',''))+')*'+w.k.toFixed(5)+'-'+w.w.toFixed(5)+'*ct+'+w.ph.toFixed(4)+'));';}
   if(CAU_PX>0)s+='if(uPix>0.5)ps=(floor(ps*'+(1/CAU_PX).toFixed(4)+')+0.5)*'+CAU_PX.toFixed(4)+';';
   s+='vec2 cu=ps*'+(1/CAU_TILE).toFixed(6)+';float gu=1.0-'+CAU_GUST[1].toFixed(2)+'*(1.0-texture2D(uCauG,(ps-uWindOff)*'+(1/CAU_GUST[0]).toFixed(6)+').r);'; // the gust at this point; the patches drift downwind at the wind's speed (v11.39: cat's paws move — uWindOff is the wind's integral, atmosphere.js)
   for(let i=0;i<CAU_TEX.length;i++){const r=CAU_TEX[i]; // each ring: the field now from its two tiles, blurred by the sun's disc at depth and faded from the eye, both by its wavelength
@@ -13789,7 +13814,7 @@ function auTick(dt,P,play){
   auP(AU.cur.out.gain,B*0.14*Math.pow(clamp(cur/1.3,0,1),1.4)*(1-k),0.25);auP(AU.cur.f.frequency,300+500*Math.min(1,cur),0.25);
   const crk=B*0.025*nut*smooth(140,8,depth)*(0.55+0.45*(1-K.skyL))*(1-k);auP(AU.crk[0].out.gain,crk,0.3);auP(AU.crk[1].out.gain,crk*0.9,0.3);
   auP(AU.heat.out.gain,B*0.05*heat*(1-k),0.3);
-  const wind=Math.hypot(K.wind[0],K.wind[1])/WIND_U,rush=play&&P.fl.on?Math.min(2.5,P.fl.v*P.fl.v/250):0;auP(AU.wind.out.gain,B*0.1*Math.max(wind,rush)*k,rush>0?0.12:0.3); /* v11.371: a flyer hears its own speed */auP(AU.rainAir.out.gain,B*0.09*K.rainA*k,0.3);auP(AU.rainHush.out.gain,B*0.06*K.rainA*k,0.3);
+  const wind=Math.hypot(K.wind[0],K.wind[1])/WIND_U,rush=play&&P.fl.on?Math.min(2.5,P.fl.v*P.fl.v/250):0;auP(AU.wind.out.gain,B*0.1*Math.max(Math.min(wind*(1+K.storm*0.25*Math.sin(t*0.7)*Math.sin(t*0.23)),2.6),rush)*k,rush>0?0.12:0.3);auP(AU.wind.f.frequency,320+260*K.storm*(1+0.35*Math.sin(t*0.37)),0.5); /* v11.383: a gale's comes in gusts, and higher */ /* v11.371: a flyer hears its own speed */auP(AU.rainAir.out.gain,B*0.09*K.rainA*k,0.3);auP(AU.rainHush.out.gain,B*(0.06*K.rainA+0.09*K.sea*smooth(60,5,ly-TIDE))*k,0.3); /* and the breaking crests' hiss, near the sea (v11.383) */
   // the body: the flow past it (by speed, a swish on a turn), the finback's beat as a slow swell, the scrape on rock, the brush through weed
   if(play&&P.clade){const C=P.clade,vmax=C.speed*(C.sprint||1),yr=P.angV||0; // the body's own turn (player.js faceToward, v11.77)
     let s=clamp(P.spd/vmax,0,1.3)+clamp(yr*0.12,0,0.3);AU.ph+=dt*(1.1+P.spd*0.22);const beat=C.spec.clade==='slowbloods'?0.7+0.3*Math.sin(AU.ph*TAU):1;
@@ -13804,7 +13829,7 @@ function auTick(dt,P,play){
   // 4 the breakers: where the shore lies (uphill), at the surface, by the exposure and the shallowness, swelling on the first wave's period
   const gx=groundAt(lx+4,lz)-groundAt(lx-4,lz),gz=groundAt(lx,lz+4)-groundAt(lx,lz-4),gl=Math.hypot(gx,gz)||1,shal=smooth(28,5,TIDE-gh)*expo;
   const swell=0.45+0.55*Math.pow(0.5+0.5*Math.sin(t*WAVES[0].w*0.5+lx*0.01),2);
-  AU.surf.x=AU.surfW.x=lx+gx/gl*22;AU.surf.z=AU.surfW.z=lz+gz/gl*22;AU.surf.y=AU.surfW.y=TIDE;AU.surf.a=B*0.32*shal*swell*(under?1:1.3);AU.surfW.a=B*0.16*shal*swell*(under?0.6:1.3);
+  AU.surf.x=AU.surfW.x=lx+gx/gl*22;AU.surf.z=AU.surfW.z=lz+gz/gl*22;AU.surf.y=AU.surfW.y=TIDE;{const g=1+K.sea;AU.surf.a=B*0.32*shal*swell*g*(under?1:1.3);AU.surfW.a=B*0.16*shal*swell*g*(under?0.6:1.3);}
   // 6 the vent: none in the world since v11.280 (TETHYS.md: nothing placed by hand; to v11.279 at ours' chimney, LM.chimney) — its two emitters kept, silent, for the vents a generator will place
   AU.ventR.a=AU.ventB.a=0;
   // 7 the forest: the flora's height in the cells' 4×4 buckets (chunks.js), summed with a reach of 30 m; placed at the weighted centre; loud in a stream, near silent in slack water
@@ -15109,7 +15134,7 @@ function updateCreatures(dt0){
     // or a floor crawler; a swimmer's steering (seek, the boids) subtracts the current from the way it wants to go, so it crabs upstream,
     // holds station facing into the flow with its tail beating, and is swept only when the current outruns it
     c.carried=sub>0&&!c.grounded&&(c.state!=='sit'||d.upright===true)&&d.role!=='trap'&&!d.floor&&!(c.state==='rest'&&(d.rest==='cover'||d.rest==='floor'||d.rest==='bury')); // v11.228: an animal resting on the floor holds on, as one sitting does // upright (v11.223.1): a hanging plumb is in the water, not on anything — the current carries it and it drifts back
-    if(dp<200&&c.carried){if(!c.cur){c.cur=V3(0,0,0);c.curT=0;}c.curT-=dt;if(c.curT<=0){c.curT=0.4+SIMR()*0.2;currentAt(c.pos.x,c.pos.z,c.pos.y,c.cur);}c.pos.addScaledVector(c.cur,dt*sub);}
+    if(dp<200&&c.carried){if(!c.cur){c.cur=V3(0,0,0);c.curT=0;}c.curT-=dt;if(c.curT<=0){c.curT=0.4+SIMR()*0.2;currentAt(c.pos.x,c.pos.z,c.pos.y,c.cur);}c.pos.addScaledVector(c.cur,dt*sub);if(dp<120&&c.pos.y>TIDE-ORB_D&&!d.surface)c.pos.addScaledVector(orbitAt(c.pos.x,c.pos.y,c.pos.z,groundAt(c.pos.x,c.pos.z)+d.size*0.5,ORBV),dt*sub);} // v11.383: the waves move it as they move the player
     let pad=null;if(dp<200&&!d.ghost)pad=bodyPush(c.pos,c.vel,c.g.quaternion,d.size*0.75,d.size*0.35,d.size*0.28);
     const fh=groundAt(c.pos.x,c.pos.z)+(d.clear!==undefined?d.clear:d.size*0.35)*c.sink;c.grounded=false;if(c.pos.y<fh){c.pos.y=fh;if(c.vel.y<0)c.vel.y*=-0.15;c.grounded=true;}if(d.deepY!==undefined&&c.pos.y<d.deepY&&!c.held){c.pos.y=d.deepY;if(c.vel.y<0)c.vel.y=0;} /* deepY (v11.223): a gas-chambered body is held above the depth its chambers flood at (derive; the person, 23 Nov 2026: no exceptions) — a held one goes where its holder takes it */ // clear: how high the origin sits over the floor (a buried trap sits low). v11.92 tried the body's own radius (a ridge hangs 3 m up on 0.35 × size, its mouth over a floor prey's head) and wedged it in the floor's rocks: the lunge pitches down instead
     if(d.surface){c.pos.y=waveH(c.pos.x,c.pos.z)+(d.ys||0);c.vel.y=0;c.grounded=false;} // a float: on the wave, always (the sailers)
@@ -17315,7 +17340,8 @@ function updatePlayer(dt){
   else{const hv=Math.hypot(P.vel.x,P.vel.z);if(hv>vmax){P.vel.x*=vmax/hv;P.vel.z*=vmax/hv;}if(P.vel.y<-30)P.vel.y=-30;}
   }
   P.pos.addScaledVector(P.vel,dt);
-  if(sub>0&&!walker){currentAt(P.pos.x,P.pos.z,P.pos.y,CURV);P.pos.addScaledVector(CURV,dt*sub);} // carried by the current (chunks.js); not a walker with its feet on the ground (v11.78, as the world's floor creatures hold on)
+  if(sub>0&&!walker){currentAt(P.pos.x,P.pos.z,P.pos.y,CURV);P.pos.addScaledVector(CURV,dt*sub);if(P.pos.y>TIDE-ORB_D&&!P.dead)P.pos.addScaledVector(orbitAt(P.pos.x,P.pos.y,P.pos.z,groundAt(P.pos.x,P.pos.z)+1.1,CURV),dt*sub);} // v11.383: and by the waves (world.js orbitAt)
+  // // carried by the current (chunks.js); not a walker with its feet on the ground (v11.78, as the world's floor creatures hold on)
   const hx0=P.vel.x,hy0=P.vel.y,hz0=P.vel.z;contactK=0;const pad=bodyPush(P.pos,P.vel,P.g.quaternion,C.size*0.7,0.9,0.5);P.hitFl=contactK&1;P.hitRk=contactK&2; // rock and pads first (centre, nose and tail), then the floor has the last word
   // floor: gentle slopes clamp you up, steep walls push you back
   const clr=C.legs||C.flies?C.clear:1.1;let fh=groundAt(P.pos.x,P.pos.z)+clr;P.grounded=false;const vy0=P.vel.y; // v11.78: a legged body stands at its kind's clearance
@@ -17512,7 +17538,7 @@ const NEAR_N=5*CH_RES+1,NEAR_D=new Uint8Array(NEAR_N*NEAR_N*4),NEAR_F=new THREE.
 //    height, and its depth narrows with the floor's slope under SHORE.flat[1] (to SHORE.flat[0] of it): a flat awash is glassy water, not foam
 const FOAM_COV=[0.15,0.55],FOAM_SUN=0.6;
 const NEAR_O=new THREE.Vector4(0,0,1/(STEP*NEAR_N),0.5/NEAR_N),SHORE_U=new THREE.Vector4(0,0,0,0);let nearCi=NaN,nearCj=NaN,nearV=-1;
-const SH_W0=(()=>{let b=WAVES[0];for(const w of WAVES)if(w.L>b.L)b=w;return b.w;})(),SH_SW=WAVES.reduce((a,w)=>a+(w.L<20?0:w.A),0),SH_CH=WAVES.reduce((a,w)=>a+(w.L<20?w.A:0),0);
+const SH_W0=(()=>{let b=WAVES[0];for(const w of WAVES)if(w.L>b.L)b=w;return b.w;})(),SH_SW=WAVES.reduce((a,w)=>a+(w.L<20?0:w.A),0),SH_CH=WAVES.reduce((a,w)=>a+(w.L<20?w.A:0),0),SH_GL=WAVES.reduce((a,w)=>a+w.A*w.g,0)/SH_SW;
 function nearBuild(){const ci=cellOf(player.pos.x),cj=cellOf(player.pos.z);if(ci===nearCi&&cj===nearCj&&nearV===CHUNK_V)return;nearCi=ci;nearCj=cj;nearV=CHUNK_V;NEAR_D.fill(0);
   const i0=ci-2,j0=cj-2,k=255/(SHORE.H[1]-SHORE.H[0]);NEAR_O.x=i0*CELL-HALF;NEAR_O.y=j0*CELL-HALF;
   for(let a=0;a<5;a++)for(let b=0;b<5;b++){const ch=chunks.get(ckey(i0+a,j0+b));if(!ch||!ch.hg)continue;const hg=ch.hg;
@@ -17524,12 +17550,26 @@ const SHORE_GLSL='uniform sampler2D uNearF;uniform vec4 uNearO;uniform vec4 uSho
   'float shNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(shHash(i),shHash(i+vec2(1.0,0.0)),f.x),mix(shHash(i+vec2(0.0,1.0)),shHash(i+vec2(1.0,1.0)),f.x),f.y);}\n'+
   'float shoreFoam(vec2 p,float y,float t,float en){if(uShore.x<=0.0)return 0.0;vec2 uv=(p-uNearO.xy)*uNearO.z+uNearO.w;if(uv.x<0.01||uv.y<0.01||uv.x>0.99||uv.y>0.99)return 0.0;'+
   'float g=nfH(p),d=y-g;if(d>'+SHORE.dmax.toFixed(1)+')return 0.0;float e='+STEP.toFixed(3)+';float m=length(vec2(nfH(p+vec2(e,0.0))-g,nfH(p+vec2(0.0,e))-g))/e;'+
-  'float A='+SH_SW.toFixed(3)+'*(0.5+0.5*en)+'+SH_CH.toFixed(3)+'*uChop*en;float H=2.0*A,db=H/0.78,dd=max(d,0.0);'+
+  'float A='+SH_SW.toFixed(3)+'*(0.5+0.5*en)*(1.0+'+SH_GL.toFixed(3)+'*max(uChop-1.0,0.0))+'+SH_CH.toFixed(3)+'*min(uChop,1.0)*en;float H=2.0*A,db=H/0.78,dd=max(d,0.0);'+
   'float brk=smoothstep('+SHORE.brk[0].toFixed(2)+','+SHORE.brk[1].toFixed(2)+',shNoise(p*0.35+vec2(t*0.07,-t*0.05)));'+
   'float fr=fract('+(SH_W0/(2*Math.PI)).toFixed(5)+'*t+0.13*shNoise(p*0.06)),df=db*'+SHORE.zone[1].toFixed(2)+'*(1.0-fr),w=max(m,0.004)*'+SHORE.lw.toFixed(2)+',x=(dd-df)/w;'+
   'float band=(x<0.0?exp(-4.0*x*x):exp(-'+SHORE.trail.toFixed(2)+'*x))*smoothstep(0.0,0.08,1.0-fr)*smoothstep(db*'+SHORE.zone[1].toFixed(2)+',db*'+SHORE.zone[0].toFixed(2)+',dd)*min(H/0.3,1.0)*mix(0.35,1.0,brk)*smoothstep('+SHORE.slope[0].toFixed(3)+','+SHORE.slope[1].toFixed(3)+',m);'+
 'float run=0.5+0.5*sin('+SH_W0.toFixed(4)+'*t);float edge=(1.0-smoothstep(0.0,('+SHORE.edge.toFixed(2)+'+'+SHORE.run.toFixed(2)+'*H*run)*clamp(m/'+SHORE.flat[1].toFixed(3)+','+SHORE.flat[0].toFixed(2)+',1.0),dd))*mix(0.5,1.0,brk)*(0.4+0.6*min(H/0.4,1.0));'+
   'return clamp(max(band*'+SHORE.k.toFixed(2)+',edge),0.0,1.0)*uShore.x;}\n';
+// The gale's foam (v11.383). The whitecaps by steepness (v11.46) went at the person's word (v11.50.2: sparkles from below, and gone from above too), and the trades' sea has none still. A gale's
+// sea is not itself without: at 20 m/s about a twelfth of it is white. Two things, both only over SEA_CHOP 1 and only from above: the caps, torn patches where a crest is high, left on the water as the
+// crest goes on, tens of metres long and ragged at every size down to a decimetre; and the streaks, foam the wind has drawn out into lines along its own way (WMO, Beaufort 8: "well-marked streaks").
+// p in the wind's frame, both noises fading to their mean where they are finer than the pixel (fwidth), so far off it is a paler sea, not a glitter.
+// The lace: three ridged noises, each turned off the last and pushed about by a slow one, so no grid shows (a first cut on straight ones was a woven cloth); `c` is how much of the water is covered
+// there, solid where it is high, threads where it is low.
+const GFOAM={cap:[0.61,1.05],most:0.68,streak:0.42,mean:0.05,deep:[0.50,1.75],sky:[0.66,1.10]}; // most: the caps never whole, foam is holes too; deep, sky: the body's light and the mirrored sky's in the troughs and on the crests of a gale's sea (a trough sees its walls for half its sky; light comes through a crest)
+const GFOAM_GLSL='float gn(vec2 p){float w=max(fwidth(p.x),fwidth(p.y));return mix(shNoise(p),0.5,smoothstep(0.4,1.1,w));}float gr(vec2 p){float w=max(fwidth(p.x),fwidth(p.y));return mix(1.0-abs(2.0*shNoise(p)-1.0),0.5,smoothstep(0.4,1.1,w));}\n'+
+  'float galeFoam(vec2 p,float t,float h,float en){float g=clamp(uChop-1.0,0.0,1.0)*en;if(g<0.01)return 0.0;vec2 q=vec2(dot(p,vec2('+WA0.toFixed(5)+','+WA1.toFixed(5)+')),dot(p,vec2('+(-WA1).toFixed(5)+','+WA0.toFixed(5)+')));'+
+  'vec2 w=vec2(shNoise(q*0.11+3.1),shNoise(mat2(0.8,0.6,-0.6,0.8)*q*0.13+9.7))-0.5,q1=q+7.0*w,q2=mat2(0.74,0.67,-0.67,0.74)*(q+3.2*w),q3=mat2(0.26,0.97,-0.97,0.26)*(q+1.6*w);'+
+  'float l1=gr(q1*vec2(0.20,0.29)+vec2(-t*0.06,0.0)),l2=gr(q2*0.62+vec2(0.0,t*0.05)),l3=gr(q3*1.9),l=0.42*l1+0.34*l2+0.24*l3;'+
+  'float a=gn(q1*vec2(0.052,0.024)+vec2(-t*0.034,t*0.011)),c='+GFOAM.most.toFixed(2)+'*smoothstep('+GFOAM.cap[0].toFixed(2)+','+GFOAM.cap[1].toFixed(2)+',0.75*a+0.55*smoothstep(-0.05,0.65,h)+0.20*gn(q2*0.09-t*0.02));'+
+  'float s=gn(vec2(q.x*0.011-t*0.012,q.y*0.21+2.2*shNoise(q*vec2(0.012,0.03)+5.0)));c=max(c,'+GFOAM.streak.toFixed(2)+'*smoothstep(0.60,0.85,s));'+
+  'float e=1.0-0.95*c;return g*smoothstep(e,e+0.22,l)*smoothstep(0.0,0.15,c)*(0.50+0.55*c);}\n';
 const SN=Q.surf,SR=FAR*1.05,SSTEP=SR*0.06*2/SN; // reaches past the far plane; ~1 unit between vertices under the camera (v11.4: was 2.1, which could not resolve the chop), ~50 at the edge
 const sg=(function(){
   const n=SN+1,pos=new Float32Array(n*n*3),sp=new Float32Array(n*n),idx=[];
@@ -17575,15 +17615,16 @@ const SURF_MAT=(function(){
     sh.uniforms.uTime=timeU;sh.uniforms.uChop=chopU;sh.uniforms.uNearF={value:NEAR_F};sh.uniforms.uNearO={value:NEAR_O};sh.uniforms.uShore={value:SHORE_U};sh.uniforms.uSss=surfaceU.uSss;sh.uniforms.uAmp=surfaceU.uAmp;sh.uniforms.uUnder=surfaceU.uUnder;sh.uniforms.uWin=surfaceU.uWin;sh.uniforms.uGlint=surfaceU.uGlint;sh.uniforms.uRain=surfaceU.uRain;sh.uniforms.uBody=surfaceU.uBody;sh.uniforms.uMirK=surfaceU.uMirK;sh.uniforms.uRim=surfaceU.uRim;sh.uniforms.uSunW={value:SUN_W};sh.uniforms.uWinD=surfaceU.uWinD;sh.uniforms.uRefr=surfaceU.uRefr;sh.uniforms.uRefrOn=surfaceU.uRefrOn;sh.uniforms.uRefrRes=surfaceU.uRefrRes;sh.uniforms.uRefrK=surfaceU.uRefrK;sh.uniforms.uFogP={value:FOG_PSURF};for(let i=0;i<CAU_TEX.length;i++)sh.uniforms['uCauR'+i]={value:CAU_TEX[i].g};sh.uniforms.uCauG={value:CAU_GTEX};sh.uniforms.uWindOff=windOffU;// v11.52: the Snell window and its cloud march are gone from the surface (the person, 15 Sep: it looks bad); the sky's uniforms are no longer wired here. FOG_PSURF (v11.42): the surface is the boundary — its ray is fogged in the camera's medium whole (scene.js). v11.44: for one version this comment sat mid-line and ate the six bindings after it — the surface's fog set fell back to the split one and its own crests were classed under water: dark patches along every far crest from above
     sh.vertexShader='uniform float uTime;uniform sampler2D uFloorMap;uniform vec2 uWmO;attribute float aSpace;varying float vH;varying vec2 vWp;varying vec3 vNup;varying float vBrk;varying float vSpace;varying vec2 vDw;\n'+WAVE_DEP_GLSL+WAVE_GLSL+WAVE_SLOPE_GLSL+sh.vertexShader.replace('#include <begin_vertex>',
       '#include <begin_vertex>\n{vWp=transformed.xz+modelMatrix[3].xz;vec2 dw=waveDep(vWp,modelMatrix[3].y);float hh=waveH(vWp,uTime,aSpace,dw);transformed.y+=hh;vH=hh;vBrk=waveBrk(vWp,uTime,aSpace,dw);vNup=normalMatrix*vec3(0.0,1.0,0.0);vSpace=aSpace;vDw=dw;}'); // the whitecaps (v11.46–v11.50.1, WATER.md E: the foam by steepness — chopSlope against FOAM_S, trailed 2.5 and 5 m downwave, hashed into streaks 6 m by 1.5 m, the varying vFoam) are struck in v11.50.2: from below they were sparkles, and the person asked for them gone from above as well; the surf (vBrk) is all the foam now // the mesh sits at the tide (modelMatrix[3].y), so the water depth is the floor map's plus that (v11.44); vBrk: the breaking excess, the foam // vNup: the mean surface's normal (up) in view space — the Fresnel and the window are judged against it, not the facet (v11.6)
-    sh.fragmentShader='uniform vec3 uSss;uniform float uTime;uniform float uAmp;uniform float uUnder;uniform vec3 uWin;uniform vec3 uGlint;uniform float uRain;uniform float uBody;uniform float uMirK;uniform float uRim;uniform float uWinD;uniform vec4 uSunW;uniform float uChop;uniform mat3 uFogR;varying float vH;varying vec2 vWp;varying vec3 vNup;varying float vBrk;varying float vSpace;varying vec2 vDw;float cv2=1.0;float winT=0.0;float trwG=1.0;float su2=0.0;uniform sampler2D uRefr;uniform float uRefrOn;uniform vec4 uRefrRes;uniform float uRefrK;\n'+SHORE_GLSL+RIP_PARS+RIP_GLSL+WSHD_GLSL+seaRoughGLSL('seaRough','uChop')+RIP_VAR_GLSL+SEA_G_GLSL+
+    sh.fragmentShader='uniform vec3 uSss;uniform float uTime;uniform float uAmp;uniform float uUnder;uniform vec3 uWin;uniform vec3 uGlint;uniform float uRain;uniform float uBody;uniform float uMirK;uniform float uRim;uniform float uWinD;uniform vec4 uSunW;uniform float uChop;uniform mat3 uFogR;varying float vH;varying vec2 vWp;varying vec3 vNup;varying float vBrk;varying float vSpace;varying vec2 vDw;float cv2=1.0;float winT=0.0;float trwG=1.0;float su2=0.0;uniform sampler2D uRefr;uniform float uRefrOn;uniform vec4 uRefrRes;uniform float uRefrK;\n'+SHORE_GLSL+GFOAM_GLSL+RIP_PARS+RIP_GLSL+WSHD_GLSL+seaRoughGLSL('seaRough','uChop')+RIP_VAR_GLSL+SEA_G_GLSL+
       'float rainRing(vec2 wp){vec2 cw=wp*1.25,ci=floor(cw),cf=cw-ci-0.5;vec3 h=fract(sin(vec3(dot(ci,vec2(127.1,311.7)),dot(ci,vec2(269.5,183.3)),dot(ci,vec2(419.2,371.9))))*43758.5);float ph=fract(uTime*0.9+h.x),on=step(fract(h.x*7.3),0.3+0.6*uRain);vec2 o=(h.yz-0.5)*0.36;float dd=length(cf-o)*0.8,rr=ph*0.34;float ring=(1.0-smoothstep(0.0,0.045,abs(dd-rr)))*(1.0-ph)*(1.0-ph),dot0=(1.0-smoothstep(0.0,0.05,dd))*(1.0-smoothstep(0.0,0.15,ph));return (ring*0.55+dot0)*on;}\n'+sh.fragmentShader // rainRing (v11.46): the v11.18 drop rings as a function, so the underside can show them too (WATER.md K)
       .replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\n{vec3 V=normalize(vViewPosition);float cv=abs(dot(V,normal)),cm=abs(dot(V,normalize(vNup)));cv2=cv;'+
         'if(!gl_FrontFacing&&uUnder<0.5){diffuseColor.rgb=vec3(0.0);diffuseColor.a=1.0;specularStrength=0.0;vec3 rdw=normalize(vFogPos-uFogC);vec3 Tw=refract(rdw,normalize(uFogR*normal),0.75);if(dot(Tw,Tw)<0.5)Tw=vec3(rdw.x,-0.2,rdw.z);Tw=normalize(Tw);float fd=texture2D(uFloorMap,(vFogPos.xz-uWmO)*'+WM_SCALE+'+0.5).r*'+FM_SCALE.toFixed(1)+';float L=min(uFogW.w,(vFogPos.y+fd)/max(-Tw.y,0.05));totalEmissiveRadiance=fogVeil(vFogPos,Tw,L)*mix(vec3(1.0),vec3('+UPWELL.map(v=>v.toFixed(2)).join(',')+'),clamp(-Tw.y,0.0,1.0));}'+ // seen from the water's side with the camera in air — through a crest from a trough — this is the water itself: opaque, unlit, and since v11.45 the column's own colour, the veil along the eye refracted into the water as far as the floor or the veil's reach, darkened downward as the fog chunk paints the seabed beside it (UPWELL). To v11.44 it was black plus one constant: a flat dark slab with a hard straight edge across the bottom of the view from a camera in a trough (WATER.md Part 3, "also seen")
-        'else if(gl_FrontFacing){vec4 rs=seaRough(vWp,uTime,vSpace,vDw);vec2 rv=ripVar(vWp,length(vViewPosition),uChop);su2=rs.z+rv.x;float s2t=rs.w+rv.y;float wf=smoothstep('+REFL_GRAZE[0].toFixed(2)+','+REFL_GRAZE[1].toFixed(2)+',cm);float fr=pow(1.0-mix(sqrt(cm*cm+'+SEA_RGH.fres.toFixed(4)+'*s2t),cv,wf),3.0),fm=smoothstep('+FOAM_COV[0].toFixed(2)+','+FOAM_COV[1].toFixed(2)+',max(vBrk*0.85,shoreFoam(vWp,vFogPos.y,uTime,vDw.y)));float R=fr*0.85*(1.0-fm);float a0=max(uBody+R-uBody*R,fm);vec3 rdw=normalize(vFogPos-uFogC);'+ // v11.289 (scene.js SEA_RGH): su2, the mean square of the slopes no longer drawn here; the Fresnel from grazing by the facets that face the eye — v11.291: by all the slopes' (s2t), drawn or not: the mean's Fresnel at grazing sees none of the drawn facets, so with su2 alone it was a calm's near the eye and the far sea's darker past it, a band under the horizon 100–400 m out and the sea line darker over it (the person, 7 Dec 2026)
+        'else if(gl_FrontFacing){vec4 rs=seaRough(vWp,uTime,vSpace,vDw);vec2 rv=ripVar(vWp,length(vViewPosition),uChop);su2=rs.z+rv.x;float s2t=rs.w+rv.y;float wf=smoothstep('+REFL_GRAZE[0].toFixed(2)+','+REFL_GRAZE[1].toFixed(2)+',cm);float fr=pow(1.0-mix(sqrt(cm*cm+'+SEA_RGH.fres.toFixed(4)+'*s2t),cv,wf),3.0),fm=smoothstep('+FOAM_COV[0].toFixed(2)+','+FOAM_COV[1].toFixed(2)+',max(vBrk*0.85,shoreFoam(vWp,vFogPos.y,uTime,vDw.y)));fm=max(fm,galeFoam(vWp,uTime,vH/uAmp,vDw.y));float R=fr*0.85*(1.0-fm);float a0=max(uBody+R-uBody*R,fm);vec3 rdw=normalize(vFogPos-uFogC);'+ // v11.289 (scene.js SEA_RGH): su2, the mean square of the slopes no longer drawn here; the Fresnel from grazing by the facets that face the eye — v11.291: by all the slopes' (s2t), drawn or not: the mean's Fresnel at grazing sees none of the drawn facets, so with su2 alone it was a calm's near the eye and the far sea's darker past it, a band under the horizon 100–400 m out and the sea line darker over it (the person, 7 Dec 2026)
         'float wb=max(smoothstep('+(FAR*SEA_RGH.band[0]).toFixed(1)+','+(FAR*SEA_RGH.band[1]).toFixed(1)+',length(vFogPos-uFogC)),1.0-smoothstep('+(0.5*WAVE_AMP).toFixed(2)+','+(WAVE_AMP+1).toFixed(2)+',uFogW.x-'+DOME_M.toFixed(2)+'-uFogC.y-'+(FAR*0.95).toFixed(1)+'*(rdw.y+fwidth(rdw.y)))),a=1.0-(1.0-a0)*(1.0-wb);'+ // v11.291: and wherever the water dome may step aside behind it (its own test, DOME_M below, by the ray's depth at the dome a pixel's step down, the waves' trough under it): from a low eye the sea line's last rows, where the sky came through the translucent surface as a pale line (the person, 7 Dec 2026)
          // v11.289: the near surface's last stretch takes the far sea's column for what is under it (v11.291: seaUnder, the water there seen from above, where it was seaCol, the open ocean's), so at the far plane it is the far sea (horizon.js) to the term: a0 is the surface's own cover, a with the column the share of the pixel it decides (1 at SEA_RGH.band[1])
         'vec3 Nw=normalize(uFogR*normalize(mix(normalize(vNup),normal,'+REFL_FACET.toFixed(2)+')));Nw=normalize(Nw+vec3(-rs.x,0.0,-rs.y));vec3 Rw=reflect(rdw,Nw);Rw.y=sqrt(max(Rw.y,0.0)*max(Rw.y,0.0)+'+SEA_RGH.refl.toFixed(4)+'*su2);Rw=normalize(Rw+vec3(0.0,1e-3,0.0));'+ // the mirrored ray climbs by the facets that face the eye (v11.289); v11.50.2: the foam is the breaking (vBrk) alone — the whitecaps by steepness (v11.46) are struck; to v11.45 it was by height; the reflection's normal is the facet's plus the slope of what the mesh faded out (seaRough, scene.js; restSlope to v11.288): the rows go on past the grid's reach in the light alone // the reflected sky by direction (v11.45, REFL_FACET above): the reduced sky along the eye reflected off the facet, clamped to the horizon (a steep facet at grazing can reflect below it) // // foam (v11.44): the breaking excess (vBrk, the surf) and the crests' whitecaps (by height, halved and by the chop — a wind sea's, not the swell's, which shoaling now raises over the whole shelf), *emissive* in the sky's light (uWin), not lit by the facet: far off the flat normal comes from screen derivatives across triangles under a pixel quad and lit foam went dark — dark streaks along every far crest from the beach (seen 14 Sep)
-        'diffuseColor.rgb=diffuseColor.rgb*uBody*(1.0-R)*(1.0-fm)/a;totalEmissiveRadiance=(totalEmissiveRadiance*uWin*uBody*(1.0-R)+skyRefl(Rw,exp(-'+SEA_RGH.disc.toFixed(1)+'*su2))*R)*(1.0-fm)/a+vec3(0.88,0.92,0.92)*0.9*(uWin+uGlint*'+FOAM_SUN.toFixed(2)+'*max(uFogS.y,0.0))*fm/a;diffuseColor.a=a;'+ // v11.289: the luminary's disc and sharp glare leave the mirrored sky as su2 grows (the glint's lobe carries them)
+        'float gh=smoothstep(-0.55,0.65,vH/uAmp),gl=clamp(uChop-1.0,0.0,1.0),gb=mix(1.0,mix('+GFOAM.deep[0].toFixed(2)+','+GFOAM.deep[1].toFixed(2)+',gh),gl),gs=mix(1.0,mix('+GFOAM.sky[0].toFixed(2)+','+GFOAM.sky[1].toFixed(2)+',gh),gl);diffuseColor.rgb*=gb;totalEmissiveRadiance*=gb;'+
+        'diffuseColor.rgb=diffuseColor.rgb*uBody*(1.0-R)*(1.0-fm)/a;totalEmissiveRadiance=(totalEmissiveRadiance*uWin*uBody*(1.0-R)+skyRefl(Rw,exp(-'+SEA_RGH.disc.toFixed(1)+'*su2))*R*gs)*(1.0-fm)/a+vec3(0.88,0.92,0.92)*0.9*(uWin+uGlint*'+FOAM_SUN.toFixed(2)+'*max(uFogS.y,0.0))*fm/a;diffuseColor.a=a;'+ // v11.289: the luminary's disc and sharp glare leave the mirrored sky as su2 grows (the glint's lobe carries them)
         'if(uSss.g>0.0){float g='+CREST.g.toFixed(2)+',ca=dot(rdw,uFogS.xyz);float ph=min((1.0-g*g)/pow(1.0+g*g-2.0*g*ca,1.5),'+CREST.cap.toFixed(1)+');float cr=smoothstep('+CREST.h[0].toFixed(2)+','+CREST.h[1].toFixed(2)+',vH/uAmp);totalEmissiveRadiance+=uSss*ph*cr*(1.0-0.5*max(dot(Nw,uFogS.xyz),0.0))*(1.0-pow(1.0-cv,3.0)*0.85)*(1.0-fm)/a;}'+ // light through the crests (v11.165, CREST above): uSss the beam's colour × CREST.col × k, 0 with the switch off
         '{float mk=0.0;if(uSkF.w>0.0){vec4 fqm=texture2D(uFloorMap,(vWp-uWmO)*'+WM_SCALE+'+0.5);float gq='+PLK.cmin.toFixed(3)+'*exp2(fqm.a*'+PLK_ENC.toFixed(4)+');mk=uSkF.w*smoothstep('+MILKY.gold[0].toFixed(2)+','+MILKY.gold[1].toFixed(2)+',gq);totalEmissiveRadiance+=vec3('+MILKY.col.map(v=>v.toFixed(2)).join(',')+')*mk*(1.0-R)*(1.0-fm)/a;}if(wb>0.0)totalEmissiveRadiance+=seaUnder(vFogPos,rdw,length(vFogPos-uFogC))*((1.0-a0)*wb/a);}'+ // a milky sea from above (v11.161): the surface\'s own body takes the glow beneath it, or it hid the sea under its dark tint (seen) // the breakers glow (v11.160.1): the flashers in the breaking water, the stock off the floor map's two crops as fx.js reads it (world.js flashC, the vertical left out: this is the surface), the colour SPK.col; not scaled by uWin — it is its own light
         'vec2 rp=ripSlope(vWp,length(vViewPosition),uTime);normal=normalize(normalize(Nw+vec3(-rp.x,0.0,-rp.y)*'+GLIT_K.toFixed(2)+')*uFogR);specularStrength*=(1.0-fm)*a0/a*'+LUM_SET+';'+ // the glitter (v11.46, WATER.md F): the normal the sun's specular sees is the facet's tilted by the ripple layer's slope (ripSlope: the caustic's own trains as a gradient, scene.js), back in view space (v*M = Mᵀv); the reflected sky above and the Fresnel keep the flat facet. Foam has no gloss // composited as a reflection (v11.45): what reaches the eye is R of the sky plus (1−R) of the water — the body's tint over the column beneath — and the foam over both; alpha is the fraction of the column covered (uBody + R − uBody·R, the foam whole) and the colour is divided by it so the blend gives exactly R·sky. To v11.44 the reflection was scaled by the body's alpha as well (mix(uBody,1,fr)): a third of itself at 25°, the facets' swing lost in the column. R takes the *facet's* Fresnel where the view is steep (wf: cm above REFL_GRAZE[1]) and the mean's at grazing (below REFL_GRAZE[0]), where the facet weight made the v11.7 wedges
@@ -17631,13 +17672,17 @@ function updateSurface(){nearBuild();SHORE_U.x=FX.shore?FX.shoreK:0; // the shor
 // read by the dome shader, the lights, the fog, the surface and the readout. Nothing here is a place: the whole world sees one sky.
 const SKY={sun:V3(0,1,0),moon:V3(0,-1,0),lum:V3(0,1,0),sunAlt:1,moonAlt:-1,illum:1,dayK:1,moonUp:0,moonL:0,skyL:1,skyLw:1,twil:0,sunL:1,lumL:1,lumLw:1,night:0,cover:0,rain:0,rainA:0,
   zen:[0,0,0],hor:[0,0,0],glow:[0,0,0],sunC:[1,1,1],lumC:[1,1,1],tint:[1,1,1],tint0:[1,1,1],tintS:[1,1,1],tintV:[1,1,1],bow:0,wind:[0,0],windOff:[0,0],windS:-1,starT:0,
-  cirrus:0,upperOff:[0,0],cirrC:[1,1,1],plan:PLANETS.map(()=>V3(0,1,0)),spray:0,windK:1,salt:1,wash:0,vis:0,pool:0,eclS:0,eclL:0,dawn:0,lag:0,cloudHere:0,cellNear:0,gust:0,ice:0,eye:1,eyeT:1,beamV:0}; // cloudHere (v11.87): the deck's density over the player along the luminary, what the beam reads // v11.17: the cirrus cover, the upper wind's drift, the cirrus' colour (sunlit after sunset), the planets' directions, the surf's spray at the camera
+  cirrus:0,upperOff:[0,0],cirrC:[1,1,1],plan:PLANETS.map(()=>V3(0,1,0)),spray:0,windK:1,salt:1,wash:0,vis:0,pool:0,eclS:0,eclL:0,dawn:0,storm:0,sea:0,galeK:0,lag:0,cloudHere:0,cellNear:0,gust:0,ice:0,eye:1,eyeT:1,beamV:0}; // cloudHere (v11.87): the deck's density over the player along the luminary, what the beam reads // v11.17: the cirrus cover, the upper wind's drift, the cirrus' colour (sunlit after sunset), the planets' directions, the surf's spray at the camera
 const WX={},cirrTmp=[0,0,0];
 function skyLerp(out,keys,idx,s){let a=keys[0],b=keys[keys.length-1];for(let i=1;i<keys.length;i++)if(s<=keys[i][0]){a=keys[i-1];b=keys[i];break;}
   const u=clamp((s-a[0])/(b[0]-a[0]),0,1),ca=a[idx],cb=b[idx];out[0]=lerp(ca[0],cb[0],u);out[1]=lerp(ca[1],cb[1],u);out[2]=lerp(ca[2],cb[2],u);return out;}
 function updateSky(dt){const K=SKY;
   skyDir(sunHA(clockH),K.sun,sunDec(clockH));skyDir(moonHA(clockH),K.moon);K.sunAlt=K.sun.y;K.moonAlt=K.moon.y;K.illum=0.5*(1-K.sun.dot(K.moon)); // the lit fraction from the geometry (v11.17.1; moonIllum(h) was a cosine on the hour, an hour out of step with the conjunctions)
-  weatherAt(clockH,WX);updateCells(dt);K.cover=clamp(WX.cover+0.25*K.cellNear,0.08,0.92);K.rainA+=(K.rain-K.rainA)*(1-Math.exp(-0.5*dt)); // v11.88: the rain is the shower cell's at the camera (clouds.js updateCells; WX.rain is only the trigger), the cover lifted a quarter near one; a shower arrives over a few seconds
+  weatherAt(clockH,WX);updateCells(dt);
+  // the gale (v11.383, world.js GALE): the wind now, and the sea it has raised, behind it by game hours; at once on a boot or a skip, as the haze. Its rain is squalls over the whole sky, on a noise by the clock
+  K.galeK=clamp(K.galeK+(GALE.on?dt/20:-dt/40),0,1);{const st=Math.max(WX.storm,K.galeK),dh=dt*CLOCK_RATE;K.storm=st;K.sea=hazeSnap?st:st>K.sea?Math.min(st,K.sea+(GALE.on?dt/30:dh/GALE.up)):Math.max(st,K.sea-(K.galeK>0?dt/40:dh/GALE.down));
+    if(st>0){WX.wind=Math.max(WX.wind,st);WX.cover=lerp(WX.cover,0.92,K.galeK);if(st>0.02)K.rain=Math.max(K.rain,st*lerp(GALE.rain[0],GALE.rain[1],smooth(0.35,0.65,fbm(t*0.021,5.5,2)))*smooth(cldBaseAt(player.pos.x,player.pos.z)+150,cldBaseAt(player.pos.x,player.pos.z)-50,player.pos.y));}}
+  K.cover=clamp(WX.cover+0.25*K.cellNear,0.08,0.92);K.rainA+=(K.rain-K.rainA)*(1-Math.exp(-0.5*dt)); // v11.88: the rain is the shower cell's at the camera (clouds.js updateCells; WX.rain is only the trigger), the cover lifted a quarter near one; a shower arrives over a few seconds
   // the cloud field's state (v11.87, clouds.js): the threshold by the cover's quantile, the streets while the trades blow, the tops spreading, the giant's cap (the trades over its flank
   // all day, swelling through the afternoon as the land heats), and the cloud over the player — the deck's base along the luminary, eased over a second or so, which the beam reads below
   if(K.windS<0)K.windS=WX.wind;K.windS+=(WX.wind-K.windS)*(1-Math.exp(-dt/WIND_EASE)); // v11.321: the sky's wind, the weather's eased over WIND_EASE (world.js) — not the camera's gust
@@ -17655,7 +17700,7 @@ function updateSky(dt){const K=SKY;
   K.dayK*=1-0.97*K.eclS; // totality is deep twilight: the light, the sky's colours below and the stars follow
   K.windK=Math.max(WX.wind,K.rain,0.9*K.gust); // a shower is a gust front (v11.88: the cell's, here)
   K.moonUp=smooth(-0.05,0.25,K.moonAlt);K.moonL=MOONL*K.moonUp*Math.pow(K.illum,1.8)*(1-0.97*K.eclL); // a half moon gives a third of a full one's light (the Moon's own: a tenth; the comment said a tenth to v11.158); an eclipsed moon almost none
-  const shade=1-0.30*K.cover-0.20*K.rain; // cloud takes what it takes from the whole sky (v11.18: a shower leaves ~0.52 of noon; it left 0.24, under a full-moon night's 0.31 — 'much worse than nighttime'. The beam still dies under it, below)
+  const shade=1-0.30*K.cover-0.20*K.rain-0.10*K.storm; // cloud takes what it takes from the whole sky (v11.18: a shower leaves ~0.52 of noon; it left 0.24, under a full-moon night's 0.31 — 'much worse than nighttime'. The beam still dies under it, below)
   // The night's cloud (v11.34). Rain reached the night twice: weatherAt adds 0.5*rain straight into cover, and the night term then
   // took 0.7 of that off the moon — so a full shower left half of a clear night (0.128 against 0.256, fitted from the person's own
   // readouts), and half of a night is unreadable where half of noon is merely grey. coverN is the cover rain did not put there, and
@@ -17691,7 +17736,7 @@ function updateSky(dt){const K=SKY;
       K.tintS[i]=(zc*(w+wt)+MOONC[i]*wn+g*wg)/(w+wt+wn+wg+1e-6);}}
   K.night=Math.max(smooth(-0.02,-0.14,K.sunAlt),0.8*smooth(0.93,1.0,K.eclS))*(1-0.55*K.moonUp*K.illum*(1-K.eclL))*(1-0.9*gk); // how much the stars show: from the sun a degree under to eight (civil twilight's end), washed by the moon and hidden by cloud (v11.17: it was (1-dayK)², which had stars out at sunset with the sun still up)
   K.bow=Math.max(K.rainA,K.cellNear)*K.sunL*smooth(0.66,0.35,K.sunAlt)*smooth(0.0,0.04,K.sunAlt); // v11.88: a cell in reach, and the dome draws the bow only on its curtain (or in the rain here) // a bow needs sun behind you and rain in front; below 42° or there is no bow above the horizon
-  {const u=WIND_U*(0.15+0.85*K.windS);K.wind[0]=Math.cos(WIND_A)*u;K.wind[1]=Math.sin(WIND_A)*u;} // a calm leaves a breath of the trades; v11.321: the weather's wind eased (K.windS) — it was the gust at the camera, ×1.8 in a shower's rain, so the whole sky sped up within seconds as a shaft reached you
+  {const u=WIND_U*(0.15+0.85*K.windS)*(1+(GALE.u-1)*K.storm);K.wind[0]=Math.cos(WIND_A)*u;K.wind[1]=Math.sin(WIND_A)*u;} // a calm leaves a breath of the trades; v11.321: the weather's wind eased (K.windS) — it was the gust at the camera, ×1.8 in a shower's rain, so the whole sky sped up within seconds as a shaft reached you
   K.windOff[0]+=K.wind[0]*dt;K.windOff[1]+=K.wind[1]*dt;windOffU.value.set(K.windOff[0]%CAU_GUST[0],K.windOff[1]%CAU_GUST[0]); // the wind's integral, real time: the clouds drift with it (their field's offset is its negative, FOG_CLD: v11.321 — it was the integral itself, so the deck drifted upwind); and the caustic's gusts' (scene.js, v11.39), modulo the gust tile
   K.starT=sunHA(clockH); // the stars turn with the sun (no year is decided: the same stars every night)
   // the cirrus' colour: at CIRRUS_H it stays in the sun until the sun is ~3 degrees under the horizon (the depression for 9.5 km),
@@ -18108,7 +18153,7 @@ function cloudLid(cn){const L=CLD_LID,cp=camera.position,cy=cp.y,base=cldBaseAt(
 // height, at most 0.1·tan(fov/2) of angle) and the resolve's and the dome's reads around a pixel (CLD_YPX of the march's pixels). Deep under (#374,
 // 48 m) the clouds were 2.3 ms of the 4060's frame, the march over the whole screen for the little circle overhead that shows them.
 const CLD_YPX=6;
-function skyRayY(D,refr){const d0=D-2*WAVE_AMP;if(!(d0>0))return -2; // the camera in reach of a trough: every ray may show
+function skyRayY(D,refr){const d0=D-2*SEA_TOP;if(!(d0>0))return -2; // the camera in reach of a trough: every ray may show
   const P=FOG_PSURF,dn=FOG_A[3],k=refr?surfaceU.uWinD.value:0,lim=0.5/255,w=s=>WIN_T*((1-P[1])*Math.exp(-P[0]*s)+P[1]*Math.exp(-dn*dn*s*s))*Math.exp(-s*k);
   let lo=d0,hi=d0*64;if(w(hi)>=lim)return -2;for(let i=0;i<40;i++){const m=0.5*(lo+hi);if(w(m)>=lim)lo=m;else hi=m;} // the distance the weight falls to the limit at
   const h=1/camera.projectionMatrix.elements[5],H=Math.max(1,CLDP.rt.height),mg=h*((refr?2*REFR_MAX:0)+2*CLD_YPX/H)+0.005;
@@ -18117,7 +18162,7 @@ const SKY_UW={need:true,why:'',w:0,y:-2},_skD=new THREE.Vector3();
 function skyUnder(){ // horizon.js renderFrame, under the water, before the cloud pass: whether the dome and its clouds can reach the screen this frame
   const refr=!!FX.refract;OCC.cvU.value=refr?OCC.cv:WIN_LO;
   const D=TIDE-camera.position.y;SKY_UW.y=-2;if(!(D>0)){SKY_UW.need=true;SKY_UW.why='';return true;}
-  const d=Math.max(0,D-2*WAVE_AMP),P=FOG_PSURF,dn=FOG_A[3],trw=(1-P[1])*Math.exp(-P[0]*d)+P[1]*Math.exp(-dn*dn*d*d);
+  const d=Math.max(0,D-2*SEA_TOP),P=FOG_PSURF,dn=FOG_A[3],trw=(1-P[1])*Math.exp(-P[0]*d)+P[1]*Math.exp(-dn*dn*d*d);
   const w=WIN_T*trw*(refr?Math.exp(-d*surfaceU.uWinD.value):1);SKY_UW.w=w;
   if(w*255<0.5){SKY_UW.need=false;SKY_UW.why='deep';return false;}
   const yT=D/(FAR*0.94);if(yT>=1){SKY_UW.need=false;SKY_UW.why='deep';return false;}
@@ -18168,7 +18213,7 @@ function pushSky(){const K=SKY,U=skyU;U.uZen.value.fromArray(K.zen);U.uHor.value
 // and stirs the sand — read from sample() and eased over a few seconds so a shore is a drift, not an event. The mist's colour is the
 // horizon's lifted toward the light's (white by day, amber at dusk, blue-grey by moonlight, dark on a moonless night), and it glows
 // toward the light by the beam's share of the sky's light (a Mie forward peak: the bright horizon under a low sun).
-const hzS={h:0,f:new Float32Array(NF)};
+const hzS={h:0,f:new Float32Array(NF)},GALE_SPRAY=0.0035; // the spray a full gale carries over the open sea, /m at the water, in HAZE.sprayH (v11.383)
 // v11.17.1: a calm kills the spray (whitecaps want a Beaufort 4) and the chop (SEA_CHOP: the short waves die to the swell); the vog is a
 // Gaussian plume downwind of the fumarole sampled at the camera; the dawn mist is the lagoon field × a clear calm night × the hours
 // round sunrise. Vog and dawn mist share the third layer (uMistW.yz); the vog also greys and warms the mist's colour.
@@ -18176,14 +18221,14 @@ let hazeSnap=true; // the next frame sets the haze's slow state at once: boot, a
 function updateHaze(dt,above){const K=SKY,rk=K.rainA,wk=K.windK;
   const smp=above?sample(player.pos.x,player.pos.z,hzS):null;const sp=smp?smp.f[FI.expo]:K.spray,lg=smp?smp.f[FI.shel]:K.lag;
   K.spray+=(sp-K.spray)*(1-Math.exp(-0.7*dt));K.lag+=(lg-K.lag)*(1-Math.exp(-0.7*dt));
-  SEA_CHOP=chopU.value=FOG_TC[1]=0.25+0.75*wk;
+  SEA_CHOP=chopU.value=FOG_TC[1]=0.25+0.75*wk+K.sea*(0.25+0.75*wk);{const g=Math.max(SEA_CHOP-1,0);SEA_TOP=WAVE_AMP+g*GALE_AMP;surfaceU.uAmp.value=SEA_TOP;} // v11.383: the gale's sea on top of the trades'
   // the boundary layer (v11.185, world.js HAZE): the salt by the whitecaps — half in a calm, more in the windy season — followed over HAZE.slow game hours
   // (set at once by a boot or a skip); the humidity (weatherAt's hazeK); a shower's humidity; the air washed after one, fading over washH; and the rain
   // itself, uMistW.w, a term of its own (scene.js mistRay: below the shower's base, for at most HAZE.rainR of a ray)
   {const dh=dt*CLOCK_RATE,salt=lerp(HAZE.calm,1,wk)*(1+HAZE.season*Math.max(WX.season||0,0));K.salt=hazeSnap?salt:K.salt+(salt-K.salt)*(1-Math.exp(-dh/HAZE.slow));
     K.wash=hazeSnap?0:Math.max(rk,K.wash*Math.exp(-dh/HAZE.washH));hazeSnap=false;
-    const s0=HAZE.dens*K.salt*(WX.hazeK||1)*(1+HAZE.wet*rk)*(1-HAZE.wash*K.wash*(1-rk));MIST_P[0]=s0;MIST_P[1]=s0*HAZE.cl;MIST_W[3]=HAZE.rain*rk;K.vis=3.912/(s0+MIST_W[3]+AIR.ray[1])/1000;}
-  MIST_P[2]=HAZE.spray*K.spray*K.spray*wk*wk*(1+0.8*rk);MIST_P[3]=1/HAZE.sprayH;MIST_W[0]=TIDE;
+    const s0=HAZE.dens*K.salt*(WX.hazeK||1)*(1+HAZE.wet*rk+K.storm)*(1-HAZE.wash*K.wash*(1-rk));MIST_P[0]=s0;MIST_P[1]=s0*HAZE.cl;MIST_W[3]=HAZE.rain*rk;K.vis=3.912/(s0+MIST_W[3]+AIR.ray[1])/1000;}
+  MIST_P[2]=HAZE.spray*K.spray*K.spray*wk*wk*(1+0.8*rk)+GALE_SPRAY*K.sea*K.storm;MIST_P[3]=1/HAZE.sprayH;MIST_W[0]=TIDE;
   // the vog and the fumarole's plume (v11.17.1) are struck (v11.86: the cone is a cold tuff cone — world.js CONE); the third mist layer is the dawn mist's alone now
   // the dawn mist: clear, calm, sheltered water, the hours round sunrise (the sun's altitude in hours: 15 h of night, 360/30 = 12 deg an hour)
   {const hs=Math.asin(clamp(K.sunAlt,-1,1))*180/Math.PI/12,rising=K.sun.x>0;const win=rising?smooth(MIST_DAWN.from,MIST_DAWN.peak,hs)*smooth(MIST_DAWN.to,MIST_DAWN.peak,hs):0; // K.sun.x>0: the sun is east of the meridian (rising; east is +x)
@@ -18287,7 +18332,7 @@ function updateRain(dt,above){const K=SKY,on=above&&K.rainA>0.02&&FX.rain&&FX.cl
 // onto what is behind it — meant to be the horizon pass's land, but there the dome's sea colour: a ring of sea over the land, from 0.82 of FAR to
 // the dome. The dome left there, the ground fades onto the horizon pass's land, as it does where no dome lies.
 const DOME_M=0.2; // m: how far under the drawn sea a pixel's step above a fragment of the dome must be for it to be drawn in air (the mesh's chords against the wave sum at FAR·0.95: 0.12 m at most, shoaled, on the diagonal; test/horizon.js)
-const waterDome=(function(){const mat=new THREE.MeshBasicMaterial({color:0x000000,side:THREE.BackSide,depthWrite:false});mat.onBeforeCompile=function(sh){sh.fragmentShader=sh.fragmentShader.replace('#include <fog_fragment>','\n#ifdef USE_FOG\n{float fy=vFogPos.y,fyT=fy+abs(dFdx(fy))+abs(dFdy(fy));if(fy>uFogW.x)discard;if(uFogC.y>=uFogAC.w){vec3 rq=vFogPos-uFogC;vec2 pq=uFogC.xz+rq.xz*((uFogW.x-uFogC.y)/min(rq.y,-1e-3));if(texture2D(uFloorMap,(pq-uWmO)*'+WM_SCALE+'+0.5).r*'+FM_SCALE.toFixed(1)+'<max(-uFogW.x,2.0))discard;}if(uFogC.y>=uFogAC.w&&fyT>uFogW.x-3.0){vec2 dq=abs(vFogPos.xz-uFogC.xz);if(fyT>uFogW.x+fogWaveH2(vFogPos.xz,uFogTC.x,max(dq.x,dq.y),waveDep(vFogPos.xz,uFogW.x)).x-'+DOME_M.toFixed(2)+')discard;}}\n#endif\n#include <fog_fragment>');};mat.extensions={derivatives:true};mat.customProgramCacheKey=function(){return 'dome';};const m=new THREE.Mesh(new THREE.SphereGeometry(FAR*0.95,24,12),mat);m.frustumCulled=false;m.renderOrder=-11;scene.add(m);return m;})();
+const waterDome=(function(){const mat=new THREE.MeshBasicMaterial({color:0x000000,side:THREE.BackSide,depthWrite:false});mat.onBeforeCompile=function(sh){sh.fragmentShader=sh.fragmentShader.replace('#include <fog_fragment>','\n#ifdef USE_FOG\n{float fy=vFogPos.y,fyT=fy+abs(dFdx(fy))+abs(dFdy(fy));if(fy>uFogW.x)discard;if(uFogC.y>=uFogAC.w){vec3 rq=vFogPos-uFogC;vec2 pq=uFogC.xz+rq.xz*((uFogW.x-uFogC.y)/min(rq.y,-1e-3));if(texture2D(uFloorMap,(pq-uWmO)*'+WM_SCALE+'+0.5).r*'+FM_SCALE.toFixed(1)+'<max(-uFogW.x,2.0))discard;}if(uFogC.y>=uFogAC.w&&fyT>uFogW.x-3.0-2.0*max(uFogTC.y-1.0,0.0)){vec2 dq=abs(vFogPos.xz-uFogC.xz);if(fyT>uFogW.x+fogWaveH2(vFogPos.xz,uFogTC.x,max(dq.x,dq.y),waveDep(vFogPos.xz,uFogW.x)).x-'+DOME_M.toFixed(2)+')discard;}}\n#endif\n#include <fog_fragment>');};mat.extensions={derivatives:true};mat.customProgramCacheKey=function(){return 'dome';};const m=new THREE.Mesh(new THREE.SphereGeometry(FAR*0.95,24,12),mat);m.frustumCulled=false;m.renderOrder=-11;scene.add(m);return m;})();
 
 // ---------- marine snow (v11.24) ----------
 // What is in the water, by what the column is doing (the person's ask, 10 Sep: the stuff at the bottom of the world is not the stuff
@@ -18450,8 +18495,9 @@ for(let i=0;i<PN;i++){pk[i]=255;snL[i]=i;pf.fill(0,i*10,i*10+10);} // all parked
 function updatePlankton(dt){
   const cx=camera.position.x,cy=camera.position.y,cz=camera.position.z,kd=Math.exp(-2.5*dt),kf=Math.min(1,8*dt),K=SKY;
   {const c=chemoAt(cx,cz);SN_CH=c===null?-1e5:c;} // the snow is the camera's column: its plate and its black flakes are this basin's, if any
-  currentAt(cx,cz,cy,CURV);const cux=CURV.x*dt,cuz=CURV.z*dt; // the snow drifts with the current
-  const w0=WAVES[0],w1=WAVES[1],e0=w0.A*w0.w,e1=w1.A*w1.w,t0=w0.w*t-w0.ph,t1=w1.w*t-w1.ph,wind=0.35+0.65*K.windK;
+  currentAt(cx,cz,cy,CURV);let cux=CURV.x*dt,cuz=CURV.z*dt,cuy=0; // the snow drifts with the current
+  {const w=WAVES[6],d=Math.max(TIDE-cy,0);if(d<ORB_D){const a=w.A*(1+w.g*Math.max(SEA_CHOP-1,0))*w.w*Math.exp(-w.k*d)*dt,p=(cx*w.dx+cz*w.dz+w.sw*swellWarp(cx,cz,SWELL_WARP))*w.k-w.w*t+w.ph;cux+=a*Math.sin(p)*w.dx;cuz+=a*Math.sin(p)*w.dz;cuy=-a*Math.cos(p);}} // v11.383: and with the longest wave, which moves the whole box as one (world.js orbitAt); the 46 m pair by the point, below
+  const w0=WAVES[0],w1=WAVES[1],gk=Math.max(SEA_CHOP-1,0),e0=w0.A*w0.w*(1+w0.g*gk),e1=w1.A*w1.w*(1+w1.g*gk),t0=w0.w*t-w0.ph,t1=w1.w*t-w1.ph,wind=0.35+0.65*K.windK;
   snFrame++;const ref=snFrame&SN_REF;
   swT-=dt;if(swT<=0){swT=0.5;swAssign();}
   if(Math.abs(cx-snLast.x)+Math.abs(cy-snLast.y)+Math.abs(cz-snLast.z)>SN_HW){for(let i=0;i<PN_SN;i++)snowSeed(i,cx+(Math.random()-0.5)*2*SN_HW,cy+(Math.random()-0.5)*2*SN_HW,cz+(Math.random()-0.5)*2*SN_HW);}snLast.set(cx,cy,cz);
@@ -18479,7 +18525,7 @@ function updatePlankton(dt){
     if(d<15){ // the swell's orbits: u along the wave in phase with the crest, w a quarter behind (deep-water linear theory); cut where they are under 13% (e^-kd)
       const p0=(x*w0.dx+z*w0.dz)*w0.k-t0,a0=e0*Math.exp(-w0.k*d),s0=Math.sin(p0),c0=Math.cos(p0);ux+=a0*s0*w0.dx;uz+=a0*s0*w0.dz;uy-=a0*c0;
       if(d<6){const p1=(x*w1.dx+z*w1.dz)*w1.k-t1,a1=e1*Math.exp(-w1.k*d),s1=Math.sin(p1),c1=Math.cos(p1);ux+=a1*s1*w1.dx;uz+=a1*s1*w1.dz;uy-=a1*c1;}}
-    x+=(ux+vx)*dt+cux;y+=(uy-fall+vy)*dt;z+=(uz+vz)*dt+cuz;
+    x+=(ux+vx)*dt+cux;y+=(uy-fall+vy)*dt+cuy;z+=(uz+vz)*dt+cuz;
     let wrap=false;
     if(x-cx>SN_HW){x-=2*SN_HW;wrap=true;}else if(x-cx<-SN_HW){x+=2*SN_HW;wrap=true;}
     if(y-cy>SN_HW){y-=2*SN_HW;wrap=true;}else if(y-cy<-SN_HW){y+=2*SN_HW;wrap=true;}
@@ -18745,7 +18791,7 @@ const HZ_CROWN_MAT=(()=>{const C=WOOD_CROWN,m=hzMat(HZ_VS_HEAD+'attribute vec4 a
 // The key is the surface's own (SUNK_F, scene.js: by the daylight at the water's mean level, as the surface's far end has it).
 const HZ_SEA_MAT=hzMat(HZ_VS_HEAD+'uniform float uHzIn;void main(){vec3 q=position;float qr=length(q.xz);q.xz*=max(qr,uHzIn)/max(qr,1.0);vec4 wp=modelMatrix*vec4(q,1.0);vec2 dd=wp.xz-uFogC.xz;wp.y-=dot(dd,dd)*'+(0.5/HZ_R).toExponential(6)+';vec4 mv=viewMatrix*wp;vFogDepth=length(mv.xyz);vFogPos=wp.xyz;gl_Position=projectionMatrix*mv;}',
   HZ_FS_HEAD+THREE.ShaderChunk.fog_pars_fragment+'\nuniform float uBody;uniform vec3 uWin;uniform float uRain;uniform vec3 uHzKey;uniform vec3 uHzFS;uniform vec3 uHzFG;uniform sampler2D uCauG;uniform vec2 uWindOff;uniform float uHzGl;\n'+WSHD_GLSL+seaRoughGLSL('seaRough','uFogTC.y')+RIP_VAR_GLSL+seaBrkGLSL('uFogTC.y')+SEA_G_GLSL+
-  'void main(){vec3 dv=vFogPos-uFogC;float d=length(dv);vec3 rd=dv/max(d,1e-3);float dr=dot(dv.xz,dv.xz)*'+(0.5/HZ_R).toExponential(6)+';vec2 p=vFogPos.xz;vec2 dw=waveDep(p,uFogW.x);vec4 rs=seaRough(p,uFogTC.x,1e9,dw);vec2 rv=ripVar(p,d,uFogTC.y);float su2=rs.z+rv.x,s2t=rs.w+rv.y;float fm=seaBrk(dw)*0.85;'+
+  'void main(){vec3 dv=vFogPos-uFogC;float d=length(dv);vec3 rd=dv/max(d,1e-3);float dr=dot(dv.xz,dv.xz)*'+(0.5/HZ_R).toExponential(6)+';vec2 p=vFogPos.xz;vec2 dw=waveDep(p,uFogW.x);vec4 rs=seaRough(p,uFogTC.x,1e9,dw);vec2 rv=ripVar(p,d,uFogTC.y);float su2=rs.z+rv.x,s2t=rs.w+rv.y;float fm=max(seaBrk(dw)*0.85,'+GFOAM.mean.toFixed(2)+'*clamp(uFogTC.y-1.0,0.0,1.0)*dw.y);'+
   'float cm=max(-rd.y,0.0);float R=pow(1.0-mix(sqrt(cm*cm+'+SEA_RGH.fres.toFixed(4)+'*s2t),cm,smoothstep('+REFL_GRAZE[0].toFixed(2)+','+REFL_GRAZE[1].toFixed(2)+',cm)),3.0)*0.85*(1.0-fm);float a=max(uBody+R-uBody*R,fm);'+ // the facet's own term is the mean's here (cv = cm: the surface's far facets are flat)
   'vec3 N=normalize(vec3(-rs.x,1.0,-rs.y));vec3 Rw=reflect(rd,N);Rw.y=sqrt(max(Rw.y,0.0)*max(Rw.y,0.0)+'+SEA_RGH.refl.toFixed(4)+'*su2);Rw=normalize(Rw+vec3(0.0,1e-3,0.0));'+
   'float mk=0.0;if(uSkF.w>0.0){vec4 fqm=texture2D(uFloorMap,(p-uWmO)*'+WM_SCALE+'+0.5);float gq='+PLK.cmin.toFixed(3)+'*exp2(fqm.a*'+PLK_ENC.toFixed(4)+');mk=uSkF.w*smoothstep('+MILKY.gold[0].toFixed(2)+','+MILKY.gold[1].toFixed(2)+',gq);}'+
@@ -20236,7 +20282,7 @@ function crvHTML(){
     '<h4>go to</h4><div class="row">'+crvBtn('h:bottom','the bottom')+crvBtn('h:water','the water line')+crvBtn('h:clouds','the clouds')+crvBtn('h:over','over them')+'</div>'+
     '<div class="row"><input type="number" id="crvh" step="10" placeholder="metres"><span>− under the sea</span>'+crvBtn('h:n','go')+'</div><div class="row">'+crvBtn('map','the map (n)')+crvBtn('above','the world from above (v)')+'</div>'+
     '<h4>time</h4><div class="row">'+['dawn','noon','dusk','midnight'].map(w=>crvBtn('t:'+w,w)).join('')+crvBtn('t:day','a day on')+'</div>'+
-    '<h4>sky and sea</h4><div class="row">'+crvBtn('s:rain','rain')+crvBtn('s:spout','waterspout')+crvBtn('s:ring','cloud ring')+crvBtn('s:roll','roll cloud')+crvBtn('s:milky','milky sea')+'</div>'+
+    '<h4>sky and sea</h4><div class="row">'+crvBtn('s:rain','rain')+crvBtn('s:gale','gale')+crvBtn('s:spout','waterspout')+crvBtn('s:ring','cloud ring')+crvBtn('s:roll','roll cloud')+crvBtn('s:milky','milky sea')+'</div>'+
     '<h4>animals</h4><div class="row">'+crvBtn('p:put','put one here')+crvBtn('p:be','be one')+(n?crvBtn('clear','clear the '+n):'')+'</div>'+
     '<h4>you</h4><div class="row">'+crvBtn('unhurt','unhurt',CRV.unhurt)+crvBtn('unseen','unseen',CRV.unseen)+crvBtn('stats','readout',showStats)+'</div>'+
     (cam?'<h4>views for the home screen</h4><div class="row">'+[['under','underwater'],['wood','a forest'],['dusk','sunset'],['500','500 m'],['3000','3,000 m']].map(v=>crvBtn('v:'+v[0],v[1])).join('')+'</div><div class="row">'+crvBtn('keep','keep this view')+(nh?crvBtn('forget','forget the '+nh+' kept'):'')+'</div>':'');}
@@ -20575,7 +20621,7 @@ function playerBody(C,pos,yaw,pitch){ // the player's body built and placed as t
 }
 function playerDrop(){const P=player;if(!P.g)return;releaseAll(P);for(const c of creatures)if(c.target===P)dropTarget(c);ghostBody(P.g,false);scene.remove(P.g);P.g.traverse(o=>{if(o.geometry)o.geometry.dispose();});P.g=null;P.b=null;P.anim=null;P.dead=true;P.fp=false;P.hold=null;P.held=0;P.grab=null;}
 function startNew(C){ // a new game (menu.js): a fresh ledger, the clock at boot, the player in shallows at random as the clade, a walker on the strand (v11.280, v11.309, player.js startSpot; the peak to v11.279; #stage: at the stage, as the tests start), a new slot written at once so continue lists it
-  crvReset();worldClear();ecoReset();fallsIn([]);t=0;clockH=0;TIDE=tideAt(0);hazeSnap=true;
+  crvReset();worldClear();ecoReset();fallsIn([]);t=0;clockH=0;TIDE=tideAt(0);hazeSnap=true;GALE.on=false;SKY.galeK=0;
   curSave={id:'s'+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36),name:saveName(),made:Date.now(),played:Date.now(),playT:0};playT=0;
   lineStart(C);if(HASH_FLAGS.indexOf('stage')>=0)choose(C);else{const p=startSpot(C);choose(C,p,C.flies?flyYaw(p):Math.random()*TAU);}saveNow();saveRefresh();
 }
@@ -20584,7 +20630,7 @@ function startFrom(rec){ // continue a slot (menu.js): the clock and the ledger 
   worldClear();slotWorld(rec);return slotPlayer(rec);}
 // v11.189: a slot's world and its player apart — the boot opens the last slot's world under the menu's camera (main.js bootSlot), and continue then puts
 // the player into that world as it stands (menu.js menuContinue), nothing cleared or reloaded; startFrom is the two after a clear, as it always was
-function slotWorld(rec){t=Math.max(0,+rec.t||0);clockH=t*CLOCK_RATE;TIDE=tideAt(clockH);hazeSnap=true;popLoad(rec.pop);fallsIn(rec.falls);} // the clock and the ledger as saved; the falls (v11.99; none in an older save)
+function slotWorld(rec){t=Math.max(0,+rec.t||0);clockH=t*CLOCK_RATE;TIDE=tideAt(clockH);hazeSnap=true;GALE.on=false;SKY.galeK=0;popLoad(rec.pop);fallsIn(rec.falls);} // the clock and the ledger as saved; the falls (v11.99; none in an older save)
 function slotPlayer(rec){
   if(rec.over)return false;
   let C=cladeOfRec(rec);
@@ -24531,7 +24577,7 @@ window.cloudPx=function(m){if(m!==undefined){const v=+m;if(!(v>0))return 'cloudP
   const P=CLDP;if(!P.on)return 'this machine marches the clouds in the dome, at full size (Q.cloudRes 1 or WebGL1): cloudPx does nothing here';
   renderer.getDrawingBufferSize(P.v);const sr=Math.min(Q.cloudRes,Math.sqrt(Q.cloudPx/Math.max(1,P.v.x*P.v.y)));
   return 'the clouds march up to '+(Q.cloudPx/1e6).toFixed(2)+'M pixels: '+Math.round(P.v.x*sr)+'×'+Math.round(P.v.y*sr)+' of '+P.v.x+'×'+P.v.y+(sr>=Q.cloudRes?' (at its most here: Q.cloudRes '+Q.cloudRes+' a side)':'');};
-// cloud(what) from the console (v11.369): the rare clouds without the wait. 'rain': a shower 2.4 km ahead (v11.382); 'ring': a shower's cold front, two minutes old, its middle 4 km ahead of the view;
+// cloud(what) from the console (v11.369): the rare clouds without the wait. 'rain': a shower 2.4 km ahead (v11.382); 'gale': a gale, until it is asked for again (v11.383); 'ring': a shower's cold front, two minutes old, its middle 4 km ahead of the view;
 // 'roll': the dawn roll, two minutes from you (the giant 11–45 km off; the hour stays as it is); 'wake' and 'ripples': the at() to go and see them (they need the trades). Nothing saves it.
 window.cloud=function(what){if(mode!=='play'||!player.clade)return 'start a game first';const P=player,put=q=>{if(FRONTS.length>=CLD_FNT.n)FRONTS.shift();FRONTS.push(q);};
   if(what==='ring'){const x=P.pos.x-Math.sin(P.yaw)*4000,z=P.pos.z-Math.cos(P.yaw)*4000;put({x:x,z:z,ax:x-SKY.windOff[0],az:z-SKY.windOff[1],t:120,r:0,s:0,roll:null});return 'a ring round a place 4 km ahead, spreading for '+Math.round((CLD_FNT.life-120)/60)+' minutes';}
@@ -24541,7 +24587,8 @@ window.cloud=function(what){if(mode!=='play'||!player.clade)return 'start a game
     const q=spoutBirth(c,Math.floor(t));q.ox=-WP0*R*SPT.off;q.oz=-WP1*R*SPT.off;spoutPlace(q);SPOUTS.length=0;SPOUTS.push(q);return 'a waterspout 1.3 km ahead: the mark on the sea now, the funnel in a minute, gone in '+Math.round(SPT.life/60)+'; it goes downwind with its shower';}
   if(what==='rain'){const x=P.pos.x-Math.sin(P.yaw)*2400,z=P.pos.z-Math.cos(P.yaw)*2400,c=cellBirth(Math.floor(t));c.ax=x-SKY.windOff[0];c.az=z-SKY.windOff[1];c.x=x;c.z=z;c.t=SHWR.grow*0.6;if(CELLS.length>=SHWR.n)CELLS.shift();CELLS.push(c);
     return 'a shower 2.4 km ahead, full in a minute, gone in '+Math.round((SHWR.life-c.t)/60)+'; it goes downwind';}
-  const C=CLD_CAPS.find(c=>what==='wake'?c.h>CLD_LEE.split:what==='ripples'&&c.h<=CLD_LEE.split);if(!C)return "cloud('rain'), cloud('spout'), cloud('ring'), cloud('roll'), cloud('wake') or cloud('ripples')";
+  if(what==='gale'){GALE.on=!GALE.on;return GALE.on?'a gale: the wind now, the sea behind it, whole in half a minute':'the gale is let go: a minute';}
+  const C=CLD_CAPS.find(c=>what==='wake'?c.h>CLD_LEE.split:what==='ripples'&&c.h<=CLD_LEE.split);if(!C)return "cloud('rain'), cloud('gale'), cloud('spout'), cloud('ring'), cloud('roll'), cloud('wake') or cloud('ripples')";
   const x=C.x+WA0*22000,z=C.z+WA1*22000,y=Math.atan2(WA0,WA1);return 'at('+x.toFixed(0)+',5000,'+z.toFixed(0)+','+y.toFixed(2)+',-0.35) — '+(SKY.windS<0.6?'the wind is '+(SKY.windS*100).toFixed(0)+'% of the trades now: faint':'the trades are blowing');};
 // skip(days) from the console (v11.76): the world clock moved on by that many game days, in play — for looking at what a clock brings (a moult, a hatch, a
 // brood's losses) without waiting for it; the ledger's model catches up over its next ticks (ecology.js ECO_MAX_STEP), the broods lazily (line.js
