@@ -4,6 +4,8 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.387 (24 Dec 2026): the low sands from the air** (scene.js `FAR_TWIN.low`; atmosphere.js `shoreD`, `shoreSurf`, `SHORE.dry/surf/lace`; test/motion.js `bars`). The sea was drawn white over dry sand and showed wherever the near ground wore the far land's coarse shape. Low ground keeps its true shape, no water over dry ground, breakers by the true depth. Ask: the bars in motion; the surf patches.
+
 **v11.386 (24 Dec 2026): the sun's glare is white near the eye too** (scene.js `SEA_OUT_GLSL`, `seaFogFrag`). The surface is a blend, and its glint was cut to white before the blend took its share: a third of white. The curve comes after the share now. Every sparkle at sea level is brighter by it, and the finest ripples bend (`RIP_BEND`), or they were a lattice of dots. Ask: is the road too bright, from the air and at sea level; by the moon?
 
 **v11.385 (24 Dec 2026): whirlpools, and a waterspout that throws** (src/whirl.js `WHL`, `whirlAt`, `whirlKnock`; spout.js `SPT_W`; WATER.md Part 7). Found behind sills in the tide, running with it. The person: it may kill only if believable, never by an invisible hitbox; so only rock hurts. `cloud('whirlpool')`, `whirls()`. Ask: how it is to be in one; too strong or weak; the roar; too many near the start?
@@ -12,10 +14,9 @@ Add the new version's paragraph at the top; take out what is no longer true; kee
 
 **v11.383 (23 Dec 2026): a sea with a gale on it** (world.js `GALE`, `WAVES`' g, `orbitAt`; atmosphere.js `GFOAM`; WATER.md Part 6). A gale every ~9 game days: 20 m/s, a 6 m sea behind it, foam. The waves carry the player and what swims near. `cloud('gale')` or creative's `gale`. Ask: how it is in motion; whether being moved spoils aiming.
 
-**v11.382 (23 Dec 2026): the rain** (clouds.js `RAINC`; atmosphere.js `RAIND`; CLOUDS.md §25). It was one upright cylinder: a disc from above, a grey box from beside. Now five leaning cores a shower that come and go, soft sheets of the cloud's own grey; the drops are the vertex shader's, more and deeper. `cloud('rain')` or creative's `rain`. Ask: is it now too faint from afar; is it enough when you are in it?
-
 ## Open
 
+- **From v11.382, still to ask:** is the rain too faint from afar; is it enough when you are in it?
 - **From v11.380, still to ask:** does `v` feel like `n`; is `n` still wanted?
 - **From v11.379, still to ask:** does the world from above run smoothly at the top?
 - **From v11.378, still to ask:** the flyer's beat in motion, the camera at take-off, is it too blue?
@@ -29,7 +30,7 @@ Add the new version's paragraph at the top; take out what is no longer true; kee
 - **From v11.364, still to ask:** F8 and F9 at `tp(207541,31250,-48)`: the clouds' march under water, now only where the window shows the sky.
 - **From v11.363, still to ask:** F8 at #371's pose, then an F9: the stipe's fix (a depth pre-pass, cheaper pixels, or fewer vertices) waits on the flora's split.
 - **From v11.361, still to probe on the 4060:** the peak and the tower (F8 there).
-- **From v11.360, still to ask:** the coast's flicker from the air, and the "something is loading in when I rotate" not reproduced: an F9 at that moment (`at(99562,762.8,-14635,0.61,-0.37,2.54,2.58)`, slabs of flat sand at the upper left).
+- **From v11.360, still to ask:** the coast's flicker from the air (most likely v11.387's), and the "something is loading in when I rotate" not reproduced: an F9 at that moment (`at(99562,762.8,-14635,0.61,-0.37,2.54,2.58)`, slabs of flat sand at the upper left).
 - **From v11.359, still to ask:** a quick look round 100 m up at the person's place, at night and by day: no print of the body's tail on the clouds in a fast turn (CHANGELOG v11.359).
 - **From v11.356, still open:** the sea at 2 km (test/motion.js; CHANGELOG v11.356). The disc at 1 km on high is gone: 3.74 when held, 1.38 at v11.366 already (measured at v11.367; which version did it is not known).
 - **The clouds' budget** (v11.352, CLOUDS.md §15; since v11.361 §18: most of what the probes called the clouds was the dome's hidden march — measure again first): ask the person to try, in the preview, `cloudPx(0.45)` and `cloudPx(0.2)` against
