@@ -4,6 +4,8 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.386 (24 Dec 2026): the sun's glare is white near the eye too** (scene.js `SEA_OUT_GLSL`, `seaFogFrag`). The surface is a blend, and its glint was cut to white before the blend took its share: a third of white. The curve comes after the share now. Every sparkle at sea level is brighter by it, and the finest ripples bend (`RIP_BEND`), or they were a lattice of dots. Ask: is the road too bright, from the air and at sea level; by the moon?
+
 **v11.385 (24 Dec 2026): whirlpools, and a waterspout that throws** (src/whirl.js `WHL`, `whirlAt`, `whirlKnock`; spout.js `SPT_W`; WATER.md Part 7). Found behind sills in the tide, running with it. The person: it may kill only if believable, never by an invisible hitbox; so only rock hurts. `cloud('whirlpool')`, `whirls()`. Ask: how it is to be in one; too strong or weak; the roar; too many near the start?
 
 **v11.384 (23 Dec 2026): lightning** (src/bolt.js `BOLT`; audio.js `thunder`; CLOUDS.md §26). In a gale and in a third of the still season's showers: the sky's swell (`K.flash`), the cloud lit from inside, a forked channel, thunder by the distance. At most three strokes a second. `cloud('lightning')`. Ask: the flash in motion, the thunder, how often.
@@ -12,15 +14,13 @@ Add the new version's paragraph at the top; take out what is no longer true; kee
 
 **v11.382 (23 Dec 2026): the rain** (clouds.js `RAINC`; atmosphere.js `RAIND`; CLOUDS.md §25). It was one upright cylinder: a disc from above, a grey box from beside. Now five leaning cores a shower that come and go, soft sheets of the cloud's own grey; the drops are the vertex shader's, more and deeper. `cloud('rain')` or creative's `rain`. Ask: is it now too faint from afar; is it enough when you are in it?
 
-**v11.381 (23 Dec 2026): one long frame a game, gone** (ecology.js `ecoSettleGen`, `ECO_PACE`). The ledger's opening census ended in one frame of 150-230 ms; it is settled a few pieces a frame now, to the same numbers.
-
 ## Open
 
 - **From v11.380, still to ask:** does `v` feel like `n`; is `n` still wanted?
 - **From v11.379, still to ask:** does the world from above run smoothly at the top?
 - **From v11.378, still to ask:** the flyer's beat in motion, the camera at take-off, is it too blue?
 - **From v11.376:** is the `n` trip the right length; is unhurt right as creative's default?
-- **From v11.375, still to ask:** is the band over the clouds gone in motion; is the sea from the air right, or too busy? The sun's glare has a dull grey middle near the eye (BACKLOG A5).
+- **From v11.375, still to ask:** is the band over the clouds gone in motion; is the sea from the air right, or too busy?
 - **From v11.374, still to ask:** is the sunset too orange or not enough; is the shade under a cloud right on land; a new game opens in a milky sea of ~10 days: wanted?
 - **From v11.373, still to ask:** does the far land's hand-over at ~1.5 km read as a step; is its grain too much or too little?
 - **From v11.371, still to ask:** the flyer's name; whether lift is where the clouds say. Is the stall fair, is space enough (v11.372)? Next for it (FLIGHT.md decided 3): feeding, colonies, other flyers, the islands' flightless ones.

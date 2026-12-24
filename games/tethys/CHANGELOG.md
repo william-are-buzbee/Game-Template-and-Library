@@ -18188,3 +18188,21 @@ The last of the three storms. On whether one may kill, the person: *"Absolutely 
 **Checked:** `check:quick`, the build, types, lint. A new test, whirl.js: where and when, the funnel's slope against the spin's, the shader's funnel against the sim's, the founders swum through two of them, what hurts and what does not, what a spout throws. Then both tiers of whirl, smoke and fly; sea, sky, player, snow, audio, simrand, physics, combat, deopts; in the browser three187, boot, flatten, creative, gpu.js at forest, coast, shore, canopy and atoll (the places with one near), the one-shots and the coast's mix.
 
 **Unseen, ask in this order:** (1) How it is to be in one: the turning is stills and numbers from here. (2) Is a whirlpool too strong, or too weak? (3) Its roar, which is the breakers' bed. (4) Are there too many near the start?
+
+## v11.386 — the sun's glare is white near the eye too (24 Dec 2026)
+
+The person: *"Fix the grey sun glare."* (BACKLOG A5.) From the air the sun's road was a mid grey out to about 700 m and white beyond it, with a curved edge between; at sea level its sparkles were the same grey.
+
+- **Why:** the near sea is see-through, so it is laid over what is under it at its cover: about a third where you look down on it. The sun's glint on it is 6 to 20 times white. It was cut to white first, and the third taken after: a third of white. The far sea is opaque, so it never lost any.
+- **Now** the share is taken first and the highlights' curve after, as on the far sea, and a glint brighter than the cover hides what is behind it, as a glare does.
+- **Where nothing on the surface is near white, it is the same to the bit:** the sea's colour, the sky in it, and everything seen from under the water.
+- **The finest ripples bend.** Within ~10 m of the eye they were three perfectly straight trains, and their crossings a lattice of dots, which showed once the sparkle was bright. Each is now moved by the slope of the longer ripple it rides.
+- The guess ruled out in v11.375 (the 8 bits a pixel holds) was half of it: the highlights' curve cuts to white before those do, so undoing one alone changed nothing.
+
+**What it cost** (software WebGL, 640×360, 9 m over the sunlit sea, the old lines and the new by turns in one page, three times each): the drawn frame 393 to 401 ms before, 388 to 392 after: nothing to see. No draws, no uploads.
+
+**Looked at,** before and after: 9 and 300 m up by day and under a low sun, 1 km up by day, under a high moon, in a gale, facing away from the sun, and just after sunset (unchanged: there is no glint). The far edge of the near sea no longer shows in the sun's road.
+
+**Checked:** `check:quick`, the build, types, lint; sea.js, with the new line's arithmetic in it (nothing under white changed, a glint 8 times white comes out white, nothing darkened). Then both tiers of sea, smoke and sky, and horizon.js; in the browser three187, flatten, boot and gpu.js at high, open, coast and shore.
+
+**Unseen, ask in this order:** (1) Is the road too bright now, from the air or swimming at the surface? (2) The sparkle in motion: stills only from here. (3) Moonlight on the water is near white too: right, or too much?
