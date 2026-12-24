@@ -46,11 +46,12 @@ function menuSlots(){
   mslotsEl.innerHTML=saveList.map(r=>{const conf=menu.confirm===r.id,sp=r.specId&&r.specId!==r.clade?r.specId:''; // the list is the slots' summaries (v11.195, save.js slotSum) // a spec that is no preset shows its own id (v11.68)
     return '<div class="slot" data-id="'+escH(r.id)+'"><b>'+escH(r.name||'game')+'</b><span>'+escH(sp||nameOf(r.clade))+'</span>'+(r.gens>1?'<span>gen '+r.gens+'</span>':'')+'<span>'+fmtPlay(+r.playT||0)+'</span>'+(r.creative?'<span>creative</span>':'')+(r.over?'<span>the line ended</span>':'')+'<span>'+fmtAgo(+r.played||+r.made||Date.now())+'</span>'+(r.dead?'<span>'+r.dead+' dead · '+escH(r.cause)+'</span>':'')+'<i data-act="export">export</i><i data-act="del"'+(conf?' class="warn"':'')+'>'+(conf?'sure?':'delete')+'</i></div>';}).join('');
 }
-function menuGo(fn){ // a quick fade to black round a change of world (a game starting, the menu coming back); the fade's own 1.8 s is the boot's and death's
+function menuGo(fn,how){ // how (v11.389): 'now' lifts the black at once (the picker, which needs no ground), 'draw' draws first even with the ground all there (a game out of the picker)
+  // a quick fade to black round a change of world (a game starting, the menu coming back); the fade's own 1.8 s is the boot's and death's
   if(menu.busy)return;menu.busy=true;fadeEl.style.transition='opacity .35s';fadeEl.style.opacity=1;
-  setTimeout(()=>{HOLD.arm=true;try{fn();}finally{HOLD.arm=false;}worldHold(()=>{menu.busy=false;fadeEl.style.opacity=0;setTimeout(()=>{fadeEl.style.transition='';},500);});},380); // v11.388: the black stays till the place is built (save.js HOLD)
+  setTimeout(()=>{HOLD.arm=true;try{fn();}finally{HOLD.arm=false;}const up=()=>{menu.busy=false;fadeEl.style.opacity=0;setTimeout(()=>{fadeEl.style.transition='';},500);};if(how==='now')up();else worldHold(up,how==='draw');},380); // v11.388: the black stays till the place is built (save.js HOLD)
 }
-function menuTurn(p){const s=p==='found'?STAGE:pick.shot?{x:pick.shot.p[0],z:pick.shot.p[2]}:null;if(menu.home||s&&!crvReady(s.x,s.z))menuGo(()=>{menuPage(p);cellsAround();});else menuPage(p);} // to the founders and back (v11.377): from one of the title's views the stage is a world away, so through the short fade, its ground built behind it; v11.388: and from the place you last left, whose world has no stage either
+function menuTurn(p){if(p==='found'){menuGo(()=>menuPage(p),'now');return;}const s=pick.shot?{x:pick.shot.p[0],z:pick.shot.p[2]}:null;if(s&&!crvReady(s.x,s.z))menuGo(()=>{menuPage(p);cellsAround();});else menuPage(p);} // to the founders and back, through the short fade (v11.377; v11.389: the founders at once, no world to wait for; back, the title's ground built again behind it if it went)
 function choose(c,pos,yaw,pitch){ // into play as clade c (an index or the clade), at pos (the stage by default, player.js STAGE): the body, the cells round it, the mode
   const C=typeof c==='number'?CLADES[c]:c;
   playerBody(C,pos||V3(STAGE.x,dispY,STAGE.z),yaw,pitch);cellsAround();

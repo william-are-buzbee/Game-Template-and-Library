@@ -54,8 +54,8 @@ One camera, four uses: the live map, the way to travel, choosing the animal (cre
 *"making the game as easy to run as possible"*; *"I think we could be smarter about how much we throw that around"* (the renderings of the world).
 
 1. **Built, v11.388:** the hole in the first frames; the title where you last were or died; the tilde bar.
-2. **To discuss: the picker.** *"a better way to select a character at start that doesn't involve loading in a pretty looking shallows area. Not sure at all what to do for a character selector."* Proposed: the animals alone
-   in dark open water, no ground and no plants, so it opens at once; the start's own world is built while one is chosen, so the game opens at once too. Waits for the person's answer.
+2. **Built, v11.389: the picker.** *"a better way to select a character at start that doesn't involve loading in a pretty looking shallows area."* The animals alone in dark open water, the start built behind them
+   (24 Dec 2026: *"yes that's a great idea for the character select. Go for it"*).
 3. **Low by default?** The person's picture says `low`, the GPU at 12 ms: a report (F9) would say why.
 
 ## Already in hand (HANDOFF.md)

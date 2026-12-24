@@ -219,7 +219,7 @@ function worldClear(){ // every cell out (the living written into the ledger), a
 // built at once: behind the black the frames do nothing but build (HOLD.ms of each), a line showing how far, and the black lifts when the cells stand and the far regions do, or HOLD.most has gone since the black and only
 // far regions are missing (the horizon's own land stands in for those: CRV.fill). Under the water the far regions are past sight, and only the water's maps are waited for. The sim waits with it. `arm`: set round what changes the world, so its cellsAround builds nothing.
 const HOLD={on:false,arm:false,far:false,lift:null,t0:0,n0:0,n:0,ms:40,most:4000,max:12000,settle:3};
-function worldHold(lift){const f=farPending(),n=cellsPending()+(player.pos.y<TIDE-2?0:f);if(f)CRV.fill=true;if(!n){lift();return;}HOLD.on=true;HOLD.far=false;HOLD.lift=lift;HOLD.t0=performance.now();HOLD.n0=Math.max(1,n);HOLD.n=0;if(holdEl&&n){if(holdBar)holdBar.style.transform='scaleX(0)';holdEl.classList.add('on');}}
+function worldHold(lift,draw){const f=farPending(),n=cellsPending()+(player.pos.y<TIDE-2?0:f);if(f)CRV.fill=true;if(!n&&!draw){lift();return;} /* draw: ground never drawn yet: the first draws behind the black all the same (v11.389) */HOLD.on=true;HOLD.far=false;HOLD.lift=lift;HOLD.t0=performance.now();HOLD.n0=Math.max(1,n);HOLD.n=0;if(holdEl&&n){if(holdBar)holdBar.style.transform='scaleX(0)';holdEl.classList.add('on');}}
 function holdFrame(){ // main.js loop: true while the frame is the hold's alone (nothing stepped, nothing drawn); then a few whole frames behind the black, for the first draws' uploads, and it lifts
   const a=performance.now(),el=a-HOLD.t0;manageChunks(HOLD.ms);if(!cellsPending()||!HOLD.far)manageFar(HOLD.far?Math.max(1,HOLD.ms-(performance.now()-a)):1);HOLD.far=true;
   const wet=player.pos.y<TIDE-2,c=cellsPending(),f=wet?(mapsPending()?1:0):farPending(),i=holdBar;if(i)i.style.transform='scaleX('+clamp(1-(c+f)/HOLD.n0,0,1).toFixed(3)+')';
@@ -237,10 +237,12 @@ function playerBody(C,pos,yaw,pitch){ // the player's body built and placed as t
   camera.position.copy(pos).add(V3(0,2,8));snapMed=true;seeSpec(C.spec.id);
 }
 function playerDrop(){const P=player;if(!P.g)return;releaseAll(P);for(const c of creatures)if(c.target===P)dropTarget(c);ghostBody(P.g,false);scene.remove(P.g);P.g.traverse(o=>{if(o.geometry)o.geometry.dispose();});P.g=null;P.b=null;P.anim=null;P.dead=true;P.fp=false;P.hold=null;P.held=0;P.grab=null;}
-function startNew(C){ // a new game (menu.js): a fresh ledger, the clock at boot, the player in shallows at random as the clade, a walker on the strand (v11.280, v11.309, player.js startSpot; the peak to v11.279; #stage: at the stage, as the tests start), a new slot written at once so continue lists it
-  crvReset();worldClear();ecoReset();fallsIn([]);t=0;clockH=0;TIDE=tideAt(0);hazeSnap=true;GALE.on=false;SKY.galeK=0;BOLTS.length=RUMBLE.length=0;whirlOff();
+function worldNew(){crvReset();worldClear();ecoReset();fallsIn([]);newClock();} // a new game's world: every cell out, a fresh ledger, the clock at boot. By the picker as it opens (v11.389, pick.js), else by startNew
+function newClock(){t=0;clockH=0;TIDE=tideAt(0);hazeSnap=true;eyeSnap=true;GALE.on=false;SKY.galeK=0;BOLTS.length=RUMBLE.length=0;whirlOff();}
+function startNew(C,at){ // a new game (menu.js): a fresh ledger, the clock at boot, the player in shallows at random as the clade, a walker on the strand (v11.280, v11.309, player.js startSpot; the peak to v11.279; #stage: at the stage, as the tests start), a new slot written at once so continue lists it
+  if(at)newClock();else worldNew(); // at (v11.389): the place the picker made ready, its world already the new game's
   curSave={id:'s'+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36),name:saveName(),made:Date.now(),played:Date.now(),playT:0};playT=0;
-  lineStart(C);if(HASH_FLAGS.indexOf('stage')>=0)choose(C);else{const p=startSpot(C);choose(C,p,C.flies?flyYaw(p):Math.random()*TAU);}saveNow();saveRefresh();
+  lineStart(C);if(HASH_FLAGS.indexOf('stage')>=0)choose(C);else{const p=at||startSpot(C);choose(C,p,C.flies?flyYaw(p):Math.random()*TAU);}saveNow();saveRefresh();
 }
 function startFrom(rec){ // continue a slot (menu.js): the clock and the ledger as saved, the player where it was
   if(rec.over)return false; // the line ended (v11.69): nothing to continue as
