@@ -48,9 +48,9 @@ function menuSlots(){
 }
 function menuGo(fn){ // a quick fade to black round a change of world (a game starting, the menu coming back); the fade's own 1.8 s is the boot's and death's
   if(menu.busy)return;menu.busy=true;fadeEl.style.transition='opacity .35s';fadeEl.style.opacity=1;
-  setTimeout(()=>{fn();menu.busy=false;setTimeout(()=>{fadeEl.style.opacity=0;setTimeout(()=>{fadeEl.style.transition='';},500);},120);},380);
+  setTimeout(()=>{HOLD.arm=true;try{fn();}finally{HOLD.arm=false;}worldHold(()=>{menu.busy=false;fadeEl.style.opacity=0;setTimeout(()=>{fadeEl.style.transition='';},500);});},380); // v11.388: the black stays till the place is built (save.js HOLD)
 }
-function menuTurn(p){if(menu.home)menuGo(()=>{menuPage(p);cellsAround();});else menuPage(p);} // to the founders and back (v11.377): from one of the title's views the stage is a world away, so through the short fade, its ground built behind it
+function menuTurn(p){const s=p==='found'?STAGE:pick.shot?{x:pick.shot.p[0],z:pick.shot.p[2]}:null;if(menu.home||s&&!crvReady(s.x,s.z))menuGo(()=>{menuPage(p);cellsAround();});else menuPage(p);} // to the founders and back (v11.377): from one of the title's views the stage is a world away, so through the short fade, its ground built behind it; v11.388: and from the place you last left, whose world has no stage either
 function choose(c,pos,yaw,pitch){ // into play as clade c (an index or the clade), at pos (the stage by default, player.js STAGE): the body, the cells round it, the mode
   const C=typeof c==='number'?CLADES[c]:c;
   playerBody(C,pos||V3(STAGE.x,dispY,STAGE.z),yaw,pitch);cellsAround();
@@ -62,7 +62,7 @@ function choose(c,pos,yaw,pitch){ // into play as clade c (an index or the clade
 function toMenu(){ // play to the menu (esc with the pointer free): the game saved, the world cleared, the peak's cells back under the menu's camera
   if(mode!=='play'||menu.busy)return;const wid=curSave?curSave.id:null;saveLeave();unlock(); // wid (v11.189): the world under the menu is this slot's still — continue goes straight back in; saveLeave (v11.204): the save walked through the fade, not at the key
   const shot=camNow(); // the camera as it is: the title screen opens from here (v11.47.2)
-  menuGo(()=>{const wrec=saveFinish(wid);curSave=null;playerDrop();mode='menu';worldClear();menuCam(shot);cellsAround();menu.worldOf=wid;menu.worldRec=wrec&&wrec.id===wid?wrec:null;menuEl.classList.remove('gone');menuPage('main');menuRise(MENU_RISE_BACK);hintEl.style.opacity=0;menuRefresh();});
+  menuGo(()=>{const wrec=saveFinish(wid);worldLeave();curSave=null;playerDrop();mode='menu';menuCam(shot);menu.worldOf=wid;menu.worldRec=wrec&&wrec.id===wid?wrec:null;menuEl.classList.remove('gone');menuPage('main');menuRise(MENU_RISE_BACK);hintEl.style.opacity=0;menuRefresh();});
 }
 document.getElementById('mnew').addEventListener('click',()=>{if(mode==='menu'&&menu.page==='main')menuTurn('found');}); // v11.75: the founder's list (the finback was the start to v11.74)
 document.getElementById('mfback').addEventListener('click',()=>{if(mode==='menu')menuTurn('main');});

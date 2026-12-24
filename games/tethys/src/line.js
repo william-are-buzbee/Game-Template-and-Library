@@ -254,8 +254,8 @@ function lineContinue(x,cause){ // you are the child now, where and as it is (LI
   L.died=r3(t);L.cause=cause||'';
   curSave.line.push(lifeNew(spec,L.preset,curSave.line.length-1,born,grown));
   const C=lifeClade(lineCur(),lineScale(lineCur()));
-  playerBody(C,pos,yaw,0);if(x.c){player.hunger=x.c.hunger;player.starveT=x.c.starveT;}cellsAround();snapMed=true; // the child's stomach as it was (v11.73); a hatchling's is full
-  setTimeout(()=>{fadeEl.style.opacity=0;},300);sparkStart();saveSoon();
+  playerBody(C,pos,yaw,0);if(x.c){player.hunger=x.c.hunger;player.starveT=x.c.starveT;}snapMed=true; // the child's stomach as it was (v11.73); a hatchling's is full
+  worldHold(()=>{fadeEl.style.opacity=0;sparkStart();});saveSoon(); // v11.388: once its place is built (save.js HOLD)
 }
 // ---------- the sparkle (LINEAGE §7): the one mark of the magic, and here only at the handover ----------
 // A four-point star on the screen with a short trail: it comes down from high in the view onto the child the camera now looks at, flickers

@@ -243,7 +243,11 @@ body.creator #title{opacity:0!important}
 body.abv #compass,body.abv #biome{opacity:0!important}
 body.crvcam #compass,body.crvcam #biome{opacity:0!important}
 #fxnote{font-size:11px;letter-spacing:.2em;opacity:.45;margin-top:10px;text-align:center}
-#stats{position:fixed;top:10px;left:12px;display:none;font:11px/1.5 Menlo,Consolas,monospace;color:rgba(225,235,240,.92);background:rgba(0,0,0,.55);padding:4px 8px;border-radius:3px;white-space:pre;pointer-events:none}
+#stats{position:fixed;top:10px;left:12px;max-width:calc(100vw - 40px);display:none;font:11px/1.5 Menlo,Consolas,monospace;color:rgba(225,235,240,.92);background:rgba(0,0,0,.55);padding:4px 8px;border-radius:3px;white-space:pre-wrap;pointer-events:none}
+#stats::first-line{font-size:13px;color:#fff}
+#holdline{position:fixed;left:50%;top:50%;width:120px;margin-left:-60px;height:1px;background:rgba(215,225,232,.10);overflow:hidden;pointer-events:none;opacity:0;transition:opacity .2s} /* v11.388 (save.js HOLD): a world being built behind the black */
+#holdline.on{opacity:1;transition:opacity .5s .3s}
+#holdline i{position:absolute;inset:0;background:rgba(215,225,232,.5);transform-origin:left;transform:scaleX(0);transition:transform .35s}
 </style>
 </head>
 <body>
@@ -274,6 +278,7 @@ body.crvcam #compass,body.crvcam #biome{opacity:0!important}
 <div id="abv"><svg><polyline id="abvway"/></svg><div id="abvme"></div><div id="abvat"></div><div id="abvl"></div><div id="abvgo"></div></div>
 <div id="wmap"><canvas id="wmapc"></canvas><div id="wmapl"></div></div>
 <div id="fade" class="layer"></div>
+<div id="holdline"><i></i></div>
 <canvas id="spark" class="layer"></canvas>
 <div id="stats"></div>
 <!--SCRIPTS-->
