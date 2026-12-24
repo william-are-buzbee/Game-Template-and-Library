@@ -102,7 +102,7 @@ function wcKeepMaps(){if(WC.hit.maps){if(!WC.hit.cau)for(const k of ['mapC','map
 // 24 texels. The overlap is rolled (every map, raw and blurred), the centre and the texture move together, and the uncovered strips — at least a
 // quarter of the window from the player, where no far region stands (they are dropped at FAR_DROP) — are filled coarse a slice a frame and
 // blurred; the regions refine them when they are built there, as at boot. Only when the world is wider than the window: since v11.106 (±WHALF).
-const WM_MOVE=Math.max(WX1-WX0,WZ1-WZ0)>2*WM_HALF;let wmGen=null,wmShifts=0;
+const WM_MOVE=Math.max(WX1-WX0,WZ1-WZ0)>2*WM_HALF;let wmGen=null,wmShifts=0,wmEpoch=0; // wmEpoch (v11.390): how often the window was filled afresh, nothing of it rolled: a region's block is as fine as the region made it while its stamp (reg.wm) is this
 function wmRecentre(px,pz){if(!WM_MOVE||wmGen)return;if(Math.max(Math.abs(px-WM_O[0]),Math.abs(pz-WM_O[1]))<WM_HALF/2)return;
   const I=Math.round(((px-WM_A)/WM_T-WM_N/2)/24)*24,J=Math.round(((pz-WM_A)/WM_T-WM_N/2)/24)*24;if(I!==WM_I0||J!==WM_J0)wmGen=wmShiftGen(I-WM_I0,J-WM_J0);}
 // v11.380: a slice is a few ms. It was the roll through a copy of every map (40 ms), 32 rows filled at a time (25) and a strip blurred in one go (up to 180): a freeze at the end of every long trip and now and then in a
@@ -110,15 +110,18 @@ function wmRecentre(px,pz){if(!WM_MOVE||wmGen)return;if(Math.max(Math.abs(px-WM_
 // regions need not wait for the rest (manageFar) where the far sea has the wide map to show meanwhile (wmFar: horizon.js wideK). A move past the whole window rolls nothing and fills once, not twice.
 const WM_BOX=120;let wmMid=false,wmFar=false;
 function wmRoll(A,c,di,dj){const N=WM_N,i0=Math.max(0,-di),i1=Math.min(N,N-di),a=dj<0?N-1:0,s=dj<0?-1:1;for(let q=0,j=a;q<N;q++,j+=s){const k=j+dj;if(k>=0&&k<N)A.copyWithin((j*N+i0)*c,(k*N+i0+di)*c,(k*N+i1+di)*c);}}
-function* wmShiftGen(di,dj){const N=WM_N,over=Math.abs(di)<N&&Math.abs(dj)<N,c0=N/2-WM_BOX,c1=N/2+WM_BOX;wmMid=false;wmFar=!over;if(over){wmRoll(WM_DATA,4,di,dj);wmRoll(FM_DATA,4,di,dj);wmUpload();}
+function* wmShiftGen(di,dj){const N=WM_N,over=Math.abs(di)<N&&Math.abs(dj)<N,c0=N/2-WM_BOX,c1=N/2+WM_BOX;wmMid=false;wmFar=!over;if(!over)wmEpoch++;if(over){wmRoll(WM_DATA,4,di,dj);wmRoll(FM_DATA,4,di,dj);wmUpload();}
   WM_I0+=di;WM_J0+=dj;WM_O[0]=WM_A+WM_I0*WM_T+WM_HALF;WM_O[1]=WM_A+WM_J0*WM_T+WM_HALF;wmShifts++;yield;
   if(over)for(const [A,c] of /** @type {[Float32Array,number][]} */([[wmRaw,4],[fmRaw,1],[wfRaw,1],[pgRaw,1],[pfRaw,1]])){wmRoll(A,c,di,dj);yield;}
   const S=[];if(!over)S.push([0,N,0,N]);else{if(di>0)S.push([N-di,N,0,N]);if(di<0)S.push([0,-di,0,N]);if(dj>0)S.push([0,N,N-dj,N]);if(dj<0)S.push([0,N,0,-dj]);}
   let any=false;for(const [a0,a1,b0,b1] of S){const x0=Math.max(a0,c0),x1=Math.min(a1,c1),y0=Math.max(b0,c0),y1=Math.min(b1,c1);if(x0>=x1||y0>=y1)continue;any=true;for(let j=y0;j<y1;j+=4){wmFill(x0,x1,j,j+4,4);if((j&15)===12)yield;}wmBlurN(x0-1,x1+1,y0-1,y1+1);yield;}
-  if(any){wmUpload();yield;}wmMid=true;
+  yield* wmRefine(1200);if(any){wmUpload();yield;}wmMid=true;
   for(const [a0,a1,b0,b1] of S){for(let j=b0;j<b1;j+=4){if(j>=c0&&j<c1){if(a0<c0)wmFill(a0,Math.min(a1,c0),j,j+4,4);if(a1>c1)wmFill(Math.max(a0,c1),a1,j,j+4,4);}else wmFill(a0,a1,j,j+4,4);yield;} // the box is done, and a region may have refined it since
     for(let j=b0-1;j<b1+1;j+=16){wmBlurN(a0-1,a1+1,j,Math.min(b1+1,j+16));yield;}}
-  wmUpload();wmFar=false;}
+  yield* wmRefine(1e9);wmUpload();wmFar=false;}
+// v11.390: the blocks of regions that stand already where the window comes to (the start built while the picker's window was the islet's; the title's, come back to): each as fine as a region built now makes its own
+function* wmRefine(R){const tn=FR*6;for(const reg of farList.slice()){if(reg.wm===wmEpoch||Math.hypot(reg.cx-WM_O[0],reg.cz-WM_O[1])>R)continue;const a=reg.ri*tn-WM_I0,b=reg.rj*tn-WM_J0;if(a<0||b<0||a+tn>WM_N||b+tn>WM_N)continue;
+  for(let j=b;j<b+tn;j+=6){wmFill(a,a+tn,j,j+6,1);yield;}wmBlurN(a-1,a+tn+1,b-1,b+tn+1);reg.wm=wmEpoch;yield;}}
 
 // ---------- big structures ----------
 // Where every structure stands, per cell, from the analytic terrain and a per-(cell, type) rng: computed on
@@ -492,7 +495,7 @@ function* genRegion(ri,rj){
   const ci0=ri*FR,cj0=rj*FR,x0=ci0*CELL-HALF,z0=cj0*CELL-HALF,[ox,oz]=originOf(x0,z0); // v11.110: the region's group at its corner, everything in it local
   // the water map block first: the fog reads it every frame
   const tn=FR*6,ti=ri*tn-WM_I0,tj=rj*tn-WM_J0,a0=Math.max(0,ti),a1=Math.min(WM_N,ti+tn),b0=Math.max(0,tj),b1=Math.min(WM_N,tj+tn); // the region's block on the window (v11.104), clipped to it
-  if(a0<a1&&b0<b1){for(let j=b0;j<b1;j+=6){wmFill(a0,a1,j,Math.min(b1,j+6),1);yield;}wmBlur(a0-1,a1+1,b0-1,b1+1);yield;}
+  const wmE=ti>=0&&tj>=0&&ti+tn<=WM_N&&tj+tn<=WM_N?wmEpoch:-1;if(a0<a1&&b0<b1){for(let j=b0;j<b1;j+=6){wmFill(a0,a1,j,Math.min(b1,j+6),1);yield;}wmBlur(a0-1,a1+1,b0-1,b1+1);yield;}
   // heights on the region's grid plus a one-vertex ring outside it (for slopes at the edge)
   const N=FG+2,hg=new Float32Array(N*N),fg=new Float32Array(N*N*NF);let minH=1e9,maxH=-1e9;
   for(let jj=0;jj<N;jj++){
@@ -514,7 +517,7 @@ function* genRegion(ri,rj){
   if(wd){let W=wd;if(P.length/3>FG*FG){W=new Float32Array(P.length/3*4);W.set(wd);for(let v=FG*FG;v<P.length/3;v++)W[v*4+2]=1;}geo.setAttribute('aWood',new THREE.BufferAttribute(W,4));} // the apron's vertices (past the world's edge, the open floor) carry none
   geo.computeVertexNormals();
   const mesh=new THREE.Mesh(geo,TERRAIN_MAT);mesh.frustumCulled=false;
-  const reg={ri:ri,rj:rj,ci0:ci0,cj0:cj0,cx:x0+FR*CELL/2,cz:z0+FR*CELL/2,hg:hg,N:N,geo:geo,group:new THREE.Group(),sphere:null,imps:[],ext:ext,lods:[],lodAll:-1,lodP:[0,0,0],nearM:0,hz:null,cr:null,y0:minH,y1:Math.max(maxH,minH)+WOOD_TOP}; /* hz, cr (v11.343): the crowns' group in the horizon pass and their lists (crownPack); y0, y1 the span their roots can stand in (WOOD_TOP: the ground between the grid's points) */ /* lods, lodAll, lodP: the kits' light copies (farLod; lodAll −1 never packed, 1 all the copy, 0 split) */reg.group.position.set(ox,0,oz);
+  const reg={ri:ri,rj:rj,wm:wmE,ci0:ci0,cj0:cj0,cx:x0+FR*CELL/2,cz:z0+FR*CELL/2,hg:hg,N:N,geo:geo,group:new THREE.Group(),sphere:null,imps:[],ext:ext,lods:[],lodAll:-1,lodP:[0,0,0],nearM:0,hz:null,cr:null,y0:minH,y1:Math.max(maxH,minH)+WOOD_TOP}; /* hz, cr (v11.343): the crowns' group in the horizon pass and their lists (crownPack); y0, y1 the span their roots can stand in (WOOD_TOP: the ground between the grid's points) */ /* lods, lodAll, lodP: the kits' light copies (farLod; lodAll −1 never packed, 1 all the copy, 0 split) */reg.group.position.set(ox,0,oz);
   reg.group.add(mesh);
   const top=Math.max(maxH,0)+120; // structures stand up to ~100 over the ground
   reg.sphere=new THREE.Sphere(new THREE.Vector3(reg.cx,(minH+top)/2,reg.cz),Math.hypot(FR*CELL*0.71+80+ext,(top-minH)/2+(ext?600:0))); // an edge region's sphere takes its apron in (the void floor is ~550 under the apron)
@@ -629,7 +632,7 @@ function farCellChanged(i,j){ // the regions that can hold the cell's block: its
 const FAR_R=FAR+FR*CELL*0.71+500,FAR_DROP=FAR_R+900;
 function manageFar(budgetMs){
   const t0=performance.now(),px=player.pos.x,pz=player.pos.z;
-  wmRecentre(px,pz);const first=()=>wmGen&&!(wmMid&&wmFar&&WW.on>=1);while(first()&&performance.now()-t0<budgetMs)if(wmGen.next().done)wmGen=null; // the maps' window first (v11.104); after a trip past the whole of it, its middle, and the rest after the regions (v11.380)
+  if(!pick.on||!pick.hz)wmRecentre(px,pz);/* v11.390: once the islet's maps stand the window is its, whatever is built elsewhere */const first=()=>wmGen&&!(wmMid&&wmFar&&WW.on>=1);while(first()&&performance.now()-t0<budgetMs)if(wmGen.next().done)wmGen=null; // the maps' window first (v11.104); after a trip past the whole of it, its middle, and the rest after the regions (v11.380)
   if(first())return;
   if(!farGen){let best=null,bd=FAR_R*FAR_R;
     const L=FR*CELL,a0=Math.max(RX0,Math.floor((px-FAR_R+HALF)/L)),a1=Math.min(RX1,Math.floor((px+FAR_R+HALF)/L)),b0=Math.max(RZ0,Math.floor((pz-FAR_R+HALF)/L)),b1=Math.min(RZ1,Math.floor((pz+FAR_R+HALF)/L));

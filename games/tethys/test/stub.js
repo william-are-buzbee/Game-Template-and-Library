@@ -127,7 +127,7 @@ global.AudioContext=function(){this.sampleRate=48000;this.currentTime=0;this.sta
 global.__run=function(){
   let now=0;const frame=()=>{const f=raf;raf=null;__now+=16.7;now=__now;f(now);};
   for(let i=0;i<30;i++)frame();
-  const pick=+(process.env.PICK||1);if(pick===1){fire('mnew:click');fire('mfounders:click',{target:{dataset:{id:'needle'}}});}else global.__start(pick); // v11.47: the menu's `new game`, then (v11.75) the finback from the founder's list; the other clades start through the bare choose (smoke.js __start)
+  const pick=+(process.env.PICK||1);if(pick===1)global.__newGame('needle');else global.__start(pick); // v11.47: the menu's `new game`, then (v11.75) the finback from the founder's list; the other clades start through the bare choose (smoke.js __start)
   const key=(code,down)=>handlers['win:'+(down?'keydown':'keyup')].forEach(f=>f({code,preventDefault(){}}));
   // every listener, not the first (v11.31.4): zoo.js and lab.js register on the canvas and the window before input.js does, so
   // taking [0] meant the mouse never reached input.js at all — no bite, no look, for all of the fifteen hundred frames.
@@ -137,3 +137,5 @@ global.__run=function(){
     if(i%313===0)md({button:2});if(i%313===60)mu({button:2});} // the right button: the grab held for a second (combat.js, v11.31)
   return 'ran '+now.toFixed(0)+'ms';
 };
+// a new game as a hand makes it (v11.390, src/pick.js): new game, the black lifted, the founder's name to see it, then begin
+global.__newGame=function(id){const f=(k,d)=>{for(const h of global.__h[k]||[])h({target:{dataset:d||{}}});};f('mnew:click');const e=document.getElementById('fade');for(let i=0;i<600&&(!i||e.style.opacity!==0);i++)global.__step(1);f('mfounders:click',{id:id});f('mfounders:click',{go:'1'});};

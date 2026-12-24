@@ -222,7 +222,7 @@ const HOLD={on:false,arm:false,far:false,lift:null,t0:0,n0:0,n:0,ms:40,most:4000
 function worldHold(lift,draw){const f=farPending(),n=cellsPending()+(player.pos.y<TIDE-2?0:f);if(f)CRV.fill=true;if(!n&&!draw){lift();return;} /* draw: ground never drawn yet: the first draws behind the black all the same (v11.389) */HOLD.on=true;HOLD.far=false;HOLD.lift=lift;HOLD.t0=performance.now();HOLD.n0=Math.max(1,n);HOLD.n=0;if(holdEl&&n){if(holdBar)holdBar.style.transform='scaleX(0)';holdEl.classList.add('on');}}
 function holdFrame(){ // main.js loop: true while the frame is the hold's alone (nothing stepped, nothing drawn); then a few whole frames behind the black, for the first draws' uploads, and it lifts
   const a=performance.now(),el=a-HOLD.t0;manageChunks(HOLD.ms);if(!cellsPending()||!HOLD.far)manageFar(HOLD.far?Math.max(1,HOLD.ms-(performance.now()-a)):1);HOLD.far=true;
-  const wet=player.pos.y<TIDE-2,c=cellsPending(),f=wet?(mapsPending()?1:0):farPending(),i=holdBar;if(i)i.style.transform='scaleX('+clamp(1-(c+f)/HOLD.n0,0,1).toFixed(3)+')';
+  const wet=player.pos.y<TIDE-2,c=cellsPending(),f=wet?(mapsPending()?1:0):farPending()-(wmGen&&wmMid&&WW.on>=1?1:0)/* v11.390: the maps past the regions' reach fill after, as after a trip */,i=holdBar;if(i)i.style.transform='scaleX('+clamp(1-(c+f)/HOLD.n0,0,1).toFixed(3)+')';
   if((c||f&&(wet||el<HOLD.most))&&el<HOLD.max){HOLD.n=0;return true;}
   if(HOLD.n++<HOLD.settle)return false;HOLD.on=false;if(holdEl)holdEl.classList.remove('on');const g=HOLD.lift;HOLD.lift=null;if(g)g();return false;}
 // back to the title from play: the place you are in is the place it shows, so it stays as it stands (to v11.387 every cell went out and was built again). Not with a clutch or young of the line loaded, which are bound to

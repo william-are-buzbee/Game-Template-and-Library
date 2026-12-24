@@ -54,8 +54,8 @@ One camera, four uses: the live map, the way to travel, choosing the animal (cre
 *"making the game as easy to run as possible"*; *"I think we could be smarter about how much we throw that around"* (the renderings of the world).
 
 1. **Built, v11.388:** the hole in the first frames; the title where you last were or died; the tilde bar.
-2. **Built, v11.389: the picker.** *"a better way to select a character at start that doesn't involve loading in a pretty looking shallows area."* The animals alone in dark open water, the start built behind them
-   (24 Dec 2026: *"yes that's a great idea for the character select. Go for it"*).
+2. **Built, v11.390: the picker.** One real place: the swimmers under water, up through the surface for the flyer, a real islet for the walker (24 Dec 2026: *"it stays in the same general shot or area, you just move up for the bird and drop back down for
+   sea animals"*). v11.389's animals in empty water came first (*"yes that's a great idea for the character select. Go for it"*), and what it built behind them stays.
 3. **Low by default?** The person's picture says `low`, the GPU at 12 ms: a report (F9) would say why.
 
 ## Already in hand (HANDOFF.md)

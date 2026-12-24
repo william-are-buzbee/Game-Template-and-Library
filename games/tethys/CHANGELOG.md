@@ -18294,3 +18294,37 @@ The game's own frame is unchanged (gpu.js, shore).
 **Test changed, on purpose:** hold.js expected new game to wait for ground. It now expects the opposite.
 
 **Unseen, ask in this order:** (1) Does the row turn smoothly while the world builds behind it? (2) How long is the black after a click on a real machine? (3) Is it too dark, or too bare?
+
+## v11.390 — the picker is a place (24 Dec 2026)
+
+The person, before v11.389 was merged: *"we make a single world space that has open ocean like the character creator … if you pick a flyer, it merely brings you up to above the water line. Aquatic stays below, and land animals can have a small island (doesn't have to be a real place in Tethys, but that would be fun if we want to make it somewhere real, like minecrsfts classic starting seed image …). So it stays in the same general shot or area, you just move up for the bird and drop back down for sea animals."* v11.389's painted backdrop is gone.
+
+- **One real place, at one real hour** (pick.js `PICK.isle`, `PICK.hour`): an islet 60 m across and 5 m high, at `tp(-32261,-8233)`, at noon of the sixth day, calm, the tide low. The same clouds every time. The search found one such islet: small, alone, deep water by it, an open horizon behind.
+- **Three stations, all looking the same way.** The swimmers 12 m down in open water; up through the surface, the flyer; on ahead, the scuttle on the islet's top. The water beside the islet is green and its floor in sight, so the swimmers hang 3 km off, over 390 m, where it is the creator's blue. The camera crosses those 3 km as it breaks the surface, when only water can be seen.
+- **A click chooses, and the same again (or begin, or enter) starts.** The arrow keys go along the names. It was one click to start: now a click has something to show first.
+- **It still opens at once.** Behind it the islet is built, only what the shot shows; then the two starts, their far land too. A choice of the air or the land before the islet stands takes the camera to just under the surface, and on when it does.
+- **The horizon's land the shot needs is built while the title is idle** (`pickPrep`): on high it was most of the wait.
+- **The water's maps follow a start made ready elsewhere** (far.js `wmRefine`): regions that stand already get their fine blocks when the window comes to them. Back at the title they were coarse until now.
+- **A pale line on the sea's horizon, under water** (older than this; the creator had it too): the surface's far edge stops a pixel or two short of the sea line, and in clear open water the sky showed between. The dome and the sky now overlap there.
+
+**What it cost, and saved** (a session's machine, high and low; the times with the drawing left out, the starts at random, one run each, so rough):
+
+| | v11.388 | now |
+|---|---|---|
+| the picker's frame, under water (high) | 228 draws, 1,290,475 triangles | 44 draws, 240,707 |
+| over the water, on the islet (high) | | 157 draws, 1,500,425 and 1,463,046 |
+| click to picker | 3.1, 1.8 s | 0.6, 0.6 |
+| the flyer chosen at once: over the water after | | 2.8, 2.8 s, 1.7 of it the rise |
+| longest frame while waiting, while moving | | 40, 31 ms |
+| the flyer begun at once: black | 5.0, 4.7 s | 5.0, 2.8 |
+| the arrow begun at once | | 2.0, 1.7 |
+| a founder whose start stands (after some 14 s of looking on high, 5 on low) | | 0.8, 1.2 |
+| back to the title | | 1.1, 1.9 |
+
+Tried and dropped: the whole five-by-five and every far region round the islet before going up (28 s on high, 8 on low).
+
+**Checked:** `check:quick`, the build, lint, types; both tiers of hold (the picker's checks), player, fly and smoke; creative, maps, horizon, slots, ledger, rec, probe, creator, audio, glow, snow; in the browser boot, three187, wcache_page, horizon_page, depth_page and gpu.js at shore and glide; the picker on r187; pictures of each station, the rise and the drop, 1280×720 and 560×900.
+
+**Tests changed, on purpose:** a new game through the menu is now a choice and a begin (stub.js `__newGame`, used by smoke, audio, glow, snow); hold.js and player.js hold the new picker; horizon.js the dome's new cut.
+
+**Unseen, ask in this order:** (1) Does the rise feel like one shot, and is its pace right (1.7 s; 2.4 to the islet)? (2) Is one click to choose and one to begin right? (3) The black after begin on a real machine. (4) The flyer: right size, right bank?
