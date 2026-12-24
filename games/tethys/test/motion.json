@@ -38,6 +38,10 @@
   "body": {
    "ghost": 0.0004,
    "bodyShare": 0.033
+  },
+  "bars": {
+   "white": 0.0015,
+   "flip": 0.0092
   }
  },
  "low": {
@@ -79,6 +83,10 @@
   "body": {
    "ghost": 0.0003,
    "bodyShare": 0.033
+  },
+  "bars": {
+   "white": 0.0001,
+   "flip": 0.0071
   }
  }
 }

@@ -18206,3 +18206,28 @@ The person: *"Fix the grey sun glare."* (BACKLOG A5.) From the air the sun's roa
 **Checked:** `check:quick`, the build, types, lint; sea.js, with the new line's arithmetic in it (nothing under white changed, a glint 8 times white comes out white, nothing darkened). Then both tiers of sea, smoke and sky, and horizon.js; in the browser three187, flatten, boot and gpu.js at high, open, coast and shore.
 
 **Unseen, ask in this order:** (1) Is the road too bright now, from the air or swimming at the surface? (2) The sparkle in motion: stills only from here. (3) Moonlight on the water is near white too: right, or too much?
+
+## v11.387 — the low sands from the air (24 Dec 2026)
+
+The person, flying below the clouds: *"looking down at any kind of sandy area above the water line … shows this sortof flickering mixture of the color of the sand, the color of the ocean and the color of what looks like land that isn't loading in fully."* On high and on low.
+
+- **Why:** the sea was drawn over the dry sand too, solid white, and the ground was trusted to hide it. From the air it does not: past about 320 m from the eye the near ground takes the far land's coarser shape, 18 to 36 m between its points, and on a sand a metre high that is another shoreline. So the white came through in slabs, the sand in wedges, and both moved with the waves. Nothing was failing to load.
+- **Ground within 4 m of the sea keeps its true shape** to the edge of what is loaded; above 8 m it is as it was.
+- **There is no water over ground that stands out of it.**
+- **Breakers stand only where the water is deep enough to break them,** and their foam is torn. They were placed by a map 36 m to a point, so one stood whole and white in a pool a foot deep.
+- **A flat awash by a few centimetres** has scraps of foam on it, not a white sheet.
+- **test/motion.js flies there now** (`bars`): how much of the water is solid white, and how much of it jumps from one moment to the next.
+
+Tried and taken out: finer steps in the map of the sea floor's depth, and lower waves over the shoals far off. Neither changed the picture once the above was in.
+
+**What it cost** (software WebGL, 640×360, 318 m over the bars, the old lines and the new by turns in one page, three times each): the drawn frame 804, 772 and 767 ms before; 803, 786 and 899 after. No more than the runs' own spread. No draws, no uploads.
+
+**Looked at,** before and after: the person's two places, on both tiers; three more low sands of the east (`tp(190900,15800)`, `tp(245800,11300)`, `tp(199900,4100)`) from 260 to 600 m; and the bars from 60 m.
+
+**Measured** at the person's first place: solid white on high 0.40% of the water, now 0.15; on low 0.28%, now 0.01. What jumps, on high, 1.14% to 0.9: the rest is the surf itself.
+
+**Checked:** `check:quick`, the build, types, lint; both tiers of sea, sky, smoke, whirl, fly and farlod; horizon, maps, physics, snow, simrand; in the browser three187, flatten, gpu.js at shore, atoll, coast and high.
+
+**Known before this:** above.js fails one line on this machine (`there, 11.3 s in all (61%)`), and fails the same on v11.386, which passed in CI.
+
+**Unseen, ask in this order:** (1) The bars in motion, flying: ten frames and a number from here, not a flight. (2) The surf patches: right, or too much?

@@ -29,9 +29,13 @@
 //            moves the whole frame ~1.5); `bodyShare` the screen it covers (not a fault). At v11.358 0.0062, the hole's print beside the fin; 0.0004 after.
 //            To v11.359 the march's hole at the body was carried by the history across the cloud behind it ("You can see my tail outline on it").
 //
+//   bars     318 m over the low sands of the east, looking down 31° (the person, 24 Dec 2026, at(228048,318.5,28031,1.71,-0.54,0.14): sand, sea and white
+//            flickering into one another round every bar), held: ten frames a third of a second apart; `white` the share of the lower 0.7 of the frame that
+//            is solid white, 5×5 pixels of it (a surf line is thin, a slab is not), `flip` the share that jumps by over 25 of 255 from one frame to the next.
+//
 // Each number is a fault's size (lower is better). test/motion.json holds them per tier; --check fails a number grown past both ×(1+GROW) and
 // +FLOOR of its kind over the held one (a fix makes it smaller: --update commits the new); with neither it prints the table only.
-//   node test/motion.js [--check|--update]     TIER=low|high one tier (both by default); ONLY=ring,deck,horizon,body; BASE=<dir> another tree's sources
+//   node test/motion.js [--check|--update]     TIER=low|high one tier (both by default); ONLY=ring,deck,horizon,body,bars; BASE=<dir> another tree's sources
 //   FXOFF=deckFog,… those switches off (what one of them does); SIZE=640x360 (the held numbers are at it); SHOTS=1 writes the frames' means and the arriving/held frames to test/render/motion_*.png
 // Needs Playwright and cdnjs; `npm run smoke` (CI: test/browsers.js, a tier and a path a run), not --test. ~5 min a tier here; the same run twice agrees to ~7% (cells and creatures stream on their own time)
 'use strict';
@@ -42,10 +46,10 @@ const ROOT=process.env.BASE?path.resolve(process.env.BASE):here;
 const CHECK=process.argv.includes('--check'),UPDATE=process.argv.includes('--update');
 const [W,H]=(process.env.SIZE||'640x360').split('x').map(Number);
 const TIERS=(process.env.TIER||'high,low').split(',');
-const ONLY=(process.env.ONLY||'ring,deck,horizon,body').split(',');
+const ONLY=(process.env.ONLY||'ring,deck,horizon,body,bars').split(',');
 const JSONF=path.join(here,'test','motion.json');
-const GROW=0.3,FLOOR={fixed:1,frame:Infinity,flick:0.4,flick8:0.01,dots:0.5,smear:1.5,blur:0.08,ghost:0.003,bodyShare:Infinity}; // a number fails grown past both; `at` is where, never a fault
-const HEIGHTS=[300,1000,2000],RING_F=36,DECK_DN=0.6,BODY={x:-1697,y:762.8,z:-6223,yaw:-1.4,pitch:0.38,h:24.66,turn:0.06,n:8};
+const GROW=0.3,FLOOR={fixed:1,frame:Infinity,flick:0.4,flick8:0.01,dots:0.5,smear:1.5,blur:0.08,ghost:0.003,white:0.0015,flip:0.002,bodyShare:Infinity}; // a number fails grown past both; `at` is where, never a fault
+const HEIGHTS=[300,1000,2000],RING_F=36,DECK_DN=0.6,BODY={x:-1697,y:762.8,z:-6223,yaw:-1.4,pitch:0.38,h:24.66,turn:0.06,n:8},BARS={x:228048,y:318.5,z:28031,yaw:1.71,pitch:-0.54,h:0.14};
 
 // ---- in the page: the grab and the measures (installed once) ----
 function install(){
@@ -151,6 +155,14 @@ async function body(page,shots){const run=show=>page.evaluate(([a,show,sh])=>{co
   if(r.a){shots('body_shown',r.a);shots('body_hidden',r.h);}
   return {ghost:+r.ghost.toFixed(4),bodyShare:+r.bodyShare.toFixed(3)};}
 
+async function bars(page,shots){await page.evaluate(a=>{const M=window.__mo;M.pose(a.x,a.y,a.z,a.yaw,a.pitch,true);M.step(30,false);for(let i=0;i<900&&(cellsPending()||farPending());i++)M.step(1,false);
+    t=a.h/CLOCK_RATE;clockH=a.h;TIDE=tideAt(clockH);SKY.windOff[0]=0;SKY.windOff[1]=0;eyeSnap=true;hazeSnap=true;M.step(60,false);M.step(4,true);window.__p=null;},BARS);
+  let w=0,f=0,n=0;for(let i=0;i<10;i++){const r=await page.evaluate(()=>{const M=window.__mo;M.step(19,false);M.step(1,true);const G=M.grab(),P=window.__p;const W=G.w,h=Math.floor(G.h*0.7),n=W*h,m=new Uint8Array(n);let w=0,f=0;for(let i=0,k=0;i<n;i++,k+=4){m[i]=G.L[i]>125&&Math.abs(G.px[k]-G.px[k+2])<30?1:0;if(P&&Math.abs(G.L[i]-P[i])>25)f++;}
+      for(let y=2;y<h-2;y++)for(let x=2;x<W-2;x++){let a=1;for(let j=-2;a&&j<=2;j++)for(let i=-2;i<=2;i++)if(!m[(y+j)*W+x+i]){a=0;break;}w+=a;}window.__p=G.L;return [w/n,P?f/n:-1];}); // the rows from the bottom: the haze under the horizon is as white as foam
+    w+=r[0]/10;if(r[1]>=0){f+=r[1];n++;}}
+  if(shots){const g=await page.evaluate(()=>{window.__mo.step(1,true);return window.__mo.png(window.__mo.grab());});shots('bars',g);}
+  return {white:+w.toFixed(4),flip:+(f/n).toFixed(4)};}
+
 // ---- the run ----
 const KIND=k=>k.replace(/^turn(.)/,(m,c)=>c.toLowerCase()).replace(/Moving$/,'');
 (async()=>{const pw=playwright(),res={};let fails=0;const t0=Date.now();
@@ -165,12 +177,13 @@ const KIND=k=>k.replace(/^turn(.)/,(m,c)=>c.toLowerCase()).replace(/Moving$/,'')
       if(ONLY.includes('deck'))r.deck=await deck(P.page,shots);
       if(ONLY.includes('horizon'))r.horizon=await horizon(P.page,shots);
       if(ONLY.includes('body'))r.body=await body(P.page,shots);
+      if(ONLY.includes('bars'))r.bars=await bars(P.page,shots);
       if(P.errs.length){console.log(tier+': page errors: '+P.errs.slice(0,3).join(' | '));fails++;}
       res[tier]=r;}finally{await P.close();}}
   // the table
   const rows=[];for(const tier of Object.keys(res)){const r=res[tier];
     if(r.ring)for(const h of Object.keys(r.ring))rows.push([tier,'ring '+h+' m',r.ring[h]]);
-    if(r.deck)rows.push([tier,'deck',r.deck]);if(r.horizon)rows.push([tier,'horizon',r.horizon]);if(r.body)rows.push([tier,'body',r.body]);}
+    if(r.deck)rows.push([tier,'deck',r.deck]);if(r.horizon)rows.push([tier,'horizon',r.horizon]);if(r.body)rows.push([tier,'body',r.body]);if(r.bars)rows.push([tier,'bars',r.bars]);}
   const held=fs.existsSync(JSONF)?JSON.parse(fs.readFileSync(JSONF,'utf8')):{};
   console.log('the faults flown at '+W+'×'+H+' (test/motion.js; lower is better; held: test/motion.json)');
   for(const [tier,name,o] of rows){const hk=held[tier]&&(name.startsWith('ring')?held[tier].ring&&held[tier].ring[name.split(' ')[1]]:held[tier][name]);

@@ -117,6 +117,8 @@ To find such a one: hold the eye still, move the one number that hands over (a u
 - **The sea's edge** (v11.237, 289, 291, 319, 322, 351, 358): three drawings of the sea (the grid, the dome, the disc) set for an eye at the surface;
   each new eye height finds another line. Check at many heights (v11.237: eight heights, three headings), and at both tides (v11.358: a test of
   land by the tide alone held at the ebb and failed at high water, ±4.5 m). Whatever a fade falls onto is a drawing too (v11.358: the dome).
+- **The shore drawn by three grids** (v11.169, 316, 387): the ground's mesh, the near field (4.5 m) and the floor map (36 m) each have a shoreline. Whatever one draws where another
+  says dry or deep is a slab or a wedge, and it shows from the air, where the ground wears the far land's shape. → test/motion.js `bars`.
 - **A `//` mid-line swallowing code** (v11.89, 207, 219): test/lint.js fails on it; a unit test calling the function directly does not prove the
   loop calls it (v11.207).
 - **Float precision far from the origin** (v11.110, 113, 308): anything read per pixel is camera-relative; invisible near the stage where the tests
@@ -137,6 +139,7 @@ there from then on — the way a fix stops coming back. `SHOTS=1` writes what it
 | ring | over the coast wood at 300, 1,000 and 2,000 m, the clouds cleared, looking straight down, flying east 10 m a frame: the frames' mean, in which the ground blurs and whatever is fixed to the eye stays sharp | `fixed` (the steepest 1% of the mean's gradient along the flight) | 1 |
 | deck | inside the deck by the peak, looking 14° down at the land through it; held still, then flown 30 frames and the arriving frame against the same pose at the same moment held | `flick`, `flick8`, `dots`, `dotsMoving`, `smear`, `blur` | 2 |
 | horizon | 2.2 km over the coast wood, level, facing the sea over the deck; held still, then turning 0.02 rad a frame | `flick`, `flick8`, `turnFlick`, `turnFlick8` | 2 |
+| bars | 318 m over the low sands of the east, looking down 31°, held: ten frames a third of a second apart | `white` (solid white, 5×5 pixels of it), `flip` (what jumps by over 25 of 255) | 5 |
 
 What it found on its first flight (v11.356): on the high tier at 1,000 m, a disc of other ground ~0.9 km out, its rim
 bluish, fixed round the eye while the land scrolls (`fixed` 3.74, against 1.23 at 300 m; on low 1.32: no disc) — the person's ring, centred
