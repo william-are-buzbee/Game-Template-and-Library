@@ -2,7 +2,7 @@
 const fs=require('fs'),path=require('path'),ROOT=path.join(__dirname,'..');
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
-js+='\nglobal.__sea={WAVES,WAVE_AMP,GALE_AMP,GALE,ORB_D,WSH_MEAN,galeUp,galeGLSL,galeUpGLSL,waveH,orbitAt,weatherAt,DAY_H,YEAR_D,SKY,updateHaze,updateSky,THREE,get TIDE(){return TIDE;},get top(){return SEA_TOP;},set chop(v){SEA_CHOP=v;},get chop(){return SEA_CHOP;},set t(v){t=v;},set clock(v){clockH=v;},snap(){hazeSnap=true;},sampleH};';
+js+='\nglobal.__sea={ripGLSL,RIP_BEND,RIP_CAP,SEA_OUT_GLSL,seaFogFrag,TONE,WAVES,WAVE_AMP,GALE_AMP,GALE,ORB_D,WSH_MEAN,galeUp,galeGLSL,galeUpGLSL,waveH,orbitAt,weatherAt,DAY_H,YEAR_D,SKY,updateHaze,updateSky,THREE,get TIDE(){return TIDE;},get top(){return SEA_TOP;},set chop(v){SEA_CHOP=v;},get chop(){return SEA_CHOP;},set t(v){t=v;},set clock(v){clockH=v;},snap(){hazeSnap=true;},sampleH};';
 const tmp=path.join(require('os').tmpdir(),'tethys_sea_'+process.pid+'.js');fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');process.env.PICK='1';
 require('./stub.js');require(tmp);fs.unlinkSync(tmp);
 const S=global.__sea,T=v=>+v.toFixed(3);let bad=0;const ok=(c,m)=>{console.log((c?'  ok   ':'  FAIL ')+m);if(!c)bad++;};
@@ -29,4 +29,11 @@ for(const [c,name] of [[1,'the trades'],[2,'a gale']]){S.chop=c;const p=new S.TH
 {const K=S.SKY;S.clock=0;S.snap();S.updateSky(0.02);S.updateHaze(0.02,true);const c0=S.chop;ok(K.sea===0&&c0<=1.0001,'fair at the start');S.GALE.on=true;let r=0;for(let i=0;i<60*10;i++){S.updateSky(0.1);S.updateHaze(0.1,true);if(i===100)r=K.sea-K.storm;}
   ok(r<0&&K.sea>0.99&&S.chop>1.99&&Math.abs(S.top-S.WAVE_AMP-S.GALE_AMP)<0.05,'called up, the wind is ahead of the sea ('+T(-r)+' at 10 s), then both whole');const u=Math.hypot(K.wind[0],K.wind[1]);ok(u>16&&u<22,'the wind '+T(u)+' m/s');
   S.GALE.on=false;for(let i=0;i<60*12;i++){S.updateSky(0.1);S.updateHaze(0.1,true);}ok(K.sea===0&&S.chop<=1.0001,'let go, it goes down');}
+{const a=S.ripGLSL('x',true),b=S.ripGLSL('y',false);ok(S.RIP_BEND>0&&a.split('+dot(rb,').length===S.RIP_CAP.length+1&&!b.includes('rb'),'v11.386: every capillary train bends with the ripples it rides; the rings\' own slope has none');}
+// v11.386: the glint over the water (scene.js SEA_OUT_GLSL): the curve after the cover, not before
+{const f=S.seaFogFrag();ok(f.indexOf(S.SEA_OUT_GLSL)>0&&f.indexOf('gl_FragColor.rgb=toneC(eyeC(col,uSkE.w),uSkD.w);}\n#endif')<0,'the surface\'s last line is its own');
+  const T=S.TONE.T,tone=m=>m<=T?m:T+(1-T)*(1-Math.exp(-(m-T)/(1-T))),was=(c,a,u)=>Math.min(tone(c),1)*a+u*(1-a),js=S.SEA_OUT_GLSL.replace('vec3 ec=eyeC(col,uSkE.w);float a0=gl_FragColor.a;','').replace('vec3 q=min(toneC(ec*a0,uSkD.w),vec3(1.0));float a1=','const q=Math.min(tone(ec*a0),1),a1=').replace('max(max(ec.r,ec.g),ec.b)','ec').replace('max(max(q.r,q.g),q.b)','q')
+    .replace('gl_FragColor=vec4(q/max(a1,1e-3),a1);','return q/max(a1,1e-3)*a1+u*(1-a1);').replace('gl_FragColor.rgb=toneC(ec,uSkD.w);','return tone(ec)*a0+u*(1-a0);').replace('uUnder<0.5&&gl_FrontFacing','true');
+  const now=new Function('ec','a0','u','tone','max',js);let same=0,less=0,one=0;for(const a of [0.05,0.22,0.4,0.7,1])for(const u of [0,0.15,0.4])for(let c=0;c<20;c+=0.05){const n=now(c,a,u,tone,Math.max),w=was(c,a,u);if(c<=T&&Math.abs(n-w)>1e-9)same++;if(n<w-1e-3&&n<u)less++;if(a===1&&Math.abs(n-w)>1e-9)one++;}
+  ok(same===0,'nothing under the curve\'s foot is changed');ok(one===0,'opaque, it is what the far sea is');ok(less===0,'no glint darkens what is under it');const g=was(8,0.4,0.1),n=now(8,0.4,0.1,tone,Math.max);ok(g<0.5&&n>0.95,'a glint 8 times white at a cover of 0.4: '+n.toFixed(2)+' (it was '+g.toFixed(2)+')');}
 console.log(bad?'sea: FAILED':'sea: ok');process.exit(bad?1:0);
