@@ -243,7 +243,11 @@ body.creator #title{opacity:0!important}
 body.abv #compass,body.abv #biome{opacity:0!important}
 body.crvcam #compass,body.crvcam #biome{opacity:0!important}
 #fxnote{font-size:11px;letter-spacing:.2em;opacity:.45;margin-top:10px;text-align:center}
-#stats{position:fixed;top:10px;left:12px;display:none;font:11px/1.5 Menlo,Consolas,monospace;color:rgba(225,235,240,.92);background:rgba(0,0,0,.55);padding:4px 8px;border-radius:3px;white-space:pre;pointer-events:none}
+#stats{position:fixed;top:10px;left:12px;max-width:calc(100vw - 40px);display:none;font:11px/1.5 Menlo,Consolas,monospace;color:rgba(225,235,240,.92);background:rgba(0,0,0,.55);padding:4px 8px;border-radius:3px;white-space:pre-wrap;pointer-events:none}
+#stats::first-line{font-size:13px;color:#fff}
+#holdline{position:fixed;left:50%;top:50%;width:120px;margin-left:-60px;height:1px;background:rgba(215,225,232,.10);overflow:hidden;pointer-events:none;opacity:0;transition:opacity .2s} /* v11.388 (save.js HOLD): a world being built behind the black */
+#holdline.on{opacity:1;transition:opacity .5s .3s}
+#holdline i{position:absolute;inset:0;background:rgba(215,225,232,.5);transform-origin:left;transform:scaleX(0);transition:transform .35s}
 </style>
 </head>
 <body>
@@ -274,9 +278,10 @@ body.crvcam #compass,body.crvcam #biome{opacity:0!important}
 <div id="abv"><svg><polyline id="abvway"/></svg><div id="abvme"></div><div id="abvat"></div><div id="abvl"></div><div id="abvgo"></div></div>
 <div id="wmap"><canvas id="wmapc"></canvas><div id="wmapl"></div></div>
 <div id="fade" class="layer"></div>
+<div id="holdline"><i></i></div>
 <canvas id="spark" class="layer"></canvas>
 <div id="stats"></div>
-<script>window.TETHYS_BUILD={v:"v11.387",wh:"e00525bb96e91134"};</script>
+<script>window.TETHYS_BUILD={v:"v11.388",wh:"cf04a7676479c4b4"};</script>
 <script>
 // loader.js — the page's loader, in tethys.html only, outside the game's bundle and before it: three.js and the world cache fetched side by side, then the
 // game. Since v11.215 (three.js-ready) three.js is loaded as a module — every release after r160 is only that — with import(); its exports are copied onto
@@ -3474,7 +3479,7 @@ function oneP(m){if(T187)/** @type {any} */(m).forceSinglePass=true;return m;}
 
 let mode='menu',t=0;
 const canvas=/** @type {HTMLCanvasElement} */(document.getElementById('c'));
-const hurtEl=document.getElementById('hurt'),fadeEl=document.getElementById('fade'),biomeEl=document.getElementById('biome'),hintEl=document.getElementById('hint'),menuEl=document.getElementById('menu'),statsEl=document.getElementById('stats'),compassEl=document.getElementById('compass'),cstripEl=document.getElementById('cstrip');
+const hurtEl=document.getElementById('hurt'),fadeEl=document.getElementById('fade'),holdEl=document.getElementById('holdline'),holdBar=/** @type {HTMLElement|null} */(holdEl&&holdEl.firstElementChild),biomeEl=document.getElementById('biome'),hintEl=document.getElementById('hint'),menuEl=document.getElementById('menu'),statsEl=document.getElementById('stats'),compassEl=document.getElementById('compass'),cstripEl=document.getElementById('cstrip');
 const isTouch=('ontouchstart' in window)||navigator.maxTouchPoints>0;
 
 // The URL's flags, any order, separated by & or , : the tier (#low, #high), #zoo, #lab or #lab=<spec>. v11.31.4: they were read
@@ -16993,6 +16998,7 @@ function manageFar(budgetMs){
   while(wmGen&&!farGen&&performance.now()-t0<budgetMs)if(wmGen.next().done)wmGen=null;
   for(const reg of farList){if(Math.hypot(reg.cx-px,reg.cz-pz)>FAR_DROP+reg.ext){dropRegion(reg);break;}}
 }
+function mapsPending(){return !!wmGen&&!wmMid;} // the window's maps not yet filled round the player (v11.388, save.js HOLD: the water's colour is read from them)
 function farPending(){const px=player.pos.x,pz=player.pos.z,L=FR*CELL,a0=Math.max(RX0,Math.floor((px-FAR_R+HALF)/L)),a1=Math.min(RX1,Math.floor((px+FAR_R+HALF)/L)),b0=Math.max(RZ0,Math.floor((pz-FAR_R+HALF)/L)),b1=Math.min(RZ1,Math.floor((pz+FAR_R+HALF)/L));let n=(farGen?1:0)+(wmGen?1:0); // the far regions manageFar still owes within FAR_R, and its maps' window (v11.189: the boot waits for none)
   for(let rj=b0;rj<=b1;rj++)for(let ri=a0;ri<=a1;ri++){if(regions.has(ckey(ri,rj)))continue;const dx=(ri+0.5)*L-HALF-px,dz=(rj+0.5)*L-HALF-pz;if(dx*dx+dz*dz<FAR_R*FAR_R)n++;}return n;}
 function dropRegion(reg){scene.remove(reg.group);if(reg.cr){hzScene.remove(reg.hz);reg.cr.hz.dispose();reg.cr.g.dispose();} /* v11.343: the crowns' horizon mesh and their geometry (its shared attributes, CROWN_GEO's, stay: three frees a buffer by its attribute only when told) */reg.geo.dispose();for(let dj=0;dj<FR;dj++)for(let di=0;di<FR;di++){const k=ckey(reg.ci0+di,reg.cj0+dj);rockCache.delete(k);impCache.delete(k);} // the boulders' lists go with it (v11.157), and the cards' (v11.290: a wooded cell's are ~200 trees, and kept they grew with every island flown over); a loaded cell keeps its own in its hash
@@ -20415,7 +20421,7 @@ const HOME_DAY=4; // the founders are picked by day, whatever the view's hour (p
 function homeList(){try{const ls=window.localStorage,L=ls&&JSON.parse(ls.getItem(HOME.key)||'[]');return Array.isArray(L)?L.filter(o=>o&&Array.isArray(o.p)&&Array.isArray(o.d)&&o.p.length===3&&o.d.length===3&&o.p.concat(o.d,[o.h]).every(v=>typeof v==='number'&&isFinite(v))&&inWorld(o.p[0],o.p[2],0)&&o.h>=0):[];}catch(e){return [];}}
 function homeWrite(L){try{const ls=window.localStorage;if(!ls)return false;ls.setItem(HOME.key,JSON.stringify(L));return true;}catch(e){return false;}}
 function homeKeep(){if(CRV.mv!=='cam')return;const L=homeList(),s=camNow();if(L.length>=HOME.max){crvSay('it holds '+HOME.max+': forget them first');return;}L.push({p:s.p.map(r3),d:s.d.map(r3),h:r3(clockH)});crvSay(homeWrite(L)?'kept: the home screen opens on '+(L.length>1?'one of these '+L.length+' in turn':'this'):'this browser keeps nothing');}
-function homeNext(last){if(window.__noHome)return null;let L=homeList(),i=0;if(!L.length){L=HOME_OWN.map(homeOwn);if(last)L.push(null);}try{const s=window.localStorage.getItem(HOME.key+'.i');i=(s===null?Math.floor(Math.random()*L.length):+s||0)%L.length;window.localStorage.setItem(HOME.key+'.i',String(i+1));}catch(e){}return L[i];} // the title screen's, a different one each time it opens; null: where you last left (last: there is such a place). __noHome: the benches', which stand at the sea shot (test/benchpage.js)
+function homeNext(){if(window.__noHome)return null;let L=homeList(),i=0;if(!L.length)L=HOME_OWN.map(homeOwn);const n=L.length;try{const s=window.localStorage.getItem(HOME.key+'.i'),was=s===null?-1:(+s||0)%n;i=was<0||n<2?Math.floor(Math.random()*n):(was+1+Math.floor(Math.random()*(n-1)))%n;window.localStorage.setItem(HOME.key+'.i',String(i));}catch(e){}return L[i];} // the title screen's in a tab not played in yet, at random and never the same twice running (v11.388; the person, 24 Dec 2026: where you last were belongs to the visit, "if you delete the page and re-load it, it should begin to show the random assortment"; to v11.387 in turn, your last place one of them). __noHome: the benches', which stand at the sea shot (test/benchpage.js)
 function homeClock(h){t=h/CLOCK_RATE;clockH=h;TIDE=tideAt(clockH);hazeSnap=true;eyeSnap=true;}
 function homeShow(o){menu.home=o;homeClock(o.h);menuCam(o);} // main.js bootSlot: no slot's world under it, its own hour
 function crvFind(ok){const c=camera.position;for(let r=0;r<=HOME.find[1];r+=HOME.find[0]){const n=r?Math.ceil(TAU*r/HOME.find[0]/1.5):1;for(let k=0;k<n;k++){const a=TAU*k/n,x=c.x+Math.cos(a)*r,z=c.z+Math.sin(a)*r;if(inWorld(x,z,200)&&ok(x,z))return [x,z];}}return null;} // the nearest place that will do
@@ -20774,8 +20780,9 @@ function saveRefresh(cb){ // the slots read again; first, a shadow the page left
 // The title screen's camera (v11.47.2, the person's ask): from the exact spot you last died, left or saved in, every time. The camera's
 // position and look direction go to localStorage synchronously at every one of those events (saveNow, saveShadow, player.js die) — a few
 // dozen bytes, the one thing here that must survive even a hard close — and menu.js reads it at boot (menuCam). Nothing until the first game.
-function camNote(){try{const ls=window.localStorage;if(!ls||mode!=='play'||ABV.on)return;const d=V3(0,0,-1).applyQuaternion(camera.quaternion);ls.setItem('tethys.cam',JSON.stringify({p:[r3(camera.position.x),r3(camera.position.y),r3(camera.position.z)],d:[r3(d.x),r3(d.y),r3(d.z)],t:Date.now(),id:curSave?curSave.id:''}));}catch(e){}}
-function camRead(){try{const ls=window.localStorage,s=ls&&ls.getItem('tethys.cam');if(!s)return null;const o=JSON.parse(s);if(!Array.isArray(o.p)||!Array.isArray(o.d)||o.p.length!==3||o.d.length!==3)return null;const p=o.p.map(v=>+v||0),d=o.d.map(v=>+v||0);if(!inWorld(p[0],p[2],-2000)||!(d[0]*d[0]+d[1]*d[1]+d[2]*d[2]>0.1))return null;return {p:p,d:d,id:typeof o.id==='string'?o.id:''};}catch(e){return null;}}
+function camNote(){try{const ls=window.localStorage;if(!ls||mode!=='play'||ABV.on)return;const d=V3(0,0,-1).applyQuaternion(camera.quaternion);ls.setItem('tethys.cam',JSON.stringify({p:[r3(camera.position.x),r3(camera.position.y),r3(camera.position.z)],d:[r3(d.x),r3(d.y),r3(d.z)],t:Date.now(),h:r3(clockH),id:curSave?curSave.id:''}));window.sessionStorage.setItem('tethys.here','1');}catch(e){}}
+function camHere(){try{return window.sessionStorage.getItem('tethys.here')==='1';}catch(e){return false;}} // v11.388: this tab has been played in (a reload keeps it, a closed tab does not): the title is then where you last were (main.js bootSlot)
+function camRead(){try{const ls=window.localStorage,s=ls&&ls.getItem('tethys.cam');if(!s)return null;const o=JSON.parse(s);if(!Array.isArray(o.p)||!Array.isArray(o.d)||o.p.length!==3||o.d.length!==3)return null;const p=o.p.map(v=>+v||0),d=o.d.map(v=>+v||0);if(!inWorld(p[0],p[2],-2000)||!(d[0]*d[0]+d[1]*d[1]+d[2]*d[2]>0.1))return null;return {p:p,d:d,h:typeof o.h==='number'&&o.h>=0?o.h:NaN,id:typeof o.id==='string'?o.id:''};}catch(e){return null;}}
 function saveShadow(){if(!curSave||mode!=='play'||player.dead||!player.clade)return;camNote();try{const ls=window.localStorage;if(ls)ls.setItem('tethys.last',slotJSON(saveRecord()));}catch(e){}} // the page going away (v11.47.1): IndexedDB's put may not finish before it does, localStorage's write is synchronous and does; read back by saveRefresh at the next boot
 function saveName(){let n=0;for(const r of saveList){const m=/^game (\d+)$/.exec(r.name||'');if(m&&+m[1]>n)n=+m[1];}return 'game '+(n+1);}
 function saveImport(txt,cb){ // a file back in (menu.js): checked as far as the shape goes, given a new id if its own is taken, stored
@@ -20789,7 +20796,22 @@ function worldClear(){ // every cell out (the living written into the ledger), a
   activeGen=null;activeKey=null;for(const ch of Array.from(chunks.values()))unloadChunk(ch);
   for(const g of eggs.slice())removeEgg(g);for(const s of sheds.slice())removeShed(s);for(const c of creatures)disposeCreature(c);creatures.length=0;carcasses.length=0;schools.length=0; // the sheds too (v11.66)
 }
-function cellsAround(){const ci=cellOf(player.pos.x),cj=cellOf(player.pos.z);for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){const i=ci+di,j=cj+dj;if(gridIn(i,j))loadChunkNow(i,j);}shadowDirty();} // the 3×3 round the player before the first frame (boot, a game starting, the menu); the rest streams
+// ---------- a change of world, waited for (v11.388) ----------
+// The person (24 Dec 2026), of the first frames of a game: "Things loading in, the game trying to show everything and then having lots of pop in after", and of new game "a large 1-2 second stutter". A change of world
+// built nine cells in one go under the black (0.35 to 0.9 s with the page held) and lifted the black 0.12 s later: 17 of the 25 cells and every far region still to come, at 3 ms a frame, for 16 to 60 s. Now nothing is
+// built at once: behind the black the frames do nothing but build (HOLD.ms of each), a line showing how far, and the black lifts when the cells stand and the far regions do, or HOLD.most has gone since the black and only
+// far regions are missing (the horizon's own land stands in for those: CRV.fill). Under the water the far regions are past sight, and only the water's maps are waited for. The sim waits with it. `arm`: set round what changes the world, so its cellsAround builds nothing.
+const HOLD={on:false,arm:false,far:false,lift:null,t0:0,n0:0,n:0,ms:40,most:4000,max:12000,settle:3};
+function worldHold(lift){const f=farPending(),n=cellsPending()+(player.pos.y<TIDE-2?0:f);if(f)CRV.fill=true;if(!n){lift();return;}HOLD.on=true;HOLD.far=false;HOLD.lift=lift;HOLD.t0=performance.now();HOLD.n0=Math.max(1,n);HOLD.n=0;if(holdEl&&n){if(holdBar)holdBar.style.transform='scaleX(0)';holdEl.classList.add('on');}}
+function holdFrame(){ // main.js loop: true while the frame is the hold's alone (nothing stepped, nothing drawn); then a few whole frames behind the black, for the first draws' uploads, and it lifts
+  const a=performance.now(),el=a-HOLD.t0;manageChunks(HOLD.ms);if(!cellsPending()||!HOLD.far)manageFar(HOLD.far?Math.max(1,HOLD.ms-(performance.now()-a)):1);HOLD.far=true;
+  const wet=player.pos.y<TIDE-2,c=cellsPending(),f=wet?(mapsPending()?1:0):farPending(),i=holdBar;if(i)i.style.transform='scaleX('+clamp(1-(c+f)/HOLD.n0,0,1).toFixed(3)+')';
+  if((c||f&&(wet||el<HOLD.most))&&el<HOLD.max){HOLD.n=0;return true;}
+  if(HOLD.n++<HOLD.settle)return false;HOLD.on=false;if(holdEl)holdEl.classList.remove('on');const g=HOLD.lift;HOLD.lift=null;if(g)g();return false;}
+// back to the title from play: the place you are in is the place it shows, so it stays as it stands (to v11.387 every cell went out and was built again). Not with a clutch or young of the line loaded, which are bound to
+// the line as it was played (line.js _ch: continue reads it anew), nor with animals put here by hand (creative.js)
+function worldLeave(){const L=curSave&&curSave.line;if(CRV.made.length||L&&L.some(l=>l.broods&&l.broods.some(b=>b._ch)))worldClear();}
+function cellsAround(){if(HOLD.arm)return;const ci=cellOf(player.pos.x),cj=cellOf(player.pos.z);for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){const i=ci+di,j=cj+dj;if(gridIn(i,j))loadChunkNow(i,j);}shadowDirty();} // the 3×3 round the player before the first frame (boot, a game starting, the menu); the rest streams
 function playerBody(C,pos,yaw,pitch){ // the player's body built and placed as the clade; the old one disposed
   const P=player;playerDrop();const b=C.build();castOn(b.g);scene.add(b.g);
   P.clade=C;P.b=b;P.g=b.g;P.anim=b.anim;P.mass=C.mass;P.def.size=C.size;P.paraT=0;P.stungT=0;P.sickT=0;P.hunger=0;P.starveT=0;P.waste=0;P.armsLost=0;P.regrow=null;P.cause='';P.live=null;P.lost=null;P.speedK=1;P.turnK=1;
@@ -20830,9 +20852,9 @@ function injuriesLoad(rec){const P=player;P.armsLost=Math.max(0,+rec.arms||0);P.
 function slotDeath(cause){const s=curSave;if(!s||mode!=='play')return;(s.deaths||(s.deaths=[])).push({cause:cause||'',day:+(clockH/DAY_H).toFixed(1),playT:Math.round(playT)});
   const L=lineCur();if(L){L.died=r3(t);L.cause=cause||'';}
   const x=lineNext(player.pos);if(x){lineContinue(x,cause);return;}
-  s.over=true;saveJob=null;const rec=saveRecord();slotPut(rec);if(profileDirty)profileSave();curSave=null;unlock();
-  const shot=camNow();playerDrop();mode='menu';worldClear();menuCam(shot);cellsAround();menuEl.classList.remove('gone');menuPage('main');menuRise(MENU_RISE_BACK);hintEl.style.opacity=0;menuRefresh();
-  setTimeout(()=>{fadeEl.style.opacity=0;},400);menuNote((cause||'dead')+'. no young: the line ends');}
+  s.over=true;saveJob=null;const rec=saveRecord();slotPut(rec);if(profileDirty)profileSave();worldLeave();curSave=null;unlock();
+  const shot=camNow();playerDrop();mode='menu';menuCam(shot);menuEl.classList.remove('gone');menuPage('main');menuRise(MENU_RISE_BACK);hintEl.style.opacity=0;menuRefresh();
+  worldHold(()=>{fadeEl.style.opacity=0;});menuNote((cause||'dead')+'. no young: the line ends');}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveNow();});
 addEventListener('pagehide',()=>{saveNow();saveShadow();});addEventListener('beforeunload',()=>{saveShadow();});
 document.addEventListener('pointerlockchange',()=>{if(mode==='play'&&!document.pointerLockElement)saveSoon();}); // the first esc from locked play frees the pointer (the browser keeps that esc): save there (v11.47.1) — in slices since v11.196; a close right after is pagehide's, which saves at once
@@ -21093,8 +21115,8 @@ function lineContinue(x,cause){ // you are the child now, where and as it is (LI
   L.died=r3(t);L.cause=cause||'';
   curSave.line.push(lifeNew(spec,L.preset,curSave.line.length-1,born,grown));
   const C=lifeClade(lineCur(),lineScale(lineCur()));
-  playerBody(C,pos,yaw,0);if(x.c){player.hunger=x.c.hunger;player.starveT=x.c.starveT;}cellsAround();snapMed=true; // the child's stomach as it was (v11.73); a hatchling's is full
-  setTimeout(()=>{fadeEl.style.opacity=0;},300);sparkStart();saveSoon();
+  playerBody(C,pos,yaw,0);if(x.c){player.hunger=x.c.hunger;player.starveT=x.c.starveT;}snapMed=true; // the child's stomach as it was (v11.73); a hatchling's is full
+  worldHold(()=>{fadeEl.style.opacity=0;sparkStart();});saveSoon(); // v11.388: once its place is built (save.js HOLD)
 }
 // ---------- the sparkle (LINEAGE §7): the one mark of the magic, and here only at the handover ----------
 // A four-point star on the screen with a short trail: it comes down from high in the view onto the child the camera now looks at, flickers
@@ -21168,9 +21190,9 @@ function menuSlots(){
 }
 function menuGo(fn){ // a quick fade to black round a change of world (a game starting, the menu coming back); the fade's own 1.8 s is the boot's and death's
   if(menu.busy)return;menu.busy=true;fadeEl.style.transition='opacity .35s';fadeEl.style.opacity=1;
-  setTimeout(()=>{fn();menu.busy=false;setTimeout(()=>{fadeEl.style.opacity=0;setTimeout(()=>{fadeEl.style.transition='';},500);},120);},380);
+  setTimeout(()=>{HOLD.arm=true;try{fn();}finally{HOLD.arm=false;}worldHold(()=>{menu.busy=false;fadeEl.style.opacity=0;setTimeout(()=>{fadeEl.style.transition='';},500);});},380); // v11.388: the black stays till the place is built (save.js HOLD)
 }
-function menuTurn(p){if(menu.home)menuGo(()=>{menuPage(p);cellsAround();});else menuPage(p);} // to the founders and back (v11.377): from one of the title's views the stage is a world away, so through the short fade, its ground built behind it
+function menuTurn(p){const s=p==='found'?STAGE:pick.shot?{x:pick.shot.p[0],z:pick.shot.p[2]}:null;if(menu.home||s&&!crvReady(s.x,s.z))menuGo(()=>{menuPage(p);cellsAround();});else menuPage(p);} // to the founders and back (v11.377): from one of the title's views the stage is a world away, so through the short fade, its ground built behind it; v11.388: and from the place you last left, whose world has no stage either
 function choose(c,pos,yaw,pitch){ // into play as clade c (an index or the clade), at pos (the stage by default, player.js STAGE): the body, the cells round it, the mode
   const C=typeof c==='number'?CLADES[c]:c;
   playerBody(C,pos||V3(STAGE.x,dispY,STAGE.z),yaw,pitch);cellsAround();
@@ -21182,7 +21204,7 @@ function choose(c,pos,yaw,pitch){ // into play as clade c (an index or the clade
 function toMenu(){ // play to the menu (esc with the pointer free): the game saved, the world cleared, the peak's cells back under the menu's camera
   if(mode!=='play'||menu.busy)return;const wid=curSave?curSave.id:null;saveLeave();unlock(); // wid (v11.189): the world under the menu is this slot's still — continue goes straight back in; saveLeave (v11.204): the save walked through the fade, not at the key
   const shot=camNow(); // the camera as it is: the title screen opens from here (v11.47.2)
-  menuGo(()=>{const wrec=saveFinish(wid);curSave=null;playerDrop();mode='menu';worldClear();menuCam(shot);cellsAround();menu.worldOf=wid;menu.worldRec=wrec&&wrec.id===wid?wrec:null;menuEl.classList.remove('gone');menuPage('main');menuRise(MENU_RISE_BACK);hintEl.style.opacity=0;menuRefresh();});
+  menuGo(()=>{const wrec=saveFinish(wid);worldLeave();curSave=null;playerDrop();mode='menu';menuCam(shot);menu.worldOf=wid;menu.worldRec=wrec&&wrec.id===wid?wrec:null;menuEl.classList.remove('gone');menuPage('main');menuRise(MENU_RISE_BACK);hintEl.style.opacity=0;menuRefresh();});
 }
 document.getElementById('mnew').addEventListener('click',()=>{if(mode==='menu'&&menu.page==='main')menuTurn('found');}); // v11.75: the founder's list (the finback was the start to v11.74)
 document.getElementById('mfback').addEventListener('click',()=>{if(mode==='menu')menuTurn('main');});
@@ -21375,7 +21397,7 @@ function pickAt(px,py){let best=-1,bd=1e9;for(let i=0;i<pick.B.length;i++){const
 function pickStart(id){const C=founderClade(id);if(C)menuGo(()=>{pickLeave(true);startNew(C);});}
 function updatePick(dt){
   if(!pick.on||mode!=='menu')return;pick.t+=dt||0;
-  if(!pick.fixed&&(pick.wait-=dt||0)<=0){pick.wait=0.5;const done=cellsPending()===0||pick.t>8;pickSpot();pickLayout();if(done)pick.fixed=true;} // the cells round it streaming: look again
+  if(!pick.fixed&&(pick.wait-=dt||0)<=0){pick.wait=HOLD.on?0:0.5;const done=cellsPending()===0||pick.t>8;pickSpot();pickLayout();if(done)pick.fixed=true;} // the cells round it streaming: look again
   const vx=pick.uz,vz=-pick.ux,ux=pick.ux,uz=pick.uz;
   for(let i=0;i<pick.B.length;i++){const o=pick.B[i],b=o.b,hov=i===pick.hover,want=hov?PICK.hface:PICK.face+PICK.sway*Math.sin(TAU*PICK.swayF*pick.t+o.ph);
     o.f+=(want-o.f)*Math.min(1,(dt||0)*3);const fx=vx*Math.cos(o.f)+ux*Math.sin(o.f),fz=vz*Math.cos(o.f)+uz*Math.sin(o.f); // facing: the profile (the screen's right) turned toward the camera
@@ -24426,7 +24448,7 @@ canvas.addEventListener('mousedown',e=>{if(mode!=='play')return;if(e.button===2)
 addEventListener('mousemove',e=>{if(mode!=='play')return;if(locked){look(e.movementX||0,e.movementY||0);}else if(drag){const dx=e.movementX||0,dy=e.movementY||0;drag.moved+=Math.abs(dx)+Math.abs(dy);look(dx,dy);}});
 addEventListener('mouseup',e=>{if(e.button===2){mouseGrab=false;return;}if(drag&&!locked&&drag.moved<4&&!lockArrived)bite();drag=null;lockArrived=false;});
 addEventListener('blur',()=>{mouseGrab=false;for(const k in keys)keys[k]=false;}); // v11.33: alt-tab while holding W left the player swimming until the key was pressed again
-addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='KeyC'||e.code==='ShiftLeft')e.preventDefault();if(e.code==='Tab'&&mode==='play'){e.preventDefault();if(locked)unlock();else tryLock();}if(!keys[e.code]){keys[e.code]=true;if(e.code==='KeyQ')ability();if(e.code==='KeyX'&&mode==='play')playerLay();if(e.code==='KeyM')toggleMute();if(e.code==='KeyF'&&mode==='play')toggleFP();if(e.code==='KeyH'&&!showStats&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?document.activeElement.tagName:''))humanToggle();if(e.code==='Backquote'||e.code==='Quote'||e.code==='F3')toggleStats();}if(showStats&&e.code!=='Backquote'&&e.code!=='Quote'&&e.code!=='F3'){if(/^(Arrow|Page)/.test(e.code))e.preventDefault();fogTune(e.code);}}); // v11.48: the camera tuner's keys would scroll the page
+addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='KeyC'||e.code==='ShiftLeft')e.preventDefault();if(e.code==='Tab'&&mode==='play'){e.preventDefault();if(locked)unlock();else tryLock();}if(!keys[e.code]){keys[e.code]=true;if(e.code==='KeyQ')ability();if(e.code==='KeyX'&&mode==='play')playerLay();if(e.code==='KeyM')toggleMute();if(e.code==='KeyF'&&mode==='play')toggleFP();if(e.code==='KeyH'&&!showStats&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?document.activeElement.tagName:''))humanToggle();if(e.code==='Backquote'||e.code==='Quote'||e.code==='F3')toggleStats();}if(showStats&&e.code==='Enter'&&!e.repeat)statCopy();if(showStats&&e.code!=='Backquote'&&e.code!=='Quote'&&e.code!=='F3'){if(/^(Arrow|Page)/.test(e.code))e.preventDefault();fogTune(e.code);}}); // v11.48: the camera tuner's keys would scroll the page
 addEventListener('keyup',e=>{keys[e.code]=false;});
 const tstate={L:null,R:null};
 canvas.addEventListener('touchstart',e=>{
@@ -24591,6 +24613,7 @@ let showStats=false,statT=0,fpsEma=60,msEma=16,physEma=0,physMs=0,renderMs=0,ren
 // share of the same frame. All three are CPU time: renderer.render is the submit, not the GPU's own execution.
 let frameEma=0,frameMax=0,genEma=0,resK=1; // resK (v11.188): the drawing buffer's scale now (scene.js RES)
 function poolLine(){const p=poolStats();return p.draws+(p.hid>0?' +'+(p.hid/1000).toFixed(1)+'k hid':'')+(VPULL_N?'':' packed');} // the pools' draws, and (v11.125) the hidden instances they draw until packed (chunks.js poolPack): they leave the shader at once but count in tris
+let statCopied=-1e9;function statCopy(){try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(recAt(recPose())).then(()=>{statCopied=performance.now();statT=0;},()=>{});}catch(e){}} // v11.388 (the person, 24 Dec 2026: "coords keep getting cut off"): the place first, on a line of its own, and enter puts it on the clipboard; the lines wrap (shell.html #stats)
 function toggleStats(){showStats=!showStats;statsEl.style.display=showStats?'block':'none';statT=0;}
 // Fog tuner: while the readout is open, these keys nudge the sea fog live and the readout's second line shows the numbers,
 // so the look can be dialled in without a build — paste the line back and it gets baked into SEA_FOG (world.js).
@@ -24628,7 +24651,7 @@ function updateStats(dt){
   statT-=dt;if(statT>0||!showStats)return;statT=0.25;
   const fMax=frameMax;frameMax=0; // read and reset: the max belongs to the quarter second just gone, not to the session
   const r=renderer.info.render;
-  statsEl.textContent=fpsEma.toFixed(0)+' fps  '+msEma.toFixed(1)+' ms  work '+frameEma.toFixed(1)+'/'+fMax.toFixed(1)+'ms'+(genEma>0.05?'  gen '+genEma.toFixed(1)+'ms':'')+(resK<1?'  res '+resK.toFixed(1):'')+'  draws '+r.calls+'  tris '+(r.triangles/1000).toFixed(0)+'k  cells '+visibleChunks+'/'+chunks.size+'  pools '+poolLine()+'  far '+visibleRegions+'/'+farBuilt+'  creatures '+visibleCreatures+'/'+creatures.length+'  phys '+physEma.toFixed(2)+'ms  render '+renderEma.toFixed(2)+'ms'+(RG.ema>=0?'  gpu '+RG.ema.toFixed(2)+'ms':'')+(SHS_P[1]>0?'  wshadow '+shsMs.toFixed(2)+'ms/'+shsN:'')+'  lights '+lightSources.length+(performance.memory?'  heap '+(performance.memory.usedJSHeapSize/1048576).toFixed(0)+'M':'')+'  '+Q.tier+'  '+(player.fl.on?flyLine(player):player.sub<0.5?(player.grounded?'strand':'air'):'sea')+'  '+recAt(recPose())+(player.fp?' fp':'')+'  oxy '+oxyAt(player.pos.x,player.pos.y,player.pos.z).toFixed(2)+'  tide '+(TIDE>=0?'+':'')+TIDE.toFixed(1)+'m '+(tideRate(clockH)>0.02?'rising':tideRate(clockH)<-0.02?'falling':'slack')+' '+((clockH+SOLAR_H0)%DAY_H).toFixed(1)+'h  year '+yearPhase(clockH).toFixed(3)+(seasonAt(clockH)>0.3?' windy':seasonAt(clockH)<-0.3?' still':' between')+'  sun '+(Math.asin(SKY.sunAlt)*180/Math.PI).toFixed(0)+'°  moon '+(Math.asin(SKY.moonAlt)*180/Math.PI).toFixed(0)+'° '+(SKY.illum*100).toFixed(0)+'%  light '+SKY.skyL.toFixed(2)+(wasAbove===false?'/'+SKY.skyLw.toFixed(2):'')+(SKY.eye>1.005||SKY.eyeT>1.005?'  eye ×'+SKY.eye.toFixed(2)+(Math.abs(SKY.eyeT-SKY.eye)>0.05?'→'+SKY.eyeT.toFixed(2):''):'')+(DSP.g*DSP.hab>0.01?'  displays '+(DSP.g*DSP.hab).toFixed(2):'')+(MILKY_P[0]>0.01?'  milky '+MILKY_P[0].toFixed(2):'')+'  cloud '+SKY.cover.toFixed(2)+'  vis '+SKY.vis.toFixed(0)+' km'+(SKY.rainA>0.02?'  rain '+SKY.rainA.toFixed(2):'')+(SKY.windK<0.5?'  calm':'')+(SKY.eclL>0.02?'  eclipse '+SKY.eclL.toFixed(2):'')+(SKY.dawn>0.02?'  mist '+SKY.dawn.toFixed(2):'')+(SKY.pool>0.002?'  pool '+(SKY.pool/CFOG.pool.k).toFixed(2):'')+(FOG_CAP[3]>0.0005?'  in cloud':'')+'\n'+fogLine()+'\n'+audioLine()+'\n'+camLine()+'\n'+(mode==='play'?hungerLine()+'\n':'')+ecoLine()+holdLine(); // the stomach's line (player.js, v11.73)
+  statsEl.textContent=recAt(recPose())+(performance.now()-statCopied<1500?'   copied':'   (enter copies this)')+'\n'+fpsEma.toFixed(0)+' fps  '+msEma.toFixed(1)+' ms  work '+frameEma.toFixed(1)+'/'+fMax.toFixed(1)+'ms'+(genEma>0.05?'  gen '+genEma.toFixed(1)+'ms':'')+(resK<1?'  res '+resK.toFixed(1):'')+'  draws '+r.calls+'  tris '+(r.triangles/1000).toFixed(0)+'k  cells '+visibleChunks+'/'+chunks.size+'  pools '+poolLine()+'  far '+visibleRegions+'/'+farBuilt+'  creatures '+visibleCreatures+'/'+creatures.length+'  phys '+physEma.toFixed(2)+'ms  render '+renderEma.toFixed(2)+'ms'+(RG.ema>=0?'  gpu '+RG.ema.toFixed(2)+'ms':'')+(SHS_P[1]>0?'  wshadow '+shsMs.toFixed(2)+'ms/'+shsN:'')+'  lights '+lightSources.length+(performance.memory?'  heap '+(performance.memory.usedJSHeapSize/1048576).toFixed(0)+'M':'')+'  '+Q.tier+'  '+(player.fl.on?flyLine(player):player.sub<0.5?(player.grounded?'strand':'air'):'sea')+(player.fp?'  fp':'')+'  oxy '+oxyAt(player.pos.x,player.pos.y,player.pos.z).toFixed(2)+'  tide '+(TIDE>=0?'+':'')+TIDE.toFixed(1)+'m '+(tideRate(clockH)>0.02?'rising':tideRate(clockH)<-0.02?'falling':'slack')+' '+((clockH+SOLAR_H0)%DAY_H).toFixed(1)+'h  year '+yearPhase(clockH).toFixed(3)+(seasonAt(clockH)>0.3?' windy':seasonAt(clockH)<-0.3?' still':' between')+'  sun '+(Math.asin(SKY.sunAlt)*180/Math.PI).toFixed(0)+'°  moon '+(Math.asin(SKY.moonAlt)*180/Math.PI).toFixed(0)+'° '+(SKY.illum*100).toFixed(0)+'%  light '+SKY.skyL.toFixed(2)+(wasAbove===false?'/'+SKY.skyLw.toFixed(2):'')+(SKY.eye>1.005||SKY.eyeT>1.005?'  eye ×'+SKY.eye.toFixed(2)+(Math.abs(SKY.eyeT-SKY.eye)>0.05?'→'+SKY.eyeT.toFixed(2):''):'')+(DSP.g*DSP.hab>0.01?'  displays '+(DSP.g*DSP.hab).toFixed(2):'')+(MILKY_P[0]>0.01?'  milky '+MILKY_P[0].toFixed(2):'')+'  cloud '+SKY.cover.toFixed(2)+'  vis '+SKY.vis.toFixed(0)+' km'+(SKY.rainA>0.02?'  rain '+SKY.rainA.toFixed(2):'')+(SKY.windK<0.5?'  calm':'')+(SKY.eclL>0.02?'  eclipse '+SKY.eclL.toFixed(2):'')+(SKY.dawn>0.02?'  mist '+SKY.dawn.toFixed(2):'')+(SKY.pool>0.002?'  pool '+(SKY.pool/CFOG.pool.k).toFixed(2):'')+(FOG_CAP[3]>0.0005?'  in cloud':'')+'\n'+fogLine()+'\n'+audioLine()+'\n'+camLine()+'\n'+(mode==='play'?hungerLine()+'\n':'')+ecoLine()+holdLine(); // the stomach's line (player.js, v11.73)
 }
 // Every shader program compiled behind the fade instead of on first sight (v11.12): a sway program is ~90 ms, and the flicker's
 // translucent material, the big creatures' far ghost, the sky (on the first breach) and the rain compiled mid-play. One tiny mesh per
@@ -24687,9 +24710,10 @@ const BOOT={stage:'store',done:false,W:null,world0:0,t0:0,n:0,settleT:0,asked:fa
 function bootLine(f){const L=BOOT.lineEl;if(!L)return;L.classList.remove('wait');const i=L.firstElementChild;if(i)i.style.transform='scaleX('+clamp(f,0,1).toFixed(3)+')';}
 function bootSlot(){if(BOOT.done||BOOT.stage!=='store'||BOOT.asked)return; // the store's answer (main.js profileLoad → menuRefresh), or its timeout
   // v11.195: the list is the slots' summaries; the last slot's record is read whole here, the one slot the boot opens (save.js slotGet), and kept for continue
-  if(mode==='menu'){const note=camRead(),s=note&&note.id?saveList.find(r=>r.id===note.id):null,home=homeNext(!!(s&&!s.over));if(home){menu.contOf=s?s.id:null;homeShow(home);contShow();bootGo();return;}if(s&&!s.over){BOOT.asked=true;BOOT.askT=performance.now();
+  if(mode==='menu'){const note=camRead(),s=note&&note.id?saveList.find(r=>r.id===note.id):null,home=note&&camHere()?null:homeNext();if(home){menu.contOf=s?s.id:null;homeShow(home);contShow();bootGo();return;}if(s&&!s.over){BOOT.asked=true;BOOT.askT=performance.now();
     slotGet(s.id,rec=>{if(!BOOT.asked)return;BOOT.asked=false;if(BOOT.done||BOOT.stage!=='store'||mode!=='menu')return; // the boot went on without it (bootTick's wait), or play began
-      if(rec&&!rec.over){try{slotWorld(rec);menu.worldOf=rec.id;menu.worldRec=rec;}catch(e){console.warn('the last slot\'s world: '+e.message);}}contShow();bootGo();});return;}}
+      if(rec&&!rec.over){try{slotWorld(rec);menu.worldOf=rec.id;menu.worldRec=rec;}catch(e){console.warn('the last slot\'s world: '+e.message);}}contShow();bootGo();});return;}
+    if(note&&camHere()&&note.h===note.h)homeClock(note.h);} // v11.388: a line that ended there: its place and its hour, no slot's world
   bootGo();}
 function bootGo(){BOOT.stage='load';BOOT.W=warmPrep();BOOT.world0=0;bootLine(0);}
 function bootTick(iv){if(BOOT.done)return;if(mode!=='menu'){bootFinish();return;}
@@ -24711,6 +24735,7 @@ function loop(now){
   requestAnimationFrame(loop);chemoStep(4); // the basins' flood a slice a frame until it is built (v11.113, world.js)
   const idleM=mode==='menu'&&menu.idle&&BOOT.done;if(idleM&&now-last<MENU_IDLE_IV)return; // v11.202: the menu nobody is moving the mouse over draws at ~30 fps, not the screen's rate (menu.js MENU_IDLE_IV)
   const f0=performance.now(),iv=now-last,dt=clamp(iv/1000,0,0.05);last=now; // dt: the frame's own interval, for what is only seen; the sim steps SIM_STEP below (v11.210, step.js)
+  if(HOLD.on&&BOOT.done){if(holdFrame())return;} // v11.388: a change of world being built behind the black (save.js HOLD)
   readTouch();bootTick(iv); // the boot's stages (v11.189), before the streaming they gate
   // the streaming gets what the rest of the last frame left of Q.target (v11.12): a 3 ms frame leaves 4.5 for the cells, a 6 ms frame 2 (the floor)
   const g0=performance.now(),bl=!BOOT.done&&BOOT.stage==='load';if(BOOT.done||BOOT.stage!=='store')manageChunks(bl?BOOT.budget:CRV.mv==='go'?CRV_GO.ms:Math.min(Q.budgetMs,Math.max(2,Q.target-(frameMs-genMs))));manageFar(bl?BOOT.budget:CRV.fill?crvFarMs():Q.farMs);genMs=performance.now()-g0;bloomTick();const a0=performance.now(); // a0…: the phases' marks for the recorder (v11.191, rec.js recFrame) // v11.189: the cells wait for the boot's slot (its ledger is what they spawn from); behind the loading page both stream with BOOT.budget (to v11.188 the far layer had 14 ms through the menu's first 2.4 s) // the plankton's clock (far.js, v11.81): the front by the tide's amplitude, the storm's pulse // the far layer streams in behind the fade (black until ~2.2 s), then in the gaps (v11.12: 14 ms all through the menu had its creatures stuttering for the first second)
@@ -24733,7 +24758,7 @@ function loop(now){
 // tp(x,z,y) from the browser's console (v11.60.2): the player put at x,z (east +, south +), y above the ground there (10 by default; a depth
 // is a negative absolute y), still, the camera with it, the cells round it loaded now. The bundle is one IIFE, so this is the one way in
 // from tethys.html; the map's stat line gives x,z in km under the mouse. A dev tool, not a feature: nothing saves it, nothing reads it.
-window.tp=function(x,z,y){if(mode!=='play'||!player.clade)return 'start a game first';crvStop();const cx=worldX(x,25),cz=worldZ(z,25),held=cx!==x||cz!==z;x=cx;z=cz;const g=groundAt(x,z),py=y===undefined?g+10:y<0?y:g+y;player.pos.set(x,py,z);player.vel.set(0,0,0);player.hold=null;camera.position.copy(player.pos).add(V3(-6,3,-6));if(TP_HOLD===TP_HOLD)TP_HOLD=py;cellsAround();return (held?'outside the world (x '+Math.round(WX0)+'…'+Math.round(WX1)+', z '+Math.round(WZ0)+'…'+Math.round(WZ1)+'): held at ':'at ')+x.toFixed(0)+', '+z.toFixed(0)+', y '+py.toFixed(0)+' (ground '+g.toFixed(0)+')';};
+window.tp=function(x,z,y){if(mode!=='play'||!player.clade)return 'start a game first';crvStop();const cx=worldX(x,25),cz=worldZ(z,25),held=cx!==x||cz!==z;x=cx;z=cz;const g=groundAt(x,z),py=y===undefined?g+10:y<0?y:g+y;player.pos.set(x,py,z);player.vel.set(0,0,0);player.hold=null;camera.position.copy(player.pos).add(V3(-6,3,-6));if(TP_HOLD===TP_HOLD)TP_HOLD=py;cellsAround();if(farPending())CRV.fill=true; /* v11.388: the horizon's land where the far regions are not built yet, as after a trip */return (held?'outside the world (x '+Math.round(WX0)+'…'+Math.round(WX1)+', z '+Math.round(WZ0)+'…'+Math.round(WZ1)+'): held at ':'at ')+x.toFixed(0)+', '+z.toFixed(0)+', y '+py.toFixed(0)+' (ground '+g.toFixed(0)+')';};
 // hover(y) from the console (v11.294; the person, 8 Dec 2026, high over an island after a tp(): "It's beautiful but I can't see"): the player held at its
 // height — or y over the ground here — and still, until hover() again lets it fall; a tp() while it holds moves the hold to the new height. step.js simStep
 // holds it after the player's own step (TP_HOLD). A dev tool beside tp: nothing saves it, nothing reads it but the step.
@@ -24752,7 +24777,7 @@ window.at=function(x,y,z,yaw,pitch,h,body){if(mode!=='play'||!player.clade)retur
   if(n(yaw)){P.yaw=wrapA(+yaw);P.byaw=n(body)?wrapA(+body):P.yaw;}else if(n(body))P.byaw=wrapA(+body);
   if(n(pitch))P.pitch=clamp(+pitch,-PITCH_MAX,PITCH_MAX);P.bpitch=0;P.angV=0;if(P.g)faceQ(P);
   if(n(h)){t=(+h)/CLOCK_RATE;clockH=t*CLOCK_RATE;TIDE=tideAt(clockH);eyeSnap=true;hazeSnap=true;}
-  TP_HOLD=py;cellsAround();camFrame(1); // the camera at its spot now, not eased there from the last one
+  TP_HOLD=py;cellsAround();if(farPending())CRV.fill=true;camFrame(1); // the camera at its spot now, not eased there from the last one
   return recAt(recPose())+' (ground '+g.toFixed(0)+'): held there; hover() lets it fall';};
 // cloudPx(m) from the console (v11.352, the cloud performance pass): the most pixels the clouds' march takes a frame (Q.cloudPx, scene.js; atmosphere.js
 // cldMarch), in millions — for trying a budget on this GPU, F8 measuring it, before one is chosen (the high tier's 0.8, the low's 0.35). No argument: what it
