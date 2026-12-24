@@ -4,6 +4,8 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.385 (24 Dec 2026): whirlpools, and a waterspout that throws** (src/whirl.js `WHL`, `whirlAt`, `whirlKnock`; spout.js `SPT_W`; WATER.md Part 7). Found behind sills in the tide, running with it. The person: it may kill only if believable, never by an invisible hitbox; so only rock hurts. `cloud('whirlpool')`, `whirls()`. Ask: how it is to be in one; too strong or weak; the roar; too many near the start?
+
 **v11.384 (23 Dec 2026): lightning** (src/bolt.js `BOLT`; audio.js `thunder`; CLOUDS.md §26). In a gale and in a third of the still season's showers: the sky's swell (`K.flash`), the cloud lit from inside, a forked channel, thunder by the distance. At most three strokes a second. `cloud('lightning')`. Ask: the flash in motion, the thunder, how often.
 
 **v11.383 (23 Dec 2026): a sea with a gale on it** (world.js `GALE`, `WAVES`' g, `orbitAt`; atmosphere.js `GFOAM`; WATER.md Part 6). A gale every ~9 game days: 20 m/s, a 6 m sea behind it, foam. The waves carry the player and what swims near. `cloud('gale')` or creative's `gale`. Ask: how it is in motion; whether being moved spoils aiming.
@@ -12,10 +14,9 @@ Add the new version's paragraph at the top; take out what is no longer true; kee
 
 **v11.381 (23 Dec 2026): one long frame a game, gone** (ecology.js `ecoSettleGen`, `ECO_PACE`). The ledger's opening census ended in one frame of 150-230 ms; it is settled a few pieces a frame now, to the same numbers.
 
-**v11.380 (23 Dec 2026): draw the way in `v`, and go** (above.js `abvGo`, `abvFrom`; far.js `wmShiftGen`; horizon.js `HZ_FILL`; DESIGN.md "The world from above"). The person: the view is to be the real map, and *"I'm here, then I'm picked up and move over here"*, as on `n`. The eye drops to the animal, then it is `n`'s trip. The card of animals is gone. The sea map's 40-180 ms freezes are gone too. New games start as they did (the person). Ask: does it feel like `n`, and is `n` still wanted?
-
 ## Open
 
+- **From v11.380, still to ask:** does `v` feel like `n`; is `n` still wanted?
 - **From v11.379, still to ask:** does the world from above run smoothly at the top?
 - **From v11.378, still to ask:** the flyer's beat in motion, the camera at take-off, is it too blue?
 - **From v11.376:** is the `n` trip the right length; is unhurt right as creative's default?

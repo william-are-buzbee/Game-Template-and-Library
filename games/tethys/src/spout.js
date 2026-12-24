@@ -19,6 +19,17 @@ function updateSpouts(dt){const K=SKY;
   for(let i=SPOUTS.length-1;i>=0;i--){const q=SPOUTS[i];q.t+=dt;if(q.t>SPT.life||CELLS.indexOf(q.c)<0){SPOUTS.splice(i,1);continue;}
     spoutPlace(q);q.chk-=dt;if(q.chk<=0){q.chk=1;const s=sample(q.x,q.z);if(s.h>TIDE+SPT.deep)q.t=Math.max(q.t,SPT.life-SPT.shore);q.glow=FOG_SKF[3]>0?FOG_SKF[3]*smooth(MILKY.gold[0],MILKY.gold[1],plank(q.x,q.z,s,[0,0,0,0])[0]):0;} // come ashore, its water is gone and so is it
     spoutStage(q.t,q);const dx=q.x-player.pos.x,dz=q.z-player.pos.z;K.gust=Math.max(K.gust,q.s*smooth(260,60,Math.sqrt(dx*dx+dz*dz)));}}
+// What it throws (v11.385; the person, 22 Dec 2026: "The waterspout should throw things"). The wind of it at a point, added to `o` (flight.js airAt for a flyer, spoutThrow for the rest): round at SPT_W.v at the
+// foot's edge, in along the sea, up in the middle, as strong as its spray. A body is pushed by the wind past it squared, over its size (its area over its mass goes as mass^−1/3), so by the numbers a
+// flasher of 20 kg goes up it and out over the side, and a ridge of a tonne is only rocked. It has hold of what is in the air or within a couple of metres of the face; the water takes it back.
+const SPT_W={v:26,up:30,in:14,foot:0.55,drag:0.055,cap:42,skin:1.6};
+function spoutAir(x,y,z,o){for(const q of SPOUTS){if(q.s<=0)continue;const R=Math.max(8,q.r*SPT_W.foot),h=y-TIDE,l=clamp(h/600,0,1),dx=x-q.x-q.lx*l,dz=z-q.z-q.lz*l,r=Math.sqrt(dx*dx+dz*dz),k=r/R;if(k>7||h>900)continue;
+  const f=q.s*(1-smooth(4,7,k)),v=SPT_W.v*f*1.41421*k/Math.sqrt(1+k*k*k*k),u=SPT_W.in*f*Math.min(k,1)*(1-smooth(20,90,h)),e=1/Math.max(r,0.5);
+  o.x+=(-dz*v-dx*u)*e;o.z+=(dx*v-dz*u)*e;o.y+=SPT_W.up*f*Math.exp(-k*k*0.17)*(1-0.6*l);}return o;}
+const _spw={x:0,y:0,z:0};
+function spoutThrow(p,vel,kg,sub,dt){const q=SPOUTS[0];if(q.s<=0||Math.abs(p.x-q.x)+Math.abs(p.z-q.z)>260)return;const g=(1-sub)+sub*0.75*Math.exp(-Math.max(TIDE-p.y,0)/SPT_W.skin);if(g<0.02)return;
+  _spw.x=_spw.y=_spw.z=0;spoutAir(p.x,Math.max(p.y,TIDE),p.z,_spw);const x=_spw.x-vel.x,y=_spw.y-vel.y,z=_spw.z-vel.z,w=Math.sqrt(x*x+y*y+z*z);if(_spw.x*_spw.x+_spw.y*_spw.y+_spw.z*_spw.z<9)return;
+  const a=Math.min(SPT_W.drag*Math.cbrt(20/Math.max(kg,0.5))*w,SPT_W.cap/Math.max(w,1),0.5/dt)*g*dt;vel.x+=x*a;vel.y+=y*a;vel.z+=z*a;}
 // The look: one draw after the clouds and the dome (atmosphere.js cloudOver), its box round the funnel and the marked sea, over the frame, cut by the world's depth
 // (uWD): nothing at all while there is none, and only its own pixels while there is. The funnel is a bent axis with a radius by the height; each ray's nearest
 // approach to it is found by three steps of line against tangent, its path through the wall in closed form (a tube is a shell: thin in the middle, dense at

@@ -27,7 +27,7 @@ function airAt(x,y,z,o){ // the air's velocity at a point, m/s → o.x, o.y, o.z
     w+=pr*c.s*yg*UPDR.tower*Math.exp(-r2*3);if(y<base)w-=c.s*(1-yg)*UPDR.rain*smooth(1,0.5,Math.sqrt(r2)/SHWR.shaft)*smooth(0,120,a);}
   for(let i=0;i<2&&i<FRONTS.length;i++){const q=FRONTS[i],dx=x-q.x,dz=z-q.z,e=(Math.sqrt(dx*dx+dz*dz)-q.r)/CLD_FNT.w;w+=UPDR.front*Math.min(q.s,1)*Math.exp(-2*e*e)*smooth(0,150,a)*(1-smooth(1200,1700,y));}
   if(a<5*UPDR.rh){const r=50,H=(u,v)=>Math.max(sampleH(u,v),TIDE);w+=clamp(K.wind[0]*(H(x+r,z)-H(x-r,z))/(2*r)+K.wind[1]*(H(x,z+r)-H(x,z-r))/(2*r),UPDR.ridge[0],UPDR.ridge[1])*Math.exp(-a/UPDR.rh);}
-  o.y=w;return o;}
+  o.y=w;if(SPOUTS.length)spoutAir(x,y,z,o);return o;}
 const _air={x:0,y:0,z:0};
 /** @returns {any} the flight's state on the player (player.fl), one shape: on: in the air; k, amp, ph, load, brake, rr (the roll it is making, −1..1), stand (on the ground, 0..1), walk (its step's phase), loose (stalled or tumbling, 0..1) the wings' (webWings pose), legs the keel arms put down to land (flyArms); near the camera in, wings folded (player.js camArm); bank rad, right down positive; yaw the course held; v airspeed; aoa; tired 0 fresh..1 spent; free s of launch power left; stall 1 while stalled, sT s asking too much, sd the wing that drops; down s left tumbled; cd, out: the launch's wait and the s it is flying whatever the water says; ax, ay, az the air here, tx, ty, tz what it eases to, at the s to the next reading */
 function flyState(){return {on:false,k:1,amp:0,ph:0,load:1,brake:0,rr:0,stand:0,walk:0,loose:0,legs:0,near:0,bank:0,yaw:0,v:0,aoa:0,tired:0,free:0,cd:0,out:0,stall:0,sT:0,sd:1,down:0,ax:0,ay:0,az:0,tx:0,ty:0,tz:0,at:-1};}

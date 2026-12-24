@@ -18171,3 +18171,20 @@ The person: *"Go right ahead with the storms, whirlpools and waves."* The second
 **Checked:** `check:quick`, the build, types, lint. A new test, bolt.js: how often and how far, the flicker's limit, the channel's shape, the thunder's delay. Three thunders in the sound check (0.9, 3.5 and 10 km). Then both tiers of bolt, sea, sky and smoke; skyunder, snow, audio, simrand, deopts; in the browser three187, boot, flatten, gpu.js at high, glide and peak, creative, and the one-shots.
 
 **Unseen, ask in this order:** (1) The flash in motion: stills only from here. (2) The thunder, which cannot be heard from a session. (3) Is one every 14 s in a gale too many?
+
+## v11.385 — whirlpools, and a waterspout that throws (24 Dec 2026)
+
+The last of the three storms. On whether one may kill, the person: *"Absolutely if it's believable. but if that lands weird- like by killing you with an invisible hitbox- then no. just let it pull you down."*
+
+- **Whirlpools** where the tide runs over a sill into deep water: found in the shape of the floor, not placed. They spin up with the tide, die at slack water, and stand on the sill's other side on the ebb. About twenty within 7 km of the start, the nearest 400 m off. The core is 7 to 11 m across the radius and goes 7.5 to 10.5 m/s.
+- **What it does:** takes you round, in, and down the middle to the floor, and lets go of you along it. It carries the animals, the silt and the snow as it does you. Swim across the spin, not against it, or ride it down.
+- **It hurts nothing itself.** Only rock does, struck at the speed it throws you: over 4 m/s a daze, over 6 a cut that bleeds. Sand stops you. Weed does nothing, and what it has laid flat stops nothing. So it can kill, by bleeding, if you stay in it on rock.
+- **Its look:** the funnel is that spin's own pressure, so what is seen is what is felt; torn foam wound into it, a dark throat, a rope of bubbles under it, the weed combed flat round it.
+- **A waterspout throws things:** what is at the face or in the air near its foot goes up and out over the side; three tonnes are only rocked. A flyer in one is thrown about.
+- **`whirlpool` in creative's panel**, or `cloud('whirlpool')`: one 90 m ahead, until asked for again. `whirls()` in the console lists the real ones, with a `tp()` to each.
+
+**What it cost** (software WebGL, 640×360, 34 m from one, off and on by turns, twice): the drawn frame 876 and 879 ms without, 883 and 884 with; the sim and the scene alone 11.4 to 12.7 ms either way. Within the runs' own spread. One draw more while one is near, and nothing uploaded for it but its few numbers.
+
+**Checked:** `check:quick`, the build, types, lint. A new test, whirl.js: where and when, the funnel's slope against the spin's, the shader's funnel against the sim's, the founders swum through two of them, what hurts and what does not, what a spout throws. Then both tiers of whirl, smoke and fly; sea, sky, player, snow, audio, simrand, physics, combat, deopts; in the browser three187, boot, flatten, creative, gpu.js at forest, coast, shore, canopy and atoll (the places with one near), the one-shots and the coast's mix.
+
+**Unseen, ask in this order:** (1) How it is to be in one: the turning is stills and numbers from here. (2) Is a whirlpool too strong, or too weak? (3) Its roar, which is the breakers' bed. (4) Are there too many near the start?

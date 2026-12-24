@@ -471,3 +471,23 @@ of a metre a second and in a gale by two or three, and still felt at 30 m down. 
 The foam (`GFOAM`): the whitecaps were taken out in v11.50.2 at the person's word, and the trades' sea has none still. Only a gale has them, and only from above.
 
 Not done: spray torn off the crests as something seen (it is a haze low over the water); kelp and sails do not feel the gale more than the trades; nothing in the world dives deeper to be out of it.
+
+## Part 7 — the whirlpools (v11.385, 24 Dec 2026)
+
+The third step. The person, 24 Dec 2026, asked whether one may kill: *"Absolutely if it's believable. but if that lands weird- like by killing you with an invisible hitbox- then no. just let it pull you down."*
+
+**Where.** Real ones stand where a tidal stream goes over or round something and drops into deep water: Corryvreckan's behind a pinnacle, Moskstraumen's and Naruto's at a strait's jet. The world has the stream (`TIDE_A`) and the floor, so
+the places are read off them (`whirlSite`): 24 to 85 m of water, at least three times as deep as a sill 60 to 220 m up the stream, with room for the funnel. One set for the flood, one for the ebb. The same for everyone, and nothing saved.
+
+**When.** With the tide's rate (`WHL.on`): nothing at slack water, whole by half of it. The strength follows the hour, so a pass can be learnt.
+
+**The water.** Vatistas' vortex: a core that turns whole, 1/r outside it. In at the top, down in the core, out along the floor. The dip of the face is that spin's own pressure, V²/g·atan(1/q²), in the sim and in the shader alike. No more than 42% of
+the way down.
+
+**What is not true to life.** The world's stream is half a metre a second and a real pass's four or five: a strait quickens it, and the world has no field for that, so the vortex's speed is its own (by the drop, 7.5 to 10.5 m/s, where the
+strongest measured are about 8 to 10). A real one wanders and breaks up in minutes; ours stands for the tide.
+
+**What hurts.** The pool: nothing. Rock, by the speed the body was stopped at (`whirlKnock`): a daze over 4.2 m/s, a wound over 6. The weed is laid flat where the water goes fast (`WHL_LEAN`), so its stems' solids are skipped there (`whirlLaid`): nothing
+stops you that you cannot see. If it still lands wrong, `WHL.hit` and `WHL.cut` set high make it only pull you down.
+
+**Not done.** The far copies of the kelp (past about 90 m) stand up straight in it. Animals do not know to keep away. Rafts ride down into it but are not carried round. One at a time near the eye.

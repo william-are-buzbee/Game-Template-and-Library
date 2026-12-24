@@ -634,7 +634,7 @@ function addPlume(ch,tops,n,size){
 // island, times its rate now (v10.3: it turns twice a day; on the axis — the fed flank, the wake — it is nothing). Both weaker
 // in the bottom boundary layer, and nothing with no cell loaded. The current is the first thing the world does to a body.
 const CUR_MAX=1.2;
-function currentAt(x,z,y,out){const ch=chunkAt(x,z);if(!ch){out.set(0,0,0);return out;}return currentOf(ch,x,z,y,out);}
+function currentAt(x,z,y,out){const ch=chunkAt(x,z);if(!ch){out.set(0,0,0);return out;}currentOf(ch,x,z,y,out);return WHIRL.on?whirlAt(x,y,z,ch.h(x,z),out):out;}
 // steadyOf(ch,...): the steady current from a given cell (the cell being built gives every sway instance its aCur before it is registered)
 function steadyOf(ch,x,z,y,out){
   const fl=ch.f(x,z)[FI.flow],h=ch.h(x,z),gx=(ch.h(x+4,z)-ch.h(x-4,z))/8,gz=(ch.h(x,z+4)-ch.h(x,z-4))/8,gl=Math.hypot(gx,gz);

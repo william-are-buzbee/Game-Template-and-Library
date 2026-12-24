@@ -1,0 +1,50 @@
+// Headless check of the whirlpools and of what a waterspout throws (v11.385, src/whirl.js, src/spout.js): where they are found and when they run, that the funnel seen is the spin felt, and the player's own
+// code swum through one: what hands off does, that swimming across the spin gets every founder out, that nothing wounds but rock. `node test/whirl.js`; TIER=low. LOG=1 prints the rides.
+const fs=require('fs'),path=require('path'),ROOT=path.join(__dirname,'..');
+const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
+let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
+js+='\nglobal.__w={WHL,WHIRL,WHL_U,WHL_V,whirlSite,whirlSet,whirlOff,whirlDip,whirlAt,whirlRun,updateWhirl,whirlKnock,whirlLaid,currentAt,waveH,sampleH,groundAt,TIDE_A,TIDE_P,tideRate,player,choose,keys,founderClade,founderList,creatures,removeCreature,startNew,cellsAround,CLOCK_RATE,GRAV,SPOUTS,SPT_W,spoutAir,spoutThrow,THREE,setMode:m=>{mode=m;},setT:v=>{t=v;clockH=v*CLOCK_RATE;TIDE=tideAt(clockH);},get TIDE(){return TIDE;},get t(){return t;}};';
+const tmp=path.join(require('os').tmpdir(),'tethys_whirl_'+process.pid+'.js');fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');process.env.PICK='0';
+require('./stub.js');require('./geo.js')(global.THREE);require(tmp);fs.unlinkSync(tmp);
+const X=global.__w,W=X.WHIRL,L=X.WHL,P=X.player,K=X.keys,T=(v,n)=>+v.toFixed(n===undefined?2:n);let bad=0;const ok=(c,m)=>{console.log((c?'  ok   ':'  FAIL ')+m);if(!c)bad++;};
+// 1 where
+const S0=[2006,1654],ci=Math.floor(S0[0]/L.cell),cj=Math.floor(S0[1]/L.cell),R=12,sites=[];for(let b=-R;b<=R;b++)for(let a=-R;a<=R;a++)for(const w of [1,-1]){const q=X.whirlSite(ci+a,cj+b,w);if(q)sites.push(Object.assign({w:w},q));}
+const far=q=>Math.hypot(q.x-S0[0],q.z-S0[1]);sites.sort((a,b)=>far(a)-far(b));const fl=sites.filter(q=>q.w>0).length;
+ok(sites.length>=8&&sites.length<=120&&fl>0&&fl<sites.length,sites.length+' places within '+T(R*L.cell/1000,1)+' km of the start, '+fl+' on the flood and '+(sites.length-fl)+' on the ebb; the nearest '+T(far(sites[0])/1000,1)+' km off');
+{let e=0;for(const q of sites){const d=-X.sampleH(q.x,q.z);let m=1e9;for(let r=L.sill[0];r<=L.sill[1];r+=40)m=Math.min(m,-X.sampleH(q.x-Math.cos(X.TIDE_A)*q.w*r,q.z-Math.sin(X.TIDE_A)*q.w*r));if(d<L.deep[0]||d>L.deep[1]||d/m<L.drop||m<1.5)e++;}ok(e===0,'each in deep water behind a sill, on the side the tide runs to');}
+// 2 when: with the tide, off at slack
+{const q=sites[0];let on=0,n=0,slack=0,wrong=0;X.whirlOff();for(let s=0;s<X.TIDE_P/X.CLOCK_RATE;s+=1){X.setT(s);X.updateWhirl(1,q.x+50,q.z);n++;const r=X.tideRate(s*X.CLOCK_RATE);if(W.on&&W.k>0.5)on++;if(Math.abs(r)<0.1&&W.k>0.25)slack++;if(W.on&&W.id===q.id&&W.k>0.5&&r*q.w<0)wrong++;}
+  ok(on/n>0.2&&on/n<0.95&&slack===0&&wrong===0,'over a tide one runs near it '+T(100*on/n,0)+'% of the time, '+T(on/60,0)+' minutes in '+T(n/60,0)+', none at slack water');}
+// 3 the funnel is the spin's own
+{X.whirlOff();X.whirlSet({x:9000,z:17000,d:60,V:7.4,rc:9.5,sg:1,id:'t',own:true});W.k=1;const v=new X.THREE.Vector3(),sp=r=>{v.set(0,0,0);X.whirlAt(9000+r,X.TIDE-0.01,17000,-60,v);return Math.abs(v.z);};let e=0,peak=0,at=0;
+  for(let r=0.5;r<50;r+=0.5){const g=(X.whirlDip(9000+r-0.05,17000)-X.whirlDip(9000+r+0.05,17000))/0.1,s=sp(r);e=Math.max(e,Math.abs(g-s*s/X.GRAV/r));if(s>peak){peak=s;at=r;}}
+  ok(e<0.03,'its slope is v²/gr everywhere inside 50 m, to '+T(e,3));ok(Math.abs(peak-7.4)<0.1&&Math.abs(at-9.5)<0.6,'fastest '+T(peak,1)+' m/s at '+T(at,1)+' m; the throat '+T(X.whirlDip(9000,17000),1)+' m down');
+  X.updateWhirl(0.001,9000,17000);const U=X.WHL_U.uWhl.value,f=new Function('uWhl','sp','px','py','const uWhlR=Math.abs(uWhl.z),dot=(a,b)=>a*a+b*b,atan=Math.atan2,sqrt=Math.sqrt,smoothstep=(a,b,x)=>{x=Math.min(Math.max((x-a)/(b-a),0),1);return x*x*(3-2*x);};const dx=px-uWhl.x,dy=py-uWhl.y;'+
+    X.WHL_V.slice(X.WHL_V.indexOf('{')+1,X.WHL_V.lastIndexOf('}')).replace('vec2 d=p-uWhl.xy;','').replace('float q2=dot(d,d)','const q2=(dx*dx+dy*dy)'));let g=0;for(let r=0;r<90;r+=1.7)g=Math.max(g,Math.abs(f(U,0.5,9000+r,17000)-X.whirlDip(9000+r,17000)));ok(g<0.02,'the shader draws the same funnel ('+T(g,4)+' m)');
+  ok(X.waveH(9000,17000)<X.TIDE-6,'and the water stands that far down in it');X.whirlOff();ok(X.whirlDip(9000,17000)===0,'gone when it is gone');}
+// 4 swum through by the founders, at the nearest place and at the strongest
+for(const q of [sites[0],sites.slice().sort((a,b)=>b.V-a.V||far(a)-far(b))[0]]){X.setMode('menu');const clear=()=>{for(const k in K)K[k]=false;};
+const tide=()=>{let s=0;while(!(X.tideRate(s*X.CLOCK_RATE)*q.w>0.75))s+=5;return s;};const T0=tide();
+function ride(C,at,sec,keys,each){X.choose(C);X.setT(T0);clear();P.pos.set(q.x+at*q.rc,X.TIDE-3,q.z);P.vel.set(0,0,0);P.wounds=null;P.blood=0;P.bleed=0;P.dead=false;P.stungT=0;P.hunger=0;P.whlCD=0;X.whirlOff();X.whirlSet(Object.assign({own:true},q));W.k=1;for(let i=0;i<30;i++){global.__step(1);P.pos.set(q.x+at*q.rc,X.TIDE-3,q.z);P.vel.set(0,0,0);}
+  const o={out:0,deep:0,turns:0,hurt:0,cut:0,min:9,max:0,dead:false,nan:0,fast:0};let a0=0,h0=0,w0=0;
+  for(let i=0;i<sec*60;i++){for(const c of X.creatures.slice())if(c.pos.distanceTo(P.pos)<90)X.removeCreature(c);clear();if(keys)keys(i,o);const x=P.pos.x,y=P.pos.y,z=P.pos.z;global.__step(1);if(!isFinite(P.pos.x+P.pos.y+P.pos.z))o.nan++;
+    const r=Math.hypot(P.pos.x-q.x,P.pos.z-q.z)/q.rc,a=Math.atan2(P.pos.z-q.z,P.pos.x-q.x);let d=a-a0;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;if(i)o.turns+=d/6.2832;a0=a;o.min=Math.min(o.min,r);o.max=Math.max(o.max,r);o.deep=Math.max(o.deep,X.TIDE-P.pos.y);o.fast=Math.max(o.fast,Math.hypot(P.pos.x-x,P.pos.y-y,P.pos.z-z)*60);
+    if(!o.out&&r>4.5)o.out=i/60;if((P.whlCD||0)>h0+0.5)o.hurt++;h0=P.whlCD||0;const w=P.wounds?P.wounds.length:0;if(w>w0)o.cut++;w0=w;if(P.dead)o.dead=true;
+    if(process.env.LOG&&i%60===59)console.log('     '+(i/60+0.02).toFixed(0)+'s q '+r.toFixed(2)+' depth '+(X.TIDE-P.pos.y).toFixed(1)+' of '+(X.TIDE-X.groundAt(P.pos.x,P.pos.z)).toFixed(0)+' blood '+(P.blood||0).toFixed(3)+' cd '+(P.whlCD||0).toFixed(1));}
+  o.blood=P.blood||0;return o;}
+const away=()=>{P.yaw=Math.atan2(-(P.pos.x-q.x),-(P.pos.z-q.z));P.pitch=0;K.KeyW=true;};
+const list=process.env.WHO?process.env.WHO.split(','):['arrow','needle','scuttle'];console.log('  at '+q.x+', '+q.z+': '+T(q.d,0)+' m deep, '+T(q.V,1)+' m/s, core '+T(q.rc,1)+' m');
+for(const id of list){const C=X.founderClade(id);if(!C||C.flies)continue;const legs=!C.canSwim;console.log('  '+id+': '+T(C.speed,1)+' m/s'+(C.sprint?', '+T(C.speed*C.sprint,1)+' in a sprint':'')+(legs?', no swimmer':'')+', '+T(C.mass,0)+' kg');
+  const a=ride(C,2.2,30),say=o=>'closest '+T(o.min,1)+' cores, '+T(o.deep,0)+' m down, '+T(Math.abs(o.turns),1)+' turns, '+o.hurt+' knocks, '+o.cut+' wounds, '+T(100*o.blood,0)+'% of its blood'+(o.out?', out at '+T(o.out,0)+' s':', still in it');
+  console.log('    hands off:  '+say(a));ok(Math.abs(a.turns)>(legs?0.5:1)&&a.nan===0,'    it is carried round');ok(!a.dead,'    and alive after 30 s of doing nothing');ok(a.fast<20,'    never thrown faster than '+T(a.fast,0)+' m/s');
+  if(legs)continue;const b=ride(C,1.5,15,(i)=>{away();if(i>60)K.ShiftLeft=true;});console.log('    across:     '+say(b));ok(b.out>0&&b.out<14&&!b.dead,'    swimming across the spin gets it out');}}
+// 5 what hurts, by hand: the body stopped at a speed, on rock and on sand, in the pool and out of it
+{const q=sites[0];X.setMode('play');X.choose(X.founderClade('arrow'));X.whirlOff();X.whirlSet(Object.assign({own:true},q));W.k=1;const hit=(v,rock,out,shut)=>{P.wounds=null;P.blood=0;P.whlCD=0;P.stungT=0;P.dead=false;P.withdrawn=!!shut;P.hitRk=rock===1?2:0;P.hitFl=rock===2?1:0;P.grounded=false;P.vel.set(0,0,0);P.pos.set(q.x+q.rc*(out?6:1),X.TIDE-10,q.z);const r=X.whirlKnock(P,P.pos.x+v/60,P.pos.y,P.pos.z,1/60);P.withdrawn=false;return {v:r,n:(P.wounds||[]).length,daze:P.stungT};};
+  ok(hit(0,1).v===0&&hit(3,1).v===0,'nothing struck, or a bump: nothing');const a=hit(5,1),b=hit(8,1),c=hit(8,1,1),d=hit(8,1,0,1);ok(a.v>4.9&&a.n===0&&a.daze>0,'5 m/s on rock dazes');ok(b.n===1,'8 m/s on rock cuts');ok(c.v===0&&c.n===0,'the same outside the pool is not its doing');ok(d.n===0&&d.daze===0,'a shut shell takes it');const e=hit(9,2);ok(e.v===0&&e.n===0&&e.daze===0,'weed at any speed: nothing');ok(X.whirlLaid(q.x+q.rc*3,q.z)&&!X.whirlLaid(q.x+q.rc*6,q.z),'the stems it has laid flat stop nothing, those outside it do');
+  P.wounds=null;P.blood=0;}
+// 6 the waterspout throws things
+{X.whirlOff();const s={x:0,z:0,lx:0,lz:0,r:18,s:1};X.SPOUTS.length=0;X.SPOUTS.push(s);const fling=kg=>{const p=new X.THREE.Vector3(9,X.TIDE-0.3,0),v=new X.THREE.Vector3();let hi=-9,lo=0,sp=0,r=0;for(let i=0;i<40*60;i++){const sub=Math.min(Math.max((X.TIDE-p.y+0.5),0),1);X.spoutThrow(p,v,kg,sub,1/60);v.y-=9.8*(1-sub)/60;if(sub>0)v.multiplyScalar(1-1.5*sub/60);if(p.y<X.TIDE-1&&v.y<0)v.y*=0.9;p.addScaledVector(v,1/60);hi=Math.max(hi,p.y-X.TIDE);sp=Math.max(sp,v.length());r=Math.max(r,Math.hypot(p.x,p.z));if(!isFinite(p.x+p.y+p.z))return {hi:NaN};}return {hi:hi,sp:sp,r:r};};
+  const a=fling(3),b=fling(20),c=fling(200),d=fling(3000),f=o=>T(o.hi,0)+' m up, '+T(o.r,0)+' m out, '+T(o.sp,0)+' m/s';console.log('  a waterspout, at its foot: 3 kg '+f(a)+'; 20 kg '+f(b)+'; 200 kg '+f(c)+'; 3 t '+f(d));
+  ok(b.hi>8&&a.hi>=b.hi*0.8,'a small body goes up it');ok(b.r>25,'and out over the side');ok(d.hi<3,'three tonnes stay in the water');ok(a.sp<45&&b.sp<45,'nothing faster than the wind');
+  const p=new X.THREE.Vector3(9,X.TIDE-9,0),v=new X.THREE.Vector3();X.spoutThrow(p,v,20,1,1/60);ok(v.length()===0,'nine metres down it is not felt');const o={x:0,y:0,z:0};X.spoutAir(9,X.TIDE+40,0,o);ok(Math.hypot(o.x,o.z)>15&&o.y>5,'a flyer in it: '+T(Math.hypot(o.x,o.z),0)+' m/s round, '+T(o.y,0)+' up');o.x=o.y=o.z=0;X.spoutAir(300,X.TIDE+40,0,o);ok(o.x===0&&o.y===0&&o.z===0,'nothing 300 m off');X.SPOUTS.length=0;}
+console.log(bad?bad+' failed':'whirl ok');process.exit(bad?1:0);

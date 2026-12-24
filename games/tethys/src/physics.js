@@ -85,7 +85,7 @@ function solidPush(p,pad,vel,extra,noPad,own){ // own (v11.52): only extra's has
       const mg=ch.solidR+pad;if(p.x<ch.x0-mg||p.x>ch.x0+CELL+mg||p.z<ch.z0-mg||p.z>ch.z0+CELL+mg)continue;
       const i0=clamp(Math.floor((p.x-pad-ch.x0)/HB),0,HN-1),i1=clamp(Math.floor((p.x+pad-ch.x0)/HB),0,HN-1),j0=clamp(Math.floor((p.z-pad-ch.z0)/HB),0,HN-1),j1=clamp(Math.floor((p.z+pad-ch.z0)/HB),0,HN-1);
       for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const B=ch.hash[j*HN+i];if(!B)continue;
-        for(let k=0;k<B.length;k++){const s=B[k];
+        for(let k=0;k<B.length;k++){const s=B[k];if(WHIRL.on&&s.fl&&whirlLaid(s.x,s.z))continue; // v11.385: a plant a whirlpool has laid flat is not where it stood
           if(s.t===2){
             if(noPad)continue;const dx=p.x-s.x,dz=p.z-s.z,rr=s.r+pad*0.4;if(dx*dx+dz*dz>=rr*rr)continue;
             const cy=s.y+waveH(s.ox,s.oz)-s.inst.dip,top=cy+s.h,bot=cy-s.h;
