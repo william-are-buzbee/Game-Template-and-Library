@@ -160,7 +160,7 @@ function auTick(dt,P,play){
   auP(AU.cur.out.gain,B*0.14*Math.pow(clamp(cur/1.3,0,1),1.4)*(1-k),0.25);auP(AU.cur.f.frequency,300+500*Math.min(1,cur),0.25);
   const crk=B*0.025*nut*smooth(140,8,depth)*(0.55+0.45*(1-K.skyL))*(1-k);auP(AU.crk[0].out.gain,crk,0.3);auP(AU.crk[1].out.gain,crk*0.9,0.3);
   auP(AU.heat.out.gain,B*0.05*heat*(1-k),0.3);
-  const wind=Math.hypot(K.wind[0],K.wind[1])/WIND_U,rush=play&&P.fl.on?Math.min(2.5,P.fl.v*P.fl.v/250):0;auP(AU.wind.out.gain,B*0.1*Math.max(wind,rush)*k,rush>0?0.12:0.3); /* v11.371: a flyer hears its own speed */auP(AU.rainAir.out.gain,B*0.09*K.rainA*k,0.3);auP(AU.rainHush.out.gain,B*0.06*K.rainA*k,0.3);
+  const wind=Math.hypot(K.wind[0],K.wind[1])/WIND_U,rush=play&&P.fl.on?Math.min(2.5,P.fl.v*P.fl.v/250):0;auP(AU.wind.out.gain,B*0.1*Math.max(Math.min(wind*(1+K.storm*0.25*Math.sin(t*0.7)*Math.sin(t*0.23)),2.6),rush)*k,rush>0?0.12:0.3);auP(AU.wind.f.frequency,320+260*K.storm*(1+0.35*Math.sin(t*0.37)),0.5); /* v11.383: a gale's comes in gusts, and higher */ /* v11.371: a flyer hears its own speed */auP(AU.rainAir.out.gain,B*0.09*K.rainA*k,0.3);auP(AU.rainHush.out.gain,B*(0.06*K.rainA+0.09*K.sea*smooth(60,5,ly-TIDE))*k,0.3); /* and the breaking crests' hiss, near the sea (v11.383) */
   // the body: the flow past it (by speed, a swish on a turn), the finback's beat as a slow swell, the scrape on rock, the brush through weed
   if(play&&P.clade){const C=P.clade,vmax=C.speed*(C.sprint||1),yr=P.angV||0; // the body's own turn (player.js faceToward, v11.77)
     let s=clamp(P.spd/vmax,0,1.3)+clamp(yr*0.12,0,0.3);AU.ph+=dt*(1.1+P.spd*0.22);const beat=C.spec.clade==='slowbloods'?0.7+0.3*Math.sin(AU.ph*TAU):1;
@@ -175,7 +175,7 @@ function auTick(dt,P,play){
   // 4 the breakers: where the shore lies (uphill), at the surface, by the exposure and the shallowness, swelling on the first wave's period
   const gx=groundAt(lx+4,lz)-groundAt(lx-4,lz),gz=groundAt(lx,lz+4)-groundAt(lx,lz-4),gl=Math.hypot(gx,gz)||1,shal=smooth(28,5,TIDE-gh)*expo;
   const swell=0.45+0.55*Math.pow(0.5+0.5*Math.sin(t*WAVES[0].w*0.5+lx*0.01),2);
-  AU.surf.x=AU.surfW.x=lx+gx/gl*22;AU.surf.z=AU.surfW.z=lz+gz/gl*22;AU.surf.y=AU.surfW.y=TIDE;AU.surf.a=B*0.32*shal*swell*(under?1:1.3);AU.surfW.a=B*0.16*shal*swell*(under?0.6:1.3);
+  AU.surf.x=AU.surfW.x=lx+gx/gl*22;AU.surf.z=AU.surfW.z=lz+gz/gl*22;AU.surf.y=AU.surfW.y=TIDE;{const g=1+K.sea;AU.surf.a=B*0.32*shal*swell*g*(under?1:1.3);AU.surfW.a=B*0.16*shal*swell*g*(under?0.6:1.3);}
   // 6 the vent: none in the world since v11.280 (TETHYS.md: nothing placed by hand; to v11.279 at ours' chimney, LM.chimney) — its two emitters kept, silent, for the vents a generator will place
   AU.ventR.a=AU.ventB.a=0;
   // 7 the forest: the flora's height in the cells' 4×4 buckets (chunks.js), summed with a reach of 30 m; placed at the weighted centre; loud in a stream, near silent in slack water

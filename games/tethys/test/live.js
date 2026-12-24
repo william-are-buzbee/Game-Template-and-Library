@@ -26,6 +26,7 @@ js+='\nglobal.__H={n:0,k:{}};global.__samp=()=>{for(const c of creatures){if(!c.
   +'let bd=1e9;for(const o of creatures){if(!o.alive||o.dead||o===c)continue;if((d.prey||[]).indexOf(o.kind)<0&&!(d.filter>0&&o.def.role===\'swarm\'))continue;const dd=c.pos.distanceTo(o.pos);if(dd<bd)bd=dd;}'
   +'const r=__H.k[c.kind]||(__H.k[c.kind]={n:0,hun:0,hi:0,ch:0,near:0,nn:0,det:d.detect||d.radius||0,role:d.role});__H.n++;'
   +'r.n++;r.hun+=c.hunger;if(c.hunger>0.9)r.hi++;if(c.state===\'chase\'||c.state===\'inspect\'||c.state===\'strike\'||c.state===\'lunge\'||c.state===\'feed\'||c.state===\'filter\')r.ch++;if(bd<1e8){r.near+=bd;r.nn++;}}};';
+js+='\nglobal.__starve=()=>{let n=0;for(const c of creatures)if(c.alive&&!c.dead&&(c.def.role===\'hunter\'||c.def.role===\'ambush\')){c.hunger=0.95;c.cool=0;n++;}return n;};';
 js+='\nglobal.__hunt=()=>({kills:POP.kills,chases:POP.chases,stung:POP.stung,starved:+POP.starved.toFixed(1),carcasses:carcasses.length,rows:Object.keys(__H.k).map(k=>{const r=__H.k[k];'
   +'return {kind:k,role:r.role,n:r.n,hunger:r.hun/r.n,hi:100*r.hi/r.n,ch:100*r.ch/r.n,near:r.nn?r.near/r.nn:-1,det:r.det};}).sort((a,b)=>b.hi-a.hi)});';
 // v11.259: the hidden classes themselves, as test/frames.js's census counts them — keys in one order are not one map (spawn's literal of 172 keys gave 11)
@@ -61,8 +62,10 @@ for(const r of H.rows)console.log('  '+r.kind.padEnd(13)+r.role.padEnd(9)+String
   +(r.hi.toFixed(0)+'%').padStart(10)+(r.ch.toFixed(0)+'%').padStart(10)+(r.near<0?'-':r.near.toFixed(0)+' m').padStart(15)+r.det.toFixed(0).padStart(9));
 const hunters=H.rows.filter(r=>r.role==='hunter'),hi=hunters.reduce((a,b)=>a+b.hi*b.n,0)/Math.max(1,hunters.reduce((a,b)=>a+b.n,0));
 console.log('  '+hi.toFixed(0)+'% of the hunter role sat at hunger 1.00 (the cast, HUNT_SEEK/HUNT_CAST, took this from 13% to 9% on the shelf)');
-if(H.kills===k0)bad.push('nothing was killed in the '+(HUNT_S+10)+' s of play since the egg days');
-if(!hunters.some(r=>r.ch>0)&&H.chases===c0)bad.push('no hunter chased anything in '+HUNT_S+' s of play'); // v11.229: or began a hunt between the samples (POP.chases: a chase, a look, a lunge or a strike begun) — a chase is a second or two, and the samples every 2 s missed the low tier's few at its noon (the senses: the shelf's prey still and in the weed, its hunters resting)
+// v11.383: the hungry minute. To v11.382 the check was any kill and any chase in the stretch above, and the low tier's 180 s held one of each at v11.382 (seeds and trees: 0 to 2 in 180 to
+// 360 s): a coin the least change to anything that moves tosses again. Now every hunter loaded is made hungry and must do both; the stretch above is told, not judged
+const nh=__starve(),h1=__hunt();let k2=0,c2=0;for(let k=0;k<30;k++){__step(120);if(k===9||k===29){const h=__hunt();k2=h.kills-h1.kills;c2=h.chases-h1.chases;if(k2>0&&c2>0){console.log('  made hungry, the '+nh+' hunters loaded began '+c2+' hunts and killed '+k2+' in '+(2*k+2)+' s');break;}}}
+if(!k2)bad.push('nothing was killed in a minute by '+nh+' hungry hunters');if(!c2)bad.push('no hungry hunter of '+nh+' began a hunt in a minute');
 if((H.stung-s0)/HUNT_S*60>6)bad.push('the drifters held '+(H.stung-s0)+' in '+HUNT_S+' s: more than 6 a minute round the player would empty the ribbons (v11.233, DRIFT)');
 if(hi>25)bad.push(hi.toFixed(0)+'% of hunters are starving and not eating (was 13% at v11.31.1)');
 // ---- 3a. one map (v11.259) ----

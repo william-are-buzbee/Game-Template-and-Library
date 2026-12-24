@@ -223,7 +223,13 @@ function weatherAt(h,out){const o=out||{};const s=seasonAt(h),lh=(h+SOLAR_H0)%DA
   o.cover=clamp(0.15+1.4*(w-0.32)+0.10*wv+0.06*di,0.08,0.92);o.cirrus=clamp(2.4*(c-0.36)-0.22-0.35*s+0.15*wv,0,1);
   o.wind=Math.max(smooth(0.33-0.06*s,0.46-0.06*s,fbm(h*0.09+77.3,2.2,2)+0.05*wv),o.rain); // rain ~8% of the time; wind 1 the trades, 0 a calm (~25% of the time at the year's mean — v11.83: ~15% at the windy peak, ~40% at the still one, hours at a stretch; a shower is a gust front)
   o.deep=1+0.5*Math.max(0,-s)+0.3*Math.max(0,wv);o.spread=smooth(0.5,0.75,o.cover-0.5*o.rain)*(1-o.rain)*smooth(-0.3,0.6,di);o.hazeK=1+0.5*Math.max(0,-s);
+  const st=o.storm=smooth(GALE.th,GALE.th+0.07,fbm(h*0.03+GALE.seed,31.7,2));if(st>0){o.wind=Math.max(o.wind,st);o.cover=Math.min(lerp(o.cover,0.92,st),0.92);o.deep+=0.4*st;}
   o.season=s;o.wave=wv;o.day=di;return o;}
+// Gales (v11.383; the person, 22 Dec 2026: "a whirlpool/storms/waves overhaul"). A shower is a few kilometres of cloud for a few minutes: too small and too brief to raise a sea. What does is
+// hours of wind over hundreds of kilometres: a surge of the trades, or a disturbance going by. `storm` 0..1 is that: about one in ten game days, half a day
+// long (~20 real minutes), over the whole region at once. The wind goes from the trades' 7 m/s to `u` times as much, 20 (Beaufort 8), under a full sky with rain in squalls; the sea follows
+// behind it (SKY.sea, atmosphere.js updateSky): `up` game hours to rise, `down` to go. on: cloud('gale') holds one up, for looking.
+const GALE={th:0.685,seed:341.5,u:2.9,up:1.5,down:5,rain:[0.2,0.75],on:false};
 // The wind (PLANET, Wind and current): one prevailing wind toward WIND_A at WIND_U m/s — the waves travel with it and so do the
 // clouds and the rain; the wind blows harder under a shower. Real time, not game time: a cloud crossing the sky at 45× would be
 // a film run fast, and the waves are already real-time.
@@ -264,7 +270,7 @@ const SUN_DISC={white:1.0,clear:0.3};
 // v11.87: the deck itself is clouds.js — one field in the wind's frame (streets while the trades blow, the tops leaning downwind, a cap over the giant, whose
 // summit at 900 m stands into a deck based at 650: the trades forced up its flank wear a cloud on it all day that swells through the afternoon), read by
 // the dome, the sea, the land and the beam at the player alike. Our own island is still too small to make cloud.
-let SEA_CHOP=1; // the short waves' amplitude now, 0.25 in a calm to 1 in the trades (atmosphere.js updateHaze; read by waveH and the wave GLSL's uChop): the swell (L ≥ 20) is from weather far away and keeps running
+let SEA_CHOP=1; // the short waves' amplitude now, 0.25 in a calm to 1 in the trades, to 2 in a gale (v11.383: what it is over 1 raises the long waves too, WAVES' g) (atmosphere.js updateHaze; read by waveH and the wave GLSL's uChop): the swell (L ≥ 20) is from weather far away and keeps running
 // The fumarole and the vog (v11.17.1, the person's call of 10 Sep) are struck (v11.86, the person, 23 Sep 2026: the summit read as a "cute little
 // volcano", a tutorial zone): the island is a tuff cone now (CONE, below) — a monogenetic vent that erupted once into shallow water and went cold,
 // so it neither steams nor degasses. The steam plume (FUME) and the sulfate haze downwind (VOG) went with it; the dawn mist stays.
@@ -300,8 +306,15 @@ const HAZE={dens:0.9e-4,cl:0.5,soft:60,calm:0.5,season:0.4,slow:6,wet:0.6,rain:5
 // v11.46: the 46 m swell is two trains at ±0.15 rad of 0.28 (the person on v11.45: the rows "could be a little less row-like"): a swell has a directional
 // spread, so its crests are ~150 m long and the sea is a lattice of lozenges rather than rulings to the horizon; 0.56 where they meet, 0.4 rms — the same sea.
 // The first CAU_SWELL entries carry the caustic's ripples (both 46 m trains, the 29 and the 15 now; the 8.5 dropped out of the carry, a centimetre of it).
-const WAVES=[[46,0.28,WIND_A-0.15,1,1],[46,0.28,WIND_A+0.15,-1,-1],[29,0.32,WIND_A-0.19,-1],[15,0.18,WIND_A+0.36],[8.5,0.11,WIND_A-0.49,1,1],[6,0.06,WIND_A+0.56,-1,-1],[150,0.30,WIND_A+0.08,1]].map(w=>{const k=TAU/w[0];return {L:w[0],A:w[1],dx:Math.cos(w[2]),dz:Math.sin(w[2]),k:k,w:Math.sqrt(9.8*k),ph:w[2]*7.3,sw:w[3]||0,set:w[4]||0};});
-const WAVE_AMP=WAVES.reduce((a,w)=>a+w.A,0);
+// g (v11.383): how much more of a long wave a full gale raises. 20 m/s blowing for hours over an open sea: ~5.5 m from trough to crest at the significant height (WMO's "very rough"), most of it
+// in waves of 100-150 m, 9-10 s apart. The table has them already, so a gale is the same seven waves, grown: the 150 m over four times, the 46 m over three, the 29 by half; the wind sea hardly
+// (the trades have it as steep as it stands already; doubled, it drew a weave over the sea from 300 m up: seen). Each stays under the steepness it would break at. No wave more, and no uniform: everything that reads the chop has the gale.
+const WAVES=[[46,0.28,WIND_A-0.15,1,1,2.3],[46,0.28,WIND_A+0.15,-1,-1,2.3],[29,0.32,WIND_A-0.19,-1,0,0.6],[15,0.18,WIND_A+0.36,0,0,0.6],[8.5,0.11,WIND_A-0.49,1,1,0.15],[6,0.06,WIND_A+0.56,-1,-1,0.1],[150,0.30,WIND_A+0.08,1,0,3.4]].map(w=>{const k=TAU/w[0];return {L:w[0],A:w[1],dx:Math.cos(w[2]),dz:Math.sin(w[2]),k:k,w:Math.sqrt(9.8*k),ph:w[2]*7.3,sw:w[3]||0,set:w[4]||0,g:w[5]||0};});
+const WAVE_AMP=WAVES.reduce((a,w)=>a+w.A,0),GALE_AMP=WAVES.reduce((a,w)=>a+w.A*w.g,0); // the crests' height with every wave at its top, in the trades; what a full gale adds
+let SEA_TOP=WAVE_AMP; // that height now (updateHaze)
+// The crests are sharpened, so a wave's mean lies WSH_MEAN (scene.js) of its height under the tide, and what is drawn far off is that mean. A gale's share is raised back by it (galeUp), or the
+// sea would stand 0.6 m lower to the horizon in a storm, and the far sea with it.
+const galeUp=(w,s)=>w.g?-WSH_MEAN*(1-1/(1+w.g*s)):0;
 // The wind sea short-crested (v11.292, GLOBE §11.4 3). Each wave above is one sine, so its crests run straight to the horizon, and from height a crest that
 // points at the eye is a line the light draws to 1.5 km: seaRough (scene.js) keeps a component in the light while its phase turns slowly a pixel, and along
 // a crest it does not turn at all. The person's picture of 7 Dec, stripes running to a point on the horizon, is the 15 m wave's crests (WIND_A+0.36−π/2;
@@ -344,8 +357,16 @@ const WAVE_BRK=0.39,WAVE_SHOAL_MAX=1.6; // the breaking limit as amplitude over 
 // (shelterBuild), when the waves' pass is built.
 function waveEnergy(x,z,s){return 1-0.75*s.f[FI.shel];}
 const _wfac=new Float32Array(WAVES.length*2);
-function waveFac(x,z,out){const d=Math.max(wmFloor(x,z)+TIDE,0.05),wf=wmWave(x,z),cap=WAVE_BRK*d,gl=WARP_SET[0]*swellWarp(x,z,SWELL_WARP),gs=WARP_SET[1]*swellWarp(x,z,CHOP_WARP);for(let i=0;i<WAVES.length;i++){const w=WAVES[i];const a=w.A*(1+w.set*(w.L<20?gs:gl))*(w.L<20?SEA_CHOP*wf:0.5+0.5*wf)*Math.min(Math.max(Math.pow(w.L*0.5/d,0.25),1),WAVE_SHOAL_MAX);out[i]=Math.min(a,cap);out[WAVES.length+i]=Math.max(0,(a-cap)/cap);}return out;} // out: the amplitude now per wave, then the breaking excess per wave
-function waveH(x,z){const f=waveFac(x,z,_wfac),q=seaWarp(x,z,_swp),qx=q[0],qz=q[1],sd=swellWarp(x,z,SWELL_WARP),se=swellWarp(x,z,CHOP_WARP);let h=TIDE;for(let i=0;i<WAVES.length;i++){const w=WAVES[i],px=w.L<20?qx:x,pz=w.L<20?qz:z;h+=f[i]*wsh(Math.sin((px*w.dx+pz*w.dz+w.sw*(w.L<20?se:sd))*w.k-w.w*t+w.ph));}return h;} // the wind sea at the warped point (SEA_WARP), the long waves and the two shortest by theirs (SWELL_WARP, CHOP_WARP)
+function waveFac(x,z,out){const d=Math.max(wmFloor(x,z)+TIDE,0.05),wf=wmWave(x,z),cap=WAVE_BRK*d,gl=WARP_SET[0]*swellWarp(x,z,SWELL_WARP),gs=WARP_SET[1]*swellWarp(x,z,CHOP_WARP),gk=Math.max(SEA_CHOP-1,0);for(let i=0;i<WAVES.length;i++){const w=WAVES[i];const a=w.A*(1+w.set*(w.L<20?gs:gl))*(w.L<20?Math.min(SEA_CHOP,1)*wf:0.5+0.5*wf)*(1+w.g*gk)*Math.min(Math.max(Math.pow(w.L*0.5/d,0.25),1),WAVE_SHOAL_MAX);out[i]=Math.min(a,cap);out[WAVES.length+i]=Math.max(0,(a-cap)/cap);}return out;} // out: the amplitude now per wave, then the breaking excess per wave
+function waveH(x,z){const f=waveFac(x,z,_wfac),q=seaWarp(x,z,_swp),qx=q[0],qz=q[1],sd=swellWarp(x,z,SWELL_WARP),se=swellWarp(x,z,CHOP_WARP),gk=Math.max(SEA_CHOP-1,0);let h=TIDE;for(let i=0;i<WAVES.length;i++){const w=WAVES[i],px=w.L<20?qx:x,pz=w.L<20?qz:z;h+=f[i]*(wsh(Math.sin((px*w.dx+pz*w.dz+w.sw*(w.L<20?se:sd))*w.k-w.w*t+w.ph))+galeUp(w,gk));}return h;} // the wind sea at the warped point (SEA_WARP), the long waves and the two shortest by theirs (SWELL_WARP, CHOP_WARP)
+// What a wave does to a body in it (v11.383): the water goes round in circles under a passing crest, forward on it and back in the trough, less with the depth (e^-kd): in the trades a third of a
+// metre a second at the face, in a gale two or three, still a metre at 30 m down. The long waves only (L >= 20: a body is not moved by a ripple), out in m/s; nothing at the floor's face, up or down.
+const ORB_D=70,ORBV=new THREE.Vector3(),_orb=new Float64Array(WAVES.length*2);
+function orbitAt(x,y,z,fl,out){out.set(0,0,0);if(TIDE-y>ORB_D)return out;const f=waveFac(x,z,_wfac),sd=swellWarp(x,z,SWELL_WARP),n=WAVES.length,kb=smooth(0,4,y-fl);let h=TIDE;
+  for(let i=0;i<n;i++){const w=WAVES[i];if(w.L<20)continue;const p=(x*w.dx+z*w.dz+w.sw*sd)*w.k-w.w*t+w.ph,s=Math.sin(p);_orb[i]=s;_orb[n+i]=Math.cos(p);h+=f[i]*wsh(s);}
+  const d=Math.max(h-y,0); // under the wave over it, not under the tide; and up and down as the sharpened face goes (wsh's slope), so what floats stays afloat
+  let gx=0,gz=0;for(let i=0;i<n;i++){const w=WAVES[i];if(w.L<20||w.k*d>4)continue;const e=f[i]*Math.exp(-w.k*d),u=e*w.w,q=e*w.w*_orb[n+i]*1.7*Math.pow((_orb[i]+1)*0.5,0.7);out.x+=u*_orb[i]*w.dx;out.z+=u*_orb[i]*w.dz;out.y-=q;gx+=q/w.w*w.k*w.dx;gz+=q/w.w*w.k*w.dz;}
+  out.y=(out.y+out.x*gx+out.z*gz)*kb;return out;} // the last two: carried along the slope as well as lifted by it
 // ---------- land ----------
 // Ground above 0.5 is the strand at mean sea level; with the tide the water's edge walks ±3–4.5 m up and down it twice a day.
 // 1 inside a sector of half-width hw around centre c (angles wrap), fading to 0 over the last `fade` radians
