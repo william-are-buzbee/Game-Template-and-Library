@@ -4,6 +4,8 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.388 (24 Dec 2026): the first frames, and where the title opens** (save.js `HOLD`, `worldHold`, `worldLeave`, `camHere`; creative.js `homeNext`; main.js `bootSlot`, `statCopy`). A change of world holds the black till the ground is built, a line showing how far. Esc keeps the world. The title is where you last were in the same tab, a view at random in a new one. The tilde bar: the place first, enter copies it. Ask: how long the black is; whether anything still pops in. Next: the picker (BACKLOG E).
+
 **v11.387 (24 Dec 2026): the low sands from the air** (scene.js `FAR_TWIN.low`; atmosphere.js `shoreD`, `shoreSurf`, `SHORE.dry/surf/lace`; test/motion.js `bars`). The sea was drawn white over dry sand and showed wherever the near ground wore the far land's coarse shape. Low ground keeps its true shape, no water over dry ground, breakers by the true depth. Ask: the bars in motion; the surf patches.
 
 **v11.386 (24 Dec 2026): the sun's glare is white near the eye too** (scene.js `SEA_OUT_GLSL`, `seaFogFrag`). The surface is a blend, and its glint was cut to white before the blend took its share: a third of white. The curve comes after the share now. Every sparkle at sea level is brighter by it, and the finest ripples bend (`RIP_BEND`), or they were a lattice of dots. Ask: is the road too bright, from the air and at sea level; by the moon?
@@ -12,10 +14,9 @@ Add the new version's paragraph at the top; take out what is no longer true; kee
 
 **v11.384 (23 Dec 2026): lightning** (src/bolt.js `BOLT`; audio.js `thunder`; CLOUDS.md §26). In a gale and in a third of the still season's showers: the sky's swell (`K.flash`), the cloud lit from inside, a forked channel, thunder by the distance. At most three strokes a second. `cloud('lightning')`. Ask: the flash in motion, the thunder, how often.
 
-**v11.383 (23 Dec 2026): a sea with a gale on it** (world.js `GALE`, `WAVES`' g, `orbitAt`; atmosphere.js `GFOAM`; WATER.md Part 6). A gale every ~9 game days: 20 m/s, a 6 m sea behind it, foam. The waves carry the player and what swims near. `cloud('gale')` or creative's `gale`. Ask: how it is in motion; whether being moved spoils aiming.
-
 ## Open
 
+- **From v11.383, still to ask:** the gale in motion; whether being moved by the waves spoils aiming.
 - **From v11.382, still to ask:** is the rain too faint from afar; is it enough when you are in it?
 - **From v11.380, still to ask:** does `v` feel like `n`; is `n` still wanted?
 - **From v11.379, still to ask:** does the world from above run smoothly at the top?

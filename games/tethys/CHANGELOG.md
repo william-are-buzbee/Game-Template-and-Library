@@ -18231,3 +18231,35 @@ Tried and taken out: finer steps in the map of the sea floor's depth, and lower 
 **Known before this:** above.js fails one line on this machine (`there, 11.3 s in all (61%)`), and fails the same on v11.386, which passed in CI.
 
 **Unseen, ask in this order:** (1) The bars in motion, flying: ten frames and a number from here, not a flight. (2) The surf patches: right, or too much?
+
+## v11.388 — the first frames, and where the title opens (24 Dec 2026)
+
+The person, with a picture of open sea where the land under the flyer should be: *"the first few frames of me seeing the game … Things loading in, the game trying to show everything and then having lots of pop in after. The character selection screen works in a similar way, in that there is a large 1-2 second stutter before it loads in."*
+
+- **Why:** a change of world built the 9 cells round you in one go, the page frozen meanwhile, and lifted the black 0.12 s later. 17 of the 25 cells and every far piece were still to come, and they came at 3 ms a frame.
+- **Now the black stays until the ground is there** (save.js `HOLD`): nothing is built at once, each frame behind the black does nothing but build, and a line shows how far it is. The world does not move meanwhile. In the air it waits for the far land too, up to 4 s, and past that the horizon's own land stands in for what is missing. Under the water nobody can see that far, so it does not wait.
+- **Esc keeps the world you are in.** It was thrown out and built again. So does a death that ends the line.
+- **`tp()` and `at()`** have the horizon's land for what is not built yet, so they open no hole either.
+- **The title is where you last were or died,** as long as it is the same tab, a reload included. A new tab opens on one of the five views (or the ones you kept) at random, never the same twice running. The person: *"if you delete the page and re-load it, it should begin to show the random assortment of images"*.
+- **The tilde bar** has the place first, on a line of its own, and wraps inside the window. Enter copies the place. The person: *"coords keep getting cut off"*.
+
+**What it cost, and saved** (a session's machine, the drawing left out, on the wall clock; a move to a place not loaded):
+
+| | longest frame | black lifts after | cells missing then | far pieces missing then |
+|---|---|---|---|---|
+| new game, before | 752 ms high, 835 low | 1.2, 1.3 s | 17, 17 | 31, 19 |
+| new game, now | 182, 165 | 3.1, 1.8 | 0, 0 | not in sight |
+| the flyer, before | 891, 863 | 1.5, 1.4 | 17, 17 | 33, 20 |
+| the flyer, now | 321, 406, under the black | 5.0, 4.7 | 0, 0 | 13, 0 (the horizon's land for them) |
+| esc, before | 333, 344 | 0.8, 0.9 | 17, 16 | 0, 0 |
+| esc, now | 73, 92 | 0.5, 0.5 | 0, 0 | 0, 0 |
+
+So the black is longer than it was, by half a second to three and a half on this machine. That is the work that used to be done in front of you. The way to be rid of it is to do it while the animal is being picked (BACKLOG E).
+
+**Checked:** `check:quick`, the build, types, lint. A new test, hold.js. Then both tiers of hold, smoke, player, creative and fly; sea, creator, live, combat, physics, clock; in the browser boot, three187, wcache_page, gpu.js at shore and glide, motion's body on low, and the title through a reload, a new tab and a death.
+
+**Tests changed, on purpose:** player.js waits for a death's next place to be built; creative.js expects the views at random, not in turn.
+
+**Known before this:** above.js fails one line on this machine, the same on v11.386.
+
+**Unseen, ask in this order:** (1) How long the black is on a real machine. (2) Does anything still pop in after it lifts? (3) The first frame's own hitch, if any: the drawing's cost cannot be seen from a session.

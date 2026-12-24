@@ -49,6 +49,15 @@ One camera, four uses: the live map, the way to travel, choosing the animal (cre
 **Done 22 Dec 2026: STUDY-LIGHT.md**, and built the same day (v11.374; the person: *"Go right ahead and build the milky sea/dusk sunset"*). Left there as ideas: black wakes in the milk, light from below, the far mountains' last light, rays opposite the sun.
 3. **Shipped, v11.374. The clouds' shadows.** *"At times I wonder if the shadows under the clouds aren't being rendered darker than they should."* They were: 0.45 of the sunlit on screen, a sixth of the light; now 0.60, a third (world.js `CLD_DIFF`).
 
+## E. Loading, the title and the picker (the person, 24 Dec 2026)
+
+*"making the game as easy to run as possible"*; *"I think we could be smarter about how much we throw that around"* (the renderings of the world).
+
+1. **Built, v11.388:** the hole in the first frames; the title where you last were or died; the tilde bar.
+2. **To discuss: the picker.** *"a better way to select a character at start that doesn't involve loading in a pretty looking shallows area. Not sure at all what to do for a character selector."* Proposed: the animals alone
+   in dark open water, no ground and no plants, so it opens at once; the start's own world is built while one is chosen, so the game opens at once too. Waits for the person's answer.
+3. **Low by default?** The person's picture says `low`, the GPU at 12 ms: a report (F9) would say why.
+
 ## Already in hand (HANDOFF.md)
 
 ~~The flyer's body and animation~~ (FLIGHT.md; v11.378); ~~the storms, waves and whirlpools~~ (the waves and the gale v11.383, the lightning v11.384, the whirlpools and the spout that throws v11.385); ~~the rain, *"a perfect circle in the map"*~~ (v11.382).

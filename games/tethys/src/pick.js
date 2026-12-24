@@ -66,7 +66,7 @@ function pickAt(px,py){let best=-1,bd=1e9;for(let i=0;i<pick.B.length;i++){const
 function pickStart(id){const C=founderClade(id);if(C)menuGo(()=>{pickLeave(true);startNew(C);});}
 function updatePick(dt){
   if(!pick.on||mode!=='menu')return;pick.t+=dt||0;
-  if(!pick.fixed&&(pick.wait-=dt||0)<=0){pick.wait=0.5;const done=cellsPending()===0||pick.t>8;pickSpot();pickLayout();if(done)pick.fixed=true;} // the cells round it streaming: look again
+  if(!pick.fixed&&(pick.wait-=dt||0)<=0){pick.wait=HOLD.on?0:0.5;const done=cellsPending()===0||pick.t>8;pickSpot();pickLayout();if(done)pick.fixed=true;} // the cells round it streaming: look again
   const vx=pick.uz,vz=-pick.ux,ux=pick.ux,uz=pick.uz;
   for(let i=0;i<pick.B.length;i++){const o=pick.B[i],b=o.b,hov=i===pick.hover,want=hov?PICK.hface:PICK.face+PICK.sway*Math.sin(TAU*PICK.swayF*pick.t+o.ph);
     o.f+=(want-o.f)*Math.min(1,(dt||0)*3);const fx=vx*Math.cos(o.f)+ux*Math.sin(o.f),fz=vz*Math.cos(o.f)+uz*Math.sin(o.f); // facing: the profile (the screen's right) turned toward the camera

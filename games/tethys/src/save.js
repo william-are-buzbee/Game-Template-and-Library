@@ -197,8 +197,9 @@ function saveRefresh(cb){ // the slots read again; first, a shadow the page left
 // The title screen's camera (v11.47.2, the person's ask): from the exact spot you last died, left or saved in, every time. The camera's
 // position and look direction go to localStorage synchronously at every one of those events (saveNow, saveShadow, player.js die) — a few
 // dozen bytes, the one thing here that must survive even a hard close — and menu.js reads it at boot (menuCam). Nothing until the first game.
-function camNote(){try{const ls=window.localStorage;if(!ls||mode!=='play'||ABV.on)return;const d=V3(0,0,-1).applyQuaternion(camera.quaternion);ls.setItem('tethys.cam',JSON.stringify({p:[r3(camera.position.x),r3(camera.position.y),r3(camera.position.z)],d:[r3(d.x),r3(d.y),r3(d.z)],t:Date.now(),id:curSave?curSave.id:''}));}catch(e){}}
-function camRead(){try{const ls=window.localStorage,s=ls&&ls.getItem('tethys.cam');if(!s)return null;const o=JSON.parse(s);if(!Array.isArray(o.p)||!Array.isArray(o.d)||o.p.length!==3||o.d.length!==3)return null;const p=o.p.map(v=>+v||0),d=o.d.map(v=>+v||0);if(!inWorld(p[0],p[2],-2000)||!(d[0]*d[0]+d[1]*d[1]+d[2]*d[2]>0.1))return null;return {p:p,d:d,id:typeof o.id==='string'?o.id:''};}catch(e){return null;}}
+function camNote(){try{const ls=window.localStorage;if(!ls||mode!=='play'||ABV.on)return;const d=V3(0,0,-1).applyQuaternion(camera.quaternion);ls.setItem('tethys.cam',JSON.stringify({p:[r3(camera.position.x),r3(camera.position.y),r3(camera.position.z)],d:[r3(d.x),r3(d.y),r3(d.z)],t:Date.now(),h:r3(clockH),id:curSave?curSave.id:''}));window.sessionStorage.setItem('tethys.here','1');}catch(e){}}
+function camHere(){try{return window.sessionStorage.getItem('tethys.here')==='1';}catch(e){return false;}} // v11.388: this tab has been played in (a reload keeps it, a closed tab does not): the title is then where you last were (main.js bootSlot)
+function camRead(){try{const ls=window.localStorage,s=ls&&ls.getItem('tethys.cam');if(!s)return null;const o=JSON.parse(s);if(!Array.isArray(o.p)||!Array.isArray(o.d)||o.p.length!==3||o.d.length!==3)return null;const p=o.p.map(v=>+v||0),d=o.d.map(v=>+v||0);if(!inWorld(p[0],p[2],-2000)||!(d[0]*d[0]+d[1]*d[1]+d[2]*d[2]>0.1))return null;return {p:p,d:d,h:typeof o.h==='number'&&o.h>=0?o.h:NaN,id:typeof o.id==='string'?o.id:''};}catch(e){return null;}}
 function saveShadow(){if(!curSave||mode!=='play'||player.dead||!player.clade)return;camNote();try{const ls=window.localStorage;if(ls)ls.setItem('tethys.last',slotJSON(saveRecord()));}catch(e){}} // the page going away (v11.47.1): IndexedDB's put may not finish before it does, localStorage's write is synchronous and does; read back by saveRefresh at the next boot
 function saveName(){let n=0;for(const r of saveList){const m=/^game (\d+)$/.exec(r.name||'');if(m&&+m[1]>n)n=+m[1];}return 'game '+(n+1);}
 function saveImport(txt,cb){ // a file back in (menu.js): checked as far as the shape goes, given a new id if its own is taken, stored
@@ -212,7 +213,23 @@ function worldClear(){ // every cell out (the living written into the ledger), a
   activeGen=null;activeKey=null;for(const ch of Array.from(chunks.values()))unloadChunk(ch);
   for(const g of eggs.slice())removeEgg(g);for(const s of sheds.slice())removeShed(s);for(const c of creatures)disposeCreature(c);creatures.length=0;carcasses.length=0;schools.length=0; // the sheds too (v11.66)
 }
-function cellsAround(){const ci=cellOf(player.pos.x),cj=cellOf(player.pos.z);for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){const i=ci+di,j=cj+dj;if(gridIn(i,j))loadChunkNow(i,j);}shadowDirty();} // the 3×3 round the player before the first frame (boot, a game starting, the menu); the rest streams
+// ---------- a change of world, waited for (v11.388) ----------
+// The person (24 Dec 2026), of the first frames of a game: "Things loading in, the game trying to show everything and then having lots of pop in after", and of new game "a large 1-2 second stutter". A change of world
+// built nine cells in one go under the black (0.35 to 0.9 s with the page held) and lifted the black 0.12 s later: 17 of the 25 cells and every far region still to come, at 3 ms a frame, for 16 to 60 s. Now nothing is
+// built at once: behind the black the frames do nothing but build (HOLD.ms of each), a line showing how far, and the black lifts when the cells stand and the far regions do, or HOLD.most has gone since the black and only
+// far regions are missing (the horizon's own land stands in for those: CRV.fill). Under the water the far regions are past sight, and only the water's maps are waited for. The sim waits with it. `arm`: set round what changes the world, so its cellsAround builds nothing.
+const HOLD={on:false,arm:false,far:false,lift:null,t0:0,n0:0,n:0,ms:40,most:4000,max:12000,settle:3,el:document.getElementById('holdline'),bar:/** @type {HTMLElement|null} */(null)};
+HOLD.bar=/** @type {any} */(HOLD.el&&HOLD.el.firstElementChild);
+function worldHold(lift){const f=farPending(),n=cellsPending()+(player.pos.y<TIDE-2?0:f);if(f)CRV.fill=true;if(!n){lift();return;}HOLD.on=true;HOLD.far=false;HOLD.lift=lift;HOLD.t0=performance.now();HOLD.n0=Math.max(1,n);HOLD.n=0;if(HOLD.el&&n){if(HOLD.bar)HOLD.bar.style.transform='scaleX(0)';HOLD.el.classList.add('on');}}
+function holdFrame(){ // main.js loop: true while the frame is the hold's alone (nothing stepped, nothing drawn); then a few whole frames behind the black, for the first draws' uploads, and it lifts
+  const a=performance.now(),el=a-HOLD.t0;manageChunks(HOLD.ms);if(!cellsPending()||!HOLD.far)manageFar(HOLD.far?Math.max(1,HOLD.ms-(performance.now()-a)):1);HOLD.far=true;
+  const wet=player.pos.y<TIDE-2,c=cellsPending(),f=wet?(mapsPending()?1:0):farPending(),i=HOLD.bar;if(i)i.style.transform='scaleX('+clamp(1-(c+f)/HOLD.n0,0,1).toFixed(3)+')';
+  if((c||f&&(wet||el<HOLD.most))&&el<HOLD.max){HOLD.n=0;return true;}
+  if(HOLD.n++<HOLD.settle)return false;HOLD.on=false;if(HOLD.el)HOLD.el.classList.remove('on');const g=HOLD.lift;HOLD.lift=null;if(g)g();return false;}
+// back to the title from play: the place you are in is the place it shows, so it stays as it stands (to v11.387 every cell went out and was built again). Not with a clutch or young of the line loaded, which are bound to
+// the line as it was played (line.js _ch: continue reads it anew), nor with animals put here by hand (creative.js)
+function worldLeave(){const L=curSave&&curSave.line;if(CRV.made.length||L&&L.some(l=>l.broods&&l.broods.some(b=>b._ch)))worldClear();}
+function cellsAround(){if(HOLD.arm)return;const ci=cellOf(player.pos.x),cj=cellOf(player.pos.z);for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){const i=ci+di,j=cj+dj;if(gridIn(i,j))loadChunkNow(i,j);}shadowDirty();} // the 3×3 round the player before the first frame (boot, a game starting, the menu); the rest streams
 function playerBody(C,pos,yaw,pitch){ // the player's body built and placed as the clade; the old one disposed
   const P=player;playerDrop();const b=C.build();castOn(b.g);scene.add(b.g);
   P.clade=C;P.b=b;P.g=b.g;P.anim=b.anim;P.mass=C.mass;P.def.size=C.size;P.paraT=0;P.stungT=0;P.sickT=0;P.hunger=0;P.starveT=0;P.waste=0;P.armsLost=0;P.regrow=null;P.cause='';P.live=null;P.lost=null;P.speedK=1;P.turnK=1;
@@ -253,9 +270,9 @@ function injuriesLoad(rec){const P=player;P.armsLost=Math.max(0,+rec.arms||0);P.
 function slotDeath(cause){const s=curSave;if(!s||mode!=='play')return;(s.deaths||(s.deaths=[])).push({cause:cause||'',day:+(clockH/DAY_H).toFixed(1),playT:Math.round(playT)});
   const L=lineCur();if(L){L.died=r3(t);L.cause=cause||'';}
   const x=lineNext(player.pos);if(x){lineContinue(x,cause);return;}
-  s.over=true;saveJob=null;const rec=saveRecord();slotPut(rec);if(profileDirty)profileSave();curSave=null;unlock();
-  const shot=camNow();playerDrop();mode='menu';worldClear();menuCam(shot);cellsAround();menuEl.classList.remove('gone');menuPage('main');menuRise(MENU_RISE_BACK);hintEl.style.opacity=0;menuRefresh();
-  setTimeout(()=>{fadeEl.style.opacity=0;},400);menuNote((cause||'dead')+'. no young: the line ends');}
+  s.over=true;saveJob=null;const rec=saveRecord();slotPut(rec);if(profileDirty)profileSave();worldLeave();curSave=null;unlock();
+  const shot=camNow();playerDrop();mode='menu';menuCam(shot);menuEl.classList.remove('gone');menuPage('main');menuRise(MENU_RISE_BACK);hintEl.style.opacity=0;menuRefresh();
+  worldHold(()=>{fadeEl.style.opacity=0;});menuNote((cause||'dead')+'. no young: the line ends');}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveNow();});
 addEventListener('pagehide',()=>{saveNow();saveShadow();});addEventListener('beforeunload',()=>{saveShadow();});
 document.addEventListener('pointerlockchange',()=>{if(mode==='play'&&!document.pointerLockElement)saveSoon();}); // the first esc from locked play frees the pointer (the browser keeps that esc): save there (v11.47.1) — in slices since v11.196; a close right after is pagehide's, which saves at once
