@@ -281,7 +281,7 @@ body.crvcam #compass,body.crvcam #biome{opacity:0!important}
 <div id="holdline"><i></i></div>
 <canvas id="spark" class="layer"></canvas>
 <div id="stats"></div>
-<script>window.TETHYS_BUILD={v:"v11.388",wh:"cf04a7676479c4b4"};</script>
+<script>window.TETHYS_BUILD={v:"v11.389",wh:"3fb056097aeb15c5"};</script>
 <script>
 // loader.js — the page's loader, in tethys.html only, outside the game's bundle and before it: three.js and the world cache fetched side by side, then the
 // game. Since v11.215 (three.js-ready) three.js is loaded as a module — every release after r160 is only that — with import(); its exports are copied onto
@@ -16025,9 +16025,9 @@ function unloadChunk(ch){
 }
 let activeGen=null,activeKey=null;
 function manageChunks(budgetMs){
-  const t0=performance.now();poolSnap(camera.position.x,camera.position.z); // the render origin follows the camera (v11.110; v11.113 the camera, not the player: the GPU's numbers matter round the eye)
+  const t0=performance.now();if(pick.on)poolSnap(player.pos.x,player.pos.z);else poolSnap(camera.position.x,camera.position.z); // the render origin follows the camera (v11.110; v11.113 the camera, not the player: the GPU's numbers matter round the eye)
   const ci=cellOf(player.pos.x),cj=cellOf(player.pos.z);
-  for(const ch of chunks.values())if(Math.max(Math.abs(ch.i-ci),Math.abs(ch.j-cj))>LOAD_R+1){unloadChunk(ch);break;} // one a frame (v11.12): crossing a cell line used to drop a whole column at once — forty creatures and two dozen geometries each
+  if(!pick.on)for(const ch of chunks.values())if(Math.max(Math.abs(ch.i-ci),Math.abs(ch.j-cj))>LOAD_R+1){unloadChunk(ch);break;} // one a frame (v11.12): crossing a cell line used to drop a whole column at once — forty creatures and two dozen geometries each
   if(!activeGen){
     let best=null,bd=1e9;
     for(let dj=-LOAD_R;dj<=LOAD_R;dj++)for(let di=-LOAD_R;di<=LOAD_R;di++){const i=ci+di,j=cj+dj;if(!gridIn(i,j))continue;if(chunks.has(ckey(i,j)))continue;const d=di*di+dj*dj;if(d<bd){bd=d;best=[i,j];}}
@@ -16996,7 +16996,7 @@ function manageFar(budgetMs){
     if(best)farGen=genRegion(best[0],best[1]);}
   while(farGen&&performance.now()-t0<budgetMs){if(farGen.next().done){farGen=null;break;}}
   while(wmGen&&!farGen&&performance.now()-t0<budgetMs)if(wmGen.next().done)wmGen=null;
-  for(const reg of farList){if(Math.hypot(reg.cx-px,reg.cz-pz)>FAR_DROP+reg.ext){dropRegion(reg);break;}}
+  if(!pick.on)for(const reg of farList){if(Math.hypot(reg.cx-px,reg.cz-pz)>FAR_DROP+reg.ext){dropRegion(reg);break;}}
 }
 function mapsPending(){return !!wmGen&&!wmMid;} // the window's maps not yet filled round the player (v11.388, save.js HOLD: the water's colour is read from them)
 function farPending(){const px=player.pos.x,pz=player.pos.z,L=FR*CELL,a0=Math.max(RX0,Math.floor((px-FAR_R+HALF)/L)),a1=Math.min(RX1,Math.floor((px+FAR_R+HALF)/L)),b0=Math.max(RZ0,Math.floor((pz-FAR_R+HALF)/L)),b1=Math.min(RZ1,Math.floor((pz+FAR_R+HALF)/L));let n=(farGen?1:0)+(wmGen?1:0); // the far regions manageFar still owes within FAR_R, and its maps' window (v11.189: the boot waits for none)
@@ -19196,7 +19196,7 @@ function fieldStep(){const H=HZ,F=FIELD,c=camera.position,FL=WOOD_FIELD;if(!H)re
   F.mesh.position.set(ox,0,oz);F.geo.instanceCount=o;F.n=o;F.mesh.visible=o>0;if(o){poolUp(aP,0,o,4);poolUp(aQ,0,o,4);}}
 const HZ_FWD=new THREE.Vector3(); // v11.324: the camera's forward for the ground's hand-over to this pass (scene.js HZ_FADE; since v11.350 the hand-overs are by distance and read only its w, whether this pass is drawn)
 // the frame's render (main.js): above the water the horizon pass first, then the world over it with the depth cleared; below, the world alone
-function renderFrame(){const above=wasAbove===true&&!!renderer.clearDepth;SKY_UW.y=-2;if(!above&&!skyUnder())sky.visible=false;const wd=wdBegin(); // v11.326 (scene.js WD): the world into its own target, its depth kept
+function renderFrame(){if(pick.on){pickDraw();return;} /* v11.389: the founders' row, no world (pick.js) */const above=wasAbove===true&&!!renderer.clearDepth;SKY_UW.y=-2;if(!above&&!skyUnder())sky.visible=false;const wd=wdBegin(); // v11.326 (scene.js WD): the world into its own target, its depth kept
   // v11.240 (atmosphere.js skyUnder): under the water the dome and its clouds only when they can reach the screen // the cloud volume's own pass first (v11.188, atmosphere.js CLDP)
   if(above&&!hzTried){hzTried=true;try{hzSeaBuild();hzSetup();}catch(e){console.warn('the horizon tier could not build: '+e.message);}}
   if(above&&HZ){hzWatch(camera.position.x,camera.position.y,camera.position.z);hzStep();wwStep(1/60);hzTiles(camera.position);fieldStep();}
@@ -20417,7 +20417,6 @@ const HOME={key:'tethys.home',max:12,find:[400,30000]}; // the most kept; m: the
 // each clear of the ground, in the water or out of it, by day or at dusk as its word says). Five, the person's words: underwater, a forest, a sunset, 500 m, 3,000 m
 const HOME_OWN=[{w:'under',x:-2514,up:17,z:13094,yaw:1.2,pitch:0.3,h:4},{w:'3000',x:2006,y:3000,z:8000,yaw:0.6,pitch:-0.18,h:10.4},{w:'wood',x:-3569,up:2.5,z:-7160,yaw:4.5,pitch:0.12,h:9},{w:'500',x:57000,y:500,z:-11000,yaw:1.12,pitch:-0.14,h:5},{w:'dusk',x:9000,y:30,z:2000,yaw:1.57,pitch:0.03,h:11.3}];
 function homeOwn(o){const c=Math.cos(o.pitch);return {p:[o.x,o.up===undefined?o.y:sampleH(o.x,o.z)+o.up,o.z],d:[-Math.sin(o.yaw)*c,Math.sin(o.pitch),-Math.cos(o.yaw)*c],h:o.h};}
-const HOME_DAY=4; // the founders are picked by day, whatever the view's hour (pick.js)
 function homeList(){try{const ls=window.localStorage,L=ls&&JSON.parse(ls.getItem(HOME.key)||'[]');return Array.isArray(L)?L.filter(o=>o&&Array.isArray(o.p)&&Array.isArray(o.d)&&o.p.length===3&&o.d.length===3&&o.p.concat(o.d,[o.h]).every(v=>typeof v==='number'&&isFinite(v))&&inWorld(o.p[0],o.p[2],0)&&o.h>=0):[];}catch(e){return [];}}
 function homeWrite(L){try{const ls=window.localStorage;if(!ls)return false;ls.setItem(HOME.key,JSON.stringify(L));return true;}catch(e){return false;}}
 function homeKeep(){if(CRV.mv!=='cam')return;const L=homeList(),s=camNow();if(L.length>=HOME.max){crvSay('it holds '+HOME.max+': forget them first');return;}L.push({p:s.p.map(r3),d:s.d.map(r3),h:r3(clockH)});crvSay(homeWrite(L)?'kept: the home screen opens on '+(L.length>1?'one of these '+L.length+' in turn':'this'):'this browser keeps nothing');}
@@ -20802,7 +20801,7 @@ function worldClear(){ // every cell out (the living written into the ledger), a
 // built at once: behind the black the frames do nothing but build (HOLD.ms of each), a line showing how far, and the black lifts when the cells stand and the far regions do, or HOLD.most has gone since the black and only
 // far regions are missing (the horizon's own land stands in for those: CRV.fill). Under the water the far regions are past sight, and only the water's maps are waited for. The sim waits with it. `arm`: set round what changes the world, so its cellsAround builds nothing.
 const HOLD={on:false,arm:false,far:false,lift:null,t0:0,n0:0,n:0,ms:40,most:4000,max:12000,settle:3};
-function worldHold(lift){const f=farPending(),n=cellsPending()+(player.pos.y<TIDE-2?0:f);if(f)CRV.fill=true;if(!n){lift();return;}HOLD.on=true;HOLD.far=false;HOLD.lift=lift;HOLD.t0=performance.now();HOLD.n0=Math.max(1,n);HOLD.n=0;if(holdEl&&n){if(holdBar)holdBar.style.transform='scaleX(0)';holdEl.classList.add('on');}}
+function worldHold(lift,draw){const f=farPending(),n=cellsPending()+(player.pos.y<TIDE-2?0:f);if(f)CRV.fill=true;if(!n&&!draw){lift();return;} /* draw: ground never drawn yet: the first draws behind the black all the same (v11.389) */HOLD.on=true;HOLD.far=false;HOLD.lift=lift;HOLD.t0=performance.now();HOLD.n0=Math.max(1,n);HOLD.n=0;if(holdEl&&n){if(holdBar)holdBar.style.transform='scaleX(0)';holdEl.classList.add('on');}}
 function holdFrame(){ // main.js loop: true while the frame is the hold's alone (nothing stepped, nothing drawn); then a few whole frames behind the black, for the first draws' uploads, and it lifts
   const a=performance.now(),el=a-HOLD.t0;manageChunks(HOLD.ms);if(!cellsPending()||!HOLD.far)manageFar(HOLD.far?Math.max(1,HOLD.ms-(performance.now()-a)):1);HOLD.far=true;
   const wet=player.pos.y<TIDE-2,c=cellsPending(),f=wet?(mapsPending()?1:0):farPending(),i=holdBar;if(i)i.style.transform='scaleX('+clamp(1-(c+f)/HOLD.n0,0,1).toFixed(3)+')';
@@ -20820,10 +20819,12 @@ function playerBody(C,pos,yaw,pitch){ // the player's body built and placed as t
   camera.position.copy(pos).add(V3(0,2,8));snapMed=true;seeSpec(C.spec.id);
 }
 function playerDrop(){const P=player;if(!P.g)return;releaseAll(P);for(const c of creatures)if(c.target===P)dropTarget(c);ghostBody(P.g,false);scene.remove(P.g);P.g.traverse(o=>{if(o.geometry)o.geometry.dispose();});P.g=null;P.b=null;P.anim=null;P.dead=true;P.fp=false;P.hold=null;P.held=0;P.grab=null;}
-function startNew(C){ // a new game (menu.js): a fresh ledger, the clock at boot, the player in shallows at random as the clade, a walker on the strand (v11.280, v11.309, player.js startSpot; the peak to v11.279; #stage: at the stage, as the tests start), a new slot written at once so continue lists it
-  crvReset();worldClear();ecoReset();fallsIn([]);t=0;clockH=0;TIDE=tideAt(0);hazeSnap=true;GALE.on=false;SKY.galeK=0;BOLTS.length=RUMBLE.length=0;whirlOff();
+function worldNew(){crvReset();worldClear();ecoReset();fallsIn([]);newClock();} // a new game's world: every cell out, a fresh ledger, the clock at boot. By the picker as it opens (v11.389, pick.js), else by startNew
+function newClock(){t=0;clockH=0;TIDE=tideAt(0);hazeSnap=true;eyeSnap=true;GALE.on=false;SKY.galeK=0;BOLTS.length=RUMBLE.length=0;whirlOff();}
+function startNew(C,at){ // a new game (menu.js): a fresh ledger, the clock at boot, the player in shallows at random as the clade, a walker on the strand (v11.280, v11.309, player.js startSpot; the peak to v11.279; #stage: at the stage, as the tests start), a new slot written at once so continue lists it
+  if(at)newClock();else worldNew(); // at (v11.389): the place the picker made ready, its world already the new game's
   curSave={id:'s'+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36),name:saveName(),made:Date.now(),played:Date.now(),playT:0};playT=0;
-  lineStart(C);if(HASH_FLAGS.indexOf('stage')>=0)choose(C);else{const p=startSpot(C);choose(C,p,C.flies?flyYaw(p):Math.random()*TAU);}saveNow();saveRefresh();
+  lineStart(C);if(HASH_FLAGS.indexOf('stage')>=0)choose(C);else{const p=at||startSpot(C);choose(C,p,C.flies?flyYaw(p):Math.random()*TAU);}saveNow();saveRefresh();
 }
 function startFrom(rec){ // continue a slot (menu.js): the clock and the ledger as saved, the player where it was
   if(rec.over)return false; // the line ended (v11.69): nothing to continue as
@@ -21188,11 +21189,12 @@ function menuSlots(){
   mslotsEl.innerHTML=saveList.map(r=>{const conf=menu.confirm===r.id,sp=r.specId&&r.specId!==r.clade?r.specId:''; // the list is the slots' summaries (v11.195, save.js slotSum) // a spec that is no preset shows its own id (v11.68)
     return '<div class="slot" data-id="'+escH(r.id)+'"><b>'+escH(r.name||'game')+'</b><span>'+escH(sp||nameOf(r.clade))+'</span>'+(r.gens>1?'<span>gen '+r.gens+'</span>':'')+'<span>'+fmtPlay(+r.playT||0)+'</span>'+(r.creative?'<span>creative</span>':'')+(r.over?'<span>the line ended</span>':'')+'<span>'+fmtAgo(+r.played||+r.made||Date.now())+'</span>'+(r.dead?'<span>'+r.dead+' dead · '+escH(r.cause)+'</span>':'')+'<i data-act="export">export</i><i data-act="del"'+(conf?' class="warn"':'')+'>'+(conf?'sure?':'delete')+'</i></div>';}).join('');
 }
-function menuGo(fn){ // a quick fade to black round a change of world (a game starting, the menu coming back); the fade's own 1.8 s is the boot's and death's
+function menuGo(fn,how){ // how (v11.389): 'now' lifts the black at once (the picker, which needs no ground), 'draw' draws first even with the ground all there (a game out of the picker)
+  // a quick fade to black round a change of world (a game starting, the menu coming back); the fade's own 1.8 s is the boot's and death's
   if(menu.busy)return;menu.busy=true;fadeEl.style.transition='opacity .35s';fadeEl.style.opacity=1;
-  setTimeout(()=>{HOLD.arm=true;try{fn();}finally{HOLD.arm=false;}worldHold(()=>{menu.busy=false;fadeEl.style.opacity=0;setTimeout(()=>{fadeEl.style.transition='';},500);});},380); // v11.388: the black stays till the place is built (save.js HOLD)
+  setTimeout(()=>{HOLD.arm=true;try{fn();}finally{HOLD.arm=false;}const up=()=>{menu.busy=false;fadeEl.style.opacity=0;setTimeout(()=>{fadeEl.style.transition='';},500);};if(how==='now')up();else worldHold(up,how==='draw');},380); // v11.388: the black stays till the place is built (save.js HOLD)
 }
-function menuTurn(p){const s=p==='found'?STAGE:pick.shot?{x:pick.shot.p[0],z:pick.shot.p[2]}:null;if(menu.home||s&&!crvReady(s.x,s.z))menuGo(()=>{menuPage(p);cellsAround();});else menuPage(p);} // to the founders and back (v11.377): from one of the title's views the stage is a world away, so through the short fade, its ground built behind it; v11.388: and from the place you last left, whose world has no stage either
+function menuTurn(p){if(p==='found'){menuGo(()=>menuPage(p),'now');return;}const s=pick.shot?{x:pick.shot.p[0],z:pick.shot.p[2]}:null;if(s&&!crvReady(s.x,s.z))menuGo(()=>{menuPage(p);cellsAround();});else menuPage(p);} // to the founders and back, through the short fade (v11.377; v11.389: the founders at once, no world to wait for; back, the title's ground built again behind it if it went)
 function choose(c,pos,yaw,pitch){ // into play as clade c (an index or the clade), at pos (the stage by default, player.js STAGE): the body, the cells round it, the mode
   const C=typeof c==='number'?CLADES[c]:c;
   playerBody(C,pos||V3(STAGE.x,dispY,STAGE.z),yaw,pitch);cellsAround();
@@ -21334,80 +21336,85 @@ if(HASH_FLAGS.indexOf('zoo')>=0)zooEnter(); // the flags, not the whole hash (v1
 // arrow, the needle, the scuttle) stand in a row at the stage, alive — the bestiary's bodies, swimming and turning in the game's own light and water —
 // each with its name and a line under it; a click on one (or its words) starts a new game as it. The species seen up close (menu.js founderList) are a
 // row of names under them, smaller. To v11.310 all of them were a list of words (v11.75).
-const pick={on:false,shot:null,B:[],hover:-1,cx:0,cy:0,cz:0,ux:0,uz:1,W:2,dist:8,t:0,fixed:false,wait:0,score:0};
+// v11.389 (the person, 24 Dec 2026: "a better way to select a character at start that doesn't involve loading in a pretty looking shallows area … they are all
+// renderings of the world and I think we could be smarter about how much we throw that around"; of the row in open water, "that's a great idea for the
+// character select"): no world is drawn or waited for. The row hangs in dark open water, a backdrop and the bodies alone (PICK.layer: the camera sees only that
+// layer, so the lights, the programs and the shadow map are the game's own), and opens as soon as the bodies are built. Behind it the new game's world is made:
+// its ledger, its clock at the start, and the two places a founder can begin — shallows, and a strand for what walks — the one under the mouse first, the other
+// when that stands. The sim waits. A click then finds the ground there (save.js startNew), and most of the black is gone.
+// to v11.388 the row stood at the stage, in the world, where the fewest plants were, and moved as the cells came in.
+const pick={on:false,shot:null,h:0,B:[],hover:-1,over:false,cx:0,cy:0,cz:0,ux:0,uz:1,W:2,dist:8,t:0,at:'water',want:'water',dwell:0,P:{water:null,land:null},ok:{water:false,land:false}};
 // gap m between bodies; sway rad each body swings about its profile, at swayF Hz; face rad turned from the profile toward the camera (hface the hovered one's);
 // margin the row's width over the view's; lift, drop the camera's rise and the aim's drop over the distance (the row above the middle, the words under it);
-// the spot: rings m out from the stage, dirs directions for the centre and for the view, cell m the grid the plants are counted on, back m behind the row counted
-const PICK={gap:0.9,sway:0.25,swayF:0.07,face:0.3,hface:1.0,margin:1.3,lift:0.16,drop:0.2,rings:[0,15,30,50,75,100,130,160],dirs:12,cell:2,back:8,lo:-40,hi:-7};
+// narrow px of the window a founder needs for its words, under which they stand in two rows, `rows` of the view's height apart; depth m under the water the row hangs (the light's: near the surface, the sun's net on the backs); ms of a frame the world behind may take; dwell s the mouse
+// rests on one before its place is the one built; hemi the fill's level and its two colours; top, mid, low the backdrop's colours; snow the drifting motes' share
+const PICK={gap:0.9,sway:0.25,swayF:0.07,face:0.3,hface:1.0,margin:1.18,lift:0.1,drop:0.09,depth:12,layer:3,ms:10,dwell:0.25,words:0.13,narrow:190,rows:0.36,hemi:1.2,sky:[0.42,0.64,0.74],ground:[0.16,0.27,0.34],top:[0.035,0.115,0.165],mid:[0.010,0.038,0.062],low:[0.002,0.007,0.013]};
 function pickFounder(r){return FOUNDER_OF[r.clade]===r.id||!!FOUNDER_ALSO[r.id];}
 function pickSplit(){const L=founderList();return {main:L.filter(pickFounder),seen:L.filter(r=>!pickFounder(r))};}
 function pickLine(r){const d=DEFS[r.id];return r.niche+(d&&d.legs?' · starts on the shore':FOUNDER_ALSO[r.id]?' · starts in the air':' · starts in the shallows')+(FOUNDER_ALSO[r.id]?' · '+derive(SPECS[r.id]).wingB.toFixed(1)+' m across':d?' · '+(2*d.size).toFixed(1)+' m':'');} // a walker starts on the strand (player.js startSpot, C.legs)
+function pickKind(id){const d=DEFS[id];return d&&d.legs?'land':'water';}
+// the open water the row hangs in: the deep nearest the stage, found once
+let PICK_SEA=null;
+function pickSea(){if(PICK_SEA)return PICK_SEA;for(let r=2000;r<60000;r+=1000){const n=Math.ceil(TAU*r/2000);for(let k=0;k<n;k++){const a=k*TAU/n,x=STAGE.x+Math.cos(a)*r,z=STAGE.z+Math.sin(a)*r;if(inWorld(x,z,2000)&&sampleH(x,z)<-400)return PICK_SEA=[x,z];}}return PICK_SEA=[STAGE.x,STAGE.z];}
+const pickBack=(function(){const g=new THREE.PlaneGeometry(2,2),c=v=>'vec3('+v.map(x=>x.toFixed(4)).join(',')+')',m=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{uT:{value:0},uA:{value:1.6}},
+  vertexShader:'varying vec2 vP;void main(){vP=position.xy;gl_Position=vec4(position.xy,0.0,1.0);}',
+  fragmentShader:'varying vec2 vP;uniform float uT;uniform float uA;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}void main(){float y=vP.y*0.5+0.5,x=vP.x*uA;'+
+    'vec3 c=mix('+c(PICK.low)+','+c(PICK.mid)+',smoothstep(0.0,0.55,y));c=mix(c,'+c(PICK.top)+',pow(y,2.2));'+
+    'float d=length(vec2(x*0.8-0.1,vP.y-1.5));float a=(x-0.15)/(2.3-vP.y);float s=0.5+0.5*sin(a*17.0+uT*0.11)*sin(a*29.0-uT*0.07+1.7);c+='+c(PICK.top)+'*exp(-d*d*0.55)*(0.55+0.75*s*smoothstep(-0.5,1.0,vP.y));'+ // the light from over the row, and its slow beams
+    'gl_FragColor=vec4(c+(h(gl_FragCoord.xy)-0.5)/255.0,1.0);}'}),q=new THREE.Mesh(g,m);q.frustumCulled=false;q.renderOrder=-1000;q.layers.set(PICK.layer);q.visible=false;scene.add(q);return q;})();
+for(const l of [hemi,sun,plight].concat(lightPool))l.layers.enable(PICK.layer);
 function pickEnter(){
-  if(pick.on)pickClear();if(menu.home)homeClock(HOME_DAY);pick.on=true;menuEl.classList.add('picking');pick.shot=menu.shot;pick.hover=-1;pick.t=0;pick.fixed=false;pick.wait=0;
-  const S=pickSplit(),B=pick.B;
+  if(pick.on)pickClear();else{pick.h=clockH;if(menu.worldOf!==null){menu.contOf=menu.worldOf;menu.worldOf=null;menu.worldRec=null;}} // the world under the title goes, the new game's comes: back is through the fade, and so is continue
+  pick.on=true;menuEl.classList.add('picking');pick.shot=menu.shot;pick.hover=-1;pick.over=false;pick.t=0;pick.dwell=0;
+  worldNew();{const st=HASH_FLAGS.indexOf('stage')>=0;pick.P.water=st?V3(STAGE.x,dispY,STAGE.z):startSpot(null);pick.P.land=st?pick.P.water:startSpot({legs:true});} /* #stage: startNew's */ pick.ok.water=pick.ok.land=false;pickGo(pick.want='water');
+  plankton.layers.enable(PICK.layer);const S=pickSplit(),B=pick.B;
   for(const r of S.main){const d=DEFS[r.id];let b;try{b=d.build();}catch(e){console.warn('pick: '+r.id+': '+e.message);continue;}
-    b.owner={b:b,pos:b.g.position,grab:null,reach:0,shapesW:null};castOn(b.g);scene.add(b.g);
-    B.push({r:r,b:b,d:d,R:Math.max(0.5,zooRadius(b.g)),floor:!!(r.floor||d.floor),ph:B.length*2.1,off:0,x:0,y:0,z:0,f:0,fly:FOUNDER_ALSO[r.id]?wingQ({k:0.35,amp:0.2,on:true}):undefined});}
-  let W=-PICK.gap;for(const o of B)W+=2*o.R+PICK.gap;let x=-W/2;for(const o of B){x+=o.R;o.off=x;x+=o.R+PICK.gap;}pick.W=Math.max(W,2);pickFit();
-  pick.cx=STAGE.x;pick.cz=STAGE.z;pick.ux=0;pick.uz=1;pickSpot();pickLayout();
+    b.owner={b:b,pos:b.g.position,grab:null,reach:0,shapesW:null};castOn(b.g);b.g.traverse(q=>{q.layers.set(PICK.layer);});scene.add(b.g);
+    B.push({r:r,b:b,d:d,R:Math.max(0.5,zooRadius(b.g)),ph:B.length*2.1,off:0,row:0,x:0,y:0,z:0,f:0,fly:FOUNDER_ALSO[r.id]?wingQ({k:0.35,amp:0.2,on:true}):undefined});}
+  pickFit();pickLayout();
   mfoundersEl.innerHTML='<div id="pkrow">'+B.map((o,i)=>'<div class="pk" id="pk'+i+'" data-id="'+escH(o.r.id)+'"><b>'+escH(o.r.name||o.r.id)+'</b><span>'+escH(pickLine(o.r))+'</span></div>').join('')+'</div>'+
     (S.seen.length?'<div id="pkseen"><span class="mdim">also seen</span>'+S.seen.map(r=>'<i data-id="'+escH(r.id)+'">'+escH(r.name||r.id)+'</i>').join('')+'</div>':'');
-  pickPlace();}
-// The spot: the stage is wherever the shallows nearest the origin are, often a stalk forest, whose stalks stood between the camera and the row.
-// So the row stands where the fewest plants do: round the stage, every centre on the rings and every way to look at it, the pooled plants over
-// knee height counted on a grid by their height, in the corridor from the camera to the row and a little behind it (half weight), and the ground
-// rising into the view counted too. Only cells already loaded are judged; it looks again while the cells round it stream in.
-let PICK_G=null;
-function pickGrid(){const L=PICK.rings[PICK.rings.length-1]+40,c=PICK.cell,n=Math.ceil(2*L/c),G=PICK_G&&PICK_G.n===n?PICK_G:(PICK_G={n:n,L:L,a:new Float32Array(n*n)});G.a.fill(0);
-  const x0=STAGE.x-L,z0=STAGE.z-L,ox=ORIGIN.x,oz=ORIGIN.z;
-  for(const P of POOLS.values()){const top=P.f&&P.f.top||0;if(!P.n)continue;const M=P.im.instanceMatrix.array,R0=P.R0||0;
-    for(let k=0;k<P.n;k++){const i=Math.floor((M[k*16+12]+ox-x0)/c),j=Math.floor((M[k*16+14]+oz-z0)/c);if(i<0||j<0||i>=n||j>=n)continue;
-      const sy=len3(M[k*16+4],M[k*16+5],M[k*16+6]),h=top*sy,rr=R0*sy;if(h<=0.6&&rr<0.8)continue;const w=Math.max(Math.min(h,6),Math.min(rr,3)),q=Math.min(3,Math.floor(h*0.25/c)); // low but wide (a table, a cup) counted by its reach // a tall stalk leans in the swell: counted over a disc a quarter of its height across
-      for(let dj=-q;dj<=q;dj++)for(let di=-q;di<=q;di++){const a=i+di,b=j+dj;if(a>=0&&b>=0&&a<n&&b<n&&di*di+dj*dj<=q*q+1)G.a[b*n+a]+=w;}}}
-  for(const ch of chunks.values())for(const m of ch.flora){const M=m.instanceMatrix.array; // a cell's own meshes (the buttons, the rafts, a few more): no height to hand, each counted as 2 m
-    for(let k=0;k<m.count;k++){const i=Math.floor((M[k*16+12]+ch.ox-x0)/c),j=Math.floor((M[k*16+14]+ch.oz-z0)/c);if(i>=0&&j>=0&&i<n&&j<n)G.a[j*n+i]+=2;}}
-  return G;}
-function pickSpot(){const G=pickGrid(),c=PICK.cell,x0=STAGE.x-G.L,z0=STAGE.z-G.L,D=pick.dist,hw=pick.W/2+1.5;let best=null,bs=1e18;
-  const at=(x,z)=>{const i=Math.floor((x-x0)/c),j=Math.floor((z-z0)/c);return i<0||j<0||i>=G.n||j>=G.n?-1:G.a[j*G.n+i];};
-  for(const r of PICK.rings)for(let a=0;a<(r?PICK.dirs:1);a++){const ang=a/PICK.dirs*TAU,cx=STAGE.x+Math.cos(ang)*r,cz=STAGE.z+Math.sin(ang)*r,g=sampleH(cx,cz);
-    if(g<PICK.lo||g>PICK.hi||!chunks.has(ckey(cellOf(cx),cellOf(cz))))continue;
-    for(let q=0;q<PICK.dirs;q++){const b=q/PICK.dirs*TAU+0.3,ux=Math.cos(b),uz=Math.sin(b),vx=uz,vz=-ux,camX=cx+ux*D,camZ=cz+uz*D;
-      if(!chunks.has(ckey(cellOf(camX),cellOf(camZ))))continue;let sc=r*0.04,ok=true;
-      for(let s=-PICK.back;s<=D+1&&ok;s+=c)for(let w=-hw;w<=hw;w+=c){const v=at(cx+ux*s+vx*w,cz+uz*s+vz*w);if(v<0){ok=false;break;}sc+=v*(s<0?0.5:s>D*0.45?1.6:1);} // behind the row half, near the camera more (it hides more)
-      if(!ok)continue;for(let s=1;s<=D;s+=1.5){const h=sampleH(cx+ux*s,cz+uz*s)-g;if(h>0.6)sc+=(h-0.6)*20;} // a rise between the camera and the row
-      let lo=g,hi=g;for(let w=-hw;w<=hw;w+=1.5)for(const s of [-3,0,D*0.5]){const h=sampleH(cx+ux*s+vx*w,cz+uz*s+vz*w);if(h<lo)lo=h;if(h>hi)hi=h;}sc+=Math.max(0,hi-lo-0.8)*12; // a slope: the row and the ground before and behind it level
-      if(sc<bs){bs=sc;best=[cx,cz,ux,uz];}}}
-  if(best){pick.cx=best[0];pick.cz=best[1];pick.ux=best[2];pick.uz=best[3];pick.score=bs;}
-  player.pos.set(pick.cx,sampleH(pick.cx,pick.cz)+4,pick.cz);} // the cells stream round player.pos
-function pickLayout(){const vx=pick.uz,vz=-pick.ux;let ys=0; // v: the screen's right (the camera looks along −u)
-  for(const o of pick.B){o.x=pick.cx+vx*o.off;o.z=pick.cz+vz*o.off;const g=sampleH(o.x,o.z);
-    o.y=o.floor?g+o.d.size*0.35:clamp(g+2.2+o.d.size*0.5,g+1.5,TIDE-2-o.d.size*0.4);o.b.g.position.set(o.x,o.y,o.z);ys+=o.y;}
-  pick.cy=pick.B.length?ys/pick.B.length:dispY;}
+  updatePick(0);}
+// the world behind the row: the cells and the far regions stream round player.pos (chunks.js, far.js), so the place being built is where it is put
+function pickGo(w){pick.at=w;const p=pick.P[w];player.pos.set(p.x,p.y,p.z);player.vel.set(0,0,0);}
+function pickStream(dt){ // each frame: the place under the mouse; else the one in hand till it stands, then the other, then the water's again (three of the four start there)
+  if(!cellsPending()&&!farPending())pick.ok[pick.at]=true;
+  if(pick.over){if(pick.want===pick.at)pick.dwell=0;else if((pick.dwell+=dt)>PICK.dwell){pick.dwell=0;pickGo(pick.want);}return;}
+  pick.dwell=0;if(pick.ok[pick.at]){const o=!pick.ok.water?'water':!pick.ok.land?'land':'water';if(o!==pick.at)pickGo(o);}}
+function pickLayout(){const s=pickSea(),vx=pick.uz,vz=-pick.ux;pick.cx=s[0];pick.cz=s[1];pick.cy=TIDE-PICK.depth; // v: the screen's right (the camera looks along −u)
+  for(const o of pick.B){o.x=pick.cx+vx*o.off;o.z=pick.cz+vz*o.off;o.y=pick.cy+o.row*PICK.rows*pick.dist*Math.tan((camera.fov||60)*Math.PI/360);o.b.g.position.set(o.x,o.y,o.z);}}
+// horizon.js renderFrame, while the row is up: the backdrop and the bodies, nothing of the world. The light is the game's sun and its net on the backs; the fill, and the water between (none), are the row's own
+function pickDraw(){const wd=wdBegin(),L=camera.layers.mask,f0=FOG_P[0],f1=FOG_PS[0],d=FOG_A[3],sp=FOG_SPEC[0],hi=hemi.intensity,pi=plight.intensity;
+  _pkA.copy(hemi.color);_pkB.copy(hemi.groundColor);hemi.intensity=PICK.hemi*LI;hemi.color.setRGB(PICK.sky[0],PICK.sky[1],PICK.sky[2]);hemi.groundColor.setRGB(PICK.ground[0],PICK.ground[1],PICK.ground[2]);plight.intensity=0;FOG_P[0]=FOG_PS[0]=1e-6;FOG_A[3]=1e-6;FOG_SPEC[0]=0;
+  pickBack.visible=true;pickBack.material.uniforms.uT.value=pick.t;pickBack.material.uniforms.uA.value=camera.aspect||1.6;camera.layers.set(PICK.layer);recGpu(0);MW.hide=true;renderer.render(scene,camera);MW.hide=false;recGpuEnd();
+  camera.layers.mask=L;pickBack.visible=false;FOG_P[0]=f0;FOG_PS[0]=f1;FOG_A[3]=d;FOG_SPEC[0]=sp;hemi.intensity=hi;hemi.color.copy(_pkA);hemi.groundColor.copy(_pkB);plight.intensity=pi;if(wd){recGpu(0);wdEnd();recGpuEnd();}}
+const _pkA=new THREE.Color(),_pkB=new THREE.Color();
 function pickFit(){const a=camera.aspect||16/9,v=(camera.fov||60)*Math.PI/360,h=Math.atan(Math.tan(v)*a); // the distance that fits the row's width, and its height
+  const B=pick.B,n=innerWidth/Math.max(B.length,1)<PICK.narrow?Math.ceil(B.length/2):B.length;pick.W=2;for(let i=0;i<B.length;i+=n){const L=B.slice(i,i+n);let W=-PICK.gap;for(const o of L)W+=2*o.R+PICK.gap;let x=-W/2;for(const o of L){x+=o.R;o.off=x;x+=o.R+PICK.gap;o.row=n===B.length?0:i?-1:1;}pick.W=Math.max(pick.W,W);} // one row, or two in a narrow window
   pick.dist=Math.max(4,(pick.W*PICK.margin/2)/Math.tan(h),2.4/Math.tan(v));}
 function pickClear(){for(const o of pick.B){scene.remove(o.b.g);o.b.g.traverse(q=>{if(q.geometry)q.geometry.dispose();});}pick.B.length=0;pick.hover=-1;}
 function pickLeave(starting){ // back to the main page (the camera as it was), or into a game (the fade's cover: nothing to put back)
-  if(!pick.on)return;pick.on=false;menuEl.classList.remove('picking');pickClear();mfoundersEl.innerHTML='';if(!starting&&pick.shot){if(menu.home)homeClock(menu.home.h);menuCam(pick.shot);}}
+  if(!pick.on)return;pick.on=false;menuEl.classList.remove('picking');pickClear();mfoundersEl.innerHTML='';if(starting)mfoundEl.classList.remove('on');homeClock(pick.h);if(!starting&&pick.shot)menuCam(pick.shot);}
 const _pkV=V3(0,0,0);
 function pickScreen(o){_pkV.set(o.x,o.y,o.z).project(camera);const k=1/(pick.dist*Math.tan((camera.fov||60)*Math.PI/360));
   return {x:(_pkV.x+1)/2*innerWidth,y:(1-_pkV.y)/2*innerHeight,r:o.R*k*innerHeight/2};} // a body's centre on the screen and its reach in px
 function pickPlace(){for(let i=0;i<pick.B.length;i++){const o=pick.B[i],s=pickScreen(o),el=document.getElementById('pk'+i);if(!el||!el.style)continue;
-  el.style.left=s.x.toFixed(0)+'px';el.style.top=(s.y+Math.max(s.r*0.5,30)).toFixed(0)+'px';if(el.classList)el.classList.toggle('on',i===pick.hover);}}
+  el.style.left=s.x.toFixed(0)+'px';el.style.top=(s.y+innerHeight*PICK.words*(o.row?0.6:1)).toFixed(0)+'px';if(el.classList)el.classList.toggle('on',i===pick.hover);}}
 function pickAt(px,py){let best=-1,bd=1e9;for(let i=0;i<pick.B.length;i++){const s=pickScreen(pick.B[i]),d=Math.hypot(px-s.x,py-s.y)/Math.max(s.r,20);if(d<1.15&&d<bd){bd=d;best=i;}}return best;}
-function pickStart(id){const C=founderClade(id);if(C)menuGo(()=>{pickLeave(true);startNew(C);});}
+function pickStart(id){const C=founderClade(id);if(!C)return;const w=pickKind(id),p=pick.on?pick.P[w].clone():null;if(p&&C.flies)p.y=FLY_H;menuGo(()=>{pickLeave(true);startNew(C,p);},'draw');} // into the place made for it behind the row
 function updatePick(dt){
   if(!pick.on||mode!=='menu')return;pick.t+=dt||0;
-  if(!pick.fixed&&(pick.wait-=dt||0)<=0){pick.wait=HOLD.on?0:0.5;const done=cellsPending()===0||pick.t>8;pickSpot();pickLayout();if(done)pick.fixed=true;} // the cells round it streaming: look again
+  pickStream(dt||0);
   const vx=pick.uz,vz=-pick.ux,ux=pick.ux,uz=pick.uz;
   for(let i=0;i<pick.B.length;i++){const o=pick.B[i],b=o.b,hov=i===pick.hover,want=hov?PICK.hface:PICK.face+PICK.sway*Math.sin(TAU*PICK.swayF*pick.t+o.ph);
     o.f+=(want-o.f)*Math.min(1,(dt||0)*3);const fx=vx*Math.cos(o.f)+ux*Math.sin(o.f),fz=vz*Math.cos(o.f)+uz*Math.sin(o.f); // facing: the profile (the screen's right) turned toward the camera
-    b.g.rotation.set(0,Math.atan2(fx,fz),0);if(o.fly){o.fly.k+=((hov?0:0.35)-o.fly.k)*Math.min(1,(dt||0)*4);o.fly.ph=pick.t*(hov?4:2.5);b.frame.rotation.z=-0.9;} /* v11.371: the flyer, rowing with its wings half in, open under the mouse; banked to show its pale belly: level it is a line, and its back is the water's own colour */ b.anim(t,hov?1.1:0.35,{fly:o.fly});b.g.updateMatrix();worldShapes(b.owner);stepRigs(b.owner,null,dt);}
-  const D=pick.dist,x=pick.cx+ux*D,z=pick.cz+uz*D,y=clamp(pick.cy+D*PICK.lift,sampleH(x,z)+1.2,TIDE-1.0);
+    b.g.rotation.set(0,Math.atan2(fx,fz),0);if(o.fly){o.fly.k+=((hov?0:0.35)-o.fly.k)*Math.min(1,(dt||0)*4);o.fly.ph=pick.t*(hov?4:2.5);b.frame.rotation.z=-0.9;} /* v11.371: the flyer, rowing with its wings half in, open under the mouse; banked to show its pale belly: level it is a line, and its back is the water's own colour */ b.anim(pick.t+50,hov?1.1:0.35,{fly:o.fly});b.g.updateMatrix();worldShapes(b.owner);stepRigs(b.owner,null,dt);}
+  const D=pick.dist,x=pick.cx+ux*D,z=pick.cz+uz*D,y=Math.min(pick.cy+D*PICK.lift,TIDE-1.0);
   camera.position.set(x,y,z);camera.lookAt(pick.cx,pick.cy-D*PICK.drop,pick.cz);camera.updateMatrixWorld();pickPlace();}
-addEventListener('mousemove',e=>{if(!pick.on||mode!=='menu')return;const h=pickAt(e.clientX,e.clientY);if(h!==pick.hover){pick.hover=h;if(document.body&&document.body.style)document.body.style.cursor=h>=0?'pointer':'';}});
+addEventListener('mousemove',e=>{if(!pick.on||mode!=='menu')return;const T=/** @type {any} */(e.target),el=T&&T.closest&&T.closest('[data-id]'),id=el&&el.dataset.id;let h=pickAt(e.clientX,e.clientY);if(id)h=pick.B.findIndex(o=>o.r.id===id);pick.over=!!id||h>=0;if(pick.over)pick.want=pickKind(id||pick.B[h].r.id);if(h!==pick.hover){pick.hover=h;if(document.body&&document.body.style)document.body.style.cursor=h>=0?'pointer':'';}});
 addEventListener('click',e=>{if(!pick.on||mode!=='menu'||menu.busy)return;const t=/** @type {Element|null} */(e.target);if(t&&t.closest&&t.closest('.mi,[data-id]'))return; // the words have their own (menu.js)
   const h=pickAt(e.clientX,e.clientY);if(h>=0){if(document.body&&document.body.style)document.body.style.cursor='';pickStart(pick.B[h].r.id);}});
-addEventListener('resize',()=>{if(pick.on){pickFit();pickSpot();pickLayout();pickPlace();}});
+addEventListener('resize',()=>{if(pick.on){pickFit();pickLayout();pickPlace();}});
 
 // creator.js — the creator as the player sees it (v11.248): the lab with its words taken away. The person, 27 Nov 2026: "we should be able to
 // remove 95% of the text on the left side of the screen and have a perfectly functional creature creator … a tasteful, minimalist thing my dad
@@ -24738,12 +24745,12 @@ function loop(now){
   if(HOLD.on&&BOOT.done){if(holdFrame())return;} // v11.388: a change of world being built behind the black (save.js HOLD)
   readTouch();bootTick(iv); // the boot's stages (v11.189), before the streaming they gate
   // the streaming gets what the rest of the last frame left of Q.target (v11.12): a 3 ms frame leaves 4.5 for the cells, a 6 ms frame 2 (the floor)
-  const g0=performance.now(),bl=!BOOT.done&&BOOT.stage==='load';if(BOOT.done||BOOT.stage!=='store')manageChunks(bl?BOOT.budget:CRV.mv==='go'?CRV_GO.ms:Math.min(Q.budgetMs,Math.max(2,Q.target-(frameMs-genMs))));manageFar(bl?BOOT.budget:CRV.fill?crvFarMs():Q.farMs);genMs=performance.now()-g0;bloomTick();const a0=performance.now(); // a0…: the phases' marks for the recorder (v11.191, rec.js recFrame) // v11.189: the cells wait for the boot's slot (its ledger is what they spawn from); behind the loading page both stream with BOOT.budget (to v11.188 the far layer had 14 ms through the menu's first 2.4 s) // the plankton's clock (far.js, v11.81): the front by the tide's amplitude, the storm's pulse // the far layer streams in behind the fade (black until ~2.2 s), then in the gaps (v11.12: 14 ms all through the menu had its creatures stuttering for the first second)
+  const g0=performance.now(),bl=!BOOT.done&&BOOT.stage==='load';if(BOOT.done||BOOT.stage!=='store')manageChunks(bl?BOOT.budget:pick.on?PICK.ms:CRV.mv==='go'?CRV_GO.ms:Math.min(Q.budgetMs,Math.max(2,Q.target-(frameMs-genMs))));manageFar(bl?BOOT.budget:pick.on?(cellsPending()?1:PICK.ms):CRV.fill?crvFarMs():Q.farMs);genMs=performance.now()-g0;bloomTick();const a0=performance.now(); // a0…: the phases' marks for the recorder (v11.191, rec.js recFrame) // v11.189: the cells wait for the boot's slot (its ledger is what they spawn from); behind the loading page both stream with BOOT.budget (to v11.188 the far layer had 14 ms through the menu's first 2.4 s) // the plankton's clock (far.js, v11.81): the front by the tide's amplitude, the storm's pulse // the far layer streams in behind the fade (black until ~2.2 s), then in the gaps (v11.12: 14 ms all through the menu had its creatures stuttering for the first second)
   updateMenu();updateZoo(dt);updatePick(dt);updateLab(dt); // updateMenu (v11.47.1): the column's rise and the idle fade
   const p0=performance.now();
-  if(!CRV.still)stepAcc=Math.min(stepAcc+dt,SIM_STEP*SIM_STEP_MAX);while(stepAcc>=SIM_STEP-1e-9){lerpSnap();simStep(SIM_STEP);simSteps++;stepAcc-=SIM_STEP;}if(stepAcc<0)stepAcc=0;labClock(); // the sim (v11.210, step.js): as many whole steps as the frame's time holds (then the lab's stage pins the light's hour, labClock), at most SIM_STEP_MAX
+  if(pick.on)stepAcc=0;else if(!CRV.still)stepAcc=Math.min(stepAcc+dt,SIM_STEP*SIM_STEP_MAX);while(stepAcc>=SIM_STEP-1e-9){lerpSnap();simStep(SIM_STEP);simSteps++;stepAcc-=SIM_STEP;}if(stepAcc<0)stepAcc=0;labClock(); // the sim (v11.210, step.js): as many whole steps as the frame's time holds (then the lab's stage pins the light's hour, labClock), at most SIM_STEP_MAX
   physMs=performance.now()-p0;const x0=performance.now();
-  {const a=stepAcc/SIM_STEP,tr=t-(1-a)*SIM_STEP;timeU.value=tr;FOG_TC[0]=tr;tideU.value=TIDE;tideRU.value=tideRate(clockH);tintU.value.x=TIDE;FOG_W[0]=TIDE; // the shaders' clock at the drawing's moment; the tide's uniforms (FOG_W[0]: the fog chunk's copy, v11.32 — the daylight curve measures depth from it)
+  {const a=stepAcc/SIM_STEP,tr=pick.on?pick.t:t-(1-a)*SIM_STEP;timeU.value=tr;FOG_TC[0]=tr;tideU.value=TIDE;tideRU.value=tideRate(clockH);tintU.value.x=TIDE;FOG_W[0]=TIDE; // the shaders' clock at the drawing's moment; the tide's uniforms (FOG_W[0]: the fog chunk's copy, v11.32 — the daylight curve measures depth from it)
    lerpApply(a);siFrame();if(mode==='play')camFrame(dt);else camNearSet(CAM_NEAR.min);} // the drawing between the last two steps (step.js), the far schools' instances from it (creatures_ai.js), the camera from the body as drawn (player.js)
   updateDisturbers(dt);if(FX.snow)updatePlankton(dt);updateInks(dt);updateSplashes(dt);updateBlood(dt);updateDebris(dt);updateSparks(dt);updateFlush(dt); // what is only seen: the plants pushed aside, the snow, ink, splashes, blood, debris, sparks, the flush of a hit (combat.js, v11.31)
   updateAtmosphere(dt);updateSurface();const s0=performance.now();
