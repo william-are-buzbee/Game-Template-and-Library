@@ -18256,7 +18256,7 @@ The person, with a picture of open sea where the land under the flyer should be:
 
 So the black is longer than it was, by half a second to three and a half on this machine. That is the work that used to be done in front of you. The way to be rid of it is to do it while the animal is being picked (BACKLOG E).
 
-**Checked:** `check:quick`, the build, types, lint. A new test, hold.js. Then both tiers of hold, smoke, player, creative and fly; sea, creator, live, combat, physics, clock; in the browser boot, three187, wcache_page, gpu.js at shore and glide, motion's body on low, and the title through a reload, a new tab and a death.
+**Checked:** `check:quick`, the build, types, lint. A new test, hold.js. Then both tiers of hold, smoke, player, creative and fly; sea, creator, live, combat, physics, clock; slots and ledger; in the browser boot, three187, wcache_page, gpu.js at shore and glide, motion's body on low, and the title through a reload, a new tab and a death.
 
 **Tests changed, on purpose:** player.js waits for a death's next place to be built; creative.js expects the views at random, not in turn.
 

@@ -218,14 +218,13 @@ function worldClear(){ // every cell out (the living written into the ledger), a
 // built nine cells in one go under the black (0.35 to 0.9 s with the page held) and lifted the black 0.12 s later: 17 of the 25 cells and every far region still to come, at 3 ms a frame, for 16 to 60 s. Now nothing is
 // built at once: behind the black the frames do nothing but build (HOLD.ms of each), a line showing how far, and the black lifts when the cells stand and the far regions do, or HOLD.most has gone since the black and only
 // far regions are missing (the horizon's own land stands in for those: CRV.fill). Under the water the far regions are past sight, and only the water's maps are waited for. The sim waits with it. `arm`: set round what changes the world, so its cellsAround builds nothing.
-const HOLD={on:false,arm:false,far:false,lift:null,t0:0,n0:0,n:0,ms:40,most:4000,max:12000,settle:3,el:document.getElementById('holdline'),bar:/** @type {HTMLElement|null} */(null)};
-HOLD.bar=/** @type {any} */(HOLD.el&&HOLD.el.firstElementChild);
-function worldHold(lift){const f=farPending(),n=cellsPending()+(player.pos.y<TIDE-2?0:f);if(f)CRV.fill=true;if(!n){lift();return;}HOLD.on=true;HOLD.far=false;HOLD.lift=lift;HOLD.t0=performance.now();HOLD.n0=Math.max(1,n);HOLD.n=0;if(HOLD.el&&n){if(HOLD.bar)HOLD.bar.style.transform='scaleX(0)';HOLD.el.classList.add('on');}}
+const HOLD={on:false,arm:false,far:false,lift:null,t0:0,n0:0,n:0,ms:40,most:4000,max:12000,settle:3};
+function worldHold(lift){const f=farPending(),n=cellsPending()+(player.pos.y<TIDE-2?0:f);if(f)CRV.fill=true;if(!n){lift();return;}HOLD.on=true;HOLD.far=false;HOLD.lift=lift;HOLD.t0=performance.now();HOLD.n0=Math.max(1,n);HOLD.n=0;if(holdEl&&n){if(holdBar)holdBar.style.transform='scaleX(0)';holdEl.classList.add('on');}}
 function holdFrame(){ // main.js loop: true while the frame is the hold's alone (nothing stepped, nothing drawn); then a few whole frames behind the black, for the first draws' uploads, and it lifts
   const a=performance.now(),el=a-HOLD.t0;manageChunks(HOLD.ms);if(!cellsPending()||!HOLD.far)manageFar(HOLD.far?Math.max(1,HOLD.ms-(performance.now()-a)):1);HOLD.far=true;
-  const wet=player.pos.y<TIDE-2,c=cellsPending(),f=wet?(mapsPending()?1:0):farPending(),i=HOLD.bar;if(i)i.style.transform='scaleX('+clamp(1-(c+f)/HOLD.n0,0,1).toFixed(3)+')';
+  const wet=player.pos.y<TIDE-2,c=cellsPending(),f=wet?(mapsPending()?1:0):farPending(),i=holdBar;if(i)i.style.transform='scaleX('+clamp(1-(c+f)/HOLD.n0,0,1).toFixed(3)+')';
   if((c||f&&(wet||el<HOLD.most))&&el<HOLD.max){HOLD.n=0;return true;}
-  if(HOLD.n++<HOLD.settle)return false;HOLD.on=false;if(HOLD.el)HOLD.el.classList.remove('on');const g=HOLD.lift;HOLD.lift=null;if(g)g();return false;}
+  if(HOLD.n++<HOLD.settle)return false;HOLD.on=false;if(holdEl)holdEl.classList.remove('on');const g=HOLD.lift;HOLD.lift=null;if(g)g();return false;}
 // back to the title from play: the place you are in is the place it shows, so it stays as it stands (to v11.387 every cell went out and was built again). Not with a clutch or young of the line loaded, which are bound to
 // the line as it was played (line.js _ch: continue reads it anew), nor with animals put here by hand (creative.js)
 function worldLeave(){const L=curSave&&curSave.line;if(CRV.made.length||L&&L.some(l=>l.broods&&l.broods.some(b=>b._ch)))worldClear();}
