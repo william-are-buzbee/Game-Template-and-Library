@@ -49,8 +49,8 @@ async function pageOf(pw){ // a page booted through to the menu, its audio graph
 async function bench(pw){ // the one-shots, the material and the beds: one page, offline
   const P=await pageOf(pw);
   try{const r=await P.page.evaluate(async g=>{const said=[];bench.log=said;
-      if(g.includes('shots'))await bnShots();if(g.includes('noise'))await bnNoises();if(g.includes('beds'))await bnBeds();
-      return {shots:BN_SHOTS.map(s=>({id:s.id,c:s.c})),beds:bnChains().map(c=>c.id)};},GROUPS);
+      if(g.includes('shots'))await bnShots();if(g.includes('noise'))await bnNoises();if(g.includes('beds'))await bnBeds();if(g.includes('shots'))await bnShots(BN_THUNDER);
+      return {shots:BN_SHOTS.concat(BN_THUNDER).map(s=>({id:s.id,c:s.c})),beds:bnChains().map(c=>c.id)};},GROUPS);
     if(GROUPS.includes('shots'))for(const s of r.shots)takes.set('shot_'+s.id,{group:'shot',what:s.c});
     if(GROUPS.includes('noise')){for(const n of ['white','brown','pink','crackle'])takes.set('noise_'+n,{group:'noise',what:'the '+n+' buffer (audio.js auNoise)'});
       for(const n of ['cove','cavern'])takes.set('ir_'+n,{group:'noise',what:'the '+n+'\'s impulse response (audio.js auIR)'});}

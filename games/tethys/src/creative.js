@@ -145,7 +145,7 @@ function crvHTML(){
     '<h4>go to</h4><div class="row">'+crvBtn('h:bottom','the bottom')+crvBtn('h:water','the water line')+crvBtn('h:clouds','the clouds')+crvBtn('h:over','over them')+'</div>'+
     '<div class="row"><input type="number" id="crvh" step="10" placeholder="metres"><span>− under the sea</span>'+crvBtn('h:n','go')+'</div><div class="row">'+crvBtn('map','the map (n)')+crvBtn('above','the world from above (v)')+'</div>'+
     '<h4>time</h4><div class="row">'+['dawn','noon','dusk','midnight'].map(w=>crvBtn('t:'+w,w)).join('')+crvBtn('t:day','a day on')+'</div>'+
-    '<h4>sky and sea</h4><div class="row">'+crvBtn('s:rain','rain')+crvBtn('s:gale','gale')+crvBtn('s:spout','waterspout')+crvBtn('s:ring','cloud ring')+crvBtn('s:roll','roll cloud')+crvBtn('s:milky','milky sea')+'</div>'+
+    '<h4>sky and sea</h4><div class="row">'+crvBtn('s:rain','rain')+crvBtn('s:gale','gale')+crvBtn('s:lightning','lightning')+crvBtn('s:spout','waterspout')+crvBtn('s:ring','cloud ring')+crvBtn('s:roll','roll cloud')+crvBtn('s:milky','milky sea')+'</div>'+
     '<h4>animals</h4><div class="row">'+crvBtn('p:put','put one here')+crvBtn('p:be','be one')+(n?crvBtn('clear','clear the '+n):'')+'</div>'+
     '<h4>you</h4><div class="row">'+crvBtn('unhurt','unhurt',CRV.unhurt)+crvBtn('unseen','unseen',CRV.unseen)+crvBtn('stats','readout',showStats)+'</div>'+
     (cam?'<h4>views for the home screen</h4><div class="row">'+[['under','underwater'],['wood','a forest'],['dusk','sunset'],['500','500 m'],['3000','3,000 m']].map(v=>crvBtn('v:'+v[0],v[1])).join('')+'</div><div class="row">'+crvBtn('keep','keep this view')+(nh?crvBtn('forget','forget the '+nh+' kept'):'')+'</div>':'');}

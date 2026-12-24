@@ -18155,3 +18155,19 @@ The person: *"Go right ahead with the storms, whirlpools and waves."* The first 
 **Known before this:** skyunder.js on the low tier fails two lines at v11.382 as well; CI runs it on high only.
 
 **Unseen, ask in this order:** (1) The gale in motion: stills only from here. (2) Is being moved by the waves pleasant in the trades, or does it make aiming a bite harder? (3) Is a gale every nine days too often or too rare? (4) The sound, which cannot be heard from a session.
+
+## v11.384 — lightning (23 Dec 2026)
+
+The person: *"Go right ahead with the storms, whirlpools and waves."* The second of three: the storm's sky.
+
+- **Lightning**, in a gale (a flash every 14 s or so) and in about one in three of the still season's showers. Most of it lights the cloud from inside; four in ten come down to the sea, forked. It lights the clouds, the sea and the water under it.
+- **Thunder**, three seconds behind for every kilometre: a crack when it is near, a long low roll when it is far, little of it under the water.
+- **For eyes a strobe can harm:** never more than three strokes in a second, never two flashes within 1.4 s, and the whole sky swells once a flash and does not flicker.
+- **A gale's sky is darker:** its clouds no longer show noon's white edges.
+- **`lightning` in creative's panel**, or `cloud('lightning')`: one stroke 2.6 km ahead.
+
+**What it cost** (software WebGL, 640×360, one run each): median frame at sea 460 → 452 ms in a calm, 464 → 452 in a gale, 456 with a flash and 455 with a bolt: nothing to see. `updateBolts` 0.07 µs a frame; a bolt's mesh 0.06 ms, once a stroke. Two shaders more to compile at the title.
+
+**Checked:** `check:quick`, the build, types, lint. A new test, bolt.js: how often and how far, the flicker's limit, the channel's shape, the thunder's delay. Three thunders in the sound check (0.9, 3.5 and 10 km). Then both tiers of bolt, sea, sky and smoke; skyunder, snow, audio, simrand, deopts; in the browser three187, boot, flatten, gpu.js at high, glide and peak, creative, and the one-shots.
+
+**Unseen, ask in this order:** (1) The flash in motion: stills only from here. (2) The thunder, which cannot be heard from a session. (3) Is one every 14 s in a gale too many?

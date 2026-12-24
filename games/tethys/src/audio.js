@@ -59,7 +59,7 @@ function initAudio(){
 // (bench.js bnGraph), so a bed or a place's whole mix renders offline, faster than real time and the same every run — the bench's rule kept: the
 // recipes are only ever here. It writes master and AU's nodes and pushes into AU.taps, voices, ems and bodies (empty when it is called).
 function auGraph(){
-    const white=auNoise(2.5,'white'),brown=auNoise(4,'brown'),pink=auNoise(4,'pink'),crL=auNoise(6,45),crR=auNoise(6,45);AU.whiteBuf=white;
+    const white=auNoise(2.5,'white'),brown=auNoise(4,'brown'),pink=auNoise(4,'pink'),crL=auNoise(6,45),crR=auNoise(6,45);AU.whiteBuf=white;AU.brownBuf=brown;
     // the buses: dry + the taps + the reverbs → the medium (the water's lowpass by depth, a shelf for the hollow and the flinch) → the compressor → master.
     // music (the person's, later) joins after the medium: the water does not colour it.
     master=auGain(muted?0:AU_K.vol*(Q.vol||1));const comp=actx.createDynamicsCompressor();comp.threshold.value=-3;comp.knee.value=2;comp.ratio.value=8;comp.attack.value=0.005;comp.release.value=0.25; // a guard on peaks only: the browser's compressor adds makeup gain by its threshold, and −14 dB lifted the whole bed (v11.14.1)
@@ -235,6 +235,14 @@ function thump(vol,f0,f1,pos,nf,nd){
   if(nf){const s=actx.createBufferSource(),b=auFilt('bandpass',nf*1000,1.2),g=actx.createGain(),len=nd||0.08;s.buffer=AU.whiteBuf;s.connect(b);b.connect(g);g.connect(dest);
     g.gain.setValueAtTime(0.0001,at);g.gain.exponentialRampToValueAtTime(vol*dg*0.9,at+0.008);g.gain.exponentialRampToValueAtTime(0.0005,at+len);s.start(at,AU_THUMP_R()*1.5);s.stop(at+len+0.02);}
 }
+// Thunder (v11.384, bolt.js): the channel is kilometres long, so its sound arrives over seconds, part after part: a rumble of rolls through a lowpass that closes with
+// the distance (the air takes the high notes first), and near by, first, the crack of the nearest part. Little of it gets through the surface. D in metres, k its strength, wet what the medium lets through.
+function thunder(D,k,wet){if(!actx||muted||!AU.on)return;const now=actx.currentTime,r=AU_THUMP_R,vol=wet*k*1.4/(1+D/5500),len=2.6+Math.min(D/1100,7),cut=clamp(1500/(1+D/1700),170,1500);
+  const s=actx.createBufferSource(),b=auFilt('lowpass',cut,0.5),g=auGain(0),sg=auGain(0.4);s.buffer=AU.brownBuf;s.loop=true;s.connect(b);b.connect(g);g.connect(AU.dry);g.connect(sg);sg.connect(AU.send);
+  const n=4+Math.floor(r()*4),far=smooth(500,5000,D);g.gain.setValueAtTime(0.0001,now);let at=now+0.03+0.5*far;g.gain.linearRampToValueAtTime(vol*lerp(1,0.5,far),at);
+  for(let i=1;i<=n;i++){const u=i/n,e=now+len*u;g.gain.linearRampToValueAtTime(vol*(1-u)*0.22+0.0001,lerp(at,e,0.6));g.gain.linearRampToValueAtTime(Math.max(vol*(1-u)*(0.35+0.65*r()),0.0001),e);at=e;}
+  b.frequency.setValueAtTime(cut,now);b.frequency.exponentialRampToValueAtTime(Math.max(90,cut*0.4),now+len);s.start(now,r()*3);s.stop(now+len+0.1);
+  if(D<2400){const c=actx.createBufferSource(),h=auFilt('bandpass',lerp(2400,900,D/2400),0.5),cg=auGain(0),q=vol*0.45*(1-D/2400);c.buffer=AU.whiteBuf;c.connect(h);h.connect(cg);cg.connect(AU.dry);cg.gain.setValueAtTime(0.0001,now);cg.gain.exponentialRampToValueAtTime(q,now+0.012);cg.gain.exponentialRampToValueAtTime(q*0.25+0.0001,now+0.09);cg.gain.exponentialRampToValueAtTime(q*0.6+0.0001,now+0.13);cg.gain.exponentialRampToValueAtTime(0.0002,now+0.7);c.start(now,r()*1.5);c.stop(now+0.75);}}
 function toggleMute(){muted=!muted;if(master)master.gain.value=muted?0:AU_K.vol*(Q.vol||1);}
 // The tuner (main.js, while the readout is open): g-h the master, j-k the beds, v-b the water's lowpass; backspace resets with the fog's. Paste the line back and the numbers get baked in here.
 const AU_DEF={vol:0.5,bed:1,cut:1};

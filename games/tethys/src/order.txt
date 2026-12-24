@@ -28,6 +28,7 @@ flight
 player
 atmosphere
 spout
+bolt
 horizon
 combat
 fx

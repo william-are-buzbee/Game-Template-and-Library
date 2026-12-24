@@ -714,6 +714,48 @@
    "steady": 0,
    "clip": 0,
    "pcm": "b622fa00a95c"
+  },
+  "shot_thunder_far": {
+   "fp": "664f0f739e55",
+   "secs": 11,
+   "lufs": -35,
+   "stmax": -32.9,
+   "peak": -17.5,
+   "centroid": 113,
+   "roll": 188,
+   "bands": [0.59,0.41,0,0,0],
+   "decay": 6055,
+   "steady": 0,
+   "clip": 0,
+   "pcm": "8df6b1a56914"
+  },
+  "shot_thunder_mid": {
+   "fp": "9ef62cc3370d",
+   "secs": 7,
+   "lufs": -29.4,
+   "stmax": -27.9,
+   "peak": -10.4,
+   "centroid": 186,
+   "roll": 328,
+   "bands": [0.37,0.6,0.03,0,0],
+   "decay": 4610,
+   "steady": 0,
+   "clip": 0,
+   "pcm": "0acf3af74a74"
+  },
+  "shot_thunder_near": {
+   "fp": "8ab08641598b",
+   "secs": 4,
+   "lufs": -24.6,
+   "stmax": -23.9,
+   "peak": -3.1,
+   "centroid": 321,
+   "roll": 469,
+   "bands": [0.38,0.47,0.13,0.01,0],
+   "decay": 3075,
+   "steady": 0,
+   "clip": 0,
+   "pcm": "f47a12e687b5"
   }
  }
 }

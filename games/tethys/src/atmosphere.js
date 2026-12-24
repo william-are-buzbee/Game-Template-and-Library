@@ -226,7 +226,7 @@ function updateSurface(){nearBuild();SHORE_U.x=FX.shore?FX.shoreK:0; // the shor
 // read by the dome shader, the lights, the fog, the surface and the readout. Nothing here is a place: the whole world sees one sky.
 const SKY={sun:V3(0,1,0),moon:V3(0,-1,0),lum:V3(0,1,0),sunAlt:1,moonAlt:-1,illum:1,dayK:1,moonUp:0,moonL:0,skyL:1,skyLw:1,twil:0,sunL:1,lumL:1,lumLw:1,night:0,cover:0,rain:0,rainA:0,
   zen:[0,0,0],hor:[0,0,0],glow:[0,0,0],sunC:[1,1,1],lumC:[1,1,1],tint:[1,1,1],tint0:[1,1,1],tintS:[1,1,1],tintV:[1,1,1],bow:0,wind:[0,0],windOff:[0,0],windS:-1,starT:0,
-  cirrus:0,upperOff:[0,0],cirrC:[1,1,1],plan:PLANETS.map(()=>V3(0,1,0)),spray:0,windK:1,salt:1,wash:0,vis:0,pool:0,eclS:0,eclL:0,dawn:0,storm:0,sea:0,galeK:0,lag:0,cloudHere:0,cellNear:0,gust:0,ice:0,eye:1,eyeT:1,beamV:0}; // cloudHere (v11.87): the deck's density over the player along the luminary, what the beam reads // v11.17: the cirrus cover, the upper wind's drift, the cirrus' colour (sunlit after sunset), the planets' directions, the surf's spray at the camera
+  cirrus:0,upperOff:[0,0],cirrC:[1,1,1],plan:PLANETS.map(()=>V3(0,1,0)),spray:0,windK:1,salt:1,wash:0,vis:0,pool:0,eclS:0,eclL:0,dawn:0,storm:0,sea:0,galeK:0,flash:0,lag:0,cloudHere:0,cellNear:0,gust:0,ice:0,eye:1,eyeT:1,beamV:0}; // cloudHere (v11.87): the deck's density over the player along the luminary, what the beam reads // v11.17: the cirrus cover, the upper wind's drift, the cirrus' colour (sunlit after sunset), the planets' directions, the surf's spray at the camera
 const WX={},cirrTmp=[0,0,0];
 function skyLerp(out,keys,idx,s){let a=keys[0],b=keys[keys.length-1];for(let i=1;i<keys.length;i++)if(s<=keys[i][0]){a=keys[i-1];b=keys[i];break;}
   const u=clamp((s-a[0])/(b[0]-a[0]),0,1),ca=a[idx],cb=b[idx];out[0]=lerp(ca[0],cb[0],u);out[1]=lerp(ca[1],cb[1],u);out[2]=lerp(ca[2],cb[2],u);return out;}
@@ -236,6 +236,7 @@ function updateSky(dt){const K=SKY;
   // the gale (v11.383, world.js GALE): the wind now, and the sea it has raised, behind it by game hours; at once on a boot or a skip, as the haze. Its rain is squalls over the whole sky, on a noise by the clock
   K.galeK=clamp(K.galeK+(GALE.on?dt/20:-dt/40),0,1);{const st=Math.max(WX.storm,K.galeK),dh=dt*CLOCK_RATE;K.storm=st;K.sea=hazeSnap?st:st>K.sea?Math.min(st,K.sea+(GALE.on?dt/30:dh/GALE.up)):Math.max(st,K.sea-(K.galeK>0?dt/40:dh/GALE.down));
     if(st>0){WX.wind=Math.max(WX.wind,st);WX.cover=lerp(WX.cover,0.92,K.galeK);if(st>0.02)K.rain=Math.max(K.rain,st*lerp(GALE.rain[0],GALE.rain[1],smooth(0.35,0.65,fbm(t*0.021,5.5,2)))*smooth(cldBaseAt(player.pos.x,player.pos.z)+150,cldBaseAt(player.pos.x,player.pos.z)-50,player.pos.y));}}
+  updateBolts(dt); // v11.384 (bolt.js): the lightning, and K.flash: what it lends the sky below
   K.cover=clamp(WX.cover+0.25*K.cellNear,0.08,0.92);K.rainA+=(K.rain-K.rainA)*(1-Math.exp(-0.5*dt)); // v11.88: the rain is the shower cell's at the camera (clouds.js updateCells; WX.rain is only the trigger), the cover lifted a quarter near one; a shower arrives over a few seconds
   // the cloud field's state (v11.87, clouds.js): the threshold by the cover's quantile, the streets while the trades blow, the tops spreading, the giant's cap (the trades over its flank
   // all day, swelling through the afternoon as the land heats), and the cloud over the player — the deck's base along the luminary, eased over a second or so, which the beam reads below
@@ -271,11 +272,13 @@ function updateSky(dt){const K=SKY;
   // the renderer has no exposure, so the look is what counts (the person: a shower under water was 'extremely dark'). skyLw is what
   // everything under the water scales by (the veil, the ambient, the depth's daylight); skyL stays the air's and the surface's from above.
   K.skyLw=(K.dayK+K.twil)*(1-0.12*K.cover-0.08*K.rain)+keyF+(1-K.dayK)*(K.moonL*(1-0.4*coverN-0.08*K.rain)+STARL);
+  {const f=BOLT.sky*K.flash;if(f>0){K.skyL+=f;K.skyLw+=0.7*f;}} // v11.384: a flash
   skyLerp(K.zen,SKYC,1,K.sunAlt);skyLerp(K.hor,SKYC,2,K.sunAlt);skyLerp(K.glow,SKYC,3,K.sunAlt);skyLerp(K.sunC,SKYC,4,K.sunAlt);
   const ml=K.moonL/MOONL*(1-K.dayK); // the moonlit sky: a little brighter and blue
   for(let i=0;i<3;i++){K.zen[i]+=[0.030,0.045,0.080][i]*ml;K.hor[i]+=[0.050,0.060,0.090][i]*ml;}
   const gk=clamp(0.55*K.cover+0.5*K.rain,0,1),gl=K.dayK+ml*0.3; // overcast: toward grey by day, darker by night
   for(let i=0;i<3;i++){K.zen[i]=lerp(K.zen[i],GREYC[i]*0.85*gl+K.zen[i]*0.15,gk*K.dayK)*(1-0.5*gk*(1-K.dayK));K.hor[i]=lerp(K.hor[i],GREYC[i]*1.15*gl+K.hor[i]*0.15,gk*K.dayK)*(1-0.5*gk*(1-K.dayK));K.glow[i]*=1-0.8*gk;}
+  if(K.flash>0)for(let i=0;i<3;i++){const f=BOLT.sky*K.flash*[0.44,0.50,0.62][i];K.zen[i]+=f*0.8;K.hor[i]+=f;}
   // the luminary: the one directional light is the sun by day and the moon by night — whichever gives more
   if(sunP>=moonP){K.lum.copy(K.sun);K.lumL=sunP*keyK;for(let i=0;i<3;i++)K.lumC[i]=K.sunC[i];}else{K.lum.copy(K.moon);K.lumL=moonP*keyK;for(let i=0;i<3;i++)K.lumC[i]=MOONC[i];}
   K.lumLw=Math.max(K.lumL,0.6*K.dayK*(1-0.12*K.cover-0.08*K.rain)); // the key light under water when the beam is gone: the overcast sky's diffuse light from above (scene.js updateShadow raises the key to the zenith as the beam dies)
@@ -301,7 +304,7 @@ function updateSky(dt){const K=SKY;
   // the deck's sunlight (v11.87, clouds.js CLD_S): at CLOUD_H the deck stays in the sun until the sun is ~0.8° under the horizon, lit then from below by the reddened light of a sun that
   // low — the undersides amber and pink at sunset while the tops go grey; by day a white barely warmer than the sky. To v11.86 the deck's lit colour followed the beam's strength, so
   // at sunset the clouds went blue-grey as the sun weakened, the one hour they should be lit
-  {const dep=Math.sqrt(2*CLOUD_H/6.371e6);CLD_S.deckL=smooth(-dep-0.015,-dep+0.03,K.sunAlt)*(1-0.5*K.rainA);const lc=skyLerp(cirrTmp,SKYC,4,K.sunAlt+dep),dim=0.55+0.45*smooth(0,0.15,K.sunAlt);for(let i=0;i<3;i++)CLD_S.deckC[i]=lc[i]*dim;} // dim: a sun on the horizon is dimmer than the keyframes' colour says (their red stays 1.0), so the lit sides at sunset are vivid, not noon-bright
+  {const dep=Math.sqrt(2*CLOUD_H/6.371e6);CLD_S.deckL=smooth(-dep-0.015,-dep+0.03,K.sunAlt)*(1-0.5*K.rainA);const lc=skyLerp(cirrTmp,SKYC,4,K.sunAlt+dep),dim=(0.55+0.45*smooth(0,0.15,K.sunAlt))*(1-0.55*K.storm);/* v11.384: a gale's cloud lies under a higher sheet; to v11.383 its gaps showed noon's white edges */for(let i=0;i<3;i++)CLD_S.deckC[i]=lc[i]*dim;} // dim: a sun on the horizon is dimmer than the keyframes' colour says (their red stays 1.0), so the lit sides at sunset are vivid, not noon-bright
   FOG_T[0]=K.skyL;
   FOG_S[0]=K.lum.x;FOG_S[1]=K.lum.y;FOG_S[2]=K.lum.z;FOG_S[3]=SEA_FOG.sun*clamp(K.lumL/Math.max(K.skyL,0.02),0,1.2); // the veil's glow toward the light: the beam's share of the sky's light
   sun.position.copy(K.lum).multiplyScalar(100);sun.color.setRGB(K.lumC[0],K.lumC[1],K.lumC[2]);
@@ -735,14 +738,14 @@ function cldMarch(){const P=CLDP,R=skyU.uCldRes.value; // the march and its reso
   renderer.getDrawingBufferSize(P.v);const sr=Math.min(Q.cloudRes,Math.sqrt(Q.cloudPx/Math.max(1,P.v.x*P.v.y))),w=Math.max(1,Math.round(P.v.x*sr)),h=Math.max(1,Math.round(P.v.y*sr)); /* sr: Q.cloudRes of the buffer on a side, to Q.cloudPx pixels at most (v11.341) */let reset=P.last!==P.frame-1;
   if(P.rt.width!==w||P.rt.height!==h){P.rt.setSize(w,h);P.rh[0].setSize(w,h);P.rh[1].setSize(w,h);if(P.rz)P.rz.setSize(w,h);if(P.pz)P.pz.setSize(w,h);P.bu.uTx.value.set(1/w,1/h);reset=true;}P.last=P.frame;
   R.set(1/P.v.x,1/P.v.y,1,P.k);P.u.uUwY.value=SKY_UW.y;P.u.uPInv.value.copy(camera.projectionMatrixInverse);P.u.uCRot.value.setFromMatrix4(camera.matrixWorld);
-  P.fr=(P.fr+1)%4096;P.u.uFrJ.value=(P.fr*0.6180339887)%1;P.bu.uA.value=reset?1:CLDT.a;P.bu.uPrevVP.value.copy(P.vp); // the last frame's view, then this one's for the next
+  P.fr=(P.fr+1)%4096;P.u.uFrJ.value=(P.fr*0.6180339887)%1;P.bu.uA.value=reset?1:Math.max(CLDT.a,Math.min(0.8,4*SKY.flash));/* v11.384: a flash is on the clouds at once, not over the history's frames */P.bu.uPrevVP.value.copy(P.vp); // the last frame's view, then this one's for the next
   {const e=camera.matrixWorld.elements;P.bu.uDE.value.set(e[12]-P.eye.x,e[13]-P.eye.y,e[14]-P.eye.z);P.eye.set(e[12],e[13],e[14]);} // v11.330: the eye's move since the last frame (the history's ray from where the eye was)
   P.rot.copy(camera.matrixWorldInverse);{const e=P.rot.elements;e[12]=e[13]=e[14]=0;}P.vp.multiplyMatrices(camera.projectionMatrix,P.rot);
   const out=P.rh[P.ph],hist=P.rh[1-P.ph];P.ph=1-P.ph;P.bu.uHist.value=hist.texture;skyU.uCldRT.value=out.texture;
   const prev=renderer.getRenderTarget();if(P.rz&&!renderer.properties.get(P.rz.texture).__webglTexture)renderer.setRenderTarget(P.rz);renderer.setRenderTarget(P.rt);if(P.rz)cldZAttach();recGpu(2);renderer.render(P.scene,P.cam);renderer.setRenderTarget(out);renderer.render(P.box,P.cam);if(P.pz){renderer.setRenderTarget(P.pz);renderer.render(P.zs,P.cam);}recGpuEnd();renderer.setRenderTarget(prev);}
 function cloudOver(){ // v11.327 (horizon.js renderFrame, the frame's clouds by the world's depth): after the horizon pass and the world, the depth resolved, the march to it, laid over what was drawn (CLD_OVR), then the dome over the rest; the world's target bound throughout
   const U=WD_U,gl=/** @type {WebGL2RenderingContext} */(WD_CTX);U.uWDk.value.set(WD.split,camera.near,camera.far,1);U.uHzK.value.set(hzCam.near,hzCam.far);camera.getWorldDirection(U.uFwd.value);U.uWD.value=WD.depth;
-  wdDepth();cldMarch();gl.depthRange(1,1);recGpu(2);renderer.render(CLD_OVR.scene,CLDP.cam);recGpuEnd();renderer.render(CLD_OVR.sky,camera);if(SPOUTS.length){recGpu(2);spoutDraw();recGpuEnd();}gl.depthRange(0,1);}
+  wdDepth();cldMarch();gl.depthRange(1,1);recGpu(2);renderer.render(CLD_OVR.scene,CLDP.cam);recGpuEnd();renderer.render(CLD_OVR.sky,camera);if(SPOUTS.length){recGpu(2);spoutDraw();recGpuEnd();}if(BOLTS.length){recGpu(2);boltDraw();recGpuEnd();}gl.depthRange(0,1);}
 // The sky by the eye's height (v11.367, CLOUDS.md §19): the zenith is the air over the eye lit by the sun, and at 10 km two thirds of the air is below. uSkG (and
 // the dome's uAir, the same array): xyz the zenith's share of itself at the sea, by channel — (1 − e^−τa)/(1 − e^−τ), a = e^(−y/8000) of the air left, τ
 // a clear sky's depth in red, green, blue; w the way to none left (1 − a), by which the pale band over the horizon, the long way through the air, draws in

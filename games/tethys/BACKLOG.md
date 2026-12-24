@@ -52,7 +52,7 @@ One camera, four uses: the live map, the way to travel, choosing the animal (cre
 
 ## Already in hand (HANDOFF.md)
 
-~~The flyer's body and animation~~ (FLIGHT.md; v11.378); the storms, waves and whirlpools (the waves and the gale v11.383; the storm's sky and the whirlpools to come); ~~the rain, *"a perfect circle in the map"*~~ (v11.382).
+~~The flyer's body and animation~~ (FLIGHT.md; v11.378); the storms, waves and whirlpools (the waves and the gale v11.383, the lightning v11.384; the whirlpools to come); ~~the rain, *"a perfect circle in the map"*~~ (v11.382).
 
 ## The order (agreed 22 Dec 2026)
 
