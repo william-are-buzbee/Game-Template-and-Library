@@ -18328,3 +18328,17 @@ Tried and dropped: the whole five-by-five and every far region round the islet b
 **Tests changed, on purpose:** a new game through the menu is now a choice and a begin (stub.js `__newGame`, used by smoke, audio, glow, snow); hold.js and player.js hold the new picker; horizon.js the dome's new cut.
 
 **Unseen, ask in this order:** (1) Does the rise feel like one shot, and is its pace right (1.7 s; 2.4 to the islet)? (2) Is one click to choose and one to begin right? (3) The black after begin on a real machine. (4) The flyer: right size, right bank?
+
+## v11.391 — the glow in the dark water has no hard edge (25 Dec 2026)
+
+BACKLOG A6: a flat blue disc ahead of the animal in the dark water, `tp(69848,-16130,-396)`. It was the player's own light. With the halo off it went; with the shafts, the dome and the snow off it stayed.
+
+- **The cause.** A ray that passes near a lamp glows by how near it passes (scene.js `haloL`), which has no limit at the lamp itself, so the distance was held at 0.25 m: every ray nearer than that took one brightness. A flat disc, 0.5 m across, its edge a crease. Every lamp had one: a lure, a glowing carcass, a vent. So did every night in the shallows, fainter.
+- **The glow is rounded.** The distance squared plus the lamp's own radius squared (`HALO.core`, 0.25 m): as bright at the very middle as it was, falling off from there.
+- **The own light's glow is round the animal.** The lamp hangs a metre over the body so its back is lit, and its glow hung there too, a ball over the head with nothing in it. The glow is now at the body (`HALO.up`), and softer (`HALO.own`, 0.5 m). What the lamp lights is as it was. In first person the glow stays a metre up, or the eye would be inside it.
+
+**What it cost:** nothing: an addition where a max was, and no new uniform (the core goes in the slot that said on or off). gpu.js at shore and glide holds.
+
+**Checked:** `check:quick`, the build, lint; both tiers of player, with a new check of the glow's place, cores and switch; snow, glow, hold; in the browser boot, three187, horizon_page, gpu.js at shore and glide; pictures before and after at the place, in first person, beside a lamp, and in the shallows by day and by night.
+
+**Unseen, ask in this order:** (1) Is the glow round the animal right, or do you miss the light ahead? (2) Is it still bright enough in the deep?

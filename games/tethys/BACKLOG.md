@@ -19,7 +19,7 @@ code) can run beside a build.
    clear to see"*. Outside a cloud it was the march's long steps on the rays near level: a strip at the eye's own height with the lumps lost, going up the clouds as the eye did. Inside one, the mist's sheets came round again every 120 m of height.
 4. **Shipped, v11.375. The sea's texture tiles.** *"looks fantastic at night close up, but at different heights while flying, can look like tiling."* It was the swell, straight waves crossing in a net, from 400 m to 3 km.
 5. ~~**The sun's glare has a dull middle**~~ (v11.386).
-- **A6. A flat blue disc ahead of the camera in the dark water** (seen 23 Dec 2026 while looking at v11.376; there in v11.375): `tp(69848,-16130,-396)`, a hard-edged ball of light straight ahead under ~350 m. Looked at once more for v11.379: it reads as a light's halo with its middle flat at one brightness, and it is not the moon's disc under the horizon, which v11.379 fixed. Which light is not known: start at `HALO_C` (scene.js).
+- ~~**A6. A flat blue disc ahead of the camera in the dark water**~~ (v11.391): the player's own light.
 - ~~**A7. One long frame a game**~~ (v11.381).
 
 ## B. Creative mode (built, v11.376: src/creative.js)
