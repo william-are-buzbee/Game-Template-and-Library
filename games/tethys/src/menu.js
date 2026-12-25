@@ -11,10 +11,10 @@ const MENU_IDLE_IV=1000/30-2; // ms (v11.202): the least interval between the id
 const MENU_RISE=2400,MENU_RISE_BACK=1200,MENU_IDLE=12000; // ms after the boot's black begins to fade (v11.189, main.js bootIn; to v11.188 after load) and after a return from play before the column rises; ms still before the menu fades away (v11.47.1)
 function menuRise(ms){menu.rise=performance.now()+ms;mlistEl.classList.remove('up');menuWake();}
 function menuWake(){menu.wakeAt=performance.now();if(menu.idle){menu.idle=false;menuEl.classList.remove('idle');}}
-function updateMenu(){ // the column's rise and the idle fade (main.js, every frame)
+function updateMenu(){ // the column's rise and the idle fade (main.js, every frame; not over the picker, v11.393: its words are the way on)
   if(mode!=='menu'||!BOOT.done)return;const now=performance.now(); // !BOOT.done (v11.189): nothing rises or idles behind the loading page
   if(menu.rise&&now>=menu.rise){menu.rise=0;mlistEl.classList.add('up');}
-  if(!menu.idle&&now-menu.wakeAt>MENU_IDLE&&!fxOpen&&!menu.busy){menu.idle=true;menuEl.classList.add('idle');}
+  if(!menu.idle&&now-menu.wakeAt>MENU_IDLE&&!fxOpen&&!menu.busy&&!pick.on){menu.idle=true;menuEl.classList.add('idle');}
 }
 addEventListener('mousemove',()=>{if(mode==='menu')menuWake();});addEventListener('touchstart',()=>{if(mode==='menu')menuWake();},{passive:true});addEventListener('keydown',()=>{if(mode==='menu')menuWake();});
 const mlistEl=document.getElementById('mlist'),msavesEl=document.getElementById('msaves'),mslotsEl=document.getElementById('mslots'),mcreatorEl=document.getElementById('mcreator'),mnoteEl=document.getElementById('mnote'),mfoundEl=document.getElementById('mfound'),mfoundersEl=document.getElementById('mfounders');
@@ -46,7 +46,7 @@ function menuSlots(){
   mslotsEl.innerHTML=saveList.map(r=>{const conf=menu.confirm===r.id,sp=r.specId&&r.specId!==r.clade?r.specId:''; // the list is the slots' summaries (v11.195, save.js slotSum) // a spec that is no preset shows its own id (v11.68)
     return '<div class="slot" data-id="'+escH(r.id)+'"><b>'+escH(r.name||'game')+'</b><span>'+escH(sp||nameOf(r.clade))+'</span>'+(r.gens>1?'<span>gen '+r.gens+'</span>':'')+'<span>'+fmtPlay(+r.playT||0)+'</span>'+(r.creative?'<span>creative</span>':'')+(r.over?'<span>the line ended</span>':'')+'<span>'+fmtAgo(+r.played||+r.made||Date.now())+'</span>'+(r.dead?'<span>'+r.dead+' dead · '+escH(r.cause)+'</span>':'')+'<i data-act="export">export</i><i data-act="del"'+(conf?' class="warn"':'')+'>'+(conf?'sure?':'delete')+'</i></div>';}).join('');
 }
-function menuGo(fn,how){ // how (v11.389): 'maps' lifts it when the water's maps stand (the picker: no ground is seen from there, pick.js), 'draw' draws first even with the ground all there (a game out of the picker)
+function menuGo(fn,how){ // how (v11.389): 'maps' lifts it when the ground the picker's first station sees stands (pick.js pickLift), 'draw' draws first even with the ground all there (a game out of the picker)
   // a quick fade to black round a change of world (a game starting, the menu coming back); the fade's own 1.8 s is the boot's and death's
   if(menu.busy)return;menu.busy=true;fadeEl.style.transition='opacity .35s';fadeEl.style.opacity=1;
   setTimeout(()=>{HOLD.arm=true;try{fn();}finally{HOLD.arm=false;}const up=()=>{menu.busy=false;fadeEl.style.opacity=0;setTimeout(()=>{fadeEl.style.transition='';},500);};if(how==='maps')pickHold(up);else worldHold(up,how==='draw');},380); // v11.388: the black stays till the place is built (save.js HOLD)
