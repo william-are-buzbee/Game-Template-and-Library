@@ -18397,3 +18397,28 @@ The picker opens half a second later, because there is ground in the shot now. T
 **Checked:** test/hold.js: all four by the islet; the world alive; straight up, not before the shot stands; each begin answered at the click, never black, a cell a frame at most, the last frame the first (0.35 m and 0.0006 rad at most, the soarer's), the place, the hour, the gliding speed after a walker; the random start and a seen species through the black. Both tiers. In the browser, frame by frame on low: the rise, the way to the scuttle, and the begin of three; on high the first view, and the soarer's all four ways round with the far land still coming: nothing cut off. The words still there after 14 s without the mouse, where the first try's were gone.
 
 **Unseen, ask in this order:** (1) Is it one place and one shot now? (2) Is the arrow's and the needle's view the right one? (3) The soarer begun at once: is the wait under the surface too long?
+
+## v11.394 — the soarer's wait (25 December 2026)
+
+The one slow start v11.393 left: the soarer begun at once waited under the surface while the land in its view was built. The person: *"Go right ahead with the soarer's wait."* Four causes, each its own fix.
+
+- **It waited for land it cannot see.** The horizon's land is built a member (an island's worth) at a time, 6 ms a slice. When a member the shot needs was done inside a slice, what was left of the slice began the next in the queue, needed or not, and the camera then waited for the whole of that: 2.2 s here, some of the time, which is why v11.393's times ran from 12 to 15 s. `hzStep` now takes which members may be begun, and one half built that the shot does not need goes back in the queue as far as it has come (`hzPark`).
+- **The title built it last.** What the shot needs was asked for only when everything in the title's own view was done. Now it goes right after what stands within 20 km of the title's camera (`HZ_FIRST`, `pickPrep`), so ten seconds on the title are enough for it.
+- **Every point was sampled twice**, once for its height and again for its colour: 512,000 samples of the ground for the 300,000 points of the big island near the islet. Now each once, its fields kept while the member is built (`hzMember`). The meshes are the same to the byte. This is for all play, not only the picker.
+- **It waited for the ground behind it.** All 25 cells round the start had to stand before the climb. Now the nine under it and those in its view (`pickFront`, 16 of the 25), from the click on and not only once the camera is up; the others come while it climbs, and stand when play begins.
+- **And one thing waits that did not:** the rocks at the shot's left edge (`PICK.rocks`) came up in the middle of the climb. They are there before the camera is, for about 0.4 s of the time won.
+
+**What it cost** (a session's machine, the drawing left out, one or two runs each, so rough; click to play):
+
+| the soarer, at once | v11.393 | v11.394 |
+|---|---|---|
+| high, the title just up | 12 to 15 s | 8.9 s |
+| high, after 10 s on the title | 7.9 to 8.7 s | 7.0 s |
+| low, the title just up | 7.5 to 8.3 s | 6.7 s |
+| the big island's far land, by itself (high) | 1.95 s | 1.27 s |
+
+About 5.3 s of each is the shot itself (up, the turn, the climb), so the wait is 1.5 to 3.5 s where it was 2.5 to 10. The arrow at once is as it was, 1.3 s. No frame does more than before: the slices are the same length and there are fewer of them. Building the big island holds some 12 MB more until it is done.
+
+**Checked:** test/hold.js: which cells the flyer waits for (the nine, those ahead, none behind); the rocks there first. test/horizon.js: only what is asked for is begun; one put back half built is finished; the title's order. The far land of six islands, old build against new: every vertex, colour, normal and triangle the same. The climb drawn on both tiers with nothing built past what it waits for, beside one with everything built: no difference to be seen.
+
+**Unseen, ask:** is the soarer's start short enough now? What is left is mostly the shot's own length.

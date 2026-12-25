@@ -4,15 +4,15 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
-**v11.393 (25 Dec 2026): a game starts where you chose** (pick.js `PICK.side`, `pickSee`, `pickRun`, `pickBegin`, `pick.live`; save.js `startNew(C, at, yaw)`). All the founders are by the one islet: the swimmers in 22 m beside it, the soarer straight up and a quarter turn from there, the scuttle on top. Begin: the animal turns away, the camera comes in behind it, and it is the game, never black. The world lives behind the picker. `somewhere at random` is the old start. Ask: one place and one shot now; the swimmers' view; the soarer begun at once waits under the surface (8 s in all, 12 to 15 on high with the title just up): too long?
+**v11.394 (25 Dec 2026): the soarer's wait** (horizon.js `hzStep(only)`, `hzPark`, `hzSort`, `HZ_FIRST`, `hzMember`'s points sampled once; pick.js `pickFront`, `pickPrep`, `PICK.rocks`). The camera waited for far land out of its view and for cells behind it; the title built the shot's land last. Click to play, at once, high: 12 to 15 s before, 8.9 now (7.0 after 10 s on the title), low 6.7; 5.3 of it is the shot. Ask: short enough?
+
+**v11.393 (25 Dec 2026): a game starts where you chose** (pick.js `PICK.side`, `pickSee`, `pickRun`, `pickBegin`, `pick.live`; save.js `startNew(C, at, yaw)`). All the founders are by the one islet: the swimmers in 22 m beside it, the soarer straight up and a quarter turn from there, the scuttle on top. Begin: the animal turns away, the camera comes in behind it, and it is the game, never black. The world lives behind the picker. `somewhere at random` is the old start. Ask: one place and one shot now; the swimmers' view.
 
 **v11.392 (25 Dec 2026): the circle round you in the world from above** (atmosphere.js `CLDT.zU/hi/aHi/aMv/jw`; test/motion.js `rise`). The clouds' kept last frame ignored the eye's move past 60 km, so zooming drew spokes and a ring from the point under you; and clouds smaller than a pixel blinked. Both gone on low and high. Ask: is the zoom calm now; are the clouds too soft at the top?
 
 **v11.391 (25 Dec 2026): the glow in the dark water has no hard edge** (scene.js `HALO.core/own/up`, `haloSet`). The flat blue disc was the player's own light, held at one brightness within 0.25 m; every lamp's middle is rounded now, and the own light's glow is round the body, not a metre over it. Ask: does the glow round the animal look right; bright enough in the deep?
 
 **v11.390 (24 Dec 2026): the picker is a place** (pick.js `PICK`, `pickPose`, `pickMove`, `pickWorld`, `pickPrep`; far.js `wmRefine`). A real islet, `tp(-32261,-8233)`, at a fixed hour: the swimmers under water, the flyer over it, the scuttle on it; a choice moves the camera, the same again starts. The shot is built behind the first station, then the two starts. Ask: the rise as one shot, its pace; choose then begin; the black after begin; the flyer's size and bank.
-
-**v11.389 (24 Dec 2026): the picker without a world.** The new game's two starts built behind the picker (save.js `worldNew`, `startNew(C, at)`; menu.js `menuGo(fn, how)`), the sim waiting. Its backdrop went with v11.390.
 
 ## Open
 
