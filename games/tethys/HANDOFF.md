@@ -4,6 +4,8 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.391 (25 Dec 2026): the glow in the dark water has no hard edge** (scene.js `HALO.core/own/up`, `haloSet`). The flat blue disc was the player's own light, held at one brightness within 0.25 m; every lamp's middle is rounded now, and the own light's glow is round the body, not a metre over it. Ask: does the glow round the animal look right; bright enough in the deep?
+
 **v11.390 (24 Dec 2026): the picker is a place** (pick.js `PICK`, `pickPose`, `pickMove`, `pickWorld`, `pickPrep`; far.js `wmRefine`). A real islet, `tp(-32261,-8233)`, at a fixed hour: the swimmers under water, the flyer over it, the scuttle on it; a choice moves the camera, the same again starts. The shot is built behind the first station, then the two starts. Ask: the rise as one shot, its pace; choose then begin; the black after begin; the flyer's size and bank.
 
 **v11.389 (24 Dec 2026): the picker without a world.** The new game's two starts built behind the picker (save.js `worldNew`, `startNew(C, at)`; menu.js `menuGo(fn, how)`), the sim waiting. Its backdrop went with v11.390.
@@ -12,10 +14,9 @@ Add the new version's paragraph at the top; take out what is no longer true; kee
 
 **v11.387 (24 Dec 2026): the low sands from the air** (scene.js `FAR_TWIN.low`; atmosphere.js `shoreD`, `shoreSurf`, `SHORE.dry/surf/lace`; test/motion.js `bars`). The sea was drawn white over dry sand and showed wherever the near ground wore the far land's coarse shape. Low ground keeps its true shape, no water over dry ground, breakers by the true depth. Ask: the bars in motion; the surf patches.
 
-**v11.386 (24 Dec 2026): the sun's glare is white near the eye too** (scene.js `SEA_OUT_GLSL`, `seaFogFrag`). The surface is a blend, and its glint was cut to white before the blend took its share: a third of white. The curve comes after the share now. Every sparkle at sea level is brighter by it, and the finest ripples bend (`RIP_BEND`), or they were a lattice of dots. Ask: is the road too bright, from the air and at sea level; by the moon?
-
 ## Open
 
+- **From v11.386, still to ask:** the sun's road on the water by day, its sparkle, and the moon's: too bright?
 - **From v11.385, still to ask:** how it is to be in a whirlpool; too strong or weak; its roar; too many near the start?
 - **From v11.384, still to ask:** the lightning's flash in motion, its thunder, how often.
 - **From v11.383, still to ask:** the gale in motion; whether being moved by the waves spoils aiming.
