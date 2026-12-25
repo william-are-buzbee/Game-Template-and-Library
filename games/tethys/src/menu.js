@@ -51,7 +51,7 @@ function menuGo(fn,how){ // how (v11.389): 'maps' lifts it when the water's maps
   if(menu.busy)return;menu.busy=true;fadeEl.style.transition='opacity .35s';fadeEl.style.opacity=1;
   setTimeout(()=>{HOLD.arm=true;try{fn();}finally{HOLD.arm=false;}const up=()=>{menu.busy=false;fadeEl.style.opacity=0;setTimeout(()=>{fadeEl.style.transition='';},500);};if(how==='maps')pickHold(up);else worldHold(up,how==='draw');},380); // v11.388: the black stays till the place is built (save.js HOLD)
 }
-function menuTurn(p){if(p==='found'){menuGo(()=>menuPage(p),'maps');return;}const s=pick.shot?{x:pick.shot.p[0],z:pick.shot.p[2]}:null;if(s&&!crvReady(s.x,s.z))menuGo(()=>{menuPage(p);cellsAround();});else menuPage(p);} // to the founders and back, through the short fade (v11.377; v11.389: the founders with no ground to wait for; back, the title's ground built again behind it if it went)
+function menuTurn(p){if(pickGoing())return;if(p==='found'){menuGo(()=>menuPage(p),'maps');return;}const s=pick.shot?{x:pick.shot.p[0],z:pick.shot.p[2]}:null;if(s&&!crvReady(s.x,s.z))menuGo(()=>{menuPage(p);cellsAround();});else menuPage(p);} // to the founders and back, through the short fade (v11.377; v11.389: the founders with no ground to wait for; back, the title's ground built again behind it if it went)
 function choose(c,pos,yaw,pitch){ // into play as clade c (an index or the clade), at pos (the stage by default, player.js STAGE): the body, the cells round it, the mode
   const C=typeof c==='number'?CLADES[c]:c;
   playerBody(C,pos||V3(STAGE.x,dispY,STAGE.z),yaw,pitch);cellsAround();

@@ -509,7 +509,7 @@ diversity, believability, review) · `CHANGELOG.md` history · `HANDOFF.md` now 
   `machine('home')` (this browser's name in its reports); `tier()` (this start's tier, why, and the machine's verdict; `tier('forget')` judges again).
 - **The URL**: `#low` `#high`, `#nodepth` (v11.326: the world drawn to the canvas as to v11.325, nothing kept — for comparing the cost on one machine), `#zoo`, `#lab` or `#lab=<base64 spec>`, `#bench` (it arms the first click: an audio context needs a gesture),
   `#creator` (grants the menu's creator word), `#stage` (v11.280: a new game starts at the stage, player.js `STAGE`, the shallows nearest the
-  origin, not in random shallows (save.js `startNew`, `startSpot`); test/stub.js always sets it, so a test's start is the same every run).
+  origin, not by the picker's islet (v11.393, pick.js `pickSeat`) or at random (save.js `startNew`, player.js `startSpot`); test/stub.js always sets it, so a test's start is the same every run).
 - **The menu**: new game, continue — the slot whose world the menu shows, into it at once, and only it: not there after a death that ended the
   line or on a first visit (v11.213, the person's rule) — saves (any slot; in IndexedDB — clear the site's data to start clean; the tests use memory),
   options (the effects list), the creator. Esc in play with the pointer free saves and returns (esc twice when locked). A death writes its cause to the slot.

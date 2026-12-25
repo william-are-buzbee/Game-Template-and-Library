@@ -140,7 +140,7 @@ function loop(now){
   const p0=performance.now();
   if(pick.on)stepAcc=0;else if(!CRV.still)stepAcc=Math.min(stepAcc+dt,SIM_STEP*SIM_STEP_MAX);while(stepAcc>=SIM_STEP-1e-9){lerpSnap();simStep(SIM_STEP);simSteps++;stepAcc-=SIM_STEP;}if(stepAcc<0)stepAcc=0;labClock(); // the sim (v11.210, step.js): as many whole steps as the frame's time holds (then the lab's stage pins the light's hour, labClock), at most SIM_STEP_MAX
   physMs=performance.now()-p0;const x0=performance.now();
-  {const a=stepAcc/SIM_STEP,tr=pick.on?pick.t:t-(1-a)*SIM_STEP;timeU.value=tr;FOG_TC[0]=tr;tideU.value=TIDE;tideRU.value=tideRate(clockH);tintU.value.x=TIDE;FOG_W[0]=TIDE; // the shaders' clock at the drawing's moment; the tide's uniforms (FOG_W[0]: the fog chunk's copy, v11.32 — the daylight curve measures depth from it)
+  {const a=stepAcc/SIM_STEP,tr=pick.on?t:t-(1-a)*SIM_STEP;timeU.value=tr;FOG_TC[0]=tr;tideU.value=TIDE;tideRU.value=tideRate(clockH);tintU.value.x=TIDE;FOG_W[0]=TIDE; // the shaders' clock at the drawing's moment; the tide's uniforms (FOG_W[0]: the fog chunk's copy, v11.32 — the daylight curve measures depth from it)
    lerpApply(a);siFrame();if(mode==='play')camFrame(dt);else camNearSet(CAM_NEAR.min);} // the drawing between the last two steps (step.js), the far schools' instances from it (creatures_ai.js), the camera from the body as drawn (player.js)
   updateDisturbers(dt);if(FX.snow)updatePlankton(dt);updateInks(dt);updateSplashes(dt);updateBlood(dt);updateDebris(dt);updateSparks(dt);updateFlush(dt); // what is only seen: the plants pushed aside, the snow, ink, splashes, blood, debris, sparks, the flush of a hit (combat.js, v11.31)
   updateAtmosphere(dt);updateSurface();const s0=performance.now();

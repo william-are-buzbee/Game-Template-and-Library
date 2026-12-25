@@ -18367,3 +18367,28 @@ Below 10 km up nothing changes.
 **Checked:** test/motion.js has a new path, `rise`: a zoom out over the clouds, both tiers. Spokes 0.35 before and 0.05 after, a frame against the last 9.9 and 2.1 (low). horizon.js holds that the kept distance reaches past the highest view. Also pictures on low at 960×540 and 1600×900, noon and dusk, and on high at 130 km. The arcs by the small island east of the giant are real: its lee's wave clouds (v11.369).
 
 **Unseen, ask in this order:** (1) Is the zoom calm now? (2) Are the clouds too soft from the very top?
+
+## v11.393 — a game starts where you chose (25 December 2026)
+
+The person: *"I tested the character start point yesterday and completely agree about making it all one place."* v11.390 showed the founders at one islet, then went black and put you somewhere else in the world.
+
+- **Begin is part of the shot** (pick.js `pickRun`, `pickRunStep`, `pickBegin`). The animal turns away and the camera comes in behind it, to exactly where the game's own camera will be. Then the scuttle is yours where it stands, on the islet's top; the soarer climbs from 12 m to 90 and is gliding; the arrow and the needle, shown over 390 m of water, swim in to the islet's shallows, 3 km in 3.2 s through the blue, round a bend so that they arrive facing the slope. The picker's last frame is the game's first: place, look, hour.
+- **It answers at the click.** The words go, the pointer is taken and the sound starts then (its 0.1 s used to be the hitch at the hand-over). What is still to be built is built while the water is all there is to see; the soarer waits for its ground before it climbs.
+- **The hour goes on** from the picker's local noon, not from the old start's. The first gale is more than ten game days off (it was on the third); the first nights still have the milky sea.
+- **`or somewhere at random`**, under begin, is the old start: a new world, the clock at its start, the black. Species you have seen, which have no body in the picker, start at the islet too, through the black.
+- **Two old bugs.** A flyer begun after a walker kept the walker's feet on the ground for one step and lost over half its speed (`playerBody`). And a body put into the air began with its wings folded and opened them; now they are out.
+
+**What it cost** (a session's machine, the drawing left out, one run each, so rough; from the click on begin to playing, high / low):
+
+| | v11.392 | v11.393 |
+|---|---|---|
+| the arrow, after a look round | 1.2 / 1.0 s, black | 4.0 / 3.9 s, never black |
+| the arrow, at once | 2.3 / 2.3 s, black | 4.7 / 4.1 s, never black |
+| the soarer, at once | 5.0 / 5.0 s, black | 10.7 / 8.9 s, never black |
+| the scuttle, after a look round (high) | | 1.3 s |
+
+So it is longer, not shorter: the time is a shot instead of a black screen. The soarer begun at once waits under water for 5 to 6 s of that. Nothing that runs in play changed; the frame counts (test/gpu.js) are as they were.
+
+**Checked:** test/hold.js: each begin answered at the click, never black, a cell a frame at most, the last frame the first (0.35 m and 0.0006 rad at most, the soarer's), the place, the hour, the gliding speed after a walker; the random start and a seen species through the black. Both tiers. In the browser, frame by frame, all four on low; on high the soarer's first view, all four ways round with the far land still coming: nothing cut off. Twenty seconds to a minute and a half of standing still at each start: prey near for every one, nothing hunting.
+
+**Unseen, ask in this order:** (1) Does it read as one shot? (2) Is the swim in too long, or too fast? (3) If you begin the soarer at once, is the wait under water worse than the black was?

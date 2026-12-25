@@ -7,7 +7,7 @@ function look(dx,dy){player.yaw-=dx*0.0022;player.pitch=clamp(player.pitch-dy*0.
 // releases it and shows the cursor, Tab or a click on the canvas takes it back. A click while locked is the bite. Where the lock is refused
 // (an iframe, the app's browser) a held drag looks and a short click bites, as before. The lock is dropped on leaving play (syncLock).
 function unlock(){try{if(document.exitPointerLock)document.exitPointerLock();}catch(e){}}
-function syncLock(){if(locked&&mode!=='play')unlock();}
+function syncLock(){if(locked&&mode!=='play'&&!pickGoing())unlock();}
 let mouseGrab=false,touchGrab=false; // the grab (combat.js, v11.31): the right button or r held; on touch, a finger held still on the right
 canvas.addEventListener('contextmenu',e=>{e.preventDefault();});
 canvas.addEventListener('mousedown',e=>{if(mode!=='play')return;if(e.button===2){mouseGrab=true;return;}if(e.button!==0)return;if(locked){bite();}else{drag={x:e.clientX,y:e.clientY,moved:0};tryLock();}});

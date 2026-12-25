@@ -57,6 +57,7 @@ One camera, four uses: the live map, the way to travel, choosing the animal (cre
 1. **Built, v11.388:** the hole in the first frames; the title where you last were or died; the tilde bar.
 2. **Built, v11.390: the picker.** One real place: the swimmers under water, up through the surface for the flyer, a real islet for the walker (24 Dec 2026: *"it stays in the same general shot or area, you just move up for the bird and drop back down for
    sea animals"*). v11.389's animals in empty water came first (*"yes that's a great idea for the character select. Go for it"*), and what it built behind them stays.
+   **Decided 25 Dec 2026, built as v11.393: every new game starts there** (*"completely agree about making it all one place"*), with no cut; a random start is a word beside begin.
 3. **Low by default?** The person's picture says `low`, the GPU at 12 ms: a report (F9) would say why.
 
 ## Already in hand (HANDOFF.md)
