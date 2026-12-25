@@ -13,11 +13,11 @@
 // It opens when the ground seen from the first station stands (pickSee), and from then the world is alive (pick.live: the sim steps, as behind the title). Behind it (pickWorld) what the air's and the land's shot shows is
 // built, the camera waiting just under the surface if it is asked for before that; then the rest of the ground round the islet.
 const pick={on:false,n:0,hz:false,prep:0,D:{sea:8,air:8,land:8},sec:1,shot:null,h:0,B:[],sel:0,hover:-1,st:'sea',go:'',k:1,from:null,cam:{p:[0,0,0],d:[0,0,-1],wet:true},t:0,begin:false,run:null,live:false,ok:{sea:false,shot:false,isle:false,rest:false}};
-// isle the islet's top; off m from the islet to the column of the sea's and the air's stations; look the way the air's and the land's face (unit x, z: from the column to the islet), side the sea's, a quarter turn from it;
+// isle the islet's top; rocks some 600 m off at the left of the air's shot; off m from the islet to the column of the sea's and the air's stations; look the way the air's and the land's face (unit x, z: from the column to the islet), side the sea's, a quarter turn from it;
 // hour the clock's game hours, the light, the tide and the clouds; depth m under the water the row hangs, dip the camera's look down there, see m of water seen through; gap m between bodies; sway rad each swings about its
 // profile at swayF Hz; face rad turned from the profile toward the camera, hface the chosen one's; margin the row's width over the view's; up m the camera over the water in the air; fill the same for the one body at the air's
 // and the land's; ms of a frame the world behind may take, hurry when the camera waits for it; secs of a move, far to or from the islet; a begin: turn s it turns away in, climb s the flyer's, to sky m
-const PICK={isle:[-32261,-8233],off:120,look:[0.2588,0.9659],side:[0.9659,-0.2588],hour:154,depth:9,dip:-0.12,see:90,gap:0.9,sway:0.25,swayF:0.07,face:0.3,hface:0.75,margin:1.7,up:12,fill:1.5,ms:10,hurry:24,secs:1.7,far:2.4,turn:1.1,climb:3,sky:90};
+const PICK={isle:[-32261,-8233],rocks:[-31760,-8030],off:120,look:[0.2588,0.9659],side:[0.9659,-0.2588],hour:154,depth:9,dip:-0.12,see:90,gap:0.9,sway:0.25,swayF:0.07,face:0.3,hface:0.75,margin:1.7,up:12,fill:1.5,ms:10,hurry:24,secs:1.7,far:2.4,turn:1.1,climb:3,sky:90};
 function pickWay(st){return st==='sea'||st==='brim'?PICK.side:PICK.look;} // the way a station looks
 function pickFounder(r){return FOUNDER_OF[r.clade]===r.id||!!FOUNDER_ALSO[r.id];}
 function pickSplit(){const L=founderList();return {main:L.filter(pickFounder),seen:L.filter(r=>!pickFounder(r))};}
@@ -47,18 +47,24 @@ function pickAhead(q){const I=PICK.isle,L=PICK.look,x=q.x-I[0],z=q.z-I[1],d=Math
 function pickPut(m){const I=PICK.isle,L=PICK.look;player.pos.set(I[0]+L[0]*m,6,I[1]+L[1]*m);} // the streaming's centre, m past the islet the way the shot looks: nothing behind the camera is ever seen, so none of it is built
 function pickNear(){const i=cellOf(player.pos.x),j=cellOf(player.pos.z);for(let q=0;q<9;q++)if(!chunks.has(ckey(i-1+q%3,j-1+(q/3|0))))return false;return true;}
 function pickSeen(){const I=PICK.isle,L=PICK.look,S=FR*CELL,a=Math.floor((I[0]+HALF)/S),b=Math.floor((I[1]+HALF)/S);for(let j=-3;j<=3;j++)for(let i=-3;i<=3;i++){const x=(a+i+0.5)*S-HALF-I[0],z=(b+j+0.5)*S-HALF-I[1],d=Math.hypot(x,z);if(d<2600&&(x*L[0]+z*L[1])>0.6*d&&!regions.has(ckey(a+i,b+j)))return false;}return true;} // all the far regions in the shot
-function pickFar(){const I=PICK.isle,L=PICK.look,S=FR*CELL;for(let k=0;k<3;k++)if(!regions.has(ckey(Math.floor((I[0]+L[0]*k*600+HALF)/S),Math.floor((I[1]+L[1]*k*600+HALF)/S))))return false;return true;} // the far regions from the islet to 1.2 km past it, ahead
-// while the title is idle (main.js), the horizon's land the shot will need: it stays built wherever the camera goes, and on high it is most of the wait
-function pickPrep(){if(pick.prep===2||menu.page!=='main'||menu.busy||menu.rise||!BOOT.done)return;if(HZ&&(hzG||HZ.queue.length)){if(wasAbove!==true)hzStep();return;}if(cellsPending()||farPending())return;if(!hzTried){hzFirst();return;}if(HZ&&!pick.prep){pick.prep=1;const A=pickPose('air').p;hzWatch(A[0],A[1],A[2]);}else pick.prep=2;}
+function pickFar(){const I=PICK.isle,L=PICK.look,S=FR*CELL,at=(x,z)=>{if(regions.has(ckey(Math.floor((x+HALF)/S),Math.floor((z+HALF)/S))))return false;player.pos.set(x,6,z);return true;}; // the far regions from the islet to 1.2 km past it, ahead, and the rocks' at the shot's left edge (PICK.rocks, v11.394: they came up in the middle of the climb); if one does not stand, the streaming put at it
+  for(let k=0;k<3;k++)if(at(I[0]+L[0]*k*600,I[1]+L[1]*k*600))return false;return !at(PICK.rocks[0],PICK.rocks[1]);}
+// what the flyer sees of the ground as it climbs from B: the nine cells under it, and of the rest round it those in the view ahead (v11.394; to v11.393 all twenty-five, before it might leave: the others come while it climbs)
+function pickFront(B){const L=PICK.look,h=Math.tan((camera.fov||60)*Math.PI/360)*(camera.aspect||16/9)*1.1,ci=cellOf(B.x),cj=cellOf(B.z);player.pos.copy(B);if(!crvReady(B.x,B.z))return false;
+  for(let j=cj-LOAD_R;j<=cj+LOAD_R;j++)for(let i=ci-LOAD_R;i<=ci+LOAD_R;i++){if(!gridIn(i,j)||chunks.has(ckey(i,j)))continue;for(let q=0;q<4;q++){const x=(i+(q&1))*CELL-HALF-B.x,z=(j+(q>>1))*CELL-HALF-B.z,a=x*L[0]+z*L[1];if(a>0&&Math.abs(z*L[0]-x*L[1])<a*h){player.pos.set((i+0.5)*CELL-HALF,B.y,(j+0.5)*CELL-HALF);return false;}}}return true;}
+// while the title is up (main.js), the horizon's land the shot will need: it stays built wherever the camera goes, and on high it was most of the wait. It goes ahead of what is farther than HZ_FIRST from the title's own camera (v11.394; to v11.393 after all of that)
+function pickPrep(){if(pick.prep===2||menu.page!=='main'||menu.busy||menu.rise||!BOOT.done)return;
+  if(HZ&&!pick.prep){pick.prep=1;const A=pickPose('air').p;hzWatch(A[0],A[1],A[2]);for(const q of HZ.queue)q.first=pickAhead(q)&&Math.hypot(q.x-A[0],q.z-A[2])<hzSight(q,A[1]);hzSort(camera.position.x,camera.position.z);}
+  if(HZ&&(hzG||HZ.queue.length)){if(wasAbove!==true)hzStep();return;}if(cellsPending()||farPending())return;if(!hzTried)hzFirst();else pick.prep=2;}
 function pickWorld(){const a=performance.now(),ms=pkUp&&!pick.live||pick.begin&&!pick.ok.shot?HOLD.ms:pick.go||pick.run&&!pick.run.ok?PICK.hurry:PICK.ms,p=player.pos,x=p.x,y=p.y,z=p.z,left=()=>ms-(performance.now()-a);
   if(mapsPending()){pickPut(0);manageFar(ms);}
   else if(!pick.ok.sea){if(pickSee())pick.ok.sea=true;else manageChunks(ms);}
-  else if(pick.run&&(pick.ok.shot||pick.run.st==='sea')){ // a begin: the ground where it will be, what a swimmer sees round it, all the cells for what sees far; then the far land, nearest first
-    const R=pick.run,B=R.B;p.copy(B);if(!R.ok)R.ok=R.st==='sea'?pickRound(B):crvReady(B.x,B.z)&&(R.st!=='air'||!cellsPending());if(cellsPending())manageChunks(ms);else if(farPending())manageFar(ms);}
+  else if(pickGoing()&&(pick.ok.shot||pickTo()==='sea')){ // a begin, from the click: the ground where it will be, what a swimmer sees round it, what the flyer has ahead; then the rest of the cells, and the far land, nearest first
+    const R=pick.run,st=pickTo(),B=R?R.B:pickSeat(st);p.copy(B);if(!R||!R.ok){const ok=st==='sea'?pickRound(B):st==='air'?pickFront(B):crvReady(B.x,B.z);if(R)R.ok=ok;if(ok)p.copy(B);}if(cellsPending())manageChunks(ms);else if(farPending())manageFar(ms);}
   else if(!pick.ok.isle){const hz=()=>!!HZ&&(!!hzG||HZ.queue.length>0),far=m=>{pickPut(m);manageFar(Math.max(1,left()));pickPut(0);};
     pickPut(0);if(mapsPending()||!pick.hz)manageFar(mapsPending()?ms:0);
-    if(!mapsPending()){if(HZ&&!pick.hz){pick.hz=true;const A=pickPose('air').p;hzWatch(A[0],A[1],A[2]);HZ.queue.sort((q,r)=>(pickAhead(q)?0:1)-(pickAhead(r)?0:1));} // the sort keeps the nearest first in each half
-      if(!pick.ok.shot){if(!pickNear())manageChunks(Math.max(1,left()));const n=pickNear(),h=()=>hz()&&(!!hzG||pickAhead(HZ.queue[0]));while(n&&h()&&left()>1)hzStep();if(n&&!h()){if(!pickFar()&&left()>0)far(500);pick.ok.shot=pickFar();}}
+    if(!mapsPending()){if(HZ&&!pick.hz){pick.hz=true;const A=pickPose('air').p;hzWatch(A[0],A[1],A[2]);if(hzG&&hzOf&&!pickAhead(hzOf))hzPark();HZ.queue.sort((q,r)=>(pickAhead(q)?0:1)-(pickAhead(r)?0:1));} // the sort keeps the nearest first in each half
+      if(!pick.ok.shot){if(!pickNear())manageChunks(Math.max(1,left()));const n=pickNear(),h=()=>hz()&&(!!hzG||pickAhead(HZ.queue[0]));while(n&&h()&&left()>1)hzStep(pickAhead);if(n&&!h()){if(!pickFar()&&left()>0)manageFar(Math.max(1,left()));pick.ok.shot=pickFar();pickPut(0);}}
       else{pickPut(CELL);if(!pickNear())manageChunks(Math.max(1,left()));else if(!pickSeen()||farGen)far(1300);else if(hz())hzStep();else pick.ok.isle=!activeGen;}}}
   else if(!pick.ok.rest){pickPut(0);manageChunks(ms);if(!cellsPending())manageFar(Math.max(1,left()));pick.ok.rest=!cellsPending()&&!farPending();}
   p.set(x,y,z);}
@@ -94,6 +100,7 @@ function pickAt(px,py){let best=-1,bd=1e9;const f=Math.tan((camera.fov||60)*Math
     const d=Math.hypot(px-(_pkV.x+1)/2*innerWidth,py-(1-_pkV.y)/2*innerHeight)/Math.max(o.R/(D*f)*innerHeight/2,20);if(d<1.1&&d<bd){bd=d;best=i;}}return best;} // the body under the mouse, of those the camera stands before
 // ---------- the begin (v11.393) ----------
 function pickGoing(){return pick.begin||!!pick.run;} // from the click on
+function pickTo(){return pick.run?pick.run.st:pick.B[pick.sel].st;} // and to which station
 function pickSeat(w){const L=pickWay(w),A=pickPose(w).p,D=pick.D[w],I=PICK.isle; // where a game begins: the flyer over the sea before the islet, the walker on its top, the rest in the water where the row is
   if(w==='air')return V3(A[0],TIDE+PICK.sky,A[2]);if(w==='land')return V3(I[0],groundAt(I[0],I[1])+0.6,I[1]);return V3(A[0]+L[0]*D,TIDE-PICK.depth,A[2]+L[1]*D);}
 function pickYaw(w){const L=pickWay(w);return Math.atan2(-L[0],-L[1]);} // the way it faces there, as a player's heading

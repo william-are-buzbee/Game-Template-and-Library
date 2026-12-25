@@ -144,41 +144,45 @@ const HZ_DROP=4000; // m: the most the vertex shader lowers a point a camera in 
 // from its height (hzSight: the two horizon distances, 3.57 km·√h each way, and the top's own radius) nearest first; hzStep builds them one at a
 // time (hzMember), each with its own sample caches, so a province's members cost what is near and nothing is kept of the samples. hzGen(cx, cz)
 // builds every member nearest first, as v11.109–112 did at the first surfacing (test/horizon.js).
-let HZ=null,hzG=null;
+let HZ=null,hzG=null,hzOf=null; // hzG the member being built, a slice at a time; hzOf which
 function hzSetup(){if(HZ)return HZ;const E=hzExtent(),S=Q.hz,C=S*HZ_C,x0=E[0],z0=E[2],nx=Math.ceil((E[1]-x0)/S)+1,nz=Math.ceil((E[3]-z0)/S)+1;
   // what can stand over HZ_CUT is inside a record's land, rim or cone (its radius warped +16%, and a coarse cell's diagonal): only those cells
   // (v11.107: and a bare summit over the sea, to its terraces' foot — the low island m150, 50 m, the first record with no land or rim above water)
   // are sampled at all; of them, a cell is live with a corner over the cut or a rim through it. h: the top's height for its sight (v11.113)
   const tops=ISLANDS.map(R=>({x:R.x,z:R.z,t:((R.land?R.land.r:R.rimR!==undefined?R.rimR+R.rimW:R.h0>0&&R.terr?R.terr.r1:0)*1.16)*R.sc+C*0.75,r:(R.rimR||0)*R.sc,w:(R.rimW||0)*R.sc+C,id:R.id,
-    h:R.land?R.land.h:R.rimR!==undefined?(R.rimH||0)+6:R.h0+(R.knob||0),to:0,lat:null})).filter(q=>q.t>C*0.75); // to: set below, in the literal so every top is one shape (v11.193, test/types.js); lat (v11.344): its land's lattice once built, for the field (hzLat)
+    h:R.land?R.land.h:R.rimR!==undefined?(R.rimH||0)+6:R.h0+(R.knob||0),to:0,lat:null,first:false,gen:null})).filter(q=>q.t>C*0.75); // to: set below, in the literal so every top is one shape (v11.193, test/types.js); lat (v11.344): its land's lattice once built, for the field (hzLat)
   for(const q of tops){const R=ISLANDS.find(I=>I.id===q.id);q.to=R&&R.lmax?(q.t-C*0.75)/R.lmax+C*0.75:q.t;} // v11.135: the order by an island's size without its farthest lobe (t, the cells' and the sight's, is its bound)
   HZ={S,C,x0,z0,nx,nz,cx:Math.ceil((nx-1)/HZ_C),cz:Math.ceil((nz-1)/HZ_C),tops,built:new Set(),queue:[],n:{cells:0,v:0,t:0,f:0,ms:0}};gndSetup(x0,z0,S,tops);return HZ;} // v11.325: the march's ground (atmosphere.js GND), filled as the members are built
 function hzSight(q,cy){return 3570*(Math.sqrt(Math.max(cy,2))+Math.sqrt(Math.max(q.h,1)))+q.t;} // m: how far off the member's top can stand above the camera's horizon
 function hzWatch(x,y,z){const H=hzSetup();let added=false;for(const q of H.tops){if(H.built.has(q)||q.queued)continue;if(Math.hypot(q.x-x,q.z-z)<hzSight(q,y)){q.queued=true;H.queue.push(q);added=true;}}
-  if(added)H.queue.sort((a,b)=>(Math.hypot(a.x-x,a.z-z)-a.to)-(Math.hypot(b.x-x,b.z-z)-b.to));}
+  if(added)hzSort(x,z);}
+const HZ_FIRST=20000; // m (v11.394): a member marked `first` (the picker's shot, while the title is up: pick.js pickPrep) is built as if it were no farther off than this
+function hzSort(x,z){const far=q=>{const d=Math.hypot(q.x-x,q.z-z)-q.to;return q.first?Math.min(d,HZ_FIRST):d;};HZ.queue.sort((a,b)=>far(a)-far(b));} // the queue, nearest first
 function* hzMember(m){const H=hzSetup(),{S,C,x0,z0,nx,nz,cx,cz,tops}=H,t0=performance.now();let tq=t0;
   const CH=new Map(),cH=(i,j)=>{const k=j*(cx+1)+i;let h=CH.get(k);if(h===undefined){h=sampleH(x0+i*C,z0+j*C);CH.set(k,h);}return h;};
-  const HH=new Map(),hAt=(i,j)=>{const k=j*nx+i;let h=HH.get(k);if(h===undefined){h=sampleH(x0+i*S,z0+j*S);HH.set(k,h);}return h;};
-  const K=HZ_SHORE.k,s1=S/K,NX=(nx-1)*K+1,FH=new Map(),fAt=(I,J)=>{if(I%K===0&&J%K===0)return hAt(I/K,J/K);const k=J*NX+I;let h=FH.get(k);if(h===undefined){h=sampleH(x0+I*s1,z0+J*s1);FH.set(k,h);}return h;}; // v11.373: the shore's own lattice, K to a step
+  // v11.394: a point is sampled once. Its height and the ground's fields there (NF of them) are kept while the member is built, by slot; to v11.393 a vertex sampled again what its height had been read from (512,000 samples for the 300,000 points of the giant's)
+  const hs=[],FB=[],keepF=(x,z)=>{const n=hs.length,b=n&4095;if(!b)FB.push(new Float32Array(4096*NF));hs.push(sample(x,z,f).h);const B=FB[n>>12];for(let c=0,o=b*NF;c<NF;c++)B[o+c]=f[c];return n;},fields=n=>{const B=FB[n>>12];for(let c=0,o=(n&4095)*NF;c<NF;c++)f[c]=B[o+c];return f;};
+  const f=new Float32Array(NF),HH=new Map(),hSlot=(i,j)=>{const k=j*nx+i;let n=HH.get(k);if(n===undefined){n=keepF(x0+i*S,z0+j*S);HH.set(k,n);}return n;},hAt=(i,j)=>hs[hSlot(i,j)];
+  const K=HZ_SHORE.k,s1=S/K,NX=(nx-1)*K+1,FH=new Map(),fSlot=(I,J)=>{const k=J*NX+I;let n=FH.get(k);if(n===undefined){n=keepF(x0+I*s1,z0+J*s1);FH.set(k,n);}return n;},fAt=(I,J)=>{if(I%K===0&&J%K===0)return hAt(I/K,J/K);return hs[fSlot(I,J)];}; // v11.373: the shore's own lattice, K to a step
   const RF=new Map(),fine=(i,j)=>{if(i<0||j<0||i>=nx-1||j>=nz-1)return true;const k=j*nx+i;let r=RF.get(k);if(r===undefined){r=hzFine(hAt,fAt,i,j);RF.set(k,r);}return r;};
-  const cT=new Float32Array(3),f=new Float32Array(NF),wT=new Float32Array(4);
+  const cT=new Float32Array(3),wT=new Float32Array(4);
   const cells=[],i0=Math.max(0,Math.floor((m.x-m.t-x0)/C)),i1=Math.min(cx-1,Math.floor((m.x+m.t-x0)/C)),j0=Math.max(0,Math.floor((m.z-m.t-z0)/C)),j1=Math.min(cz-1,Math.floor((m.z+m.t-z0)/C));
   for(let j=j0;j<=j1;j++){for(let i=i0;i<=i1;i++){const mx=x0+(i+0.5)*C,mz=z0+(j+0.5)*C;let own=null,bu=2,rim=false;
       for(const q of tops){const d=Math.hypot(mx-q.x,mz-q.z);if(d<q.t){const u=d/q.t;if(u<bu){bu=u;own=q;}if(q.r>0&&Math.abs(d-q.r)<q.w)rim=true;}}
       if(own!==m)continue;if(rim||Math.max(cH(i,j),cH(i+1,j),cH(i,j+1),cH(i+1,j+1))>-HZ_SHORE.deep)cells.push(i,j);} // v11.373: to HZ_SHORE.deep, not HZ_CUT: an islet inside a coarse cell with every corner in the pass beside it
     if(performance.now()-tq>HZ_MS){yield;tq=performance.now();}}
   const keep=new Map(),pos=[],col=[],nrm=[],wd=[],wf=[],TL=new Map(),li=Math.round((m.x-x0)/S),lj=Math.round((m.z-z0)/S),[ox,oz]=originOf(x0+li*S,z0+lj*S),OL=ORIGIN.on; // v11.110: the mesh at a lattice point by the member, its vertices whole steps from it
-  const use=(i,j)=>{const k=j*nx+i;let v=keep.get(k);if(v!==undefined)return v;const x=x0+i*S,z=z0+j*S,h=sample(x,z,f).h;
+  const use=(i,j)=>{const k=j*nx+i;let v=keep.get(k);if(v!==undefined)return v;const x=x0+i*S,z=z0+j*S,n=hSlot(i,j),h=hs[n];
     const gx=(hAt(Math.min(i+1,nx-1),j)-hAt(Math.max(i-1,0),j))/(2*S),gz=(hAt(i,Math.min(j+1,nz-1))-hAt(i,Math.max(j-1,0)))/(2*S),sl=Math.sqrt(gx*gx+gz*gz),L=Math.sqrt(gx*gx+1+gz*gz);
-    terrainColor(x,z,h,fixF(f,sl),sl,cT,0,wT);gndPut(i,j,h);v=pos.length/3;pos.push(OL?(i-li)*S:x,h,OL?(j-lj)*S:z);col.push(cT[0],cT[1],cT[2]);wd.push(wT[0],wT[1],wT[2],wT[3]);wf.push(hzB3(_wd.dry,_wd.hi,_wd.cl),hzB3(_wd.cov,_wd.wind,f[FI.rel]),_wd.dev);nrm.push(-gx/L,1/L,-gz/L);keep.set(k,v);return v;};
+    terrainColor(x,z,h,fixF(fields(n),sl),sl,cT,0,wT);gndPut(i,j,h);v=pos.length/3;pos.push(OL?(i-li)*S:x,h,OL?(j-lj)*S:z);col.push(cT[0],cT[1],cT[2]);wd.push(wT[0],wT[1],wT[2],wT[3]);wf.push(hzB3(_wd.dry,_wd.hi,_wd.cl),hzB3(_wd.cov,_wd.wind,f[FI.rel]),_wd.dev);nrm.push(-gx/L,1/L,-gz/L);keep.set(k,v);return v;};
   // a vertex of the shore's lattice: a step's own point is the coarse vertex; one on an edge shared with a quad drawn whole is that edge's, by its ends (its height, colour, normal and wood), else its own
   const FV=new Map(),edge=(I,J)=>{const a=I%K,b=J%K;if(a&&b)return 0;const i=(I-a)/K,j=(J-b)/K;return a?(fine(i,j)&&fine(i,j-1)?0:1):fine(i,j)&&fine(i-1,j)?0:2;}; // 1 along x, 2 along z
   const fh=(I,J)=>{if(I%K===0&&J%K===0)return fAt(I,J);const e=edge(I,J);if(!e)return fAt(I,J);const a=I%K,b=J%K,i=(I-a)/K,j=(J-b)/K,t=(a+b)/K,p=hAt(i,j),q=e===1?hAt(i+1,j):hAt(i,j+1);return p+(q-p)*t;};
   const fuse=(I,J)=>{const a=I%K,b=J%K,i=(I-a)/K,j=(J-b)/K;if(!a&&!b)return use(i,j);const k=J*NX+I;let v=FV.get(k);if(v!==undefined)return v;const h=fh(I,J);
     if(edge(I,J)){const p=use(i,j),q=a?use(i+1,j):use(i,j+1),t=(a+b)/K,near=t<0.5?p:q;v=pos.length/3;pos.push(OL?(I-li*K)*s1:x0+I*s1,h,OL?(J-lj*K)*s1:z0+J*s1);
       for(let c=0;c<3;c++){col.push(col[p*3+c]+(col[q*3+c]-col[p*3+c])*t);nrm.push(nrm[p*3+c]+(nrm[q*3+c]-nrm[p*3+c])*t);wd.push(wd[p*4+c]+(wd[q*4+c]-wd[p*4+c])*t);}wd.push(wd[near*4+3]);}
-    else{const x=x0+I*s1,z=z0+J*s1;sample(x,z,f);const gx=(fAt(Math.min(I+1,NX-1),J)-fAt(Math.max(I-1,0),J))/(2*s1),gz=(fAt(I,Math.min(J+1,(nz-1)*K))-fAt(I,Math.max(J-1,0)))/(2*s1),sl=Math.sqrt(gx*gx+gz*gz),L=Math.sqrt(gx*gx+1+gz*gz);
-      terrainColor(x,z,h,fixF(f,sl),sl,cT,0,wT);v=pos.length/3;pos.push(OL?(I-li*K)*s1:x,h,OL?(J-lj*K)*s1:z);col.push(cT[0],cT[1],cT[2]);nrm.push(-gx/L,1/L,-gz/L);wd.push(wT[0],wT[1],wT[2],wT[3]);}
+    else{const x=x0+I*s1,z=z0+J*s1,n=fSlot(I,J);const gx=(fAt(Math.min(I+1,NX-1),J)-fAt(Math.max(I-1,0),J))/(2*s1),gz=(fAt(I,Math.min(J+1,(nz-1)*K))-fAt(I,Math.max(J-1,0)))/(2*s1),sl=Math.sqrt(gx*gx+gz*gz),L=Math.sqrt(gx*gx+1+gz*gz);
+      terrainColor(x,z,h,fixF(fields(n),sl),sl,cT,0,wT);v=pos.length/3;pos.push(OL?(I-li*K)*s1:x,h,OL?(J-lj*K)*s1:z);col.push(cT[0],cT[1],cT[2]);nrm.push(-gx/L,1/L,-gz/L);wd.push(wT[0],wT[1],wT[2],wT[3]);}
     wf.push(0,0,0);FV.set(k,v);return v;}; // wf is read at the coarse vertices only (hzLat)
   for(let c=0;c<cells.length;c+=2){const ci=cells[c],cj=cells[c+1],tk=Math.floor(cj/HZ_SHORE.tile)*4096+Math.floor(ci/HZ_SHORE.tile);let tl=TL.get(tk);if(!tl){tl={n:[],f:[],fine:false};TL.set(tk,tl);}const idx=tl.n; // n: the tile as drawn near, f: its plain quads
     for(let j=cj*HZ_C;j<Math.min((cj+1)*HZ_C,nz-1);j++){for(let i=ci*HZ_C;i<Math.min((ci+1)*HZ_C,nx-1);i++){const dry=hAt(i,j)>=HZ_CUT||hAt(i+1,j)>=HZ_CUT||hAt(i,j+1)>=HZ_CUT||hAt(i+1,j+1)>=HZ_CUT,fn=fine(i,j);if(!dry&&!fn)continue;
@@ -229,7 +233,8 @@ function hzPlanes(h){const far=hzRim(h),near=Math.max(HZ_NEAR,HZ_HIGHS.near*(h-H
   HZ_TERRAIN_MAT.uniforms.uHzMin.value=CRV.fill?HZ_FILL*(1-smooth(20,60,camera.position.y-sampleH(camera.position.x,camera.position.z))):FAR*HZ_SEA0;}
 const HZ_FILL=230; // m (v11.380): after a trip the far regions round the end take 2-5 s to build. Until they stand the horizon's own land is drawn from here, just past the nine cells, and they come up over it; from right under the eye while it is well over the ground, where no triangle of it can stand over the eye
 function hzFirst(){if(hzTried||!renderer.clearDepth)return;hzTried=true;try{hzSeaBuild();hzSetup();}catch(e){console.warn('the horizon tier could not build: '+e.message);}} // the horizon pass's scene: at the first frame in air, in the boot's warm-up (main.js), or as the picker opens (v11.390)
-function hzStep(){if(!HZ)return;const t0=performance.now();try{while(performance.now()-t0<HZ_MS){if(!hzG){const q=HZ.queue.shift();if(!q)return;q.queued=false;if(HZ.built.has(q))continue;hzG=hzMember(q);}if(hzG.next().done)hzG=null;}}catch(e){hzG=null;console.warn('the horizon tier could not build: '+e.message);}} // the queue's members one at a time, HZ_MS a frame (v11.113)
+function hzStep(only){if(!HZ)return;const t0=performance.now();try{while(performance.now()-t0<HZ_MS){if(!hzG){const q=HZ.queue[0];if(!q||only&&!only(q))return;HZ.queue.shift();q.queued=false;if(HZ.built.has(q))continue;hzOf=q;hzG=q.gen||hzMember(q);q.gen=null;}if(hzG.next().done)hzG=null;}}catch(e){hzG=null;console.warn('the horizon tier could not build: '+e.message);}} // the queue's members one at a time, HZ_MS a frame (v11.113); `only` (v11.394): none begun but those it passes. To v11.393 what was left of a slice began the next whatever it was, and the picker's camera waited for that too
+function hzPark(){const q=hzOf;if(!hzG||!q)return;q.gen=hzG;q.queued=true;HZ.queue.unshift(q);hzG=null;} // the one being built put back in the queue as far as it has come (v11.394)
 // The field (v11.344, LAND.md decided 19; scene.js WOOD_FIELD): the wood past the regions, to WOOD_FIELD.far — crowns made from the horizon's own land
 // as each member is built (hzLat: its lattice's heights and aWood, kept where it has any wood), in tiles of WOOD_FIELD.tile lattice steps made as the
 // camera comes near them (fieldTile, WOOD_FIELD.ms a frame). In each lattice quad, k×k places a side (WOOD_FIELD.sp apart), each jittered and kept
