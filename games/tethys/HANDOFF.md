@@ -4,6 +4,8 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.392 (25 Dec 2026): the circle round you in the world from above** (atmosphere.js `CLDT.zU/hi/aHi/aMv/jw`; test/motion.js `rise`). The clouds' kept last frame ignored the eye's move past 60 km, so zooming drew spokes and a ring from the point under you; and clouds smaller than a pixel blinked. Both gone on low and high. Ask: is the zoom calm now; are the clouds too soft at the top?
+
 **v11.391 (25 Dec 2026): the glow in the dark water has no hard edge** (scene.js `HALO.core/own/up`, `haloSet`). The flat blue disc was the player's own light, held at one brightness within 0.25 m; every lamp's middle is rounded now, and the own light's glow is round the body, not a metre over it. Ask: does the glow round the animal look right; bright enough in the deep?
 
 **v11.390 (24 Dec 2026): the picker is a place** (pick.js `PICK`, `pickPose`, `pickMove`, `pickWorld`, `pickPrep`; far.js `wmRefine`). A real islet, `tp(-32261,-8233)`, at a fixed hour: the swimmers under water, the flyer over it, the scuttle on it; a choice moves the camera, the same again starts. The shot is built behind the first station, then the two starts. Ask: the rise as one shot, its pace; choose then begin; the black after begin; the flyer's size and bank.
@@ -12,10 +14,9 @@ Add the new version's paragraph at the top; take out what is no longer true; kee
 
 **v11.388 (24 Dec 2026): the first frames, and where the title opens** (save.js `HOLD`, `worldHold`, `worldLeave`, `camHere`; creative.js `homeNext`; main.js `bootSlot`, `statCopy`). A change of world holds the black till the ground is built, a line showing how far. Esc keeps the world. The title is where you last were in the same tab, a view at random in a new one. The tilde bar: the place first, enter copies it. Ask: how long the black is; whether anything still pops in. Next: the picker (BACKLOG E).
 
-**v11.387 (24 Dec 2026): the low sands from the air** (scene.js `FAR_TWIN.low`; atmosphere.js `shoreD`, `shoreSurf`, `SHORE.dry/surf/lace`; test/motion.js `bars`). The sea was drawn white over dry sand and showed wherever the near ground wore the far land's coarse shape. Low ground keeps its true shape, no water over dry ground, breakers by the true depth. Ask: the bars in motion; the surf patches.
-
 ## Open
 
+- **From v11.387, still to ask:** the bars in motion from the air; the surf patches on the low sands.
 - **From v11.386, still to ask:** the sun's road on the water by day, its sparkle, and the moon's: too bright?
 - **From v11.385, still to ask:** how it is to be in a whirlpool; too strong or weak; its roar; too many near the start?
 - **From v11.384, still to ask:** the lightning's flash in motion, its thunder, how often.

@@ -135,9 +135,12 @@ const names=[...new Set(rn.land.children.map(m=>m.name))];ok(names[0]==='m168'&&
     // eye then — a point 300 m off after a 7 m move, in plain vectors
     {const mm=S.CLDP.scene.children[0].material,X=[40,12,-300],E0=[5,1,-2],E1=[2,-5,0],d=X.map((v,k)=>v-E1[k]),zc=Math.hypot(...d),r=d.map(v=>v/zc),uDE=E1.map((v,k)=>v-E0[k]),
       q=r.map((v,k)=>v*zc+uDE[k]),err=Math.max(...q.map((v,k)=>Math.abs(v-(X[k]-E0[k]))));
-      ok(S.VOL_GLSL.includes('vCldZ=tm;return vec4(col,sA*hf);')&&js.includes('fragmentShader:fs,glslVersion:THREE.GLSL3,')&&mm.fragmentShader.includes('layout(location=1) out highp vec4 cldZ;')&&mm.fragmentShader.includes('cldZ=vec4(c.a>0.0?min(vCldZ,')&&
-        bm.fragmentShader.includes('uPrevVP*vec4(r*zc+uDE,1.0)')&&S.cldMarch.toString().includes('P.bu.uDE.value.set(e[12]-P.eye.x,e[13]-P.eye.y,e[14]-P.eye.z)')&&String(S.cldZAttach).includes('gl.drawBuffers([gl.COLOR_ATTACHMENT0,gl.COLOR_ATTACHMENT1])')&&err<1e-9,
-        'v11.330: the march writes its cloud\'s distance (a second output, GLSL3), and the history is found from where the eye was (a point after a 7 m move: off by '+err.toExponential(1)+' m)');}
+      ok(S.VOL_GLSL.includes('vCldZ=tm;return vec4(col,sA*hf);')&&js.includes('fragmentShader:fs,glslVersion:THREE.GLSL3,')&&mm.fragmentShader.includes('layout(location=1) out highp vec4 cldZ;')&&mm.fragmentShader.includes('cldZ=vec4(c.a>0.0||uZU>1.0?min(vCldZ/uZU,')&&
+        bm.fragmentShader.includes('uPrevVP*vec4(r*(zc*uZU)+uDE,1.0)')&&S.cldMarch.toString().includes('P.bu.uDE.value.set(e[12]-P.eye.x,e[13]-P.eye.y,e[14]-P.eye.z)')&&String(S.cldZAttach).includes('gl.drawBuffers([gl.COLOR_ATTACHMENT0,gl.COLOR_ATTACHMENT1])')&&err<1e-9,
+        'v11.330: the march writes its cloud\'s distance (a second output, GLSL3), and the history is found from where the eye was (a point after a 7 m move: off by '+err.toExponential(1)+' m)');
+      // v11.392: P.rz is a half float; the distance is kept over uZU, so from the highest view (above.js ABV_K.top) a cloud at the picture's corner, twice the height off, is still inside zFar and not found by its direction alone
+      const top=+/ABV_K=\{[^}]*?\btop:(\d+)/.exec(fs.readFileSync(path.join(__dirname,'..','src','above.js'),'utf8'))[1],zu=h=>Math.max(1,h/S.CLDT.zU);
+      ok(2*top/zu(top)<0.99*S.CLDT.zFar&&S.CLDT.zFar<65504&&zu(7000)===1&&S.cldMarch.toString().includes('P.u.uZU.value=Math.max(1,y/CLDT.zU);'),'v11.392: from the highest view, '+top/1000+' km, a cloud twice that off is kept as '+Math.round(2*top/zu(top))+' of '+S.CLDT.zFar+', and at a flyer\'s height as it is');}
     // v11.351: the dots mid-jump and the line at the sea's horizon (the person, 18 Dec 2026). The history taken by the distance over the march's 4×4 as 1/z
     // (every offset of the dither once: the march's own distance is dithered with its start), this frame's part its neighbours' mean as the history
     // moves (0.25 to 2 march pixels), and past CLD_OVER.zs every depth the sky's in the matching by depth (the far sea against the sky beside it)
