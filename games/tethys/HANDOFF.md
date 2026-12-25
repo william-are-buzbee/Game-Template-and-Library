@@ -4,6 +4,8 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.393 (25 Dec 2026): a game starts where you chose** (pick.js `PICK.side`, `pickSee`, `pickRun`, `pickBegin`, `pick.live`; save.js `startNew(C, at, yaw)`). All the founders are by the one islet: the swimmers in 22 m beside it, the soarer straight up and a quarter turn from there, the scuttle on top. Begin: the animal turns away, the camera comes in behind it, and it is the game, never black. The world lives behind the picker. `somewhere at random` is the old start. Ask: one place and one shot now; the swimmers' view; the soarer begun at once waits under the surface (8 s in all, 12 to 15 on high with the title just up): too long?
+
 **v11.392 (25 Dec 2026): the circle round you in the world from above** (atmosphere.js `CLDT.zU/hi/aHi/aMv/jw`; test/motion.js `rise`). The clouds' kept last frame ignored the eye's move past 60 km, so zooming drew spokes and a ring from the point under you; and clouds smaller than a pixel blinked. Both gone on low and high. Ask: is the zoom calm now; are the clouds too soft at the top?
 
 **v11.391 (25 Dec 2026): the glow in the dark water has no hard edge** (scene.js `HALO.core/own/up`, `haloSet`). The flat blue disc was the player's own light, held at one brightness within 0.25 m; every lamp's middle is rounded now, and the own light's glow is round the body, not a metre over it. Ask: does the glow round the animal look right; bright enough in the deep?
@@ -12,10 +14,9 @@ Add the new version's paragraph at the top; take out what is no longer true; kee
 
 **v11.389 (24 Dec 2026): the picker without a world.** The new game's two starts built behind the picker (save.js `worldNew`, `startNew(C, at)`; menu.js `menuGo(fn, how)`), the sim waiting. Its backdrop went with v11.390.
 
-**v11.388 (24 Dec 2026): the first frames, and where the title opens** (save.js `HOLD`, `worldHold`, `worldLeave`, `camHere`; creative.js `homeNext`; main.js `bootSlot`, `statCopy`). A change of world holds the black till the ground is built, a line showing how far. Esc keeps the world. The title is where you last were in the same tab, a view at random in a new one. The tilde bar: the place first, enter copies it. Ask: how long the black is; whether anything still pops in. Next: the picker (BACKLOG E).
-
 ## Open
 
+- **From v11.388, still to ask:** how long the black is (another slot, random starts); whether anything still pops in.
 - **From v11.387, still to ask:** the bars in motion from the air; the surf patches on the low sands.
 - **From v11.386, still to ask:** the sun's road on the water by day, its sparkle, and the moon's: too bright?
 - **From v11.385, still to ask:** how it is to be in a whirlpool; too strong or weak; its roar; too many near the start?

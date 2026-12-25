@@ -233,16 +233,16 @@ function playerBody(C,pos,yaw,pitch){ // the player's body built and placed as t
   const P=player;playerDrop();const b=C.build();castOn(b.g);scene.add(b.g);
   P.clade=C;P.b=b;P.g=b.g;P.anim=b.anim;P.mass=C.mass;P.def.size=C.size;P.paraT=0;P.stungT=0;P.sickT=0;P.hunger=0;P.starveT=0;P.waste=0;P.armsLost=0;P.regrow=null;P.cause='';P.live=null;P.lost=null;P.speedK=1;P.turnK=1;
   P.pos.copy(pos);b.g.position.copy(pos);P.vel.set(0,0,0);P.yaw=+yaw||0;P.pitch=clamp(+pitch||0,-PITCH_MAX,PITCH_MAX);P.byaw=P.yaw;P.bpitch=P.pitch;P.angV=0;faceQ(P);P.dead=false;P.cd=0;P.inkT=0;P.bleed=0;P.blood=0;P.eaten=0;P.wounds=null;P.hold=null;P.held=0;P.grab=null;P.holding=0;P.withdrawn=false;P.shut=false;P.soft=false;P.fp=false;P.camAbove=false;P.camFlipT=0;P.wet=true;P.sub=1;P.hurtT=0;P.lastHurt=-100;P.jetT=0;P.pulse=0;P.biteCD=0;P.flopT=0; // v11.77: the body faces its heading at the start (byaw, bpitch, faceQ)
-  P.fl=flyState();flyStart(P); // v11.371: a flyer put into the world in the air is gliding
+  P.grounded=false;P.wasGrounded=false;P.fl=flyState();flyStart(P); // v11.371: a flyer put into the world in the air is gliding; v11.393: whatever the last body stood on (after a walker it lost half its speed at the first step)
   camera.position.copy(pos).add(V3(0,2,8));snapMed=true;seeSpec(C.spec.id);
 }
 function playerDrop(){const P=player;if(!P.g)return;releaseAll(P);for(const c of creatures)if(c.target===P)dropTarget(c);ghostBody(P.g,false);scene.remove(P.g);P.g.traverse(o=>{if(o.geometry)o.geometry.dispose();});P.g=null;P.b=null;P.anim=null;P.dead=true;P.fp=false;P.hold=null;P.held=0;P.grab=null;}
 function worldNew(){crvReset();worldClear();ecoReset();fallsIn([]);newClock();} // a new game's world: every cell out, a fresh ledger, the clock at boot. By the picker as it opens (v11.389, pick.js), else by startNew
 function newClock(){t=0;clockH=0;TIDE=tideAt(0);hazeSnap=true;eyeSnap=true;GALE.on=false;SKY.galeK=0;BOLTS.length=RUMBLE.length=0;whirlOff();}
-function startNew(C,at){ // a new game (menu.js): a fresh ledger, the clock at boot, the player in shallows at random as the clade, a walker on the strand (v11.280, v11.309, player.js startSpot; the peak to v11.279; #stage: at the stage, as the tests start), a new slot written at once so continue lists it
-  if(at)newClock();else worldNew(); // at (v11.389): the place the picker made ready, its world already the new game's
+function startNew(C,at,yaw){ // a new game (menu.js): a fresh ledger, the clock at boot, the player in shallows at random as the clade, a walker on the strand (v11.280, v11.309, player.js startSpot; the peak to v11.279; #stage: at the stage, as the tests start), a new slot written at once so continue lists it
+  if(!at)worldNew(); // at, yaw (v11.393): by the picker's islet, in the world the picker opened, its hour going on (pick.js pickBegin); its first save in slices, for no frame is hidden there
   curSave={id:'s'+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36),name:saveName(),made:Date.now(),played:Date.now(),playT:0};playT=0;
-  lineStart(C);if(HASH_FLAGS.indexOf('stage')>=0)choose(C);else{const p=at||startSpot(C);choose(C,p,C.flies?flyYaw(p):Math.random()*TAU);}saveNow();saveRefresh();
+  lineStart(C);if(HASH_FLAGS.indexOf('stage')>=0&&!at)choose(C);else{const p=at||startSpot(C);choose(C,p,yaw!==undefined?yaw:C.flies?flyYaw(p):Math.random()*TAU);}if(at)saveSoon();else{saveNow();saveRefresh();}
 }
 function startFrom(rec){ // continue a slot (menu.js): the clock and the ledger as saved, the player where it was
   if(rec.over)return false; // the line ended (v11.69): nothing to continue as

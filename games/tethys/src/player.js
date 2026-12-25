@@ -49,7 +49,7 @@ function shallowAt(x,z,lo,hi){const h=sampleH(x,z);if(!(h>=lo&&h<=hi))return fal
 {let found=false;for(let r=0;r<80000&&!found;r+=STAGE.step){const n=Math.max(1,Math.round(TAU*r/STAGE.step));for(let k=0;k<n;k++){const a=k*TAU/n,x=Math.cos(a)*r,z=Math.sin(a)*r;if(inWorld(x,z,500)&&shallowAt(x,z,STAGE.h[0],STAGE.h[1])){STAGE.x=x;STAGE.z=z;found=true;break;}}}}
 let floor0=-1e9;for(let a=0;a<TAU;a+=0.3)for(let r=0;r<=16;r+=4)floor0=Math.max(floor0,sampleH(STAGE.x+Math.cos(a)*r,STAGE.z+Math.sin(a)*r));
 const dispY=floor0+4.5,spawnPos=V3(STAGE.x,floor0+3,STAGE.z);
-// a new game's start: shallows anywhere in the world, at random (the person, 4 Dec 2026: "any random shallows works because I can TP around"), the ground
+// a start `somewhere at random` (every new game's to v11.392; now the picker's second word, pick.js pickAny): shallows anywhere in the world (the person, 4 Dec 2026: "any random shallows works because I can TP around"), the ground
 // within START_H and level as the stage's; the stage if nothing is found. Math.random: a new game's place is chosen once, before the sim runs, and saved.
 // v11.309 (the person, 10 Dec 2026: "let the player begin as a land animal … right now I flop around on land"): a body with legs (the scuttle) starts
 // on the strand instead, the ground within START_LAND — over spring high water (world.js TIDE_A1, +4.5 m) and the swash, the strand cover's foot (flora.js STRAND_FOOT) — and set down on it
