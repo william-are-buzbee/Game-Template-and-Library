@@ -64,6 +64,7 @@ cut away by distance, the regions round them not — a disc under you by constru
 | v11.331, 333, 336 | a noise octave finer than a step aliased into the jitter's grid: speckle, streaks | read at the step's mip |
 | v11.351 (#355) | the history taken by a distance the dithered march writes: the pattern printed when moving (×4.25); far sea against sky by depth: dashes | the distance over the 4×4; past 30 km all sky |
 | v11.359 | the history taken where the body stood the frame before (the march stops at it: a hole), carried across the cloud behind in a fast turn — *"You can see my tail outline on it"* (20 Dec 2026); a pixel with no history showed the 4×4 dither in columns | no history where last frame's depth there differs; such a pixel the 4×4 box |
+| v11.392 | from above 60 km the cloud's distance is past what a half float holds, so the history was found as if the eye had not moved: spokes and a ring round the point under it as you zoom — *"a circle is created around you … Lots of flickering"* (25 Dec 2026); clouds smaller than a pixel blinked | the distance kept over the eye's height; from up there the rays moved about their pixel and the history longer |
 
 **The rule.** The march is undersampled three ways at once (a part-resolution target, a 4×4 dithered start, steps up to 600 m–2 km) and leans on
 a history to hide it. **Anything computed per pixel from the dithered march prints the dither** (dots, a grid, hatching, streaks) unless averaged
@@ -72,7 +73,7 @@ collects all three, its rays the longest. The seesaw: less history shows the ste
 dropped (v11.357, CLOUDS.md §16): the fog inside the deck made exact — it can know only the eye's density, and the land showing through where the
 cloud thins ahead is what the march's steps buy. **The history is only as good as the test of whether the past pixel was the same thing**
 (v11.328 the clamp by depth, v11.359 the depth itself kept): the motion test flew first person with the body hidden, so the body's hole was
-never in view (v11.359). → test/motion.js `deck`, `horizon`, `body`.
+never in view (v11.359). → test/motion.js `deck`, `horizon`, `body`, `rise`.
 
 ## 3. Low and high
 
@@ -140,6 +141,7 @@ there from then on — the way a fix stops coming back. `SHOTS=1` writes what it
 | deck | inside the deck by the peak, looking 14° down at the land through it; held still, then flown 30 frames and the arriving frame against the same pose at the same moment held | `flick`, `flick8`, `dots`, `dotsMoving`, `smear`, `blur` | 2 |
 | horizon | 2.2 km over the coast wood, level, facing the sea over the deck; held still, then turning 0.02 rad a frame | `flick`, `flick8`, `turnFlick`, `turnFlick8` | 2 |
 | bars | 318 m over the low sands of the east, looking down 31°, held: ten frames a third of a second apart | `white` (solid white, 5×5 pixels of it), `flip` (what jumps by over 25 of 255) | 5 |
+| rise | the world from above (`v`), out from 110 km, 2% a frame, over the clouds; read in the clouds' own target | `star` (how much less they change outward from the middle than round it), `boil` (a frame against the last, the zoom taken out) | 2 |
 
 What it found on its first flight (v11.356): on the high tier at 1,000 m, a disc of other ground ~0.9 km out, its rim
 bluish, fixed round the eye while the land scrolls (`fixed` 3.74, against 1.23 at 300 m; on low 1.32: no disc) — the person's ring, centred

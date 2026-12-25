@@ -33,9 +33,13 @@
 //            flickering into one another round every bar), held: ten frames a third of a second apart; `white` the share of the lower 0.7 of the frame that
 //            is solid white, 5×5 pixels of it (a surf line is thin, a slab is not), `flip` the share that jumps by over 25 of 255 from one frame to the next.
 //
+//   rise     the world from above (v), a zoom out from 110 km, 2% a frame for 15 frames, over the clouds (the person, 25 Dec 2026, on low: "a circle is created around you that seems like a distant rendering thing.
+//            Lots of flickering"), read in the clouds' own target (their opacity): `star` how much less they change outward from the middle than round it (0 none, 1 all spokes), `boil` a frame against the one
+//            before it, the zoom taken out, their mean |difference| ×100. At v11.391 the spokes ran from the point under the eye (the history found by direction alone past 60 km).
+//
 // Each number is a fault's size (lower is better). test/motion.json holds them per tier; --check fails a number grown past both ×(1+GROW) and
 // +FLOOR of its kind over the held one (a fix makes it smaller: --update commits the new); with neither it prints the table only.
-//   node test/motion.js [--check|--update]     TIER=low|high one tier (both by default); ONLY=ring,deck,horizon,body,bars; BASE=<dir> another tree's sources
+//   node test/motion.js [--check|--update]     TIER=low|high one tier (both by default); ONLY=ring,deck,horizon,body,bars,rise; BASE=<dir> another tree's sources
 //   FXOFF=deckFog,… those switches off (what one of them does); SIZE=640x360 (the held numbers are at it); SHOTS=1 writes the frames' means and the arriving/held frames to test/render/motion_*.png
 // Needs Playwright and cdnjs; `npm run smoke` (CI: test/browsers.js, a tier and a path a run), not --test. ~5 min a tier here; the same run twice agrees to ~7% (cells and creatures stream on their own time)
 'use strict';
@@ -46,9 +50,9 @@ const ROOT=process.env.BASE?path.resolve(process.env.BASE):here;
 const CHECK=process.argv.includes('--check'),UPDATE=process.argv.includes('--update');
 const [W,H]=(process.env.SIZE||'640x360').split('x').map(Number);
 const TIERS=(process.env.TIER||'high,low').split(',');
-const ONLY=(process.env.ONLY||'ring,deck,horizon,body,bars').split(',');
+const ONLY=(process.env.ONLY||'ring,deck,horizon,body,bars,rise').split(',');
 const JSONF=path.join(here,'test','motion.json');
-const GROW=0.3,FLOOR={fixed:1,frame:Infinity,flick:0.4,flick8:0.01,dots:0.5,smear:1.5,blur:0.08,ghost:0.003,white:0.0015,flip:0.002,bodyShare:Infinity}; // a number fails grown past both; `at` is where, never a fault
+const GROW=0.3,FLOOR={fixed:1,frame:Infinity,flick:0.4,flick8:0.01,dots:0.5,smear:1.5,blur:0.08,ghost:0.003,white:0.0015,flip:0.002,star:0.08,boil:1,bodyShare:Infinity}; // a number fails grown past both; `at` is where, never a fault
 const HEIGHTS=[300,1000,2000],RING_F=36,DECK_DN=0.6,BODY={x:-1697,y:762.8,z:-6223,yaw:-1.4,pitch:0.38,h:24.66,turn:0.06,n:8},BARS={x:228048,y:318.5,z:28031,yaw:1.71,pitch:-0.54,h:0.14};
 
 // ---- in the page: the grab and the measures (installed once) ----
@@ -163,6 +167,14 @@ async function bars(page,shots){await page.evaluate(a=>{const M=window.__mo;M.po
   if(shots){const g=await page.evaluate(()=>{window.__mo.step(1,true);return window.__mo.png(window.__mo.grab());});shots('bars',g);}
   return {white:+w.toFixed(4),flip:+(f/n).toFixed(4)};}
 
+async function rise(page,shots){const r=await page.evaluate(sh=>{const M=window.__mo;M.moment();if(player.fp)toggleFP();abvKey({code:'KeyV',preventDefault(){},stopImmediatePropagation(){}});for(let i=0;i<900&&!(ABV.on&&ABV.ph==='view'&&WW.done);i++)M.step(1,false);
+    if(!ABV.on||ABV.ph!=='view')throw new Error('rise: the view from above did not open');const at=h=>{ABV.h=ABV.hT=h;};at(110000);M.moment();M.step(4,false);CLDP.last=-9;M.step(24,true);
+    const P=CLDP;let A=M.alpha(),h=camera.position.y,boil=0,n=0;const w=P.rt.width,H=P.rt.height,rd=(a,x,y)=>{const i=Math.max(0,Math.min(w-2,Math.floor(x))),j=Math.max(0,Math.min(H-2,Math.floor(y))),u=x-i,v=y-j,k=j*w+i;return (a[k]*(1-u)+a[k+1]*u)*(1-v)+(a[k+w]*(1-u)+a[k+w+1]*u)*v;};
+    for(let f=0;f<15;f++){at(ABV.h*1.02);M.step(1,true);const B=M.alpha(),s=camera.position.y/h;h=camera.position.y;if(f>=10)for(let j=8;j<H-8;j++)for(let i=8;i<w-8;i++){boil+=Math.abs(B[j*w+i]-rd(A,(i-w/2+0.5)*s+w/2-0.5,(j-H/2+0.5)*s+H/2-0.5));n++;}A=B;}
+    let dr=0,dt=0;for(let j=2;j<H-2;j++)for(let i=2;i<w-2;i++){const x=i+0.5-w/2,y=j+0.5-H/2,r=Math.hypot(x,y);if(r<H*0.12||r>H*0.48)continue;const c=x/r,s=y/r;dr+=Math.abs(rd(A,i+c,j+s)-rd(A,i-c,j-s));dt+=Math.abs(rd(A,i-s,j+c)-rd(A,i+s,j-c));}
+    const o={star:Math.max(0,1-dr/dt),boil:100*boil/n,km:h/1000};if(sh)o.png=M.png(M.grab());return o;},!!shots);
+  if(r.png)shots('rise',r.png);return {star:+r.star.toFixed(3),boil:+r.boil.toFixed(2),km:Math.round(r.km)};}
+
 // ---- the run ----
 const KIND=k=>k.replace(/^turn(.)/,(m,c)=>c.toLowerCase()).replace(/Moving$/,'');
 (async()=>{const pw=playwright(),res={};let fails=0;const t0=Date.now();
@@ -178,12 +190,13 @@ const KIND=k=>k.replace(/^turn(.)/,(m,c)=>c.toLowerCase()).replace(/Moving$/,'')
       if(ONLY.includes('horizon'))r.horizon=await horizon(P.page,shots);
       if(ONLY.includes('body'))r.body=await body(P.page,shots);
       if(ONLY.includes('bars'))r.bars=await bars(P.page,shots);
+      if(ONLY.includes('rise'))r.rise=await rise(P.page,shots); // last: it leaves the eye up there
       if(P.errs.length){console.log(tier+': page errors: '+P.errs.slice(0,3).join(' | '));fails++;}
       res[tier]=r;}finally{await P.close();}}
   // the table
   const rows=[];for(const tier of Object.keys(res)){const r=res[tier];
     if(r.ring)for(const h of Object.keys(r.ring))rows.push([tier,'ring '+h+' m',r.ring[h]]);
-    if(r.deck)rows.push([tier,'deck',r.deck]);if(r.horizon)rows.push([tier,'horizon',r.horizon]);if(r.body)rows.push([tier,'body',r.body]);if(r.bars)rows.push([tier,'bars',r.bars]);}
+    if(r.deck)rows.push([tier,'deck',r.deck]);if(r.horizon)rows.push([tier,'horizon',r.horizon]);if(r.body)rows.push([tier,'body',r.body]);if(r.bars)rows.push([tier,'bars',r.bars]);if(r.rise)rows.push([tier,'rise',r.rise]);}
   const held=fs.existsSync(JSONF)?JSON.parse(fs.readFileSync(JSONF,'utf8')):{};
   console.log('the faults flown at '+W+'×'+H+' (test/motion.js; lower is better; held: test/motion.json)');
   for(const [tier,name,o] of rows){const hk=held[tier]&&(name.startsWith('ring')?held[tier].ring&&held[tier].ring[name.split(' ')[1]]:held[tier][name]);

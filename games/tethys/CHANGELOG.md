@@ -18342,3 +18342,28 @@ BACKLOG A6: a flat blue disc ahead of the animal in the dark water, `tp(69848,-1
 **Checked:** `check:quick`, the build, lint; both tiers of player, with a new check of the glow's place, cores and switch; snow, glow, hold; in the browser boot, three187, horizon_page, gpu.js at shore and glide; pictures before and after at the place, in first person, beside a lamp, and in the shallows by day and by night.
 
 **Unseen, ask in this order:** (1) Is the glow round the animal right, or do you miss the light ahead? (2) Is it still bright enough in the deep?
+
+## v11.392 — the circle round you in the world from above (25 Dec 2026)
+
+The person, on low: *"a circle is created around you that seems like a distant rendering thing. Lots of flickering."* It was the clouds. With them off (`u`) the view is still at every height.
+
+- **The circle.** The clouds are marched at part resolution and eased over the last frames, each pixel looking up where its cloud was a frame ago. That needs the cloud's distance, kept in a number that ends at 65 km (a half float). Farther than that the look-up went by direction alone, as if the eye had not moved. Zooming out, the clouds inside 60 km were right and the rest were not: a ring round the point under you, then spokes over the whole view. The distance is now kept over the eye's height (`CLDT.zU`), so it reaches past the highest view, and the gaps between clouds are moved as the clouds are.
+- **The flicker.** From high up a cloud is smaller than one of the march's pixels, so each hit or missed by chance, anew each frame. Once a pixel covers more than about 130 m (`CLDT.hi`; a bigger window later), its ray is moved about inside it from frame to frame and the frames are averaged for longer: a pixel shows how much of it is cloud.
+- **While the eye moves** the history is shorter (`aMv`). With the long one a faint cross stood over the marker.
+
+Below 10 km up nothing changes.
+
+| zooming out, low, 960×540: frame to frame, the zoom taken out (of 255) | before | v11.392 |
+|---|---|---|
+| 77 km | 20.8 | 9.2 |
+| 112 km | 15.2 | 4.8 |
+| 159 km | 11.3 | 2.5 |
+| 201 km | 5.1 | 3.6 |
+
+(Before: v11.388, whose cloud pass is v11.391's.) Held still, the picture now moves by 1 to 2 of 255 as it averages, against 0.8 before: not seen, but not less.
+
+**What it cost:** no pass, no texture, no more steps: a few sums in the two cloud passes.
+
+**Checked:** test/motion.js has a new path, `rise`: a zoom out over the clouds, both tiers. Spokes 0.35 before and 0.05 after, a frame against the last 9.9 and 2.1 (low). horizon.js holds that the kept distance reaches past the highest view. Also pictures on low at 960×540 and 1600×900, noon and dusk, and on high at 130 km. The arcs by the small island east of the giant are real: its lee's wave clouds (v11.369).
+
+**Unseen, ask in this order:** (1) Is the zoom calm now? (2) Are the clouds too soft from the very top?

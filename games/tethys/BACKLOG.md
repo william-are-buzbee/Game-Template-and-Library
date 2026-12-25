@@ -21,6 +21,7 @@ code) can run beside a build.
 5. ~~**The sun's glare has a dull middle**~~ (v11.386).
 - ~~**A6. A flat blue disc ahead of the camera in the dark water**~~ (v11.391): the player's own light.
 - ~~**A7. One long frame a game**~~ (v11.381).
+- ~~**A8. A circle round you, and flicker, zoomed out in the world from above**~~ (v11.392; 25 Dec 2026): the clouds' kept last frame.
 
 ## B. Creative mode (built, v11.376: src/creative.js)
 
