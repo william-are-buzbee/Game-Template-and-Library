@@ -63,6 +63,8 @@ been answered is in [Open](#open), and is not to be decided by Claude.
 
 ## Geology — the island, decided (8 Sep 2026)
 
+*(26 Dec 2026: what every rock is, from its causes, and where the three bloods' metals are: `ROCKS.md`.)*
+
 The person's rule for the world (Sep 2026): **no biomes**. The world is a volcanic island and has the behaviour its physics
 and sedimentation give it; the animals and the sessile life favour conditions and turn up where those hold. No place has a
 name; nothing downstream of the terrain reads a label (the HUD shows depth, nothing else). Everything below is a
