@@ -241,7 +241,7 @@ function regionModel(Kin){
   const deep=M.map(m=>m.host<0&&K.plate+(K.top-K.plate)*m.pw+Math.max(m.rl0,m.rl[0])+cool(m.age)+K.swell+m.H<-120-K.photic-200);
   const ord=M.map((m,i)=>i).sort((a,b)=>M[b].age-M[a].age); // oldest first: the loads are born in this order
   const run=mask=>{const Fl=new Float64Array(n),Ld=new Float64Array(n),S=[],grow=[];let ob=0;for(let j=0;j<n;j++)if(mask[j])S.push(j);
-    M.forEach(m=>{m.plat=K.plate+(top-K.plate)*m.pw;m.off=0;m.born=false;m.E=0;m.Ef=0;m.peak=-1e9;m.reef=false;m.alive=false;m.rt=0;m.ring=0;m.lit=null;m.surf=null;m.src=-1;m.srcD=0;m.exp=0;m.died=null;m.lastB=null;m.litNow=false;m.zv=-1e9;m.bh=null;});
+    M.forEach(m=>{m.plat=K.plate+(top-K.plate)*m.pw;m.off=0;m.born=false;m.E=0;m.Ef=0;m.peak=-1e9;m.reef=false;m.alive=false;m.rt=0;m.ring=0;m.lit=null;m.surf=null;m.src=-1;m.srcD=0;m.exp=0;m.died=null;m.lastB=null;m.litNow=false;m.zv=-1e9;m.bh=null;m.bs=null;});
     const litPrev=new Uint8Array(n);
     for(let k=Math.round(K.span/RG_DT);k>=0;k--){const t=k*RG_DT,sea=rgSea(t),C=cool(t);T(t,o);const px=o.x,pz=o.z;
       while(ob<n&&M[ord[ob]].age>t)grow.push(ord[ob++]);
@@ -251,7 +251,7 @@ function regionModel(Kin){
         const base=base0+m.off,gr=Math.min(1,(m.age-t)/m.Ts),dB=m.lastB===null?0:base-m.lastB;m.lastB=base;if(k<=RG_TERR.n){if(!m.bh)m.bh=new Float32Array(RG_TERR.n+1);m.bh[k]=base;} /* v11.281: its base over the last RG_TERR.win Myr, for its shorelines (rgBench) */
         if(!m.born){m.born=true;rgShape2(m,sea-base);} // v11.121: the edifice by where its base lies now, at its birth
         let zv=base+m.H*Math.cbrt(gr)-m.E;
-        if(gr>=1){if(zv>sea){const de=K.erode*(zv-sea)*RG_DT;m.E+=de;m.Ef+=de;} /* v11.153: the rain's share kept (m.Ef), apart from the sea's planation below */if(zv>sea-K.wb&&zv<sea+30&&!(m.alive&&m.rt>=zv-1))m.E+=K.plane*1000*RG_DT;zv=base+m.H-m.E;}
+        if(gr>=1){if(m.bs===null)m.bs=base;if(zv>sea){const de=K.erode*(zv-sea)*RG_DT;m.E+=de;m.Ef+=de;} /* v11.153: the rain's share kept (m.Ef), apart from the sea's planation below */if(zv>sea-K.wb&&zv<sea+30&&!(m.alive&&m.rt>=zv-1))m.E+=K.plane*1000*RG_DT;zv=base+m.H-m.E;}
         if(zv>m.peak)m.peak=zv;m.zv=zv;
         // the reef: it takes hold once the shield is done on rock in the shallows — a fringe at the shore, or a cap on a summit just under — and keeps
         // to the sea at K.reef while the sea is over it; left deeper than K.photic it drowns, and takes hold again only if rock comes back into the shallows
@@ -435,12 +435,12 @@ function rgAng(T,a){let u=a*(RG_RM/TAU);u-=Math.floor(u/RG_RM)*RG_RM;const i=Mat
 // Which members are records stays decided by the round footprint of the same area (the burials since v11.131 by the burier's own frame)
 const RG_SAT_K=3; // v11.131: a satellite's flank below its base falls this many times steeper — the skirt where its own cone meets its host's slope
 const RG_OVAL={on:true,land:true,a0:1.3,a1:2.4,jit:0.2};
-function rgRecord(m,K,M){const ns=1000+37*Number(m.id.slice(1)),rng=mulberry(WB.hashString('rifts:'+m.id)),R=Object.assign(recNew(),{id:m.id,x:m.x,z:m.z,rot:0,sc:1,ns,state:m.state,age:m.age}); /* v11.148: every record one shape (world.js recNew) */
+function rgRecord(m,K,M){const ns=1000+37*Number(m.id.slice(1)),rng=mulberry(WB.hashString('rifts:'+m.id)),R=Object.assign(recNew(),{id:m.id,x:m.x,z:m.z,rot:0,sc:1,ns,state:m.state,age:m.age,ws:m.surf===null?1e4:m.bs===null?0:Math.round(Math.min(0,m.lastB-m.bs)),dead:m.age-m.Ts<1?0:6+Math.log10(m.age-m.Ts)}); /* v11.396 (world.js FI): ws, where the shore the volcano was built to stands now, for it has sunk since (none, 1e4, on one that never reached the air); dead, log10 of the years since it stopped building, from a million up */ /* v11.148: every record one shape (world.js recNew) */
   if(m.asp>1.05){R.rot=m.rot;R.sc=Math.sqrt(m.asp);R.asq=m.asp;} /* v11.134: a composite long along its vents' spread */
   else if(RG_OVAL.on&&m.frac&&!m.tuned&&(RG_OVAL.land||!(m.state==='high'||m.state==='shield'||m.state==='rim'||m.state==='low'))){const h=mulberry(WB.hashString('oval:'+m.id)),asp=RG_OVAL.a0+(RG_OVAL.a1-RG_OVAL.a0)*h();R.rot=K.fracA+RG_OVAL.jit*(h()-0.5)*2;R.sc=Math.sqrt(asp);R.asq=asp;}
   if(m.off>0)R.sat={b:Math.round(m.lastB),k:RG_SAT_K,host:m.hostId}; // v11.131: a satellite's base today (its host's surface at its birth, sunk since): its own flank ends there in a skirt
   const arms=()=>{const a=K.fracA+0.3*(rng()-0.5)*2;return [a,(a+Math.PI+0.3*(rng()-0.5)*2)%TAU];};
-  if(m.state==='high'||m.state==='shield'||m.state==='rim'){const sb=m.off>0&&m.lastB>0?m.lastB:0,sh=Math.round(sb>0?Math.min(m.shore,m.rtop+(m.zv-sb)/RG_SA):m.shore),act=m.state==='shield',yg=act||m.age<1,q=act?0:clamp(m.age/1.3,0.3,1.5),L={r:sh,h:Math.round(m.zv), /* v11.131: a satellite on land (its base above the sea, sb) a cone on its pedestal — its land from its summit (h, as every island's) down to its base (b), h0 its base */cliff:act?15:yg?20:30,gully:{n:Math.round(clamp(sh/600,8,act?14:36)),lee:act?0.15:0.25}};
+  if(m.state==='high'||m.state==='shield'||m.state==='rim'){const sb=m.off>0&&m.lastB>0?m.lastB:0,sh=Math.round(sb>0?Math.min(m.shore,m.rtop+(m.zv-sb)/RG_SA):m.shore),act=m.state==='shield',yg=act||m.age<1,q=act?0:clamp(m.age/1.3,0.3,1.5),L={r:sh,h:Math.round(m.zv), /* v11.131: a satellite on land (its base above the sea, sb) a cone on its pedestal — its land from its summit (h, as every island's) down to its base (b), h0 its base */cliff:act?15:yg?20:30,gully:{n:Math.round(clamp(sh/600,8,act?14:36)),lee:act?0.15:0.25},wear:Math.round(m.Ef)};
     if(sb>0)L.b=Math.round(sb);if(yg){L.cald={r:clamp(0.07*sh,150,1800),d:clamp(0.05*m.zv,20,150),w:clamp(0.004*sh,25,80)};L.flows={n:Math.round(clamp(sh/250,20,90)),h:act?10:5,hw:0.45};R.rifts=arms();R.riftR=[L.cald.r,L.cald.r+500,sh+(act?5000:800),sh+(act?2500:300)];}
     {const A=act?AGE.act:AGE.post,b=Math.log10(Math.max(m.age-m.Ts,0.01)*1e6);L.ag=yg?[A.b[0],A.b[1],A.fl[0],A.fl[1],A.cd[0],A.cd[1],A.rf[0],A.rf[1],A.off,A.coast]:[b,b,b,b,b,b,b,b,0,0];} // v11.294: the land's ages (world.js AGE; islandH): the state's row, or the shield's end on an old one
     if(act){R.h0=Math.round(sb);R.prof=[[sh,sh+200,25],[sh+200,sh+900,150]];R.terr={r0:sh+200,r1:sh+900,n:0,step:0,tw:null,tl:null,bk:null};R.flank={r:sh+900,w:300,s0:0.27,s1:0.21,a:800,b:4000};}
