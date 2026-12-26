@@ -1762,6 +1762,17 @@ and the mean scale from 11.65 to 11.59 over 100 cells), half buried
 density on the arch mounds is high (~50–120 per cell) because every riser is steep — if it looks like scales, lower the
 `0.42` chance in `placeCliffs` or gate it by `nearLandmark`.
 
+**What rock it is** (v11.396; ROCKS.md; world.js `ROCK`, `rockAt`, `rockName`, `rockTint`). To v11.395 every rock was one basalt grey: the cliffs
+(`ROCK_COL`), the rubble, and the loose blocks' three greys (`ROCKT`), on a coral atoll too. Now each asks one rule, which reads the height and the fields and nothing else.
+Four fields were added for it (`FI`, `NF` 10 → 14): `lime` a reef's limestone, 0–1; `cut` the metres of volcano gone from over the spot (`L.wear` × (1 − u) for the rain's
+wear, the valley's cut, the slide's); `pil` erupted under the sea, 0–1, over 40 m above to 60 below the record's `ws` (the shore it was built to, sunk since: 0 on a growing one, m122 −141, m109 −597, 1e4 on one that never reached
+the air); `wth` log₁₀ of the years in the weather (the surface's age, or on a volcano a million years dead its death's, `R.dead`). The kinds, each laid over the last: shield basalt; rust (`rotA` 5.2–6.8 of `wth`, half
+in the lee, a third under the sea); the cooked core (`coreC`, 450–1,300 m of `cut`); pillow lava, black glass going ochre over `glassA` 3–5 of the age; limestone, greyer from −60 to −500. The land's bare ground is it a little darker (then the
+crusts, the clay and the lava as v11.294 has them); rubble 1.2 of it. **The blocks** (far.js, chunks.js `makeInstanced`) keep their draws, so none has moved or changed how light it is against its neighbours: only the grey is now the
+place's rock. A slide's fan is broken flank, grey, not pillows. **The sand under water** (`SAND_K`): a young volcano's is its own black at the strand and gains the reef's crumbs from −4 to −16 m: 95% where the sand lies deep (`sub` under 0.42: the lee), 30%
+where waves keep it to rubble, none on a rift. The first try had it black all round, and the start's shot went dark; the lee's white pockets off flows of a few thousand years are Kona's. **Cinder** (`CINDER`): maroon patches along a
+rift arm's crest on land. **The cost:** a vertex's colour 0.1 to 0.15 µs more where rock or sand shows, of ~3 with its sample; nothing a frame. `rock()` in the console names what is under you. test/rock.js.
+
 **Walls in air — the rain and the layers** (v11.395; the person, 25 Dec 2026, of the slabs on a mountain: *"rocks growing (and shrinking) as you
 move about. Looks incredibly bad"*; the same slabs under water *"look so good"*). A slab ends 450 m off; under water the veil has closed by then, in
 air the wall is seen from 30 km, so they were a patch round the player. Nothing placed near the player can dress such a wall, so what
