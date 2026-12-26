@@ -1787,6 +1787,20 @@ dresses it is the ground's own. The rule is the physics', not an exception for m
   piece of GLSL is in the cells', the regions' and the horizon's ground, and a cell weighs it by the far mesh's normal (`aFarN`), so there is no hand-over to see.
 - *Far off* the horizon's lattice is 100 m (200 on low): a quad on a face steeper than 45° whose middle is off by over 15 m is drawn 4×4 (`HZ_SHORE.rise`, `wall`), as the shore is.
 
+**Columns** (v11.397; ROCKS.md step 2; src/pillars.js, all of it in one place; the person, 26 Dec 2026: *"those fantastic looking basalt pillars"*). What a slab in air did wrong was to be there near and not far. So the columns are drawn first by the wall's own pixel, at every distance, and the solid
+ones stand where that pixel already shows them.
+- *Where* (`PIL`): the height, warped as the layers are (`pilWarp`: scene.js `ROCK_L`'s), cut in flows 34 m apart; a fifth of them (`PIL_SET`, never two running) pooled, each over a part of the plan by a noise 430 m long (`pilPond`: a lens, 0 to 34 m thick, 6 at least). On bare rock over ~45° that is not limestone. A lattice of
+  hexagons 2.6 m across, fixed to the world; a column (`pilTop`) stands from under the flow's floor to its tier's top, one to three tiers deep, tops uneven by up to 1.1 m, some snapped.
+- *The paint* (`pilHit`, in the cells', the regions' and the horizon's ground as `ROCK_L` is): the ray from the eye walked through the lattice from where it enters the flow, at most 26 columns, to the side, the top or the foot it meets: that one's normal and lightness. As a pixel comes to hold several columns (from ~0.9 m a pixel) it goes over to the mean of what
+  they show, and past 1.6 to 3.2 m a pixel it is a band among the layers. The layers are left out where columns are. A cell nearer than ~275 m is not painted: its solid ones hide it (`vPk`), and the walk is the cost.
+- *The solid ones* (chunks.js `placePillars`, instances of one 24-triangle prism, the ground's own colour at their foot): the same functions on the processor. They sink into the wall between 310 and 405 m, while the paint behind shows the same columns in the same places. Each is a collider (physics.js `addPrism`, a `rock` of eight different planes): a stair to stand on.
+- *The two must agree*, so: whole-number hashes (`pilI`, the same bits anywhere), the noise in the shader's own 32-bit arithmetic (`pilN`; off by 0.005 at most between GPUs, half a metre at a flow's edge), the pooled flows baked into the shader. test/pillars_page.js runs the shader against the processor. The noise (`rkN`) had an edge where its 4,096 cells wrap, at
+  x = 0 and z = 0, in the layers since v11.395; it wraps now.
+- *The sun* (`PIL_SUN`): no shadow map reaches as far as a mountain, so a column's side or top could be lit by a sun that the whole mountain stands in front of. Where the ground itself faces away, neither is lit.
+- *The low tier* lights its ground at the vertices (r128's Lambert), so a pixel there has no normal to change: `PIL_LIT` adds the sun and the sky on the column's face less those on the ground's own. Its far ground is coarser (36 m a quad, 18 on high), and a face is steep or not by that, so small faces under water that have columns on high keep their slabs on low. The big walls are the same.
+  test/flatten.js now fails on any program that does not link: the first low tier here had no ground at all, and nothing else noticed.
+- To tune: `share` (how many flows), `pond.air/sea` (how much of each), `w` (their width), `tone`; both halves follow. test/pillars.js.
+
 ## Contact
 
 `physics.js`, since v9 — what the person asked for as "proper collisions with all objects, everything moves when

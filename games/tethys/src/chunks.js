@@ -25,7 +25,7 @@ function hOut(ch,x,z){return x<ch.x0||x>ch.x0+CELL||z<ch.z0||z>ch.z0+CELL?sample
 
 function makeChunk(i,j){
   const x0=i*CELL-HALF,z0=j*CELL-HALF,hg=new Float32Array(GR*GR),fg=new Float32Array(GR*GR*NF),[ox,oz]=originOf(x0,z0),group=new THREE.Group();group.position.set(ox,0,oz); // v11.110: the group at the cell's corner, everything in it local to that (ox, oz)
-  return {i:i,j:j,k:ckey(i,j),x0:x0,z0:z0,ox:ox,oz:oz,cx:x0+CELL/2,cz:z0+CELL/2,hg:hg,fg:fg,lz:null,landN:0,minH:0,maxH:-1e9,tv:null,tvf:null,group:group,creatures:[],schools:[],eggs:[],meshes:[],plumes:[],lightSrc:[],solids:[],seeps:[],hash:makeHash(),solidR:0,sphere:null,terrain:null,shBig:[], // terrain, shBig (v11.30): the ground's mesh and the structures' shadow proxies, casters into the world's map (scene.js updateShadowS)
+  return {i:i,j:j,k:ckey(i,j),x0:x0,z0:z0,ox:ox,oz:oz,cx:x0+CELL/2,cz:z0+CELL/2,hg:hg,fg:fg,lz:null,landN:0,minH:0,maxH:-1e9,tv:null,tvf:null,group:group,creatures:[],schools:[],eggs:[],meshes:[],plumes:[],lightSrc:[],solids:[],seeps:[],hash:makeHash(),solidR:0,sphere:null,terrain:null,shBig:[],pk:null, // terrain, shBig (v11.30): the ground's mesh and the structures' shadow proxies, casters into the world's map (scene.js updateShadowS)
     pooled:[],flora:[],near:true,ac:new Float32Array(16),sheds:[], // sheds (v11.66): the cast carapaces dropped in this cell in play (creatures_ai.js dropShed) // pooled (v11.52): the species pools this cell has written a block into (poolAdd); taken out on unload // ac: the swaying flora's height summed in a 4×4 grid of the cell — the forest's sound (audio.js) // flora: the instanced meshes hidden once the cell is past FLORA_FAR (v11.12, cullChunks); near: whether they are drawn now
     h:function(x,z){let fx=clamp((x-x0)/STEP,0,CH_RES-0.001),fz=clamp((z-z0)/STEP,0,CH_RES-0.001);const ix=Math.floor(fx),iz=Math.floor(fz),tx=fx-ix,tz=fz-iz;const a=hg[iz*GR+ix],b=hg[iz*GR+ix+1],c=hg[(iz+1)*GR+ix],d=hg[(iz+1)*GR+ix+1];return a+(b-a)*tx+(c-a)*tz+(a-b-c+d)*tx*tz;},
     f:function(x,z){const ix=clamp(Math.round((x-x0)/STEP),0,CH_RES),iz=clamp(Math.round((z-z0)/STEP),0,CH_RES);return fg.subarray((iz*GR+ix)*NF,(iz*GR+ix+1)*NF);}, // the conditions at the nearest vertex
@@ -171,7 +171,7 @@ function* buildTerrain(ch){
     const c1=h-(hAt1(ii-1,jj)+hAt1(ii+1,jj)+hAt1(ii,jj-1)+hAt1(ii,jj+1))*0.25,c2=h-(hAt2(ii-2,jj)+hAt2(ii+2,jj)+hAt2(ii,jj-2)+hAt2(ii,jj+2))*0.25,cav=c1*0.7+c2*0.15;
     const ao=cav<0?1-Math.min(0.3,-cav*0.14):1+Math.min(0.12,cav*0.06);tc[n*3]*=ao;tc[n*3+1]*=ao;tc[n*3+2]*=ao;}if(jj%8===7)yield;}
   const fm=farTwin(ch);yield; // v11.323: the far terrain's own height, colour and normal under each vertex, for the hand-over at the loaded block's edge (scene.js FAR_TWIN)
-  tg.setAttribute('color',new THREE.BufferAttribute(tc,3));tg.setAttribute('aFar',new THREE.BufferAttribute(fm.f,4));tg.setAttribute('aFarN',new THREE.BufferAttribute(fm.n,3));if(tw)tg.setAttribute('aWood',new THREE.BufferAttribute(tw,4));if(!Q.phong)tg.computeVertexNormals();tg.computeBoundingSphere();
+  tg.setAttribute('color',new THREE.BufferAttribute(tc,3));tg.setAttribute('aFar',new THREE.BufferAttribute(fm.f,4));tg.setAttribute('aFarN',new THREE.BufferAttribute(fm.n,3));if(tw)tg.setAttribute('aWood',new THREE.BufferAttribute(tw,4));pilCell(ch,tg,fm.n,tw);if(!Q.phong)tg.computeVertexNormals();tg.computeBoundingSphere();
   const m=shadowCaster(new THREE.Mesh(tg,TERRAIN_MAT),TERRAIN_MAT);ch.group.add(m);ch.meshes.push(m);ch.terrain=m; // a caster into the world's map when FX.ground (v11.30)
 }
 function makeInstanced(ch,rng,geo,mat,tints,list,dip,vars,f){
@@ -614,6 +614,7 @@ function placeCliffs(ch,rng){
     const drop=Math.abs(hOut(ch,x+ux*3*STEP,z+uz*3*STEP)-hOut(ch,x-ux*3*STEP,z-uz*3*STEP)); // local cliff height. v11.31.3: hOut, not groundAt — a probe 13 m out crosses the cell line, and groundAt answered from the neighbour's grid or from sample() by whether that neighbour happened to be loaded, so the same cell laid different ledges on different visits (14 of the 41 cells that have any)
     if(rng()>0.42*Q.flora*Math.min(1,drop/24))continue;
     const sc=Math.min(clamp(drop*(0.4+rng()*0.3),f.s[0],f.s[1]),(-h-TIDE_A1)/LEDGE_UP);if(sc<f.s[0])continue;
+    if(ch.pk&&pilAt(ch,x,z,h,ch.pk[n])){rng();rng();rng();rng();rng();continue;} // v11.397: columns stand here (its five draws taken, so the cell's others stay where they were)
     d.position.set(x+ux*0.12*sc,h+(rng()-0.5)*2,z+uz*0.12*sc);
     d.rotation.set(0.06+rng()*0.24,Math.atan2(ux,uz),(rng()-0.5)*0.2,'YXZ'); // pitch lifts the downhill lip, yaw lays local x along the contour
     d.scale.set(sc*(0.8+rng()*0.5),sc,sc*(0.8+rng()*0.4));d.updateMatrix();
@@ -622,6 +623,26 @@ function placeCliffs(ch,rng){
   }
   if(list.length)makeInstanced(ch,rng,f.geo,f.mat,f.tints,list,false,false,f);
 }
+// The columns (v11.397, pillars.js). pilCell: which of the cell's ground may hold them, for its shader (aPil), and how much of a bare steep face each vertex is (ch.pk, as the shader's vRk·aPil: by the far mesh's normal)
+function pilCell(ch,tg,fn,tw){const L=ROCK_L.ny;let P=null,K=null;
+  for(let n=0;n<GR*GR;n++){const s=1-smooth(L[1],L[0],fn[n*3+1]);if(s<=0)continue;const a=pilAble(ch.fg.subarray(n*NF,(n+1)*NF)),k=s*a*(tw?1-tw[n*4]:1);if(k<=0)continue;if(!P){P=new Float32Array(GR*GR);K=new Float32Array(GR*GR);}P[n]=a;K[n]=k;}
+  if(P){for(let n=0;n<GR*GR;n++)if(!P[n])P[n]=pilAble(ch.fg.subarray(n*NF,(n+1)*NF));tg.setAttribute('aPil',new THREE.BufferAttribute(P,1));ch.pk=K;}}
+// the flow that pooled, if one did, at a point of the cell: its floor's height there, its thickness and how much of a bare steep face it is (the shader's pilHit up to its march); null: none
+const PIL_AT={b0:0,t:0,w:0};
+function pilAt(ch,x,z,h,k,rise){const rw=pilWarp(x,z);let i=Math.floor((h+rw)/PIL.t);if(!pilSel(i)){if(!rise||!pilSel(++i)||h+rw<i*PIL.t-PIL.lap[0]*rise)return null;} /* rise: how much the ground rises across a column; one whose middle is that little under a flow's floor stands in it (PIL.lap) */ const t=k>PIL.on[0]?pilPond(x,z,i,h):0;if(!t)return null;PIL_AT.b0=i*PIL.t-rw;PIL_AT.t=t;PIL_AT.w=k;return PIL_AT;}
+// The solid ones: every column of the lattice that stands in the cell, from under the ground to its own top, coloured as the ground it is painted on, and one collider each (physics.js addPrism)
+const PIL_F={id:'pillar',geo:pilGeo(),mat:MATPIL,per:60};
+function* placePillars(ch){const K=ch.pk;if(!K)return;const list=[],G=GR,col=ch.terrain.geometry.attributes.color.array,x1=ch.x0+CELL,z1=ch.z0+CELL;let nq=0;
+  for(let jj=0;jj<G-1;jj++){for(let ii=0;ii<G-1;ii++){const n=jj*G+ii,ka=K[n],kb=K[n+1],kc=K[n+G],kd=K[n+G+1];if(Math.max(ka,kb,kc,kd)<=PIL.on[0])continue;nq++;
+    const X0=ch.x0+ii*STEP,Z0=ch.z0+jj*STEP;for(let r=Math.ceil(Z0/PIL_ROW);r*PIL_ROW<Z0+STEP;r++)for(let q=Math.ceil(X0/PIL.w-r/2);(q+r/2)*PIL.w<X0+STEP;q++){
+      const x=(q+r/2)*PIL.w,z=r*PIL_ROW,tx=(x-X0)/STEP,tz=(z-Z0)/STEP,bl=(a,b,c,d)=>a+(b-a)*tx+(c-a)*tz+(a-b-c+d)*tx*tz,h=ch.h(x,z),ha=ch.hg[n],hb=ch.hg[n+1],hc=ch.hg[n+G],hd=ch.hg[n+G+1],gx=lerp(hb-ha,hd-hc,tz)/STEP,gz=lerp(hc-ha,hd-hb,tx)/STEP,rise=Math.min(Math.hypot(gx,gz)*PIL_R,9),A=pilAt(ch,x,z,h,bl(ka,kb,kc,kd),rise);if(!A)continue;
+      const top=pilTop(q,r,h,rise,A.b0,A.t,A.w);if(top<h+0.2)continue;const foot=PIL_FOOT;let lo=h;
+      for(let e=0;e<6;e++){const ex=x+PIL_R*Math.cos((e+0.5)*TAU/6),ez=z+PIL_R*Math.sin((e+0.5)*TAU/6);lo=Math.min(lo,hOut(ch,ex,ez));}lo=Math.max(lo-1.5,foot); // its foot: under the lowest ground round it, or the flow's own floor where that hangs clear
+      const m=new THREE.Matrix4(),e=m.elements;e[0]=PIL_R;e[5]=top-lo;e[10]=PIL_R;e[12]=x;e[13]=lo;e[14]=z;
+      const L=Math.sqrt(gx*gx+1+gz*gz);list.push({m:m,v:Math.round((1-gx/L)*127)*256+Math.round((1-gz/L)*127),tint:[0,1,2].map(c=>bl(col[n*3+c],col[n*3+3+c],col[(n+G)*3+c],col[(n+G)*3+3+c])),jit:PIL_JIT});addPrism(ch,x,z,lo,top,PIL.w/2);}}
+    if(nq>40){nq=0;yield;}}
+  if(list.length)poolAdd(poolFor(PIL_F,PIL_F.geo,MATPIL,true,false),ch,Math.random,[],list,MATPIL);} // no draw is taken: each has its tint and its jitter; v (the pool's aVar): the way the ground there faces, x and z in a byte each (pillars.js PIL_SUN)
+const PIL_JIT=[1,1,1];
 function addLight(ch,x,y,z,color,intensity,distance){const s={x:x,y:y,z:z,color:color,intensity:intensity,distance:distance,d:0};ch.lightSrc.push(s);lightSources.push(s);}
 function addPlume(ch,tops,n,size){
   const vp=new Float32Array(n*3);
@@ -728,7 +749,7 @@ function* genChunk(i,j){
   // asking the hash before it stands (clearOf). One rng stream per entry (v11.2), so the order moves nothing
   placeBigSolids(ch);yield;
   yield* placeRockSolids(ch);yield;
-  placeCliffs(ch,rng);yield;
+  yield* placePillars(ch);yield;placeCliffs(ch,rng);yield;
   for(const f of FLORA){if(f.mat!==MATROCK||f.farRock)continue;yield* placeFloraType(ch,mulberry((((i*73856093)^(j*19349663)^hashStr(f.id))>>>0)),f);yield;}
   for(const f of FLORA){if(f.mat===MATROCK)continue;yield* placeFloraType(ch,mulberry((((i*73856093)^(j*19349663)^hashStr(f.id))>>>0)),f);yield;}
   yield* spawnChunkCreatures(ch,rng);lineLoad(ch);fallsLoad(ch); // the player's broods that lie in it (line.js, v11.69); the falls in it (v11.99)

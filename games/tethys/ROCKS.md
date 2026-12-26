@@ -1,6 +1,6 @@
 # ROCKS.md — what the ground is made of (26 December 2026)
 
-Status: **step 1 of 4 built (v11.396).** The vision and the order are agreed with the person; steps 2 to 4 are not built. Above LAND.md, SEAFLOOR.md
+Status: **steps 1 and 2 of 4 built (v11.396, v11.397).** The vision and the order are agreed with the person; steps 3 and 4 are not built. Above LAND.md, SEAFLOOR.md
 and DEEP.md where they say what a rock *is*; below PLANET.md. The shapes of loose rock (heaps, sheets, blocks, ledges) are DESIGN.md's Structures;
 `archive/ROCK.md` is an older, dropped attempt at shapes, and its lesson holds: changing a rock's form alone made it "look odd 15 different ways".
 
@@ -34,7 +34,7 @@ About thirty rocks a person could tell apart, and a hundred or more variations, 
 | pillow lava | eruption under the sea | black glass; ochre as the glass rots | every flank under the shore it was built to | colour built; shapes later |
 | manganese crust | bare rock in moving water for millions of years | a black skin | old deep rock (DEEP.md) | v11.97 |
 | reef limestone | the reef | cream, grey in the deep | atolls, banks, the rings round old islands | built |
-| basalt pillars | lava that pooled thick and cooled slowly | six-sided columns | a band among a wall's layers | 2 |
+| basalt pillars | lava that pooled thick and cooled slowly | six-sided columns | a band among a wall's layers, on land and under water | built |
 | late lava | the last melt of an old volcano | pale grey; pumice, rarely obsidian | the caps of a few old volcanoes | 3 |
 | tuff | hot ash wetted by the sea | tan to honey, soft, cut by the waves | vents on or by a shore | 3 |
 | vent rock | hot springs on the ridge | black, brassy, green with copper | the near ridge | 4 |
@@ -63,9 +63,21 @@ Where each kind of blood's metal is, for when play reads it:
 
 Play can ask the same rule: what an animal's shell or blood is made from is then a question about the ground it lives on (LINEAGE.md §6b's stores, proposed).
 
+## Built: step 2, the pillars (v11.397)
+
+A shield's lava comes in flows. Where one filled a hollow it cooled slowly from its top and its floor inwards, and shrank and cracked into six-sided columns, square to the ground it lay on: so they stand upright, in a band, with the ordinary layers
+over and under them, wherever a steep face cuts the pool.
+
+- **Which flows:** the wall is flows 34 m apart by height, one rule for the whole planet (src/pillars.js `PIL`); a fifth of them pooled, and each of those only here and there, as a lens up to 34 m deep. About 5% of the bare steep rock in air, 7% under water. None on limestone.
+- **Never placed for a look:** the same rule on every volcano, so an old island's are rust and a young one's black, each the colour of its own ground.
+- **Drawn twice from one rule:** the wall's own shader draws them at every distance, and within 405 m solid ones stand in exactly the same places, their tops steps you can stand on. The how: DESIGN.md "Columns".
+- 26 Dec 2026, the person, of the first pictures: *"Is that normal for that type of rock? Like it climbs up a cliff face like that? If that's what it does due to physics, then sweet … it just looks a little odd."* Measured: the flows tilt 3.5° in the middle, 9 in 10 under 7°, as a shield's do; the
+  steep run in the picture was the wall coming at the camera. The steps are real (such cliffs are "traps", from the Swedish for stairs). What a real one has and ours has not: a heap of broken columns at its foot, without which a thin row is a fence stood on a wall; and a cap, the flow's top cooled fast into a jumble (the
+  entablature). And ours are 2.6 m across where most real ones are 0.5 to 2, so that they read from farther. Offered, not decided: the heap and the cap.
+- PR #250's tilted fan of columns was not used: a fan needs a dyke or a buried valley, which no wall here has cut yet. Its lesson was (they read as columns by their broken tops and their joints).
+
 ## Next
 
-2. **Pillars.** A band of columns where a flow pooled thick: painted on the wall from afar, solid only close up, so nothing grows as you approach (a 1 m column is a pixel at about 700 m). The geometry is in PR #250 (`a75e85b`) and #255 (`8e0fc11`).
 3. **Late lava, obsidian, tuff.** `cut` already says where an old volcano's cap can be left: m122 has lost 273 m from its top, m109 1,713.
 4. **The ridge, its vents, and copper.** Moves the region's age (`REGION_K.plateAge`), so it is a version of its own size.
 

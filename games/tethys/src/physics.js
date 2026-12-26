@@ -51,6 +51,10 @@ function addRock(ch,W){
   const br=Math.max(len3(W[0],W[1],W[2]),len3(W[4],W[5],W[6]),len3(W[8],W[9],W[10]));
   const s={t:4,x:cx,y:cy,z:cz,pl:pl,br:br};ch.solids.push(s);hashAdd(ch,s,cx-br,cx+br,cz-br,cz+br);solidBound(ch,cx,cy,cz,br);
 }
+// A standing hexagonal column (v11.397, pillars.js): its six sides, w from its middle, its foot and its top, as a rock's planes (the top's filling the four left over)
+const PRISM_N=[0,1,2,3,4,5].map(k=>[Math.cos(k*TAU/6),Math.sin(k*TAU/6)]);
+function addPrism(ch,x,z,y0,y1,w){const pl=new Float32Array(48);for(let k=0;k<12;k++){const n=k<6?PRISM_N[k]:null;pl[k*4]=n?n[0]:0;pl[k*4+1]=n?0:k===6?-1:1;pl[k*4+2]=n?n[1]:0;pl[k*4+3]=n?n[0]*x+n[1]*z+w:k===6?-y0:y1;}
+  const R=w*1.1547,cy=(y0+y1)/2,s={t:4,x:x,y:cy,z:z,pl:pl,br:Math.sqrt(R*R+(y1-y0)*(y1-y0)/4)};ch.solids.push(s);hashAdd(ch,s,x-R,x+R,z-R,z+R);solidBound(ch,x,cy,z,s.br);}
 // Lumps: {x,y,z,r,s,rot} (a rock lump: a dodecahedron of circumradius r, stretched s and tilted rot, through m) or
 // {x,y,z,r} (a plain sphere of radius r*rs through m's translation).
 const LM4=new THREE.Matrix4(),LQ=new THREE.Quaternion(),LE=new THREE.Euler(),LV=new THREE.Vector3(),LS=new THREE.Vector3();

@@ -7,6 +7,7 @@
 // tiers, stood at the coast, every fragment shader's source kept as it reached the GPU, and each flattened if listed with
 // the function it is in, its condition, its arms' sizes and which arm holds the loop.
 //   node test/flatten.js             the list, both tiers (an if in many programs once, with their count)
+// And every program links (v11.397): a shader that does not compile is no page error, only a mesh that is not there: v11.397's first low tier had no ground, and every other test passed.
 //   node test/flatten.js --check     fails when an if is flattened that test/flatten.json does not list (the known ones, each with why it is fine)
 //   node test/flatten.js --update    writes test/flatten.json from what is found
 // Env: BASE=<dir> (another tree's sources, as test/fill.js takes them), TIERS (high,low), ONLY (places: test/benchpage.js PLACES; coast — the boot's warm-up compiles every program, so one place a tier reads them all: the forest
@@ -28,12 +29,14 @@ function stand(a){ // as test/gpu.js stands: the streaming run with the render l
   window.__step(3);const rf=window.renderFrame;window.renderFrame=function(){};choose(0,V3(a.x,a.y,a.z),a.yaw,0);
   if(a.hold){const st=window.__step;window.__step=n=>{for(let i=0;i<n;i++){player.pos.y=a.y;player.vel.y=0;st(1);}};}
   let k=0,quiet=0;for(;k<600&&quiet<20;k++){const n=gens;window.__step(1);quiet=gens===n?quiet+1:0;}
-  window.renderFrame=rf;window.__step(8);return window.__frag.size;}
+  window.renderFrame=rf;window.__step(8);
+  const gl=renderer.getContext();window.__unlinked=renderer.info.programs.filter(p=>!gl.getProgramParameter(p.program,gl.LINK_STATUS)).map(p=>p.name+': '+gl.getAttachedShaders(p.program).map(s=>gl.getShaderInfoLog(s)).join(' ').trim().slice(0,300)); // v11.397: a shader that does not compile is no page error, its mesh is only not there: the low tier's whole ground, once
+  return window.__frag.size;}
 const nameOf=src=>{const m=/#define SHADER_NAME (.*)/.exec(src);return m?m[1].trim():'';};
-const SEEN=new Set();
+const SEEN=new Set(),DEAD=[]; // DEAD (v11.397): programs that did not link
 async function tier(pw,t){const found=new Map();process.env.TIER=t;
   for(const p of ONLY){const P=await open(pw,ROOT,{width:800,height:450,init:[keep]});
-    try{await bootThrough(P.page);await P.page.evaluate(stand,PLACES[p]);const srcs=await P.page.evaluate(()=>[...window.__frag]);const nw=srcs.filter(x=>!SEEN.has(x));for(const x of srcs)SEEN.add(x);console.log('  '+t+', '+p+': '+srcs.length+' fragment shaders read, '+nw.length+' not seen before');
+    try{await bootThrough(P.page);await P.page.evaluate(stand,PLACES[p]);const un=await P.page.evaluate(()=>window.__unlinked);if(un.length){DEAD.push(...un.map(u=>t+' at '+p+', '+u));}const srcs=await P.page.evaluate(()=>[...window.__frag]);const nw=srcs.filter(x=>!SEEN.has(x));for(const x of srcs)SEEN.add(x);console.log('  '+t+', '+p+': '+srcs.length+' fragment shaders read, '+nw.length+' not seen before');
       for(const s of srcs){let fl;try{fl=flattened(s);}catch(e){throw new Error('could not read a shader ('+nameOf(s)+'): '+e.message);}
         for(const f of fl){const k=f.fn+' | '+f.cond+' | '+f.heavy;const o=found.get(k)||{fn:f.fn,cond:f.cond,heavy:f.heavy,then:f.then,else:f.else,line:f.line,programs:new Set()};
           o.then=Math.max(o.then,f.then);o.else=Math.max(o.else,f.else);o.programs.add(nameOf(s)||String(s.length));found.set(k,o);}}
@@ -46,6 +49,7 @@ async function tier(pw,t){const found=new Map();process.env.TIER=t;
   console.log('the ifs ANGLE flattens on Direct3D (both arms run), in the game\'s fragment shaders — '+TIERS.join(' and ')+' tier, at '+ONLY.join(', ')+':');
   for(const [k,o] of rows)console.log('\n  '+o.fn+'(): if('+o.cond+') — the loop in '+o.heavy+'; then '+o.then+' tokens, else '+o.else+'; '+o.programs.size+' program'+(o.programs.size>1?'s':'')+' ('+[...o.programs].slice(0,4).join(', ')+(o.programs.size>4?', …':'')+'), '+[...o.tiers].join('/')+'\n    '+o.line);
   if(!rows.length)console.log('  none');
+  console.log(DEAD.length?'\nflatten: '+DEAD.length+' program'+(DEAD.length>1?'s do':' does')+' not link; what it draws is not there:\n  '+DEAD.join('\n  '):'\nevery program links on '+TIERS.join(' and '));if(DEAD.length)process.exitCode=1;
   const known=fs.existsSync(JSON_F)?JSON.parse(fs.readFileSync(JSON_F,'utf8')):{};
   if(process.argv.includes('--update')){const out={};for(const [k] of rows)out[k]=known[k]||'(say why it is fine)';fs.writeFileSync(JSON_F,JSON.stringify(out,null,1)+'\n');console.log('\nwrote '+path.relative(here,JSON_F)+': '+rows.length+' ifs');return;}
   if(process.argv.includes('--check')){const bad=rows.filter(([k])=>!(k in known));

@@ -8,6 +8,7 @@ rec
 util
 wcache
 world
+pillars
 whirl
 region
 physics

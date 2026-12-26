@@ -517,6 +517,8 @@ function* genRegion(ri,rj){
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(P,3));geo.setAttribute('color',new THREE.BufferAttribute(Cl,3));geo.setIndex(idx);
   if(wd){let W=wd;if(P.length/3>FG*FG){W=new Float32Array(P.length/3*4);W.set(wd);for(let v=FG*FG;v<P.length/3;v++)W[v*4+2]=1;}geo.setAttribute('aWood',new THREE.BufferAttribute(W,4));} // the apron's vertices (past the world's edge, the open floor) carry none
   geo.computeVertexNormals();
+  {const nn=geo.attributes.normal.array;let A=null;for(let n=0;n<FG*FG;n++)if(nn[n*3+1]<ROCK_L.ny[0]){A=new Float32Array(P.length/3);break;} /* v11.397: where columns may stand (pillars.js), for a region with a steep face in it */
+    if(A){for(let jj=0;jj<FG;jj++)for(let ii=0;ii<FG;ii++){const k=(jj+1)*N+ii+1;A[jj*FG+ii]=pilAble(fg.subarray(k*NF,(k+1)*NF));}geo.setAttribute('aPil',new THREE.BufferAttribute(A,1));}}
   const mesh=new THREE.Mesh(geo,TERRAIN_MAT);mesh.frustumCulled=false;
   const reg={ri:ri,rj:rj,wm:wmE,ci0:ci0,cj0:cj0,cx:x0+FR*CELL/2,cz:z0+FR*CELL/2,hg:hg,N:N,geo:geo,group:new THREE.Group(),sphere:null,imps:[],ext:ext,lods:[],lodAll:-1,lodP:[0,0,0],nearM:0,hz:null,cr:null,y0:minH,y1:Math.max(maxH,minH)+WOOD_TOP}; /* hz, cr (v11.343): the crowns' group in the horizon pass and their lists (crownPack); y0, y1 the span their roots can stand in (WOOD_TOP: the ground between the grid's points) */ /* lods, lodAll, lodP: the kits' light copies (farLod; lodAll −1 never packed, 1 all the copy, 0 split) */reg.group.position.set(ox,0,oz);
   reg.group.add(mesh);

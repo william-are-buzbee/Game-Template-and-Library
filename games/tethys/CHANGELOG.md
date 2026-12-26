@@ -18481,3 +18481,36 @@ Every rock in the game was one grey basalt: a cliff, a boulder, the rubble, on a
 **Checked:** the ground's height and its ten old fields the same to the bit as v11.395's at 150,000 points. Looked at on high beside v11.395: m109's and m122's walls, m168's headwall and its rift, an atoll's rim and its slope, m165's and m171's shores, the shot a game starts with; on low, m109's wall. test/rock.js, new: seven rules. 33 test runs: smoke, rock on both tiers; age, records, region, horizon, hold, origins, falls, cells, pool, physics, plumb, the maps, the far rocks, plants and woods, creative; types and lint. test/age.js caught the cinder brighter than any forest floor; it is darker now.
 
 **Unseen, ask in this order:** (1) The old island's wall, `at(105912,260,-7689,0.24,-0.12,37)`: does it read as another, older island than m168's black one? (2) An atoll's slope, `at(69669,-5.5,-58309,0,-0.1,37)`: limestone; too bright? (3) A rift's cinder, `at(-26048,1230,-35973,0,-0.7,37)`: too red, too faint? (4) A wall in full shade is close to black whatever its rock, as before: wanted?
+
+## v11.397 — basalt columns (26 December 2026)
+
+The person, of the rocks: *"We also might want to experiment with different visual styles, like those fantastic looking basalt pillars we tried once"*; of the plan's order: *"I agree with 1-4"*; of v11.396: *"Wow that's an enormous difference. Mind working on the pillars next?"* This is step 2 of ROCKS.md.
+
+A lava flow that fills a hollow cools slowly from its floor and its top, shrinks, and cracks into six-sided columns. Where a steep face cuts such a pool it shows as a band of them, with the ordinary layers over and under. Now it does, on land and under water.
+
+- **Where** (the new src/pillars.js, `PIL`): the walls are flows 34 m apart; a fifth of them pooled, each only here and there, up to 34 m deep. 5% of the bare steep rock in air, 7% of it under water. One rule for every volcano, no place named; none on a reef's limestone. The columns are the colour of their own ground: black on m168, rust on m122.
+- **Nothing grows as you fly in.** What was wrong with the slabs was that they were there near and not far. So the wall's own shader draws the columns at every distance, each pixel's ray followed into them; within 405 m solid ones stand in the places where they are painted, and they sink into the wall as you leave (99 in 100 of those the paint shows are there; a test holds it). From afar the bands are lines among the layers.
+- **You can stand on them** (physics.js `addPrism`): each is a collider with its own six sides and top, and the broken tops are stairs.
+- **The sun does not reach a face the mountain shades** (`PIL_SUN`): the tops glittered on a dark wall before that.
+- **The layers' noise had an edge** along x = 0 and z = 0, since v11.395: it wraps now. The new test found it.
+- **`rock()`** says when you stand in a pooled flow, and how deep it was.
+
+**What it cost:** at a wall with columns, about a tenth of the frame; nowhere else anything. Test/fill.js, software WebGL, 1600×900, 140 m from m122's wall with 1,700 columns in view: a proxy for the GPU's time, not the time. **On the low tier that wall is over the 10%:** half of it is the columns, half the horizon's ground working them out for mountainside the
+wall hides. The cells' ground is cheaper, being covered.
+
+| | v11.396 | v11.397 | |
+|---|---|---|---|
+| at that wall, high: the frame | 2,512 ms | 2,726 ms | ×1.09 |
+| at that wall, **low**: the frame | 831 ms | 958 ms | **×1.15** |
+| of it the columns, high / low | 0 | 257 / 75 ms | new |
+| m168's coast, high: the frame | 2,752 ms | 2,625 ms | the same picture to the pixel |
+| a wall's cell made (21 cells, the mean, two runs) | 23.6, 23.9 ms | 25.2, 25.7 ms | ×1.07 |
+| of it the columns placed | | 7 µs each, 6 to 9 ms in the worst cell | |
+| the whole bundle's load, the world built | 3.13 s | 2.94 s | ×0.94 |
+
+At test/gpu.js's ten places every count is within 10% of test/gpu.json, but for the forest's uniforms, 1,609 to 1,806 (+12%): the columns are one more program there; its line in test/gpu.json is updated.
+
+**Checked:** looked at on high and low: m122's wall from 140 m to 440, solid and painted beside each other; m168's from 90 m to 3 km; standing among them; at noon and 3 to 4 hours either side of it; under water at 20 and 86 m on high. The first low tier had no ground at all: its shader did not compile, and no test said so; test/flatten.js does now. A thin row was a comb of
+solid columns where the paint showed a whole one; test/pillars.js holds that. New: test/pillars.js (nine rules) and test/pillars_page.js (the shader against the processor). 30 test runs: smoke, creative, live, fly, falls, probe, rock, cells, pool, physics, hold, horizon, region and the rest of the land's; gpu.js at its ten places (it found the columns' shader was not in the boot's warm-up: a stall at the first cliff), flatten, three187; types and lint.
+
+**Unseen, ask in this order:** (1) m122's rusty wall, `at(46973,562,-15835,0.11,0,37)`, then `hover()` and fly at it and back off: does anything still grow or jump, most of all between 300 and 400 m? (2) Too many bands, or too few? One number. (3) m168's black ones under the caldera's rim, `at(-24652,1850,-27130,-3.07,0,31)`: in shade they are darker than the wall. Too dark? (4) Under water, `at(-27485,-20,-39902,1.35,0.05,35)`. (5) Do they look odd close up? The person asked of a picture whether rock does that. It does: upright, a near-level band, broken back in steps. But a real one has a heap of broken columns at its foot and a jumbled cap over it, and is narrower (0.5 to 2 m, ours 2.6). The heap and the cap are offered.
