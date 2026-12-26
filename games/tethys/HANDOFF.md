@@ -16,6 +16,9 @@ Add the new version's paragraph at the top; take out what is no longer true; kee
 
 ## Open
 
+- **From v11.395, a blind check:** test/depth_page.js's `sheet` (the in-cloud fog's sheets, v11.336) reads the same with the sheets and without,
+  16.73 and 16.73 in v11.394: its eye is in clear air. In thick cloud they are 2.0 to 3.1 against 1.5 to 1.9 without, and the limit is 5 (7.4 when made).
+  So: have the sheets faded, and since which version; then its eye into cloud (`drift`), and a limit that fails without them.
 - **From v11.390, still to ask:** the picker's rise as one shot, its pace; the flyer's size and bank.
 - **From v11.388, still to ask:** how long the black is (another slot, random starts); whether anything still pops in.
 - **From v11.387, still to ask:** the bars in motion from the air; the surf patches on the low sands.
