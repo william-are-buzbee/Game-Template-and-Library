@@ -41,6 +41,7 @@ res or fidelity ground"* (v11.323); *"they grow out of the ground in a circle ar
 | v11.350 (#355) | the ground's fade and the crowns' hand-over by view depth: a plane square to the view, sweeping with each turn | both by distance from the eye |
 | v11.353 (#358) | the field's crowns sized and lit unlike the regions' (high tier only fixed) | the radius by spacing, the normal lifted |
 | v11.358 | the ground's fade at 0.82–0.97 of FAR fell onto the water dome's sea colour over land: *"a perfect blue circle surrounding the player"* (20 Dec 2026) | the dome cut in air where its ray crosses the tide over land (the floor map) |
+| v11.395 | the slabs on steep faces, up to 95 m wide, ended at 450 m on a wall seen from 30 km: *"20% of the screen has rocks growing (and shrinking) as you move about"* (25 Dec 2026) | none in air: the wall's grooves are the ground's own shape and its layers a colour by height, one function in all three meshes |
 
 **The rule.** A hand-over is invisible only if (a) it is measured as **3D distance from the eye**: view depth sweeps with the head (v11.324 →
 v11.350), distance along the ground leaves a disc under you at height; (b) **both sides draw the same thing**: the same tree, light, cover; (c)

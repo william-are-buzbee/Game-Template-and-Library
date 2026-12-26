@@ -51,8 +51,8 @@ function finishGrid(ch){
 // polyps' crusts), sulfur and white around a vent, the shore by height and bare rock on steep ground. Shared by the cell
 // terrain and the far terrain (far.js), which pass it the same conditions, so the colour matches where they meet (the slope they
 // hand it is measured differently — see ch.slope — so a face's rock tint can differ by a shade across the seam). Writes rgb into tc at n.
-const ROCK_COL=[0.30,0.31,0.33];
-const SUB_COL=[[0.20,0.23,0.26],[0.70,0.66,0.48],[0.36,0.39,0.41],[0.30,0.31,0.33]]; // mud, sand, rubble, rock
+const SUB_COL=[[0.20,0.23,0.26],[0.70,0.66,0.48],[0,0,0],[0,0,0]],SAND_T=[0,0,0]; // mud; the reef's sand; rubble and rock, written by the vertex (v11.396: world.js rockAt; to v11.395 one grey basalt everywhere, on a reef too)
+const RUBBLE=[1.2,1.25,1.24],SAND_K={off:[0.3,0.95],sub:[0.75,0.42],h:[-4,-16]}; // v11.396: rubble against its rock, paler; the lime in a young volcano's sand once it is off the shore (none at the strand, all of off by h[1]), from its reefs' crumbs and shells: little where the waves keep the ground to rock and rubble, most where sand lies deep, which is the lee (Kona's white pockets off flows a few thousand years old); sub: from which substrate to which; none on a rift's young ground
 const SHORE_SAND={black:[0.25,0.24,0.23],reef:[0.80,0.75,0.60],age:[4.6,5.6],ageN:0.8,wet:[0.62,0.68],dry:[1.12,1.06]}; // v11.305 (terrainColor's shore): basalt sand (Kaimu's, albedo ~0.1 as the eye takes it under this light) and the reef's carbonate (paler than the floor's SUB_COL sand, washed and dried); the surface's age (log₁₀ years) over which the reef's takes over, and the noise's say in it (the boundary wanders a few hundred metres); wet and dry against them
 const FLOOR_COL={apron:[0.30,0.28,0.24],ooze:[0.56,0.55,0.50],pave:[0.11,0.10,0.09],crust:[0.12,0.10,0.09]}; // v11.97 (DEEP §2): the islands' volcanic apron, dark grey-brown with olivine; the open floor's foraminiferal ooze, pale grey-cream (above the carbonate compensation depth, as all of this floor is); iron-manganese pavement and nodules where the current keeps the floor bare; the crust on old rock
 // The seagrass beds on the floor (v11.156; the person, 16 Nov 2026: the grass popping in under water while the plateau it stands on is seen from far
@@ -71,10 +71,13 @@ function meadowCover(x,z,h,sl,f){if(h>3||h<-60||f[FI.sub]>0.55)return 0; // past
 // age alone, the rest 0). buildTerrain keeps it a cell, LZN floats a vertex (ch.lz), and placeFloraType reads it at a try's nearest vertex (landW), as the
 // ground's colour does: the plants and the paint under them agree.
 const TC_L=new Float64Array(LZN),TC_T=[0,0,0],TURF_C={wet:WOOD_C.grass,dry:WOOD_C.hay,bog:null,hy:0}; // LZ's keys (grow.js); the turf's colour (zoneTint's out); the turf's colours: no young term (its young ground is the paint's as v11.294 set it)
+const CINDER={c:[0.195,0.112,0.092],y:[0.5,0.68],f:0.004,n:[0.44,0.68],k:0.85}; // v11.396 (ROCKS.md): along a rift's vents, on land, the fountains' cinder, its iron burnt red by the air it fell through (Haleakala's and Mauna Kea's cones): c, over y of FI.young (an arm's crest), in patches of the noise f over n
 function terrainColor(x,z,h,f,sl,tc,n,wo){ // wo (v11.180): the wood's shell for this vertex, four floats at n·4 (world.js woodAt; scene.js woodGLSL), when the caller draws one
     TC_L.fill(0);TC_L[0]=f[FI.age];let fr=0; // fr (v11.295): fresh lava's weight here, which no slope greys
-    const rock=ROCK_COL,m=fbm(x*0.07+5,z*0.07+9,3),k=0.78+0.45*m,sub=f[FI.sub],light=smooth(-150,-10,h);
-    const sv=clamp(sub*3,0,2.999),si=Math.floor(sv),st=sv-si,c0=SUB_COL[si],c1=SUB_COL[si+1];
+    const m=fbm(x*0.07+5,z*0.07+9,3),k=0.78+0.45*m,sub=f[FI.sub],light=smooth(-150,-10,h),L0=f[FI.lime],bare=sub>1/3||sl>0.9||h>-4||f[FI.young]>0.3,rock=bare?rockAt(h,f):RK_C,B0=SHORE_SAND.black,A0=SHORE_SAND.age,U=SUB_COL,
+      sq=smooth(A0[0],A0[1],f[FI.age]+SHORE_SAND.ageN*(m-0.5)),sL=Math.max(L0,sq,h<SAND_K.h[0]?lerp(SAND_K.off[0],SAND_K.off[1],smooth(SAND_K.sub[0],SAND_K.sub[1],sub))*smooth(SAND_K.h[0],SAND_K.h[1],h)*(1-smooth(0.3,0.7,f[FI.young])):0); // v11.396: sq the reef's share of the strand's sand, sL of the sand here: a young volcano's is its own lava, under water as on the beach (to v11.395 the reef's cream under every sea, to a line at the black strand)
+    SAND_T[0]=lerp(B0[0],U[1][0],sL);SAND_T[1]=lerp(B0[1],U[1][1],sL);SAND_T[2]=lerp(B0[2],U[1][2],sL);if(bare){const R2=U[2],R3=U[3];R2[0]=rock[0]*RUBBLE[0];R2[1]=rock[1]*RUBBLE[1];R2[2]=rock[2]*RUBBLE[2];R3[0]=rock[0];R3[1]=rock[1];R3[2]=rock[2];} // bare: some rock shows here, else it is not asked
+    const sv=clamp(sub*3,0,2.999),si=Math.floor(sv),st=sv-si,c0=si===1?SAND_T:U[si],c1=si===0?SAND_T:U[si+1];
     let r=lerp(c0[0],c1[0],st)*k,g=lerp(c0[1],c1[1],st)*k,bl=lerp(c0[2],c1[2],st)*k;
     if(sub<0.5&&h<-90){r*=0.9;g*=0.95;} // the deep's mud, bluer
     // the floor below the light (v11.97, DEEP §2; to v11.96 the mud darkened to "manganese-black" from -600, which no floor at this depth is:
@@ -84,7 +87,7 @@ function terrainColor(x,z,h,f,sl,tc,n,wo){ // wo (v11.180): the wood's shell for
       r=lerp(r,F.ooze[0]*k,oz);g=lerp(g,F.ooze[1]*k,oz);bl=lerp(bl,F.ooze[2]*k,oz);r=lerp(r,F.apron[0]*k,aq);g=lerp(g,F.apron[1]*k,aq);bl=lerp(bl,F.apron[2]*k,aq);
       if(sw>0){const pq=dp*sw*(0.7+0.3*smooth(0.5,0.7,fbm(x*0.9+3,z*0.9+7,2)));r=lerp(r,F.pave[0]*k,pq);g=lerp(g,F.pave[1]*k,pq);bl=lerp(bl,F.pave[2]*k,pq);}} // the pavement: the sill's gap, where the inflow sweeps the floor bare (Blake Plateau's, under the Gulf Stream at ~800 m), nodules speckling it
     if(sub>0.6&&light>0.7&&f[FI.nut]<0.5&&m>0.6){const q=(m-0.6)*4*light;r=lerp(r,0.85,q);g=lerp(g,0.42,q);bl=lerp(bl,0.5,q);} // lime on clear bright rock
-    const yg=f[FI.young];if(yg>0.3){const q=smooth(0.3,0.8,yg);r=lerp(r,0.26*k,q*0.5);g=lerp(g,0.24*k,q*0.5);bl=lerp(bl,0.22*k,q*0.5);if(m>0.62){const rq=(m-0.62)*3*q;r=lerp(r,0.55,rq);g=lerp(g,0.28,rq);bl=lerp(bl,0.1,rq);}} // young basalt, rust where the mat is
+    const yg=f[FI.young];if(yg>0.3){const q=smooth(0.3,0.8,yg);r=lerp(r,rock[0]*0.8*k,q*0.5);g=lerp(g,rock[1]*0.8*k,q*0.5);bl=lerp(bl,rock[2]*0.8*k,q*0.5);if(m>0.62){const rq=(m-0.62)*3*q;r=lerp(r,0.55,rq);g=lerp(g,0.28,rq);bl=lerp(bl,0.1,rq);}} // young basalt, rust where the mat is
     const ht=f[FI.heat];if(ht>0.2){const v=fbm(x*0.03+50,z*0.03+50,3);if(v>0.55){const q=Math.min(1,(v-0.55)*5)*smooth(0.2,0.7,ht);r=lerp(r,0.62,q);g=lerp(g,0.5,q);bl=lerp(bl,0.16,q);}} // sulfur round the fissure
     const mc=meadowCover(x,z,h,sl,f);if(mc>0){const pg=pigment(h,'green'),q=mc*MEADOW_K;r=lerp(r,pg[0]*MEADOW_C*k,q);g=lerp(g,pg[1]*MEADOW_C*k,q);bl=lerp(bl,pg[2]*MEADOW_C*k,q);} // the seagrass beds (v11.156, meadowCover below)
     // the shore (v11, PLANET Geology): the strand's sand from a little below the waterline, dark and wet at it; above the tide the dry strand, then bare
@@ -94,7 +97,7 @@ function terrainColor(x,z,h,f,sl,tc,n,wo){ // wo (v11.180): the wood's shell for
     // as turf to the water. A young coast's sand is its own basalt, black (lava shattered in the surf, Kaimu's and Punalu'u's); an old one's the
     // reef's (the fringing reef the centuries grow sheds carbonate sand: Earth's older high islands' beaches are pale). By the surface's age (FI.age,
     // log₁₀ years): SHORE_SAND.age, black under its first, the reef's over its second
-    if(h>-4){const S=SHORE_SAND,q=smooth(S.age[0],S.age[1],f[FI.age]+S.ageN*(m-0.5)),land=[0.27,0.26,0.25],rust=[0.44,0.28,0.18];
+    if(h>-4){const S=SHORE_SAND,q=Math.max(L0,sq),L1=1-L0; // v11.396: the bare land is its own rock (rockAt), a little darker for its film; to v11.395 one grey
       const ks=smooth(-4,-1.5,h);r=lerp(r,lerp(S.black[0],S.reef[0],q)*k,ks);g=lerp(g,lerp(S.black[1],S.reef[1],q)*k,ks);bl=lerp(bl,lerp(S.black[2],S.reef[2],q)*k,ks);
       const kw=smooth(-1.6,-0.6,h)*smooth(1.2,0.3,h),wk=lerp(S.wet[0],S.wet[1],q);r=lerp(r,r*wk,kw);g=lerp(g,g*wk,kw);bl=lerp(bl,bl*wk,kw); // wet: darker by the water it holds
       const kd=smooth(1.5,4,h),dk=lerp(S.dry[0],S.dry[1],q);r=lerp(r,r*dk,kd);g=lerp(g,g*dk,kd);bl=lerp(bl,bl*dk,kd); // dry: paler
@@ -103,11 +106,12 @@ function terrainColor(x,z,h,f,sl,tc,n,wo){ // wo (v11.180): the wood's shell for
       // the spray's reach, where it reads none). The wood's call comes first for it; it writes only the shell (wo) and _wd
       const wl=h>WOOD.spray[0],wc=wl?woodAt(x,z,h,sl,f,wo,n*4):0,dv=wl?_wd.dev:f[FI.age],A=AGE_C,qf=smooth(A.fresh[0],A.fresh[1],dv),qc=A.crustK*smooth(A.crust[0],A.crust[1],dv)*smooth(A.crust[3],A.crust[2],dv),qo=smooth(A.old[0],A.old[1],dv);
       const kl=Math.max(smooth(6,18,h)*(0.4+0.6*m),smooth(A.soil[0],A.soil[1],dv)*smooth(1.5,4,h)),kr=smooth(0.55,0.8,fbm(x*0.05+21,z*0.05+8,2))*0.7;
-      let lr=lerp(land[0],rust[0],kr),lg=lerp(land[1],rust[1],kr),lb=lerp(land[2],rust[2],kr);
+      let lr=lerp(rock[0]*0.9,0.44,kr*L1),lg=lerp(rock[1]*0.85,0.28,kr*L1),lb=lerp(rock[2]*0.77,0.18,kr*L1); // rust, the noise's
       if(qc>0){const rn=wl?_wd.r:0,c1=smooth(A.crustR[0],A.crustR[1],rn),c2=smooth(A.crustR[1],A.crustR[2],rn),cr=lerp(lerp(A.patina[0],A.lichen[0],c1),A.moss[0],c2),cg=lerp(lerp(A.patina[1],A.lichen[1],c1),A.moss[1],c2),cb=lerp(lerp(A.patina[2],A.lichen[2],c1),A.moss[2],c2);
         lr=lerp(lr,cr,qc);lg=lerp(lg,cg,qc);lb=lerp(lb,cb,qc);}
-      if(qo>0){lr=lerp(lr,A.clay[0],qo);lg=lerp(lg,A.clay[1],qo);lb=lerp(lb,A.clay[2],qo);}
+      if(qo*L1>0){const qo1=qo*L1;lr=lerp(lr,A.clay[0],qo1);lg=lerp(lg,A.clay[1],qo1);lb=lerp(lb,A.clay[2],qo1);}
       if(qf>0){lr=lerp(lr,A.lava[0],qf);lg=lerp(lg,A.lava[1],qf);lb=lerp(lb,A.lava[2],qf);}
+      if(yg>CINDER.y[0]&&L0<0.5){const cn=CINDER.k*smooth(CINDER.y[0],CINDER.y[1],yg)*smooth(CINDER.n[0],CINDER.n[1],fbm(x*CINDER.f+71,z*CINDER.f+13,3));if(cn>0){lr=lerp(lr,CINDER.c[0],cn);lg=lerp(lg,CINDER.c[1],cn);lb=lerp(lb,CINDER.c[2],cn);}} // v11.396: cinder
       TC_L[0]=dv;if(wl){TC_L[1]=_wd.r;TC_L[2]=wc;TC_L[3]=_wd.cl;TC_L[4]=_wd.hi;TC_L[5]=_wd.bog;TC_L[6]=_wd.wind;}fr=qf*kl;
       r=lerp(r,lr*k,kl);g=lerp(g,lg*k,kl);bl=lerp(bl,lb*k,kl);
       // the wood (v11.180, world.js woodAt): under a canopy the floor is its litter; on open ground the rain's turf — the tussock and the scrub as the eye
@@ -159,10 +163,10 @@ function* buildTerrain(ch){
   // ambient occlusion by the shape of the ground (v11.13): a vertex lower than the mean of its four neighbours at one and two grid steps
   // (4.5 and 9 m) is in a gully or at the foot of a wall and darkens by up to 30%; one higher (a ridge, a crest) lightens by half as much.
   // The cell's own grid; the one-step term reads sample() for the neighbour beyond the edge so both sides of a boundary compute the
-  // same number (196 samples a cell, ~7 ms, spread through the yields); the two-step term clamps to the grid (its weight is small).
+  // same number (196 samples a cell, ~7 ms, spread through the yields); the two-step term carries the slope on past the grid (its weight is small).
   // The far terrain has no cavity term: at the loaded boundary the fog leaves 4% of it.
   const hg=ch.hg,hAt1=(ii,jj)=>ii<0||ii>=GR||jj<0||jj>=GR?sampleH((ch.i*CH_RES+ii)*STEP-HALF,(ch.j*CH_RES+jj)*STEP-HALF):hg[jj*GR+ii],
-    hAt2=(ii,jj)=>hg[clamp(jj,0,GR-1)*GR+clamp(ii,0,GR-1)];
+    G1=GR-1,hAt2=(ii,jj)=>ii<0?2*hg[jj*GR]-hg[jj*GR-ii]:ii>G1?2*hg[jj*GR+G1]-hg[jj*GR+2*G1-ii]:jj<0?2*hg[ii]-hg[-jj*GR+ii]:jj>G1?2*hg[G1*GR+ii]-hg[(2*G1-jj)*GR+ii]:hg[jj*GR+ii]; // v11.395: past the edge the slope runs on, so both sides of a boundary say the same; to v11.394 the edge's own height, and on a steep face a cell's rim was darker or lighter by up to a tenth: a line down the wall
   for(let jj=0;jj<GR;jj++){for(let ii=0;ii<GR;ii++){const n=jj*GR+ii,h=hg[n];
     const c1=h-(hAt1(ii-1,jj)+hAt1(ii+1,jj)+hAt1(ii,jj-1)+hAt1(ii,jj+1))*0.25,c2=h-(hAt2(ii-2,jj)+hAt2(ii+2,jj)+hAt2(ii,jj-2)+hAt2(ii,jj+2))*0.25,cav=c1*0.7+c2*0.15;
     const ao=cav<0?1-Math.min(0.3,-cav*0.14):1+Math.min(0.12,cav*0.06);tc[n*3]*=ao;tc[n*3+1]*=ao;tc[n*3+2]*=ao;}if(jj%8===7)yield;}
@@ -181,7 +185,7 @@ function makeInstanced(ch,rng,geo,mat,tints,list,dip,vars,f){
     for(let i=0;i<list.length;i++){const p=list[i];if(p.y>0.5||mat.land)continue;steadyOf(ch,p.x,p.z,p.y+8,CURV);a[i*2]=CURV.x;a[i*2+1]=CURV.z;tidalAt(p.x,p.z,CURV);b[i*2]=CURV.x;b[i*2+1]=CURV.z;} // nothing on land (the tussock) leans to the water
     geo.setAttribute('aCur',new THREE.InstancedBufferAttribute(a,2));geo.setAttribute('aTide',new THREE.InstancedBufferAttribute(b,2));} // the steady current and the tidal stream at full flood (world.js): the shader sums them with the tide's rate
   const im=new THREE.InstancedMesh(geo,mat,list.length);im.frustumCulled=false;cutFit(mat,f&&f.geo||geo);const col=new THREE.Color(); // cutFit (v11.211, scene.js): the material's reach for the off-screen exit — the packed geometry's, a pulled one's own carries no places
-  for(let i=0;i<list.length;i++){im.setMatrixAt(i,list[i].m);const e=list[i].m.elements,a=im.instanceMatrix.array;a[i*16+12]=e[12]-ch.ox;a[i*16+14]=e[14]-ch.oz;let tc=list[i].tint||tints[Math.floor(rng()*tints.length)];const q=list[i].chem;if(q)tc=[lerp(tc[0],q[0],q[3]),lerp(tc[1],q[1],q[3]),lerp(tc[2],q[2],q[3])];col.setRGB(tc[0]*(0.85+rng()*0.25),tc[1]*(0.85+rng()*0.25),tc[2]*(0.85+rng()*0.25));im.setColorAt(i,col);} // chem (v11.67): the place's stain over the pick (grow.js tintBy), before the jitter
+  for(let i=0;i<list.length;i++){im.setMatrixAt(i,list[i].m);const e=list[i].m.elements,a=im.instanceMatrix.array;a[i*16+12]=e[12]-ch.ox;a[i*16+14]=e[14]-ch.oz;let tc=list[i].tint||tints[Math.floor(rng()*tints.length)];if(tints===ROCKT)tc=rockTint(tc,ch.h(e[12],e[14]),ch.f(e[12],e[14]));const q=list[i].chem;if(q)tc=[lerp(tc[0],q[0],q[3]),lerp(tc[1],q[1],q[3]),lerp(tc[2],q[2],q[3])];const ja=0.85+rng()*0.25,jb=0.85+rng()*0.25,jc=0.85+rng()*0.25,gr=mat===MATROCK;col.setRGB(tc[0]*ja,tc[1]*(gr?ja:jb),tc[2]*(gr?ja:jc));im.setColorAt(i,col);} /* v11.395: basalt varies in how dark it is, not in hue (gr): a jitter for each channel apart made the slabs pink, green and blue */ // chem (v11.67): the place's stain over the pick (grow.js tintBy), before the jitter
   im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;ch.group.add(im);ch.meshes.push(im);if(mat!==GLOW){ch.flora.push(im);shadowCaster(im,mat,ch.sphere);}return im; // the glow clouds stay lit at any range (and cast nothing); everything else hides past FLORA_FAR (cullChunks) and casts into the world's map (v11.30)
 }
 // ---------- the flora pools (v11.52): one instanced mesh per species across every loaded cell ----------
@@ -598,8 +602,10 @@ const FACE_C=[],FACE_S=[],FACE_H=new Float64Array(8);for(let k=0;k<8;k++){FACE_C
 function lieOn(d,gx,gz,yaw){const c=Math.cos(yaw),sn=Math.sin(yaw),sx=gx*c-gz*sn,sz=gx*sn+gz*c;d.rotation.set(-Math.atan(sz),yaw,Math.atan(sx),'YXZ');}
 // Cliff faces: where the height grid is steep, lay rock ledges along the contour, half buried in the face, pitched up a
 // little at the outer lip so the wall reads as stacked strata with overhangs instead of a stretched sheet of triangles.
+const LEDGE_UP=0.75; // how far over its place a slab reaches, in its scale: at the lowest tide it is still under
 function placeCliffs(ch,rng){
-  const f=FLORA_BY_ID.ledge,list=[],d=new THREE.Object3D();
+  const f=FLORA_BY_ID.ledge,list=[],d=new THREE.Object3D(); // v11.395: only where a slab stands wholly under water. In air a steep face is the rain's (world.js RAIN: grooves, ridges, scree) and shows its lava's layers (scene.js ROCK_L),
+  // the ground's own at any distance; slabs 95 m wide that end 450 m off were a patch that grew and shrank round the player on a wall seen from 30 km (the person, 25 Dec 2026). Under water the veil ends before they do
   for(let jj=1;jj<GR-1;jj+=2)for(let ii=1;ii<GR-1;ii+=2){
     const n=jj*GR+ii,h=ch.hg[n]; // v11.96: no depth gate — a ledge is rock, and the dark is no longer a reason (to v11.95 none below the chemocline)
     const gx=(ch.hg[n+1]-ch.hg[n-1])/(2*STEP),gz=(ch.hg[n+GR]-ch.hg[n-GR])/(2*STEP),g=Math.hypot(gx,gz);
@@ -607,7 +613,7 @@ function placeCliffs(ch,rng){
     const x=ch.x0+ii*STEP,z=ch.z0+jj*STEP,ux=gx/g,uz=gz/g;
     const drop=Math.abs(hOut(ch,x+ux*3*STEP,z+uz*3*STEP)-hOut(ch,x-ux*3*STEP,z-uz*3*STEP)); // local cliff height. v11.31.3: hOut, not groundAt — a probe 13 m out crosses the cell line, and groundAt answered from the neighbour's grid or from sample() by whether that neighbour happened to be loaded, so the same cell laid different ledges on different visits (14 of the 41 cells that have any)
     if(rng()>0.42*Q.flora*Math.min(1,drop/24))continue;
-    const sc=clamp(drop*(0.4+rng()*0.3),f.s[0],f.s[1]);
+    const sc=Math.min(clamp(drop*(0.4+rng()*0.3),f.s[0],f.s[1]),(-h-TIDE_A1)/LEDGE_UP);if(sc<f.s[0])continue;
     d.position.set(x+ux*0.12*sc,h+(rng()-0.5)*2,z+uz*0.12*sc);
     d.rotation.set(0.06+rng()*0.24,Math.atan2(ux,uz),(rng()-0.5)*0.2,'YXZ'); // pitch lifts the downhill lip, yaw lays local x along the contour
     d.scale.set(sc*(0.8+rng()*0.5),sc,sc*(0.8+rng()*0.4));d.updateMatrix();

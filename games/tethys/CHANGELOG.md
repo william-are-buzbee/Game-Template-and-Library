@@ -18422,3 +18422,62 @@ About 5.3 s of each is the shot itself (up, the turn, the climb), so the wait is
 **Checked:** test/hold.js: which cells the flyer waits for (the nine, those ahead, none behind); the rocks there first. test/horizon.js: only what is asked for is begun; one put back half built is finished; the title's order. The far land of six islands, old build against new: every vertex, colour, normal and triangle the same. The climb drawn on both tiers with nothing built past what it waits for, beside one with everything built: no difference to be seen.
 
 **Unseen, ask:** is the soarer's start short enough now? What is left is mostly the shot's own length.
+
+## v11.395 — the mountains' walls (26 December 2026)
+
+The person: *"you see a 'mountain' that looks right far away but spontaneously grows these rocky, almost rainbow colored [rocks] … maybe 20% of the screen has rocks growing (and shrinking) as you move about. Looks incredibly bad. Should just be totally removed tbh. But the exact same thing looks awesome underwater … I want the generation to produce beautiful mountains."* And of the plan: *"Go ahead with 1-3."*
+
+They were the ledges: slabs up to 95 m wide laid on every steep face and gone 450 m off. Under water the veil has closed by then. In air the wall is seen from 30 km, so they were a patch round you. The colours were no metal: each slab's red, green and blue were varied apart.
+
+- **No slabs in air** (chunks.js `placeCliffs`, `LEDGE_UP`). A slab is laid only where all of it is under the lowest tide. From about 25 m down every one is where it was; nearer the surface they are smaller, so as to stay under.
+- **Greys, not a rainbow.** Basalt now varies in how dark it is and not in hue: the slabs, the boulders and the big rocks, near and far.
+- **The rain cuts a wall** (world.js `RAIN`, `rainCut`, `rainFace`). A tall steep face above the sea has ridges with grooves between them, in three sizes (about 1,100, 300 and 90 m apart), a rim bitten back at each groove's head, and a slope of debris at the foot that the green climbs. It is on the walls the collapses left (m168's two, up to 900 m tall) and the sides of deep valleys. It is no exception for mountains: rain falls on land and not under the sea. The fresher the scar and the drier its side, the less of it. It is the ground itself, so it is the same at any distance and you can stand on it.
+- **The lava's layers** (scene.js `ROCK_L`, horizon.js `HZ_ROCK`). Bands by height, 9, 37 and 131 m thick, some with a rust-red top, on bare ground steeper than about 45°. The same few lines draw them on the ground near you, farther off and at the horizon, so there is no hand-over.
+- **The walls at the horizon** are drawn four times finer where the 100 m lattice missed a groove by over 15 m (`HZ_SHORE.rise`, `wall`), as the shore is.
+- **Two old faults.** The rim of a scar had a row of sawteeth, and a sheer step of up to 59 m running along its head: the depth in from the outline was measured by a square root whose slope there is infinite; and a rim that sharp fell between the points of the farther ground, 18 m apart. It is rounder now. And the shading of hollows was off by up to a tenth at a cell's edge on steep ground, a faint line down the wall.
+
+The walls have moved: a scar's outline above the sea is drawn anew, mostly within 600 m of where it was. Below the sea it is as it was.
+
+**What it cost:** nothing worse by more than 10%. A session's machine; the first three rows taken just before the rim was rounded, which adds no work.
+
+| | v11.394 | v11.395 | |
+|---|---|---|---|
+| the world's load | 0.92 s | 0.97 s | ×1.05 |
+| a sample of the ground, five windows | 0.81 to 1.93 µs | 0.80 to 2.08 µs | ×0.99 to ×1.08 |
+| the horizon's land, all of it built | 1,400,262 triangles | 1,456,528 | ×1.04 |
+| at the wall: draws a frame | 131 | 128 | ×0.98 |
+| at the wall: triangles a frame | 3.63 M | 3.71 M | ×1.02 |
+| at the wall: the ground's drawing (software renderer, a proxy) | 534 ms | 532 ms | ×1.00 |
+| at the wall: the horizon's land, the same | 564 ms | 583 ms | ×1.03 |
+
+What a frame asks of the GPU is within 10% of test/gpu.json at its ten places.
+
+**Checked:** flown at the wall from 1,450 m to 300 beside v11.394, six pictures each: the slabs came up in a patch from 530 m in there, and nothing does here. Looked at on high: the wall from 200 m to 10 km, its foot, a valley on m122, m168's caldera, the slabs at 63 m down beside v11.394's; on low, the wall. 33 test runs, both tiers where they have them: smoke, above, fly, falls, hold, region, horizon, origins, maps, map, cells, the far plants and woods, and the rest of the land's; types and lint. test/shrubfar.js stood on a plain that is now half a wall's foot; it stands 1 km south, its limits as they were. test/depth_page.js's ridge in cloud failed in CI: the wall's move raised the ground at its eye by 50 m, out of the cloud. It stands 155 m west at the same height, in the same place in the clouds' field, its limit as it was: 3.0 levels of 8, and 15.7 with the clouds not laid by the depth. Of the 259 places written in the tests these are the only ones the ground moved at, but for one: the same test's fog sheets, which are blind there and were in v11.394 (HANDOFF.md, Open). The other runs are CI's.
+
+**Unseen, ask in this order:** (1) The wall near and far, `at(-27700,857,-14300,-0.74,0.1,37)`, then `hover()` and fly at it: does anything still grow? (2) Are the layers too strong or too faint? (3) The slabs under water in grey: still good? (4) Not done, and yours to ask for: small stones close up on a wall, sized to fade before they show.
+
+## v11.396 — what the ground is made of (26 December 2026)
+
+The person: *"I'd like to discuss rocks, dirt, any kind of substrate that is downstream of metals and the physics that created the Tethys archipelago … I am not against dozens or even hundreds of unique types of rocks because that's exactly what real physics would produce. If it should be here, we ought to make it."* And of the plan: *"let's focus on making it visual first. Gameplay later"*, *"I agree about the strictness"*, *"I agree with 1-4."* The plan, its order and where the metals are: ROCKS.md. This is step 1.
+
+Every rock in the game was one grey basalt: a cliff, a boulder, the rubble, on a coral atoll too. Now one rule says what the rock at a spot is, from what has happened there, and everything that draws rock asks it.
+
+- **What a spot knows** (world.js `FI`: `lime`, `cut`, `pil`, `wth`; region.js `ws`, `dead`, `L.wear`): whether a reef made it, how many metres of volcano have gone from over it, whether it was erupted under the sea, how long it has weathered. All of it was in the region's history already.
+- **What rock that makes** (world.js `ROCK`, `rockAt`): a young shield is black and grey; a volcano a million years dead is rusted brown, less in its lee; where the rain has taken hundreds of metres, its cooked grey-green core is open (m109 has lost 1.7 km from its top); below the shore an island was built to it is pillow lava, black glass that goes ochre; an atoll and a barrier reef are limestone. The shores the old islands were built to stand 141 and 597 m under the sea now.
+- **The same near, far and on the map.** The ground's colour in all its meshes, and the boulders, heaps, sheets and ledges, each its own ground's rock. None has moved.
+- **The sand is the rock above it** (chunks.js `SAND_K`). A young island's is black at the strand and stays dark where the waves strike and on a rift; off its sheltered side the reef's crumbs whiten it. Tried first: black all round. It put out the light in the shot a game starts with, and Kona's white pockets say it was wrong.
+- **Cinder** (chunks.js `CINDER`): dark maroon patches along a rift's crest on land.
+- **`rock()`** in the console says what is under you and why.
+
+**What it cost:** nothing a frame: the counts at test/gpu.js's ten places are within 10% of test/gpu.json, as before. The least of three runs each, a session's machine:
+
+| | v11.395 | v11.396 | |
+|---|---|---|---|
+| the whole bundle's load, the world built | 3.25 s | 3.10 s | ×0.96 |
+| a cell's ground sampled and coloured, on land | 7.5 ms | 7.2 ms | ×0.97 |
+| the same, under water | 7.2 ms | 7.4 ms | ×1.02 |
+| a cell's blocks placed | 99 ms | 100 ms | ×1.01 |
+
+**Checked:** the ground's height and its ten old fields the same to the bit as v11.395's at 150,000 points. Looked at on high beside v11.395: m109's and m122's walls, m168's headwall and its rift, an atoll's rim and its slope, m165's and m171's shores, the shot a game starts with; on low, m109's wall. test/rock.js, new: seven rules. 33 test runs: smoke, rock on both tiers; age, records, region, horizon, hold, origins, falls, cells, pool, physics, plumb, the maps, the far rocks, plants and woods, creative; types and lint. test/age.js caught the cinder brighter than any forest floor; it is darker now.
+
+**Unseen, ask in this order:** (1) The old island's wall, `at(105912,260,-7689,0.24,-0.12,37)`: does it read as another, older island than m168's black one? (2) An atoll's slope, `at(69669,-5.5,-58309,0,-0.1,37)`: limestone; too bright? (3) A rift's cinder, `at(-26048,1230,-35973,0,-0.7,37)`: too red, too faint? (4) A wall in full shade is close to black whatever its rock, as before: wanted?

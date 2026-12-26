@@ -499,7 +499,7 @@ the shore they stood on, a small one on a tenth or none; read by placeFloraType 
 A far impostor (`farTreeGeo`, stride 2) so the wood reads across the lagoon. v11.124 (the person, 12 Nov 2026: "strange looking square LOD's"): it was a crossed pair of 1.2 m cards 9 m tall under a flat six-sided pad, olive on olive — from the water a fence of dark posts with plates at 40% of the real wood's brightness; it is now the real one's middle size in 37 triangles (10 the cards): a four-sided trunk 0.3 → 0.12 m, four props, and the whorls at 4.5, 6 and 7.5 m and the brush at 9 (6, 7, 7 and 5 rods), each rod one upright triangle from the trunk to where the real kinked rod ends (2.2, 2.5, 2.7 and 1.2 m out), so the crown is the real goblet from any side. It draws one of the real three heights (`hs`), keeps the real one's slope and wet-sand rules (`maxSlope` 0.5, `minH`), and is tinted as the real ones are (`pig`: `pigment(h,'green')` and `tintBy`) on JOINT and white. Looked at from the water at 450 m to 1.5 km by day and night, round ours and off the giant. Land flora (`flora.js`): `tussock` (`minH:1.2`, per 1500), `scrub` (`minH:2`, per 110), `stranded` (`minH:0.4`, per 26 — a dead
 sailer's float on the windward strand, `MATVD`), boulders, bigrock, and `crag` structures (on land they are not scaled down to stay under the surface; tors
 no longer grow on land — the person wanted none above the water). Surface rafts skip ground
-above −4; cliff ledges are allowed above the waterline.
+above −4; cliff ledges stand only under water since v11.395.
 
 **The scuttler** (`buildScuttler`, `scuttle` in `DEFS`): a trilobite-ish walker, `legs:true, floor:true`, edible (food
 10), role graze; flees the player, ridge-backs and arrow squid. Spawned by land area in every cell (`landN`, up to 8)
@@ -1676,7 +1676,7 @@ with the one basalt palette `ROCKT` and `MATROCK`):
 | **sheet** | seven flat lumps, shingled (`sheetGeo`, 5.6 wide; 1,680 tris on high, 420 on low; its light copy 420 and 252) | `slab` 6–14 (h −170..−60, `young` ≥ 0.8), `slab2` 5–12 (h −6000..−100, `young` ≥ 0.4, 1.5 a cell since v11.284), on the fan, `fit` [0.3, 0.55] | the slide's coherent blocks (toreva blocks) lying in the fan where it can carry them |
 | **stack** | struck v11.95 with the pit and its seven cairns (the person: a holdover) | — | — |
 | **mound** (v11.98, DEEP §3) | the heap kit (`HEAP_B`) in the deep reef former's pale rubble | `mound` 6–14, `per` 2, h −900..−200 on old (`young` ≤ 0.2), sharply convex (`rel` ≥ 0.85) hard ground, `oxy` ≥ 0.35 | the deep gardens' own rubble on the drowned summits; since v11.107 the reefs' spur crests (38.5 km² in the old square) |
-| **ledge** | three flat lumps in a row (`ledgeGeo`) | `ledge`, `per` 0: `placeCliffs` lays them along the contour on steep faces | strata on a cliff |
+| **ledge** | three flat lumps in a row (`ledgeGeo`) | `ledge`, `per` 0: `placeCliffs` lays them along the contour on steep faces under water | strata on a cliff |
 
 The blocks are per-cell flora; heaps, sheets and stacks are structures (`big:true`: placed once for the whole world by
 `bigsFor`, drawn by the far layer with `MATROCKB`, collision registered by the cell). **The placement rule** (`chunks.js`
@@ -1751,16 +1751,41 @@ Lurkers won't be placed inside rock. Registering a solid also grows the cell's c
 isn't culled while still on screen. Massif cells carry ~1000 solids from ledges, slabs, crags, arch and pavement plus a
 few hundred boulders (~39 per 16-unit hash bucket, the same as v9.2's crags gave). Sphere junctions may catch.
 
-**Cliffs — ledges** (`chunks.js` `placeCliffs`, `flora.js` `ledgeGeo`): flora is slope-gated in `placeFloraType`
+**Cliffs under water — ledges** (`chunks.js` `placeCliffs`, `flora.js` `ledgeGeo`; since v11.395 only where the whole slab is under the lowest tide, `LEDGE_UP`): flora is slope-gated in `placeFloraType`
 (`maxSlope`, default 0.9; boulders 1.9; structures unlimited) so nothing grows on a face. `placeCliffs` scans the height
 grid every other vertex, and where the gradient exceeds 1.15 lays instanced `ledge` rock along the contour (yaw from the
 gradient, Euler order YXZ so pitch lifts the downhill lip), sized by the local drop over ±3 grid steps (13 m, read by `hOut`
 since v11.31.3 — it was `groundAt`, which answers from a neighbour's grid or from `sample()` by whether that neighbour happens
 to be loaded, so 14 of the 41 cells that have ledges laid different ones on different visits; the fix moved the set not at all
 and the mean scale from 11.65 to 11.59 over 100 cells), half buried
-(median −2, lips to +6, median alignment to the contour 0.24), with solids. That is the whole cliff dressing. Ledge
+(median −2, lips to +6, median alignment to the contour 0.24), with solids. That is the whole dressing of a cliff under water. Ledge
 density on the arch mounds is high (~50–120 per cell) because every riser is steep — if it looks like scales, lower the
 `0.42` chance in `placeCliffs` or gate it by `nearLandmark`.
+
+**What rock it is** (v11.396; ROCKS.md; world.js `ROCK`, `rockAt`, `rockName`, `rockTint`). To v11.395 every rock was one basalt grey: the cliffs
+(`ROCK_COL`), the rubble, and the loose blocks' three greys (`ROCKT`), on a coral atoll too. Now each asks one rule, which reads the height and the fields and nothing else.
+Four fields were added for it (`FI`, `NF` 10 → 14): `lime` a reef's limestone, 0–1; `cut` the metres of volcano gone from over the spot (`L.wear` × (1 − u) for the rain's
+wear, the valley's cut, the slide's); `pil` erupted under the sea, 0–1, over 40 m above to 60 below the record's `ws` (the shore it was built to, sunk since: 0 on a growing one, m122 −141, m109 −597, 1e4 on one that never reached
+the air); `wth` log₁₀ of the years in the weather (the surface's age, or on a volcano a million years dead its death's, `R.dead`). The kinds, each laid over the last: shield basalt; rust (`rotA` 5.2–6.8 of `wth`, half
+in the lee, a third under the sea); the cooked core (`coreC`, 450–1,300 m of `cut`); pillow lava, black glass going ochre over `glassA` 3–5 of the age; limestone, greyer from −60 to −500. The land's bare ground is it a little darker (then the
+crusts, the clay and the lava as v11.294 has them); rubble 1.2 of it. **The blocks** (far.js, chunks.js `makeInstanced`) keep their draws, so none has moved or changed how light it is against its neighbours: only the grey is now the
+place's rock. A slide's fan is broken flank, grey, not pillows. **The sand under water** (`SAND_K`): a young volcano's is its own black at the strand and gains the reef's crumbs from −4 to −16 m: 95% where the sand lies deep (`sub` under 0.42: the lee), 30%
+where waves keep it to rubble, none on a rift. The first try had it black all round, and the start's shot went dark; the lee's white pockets off flows of a few thousand years are Kona's. **Cinder** (`CINDER`): maroon patches along a
+rift arm's crest on land. **The cost:** a vertex's colour 0.1 to 0.15 µs more where rock or sand shows, of ~3 with its sample; nothing a frame. `rock()` in the console names what is under you. test/rock.js.
+
+**Walls in air — the rain and the layers** (v11.395; the person, 25 Dec 2026, of the slabs on a mountain: *"rocks growing (and shrinking) as you
+move about. Looks incredibly bad"*; the same slabs under water *"look so good"*). A slab ends 450 m off; under water the veil has closed by then, in
+air the wall is seen from 30 km, so they were a patch round the player. Nothing placed near the player can dress such a wall, so what
+dresses it is the ground's own. The rule is the physics', not an exception for mountains: rain falls on land and not under the sea.
+- *The shape* (world.js `RAIN`): a face cut by a collapse (the scar loop of `islandH`) or a deep valley's side (`vlyCut`, over `RAIN.wall` m tall) has
+  three sizes of ridge and groove down it (`rainCut`: ~1,100, 300 and 90 m apart, uneven, wandering), the rim biting back at each groove's head and a cone
+  of debris at its mouth, and a profile steep at the rim and lying out at the foot (`rainFace`). It comes in by the ground's height over the sea
+  (`RAIN.h`), the scar's age (`RAIN.age`) and how wet its side is (`RAIN.dry`); under the sea a scar is v11.394's. The outline of a scar in air
+  wanders along its own length (`scarWan`), so the face does not fold; the ground is only ever lowered, within the scar's own depth, so the region's bound tables hold.
+- *The layers* (scene.js `ROCK_L`): a shield is thousands of flows, seen edge on in a wall. Bands 9, 37 and 131 m thick by the height of the pixel, some with a
+  clinker-red top, wandering, coming and going in patches, on bare ground steeper than ~45°; each size fades before a pixel spans it. The one
+  piece of GLSL is in the cells', the regions' and the horizon's ground, and a cell weighs it by the far mesh's normal (`aFarN`), so there is no hand-over to see.
+- *Far off* the horizon's lattice is 100 m (200 on low): a quad on a face steeper than 45° whose middle is off by over 15 m is drawn 4×4 (`HZ_SHORE.rise`, `wall`), as the shore is.
 
 ## Contact
 
