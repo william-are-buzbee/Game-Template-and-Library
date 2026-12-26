@@ -18422,3 +18422,32 @@ About 5.3 s of each is the shot itself (up, the turn, the climb), so the wait is
 **Checked:** test/hold.js: which cells the flyer waits for (the nine, those ahead, none behind); the rocks there first. test/horizon.js: only what is asked for is begun; one put back half built is finished; the title's order. The far land of six islands, old build against new: every vertex, colour, normal and triangle the same. The climb drawn on both tiers with nothing built past what it waits for, beside one with everything built: no difference to be seen.
 
 **Unseen, ask:** is the soarer's start short enough now? What is left is mostly the shot's own length.
+
+## v11.395 — the mountains' walls (26 December 2026)
+
+The person: *"you see a 'mountain' that looks right far away but spontaneously grows these rocky, almost rainbow colored [rocks] … maybe 20% of the screen has rocks growing (and shrinking) as you move about. Looks incredibly bad. Should just be totally removed tbh. But the exact same thing looks awesome underwater … I want the generation to produce beautiful mountains."* And of the plan: *"Go ahead with 1-3."*
+
+They were the ledges: slabs up to 95 m wide laid on every steep face and gone 450 m off. Under water the veil has closed by then. In air the wall is seen from 30 km, so they were a patch round you. The colours were no metal: each slab's red, green and blue were varied apart.
+
+- **No slabs in air** (chunks.js `placeCliffs`, `LEDGE_UP`). A slab is laid only where all of it is under the lowest tide. From about 25 m down every one is where it was; nearer the surface they are smaller, so as to stay under.
+- **Greys, not a rainbow.** Basalt now varies in how dark it is and not in hue: the slabs, the boulders and the big rocks, near and far.
+- **The rain cuts a wall** (world.js `RAIN`, `rainCut`, `rainFace`). A tall steep face above the sea has ridges with grooves between them, in three sizes (about 1,100, 300 and 90 m apart), a rim bitten back at each groove's head, and a slope of debris at the foot that the green climbs. It is on the walls the collapses left (m168's two, up to 900 m tall) and the sides of deep valleys. It is no exception for mountains: rain falls on land and not under the sea. The fresher the scar and the drier its side, the less of it. It is the ground itself, so it is the same at any distance and you can stand on it.
+- **The lava's layers** (scene.js `ROCK_L`, horizon.js `HZ_ROCK`). Bands by height, 9, 37 and 131 m thick, some with a rust-red top, on bare ground steeper than about 45°. The same few lines draw them on the ground near you, farther off and at the horizon, so there is no hand-over.
+- **The walls at the horizon** are drawn four times finer where the 100 m lattice missed a groove by over 15 m (`HZ_SHORE.rise`, `wall`), as the shore is.
+- **Two old faults.** The rim of a scar had a row of sawteeth, and a sheer step of up to 59 m running along its head: the depth in from the outline was measured by a square root whose slope there is infinite; and a rim that sharp fell between the points of the farther ground, 18 m apart. It is rounder now. And the shading of hollows was off by up to a tenth at a cell's edge on steep ground, a faint line down the wall.
+
+The walls have moved: a scar's outline above the sea is drawn anew, mostly within 600 m of where it was. Below the sea it is as it was.
+
+**What it cost** (a session's machine; before the last change of the rim's rounding, which adds no work):
+
+| | v11.394 | v11.395 |
+|---|---|---|
+| the world's load | 0.92 s | 0.97 s |
+| a sample of the ground, over five windows | 0.81 to 1.93 µs | 0.80 to 2.08 µs |
+| the horizon's land, all of it built | 1,400,262 triangles | 1,456,528 |
+
+What a frame asks of the GPU is within 10% of what is kept at all ten of test/gpu.js's places. At the wall itself it is still to be measured.
+
+**Checked so far:** test/region.js, horizon.js and origins.js; types and lint. Looked at on high: the wall from 200 m to 10 km, its foot, a valley on m122, m168's caldera, the slabs at 63 m down beside v11.394's; the wall on low. The rest of the tests are running.
+
+**Unseen, ask in this order:** (1) The wall near and far, `at(-27700,857,-14300,-0.74,0.1)`, then fly at it: does anything still grow? (2) Are the layers too strong or too faint? (3) The slabs under water in grey: still good? (4) Not done, and yours to ask for: small stones close up on a wall, sized to fade before they show.

@@ -465,6 +465,28 @@ const _islNew=()=>({isl:0.5,bare:0.5,carb:0.5,h:0.5,hs:0.5,rw:0.5,cw:0.5,young:0
 const AN_N=1024,AN_K=[[1.6,11],[1.2,29],[2.2,150],[2.5,99],[3.0,131],[2.4,77],[4.0,211]]; // v11.138: the seventh the flank's canyons' wander
 function anTables(ns){const T=new Float32Array(AN_K.length*(AN_N+1));for(let k=0;k<AN_K.length;k++)for(let i=0;i<=AN_N;i++)T[k*(AN_N+1)+i]=angNoise(i/AN_N*TAU,AN_K[k][0],AN_K[k][1]+ns);return T;}
 function anT(T,k,a){let u=a*(AN_N/TAU);u-=Math.floor(u/AN_N)*AN_N;const i=Math.min(AN_N-1,Math.floor(u)),t=u-i,q=k*(AN_N+1)+i;return T[q]+(T[q+1]-T[q])*t;}
+// The rain on a steep face (v11.395; the person, 25 Dec 2026, of a mountain's walls: "a big mountain but maybe 20% of the screen has rocks growing (and
+// shrinking) as you move about"). In air a tall face is cut by the water that runs down it: sharp ridges with rounded grooves between them, the rim biting
+// back into each groove's head, and at the foot the cones of what came down (the walls of the Nā Pali coast, Kaua'i, and the Ko'olau, O'ahu). Under the sea
+// nothing runs, and a face keeps the blocks it broke in (chunks.js placeCliffs). So a wall's shape is the ground's own, the same at every distance.
+// rainCut(S, x, L, ns): how far out the face stands at S m along it and x of the way down (0 the rim, 1 the foot's end), in spacings L: over 0 on a
+// ridge, a little under 0 before a groove's mouth, its cone. Three sizes of ridge (k0 spacings apart, 1, and 1/k2; a0, a1, a2 how far each stands out),
+// uneven and wandering down the face, the smallest gone by two thirds of the way; `most`, of the face's width, is the most L counts for.
+// rainFace(x): the fall, 0 to 1: steep at the rim and lying out to nothing at the foot, 1 − (1 − x)^p, the rim rounded over r. w: the face's width to its
+// depth and the scar's own (10: ww); wan: how far a scar's outline wanders, of its E. Where: h, the ground's height over the sea, from none to whole;
+// age, Myr since the scar; dry, what the dry side has of it; wall, the relief a valley's side needs, m; L the spacing on a scar's wall, vL a valley's, m
+const RAIN={L:300,k0:3.7,a0:2.6,a1:1.2,k2:3.3,a2:0.28,most:0.5,w:1.05,wan:0.8,p:2.1,r:0.11,h:[20,140],age:[0.02,0.2],dry:0.55,wall:[110,260],vL:260};
+function rainCut(S,x,L,ns){const h=ns&127,wn=0.6*L*x*(vnoise(S/(1.7*L)+13+ns,x*1.6+5)-0.5),u=(S+wn)/L,
+    f0=u/RAIN.k0+1.5*(vnoise(u*0.21+29+ns,3.5)-0.5),i0=Math.round(f0),r0=1-2*Math.abs(f0-i0), // r: 1 on a ridge, 0 in the middle of a groove
+    f1=u+1.7*(vnoise(u*0.43+61+ns,7.5)-0.5),i1=Math.round(f1),r1=1-2*Math.abs(f1-i1),
+    f2=u*RAIN.k2+0.9*(vnoise(u*1.3+17+ns,x*2.5+31)-0.5),i2=Math.round(f2),r2=1-2*Math.abs(f2-i2),
+    m=0.55+0.9*vnoise(u*0.31+7+ns,x*0.8+19); // some of a wall cut deeper than the rest
+  const c=RAIN.a0*r0*Math.sqrt(r0)*(0.3+0.7*hash(i0&255,11+h))+m*(RAIN.a1*Math.pow(r1,1.35)*(0.35+0.65*hash(i1&255,41+h))+RAIN.a2*Math.pow(r2,1.3)*(0.3+0.7*hash(i2&255,73+h))*Math.max(0,1-1.4*x));
+  return c*(x<0.72?(0.5+2*x)*(1-x/0.72):Math.max(-0.22,1.94*(0.72-x)));}
+// a scar's outline above the sea wanders along its own length (v11.395), so the face is one face from rim to foot, as steep all along; below the sea it
+// wanders by the place, as it did to v11.394 (a face may fold back on itself there: a second step part-way down). S the metres along the outline; m either way of its curve
+function scarWan(S,E,ns){return E*RAIN.wan*2*(vnoise(S*0.00033+ns,9.5)-0.5+0.35*(vnoise(S*0.00091+ns,31.5)-0.5));}
+function rainFace(x){const r=RAIN.r;if(x<=0)return 0;x=x<2*r?x*x/(4*r):x-r;x/=1-r;return x>=1?1:1-Math.pow(1-x,RAIN.p);} // the face's fall, 0 at the rim to 1
 // ---------- the valleys (v11.151) ----------
 // analysis_archipelago §10.8 (the person, 15 Nov 2026: "Merge them, go ahead with the coast by its valleys"). The sixth blind sheet's tells were the
 // halo — the shallows round a high island an even band echoing its coast — and the land's spokes; Earth's barrier islands are uneven by their
@@ -485,7 +507,10 @@ function vlyCut(V,LR,tl,top,av,rw,wet,dB){let cut=0;const M=V.M,n0=V.n0,k0=Math.
     const sv=tl>0?tl/tlh:0,hw=M[o+2]*(1-0.65*sv),lat=Math.abs(d)*rw;if(lat>=hw)continue;
     const dm=dB>0?dB*M[o+4]/V.dmM:M[o+4],dr=Math.min(1,wet*M[o+3])*V.mat;let flo=tl>=0?-dm+(M[o+5]+dm)*Math.pow(sv,V.p):-dm+V.g*tl*LR;
     flo-=0.65*(flo-1)*smooth(-8,-2,flo)*smooth(10,4,flo); // the delta's flat where the floor meets the sea
-    const w=smooth(hw,0.2*hw,lat)*(tl>0?smooth(tlh,tlh-0.05,tl):1),c=Math.max(0,top-flo)*V.mat*lerp(1,Math.min(1,wet*M[o+3]),sv)*w;if(c>cut)cut=c;if(w*dr>_vy.m){_vy.m=w*dr;_vy.mf=flo;}} // the mouth at its floor whatever its rain (cut to the sea of its day), the rain how far up
+    const w=smooth(hw,0.2*hw,lat)*(tl>0?smooth(tlh,tlh-0.05,tl):1),dp=Math.max(0,top-flo)*V.mat*lerp(1,Math.min(1,wet*M[o+3]),sv);let wv=w;
+    // v11.395: a tall side is a rain-cut face (RAIN), its grooves running down to the floor; a low one the smooth side it was
+    if(tl>0&&dp>RAIN.wall[0]){const kw=smooth(RAIN.wall[0],RAIN.wall[1],dp)*smooth(tlh,tlh-0.05,tl),x=(hw-lat)/(0.8*hw),am=Math.min(RAIN.most,RAIN.vL/hw)*lerp(RAIN.dry,1,Math.min(1,wet));if(kw>0&&x<1.6)wv=lerp(w,rainFace(x-am*rainCut(tl*LR,clamp(x,0,1),RAIN.vL,2*k+(d<0?1:0))),kw);}
+    const c=dp*wv;if(c>cut)cut=c;if(w*dr>_vy.m){_vy.m=w*dr;_vy.mf=flo;}} // the mouth at its floor whatever its rain (cut to the sea of its day), the rain how far up
   if(tl<0)return cut;
   const Q=V.S,n1=V.n1,k1=Math.floor((av-V.so)/TAU*n1)|0;
   for(let j=-1;j<=1;j++){let k=((k1+j)%n1)|0;if(k<0)k+=n1;const o=k*6,tlh=Q[o+1];if(tl>=tlh)continue;let d=av-Q[o];d-=TAU*Math.round(d/TAU);
@@ -600,9 +625,18 @@ function islandH(R,x,z,o,plx,plz){
   // their line wandering by E over ~1.4 km (spurs and re-entrants); where two overlap, the deeper. Lowering only, so the bound tables hold; under the
   // sea its floor carries the debris' hummocks (never above the ground it was cut from); its floor's fresh rock (young) and rubble (cw) for the fields
   let cw=0;if(R.coll){const C=R.coll;let lw=0,lq=0,lk=-1;
-    for(let k=0;k<C.length;k+=RG_CL){const u=lx*C[k]+lz*C[k+1],t=u-C[k+2],E=C[k+13];if(t<=-E||u>=C[k+9])continue;const Lh=C[k+3],Wh=C[k+4],W=t<Lh?Wh*Math.sqrt(Math.max(0,t)/Lh):Wh*(1+C[k+5]*(t-Lh)),v=Math.abs(lz*C[k]-lx*C[k+1]);if(v>=W+E)continue;
-      const D=rgClD(u,C[k+2],C[k+6],C[k+7],C[k+8],C[k+9]);if(D<=1)continue;const q=v/Wh,e=Math.min(t-Lh*Math.min(1,q*q),W-v)+E*clamp((fbm(lx*0.0007+C[k+14],lz*0.0007+C[k+15],2)-0.5)*2.5,-1,1);if(e<=0)continue;
-      const f=smooth(0,C[k+10]*D,e);if(D*f>lw){lw=D*f;lq=f;lk=k;}}
+    for(let k=0;k<C.length;k+=RG_CL){const u=lx*C[k]+lz*C[k+1],t=u-C[k+2],E=RAIN.wan*1.35*C[k+13];if(t<=-E||u>=C[k+9])continue;const Lh=C[k+3],Wh=C[k+4],v=Math.abs(lz*C[k]-lx*C[k+1]);if(v>=Wh*(1+C[k+5]*Math.max(0,t-Lh))+E)continue;
+      const D=rgClD(u,C[k+2],C[k+6],C[k+7],C[k+8],C[k+9]);if(D<=1)continue;const q=v/Wh,sq=2*Lh/Wh*q,kl=smooth(RAIN.h[0],RAIN.h[1],h),
+        e0=Math.min((t-Lh*q*q)/Math.sqrt(1+sq*sq),Wh*(1+C[k+5]*(t-Lh))-v), /* v11.395: the distance to the curve (its value over its slope): to v11.394 along the axis alone, and by the square root W, whose slope at the scar's top is infinite — a sheer step of up to 59 m along the headwall's rim */
+        S=kl>0?(lz*C[k]<lx*C[k+1]?-1:1)*(t<Lh?0.8*Wh*Math.atan2(v,Lh-t):0.8*Wh*HPI+t-Lh):0,wa=kl>0?scarWan(S,C[k+13],C[k+14]):0,
+        e=e0+(kl<1?lerp(C[k+13]*clamp((fbm(lx*0.0007+C[k+14],lz*0.0007+C[k+15],2)-0.5)*2.5,-1,1),wa,kl):wa);if(e<=0)continue;
+      const w=C[k+10]*D;let f=smooth(0,w,e);
+      // v11.395: above the sea the rain has the face (RAIN): the ground there by how high it stands, how long the scar has been open and how wet its side is
+      if(kl>0){const sl=hyp2(x-R.x,z-R.z)/Math.max(r,1),dw=(scarWan(S+30,C[k+13],C[k+14])-wa)/30*kl,sd=Math.sqrt(1+dw*dw),wr=RAIN.w*w/Math.min(sl,1.8)*sd; /* sl: the world's metres to one of the record's here (its lobe, its oval); sd: the outline's slant */
+        if(e<1.6*wr){const rk=smooth(RAIN.h[0],RAIN.h[1],h-D*f)*smooth(RAIN.age[0],RAIN.age[1],Math.pow(10,C[k+19]-6));
+          if(rk>0){const L=RAIN.L/sl,am=Math.min(RAIN.most,L/wr)*lerp(RAIN.dry,1,smooth(0.25,0.85,expoW)),x=e/wr;
+            f=lerp(f,rainFace(x-am*rainCut(S+0.7*Math.min(e,wr)*dw/(sd*sd),clamp(x,0,1),L,ns+k)),rk);}}}
+      if(D*f>lw){lw=D*f;lq=f;lk=k;}}
     if(lk>=0){const k=lk,u=lx*C[k]+lz*C[k+1],sea=smooth(C[k+8],C[k+8]+1500,u);h-=lw;hSmooth-=lw;cQ=lq;const wl=smooth(C[k+18]-RG_COLL.sh,C[k+18],h);young=Math.max(young,lerp(C[k+11],C[k+16],wl)*lq);age=Math.min(age,lerp(age,C[k+19],lq));cw=lerp(C[k+12],C[k+17],wl)*lq; /* above the deepest shore since (wl) the land's: soil, sand or reef within 0.15 Myr; below it the deep sea's */
       if(sea>0)h+=0.4*lw*sea*smooth(0.5,0.68,fbm(lx*0.004+C[k+15],lz*0.004+C[k+14],3));}} // the hummocks: 40% of what was taken at most, beyond the old coast
   // v11.295: the young flows' relief (AGE.rl above): the buried flow's thickness by its own age, the surface's levees, rubble or billows by its own
