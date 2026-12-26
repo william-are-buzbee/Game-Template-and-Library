@@ -861,6 +861,8 @@ const ROCKT = [
 // a rock entry: a kit (geo, lumps, top, foot) or a single block (BOULDER_G with its {d:1} collider), the rock material, the palette. The blocks share
 // one geometry (v11.157): the far layer draws them all as one instanced mesh a region
 const BOULDER_G = boulderGeo();
+// a broken length of basalt column (v11.398; far.js colHeaps): corners 1 from its axis (y), its ends at 1 and −1
+const COLPIECE = {id: 'colpiece', geo: merge([part(G.cyl(1, 1, 2, 6), 0, 0, 0, W)]), col: [{p: 1}], mat: MATROCK};
 function rock(id, k, o) {
   return Object.assign(
     k ? {id: id, geo: k.geo, lumps: k.lumps, top: k.top, foot: k.foot} : {id: id, geo: BOULDER_G, col: [{d: 1}]},

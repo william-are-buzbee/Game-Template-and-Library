@@ -39,22 +39,22 @@ function addEllipsoid(ch,W){
 // plane n.x <= DINR becomes ((W^-T n) . (p - c)) <= DINR, normalised.
 const DN=(function(){const t=(1+Math.sqrt(5))/2,out=[];for(const a of [1,-1])for(const b of [1,-1]){out.push([a,0,b*t]);out.push([0,a*t,b]);out.push([a*t,b,0]);}return out.map(v=>{const l=Math.hypot(v[0],v[1],v[2]);return [v[0]/l,v[1]/l,v[2]/l];});})();
 const DINR=0.7946544723; // the inradius of a dodecahedron of circumradius 1 (flora.js rockGeo builds the drawn rock on the same figure)
-function addRock(ch,W){
+function addRock(ch,W,HX){ // HX (v11.398): not the dodecahedron but a length of hexagonal column, its corners at 1 from its axis (y), its ends at 1 and −1
   const a=W[0],d=W[1],g=W[2],b=W[4],e=W[5],h=W[6],c=W[8],f=W[9],i=W[10]; // rows (a b c / d e f / g h i) of the 3x3
   const A=e*i-f*h,B=-(d*i-f*g),C=d*h-e*g,det=a*A+b*B+c*C;if(Math.abs(det)<1e-9)return;
   const id=1/det;
   // the inverse, by rows: r0=(A, -(b*i-c*h), (b*f-c*e)) ...; W^-T n = (col0 of Winv . n, col1 . n, col2 . n) = (rows of Winv^T)
   const i00=A*id,i01=-(b*i-c*h)*id,i02=(b*f-c*e)*id,i10=B*id,i11=(a*i-c*g)*id,i12=-(a*f-c*d)*id,i20=C*id,i21=-(a*h-b*g)*id,i22=(a*e-b*d)*id;
   const cx=W[12],cy=W[13],cz=W[14],pl=new Float32Array(48);
-  for(let k=0;k<12;k++){const n=DN[k];let nx=i00*n[0]+i10*n[1]+i20*n[2],ny=i01*n[0]+i11*n[1]+i21*n[2],nz=i02*n[0]+i12*n[1]+i22*n[2];const nl=len3(nx,ny,nz);nx/=nl;ny/=nl;nz/=nl;
-    pl[k*4]=nx;pl[k*4+1]=ny;pl[k*4+2]=nz;pl[k*4+3]=DINR/nl+nx*cx+ny*cy+nz*cz;}
-  const br=Math.max(len3(W[0],W[1],W[2]),len3(W[4],W[5],W[6]),len3(W[8],W[9],W[10]));
+  for(let k=0;k<12;k++){const n=HX?HEXN[k]:DN[k];let nx=i00*n[0]+i10*n[1]+i20*n[2],ny=i01*n[0]+i11*n[1]+i21*n[2],nz=i02*n[0]+i12*n[1]+i22*n[2];const nl=len3(nx,ny,nz);nx/=nl;ny/=nl;nz/=nl;
+    pl[k*4]=nx;pl[k*4+1]=ny;pl[k*4+2]=nz;pl[k*4+3]=(HX?(k<6?HEXR:1):DINR)/nl+nx*cx+ny*cy+nz*cz;}
+  const lx=len3(W[0],W[1],W[2]),ly=len3(W[4],W[5],W[6]),lz=len3(W[8],W[9],W[10]),br=HX?Math.hypot(Math.max(lx,lz),ly):Math.max(lx,ly,lz);
   const s={t:4,x:cx,y:cy,z:cz,pl:pl,br:br};ch.solids.push(s);hashAdd(ch,s,cx-br,cx+br,cz-br,cz+br);solidBound(ch,cx,cy,cz,br);
 }
-// A standing hexagonal column (v11.397, pillars.js): its six sides, w from its middle, its foot and its top, as a rock's planes (the top's filling the four left over)
-const PRISM_N=[0,1,2,3,4,5].map(k=>[Math.cos(k*TAU/6),Math.sin(k*TAU/6)]);
-function addPrism(ch,x,z,y0,y1,w){const pl=new Float32Array(48);for(let k=0;k<12;k++){const n=k<6?PRISM_N[k]:null;pl[k*4]=n?n[0]:0;pl[k*4+1]=n?0:k===6?-1:1;pl[k*4+2]=n?n[1]:0;pl[k*4+3]=n?n[0]*x+n[1]*z+w:k===6?-y0:y1;}
-  const R=w*1.1547,cy=(y0+y1)/2,s={t:4,x:x,y:cy,z:z,pl:pl,br:Math.sqrt(R*R+(y1-y0)*(y1-y0)/4)};ch.solids.push(s);hashAdd(ch,s,x-R,x+R,z-R,z+R);solidBound(ch,x,cy,z,s.br);}
+// A standing hexagonal column (v11.397, pillars.js): its six sides, w from its middle, its foot and its top, as a rock's planes (the top's filling the four left over). kx, kz (v11.398): how the top slopes along x and z; y1 is its middle's height
+const PRISM_N=[0,1,2,3,4,5].map(k=>[Math.cos(k*TAU/6),Math.sin(k*TAU/6)]),HEXR=Math.sqrt(3)/2,HEXN=[0,1,2,3,4,5,6,7,8,9,10,11].map(k=>k<6?[PRISM_N[k][0],0,PRISM_N[k][1]]:[0,k%2?-1:1,0]);
+function addPrism(ch,x,z,y0,y1,w,kx,kz){const pl=new Float32Array(48),q=1/Math.sqrt(1+kx*kx+kz*kz);for(let k=0;k<12;k++){const n=k<6?PRISM_N[k]:null,u=k>6;pl[k*4]=n?n[0]:u?-kx*q:0;pl[k*4+1]=n?0:u?q:-1;pl[k*4+2]=n?n[1]:u?-kz*q:0;pl[k*4+3]=n?n[0]*x+n[1]*z+w:u?(y1-kx*x-kz*z)*q:-y0;}
+  const R=w*1.1547;y1+=Math.hypot(kx,kz)*R;const cy=(y0+y1)/2,s={t:4,x:x,y:cy,z:z,pl:pl,br:Math.sqrt(R*R+(y1-y0)*(y1-y0)/4)};ch.solids.push(s);hashAdd(ch,s,x-R,x+R,z-R,z+R);solidBound(ch,x,cy,z,s.br);}
 // Lumps: {x,y,z,r,s,rot} (a rock lump: a dodecahedron of circumradius r, stretched s and tilted rot, through m) or
 // {x,y,z,r} (a plain sphere of radius r*rs through m's translation).
 const LM4=new THREE.Matrix4(),LQ=new THREE.Quaternion(),LE=new THREE.Euler(),LV=new THREE.Vector3(),LS=new THREE.Vector3();
@@ -68,6 +68,7 @@ function addFloraSolids(ch,f,m,x,y,z,inst,soft){ // soft: a swaying plant — it
     if(c.s){T4.set(c.s[0],c.s[1],c.s[2]).applyMatrix4(m);addSolid(ch,T4.x,T4.y,T4.z,c.s[3]*sm);}
     else if(c.e){LV.set(c.e[0],c.e[1],c.e[2]);LS.set(c.e[3],c.e[4],c.e[5]);LQ.identity();LM4.compose(LV,LQ,LS).premultiply(m);addEllipsoid(ch,LM4.elements);}
     else if(c.d){LV.set(0,0,0);LS.set(c.d,c.d,c.d);LQ.identity();LM4.compose(LV,LQ,LS).premultiply(m);addRock(ch,LM4.elements);}
+    else if(c.p)addRock(ch,e,true); // a piece of a column (v11.398)
     else{T4.set(c.a[0],c.a[1],c.a[2]).applyMatrix4(m);const ax=T4.x,ay=T4.y,az=T4.z;T4.set(c.b[0],c.b[1],c.b[2]).applyMatrix4(m);addCapsule(ch,ax,ay,az,T4.x,T4.y,T4.z,c.r*sh);}
   }
   if(f.pads)for(const p of f.pads){T4.set(p.x,0,p.z).applyMatrix4(m);addPad(ch,T4.x,T4.y,T4.z,p.r*sh,Math.max(0.12,p.h*sy),x,z,inst);}

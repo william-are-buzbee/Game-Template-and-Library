@@ -552,9 +552,9 @@ function placeBigSolids(ch){
 function* placeRockSolids(ch){
   const own=[];
   for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){const i=ch.i+di,j=ch.j+dj;if(!gridIn(i,j))continue;const L=yield* rocksGen(i,j);
-    for(const s of L){if(!di&&!dj){own.push(s);addFloraSolids(ch,s.f,s.m,s.x,s.y,s.z,null,false);continue;}
+    for(const s of L){if(!di&&!dj)own.push(s); // a cell's own may lie over its line: what a columned face shed rolled there (v11.398)
       if(s.x+s.r<ch.x0||s.x-s.r>ch.x0+CELL||s.z+s.r<ch.z0||s.z-s.r>ch.z0+CELL)continue;addFloraSolids(ch,s.f,s.m,s.x,s.y,s.z,null,false);}}
-  if(own.length){const c=new THREE.Color(),im=new THREE.InstancedMesh(BOULDER_G,MATROCKB,own.length);im.layers.set(1);shadowCaster(im,MATROCKB,ch.sphere);
+  const all=own.splice(0);for(const G of [BOULDER_G,COLPIECE.geo]){own.length=0;for(const s of all)if(s.f.geo===G)own.push(s);if(!own.length)continue;const c=new THREE.Color(),im=new THREE.InstancedMesh(G,MATROCKB,own.length);im.layers.set(1);shadowCaster(im,MATROCKB,ch.sphere);
     for(let i=0;i<own.length;i++){im.setMatrixAt(i,own[i].m);c.setRGB(own[i].col[0],own[i].col[1],own[i].col[2]);im.setColorAt(i,c);}instLocal(im,own,ch.ox,ch.oz,q=>q.m);
     im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;ch.group.add(im);ch.meshes.push(im);ch.shBig.push(im);}
 }
@@ -629,19 +629,19 @@ function pilCell(ch,tg,fn,tw){const L=ROCK_L.ny;let P=null,K=null;
   if(P){for(let n=0;n<GR*GR;n++)if(!P[n])P[n]=pilAble(ch.fg.subarray(n*NF,(n+1)*NF));tg.setAttribute('aPil',new THREE.BufferAttribute(P,1));ch.pk=K;}}
 // the flow that pooled, if one did, at a point of the cell: its floor's height there, its thickness and how much of a bare steep face it is (the shader's pilHit up to its march); null: none
 const PIL_AT={b0:0,t:0,w:0};
-function pilAt(ch,x,z,h,k,rise){const rw=pilWarp(x,z);let i=Math.floor((h+rw)/PIL.t);if(!pilSel(i)){if(!rise||!pilSel(++i)||h+rw<i*PIL.t-PIL.lap[0]*rise)return null;} /* rise: how much the ground rises across a column; one whose middle is that little under a flow's floor stands in it (PIL.lap) */ const t=k>PIL.on[0]?pilPond(x,z,i,h):0;if(!t)return null;PIL_AT.b0=i*PIL.t-rw;PIL_AT.t=t;PIL_AT.w=k;return PIL_AT;}
+function pilAt(ch,x,z,h,k,rise){const rw=pilWarp(x,z);let i=Math.floor((h+rw)/PIL.t);if(!pilSel(i)){if(!rise||!pilSel(++i)||h+rw<i*PIL.t-PIL.lap[0]*rise-PIL.fall.d)return null;} /* rise: how much the ground rises across a column; one whose middle is that little under a flow's floor stands in it (PIL.lap), or is a piece fallen from it (PIL.fall) */ const t=k>PIL.on[0]?pilPond(x,z,i,h):0;if(!t)return null;PIL_AT.b0=i*PIL.t-rw;PIL_AT.t=t;PIL_AT.w=k;return PIL_AT;}
 // The solid ones: every column of the lattice that stands in the cell, from under the ground to its own top, coloured as the ground it is painted on, and one collider each (physics.js addPrism)
 const PIL_F={id:'pillar',geo:pilGeo(),mat:MATPIL,per:60};
 function* placePillars(ch){const K=ch.pk;if(!K)return;const list=[],G=GR,col=ch.terrain.geometry.attributes.color.array,x1=ch.x0+CELL,z1=ch.z0+CELL;let nq=0;
   for(let jj=0;jj<G-1;jj++){for(let ii=0;ii<G-1;ii++){const n=jj*G+ii,ka=K[n],kb=K[n+1],kc=K[n+G],kd=K[n+G+1];if(Math.max(ka,kb,kc,kd)<=PIL.on[0])continue;nq++;
     const X0=ch.x0+ii*STEP,Z0=ch.z0+jj*STEP;for(let r=Math.ceil(Z0/PIL_ROW);r*PIL_ROW<Z0+STEP;r++)for(let q=Math.ceil(X0/PIL.w-r/2);(q+r/2)*PIL.w<X0+STEP;q++){
       const x=(q+r/2)*PIL.w,z=r*PIL_ROW,tx=(x-X0)/STEP,tz=(z-Z0)/STEP,bl=(a,b,c,d)=>a+(b-a)*tx+(c-a)*tz+(a-b-c+d)*tx*tz,h=ch.h(x,z),ha=ch.hg[n],hb=ch.hg[n+1],hc=ch.hg[n+G],hd=ch.hg[n+G+1],gx=lerp(hb-ha,hd-hc,tz)/STEP,gz=lerp(hc-ha,hd-hb,tx)/STEP,rise=Math.min(Math.hypot(gx,gz)*PIL_R,9),A=pilAt(ch,x,z,h,bl(ka,kb,kc,kd),rise);if(!A)continue;
-      const top=pilTop(q,r,h,rise,A.b0,A.t,A.w);if(top<h+0.2)continue;const foot=PIL_FOOT;let lo=h;
+      const top=pilTop(q,r,h,rise,A.b0,A.t,A.w);if(top<h+0.2)continue;const O=PIL_O,foot=O.foot,kx=O.kx,kz=O.kz;let lo=h;
       for(let e=0;e<6;e++){const ex=x+PIL_R*Math.cos((e+0.5)*TAU/6),ez=z+PIL_R*Math.sin((e+0.5)*TAU/6);lo=Math.min(lo,hOut(ch,ex,ez));}lo=Math.max(lo-1.5,foot); // its foot: under the lowest ground round it, or the flow's own floor where that hangs clear
-      const m=new THREE.Matrix4(),e=m.elements;e[0]=PIL_R;e[5]=top-lo;e[10]=PIL_R;e[12]=x;e[13]=lo;e[14]=z;
-      const L=Math.sqrt(gx*gx+1+gz*gz);list.push({m:m,v:Math.round((1-gx/L)*127)*256+Math.round((1-gz/L)*127),tint:[0,1,2].map(c=>bl(col[n*3+c],col[n*3+3+c],col[(n+G)*3+c],col[(n+G)*3+3+c])),jit:PIL_JIT});addPrism(ch,x,z,lo,top,PIL.w/2);}}
+      const m=new THREE.Matrix4(),e=m.elements;e[0]=PIL_R;e[1]=kx*PIL_R;e[5]=top-lo;e[9]=kz*PIL_R;e[10]=PIL_R;e[12]=x;e[13]=lo;e[14]=z; // its top slopes by the matrix's shear, which the shader takes out of its foot (scene.js pillarMaterial)
+      const L=Math.sqrt(gx*gx+1+gz*gz);list.push({m:m,v:Math.round(clamp((O.cap-lo)/(top-lo),0,1)*255)*65536+Math.round((1-gx/L)*127)*256+Math.round((1-gz/L)*127),tint:[0,1,2].map(c=>bl(col[n*3+c],col[n*3+3+c],col[(n+G)*3+c],col[(n+G)*3+3+c])),jit:PIL_JIT});addPrism(ch,x,z,lo,top,PIL.w/2,kx,kz);}}
     if(nq>40){nq=0;yield;}}
-  if(list.length)poolAdd(poolFor(PIL_F,PIL_F.geo,MATPIL,true,false),ch,Math.random,[],list,MATPIL);} // no draw is taken: each has its tint and its jitter; v (the pool's aVar): the way the ground there faces, x and z in a byte each (pillars.js PIL_SUN)
+  if(list.length)poolAdd(poolFor(PIL_F,PIL_F.geo,MATPIL,true,false),ch,Math.random,[],list,MATPIL);} // no draw is taken: each has its tint and its jitter; v (the pool's aVar): the share of its height from which it is jumble, then the way the ground there faces, x and z, in a byte each (pillars.js PIL_O, PIL_SUN)
 const PIL_JIT=[1,1,1];
 function addLight(ch,x,y,z,color,intensity,distance){const s={x:x,y:y,z:z,color:color,intensity:intensity,distance:distance,d:0};ch.lightSrc.push(s);lightSources.push(s);}
 function addPlume(ch,tops,n,size){

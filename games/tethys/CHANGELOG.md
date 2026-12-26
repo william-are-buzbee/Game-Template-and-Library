@@ -18514,3 +18514,32 @@ At test/gpu.js's ten places every count is within 10% of test/gpu.json, but for 
 solid columns where the paint showed a whole one; test/pillars.js holds that. New: test/pillars.js (nine rules) and test/pillars_page.js (the shader against the processor). CI found what this session had not: test/census.js and test/ledger.js load a list of files of their own, without the new one; they have it now, and test/perf.js knows it. Tests: smoke on both tiers, creative, live, fly, falls, probe, rock, cells, pool, physics, hold, horizon, region and the rest of the land's; gpu.js at its ten places (it found the columns' shader was not in the boot's warm-up: a stall at the first cliff), flatten, three187; types and lint.
 
 **Unseen, ask in this order:** (1) m122's rusty wall, `at(46973,562,-15835,0.11,0,37)`, then `hover()` and fly at it and back off: does anything still grow or jump, most of all between 300 and 400 m? (2) Too many bands, or too few? One number. (3) m168's black ones under the caldera's rim, `at(-24652,1850,-27130,-3.07,0,31)`: in shade they are darker than the wall. Too dark? (4) Under water, `at(-27485,-20,-39902,1.35,0.05,35)`. (5) Do they look odd close up? The person asked of a picture whether rock does that. It does: upright, a near-level band, broken back in steps. But a real one has a heap of broken columns at its foot and a jumbled cap over it, and is narrower (0.5 to 2 m, ours 2.6). The heap and the cap are offered.
+
+## v11.398 — the columns' cap and their heaps (26 December 2026)
+
+The person, of a picture of the columns: *"Is that normal for that type of rock? Like it climbs up a cliff face like that? If that's what it does due to physics, then sweet. But I figured I'd ask since it just looks a little odd."* It is what the rock does, but ours lacked two things a real one has. Offered both; the person: *"yes please, focus on the heap and the cap. Glad to know it's believable and that we can make it work in game."*
+
+- **The cap** (pillars.js `PIL.cap`): the top of a pooled flow cools fast and from every side, so it shatters where the foot of it makes columns. The upper two fifths of every pooled flow is now that jumble: blocks sloping every way, shattered into shards, riding on the columns and running back into the wall. The band was a fence stood on the wall; now it is a layer in it. Where columns broke away in steps
+  their cap went with them, and a third of the steps have a piece lying on them.
+- **At their feet** (`PIL.fall`) broken rock is banked against the first columns, less the steeper the wall, none on a sheer one. The feet no longer hang in a row of teeth.
+- **The heaps** (far.js `colHeaps`): what breaks off rolls down the steepest way until the ground is gentle enough for broken rock to rest on (37°), and piles up there: lengths of column up to 6 m, and blocks of the cap. So they lie along the foot of the wall, in the wood on m122, on the sea's floor under the drowned ones, more where a gully brings them together, none stuck on a
+  sheer wall. The same near and far, as the boulders are, and solid.
+- **Painted and solid alike**, as before: from afar the wall's shader draws the cap and the banked rock too, and it is the same picture where the solid ones take over (looked at from 330, 380 and 430 m).
+
+**What it cost:** at a wall with columns 8% of the frame on the low tier, nothing to speak of on high; nowhere else anything. Test/fill.js, software WebGL, 1600×900, 140 m from m122's wall: a proxy for the GPU's time, not the time. **With v11.397's, that wall is about a quarter dearer on low than it was before there were columns.**
+
+| | v11.397 | v11.398 | |
+|---|---|---|---|
+| at that wall, **low**: the frame | 955 ms | 1,031 ms | ×1.08 |
+| of it the columns / the blocks | 75 / 20 ms | 117 / 35 ms | |
+| at that wall, high: the frame | 2,786 ms | 2,813 ms | ×1.01 |
+| of it the columns / the blocks | 258 / 92 ms | 329 / 133 ms | |
+| a wall's cell made (21 cells, the mean, two runs) | 25.3, 25.4 ms | 26.1, 25.8 ms | ×1.02 |
+| a cell's blocks, by m168's wall, spread over frames | 95 ms | 102 ms | ×1.07 |
+| the whole bundle's load, the world built (one run) | 3.0 s | 3.0 s | |
+
+At test/gpu.js's ten places nothing compiles at first sight and every count is within 10% of test/gpu.json but the uniforms at three: open 1,068 to 1,186, glide 1,536 to 1,691, peak 1,190 to 1,330. Most of that was there already (peak stood at 1,292 in v11.397); this version's part is about 40, the pieces of columns being one draw more a region. Their lines in test/gpu.json are updated.
+
+**Checked:** looked at on high: m122's wall from 70 m to 430, solid and painted; the heaps in the wood from 30 m; m168's cliff; under water at 18 and 20 m. On low: m122's wall and m168's. test/pillars.js has two rules more (the jumble and the banked rock; the heaps) and test/pillars_page.js holds the new halves together. Tests: pillars, pillars_page, smoke on both tiers, creative, live (low), fly, falls, probe, rock, cells, pool, physics, hold, horizon, region, zones, age, variety, tilereach, farlod, records, flatten_unit, census, ledger; gpu.js at its ten places, flatten, three187; types and lint.
+
+**Unseen, ask in this order:** (1) `at(46965,565,-15905,0.11,0,37)`, 70 m from m122's wall: rock now, or still odd? (2) The heap below it in the wood, `at(46800,524,-15878,0.2,-0.05,37)`, then `hover()`: too much rubble, or too little? (3) Are the caps too tall against the columns (two fifths)? One number. (4) From 330 m, `at(46985,560,-15645,0.11,0,37)`: fly in and out; does anything jump? (5) Under water, `at(-27440,-18,-39900,1.35,-0.1,35)`.

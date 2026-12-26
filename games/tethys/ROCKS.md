@@ -73,7 +73,10 @@ over and under them, wherever a steep face cuts the pool.
 - **Drawn twice from one rule:** the wall's own shader draws them at every distance, and within 405 m solid ones stand in exactly the same places, their tops steps you can stand on. The how: DESIGN.md "Columns".
 - 26 Dec 2026, the person, of the first pictures: *"Is that normal for that type of rock? Like it climbs up a cliff face like that? If that's what it does due to physics, then sweet … it just looks a little odd."* Measured: the flows tilt 3.5° in the middle, 9 in 10 under 7°, as a shield's do; the
   steep run in the picture was the wall coming at the camera. The steps are real (such cliffs are "traps", from the Swedish for stairs). What a real one has and ours has not: a heap of broken columns at its foot, without which a thin row is a fence stood on a wall; and a cap, the flow's top cooled fast into a jumble (the
-  entablature). And ours are 2.6 m across where most real ones are 0.5 to 2, so that they read from farther. Offered, not decided: the heap and the cap.
+  entablature). And ours are 2.6 m across where most real ones are 0.5 to 2, so that they read from farther. Offered: the heap and the cap. The person, the same day: *"yes please, focus on the heap and the cap. Glad to know it's believable"*.
+- **The cap and the heap** (v11.398). *The cap:* a pool's top is cooled by rain and air, fast and from every side, so it breaks into a jumble (the entablature) while its foot makes columns: the upper two fifths of a pooled flow, riding the columns and running back into the wall. Where columns broke away, their cap went with them: the
+  steps are bare. *The heap:* a piece that breaks off goes down the steepest way until the ground is gentle enough for broken rock to rest on (37°), and lies there with the others. So a heap is at the foot of a face, not under every band: half the columned faces in air have such ground within 28 m below them, one in ten not within 200 m (measured).
+  Broken rock banks against the columns' own feet too, but not on a sheer wall.
 - PR #250's tilted fan of columns was not used: a fan needs a dyke or a buried valley, which no wall here has cut yet. Its lesson was (they read as columns by their broken tops and their joints).
 
 ## Next

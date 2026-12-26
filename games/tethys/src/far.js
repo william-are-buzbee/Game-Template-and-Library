@@ -213,7 +213,25 @@ function* rocksGen(i,j){
       L.push({f:f,m:bigD.matrix.clone(),x:x,y:bigD.position.y,z:z,r:sc*Math.max(sx,sz,1),col:[tc[0]*ja,tc[1]*(gr?ja:jb),tc[2]*(gr?ja:jc)]});
     }
   }
+  yield* colHeaps(i,j,x0,z0,RK_H,L);
   rockCache.set(ck,L);return L;
+}
+// The heaps under the columns (v11.398, pillars.js; the person, 26 Dec 2026: "focus on the heap and the cap"). A column breaks, and its pieces go down the steepest way until the ground is gentle enough for broken rock to rest on; there they pile,
+// so a heap lies at a face's foot, thicker where gullies bring them together, and none hangs on a sheer wall. By the source: a cell's list holds what its own faces shed, wherever it came to rest (within PIL.heap.run of its line), placed as the boulders are, so it is the same near and far
+const HP_F=new Float32Array(NF),HP_W=new Float32Array(4),HP_M=new THREE.Matrix4(),HP_Q=new THREE.Quaternion(),HP_E=new THREE.Euler(),HP_P=new THREE.Vector3(),HP_S=new THREE.Vector3();
+function* colHeaps(i,j,x0,z0,RH,L){const H=PIL.heap,G=RK_G,rng=mulberry((((i*73856093)^(j*19349663)^hashStr('colheap'))>>>0)),N=Math.round(RK_GS/H.every),st=RK_GS/N,done=[],bl=FLORA_BY_ID.talus;let tn=0;
+  for(let b=0;b<G-1;b++)for(let a=0;a<G-1;a++){const k=b*G+a,h0=RH[k],h1=RH[k+1],h2=RH[k+G],h3=RH[k+G+1],lo=Math.min(h0,h1,h2,h3),hi=Math.max(h0,h1,h2,h3);if(hi-lo<RK_GS*0.8)continue;
+    const rw=pilWarp(x0+(a+0.5)*RK_GS,z0+(b+0.5)*RK_GS);let any=false;for(let q=Math.floor((lo+rw-3)/PIL.t);q<=Math.floor((hi+rw+3)/PIL.t);q++)any=any||pilSel(q)===1;if(!any)continue;
+    for(let v=0;v<N;v++)for(let u=0;u<N;u++){if(++tn%8===0)yield;const x=x0+a*RK_GS+(u+rng())*st,z=z0+b*RK_GS+(v+rng())*st,h=sampleH(x,z),w=pilWarp(x,z),q=Math.floor((h+w)/PIL.t);if(!pilSel(q))continue;
+      let gx=(sampleH(x+4,z)-h)/4,gz=(sampleH(x,z+4)-h)/4,g=Math.hypot(gx,gz);if(g<0.95||h+w-q*PIL.t>st*g)continue; // one of a row along the flow's floor
+      const t=pilPond(x,z,q,h);if(t<3)continue;const f=sample(x,z,HP_F).f;if(pilAble(f)<0.5||woodAt(x,z,h,g,fixF(f,g),HP_W,0)>0.5)continue;
+      let X=x,Z=z,Y=h,ran=0;while(g>H.rest&&ran<H.run){X-=gx/g*H.step;Z-=gz/g*H.step;ran+=H.step;Y=sampleH(X,Z);gx=(sampleH(X+4,Z)-Y)/4;gz=(sampleH(X,Z+4)-Y)/4;g=Math.hypot(gx,gz);}
+      if(g>H.rest)continue;let near=false;for(const d of done)if(Math.hypot(d[0]-X,d[1]-Z)<3.5)near=true;if(near)continue;done.push([X,Z]);
+      const n=Math.round((H.n[0]+H.n[1]*t)/(1+(h-Y)/H.fall)),R=H.r[0]+H.r[1]*t,T=H.h[0]+H.h[1]*t,C=rockTint(ROCKT[0],Y,sample(X,Z,HP_F).f),col=[C[0],C[1],C[2]];
+      for(let c=0;c<n;c++){const an=rng()*TAU,d=R*Math.sqrt(rng()),px=X+Math.cos(an)*d,pz=Z+Math.sin(an)*d,lift=rng(),block=rng()<H.shard,gy=sampleH(px,pz),top=Y+gx*(px-X)+gz*(pz-Z)+T*(1-d*d/(R*R)); // the heap's own surface there: a mound on the ground's slope
+        const r=block?0.7+0.8*rng():PIL_R*(0.8+0.25*rng()),len=block?r*(0.7+0.5*rng()):lerp(H.len[0],H.len[1],rng()),ya=rng()*TAU,ti=(rng()-0.5)*0.9,ro=rng()*TAU,sh=0.82+0.3*rng();if(gy>top+1)continue; // the face itself
+        HP_E.set(block?ti*3:Math.PI/2+ti,ya,ro,'YXZ');HP_Q.setFromEuler(HP_E);HP_P.set(px,Math.max(gy+0.25*r,lerp(gy,top,lift)),pz);HP_S.set(r,len,r);HP_M.compose(HP_P,HP_Q,HP_S);
+        L.push({f:block?bl:COLPIECE,m:HP_M.clone(),x:px,y:HP_P.y,z:pz,r:Math.hypot(r,len),col:[col[0]*sh,col[1]*sh,col[2]*sh]});}}}
 }
 
 
@@ -538,8 +556,8 @@ function* genRegion(ri,rj){
       reg.lods.push({im:im,il:il,n:n,P:P,mats:ma.slice(),cols:ca.slice()});im.visible=false;il.visible=false;reg.group.add(il);}});
   yield;
   // the boulders (v11.157): one instanced mesh for the region's blocks (they share one geometry), drawn near and far — the cells draw none
-  {const L=[];for(let dj=0;dj<FR;dj++)for(let di=0;di<FR;di++){for(const s of (yield* rocksGen(ci0+di,cj0+dj)))L.push(s);yield;}
-    if(L.length){const im=new THREE.InstancedMesh(BOULDER_G,MATROCKF,L.length);im.frustumCulled=false;cutFit(MATROCKF,BOULDER_G);
+  {const A=[];for(let dj=0;dj<FR;dj++)for(let di=0;di<FR;di++){for(const s of (yield* rocksGen(ci0+di,cj0+dj)))A.push(s);yield;}
+    for(const G of [BOULDER_G,COLPIECE.geo]){const L=A.filter(s=>s.f.geo===G);if(!L.length)continue;const im=new THREE.InstancedMesh(G,MATROCKF,L.length);im.frustumCulled=false;cutFit(MATROCKF,G); // v11.398: and the pieces of columns, a second
       for(let i=0;i<L.length;i++){im.setMatrixAt(i,L[i].m);c.setRGB(L[i].col[0],L[i].col[1],L[i].col[2]);im.setColorAt(i,c);}instLocal(im,L,ox,oz,q=>q.m);
       im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;reg.group.add(im);}}
   yield;
