@@ -159,10 +159,10 @@ function* buildTerrain(ch){
   // ambient occlusion by the shape of the ground (v11.13): a vertex lower than the mean of its four neighbours at one and two grid steps
   // (4.5 and 9 m) is in a gully or at the foot of a wall and darkens by up to 30%; one higher (a ridge, a crest) lightens by half as much.
   // The cell's own grid; the one-step term reads sample() for the neighbour beyond the edge so both sides of a boundary compute the
-  // same number (196 samples a cell, ~7 ms, spread through the yields); the two-step term clamps to the grid (its weight is small).
+  // same number (196 samples a cell, ~7 ms, spread through the yields); the two-step term carries the slope on past the grid (its weight is small).
   // The far terrain has no cavity term: at the loaded boundary the fog leaves 4% of it.
   const hg=ch.hg,hAt1=(ii,jj)=>ii<0||ii>=GR||jj<0||jj>=GR?sampleH((ch.i*CH_RES+ii)*STEP-HALF,(ch.j*CH_RES+jj)*STEP-HALF):hg[jj*GR+ii],
-    hAt2=(ii,jj)=>hg[clamp(jj,0,GR-1)*GR+clamp(ii,0,GR-1)];
+    G1=GR-1,hAt2=(ii,jj)=>ii<0?2*hg[jj*GR]-hg[jj*GR-ii]:ii>G1?2*hg[jj*GR+G1]-hg[jj*GR+2*G1-ii]:jj<0?2*hg[ii]-hg[-jj*GR+ii]:jj>G1?2*hg[G1*GR+ii]-hg[(2*G1-jj)*GR+ii]:hg[jj*GR+ii]; // v11.395: past the edge the slope runs on, so both sides of a boundary say the same; to v11.394 the edge's own height, and on a steep face a cell's rim was darker or lighter by up to a tenth: a line down the wall
   for(let jj=0;jj<GR;jj++){for(let ii=0;ii<GR;ii++){const n=jj*GR+ii,h=hg[n];
     const c1=h-(hAt1(ii-1,jj)+hAt1(ii+1,jj)+hAt1(ii,jj-1)+hAt1(ii,jj+1))*0.25,c2=h-(hAt2(ii-2,jj)+hAt2(ii+2,jj)+hAt2(ii,jj-2)+hAt2(ii,jj+2))*0.25,cav=c1*0.7+c2*0.15;
     const ao=cav<0?1-Math.min(0.3,-cav*0.14):1+Math.min(0.12,cav*0.06);tc[n*3]*=ao;tc[n*3+1]*=ao;tc[n*3+2]*=ao;}if(jj%8===7)yield;}
@@ -181,7 +181,7 @@ function makeInstanced(ch,rng,geo,mat,tints,list,dip,vars,f){
     for(let i=0;i<list.length;i++){const p=list[i];if(p.y>0.5||mat.land)continue;steadyOf(ch,p.x,p.z,p.y+8,CURV);a[i*2]=CURV.x;a[i*2+1]=CURV.z;tidalAt(p.x,p.z,CURV);b[i*2]=CURV.x;b[i*2+1]=CURV.z;} // nothing on land (the tussock) leans to the water
     geo.setAttribute('aCur',new THREE.InstancedBufferAttribute(a,2));geo.setAttribute('aTide',new THREE.InstancedBufferAttribute(b,2));} // the steady current and the tidal stream at full flood (world.js): the shader sums them with the tide's rate
   const im=new THREE.InstancedMesh(geo,mat,list.length);im.frustumCulled=false;cutFit(mat,f&&f.geo||geo);const col=new THREE.Color(); // cutFit (v11.211, scene.js): the material's reach for the off-screen exit — the packed geometry's, a pulled one's own carries no places
-  for(let i=0;i<list.length;i++){im.setMatrixAt(i,list[i].m);const e=list[i].m.elements,a=im.instanceMatrix.array;a[i*16+12]=e[12]-ch.ox;a[i*16+14]=e[14]-ch.oz;let tc=list[i].tint||tints[Math.floor(rng()*tints.length)];const q=list[i].chem;if(q)tc=[lerp(tc[0],q[0],q[3]),lerp(tc[1],q[1],q[3]),lerp(tc[2],q[2],q[3])];col.setRGB(tc[0]*(0.85+rng()*0.25),tc[1]*(0.85+rng()*0.25),tc[2]*(0.85+rng()*0.25));im.setColorAt(i,col);} // chem (v11.67): the place's stain over the pick (grow.js tintBy), before the jitter
+  for(let i=0;i<list.length;i++){im.setMatrixAt(i,list[i].m);const e=list[i].m.elements,a=im.instanceMatrix.array;a[i*16+12]=e[12]-ch.ox;a[i*16+14]=e[14]-ch.oz;let tc=list[i].tint||tints[Math.floor(rng()*tints.length)];const q=list[i].chem;if(q)tc=[lerp(tc[0],q[0],q[3]),lerp(tc[1],q[1],q[3]),lerp(tc[2],q[2],q[3])];const ja=0.85+rng()*0.25,jb=0.85+rng()*0.25,jc=0.85+rng()*0.25,gr=mat===MATROCK;col.setRGB(tc[0]*ja,tc[1]*(gr?ja:jb),tc[2]*(gr?ja:jc));im.setColorAt(i,col);} /* v11.395: basalt varies in how dark it is, not in hue (gr): a jitter for each channel apart made the slabs pink, green and blue */ // chem (v11.67): the place's stain over the pick (grow.js tintBy), before the jitter
   im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;ch.group.add(im);ch.meshes.push(im);if(mat!==GLOW){ch.flora.push(im);shadowCaster(im,mat,ch.sphere);}return im; // the glow clouds stay lit at any range (and cast nothing); everything else hides past FLORA_FAR (cullChunks) and casts into the world's map (v11.30)
 }
 // ---------- the flora pools (v11.52): one instanced mesh per species across every loaded cell ----------
@@ -598,8 +598,10 @@ const FACE_C=[],FACE_S=[],FACE_H=new Float64Array(8);for(let k=0;k<8;k++){FACE_C
 function lieOn(d,gx,gz,yaw){const c=Math.cos(yaw),sn=Math.sin(yaw),sx=gx*c-gz*sn,sz=gx*sn+gz*c;d.rotation.set(-Math.atan(sz),yaw,Math.atan(sx),'YXZ');}
 // Cliff faces: where the height grid is steep, lay rock ledges along the contour, half buried in the face, pitched up a
 // little at the outer lip so the wall reads as stacked strata with overhangs instead of a stretched sheet of triangles.
+const LEDGE_UP=0.75; // how far over its place a slab reaches, in its scale: at the lowest tide it is still under
 function placeCliffs(ch,rng){
-  const f=FLORA_BY_ID.ledge,list=[],d=new THREE.Object3D();
+  const f=FLORA_BY_ID.ledge,list=[],d=new THREE.Object3D(); // v11.395: only where a slab stands wholly under water. In air a steep face is the rain's (world.js RAIN: grooves, ridges, scree) and shows its lava's layers (scene.js ROCK_L),
+  // the ground's own at any distance; slabs 95 m wide that end 450 m off were a patch that grew and shrank round the player on a wall seen from 30 km (the person, 25 Dec 2026). Under water the veil ends before they do
   for(let jj=1;jj<GR-1;jj+=2)for(let ii=1;ii<GR-1;ii+=2){
     const n=jj*GR+ii,h=ch.hg[n]; // v11.96: no depth gate — a ledge is rock, and the dark is no longer a reason (to v11.95 none below the chemocline)
     const gx=(ch.hg[n+1]-ch.hg[n-1])/(2*STEP),gz=(ch.hg[n+GR]-ch.hg[n-GR])/(2*STEP),g=Math.hypot(gx,gz);
@@ -607,7 +609,7 @@ function placeCliffs(ch,rng){
     const x=ch.x0+ii*STEP,z=ch.z0+jj*STEP,ux=gx/g,uz=gz/g;
     const drop=Math.abs(hOut(ch,x+ux*3*STEP,z+uz*3*STEP)-hOut(ch,x-ux*3*STEP,z-uz*3*STEP)); // local cliff height. v11.31.3: hOut, not groundAt — a probe 13 m out crosses the cell line, and groundAt answered from the neighbour's grid or from sample() by whether that neighbour happened to be loaded, so the same cell laid different ledges on different visits (14 of the 41 cells that have any)
     if(rng()>0.42*Q.flora*Math.min(1,drop/24))continue;
-    const sc=clamp(drop*(0.4+rng()*0.3),f.s[0],f.s[1]);
+    const sc=Math.min(clamp(drop*(0.4+rng()*0.3),f.s[0],f.s[1]),(-h-TIDE_A1)/LEDGE_UP);if(sc<f.s[0])continue;
     d.position.set(x+ux*0.12*sc,h+(rng()-0.5)*2,z+uz*0.12*sc);
     d.rotation.set(0.06+rng()*0.24,Math.atan2(ux,uz),(rng()-0.5)*0.2,'YXZ'); // pitch lifts the downhill lip, yaw lays local x along the contour
     d.scale.set(sc*(0.8+rng()*0.5),sc,sc*(0.8+rng()*0.4));d.updateMatrix();

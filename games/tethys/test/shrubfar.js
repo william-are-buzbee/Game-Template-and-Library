@@ -1,6 +1,6 @@
 // test/shrubfar.js — the far ground plants (v11.347, LAND.md decided 22, "The far shrubs"; far.js SHRUB, shrubsGen, shrubPack; scene.js SHRUB_FAR,
-// MATSHR): the whole game against the stub on a dry plain of tussock, fan brake, scrub and fan trees (−32351, −17900; its cells loaded, its regions
-// built). 1. The copies stand as densely as the near plants they stand for: in the loaded cells, each species' copies times its thinning against its
+// MATSHR): the whole game against the stub on a dry plain of tussock, fan brake, scrub and fan trees (−32351, −18900; its cells loaded, its regions
+// built; (−32351, −17900) to v11.394, half of it now a wall's foot: m168's west wall has moved, world.js scarWan). 1. The copies stand as densely as the near plants they stand for: in the loaded cells, each species' copies times its thinning against its
 // near pool's count, within 20%. 2. Each cell's run is sorted by its hash (the pack takes a prefix). 3. A region built again makes the same copies, float for float.
 // 4. The pack holds every copy the shader keeps (MATSHR: grown in past its own near distance, under the share (d0/d)², short of the end), from the
 // ground and from 300 m up, and still after the camera moves up to a step without a repack. In --test.
@@ -14,7 +14,7 @@ const tmp=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'tethys-shrubfar-')),'b
 const log=console.log;console.log=()=>{};console.warn=()=>{};process.env.PICK='1';require('./stub.js');require(tmp);console.log=log;
 const X=global.__L,R=X.SHRUB_REC,S=X.SHRUB_FAR;let fails=0;const ok=(c,m)=>{log((c?'  ok   ':'  FAIL ')+m);if(!c)fails++;};
 log('shrubfar: the far ground plants');
-const PX=-32351,PZ=-17900;X.tp(PX,PZ);__step(400);
+const PX=-32351,PZ=-18900;X.tp(PX,PZ);__step(400);
 const spOf=(a,o)=>X.SHRUB.filter(sp=>Math.abs(sp.near[0]-a[o+12])<1e-3&&Math.abs(sp.near[1]-a[o+13])<1e-3); // the species sharing a cut (the tussock and the brake)
 // 1. density: the loaded cells' copies, by the cut they share, times their thinning, against the near pools
 {const loaded=new Set(),near=new Map();

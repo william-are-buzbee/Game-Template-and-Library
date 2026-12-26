@@ -27,13 +27,18 @@ const ROOT=process.env.BASE?path.resolve(process.env.BASE):here;
 const W=640,H=360,GX=16,GY=9,GROUND_SLACK=0.6,REACH=0.35; // the page's size; the grid of depth samples; m under the ground a point may be; the share of points that must be within 1.5 m of the ground
 const NODEPTH=()=>{history.replaceState(null,'',location.pathname+'#nodepth');};
 // in the deck over the forest west of the giant, looking up the slope at a hill's ridge against the sky (the person's in-cloud forest, 13 Dec 2026)
-const DECK={x:-20085,y:1232,z:-27167,yaw:-0.6,pitch:0.25,hour:1,box:[450,0,640,110],step:8,drift:[-3800,-800]}; // drift: the wind's offset held (SKY.windOff), so the eye is in cloud by the field, not by where the wind had it on the boot (v11.348: the field's variety left this spot in clear air at the boot's −30, −11)
+// (v11.395: 155 m west of where it stood to v11.394, −20085, −27167, whose ground a wall's move raised 50 m, over the cloud; the same height, the same place in
+// the clouds' field — drift moved with it — and a ridge across the box as there. 3.0 levels; 15.7 with the clouds not laid by the depth)
+const DECK={x:-20240,y:1232,z:-27167,yaw:-0.6,pitch:0.25,hour:1,box:[450,0,640,110],step:8,drift:[-3955,-800]}; // drift: the wind's offset held (SKY.windOff), so the eye is in cloud by the field, not by where the wind had it on the boot (v11.348: the field's variety left this spot in clear air at the boot's −30, −11)
 // from 6 km over the deck toward its horizon at noon (v11.333, the far layer): the deck's far rows (`band`, of the height) are cloud, not haze — the
 // spread of the light across a row at least `std` levels (at 960×540, v11.332's haze there 5.8, with its march's speckles in it; v11.333 11.2)
 const FARV={x:-41447,y:6000,z:-21851,yaw:0,pitch:-0.1,hour:10,band:[0.58,0.64],std:18.5}; // std: 23 to v11.366 (25.7 there, 19.8 with the clouds lost in haze); since v11.367 the sea between the clouds has haze too: 20.4, and 16.7 with v11.332's haze put back on the clouds
 // in a cloud's base over the same forest by day, looking level (v11.336, clouds.js CLD_SHEET: the in-cloud fog's sheets): over `box` (of the frame:
 // the cloud above the trees, between the wings) the light smoothed over `lo` px less the same over `hi` (box blurs, at the page's 640 wide: the
 // march's 4×4 jitter out, the gradient toward the sky out) spreads at least `std` levels — the sheets; v11.335's one fog 2.2, v11.336 7.4
+// BLIND, and was in v11.394 (found 26 Dec 2026): the eye is in clear air at this hour, and what spreads is trees and the hillside — 16.73 with CLD_SHEET.k 6
+// and 16.73 with it 0. In thick cloud (−20240, −27167, drift −7750, 8000 and two more) it is 2.0 to 3.1 with the sheets and 1.5 to 1.9 without, under std:
+// whether the sheets have faded since v11.336 or the limit is wrong is to be settled before it is moved (HANDOFF.md, Open)
 const SHEETV={x:-19964,y:1232,z:-27288,yaw:-0.6,pitch:0,hour:10,box:[0.02,0.25,0.98,0.5],lo:3,hi:48,std:5};
 function sheetSpread(a){const px=Buffer.from(a.pixels,'base64'),w=a.w,h=a.h,S=new Float64Array((w+1)*(h+1)),k=w/640;
   for(let y=0;y<h;y++){let r=0;for(let x=0;x<w;x++){const q=((h-1-y)*w+x)*4;r+=0.25*px[q]+0.62*px[q+1]+0.13*px[q+2];S[(y+1)*(w+1)+x+1]=S[y*(w+1)+x+1]+r;}}
