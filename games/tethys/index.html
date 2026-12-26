@@ -285,7 +285,7 @@ body.crvcam #compass,body.crvcam #biome{opacity:0!important}
 <div id="holdline"><i></i></div>
 <canvas id="spark" class="layer"></canvas>
 <div id="stats"></div>
-<script>window.TETHYS_BUILD={v:"v11.394",wh:"4c7802e82456cc0c"};</script>
+<script>window.TETHYS_BUILD={v:"v11.395",wh:"a9d4c78154cca4c2"};</script>
 <script>
 // loader.js — the page's loader, in tethys.html only, outside the game's bundle and before it: three.js and the world cache fetched side by side, then the
 // game. Since v11.215 (three.js-ready) three.js is loaded as a module — every release after r160 is only that — with import(); its exports are copied onto
@@ -1260,6 +1260,28 @@ const _islNew=()=>({isl:0.5,bare:0.5,carb:0.5,h:0.5,hs:0.5,rw:0.5,cw:0.5,young:0
 const AN_N=1024,AN_K=[[1.6,11],[1.2,29],[2.2,150],[2.5,99],[3.0,131],[2.4,77],[4.0,211]]; // v11.138: the seventh the flank's canyons' wander
 function anTables(ns){const T=new Float32Array(AN_K.length*(AN_N+1));for(let k=0;k<AN_K.length;k++)for(let i=0;i<=AN_N;i++)T[k*(AN_N+1)+i]=angNoise(i/AN_N*TAU,AN_K[k][0],AN_K[k][1]+ns);return T;}
 function anT(T,k,a){let u=a*(AN_N/TAU);u-=Math.floor(u/AN_N)*AN_N;const i=Math.min(AN_N-1,Math.floor(u)),t=u-i,q=k*(AN_N+1)+i;return T[q]+(T[q+1]-T[q])*t;}
+// The rain on a steep face (v11.395; the person, 25 Dec 2026, of a mountain's walls: "a big mountain but maybe 20% of the screen has rocks growing (and
+// shrinking) as you move about"). In air a tall face is cut by the water that runs down it: sharp ridges with rounded grooves between them, the rim biting
+// back into each groove's head, and at the foot the cones of what came down (the walls of the Nā Pali coast, Kaua'i, and the Ko'olau, O'ahu). Under the sea
+// nothing runs, and a face keeps the blocks it broke in (chunks.js placeCliffs). So a wall's shape is the ground's own, the same at every distance.
+// rainCut(S, x, L, ns): how far out the face stands at S m along it and x of the way down (0 the rim, 1 the foot's end), in spacings L: over 0 on a
+// ridge, a little under 0 before a groove's mouth, its cone. Three sizes of ridge (k0 spacings apart, 1, and 1/k2; a0, a1, a2 how far each stands out),
+// uneven and wandering down the face, the smallest gone by two thirds of the way; `most`, of the face's width, is the most L counts for.
+// rainFace(x): the fall, 0 to 1: steep at the rim and lying out to nothing at the foot, 1 − (1 − x)^p, the rim rounded over r. w: the face's width to its
+// depth and the scar's own (10: ww); wan: how far a scar's outline wanders, of its E. Where: h, the ground's height over the sea, from none to whole;
+// age, Myr since the scar; dry, what the dry side has of it; wall, the relief a valley's side needs, m; L the spacing on a scar's wall, vL a valley's, m
+const RAIN={L:300,k0:3.7,a0:2.6,a1:1.2,k2:3.3,a2:0.28,most:0.5,w:1.05,wan:0.8,p:2.1,r:0.11,h:[20,140],age:[0.02,0.2],dry:0.55,wall:[110,260],vL:260};
+function rainCut(S,x,L,ns){const h=ns&127,wn=0.6*L*x*(vnoise(S/(1.7*L)+13+ns,x*1.6+5)-0.5),u=(S+wn)/L,
+    f0=u/RAIN.k0+1.5*(vnoise(u*0.21+29+ns,3.5)-0.5),i0=Math.round(f0),r0=1-2*Math.abs(f0-i0), // r: 1 on a ridge, 0 in the middle of a groove
+    f1=u+1.7*(vnoise(u*0.43+61+ns,7.5)-0.5),i1=Math.round(f1),r1=1-2*Math.abs(f1-i1),
+    f2=u*RAIN.k2+0.9*(vnoise(u*1.3+17+ns,x*2.5+31)-0.5),i2=Math.round(f2),r2=1-2*Math.abs(f2-i2),
+    m=0.55+0.9*vnoise(u*0.31+7+ns,x*0.8+19); // some of a wall cut deeper than the rest
+  const c=RAIN.a0*r0*Math.sqrt(r0)*(0.3+0.7*hash(i0&255,11+h))+m*(RAIN.a1*Math.pow(r1,1.35)*(0.35+0.65*hash(i1&255,41+h))+RAIN.a2*Math.pow(r2,1.3)*(0.3+0.7*hash(i2&255,73+h))*Math.max(0,1-1.4*x));
+  return c*(x<0.72?(0.5+2*x)*(1-x/0.72):Math.max(-0.22,1.94*(0.72-x)));}
+// a scar's outline above the sea wanders along its own length (v11.395), so the face is one face from rim to foot, as steep all along; below the sea it
+// wanders by the place, as it did to v11.394 (a face may fold back on itself there: a second step part-way down). S the metres along the outline; m either way of its curve
+function scarWan(S,E,ns){return E*RAIN.wan*2*(vnoise(S*0.00033+ns,9.5)-0.5+0.35*(vnoise(S*0.00091+ns,31.5)-0.5));}
+function rainFace(x){const r=RAIN.r;if(x<=0)return 0;x=x<2*r?x*x/(4*r):x-r;x/=1-r;return x>=1?1:1-Math.pow(1-x,RAIN.p);} // the face's fall, 0 at the rim to 1
 // ---------- the valleys (v11.151) ----------
 // analysis_archipelago §10.8 (the person, 15 Nov 2026: "Merge them, go ahead with the coast by its valleys"). The sixth blind sheet's tells were the
 // halo — the shallows round a high island an even band echoing its coast — and the land's spokes; Earth's barrier islands are uneven by their
@@ -1280,7 +1302,10 @@ function vlyCut(V,LR,tl,top,av,rw,wet,dB){let cut=0;const M=V.M,n0=V.n0,k0=Math.
     const sv=tl>0?tl/tlh:0,hw=M[o+2]*(1-0.65*sv),lat=Math.abs(d)*rw;if(lat>=hw)continue;
     const dm=dB>0?dB*M[o+4]/V.dmM:M[o+4],dr=Math.min(1,wet*M[o+3])*V.mat;let flo=tl>=0?-dm+(M[o+5]+dm)*Math.pow(sv,V.p):-dm+V.g*tl*LR;
     flo-=0.65*(flo-1)*smooth(-8,-2,flo)*smooth(10,4,flo); // the delta's flat where the floor meets the sea
-    const w=smooth(hw,0.2*hw,lat)*(tl>0?smooth(tlh,tlh-0.05,tl):1),c=Math.max(0,top-flo)*V.mat*lerp(1,Math.min(1,wet*M[o+3]),sv)*w;if(c>cut)cut=c;if(w*dr>_vy.m){_vy.m=w*dr;_vy.mf=flo;}} // the mouth at its floor whatever its rain (cut to the sea of its day), the rain how far up
+    const w=smooth(hw,0.2*hw,lat)*(tl>0?smooth(tlh,tlh-0.05,tl):1),dp=Math.max(0,top-flo)*V.mat*lerp(1,Math.min(1,wet*M[o+3]),sv);let wv=w;
+    // v11.395: a tall side is a rain-cut face (RAIN), its grooves running down to the floor; a low one the smooth side it was
+    if(tl>0&&dp>RAIN.wall[0]){const kw=smooth(RAIN.wall[0],RAIN.wall[1],dp)*smooth(tlh,tlh-0.05,tl),x=(hw-lat)/(0.8*hw),am=Math.min(RAIN.most,RAIN.vL/hw)*lerp(RAIN.dry,1,Math.min(1,wet));if(kw>0&&x<1.6)wv=lerp(w,rainFace(x-am*rainCut(tl*LR,clamp(x,0,1),RAIN.vL,2*k+(d<0?1:0))),kw);}
+    const c=dp*wv;if(c>cut)cut=c;if(w*dr>_vy.m){_vy.m=w*dr;_vy.mf=flo;}} // the mouth at its floor whatever its rain (cut to the sea of its day), the rain how far up
   if(tl<0)return cut;
   const Q=V.S,n1=V.n1,k1=Math.floor((av-V.so)/TAU*n1)|0;
   for(let j=-1;j<=1;j++){let k=((k1+j)%n1)|0;if(k<0)k+=n1;const o=k*6,tlh=Q[o+1];if(tl>=tlh)continue;let d=av-Q[o];d-=TAU*Math.round(d/TAU);
@@ -1395,9 +1420,18 @@ function islandH(R,x,z,o,plx,plz){
   // their line wandering by E over ~1.4 km (spurs and re-entrants); where two overlap, the deeper. Lowering only, so the bound tables hold; under the
   // sea its floor carries the debris' hummocks (never above the ground it was cut from); its floor's fresh rock (young) and rubble (cw) for the fields
   let cw=0;if(R.coll){const C=R.coll;let lw=0,lq=0,lk=-1;
-    for(let k=0;k<C.length;k+=RG_CL){const u=lx*C[k]+lz*C[k+1],t=u-C[k+2],E=C[k+13];if(t<=-E||u>=C[k+9])continue;const Lh=C[k+3],Wh=C[k+4],W=t<Lh?Wh*Math.sqrt(Math.max(0,t)/Lh):Wh*(1+C[k+5]*(t-Lh)),v=Math.abs(lz*C[k]-lx*C[k+1]);if(v>=W+E)continue;
-      const D=rgClD(u,C[k+2],C[k+6],C[k+7],C[k+8],C[k+9]);if(D<=1)continue;const q=v/Wh,e=Math.min(t-Lh*Math.min(1,q*q),W-v)+E*clamp((fbm(lx*0.0007+C[k+14],lz*0.0007+C[k+15],2)-0.5)*2.5,-1,1);if(e<=0)continue;
-      const f=smooth(0,C[k+10]*D,e);if(D*f>lw){lw=D*f;lq=f;lk=k;}}
+    for(let k=0;k<C.length;k+=RG_CL){const u=lx*C[k]+lz*C[k+1],t=u-C[k+2],E=RAIN.wan*1.35*C[k+13];if(t<=-E||u>=C[k+9])continue;const Lh=C[k+3],Wh=C[k+4],v=Math.abs(lz*C[k]-lx*C[k+1]);if(v>=Wh*(1+C[k+5]*Math.max(0,t-Lh))+E)continue;
+      const D=rgClD(u,C[k+2],C[k+6],C[k+7],C[k+8],C[k+9]);if(D<=1)continue;const q=v/Wh,sq=2*Lh/Wh*q,kl=smooth(RAIN.h[0],RAIN.h[1],h),
+        e0=Math.min((t-Lh*q*q)/Math.sqrt(1+sq*sq),Wh*(1+C[k+5]*(t-Lh))-v), /* v11.395: the distance to the curve (its value over its slope): to v11.394 along the axis alone, and by the square root W, whose slope at the scar's top is infinite — a sheer step of up to 59 m along the headwall's rim */
+        S=kl>0?(lz*C[k]<lx*C[k+1]?-1:1)*(t<Lh?0.8*Wh*Math.atan2(v,Lh-t):0.8*Wh*HPI+t-Lh):0,wa=kl>0?scarWan(S,C[k+13],C[k+14]):0,
+        e=e0+(kl<1?lerp(C[k+13]*clamp((fbm(lx*0.0007+C[k+14],lz*0.0007+C[k+15],2)-0.5)*2.5,-1,1),wa,kl):wa);if(e<=0)continue;
+      const w=C[k+10]*D;let f=smooth(0,w,e);
+      // v11.395: above the sea the rain has the face (RAIN): the ground there by how high it stands, how long the scar has been open and how wet its side is
+      if(kl>0){const sl=hyp2(x-R.x,z-R.z)/Math.max(r,1),dw=(scarWan(S+30,C[k+13],C[k+14])-wa)/30*kl,sd=Math.sqrt(1+dw*dw),wr=RAIN.w*w/Math.min(sl,1.8)*sd; /* sl: the world's metres to one of the record's here (its lobe, its oval); sd: the outline's slant */
+        if(e<1.6*wr){const rk=smooth(RAIN.h[0],RAIN.h[1],h-D*f)*smooth(RAIN.age[0],RAIN.age[1],Math.pow(10,C[k+19]-6));
+          if(rk>0){const L=RAIN.L/sl,am=Math.min(RAIN.most,L/wr)*lerp(RAIN.dry,1,smooth(0.25,0.85,expoW)),x=e/wr;
+            f=lerp(f,rainFace(x-am*rainCut(S+0.7*Math.min(e,wr)*dw/(sd*sd),clamp(x,0,1),L,ns+k)),rk);}}}
+      if(D*f>lw){lw=D*f;lq=f;lk=k;}}
     if(lk>=0){const k=lk,u=lx*C[k]+lz*C[k+1],sea=smooth(C[k+8],C[k+8]+1500,u);h-=lw;hSmooth-=lw;cQ=lq;const wl=smooth(C[k+18]-RG_COLL.sh,C[k+18],h);young=Math.max(young,lerp(C[k+11],C[k+16],wl)*lq);age=Math.min(age,lerp(age,C[k+19],lq));cw=lerp(C[k+12],C[k+17],wl)*lq; /* above the deepest shore since (wl) the land's: soil, sand or reef within 0.15 Myr; below it the deep sea's */
       if(sea>0)h+=0.4*lw*sea*smooth(0.5,0.68,fbm(lx*0.004+C[k+15],lz*0.004+C[k+14],3));}} // the hummocks: 40% of what was taken at most, beyond the old coast
   // v11.295: the young flows' relief (AGE.rl above): the buried flow's thickness by its own age, the surface's levees, rubble or billows by its own
@@ -4518,11 +4552,26 @@ const FAR_TWIN={band:150,low:[4,8]}; // m: the hand-over's width, ending at LOAD
 // view depth (length(vFogRel): a band by view depth swept across the land as the camera turned or tilted — the person's moving line from the
 // m168 headwall, 17 Dec 2026, LAND.md decided 23); the band ends at 0.97 of FAR, inside the far plane at any angle, so nothing nearer is clipped.
 const HZ_FADE={band:[0.82,0.97],u:new THREE.Vector4(0,0,-1,0)};
+// The lava's layers on a steep face above the sea (v11.395; the person, 25 Dec 2026: slabs near them were the only rock a mountain showed). A shield is thousands of flows, one on
+// another, and a wall cut through it shows them edge on: grey to dark bands a few metres to a hundred thick, some with a red top where the clinker lay in the air before the next came.
+// Painted by the height (vWy) a pixel at a time, the same in the cells', the far regions' and the horizon's ground (horizon.js HZ_ROCK), so a band is where it was at any distance.
+// t: the bands' thicknesses, m (a flow; a run of them; an age of the volcano); lum: how much each lightens or darkens; dark: the whole face darker by (basalt, wet as often as not); red: the clinker's red, on one flow in three; warp: how far a band
+// wanders up and down, m, over len m — a flow is not level; mix: over how many metres along the wall one flow gives way to the next; bare: the bands come and go in patches, m along and m up (stains, scree, what grows on it); ny: the ground's upness from none to whole, as
+// terrainColor greys a slope; y: from how high. Each size goes before a pixel spans it, so nothing glitters
+const ROCK_L={t:[9,37,131],lum:[0.13,0.16,0.14],dark:0.18,red:[0.03,-0.1,-0.17],warp:[46,14],len:[1150,240],mix:330,bare:[260,90],ny:[0.76,0.53],y:[4,14]};
+const ROCK_L_PARS='float rkH(vec2 p){p=fract(p*vec2(0.1031,0.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}\n'+
+  'float rkN(vec2 p){vec2 i=floor(p),f=p-i;i=mod(i,4096.0);f=f*f*(3.0-2.0*f);return mix(mix(rkH(i),rkH(i+vec2(1.0,0.0)),f.x),mix(rkH(i+vec2(0.0,1.0)),rkH(i+vec2(1.0,1.0)),f.x),f.y);}\n'+
+  'vec2 rkB(float y,float t,float fw,float s,float m){float u=y/t,w=fw/t,i=floor(u),f=u-i,k=1.0-smoothstep(0.3,0.8,w);if(k<=0.0)return vec2(0.0);float e=clamp(w,0.1,0.5),q=smoothstep(1.0-e,1.0,f);'+ // a band's brightness −1 to 1 and its red top 0 to 1; m: from one flow to the next along the wall
+  'i=mod(i,2048.0);float a=mix(rkH(vec2(i,s)),rkH(vec2(i,s+7.0)),m),b=mix(rkH(vec2(i+1.0,s)),rkH(vec2(i+1.0,s+7.0)),m);return vec2((mix(a,b,q)*2.0-1.0)*k,smoothstep(0.62,0.72,a)*smoothstep(0.55,0.8,f)*(1.0-q)*k);}\n';
+const ROCK_L_GLSL=(col,y,xz,w)=>{const L=ROCK_L,n=v=>v.toFixed(5);return '{float rw='+w+'*smoothstep('+n(L.y[0])+','+n(L.y[1])+','+y+');if(rw>0.01){vec2 rp='+xz+';float ry='+y+',fw=fwidth(ry);ry+='+n(L.warp[0]*2)+'*(rkN(rp/'+n(L.len[0])+')-0.5)+'+n(L.warp[1]*2)+'*(rkN(rp/'+n(L.len[1])+'+31.0)-0.5);'+
+  'float rm=smoothstep(0.35,0.65,rkN(rp/'+n(L.mix)+'+57.0));vec2 r0=rkB(ry,'+n(L.t[0])+',fw,3.0,rm),r1=rkB(ry,'+n(L.t[1])+',fw,19.0,rm),r2=rkB(ry,'+n(L.t[2])+',fw,41.0,rm);'+
+  'float rs=0.3+0.7*smoothstep(0.3,0.7,rkN(vec2(rp.x-rp.y,rp.x+rp.y+ry*'+n(L.bare[0]/L.bare[1])+')/'+n(L.bare[0])+'+13.0));'+
+  col+'*=exp(rw*(rs*('+n(L.lum[0])+'*r0.x+'+n(L.lum[1])+'*r1.x)+'+n(L.lum[2])+'*r2.x-'+n(L.dark)+'))*(1.0+rw*rs*min(r0.y+r1.y*0.7,1.0)*vec3('+L.red.map(n).join(',')+'));}}';};
 TERRAIN_MAT.blending=THREE.CustomBlending;TERRAIN_MAT.blendSrc=THREE.SrcAlphaFactor;TERRAIN_MAT.blendDst=THREE.OneMinusSrcAlphaFactor;
 {const prev=TERRAIN_MAT.onBeforeCompile;TERRAIN_MAT.onBeforeCompile=function(sh,r){prev.call(this,sh,r);const G='\n#if defined(USE_FOG)&&!defined(DEPTH_PASS)\n';
-  sh.vertexShader='attribute vec4 aFar;attribute vec3 aFarN;\n'+sh.vertexShader.replace('#include <beginnormal_vertex>',G+'float ftW=0.0,ftH=0.0;if(dot(aFarN,aFarN)>0.5)ftW=smoothstep('+(LOAD_R*CELL-FAR_TWIN.band).toFixed(1)+','+(LOAD_R*CELL).toFixed(1)+',distance((modelMatrix*vec4(position,1.0)).xyz,uFogC));ftH=mix(ftW,ftW*smoothstep('+(LOAD_R*CELL-FAR_TWIN.band).toFixed(1)+','+(LOAD_R*CELL).toFixed(1)+',distance((modelMatrix*vec4(position,1.0)).xz,uFogC.xz)),1.0-smoothstep('+FAR_TWIN.low[0].toFixed(1)+','+FAR_TWIN.low[1].toFixed(1)+',abs(position.y)));\n#ifdef USE_COLOR\nvColor.rgb=mix(vColor.rgb,aFar.yzw,ftW);\n#endif\n#endif\n#include <beginnormal_vertex>'+G+'objectNormal=normalize(mix(objectNormal,aFarN,ftW));\n#endif\n')
-    .replace('#include <begin_vertex>','#include <begin_vertex>'+G+'transformed.y=mix(transformed.y,aFar.x,ftH);\n#endif\n');
-  sh.uniforms.uHzF={value:HZ_FADE.u};sh.fragmentShader='uniform vec4 uHzF;\n'+sh.fragmentShader.replace('#include <dithering_fragment>','#include <dithering_fragment>'+G+'gl_FragColor.a=1.0-uHzF.w*smoothstep('+(FAR*HZ_FADE.band[0]).toFixed(1)+','+(FAR*HZ_FADE.band[1]).toFixed(1)+',length(vFogRel));\n#endif\n');};}
+  sh.vertexShader='attribute vec4 aFar;attribute vec3 aFarN;varying float vRk;\n'+sh.vertexShader.replace('#include <beginnormal_vertex>',G+'float ftW=0.0,ftH=0.0;if(dot(aFarN,aFarN)>0.5)ftW=smoothstep('+(LOAD_R*CELL-FAR_TWIN.band).toFixed(1)+','+(LOAD_R*CELL).toFixed(1)+',distance((modelMatrix*vec4(position,1.0)).xyz,uFogC));ftH=mix(ftW,ftW*smoothstep('+(LOAD_R*CELL-FAR_TWIN.band).toFixed(1)+','+(LOAD_R*CELL).toFixed(1)+',distance((modelMatrix*vec4(position,1.0)).xz,uFogC.xz)),1.0-smoothstep('+FAR_TWIN.low[0].toFixed(1)+','+FAR_TWIN.low[1].toFixed(1)+',abs(position.y)));\n#ifdef USE_COLOR\nvColor.rgb=mix(vColor.rgb,aFar.yzw,ftW);\n#endif\n#endif\n#include <beginnormal_vertex>'+G+'objectNormal=normalize(mix(objectNormal,aFarN,ftW));\n#endif\n')
+    .replace('#include <begin_vertex>','#include <begin_vertex>'+G+'transformed.y=mix(transformed.y,aFar.x,ftH);vRk=(1.0-aWood.x)*(1.0-smoothstep('+ROCK_L.ny[1].toFixed(3)+','+ROCK_L.ny[0].toFixed(3)+',dot(aFarN,aFarN)>0.5?aFarN.y:normalize(normal).y));\n#endif\n'); /* vRk (v11.395): how much of a bare steep face the ground is here (ROCK_L); none under the wood. A cell's by the far mesh's normal there (its own are up on the tier whose facets come from the pixels), so the two agree where one hands over to the other */
+  sh.uniforms.uHzF={value:HZ_FADE.u};sh.fragmentShader='uniform vec4 uHzF;varying float vRk;\n'+ROCK_L_PARS+sh.fragmentShader.replace('#include <fog_fragment>',G+ROCK_L_GLSL('gl_FragColor.rgb','vWy','vFogPos.xz','vRk')+'\n#endif\n#include <fog_fragment>').replace('#include <dithering_fragment>','#include <dithering_fragment>'+G+'gl_FragColor.a=1.0-uHzF.w*smoothstep('+(FAR*HZ_FADE.band[0]).toFixed(1)+','+(FAR*HZ_FADE.band[1]).toFixed(1)+',length(vFogRel));\n#endif\n');};}
 // Instanced sway: displacement in world units, scaled per instance so tall and short plants bend alike.
 // bob: the whole instance rides the wave at its origin (surface rafts) and sinks by its aDip attribute (a pad under a body).
 // H: the geometry's height along its growth axis in local units (dir: +1 grows up from the root, -1 hangs down from it).
@@ -15443,10 +15492,10 @@ function* buildTerrain(ch){
   // ambient occlusion by the shape of the ground (v11.13): a vertex lower than the mean of its four neighbours at one and two grid steps
   // (4.5 and 9 m) is in a gully or at the foot of a wall and darkens by up to 30%; one higher (a ridge, a crest) lightens by half as much.
   // The cell's own grid; the one-step term reads sample() for the neighbour beyond the edge so both sides of a boundary compute the
-  // same number (196 samples a cell, ~7 ms, spread through the yields); the two-step term clamps to the grid (its weight is small).
+  // same number (196 samples a cell, ~7 ms, spread through the yields); the two-step term carries the slope on past the grid (its weight is small).
   // The far terrain has no cavity term: at the loaded boundary the fog leaves 4% of it.
   const hg=ch.hg,hAt1=(ii,jj)=>ii<0||ii>=GR||jj<0||jj>=GR?sampleH((ch.i*CH_RES+ii)*STEP-HALF,(ch.j*CH_RES+jj)*STEP-HALF):hg[jj*GR+ii],
-    hAt2=(ii,jj)=>hg[clamp(jj,0,GR-1)*GR+clamp(ii,0,GR-1)];
+    G1=GR-1,hAt2=(ii,jj)=>ii<0?2*hg[jj*GR]-hg[jj*GR-ii]:ii>G1?2*hg[jj*GR+G1]-hg[jj*GR+2*G1-ii]:jj<0?2*hg[ii]-hg[-jj*GR+ii]:jj>G1?2*hg[G1*GR+ii]-hg[(2*G1-jj)*GR+ii]:hg[jj*GR+ii]; // v11.395: past the edge the slope runs on, so both sides of a boundary say the same; to v11.394 the edge's own height, and on a steep face a cell's rim was darker or lighter by up to a tenth: a line down the wall
   for(let jj=0;jj<GR;jj++){for(let ii=0;ii<GR;ii++){const n=jj*GR+ii,h=hg[n];
     const c1=h-(hAt1(ii-1,jj)+hAt1(ii+1,jj)+hAt1(ii,jj-1)+hAt1(ii,jj+1))*0.25,c2=h-(hAt2(ii-2,jj)+hAt2(ii+2,jj)+hAt2(ii,jj-2)+hAt2(ii,jj+2))*0.25,cav=c1*0.7+c2*0.15;
     const ao=cav<0?1-Math.min(0.3,-cav*0.14):1+Math.min(0.12,cav*0.06);tc[n*3]*=ao;tc[n*3+1]*=ao;tc[n*3+2]*=ao;}if(jj%8===7)yield;}
@@ -15465,7 +15514,7 @@ function makeInstanced(ch,rng,geo,mat,tints,list,dip,vars,f){
     for(let i=0;i<list.length;i++){const p=list[i];if(p.y>0.5||mat.land)continue;steadyOf(ch,p.x,p.z,p.y+8,CURV);a[i*2]=CURV.x;a[i*2+1]=CURV.z;tidalAt(p.x,p.z,CURV);b[i*2]=CURV.x;b[i*2+1]=CURV.z;} // nothing on land (the tussock) leans to the water
     geo.setAttribute('aCur',new THREE.InstancedBufferAttribute(a,2));geo.setAttribute('aTide',new THREE.InstancedBufferAttribute(b,2));} // the steady current and the tidal stream at full flood (world.js): the shader sums them with the tide's rate
   const im=new THREE.InstancedMesh(geo,mat,list.length);im.frustumCulled=false;cutFit(mat,f&&f.geo||geo);const col=new THREE.Color(); // cutFit (v11.211, scene.js): the material's reach for the off-screen exit — the packed geometry's, a pulled one's own carries no places
-  for(let i=0;i<list.length;i++){im.setMatrixAt(i,list[i].m);const e=list[i].m.elements,a=im.instanceMatrix.array;a[i*16+12]=e[12]-ch.ox;a[i*16+14]=e[14]-ch.oz;let tc=list[i].tint||tints[Math.floor(rng()*tints.length)];const q=list[i].chem;if(q)tc=[lerp(tc[0],q[0],q[3]),lerp(tc[1],q[1],q[3]),lerp(tc[2],q[2],q[3])];col.setRGB(tc[0]*(0.85+rng()*0.25),tc[1]*(0.85+rng()*0.25),tc[2]*(0.85+rng()*0.25));im.setColorAt(i,col);} // chem (v11.67): the place's stain over the pick (grow.js tintBy), before the jitter
+  for(let i=0;i<list.length;i++){im.setMatrixAt(i,list[i].m);const e=list[i].m.elements,a=im.instanceMatrix.array;a[i*16+12]=e[12]-ch.ox;a[i*16+14]=e[14]-ch.oz;let tc=list[i].tint||tints[Math.floor(rng()*tints.length)];const q=list[i].chem;if(q)tc=[lerp(tc[0],q[0],q[3]),lerp(tc[1],q[1],q[3]),lerp(tc[2],q[2],q[3])];const ja=0.85+rng()*0.25,jb=0.85+rng()*0.25,jc=0.85+rng()*0.25,gr=mat===MATROCK;col.setRGB(tc[0]*ja,tc[1]*(gr?ja:jb),tc[2]*(gr?ja:jc));im.setColorAt(i,col);} /* v11.395: basalt varies in how dark it is, not in hue (gr): a jitter for each channel apart made the slabs pink, green and blue */ // chem (v11.67): the place's stain over the pick (grow.js tintBy), before the jitter
   im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;ch.group.add(im);ch.meshes.push(im);if(mat!==GLOW){ch.flora.push(im);shadowCaster(im,mat,ch.sphere);}return im; // the glow clouds stay lit at any range (and cast nothing); everything else hides past FLORA_FAR (cullChunks) and casts into the world's map (v11.30)
 }
 // ---------- the flora pools (v11.52): one instanced mesh per species across every loaded cell ----------
@@ -15882,8 +15931,10 @@ const FACE_C=[],FACE_S=[],FACE_H=new Float64Array(8);for(let k=0;k<8;k++){FACE_C
 function lieOn(d,gx,gz,yaw){const c=Math.cos(yaw),sn=Math.sin(yaw),sx=gx*c-gz*sn,sz=gx*sn+gz*c;d.rotation.set(-Math.atan(sz),yaw,Math.atan(sx),'YXZ');}
 // Cliff faces: where the height grid is steep, lay rock ledges along the contour, half buried in the face, pitched up a
 // little at the outer lip so the wall reads as stacked strata with overhangs instead of a stretched sheet of triangles.
+const LEDGE_UP=0.75; // how far over its place a slab reaches, in its scale: at the lowest tide it is still under
 function placeCliffs(ch,rng){
-  const f=FLORA_BY_ID.ledge,list=[],d=new THREE.Object3D();
+  const f=FLORA_BY_ID.ledge,list=[],d=new THREE.Object3D(); // v11.395: only where a slab stands wholly under water. In air a steep face is the rain's (world.js RAIN: grooves, ridges, scree) and shows its lava's layers (scene.js ROCK_L),
+  // the ground's own at any distance; slabs 95 m wide that end 450 m off were a patch that grew and shrank round the player on a wall seen from 30 km (the person, 25 Dec 2026). Under water the veil ends before they do
   for(let jj=1;jj<GR-1;jj+=2)for(let ii=1;ii<GR-1;ii+=2){
     const n=jj*GR+ii,h=ch.hg[n]; // v11.96: no depth gate — a ledge is rock, and the dark is no longer a reason (to v11.95 none below the chemocline)
     const gx=(ch.hg[n+1]-ch.hg[n-1])/(2*STEP),gz=(ch.hg[n+GR]-ch.hg[n-GR])/(2*STEP),g=Math.hypot(gx,gz);
@@ -15891,7 +15942,7 @@ function placeCliffs(ch,rng){
     const x=ch.x0+ii*STEP,z=ch.z0+jj*STEP,ux=gx/g,uz=gz/g;
     const drop=Math.abs(hOut(ch,x+ux*3*STEP,z+uz*3*STEP)-hOut(ch,x-ux*3*STEP,z-uz*3*STEP)); // local cliff height. v11.31.3: hOut, not groundAt — a probe 13 m out crosses the cell line, and groundAt answered from the neighbour's grid or from sample() by whether that neighbour happened to be loaded, so the same cell laid different ledges on different visits (14 of the 41 cells that have any)
     if(rng()>0.42*Q.flora*Math.min(1,drop/24))continue;
-    const sc=clamp(drop*(0.4+rng()*0.3),f.s[0],f.s[1]);
+    const sc=Math.min(clamp(drop*(0.4+rng()*0.3),f.s[0],f.s[1]),(-h-TIDE_A1)/LEDGE_UP);if(sc<f.s[0])continue;
     d.position.set(x+ux*0.12*sc,h+(rng()-0.5)*2,z+uz*0.12*sc);
     d.rotation.set(0.06+rng()*0.24,Math.atan2(ux,uz),(rng()-0.5)*0.2,'YXZ'); // pitch lifts the downhill lip, yaw lays local x along the contour
     d.scale.set(sc*(0.8+rng()*0.5),sc,sc*(0.8+rng()*0.4));d.updateMatrix();
@@ -16532,7 +16583,7 @@ function* bigsGen(i,j){
       if(f.flow)yaw=flowYaw(x,z)+(yaw-Math.PI)*0.12; // a reef mound lies along the current, a drowned reef along the contour (reef.js); the draw is kept so the stream is unchanged
       const e=bigPlace(f,x,z,h,sc,yaw,sx,sz,f.s[0]*0.5);if(!e)continue;
       const tc=f.tints[Math.floor(rng()*f.tints.length)];
-      e.col=[tc[0]*(0.85+rng()*0.25),tc[1]*(0.85+rng()*0.25),tc[2]*(0.85+rng()*0.25)];L.push(e);
+      const ja=0.85+rng()*0.25,jb=0.85+rng()*0.25,jc=0.85+rng()*0.25,gr=f.mat===MATROCK;e.col=[tc[0]*ja,tc[1]*(gr?ja:jb),tc[2]*(gr?ja:jc)];L.push(e); /* gr (v11.395): basalt by its brightness alone, chunks.js makeInstanced */
     }
   }
   bigCache.set(ck,L);return L;
@@ -16572,7 +16623,8 @@ function* rocksGen(i,j){
       if(!settleOn(bigD,f,x,z,h,sc,yaw,bigH,rng))continue; // the one ground rule; a talus block only under a face
       const sx=f.sx?f.sx[0]+rng()*(f.sx[1]-f.sx[0]):1,sz=f.sx?f.sx[0]+rng()*(f.sx[1]-f.sx[0]):1;bigD.scale.set(sc*sx,sc,sc*sz);bigD.updateMatrix();
       const tc=f.tints[Math.floor(rng()*f.tints.length)];
-      L.push({f:f,m:bigD.matrix.clone(),x:x,y:bigD.position.y,z:z,r:sc*Math.max(sx,sz,1),col:[tc[0]*(0.85+rng()*0.25),tc[1]*(0.85+rng()*0.25),tc[2]*(0.85+rng()*0.25)]});
+      const ja=0.85+rng()*0.25,jb=0.85+rng()*0.25,jc=0.85+rng()*0.25,gr=f.mat===MATROCK;
+      L.push({f:f,m:bigD.matrix.clone(),x:x,y:bigD.position.y,z:z,r:sc*Math.max(sx,sz,1),col:[tc[0]*ja,tc[1]*(gr?ja:jb),tc[2]*(gr?ja:jc)]});
     }
   }
   rockCache.set(ck,L);return L;
@@ -18945,6 +18997,8 @@ const HZ_WOOD=woodK('distance(w,uFogC)')+'float wdY=aWood.y*wdK;'; // the wood's
 // line walking with the tide), by the point's height over the curve, so the shore is one colour near and far. To v11.372 the far land had none and its sand went
 // from the near's yellow to pink at the hand-over. Where a pixel spans more height than the band is tall it goes to nothing, so a far cliff does not glitter.
 const HZ_BAND='{float vWy=vFogPos.y+dr;float bk=1.0-smoothstep(1.0,4.0,fwidth(vWy));if(bk>0.0&&vWy<8.0){vec3 c0=col;'+BAND_GLSL(0.7).replace(/gl_FragColor\.rgb/g,'col')+'col=mix(c0,col,bk);}}';
+// The lava's layers on a steep face (v11.395): the near ground's own (scene.js ROCK_L), by the height over the curve
+const HZ_ROCK=ROCK_L_GLSL('col','(vFogPos.y+dr)','vFogPos.xz','vGr*(1.0-smoothstep('+ROCK_L.ny[1].toFixed(3)+','+ROCK_L.ny[0].toFixed(3)+',normalize(vN).y))');
 // The ground's grain on the far land (v11.373; the person: "eerily similar to google maps"): past the regions (~1.5 km) the land was smooth between points Q.hz apart. What that
 // drops was measured on 2,900 points of land over 6 m, the ground's own colour and slope against the lattice's between them: the brightness ±16% (`lum`), the slope ±0.1 (`rel`), in patches 20–40 m
 // across (`cell`, two sizes of value noise, each with its gradient for the slope). Put back a pixel at a time, each size gone before a patch is a pixel or two (by the ground a pixel spans), and none under
@@ -18956,7 +19010,7 @@ const HZ_GRAIN_FS=(()=>{const G=HZ_GRAIN,n=v=>v.toFixed(4),kl=G.lum/0.42/Math.SQ
   return 'float gl=1.0;{vec2 gp=vFogPos.xz;float fp=length(fwidth(gp));if(vGr>0.01&&fp<'+n(G.cell[1]*G.fade[1])+'){vec3 g=hzN(gp/'+n(G.cell[0])+')*(1.0-smoothstep('+n(G.cell[0]*G.fade[0])+','+n(G.cell[0]*G.fade[1])+',fp))+hzN(vec2(0.8*gp.x-0.6*gp.y,0.6*gp.x+0.8*gp.y)/'+n(G.cell[1])+'+71.0)*(1.0-smoothstep('+n(G.cell[1]*G.fade[0])+','+n(G.cell[1]*G.fade[1])+',fp));'+
     'gl=exp('+n(kl)+'*g.x*vGr);n=normalize(vec3(n.x-'+n(kr)+'*g.y*vGr*n.y,n.y,n.z-'+n(kr)+'*g.z*vGr*n.y));}}';})();
 const HZ_TERRAIN_MAT=hzMat(HZ_VS_HEAD+'attribute vec4 aWood;varying vec3 vCol;varying vec3 vN;varying float vGr;void main(){vec3 w=(modelMatrix*vec4(position,1.0)).xyz;vec2 dd=w.xz-uFogC.xz;float dr=dot(dd,dd)*'+(0.5/HZ_R).toExponential(6)+';'+HZ_WOOD+'vec4 mv=modelViewMatrix*vec4(position.x,position.y-dr+wdY,position.z,1.0);vFogDepth=length(mv.xyz);vFogPos=vec3(w.x,w.y-dr+wdY,w.z);'+WOOD_DEC+'vCol=mix(color,wdC*aWood.z*wdL,aWood.x*wdF);vGr=1.0-aWood.x*wdF;vN=normal;gl_Position=projectionMatrix*mv;}',
-  HZ_FS_HEAD+THREE.ShaderChunk.fog_pars_fragment+'\nvarying vec3 vCol;varying vec3 vN;'+HZ_GRAIN_PARS+'void main(){vec3 dv=vFogPos-uFogC;float d=length(dv);if(d<uHzMin)discard;float dr=dot(dv.xz,dv.xz)*'+(0.5/HZ_R).toExponential(6)+';if(vFogPos.y+dr<uHzCut)discard;vec3 n=normalize(vN);'+HZ_GRAIN_FS+'float sd=max(dot(n,uFogS.xyz),0.0);'+(Q.cldSh?'if(sd>0.0)sd*=cloudKs(vec3(vFogPos.x,vFogPos.y+dr,vFogPos.z)).x;':'')+'vec3 col=vCol*gl*(mix(uHzFG,uHzFS,0.5+0.5*n.y)+uHzKey*sd);'+HZ_BAND+ // v11.288: the world's lights (HZ_LIT) and the point's cloud at its height over the curve, not the dropped one
+  HZ_FS_HEAD+THREE.ShaderChunk.fog_pars_fragment+'\nvarying vec3 vCol;varying vec3 vN;'+HZ_GRAIN_PARS+ROCK_L_PARS+'void main(){vec3 dv=vFogPos-uFogC;float d=length(dv);if(d<uHzMin)discard;float dr=dot(dv.xz,dv.xz)*'+(0.5/HZ_R).toExponential(6)+';if(vFogPos.y+dr<uHzCut)discard;vec3 n=normalize(vN);'+HZ_GRAIN_FS+'float sd=max(dot(n,uFogS.xyz),0.0);'+(Q.cldSh?'if(sd>0.0)sd*=cloudKs(vec3(vFogPos.x,vFogPos.y+dr,vFogPos.z)).x;':'')+'vec3 col=vCol*gl*(mix(uHzFG,uHzFS,0.5+0.5*n.y)+uHzKey*sd);'+HZ_ROCK+HZ_BAND+ // v11.288: the world's lights (HZ_LIT) and the point's cloud at its height over the curve, not the dropped one
   'vec3 rd=dv/max(d,1e-3);col=fogAir(col,uFogC,rd,d,1.0,dr);gl_FragColor=vec4(dithering(toneC(eyeC(col,uSkE.w),uSkD.w)),1.0);}'); // uSkE.w: the eye's gain (v11.159; v11.162 its colour, eyeC), as the world's fog chunk takes it // lit by the sky's own uniforms (the zenith and horizon as the ambient, the sun's colour by dayK), an approximation of the world's hemisphere and sun that the haze at 1.3 km hides
 HZ_TERRAIN_MAT.defaultAttributeValues=Object.assign({},HZ_TERRAIN_MAT.defaultAttributeValues,{aWood:[0,0,1,0]}); // every member carries aWood; the default is for safety (scene.js TERRAIN_MAT)
 if(HZ_TERRAIN_MAT.extensions)HZ_TERRAIN_MAT.extensions.derivatives=true;HZ_TERRAIN_MAT.uniforms.uTint=tintU;HZ_TERRAIN_MAT.uniforms.uHzMin={value:FAR*HZ_SEA0};HZ_TERRAIN_MAT.uniforms.uHzCut={value:-1e9};HZ_TERRAIN_MAT.uniforms.uHzKey=HZ_LIT.key;HZ_TERRAIN_MAT.uniforms.uHzFS=HZ_LIT.fs;HZ_TERRAIN_MAT.uniforms.uHzFG=HZ_LIT.fg;HZ_TERRAIN_MAT.fragmentShader='uniform vec4 uTint;uniform float uHzMin;uniform float uHzCut;uniform vec3 uHzKey;uniform vec3 uHzFS;uniform vec3 uHzFG;\n'+HZ_TERRAIN_MAT.fragmentShader; // v11.86.1: the land mesh draws only past HZ_SEA0 of the far plane, where the sea disc starts and the main pass hands over — nearer, its Q.hz-metre triangles can stand over the camera where the fine ground is a hollow (the tuff cone's crater: from its floor the sky was the mesh's tan underside; the person, 23 Sep 2026), and nothing in the main pass covers the sky
@@ -18968,7 +19022,7 @@ if(HZ_TERRAIN_MAT.extensions)HZ_TERRAIN_MAT.extensions.derivatives=true;HZ_TERRA
 // 0.65 of it on the lit side, 0.35 through to the other), as the main pass lights the same crowns to the hand-over. To v11.344 the land's full
 // n·l: from the hand-over at 0.955 of FAR out, every crown's lit top took half as much sun again, a line of yellow-green the person saw from the
 // air (17 Dec 2026) — the region crowns' and the field's alike.
-const HZ_CROWN_FS=(()=>{const f=HZ_TERRAIN_MAT.fragmentShader.replace('if(d<uHzMin)discard;','').replace(HZ_BAND,'').replace(HZ_GRAIN_PARS,'').replace(HZ_GRAIN_FS,'float gl=1.0;'),a='float sd=max(dot(n,uFogS.xyz),0.0);';if(f.indexOf(a)<0)throw new Error('HZ_CROWN_FS: the land fragment changed');
+const HZ_CROWN_FS=(()=>{const f=HZ_TERRAIN_MAT.fragmentShader.replace('if(d<uHzMin)discard;','').replace(HZ_BAND,'').replace(HZ_ROCK,'').replace(ROCK_L_PARS,'').replace(HZ_GRAIN_PARS,'').replace(HZ_GRAIN_FS,'float gl=1.0;'),a='float sd=max(dot(n,uFogS.xyz),0.0);';if(f.indexOf(a)<0)throw new Error('HZ_CROWN_FS: the land fragment changed');
   return f.replace(a,'float sd=mix(max(dot(n,uFogS.xyz),0.0),max(-dot(n,uFogS.xyz),0.0),'+FAR_THIN.toFixed(2)+');');})();
 const HZ_CROWN_MAT=(()=>{const C=WOOD_CROWN,m=hzMat(HZ_VS_HEAD+'attribute vec4 aShape;uniform vec4 uHzF;varying vec3 vCol;varying vec3 vN;'+CROWN_N_GLSL+'void main(){vec3 cb=(modelMatrix*vec4(instanceMatrix[3].xyz,1.0)).xyz;float ld=distance(cb,uFogC),hh='+crownHash('instanceMatrix')+';'+
   'if(ld<=mix('+C.hz[0].toFixed(1)+','+C.hz[1].toFixed(1)+',hh)){gl_Position=vec4(2.0,2.0,2.0,1.0);return;}'+CROWN_GLSL+
@@ -19038,9 +19092,12 @@ const HZ_C=4,HZ_MS=6;
 // ground near the tide's line, by the tide, and is over 4–9%.
 // What pays for it: a member's quads go in tiles of `tile` coarse cells a side (12.8 km), each its own index on the member's one set of vertices, so the view
 // culls them (to v11.372 the whole of a 95 km member was drawn for one bay); and a tile past `far` m draws its plain quads, as v11.372 (hzTiles): there a step is 3 pixels.
-const HZ_SHORE={k:4,tide:5,deep:30,tol:0.6,tile:32,far:30000};
-function hzFine(hAt,fAt,i,j){const K=HZ_SHORE.k,h=K>>1,a=hAt(i,j),b=hAt(i+1,j),c=hAt(i,j+1),d=hAt(i+1,j+1),lo=Math.min(a,b,c,d),hi=Math.max(a,b,c,d),T=HZ_SHORE.tide,e=HZ_SHORE.tol;if(lo>T+3||hi<-HZ_SHORE.deep)return false;
-  const I=i*K,J=j*K,o=(I,J,m)=>{const v=fAt(I,J);return Math.abs(v-m)>e&&Math.max(v,m)>-T&&Math.min(v,m)<T;};
+// v11.395: and a quad on a tall steep face — its corners further apart in height than `rise` of the step — whose middle or an edge's middle is off its triangles by more than `wall` of it: a wall's grooves are 300 m
+// apart (world.js RAIN), and at Q.hz a step they were lost or came out as teeth
+const HZ_SHORE={k:4,tide:5,deep:30,tol:0.6,tile:32,far:30000,rise:1,wall:0.15};
+function hzFine(hAt,fAt,i,j){const K=HZ_SHORE.k,h=K>>1,a=hAt(i,j),b=hAt(i+1,j),c=hAt(i,j+1),d=hAt(i+1,j+1),lo=Math.min(a,b,c,d),hi=Math.max(a,b,c,d),T=HZ_SHORE.tide,e=HZ_SHORE.tol,I=i*K,J=j*K;if(hi<-HZ_SHORE.deep)return false;
+  if(lo>T+3){if(hi-lo<HZ_SHORE.rise*Q.hz)return false;const w=HZ_SHORE.wall*Q.hz,p=(I,J,m)=>Math.abs(fAt(I,J)-m)>w;return p(I+h,J+h,(b+c)/2)||p(I+h,J,(a+b)/2)||p(I,J+h,(a+c)/2)||p(I+h,J+K,(c+d)/2)||p(I+K,J+h,(b+d)/2);}
+  const o=(I,J,m)=>{const v=fAt(I,J);return Math.abs(v-m)>e&&Math.max(v,m)>-T&&Math.min(v,m)<T;};
   return o(I+h,J+h,(b+c)/2)||o(I+h,J,(a+b)/2)||o(I,J+h,(a+c)/2)||o(I+h,J+K,(c+d)/2)||o(I+K,J+h,(b+d)/2);} // (b+c)/2: the two triangles' shared edge
 // v11.109 (GLOBE §10.1, before the province: a horizon mesh per member): each live coarse cell belongs to one member — of the records whose
 // top holds its centre, the one it lies deepest inside (its distance over the top's radius least; the first in ISLANDS on a tie) — and each
