@@ -18506,11 +18506,11 @@ wall hides. The cells' ground is cheaper, being covered.
 | m168's coast, high: the frame | 2,752 ms | 2,625 ms | the same picture to the pixel |
 | a wall's cell made (21 cells, the mean, two runs) | 23.6, 23.9 ms | 25.2, 25.7 ms | ×1.07 |
 | of it the columns placed | | 7 µs each, 6 to 9 ms in the worst cell | |
-| the whole bundle's load, the world built | 3.13 s | 2.94 s | ×0.94 |
+| the whole bundle's load, the world built (one run) | 3.1 s | 2.9 s | no slower |
 
 At test/gpu.js's ten places every count is within 10% of test/gpu.json, but for the forest's uniforms, 1,609 to 1,806 (+12%): the columns are one more program there; its line in test/gpu.json is updated.
 
 **Checked:** looked at on high and low: m122's wall from 140 m to 440, solid and painted beside each other; m168's from 90 m to 3 km; standing among them; at noon and 3 to 4 hours either side of it; under water at 20 and 86 m on high. The first low tier had no ground at all: its shader did not compile, and no test said so; test/flatten.js does now. A thin row was a comb of
-solid columns where the paint showed a whole one; test/pillars.js holds that. New: test/pillars.js (nine rules) and test/pillars_page.js (the shader against the processor). 30 test runs: smoke, creative, live, fly, falls, probe, rock, cells, pool, physics, hold, horizon, region and the rest of the land's; gpu.js at its ten places (it found the columns' shader was not in the boot's warm-up: a stall at the first cliff), flatten, three187; types and lint.
+solid columns where the paint showed a whole one; test/pillars.js holds that. New: test/pillars.js (nine rules) and test/pillars_page.js (the shader against the processor). Tests: smoke on both tiers, creative, live, fly, falls, probe, rock, cells, pool, physics, hold, horizon, region and the rest of the land's; gpu.js at its ten places (it found the columns' shader was not in the boot's warm-up: a stall at the first cliff), flatten, three187; types and lint.
 
 **Unseen, ask in this order:** (1) m122's rusty wall, `at(46973,562,-15835,0.11,0,37)`, then `hover()` and fly at it and back off: does anything still grow or jump, most of all between 300 and 400 m? (2) Too many bands, or too few? One number. (3) m168's black ones under the caldera's rim, `at(-24652,1850,-27130,-3.07,0,31)`: in shade they are darker than the wall. Too dark? (4) Under water, `at(-27485,-20,-39902,1.35,0.05,35)`. (5) Do they look odd close up? The person asked of a picture whether rock does that. It does: upright, a near-level band, broken back in steps. But a real one has a heap of broken columns at its foot and a jumbled cap over it, and is narrower (0.5 to 2 m, ours 2.6). The heap and the cap are offered.
