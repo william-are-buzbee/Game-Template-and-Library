@@ -18438,16 +18438,20 @@ They were the ledges: slabs up to 95 m wide laid on every steep face and gone 45
 
 The walls have moved: a scar's outline above the sea is drawn anew, mostly within 600 m of where it was. Below the sea it is as it was.
 
-**What it cost** (a session's machine; before the last change of the rim's rounding, which adds no work):
+**What it cost:** nothing worse by more than 10%. A session's machine; the first three rows taken just before the rim was rounded, which adds no work.
 
-| | v11.394 | v11.395 |
-|---|---|---|
-| the world's load | 0.92 s | 0.97 s |
-| a sample of the ground, over five windows | 0.81 to 1.93 µs | 0.80 to 2.08 µs |
-| the horizon's land, all of it built | 1,400,262 triangles | 1,456,528 |
+| | v11.394 | v11.395 | |
+|---|---|---|---|
+| the world's load | 0.92 s | 0.97 s | ×1.05 |
+| a sample of the ground, five windows | 0.81 to 1.93 µs | 0.80 to 2.08 µs | ×0.99 to ×1.08 |
+| the horizon's land, all of it built | 1,400,262 triangles | 1,456,528 | ×1.04 |
+| at the wall: draws a frame | 131 | 128 | ×0.98 |
+| at the wall: triangles a frame | 3.63 M | 3.71 M | ×1.02 |
+| at the wall: the ground's drawing (software renderer, a proxy) | 534 ms | 532 ms | ×1.00 |
+| at the wall: the horizon's land, the same | 564 ms | 583 ms | ×1.03 |
 
-What a frame asks of the GPU is within 10% of what is kept at all ten of test/gpu.js's places. At the wall itself it is still to be measured.
+What a frame asks of the GPU is within 10% of test/gpu.json at its ten places.
 
-**Checked so far:** test/region.js, horizon.js and origins.js; types and lint. Looked at on high: the wall from 200 m to 10 km, its foot, a valley on m122, m168's caldera, the slabs at 63 m down beside v11.394's; the wall on low. The rest of the tests are running.
+**Checked:** flown at the wall from 1,450 m to 300 beside v11.394, six pictures each: the slabs came up in a patch from 530 m in there, and nothing does here. Looked at on high: the wall from 200 m to 10 km, its foot, a valley on m122, m168's caldera, the slabs at 63 m down beside v11.394's; on low, the wall. 33 test runs, both tiers where they have them: smoke, above, fly, falls, hold, region, horizon, origins, maps, map, cells, the far plants and woods, and the rest of the land's; types and lint. test/shrubfar.js stood on a plain that is now half a wall's foot; it stands 1 km south, its limits as they were. The other runs are CI's.
 
-**Unseen, ask in this order:** (1) The wall near and far, `at(-27700,857,-14300,-0.74,0.1)`, then fly at it: does anything still grow? (2) Are the layers too strong or too faint? (3) The slabs under water in grey: still good? (4) Not done, and yours to ask for: small stones close up on a wall, sized to fade before they show.
+**Unseen, ask in this order:** (1) The wall near and far, `at(-27700,857,-14300,-0.74,0.1,37)`, then `hover()` and fly at it: does anything still grow? (2) Are the layers too strong or too faint? (3) The slabs under water in grey: still good? (4) Not done, and yours to ask for: small stones close up on a wall, sized to fade before they show.
