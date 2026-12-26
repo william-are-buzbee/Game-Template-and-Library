@@ -18519,14 +18519,14 @@ solid columns where the paint showed a whole one; test/pillars.js holds that. Ne
 
 The person, of a picture of the columns: *"Is that normal for that type of rock? Like it climbs up a cliff face like that? If that's what it does due to physics, then sweet. But I figured I'd ask since it just looks a little odd."* It is what the rock does, but ours lacked two things a real one has. Offered both; the person: *"yes please, focus on the heap and the cap. Glad to know it's believable and that we can make it work in game."*
 
-- **The cap** (pillars.js `PIL.cap`): the top of a pooled flow cools fast and from every side, so it shatters where the foot of it makes columns. The upper two fifths of every pooled flow is now that jumble: blocks sloping every way, shattered into shards, riding on the columns and running back into the wall. The band was a fence stood on the wall; now it is a layer in it. Where columns broke away in steps
+- **The cap** (pillars.js `PIL.cap`): the top of a pooled flow cools fast and from every side, so it shatters where the foot of it makes columns. The upper two fifths of every pooled flow is now that jumble: blocks sloping every way, shattered into shards, riding on the columns and running back into the wall. (Seen at 2560 across after the pull request was open, its first shards were paving stones, each with a dark line round it; now each is a hollow chip, light to dark, as basalt breaks.) The band was a fence stood on the wall; now it is a layer in it. Where columns broke away in steps
   their cap went with them, and a third of the steps have a piece lying on them.
 - **At their feet** (`PIL.fall`) broken rock is banked against the first columns, less the steeper the wall, none on a sheer one. The feet no longer hang in a row of teeth.
 - **The heaps** (far.js `colHeaps`): what breaks off rolls down the steepest way until the ground is gentle enough for broken rock to rest on (37°), and piles up there: lengths of column up to 6 m, and blocks of the cap. So they lie along the foot of the wall, in the wood on m122, on the sea's floor under the drowned ones, more where a gully brings them together, none stuck on a
   sheer wall. The same near and far, as the boulders are, and solid.
 - **Painted and solid alike**, as before: from afar the wall's shader draws the cap and the banked rock too, and it is the same picture where the solid ones take over (looked at from 330, 380 and 430 m).
 
-**What it cost:** at a wall with columns 8% of the frame on the low tier, nothing to speak of on high; nowhere else anything. Test/fill.js, software WebGL, 1600×900, 140 m from m122's wall: a proxy for the GPU's time, not the time. **With v11.397's, that wall is about a quarter dearer on low than it was before there were columns.**
+**What it cost:** at a wall with columns 8% of the frame on the low tier, nothing to speak of on high; nowhere else anything. Test/fill.js, software WebGL, 1600×900, 140 m from m122's wall: a proxy for the GPU's time, not the time. (The shards as they are now, low, five frames: 1,009 against 977 ms, ×1.03.) **With v11.397's, that wall is about a quarter dearer on low than it was before there were columns.**
 
 | | v11.397 | v11.398 | |
 |---|---|---|---|
