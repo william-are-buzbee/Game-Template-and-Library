@@ -18481,3 +18481,20 @@ Every rock in the game was one grey basalt: a cliff, a boulder, the rubble, on a
 **Checked:** the ground's height and its ten old fields the same to the bit as v11.395's at 150,000 points. Looked at on high beside v11.395: m109's and m122's walls, m168's headwall and its rift, an atoll's rim and its slope, m165's and m171's shores, the shot a game starts with; on low, m109's wall. test/rock.js, new: seven rules. 33 test runs: smoke, rock on both tiers; age, records, region, horizon, hold, origins, falls, cells, pool, physics, plumb, the maps, the far rocks, plants and woods, creative; types and lint. test/age.js caught the cinder brighter than any forest floor; it is darker now. In CI one part of the browser tests ran out of its 45 minutes on a slow machine: they are dealt out by December's times now, not November's (test/browsers.js).
 
 **Unseen, ask in this order:** (1) The old island's wall, `at(105912,260,-7689,0.24,-0.12,37)`: does it read as another, older island than m168's black one? (2) An atoll's slope, `at(69669,-5.5,-58309,0,-0.1,37)`: limestone; too bright? (3) A rift's cinder, `at(-26048,1230,-35973,0,-0.7,37)`: too red, too faint? (4) A wall in full shade is close to black whatever its rock, as before: wanted?
+
+## v11.397 — the layers' edge, and what the basalt taught (27 December 2026)
+
+The basalt columns were built three times on pull requests of their own (#422, #423, #424, which called themselves v11.397 to v11.399) and closed unmerged. The person: *"the basalt looks correct physically, its more so that it doesn't read well at all against the mountain and trying to blend the ground into it
+doesn't work"*. This keeps what was sound in them.
+
+- **The walls' layers had an edge** (scene.js `rkN`), since v11.395: the noise they wander by did not come round where its cells' numbers do. Along six lines across the world, x = 0 and z = 0 among them, every layer on a wall stepped up or down, by up to 29 m on m168's wall at z = 0. They run through now. test/layers_page.js
+  runs the shader's own code across those lines; v11.396's fails it.
+- **A shader that does not compile fails a test** (test/flatten.js). It is no page error: what it draws is only not there. The columns' first low tier had no ground at all, and every test passed.
+- **What the columns taught** (ROCKS.md, "Tried"): why they did not read, what to try instead (a place with an outline, not a band in a hillside), what is worth taking from the branches.
+- **Next, agreed** (ROCKS.md, "Next"): the coasts under the sea. The person's own look at them found that the mounds off the big islands are the outline's noise and nothing a volcano does.
+
+**What it cost:** COST
+
+**Checked:** looked at on high: m168's wall at z = 0 from 280 m and 410 m, beside v11.396. Tests: layers_page, flatten (both tiers, every program links), rock, horizon, types, lint, `check:quick`.
+
+**Unseen, ask:** `at(-20930,520,40,-1.35,-0.02,37)`: do the layers run through, where a line cut them down the middle?
