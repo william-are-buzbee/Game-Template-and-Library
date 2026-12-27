@@ -585,8 +585,40 @@ function ironB(rg, k) {
 }
 // ---------- kept geometries (one variant each) ----------
 // (vid0, the zero `vid` for a kept geometry on a variant-aware material, went with the bladder's builder, v11.67: nothing kept is drawn that way now)
-function boulderGeo(lite) {
-  return smooth3(merge([part(rockGeo(1, mulberry(11), 0.02, 0.05, ROCK_LVL, lite), 0, 0, 0, W)])); // v11.400: worn and smooth, 240 triangles (the low tier 60; 36, the bare solid, to v11.398), a quarter of them past BIG_LOD (ROCK_LITE)
+
+function boulderGeo() {
+  return smooth3(merge([part(rockGeo(1, mulberry(11), 0.02, 0.05, ROCK_LVL), 0, 0, 0, W)])); // v11.400: worn and smooth, 240 triangles (the low tier 60; 36, the bare solid, to v11.398)
+}
+// its light copy past BIG_LOD (ROCK_LITE): the middles of the near one's twelve faces, which are an icosahedron's corners, 20 triangles; 7% wider, since what is flat between them was round
+function boulderLite(near) {
+  const p = near.attributes.position.array,
+    h = (1 + Math.sqrt(5)) / 2,
+    C = [[-1, h, 0], [1, h, 0], [-1, -h, 0], [1, -h, 0], [0, -1, h], [0, 1, h], [0, -1, -h], [0, 1, -h], [h, 0, -1], [h, 0, 1], [-h, 0, -1], [-h, 0, 1]],
+    F = [0, 11, 5, 0, 5, 1, 0, 1, 7, 0, 7, 10, 0, 10, 11, 1, 5, 9, 5, 11, 4, 11, 10, 2, 10, 7, 6, 7, 1, 8, 3, 9, 4, 3, 4, 2, 3, 2, 6, 3, 6, 8, 3, 8, 9, 4, 9, 5, 2, 4, 11, 6, 2, 10, 8, 6, 7, 9, 8, 1],
+    pos = [],
+    col = [];
+  for (const c of C) {
+    let best = -1,
+      r = 1;
+    for (let k = 0; k < p.length; k += 3) {
+      const l = Math.hypot(p[k], p[k + 1], p[k + 2]),
+        d = (c[0] * p[k] + c[1] * p[k + 1] + c[2] * p[k + 2]) / l;
+      if (d > best + 1e-6) {
+        best = d;
+        r = l;
+      }
+    }
+    const k = (1.07 * r) / Math.hypot(1, h);
+    for (let m = 0; m < 3; m++) c[m] *= k;
+  }
+  for (const f of F) {
+    pos.push(C[f][0], C[f][1], C[f][2]);
+    col.push(1, 1, 1);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  return smooth3(merge([part(g, 0, 0, 0, W)]));
 }
 function chimneyGeo() {
   return merge([
@@ -864,12 +896,11 @@ function ledgeGeo(seed) {
   const rg = mulberry(seed),
     P = [],
     lumps = [],
-    e = () => [rg() * TAU, rg() * TAU, rg() * TAU]; // a fallen block: one broken piece, and two chips of it at its foot
+    e = () => [rg() * TAU, rg() * TAU, rg() * TAU]; // a fallen block: one broken piece in two lumps, and two chips of it at its foot
   rockLump(P, lumps, 0.9, -0.18, 0.1, 0.05, 1.3, 0.62, 0.95, [0.2, rg() * TAU, 0.16], 0.95, rg, 2);
-  rockLump(P, lumps, 0.7, 0.42, 0.2, -0.12, 1.05, 0.8, 0.9, [-0.3, rg() * TAU, 0.35], 0.99, rg, 2);
+  rockLump(P, lumps, 0.7, 0.42, 0.2, -0.12, 1.05, 0.8, 0.9, [-0.3, rg() * TAU, 0.35], 0.99, rg, 1);
   rockLump(P, lumps, 0.42, -0.75, 0.05, -0.42, 1.3, 0.8, 0.9, [0.4, rg() * TAU, -0.3], 0.92, rg, 1);
   rockLump(P, lumps, 0.24, 1.2, -0.12, 0.4, 1.3, 0.8, 1, e(), 0.9, rg, 1);
-  rockLump(P, lumps, 0.17, 0.35, -0.14, 1.0, 1, 0.9, 1.2, e(), 1.02, rg, 1);
   return rockKit(P, lumps);
 }
 const HEAP_A = heapGeo(7),
@@ -894,7 +925,7 @@ const ROCKT = [
 // one geometry (v11.157): the far layer draws them all as one instanced mesh a region
 const REST_SLOPE = 0.85; // 40°: the steepest ground loose rock lies on (v11.400; to v11.398 the boulders sat on walls of 50 and 62°)
 const BOULDER_G = boulderGeo();
-ROCK_LITE.set(BOULDER_G, boulderGeo(true));
+ROCK_LITE.set(BOULDER_G, boulderLite(BOULDER_G));
 function rock(id, k, o) {
   return Object.assign(
     k ? {id: id, geo: k.geo, lumps: k.lumps, top: k.top, foot: k.foot} : {id: id, geo: BOULDER_G, col: [{d: 1}]},
