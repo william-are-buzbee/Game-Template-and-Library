@@ -4,6 +4,10 @@ The person, 27 Dec 2026: look for images of the shallows first, island age match
 NOAA Samoa photographs are for the depths; no grain for now ("the characters and such don't use grain, and the rocks kindof
 stand out"); "it might actually be just going back and making better ground tools".
 
+**Decided, 27 Dec 2026:** smooth ground with no grain. The person, on the pictures of their spots 1, 3, 4 and 5: "I actually really enjoy the
+smoothed out and new looking underwater areas"; "it's going to feel like a scuba diving game now". Still open in those pictures: up close
+it reads as clay, and spot 3 shows even ribs along the wall (the 4.48 m ground grid), so the shape has to come from the ground itself.
+
 ## A young lava coast, by depth (USGS SIR 2006-5256, Kaloko-Honokohau, Kona, Hawaii; https://pubs.usgs.gov/sir/2006/5256/)
 1. 0 to about 6 m: a nearly flat bench of smooth to undulating pahoehoe (mean slope under 3 to 4 degrees), 50 m wide or up to 700 m; ridges and troughs under 1 m.
 2. A near-vertical cliff 1 to 3 m high, sometimes in steps.
