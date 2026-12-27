@@ -821,23 +821,10 @@ function ledgeGeo(seed) {
   const rg = mulberry(seed),
     P = [],
     lumps = []; // facet level 1: up to ~120 a cell on a cliff
-  for (let i = -1; i <= 1; i++)
-    rockLump(
-      P,
-      lumps,
-      0.95,
-      i * 0.85 + (rg() - 0.5) * 0.2,
-      (rg() - 0.5) * 0.12,
-      (rg() - 0.5) * 0.2,
-      1.0 + rg() * 0.25,
-      0.42 + rg() * 0.15,
-      0.7 + rg() * 0.2,
-      [rg() * 0.3, rg() * TAU, rg() * 0.3],
-      0.88 + rg() * 0.2,
-      rg,
-      1
-    );
-  rockLump(P, lumps, 0.55, (rg() - 0.5) * 0.8, -0.38, 0.25, 1, 0.8, 1, [rg() * TAU, rg() * TAU, rg() * TAU], 0.84, rg, 1);
+  for (const [x, r] of [[-1.25, 0.8], [-0.5, 1.04], [0.42, 0.95], [1.2, 0.86]]) {
+    const sy = 0.6 + rg() * 0.08;
+    rockLump(P, lumps, r, x + (rg() - 0.5) * 0.12, 0.5 - 0.93 * r * sy + (rg() - 0.5) * 0.08, (rg() - 0.5) * 0.16 + (0.95 - r) * 0.4, 1.0 + rg() * 0.25, sy, 0.8 + rg() * 0.15, [(rg() - 0.5) * 0.12, rg() * TAU, (rg() - 0.5) * 0.12], 0.9 + rg() * 0.16, rg, 1);
+  }
   return kit(P, lumps);
 }
 const HEAP_A = heapGeo(7),

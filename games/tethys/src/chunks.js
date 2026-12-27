@@ -603,22 +603,29 @@ function lieOn(d,gx,gz,yaw){const c=Math.cos(yaw),sn=Math.sin(yaw),sx=gx*c-gz*sn
 // Cliff faces: where the height grid is steep, lay rock ledges along the contour, half buried in the face, pitched up a
 // little at the outer lip so the wall reads as stacked strata with overhangs instead of a stretched sheet of triangles.
 const LEDGE_UP=0.75; // how far over its place a slab reaches, in its scale: at the lowest tide it is still under
+const BED={H:13,var:0.75,hard:0.7,warp:14,wl:420,patch:80,cover:0.6}; // the flows' beds: mean thickness m, how much it varies, the beds' wander up and down (m, over wl m), the patches they show in (m) and the share of a steep face that shows them
+function bedAt(y){let k=Math.floor(y/BED.H);const e=j=>(j+(hash01(j)-0.5)*BED.var)*BED.H;if(y<e(k))k--;else if(y>=e(k+1))k++;return {k:k,lo:e(k),hi:e(k+1)};}
+function hash01(k){k=Math.imul(k^0x9e3779b9,0x85ebca6b);k^=k>>>13;k=Math.imul(k,0xc2b2ae35);k^=k>>>16;return (k>>>0)/4294967296;}
 function placeCliffs(ch,rng){
-  const f=FLORA_BY_ID.ledge,list=[],d=new THREE.Object3D(); // v11.395: only where a slab stands wholly under water. In air a steep face is the rain's (world.js RAIN: grooves, ridges, scree) and shows its lava's layers (scene.js ROCK_L),
-  // the ground's own at any distance; slabs 95 m wide that end 450 m off were a patch that grew and shrank round the player on a wall seen from 30 km (the person, 25 Dec 2026). Under water the veil ends before they do
+  const f=FLORA_BY_ID.ledge,list=[],put=[],d=new THREE.Object3D();
   for(let jj=1;jj<GR-1;jj+=2)for(let ii=1;ii<GR-1;ii+=2){
-    const n=jj*GR+ii,h=ch.hg[n]; // v11.96: no depth gate — a ledge is rock, and the dark is no longer a reason (to v11.95 none below the chemocline)
-    const gx=(ch.hg[n+1]-ch.hg[n-1])/(2*STEP),gz=(ch.hg[n+GR]-ch.hg[n-GR])/(2*STEP),g=Math.hypot(gx,gz);
-    if(g<1.15)continue;
-    const x=ch.x0+ii*STEP,z=ch.z0+jj*STEP,ux=gx/g,uz=gz/g;
-    const drop=Math.abs(hOut(ch,x+ux*3*STEP,z+uz*3*STEP)-hOut(ch,x-ux*3*STEP,z-uz*3*STEP)); // local cliff height. v11.31.3: hOut, not groundAt — a probe 13 m out crosses the cell line, and groundAt answered from the neighbour's grid or from sample() by whether that neighbour happened to be loaded, so the same cell laid different ledges on different visits (14 of the 41 cells that have any)
-    if(rng()>0.42*Q.flora*Math.min(1,drop/24))continue;
-    const sc=Math.min(clamp(drop*(0.4+rng()*0.3),f.s[0],f.s[1]),(-h-TIDE_A1)/LEDGE_UP);if(sc<f.s[0])continue;
-    d.position.set(x+ux*0.12*sc,h+(rng()-0.5)*2,z+uz*0.12*sc);
-    d.rotation.set(0.06+rng()*0.24,Math.atan2(ux,uz),(rng()-0.5)*0.2,'YXZ'); // pitch lifts the downhill lip, yaw lays local x along the contour
-    d.scale.set(sc*(0.8+rng()*0.5),sc,sc*(0.8+rng()*0.4));d.updateMatrix();
-    addLumps(ch,f.lumps,d.matrix,sc*0.9);
-    list.push({m:d.matrix.clone()}); // (v11.86–279: on ours' tuff cone the ledges were tuff, coneK)
+    const n=jj*GR+ii,h=ch.hg[n],r0=rng(),r1=rng(),r2=rng();
+    let gx=(ch.hg[n+1]-ch.hg[n-1])/(2*STEP),gz=(ch.hg[n+GR]-ch.hg[n-GR])/(2*STEP);const g0=Math.hypot(gx,gz);if(g0<0.95)continue;
+    let x=ch.x0+ii*STEP,z=ch.z0+jj*STEP;
+    if(fbm(x/BED.patch+3.7,z/BED.patch+h/BED.patch+9.1,2)>BED.cover+0.12*Math.min(1,g0-0.95))continue;
+    const w=(fbm(x/BED.wl+1.3,z/BED.wl+5.9,2)-0.5)*2*BED.warp,b=bedAt(h+w),ym=(b.lo+b.hi)*0.5-w,t=b.hi-b.lo,sc=t*0.95;if(hash01(b.k*7+3)>BED.hard)continue;
+    if(-ym-TIDE_A1<t*0.6)continue;
+    const x0=x,z0=z,q=6;let hh=h,g=g0,m=0;for(;m<5;m++){const e=hh-ym;if(Math.abs(e)<0.4)break;const k=clamp(e/g,-7,7)/g;x-=gx*k;z-=gz*k;hh=hOut(ch,x,z);gx=(hOut(ch,x+2.5,z)-hOut(ch,x-2.5,z))/5;gz=(hOut(ch,x,z+2.5)-hOut(ch,x,z-2.5))/5;g=Math.hypot(gx,gz);if(g<0.5)break;} // walked onto the face at the bed's own height
+    if(Math.abs(hh-ym)>1.2||Math.hypot(x-x0,z-z0)>20)continue;
+    gx=(hOut(ch,x+q,z)-hOut(ch,x-q,z))/(2*q);gz=(hOut(ch,x,z+q)-hOut(ch,x,z-q))/(2*q);g=Math.hypot(gx,gz);if(g<0.8)continue; // the wall's way over its own width, not one step's
+    const ux=gx/g,uz=gz/g,sx=0.85+r0*0.5,L=1.95*sx*sc;
+    let ok=true;for(const p of put)if(p[4]===b.k&&Math.hypot(p[0]-x,p[2]-z)<(p[3]+L)*0.74){ok=false;break;}if(!ok)continue;
+    const I=0.72-clamp(0.6*t/g/sc,0.3,0.52); // out of the wall by as much as its foot still stands on it: nothing hangs
+    d.position.set(x+ux*I*sc,ym,z+uz*I*sc);
+    d.rotation.set(-0.03,Math.atan2(ux,uz)+(r1-0.5)*0.12,(r2-0.5)*0.04,'YXZ');
+    d.scale.set(sc*sx,sc,sc);d.updateMatrix();
+    addLumps(ch,f.lumps,d.matrix,sc*0.9);put.push([x,ym,z,L,b.k]);
+    list.push({m:d.matrix.clone()});
   }
   if(list.length)makeInstanced(ch,rng,f.geo,f.mat,f.tints,list,false,false,f);
 }
