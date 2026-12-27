@@ -18493,7 +18493,7 @@ doesn't work"*. This keeps what was sound in them.
 - **What the columns taught** (ROCKS.md, "Tried"): why they did not read, what to try instead (a place with an outline, not a band in a hillside), what is worth taking from the branches.
 - **Next, agreed** (ROCKS.md, "Next"): the coasts under the sea. The person's own look at them found that the mounds off the big islands are the outline's noise and nothing a volcano does.
 
-**What it cost:** COST
+**What it cost:** nothing that can be seen: one wrap more in a noise the walls already read. Under software WebGL, at m168's wall, two runs beside v11.396: the ground's draw ×1.08 and ×0.95, the whole frame ×1.10 and ×0.93, and what the change does not touch moved as much both times (the second run had the machine to itself). The draws and triangles are the same.
 
 **Checked:** looked at on high: m168's wall at z = 0 from 280 m and 410 m, beside v11.396. Tests: layers_page, flatten (both tiers, every program links), rock, horizon, types, lint, `check:quick`.
 
