@@ -462,7 +462,7 @@ function fallsIn(a){FALLS.length=0;FALL_ACC.length=0;if(!Array.isArray(a))return
 // The sim's own sky: the sun's height from the clock, read once a step. SKY is the drawing's (atmosphere.js updateSky, once a frame), and a step reads
 // nothing the drawing sets (step.js); the plumb's layer and the swarms still read SKY (BEHAVIOUR.md §6, open). day, night and dusk sum to one: the
 // day from the sun on the horizon to full at ~11° up, the night full ~14° under it and gone ~3° under, dusk the changeover between them (~2.6 game
-// hours, three and a half real minutes, at each end of the day). hi: the tide's height, 0 at its low water to 1 at its high.
+// hours, seven real minutes, at each end of the day). hi: the tide's height, 0 at its low water to 1 at its high.
 const CLK={day:[0,0.2],night:[-0.25,-0.05]}; // the sun's height (the sine of its altitude) where the day begins and is full; where the night is full and ends
 // v11.229 (BEHAVIOUR §4, pass 1): the rest of the sky the step reads, as atmosphere.js updateSky makes it for the drawing — the moon's height and phase,
 // the eclipses (a total eclipse of the sun is an evening: day goes, the night has not come, so it is dusk), dayK (the swarms' and the plumb's layer)
@@ -1099,7 +1099,7 @@ function updatePlumb(c,dt){
 // first: on the shelf the grazers hide near the bottom by day), the moon holding the night layer deeper by SW_MOON at full (Tethys' moon is nine
 // times the Moon's area and gives 0.28 of noon's light: a full-moon night is a noticeably emptier one) — mixed by the sky's day fraction, so the
 // transit rides the dusk and the dawn. The cloud drifts with the current (carried), wanders within home at SW_WANDER, and climbs or sinks toward
-// its depth at SW_RISE (real m/s: a 300 m transit in ~80 real seconds, one game hour). q: the swarm's own draw, so the layer has thickness.
+// its depth at SW_RISE (real m/s: a 300 m transit in ~80 real seconds, half a game hour). q: the swarm's own draw, so the layer has thickness.
 const SW_NIGHT=-28,SW_DAY=-380,SW_FLOOR=6,SW_MOON=45,SW_RISE=4,SW_WANDER=0.35;
 function swarmDepth(floor,dayK,moonL,q){const night=SW_NIGHT-14*q-SW_MOON*clamp(moonL/MOONL,0,1),day=Math.max(SW_DAY-60*q,floor+SW_FLOOR+3*q);return Math.max(floor+SW_FLOOR,lerp(night,day,dayK));}
 // the pigment kind winning at a point, for the swarm's colour (0 green, 1 gold, 2 red)

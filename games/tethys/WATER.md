@@ -460,7 +460,7 @@ Before: seven waves of fixed height. The wind took the short ones down in a calm
 On Earth. A shower is too small and too brief to raise a sea: waves want hours of wind over a long reach. 20 m/s (Beaufort 8) for half a day gives 4 to 6 m at the significant height, most of it in waves
 100 to 150 m long, 9 to 10 s apart. The short waves hardly grow, for the trades have them as steep as they can stand already. The crests break and leave white patches, the wind draws the foam out in lines, and about a twelfth of the sea is white.
 
-Built. `weatherAt().storm` (world.js `GALE`): one in about nine game days, some 25 real minutes long, the first ~85 minutes into a new game; the whole region at once. The wind goes from 7 to 20 m/s under a full sky, with rain in squalls. The sea
+Built. `weatherAt().storm` (world.js `GALE`): one in about nine game days, some 50 real minutes long, the first ~170 minutes into a new game (v11.399, the day twice as long; 25 and 85 before); the whole region at once. The wind goes from 7 to 20 m/s under a full sky, with rain in squalls. The sea
 (`SKY.sea`) follows it by game hours and goes down slower than it rose. The same seven waves, each with a gain of its own (`WAVES`' g): the 150 m over four times as high, the 46 m over three. The gale is carried in the chop,
 which goes from 1 to 2, so nothing that reads the waves needed a new uniform. The crests are sharpened and so their mean is low; the gale's share of that is put back (`galeUp`), so the sea's level and its far end stay where they were.
 The 150 m wave is let go by the mesh at ~800 m where it was 1,400 (`wfd`), for the trough of a gale's must not reach the sea's far end (horizon.js `HZ_DIP`).
