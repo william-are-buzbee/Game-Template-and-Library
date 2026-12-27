@@ -18538,3 +18538,18 @@ The coast's mix is 5 dB louder: the whirlpool's roar.
 
 **Unseen, ask in this order:** (1) a cove, `at(-40449,-24.8,-24681,-1.81,0.02,127)`, and one with kelp, `at(-5467,-35.9,14166,0.42,0.02,127)`: does it read as something that slid? (2) The person's #5, `at(-42629,-44.2,-20629,2.96,-0.11,127)`, now 10 m down: better than the terrace that was there? (3) The rubble below a slide,
 `at(5863,-24,-2817,2.3,-0.25,127)`: too thin, too thick? (4) The rock walls between the big slabs are plain ground, smooth facets 4 m across: enough, or should slabs cover them?
+
+## v11.399 — a day twice as long (27 December 2026)
+
+The person: *"can we drop the game's timescale to something resembling the real world? like for now we can just double it? it feels too fast. the length of the day, i mean, lets double the length of the day."*
+
+**A game day is 80 real minutes** (world.js `DAY_MIN`; 40 to v11.398): 40 minutes of light, 40 of night, the first sunset 31 minutes into a new game. One clock runs the world, so everything written in game hours or days goes with it: the tide takes 42 minutes and its
+currents turn half as often; a gale is about 50 minutes long, the first one some 170 minutes into a new game; and a life keeps its length in days, so hunger, the hatch, growing up, the moult, an arm's regrowth and old age take twice as many real minutes. What runs in real time does as it did: the waves,
+the wind, the clouds' drift, a shower crossing the sky, swimming and every fight.
+
+**An old save keeps its day.** A save's clock and the stamps on it (an animal's birth, its clutches, its next moult, its regrowing arms, how long it has starved) are in real seconds, so by the new day the world would have gone back to half its age and the animal with it. A save now says how long its day was
+(`day`), and one that does not is put onto the new clock as it opens (save.js `slotDay`): the same date, tide, sky and ages.
+
+Not changed, and one line each to change: a life's pace. If hunger or growing up is now too slow in the hand, their days are in ecology.js and line.js.
+
+**Cost:** nothing; one number. test/player.js holds the old save. Tests run: clock, slots, sky, whirl, hingeshells, combat, player on both tiers, ledger, falls, live, creative, glow, senses, sea, bolt, rec; the rest is CI's.

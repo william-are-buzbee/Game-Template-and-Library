@@ -94,11 +94,11 @@ const FI={sub:0,flow:1,expo:2,nut:3,turb:4,young:5,heat:6,shel:7,rel:8,age:9,lim
 // Mean sea level is 0; the water stands TIDE above it now. One large close moon (PLANET, Moon): semidiurnal tides of 6–9 m on a
 // 30 h day — the tide's period is half the lunar day (31.2 h: two a day, ~1.2 h later each day), the range swings from 6 m at
 // neaps to 9 m at springs over half a lunar month (13 days). The clock runs at CLOCK_RATE game hours per real second: a day in
-// forty minutes, a tide in twenty-one, the water at mid-tide on a spring moving ~2 cm a second. It starts at mid-flood on a spring
+// eighty minutes (v11.399; the person, 27 Dec 2026: "it feels too fast … lets double the length of the day"; forty to v11.398), a tide in forty-two, the water at mid-tide on a spring moving ~1 cm a second. It starts at mid-flood on a spring
 // (tideAt(0) = 0 and rising), so the first thing the world does is come in. Day and night will run on the same clock (PLANET).
 // The intertidal band on the rocks (scene.js addTint) is the spring range, ±TIDE_A1; the wet line follows TIDE.
 const DAY_H=30,LUNAR_H=31.2,TIDE_P=LUNAR_H/2,SPRING_D=13,TIDE_A0=3.0,TIDE_A1=4.5; // hours in a day; the moon's day; the tide's period; days spring to spring; neap and spring amplitudes
-const CLOCK_RATE=DAY_H/(40*60); // game hours per real second
+const DAY_MIN=80,CLOCK_RATE=DAY_H/(DAY_MIN*60); // real minutes in a game day; game hours per real second. A save says how long a day was when it was written (save.js slotDay): the clock and every stamp on it are in real seconds
 let clockH=0,TIDE=0; // game hours since boot; the tide now (main.js sets both once a frame)
 function tideAmp(h){return lerp(TIDE_A0,TIDE_A1,0.5+0.5*Math.cos(TAU*h/(DAY_H*SPRING_D)));}
 function tideAt(h){return tideAmp(h)*Math.sin(TAU*h/TIDE_P);}
@@ -157,7 +157,7 @@ const OXY={photic:-150,top:-450,core:[-500,-800],floor:-1100,min:[0.25,0.5],deep
 // Day and night run on the same clock as the tide (PLANET, Moon: a 30 h day, bright nights under the big moon). The island is
 // tropical (a 26–28 °C mixed layer), so it sits at a low latitude LAT and the sun passes nearly overhead; no axial tilt has
 // been decided, so there are no seasons and day and night are 15 h each. Boot is late morning (SOLAR_H0): sunset is 11.5 h
-// (15 real minutes) in, and the moon — full at boot, since a spring tide is a full or a new moon and a full one is the better
+// (31 real minutes) in, and the moon — full at boot, since a spring tide is a full or a new moon and a full one is the better
 // first night — rises with it. The moon's upper transit is at local midnight (MOON_T0); the tide's high water follows it by
 // half an hour (a lunitidal interval). The moon itself: ~3× Earth's tidal force — 1.44× the Moon's diameter at the Moon's density
 // (MOON_R, below; to v11.16 it was drawn at three times the Moon's), twice the Moon's light, drawn brighter as a look (MOONL) — one
@@ -229,7 +229,7 @@ function weatherAt(h,out){const o=out||{};const s=seasonAt(h),lh=(h+SOLAR_H0)%DA
   o.season=s;o.wave=wv;o.day=di;return o;}
 // Gales (v11.383; the person, 22 Dec 2026: "a whirlpool/storms/waves overhaul"). A shower is a few kilometres of cloud for a few minutes: too small and too brief to raise a sea. What does is
 // hours of wind over hundreds of kilometres: a surge of the trades, or a disturbance going by. `storm` 0..1 is that: about one in ten game days, half a day
-// long (~20 real minutes), over the whole region at once. The wind goes from the trades' 7 m/s to `u` times as much, 20 (Beaufort 8), under a full sky with rain in squalls; the sea follows
+// long (~40 real minutes), over the whole region at once. The wind goes from the trades' 7 m/s to `u` times as much, 20 (Beaufort 8), under a full sky with rain in squalls; the sea follows
 // behind it (SKY.sea, atmosphere.js updateSky): `up` game hours to rise, `down` to go. on: cloud('gale') holds one up, for looking.
 const GALE={th:0.685,seed:341.5,u:2.9,up:1.5,down:5,rain:[0.2,0.75],on:false};
 // The wind (PLANET, Wind and current): one prevailing wind toward WIND_A at WIND_U m/s — the waves travel with it and so do the
