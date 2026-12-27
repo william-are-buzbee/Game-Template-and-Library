@@ -1,6 +1,6 @@
 # ROCKS.md — what the ground is made of (26 December 2026)
 
-Status: **step 1 of 4 built (v11.396).** The vision and the order are agreed with the person; steps 2 to 4 are not built. Above LAND.md, SEAFLOOR.md
+Status: **step 1 of 4 built (v11.396).** Step 2, the pillars, was built three times and none of it was merged (below, "Tried"); it waits for the coasts under the sea. The vision and the order are agreed with the person; steps 3 and 4 are not built. Above LAND.md, SEAFLOOR.md
 and DEEP.md where they say what a rock *is*; below PLANET.md. The shapes of loose rock (heaps, sheets, blocks, ledges) are DESIGN.md's Structures;
 `archive/ROCK.md` is an older, dropped attempt at shapes, and its lesson holds: changing a rock's form alone made it "look odd 15 different ways".
 
@@ -34,7 +34,7 @@ About thirty rocks a person could tell apart, and a hundred or more variations, 
 | pillow lava | eruption under the sea | black glass; ochre as the glass rots | every flank under the shore it was built to | colour built; shapes later |
 | manganese crust | bare rock in moving water for millions of years | a black skin | old deep rock (DEEP.md) | v11.97 |
 | reef limestone | the reef | cream, grey in the deep | atolls, banks, the rings round old islands | built |
-| basalt pillars | lava that pooled thick and cooled slowly | six-sided columns | a band among a wall's layers | 2 |
+| basalt pillars | lava that pooled thick and cooled slowly | six-sided columns | a place of their own, not a band in a hillside ("Tried") | 2 |
 | late lava | the last melt of an old volcano | pale grey; pumice, rarely obsidian | the caps of a few old volcanoes | 3 |
 | tuff | hot ash wetted by the sea | tan to honey, soft, cut by the waves | vents on or by a shore | 3 |
 | vent rock | hot springs on the ridge | black, brassy, green with copper | the near ridge | 4 |
@@ -63,9 +63,25 @@ Where each kind of blood's metal is, for when play reads it:
 
 Play can ask the same rule: what an animal's shell or blood is made from is then a question about the ground it lives on (LINEAGE.md §6b's stores, proposed).
 
+## Tried: step 2, the pillars (26 and 27 December 2026; pull requests #422, #423 and #424, closed unmerged)
+
+A flow that pools thick cools slowly and cracks into six-sided columns. Built on branches `claude/tethys-pillars`, `-columns-foot` and `-columns-cliff`: a fifth of the flows in every steep wall pooled, painted by the wall's shader at every distance and solid within 405 m; then a
+jumbled cap over them and heaps under them; then the columns as the hill's own edge, with soil on a ledge above. Each was physically right and none looked right.
+
+- The person, 27 Dec 2026: *"the basalt looks correct physically, its more so that it doesn't read well at all against the mountain and trying to blend the ground into it doesn't work"*; *"I think we have to do a much larger project to make it work. we might need to look at morrowind or other games
+  that use that basalt style and take a while making it right. may be many passes."*
+- **Why it did not read** (Claude's view, not yet tested): a band 30 m high of fine, busy detail across a big plain mountain has no outline, so from any distance it is a stripe. Making the columns truer (2.6 m across, then 1.5) made it worse. And basalt looks its best where it stops dead against
+  something else, the sky, the sea or grass, so blending the ground into it was the wrong aim.
+- **What to try:** columns as a *place* with an outline, each with a cause of its own: a volcano's neck left standing, a sea stack or a headland the waves cut, a causeway stepping down into the water, the wall a collapse opened. One formation built alone, in a few styles side by side; nothing goes on a mountain
+  until the person has picked one. Pictures of Morrowind's and other games' first.
+- **Worth keeping from it:** a real column is a few tenths of a metre to about 2.5 m across, set by how fast the lava cooled and not by the size of the hill (the Devils Postpile's about 1, the Devils Tower's about 2): a mountain has more flows, not bigger columns. The rule written twice, once for the shader and once for the
+  solid ones, with a test that they agree (`src/pillars.js`, `test/pillars.js`, `test/pillars_page.js` on `claude/tethys-columns-cliff`). Drawing the front row first halved what they cost.
+
 ## Next
 
-2. **Pillars.** A band of columns where a flow pooled thick: painted on the wall from afar, solid only close up, so nothing grows as you approach (a 1 m column is a pixel at about 700 m). The geometry is in PR #250 (`a75e85b`) and #255 (`8e0fc11`).
+**First, the coasts under the sea** (27 Dec 2026): the mounds and pits off the big islands are an accident of the noise that waves their outline (`rw`, world.js), not of any process, and the rock lies on them. The person: *"we are using noise in such a way that looks good genuinely but is not believable. I would prefer
+   the way you are suggesting we do it"*: slumped blocks, scars and slide rubble instead. A version of its own.
+2. **Pillars,** as above.
 3. **Late lava, obsidian, tuff.** `cut` already says where an old volcano's cap can be left: m122 has lost 273 m from its top, m109 1,713.
 4. **The ridge, its vents, and copper.** Moves the region's age (`REGION_K.plateAge`), so it is a version of its own size.
 
