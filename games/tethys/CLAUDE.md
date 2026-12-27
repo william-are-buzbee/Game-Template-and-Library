@@ -150,7 +150,7 @@ dist.js; `archive/` old docs kept whole; `parked/` code kept out of the game, un
 | flora.js · reef.js | the species, rocks, big structures and `FLORA` · the sessile structures appended to it |
 | creatures_defs.js | `DEFS` (roles, behaviour, `defPhysics`), `SPAWN`, `ROSTER` |
 | creatures_ai.js | spawning, LOD, behaviour by role, hunger, the clock and the risk (v11.228), carcasses, eggs, the frame's update |
-| pillars.js | the basalt columns (v11.397) and the jumble over them (v11.398; their heaps are far.js `colHeaps`): which flows pooled, each column's foot and top, every rule twice, for the processor and for the shader (`PIL_GLSL`); change both (test/pillars_page.js) |
+| pillars.js | the basalt columns (v11.397), the jumble over them (v11.398; their heaps are far.js `colHeaps`), and the cliff they make: one front, its ledge of soil, its bare floor, its red foot (v11.399): which flows pooled, each column's foot and top, every rule twice, for the processor and for the shader (`PIL_GLSL`); change both (test/pillars_page.js) |
 | chunks.js | cell streaming: grid, terrain, flora placement (`settleOn`, `clearOf`), the pools `POOLS`, solids, spawns, culling, `ORIGIN` |
 | ecology.js | the ledger `POP`: capacity, the off-screen model, births owed; the fine box and coarse patches |
 | far.js | past the cells: far terrain, the apron, big structures, impostors, the water and floor maps (`wmAt`) |
