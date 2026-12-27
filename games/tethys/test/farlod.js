@@ -15,11 +15,11 @@ const tmp=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'tethys-farlod-')),'bun
 const log=console.log;console.log=()=>{};console.warn=()=>{};process.env.PICK='1';require('./stub.js');require(tmp);console.log=log;
 const X=global.__L;let fails=0;const ok=(c,m)=>{log((c?'  ok   ':'  FAIL ')+m);if(!c)fails++;};
 log('farlod: the kits\' light copies');
-// the copies: one for every kit a structure entry draws, a quarter of its triangles (the low tier's lump a pentagon a face: 36 of 60), its bounds
+// the copies: one for every kit a structure entry draws, a quarter of its triangles (the low tier's lump a pentagon a face: 36 of 60), its bounds to 5 cm in a kit 4 m across (3 to v11.398: a face's middle, which the pentagon has not, stands out a little since the rocks are worn round)
 {const tri=g=>g.attributes.position.count/3,bb=g=>{const a=g.attributes.position.array,b=[1e9,1e9,1e9,-1e9,-1e9,-1e9];for(let i=0;i<a.length;i+=3)for(let c=0;c<3;c++){b[c]=Math.min(b[c],a[i+c]);b[c+3]=Math.max(b[c+3],a[i+c]);}return b;};
   const kits=new Set(X.FLORA.filter(f=>f.big&&f.lumps&&f.lumps.length>=7).map(f=>f.geo));let bad=[];
   for(const g of kits){const l=X.ROCK_LITE.get(g);if(!l){bad.push('a kit of '+tri(g)+' with none');continue;}const r=tri(l)/tri(g),A=bb(g),B=bb(l);
-    if(Math.abs(r-(X.Q.rockLvl>=2?0.25:0.6))>1e-9)bad.push(tri(g)+' → '+tri(l));if(A.some((v,k)=>Math.abs(v-B[k])>0.03))bad.push('bounds '+A.map(v=>v.toFixed(2))+' against '+B.map(v=>v.toFixed(2)));}
+    if(Math.abs(r-(X.Q.rockLvl>=2?0.25:0.6))>1e-9)bad.push(tri(g)+' → '+tri(l));if(A.some((v,k)=>Math.abs(v-B[k])>0.05))bad.push('bounds '+A.map(v=>v.toFixed(2))+' against '+B.map(v=>v.toFixed(2)));}
   ok(kits.size>=4&&bad.length===0,kits.size+' kits, each with a copy of '+(X.Q.rockLvl>=2?'a quarter':'0.6')+' of its triangles and its bounds'+(bad.length?' — '+bad.join('; '):''));}
 const FX=-30250,FZ=-3500; // m168's young fan where the chute's rubble meets it (CHANGELOG v11.284), −145 m
 X.tp(FX,FZ);__step(400);

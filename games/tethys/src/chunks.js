@@ -504,14 +504,14 @@ function* placeFloraType(ch,rng,f){
   for(let n=0;n<tries;n++){
     if(n%200===199)yield;
     const x=ch.x0+rng()*CELL,z=ch.z0+rng()*CELL;
-    let p=(f.per||0)/maxN*(f.envs?envsW(ch,f.envs,x,z):f.env?ch.w(f.env,x,z):1);if(f.rare)p*=f.rare; // envs, rare (v11.66): the best of several envelopes (a shed lies where its kind lives), and a chance under one for a thing rarer than one try a cell
+    let wh=0,p=(f.per||0)/maxN*(f.envs?envsW(ch,f.envs,x,z):f.env?ch.w(f.env,x,z):1);if(f.rare)p*=f.rare; // envs, rare (v11.66): the best of several envelopes (a shed lies where its kind lives), and a chance under one for a thing rarer than one try a cell
     if(f.pocket)p*=0.1+smooth(0.6,0.72,fbm(x*f.pocket+53,z*f.pocket+29,2));
     if(f.meadow)p*=0.06+0.94*meadowM(f,x,z); // v11.116: meadows [frequency, lo, hi] — a runner's patches with bare sand between and a few shoots in it
     if(cw>0.03)p=Math.max(p,leeW(x,z)*f.leePer/maxN);
     if(f.field)p*=fieldK(f.field,x,z);
     if(f.stand&&p>0)p*=standK(f.stand,x,z); // v11.234: the tidewood's stands — whole coasts bare, the big islands' shores most often held
     if(f.succ&&p>0)p*=smooth(f.succ[0],f.succ[1],distAge(x,z,ch.f(x,z)[FI.expo],ch.h(x,z))); // v11.120: the age of the storm's clearing here (grow.js distAge)
-    if(f.wood&&p>0){if(ch.h(x,z)<f.minH)p=0;else{const s=sample(x,z,WOOD_F);p*=woodAt(x,z,s.h,ch.slope(x,z),WOOD_F,WOOD_P,0);}} // v11.180: the wood's cover (world.js woodAt), its canopy's height in WOOD_P for the scale below. v11.295: its fields and height at the tree, as far.js's copy reads them (to v11.294 the nearest vertex's: a flow's margin between two vertices split a tree from its copy); none under minH (the test below), no sample taken
+    if(f.wood&&p>0){if(ch.h(x,z)<f.minH)p=0;else{const s=sample(x,z,WOOD_F);wh=s.h;p*=woodAt(x,z,s.h,ch.slope(x,z),WOOD_F,WOOD_P,0);}} // v11.180: the wood's cover (world.js woodAt), its canopy's height in WOOD_P for the scale below. v11.295: its fields and height at the tree, as far.js's copy reads them (to v11.294 the nearest vertex's: a flow's margin between two vertices split a tree from its copy); none under minH (the test below), no sample taken
     if(WS&&p>0&&WS.length&&!woodClear(WS,x,z))p=0; // v11.298: none within a colonnade's reach (world.js woodSites)
     if(f.land&&p>0)p*=ch.lz?landW(ch.lz,f.land,lzAt(ch,x,z)):0; // v11.296: the ground cover by its zone, the land's state at the nearest vertex (landW; v11.295 `turf`, the development alone): none where the cell has no land
     if(rng()>=p)continue;
@@ -531,7 +531,7 @@ function* placeFloraType(ch,rng,f){
     else if(f.top&&!f.air&&!(f.minH>=0)&&f.top*sc>-1.4-h){const room=(-1.4-h)/f.top;if(room<sc*0.5)continue;sy=room;} // nothing stands into the air (bar the tidal forest, `air`, and a plant rooted above the tide line, minH>=0): shorten in y or skip
     const yaw=W?W.yaw:f.comb?-WIND_A+(rng()-0.5)*f.comb:f.flow?flowYaw(x,z)+(rng()-0.5)*0.5:rng()*TAU; // flow-faced things turn across the current; combed ones (v11.299, the split ribbon) lean downwind, their local +x to WIND_A, within ±comb/2 (one draw, as the turn's)
     if(f.y==='surface'||f.y==='mid'||f.reach){d.position.set(x,y,z);d.rotation.set(f.tilt?(rng()-0.5)*0.3:0,yaw,f.tilt?(rng()-0.5)*0.3:0,'XYZ');}
-    else{if(!settleOn(d,F,x,z,h,sc,yaw,hAt,rng))continue;y=d.position.y;} // on the floor: the one ground rule (a place it can't lie draws nothing)
+    else{if(!settleOn(d,F,x,z,W?wh:h,sc,yaw,hAt,rng))continue;y=d.position.y;} // on the floor: the one ground rule (a place it can't lie draws nothing); a tree at the height sampled at it, as its far copy (v11.400; the cell's mesh is within 0.2 m of it on land, and a trunk goes 2 m down)
     if(!rock&&f.y!=='surface'&&f.y!=='mid'&&!clearOf(ch,x,y,z,F,sc,sy))continue; // v11.22: nothing stands inside rock (or inside an earlier rigid plant) — the collision hash is asked first
     const sx=f.sx?f.sx[0]+rng()*(f.sx[1]-f.sx[0]):1,sz=f.sx?f.sx[0]+rng()*(f.sx[1]-f.sx[0]):1;
     d.scale.set(sc*sx,sy,sc*sz);d.updateMatrix();
@@ -636,7 +636,7 @@ function settleOn(d,f,x,z,h,sc,yaw,hAt,rng){
       for(let k=0;k<8;k++){const dv=FACE_H[k]-(m+gx*FACE_C[k]*R+gz*FACE_S[k]*R);if(dv<lo)lo=dv;else if(dv>hi)hi=dv;}
       if(-lo>gap||hi>bury)return false;}
     lieOn(d,gx,gz,yaw);y-=Math.max(0,h-m)*0.5;}
-  else{if(f.sink){const gx=(hAt(x+2,z)-hAt(x-2,z))/4,gz=(hAt(x,z+2)-hAt(x,z-2))/4;y-=Math.min(1.2,Math.hypot(gx,gz))*sc*0.25;}
+  else{if(f.sink){const R=f.rest?Math.max(2,sc):2,gx=(hAt(x+R,z)-hAt(x-R,z))/(2*R),gz=(hAt(x,z+R)-hAt(x,z-R))/(2*R),g=Math.hypot(gx,gz);if(f.rest&&g>f.rest)return false;y-=Math.min(1.2,g)*sc*0.25;} // rest (v11.400): a loose block only where the ground under the whole of it is no steeper; a slope read to one side of a wall's lip was the top's, and the block hung off it
     d.rotation.set(f.tilt?(rng()-0.5)*0.3:0,yaw,f.tilt?(rng()-0.5)*0.3:0,'XYZ');}
   d.position.set(x,y,z);return true;}
 const FACE_C=[],FACE_S=[],FACE_H=new Float64Array(8);for(let k=0;k<8;k++){FACE_C.push(Math.cos(k*TAU/8));FACE_S.push(Math.sin(k*TAU/8));} // the eight bearings settleOn reads the ground on
@@ -660,7 +660,7 @@ function placeCliffs(ch,rng){
     const patch=fbm(x/38+2.1,z/38+7.7,2);if(r3>smooth(0.3,0.56,patch)*(near<8?1:near<16?0.5:0.22))continue; // they come down in falls, not evenly, and thin away from the wall
     const sc=Math.min(TAL.s[0]+(TAL.s[1]-TAL.s[0])*Math.pow(r4,3.2)*(near<8?0.8:1.1),drop*0.45,(-h-TIDE_A1)*0.5); // most small, a few big, and the big ones roll furthest
     let ok=true;for(const p of put)if(Math.hypot(p[0]-x,p[1]-z)<(p[2]+sc)*0.75){ok=false;break;}if(!ok)continue;
-    let lo=h;for(let k=0;k<8;k+=2)lo=Math.min(lo,hOut(ch,x+FACE_C[k]*sc*0.6,z+FACE_S[k]*sc*0.6)); // on its lowest edge: nothing stands clear of the ground
+    let lo=h;for(let k=0;k<8;k+=2)lo=Math.min(lo,hOut(ch,x+FACE_C[k]*sc*0.6,z+FACE_S[k]*sc*0.6));if(h-lo>sc*0.55)continue; // on its lowest edge: nothing stands clear of the ground, nor hangs off a step
     d.position.set(x,Math.max(lo,h-sc*0.45)+sc*(0.32-TAL.sink),z);lieOn(d,gx,gz,rng()*TAU);
     d.scale.set(sc*(0.85+rng()*0.4),sc*(0.7+rng()*0.45),sc*(0.8+rng()*0.4));d.updateMatrix();
     const j=0.85+rng()*0.25;addLumps(ch,f.lumps,d.matrix,sc*0.9);put.push([x,z,sc]);list.push({m:d.matrix.clone(),x:x,y:h,z:z,tint:rockTint(f.tints[Math.floor(rng()*f.tints.length)],h,ch.f(x,z)).slice(),jit:[j,j,j]}); // the rock of the place (world.js rockAt), lighter or darker and never another hue

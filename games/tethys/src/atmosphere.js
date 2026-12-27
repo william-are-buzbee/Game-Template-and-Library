@@ -68,7 +68,7 @@ const REFL_FACET=1.0,REFL_GRAZE=[0.12,0.35],WIN_T=0.7,WIN_LO=0.35,WIN_HI=0.8; //
 const CREST={col:[0.16,0.62,0.52],k:2.0,g:0.8,cap:12.0,h:[0.0,0.6],low:[-0.02,0.30]};
 // The shore's foam (v11.169, WATER.md Part 4 item 4: Wind Waker's white lines that follow the coast and travel in, made of what the surf is). The surf's foam to
 // v11.168 was the breaking excess on the floor map (vBrk: ~36 m texels, blurred over ~70 m) — a band along the shore, nothing at the beach's own scale. Here a
-// near map of the ground (NEAR_F: the loaded 5×5 cells' own 49×49 height grids, the grid the terrain mesh is built from, 241² texels at 4.5 m, the ground
+// near map of the ground (NEAR_F: the loaded 5×5 cells' own fine ground, what the terrain mesh is built from (v11.400; their 4.5 m grids to v11.398), 481² texels at 2.2 m, the ground
 // from H[0] to H[1] m in a byte; rebuilt when the player changes cell or a cell loads) gives the water's depth d under each fragment of the surface, and its slope m.
 // Two foams from it, both × the place's wave height (the swell × the place's energy, the chop × the wind; vDw.y, far.js wmFill): the line at the water's edge
 // (d under `edge` + the run-up, which swings with the swell's period — the swash), and the bores in the surf zone (d under the breaking depth H/0.78, faded by
@@ -77,7 +77,8 @@ const CREST={col:[0.16,0.62,0.52],k:2.0,g:0.8,cap:12.0,h:[0.0,0.6],low:[-0.02,0.
 // decaying behind it (`tail`), broken by a value noise (`brk`). ω the longest swell's (9.8 s). Topside, and a paler patch from below. `shore foam` on the effects
 // list, its strength `shoreK`.
 const SHORE={H:[-12,4],edge:0.12,run:0.15,flat:[0.02,0.1],slope:[0.02,0.07],zone:[0.7,1.3],lw:1.2,trail:0.6,brk:[0.30,0.62],k:0.9,dmax:6.0,dry:[-0.30,-0.08],surf:[0.5,1.6,1.2,2.0],lace:[0.03,0.07]}; // surf (v11.387): the true depths a breaker stands in, from a least to where the sea that is running breaks (times its H/0.78): the waves' own (waveBrk) is by the floor map, 36 m to a texel and 4 m to a step, and stood whole in a pool a foot deep inside a bar and in the channel beside it // slope: the bores only where the floor rises (v11.169, seen: over a 2–3 m flat — all inside the breaking depth — the lines traced every bump of the depth like a contour map); mMin: the least slope the phase takes
-const NEAR_N=5*CH_RES+1,NEAR_D=new Uint8Array(NEAR_N*NEAR_N*4),NEAR_F=new THREE.DataTexture(NEAR_D,NEAR_N,NEAR_N,THREE.RGBAFormat,THREE.UnsignedByteType);NEAR_F.minFilter=NEAR_F.magFilter=THREE.LinearFilter;NEAR_F.generateMipmaps=false;NEAR_F.wrapS=NEAR_F.wrapT=THREE.ClampToEdgeWrapping;NEAR_F.needsUpdate=true;
+const NEAR_R=2,NEAR_N=5*CH_RES*NEAR_R+1,NEAR_D=new Uint8Array(NEAR_N*NEAR_N),NEAR_F=new THREE.DataTexture(NEAR_D,NEAR_N,NEAR_N,GL2?THREE.RedFormat:THREE.LuminanceFormat,THREE.UnsignedByteType);NEAR_F.unpackAlignment=1; // v11.400: NEAR_R points to a square of the grid (2.2 m apart), off the fine ground, or the water's edge stands off a shore that bends between the grid's points; one byte a point and not four, so four times the points are the same bytes
+NEAR_F.minFilter=NEAR_F.magFilter=THREE.LinearFilter;NEAR_F.generateMipmaps=false;NEAR_F.wrapS=NEAR_F.wrapT=THREE.ClampToEdgeWrapping;NEAR_F.needsUpdate=true;
 // The foam's look (v11.316; the person, 11 Dec 2026: "a sortof cyan-blue that ought to be the white foamy characteristic. Also, foam is created just for
 // being close to the surface"). Seen at the start's shore, before: the bores a translucent grey sheet over the whole shallow flat, pulsing once a swell
 // period, and streaks of it on the teal further out. Three causes:
@@ -91,12 +92,12 @@ const NEAR_N=5*CH_RES+1,NEAR_D=new Uint8Array(NEAR_N*NEAR_N*4),NEAR_F=new THREE.
 //  - the line at the water's edge was a depth (to 0.18 m + half the wave's height): on a flat, the whole flat. Now 0.12 m + SHORE.run of the wave's
 //    height, and its depth narrows with the floor's slope under SHORE.flat[1] (to SHORE.flat[0] of it): a flat awash is glassy water, not foam
 const FOAM_COV=[0.15,0.55],FOAM_SUN=0.6;
-const NEAR_O=new THREE.Vector4(0,0,1/(STEP*NEAR_N),0.5/NEAR_N),SHORE_U=new THREE.Vector4(0,0,0,0);let nearCi=NaN,nearCj=NaN,nearV=-1;
+const NEAR_O=new THREE.Vector4(0,0,NEAR_R/(STEP*NEAR_N),0.5/NEAR_N),SHORE_U=new THREE.Vector4(0,0,0,0);let nearCi=NaN,nearCj=NaN,nearV=-1;
 const SH_W0=(()=>{let b=WAVES[0];for(const w of WAVES)if(w.L>b.L)b=w;return b.w;})(),SH_SW=WAVES.reduce((a,w)=>a+(w.L<20?0:w.A),0),SH_CH=WAVES.reduce((a,w)=>a+(w.L<20?w.A:0),0),SH_GL=WAVES.reduce((a,w)=>a+w.A*w.g,0)/SH_SW;
 function nearBuild(){const ci=cellOf(player.pos.x),cj=cellOf(player.pos.z);if(ci===nearCi&&cj===nearCj&&nearV===CHUNK_V)return;nearCi=ci;nearCj=cj;nearV=CHUNK_V;NEAR_D.fill(0);
   const i0=ci-2,j0=cj-2,k=255/(SHORE.H[1]-SHORE.H[0]);NEAR_O.x=i0*CELL-HALF;NEAR_O.y=j0*CELL-HALF;
-  for(let a=0;a<5;a++)for(let b=0;b<5;b++){const ch=chunks.get(ckey(i0+a,j0+b));if(!ch||!ch.hg)continue;const hg=ch.hg;
-    for(let z=0;z<GR;z++){const row=(b*CH_RES+z)*NEAR_N+a*CH_RES;for(let x=0;x<GR;x++){const v=(hg[z*GR+x]-SHORE.H[0])*k;NEAR_D[(row+x)*4]=v<0?0:v>255?255:v;}}}
+  for(let a=0;a<5;a++)for(let b=0;b<5;b++){const ch=chunks.get(ckey(i0+a,j0+b));if(!ch||!ch.hf)continue;const hf=ch.hf,R=CH_RES*NEAR_R,s=FM/NEAR_R;
+    for(let z=0;z<=R;z++){const row=(b*R+z)*NEAR_N+a*R;for(let x=0;x<=R;x++){const v=(hf[(z*FG1+x)*s]-SHORE.H[0])*k;NEAR_D[row+x]=v<0?0:v>255?255:v;}}}
   NEAR_F.needsUpdate=true;}
 const SHORE_GLSL='uniform sampler2D uNearF;uniform vec4 uNearO;uniform vec4 uShore;float dryK=1.0;\n'+
   'float nfH(vec2 p){return texture2D(uNearF,(p-uNearO.xy)*uNearO.z+uNearO.w).r*'+(SHORE.H[1]-SHORE.H[0]).toFixed(1)+'+('+SHORE.H[0].toFixed(1)+');}\n'+

@@ -1675,10 +1675,10 @@ const FLORA = [
   // the fan's boulder field and the rift arms' rubble (young), a scatter on bare rock that a block can rest on (sub; maxSlope 1.2:
   // nothing sits on a face), a few on sand and mud, and talus — blocks at the foot of a face (`face`: the ground rises 6 within 14),
   // which is where the risers, the scarp, the dike flanks and the rim shed to
-  rock('boulder', null, {farRock: true, s: [1, 4.5], sink: 0.35, tilt: true, maxSlope: REST_SLOPE, per: 110, env: {sub: [0.55, 0.78], young: [0.6, 1]}}), // a slide's boulder field, its chute and its fan's, one every ~16 m (v11.284: per 330 and young from 0.4 to v11.283, ours' fan's and the pit's — a fan's blocky half is hundreds of km², and at 330 a place on it asked 2M triangles of the GPU for its boulders alone; the drape buries the small first)
-  rock('boulder2', null, {farRock: true, s: [1, 4], sink: 0.35, tilt: true, maxSlope: REST_SLOPE, per: 60, env: {sub: [0.72, 1]}}), // the odd block on bare rock
-  rock('boulder3', null, {farRock: true, s: [1, 3.5], sink: 0.45, tilt: true, maxSlope: REST_SLOPE, per: 12, env: {sub: [0.05, 0.5]}}), // the odd one on sand and mud
-  rock('talus', null, {farRock: true, s: [0.8, 3.2], sink: 0.4, tilt: true, maxSlope: REST_SLOPE, per: 420, env: {sub: [0.2, 1], young: [0, 0.5]}, face: [14, 6]}), // at the foot of every face: the terraces' risers, the scarp, the dikes, the rim (the fan and the arms have their own rubble)
+  rock('boulder', null, {farRock: true, s: [1, 4.5], sink: 0.35, tilt: true, maxSlope: REST_SLOPE, rest: REST_SLOPE, per: 110, env: {sub: [0.55, 0.78], young: [0.6, 1]}}), // a slide's boulder field, its chute and its fan's, one every ~16 m (v11.284: per 330 and young from 0.4 to v11.283, ours' fan's and the pit's — a fan's blocky half is hundreds of km², and at 330 a place on it asked 2M triangles of the GPU for its boulders alone; the drape buries the small first)
+  rock('boulder2', null, {farRock: true, s: [1, 4], sink: 0.35, tilt: true, maxSlope: REST_SLOPE, rest: REST_SLOPE, per: 60, env: {sub: [0.72, 1]}}), // the odd block on bare rock
+  rock('boulder3', null, {farRock: true, s: [1, 3.5], sink: 0.45, tilt: true, maxSlope: REST_SLOPE, rest: REST_SLOPE, per: 12, env: {sub: [0.05, 0.5]}}), // the odd one on sand and mud
+  rock('talus', null, {farRock: true, s: [0.8, 3.2], sink: 0.4, tilt: true, maxSlope: REST_SLOPE, rest: REST_SLOPE, per: 420, env: {sub: [0.2, 1], young: [0, 0.5]}, face: [14, 6]}), // at the foot of every face: the terraces' risers, the scarp, the dikes, the rim (the fan and the arms have their own rubble)
   // the greens in air (TAXA): the tidal forest, the reed margin, the rain scrub — one line, jointed, relicts of a bigger island
   species(
     'tidetree',
