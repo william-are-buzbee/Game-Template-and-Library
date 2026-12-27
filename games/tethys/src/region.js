@@ -372,13 +372,35 @@ function rgRadial(R,r){let h=R.h0;for(const s of R.prof)h-=s[2]*smooth(s[0],s[1]
 // model gave four high islands a living ring off their coast that no record drew (Bora Bora's, Mayotte's stage). rgCap is it with no noise
 // (the radial profile, the bounds); world.js islandH's adds the crest's islets and its passes
 function rgCap(B,r){const c=r<=B.r?lerp(B.top-14,B.lag,smooth(B.r-B.w*0.4,B.r-B.w*1.6,r)):B.top-14-(r-B.r)*B.s;return lerp(c,B.top+2.5,smooth(B.r-B.w,B.r-B.w*0.3,r)*smooth(B.r+B.w,B.r+B.w*0.3,r));}
+// the slumps of a big volcano's coast (prototype): R.slp, SLP.n numbers each — 0 its angle, 1 metres a radian there, 2 its head's top, m out from the old shore, 3 its length, 4 its half-width, 5 its walls' width, 6 its blocks, 7 its debris' run,
+// 8 how fresh, 9 how thick with blocks, then for each block 3: how far its back has gone down, how far its lip has come up, the level the sand has filled behind it to
+const RG_SLP={on:true,min:2500,jt:[1700,50],bins:1024,fresh:0.18,kinds:[
+  {dl:1,sp:620,E:[60,330],W:[110,430],T:[-6,4],s:[0.5,0.85]},
+  {sp:5200,L:[1300,2600],W:[800,1700],n:[2,4],d0:[200,1200],Ld:[1500,3500],bd:[14,34],B:[12,34],p:0.9},
+  {sp:1500,L:[260,900],W:[170,520],n:[1,2],d0:[10,900],Ld:[350,1200],bd:[8,24],B:[8,30],p:0.85},
+  {sp:300,L:[150,430],W:[90,300],n:[1,1],d0:[-40,520],Ld:[160,500],bd:[6,15],B:[4,16],p:0.7}]};
+const rgSlumpy=R=>RG_SLP.on&&!!R.land&&!R.land.b&&!R.sat&&R.state==='shield'&&R.land.r>RG_SLP.min; // a volcano still building, big enough
+function rgSlumps(R,m){const C=RG_SLP,L=R.land;if(!rgSlumpy(R))return;const P={},Q={},out=[];
+  R.jt=[L.r-C.jt[0]/R.sc,L.r-C.jt[1]/R.sc];
+  const at=a=>{const aS=a+0.32*anT(R.an,0,a),r=L.r/(1+0.16*anT(R.an,1,aS));rgAt(R,r,a-0.004,P);rgAt(R,r,a+0.004,Q);const mA=Math.round(Math.hypot(P.x-Q.x,P.z-Q.z)/0.008);rgAt(R,r,a,P);return {mA,sl:+(Math.hypot(P.x-R.x,P.z-R.z)/r).toFixed(6)};};
+  // Each kind has its slots round the coast and each slot draws from a generator of its own, and what comes of the geometry is rounded: the browser's
+  // and node's last bits differ, and a chain of draws made of that another coast
+  C.kinds.forEach((F,fi)=>{const N=Math.ceil(TAU*L.r*R.sc/(0.4*F.sp));for(let i=0;i<N;i++){const h=mulberry(WB.hashString('slump:'+m.id+':'+fi+':'+i)),rd=q=>q[0]+(q[1]-q[0])*h(),a=(i+0.1+0.8*h())/N*TAU,g=at(a);
+    if(h()>=TAU*g.mA/N/F.sp*2*smooth(0.15,0.65,vnoise(a*L.r*R.sc/3800+R.ns,F.sp)))continue; // they come in stretches
+    if(F.dl){const v=[a,g.mA,rd(F.T),rd(F.E),rd(F.W),h()*200,0,rd(F.s),h()<2*C.fresh?0.8:0.1+0.28*h()];while(v.length<SLP.n)v.push(0);out.push(v);continue;}
+    const Ls=rd(F.L),W=rd(F.W),n=F.n[0]+Math.floor((F.n[1]-F.n[0]+1)*h()),d0=rd(F.d0),B=d=>Math.round(20*rgRadial(R,L.r+d/g.sl))/20,v=[a,g.mA,d0,Ls,W,0,n,rd(F.Ld),h()<RG_SLP.fresh?0.95:0.1+0.28*h(),F.p*(0.6+0.4*h())];
+    let D1=0;for(let k=0;k<4;k++){if(k>=n){v.push(0,0,0);continue;}const th=0.22*Ls,lv=B(d0+th+(k+0.7)/n*(Ls-th))-5,bd=rd(F.bd),D=B(d0+k/n*Ls)-lv+bd,b=rd(F.B);if(!k)D1=D;v.push(D,b,lv);}
+    v[5]=Math.max(20,D1/1.35);for(let k=0;k<4;k++){const Hf=k<n?v[11+3*k]+(k+1<n?v[13+3*k]:0.2*Ls/n):0;v.push(1-clamp(Hf*n/(1.25*Ls),0.25,0.6));} // each block's front as wide as its height asks
+    while(v.length<SLP.n)v.push(0);out.push(v);}});
+  const nb=C.bins,bin=Array.from({length:nb},()=>[]);out.forEach((v,i)=>{const hw=(1.65*v[4]+90)/v[1],b0=Math.floor((v[0]-hw)/TAU*nb),b1=Math.floor((v[0]+hw)/TAU*nb);for(let b=b0;b<=b1;b++)bin[((b%nb)+nb)%nb].push(i);});
+  R.slp=new Float64Array(out.length*SLP.n);out.forEach((v,i)=>R.slp.set(v,i*SLP.n));R.sls=new Int32Array(nb+1);const ids=[];bin.forEach((q,b)=>{R.sls[b]=ids.length;ids.push(...q);});R.sls[nb]=ids.length;R.sli=Int16Array.from(ids);}
 // the most a record's ground (h or the smooth hs) can stand at a distance d from its centre, on a table of RG_HIS steps (world.js sample skips a
 // record that cannot raise the ground or give the conditions): its radius warped ±16% (islandH's rw), its flank's toe ±60 and the drop ribbed
 // +15%, and what the radial profile leaves out — the hills (10.5), the rift ridges (8), a terrace's step (12), the rim's noise (3.5), a
 // seamount's knobs, a reef's spurs (v11.107: 0.6·CARB.A over the smooth flank), the land's cliff and flows — with 5 to spare. `quiet`: past it every field the record gives but its influence is open water's (its shelf edge, rim, land,
 // rift arms); the influence sample() takes from islandW alone (world.js).
 const RG_HIS=50;
-function rgBound(R){const F=R.flank,L=R.land,ex=10.5+8+12+4+5+(R.knob||0)+(R.carb?0.6*CARB.A:0)+(L?L.cliff+(L.flows?L.flows.h:0)+(L.flows&&L.ag?AGE.rl.t[1]+AGE.rl.lev+AGE.rl.aa+AGE.rl.pa:0):0),n=Math.ceil(R.reach/RG_HIS)+1,hi=new Float32Array(n),Q=Object.assign({},R,{flank:Object.assign({},F,{r:1e9})}); /* v11.148: the record without its flank, once (to v11.147 copied anew at each of the table's radii) */
+function rgBound(R){const F=R.flank,L=R.land,ex=10.5+8+12+4+5+(rgSlumpy(R)?90:0)+(R.knob||0)+(R.carb?0.6*CARB.A:0)+(L?L.cliff+(L.flows?L.flows.h:0)+(L.flows&&L.ag?AGE.rl.t[1]+AGE.rl.lev+AGE.rl.aa+AGE.rl.pa:0):0),n=Math.ceil(R.reach/RG_HIS)+1,hi=new Float32Array(n),Q=Object.assign({},R,{flank:Object.assign({},F,{r:1e9})}); /* v11.148: the record without its flank, once (to v11.147 copied anew at each of the table's radii) */
   const at=r=>{const rf=r-(F.r+60);let d=0;if(rf>0){const t=Math.min(rf/F.w,1),d0=rf<F.w?F.w*(t*t*t-0.5*t*t*t*t):rf-0.5*F.w,u=clamp((rf-F.a)/(F.b-F.a),0,1),d1=rf<F.a?0:rf<F.b?(F.b-F.a)*(u*u*u-0.5*u*u*u*u):rf-0.5*(F.a+F.b);d=F.s0*d0-(F.s0-F.s1)*d1;}
     return Math.max(rgRadial(Q,r)-0.85*d,R.barrier?rgCap(R.barrier,r):-1e9,R.barrier&&R.vly&&r>=R.land.r+(R.barrier.r-R.land.r)*(1-R.vly.kl)-R.barrier.w&&r<=R.barrier.r+R.barrier.w?R.barrier.top+2.5:-1e9);}; /* v11.151: a ring that steps back in its lee (rgRingAt) has its crest anywhere from there out */
   for(let k=0;k<n;k++){const a=0.84*k*RG_HIS,b=1.16*(k+1)*RG_HIS;let m=-1e9;for(let q=0;q<=8;q++){const v=at(a+(b-a)*q/8);if(v>m)m=v;}hi[k]=m+ex;}
@@ -632,7 +654,7 @@ function rgBuild(Rg){const K=Rg.K;rgSeaSet(K); /* v11.281: its world's sea for t
     // v11.131: a satellite never buries its own host; the burier read in its own frame (an oval's: v11.129 kept the round distance so the list would not move)
     const by=kept.find(B=>!(B.sat&&B.sat.host===m.id)&&rgRadial(B,rgLoc(B,R.x,R.z))>top-20);if(by){struck.push({id:m.id,by:by.id});continue;}
     const f=foot(R);R.reach=Math.round(Math.max(1.2*f,R.fade[1])+500);if(R.rdg){R.rdgR=Math.round(R.rdg.r0+R.rdg.L+1.6*R.rdg.W+500); /* v11.138: its ridges' far end (its reach the island's own: past it sample() asks the ridges alone, world.js rdgNear) */
-      let fm=1e9;const P_={};for(const a of R.arm)for(let q=0;q<=12;q++)for(const off of [-1,0,1]){rgAt(R,R.rdg.r0+R.rdg.L*q/12,a+off*0.25*(1-q/14),P_);fm=Math.min(fm,rgFloor(P_.x,P_.z));}R.rdgF=fm-BASIN.hill-2.5*BASIN.knee-200;} /* the deepest floor along and beside its ridges, with 200 to spare */if(!box(R.x,R.z,R.reach,w)){(w===W0?later:later2).add(m);continue;}rgBound(R);R.an=anTables(R.ns);kept.push(R);out.push(R);}};
+      let fm=1e9;const P_={};for(const a of R.arm)for(let q=0;q<=12;q++)for(const off of [-1,0,1]){rgAt(R,R.rdg.r0+R.rdg.L*q/12,a+off*0.25*(1-q/14),P_);fm=Math.min(fm,rgFloor(P_.x,P_.z));}R.rdgF=fm-BASIN.hill-2.5*BASIN.knee-200;} /* the deepest floor along and beside its ridges, with 200 to spare */if(!box(R.x,R.z,R.reach,w)){(w===W0?later:later2).add(m);continue;}rgBound(R);R.an=anTables(R.ns);rgSlumps(R,m);kept.push(R);out.push(R);}};
   pass(c0,W0);const n0=out.length;pass(c1.filter(m=>later.has(m)),W);const n1=out.length;pass(c2.filter(m=>later2.has(m)),W2); // the old square's, then the world's (a member of the first list kept by the world alone is shaped again: v11.132 the same shape)
   rgMargins(kept); // v11.123: one margin per reef, once every record stands
   for(const R of out)if(R.cfan)for(const F of R.cfan)rgFan(F); // v11.283: the collapses' debris on the floor, once every record's reach is found on the floor without it (a reach the larger for it: exact)
