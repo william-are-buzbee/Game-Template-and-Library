@@ -15,6 +15,7 @@ let TP_HOLD=NaN; // the height the console's hover() holds the player at (main.j
 const LERP=new WeakMap(),LERP_ON=[]; // per object a Float64Array(15): the pose before the last step (0–6), the step's (7–13), the step it was taken before (14); the objects set this frame
 function simStep(h){ // one step of the sim, h seconds
   t+=h;clockH=t*CLOCK_RATE;TIDE=tideAt(clockH); // the clock and the tide (world.js) before anything reads the water level
+  if(mode==='play')updateWhirl(h,player.pos.x,player.pos.z); // v11.398: the whirlpool moves what is in it, so it is the sim's: to v11.397 it spun up by the frame and the camera, and what swam by one went another way at each screen rate
   if(mode==='play'){updatePlayer(h);if(TP_HOLD===TP_HOLD){player.pos.y=TP_HOLD;player.vel.y=0;}} // hover(): held in the air after its own step
   updateSchools(h);updateCreatures(h);if(mode==='play')finishPlayer(h,bodies); // bodies, contact, the player's arms and pose
   updateEggs(h);updateSheds(h);ecoTick(h);updateSave(h); // the clutches hatch; the cast carapaces rot (v11.66); the world's ledger (v11.26); the autosave and the line's clocks (save.js)

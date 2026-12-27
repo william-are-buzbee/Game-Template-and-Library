@@ -1,6 +1,6 @@
 # ROCKS.md — what the ground is made of (26 December 2026)
 
-Status: **step 1 of 4 built (v11.396).** Step 2, the pillars, was built three times and none of it was merged (below, "Tried"); it waits for the coasts under the sea. The vision and the order are agreed with the person; steps 3 and 4 are not built. Above LAND.md, SEAFLOOR.md
+Status: **step 1 of 4 built (v11.396).** Step 2, the pillars, was built three times and none of it was merged (below, "Tried"); the coasts under the sea came first (v11.398, below). The vision and the order are agreed with the person; steps 3 and 4 are not built. Above LAND.md, SEAFLOOR.md
 and DEEP.md where they say what a rock *is*; below PLANET.md. The shapes of loose rock (heaps, sheets, blocks, ledges) are DESIGN.md's Structures;
 `archive/ROCK.md` is an older, dropped attempt at shapes, and its lesson holds: changing a rock's form alone made it "look odd 15 different ways".
 
@@ -77,10 +77,25 @@ jumbled cap over them and heaps under them; then the columns as the hill's own e
 - **Worth keeping from it:** a real column is a few tenths of a metre to about 2.5 m across, set by how fast the lava cooled and not by the size of the hill (the Devils Postpile's about 1, the Devils Tower's about 2): a mountain has more flows, not bigger columns. The rule written twice, once for the shader and once for the
   solid ones, with a test that they agree (`src/pillars.js`, `test/pillars.js`, `test/pillars_page.js` on `claude/tethys-columns-cliff`). Drawing the front row first halved what they cost.
 
+## Built: a growing volcano's coast under the sea (v11.398)
+
+The person, 27 Dec 2026, of five places in the shallows off m168: the best was *"kind of a cradle or cul de sac of rock"* and *"all these big rocky pieces neatly containing sand. it isn't very believable though, and I wonder if we are keeping them for my taste over the believability of the game"*;
+the worst *"a bundle of stones surrounding a pocket of elevation … it looks more like a world generation quirk"*. They were right: the ground there was the outline's noise folded over itself, and the rocks lay on it. Shown it: *"it's perfectly fine to change the generation because I see now that we are using
+noise in such a way that looks good genuinely but is not believable. I would prefer the way you are suggesting we do it."*
+
+What makes such a cradle in the world is a **slump**: a piece of a young volcano's edge lets go along a curved break and tilts back as it slides. It leaves an arc of cliff, a hollow, and a raised lip, and sand fills the hollow to a level. Kīlauea's flank has one of about 2,100 km²
+(the Hilina slump; J. Volcanol. Geotherm. Res. 94, 1999). So the coast is written as its causes (world.js `slumpAt`, region.js `rgSlumps`):
+
+- **flows** down the slope, a low ridge each, sand in the chutes between;
+- **lava deltas**, where flows reached the sea and built the shore out: a bench near the surface with a steep front, coves between them, a few stacks off them;
+- **slides** of three sizes (150 m to 2.6 km long), one to four blocks each, with sand behind every lip; they come in stretches, with quiet coast between;
+- **their rubble**, loose blocks of 13 to 40 m thinning down the slope;
+- **ages**: one slide in five is fresh and bare, the rest have grown over.
+
+Only on a volcano that is still building and is big enough (`rgSlumpy`: m168 alone today). The old islands' shores are reef, and are as they were.
+
 ## Next
 
-**First, the coasts under the sea** (27 Dec 2026): the mounds and pits off the big islands are an accident of the noise that waves their outline (`rw`, world.js), not of any process, and the rock lies on them. The person: *"we are using noise in such a way that looks good genuinely but is not believable. I would prefer
-   the way you are suggesting we do it"*: slumped blocks, scars and slide rubble instead. A version of its own.
 2. **Pillars,** as above.
 3. **Late lava, obsidian, tuff.** `cut` already says where an old volcano's cap can be left: m122 has lost 273 m from its top, m109 1,713.
 4. **The ridge, its vents, and copper.** Moves the region's age (`REGION_K.plateAge`), so it is a version of its own size.

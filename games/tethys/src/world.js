@@ -524,23 +524,31 @@ function vlyCut(V,LR,tl,top,av,rw,wet,dB){let cut=0;const M=V.M,n0=V.n0,k0=Math.
 // patches: Mayotte's to 60–80 m, its fringe and back-reef shallow), the masters' channels ic under it; lagoonF's knolls on that
 function vlyLag(R,B,x,z,n1,rw,br,be){const V=R.vly,Lr=R.land.r,W=br-Lr,t=clamp((rw-Lr)/W,0,1),mk=Math.sin(Math.PI*t)*smooth(1500,6000,W),md=mk>0?V.md*mk*(0.25+0.75*smooth(0.28,0.72,fbm(x*0.00017+71,z*0.00017+13,3))):0; // the patches' noise only where a basin can be (none under the land, at the reef or in a narrow lagoon)
   return lagoonM(x,z,apronF(B.lag+1.5*n1-md-V.ic*_vy.m,B.top-2,br-B.w*0.4-rw,apronW(B.r,be),x,z),B.top);} // v11.154: the apron behind the barrier, and the floor by many scales
-// v11.148: plx, plz — the point in the record's own frame where the caller has it already (sample(): recLoc's _rlx, _rlz, the same doubles as the
-// lines below make — the turn, the scale, the squeeze and the lobe are not done twice); without them, as before
-// ---------- a big volcano's coast under the sea (prototype) ----------
-const SLP={d:[-500,9000],n:34,pl:0.7,wv:[60,1/620,16,1/170],jt:[70,1/520,24,1/150,8,1/47],rib:[34,1/300,1/1900],bk:[[260,40,0.4],[130,26,0.6],[64,13,0.85]],st:[[150,30],0.07]};
+// ---------- a growing volcano's coast under the sea (v11.398, ROCKS.md) ----------
+// To v11.397 every island's outline was one circle with its angle jittered by noise. On a small island that is a wavy edge; on m168, 23 km in radius, the
+// same few degrees are 2 km, and the slope's contours folded over one another: ring-shaped mounds and pockets that nothing had made. On the volcano still
+// building (region.js rgSlumpy: m168 alone) the jitter now dies out toward the shore (R.jt) and the slope is cut by what cuts one: flows down it with
+// sand in the chutes between, lava deltas, and slides of three sizes whose blocks tilt back as they go and hold sand behind them, their rubble below.
+// SLP: d the metres out from the old shore it reaches; n the numbers of a slide (region.js rgSlumps lists them); wv the outline's own wave (m, 1/m, twice);
+// jt the wobble of every line along and down the slope; rib the flows' height, their spacing along the shore and their length; bk the rubble's three
+// tiers (cell m, height m, how thick), st the sea stacks'
+const SLP={d:[-500,9000],n:34,wv:[60,1/620,16,1/170],jt:[70,1/520,24,1/150,8,1/47],rib:[34,1/300,1/1900],bk:[[260,40,0.4],[130,26,0.6],[64,13,0.85]],st:[[150,30],0.07]};
 function coastWave(x,z,ns){const w=SLP.wv;return w[0]*2*(vnoise(x*w[1]+ns,z*w[1]+17)-0.5)+w[2]*2*(vnoise(x*w[3]+5,z*w[3]+ns)-0.5);}
 const _cs={h:0.5,sand:0.5,rock:0.5,rub:0.5,young:0.5,cut:0.5};
 // one tier of loose blocks: at most one to a cell of c m, wholly inside it, so a point asks one cell; angular (an octagon), steep-sided, its top tilted
 function slBlock(x,z,c,H,P,s){const cx=Math.floor(x/c),cz=Math.floor(z/c),q=hash(cx+s,cz+3*s);if(q>=P)return 0;const h1=hash(cx+s+31,cz+7),h2=hash(cx+11,cz+s+53),h3=hash(cx+s+97,cz+61),h4=hash(cx+71,cz+s+19);
   const rd=c*(0.17+0.13*h3),px=x-(cx+0.5+0.36*(h1-0.5))*c,pz=z-(cz+0.5+0.36*(h2-0.5))*c,co=Math.cos(h4*6.283),si=Math.sin(h4*6.283),X=Math.abs(px*co+pz*si)/rd,Z=Math.abs(pz*co-px*si)/(rd*(0.62+0.38*h1)),m=Math.max(X,Z,0.74*(X+Z));
   if(m>=1)return 0;return H*Math.min(1,(P-q)*6)*(0.35+0.65*h2)*Math.min(1,(1-m)/0.42)*(1+0.45*(px*co+pz*si)/rd);}
+const slDk=(sv,id,b)=>0.35+1.1*smooth(0.2,0.8,vnoise(sv*1.9+id+b*7,id+9.1)); // a block's back goes down unevenly along it: pockets of sand, not a ribbon
+// the slope at a point: a its angle, d the metres out from the old shore, h0 the plain slope's height; writes _cs (h, sand 0–1, rock 0–1, rub the
+// rubble, young the fresh rock)
 function slumpAt(R,a,d,x,z,h0){const S=R.slp,T=R.sls,I=R.sli,N=T.length-1,J=SLP.jt;let h=h0,sand=0,rock=0,rub=0,yg=0,yr=0,cut=0;
   let ai=a*(N/TAU);ai-=Math.floor(ai/N)*N;const b=Math.min(N-1,Math.floor(ai)),i0=T[b],i1=T[b+1];
   const jd=J[0]*2*(vnoise(x*J[1]+9,z*J[1]+4)-0.5)+J[2]*2*(vnoise(x*J[3]+3,z*J[3]+8)-0.5)+J[4]*2*(vnoise(x*J[5]+43,z*J[5]+18)-0.5),js=J[0]*2*(vnoise(x*J[1]+77,z*J[1]+51)-0.5)+J[2]*2*(vnoise(x*J[3]+61,z*J[3]+33)-0.5);
   // the slope as it was built: flows run down it, a ridge each, sand in the chutes between
   const G=SLP.rib,gk=smooth(20,260,d)*smooth(SLP.d[1],0.4*SLP.d[1],d);if(gk>0){const sA=(a*R.land.r*R.sc+1.6*js+0.9*jd),q=vnoise(sA*G[1],d*G[2]+R.ns),w0=1-Math.abs(2*q-1),w=w0*w0*(3-2*w0),q2=vnoise(sA*G[1]*2.7+9,d*G[2]*2.2+R.ns);h+=gk*(G[0]*(1.5*w-0.75)+0.4*G[0]*2*(q2-0.5));sand=gk*smooth(0.4,0.15,w)*smooth(0.6,0.4,q2);}
   const hb=h0+0.3*(h-h0); // the ground a slump took: the slope without most of its ridges, so the sand it holds lies where its level says
-  for(let i=i0;i<i1;i++){const k=I[i]*SLP.n;let da=a-S[k];da-=TAU*Math.round(da/TAU);const n=S[k+6];
+  for(let i=i0;i<i1;i++){const k=I[i]*SLP.n,n=S[k+6];if(n>0){const t0=d+jd-S[k+2];if(t0<=0||t0>=S[k+3]+S[k+7])continue;}let da=a-S[k];if(da>Math.PI)da-=TAU;else if(da<-Math.PI)da+=TAU;
     if(n===0){ // a lava delta: new land pushed out over the sea, its front steep; m out E, half-width W, its edge fingered
       const W=S[k+4],v=da*S[k+1]+js,u=Math.abs(v)/W;if(u>=1.35||d<-260)continue;const fg=vnoise(v/85+S[k+5],S[k+5]*3+0.3)-0.5,fh=vnoise(v/34+S[k+5],7.7)-0.5,E=u<1?S[k+3]*Math.sqrt(1-u*u)*(1+0.75*fg+0.3*fh):-S[k+3]*(u-1)*2.5,t=d+0.6*jd-E,y=S[k+2]-0.015*Math.max(0,d)-(t>0?S[k+7]*t:0);
       if(y>h-8){const f=smooth(-260,-60,d),y2=smax(h,y,5);const up=f*smooth(0,3,y2-h);yg=Math.max(yg,up*S[k+8]*(t>-10?1:0.6));sand*=1-up;rock=Math.max(rock,up*(t>0?0.68:0.92));h+=(y2-h)*f;}
@@ -548,17 +556,19 @@ function slumpAt(R,a,d,x,z,h0){const S=R.slp,T=R.sls,I=R.sli,N=T.length-1,J=SLP.
       continue;}
     const v=da*S[k+1]+js,t=d+jd-S[k+2],L=S[k+3],W=S[k+4],Ld=S[k+7];if(t<=0||t>=L+Ld)continue;const u=Math.abs(v)/W;if(u>=1.6)continue;
     if(u<1&&t<L){const th=0.45*L*u*u,t1=t-th;if(t1>0){const c=0.9*L*u/W,e=Math.min(t1/Math.sqrt(1+c*c),(1-u)*W),f=smooth(0,S[k+5],e),id=S[k]*50;
-      const sv=v/(0.33*W),tq=t1/(L-th),q=clamp(tq*n+0.4*(vnoise(sv+id,id)-0.5)*smooth(0,0.3,tq)*smooth(1,0.75,tq),0,n),b0=Math.min(n-1,Math.floor(q)),p=q-b0,m=k+10+3*b0,PL=S[k+22+b0],dk=b=>0.35+1.1*smooth(0.2,0.8,vnoise(sv*1.9+id+b*7,id+9.1)),D=S[m]*dk(b0),F=S[m+2],nl=vnoise(sv*1.3+id+b0*5,id+3.3),B=S[m+1]*(0.15+1.5*nl);
+      const sv=v/(0.33*W),tq=t1/(L-th),q=clamp(tq*n+0.4*(vnoise(sv+id,id)-0.5)*smooth(0,0.3,tq)*smooth(1,0.75,tq),0,n),b0=Math.min(n-1,Math.floor(q)),p=q-b0,m=k+10+3*b0,PL=S[k+22+b0],D=S[m]*slDk(sv,id,b0),F=S[m+2],nl=vnoise(sv*1.3+id+b0*5,id+3.3),B=S[m+1]*(0.15+1.5*nl);
       // from its back, D down, up to its lip; past the lip its front, down to the next one's back. The lip never under the sand it holds
       const base=hb,F1=b0+1<n?S[m+5]:-1e9,lip=Math.max(base+B,F+2,F1+2);let y,s=0;
       if(p<PL){const r=p/PL;y=base-D+(D+lip-base)*r*(0.75+0.25*r);s=smooth(-3,4,F-y);y=smax(y,F,3);}
-      else{const w=smooth(PL,1,p),y1=b0+1<n?base-S[m+3]*dk(b0+1):h;y=lip+(y1-lip)*w;if(b0+1<n){s=smooth(-3,4,F1-y);y=smax(y,F1,3);}} // the next one's sand laps on its foot
+      else{const w=smooth(PL,1,p),y1=b0+1<n?base-S[m+3]*slDk(sv,id,b0+1):h;y=lip+(y1-lip)*w;if(b0+1<n){s=smooth(-3,4,F1-y);y=smax(y,F1,3);}} // the next one's sand laps on its foot
       h+=(y-h)*f;sand=sand*(1-f)+s*f;rock=rock*(1-f)+0.9*f*(1-s);cut+=f*Math.max(0,base-y);yg=Math.max(yg*(1-f),f*S[k+8]*(1-s));rub*=1-f;}}
     if(t>0.8*L){const w=smooth(0.8*L,1.05*L,t)*smooth(L+Ld,L+0.35*Ld,t)*smooth(1.15+0.35*(t-L)/Ld,0.7,u)*S[k+9];if(w>rub){rub=w;yr=S[k+8];}}}
   rub*=smooth(-800,-500,h);if(rub>0.02&&d>30){rub*=0.25+0.75*smooth(0.32,0.6,vnoise(x/160+31,z/160+7));const K=SLP.bk;let y=0;for(let i=0;i<K.length;i++)y=Math.max(y,slBlock(x+jd,z+js,K[i][0],K[i][1],rub*K[i][2],13+i*40));h+=y;sand*=smooth(4,1,y);rock=Math.max(rock,0.66*rub);yg=Math.max(yg,yr*smooth(0.1,0.5,rub));}
   // stacks: what the waves have left of a delta's or a headland's edge
   if(d>40&&d<700){const y=slBlock(x+0.4*jd,z+0.4*js,SLP.st[0][0],SLP.st[0][1],SLP.st[1],91);if(y>0){h+=y;sand*=smooth(4,1,y);rock=Math.max(rock,0.9*smooth(0,3,y));}}
   _cs.h=h;_cs.sand=sand;_cs.rock=rock;_cs.rub=0.9*smooth(0,0.6,rub);_cs.young=yg;_cs.cut=cut;}
+// v11.148: plx, plz — the point in the record's own frame where the caller has it already (sample(): recLoc's _rlx, _rlz, the same doubles as the
+// lines below make — the turn, the scale, the squeeze and the lobe are not done twice); without them, as before
 function islandH(R,x,z,o,plx,plz){
   let lx=x-R.x,lz=z-R.z;if(plx!==undefined){lx=plx;lz=plz;}else{if(R.rot){const c=Math.cos(R.rot),s=Math.sin(R.rot),tx=lx*c+lz*s;lz=lz*c-lx*s;lx=tx;}if(R.sc!==1){lx/=R.sc;lz/=R.sc;}if(R.asq)lz*=R.asq;if(R.lobe){const f=lbF(R,Math.atan2(lz,lx),hyp2(lx,lz)*R.lmax);lx/=f;lz/=f;}} // v11.135: a lobed record (region.js rgLobe) scaled by its outline at its own angle, its sc the farthest lobe's; v11.129: an oval record (region.js RG_OVAL) squeezed across its axis, its sc the long axis's
   const ns=R.ns,r=hyp2(lx,lz),a=Math.atan2(lz,lx);

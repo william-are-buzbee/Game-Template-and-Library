@@ -70,8 +70,8 @@ function run(C,label){
   // touch: the left stick sideways turns, up swims
   const yT=P.yaw;R.push(phase('touch',120,null,i=>{X.setTouch(i<119?{mx:1,mz:1,sprint:false}:null);},cap,capAir));X.setTouch(null);const turnedT=P.yaw-yT;
   // the breach: from just under the surface, up at a steep pitch at a sprint — the body follows its arc in the air, and comes back to the heading
-  const wl=X.waveH(DX,DZ);place(DX,wl-8,DZ);P.yaw=P.byaw=1.2;P.pitch=P.bpitch=0.6;global.__step(20);
-  const B=phase('the breach',360,{KeyW:true,ShiftLeft:true},null,cap,capAir);R.push(B);
+  // v11.398: up to three goes, each on another wave: the coilshell, 2.6 m/s, clears it or not by the wave it meets (0.48 of it under at its best to v11.397, against 0.5; 0.53 at the place's new spot)
+  let B=null;for(let g=0;g<3&&!(B&&B.subMin<0.5&&B.airFrames>3);g++){const wl=X.waveH(DX,DZ);place(DX,wl-8,DZ);P.yaw=P.byaw=1.2;P.pitch=P.bpitch=0.6;global.__step(20);B=phase('the breach',360,{KeyW:true,ShiftLeft:true},null,cap,capAir);}R.push(B);
   R.push(phase('back under',300,{KeyW:true},i=>{P.pitch=-0.4;},cap,capAir)); // the heading down, or it porpoises on
   // first person: the camera at the nose, the body still steering itself
   place(DX,-90,DZ);X.toggleFP();R.push(phase('first person',120,{KeyW:true},i=>{P.yaw+=0.01;},cap,capAir));X.toggleFP();

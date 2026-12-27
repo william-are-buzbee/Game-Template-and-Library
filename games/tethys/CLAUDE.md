@@ -504,7 +504,7 @@ diversity, believability, review) · `CHANGELOG.md` history · `HANDOFF.md` now 
   year, sun, moon, light, cloud, rain; the fog, audio and ecology lines. With it open the keys tune — the fog (`FOG_TUNE`: 1-2 3-4 5-6 7-8 9-0 -= [] ,. ;/
   o-n t-y u-i), the sound (`AU_TUNE`: g-h j-k v-b), the camera (`CAM_TUNE`: ←→ fov, pgdn-pgup the first person's, ↓↑ the arm); Backspace resets.
 - **The console**: `at(x,y,z,yaw,pitch,h,body)` (v11.355: the readout's own order — y absolute, the camera's yaw and pitch in radians, the clock `clockH`, the body's facing; each left out stays; the body held there until `hover()`; `at()` alone says the pose now — the readout, F9 and F8 all write it); `tp(x,z,y)` (z second: y above the ground, or a negative absolute depth; clamped to the world); `hover(y)` (held in the air where you are, or y over the ground; `hover()` again falls; v11.294); `grove()` (v11.297: the jointed trees and fronds of the 8 Dec mockups planted round you on land, with a `tp()` to each part; again clears it); `strata()` (v11.301: the wet forest's candidate strata — trunked fans, rosette trees, pale emergents, and coats and climbers on the real pagodas — at the wet forest, `tp(-500,0)`; again clears it); `strand()` (v11.305: the drift line's candidates — the tidewood re-read, the wrack, the creeper, the succulent mat, the spray shrub, two coastal trees — each in its band on the shore nearest you, within 400 m; again clears it); `skip(days)` (in play; the clock on by game
-  days, a fraction moving the hour; boot is phase 0.6 of `YEAR_D` 185, so `skip(28)` is the windy peak and `skip(120)` the still); `falls()`, `palls()` (pall ground nearest the stage: `tp(4830,3361,-650)`, test/places.js `deep`), `milky()` (each with the `tp()` or `skip()` to it); `wmap.st`
+  days, a fraction moving the hour; boot is phase 0.6 of `YEAR_D` 185, so `skip(28)` is the windy peak and `skip(120)` the still); `falls()`, `palls()` (pall ground nearest the stage: `tp(4970,3413,-640)`, test/places.js `deep`), `milky()` (each with the `tp()` or `skip()` to it); `wmap.st`
   (what the world map cost); `report()` (F9); `probe()` (F8);
   `machine('home')` (this browser's name in its reports); `tier()` (this start's tier, why, and the machine's verdict; `tier('forget')` judges again).
 - **The URL**: `#low` `#high`, `#nodepth` (v11.326: the world drawn to the canvas as to v11.325, nothing kept — for comparing the cost on one machine), `#zoo`, `#lab` or `#lab=<base64 spec>`, `#bench` (it arms the first click: an audio context needs a gesture),
@@ -517,7 +517,7 @@ diversity, believability, review) · `CHANGELOG.md` history · `HANDOFF.md` now 
   Each tier keeps its own choices (`tethys.fx`, `tethys.fx.low`; v11.203); the low tier starts with `FX_LOW_OFF` off.
 - `map.html` (planned islands, the `PLAN` string for test/map.js) and `region.html` (the province from region.js, its knobs, a survey of 30
   seeds, the recipe to paste into `REGION_K`) load `src/` as it is; open them on serve.js or from the file. Not part of the game.
-- The heaviest place is a stalk forest at (−2514, 13094), −36 m (test/places.js `weed`, where the tests and benches stand; (733, 10518) to
+- The heaviest place is a stalk forest at (−879, 11804), −36 m (test/places.js `weed`, where the tests and benches stand; (−2514, 13094) to v11.397, (733, 10518) to
   v11.285, ours' shelf forest at (330, 0) to v11.279). test/places.js holds every place the tests stand at, found by a scan of the world as generated.
 
 ## The person

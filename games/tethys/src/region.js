@@ -372,8 +372,14 @@ function rgRadial(R,r){let h=R.h0;for(const s of R.prof)h-=s[2]*smooth(s[0],s[1]
 // model gave four high islands a living ring off their coast that no record drew (Bora Bora's, Mayotte's stage). rgCap is it with no noise
 // (the radial profile, the bounds); world.js islandH's adds the crest's islets and its passes
 function rgCap(B,r){const c=r<=B.r?lerp(B.top-14,B.lag,smooth(B.r-B.w*0.4,B.r-B.w*1.6,r)):B.top-14-(r-B.r)*B.s;return lerp(c,B.top+2.5,smooth(B.r-B.w,B.r-B.w*0.3,r)*smooth(B.r+B.w,B.r+B.w*0.3,r));}
-// the slumps of a big volcano's coast (prototype): R.slp, SLP.n numbers each — 0 its angle, 1 metres a radian there, 2 its head's top, m out from the old shore, 3 its length, 4 its half-width, 5 its walls' width, 6 its blocks, 7 its debris' run,
-// 8 how fresh, 9 how thick with blocks, then for each block 3: how far its back has gone down, how far its lip has come up, the level the sand has filled behind it to
+// v11.398: the slides and the lava deltas of a growing volcano's coast (world.js slumpAt draws them, and says why). R.slp holds SLP.n numbers for each:
+// 0 its angle, 1 the metres a radian there, 2 its head, m out from the old shore, 3 its length, 4 its half-width, 5 its walls' width, 6 its blocks, 7 how
+// far its rubble runs, 8 how fresh (0–1), 9 how thick the rubble; then three for each of four blocks: how far its back has gone down, how far its lip
+// stands up, the level the sand has filled behind it to; from 22 the share of each block that is its tread. A delta has no blocks: 2 its top's level, 3 how
+// far it reaches out, 4 its half-width, 5 its seed, 7 its front's slope, 8 how fresh. R.sls, R.sli: which of them touch each of `bins` sectors.
+// RG_SLP: min the least land radius; jt where the old jitter dies out, m inside the shore; fresh the share of slides still bare; kinds, by sp their mean
+// spacing along the shore: the deltas (E reach, W half-width, T top, s front), then the slides (L length, W half-width, n blocks, d0 head, Ld rubble's run,
+// bd sand behind a lip, B the lip, p the rubble)
 const RG_SLP={on:true,min:2500,jt:[1700,50],bins:1024,fresh:0.18,kinds:[
   {dl:1,sp:620,E:[60,330],W:[110,430],T:[-6,4],s:[0.5,0.85]},
   {sp:5200,L:[1300,2600],W:[800,1700],n:[2,4],d0:[200,1200],Ld:[1500,3500],bd:[14,34],B:[12,34],p:0.9},
@@ -387,8 +393,8 @@ function rgSlumps(R,m){const C=RG_SLP,L=R.land;if(!rgSlumpy(R))return;const P={}
   // and node's last bits differ, and a chain of draws made of that another coast
   C.kinds.forEach((F,fi)=>{const N=Math.ceil(TAU*L.r*R.sc/(0.4*F.sp));for(let i=0;i<N;i++){const h=mulberry(WB.hashString('slump:'+m.id+':'+fi+':'+i)),rd=q=>q[0]+(q[1]-q[0])*h(),a=(i+0.1+0.8*h())/N*TAU,g=at(a);
     if(h()>=TAU*g.mA/N/F.sp*2*smooth(0.15,0.65,vnoise(a*L.r*R.sc/3800+R.ns,F.sp)))continue; // they come in stretches
-    if(F.dl){const v=[a,g.mA,rd(F.T),rd(F.E),rd(F.W),h()*200,0,rd(F.s),h()<2*C.fresh?0.8:0.1+0.28*h()];while(v.length<SLP.n)v.push(0);out.push(v);continue;}
-    const Ls=rd(F.L),W=rd(F.W),n=F.n[0]+Math.floor((F.n[1]-F.n[0]+1)*h()),d0=rd(F.d0),B=d=>Math.round(20*rgRadial(R,L.r+d/g.sl))/20,v=[a,g.mA,d0,Ls,W,0,n,rd(F.Ld),h()<RG_SLP.fresh?0.95:0.1+0.28*h(),F.p*(0.6+0.4*h())];
+    if(F.dl){const v=[a,g.mA,rd(F.T),rd(F.E),rd(F.W),h()*200,0,rd(F.s),h()<2*C.fresh?0.8:0.33+0.09*h()];while(v.length<SLP.n)v.push(0);out.push(v);continue;}
+    const Ls=rd(F.L),W=rd(F.W),n=F.n[0]+Math.floor((F.n[1]-F.n[0]+1)*h()),d0=rd(F.d0),B=d=>Math.round(20*rgRadial(R,L.r+d/g.sl))/20,v=[a,g.mA,d0,Ls,W,0,n,rd(F.Ld),h()<C.fresh?0.95:0.33+0.09*h(),F.p*(0.6+0.4*h())];
     let D1=0;for(let k=0;k<4;k++){if(k>=n){v.push(0,0,0);continue;}const th=0.22*Ls,lv=B(d0+th+(k+0.7)/n*(Ls-th))-5,bd=rd(F.bd),D=B(d0+k/n*Ls)-lv+bd,b=rd(F.B);if(!k)D1=D;v.push(D,b,lv);}
     v[5]=Math.max(20,D1/1.35);for(let k=0;k<4;k++){const Hf=k<n?v[11+3*k]+(k+1<n?v[13+3*k]:0.2*Ls/n):0;v.push(1-clamp(Hf*n/(1.25*Ls),0.25,0.6));} // each block's front as wide as its height asks
     while(v.length<SLP.n)v.push(0);out.push(v);}});

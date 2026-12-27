@@ -30,9 +30,9 @@ console.log('the plumb\'s night');
 const E=X.SPAWN[X.SPAWN.findIndex(e=>e.kind==='plumb')];
 const cellW=(i,j)=>{const x0=i*X.CELL-X.HALF,z0=j*X.CELL-X.HALF,hs=[],fs2=[];for(let b=0;b<6;b++)for(let a=0;a<6;a++){const s=X.sample(x0+(a+0.5)/6*X.CELL,z0+(b+0.5)/6*X.CELL);hs.push(s.h);fs2.push(s.f);}
   let w=0;for(let n=0;n<36;n++){const r=X.gridRise(hs,6,n);let tt=X.envW(E.env,hs[n],0,fs2[n]);if(tt>0)tt*=X.stationW(D.plumb.station,hs[n],r,X.CELL/6,fs2[n],D.plumb.deepY);w+=tt;}return w;};
-let wall=null;const c0=X.cellOf(0);for(let r=1;r<40&&!wall;r++)for(let a=0;a<r*8&&!wall;a++){const ang=a/(r*8)*Math.PI*2,i=c0+Math.round(Math.cos(ang)*r),j=c0+Math.round(Math.sin(ang)*r);if(i<0||j<0||i>=X.NCELL||j>=X.NCELL)continue;if(cellW(i,j)>2)wall={i,j};}
-let Pl=null,ch=null;
-if(wall){X.loadChunkNow(wall.i,wall.j);ch=X.chunkIJ(wall.i,wall.j);for(const c of X.creatures.slice())X.removeCreature(c);const g=X.placeKind(ch,E,1,X.mulberry(5),{ent:-1});let r=g.next();while(!r.done)r=g.next();Pl=X.creatures.find(c=>c.kind==='plumb');}
+// v11.398: and its station at least 30 m down, or there is no climb to watch (the nearest wall on m168's new coast hangs its plumb at -15); and the cells round it, for it forages out of its own, where there is no current with no cell to read it from
+let Pl=null,ch=null;const stand=(i,j)=>{for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)X.loadChunkNow(i+a,j+b);ch=X.chunkIJ(i,j);for(const c of X.creatures.slice())X.removeCreature(c);const g=X.placeKind(ch,E,1,X.mulberry(5),{ent:-1});let r=g.next();while(!r.done)r=g.next();Pl=X.creatures.find(c=>c.kind==='plumb')||null;return !!Pl&&Pl.pos.y<-30;};
+let wall=null;const c0=X.cellOf(0);for(let r=1;r<40&&!wall;r++)for(let a=0;a<r*8&&!wall;a++){const ang=a/(r*8)*Math.PI*2,i=c0+Math.round(Math.cos(ang)*r),j=c0+Math.round(Math.sin(ang)*r);if(i<0||j<0||i>=X.NCELL||j>=X.NCELL)continue;if(cellW(i,j)>2&&stand(i,j))wall={i,j};}
 check(!!Pl,'a plumb at a wall cell'+(wall?' ('+wall.i+', '+wall.j+')':''));
 if(Pl){const away=()=>{P.pos.set(Pl.pos.x+300,-30,Pl.pos.z);hold();};away();X.setClock(dark);Pl.hunger=0.7;Pl.cool=0;Pl.scanT=0;
   const st0=Pl.home.clone();const k=frames(60*30,()=>{away();return Pl.state==='forage';});
@@ -124,7 +124,7 @@ console.log('the wider ranges');
   const PLC=require('./places.js'),findCell=(ei,at)=>{const C=at||PLC.stage,ci=X.cellOf(C[0]),cj=X.cellOf(C[1]);for(let r=1;r<60;r++)for(let a=0;a<r*8;a++){const ang=a/(r*8)*Math.PI*2,i=ci+Math.round(Math.cos(ang)*r),j=cj+Math.round(Math.sin(ang)*r);if(i<0||j<0||i>=X.NCELL||j>=X.NCELL)continue;const c=X.ecoId(i,j);if(c<0)continue;X.ecoCap(c,null);if(X.POP.k[ei][c]>0.3)return {i,j};}return null;};
   const place=(e,ei,seed,at)=>{const cl=findCell(ei,at);if(!cl)return [];X.loadChunkNow(cl.i,cl.j);const wch=X.chunkIJ(cl.i,cl.j);const before=new Set(X.creatures);const g=X.placeKind(wch,e,e.grp||1,X.mulberry(seed),{ent:-1});let r=g.next();while(!r.done)r=g.next();return X.creatures.filter(c=>!before.has(c)&&c.kind===e.kind);};
   X.setClock(noon);
-  if(lee){const got=place(lee[0],lee[1],11,PLC.lee),c=got[0]; // from the lee sand (test/places.js): no sheltered shallows within 13 km of the stage, m168's coasts all exposed (v11.280)
+  if(lee){const got=place(lee[0],lee[1],11,PLC.alone),c=got[0]; // from m168's sheltered shallows (test/places.js `alone`; from the lee sand to v11.397: the nearest to that is 13.6 km off now)
     check(got.length===1&&!!c.post&&c.wallD===undefined&&c.state==='sit','a quill placed alone past the weed: one, at its post, no wall');
     if(c){const f=X.sample(c.home.x,c.home.z).f;check(f[X.FI.flow]<=X.STATION.lee.hi,'in still water (flow '+f[X.FI.flow].toFixed(2)+', the weed\'s cover there '+X.weedAt(c.home.x,c.home.z).toFixed(2)+')');}}
   if(openP){const got=place(openP[0],openP[1],12),c=got[0];
@@ -141,7 +141,7 @@ console.log('the arrows');
 if(wx){X.setClock(dark);const wch=X.chunkIJ(X.cellOf(wx[0]),X.cellOf(wx[1])),fl=X.groundAt(wx[0],wx[1]),y=fl+8;P.pos.set(wx[0]+200,y,wx[1]);hold();
   const it=X.makeSchool(wch,'darter',X.V3(wx[0]+18,y,wx[1]),8,Math.random,{ent:-1});while(!it.next().done);const sc=X.schools[X.schools.length-1];sc.t=1e9;sc.scanT=1e9;sc.target.copy(sc.pos);
   const ar=[0,1,2].map(i=>{const c=X.spawn(wch,'arrow',X.V3(wx[0],y,wx[1]+(i-1)*4),Math.random,{ent:-1});c.hunger=i===0?1:0.6;c.cool=i===0?0:1e9;c.scanT=i===0?0:1e9;c.t0=i===2?80:20;c.home.copy(c.pos);return c;});
-  const k=frames(60*3,()=>{P.pos.set(wx[0]+200,y,wx[1]);hold();return ar[0].state==='chase';});
+  const k=frames(60*3,()=>{P.pos.set(wx[0]+200,y,wx[1]);hold();if(ar[0].state==='chase')return true;for(const i of [1,2]){ar[i].pos.copy(ar[i].home);ar[i].vel.set(0,0,0);}return false;}); // v11.398: the mates held where they were set until it hunts, or one can have drifted past the 22 m a chase is dropped at
   check(k>=0&&ar[1].state==='chase'&&ar[2].state==='chase'&&ar[1].target===ar[0].target,'one arrow takes on a darter and its two packmates join it ('+ar.map(c=>c.state).join(', ')+')');
   let side=[0,0];frames(60*0.8,()=>{P.pos.set(wx[0]+200,y,wx[1]);hold();for(const i of [1,2]){const tg=ar[i].target;if(!tg)continue;const tx=tg.pos.x-ar[i].pos.x,tz=tg.pos.z-ar[i].pos.z,cr=tx*ar[i].vel.z-tz*ar[i].vel.x;side[i-1]+=Math.sign(cr);}});
   check(Math.sign(side[0])!==Math.sign(side[1])&&side[0]!==0&&side[1]!==0,'they come in from either side of the line (the flank: '+side.join(', ')+')');
