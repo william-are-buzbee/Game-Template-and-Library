@@ -78,6 +78,15 @@ steady current, world xz) and `aTide` (the tidal stream at full flood), and the 
 — see [The bend](#contact); `currentOf` adds the tidal stream times its rate now (v10.3, [The surface](#the-surface)).
 Static instances (rafts, colonies) do not drift yet.
 
+**The fine ground (v11.400; chunks.js `FINE`, `fineGrid`, `buildTerrain`).** The 49×49 grid is 4.5 m a square, and the ground is not flat between its points: on the young volcano's coast half the squares bend by more than 15 cm, one by 5 m,
+and a wall running across them was a row of even ribs. So every square is asked at its middle and the middles of its sides as well (2.2 m), and one that bends there by more than `FINE.bend` 12 cm is asked at 1.1 m. The cell keeps it all as one 193×193 grid, `ch.hf` (the straight
+line between points not asked), and **that is the ground**: `ch.h` reads it, so what is drawn, what is swum into and walked on, and what every plant, block and animal stands on are one surface (off the world's own function by 0.9 m at the worst of seven places, 0.4 or less at the others). `hg` and `fg`
+stay for the conditions and for `ch.slope`, which the species are placed by. The mesh: a flat square two triangles, a bent one a fan round its middle, one asked finely 32, its rim drawn with the points its sides have. A side is asked by its own points alone, so two squares, and two cells,
+have the same points along it: no gap, and the same normal and colour to the bit. 5,000 triangles on the open sea floor, 20,000 to 40,000 on a coast (4,608 everywhere to v11.398). Normals are the ground's own slope, so it is lit smoothly.
+
+**Sand and rock, and the line between them (v11.400; scene.js `SRL`; chunks.js `TC_G`).** The person: *"sections remain distinct … while keeping a more high res boundary between the two"*. The colour was one mix from point to point, so a triangle's edges showed in every margin. A point carries the colour it would have as sand and
+as rock and how much of it is rock, and each pixel is the one or the other: where the mix, moved by a little noise, passes a half, with the sand shaded against the rock's foot. Past 170 to 330 m it is the mix again, which is what the far ground has.
+
 **Cells** (`chunks.js`): height grid `hg` (49×49) and field grid `fg` (49×49×9) per cell; `ch.h`, `ch.slope`, `ch.f`
 (nearest vertex), `ch.w(env,x,z)`. `groundAt` reads the grid if loaded, else `sample()`. `chunkGrid` mirrors the `chunks`
 map for cheap 3×3 lookups. `genChunk` is a generator run under a per-frame budget in `manageChunks()`. Chunk seams: positions
@@ -1655,8 +1664,7 @@ edge midpoint drawn in makes a crease along the block's edge), with a shade per 
 240 tris. The person had seen the big single lumps as "only a few faces" (v9.2) and then, with level 1, a big flat slab as
 "fewer polygons" beside the boulder-covered ground, preferring the higher-polygon look (v9.5): level 2 is the answer that
 keeps the colliders. `Q.rockLvl` (high 2, low 1) is the knob. The kits (crag, tor, slab, bigrock), the massif's crags and
-the arches use it; the **ledges** stay at level 1 (up to ~120 a cell on the massif); the small boulders (330–420 a cell)
-keep the plain 36-tri figure. The world's ~590 rock structures total ~770k tris (were 197k), about half in view; bigrock is
+the arches use it. **Since v11.400 loose rock is worn and smooth** (`WORN`: the corners drawn in, the faces filled out toward a round, the round made uneven; `smooth3`: one normal and one shade at every shared point; `ROCK_JIT`'s shades are averaged there), the boulders too (240 tris near, 60 past `BIG_LOD`; the plain 36-tri figure to v11.398). The world's ~590 rock structures total ~770k tris (were 197k), about half in view; bigrock is
 960 per instance. The facets take their own rng from one draw of the kit's (`rockLump`), so the facet level never moves a
 kit's lumps again — the v9.6 kits are laid out a little differently from v9.3–v9.5's, once. The dent is inward so a lump
 stays inside its collider (a 30-radius lump's face centres sit at most one unit in — a body hovers by that much at the
@@ -1666,8 +1674,8 @@ ground", "flat and wide as opposed to circular or vertical" (the rockfall); what
 **Where rock goes (v11.19).** Decided from PLANET's geology before any look, and the envelopes below are this list, nothing else.
 Loose rock on a shield volcano has three sources and each puts it somewhere: (1) *a face sheds* — the scarp, the terraces' risers (a
 drowned shore platform keeps the boulder beach that lay at its cliff foot), the dikes' flanks, the rim: blocks lie at the foot of the face,
-never on it, and where a face fell in whole there is a rockfall cone; the face itself is strata (the ledges) and the ridge or the riser is
-the feature. (2) *The slide* — the hummocky fan is shattered blocks, so its hummocks wear piles of alike blocks, and the coherent plates of
+never on it, and where a face fell in whole there is a rockfall cone; the face itself is bare ground (strata, the ledges, to v11.398) and the ridge or the riser is
+the feature. Nothing loose lies on ground steeper than 40° (`REST_SLOPE`, v11.400), by the ground under the whole of it. (2) *The slide* — the hummocky fan is shattered blocks, so its hummocks wear piles of alike blocks, and the coherent plates of
 the old flank (the toreva blocks) lie in it where it is thick, biggest nearest the scarp; nothing of the slide's lies on the rift arms
 (intact flows, `young` 0.7: only their own rubble) or the fissure. (3) *A flow's own carapace* — small rubble on the fan's fresh basalt and
 the arms. Nothing else: no heap on a tread, no plate on a riser, no rock for a look. And a rigid thing lies only where the ground can carry
@@ -1684,7 +1692,7 @@ with the one basalt palette `ROCKT` and `MATROCK`):
 | **sheet** | seven flat lumps, shingled (`sheetGeo`, 5.6 wide; 1,680 tris on high, 420 on low; its light copy 420 and 252) | `slab` 6–14 (h −170..−60, `young` ≥ 0.8), `slab2` 5–12 (h −6000..−100, `young` ≥ 0.4, 1.5 a cell since v11.284), on the fan, `fit` [0.3, 0.55] | the slide's coherent blocks (toreva blocks) lying in the fan where it can carry them |
 | **stack** | struck v11.95 with the pit and its seven cairns (the person: a holdover) | — | — |
 | **mound** (v11.98, DEEP §3) | the heap kit (`HEAP_B`) in the deep reef former's pale rubble | `mound` 6–14, `per` 2, h −900..−200 on old (`young` ≤ 0.2), sharply convex (`rel` ≥ 0.85) hard ground, `oxy` ≥ 0.35 | the deep gardens' own rubble on the drowned summits; since v11.107 the reefs' spur crests (38.5 km² in the old square) |
-| **ledge** | three flat lumps in a row (`ledgeGeo`) | `ledge`, `per` 0: `placeCliffs` lays them along the contour on steep faces under water | strata on a cliff |
+| **fallen block** (`ledge`) | one broken block and its chips (`ledgeGeo`; three flat lumps in a row to v11.398) | `ledge`, `per` 0: `placeCliffs` lays them at the foot of steep faces under water | what has come off a wall |
 
 The blocks are per-cell flora; heaps, sheets and stacks are structures (`big:true`: placed once for the whole world by
 `bigsFor`, drawn by the far layer with `MATROCKB`, collision registered by the cell). **The placement rule** (`chunks.js`
@@ -1759,16 +1767,9 @@ Lurkers won't be placed inside rock. Registering a solid also grows the cell's c
 isn't culled while still on screen. Massif cells carry ~1000 solids from ledges, slabs, crags, arch and pavement plus a
 few hundred boulders (~39 per 16-unit hash bucket, the same as v9.2's crags gave). Sphere junctions may catch.
 
-**Cliffs under water — ledges** (`chunks.js` `placeCliffs`, `flora.js` `ledgeGeo`; since v11.395 only where the whole slab is under the lowest tide, `LEDGE_UP`): flora is slope-gated in `placeFloraType`
-(`maxSlope`, default 0.9; boulders 1.9; structures unlimited) so nothing grows on a face. `placeCliffs` scans the height
-grid every other vertex, and where the gradient exceeds 1.15 lays instanced `ledge` rock along the contour (yaw from the
-gradient, Euler order YXZ so pitch lifts the downhill lip), sized by the local drop over ±3 grid steps (13 m, read by `hOut`
-since v11.31.3 — it was `groundAt`, which answers from a neighbour's grid or from `sample()` by whether that neighbour happens
-to be loaded, so 14 of the 41 cells that have ledges laid different ones on different visits; the fix moved the set not at all
-and the mean scale from 11.65 to 11.59 over 100 cells), half buried
-(median −2, lips to +6, median alignment to the contour 0.24), with solids. That is the whole dressing of a cliff under water. Ledge
-density on the arch mounds is high (~50–120 per cell) because every riser is steep — if it looks like scales, lower the
-`0.42` chance in `placeCliffs` or gate it by `nearLandmark`.
+**Cliffs under water — fallen blocks** (`chunks.js` `placeCliffs`, `TAL`; `flora.js` `ledgeGeo`; v11.400). A wall carries nothing: it is the ground's own shape. What has come off it lies at its foot: at each grid point under −7 m on ground no steeper than 37°, a wall is looked for up the hill
+(`TAL.up` 6, 14 and 24 m off, steeper than 39° and 5 m high or more), and near one a block may lie, thinner with the distance, in falls and not evenly, most of them about a metre and the odd one 7. Each lies on the ground's tilt, sunk by a quarter, and not where a step would leave it hanging. It takes the colour of the
+rock of the place (`rockTint`). To v11.398 the faces wore sheets of rock (`ledge` slabs along the contour, wherever the slope passed 49°), there to hide a grid too coarse for a wall; the person, 27 Dec 2026: *"If the larger rocks aren't as believable … let them go."*
 
 **What rock it is** (v11.396; ROCKS.md; world.js `ROCK`, `rockAt`, `rockName`, `rockTint`). To v11.395 every rock was one basalt grey: the cliffs
 (`ROCK_COL`), the rubble, and the loose blocks' three greys (`ROCKT`), on a coral atoll too. Now each asks one rule, which reads the height and the fields and nothing else.

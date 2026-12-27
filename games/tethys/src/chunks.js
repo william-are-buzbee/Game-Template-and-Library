@@ -2,10 +2,10 @@
 // A cell: a 48x48 grid of heights and condition fields (world.js), one terrain mesh, one instanced mesh per flora type, creatures (and the landmarks, to v11.279).
 const CH_RES=48,STEP=CELL/CH_RES,GR=CH_RES+1,LOAD_R=2;
 // The fine ground (v11.400; the person, 27 Dec 2026: "we can't be having these triangles about"). The grid above is 4.5 m a square, and the ground between its points is not flat: on a young volcano's coast it stood up to 5 m from the
-// square's own surface, and a wall that ran across the squares was a row of even ribs. So every square is asked at its middle and the middles of its sides too, and one that bends there by more than FINE.bend m is asked four times as finely
+// square's own surface, and a wall that ran across the squares was a row of even ribs. So every square is asked at its middle and the middles of its sides too, unless the ground runs straight past them (it turns by less than FINE.turn m at the points either side), and one that bends there by more than FINE.bend m, or has a turn sharper than FINE.sharp beside it (a wall's lip or foot, which can cut a corner between the points), is asked four times as finely
 // (1.1 m). The cell keeps the whole as one grid, ch.hf (between unasked points, the straight line), and that is the ground: what is drawn, what the animals and the player touch and what everything stands on (ch.h). The conditions (ch.fg)
 // and the slope the species are placed by stay on the 4.5 m grid. A side is asked by what its own points say, so two squares, and two cells, always agree along it
-const FM=4,FN=CH_RES*FM,FG1=FN+1,FSTP=STEP/FM,FINE={bend:0.12,flat:0.02,sub:0.08}; // flat, m, sub, of the substrate: a side or a middle straighter than both adds no point to the mesh
+const FM=4,FN=CH_RES*FM,FG1=FN+1,FSTP=STEP/FM,FINE={bend:0.3,sharp:4,turn:0.4,even:0.25,flat:0.02,sub:0.08}; // flat, m, sub, of the substrate: a side or a middle straighter than both adds no point to the mesh
 const chunks=new Map(); // the loaded cells by ckey (v11.111: the one table; chunkGrid, a dense array over the world's cells for the 3×3 lookups, is gone)
 function ckey(i,j){return (i+524288)*1048576+(j+524288);} // a cell's key (v11.111: a number for any cell within ±524,288 of the anchor, 112,000 km; to v11.110 the string 'i,j')
 function chunkIJ(i,j){return chunks.get(ckey(i,j));} // the loaded cell (i, j), or undefined
@@ -47,12 +47,17 @@ function sampleRow(ch,jj){
 }
 // The fine grid filled (FINE), a generator: ch.hf, and for the mesh (buildTerrain) S, how much of each point is rock (FI.sub), which the line between sand and rock is drawn by; FQ_, the squares asked finely; FH_, FV_, the sides, along x and along z
 const FF_=new Float32Array(NF);
-function* fineGrid(ch){const hf=ch.hf,S=new Float32Array(FG1*FG1),FQ_=new Uint8Array(CH_RES*CH_RES),FH_=new Uint8Array(CH_RES*GR),FV_=new Uint8Array(GR*CH_RES),x0=ch.i*FN,z0=ch.j*FN,ask=(a,b)=>{const n=b*FG1+a;hf[n]=sample((x0+a)*FSTP-HALF,(z0+b)*FSTP-HALF,FF_).h;S[n]=FF_[FI.sub];},mid=(n,p,q)=>{hf[n]=(hf[p]+hf[q])/2;S[n]=(S[p]+S[q])/2;},bent=(n,p,q)=>Math.abs(hf[n]-(hf[p]+hf[q])/2)>FINE.bend?1:0,W=FG1;
+function* fineGrid(ch){const hf=ch.hf,S=new Float32Array(FG1*FG1),FQ_=new Uint8Array(CH_RES*CH_RES),FH_=new Uint8Array(CH_RES*GR),FV_=new Uint8Array(GR*CH_RES),W=FG1,N=CH_RES,x0=ch.i*FN,z0=ch.j*FN,
+    ask=(a,b)=>{const n=b*W+a;hf[n]=sample((x0+a)*FSTP-HALF,(z0+b)*FSTP-HALF,FF_).h;S[n]=FF_[FI.sub];},mid=(n,p,q)=>{hf[n]=(hf[p]+hf[q])/2;S[n]=(S[p]+S[q])/2;},bent=(n,p,q)=>Math.abs(hf[n]-(hf[p]+hf[q])/2)>FINE.bend?1:0,
+    turn=(n,e,k)=>k<1||k>N-1?0:Math.abs(hf[n-e]-2*hf[n]+hf[n+e]), // how far the ground turns at a point of the 4.5 m grid along a line of it (none is known at the line's ends: its own points alone say, so the cell across says the same)
+    straight=(n,e,k)=>turn(n,e,k)<FINE.turn&&turn(n+e,e,k+1)<FINE.turn&&Math.abs(S[n+e]-S[n])<FINE.even; // a side whose line is straight before it and after it is not asked: most of the open floor
   for(let j=0;j<GR;j++)for(let i=0;i<GR;i++){const n=j*FM*W+i*FM;hf[n]=ch.hg[j*GR+i];S[n]=ch.fg[(j*GR+i)*NF+FI.sub];}
-  for(let b=0;b<=FN;b+=2){for(let a=b%4?0:2;a<=FN;a+=b%4?2:4)ask(a,b);if(b%8===6)yield;}
-  for(let j=0;j<GR;j++)for(let i=0;i<CH_RES;i++){const n=j*4*W+i*4;FH_[j*CH_RES+i]=bent(n+2,n,n+4);}
-  for(let j=0;j<CH_RES;j++)for(let i=0;i<GR;i++){const n=j*4*W+i*4;FV_[j*GR+i]=bent(n+2*W,n,n+4*W);}
-  for(let j=0;j<CH_RES;j++)for(let i=0;i<CH_RES;i++){const n=(j*4+2)*W+i*4+2;FQ_[j*CH_RES+i]=FH_[j*CH_RES+i]|FH_[(j+1)*CH_RES+i]|FV_[j*GR+i]|FV_[j*GR+i+1]|bent(n,n-2,n+2)|bent(n,n-2*W,n+2*W);}
+  for(let j=0;j<GR;j++){for(let i=0;i<N;i++){const n=j*4*W+i*4;if(straight(n,4,i)){mid(n+2,n,n+4);FH_[j*N+i]=2;}else{ask(i*4+2,j*4);FH_[j*N+i]=bent(n+2,n,n+4)|(turn(n,4,i)>FINE.sharp||turn(n+4,4,i+1)>FINE.sharp?1:0);}}if(j%4===3)yield;}
+  for(let j=0;j<N;j++){for(let i=0;i<GR;i++){const n=j*4*W+i*4;if(straight(n,4*W,j)){mid(n+2*W,n,n+4*W);FV_[j*GR+i]=2;}else{ask(i*4,j*4+2);FV_[j*GR+i]=bent(n+2*W,n,n+4*W)|(turn(n,4*W,j)>FINE.sharp||turn(n+4*W,4*W,j+1)>FINE.sharp?1:0);}}if(j%4===3)yield;}
+  for(let j=0;j<N;j++){for(let i=0;i<N;i++){const n=(j*4+2)*W+i*4+2,p=FH_[j*N+i],q=FH_[(j+1)*N+i],r=FV_[j*GR+i],s=FV_[j*GR+i+1];
+    if(p&q&r&s&2){for(const T of [hf,S])T[n]=(T[n-2]+T[n+2]+T[n-2*W]+T[n+2*W])/2-(T[n-2*W-2]+T[n-2*W+2]+T[n+2*W-2]+T[n+2*W+2])/4;continue;} // the four sides carried in
+    ask(i*4+2,j*4+2);FQ_[j*N+i]=(p|q|r|s)&1|bent(n,n-2,n+2)|bent(n,n-2*W,n+2*W);}if(j%4===3)yield;}
+  for(let k=0;k<FH_.length;k++)FH_[k]&=1;for(let k=0;k<FV_.length;k++)FV_[k]&=1;
   for(let j=0;j<GR;j++)for(let i=0;i<CH_RES;i++){const a=i*4,b=j*4,n=b*W+a;if(FH_[j*CH_RES+i]){ask(a+1,b);ask(a+3,b);}else{mid(n+1,n,n+2);mid(n+3,n+2,n+4);}}yield;
   for(let j=0;j<CH_RES;j++)for(let i=0;i<GR;i++){const a=i*4,b=j*4,n=b*W+a;if(FV_[j*GR+i]){ask(a,b+1);ask(a,b+3);}else{mid(n+W,n,n+2*W);mid(n+3*W,n+2*W,n+4*W);}}yield;
   for(let j=0;j<CH_RES;j++){for(let i=0;i<CH_RES;i++){const a=i*4,b=j*4,n=b*W+a;
@@ -203,11 +208,11 @@ function* buildTerrain(ch,fine){const {S:FS_,Q:FQ_,H:FH_,V:FV_}=fine;
     const rim=(o,e,q,s)=>{const i1=o+e+q,i2=i1+e,i3=i2+e,o2=o+2*e,o4=o+4*e;if(s===2){tri(o,i1,o+e);tri(o+e,i1,o2);tri(o2,i3,o+3*e);tri(o+3*e,i3,o4);}else{tri(o,i1,o2);tri(o2,i3,o4);}tri(o2,i1,i2);tri(o2,i2,i3);}; // from o along e, the inside at q: wound for a side whose inside is to the left
     rim(n,1,W,s0);rim(B,W,-1,s1);rim(D,-1,-W,s2);rim(C,-W,1,s3);}if(j%8===7)yield;}
   const nv=VL.length,pos=new Float32Array(nv*3),nor=new Int16Array(nv*4),fh=new Float32Array(nv),fc=new Uint8Array(nv*4),fnn=new Int16Array(nv*4),FT=new Float32Array(4),FTN=new Float32Array(3),wv=tw?new Float32Array(nv*4):null,gs=new Uint8Array(nv*4),gr=new Uint8Array(nv*4),
-    hAt=(a,b)=>a<0||b<0||a>FN||b>FN?sampleH((ch.i*FN+a)*FSTP-HALF,(ch.j*FN+b)*FSTP-HALF):hf[b*W+a],
-    RK=new Float32Array(W*W).fill(-1),r2=(a,b)=>{const n=b*W+a;if(RK[n]<0)RK[n]=Math.max(FS_[n],smooth(0.35,0.8,Math.hypot(hAt(a+2,b)-hAt(a-2,b),hAt(a,b+2)-hAt(a,b-2))/(4*FSTP)));return RK[n];},
+    wH=(a,b)=>sampleH((ch.i*FN+a)*FSTP-HALF,(ch.j*FN+b)*FSTP-HALF),GD=new Float32Array(W*W*2).fill(NaN),GR2=[0,0],grad=(a,b)=>{const n=b*W+a;if(GD[n*2]===GD[n*2]){GR2[0]=GD[n*2];GR2[1]=GD[n*2+1];return;} // the ground's rise at a point, along x and z, by the points 1.1 m either way at the finest and 2.2 at the rest. Across the cell's own edge the world is asked and not the grid, whose unasked points the cell on the other side does not have: the two agree
+      const d=(a|b)&1?1:2,k=1/(2*d*FSTP);GR2[0]=GD[n*2]=(a===0||a===FN?wH(a+d,b)-wH(a-d,b):hf[n+d]-hf[n-d])*k;GR2[1]=GD[n*2+1]=(b===0||b===FN?wH(a,b+d)-wH(a,b-d):hf[n+d*W]-hf[n-d*W])*k;},
+    RK=new Float32Array(W*W).fill(-1),r2=(a,b)=>{const n=b*W+a;if(RK[n]<0){grad(a,b);RK[n]=Math.max(FS_[n],smooth(0.35,0.8,Math.hypot(GR2[0],GR2[1])));}return RK[n];},
     rk=(a,b)=>{const u=a&1,v=b&1;return u&&v?(r2(a-1,b-1)+r2(a+1,b-1)+r2(a-1,b+1)+r2(a+1,b+1))/4:u?(r2(a-1,b)+r2(a+1,b))/2:v?(r2(a,b-1)+r2(a,b+1))/2:r2(a,b);}; // how much of a point is rock, by the points 2.2 m apart and the straight line between them: read at 1.1 m the line between sand and rock had a tooth to every square
-  for(let k=0;k<nv;k++){const n=VL[k],a=n%W,b=(n/W)|0,d=(a|b)&1?1:2, // the normal by the ground at 1.1 m either way at the finest points, 2.2 at the rest: always points that were asked, so the cell across the edge has the same
-      nx=(hAt(a-d,b)-hAt(a+d,b))/(2*d*FSTP),nz=(hAt(a,b-d)-hAt(a,b+d))/(2*d*FSTP),sl=Math.sqrt(nx*nx+nz*nz),l=1/Math.sqrt(sl*sl+1);
+  for(let k=0;k<nv;k++){const n=VL[k],a=n%W,b=(n/W)|0;grad(a,b);const nx=-GR2[0],nz=-GR2[1],l=1/Math.sqrt(nx*nx+nz*nz+1);
     pos[k*3]=(ch.i*FN+a)*FSTP-HALF-ch.ox;pos[k*3+1]=hf[n];pos[k*3+2]=(ch.j*FN+b)*FSTP-HALF-ch.oz;nor[k*4]=32767*nx*l;nor[k*4+1]=32767*l;nor[k*4+2]=32767*nz*l;
     const i=Math.min(a>>2,CH_RES-1),j=Math.min(b>>2,CH_RES-1),u=a/4-i,v=b/4-j,p=j*GR+i,w0=(1-u)*(1-v),w1=u*(1-v),w2=(1-u)*v,w3=u*v,mix=(T,s,c)=>T[p*s+c]*w0+T[(p+1)*s+c]*w1+T[(p+GR)*s+c]*w2+T[(p+GR+1)*s+c]*w3; // the colours between the 4.5 m points, as a triangle would have them
     for(let c=0;c<3;c++){gs[k*4+c]=clamp(mix(g2,6,c)*255/SRL.max,0,255);gr[k*4+c]=clamp(mix(g2,6,c+3)*255/SRL.max,0,255);}
@@ -649,13 +654,18 @@ function lieOn(d,gx,gz,yaw){const c=Math.cos(yaw),sn=Math.sin(yaw),sx=gx*c-gz*sn
 // TAL: up, how far up the hill a wall is looked for, m; g, drop: how steep it must be there and how high; slope: the steepest ground a block rests on; p: how many are tried; s: how big, m; sink: how deep it has settled, of its size
 const TAL={up:[6,14,24],g:0.8,drop:5,slope:0.75,p:0.9,s:[0.9,7.5],sink:0.28};
 function placeCliffs(ch,rng){
-  const f=FLORA_BY_ID.ledge,list=[],put=[],d=new THREE.Object3D();
+  {let lo=0;for(let n=0;n<ch.hg.length;n++)if(ch.hg[n]<lo)lo=ch.hg[n];if(lo>-7)return;} // land and its shallows
+  const f=FLORA_BY_ID.ledge,list=[],put=[],d=new THREE.Object3D(),M=3,K=CH_RES/2+1+2*M,L=new Float32Array(K*K),T=new Float32Array(K*K),X=new Float32Array(K*K),s=2*STEP;
+  for(let b=0;b<K;b++)for(let a=0;a<K;a++){const i=(a-M)*2,j=(b-M)*2;L[b*K+a]=i>=0&&j>=0&&i<GR&&j<GR?ch.hg[j*GR+i]:sampleH(ch.x0+i*STEP,ch.z0+j*STEP);} // the ground at 9 m, 27 m past the cell's edge: walls are looked for in it, not in the world point by point
+  for(let b=0;b<K;b++)for(let a=0;a<K;a++){let m=-1e9;for(let k=Math.max(0,a-M);k<=Math.min(K-1,a+M);k++)m=Math.max(m,L[b*K+k]);T[b*K+a]=m;}
+  for(let b=0;b<K;b++)for(let a=0;a<K;a++){let m=-1e9;for(let k=Math.max(0,b-M);k<=Math.min(K-1,b+M);k++)m=Math.max(m,T[k*K+a]);X[b*K+a]=m;} // the highest within reach of each point: most of the sea floor has no wall near and asks no more
+  const at=(x,z)=>{const u=clamp((x-ch.x0)/s+M,0,K-1.001),v=clamp((z-ch.z0)/s+M,0,K-1.001),i=Math.floor(u),j=Math.floor(v),p=u-i,q=v-j,n=j*K+i;return (L[n]*(1-p)+L[n+1]*p)*(1-q)+(L[n+K]*(1-p)+L[n+K+1]*p)*q;};
   for(let jj=1;jj<GR-1;jj++)for(let ii=1;ii<GR-1;ii++){
     const n=jj*GR+ii,r0=rng(),r1=rng(),r2=rng(),r3=rng(),r4=rng();if(r0>TAL.p)continue;
-    const h=ch.hg[n];if(h>-7)continue;
+    const h=ch.hg[n];if(h>-7||X[(jj>>1)*K+M*K+(ii>>1)+M]-h<TAL.drop)continue;
     const gx=(ch.hg[n+1]-ch.hg[n-1])/(2*STEP),gz=(ch.hg[n+GR]-ch.hg[n-GR])/(2*STEP);if(gx*gx+gz*gz>TAL.slope*TAL.slope)continue; // it rests, or it is not there
     const x=ch.x0+(ii+r1-0.5)*STEP,z=ch.z0+(jj+r2-0.5)*STEP;
-    let near=0,drop=0;for(const u of TAL.up){for(let k=0;k<8;k++){const e=hOut(ch,x+FACE_C[k]*u,z+FACE_S[k]*u)-h;if(e>TAL.drop&&e/u>TAL.g&&!near){near=u;}if(e>drop)drop=e;}if(near)break;}
+    let near=0,drop=0;for(const u of TAL.up){for(let k=0;k<8;k++){const e=at(x+FACE_C[k]*u,z+FACE_S[k]*u)-h;if(e>TAL.drop&&e/u>TAL.g&&!near){near=u;}if(e>drop)drop=e;}if(near)break;}
     if(!near)continue;
     const patch=fbm(x/38+2.1,z/38+7.7,2);if(r3>smooth(0.3,0.56,patch)*(near<8?1:near<16?0.5:0.22))continue; // they come down in falls, not evenly, and thin away from the wall
     const sc=Math.min(TAL.s[0]+(TAL.s[1]-TAL.s[0])*Math.pow(r4,3.2)*(near<8?0.8:1.1),drop*0.45,(-h-TIDE_A1)*0.5); // most small, a few big, and the big ones roll furthest

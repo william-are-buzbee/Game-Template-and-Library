@@ -10,7 +10,8 @@ file is for, at length: `README.md`. The plan for the project as a whole: `analy
 An underwater exploration game in one three.js file. Subnautica-like: no tech, no oxygen — swimming, an ecology, predators, a surface to breach
 and land to walk on. The player is a species of the world, nothing made for it (v11.309): each clade's founder is offered — the **arrow** (a ringmouth
 jetter), the **needle** (a slowblood) and the **scuttle** (a hingeshell that walks; it starts on the strand) — with the **soarer** (v11.371: a ringmouth that flies; it starts in the air) and any species seen up close can be played. three.js r128 from
-cdnjs (its module build since v11.215, copied onto the global `THREE`), the game itself no module, no framework; the one library is `@wb/core`. Old-school low-poly: boxes, lathes and spheres, flat shading,
+cdnjs (its module build since v11.215, copied onto the global `THREE`), the game itself no module, no framework; the one library is `@wb/core`. Old-school low-poly: boxes, lathes and spheres, flat shading
+(the bodies, the plants and the sea; the ground and loose rock are smooth since v11.400, at the person's word, ROCKS.md),
 countershaded vertex colours; the fog is the look. Text in the game: minimal, lowercase, letterspaced serif, only when needed. 1 unit = 1 m; the
 player is the size its species is (the arrow 2 m long, the scuttle 1.4 m).
 
@@ -184,7 +185,7 @@ diversity, believability, review) · `CHANGELOG.md` history · `HANDOFF.md` now 
 - **Cells.** 215 m (`CELL`); the world a rectangle of 2,200×1,344 cells (`WORLD`; x `WX0`…`WX1` −110.1…362.9 km, z `WZ0`…`WZ1` −118.7…170.3 km;
   clamped by `worldX`/`worldZ`; `gridIn` its bounds); a table of cells is a `Map` by `ckey(i,j)`. `WORLD70`, the ±70.5 km square, is kept for the
   records' second pass, the flood's lattice and old saves. `NCELL` 240 and `HALF` 25.8 km are the old square: the grid's anchor (cell (0, 0) its corner,
-  so every cell's place and seed holds) and the fine ledger's box. A loaded cell is a 49×49 grid, a terrain mesh, its flora as a block in each
+  so every cell's place and seed holds) and the fine ledger's box. A loaded cell is a 49×49 grid of its conditions and a finer one of its height (`ch.hf`, v11.400: what is drawn, walked on and grown on), a terrain mesh, its flora as a block in each
   species' pool (the buttons, the rafts and the glow clouds keep a mesh per cell), its colliders and its creatures. `genChunk` is a generator
   run under a frame budget (`Q.budgetMs` at most: what the last frame left of `Q.target`),
   nearest first within `LOAD_R`: terrain → the structures' collision → cliffs → rock → flora (each asks `clearOf`) → creatures.
