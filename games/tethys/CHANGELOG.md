@@ -18498,3 +18498,43 @@ doesn't work"*. This keeps what was sound in them.
 **Checked:** looked at on high: m168's wall at z = 0 from 280 m and 410 m, beside v11.396. Tests: layers_page, flatten (both tiers, every program links), rock, horizon, types, lint, `check:quick`.
 
 **Unseen, ask:** `at(-20930,520,40,-1.35,-0.02,37)`: do the layers run through, where a line cut them down the middle?
+
+## v11.398 — the young volcano's coast under the sea (27 December 2026)
+
+The person, of five places under m168's coast: *"all these big rocky pieces neatly containing sand. it isn't very believable though"*; and, shown why: *"we are using noise in such a way that looks good genuinely but is not believable. I would prefer the way you are suggesting we do it"*.
+
+**What it was.** An island's outline is waved by a noise that turns the angle it is read at (`islandH`, `aw`). It was sized for an island 1 km across. On m168, 46 km across, the same turn moves the ground by hundreds of metres, so the slope off the shore folded back over itself: the same drop came two or three times, as mounds, pits and walls that nothing had made. The rocks were only laid on them.
+
+**What it is.** The fold is gone from m168's shore outward (`R.jt`), and what the sea floor has, a process gave it (world.js `SLP`, `slumpAt`; region.js `RG_SLP`, `rgSlumps`; ROCKS.md "Built", DESIGN.md):
+
+- **Slumps.** A piece of the edge lets go and slides, tilting back as it goes. It leaves a curved wall behind it, a hollow between the wall and the block, and sand fills the hollow to a level. These are the coves of rock with sand in them. Three sizes, from 150 m to 2.6 km long, one to four blocks each, in stretches with quiet coast between.
+- **Rubble below them.** What broke off lies in loose blocks down the slope, 13 to 40 m, thinning outward and gone by 800 m down.
+- **Lava points.** Where flows reached the sea they built the shore out: a flat bench near the surface, its front a bank of rubble. Between them, coves; off them, a few stacks the waves have left.
+- **Flows' ridges,** with chutes of sand between them, down the slope that has not fallen.
+- **Ages.** One slide in five is fresh, its rock bare; the rest have grown over.
+
+Only m168. The old islands' coasts are built by reef, and the same change made kerbs of their reefs and strips of land in their lagoons: they are as they were, to the bit. So is the founders' islet.
+
+**The same coast everywhere.** The first version drew its slumps one after another from one chain of random numbers. The browser and node differ in the sixteenth digit of one square root, and the chain made two different coasts of it. Each slump has a slot and draws of its own now; the numbers are the same to the last digit in both.
+
+**What moved.** The game's reference shallows (player.js `STAGE`, found by its rule) are 3.3 km from where they were, and twelve of the places tests stand at were scanned again, and one is new (test/places.js). The title screen's view under water stood where the floor came up to −15 m: it looks into the kelp at (−879, 11804) now. A creature or a camp of an old save on m168's shore may find the ground under it changed.
+
+**What lives there.** On m168 the water where the tall kelp can stand (−16 to −54 m) went from 49.6 to 40.3 km², and the kelp from 24.9 to 16.7: the folds had made shelves of slopes. In the 86 km square round the island what lives in kelp is fewer (the quills by 37%, the darters 10%, the rasps 15%), and what lives on sand and bare rock
+is more (the grazers by 60%, the ploughs from 17 to 151, the traps from 37 to 150). Nothing is gone.
+
+**A whirlpool's pull was the frame's** (step.js, atmosphere.js), since v11.385, and found here: the new stage has a whirlpool 90 m off, and test/step.js, one world at 30, 60 and 144 Hz to the bit, gave three worlds. It spun up by the frame's time and from where the camera was, and it moves the animals. In play it is stepped now, from the
+player: the three are one again.
+
+**Tests that leaned on the old ground,** each made to say what it needs: test/ringmouths.js (the plumb's night took the nearest wall, whose plumb now hangs at −15 m with no climb to watch: a station under −30, and the cells round it loaded, for a plumb forages out of its own; the arrows' mates held in place until the first one hunts,
+or one could have drifted past the 22 m a chase is dropped at), test/fly.js (a flat piece of floor to lie on: the first one at that depth is a 45° slope now), test/steer.js (three goes at the breach: the coilshell, at 2.6 m/s, left the water by 0.02 of itself, as the wave under it fell), test/ledger.js and test/origins.js (measured from the
+player and the stage, not from the origin: the stage is 5.2 km off it).
+
+**What it cost.** Building a cell on m168's coast takes about 12% longer: 82 → 92 ms, the mean of 20 cells, three runs each. `sample()` there 2.0 → 2.7 µs, in the deep off it 1.8 → 2.2; everywhere else as it was (test/perf.js: ×0.95 to ×1.07). The load is the same (0.95 and 0.94 s). A frame at six points of the coast as deep in both: triangles ×0.70 to
+×1.00 at every one; draws ×0.91 to ×1.86, by which animals are in sight and 21 to 33 more pools of plants and rock (109 → 130, 98 → 121, 117 → 150). No new shader. The GPU's own time was not measured.
+
+**Checked:** looked at on high: fifteen views on that coast, four of them from the person's own places beside v11.396, and the sea floor drawn as a relief, before and after. The ground, the substrate and the slumps the same in node and in the browser (39,542 numbers). 946 of 60,000 points of the world changed, all within 56 km of m168's middle. No step over
+7.8 m in 1 m of ground (28.9 before). The whole suite, 80 runs, once, before the whirlpool's fix; eight runs of six tests failed, each fixed and run again: ringmouths on three seeds, step, whirl, ledger, fly, steer, origins; creative; `check:quick`. test/flatten.js on both tiers, test/boot.js, test/three187.js. test/gpu.json and test/sound.json are written anew for the four bench places that moved with the coast (forest, coast, shore, canopy); the other six and the sounds are as they were. The boot builds the stage's cells, which are others now: 45 → 52 MB to buffers.
+The coast's mix is 5 dB louder: the whirlpool's roar.
+
+**Unseen, ask in this order:** (1) a cove, `at(-40449,-24.8,-24681,-1.81,0.02,127)`, and one with kelp, `at(-5467,-35.9,14166,0.42,0.02,127)`: does it read as something that slid? (2) The person's #5, `at(-42629,-44.2,-20629,2.96,-0.11,127)`, now 10 m down: better than the terrace that was there? (3) The rubble below a slide,
+`at(5863,-24,-2817,2.3,-0.25,127)`: too thin, too thick? (4) The rock walls between the big slabs are plain ground, smooth facets 4 m across: enough, or should slabs cover them?

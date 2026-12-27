@@ -250,6 +250,14 @@ with basins (`md` m deepest mid-way, where the lagoon is wide, in patches) and t
 (`rgRingAt`; islandH by the same exposure), and `rgBound` holds its crest from there out; `rgMargins` reads each ring where it stands. The flows of
 a young island run from vents along the rift zones (start and end by slot) on the valleys' angle. Everything here only lowers the ground but the
 crest's range, so the bound tables hold. The giant keeps v11.62's gullies; ours and the giant's own ground the same to the bit.
+**A growing volcano's coast under the sea (v11.398; ROCKS.md "Built: a growing volcano's coast"):** `islandH` turns the angle it reads its sectors at
+by ±0.22 of noise, which on m168 (23 km in radius) moved the ground by hundreds of metres and folded the slope over itself. On a record with
+`rgSlumpy` (still building, not a satellite, land over `RG_SLP.min`: m168) that turn dies out over the last 1.7 km to the shore (`R.jt`), a small wave in
+metres takes its place (`coastWave`), and from 500 m inside the shore to 9 km out `slumpAt` shapes the plain slope: the flows' ribs and chutes, then
+the deltas and slides whose sectors hold the point (`R.slp`, `R.sls`, `R.sli`; their fields are listed at `RG_SLP`), then the rubble's blocks and the
+stacks (`slBlock`, one to a cell, so a point asks one). It gives sand and rock with the height (`_cs`), and `sample` puts them into the substrate. Every slide and
+delta has a slot round the coast and draws from a generator of its own, its geometry rounded: node and the browser differ in a square root's last bit, and a
+chain of draws made two coasts of it. No step over 8 m in 1 m of ground. `rgBound` allows for 90 m more there.
 **The coast by sinking (v11.153; analysis_archipelago §10.11):** the model keeps the rain's erosion (`m.Ef`, `K.erode`'s share) apart from the sea's
 planation; a member's shore, and its ring when its reef took hold, are where its flank as the rain left it meets the sea — the sea's flat
 `(E − Ef)/RG_S` plus `(zv + Ef)/RG_SA` (`RG_COAST`; to v11.152 `rtop + zv/RG_SA`, a cone planed of everything it lost, which moved an old island's coast

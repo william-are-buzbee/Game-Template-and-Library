@@ -240,7 +240,7 @@ function updateSky(dt){const K=SKY;
   // the gale (v11.383, world.js GALE): the wind now, and the sea it has raised, behind it by game hours; at once on a boot or a skip, as the haze. Its rain is squalls over the whole sky, on a noise by the clock
   K.galeK=clamp(K.galeK+(GALE.on?dt/20:-dt/40),0,1);{const st=Math.max(WX.storm,K.galeK),dh=dt*CLOCK_RATE;K.storm=st;K.sea=hazeSnap?st:st>K.sea?Math.min(st,K.sea+(GALE.on?dt/30:dh/GALE.up)):Math.max(st,K.sea-(K.galeK>0?dt/40:dh/GALE.down));
     if(st>0){WX.wind=Math.max(WX.wind,st);WX.cover=lerp(WX.cover,0.92,K.galeK);if(st>0.02)K.rain=Math.max(K.rain,st*lerp(GALE.rain[0],GALE.rain[1],smooth(0.35,0.65,fbm(t*0.021,5.5,2)))*smooth(cldBaseAt(player.pos.x,player.pos.z)+150,cldBaseAt(player.pos.x,player.pos.z)-50,player.pos.y));}}
-  updateWhirl(dt,camera.position.x,camera.position.z); // v11.385 (whirl.js)
+  if(mode!=='play')updateWhirl(dt,camera.position.x,camera.position.z); // v11.385 (whirl.js); in play it is the step's (v11.398, step.js)
   updateBolts(dt); // v11.384 (bolt.js): the lightning, and K.flash: what it lends the sky below
   K.cover=clamp(WX.cover+0.25*K.cellNear,0.08,0.92);K.rainA+=(K.rain-K.rainA)*(1-Math.exp(-0.5*dt)); // v11.88: the rain is the shower cell's at the camera (clouds.js updateCells; WX.rain is only the trigger), the cover lifted a quarter near one; a shower arrives over a few seconds
   // the cloud field's state (v11.87, clouds.js): the threshold by the cover's quantile, the streets while the trades blow, the tops spreading, the giant's cap (the trades over its flank

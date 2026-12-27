@@ -95,9 +95,9 @@ if(MODE==='game'){
   js+='\nglobal.__G={POP,ECO_PT,ECO_FINE,ECO_SLOTS,ECO_PR,ECO_PN,ecoPOf,WORLD70,PATCH,ecoPatchDist,ecoNear,ecoCensusNear,WX1,WZ1,get clock(){return clockH;},sync:()=>{if(clockH<POP.last)clockH=POP.last;},ecoId,ecoSum,ecoOf,popRows,popLoad,popBin,slotJSON,chunks,SPAWN,player,cellsAround,HALF,CELL,go:(x,z)=>{player.pos.set(x,dispY,z);cellsAround();},day:(h,st)=>{for(let k=0;k<h;k+=st){clockH+=st;POP.acc=ECO_STEP;ecoTick(ECO_STEP);let g=0;while(POP.model&&g++<5000)ecoTick(0);}}};';
   const tmp=path.join(os.tmpdir(),'tethys_ledger_game.js');fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');process.env.PICK='1';require('./stub.js');require(tmp);
   const G=__G,P=G.ECO_PT;__step(200);let g=0;while(G.POP.gen&&g++<200000){const r=G.POP.gen.next();if(r.done)G.POP.gen=null;}
-  // v11.112: the boot's census is the coarse patches within ECO_PR of the player, nearest first; past it they wait
-  {let near=0,nearC=0,farC=0,far=0;for(let p=0;p<P.np;p++){if(!P.coarse[p])continue;const d=G.ecoPatchDist(p,0,0);if(d<G.ECO_PR-3000){near++;if(P.done[p])nearC++;}else if(d>G.ECO_PR+3000){far++;if(P.done[p])farC++;}}
-    ok(near>0&&nearC===near&&far>0&&farC===0,`the boot's census: the ${near} coarse patches within ${G.ECO_PR/1000} km of ours all censused, none of the ${far} past it`);}
+  // v11.112: the boot's census is the coarse patches within ECO_PR of the player, nearest first; past it they wait (v11.398: measured from the player; to v11.397 from the origin, 2.6 km off the stage and 5.2 now)
+  {let near=0,nearC=0,farC=0,far=0;for(let p=0;p<P.np;p++){if(!P.coarse[p])continue;const d=G.ecoPatchDist(p,G.player.pos.x,G.player.pos.z);if(d<G.ECO_PR-3000){near++;if(P.done[p])nearC++;}else if(d>G.ECO_PR+3000){far++;if(P.done[p])farC++;}}
+    ok(near>0&&nearC===near&&far>0&&farC===0,`the boot's census: the ${near} coarse patches within ${G.ECO_PR/1000} km of the player all censused, none of the ${far} past it`);}
   G.go(G.HALF-2500,2000);__step(400); // the coarse ring's east, by the seamount m147 (the north-west corner is the awesome shield's land)
   const loaded=[...G.chunks.values()];const ids=loaded.map(ch=>G.ecoId(ch.i,ch.j));
   ok(loaded.length>0&&ids.every(c=>c>=G.ECO_FINE),`${loaded.length} cells loaded in the coarse east, every one in a split patch's slot`);
