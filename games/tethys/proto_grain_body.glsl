@@ -1,0 +1,1 @@
+float br=pt*w2;vec3 G=a.xyz*0.75*w1*(1.0-0.5*pt)+r1*0.22*w1+r2*0.62*br;G-=nw*dot(nw,G);normal=normalize(normal+(viewMatrix*vec4(G,0.0)).xyz*gw);diffuseColor.rgb*=1.0+gw*(r1.x*0.12*w1+r2.x*0.14*br);

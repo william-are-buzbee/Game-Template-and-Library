@@ -820,11 +820,13 @@ function sheetGeo(seed, lite) {
 function ledgeGeo(seed) {
   const rg = mulberry(seed),
     P = [],
-    lumps = []; // facet level 1: up to ~120 a cell on a cliff
-  for (const [x, r] of [[-1.25, 0.8], [-0.5, 1.04], [0.42, 0.95], [1.2, 0.86]]) {
-    const sy = 0.6 + rg() * 0.08;
-    rockLump(P, lumps, r, x + (rg() - 0.5) * 0.12, 0.5 - 0.93 * r * sy + (rg() - 0.5) * 0.08, (rg() - 0.5) * 0.16 + (0.95 - r) * 0.4, 1.0 + rg() * 0.25, sy, 0.8 + rg() * 0.15, [(rg() - 0.5) * 0.12, rg() * TAU, (rg() - 0.5) * 0.12], 0.9 + rg() * 0.16, rg, 1);
-  }
+    lumps = [],
+    e = () => [rg() * TAU, rg() * TAU, rg() * TAU]; // a fallen block: one broken piece, and two chips of it at its foot
+  rockLump(P, lumps, 0.9, -0.18, 0.1, 0.05, 1.3, 0.62, 0.95, [0.2, rg() * TAU, 0.16], 0.95, rg, 2);
+  rockLump(P, lumps, 0.7, 0.42, 0.2, -0.12, 1.05, 0.8, 0.9, [-0.3, rg() * TAU, 0.35], 0.99, rg, 2);
+  rockLump(P, lumps, 0.42, -0.75, 0.05, -0.42, 1.3, 0.8, 0.9, [0.4, rg() * TAU, -0.3], 0.92, rg, 1);
+  rockLump(P, lumps, 0.24, 1.2, -0.12, 0.4, 1.3, 0.8, 1, e(), 0.9, rg, 1);
+  rockLump(P, lumps, 0.17, 0.35, -0.14, 1.0, 1, 0.9, 1.2, e(), 1.02, rg, 1);
   return kit(P, lumps);
 }
 const HEAP_A = heapGeo(7),

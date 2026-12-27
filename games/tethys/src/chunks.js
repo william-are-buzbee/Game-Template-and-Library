@@ -603,29 +603,23 @@ function lieOn(d,gx,gz,yaw){const c=Math.cos(yaw),sn=Math.sin(yaw),sx=gx*c-gz*sn
 // Cliff faces: where the height grid is steep, lay rock ledges along the contour, half buried in the face, pitched up a
 // little at the outer lip so the wall reads as stacked strata with overhangs instead of a stretched sheet of triangles.
 const LEDGE_UP=0.75; // how far over its place a slab reaches, in its scale: at the lowest tide it is still under
-const BED={H:13,var:0.75,hard:0.7,warp:14,wl:420,patch:80,cover:0.6}; // the flows' beds: mean thickness m, how much it varies, the beds' wander up and down (m, over wl m), the patches they show in (m) and the share of a steep face that shows them
-function bedAt(y){let k=Math.floor(y/BED.H);const e=j=>(j+(hash01(j)-0.5)*BED.var)*BED.H;if(y<e(k))k--;else if(y>=e(k+1))k++;return {k:k,lo:e(k),hi:e(k+1)};}
-function hash01(k){k=Math.imul(k^0x9e3779b9,0x85ebca6b);k^=k>>>13;k=Math.imul(k,0xc2b2ae35);k^=k>>>16;return (k>>>0)/4294967296;}
+const TAL={up:[6,14,24],g:0.8,drop:5,slope:0.75,p:0.9,s:[0.9,7.5],sink:0.28}; // fallen blocks (a prototype): how far up the hill a wall is looked for, m; how steep it must be and how high; the ground a block can rest on; how many; how big, m; how deep it has sunk
 function placeCliffs(ch,rng){
   const f=FLORA_BY_ID.ledge,list=[],put=[],d=new THREE.Object3D();
-  for(let jj=1;jj<GR-1;jj+=2)for(let ii=1;ii<GR-1;ii+=2){
-    const n=jj*GR+ii,h=ch.hg[n],r0=rng(),r1=rng(),r2=rng();
-    let gx=(ch.hg[n+1]-ch.hg[n-1])/(2*STEP),gz=(ch.hg[n+GR]-ch.hg[n-GR])/(2*STEP);const g0=Math.hypot(gx,gz);if(g0<0.95)continue;
-    let x=ch.x0+ii*STEP,z=ch.z0+jj*STEP;
-    if(fbm(x/BED.patch+3.7,z/BED.patch+h/BED.patch+9.1,2)>BED.cover+0.12*Math.min(1,g0-0.95))continue;
-    const w=(fbm(x/BED.wl+1.3,z/BED.wl+5.9,2)-0.5)*2*BED.warp,b=bedAt(h+w),ym=(b.lo+b.hi)*0.5-w,t=b.hi-b.lo,sc=t*0.95;if(hash01(b.k*7+3)>BED.hard)continue;
-    if(-ym-TIDE_A1<t*0.6)continue;
-    const x0=x,z0=z,q=6;let hh=h,g=g0,m=0;for(;m<5;m++){const e=hh-ym;if(Math.abs(e)<0.4)break;const k=clamp(e/g,-7,7)/g;x-=gx*k;z-=gz*k;hh=hOut(ch,x,z);gx=(hOut(ch,x+2.5,z)-hOut(ch,x-2.5,z))/5;gz=(hOut(ch,x,z+2.5)-hOut(ch,x,z-2.5))/5;g=Math.hypot(gx,gz);if(g<0.5)break;} // walked onto the face at the bed's own height
-    if(Math.abs(hh-ym)>1.2||Math.hypot(x-x0,z-z0)>20)continue;
-    gx=(hOut(ch,x+q,z)-hOut(ch,x-q,z))/(2*q);gz=(hOut(ch,x,z+q)-hOut(ch,x,z-q))/(2*q);g=Math.hypot(gx,gz);if(g<0.8)continue; // the wall's way over its own width, not one step's
-    const ux=gx/g,uz=gz/g,sx=0.85+r0*0.5,L=1.95*sx*sc;
-    let ok=true;for(const p of put)if(p[4]===b.k&&Math.hypot(p[0]-x,p[2]-z)<(p[3]+L)*0.74){ok=false;break;}if(!ok)continue;
-    const I=0.72-clamp(0.6*t/g/sc,0.3,0.52); // out of the wall by as much as its foot still stands on it: nothing hangs
-    d.position.set(x+ux*I*sc,ym,z+uz*I*sc);
-    d.rotation.set(-0.03,Math.atan2(ux,uz)+(r1-0.5)*0.12,(r2-0.5)*0.04,'YXZ');
-    d.scale.set(sc*sx,sc,sc);d.updateMatrix();
-    addLumps(ch,f.lumps,d.matrix,sc*0.9);put.push([x,ym,z,L,b.k]);
-    list.push({m:d.matrix.clone()});
+  for(let jj=1;jj<GR-1;jj++)for(let ii=1;ii<GR-1;ii++){
+    const n=jj*GR+ii,r0=rng(),r1=rng(),r2=rng(),r3=rng(),r4=rng();if(r0>TAL.p)continue;
+    const h=ch.hg[n];if(h>-7)continue;
+    const gx=(ch.hg[n+1]-ch.hg[n-1])/(2*STEP),gz=(ch.hg[n+GR]-ch.hg[n-GR])/(2*STEP);if(gx*gx+gz*gz>TAL.slope*TAL.slope)continue; // it rests, or it is not there
+    const x=ch.x0+(ii+r1-0.5)*STEP,z=ch.z0+(jj+r2-0.5)*STEP;
+    let near=0,drop=0;for(const u of TAL.up){for(let k=0;k<8;k++){const e=hOut(ch,x+FACE_C[k]*u,z+FACE_S[k]*u)-h;if(e>TAL.drop&&e/u>TAL.g&&!near){near=u;}if(e>drop)drop=e;}if(near)break;}
+    if(!near)continue;
+    const patch=fbm(x/38+2.1,z/38+7.7,2);if(r3>smooth(0.3,0.56,patch)*(near<8?1:near<16?0.5:0.22))continue; // they come down in falls, not evenly, and thin away from the wall
+    const sc=Math.min(TAL.s[0]+(TAL.s[1]-TAL.s[0])*Math.pow(r4,3.2)*(near<8?0.8:1.1),drop*0.45,(-h-TIDE_A1)*0.5); // most small, a few big, and the big ones roll furthest
+    let ok=true;for(const p of put)if(Math.hypot(p[0]-x,p[1]-z)<(p[2]+sc)*0.75){ok=false;break;}if(!ok)continue;
+    let lo=h;for(let k=0;k<8;k+=2)lo=Math.min(lo,hOut(ch,x+FACE_C[k]*sc*0.6,z+FACE_S[k]*sc*0.6)); // on its lowest edge: nothing stands clear of the ground
+    d.position.set(x,Math.max(lo,h-sc*0.45)+sc*(0.32-TAL.sink),z);lieOn(d,gx,gz,rng()*TAU);
+    d.scale.set(sc*(0.85+rng()*0.4),sc*(0.7+rng()*0.45),sc*(0.8+rng()*0.4));d.updateMatrix();
+    addLumps(ch,f.lumps,d.matrix,sc*0.9);put.push([x,z,sc]);list.push({m:d.matrix.clone()});
   }
   if(list.length)makeInstanced(ch,rng,f.geo,f.mat,f.tints,list,false,false,f);
 }
