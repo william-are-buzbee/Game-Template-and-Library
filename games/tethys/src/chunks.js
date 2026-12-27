@@ -656,12 +656,12 @@ function* placePillars(ch){const K=ch.pk;if(!K)return;const list=[],G=GR,col=ch.
   // the soil's colliders: one to nine columns where all it covers is soil, for it is one smooth bank. cov: how much of a column those cover (a corner one is shared by three), and how high; one left over, or whose top stands clear of them, has its own
   for(const o of soils.values()){if(o.q%3||o.r%3)continue;const L=[];for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const d=a*a+a*b+b*b;if(d<4)L.push([key(o.q+a,o.r+b),d<3?3:1,o.top+o.kx*(a+b/2)*PIL.w+o.kz*b*PIL_ROW]);}
     if(!L.every(c=>soils.has(c[0])))continue;let lo=o.lo;for(const c of L){lo=Math.min(lo,soils.get(c[0]).lo);const v=cov.get(c[0])||[0,1e9];v[0]+=c[1];v[1]=Math.min(v[1],c[2]);cov.set(c[0],v);}addPrism(ch,o.x,o.z,lo,o.top,PIL.w*1.5,o.kx,o.kz);}
-  yield;for(const [k,o] of soils){const v=cov.get(k);if(!v||v[0]<3||v[1]<o.top-0.2)addPrism(ch,o.x,o.z,o.lo,o.top,PIL.w/2,o.kx,o.kz);}
+  yield;let ns=0;for(const [k,o] of soils){if(++ns%150===0)yield;const v=cov.get(k);if(!v||v[0]<3||v[1]<o.top-0.2)addPrism(ch,o.x,o.z,o.lo,o.top,PIL.w/2,o.kx,o.kz);}
   // soil with soil all round it, or the hill standing over it, shows no side: its top alone, a little wide so that no crack shows between two
   for(const o of soils.values()){let lid=true;for(let k=0;k<6&&lid;k++){const a=HEX6[k][0],b=HEX6[k][1],dx=(a+b/2)*PIL.w/2,dz=b*PIL_ROW/2,n=soils.get(key(o.q+a,o.r+b));lid=Math.max(n?n.top-n.kx*dx-n.kz*dz:-1e9,hOut(ch,(o.q+o.r/2)*PIL.w+dx,o.r*PIL_ROW+dz))>o.top+o.kx*dx+o.kz*dz-0.3;}
     if(lid){const e=o.m.elements;for(const i of [0,1,9,10])e[i]*=PIL.ledge.lap;lids.push(o);}else list.push(o);}
-  list.sort((a,b)=>a.u-b.u); // the front first: it hides the rows behind it, which are then not shaded
-  if(list.length)poolAdd(poolFor(PIL_F,PIL_F.geo,MATPIL,true,false),ch,Math.random,[],list,MATPIL);if(lids.length)poolAdd(poolFor(PIL_FL,PIL_FL.geo,MATPIL,true,false),ch,Math.random,[],lids,MATPIL);}
+  yield;list.sort((a,b)=>a.u-b.u); // the front first: it hides the rows behind it, which are then not shaded
+  if(list.length)poolAdd(poolFor(PIL_F,PIL_F.geo,MATPIL,true,false),ch,Math.random,[],list,MATPIL);yield;if(lids.length)poolAdd(poolFor(PIL_FL,PIL_FL.geo,MATPIL,true,false),ch,Math.random,[],lids,MATPIL);}
 const PIL_FL={id:'pillid',geo:pilLid(),mat:MATPIL,per:60};
 const PIL_JIT=[1,1,1],HEX6=[[1,0],[0,1],[-1,1],[-1,0],[0,-1],[1,-1]];
 function addLight(ch,x,y,z,color,intensity,distance){const s={x:x,y:y,z:z,color:color,intensity:intensity,distance:distance,d:0};ch.lightSrc.push(s);lightSources.push(s);}

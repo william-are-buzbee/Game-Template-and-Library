@@ -18557,7 +18557,18 @@ The person, of v11.398's pictures: *"can I ask to have some images of a earth eq
 - **Rust by the buttress** (`PIL.hue`), as water runs down some and not others.
 - **Painted and solid alike**, as before.
 
-**What it cost:** COST
+**What it cost:** a cell with a columned wall in it takes 41% longer to make, 10 ms, spread over frames; the frame at such a wall is 5% dearer on low and 3% on high; nowhere else anything. Test/fill.js, software WebGL, 1600×900, 140 m from m122's wall: a proxy for the GPU's time, not the time. Nearly three times the columns stand at that wall (12,700 against about 4,500 loaded). They would have cost twice as much to draw, but the front row is drawn first now, so what stands behind it is never shaded; and soil inside the bank is a top with no sides.
+
+| | v11.398 | v11.399 | |
+|---|---|---|---|
+| that wall, **low** tier: the frame | 1,020 ms | 1,067 ms | ×1.05 |
+| of it the columns | 107 ms | 124 ms | ×1.16 |
+| that wall, high tier: the frame | 2,805 ms | 2,882 ms | ×1.03 |
+| of it the columns | 332 ms | 335 ms | ×1.01 |
+| **a wall's cell made** (the mean of 21, two runs), spread over frames | 25.3, 26.2 ms | 36.2, 36.4 ms | **×1.41** |
+| the longest step of it, which is what a frame waits for | 2.8, 3.1 ms | 3.6, 4.0 ms | |
+
+GPULINE
 
 **Checked:** looked at on high, at 2560 across: m122's wall from 80 m, along its ledge and from above; m168's black one; under water at 18 m; and from 330 m solid beside painted, on both tiers. What looking found and no test had: the soil's columns showing green walls; a black band along the ledge on low (the shader's colour came in before the vertices'); slits between the soil's tops (each lay by the hill's slope over 18 m: 14 cm apart, now 1 to 2); a lid beside a drop, seen under; a trench in the bank where a cap was lost behind the front. test/pillars.js holds each of the last three now (the old trench rule put back fails it), and that a column has a collider or soil a shared one. TESTS
 
