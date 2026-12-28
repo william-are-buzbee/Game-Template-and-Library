@@ -285,7 +285,7 @@ body.crvcam #compass,body.crvcam #biome{opacity:0!important}
 <div id="holdline"><i></i></div>
 <canvas id="spark" class="layer"></canvas>
 <div id="stats"></div>
-<script>window.TETHYS_BUILD={v:"v11.402",wh:"ecd80bfe65ebea4e"};</script>
+<script>window.TETHYS_BUILD={v:"v11.403",wh:"4519287edee18934"};</script>
 <script>
 // loader.js — the page's loader, in tethys.html only, outside the game's bundle and before it: three.js and the world cache fetched side by side, then the
 // game. Since v11.215 (three.js-ready) three.js is loaded as a module — every release after r160 is only that — with import(); its exports are copied onto
@@ -2185,28 +2185,33 @@ function apronAt(x,z){let a=0;for(const i of recsAt(x,z)){const R=ISLANDS[i];con
 // The water: one velocity field for everything in it (whirlAt, added by chunks.js currentAt). Round, at V·√2·q/√(1+q⁴), q the radius over the core's (Vatistas' vortex, n 2: a core that turns whole, 1/r
 // outside); in toward the middle at the top; down in the core; and out along the floor, where what went down has to go. So a swimmer leaves it across the spin, or rides it down and is let go at the bottom.
 // The dip of the face is that spin's own pressure, V²/g·atan(1/q²): 9 to 17 m for 7.5 to 10.5 m/s. So the funnel seen is the pull felt.
-const WHL={cell:600,deep:[24,85],sill:[60,220],drop:3,v:[7.5,10.5],rc:[7,11],out:9,live:900,far:1100,ease:8,dip:0.42,in:0.21,down:0.55,off:0.55,reach:62,on:[0.3,0.62],hit:4.2,cut:6,rock:0.35,cd:1.3,least:16};
-// the one running near the eye: x, z; rc the core's radius; V its speed at full; sg which way round; k 0..1 how far spun up; d the water's depth under it; own: called up by hand (main.js cloud), and until when
-const WHIRL={on:false,x:0,z:0,rc:9,V:7,sg:1,k:0,d:40,own:false,ph:0,id:''};
+const WHL={cell:600,deep:[24,85],sill:[60,220],drop:3,v:[7.5,10.5],rc:[7,11],out:9,live:900,far:1100,over:60,ease:8,dip:0.42,in:0.21,down:0.55,off:0.55,reach:62,on:[0.3,0.62],hit:4.2,cut:6,rock:0.35,cd:1.3,least:16};
+// the one running near the eye: x, z; rc the core's radius; V its speed at full; sg which way round; k 0..1 how far spun up; d the water's depth under it; own: called up by hand (main.js cloud), and until when; w the tide it stands on; go: another is nearer, so it spins down
+const WHIRL={on:false,x:0,z:0,rc:9,V:7,sg:1,k:0,d:40,own:false,ph:0,id:'',w:0,go:false};
 const WHL_U={uWhl:{value:new THREE.Vector4(0,0,1,0)},uWhT:{value:new THREE.Vector4()}}; // the surface's: x, z, the core's radius (its sign: which way round), V²/g now (0: none); the arms' angle, the strength, which way round
-/** @type {Map<string,any>} */
+/** @type {Map<number,any>} */
 const WHL_CELLS=new Map();
-// a cell's site for the tide running the way `w` (1 the flood, along TIDE_A; −1 the ebb), or null: the same for everyone, always (the floor's own shape and a hash)
-function whirlSite(i,j,w){const id=i+','+j+','+w;let q=WHL_CELLS.get(id);if(q!==undefined)return q;q=null;const n=4,s=WHL.cell/n,ax=Math.cos(TIDE_A)*w,az=Math.sin(TIDE_A)*w;let best=WHL.drop;
+// a cell's site for the tide running the way `w` (1 the flood, along TIDE_A; −1 the ebb), or null: the same for everyone, always (the floor's own shape and a hash). Asked every step, so kept by a number, not by its name: a string made each time is garbage
+function whirlSite(i,j,w){const key=((i+2048)*4096+j+2048)*2+(w>0?1:0);let q=WHL_CELLS.get(key);if(q!==undefined)return q;q=null;const id=i+','+j+','+w,n=4,s=WHL.cell/n,ax=Math.cos(TIDE_A)*w,az=Math.sin(TIDE_A)*w;let best=WHL.drop;
   for(let v=0;v<n;v++)for(let u=0;u<n;u++){const x=(i*n+u+0.5)*s,z=(j*n+v+0.5)*s,d=-sampleH(x,z);if(d<WHL.deep[0]||d>WHL.deep[1])continue;
     let m=0;for(let r=WHL.sill[0];r<=WHL.sill[1];r+=40){const h=-sampleH(x-ax*r,z-az*r);if(h<1.5){m=0;break;}if(m===0||h<m)m=h;}
     if(m<=0||d/m<=best)continue;let ok=true;for(let a=0;a<6&&ok;a++)if(-sampleH(x+Math.cos(a*TAU/6)*26,z+Math.sin(a*TAU/6)*26)<WHL.least)ok=false;if(!ok)continue; // room for the funnel
-    best=d/m;const r=mulberry(hashStr('whirl:'+id));q={x:x,z:z,d:d,V:Math.min(lerp(WHL.v[0],WHL.v[1],clamp((best-WHL.drop)/6,0,1)),Math.sqrt(WHL.dip*d*GRAV/1.571)),rc:lerp(WHL.rc[0],WHL.rc[1],r()),sg:r()<0.5?-1:1,id:id,drop:best};}
-  if(WHL_CELLS.size>900)WHL_CELLS.clear();WHL_CELLS.set(id,q);return q;}
+    best=d/m;const r=mulberry(hashStr('whirl:'+id));q={x:x,z:z,d:d,V:Math.min(lerp(WHL.v[0],WHL.v[1],clamp((best-WHL.drop)/6,0,1)),Math.sqrt(WHL.dip*d*GRAV/1.571)),rc:lerp(WHL.rc[0],WHL.rc[1],r()),sg:r()<0.5?-1:1,id:id,w:w,drop:best};}
+  if(WHL_CELLS.size>900)WHL_CELLS.clear();WHL_CELLS.set(key,q);return q;}
 function whirlRun(){return smooth(WHL.on[0],WHL.on[1],Math.abs(tideRate(clockH)));} // how far the tide has spun them up: nothing at slack water
-let whlScan=0;
-function whirlSet(q){WHIRL.x=q.x;WHIRL.z=q.z;WHIRL.rc=q.rc;WHIRL.V=q.V;WHIRL.sg=q.sg;WHIRL.d=q.d;WHIRL.id=q.id;WHIRL.k=0;WHIRL.on=true;WHIRL.own=!!q.own;}
-function whirlOff(){WHIRL.on=WHIRL.own=false;WHIRL.k=0;WHIRL.id='';WHL_U.uWhl.value.w=0;}
-function updateWhirl(dt,x,z){const W=WHIRL,w=tideRate(clockH)>=0?1:-1,run=whirlRun();let D=W.on?Math.hypot(W.x-x,W.z-z):1e9;
-  if(!W.own&&(!W.on||D>WHL.far)&&run>0){ // one cell a frame, round and round the nine about the eye; the first look at a cell reads its floor
-    const c=whlScan++%9,q=whirlSite(Math.floor(x/WHL.cell)+c%3-1,Math.floor(z/WHL.cell)+Math.floor(c/3)-1,w);if(q&&Math.hypot(q.x-x,q.z-z)<Math.min(WHL.live,D-1)){whirlSet(q);D=Math.hypot(q.x-x,q.z-z);}}
+// Which one runs (v11.403): the nearest for this tide. One cell a step, round and round the nine about the eye (the first look at a cell reads its floor); at the end of each round the nearest within WHL.live is what should be running.
+// When that is another, and nearer than the one running by more than WHL.over, the one running spins down over its usual ease and the next starts from nothing; turned back to before then, it spins up again. None is let go with
+// you in its water: the sites are 150 m apart or more, so within WHL.out cores (99 m) of one no other is nearer by over 48 m. To v11.401 the first one the round met was kept to WHL.far: at two spots in three near a whirlpool
+// another ran, half a kilometre off, and the near one stood still. The nine cells reach 600 m at the least: one farther than that may not be the nearest, but the roar ends at 420.
+let whlScan=0,whlBest=null; // the round: which of the nine is next, and the nearest so far
+function whirlSet(q){WHIRL.x=q.x;WHIRL.z=q.z;WHIRL.rc=q.rc;WHIRL.V=q.V;WHIRL.sg=q.sg;WHIRL.d=q.d;WHIRL.id=q.id;WHIRL.w=q.w||0;WHIRL.k=0;WHIRL.go=false;WHIRL.on=true;WHIRL.own=!!q.own;}
+function whirlOff(){WHIRL.on=WHIRL.own=WHIRL.go=false;WHIRL.k=0;WHIRL.id='';WHL_U.uWhl.value.w=0;whlScan=0;whlBest=null;} // and the round from its start: a new game's first is not the menu's frames' to say
+function updateWhirl(dt,x,z){const W=WHIRL,w=tideRate(clockH)>=0?1:-1,run=whirlRun();let D=W.on?hyp2(W.x-x,W.z-z):0;
+  if(!W.own&&D>WHL.far*2){whirlOff();D=0;} // not swum: a cut to another place (a new game, the menu's view, tp)
+  if(!W.own&&run>0){const c=whlScan,q=whirlSite(Math.floor(x/WHL.cell)+c%3-1,Math.floor(z/WHL.cell)+Math.floor(c/3)-1,w);if(q&&hyp2(q.x-x,q.z-z)<(whlBest?hyp2(whlBest.x-x,whlBest.z-z):WHL.live))whlBest=q;
+    whlScan=(c+1)%9;if(whlScan===0){const b=whlBest;whlBest=null;if(W.on)W.go=!!b&&b.id!==W.id&&D-hyp2(b.x-x,b.z-z)>WHL.over;else if(b)whirlSet(b);}}
   if(!W.on)return;
-  const to=W.own?1:(D<WHL.far&&W.id.endsWith(','+w)?run:0);W.k+=clamp(to-W.k,-dt/WHL.ease,dt/WHL.ease);if(W.k<=0&&to<=0){whirlOff();return;}
+  const to=W.own?1:(D<WHL.far&&W.w===w&&!W.go?run:0);W.k+=clamp(to-W.k,-dt/WHL.ease,dt/WHL.ease);if(W.k<=0&&to<=0){whirlOff();return;}
   W.ph=(W.ph+dt*W.V*W.k/W.rc*0.55*W.sg)%(TAU*50);const v=W.V*W.k;WHL_U.uWhl.value.set(W.x,W.z,W.rc*W.sg,v*v/GRAV);WHL_U.uWhT.value.set(W.ph,W.k,W.sg,0);}
 function whirlFade(q){return 1-smooth(0.62*WHL.out,WHL.out,q);}
 // the water's velocity in it at a point, added to `out` (chunks.js currentAt: the player, the animals, the snow, the silt, the sound)
@@ -14133,6 +14138,7 @@ function auOcc(e,lx,ly,lz){
   const n=Math.min(40,Math.ceil(d/4)),st=d/n;let c=0;
   for(let i=1;i<n;i++){const s=i*st,x=e.x+dx/d*s,y=e.y+dy/d*s,z=e.z+dz/d*s;if(y<groundAt(x,z)||(s>6&&auSolid(x,y,z))){c++;if(c>=8)break;}}
   return 1-Math.pow(0.85,c);}
+const AU_FALL=18; // m: a placed sound is half as strong this far off as at its own place (below, auTick's e.g)
 function auDist(e,lx,ly,lz){const dx=e.x-lx,dy=e.y-ly,dz=e.z-lz;return Math.sqrt(dx*dx+dy*dy+dz*dz);}
 // ---------- the tick (20 Hz) ----------
 function auTick(dt,P,play){
@@ -14188,7 +14194,7 @@ function auTick(dt,P,play){
   const gx=groundAt(lx+4,lz)-groundAt(lx-4,lz),gz=groundAt(lx,lz+4)-groundAt(lx,lz-4),gl=Math.hypot(gx,gz)||1,shal=smooth(28,5,TIDE-gh)*expo;
   const swell=0.45+0.55*Math.pow(0.5+0.5*Math.sin(t*WAVES[0].w*0.5+lx*0.01),2);
   AU.surf.x=AU.surfW.x=lx+gx/gl*22;AU.surf.z=AU.surfW.z=lz+gz/gl*22;AU.surf.y=AU.surfW.y=TIDE;{const g=1+K.sea;AU.surf.a=B*0.32*shal*swell*g*(under?1:1.3);AU.surfW.a=B*0.16*shal*swell*g*(under?0.6:1.3);}
-  if(WHIRL.on){const W=WHIRL,d=Math.hypot(W.x-lx,W.z-lz),a=B*0.95*W.k*smooth(420,20,d);if(a>AU.surf.a){AU.surf.x=AU.surfW.x=W.x;AU.surf.z=AU.surfW.z=W.z;AU.surf.y=AU.surfW.y=TIDE-3;AU.surf.a=a;AU.surfW.a=a*0.4;}} // v11.385: the whirlpool's roar is the breakers' bed, where it stands
+  if(WHIRL.on){const W=WHIRL,d=Math.hypot(W.x-lx,W.z-lz),a=B*0.95*W.k*smooth(420,20,d);if(a*(AU_FALL+auDist(AU.surf,lx,ly,lz))>AU.surf.a/swell*0.72*(AU_FALL+Math.hypot(d,TIDE-3-ly))){AU.surf.x=AU.surfW.x=W.x;AU.surf.z=AU.surfW.z=W.z;AU.surf.y=AU.surfW.y=TIDE-3;AU.surf.a=a;AU.surfW.a=a*0.4;}} // v11.385: the whirlpool's roar is the breakers' bed, where it stands: the louder of the two at the ear (v11.403; to v11.401 at their own places, so one 200 m off silenced the surf beside you), the breakers by their mean swell, so the bed does not change hands with every wave
   // 6 the vent: none in the world since v11.280 (TETHYS.md: nothing placed by hand; to v11.279 at ours' chimney, LM.chimney) — its two emitters kept, silent, for the vents a generator will place
   AU.ventR.a=AU.ventB.a=0;
   // 7 the forest: the flora's height in the cells' 4×4 buckets (chunks.js), summed with a reach of 30 m; placed at the weighted centre; loud in a stream, near silent in slack water
@@ -14205,7 +14211,7 @@ function auTick(dt,P,play){
   for(const e of AU.bodies)if(!e.c)e.a=0;
   // the pool: the audible emitters by their loudness at the ear; the top AU_VN keep or take a voice, the rest give theirs back
   const ems=AU.ems;let nw=0;
-  for(const e of ems){const d=e.d=auDist(e,lx,ly,lz);e.g=e.a*(e.flat?1:1/(1+d/18))*(e.reach?smooth(e.reach,e.reach*0.6,d):1);e.pri=e.g>0.006?e.g:0;} // g: the strength at the ear before occlusion
+  for(const e of ems){const d=e.d=auDist(e,lx,ly,lz);e.g=e.a*(e.flat?1:1/(1+d/AU_FALL))*(e.reach?smooth(e.reach,e.reach*0.6,d):1);e.pri=e.g>0.006?e.g:0;} // g: the strength at the ear before occlusion
   ems.sort((a,b)=>b.pri-a.pri);
   for(const v of AU.voices){if(v.em&&(v.em.pri<=0||ems.indexOf(v.em)>=AU_VN)){v.em.out.disconnect();v.em.voice=null;v.em=null;auP(v.g.gain,0,0.05);}}
   for(let i=0;i<ems.length&&i<AU_VN;i++){const e=ems[i];if(e.pri<=0)break;
@@ -20889,13 +20895,15 @@ function abvDone(){abvStop();CRV.lx=NaN;if(!isTouch&&mode==='play')tryLock();}
 function abvGo(){ // off to the place picked: the trip is the map's own (crvGo) from where the animal is, and the eye falls to it from the view (abvFrom)
   const P=player,q=ABV.pick;if(!q||!CRV.on||!ABV.on||(ABV.ph!=='view'&&ABV.ph!=='up')||!P.g||P.dead)return false;const c=camera.position,x=c.x,y=c.y,z=c.z,yaw=ABV.yaw,pit=ABV.pit,ck=ABV.ck;abvStop();
   const h=abvHome(_abvE);c.set(h.x,h.y,h.z);if(!crvGo(q.x,crvMapY(q.x,q.z),q.z,CRV.mv==='fly'?'fly':'')){CRV.lx=NaN;return false;}
-  const H=Math.max(1,y-h.y);CRV.go.from={x:x-h.x,y:y-h.y,z:z-h.z,yaw:yaw,pit:pit,s:0,T:clamp(ABV_G.T[0]+ABV_G.T[1]*Math.log2(H/1000),ABV_G.T[2],ABV_G.T[3]),k:Math.log(1+H/ABV_K.h0),r:smooth(0.3,1.5,Math.hypot(x-h.x,z-h.z)/H)};
+  const G=ABV_G,l=ABV_K.h0,w=Math.max(1,y-h.y)+l,D=Math.max(1,Math.hypot(x-h.x,z-h.z)),a=G.rise*D,r=-Math.asinh((l*l-w*w+a*a)/(2*w*a)),k=-Math.asinh((l*l-w*w-a*a)/(2*l*a))-r;
+  CRV.go.from={x:x-h.x,y:y-h.y,z:z-h.z,yaw:yaw,pit:pit,s:0,T:clamp(G.T[0]+G.T[1]*Math.log2(l*(Math.exp(k)-1)/1000),G.T[2],G.T[3]),k:k,r:r,w:w,a:w/a};
   c.set(x,y,z);ABV.ck=ck;if(!isTouch)tryLock();return true;}
-// T: s of the fall [base, a doubling of the height over 1 km, least, most]; over: how much sooner a view panned away is back over it than down
-const ABV_G={T:[1.1,0.2,0.9,2.7],over:0.3};
-function abvE(k,u){return Math.exp(k*u)-1;}
-function abvFrom(F,c){ // the trip's eye c, and what is left of the view's height and place on top of it, by even shares of its logarithm
-  const s=F.s,u=1-(0.12*(s*s*s-2*s*s+s)+s*s*(3-2*s)),e=abvE(F.k,u)/abvE(F.k,1),o=Math.max(0,(u-ABV_G.over)/(1-ABV_G.over)),q=lerp(e,abvE(F.k,o)/abvE(F.k,1),F.r);c.x+=F.x*q;c.y+=F.y*e;c.z+=F.z*q;const g=groundAt(c.x,c.z)+0.8;if(c.y<g)c.y=g;}
+// T: s of the fall [base, a doubling of the height over 1 km (or of the height whose plain fall is as long a way), least, most]; rise: a view farther off than its height over this climbs first, to about half this times how far it is
+const ABV_G={T:[1.1,0.2,0.9,4.2],rise:0.9};
+// the trip's eye c, and what is left of the view's height and place on top of it: each moment as far, for how high it is, as the last (van Wijk and Nuij's way of zooming and panning at once, 2003; straight over the animal it is even shares of the
+// height's logarithm). k is how long the way is so measured, r where on it the view starts, w its height, a its height over rise times how far off it is. To v11.401 the way sideways was timed by the height alone, and from 2.3 km up a view 90 km off went 1.4 km in its first frame
+function abvFrom(F,c){
+  const s=F.s,t=F.r+F.k*(0.12*(s*s*s-2*s*s+s)+s*s*(3-2*s)),C=Math.cosh(F.r),e=(F.w*C/Math.cosh(t)-ABV_K.h0)/(F.w-ABV_K.h0),q=1-F.a*(C*Math.tanh(t)-Math.sinh(F.r));c.x+=F.x*q;c.y+=F.y*e;c.z+=F.z*q;const g=groundAt(c.x,c.z)+0.8;if(c.y<g)c.y=g;}
 // ---------- the page over it ----------
 function abvRay(px,py,o){const c=camera.position,tn=Math.tan(camera.fov*Math.PI/360),d=_abvP.set((px/innerWidth*2-1)*tn*innerWidth/innerHeight,(1-py/innerHeight*2)*tn,-1).applyQuaternion(camera.quaternion);let y=0;if(d.y>-1e-3)return null; // the ground under a point of the screen: the curve's drop and the land's height, by turns
   for(let i=0;i<8;i++){const t=(y-c.y)/d.y,x=c.x+d.x*t,z=c.z+d.z*t,r=Math.hypot(x-c.x,z-c.z);o.x=x;o.z=z;if(!inWorld(x,z,30))return null;y=abvGround(x,z)-r*r/(2*HZ_R);}return o;}
@@ -25217,7 +25225,7 @@ window.cloud=function(what){if(mode!=='play'||!player.clade)return 'start a game
   const C=CLD_CAPS.find(c=>what==='wake'?c.h>CLD_LEE.split:what==='ripples'&&c.h<=CLD_LEE.split);if(!C)return "cloud('rain'), cloud('gale'), cloud('lightning'), cloud('spout'), cloud('whirlpool'), cloud('ring'), cloud('roll'), cloud('wake') or cloud('ripples')";
   const x=C.x+WA0*22000,z=C.z+WA1*22000,y=Math.atan2(WA0,WA1);return 'at('+x.toFixed(0)+',5000,'+z.toFixed(0)+','+y.toFixed(2)+',-0.35) — '+(SKY.windS<0.6?'the wind is '+(SKY.windS*100).toFixed(0)+'% of the trades now: faint':'the trades are blowing');};
 // whirls() from the console (v11.385): the whirlpools within 5 km, nearest first, which way the tide must run for each, and a tp() to 60 m off it
-window.whirls=function(){const p=player.pos,C=WHL.cell,i=Math.floor(p.x/C),j=Math.floor(p.z/C),L=[],r=tideRate(clockH);for(let b=-8;b<=8;b++)for(let a=-8;a<=8;a++)for(const w of [1,-1]){const q=whirlSite(i+a,j+b,w);if(q)L.push({m:Math.round(Math.hypot(q.x-p.x,q.z-p.z)),tide:w>0?'flood':'ebb',now:(r>=0?1:-1)===w&&whirlRun()>0.1?'running':'still',speed:+q.V.toFixed(1),depth:Math.round(q.d),tp:'tp('+Math.round(q.x+60)+','+Math.round(q.z)+',-4)'});}return L.sort((x,y)=>x.m-y.m).slice(0,8);};
+window.whirls=function(){const p=player.pos,C=WHL.cell,i=Math.floor(p.x/C),j=Math.floor(p.z/C),L=[];for(let b=-8;b<=8;b++)for(let a=-8;a<=8;a++)for(const w of [1,-1]){const q=whirlSite(i+a,j+b,w);if(q)L.push({m:Math.round(Math.hypot(q.x-p.x,q.z-p.z)),tide:w>0?'flood':'ebb',now:q.id===WHIRL.id&&WHIRL.k>0.1?'running':'still',speed:+q.V.toFixed(1),depth:Math.round(q.d),tp:'tp('+Math.round(q.x+60)+','+Math.round(q.z)+',-4)'});}return L.sort((x,y)=>x.m-y.m).slice(0,8);};
 // skip(days) from the console (v11.76): the world clock moved on by that many game days, in play — for looking at what a clock brings (a moult, a hatch, a
 // brood's losses) without waiting for it; the ledger's model catches up over its next ticks (ecology.js ECO_MAX_STEP), the broods lazily (line.js
 // broodCatchUp). A dev tool beside tp: nothing saves it, nothing reads it
