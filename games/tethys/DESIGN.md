@@ -1479,17 +1479,16 @@ get only the sun/hemi (the light pool is assigned by distance), so distant vents
   and slabs; 103k before) — near and far alike; the cell only registers their `lumps` as solids from the same cached
   list (`placeBigSolids`). `CAIRNS` (flora.js, struck v11.95 with the pit) were placed structures in world space appended to their cell's list through
   the same `bigPlace`. Nothing pops when a cell loads; `placeFloraType` returns immediately for `big`.
-- **The kits' light copies** (v11.285; far.js `farLod`, flora.js `ROCK_LITE`). A heap is 3,600 triangles and a sheet 1,680 (the lumps at facet
-  level 2, `Q.rockLvl`), and to v11.284 they were that at any distance: v11.284's fans held thousands in sight (12.66M triangles a frame at a
+- **The kits' light copies** (v11.285; far.js `farLod`, flora.js `ROCK_LITE`). A heap is 900 triangles and a sheet 420 (3,600 and 1,680 on high to v11.403,
+  the lumps four times as fine), and to v11.284 they were whole at any distance: v11.284's fans held thousands in sight (12.66M triangles a frame at a
   place on m168's at its first density, and v11.284 thinned them for it). Each kit now has a copy built by the same builder with `lite`
-  (rockGeo: every draw of its level taken in its order, so the faces, their dented centres and shades are the whole rock's; level 2 drawn as
-  level 1's five facets a face, each the mean of its four shades, level 1 as a flat pentagon a face): a quarter of the triangles on high (0.6 on
-  low), the same bounds. A region holds two instanced meshes a kit, the whole and the copy, and packs each instance into one of them from its
+  (rockGeo: every draw taken in its order, so the corners and shades are the whole rock's, each face a flat pentagon, the mean of its five
+  shades): 0.6 of the triangles, the same bounds. The block has one too: `boulderLite`, the round's twelve corners, 60 → 20, sized to cover as much as the near one (`BLK_LITE`); thousands are in sight at a shore, and at 36 a shore's frame is a tenth heavier. A region holds two instanced meshes a kit, the whole and the copy, and packs each instance into one of them from its
   own list (`mats`, `cols`): within `BIG_LOD` (150 m) of the camera the whole, past it the copy. A region packs when it comes into sight, when
   the camera has moved `BIG_LOD_STEP` (20 m) since its last pack, or when its square passes wholly beyond 170 m (then the copy alone, once);
   only what is packed is uploaded (chunks.js `poolUp`, either three's ranges). On a fan at −340 m the frame's triangles went 2.99M → 2.02M, at −145 m 2.18M → 1.49M; the
   copies against the whole, every kit in a frame either way, differ by at most 3 of 255 in 0.65% of the pixels at −340 m and 1 of 255 at
-  −145 m. The reef's kits (≤1,124) and the blocks (36) have none. `test/farlod.js`.
+  −145 m. The reef's kits (≤1,124) have none. `test/farlod.js`.
 - **Landmarks** (`LMK`): the chimney (the ribcage struck v11.100; the neck gone before) (the arches, the great lantern and
   the heart are built at boot with `gridH` for their ground height and kept; the cell registers solids/lights/plumes.
   The great lantern's and heart's glow meshes are persistent, drawn whenever in frustum.
@@ -1658,19 +1657,16 @@ jellies and ink use their own materials.
 
 ## Structures, solids and cliffs
 
-**Rock (`flora.js` `rockGeo`, `DODEC`, since v9.3; facet level 2 since v9.6).** Every rock is a dodecahedron because `addRock` makes its exact
-twelve-plane collider. The kits draw it in facets: each pentagon split into five triangles from a centre pushed *inward* by
-0.4–1 × `ROCK_DENT` (0.035) of the inradius (level 1, 60 tris), and at **level 2** each of those split in four at its edge
-midpoints, every midpoint pulled toward the figure's centre by 0.1–0.6 × `ROCK_DENT` (the figure is convex about its
-centre, so the drawn rock still lies inside its collision planes — the headless check confirms every vertex is inside; an
-edge midpoint drawn in makes a crease along the block's edge), with a shade per face and a shade per facet on it
-(`ROCK_JIT` ±7%, a colour attribute `merge()` multiplies in): the coarse planes of a fractured block with fine spall,
-240 tris. The person had seen the big single lumps as "only a few faces" (v9.2) and then, with level 1, a big flat slab as
-"fewer polygons" beside the boulder-covered ground, preferring the higher-polygon look (v9.5): level 2 is the answer that
-keeps the colliders. `Q.rockLvl` (high 2, low 1) is the knob. The kits (crag, tor, slab, bigrock), the massif's crags and
-the arches use it. **Since v11.400 loose rock is worn and smooth** (`WORN`: the corners drawn in, the faces filled out toward a round, the round made uneven; `smooth3`: one normal and one shade at every shared point; `ROCK_JIT`'s shades are averaged there), the boulders too (240 tris near; past `BIG_LOD` `boulderLite`, the round's twelve corners, 20; the plain 36-tri figure at every distance to v11.398). The world's ~590 rock structures total ~770k tris (were 197k), about half in view; bigrock is
-960 per instance. The facets take their own rng from one draw of the kit's (`rockLump`), so the facet level never moves a
-kit's lumps again — the v9.6 kits are laid out a little differently from v9.3–v9.5's, once. The dent is inward so a lump
+**Rock (`flora.js` `rockGeo`, `DODEC`, since v9.3).** Every rock is a dodecahedron because `addRock` makes its exact
+twelve-plane collider. It is drawn in facets: each pentagon split into five triangles from a centre pushed *inward* by
+0.4–1 × `ROCK_DENT` (0.035) of the inradius, then **worn** (`WORN`, v11.400: the corners drawn in, the faces filled out toward a round,
+the round made uneven, so it is a boulder and not a die), 60 triangles a lump on both tiers, each flat and one colour: a shade a face and
+one a facet on it (`ROCK_JIT` ±7%, a colour attribute `merge()` multiplies in). **Hard edges since v11.435**, the block, the heaps, the sheets and the
+fallen blocks alike: all of it is loose, bedrock being the ground itself since v11.400. What came before: 240 a lump on high with hard
+edges (v9.6, `Q.rockLvl`; the person had seen big single lumps as "only a few faces" beside a floor of plain boulders); smooth (v11.400–v11.403, `smooth3`);
+and hard again on that finer cut was tried for v11.435 and is mud: the planes are too small to catch the light apart.
+The facets take their own rng from one draw of the kit's (`rockLump`), so they never move a
+kit's lumps. The dent is inward so a lump
 stays inside its collider (a 30-radius lump's face centres sit at most one unit in — a body hovers by that much at the
 middle of a big face, never sinks). What the person found looks good, after a day of playing: rock "completely covering the
 ground", "flat and wide as opposed to circular or vertical" (the rockfall); what looks odd: a big single lump.
@@ -1691,9 +1687,9 @@ with the one basalt palette `ROCKT` and `MATROCK`):
 
 | form | kit | entries | where (by the fields, never a place) |
 |---|---|---|---|
-| **block** | one dodecahedron (`boulderGeo`, collider `{d:1}`; 36 tris) | `boulder` 110 a cell on a slide's fresh rubble (`young` ≥ 0.6; 330 to v11.283), `boulder2` 60 on bare rock (`sub` ≥ 0.72, `maxSlope` 1.2), `boulder3` 12 on sand, **`talus`** 420 tries under a face (`face` [14, 6], off the fan and the arms) | the fan's field, a flow's rubble, and talus at the foot of every face: the risers' boulder beaches, the scarp, the dikes, the rim |
-| **heap** | fifteen alike blocks piled two courses (`heapGeo`, 3,600 tris on high, 900 on low; past `BIG_LOD` its light copy, 900 and 540: v11.285, the far layer below) | `crag` 8–20 (h −180..−60, `young` ≥ 0.8), `crag2` 6–14 (h −6000..−150, `young` ≥ 0.4, 2 a cell since v11.284), on the fan (`heat` ≤ 0.05), `fit` [0.35, 0.5]; `crag3` 4–10 under a face (`face` [16, 8], `sub` ≥ 0.6) | the fan's hummocks; a rockfall cone at a face's foot |
-| **sheet** | seven flat lumps, shingled (`sheetGeo`, 5.6 wide; 1,680 tris on high, 420 on low; its light copy 420 and 252) | `slab` 6–14 (h −170..−60, `young` ≥ 0.8), `slab2` 5–12 (h −6000..−100, `young` ≥ 0.4, 1.5 a cell since v11.284), on the fan, `fit` [0.3, 0.55] | the slide's coherent blocks (toreva blocks) lying in the fan where it can carry them |
+| **block** | one dodecahedron (`boulderGeo`, collider `{d:1}`; 60 tris, 20 past `BIG_LOD`) | `boulder` 110 a cell on a slide's fresh rubble (`young` ≥ 0.6; 330 to v11.283), `boulder2` 60 on bare rock (`sub` ≥ 0.72, `maxSlope` 1.2), `boulder3` 12 on sand, **`talus`** 420 tries under a face (`face` [14, 6], off the fan and the arms) | the fan's field, a flow's rubble, and talus at the foot of every face: the risers' boulder beaches, the scarp, the dikes, the rim |
+| **heap** | fifteen alike blocks piled two courses (`heapGeo`, 900 tris; past `BIG_LOD` its light copy, 540: the far layer above) | `crag` 8–20 (h −180..−60, `young` ≥ 0.8), `crag2` 6–14 (h −6000..−150, `young` ≥ 0.4, 2 a cell since v11.284), on the fan (`heat` ≤ 0.05), `fit` [0.35, 0.5]; `crag3` 4–10 under a face (`face` [16, 8], `sub` ≥ 0.6) | the fan's hummocks; a rockfall cone at a face's foot |
+| **sheet** | seven flat lumps, shingled (`sheetGeo`, 5.6 wide; 420 tris; its light copy 252) | `slab` 6–14 (h −170..−60, `young` ≥ 0.8), `slab2` 5–12 (h −6000..−100, `young` ≥ 0.4, 1.5 a cell since v11.284), on the fan, `fit` [0.3, 0.55] | the slide's coherent blocks (toreva blocks) lying in the fan where it can carry them |
 | **stack** | struck v11.95 with the pit and its seven cairns (the person: a holdover) | — | — |
 | **mound** (v11.98, DEEP §3) | the heap kit (`HEAP_B`) in the deep reef former's pale rubble | `mound` 6–14, `per` 2, h −900..−200 on old (`young` ≤ 0.2), sharply convex (`rel` ≥ 0.85) hard ground, `oxy` ≥ 0.35 | the deep gardens' own rubble on the drowned summits; since v11.107 the reefs' spur crests (38.5 km² in the old square) |
 | **fallen block** (`ledge`) | one broken block and its chips (`ledgeGeo`; three flat lumps in a row to v11.398) | `ledge`, `per` 0: `placeCliffs` lays them at the foot of steep faces under water | what has come off a wall |

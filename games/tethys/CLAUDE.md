@@ -11,7 +11,7 @@ An underwater exploration game in one three.js file. Subnautica-like: no tech, n
 and land to walk on. The player is a species of the world, nothing made for it (v11.309): each clade's founder is offered — the **arrow** (a ringmouth
 jetter), the **needle** (a slowblood) and the **scuttle** (a hingeshell that walks; it starts on the strand) — with the **soarer** (v11.371: a ringmouth that flies; it starts in the air) and any species seen up close can be played. three.js r128 from
 cdnjs (its module build since v11.215, copied onto the global `THREE`), the game itself no module, no framework; the one library is `@wb/core`. Old-school low-poly: boxes, lathes and spheres, flat shading
-(the bodies, the plants and the sea; the ground and loose rock are smooth since v11.400, at the person's word, ROCKS.md),
+(the bodies, the plants, the sea and loose rock; **the ground alone is smooth**, v11.400 and v11.435, at the person's word, ROCKS.md),
 countershaded vertex colours; the fog is the look. Text in the game: minimal, lowercase, letterspaced serif, only when needed. 1 unit = 1 m; the
 player is the size its species is (the arrow 2 m long, the scuttle 1.4 m).
 

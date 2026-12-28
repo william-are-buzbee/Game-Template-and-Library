@@ -587,9 +587,11 @@ function ironB(rg, k) {
 // (vid0, the zero `vid` for a kept geometry on a variant-aware material, went with the bladder's builder, v11.67: nothing kept is drawn that way now)
 
 function boulderGeo() {
-  return smooth3(merge([part(rockGeo(1, mulberry(11), 0.02, 0.05, ROCK_LVL), 0, 0, 0, W)])); // v11.400: worn and smooth, 240 triangles (the low tier 60; 36, the bare solid, to v11.398)
+  return merge([part(rockGeo(1, mulberry(11), 0.02, 0.05), 0, 0, 0, W)]); // worn and cut, 60 triangles
 }
-// its light copy past BIG_LOD (ROCK_LITE): the middles of the near one's twelve faces, which are an icosahedron's corners, 20 triangles; 7% wider, since what is flat between them was round
+// its light copy past BIG_LOD (ROCK_LITE): the middles of the near one's twelve faces, which are an icosahedron's corners, 20 triangles; BLK_LITE wider,
+// so it covers as much of the sea behind it as the near one does (thousands are in sight at a shore: at 36 a frame there is a tenth heavier)
+const BLK_LITE = 1.05;
 function boulderLite(near) {
   const p = near.attributes.position.array,
     h = (1 + Math.sqrt(5)) / 2,
@@ -608,7 +610,7 @@ function boulderLite(near) {
         r = l;
       }
     }
-    const k = (1.07 * r) / Math.hypot(1, h);
+    const k = (BLK_LITE * r) / Math.hypot(1, h);
     for (let m = 0; m < 3; m++) c[m] *= k;
   }
   for (const f of F) {
@@ -618,7 +620,7 @@ function boulderLite(near) {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-  return smooth3(merge([part(g, 0, 0, 0, W)]));
+  return merge([part(g, 0, 0, 0, W)]);
 }
 function chimneyGeo() {
   return merge([
@@ -643,10 +645,8 @@ function bladderB(rg,k){const ex=k/2,P=[part(G.cyl(lerp(0.10,0.17,ex),lerp(0.2,0
 // ---------- rock ----------
 // Every rock here is a dodecahedron (three's DodecahedronGeometry(1,0) figure, circumradius 1) because physics.js addRock
 // makes its exact twelve-plane collider. rockGeo draws that same figure with each pentagon split into five facets from a
-// centre pushed a little *inward* (a spalled, chiselled read — the person saw the big single lumps as "only a few faces",
-// low-poly against the boulder-covered ground) and a shade per facet, so a lump shows sixty facets and still stays inside
-// its own collision planes: only the face centres move, and only in. 60 tris against the plain dodecahedron's 36; the small
-// boulders (330-420 a cell) keep the plain one. DODEC: the figure's vertices and its faces as five vertex indices each,
+// centre pushed a little *inward* and a shade per facet, then worn out of true (WORN), so a lump shows sixty flat facets and
+// lies close about its own collision planes. DODEC: the figure's vertices and its faces as five vertex indices each,
 // ordered round physics.js DN[k] so the triangles wind outward.
 const DODEC = (function () {
   const t = (1 + Math.sqrt(5)) / 2,
@@ -684,31 +684,14 @@ const DODEC = (function () {
   return {v: vs, f: faces};
 })();
 // r circumradius; rg the kit's rng; dent the deepest face centre as a fraction of the inradius (each face 0.4-1 of it); jit the shade
-// spread; lvl the facet level. lvl 1: each pentagon as five facets from its dented centre (60 tris). lvl 2 (since v9.6): each of those
-// split in four at its edge midpoints, every midpoint pulled a little toward the figure's centre — the figure is convex about it, so
-// the lump still stays inside its twelve collision planes (an edge midpoint drawn in makes a crease along the block's edge) — with a
-// shade per facet on top of a shade per face: the coarse planes of a fractured block with fine spall on them (240 tris). The person
-// saw a big single lump as "fewer polygons" beside the boulder-covered ground and wanted the higher-polygon look; the kits and the
-// arches use lvl 2, the ledges (up to ~120 a cell on the massif) lvl 1, and the small boulders keep the plain 36-tri figure.
-// Midpoints are cached by edge (shared by two faces) and by spoke (shared by two facets of a face), so the facets meet without cracks.
-// The colour attribute is 1±jit grey, multiplied into the part's colour by merge().
-// lite (v11.285): the same rock a level coarser, for the far layer past BIG_LOD (far.js) — every draw of lvl's taken in lvl's order, so the
-// faces, their centres and shades are the whole rock's; lvl 2 drawn as lvl 1's five facets a face (each the mean of its four shades, its edges
-// straight where the whole one's midpoints are drawn in by 0.4–2%), lvl 1 as each face's flat pentagon (the mean of its five; 36 tris a lump)
-function rockGeo(r, rg, dent, jit, lvl, lite) {
+// spread: a shade a face and one a facet on it. Each pentagon is five facets from its dented centre (60 triangles), and each facet is
+// flat, one colour (v11.435; the person, 28 Dec 2026: "go back to hard edges on loose boulders"; smooth from v11.400; 240 on the high
+// tier from v9.6, too fine to read once the edges are hard). The colour attribute is 1±jit grey, multiplied into the part's colour by merge().
+// lite (v11.285): the same rock for the far layer past BIG_LOD (far.js) — every draw taken in the whole one's order, so its corners and
+// shades are the whole rock's, each face its flat pentagon (the mean of its five; 36 triangles)
+function rockGeo(r, rg, dent, jit, lite) {
   const pos = [],
-    col = [],
-    mid = {};
-  lvl = lvl || 1;
-  const midOf = (key, a, b) => {
-    let m = mid[key];
-    if (!m) {
-      const s = 1 - dent * (0.1 + 0.5 * rg());
-      m = [((a[0] + b[0]) / 2) * s, ((a[1] + b[1]) / 2) * s, ((a[2] + b[2]) / 2) * s];
-      mid[key] = m;
-    }
-    return m;
-  };
+    col = [];
   const tri = (a, b, c, sh) => {
     pos.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
     for (let m = 0; m < 3; m++) col.push(sh, sh, sh);
@@ -719,31 +702,15 @@ function rockGeo(r, rg, dent, jit, lvl, lite) {
       d = DINR * r * (1 - dent * (0.4 + 0.6 * rg())),
       c = [n[0] * d, n[1] * d, n[2] * d],
       fs = 1 + (rg() - 0.5) * jit;
-    let ps = 0; // lite at lvl 1: the face's five shades, for its pentagon
+    let ps = 0; // lite: the face's five shades, for its pentagon
     for (let i = 0; i < 5; i++) {
-      const ia = f[i],
-        ib = f[(i + 1) % 5],
-        a = DODEC.v[ia].map(x => x * r),
-        b = DODEC.v[ib].map(x => x * r),
-        sh = () => fs * (1 + (rg() - 0.5) * 2 * jit);
-      if (lvl < 2) {
-        if (lite) ps += sh();
-        else tri(a, b, c, sh());
-        continue;
-      }
-      const mab = midOf(ia < ib ? ia + '-' + ib : ib + '-' + ia, a, b),
-        mbc = midOf(k + ':' + ib, b, c),
-        mca = midOf(k + ':' + ia, c, a);
-      if (lite) {
-        tri(a, b, c, (sh() + sh() + sh() + sh()) / 4);
-        continue;
-      }
-      tri(a, mab, mca, sh());
-      tri(mab, b, mbc, sh());
-      tri(mca, mbc, c, sh());
-      tri(mab, mbc, mca, sh());
+      const a = DODEC.v[f[i]].map(x => x * r),
+        b = DODEC.v[f[(i + 1) % 5]].map(x => x * r),
+        sh = fs * (1 + (rg() - 0.5) * 2 * jit);
+      if (lite) ps += sh;
+      else tri(a, b, c, sh);
     }
-    if (lite && lvl < 2) {
+    if (lite) {
       const v = f.map(ia => DODEC.v[ia].map(x => x * r));
       for (let i = 1; i < 4; i++) tri(v[0], v[i], v[i + 1], ps / 5);
     }
@@ -767,39 +734,14 @@ function rockGeo(r, rg, dent, jit, lvl, lite) {
   return g;
 }
 const WORN = {k: 0.45, at: 0.9, f: 1.5, n: 0.16}; // k: how far toward the round (0 the solid, 1 a ball); at: the round's radius against the solid's corners; f, n: the unevenness, its size and depth
-// smooth (v11.400; the person, 27 Dec 2026: "stacking polygons to make rocks underwater is going to look odd without smoothing"): a rock's faces meet with one normal and one shade at every point they share, so the light runs round it as it does over
-// the ground under it. merge() gives each face its own, which is right for a body and a stem
-function smooth3(geo) {
-  const p = geo.attributes.position.array,
-    n = geo.attributes.normal.array,
-    c = geo.attributes.color.array,
-    at = new Map(),
-    key = i => Math.round(p[i] * 4096) + ',' + Math.round(p[i + 1] * 4096) + ',' + Math.round(p[i + 2] * 4096);
-  for (let t = 0; t < p.length; t += 9) {
-    const ax = p[t + 3] - p[t], ay = p[t + 4] - p[t + 1], az = p[t + 5] - p[t + 2], bx = p[t + 6] - p[t], by = p[t + 7] - p[t + 1], bz = p[t + 8] - p[t + 2],
-      nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx;
-    for (let v = 0; v < 9; v += 3) {
-      const k = key(t + v);
-      let e = at.get(k);
-      if (!e) at.set(k, (e = [0, 0, 0, 0, 0, 0, 0]));
-      e[0] += nx; e[1] += ny; e[2] += nz; e[3] += c[t + v]; e[4] += c[t + v + 1]; e[5] += c[t + v + 2]; e[6]++;
-    }
-  }
-  for (let i = 0; i < p.length; i += 3) {
-    const e = at.get(key(i)), l = Math.hypot(e[0], e[1], e[2]) || 1;
-    for (let k = 0; k < 3; k++) { n[i + k] = e[k] / l; c[i + k] = e[3 + k] / e[6]; }
-  }
-  return geo;
-}
 const ROCK_DENT = 0.035,
-  ROCK_JIT = 0.07,
-  ROCK_LVL = Q.rockLvl; // a 30-radius lump's face centres sit at most one unit inside its collider; the shade spread that shows the facets
+  ROCK_JIT = 0.07; // a 30-radius lump's face centres sit at most one unit inside its collider; the shade spread that shows the facets
 // A rock kit: a cluster of lumps with per-lump shade. Returns the geometry and its collision lumps (local units: each
 // lump's centre, circumradius, stretch and tilt — physics.js addLumps makes a twelve-plane rock of each). The facets get their own
 // rng seeded by one draw of the kit's, so the facet level doesn't move the lumps (v9.3-v9.5 drew the facets from the kit's stream:
 // this build's kits are laid out a little differently from theirs, once).
-function rockLump(P, lumps, r, x, y, z, sx, sy, sz, rot, shade, rg, lvl, lite) {
-  const g = rg ? rockGeo(r, mulberry((rg() * 4294967296) >>> 0), ROCK_DENT, ROCK_JIT, lvl || ROCK_LVL, lite) : new THREE.DodecahedronGeometry(r, 0);
+function rockLump(P, lumps, r, x, y, z, sx, sy, sz, rot, shade, rg, lite) {
+  const g = rg ? rockGeo(r, mulberry((rg() * 4294967296) >>> 0), ROCK_DENT, ROCK_JIT, lite) : new THREE.DodecahedronGeometry(r, 0);
   P.push(part(g, x, y, z, [shade, shade * 1.03, shade * 1.08], {r: rot, s: [sx, sy, sz]}));
   lumps.push({x: x, y: y, z: z, r: r, s: [sx, sy, sz], rot: rot});
 }
@@ -834,11 +776,6 @@ function lumpsFoot(lumps) {
 function kit(P, lumps) {
   return {geo: merge(P), lumps: lumps, top: lumpsTop(lumps), foot: lumpsFoot(lumps)};
 }
-function rockKit(P, lumps) { // loose rock (the reef's kits are living things, and faceted as they were)
-  const k = kit(P, lumps);
-  smooth3(k.geo);
-  return k;
-}
 // ---- the four rock forms (v10.5). Every rock in the world is one of these, at some size, set on the ground by one rule
 // (chunks.js settleOn). There are no place-specific rocks: the fields say where each form is common (young = the collapse's
 // fan, where the rock is broken; sub = bare rock anywhere) and nothing reads a place.
@@ -846,19 +783,19 @@ function rockKit(P, lumps) { // loose rock (the reef's kits are living things, a
 // heap: a hummock's carapace — fifteen blocks of much the same size piled two courses high, wide and low (v11.19; to v11.18 one
 // big lump with four satellites: the person saw it as a videogame rock). A debris-avalanche hummock is a heap of shattered blocks
 // with a size set by the fall, so the blocks are alike; nine on the ground (a ring and a centre), four on their shoulders, two on
-// top. Height ~1.2, width ~3: at scale 16 a 48 m pile of 14 m blocks. Level-2 facets, 3600 tris. The base course is centred at y ~0.08:
+// top. Height ~1.2, width ~3: at scale 16 a 48 m pile of 14 m blocks. 900 triangles. The base course is centred at y ~0.08:
 // with sink 0.25 its blocks show their top third and the second course stands clear — a dome of blocks, its feet in the ground.
 function heapGeo(seed, lite) {
   const rg = mulberry(seed),
     P = [],
     lumps = [],
     R3 = () => [rg() * TAU, rg() * TAU, rg() * TAU];
-  const blk = (r, d, a, y, sh) => rockLump(P, lumps, r, Math.cos(a) * d, y, Math.sin(a) * d, 0.9 + rg() * 0.3, 0.72 + rg() * 0.25, 0.9 + rg() * 0.3, R3(), sh + rg() * 0.22, rg, undefined, lite);
+  const blk = (r, d, a, y, sh) => rockLump(P, lumps, r, Math.cos(a) * d, y, Math.sin(a) * d, 0.9 + rg() * 0.3, 0.72 + rg() * 0.25, 0.9 + rg() * 0.3, R3(), sh + rg() * 0.22, rg, lite);
   blk(0.4 + rg() * 0.1, 0, 0, 0.04, 0.84);
   for (let i = 0; i < 8; i++) blk(0.36 + rg() * 0.14, 0.62 + rg() * 0.4, (i / 8) * TAU + rg() * 0.5, 0.02 + rg() * 0.12, 0.84);
   for (let i = 0; i < 4; i++) blk(0.36 + rg() * 0.12, 0.28 + rg() * 0.26, (i / 4) * TAU + 0.4 + rg() * 0.6, 0.44 + rg() * 0.1, 0.88);
   for (let i = 0; i < 2; i++) blk(0.34 + rg() * 0.12, rg() * 0.22, rg() * TAU, 0.8 + rg() * 0.08, 0.9);
-  return rockKit(P, lumps); // lite: the light copy (ROCK_LITE takes its geo)
+  return kit(P, lumps); // lite: the light copy (ROCK_LITE takes its geo)
 }
 // sheet: seven wide flat lumps, shingled — the slide's coherent blocks lying in the fan (Earth's proof: the toreva blocks of
 // every big flank slump). What the person liked in the rockfall: rock "completely covering the ground, flat and wide". Flat-lying
@@ -867,7 +804,7 @@ function sheetGeo(seed, lite) {
   const rg = mulberry(seed),
     P = [],
     lumps = [];
-  rockLump(P, lumps, 1, 0, 0, 0, 1.35, 0.3, 1.1, [(rg() - 0.5) * 0.06, rg() * TAU, (rg() - 0.5) * 0.06], 0.95 + rg() * 0.1, rg, undefined, lite);
+  rockLump(P, lumps, 1, 0, 0, 0, 1.35, 0.3, 1.1, [(rg() - 0.5) * 0.06, rg() * TAU, (rg() - 0.5) * 0.06], 0.95 + rg() * 0.1, rg, lite);
   for (let i = 0; i < 6; i++) {
     const a = (i / 6) * TAU + rg() * 0.8,
       d = 0.85 + rg() * 0.55,
@@ -885,11 +822,10 @@ function sheetGeo(seed, lite) {
       [(rg() - 0.5) * 0.12, rg() * TAU, (rg() - 0.5) * 0.12],
       0.85 + rg() * 0.25,
       rg,
-      undefined,
       lite
     );
   }
-  return rockKit(P, lumps);
+  return kit(P, lumps);
 }
 // ledge: three flat lumps in a row with a chunk under them — strata on a steep face, laid along the contour (chunks.js placeCliffs)
 function ledgeGeo(seed) {
@@ -897,19 +833,19 @@ function ledgeGeo(seed) {
     P = [],
     lumps = [],
     e = () => [rg() * TAU, rg() * TAU, rg() * TAU]; // a fallen block: one broken piece in two lumps, and two chips of it at its foot
-  rockLump(P, lumps, 0.9, -0.18, 0.1, 0.05, 1.3, 0.62, 0.95, [0.2, rg() * TAU, 0.16], 0.95, rg, 2);
-  rockLump(P, lumps, 0.7, 0.42, 0.2, -0.12, 1.05, 0.8, 0.9, [-0.3, rg() * TAU, 0.35], 0.99, rg, 1);
-  rockLump(P, lumps, 0.42, -0.75, 0.05, -0.42, 1.3, 0.8, 0.9, [0.4, rg() * TAU, -0.3], 0.92, rg, 1);
-  rockLump(P, lumps, 0.24, 1.2, -0.12, 0.4, 1.3, 0.8, 1, e(), 0.9, rg, 1);
-  return rockKit(P, lumps);
+  rockLump(P, lumps, 0.9, -0.18, 0.1, 0.05, 1.3, 0.62, 0.95, [0.2, rg() * TAU, 0.16], 0.95, rg);
+  rockLump(P, lumps, 0.7, 0.42, 0.2, -0.12, 1.05, 0.8, 0.9, [-0.3, rg() * TAU, 0.35], 0.99, rg);
+  rockLump(P, lumps, 0.42, -0.75, 0.05, -0.42, 1.3, 0.8, 0.9, [0.4, rg() * TAU, -0.3], 0.92, rg);
+  rockLump(P, lumps, 0.24, 1.2, -0.12, 0.4, 1.3, 0.8, 1, e(), 0.9, rg);
+  return kit(P, lumps);
 }
 const HEAP_A = heapGeo(7),
   HEAP_B = heapGeo(19),
   SHEET_A = sheetGeo(41),
   SHEET_B = sheetGeo(53),
   LEDGE = ledgeGeo(23);
-// the kits' light copies (v11.285; rockGeo `lite`): drawn by the far layer past BIG_LOD (far.js farLod), by geometry. The heaps 3,600 triangles
-// → 900 (the low tier 900 → 540), the sheets 1,680 → 420 (420 → 252); the reef's kits are under 1,200 and the shallows', left whole
+// the light copies (v11.285; rockGeo `lite`): drawn by the far layer past BIG_LOD (far.js farLod), by geometry. The heaps 900 triangles → 540,
+// the sheets 420 → 252, the block 60 → 20 (boulderLite); the reef's kits are under 1,200 and the shallows', left whole
 const ROCK_LITE = new Map([
   [HEAP_A.geo, heapGeo(7, true).geo],
   [HEAP_B.geo, heapGeo(19, true).geo],

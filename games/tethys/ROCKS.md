@@ -99,8 +99,15 @@ Only on a volcano that is still building and is big enough (`rgSlumpy`: m168 alo
 The person, 27 Dec 2026, shown their own five places without slabs and without grain: *"I actually really enjoy the smoothed out and new looking underwater areas"*; *"it's going to feel like a scuba diving game now"*. On grain: *"the grain is simply looking odd for this game, so we best just leave it off for now."*
 On what was left: *"they could blend that image so that the sortof sections remain distinct- the sandy bottom and the elevated portion with plants- while keeping a more high res boundary between the two … either way we can't be having these triangles about."*
 
-So: no slabs on walls, smooth ground, a clean line where sand meets rock, fallen blocks at a wall's foot, and every loose rock worn round. How it is made is DESIGN.md ("The fine ground", "Sand and rock", "Cliffs under water"). **It is the ground itself that is finer, not its picture**, because the coral comes next
+So: no slabs on walls, smooth ground, a clean line where sand meets rock, fallen blocks at a wall's foot, and every loose rock worn round (and smooth, to v11.403: below). How it is made is DESIGN.md ("The fine ground", "Sand and rock", "Cliffs under water"). **It is the ground itself that is finer, not its picture**, because the coral comes next
 (*"plan around the idea of building the proper ground shape, so that when we add coral on top, it will be physically correct"*): what is seen, stood on and grown on is one surface, 1.1 m fine where it bends.
+
+## Built: loose rock cut again (v11.435)
+
+The person, 28 Dec 2026: *"the rocks having angular points (not being smooth) makes sense given the game is low poly"*; asked whether loose boulders should go back to hard edges and cliffs stay smooth: *"This is a great idea. yes, go back to hard edges on loose boulders."*
+
+**The rule: the ground is smooth, and what lies or lives on it is cut.** So bedrock, cliffs, sand and the reef's old crust are smooth; boulders, talus, heaps, sheets, fallen blocks, plants, corals and animals are flat planes. It is also how a player can tell, at a glance, what is a thing and what is the place.
+A boulder keeps v11.400's worn outline, so it is not the twelve-sided die it was before that.
 
 ## Built: the shelf, the step and the drop (v11.401)
 
