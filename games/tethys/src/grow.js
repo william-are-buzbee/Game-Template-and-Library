@@ -204,8 +204,8 @@ function vpullPack(F){ // every entry of F with a packed geometry (a `vid` attri
   const at=new Map();let tot=0;
   for(const f of F){const g=f.geo;if(!g||!g.attributes||!g.attributes.vid||at.has(f))continue;const v=g.attributes.vid.array,c=[0,0,0];for(let i=0;i<v.length;i++)c[v[i]]++;const n=Math.max(c[0],c[1],c[2]);at.set(f,{b:tot,n:n,c:c});tot+=3*n;}
   const rows=Math.max(1,Math.ceil(tot/VPULL.row)),data=new Float32Array(VPULL.row*rows*12);
-  for(const [f,a] of at){const A=f.geo.attributes,P=A.position.array,N=A.normal.array,C=A.color.array,v=A.vid.array,s=[0,0,0];
-    for(let i=0;i<v.length;i++){const k=v[i],o=(a.b+k*a.n+(s[k]++))*12;data[o]=P[i*3];data[o+1]=P[i*3+1];data[o+2]=P[i*3+2];data[o+4]=N[i*3];data[o+5]=N[i*3+1];data[o+6]=N[i*3+2];data[o+8]=C[i*3];data[o+9]=C[i*3+1];data[o+10]=C[i*3+2];}
+  for(const [f,a] of at){const A=f.geo.attributes,P=A.position.array,N=A.normal.array,C=A.color.array,v=A.vid.array,X=A.next?A.next.array:null,s=[0,0,0];
+    for(let i=0;i<v.length;i++){const k=v[i],o=(a.b+k*a.n+(s[k]++))*12;data[o]=P[i*3];data[o+1]=P[i*3+1];data[o+2]=P[i*3+2];data[o+4]=N[i*3];data[o+5]=N[i*3+1];data[o+6]=N[i*3+2];data[o+8]=C[i*3];data[o+9]=C[i*3+1];data[o+10]=C[i*3+2];if(X){data[o+7]=X[i*2];data[o+11]=X[i*2+1];}}
     for(let k=0;k<3;k++)for(let i=a.c[k];i<a.n;i++)data[(a.b+k*a.n+i)*12+3]=1;} // the padding: gone
   return {data:data,rows:rows,at:at};}
 // The split (v11.242): a pulled species still runs every instance at its largest variant's count, the rest of the vertices padding that leaves at once —

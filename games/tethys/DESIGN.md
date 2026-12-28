@@ -1656,6 +1656,19 @@ displacement in world units scaled per instance so tall and short plants bend al
 dip under a body; all of them bend away from bodies, see [Contact](#contact)). All of them get `addTint`. Points,
 jellies and ink use their own materials.
 
+### The reef (v11.404)
+
+What it is and why: `CORAL.md`. **The rule** is one function of the world, `reefAt(x,z,h,f)` (world.js `RF`): `c` the living cover, `pot` that without its patches, `k` the five forms' shares of it, `old` how much of the rest is the dead frame. It is nothing outside `RF.at`, the
+places it is built, and costs a distance there. Five things ask it and so agree: the ground's paint (chunks.js `terrainColor`), the pieces (coral.js `coralCell`), the floor's plants, which thin by (1 − c)² under it and the tall ones by `pot` (`placeFloraType`), and the loose blocks,
+which are under it (`reefOver`: `placeCliffs`, far.js `rocksGen`). `reefLand` is what it has built, added in `sample()`.
+
+**The pieces** (coral.js `CORAL`: form k's copy c is entry 3k + c): six forms, three copies, three variants in each, drawn from the plants' vertex texture (`VPULL_N`). All are cut (`rcCut`: a triangle its own corners, one normal, one colour, as the plants' are). A form's builder says where each corner is in all three copies (`rcV`): a dome loses a ring and sides, a small colony draws in to its foot, a bush's spare boughs
+move into the nearest kept one (`rcBush`), and a copy is the triangles that still have a size in it. The next copy's place and normal ride in the two spare numbers of a corner's texels (`RC_PK`, 8 bits a way, and an octahedron's 12 and 12), and each copy is made of those rounded places, so the shader's slide (`RC_PULL`, `RC.m` to `RC.d`) ends on it to the bit. `coralCell` lays them on a hexagon grid of `RC.g` 1.9 m over the whole world, each moved by its own hash, so a cell's do not depend on its neighbours or on any stream. A piece lies along its ground: the base is
+sheared onto the slope and no longer than `RC.long`, the upright leans by `RC.lean`; on ground over a slope of 0.75 each place has a second. The frame is a flat sheet, so it shrinks where the ground falls away under its edge (`hump`) and is left out past 0.3 m. `ch.reef` keeps the matrices sorted by 6 m square and form.
+
+**Drawn** (`reefDraw`, from `cullChunks`): one mesh a form and copy, seventeen at the most, filled afresh only when the eye has moved 0.7 m, turned or rolled 4°, or its lens or the cells have changed: the squares in a view as much wider than the screen's as the eye can turn before the next choice, whole to 27 m, plain to 80, plainest to 240 (the first two × `Q.lodNear`). Past `RC.thin` 72 m only a share of the pieces is drawn, by rank (`ch.reef.U`, and the fraction of `aVar`), each as much wider as makes up for it, in the shader as in the choice (`rcShare`); the frame has no last copy and sinks into its own paint. **Met** (`reefPush`, from
+physics.js `solidPush`): a living piece is the cap of a ball as wide and as high as itself (`RC.solid`); no object is made for it, the squares under the body are read.
+
 ## Structures, solids and cliffs
 
 **Rock (`flora.js` `rockGeo`, `DODEC`, since v9.3; facet level 2 since v9.6).** Every rock is a dodecahedron because `addRock` makes its exact
