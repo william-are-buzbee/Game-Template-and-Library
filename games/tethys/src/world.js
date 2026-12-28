@@ -391,8 +391,8 @@ function sectorW(a,c,hw,fade){const x=a-c;let d=x<TAU&&x>-TAU?x:x%TAU;if(d<0)d+=
 // gives up on a read's fast path: every `R.x` in sample() and islandH was a lookup by name (sample() 30% slower near the islands for it). A key
 // a record lacks reads undefined as before; a new key goes in this list (test/records.js fails on a record with a key outside it, or a key
 // deleted: set it undefined instead)
-/** @typedef {{id:any,x:any,z:any,rot:any,sc:any,ns:any,state:any,age:any,asq:any,sat:any,h0:any,prof:any,terr:any,rimR:any,rimW:any,rimH:any,lagH:any,patch:any,rifts:any,riftR:any,flank:any,fade:any,reach:any,core:any,land:any,barrier:any,isl:any,apr:any,carb:any,bare:any,knob:any,arm:any,lobe:any,lmax:any,lbR:any,lbG:any,bite:any,btR:any,rdg:any,cny:any,rdgR:any,rdgF:any,hi:any,hiS:any,quiet:any,an:any,rimM:any,sh:any,vly:any,coll:any,cfan:any,hops:any,rng:any,ws:any,dead:any,jt:any,slp:any,sls:any,sli:any,_c:any,_s:any}} Rec — a record's every key (recNew), closed: the type checker flags a key misspelt or added later (v11.193, test/types.js) */
-/** @returns {Rec} */function recNew(){return {id:undefined,x:undefined,z:undefined,rot:undefined,sc:undefined,ns:undefined,state:undefined,age:undefined,asq:undefined,sat:undefined,h0:undefined,prof:undefined,terr:undefined,rimR:undefined,rimW:undefined,rimH:undefined,lagH:undefined,patch:undefined,rifts:undefined,riftR:undefined,flank:undefined,fade:undefined,reach:undefined,core:undefined,land:undefined,barrier:undefined,isl:undefined,apr:undefined,carb:undefined,bare:undefined,knob:undefined,arm:undefined,lobe:undefined,lmax:undefined,lbR:undefined,lbG:undefined,bite:undefined,btR:undefined,rdg:undefined,cny:undefined,rdgR:undefined,rdgF:undefined,hi:undefined,hiS:undefined,quiet:undefined,an:undefined,rimM:undefined,sh:undefined,vly:undefined,coll:undefined,cfan:undefined,hops:undefined,rng:undefined,ws:undefined,dead:undefined,jt:undefined,slp:undefined,sls:undefined,sli:undefined,_c:undefined,_s:undefined};}
+/** @typedef {{id:any,x:any,z:any,rot:any,sc:any,ns:any,state:any,age:any,asq:any,sat:any,h0:any,prof:any,terr:any,rimR:any,rimW:any,rimH:any,lagH:any,patch:any,rifts:any,riftR:any,flank:any,fade:any,reach:any,core:any,land:any,barrier:any,isl:any,apr:any,carb:any,bare:any,knob:any,arm:any,lobe:any,lmax:any,lbR:any,lbG:any,bite:any,btR:any,rdg:any,cny:any,rdgR:any,rdgF:any,hi:any,hiS:any,quiet:any,an:any,rimM:any,sh:any,vly:any,coll:any,cfan:any,hops:any,rng:any,ws:any,dead:any,jt:any,shf:any,slp:any,sls:any,sli:any,_c:any,_s:any}} Rec — a record's every key (recNew), closed: the type checker flags a key misspelt or added later (v11.193, test/types.js) */
+/** @returns {Rec} */function recNew(){return {id:undefined,x:undefined,z:undefined,rot:undefined,sc:undefined,ns:undefined,state:undefined,age:undefined,asq:undefined,sat:undefined,h0:undefined,prof:undefined,terr:undefined,rimR:undefined,rimW:undefined,rimH:undefined,lagH:undefined,patch:undefined,rifts:undefined,riftR:undefined,flank:undefined,fade:undefined,reach:undefined,core:undefined,land:undefined,barrier:undefined,isl:undefined,apr:undefined,carb:undefined,bare:undefined,knob:undefined,arm:undefined,lobe:undefined,lmax:undefined,lbR:undefined,lbG:undefined,bite:undefined,btR:undefined,rdg:undefined,cny:undefined,rdgR:undefined,rdgF:undefined,hi:undefined,hiS:undefined,quiet:undefined,an:undefined,rimM:undefined,sh:undefined,vly:undefined,coll:undefined,cfan:undefined,hops:undefined,rng:undefined,ws:undefined,dead:undefined,jt:undefined,shf:undefined,slp:undefined,sls:undefined,sli:undefined,_c:undefined,_s:undefined};}
 // The records' own data on shapes of their own (v11.197; the person's GC pauses, analysis_project.md). V8 gives an object literal the shape of every
 // object whose keys begin the same way — {n: …} is every counter in the game — and keeps a field of decimals unboxed; when one of them first holds a
 // decimal where the others held integers, the field's storage changes and V8 retires the shape, and the objects made before keep the retired one. A
@@ -537,7 +537,19 @@ function vlyLag(R,B,x,z,n1,rw,br,be){const V=R.vly,Lr=R.land.r,W=br-Lr,t=clamp((
 // tiers (cell m, height m, how thick), st the sea stacks'
 const SLP={d:[-500,9000],n:34,wv:[60,1/620,16,1/170],jt:[70,1/520,24,1/150,8,1/47],rib:[34,1/300,1/1900],bk:[[260,40,0.4],[130,26,0.6],[64,13,0.85]],st:[[150,30],0.07]};
 function coastWave(x,z,ns){const w=SLP.wv;return w[0]*2*(vnoise(x*w[1]+ns,z*w[1]+17)-0.5)+w[2]*2*(vnoise(x*w[3]+5,z*w[3]+ns)-0.5);}
-const _cs={h:0.5,sand:0.5,rock:0.5,rub:0.5,young:0.5,cut:0.5};
+// the shelf (v11.401, ROCKS.md; a young lava coast by depth, Kona's, USGS SIR 2006-5256): a flat bench of lava under the surf, a small step, a second bench, then the edge and the drop to a sheet of sand at its foot. Done to the slope as a
+// change of its depths, so the edge follows every headland and chute the flows made. R.shf has SHF.n numbers for each of its sectors (region.js rgShelf): how much of a shelf there is (none where the lava is new), then the slope's own depth and the shelf's at the first bench's
+// end, the step, the edge, the foot; last the metres along the old shore to there. to: the depth it is over by; rg: the flows' small ridges, square to the shore (m of the slope's depth, 1/m along the shore and down it, twice): under a metre on the benches, buttresses and chutes on the drop
+const SHF={n:9,to:88,rg:[1.9,1/23,1/52,0.8,1/9,1/21,9,1/37]},_sf=new Float64Array(9);
+function shelfIn(V,a){const N=V.length/SHF.n-1;let q=a*(N/TAU);q-=Math.floor(q/N)*N;const b=Math.min(N-1,Math.floor(q)),t=q-b,o=b*SHF.n;for(let i=0;i<SHF.n;i++)_sf[i]=V[o+i]+(V[o+i+SHF.n]-V[o+i])*t;}
+function shelfT(p){const F=_sf,s=0.25;return p<=0?p:p<F[1]?p*F[2]/F[1]:p<F[1]+s?F[2]+(p-F[1])*F[3]/s:p<F[4]?F[2]+F[3]+(p-F[1]-s)*(F[5]-F[2]-F[3])/(F[4]-F[1]-s):p<F[6]?F[5]+(p-F[4])*(F[7]-F[5])/(F[6]-F[4]):p<SHF.to?F[7]+(p-F[6])*(SHF.to-F[7])/(SHF.to-F[6]):p;}
+const _sh={h:0.5,hs:0.5,k:0.5,sand:0.5,rock:0.5};
+const shelfR=(V,d,x,z,ns)=>{const g=SHF.rg,S=_sf[8],s=S+g[6]*2*(vnoise(x*g[7]+5,z*g[7]+ns)-0.5);_sh.k=vnoise(s*g[1]+7,d*g[2]+ns);return smooth(0,150,Math.min(S,V[V.length-1]-S))*(g[0]*2*(_sh.k-0.5)+g[3]*2*(vnoise(s*g[4]+3,d*g[5]+ns)-0.5));}; // none where the count of metres begins and ends. // the ridges there, m of the slope's depth; _sh.k the wide ones' own 0–1
+// the shelf at a point of the slope: h its height, h0 that without the flows (for hs, the smooth surface's own shift), w how much of it there is to be here
+function shelfAt(R,d,x,z,h,h0,w){const k=_sf[0]*w;if(k<=0){_sh.k=0;return;}
+  const r=shelfR(R.shf,d,x,z,R.ns),q=_sh.k,p=-h-smooth(0.2,3,-h)*smooth(SHF.to,SHF.to-20,-h)*r,u=smooth(0.3,1.5,p)*k,foot=smooth(_sf[6]-2,_sf[6]+2,p),low=smooth(0.42,0.24,q)*smooth(_sf[1]*0.6,_sf[1]+2,p)*smooth(_sf[4]+2,_sf[4]-2,p),s=Math.max(foot,low);
+  _sh.h=h+k*(-shelfT(p)-h);_sh.hs=h0<0&&h0>-SHF.to?k*(-shelfT(-h0)-h0):0;_sh.k=u;_sh.sand=s;_sh.rock=u*(1-s)*0.86;}
+const _cs={h:0.5,hs:0.5,sand:0.5,rock:0.5,rub:0.5,young:0.5,cut:0.5};
 // one tier of loose blocks: at most one to a cell of c m, wholly inside it, so a point asks one cell; angular (an octagon), steep-sided, its top tilted
 function slBlock(x,z,c,H,P,s){const cx=Math.floor(x/c),cz=Math.floor(z/c),q=hash(cx+s,cz+3*s);if(q>=P)return 0;const h1=hash(cx+s+31,cz+7),h2=hash(cx+11,cz+s+53),h3=hash(cx+s+97,cz+61),h4=hash(cx+71,cz+s+19);
   const rd=c*(0.17+0.13*h3),px=x-(cx+0.5+0.36*(h1-0.5))*c,pz=z-(cz+0.5+0.36*(h2-0.5))*c,co=Math.cos(h4*6.283),si=Math.sin(h4*6.283),X=Math.abs(px*co+pz*si)/rd,Z=Math.abs(pz*co-px*si)/(rd*(0.62+0.38*h1)),m=Math.max(X,Z,0.74*(X+Z));
@@ -548,12 +560,14 @@ const slDk=(sv,id,b)=>0.35+1.1*smooth(0.2,0.8,vnoise(sv*1.9+id+b*7,id+9.1)); // 
 function slumpAt(R,a,d,x,z,h0){const S=R.slp,T=R.sls,I=R.sli,N=T.length-1,J=SLP.jt;let h=h0,sand=0,rock=0,rub=0,yg=0,yr=0,cut=0;
   let ai=a*(N/TAU);ai-=Math.floor(ai/N)*N;const b=Math.min(N-1,Math.floor(ai)),i0=T[b],i1=T[b+1];
   const jd=J[0]*2*(vnoise(x*J[1]+9,z*J[1]+4)-0.5)+J[2]*2*(vnoise(x*J[3]+3,z*J[3]+8)-0.5)+J[4]*2*(vnoise(x*J[5]+43,z*J[5]+18)-0.5),js=J[0]*2*(vnoise(x*J[1]+77,z*J[1]+51)-0.5)+J[2]*2*(vnoise(x*J[3]+61,z*J[3]+33)-0.5);
-  // the slope as it was built: flows run down it, a ridge each, sand in the chutes between
-  const G=SLP.rib,gk=smooth(20,260,d)*smooth(SLP.d[1],0.4*SLP.d[1],d);if(gk>0){const sA=(a*R.land.r*R.sc+1.6*js+0.9*jd),q=vnoise(sA*G[1],d*G[2]+R.ns),w0=1-Math.abs(2*q-1),w=w0*w0*(3-2*w0),q2=vnoise(sA*G[1]*2.7+9,d*G[2]*2.2+R.ns);h+=gk*(G[0]*(1.5*w-0.75)+0.4*G[0]*2*(q2-0.5));sand=gk*smooth(0.4,0.15,w)*smooth(0.6,0.4,q2);}
-  const hb=h0+0.3*(h-h0); // the ground a slump took: the slope without most of its ridges, so the sand it holds lies where its level says
+  // the slope as it was built: flows run down it, a ridge each, sand in the chutes between (v11.401: none where the angle wraps round: to v11.400 the ridges either side did not meet, a straight step up to 22 m high out to sea)
+  const G=SLP.rib,gk=smooth(20,260,d)*smooth(SLP.d[1],0.4*SLP.d[1],d)*smooth(0,400,(Math.PI-Math.abs(a))*R.land.r*R.sc);if(gk>0){const sA=(a*R.land.r*R.sc+1.6*js+0.9*jd),q=vnoise(sA*G[1],d*G[2]+R.ns),w0=1-Math.abs(2*q-1),w=w0*w0*(3-2*w0),q2=vnoise(sA*G[1]*2.7+9,d*G[2]*2.2+R.ns);h+=gk*(G[0]*(1.5*w-0.75)+0.4*G[0]*2*(q2-0.5));sand=gk*smooth(0.4,0.15,w)*smooth(0.6,0.4,q2);}
+  const hb=h0+0.3*(h-h0);let hs=0;
+  shelfIn(R.shf,a);if(h<4&&h>-SHF.to-3){shelfAt(R,d,x,z,h,h0,1);const k=_sh.k;if(k>0){h=_sh.h;hs=_sh.hs;sand=lerp(sand,_sh.sand,k);rock=_sh.rock;}}
+  // hb: the ground a slump took: the slope without most of its ridges, so the sand it holds lies where its level says
   for(let i=i0;i<i1;i++){const k=I[i]*SLP.n,n=S[k+6];if(n>0){const t0=d+jd-S[k+2];if(t0<=0||t0>=S[k+3]+S[k+7])continue;}let da=a-S[k];if(da>Math.PI)da-=TAU;else if(da<-Math.PI)da+=TAU;
     if(n===0){ // a lava delta: new land pushed out over the sea, its front steep; m out E, half-width W, its edge fingered
-      const W=S[k+4],v=da*S[k+1]+js,u=Math.abs(v)/W;if(u>=1.35||d<-260)continue;const fg=vnoise(v/85+S[k+5],S[k+5]*3+0.3)-0.5,fh=vnoise(v/34+S[k+5],7.7)-0.5,E=u<1?S[k+3]*Math.sqrt(1-u*u)*(1+0.75*fg+0.3*fh):-S[k+3]*(u-1)*2.5,t=d+0.6*jd-E,y=S[k+2]-0.015*Math.max(0,d)-(t>0?S[k+7]*t:0);
+      const W=S[k+4],v=da*S[k+1]+js,u=Math.abs(v)/W;if(u>=1.35||d<-260)continue;const fg=vnoise(v/85+S[k+5],S[k+5]*3+0.3)-0.5,fh=vnoise(v/34+S[k+5],7.7)-0.5,E=u<1?S[k+3]*Math.sqrt(1-u*u)*(1+0.75*fg+0.3*fh):-S[k+3]*(u-1)*2.5,t0=d+0.6*jd-E;let t=t0,y=S[k+2]-0.015*Math.max(0,d)-(t>0?S[k+7]*t:0);if(y>h-12&&y<-0.3){const g=shelfR(R.shf,d,x,z,R.ns+S[k+5])*smooth(0.3,2.5,-y);t-=3*g;y=S[k+2]-0.015*Math.max(0,d)-(t>0?S[k+7]*t:0)+0.35*g;} /* v11.401: the new land's own flows, so its top is no table and its front has buttresses */
       if(y>h-8){const f=smooth(-260,-60,d),y2=smax(h,y,5);const up=f*smooth(0,3,y2-h);yg=Math.max(yg,up*S[k+8]*(t>-10?1:0.6));sand*=1-up;rock=Math.max(rock,up*(t>0?0.68:0.92));h+=(y2-h)*f;}
       if(t>0){const drop=S[k+2]-h,w=smooth(1.1,0.9,u)*smooth(2.6*drop/S[k+7],1.1*drop/S[k+7],t)*0.5*smooth(8,25,drop);if(w>rub){rub=w;yr=S[k+8];}}
       continue;}
@@ -569,7 +583,7 @@ function slumpAt(R,a,d,x,z,h0){const S=R.slp,T=R.sls,I=R.sli,N=T.length-1,J=SLP.
   rub*=smooth(-800,-500,h);if(rub>0.02&&d>30){rub*=0.25+0.75*smooth(0.32,0.6,vnoise(x/160+31,z/160+7));const K=SLP.bk;let y=0;for(let i=0;i<K.length;i++)y=Math.max(y,slBlock(x+jd,z+js,K[i][0],K[i][1],rub*K[i][2],13+i*40));h+=y;sand*=smooth(4,1,y);rock=Math.max(rock,0.66*rub);yg=Math.max(yg,yr*smooth(0.1,0.5,rub));}
   // stacks: what the waves have left of a delta's or a headland's edge
   if(d>40&&d<700){const y=slBlock(x+0.4*jd,z+0.4*js,SLP.st[0][0],SLP.st[0][1],SLP.st[1],91);if(y>0){h+=y;sand*=smooth(4,1,y);rock=Math.max(rock,0.9*smooth(0,3,y));}}
-  _cs.h=h;_cs.sand=sand;_cs.rock=rock;_cs.rub=0.9*smooth(0,0.6,rub);_cs.young=yg;_cs.cut=cut;}
+  _cs.h=h;_cs.hs=hs;_cs.sand=sand;_cs.rock=rock;_cs.rub=0.9*smooth(0,0.6,rub);_cs.young=yg;_cs.cut=cut;}
 // v11.148: plx, plz — the point in the record's own frame where the caller has it already (sample(): recLoc's _rlx, _rlz, the same doubles as the
 // lines below make — the turn, the scale, the squeeze and the lobe are not done twice); without them, as before
 function islandH(R,x,z,o,plx,plz){
@@ -673,7 +687,7 @@ function islandH(R,x,z,o,plx,plz){
   // u1; the ground lowered by its depth there (rgClD: D0 at the head, Dt at the old coast, none at the toe) through walls ww m wide a metre of depth,
   // their line wandering by E over ~1.4 km (spurs and re-entrants); where two overlap, the deeper. Lowering only, so the bound tables hold; under the
   // sea its floor carries the debris' hummocks (never above the ground it was cut from); its floor's fresh rock (young) and rubble (cw) for the fields
-  let cw=0,sand=0,rock=0;if(R.slp&&jk<1){const d=(rw-R.land.r)*slW;if(d>SLP.d[0]&&d<SLP.d[1]){slumpAt(R,a,d,x,z,h);h=_cs.h;sand=_cs.sand;rock=_cs.rock;cw=_cs.rub;young=Math.max(young,_cs.young);gone+=_cs.cut;}}
+  let cw=0,sand=0,rock=0;if(R.slp&&jk<1){const d=(rw-R.land.r)*slW;if(d>SLP.d[0]&&d<SLP.d[1]){slumpAt(R,a,d,x,z,h);h=_cs.h;hSmooth+=_cs.hs;sand=_cs.sand;rock=_cs.rock;cw=_cs.rub;young=Math.max(young,_cs.young);gone+=_cs.cut;}}
   if(R.coll){const C=R.coll;let lw=0,lq=0,lk=-1;
     for(let k=0;k<C.length;k+=RG_CL){const u=lx*C[k]+lz*C[k+1],t=u-C[k+2],E=RAIN.wan*1.35*C[k+13];if(t<=-E||u>=C[k+9])continue;const Lh=C[k+3],Wh=C[k+4],v=Math.abs(lz*C[k]-lx*C[k+1]);if(v>=Wh*(1+C[k+5]*Math.max(0,t-Lh))+E)continue;
       const D=rgClD(u,C[k+2],C[k+6],C[k+7],C[k+8],C[k+9]);if(D<=1)continue;const q=v/Wh,sq=2*Lh/Wh*q,kl=smooth(RAIN.h[0],RAIN.h[1],h),
@@ -688,6 +702,7 @@ function islandH(R,x,z,o,plx,plz){
             f=lerp(f,rainFace(x-am*rainCut(S+0.7*Math.min(e,wr)*dw/(sd*sd),clamp(x,0,1),L,ns+k)),rk);}}}
       if(D*f>lw){lw=D*f;lq=f;lk=k;}}
     if(lk>=0){const k=lk,u=lx*C[k]+lz*C[k+1],sea=smooth(C[k+8],C[k+8]+1500,u);h-=lw;hSmooth-=lw;gone+=lw;cQ=lq;const wl=smooth(C[k+18]-RG_COLL.sh,C[k+18],h);young=Math.max(young,lerp(C[k+11],C[k+16],wl)*lq);age=Math.min(age,lerp(age,C[k+19],lq));cw=lerp(cw,lerp(C[k+12],C[k+17],wl),lq);sand*=1-lq;rock*=1-lq; /* above the deepest shore since (wl) the land's: soil, sand or reef within 0.15 Myr; below it the deep sea's */
+      if(R.shf&&h<4&&h>-SHF.to-3&&sea<1){const d=(rw-R.land.r)*slW;shelfIn(R.shf,a);shelfAt(R,d,x,z,h,hSmooth,lq*(1-sea));if(_sh.k>0){h=_sh.h;hSmooth+=_sh.hs;sand=lerp(sand,_sh.sand,_sh.k);rock=Math.max(rock,_sh.rock);}} /* v11.401: the surf has cut its shelf into the scar's own shore too */
       if(sea>0)h+=0.4*lw*sea*smooth(0.5,0.68,fbm(lx*0.004+C[k+15],lz*0.004+C[k+14],3));}} // the hummocks: 40% of what was taken at most, beyond the old coast
   // v11.295: the young flows' relief (AGE.rl above): the buried flow's thickness by its own age, the surface's levees, rubble or billows by its own
   if(fa){const RL=AGE.rl,ys=clamp((RL.y[1]-ageR)/(RL.y[1]-RL.y[0]),0,1),yv=clamp((RL.y[1]-age)/(RL.y[1]-RL.y[0]),0,1);
