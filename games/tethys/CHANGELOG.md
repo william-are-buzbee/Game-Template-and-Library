@@ -18653,3 +18653,39 @@ What is left of the last row is the trip's own start, 20 m up, as it was.
 test/above.js has the wheel's way there in its second half, so CI holds it: it fails on v11.400. Tests run: above, whole and in halves, and creative, on both tiers; types, lint, `check:quick`; the flight filmed in the page, looked at; the rest is CI's.
 
 **Unseen, ask in this order:** (1) in creative mode, `v`, the wheel out, in again over a far island, click a place and click it again: does the climb read as going back for the animal, or is it too long? (2) The same from where the view opens, 42 km up over a place on the next island: it was right before, is it still?
+
+## v11.403 — the nearest whirlpool is the one that runs (28 December 2026)
+
+Found while measuring v11.401's sound: a whirlpool stood still 76 m from the tests' stage while another ran 743 m off. The person agreed to the fix as a version of its own. How many whirlpools there are, where they stand and how strong they are is as it was.
+
+**What was wrong,** since v11.385. One whirlpool runs at a time. The nine 600 m cells round the player were looked at one a step, the first site met within 900 m was started, and it was kept until it was 1.1 km off. So which one ran was the order the cells were read in: of 250 spots within 300 m of one, 167 had another running, 550 m off on the mean.
+
+**What it is** (whirl.js `updateWhirl`, `WHL.over`, `WHIRL.go`; WATER.md Part 7 "Which"). A whole round of the nine cells is looked at before anything is chosen, and the nearest for the tide is the one. The round goes on while one runs. When another is nearer by more than 60 m, the one running spins down over its usual 8 seconds, and then the
+other starts from nothing: the funnel, the roar, the pull and the laid weed all follow the strength, so all of them pass through nothing. The sites are 150 m apart or more, so by that margin none is let go while the player is in its water, and halfway between two it does not go back and forth. The one called up in creative is never
+replaced. The tide's turn stops it as before, and starts the ebb's nearest. The round begins again with a new game, so the first one no longer depends on how many frames the menu drew. A cut to another place (a new game at random, `tp`; over 2.2 km) drops the old one at once.
+
+`whirls()` in the console said "running" of every site of the present tide; now only of the one that runs.
+
+**It is met about twice as often now.** While the tide runs (at springs, two thirds of the time), in water 3 to 60 m deep round the young volcano, v11.401 → v11.403:
+
+| | a running one within 100 m | within 300 m | ran when passed within 60 m |
+|---|---|---|---|
+| standing, 3,000 spots | 3.0% → 6.7% | 20.6% → 43.0% | |
+| swimming at 6 m/s, 60 swims of 5 min | 2.2% → 4.9% of the time | 17.6% → 35.4% | 8 of 18 → 18 of 18 |
+| at 10 m/s | 2.0% → 5.1% | 17.3% → 31.3% | 10 of 35 → 29 of 35 |
+| at 25 m/s, a flyer's | 2.9% → 4.4% | 22.1% → 32.5% | 47 of 94 → 70 of 94 |
+
+The fast ones miss some because one must be gone, and the next takes 8 seconds to come up. And every new game a swimmer begins by the islet has one 106 m off, running at 60 to 80% in the first minute: before, it was any of four, 106 to 847 m off, by the frames the picker had drawn. It is out of the picker's shots, and pulls nothing at that distance.
+
+**The roar and the surf** (audio.js, `AU_FALL`). The roar has no emitter of its own but takes the breakers', and since v11.385 it did so when it was the louder at its own place: a whirlpool 200 m off silenced the surf beside you and was itself some 7 dB quieter by then. With the near one running that would have been met twice as often. The two are compared at the ear now, the breakers by
+their mean swell, so the bed does not change hands with every wave. test/audio.js holds it: at the shore the surf stays at 22 m with a whirlpool at 190, and gives way to one at 30. **One mix moved** (test/sound.json): the coast has its roar back, −33.6 → −29.5 LUFS, v11.400's number, the whirlpool 76 m off. The shore and the canopy are v11.401's to the tenth of a dB (−32.5, −30.2; without this they fell to −33.4 and −30.6).
+
+**What it cost.** `updateWhirl` a step, in node, three runs each: with one running 71 to 76 ns → 60 to 63; swimming into new cells at 6 m/s 0.22 to 0.23 µs → 0.21 to 0.22; at 25 m/s 0.27 to 0.28 → 0.24 to 0.25. The worst step, the first look at a cell, 0.14 to 0.17 ms → 0.14 to 0.20, about 2 cells a minute at 6 m/s and 9 at 25, as before. The cells are kept by a number now, not a string made each
+step. The GPU's counts at the coast, the shore and the canopy are the same to the last one.
+
+**Checked.** New in test/whirl.js: the nearest runs at the stage on both tides and at 498 seeded spots; one swum to from another 150 m off takes over with no step in the strength or the funnel, and the first does not slacken while the player is in its water; none back and forth halfway; the one called up by hand stays; the tide's turn; the same whatever ran before the game began. On v11.401's code nine of the
+checks fail. The one halfway between two passes there, since nothing ever took over: it fails with the margin at 0 or 30 m. The rest of the node tests, on both tiers where they have them, types, lint, the GPU's counts and the mixes at the coast, the shore, the canopy and the forest. Looked at from the stage: still water before, the funnel and its foam now. The picker's shots of the sea and the air.
+
+**Not checked:** the takeover in motion, and by ear; the person's GPU; the other browser tests, which are CI's.
+
+**Unseen, ask in this order:** (1) Are there too many now? The person's old question about the start stands, and it is twice as true. (2) At the stage, `tp(5165,600)`, on the rising tide: the one 76 m north. `whirls()` lists the others and says which runs. (3) Swimming from one to the next: does it read as the tide, that one dies behind you and the next wakes as you come?
