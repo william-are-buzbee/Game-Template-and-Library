@@ -1,0 +1,70 @@
+# CORAL — how the reef is made, and why it is shaped so
+
+28 Dec 2026. The person: *"Lets do coral. How about we take pictures, then do a serious ecology pass and consider how this coral evolved on tethys using earth as a reference for how long forms of coral take to evolve, their utility in an
+ecology, their shape due to physics, etc. then we will discuss the best implementations and then we will go for it."* Downstream of `TETHYS.md`, `PLANET.md`, `TAXA.md` (the polyp line's farmers, the reds' lime rind) and `ROCKS.md` (the ground
+it grows on); beside `REEF.md` (the single giants) and `SEAFLOOR.md`. **Built as one test patch in v11.403; not yet seen.**
+
+## The person's answers (28 Dec 2026)
+
+1. **How it is built:** *"Yes go with the 'the reef is the ground' test patch."* One place first, its cost measured, then the rest.
+2. **Colour:** *"Muted please."* Brown, olive, a dull pink; a brighter stand is rare.
+3. **A deep farmer of a red alga, to about 100 m:** *"Yes please, makes the most sense."*
+
+## What was wrong
+
+The farmers stood apart on bare floor like ornaments, and covered 0.9% of it at the best spot in the world and 0.4% on the young volcano's surf side. On Earth living coral covers a quarter to a half of such a floor and crust and old reef
+the rest. Nothing in the world ever touched anything else.
+
+## Earth, by the cause
+
+| what | the number | where |
+|---|---|---|
+| cover on a young volcano | 23% in the mean off Kona, under 3 to over 50 by the place | [USGS SIR 2006-5256](https://pubs.usgs.gov/sir/2006/5256/) |
+| cover by the island's age | one group of islands: 5% on the high island, 56% on the atoll, pink crust 26 to 30% on both | [Pitcairn group](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0100142) |
+| a reef nobody has touched | living coral and crust 71% together | [Kingman](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0001548) |
+| far from everything | over half the floor living down to 30 m, from very few kinds | [Easter Island](https://muse.jhu.edu/article/207790) |
+| big tides | corals stand in air for 3.5 hours under tides of 8 m | [the Kimberley](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0117791) |
+| the last of the light | plates, 60 to 125 m | [the northern Great Barrier Reef and the Coral Sea](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0170336) |
+| how fast it builds | in the calm about 2 mm a year, on an open coast next to nothing | [Grigg 1998](https://dx.doi.org/10.1007/s003380050127) |
+| how long it takes to be coral | the partnership with an alga some 280 million years, and won 22 times over since; colonies 14 times | [Campoy 2020](https://www.frontiersin.org/journals/marine-science/articles/10.3389/fmars.2020.00461/full) |
+| why branching thickets rule Earth now | they grow fast, and the sea has gone up and down for 1.8 million years | [Renema 2016](https://pmc.ncbi.nlm.nih.gov/articles/PMC4846430) |
+
+**So on Tethys.** The shape is the place's, not the kind's: the waves break what is thin, the light spreads what is deep, the sand buries what is low. Far islands have few kinds, so one kind takes many shapes and the reef changes by where
+you are on it and not by who is there. The sea has stood where it is some 7,000 years, so a young volcano's reef is a skin a metre or a few thick, and an atoll's is the island.
+
+## The bands
+
+| depth | what | why |
+|---|---|---|
+| over 3.4 m | none | the lowest tides leave it dry over 3½ hours; they fall near sunrise and sunset, so it is the drying and not the sun |
+| 3.4 to 8 | heads: a ball of thick stubs on pink crust | the surf breaks anything longer; the crust cements what is left |
+| 5 to 25 | lobed mounds, grown into each other | light to spare, waves too seldom to matter; slow and very old |
+| 8 to 35 | finger thickets | the calm: a stand is one clone and its fingers' ends make a surface of their own |
+| 12 to 60, and every steep face | plates in tiers | the light is going, or comes from one side: what is widest wins |
+| 34 to 108 | the red farmer's plates, flat to the slope, dark red | its alga is a red one and takes the blue and green light that gets there; nothing green can follow |
+| between them all | the old frame under its pink crust | what dead colonies left; the crust is a third of any reef |
+
+And there is none where the water is rich (weed wins: `nut` over 0.76), on sand, on lava younger than the first settlers, or on what stands on end.
+
+## Built: the test patch (v11.403)
+
+One bay on m168's south-east shore, 540 m across: **(−18700, 9470)**, `tp(-18720,9560)`. I had named the lee bench at (−31090, −38839) first. That is the richest water round the island, where by the world's own rule weed wins, so the patch
+is on the clear side.
+
+- **The rule** (world.js `RF`, `reefAt`): how much of a spot is living, in which form, and how much of the rest is old frame, from the depth, the waves, the clear water, the hard ground and the age of the lava. Everything else asks it.
+- **The ground** (`reefLand`): what has been built since the sea stood here, about a metre over the rock, and knolls 1 to 3 m high where a fallen block gave it a start. Nothing over the lowest tide.
+- **The skin** (src/coral.js): pieces 2 to 3 m across, each a dozen colonies grown into each other, laid 1.9 m apart on the slope. Five living forms and the frame; three makes of each; three copies by distance (whole to 7 m, 26, 112).
+- **The paint** (chunks.js `terrainColor`): the same rule in the ground's own colour, under the pieces and on past them.
+- **What gives way:** nothing of the floor's old plants stands where living coral does, no forest over a good reef, and the loose blocks are under it (`reefOver`).
+- **It is solid** (`reefPush`): a body slides over a mound and not through it. The thin red plates and the crust are not.
+
+The knobs: `RF.patch` (how patchy), `RF.nut`, `RF.surf`, `RF.kn` (the knolls), `RC.g` (how close the pieces), `RC.big` (how many are half as big again), `RC_TINT`, `RC_BRIGHT`, `RC_RARE` (the colours).
+
+**What this patch cannot show:** the red farmer's lower half. The bay's rock ends in sand at about 56 m.
+
+## Open
+
+- **The person's, on seeing it:** muted enough, or too dull; the knolls, more or fewer; does it read as one floor; the plates on the walls.
+- **Then the spread** (`RF.at` goes): each island by its age and its waters. The atolls should have twice the volcano's cover. The old islands' shallows are a fifth as uneven as m168's and want their spurs and grooves first.
+- **Then the old ornaments** (tables, horns, domes: `REEF.md`, reef.js): which are still wanted as the few giants on top.
+- What lives in it. A reef this full has holes, and nothing uses them yet.

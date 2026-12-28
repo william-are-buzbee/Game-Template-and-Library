@@ -1656,6 +1656,18 @@ displacement in world units scaled per instance so tall and short plants bend al
 dip under a body; all of them bend away from bodies, see [Contact](#contact)). All of them get `addTint`. Points,
 jellies and ink use their own materials.
 
+### The reef (v11.403)
+
+What it is and why: `CORAL.md`. **The rule** is one function of the world, `reefAt(x,z,h,f)` (world.js `RF`): `c` the living cover, `pot` that without its patches, `k` the five forms' shares of it, `old` how much of the rest is the dead frame. It is nothing outside `RF.at`, the
+places it is built, and costs a distance there. Five things ask it and so agree: the ground's paint (chunks.js `terrainColor`), the pieces (coral.js `coralCell`), the floor's plants, which thin by (1 − c)² under it and the tall ones by `pot` (`placeFloraType`), and the loose blocks,
+which are under it (`reefOver`: `placeCliffs`, far.js `rocksGen`). `reefLand` is what it has built, added in `sample()`.
+
+**The pieces** (coral.js `CORAL`): 6 forms × 3 copies, three variants in each with one index, drawn from the plants' vertex texture (`VPULL_N`). `coralCell` lays them on a hexagon grid of `RC.g` 1.9 m over the whole world, each moved by its own hash, so a cell's do not depend on its neighbours or on any stream. A piece lies along its ground: the base is
+sheared onto the slope and no longer than `RC.long`, the upright leans by `RC.lean`; on ground over a slope of 0.75 each place has a second. The frame is a flat sheet, so it shrinks where the ground falls away under its edge (`hump`) and is left out past 0.3 m. `ch.reef` keeps the matrices sorted by 6 m square and form.
+
+**Drawn** (`reefDraw`, from `cullChunks`): one mesh a form and copy, eighteen at the most, filled afresh only when the eye has moved 0.7 m, turned 5° or a cell has come or gone: the squares in a view a tenth wider than the screen's, whole to 7 m, coarse to 26, bumps to 112 (× `Q.lodNear`, the paint alone past that). **Met** (`reefPush`, from
+physics.js `solidPush`): a living piece is the cap of a ball as wide and as high as itself (`RC.solid`); no object is made for it, the squares under the body are read.
+
 ## Structures, solids and cliffs
 
 **Rock (`flora.js` `rockGeo`, `DODEC`, since v9.3; facet level 2 since v9.6).** Every rock is a dodecahedron because `addRock` makes its exact

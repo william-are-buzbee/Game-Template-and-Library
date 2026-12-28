@@ -149,6 +149,7 @@ dist.js; `archive/` old docs kept whole; `parked/` code kept out of the game, un
 | grow.js | the flora grammar: bauplans, `pigment(h,line)`, `species()`, `VPULL` |
 | creatures_builders.js · creatures_spec.js | `PAL` and the part kit · the spec compiler: cores, the spine (`SPINE`, v11.246), `PARTS`, `compile`, `validate`, `derive`, `coatFor`, `SPECS` |
 | flora.js · reef.js | the species, rocks, big structures and `FLORA` · the sessile structures appended to it |
+| coral.js | the reef's living skin (v11.403, `CORAL.md`): its pieces, the pieces of a cell, which are drawn, what a body meets; where it grows is world.js `RF`, `reefAt` |
 | creatures_defs.js | `DEFS` (roles, behaviour, `defPhysics`), `SPAWN`, `ROSTER` |
 | creatures_ai.js | spawning, LOD, behaviour by role, hunger, the clock and the risk (v11.228), carcasses, eggs, the frame's update |
 | chunks.js | cell streaming: grid, terrain, flora placement (`settleOn`, `clearOf`), the pools `POOLS`, solids, spawns, culling, `ORIGIN` |
@@ -165,7 +166,7 @@ dist.js; `archive/` old docs kept whole; `parked/` code kept out of the game, un
 | grove.js | the dev tools of the land's trials (v11.297): `grove()`, the jointed trees and fronds round the player; `strata()` (v11.301), the wet forest's candidate strata under the real roof; `strand()` (v11.305), the drift line's candidates on the nearest shore; H's 1.75 m person for scale |
 
 **The docs**, most upstream first (each at length in README.md). When a doc's Open list says a choice is the person's, ask.
-**`TETHYS.md` what Tethys is: the rule, the givens, what is not derived yet — above everything** · `PLANET.md` the planet, its rules and the roster — the game changes when it conflicts · `TAXA.md`, `FLORA.md`, `REEF.md` the sessile life
+**`TETHYS.md` what Tethys is: the rule, the givens, what is not derived yet — above everything** · `PLANET.md` the planet, its rules and the roster — the game changes when it conflicts · `TAXA.md`, `FLORA.md`, `REEF.md`, `CORAL.md` the sessile life
 (TAXA wins) · `LANDLIFE.md` how the land's life breeds and travels, and what crossed to the islands (no flowers; above LAND) · `WALKERS.md` the land's walkers: when each clade came ashore, and what walks on the islands (beside LANDLIFE) · `FLIGHT.md` the flyers and how flight works (beside LANDLIFE) · `LAND.md` the land's plants, where they came from and where they stand (wins over TAXA on the land) · `CLADES.md`, `DRIFTERS.md`, `CREATOR.md` the bodies and the lab, `VARIETY.md` the individual, `BEHAVIOUR.md` what they do · `ROCKS.md` what the ground is made of: every rock from its causes, the metals, the person's order of 26 Dec 2026 (above LAND, SEAFLOOR and DEEP for what a rock is) · `ARCHIPELAGO.md`, `GLOBE.md`, `DEEP.md`, `SEAFLOOR.md` the
 islands, the region and the deep — read before placing an island or touching `CHEMO` · `PLANKTON.md`, `BIOLUM.md` (before any light on a
 creature), `CLOUDS.md`, `WATER.md`, `PIXEL.md`, `POLISH.md`, `COMBAT.md`, `AUDIO.md` (every number chosen blind), `LINEAGE.md` ·

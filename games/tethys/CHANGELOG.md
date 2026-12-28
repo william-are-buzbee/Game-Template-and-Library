@@ -18630,3 +18630,32 @@ checks fail. The one halfway between two passes there, since nothing ever took o
 **Not checked:** the takeover in motion, and by ear; the person's GPU; the other browser tests, which are CI's.
 
 **Unseen, ask in this order:** (1) Are there too many now? The person's old question about the start stands, and it is twice as true. (2) At the stage, `tp(5165,600)`, on the rising tide: the one 76 m north. `whirls()` lists the others and says which runs. (3) Swimming from one to the next: does it read as the tide, that one dies behind you and the next wakes as you come?
+
+## v11.403 — the reef is the ground: one patch of it, muted, with a deep red farmer (28 December 2026)
+
+The person: *"Yes go with the 'the reef is the ground' test patch"*; *"Muted please"*; and to a deep coral that farms a red alga, *"Yes please, makes the most sense"*. The study, with its sources, is `CORAL.md`: pictures first, then how coral came to be and what shapes it, then this. The farmers stood apart on bare floor like ornaments, on 0.9% of it at
+the best spot in the world; a real reef is living coral over a quarter to a half of the rock and crust over the rest, all of it touching.
+
+**What was built**, in one bay of m168's south-east shore, 540 m across at (−18700, 9470). Everywhere else is as it was, to the bit.
+- **One rule** (world.js `RF`, `reefAt`): from the depth, the waves, the clear water, the hard ground and the lava's age, how much of a spot is living, in which form, and how much of the rest is the reef's old frame. The ground's colour, the pieces, the plants and the loose blocks all ask it.
+- **The bands** come out of it as Kona's do: cauliflower heads in the surf, lobed mounds, finger thickets, plates in tiers from 12 m and on every steep face, and from 34 m the red farmer's thin dark plates. On the rock 30% is living at 5 to 8 m, 66% at 12 to 17, 61% at 22 to 30, 26% at 40 to 55. None over 3.4 m, which the lowest tides leave dry too long, and none on sand.
+- **The ground it has built** (`reefLand`): about a metre over the lava, and knolls 1 to 3 m high where a fallen block gave it a start.
+- **The skin** (src/coral.js, new): pieces 2 to 3 m across, each a dozen colonies grown into each other, on a lumpy sheet of old frame under pink crust that joins edge to edge. Built from recipes at the load. Whole near the eye, two coarser copies further off, and the ground's own paint in the same colours past 112 m. Near the eye the skin has its polyps.
+- **What gives way there:** the old ornaments and the floor's plants where living coral stands, the forest over a good reef, and the loose blocks, which are under it.
+- **It is solid** (`reefPush`): a body slides over a mound and not through it. The red plates and the crust are thin and are not.
+
+**Not where I had said.** I had offered the lee bench at (−31090, −38839). It has the richest water round the island, where by the world's own rule weed beats coral, so the patch is on the clear side.
+
+**Seen on the way, in pictures.** Laid by a shear alone, pieces on a wall were drawn out into eggs: along a slope a piece is no longer than 1.2 of its size now, and steep ground has a second piece to a place. The old frame as separate lumps read as cobbles: it is one sheet. Flat sheets on the knolls stood out like roof slates: they shrink where the ground falls away and stop
+where it bends too much. The first polyps, by a cheap wave, looked knitted, and then like a leopard; they are pits 2 cm apart, set unevenly, and the crust has none. The rare bright stands were a different colour each piece; a stand is one clone, so one colour, and duller.
+
+**What it cost.** The GPU, a frame at 1600×900 (test/gpu.js at four places in the patch, against v11.402): the triangles 1.55 → 2.13 M, 1.50 → 2.04, 1.43 → 1.55 and 1.50 → 1.90, where the game's heaviest place draws 3.4; the reef is 12 to 18 draws, and the plants it stands in for were 0.16 M of what it adds. Nothing compiles at first sight; two more programs and 1.2 MB of texture at the
+load. A cell of the patch 47 → 66 ms to build, in steps of 2.8 ms at the most (the budget is 6). Choosing the pieces 0.11 ms, 0.18 at the worst, when the eye has moved 0.7 m or turned 5°; nothing for a still one. A body's push at the reef's floor 0.28 → 0.72 µs, 3 m over it 0.31. The kept places (test/gpu.json) are as they were.
+
+**Checked.** New: test/coral.js (the rule, what it built, the pieces, a cell's pieces, a body, what is drawn), both tiers. On both tiers or the high one: ground, shelf, rock, cells, pool, opt, step, wcache, tilereach, farlod, registry, variety, senses, hold, clock, probe, census, plod, vsplit, simrand, anim, fly; types, lint, the GPU's counts. Looked at in each band, by day, from 1 to 100 m.
+
+**Not checked:** in motion, so whether the change from one copy to the next is seen at 7 and 26 m; the person's GPU; by night; what the animals make of it beyond not swimming through it.
+
+**What this patch cannot show:** the red farmer below 56 m, where the bay's rock ends in sand.
+
+**Unseen, ask in this order:** (1) `tp(-18720,9560)`: does it read as one floor that is alive, and is it muted enough, or dull now? (2) The knolls: more, fewer, bigger? (3) The wall at `at(-18720,-8,9470,0,-0.1,127)` and the edge below it, `at(-18690,-24,9640,0.6,0.05,127)`: the plates. (4) The red ones, `at(-18642,-37,9592,0,-0.3,127)`. (5) Then the spread: every island by its age and water, the atolls with twice this.

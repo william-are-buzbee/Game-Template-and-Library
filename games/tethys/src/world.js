@@ -913,11 +913,41 @@ function sample(x,z,out){
   sub=Math.max(sub,rimK); // bare rock: the rim band (v11.280: and to v11.279 ours' dikes' crests and the collapse's blocks)
   if(h>0.5)sub=Math.max(sub,0.3);
   if(bare>0)sub=Math.max(sub,0.9*bare); // a seamount's summit is bare rock (the sill's summits', v11.58, are the model's seamounts' since v11.102)
+  if(h<RF.top&&h>RF.land[3]){const w=reefPlace(x,z);if(w>0){const up=reefLand(x,z,h,sub,nut,young)*w;if(up>0){h+=up;lime=Math.max(lime,RF.lime*smooth(0.15,0.8,up));sub=Math.max(sub,0.92*smooth(0.1,0.5,up));}}} // v11.403: the reef has built here since the sea came up to where it stands
   const turb=clamp(expo*(1-sub)*0.7+0.4*nut*light+0.5*heat,0,1);
   const rel=clamp(0.5+(h-hSmooth)/40,0,1);
   f[0]=sub;f[1]=flow;f[2]=expo;f[3]=nut;f[4]=turb;f[5]=Math.min(1,young);f[6]=heat;f[7]=lag;f[8]=rel;f[9]=age;f[10]=lime;f[11]=gone;f[12]=smooth(ws+40,ws-60,h)*(1-fan);f[13]=wth;
   return {h:h,f:f};
 }
+// ---------- the reef (v11.403, CORAL.md) ----------
+// The person, 28 Dec 2026: "go with the reef is the ground, a test patch"; "Muted"; yes to the deep farmer of a red alga. A reef is ground that animals made, so it is here with the rest of the ground: how much of a spot is living coral and in which form (reefAt), and what the
+// coral has built there since the sea came up to where it stands, some 7,000 years ago (reefLand; a few metres on a young volcano: Hawaii's calm slopes 2 mm a year, its surf's next to none). The skin of living pieces (coral.js) and the paint under them and past them (chunks.js terrainColor) both ask reefAt, so they agree.
+// at: the places it is built, [x, z, radius, how wide its edge fades], m; the rule itself holds for any shore, and the list goes when the person has seen the first. Causes only: light, clear water (nut: where the water is rich, weed wins), hard ground, the waves, the age of the lava, the lowest tide (top: over it for three hours and a
+// half at the worst, at dawn or dusk, as the Kimberley's stand). green: the depths of the farmers of a green alga (none, all, all, none), red: those of the farmers of a red, whose light goes deeper; surf: how much of the cover the breakers leave at the top, whole again by the second depth
+const RF={at:[[-18700,9470,270,70]],top:-3.4,green:[3.4,5.4,18,56],red:[34,54,78,108],redK:0.5,surf:[0.3,4.5,9.5],nut:[0.76,0.55],hard:[0.45,0.72],young:[0.35,0.8,0.7],most:0.95,patch:[1/38,1/7,0.34,0.47,0.55],
+  land:[4.2,9,18,-38],thick:1.1,lime:0.55,crust:[0.38,0.30,0.28,0.8],kn:{c:23,p:0.62,r:[2.6,5.6],h:[1.1,3.4]},
+  // the forms, in the skin's order: cauliflower heads (the surf's), lobed mounds, finger thickets, plates in tiers, the red farmer's plates. Their colour as the eye sums a field of them (the paint), muted: brown, olive, a dull pink
+  col:[[0.37,0.33,0.26],[0.36,0.37,0.23],[0.40,0.34,0.28],[0.33,0.29,0.19],[0.25,0.12,0.11]]};
+const RF_O={c:0.5,pot:0.5,k:new Float64Array(5),old:0}; // reefAt's answer: the share of the ground living coral covers, that with no patches in it, and the forms' shares of it (summing to 1); old: the share of the rest that is the reef's own old frame, crusted pink
+function reefPlace(x,z){let w=0;const P=RF.at;for(let i=0;i<P.length;i++){const p=P[i],dx=x-p[0],dz=z-p[1],d2=dx*dx+dz*dz;if(d2<p[2]*p[2])w=Math.max(w,smooth(p[2],p[2]-p[3],Math.sqrt(d2)));}return w;}
+function reefNear(x0,z0,x1,z1){for(const p of RF.at){const dx=Math.max(x0-p[0],0,p[0]-x1),dz=Math.max(z0-p[1],0,p[1]-z1);if(dx*dx+dz*dz<p[2]*p[2])return true;}return false;} // whether any of it can be in a box
+const reefClear=nut=>smooth(RF.nut[0],RF.nut[1],nut),reefOld=yg=>1-RF.young[2]*smooth(RF.young[0],RF.young[1],yg);
+function reefAt(x,z,h,f){const o=RF_O,k=o.k;o.c=o.pot=o.old=0;if(h>=RF.top||h<=-RF.red[3])return o;const w=reefPlace(x,z);if(w<=0)return o;
+  const d=-h,G=RF.green,R=RF.red,S=RF.surf,env=w*reefClear(f[FI.nut])*smooth(RF.hard[0],RF.hard[1],f[FI.sub])*reefOld(f[FI.young]);if(env<=0)return o;
+  const gr=smooth(G[0],G[1],d)*smooth(G[3],G[2],d)*(1-(1-S[0])*smooth(S[2],S[1],d)*smooth(0.2,0.75,f[FI.expo])),rd=RF.redK*smooth(R[0],R[1],d)*smooth(R[3],R[2],d);
+  const P=RF.patch,n=fbm(x*P[0]+17,z*P[0]+61,2),n2=vnoise(x*P[1]+3,z*P[1]+29),q=smooth(P[2],P[3],n+0.12*(n2-0.5)); // the patches: a colony's young settle by it, and a storm clears a stand at a time
+  o.pot=env*Math.max(gr,rd);o.old=smooth(0.08,0.5,env*Math.max(smooth(G[0],G[1],d)*smooth(G[3],G[2],d),rd));o.c=Math.min(RF.most,o.pot*(P[4]*0.35+(1-P[4]*0.35)*q));
+  const e=f[FI.expo],m1=vnoise(x*0.052+9,z*0.052+77),m2=vnoise(x*0.061+45,z*0.061+13); // which form holds a stand: by the depth and the waves, and between neighbours who came first
+  k[0]=smooth(11,5.5,d)*(0.35+smooth(0.25,0.7,e))+0.06*smooth(20,12,d);k[1]=smooth(4.5,8,d)*smooth(30,20,d)*(0.35+1.3*smooth(0.62,0.42,m1));
+  k[2]=smooth(7.5,12,d)*smooth(38,27,d)*smooth(0.75,0.45,e)*1.9*smooth(0.4,0.6,m1);k[3]=smooth(10,22,d)*smooth(60,42,d)*(0.12+1.5*smooth(0.48,0.62,m2));k[4]=1.6*smooth(R[0],R[1],d);
+  let s=0;for(let i=0;i<5;i++){k[i]*=k[i];s+=k[i];}if(s>0)for(let i=0;i<5;i++)k[i]/=s;else k[1]=1;return o;}
+const reefOver=(x,z,h,f)=>h<RF.top&&reefAt(x,z,h,f).old>0.35; // whether a loose block here has long been grown over: it is what a knoll stands on, and is not drawn
+// what it has built: a metre over the hard ground it likes best, so the sand lies in the pockets between; and knolls, where a boulder or a hump of the lava gave the first of it a start: steep sides, a rounded top. Never over the lowest tides: a top that got there has stopped, and is flat
+function reefLand(x,z,h,sub,nut,yg){const L=RF.land,d=-h,g=reefClear(nut)*reefOld(yg)*smooth(RF.hard[0],0.8,sub)*smooth(L[0],L[1],d)*smooth(-L[3],L[2],d);if(g<=0)return 0;
+  let up=RF.thick*g*(0.35+1.3*vnoise(x/9+31,z/9+7)*vnoise(x/21+5,z/21+83)*1.6);const K=RF.kn,cx=Math.floor(x/K.c),cz=Math.floor(z/K.c),q=hash(cx+401,cz+77);
+  if(q<K.p){const a=hash(cx+13,cz+709),b=hash(cx+211,cz+31),e=hash(cx+97,cz+523),r=lerp(K.r[0],K.r[1],a),m=r/K.c+0.03,px=x-(cx+m+(1-2*m)*b)*K.c,pz=z-(cz+m+(1-2*m)*e)*K.c,wb=1+0.34*(vnoise(x/2.7+cx,z/2.7+cz)-0.5),u=Math.sqrt(px*px+pz*pz)/(r*wb);
+    if(u<1){const v=1-u*u;up+=g*lerp(K.h[0],K.h[1],a*0.6+0.4*hash(cx+5,cz+5))*v*(1.6-0.6*v)*(0.86+0.28*vnoise(x/1.9+7,z/1.9+cz));}}
+  return Math.max(0,Math.min(up,(-RF.land[0]+0.2-h)));}
 // steepness into the substrate: a steep face is bare rock whatever lies around it (sl is |grad h|)
 // ---------- the rock (v11.396, ROCKS.md) ----------
 // What rock the ground at a spot is, from its height and its fields, and its bare colour. One rule for every rock drawn: terrainColor's cliffs, rubble and bare
