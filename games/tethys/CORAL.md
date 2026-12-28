@@ -2,7 +2,7 @@
 
 28 Dec 2026. The person: *"Lets do coral. How about we take pictures, then do a serious ecology pass and consider how this coral evolved on tethys using earth as a reference for how long forms of coral take to evolve, their utility in an
 ecology, their shape due to physics, etc. then we will discuss the best implementations and then we will go for it."* Downstream of `TETHYS.md`, `PLANET.md`, `TAXA.md` (the polyp line's farmers, the reds' lime rind) and `ROCKS.md` (the ground
-it grows on); beside `REEF.md` (the single giants) and `SEAFLOOR.md`. **Built as one test patch in v11.404; its first pass seen 28 Dec, and cut to the game's style in the same version.**
+it grows on); beside `REEF.md` (the single giants) and `SEAFLOOR.md`. **Built as one test patch in v11.404; its first pass seen 28 Dec, and cut to the game's style in the same version, as were its crust and its changes of copy.**
 
 ## The person's answers (28 Dec 2026)
 
@@ -11,8 +11,10 @@ it grows on); beside `REEF.md` (the single giants) and `SEAFLOOR.md`. **Built as
 3. **A deep farmer of a red alga, to about 100 m:** *"Yes please, makes the most sense."*
 4. **The style, on seeing the first pass, which was smooth** ("I am super impressed at the wall"): *"The coral looks actually much better from afar, being a lower poly at that point, than it does up close … it has to really be more like Tethys style of art."* Then,
    shown a cut one beside it: *"yeah the low poly looks better"*; the crust of the wall, *"smooth"*; the heads, still *"a little odd"* at that point; the plates, *"the stalked caps looks great"*.
+5. **On swimming through the cut one:** *"Wow, much better … Still needs work, especially on pop in and the fact that it vanishes within your view and has noticeable pop in when you get close. The microbial mats underneath the lower poly structures have a texture to them that is richer than the low poly above and ought to have
+   the same art style. Otherwise they look much better. great work. go ahead and apply it to the whole world."* The mats are the pink crust. So answer 4's smooth crust is over, and `RF.at` can go.
 
-**So the line is: the ground is smooth, and what lives is cut.** All 110 of the plants' shapes are flat-faced, their faces 0.4 m wide in the middle; the coral was the only living thing that was not. The old frame is ground, so it stays smooth.
+**So the line is: the ground is smooth, and what lives on it is cut.** All 110 of the plants' shapes are flat-faced, their faces 0.4 m wide in the middle; the coral was the only living thing that was not. The crust is a living skin on dead frame, so it is cut too, with no grain.
 
 ## What was wrong
 
@@ -57,9 +59,12 @@ is on the clear side.
 
 - **The rule** (world.js `RF`, `reefAt`): how much of a spot is living, in which form, and how much of the rest is old frame, from the depth, the waves, the clear water, the hard ground and the age of the lava. Everything else asks it.
 - **The ground** (`reefLand`): what has been built since the sea stood here, about a metre over the rock, and knolls 1 to 3 m high where a fallen block gave it a start. Nothing over the lowest tide.
-- **The skin** (src/coral.js): pieces 2 to 3 m across, each a handful of colonies, laid 1.9 m apart on the slope. Five living forms and the frame; three makes of each; whole to 26 m and a plainer copy to 112, so there is one change of shape as you swim up and not two.
+- **The skin** (src/coral.js): pieces 2 to 3 m across, each a handful of colonies, laid 1.9 m apart on the slope. Five living forms and the crusted frame, three makes of each.
+- **Nothing pops** (the person's 5). A piece is built once, each corner with its place in all three copies (whole, to 27 m; plain, to 80; plainest). On the way to the next copy the corners slide to where it has them, the spare boughs into the ones that stay and the ones that stay thicker, so at the change the two are one shape. Before, 9.6% of
+  the picture jumped at once; now 0.1% does, if every change in the view came in the same frame. Past 72 m the pieces thin out one by one, those that stay growing wider to cover for them, and they go on to 240 m, where the water has taken all but a tenth of the contrast (to 112 before, where it had taken under half). The crust sinks into the ground by 80 m, which is painted its colour.
+- **What was missing at the edges of the view:** the pieces were chosen for the way the eye looked, and not chosen again when the view rolled or the lens changed. They are now, and with a margin as wide as the eye can turn before the next choice.
 - **How each is cut** (`rcCut`: a face one normal, one colour, no grain). Mounds are three or four domes of six or seven sides; plates are slabs of six to eight sides with a pale rim, on a stalk; thickets are bushes of square boughs, most of them forked; heads are the same bough, short and stout, on one solid foot.
-  What did not work: the smooth shapes with their faces hardened (too many small faces: a disco ball); fingers of five sides with a point (quartz) or square and fat (cubes); heads of wide-ended stubs (cut gems, then a football). A bough has to be square, long for its width, and blunt.
+  The crust is a low lumpy pad of nine sides, its edge under its neighbours'. What did not work: the smooth shapes with their faces hardened (too many small faces: a disco ball); fingers of five sides with a point (quartz) or square and fat (cubes); heads of wide-ended stubs (cut gems, then a football). A bough has to be square, long for its width, and blunt.
 - **The paint** (chunks.js `terrainColor`): the same rule in the ground's own colour, under the pieces and on past them.
 - **What gives way:** nothing of the floor's old plants stands where living coral does, no forest over a good reef, and the loose blocks are under it (`reefOver`).
 - **It is solid** (`reefPush`): a body slides over a mound and not through it. The thin red plates and the crust are not.
@@ -70,7 +75,7 @@ The knobs: `RF.patch` (how patchy), `RF.nut`, `RF.surf`, `RF.kn` (the knolls), `
 
 ## Open
 
-- **The person's, on seeing it cut:** the heads, which were made again after "a little odd"; muted enough, or too dull; the knolls, more or fewer; does it read as one floor.
+- **The person's:** muted enough, or too dull; the knolls, more or fewer.
 - **Then the spread** (`RF.at` goes): each island by its age and its waters. The atolls should have twice the volcano's cover. The old islands' shallows are a fifth as uneven as m168's and want their spurs and grooves first.
 - **Then the old ornaments** (tables, horns, domes: `REEF.md`, reef.js): which are still wanted as the few giants on top.
 - What lives in it. A reef this full has holes, and nothing uses them yet.
