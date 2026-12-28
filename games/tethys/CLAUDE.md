@@ -469,7 +469,7 @@ diversity, believability, review) · `CHANGELOG.md` history · `HANDOFF.md` now 
   (`gl.depthRange`, `WD.split`; nothing clears the depth between them), so a depth read in `WD.depth` means a different camera in each half (`wdZ`).
   Then the depth is resolved mid-frame, the march stops at it, the overlay is drawn over what was drawn and the dome last, on the rest. In that frame
   `cloudLid` hides the disc and the shell and zeroes the cloud fog's deck and caps (FOG_CAP[0], [3]): anything that reads them after `cloudPass` reads
-  0. Something new drawn in the world takes the cloud in front of it for free — if it writes depth. A transparent thing that does not is drawn
+  0 (the cloud's density at the eye is in `WD_U.uNearK` from then on). Something new drawn in the world takes the cloud in front of it for free — if it writes depth. A transparent thing that does not is drawn
   before the cloud and covered by the cloud of whatever is behind it.
   The world's far plane is stored as `WD.split`, which a 24-bit depth rounds a step past: `wdZ` counts to `WD.split + 1e-6` as the world's (v11.328;
   read as the horizon pass's near plane, 20 m, the land at 1600 m took no cloud). Anything that reads `WD.depth` reads it through `wdZ`, and anything

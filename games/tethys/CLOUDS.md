@@ -419,6 +419,10 @@ grey, nothing passed but where the world showed through; so each sample is shade
 lit, its far side in its shade). Near the eye in cloud the steps are 12 m (30 m was a sheet's thickness; 8 m looked the same at twice the cost),
 and the light is read again only past 20 m. The world now shows where the cloud thins, where the eye's fog ran 500 m past its edge. WebGL2 only;
 out of cloud, and on WebGL1, as it was. No cost measurable in software in a cloud's base.
+**Have they faded?** (v11.432, 28 Dec 2026.) No. In the same solid cloud (the field forced to 1, the same twelve places and second) they spread the light 3.31 levels in
+v11.336 and v11.366, 2.97 in v11.367, whose cloud is darker inside (`CL_LIT`), and 3.56 in v11.394: 2.42, 2.42, 2.40 and 2.75% of the cloud's brightness. Without
+them 0.8 to 0.9. The code of the sheet is v11.336's but for `turn` (v11.375), which lays the same sheets elsewhere. How plain they are goes by where they lie: 1.0 to 7.6
+over 138 eyes in one cloud, 2.7 the mean, so one reading of one place says nothing about a fade; v11.336's 7.4 was a plain place.
 
 ## 12. The variety (v11.348, 17 Dec 2026)
 

@@ -17,7 +17,8 @@
 //    the dome; toward a cloud's top the same tile read along the wind (v11.332, CLD_WISP: the wisps); cldUp read at level 0 (and the deck's
 //    check above: the tile's finest octave read at the near steps showed the jitter's grid);
 //  - from 6 km over the deck its far rows are cloud, not haze (v11.333, atmosphere.js VOL_AIR: the far layer);
-//  - in a cloud's base by day the fog has sheets in it (v11.336, clouds.js CLD_SHEET), and the march reads them on WebGL2 only;
+//  - inside a cloud by day the fog has sheets in it (v11.336, clouds.js CLD_SHEET), and the march reads them on WebGL2 only: the eye in full cloud, the light
+//    spread by them, and flat when the same page draws it again with CLD_SHEET.k 0 (v11.432: a check that cannot tell the two is blind, and fails);
 //  - and on any page error. Needs Playwright and cdnjs; `npm run smoke` (CI), not --test. ~3 min.
 //   node test/depth_page.js            BASE=<dir> the same against another tree's sources
 'use strict';
@@ -33,13 +34,16 @@ const DECK={x:-20240,y:1232,z:-27167,yaw:-0.6,pitch:0.25,hour:0.5,box:[450,0,640
 // from 6 km over the deck toward its horizon at noon (v11.333, the far layer): the deck's far rows (`band`, of the height) are cloud, not haze — the
 // spread of the light across a row at least `std` levels (at 960×540, v11.332's haze there 5.8, with its march's speckles in it; v11.333 11.2)
 const FARV={x:-41447,y:6000,z:-21851,yaw:0,pitch:-0.1,hour:10,band:[0.58,0.64],std:18.5}; // std: 23 to v11.366 (25.7 there, 19.8 with the clouds lost in haze); since v11.367 the sea between the clouds has haze too: 20.4, and 16.7 with v11.332's haze put back on the clouds
-// in a cloud's base over the same forest by day, looking level (v11.336, clouds.js CLD_SHEET: the in-cloud fog's sheets): over `box` (of the frame:
-// the cloud above the trees, between the wings) the light smoothed over `lo` px less the same over `hi` (box blurs, at the page's 640 wide: the
-// march's 4×4 jitter out, the gradient toward the sky out) spreads at least `std` levels — the sheets; v11.335's one fog 2.2, v11.336 7.4
-// BLIND, and was in v11.394 (found 26 Dec 2026): the eye is in clear air at this hour, and what spreads is trees and the hillside — 16.73 with CLD_SHEET.k 6
-// and 16.73 with it 0. In thick cloud (−20240, −27167, drift −7750, 8000 and two more) it is 2.0 to 3.1 with the sheets and 1.5 to 1.9 without, under std:
-// whether the sheets have faded since v11.336 or the limit is wrong is to be settled before it is moved (HANDOFF.md, Open)
-const SHEETV={x:-19964,y:1232,z:-27288,yaw:-0.6,pitch:0,hour:10,box:[0.02,0.25,0.98,0.5],lo:3,hi:48,std:5};
+// inside a cloud by day, looking level (v11.336, clouds.js CLD_SHEET: the in-cloud fog's sheets): over `box` (of the frame) the light smoothed over `lo` px less
+// the same over `hi` (box blurs, at the page's 640 wide: the march's 4×4 jitter out, the gradient toward the sky out) spreads at least `std` levels, the sheets, and
+// at most `flat` with their k 0. The eye (v11.432) is over the open deep sea with full cloud for 480 m ahead, the wind's offset held (`drift`): 7.65, and 0.77
+// with k 0; k 4 is 4.93, and the eye moved 10 m across, 5 m up or down or turned 0.05 rad, 5.5 to 8.0. Nothing else is in the frame, so no ground, tree or arm can stand in for a sheet.
+// To v11.401 it stood in the forest at (−19964, 1232, −27288): 7.37 in v11.336 to 347, and from v11.348, whose variety moved the clouds' field, in clear air, where the trees and
+// the hillside spread 16.9 with the sheets or without. The sheets had not faded (CLOUDS.md, Stage 4, the fog's sheets). How strong they are goes by where they lie:
+// 1.0 to 7.6 over 138 eyes in this one cloud, 2.7 the mean; so the eye is a place where they are plain, as v11.336's was, and the limit is v11.336's.
+// They rise by the clock's seconds, so those are held too (`secs`, the shaders' own time): without it a day of another length (v11.399) was another lie of them, 2.84 at v11.394.
+// If the clouds' field moves again, `gate` says the eye is out of cloud: find it another, and leave the limit
+const SHEETV={x:36000,y:1121,z:-32000,yaw:-1.33,pitch:0,hour:10,drift:[-4461,437],bare:true,secs:1600,sheet:true,box:[0.02,0.25,0.98,0.5],lo:3,hi:48,std:5,flat:2,gate:0.99};
 function sheetSpread(a){const px=Buffer.from(a.pixels,'base64'),w=a.w,h=a.h,S=new Float64Array((w+1)*(h+1)),k=w/640;
   for(let y=0;y<h;y++){let r=0;for(let x=0;x<w;x++){const q=((h-1-y)*w+x)*4;r+=0.25*px[q]+0.62*px[q+1]+0.13*px[q+2];S[(y+1)*(w+1)+x+1]=S[y*(w+1)+x+1]+r;}}
   const bl=(x,y,b)=>{const x0=Math.max(x-b,0),x1=Math.min(x+b+1,w),y0=Math.max(y-b,0),y1=Math.min(y+b+1,h);return (S[y1*(w+1)+x1]-S[y0*(w+1)+x1]-S[y1*(w+1)+x0]+S[y0*(w+1)+x0])/((x1-x0)*(y1-y0));};
@@ -51,11 +55,15 @@ async function shoot(pw,name,flat,clouds){const P=await open(pw,ROOT,{width:W,he
     const o=await page.evaluate(([p,GX,GY,clouds])=>{const rf=window.renderFrame,pi=p.pitch!==undefined?p.pitch:-0.25;window.renderFrame=function(){};choose(0,V3(p.x,p.y,p.z),p.yaw,pi);player.fp=true;FX.clouds=clouds;
       const hold=()=>{player.pos.set(p.x,p.y,p.z);player.vel.set(0,0,0);player.yaw=player.byaw=p.yaw;player.pitch=player.bpitch=pi;if(p.hour!==undefined){t=p.hour/CLOCK_RATE;clockH=p.hour;TIDE=tideAt(clockH);}if(p.drift){SKY.windOff[0]=p.drift[0];SKY.windOff[1]=p.drift[1];}};
       let q=0;for(let i=0;i<900&&q<30;i++){const c=chunks.size;hold();window.__step(1);q=(chunks.size===c&&cellsPending()===0)?q+1:0;}
-      for(let i=0;i<30;i++){hold();window.__step(1);}window.renderFrame=p.bare?function(){const g=player.b&&player.b.g||player.g;g.visible=false;return rf.apply(this,arguments);}:rf;for(let i=0;i<3;i++){hold();window.__step(1);}
-      const gl=renderer.getContext(),w=gl.drawingBufferWidth,h=gl.drawingBufferHeight,px=new Uint8Array(w*h*4);gl.bindFramebuffer(gl.READ_FRAMEBUFFER,null);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,px);
-      let bin='';for(let i=0;i<px.length;i+=32768)bin+=String.fromCharCode.apply(null,px.subarray(i,i+32768));
-      const r={on:WD.on,samples:WD.samples,frames:WD.frames,why:WD.why,pixels:btoa(bin),w,h,refr:surfaceU.uRefrOn.value,under:surfaceU.uUnder.value,laid:WD_U.uWDk.value.w,split:WD.split,pts:[]};
+      for(let i=0;i<30;i++){hold();window.__step(1);}window.renderFrame=p.bare?function(){const g=player.b&&player.b.g||player.g;g.visible=false;if(p.secs)timeU.value=p.secs;return rf.apply(this,arguments);}:rf;for(let i=0;i<3;i++){hold();window.__step(1);}
+      const gl=renderer.getContext(),w=gl.drawingBufferWidth,h=gl.drawingBufferHeight,grab=()=>{const px=new Uint8Array(w*h*4);gl.bindFramebuffer(gl.READ_FRAMEBUFFER,null);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,px);
+        let bin='';for(let i=0;i<px.length;i+=32768)bin+=String.fromCharCode.apply(null,px.subarray(i,i+32768));return btoa(bin);};
+      const r={on:WD.on,samples:WD.samples,frames:WD.frames,why:WD.why,pixels:grab(),w,h,refr:surfaceU.uRefrOn.value,under:surfaceU.uUnder.value,laid:WD_U.uWDk.value.w,split:WD.split,pts:[]};
       if(!WD.on)return r;
+      // the sheets' own shot again with their k 0, written into the march's shader, its history let go. The gate is the eye's density as the march had it (uNearK): FOG_CAP[3] is
+      // zeroed as it is handed over (atmosphere.js cloudLid), so read after a frame it is 0 in any cloud
+      if(p.sheet){r.gate=WD_U.uNearK.value/CFOG.deck;const M=CLDP.scene.children[0].material,f=k=>'1.0+'+k.toFixed(1)+'*(textureLod(uCldDet',on=f(CLD_SHEET.k);r.k=CLD_SHEET.k;r.cut=M.fragmentShader.includes(on);
+        M.fragmentShader=M.fragmentShader.replace(on,f(0));M.needsUpdate=true;CLDP.last=-2;for(let i=0;i<3;i++){hold();window.__step(1);}r.off=grab();return r;}
       // the depth at a grid's points, read through a shader into bytes (a depth texture cannot be read back): 24 bits over three channels
       const rt=new THREE.WebGLRenderTarget(GX,GY,{depthBuffer:false,stencilBuffer:false}),sc=new THREE.Scene(),cam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
       const m=new THREE.ShaderMaterial({uniforms:{uD:{value:WD.depth}},vertexShader:'varying vec2 vU;void main(){vU=position.xy*0.5+0.5;gl_Position=vec4(position.xy,0.0,1.0);}',
@@ -111,6 +119,8 @@ const UNIT=()=>{const n=0.2,f=1600,dLeaf=0.5*f*(1-n/10)/(f-n),tex=(a)=>{const t=
     const px=Buffer.from(a.pixels,'base64'),L=(x,y)=>{const k=((a.h-1-y)*a.w+x)*4;return 0.25*px[k]+0.62*px[k+1]+0.13*px[k+2];};let sd=0,n=0;
     for(let y=Math.round(a.h*FARV.band[0]);y<Math.round(a.h*FARV.band[1]);y++){let s=0,s2=0,m=0;for(let x=Math.round(a.w*0.08);x<Math.round(a.w*0.92);x++){const l=L(x,y);s+=l;s2+=l*l;m++;}sd+=Math.sqrt(Math.max(s2/m-(s/m)*(s/m),0));n++;}sd/=n;
     ok(sd>=FARV.std,'v11.333: the far deck to its horizon, cloud not haze: the light across its far rows spread '+sd.toFixed(1)+' levels (at least '+FARV.std+')');}
-  if(want('sheet')){console.log('sheet (in a cloud\'s base by day):');const a=await shoot(pw,'sheet',false,true);ok(!a.errs.length,'no page errors'+(a.errs.length?': '+a.errs.slice(0,3).join(' | '):''));
-    const sd=sheetSpread(a);ok(sd>=SHEETV.std,'v11.336: the fog in a cloud in sheets: the light over the cloud, its sheets\' scale, spread '+sd.toFixed(2)+' levels (at least '+SHEETV.std+')');}
+  if(want('sheet')){console.log('sheet (inside a cloud by day):');const a=await shoot(pw,'sheet',false,true);ok(!a.errs.length,'no page errors'+(a.errs.length?': '+a.errs.slice(0,3).join(' | '):''));
+    ok(a.gate>=SHEETV.gate,'the eye in full cloud: its density '+(a.gate===undefined?'not read':a.gate.toFixed(2))+' of a cloud\'s (at least '+SHEETV.gate+'; 0 is clear air, where there are no sheets)');
+    const sd=sheetSpread(a),off=a.cut?sheetSpread({pixels:a.off,w:a.w,h:a.h}):NaN;ok(sd>=SHEETV.std,'v11.336: the fog in a cloud in sheets: the light over the cloud, its sheets\' scale, spread '+sd.toFixed(2)+' levels with CLD_SHEET.k '+a.k+' (at least '+SHEETV.std+')');
+    ok(off<=SHEETV.flat,'and it is the sheets that spread it: '+off.toFixed(2)+' with k 0 (at most '+SHEETV.flat+(a.cut?'':'; cldSheet\'s k not found in the march\'s shader')+')');}
   console.log(fails?fails+' FAILED':'all ok');process.exit(fails?1:0);})().catch(e=>{console.error(e);process.exit(1);});
