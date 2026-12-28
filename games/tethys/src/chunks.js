@@ -148,7 +148,7 @@ function terrainColor(x,z,h,f,sl,tc,n,wo){ // wo (v11.180): the wood's shell for
       if(wl){const C=WOOD_C,gk=_wd.site*(1-wc)*C.grassK,fk=wc*C.floorK,bq=_wd.bog*A.bogK*(1-wc);
         if(gk>0){const T=zoneTint(TURF_C,TC_L,0,TC_T);const cv=_wd.site*(1-0.6*wc)*(1-bq),K=SK.turf,gq=skNear?gk*K.soil:Math.max(gk*K.soil,K.k*smooth(K.at-0.2,K.at+0.1,cv)*(1-smooth(0.8,1.25,sl)));TC_S[0]=cv;TC_S[1]=T[0]*k;TC_S[2]=T[1]*k;TC_S[3]=T[2]*k;r=lerp(r,T[0]*k,gq);g=lerp(g,T[1]*k,gq);bl=lerp(bl,T[2]*k,gq);} // v11.296: the zones' shifts as the ground cover takes them (grow.js zoneTint): darker and mossed in the cloud band, grey over the inversion
         if(bq>0){r=lerp(r,A.bog[0]*k,bq);g=lerp(g,A.bog[1]*k,bq);bl=lerp(bl,A.bog[2]*k,bq);}
-        if(fk>0){r=lerp(r,C.floor[0]*k,fk);g=lerp(g,C.floor[1]*k,fk);bl=lerp(bl,C.floor[2]*k,fk);}}
+        if(fk>0){r=lerp(r,C.floor[0]*k,fk);g=lerp(g,C.floor[1]*k,fk);bl=lerp(bl,C.floor[2]*k,fk);if(gk>0)for(let c=0;c<3;c++)TC_S[1+c]=lerp(TC_S[1+c],C.floor[c]*k,fk);}} // the litter over the turf too: past the cells the ground has it, and the skin was a bright disc from the air
       else if(wo){wo[n*4]=0;wo[n*4+1]=0;wo[n*4+2]=1;wo[n*4+3]=0;}}
     else if(wo){wo[n*4]=0;wo[n*4+1]=0;wo[n*4+2]=1;wo[n*4+3]=0;}
     const q=smooth(0.9,1.9,sl)*(1-fr); // v11.295: a young flow's front is its own black rock, not the grey of a cliff
@@ -230,7 +230,7 @@ function* buildTerrain(ch,fine){const {S:FS_,Q:FQ_,H:FH_,V:FV_}=fine;
   const tg=new THREE.BufferGeometry(),set=(n,a,s)=>tg.setAttribute(n,new THREE.BufferAttribute(a,s,!(a instanceof Float32Array)));
   tg.setIndex(new THREE.BufferAttribute(nv>65535?new Uint32Array(idx):new Uint16Array(idx),1));set('position',pos,3);set('normal',nor,4);set('aFarH',fh,1);set('aFarC',fc,4);set('aFarN',fnn,4);set('aSand',gs,4);set('aRock',gr,4);if(wv)set('aWood',wv,4);tg.computeBoundingSphere();
   const m=shadowCaster(new THREE.Mesh(tg,TERRAIN_MAT),TERRAIN_MAT);ch.group.add(m);ch.meshes.push(m);ch.terrain=m; // a caster into the world's map when FX.ground (v11.30)
-  return {rise:(a,b)=>{grad(a,b);return GR2;},far:(a,b)=>{far(a,b,FT,FTN,0);return FT[0];}}; // for the skin: the ground's rise at a point of the fine grid, the same from both sides of a cell's edge, and the far mesh's height there
+  return {rise:(a,b)=>{grad(a,b);return GR2;},far:(a,b)=>{far(a,b,FT,FTN,0);if(tw){const q=(Math.round(b/FM)*GR+Math.round(a/FM))*4,c=tw[q]*0.8,v=tw[q+3],l=tw[q+2]*WOOD_FILL.l/255;if(c>0){const R=Math.floor(v/65536),B=v%256;FT[1]=lerp(FT[1],R*l,c);FT[2]=lerp(FT[2],((v-R*65536-B)/256)*l,c);FT[3]=lerp(FT[3],B*l,c);}}return [FT,FTN];}}; // for the skin: the ground's rise at a point of the fine grid, the same from both sides of a cell's edge, and what the far mesh is there: its height, its colour (the wood's shell in it, as it is some 400 m off: scene.js WOOD_FILL) and its normal
 }
 function makeInstanced(ch,rng,geo,mat,tints,list,dip,vars,f){
   if(f&&f.gp&&geo===f.geo){geo=f.gp;mat=f.mp;} // the species' variants pulled (v11.187, VPULL below): its pool and a padded species' cell mesh alike
