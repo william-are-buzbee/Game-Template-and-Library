@@ -460,6 +460,9 @@ function flowAge(G,fq,u,fw,lx,lz,ns,kq,LR,ew){const n=fbm(lx*AGE.wf+71+ns,lz*AGE
 // building), on the relief of what they buried.
 const AGE={act:{b:[2.3,3.4],off:0.6,coast:0.5,fl:[0.3,2.3],cd:[0.5,1.5],rf:[1,2.5]},post:{b:[4,5.2],off:0.3,coast:0.3,fl:[2.5,4],cd:[3,4],rf:[3,4.5]},vly:[3,4.5],vlyD:[10,250],cdW:4,edge:0.3,em:30,skew:0.7,lobe:40,lf:0.004,lo:4,wf:0.0011,wand:1.6,nb:3.2,ew:3,fr:0.6,lft:[0.35,0.85],sea:7.5,
   rl:{t:[2,7],y:[0.5,3.9],lev:1.5,aa:0.9,aF:0.25,pa:0.6,pF:0.07,aaU:0.35,cst:12}};
+// Where a reef's fill meets the old volcano standing out of it (v11.400): a lagoon's sand lies to a level and thins to a feather edge, so its cover comes in over its first d m of depth, and the rock is the volcano's own until the reef over it is 4 to 12 d thick. To v11.398 all of it
+// changed at once where the depth passed 0: a switch no grid follows, so the edge of each outcrop was a zig-zag from point to point, and its rock went from the reef's pale to basalt just inside it, a pale rim (the person, 28 Dec 2026, on m122's lagoon)
+const LAG_FE={d:0.25};
 const _islNew=()=>({isl:0.5,bare:0.5,carb:0.5,h:0.5,hs:0.5,rw:0.5,cw:0.5,young:0.5,age:0.5,heat:0.5,lag:0.5,rimK:0.5,rimA:0.5,pass:0.5,shelfEdge:0.5,upW:0.5,expoW:0.5,lime:0.5,gone:0.5,ws:0.5,wth:0.5,sand:0.5,rock:0.5}),_islA=_islNew(),_islB=_islNew(); // the islands' intermediates for the fields: the winner's and a spare, reused (nothing allocates per sample) — v11.148: both one shape from the start, every field a double (the 0.5s are never read: islandH or sample()'s open-water line writes each before it is; integers here made the engine re-type the fields mid-run, a tenth slower)
 // the island's ground in its own frame (lx,lz local, scaled) and the intermediates the conditions read, into `o`
 // a record's angular noises as tables (v11.102): the model's records carry theirs (R.an, region.js), a sixth of islandH's cost each; ours and
@@ -722,7 +725,7 @@ function islandH(R,x,z,o,plx,plz){
     const bm=R.rimM?rgAng(R.rimM,a):1,ck=crK*bm,bl=(1-bm)*smooth(br-bw*1.6,br-bw*0.4,rw)*smooth(br+bw*1.6,br+bw*0.4,rw); // v11.123: one margin; the lagoon's features
     let rp=ra,dp=0;if(R.vly){const pw=smooth(0.2,0.6,_vy.m);rp=ra*(1-pw);dp=1.5*R.vly.ic*pw*ck;} // v11.151: a pass where a master's channel meets the reef (its depth the channel's), the lagoon's floor vlyLag's
     const c=lerp(lerp(rw<=br?lerp(bt-14,R.vly?vlyLag(R,B,x,z,n1,rw,br,be):lagoonM(x,z,apronF(B.lag+1.5*n1,bt,br-bw*0.4-rw,apronW(B.r,be),x,z),B.top),inK):bt-14-(rw-br)*B.s,bt+lerp(1.5*n1,2.5+3.5*n1,smooth(-8,-1,bt)),ck*rp)-3*(1-rp)*ck-dp,B.lag,bl);
-    if(c>hSmooth)hSmooth=c;if(c>h){h=c;lag=inK;rimK=ck;rimA=rp;lime=1;gone=0;}}
+    if(c>hSmooth)hSmooth=c;if(c>h){const u=smooth(0,LAG_FE.d,c-h),v=Math.max(ck,smooth(LAG_FE.d*4,LAG_FE.d*12,c-h));h=c;lag=inK*u;rimK=ck*u;rimA=rp;lime=lerp(lime,1,v);gone*=1-v;}} // v11.400 (LAG_FE): the fill thins to nothing against the rock that stands out of it
   // a seamount's summit (v11.102; the sill's summits' rule of v11.58): swept bare by the current over its upper 200 m, the ooze lying only in
   // the hollows of a noise; R.bare is the summit's height
   // and knobbed (v11.102): pillow mounds and small cones R.knob high on the summit's upper 200 m, on h alone, so they read as relief (the gardens

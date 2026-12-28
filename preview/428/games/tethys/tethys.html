@@ -285,7 +285,7 @@ body.crvcam #compass,body.crvcam #biome{opacity:0!important}
 <div id="holdline"><i></i></div>
 <canvas id="spark" class="layer"></canvas>
 <div id="stats"></div>
-<script>window.TETHYS_BUILD={v:"v11.400",wh:"3ce5f36cd62809cb"};</script>
+<script>window.TETHYS_BUILD={v:"v11.400",wh:"fef05c268c4b06d3"};</script>
 <script>
 // loader.js — the page's loader, in tethys.html only, outside the game's bundle and before it: three.js and the world cache fetched side by side, then the
 // game. Since v11.215 (three.js-ready) three.js is loaded as a module — every release after r160 is only that — with import(); its exports are copied onto
@@ -1255,6 +1255,9 @@ function flowAge(G,fq,u,fw,lx,lz,ns,kq,LR,ew){const n=fbm(lx*AGE.wf+71+ns,lz*AGE
 // building), on the relief of what they buried.
 const AGE={act:{b:[2.3,3.4],off:0.6,coast:0.5,fl:[0.3,2.3],cd:[0.5,1.5],rf:[1,2.5]},post:{b:[4,5.2],off:0.3,coast:0.3,fl:[2.5,4],cd:[3,4],rf:[3,4.5]},vly:[3,4.5],vlyD:[10,250],cdW:4,edge:0.3,em:30,skew:0.7,lobe:40,lf:0.004,lo:4,wf:0.0011,wand:1.6,nb:3.2,ew:3,fr:0.6,lft:[0.35,0.85],sea:7.5,
   rl:{t:[2,7],y:[0.5,3.9],lev:1.5,aa:0.9,aF:0.25,pa:0.6,pF:0.07,aaU:0.35,cst:12}};
+// Where a reef's fill meets the old volcano standing out of it (v11.400): a lagoon's sand lies to a level and thins to a feather edge, so its cover comes in over its first d m of depth, and the rock is the volcano's own until the reef over it is 4 to 12 d thick. To v11.398 all of it
+// changed at once where the depth passed 0: a switch no grid follows, so the edge of each outcrop was a zig-zag from point to point, and its rock went from the reef's pale to basalt just inside it, a pale rim (the person, 28 Dec 2026, on m122's lagoon)
+const LAG_FE={d:0.25};
 const _islNew=()=>({isl:0.5,bare:0.5,carb:0.5,h:0.5,hs:0.5,rw:0.5,cw:0.5,young:0.5,age:0.5,heat:0.5,lag:0.5,rimK:0.5,rimA:0.5,pass:0.5,shelfEdge:0.5,upW:0.5,expoW:0.5,lime:0.5,gone:0.5,ws:0.5,wth:0.5,sand:0.5,rock:0.5}),_islA=_islNew(),_islB=_islNew(); // the islands' intermediates for the fields: the winner's and a spare, reused (nothing allocates per sample) — v11.148: both one shape from the start, every field a double (the 0.5s are never read: islandH or sample()'s open-water line writes each before it is; integers here made the engine re-type the fields mid-run, a tenth slower)
 // the island's ground in its own frame (lx,lz local, scaled) and the intermediates the conditions read, into `o`
 // a record's angular noises as tables (v11.102): the model's records carry theirs (R.an, region.js), a sixth of islandH's cost each; ours and
@@ -1517,7 +1520,7 @@ function islandH(R,x,z,o,plx,plz){
     const bm=R.rimM?rgAng(R.rimM,a):1,ck=crK*bm,bl=(1-bm)*smooth(br-bw*1.6,br-bw*0.4,rw)*smooth(br+bw*1.6,br+bw*0.4,rw); // v11.123: one margin; the lagoon's features
     let rp=ra,dp=0;if(R.vly){const pw=smooth(0.2,0.6,_vy.m);rp=ra*(1-pw);dp=1.5*R.vly.ic*pw*ck;} // v11.151: a pass where a master's channel meets the reef (its depth the channel's), the lagoon's floor vlyLag's
     const c=lerp(lerp(rw<=br?lerp(bt-14,R.vly?vlyLag(R,B,x,z,n1,rw,br,be):lagoonM(x,z,apronF(B.lag+1.5*n1,bt,br-bw*0.4-rw,apronW(B.r,be),x,z),B.top),inK):bt-14-(rw-br)*B.s,bt+lerp(1.5*n1,2.5+3.5*n1,smooth(-8,-1,bt)),ck*rp)-3*(1-rp)*ck-dp,B.lag,bl);
-    if(c>hSmooth)hSmooth=c;if(c>h){h=c;lag=inK;rimK=ck;rimA=rp;lime=1;gone=0;}}
+    if(c>hSmooth)hSmooth=c;if(c>h){const u=smooth(0,LAG_FE.d,c-h),v=Math.max(ck,smooth(LAG_FE.d*4,LAG_FE.d*12,c-h));h=c;lag=inK*u;rimK=ck*u;rimA=rp;lime=lerp(lime,1,v);gone*=1-v;}} // v11.400 (LAG_FE): the fill thins to nothing against the rock that stands out of it
   // a seamount's summit (v11.102; the sill's summits' rule of v11.58): swept bare by the current over its upper 200 m, the ooze lying only in
   // the hollows of a noise; R.bare is the summit's height
   // and knobbed (v11.102): pillow mounds and small cones R.knob high on the summit's upper 200 m, on h alone, so they read as relief (the gardens
@@ -15608,7 +15611,7 @@ const CINDER={c:[0.195,0.112,0.092],y:[0.5,0.68],f:0.004,n:[0.44,0.68],k:0.85}; 
 function terrainColor(x,z,h,f,sl,tc,n,wo){ // wo (v11.180): the wood's shell for this vertex, four floats at n·4 (world.js woodAt; scene.js woodGLSL), when the caller draws one
     TC_L.fill(0);TC_L[0]=f[FI.age];let fr=0; // fr (v11.295): fresh lava's weight here, which no slope greys
     const m=fbm(x*0.07+5,z*0.07+9,3),k=0.78+0.45*m,sub=f[FI.sub],light=smooth(-150,-10,h),L0=f[FI.lime],bare=sub>1/3||sl>0.9||h>-4||f[FI.young]>0.3,rock=bare?rockAt(h,f):RK_C,B0=SHORE_SAND.black,A0=SHORE_SAND.age,U=SUB_COL,
-      sq=smooth(A0[0],A0[1],f[FI.age]+SHORE_SAND.ageN*(m-0.5)),sL=Math.max(L0,sq,h<SAND_K.h[0]?lerp(SAND_K.off[0],SAND_K.off[1],smooth(SAND_K.sub[0],SAND_K.sub[1],sub))*smooth(SAND_K.h[0],SAND_K.h[1],h)*(1-smooth(0.3,0.7,f[FI.young])):0); // v11.396: sq the reef's share of the strand's sand, sL of the sand here: a young volcano's is its own lava, under water as on the beach (to v11.395 the reef's cream under every sea, to a line at the black strand)
+      sq=smooth(A0[0],A0[1],f[FI.age]+SHORE_SAND.ageN*(m-0.5)),sL=Math.max(L0,sq,smooth(0,0.3,f[FI.shel]),h<SAND_K.h[0]?lerp(SAND_K.off[0],SAND_K.off[1],smooth(SAND_K.sub[0],SAND_K.sub[1],sub))*smooth(SAND_K.h[0],SAND_K.h[1],h)*(1-smooth(0.3,0.7,f[FI.young])):0); // v11.396: sq the reef's share of the strand's sand, sL of the sand here: a young volcano's is its own lava, under water as on the beach (to v11.395 the reef's cream under every sea, to a line at the black strand)
     SAND_T[0]=lerp(B0[0],U[1][0],sL);SAND_T[1]=lerp(B0[1],U[1][1],sL);SAND_T[2]=lerp(B0[2],U[1][2],sL);if(bare){const R2=U[2],R3=U[3];R2[0]=rock[0]*RUBBLE[0];R2[1]=rock[1]*RUBBLE[1];R2[2]=rock[2]*RUBBLE[2];R3[0]=rock[0];R3[1]=rock[1];R3[2]=rock[2];} // bare: some rock shows here, else it is not asked
     const sv=clamp(sub*3,0,2.999),si=Math.floor(sv),st=sv-si,c0=si===1?SAND_T:U[si],c1=si===0?SAND_T:U[si+1];
     let r=lerp(c0[0],c1[0],st)*k,g=lerp(c0[1],c1[1],st)*k,bl=lerp(c0[2],c1[2],st)*k;const r0=r,g0=g,b0=bl;let a2=1; // a2 (v11.400): how much of that colour the rest leaves, for the line between sand and rock (SRL, at the end)
@@ -15719,7 +15722,8 @@ function* buildTerrain(ch,fine){const {S:FS_,Q:FQ_,H:FH_,V:FV_}=fine;
   const nv=VL.length,pos=new Float32Array(nv*3),nor=new Int16Array(nv*4),fh=new Float32Array(nv),fc=new Uint8Array(nv*4),fnn=new Int16Array(nv*4),FT=new Float32Array(4),FTN=new Float32Array(3),wv=tw?new Float32Array(nv*4):null,gs=new Uint8Array(nv*4),gr=new Uint8Array(nv*4),
     wH=(a,b)=>sampleH((ch.i*FN+a)*FSTP-HALF,(ch.j*FN+b)*FSTP-HALF),GD=new Float32Array(W*W*2).fill(NaN),GR2=[0,0],grad=(a,b)=>{const n=b*W+a;if(GD[n*2]===GD[n*2]){GR2[0]=GD[n*2];GR2[1]=GD[n*2+1];return;} // the ground's rise at a point, along x and z, by the points 1.1 m either way at the finest and 2.2 at the rest. Across the cell's own edge the world is asked and not the grid, whose unasked points the cell on the other side does not have: the two agree
       const d=(a|b)&1?1:2,k=1/(2*d*FSTP);GR2[0]=GD[n*2]=(a===0||a===FN?wH(a+d,b)-wH(a-d,b):hf[n+d]-hf[n-d])*k;GR2[1]=GD[n*2+1]=(b===0||b===FN?wH(a,b+d)-wH(a,b-d):hf[n+d*W]-hf[n-d*W])*k;},
-    RK=new Float32Array(W*W).fill(-1),r2=(a,b)=>{const n=b*W+a;if(RK[n]<0){grad(a,b);RK[n]=Math.max(FS_[n],smooth(0.35,0.8,Math.hypot(GR2[0],GR2[1])));}return RK[n];},
+    soft=(a,b)=>{const n=b*W+a,x=a>0&&a<FN,z=b>0&&b<FN,S=FS_,u=W*2,c=S[n];return x&&z?(4*c+2*(S[n-2]+S[n+2]+S[n-u]+S[n+u])+S[n-u-2]+S[n-u+2]+S[n+u-2]+S[n+u+2])/16:x?(2*c+S[n-2]+S[n+2])/4:z?(2*c+S[n-u]+S[n+u])/4:c;}, // the substrate eased over the points 2.2 m round it: one that turned from sand to rock between two points gave a line that went by the grid, a saw's teeth. On the cell's edge by the edge's own points, which the cell across has too
+    RK=new Float32Array(W*W).fill(-1),r2=(a,b)=>{const n=b*W+a;if(RK[n]<0){grad(a,b);RK[n]=Math.max(soft(a,b),smooth(0.35,0.8,Math.hypot(GR2[0],GR2[1])));}return RK[n];},
     rk=(a,b)=>{const u=a&1,v=b&1;return u&&v?(r2(a-1,b-1)+r2(a+1,b-1)+r2(a-1,b+1)+r2(a+1,b+1))/4:u?(r2(a-1,b)+r2(a+1,b))/2:v?(r2(a,b-1)+r2(a,b+1))/2:r2(a,b);}; // how much of a point is rock, by the points 2.2 m apart and the straight line between them: read at 1.1 m the line between sand and rock had a tooth to every square
   // v11.400: where there is a margin for a line (SRL.edge): the ground turning from sand to rock over a few metres, or a slope steep enough to be bare. Where it idles between the two, half of each over a hundred metres of floor, there is none to draw, and the line's own
   // unevenness cut puddles out of it (the person, 28 Dec 2026). Past the cell's edge the world is asked, so the cell across has the same
