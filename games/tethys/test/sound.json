@@ -352,32 +352,32 @@
    "pcm": "0c004a904e75"
   },
   "mix_canopy": {
-   "fp": "91d35d82c8a3",
+   "fp": "215276f0ec21",
    "secs": 8,
-   "lufs": -30.2,
-   "stmax": -29.5,
-   "peak": -15.7,
-   "centroid": 227,
+   "lufs": -30.6,
+   "stmax": -29.8,
+   "peak": -15.5,
+   "centroid": 226,
    "roll": 281,
-   "bands": [0.26,0.68,0.07,0,0],
+   "bands": [0.27,0.65,0.07,0,0],
    "decay": -1,
    "steady": 0.6,
    "clip": 0,
-   "pcm": "ba41ab4cca5a"
+   "pcm": "f5484e8cf38a"
   },
   "mix_coast": {
-   "fp": "8c9fa93c1dc5",
+   "fp": "ea2638d54532",
    "secs": 8,
-   "lufs": -33.6,
-   "stmax": -32.9,
-   "peak": -21.5,
-   "centroid": 237,
-   "roll": 328,
-   "bands": [0.33,0.57,0.09,0.01,0],
+   "lufs": -29.5,
+   "stmax": -28.9,
+   "peak": -17.4,
+   "centroid": 241,
+   "roll": 375,
+   "bands": [0.24,0.69,0.07,0,0],
    "decay": -1,
-   "steady": 0.6,
+   "steady": 0.65,
    "clip": 0,
-   "pcm": "e112ba351910"
+   "pcm": "e773d8309338"
   },
   "mix_forest": {
    "fp": "d153c1ef6165",
@@ -450,18 +450,18 @@
    "pcm": "38200110d0ed"
   },
   "mix_shore": {
-   "fp": "d1418378a473",
+   "fp": "f479c7be097d",
    "secs": 8,
-   "lufs": -32.5,
-   "stmax": -31.8,
-   "peak": -21.4,
-   "centroid": 233,
-   "roll": 281,
-   "bands": [0.3,0.61,0.08,0.01,0],
+   "lufs": -33.4,
+   "stmax": -32.6,
+   "peak": -22.6,
+   "centroid": 236,
+   "roll": 328,
+   "bands": [0.35,0.55,0.09,0.01,0],
    "decay": -1,
-   "steady": 0.63,
+   "steady": 0.62,
    "clip": 0,
-   "pcm": "a983e628c094"
+   "pcm": "e44bbf7304fd"
   },
   "mix_wood": {
    "fp": "308a0643f075",

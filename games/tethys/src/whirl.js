@@ -8,28 +8,33 @@
 // The water: one velocity field for everything in it (whirlAt, added by chunks.js currentAt). Round, at V·√2·q/√(1+q⁴), q the radius over the core's (Vatistas' vortex, n 2: a core that turns whole, 1/r
 // outside); in toward the middle at the top; down in the core; and out along the floor, where what went down has to go. So a swimmer leaves it across the spin, or rides it down and is let go at the bottom.
 // The dip of the face is that spin's own pressure, V²/g·atan(1/q²): 9 to 17 m for 7.5 to 10.5 m/s. So the funnel seen is the pull felt.
-const WHL={cell:600,deep:[24,85],sill:[60,220],drop:3,v:[7.5,10.5],rc:[7,11],out:9,live:900,far:1100,ease:8,dip:0.42,in:0.21,down:0.55,off:0.55,reach:62,on:[0.3,0.62],hit:4.2,cut:6,rock:0.35,cd:1.3,least:16};
-// the one running near the eye: x, z; rc the core's radius; V its speed at full; sg which way round; k 0..1 how far spun up; d the water's depth under it; own: called up by hand (main.js cloud), and until when
-const WHIRL={on:false,x:0,z:0,rc:9,V:7,sg:1,k:0,d:40,own:false,ph:0,id:''};
+const WHL={cell:600,deep:[24,85],sill:[60,220],drop:3,v:[7.5,10.5],rc:[7,11],out:9,live:900,far:1100,over:60,ease:8,dip:0.42,in:0.21,down:0.55,off:0.55,reach:62,on:[0.3,0.62],hit:4.2,cut:6,rock:0.35,cd:1.3,least:16};
+// the one running near the eye: x, z; rc the core's radius; V its speed at full; sg which way round; k 0..1 how far spun up; d the water's depth under it; own: called up by hand (main.js cloud), and until when; w the tide it stands on; go: another is nearer, so it spins down
+const WHIRL={on:false,x:0,z:0,rc:9,V:7,sg:1,k:0,d:40,own:false,ph:0,id:'',w:0,go:false};
 const WHL_U={uWhl:{value:new THREE.Vector4(0,0,1,0)},uWhT:{value:new THREE.Vector4()}}; // the surface's: x, z, the core's radius (its sign: which way round), V²/g now (0: none); the arms' angle, the strength, which way round
-/** @type {Map<string,any>} */
+/** @type {Map<number,any>} */
 const WHL_CELLS=new Map();
-// a cell's site for the tide running the way `w` (1 the flood, along TIDE_A; −1 the ebb), or null: the same for everyone, always (the floor's own shape and a hash)
-function whirlSite(i,j,w){const id=i+','+j+','+w;let q=WHL_CELLS.get(id);if(q!==undefined)return q;q=null;const n=4,s=WHL.cell/n,ax=Math.cos(TIDE_A)*w,az=Math.sin(TIDE_A)*w;let best=WHL.drop;
+// a cell's site for the tide running the way `w` (1 the flood, along TIDE_A; −1 the ebb), or null: the same for everyone, always (the floor's own shape and a hash). Asked every step, so kept by a number, not by its name: a string made each time is garbage
+function whirlSite(i,j,w){const key=((i+2048)*4096+j+2048)*2+(w>0?1:0);let q=WHL_CELLS.get(key);if(q!==undefined)return q;q=null;const id=i+','+j+','+w,n=4,s=WHL.cell/n,ax=Math.cos(TIDE_A)*w,az=Math.sin(TIDE_A)*w;let best=WHL.drop;
   for(let v=0;v<n;v++)for(let u=0;u<n;u++){const x=(i*n+u+0.5)*s,z=(j*n+v+0.5)*s,d=-sampleH(x,z);if(d<WHL.deep[0]||d>WHL.deep[1])continue;
     let m=0;for(let r=WHL.sill[0];r<=WHL.sill[1];r+=40){const h=-sampleH(x-ax*r,z-az*r);if(h<1.5){m=0;break;}if(m===0||h<m)m=h;}
     if(m<=0||d/m<=best)continue;let ok=true;for(let a=0;a<6&&ok;a++)if(-sampleH(x+Math.cos(a*TAU/6)*26,z+Math.sin(a*TAU/6)*26)<WHL.least)ok=false;if(!ok)continue; // room for the funnel
-    best=d/m;const r=mulberry(hashStr('whirl:'+id));q={x:x,z:z,d:d,V:Math.min(lerp(WHL.v[0],WHL.v[1],clamp((best-WHL.drop)/6,0,1)),Math.sqrt(WHL.dip*d*GRAV/1.571)),rc:lerp(WHL.rc[0],WHL.rc[1],r()),sg:r()<0.5?-1:1,id:id,drop:best};}
-  if(WHL_CELLS.size>900)WHL_CELLS.clear();WHL_CELLS.set(id,q);return q;}
+    best=d/m;const r=mulberry(hashStr('whirl:'+id));q={x:x,z:z,d:d,V:Math.min(lerp(WHL.v[0],WHL.v[1],clamp((best-WHL.drop)/6,0,1)),Math.sqrt(WHL.dip*d*GRAV/1.571)),rc:lerp(WHL.rc[0],WHL.rc[1],r()),sg:r()<0.5?-1:1,id:id,w:w,drop:best};}
+  if(WHL_CELLS.size>900)WHL_CELLS.clear();WHL_CELLS.set(key,q);return q;}
 function whirlRun(){return smooth(WHL.on[0],WHL.on[1],Math.abs(tideRate(clockH)));} // how far the tide has spun them up: nothing at slack water
-let whlScan=0;
-function whirlSet(q){WHIRL.x=q.x;WHIRL.z=q.z;WHIRL.rc=q.rc;WHIRL.V=q.V;WHIRL.sg=q.sg;WHIRL.d=q.d;WHIRL.id=q.id;WHIRL.k=0;WHIRL.on=true;WHIRL.own=!!q.own;}
-function whirlOff(){WHIRL.on=WHIRL.own=false;WHIRL.k=0;WHIRL.id='';WHL_U.uWhl.value.w=0;}
-function updateWhirl(dt,x,z){const W=WHIRL,w=tideRate(clockH)>=0?1:-1,run=whirlRun();let D=W.on?Math.hypot(W.x-x,W.z-z):1e9;
-  if(!W.own&&(!W.on||D>WHL.far)&&run>0){ // one cell a frame, round and round the nine about the eye; the first look at a cell reads its floor
-    const c=whlScan++%9,q=whirlSite(Math.floor(x/WHL.cell)+c%3-1,Math.floor(z/WHL.cell)+Math.floor(c/3)-1,w);if(q&&Math.hypot(q.x-x,q.z-z)<Math.min(WHL.live,D-1)){whirlSet(q);D=Math.hypot(q.x-x,q.z-z);}}
+// Which one runs (v11.402): the nearest for this tide. One cell a step, round and round the nine about the eye (the first look at a cell reads its floor); at the end of each round the nearest within WHL.live is what should be running.
+// When that is another, and nearer than the one running by more than WHL.over, the one running spins down over its usual ease and the next starts from nothing; turned back to before then, it spins up again. None is let go with
+// you in its water: the sites are 150 m apart or more, so within WHL.out cores (99 m) of one no other is nearer by over 48 m. To v11.401 the first one the round met was kept to WHL.far: at two spots in three near a whirlpool
+// another ran, half a kilometre off, and the near one stood still. The nine cells reach 600 m at the least: one farther than that may not be the nearest, but the roar ends at 420.
+let whlScan=0,whlBest=null; // the round: which of the nine is next, and the nearest so far
+function whirlSet(q){WHIRL.x=q.x;WHIRL.z=q.z;WHIRL.rc=q.rc;WHIRL.V=q.V;WHIRL.sg=q.sg;WHIRL.d=q.d;WHIRL.id=q.id;WHIRL.w=q.w||0;WHIRL.k=0;WHIRL.go=false;WHIRL.on=true;WHIRL.own=!!q.own;}
+function whirlOff(){WHIRL.on=WHIRL.own=WHIRL.go=false;WHIRL.k=0;WHIRL.id='';WHL_U.uWhl.value.w=0;whlScan=0;whlBest=null;} // and the round from its start: a new game's first is not the menu's frames' to say
+function updateWhirl(dt,x,z){const W=WHIRL,w=tideRate(clockH)>=0?1:-1,run=whirlRun();let D=W.on?hyp2(W.x-x,W.z-z):0;
+  if(!W.own&&D>WHL.far*2){whirlOff();D=0;} // not swum: a cut to another place (a new game, the menu's view, tp)
+  if(!W.own&&run>0){const c=whlScan,q=whirlSite(Math.floor(x/WHL.cell)+c%3-1,Math.floor(z/WHL.cell)+Math.floor(c/3)-1,w);if(q&&hyp2(q.x-x,q.z-z)<(whlBest?hyp2(whlBest.x-x,whlBest.z-z):WHL.live))whlBest=q;
+    whlScan=(c+1)%9;if(whlScan===0){const b=whlBest;whlBest=null;if(W.on)W.go=!!b&&b.id!==W.id&&D-hyp2(b.x-x,b.z-z)>WHL.over;else if(b)whirlSet(b);}}
   if(!W.on)return;
-  const to=W.own?1:(D<WHL.far&&W.id.endsWith(','+w)?run:0);W.k+=clamp(to-W.k,-dt/WHL.ease,dt/WHL.ease);if(W.k<=0&&to<=0){whirlOff();return;}
+  const to=W.own?1:(D<WHL.far&&W.w===w&&!W.go?run:0);W.k+=clamp(to-W.k,-dt/WHL.ease,dt/WHL.ease);if(W.k<=0&&to<=0){whirlOff();return;}
   W.ph=(W.ph+dt*W.V*W.k/W.rc*0.55*W.sg)%(TAU*50);const v=W.V*W.k;WHL_U.uWhl.value.set(W.x,W.z,W.rc*W.sg,v*v/GRAV);WHL_U.uWhT.value.set(W.ph,W.k,W.sg,0);}
 function whirlFade(q){return 1-smooth(0.62*WHL.out,WHL.out,q);}
 // the water's velocity in it at a point, added to `out` (chunks.js currentAt: the player, the animals, the snow, the silt, the sound)
