@@ -121,6 +121,7 @@ function auOcc(e,lx,ly,lz){
   const n=Math.min(40,Math.ceil(d/4)),st=d/n;let c=0;
   for(let i=1;i<n;i++){const s=i*st,x=e.x+dx/d*s,y=e.y+dy/d*s,z=e.z+dz/d*s;if(y<groundAt(x,z)||(s>6&&auSolid(x,y,z))){c++;if(c>=8)break;}}
   return 1-Math.pow(0.85,c);}
+const AU_FALL=18; // m: a placed sound is half as strong this far off as at its own place (below, auTick's e.g)
 function auDist(e,lx,ly,lz){const dx=e.x-lx,dy=e.y-ly,dz=e.z-lz;return Math.sqrt(dx*dx+dy*dy+dz*dz);}
 // ---------- the tick (20 Hz) ----------
 function auTick(dt,P,play){
@@ -176,7 +177,7 @@ function auTick(dt,P,play){
   const gx=groundAt(lx+4,lz)-groundAt(lx-4,lz),gz=groundAt(lx,lz+4)-groundAt(lx,lz-4),gl=Math.hypot(gx,gz)||1,shal=smooth(28,5,TIDE-gh)*expo;
   const swell=0.45+0.55*Math.pow(0.5+0.5*Math.sin(t*WAVES[0].w*0.5+lx*0.01),2);
   AU.surf.x=AU.surfW.x=lx+gx/gl*22;AU.surf.z=AU.surfW.z=lz+gz/gl*22;AU.surf.y=AU.surfW.y=TIDE;{const g=1+K.sea;AU.surf.a=B*0.32*shal*swell*g*(under?1:1.3);AU.surfW.a=B*0.16*shal*swell*g*(under?0.6:1.3);}
-  if(WHIRL.on){const W=WHIRL,d=Math.hypot(W.x-lx,W.z-lz),a=B*0.95*W.k*smooth(420,20,d);if(a>AU.surf.a){AU.surf.x=AU.surfW.x=W.x;AU.surf.z=AU.surfW.z=W.z;AU.surf.y=AU.surfW.y=TIDE-3;AU.surf.a=a;AU.surfW.a=a*0.4;}} // v11.385: the whirlpool's roar is the breakers' bed, where it stands
+  if(WHIRL.on){const W=WHIRL,d=Math.hypot(W.x-lx,W.z-lz),a=B*0.95*W.k*smooth(420,20,d);if(a*(AU_FALL+auDist(AU.surf,lx,ly,lz))>AU.surf.a/swell*0.72*(AU_FALL+Math.hypot(d,TIDE-3-ly))){AU.surf.x=AU.surfW.x=W.x;AU.surf.z=AU.surfW.z=W.z;AU.surf.y=AU.surfW.y=TIDE-3;AU.surf.a=a;AU.surfW.a=a*0.4;}} // v11.385: the whirlpool's roar is the breakers' bed, where it stands: the louder of the two at the ear (v11.403; to v11.401 at their own places, so one 200 m off silenced the surf beside you), the breakers by their mean swell, so the bed does not change hands with every wave
   // 6 the vent: none in the world since v11.280 (TETHYS.md: nothing placed by hand; to v11.279 at ours' chimney, LM.chimney) — its two emitters kept, silent, for the vents a generator will place
   AU.ventR.a=AU.ventB.a=0;
   // 7 the forest: the flora's height in the cells' 4×4 buckets (chunks.js), summed with a reach of 30 m; placed at the weighted centre; loud in a stream, near silent in slack water
@@ -193,7 +194,7 @@ function auTick(dt,P,play){
   for(const e of AU.bodies)if(!e.c)e.a=0;
   // the pool: the audible emitters by their loudness at the ear; the top AU_VN keep or take a voice, the rest give theirs back
   const ems=AU.ems;let nw=0;
-  for(const e of ems){const d=e.d=auDist(e,lx,ly,lz);e.g=e.a*(e.flat?1:1/(1+d/18))*(e.reach?smooth(e.reach,e.reach*0.6,d):1);e.pri=e.g>0.006?e.g:0;} // g: the strength at the ear before occlusion
+  for(const e of ems){const d=e.d=auDist(e,lx,ly,lz);e.g=e.a*(e.flat?1:1/(1+d/AU_FALL))*(e.reach?smooth(e.reach,e.reach*0.6,d):1);e.pri=e.g>0.006?e.g:0;} // g: the strength at the ear before occlusion
   ems.sort((a,b)=>b.pri-a.pri);
   for(const v of AU.voices){if(v.em&&(v.em.pri<=0||ems.indexOf(v.em)>=AU_VN)){v.em.out.disconnect();v.em.voice=null;v.em=null;auP(v.g.gain,0,0.05);}}
   for(let i=0;i<ems.length&&i<AU_VN;i++){const e=ems[i];if(e.pri<=0)break;

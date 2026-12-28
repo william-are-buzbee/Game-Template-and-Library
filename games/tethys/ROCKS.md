@@ -118,6 +118,9 @@ The person, 28 Dec 2026: *"we are ready for the shape of Kona work"*. What it wa
 To v11.400 the small slides stood shoulder to shoulder round the whole island (one every 300 m), so there was no coast left whole. The scars of the great collapses have a shelf at their own shore too. On the benches the flows' ridges stand under a metre, square to the shore, sand in the lowest troughs; on the drop the same ridges are its
 buttresses and chutes. m168 alone, as the slides are.
 
+**Seen** (28 Dec 2026, the person). The three places: *"they look so damn good"*. The step on the surf's side, which the changelog asked about as perhaps too neat: *"i really like the surf side step. as long as it's meant to literally look like a step, then it's perfect."* It is meant to: it stays a clean step, and the coral
+is not to round it off.
+
 **For the coral:** Kona's own follows these parts (the breakers' bench, the second bench, the top of the drop, then none on the sand), and each part is now rock or sand as it is there (`FI.sub`), at its own depth and slope. Nothing about the coral was changed; what grows on rock (the kelp among it) already comes with the new rock.
 
 ## What Earth's coasts say about the shape

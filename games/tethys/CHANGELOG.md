@@ -18628,35 +18628,64 @@ A frame's triangles at gpu.js's places on this volcano: the coast 1.88M → 1.85
 
 **Unseen, ask in this order:** (1) the lee's bench, `at(-31090,-1.7,-38839,-0.70,-0.12,127)`, then swim out over the edge: does it feel like a reef's shelf without its reef? (2) The step on the surf's side, `at(-12758,-7.3,-33162,0.59,-0.15,127)`: too neat? (3) New lava, `at(-10060,-1.7,11177,1.23,-0.12,127)`: does it read as younger? (4) A new game: the picker's three shots, from a little farther round. (5) The coves, as they were? **Next:** the coral and the rest that sits, on this shape.
 
-## v11.402 — the check on the fog's sheets sees again (28 December 2026)
+## v11.402 — go, from low over a place far off, does not jump (28 December 2026)
 
-A test, and nothing in the game. test/depth_page.js's `sheet` holds that a cloud has sheets in it from inside (v11.336, clouds.js `CLD_SHEET`). On 26 December it was found to read the same with them and without, 16.73 and 16.73, and in thick cloud they read well under its limit: 2.0 to 3.1, where v11.336 had written down 7.4.
+(DESIGN "The world from above".) `node test/above.js` run whole failed one check, the trip that starts from a view 90 km off: 61% of the eye's height in one frame, where 25% is the limit. Run in its two halves, as CI runs it, it passed at 18%.
 
-**The sheets have not faded.** v11.336 itself, run again today at its own eye, gives 7.37, so the measure is the same. The code of the sheet is the same in v11.336 and v11.400 but for `turn` (v11.375). In the same solid cloud, at the same twelve places and the same second:
+**It was a real jump.** The first half ends zoomed in, and the view opens at the height it was left at (`ABV.hv`), so the second half's trip set off from 2.3 km up and not from 42. A player gets there with the wheel alone, and it is the plain way to choose a place: out, in again over a far island, two clicks. From there the eye
+went 1.4 km in its first frame, and from 40 km off 39% of its height, from 15 km 32%. Two faults in `abvFrom`: the way sideways was timed by the height alone, 90 km in 1.3 s; and it ran out before the eye was down, so it stopped dead some 25 m up.
 
-| | with the sheets | with `k` 0 | the sheets' share of the brightness |
+**The way back to the animal is one path now** (above.js `abvGo`, `abvFrom`; `ABV_G.rise` 0.9): each moment as far, for how high the eye is, as the last (van Wijk and Nuij, "Smooth and efficient zooming and panning", 2003). From a view nearer than 1.1 of its height it comes down as before, and from straight over the animal it is the old path to
+within rounding. From farther it climbs first, to about 0.45 of how far off it is, as `v` back does. It takes longer for it: 2.9 s from 40 km off and 3.4 s from 90 (`ABV_G.T`'s most is 4.2, 2.7 before); from 42 km up, 2.6 s from 90 km off (2.2 before).
+
+| the most the eye moves in a frame, a share of its height | before | after |
+|---|---|---|
+| the way back alone, 2.3 km up, 90 km off | 61% | 9% |
+| the way back alone, 324 views 2.3 km over the ground round 14 islands: the worst | 41% | 10% |
+| … how many over 25% | 129 | 0 |
+| … how many ran into the ground | 8 | 0 |
+| by the wheel, 90 / 15 km off, the whole trip | 64 / 32% | 18 / 20% |
+
+What is left of the last row is the trip's own start, 20 m up, as it was.
+
+**Cost:** nothing to feel: the path is 34 ns a frame (25 before), and only while the eye is on its way. What is drawn a frame is as it was; there are up to 2 s more of it.
+
+test/above.js has the wheel's way there in its second half, so CI holds it: it fails on v11.400. Tests run: above, whole and in halves, and creative, on both tiers; types, lint, `check:quick`; the flight filmed in the page, looked at; the rest is CI's.
+
+**Unseen, ask in this order:** (1) in creative mode, `v`, the wheel out, in again over a far island, click a place and click it again: does the climb read as going back for the animal, or is it too long? (2) The same from where the view opens, 42 km up over a place on the next island: it was right before, is it still?
+
+## v11.403 — the nearest whirlpool is the one that runs (28 December 2026)
+
+Found while measuring v11.401's sound: a whirlpool stood still 76 m from the tests' stage while another ran 743 m off. The person agreed to the fix as a version of its own. How many whirlpools there are, where they stand and how strong they are is as it was.
+
+**What was wrong,** since v11.385. One whirlpool runs at a time. The nine 600 m cells round the player were looked at one a step, the first site met within 900 m was started, and it was kept until it was 1.1 km off. So which one ran was the order the cells were read in: of 250 spots within 300 m of one, 167 had another running, 550 m off on the mean.
+
+**What it is** (whirl.js `updateWhirl`, `WHL.over`, `WHIRL.go`; WATER.md Part 7 "Which"). A whole round of the nine cells is looked at before anything is chosen, and the nearest for the tide is the one. The round goes on while one runs. When another is nearer by more than 60 m, the one running spins down over its usual 8 seconds, and then the
+other starts from nothing: the funnel, the roar, the pull and the laid weed all follow the strength, so all of them pass through nothing. The sites are 150 m apart or more, so by that margin none is let go while the player is in its water, and halfway between two it does not go back and forth. The one called up in creative is never
+replaced. The tide's turn stops it as before, and starts the ebb's nearest. The round begins again with a new game, so the first one no longer depends on how many frames the menu drew. A cut to another place (a new game at random, `tp`; over 2.2 km) drops the old one at once.
+
+`whirls()` in the console said "running" of every site of the present tide; now only of the one that runs.
+
+**It is met about twice as often now.** While the tide runs (at springs, two thirds of the time), in water 3 to 60 m deep round the young volcano, v11.401 → v11.403:
+
+| | a running one within 100 m | within 300 m | ran when passed within 60 m |
 |---|---|---|---|
-| v11.336 | 3.31 levels | 0.86 | 2.42% |
-| v11.366 | 3.31 | 0.86 | 2.42% |
-| v11.367 | 2.97 | 0.79 | 2.40% |
-| v11.394 (the clouds are v11.400's) | 3.56 | 0.79 | 2.75% |
+| standing, 3,000 spots | 3.0% → 6.7% | 20.6% → 43.0% | |
+| swimming at 6 m/s, 60 swims of 5 min | 2.2% → 4.9% of the time | 17.6% → 35.4% | 8 of 18 → 18 of 18 |
+| at 10 m/s | 2.0% → 5.1% | 17.3% → 31.3% | 10 of 35 → 29 of 35 |
+| at 25 m/s, a flyer's | 2.9% → 4.4% | 22.1% → 32.5% | 47 of 94 → 70 of 94 |
 
-v11.367 took a tenth off in levels and meant to: it made a cloud darker inside. In the real field, v11.336 and v11.347 give the same numbers eye for eye to a tenth, and so do v11.348 and v11.366, and v11.375 and v11.394.
+The fast ones miss some because one must be gone, and the next takes 8 seconds to come up. And every new game a swimmer begins by the islet has one 106 m off, running at 60 to 80% in the first minute: before, it was any of four, 106 to 847 m off, by the frames the picker had drawn. It is out of the picker's shots, and pulls nothing at that distance.
 
-**What was wrong was the eye.**
-- **It has been in clear air since v11.348.** That version gave the clouds their variety, which moved every cloud: 7.37 in v11.347 with the eye in full cloud, 16.88 in v11.348 with none. It held the wind for the `deck` shot, whose eye it had also moved out of cloud, and not for this one, because this one passed: trees and a hillside spread the light more than the sheets do. Since v11.395 the ground there is 78 m over the eye besides.
-- **7.4 was a plain place, not the usual.** What one eye reads goes by where the sheets lie in front of it: 1.0 to 7.6 over 138 eyes inside one cloud, 2.7 the mean. The three of 26 December are ordinary ones.
-- **`FOG_CAP[3]` reads 0 after any frame, in any cloud.** `cloudLid` hands it to the march (`uNearK`) and zeroes it, so that the world's own fog does not lay the cloud a second time. It is 0.0300 before the frame, and the gate was open.
+**The roar and the surf** (audio.js, `AU_FALL`). The roar has no emitter of its own but takes the breakers', and since v11.385 it did so when it was the louder at its own place: a whirlpool 200 m off silenced the surf beside you and was itself some 7 dB quieter by then. With the near one running that would have been met twice as often. The two are compared at the ear now, the breakers by
+their mean swell, so the bed does not change hands with every wave. test/audio.js holds it: at the shore the surf stays at 22 m with a whirlpool at 190, and gives way to one at 30. **One mix moved** (test/sound.json): the coast has its roar back, −33.6 → −29.5 LUFS, v11.400's number, the whirlpool 76 m off. The shore and the canopy are v11.401's to the tenth of a dB (−32.5, −30.2; without this they fell to −33.4 and −30.6).
 
-**What changed** (test/depth_page.js `SHEETV`, `shoot`).
-- The eye is inside a thick cloud over the open deep sea, `at(36000,1121,-32000,-1.33,0,10)` with the wind's offset held (`drift`), as `DECK` has it. No ground, tree or arm is in the frame.
-- The limit is 5, as it was: **7.65 with the sheets, 0.77 with `CLD_SHEET.k` 0.** At `k` 4 it is 4.93, so a third of their strength lost fails too.
-- It fails if the eye is not in full cloud, read from `uNearK`.
-- It draws the frame again in the same page with `k` 0 and fails if that is not flat (2 at most). A check that cannot tell the two is blind, and says so.
-- The shaders' seconds are held (`secs`). The sheets rise with them, so without it a day of another length would have moved them: 2.84 at v11.394, with nothing wrong.
+**What it cost.** `updateWhirl` a step, in node, three runs each: with one running 71 to 76 ns → 60 to 63; swimming into new cells at 6 m/s 0.22 to 0.23 µs → 0.21 to 0.22; at 25 m/s 0.27 to 0.28 → 0.24 to 0.25. The worst step, the first look at a cell, 0.14 to 0.17 ms → 0.14 to 0.20, about 2 cells a minute at 6 m/s and 9 at 25, as before. The cells are kept by a number now, not a string made each
+step. The GPU's counts at the coast, the shore and the canopy are the same to the last one.
 
-**What it cost:** nothing in the game. The test draws three more frames.
+**Checked.** New in test/whirl.js: the nearest runs at the stage on both tides and at 498 seeded spots; one swum to from another 150 m off takes over with no step in the strength or the funnel, and the first does not slacken while the player is in its water; none back and forth halfway; the one called up by hand stays; the tide's turn; the same whatever ran before the game began. On v11.401's code nine of the
+checks fail. The one halfway between two passes there, since nothing ever took over: it fails with the margin at 0 or 30 m. The rest of the node tests, on both tiers where they have them, types, lint, the GPU's counts and the mixes at the coast, the shore, the canopy and the forest. Looked at from the stage: still water before, the funnel and its foam now. The picker's shots of the sea and the air.
 
-**Checked:** with `CLD_SHEET.k` 0 in the source the check fails (0.77); with its eye put back where it stood it fails twice, on the clear air and on the 18.7 levels spread without a sheet; at its new eye it passes on the sources of v11.369 (6.20) and v11.394 (9.23) too. The rest of depth_page (the wood, the canopy, the deck, the far layer), whose shots go through the same function: ok. `check:quick`, the build, lint and types. The rest is CI's.
+**Not checked:** the takeover in motion, and by ear; the person's GPU; the other browser tests, which are CI's.
 
-**Unseen:** nothing to look at.
+**Unseen, ask in this order:** (1) Are there too many now? The person's old question about the start stands, and it is twice as true. (2) At the stage, `tp(5165,600)`, on the rising tide: the one 76 m north. `whirls()` lists the others and says which runs. (3) Swimming from one to the next: does it read as the tide, that one dies behind you and the next wakes as you come?

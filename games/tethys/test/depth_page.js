@@ -18,7 +18,7 @@
 //    check above: the tile's finest octave read at the near steps showed the jitter's grid);
 //  - from 6 km over the deck its far rows are cloud, not haze (v11.333, atmosphere.js VOL_AIR: the far layer);
 //  - inside a cloud by day the fog has sheets in it (v11.336, clouds.js CLD_SHEET), and the march reads them on WebGL2 only: the eye in full cloud, the light
-//    spread by them, and flat when the same page draws it again with CLD_SHEET.k 0 (v11.402: a check that cannot tell the two is blind, and fails);
+//    spread by them, and flat when the same page draws it again with CLD_SHEET.k 0 (v11.432: a check that cannot tell the two is blind, and fails);
 //  - and on any page error. Needs Playwright and cdnjs; `npm run smoke` (CI), not --test. ~3 min.
 //   node test/depth_page.js            BASE=<dir> the same against another tree's sources
 'use strict';
@@ -36,7 +36,7 @@ const DECK={x:-20240,y:1232,z:-27167,yaw:-0.6,pitch:0.25,hour:0.5,box:[450,0,640
 const FARV={x:-41447,y:6000,z:-21851,yaw:0,pitch:-0.1,hour:10,band:[0.58,0.64],std:18.5}; // std: 23 to v11.366 (25.7 there, 19.8 with the clouds lost in haze); since v11.367 the sea between the clouds has haze too: 20.4, and 16.7 with v11.332's haze put back on the clouds
 // inside a cloud by day, looking level (v11.336, clouds.js CLD_SHEET: the in-cloud fog's sheets): over `box` (of the frame) the light smoothed over `lo` px less
 // the same over `hi` (box blurs, at the page's 640 wide: the march's 4×4 jitter out, the gradient toward the sky out) spreads at least `std` levels, the sheets, and
-// at most `flat` with their k 0. The eye (v11.402) is over the open deep sea with full cloud for 480 m ahead, the wind's offset held (`drift`): 7.65, and 0.77
+// at most `flat` with their k 0. The eye (v11.432) is over the open deep sea with full cloud for 480 m ahead, the wind's offset held (`drift`): 7.65, and 0.77
 // with k 0; k 4 is 4.93, and the eye moved 10 m across, 5 m up or down or turned 0.05 rad, 5.5 to 8.0. Nothing else is in the frame, so no ground, tree or arm can stand in for a sheet.
 // To v11.401 it stood in the forest at (−19964, 1232, −27288): 7.37 in v11.336 to 347, and from v11.348, whose variety moved the clouds' field, in clear air, where the trees and
 // the hillside spread 16.9 with the sheets or without. The sheets had not faded (CLOUDS.md, Stage 4, the fog's sheets). How strong they are goes by where they lie:
