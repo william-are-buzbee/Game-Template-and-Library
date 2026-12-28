@@ -67,7 +67,8 @@ is on the clear side.
   The crust is a low lumpy pad of nine sides, its edge under its neighbours'. What did not work: the smooth shapes with their faces hardened (too many small faces: a disco ball); fingers of five sides with a point (quartz) or square and fat (cubes); heads of wide-ended stubs (cut gems, then a football). A bough has to be square, long for its width, and blunt.
 - **The paint** (chunks.js `terrainColor`): the same rule in the ground's own colour, under the pieces and on past them.
 - **What gives way:** nothing of the floor's old plants stands where living coral does, no forest over a good reef, and the loose blocks are under it (`reefOver`).
-- **It is solid** (`reefPush`): a body slides over a mound and not through it. The thin red plates and the crust are not.
+- **It is solid** (`reefPush`): a body slides over a mound and not through it. The thin red plates and the crust are not. To a body on legs it is the ground: it stands on it and climbs it (`reefOverAt`, `reefStep`, v11.436).
+- **It moves nothing.** What is found once by the shape of the ground (the stage, a new game's start, the whirlpools) is found on the rock under it (world.js `rockH`).
 
 The knobs: `RF.patch` (how patchy), `RF.nut`, `RF.surf`, `RF.kn` (the knolls), `RC.g` (how close the pieces), `RC.big` (how many are half as big again), `RC_TINT`, `RC_BRIGHT`, `RC_RARE` (the colours).
 
@@ -84,8 +85,11 @@ The rule had no island in it, so taking the bounds away was most of the work: do
 
 **Where there is none, on purpose:** the rich-water sides (weed), the lagoons' floors and the old high islands' wide shelves (sand: a seventh to a quarter of m109's shallows are rock).
 
+**Less of it (the person, 28 Dec 2026).** Too busy, and the thickets and the heads read as whiffle balls; the shelves and what has a stalk read well. `RC.amt` is how much of each form there is (heads and thickets 0, the rest 0.6, the mats 1), taken out by whole patches (`rcKeep`); the effects list has a slider for each until it is settled, and then it goes into the forms' own shares and the sliders go.
+
 ## Open
 
+- **Next, the mats** (the person, the same day): seams between the pads, and they come in at 80 m. A skin laid on the ground in place of pads: one piece, seen as far as the ground is, thick at an edge and hanging over it.
 - **The person's:** muted enough, or too dull; the knolls, more or fewer; the spurs, deeper or shallower.
 - **Pinnacles in the lagoons:** an atoll's lagoon has heads standing on its sand, and ours has none of this kind.
 - **The old ornaments** (tables, horns, domes: `REEF.md`, reef.js): which are still wanted as the few giants on top.

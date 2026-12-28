@@ -1,12 +1,12 @@
 // test/coral.js — the reef is the ground (v11.404; world.js RF, reefAt, reefLand; src/coral.js; CORAL.md). 1. The rule: living cover between nothing and RF.most, its forms' shares whole; none over the lowest tide or on sand; the forms in their order by depth, the red farmer last and only where the green light is going.
 // 1b. By the island (v11.436): an atoll's own limestone is nearly closed over, the young volcano's lava about half; 1c. the spurs: down an atoll's open front, their grooves sand; none on lava, none in a lagoon. 2. What it built keeps under the lowest tide. 3. The pieces: closed skins facing out, whole numbers, no more triangles than the frame was priced at; all cut (each triangle its own normal and one colour); each as tall as RC.tall says; and each corner's place in the next copy is where that copy has it, no triangle starting in a later one, so a change of copy shows nothing. 4. A cell's pieces: the same built twice, to the bit; on the ground, not over it nor under;
-// as much living as the rule says; none standing on end; no plant of the floor grown through them. 5. A body is put out of one it is in and left alone over it. 6. Drawn: only where there is reef, near ones whole and far ones not, nothing chosen again while the eye is still, chosen again when it turns, rolls or its lens changes; a square changes copy only where its corners are all in their last place; far off fewer are drawn, those of the lowest rank; out to where the haze has them. In --test.
+// as much living as the rule says; none standing on end; no plant of the floor grown through them. 5. A body is put out of one it is in and left alone over it; 5b. one on legs stands on it. 6b. The effects list's sliders: how much of each form, by patches. 7. The reef does not move the stage. 6. Drawn: only where there is reef, near ones whole and far ones not, nothing chosen again while the eye is still, chosen again when it turns, rolls or its lens changes; a square changes copy only where its corners are all in their last place; far off fewer are drawn, those of the lowest rank; out to where the haze has them. In --test.
 'use strict';
 const fs=require('fs'),path=require('path'),os=require('os');
 const ROOT=path.join(__dirname,'..');
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
-js+='\nglobal.__C={sample,RF,RC,FI,reefAt,ISLANDS,reefLand,reefPush,reefDraw,RC_D,RC_U,RC_PK,rcShare,Q,CORAL,CELL,chunks,cellOf,ckey,loadChunkNow,unloadChunk,camera,V3,ORIGIN};';
+js+='\nglobal.__C={sample,RF,RC,FI,reefAt,ISLANDS,reefLand,reefPush,reefOverAt,reefStep,rcKeep,reefAmt,FX,solidPush,legs:v=>{reefLegs=v;},STAGE,reefDraw,RC_D,RC_U,RC_PK,rcShare,Q,CORAL,CELL,chunks,cellOf,ckey,loadChunkNow,unloadChunk,camera,V3,ORIGIN};';
 const tmp=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'tethys-coral-')),'bundle.js');fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
 const log=console.log;console.log=()=>{};console.warn=()=>{};require('./stub.js');require(tmp);console.log=log;
 const Z=global.__C,{RF,RC,FI}=Z;let fails=0;const ok=(c,m)=>{log((c?'  ok   ':'  FAIL ')+m);if(!c)fails++;};
@@ -23,7 +23,7 @@ for(let x=X0-R0-60;x<=X0+R0+60;x+=4)for(let z=Z0-R0-60;z<=Z0+R0+60;z+=4){const s
   const M=G.filter(g=>Math.hypot(g.x-X0,g.z-Z0)<R0&&g.sub>RF.hard[1]),at=(a,b)=>{const v=M.filter(g=>-g.h>=a&&-g.h<b);return v.reduce((s,g)=>s+g.c,0)/v.length;},c=[[5,8],[12,17],[22,30],[40,55]].map(([a,b])=>at(a,b));
   ok(c[1]>0.45&&c[2]>0.45&&c[0]<c[1]&&c[3]<c[2]&&c[1]<0.75,'on the rock: '+c.map(v=>(100*v).toFixed(0)+'%').join(', ')+' living at 5–8, 12–17, 22–30 and 40–55 m (Kona\'s best sites are over half; the surf and the dark take the ends)');}
 // 1b, 1c. by the island. An island's shallows: points round it on rock at 8 to 17 m
-const isle=id=>Z.ISLANDS.find(r=>r.id===id),off=fn=>{const t=RF.top,l=RF.spur.lime;RF.top=-1e9;RF.spur.lime=[2,3];const v=fn();RF.top=t;RF.spur.lime=l;return v;}; // off: the ground as it is with no reef on it
+const isle=id=>Z.ISLANDS.find(r=>r.id===id),off=fn=>{RF.on=false;const v=fn();RF.on=true;return v;}; // off: the ground as it is with no reef on it
 {const on=id=>{const R=isle(id);let n=0,c=0;for(let i=0;i<360;i++)for(let k=0;k<70;k++){const a=(i+0.37*k)*Math.PI/180,q=R.reach*(0.2+0.8*k/70),s=Z.sample(R.x+q*Math.cos(a),R.z+q*Math.sin(a));if(s.h>-8||s.h<-17||s.f[FI.sub]<RF.hard[1])continue;n++;c+=Z.reefAt(R.x+q*Math.cos(a),R.z+q*Math.sin(a),s.h,s.f).c;}return [n,c/n];};
   const V=on('m168'),A=['m88','m93','m117'].map(on),m=A.reduce((s,a)=>s+a[1],0)/3;ok(V[0]>30&&A.every(a=>a[0]>30)&&m>0.75&&V[1]>0.35&&m>1.35*V[1],'an atoll\'s rock at 8 to 17 m is '+(100*m).toFixed(0)+'% living, the young volcano\'s '+(100*V[1]).toFixed(0)+'% (all round it, its rich sides too)');}
 {const front=(id,a,d)=>{const R=isle(id),X=q=>R.x+q*Math.cos(a),Y=q=>R.z+q*Math.sin(a);let q=R.reach;off(()=>{while(q>50&&Z.sample(X(q),Y(q)).h<-2)q-=6;while(Z.sample(X(q),Y(q)).h>-d)q+=2;});const L=[];for(let k=-80;k<=20;k++){const b=a+k/q,x=R.x+q*Math.cos(b),z=R.z+q*Math.sin(b),s=Z.sample(x,z),h=s.h,e=s.f[FI.sub];L.push([h-off(()=>Z.sample(x,z).h),e,h]);}return L;};
@@ -52,7 +52,10 @@ const ci=Z.cellOf(X0-30),cj=Z.cellOf(Z0+110),key=Z.ckey(ci,cj);Z.loadChunkNow(ci
 // 5. a body
 {const F=ch.reef,nb=F.nb;let n=-1;for(let b=0;b<nb*nb&&n<0;b++)for(let q=F.S[b*RC.n+1];q<F.S[b*RC.n+2];q++)if(F.M[q*16+5]>1){n=q;break;}
   const x=ch.x0+F.M[n*16+12],y=F.M[n*16+13],z=ch.z0+F.M[n*16+14],p=Z.V3(x,y+0.1,z),v=Z.V3(0,-3,0),r=Z.reefPush(ch,p,0.3,v),q=Z.V3(x,y+3,z);
-  ok(r&&p.y>y+0.55&&p.y<y+1.4&&v.y>-1.2,'a body of 0.3 m inside a mound is put '+(p.y-y).toFixed(2)+' m up and stops falling');ok(!Z.reefPush(ch,q,0.3,null)&&q.y===y+3,'one three metres over it is left alone');}
+  ok(r&&p.y>y+0.55&&p.y<y+1.4&&v.y>-1.2,'a body of 0.3 m inside a mound is put '+(p.y-y).toFixed(2)+' m up and stops falling');ok(!Z.reefPush(ch,q,0.3,null)&&q.y===y+3,'one three metres over it is left alone');
+  // 5b. to a body on legs it is the ground
+  const g=ch.h(x,z),o=Z.reefOverAt(x,z,g),w=Z.V3(x,y+0.1,z),b={reefY:0};let up=0;for(let i=0;i<120;i++){const was=b.reefY;Z.reefStep(b,x,z,g,1/60);up=Math.max(up,b.reefY-was);}Z.legs(true);Z.solidPush(w,0.3,null,null,true);Z.legs(false);
+  ok(o>0.2&&o<2.5&&Math.abs(b.reefY-o)<0.01&&up<0.1*o,'a body on legs stands on it, '+o.toFixed(2)+' m over the ground there, and comes up to that by steps of '+(100*up).toFixed(0)+' cm at the most');ok(w.x===x&&w.y===y+0.1&&w.z===z,'and is not shoved off it');}
 // 6. drawn
 {const D=Z.RC_D,cam=Z.camera,kn=Z.Q.lodNear,look=(x,y,z,yaw,roll,lens)=>{const e=cam.matrixWorld.elements,c=Math.cos(yaw||0),s=Math.sin(yaw||0),u=Math.cos(roll||0),v=Math.sin(roll||0);[c*u,v,-s*u,0,-c*v,u,s*v,0,s,0,c,0,x-Z.ORIGIN.x,y,z-Z.ORIGIN.z,1].forEach((q,i)=>e[i]=q);const p=cam.projectionMatrix.elements;p[0]=0.8*(lens||1);p[5]=1.4*(lens||1);Z.reefDraw();};
   const x=X0-30,z=Z0+130,y=ch.h(x,z)+3;look(x,y,z);const b=D.built,n=D.tot,t=D.tris,N=c=>D.m.reduce((s,m,q)=>s+(m&&m.visible&&Z.CORAL[q].c===c?m.count:0),0),near=N(0);look(x,y,z);
@@ -61,5 +64,12 @@ const ci=Z.cellOf(X0-30),cj=Z.cellOf(Z0+110),key=Z.ckey(ci,cj);Z.loadChunkNow(ci
   // every piece drawn as a copy is past where the copy before it ends, but for RC.move
   let early=0;const eye=[x,y,z],M=[0,1,2].map(c=>1/Z.RC_U.morph[c].value.y+Z.RC_U.morph[c].value.x);D.m.forEach((m,q)=>{if(!m||!m.visible)return;const c=Z.CORAL[q].c,I=m.instanceMatrix.array;for(let i=0;i<m.count;i++){const d=Math.hypot(I[i*16+12]+Z.ORIGIN.x-eye[0],I[i*16+13]-eye[1],I[i*16+14]+Z.ORIGIN.z-eye[2]);if(c&&d<M[c-1]+RC.move)early++;}});
   ok(!early&&M[0]<RC.d[0]*kn-RC.move&&M[1]<RC.d[1]*kn-RC.move,'no piece changes copy before its corners are in their last places');ok(Z.rcShare(RC.d[2],1)<0.35&&Z.rcShare(RC.thin[0]*0.9,1)===1,'at '+RC.d[2]+' m '+(100*Z.rcShare(RC.d[2],1)).toFixed(0)+'% of them are left, each wider for it');
+  // the sliders: how much of each form, taken out by the patch
+  {const F=Z.FX,K=['rfHead','rfDome','rfBush','rfShelf','rfRed','rfMat'],was=K.map(k=>F[k]),of=k=>D.m.reduce((s,m,q)=>s+(m&&m.visible&&(q/3|0)===k?m.count:0),0),set=(k,v)=>{F[K[k]]=v;Z.reefAmt();look(x,y,z);return of(k);};
+    const bush=of(2),dome=[0,0.3,0.6,1].map(v=>set(1,v));set(2,1);const all=of(2);let edge=0,mid=0;const E=ch.reef;for(let b=0;b<E.nb*E.nb;b++){const q=Z.rcKeep(E.P[b],1);if(q>0&&q<1)edge++;else mid++;}K.forEach((k,i)=>F[k]=was[i]);Z.reefAmt();look(x,y,z);
+    ok(bush===0&&all>50,'no thickets as it comes, and '+all+' with their slider up');ok(dome[0]===0&&dome[1]<dome[2]&&dome[2]<dome[3]&&mid>0.3*(mid+edge),'domes '+dome.join(', ')+' at 0, 0.3, 0.6 and 1 of them, whole patches gone first');
+    const R=ch.reef;let k2=-1;for(let b=0;b<R.nb*R.nb&&k2<0;b++)for(let n=R.S[b*RC.n+2];n<R.S[b*RC.n+3];n++){k2=n;break;}F.rfMat=F.rfDome=F.rfShelf=F.rfRed=0;Z.reefAmt();const px=ch.x0+R.M[k2*16+12],pz=ch.z0+R.M[k2*16+14],o=Z.reefOverAt(px,pz,ch.h(px,pz));K.forEach((k,i)=>F[k]=was[i]);Z.reefAmt();ok(k2>=0&&o===0,'what is not drawn is not met');}
   look(X0+9000,-10,Z0);ok(D.tot===0&&D.m.every(m=>!m||!m.visible),'and nothing of it is drawn 5 km off');}
+// 7. what is found once by the shape of the ground is found on the rock: the reef over it does not move it (v11.436: it had sent the stage 9 km down the coast)
+{const S=require('./places.js').stage;ok(Math.hypot(Z.STAGE.x-S[0],Z.STAGE.z-S[1])<1&&Z.sample(S[0],S[1]).h-off(()=>Z.sample(S[0],S[1]).h)>0.2,'the stage is where it was, ('+Z.STAGE.x+', '+Z.STAGE.z+'), with a reef on it');}
 log(fails?'coral: '+fails+' FAILED':'coral: ok');process.exit(fails?1:0);

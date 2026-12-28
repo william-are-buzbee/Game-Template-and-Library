@@ -182,7 +182,7 @@ ok(RB.struck.every(q=>RB.recs.some(r=>r.id===q.by)||q.by==='platform'),`${RB.str
 // v11.114: where records meet, the fill (smax's knee) stops at FILL_TOP: above it the ground is the highest record's own, so no land stands where
 // no record has land — to v11.113 coalesced banks' lagoons (−20) met at up to +90, hundreds of km² of plateau the model has not got
 // v11.436: a reef builds on that ground, and by the waves, so both of these ask it with the reef off (`bare`), and the reef's own share is held beside them
-const bare=on=>{const F=G.RF;if(on){bare.k=[F.top,F.spur.lime];F.top=-1e9;F.spur.lime=[2,3];}else{F.top=bare.k[0];F.spur.lime=bare.k[1];}};
+const bare=on=>{G.RF.on=!on;};
 {let n=0,over=0,land=0,worst=-1e9,at='',rn=0,ru=0,rd=0,rt=-1e9;const I={};for(let x=G.WX0+200;x<G.WX1;x+=400)for(let z=G.WZ0+200;z<G.WZ1;z+=400){const hr=G.sample(x,z).h;let h=hr;if(hr<G.RF.top+1&&hr>G.RF.land[3]-6){bare(1);h=G.sample(x,z).h;bare(0);if(h!==hr){rn++;ru=Math.max(ru,hr-h);rd=Math.max(rd,h-hr);rt=Math.max(rt,hr>h?hr:-1e9);}}if(h<=G.FILL_TOP)continue;n++;if(h>0)land++;
     let own=G.rgPlat(x,z,{});for(const i of G.recsAt(x,z)){const R=G.ISLANDS[i];if(Math.hypot(x-R.x,z-R.z)>R.reach*R.sc)continue;G.islandH(R,x,z,I);if(I.h>own)own=I.h;}
     if(h>own+0.01){over++;if(h-own>worst){worst=h-own;at=`(${(x/1000).toFixed(1)}, ${(z/1000).toFixed(1)}) km`;}}}

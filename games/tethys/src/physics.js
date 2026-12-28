@@ -81,7 +81,7 @@ function solidPush(p,pad,vel,extra,noPad,own){ // own (v11.52): only extra's has
     let moved=false;
     for(let n=-1;n<=(own?-1:8);n++){
       let ch;if(n<0)ch=extra;else{ch=A[n];if(!ch)continue;}
-      if(ch&&ch.reef&&reefPush(ch,p,pad,vel))moved=true; // v11.404: the reef's own (coral.js)
+      if(ch&&ch.reef&&!reefLegs&&reefPush(ch,p,pad,vel))moved=true; // v11.404: the reef's own (coral.js); not for a body on legs, to which it is the ground (v11.436)
       if(!ch||!ch.solids.length)continue;
       const mg=ch.solidR+pad;if(p.x<ch.x0-mg||p.x>ch.x0+CELL+mg||p.z<ch.z0-mg||p.z>ch.z0+CELL+mg)continue;
       const i0=clamp(Math.floor((p.x-pad-ch.x0)/HB),0,HN-1),i1=clamp(Math.floor((p.x+pad-ch.x0)/HB),0,HN-1),j0=clamp(Math.floor((p.z-pad-ch.z0)/HB),0,HN-1),j1=clamp(Math.floor((p.z+pad-ch.z0)/HB),0,HN-1);
