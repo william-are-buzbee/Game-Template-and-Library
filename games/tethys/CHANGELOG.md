@@ -18593,3 +18593,29 @@ fight, the ground 2.1% of the frame before and 2.5% now). The GPU's own time was
 
 **Unseen, ask in this order:** (1) the person's #3, `at(5463,-26.6,-2183,1.07,0.01,127)`, and the cove, `at(-5467,-35.9,14166,0.42,0.02,127)`: is the line between sand and rock right? (2) The wall, `at(-42629,-44.2,-20629,2.96,-0.11,127)`: plain now; enough fallen rock at its foot? (3) Too smooth close up, like clay? The
 grain is off, as asked. (4) Any stutter while swimming fast along a coast: a cell takes up to a third longer to build. **Next:** the shape of Kona's coast in the ground itself, a shelf, a small cliff, the drop, different round the island (ROCKS.md "What Earth's coasts say"), before the coral.
+
+## v11.402 — go, from low over a place far off, does not jump (28 December 2026)
+
+(DESIGN "The world from above".) `node test/above.js` run whole failed one check, the trip that starts from a view 90 km off: 61% of the eye's height in one frame, where 25% is the limit. Run in its two halves, as CI runs it, it passed at 18%.
+
+**It was a real jump.** The first half ends zoomed in, and the view opens at the height it was left at (`ABV.hv`), so the second half's trip set off from 2.3 km up and not from 42. A player gets there with the wheel alone, and it is the plain way to choose a place: out, in again over a far island, two clicks. From there the eye
+went 1.4 km in its first frame, and from 40 km off 39% of its height, from 15 km 32%. Two faults in `abvFrom`: the way sideways was timed by the height alone, 90 km in 1.3 s; and it ran out before the eye was down, so it stopped dead some 25 m up.
+
+**The way back to the animal is one path now** (above.js `abvGo`, `abvFrom`; `ABV_G.rise` 0.9): each moment as far, for how high the eye is, as the last (van Wijk and Nuij, "Smooth and efficient zooming and panning", 2003). From a view nearer than 1.1 of its height it comes down as before, and from straight over the animal it is the old path to
+within rounding. From farther it climbs first, to about 0.45 of how far off it is, as `v` back does. It takes longer for it: 2.9 s from 40 km off and 3.4 s from 90 (`ABV_G.T`'s most is 4.2, 2.7 before); from 42 km up, 2.6 s from 90 km off (2.2 before).
+
+| the most the eye moves in a frame, a share of its height | before | after |
+|---|---|---|
+| the way back alone, 2.3 km up, 90 km off | 61% | 9% |
+| the way back alone, 324 views 2.3 km over the ground round 14 islands: the worst | 41% | 10% |
+| … how many over 25% | 129 | 0 |
+| … how many ran into the ground | 8 | 0 |
+| by the wheel, 90 / 15 km off, the whole trip | 64 / 32% | 18 / 20% |
+
+What is left of the last row is the trip's own start, 20 m up, as it was.
+
+**Cost:** nothing: a few more sums a frame while the eye is on its way.
+
+test/above.js has the wheel's way there in its second half, so CI holds it: it fails on v11.400. Tests run: above, whole and in halves, and creative, on both tiers; types, lint, `check:quick`; the flight filmed in the page, looked at; the rest is CI's.
+
+**Unseen, ask in this order:** (1) in creative mode, `v`, the wheel out, in again over a far island, click a place and click it again: does the climb read as going back for the animal, or is it too long? (2) The same from where the view opens, 42 km up over a place on the next island: it was right before, is it still?

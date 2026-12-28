@@ -4,6 +4,8 @@ Where things stand: the latest versions, what to ask the person, what is open. C
 CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
 Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
 
+**v11.402 (28 Dec 2026): `go` from low over a place far off** (above.js `abvGo`, `abvFrom`, `ABV_G.rise`; test/above.js). From the view above, zoomed in on a place far away, the way back to the animal jumped 1.4 km in its first frame. It climbs first now. (v11.401 is the young volcano's shelf, a pull request of its own.) Ask: zoom out, in on a far island, click twice: is the way back to the animal too long now (3.4 s from 90 km off, 1.3 before)?
+
 **v11.400 (27 Dec 2026): the ground drawn as ground** (ROCKS.md "Built: the ground drawn as ground"; chunks.js `FINE`, `fineGrid`, `ch.hf`, `buildTerrain`, `placeCliffs`/`TAL`; scene.js `SRL`; flora.js `WORN`, `smooth3`, `REST_SLOPE`; test/ground.js). The person: *"we can't be having these triangles about"*. The ground is asked down to 1.1 m where it bends, and that is what is drawn, touched and grown on; smooth-lit; sand and rock meet at a line; no slabs on walls, fallen blocks at their feet, loose rock worn round. Next: the shape of Kona's coast in the ground itself (ROCKS.md "What Earth's coasts say"), before the coral. Ask: `at(5463,-26.6,-2183,1.07,0.01,127)`, is the line between sand and rock right; too smooth up close, like clay; enough fallen rock at the walls' feet, or too much?
 
 **v11.399 (27 Dec 2026): a day twice as long** (world.js `DAY_MIN` 80; save.js `slotDay`, a save's `day`). The person: the timescale "feels too fast"; double the day "for now". The tide, the weather, the gales and every life's days go with the one clock; the waves, the wind and the clouds are real time and as they were. An old save is put onto the new clock as it opens. Next: the ground under the sea drawn smooth, with a line between sand and rock, and finer where it bends (on `claude/tethys-smooth-ground`). Ask: is a day of 80 minutes right, or longer still; are hunger and growing up too slow now; is a 50-minute gale too long?
@@ -12,10 +14,9 @@ Add the new version's paragraph at the top; take out what is no longer true; kee
 
 **v11.397 (27 Dec 2026): the layers' edge** (scene.js `rkN`; test/layers_page.js; test/flatten.js also fails when a program does not link). The painted layers of a wall stepped by up to 29 m along six lines across the world, one of them down m168's wall. And the basalt columns, built on three pull requests and closed unmerged: what they taught is ROCKS.md "Tried". Next: v11.398's. Ask: `at(-20930,520,40,-1.35,-0.02,37)`, do the layers run through?
 
-**v11.396 (26 Dec 2026): what the ground is made of** (ROCKS.md, step 1 of 4; world.js `FI` lime/cut/pil/wth, `ROCK`, `rockAt`, `rockName`, `rockTint`; region.js `ws`, `dead`, `L.wear`; chunks.js `terrainColor`, `SAND_K`, `CINDER`; far.js; main.js `rock()`). One rule from what a spot has been through decides its rock, for the ground and every loose block, near and far: black shields, rusted old islands, a cooked core, black pillow lava, limestone reefs, sand of whatever stands above. No shape moved. Next: v11.397's; later pale lava with obsidian and tuff, then the ridge with its vents and copper. Ask: do the islands read as different; is the cinder too red; is a young island's dark water right?
-
 ## Open
 
+- **From v11.396, still to ask:** do the islands read as different; is the cinder too red; is a young island's dark water right?
 - **From v11.393, still to ask:** one place and one shot for every start now: right? The swimmers' first view.
 - **From v11.391, still to ask:** does the glow round the animal look right; bright enough in the deep?
 - **From v11.395, a blind check:** test/depth_page.js's `sheet` (the in-cloud fog's sheets, v11.336) reads the same with the sheets and without,
