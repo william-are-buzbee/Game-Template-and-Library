@@ -18628,7 +18628,7 @@ A frame's triangles at gpu.js's places on this volcano: the coast 1.88M → 1.85
 
 **Unseen, ask in this order:** (1) the lee's bench, `at(-31090,-1.7,-38839,-0.70,-0.12,127)`, then swim out over the edge: does it feel like a reef's shelf without its reef? (2) The step on the surf's side, `at(-12758,-7.3,-33162,0.59,-0.15,127)`: too neat? (3) New lava, `at(-10060,-1.7,11177,1.23,-0.12,127)`: does it read as younger? (4) A new game: the picker's three shots, from a little farther round. (5) The coves, as they were? **Next:** the coral and the rest that sits, on this shape.
 
-## v11.402 — the nearest whirlpool is the one that runs (28 December 2026)
+## v11.403 — the nearest whirlpool is the one that runs (28 December 2026)
 
 Found while measuring v11.401's sound: a whirlpool stood still 76 m from the tests' stage while another ran 743 m off. The person agreed to the fix as a version of its own. How many whirlpools there are, where they stand and how strong they are is as it was.
 
@@ -18640,7 +18640,7 @@ replaced. The tide's turn stops it as before, and starts the ebb's nearest. The 
 
 `whirls()` in the console said "running" of every site of the present tide; now only of the one that runs.
 
-**It is met about twice as often now.** While the tide runs (at springs, two thirds of the time), in water 3 to 60 m deep round the young volcano, v11.401 → v11.402:
+**It is met about twice as often now.** While the tide runs (at springs, two thirds of the time), in water 3 to 60 m deep round the young volcano, v11.401 → v11.403:
 
 | | a running one within 100 m | within 300 m | ran when passed within 60 m |
 |---|---|---|---|

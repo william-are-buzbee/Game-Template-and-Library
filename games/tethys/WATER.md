@@ -481,7 +481,7 @@ the places are read off them (`whirlSite`): 24 to 85 m of water, at least three 
 
 **When.** With the tide's rate (`WHL.on`): nothing at slack water, whole by half of it. The strength follows the hour, so a pass can be learnt.
 
-**Which** (v11.402). One runs at a time: the nearest for the tide, within 900 m. The nine 600 m cells round the player are looked at one a step; when another turns out nearer by more than 60 m (`WHL.over`), the one running spins down over its 8 s and that one starts from nothing. The sites are 150 m apart or
+**Which** (v11.403). One runs at a time: the nearest for the tide, within 900 m. The nine 600 m cells round the player are looked at one a step; when another turns out nearer by more than 60 m (`WHL.over`), the one running spins down over its 8 s and that one starts from nothing. The sites are 150 m apart or
 more, so by that margin none is ever let go while you are in its water, and halfway between two it does not go back and forth. To v11.401 the first one found was kept until it was 1.1 km off, and at two spots in three near a whirlpool that was another one.
 
 **The water.** Vatistas' vortex: a core that turns whole, 1/r outside it. In at the top, down in the core, out along the floor. The dip of the face is that spin's own pressure, V²/g·atan(1/q²), in the sim and in the shader alike. No more than 42% of

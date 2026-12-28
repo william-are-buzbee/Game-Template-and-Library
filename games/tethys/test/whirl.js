@@ -1,4 +1,4 @@
-// Headless check of the whirlpools and of what a waterspout throws (v11.385, src/whirl.js, src/spout.js): where they are found and when they run, which one runs (v11.402), that the funnel seen is the spin felt, and the player's own
+// Headless check of the whirlpools and of what a waterspout throws (v11.385, src/whirl.js, src/spout.js): where they are found and when they run, which one runs (v11.403), that the funnel seen is the spin felt, and the player's own
 // code swum through one: what hands off does, that swimming across the spin gets every founder out, that nothing wounds but rock. `node test/whirl.js`; TIER=low. LOG=1 prints the rides.
 const fs=require('fs'),path=require('path'),ROOT=path.join(__dirname,'..');
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
@@ -15,7 +15,7 @@ ok(sites.length>=8&&sites.length<=120&&fl>0&&fl<sites.length,sites.length+' plac
 // 2 when: with the tide, off at slack
 {const q=sites[0];let on=0,n=0,slack=0,wrong=0;X.whirlOff();for(let s=0;s<X.TIDE_P/X.CLOCK_RATE;s+=1){X.setT(s);X.updateWhirl(1,q.x+50,q.z);n++;const r=X.tideRate(s*X.CLOCK_RATE);if(W.on&&W.k>0.5)on++;if(Math.abs(r)<0.1&&W.k>0.25)slack++;if(W.on&&W.id===q.id&&W.k>0.5&&r*q.w<0)wrong++;}
   ok(on/n>0.2&&on/n<0.95&&slack===0&&wrong===0,'over a tide one runs near it '+T(100*on/n,0)+'% of the time, '+T(on/60,0)+' minutes in '+T(n/60,0)+', none at slack water');}
-// 2b which one (v11.402): the nearest for the tide; a nearer one takes over by the ease; no back and forth between two; an own one stays
+// 2b which one (v11.403): the nearest for the tide; a nearer one takes over by the ease; no back and forth between two; an own one stays
 {const near=(x,z,w)=>{let q=null,m=1e9;const i=Math.floor(x/L.cell),j=Math.floor(z/L.cell);for(let v=-2;v<=2;v++)for(let u=-2;u<=2;u++){const p=X.whirlSite(i+u,j+v,w),d=p?Math.hypot(p.x-x,p.z-z):1e9;if(d<m){m=d;q=p;}}return {id:q&&q.id,d:m};};
   const mid=w=>{let s=0;while(!(X.tideRate(s*X.CLOCK_RATE)*w>0.8))s+=5;return s;},H=1/60,stand=(x,z,s)=>{for(let i=0;i<s*60;i++)X.updateWhirl(H,x,z);},Z=X.STAGE;
   for(const w of [1,-1]){X.setT(mid(w));X.whirlOff();stand(Z.x,Z.z,10);const n=near(Z.x,Z.z,w);ok(W.on&&W.id===n.id&&W.k===1,'at the stage on the '+(w>0?'flood':'ebb')+' the nearest runs, '+T(n.d,0)+' m off ('+(W.on?T(Math.hypot(W.x-Z.x,W.z-Z.z),0)+' m the one that does':'none does')+')');}

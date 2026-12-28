@@ -22,7 +22,7 @@ function whirlSite(i,j,w){const key=((i+2048)*4096+j+2048)*2+(w>0?1:0);let q=WHL
     best=d/m;const r=mulberry(hashStr('whirl:'+id));q={x:x,z:z,d:d,V:Math.min(lerp(WHL.v[0],WHL.v[1],clamp((best-WHL.drop)/6,0,1)),Math.sqrt(WHL.dip*d*GRAV/1.571)),rc:lerp(WHL.rc[0],WHL.rc[1],r()),sg:r()<0.5?-1:1,id:id,w:w,drop:best};}
   if(WHL_CELLS.size>900)WHL_CELLS.clear();WHL_CELLS.set(key,q);return q;}
 function whirlRun(){return smooth(WHL.on[0],WHL.on[1],Math.abs(tideRate(clockH)));} // how far the tide has spun them up: nothing at slack water
-// Which one runs (v11.402): the nearest for this tide. One cell a step, round and round the nine about the eye (the first look at a cell reads its floor); at the end of each round the nearest within WHL.live is what should be running.
+// Which one runs (v11.403): the nearest for this tide. One cell a step, round and round the nine about the eye (the first look at a cell reads its floor); at the end of each round the nearest within WHL.live is what should be running.
 // When that is another, and nearer than the one running by more than WHL.over, the one running spins down over its usual ease and the next starts from nothing; turned back to before then, it spins up again. None is let go with
 // you in its water: the sites are 150 m apart or more, so within WHL.out cores (99 m) of one no other is nearer by over 48 m. To v11.401 the first one the round met was kept to WHL.far: at two spots in three near a whirlpool
 // another ran, half a kilometre off, and the near one stood still. The nine cells reach 600 m at the least: one farther than that may not be the nearest, but the roar ends at 420.
