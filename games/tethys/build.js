@@ -18,8 +18,12 @@ const write=(p,s)=>fs.writeFileSync(path.join(ROOT,p),s,'utf8');
 
 const ORDER=read('src/order.txt').split('\n').map(l=>l.trim()).filter(l=>l&&!l.startsWith('#'));
 const parts={};for(const n of ORDER)parts[n]=read('src/'+n+'.js');
-// the build's version (v11.191): the CHANGELOG's last heading, for the flight recorder's reports (src/rec.js REC.v); 'dev' where nothing says (the tests, the benches)
-const VERSION=(read('CHANGELOG.md').match(/^## (v[0-9][0-9.]*)/gm)||['## dev']).pop().slice(3);
+// the build's version (v11.191): the highest number in changes/ (one file a version, named for its pull request: changes/README.md), or the CHANGELOG's last
+// heading where that is higher; for the flight recorder's reports (src/rec.js REC.v). 'dev' where nothing says (the tests, the benches)
+const verCmp=(a,b)=>{const A=a.slice(1).split('.').map(Number),B=b.slice(1).split('.').map(Number);for(let i=0;i<3;i++){const d=(A[i]||0)-(B[i]||0);if(d)return d;}return 0;};
+const CHANGES=fs.existsSync(path.join(ROOT,'changes'))?fs.readdirSync(path.join(ROOT,'changes')).map(f=>/^(v[0-9]+(?:\.[0-9]+)+)\.md$/.exec(f)).filter(Boolean).map(m=>m[1]):[];
+for(const v of CHANGES)if(!read('changes/'+v+'.md').startsWith('## '+v+' '))throw new Error('changes/'+v+'.md does not start with "## '+v+' — title (date)"');
+const VERSION=CHANGES.concat((read('CHANGELOG.md').match(/^## v[0-9][0-9.]*/gm)||[]).slice(-1).map(h=>h.slice(3))).sort(verCmp).pop()||'dev';
 const STAMP='<script>window.TETHYS_BUILD={v:"'+VERSION+'"};</script>\n';
 // the world cache's key (v11.214, loader.js, src/wcache.js): the game's code and three.js's address hashed, so any change to either — a version, a preview's
 // next commit, a new three.js — is a new world

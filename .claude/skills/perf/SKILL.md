@@ -20,7 +20,7 @@ request says what it cost before the person plays it.
    tools: time the hot function over a fixed input in node, the best of several runs, alternating old and new. For the GPU's side, build each
    version and run `npm run look -- <dir> --gl` on both: a frame's draws, triangles, uploads and program changes (the frames run on the real clock,
    so it is a rough comparison; a game that needs exact ones gets a harness like Tethys's `test/gpu.js`).
-3. **Say it in the pull request** — a small table (before, after, ratio) under "What changed", the same in the CHANGELOG entry. Anything worse by more
+3. **Say it in the pull request** — a small table (before, after, ratio) under "What changed", the same in the version's entry (Tethys: `changes/`). Anything worse by more
    than 10% goes in the first line, with why it is worth it. The GPU's counts (draws, triangles, uploads) are measured now. The GPU's own time — what
    a shader costs per vertex and per pixel, the fill — has a proxy in Tethys (`test/fill.js`, `--only fill`: every draw timed alone under software
    WebGL, vertices and pixels apart, and whether the picture moved, pixel for pixel); it is a CPU pretending to be a GPU, so say it is the proxy's,
@@ -51,5 +51,5 @@ running away from the rest is the GPU, which no CPU pass helps. Otherwise measur
    slightly — fewer updates for far animals, a coarser grid — is the person's call: measure it, propose it, don't ship it.
 4. **Pin what the gain rests on** with a deterministic test (a shape check, a replay against the whole build), never a
    timing: timings on shared CI runners are noise.
-5. **Write it down**: the CHANGELOG entry with its table, the DESIGN section's numbers, the game's CLAUDE.md "Things that bite"
-   for any new rule, HANDOFF's paragraph; and in the pull request what was left for the person to decide.
+5. **Write it down**: the version's entry (Tethys: its file in `changes/`) with its table, the DESIGN section's numbers, the game's CLAUDE.md "Things that bite"
+   for any new rule, its "Now:" paragraph; and in the pull request what was left for the person to decide.

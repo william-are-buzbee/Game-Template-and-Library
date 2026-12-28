@@ -235,3 +235,9 @@ which found four repositories sharing no code, copying it instead (the same rand
     the build, the tests its change touches and the cost where there is one, and CI's run stands before the merge. Nothing goes untested; the
     price is that CI will sometimes find what a session would have, a round later. Small fixes to one area go together in one pull request, so
     they share a round; a change that can cost frames stays alone, so a slowdown has one suspect.
+
+33. **A Tethys version is a file of its own, numbered by its pull request** (28 Dec 2026). Every version used to add its entry at the end of one CHANGELOG
+    and the top of one HANDOFF, under the next number, so of two pull requests open at once the second always conflicted: v11.402 was three
+    pull requests' number on the same day, and two were numbered again by hand. The person was offered *"giving each PR its own small changelog file and assigning the
+    version number at merge"*, and said go ahead. The number is not assigned at the merge after all: `main` takes nothing but the person's merges, so nothing could
+    write it there. The pull request's own number does the same job, being unique from the moment it opens. So versions jump from v11.40x to v11.43x, and have gaps.

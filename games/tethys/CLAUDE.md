@@ -2,7 +2,7 @@
 
 The rules and a short map. Read this first, then `HANDOFF.md` (where things stand), then the `DESIGN.md` section of any system before touching
 it. **Before any change to a hand-over, a level of detail, the clouds, the sea's edge or a tier's constants, read `REGRESSIONS.md`** (v11.356: the
-bugs that came back, the rule each broke, and test/motion.js, which flies them on both tiers). History is `CHANGELOG.md` (every version; grep it, never read it whole). Every test and bench: `test/README.md`. What every doc and source
+bugs that came back, the rule each broke, and test/motion.js, which flies them on both tiers). History is `changes/` (a file a version, since 28 Dec 2026) and `CHANGELOG.md` (every version before; grep it, never read it whole). Every test and bench: `test/README.md`. What every doc and source
 file is for, at length: `README.md`. The plan for the project as a whole: `analysis_project.md`.
 
 ## What this is
@@ -44,7 +44,7 @@ npm run smoke            the browser tests CI runs (test/browsers.js): node test
 - Node 22. Python is **not** on the person's PC; `build.py` is the same build for sandbox sessions. Change `build.js` and `build.py` together:
   their outputs are byte-identical (check with `cmp`).
 - `tethys.html`, `dev.html` and `src/INDEX.md` are build output: gitignored, never edited. Run `node build.js` after a clone. The build stamps
-  the CHANGELOG's last `## vX.Y` heading into both pages (`window.TETHYS_BUILD`): it is the version a report says.
+  the highest version of `changes/` and `CHANGELOG.md` into both pages (`window.TETHYS_BUILD`): it is the version a report says.
 - `@wb/core` is vendored as `vendor/wb-core.global.js` (one name, `WB`, first in `src/order.txt`), committed; `npm run vendor -w games/tethys`
   rewrites it and `npm test` fails when it is stale. `mulberry` and `hashStr` are `WB.Rng` and `WB.hashString`.
 - `--test` runs the tests that time themselves (`ALONE` in build.js and build.py) one at a time first, then the rest (`SIDE`) side by side,
@@ -81,11 +81,12 @@ npm run smoke            the browser tests CI runs (test/browsers.js): node test
    stub `requestAnimationFrame`, hold `player.pos`, call `loop(last+16.7)` a frame, and post `renderer.domElement.toDataURL()` to
    `/_bench/<name>.png` (serve.js writes `test/render/<name>.png`). A creature: also `node test/preview.js <id>`. "Unseen" in the CHANGELOG is
    only for what could not be looked at: the sound, and the person's GPU (but through a report).
-4. `CHANGELOG.md`, oldest first: `## vX.Y — title (date)` — what changed and why, the knobs by name, what was seen, what it cost, and an
-   **"Unseen, ask in this order"** list. Patch versions (`vX.Y.Z`) for fixes after the person looks. Update the `DESIGN.md` section whose
+4. **A file of its own in `changes/`**, named for the pull request's number (`changes/v11.<n>.md`; `changes/README.md` has the form): `## v11.<n> — title (date)`,
+   a **"Now:"** paragraph (what changed, where, what to ask), then what changed and why, the knobs by name, what was seen, what it cost, and an
+   **"Unseen, ask in this order"** list. Nothing is added to `CHANGELOG.md` any more. Update the `DESIGN.md` section whose
    numbers moved; a design doc gets a status note at its head when a pass builds or strikes it.
-5. `HANDOFF.md` is current state only: the new version's short paragraph at the top, and whatever is no longer true removed. No history in it.
-6. One commit and one pull request per version, on a `claude/…` branch, the message the CHANGELOG heading. The root `CLAUDE.md` has the rest
+5. `HANDOFF.md` is what is open: change it only where something in it stops being true or a question is answered. The latest versions are the "Now:" of the newest files in `changes/`.
+6. One commit and one pull request per version, on a `claude/…` branch, the message the version's heading. The root `CLAUDE.md` has the rest
    (the identity, never `main`, never force, no rebase or hard reset). The person's merge is the release.
 7. `main` is the live game at `https://william-are-buzbee.github.io/Game-Template-and-Library/games/tethys/` (`map.html` beside it); a pull
    request's preview is `…/preview/<number>/games/tethys/`, linked on it and removed when it closes. The old site `william-are-buzbee.github.io/Tethys/` stays as it was.
@@ -172,7 +173,7 @@ islands, the region and the deep — read before placing an island or touching `
 creature), `CLOUDS.md`, `WATER.md`, `PIXEL.md`, `POLISH.md`, `COMBAT.md`, `AUDIO.md` (every number chosen blind), `LINEAGE.md` ·
 `DIRECTION.md` the game's loop; its Open list is the person's · **`DESIGN.md` the reference: a section per system, its numbers, knobs and
 reasons** · `analysis_*.md` reviews with the person's answers (project, loading, fog, sessile, creators, archipelago with its working notes, flora
-diversity, believability, review) · `CHANGELOG.md` history · `HANDOFF.md` now · `BACKLOG.md` the person's list of 22 Dec 2026, sorted, and what is next · `IDEAS.txt` their older one · `archive/` old docs whole.
+diversity, believability, review) · `changes/` the versions, a file each · `CHANGELOG.md` those before 28 Dec 2026 · `HANDOFF.md` what is open · `BACKLOG.md` the person's list of 22 Dec 2026, sorted, and what is next · `IDEAS.txt` their older one · `archive/` old docs whole.
 
 ## Architecture
 
