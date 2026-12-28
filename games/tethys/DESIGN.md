@@ -266,7 +266,11 @@ metres takes its place (`coastWave`), and from 500 m inside the shore to 9 km ou
 the deltas and slides whose sectors hold the point (`R.slp`, `R.sls`, `R.sli`; their fields are listed at `RG_SLP`), then the rubble's blocks and the
 stacks (`slBlock`, one to a cell, so a point asks one). It gives sand and rock with the height (`_cs`), and `sample` puts them into the substrate. Every slide and
 delta has a slot round the coast and draws from a generator of its own, its geometry rounded: node and the browser differ in a square root's last bit, and a
-chain of draws made two coasts of it. No step over 8 m in 1 m of ground. `rgBound` allows for 90 m more there.
+chain of draws made two coasts of it. `rgBound` allows for 90 m more there. Two faults of v11.398's, found and mended in v11.401: the ribs were read by the angle, which jumps at ±π (a straight step up to 22 m high out to sea; the ribs fade out there now), and where the
+shore runs nearly outward, in the notches between the island's lobes, "metres out" goes by up to nine times too fast and a slide there was a step up to 36 m high in 1 m: none stands there now (`rgSquare`, `RG_SHF.sq`; 8% of the shore). Steps over 8 m in 1 m of ground: 1 pair in 100,000 (1 in 9,000 before), 16 m the most.
+**The shelf (v11.401; ROCKS.md "Built: the shelf"):** `shelfT` maps the slope's depth to the shelf's, a line of five pieces: the first bench, a step, the second bench, the drop, the foot, and by `SHF.to` (88 m) the slope as it was. It never turns over and never leaves the water. `shelfAt` puts it on the plain slope and its ribs before the
+deltas and slides, so they cut it, and on a collapse scar's own shore after it; its strength and seven numbers are a table by the angle (`R.shf`, 1,024 sectors, `rgShelf`), read between two entries, with the metres along the shore beside them, which place the ridges (`shelfR`): an angle is not a distance on an oval island. `hSmooth` takes
+the plain slope's own shift, so the relief field sees the edge and not the whole shelf. Held by test/shelf.js.
 **The coast by sinking (v11.153; analysis_archipelago §10.11):** the model keeps the rain's erosion (`m.Ef`, `K.erode`'s share) apart from the sea's
 planation; a member's shore, and its ring when its reef took hold, are where its flank as the rain left it meets the sea — the sea's flat
 `(E − Ef)/RG_S` plus `(zv + Ef)/RG_SA` (`RG_COAST`; to v11.152 `rtop + zv/RG_SA`, a cone planed of everything it lost, which moved an old island's coast
