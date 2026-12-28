@@ -6,7 +6,7 @@ const fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..');
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
-js+='\nglobal.__pl={founderClade,ROAM,CK,clockTick,setClock(h){clockH=h;TIDE=tideAt(h);clockTick();},CLADES,NCELL,CELL,HALF,FI,STATION,HANG,DEFS,SPAWN,SKY,POP,stationW,gridRise,stationPoint,envW,sample,ecoCap,ecoId,swarmDepth,plumbY,chunkIJ,loadChunkNow,cellOf,groundAt,creatures,player,spawn,removeCreature,placeKind,findPrey,updateCreatures,updatePlayer,finishPlayer,get bodies(){return bodies;},get mode(){return mode;},choose,faceQ,V3,mulberry,setT(v){t=v;},get t(){return t;}};';
+js+='\nglobal.__pl={PL_COV,founderClade,ROAM,CK,clockTick,setClock(h){clockH=h;TIDE=tideAt(h);clockTick();},CLADES,NCELL,CELL,HALF,FI,STATION,HANG,DEFS,SPAWN,SKY,POP,stationW,gridRise,stationPoint,envW,sample,ecoCap,ecoId,swarmDepth,plumbY,chunkIJ,loadChunkNow,cellOf,groundAt,creatures,player,spawn,removeCreature,placeKind,findPrey,updateCreatures,updatePlayer,finishPlayer,get bodies(){return bodies;},get mode(){return mode;},choose,faceQ,V3,mulberry,setT(v){t=v;},get t(){return t;}};';
 const tmp=path.join(require('os').tmpdir(),'tethys_plumb.js');
 fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
 process.env.PICK='0';
@@ -79,7 +79,7 @@ if(P){X.day();P.scanT=0;for(let i=0;i<60*300&&(i<30||Math.abs(P.pos.y-P.home.y)>
   const lv=frames(60*3,()=>{hold();return P.state==='lunge';});
   check(lv<0,'the player level with it 12 m off: no strike');
   P.state='sit';P.scanT=0;X.player.pos.set(P.pos.x+P.wallD.x*-3,P.pos.y-12,P.pos.z+P.wallD.z*-3);
-  const at=frames(60*2,()=>{hold();X.player.vel.set(1.6,0,0);return P.state==='lunge';}); // v11.229: passing under it (held in place, its velocity a swimmer's): a still body below is seen only close (the senses)
+  const at=frames(60*2,()=>{hold();X.PL_COV.v=0;X.PL_COV.t=1e9;X.player.vel.set(1.6,0,0);return P.state==='lunge';}); // v11.229: passing under it (held in place, its velocity a swimmer's): a still body below is seen only close (the senses). In open water, whatever grows at the wall the world gives: v11.401's shelf put kelp there, and kelp hides (coverOf; test/senses.js holds that)
   check(at<0||P.target===X.player,'its target is the player');
   check(at>=0,'the player 12 m under it: it strikes'+(at>=0?' ('+(at/60).toFixed(2)+' s)':''));
   if(at>=0){X.player.pos.y=P.pos.y+20;const let_=frames(60*2,()=>P.state!=='lunge');check(let_>=0,'and lets go when the player rises over it');}}
