@@ -1310,11 +1310,11 @@ const VPULL_COLOR=T187?'\n#if defined( USE_COLOR ) || defined( USE_COLOR_ALPHA )
 // v11.335: an instance that draws nothing leaves before the pull's three fetches — hidden (aHide outside its window) or past its cut (uCut, by its own
 // distance: the wood's middle copy draws its pool's near trees' instances and leaves them here) — where to v11.334 it left after them, at begin_vertex
 function vpullEarly(vs){return (vs.indexOf('uniform vec2 uHide')>=0?'\n#if defined(USE_INSTANCING)&&!defined(DEPTH_PASS)\nif(aHide<uHide.x||aHide>uHide.y)'+GONE+'\n#endif\n':'')+(vs.indexOf('uniform vec4 uCut')>=0?'\n#if defined(USE_FOG)&&defined(USE_INSTANCING)\n{float fdk0=distance((modelMatrix*vec4(instanceMatrix[3].xyz,1.0)).xyz,uFogC);if(fdk0>uCut.y||fdk0<uCut.x)'+GONE+'}\n#endif\n':'');}
-function vpullGLSL(sh){sh.uniforms.uPull={value:VPULL_TEX};
-  sh.vertexShader=VPULL_V+sh.vertexShader.split(VAR_COLLAPSE).join('').replace('void main() {','void main() {\n'+vpullEarly(sh.vertexShader)+VPULL_MAIN()).replace('#include <color_vertex>',VPULL_COLOR).replace('#include <beginnormal_vertex>','vec3 objectNormal=pNor;').replace('#include <begin_vertex>','vec3 transformed=pPos;');}
+function vpullGLSL(sh,main){sh.uniforms.uPull={value:VPULL_TEX};
+  sh.vertexShader=VPULL_V+sh.vertexShader.split(VAR_COLLAPSE).join('').replace('void main() {','void main() {\n'+vpullEarly(sh.vertexShader)+(main||VPULL_MAIN)()).replace('#include <color_vertex>',VPULL_COLOR).replace('#include <beginnormal_vertex>','vec3 objectNormal=pNor;').replace('#include <begin_vertex>','vec3 transformed=pPos;');}
 function vpullMat(m){let p=vpullMats.get(m);if(p)return p;p=m.clone();const ob=m.onBeforeCompile,key=m.customProgramCacheKey();
   if(m.cutAt!==undefined||m.cutU){p.cutU={value:cutUOf(m).value.clone()};} // v11.194: its own cut (poolLod moves it); the depth pass keeps the base's
-  p.onBeforeCompile=function(sh){ob.call(m,sh);vpullGLSL(sh);if(p.cutU&&!(sh.defines&&sh.defines.DEPTH_PASS))sh.uniforms.uCut=p.cutU;};p.customProgramCacheKey=function(){return key+'pull';};
+  p.onBeforeCompile=function(sh){ob.call(m,sh);vpullGLSL(sh,m.pullMain);if(p.cutU&&!(sh.defines&&sh.defines.DEPTH_PASS))sh.uniforms.uCut=p.cutU;};p.customProgramCacheKey=function(){return key+'pull';};
   for(const k of ['sway','land','extensions','defaultAttributeValues'])if(m[k]!==undefined)p[k]=m[k];vpullMats.set(m,p);return p;}
 // a plant's light copy draws with its pulled material's twin (v11.241): the same program (the same key), its own aHide window (HIDE_FAR), the same cut
 const plodMats=new Map();
