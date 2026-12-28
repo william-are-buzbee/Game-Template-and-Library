@@ -14,10 +14,11 @@
 // built, the camera waiting just under the surface if it is asked for before that; then the rest of the ground round the islet.
 const pick={on:false,n:0,hz:false,prep:0,D:{sea:8,air:8,land:8},sec:1,shot:null,h:0,B:[],sel:0,hover:-1,st:'sea',go:'',k:1,from:null,cam:{p:[0,0,0],d:[0,0,-1],wet:true},t:0,begin:false,run:null,live:false,ok:{sea:false,shot:false,isle:false,rest:false}};
 // isle the islet's top; rocks some 600 m off at the left of the air's shot; off m from the islet to the column of the sea's and the air's stations; look the way the air's and the land's face (unit x, z: from the column to the islet), side the sea's, a quarter turn from it;
+// (v11.401: ten degrees round and 150 m off, 120 to v11.400: the shelf left 11 m of water where there were 22, and the row hung on its floor; the column stands at the shelf's edge now, the rocks just past the shot's left side at 16:9)
 // hour the clock's game hours, the light, the tide and the clouds; depth m under the water the row hangs, dip the camera's look down there, see m of water seen through; gap m between bodies; sway rad each swings about its
 // profile at swayF Hz; face rad turned from the profile toward the camera, hface the chosen one's; margin the row's width over the view's; up m the camera over the water in the air; fill the same for the one body at the air's
 // and the land's; ms of a frame the world behind may take, hurry when the camera waits for it; secs of a move, far to or from the islet; a begin: turn s it turns away in, climb s the flyer's, to sky m
-const PICK={isle:[-32261,-8233],rocks:[-31760,-8030],off:120,look:[0.2588,0.9659],side:[0.9659,-0.2588],hour:154,depth:9,dip:-0.12,see:90,gap:0.9,sway:0.25,swayF:0.07,face:0.3,hface:0.75,margin:1.7,up:12,fill:1.5,ms:10,hurry:24,secs:1.7,far:2.4,turn:1.1,climb:3,sky:90};
+const PICK={isle:[-32261,-8233],rocks:[-31760,-8030],off:150,look:[0.0872,0.9962],side:[0.9962,-0.0872],hour:154,depth:9,dip:-0.12,see:90,gap:0.9,sway:0.25,swayF:0.07,face:0.3,hface:0.75,margin:1.7,up:12,fill:1.5,ms:10,hurry:24,secs:1.7,far:2.4,turn:1.1,climb:3,sky:90};
 function pickWay(st){return st==='sea'||st==='brim'?PICK.side:PICK.look;} // the way a station looks
 function pickFounder(r){return FOUNDER_OF[r.clade]===r.id||!!FOUNDER_ALSO[r.id];}
 function pickSplit(){const L=founderList();return {main:L.filter(pickFounder),seen:L.filter(r=>!pickFounder(r))};}

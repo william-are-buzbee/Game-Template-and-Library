@@ -60,6 +60,8 @@ for(const pick of [0,1,2,3,4,5]){
     if(pick>=3){const c=__clade(),F=FOUNDERS[pick];console.log('  as a founder:',JSON.stringify(c));if(c.spec!==F[0]||c.founder!==F[0])throw new Error('pick '+pick+' is not the '+F[0]);if(c.ability!==F[1])throw new Error('the '+F[0]+' has the ability '+c.ability+', not '+F[1]);if(c.prey!==DEFS_PREY(F[0]))throw new Error('the line kind does not carry the founder\'s prey: '+c.prey);}
     if(__dbg().visible<1)throw new Error('no creature is drawn after the short run (v11.18.1: an edit ate c.lodFar and every creature went invisible while still biting)');
     {const d=__dbg();if(!(d.visible>0))throw new Error('no creature drawn after the short run (v11.18 shipped with lodFar commented out: everything invisible, still biting)');}
+    const swam=__dbg().pos,caught=!__dbg().hp; // v11.401: a catch on the short run is gameplay too (the low tier's finback met a great at 22 s): said, and a new game for the rest, as on the long swim below, once its first cells are in (the clock waits for them)
+    if(caught){console.log('  caught on the short run (gameplay, not a fault): a new game for the rest');if(pick===1)global.__newGame('needle');else global.__start(pick);__step(200);if(__zoo.mode()!=='play'||!__dbg().hp)throw new Error('new game after the short run did not start play');}
     { // the mouse (v11.31.4): both ways of playing, since the test drove neither. Locked (how play starts): a move is the look, a
       // click is the bite, the right button is the grab. Tab releases the lock; then a drag looks and a short click bites.
       const fire=(k,e)=>h[k].forEach(f=>f(e||{})),key=(code,down)=>h['win:'+(down?'keydown':'keyup')].forEach(f=>f({code,preventDefault(){}}));
@@ -88,11 +90,11 @@ for(const pick of [0,1,2,3,4,5]){
       key('KeyL');__step(3);if(__zoo.mode()!=='lab')throw new Error('l in play did not open the lab');
       __zoo.labLoad('lash');__step(3);__zoo.labAdd('weapon');__step(4);key('Space');__step(20);key('KeyR');__step(3);h['win:keyup'].forEach(f=>f({code:'KeyR',preventDefault(){}})); // r up again: held, it is the grab (v11.31)
       key('KeyL');__step(3);if(__zoo.mode()!=='play')throw new Error('the lab did not return to play');console.log('  lab from play: ok');}
-    if(pick>=3&&__dbg().pos[2]>ST[1]-40)throw new Error('the founder did not swim ('+JSON.stringify(__dbg().pos)+', from the stage at '+ST+')');
-    __hurt(1e4);__step(20);
+    if(pick>=3&&swam[2]>ST[1]-40)throw new Error('the founder did not swim ('+JSON.stringify(swam)+', from the stage at '+ST+')');
+    const line=global.__save.cur();__hurt(1e4);__step(20);
     if(pick===1){ // a slot (v11.55, COMBAT.md §9): the death ends the animal — the menu comes back, the slot carries the death; since v11.69 (LINEAGE §4.5) a death with no young ends the slot, continue refuses it, and a new game goes on
       const S0=global.__save;if(__zoo.mode()!=='menu')throw new Error('the death did not return to the menu');
-      const dead=S0.slots().find(r=>r.deaths>0);if(!dead)throw new Error('the death was not written to the slot');
+      const dead=S0.slots().find(r=>r.id===line&&r.deaths>0);if(!dead)throw new Error('the death was not written to the slot');
       if(!dead.over)throw new Error('a death with no young did not end the slot (v11.69, LINEAGE §4.5)');
       if(S0.cont(dead.id)!==false||__zoo.mode()!=='menu')throw new Error('an ended slot was continued');
       global.__newGame('needle');__step(3);if(__zoo.mode()!=='play')throw new Error('new game after the line ended did not start play');}

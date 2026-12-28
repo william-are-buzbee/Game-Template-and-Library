@@ -102,7 +102,25 @@ On what was left: *"they could blend that image so that the sortof sections rema
 So: no slabs on walls, smooth ground, a clean line where sand meets rock, fallen blocks at a wall's foot, and every loose rock worn round. How it is made is DESIGN.md ("The fine ground", "Sand and rock", "Cliffs under water"). **It is the ground itself that is finer, not its picture**, because the coral comes next
 (*"plan around the idea of building the proper ground shape, so that when we add coral on top, it will be physically correct"*): what is seen, stood on and grown on is one surface, 1.1 m fine where it bends.
 
-## What Earth's coasts say about the shape (to build next)
+## Built: the shelf, the step and the drop (v11.401)
+
+The person, 28 Dec 2026: *"we are ready for the shape of Kona work"*. What it was built from is the next section; what stood there before was an even slope of 8 to 9° from the waterline to 75 m, with none of those parts.
+
+**The shelf is something done to the slope, not laid on it** (world.js `SHF`, `shelfT`, `shelfAt`): a change of its depths, so the bench, the step and the edge follow every headland and chute the flows made. **And the shore comes in stretches, each with its cause** (region.js `RG_SHF`, `rgShelf`; 163 km of it):
+
+| stretch | why | share | what is there |
+|---|---|---|---|
+| whole, the surf's side | the waves have cut it | 24% | a bench 140 m wide down to 8 m, a step of about 3 m, a second bench to 22 m, a drop of about 29° to 63 m, sand |
+| whole, the lee | built by lava, little cut | 10% | the same parts, shallower: 85 m wide down to 5 m, a step of about 2 m, the edge at 17 m, a drop of about 33° to 56 m, sand |
+| slid | it let go (v11.398) | 42% | the coves, as they were; what is left between them has its shelf |
+| new lava | where the rifts meet the sea, and where a flow has come since | 25% | no shelf: fresh fronts, black and rust, straight down from the waterline (Tinakula) |
+
+To v11.400 the small slides stood shoulder to shoulder round the whole island (one every 300 m), so there was no coast left whole. The scars of the great collapses have a shelf at their own shore too. On the benches the flows' ridges stand under a metre, square to the shore, sand in the lowest troughs; on the drop the same ridges are its
+buttresses and chutes. m168 alone, as the slides are.
+
+**For the coral:** Kona's own follows these parts (the breakers' bench, the second bench, the top of the drop, then none on the sand), and each part is now rock or sand as it is there (`FI.sub`), at its own depth and slope. Nothing about the coral was changed; what grows on rock (the kelp among it) already comes with the new rock.
+
+## What Earth's coasts say about the shape
 
 Agreed 27 Dec 2026 (*"As for 1 and 2, yes. I agree"*): the shelf, the small cliff and the drop, in the ground itself, and not the same all round an island. Images were matched age to age (*"no apple to oranges"*). NOAA's Samoa pictures are for the depths (*"use that 100% for when we start going into the depths"*).
 
@@ -120,7 +138,7 @@ Agreed 27 Dec 2026 (*"As for 1 and 2, yes. I agree"*): the shelf, the small clif
 
 ## Next
 
-1. **That shape** (above), before the coral.
+1. **The coral,** on that shape (the person: *"big changes to the coral and other sessile structures"*).
 2. **Pillars,** as above.
 3. **Late lava, obsidian, tuff.** `cut` already says where an old volcano's cap can be left: m122 has lost 273 m from its top, m109 1,713.
 4. **The ridge, its vents, and copper.** Moves the region's age (`REGION_K.plateAge`), so it is a version of its own size.
