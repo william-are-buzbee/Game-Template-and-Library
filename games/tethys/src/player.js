@@ -344,7 +344,7 @@ function camFrame(dt){ // the camera, once a frame (v11.210, step.js): not stepp
   const arm=camArm(C),lift=arm*CAM_LIFT; // the third-person arm and how far above the body's line it sits — a share of the arm, so a 21 m sickle is looked down on as much as a 3 m finback (v11.79: 1.4 m flat put the camera on the body's own axis, "positioned exactly behind … like I was driving a racecar")
   if(P.fp){const nose=(P.b&&P.b.F?P.b.F.nose*P.g.scale.x:C.size)+FP_AHEAD;T2.copy(bp).addScaledVector(bodyFwd(P,T1),nose);} // at the nose, along the body
   else{T2.copy(bp).addScaledVector(fwd,-arm).addScaledVector(UP,lift);if(P.fl.on)T2.addScaledVector(P.vel,CAM_FLY); /* v11.371: the camera eases after the body at 8/s, an eighth of a second behind: at a dive's 40 m/s the body left the frame */ // v11.48: CAM_K.arm from the readout's tuner
-  const ch=groundAt(T2.x,T2.z)+1.0;if(T2.y<ch)T2.y=ch;}
+  const ch=groundAt(T2.x,T2.z)+1.0+skinOver(T2.x,T2.z);if(T2.y<ch)T2.y=ch;}
   // camAbove is which side the camera's natural spot is on, with hysteresis: it flips CAM_FLIP past the wave and never within CAM_DWELL of
   // the last flip (a wave passing the spot is not a reason to change the light). Since v11.42 it drives only the light's crossfade, the sound
   // and the water's own things (updateAtmosphere): the fog and the surface's look are decided per fragment, so the camera itself is no longer

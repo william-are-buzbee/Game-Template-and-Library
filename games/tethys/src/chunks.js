@@ -32,7 +32,7 @@ function makeChunk(i,j){
   const x0=i*CELL-HALF,z0=j*CELL-HALF,hf=new Float32Array(FG1*FG1),hg=new Float32Array(GR*GR),fg=new Float32Array(GR*GR*NF),[ox,oz]=originOf(x0,z0),group=new THREE.Group();group.position.set(ox,0,oz); // v11.110: the group at the cell's corner, everything in it local to that (ox, oz)
   return {i:i,j:j,k:ckey(i,j),x0:x0,z0:z0,ox:ox,oz:oz,cx:x0+CELL/2,cz:z0+CELL/2,hg:hg,hf:hf,fg:fg,lz:null,landN:0,minH:0,maxH:-1e9,tv:null,tvf:null,group:group,creatures:[],schools:[],eggs:[],meshes:[],plumes:[],lightSrc:[],solids:[],seeps:[],hash:makeHash(),solidR:0,sphere:null,terrain:null,shBig:[],rf:false,reef:null, // rf, reef (v11.404): whether any reef can be here, and its pieces (coral.js)
     // terrain, shBig (v11.30): the ground's mesh and the structures' shadow proxies, casters into the world's map (scene.js updateShadowS)
-    pooled:[],flora:[],near:true,ac:new Float32Array(16),sheds:[], // sheds (v11.66): the cast carapaces dropped in this cell in play (creatures_ai.js dropShed) // pooled (v11.52): the species pools this cell has written a block into (poolAdd); taken out on unload // ac: the swaying flora's height summed in a 4×4 grid of the cell — the forest's sound (audio.js) // flora: the instanced meshes hidden once the cell is past FLORA_FAR (v11.12, cullChunks); near: whether they are drawn now
+    pooled:[],flora:[],near:true,sk:null,skE:null,skC:null,skin:null,ac:new Float32Array(16),sheds:[], // sheds (v11.66): the cast carapaces dropped in this cell in play (creatures_ai.js dropShed) // pooled (v11.52): the species pools this cell has written a block into (poolAdd); taken out on unload // ac: the swaying flora's height summed in a 4×4 grid of the cell — the forest's sound (audio.js) // flora: the instanced meshes hidden once the cell is past FLORA_FAR (v11.12, cullChunks); near: whether they are drawn now
     h:function(x,z){const fx=clamp((x-x0)/FSTP,0,FN-0.001),fz=clamp((z-z0)/FSTP,0,FN-0.001),ix=Math.floor(fx),iz=Math.floor(fz),tx=fx-ix,tz=fz-iz,n=iz*FG1+ix,a=hf[n],b=hf[n+1],c=hf[n+FG1],d=hf[n+FG1+1];return a+(b-a)*tx+(c-a)*tz+(a-b-c+d)*tx*tz;},
     f:function(x,z){const ix=clamp(Math.round((x-x0)/STEP),0,CH_RES),iz=clamp(Math.round((z-z0)/STEP),0,CH_RES);return fg.subarray((iz*GR+ix)*NF,(iz*GR+ix+1)*NF);}, // the conditions at the nearest vertex
     w:function(env,x,z){return envW(env,this.h(x,z),this.slope(x,z),this.f(x,z));}, // a species' tolerance here
@@ -99,7 +99,7 @@ function meadowCover(x,z,h,sl,f){if(h>3||h<-60||f[FI.sub]>0.55)return 0; // past
 const TC_G=new Float64Array(6),TC_L=new Float64Array(LZN),TC_T=[0,0,0],TURF_C={wet:WOOD_C.grass,dry:WOOD_C.hay,bog:null,hy:0}; // LZ's keys (grow.js); the turf's colour (zoneTint's out); the turf's colours: no young term (its young ground is the paint's as v11.294 set it)
 const CINDER={c:[0.195,0.112,0.092],y:[0.5,0.68],f:0.004,n:[0.44,0.68],k:0.85}; // v11.396 (ROCKS.md): along a rift's vents, on land, the fountains' cinder, its iron burnt red by the air it fell through (Haleakala's and Mauna Kea's cones): c, over y of FI.young (an arm's crest), in patches of the noise f over n
 function terrainColor(x,z,h,f,sl,tc,n,wo){ // wo (v11.180): the wood's shell for this vertex, four floats at n·4 (world.js woodAt; scene.js woodGLSL), when the caller draws one
-    TC_L.fill(0);TC_L[0]=f[FI.age];let fr=0; // fr (v11.295): fresh lava's weight here, which no slope greys
+    TC_L.fill(0);TC_S.fill(0);TC_L[0]=f[FI.age];let fr=0; // fr (v11.295): fresh lava's weight here, which no slope greys
     const m=fbm(x*0.07+5,z*0.07+9,3),k=0.78+0.45*m,sub=f[FI.sub],light=smooth(-150,-10,h),L0=f[FI.lime],bare=sub>1/3||sl>0.9||h>-4||f[FI.young]>0.3,rock=bare?rockAt(h,f):RK_C,B0=SHORE_SAND.black,A0=SHORE_SAND.age,U=SUB_COL,
       sq=smooth(A0[0],A0[1],f[FI.age]+SHORE_SAND.ageN*(m-0.5)),sL=Math.max(L0,sq,smooth(0,0.3,f[FI.shel]),h<SAND_K.h[0]?lerp(SAND_K.off[0],SAND_K.off[1],smooth(SAND_K.sub[0],SAND_K.sub[1],sub))*smooth(SAND_K.h[0],SAND_K.h[1],h)*(1-smooth(0.3,0.7,f[FI.young])):0); // v11.396: sq the reef's share of the strand's sand, sL of the sand here: a young volcano's is its own lava, under water as on the beach (to v11.395 the reef's cream under every sea, to a line at the black strand)
     SAND_T[0]=lerp(B0[0],U[1][0],sL);SAND_T[1]=lerp(B0[1],U[1][1],sL);SAND_T[2]=lerp(B0[2],U[1][2],sL);if(bare){const R2=U[2],R3=U[3];R2[0]=rock[0]*RUBBLE[0];R2[1]=rock[1]*RUBBLE[1];R2[2]=rock[2]*RUBBLE[2];R3[0]=rock[0];R3[1]=rock[1];R3[2]=rock[2];} // bare: some rock shows here, else it is not asked
@@ -115,7 +115,7 @@ function terrainColor(x,z,h,f,sl,tc,n,wo){ // wo (v11.180): the wood's shell for
     if(sub>0.6&&light>0.7&&f[FI.nut]<0.5&&m>0.6){const q=(m-0.6)*4*light;r=lerp(r,0.85,q);g=lerp(g,0.42,q);bl=lerp(bl,0.5,q);a2*=1-q;} // lime on clear bright rock
     const yg=f[FI.young];if(yg>0.3){const q=smooth(0.3,0.8,yg);r=lerp(r,rock[0]*0.8*k,q*0.5);g=lerp(g,rock[1]*0.8*k,q*0.5);bl=lerp(bl,rock[2]*0.8*k,q*0.5);a2*=1-q*0.5;if(m>0.62){const rq=(m-0.62)*3*q;r=lerp(r,0.55,rq);g=lerp(g,0.28,rq);bl=lerp(bl,0.1,rq);a2*=1-rq;}} // young basalt, rust where the mat is
     const ht=f[FI.heat];if(ht>0.2){const v=fbm(x*0.03+50,z*0.03+50,3);if(v>0.55){const q=Math.min(1,(v-0.55)*5)*smooth(0.2,0.7,ht);r=lerp(r,0.62,q);g=lerp(g,0.5,q);bl=lerp(bl,0.16,q);a2*=1-q;}} // sulfur round the fissure
-    let ck=0;if(h<RF.top&&h>-RF.red[3]){if(sub<RF.hard[1]){f[FI.sub]=1;ck=RF.crust[3]*reefAt(x,z,h,f).old;f[FI.sub]=sub;}const o=reefAt(x,z,h,f);if(sub>=RF.hard[1])ck=RF.crust[3]*o.old;if(o.old>0){const cq=RF.crust[3]*o.old*(1-o.c),q=0.94*o.c,K=RF.col,w=o.k;r=lerp(r,RF.crust[0]*k,cq);g=lerp(g,RF.crust[1]*k,cq);bl=lerp(bl,RF.crust[2]*k,cq);a2*=1-cq; // v11.404: the reef: the pink crust that cements it, and the living skin in the colour the eye sums it to, under the pieces and past them (coral.js)
+    let ck=0;if(h<RF.top&&h>-RF.red[3]){if(sub<RF.hard[1]){f[FI.sub]=1;ck=RF.crust[3]*reefAt(x,z,h,f).old;f[FI.sub]=sub;}const o=reefAt(x,z,h,f);if(sub>=RF.hard[1])ck=RF.crust[3]*o.old;if(o.old>0){TC_S[0]=o.old;TC_S[4]=o.k[4];const cq=RF.crust[3]*o.old*(1-o.c),q=0.94*o.c,K=RF.col,w=o.k;r=lerp(r,RF.crust[0]*k,cq);g=lerp(g,RF.crust[1]*k,cq);bl=lerp(bl,RF.crust[2]*k,cq);a2*=1-cq; // v11.404: the reef: the pink crust that cements it, and the living skin in the colour the eye sums it to, under the pieces and past them (coral.js)
       if(q>0){let cr=0,cg=0,cb=0;for(let i=0;i<5;i++){cr+=w[i]*K[i][0];cg+=w[i]*K[i][1];cb+=w[i]*K[i][2];}r=lerp(r,cr*k,q);g=lerp(g,cg*k,q);bl=lerp(bl,cb*k,q);a2*=1-q;}}}
     const mc=meadowCover(x,z,h,sl,f);if(mc>0){const pg=pigment(h,'green'),q=mc*MEADOW_K;r=lerp(r,pg[0]*MEADOW_C*k,q);g=lerp(g,pg[1]*MEADOW_C*k,q);bl=lerp(bl,pg[2]*MEADOW_C*k,q);a2*=1-q;} // the seagrass beds (v11.156, meadowCover below)
     // the shore (v11, PLANET Geology): the strand's sand from a little below the waterline, dark and wet at it; above the tide the dry strand, then bare
@@ -146,7 +146,7 @@ function terrainColor(x,z,h,f,sl,tc,n,wo){ // wo (v11.180): the wood's shell for
       // sums them past their draw distance, green where it rains and hay where it does not — as the seagrass beds are painted under theirs (v11.156);
       // v11.294 the turf as far as the ground's development has brought it (_wd.site), and a bog's mats over it
       if(wl){const C=WOOD_C,gk=_wd.site*(1-wc)*C.grassK,fk=wc*C.floorK,bq=_wd.bog*A.bogK*(1-wc);
-        if(gk>0){const T=zoneTint(TURF_C,TC_L,0,TC_T);r=lerp(r,T[0]*k,gk);g=lerp(g,T[1]*k,gk);bl=lerp(bl,T[2]*k,gk);} // v11.296: the zones' shifts as the ground cover takes them (grow.js zoneTint): darker and mossed in the cloud band, grey over the inversion
+        if(gk>0){const T=zoneTint(TURF_C,TC_L,0,TC_T);const cv=_wd.site*(1-0.6*wc)*(1-bq),K=SK.turf,gq=skNear?gk*K.soil:Math.max(gk*K.soil,K.k*smooth(K.at-0.2,K.at+0.1,cv)*(1-smooth(0.8,1.25,sl)));TC_S[0]=cv;TC_S[1]=T[0]*k;TC_S[2]=T[1]*k;TC_S[3]=T[2]*k;r=lerp(r,T[0]*k,gq);g=lerp(g,T[1]*k,gq);bl=lerp(bl,T[2]*k,gq);} // v11.296: the zones' shifts as the ground cover takes them (grow.js zoneTint): darker and mossed in the cloud band, grey over the inversion
         if(bq>0){r=lerp(r,A.bog[0]*k,bq);g=lerp(g,A.bog[1]*k,bq);bl=lerp(bl,A.bog[2]*k,bq);}
         if(fk>0){r=lerp(r,C.floor[0]*k,fk);g=lerp(g,C.floor[1]*k,fk);bl=lerp(bl,C.floor[2]*k,fk);}}
       else if(wo){wo[n*4]=0;wo[n*4+1]=0;wo[n*4+2]=1;wo[n*4+3]=0;}}
@@ -186,10 +186,10 @@ const FAN_=new Int32Array(9); // a square's rim
 function* buildTerrain(ch,fine){const {S:FS_,Q:FQ_,H:FH_,V:FV_}=fine;
   const N2=GR*GR,tc=new Float32Array(N2*3),tw=ch.landN?new Float32Array(N2*4):null,g2=new Float32Array(N2*6); // tw (v11.180): the wood's shell, only on a cell with land; g2 (v11.400): each point's colour as sand and as rock (TC_G)
   const hg=ch.hg,ring=new Map(),hAt1=(ii,jj)=>{if(ii>=0&&ii<GR&&jj>=0&&jj<GR)return hg[jj*GR+ii];const k=(jj+1)*64+ii+1;let h=ring.get(k);if(h===undefined){h=sampleH((ch.i*CH_RES+ii)*STEP-HALF,(ch.j*CH_RES+jj)*STEP-HALF);ring.set(k,h);}return h;}; // the ground at a point of the grid, or one past the cell's edge (196 of them, asked once)
-  ch.lz=ch.landN?new Float32Array(N2*LZN):null; // v11.296: the land's state a vertex (TC_L), for the ground cover (v11.295: the development alone, ch.dv)
+  ch.sk=ch.rf||ch.landN?new Float32Array(N2*SKN):null;ch.lz=ch.landN?new Float32Array(N2*LZN):null; // v11.296: the land's state a vertex (TC_L), for the ground cover (v11.295: the development alone, ch.dv)
   for(let jj=0;jj<GR;jj++){for(let ii=0;ii<GR;ii++){
     const n=jj*GR+ii,x=(ch.i*CH_RES+ii)*STEP-HALF,z=(ch.j*CH_RES+jj)*STEP-HALF;
-    const f=ch.fg.subarray(n*NF,(n+1)*NF),s0=f[FI.sub],sl=Math.hypot((hAt1(ii+1,jj)-hAt1(ii-1,jj))/(2*STEP),(hAt1(ii,jj+1)-hAt1(ii,jj-1))/(2*STEP));f[FI.sub]=FS_[jj*FM*FG1+ii*FM];terrainColor(x,z,ch.hg[n],fixF(f,sl),sl,tc,n,tw);f[FI.sub]=s0;g2.set(TC_G,n*6);if(ch.lz)ch.lz.set(TC_L,n*LZN); // v11.400: by the slope there, the next cell's ground asked past the edge, so the two sides are one colour; ch.slope, which the species are placed by, stops a point short of it
+    skNear=true;const f=ch.fg.subarray(n*NF,(n+1)*NF),s0=f[FI.sub],sl=Math.hypot((hAt1(ii+1,jj)-hAt1(ii-1,jj))/(2*STEP),(hAt1(ii,jj+1)-hAt1(ii,jj-1))/(2*STEP));f[FI.sub]=FS_[jj*FM*FG1+ii*FM];terrainColor(x,z,ch.hg[n],fixF(f,sl),sl,tc,n,tw);skNear=false;f[FI.sub]=s0;g2.set(TC_G,n*6);if(ch.sk)ch.sk.set(TC_S,n*SKN);if(ch.lz)ch.lz.set(TC_L,n*LZN); // v11.400: by the slope there, the next cell's ground asked past the edge, so the two sides are one colour; ch.slope, which the species are placed by, stops a point short of it
   }if(jj%8===7)yield;}
   // ambient occlusion by the shape of the ground (v11.13): a vertex lower than the mean of its four neighbours at one and two grid steps
   // (4.5 and 9 m) is in a gully or at the foot of a wall and darkens by up to 30%; one higher (a ridge, a crest) lightens by half as much.
@@ -230,6 +230,7 @@ function* buildTerrain(ch,fine){const {S:FS_,Q:FQ_,H:FH_,V:FV_}=fine;
   const tg=new THREE.BufferGeometry(),set=(n,a,s)=>tg.setAttribute(n,new THREE.BufferAttribute(a,s,!(a instanceof Float32Array)));
   tg.setIndex(new THREE.BufferAttribute(nv>65535?new Uint32Array(idx):new Uint16Array(idx),1));set('position',pos,3);set('normal',nor,4);set('aFarH',fh,1);set('aFarC',fc,4);set('aFarN',fnn,4);set('aSand',gs,4);set('aRock',gr,4);if(wv)set('aWood',wv,4);tg.computeBoundingSphere();
   const m=shadowCaster(new THREE.Mesh(tg,TERRAIN_MAT),TERRAIN_MAT);ch.group.add(m);ch.meshes.push(m);ch.terrain=m; // a caster into the world's map when FX.ground (v11.30)
+  return {rise:(a,b)=>{grad(a,b);return GR2;},far:(a,b)=>{far(a,b,FT,FTN,0);return FT[0];}}; // for the skin: the ground's rise at a point of the fine grid, the same from both sides of a cell's edge, and the far mesh's height there
 }
 function makeInstanced(ch,rng,geo,mat,tints,list,dip,vars,f){
   if(f&&f.gp&&geo===f.geo){geo=f.gp;mat=f.mp;} // the species' variants pulled (v11.187, VPULL below): its pool and a padded species' cell mesh alike
@@ -547,7 +548,7 @@ function* placeFloraType(ch,rng,f){
     else if(f.top&&!f.air&&!(f.minH>=0)&&f.top*sc>-1.4-h){const room=(-1.4-h)/f.top;if(room<sc*0.5)continue;sy=room;} // nothing stands into the air (bar the tidal forest, `air`, and a plant rooted above the tide line, minH>=0): shorten in y or skip
     const yaw=W?W.yaw:f.comb?-WIND_A+(rng()-0.5)*f.comb:f.flow?flowYaw(x,z)+(rng()-0.5)*0.5:rng()*TAU; // flow-faced things turn across the current; combed ones (v11.299, the split ribbon) lean downwind, their local +x to WIND_A, within ±comb/2 (one draw, as the turn's)
     if(f.y==='surface'||f.y==='mid'||f.reach){d.position.set(x,y,z);d.rotation.set(f.tilt?(rng()-0.5)*0.3:0,yaw,f.tilt?(rng()-0.5)*0.3:0,'XYZ');}
-    else{if(!settleOn(d,F,x,z,W?wh:h,sc,yaw,hAt,rng))continue;y=d.position.y;} // on the floor: the one ground rule (a place it can't lie draws nothing); a tree at the height sampled at it, as its far copy (v11.400; the cell's mesh is within 0.2 m of it on land, and a trunk goes 2 m down)
+    else{if(!settleOn(d,F,x,z,W?wh:h,sc,yaw,hAt,rng))continue;if(ch.skE&&!rock&&!W)d.position.y+=skinAt(ch,x,z)*0.8;y=d.position.y;} // on the floor: the one ground rule (a place it can't lie draws nothing); a tree at the height sampled at it, as its far copy (v11.400; the cell's mesh is within 0.2 m of it on land, and a trunk goes 2 m down)
     if(!rock&&f.y!=='surface'&&f.y!=='mid'&&!clearOf(ch,x,y,z,F,sc,sy))continue; // v11.22: nothing stands inside rock (or inside an earlier rigid plant) — the collision hash is asked first
     const sx=f.sx?f.sx[0]+rng()*(f.sx[1]-f.sx[0]):1,sz=f.sx?f.sx[0]+rng()*(f.sx[1]-f.sx[0]):1;
     d.scale.set(sc*sx,sy,sc*sz);d.updateMatrix();
@@ -789,7 +790,7 @@ function* genChunk(i,j){
   const rng=mulberry(((i*73856093)^(j*19349663)^0x5bd1e995)>>>0);
   const ch=makeChunk(i,j);
   for(let jj=0;jj<GR;jj++){sampleRow(ch,jj);if(jj%2===1)yield;} // two rows a step (v11.12): 98 samples at ~35 µs is 3.4 ms; six rows was 10 against a 6 ms budget
-  const fine=yield* fineGrid(ch);finishGrid(ch);yield* buildTerrain(ch,fine);yield;yield* coralCell(ch);yield;
+  const fine=yield* fineGrid(ch);finishGrid(ch);const gd=yield* buildTerrain(ch,fine);yield;yield* skinCell(ch,gd);ch.sk=null;yield;yield* coralCell(ch);yield;
   // v11.22, the order: rock first (the structures' collision, the cliffs' ledges, the cell's blocks), then everything that grows, each
   // asking the hash before it stands (clearOf). One rng stream per entry (v11.2), so the order moves nothing
   placeBigSolids(ch);yield;
@@ -840,5 +841,6 @@ function cullChunks(dt){
     const ex=Math.max(ch.x0-cx,cx-ch.x0-CELL,0),ez=Math.max(ch.z0-cz,cz-ch.z0-CELL,0),near=ex*ex+ez*ez<FLORA_FAR*FLORA_FAR;
     if(near!==ch.near){ch.near=near;for(const m of ch.flora)m.visible=near;farCellDrawn(ch.i,ch.j);}}
   reefDraw(); // the reef's skin (v11.404, coral.js)
+  blDraw(); // the turf's blades (v11.437, skin.js)
   poolCull(dt); // the species pools follow the cells' visibility (v11.52.1; v11.125 by flags)
 }

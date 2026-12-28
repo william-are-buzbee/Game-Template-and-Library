@@ -85,11 +85,12 @@ The rule had no island in it, so taking the bounds away was most of the work: do
 
 **Where there is none, on purpose:** the rich-water sides (weed), the lagoons' floors and the old high islands' wide shelves (sand: a seventh to a quarter of m109's shallows are rock).
 
-**Less of it (the person, 28 Dec 2026).** Too busy, and the thickets and the heads read as whiffle balls; the shelves and what has a stalk read well. `RC.amt` is how much of each form there is (heads and thickets 0, the rest 0.6, the mats 1), taken out by whole patches (`rcKeep`); the effects list has a slider for each until it is settled, and then it goes into the forms' own shares and the sliders go.
+**Less of it (the person, 28 Dec 2026).** Too busy, and the thickets and the heads read as whiffle balls; the shelves and what has a stalk read well. `RC.amt` is how much of each form there is (heads and thickets 0, the rest 0.6), taken out by whole patches (`rcKeep`); the effects list has a slider for each until it is settled, and then it goes into the forms' own shares and the sliders go.
+
+**The mats are one skin (v11.437; the person, the same day).** The pink crust and the red ground of the deep were pads, with seams between them, and they came in at 80 m. Both are the ground's skin now (skin.js; DESIGN.md "The ground's skin"): one cut surface over all of the old frame (`reefAt`'s `old`), there as far as the ground is. The sixth form went with them. The red shelves still stand on it.
 
 ## Open
 
-- **Next, the mats** (the person, the same day): seams between the pads, and they come in at 80 m. A skin laid on the ground in place of pads: one piece, seen as far as the ground is, thick at an edge and hanging over it.
 - **The person's:** muted enough, or too dull; the knolls, more or fewer; the spurs, deeper or shallower.
 - **Pinnacles in the lagoons:** an atoll's lagoon has heads standing on its sand, and ours has none of this kind.
 - **The old ornaments** (tables, horns, domes: `REEF.md`, reef.js): which are still wanted as the few giants on top.
