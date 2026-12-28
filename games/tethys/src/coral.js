@@ -27,7 +27,7 @@ function rcPlate(B,o,m,n){const ca=Math.cos(o.a),sa=Math.sin(o.a),W=o.w,rim=ph=>
 function rcSpread(rg,sizes,R,gap){const P=[];for(const r of sizes){let b=null,bd=-1e9;for(let t=0;t<60;t++){const a=rg()*TAU,q=Math.sqrt(rg())*Math.max(0,R-r*0.55),x=Math.cos(a)*q,z=Math.sin(a)*q;let d=1e9;for(const p of P)d=Math.min(d,Math.hypot(x-p.x,z-p.z)-gap*(r+p.r));if(d>bd){bd=d;b={x:x,z:z,r:r};if(d>=0)break;}}P.push(b);}return P;}
 const rcTone=(rg,k)=>{const l=1+(rg()-0.5)*k,h=(rg()-0.5)*k*0.55;return [l*(1+h),l,l*(1-h)];}; // a colony's own shade of the piece's colour: lighter or darker, and a little redder or greener
 // ---------- the forms: rcForm[k](rg, c) builds the piece of a seed at copy c ----------
-const RC_T={mound:[[[32,12],[14,6],[7,2]],[[20,8],[10,4],[5,2]],[[11,5],[6,3],null]],stub:[[6,3],[3,2]],plate:[[17,3],[11,2],[6,1]]};
+const RC_T={mound:[[[32,12],[14,6],[7,2]],[[20,8],[10,4],[5,2]],[[11,5],[6,3],null]],stub:[[6,3],[5,2]],plate:[[17,3],[11,2],[6,1]]};
 function rcCrust(B,rg,c,r,h,t,K){const L=rcLobes(rg,K,1);if(c===2)return;rcMound(B,{x:0,y:-0.1,z:0,r:r,q:h/r,a:0.4,t:t,lobes:L,up:0.12,th:1.5},c?9:20,c?3:6);}
 const rcForm=[
   (rg,c)=>{const B=rcNew(),pk=[1.35,1.0,1.15];rcCrust(B,rg,c,1.15,0.24,pk,26); // heads: a ball of thick stubs, a hand apart, on what the pink crust has cemented
