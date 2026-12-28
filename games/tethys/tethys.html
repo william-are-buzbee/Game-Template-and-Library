@@ -285,7 +285,7 @@ body.crvcam #compass,body.crvcam #biome{opacity:0!important}
 <div id="holdline"><i></i></div>
 <canvas id="spark" class="layer"></canvas>
 <div id="stats"></div>
-<script>window.TETHYS_BUILD={v:"v11.398",wh:"67edc7401b4e576c"};</script>
+<script>window.TETHYS_BUILD={v:"v11.399",wh:"eeda09d3ccc64cae"};</script>
 <script>
 // loader.js — the page's loader, in tethys.html only, outside the game's bundle and before it: three.js and the world cache fetched side by side, then the
 // game. Since v11.215 (three.js-ready) three.js is loaded as a module — every release after r160 is only that — with import(); its exports are copied onto
@@ -889,11 +889,11 @@ const FI={sub:0,flow:1,expo:2,nut:3,turb:4,young:5,heat:6,shel:7,rel:8,age:9,lim
 // Mean sea level is 0; the water stands TIDE above it now. One large close moon (PLANET, Moon): semidiurnal tides of 6–9 m on a
 // 30 h day — the tide's period is half the lunar day (31.2 h: two a day, ~1.2 h later each day), the range swings from 6 m at
 // neaps to 9 m at springs over half a lunar month (13 days). The clock runs at CLOCK_RATE game hours per real second: a day in
-// forty minutes, a tide in twenty-one, the water at mid-tide on a spring moving ~2 cm a second. It starts at mid-flood on a spring
+// eighty minutes (v11.399; the person, 27 Dec 2026: "it feels too fast … lets double the length of the day"; forty to v11.398), a tide in forty-two, the water at mid-tide on a spring moving ~1 cm a second. It starts at mid-flood on a spring
 // (tideAt(0) = 0 and rising), so the first thing the world does is come in. Day and night will run on the same clock (PLANET).
 // The intertidal band on the rocks (scene.js addTint) is the spring range, ±TIDE_A1; the wet line follows TIDE.
 const DAY_H=30,LUNAR_H=31.2,TIDE_P=LUNAR_H/2,SPRING_D=13,TIDE_A0=3.0,TIDE_A1=4.5; // hours in a day; the moon's day; the tide's period; days spring to spring; neap and spring amplitudes
-const CLOCK_RATE=DAY_H/(40*60); // game hours per real second
+const DAY_MIN=80,CLOCK_RATE=DAY_H/(DAY_MIN*60); // real minutes in a game day; game hours per real second. A save says how long a day was when it was written (save.js slotDay): the clock and every stamp on it are in real seconds
 let clockH=0,TIDE=0; // game hours since boot; the tide now (main.js sets both once a frame)
 function tideAmp(h){return lerp(TIDE_A0,TIDE_A1,0.5+0.5*Math.cos(TAU*h/(DAY_H*SPRING_D)));}
 function tideAt(h){return tideAmp(h)*Math.sin(TAU*h/TIDE_P);}
@@ -952,7 +952,7 @@ const OXY={photic:-150,top:-450,core:[-500,-800],floor:-1100,min:[0.25,0.5],deep
 // Day and night run on the same clock as the tide (PLANET, Moon: a 30 h day, bright nights under the big moon). The island is
 // tropical (a 26–28 °C mixed layer), so it sits at a low latitude LAT and the sun passes nearly overhead; no axial tilt has
 // been decided, so there are no seasons and day and night are 15 h each. Boot is late morning (SOLAR_H0): sunset is 11.5 h
-// (15 real minutes) in, and the moon — full at boot, since a spring tide is a full or a new moon and a full one is the better
+// (31 real minutes) in, and the moon — full at boot, since a spring tide is a full or a new moon and a full one is the better
 // first night — rises with it. The moon's upper transit is at local midnight (MOON_T0); the tide's high water follows it by
 // half an hour (a lunitidal interval). The moon itself: ~3× Earth's tidal force — 1.44× the Moon's diameter at the Moon's density
 // (MOON_R, below; to v11.16 it was drawn at three times the Moon's), twice the Moon's light, drawn brighter as a look (MOONL) — one
@@ -1024,7 +1024,7 @@ function weatherAt(h,out){const o=out||{};const s=seasonAt(h),lh=(h+SOLAR_H0)%DA
   o.season=s;o.wave=wv;o.day=di;return o;}
 // Gales (v11.383; the person, 22 Dec 2026: "a whirlpool/storms/waves overhaul"). A shower is a few kilometres of cloud for a few minutes: too small and too brief to raise a sea. What does is
 // hours of wind over hundreds of kilometres: a surge of the trades, or a disturbance going by. `storm` 0..1 is that: about one in ten game days, half a day
-// long (~20 real minutes), over the whole region at once. The wind goes from the trades' 7 m/s to `u` times as much, 20 (Beaufort 8), under a full sky with rain in squalls; the sea follows
+// long (~40 real minutes), over the whole region at once. The wind goes from the trades' 7 m/s to `u` times as much, 20 (Beaufort 8), under a full sky with rain in squalls; the sea follows
 // behind it (SKY.sea, atmosphere.js updateSky): `up` game hours to rise, `down` to go. on: cloud('gale') holds one up, for looking.
 const GALE={th:0.685,seed:341.5,u:2.9,up:1.5,down:5,rain:[0.2,0.75],on:false};
 // The wind (PLANET, Wind and current): one prevailing wind toward WIND_A at WIND_U m/s — the waves travel with it and so do the
@@ -14618,7 +14618,7 @@ function fallsIn(a){FALLS.length=0;FALL_ACC.length=0;if(!Array.isArray(a))return
 // The sim's own sky: the sun's height from the clock, read once a step. SKY is the drawing's (atmosphere.js updateSky, once a frame), and a step reads
 // nothing the drawing sets (step.js); the plumb's layer and the swarms still read SKY (BEHAVIOUR.md §6, open). day, night and dusk sum to one: the
 // day from the sun on the horizon to full at ~11° up, the night full ~14° under it and gone ~3° under, dusk the changeover between them (~2.6 game
-// hours, three and a half real minutes, at each end of the day). hi: the tide's height, 0 at its low water to 1 at its high.
+// hours, seven real minutes, at each end of the day). hi: the tide's height, 0 at its low water to 1 at its high.
 const CLK={day:[0,0.2],night:[-0.25,-0.05]}; // the sun's height (the sine of its altitude) where the day begins and is full; where the night is full and ends
 // v11.229 (BEHAVIOUR §4, pass 1): the rest of the sky the step reads, as atmosphere.js updateSky makes it for the drawing — the moon's height and phase,
 // the eclipses (a total eclipse of the sun is an evening: day goes, the night has not come, so it is dusk), dayK (the swarms' and the plumb's layer)
@@ -15255,7 +15255,7 @@ function updatePlumb(c,dt){
 // first: on the shelf the grazers hide near the bottom by day), the moon holding the night layer deeper by SW_MOON at full (Tethys' moon is nine
 // times the Moon's area and gives 0.28 of noon's light: a full-moon night is a noticeably emptier one) — mixed by the sky's day fraction, so the
 // transit rides the dusk and the dawn. The cloud drifts with the current (carried), wanders within home at SW_WANDER, and climbs or sinks toward
-// its depth at SW_RISE (real m/s: a 300 m transit in ~80 real seconds, one game hour). q: the swarm's own draw, so the layer has thickness.
+// its depth at SW_RISE (real m/s: a 300 m transit in ~80 real seconds, half a game hour). q: the swarm's own draw, so the layer has thickness.
 const SW_NIGHT=-28,SW_DAY=-380,SW_FLOOR=6,SW_MOON=45,SW_RISE=4,SW_WANDER=0.35;
 function swarmDepth(floor,dayK,moonL,q){const night=SW_NIGHT-14*q-SW_MOON*clamp(moonL/MOONL,0,1),day=Math.max(SW_DAY-60*q,floor+SW_FLOOR+3*q);return Math.max(floor+SW_FLOOR,lerp(night,day,dayK));}
 // the pigment kind winning at a point, for the swarm's colour (0 green, 1 gold, 2 red)
@@ -16217,7 +16217,7 @@ function cullChunks(dt){
 // keeps turning where the player is not. The loaded cells run the same ecology live (creatures_ai.js: hunger, the kill, the
 // carcass, the scavengers, the recruits growing up). DESIGN, The ecology, has the numbers and the reasons.
 //
-// The clock: a game day is 40 real minutes (world.js CLOCK_RATE) and the ecology's rates are per game day — compressed the way the
+// The clock: a game day is 80 real minutes (world.js DAY_MIN; 40 to v11.398) and the ecology's rates are per game day — compressed the way the
 // tide and the sky are, so a session sees a turnover a real reef takes seasons over. The *ratios* are Earth's: a rate scales with
 // mass^-1/4 (Fenchel: a flicker breeds sixty times as fast as a ridge), a hunger clock with mass^1/4, and a meal is a fraction of
 // the biggest prey the hunter takes. Nothing here has a biome or a label; capacity is the envelope's tolerance summed over the cell.
@@ -16235,7 +16235,7 @@ const ECO_PACE=8; // the pieces a frame of the settle, and of the run it waits f
 // since v11.115 the province's 222 × 132, 28,404 coarse (v11.136: 275 × 168, 45,300 over the wider world), censused near the player (ecoNear) and their hunters' tables by row (ecoRow).
 const ECO_FB={i0:0,j0:0,w:NCELL},PATCH=8,ECO_R=[2500,4000],ECO_PR=40000,ECO_PN=8; // the fine box; a patch's side in cells; split within, merge past (m from the player to the patch); ECO_PR (v11.112): the coarse patches censused — at boot those within it of the player, nearest first, and as the player travels ECO_PN a tick (ecoCensusNear); past it a patch waits uncensused and out of the model, its animals at their equilibrium until the player comes
 const ECO_FINE=ECO_FB.w*ECO_FB.w,ECO_COARSE=ECO_FB.i0>WORLD.i0||ECO_FB.j0>WORLD.j0||ECO_FB.i0+ECO_FB.w<WORLD.i1||ECO_FB.j0+ECO_FB.w<WORLD.j1,ECO_SLOTS=ECO_COARSE?64:0;
-const ECO_CELLS=ECO_FINE+ECO_SLOTS*PATCH*PATCH,DAY_S=DAY_H/CLOCK_RATE; // cells: the fine box's and the slots'; real seconds in a game day (2400)
+const ECO_CELLS=ECO_FINE+ECO_SLOTS*PATCH*PATCH,DAY_S=DAY_H/CLOCK_RATE; // cells: the fine box's and the slots'; real seconds in a game day (4800)
 // the knobs (per game day unless said): r0 the birth rate at unit mass, m the natural death as a fraction of r, cyc the hunger
 // clock at unit mass (days from fed to starving), q0 a hunter's intake a day as a fraction of its own mass at unit mass (Earth's
 // ectotherms: a few percent, less for the big), H how many days
@@ -20921,7 +20921,7 @@ function popLoad(p){ // the ledger from a record; a save from another roster (SP
 }
 function saveRecord(slices){ // the game as it stands, as a record for the store (slices: without its ledger, which a save in slices walks after — saveSoon)
   const P=player,s=curSave;
-  return {id:s.id,kind:'save',v:SAVE_V,name:s.name,made:s.made,played:Date.now(),playT:Math.round(playT),clade:P.clade.id,spec:JSON.parse(specToJSON(P.clade.spec)),pos:(p=>[r3(p.x),r3(p.y),r3(p.z)])(crvPos(P)),yaw:r3(P.yaw),pitch:r3(P.pitch),deaths:s.deaths||[],arms:P.armsLost||0,regrow:(P.regrow||[]).map(r3),bleed:r3(P.bleed||0),blood:r3(P.blood||0),eaten:r3(P.eaten||0),wounds:(P.wounds||[]).map(w=>({ci:w.ci|0,at:w.at.map(r3),q:+w.q.toFixed(6),tau:r3(w.tau)})),lost:(P.lost||[]).slice(),hunger:r3(P.hunger||0),starveT:r3(P.starveT||0),t:r3(t),line:lineOut(),over:!!s.over,creative:crvOut(),pop:slices?null:popBin(),falls:fallsOut()}; // hunger, starveT (v11.73): the stomach as it was // blood, wounds (v11.91): the blood lost and every open wound with its rate // arms, regrow, bleed (v11.56): the animal's injuries — a dropped arm is still dropped when you come back, and regrows by the world's clock // deaths (v11.55): the slot's animals that died, {cause, day, playT}
+  return {id:s.id,kind:'save',v:SAVE_V,name:s.name,made:s.made,played:Date.now(),playT:Math.round(playT),clade:P.clade.id,spec:JSON.parse(specToJSON(P.clade.spec)),pos:(p=>[r3(p.x),r3(p.y),r3(p.z)])(crvPos(P)),yaw:r3(P.yaw),pitch:r3(P.pitch),deaths:s.deaths||[],arms:P.armsLost||0,regrow:(P.regrow||[]).map(r3),bleed:r3(P.bleed||0),blood:r3(P.blood||0),eaten:r3(P.eaten||0),wounds:(P.wounds||[]).map(w=>({ci:w.ci|0,at:w.at.map(r3),q:+w.q.toFixed(6),tau:r3(w.tau)})),lost:(P.lost||[]).slice(),hunger:r3(P.hunger||0),starveT:r3(P.starveT||0),t:r3(t),day:DAY_S,line:lineOut(),over:!!s.over,creative:crvOut(),pop:slices?null:popBin(),falls:fallsOut()}; // hunger, starveT (v11.73): the stomach as it was // blood, wounds (v11.91): the blood lost and every open wound with its rate // arms, regrow, bleed (v11.56): the animal's injuries — a dropped arm is still dropped when you come back, and regrows by the world's clock // deaths (v11.55): the slot's animals that died, {cause, day, playT}
 }
 function lineOut(){const L=curSave.line;if(!L)return [];for(const M of L)for(const b of M.broods)if(b._ch){b.n=b.hatched?broodLive(b):b._egg?b._egg.n:0;b.at=r3(t);}return JSON.parse(JSON.stringify(L,(k,v)=>k[0]==='_'?undefined:v));} // the line as data (line.js): the loaded broods counted first, the runtime links dropped. at (v11.76, found by the test): a loaded brood's count is current at the save, so its catch-up starts here — to v11.75 it started at the hatch, and a continue took the unloaded losses off young that had been in view the whole time
 let slotLast=null;const slotNot=new Set(); // slotLast: the record saveNow(true) wrote (toMenu's, kept for continue as menu.worldRec; an autosave keeps none, so play holds no extra slot) // slotNot: keys the list found were no slot (a record that is neither the profile nor a save), not read again this session
@@ -20967,7 +20967,7 @@ function saveName(){let n=0;for(const r of saveList){const m=/^game (\d+)$/.exec
 function saveImport(txt,cb){ // a file back in (menu.js): checked as far as the shape goes, given a new id if its own is taken, stored
   let r=null;try{r=JSON.parse(txt);}catch(e){}
   if(!r||r.kind!=='save'||!r.pop||typeof r.clade!=='string'){if(cb)cb(null);return;}const sp=specOk(r.spec);
-  const rec={id:typeof r.id==='string'&&!saveList.some(s=>s.id===r.id)?r.id:'s'+Date.now().toString(36),kind:'save',v:+r.v||SAVE_V,name:typeof r.name==='string'?r.name.slice(0,40):saveName(),made:+r.made||Date.now(),played:+r.played||Date.now(),playT:+r.playT||0,clade:r.clade,spec:sp||undefined,pos:Array.isArray(r.pos)?r.pos.slice(0,3).map(v=>+v||0):[0,dispY,0],yaw:+r.yaw||0,pitch:+r.pitch||0,deaths:Array.isArray(r.deaths)?r.deaths.slice(-50):[],arms:Math.max(0,+r.arms||0),regrow:Array.isArray(r.regrow)?r.regrow.map(v=>+v||0):[],bleed:Math.max(0,+r.bleed||0),lost:Array.isArray(r.lost)?r.lost.map(v=>v|0):[],t:Math.max(0,+r.t||0),line:Array.isArray(r.line)?r.line:undefined,over:!!r.over,pop:r.pop};
+  const rec={id:typeof r.id==='string'&&!saveList.some(s=>s.id===r.id)?r.id:'s'+Date.now().toString(36),kind:'save',v:+r.v||SAVE_V,name:typeof r.name==='string'?r.name.slice(0,40):saveName(),made:+r.made||Date.now(),played:+r.played||Date.now(),playT:+r.playT||0,clade:r.clade,spec:sp||undefined,pos:Array.isArray(r.pos)?r.pos.slice(0,3).map(v=>+v||0):[0,dispY,0],yaw:+r.yaw||0,pitch:+r.pitch||0,deaths:Array.isArray(r.deaths)?r.deaths.slice(-50):[],arms:Math.max(0,+r.arms||0),regrow:Array.isArray(r.regrow)?r.regrow.map(v=>+v||0):[],bleed:Math.max(0,+r.bleed||0),lost:Array.isArray(r.lost)?r.lost.map(v=>v|0):[],t:Math.max(0,+r.t||0),day:+r.day||undefined,line:Array.isArray(r.line)?r.line:undefined,over:!!r.over,pop:r.pop};
   slotPut(rec,()=>{saveRefresh(()=>{if(cb)cb(rec);});});
 }
 // ---------- the world in and out ----------
@@ -21011,9 +21011,13 @@ function startFrom(rec){ // continue a slot (menu.js): the clock and the ledger 
   worldClear();slotWorld(rec);return slotPlayer(rec);}
 // v11.189: a slot's world and its player apart — the boot opens the last slot's world under the menu's camera (main.js bootSlot), and continue then puts
 // the player into that world as it stands (menu.js menuContinue), nothing cleared or reloaded; startFrom is the two after a clear, as it always was
-function slotWorld(rec){t=Math.max(0,+rec.t||0);clockH=t*CLOCK_RATE;TIDE=tideAt(clockH);hazeSnap=true;GALE.on=false;SKY.galeK=0;BOLTS.length=RUMBLE.length=0;whirlOff();popLoad(rec.pop);fallsIn(rec.falls);} // the clock and the ledger as saved; the falls (v11.99; none in an older save)
+// v11.399: the clock is in real seconds and so are the stamps on it — the lives' births, moults and clutches, an arm's regrowth, the time gone hungry — so a day of another length would make a save another date and its animal another age. A record
+// says how many seconds its day had (`day`; 2,400 on one from before v11.399), and is put onto today's once, before anything reads it: the same day, the same ages, in days
+function slotDay(rec){const k=DAY_S/(+rec.day||2400);rec.day=DAY_S;if(k===1)return;const m=(o,K)=>{for(const n of K)if(typeof o[n]==='number')o[n]=r3(o[n]*k);};
+  m(rec,['t','starveT']);if(Array.isArray(rec.regrow))rec.regrow=rec.regrow.map(v=>r3(v*k));if(Array.isArray(rec.line))for(const L of rec.line){if(!L)continue;m(L,['born','grown','died','lay','hardAt']);if(Array.isArray(L.broods))for(const b of L.broods)m(b,['born','hatch','at']);}}
+function slotWorld(rec){slotDay(rec);t=Math.max(0,+rec.t||0);clockH=t*CLOCK_RATE;TIDE=tideAt(clockH);hazeSnap=true;GALE.on=false;SKY.galeK=0;BOLTS.length=RUMBLE.length=0;whirlOff();popLoad(rec.pop);fallsIn(rec.falls);} // the clock and the ledger as saved; the falls (v11.99; none in an older save)
 function slotPlayer(rec){
-  if(rec.over)return false;
+  if(rec.over)return false;slotDay(rec);
   let C=cladeOfRec(rec);
   curSave={id:rec.id,name:rec.name,made:rec.made,played:rec.played,playT:+rec.playT||0,deaths:Array.isArray(rec.deaths)?rec.deaths.slice():[]};playT=curSave.playT;
   lineLoadRec(rec,C);const L=lineCur();if(L&&(lineScale(L)<1||lineSoft(L)))C=lifeClade(L,lineScale(L)); // the line (line.js); a hatchling still small (v11.76: at its moults' step), a moulting body still soft
@@ -21122,7 +21126,7 @@ function hatchS(spec){return ECO.hatch*Math.pow(ecoOf(lineKind(spec)).mass,0.25)
 // playerClade takes any scale): MOULT_P.juv moults from the hatch to grown, a step of scale at each, the last at grown; soft after each for a share of the
 // interval (juvSoft — the adult's soft days would outlast a juvenile's interval). Everything is a function of the clock (moultN, moultAt: the life's born and
 // grown), so an unload, a run-on or a save change nothing; the life keeps only the count done and the clock it hardens at. The hose: 27 game days between
-// moults, soft 1.36 (54 real minutes; 0.68 to v11.231, MOULT.soft doubled by LINEAGE §12.34); the sickle 67 days and 3.3 (an adult that never moults in a session — the person tunes MOULT.every)
+// moults, soft 1.36 (109 real minutes; 0.68 to v11.231, MOULT.soft doubled by LINEAGE §12.34); the sickle 67 days and 3.3 (an adult that never moults in a session — the person tunes MOULT.every)
 const MOULT_P={juv:3,juvSoft:0.25}; // juv: moults from the hatch to grown, a step of scale each (ECO.juv → 1); juvSoft: a juvenile's soft time as a share of its moult interval
 function moulting(L){const g=L&&L.spec&&GRAMMAR[L.spec.clade];return !!(g&&g.moult);}
 function moultTimes(L){const q=Math.pow(ecoOf(lineKind(L.spec)).mass,0.25);return {step:Math.max(1,(L.grown-L.born)/MOULT_P.juv),every:MOULT.every*q*DAY_S,softA:MOULT.soft*q*DAY_S};} // the juvenile's interval, the adult's, the adult's soft span (s)
