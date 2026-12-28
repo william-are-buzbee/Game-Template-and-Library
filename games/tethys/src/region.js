@@ -383,21 +383,35 @@ function rgCap(B,r){const c=r<=B.r?lerp(B.top-14,B.lag,smooth(B.r-B.w*0.4,B.r-B.
 const RG_SLP={on:true,min:2500,jt:[1700,50],bins:1024,fresh:0.18,kinds:[
   {dl:1,sp:620,E:[60,330],W:[110,430],T:[-6,4],s:[0.5,0.85]},
   {sp:5200,L:[1300,2600],W:[800,1700],n:[2,4],d0:[200,1200],Ld:[1500,3500],bd:[14,34],B:[12,34],p:0.9},
-  {sp:1500,L:[260,900],W:[170,520],n:[1,2],d0:[10,900],Ld:[350,1200],bd:[8,24],B:[8,30],p:0.85},
-  {sp:300,L:[150,430],W:[90,300],n:[1,1],d0:[-40,520],Ld:[160,500],bd:[6,15],B:[4,16],p:0.7}]};
+  {sp:1500,L:[260,900],W:[170,520],n:[1,2],d0:[10,900],Ld:[350,1200],bd:[8,24],B:[8,30],p:0.85,sh:1},
+  {sp:300,L:[150,430],W:[90,300],n:[1,1],d0:[-40,520],Ld:[160,500],bd:[6,15],B:[4,16],p:0.7,sh:1}]};
 const rgSlumpy=R=>RG_SLP.on&&!!R.land&&!R.land.b&&!R.sat&&R.state==='shield'&&R.land.r>RG_SLP.min; // a volcano still building, big enough
+// v11.401: the shelf's numbers for each sector of the coast (world.js SHF says what each is). By what made it: none where the lava is new (nw: the rift arms' capes, and the stretches a flow has reached since), the surf's side cut wider and deeper than the lee's, and each number wandering along the shore
+const RG_SHF={sq:0.5,bins:1024,sl:[1/5200,0.44,0.56,118],arm:[0.10,0.12],fl:[1/2300,0.66,0.74,32],lee:[11,4.2,1.8,29,17,43,56],surf:[17,8.5,3,34,22,48,63],vary:[0.35,0.25,0.6,0.16,0.18,0.08,0.09]};
+const rgShore=(R,a,o)=>rgAt(R,R.land.r/(1+0.16*anT(R.an,1,a+0.32*anT(R.an,0,a))),a,o),_rsP={x:0,z:0}; // the old shore at the record's angle a, in the world
+const rgWay=(R,a,l,s)=>{rgShore(R,a,_rsP);return vnoise(_rsP.x*l+s,_rsP.z*l+31);}; // a noise along it, by the world's metres
+function rgNew(R,a){let w=0;for(const r of R.rifts||[]){let d=a-r;d-=TAU*Math.round(d/TAU);w=Math.max(w,smooth(RG_SHF.arm[0]+RG_SHF.arm[1],RG_SHF.arm[0],Math.abs(d)));}const F=RG_SHF.fl;return Math.max(w,smooth(F[1],F[2],rgWay(R,a,F[0],F[3])));}
+const rgWhole=(R,a)=>{const S=RG_SHF.sl;return smooth(S[1],S[2],rgWay(R,a,S[0],S[3]));}; // 1 where the coast stands whole, 0 where it has slid
+function rgShelf(R){const C=RG_SHF,N=C.bins,V=new Float64Array((N+1)*SHF.n),P={x:0,z:0},Q={x:0,z:0};let s=0;
+  for(let i=0;i<=N;i++){const a=(i%N)/N*TAU;rgShore(R,a,P);if(i)s+=Math.hypot(P.x-Q.x,P.z-Q.z);Q.x=P.x;Q.z=P.z;const dx=P.x-R.x,dz=P.z-R.z,ex=smooth(0.35,0.75,0.5-0.5*(dx*WIND_C+dz*WIND_S)/Math.hypot(dx,dz)),v=[1-rgNew(R,a)];
+    for(let k=0;k<7;k++)v.push(lerp(C.lee[k],C.surf[k],ex)*(1+C.vary[k]*2*(rgWay(R,a,1/1700,k*17+5)-0.5)));
+    v.push(s);V.set(v.map(q=>Math.round(q*1000)/1000),i*SHF.n);}
+  R.shf=V;}
+// how squarely the old shore faces straight out from the middle at the angle a, 1 to 0; the least over w radians either side. Where it runs nearly outward (the notches between the lobes) the metres out from it go by up to nine times too fast, and a slide there was a step 36 m high (to v11.400): none under RG_SHF.sq
+function rgSquare(R,a,w){let m=1;for(let k=w?-4:0;k<=(w?4:0);k++){const q=a+k/4*w;rgShore(R,q-0.003,_rsP);const x=_rsP.x,z=_rsP.z;rgShore(R,q+0.003,_rsP);const tx=_rsP.x-x,tz=_rsP.z-z,mx=(_rsP.x+x)/2-R.x,mz=(_rsP.z+z)/2-R.z;m=Math.min(m,Math.abs(mx*tz-mz*tx)/(Math.hypot(tx,tz)*Math.hypot(mx,mz)));}return m;}
 function rgSlumps(R,m){const C=RG_SLP,L=R.land;if(!rgSlumpy(R))return;const P={},Q={},out=[];
   R.jt=[L.r-C.jt[0]/R.sc,L.r-C.jt[1]/R.sc];
   const at=a=>{const aS=a+0.32*anT(R.an,0,a),r=L.r/(1+0.16*anT(R.an,1,aS));rgAt(R,r,a-0.004,P);rgAt(R,r,a+0.004,Q);const mA=Math.round(Math.hypot(P.x-Q.x,P.z-Q.z)/0.008);rgAt(R,r,a,P);return {mA,sl:+(Math.hypot(P.x-R.x,P.z-R.z)/r).toFixed(6)};};
   // Each kind has its slots round the coast and each slot draws from a generator of its own, and what comes of the geometry is rounded: the browser's
   // and node's last bits differ, and a chain of draws made of that another coast
   C.kinds.forEach((F,fi)=>{const N=Math.ceil(TAU*L.r*R.sc/(0.4*F.sp));for(let i=0;i<N;i++){const h=mulberry(WB.hashString('slump:'+m.id+':'+fi+':'+i)),rd=q=>q[0]+(q[1]-q[0])*h(),a=(i+0.1+0.8*h())/N*TAU,g=at(a);
-    if(h()>=TAU*g.mA/N/F.sp*2*smooth(0.15,0.65,vnoise(a*L.r*R.sc/3800+R.ns,F.sp)))continue; // they come in stretches
-    if(F.dl){const v=[a,g.mA,rd(F.T),rd(F.E),rd(F.W),h()*200,0,rd(F.s),h()<2*C.fresh?0.8:0.33+0.09*h()];while(v.length<SLP.n)v.push(0);out.push(v);continue;}
+    const nw=F.dl?rgNew(R,a):0;if(h()>=lerp(1,0,nw)*TAU*g.mA/N/F.sp*2*smooth(0.15,0.65,vnoise(a*L.r*R.sc/3800+R.ns,F.sp))*(F.sh?1-F.sh*rgWhole(R,a):1)+nw*0.9)continue; // they come in stretches; the smaller ones hardly at all where the coast stands whole (v11.401: to v11.400 they left no shelf anywhere)
+    if(F.dl){const v=[a,g.mA,rd(F.T),rd(F.E),rd(F.W),h()*200,0,rd(F.s),Math.max(0.85*nw,h()<2*C.fresh?0.8:0.33+0.09*h())];while(v.length<SLP.n)v.push(0);if(rgSquare(R,a,v[4]/g.mA)>=RG_SHF.sq)out.push(v);continue;}
     const Ls=rd(F.L),W=rd(F.W),n=F.n[0]+Math.floor((F.n[1]-F.n[0]+1)*h()),d0=rd(F.d0),B=d=>Math.round(20*rgRadial(R,L.r+d/g.sl))/20,v=[a,g.mA,d0,Ls,W,0,n,rd(F.Ld),h()<C.fresh?0.95:0.33+0.09*h(),F.p*(0.6+0.4*h())];
     let D1=0;for(let k=0;k<4;k++){if(k>=n){v.push(0,0,0);continue;}const th=0.22*Ls,lv=B(d0+th+(k+0.7)/n*(Ls-th))-5,bd=rd(F.bd),D=B(d0+k/n*Ls)-lv+bd,b=rd(F.B);if(!k)D1=D;v.push(D,b,lv);}
     v[5]=Math.max(20,D1/1.35);for(let k=0;k<4;k++){const Hf=k<n?v[11+3*k]+(k+1<n?v[13+3*k]:0.2*Ls/n):0;v.push(1-clamp(Hf*n/(1.25*Ls),0.25,0.6));} // each block's front as wide as its height asks
-    while(v.length<SLP.n)v.push(0);out.push(v);}});
+    while(v.length<SLP.n)v.push(0);if(rgSquare(R,a,1.4*W/g.mA)>=RG_SHF.sq)out.push(v);}});
+  rgShelf(R);
   const nb=C.bins,bin=Array.from({length:nb},()=>[]);out.forEach((v,i)=>{const hw=(1.65*v[4]+90)/v[1],b0=Math.floor((v[0]-hw)/TAU*nb),b1=Math.floor((v[0]+hw)/TAU*nb);for(let b=b0;b<=b1;b++)bin[((b%nb)+nb)%nb].push(i);});
   R.slp=new Float64Array(out.length*SLP.n);out.forEach((v,i)=>R.slp.set(v,i*SLP.n));R.sls=new Int32Array(nb+1);const ids=[];bin.forEach((q,b)=>{R.sls[b]=ids.length;ids.push(...q);});R.sls[nb]=ids.length;R.sli=Int16Array.from(ids);}
 // the most a record's ground (h or the smooth hs) can stand at a distance d from its centre, on a table of RG_HIS steps (world.js sample skips a
