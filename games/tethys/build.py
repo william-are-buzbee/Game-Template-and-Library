@@ -19,8 +19,11 @@ def write(p, s): open(os.path.join(ROOT, p), 'w', encoding='utf-8').write(s)
 
 ORDER = [l.strip() for l in read('src/order.txt').split('\n') if l.strip() and not l.strip().startswith('#')]
 parts = {n: read('src/%s.js' % n) for n in ORDER}
-# the build's version (v11.191): the CHANGELOG's last heading, for the flight recorder's reports (src/rec.js REC.v), as build.js
-VERSION = (re.findall(r'^## (v[0-9][0-9.]*)', read('CHANGELOG.md'), re.M) or ['dev'])[-1]
+# the build's version (v11.191): the highest number in changes/, or the CHANGELOG's last heading where that is higher, as build.js
+CHANGES = [m.group(1) for m in (re.match(r'^(v[0-9]+(?:\.[0-9]+)+)\.md$', f) for f in (os.listdir(os.path.join(ROOT, 'changes')) if os.path.isdir(os.path.join(ROOT, 'changes')) else [])) if m]
+for v in CHANGES:
+    if not read('changes/%s.md' % v).startswith('## ' + v + ' '): raise SystemExit('changes/%s.md does not start with "## %s — title (date)"' % (v, v))
+VERSION = (sorted(CHANGES + re.findall(r'^## (v[0-9][0-9.]*)', read('CHANGELOG.md'), re.M)[-1:], key=lambda v: [int(n) for n in v[1:].split('.') if n]) or ['dev'])[-1]
 STAMP = '<script>window.TETHYS_BUILD={v:"' + VERSION + '"};</script>\n'
 # the world cache's key (v11.214, loader.js, src/wcache.js): the game's code and three.js's address hashed, as build.js
 GAME = '\n'.join(parts[n] for n in ORDER)

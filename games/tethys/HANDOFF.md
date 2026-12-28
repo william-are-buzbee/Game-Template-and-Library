@@ -1,8 +1,8 @@
 # HANDOFF — tethys
 
-Where things stand: the latest versions, what to ask the person, what is open. Current state only — every version's whole story is its
-CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
-Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
+Where things stand. **The latest versions: the "Now:" of the newest five files in `changes/`** (`ls -v changes/v*.md | tail -5`); the paragraphs under this one are the last written here,
+and go when `changes/` has five. "Open" is what to ask the person and what is not done. Current state only — a version's whole story is its file, or its CHANGELOG entry before 28 Dec 2026, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
+Take out what is no longer true.
 
 **v11.404 (28 Dec 2026): the reef is the ground, one patch of it** (`CORAL.md`, the study, the person's answers and the rule; world.js `RF`, `reefAt`, `reefLand`, `reefOver`; src/coral.js, new; test/coral.js). The person: *"go with 'the reef is the ground' test patch"*, *"Muted please"*, and yes to a deep farmer of a red alga. In one bay of m168's south-east shore, 540 m across at (−18700, 9470), living coral covers a half to two thirds of the rock from 12 to 30 m, by Kona's bands (heads, mounds, thickets, plates, the red farmer's), over a pink crust joined edge to edge, on knolls the reef has built; solid. The old ornaments, the forest and the loose blocks give way there; everywhere else is as it was. Its first pass was smooth and the person wanted it *"more like Tethys style of art"*: **the ground is smooth and what lives is cut** (`rcCut`), the crust too since they swam through it (*"ought to have the same art style"*). Its pop-in is gone by the same word: three copies that slide into each other (`RC_PULL`), out to 240 m. Next: the spread (`RF.at` goes; *"go ahead and apply it to the whole world"*). Ask: is any pop left; muted enough, or dull; the knolls; `tp(-18720,9560)`.
 

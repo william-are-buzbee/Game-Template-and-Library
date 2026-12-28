@@ -57,8 +57,8 @@ Most upstream first. When a doc's Open list says a choice is the person's, it is
 | `analysis_archipelago.md` | the 12 Nov review of the province (v11.115); at its end the working notes of the believability steps (v11.126–154: the method, the measures, what was tried), moved from HANDOFF: its size, scope and shape against Earth's hotspot provinces, each finding ranked plausible / stretch / wrong with its knob, and the changes ranked for the person to choose; §6 their answers, built v11.121–123; §8 (13 Nov) the plateau's platform against Earth's (Saya de Malha, Chagos, the Maldives, the Bahamas), the person's answers (a chain of banks, Earth's rims for the size, the box for now), and the one question open (§8.4) |
 | `DIRECTION.md` | where the project is going (12 Sep): the archipelago, oxygen, the silled basin, the hingeshells, and the game's loop ("the body is the tech"); its Open list is the person's. Its "not a lineage" line is struck (20 Sep) |
 | `LINEAGE.md` | the line across generations (20 Sep 2026, designed, not built): the brood and the switch at the hatch, the three clade modes, the mutation budget as materials, the sparkle that marks the magic, the player's variants as ledger entries, the shrine after the run; §11 open, §12 the person's answers |
-| `CHANGELOG.md` | judging risk: what each version changed, what the person saw and said, what was never seen |
-| `HANDOFF.md` | now: the latest versions, what to ask the person, what is open — current state only |
+| `changes/`, `CHANGELOG.md` | judging risk: what each version changed, what the person saw and said, what was never seen (a file a version since 28 Dec 2026; the one long file before) |
+| `HANDOFF.md` | what is open and what to ask the person — current state only; the latest versions are the newest files of `changes/` |
 | `archive/` | old docs kept whole: `HANDOFF-to-v11.191.md`, the HANDOFF as it stood before v11.192 (every version in it is also in the CHANGELOG) |
 | `IDEAS.txt` | the person's own backlog |
 
