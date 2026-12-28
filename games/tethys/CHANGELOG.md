@@ -18618,41 +18618,8 @@ was seen in a picture: a scan of a million pairs of points found them.
 **Tests.** New: test/shelf.js. test/plumb.js: the wall it finds has rock under it now, so kelp, and kelp hides what passes under (v11.232), and the hunter that should strike did not see its prey. That check is of striking downward only, so it is in open water now, whatever grows at the wall; test/senses.js holds the cover. test/ground.js: its flat floor of half sand, half rock was at m168's shore, where the shelf is now, so it is an old island's (87944, -16795), and the check still fails with the fault put back. Seven of the places the tests stand at (test/places.js: weed, open, shelf, lagoon, flats, alone, surf) and two of the benches' (shore, canopy) had another ground under them, one of them dry: found again by each one's own rule, no test loosened.
 test/smoke.js: on the low tier its finback met a great on the short run and was torn apart at 22 s, and the test took the catch for a fault. It says it now and starts a new game for the rest, as it has for the long swim since v11.183.
 
-**Three mixes moved** (test/sound.json). The coast is 4 dB quieter: a whirlpool's roar has gone from it, though the whirlpool still stands 76 m off, and stronger. `updateWhirl` runs the first one its scan of the nine cells meets, not the nearest, and holds it to 1.1 km; the new ground put one 743 m off that is met first. That is v11.385's, not the shelf's: of 250 spots
-within 300 m of a whirlpool, 149 on v11.400 and 167 here have another one running, some 550 m away. **Not fixed here:** it would change how often one is met everywhere, so it is the person's to say. The shore and the canopy are heard from their new places: the shore as loud as before and a little lower, the canopy 2.3 dB louder, by the slosh over it.
-
-**What it cost.** A cell's building, ms, on the main thread in Chromium, v11.400 → v11.401, at v11.400's places: forest 74.4 → 78.7, atoll 51.2 → 51.2, platform 32.6 → 31.9, open sea 16.1 → 16.4, wood 44.3 → 45.2 (×0.98 to 1.06). On the new shore itself (node, the median of nine cells, two runs): from 85 → 71 (the surf's side) to 75 → 89 (the lee); the person's cove (#3) 72 → 84. The ground asked on the shelf: 1.8 → 2.1 µs.
-A frame's triangles at gpu.js's places on this volcano: the coast 1.88M → 1.85M and the wood, the glide and the peak within 0.5%; the forest, the shore and the canopy stand elsewhere now (2.29M → 1.99M, 1.78M → 1.72M, 1.78M → 1.24M; the most draws added, 33 at the shore). Nothing compiled at first sight. test/gpu.json updated. The GPU's own time was not measured.
-
-**Checked.** The five places of the person's screenshots, the new benches, step, drop and lava, before and after, and from above as relief maps. Against Kona (ROCKS.md): 20 m of depth is 135 m out now, 95 before (Kona 75 to 950), and the slope from 20 to 40 m is 26 to 42°. Tests: shelf (new), ground, cells, rock and farlod on both tiers, and the whole of the rest of the suite's node tests once on this ground, after which only the tests' places, the picker's column and the title's view moved, and what stands on those was run again; boot, three187, layers_page, gpu at all ten places, types, lint; the rest is CI's.
-
-**Unseen, ask in this order:** (1) the lee's bench, `at(-31090,-1.7,-38839,-0.70,-0.12,127)`, then swim out over the edge: does it feel like a reef's shelf without its reef? (2) The step on the surf's side, `at(-12758,-7.3,-33162,0.59,-0.15,127)`: too neat? (3) New lava, `at(-10060,-1.7,11177,1.23,-0.12,127)`: does it read as younger? (4) A new game: the picker's three shots, from a little farther round. (5) The coves, as they were? **Next:** the coral and the rest that sits, on this shape.
-
-## v11.402 — the nearest whirlpool is the one that runs (28 December 2026)
-
-Found while measuring v11.401's sound: a whirlpool stood still 76 m from the tests' stage while another ran 743 m off. The person agreed to the fix as a version of its own. How many whirlpools there are, where they stand and how strong they are is as it was.
-
-**What was wrong,** since v11.385. One whirlpool runs at a time. The nine 600 m cells round the player were looked at one a step, the first site met within 900 m was started, and it was kept until it was 1.1 km off. So which one ran was the order the cells were read in: of 250 spots within 300 m of one, 167 had another running, 550 m off on the mean.
-
-**What it is** (whirl.js `updateWhirl`, `WHL.over`, `WHIRL.go`; WATER.md Part 7 "Which"). A whole round of the nine cells is looked at before anything is chosen, and the nearest for the tide is the one. The round goes on while one runs. When another is nearer by more than 60 m, the one running spins down over its usual 8 seconds, and then the
-other starts from nothing: the funnel, the roar, the pull and the laid weed all follow the strength, so all of them pass through nothing. The sites are 150 m apart or more, so by that margin none is let go while the player is in its water, and halfway between two it does not go back and forth. The one called up in creative is never
-replaced. The tide's turn stops it as before, and starts the ebb's nearest. The round begins again with a new game, so the first one no longer depends on how many frames the menu drew. A cut to another place (a new game at random, `tp`; over 2.2 km) drops the old one at once.
-
-`whirls()` in the console said "running" of every site of the present tide; now only of the one that runs.
-
-**It is met about twice as often now.** While the tide runs (at springs, two thirds of the time), in water 3 to 60 m deep round the young volcano, v11.401 → v11.402:
-
-| | a running one within 100 m | within 300 m | ran when passed within 60 m |
-|---|---|---|---|
-| standing, 3,000 spots | 3.0% → 6.7% | 20.6% → 43.0% | |
-| swimming at 6 m/s, 60 swims of 5 min | 2.2% → 4.9% of the time | 17.6% → 35.4% | 8 of 18 → 18 of 18 |
-| at 10 m/s | 2.0% → 5.1% | 17.3% → 31.3% | 10 of 35 → 29 of 35 |
-| at 25 m/s, a flyer's | 2.9% → 4.4% | 22.1% → 32.5% | 47 of 94 → 70 of 94 |
-
-The fast ones miss some because one must be gone, and the next takes 8 seconds to come up. And every new game a swimmer begins by the islet has one 106 m off, running at 60 to 80% in the first minute: before, it was any of four, 106 to 847 m off, by the frames the picker had drawn. It is out of the picker's shots, and pulls nothing at that distance.
-
-**Three mixes moved** (test/sound.json). The coast: its roar is back, −33.6 → −29.5 LUFS, v11.400's number, the whirlpool 76 m off. The shore −32.5 → −33.4 and the canopy −30.2 → −30.6, both quieter with a whirlpool at 191 and 214 m where there was one at 763 and 682. That is a fault of v11.385's, met more often now: the roar has no emitter of its own but takes the breakers',
-when it is the louder at its own place (audio.js), and at the ear, that far off, it is some 7 dB under the breakers it silences. **Not changed here:** the breakers beside you should win by what is heard, and that is the sound's, a change of its own.
+**The roar and the surf** (audio.js, `AU_FALL`). The roar has no emitter of its own but takes the breakers', and since v11.385 it did so when it was the louder at its own place: a whirlpool 200 m off silenced the surf beside you and was itself some 7 dB quieter by then. With the near one running that would have been met twice as often. The two are compared at the ear now, the breakers by
+their mean swell, so the bed does not change hands with every wave. test/audio.js holds it: at the shore the surf stays at 22 m with a whirlpool at 190, and gives way to one at 30. **One mix moved** (test/sound.json): the coast has its roar back, −33.6 → −29.5 LUFS, v11.400's number, the whirlpool 76 m off. The shore and the canopy are v11.401's to the tenth of a dB (−32.5, −30.2; without this they fell to −33.4 and −30.6).
 
 **What it cost.** `updateWhirl` a step, in node, three runs each: with one running 71 to 76 ns → 60 to 63; swimming into new cells at 6 m/s 0.22 to 0.23 µs → 0.21 to 0.22; at 25 m/s 0.27 to 0.28 → 0.24 to 0.25. The worst step, the first look at a cell, 0.14 to 0.17 ms → 0.14 to 0.20, about 2 cells a minute at 6 m/s and 9 at 25, as before. The cells are kept by a number now, not a string made each
 step. The GPU's counts at the coast, the shore and the canopy are the same to the last one.

@@ -8,7 +8,7 @@ const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n'
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
 js+='\nglobal.__T={upd:0n,n:0};{const o=updateAudio;updateAudio=function(a){const t0=process.hrtime.bigint();o(a);__T.upd+=process.hrtime.bigint()-t0;__T.n++;};}';
 js+='\nglobal.__au={line:()=>audioLine(),A:()=>AU_LINE,on:()=>AU.on,set:(x,y,z)=>{player.pos.set(x,y,z);player.vel.set(0,0,0);camera.position.set(x,y+2,z+8);const ci=cellOf(x),cj=cellOf(z);for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++)if(gridIn(ci+di,cj+dj))loadChunkNow(ci+di,cj+dj);},'+
-  'ground:(x,z)=>groundAt(x,z),tide:()=>TIDE,hurt:()=>hurtPlayer(1,creatures[0]&&creatures[0].pos),mute:()=>toggleMute(),off:()=>{AU.on=false;},voices:()=>AU.voices.filter(v=>v.em).map(v=>v.em===AU.slosh?"slosh":v.em===AU.sloshB?"sloshB":v.em===AU.rain?"rain":v.em===AU.surf?"surf":v.em===AU.surfW?"surfW":v.em===AU.ventR?"ventR":v.em===AU.ventB?"ventB":v.em===AU.forest?"forest":"body")};';
+  'ground:(x,z)=>groundAt(x,z),tide:()=>TIDE,hurt:()=>hurtPlayer(1,creatures[0]&&creatures[0].pos),mute:()=>toggleMute(),off:()=>{AU.on=false;},surf:(d,k)=>{whirlOff();if(d){const p=player.pos;whirlSet({x:p.x+d,z:p.z,d:40,V:8,rc:9,sg:1,id:"t",own:true});WHIRL.k=k;}updateAudio(1/20);updateAudio(1/20);const r={off:Math.hypot(AU.surf.x-player.pos.x,AU.surf.z-player.pos.z),a:AU.surf.a,g:AU.surf.g};whirlOff();return r;},voices:()=>AU.voices.filter(v=>v.em).map(v=>v.em===AU.slosh?"slosh":v.em===AU.sloshB?"sloshB":v.em===AU.rain?"rain":v.em===AU.surf?"surf":v.em===AU.surfW?"surfW":v.em===AU.ventR?"ventR":v.em===AU.ventB?"ventB":v.em===AU.forest?"forest":"body")};';
 const tmp=path.join(require('os').tmpdir(),'tethys_audio_bundle.js');
 fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
 process.env.PICK='1';
@@ -36,6 +36,9 @@ for(const s of sites){
 }
 ok(sites[0].A.enc>sites[2].A.enc+0.15,'the shallows by the shore are more closed than open water over the deep ('+sites[0].A.enc.toFixed(2)+' vs '+sites[2].A.enc.toFixed(2)+')');
 ok(sites[1].A.forest>sites[0].A.forest,'the stalk forest reads as forest ('+sites[1].A.forest.toFixed(2)+' vs '+sites[0].A.forest.toFixed(2)+' in the shallows)');
+// the breakers' bed is the whirlpool's roar when that is the louder at the ear (v11.402): one 190 m off does not take the surf from beside you, one near by does
+{const p=require('./benchpage.js').PLACES.shore;__au.set(p.x,p.y,p.z);__step(45);const none=__au.surf(0),far=__au.surf(190,0.7),near=__au.surf(30,1);
+  ok(none.g>0.01&&none.off<30&&far.off<30&&Math.abs(near.off-30)<1,'at the shore the surf stands '+none.off.toFixed(0)+' m off; with a whirlpool at 190 m it still does ('+far.off.toFixed(0)+' m), at 30 m that is what is heard ('+near.off.toFixed(0)+' m)');}
 // the events: a hit from a creature (a placed one-shot), mute and back
 __au.set(PL.lagoon[0],__au.ground(PL.lagoon[0],PL.lagoon[1])+3,PL.lagoon[1]);__step(5);__au.hurt();__step(5);__au.mute();__step(5);__au.mute();__step(5);ok(true,'a placed hit, mute and unmute ran');
 // the cost: 600 frames sprinting through a stalk forest, updateAudio timed (the ticks are every third frame at 60 Hz, the probe every fifteenth)
