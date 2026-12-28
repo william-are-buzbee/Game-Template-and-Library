@@ -119,7 +119,7 @@ To find such a one: hold the eye still, move the one number that hands over (a u
 - **The sea's edge** (v11.237, 289, 291, 319, 322, 351, 358): three drawings of the sea (the grid, the dome, the disc) set for an eye at the surface;
   each new eye height finds another line. Check at many heights (v11.237: eight heights, three headings), and at both tides (v11.358: a test of
   land by the tide alone held at the ebb and failed at high water, ±4.5 m). Whatever a fade falls onto is a drawing too (v11.358: the dome).
-- **The shore drawn by three grids** (v11.169, 316, 387): the ground's mesh, the near field (4.5 m) and the floor map (36 m) each have a shoreline. Whatever one draws where another
+- **The shore drawn by three grids** (v11.169, 316, 387): the ground's mesh, the near field (2.2 m; 4.5 to v11.398) and the floor map (36 m) each have a shoreline. Whatever one draws where another
   says dry or deep is a slab or a wedge, and it shows from the air, where the ground wears the far land's shape. → test/motion.js `bars`.
 - **A `//` mid-line swallowing code** (v11.89, 207, 219): test/lint.js fails on it; a unit test calling the function directly does not prove the
   loop calls it (v11.207).

@@ -23,8 +23,8 @@ if(process.argv[2]==='--child'){const fm=+process.argv[3];
   let h=2166136261>>>0,n=0;const mix=v=>{const q=String(v);for(let i=0;i<q.length;i++){h^=q.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}};
   for(const c of S.creatures){if(!c.alive)continue;n++;mix(c.kind);mix(c.state);mix(c.pos.x);mix(c.pos.y);mix(c.pos.z);mix(c.vel.x);mix(c.vel.y);mix(c.vel.z);mix(c.g.quaternion.x);mix(c.g.quaternion.w);}
   const P=S.player;mix(P.pos.x);mix(P.pos.y);mix(P.pos.z);mix(P.vel.y);
-  // the drawing between steps, and back: a creature drawn moves between its two poses, and the render's end puts the step's back
-  let lerpOk=null;{const c=S.creatures.find(c=>c.alive&&c.g.visible&&c.vel.lengthSq()>0.01);if(c){const x=c.g.position.x,qw=c.g.quaternion.w;S.lerpApply(0.5);const mid=c.g.position.x;S.lerpRestore();lerpOk=c.g.position.x===x&&c.g.quaternion.w===qw&&mid!==x;}}
+  // the drawing between steps, and back: a creature drawn moves between its two poses, and the render's end puts the step's back (every one in sight, since v11.400; the first in the list before, which may be one past ~360 m: not stepped, with a speed it had)
+  let lerpOk=null;{const L=S.creatures.filter(c=>c.alive&&c.g.visible&&c.vel.lengthSq()>0.01).map(c=>({p:c.g.position,q:c.g.quaternion,x:c.g.position.x,w:c.g.quaternion.w}));S.lerpApply(0.5);const mv=L.filter(o=>o.p.x!==o.x).length;S.lerpRestore();lerpOk=mv>0&&L.every(o=>o.p.x===o.x&&o.q.w===o.w);}
   log(JSON.stringify({h:h.toString(16),n:n,steps:S.simSteps-s0,frames:frames,per:[...per.entries()].sort((a,b)=>a[0]-b[0]),dt:+(S.t-t0).toFixed(9),ready:ready,cells:S.chunks.size,lerpOk:lerpOk,mode:S.mode}));process.exit(0);}
 const run=fm=>{const r=cp.spawnSync(process.execPath,[__filename,'--child',String(fm)],{encoding:'utf8',maxBuffer:1<<26});const line=(r.stdout||'').trim().split('\n').pop();try{return JSON.parse(line);}catch(e){return {h:'error: '+(r.stderr||'').slice(0,400),n:0,per:[]};}};
 const R={30:run(1000/30),60:run(1000/60),144:run(1000/144)};let fails=0;const ok=(c,m)=>{console.log((c?'  ok   ':'  FAIL ')+m);if(!c)fails++;};

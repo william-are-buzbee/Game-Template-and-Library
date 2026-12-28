@@ -458,14 +458,11 @@ function* woodImpGen(L,si,sp,i,j,x0,z0,d){const f=sp.f,rng=mulberry((((i*7385609
     const x=x0+rng()*CELL,z=z0+rng()*CELL,u=rng();
     const s=sample(x,z,IMP_F),h=s.h;if(h<f.minH)continue;
     if(u>=woodAt(x,z,h,0,IMP_F,IMP_W,0)/(1-AGE_D.bogK*_wd.bog))continue; // v11.294: a bound first — the cover on the flat less a bog's cut is the most it can be at any slope (the slope only lowers it: WOOD.slope, and AGE_D.slip through the development)
-    const gi=clamp(Math.round((x-x0)/STEP),1,CH_RES-1),gj=clamp(Math.round((z-z0)/STEP),1,CH_RES-1),xc=(i*CH_RES+gi)*STEP-HALF,zc=(j*CH_RES+gj)*STEP-HALF,xm=(i*CH_RES+gi-1)*STEP-HALF,xp=(i*CH_RES+gi+1)*STEP-HALF,zm=(j*CH_RES+gj-1)*STEP-HALF,zp=(j*CH_RES+gj+1)*STEP-HALF,hxm=sampleH(xm,zc),hxp=sampleH(xp,zc),hzm=sampleH(xc,zm),hzp=sampleH(xc,zp),sl=Math.hypot((hxp-hxm)/(2*STEP),(hzp-hzm)/(2*STEP));if(sl>ms)continue; // v11.294: the near's slope (chunks.js ch.slope: the nearest grid point's central difference) — the development reads it (AGE_D.slip); to v11.293 a forward difference at the tree. v11.295: the grid point where sampleRow takes it ((i·CH_RES + k)·STEP − HALF), its neighbours kept for the ground below
+    const gi=clamp(Math.round((x-x0)/STEP),1,CH_RES-1),gj=clamp(Math.round((z-z0)/STEP),1,CH_RES-1),xc=(i*CH_RES+gi)*STEP-HALF,zc=(j*CH_RES+gj)*STEP-HALF,xm=(i*CH_RES+gi-1)*STEP-HALF,xp=(i*CH_RES+gi+1)*STEP-HALF,zm=(j*CH_RES+gj-1)*STEP-HALF,zp=(j*CH_RES+gj+1)*STEP-HALF,hxm=sampleH(xm,zc),hxp=sampleH(xp,zc),hzm=sampleH(xc,zm),hzp=sampleH(xc,zp),sl=Math.hypot((hxp-hxm)/(2*STEP),(hzp-hzm)/(2*STEP));if(sl>ms)continue; // v11.294: the near's slope (chunks.js ch.slope: the nearest grid point's central difference) — the development reads it (AGE_D.slip); to v11.293 a forward difference at the tree. v11.295: the grid point where sampleRow takes it ((i·CH_RES + k)·STEP − HALF)
     if(u>=woodAt(x,z,h,sl,IMP_F,IMP_W,0))continue; // then the near's own, at its slope: its cover, its canopy's height, its crown
     if(WS.length&&!woodClear(WS,x,z))continue; // v11.298: none within a colonnade's reach
     const W=woodPick(f,i,j,n,_wd.c,IMP_F[FI.rel]),sc=W.s*IMP_W[1]/Math.max(IMP_W[0],0.05)/WOOD.H; // the variant's height is the shader's (aVar)
-    const fx=clamp((x-x0)/STEP,0,CH_RES-0.001),fz=clamp((z-z0)/STEP,0,CH_RES-0.001),ix=Math.floor(fx),iz=Math.floor(fz),tx=fx-ix,tz=fz-iz,ux=gi===ix?1:-1,uz=gj===iz?1:-1, // the nearest grid point (gi, gj) is a corner of the tree's square, so its neighbours along each side (the slope's) are two more
-      hg=sampleH(xc,zc),hox=ux>0?hxp:hxm,hoz=uz>0?hzp:hzm,hd=sampleH(ux>0?xp:xm,uz>0?zp:zm),ha=ux>0?(uz>0?hg:hoz):(uz>0?hox:hd),hb=ux>0?(uz>0?hox:hd):(uz>0?hg:hoz),hc=ux>0?(uz>0?hoz:hg):(uz>0?hd:hox),hh=ux>0?(uz>0?hd:hox):(uz>0?hoz:hg),
-      hy=ha+(hb-ha)*tx+(hc-ha)*tz+(ha-hb-hc+hh)*tx*tz; // v11.295: the tree stands on the near's ground (chunks.js ch.h: its square's corners, as sampleRow takes them), not the ground at its point — on a young flow's rubble, billows and fronts the two differ by a metre
-    d.position.set(x,hy,z);d.rotation.set(0,W.yaw,0,'XYZ');d.scale.set(sc,sc,sc);d.updateMatrix();
+    d.position.set(x,h,z);d.rotation.set(0,W.yaw,0,'XYZ');d.scale.set(sc,sc,sc);d.updateMatrix();
     const tc=W.c; // v11.299: no stain (chunks.js floraChem: the water's chemistry; to v11.298 the shallow rock's lime washed 64% of the wood 40% to cream)
     L.push({si:WOOD_SI[W.form],m:d.matrix.clone(),col:[tc[0]*W.j[0],tc[1]*W.j[1],tc[2]*W.j[2]],v:W.v});} // v11.298: to its form's copies (the pagoda's are the stream's own, si)
   for(const S of WS){if(S.x<x0||S.x>=x0+CELL||S.z<z0||S.z>=z0+CELL)continue; // v11.298: the colonnades whose sites are in the cell, as chunks.js woodPlace stands them
@@ -516,7 +513,8 @@ function* genRegion(ri,rj){
   if(ri===RX0||rj===RZ0||ri===RX1||rj===RZ1){P=Array.from(pos);Cl=Array.from(col);ext=apronGen(ri,rj,x0,z0,P,Cl,idx,ox,oz);P=new Float32Array(P);Cl=new Float32Array(Cl);yield;} // the world's edge: the terrain carried on past the far plane (v11.27)
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(P,3));geo.setAttribute('color',new THREE.BufferAttribute(Cl,3));geo.setIndex(idx);
   if(wd){let W=wd;if(P.length/3>FG*FG){W=new Float32Array(P.length/3*4);W.set(wd);for(let v=FG*FG;v<P.length/3;v++)W[v*4+2]=1;}geo.setAttribute('aWood',new THREE.BufferAttribute(W,4));} // the apron's vertices (past the world's edge, the open floor) carry none
-  geo.computeVertexNormals();
+  geo.computeVertexNormals();{const nr=/** @type {Float32Array} */(geo.attributes.normal.array); // v11.400: the region's own points by the ground's slope there, the ring outside read, so two regions agree along their edge and with the cells' twin (chunks.js farTwin); three's normal knows no neighbour, and a smooth ground showed it as a line
+    for(let jj=0;jj<FG;jj++)for(let ii=0;ii<FG;ii++){const n=(jj*FG+ii)*3,k=(jj+1)*N+ii+1,nx=(hg[k-1]-hg[k+1])/(2*FSTEP),nz=(hg[k-N]-hg[k+N])/(2*FSTEP),l=1/Math.sqrt(nx*nx+1+nz*nz);nr[n]=nx*l;nr[n+1]=l;nr[n+2]=nz*l;}}
   const mesh=new THREE.Mesh(geo,TERRAIN_MAT);mesh.frustumCulled=false;
   const reg={ri:ri,rj:rj,wm:wmE,ci0:ci0,cj0:cj0,cx:x0+FR*CELL/2,cz:z0+FR*CELL/2,hg:hg,N:N,geo:geo,group:new THREE.Group(),sphere:null,imps:[],ext:ext,lods:[],lodAll:-1,lodP:[0,0,0],nearM:0,hz:null,cr:null,y0:minH,y1:Math.max(maxH,minH)+WOOD_TOP}; /* hz, cr (v11.343): the crowns' group in the horizon pass and their lists (crownPack); y0, y1 the span their roots can stand in (WOOD_TOP: the ground between the grid's points) */ /* lods, lodAll, lodP: the kits' light copies (farLod; lodAll −1 never packed, 1 all the copy, 0 split) */reg.group.position.set(ox,0,oz);
   reg.group.add(mesh);
@@ -527,19 +525,18 @@ function* genRegion(ri,rj){
   const byGeo=new Map();
   for(let dj=0;dj<FR;dj++)for(let di=0;di<FR;di++){for(const s of (yield* bigsGen(ci0+di,cj0+dj))){let L=byGeo.get(s.f.geo);if(!L){L=[];byGeo.set(s.f.geo,L);}L.push(s);}yield;}
   const c=new THREE.Color();
-  byGeo.forEach((L,g)=>{const mt=L[0].f.farMat||MATROCKB,gl=ROCK_LITE.get(g),im=new THREE.InstancedMesh(g,mt,L.length);im.frustumCulled=false;cutFit(im.material,g); // cutFit (v11.211, scene.js)
+  const rocks=(L,g,mt)=>{const gl=ROCK_LITE.get(g),im=new THREE.InstancedMesh(g,mt,L.length);im.frustumCulled=false;cutFit(im.material,g); // cutFit (v11.211, scene.js)
     for(let i=0;i<L.length;i++){im.setMatrixAt(i,L[i].m);c.setRGB(L[i].col[0],L[i].col[1],L[i].col[2]);im.setColorAt(i,c);}instLocal(im,L,ox,oz,q=>q.m);
     im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;reg.group.add(im);
     if(gl&&im.instanceColor){const il=new THREE.InstancedMesh(gl,mt,L.length),n=L.length,P=new Float32Array(n*3);il.frustumCulled=false;cutFit(mt,gl); // its light copy (v11.285): farLod packs the two from mats and cols
       for(let i=0;i<n;i++){il.setColorAt(i,c);const e=L[i].m.elements;P[i*3]=e[12];P[i*3+1]=e[13];P[i*3+2]=e[14];}
       const ma=/** @type {Float32Array} */(im.instanceMatrix.array),ca=/** @type {Float32Array} */(im.instanceColor.array);/** @type {Float32Array} */(il.instanceMatrix.array).set(ma);/** @type {Float32Array} */(il.instanceColor.array).set(ca); /* both whole until the first pack (hidden: farLod packs a region as it comes into sight) */
-      reg.lods.push({im:im,il:il,n:n,P:P,mats:ma.slice(),cols:ca.slice()});im.visible=false;il.visible=false;reg.group.add(il);}});
+      reg.lods.push({im:im,il:il,n:n,P:P,mats:ma.slice(),cols:ca.slice()});im.visible=false;il.visible=false;reg.group.add(il);}};
+  byGeo.forEach((L,g)=>rocks(L,g,L[0].f.farMat||MATROCKB));
   yield;
   // the boulders (v11.157): one instanced mesh for the region's blocks (they share one geometry), drawn near and far — the cells draw none
   {const L=[];for(let dj=0;dj<FR;dj++)for(let di=0;di<FR;di++){for(const s of (yield* rocksGen(ci0+di,cj0+dj)))L.push(s);yield;}
-    if(L.length){const im=new THREE.InstancedMesh(BOULDER_G,MATROCKF,L.length);im.frustumCulled=false;cutFit(MATROCKF,BOULDER_G);
-      for(let i=0;i<L.length;i++){im.setMatrixAt(i,L[i].m);c.setRGB(L[i].col[0],L[i].col[1],L[i].col[2]);im.setColorAt(i,c);}instLocal(im,L,ox,oz,q=>q.m);
-      im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;reg.group.add(im);}}
+    if(L.length)rocks(L,BOULDER_G,MATROCKF);} // with a light copy too since v11.400
   yield;
   // the impostors, one instanced mesh per kind, instances grouped by cell so a cell's run can be zeroed when it loads
   const cellL=[];for(let dj=0;dj<FR;dj++)for(let di=0;di<FR;di++){let top=-1e9;for(let b=dj*FQ;b<=(dj+1)*FQ;b++)for(let a=di*FQ;a<=(di+1)*FQ;a++)top=Math.max(top,hg[(b+1)*N+a+1]); // the cell's highest ground on the region's grid (v11.290: the wood's cheap test)
@@ -610,7 +607,7 @@ function farPushVertex(reg,ii,jj){
   let all=true,h=reg.hg[(jj+1)*reg.N+(ii+1)],lo=h;
   for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){if(!gridIn(i,j))continue;const ch=chunkIJ(i,j);if(!ch){all=false;continue;}
     const li=gx-i*CH_RES,lj=gz-j*CH_RES; // this vertex on the cell's fine grid; the min over the coarse quad's reach around it
-    for(let b=Math.max(0,lj-FS);b<=Math.min(CH_RES,lj+FS);b++)for(let a=Math.max(0,li-FS);a<=Math.min(CH_RES,li+FS);a++){const v=ch.hg[b*GR+a];if(v<lo)lo=v;}}
+    for(let b=Math.max(0,lj-FS)*FM;b<=Math.min(CH_RES,lj+FS)*FM;b+=2)for(let a=Math.max(0,li-FS)*FM;a<=Math.min(CH_RES,li+FS)*FM;a+=2){const v=ch.hf[b*FG1+a];if(v<lo)lo=v;}} // v11.400: the fine ground's own points, 2.2 m apart
   reg.geo.attributes.position.array[(jj*FG+ii)*3+1]=all?h-80:Math.max(lo,h-30); // 30 covers the coarse grid's worst overshoot; more would dig a trench at the pit's rim
 }
 function farPushRegion(reg){for(let jj=0;jj<FG;jj++)for(let ii=0;ii<FG;ii++)farPushVertex(reg,ii,jj);reg.geo.attributes.position.needsUpdate=true;

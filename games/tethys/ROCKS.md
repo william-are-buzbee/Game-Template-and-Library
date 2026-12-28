@@ -94,8 +94,33 @@ What makes such a cradle in the world is a **slump**: a piece of a young volcano
 
 Only on a volcano that is still building and is big enough (`rgSlumpy`: m168 alone today). The old islands' shores are reef, and are as they were.
 
+## Built: the ground drawn as ground (v11.400)
+
+The person, 27 Dec 2026, shown their own five places without slabs and without grain: *"I actually really enjoy the smoothed out and new looking underwater areas"*; *"it's going to feel like a scuba diving game now"*. On grain: *"the grain is simply looking odd for this game, so we best just leave it off for now."*
+On what was left: *"they could blend that image so that the sortof sections remain distinct- the sandy bottom and the elevated portion with plants- while keeping a more high res boundary between the two … either way we can't be having these triangles about."*
+
+So: no slabs on walls, smooth ground, a clean line where sand meets rock, fallen blocks at a wall's foot, and every loose rock worn round. How it is made is DESIGN.md ("The fine ground", "Sand and rock", "Cliffs under water"). **It is the ground itself that is finer, not its picture**, because the coral comes next
+(*"plan around the idea of building the proper ground shape, so that when we add coral on top, it will be physically correct"*): what is seen, stood on and grown on is one surface, 1.1 m fine where it bends.
+
+## What Earth's coasts say about the shape (to build next)
+
+Agreed 27 Dec 2026 (*"As for 1 and 2, yes. I agree"*): the shelf, the small cliff and the drop, in the ground itself, and not the same all round an island. Images were matched age to age (*"no apple to oranges"*). NOAA's Samoa pictures are for the depths (*"use that 100% for when we start going into the depths"*).
+
+**A young lava coast by depth** (USGS SIR 2006-5256, Kona, Hawaiʻi; https://pubs.usgs.gov/sir/2006/5256/):
+
+1. 0 to about 6 m: a nearly flat bench of lava, 50 to 700 m wide, its ridges and troughs under a metre.
+2. A near-vertical cliff 1 to 3 m high, sometimes in steps.
+3. To about 20 m: a gentler bench (under 12°, 25 to 250 m wide), with boulders 1 to 2 m across.
+4. The escarpment: 20 to 45°, bare rock and small rubble, to 60 or 75 m.
+5. Its foot: a gently sloping sheet of sand with large angular and rounded boulders. Here and there at 9 to 25 m: pinnacles, ridges square to the shore, arches.
+
+**A volcano still building** (Tinakula; https://www.livingoceansfoundation.org/diving-on-an-active-volcano/): black sand slopes, big boulders in the shallows, outcrops with chutes of gravel between them; bare by the newest flows, thick with coral away from them.
+**Which island is like which:** m168 is 5.24 million years old in our model and still erupts, because our plate is slow, so its matches are Réunion (over 2 Myr and erupting; its flows of 1977, 2004 and 2007 surveyed under water, https://pmc.ncbi.nlm.nih.gov/articles/PMC7705710/) and the Canaries
+(La Palma's flows of under 1, 73 and 473 years, https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0357447), not an old Hawaiian island. The eastern atolls: the Chagos. m122 (9 Myr, dead, fringed by reef): no picture matched yet. Moloka'i's reef has spurs about 1.5 m high with 2 m sand grooves between (USGS SIR 2007-5101): for the coral.
+
 ## Next
 
+1. **That shape** (above), before the coral.
 2. **Pillars,** as above.
 3. **Late lava, obsidian, tuff.** `cut` already says where an old volcano's cap can be left: m122 has lost 273 m from its top, m109 1,713.
 4. **The ridge, its vents, and copper.** Moves the region's age (`REGION_K.plateAge`), so it is a version of its own size.
