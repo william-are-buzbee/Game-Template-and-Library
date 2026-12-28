@@ -18569,6 +18569,10 @@ The person found the second cut's fault in the preview, 28 Dec 2026, from the ai
 a hundred metres with no margin in it, its unevenness cut blobs out of a flat floor; on land, where one colour is both, only its shade showed. Now it is drawn where the ground does change (`SRL.edge`: 2 to 10% a metre at the coves' margins, under 0.6 on that floor), and the shade where the two are two colours. An atoll's slope had the
 same fault over half of it. test/ground.js holds it.
 
+And, the same day, in m122's lagoon: *"this one little area where the border on the elevated part seems a little off"*. The old volcano's rock stands out of the reef's sand there, and had a pale rim inside a zig-zag edge. The world changed from the one to the other at once where the sand's depth passed 0: a switch no grid follows, and the
+rock at the next point over was the reef's limestone. The sand now thins to nothing over its last 25 cm, and the rock under it is the volcano's until the reef over it is 1 to 3 m thick (world.js `LAG_FE`). And how much of a point is rock is eased over its neighbours 2.2 m off (chunks.js `soft`), which takes the teeth out of every
+such edge.
+
 **No slabs on walls** (`placeCliffs`, `TAL`; flora.js `ledgeGeo`). They were there to hide the coarse grid. A wall is bare ground now, and what fell off it lies at its foot: most of it about a metre, the odd one seven. Boulders no longer sit on walls either: nothing loose on ground steeper than 40° (62° before), by the ground under all of it.
 
 **Loose rock is worn** (`WORN`, `smooth3`): rounded, uneven, smooth-shaded. Past 150 m a boulder is its light copy, the round's twelve corners (`boulderLite`). The reef's animals, the plants and the bodies keep their facets.

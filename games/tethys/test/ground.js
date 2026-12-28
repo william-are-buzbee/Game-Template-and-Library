@@ -1,8 +1,8 @@
-// test/ground.js — the fine ground (v11.400; chunks.js FINE, fineGrid, buildTerrain; DESIGN "The fine ground"). At nine kinds of ground (a cove, a flow's chutes, the coast, a wall, the slope, land, the open floor, a young shore's shallows, an atoll), the cell and its two neighbours:
+// test/ground.js — the fine ground (v11.400; chunks.js FINE, fineGrid, buildTerrain; DESIGN "The fine ground"). At ten kinds of ground (a cove, a flow's chutes, the coast, a wall, the slope, land, the open floor, a young shore's shallows, an atoll, a reef's lagoon with the old volcano standing out of its sand), the cell and its two neighbours:
 // 1. the mesh is whole: every triangle faces up, no edge is left open but the cell's own, and together they cover the cell once. 2. Two cells agree along the edge they share: the same points, at the same height, with the same normal and the same colours,
 // so no gap and no line. 3. What is drawn is what is stood on: ch.h at a triangle's middle is the triangle. 4. It is the world's own ground, to what FINE lets go. 5. Points are spent where the ground bends: few on the open floor. 6. No loose rock on
 // a wall: no boulder, and no fallen block, on ground steeper than REST_SLOPE under the whole of it. 7. Nothing about a cell's ground goes by which cells were there first.
-// 8. The line between sand and rock is only where there is a margin (scene.js SRL.edge): in a cove, not on a flat floor that is half of each, where it cut puddles, nor on land (the person, 28 Dec 2026). In --test.
+// 8. The line between sand and rock is only where there is a margin (scene.js SRL.edge): in a cove, not on a flat floor that is half of each, where it cut puddles, nor on land; and the rock is one colour across it (world.js LAG_FE: a lagoon's outcrops had a pale rim) (the person, 28 Dec 2026). In --test.
 'use strict';
 const fs=require('fs'),path=require('path'),os=require('os');
 const ROOT=path.join(__dirname,'..');
@@ -13,7 +13,7 @@ const tmp=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'tethys-ground-')),'bun
 const log=console.log;console.log=()=>{};console.warn=()=>{};require('./stub.js');require(tmp);console.log=log;
 const Z=global.__G,C=Z.CELL;let fails=0;const ok=(c,m)=>{log((c?'  ok   ':'  FAIL ')+m);if(!c)fails++;};
 log('ground: the cells\' fine ground');
-const AT={cove:[5463,-2183],chutes:[5567,-1904],coast:[-5478,14187],wall:[-42629,-20629],slope:[8000,-6000],land:[-20930,-1330],open:[30000,30000],shallows:[-39935,-28590],atoll:[109800,4000]},all={},grids=new Map();
+const AT={cove:[5463,-2183],chutes:[5567,-1904],coast:[-5478,14187],wall:[-42629,-20629],slope:[8000,-6000],land:[-20930,-1330],open:[30000,30000],shallows:[-39935,-28590],atoll:[109800,4000],lagoon:[109420,-6783]},all={},grids=new Map();
 const run=(i,j)=>{const g=Z.genChunk(i,j);while(!g.next().done);return Z.chunkIJ(i,j);};
 let off=0,steep=0,blocks=0,fallen=0,hang=0;
 for(const k in AT){const ci=Z.cellOf(AT[k][0]),cj=Z.cellOf(AT[k][1]),B=[[0,0],[1,0],[0,1]].map(d=>run(ci+d[0],cj+d[1]));
@@ -47,4 +47,6 @@ ok(fallen>10&&hang===0,fallen+' fallen blocks at the walls\' feet, '+hang+' clea
   ok(S.cove.full>200&&S.chutes.full>200,'a line where sand meets rock: '+S.cove.full+' points of a margin in the cove, '+S.chutes.full+' in the chutes');
   ok(S.shallows.mid>300&&S.atoll.mid>300&&S.shallows.line<0.15*S.shallows.mid&&S.atoll.line<0.15*S.atoll.mid,'and none on a flat floor that is half of each: '+pc(S.shallows)+' of '+S.shallows.mid+' such points in the shallows, '+pc(S.atoll)+' of '+S.atoll.mid+' on the atoll');
   ok(S.land.dry>2000&&Object.values(S).every(s=>s.wet===0),'nor on land: '+S.land.dry+' points, '+S.land.wet+' with one');}
+{let n=0,s=0,m=0;for(const T of all.lagoon){const a=T.g.attributes.aSand.array,b=T.g.attributes.aRock.array,x=T.g.index.array;for(let t=0;t<x.length;t++){const u=x[t],v=x[t%3===2?t-2:t+1];if((a[u*4+3]<128)===(a[v*4+3]<128)||b[u*4+3]<240||b[v*4+3]<240)continue;let d=0;for(let c=0;c<3;c++)d=Math.max(d,Math.abs(b[u*4+c]-b[v*4+c]));n++;s+=d;m=Math.max(m,d);}}
+  ok(n>200&&s/n<10,'the rock is one colour across its line in the lagoon: '+(s/n).toFixed(1)+' of 255 apart on the mean of '+n+' sides that cross it, '+m+' at most');}
 log(fails?'ground: '+fails+' FAILED':'ground: ok');process.exit(fails?1:0);
