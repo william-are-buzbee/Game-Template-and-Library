@@ -154,7 +154,7 @@ Headless count (10 Sep): 112 pinnacles on the rim, the passes and the lagoon (to
 6. The tower at 4.5–6 on the terraces: does it still read, or should the terraces' verticals be the drowned reefs alone?
 
 ## Open — the person's
-- ~~The mesophotic farmer (a red-symbiont polyp to −100): a new split in TAXA, or leave the light's floor for farmers at −40.~~ Yes (the person, 28 Dec 2026: *"makes the most sense"*): built in v11.403, `CORAL.md`.
+- ~~The mesophotic farmer (a red-symbiont polyp to −100): a new split in TAXA, or leave the light's floor for farmers at −40.~~ Yes (the person, 28 Dec 2026: *"makes the most sense"*): built in v11.404, `CORAL.md`.
 - Spur-and-groove and the fore-reef wall: terrain features for the bigger island (world.js), or never.
 - The rubble rampart and the rust stromatolite mound: two cheap entries; yes or no.
 - Densities: `per` on every reef entry is a first guess (7/5/4 pinnacles, 24 atolls, 4/3 ridges, 4 mounds, 1 glass reef a cell).

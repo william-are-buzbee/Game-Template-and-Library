@@ -30,7 +30,7 @@ function hOut(ch,x,z){return x<ch.x0||x>ch.x0+CELL||z<ch.z0||z>ch.z0+CELL?sample
 
 function makeChunk(i,j){
   const x0=i*CELL-HALF,z0=j*CELL-HALF,hf=new Float32Array(FG1*FG1),hg=new Float32Array(GR*GR),fg=new Float32Array(GR*GR*NF),[ox,oz]=originOf(x0,z0),group=new THREE.Group();group.position.set(ox,0,oz); // v11.110: the group at the cell's corner, everything in it local to that (ox, oz)
-  return {i:i,j:j,k:ckey(i,j),x0:x0,z0:z0,ox:ox,oz:oz,cx:x0+CELL/2,cz:z0+CELL/2,hg:hg,hf:hf,fg:fg,lz:null,landN:0,minH:0,maxH:-1e9,tv:null,tvf:null,group:group,creatures:[],schools:[],eggs:[],meshes:[],plumes:[],lightSrc:[],solids:[],seeps:[],hash:makeHash(),solidR:0,sphere:null,terrain:null,shBig:[],rf:reefNear(x0,z0,x0+CELL,z0+CELL),reef:null, // rf, reef (v11.403): whether any reef can be here, and its pieces (coral.js)
+  return {i:i,j:j,k:ckey(i,j),x0:x0,z0:z0,ox:ox,oz:oz,cx:x0+CELL/2,cz:z0+CELL/2,hg:hg,hf:hf,fg:fg,lz:null,landN:0,minH:0,maxH:-1e9,tv:null,tvf:null,group:group,creatures:[],schools:[],eggs:[],meshes:[],plumes:[],lightSrc:[],solids:[],seeps:[],hash:makeHash(),solidR:0,sphere:null,terrain:null,shBig:[],rf:reefNear(x0,z0,x0+CELL,z0+CELL),reef:null, // rf, reef (v11.404): whether any reef can be here, and its pieces (coral.js)
     // terrain, shBig (v11.30): the ground's mesh and the structures' shadow proxies, casters into the world's map (scene.js updateShadowS)
     pooled:[],flora:[],near:true,ac:new Float32Array(16),sheds:[], // sheds (v11.66): the cast carapaces dropped in this cell in play (creatures_ai.js dropShed) // pooled (v11.52): the species pools this cell has written a block into (poolAdd); taken out on unload // ac: the swaying flora's height summed in a 4×4 grid of the cell — the forest's sound (audio.js) // flora: the instanced meshes hidden once the cell is past FLORA_FAR (v11.12, cullChunks); near: whether they are drawn now
     h:function(x,z){const fx=clamp((x-x0)/FSTP,0,FN-0.001),fz=clamp((z-z0)/FSTP,0,FN-0.001),ix=Math.floor(fx),iz=Math.floor(fz),tx=fx-ix,tz=fz-iz,n=iz*FG1+ix,a=hf[n],b=hf[n+1],c=hf[n+FG1],d=hf[n+FG1+1];return a+(b-a)*tx+(c-a)*tz+(a-b-c+d)*tx*tz;},
@@ -114,7 +114,7 @@ function terrainColor(x,z,h,f,sl,tc,n,wo){ // wo (v11.180): the wood's shell for
     if(sub>0.6&&light>0.7&&f[FI.nut]<0.5&&m>0.6){const q=(m-0.6)*4*light;r=lerp(r,0.85,q);g=lerp(g,0.42,q);bl=lerp(bl,0.5,q);a2*=1-q;} // lime on clear bright rock
     const yg=f[FI.young];if(yg>0.3){const q=smooth(0.3,0.8,yg);r=lerp(r,rock[0]*0.8*k,q*0.5);g=lerp(g,rock[1]*0.8*k,q*0.5);bl=lerp(bl,rock[2]*0.8*k,q*0.5);a2*=1-q*0.5;if(m>0.62){const rq=(m-0.62)*3*q;r=lerp(r,0.55,rq);g=lerp(g,0.28,rq);bl=lerp(bl,0.1,rq);a2*=1-rq;}} // young basalt, rust where the mat is
     const ht=f[FI.heat];if(ht>0.2){const v=fbm(x*0.03+50,z*0.03+50,3);if(v>0.55){const q=Math.min(1,(v-0.55)*5)*smooth(0.2,0.7,ht);r=lerp(r,0.62,q);g=lerp(g,0.5,q);bl=lerp(bl,0.16,q);a2*=1-q;}} // sulfur round the fissure
-    if(h<RF.top&&h>-RF.red[3]){const o=reefAt(x,z,h,f);if(o.old>0){const cq=RF.crust[3]*o.old*(1-o.c),q=0.94*o.c,K=RF.col,w=o.k;r=lerp(r,RF.crust[0]*k,cq);g=lerp(g,RF.crust[1]*k,cq);bl=lerp(bl,RF.crust[2]*k,cq);a2*=1-cq; // v11.403: the reef: the pink crust that cements it, and the living skin in the colour the eye sums it to, under the pieces and past them (coral.js)
+    if(h<RF.top&&h>-RF.red[3]){const o=reefAt(x,z,h,f);if(o.old>0){const cq=RF.crust[3]*o.old*(1-o.c),q=0.94*o.c,K=RF.col,w=o.k;r=lerp(r,RF.crust[0]*k,cq);g=lerp(g,RF.crust[1]*k,cq);bl=lerp(bl,RF.crust[2]*k,cq);a2*=1-cq; // v11.404: the reef: the pink crust that cements it, and the living skin in the colour the eye sums it to, under the pieces and past them (coral.js)
       if(q>0){let cr=0,cg=0,cb=0;for(let i=0;i<5;i++){cr+=w[i]*K[i][0];cg+=w[i]*K[i][1];cb+=w[i]*K[i][2];}r=lerp(r,cr*k,q);g=lerp(g,cg*k,q);bl=lerp(bl,cb*k,q);a2*=1-q;}}}
     const mc=meadowCover(x,z,h,sl,f);if(mc>0){const pg=pigment(h,'green'),q=mc*MEADOW_K;r=lerp(r,pg[0]*MEADOW_C*k,q);g=lerp(g,pg[1]*MEADOW_C*k,q);bl=lerp(bl,pg[2]*MEADOW_C*k,q);a2*=1-q;} // the seagrass beds (v11.156, meadowCover below)
     // the shore (v11, PLANET Geology): the strand's sand from a little below the waterline, dark and wet at it; above the tide the dry strand, then bare
@@ -513,7 +513,7 @@ function* placeFloraType(ch,rng,f){
   if(!maxN)return;
   const tries=Math.round(maxN*Q.flora),list=[],d=new THREE.Object3D(),maxSlope=f.maxSlope!==undefined?f.maxSlope:(f.big?9:0.9);
   const WS=f===WOOD_FORMS[0]?woodSitesIn(ch.x0,ch.z0,ch.x0+CELL,ch.z0+CELL,[]):null,lists=WS?[list,[],[],[]]:null; // v11.298: the wood's stream — the colonnades' sites over the cell (asked before the tries: they call woodAt), a list a form
-  const rf=ch.rf&&f.y!=='surface'&&f.y!=='mid'&&!f.land&&!(f.minH>=0); // v11.403
+  const rf=ch.rf&&f.y!=='surface'&&f.y!=='mid'&&!f.land&&!(f.minH>=0); // v11.404
   const hAt=(x,z)=>hOut(ch,x,z); // settleOn's probes reach past the cell line (v11.31.3); ch.h alone clamps there
   for(let n=0;n<tries;n++){
     if(n%200===199)yield;
@@ -524,7 +524,7 @@ function* placeFloraType(ch,rng,f){
     if(cw>0.03)p=Math.max(p,leeW(x,z)*f.leePer/maxN);
     if(f.field)p*=fieldK(f.field,x,z);
     if(f.stand&&p>0)p*=standK(f.stand,x,z); // v11.234: the tidewood's stands — whole coasts bare, the big islands' shores most often held
-    if(rf&&p>0){const o=reefAt(x,z,ch.h(x,z),ch.f(x,z));p*=f.reach?Math.max(0,1-1.6*o.pot):(1-o.c)*(1-o.c);} // v11.403: nothing else stands where living coral covers the ground, and where coral does well there is no forest over it
+    if(rf&&p>0){const o=reefAt(x,z,ch.h(x,z),ch.f(x,z));p*=f.reach?Math.max(0,1-1.6*o.pot):(1-o.c)*(1-o.c);} // v11.404: nothing else stands where living coral covers the ground, and where coral does well there is no forest over it
     if(f.succ&&p>0)p*=smooth(f.succ[0],f.succ[1],distAge(x,z,ch.f(x,z)[FI.expo],ch.h(x,z))); // v11.120: the age of the storm's clearing here (grow.js distAge)
     if(f.wood&&p>0){if(ch.h(x,z)<f.minH)p=0;else{const s=sample(x,z,WOOD_F);wh=s.h;p*=woodAt(x,z,s.h,ch.slope(x,z),WOOD_F,WOOD_P,0);}} // v11.180: the wood's cover (world.js woodAt), its canopy's height in WOOD_P for the scale below. v11.295: its fields and height at the tree, as far.js's copy reads them (to v11.294 the nearest vertex's: a flow's margin between two vertices split a tree from its copy); none under minH (the test below), no sample taken
     if(WS&&p>0&&WS.length&&!woodClear(WS,x,z))p=0; // v11.298: none within a colonnade's reach (world.js woodSites)
@@ -838,6 +838,6 @@ function cullChunks(dt){
     // already collapsed the small things one by one on the way out) and its far impostors come on in their place (far.js farApplyCell)
     const ex=Math.max(ch.x0-cx,cx-ch.x0-CELL,0),ez=Math.max(ch.z0-cz,cz-ch.z0-CELL,0),near=ex*ex+ez*ez<FLORA_FAR*FLORA_FAR;
     if(near!==ch.near){ch.near=near;for(const m of ch.flora)m.visible=near;farCellDrawn(ch.i,ch.j);}}
-  reefDraw(); // the reef's skin (v11.403, coral.js)
+  reefDraw(); // the reef's skin (v11.404, coral.js)
   poolCull(dt); // the species pools follow the cells' visibility (v11.52.1; v11.125 by flags)
 }

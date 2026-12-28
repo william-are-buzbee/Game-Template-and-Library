@@ -1656,7 +1656,7 @@ displacement in world units scaled per instance so tall and short plants bend al
 dip under a body; all of them bend away from bodies, see [Contact](#contact)). All of them get `addTint`. Points,
 jellies and ink use their own materials.
 
-### The reef (v11.403)
+### The reef (v11.404)
 
 What it is and why: `CORAL.md`. **The rule** is one function of the world, `reefAt(x,z,h,f)` (world.js `RF`): `c` the living cover, `pot` that without its patches, `k` the five forms' shares of it, `old` how much of the rest is the dead frame. It is nothing outside `RF.at`, the
 places it is built, and costs a distance there. Five things ask it and so agree: the ground's paint (chunks.js `terrainColor`), the pieces (coral.js `coralCell`), the floor's plants, which thin by (1 − c)² under it and the tall ones by `pot` (`placeFloraType`), and the loose blocks,

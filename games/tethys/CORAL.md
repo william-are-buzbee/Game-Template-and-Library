@@ -2,7 +2,7 @@
 
 28 Dec 2026. The person: *"Lets do coral. How about we take pictures, then do a serious ecology pass and consider how this coral evolved on tethys using earth as a reference for how long forms of coral take to evolve, their utility in an
 ecology, their shape due to physics, etc. then we will discuss the best implementations and then we will go for it."* Downstream of `TETHYS.md`, `PLANET.md`, `TAXA.md` (the polyp line's farmers, the reds' lime rind) and `ROCKS.md` (the ground
-it grows on); beside `REEF.md` (the single giants) and `SEAFLOOR.md`. **Built as one test patch in v11.403; not yet seen.**
+it grows on); beside `REEF.md` (the single giants) and `SEAFLOOR.md`. **Built as one test patch in v11.404; not yet seen.**
 
 ## The person's answers (28 Dec 2026)
 
@@ -46,7 +46,7 @@ you are on it and not by who is there. The sea has stood where it is some 7,000 
 
 And there is none where the water is rich (weed wins: `nut` over 0.76), on sand, on lava younger than the first settlers, or on what stands on end.
 
-## Built: the test patch (v11.403)
+## Built: the test patch (v11.404)
 
 One bay on m168's south-east shore, 540 m across: **(−18700, 9470)**, `tp(-18720,9560)`. I had named the lee bench at (−31090, −38839) first. That is the richest water round the island, where by the world's own rule weed wins, so the patch
 is on the clear side.

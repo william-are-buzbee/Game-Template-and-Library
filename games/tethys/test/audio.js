@@ -36,7 +36,7 @@ for(const s of sites){
 }
 ok(sites[0].A.enc>sites[2].A.enc+0.15,'the shallows by the shore are more closed than open water over the deep ('+sites[0].A.enc.toFixed(2)+' vs '+sites[2].A.enc.toFixed(2)+')');
 ok(sites[1].A.forest>sites[0].A.forest,'the stalk forest reads as forest ('+sites[1].A.forest.toFixed(2)+' vs '+sites[0].A.forest.toFixed(2)+' in the shallows)');
-// the breakers' bed is the whirlpool's roar when that is the louder at the ear (v11.402): one 190 m off does not take the surf from beside you, one near by does
+// the breakers' bed is the whirlpool's roar when that is the louder at the ear (v11.403): one 190 m off does not take the surf from beside you, one near by does
 {const p=require('./benchpage.js').PLACES.shore;__au.set(p.x,p.y,p.z);__step(45);const none=__au.surf(0),far=__au.surf(190,0.7),near=__au.surf(30,1);
   ok(none.g>0.01&&none.off<30&&far.off<30&&Math.abs(near.off-30)<1,'at the shore the surf stands '+none.off.toFixed(0)+' m off; with a whirlpool at 190 m it still does ('+far.off.toFixed(0)+' m), at 30 m that is what is heard ('+near.off.toFixed(0)+' m)');}
 // the events: a hit from a creature (a placed one-shot), mute and back

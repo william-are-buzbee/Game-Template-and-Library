@@ -18628,7 +18628,7 @@ A frame's triangles at gpu.js's places on this volcano: the coast 1.88M → 1.85
 
 **Unseen, ask in this order:** (1) the lee's bench, `at(-31090,-1.7,-38839,-0.70,-0.12,127)`, then swim out over the edge: does it feel like a reef's shelf without its reef? (2) The step on the surf's side, `at(-12758,-7.3,-33162,0.59,-0.15,127)`: too neat? (3) New lava, `at(-10060,-1.7,11177,1.23,-0.12,127)`: does it read as younger? (4) A new game: the picker's three shots, from a little farther round. (5) The coves, as they were? **Next:** the coral and the rest that sits, on this shape.
 
-## v11.402 — the nearest whirlpool is the one that runs (28 December 2026)
+## v11.403 — the nearest whirlpool is the one that runs (28 December 2026)
 
 Found while measuring v11.401's sound: a whirlpool stood still 76 m from the tests' stage while another ran 743 m off. The person agreed to the fix as a version of its own. How many whirlpools there are, where they stand and how strong they are is as it was.
 
@@ -18640,7 +18640,7 @@ replaced. The tide's turn stops it as before, and starts the ebb's nearest. The 
 
 `whirls()` in the console said "running" of every site of the present tide; now only of the one that runs.
 
-**It is met about twice as often now.** While the tide runs (at springs, two thirds of the time), in water 3 to 60 m deep round the young volcano, v11.401 → v11.402:
+**It is met about twice as often now.** While the tide runs (at springs, two thirds of the time), in water 3 to 60 m deep round the young volcano, v11.401 → v11.403:
 
 | | a running one within 100 m | within 300 m | ran when passed within 60 m |
 |---|---|---|---|
@@ -18664,7 +18664,7 @@ checks fail. The one halfway between two passes there, since nothing ever took o
 
 **Unseen, ask in this order:** (1) Are there too many now? The person's old question about the start stands, and it is twice as true. (2) At the stage, `tp(5165,600)`, on the rising tide: the one 76 m north. `whirls()` lists the others and says which runs. (3) Swimming from one to the next: does it read as the tide, that one dies behind you and the next wakes as you come?
 
-## v11.403 — the reef is the ground: one patch of it, muted, with a deep red farmer (28 December 2026)
+## v11.404 — the reef is the ground: one patch of it, muted, with a deep red farmer (28 December 2026)
 
 The person: *"Yes go with the 'the reef is the ground' test patch"*; *"Muted please"*; and to a deep coral that farms a red alga, *"Yes please, makes the most sense"*. The study, with its sources, is `CORAL.md`: pictures first, then how coral came to be and what shapes it, then this. The farmers stood apart on bare floor like ornaments, on 0.9% of it at
 the best spot in the world; a real reef is living coral over a quarter to a half of the rock and crust over the rest, all of it touching.
@@ -18682,7 +18682,7 @@ the best spot in the world; a real reef is living coral over a quarter to a half
 **Seen on the way, in pictures.** Laid by a shear alone, pieces on a wall were drawn out into eggs: along a slope a piece is no longer than 1.2 of its size now, and steep ground has a second piece to a place. The old frame as separate lumps read as cobbles: it is one sheet. Flat sheets on the knolls stood out like roof slates: they shrink where the ground falls away and stop
 where it bends too much. The first polyps, by a cheap wave, looked knitted, and then like a leopard; they are pits 2 cm apart, set unevenly, and the crust has none. The rare bright stands were a different colour each piece; a stand is one clone, so one colour, and duller.
 
-**What it cost.** The GPU, a frame at 1600×900 (test/gpu.js at four places in the patch, against v11.402): the triangles 1.55 → 2.16 M, 1.50 → 2.10, 1.43 → 1.50 and 1.50 → 1.92, where the game's heaviest place draws 3.4. The reef is 12 to 18 draws; at the third place it is 0.28 M and the plants it stands in for were 0.16. Nothing compiles at first sight; two more programs and 1.2 MB of texture at the
+**What it cost.** The GPU, a frame at 1600×900 (test/gpu.js at four places in the patch, against v11.403): the triangles 1.55 → 2.16 M, 1.50 → 2.10, 1.43 → 1.50 and 1.50 → 1.92, where the game's heaviest place draws 3.4. The reef is 12 to 18 draws; at the third place it is 0.28 M and the plants it stands in for were 0.16. Nothing compiles at first sight; two more programs and 1.2 MB of texture at the
 load. A cell of the patch 47 → 66 ms to build, in steps of 2.8 ms at the most (the budget is 6). Choosing the pieces 0.11 ms, 0.18 at the worst, when the eye has moved 0.7 m or turned 5°; nothing for a still one. A body's push at the reef's floor 0.28 → 0.72 µs, 3 m over it 0.31. The kept places (test/gpu.json) are as they were.
 
 **Checked.** New: test/coral.js (the rule, what it built, the pieces, a cell's pieces, a body, what is drawn), both tiers. On both: ground, pool, farlod, physics. On the high one: shelf, rock, cells, opt, step, wcache, tilereach, registry, variety, senses, hold, clock, probe, census, plod, vsplit, simrand, anim, fly, plumb; types, lint, flatten, the GPU's counts. Looked at in each band, by day, from 1 to 100 m.

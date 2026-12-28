@@ -913,13 +913,13 @@ function sample(x,z,out){
   sub=Math.max(sub,rimK); // bare rock: the rim band (v11.280: and to v11.279 ours' dikes' crests and the collapse's blocks)
   if(h>0.5)sub=Math.max(sub,0.3);
   if(bare>0)sub=Math.max(sub,0.9*bare); // a seamount's summit is bare rock (the sill's summits', v11.58, are the model's seamounts' since v11.102)
-  if(h<RF.top&&h>RF.land[3]){const w=reefPlace(x,z);if(w>0){const up=reefLand(x,z,h,sub,nut,young)*w;if(up>0){h+=up;lime=Math.max(lime,RF.lime*smooth(0.15,0.8,up));sub=Math.max(sub,0.92*smooth(0.1,0.5,up));}}} // v11.403: the reef has built here since the sea came up to where it stands
+  if(h<RF.top&&h>RF.land[3]){const w=reefPlace(x,z);if(w>0){const up=reefLand(x,z,h,sub,nut,young)*w;if(up>0){h+=up;lime=Math.max(lime,RF.lime*smooth(0.15,0.8,up));sub=Math.max(sub,0.92*smooth(0.1,0.5,up));}}} // v11.404: the reef has built here since the sea came up to where it stands
   const turb=clamp(expo*(1-sub)*0.7+0.4*nut*light+0.5*heat,0,1);
   const rel=clamp(0.5+(h-hSmooth)/40,0,1);
   f[0]=sub;f[1]=flow;f[2]=expo;f[3]=nut;f[4]=turb;f[5]=Math.min(1,young);f[6]=heat;f[7]=lag;f[8]=rel;f[9]=age;f[10]=lime;f[11]=gone;f[12]=smooth(ws+40,ws-60,h)*(1-fan);f[13]=wth;
   return {h:h,f:f};
 }
-// ---------- the reef (v11.403, CORAL.md) ----------
+// ---------- the reef (v11.404, CORAL.md) ----------
 // The person, 28 Dec 2026: "go with the reef is the ground, a test patch"; "Muted"; yes to the deep farmer of a red alga. A reef is ground that animals made, so it is here with the rest of the ground: how much of a spot is living coral and in which form (reefAt), and what the
 // coral has built there since the sea came up to where it stands, some 7,000 years ago (reefLand; a few metres on a young volcano: Hawaii's calm slopes 2 mm a year, its surf's next to none). The skin of living pieces (coral.js) and the paint under them and past them (chunks.js terrainColor) both ask reefAt, so they agree.
 // at: the places it is built, [x, z, radius, how wide its edge fades], m; the rule itself holds for any shore, and the list goes when the person has seen the first. Causes only: light, clear water (nut: where the water is rich, weed wins), hard ground, the waves, the age of the lava, the lowest tide (top: over it for three hours and a
