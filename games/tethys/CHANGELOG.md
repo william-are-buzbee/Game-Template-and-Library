@@ -1,6 +1,6 @@
 # CHANGELOG — tethys
 
-Oldest first. Under each version: what changed, what the person saw and said, and what was reasoned but never seen
+**Closed on 28 Dec 2026: a new version writes a file of its own in `changes/` (its README says how).** Oldest first. Under each version: what changed, what the person saw and said, and what was reasoned but never seen
 (there is no GPU in the sandbox; everything visual is unverified until they look). When they report something off,
 the "unseen" list of the newest build is the first place to look.
 

@@ -1,8 +1,8 @@
 # HANDOFF — tethys
 
-Where things stand: the latest versions, what to ask the person, what is open. Current state only — every version's whole story is its
-CHANGELOG entry, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
-Add the new version's paragraph at the top; take out what is no longer true; keep the five latest.
+Where things stand. **The latest versions: the "Now:" of the newest five files in `changes/`** (`ls -v changes/v*.md | tail -5`); the paragraphs under this one are the last written here,
+and go when `changes/` has five. "Open" is what to ask the person and what is not done. Current state only — a version's whole story is its file, or its CHANGELOG entry before 28 Dec 2026, and this file as it stood to v11.191 (220 versions back to v11.18, with the old dated notes) is `archive/HANDOFF-to-v11.191.md`.
+Take out what is no longer true.
 
 **v11.403 (28 Dec 2026): the nearest whirlpool is the one that runs** (WATER.md Part 7 "Which"; whirl.js `updateWhirl`, `WHL.over`, `WHIRL.go`; test/whirl.js 2b). To v11.401 the first one the scan met ran and was kept to 1.1 km, so two in three near ones stood still. The nearest for the tide runs now; another takes over when it is nearer by 60 m, the old one spinning down first. Sites, number and strength as they were, but a running one is met about twice as often, and every new game by the islet has one 106 m off. The roar takes the breakers' emitter only when it is the louder at the ear (audio.js `AU_FALL`; v11.385's fault). Next: the coral, on v11.401's shape. Ask: too many now; does one dying behind you and the next waking read as the tide?
 
