@@ -18593,3 +18593,36 @@ fight, the ground 2.1% of the frame before and 2.5% now). The GPU's own time was
 
 **Unseen, ask in this order:** (1) the person's #3, `at(5463,-26.6,-2183,1.07,0.01,127)`, and the cove, `at(-5467,-35.9,14166,0.42,0.02,127)`: is the line between sand and rock right? (2) The wall, `at(-42629,-44.2,-20629,2.96,-0.11,127)`: plain now; enough fallen rock at its foot? (3) Too smooth close up, like clay? The
 grain is off, as asked. (4) Any stutter while swimming fast along a coast: a cell takes up to a third longer to build. **Next:** the shape of Kona's coast in the ground itself, a shelf, a small cliff, the drop, different round the island (ROCKS.md "What Earth's coasts say"), before the coral.
+
+## v11.402 — the check on the fog's sheets sees again (28 December 2026)
+
+A test, and nothing in the game. test/depth_page.js's `sheet` holds that a cloud has sheets in it from inside (v11.336, clouds.js `CLD_SHEET`). On 26 December it was found to read the same with them and without, 16.73 and 16.73, and in thick cloud they read well under its limit: 2.0 to 3.1, where v11.336 had written down 7.4. (v11.401 is #429's.)
+
+**The sheets have not faded.** v11.336 itself, run again today at its own eye, gives 7.37, so the measure is the same. The code of the sheet is the same in v11.336 and v11.400 but for `turn` (v11.375). In the same solid cloud, at the same twelve places and the same second:
+
+| | with the sheets | with `k` 0 | the sheets' share of the brightness |
+|---|---|---|---|
+| v11.336 | 3.31 levels | 0.86 | 2.42% |
+| v11.366 | 3.31 | 0.86 | 2.42% |
+| v11.367 | 2.97 | 0.79 | 2.40% |
+| v11.394 (the clouds are v11.400's) | 3.56 | 0.79 | 2.75% |
+
+v11.367 took a tenth off in levels and meant to: it made a cloud darker inside. In the real field, v11.336 and v11.347 give the same numbers eye for eye to a tenth, and so do v11.348 and v11.366, and v11.375 and v11.394.
+
+**What was wrong was the eye.**
+- **It has been in clear air since v11.348.** That version gave the clouds their variety, which moved every cloud: 7.37 in v11.347 with the eye in full cloud, 16.88 in v11.348 with none. It held the wind for the `deck` shot, whose eye it had also moved out of cloud, and not for this one, because this one passed: trees and a hillside spread the light more than the sheets do. Since v11.395 the ground there is 78 m over the eye besides.
+- **7.4 was a plain place, not the usual.** What one eye reads goes by where the sheets lie in front of it: 1.0 to 7.6 over 138 eyes inside one cloud, 2.7 the mean. The three of 26 December are ordinary ones.
+- **`FOG_CAP[3]` reads 0 after any frame, in any cloud.** `cloudLid` hands it to the march (`uNearK`) and zeroes it, so that the world's own fog does not lay the cloud a second time. It is 0.0300 before the frame, and the gate was open.
+
+**What changed** (test/depth_page.js `SHEETV`, `shoot`).
+- The eye is inside a thick cloud over the open deep sea, `at(36000,1121,-32000,-1.33,0,10)` with the wind's offset held (`drift`), as `DECK` has it. No ground, tree or arm is in the frame.
+- The limit is 5, as it was: **7.65 with the sheets, 0.77 with `CLD_SHEET.k` 0.** At `k` 4 it is 4.93, so a third of their strength lost fails too.
+- It fails if the eye is not in full cloud, read from `uNearK`.
+- It draws the frame again in the same page with `k` 0 and fails if that is not flat (2 at most). A check that cannot tell the two is blind, and says so.
+- The shaders' seconds are held (`secs`). The sheets rise with them, so without it a day of another length would have moved them: 2.84 at v11.394, with nothing wrong.
+
+**What it cost:** nothing in the game. The test draws three more frames.
+
+**Checked:** with `CLD_SHEET.k` 0 in the source the check fails (0.77); with its eye put back where it stood it fails twice, on the clear air and on the 18.7 levels spread without a sheet; at its new eye it passes on the sources of v11.369 (6.20) and v11.394 (9.23) too. The rest of depth_page (the wood, the canopy, the deck, the far layer), whose shots go through the same function: ok. `check:quick`, the build, lint and types. The rest is CI's.
+
+**Unseen:** nothing to look at.
