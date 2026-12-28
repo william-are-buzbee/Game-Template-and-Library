@@ -847,6 +847,7 @@ let RG_GR=null,_grO={hill:0,s:0}; // v11.144: the floor's grain, region.js rgGra
 let RG_SAD=null; // v11.143: the saddles between neighbours, region.js rgSaddles' (null until region.js has run)
 let RG_PL=null; // v11.122: the plateau's platform, region.js rgPlatform's (null until region.js has run, so the chimney's sample() at load sees none) // the records' squared distances in this sample; those in reach, highest bound first, and their bounds (v11.102)
 const _SH_F=new Float32Array(NF); // sampleH's fields, never read (v11.205)
+function rockH(x,z){RF.on=false;const h=sampleH(x,z);RF.on=true;return h;} // v11.436: the ground with no reef on it. What is found once by the shape of the ground and has to stay put is found on this (the stage and a new game's start, player.js shallowAt; the whirlpools' sites, whirl.js): a reef is lumps and spurs, and as it was spread the stage went 9 km
 function sampleH(x,z){return sample(x,z,_SH_F).h;} // the ground's height only (v11.205): sample() without a new Float32Array for fields no one reads — 25 callers made one a call
 function sample(x,z,out){
   // the islands: the highest in reach wins the conditions; the rest raise the ground under it through smax (a volcano on another's flank)
@@ -913,8 +914,8 @@ function sample(x,z,out){
   sub=Math.max(sub,rimK); // bare rock: the rim band (v11.280: and to v11.279 ours' dikes' crests and the collapse's blocks)
   if(h>0.5)sub=Math.max(sub,0.3);
   if(bare>0)sub=Math.max(sub,0.9*bare); // a seamount's summit is bare rock (the sill's summits', v11.58, are the model's seamounts' since v11.102)
-  if(best&&lime>RF.spur.lime[0]&&h<-RF.spur.d[0]&&h>-RF.spur.d[3]){const u=reefSpur(x,z,h,sub,expo,lime,best);if(u!==0){h+=u;if(RF_S.sand>0)sub=lerp(sub,0.2,RF_S.sand);}} // v11.436: an old reef's front is combed into spurs, with sand between
-  if(h<RF.top&&h>RF.land[3]){const up=reefLand(x,z,h,sub,nut,young);if(up>0){h+=up;lime=Math.max(lime,RF.lime*smooth(0.15,0.8,up));sub=Math.max(sub,0.92*smooth(0.1,0.5,up));}} // v11.404: the reef has built here since the sea came up to where it stands
+  if(RF.on&&best&&lime>RF.spur.lime[0]&&h<-RF.spur.d[0]&&h>-RF.spur.d[3]){const u=reefSpur(x,z,h,sub,expo,lime,best);if(u!==0){h+=u;if(RF_S.sand>0)sub=lerp(sub,0.2,RF_S.sand);}} // v11.436: an old reef's front is combed into spurs, with sand between
+  if(RF.on&&h<RF.top&&h>RF.land[3]){const up=reefLand(x,z,h,sub,nut,young);if(up>0){h+=up;lime=Math.max(lime,RF.lime*smooth(0.15,0.8,up));sub=Math.max(sub,0.92*smooth(0.1,0.5,up));}} // v11.404: the reef has built here since the sea came up to where it stands
   const turb=clamp(expo*(1-sub)*0.7+0.4*nut*light+0.5*heat,0,1);
   const rel=clamp(0.5+(h-hSmooth)/40,0,1);
   f[0]=sub;f[1]=flow;f[2]=expo;f[3]=nut;f[4]=turb;f[5]=Math.min(1,young);f[6]=heat;f[7]=lag;f[8]=rel;f[9]=age;f[10]=lime;f[11]=gone;f[12]=smooth(ws+40,ws-60,h)*(1-fan);f[13]=wth;
@@ -925,7 +926,7 @@ function sample(x,z,out){
 // coral has built there since the sea came up to where it stands, some 7,000 years ago (reefLand; a few metres on a young volcano: Hawaii's calm slopes 2 mm a year, its surf's next to none). The skin of living pieces (coral.js) and the paint under them and past them (chunks.js terrainColor) both ask reefAt, so they agree.
 // at: the places it is built, [x, z, radius, how wide its edge fades], m; the rule itself holds for any shore, and the list goes when the person has seen the first. Causes only: light, clear water (nut: where the water is rich, weed wins), hard ground, the waves, the age of the lava, the lowest tide (top: over it for three hours and a
 // half at the worst, at dawn or dusk, as the Kimberley's stand). green: the depths of the farmers of a green alga (none, all, all, none), red: those of the farmers of a red, whose light goes deeper; surf: how much of the cover the breakers leave at the top, whole again by the second depth
-const RF={top:-3.4,green:[3.4,5.4,18,56],red:[34,54,78,108],redK:0.5,surf:[0.3,4.5,9.5],nut:[0.76,0.55],hard:[0.45,0.72],young:[0.35,0.8,0.7],most:0.95,patch:[1/38,1/7,0.34,0.47,0.55],
+const RF={on:true,top:-3.4,green:[3.4,5.4,18,56],red:[34,54,78,108],redK:0.5,surf:[0.3,4.5,9.5],nut:[0.76,0.55],hard:[0.45,0.72],young:[0.35,0.8,0.7],most:0.95,patch:[1/38,1/7,0.34,0.47,0.55],
   close:[0.6,0.95,0.3],spur:{w:16,groove:0.3,up:2.6,cut:0.8,d:[4.4,7,15,24],lime:[0.6,0.95],expo:[0.15,0.4],hard:[0.55,0.8],wind:[0.42,34]},land:[4.2,9,18,-38],thick:1.1,lime:0.55,crust:[0.38,0.30,0.28,0.8],kn:{c:23,p:0.62,r:[2.6,5.6],h:[1.1,3.4]},
   // the forms, in the skin's order: cauliflower heads (the surf's), lobed mounds, finger thickets, plates in tiers, the red farmer's plates. Their colour as the eye sums a field of them (the paint), muted: brown, olive, a dull pink
   col:[[0.37,0.33,0.26],[0.36,0.37,0.23],[0.40,0.34,0.28],[0.33,0.29,0.19],[0.25,0.12,0.11]]};
