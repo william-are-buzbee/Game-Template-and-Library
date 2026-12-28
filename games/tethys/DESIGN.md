@@ -673,8 +673,8 @@ downwind (`-WIND_A`) ± half its value, a draw in place of the random yaw's. Non
 above it now. One large close moon (PLANET, Moon): semidiurnal, period `TIDE_P` = half the lunar day (31.2 h → 15.6 h: two a
 day on the 30 h clock, ~1.2 h later each day), amplitude swinging `TIDE_A0` 3.0 (neaps) to `TIDE_A1` 4.5 (springs) over half a
 lunar month (`SPRING_D` 13 days) — the 6–9 m range decided. The clock: `clockH = t·CLOCK_RATE` game hours since boot, a day
-in forty real minutes (`CLOCK_RATE` = 30/2400), so a tide takes 21 minutes and the water at mid-tide on a spring moves
-2.3 cm a second — a rock's wet line walks a metre in under a minute. Boot is mid-flood on a spring (tide 0, rising, 9 m
+in eighty real minutes (`DAY_MIN`, v11.399; forty to v11.398), so a tide takes 42 minutes and the water at mid-tide on a spring moves
+1.1 cm a second — a rock's wet line walks a metre in a minute and a half. Boot is mid-flood on a spring (tide 0, rising, 9 m
 range in the first cycle). `main.js` sets `clockH`, `TIDE`, `tideU`, `tideRU` and `tintU.x` once a frame before anything reads
 the water. Everything that reads the water level reads `waveH` (which is `TIDE` + the waves), so the medium model, the
 strand, splashes, the camera's side, the surface crossing and the HUD depth (`TIDE − y`) follow it with no other change;
@@ -790,7 +790,7 @@ The readout's clock line shows the year's phase and the season.
 
 **The clock (`world.js`, next to the tide; v11).** Day and night run on `clockH`: `LAT` 0.2 (tropical: a 26–28 °C mixed
 layer; no axial tilt is decided, so no seasons — 15 h of day, 15 of night), `SOLAR_H0` 11 (boot is late morning; sunset 11.5 h
-= 15 real minutes in), `skyDir(ha)` a body's direction for an hour angle at declination 0 (rises +x east, transits south of the
+= 31 real minutes in), `skyDir(ha)` a body's direction for an hour angle at declination 0 (rises +x east, transits south of the
 zenith by LAT, sets −x: the sun comes up over the dikes and goes down over the collapse), `sunHA(h)`, `moonHA(h)` (the moon's
 day is `LUNAR_H`), `moonIllum(h)` (1 at boot, 0 at 13 days: the synodic month is 2·`SPRING_D` = 26 days, exactly the tide's).
 **The moon is full at boot** — a spring is a full or a new moon, and a full one makes the better first night — with its
@@ -808,8 +808,8 @@ so every conjunction is at local midnight. The moon's lit fraction is the geomet
 **The weather (`weatherAt(h)`).** Trade-wind weather over a warm sea, one function of the hour (v11.17 adds `cirrus` 0–1 on its own
 slower noise: the outflow of far convection, moving on the upper wind `UPPER_A`/`UPPER_U`, the anti-trades): cover 0.15–0.9 on a slow noise
 (features over a few game hours) and showers (`rain` 0..1) from a faster one thresholded at 0.71–0.78 — ~10% of the time, 20–120
-game minutes each (30–160 real seconds), the cover lifted 0.5 under one. Seeds chosen so boot is fair (cover 0.44) with the first
-shower 3 game hours (4 real minutes) in. The wind: `WIND_A` (the waves' direction) at `WIND_U` 7 m/s, ×1.8 under a shower, in
+game minutes each (one to five real minutes), the cover lifted 0.5 under one. Seeds chosen so boot is fair (cover 0.44) with the first
+shower 3 game hours (8 real minutes) in. The wind: `WIND_A` (the waves' direction) at `WIND_U` 7 m/s, ×1.8 under a shower, in
 **real time** — the clouds drift at 7 m/s across the sky like the waves run at real speed, while the weather itself changes on
 the game clock.
 
@@ -2738,7 +2738,7 @@ the save brings it all back. The model's step costs ~6% more for the lookups (th
   3 s after it ends; the paper census ~4.5 s over the first 1,800 frames (32 cells a frame); the readout's
   fourth line (`ecoLine`) sums the ledger for a few kinds every frame the readout is open, and `owed` over the loaded cells only.
 - **The rate to expect**: a cell of 26 flickers owes about half a recruit a game day, so one entry in one cell lays roughly every two
-  game days; over the ~25 cells loaded round the player that is a clutch every 5–15 real minutes, more as the owed builds. The readout's
+  game days; over the ~25 cells loaded round the player that is a clutch every 10–30 real minutes, more as the owed builds. The readout's
   `owed` is the number to watch: it climbs between clutches and drops when one is laid.
 
 **The fields in the table** (v11.66, the hingeshell variety pass): the hingeshells' `SPAWN` rows read `expo`, `rel`, `shel`, `flow`, `nut`, `young`,

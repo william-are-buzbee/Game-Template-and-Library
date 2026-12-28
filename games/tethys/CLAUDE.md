@@ -255,7 +255,7 @@ diversity, believability, review) · `CHANGELOG.md` history · `HANDOFF.md` now 
 - **Units and frames.** 1 unit = 1 m, `GRAV` 9.8, y up, sea level 0, east +x, north −z, angles in radians from +x toward +z. **All creatures face
   +z.** A claws predator's `reach` (and an arms predator's past the near LOD) must exceed the contact distance of its and its prey's capsules or
   it never bites; a jaw bites when its mouth touches a capsule (`mouthOn`), its `reach` only the strike range's floor; near the player an arms
-  predator takes hold when two arms touch the prey (`landsOn`). A day is 30 game hours in 40 real minutes; rates are per game day.
+  predator takes hold when two arms touch the prey (`landsOn`). A day is 30 game hours in 80 real minutes (`DAY_MIN`, world.js; 40 to v11.398); rates are per game day.
 - **An animation's beat is a `swimClock`, never `t*f(spd)`**: `t` is the session clock, and `t*f` spins on every change of speed.
 - **One scope, one library.** The bundle is one strict IIFE (`tethysMain`); any file may use any name from any file (`grep -n name src/*.js`
   finds its uses), and a top-level name is unique across files: a second declaration replaces the first without a word (`test/lint.js` fails

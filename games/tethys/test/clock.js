@@ -9,7 +9,7 @@ const fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..');
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
-js+='\nglobal.__ck={playerClade,currentAt,CK,clockTick,awakeOf,huntAt,needOf,riskOf,findPrey,findCarcass,carcGlow,REST,HOVER,RISK,DEFS,ECO,spawn,removeCreature,creatures,carcasses,schools,makeSchool,player,choose,faceQ,V3,groundAt,cellOf,chunkIJ,'
+js+='\nglobal.__ck={DAY_S,playerClade,currentAt,CK,clockTick,awakeOf,huntAt,needOf,riskOf,findPrey,findCarcass,carcGlow,REST,HOVER,RISK,DEFS,ECO,spawn,removeCreature,creatures,carcasses,schools,makeSchool,player,choose,faceQ,V3,groundAt,cellOf,chunkIJ,'
   +'at(x,z){player.pos.set(x,-60,z);cellsAround();},updateCreatures,updateSchools,kill,mulberry,kgOf,FX,solidPush,get mode(){return mode;},get t(){return t;},setT(v){t=v;},setClock(h){clockH=h;TIDE=tideAt(h);clockTick();},get clockH(){return clockH;}};';
 const tmp=path.join(require('os').tmpdir(),'tethys_clock_'+process.pid+'.js');
 fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
@@ -119,7 +119,7 @@ if(S){clearAll();X.setClock(dusk);P.pos.set(S.x-40,Y,S.z);hold();const rg=put('r
   check(rg.pos.x<x0-3,'a ridge wounded by a grazer flees the grazer ('+(rg.pos.x-x0).toFixed(1)+' m along x), toward the player behind it if need be');
   clearAll();X.setClock(noon);P.pos.set(S.x+200,Y,S.z);hold();const g=put('grazer',X.V3(S.x+12,S.h+3,S.z),0);X.kill(g,null);const cu=X.currentAt(g.pos.x,g.pos.z,g.pos.y,X.V3()),cl=Math.hypot(cu.x,cu.z)||1,cr=put('crusher',X.V3(g.pos.x+cu.x/cl*12,S.h+5,g.pos.z+cu.z/cl*12),0.7); // v11.229: downstream of it (the carrion's scent runs with the current)
   const f0=g.flesh;let near=1e9;frames(60*25,()=>{hold();near=Math.min(near,cr.pos.distanceTo(g.pos));});check(g.flesh<f0&&near<8,'a hungry crusher eats at a carcass 12 m off (flesh '+(100*g.flesh/f0).toFixed(0)+'%, within '+near.toFixed(1)+' m of it)'); // v11.231: its closest, not where it is at the end — at −138 it is cold (THERM), and fed it drifts off before its slowed hunger brings it back
-  X.FX.biolum=false;g.deadT=X.ECO.carc*2400*0.9;g.glow=0;const gl=X.carcGlow(g);X.FX.biolum=true;check(gl>0,'a carcass glows for the scavengers by its own law, whatever the effects list says ('+gl.toFixed(2)+')');
+  X.FX.biolum=false;g.deadT=X.ECO.carc*X.DAY_S*0.9;g.glow=0;const gl=X.carcGlow(g);X.FX.biolum=true;check(gl>0,'a carcass glows for the scavengers by its own law, whatever the effects list says ('+gl.toFixed(2)+')');
   clearAll();X.setClock(mid);P.pos.set(S.x+200,Y,S.z);hold();const ar=put('arrow',X.V3(S.x,Y,S.z),1);const dr=fish('darter',X.V3(S.x,Y,S.z+8));frames(60*0.5);
   check(D.arrow.jetter===true&&ar.state==='chase'&&ar.st.jet===true,'an arrow chases mantle-first (the jet pose: '+ar.st.jet+')');}
 try{fs.unlinkSync(tmp);}catch(e){}

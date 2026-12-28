@@ -6,7 +6,7 @@
 // keeps turning where the player is not. The loaded cells run the same ecology live (creatures_ai.js: hunger, the kill, the
 // carcass, the scavengers, the recruits growing up). DESIGN, The ecology, has the numbers and the reasons.
 //
-// The clock: a game day is 40 real minutes (world.js CLOCK_RATE) and the ecology's rates are per game day — compressed the way the
+// The clock: a game day is 80 real minutes (world.js DAY_MIN; 40 to v11.398) and the ecology's rates are per game day — compressed the way the
 // tide and the sky are, so a session sees a turnover a real reef takes seasons over. The *ratios* are Earth's: a rate scales with
 // mass^-1/4 (Fenchel: a flicker breeds sixty times as fast as a ridge), a hunger clock with mass^1/4, and a meal is a fraction of
 // the biggest prey the hunter takes. Nothing here has a biome or a label; capacity is the envelope's tolerance summed over the cell.
@@ -24,7 +24,7 @@ const ECO_PACE=8; // the pieces a frame of the settle, and of the run it waits f
 // since v11.115 the province's 222 × 132, 28,404 coarse (v11.136: 275 × 168, 45,300 over the wider world), censused near the player (ecoNear) and their hunters' tables by row (ecoRow).
 const ECO_FB={i0:0,j0:0,w:NCELL},PATCH=8,ECO_R=[2500,4000],ECO_PR=40000,ECO_PN=8; // the fine box; a patch's side in cells; split within, merge past (m from the player to the patch); ECO_PR (v11.112): the coarse patches censused — at boot those within it of the player, nearest first, and as the player travels ECO_PN a tick (ecoCensusNear); past it a patch waits uncensused and out of the model, its animals at their equilibrium until the player comes
 const ECO_FINE=ECO_FB.w*ECO_FB.w,ECO_COARSE=ECO_FB.i0>WORLD.i0||ECO_FB.j0>WORLD.j0||ECO_FB.i0+ECO_FB.w<WORLD.i1||ECO_FB.j0+ECO_FB.w<WORLD.j1,ECO_SLOTS=ECO_COARSE?64:0;
-const ECO_CELLS=ECO_FINE+ECO_SLOTS*PATCH*PATCH,DAY_S=DAY_H/CLOCK_RATE; // cells: the fine box's and the slots'; real seconds in a game day (2400)
+const ECO_CELLS=ECO_FINE+ECO_SLOTS*PATCH*PATCH,DAY_S=DAY_H/CLOCK_RATE; // cells: the fine box's and the slots'; real seconds in a game day (4800)
 // the knobs (per game day unless said): r0 the birth rate at unit mass, m the natural death as a fraction of r, cyc the hunger
 // clock at unit mass (days from fed to starving), q0 a hunter's intake a day as a fraction of its own mass at unit mass (Earth's
 // ectotherms: a few percent, less for the big), H how many days
