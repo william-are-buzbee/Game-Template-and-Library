@@ -1,7 +1,8 @@
-// test/ground.js — the fine ground (v11.400; chunks.js FINE, fineGrid, buildTerrain; DESIGN "The fine ground"). At seven kinds of ground (a cove, a flow's chutes, the coast, a wall, the slope, land, the open floor), the cell and its two neighbours:
+// test/ground.js — the fine ground (v11.400; chunks.js FINE, fineGrid, buildTerrain; DESIGN "The fine ground"). At nine kinds of ground (a cove, a flow's chutes, the coast, a wall, the slope, land, the open floor, a young shore's shallows, an atoll), the cell and its two neighbours:
 // 1. the mesh is whole: every triangle faces up, no edge is left open but the cell's own, and together they cover the cell once. 2. Two cells agree along the edge they share: the same points, at the same height, with the same normal and the same colours,
 // so no gap and no line. 3. What is drawn is what is stood on: ch.h at a triangle's middle is the triangle. 4. It is the world's own ground, to what FINE lets go. 5. Points are spent where the ground bends: few on the open floor. 6. No loose rock on
-// a wall: no boulder, and no fallen block, on ground steeper than REST_SLOPE under the whole of it. 7. Nothing about a cell's ground goes by which cells were there first. In --test.
+// a wall: no boulder, and no fallen block, on ground steeper than REST_SLOPE under the whole of it. 7. Nothing about a cell's ground goes by which cells were there first.
+// 8. The line between sand and rock is only where there is a margin (scene.js SRL.edge): in a cove, not on a flat floor that is half of each, where it cut puddles, nor on land (the person, 28 Dec 2026). In --test.
 'use strict';
 const fs=require('fs'),path=require('path'),os=require('os');
 const ROOT=path.join(__dirname,'..');
@@ -12,7 +13,7 @@ const tmp=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'tethys-ground-')),'bun
 const log=console.log;console.log=()=>{};console.warn=()=>{};require('./stub.js');require(tmp);console.log=log;
 const Z=global.__G,C=Z.CELL;let fails=0;const ok=(c,m)=>{log((c?'  ok   ':'  FAIL ')+m);if(!c)fails++;};
 log('ground: the cells\' fine ground');
-const AT={cove:[5463,-2183],chutes:[5567,-1904],coast:[-5478,14187],wall:[-42629,-20629],slope:[8000,-6000],land:[-20930,-1330],open:[30000,30000]},all={},grids=new Map();
+const AT={cove:[5463,-2183],chutes:[5567,-1904],coast:[-5478,14187],wall:[-42629,-20629],slope:[8000,-6000],land:[-20930,-1330],open:[30000,30000],shallows:[-39935,-28590],atoll:[109800,4000]},all={},grids=new Map();
 const run=(i,j)=>{const g=Z.genChunk(i,j);while(!g.next().done);return Z.chunkIJ(i,j);};
 let off=0,steep=0,blocks=0,fallen=0,hang=0;
 for(const k in AT){const ci=Z.cellOf(AT[k][0]),cj=Z.cellOf(AT[k][1]),B=[[0,0],[1,0],[0,1]].map(d=>run(ci+d[0],cj+d[1]));
@@ -35,9 +36,15 @@ for(const k in AT){const ci=Z.cellOf(AT[k][0]),cj=Z.cellOf(AT[k][1]),B=[[0,0],[1
   const F=Z.FLORA_BY_ID.ledge;for(const t of T)for(const P of t.ch.pooled)if(P.f===F||P.id==='ledge'||P.geo===F.geo)for(const b of P.blocks)if(b.ch===t.ch)for(let n=b.start;n<b.start+b.count;n++){fallen++;const M=P.im.instanceMatrix.array,o=n*16,s=Math.hypot(M[o+4],M[o+5],M[o+6]),x=M[o+12]+Z.ORIGIN.x,z=M[o+14]+Z.ORIGIN.z;if(M[o+13]-s>t.ch.h(x,z)+0.1)hang++;}}
 const worst=Math.max(...Object.values(all).flat().map(t=>t.apart));
 ok(worst<0.35,'what is drawn is what is stood on: ch.h at every triangle\'s middle within '+worst.toFixed(2)+' m of the triangle (a square\'s middle against its two triangles)');
-ok(off<1.2,'and it is the world\'s own ground: sampleH within '+off.toFixed(2)+' m at 28,000 points');
+ok(off<1.2,'and it is the world\'s own ground: sampleH within '+off.toFixed(2)+' m at '+(4000*Object.keys(AT).length).toLocaleString('en')+' points');
 ok(all.open[0].n<8000&&all.chutes[0].n>4*all.open[0].n,'points where the ground bends: '+all.open[0].n+' triangles on the open floor, '+all.chutes[0].n+' in the chutes');
 ok(blocks>100&&steep===0,blocks+' boulders, '+steep+' on ground steeper than '+Z.REST_SLOPE);
 ok(fallen>10&&hang===0,fallen+' fallen blocks at the walls\' feet, '+hang+' clear of the ground');
 {const i=Z.cellOf(AT.wall[0]),j=Z.cellOf(AT.wall[1]);Z.chunks.clear();const a=run(i+1,j+1),b=run(i,j),g=grids.get('wall');let d=0;for(let n=0;n<g.length;n++)if(b.hf[n]!==g[n])d++;ok(!!a&&d===0,'the same ground whichever cell was there first: '+d+' of '+g.length+' points differ');}
+{const S={};for(const k in all){const s=S[k]={mid:0,line:0,full:0,dry:0,wet:0}; // mid, line: of the place's own cell, at the 4.5 m grid's points (the mesh's own crowd where the ground bends, which is where a line belongs), on ground flatter than 0.33
+  for(const T of all[k]){const p=T.p,a=T.g.attributes.aSand.array,b=T.g.attributes.aRock.array,m=T.g.attributes.normal.array;for(let n=0;n<p.length/3;n++){const h=p[n*3+1],q=a[n*4+3]/255,w=(b[n*4+3]-128)/127;if(h>6){s.dry++;if(w>0.01)s.wet++;}else if(h<-3&&q>0.25&&q<0.75){if(w>0.95)s.full++;const u=p[n*3]/4.48,v=p[n*3+2]/4.48;if(T===all[k][0]&&Math.abs(u-Math.round(u))<0.01&&Math.abs(v-Math.round(v))<0.01&&m[n*4+1]>0.95*32767){s.mid++;if(w>0.5)s.line++;}}}}}
+  const pc=s=>(100*s.line/Math.max(1,s.mid)).toFixed(0)+'%';
+  ok(S.cove.full>200&&S.chutes.full>200,'a line where sand meets rock: '+S.cove.full+' points of a margin in the cove, '+S.chutes.full+' in the chutes');
+  ok(S.shallows.mid>300&&S.atoll.mid>300&&S.shallows.line<0.15*S.shallows.mid&&S.atoll.line<0.15*S.atoll.mid,'and none on a flat floor that is half of each: '+pc(S.shallows)+' of '+S.shallows.mid+' such points in the shallows, '+pc(S.atoll)+' of '+S.atoll.mid+' on the atoll');
+  ok(S.land.dry>2000&&Object.values(S).every(s=>s.wet===0),'nor on land: '+S.land.dry+' points, '+S.land.wet+' with one');}
 log(fails?'ground: '+fails+' FAILED':'ground: ok');process.exit(fails?1:0);
