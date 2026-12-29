@@ -16,9 +16,9 @@ const WHL_U={uWhl:{value:new THREE.Vector4(0,0,1,0)},uWhT:{value:new THREE.Vecto
 const WHL_CELLS=new Map();
 // a cell's site for the tide running the way `w` (1 the flood, along TIDE_A; −1 the ebb), or null: the same for everyone, always (the floor's own shape and a hash). Asked every step, so kept by a number, not by its name: a string made each time is garbage
 function whirlSite(i,j,w){const key=((i+2048)*4096+j+2048)*2+(w>0?1:0);let q=WHL_CELLS.get(key);if(q!==undefined)return q;q=null;const id=i+','+j+','+w,n=4,s=WHL.cell/n,ax=Math.cos(TIDE_A)*w,az=Math.sin(TIDE_A)*w;let best=WHL.drop;
-  for(let v=0;v<n;v++)for(let u=0;u<n;u++){const x=(i*n+u+0.5)*s,z=(j*n+v+0.5)*s,d=-rockH(x,z);if(d<WHL.deep[0]||d>WHL.deep[1])continue;
-    let m=0;for(let r=WHL.sill[0];r<=WHL.sill[1];r+=40){const h=-rockH(x-ax*r,z-az*r);if(h<1.5){m=0;break;}if(m===0||h<m)m=h;}
-    if(m<=0||d/m<=best)continue;let ok=true;for(let a=0;a<6&&ok;a++)if(-rockH(x+Math.cos(a*TAU/6)*26,z+Math.sin(a*TAU/6)*26)<WHL.least)ok=false;if(!ok)continue; // room for the funnel
+  for(let v=0;v<n;v++)for(let u=0;u<n;u++){const x=(i*n+u+0.5)*s,z=(j*n+v+0.5)*s,d=-sampleH(x,z);if(d<WHL.deep[0]||d>WHL.deep[1])continue;
+    let m=0;for(let r=WHL.sill[0];r<=WHL.sill[1];r+=40){const h=-sampleH(x-ax*r,z-az*r);if(h<1.5){m=0;break;}if(m===0||h<m)m=h;}
+    if(m<=0||d/m<=best)continue;let ok=true;for(let a=0;a<6&&ok;a++)if(-sampleH(x+Math.cos(a*TAU/6)*26,z+Math.sin(a*TAU/6)*26)<WHL.least)ok=false;if(!ok)continue; // room for the funnel
     best=d/m;const r=mulberry(hashStr('whirl:'+id));q={x:x,z:z,d:d,V:Math.min(lerp(WHL.v[0],WHL.v[1],clamp((best-WHL.drop)/6,0,1)),Math.sqrt(WHL.dip*d*GRAV/1.571)),rc:lerp(WHL.rc[0],WHL.rc[1],r()),sg:r()<0.5?-1:1,id:id,w:w,drop:best};}
   if(WHL_CELLS.size>900)WHL_CELLS.clear();WHL_CELLS.set(key,q);return q;}
 function whirlRun(){return smooth(WHL.on[0],WHL.on[1],Math.abs(tideRate(clockH)));} // how far the tide has spun them up: nothing at slack water

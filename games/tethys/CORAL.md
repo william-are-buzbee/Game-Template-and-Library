@@ -2,7 +2,7 @@
 
 28 Dec 2026. The person: *"Lets do coral. How about we take pictures, then do a serious ecology pass and consider how this coral evolved on tethys using earth as a reference for how long forms of coral take to evolve, their utility in an
 ecology, their shape due to physics, etc. then we will discuss the best implementations and then we will go for it."* Downstream of `TETHYS.md`, `PLANET.md`, `TAXA.md` (the polyp line's farmers, the reds' lime rind) and `ROCKS.md` (the ground
-it grows on); beside `REEF.md` (the single giants) and `SEAFLOOR.md`. **Built as one test patch in v11.404, seen by the person on 28 Dec and cut to the game's style; in the whole world since v11.436.**
+it grows on); beside `REEF.md` (the single giants) and `SEAFLOOR.md`. **Built as one test patch in v11.404; its first pass seen 28 Dec, and cut to the game's style in the same version, as were its crust and its changes of copy.**
 
 ## The person's answers (28 Dec 2026)
 
@@ -12,7 +12,7 @@ it grows on); beside `REEF.md` (the single giants) and `SEAFLOOR.md`. **Built as
 4. **The style, on seeing the first pass, which was smooth** ("I am super impressed at the wall"): *"The coral looks actually much better from afar, being a lower poly at that point, than it does up close … it has to really be more like Tethys style of art."* Then,
    shown a cut one beside it: *"yeah the low poly looks better"*; the crust of the wall, *"smooth"*; the heads, still *"a little odd"* at that point; the plates, *"the stalked caps looks great"*.
 5. **On swimming through the cut one:** *"Wow, much better … Still needs work, especially on pop in and the fact that it vanishes within your view and has noticeable pop in when you get close. The microbial mats underneath the lower poly structures have a texture to them that is richer than the low poly above and ought to have
-   the same art style. Otherwise they look much better. great work. go ahead and apply it to the whole world."* The mats are the pink crust. So answer 4's smooth crust is over, and the patch's bounds (`RF.at`) went in v11.436.
+   the same art style. Otherwise they look much better. great work. go ahead and apply it to the whole world."* The mats are the pink crust. So answer 4's smooth crust is over, and `RF.at` can go.
 
 **So the line is: the ground is smooth, and what lives on it is cut.** All 110 of the plants' shapes are flat-faced, their faces 0.4 m wide in the middle; the coral was the only living thing that was not. The crust is a living skin on dead frame, so it is cut too, with no grain.
 
@@ -52,9 +52,9 @@ you are on it and not by who is there. The sea has stood where it is some 7,000 
 
 And there is none where the water is rich (weed wins: `nut` over 0.76), on sand, on lava younger than the first settlers, or on what stands on end.
 
-## Built (v11.404, the whole world in v11.436)
+## Built: the test patch (v11.404)
 
-The patch the person swam through was one bay on m168's south-east shore, 540 m across: **(−18700, 9470)**, `tp(-18720,9560)`. I had named the lee bench at (−31090, −38839) first. That is the richest water round the island, where by the world's own rule weed wins, so the patch
+One bay on m168's south-east shore, 540 m across: **(−18700, 9470)**, `tp(-18720,9560)`. I had named the lee bench at (−31090, −38839) first. That is the richest water round the island, where by the world's own rule weed wins, so the patch
 is on the clear side.
 
 - **The rule** (world.js `RF`, `reefAt`): how much of a spot is living, in which form, and how much of the rest is old frame, from the depth, the waves, the clear water, the hard ground and the age of the lava. Everything else asks it.
@@ -67,30 +67,15 @@ is on the clear side.
   The crust is a low lumpy pad of nine sides, its edge under its neighbours'. What did not work: the smooth shapes with their faces hardened (too many small faces: a disco ball); fingers of five sides with a point (quartz) or square and fat (cubes); heads of wide-ended stubs (cut gems, then a football). A bough has to be square, long for its width, and blunt.
 - **The paint** (chunks.js `terrainColor`): the same rule in the ground's own colour, under the pieces and on past them.
 - **What gives way:** nothing of the floor's old plants stands where living coral does, no forest over a good reef, and the loose blocks are under it (`reefOver`).
-- **It is solid** (`reefPush`): a body slides over a mound and not through it. The thin red plates and the crust are not. To a body on legs it is the ground: it stands on it and climbs it (`reefOverAt`, `reefStep`, v11.436).
-- **It moves nothing.** What is found once by the shape of the ground (the stage, a new game's start, the whirlpools) is found on the rock under it (world.js `rockH`).
+- **It is solid** (`reefPush`): a body slides over a mound and not through it. The thin red plates and the crust are not.
 
 The knobs: `RF.patch` (how patchy), `RF.nut`, `RF.surf`, `RF.kn` (the knolls), `RC.g` (how close the pieces), `RC.big` (how many are half as big again), `RC_TINT`, `RC_BRIGHT`, `RC_RARE` (the colours).
 
-**What the bay cannot show:** the red farmer's lower half. Its rock ends in sand at about 56 m.
-
-### The whole world (v11.436)
-
-The rule had no island in it, so taking the bounds away was most of the work: domes on the atolls, tiers of plates down m171's steep young flank, thickets in the calm, heads in the surf. Three things it did not know:
-
-- **An old reef is closed over.** An atoll had 1.5 times the young volcano's living cover, and Earth says well over that. The patchiness is the scars and the new lava, so a reef's own limestone (`FI.lime`) leaves 0.3 of it (`RF.close`). Living share of the rock at 8 to 17 m: the atolls 81%, the young volcano 50% (38 to 58 by the depth), the old
-  high islands' rims 63 to 73.
-- **Its open front is combed** (`reefSpur`, `RF.spur`). Spurs run down the slope into the swell with grooves between them, 16 m from one to the next and 3 to 5 m deep, the grooves floored with sand, from 4.4 to 24 m, on limestone, where the waves come and the ground is hard. How many is the island's (counted round its middle), so they go down and out. None on lava: nothing has had the time. They show from the air.
-- **A wall is a reef too.** What stands steeper than two in one was left bare, and the old islands' outer walls are all that. Plates to a slope of six in one now, up to five more to a place (`RC.more`), standing out from the wall and not lying on it, and the rock behind them under the crust's paint (`ck` in `terrainColor`), not bare lime.
-
-**Where there is none, on purpose:** the rich-water sides (weed), the lagoons' floors and the old high islands' wide shelves (sand: a seventh to a quarter of m109's shallows are rock).
-
-**Less of it (the person, 28 Dec 2026).** Too busy, and the thickets and the heads read as whiffle balls; the shelves and what has a stalk read well. `RC.amt` is how much of each form there is (heads and thickets 0, the rest 0.6, the mats 1), taken out by whole patches (`rcKeep`); the effects list has a slider for each until it is settled, and then it goes into the forms' own shares and the sliders go.
+**What this patch cannot show:** the red farmer's lower half. The bay's rock ends in sand at about 56 m.
 
 ## Open
 
-- **Next, the mats** (the person, the same day): seams between the pads, and they come in at 80 m. A skin laid on the ground in place of pads: one piece, seen as far as the ground is, thick at an edge and hanging over it.
-- **The person's:** muted enough, or too dull; the knolls, more or fewer; the spurs, deeper or shallower.
-- **Pinnacles in the lagoons:** an atoll's lagoon has heads standing on its sand, and ours has none of this kind.
-- **The old ornaments** (tables, horns, domes: `REEF.md`, reef.js): which are still wanted as the few giants on top.
+- **The person's:** muted enough, or too dull; the knolls, more or fewer.
+- **Then the spread** (`RF.at` goes): each island by its age and its waters. The atolls should have twice the volcano's cover. The old islands' shallows are a fifth as uneven as m168's and want their spurs and grooves first.
+- **Then the old ornaments** (tables, horns, domes: `REEF.md`, reef.js): which are still wanted as the few giants on top.
 - What lives in it. A reef this full has holes, and nothing uses them yet.

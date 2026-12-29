@@ -126,7 +126,7 @@ function playerLay(){
   else if(P.hunger>ECO.hungry)why='hungry'; // v11.73: the ledger's own line (ECO.hungry, where a hunter goes hunting) — a hungry animal does not lay
   else if(P.hunger+clutchHunger(C.spec)>=1)why='not fed enough'; // v11.73: a copy of yourself must be affordable before the window opens, so declining always can lay (what a heavier child costs is conceiveClose's)
   else if(P.sub<0.9||h>-4||P.pos.y-h>LINE.near+1.1||!ch)why='on the floor, under water';
-  const at=V3(P.pos.x,h,P.pos.z);if(!why&&!layClear(at,0.6,ch))why='not here';
+  const at=V3(P.pos.x,h,P.pos.z);if(!why&&solidPush(at,0.6,null,ch))why='not here';
   if(!why&&m.den&&!denAt(at,ch,m.den))why='at a den: sheltered water, or against rock'; // v11.76: the hingeshells lay at a den
   if(why){hintEl.textContent=why;hintEl.style.opacity=1;setTimeout(()=>{if(hintEl.textContent===why)hintEl.style.opacity=0;},1500);return false;}
   return conceiveOpen(L,at,ch);
