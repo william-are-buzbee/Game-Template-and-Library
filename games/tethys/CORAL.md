@@ -238,7 +238,7 @@ A mockup: the first bay only (flowers.js `FL.at`), for the person to judge befor
 
 **A cluster is one clone**: one kind and one colour, a block's clusters of a kind all the same colour. By the block's kind (`FL.per`, `FL.most`): the ring up to 8 and the canyon up to 14, looking first for the faces with a wall across from them; a shelf or a mushroom at most two, and most have none.
 
-**Why they are bright.** Deep water leaves only blue-green light, and amber in it goes olive. These take that light in and give it back as their own colour, as the pigments of Earth's corals do (`FL.glow`). It is no light of their own: at night they are as dark as the rest.
+**Why they are bright.** Deep water leaves only blue-green light, and amber in it goes olive. These take that light in and give it back as their own colour, as the pigments of Earth's corals do (`FL.glow`). It is no light of their own: they begin at a certain light and come up with it, so by night one across the ring falls to a third of its day (the floor to two fifths), and one close by comes up in the swimmer's own light, as Earth's do in a diver's. (The first way, straight by the light, left them shining at midnight: the game's night is lifted so that one can see, and they had the lift in full.)
 
 **Nothing pops in.** The rock under a cluster has a tint of its colour at any distance (`FL.patch`), and the animals grow out of it between 52 and 30 m, opening on the way (`FL.cut`).
 

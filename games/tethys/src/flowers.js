@@ -6,7 +6,7 @@ const FL={on:true,at:[-18720,9560,230],cut:[52,22], // at: the place it is tried
   n:[[8,16],[3,6],[4,8]],r:[[0.5,1.0],[1.1,2.0],[1.0,1.7]],s:[[0.2,0.4],[0.6,1.25],[0.55,0.9]],gap:[0.86,0.45,0.9], // how many to a cluster, how wide it is, how large each, and how near one another for their size
   see:[4,5.8],shut:0.14,wait:[3.5,6.5], // a crown sees a body so far off (each its own), shuts in so many s, and opens again after so long
   col:[[[1.0,0.42,0.10],[1.0,0.70,0.16],[0.95,0.30,0.40]],[[0.85,0.16,0.14],[0.90,0.32,0.46],[0.55,0.26,0.80]],[[0.55,1.0,0.94],[1.0,0.95,0.82],[1.0,0.55,0.66]]],patch:0.5,
-  glow:[0.85,1.5]}; // glow: the pigment takes the blue light that is left down there and gives it back as its own colour, as Earth's do, so no depth makes it olive: how much of the colour is that, and how bright;
+  glow:[0.85,1.6,0.06,0.55]}; // glow: the pigment takes the blue light that is left down there and gives it back as its own colour, as Earth's do, so no depth makes it olive: how much of the colour is that, how bright, and the light it begins at and is whole at (the night's is lifted so that one can see; they have no part in that, and by night they come up only in one's own light);
 // ---------- found ----------
 // the nearest face of the mesh M that a ray meets, and where: its number, or -1
 const FL_H={t:0,i:-1};
@@ -55,7 +55,7 @@ const FL_GEO=[
 // Lambert, both sides. Grown over FL.cut[1] m out of the rock, opening on the way; a crown is shut by its own clock (aShy: when it shut, when it last saw a body)
 function flMaterial(){const m=/** @type {any} */(new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}));m.cutAt=FL.cut;m.onBeforeCompile=function(sh){sh.uniforms.uCut=cutUOf(m);sh.uniforms.uTime=timeU;
     sh.vertexShader=CUT_V+'uniform float uTime;attribute vec4 aFold;attribute vec2 aShy;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>'+farCut()+'{float fo=smoothstep(0.35,1.0,fadeK);fo*=1.0-clamp((uTime-aShy.x)/'+FL.shut.toFixed(2)+',0.0,1.0)*(1.0-smoothstep('+FL.wait[0].toFixed(1)+','+FL.wait[1].toFixed(1)+',uTime-aShy.y));transformed=mix(aFold.xyz,transformed,fo);float ph=uTime*0.9+instanceMatrix[3][0]*0.4+instanceMatrix[3][2]*0.3;transformed.z+=aFold.w*(0.10+0.07*sin(ph));transformed.x+=aFold.w*0.03*sin(ph*0.7+1.0);}'+FAR_FADE);};
-  addTint(m,'lamfl',true,undefined,undefined,'plant');const ob=m.onBeforeCompile;m.onBeforeCompile=function(sh){ob.call(m,sh);sh.fragmentShader=sh.fragmentShader.replace('#include <fog_fragment>','{vec3 fa=max(diffuseColor.rgb,vec3(0.02)),fl=gl_FragColor.rgb/fa;gl_FragColor.rgb=mix(gl_FragColor.rgb,fa*max(fl.g,fl.b)*'+FL.glow[1].toFixed(2)+','+FL.glow[0].toFixed(2)+');}\n#include <fog_fragment>');};return m;}
+  addTint(m,'lamfl',true,undefined,undefined,'plant');const ob=m.onBeforeCompile;m.onBeforeCompile=function(sh){ob.call(m,sh);sh.fragmentShader=sh.fragmentShader.replace('#include <fog_fragment>','{vec3 fa=max(diffuseColor.rgb,vec3(0.02)),fl=gl_FragColor.rgb/fa;float g=max(fl.g,fl.b),gk=smoothstep('+FL.glow[2].toFixed(2)+','+FL.glow[3].toFixed(2)+',g);gl_FragColor.rgb=mix(gl_FragColor.rgb*(0.4+0.6*gk),fa*g*gk*'+FL.glow[1].toFixed(2)+','+FL.glow[0].toFixed(2)+');}\n#include <fog_fragment>');};return m;}
 const MATFL=flMaterial();
 // ---------- drawn ----------
 const FL_D={m:[null,null,null],x:NaN,y:0,z:0,v:-1,ox:NaN,oz:0,near:[],n:0,on:true};
