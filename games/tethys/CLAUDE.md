@@ -153,6 +153,7 @@ dist.js; `archive/` old docs kept whole; `parked/` code kept out of the game, un
 | block.js | the reef's big shapes (v11.438, `CORAL.md`): a block built by its seed, a cell's blocks as one mesh, the bodies they stop; where they stand and what they do to the ground is world.js `RB`, `rbBed`, `rbAt`; the old ring is `rbHall` and `rbRingBuild` |
 | rim.js | the reef's rims (v11.440, `CORAL.md`): where an edge is, the lip that grows out over it, the slabs that broke off it, their shade; `reefFind` finds a cell's shapes a square at a time |
 | canyon.js | the ridges of the canyon that takes a bay's sand out over its rim (v11.441, `CORAL.md`); where it lies, how it winds and where its tops have met is world.js `rbCanyon` |
+| stack.js | the arch, the stack and the stump off the reef's wall where a canyon opens (v11.442, `CORAL.md` "The sea cliff"); like the rims they change nothing in the ground |
 | coral.js | the reef's living skin (v11.404, `CORAL.md`): its pieces, the pieces of a cell, which are drawn, what a body meets; where it grows is world.js `RF`, `reefAt` |
 | creatures_defs.js | `DEFS` (roles, behaviour, `defPhysics`), `SPAWN`, `ROSTER` |
 | creatures_ai.js | spawning, LOD, behaviour by role, hunger, the clock and the risk (v11.228), carcasses, eggs, the frame's update |
