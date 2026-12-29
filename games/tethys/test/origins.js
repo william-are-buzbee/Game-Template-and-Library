@@ -21,7 +21,7 @@ const insts=(m,n)=>{const a=m.instanceMatrix.array,[x,z]=placeOf(m),c=n===undefi
 const big=(a,lim)=>{let m=0;for(let k=0;k<a.length;k+=3)m=Math.max(m,Math.abs(a[k]),Math.abs(a[k+2]));return m;};
 function dump(){const D={},L={cell:0,reg:0,pool:0};
   for(const ch of O.chunks.values()){const key='c'+ch.i+','+ch.j;if(ch.terrain){D[key+':t']=Array.from(verts(ch.terrain));L.cell=Math.max(L.cell,big(ch.terrain.geometry.attributes.position.array));}
-    ch.meshes.filter(m=>m.isInstancedMesh).forEach((m,q)=>{D[key+':i'+q]=Array.from(insts(m));});} // by place among the cell's instanced meshes: a fall shown meanwhile (a Mesh, when a carcass is eaten to bones) would shift a count over every mesh
+    ch.meshes.filter(m=>m.isInstancedMesh).forEach((m,q)=>{D[key+':i'+q]=Array.from(m===ch.blocks?verts(m):insts(m));});} // the reef's big shapes (v11.447, now that some stand here) are one instance at the cell's place, and their places are in its vertices. By place among the cell's instanced meshes: a fall shown meanwhile (a Mesh, when a carcass is eaten to bones) would shift a count over every mesh
   for(const P of O.POOLS.values())for(const b of P.blocks){const a=P.im.instanceMatrix.array,[x,z]=placeOf(P.im),o=[];for(let k=b.start;k<b.start+b.count;k++){o.push(x+a[k*16+12],a[k*16+13],z+a[k*16+14]);L.pool=Math.max(L.pool,Math.abs(a[k*16+12]),Math.abs(a[k*16+14]));}D['p'+P.f.id+'@'+b.ch.i+','+b.ch.j]=o;}
   for(const r of O.farList){const key='r'+r.ri+','+r.rj;r.group.children.forEach((m,q)=>{if(m.isInstancedMesh)D[key+':i'+q]=Array.from(insts(m));else if(m.geometry){D[key+':t']=Array.from(verts(m));L.reg=Math.max(L.reg,big(m.geometry.attributes.position.array));}});}
   return {D,L,origin:[O.ORIGIN.x,O.ORIGIN.z]};}

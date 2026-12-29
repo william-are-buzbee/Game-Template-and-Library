@@ -279,7 +279,7 @@ function stOf(e){return e.st!==undefined?e.st:DEFS[e.kind].station;}
 // the weed forest, by the stalks' own envelope. Seven are proposed (wall, lee, lip, edge, canopy, open, crevice); these three are built.
 const STATION={wall:{lo:0.3,hi:0.75,reach:10},lee:{lo:0.2,hi:0.5},canopy:{env:{h:[-54,-16],sub:[0.55,1],nut:[0.45,1],flow:[0.15,0.85],young:[0,0.45]}}}; // canopy (v11.227): in the weed forest — the stalks' own envelope (flora.js stipe), so a kind that names it stands where the stalks stand // wall lo/hi 0.45/0.9 to v11.223 (16–32 m faces); v11.223.1 (the person: more common, "a sea full of these things") 11–27 m
 function stationW(st,h,rise,run,f,deepY){let w=1; // f: the place's fields (FI)
-  for(let i=0;i<st.length;i++){const s=st[i];if(s==='wall'){w*=smooth(STATION.wall.lo,STATION.wall.hi,rise/run);if(deepY!==undefined&&h+rise<deepY+STATION.wall.reach)return 0;}else if(s==='lee')w*=1-smooth(STATION.lee.lo,STATION.lee.hi,f[FI.flow]);else if(s==='canopy')w*=envW(STATION.canopy.env,h,0,f);if(w<=0)return 0;}
+  for(let i=0;i<st.length;i++){const s=st[i];if(s==='wall'){w*=smooth(STATION.wall.lo,STATION.wall.hi,rise/run);if(deepY!==undefined&&h+rise<deepY+STATION.wall.reach)return 0;}else if(s==='lee')w*=1-smooth(STATION.lee.lo,STATION.lee.hi,f[FI.flow]);else if(s==='canopy')w*=envW(STATION.canopy.env,h,0,f)*reefWood(h,f);if(w<=0)return 0;}
   return w;}
 // the rise to the highest of a grid point's four neighbours (a G×G grid of heights hs): the wall's height beside it
 function gridRise(hs,G,n){const a=n%G,b=(n-a)/G,h=hs[n];let r=0;if(a>0)r=Math.max(r,hs[n-1]-h);if(a<G-1)r=Math.max(r,hs[n+1]-h);if(b>0)r=Math.max(r,hs[n-G]-h);if(b<G-1)r=Math.max(r,hs[n+G]-h);return r;}
