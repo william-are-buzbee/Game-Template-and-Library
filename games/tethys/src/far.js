@@ -438,7 +438,7 @@ function* impostorsGen(i,j,top){ // top (v11.290): the cell's highest ground on 
       else if(!floor){y=f.ys!==undefined?f.ys:-0.45;sy=1;sxz=sc*sp.r;}
       else sxz=sc*(sp.w||1);
       d.position.set(x,y,z);d.rotation.set(0,rng()*TAU,0);d.scale.set(sxz,sy,sxz);d.updateMatrix();
-      let tc;if(sp.pig){tc=pigment(h,f.line);const q=tintBy(h,s.f,true);if(q)tc=[lerp(tc[0],q[0],q[3]),lerp(tc[1],q[1],q[3]),lerp(tc[2],q[2],q[3])];} // as chunks.js placeFloraType and makeInstanced tint the real ones
+      let tc;if(sp.pig){tc=pigment(h,f.line);if(floor)tc=reefWeed(tc,x,z,h,f.line);const q=tintBy(h,s.f,true);if(q)tc=[lerp(tc[0],q[0],q[3]),lerp(tc[1],q[1],q[3]),lerp(tc[2],q[2],q[3])];} // as chunks.js placeFloraType and makeInstanced tint the real ones
       else tc=f.tints[Math.floor(rng()*f.tints.length)];
       const dm=sp.dim||1;L.push({si:si,m:d.matrix.clone(),col:[tc[0]*(0.85+rng()*0.25)*dm,tc[1]*(0.85+rng()*0.25)*dm,tc[2]*(0.85+rng()*0.25)*dm],v:0});
     }

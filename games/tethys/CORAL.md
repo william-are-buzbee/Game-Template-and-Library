@@ -153,6 +153,12 @@ Beds that lie together mostly share a colour (about three pairs in four), so a p
 
 **How the bay's draw was picked** (`RH.key`). The rule deals the colours. Which of its deals the world has is one number, and it was picked for this bay: a rose canyon in front of the rust cliff, a violet ring in the middle.
 
+The person, 29 Dec 2026, on all of it: *"Colors look great for now, I feel no urge to change them."*
+
+**The weed (v11.444).** With the stands muted, the weed was the loudest thing in the bay: a bright sunscreen green, and the paint of its meadows with it. Asked whether it should be toned down and take something of the patch it grows in, the person, 29 Dec 2026: *"Yes go ahead and change the weed. I agree."*
+A reef does well where the water is poor, and a weed there is short of nitrogen: pale and olive. So on the reef the greens (turf, paddle, strap, chain, grape) lose 42% of their colour, take a third of their stand's hue at their own lightness and are a little darker; the brown floaters (stipe, wisp, ribbon, ladder) seven tenths as much (grow.js `RW`, `reefWeed`). It stays greener than its stand everywhere, so it reads as a plant. The meadow's paint on the ground changes with the plants, and the far copies with the near ones.
+The reds are as they were, being the reef's own colours already, and so is the tidewood, which stands in air. It fades out over the reef's edge, and past it nothing changed.
+
 ## The spread, agreed (29 Dec 2026)
 
 Everything here is world generation and nothing is placed by hand; only the circle round the bay (`RF.at`) keeps it from the rest of the world. Let loose as they are, on what lies within 2.5 km of the bay (about 9 km of shore), the rules give 388 blocks, 84 rims, 13 rings and 16 canyons, nine of those with all three of the sea cliff's shapes. The first two are the landscape. The rest would spoil itself: the second one found makes the first ordinary. So, each rare for a reason:
@@ -165,7 +171,7 @@ Everything here is world generation and nothing is placed by hand; only the circ
 ## Open
 
 - **The blocks:** how many to a bay, how tall, whether the flat tops want something on them.
-- **The colours:** muted enough, or too much so; whether the old ornaments and the weed standing on a stand should take its colour. The weed is still a bright green on every one.
+- **The colours:** settled for now. Still open: whether the old ornaments standing on a stand should take its colour, as the weed now does.
 - **The sea cliff:** how much life the bare rock under 46 m should have; the person has not seen it by night.
 - **The rims and the canyon:** what lives there. On Earth the underside of a ledge is where the fish are by day.
 
