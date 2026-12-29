@@ -161,7 +161,7 @@ The reds are as they were, being the reef's own colours already, and so is the t
 
 ## The second bay, and three more forms (v11.445)
 
-The person, 29 Dec 2026, before the spread: *"can we find another bay to create another set of variants so we have a good amount of variety?"* and *"Are there any other forms of coral? That have a totally different structure but are a large size?"* Shown one bay and three forms: *"Yes, perfect"* and *"I want all three."*
+The person, 29 Dec 2026, before the spread: *"can we find another bay to create another set of variants so we have a good amount of variety?"* and *"Are there any other forms of coral? That have a totally different structure but are a large size?"* Shown one bay and three forms: *"Yes, perfect"* and *"I want all three."* On it built: *"I absolutely love 445. The second bay is distinct and beautiful, I just adore it."*
 
 **Variety comes from a cause.** The same rules in a like bay make the same bay. So the second is a different place on the same island: **(-26170, -2200)**, 660 m across, 14 km up the coast. The first is struck by the swell (0.77 of the most) in water rich enough to be green (`nut` 0.30 to 0.59). The second is half in the lee (0.63) and clear (0.24), and more of its floor lies between 14 and 60 m.
 
@@ -181,17 +181,17 @@ At 12 m tall and 22 across they were mugs, and from the side bunkers. A boiler i
 
 The person, 29 Dec 2026, asked what stands deeper than the reef: *"What goes there now? From a believability perspective?"* Offered the shore of the last ice age: *"A dead drowned reef is fantastic, that provides such a unique reason to go deeper. I love it. It's believable, and from what I know, no plant life can really grow down there beyond red light absorbers right?"* And: *"the old shoreline which will be so cool to see."*
 
-**The cause is the world's own.** Its history of the sea (region.js `rgSea`) has it at -128 m 32 thousand years ago, within 35 m of that for some twenty thousand years, and 84 m higher six thousand years after. A reef grows perhaps 10 m in a thousand years at its best, so what had been built at that shore was left in the dark as it stood. Off Hawaii, Tahiti and the Great Barrier Reef it is the same shore at the same depth.
+**The cause is the world's own.** Its history of the sea (region.js `rgSea`) has it at -128 m 32 thousand years ago, within 35 m of that for some twenty thousand years, and 84 m higher six thousand years after. That is fourteen metres in a thousand years, and few reefs have ever kept up with ten, so what had been built at that shore was left in the dark as it stood. Earth's old shore of the same age lies at about the same depth, 120 to 135 m.
 
 **Where.** `OS.at`: 720 m across, seaward of the first bay, from about 105 to 165 m down. The slope between, 70 to 105 m, is nearly bare sand and stays so: the emptiness makes the shelf a find.
 
 **The ground** (`osLand`). The bare slope had no cliff in it, only a bench. Where its height crosses a line that wanders six metres either way, it is folded into a cliff of 9 to 19 m, with its foot at -131, three metres under that sea; then the platform the waves planed, running out to meet the old bench at -153. A line that wanders in height wanders far on a slope, so the cliff goes in and out in coves.
 
-**The notch** (kind 9; `osNotch`, `osUnder`; oldshore.js `osNotchBuild`). The ground is one sheet and cannot hang over itself, so the cliff's face is a thing of its own, standing 5 to 8 m out over the platform and 3 to 4 m above it: 400 m of dark passage with the pale floor beside it. Stations go along the line a square at a time, and how far it stands out and how high are the place's numbers and not the square's, so one stretch goes on where the last ended. A fifth of it has come down and lies at its foot.
+**The notch** (kind 9; `osNotch`, `osUnder`; oldshore.js `osNotchBuild`). The ground is one sheet and cannot hang over itself, so the cliff's face is a thing of its own, standing 5 to 8 m out over the platform and 3 to 4 m above it: 460 m of dark passage with the pale floor beside it. Stations go along the line a square at a time, and how far it stands out and how high are the place's numbers and not the square's, so one stretch goes on where the last ended. A fifth of it has come down and lies at its foot.
 
-**The reef** (`osBed`). Block.js's own shelves and mushrooms, by the same rules with the sea at its old level, so none stands over -132.75. They are lime, pale, under a grey film. Six ledges in ten have lost a piece, broken off along a line (`osBreak`), and the piece lies below or stands on its edge against the foot. Close together near the cliff and thin on the deep side.
+**The reef** (`osBed`). Block.js's own shelves and mushrooms, by the same rules with the sea at its old level, so the highest top is at -132.3, about that sea's lowest tide. They are lime, pale, under a grey film. Six in ten of the ledges have lost a piece, broken off along a line (`osBreak`), and the piece lies below or stands on its edge against the foot. Close together near the cliff and thin on the deep side.
 
-**What lives there** (kind 10; `osFans`). Twelve stands of fans, each one clone, all turned across the current, up to 4 m tall, on the edges: red, wine, rose, bone. The first were amber as well, but through this much water amber comes out olive and was taken for a plant. The rest of the scatter is gone (`OS.quiet`): 3,229 small things on the shelf are 131.
+**What lives there** (kind 10; `osFans`). Twelve stands of fans, each one clone, all turned across the current, to nearly 4 m tall, on the edges: red, wine, rose, bone. The first were amber as well, but through this much water amber comes out olive and was taken for a plant. The rest of the scatter is gone (`OS.quiet`): 3,229 small things on the shelf are 131.
 
 **Plants.** The person is nearly right. The deepest known is a crust of red alga at 268 m off the Bahamas (Littler and others, 1985), and the deepest are always such crusts: red because they take up the blue-green light that is left. So what faces up wears a thin dark red crust, and nothing has a leaf.
 
