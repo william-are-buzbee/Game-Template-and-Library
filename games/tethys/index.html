@@ -285,7 +285,7 @@ body.crvcam #compass,body.crvcam #biome{opacity:0!important}
 <div id="holdline"><i></i></div>
 <canvas id="spark" class="layer"></canvas>
 <div id="stats"></div>
-<script>window.TETHYS_BUILD={v:"v11.443",wh:"88062d6ad8c4d32e"};</script>
+<script>window.TETHYS_BUILD={v:"v11.444",wh:"311aa0eab98294d7"};</script>
 <script>
 // loader.js — the page's loader, in tethys.html only, outside the game's bundle and before it: three.js and the world cache fetched side by side, then the
 // game. Since v11.215 (three.js-ready) three.js is loaded as a module — every release after r160 is only that — with import(); its exports are copied onto
@@ -5677,6 +5677,10 @@ const PIG_BOOST={green:0.22,float:0.22,red:0.1,greenAir:0}; // the sunscreen bri
 function pigment(h,line){const d=clamp(-h,0,150),T=PIG[line]||PIG.green;let c=T[T.length-1][1];
   for(let i=1;i<T.length;i++)if(d<=T[i][0]){const a=T[i-1],b=T[i],t=(d-a[0])/(b[0]-a[0]||1);c=[lerp(a[1][0],b[1][0],t),lerp(a[1][1],b[1][1],t),lerp(a[1][2],b[1][2],t)];break;}
   const v=1+(line in PIG_BOOST?PIG_BOOST[line]:0.22)*smooth(25,8,d);return [c[0]*v,c[1]*v,c[2]*v];}
+// The weed on a reef (v11.444, CORAL.md "The colours"; the person, 29 Dec 2026: "Yes go ahead and change the weed"). Over the stands' muted colours (world.js reefHue) the greens' sunscreen green was the loudest thing in the bay. Where a reef does well the water is poor and a weed is short of nitrogen: it is pale
+// and olive there, no bright green, and what grows on its blades is what grows round it. So on a reef a weed loses `sat` of its green, takes `hue` of its stand's colour at its own lightness, and is `dim` as light. line: how much of that each line has (the reds, limed, are the reef's own); top: over the lowest tides there is no reef to match, m. c itself where there is none
+const RW={sat:0.42,hue:0.34,dim:0.86,line:{green:1,float:0.7},top:[-2,-5]};
+function reefWeed(c,x,z,h,line){const a=RW.line[line]||0,w=a>0?a*reefPlace(x,z)*smooth(RW.top[0],RW.top[1],h):0;if(!(w>0))return c;const L=0.3*c[0]+0.59*c[1]+0.11*c[2],T=reefHue(x,z,true),k=L/(0.3*T[0]+0.59*T[1]+0.11*T[2]),s=w*RW.sat,q=w*RW.hue,d=1-w*(1-RW.dim);return [0,1,2].map(i=>lerp(lerp(c[i],L,s),T[i]*k,q)*d);}
 // ---------- the ecotype by exposure (v11.67, SEAFLOOR §2) ----------
 // The variant index was a free per-instance channel: species() packs three, the cell drew one at random and nothing drove it. An `eco`
 // species draws it from the wave exposure at the instance instead — k 0 sheltered, 1 the middle, 2 exposed — and its builder reads k as the
@@ -16057,7 +16061,7 @@ function terrainColor(x,z,h,f,sl,tc,n,wo){ // wo (v11.180): the wood's shell for
     const ht=f[FI.heat];if(ht>0.2){const v=fbm(x*0.03+50,z*0.03+50,3);if(v>0.55){const q=Math.min(1,(v-0.55)*5)*smooth(0.2,0.7,ht);r=lerp(r,0.62,q);g=lerp(g,0.5,q);bl=lerp(bl,0.16,q);a2*=1-q;}} // sulfur round the fissure
     if(h<RF.top&&h>-RF.red[3]){const o=reefAt(x,z,h,f);if(o.old>0){const cq=RF.crust[3]*o.old*(1-o.c),q=0.94*o.c,K=RF.col,w=o.k,T=reefHue(x,z,true),kc=RH.crust,kg=RH.ground,D=RH.dim;r=lerp(r,lerp(RF.crust[0],T[0]*D,kc)*k,cq);g=lerp(g,lerp(RF.crust[1],T[1]*D,kc)*k,cq);bl=lerp(bl,lerp(RF.crust[2],T[2]*D,kc)*k,cq);a2*=1-cq; // v11.404: the reef: the pink crust that cements it, and the living skin in the colour the eye sums it to, under the pieces and past them (coral.js)
       if(q>0){let cr=0,cg=0,cb=0;for(let i=0;i<5;i++){cr+=w[i]*K[i][0];cg+=w[i]*K[i][1];cb+=w[i]*K[i][2];}r=lerp(r,lerp(cr,T[0]*D,kg)*k,q);g=lerp(g,lerp(cg,T[1]*D,kg)*k,q);bl=lerp(bl,lerp(cb,T[2]*D,kg)*k,q);a2*=1-q;}}} // v11.443: in the colour of the stand that holds it (world.js reefHue)
-    const mc=meadowCover(x,z,h,sl,f);if(mc>0){const pg=pigment(h,'green'),q=mc*MEADOW_K;r=lerp(r,pg[0]*MEADOW_C*k,q);g=lerp(g,pg[1]*MEADOW_C*k,q);bl=lerp(bl,pg[2]*MEADOW_C*k,q);a2*=1-q;} // the seagrass beds (v11.156, meadowCover below)
+    const mc=meadowCover(x,z,h,sl,f);if(mc>0){const pg=reefWeed(pigment(h,'green'),x,z,h,'green'),q=mc*MEADOW_K;r=lerp(r,pg[0]*MEADOW_C*k,q);g=lerp(g,pg[1]*MEADOW_C*k,q);bl=lerp(bl,pg[2]*MEADOW_C*k,q);a2*=1-q;} // the seagrass beds (v11.156, meadowCover below)
     // the shore (v11, PLANET Geology): the strand's sand from a little below the waterline, dark and wet at it; above the tide the dry strand, then bare
     // basalt: dark grey, and where it has weathered the iron in it has rusted (a lit red-brown that comes and goes with the noise). The rock's olive
     // film and spray bleach come from the band (scene.js), not from here. v11.305 (LAND.md "The strand"): the sand by what the shore is made of — to
@@ -16492,7 +16496,7 @@ function* placeFloraType(ch,rng,f){
     const sx=f.sx?f.sx[0]+rng()*(f.sx[1]-f.sx[0]):1,sz=f.sx?f.sx[0]+rng()*(f.sx[1]-f.sx[0]):1;
     d.scale.set(sc*sx,sy,sc*sz);d.updateMatrix();
     const fx=ch.f(x,z); // the conditions at the instance (v11.67): an `eco` species' variant is its exposure ecotype (grow.js ecoK — the same one draw the random pick made, so no cell's stream moves), and the place's chemistry stains the tint (tintBy; not the rock, not a surface float, not an entry with chem:false)
-    (lists?lists[W.form]:list).push({m:d.matrix.clone(),x:x,y:y,z:z,sc:sy,v:W?W.v:f.vars?(f.eco?ecoK(Math.max(fx[FI.expo],ECO_FLOW*fx[FI.flow]),rng()):f.clone?cloneK(x,z,f.clone,rng()):Math.floor(rng()*f.vars.length)):0,tint:W?W.c.slice():f.lc&&ch.lz?zoneTint(f.lc,ch.lz,lzAt(ch,x,z),[0,0,0]):f.photo?pigment(f.y==='surface'?0:h,f.line):null,jit:W?W.j.slice():f.lc?lcJit(rng()):null,chem:floraChem(f,h,fx,rock)});
+    (lists?lists[W.form]:list).push({m:d.matrix.clone(),x:x,y:y,z:z,sc:sy,v:W?W.v:f.vars?(f.eco?ecoK(Math.max(fx[FI.expo],ECO_FLOW*fx[FI.flow]),rng()):f.clone?cloneK(x,z,f.clone,rng()):Math.floor(rng()*f.vars.length)):0,tint:W?W.c.slice():f.lc&&ch.lz?zoneTint(f.lc,ch.lz,lzAt(ch,x,z),[0,0,0]):f.photo?rf?reefWeed(pigment(h,f.line),x,z,h,f.line):pigment(f.y==='surface'?0:h,f.line):null,jit:W?W.j.slice():f.lc?lcJit(rng()):null,chem:floraChem(f,h,fx,rock)});
   }
   if(WS){woodPlace(ch,rng,lists,WS);return;}
   if(!list.length)return;
@@ -17530,7 +17534,7 @@ function* impostorsGen(i,j,top){ // top (v11.290): the cell's highest ground on 
       else if(!floor){y=f.ys!==undefined?f.ys:-0.45;sy=1;sxz=sc*sp.r;}
       else sxz=sc*(sp.w||1);
       d.position.set(x,y,z);d.rotation.set(0,rng()*TAU,0);d.scale.set(sxz,sy,sxz);d.updateMatrix();
-      let tc;if(sp.pig){tc=pigment(h,f.line);const q=tintBy(h,s.f,true);if(q)tc=[lerp(tc[0],q[0],q[3]),lerp(tc[1],q[1],q[3]),lerp(tc[2],q[2],q[3])];} // as chunks.js placeFloraType and makeInstanced tint the real ones
+      let tc;if(sp.pig){tc=pigment(h,f.line);if(floor)tc=reefWeed(tc,x,z,h,f.line);const q=tintBy(h,s.f,true);if(q)tc=[lerp(tc[0],q[0],q[3]),lerp(tc[1],q[1],q[3]),lerp(tc[2],q[2],q[3])];} // as chunks.js placeFloraType and makeInstanced tint the real ones
       else tc=f.tints[Math.floor(rng()*f.tints.length)];
       const dm=sp.dim||1;L.push({si:si,m:d.matrix.clone(),col:[tc[0]*(0.85+rng()*0.25)*dm,tc[1]*(0.85+rng()*0.25)*dm,tc[2]*(0.85+rng()*0.25)*dm],v:0});
     }
