@@ -24,6 +24,7 @@ block
 rim
 canyon
 stack
+forms
 creatures_defs
 audio
 creatures_ai

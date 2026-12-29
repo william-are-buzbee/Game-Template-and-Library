@@ -65,7 +65,7 @@ function ecoIJ(c){if(c<ECO_FINE){ECO_IJ[0]=ECO_FB.i0+Math.floor(c/ECO_FB.w);ECO_
 // is ledger cell c loaded (the game's isLoaded for the model): its world cell's chunk (chunkGrid[c] itself to v11.105, while the box was the world)
 function ecoLoaded(c){ecoIJ(c);return !!chunkIJ(ECO_IJ[0],ECO_IJ[1]);}
 // a loading cell's index: its patch split first if it is coarse (the bubble splits ahead of the cells, so this is the rare case)
-function ecoCellOf(ch){let c=ecoId(ch.i,ch.j);if(c<0&&ECO_PT.on&&gridIn(ch.i,ch.j)){const p=ecoPOf(ch.i,ch.j);if(ECO_PT.coarse[p]){if(!ECO_PT.free.length)ecoMergeFarthest();ecoSplit(p);c=ecoId(ch.i,ch.j);}}return c;}
+function ecoCellOf(ch){let c=ecoId(ch.i,ch.j);if(c<0&&ECO_PT.on&&gridIn(ch.i,ch.j)){const p=ecoPOf(ch.i,ch.j);if(ECO_PT.coarse[p]){if(!ECO_PT.free.length)ecoMergeFarthest();rbBare(()=>ecoSplit(p));c=ecoId(ch.i,ch.j);}}return c;}
 // the ledger's count of an entry over the world: the fine tables (the slots' cells among them) and the coarse patches not split
 function ecoSum(ei){const N=POP.n[ei];let s=0;for(let c=0;c<ECO_CELLS;c++)s+=N[c];if(ECO_PT.on){const P=ECO_PT,M=P.n[ei];for(let p=0;p<P.np;p++)if(P.blk[p]<0)s+=M[p];}return s;}
 function ecoInit(){
@@ -189,7 +189,7 @@ function ecoModel(dt,isLoaded){const g=ecoModelGen(dt,isLoaded);while(!g.next().
 // seven times the fine ledger's (test/ledger.js). The reach is taken inside the patch, scaled up at the edge by the weights it lost
 const RC_S=[0,0.0625,0.125,0.25,0.5,1,2,4];
 function ecoPatchCap(p,tables){const P=ECO_PT,G=16,W=PATCH*CELL,x0=ecoPI(p)*CELL-HALF,z0=ecoPJ(p)*CELL-HALF,hs=new Float32Array(G*G),fs=[],E=SPAWN.length,KC=[],NS=RC_S.length;
-  for(let b=0;b<G;b++)for(let a=0;a<G;a++){const s=sample(x0+(a+0.5)/G*W,z0+(b+0.5)/G*W);hs[b*G+a]=s.h;fs.push(s.f);} /* sample's own new array: no copy (v11.205) */
+  rbBare(()=>{for(let b=0;b<G;b++)for(let a=0;a<G;a++){const s=sample(x0+(a+0.5)/G*W,z0+(b+0.5)/G*W);hs[b*G+a]=s.h;fs.push(s.f);}}); /* sample's own new array: no copy (v11.205). The bare ground's (v11.445): a head-count does not turn on where a reef's blocks stand, and finding a patch's all at once was 14 ms in one step */
   SPAWN.forEach((e,ei)=>{const kc=KC[ei]=new Float32Array(64),st=stOf(e),dY=DEFS[e.kind].deepY;let K=0;
     for(let l=0;l<64;l++){const ci=l>>3,cj=l&7;let w=0;for(let q=0;q<4;q++){const a=ci*2+(q&1),b=cj*2+(q>>1),n=b*G+a;let t=envW(e.env,hs[n],0,fs[n]);if(t>0&&st)t*=stationW(st,hs[n],gridRise(hs,G,n),W/G,fs[n],dY); /* the station on the patch's coarser grid (v11.223): a wall shows only where it is tall against 107 m */if(t>0&&e.crop){_ecoS.h=hs[n];_ecoS.f=fs[n];t*=cropK(cropAt(x0+(a+0.5)/G*W,z0+(b+0.5)/G*W,_ecoS));}w+=t;}
       let k=e.n*w/4;if(e.max!==undefined)k=Math.min(k,e.max);kc[l]=k;K+=k;}
@@ -272,7 +272,7 @@ function ecoBubble(px,pz){const P=ECO_PT;if(!P.on)return;
   for(let s=0;s<ECO_SLOTS;s++){const p=P.bp[s];if(p>=0&&ecoPatchDist(p,px,pz)>ECO_R[1]&&!ecoPatchLoaded(p))ecoMerge(p);}
   const W=PATCH*CELL,a0=Math.floor((px-WX0-ECO_R[0])/W),a1=Math.floor((px-WX0+ECO_R[0])/W),b0=Math.floor((pz-WZ0-ECO_R[0])/W),b1=Math.floor((pz-WZ0+ECO_R[0])/W);let best=-1,bd=ECO_R[0];
   for(let a=Math.max(0,a0);a<=Math.min(P.nx-1,a1);a++)for(let b=Math.max(0,b0);b<=Math.min(P.nz-1,b1);b++){const p=a*P.nz+b;if(!P.coarse[p]||P.blk[p]>=0)continue;const d=ecoPatchDist(p,px,pz);if(d<bd){bd=d;best=p;}}
-  if(best>=0){if(!P.free.length)ecoMergeFarthest();ecoSplit(best);}}
+  if(best>=0){if(!P.free.length)ecoMergeFarthest();rbBare(()=>ecoSplit(best));}}
 // ---------- the tick (main.js, once a frame) ----------
 // runs the model every ECO_STEP real seconds over the game hours that passed, then squares the loaded cells with the ledger: where the
 // ledger holds more of an entry than the cell has alive or in eggs, or the cell is owed births (POP.ow), the difference is a clutch (up to a group's worth)

@@ -159,12 +159,30 @@ The person, 29 Dec 2026, on all of it: *"Colors look great for now, I feel no ur
 A reef does well where the water is poor, and a weed there is short of nitrogen: pale and olive. So on the reef the greens (turf, paddle, strap, chain, grape) lose 42% of their colour, take a third of their stand's hue at their own lightness and are a little darker; the brown floaters (stipe, wisp, ribbon, ladder) seven tenths as much (grow.js `RW`, `reefWeed`). It stays greener than its stand everywhere, so it reads as a plant. The meadow's paint on the ground changes with the plants, and the far copies with the near ones.
 The reds are as they were, being the reef's own colours already, and so is the tidewood, which stands in air. It fades out over the reef's edge, and past it nothing changed.
 
+## The second bay, and three more forms (v11.445)
+
+The person, 29 Dec 2026, before the spread: *"can we find another bay to create another set of variants so we have a good amount of variety?"* and *"Are there any other forms of coral? That have a totally different structure but are a large size?"* Shown one bay and three forms: *"Yes, perfect"* and *"I want all three."*
+
+**Variety comes from a cause.** The same rules in a like bay make the same bay. So the second is a different place on the same island: **(-26170, -2200)**, 660 m across, 14 km up the coast. The first is struck by the swell (0.77 of the most) in water rich enough to be green (`nut` 0.30 to 0.59). The second is half in the lee (0.63) and clear (0.24), and more of its floor lies between 14 and 60 m.
+
+**Pillars** (kind 7; world.js `RB.pil`, `rbPillars`). Columns that stand close only stay standing in calm water, which is where Earth's pillar coral has its fields. On a sheltered coast they take whole beds of the flats, 8 to 20 m down, and no shelf stands among them. Four to seven clumps to a bed, each grown on from another, to 8 m tall; a few towers in each, the rest its broken walls, and one that fell beside it.
+The first had round heads and were fingers. Cut aslant, wide at the foot and grown into one another, they are a ruin.
+
+**Roses** (kind 8; `RB.rose`, `rbRoses`). Under the depth the shelves stop at, a colony has all the light there is by curling its plates round one another: the reef off Tahiti found in 2021, 3 km of it, 30 to 65 m down. Here from 27 m to the rock's end, only where the water is clear, in stands 60 to 100 m across with bare slope between. Each is five to seven plates, 4 to 8 m across (Earth's are 2). The edge is what grows and is pale, and at 40 m the pale edge is what is seen.
+
+**Cups** (kind 6; `RB.cup`, `rbCups`). Bermuda's boilers: where the swell first breaks, what builds is a crust of red alga and worm shells, fastest where the most water goes by it, which is its edge. So the edge comes up to the lowest tide and leans out over both sides, and the middle stays down. At most one group of two or three to a square of 224 m, at the reef's own edge, on ground nothing else holds. One swims in over the sill of its gate or under its wall, and up out of the middle.
+At 12 m tall and 22 across they were mugs, and from the side bunkers. A boiler is three times as wide as it is tall, so they stand in 9 to 14 m only.
+
+**What the rules did by themselves.** The two cups came out side by side on the bay's outer ridge, as boilers stand on Earth. The first bay has none of the three: too rough for pillars, too green for roses, and no room at its edge for a cup. So it is as the person left it, to the bit.
+
+**The rings are rare now** (`rbHall`): one stands only where no better place lies within two squares, so one to a bay (the spread, below). The second bay had five before.
+
 ## The spread, agreed (29 Dec 2026)
 
 Everything here is world generation and nothing is placed by hand; only the circle round the bay (`RF.at`) keeps it from the rest of the world. Let loose as they are, on what lies within 2.5 km of the bay (about 9 km of shore), the rules give 388 blocks, 84 rims, 13 rings and 16 canyons, nine of those with all three of the sea cliff's shapes. The first two are the landscape. The rest would spoil itself: the second one found makes the first ordinary. So, each rare for a reason:
 
 - **Blocks and rims:** wherever the reef does well.
-- **Canyons and rings:** about one to a good bay. A canyon wants a bay with enough sand in it to need a way out.
+- **Canyons and rings:** about one to a good bay (the rings since v11.445). A canyon wants a bay with enough sand in it to need a way out.
 - **An arch, a stack or a stump:** mostly one alone, every few kilometres, how far worn by the waves there: an arch on a sheltered coast, stumps on an open one.
 - **All three together:** once to an island, a landmark. The person: *"One full set sounds cool."*
 
