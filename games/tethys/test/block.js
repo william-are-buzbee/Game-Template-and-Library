@@ -7,7 +7,7 @@ process.env.PICK='1';const log=console.log;console.log=()=>{};require('./stub.js
 const tmp=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'tethys-block-')),'bundle.js');fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');require(tmp);console.log=log;const Z=global.__C,{RF,RB,FI}=Z;
 let fails=0;const ok=(c,s)=>{log((c?'  ok   ':'  FAIL ')+s);if(!c)fails++;};log('block: the reef\'s big shapes');
 // ---- 1. the rule ----
-const [X0,Z0,R0]=RF.at[0],all=()=>{const L=[];Z.rbEach(X0-R0,Z0-R0,X0+R0,Z0+R0,b=>L.push(b));return L;},L=all(),mush=L.filter(b=>b.k===1),ring=L.filter(b=>b.k===2),shelf=L.filter(b=>!b.k),big=L.filter(b=>b.R>5);
+const [X0,Z0,R0]=RF.at[0],all=()=>{const L=[];Z.rbEach(X0-R0,Z0-R0,X0+R0,Z0+R0,b=>{if(b.k!==4)L.push(b);});return L;},L=all(),mush=L.filter(b=>b.k===1),ring=L.filter(b=>b.k===2),shelf=L.filter(b=>!b.k),big=L.filter(b=>b.R>5);
 ok(L.length>=15&&mush.length>=5&&shelf.length>=5&&big.length>=5,L.length+' blocks in the bay: '+mush.length+' flat-topped, '+shelf.length+' of shelves, '+big.length+' of them over ten metres wide');
 ok(ring.length===1&&ring[0].R>13&&ring[0].st.length>=5&&!L.some(b=>b!==ring[0]&&Math.hypot(b.x-ring[0].x,b.z-ring[0].z)<b.R+ring[0].R+1),'and one old ring, '+(ring[0].R*2).toFixed(0)+' m across on '+ring[0].st.length+' legs, clear of every other');
 const top=b=>b.y+b.m*0.8+b.H;

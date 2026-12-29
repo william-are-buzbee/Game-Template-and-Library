@@ -3,7 +3,7 @@
 'use strict';
 const fs=require('fs'),path=require('path'),os=require('os'),ROOT=path.join(__dirname,'..'),cast=require('./rays.js');
 const O=fs.readFileSync(ROOT+'/src/order.txt','utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');let js=O.map(n=>fs.readFileSync(ROOT+'/src/'+n+'.js','utf8')).join('\n');
-js+='\nglobal.__C={sample,sampleH,RF,RB,RL,RL_M,RL_N,RL_L,rlEach,rlAt,rbEach,rbBuild,reefAt,solidPush,CELL,chunks,cellOf,ckey,loadChunkNow,unloadChunk,V3};';
+js+='\nglobal.__C={sample,sampleH,RF,RB,RL,RL_M,RL_N,RL_L,rlEach,rlAt,rbEach,rbCanyonIn,rbBuild,reefAt,solidPush,CELL,chunks,cellOf,ckey,loadChunkNow,unloadChunk,V3};';
 process.env.PICK='1';const log=console.log;console.log=()=>{};require('./stub.js');
 const tmp=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'tethys-rim-')),'bundle.js');fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');require(tmp);console.log=log;const Z=global.__C,{RF,RB,RL}=Z;
 let fails=0;const ok=(c,s)=>{log((c?'  ok   ':'  FAIL ')+s);if(!c)fails++;};log('rim: the lips and what fell from them');
@@ -11,7 +11,7 @@ let fails=0;const ok=(c,s)=>{log((c?'  ok   ':'  FAIL ')+s);if(!c)fails++;};log(
 const [X0,Z0,R0]=RF.at[0],all=()=>{const L=[];Z.rlEach(X0-R0,Z0-R0,X0+R0,Z0+R0,b=>L.push(b));return L;},L=all(),P=L.filter(b=>b.pile),St=L.flatMap(b=>b.S.map(q=>[b,q]));
 ok(L.length>=10&&L.length<=26&&P.length>=4&&L.some(b=>b.y<-15&&b.S.some(q=>q.D>9)),L.length+' lips in the bay, '+P.length+' of them over what broke off, the longest reach '+Math.max(...St.map(s=>s[1].D)).toFixed(1)+' m');
 ok(St.every(([,q])=>q.fall>=RL.drop&&q.back<RL.back&&q.h<=RL.top&&q.h+0.8<=RB.top),'each on an edge: flat behind, '+RL.drop+' m or more to fall before it, and none over the lowest tide');
-{let n=0;Z.rbEach(X0-R0,Z0-R0,X0+R0,Z0+R0,k=>{for(const [,q] of St)if(Math.hypot(q.x-k.x,q.z-k.z)<k.R+2){n++;if(process.env.V)log('   in a block',q.x.toFixed(0),q.z.toFixed(0),k.k,k.x.toFixed(0),k.z.toFixed(0));}});let m=0;for(const [b,q] of St)for(const [c,r] of St)if(b!==c&&Math.hypot(q.x-r.x,q.z-r.z)<2)m++;ok(!n&&!m,'none stands in a block or in another');}
+{let n=0;Z.rbEach(X0-R0,Z0-R0,X0+R0,Z0+R0,k=>{for(const [,q] of St)if(k.k===4?Z.rbCanyonIn(k,q.x,q.z,1.5):Math.hypot(q.x-k.x,q.z-k.z)<k.R+2){n++;if(process.env.V)log('   in a block',q.x.toFixed(0),q.z.toFixed(0),k.k,k.x.toFixed(0),k.z.toFixed(0));}});let m=0;for(const [b,q] of St)for(const [c,r] of St)if(b!==c&&Math.hypot(q.x-r.x,q.z-r.z)<2)m++;ok(!n&&!m,'none stands in a block or in another');}
 {const key=b=>[b.x,b.z,b.R,b.seed,b.bite,b.S.map(q=>q.D),b.pile?b.pile.g.map(g=>[g.x,g.y,g.z,g.a]):0].join(),a=L.map(key).join(';');const fresh=()=>{Z.RL_M.clear();Z.RL_N.clear();Z.RL_L.i=NaN;};fresh();const o=Z.reefAt(X0+20,Z0+60,-9,Z.sample(X0+20,Z0+60).f),c0=o.c,k0=Array.from(o.k).join();Z.rlAt(L[0].x,L[0].z);ok(o.c===c0&&Array.from(o.k).join()===k0,'finding one leaves the reef\'s last answer as it was');
   fresh();for(let k=0;k<200;k++)Z.rlAt(X0+R0-k*2.7,Z0+R0-k*2.7);ok(all().map(key).sort().join(';')===a.split(';').sort().join(';'),'the same lips whatever is asked first');}
 // ---- 2. the shape ----
