@@ -84,7 +84,7 @@ const RC_TINT=[[[0.55,0.46,0.33],[0.50,0.44,0.35],[0.56,0.50,0.32],[0.50,0.38,0.
   RC_BRIGHT=[[0.60,0.50,0.27],[0.47,0.39,0.50],[0.36,0.47,0.43],[0.60,0.39,0.36]],RC_RARE=34;
 // A grid over the whole sea floor, a place every RC.g m each way, moved a little at random; at a place there is a piece as often as living coral covers the ground there (world.js reefAt), of the form that holds it. A piece lies on the slope of its ground: its own upright is most of the way to the slope's.
 // ch.reef: the pieces in order of their square (RC.bin m a side) and form, S where each form of each square begins, B the squares that have any [square, x, y, z of its middle]
-function* coralCell(ch){if(!ch.rf)return;const g=RC.g,gz=g*0.866,L=[],nb=Math.ceil(CELL/RC.bin),x1=ch.x0+CELL,z1=ch.z0+CELL,HF=(x,z)=>hOut(ch,x,z);
+function* coralCell(ch){if(!ch.rf||!reefNear(ch.x0,ch.z0,ch.x0+CELL,ch.z0+CELL))return;const g=RC.g,gz=g*0.866,L=[],nb=Math.ceil(CELL/RC.bin),x1=ch.x0+CELL,z1=ch.z0+CELL,HF=(x,z)=>hOut(ch,x,z);
   const put=(i,j,q,x,z)=>{const H=c=>shHash(i,j,c+q*20),h=HF(x,z);if(h>=RF.top||h<=-RF.red[3])return; // q 1: the second piece of a place on a steep face, whose ground is longer than the map's
       const e=1.1,xa=HF(x-e,z),xb=HF(x+e,z),za=HF(x,z-e),zb=HF(x,z+e),gx=(xb-xa)/(2*e),gzz=(zb-za)/(2*e),hump=h-Math.min(xa+xb,za+zb)/2,sl=Math.hypot(gx,gzz);if(sl>1.9||(q>0&&sl<0.75))return; // none on what stands on end
       const o=reefAt(x,z,h,ch.f(x,z)),u=H(3);if(o.old<=0||rbAt(x,z).in||rlAt(x,z).in)return;const deep=-h-2.9;if(deep<0.22)return;

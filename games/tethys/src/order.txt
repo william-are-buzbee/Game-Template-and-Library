@@ -25,6 +25,7 @@ rim
 canyon
 stack
 forms
+oldshore
 creatures_defs
 audio
 creatures_ai
