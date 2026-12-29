@@ -39,7 +39,7 @@ function wmapLevel(mpp){return Math.max(0,Math.min(40,Math.ceil(2*Math.log2(WMAP
 // one tile: heights on a (T+2)² grid (a ring for the shade and for the lines to reach the edge), a row a step; the colours by height lit from the
 // north-west (test/mapdraw.js relief, the same numbers); the contours by marching squares through the sample points, stroked
 function* wmapTileGen(L,tx,tz){const T=WMAP_T,N=T+2,m=wmapMpp(L),X0=WX0+tx*T*m,Z0=WZ0+tz*T*m,H=new Float32Array(N*N),f=new Float32Array(NF),nat=wmap.nat,F=nat?new Float32Array(N*N*NF):null;
-  for(let j=0;j<N;j++){const z=Z0+(j-0.5)*m;for(let i=0;i<N;i++){H[j*N+i]=sample(X0+(i-0.5)*m,z,f).h;if(nat)F.set(f,(j*N+i)*NF);}wmap.st.samples+=N;yield;}
+  for(let j=0;j<N;j++){const z=Z0+(j-0.5)*m;for(let i=0;i<N;i++){const x=X0+(i-0.5)*m;H[j*N+i]=(m>54?osBare(()=>sample(x,z,f)):sample(x,z,f)).h;if(nat)F.set(f,(j*N+i)*NF);}wmap.st.samples+=N;yield;}
   const cv=document.createElement('canvas');cv.width=T;cv.height=T;const g=cv.getContext('2d'),img=g.createImageData(T,T),d=img.data,c=[0,0,0];
   for(let y=0;y<T;y++){for(let x=0;x<T;x++){const k=(y+1)*N+(x+1),dx=(H[k+1]-H[k-1])/(2*m),dz=(H[k+N]-H[k-N])/(2*m),sh=0.35+0.75*Math.max(0,Math.min(1,(WMAP_SUN[0]+WMAP_SUN[1]*(dx+dz))/Math.sqrt(1+dx*dx+dz*dz)));
       if(nat)wmapGround(X0+(x+0.5)*m,Z0+(y+0.5)*m,H[k],F.subarray(k*NF,(k+1)*NF),Math.hypot(dx,dz),c);else wmapBand(H[k],c);const o=(y*T+x)*4;d[o]=Math.min(255,c[0]*sh*255);d[o+1]=Math.min(255,c[1]*sh*255);d[o+2]=Math.min(255,c[2]*sh*255);d[o+3]=255;}

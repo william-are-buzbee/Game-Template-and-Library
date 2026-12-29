@@ -1104,7 +1104,7 @@ const osLine=(x,z)=>OS.line[0]+OS.line[1]*(2*vnoise(x/OS.line[2]+17,z/OS.line[2]
 function osLand(h,x,z,w){const o=OS_O,E=OS,c=osLine(x,z),u=h-c,s=E.steep,top=c+E.rise;let g=h;if(u>s&&u<E.rise+5)g=lerp(top,c+E.rise+5,(u-s)/(E.rise+5-s));else if(u>-s&&u<=s)g=lerp(E.foot,top,(u+s)/(2*s));else if(u<=-s&&h>E.end)g=lerp(E.foot,E.end,(c-s-h)/(c-s-E.end));
   o.h=lerp(h,g,w);o.k=w*smooth(E.band[0],E.band[0]-8,h)*smooth(E.band[1],E.band[1]+8,h);const face=smooth(s*2.6,s*1.4,Math.abs(u));o.lime=0.95*o.k;
   o.sub=u>0?0.86:lerp(0.86,0.34+0.5*smooth(0.52,0.66,fbm(x*0.045+9,z*0.045+77,2)),1-face);return o;} // sub: rock on the cliff and over it, lime sand on the platform with the old rock showing through it
-function osBare(fn){const was=OS_OFF;OS_OFF=true;const v=fn();OS_OFF=was;return v;}
+function osBare(fn){const was=OS_OFF;OS_OFF=true;const v=fn();OS_OFF=was;return v;} // fn asked of the ground without the old shore. A survey whose points are further apart than the shore is wide (chemoGen, the zoomed-out map, the sea's colour from high up) asks so too: it could see nothing of it, and each point alone would find the slope round it out for itself, at four times the ground's price (v11.447)
 const osRise=(x,z)=>sample(x,z,RB_F).h-osLine(x,z); // under osBare and rbBare: over 0 on the land's side of the cliff
 function osSpot(x,z,far){if(osPlace(x,z)<0.6)return null;const h=sampleH(x,z),d=OS.sea-h;if(d<OS.d[0]||d>OS.d[1])return null;const e=4,gx=(sampleH(x+e,z)-sampleH(x-e,z))/(2*e),gz=(sampleH(x,z+e)-sampleH(x,z-e))/(2*e),sl=Math.sqrt(gx*gx+gz*gz);return sl>0.4?null:{h:h,sl:sl,q:smooth(26,9,d)-sl};}
 // the reef's blocks: as rbBed's, by the old sea. Closest together where the water was shallow, thin on the deep side
@@ -1593,8 +1593,8 @@ function* chemoGen(){const G=OXY.G,ax=WORLD70.i0*CELL-HALF,az=WORLD70.j0*CELL-HA
 // v11.113 (the province): the flood's samples a slice a frame from the menu on (main.js loop: chemoStep), so at a province's size (~0.5 M
 // samples, a second or more) nothing stalls; anything that asks before it is done finishes it at once (chemoInit), so the answer is never a
 // partial one. In the tests nothing slices: the first chemoAt builds it whole, as before.
-function chemoInit(){if(CHEMO_B)return;if(!CHEMO_G)CHEMO_G=rbStep(chemoGen(),true);while(!CHEMO_G.next().done){}CHEMO_G=null;}
-function chemoStep(ms){if(CHEMO_B)return;if(!CHEMO_G)CHEMO_G=rbStep(chemoGen(),true);const t0=performance.now();do{if(CHEMO_G.next().done){CHEMO_G=null;return;}}while(performance.now()-t0<ms);}
+function chemoInit(){if(CHEMO_B)return;if(!CHEMO_G)CHEMO_G=rbStep(chemoGen(),true);while(!osBare(()=>CHEMO_G.next()).done){}CHEMO_G=null;}
+function chemoStep(ms){if(CHEMO_B)return;if(!CHEMO_G)CHEMO_G=rbStep(chemoGen(),true);const t0=performance.now();do{if(osBare(()=>CHEMO_G.next()).done){CHEMO_G=null;return;}}while(performance.now()-t0<ms);}
 function chemoAt(x,z){if(!CHEMO_B)chemoInit();const B=CHEMO_B,i=Math.floor((x-B.x0)/B.G),j=Math.floor((z-B.z0)/B.G);if(i<0||j<0||i>=B.nx||j>=B.nz)return null;const l=B.lab[j*B.nx+i];return l>=0?B.ch[l]:null;} // a basin's chemocline over (x,z), or null
 function underChemo(x,y,z){const c=chemoAt(x,z);return c!==null&&y<c;} // in a basin's anoxic water
 // oxygen at a point, as a share of the surface's: 0 under a chemocline; else the profile, its core lower where the food rains (nut: the fields'
