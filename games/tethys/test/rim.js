@@ -1,4 +1,4 @@
-// test/rim.js — the reef's rims (src/rim.js RL; CORAL.md "The rims"). 1. The rule: each lip stands on an edge, none over the lowest tide, none in a block or in another; the same whatever is asked first; the reef's last answer left as it was. 2. The shape: no ray sees into one. 3. What fell lies on the floor: no piece hovers, none is buried.
+// test/rim.js — the reef's rims (src/rim.js RL; v11.440, CORAL.md "Places to swim through"). 1. The rule: each lip stands on an edge, none over the lowest tide, none in a block or in another; the same whatever is asked first; the reef's last answer left as it was. 2. The shape: no ray sees into one. 3. What fell lies on the floor: no piece hovers, none is buried.
 // 4. A body: swims along under a lip, is kept out of one, rests on one, and goes through behind a slab that leans. 5. A cell the same twice, dark under a lip.
 'use strict';
 const fs=require('fs'),path=require('path'),os=require('os'),ROOT=path.join(__dirname,'..'),cast=require('./rays.js');

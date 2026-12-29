@@ -98,7 +98,7 @@ reach by night. It is dark under the ledges: the world's own shadows are off by 
 
 **Held:** the reef past this bay (#436, whose branch is `claude/tethys-coral-world`; its spurs and its laying on steep walls are wanted from it) until this one is right, and the ground cover (#437; its finished fixes are on `claude/tethys-groundcover-parked`), which is a project of its own on land: softer edges, grass that sits on raised ground and holds the soil there against the rain, a plant of Tethys's own.
 
-## Places to swim through (v11.NNN)
+## Places to swim through (v11.440)
 
 The person, 29 Dec 2026, on the blocks: *"I am just, so unbelievably in love with these. these are SO fitting and transformative for the game"*, *"underwater feels so so different now"*. Then: *"the middle of the bay could use 1 more larger structure. but other than that I'd like to look into other ways to create overhangs, structures and anything swimmable we can go through."*
 Four ways were laid out, each with the cause that would make it on Earth: (1) a rim that grows out over its drop; (2) the slabs that break off it; (3) spurs whose tops meet over the sand between them; (4) lava tubes. The answer: *"right ahead with the rim and slabs. we can always talk about trying to make caves or other such ideas later on."* The third is next. The fourth needs real holes in the ground, which is one sheet, and is a project of its own.
