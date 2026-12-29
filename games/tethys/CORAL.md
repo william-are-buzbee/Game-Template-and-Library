@@ -179,7 +179,7 @@ At 12 m tall and 22 across they were mugs, and from the side bunkers. A boiler i
 
 ## The old shore (v11.446)
 
-The person, 29 Dec 2026, asked what stands deeper than the reef: *"What goes there now? From a believability perspective?"* Offered the shore of the last ice age: *"A dead drowned reef is fantastic, that provides such a unique reason to go deeper. I love it. It's believable, and from what I know, no plant life can really grow down there beyond red light absorbers right?"* And: *"the old shoreline which will be so cool to see."*
+The person, 29 Dec 2026, asked what stands deeper than the reef: *"What goes there now? From a believability perspective?"* Offered the shore of the last ice age: *"A dead drowned reef is fantastic, that provides such a unique reason to go deeper. I love it. It's believable, and from what I know, no plant life can really grow down there beyond red light absorbers right?"* And: *"the old shoreline which will be so cool to see."* On it built: *"I love the drowned reef so much."* So the spread takes it to every coast that stood there.
 
 **The cause is the world's own.** Its history of the sea (region.js `rgSea`) has it at -128 m 32 thousand years ago, within 35 m of that for some twenty thousand years, and 84 m higher six thousand years after. That is fourteen metres in a thousand years, and few reefs have ever kept up with ten, so what had been built at that shore was left in the dark as it stood. Earth's old shore of the same age lies at about the same depth, 120 to 135 m.
 
@@ -213,7 +213,7 @@ Everything here is world generation and nothing is placed by hand; only the circ
 - **The sea cliff:** how much life the bare rock under 46 m should have; the person has not seen it by night.
 - **The rims and the canyon:** what lives there. On Earth the underside of a ledge is where the fish are by day.
 
-- **The old shore:** the spread takes it to every coast that stood there; how much of the cliff should have fallen; whether the bare slope over it wants anything; and under it, from 166 m, the black lava (the person, 27 Dec 2026, of NOAA's Samoa pictures: *"use that 100% for when we start going into the depths"*).
+- **The old shore:** how dark it is on the person's own screen; how much of the cliff should have fallen; whether the bare slope over it wants anything; and under it, from 166 m, the black lava (the person, 27 Dec 2026, of NOAA's Samoa pictures: *"use that 100% for when we start going into the depths"*).
 - **The person's:** the knolls, more or fewer.
 - **The spread** (`RF.at` goes; what is rare and why is above): each island by its age and its waters. The atolls should have twice the volcano's cover. The old islands' shallows are a fifth as uneven as m168's and want their spurs and grooves first.
 - **Then the old ornaments** (tables, horns, domes: `REEF.md`, reef.js): which are still wanted as the few giants on top.
