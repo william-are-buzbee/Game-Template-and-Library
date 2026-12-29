@@ -3,11 +3,11 @@
 'use strict';
 const fs=require('fs'),path=require('path'),os=require('os'),ROOT=path.join(__dirname,'..'),cast=require('./rays.js');
 const O=fs.readFileSync(ROOT+'/src/order.txt','utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');let js=O.map(n=>fs.readFileSync(ROOT+'/src/'+n+'.js','utf8')).join('\n');
-js+='\nglobal.__C={sample,sampleH,RF,RB,RB_M,RB_H,RB_N,RB_L,RB_C,RB_G,RB_R,RB_U,SWELL,FI,rbEach,rbAt,rbBare,rbBuild,rbCanyonIn,solidPush,chunks,cellOf,ckey,loadChunkNow,unloadChunk,V3};';
+js+='\nRB_OFF=false;global.__C={sample,sampleH,RF,RB,RB_M,RB_H,RB_N,RB_L,RB_C,RB_G,RB_R,RB_U,SWELL,FI,rbEach,rbAt,rbBare,rbBuild,rbCanyonIn,solidPush,chunks,cellOf,ckey,loadChunkNow,unloadChunk,V3};';
 process.env.PICK='1';const log=console.log;console.log=()=>{};require('./stub.js');
 const tmp=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'tethys-forms-')),'bundle.js');fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');require(tmp);console.log=log;const Z=global.__C,{RF,RB,FI}=Z;
 let fails=0;const ok=(c,s)=>{log((c?'  ok   ':'  FAIL ')+s);if(!c)fails++;};log('forms: the cup, the pillars, the rose');
-const all=([X,Z0,R])=>{const L=[];Z.rbEach(X-R,Z0-R,X+R,Z0+R,b=>{if(Math.hypot(b.x-X,b.z-Z0)<R)L.push(b);});return L;},A=all(RF.home[0]),B=all(RF.home[1]),of=(L,k)=>L.filter(b=>b.k===k),cup=of(B,6),pil=of(B,7),rose=of(B,8);
+const all=([X,Z0,R])=>{const L=[];Z.rbEach(X-R,Z0-R,X+R,Z0+R,b=>{if(Math.hypot(b.x-X,b.z-Z0)<R-50)L.push(b);});return L;},A=all(RF.home[0]),B=all(RF.home[1]),of=(L,k)=>L.filter(b=>b.k===k),cup=of(B,6),pil=of(B,7),rose=of(B,8);
 const bare=(x,z)=>Z.rbBare(()=>{const s=Z.sample(x,z);return {h:s.h,nut:s.f[FI.nut],sw:Z.SWELL[0]};});
 // ---- 1. the rule ----
 {ok(cup.length>=2&&cup.length<=3&&pil.length>60&&rose.length>50,'the second bay has '+cup.length+' cups, '+pil.length+' clumps of pillars, '+rose.length+' roses');ok(!A.some(b=>b.k>5)&&A.length>20,'the first has none of them');

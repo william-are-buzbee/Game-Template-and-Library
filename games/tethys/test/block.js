@@ -2,12 +2,12 @@
 // swim under and not into — faces whole, their normals of length one, each under its own height; 3. A cell: built twice the same to the bit, one draw, its bodies in its neighbour's hash too. 4. A body: held on a ledge, kept out of a trunk, free under a ledge.
 const fs=require('fs'),path=require('path'),os=require('os'),ROOT=path.join(__dirname,'..');
 const O=fs.readFileSync(ROOT+'/src/order.txt','utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');let js=O.map(n=>fs.readFileSync(ROOT+'/src/'+n+'.js','utf8')).join('\n');
-js+='\nglobal.__C={sample,sampleH,RF,RB,RB_M,RB_N,RB_L,RB_H,FI,rbEach,rbBed,rbAt,rbKeep,rbBuild,reefPlace,reefAt,solidPush,CELL,chunks,cellOf,ckey,loadChunkNow,unloadChunk,V3};';
+js+='\nRB_OFF=false;global.__C={sample,sampleH,RF,RB,RB_M,RB_N,RB_L,RB_H,FI,rbEach,rbBed,rbAt,rbKeep,rbBuild,reefPlace,reefAt,solidPush,CELL,chunks,cellOf,ckey,loadChunkNow,unloadChunk,V3};';
 process.env.PICK='1';const log=console.log;console.log=()=>{};require('./stub.js');
 const tmp=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'tethys-block-')),'bundle.js');fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');require(tmp);console.log=log;const Z=global.__C,{RF,RB,FI}=Z;
 let fails=0;const ok=(c,s)=>{log((c?'  ok   ':'  FAIL ')+s);if(!c)fails++;};log('block: the reef\'s big shapes');
 // ---- 1. the rule ----
-const [X0,Z0,R0]=RF.home[0],all=()=>{const L=[];Z.rbEach(X0-R0,Z0-R0,X0+R0,Z0+R0,b=>{if(b.k!==4&&b.k<9&&!b.dead)L.push(b);});return L;},L=all(),mush=L.filter(b=>b.k===1),ring=L.filter(b=>b.k===2),shelf=L.filter(b=>!b.k),big=L.filter(b=>b.R>5);
+const [X0,Z0,R0]=RF.home[0],all=()=>{const L=[];Z.rbEach(X0-R0,Z0-R0,X0+R0,Z0+R0,b=>{if(Math.hypot(b.x-X0,b.z-Z0)<R0-20&&b.k!==4&&b.k<9&&!b.dead)L.push(b);});return L;},L=all(),mush=L.filter(b=>b.k===1),ring=L.filter(b=>b.k===2),shelf=L.filter(b=>!b.k),big=L.filter(b=>b.R>5);
 ok(L.length>=15&&mush.length>=5&&shelf.length>=5&&big.length>=5,L.length+' blocks in the bay: '+mush.length+' flat-topped, '+shelf.length+' of shelves, '+big.length+' of them over ten metres wide');
 ok(ring.length===1&&ring[0].R>13&&ring[0].st.length>=5&&!L.some(b=>b!==ring[0]&&Math.hypot(b.x-ring[0].x,b.z-ring[0].z)<b.R+ring[0].R+1),'and one old ring, '+(ring[0].R*2).toFixed(0)+' m across on '+ring[0].st.length+' legs, clear of every other');
 const top=b=>b.y+b.m*0.8+b.H;

@@ -3,7 +3,7 @@
 'use strict';
 const fs=require('fs'),path=require('path'),os=require('os'),ROOT=path.join(__dirname,'..'),cast=require('./rays.js');
 const O=fs.readFileSync(ROOT+'/src/order.txt','utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');let js=O.map(n=>fs.readFileSync(ROOT+'/src/'+n+'.js','utf8')).join('\n');
-js+='\nglobal.__C={sample,sampleH,RF,RB,RB_M,RB_H,RB_N,RB_L,RB_C,RB_G,FI,rbEach,rbAt,rbBend,rbGap,rbCanyonIn,rlEach,rbBuild,reefAt,solidPush,chunks,cellOf,ckey,loadChunkNow,unloadChunk,V3};';
+js+='\nRB_OFF=false;global.__C={sample,sampleH,RF,RB,RB_M,RB_H,RB_N,RB_L,RB_C,RB_G,FI,rbEach,rbAt,rbBend,rbGap,rbCanyonIn,rlEach,rbBuild,reefAt,solidPush,chunks,cellOf,ckey,loadChunkNow,unloadChunk,V3};';
 process.env.PICK='1';const log=console.log;console.log=()=>{};require('./stub.js');
 const tmp=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'tethys-canyon-')),'bundle.js');fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');require(tmp);console.log=log;const Z=global.__C,{RF,RB}=Z,E=RB.run;
 let fails=0;const ok=(c,s)=>{log((c?'  ok   ':'  FAIL ')+s);if(!c)fails++;};log('canyon: the way out over the rim');
