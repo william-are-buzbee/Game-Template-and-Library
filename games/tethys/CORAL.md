@@ -75,7 +75,7 @@ The knobs: `RF.patch` (how patchy), `RF.nut`, `RF.surf`, `RF.kn` (the knolls), `
 
 ## The big shapes (v11.438)
 
-The person, 28 and 29 Dec 2026, of the reef in the whole world and the ground cover on it (#436, #437, both held, neither merged): *"I have jumped too far ahead too quickly … The coral looks strange because it doesn't read as the busy and complex coral that we see in real life. Yet, doing that typically tips the low poly aesthetic into
+The person, 28 and 29 Dec 2026, of the reef in the whole world and the ground cover on it (#436, merged by accident on 29 Dec and taken out again by #439; #437, held): *"I have jumped too far ahead too quickly … The coral looks strange because it doesn't read as the busy and complex coral that we see in real life. Yet, doing that typically tips the low poly aesthetic into
 something higher res or too polygonal … we have to find that line first and walk it well."* And, on the tools laid out by size: *"we're landscaping, not populating. No flowers filling 50% of the backyard, we do big bushes first."*
 
 **What was wrong.** Earth's share of a reef that is alive (up to 80%) was filled with pieces two and three metres wide. On a real reef most of that is a skin over far bigger masses, and there were none: nothing here stood between the 3 m of a piece and the 100 m of a bench, and the ground is one sheet, which cannot hang over itself. So there was no silhouette and no shade.
@@ -96,11 +96,26 @@ reach by night. It is dark under the ledges: the world's own shadows are off by 
 
 **On the bench** (*"Benching is good"*): the heads, the thickets, and the pads of crust, whose seams showed. Of the shelves a fifth is left on open floor and most of it on the walls, of the domes less. Every one of them has its slider under "the reef" in the effects list (`e`).
 
-**Held:** the reef past this bay (#436; its spurs and its laying on steep walls are wanted from it) until this one is right, and the ground cover (#437; its finished fixes are on `claude/tethys-groundcover-parked`), which is a project of its own on land: softer edges, grass that sits on raised ground and holds the soil there against the rain, a plant of Tethys's own.
+**Held:** the reef past this bay (#436, whose branch is `claude/tethys-coral-world`; its spurs and its laying on steep walls are wanted from it) until this one is right, and the ground cover (#437; its finished fixes are on `claude/tethys-groundcover-parked`), which is a project of its own on land: softer edges, grass that sits on raised ground and holds the soil there against the rain, a plant of Tethys's own.
+
+## Places to swim through (v11.NNN)
+
+The person, 29 Dec 2026, on the blocks: *"I am just, so unbelievably in love with these. these are SO fitting and transformative for the game"*, *"underwater feels so so different now"*. Then: *"the middle of the bay could use 1 more larger structure. but other than that I'd like to look into other ways to create overhangs, structures and anything swimmable we can go through."*
+Four ways were laid out, each with the cause that would make it on Earth: (1) a rim that grows out over its drop; (2) the slabs that break off it; (3) spurs whose tops meet over the sand between them; (4) lava tubes. The answer: *"right ahead with the rim and slabs. we can always talk about trying to make caves or other such ideas later on."* The third is next. The fourth needs real holes in the ground, which is one sheet, and is a project of its own.
+
+**The old ring** (world.js `rbHall`, block.js `rbRingBuild`; *"love it"*). Heads that met long ago and closed over into one roof, 27 m across, on five legs that stood apart once. The oldest part, the middle, has fallen in, and light comes down there. At most one to a square of 224 m, where there is flat ground and room for it between the blocks.
+
+**The rims** (src/rim.js `RL`, `rlFind`). Where flat ground breaks off, the reef on its edge has light over it and open water in front, so it grows out over the drop: a lip, 3 to 13 m, further the deeper the drop, with a dark place under it. Fourteen in the bay, along the outer rim (17 m down, with fifty more under it) and along the steps inside. None is higher than 5 m under the sea's mean, so no tide bares one.
+
+**What fell** (`rlPile`). A lip carries its own weight until it does not. Two in three of the long ones have a piece out of them, and where there is a floor within 30 m the piece lies on it, straight under the gap. A great slab leans on the wall it came from, its top edge under the gap and its low edge out on the sand, and the way along the foot of the wall goes on behind it.
+Under a wall too low for that, one half stands on its edge and the longer one leans over it. Under the outer rim there is no floor, and the pieces are gone. The first ones lay flat, with slots under them that a small body could just get into: a slab you can swim behind has to be as large as the wall is high. test/rim.js looks for a way through each for a body 1.6 m across, in at one end and out at the other with a roof over it.
+
+**Few.** Five places in the bay to go through, besides the arches. One that is on every side is not a find.
 
 ## Open
 
 - **The blocks:** how many to a bay, how tall, whether the flat tops want something on them; then the colour.
+- **The rims:** whether the shade under one is dark enough to feel like shelter; what lives there. On Earth the underside of a ledge is where the fish are by day.
 
 - **The person's:** muted enough, or too dull; the knolls, more or fewer.
 - **Then the spread** (`RF.at` goes): each island by its age and its waters. The atolls should have twice the volcano's cover. The old islands' shallows are a fifth as uneven as m168's and want their spurs and grooves first.
