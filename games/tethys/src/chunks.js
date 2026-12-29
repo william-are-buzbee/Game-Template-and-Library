@@ -51,10 +51,11 @@ const FF_=new Float32Array(NF);
 function* fineGrid(ch){const hf=ch.hf,S=new Float32Array(FG1*FG1),FQ_=new Uint8Array(CH_RES*CH_RES),FH_=new Uint8Array(CH_RES*GR),FV_=new Uint8Array(GR*CH_RES),W=FG1,N=CH_RES,x0=ch.i*FN,z0=ch.j*FN,
     ask=(a,b)=>{const n=b*W+a;hf[n]=sample((x0+a)*FSTP-HALF,(z0+b)*FSTP-HALF,FF_).h;S[n]=FF_[FI.sub];},mid=(n,p,q)=>{hf[n]=(hf[p]+hf[q])/2;S[n]=(S[p]+S[q])/2;},bent=(n,p,q)=>Math.abs(hf[n]-(hf[p]+hf[q])/2)>FINE.bend?1:0,
     turn=(n,e,k)=>k<1||k>N-1?0:Math.abs(hf[n-e]-2*hf[n]+hf[n+e]), // how far the ground turns at a point of the 4.5 m grid along a line of it (none is known at the line's ends: its own points alone say, so the cell across says the same)
+    near=ch.rf?(a,b)=>rbNear((x0+a)*FSTP-HALF,(z0+b)*FSTP-HALF):()=>false, // v11.438: round a block the ground is asked finely, for its foot, the sand's edge and the shade
     straight=(n,e,k)=>turn(n,e,k)<FINE.turn&&turn(n+e,e,k+1)<FINE.turn&&Math.abs(S[n+e]-S[n])<FINE.even; // a side whose line is straight before it and after it is not asked: most of the open floor
   for(let j=0;j<GR;j++)for(let i=0;i<GR;i++){const n=j*FM*W+i*FM;hf[n]=ch.hg[j*GR+i];S[n]=ch.fg[(j*GR+i)*NF+FI.sub];}
-  for(let j=0;j<GR;j++){for(let i=0;i<N;i++){const n=j*4*W+i*4;if(straight(n,4,i)){mid(n+2,n,n+4);FH_[j*N+i]=2;}else{ask(i*4+2,j*4);FH_[j*N+i]=bent(n+2,n,n+4)|(turn(n,4,i)>FINE.sharp||turn(n+4,4,i+1)>FINE.sharp?1:0);}}if(j%4===3)yield;}
-  for(let j=0;j<N;j++){for(let i=0;i<GR;i++){const n=j*4*W+i*4;if(straight(n,4*W,j)){mid(n+2*W,n,n+4*W);FV_[j*GR+i]=2;}else{ask(i*4,j*4+2);FV_[j*GR+i]=bent(n+2*W,n,n+4*W)|(turn(n,4*W,j)>FINE.sharp||turn(n+4*W,4*W,j+1)>FINE.sharp?1:0);}}if(j%4===3)yield;}
+  for(let j=0;j<GR;j++){for(let i=0;i<N;i++){const n=j*4*W+i*4;const w=near(i*4+2,j*4);if(!w&&straight(n,4,i)){mid(n+2,n,n+4);FH_[j*N+i]=2;}else{ask(i*4+2,j*4);FH_[j*N+i]=(w?1:0)|bent(n+2,n,n+4)|(turn(n,4,i)>FINE.sharp||turn(n+4,4,i+1)>FINE.sharp?1:0);}}if(j%4===3)yield;}
+  for(let j=0;j<N;j++){for(let i=0;i<GR;i++){const n=j*4*W+i*4;const w=near(i*4,j*4+2);if(!w&&straight(n,4*W,j)){mid(n+2*W,n,n+4*W);FV_[j*GR+i]=2;}else{ask(i*4,j*4+2);FV_[j*GR+i]=(w?1:0)|bent(n+2*W,n,n+4*W)|(turn(n,4*W,j)>FINE.sharp||turn(n+4*W,4*W,j+1)>FINE.sharp?1:0);}}if(j%4===3)yield;}
   for(let j=0;j<N;j++){for(let i=0;i<N;i++){const n=(j*4+2)*W+i*4+2,p=FH_[j*N+i],q=FH_[(j+1)*N+i],r=FV_[j*GR+i],s=FV_[j*GR+i+1];
     if(p&q&r&s&2){for(const T of [hf,S])T[n]=(T[n-2]+T[n+2]+T[n-2*W]+T[n+2*W])/2-(T[n-2*W-2]+T[n-2*W+2]+T[n+2*W-2]+T[n+2*W+2])/4;continue;} // the four sides carried in
     ask(i*4+2,j*4+2);FQ_[j*N+i]=(p|q|r|s)&1|bent(n,n-2,n+2)|bent(n,n-2*W,n+2*W);}if(j%4===3)yield;}
@@ -223,7 +224,7 @@ function* buildTerrain(ch,fine){const {S:FS_,Q:FQ_,H:FH_,V:FV_}=fine;
   for(let k=0;k<nv;k++){const n=VL[k],a=n%W,b=(n/W)|0;grad(a,b);const nx=-GR2[0],nz=-GR2[1],l=1/Math.sqrt(nx*nx+nz*nz+1);
     pos[k*3]=(ch.i*FN+a)*FSTP-HALF-ch.ox;pos[k*3+1]=hf[n];pos[k*3+2]=(ch.j*FN+b)*FSTP-HALF-ch.oz;nor[k*4]=32767*nx*l;nor[k*4+1]=32767*l;nor[k*4+2]=32767*nz*l;
     const i=Math.min(a>>2,CH_RES-1),j=Math.min(b>>2,CH_RES-1),u=a/4-i,v=b/4-j,p=j*GR+i,w0=(1-u)*(1-v),w1=u*(1-v),w2=(1-u)*v,w3=u*v,mix=(T,s,c)=>T[p*s+c]*w0+T[(p+1)*s+c]*w1+T[(p+GR)*s+c]*w2+T[(p+GR+1)*s+c]*w3; // the colours between the 4.5 m points, as a triangle would have them
-    for(let c=0;c<3;c++){gs[k*4+c]=clamp(mix(g2,6,c)*255/SRL.max,0,255);gr[k*4+c]=clamp(mix(g2,6,c+3)*255/SRL.max,0,255);}
+    const sh=ch.rf?255*rbAt((ch.i*FN+a)*FSTP-HALF,(ch.j*FN+b)*FSTP-HALF).shade:255;for(let c=0;c<3;c++){gs[k*4+c]=clamp(mix(g2,6,c)*sh/SRL.max,0,255);gr[k*4+c]=clamp(mix(g2,6,c+3)*sh/SRL.max,0,255);} // sh (v11.438): the light left under a block's ledges
     gs[k*4+3]=255*rk(a,b);gr[k*4+3]=128+127*mix(GE,1,0);if(wv){const q=w0>=w1&&w0>=w2&&w0>=w3?p:w1>=w2&&w1>=w3?p+1:w2>=w3?p+GR:p+GR+1;for(let c=0;c<3;c++)wv[k*4+c]=mix(tw,4,c);wv[k*4+3]=tw[q*4+3];} // the canopy's colour is three bytes in a number (world.js woodAt): the nearest point's
     far(a,b,FT,FTN,0);fh[k]=FT[0];for(let c=0;c<3;c++){fc[k*4+c]=clamp(FT[c+1]*255/SRL.max,0,255);fnn[k*4+c]=32767*FTN[c];}if(k%1500===1499)yield;}
   const tg=new THREE.BufferGeometry(),set=(n,a,s)=>tg.setAttribute(n,new THREE.BufferAttribute(a,s,!(a instanceof Float32Array)));
@@ -524,7 +525,7 @@ function* placeFloraType(ch,rng,f){
     if(cw>0.03)p=Math.max(p,leeW(x,z)*f.leePer/maxN);
     if(f.field)p*=fieldK(f.field,x,z);
     if(f.stand&&p>0)p*=standK(f.stand,x,z); // v11.234: the tidewood's stands — whole coasts bare, the big islands' shores most often held
-    if(rf&&p>0){const o=reefAt(x,z,ch.h(x,z),ch.f(x,z));p*=f.reach?Math.max(0,1-1.6*o.pot):(1-o.c)*(1-o.c);} // v11.404: nothing else stands where living coral covers the ground, and where coral does well there is no forest over it
+    if(rf&&p>0){const o=reefAt(x,z,ch.h(x,z),ch.f(x,z));p*=rbAt(x,z).in?0:f.reach?Math.max(0,1-1.6*o.pot):(1-o.c)*(1-o.c);} // v11.404: nothing else stands where living coral covers the ground, and where coral does well there is no forest over it
     if(f.succ&&p>0)p*=smooth(f.succ[0],f.succ[1],distAge(x,z,ch.f(x,z)[FI.expo],ch.h(x,z))); // v11.120: the age of the storm's clearing here (grow.js distAge)
     if(f.wood&&p>0){if(ch.h(x,z)<f.minH)p=0;else{const s=sample(x,z,WOOD_F);wh=s.h;p*=woodAt(x,z,s.h,ch.slope(x,z),WOOD_F,WOOD_P,0);}} // v11.180: the wood's cover (world.js woodAt), its canopy's height in WOOD_P for the scale below. v11.295: its fields and height at the tree, as far.js's copy reads them (to v11.294 the nearest vertex's: a flow's margin between two vertices split a tree from its copy); none under minH (the test below), no sample taken
     if(WS&&p>0&&WS.length&&!woodClear(WS,x,z))p=0; // v11.298: none within a colonnade's reach (world.js woodSites)
@@ -791,7 +792,7 @@ function* genChunk(i,j){
   const fine=yield* fineGrid(ch);finishGrid(ch);yield* buildTerrain(ch,fine);yield;yield* coralCell(ch);yield;
   // v11.22, the order: rock first (the structures' collision, the cliffs' ledges, the cell's blocks), then everything that grows, each
   // asking the hash before it stands (clearOf). One rng stream per entry (v11.2), so the order moves nothing
-  placeBigSolids(ch);yield;
+  placeBigSolids(ch);rbCell(ch);yield;
   yield* placeRockSolids(ch);yield;
   placeCliffs(ch,rng);yield;
   for(const f of FLORA){if(f.mat!==MATROCK||f.farRock)continue;yield* placeFloraType(ch,mulberry((((i*73856093)^(j*19349663)^hashStr(f.id))>>>0)),f);yield;}

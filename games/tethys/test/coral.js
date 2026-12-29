@@ -6,7 +6,7 @@ const fs=require('fs'),path=require('path'),os=require('os');
 const ROOT=path.join(__dirname,'..');
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
-js+='\nglobal.__C={sample,RF,RC,FI,reefAt,reefPlace,reefLand,reefPush,reefDraw,RC_D,RC_U,RC_PK,rcShare,Q,CORAL,CELL,chunks,cellOf,ckey,loadChunkNow,unloadChunk,camera,V3,ORIGIN};';
+js+='\nglobal.__C={sample,RF,RC,FI,reefAt,reefPlace,reefLand,reefPush,reefDraw,rcKeep,reefAmt,FX,rbAt,RC_D,RC_U,RC_PK,rcShare,Q,CORAL,CELL,chunks,cellOf,ckey,loadChunkNow,unloadChunk,camera,V3,ORIGIN};';
 const tmp=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'tethys-coral-')),'bundle.js');fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
 const log=console.log;console.log=()=>{};console.warn=()=>{};require('./stub.js');require(tmp);console.log=log;
 const Z=global.__C,{RF,RC,FI}=Z;let fails=0;const ok=(c,m)=>{log((c?'  ok   ':'  FAIL ')+m);if(!c)fails++;};
@@ -40,6 +40,8 @@ const ci=Z.cellOf(X0-30),cj=Z.cellOf(Z0+110),key=Z.ckey(ci,cj);Z.loadChunkNow(ci
   let off=0,wall=0,live=0,flat=0,top=-1e9;for(let n=0;n<F.n;n++){const o=n*16,x=ch.x0+F.M[o+12],z=ch.z0+F.M[o+14],h=ch.h(x,z),e=F.M[o+13]-h,edge=Math.min(F.M[o+12],F.M[o+14],Z.CELL-F.M[o+12],Z.CELL-F.M[o+14])<0;if(!edge&&(e<-0.031||e>0.18))off++;const s=Math.hypot(ch.h(x+1.1,z)-ch.h(x-1.1,z),ch.h(x,z+1.1)-ch.h(x,z-1.1))/2.2;if(s>1.95)wall++;if(kind[n]<5){top=Math.max(top,F.M[o+13]+RC.tall[kind[n]]*Math.hypot(F.M[o+4],F.M[o+5],F.M[o+6]));if(s<0.6)live++;}}
   for(let x=ch.x0+1;x<ch.x0+Z.CELL;x+=2)for(let z=ch.z0+1;z<ch.z0+Z.CELL;z+=2){const s=Math.hypot(ch.h(x+1.1,z)-ch.h(x-1.1,z),ch.h(x,z+1.1)-ch.h(x,z-1.1))/2.2;if(s<0.6)flat+=4*Z.reefAt(x,z,ch.h(x,z),ch.f(x,z)).c;}
   const want=flat/(RC.g*RC.g*0.866);ok(!off&&!wall,'each lies on the ground it was given ('+off+' off it), none on what stands on end');ok(Math.abs(live/want-1)<0.06,'as much is living as the rule says: '+live+' pieces, '+want.toFixed(0)+' expected');ok(top<-2.8,'the highest top is '+top.toFixed(1)+' m, under all but the lowest springs');}
+// how much of each form there is (v11.438): the benched ones, none; all of it again for the rest of this file, which is about the skin's machinery
+const AMT=RC.amt.slice(),all=v=>{for(let k=0;k<RC.n;k++)RC.amt[k]=v?1:AMT[k];Z.RC_D.v=-1;};all(true);
 // 5. a body
 {const F=ch.reef,nb=F.nb;let n=-1;for(let b=0;b<nb*nb&&n<0;b++)for(let q=F.S[b*RC.n+1];q<F.S[b*RC.n+2];q++)if(F.M[q*16+5]>1){n=q;break;}
   const x=ch.x0+F.M[n*16+12],y=F.M[n*16+13],z=ch.z0+F.M[n*16+14],p=Z.V3(x,y+0.1,z),v=Z.V3(0,-3,0),r=Z.reefPush(ch,p,0.3,v),q=Z.V3(x,y+3,z);
@@ -52,5 +54,8 @@ const ci=Z.cellOf(X0-30),cj=Z.cellOf(Z0+110),key=Z.ckey(ci,cj);Z.loadChunkNow(ci
   // every piece drawn as a copy is past where the copy before it ends, but for RC.move
   let early=0;const eye=[x,y,z],M=[0,1,2].map(c=>1/Z.RC_U.morph[c].value.y+Z.RC_U.morph[c].value.x);D.m.forEach((m,q)=>{if(!m||!m.visible)return;const c=Z.CORAL[q].c,I=m.instanceMatrix.array;for(let i=0;i<m.count;i++){const d=Math.hypot(I[i*16+12]+Z.ORIGIN.x-eye[0],I[i*16+13]-eye[1],I[i*16+14]+Z.ORIGIN.z-eye[2]);if(c&&d<M[c-1]+RC.move)early++;}});
   ok(!early&&M[0]<RC.d[0]*kn-RC.move&&M[1]<RC.d[1]*kn-RC.move,'no piece changes copy before its corners are in their last places');ok(Z.rcShare(RC.d[2],1)<0.35&&Z.rcShare(RC.thin[0]*0.9,1)===1,'at '+RC.d[2]+' m '+(100*Z.rcShare(RC.d[2],1)).toFixed(0)+'% of them are left, each wider for it');
+  {const of=k=>D.m.reduce((s,m,q)=>s+(m&&m.visible&&(q/3|0)===k?m.count:0),0),K=['lvHead','lvDome','lvBush','lvShelf','lvRed','lvMat'],F=Z.FX,was=K.map(k=>F[k]),full=of(1)+of(3);all(false);look(x,y,z);const few=of(1)+of(3),none=of(0)+of(2)+of(5);
+    const dome=[0,0.3,0.6,1].map(v=>{F.lvDome=v;Z.reefAmt();look(x,y,z);return of(1);});K.forEach((k,i)=>F[k]=was[i]);Z.reefAmt();ok(none===0&&few>0&&few<0.45*full,'the heads, the thickets and the pads are on the bench; of the domes and shelves '+few+' of '+full+' are drawn');ok(dome[0]===0&&dome[1]>0&&dome[2]>dome[1]&&dome[3]>dome[2],'and the slider adds them: '+dome.join(', '));
+    let under=0;for(let n=0;n<ch.reef.n;n++)if(Z.rbAt(ch.x0+ch.reef.M[n*16+12],ch.z0+ch.reef.M[n*16+14]).in)under++;ok(under===0,'none lies under a block');all(true);}
   look(X0+5000,-10,Z0);ok(D.tot===0&&D.m.every(m=>!m||!m.visible),'and nothing of it is drawn 5 km off');}
 log(fails?'coral: '+fails+' FAILED':'coral: ok');process.exit(fails?1:0);

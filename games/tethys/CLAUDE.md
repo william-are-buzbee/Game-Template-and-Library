@@ -150,6 +150,7 @@ dist.js; `archive/` old docs kept whole; `parked/` code kept out of the game, un
 | grow.js | the flora grammar: bauplans, `pigment(h,line)`, `species()`, `VPULL` |
 | creatures_builders.js · creatures_spec.js | `PAL` and the part kit · the spec compiler: cores, the spine (`SPINE`, v11.246), `PARTS`, `compile`, `validate`, `derive`, `coatFor`, `SPECS` |
 | flora.js · reef.js | the species, rocks, big structures and `FLORA` · the sessile structures appended to it |
+| block.js | the reef's big shapes (v11.438, `CORAL.md`): a block built by its seed, a cell's blocks as one mesh, the bodies they stop; where they stand and what they do to the ground is world.js `RB`, `rbBed`, `rbAt` |
 | coral.js | the reef's living skin (v11.404, `CORAL.md`): its pieces, the pieces of a cell, which are drawn, what a body meets; where it grows is world.js `RF`, `reefAt` |
 | creatures_defs.js | `DEFS` (roles, behaviour, `defPhysics`), `SPAWN`, `ROSTER` |
 | creatures_ai.js | spawning, LOD, behaviour by role, hunger, the clock and the risk (v11.228), carcasses, eggs, the frame's update |

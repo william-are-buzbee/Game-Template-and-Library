@@ -73,7 +73,34 @@ The knobs: `RF.patch` (how patchy), `RF.nut`, `RF.surf`, `RF.kn` (the knolls), `
 
 **What this patch cannot show:** the red farmer's lower half. The bay's rock ends in sand at about 56 m.
 
+## The big shapes (v11.438)
+
+The person, 28 and 29 Dec 2026, of the reef in the whole world and the ground cover on it (#436, #437, both held, neither merged): *"I have jumped too far ahead too quickly … The coral looks strange because it doesn't read as the busy and complex coral that we see in real life. Yet, doing that typically tips the low poly aesthetic into
+something higher res or too polygonal … we have to find that line first and walk it well."* And, on the tools laid out by size: *"we're landscaping, not populating. No flowers filling 50% of the backyard, we do big bushes first."*
+
+**What was wrong.** Earth's share of a reef that is alive (up to 80%) was filled with pieces two and three metres wide. On a real reef most of that is a skin over far bigger masses, and there were none: nothing here stood between the 3 m of a piece and the 100 m of a bench, and the ground is one sheet, which cannot hang over itself. So there was no silhouette and no shade.
+
+**The line.** A big thing has bigger faces, not more of them. What is busy is one shape behind another, not the work on any one. A block has about 400 faces.
+
+**The order, agreed on 29 Dec, all of it in the one bay:** (1) one block, by its pictures; (2) a few, with sand and bare rock between; (3) colour, in broad patches; (4) the small things, few, and only near. v11.438 is the first two.
+
+**The rule** (world.js `RB`, `rbMake`). One cause gives both shapes the person picked (*"the stacked shelves, and the flat topped mushroom"*): a colony grows up to the lowest tide, dies back there, and goes on outward. Where it gets there it is a **flat top** on a stalk, and every one in the bay is cut off at the same 4.75 m, as microatolls and patch
+reefs are; two or three that met are one top on as many stalks, and there is an arch to swim under. Deeper it never gets there, and what it spreads for is light: **shelves**, each reaching out where the ones over it leave it some, so they go round the trunk. Both shapes to about 20 m of water, the shelves alone below.
+
+**How they are set** (`rbBed`). A square of 56 m is a bed; about a fifth are left open. A bed has one old block, 11 to 20 m across, and one to four of its young, a third to six tenths its size, most of them down the current, where its broken pieces go and take.
+
+**What they do to the ground** (`rbAt`). It rises to the foot, up to a metre, so a block comes out of the ground and is not put on it: the pinnacles of September read as *"a piece of art displayed deliberately"* (REEF.md). Round it is a ring of bare sand 3 to 7 m wide, which on Earth is what the fish and urchins that hide in a patch reef leave of everything within
+reach by night. It is dark under the ledges: the world's own shadows are off by default, so the shade is painted, on the block's colours and on the ground (chunks.js). No loose rock, old giant or plant stands there.
+
+**How they are built** (src/block.js). Each by its own seed, never one of a set of copies: the old domes were *"pasted everywhere"*. The faces are flat, one colour each: the top that has the light, the pale rim that is growing, the dark underside. A cell's blocks are one draw. A body stands on a ledge and swims under it.
+
+**On the bench** (*"Benching is good"*): the heads, the thickets, and the pads of crust, whose seams showed. Of the shelves a fifth is left on open floor and most of it on the walls, of the domes less. Every one of them has its slider under "the reef" in the effects list (`e`).
+
+**Held:** the reef past this bay (#436; its spurs and its laying on steep walls are wanted from it) until this one is right, and the ground cover (#437; its finished fixes are on `claude/tethys-groundcover-parked`), which is a project of its own on land: softer edges, grass that sits on raised ground and holds the soil there against the rain, a plant of Tethys's own.
+
 ## Open
+
+- **The blocks:** how many to a bay, how tall, whether the flat tops want something on them; then the colour.
 
 - **The person's:** muted enough, or too dull; the knolls, more or fewer.
 - **Then the spread** (`RF.at` goes): each island by its age and its waters. The atolls should have twice the volcano's cover. The old islands' shallows are a fifth as uneven as m168's and want their spurs and grooves first.
