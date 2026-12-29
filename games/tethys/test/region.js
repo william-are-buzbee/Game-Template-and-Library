@@ -181,11 +181,11 @@ ok(RB.struck.every(q=>RB.recs.some(r=>r.id===q.by)||q.by==='platform'),`${RB.str
   ok(n>3000&&mx>=0.4&&deep>=0.03,`the living banks' tops (v11.146): ${sh.map(v=>(100*v).toFixed(0)+'%').join(' ')} by 10 m band — a flat (the most ${(100*mx).toFixed(0)}% in one; Chagos 42%) and basins under 60 m (${(100*deep).toFixed(0)}%; Chagos 9%)`);}
 // v11.114: where records meet, the fill (smax's knee) stops at FILL_TOP: above it the ground is the highest record's own, so no land stands where
 // no record has land — to v11.113 coalesced banks' lagoons (−20) met at up to +90, hundreds of km² of plateau the model has not got
-// v11.445: asked of the ground with no reef on it (RF.at emptied for the while, and the old shore's cliff out: v11.446): a reef builds on the records' ground, up to its blocks' feet, and is coral.js's and block.js's to test
-{const reef=G.RF.at.splice(0);G.OS.on=false;let n=0,over=0,land=0,worst=-1e9,at='';const I={};for(let x=G.WX0+200;x<G.WX1;x+=400)for(let z=G.WZ0+200;z<G.WZ1;z+=400){const h=G.sample(x,z).h;if(h<=G.FILL_TOP)continue;n++;if(h>0)land++;
+// v11.445: asked of the ground with no reef on it (RF.home emptied for the while, and the old shore's cliff out: v11.446): a reef builds on the records' ground, up to its blocks' feet, and is coral.js's and block.js's to test
+{const reef=G.RF.on;G.OS.on=false;let n=0,over=0,land=0,worst=-1e9,at='';const I={};for(let x=G.WX0+200;x<G.WX1;x+=400)for(let z=G.WZ0+200;z<G.WZ1;z+=400){const h=G.sample(x,z).h;if(h<=G.FILL_TOP)continue;n++;if(h>0)land++;
     let own=G.rgPlat(x,z,{});for(const i of G.recsAt(x,z)){const R=G.ISLANDS[i];if(Math.hypot(x-R.x,z-R.z)>R.reach*R.sc)continue;G.islandH(R,x,z,I);if(I.h>own)own=I.h;}
     if(h>own+0.01){over++;if(h-own>worst){worst=h-own;at=`(${(x/1000).toFixed(1)}, ${(z/1000).toFixed(1)}) km`;}}}
-  ok(n>1000&&over===0,`above ${G.FILL_TOP} m the ground is the highest record's own or the platform's (v11.122): ${over} of ${n} places at 400 m over the world higher${over?' (the worst '+worst.toFixed(1)+' m at '+at+')':''}; ${(land*0.16).toFixed(0)} km² of land, every bit some record's or the platform's rim`);G.RF.at.push(...reef);G.OS.on=true;}
+  ok(n>1000&&over===0,`above ${G.FILL_TOP} m the ground is the highest record's own or the platform's (v11.122): ${over} of ${n} places at 400 m over the world higher${over?' (the worst '+worst.toFixed(1)+' m at '+at+')':''}; ${(land*0.16).toFixed(0)} km² of land, every bit some record's or the platform's rim`);G.RF.home.push(...reef);G.OS.on=true;}
 // v11.117 (analysis_flora_diversity §5.4; the person, 12 Nov 2026): the islands shelter each other — what stands at the surface upwind casts a
 // wave shadow, what stands up into the current a wake (world.js SHELTER, shelterBuild); the pins take none (their fields were set by hand); the
 // land is untouched (its rain and its sea cliffs read the record's own aspect, the shelter only the water's fields)

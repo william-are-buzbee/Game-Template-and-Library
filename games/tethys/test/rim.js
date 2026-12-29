@@ -8,7 +8,7 @@ process.env.PICK='1';const log=console.log;console.log=()=>{};require('./stub.js
 const tmp=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'tethys-rim-')),'bundle.js');fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');require(tmp);console.log=log;const Z=global.__C,{RF,RB,RL}=Z;
 let fails=0;const ok=(c,s)=>{log((c?'  ok   ':'  FAIL ')+s);if(!c)fails++;};log('rim: the lips and what fell from them');
 // ---- 1. the rule ----
-const [X0,Z0,R0]=RF.at[0],all=()=>{const L=[];Z.rlEach(X0-R0,Z0-R0,X0+R0,Z0+R0,b=>L.push(b));return L;},L=all(),P=L.filter(b=>b.pile),St=L.flatMap(b=>b.S.map(q=>[b,q]));
+const [X0,Z0,R0]=RF.home[0],all=()=>{const L=[];Z.rlEach(X0-R0,Z0-R0,X0+R0,Z0+R0,b=>L.push(b));return L;},L=all(),P=L.filter(b=>b.pile),St=L.flatMap(b=>b.S.map(q=>[b,q]));
 ok(L.length>=10&&L.length<=26&&P.length>=4&&L.some(b=>b.y<-15&&b.S.some(q=>q.D>9)),L.length+' lips in the bay, '+P.length+' of them over what broke off, the longest reach '+Math.max(...St.map(s=>s[1].D)).toFixed(1)+' m');
 ok(St.every(([,q])=>q.fall>=RL.drop&&q.back<RL.back&&q.h<=RL.top&&q.h+0.8<=RB.top),'each on an edge: flat behind, '+RL.drop+' m or more to fall before it, and none over the lowest tide');
 {let n=0;Z.rbEach(X0-R0,Z0-R0,X0+R0,Z0+R0,k=>{for(const [,q] of St)if(k.k===4?Z.rbCanyonIn(k,q.x,q.z,1.5):Math.hypot(q.x-k.x,q.z-k.z)<k.R+2){n++;if(process.env.V)log('   in a block',q.x.toFixed(0),q.z.toFixed(0),k.k,k.x.toFixed(0),k.z.toFixed(0));}});let m=0;for(const [b,q] of St)for(const [c,r] of St)if(b!==c&&Math.hypot(q.x-r.x,q.z-r.z)<2)m++;ok(!n&&!m,'none stands in a block or in another');}

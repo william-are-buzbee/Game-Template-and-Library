@@ -12,7 +12,7 @@ const log=console.log;console.log=()=>{};console.warn=()=>{};require('./stub.js'
 const Z=global.__C,{RF,RC,FI}=Z;let fails=0;const ok=(c,m)=>{log((c?'  ok   ':'  FAIL ')+m);if(!c)fails++;};
 log('coral: the reef is the ground');
 // 1. the rule
-const [X0,Z0,R0]=RF.at[0],G=[];for(let x=X0-R0-60;x<=X0+R0+60;x+=4)for(let z=Z0-R0-60;z<=Z0+R0+60;z+=4){const s=Z.sample(x,z),f=Float64Array.from(s.f),o=Z.reefAt(x,z,s.h,f);G.push({x,z,h:s.h,c:o.c,pot:o.pot,old:o.old,k:Array.from(o.k),sub:f[FI.sub],w:Z.reefPlace(x,z)});}
+const [X0,Z0,R0]=RF.home[0],G=[];for(let x=X0-R0-60;x<=X0+R0+60;x+=4)for(let z=Z0-R0-60;z<=Z0+R0+60;z+=4){const s=Z.sample(x,z),f=Float64Array.from(s.f),o=Z.reefAt(x,z,s.h,f);G.push({x,z,h:s.h,c:o.c,pot:o.pot,old:o.old,k:Array.from(o.k),sub:f[FI.sub],w:Z.reefPlace(x,z)});}
 {const L=G.filter(g=>g.c>0),sum=g=>g.k.reduce((a,b)=>a+b,0);
   ok(L.length>2000&&L.every(g=>g.c<=RF.most&&g.c<=g.pot+1e-9&&Math.abs(sum(g)-1)<1e-9&&g.k.every(v=>v>=0)),'living coral at '+L.length+' of '+G.length+' points, its cover '+RF.most+' at the most and its forms\' shares whole');
   ok(L.every(g=>g.h<RF.top&&g.h>-RF.red[3]&&g.w>0&&g.sub>RF.hard[0]),'none over the lowest tide ('+RF.top+' m), none on sand, none outside the patch');
@@ -22,7 +22,7 @@ const [X0,Z0,R0]=RF.at[0],G=[];for(let x=X0-R0-60;x<=X0+R0+60;x+=4)for(let z=Z0-
   const M=G.filter(g=>g.w>0.99&&g.sub>RF.hard[1]),at=(a,b)=>{const v=M.filter(g=>-g.h>=a&&-g.h<b);return v.reduce((s,g)=>s+g.c,0)/v.length;},c=[[5,8],[12,17],[22,30],[40,55]].map(([a,b])=>at(a,b));
   ok(c[1]>0.45&&c[2]>0.45&&c[0]<c[1]&&c[3]<c[2]&&c[1]<0.75,'on the rock: '+c.map(v=>(100*v).toFixed(0)+'%').join(', ')+' living at 5–8, 12–17, 22–30 and 40–55 m (Kona\'s best sites are over half; the surf and the dark take the ends)');}
 // 2. what it built
-{let up=0,hi=-1e9,n=0;const at=RF.at,H=G.map(g=>g.h);RF.at=[];const B=G.map(g=>Z.sample(g.x,g.z).h);RF.at=at;for(let i=0;i<G.length;i++){const e=H[i]-B[i];if(G[i].w===0){if(e!==0)n++;continue;}if(e<-1e-9)n++;if(e>0.05)hi=Math.max(hi,H[i]);up=Math.max(up,e);}
+{let up=0,hi=-1e9,n=0;const at=RF.home,H=G.map(g=>g.h);RF.home=[];const B=G.map(g=>Z.sample(g.x,g.z).h);RF.home=at;for(let i=0;i<G.length;i++){const e=H[i]-B[i];if(G[i].w===0){if(e!==0)n++;continue;}if(e<-1e-9)n++;if(e>0.05)hi=Math.max(hi,H[i]);up=Math.max(up,e);}
   ok(!n&&up>2&&up<6&&hi<=RF.top,'what it built stands up to '+up.toFixed(1)+' m over the lava, its top at '+hi.toFixed(1)+' m, and the sea floor outside the patch is as it was');}
 // 3. the pieces
 {const most=[[720,130,30],[320,140,45],[780,160,60],[260,130,30],[190,95,30],[45,27,0]],K=Z.RC_PK,G3=(k,c)=>Z.CORAL[k*3+c];let bad=[],inw=[],big=[],soft=[],tall=[],off=[],late=0,moved=0;for(const g of Z.CORAL){const id=g.k+'/'+g.c;if(g.tris>most[g.k][g.c])big.push(id+' '+g.tris);late+=g.late;if(!g.n){if(id!=='5/2')bad.push(id);continue;}

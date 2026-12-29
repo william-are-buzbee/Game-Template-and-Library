@@ -587,8 +587,9 @@ function woodRiders(ch,rng,L){if(!ch.lz||!L.length)return;const R=RIDE,Z=ch.lz,o
     if(u<pj)ride(2,h(4));else if(u<pj+pr)ride(3,h(4));}
   for(let k=0;k<4;k++){const f=RIDE_F[k];if(out[k].length)makeInstanced(ch,rng,f.geo,f.mat,f.tints,out[k],false,true,f);}}
 function envsW(ch,E,x,z){let w=0;for(const e of E){const v=ch.w(e,x,z);if(v>w)w=v;}return w;} // the best tolerance among several envelopes (v11.66)
-function placeBigSolids(ch){
+function* placeBigSolids(ch){
   const byGeo=new Map();
+  for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++)if(gridIn(ch.i+di,ch.j+dj))yield* bigsGen(ch.i+di,ch.j+dj); // v11.447: the lists it is about to read, a few tries a step
   for(const s of bigsFor(ch.i,ch.j)){addLumps(ch,s.f.lumps,s.m,s.rs);let L=byGeo.get(s.f.geo);if(!L){L=[];byGeo.set(s.f.geo,L);}L.push(s);}
   // the structures' shadow proxies (v11.30): the cell's own structures again as instanced meshes on layer 1 only — never drawn by the
   // camera (the far layer draws them), only into the world's shadow map when the cell is in its box (scene.js updateShadowS). The
@@ -795,7 +796,7 @@ function* genCell(i,j){
   const fine=yield* fineGrid(ch);finishGrid(ch);yield* buildTerrain(ch,fine);yield;yield* coralCell(ch);yield;
   // v11.22, the order: rock first (the structures' collision, the cliffs' ledges, the cell's blocks), then everything that grows, each
   // asking the hash before it stands (clearOf). One rng stream per entry (v11.2), so the order moves nothing
-  placeBigSolids(ch);yield;yield* rbCell(ch);yield;
+  yield* placeBigSolids(ch);yield;yield* rbCell(ch);yield;
   yield* placeRockSolids(ch);yield;
   placeCliffs(ch,rng);yield;
   for(const f of FLORA){if(f.mat!==MATROCK||f.farRock)continue;yield* placeFloraType(ch,mulberry((((i*73856093)^(j*19349663)^hashStr(f.id))>>>0)),f);yield;}

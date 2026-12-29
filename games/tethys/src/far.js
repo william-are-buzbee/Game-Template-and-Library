@@ -168,7 +168,7 @@ function* bigsGen0(i,j){
       if(h<0.5&&!f.fill)sc=Math.min(sc,(-(f.clear||12)-h)/(f.top-(f.sink||0)));if(sc<f.s[0]*0.5)continue; // the same test as bigPlace's, here so a rejection draws nothing more
       let yaw=rng()*TAU;const sx=f.sx?f.sx[0]+rng()*(f.sx[1]-f.sx[0]):1,sz=f.sx?f.sx[0]+rng()*(f.sx[1]-f.sx[0]):1;
       if(f.flow)yaw=flowYaw(x,z)+(yaw-Math.PI)*0.12; // a reef mound lies along the current, a drowned reef along the contour (reef.js); the draw is kept so the stream is unchanged
-      const e=bigPlace(f,x,z,h,sc,yaw,sx,sz,f.s[0]*0.5);if(!e||rbOn(()=>rbKeep(x,z)||rlAt(x,z).in)||h<OS.band[0]&&h>OS.band[1]&&osPlace(x,z)>0.2)continue; /* v11.438: a reef block has the place */
+      const e=bigPlace(f,x,z,h,sc,yaw,sx,sz,f.s[0]*0.5);if(!e||h<OS.band[0]&&h>OS.band[1]&&osPlace(x,z)>0.2)continue;yield* rbStep(reefWarm(x-28,z-28,x+28,z+28),false);if(rbOn(()=>rbKeep(x,z)||rlAt(x,z).in))continue; /* v11.438: a reef block has the place */
       let tc=f.tints[Math.floor(rng()*f.tints.length)];if(f.tints===ROCKT)tc=rockTint(tc,h,s.f); // v11.396: the rock of the place (world.js rockAt)
       const ja=0.85+rng()*0.25,jb=0.85+rng()*0.25,jc=0.85+rng()*0.25,gr=f.mat===MATROCK;e.col=[tc[0]*ja,tc[1]*(gr?ja:jb),tc[2]*(gr?ja:jc)];L.push(e); /* gr (v11.395): basalt by its brightness alone, chunks.js makeInstanced */
     }
@@ -207,7 +207,7 @@ function* rocksGen0(i,j){
       const s=sample(x,z,RK_F),h=s.h,sl=Math.hypot((sampleH(x+STEP,z)-h)/STEP,(sampleH(x,z+STEP)-h)/STEP);
       if(u>=envW(f.env,h,sl,fixF(RK_F,sl)))continue;
       if(sl>maxSlope||underChemo(x,h,z))continue; // nothing on a cliff face; nothing under a basin's chemocline
-      const sc=f.s[0]+rng()*(f.s[1]-f.s[0]),yaw=rng()*TAU;if(rbOn(()=>reefOver(x,z,h,RK_F)))continue; // v11.404: under the reef
+      const sc=f.s[0]+rng()*(f.s[1]-f.s[0]),yaw=rng()*TAU;if(h<RF.top&&reefAt(x,z,h,RK_F).old>0.25||h<OS.band[0]&&h>OS.band[1]&&osPlace(x,z)>0.2)continue; // v11.404: under the reef; v11.447: by the reef's own rule and not block by block, for there are hundreds to a cell, near and far
       if(!settleOn(bigD,f,x,z,h,sc,yaw,bigH,rng))continue; // the one ground rule; a talus block only under a face
       const sx=f.sx?f.sx[0]+rng()*(f.sx[1]-f.sx[0]):1,sz=f.sx?f.sx[0]+rng()*(f.sx[1]-f.sx[0]):1;bigD.scale.set(sc*sx,sc,sc*sz);bigD.updateMatrix();
       let tc=f.tints[Math.floor(rng()*f.tints.length)];if(f.tints===ROCKT)tc=rockTint(tc,h,RK_F); // v11.396

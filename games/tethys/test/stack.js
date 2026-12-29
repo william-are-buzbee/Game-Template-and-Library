@@ -8,7 +8,7 @@ process.env.PICK='1';const log=console.log;console.log=()=>{};require('./stub.js
 const tmp=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'tethys-stack-')),'bundle.js');fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');require(tmp);console.log=log;const Z=global.__C,{RF,RB,SK}=Z,TAU=Math.PI*2;
 let fails=0;const ok=(c,s)=>{log((c?'  ok   ':'  FAIL ')+s);if(!c)fails++;};log('stack: what stands off the wall');
 // ---- 1. the rule ----
-const [X0,Z0,R0]=RF.at[0],box=[X0-R0,Z0-R0,X0+R0,Z0+R0],all=()=>{const L=[];Z.skEach(...box,b=>L.push(b));return L.sort((a,b)=>a.v-b.v);},L=all(),[A,T,U]=L,C=[];Z.rbEach(...box,b=>C.push(b));const c=C.find(b=>b.k===4);
+const [X0,Z0,R0]=RF.home[0],box=[X0-R0,Z0-R0,X0+R0,Z0+R0],all=()=>{const L=[];Z.skEach(...box,b=>L.push(b));return L.sort((a,b)=>a.v-b.v);},L=all(),[A,T,U]=L,C=[];Z.rbEach(...box,b=>C.push(b));const c=C.find(b=>b.k===4);
 ok(L.length===3&&L.map(b=>b.v).join()==='0,1,2','an arch, a stack and a stump in the bay ('+L.length+')');if(L.length!==3)process.exit(1);
 const G=L.map(b=>Z.rbBuild(b)),gy=(b,x,z)=>Z.sampleH(b.x+x,b.z+z)-b.y,name=['the arch','the stack','the stump'],leg=[A.x+A.ax*(A.s1+1),A.z+A.az*(A.s1+1)];
 {const feet=[Z.sampleH(...leg),T.y,U.y];ok(feet.every(y=>-y>=SK.deep[0]&&-y<=SK.deep[1]),'their feet at '+feet.map(y=>(-y).toFixed(0)).join(', ')+' m');const top=G.map((g,i)=>{let h=-1e9;for(let k=1;k<g.M.p.length;k+=3)h=Math.max(h,g.M.p[k]);return h+L[i].y;});ok(top[0]<RB.top&&top[1]<RB.top&&top[2]<-30,'their tops at '+top.map(y=>(-y).toFixed(1)).join(', ')+' m, none over the lowest tide');}

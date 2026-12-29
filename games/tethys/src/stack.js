@@ -3,8 +3,10 @@
 // Like the rims they change nothing in the ground: they are asked for when something is laid on it, never by sample(). One set to a canyon, and only where the drop is deep enough to stand them in.
 // A record: v 0 the arch (s0 to s1 along (ax, az), its root and its leg; G the ground along it, at its root, and the lowest round its foot), 1 the stack, 2 the stump (r its radius, G the ground round it; lie which way its head fell); in: how near nothing else may stand
 // SK: on; deep the least and the most depth at the foot of one, m; arch and stack how far out from the canyon's end and to the side of its line; lit the depths a shelf grows in, all of it to none; rock the bare core; shade the light left at the foot of one
-const SK={on:true,deep:[36,78],arch:{t:[20,24],root:[-13,-4],leg:[25,29],top:-9.5},stack:{s:[24,30],t:[13,18],r:[4.6,5.6],top:-6.6},stump:{s:[46,52],t:[3,9],r:[5.4,6.2],top:-43},lit:[14,46],rock:[0.27,0.26,0.27],shade:0.55};
+const SK={on:true,mark:[],alone:0.8,calm:[0.42,0.6],deep:[36,78],arch:{t:[20,24],root:[-13,-4],leg:[25,29],top:-9.5},stack:{s:[24,30],t:[13,18],r:[4.6,5.6],top:-6.6},stump:{s:[46,52],t:[3,9],r:[5.4,6.2],top:-43},lit:[14,46],rock:[0.27,0.26,0.27],shade:0.55};
 const SK_M=new Map(),SK_Q=new Map(),SK_0=[],SK_L={i:NaN,j:NaN,L:SK_0};
+// which canyon has all three: the two bays', and one to an island, SK.mark: near [x, z] (test/stack.js finds them, `MARKS=1`, and holds them to the world)
+const skAll=c=>reefHome(c.x,c.z)||SK.mark.some(p=>(c.x-p[0])**2+(c.z-p[1])**2<90000);
 // the set off the canyon c, found once: w is the side the arch is on
 function skOf(c){let L=SK_M.get(c);if(L)return L;L=SK_0;const hl=c.len/2,H=k=>shHash(Math.round(c.x),Math.round(c.z),3100+k),at=(s,t)=>[c.x+c.ax*(hl+s)-c.az*t,c.z+c.az*(hl+s)+c.ax*t],h=(s,t)=>{const p=at(s,t);return sampleH(p[0],p[1]);},l=(e,k)=>lerp(e[0],e[1],H(k)),o=RF_O,c0=o.c,p0=o.pot,d0=o.old,k0=Float64Array.from(o.k);
   const deep=y=>-y>=SK.deep[0]&&-y<=SK.deep[1],A=SK.arch,rec=(s,t,R,v,k,top,e)=>{const p=at(s,t),y=sampleH(p[0],p[1]);return Object.assign({x:p[0],z:p[1],y:y,R:R,H:top-y,k:5,v:v,m:0,f:0,sl:0,in:[5,5,3][v],seed:(H(40+v)*4294967296)>>>0,ax:c.ax,az:c.az},e);};
@@ -12,6 +14,7 @@ function skOf(c){let L=SK_M.get(c);if(L)return L;L=SK_0;const hl=c.len/2,H=k=>sh
   if(w){L=[];const ta=w*l(A.t,1),leg=l(A.leg,2);L.push(rec((root+leg)/2,ta,(leg-root)/2+15,0,0,A.top,{s0:root-(root+leg)/2,s1:leg-(root+leg)/2}));
     const a=SK.stack,sa=l(a.s,5),b=SK.stump,sb=l(b.s,7);if(deep(h(sa,-w*l(a.t,6))))L.push(rec(sa,-w*l(a.t,6),13,1,0,a.top-1.5*H(8),{r:l(a.r,9)}));if(deep(h(sb,w*l(b.t,10))))L.push(rec(sb,w*l(b.t,10),27,2,0,b.top-5*H(11),{r:l(b.r,12),lie:Math.atan2(c.az,c.ax)+w*(0.7+0.8*H(13))}));
     const g=(b,x,z)=>sampleH(b.x+x,b.z+z)-b.y;for(const b of L)if(b.v)b.G=[0,1,2,3,4,5,6,7].map(k=>g(b,Math.cos(k/8*TAU)*b.r*1.5,Math.sin(k/8*TAU)*b.r*1.5));else b.G=[-1,-0.5,0,0.5,1,-1.5].map(k=>{const s=k<-1?b.s0-13:lerp(b.s0,b.s1,(k+1)/2);return g(b,c.ax*s,c.az*s);});if(L[0].v===0){const b=L[0],s=b.s1+2;b.G.push(Math.min(...[0,1,2,3,4,5,6,7].map(k=>g(b,c.ax*s+Math.cos(k/8*TAU)*7,c.az*s+Math.sin(k/8*TAU)*7))));}}
+  if(L.length&&!skAll(c)){let v=1;if(H(30)>=SK.alone)L=SK_0;else{sample(c.x,c.z,RB_F);v=SWELL[0]<SK.calm[0]?0:SWELL[0]>SK.calm[1]?2:1;L=L.filter(b=>b.v===v);}} // v11.447: mostly one alone, as worn as the sea there makes it
   o.c=c0;o.pot=p0;o.old=d0;o.k.set(k0);if(SK_M.size>256)SK_M.clear();SK_M.set(c,L);return L;}
 function skEach(x0,z0,x1,z1,fn){if(!SK.on||!RB.on||RB_OFF||!reefNear(x0-90,z0-90,x1+90,z1+90))return;const B=RB.bed*RB.run.sq,m=100;for(let j=Math.floor((z0-m)/B);j<=Math.floor((z1+m)/B);j++)for(let i=Math.floor((x0-m)/B);i<=Math.floor((x1+m)/B);i++){const c=rbCanyon(i,j);if(c)for(const b of skOf(c))if(b.x+b.R>x0&&b.x-b.R<x1&&b.z+b.R>z0&&b.z-b.R<z1)fn(b);}}
 // how far (x, z) is from where b stands on the ground, m: round its foot; for an arch its root too, but not under its span, which is high over it

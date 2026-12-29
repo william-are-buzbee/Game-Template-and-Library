@@ -8,7 +8,7 @@ process.env.PICK='1';const log=console.log;console.log=()=>{};require('./stub.js
 const tmp=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'tethys-canyon-')),'bundle.js');fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');require(tmp);console.log=log;const Z=global.__C,{RF,RB}=Z,E=RB.run;
 let fails=0;const ok=(c,s)=>{log((c?'  ok   ':'  FAIL ')+s);if(!c)fails++;};log('canyon: the way out over the rim');
 // ---- 1. the rule ----
-const [X0,Z0,R0]=RF.at[0],all=()=>{const L=[];Z.rbEach(X0-R0,Z0-R0,X0+R0,Z0+R0,b=>L.push(b));return L;},A=all(),L=A.filter(b=>b.k===4),b=L[0];ok(L.length===1,L.length+' in the bay');if(!b)process.exit(1);
+const [X0,Z0,R0]=RF.home[0],all=()=>{const L=[];Z.rbEach(X0-R0,Z0-R0,X0+R0,Z0+R0,b=>L.push(b));return L;},A=all(),L=A.filter(b=>b.k===4),b=L[0];ok(L.length===1,L.length+' in the bay');if(!b)process.exit(1);
 const at=(s,t)=>{const c=t+Z.rbBend(b,s);return [b.x+b.ax*s-b.az*c,b.z+b.az*s+b.ax*c];},up=(s,t,h)=>{const [x,z]=at(s,t);return [x,Z.sampleH(x,z)+h,z];},hl=b.len/2,W=E.w/2;
 {const h0=Z.sampleH(...at(-hl,0)),h1=Z.sampleH(...at(hl-3,0)),h2=Z.sampleH(...at(hl+9,0));ok(h0>E.back[0]-1&&h0<E.back[1]+1&&h1<h0-2&&h2<h1-5,'from '+h0.toFixed(1)+' m down to '+h1.toFixed(1)+', and out over a drop, '+h2.toFixed(1)+' nine metres on');}
 {let n=0;for(const k of A){if(k===b)continue;for(let s=-hl;s<=hl;s+=2)for(const t of [-E.w-2,-W,0,W,E.w+2]){const [x,z]=at(s,t);if(Math.hypot(x-k.x,z-k.z)<k.R){n++;break;}}}let m=0;Z.rlEach(X0-R0,Z0-R0,X0+R0,Z0+R0,l=>{for(const q of l.S)if(Z.rbCanyonIn(b,q.x,q.z,0))m++;});ok(!n&&!m,'no block, ring or rim stands in it ('+n+', '+m+')');}

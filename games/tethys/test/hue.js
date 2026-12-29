@@ -5,7 +5,7 @@ let js=O.map(n=>fs.readFileSync(ROOT+'/src/'+n+'.js','utf8')).join('\n');js+='\n
 process.env.PICK='1';const log=console.log;console.log=()=>{};require('./stub.js');
 const tmp=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'tethys-hue-')),'bundle.js');fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');require(tmp);console.log=log;const C=global.__C;
 let fails=0;const ok=(s,c)=>{log((c?'  ok   ':'  FAIL ')+s);if(!c)fails++;};log('hue: the reef\'s colours');
-const {RF,RH,RB}=C,[X,Z,R]=RF.at[0],say=process.env.V?log:()=>{},kind=(x,z,w)=>{const t=C.reefHue(x,z,w);let b=-1,d=1e9;RH.col.forEach((c,i)=>{const e=Math.hypot(c[0]-t[0],c[1]-t[1],c[2]-t[2]);if(e<d){d=e;b=i;}});return [b,d];};
+const {RF,RH,RB}=C,[X,Z,R]=RF.home[0],say=process.env.V?log:()=>{},kind=(x,z,w)=>{const t=C.reefHue(x,z,w);let b=-1,d=1e9;RH.col.forEach((c,i)=>{const e=Math.hypot(c[0]-t[0],c[1]-t[1],c[2]-t[2]);if(e<d){d=e;b=i;}});return [b,d];};
 const B=[],L=[];C.rbEach(X-R,Z-R,X+R,Z+R,b=>{if(Math.hypot(b.x-X,b.z-Z)<R-20)B.push(b);});C.rlEach(X-R,Z-R,X+R,Z+R,b=>L.push(b));
 // the colour of a shape's brightest face that looks up, its lightness taken out
 const lit=b=>{const M=C.rbBuild(b).M;let bx=0,k=null;for(let i=0;i<M.c.length;i+=9){if(M.n[i+1]<0.8)continue;const s=M.c[i]+M.c[i+1]+M.c[i+2];if(s>bx){bx=s;k=[M.c[i]/s,M.c[i+1]/s,M.c[i+2]/s];}}return k;},off=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);

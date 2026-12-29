@@ -8,7 +8,7 @@ js+='\nglobal.__C={sample,sampleH,OS,OS_M,OS_V,OS_S,OS_O,RB,RB_N,RB_L,RF,FI,NF,o
 process.env.PICK='1';const log=console.log;console.log=()=>{};require('./stub.js');
 const tmp=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'tethys-oldshore-')),'bundle.js');fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');require(tmp);console.log=log;const Z=global.__C,{OS,RB,FI}=Z;
 let fails=0;const ok=(c,s)=>{log((c?'  ok   ':'  FAIL ')+s);if(!c)fails++;};log('oldshore: the shore of the last ice age');
-const [X,Z0,R]=OS.at[0],all=()=>{const L=[];Z.rbEach(X-R,Z0-R,X+R,Z0+R,b=>{if(b.k>8||b.dead)L.push(b);});return L;},A=all(),notch=A.filter(b=>b.k===9),dead=A.filter(b=>b.k<2),fans=A.filter(b=>b.k===10),mm=L=>[Math.min(...L),Math.max(...L)].map(v=>+v.toFixed(1));
+const [X,Z0,R]=OS.home,all=()=>{const L=[];Z.rbEach(X-R,Z0-R,X+R,Z0+R,b=>{if(b.k>8||b.dead)L.push(b);});return L;},A=all(),notch=A.filter(b=>b.k===9),dead=A.filter(b=>b.k<2),fans=A.filter(b=>b.k===10),mm=L=>[Math.min(...L),Math.max(...L)].map(v=>+v.toFixed(1));
 // ---- 1. the cause ----
 {let lo=0,at=0,near=0;for(let t=0;t<0.06;t+=0.0005){const s=Z.rgSea(t);if(s<lo){lo=s;at=t;}if(s<OS.sea+34)near+=0.5;}const was=Z.rgSea(at-0.006);ok(Math.abs(lo-OS.sea)<3&&was-lo>50,'the sea stood at '+lo.toFixed(0)+' m '+(at*1000).toFixed(0)+' thousand years ago (the shore is at '+OS.sea+'), within 34 m of it for '+near+' thousand, and '+(was-lo).toFixed(0)+' m higher six thousand after');}
 // ---- 2. the ground ----
