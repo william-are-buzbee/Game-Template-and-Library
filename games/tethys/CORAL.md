@@ -98,10 +98,10 @@ reach by night. It is dark under the ledges: the world's own shadows are off by 
 
 **Held:** the reef past this bay (#436, whose branch is `claude/tethys-coral-world`; its spurs and its laying on steep walls are wanted from it) until this one is right, and the ground cover (#437; its finished fixes are on `claude/tethys-groundcover-parked`), which is a project of its own on land: softer edges, grass that sits on raised ground and holds the soil there against the rain, a plant of Tethys's own.
 
-## Places to swim through (v11.440)
+## Places to swim through (v11.440, v11.441)
 
 The person, 29 Dec 2026, on the blocks: *"I am just, so unbelievably in love with these. these are SO fitting and transformative for the game"*, *"underwater feels so so different now"*. Then: *"the middle of the bay could use 1 more larger structure. but other than that I'd like to look into other ways to create overhangs, structures and anything swimmable we can go through."*
-Four ways were laid out, each with the cause that would make it on Earth: (1) a rim that grows out over its drop; (2) the slabs that break off it; (3) spurs whose tops meet over the sand between them; (4) lava tubes. The answer: *"right ahead with the rim and slabs. we can always talk about trying to make caves or other such ideas later on."* The third is next. The fourth needs real holes in the ground, which is one sheet, and is a project of its own.
+Four ways were laid out, each with the cause that would make it on Earth: (1) a rim that grows out over its drop; (2) the slabs that break off it; (3) spurs whose tops meet over the sand between them; (4) lava tubes. The answer: *"right ahead with the rim and slabs. we can always talk about trying to make caves or other such ideas later on."* The third is v11.441's canyon. The fourth needs real holes in the ground, which is one sheet, and is a project of its own.
 
 **The old ring** (world.js `rbHall`, block.js `rbRingBuild`; *"love it"*). Heads that met long ago and closed over into one roof, 27 m across, on five legs that stood apart once. The oldest part, the middle, has fallen in, and light comes down there. At most one to a square of 224 m, where there is flat ground and room for it between the blocks.
 
@@ -110,12 +110,18 @@ Four ways were laid out, each with the cause that would make it on Earth: (1) a 
 **What fell** (`rlPile`). A lip carries its own weight until it does not. Two in three of the long ones have a piece out of them, and where there is a floor within 30 m the piece lies on it, straight under the gap. A great slab leans on the wall it came from, its top edge under the gap and its low edge out on the sand, and the way along the foot of the wall goes on behind it.
 Under a wall too low for that, one half stands on its edge and the longer one leans over it. Under the outer rim there is no floor, and the pieces are gone. The first ones lay flat, with slots under them that a small body could just get into: a slab you can swim behind has to be as large as the wall is high. test/rim.js looks for a way through each for a body 1.6 m across, in at one end and out at the other with a roof over it.
 
-**Few.** Five places in the bay to go through, besides the arches. One that is on every side is not a find.
+**The canyon** (v11.441; world.js `RB.run`, `rbCanyon`; src/canyon.js). The bay's sand has to get out, and it goes over the outer rim in the same lanes for as long as the reef is old. Nothing grows where sand runs, so the reef on both sides of a lane only grows up, and then over the lane towards the light. Three ridges, two lanes, and in places the tops have met.
+48 m long, from the bay's floor at 12 m out to a drop, 5 m wide on the sand, a third of it roofed. It is dark where the tops have met and light lies on the sand under the slits. The middle ridge is broken once, and one can cross there. This is what divers know from Grand Cayman and Jamaica as spur and groove, roofed over. test/canyon.js takes a body 2.4 m across through the whole of both lanes.
+From outside it has to belong with the blocks: the ridges end at different places, no two side by side, and carry the same shelves on their outer sides and ends. The first had three square ends in a row, and the second three ramps like a paw.
+
+**The sizes are right** (the person, 29 Dec 2026, on v11.440): the way behind a slab is wide enough; under the outer rim is dark enough; one large thing in the middle of the bay is enough for now. *"I just love the new environments like this. they are so so so great for the setting and just completely changes how you see the game."* So the canyon has the slabs' width and the rim's dark, and stays out of the middle.
+
+**Few.** Six places in the bay to go through, besides the arches. One that is on every side is not a find.
 
 ## Open
 
 - **The blocks:** how many to a bay, how tall, whether the flat tops want something on them; then the colour.
-- **The rims:** whether the shade under one is dark enough to feel like shelter; what lives there. On Earth the underside of a ledge is where the fish are by day.
+- **The rims and the canyon:** what lives there. On Earth the underside of a ledge is where the fish are by day.
 
 - **The person's:** muted enough, or too dull; the knolls, more or fewer.
 - **Then the spread** (`RF.at` goes): each island by its age and its waters. The atolls should have twice the volcano's cover. The old islands' shallows are a fifth as uneven as m168's and want their spurs and grooves first.
