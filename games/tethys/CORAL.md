@@ -177,6 +177,26 @@ At 12 m tall and 22 across they were mugs, and from the side bunkers. A boiler i
 
 **The rings are rare now** (`rbHall`): one stands only where no better place lies within two squares, so one to a bay (the spread, below). The second bay had five before.
 
+## The old shore (v11.446)
+
+The person, 29 Dec 2026, asked what stands deeper than the reef: *"What goes there now? From a believability perspective?"* Offered the shore of the last ice age: *"A dead drowned reef is fantastic, that provides such a unique reason to go deeper. I love it. It's believable, and from what I know, no plant life can really grow down there beyond red light absorbers right?"* And: *"the old shoreline which will be so cool to see."*
+
+**The cause is the world's own.** Its history of the sea (region.js `rgSea`) has it at -128 m 32 thousand years ago, within 35 m of that for some twenty thousand years, and 84 m higher six thousand years after. A reef grows perhaps 10 m in a thousand years at its best, so what had been built at that shore was left in the dark as it stood. Off Hawaii, Tahiti and the Great Barrier Reef it is the same shore at the same depth.
+
+**Where.** `OS.at`: 720 m across, seaward of the first bay, from about 105 to 165 m down. The slope between, 70 to 105 m, is nearly bare sand and stays so: the emptiness makes the shelf a find.
+
+**The ground** (`osLand`). The bare slope had no cliff in it, only a bench. Where its height crosses a line that wanders six metres either way, it is folded into a cliff of 9 to 19 m, with its foot at -131, three metres under that sea; then the platform the waves planed, running out to meet the old bench at -153. A line that wanders in height wanders far on a slope, so the cliff goes in and out in coves.
+
+**The notch** (kind 9; `osNotch`, `osUnder`; oldshore.js `osNotchBuild`). The ground is one sheet and cannot hang over itself, so the cliff's face is a thing of its own, standing 5 to 8 m out over the platform and 3 to 4 m above it: 400 m of dark passage with the pale floor beside it. Stations go along the line a square at a time, and how far it stands out and how high are the place's numbers and not the square's, so one stretch goes on where the last ended. A fifth of it has come down and lies at its foot.
+
+**The reef** (`osBed`). Block.js's own shelves and mushrooms, by the same rules with the sea at its old level, so none stands over -132.75. They are lime, pale, under a grey film. Six ledges in ten have lost a piece, broken off along a line (`osBreak`), and the piece lies below or stands on its edge against the foot. Close together near the cliff and thin on the deep side.
+
+**What lives there** (kind 10; `osFans`). Twelve stands of fans, each one clone, all turned across the current, up to 4 m tall, on the edges: red, wine, rose, bone. The first were amber as well, but through this much water amber comes out olive and was taken for a plant. The rest of the scatter is gone (`OS.quiet`): 3,229 small things on the shelf are 131.
+
+**Plants.** The person is nearly right. The deepest known is a crust of red alga at 268 m off the Bahamas (Littler and others, 1985), and the deepest are always such crusts: red because they take up the blue-green light that is left. So what faces up wears a thin dark red crust, and nothing has a leaf.
+
+**The light.** There is about a hundredth of the day at 130 m, so patches of colour do nothing. What reads is a pale edge with the dark under it, and shapes against the water.
+
 ## The spread, agreed (29 Dec 2026)
 
 Everything here is world generation and nothing is placed by hand; only the circle round the bay (`RF.at`) keeps it from the rest of the world. Let loose as they are, on what lies within 2.5 km of the bay (about 9 km of shore), the rules give 388 blocks, 84 rims, 13 rings and 16 canyons, nine of those with all three of the sea cliff's shapes. The first two are the landscape. The rest would spoil itself: the second one found makes the first ordinary. So, each rare for a reason:
@@ -193,6 +213,7 @@ Everything here is world generation and nothing is placed by hand; only the circ
 - **The sea cliff:** how much life the bare rock under 46 m should have; the person has not seen it by night.
 - **The rims and the canyon:** what lives there. On Earth the underside of a ledge is where the fish are by day.
 
+- **The old shore:** the spread takes it to every coast that stood there; how much of the cliff should have fallen; whether the bare slope over it wants anything; and under it, from 166 m, the black lava (the person, 27 Dec 2026, of NOAA's Samoa pictures: *"use that 100% for when we start going into the depths"*).
 - **The person's:** the knolls, more or fewer.
 - **The spread** (`RF.at` goes; what is rare and why is above): each island by its age and its waters. The atolls should have twice the volcano's cover. The old islands' shallows are a fifth as uneven as m168's and want their spurs and grooves first.
 - **Then the old ornaments** (tables, horns, domes: `REEF.md`, reef.js): which are still wanted as the few giants on top.
