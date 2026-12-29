@@ -285,7 +285,7 @@ body.crvcam #compass,body.crvcam #biome{opacity:0!important}
 <div id="holdline"><i></i></div>
 <canvas id="spark" class="layer"></canvas>
 <div id="stats"></div>
-<script>window.TETHYS_BUILD={v:"v11.435",wh:"fe4e8bf0459d843f"};</script>
+<script>window.TETHYS_BUILD={v:"v11.438",wh:"d26d23a4a0403849"};</script>
 <script>
 // loader.js — the page's loader, in tethys.html only, outside the game's bundle and before it: three.js and the world cache fetched side by side, then the
 // game. Since v11.215 (three.js-ready) three.js is loaded as a module — every release after r160 is only that — with import(); its exports are copied onto
@@ -754,6 +754,7 @@ function hash(x,y){return perm[(perm[x&255]+y)&255]/255;}
 // v11.148 (the performance pass): the lattice's four corners read straight from the tables — the same four hash() values (perm is 512 long and
 // repeats every 256, so perm[X+1] is perm[(xi+1)&255] and permF[p+Y+1] is hash's perm[(p+yi+1)&255]/255), the same arithmetic after them: the
 // same doubles as v11.147's four hash() calls, at about half the cost (four divisions and two table reads fewer a call). fbm is most of sample()
+function shHash(i,j,k){let n=(Math.imul(i,73856093)^Math.imul(j,19349663)^Math.imul(k,83492791))|0;n=Math.imul(n^(n>>>13),1274126177);n=(n^(n>>>16))>>>0;return n/4294967296;} // a square's own number, 0 to 1, by its two indices and which one of its own (v11.438: here from atmosphere.js, for world.js asks it as the page loads)
 function vnoise(x,y){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf),X=xi&255,Y=yi&255,p0=perm[X]+Y,p1=perm[X+1]+Y,a=permF[p0],b=permF[p1],c=permF[p0+1],d=permF[p1+1];return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v;}
 function fbm(x,y,o){let s=0,a=0.5,f=1,n=0;for(let i=0;i<o;i++){s+=a*vnoise(x*f,y*f);n+=a;a*=0.5;f*=2.07;}return s/n;}
 function angNoise(a,k,seed){return (fbm(Math.cos(a)*k+seed,Math.sin(a)*k+seed*0.37,3)-0.5)*2;}
@@ -1709,6 +1710,7 @@ function sample(x,z,out){
   if(h>0.5)sub=Math.max(sub,0.3);
   if(bare>0)sub=Math.max(sub,0.9*bare); // a seamount's summit is bare rock (the sill's summits', v11.58, are the model's seamounts' since v11.102)
   if(h<RF.top&&h>RF.land[3]){const w=reefPlace(x,z);if(w>0){const up=reefLand(x,z,h,sub,nut,young)*w;if(up>0){h+=up;lime=Math.max(lime,RF.lime*smooth(0.15,0.8,up));sub=Math.max(sub,0.92*smooth(0.1,0.5,up));}}} // v11.404: the reef has built here since the sea came up to where it stands
+  if(RB.on&&!RB_OFF&&h<RF.top&&h>-RB.d[1]-6&&reefNear(x,z,x,z)){const o=rbAt(x,z);if(o.up>0)h=Math.max(h,Math.min(h+o.up,RF.top-1));if(o.sand>0)sub=lerp(sub,0.33,o.sand);} // v11.438: the blocks' feet, and the sand round them
   const turb=clamp(expo*(1-sub)*0.7+0.4*nut*light+0.5*heat,0,1);
   const rel=clamp(0.5+(h-hSmooth)/40,0,1);
   f[0]=sub;f[1]=flow;f[2]=expo;f[3]=nut;f[4]=turb;f[5]=Math.min(1,young);f[6]=heat;f[7]=lag;f[8]=rel;f[9]=age;f[10]=lime;f[11]=gone;f[12]=smooth(ws+40,ws-60,h)*(1-fan);f[13]=wth;
@@ -1736,13 +1738,46 @@ function reefAt(x,z,h,f){const o=RF_O,k=o.k;o.c=o.pot=o.old=0;if(h>=RF.top||h<=-
   k[0]=smooth(11,5.5,d)*(0.35+smooth(0.25,0.7,e))+0.06*smooth(20,12,d);k[1]=smooth(4.5,8,d)*smooth(30,20,d)*(0.35+1.3*smooth(0.62,0.42,m1));
   k[2]=smooth(7.5,12,d)*smooth(38,27,d)*smooth(0.75,0.45,e)*1.9*smooth(0.4,0.6,m1);k[3]=smooth(10,22,d)*smooth(60,42,d)*(0.12+1.5*smooth(0.48,0.62,m2));k[4]=1.6*smooth(R[0],R[1],d);
   let s=0;for(let i=0;i<5;i++){k[i]*=k[i];s+=k[i];}if(s>0)for(let i=0;i<5;i++)k[i]/=s;else k[1]=1;return o;}
-const reefOver=(x,z,h,f)=>h<RF.top&&reefAt(x,z,h,f).old>0.35; // whether a loose block here has long been grown over: it is what a knoll stands on, and is not drawn
+const reefOver=(x,z,h,f)=>h<RF.top&&(reefAt(x,z,h,f).old>0.35||rbKeep(x,z)); // whether a loose block here has long been grown over: it is what a knoll stands on, and is not drawn
 // what it has built: a metre over the hard ground it likes best, so the sand lies in the pockets between; and knolls, where a boulder or a hump of the lava gave the first of it a start: steep sides, a rounded top. Never over the lowest tides: a top that got there has stopped, and is flat
 function reefLand(x,z,h,sub,nut,yg){const L=RF.land,d=-h,g=reefClear(nut)*reefOld(yg)*smooth(RF.hard[0],0.8,sub)*smooth(L[0],L[1],d)*smooth(-L[3],L[2],d);if(g<=0)return 0;
   let up=RF.thick*g*(0.35+1.3*vnoise(x/9+31,z/9+7)*vnoise(x/21+5,z/21+83)*1.6);const K=RF.kn,cx=Math.floor(x/K.c),cz=Math.floor(z/K.c),q=hash(cx+401,cz+77);
   if(q<K.p){const a=hash(cx+13,cz+709),b=hash(cx+211,cz+31),e=hash(cx+97,cz+523),r=lerp(K.r[0],K.r[1],a),m=r/K.c+0.03,px=x-(cx+m+(1-2*m)*b)*K.c,pz=z-(cz+m+(1-2*m)*e)*K.c,wb=1+0.34*(vnoise(x/2.7+cx,z/2.7+cz)-0.5),u=Math.sqrt(px*px+pz*pz)/(r*wb);
     if(u<1){const v=1-u*u;up+=g*lerp(K.h[0],K.h[1],a*0.6+0.4*hash(cx+5,cz+5))*v*(1.6-0.6*v)*(0.86+0.28*vnoise(x/1.9+7,z/1.9+cz));}}
   return Math.max(0,Math.min(up,(-RF.land[0]+0.2-h)));}
+// ---------- the reef's blocks (v11.438, CORAL.md "The big shapes") ----------
+// The person, 29 Dec 2026: "we're landscaping, not populating … we do big bushes first". What a reef reads by is its masses and the shade under them, and the largest thing here was a piece three metres wide. A block is one mass of reef 4 to 20 m across that stands out of the ground on a trunk narrower than itself.
+// One rule gives both shapes: a colony grows up to the lowest tide, where it dies back, and then only out. In shallow water it gets there: a flat top on a stalk (kind 1), every one of them cut off at the same level. Deeper it never does, and what it spreads for is the light: shelves, each where the ones over it leave it some (kind 0; block.js).
+// They stand as a gardener would set them and as a reef sows itself: a bed to a square of RB.bed m, some left open, with one old block in it and its young round it, most of them down the current, where its broken pieces go. Round each a ring of bare sand, which is what the grazers that shelter in it leave of everything within reach (the halos of Earth's patch reefs).
+// RB: d the depths a bed may have, m; slope the most the ground may rise under one; pot the least living cover the place could carry (reefAt); open the share of beds left bare; R a leader's half width, kin how many young, kr their size to its own; top the lowest tide they stop at, tall the most one has grown in 7,000 years; halo the sand ring's width past the edge; up the rise of the ground at its foot, of its R
+const RB={on:true,bed:56,jit:0.2,d:[5.9,34],slope:0.42,pot:0.3,open:0.22,R:[5.6,10],kin:[1,4],kr:[0.3,0.62],top:-4.75,tall:12.5,halo:[3.5,7],up:0.11,shade:0.36,reach:21};
+const RB_M=new Map(),RB_F=new Float32Array(NF),RB_A={up:0,sand:0,shade:1,in:false};let RB_OFF=false;
+function rbSpot(x,z){const h=sample(x,z,RB_F).h,d=-h;if(d<RB.d[0]||d>RB.d[1]||RB_F[FI.sub]<0.5)return null;const pot=reefAt(x,z,h,RB_F).pot;if(pot<RB.pot)return null; // the ground at a spot with no block on it: its height, how steep, and how well a reef does there
+  const e=4,gx=(sampleH(x+e,z)-sampleH(x-e,z))/(2*e),gz=(sampleH(x,z+e)-sampleH(x,z-e))/(2*e),sl=Math.sqrt(gx*gx+gz*gz);return sl>RB.slope?null:{h:h,sl:sl,q:pot-sl};}
+function rbMake(x,z,g,R0,u,seed){const d=-g.h,room=d+RB.top;let k=u<smooth(20,11.5,d)?1:0;if(room<3.2)k=1;const r=mulberry(seed),R=k?clamp(R0*(room<3.2?0.62:1),room*0.55,Math.max(4.6,room*1.35)):Math.min(R0,room*1.1),H=k?Math.min(room,RB.tall):Math.min(R*(0.8+0.32*r()),room-0.6);
+  return {x:x,z:z,y:g.h,R:R,H:H,k:k,f:R*(k?0.44:0.4),m:R*RB.up,sl:g.sl,seed:seed};} // f: its foot's radius, m: how far the ground rises to it
+function rbBed(i,j){const key=(i+524288)*1048576+(j+524288);let L=RB_M.get(key);if(L)return L;L=[];const H=c=>shHash(i,j,900+c),B=RB.bed;
+  if(H(0)>=RB.open){const o=RF_O,c0=o.c,p0=o.pot,d0=o.old,k0=Float64Array.from(o.k),was=RB_OFF;RB_OFF=true; // the rule's answer is one object: whoever asked for it last and then for the ground must find it as it was
+    let b=null,bx=0,bz=0;for(let t=0;t<4;t++){const x=(i+0.5+(H(1+t)-0.5)*2*RB.jit)*B,z=(j+0.5+(H(5+t)-0.5)*2*RB.jit)*B,g=rbSpot(x,z);if(g&&(!b||g.q>b.q)){b=g;bx=x;bz=z;}}
+    if(b){const s0=(H(9)*4294967296)>>>0,big=H(10),A=rbMake(bx,bz,b,lerp(RB.R[0],RB.R[1],big*big*0.6+big*0.4),H(11),s0);L.push(A);const n=RB.kin[0]+Math.floor(H(12)*(RB.kin[1]-RB.kin[0]+1));
+      for(let q=0;q<n;q++){const h=c=>H(20+q*8+c),r=A.R*lerp(RB.kr[0],RB.kr[1],h(0)),a=CUR_A+(h(1)-0.5)*(q<2?2.6:TAU),D=(A.R+r)*(0.98+0.5*h(2)),x=bx+Math.cos(a)*D,z=bz+Math.sin(a)*D;if(L.some(e=>e!==A&&(e.x-x)**2+(e.z-z)**2<(e.R+r)**2*0.9))continue;const g=rbSpot(x,z);if(g)L.push(rbMake(x,z,g,Math.max(1.9,r),h(3)*0.6+0.4*H(11),(h(4)*4294967296)>>>0));}}
+    RB_OFF=was;o.c=c0;o.pot=p0;o.old=d0;o.k.set(k0);}
+  if(RB_M.size>8192)RB_M.clear();RB_M.set(key,L);return L;}
+function rbEach(x0,z0,x1,z1,fn){if(!RB.on||RB_OFF||!reefNear(x0,z0,x1,z1))return;const B=RB.bed,m=RB.reach;for(let j=Math.floor((z0-m)/B);j<=Math.floor((z1+m)/B);j++)for(let i=Math.floor((x0-m)/B);i<=Math.floor((x1+m)/B);i++)for(const b of rbBed(i,j))fn(b);} // every block whose bed is within reach of a box
+// the blocks that do anything to the ground of the square (i, j), its neighbours' too, each with how far it reaches (w): a square's points ask for the same few, so the last square's are kept at hand
+const RB_N=new Map(),RB_L={i:NaN,j:NaN,L:[]},rbWide=b=>b.R+RB.halo[1]*1.3;
+function rbHere(x,z){const B=RB.bed,i=Math.floor(x/B),j=Math.floor(z/B),K=RB_L;if(K.i===i&&K.j===j)return K.L;const key=(i+524288)*1048576+(j+524288);let L=RB_N.get(key);
+  if(!L){L=[];rbEach(i*B,j*B,(i+1)*B,(j+1)*B,b=>{const w=rbWide(b),dx=Math.max(i*B-b.x,0,b.x-(i+1)*B),dz=Math.max(j*B-b.z,0,b.z-(j+1)*B);if(dx*dx+dz*dz<w*w)L.push(b);});if(RB_N.size>8192)RB_N.clear();RB_N.set(key,L);}
+  K.i=i;K.j=j;K.L=L;return L;}
+function rbNear(x,z){if(!RB.on||RB_OFF)return false;const L=rbHere(x,z);for(let n=0;n<L.length;n++){const b=L[n],w=rbWide(b),dx=x-b.x,dz=z-b.z;if(dx*dx+dz*dz<w*w)return true;}return false;}
+const rbKeep=(x,z)=>{const o=rbAt(x,z);return o.in||o.sand>0.2;}; // ground a block holds: no loose rock lies on it, and no old giant stands
+// what the blocks do to the ground at a spot: how far it rises to a foot, how much of it is swept sand, how much light is left under the ledges, and whether it is under one
+function rbAt(x,z){const o=RB_A;o.up=0;o.sand=0;o.shade=1;o.in=false;if(!RB.on||RB_OFF)return o;const L=rbHere(x,z);
+  for(let n=0;n<L.length;n++){const b=L[n],dx=x-b.x,dz=z-b.z,w=rbWide(b),d2=dx*dx+dz*dz;if(d2>=w*w)continue;const d=Math.sqrt(d2),u=d/(b.f*2.3);
+    if(u<1){const v=1-u*u;o.up=Math.max(o.up,b.m*v*v);}
+    const e=b.R+lerp(RB.halo[0],RB.halo[1],vnoise(x*0.13+b.seed%97,z*0.13+31))*(0.5+0.5*smooth(2,6,b.R));o.sand=Math.max(o.sand,smooth(e,e-2.2,d)*smooth(b.f,b.f*1.5,d)*smooth(0.42,0.24,b.sl));
+    if(d<b.R*1.15){o.shade=Math.min(o.shade,lerp(RB.shade,1,smooth(b.R*0.42,b.R*1.15,d)));if(d<b.R)o.in=true;}}
+  return o;}
 // steepness into the substrate: a steep face is bare rock whatever lies around it (sl is |grad h|)
 // ---------- the rock (v11.396, ROCKS.md) ----------
 // What rock the ground at a spot is, from its height and its fields, and its bare colour. One rule for every rock drawn: terrainColor's cliffs, rubble and bare
@@ -13542,7 +13577,7 @@ for (const e of [
 // The look (the person, 28 Dec 2026, of a smooth first pass: it "has to really be more like Tethys style of art"): the ground is smooth and what lives on it is cut. So a colony is a few flat faces, each its own colour, about as wide as the plants' are (0.4 m in the middle), with no grain on them; and so is the crust.
 // Six forms (RF.col's order, then the frame), a shape for each cause: 0 cauliflower heads, short and thick, the surf's; 1 lobed mounds run together; 2 thickets of forked boughs, where the water is calm enough for them to stand; 3 plates in tiers, where the light is going; 4 the red farmer's plates, flat to the slope, for the last of it; 5 the reef's old frame under its pink crust, wherever no colony holds the ground.
 // Each form has three variants and three copies, whole, plain and plainest, and none of the changes between them shows (the person: "noticeable pop in when you get close"). Which one's numbers a vertex takes comes from the vertex texture (grow.js VPULL).
-const RC={n:6,r:1.35,g:1.9,bin:6,d:[27,80,240],m:[15,45],fade:60,thin:[72,1.35,0.2],lean:0.75,move:0.7,turn:4,most:1.35,long:1.2,big:[0.05,1.7],tall:[0.64,0.59,0.92,0.98,0.5,0.62],solid:[0.36,0.48,0.5,0.5,0,0],reach:3};
+const RC={n:6,r:1.35,g:1.9,bin:6,d:[27,80,240],m:[15,45],fade:60,thin:[72,1.35,0.2],lean:0.75,move:0.7,turn:4,most:1.35,long:1.2,big:[0.05,1.7],tall:[0.64,0.59,0.92,0.98,0.5,0.62],solid:[0.36,0.48,0.5,0.5,0,0],reach:3,amt:[0,0.15,0,0.2,0.6,0]};
 // ---------- the builders ----------
 // A piece is built once, each corner with its place in all three copies (0 near, 1 past RC.d[0], 2 past RC.d[1]): a side merges into its neighbour, a colony draws in to its foot, a bough thickens. A copy is the triangles that still have a size in it, and the shader slides each corner to its place in the next copy
 // on the way there (RC.m to RC.d), so where one copy takes over from another the two are the same shape, and nothing jumps
@@ -13626,7 +13661,7 @@ const RC_TINT=[[[0.55,0.46,0.33],[0.50,0.44,0.35],[0.56,0.50,0.32],[0.50,0.38,0.
 function* coralCell(ch){if(!ch.rf)return;const g=RC.g,gz=g*0.866,L=[],nb=Math.ceil(CELL/RC.bin),x1=ch.x0+CELL,z1=ch.z0+CELL,HF=(x,z)=>hOut(ch,x,z);
   const put=(i,j,q,x,z)=>{const H=c=>shHash(i,j,c+q*20),h=HF(x,z);if(h>=RF.top||h<=-RF.red[3])return; // q 1: the second piece of a place on a steep face, whose ground is longer than the map's
       const e=1.1,xa=HF(x-e,z),xb=HF(x+e,z),za=HF(x,z-e),zb=HF(x,z+e),gx=(xb-xa)/(2*e),gzz=(zb-za)/(2*e),hump=h-Math.min(xa+xb,za+zb)/2,sl=Math.hypot(gx,gzz);if(sl>1.9||(q>0&&sl<0.75))return; // none on what stands on end
-      const o=reefAt(x,z,h,ch.f(x,z)),u=H(3);if(o.old<=0)return;const deep=-h-2.9;if(deep<0.22)return;
+      const o=reefAt(x,z,h,ch.f(x,z)),u=H(3);if(o.old<=0||rbAt(x,z).in)return;const deep=-h-2.9;if(deep<0.22)return;
       let k=0,v=H(4);while(k<4&&v>=o.k[k])v-=o.k[k++];if(k<3&&h<-7&&H(13)<smooth(0.7,1.2,sl)*0.85)k=3;const ks=[H(14)<o.old*1.25&&hump<0.3&&sl<1.9?5:-1,u<o.c&&sl<RC.most*(0.8+0.5*H(5))?k:-1]; // hump: how far the ground falls away under a piece's edges, m: a sheet of the frame is flat, and shrinks to what it can lie on // on a wall the light comes from one side only, and the plates have it
       for(k of ks){if(k<0)continue;const big=k<4&&k&1&&H(15)<RC.big[0]?RC.big[1]:1,s=(0.78+0.42*H(6))*(k<5?(0.7+0.3*smooth(0,0.35,o.c-u))*big*(1-0.35*smooth(0.15,0.6,hump)):1.08-0.6*smooth(0.05,0.3,hump)),sy=Math.min(s*(0.85+0.3*H(7)),deep/RC.tall[k]),ya=(k===3||k===4)&&sl>0.1?Math.atan2(-gzz,-gx)+(H(8)-0.5)*0.7:H(8)*TAU,c=Math.cos(ya),n=Math.sin(ya),ln=(k===3?0.4:RC.lean)/Math.max(1,sl*0.8);
       const ax=gx*c+gzz*n,az=gzz*c-gx*n,sa=s*Math.min(1,RC.long/Math.sqrt(1+ax*ax)),sb=s*Math.min(1,RC.long/Math.sqrt(1+az*az)),up=sy/Math.sqrt(1+ln*ln*sl*sl); // along the slope, but no longer than RC.long of its size
@@ -13638,11 +13673,16 @@ function* coralCell(ch){if(!ch.rf)return;const g=RC.g,gz=g*0.866,L=[],nb=Math.ce
   for(let b=0;b<nb*nb;b++){const a=S[b*RC.n],e=S[(b+1)*RC.n];if(e===a)continue;let lo=1e9,hi=-1e9;for(let i=a;i<e;i++){lo=Math.min(lo,M[i*16+13]);hi=Math.max(hi,M[i*16+13]);}B.push([b,ch.x0+(b%nb+0.5)*RC.bin,(lo+hi)/2,ch.z0+((b/nb|0)+0.5)*RC.bin,RC.bin*0.71+1.8+(hi-lo)/2]);}
   let y0=1e9,y1=-1e9;for(const b of B){y0=Math.min(y0,b[2]-b[4]);y1=Math.max(y1,b[2]+b[4]);}const R=new Float32Array(N*4),top=new Float32Array(nb*nb).fill(-1e9);for(let i=0;i<N;i++){const k=L[i].b%RC.n,b=(L[i].b-k)/RC.n,o=i*16,u=len3(M[o+4],M[o+5],M[o+6]),a=1.3*len3(M[o],M[o+1],M[o+2]),t=RC.solid[k]*u;if(!t)continue; // what a body meets: a cap of a ball, as wide and as high as the piece
     const r=(a*a+t*t)/(2*t),q=(t-r)/u;R[i*4]=M[o+12]+ch.x0+M[o+4]*q;R[i*4+1]=M[o+13]+M[o+5]*q;R[i*4+2]=M[o+14]+ch.z0+M[o+6]*q;R[i*4+3]=r;top[b]=Math.max(top[b],M[o+13]+t+a*Math.hypot(M[o+4],M[o+6])/u);}
-  ch.reef={n:N,M:M,C:C,V:V,U:U,S:S,B:B,R:R,top:top,nb:nb,y:(y0+y1)/2,r:CELL*0.71+3+(y1-y0)/2};}
+  const pt=new Float32Array(nb*nb).fill(1);for(const b of B)pt[b[0]]=clamp((vnoise(b[1]*0.045+61,b[3]*0.045+17)-0.2)/0.6,0,1)*lerp(1,0.1,smooth(3,6,(b[4]-RC.bin*0.71-1.8)*2));
+  ch.reef={n:N,M:M,C:C,V:V,U:U,S:S,B:B,R:R,P:pt,top:top,nb:nb,y:(y0+y1)/2,r:CELL*0.71+3+(y1-y0)/2};}
+// How much of each form there is (RC.amt: heads, mounds, thickets, shelves, the red shelves, the pads of the old frame; the effects list's sliders set it, reefAmt). The big shapes first (block.js; the person, 29 Dec 2026: "no flowers filling 50% of the backyard"): the heads and the thickets are on the bench ("Benching is good"), and so are the pads,
+// whose seams they had seen. It is taken out by the patch, by the square's own place in a slow noise (E.P), a wall's squares last: what is left stands together with open ground between. Of a square's form, the pieces of a rank under this
+const rcKeep=(p,k)=>(RC.amt[k]*1.4-p)/0.4;
+function reefAmt(){const a=RC.amt;a[0]=FX.lvHead;a[1]=FX.lvDome;a[2]=FX.lvBush;a[3]=FX.lvShelf;a[4]=FX.lvRed;a[5]=FX.lvMat;RC_D.on=FX.reef;RC_D.v=-1;}
 // a body of radius pad put out of the pieces it is in (physics.js solidPush, whose rules these are): only the squares it can touch, and none it is over
 function reefPush(ch,p,pad,vel){const E=ch.reef,q=RC.reach+pad,x=p.x-ch.x0,z=p.z-ch.z0,nb=E.nb;if(x<-q||z<-q||x>CELL+q||z>CELL+q)return false;
   const i0=Math.max(0,Math.floor((x-q)/RC.bin)),i1=Math.min(nb-1,Math.floor((x+q)/RC.bin)),j0=Math.max(0,Math.floor((z-q)/RC.bin)),j1=Math.min(nb-1,Math.floor((z+q)/RC.bin)),R=E.R;let any=false;
-  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const b=j*nb+i;if(p.y-pad>=E.top[b])continue;const e=E.S[b*RC.n+5];for(let n=E.S[b*RC.n];n<e;n++){const r=R[n*4+3]+pad;if(r===pad)continue;const dx=p.x-R[n*4],dy=p.y-R[n*4+1],dz=p.z-R[n*4+2],d2=dx*dx+dy*dy+dz*dz;if(d2>=r*r||d2<1e-6)continue;
+  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const b=j*nb+i;if(p.y-pad>=E.top[b])continue;for(let k=0;k<5;k++)for(let n=E.S[b*RC.n+k],e=E.S[b*RC.n+k+1],kp=rcKeep(E.P[b],k);n<e&&E.U[n]<kp;n++){const r=R[n*4+3]+pad;if(r===pad)continue;const dx=p.x-R[n*4],dy=p.y-R[n*4+1],dz=p.z-R[n*4+2],d2=dx*dx+dy*dy+dz*dz;if(d2>=r*r||d2<1e-6)continue;
     const d=Math.sqrt(d2),f=(r-d)/d;p.x+=dx*f;p.y+=dy*f;p.z+=dz*f;any=true;contactK|=2;if(vel){const vn=(vel.x*dx+vel.y*dy+vel.z*dz)/d;if(vn<0){vel.x-=dx/d*vn;vel.y-=dy/d*vn;vel.z-=dz/d*vn;}}}}
   return any;}
 // ---------- drawn ----------
@@ -13664,11 +13704,62 @@ function reefDraw(){const D=RC_D;let any=false;if(D.on)for(const ch of chunks.va
   for(const ch of chunks.values()){const R=ch.reef;if(!R||cx<ch.x0-far-9||cx>ch.x0+CELL+far+9||cz<ch.z0-far-9||cz>ch.z0+CELL+far+9||!seen(ch.x0+CELL/2,R.y,ch.z0+CELL/2,R.r))continue;
     const S=R.S,U=R.U;for(const b of R.B){const dx=b[1]-cx,dy=b[2]-cy,dz=b[3]-cz,r=b[4],d=Math.sqrt(dx*dx+dy*dy+dz*dz)-r;if(d>far||!seen(b[1],b[2],b[3],r))continue;
       const c=d<d0?0:d<d1?1:2,o=b[0]*RC.n,nk=c<2?RC.n:RC.n-1,s=pulled?rcShare(d-RC.move,kn):1,lim=s*(1+RC.thin[2]);if((t+1)*RC.n>D.E.length){const E2=new Int32Array(Math.max(4096,D.E.length*2));E2.set(D.E);D.E=E2;}T[t*3]=ch;T[t*3+1]=o;T[t*3+2]=c;
-      for(let k=0;k<RC.n;k++){const a=S[o+k];let z=k<nk?S[o+k+1]:a;if(s<1)while(z>a&&U[z-1]>=lim)z--;D.E[t*RC.n+k]=z;N[k*3+c]+=z-a;}t++;}}
+      const pt=R.P[b[0]];for(let k=0;k<RC.n;k++){const a=S[o+k],kp=rcKeep(pt,k),l=s<1&&lim<kp?lim:kp;let z=k<nk?S[o+k+1]:a;if(l<1)while(z>a&&U[z-1]>=l)z--;D.E[t*RC.n+k]=z;N[k*3+c]+=z-a;}t++;}}
   let tot=0,tris=0;for(let q=0;q<N.length;q++){let m=D.m[q];const n=N[q];if(!n){if(m)m.visible=false;continue;}if(!m||m.userData.cap<n)m=rcMesh(q,Math.max(64,Math.ceil(n*1.5)));m.count=n;m.visible=true;tot+=n;tris+=n*CORAL[q].tris;N[q]=0;}
   for(let i=0;i<t;i++){const ch=T[i*3],R=ch.reef,o=T[i*3+1],c=T[i*3+2],ax=ch.x0-ORIGIN.x,az=ch.z0-ORIGIN.z;for(let k=0;k<RC.n;k++){const a=R.S[o+k],b=D.E[i*RC.n+k];if(a===b)continue;const q=k*3+c,m=D.m[q],s=N[q],I=m.instanceMatrix.array;I.set(R.M.subarray(a*16,b*16),s*16);for(let j=s;j<s+b-a;j++){I[j*16+12]+=ax;I[j*16+14]+=az;}m.instanceColor.array.set(R.C.subarray(a*3,b*3),s*3);m.geometry.attributes.aVar.array.set(R.V.subarray(a,b),s);N[q]=s+b-a;}}
   for(let q=0;q<N.length;q++){const n=N[q],m=D.m[q];if(!n)continue;poolUp(m.instanceMatrix,0,n,16);poolUp(m.instanceColor,0,n,3);poolUp(m.geometry.attributes.aVar,0,n,1);}
   for(let i=t*3;i<T.length;i++)T[i]=null;D.tot=tot;D.tris=tris;}
+
+// block.js — the reef's blocks: the big shapes (v11.438, CORAL.md "The big shapes"). World.js says where each stands, how wide and how high, and what it does to the ground round it (RB, rbBed, rbAt); this file builds them.
+// Each is made once, by its own seed, in its own cell's mesh: a landmark that came round again ten metres on would be an ornament (the person, 18 Nov 2026, of the old domes: "pasted everywhere"). So a cell's blocks are one draw, a few hundred faces each.
+// The look: a big thing has big faces, not more of them. A face is flat, with one colour, a tenth to a third as wide as the block. Three tones say the shape from as far as the water lets you see it: the top that has the light, the rim that is growing, pale, and the shade under the ledges. The world's own shadows are off by default, so the shade is in the colours, here and on the ground (chunks.js).
+// Kind 0, shelves on a trunk: each ledge reaches out where the ones over it leave it light, so they go round the trunk and not over each other; the top one is a whole table. Kind 1, a mushroom: it grew up to the lowest tide and died back flat, and then grew on outward from its rim, on one stalk or on two or three that met.
+const RBC={ // the colours, muted: a block is one clone, so one colour. Tops; the dead flat top; the rim's own, over the top's; the crust of a trunk; and how dark the underside is at the edge and at the trunk
+  top:[[0.58,0.46,0.27],[0.48,0.47,0.27],[0.62,0.42,0.36],[0.46,0.44,0.38],[0.58,0.37,0.27]],flat:[[0.56,0.52,0.38],[0.50,0.50,0.36]],rim:[1.35,0.12],trunk:[0.46,0.36,0.33],under:[0.62,0.36]};
+function rbMesh(){return {p:[],n:[],c:[]};}
+// which way a, b, c, as they come, look from q: over 0 away from it
+function rbOut(a,b,c,q){const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];return (uy*vz-uz*vy)*((a[0]+b[0]+c[0])/3-q[0])+(uz*vx-ux*vz)*((a[1]+b[1]+c[1])/3-q[1])+(ux*vy-uy*vx)*((a[2]+b[2]+c[2])/3-q[2]);}
+// a face, turned over where w is under 0; its colour k times t
+function rbTri(M,a,b,c,w,t,k){if(w<0){const s=b;b=c;c=s;}let ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2],x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx;const l=Math.sqrt(x*x+y*y+z*z);if(l<1e-6)return;
+  x/=l;y/=l;z/=l;for(const v of [a,b,c]){M.p.push(v[0],v[1],v[2]);M.n.push(x,y,z);M.c.push(t[0]*k,t[1]*k,t[2]*k);}}
+// between two rings of as many corners, all its faces turned one way, away from q taken together (one by one, a sliver at a ledge's end turned its back); k: how light at the first and at the second
+function rbBand(M,rg,A,B,q,t,ka,kb){const m=A.length;let w=0;for(let j=0;j<m;j++)w+=rbOut(A[j],A[(j+1)%m],B[(j+1)%m],q)+rbOut(A[j],B[(j+1)%m],B[j],q);for(let j=0;j<m;j++){const k=(j+1)%m,d1=rbD(A[j],B[k]),d2=rbD(A[k],B[j]),s=()=>0.93+0.14*rg();if(d1<d2){rbTri(M,A[j],A[k],B[k],w,t,(ka*2+kb)/3*s());rbTri(M,A[j],B[k],B[j],w,t,(ka+kb*2)/3*s());}else{rbTri(M,A[j],A[k],B[j],w,t,(ka*2+kb)/3*s());rbTri(M,A[k],B[k],B[j],w,t,(ka+kb*2)/3*s());}}}
+const rbD=(a,b)=>(a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2;
+function rbFan(M,rg,o,A,q,t,k){for(let j=0;j<A.length;j++)rbTri(M,o,A[j],A[(j+1)%A.length],rbOut(o,A[j],A[(j+1)%A.length],q),t,k*(0.93+0.14*rg()));}
+const rbRing=(m,A,f)=>{const R=[];for(let j=0;j<m;j++)R.push(f(A+j/m*TAU,j));return R;};
+// a trunk or a stalk from (x, z) up to (x+lx, z+lz): rings [height, radius, how light], low to high, each its own unevenness and turned half a side from the last
+function rbTrunk(M,rg,x,z,lx,lz,H,rings,t){const m=8,w=[];for(let j=0;j<m;j++)w.push(0.86+0.28*rg());const R=rings.map((e,i)=>{const s=clamp(e[0]/H,0,1),cx=x+lx*s,cz=z+lz*s;const up=i>1&&i<rings.length-1?Math.min(e[0]-rings[i-1][0],rings[i+1][0]-e[0])*0.8:0;return {c:[cx,e[0],cz],k:e[2],R:rbRing(m,(i&1)*TAU/m/2,(a,j)=>{const r=e[1]*w[j]*(0.9+0.2*rg());return [cx+Math.cos(a)*r,e[0]+(rg()-0.5)*up,cz+Math.sin(a)*r];})};}); // up: no ring lies level, or the trunk is turned on a lathe
+  for(let i=1;i<R.length;i++)rbBand(M,rg,R[i-1].R,R[i].R,[(R[i-1].c[0]+R[i].c[0])/2,(R[i-1].c[1]+R[i].c[1])/2,(R[i-1].c[2]+R[i].c[2])/2],t,R[i-1].k,R[i].k);const e=R[R.length-1];rbFan(M,rg,[e.c[0],e.c[1]+0.05,e.c[2]],e.R,[e.c[0],e.c[1]-9,e.c[2]],t,0.8);return R;} // its head is closed: it may show past a ledge's notch
+// a ledge: out(a) how far it reaches at each bearing from the trunk's axis (x, z), y its top, th how thick at the rim, drop how far under that it joins the trunk, r there, well inside it, or its back edge shows through. Its hull for bodies goes on S
+function rbShelf(M,rg,S,o){const {x,z,y,th,drop,r,t,m}=o,A=rg()*TAU,E=[],q=[x,y-th*0.5,z];for(let j=0;j<m;j++){const a=A+(j+(rg()-0.5)*0.5)/m*TAU;E.push([Math.cos(a),Math.sin(a),Math.max(r*1.15,o.out(a)*(0.88+0.24*rg())*(rg()<0.14?0.78:1)),(rg()-0.5)]);}
+  const at=(f,h)=>E.map(e=>{const d=lerp(r,e[2],f);return [x+e[0]*d,h(e,d),z+e[1]*d];}),tip=o.tip||0,ks=[0,0,0],top=at(1,(e,d)=>y+tip*d+e[3]*th*0.5),mid=at(0.55,(e,d)=>y+tip*d*0.5-th*0.18*(1+e[3])),out=at(1.02,(e,d)=>y+tip*d-th*0.45+e[3]*th*0.5),low=at(0.94,(e,d)=>y+tip*d-th+e[3]*th*0.5),in1=at(0.5,(e,d)=>y-th-drop*(0.34+0.12*e[3])),in0=E.map(e=>[x+e[0]*r*0.92,y-th-drop,z+e[1]*r*0.92]);
+  const rim=t.map(v=>v*RBC.rim[0]+RBC.rim[1]);rbFan(M,rg,[x,y-th*0.1,z],mid,[x,y-9,z],o.flat||t,0.95);rbBand(M,rg,mid,top,[x,y-9,z],o.flat||t,0.98,1.06);rbBand(M,rg,top,out,q,rim,1.02,0.98);rbBand(M,rg,out,low,q,rim,0.78,0.6);
+  rbBand(M,rg,low,in1,[x,y+4,z],t,RBC.under[0],(RBC.under[0]+RBC.under[1])/2);rbBand(M,rg,in1,in0,[x,y+4,z],t,(RBC.under[0]+RBC.under[1])/2,RBC.under[1]);rbFan(M,rg,[x,y-th-drop*0.9,z],in0,[x,y+4,z],t,RBC.under[1]);
+  let cx=0,cz=0,lo=1e9,hi=-1e9;for(const p of out){cx+=p[0]/m;cz+=p[2]/m;}for(const p of top)hi=Math.max(hi,p[1]);for(const p of low)lo=Math.min(lo,p[1]);S.push(rbHull(cx,(lo+hi)/2,cz,out,lo-drop*0.12,hi-th*0.12));}
+// a convex body of twelve flats (physics.js's rock): over the ground plan of the points P, from y0 to y1
+function rbHull(cx,cy,cz,P,y0,y1){const pl=new Float32Array(48);let br=0;for(const p of P)br=Math.max(br,Math.hypot(p[0]-cx,p[2]-cz));for(let k=0;k<10;k++){const a=k/10*TAU,c=Math.cos(a),s=Math.sin(a);let d=-1e9;for(const p of P)d=Math.max(d,c*p[0]+s*p[2]);pl[k*4]=c;pl[k*4+2]=s;pl[k*4+3]=d;}pl[41]=1;pl[43]=y1;pl[45]=-1;pl[47]=-y0;return {x:cx,y:cy,z:cz,pl:pl,br:Math.hypot(br,(y1-y0)/2)};}
+// the outline of a ledge that reaches R one way (a0) and wraps w radians round, r at its back; lobed by three slow waves
+function rbLobe(rg,a0,R,r,w,whole){const f=[1,2,3].map(n=>[n+1,rg()*TAU,(rg()*0.5+0.5)*[0.12,0.09,0.06][n-1]]);return a=>{let d=Math.abs(((a-a0)%TAU+TAU+Math.PI)%TAU-Math.PI);let v=1;for(const e of f)v+=e[2]*Math.sin(a*e[0]+e[1]);return Math.max(r*1.02,(whole?R*(1+whole*Math.cos(d)):lerp(r,R,Math.sqrt(smooth(w,w*0.35,d))))*v);};}
+// the block b, its foot's middle at (0, 0, 0): its faces, and the hulls a body meets
+function rbBuild(b){const rg=mulberry(b.seed^0x3c6e),M=rbMesh(),S=[],R=b.R,H=b.H,T=RBC.top[Math.floor(rg()*RBC.top.length)].map(v=>v*(0.92+0.16*rg())),C=RBC.trunk,sink=-1.1-R*b.sl*0.7,hull=(Q,i,j)=>S.push(rbHull((Q[i].c[0]+Q[j].c[0])/2,(Q[i].c[1]+Q[j].c[1])/2,(Q[i].c[2]+Q[j].c[2])/2,Q[i].R.concat(Q[j].R).map((p,n)=>n&1?p:[p[0]*0.97+Q[i].c[0]*0.03,p[1],p[2]*0.97+Q[i].c[2]*0.03]),Q[i].c[1],Q[j].c[1]));
+  if(b.k){const th=clamp(H*0.2,0.45,1.5)*(0.85+0.3*rg()),n=R>4.2?(R>7.5&&rg()<0.6?3:rg()<0.55?2:1):1,a0=rg()*TAU,drop=Math.min(H*0.3,R*0.26),ny=H-th-drop,st=[];
+    for(let i=0;i<n;i++){const a=a0+i/n*TAU+(rg()-0.5)*0.7,d=n>1?R*(0.42+0.12*rg()):0,r=R*(n>1?0.2+0.07*rg():0.3+0.06*rg())*(0.9+0.2*rg());st.push([Math.cos(a)*d,Math.sin(a)*d,r]);}
+    for(const [x,z,r] of st){const lx=-x*0.12,lz=-z*0.12,Q=rbTrunk(M,rg,x,z,lx,lz,H,[[sink,r*2.1,0.8],[0.1,r*1.55,0.85],[ny*0.3,r*1.05,0.74],[ny*0.7,r*0.88,0.6],[ny,r*1.25,0.46],[H-th*0.8,Math.min(r*2.1,R*0.68-Math.hypot(x,z)*0.88),0.36]],C);hull(Q,1,2);hull(Q,2,4);
+      const nb=H>6?1+Math.floor(rg()*2):H>4&&rg()<0.6?1:0;for(let k=0;k<nb;k++){const y=H*(0.26+0.3*rg()+0.06*k),a=n>1?Math.atan2(z,x)+(rg()-0.5)*0.6:rg()*TAU,q=r*(1.7+0.9*rg());rbShelf(M,rg,S,{x:x+lx*y/H,z:z+lz*y/H,y:y,th:0.22+q*0.05,drop:q*0.42,r:r*0.52,t:T,m:9,tip:-0.04,out:rbLobe(rg,a,q,r*0.52,n>1?1.1:1.7,0)});}}
+    rbShelf(M,rg,S,{x:0,z:0,y:H,th:th,drop:drop,r:R*0.34,t:T,flat:RBC.flat[Math.floor(rg()*2)],m:R>6?15:R>3.5?13:11,tip:0,out:rbLobe(rg,a0,R*0.98,0,0,n===2?0.16:0.05)});}
+  else{const w=R*(0.2+0.05*rg()),lx=(rg()-0.5)*R*0.3,lz=(rg()-0.5)*R*0.3,Q=rbTrunk(M,rg,0,0,lx,lz,H,[[sink,w*2.3,0.8],[0.1,w*1.75,0.85],[H*0.2,w*1.1,0.7],[H*0.45,w*0.95,0.6],[H*0.75,w*0.85,0.52],[H*0.97,w*0.7,0.42]],C);hull(Q,1,2);hull(Q,2,4);
+    const n=R>7.5?5:R>4.5?4:R>3?3:2,a0=rg()*TAU,big=Math.floor(rg()*2);for(let i=0;i<n;i++){const u=i/(n-1),y=H*(1-0.68*Math.pow(u,0.9))+(i?(rg()-0.5)*H*0.06:0),s=y/H,a=a0+i*2.39996+(rg()-0.5)*0.5,q=R*(i?(i-1===big?1:0.84-0.3*u)*(0.92+0.16*rg()):0.66),r=w*0.55;
+      rbShelf(M,rg,S,{x:lx*s,z:lz*s,y:y,th:0.24+q*0.045,drop:q*(i?0.3:0.24),r:r,t:T.map(v=>v*(1-0.1*u)),m:q>5?13:q>3?11:9,tip:i?-0.03-0.05*rg():0.02,out:rbLobe(rg,a,q,r,1.5+0.5*rg(),i?0:0.22)});}
+    for(let i=0,k=R>4.5?1+Math.floor(rg()*2):0;i<k;i++){const y=H*(0.2+0.55*rg()),s=y/H,q=R*(0.3+0.16*rg());rbShelf(M,rg,S,{x:lx*s,z:lz*s,y:y,th:0.2+q*0.04,drop:q*0.36,r:w*0.55,t:T.map(v=>v*0.92),m:8,tip:-0.05,out:rbLobe(rg,rg()*TAU,q,w*0.55,1.3,0)});}}
+  return {M:M,S:S};}
+// the cell's: its own blocks in one mesh, and every block that reaches into it in its hash, so a plant's place sees the same ones whatever is loaded (chunks.js placeBigSolids)
+function rbCell(ch){if(!RB.on)return;const V=[];rbEach(ch.x0,ch.z0,ch.x0+CELL,ch.z0+CELL,b=>{const m=b.R*1.4;if(b.x+m<ch.x0||b.x-m>ch.x0+CELL||b.z+m<ch.z0||b.z-m>ch.z0+CELL)return;V.push(b);});if(!V.length)return;
+  const P=[];let nt=0;for(const b of V){const B=b.g||(b.g=rbBuild(b)),y=b.y+b.m*0.8;for(const s of B.S){const pl=new Float32Array(s.pl);for(let k=0;k<48;k+=4)pl[k+3]+=pl[k]*b.x+pl[k+1]*y+pl[k+2]*b.z;const x=s.x+b.x,sy=s.y+y,z=s.z+b.z,o={t:4,x:x,y:sy,z:z,pl:pl,br:s.br};ch.solids.push(o);hashAdd(ch,o,x-s.br,x+s.br,z-s.br,z+s.br);solidBound(ch,x,sy,z,s.br);}
+    if(b.x>=ch.x0&&b.x<ch.x0+CELL&&b.z>=ch.z0&&b.z<ch.z0+CELL){P.push([b,B.M,y]);nt+=B.M.p.length;}}
+  if(!nt)return;const pos=new Float32Array(nt),nor=new Float32Array(nt),col=new Float32Array(nt);let q=0;for(const [b,M,y] of P){for(let i=0;i<M.p.length;i+=3){pos[q+i]=M.p[i]+b.x-ch.ox;pos[q+i+1]=M.p[i+1]+y;pos[q+i+2]=M.p[i+2]+b.z-ch.oz;}nor.set(M.n,q);col.set(M.c,q);q+=M.p.length;}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('normal',new THREE.BufferAttribute(nor,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));
+  const im=shadowCaster(new THREE.InstancedMesh(g,MATSHELL,1),MATSHELL,ch.sphere);im.setMatrixAt(0,RB_ID);im.setColorAt(0,RB_W);im.frustumCulled=false;ch.group.add(im);ch.meshes.push(im);ch.blocks=im;} // one instance: the program the structures' rock already has
+const RB_ID=new THREE.Matrix4(),RB_W=new THREE.Color(1,1,1);
 
 // creatures_defs.js — species stats and where they spawn. This is the file to edit for ecology changes.
 // v11.55 (COMBAT.md): there are no hit points. hp keeps two meanings only — ≤1 is forage (dies at the touch), ≥1e8 is immortal (takes no wound);
@@ -15699,10 +15790,11 @@ const FF_=new Float32Array(NF);
 function* fineGrid(ch){const hf=ch.hf,S=new Float32Array(FG1*FG1),FQ_=new Uint8Array(CH_RES*CH_RES),FH_=new Uint8Array(CH_RES*GR),FV_=new Uint8Array(GR*CH_RES),W=FG1,N=CH_RES,x0=ch.i*FN,z0=ch.j*FN,
     ask=(a,b)=>{const n=b*W+a;hf[n]=sample((x0+a)*FSTP-HALF,(z0+b)*FSTP-HALF,FF_).h;S[n]=FF_[FI.sub];},mid=(n,p,q)=>{hf[n]=(hf[p]+hf[q])/2;S[n]=(S[p]+S[q])/2;},bent=(n,p,q)=>Math.abs(hf[n]-(hf[p]+hf[q])/2)>FINE.bend?1:0,
     turn=(n,e,k)=>k<1||k>N-1?0:Math.abs(hf[n-e]-2*hf[n]+hf[n+e]), // how far the ground turns at a point of the 4.5 m grid along a line of it (none is known at the line's ends: its own points alone say, so the cell across says the same)
+    near=ch.rf?(a,b)=>rbNear((x0+a)*FSTP-HALF,(z0+b)*FSTP-HALF):()=>false, // v11.438: round a block the ground is asked finely, for its foot, the sand's edge and the shade
     straight=(n,e,k)=>turn(n,e,k)<FINE.turn&&turn(n+e,e,k+1)<FINE.turn&&Math.abs(S[n+e]-S[n])<FINE.even; // a side whose line is straight before it and after it is not asked: most of the open floor
   for(let j=0;j<GR;j++)for(let i=0;i<GR;i++){const n=j*FM*W+i*FM;hf[n]=ch.hg[j*GR+i];S[n]=ch.fg[(j*GR+i)*NF+FI.sub];}
-  for(let j=0;j<GR;j++){for(let i=0;i<N;i++){const n=j*4*W+i*4;if(straight(n,4,i)){mid(n+2,n,n+4);FH_[j*N+i]=2;}else{ask(i*4+2,j*4);FH_[j*N+i]=bent(n+2,n,n+4)|(turn(n,4,i)>FINE.sharp||turn(n+4,4,i+1)>FINE.sharp?1:0);}}if(j%4===3)yield;}
-  for(let j=0;j<N;j++){for(let i=0;i<GR;i++){const n=j*4*W+i*4;if(straight(n,4*W,j)){mid(n+2*W,n,n+4*W);FV_[j*GR+i]=2;}else{ask(i*4,j*4+2);FV_[j*GR+i]=bent(n+2*W,n,n+4*W)|(turn(n,4*W,j)>FINE.sharp||turn(n+4*W,4*W,j+1)>FINE.sharp?1:0);}}if(j%4===3)yield;}
+  for(let j=0;j<GR;j++){for(let i=0;i<N;i++){const n=j*4*W+i*4;const w=near(i*4+2,j*4);if(!w&&straight(n,4,i)){mid(n+2,n,n+4);FH_[j*N+i]=2;}else{ask(i*4+2,j*4);FH_[j*N+i]=(w?1:0)|bent(n+2,n,n+4)|(turn(n,4,i)>FINE.sharp||turn(n+4,4,i+1)>FINE.sharp?1:0);}}if(j%4===3)yield;}
+  for(let j=0;j<N;j++){for(let i=0;i<GR;i++){const n=j*4*W+i*4;const w=near(i*4,j*4+2);if(!w&&straight(n,4*W,j)){mid(n+2*W,n,n+4*W);FV_[j*GR+i]=2;}else{ask(i*4,j*4+2);FV_[j*GR+i]=(w?1:0)|bent(n+2*W,n,n+4*W)|(turn(n,4*W,j)>FINE.sharp||turn(n+4*W,4*W,j+1)>FINE.sharp?1:0);}}if(j%4===3)yield;}
   for(let j=0;j<N;j++){for(let i=0;i<N;i++){const n=(j*4+2)*W+i*4+2,p=FH_[j*N+i],q=FH_[(j+1)*N+i],r=FV_[j*GR+i],s=FV_[j*GR+i+1];
     if(p&q&r&s&2){for(const T of [hf,S])T[n]=(T[n-2]+T[n+2]+T[n-2*W]+T[n+2*W])/2-(T[n-2*W-2]+T[n-2*W+2]+T[n+2*W-2]+T[n+2*W+2])/4;continue;} // the four sides carried in
     ask(i*4+2,j*4+2);FQ_[j*N+i]=(p|q|r|s)&1|bent(n,n-2,n+2)|bent(n,n-2*W,n+2*W);}if(j%4===3)yield;}
@@ -15871,7 +15963,7 @@ function* buildTerrain(ch,fine){const {S:FS_,Q:FQ_,H:FH_,V:FV_}=fine;
   for(let k=0;k<nv;k++){const n=VL[k],a=n%W,b=(n/W)|0;grad(a,b);const nx=-GR2[0],nz=-GR2[1],l=1/Math.sqrt(nx*nx+nz*nz+1);
     pos[k*3]=(ch.i*FN+a)*FSTP-HALF-ch.ox;pos[k*3+1]=hf[n];pos[k*3+2]=(ch.j*FN+b)*FSTP-HALF-ch.oz;nor[k*4]=32767*nx*l;nor[k*4+1]=32767*l;nor[k*4+2]=32767*nz*l;
     const i=Math.min(a>>2,CH_RES-1),j=Math.min(b>>2,CH_RES-1),u=a/4-i,v=b/4-j,p=j*GR+i,w0=(1-u)*(1-v),w1=u*(1-v),w2=(1-u)*v,w3=u*v,mix=(T,s,c)=>T[p*s+c]*w0+T[(p+1)*s+c]*w1+T[(p+GR)*s+c]*w2+T[(p+GR+1)*s+c]*w3; // the colours between the 4.5 m points, as a triangle would have them
-    for(let c=0;c<3;c++){gs[k*4+c]=clamp(mix(g2,6,c)*255/SRL.max,0,255);gr[k*4+c]=clamp(mix(g2,6,c+3)*255/SRL.max,0,255);}
+    const sh=ch.rf?255*rbAt((ch.i*FN+a)*FSTP-HALF,(ch.j*FN+b)*FSTP-HALF).shade:255;for(let c=0;c<3;c++){gs[k*4+c]=clamp(mix(g2,6,c)*sh/SRL.max,0,255);gr[k*4+c]=clamp(mix(g2,6,c+3)*sh/SRL.max,0,255);} // sh (v11.438): the light left under a block's ledges
     gs[k*4+3]=255*rk(a,b);gr[k*4+3]=128+127*mix(GE,1,0);if(wv){const q=w0>=w1&&w0>=w2&&w0>=w3?p:w1>=w2&&w1>=w3?p+1:w2>=w3?p+GR:p+GR+1;for(let c=0;c<3;c++)wv[k*4+c]=mix(tw,4,c);wv[k*4+3]=tw[q*4+3];} // the canopy's colour is three bytes in a number (world.js woodAt): the nearest point's
     far(a,b,FT,FTN,0);fh[k]=FT[0];for(let c=0;c<3;c++){fc[k*4+c]=clamp(FT[c+1]*255/SRL.max,0,255);fnn[k*4+c]=32767*FTN[c];}if(k%1500===1499)yield;}
   const tg=new THREE.BufferGeometry(),set=(n,a,s)=>tg.setAttribute(n,new THREE.BufferAttribute(a,s,!(a instanceof Float32Array)));
@@ -16172,7 +16264,7 @@ function* placeFloraType(ch,rng,f){
     if(cw>0.03)p=Math.max(p,leeW(x,z)*f.leePer/maxN);
     if(f.field)p*=fieldK(f.field,x,z);
     if(f.stand&&p>0)p*=standK(f.stand,x,z); // v11.234: the tidewood's stands — whole coasts bare, the big islands' shores most often held
-    if(rf&&p>0){const o=reefAt(x,z,ch.h(x,z),ch.f(x,z));p*=f.reach?Math.max(0,1-1.6*o.pot):(1-o.c)*(1-o.c);} // v11.404: nothing else stands where living coral covers the ground, and where coral does well there is no forest over it
+    if(rf&&p>0){const o=reefAt(x,z,ch.h(x,z),ch.f(x,z));p*=rbAt(x,z).in?0:f.reach?Math.max(0,1-1.6*o.pot):(1-o.c)*(1-o.c);} // v11.404: nothing else stands where living coral covers the ground, and where coral does well there is no forest over it
     if(f.succ&&p>0)p*=smooth(f.succ[0],f.succ[1],distAge(x,z,ch.f(x,z)[FI.expo],ch.h(x,z))); // v11.120: the age of the storm's clearing here (grow.js distAge)
     if(f.wood&&p>0){if(ch.h(x,z)<f.minH)p=0;else{const s=sample(x,z,WOOD_F);wh=s.h;p*=woodAt(x,z,s.h,ch.slope(x,z),WOOD_F,WOOD_P,0);}} // v11.180: the wood's cover (world.js woodAt), its canopy's height in WOOD_P for the scale below. v11.295: its fields and height at the tree, as far.js's copy reads them (to v11.294 the nearest vertex's: a flow's margin between two vertices split a tree from its copy); none under minH (the test below), no sample taken
     if(WS&&p>0&&WS.length&&!woodClear(WS,x,z))p=0; // v11.298: none within a colonnade's reach (world.js woodSites)
@@ -16439,7 +16531,7 @@ function* genChunk(i,j){
   const fine=yield* fineGrid(ch);finishGrid(ch);yield* buildTerrain(ch,fine);yield;yield* coralCell(ch);yield;
   // v11.22, the order: rock first (the structures' collision, the cliffs' ledges, the cell's blocks), then everything that grows, each
   // asking the hash before it stands (clearOf). One rng stream per entry (v11.2), so the order moves nothing
-  placeBigSolids(ch);yield;
+  placeBigSolids(ch);rbCell(ch);yield;
   yield* placeRockSolids(ch);yield;
   placeCliffs(ch,rng);yield;
   for(const f of FLORA){if(f.mat!==MATROCK||f.farRock)continue;yield* placeFloraType(ch,mulberry((((i*73856093)^(j*19349663)^hashStr(f.id))>>>0)),f);yield;}
@@ -16966,7 +17058,7 @@ function* bigsGen(i,j){
       if(h<0.5&&!f.fill)sc=Math.min(sc,(-(f.clear||12)-h)/(f.top-(f.sink||0)));if(sc<f.s[0]*0.5)continue; // the same test as bigPlace's, here so a rejection draws nothing more
       let yaw=rng()*TAU;const sx=f.sx?f.sx[0]+rng()*(f.sx[1]-f.sx[0]):1,sz=f.sx?f.sx[0]+rng()*(f.sx[1]-f.sx[0]):1;
       if(f.flow)yaw=flowYaw(x,z)+(yaw-Math.PI)*0.12; // a reef mound lies along the current, a drowned reef along the contour (reef.js); the draw is kept so the stream is unchanged
-      const e=bigPlace(f,x,z,h,sc,yaw,sx,sz,f.s[0]*0.5);if(!e)continue;
+      const e=bigPlace(f,x,z,h,sc,yaw,sx,sz,f.s[0]*0.5);if(!e||rbKeep(x,z))continue; /* v11.438: a reef block has the place */
       let tc=f.tints[Math.floor(rng()*f.tints.length)];if(f.tints===ROCKT)tc=rockTint(tc,h,s.f); // v11.396: the rock of the place (world.js rockAt)
       const ja=0.85+rng()*0.25,jb=0.85+rng()*0.25,jc=0.85+rng()*0.25,gr=f.mat===MATROCK;e.col=[tc[0]*ja,tc[1]*(gr?ja:jb),tc[2]*(gr?ja:jc)];L.push(e); /* gr (v11.395): basalt by its brightness alone, chunks.js makeInstanced */
     }
@@ -18827,7 +18919,6 @@ const shM=oneP(new THREE.ShaderMaterial({uniforms:shU,transparent:true,depthWrit
     'void main(){float w=1.0-abs(vU.x*2.0-1.0);w*=w;float pr=smoothstep(0.0,0.14,vV)*exp(-vV*2.4);float fl=1.0;'+
     'float d=vD;float tn=exp(-uFogD*uFogD*d*d);float ex=mix(exp(-uFogP.x*d),tn,uFogP.y)'+FOG_CUT_GLSL+';gl_FragColor=vec4(uCol*(uK*vA*w*pr*fl*ex),1.0);}'}));
 const shafts=new THREE.Mesh(shG,shM);shafts.frustumCulled=false;shafts.renderOrder=0;shafts.visible=false;scene.add(shafts); // renderOrder 0 (v11.50.3; was -3): after the surface, which is -1 under water and writes depth. Drawn before it, a shaft was erased wherever the surface was drawn over it — the whole far water above the horizon line — and survived only on the far kelp crowns and the floor, which sit in front of the surface: the person's white patch the shape of a shaft, made of crowns (15 Sep). After the surface its light lies over the water and the crowns alike; before the fume and the rain (2)
-function shHash(i,j,k){let n=(Math.imul(i,73856093)^Math.imul(j,19349663)^Math.imul(k,83492791))|0;n=Math.imul(n^(n>>>13),1274126177);n=(n^(n>>>16))>>>0;return n/4294967296;}
 function updateShafts(above,wk){
   const K=SKY,on=!above&&SUN_W[3]>0.02&&wk>0.01&&K.skyL>0.01&&FX.shafts;shafts.visible=on;if(!on)return;
   const sx=SUN_W[0],sy=Math.max(SUN_W[1],0.2),sz=SUN_W[2],hl=Math.hypot(sx,sz),ax=hl>1e-4?sx/hl:0,az=hl>1e-4?sz/hl:0;
@@ -20592,9 +20683,10 @@ const whirlAir=whirlLook(); // v11.385 (whirl.js): the bubbles a whirlpool takes
 // cloudLight, airglow, twilight, lagoon (v11.178, atmosphere.js CL_LIT, AIRGLOW, TWI, LAGOON; the sky in the world's palette): the clouds lit by the light that reaches them (grey bases,
 // dark starless shapes at night) with the bands' edges eased; the night sky's own glow, brighter toward the horizon; the planet's shadow and the pink band opposite a
 // low sun; a base over shallow water tinted by it. Off, each as v11.177. With tone on, the dome takes the tone curve too since v11.178.
+// reef (v11.438; the person: "a variety of choices to add … or remove so we can tweak it until it looks right"): the reef's pieces, and under it how much of each form there is (coral.js RC.amt), live. What is settled on goes into the forms' own shares and the sliders go.
 // A switch is one line to add: a key in FX_DEF, a row in FX_LIST, and the system reading FX.key where it draws.
-const FX_LIST=[['autoRes','hold the frame'],['freeLook','free look'],['camFx','camera shake'],['caustics','caustics'],['refract','refraction'],['pixel','pixel light'],['texels','texels'],['texelLight','banded light'],['shadows','shadows'],['statics','world shadows'],['ground','ground shadows'],['sharp','sharp shadows'],['shafts','light shafts'],['plight','own light'],['spectral','per-channel colour'],['crest','crest light'],['halo','halo'],['murk','murk'],['shore','shore foam'],['deep','dark deep'],['dusk','dusk light'],['dlight','depth light'],['mirror','dim mirror'],['rim','window rim'],['winD','window depth'],['golden','golden water'],['warm','warm sun'],['tone','soft highlights'],['eyes','night eyes'],['biolum','bioluminescence'],['snow','marine snow'],['rain','rain'],['clouds','clouds'],['cloudLight','cloud light'],['lagoon','lagoon glow'],['airglow','airglow'],['twilight','twilight bands'],['blood','blood'],['debris','debris'],['flush','flush'],['vignette','vignette']];
-const FX_DEF={autoRes:true,freeLook:true,camFx:true,caustics:true,cauK:1,pixel:false,texels:false,texelLight:true,shadows:Q.tier!=='low',statics:false,ground:false,sharp:false,shafts:true,snow:true,rain:true,clouds:true,blood:true,debris:true,flush:false,vignette:true,plight:true,eyes:true,biolum:true,refract:true,refrK:1,spectral:true,specK:1,crest:true,crestK:1,halo:true,haloK:1,murk:true,murkK:1,shore:true,shoreK:1,deep:true,dlight:true,dusk:true,mirror:true,rim:true,winD:true,warm:true,tone:true,golden:true,cloudLight:true,airglow:true,twilight:true,lagoon:true}; // shadows: off on the low tier (a phone) until measured there; statics, ground (v11.30): the world's own shadows — the flora, rock and structures, and the terrain — off until measured (scene.js updateShadowS); sharp: both shadow maps at twice the size (scene.js shadowSize)
+const FX_LIST=[['reef','the reef'],['autoRes','hold the frame'],['freeLook','free look'],['camFx','camera shake'],['caustics','caustics'],['refract','refraction'],['pixel','pixel light'],['texels','texels'],['texelLight','banded light'],['shadows','shadows'],['statics','world shadows'],['ground','ground shadows'],['sharp','sharp shadows'],['shafts','light shafts'],['plight','own light'],['spectral','per-channel colour'],['crest','crest light'],['halo','halo'],['murk','murk'],['shore','shore foam'],['deep','dark deep'],['dusk','dusk light'],['dlight','depth light'],['mirror','dim mirror'],['rim','window rim'],['winD','window depth'],['golden','golden water'],['warm','warm sun'],['tone','soft highlights'],['eyes','night eyes'],['biolum','bioluminescence'],['snow','marine snow'],['rain','rain'],['clouds','clouds'],['cloudLight','cloud light'],['lagoon','lagoon glow'],['airglow','airglow'],['twilight','twilight bands'],['blood','blood'],['debris','debris'],['flush','flush'],['vignette','vignette']];
+const FX_DEF={autoRes:true,reef:true,lvShelf:0.2,lvDome:0.15,lvRed:0.6,lvBush:0,lvHead:0,lvMat:0,freeLook:true,camFx:true,caustics:true,cauK:1,pixel:false,texels:false,texelLight:true,shadows:Q.tier!=='low',statics:false,ground:false,sharp:false,shafts:true,snow:true,rain:true,clouds:true,blood:true,debris:true,flush:false,vignette:true,plight:true,eyes:true,biolum:true,refract:true,refrK:1,spectral:true,specK:1,crest:true,crestK:1,halo:true,haloK:1,murk:true,murkK:1,shore:true,shoreK:1,deep:true,dlight:true,dusk:true,mirror:true,rim:true,winD:true,warm:true,tone:true,golden:true,cloudLight:true,airglow:true,twilight:true,lagoon:true}; // shadows: off on the low tier (a phone) until measured there; statics, ground (v11.30): the world's own shadows — the flora, rock and structures, and the terrain — off until measured (scene.js updateShadowS); sharp: both shadow maps at twice the size (scene.js shadowSize)
 // The low tier's own (v11.203; the person, 21 Nov 2026: "Low verdict yes, turn off effects that kill performance. It's not low if you can't run it
 // on a low device"): the switches that cost a weak GPU most (test/fxcost.js, FX_LOW_OFF) start off on the low tier, and the low tier keeps its own
 // choices (FX_LS: 'tethys.fx.low'), so what was switched on for the high tier never follows a machine down to the low one.
@@ -20612,13 +20704,13 @@ const fxEl=document.getElementById('fx'),fxListEl=document.getElementById('fxlis
 let fxOpen=false;
 function murkApply(){FOG_MURK[0]=FX.murk?FX.murkK:0;FOG_MURK[1]=FX.golden?1:0;} // y (v11.176): golden water's glow // (v11.167) the murk's strength (scene.js FOG_MURK)
 function specApply(){const k=FX.spectral?FX.specK:0;FOG_SPEC[0]=SPECTRAL.k[0]*k;FOG_SPEC[1]=SPECTRAL.k[1]*k;FOG_SPEC[2]=0;FOG_SPEC[3]=SPECTRAL.view;} // (v11.164) the per-channel colour's uniform (scene.js FOG_SPEC): world.js SPECTRAL × the slider, 0 off
-function fxApply(){specApply();murkApply();DEEP_U[2]=FX.deep?DEEP.on:0;DEEP_U[3]=FX.dlight?1:0;FOG_SKD[3]=FX.tone?1:0;VIG[2]=FX.vignette?VIG_A:0;pixU.value=FX.pixel?1:0;texU.value=FX.texels?1:0;texLU.value=FX.texelLight?1:0;if(typeof wasAbove==='boolean')applyFog(wasAbove);shadowDirty();} // a switch changes the world map's caster set // the fog's light block reads FX (LIGHT_K); before the first frame applyFog runs on its own
-const FX_SLIDERS={caustics:['brightness','cauK',0,2,0.05],refract:['wobble','refrK',0,3,0.05],spectral:['strength','specK',0,12,0.25],crest:['strength','crestK',0,2,0.05],halo:['strength','haloK',0,3,0.05],murk:['strength','murkK',0,1,0.05],shore:['strength','shoreK',0,2,0.05]}; // refract (v11.51): the underside's refraction of the frame (atmosphere.js REFR_*), wobble a multiplier on REFR_K // a slider under a switch (v11.38.1, the person's ask): [label, key, min, max, step]; the key is a number in FX_DEF and persists with the switches
-function fxRender(){fxListEl.innerHTML=FX_LIST.map(e=>{let h='<div class="row'+(FX[e[0]]?'':' off')+'" data-k="'+e[0]+'"><span>'+e[1]+'</span><b>'+(FX[e[0]]?'on':'off')+'</b></div>';const s=FX_SLIDERS[e[0]];if(s)h+='<div class="row sl"><span>'+s[0]+'</span><input type="range" data-s="'+s[1]+'" min="'+s[2]+'" max="'+s[3]+'" step="'+s[4]+'" value="'+FX[s[1]]+'"><b>'+FX[s[1]].toFixed(2)+'</b></div>';return h;}).join('');}
+function fxApply(){reefAmt();specApply();murkApply();DEEP_U[2]=FX.deep?DEEP.on:0;DEEP_U[3]=FX.dlight?1:0;FOG_SKD[3]=FX.tone?1:0;VIG[2]=FX.vignette?VIG_A:0;pixU.value=FX.pixel?1:0;texU.value=FX.texels?1:0;texLU.value=FX.texelLight?1:0;if(typeof wasAbove==='boolean')applyFog(wasAbove);shadowDirty();} // a switch changes the world map's caster set // the fog's light block reads FX (LIGHT_K); before the first frame applyFog runs on its own
+const FX_SLIDERS={reef:[['shelves','lvShelf'],['domes','lvDome'],['red shelves','lvRed'],['thickets','lvBush'],['heads','lvHead'],['mats','lvMat']].map(q=>[q[0],q[1],0,1,0.05]),caustics:['brightness','cauK',0,2,0.05],refract:['wobble','refrK',0,3,0.05],spectral:['strength','specK',0,12,0.25],crest:['strength','crestK',0,2,0.05],halo:['strength','haloK',0,3,0.05],murk:['strength','murkK',0,1,0.05],shore:['strength','shoreK',0,2,0.05]}; // refract (v11.51): the underside's refraction of the frame (atmosphere.js REFR_*), wobble a multiplier on REFR_K // a slider under a switch (v11.38.1, the person's ask): [label, key, min, max, step]; the key is a number in FX_DEF and persists with the switches
+function fxRender(){fxListEl.innerHTML=FX_LIST.map(e=>{let h='<div class="row'+(FX[e[0]]?'':' off')+'" data-k="'+e[0]+'"><span>'+e[1]+'</span><b>'+(FX[e[0]]?'on':'off')+'</b></div>';const S=FX_SLIDERS[e[0]];for(const s of !S?[]:Array.isArray(S[0])?S:[S])h+='<div class="row sl"><span>'+s[0]+'</span><input type="range" data-s="'+s[1]+'" min="'+s[2]+'" max="'+s[3]+'" step="'+s[4]+'" value="'+FX[s[1]]+'"><b>'+FX[s[1]].toFixed(2)+'</b></div>';return h;}).join('');}
 function fxToggle(k){if(!(k in FX_DEF))return;FX[k]=!FX[k];fxSave();fxApply();fxRender();}
 function fxShow(on){if(on===fxOpen)return;fxOpen=on;fxEl.classList.toggle('on',on);if(on){fxRender();if(mode==='play'&&locked)unlock();}else if(mode==='play'&&!isTouch)tryLock();}
 function updateFX(){if(fxOpen&&mode!=='menu'&&mode!=='play')fxShow(false);} // the list closes on the way into the bestiary or the lab (v11.47: the menu's `effects` word is gone — `options` on the menu opens it, menu.js)
-fxListEl.addEventListener('input',e=>{const el=e.target;if(!(el.dataset&&el.dataset.s))return;FX[el.dataset.s]=+el.value;el.nextElementSibling.textContent=(+el.value).toFixed(2);specApply();murkApply();fxSave();}); // specApply: the one slider read through a uniform the CPU writes (v11.164) // a slider: live, saved, read where the system draws
+fxListEl.addEventListener('input',e=>{const el=e.target;if(!(el.dataset&&el.dataset.s))return;FX[el.dataset.s]=+el.value;el.nextElementSibling.textContent=(+el.value).toFixed(2);specApply();murkApply();reefAmt();fxSave();}); // specApply: the one slider read through a uniform the CPU writes (v11.164) // a slider: live, saved, read where the system draws
 fxListEl.addEventListener('click',e=>{let el=e.target;if(el.tagName==='INPUT')return;while(el&&el!==fxListEl&&!(el.dataset&&el.dataset.k))el=el.parentNode;if(el&&el!==fxListEl&&el.dataset&&el.dataset.k)fxToggle(el.dataset.k);});
 addEventListener('keydown',e=>{if(e.code==='KeyE'&&(mode==='menu'||mode==='play'))fxShow(!fxOpen);else if(e.code==='Escape'&&fxOpen){fxShow(false);e.preventDefault();}}); // the default prevented: menu.js's esc (play to the menu) runs after this and stands down
 document.addEventListener('pointerlockchange',()=>{if(fxOpen&&document.pointerLockElement===canvas)fxShow(false);}); // a click on the canvas took the pointer back: the list is done with
