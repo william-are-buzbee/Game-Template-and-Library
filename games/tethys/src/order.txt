@@ -21,6 +21,7 @@ flora
 reef
 coral
 block
+rim
 creatures_defs
 audio
 creatures_ai

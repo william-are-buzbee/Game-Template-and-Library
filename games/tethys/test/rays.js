@@ -1,0 +1,4 @@
+// test/rays.js — a ray against a shape's faces (block.js, rim.js): p its corners, N their normals, from o along d. The first face met: under 0 seen from its front, over 0 from its back (the shape is open there), 0 nothing met. With all: how many more backs than fronts lie that way, over 0 from inside it
+'use strict';
+module.exports=(p,N,o,d,all)=>{let best=1e9,face=0,net=0;for(let i=0;i<p.length;i+=9){const a=N[i],b=N[i+1],c=N[i+2],dn=d[0]*a+d[1]*b+d[2]*c;if(Math.abs(dn)<1e-9)continue;const u=((p[i]-o[0])*a+(p[i+1]-o[1])*b+(p[i+2]-o[2])*c)/dn;if(u<=0||(!all&&u>=best))continue;const x=o[0]+d[0]*u,y=o[1]+d[1]*u,z=o[2]+d[2]*u;let inn=true;
+      for(let k=0;k<3&&inn;k++){const e=i+k*3,f=i+(k+1)%3*3,ex=p[f]-p[e],ey=p[f+1]-p[e+1],ez=p[f+2]-p[e+2],wx=x-p[e],wy=y-p[e+1],wz=z-p[e+2];inn=(ey*wz-ez*wy)*a+(ez*wx-ex*wz)*b+(ex*wy-ey*wx)*c>=-1e-7;}if(inn){best=u;face=dn;net+=dn>0?1:-1;}}return all?net:face;};
