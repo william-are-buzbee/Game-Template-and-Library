@@ -22,6 +22,7 @@ reef
 coral
 block
 rim
+canyon
 creatures_defs
 audio
 creatures_ai
