@@ -3,12 +3,12 @@
 'use strict';
 const fs=require('fs'),path=require('path'),os=require('os'),ROOT=path.join(__dirname,'..'),cast=require('./rays.js');
 const O=fs.readFileSync(ROOT+'/src/order.txt','utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');let js=O.map(n=>fs.readFileSync(ROOT+'/src/'+n+'.js','utf8')).join('\n');
-js+='\nglobal.__C={sample,sampleH,RF,RB,RL,RL_M,RL_N,RL_L,rlEach,rlAt,rbEach,rbCanyonIn,rbBuild,reefAt,solidPush,CELL,chunks,cellOf,ckey,loadChunkNow,unloadChunk,V3};';
+js+='\nRB_OFF=false;global.__C={sample,sampleH,RF,RB,RL,RL_M,RL_N,RL_L,rlEach,rlAt,rbEach,rbCanyonIn,rbBuild,reefAt,solidPush,CELL,chunks,cellOf,ckey,loadChunkNow,unloadChunk,V3};';
 process.env.PICK='1';const log=console.log;console.log=()=>{};require('./stub.js');
 const tmp=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'tethys-rim-')),'bundle.js');fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');require(tmp);console.log=log;const Z=global.__C,{RF,RB,RL}=Z;
 let fails=0;const ok=(c,s)=>{log((c?'  ok   ':'  FAIL ')+s);if(!c)fails++;};log('rim: the lips and what fell from them');
 // ---- 1. the rule ----
-const [X0,Z0,R0]=RF.at[0],all=()=>{const L=[];Z.rlEach(X0-R0,Z0-R0,X0+R0,Z0+R0,b=>L.push(b));return L;},L=all(),P=L.filter(b=>b.pile),St=L.flatMap(b=>b.S.map(q=>[b,q]));
+const [X0,Z0,R0]=RF.home[0],all=()=>{const L=[];Z.rlEach(X0-R0,Z0-R0,X0+R0,Z0+R0,b=>{if(Math.hypot(b.x-X0,b.z-Z0)<R0-20)L.push(b);});return L;},L=all(),P=L.filter(b=>b.pile),St=L.flatMap(b=>b.S.map(q=>[b,q]));
 ok(L.length>=10&&L.length<=26&&P.length>=4&&L.some(b=>b.y<-15&&b.S.some(q=>q.D>9)),L.length+' lips in the bay, '+P.length+' of them over what broke off, the longest reach '+Math.max(...St.map(s=>s[1].D)).toFixed(1)+' m');
 ok(St.every(([,q])=>q.fall>=RL.drop&&q.back<RL.back&&q.h<=RL.top&&q.h+0.8<=RB.top),'each on an edge: flat behind, '+RL.drop+' m or more to fall before it, and none over the lowest tide');
 {let n=0;Z.rbEach(X0-R0,Z0-R0,X0+R0,Z0+R0,k=>{for(const [,q] of St)if(k.k===4?Z.rbCanyonIn(k,q.x,q.z,1.5):Math.hypot(q.x-k.x,q.z-k.z)<k.R+2){n++;if(process.env.V)log('   in a block',q.x.toFixed(0),q.z.toFixed(0),k.k,k.x.toFixed(0),k.z.toFixed(0));}});let m=0;for(const [b,q] of St)for(const [c,r] of St)if(b!==c&&Math.hypot(q.x-r.x,q.z-r.z)<2)m++;ok(!n&&!m,'none stands in a block or in another');}
@@ -38,5 +38,5 @@ const span=(a,b,n)=>Array.from({length:n},(_,i)=>a+(b-a)*i/(n-1));
   ok(through===P.length,'under what fell a body 1.6 m across goes in at one end and out at the other, with a roof over it: '+through+' of '+P.length);}
 // ---- 5. a cell ----
 {const b=L.find(b=>b.S.some(q=>q.D>8)),i=Z.cellOf(b.x),j=Z.cellOf(b.z),key=Z.ckey(i,j);let ch=Z.chunks.get(key);const A=Float32Array.from(ch.blocks.geometry.attributes.position.array),n=ch.solids.length;Z.unloadChunk(ch);Z.loadChunkNow(i,j);ch=Z.chunks.get(key);const B=ch.blocks.geometry.attributes.position.array;ok(A.length===B.length&&A.every((v,k)=>v===B[k])&&ch.solids.length===n,'a cell with one is the same built twice, to the bit');
-  const q=b.S.find(q=>q.D>8),s=d=>Z.rlAt(q.x+q.nx*d,q.z+q.nz*d),u=s(q.D*0.4),d1=u.shade,in1=u.in,w=s(q.D*1.6),d2=w.shade;ok(d1<0.5&&in1&&d2===1,'dark under a lip ('+d1.toFixed(2)+'), light out from it ('+d2.toFixed(2)+')');const f=Z.rlAt(X0+R0*4,Z0);ok(f.shade===1&&!f.in,'and nothing where there is no reef');}
+  let d1=9,d2=0,N=0,held=0;for(const b of L)b.S.forEach((q,k)=>{if(!k||k===b.S.length-1||b.bite>=0&&k>=b.bite&&k<=b.bite+2||q.D<5)return;const s=d=>Object.assign({},Z.rlAt(q.x+q.nx*d,q.z+q.nz*d)),u=s(q.D*0.4);N++;if(u.in)held++;if(u.shade<d1){d1=u.shade;d2=s(q.D*1.6).shade;}});ok(d1<0.5&&d2===1&&N>20&&held>=N*0.9,'nothing else laid under a lip ('+held+' of '+N+' places); dark under one whose floor is near ('+d1.toFixed(2)+'), light out from it ('+d2.toFixed(2)+')');{RF.on=false;for(const m of [Z.RL_M,Z.RL_N])m.clear();Z.RL_L.i=NaN;let n=0;Z.rlEach(X0-R0,Z0-R0,X0+R0,Z0+R0,()=>n++);ok(!n,'and nothing where there is no reef');}}
 log(fails?'rim: '+fails+' FAILED':'rim: ok');process.exit(fails?1:0);

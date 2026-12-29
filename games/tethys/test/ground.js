@@ -8,19 +8,21 @@ const fs=require('fs'),path=require('path'),os=require('os');
 const ROOT=path.join(__dirname,'..');
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
-js+='\nglobal.__G={sampleH,CELL,cellOf,genChunk,chunkIJ,chunks,ckey,rocksGen,REST_SLOPE,FINE,FLORA_BY_ID,ORIGIN};';
+js+='\nglobal.__G={sampleH,CELL,cellOf,genChunk,chunkIJ,chunks,ckey,rocksGen,REST_SLOPE,FINE,FLORA_BY_ID,ORIGIN,OS,osBare,osPlace};';
 const tmp=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'tethys-ground-')),'bundle.js');fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
 const log=console.log;console.log=()=>{};console.warn=()=>{};require('./stub.js');require(tmp);console.log=log;
 const Z=global.__G,C=Z.CELL;let fails=0;const ok=(c,m)=>{log((c?'  ok   ':'  FAIL ')+m);if(!c)fails++;};
 log('ground: the cells\' fine ground');
 const AT={cove:[5463,-2183],chutes:[5567,-1904],coast:[-5478,14187],wall:[-42629,-20629],slope:[8000,-6000],land:[-20930,-1330],open:[30000,30000],shallows:[87944,-16795],atoll:[109800,4000],lagoon:[109420,-6783]},all={},grids=new Map();
+// the old shore's cliff (v11.446; on every steep coast since v11.447, the slope's cell here): the ground folded by its own height, 9 to 19 m nearly upright in a step or two of the grid. A height off by a metre there is a hand's breadth across the face, so on it both are measured across the face, and the open ground keeps its own limits
+const fold=(x,z)=>Z.osPlace(x,z)>0&&[[0,0],[2,0],[-2,0],[0,2],[0,-2]].some(([a,b])=>Math.abs(Z.sampleH(x+a,z+b)-Z.osBare(()=>Z.sampleH(x+a,z+b)))>0.5),cliff={n:0,drawn:0,world:0};
 const run=(i,j)=>{const g=Z.genChunk(i,j);while(!g.next().done);return Z.chunkIJ(i,j);};
 let off=0,steep=0,blocks=0,fallen=0,hang=0;
 for(const k in AT){const ci=Z.cellOf(AT[k][0]),cj=Z.cellOf(AT[k][1]),B=[[0,0],[1,0],[0,1]].map(d=>run(ci+d[0],cj+d[1]));
   const T=B.map(ch=>{const g=ch.terrain.geometry,p=g.attributes.position.array,x=g.index.array,E=new Map();let down=0,area=0,open=0,over=0,apart=0;
     for(let t=0;t<x.length;t+=3){const a=x[t]*3,b=x[t+1]*3,c=x[t+2]*3,ny=(p[b+2]-p[a+2])*(p[c]-p[a])-(p[b]-p[a])*(p[c+2]-p[a+2]);if(!(ny>1e-9))down++;area+=ny/2;
       for(const [s,e] of [[x[t],x[t+1]],[x[t+1],x[t+2]],[x[t+2],x[t]]]){const q=s<e?s*1e6+e:e*1e6+s;E.set(q,(E.get(q)||0)+1);}
-      apart=Math.max(apart,Math.abs(ch.h(ch.ox+(p[a]+p[b]+p[c])/3,ch.oz+(p[a+2]+p[b+2]+p[c+2])/3)-(p[a+1]+p[b+1]+p[c+1])/3));}
+      const mx=ch.ox+(p[a]+p[b]+p[c])/3,mz=ch.oz+(p[a+2]+p[b+2]+p[c+2])/3,d=Math.abs(ch.h(mx,mz)-(p[a+1]+p[b+1]+p[c+1])/3);if(d>0.35&&fold(mx,mz)){const ux=p[b]-p[a],uy=p[b+1]-p[a+1],uz=p[b+2]-p[a+2],vx=p[c]-p[a],vy=p[c+1]-p[a+1],vz=p[c+2]-p[a+2];cliff.n++;cliff.drawn=Math.max(cliff.drawn,d*Math.abs(uz*vx-ux*vz)/Math.hypot(uy*vz-uz*vy,uz*vx-ux*vz,ux*vy-uy*vx));}else apart=Math.max(apart,d);}
     const X0=ch.x0-ch.ox,Z0=ch.z0-ch.oz,rim=new Set();for(const [q,n] of E){if(n===2)continue;if(n>2){over++;continue;}const a=Math.floor(q/1e6)*3,b=(q%1e6)*3,on=(c,v)=>Math.abs(p[a+c]-v)<1e-2&&Math.abs(p[b+c]-v)<1e-2;if(on(0,X0)||on(0,X0+C)||on(2,Z0)||on(2,Z0+C)){rim.add(a/3);rim.add(b/3);}else open++;}
     return {ch,g,p,n:x.length/3,down,open,over,area:area/C/C,apart,rim:[...rim]};});
   ok(T.every(t=>!t.down&&!t.open&&!t.over&&Math.abs(t.area-1)<1e-4),k+': '+T.map(t=>t.n).join(', ')+' triangles, none facing down ('+T.map(t=>t.down)+'), no edge open ('+T.map(t=>t.open)+') or shared by three ('+T.map(t=>t.over)+'), the cell covered once ('+T.map(t=>t.area.toFixed(5))+')');
@@ -29,7 +31,7 @@ for(const k in AT){const ci=Z.cellOf(AT[k][0]),cj=Z.cellOf(AT[k][1]),B=[[0,0],[1
     for(const [z,i] of a){const q=b.get(z);if(q===undefined){D.miss++;continue;}D.h=Math.max(D.h,Math.abs(A.p[i*3+1]-t.p[q*3+1]));
       for(const [nm,key] of [['normal','n'],['aSand','c'],['aRock','c']]){const m=A.g.attributes[nm].array,w=t.g.attributes[nm].array;for(let e=0;e<(key==='n'?3:4);e++)D[key]=Math.max(D[key],Math.abs(m[i*4+e]-w[q*4+e]));}}}
   ok(pts>=194&&!D.miss&&D.h<1e-5&&D.n<=1&&D.c<=1,'  across its two edges '+pts+' points, '+D.miss+' missing on one side; height within '+D.h.toExponential(0)+' m, normal '+D.n+' of 32767, colour '+D.c+' of 255');
-  all[k]=T;let e=0;for(let q=0;q<4000;q++){const x=A.ch.x0+((q*0.618034)%1)*C,z=A.ch.z0+((q*0.754878)%1)*C;e=Math.max(e,Math.abs(A.ch.h(x,z)-Z.sampleH(x,z)));}off=Math.max(off,e);
+  all[k]=T;let e=0;for(let q=0;q<4000;q++){const x=A.ch.x0+((q*0.618034)%1)*C,z=A.ch.z0+((q*0.754878)%1)*C;const d=Math.abs(A.ch.h(x,z)-Z.sampleH(x,z));if(d>1.2&&fold(x,z))cliff.world=Math.max(cliff.world,d/Math.hypot(1,A.ch.h(x+0.5,z)-A.ch.h(x-0.5,z),A.ch.h(x,z+0.5)-A.ch.h(x,z-0.5)));else e=Math.max(e,d);}off=Math.max(off,e);
   grids.set(k,Float32Array.from(A.ch.hf));
   const slope=(x,z,r)=>{const R=Math.max(2,r);return Math.hypot(Z.sampleH(x+R,z)-Z.sampleH(x-R,z),Z.sampleH(x,z+R)-Z.sampleH(x,z-R))/(2*R);};
   for(const d of [[0,0],[1,0],[0,1]]){const g=Z.rocksGen(ci+d[0],cj+d[1]);let r;do r=g.next();while(!r.done);for(const s of r.value){blocks++;const e=s.m.elements;if(slope(s.x,s.z,Math.hypot(e[4],e[5],e[6]))>Z.REST_SLOPE+0.02)steep++;}}
@@ -37,6 +39,7 @@ for(const k in AT){const ci=Z.cellOf(AT[k][0]),cj=Z.cellOf(AT[k][1]),B=[[0,0],[1
 const worst=Math.max(...Object.values(all).flat().map(t=>t.apart));
 ok(worst<0.35,'what is drawn is what is stood on: ch.h at every triangle\'s middle within '+worst.toFixed(2)+' m of the triangle (a square\'s middle against its two triangles)');
 ok(off<1.2,'and it is the world\'s own ground: sampleH within '+off.toFixed(2)+' m at '+(4000*Object.keys(AT).length).toLocaleString('en')+' points');
+ok(cliff.n>20&&cliff.drawn<1.3&&cliff.world<0.5,'on the old shore\'s cliff, across its face: what is drawn within '+cliff.drawn.toFixed(2)+' m of what is stood on (over 0.35 up and down at '+cliff.n+' triangles), and the ground within '+cliff.world.toFixed(2)+' of the world\'s');
 ok(all.open[0].n<8000&&all.chutes[0].n>4*all.open[0].n,'points where the ground bends: '+all.open[0].n+' triangles on the open floor, '+all.chutes[0].n+' in the chutes');
 ok(blocks>100&&steep===0,blocks+' boulders, '+steep+' on ground steeper than '+Z.REST_SLOPE);
 ok(fallen>10&&hang===0,fallen+' fallen blocks at the walls\' feet, '+hang+' clear of the ground');

@@ -697,7 +697,7 @@ const SENSE={sil:1.5, // decades of light a body straight over the eye is seen a
 // the weed's cover at a body (0..1): the stalks' envelope where it is (STATION.canopy, the stipe's own), read once a second a body (c.cov, c.covT; the
 // player's in PL_COV) — the kelp stands from the floor to the surface, so inside its envelope the whole column is in it
 const PL_COV={v:0,t:-1};
-function weedAt(x,z){const ch=chunkAt(x,z);if(!ch)return 0;return envW(STATION.canopy.env,ch.h(x,z),0,ch.f(x,z));}
+function weedAt(x,z){const ch=chunkAt(x,z);if(!ch)return 0;const h=ch.h(x,z),f=ch.f(x,z);return envW(STATION.canopy.env,h,0,f)*reefWood(h,f);} // v11.447: and no stalks stand where a reef does well
 function coverOf(o){if(o===player){if(t-PL_COV.t>1){PL_COV.t=t;PL_COV.v=weedAt(player.pos.x,player.pos.z);}return PL_COV.v;}
   if(!(t-o.covT<=1)){o.covT=t;o.cov=o.den&&inDen(o)?1:weedAt(o.pos.x,o.pos.z);}return o.cov;} // v11.232: in its den, covered (DEN)
 function sightOf(d,vy,o,dist){const E=d.eye;if(!E)return 0;if(o!==player&&o.inkT>INK.cool-INK.hide)return 0; /* v11.230: in its own ink cloud (INK) */const ty=o.pos.y;let lg=CK.lg0+Math.min(0,ty-TIDE)/LIGHT_P.dec;const el=(ty-vy)/(dist||1);if(el>0)lg+=SENSE.sil*el;

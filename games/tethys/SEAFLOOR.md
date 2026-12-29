@@ -76,8 +76,8 @@ Every item has a mechanism and a job for the life. Struck things (arches, the ma
 ### Sinking and tide (ours and the sill)
 
 - **Drowned terraces with notches.** Each still-stand cuts a wave notch and a bench; a sinking island stacks them. The bench is flat sand and
-  weed; the notch is an overhang the length of the terrace. The steps are built (world.js terraces); one notch and its
-  overhang are, off m168's first bay (v11.446, `CORAL.md` "The old shore"), and the spread takes it to the rest.
+  weed; the notch is an overhang the length of the terrace. The steps are built (world.js terraces); the lowest one's notch and
+  its overhang are too, wherever the slope is steep enough to have been cut (v11.446, v11.447, `CORAL.md` "The old shore").
 - **Tidal scour channels and ebb deltas.** With 6–9 m of tide the water leaving the lagoon cuts channels through the passes and the flats and
   dumps ebb deltas outside them. The channel is the current's road, bare and fast; the delta is where the filter feeders sit.
 - **Blue holes.** Terrace limestone or old reef dissolved during a low stand leaves vertical shafts: still, stratified, often anoxic at the
@@ -109,7 +109,7 @@ Every item has a mechanism and a job for the life. Struck things (arches, the ma
 
 ### Ranked, by ecology per unit of work
 
-1. Lava tubes. 2. The terrace notch (one built, v11.446). 3. Tidal channels with ebb deltas. 4. One canyon per island. 5. The slide blocks on the plain.
+1. Lava tubes. 2. The terrace notch (the old shore's built, v11.447). 3. Tidal channels with ebb deltas. 4. One canyon per island. 5. The slide blocks on the plain.
 Each is a habitat none of the others provide and each falls out of a field or an island record that exists. Blue holes and the extra pits are
 the cheapest surprises for a swimmer. (Agreed in full by the person, 15 Sep 2026.)
 

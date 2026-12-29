@@ -12,7 +12,7 @@ it grows on); beside `REEF.md` (the single giants) and `SEAFLOOR.md`. **Built as
 4. **The style, on seeing the first pass, which was smooth** ("I am super impressed at the wall"): *"The coral looks actually much better from afar, being a lower poly at that point, than it does up close … it has to really be more like Tethys style of art."* Then,
    shown a cut one beside it: *"yeah the low poly looks better"*; the crust of the wall, *"smooth"*; the heads, still *"a little odd"* at that point; the plates, *"the stalked caps looks great"*.
 5. **On swimming through the cut one:** *"Wow, much better … Still needs work, especially on pop in and the fact that it vanishes within your view and has noticeable pop in when you get close. The microbial mats underneath the lower poly structures have a texture to them that is richer than the low poly above and ought to have
-   the same art style. Otherwise they look much better. great work. go ahead and apply it to the whole world."* The mats are the pink crust. So answer 4's smooth crust is over, and `RF.at` can go.
+   the same art style. Otherwise they look much better. great work. go ahead and apply it to the whole world."* The mats are the pink crust. So answer 4's smooth crust is over, and `RF.at` can go (it went in v11.447).
 
 **So the line is: the ground is smooth, and what lives on it is cut.** All 110 of the plants' shapes are flat-faced, their faces 0.4 m wide in the middle; the coral was the only living thing that was not. The crust is a living skin on dead frame, so it is cut too, with no grain.
 
@@ -179,11 +179,11 @@ At 12 m tall and 22 across they were mugs, and from the side bunkers. A boiler i
 
 ## The old shore (v11.446)
 
-The person, 29 Dec 2026, asked what stands deeper than the reef: *"What goes there now? From a believability perspective?"* Offered the shore of the last ice age: *"A dead drowned reef is fantastic, that provides such a unique reason to go deeper. I love it. It's believable, and from what I know, no plant life can really grow down there beyond red light absorbers right?"* And: *"the old shoreline which will be so cool to see."*
+The person, 29 Dec 2026, asked what stands deeper than the reef: *"What goes there now? From a believability perspective?"* Offered the shore of the last ice age: *"A dead drowned reef is fantastic, that provides such a unique reason to go deeper. I love it. It's believable, and from what I know, no plant life can really grow down there beyond red light absorbers right?"* And: *"the old shoreline which will be so cool to see."* On it built: *"I love the drowned reef so much."* So the spread (v11.447, below) took it to every coast steep enough to have been cut.
 
 **The cause is the world's own.** Its history of the sea (region.js `rgSea`) has it at -128 m 32 thousand years ago, within 35 m of that for some twenty thousand years, and 84 m higher six thousand years after. That is fourteen metres in a thousand years, and few reefs have ever kept up with ten, so what had been built at that shore was left in the dark as it stood. Earth's old shore of the same age lies at about the same depth, 120 to 135 m.
 
-**Where.** `OS.at`: 720 m across, seaward of the first bay, from about 105 to 165 m down. The slope between, 70 to 105 m, is nearly bare sand and stays so: the emptiness makes the shelf a find.
+**Where.** To v11.446 one place, `OS.home`: 720 m across, seaward of the first bay, from about 105 to 165 m down. The slope between, 70 to 105 m, is nearly bare sand and stays so: the emptiness makes the shelf a find.
 
 **The ground** (`osLand`). The bare slope had no cliff in it, only a bench. Where its height crosses a line that wanders six metres either way, it is folded into a cliff of 9 to 19 m, with its foot at -131, three metres under that sea; then the platform the waves planed, running out to meet the old bench at -153. A line that wanders in height wanders far on a slope, so the cliff goes in and out in coves.
 
@@ -199,14 +199,26 @@ It is rock, and the rock is old reef. Its hard top standing proud of the face is
 
 **The light.** There is about a hundredth of the day at 130 m, so patches of colour do nothing. What reads is a pale edge with the dark under it, and shapes against the water.
 
-## The spread, agreed (29 Dec 2026)
+## The spread (agreed 29 Dec 2026, built in v11.447)
 
-Everything here is world generation and nothing is placed by hand; only the circle round the bay (`RF.at`) keeps it from the rest of the world. Let loose as they are, on what lies within 2.5 km of the bay (about 9 km of shore), the rules give 388 blocks, 84 rims, 13 rings and 16 canyons, nine of those with all three of the sea cliff's shapes. The first two are the landscape. The rest would spoil itself: the second one found makes the first ordinary. So, each rare for a reason:
+The person asked whether all this goes into the world generation or is placed by hand. It is all generation. To v11.446 two circles kept the reef to its bays (and one the old shore); they are gone, and the rules stand wherever their causes do. *"Yes finish color and then spread it all at once. One full set sounds cool."*
 
-- **Blocks and rims:** wherever the reef does well.
-- **Canyons and rings:** about one to a good bay (the rings since v11.445). A canyon wants a bay with enough sand in it to need a way out.
-- **An arch, a stack or a stump:** mostly one alone, every few kilometres, how far worn by the waves there: an arch on a sheltered coast, stumps on an open one.
-- **All three together:** once to an island, a landmark. The person: *"One full set sounds cool."*
+Let loose as they were, the rules would have spoiled what is good in them: within 2.5 km of the first bay stood 13 rings and 16 canyons, nine with all three of the sea cliff's shapes, and the second one found makes the first ordinary. So each is rare, for a reason:
+
+- **Blocks and rims:** wherever the reef does well. They are the landscape.
+- **Rings and canyons:** one only where no better place for one lies within two squares (some 200 m each way), so about one to a good bay. A canyon wants a bay with enough sand in it to need a way out.
+- **An arch, a stack or a stump:** off four canyons' mouths in five that have the room, one alone, and which is the waves' doing: an arch where the coast is calm (`SWELL` under 0.42), a stump where it is open (over 0.6), a stack between.
+- **All three together:** once to an island, a landmark (`SK.mark`), at the canyon with the longest drop of those with room for all three. Eleven of them, and the two bays. Two islands have none, m165 and m117: nowhere on them is there the room. These are the one list in it; the world made the places and the list only says which one keeps its set.
+
+**Clear water only** (`RF.rich`). With the circles gone the reef came up on green, rich coasts too (m122's north), where by the world's own rule weed wins, and it looked wrong there. It now ends where the water is rich, and the weed there keeps its green (`reefRound`). Both bays are well inside the clear side and are unchanged.
+
+**The old shore, wherever the sea cut one** (`osPlace`). A cliff wants a slope to be cut in, so its cause is how steep the bare ground is at that depth: whole at one in eight and none under one in seventeen, where the sea had a beach. Young lava has buried it. So the volcanoes' flanks have it and the old islands' flat drowned banks do not.
+
+**No forest over a good reef** (`reefWood`; a rule since v11.404, that only counted in the bays till now). Kelp's water and coral's overlap, and where they do coral wins: the world's kelp goes from 569 km² to 306, m168's from 6.7 to 5.9. The forests that are left are the rich coasts'.
+
+**The two bays are the same**, shape for shape (502 of them), but no longer end at a circle.
+
+**What it cost to find.** A block's feet are worked out from its neighbours', some hundred times the price of bare ground, so the ground now answers bare to everyone but a cell being built (`RB_OFF`; world.js), and a cell finds its shapes a little at a time before it is built (`reefWarm`).
 
 ## Open
 
@@ -215,8 +227,9 @@ Everything here is world generation and nothing is placed by hand; only the circ
 - **The sea cliff:** how much life the bare rock under 46 m should have; the person has not seen it by night.
 - **The rims and the canyon:** what lives there. On Earth the underside of a ledge is where the fish are by day.
 
-- **The old shore:** the spread takes it to every coast that stood there; how much of the cliff should have fallen; whether the bare slope over it wants anything; and under it, from 166 m, the black lava (the person, 27 Dec 2026, of NOAA's Samoa pictures: *"use that 100% for when we start going into the depths"*).
+- **The old shore:** how dark it is on the person's own screen; how much of the cliff should have fallen; whether the bare slope over it wants anything; and under it, from 166 m, the black lava (the person, 27 Dec 2026, of NOAA's Samoa pictures: *"use that 100% for when we start going into the depths"*).
 - **The person's:** the knolls, more or fewer.
-- **The spread** (`RF.at` goes; what is rare and why is above): each island by its age and its waters. The atolls should have twice the volcano's cover. The old islands' shallows are a fifth as uneven as m168's and want their spurs and grooves first.
+- **The kelp:** half of it gave way (above), the canopy behind the title with it. Whether the two should share the water between, stand by stand, is the person's.
+- **After the spread:** the atolls should have about twice the volcano's cover, and the old islands' shallows are a fifth as uneven as m168's and want their spurs and grooves; neither is done. Whether there is too much of it, or too little, is the person's to say once they have swum other coasts.
 - **Then the old ornaments** (tables, horns, domes: `REEF.md`, reef.js): which are still wanted as the few giants on top.
 - What lives in it. A reef this full has holes, and nothing uses them yet.
