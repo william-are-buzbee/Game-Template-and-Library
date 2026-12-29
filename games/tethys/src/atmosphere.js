@@ -831,7 +831,6 @@ const shM=oneP(new THREE.ShaderMaterial({uniforms:shU,transparent:true,depthWrit
     'void main(){float w=1.0-abs(vU.x*2.0-1.0);w*=w;float pr=smoothstep(0.0,0.14,vV)*exp(-vV*2.4);float fl=1.0;'+
     'float d=vD;float tn=exp(-uFogD*uFogD*d*d);float ex=mix(exp(-uFogP.x*d),tn,uFogP.y)'+FOG_CUT_GLSL+';gl_FragColor=vec4(uCol*(uK*vA*w*pr*fl*ex),1.0);}'}));
 const shafts=new THREE.Mesh(shG,shM);shafts.frustumCulled=false;shafts.renderOrder=0;shafts.visible=false;scene.add(shafts); // renderOrder 0 (v11.50.3; was -3): after the surface, which is -1 under water and writes depth. Drawn before it, a shaft was erased wherever the surface was drawn over it — the whole far water above the horizon line — and survived only on the far kelp crowns and the floor, which sit in front of the surface: the person's white patch the shape of a shaft, made of crowns (15 Sep). After the surface its light lies over the water and the crowns alike; before the fume and the rain (2)
-function shHash(i,j,k){let n=(Math.imul(i,73856093)^Math.imul(j,19349663)^Math.imul(k,83492791))|0;n=Math.imul(n^(n>>>13),1274126177);n=(n^(n>>>16))>>>0;return n/4294967296;}
 function updateShafts(above,wk){
   const K=SKY,on=!above&&SUN_W[3]>0.02&&wk>0.01&&K.skyL>0.01&&FX.shafts;shafts.visible=on;if(!on)return;
   const sx=SUN_W[0],sy=Math.max(SUN_W[1],0.2),sz=SUN_W[2],hl=Math.hypot(sx,sz),ax=hl>1e-4?sx/hl:0,az=hl>1e-4?sz/hl:0;

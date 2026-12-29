@@ -20,6 +20,7 @@ creatures_spec
 flora
 reef
 coral
+block
 creatures_defs
 audio
 creatures_ai

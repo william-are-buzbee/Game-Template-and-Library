@@ -83,6 +83,7 @@ and its line.
 | creatures_spec.js | the spec compiler: cores, `PARTS` (the registry, v11.70: a style's clades, cores and params in `reg`; a parameter's label, unit, bands and default on one line; `stylesFor`, `paramOf`), `compile`, `validate`, `derive` (the calculator), `coatFor`, `SPECS` for every species, JSON/hash/export |
 | flora.js | the species, kept geometries, rock kits and big structures with collision lumps, `FLORA` with densities and envelopes |
 | reef.js | the sessile structures appended to `FLORA` after the rocks (v11.181): the old domes' two sisters, the microatoll, the gapers' banks, the wormshells' knolls |
+| block.js | the reef's big shapes (v11.438, CORAL.md): stacks of shelves and flat-topped mushrooms 4 to 20 m across, each built by its own seed in big flat faces, placed and rooted by world.js `RB` |
 | coral.js | the reef's living skin (v11.404, CORAL.md): six pieces built from recipes, cut in flat faces, each corner knowing its place in the next plainer copy so that no change of copy shows, the pieces of a cell laid by world.js `reefAt`, the ones drawn chosen as the eye moves (`reefDraw`), and a body kept out of them (`reefPush`) |
 | creatures_defs.js | `DEFS` (roles, behaviour; `defPhysics`: speed, accel and turn off the build, v11.71), `SPAWN` (capacity per cell and envelope), `ROSTER` |
 | audio.js | procedural WebAudio: the 3D space read from the world, the beds, the body's sounds, one-shots |

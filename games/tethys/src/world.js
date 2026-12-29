@@ -914,6 +914,7 @@ function sample(x,z,out){
   if(h>0.5)sub=Math.max(sub,0.3);
   if(bare>0)sub=Math.max(sub,0.9*bare); // a seamount's summit is bare rock (the sill's summits', v11.58, are the model's seamounts' since v11.102)
   if(h<RF.top&&h>RF.land[3]){const w=reefPlace(x,z);if(w>0){const up=reefLand(x,z,h,sub,nut,young)*w;if(up>0){h+=up;lime=Math.max(lime,RF.lime*smooth(0.15,0.8,up));sub=Math.max(sub,0.92*smooth(0.1,0.5,up));}}} // v11.404: the reef has built here since the sea came up to where it stands
+  if(RB.on&&!RB_OFF&&h<RF.top&&h>-RB.d[1]-6&&reefNear(x,z,x,z)){const o=rbAt(x,z);if(o.up>0)h=Math.max(h,Math.min(h+o.up,RF.top-1));if(o.sand>0)sub=lerp(sub,0.33,o.sand);} // v11.438: the blocks' feet, and the sand round them
   const turb=clamp(expo*(1-sub)*0.7+0.4*nut*light+0.5*heat,0,1);
   const rel=clamp(0.5+(h-hSmooth)/40,0,1);
   f[0]=sub;f[1]=flow;f[2]=expo;f[3]=nut;f[4]=turb;f[5]=Math.min(1,young);f[6]=heat;f[7]=lag;f[8]=rel;f[9]=age;f[10]=lime;f[11]=gone;f[12]=smooth(ws+40,ws-60,h)*(1-fan);f[13]=wth;
@@ -941,13 +942,46 @@ function reefAt(x,z,h,f){const o=RF_O,k=o.k;o.c=o.pot=o.old=0;if(h>=RF.top||h<=-
   k[0]=smooth(11,5.5,d)*(0.35+smooth(0.25,0.7,e))+0.06*smooth(20,12,d);k[1]=smooth(4.5,8,d)*smooth(30,20,d)*(0.35+1.3*smooth(0.62,0.42,m1));
   k[2]=smooth(7.5,12,d)*smooth(38,27,d)*smooth(0.75,0.45,e)*1.9*smooth(0.4,0.6,m1);k[3]=smooth(10,22,d)*smooth(60,42,d)*(0.12+1.5*smooth(0.48,0.62,m2));k[4]=1.6*smooth(R[0],R[1],d);
   let s=0;for(let i=0;i<5;i++){k[i]*=k[i];s+=k[i];}if(s>0)for(let i=0;i<5;i++)k[i]/=s;else k[1]=1;return o;}
-const reefOver=(x,z,h,f)=>h<RF.top&&reefAt(x,z,h,f).old>0.35; // whether a loose block here has long been grown over: it is what a knoll stands on, and is not drawn
+const reefOver=(x,z,h,f)=>h<RF.top&&(reefAt(x,z,h,f).old>0.35||rbKeep(x,z)); // whether a loose block here has long been grown over: it is what a knoll stands on, and is not drawn
 // what it has built: a metre over the hard ground it likes best, so the sand lies in the pockets between; and knolls, where a boulder or a hump of the lava gave the first of it a start: steep sides, a rounded top. Never over the lowest tides: a top that got there has stopped, and is flat
 function reefLand(x,z,h,sub,nut,yg){const L=RF.land,d=-h,g=reefClear(nut)*reefOld(yg)*smooth(RF.hard[0],0.8,sub)*smooth(L[0],L[1],d)*smooth(-L[3],L[2],d);if(g<=0)return 0;
   let up=RF.thick*g*(0.35+1.3*vnoise(x/9+31,z/9+7)*vnoise(x/21+5,z/21+83)*1.6);const K=RF.kn,cx=Math.floor(x/K.c),cz=Math.floor(z/K.c),q=hash(cx+401,cz+77);
   if(q<K.p){const a=hash(cx+13,cz+709),b=hash(cx+211,cz+31),e=hash(cx+97,cz+523),r=lerp(K.r[0],K.r[1],a),m=r/K.c+0.03,px=x-(cx+m+(1-2*m)*b)*K.c,pz=z-(cz+m+(1-2*m)*e)*K.c,wb=1+0.34*(vnoise(x/2.7+cx,z/2.7+cz)-0.5),u=Math.sqrt(px*px+pz*pz)/(r*wb);
     if(u<1){const v=1-u*u;up+=g*lerp(K.h[0],K.h[1],a*0.6+0.4*hash(cx+5,cz+5))*v*(1.6-0.6*v)*(0.86+0.28*vnoise(x/1.9+7,z/1.9+cz));}}
   return Math.max(0,Math.min(up,(-RF.land[0]+0.2-h)));}
+// ---------- the reef's blocks (v11.438, CORAL.md "The big shapes") ----------
+// The person, 29 Dec 2026: "we're landscaping, not populating … we do big bushes first". What a reef reads by is its masses and the shade under them, and the largest thing here was a piece three metres wide. A block is one mass of reef 4 to 20 m across that stands out of the ground on a trunk narrower than itself.
+// One rule gives both shapes: a colony grows up to the lowest tide, where it dies back, and then only out. In shallow water it gets there: a flat top on a stalk (kind 1), every one of them cut off at the same level. Deeper it never does, and what it spreads for is the light: shelves, each where the ones over it leave it some (kind 0; block.js).
+// They stand as a gardener would set them and as a reef sows itself: a bed to a square of RB.bed m, some left open, with one old block in it and its young round it, most of them down the current, where its broken pieces go. Round each a ring of bare sand, which is what the grazers that shelter in it leave of everything within reach (the halos of Earth's patch reefs).
+// RB: d the depths a bed may have, m; slope the most the ground may rise under one; pot the least living cover the place could carry (reefAt); open the share of beds left bare; R a leader's half width, kin how many young, kr their size to its own; top the lowest tide they stop at, tall the most one has grown in 7,000 years; halo the sand ring's width past the edge; up the rise of the ground at its foot, of its R
+const RB={on:true,bed:56,jit:0.2,d:[5.9,34],slope:0.42,pot:0.3,open:0.22,R:[5.6,10],kin:[1,4],kr:[0.3,0.62],top:-4.75,tall:12.5,halo:[3.5,7],up:0.11,shade:0.36,reach:21};
+const RB_M=new Map(),RB_F=new Float32Array(NF),RB_A={up:0,sand:0,shade:1,in:false};let RB_OFF=false;
+function rbSpot(x,z){const h=sample(x,z,RB_F).h,d=-h;if(d<RB.d[0]||d>RB.d[1]||RB_F[FI.sub]<0.5)return null;const pot=reefAt(x,z,h,RB_F).pot;if(pot<RB.pot)return null; // the ground at a spot with no block on it: its height, how steep, and how well a reef does there
+  const e=4,gx=(sampleH(x+e,z)-sampleH(x-e,z))/(2*e),gz=(sampleH(x,z+e)-sampleH(x,z-e))/(2*e),sl=Math.sqrt(gx*gx+gz*gz);return sl>RB.slope?null:{h:h,sl:sl,q:pot-sl};}
+function rbMake(x,z,g,R0,u,seed){const d=-g.h,room=d+RB.top;let k=u<smooth(20,11.5,d)?1:0;if(room<3.2)k=1;const r=mulberry(seed),R=k?clamp(R0*(room<3.2?0.62:1),room*0.55,Math.max(4.6,room*1.35)):Math.min(R0,room*1.1),H=k?Math.min(room,RB.tall):Math.min(R*(0.8+0.32*r()),room-0.6);
+  return {x:x,z:z,y:g.h,R:R,H:H,k:k,f:R*(k?0.44:0.4),m:R*RB.up,sl:g.sl,seed:seed};} // f: its foot's radius, m: how far the ground rises to it
+function rbBed(i,j){const key=(i+524288)*1048576+(j+524288);let L=RB_M.get(key);if(L)return L;L=[];const H=c=>shHash(i,j,900+c),B=RB.bed;
+  if(H(0)>=RB.open){const o=RF_O,c0=o.c,p0=o.pot,d0=o.old,k0=Float64Array.from(o.k),was=RB_OFF;RB_OFF=true; // the rule's answer is one object: whoever asked for it last and then for the ground must find it as it was
+    let b=null,bx=0,bz=0;for(let t=0;t<4;t++){const x=(i+0.5+(H(1+t)-0.5)*2*RB.jit)*B,z=(j+0.5+(H(5+t)-0.5)*2*RB.jit)*B,g=rbSpot(x,z);if(g&&(!b||g.q>b.q)){b=g;bx=x;bz=z;}}
+    if(b){const s0=(H(9)*4294967296)>>>0,big=H(10),A=rbMake(bx,bz,b,lerp(RB.R[0],RB.R[1],big*big*0.6+big*0.4),H(11),s0);L.push(A);const n=RB.kin[0]+Math.floor(H(12)*(RB.kin[1]-RB.kin[0]+1));
+      for(let q=0;q<n;q++){const h=c=>H(20+q*8+c),r=A.R*lerp(RB.kr[0],RB.kr[1],h(0)),a=CUR_A+(h(1)-0.5)*(q<2?2.6:TAU),D=(A.R+r)*(0.98+0.5*h(2)),x=bx+Math.cos(a)*D,z=bz+Math.sin(a)*D;if(L.some(e=>e!==A&&(e.x-x)**2+(e.z-z)**2<(e.R+r)**2*0.9))continue;const g=rbSpot(x,z);if(g)L.push(rbMake(x,z,g,Math.max(1.9,r),h(3)*0.6+0.4*H(11),(h(4)*4294967296)>>>0));}}
+    RB_OFF=was;o.c=c0;o.pot=p0;o.old=d0;o.k.set(k0);}
+  if(RB_M.size>8192)RB_M.clear();RB_M.set(key,L);return L;}
+function rbEach(x0,z0,x1,z1,fn){if(!RB.on||RB_OFF||!reefNear(x0,z0,x1,z1))return;const B=RB.bed,m=RB.reach;for(let j=Math.floor((z0-m)/B);j<=Math.floor((z1+m)/B);j++)for(let i=Math.floor((x0-m)/B);i<=Math.floor((x1+m)/B);i++)for(const b of rbBed(i,j))fn(b);} // every block whose bed is within reach of a box
+// the blocks that do anything to the ground of the square (i, j), its neighbours' too, each with how far it reaches (w): a square's points ask for the same few, so the last square's are kept at hand
+const RB_N=new Map(),RB_L={i:NaN,j:NaN,L:[]},rbWide=b=>b.R+RB.halo[1]*1.3;
+function rbHere(x,z){const B=RB.bed,i=Math.floor(x/B),j=Math.floor(z/B),K=RB_L;if(K.i===i&&K.j===j)return K.L;const key=(i+524288)*1048576+(j+524288);let L=RB_N.get(key);
+  if(!L){L=[];rbEach(i*B,j*B,(i+1)*B,(j+1)*B,b=>{const w=rbWide(b),dx=Math.max(i*B-b.x,0,b.x-(i+1)*B),dz=Math.max(j*B-b.z,0,b.z-(j+1)*B);if(dx*dx+dz*dz<w*w)L.push(b);});if(RB_N.size>8192)RB_N.clear();RB_N.set(key,L);}
+  K.i=i;K.j=j;K.L=L;return L;}
+function rbNear(x,z){if(!RB.on||RB_OFF)return false;const L=rbHere(x,z);for(let n=0;n<L.length;n++){const b=L[n],w=rbWide(b),dx=x-b.x,dz=z-b.z;if(dx*dx+dz*dz<w*w)return true;}return false;}
+const rbKeep=(x,z)=>{const o=rbAt(x,z);return o.in||o.sand>0.2;}; // ground a block holds: no loose rock lies on it, and no old giant stands
+// what the blocks do to the ground at a spot: how far it rises to a foot, how much of it is swept sand, how much light is left under the ledges, and whether it is under one
+function rbAt(x,z){const o=RB_A;o.up=0;o.sand=0;o.shade=1;o.in=false;if(!RB.on||RB_OFF)return o;const L=rbHere(x,z);
+  for(let n=0;n<L.length;n++){const b=L[n],dx=x-b.x,dz=z-b.z,w=rbWide(b),d2=dx*dx+dz*dz;if(d2>=w*w)continue;const d=Math.sqrt(d2),u=d/(b.f*2.3);
+    if(u<1){const v=1-u*u;o.up=Math.max(o.up,b.m*v*v);}
+    const e=b.R+lerp(RB.halo[0],RB.halo[1],vnoise(x*0.13+b.seed%97,z*0.13+31))*(0.5+0.5*smooth(2,6,b.R));o.sand=Math.max(o.sand,smooth(e,e-2.2,d)*smooth(b.f,b.f*1.5,d)*smooth(0.42,0.24,b.sl));
+    if(d<b.R*1.15){o.shade=Math.min(o.shade,lerp(RB.shade,1,smooth(b.R*0.42,b.R*1.15,d)));if(d<b.R)o.in=true;}}
+  return o;}
 // steepness into the substrate: a steep face is bare rock whatever lies around it (sl is |grad h|)
 // ---------- the rock (v11.396, ROCKS.md) ----------
 // What rock the ground at a spot is, from its height and its fields, and its bare colour. One rule for every rock drawn: terrainColor's cliffs, rubble and bare

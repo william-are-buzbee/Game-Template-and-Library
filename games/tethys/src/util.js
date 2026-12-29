@@ -31,6 +31,7 @@ function hash(x,y){return perm[(perm[x&255]+y)&255]/255;}
 // v11.148 (the performance pass): the lattice's four corners read straight from the tables — the same four hash() values (perm is 512 long and
 // repeats every 256, so perm[X+1] is perm[(xi+1)&255] and permF[p+Y+1] is hash's perm[(p+yi+1)&255]/255), the same arithmetic after them: the
 // same doubles as v11.147's four hash() calls, at about half the cost (four divisions and two table reads fewer a call). fbm is most of sample()
+function shHash(i,j,k){let n=(Math.imul(i,73856093)^Math.imul(j,19349663)^Math.imul(k,83492791))|0;n=Math.imul(n^(n>>>13),1274126177);n=(n^(n>>>16))>>>0;return n/4294967296;} // a square's own number, 0 to 1, by its two indices and which one of its own (v11.438: here from atmosphere.js, for world.js asks it as the page loads)
 function vnoise(x,y){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf),X=xi&255,Y=yi&255,p0=perm[X]+Y,p1=perm[X+1]+Y,a=permF[p0],b=permF[p1],c=permF[p0+1],d=permF[p1+1];return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v;}
 function fbm(x,y,o){let s=0,a=0.5,f=1,n=0;for(let i=0;i<o;i++){s+=a*vnoise(x*f,y*f);n+=a;a*=0.5;f*=2.07;}return s/n;}
 function angNoise(a,k,seed){return (fbm(Math.cos(a)*k+seed,Math.sin(a)*k+seed*0.37,3)-0.5)*2;}
