@@ -23,6 +23,7 @@ coral
 block
 rim
 canyon
+stack
 creatures_defs
 audio
 creatures_ai
