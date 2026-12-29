@@ -149,7 +149,8 @@ function bigPlace(f,x,z,h,sc,yaw,sx,sz,minSc){
 // runs over the whole cell and the cairns yield too. (The ~35 µs a sample this file used to cite is the cold figure; warm it
 // measures 0.7 µs, 13 Sep — DESIGN "The far layer" already had it at ~2 µs warm.)
 const BIG_YIELD=16; // tries between yields: a try is ~3 samples, or ~11 with settleOn's eight probes, so a step stays near 0.1 ms
-function* bigsGen(i,j){
+function* bigsGen(i,j){return yield* rbStep(bigsGen0(i,j),true);} // v11.447: near or far, asked of the bare ground, so a cell's list is the same whoever asks first
+function* bigsGen0(i,j){
   const ck=ckey(i,j);let L=bigCache.get(ck);if(L)return L;L=[];
   const x0=i*CELL-HALF,z0=j*CELL-HALF;let tn=0; // tn: tries this cell over every entry — the yield's clock
   for(let fi=0;fi<BIG.length;fi++){const f=BIG[fi];
@@ -167,7 +168,7 @@ function* bigsGen(i,j){
       if(h<0.5&&!f.fill)sc=Math.min(sc,(-(f.clear||12)-h)/(f.top-(f.sink||0)));if(sc<f.s[0]*0.5)continue; // the same test as bigPlace's, here so a rejection draws nothing more
       let yaw=rng()*TAU;const sx=f.sx?f.sx[0]+rng()*(f.sx[1]-f.sx[0]):1,sz=f.sx?f.sx[0]+rng()*(f.sx[1]-f.sx[0]):1;
       if(f.flow)yaw=flowYaw(x,z)+(yaw-Math.PI)*0.12; // a reef mound lies along the current, a drowned reef along the contour (reef.js); the draw is kept so the stream is unchanged
-      const e=bigPlace(f,x,z,h,sc,yaw,sx,sz,f.s[0]*0.5);if(!e||rbKeep(x,z)||rlAt(x,z).in||h<OS.band[0]&&h>OS.band[1]&&osPlace(x,z)>0.2)continue; /* v11.438: a reef block has the place */
+      const e=bigPlace(f,x,z,h,sc,yaw,sx,sz,f.s[0]*0.5);if(!e||rbOn(()=>rbKeep(x,z)||rlAt(x,z).in)||h<OS.band[0]&&h>OS.band[1]&&osPlace(x,z)>0.2)continue; /* v11.438: a reef block has the place */
       let tc=f.tints[Math.floor(rng()*f.tints.length)];if(f.tints===ROCKT)tc=rockTint(tc,h,s.f); // v11.396: the rock of the place (world.js rockAt)
       const ja=0.85+rng()*0.25,jb=0.85+rng()*0.25,jc=0.85+rng()*0.25,gr=f.mat===MATROCK;e.col=[tc[0]*ja,tc[1]*(gr?ja:jb),tc[2]*(gr?ja:jc)];L.push(e); /* gr (v11.395): basalt by its brightness alone, chunks.js makeInstanced */
     }
@@ -189,7 +190,8 @@ const FROCK=FLORA.filter(f=>f.farRock),rockCache=new Map(),ROCK_YIELD=16,RK_F=ne
 // the coarse look (RK_*): a cell's 13×13 lattice at 18 m, each point's tolerance of each entry, and each quad's best of its corners; a try
 // whose quad's best + RK_M is under its draw costs no sample() — the sand under the bare-rock blocks, the deep's mud, the meadows (most of the
 // world: 2,466 tries a cell, three samples each, were 3–20 ms of it); every other try is judged by the point's own sample(), as before
-function* rocksGen(i,j){
+function* rocksGen(i,j){return yield* rbStep(rocksGen0(i,j),true);}
+function* rocksGen0(i,j){
   const ck=ckey(i,j);let L=rockCache.get(ck);if(L)return L;L=[];
   const x0=i*CELL-HALF,z0=j*CELL-HALF,G=RK_G,NE=FROCK.length,RK_H=new Float64Array(G*G),RK_FG=new Float32Array(G*G*NF),RK_Q=new Float32Array((G-1)*(G-1)*NE),RK_R=new Float32Array((G-1)*(G-1));let tn=0; // its own buffers: a region's and a cell's generators may interleave
   for(let b=0;b<G;b++){for(let a=0;a<G;a++){const k=b*G+a;RK_H[k]=sample(x0+a*RK_GS,z0+b*RK_GS,RK_FG.subarray(k*NF,(k+1)*NF)).h;}if(b%4===3)yield;}
@@ -205,7 +207,7 @@ function* rocksGen(i,j){
       const s=sample(x,z,RK_F),h=s.h,sl=Math.hypot((sampleH(x+STEP,z)-h)/STEP,(sampleH(x,z+STEP)-h)/STEP);
       if(u>=envW(f.env,h,sl,fixF(RK_F,sl)))continue;
       if(sl>maxSlope||underChemo(x,h,z))continue; // nothing on a cliff face; nothing under a basin's chemocline
-      const sc=f.s[0]+rng()*(f.s[1]-f.s[0]),yaw=rng()*TAU;if(reefOver(x,z,h,RK_F))continue; // v11.404: under the reef
+      const sc=f.s[0]+rng()*(f.s[1]-f.s[0]),yaw=rng()*TAU;if(rbOn(()=>reefOver(x,z,h,RK_F)))continue; // v11.404: under the reef
       if(!settleOn(bigD,f,x,z,h,sc,yaw,bigH,rng))continue; // the one ground rule; a talus block only under a face
       const sx=f.sx?f.sx[0]+rng()*(f.sx[1]-f.sx[0]):1,sz=f.sx?f.sx[0]+rng()*(f.sx[1]-f.sx[0]):1;bigD.scale.set(sc*sx,sc,sc*sz);bigD.updateMatrix();
       let tc=f.tints[Math.floor(rng()*f.tints.length)];if(f.tints===ROCKT)tc=rockTint(tc,h,RK_F); // v11.396

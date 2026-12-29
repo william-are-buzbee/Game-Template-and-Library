@@ -786,7 +786,9 @@ function* placeKind(ch,e,count,rng,opt){
 }
 // ---------- streaming ----------
 // Generation is a generator so it can be spread over frames under a time budget.
-function* genChunk(i,j){
+// v11.447: a cell is the one thing built with the reef's blocks on its ground (world.js RB_OFF), so they are on from step to step here and off between
+function* genChunk(i,j){yield* rbStep(genCell(i,j),false);}
+function* genCell(i,j){
   const rng=mulberry(((i*73856093)^(j*19349663)^0x5bd1e995)>>>0);
   const ch=makeChunk(i,j);yield* reefFind(ch);
   for(let jj=0;jj<GR;jj++){sampleRow(ch,jj);if(jj%2===1)yield;} // two rows a step (v11.12): 98 samples at ~35 µs is 3.4 ms; six rows was 10 against a 6 ms budget

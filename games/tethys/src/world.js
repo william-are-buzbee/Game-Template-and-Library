@@ -915,7 +915,7 @@ function sample(x,z,out){
   if(bare>0)sub=Math.max(sub,0.9*bare); // a seamount's summit is bare rock (the sill's summits', v11.58, are the model's seamounts' since v11.102)
   if(h<RF.top&&h>RF.land[3]){const w=reefPlace(x,z);if(w>0){const up=reefLand(x,z,h,sub,nut,young)*w;if(up>0){h+=up;lime=Math.max(lime,RF.lime*smooth(0.15,0.8,up));sub=Math.max(sub,0.92*smooth(0.1,0.5,up));}}} // v11.404: the reef has built here since the sea came up to where it stands
   let os=0;if(h<OS.band[0]&&h>OS.band[1]&&OS.on&&!OS_OFF){os=osPlace(x,z);if(os>0){const g=osLand(h,x,z,os);h=g.h;lime=Math.max(lime,g.lime);sub=lerp(sub,g.sub,g.k);}} // v11.446: the shore of the last ice age: its cliff, its platform, its reef's lime
-  if(RB.on&&!RB_OFF&&h<RF.top&&(os>0||h>-RB.d[1]-6&&reefNear(x,z,x,z))){const o=rbAt(x,z);if(o.up>0)h=Math.max(h,Math.min(h+o.up,RF.top-1));if(o.sand>0)sub=lerp(sub,0.33,o.sand);} // v11.438: the blocks' feet, and the sand round them
+  if(RB.on&&!RB_OFF&&h<RF.top&&(os>0||h>-RB.d[1]-6&&reefPlace(x,z)>0)){const o=rbAt(x,z);if(o.up>0)h=Math.max(h,Math.min(h+o.up,RF.top-1));if(o.sand>0)sub=lerp(sub,0.33,o.sand);} // v11.438: the blocks' feet, and the sand round them
   const turb=clamp(expo*(1-sub)*0.7+0.4*nut*light+0.5*heat,0,1);
   const rel=clamp(0.5+(h-hSmooth)/40,0,1);
   f[0]=sub;f[1]=flow;f[2]=expo;f[3]=nut;f[4]=turb;f[5]=Math.min(1,young);f[6]=heat;f[7]=lag;f[8]=rel;f[9]=age;f[10]=lime;f[11]=gone;f[12]=smooth(ws+40,ws-60,h)*(1-fan);f[13]=wth;
@@ -926,14 +926,17 @@ function sample(x,z,out){
 // coral has built there since the sea came up to where it stands, some 7,000 years ago (reefLand; a few metres on a young volcano: Hawaii's calm slopes 2 mm a year, its surf's next to none). The skin of living pieces (coral.js) and the paint under them and past them (chunks.js terrainColor) both ask reefAt, so they agree.
 // at: the places it is built, [x, z, radius, how wide its edge fades], m; the rule itself holds for any shore, and the list goes when the person has seen the first. Causes only: light, clear water (nut: where the water is rich, weed wins), hard ground, the waves, the age of the lava, the lowest tide (top: over it for three hours and a
 // half at the worst, at dawn or dusk, as the Kimberley's stand). green: the depths of the farmers of a green alga (none, all, all, none), red: those of the farmers of a red, whose light goes deeper; surf: how much of the cover the breakers leave at the top, whole again by the second depth
-const RF={at:[[-18700,9470,270,70],[-26170,-2200,330,70]],top:-3.4,green:[3.4,5.4,18,56],red:[34,54,78,108],redK:0.5,surf:[0.3,4.5,9.5],nut:[0.76,0.55],hard:[0.45,0.72],young:[0.35,0.8,0.7],most:0.95,patch:[1/38,1/7,0.34,0.47,0.55],
+const RF={all:false,sq:108,at:[[-18700,9470,270,70],[-26170,-2200,330,70]],top:-3.4,green:[3.4,5.4,18,56],red:[34,54,78,108],redK:0.5,surf:[0.3,4.5,9.5],nut:[0.76,0.55],hard:[0.45,0.72],young:[0.35,0.8,0.7],most:0.95,patch:[1/38,1/7,0.34,0.47,0.55],
   land:[4.2,9,18,-38],thick:1.1,lime:0.55,crust:[0.38,0.30,0.28,0.8],kn:{c:23,p:0.62,r:[2.6,5.6],h:[1.1,3.4]},
   // the forms, in the skin's order: cauliflower heads (the surf's), lobed mounds, finger thickets, plates in tiers, the red farmer's plates. Their colour as the eye sums a field of them (the paint), muted: brown, olive, a dull pink
   col:[[0.37,0.33,0.26],[0.36,0.37,0.23],[0.40,0.34,0.28],[0.33,0.29,0.19],[0.25,0.12,0.11]]};
 const SWELL=new Float64Array(1);
 const RF_O={c:0.5,pot:0.5,k:new Float64Array(5),old:0}; // reefAt's answer: the share of the ground living coral covers, that with no patches in it, and the forms' shares of it (summing to 1); old: the share of the rest that is the reef's own old frame, crusted pink
-function reefPlace(x,z){let w=0;const P=RF.at;for(let i=0;i<P.length;i++){const p=P[i],dx=x-p[0],dz=z-p[1],d2=dx*dx+dz*dz;if(d2<p[2]*p[2])w=Math.max(w,smooth(p[2],p[2]-p[3],Math.sqrt(d2)));}return w;}
-function reefNear(x0,z0,x1,z1){for(const p of RF.at){const dx=Math.max(x0-p[0],0,p[0]-x1),dz=Math.max(z0-p[1],0,p[1]-z1);if(dx*dx+dz*dz<p[2]*p[2])return true;}return false;} // whether any of it can be in a box
+function reefPlace(x,z){if(RF.all)return 1;let w=0;const P=RF.at;for(let i=0;i<P.length;i++){const p=P[i],dx=x-p[0],dz=z-p[1],d2=dx*dx+dz*dz;if(d2<p[2]*p[2])w=Math.max(w,smooth(p[2],p[2]-p[3],Math.sqrt(d2)));}return w;}
+// where a reef can be at all, by squares of RF.sq m (v11.447): whether any of a square's sixteen places has the depth, the clear water and the hard ground for one, with some to spare. Kept, for most of the sea has none and every cell, bed and square asks
+const RF_SQ=new Map(),RF_SF=new Float32Array(NF);
+function reefSq(i,j){const key=(i+524288)*1048576+(j+524288);let v=RF_SQ.get(key);if(v!==undefined)return v;v=false;const B=RF.sq;rbBare(()=>{for(let k=0;k<16&&!v;k++){const h=sample((i+(k%4+0.5)/4)*B,(j+(Math.floor(k/4)+0.5)/4)*B,RF_SF).h;v=h<RF.top+4&&h>-RF.red[3]-6&&RF_SF[FI.nut]<RF.nut[0]+0.04&&RF_SF[FI.sub]>RF.hard[0]-0.15;}});if(RF_SQ.size>65536)RF_SQ.clear();RF_SQ.set(key,v);return v;}
+function reefNear(x0,z0,x1,z1){if(RF.all){const B=RF.sq;for(let j=Math.floor(z0/B);j*B<=z1;j++)for(let i=Math.floor(x0/B);i*B<=x1;i++)if(reefSq(i,j))return true;return false;}for(const p of RF.at){const dx=Math.max(x0-p[0],0,p[0]-x1),dz=Math.max(z0-p[1],0,p[1]-z1);if(dx*dx+dz*dz<p[2]*p[2])return true;}return false;} // whether any of it can be in a box
 const reefClear=nut=>smooth(RF.nut[0],RF.nut[1],nut),reefOld=yg=>1-RF.young[2]*smooth(RF.young[0],RF.young[1],yg);
 function reefAt(x,z,h,f){const o=RF_O,k=o.k;o.c=o.pot=o.old=0;if(h>=RF.top||h<=-RF.red[3])return o;const w=reefPlace(x,z);if(w<=0)return o;
   const d=-h,G=RF.green,R=RF.red,S=RF.surf,env=w*reefClear(f[FI.nut])*smooth(RF.hard[0],RF.hard[1],f[FI.sub])*reefOld(f[FI.young]);if(env<=0)return o;
@@ -964,7 +967,9 @@ const RB={on:true,bed:56,jit:0.2,d:[5.9,34],slope:0.42,pot:0.3,open:0.22,R:[5.6,
   cup:{sq:4,d:[9.4,13.6],surf:0.55,out:[44,-25],R:[9,15],wall:4.4,lie:4,n:[2,3]},
   hall:{sq:4,R:[13.5,17],room:[6.8,7.4],lie:4.2,n:[6,7],hole:[0.27,0.34],up:0.7},
   run:{sq:4,g:14,len:48,w:9.8,foot:2.5,bend:2.5,wave:46,back:[-15,-10.4],edge:[-21,-14],drop:5,lean:2.8,shade:0.3}}; // the old rings: at most one to a square of sq beds, R its half width, room the water it needs under the lowest tide and where it does best, for deeper is darker and slower, lie the most its ground may fall across it, n places for a leg (one is left empty), hole the open middle's radius, of R, up the rise at a leg's foot
-const RB_M=new Map(),RB_F=new Float32Array(NF),RB_A={up:0,sand:0,shade:1,in:false};let RB_OFF=false;
+const RB_M=new Map(),RB_F=new Float32Array(NF),RB_A={up:0,sand:0,shade:1,in:false};let RB_OFF=true; // off: the ground is asked with no block on it. v11.447: that is what sample() answers to anyone but a cell being built (chunks.js genChunk, rbOn): a block's foot is a hand high and a few metres across, nothing far off can show it, and to find out where one stands costs a hundred times the ground itself
+function* rbStep(g,off){for(;;){const was=RB_OFF;RB_OFF=off;let q;try{q=g.next();}finally{RB_OFF=was;}if(q.done)return q.value;yield q.value;}} // the same for a generator, its every step with the blocks off, or on
+function rbOn(fn){const was=RB_OFF;RB_OFF=false;const v=fn();RB_OFF=was;return v;} // fn asked of the ground as a cell has it, blocks and all
 function rbSpot(x,z,E){const D=E?E.d:RB.d,h=sample(x,z,RB_F).h,d=-h;if(d<D[0]||d>D[1]||RB_F[FI.sub]<0.5)return null;const pot=reefAt(x,z,h,RB_F).pot;if(pot<(E&&E.pot||RB.pot))return null; // the ground at a spot with no block on it: its height, how steep, and how well a reef does there
   const e=4,gx=(sampleH(x+e,z)-sampleH(x-e,z))/(2*e),gz=(sampleH(x,z+e)-sampleH(x,z-e))/(2*e),sl=Math.sqrt(gx*gx+gz*gz);return sl>(E&&E.slope||RB.slope)?null:{h:h,sl:sl,q:pot-sl,gx:gx,gz:gz};}
 // a number, 0 to 1, that is one over a patch about Q across: the draw of the nearest of a square's points, so the patches have the shapes of ground won
@@ -1042,11 +1047,14 @@ function rbEach(x0,z0,x1,z1,fn){if(!RB.on||RB_OFF)return;if(osNear(x0,z0,x1,z1))
 // RH.key: which draw of the patches; col: [r, g, b, the depths it comes in over, goes out over, how common], m; edge how wide two run into each other on the ground; wave how far an edge wanders; ground, crust, small: how much of the stand's colour the living ground, the old frame and the small pieces take; dim: how much darker the ground is than a block's top
 const RH={key:3424,sq:2.8,col:[[0.66,0.41,0.21,3,6,30,46,1],[0.69,0.31,0.34,3,5,22,34,0.9],[0.53,0.32,0.57,3,5,18,30,1],[0.52,0.26,0.17,14,24,70,100,1.3]],edge:7,wave:[1/19,9],ground:0.8,crust:0.65,small:0.8,dim:0.78};
 const RH_M=new Map(),RH_O=[0,0,0];
-function rhSite(i,j){const key=(i+524288)*1048576+(j+524288);let s=RH_M.get(key);if(s)return s;const B=RB.bed,H=c=>shHash(i,j,3300+c),b=rbBed(i,j)[0],x=b?b.x:(i+0.5+(H(0)-0.5)*0.5)*B,z=b?b.z:(j+0.5+(H(1)-0.5)*0.5)*B;let u=rbPatch(x,z,RH.sq*B,RH.key); // a bed: where its middle is, and which colour it has
-  const d=-rbBare(()=>sampleH(x,z)),W=RH.col.map(c=>c[7]*smooth(c[3],c[4],d)*smooth(c[6],c[5],d));let t=0,k=0;for(const w of W)t+=w;u*=t;while(k<W.length-1&&u>=W[k])u-=W[k++];if(!(t>0))k=0;s={x:x,z:z,c:RH.col[k],k:k};if(RH_M.size>8192)RH_M.clear();RH_M.set(key,s);return s;}
+function rhSite(i,j){const key=(i+524288)*1048576+(j+524288);let s=RH_M.get(key);if(s)return s;const B=RB.bed,H=c=>shHash(i,j,3300+c),b=rbBed(i,j)[0];s=rhPick(b?b.x:(i+0.5+(H(0)-0.5)*0.5)*B,b?b.z:(j+0.5+(H(1)-0.5)*0.5)*B);if(RH_M.size>8192)RH_M.clear();RH_M.set(key,s);return s;} // a bed: where its middle is, and which colour it has
+function rhPick(x,z){let u=rbPatch(x,z,RH.sq*RB.bed,RH.key);const d=-rbBare(()=>sampleH(x,z)),W=RH.col.map(c=>c[7]*smooth(c[3],c[4],d)*smooth(c[6],c[5],d));let t=0,k=0;for(const w of W)t+=w;u*=t;while(k<W.length-1&&u>=W[k])u-=W[k++];if(!(t>0))k=0;return {x:x,z:z,c:RH.col[k],k:k};}
+// the same from far off: a bed's middle without asking what stands there, so an edge between two stands may lie a few metres from where it is
+const RH_F=new Map();
+function rhFar(i,j){const key=(i+524288)*1048576+(j+524288);let s=RH_M.get(key)||RH_F.get(key);if(s)return s;const B=RB.bed,H=c=>shHash(i,j,3300+c);s=rhPick((i+0.5+(H(0)-0.5)*0.5)*B,(j+0.5+(H(1)-0.5)*0.5)*B);if(RH_F.size>16384)RH_F.clear();RH_F.set(key,s);return s;}
 // the colour of the stand at a spot: the nearest bed's; wavy: as the ground has it, the edge wandering and the two run together over RH.edge
-function reefHue(x,z,wavy){const B=RB.bed,o=RH_O;if(wavy){const f=RH.wave[0],a=RH.wave[1]*2;const dx=(vnoise(x*f+11,z*f+53)-0.5)*a,dz=(vnoise(x*f+71,z*f+5)-0.5)*a;x+=dx;z+=dz;}const i=Math.floor(x/B),j=Math.floor(z/B);let p=null,q=null,pd=1e18,qd=1e18;
-  for(let v=j-1;v<=j+1;v++)for(let u=i-1;u<=i+1;u++){const s=rhSite(u,v),d=(s.x-x)**2+(s.z-z)**2;if(d<pd){if(p&&p.k!==s.k){q=p;qd=pd;}p=s;pd=d;}else if(d<qd&&s.k!==p.k){q=s;qd=d;}}
+function reefHue(x,z,wavy){const B=RB.bed,o=RH_O,site=RB_OFF?rhFar:rhSite;if(wavy){const f=RH.wave[0],a=RH.wave[1]*2;const dx=(vnoise(x*f+11,z*f+53)-0.5)*a,dz=(vnoise(x*f+71,z*f+5)-0.5)*a;x+=dx;z+=dz;}const i=Math.floor(x/B),j=Math.floor(z/B);let p=null,q=null,pd=1e18,qd=1e18;
+  for(let v=j-1;v<=j+1;v++)for(let u=i-1;u<=i+1;u++){const s=site(u,v),d=(s.x-x)**2+(s.z-z)**2;if(d<pd){if(p&&p.k!==s.k){q=p;qd=pd;}p=s;pd=d;}else if(d<qd&&s.k!==p.k){q=s;qd=d;}}
   const w=wavy&&q&&q.k!==p.k?0.5*smooth(RH.edge,0,Math.sqrt(qd)-Math.sqrt(pd)):0;for(let c=0;c<3;c++)o[c]=w>0?lerp(p.c[c],q.c[c],w):p.c[c];return o;}
 // the blocks that do anything to the ground of the square (i, j), its neighbours' too, each with how far it reaches (w): a square's points ask for the same few, so the last square's are kept at hand
 const RB_N=new Map(),RB_L={i:NaN,j:NaN,L:[]},rbWide=b=>b.k===9?b.R+3:b.k===10?b.R:b.k===8?b.R*1.1:b.k===7?b.R+RB.halo[1]*0.55:b.R+RB.halo[1]*1.3;
@@ -1563,8 +1571,8 @@ function* chemoGen(){const G=OXY.G,ax=WORLD70.i0*CELL-HALF,az=WORLD70.j0*CELL-HA
 // v11.113 (the province): the flood's samples a slice a frame from the menu on (main.js loop: chemoStep), so at a province's size (~0.5 M
 // samples, a second or more) nothing stalls; anything that asks before it is done finishes it at once (chemoInit), so the answer is never a
 // partial one. In the tests nothing slices: the first chemoAt builds it whole, as before.
-function chemoInit(){if(CHEMO_B)return;if(!CHEMO_G)CHEMO_G=chemoGen();while(!CHEMO_G.next().done){}CHEMO_G=null;}
-function chemoStep(ms){if(CHEMO_B)return;if(!CHEMO_G)CHEMO_G=chemoGen();const t0=performance.now();do{if(CHEMO_G.next().done){CHEMO_G=null;return;}}while(performance.now()-t0<ms);}
+function chemoInit(){if(CHEMO_B)return;if(!CHEMO_G)CHEMO_G=rbStep(chemoGen(),true);while(!CHEMO_G.next().done){}CHEMO_G=null;}
+function chemoStep(ms){if(CHEMO_B)return;if(!CHEMO_G)CHEMO_G=rbStep(chemoGen(),true);const t0=performance.now();do{if(CHEMO_G.next().done){CHEMO_G=null;return;}}while(performance.now()-t0<ms);}
 function chemoAt(x,z){if(!CHEMO_B)chemoInit();const B=CHEMO_B,i=Math.floor((x-B.x0)/B.G),j=Math.floor((z-B.z0)/B.G);if(i<0||j<0||i>=B.nx||j>=B.nz)return null;const l=B.lab[j*B.nx+i];return l>=0?B.ch[l]:null;} // a basin's chemocline over (x,z), or null
 function underChemo(x,y,z){const c=chemoAt(x,z);return c!==null&&y<c;} // in a basin's anoxic water
 // oxygen at a point, as a share of the surface's: 0 under a chemocline; else the profile, its core lower where the food rains (nut: the fields'
