@@ -118,9 +118,21 @@ From outside it has to belong with the blocks: the ridges end at different place
 
 **Few.** Six places in the bay to go through, besides the arches. One that is on every side is not a find.
 
+## The sea cliff (v11.442)
+
+The person, 29 Dec 2026, on v11.441's canyon, asked whether colour or more shapes came next: *"Please make some more shapes first, these are excellent."* The bay has six ways through and would only be crowded by more. What it had none of was anything tall, and the canyon opened on fifty metres of bare slope.
+
+**The cause.** The reef's outer wall was a sea cliff. In each ice age our sea has stood 120 to 150 m lower (TETHYS.md, the ice ages), and going down it had its waves at the foot of this drop. Waves do one thing to a headland, in three steps: they cut it through (an arch), the roof falls (a stack), and the stack falls (a stump). Then the sea came back over all three. In the seven thousand years since, the reef has grown on whatever reaches the light.
+On Earth: the Azure Window on Gozo, which fell in 2017, for the arch; the Old Man of Hoy, still standing off Orkney in its beds, for the stack.
+
+**The three** (src/stack.js `SK`; one set to a canyon, where the drop is deep enough). **The arch** comes out of the reef's edge 9 m down, goes 35 m out over the water and down into its leg, 54 m deep: a hole 24 to 30 m wide between the leg and the cliff. **The stack** stands free of the wall in 63 m, its table 6 m under the surface, with ten metres of open water behind it. **The stump** is broken off at 45 m, and its head lies against it in one piece, its beds on end, with a way through underneath.
+
+**A core is lava, and lava comes in beds.** The first ones were smooth posts. Each flow is hard above and rotten at its foot, so the waves left it standing out over the one below, and a shelf starts on each ledge: two to a ledge near the top, one lower, none under 46 m, where the light gives out. Over the foot is the waist the waves cut. The rock is bare and dark in the deep.
+
 ## Open
 
 - **The blocks:** how many to a bay, how tall, whether the flat tops want something on them; then the colour.
+- **The sea cliff:** how much life the bare rock under 46 m should have; the person has not seen it by night.
 - **The rims and the canyon:** what lives there. On Earth the underside of a ledge is where the fish are by day.
 
 - **The person's:** muted enough, or too dull; the knolls, more or fewer.
