@@ -954,20 +954,31 @@ function reefLand(x,z,h,sub,nut,yg){const L=RF.land,d=-h,g=reefClear(nut)*reefOl
 // One rule gives both shapes: a colony grows up to the lowest tide, where it dies back, and then only out. In shallow water it gets there: a flat top on a stalk (kind 1), every one of them cut off at the same level. Deeper it never does, and what it spreads for is the light: shelves, each where the ones over it leave it some (kind 0; block.js).
 // They stand as a gardener would set them and as a reef sows itself: a bed to a square of RB.bed m, some left open, with one old block in it and its young round it, most of them down the current, where its broken pieces go. Round each a ring of bare sand, which is what the grazers that shelter in it leave of everything within reach (the halos of Earth's patch reefs).
 // RB: d the depths a bed may have, m; slope the most the ground may rise under one; pot the least living cover the place could carry (reefAt); open the share of beds left bare; R a leader's half width, kin how many young, kr their size to its own; top the lowest tide they stop at, tall the most one has grown in 7,000 years; halo the sand ring's width past the edge; up the rise of the ground at its foot, of its R
-const RB={on:true,bed:56,jit:0.2,d:[5.9,34],slope:0.42,pot:0.3,open:0.22,R:[5.6,10],kin:[1,4],kr:[0.3,0.62],top:-4.75,tall:12.5,halo:[3.5,7],up:0.11,shade:0.36,reach:21};
+const RB={on:true,bed:56,jit:0.2,d:[5.9,34],slope:0.42,pot:0.3,open:0.22,R:[5.6,10],kin:[1,4],kr:[0.3,0.62],top:-4.75,tall:12.5,halo:[3.5,7],up:0.11,shade:0.36,reach:27,
+  hall:{sq:4,R:[13.5,17],room:[6.8,7.4],lie:4.2,n:[6,7],hole:[0.27,0.34],up:0.7}}; // the old rings: at most one to a square of sq beds, R its half width, room the water it needs under the lowest tide and where it does best, for deeper is darker and slower, lie the most its ground may fall across it, n places for a leg (one is left empty), hole the open middle's radius, of R, up the rise at a leg's foot
 const RB_M=new Map(),RB_F=new Float32Array(NF),RB_A={up:0,sand:0,shade:1,in:false};let RB_OFF=false;
 function rbSpot(x,z){const h=sample(x,z,RB_F).h,d=-h;if(d<RB.d[0]||d>RB.d[1]||RB_F[FI.sub]<0.5)return null;const pot=reefAt(x,z,h,RB_F).pot;if(pot<RB.pot)return null; // the ground at a spot with no block on it: its height, how steep, and how well a reef does there
   const e=4,gx=(sampleH(x+e,z)-sampleH(x-e,z))/(2*e),gz=(sampleH(x,z+e)-sampleH(x,z-e))/(2*e),sl=Math.sqrt(gx*gx+gz*gz);return sl>RB.slope?null:{h:h,sl:sl,q:pot-sl};}
-function rbMake(x,z,g,R0,u,seed){const d=-g.h,room=d+RB.top;let k=u<smooth(20,11.5,d)?1:0;if(room<3.2)k=1;const r=mulberry(seed),R=k?clamp(R0*(room<3.2?0.62:1),room*0.55,Math.max(4.6,room*1.35)):Math.min(R0,room*1.1),H=k?Math.min(room,RB.tall):Math.min(R*(0.8+0.32*r()),room-0.6);
+// kind 2, an old ring (v11.440): heads that met long ago and closed over into one roof on their legs. What has been dead longest is its middle, and that has fallen in: light comes down there, on the pieces. One stands where a square of beds has room and flat ground for it between the blocks that are there, the best of sixty places
+const RB_H=new Map();
+function rbBusy(x,z,r){const i=Math.floor(x/RB.bed),j=Math.floor(z/RB.bed);for(let v=j-1;v<=j+1;v++)for(let u=i-1;u<=i+1;u++)for(const b of rbBed(u,v))if((b.x-x)**2+(b.z-z)**2<(b.R+r)**2)return true;return false;} // whether a block of a bed stands within r
+function rbBare(fn){const o=RF_O,c0=o.c,p0=o.pot,d0=o.old,k0=Float64Array.from(o.k),was=RB_OFF;RB_OFF=true;const v=fn();RB_OFF=was;o.c=c0;o.pot=p0;o.old=d0;o.k.set(k0);return v;} // fn asked of the ground with no block on it. The reef's answer is one object: whoever asked for it last and then for the ground must find it as it was
+function rbHall(I,J){const key=(I+524288)*1048576+(J+524288);let b=RB_H.get(key);if(b!==undefined)return b;b=null;const E=RB.hall,B=RB.bed*E.sq,H=c=>shHash(I,J,1700+c);
+  if(reefNear(I*B,J*B,(I+1)*B,(J+1)*B))rbBare(()=>{const R=lerp(E.R[0],E.R[1],H(0));let q=0;for(let t=0;t<60;t++){const x=(I+H(1+t*2))*B,z=(J+H(2+t*2))*B,g=rbSpot(x,z);if(!g||-g.h+RB.top<E.room[0]||rbBusy(x,z,R+1.5))continue;let lo=g.h,hi=g.h;for(let a=0;a<8;a++){const h=sampleH(x+Math.cos(a*0.7854)*R*0.8,z+Math.sin(a*0.7854)*R*0.8);lo=Math.min(lo,h);hi=Math.max(hi,h);}
+      if(hi-lo>E.lie)continue;const v=g.q+0.6*smooth(E.room[0]-0.6,E.room[1],RB.top-hi)-0.12*(hi-lo)-0.08*Math.max(0,RB.top-hi-E.room[1]);if(v>q){q=v;b={x:x,z:z,y:g.h,R:R,H:0,k:2,f:0,m:0,sl:g.sl,seed:(H(201)*4294967296)>>>0,st:[],hx:0,hz:0,hr:0,hy:0};}}
+    if(!b)return;const n=E.n[0]+Math.floor(H(202)*(E.n[1]-E.n[0]+1)),a0=H(203)*TAU;b.H=RB.top-b.y;b.hr=R*lerp(E.hole[0],E.hole[1],H(204));b.hx=Math.cos(a0)*R*0.1;b.hz=Math.sin(a0)*R*0.1;b.hy=sampleH(b.x+b.hx,b.z+b.hz)-b.y;
+    for(let i=1;i<n;i++){const a=a0+(i+(H(210+i)-0.5)*0.36)/n*TAU,d=R*(0.64+0.1*H(220+i)),x=Math.cos(a)*d,z=Math.sin(a)*d;b.st.push([x,z,R*(0.095+0.04*H(230+i)),sampleH(b.x+x,b.z+z)-b.y]);}}); // a leg: where, how thick, and how far its ground lies over the middle's
+  RB_H.set(key,b);return b;}
+function rbMake(x,z,g,R0,u,seed){const d=-g.h,room=d+RB.top;let k=u<smooth(20,11.5,d)?1:0;if(room<3.2)k=1;const r=mulberry(seed),R=k?clamp(R0*(room<3.2?0.62:1),room*0.55,Math.max(4.6,room*1.35)):Math.min(R0,room*1.1),H=k?Math.min(room-R*RB.up*0.8,RB.tall):Math.min(R*(0.8+0.32*r()),room-0.6);
   return {x:x,z:z,y:g.h,R:R,H:H,k:k,f:R*(k?0.44:0.4),m:R*RB.up,sl:g.sl,seed:seed};} // f: its foot's radius, m: how far the ground rises to it
 function rbBed(i,j){const key=(i+524288)*1048576+(j+524288);let L=RB_M.get(key);if(L)return L;L=[];const H=c=>shHash(i,j,900+c),B=RB.bed;
-  if(H(0)>=RB.open){const o=RF_O,c0=o.c,p0=o.pot,d0=o.old,k0=Float64Array.from(o.k),was=RB_OFF;RB_OFF=true; // the rule's answer is one object: whoever asked for it last and then for the ground must find it as it was
+  if(H(0)>=RB.open)rbBare(()=>{
     let b=null,bx=0,bz=0;for(let t=0;t<4;t++){const x=(i+0.5+(H(1+t)-0.5)*2*RB.jit)*B,z=(j+0.5+(H(5+t)-0.5)*2*RB.jit)*B,g=rbSpot(x,z);if(g&&(!b||g.q>b.q)){b=g;bx=x;bz=z;}}
     if(b){const s0=(H(9)*4294967296)>>>0,big=H(10),A=rbMake(bx,bz,b,lerp(RB.R[0],RB.R[1],big*big*0.6+big*0.4),H(11),s0);L.push(A);const n=RB.kin[0]+Math.floor(H(12)*(RB.kin[1]-RB.kin[0]+1));
-      for(let q=0;q<n;q++){const h=c=>H(20+q*8+c),r=A.R*lerp(RB.kr[0],RB.kr[1],h(0)),a=CUR_A+(h(1)-0.5)*(q<2?2.6:TAU),D=(A.R+r)*(0.98+0.5*h(2)),x=bx+Math.cos(a)*D,z=bz+Math.sin(a)*D;if(L.some(e=>e!==A&&(e.x-x)**2+(e.z-z)**2<(e.R+r)**2*0.9))continue;const g=rbSpot(x,z);if(g)L.push(rbMake(x,z,g,Math.max(1.9,r),h(3)*0.6+0.4*H(11),(h(4)*4294967296)>>>0));}}
-    RB_OFF=was;o.c=c0;o.pot=p0;o.old=d0;o.k.set(k0);}
+      for(let q=0;q<n;q++){const h=c=>H(20+q*8+c),r=A.R*lerp(RB.kr[0],RB.kr[1],h(0)),a=CUR_A+(h(1)-0.5)*(q<2?2.6:TAU),D=(A.R+r)*(0.98+0.5*h(2)),x=bx+Math.cos(a)*D,z=bz+Math.sin(a)*D;if(L.some(e=>e!==A&&(e.x-x)**2+(e.z-z)**2<(e.R+r)**2*0.9))continue;const g=rbSpot(x,z);if(g)L.push(rbMake(x,z,g,Math.max(1.9,r),h(3)*0.6+0.4*H(11),(h(4)*4294967296)>>>0));}}});
   if(RB_M.size>8192)RB_M.clear();RB_M.set(key,L);return L;}
-function rbEach(x0,z0,x1,z1,fn){if(!RB.on||RB_OFF||!reefNear(x0,z0,x1,z1))return;const B=RB.bed,m=RB.reach;for(let j=Math.floor((z0-m)/B);j<=Math.floor((z1+m)/B);j++)for(let i=Math.floor((x0-m)/B);i<=Math.floor((x1+m)/B);i++)for(const b of rbBed(i,j))fn(b);} // every block whose bed is within reach of a box
+function rbEach(x0,z0,x1,z1,fn){if(!RB.on||RB_OFF||!reefNear(x0,z0,x1,z1))return;const B=RB.bed,m=RB.reach;for(let j=Math.floor((z0-m)/B);j<=Math.floor((z1+m)/B);j++)for(let i=Math.floor((x0-m)/B);i<=Math.floor((x1+m)/B);i++)for(const b of rbBed(i,j))fn(b);
+  const q=B*RB.hall.sq;for(let j=Math.floor((z0-m)/q);j<=Math.floor((z1+m)/q);j++)for(let i=Math.floor((x0-m)/q);i<=Math.floor((x1+m)/q);i++){const b=rbHall(i,j);if(b&&b.x>x0-m&&b.x<x1+m&&b.z>z0-m&&b.z<z1+m)fn(b);}} // every block that may reach a box
 // the blocks that do anything to the ground of the square (i, j), its neighbours' too, each with how far it reaches (w): a square's points ask for the same few, so the last square's are kept at hand
 const RB_N=new Map(),RB_L={i:NaN,j:NaN,L:[]},rbWide=b=>b.R+RB.halo[1]*1.3;
 function rbHere(x,z){const B=RB.bed,i=Math.floor(x/B),j=Math.floor(z/B),K=RB_L;if(K.i===i&&K.j===j)return K.L;const key=(i+524288)*1048576+(j+524288);let L=RB_N.get(key);
@@ -977,10 +988,10 @@ function rbNear(x,z){if(!RB.on||RB_OFF)return false;const L=rbHere(x,z);for(let 
 const rbKeep=(x,z)=>{const o=rbAt(x,z);return o.in||o.sand>0.2;}; // ground a block holds: no loose rock lies on it, and no old giant stands
 // what the blocks do to the ground at a spot: how far it rises to a foot, how much of it is swept sand, how much light is left under the ledges, and whether it is under one
 function rbAt(x,z){const o=RB_A;o.up=0;o.sand=0;o.shade=1;o.in=false;if(!RB.on||RB_OFF)return o;const L=rbHere(x,z);
-  for(let n=0;n<L.length;n++){const b=L[n],dx=x-b.x,dz=z-b.z,w=rbWide(b),d2=dx*dx+dz*dz;if(d2>=w*w)continue;const d=Math.sqrt(d2),u=d/(b.f*2.3);
+  for(let n=0;n<L.length;n++){const b=L[n],dx=x-b.x,dz=z-b.z,w=rbWide(b),d2=dx*dx+dz*dz;if(d2>=w*w)continue;const d=Math.sqrt(d2),u=b.k===2?1:d/(b.f*2.3);if(b.k===2)for(const [sx,sz,sr] of b.st){const q=((dx-sx)**2+(dz-sz)**2)/(sr*sr*9);if(q<1)o.up=Math.max(o.up,RB.hall.up*(1-q)*(1-q));}
     if(u<1){const v=1-u*u;o.up=Math.max(o.up,b.m*v*v);}
-    const e=b.R+lerp(RB.halo[0],RB.halo[1],vnoise(x*0.13+b.seed%97,z*0.13+31))*(0.5+0.5*smooth(2,6,b.R));o.sand=Math.max(o.sand,smooth(e,e-2.2,d)*smooth(b.f,b.f*1.5,d)*smooth(0.42,0.24,b.sl));
-    if(d<b.R*1.15){o.shade=Math.min(o.shade,lerp(RB.shade,1,smooth(b.R*0.42,b.R*1.15,d)));if(d<b.R)o.in=true;}}
+    const e=b.R+lerp(RB.halo[0],RB.halo[1],vnoise(x*0.13+b.seed%97,z*0.13+31))*(0.5+0.5*smooth(2,6,b.R));o.sand=Math.max(o.sand,smooth(e,e-2.2,d)*(b.k===2?1:smooth(b.f,b.f*1.5,d))*smooth(0.42,0.24,b.sl));
+    if(d<b.R*1.15){o.shade=Math.min(o.shade,lerp(RB.shade,1,b.k===2?Math.max(smooth(b.R*0.74,b.R*1.12,d),smooth(b.hr*1.5,b.hr*0.45,Math.hypot(dx-b.hx,dz-b.hz))):smooth(b.R*0.42,b.R*1.15,d)));if(d<b.R)o.in=true;}}
   return o;}
 // steepness into the substrate: a steep face is bare rock whatever lies around it (sl is |grad h|)
 // ---------- the rock (v11.396, ROCKS.md) ----------
