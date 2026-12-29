@@ -8,7 +8,7 @@ const fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..');
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
-js+='\nglobal.__st={legs:v=>{reefLegs=v;},player,choose,keys,founderClade,hurtPlayer,waveH,groundAt,cellsAround,STEER,BUOY_V,seekTurn,DEFS,PITCH_MAX,TURN_MIN,camera,creatures,removeCreature,WALK,solidPush,V3,HEAD_MAX,FX,fxToggle,setTouch:(o)=>{tstate.L=o?{id:0,x0:100,y0:400,x:100+70*o.mx,y:400-70*o.mz,t0:0,moved:1}:null;},toggleFP,get t(){return t;},setT:(v)=>{t=v;},get mode(){return mode;},setMode:(m)=>{mode=m;}};';
+js+='\nglobal.__st={player,choose,keys,founderClade,hurtPlayer,waveH,groundAt,cellsAround,STEER,BUOY_V,seekTurn,DEFS,PITCH_MAX,TURN_MIN,camera,creatures,removeCreature,WALK,solidPush,V3,HEAD_MAX,FX,fxToggle,setTouch:(o)=>{tstate.L=o?{id:0,x0:100,y0:400,x:100+70*o.mx,y:400-70*o.mz,t0:0,moved:1}:null;},toggleFP,get t(){return t;},setT:(v)=>{t=v;},get mode(){return mode;},setMode:(m)=>{mode=m;}};';
 const tmp=path.join(require('os').tmpdir(),'tethys_steer.js');
 fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
 process.env.PICK='0';
@@ -128,10 +128,9 @@ if(!X.FX.freeLook)X.fxToggle('freeLook');check(X.FX.freeLook===true,'free look i
 // ---- walking on the floor (v11.78): a legged founder walks a slope nose-up at derive's walk speed, turns on the spot, steps back where its legs are
 // jointed, keeps its feet down a step and falls off a ledge, hops, cannot swim when its legs are all it has (and sinks back), walks the strand; a
 // flapper with legs (the ram) walks on the floor and swims off it ----
-// a shelf's slope near the stage (ground −14..−5, gradient 0.2–0.5, rising 5 m over 24 m uphill) and the beach above it (ground +0.6..2, the sea behind, rising ahead), each with a path clear of rock (the picker walked into a boulder and stood there: contact, not the walk), the reef left out of it as it is for a walker (v11.436: to one it is the ground, coral.js)
+// a shelf's slope near the stage (ground −14..−5, gradient 0.2–0.5, rising 5 m over 24 m uphill) and the beach above it (ground +0.6..2, the sea behind, rising ahead), each with a path clear of rock (the picker walked into a boulder and stood there: contact, not the walk)
 const gh=(x,z)=>X.groundAt(x,z),gradAt=(x,z)=>({x:(gh(x+1,z)-gh(x-1,z))/2,z:(gh(x,z+1)-gh(x,z-1))/2});
-function clearPath(x,z,ux,uz,len){X.legs(true);try{return clearRock(x,z,ux,uz,len);}finally{X.legs(false);}}
-function clearRock(x,z,ux,uz,len){for(let s=-2;s<=len;s+=2){const px=x+ux*s,pz=z+uz*s,p=X.V3(px,gh(px,pz)+1.0,pz);if(X.solidPush(p,1.2,null,null,true))return false;}return true;}
+function clearPath(x,z,ux,uz,len){for(let s=-2;s<=len;s+=2){const px=x+ux*s,pz=z+uz*s,p=X.V3(px,gh(px,pz)+1.0,pz);if(X.solidPush(p,1.2,null,null,true))return false;}return true;}
 function findSpot(kind){for(let x=SX-240;x<=SX+240;x+=4)for(let z=SZ-240;z<=SZ+240;z+=4){const h=gh(x,z);const g=gradAt(x,z),gl=Math.hypot(g.x,g.z)||1e-9,ux=g.x/gl,uz=g.z/gl;
     if(kind==='slope'){if(!(h>-14&&h<-5&&gl>0.2&&gl<0.5))continue;if(!(gh(x+12*ux,z+12*uz)-h>2.6&&gh(x+24*ux,z+24*uz)-h>5))continue;P.pos.set(x,h+2,z);X.cellsAround();if(clearPath(x,z,ux,uz,26))return [x,z];}
     else{if(!(h>1.6&&h<2.4&&gl>0.08&&gl<0.3))continue; /* from 1.6 m (v11.286; 1.2 to v11.285, 0.6 to v11.233): the tidewood's trunks had kept the search off (−278, 48), ground 1.0, where a scuttle's 6.9 m in 3 s leaves it 61% under the water; v11.286, m122's moat moved the stage and the first strand found, (1766, 1582) at 1.9, left it 60% in the swash at 2.7 */if(!(gh(x+8*ux,z+8*uz)-h>0.6&&gh(x+16*ux,z+16*uz)-h>1.2&&gh(x-8*ux,z-8*uz)-h<-0.6))continue;P.pos.set(x,h+2,z);X.cellsAround();if(clearPath(x,z,ux,uz,16))return [x,z];}}

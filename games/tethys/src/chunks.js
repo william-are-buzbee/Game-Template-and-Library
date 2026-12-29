@@ -30,7 +30,7 @@ function hOut(ch,x,z){return x<ch.x0||x>ch.x0+CELL||z<ch.z0||z>ch.z0+CELL?sample
 
 function makeChunk(i,j){
   const x0=i*CELL-HALF,z0=j*CELL-HALF,hf=new Float32Array(FG1*FG1),hg=new Float32Array(GR*GR),fg=new Float32Array(GR*GR*NF),[ox,oz]=originOf(x0,z0),group=new THREE.Group();group.position.set(ox,0,oz); // v11.110: the group at the cell's corner, everything in it local to that (ox, oz)
-  return {i:i,j:j,k:ckey(i,j),x0:x0,z0:z0,ox:ox,oz:oz,cx:x0+CELL/2,cz:z0+CELL/2,hg:hg,hf:hf,fg:fg,lz:null,landN:0,minH:0,maxH:-1e9,tv:null,tvf:null,group:group,creatures:[],schools:[],eggs:[],meshes:[],plumes:[],lightSrc:[],solids:[],seeps:[],hash:makeHash(),solidR:0,sphere:null,terrain:null,shBig:[],rf:false,reef:null, // rf, reef (v11.404): whether any reef can be here, and its pieces (coral.js)
+  return {i:i,j:j,k:ckey(i,j),x0:x0,z0:z0,ox:ox,oz:oz,cx:x0+CELL/2,cz:z0+CELL/2,hg:hg,hf:hf,fg:fg,lz:null,landN:0,minH:0,maxH:-1e9,tv:null,tvf:null,group:group,creatures:[],schools:[],eggs:[],meshes:[],plumes:[],lightSrc:[],solids:[],seeps:[],hash:makeHash(),solidR:0,sphere:null,terrain:null,shBig:[],rf:reefNear(x0,z0,x0+CELL,z0+CELL),reef:null, // rf, reef (v11.404): whether any reef can be here, and its pieces (coral.js)
     // terrain, shBig (v11.30): the ground's mesh and the structures' shadow proxies, casters into the world's map (scene.js updateShadowS)
     pooled:[],flora:[],near:true,ac:new Float32Array(16),sheds:[], // sheds (v11.66): the cast carapaces dropped in this cell in play (creatures_ai.js dropShed) // pooled (v11.52): the species pools this cell has written a block into (poolAdd); taken out on unload // ac: the swaying flora's height summed in a 4×4 grid of the cell — the forest's sound (audio.js) // flora: the instanced meshes hidden once the cell is past FLORA_FAR (v11.12, cullChunks); near: whether they are drawn now
     h:function(x,z){const fx=clamp((x-x0)/FSTP,0,FN-0.001),fz=clamp((z-z0)/FSTP,0,FN-0.001),ix=Math.floor(fx),iz=Math.floor(fz),tx=fx-ix,tz=fz-iz,n=iz*FG1+ix,a=hf[n],b=hf[n+1],c=hf[n+FG1],d=hf[n+FG1+1];return a+(b-a)*tx+(c-a)*tz+(a-b-c+d)*tx*tz;},
@@ -67,7 +67,6 @@ function* fineGrid(ch){const hf=ch.hf,S=new Float32Array(FG1*FG1),FQ_=new Uint8A
   return {S:S,Q:FQ_,H:FH_,V:FV_};}
 function finishGrid(ch){
   for(let jj=0;jj<GR;jj++)for(let ii=0;ii<GR;ii++){const n=jj*GR+ii;fixF(ch.fg.subarray(n*NF,(n+1)*NF),ch.slope((ch.i*CH_RES+ii)*STEP-HALF,(ch.j*CH_RES+jj)*STEP-HALF));} // steep faces are rock
-  ch.rf=ch.minH<RF.top&&ch.maxH>-RF.red[3]; // v11.436: whether any reef can be here
   const top=Math.max(ch.maxH,0);
   ch.sphere=new THREE.Sphere(new THREE.Vector3(ch.cx,(ch.minH+top)/2,ch.cz),Math.hypot(CELL*0.71,(top-ch.minH)/2+12));
 }
@@ -115,7 +114,7 @@ function terrainColor(x,z,h,f,sl,tc,n,wo){ // wo (v11.180): the wood's shell for
     if(sub>0.6&&light>0.7&&f[FI.nut]<0.5&&m>0.6){const q=(m-0.6)*4*light;r=lerp(r,0.85,q);g=lerp(g,0.42,q);bl=lerp(bl,0.5,q);a2*=1-q;} // lime on clear bright rock
     const yg=f[FI.young];if(yg>0.3){const q=smooth(0.3,0.8,yg);r=lerp(r,rock[0]*0.8*k,q*0.5);g=lerp(g,rock[1]*0.8*k,q*0.5);bl=lerp(bl,rock[2]*0.8*k,q*0.5);a2*=1-q*0.5;if(m>0.62){const rq=(m-0.62)*3*q;r=lerp(r,0.55,rq);g=lerp(g,0.28,rq);bl=lerp(bl,0.1,rq);a2*=1-rq;}} // young basalt, rust where the mat is
     const ht=f[FI.heat];if(ht>0.2){const v=fbm(x*0.03+50,z*0.03+50,3);if(v>0.55){const q=Math.min(1,(v-0.55)*5)*smooth(0.2,0.7,ht);r=lerp(r,0.62,q);g=lerp(g,0.5,q);bl=lerp(bl,0.16,q);a2*=1-q;}} // sulfur round the fissure
-    let ck=0;if(h<RF.top&&h>-RF.red[3]){if(sub<RF.hard[1]){f[FI.sub]=1;ck=RF.crust[3]*reefAt(x,z,h,f).old;f[FI.sub]=sub;}const o=reefAt(x,z,h,f);if(sub>=RF.hard[1])ck=RF.crust[3]*o.old;if(o.old>0){const cq=RF.crust[3]*o.old*(1-o.c),q=0.94*o.c,K=RF.col,w=o.k;r=lerp(r,RF.crust[0]*k,cq);g=lerp(g,RF.crust[1]*k,cq);bl=lerp(bl,RF.crust[2]*k,cq);a2*=1-cq; // v11.404: the reef: the pink crust that cements it, and the living skin in the colour the eye sums it to, under the pieces and past them (coral.js)
+    if(h<RF.top&&h>-RF.red[3]){const o=reefAt(x,z,h,f);if(o.old>0){const cq=RF.crust[3]*o.old*(1-o.c),q=0.94*o.c,K=RF.col,w=o.k;r=lerp(r,RF.crust[0]*k,cq);g=lerp(g,RF.crust[1]*k,cq);bl=lerp(bl,RF.crust[2]*k,cq);a2*=1-cq; // v11.404: the reef: the pink crust that cements it, and the living skin in the colour the eye sums it to, under the pieces and past them (coral.js)
       if(q>0){let cr=0,cg=0,cb=0;for(let i=0;i<5;i++){cr+=w[i]*K[i][0];cg+=w[i]*K[i][1];cb+=w[i]*K[i][2];}r=lerp(r,cr*k,q);g=lerp(g,cg*k,q);bl=lerp(bl,cb*k,q);a2*=1-q;}}}
     const mc=meadowCover(x,z,h,sl,f);if(mc>0){const pg=pigment(h,'green'),q=mc*MEADOW_K;r=lerp(r,pg[0]*MEADOW_C*k,q);g=lerp(g,pg[1]*MEADOW_C*k,q);bl=lerp(bl,pg[2]*MEADOW_C*k,q);a2*=1-q;} // the seagrass beds (v11.156, meadowCover below)
     // the shore (v11, PLANET Geology): the strand's sand from a little below the waterline, dark and wet at it; above the tide the dry strand, then bare
@@ -152,7 +151,7 @@ function terrainColor(x,z,h,f,sl,tc,n,wo){ // wo (v11.180): the wood's shell for
       else if(wo){wo[n*4]=0;wo[n*4+1]=0;wo[n*4+2]=1;wo[n*4+3]=0;}}
     else if(wo){wo[n*4]=0;wo[n*4+1]=0;wo[n*4+2]=1;wo[n*4+3]=0;}
     const q=smooth(0.9,1.9,sl)*(1-fr); // v11.295: a young flow's front is its own black rock, not the grey of a cliff
-    r=lerp(r,lerp(rock[0],RF.crust[0],ck)*k,q);g=lerp(g,lerp(rock[1],RF.crust[1],ck)*k,q);bl=lerp(bl,lerp(rock[2],RF.crust[2],ck)*k,q);a2*=1-q; // ck (v11.436): how much of the rock here, were it all rock, is under the reef's crust: a wall in the reef's depths is not bare, nor is the rock beside a groove's sand
+    r=lerp(r,rock[0]*k,q);g=lerp(g,rock[1]*k,q);bl=lerp(bl,rock[2]*k,q);a2*=1-q;
     // the crust (v11.97, DEEP §2): iron-manganese grows on rock left bare in oxic water, 1-5 mm a million years, thickest in the crust zone
     // just under the oxygen minimum — so old rock below the light darkens with depth; fresh flows (young) carry none. Ours is 3 Ma: a stain
     const cq=smooth(0.4,0.05,f[FI.young])*smooth(-250,-900,h)*Math.max(smooth(0.55,0.8,sub),q)*0.6;
@@ -160,7 +159,7 @@ function terrainColor(x,z,h,f,sl,tc,n,wo){ // wo (v11.180): the wood's shell for
     tc[n*3]=r;tc[n*3+1]=g;tc[n*3+2]=bl;
     // v11.400: the same spot's colour were it all sand, and were it all rock (TC_G): the ground's shader draws the one or the other, with a line between (scene.js SRL)
     const G=TC_G;G[0]=r;G[1]=g;G[2]=bl;G[3]=r;G[4]=g;G[5]=bl;if(a2>0){if(sub>1/3){G[0]+=(SAND_T[0]*k-r0)*a2;G[1]+=(SAND_T[1]*k-g0)*a2;G[2]+=(SAND_T[2]*k-b0)*a2;}
-      if(sub<SRL.rub){const R2=bare?U[2]:rockAt(h,f),j=bare?1:RUBBLE[1];G[3]+=(lerp(R2[0]*j,RF.crust[0],ck)*k-r0)*a2;G[4]+=(lerp(R2[1]*j,RF.crust[1],ck)*k-g0)*a2;G[5]+=(lerp(R2[2]*j,RF.crust[2],ck)*k-b0)*a2;}}
+      if(sub<SRL.rub){const R2=bare?U[2]:rockAt(h,f),j=bare?1:RUBBLE[1];G[3]+=(R2[0]*j*k-r0)*a2;G[4]+=(R2[1]*j*k-g0)*a2;G[5]+=(R2[2]*j*k-b0)*a2;}}
 }
 // The far terrain's twin of a cell (v11.323; the person, 12 Dec 2026, from 500 m: "you can see a line there that is essentially the rendering of higher
 // res or fidelity ground"). far.js's region mesh is every FS-th vertex of this grid, coloured with the slope over its own step (FSTEP), so small steep
