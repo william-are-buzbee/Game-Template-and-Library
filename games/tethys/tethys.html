@@ -285,7 +285,7 @@ body.crvcam #compass,body.crvcam #biome{opacity:0!important}
 <div id="holdline"><i></i></div>
 <canvas id="spark" class="layer"></canvas>
 <div id="stats"></div>
-<script>window.TETHYS_BUILD={v:"v11.446",wh:"edbdbdeb3260251b"};</script>
+<script>window.TETHYS_BUILD={v:"v11.447",wh:"8ea864d85a1ec1a7"};</script>
 <script>
 // loader.js — the page's loader, in tethys.html only, outside the game's bundle and before it: three.js and the world cache fetched side by side, then the
 // game. Since v11.215 (three.js-ready) three.js is loaded as a module — every release after r160 is only that — with import(); its exports are copied onto
@@ -1711,7 +1711,7 @@ function sample(x,z,out){
   if(bare>0)sub=Math.max(sub,0.9*bare); // a seamount's summit is bare rock (the sill's summits', v11.58, are the model's seamounts' since v11.102)
   if(h<RF.top&&h>RF.land[3]){const w=reefPlace(x,z);if(w>0){const up=reefLand(x,z,h,sub,nut,young)*w;if(up>0){h+=up;lime=Math.max(lime,RF.lime*smooth(0.15,0.8,up));sub=Math.max(sub,0.92*smooth(0.1,0.5,up));}}} // v11.404: the reef has built here since the sea came up to where it stands
   let os=0;if(h<OS.band[0]&&h>OS.band[1]&&OS.on&&!OS_OFF){os=osPlace(x,z);if(os>0){const g=osLand(h,x,z,os);h=g.h;lime=Math.max(lime,g.lime);sub=lerp(sub,g.sub,g.k);}} // v11.446: the shore of the last ice age: its cliff, its platform, its reef's lime
-  if(RB.on&&!RB_OFF&&h<RF.top&&(os>0||h>-RB.d[1]-6&&reefNear(x,z,x,z))){const o=rbAt(x,z);if(o.up>0)h=Math.max(h,Math.min(h+o.up,RF.top-1));if(o.sand>0)sub=lerp(sub,0.33,o.sand);} // v11.438: the blocks' feet, and the sand round them
+  if(RB.on&&!RB_OFF&&h<RF.top&&(os>0||h>-RB.d[1]-6&&reefPlace(x,z)>0)){const o=rbAt(x,z);if(o.up>0)h=Math.max(h,Math.min(h+o.up,RF.top-1));if(o.sand>0)sub=lerp(sub,0.33,o.sand);} // v11.438: the blocks' feet, and the sand round them
   const turb=clamp(expo*(1-sub)*0.7+0.4*nut*light+0.5*heat,0,1);
   const rel=clamp(0.5+(h-hSmooth)/40,0,1);
   f[0]=sub;f[1]=flow;f[2]=expo;f[3]=nut;f[4]=turb;f[5]=Math.min(1,young);f[6]=heat;f[7]=lag;f[8]=rel;f[9]=age;f[10]=lime;f[11]=gone;f[12]=smooth(ws+40,ws-60,h)*(1-fan);f[13]=wth;
@@ -1722,20 +1722,27 @@ function sample(x,z,out){
 // coral has built there since the sea came up to where it stands, some 7,000 years ago (reefLand; a few metres on a young volcano: Hawaii's calm slopes 2 mm a year, its surf's next to none). The skin of living pieces (coral.js) and the paint under them and past them (chunks.js terrainColor) both ask reefAt, so they agree.
 // at: the places it is built, [x, z, radius, how wide its edge fades], m; the rule itself holds for any shore, and the list goes when the person has seen the first. Causes only: light, clear water (nut: where the water is rich, weed wins), hard ground, the waves, the age of the lava, the lowest tide (top: over it for three hours and a
 // half at the worst, at dawn or dusk, as the Kimberley's stand). green: the depths of the farmers of a green alga (none, all, all, none), red: those of the farmers of a red, whose light goes deeper; surf: how much of the cover the breakers leave at the top, whole again by the second depth
-const RF={at:[[-18700,9470,270,70],[-26170,-2200,330,70]],top:-3.4,green:[3.4,5.4,18,56],red:[34,54,78,108],redK:0.5,surf:[0.3,4.5,9.5],nut:[0.76,0.55],hard:[0.45,0.72],young:[0.35,0.8,0.7],most:0.95,patch:[1/38,1/7,0.34,0.47,0.55],
+const RF={on:true,sq:108,home:[[-18700,9470,270,70],[-26170,-2200,330,70]],top:-3.4,green:[3.4,5.4,18,56],red:[34,54,78,108],redK:0.5,surf:[0.3,4.5,9.5],nut:[0.76,0.55],rich:[0.68,0.61],hard:[0.45,0.72],young:[0.35,0.8,0.7],most:0.95,patch:[1/38,1/7,0.34,0.47,0.55],
   land:[4.2,9,18,-38],thick:1.1,lime:0.55,crust:[0.38,0.30,0.28,0.8],kn:{c:23,p:0.62,r:[2.6,5.6],h:[1.1,3.4]},
   // the forms, in the skin's order: cauliflower heads (the surf's), lobed mounds, finger thickets, plates in tiers, the red farmer's plates. Their colour as the eye sums a field of them (the paint), muted: brown, olive, a dull pink
   col:[[0.37,0.33,0.26],[0.36,0.37,0.23],[0.40,0.34,0.28],[0.33,0.29,0.19],[0.25,0.12,0.11]]};
 const SWELL=new Float64Array(1);
 const RF_O={c:0.5,pot:0.5,k:new Float64Array(5),old:0}; // reefAt's answer: the share of the ground living coral covers, that with no patches in it, and the forms' shares of it (summing to 1); old: the share of the rest that is the reef's own old frame, crusted pink
-function reefPlace(x,z){let w=0;const P=RF.at;for(let i=0;i<P.length;i++){const p=P[i],dx=x-p[0],dz=z-p[1],d2=dx*dx+dz*dz;if(d2<p[2]*p[2])w=Math.max(w,smooth(p[2],p[2]-p[3],Math.sqrt(d2)));}return w;}
-function reefNear(x0,z0,x1,z1){for(const p of RF.at){const dx=Math.max(x0-p[0],0,p[0]-x1),dz=Math.max(z0-p[1],0,p[1]-z1);if(dx*dx+dz*dz<p[2]*p[2])return true;}return false;} // whether any of it can be in a box
-const reefClear=nut=>smooth(RF.nut[0],RF.nut[1],nut),reefOld=yg=>1-RF.young[2]*smooth(RF.young[0],RF.young[1],yg);
+function reefPlace(x,z){return RF.on?1:0;} // v11.447: to v11.446 a reef stood on trial in two circles, and this was how much of one was here; now it is wherever the depth, the water and the ground are right (reefAt)
+const reefHome=(x,z)=>{for(const p of RF.home)if((x-p[0])**2+(z-p[1])**2<p[2]*p[2])return true;return false;}; // the two bays it was made in: what stands there stays, whatever stands near it
+// where a reef can be at all, by squares of RF.sq m (v11.447): under 0 where none of a square's sixteen places has the depth, the clear water and the hard ground for one, with some to spare; else how well one does at the best of them, 0 to 1, the light aside. Kept, for most of the sea has none and every cell, bed and square asks
+const RF_SQ=new Map(),RF_SF=new Float32Array(NF);
+function reefSq(i,j){const key=(i+524288)*1048576+(j+524288);let v=RF_SQ.get(key);if(v!==undefined)return v;v=-1;const B=RF.sq,s0=SWELL[0];rbBare(()=>{for(let k=0;k<16;k++){const f=RF_SF,h=sample((i+(k%4+0.5)/4)*B,(j+(Math.floor(k/4)+0.5)/4)*B,f).h;if(h<RF.top+4&&h>-RF.red[3]-6&&f[FI.nut]<RF.rich[0]+0.04&&f[FI.sub]>RF.hard[0]-0.15)v=Math.max(v,smooth(RF.rich[0],RF.rich[1],f[FI.nut])*smooth(RF.hard[0],0.6,f[FI.sub])*reefOld(f[FI.young]));}});SWELL[0]=s0;if(RF_SQ.size>65536)RF_SQ.clear();RF_SQ.set(key,v);return v;}
+function reefRound(x,z){if(!RF.on)return 0;const u=x/RF.sq-0.5,v=z/RF.sq-0.5,i=Math.floor(u),j=Math.floor(v),q=(a,b)=>Math.max(0,reefSq(a,b));return lerp(lerp(q(i,j),q(i+1,j),u-i),lerp(q(i,j+1),q(i+1,j+1),u-i),v-j);} // how much of a reef's water a place is in: whole among them, gone a square away
+function reefNear(x0,z0,x1,z1){if(!RF.on)return false;const B=RF.sq;for(let j=Math.floor(z0/B);j*B<=z1;j++)for(let i=Math.floor(x0/B);i*B<=x1;i++)if(reefSq(i,j)>=0)return true;return false;} // whether any of a box may have one
+const reefClear=nut=>smooth(RF.nut[0],RF.nut[1],nut)*smooth(RF.rich[0],RF.rich[1],nut),reefOld=yg=>1-RF.young[2]*smooth(RF.young[0],RF.young[1],yg);
+const reefEnv=f=>reefClear(f[FI.nut])*smooth(RF.hard[0],RF.hard[1],f[FI.sub])*reefOld(f[FI.young]),reefLit=(d,f)=>{const G=RF.green,R=RF.red,S=RF.surf;return Math.max(smooth(G[0],G[1],d)*smooth(G[3],G[2],d)*(1-(1-S[0])*smooth(S[2],S[1],d)*smooth(0.2,0.75,f[FI.expo])),RF.redK*smooth(R[0],R[1],d)*smooth(R[3],R[2],d));}; // how well a reef does: by the water, the ground and its age; by the light and the waves
+const reefWood=(h,f)=>!RF.on||h>=RF.top||h<=-RF.red[3]?1:Math.max(0,1-1.6*reefEnv(f)*reefLit(-h,f)); // how much of a forest is left where a reef does this well: the stalks' placing, and the creatures that live among them (v11.447)
 function reefAt(x,z,h,f){const o=RF_O,k=o.k;o.c=o.pot=o.old=0;if(h>=RF.top||h<=-RF.red[3])return o;const w=reefPlace(x,z);if(w<=0)return o;
-  const d=-h,G=RF.green,R=RF.red,S=RF.surf,env=w*reefClear(f[FI.nut])*smooth(RF.hard[0],RF.hard[1],f[FI.sub])*reefOld(f[FI.young]);if(env<=0)return o;
-  const gr=smooth(G[0],G[1],d)*smooth(G[3],G[2],d)*(1-(1-S[0])*smooth(S[2],S[1],d)*smooth(0.2,0.75,f[FI.expo])),rd=RF.redK*smooth(R[0],R[1],d)*smooth(R[3],R[2],d);
+  const d=-h,G=RF.green,R=RF.red,env=w*reefEnv(f);if(env<=0)return o;
+  const rd=RF.redK*smooth(R[0],R[1],d)*smooth(R[3],R[2],d);
   const P=RF.patch,n=fbm(x*P[0]+17,z*P[0]+61,2),n2=vnoise(x*P[1]+3,z*P[1]+29),q=smooth(P[2],P[3],n+0.12*(n2-0.5)); // the patches: a colony's young settle by it, and a storm clears a stand at a time
-  o.pot=env*Math.max(gr,rd);o.old=smooth(0.08,0.5,env*Math.max(smooth(G[0],G[1],d)*smooth(G[3],G[2],d),rd));o.c=Math.min(RF.most,o.pot*(P[4]*0.35+(1-P[4]*0.35)*q));
+  o.pot=env*reefLit(d,f);o.old=smooth(0.08,0.5,env*Math.max(smooth(G[0],G[1],d)*smooth(G[3],G[2],d),rd));o.c=Math.min(RF.most,o.pot*(P[4]*0.35+(1-P[4]*0.35)*q));
   const e=f[FI.expo],m1=vnoise(x*0.052+9,z*0.052+77),m2=vnoise(x*0.061+45,z*0.061+13); // which form holds a stand: by the depth and the waves, and between neighbours who came first
   k[0]=smooth(11,5.5,d)*(0.35+smooth(0.25,0.7,e))+0.06*smooth(20,12,d);k[1]=smooth(4.5,8,d)*smooth(30,20,d)*(0.35+1.3*smooth(0.62,0.42,m1));
   k[2]=smooth(7.5,12,d)*smooth(38,27,d)*smooth(0.75,0.45,e)*1.9*smooth(0.4,0.6,m1);k[3]=smooth(10,22,d)*smooth(60,42,d)*(0.12+1.5*smooth(0.48,0.62,m2));k[4]=1.6*smooth(R[0],R[1],d);
@@ -1752,7 +1759,7 @@ function reefLand(x,z,h,sub,nut,yg){const L=RF.land,d=-h,g=reefClear(nut)*reefOl
 // One rule gives both shapes: a colony grows up to the lowest tide, where it dies back, and then only out. In shallow water it gets there: a flat top on a stalk (kind 1), every one of them cut off at the same level. Deeper it never does, and what it spreads for is the light: shelves, each where the ones over it leave it some (kind 0; block.js).
 // They stand as a gardener would set them and as a reef sows itself: a bed to a square of RB.bed m, some left open, with one old block in it and its young round it, most of them down the current, where its broken pieces go. Round each a ring of bare sand, which is what the grazers that shelter in it leave of everything within reach (the halos of Earth's patch reefs).
 // RB: d the depths a bed may have, m; slope the most the ground may rise under one; pot the least living cover the place could carry (reefAt); open the share of beds left bare; R a leader's half width, kin how many young, kr their size to its own; top the lowest tide they stop at, tall the most one has grown in 7,000 years; halo the sand ring's width past the edge; up the rise of the ground at its foot, of its R
-const RB={on:true,bed:56,jit:0.2,d:[5.9,34],slope:0.42,pot:0.3,open:0.22,R:[5.6,10],kin:[1,4],kr:[0.3,0.62],top:-4.75,tall:12.5,halo:[3.5,7],up:0.11,shade:0.36,reach:27,
+const RB={on:true,keep:null,bed:56,jit:0.2,d:[5.9,34],slope:0.42,pot:0.3,open:0.22,R:[5.6,10],kin:[1,4],kr:[0.3,0.62],top:-4.75,tall:12.5,halo:[3.5,7],up:0.11,shade:0.36,reach:27,
   // v11.445, the forms of calm and clear water, and the surf's (CORAL.md "Three more forms"). pil, pillars: sq how many beds across a field of them is, about, p the share of the calm flats they hold, calm the most a coast may be struck (expo with its depth taken out), d, slope as over, n how many clumps to a bed, R a clump's half width, tall the most a pillar has grown.
   // rose, stands of curled plates under the depth the shelves stop at: g their grid, d, slope, clear the richest water that lets light down there, sq how far across a stand is, p the share of the ground stands hold, n, R. cup: sq a square of beds, which has at most one group, d the depths it may stand in, surf the least a coast must be struck, out how far off the ground must have fallen how deep, for it is the reef's edge the swell meets, R, wall how thick, lie as a ring's, n how many
   pil:{sq:2.4,p:0.6,calm:0.7,d:[8.5,20],slope:0.24,n:[4,7],R:[2.4,6],tall:8},
@@ -1760,7 +1767,9 @@ const RB={on:true,bed:56,jit:0.2,d:[5.9,34],slope:0.42,pot:0.3,open:0.22,R:[5.6,
   cup:{sq:4,d:[9.4,13.6],surf:0.55,out:[44,-25],R:[9,15],wall:4.4,lie:4,n:[2,3]},
   hall:{sq:4,R:[13.5,17],room:[6.8,7.4],lie:4.2,n:[6,7],hole:[0.27,0.34],up:0.7},
   run:{sq:4,g:14,len:48,w:9.8,foot:2.5,bend:2.5,wave:46,back:[-15,-10.4],edge:[-21,-14],drop:5,lean:2.8,shade:0.3}}; // the old rings: at most one to a square of sq beds, R its half width, room the water it needs under the lowest tide and where it does best, for deeper is darker and slower, lie the most its ground may fall across it, n places for a leg (one is left empty), hole the open middle's radius, of R, up the rise at a leg's foot
-const RB_M=new Map(),RB_F=new Float32Array(NF),RB_A={up:0,sand:0,shade:1,in:false};let RB_OFF=false;
+const RB_M=new Map(),RB_F=new Float32Array(NF),RB_A={up:0,sand:0,shade:1,in:false};let RB_OFF=true; // off: the ground is asked with no block on it. v11.447: that is what sample() answers to anyone but a cell being built (chunks.js genChunk, rbOn): a block's foot is a hand high and a few metres across, nothing far off can show it, and to find out where one stands costs a hundred times the ground itself
+function* rbStep(g,off){for(;;){const was=RB_OFF;RB_OFF=off;let q;try{q=g.next();}finally{RB_OFF=was;}if(q.done)return q.value;yield q.value;}} // the same for a generator, its every step with the blocks off, or on
+function rbOn(fn){const was=RB_OFF;RB_OFF=false;const v=fn();RB_OFF=was;return v;} // fn asked of the ground as a cell has it, blocks and all
 function rbSpot(x,z,E){const D=E?E.d:RB.d,h=sample(x,z,RB_F).h,d=-h;if(d<D[0]||d>D[1]||RB_F[FI.sub]<0.5)return null;const pot=reefAt(x,z,h,RB_F).pot;if(pot<(E&&E.pot||RB.pot))return null; // the ground at a spot with no block on it: its height, how steep, and how well a reef does there
   const e=4,gx=(sampleH(x+e,z)-sampleH(x-e,z))/(2*e),gz=(sampleH(x,z+e)-sampleH(x,z-e))/(2*e),sl=Math.sqrt(gx*gx+gz*gz);return sl>(E&&E.slope||RB.slope)?null:{h:h,sl:sl,q:pot-sl,gx:gx,gz:gz};}
 // a number, 0 to 1, that is one over a patch about Q across: the draw of the nearest of a square's points, so the patches have the shapes of ground won
@@ -1769,13 +1778,20 @@ function rbPatch(x,z,Q,key){const I=Math.floor(x/Q),J=Math.floor(z/Q);let bd=1e1
 const RB_H=new Map();
 function rbBusy(x,z,r,but){const i=Math.floor(x/RB.bed),j=Math.floor(z/RB.bed);for(let v=j-1;v<=j+1;v++)for(let u=i-1;u<=i+1;u++)for(const b of rbBed(u,v))if(b.k!==but&&(b.x-x)**2+(b.z-z)**2<(b.R+r)**2)return true;return false;} // whether a block of a bed stands within r
 function rbBare(fn){const o=RF_O,c0=o.c,p0=o.pot,d0=o.old,k0=Float64Array.from(o.k),was=RB_OFF;RB_OFF=true;const v=fn();RB_OFF=was;o.c=c0;o.pot=p0;o.old=d0;o.k.set(k0);return v;} // fn asked of the ground with no block on it. The reef's answer is one object: whoever asked for it last and then for the ground must find it as it was
-function rbHall(I,J){const b=rbHall0(I,J);if(b)for(let v=-2;v<3;v++)for(let u=-2;u<3;u++)if(u||v){const k=rbHall0(I+u,J+v);if(k&&k.q>b.q)return null;}return b;} // v11.445: only where no better one stands in the squares round it, so about one to a bay (the spread, agreed 29 Dec 2026)
-function rbHall0(I,J){const key=(I+524288)*1048576+(J+524288);let b=RB_H.get(key);if(b!==undefined)return b;b=null;const E=RB.hall,B=RB.bed*E.sq,H=c=>shHash(I,J,1700+c);
-  if(reefNear(I*B,J*B,(I+1)*B,(J+1)*B))rbBare(()=>{const R=lerp(E.R[0],E.R[1],H(0));let q=0;for(let t=0;t<60;t++){const x=(I+H(1+t*2))*B,z=(J+H(2+t*2))*B,g=rbSpot(x,z);if(!g||-g.h+RB.top<E.room[0]||rbBusy(x,z,R+1.5))continue;let lo=g.h,hi=g.h;for(let a=0;a<8;a++){const h=sampleH(x+Math.cos(a*0.7854)*R*0.8,z+Math.sin(a*0.7854)*R*0.8);lo=Math.min(lo,h);hi=Math.max(hi,h);}
-      if(hi-lo>E.lie)continue;const v=g.q+0.6*smooth(E.room[0]-0.6,E.room[1],RB.top-hi)-0.12*(hi-lo)-0.08*Math.max(0,RB.top-hi-E.room[1]);if(v>q){q=v;b={x:x,z:z,y:g.h,R:R,H:0,k:2,f:0,m:0,sl:g.sl,q:v,seed:(H(201)*4294967296)>>>0,st:[],hx:0,hz:0,hr:0,hy:0};}}
-    if(!b)return;const n=E.n[0]+Math.floor(H(202)*(E.n[1]-E.n[0]+1)),a0=H(203)*TAU;b.H=RB.top-b.y;b.hr=R*lerp(E.hole[0],E.hole[1],H(204));b.hx=Math.cos(a0)*R*0.1;b.hz=Math.sin(a0)*R*0.1;b.hy=sampleH(b.x+b.hx,b.z+b.hz)-b.y;
-    for(let i=1;i<n;i++){const a=a0+(i+(H(210+i)-0.5)*0.36)/n*TAU,d=R*(0.64+0.1*H(220+i)),x=Math.cos(a)*d,z=Math.sin(a)*d;b.st.push([x,z,R*(0.095+0.04*H(230+i)),sampleH(b.x+x,b.z+z)-b.y]);}}); // a leg: where, how thick, and how far its ground lies over the middle's
-  RB_H.set(key,b);return b;}
+// v11.447: what is looked for a square at a time (a ring, a canyon, the cups, and a lip in rim.js) is looked for in steps. Run through at once when something asks and it is not known (rbRun), or a step at a time ahead of a cell's build (rbWarm), so that no frame pays for the whole of one
+const rbKey=(I,J)=>(I+524288)*1048576+(J+524288),rbDrain=g=>{let q;do q=g.next();while(!q.done);return q.value;},rbRun=g=>rbBare(()=>rbDrain(g));
+function* rbGet(M,G,I,J){const b=M.get(rbKey(I,J));return b!==undefined?b:yield* G(I,J);}
+function rbHave(M,key,b,most){const was=M.get(key);if(was!==undefined)return was;if(M.size>most)M.clear();M.set(key,b);return b;} // two may have looked at once: the first found stays
+function* rbBeds(i0,j0,i1,j1){for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++)if(!RB_M.has(rbKey(i,j))){rbBed(i,j);yield;}}
+function rbHall(I,J){return rbHall0(I,J)&&rbRun(rbHallG(I,J));}
+function* rbHallG(I,J){const b=yield* rbGet(RB_H,rbHallF,I,J);if(b)for(let v=-2;v<3;v++)for(let u=-2;u<3;u++)if(u||v){const k=yield* rbGet(RB_H,rbHallF,I+u,J+v);if(k&&k.q>b.q)return null;}return b;} // v11.445: only where no better one stands in the squares round it, so about one to a bay (the spread, agreed 29 Dec 2026)
+function rbHall0(I,J){const b=RB_H.get(rbKey(I,J));return b!==undefined?b:rbRun(rbHallF(I,J));}
+function* rbHallF(I,J){let b=null;const E=RB.hall,B=RB.bed*E.sq,H=c=>shHash(I,J,1700+c);
+  if(reefNear(I*B,J*B,(I+1)*B,(J+1)*B)){const R=lerp(E.R[0],E.R[1],H(0));let q=0;for(let t=0;t<60;t++){if(t%5===4)yield;const x=(I+H(1+t*2))*B,z=(J+H(2+t*2))*B,g=rbSpot(x,z);if(!g||-g.h+RB.top<E.room[0])continue;const bi=Math.floor(x/RB.bed),bj=Math.floor(z/RB.bed);yield* rbBeds(bi-1,bj-1,bi+1,bj+1);if(rbBusy(x,z,R+1.5))continue;let lo=g.h,hi=g.h;for(let a=0;a<8;a++){const h=sampleH(x+Math.cos(a*0.7854)*R*0.8,z+Math.sin(a*0.7854)*R*0.8);lo=Math.min(lo,h);hi=Math.max(hi,h);}
+      if(hi-lo>E.lie)continue;const v=(reefHome(x,z)?5:0)+g.q+0.6*smooth(E.room[0]-0.6,E.room[1],RB.top-hi)-0.12*(hi-lo)-0.08*Math.max(0,RB.top-hi-E.room[1]);if(v>q){q=v;b={x:x,z:z,y:g.h,R:R,H:0,k:2,f:0,m:0,sl:g.sl,q:v,seed:(H(201)*4294967296)>>>0,st:[],hx:0,hz:0,hr:0,hy:0};}}
+    if(b){const n=E.n[0]+Math.floor(H(202)*(E.n[1]-E.n[0]+1)),a0=H(203)*TAU;b.H=RB.top-b.y;b.hr=R*lerp(E.hole[0],E.hole[1],H(204));b.hx=Math.cos(a0)*R*0.1;b.hz=Math.sin(a0)*R*0.1;b.hy=sampleH(b.x+b.hx,b.z+b.hz)-b.y;
+    for(let i=1;i<n;i++){const a=a0+(i+(H(210+i)-0.5)*0.36)/n*TAU,d=R*(0.64+0.1*H(220+i)),x=Math.cos(a)*d,z=Math.sin(a)*d;b.st.push([x,z,R*(0.095+0.04*H(230+i)),sampleH(b.x+x,b.z+z)-b.y]);}}} // a leg: where, how thick, and how far its ground lies over the middle's
+  return rbHave(RB_H,rbKey(I,J),b,8192);}
 // kind 4, a canyon: the way the bay's own sand goes out over its rim. Nothing grows where it runs, so the reef stands up on both sides of it in ridges, and their tops lean out into the light over it until in places they have met: a roof, with slits (Grand Cayman's and Jamaica's buttresses, which had the same seven thousand years). Three ridges, two ways between them, and one place where the middle ridge has broken through.
 // RB.run: at most one to a square of sq beds; g the grid it is looked for on, m; len and w, how long and from ridge to ridge; foot a ridge's half width at the ground; bend and wave how far and how often it winds; back and edge the depths where it begins and where it goes out over the drop, drop the fall there (the further it falls, the better the place); lean how far the ground may rise or fall across it; shade the light left under a roof
 const RB_C=new Map(),RB_G=new Map();
@@ -1783,16 +1799,20 @@ function rbGrid(i,j){const key=(i+524288)*1048576+(j+524288);let h=RB_G.get(key)
 function rbCoarse(x,z){const g=RB.run.g,u=x/g,v=z/g,i=Math.floor(u),j=Math.floor(v),a=rbGrid(i,j),b=rbGrid(i+1,j),c=rbGrid(i,j+1),d=rbGrid(i+1,j+1);if(a+b+c+d>40)return 99;return lerp(lerp(a,b,u-i),lerp(c,d,u-i),v-j);}
 const rbBend=(b,s)=>b.bend*Math.sin(s*TAU/RB.run.wave+b.ph),rbGap=(b,c,s)=>{const G=b.G[c],u=clamp((s/b.len+0.5)*(G.length-1),0,G.length-1.001),i=Math.floor(u);return lerp(G[i],G[i+1],u-i);}; // how far to one side it has wound at s, m along it from its middle; how wide the slit over way c is there, under 0 where the tops have met
 function rbCanyonIn(b,x,z,m){const dx=x-b.x,dz=z-b.z,s=dx*b.ax+dz*b.az;return Math.abs(s)<b.len/2+3+m&&Math.abs(dz*b.ax-dx*b.az-rbBend(b,s))<RB.run.w+5.5+m;}
-function rbCanyon(I,J){const key=(I+524288)*1048576+(J+524288);let b=RB_C.get(key);if(b!==undefined)return b;b=null;const E=RB.run,B=RB.bed*E.sq,H=c=>shHash(I,J,2600+c),x0=I*B,z0=J*B;
-  if(reefNear(x0,z0,x0+B,z0+B)){let q=-1e9;const near=[];for(let j=Math.floor((z0-60)/RB.bed);j<=Math.floor((z0+B+60)/RB.bed);j++)for(let i=Math.floor((x0-60)/RB.bed);i<=Math.floor((x0+B+60)/RB.bed);i++)for(const k of rbBed(i,j))near.push(k);for(let v=-1;v<2;v++)for(let u=-1;u<2;u++){const k=rbHall(I+u,J+v);if(k)near.push(k);}
-    for(let j=Math.ceil(z0/E.g);j*E.g<z0+B;j++)for(let i=Math.ceil(x0/E.g);i*E.g<x0+B;i++){if(rbGrid(i,j)>E.edge[1]+2||rbGrid(i,j)<E.edge[0]-2)continue;
+function rbCanyon(I,J){return rbCanyon0(I,J)&&rbRun(rbCanyonG(I,J));}
+function rbCanyon0(I,J){const b=RB_C.get(rbKey(I,J));return b!==undefined?b:rbRun(rbCanyonF(I,J));}
+function* rbCanyonG(I,J){const b=yield* rbGet(RB_C,rbCanyonF,I,J);if(!b)return null;if(b.only===undefined){let o=true;for(let v=-2;v<3&&o;v++)for(let u=-2;u<3&&o;u++)if(u||v){const k=yield* rbGet(RB_C,rbCanyonF,I+u,J+v);if(k&&k.q>b.q)o=false;}b.only=o;}return b.only?b:null;} // v11.447: as the rings, only where no better one is in the squares round it
+function* rbCanyonF(I,J){let b=null;const E=RB.run,B=RB.bed*E.sq,H=c=>shHash(I,J,2600+c),x0=I*B,z0=J*B;
+  if(reefNear(x0,z0,x0+B,z0+B)){let q=-1e9,near=null,n=0;
+    for(let j=Math.ceil(z0/E.g);j*E.g<z0+B;j++)for(let i=Math.ceil(x0/E.g);i*E.g<x0+B;i++){if(++n%24===0)yield;if(rbGrid(i,j)>E.edge[1]+2||rbGrid(i,j)<E.edge[0]-2)continue;yield;
       for(let a=0;a<96;a++){const c=Math.cos(a/16*TAU),s=Math.sin(a/16*TAU),f=(Math.floor(a/16)-2.5)*2.33,x=i*E.g-s*f,z=j*E.g+c*f,h=rbCoarse(x,z);if(h>E.edge[1]||h<E.edge[0])continue;const at=(d,t)=>rbCoarse(x+c*d-s*t,z+s*d+c*t),fall=h-at(12,0),top=at(-E.len+4,0);if(fall<E.drop||fall>60||top<E.back[0]||top>E.back[1])continue;
         let p=h,bad=0;for(let d=-11;d>-E.len;d-=11){const y=at(d,0);if(y<p-0.6||y>p+4.6)bad=9;p=y;}for(const d of [-6,-24,-42])for(const t of [-13,13]){const y=Math.abs(at(d,t)-at(d,0));if(y>E.lean)bad=9;bad+=y*0.3;}if(bad>=9)continue;
+        if(!near){near=[];for(let j=Math.floor((z0-60)/RB.bed);j<=Math.floor((z0+B+60)/RB.bed);j++)for(let i=Math.floor((x0-60)/RB.bed);i<=Math.floor((x0+B+60)/RB.bed);i++){yield* rbBeds(i,j,i,j);for(const k of rbBed(i,j))near.push(k);}for(let v=-1;v<2;v++)for(let u=-1;u<2;u++){const k=yield* rbHallG(I+u,J+v);if(k)near.push(k);}}
         const o={x:x-c*(E.len/2-3),z:z-s*(E.len/2-3),ax:c,az:s,len:E.len,bend:0,ph:0};if(near.some(k=>{const dx=k.x-o.x,dz=k.z-o.z,u=Math.max(0,Math.abs(dx*c+dz*s)-E.len/2),v=Math.max(0,Math.abs(dz*c-dx*s)-E.w-E.bend-2);return u*u+v*v<(k.R+0.6)**2;}))continue;
-        const v=Math.min(h-at(26,0),30)*0.12-bad+H(i*31+j*17+a%16)*0.4;if(v>q){q=v;b=o;}}}
+        const v=(reefHome(o.x,o.z)?50:0)+Math.min(h-at(26,0),30)*0.12-bad+H(i*31+j*17+a%16)*0.4;if(v>q){q=v;b=o;b.q=v;}}}
     if(b){const y=[];rbBare(()=>{let e=0;for(let d=-12;d<=12;d+=2)y.push(sampleH(b.x+b.ax*(b.len/2+d),b.z+b.az*(b.len/2+d)));for(let k=0;k<10;k++)if(y[k]-y[k+2]<3.2)e=k+1;const d=(e-6)*2+1;b.x+=b.ax*d;b.z+=b.az*d;b.y=sampleH(b.x,b.z);}); // its end, moved to where the drop begins
       const n=11;b.k=4;b.R=Math.hypot(b.len/2+3,E.w+6);b.H=0;b.m=0;b.f=0;b.sl=0;b.seed=(H(1)*4294967296)>>>0;b.bend=E.bend*(0.8+0.4*H(2));b.ph=H(3)*TAU;b.hole=(H(4)-0.5)*6-2;b.G=[0,1].map(c=>{const G=[];let left=0,shut=H(10+c)<0.5;for(let k=0;k<n;k++){if(left--<=0){shut=!shut;left=shut?1+Math.floor(H(20+k+c*40)*2):0;}const s=(k/(n-1)-0.5)*b.len;G.push(k===0?5:k===1?3:k===n-1?4:Math.abs(s-b.hole)<3.4?2.4:shut?-0.5-0.5*H(120+k+c*40):1.3+1.5*H(220+k+c*40));}return G;});}}
-  RB_C.set(key,b);return b;}
+  return rbHave(RB_C,rbKey(I,J),b,8192);}
 // what a canyon does at a spot, (dx, dz) from its middle: sand on its floor, dark under what has met, light under a slit and where the middle ridge is broken
 function rbCanyonAt(b,dx,dz,o){const E=RB.run,s=dx*b.ax+dz*b.az,hl=b.len/2,e=Math.abs(s);if(e>hl+7)return;const t=dz*b.ax-dx*b.az-rbBend(b,s),a=Math.abs(t),w=E.w;if(a>w+9)return;const end=smooth(hl-3,hl+4,e);if(e<hl+2.5&&a<w+5)o.in=true;let sh;
   if(a<w){const c=t<0?0:1,g=rbGap(b,c,s),q=Math.abs(a-w/2);let lit=smooth(-0.3,2.2,g)*smooth(Math.max(0,g)/2+2.6,Math.max(0,g)/2,q);lit=Math.max(lit,smooth(5.5,2,Math.hypot(s-b.hole,t)));sh=lerp(E.shade,1,lit);o.sand=Math.max(o.sand,smooth(w/2-1.2,w/2-2.4,q)*smooth(hl+7,hl+1,e));}
@@ -1813,12 +1833,14 @@ function rbRoses(I,J){const key=(I+524288)*1048576+(J+524288);let L=RB_R.get(key
       const l=Math.max(1e-6,s.sl),b={x:x,z:z,y:s.h,R:R,H:R*(0.72+0.2*H(4+t*4)),k:8,f:R*0.4,m:0,sl:s.sl,ax:-s.gx/l,az:-s.gz/l,seed:(H(4+t*4)*4294967296)>>>0};if(L.length)b.led=L[0];L.push(b);}});
   if(RB_R.size>8192)RB_R.clear();RB_R.set(key,L);return L;}
 // kind 6, a cup: where the swell first breaks, what builds is a crust of red alga and worm shells, and it grows fastest where the most water goes by it: at its edge. So its edge comes up to the lowest tide and leans out over both sides, and its middle, which has none, stays down. At most one group to a square of beds, on ground nothing else holds
-function rbCups(I,J){const key=(I+524288)*1048576+(J+524288);let L=RB_U.get(key);if(L)return L;L=[];const E=RB.cup,B=RB.bed*E.sq,H=c=>shHash(I,J,3900+c);
-  if(reefNear(I*B,J*B,(I+1)*B,(J+1)*B))rbBare(()=>{const N=E.n[0]+Math.floor(H(0)*(E.n[1]-E.n[0]+1)),near=[];for(let v=-1;v<2;v++)for(let u=-1;u<2;u++){const k=rbHall(I+u,J+v),c=rbCanyon(I+u,J+v);if(k)near.push(k);if(c)near.push(c);}
-    for(let n=0;n<N;n++){let q=0,b=null;for(let t=0;t<(n?40:160);t++){const u=n*200+t,R=lerp(E.R[0],E.R[1],n?H(1+u*3)*0.6:0.4+0.6*H(1+u*3)),a=H(2+u*3)*TAU,D=n?(L[0].R+R)*(1.02+0.3*H(3+u*3)):0,x=n?L[0].x+Math.cos(a)*D:(I+H(2+u*3))*B,z=n?L[0].z+Math.sin(a)*D:(J+H(3+u*3))*B;const g=rbSpot(x,z,E);if(!g||SWELL[0]<E.surf||rbBusy(x,z,R+1.5,7)||near.some(k=>Math.hypot(k.x-x,k.z-z)<k.R+R+1)||L.some(k=>Math.hypot(k.x-x,k.z-z)<k.R+R))continue;
-        let lo=g.h,hi=g.h;for(let a=0;a<8;a++){const h=sampleH(x+Math.cos(a*0.7854)*R*0.85,z+Math.sin(a*0.7854)*R*0.85);lo=Math.min(lo,h);hi=Math.max(hi,h);}if(hi-lo>E.lie||RB.top-hi<3.4)continue;let e=0;for(let a=0;a<8;a++)if(sampleH(x+Math.cos(a*0.7854)*E.out[0],z+Math.sin(a*0.7854)*E.out[0])<E.out[1])e++;if(!e)continue;const v=1+g.q+0.3*Math.min(RB.top-g.h,9)+0.05*R-0.1*(hi-lo);if(v>q){q=v;b={x:x,z:z,y:g.h,R:R,H:RB.top-g.h,k:6,f:0,m:0,sl:g.sl,seed:(H(1000+u)*4294967296)>>>0};}}
-      if(!b)break;if(L.length)b.led=L[0];L.push(b);}});
-  if(RB_U.size>2048)RB_U.clear();RB_U.set(key,L);return L;}
+function rbCups(I,J){return RB_U.get(rbKey(I,J))||rbRun(rbCupsF(I,J));}
+function* rbCupsF(I,J){const L=[],E=RB.cup,B=RB.bed*E.sq,H=c=>shHash(I,J,3900+c);
+  if(reefNear(I*B,J*B,(I+1)*B,(J+1)*B)){const N=E.n[0]+Math.floor(H(0)*(E.n[1]-E.n[0]+1));let near=null;
+    for(let n=0;n<N;n++){let q=0,b=null;for(let t=0;t<(n?40:160);t++){if(t%5===4)yield;const u=n*200+t,R=lerp(E.R[0],E.R[1],n?H(1+u*3)*0.6:0.4+0.6*H(1+u*3)),a=H(2+u*3)*TAU,D=n?(L[0].R+R)*(1.02+0.3*H(3+u*3)):0,x=n?L[0].x+Math.cos(a)*D:(I+H(2+u*3))*B,z=n?L[0].z+Math.sin(a)*D:(J+H(3+u*3))*B;const g=rbSpot(x,z,E);if(!g||SWELL[0]<E.surf||L.some(k=>Math.hypot(k.x-x,k.z-z)<k.R+R))continue;
+        let lo=g.h,hi=g.h;for(let a=0;a<8;a++){const h=sampleH(x+Math.cos(a*0.7854)*R*0.85,z+Math.sin(a*0.7854)*R*0.85);lo=Math.min(lo,h);hi=Math.max(hi,h);}if(hi-lo>E.lie||RB.top-hi<3.4)continue;let e=0;for(let a=0;a<8;a++)if(sampleH(x+Math.cos(a*0.7854)*E.out[0],z+Math.sin(a*0.7854)*E.out[0])<E.out[1])e++;if(!e)continue;const bi=Math.floor(x/RB.bed),bj=Math.floor(z/RB.bed);yield* rbBeds(bi-1,bj-1,bi+1,bj+1);if(rbBusy(x,z,R+1.5,7))continue;
+        if(!near){near=[];for(let v=-1;v<2;v++)for(let u=-1;u<2;u++){const k=yield* rbHallG(I+u,J+v),c=yield* rbCanyonG(I+u,J+v);if(k)near.push(k);if(c)near.push(c);}}if(near.some(k=>Math.hypot(k.x-x,k.z-z)<k.R+R+1))continue;const v=1+g.q+0.3*Math.min(RB.top-g.h,9)+0.05*R-0.1*(hi-lo);if(v>q){q=v;b={x:x,z:z,y:g.h,R:R,H:RB.top-g.h,k:6,f:0,m:0,sl:g.sl,seed:(H(1000+u)*4294967296)>>>0};}}
+      if(!b)break;if(L.length)b.led=L[0];L.push(b);}}
+  return rbHave(RB_U,rbKey(I,J),L,2048);}
 // a pillar, last of all, gives way to what stands where it would: a cup, a ring, a canyon
 function rbCut(b){const B=RB.bed*RB.cup.sq,I=Math.floor(b.x/B),J=Math.floor(b.z/B);for(let v=J-1;v<=J+1;v++)for(let u=I-1;u<=I+1;u++)for(const k of rbCups(u,v))if(Math.hypot(k.x-b.x,k.z-b.z)<k.R+b.R+1)return true;return false;}
 function rbBed(i,j){const key=(i+524288)*1048576+(j+524288);let L=RB_M.get(key);if(L)return L;L=[];const H=c=>shHash(i,j,900+c),B=RB.bed;
@@ -1826,23 +1848,33 @@ function rbBed(i,j){const key=(i+524288)*1048576+(j+524288);let L=RB_M.get(key);
     let b=null,bx=0,bz=0;for(let t=0;t<4;t++){const x=(i+0.5+(H(1+t)-0.5)*2*RB.jit)*B,z=(j+0.5+(H(5+t)-0.5)*2*RB.jit)*B,g=rbSpot(x,z);if(g&&(!b||g.q>b.q)){b=g;bx=x;bz=z;}}
     if(b){const s0=(H(9)*4294967296)>>>0,big=H(10),A=rbMake(bx,bz,b,lerp(RB.R[0],RB.R[1],big*big*0.6+big*0.4),H(11),s0);L.push(A);const n=RB.kin[0]+Math.floor(H(12)*(RB.kin[1]-RB.kin[0]+1));
       for(let q=0;q<n;q++){const h=c=>H(20+q*8+c),r=A.R*lerp(RB.kr[0],RB.kr[1],h(0)),a=CUR_A+(h(1)-0.5)*(q<2?2.6:TAU),D=(A.R+r)*(0.98+0.5*h(2)),x=bx+Math.cos(a)*D,z=bz+Math.sin(a)*D;if(L.some(e=>e!==A&&(e.x-x)**2+(e.z-z)**2<(e.R+r)**2*0.9))continue;const g=rbSpot(x,z);if(g){const K=rbMake(x,z,g,Math.max(1.9,r),h(3)*0.6+0.4*H(11),(h(4)*4294967296)>>>0);K.led=A;L.push(K);}}}});
+  if(RB.keep){const k=RB.keep;L=L.filter(b=>(b.x-k[0])**2+(b.z-k[1])**2>(k[2]+b.R*1.6)**2);} // none on the stage's floor (player.js STAGE, v11.447)
   if(RB_M.size>8192)RB_M.clear();RB_M.set(key,L);return L;}
 function rbEach(x0,z0,x1,z1,fn){if(!RB.on||RB_OFF)return;if(osNear(x0,z0,x1,z1))osEach(x0,z0,x1,z1,fn);if(!reefNear(x0,z0,x1,z1))return;const B=RB.bed,m=RB.reach;for(let j=Math.floor((z0-m)/B);j<=Math.floor((z1+m)/B);j++)for(let i=Math.floor((x0-m)/B);i<=Math.floor((x1+m)/B);i++)for(const b of rbBed(i,j)){if(b.k===7&&(b.cut===undefined?b.cut=rbCut(b):b.cut))continue;fn(b);}
   const q=B*RB.hall.sq;for(let j=Math.floor((z0-m)/q);j<=Math.floor((z1+m)/q);j++)for(let i=Math.floor((x0-m)/q);i<=Math.floor((x1+m)/q);i++){const b=rbHall(i,j);if(b&&b.x>x0-m&&b.x<x1+m&&b.z>z0-m&&b.z<z1+m)fn(b);}
   const r=B*RB.run.sq,p=42;for(let j=Math.floor((z0-p)/r);j<=Math.floor((z1+p)/r);j++)for(let i=Math.floor((x0-p)/r);i<=Math.floor((x1+p)/r);i++){const b=rbCanyon(i,j);if(b&&b.x>x0-p&&b.x<x1+p&&b.z>z0-p&&b.z<z1+p)fn(b);}
   const in1=b=>{if(b.x>x0-m&&b.x<x1+m&&b.z>z0-m&&b.z<z1+m)fn(b);},g=RB.rose.g;for(let j=Math.floor((z0-m)/q);j<=Math.floor((z1+m)/q);j++)for(let i=Math.floor((x0-m)/q);i<=Math.floor((x1+m)/q);i++)for(const b of rbCups(i,j))in1(b);
   for(let j=Math.floor((z0-6)/g);j<=Math.floor((z1+6)/g);j++)for(let i=Math.floor((x0-6)/g);i<=Math.floor((x1+6)/g);i++)for(const b of rbRoses(i,j))in1(b);} // every block that may reach a box
+// the same found ahead of being asked for, a step at a time (bare ground, rbStep): what rbEach of a box, and the ground of it, will want
+function* rbWarm(x0,z0,x1,z1){if(!RB.on)return;const over=function*(B,m,M,f){for(let j=Math.floor((z0-m)/B);j<=Math.floor((z1+m)/B);j++)for(let i=Math.floor((x0-m)/B);i<=Math.floor((x1+m)/B);i++)if(!M.has(rbKey(i,j))){f(i,j);yield;}},B=RB.bed,m=RB.reach,q=B*RB.hall.sq;
+  if(osNear(x0,z0,x1,z1)){yield* over(OS.vis.sq,OS.vis.span,OS_V,osNotch);yield* over(B*0.75,m+B*0.75,OS_M,osBed);yield* over(OS.fan.sq,6,OS_S,osFans);}
+  if(!reefNear(x0,z0,x1,z1))return;const all=function*(B,m,f){for(let j=Math.floor((z0-m)/B);j<=Math.floor((z1+m)/B);j++)for(let i=Math.floor((x0-m)/B);i<=Math.floor((x1+m)/B);i++)yield* f(i,j);};
+  yield* all(B,m,function*(i,j){yield* rbBeds(i,j,i,j);for(const b of rbBed(i,j))if(b.k===7&&b.cut===undefined){const c=B*RB.cup.sq,I=Math.floor(b.x/c),J=Math.floor(b.z/c);for(let v=J-1;v<=J+1;v++)for(let u=I-1;u<=I+1;u++)yield* rbGet(RB_U,rbCupsF,u,v);}});
+  yield* all(q,m,rbHallG);yield* all(B*RB.run.sq,42,rbCanyonG);yield* all(q,m,(i,j)=>rbGet(RB_U,rbCupsF,i,j));yield* over(RB.rose.g,6,RB_R,rbRoses);}
 // ---------- the reef's colours (v11.443, CORAL.md "The colours") ----------
 // The person, 29 Dec 2026: "finish color and then spread it all at once"; "Muted please". A stand is a few clones, so a cluster of blocks, the small things round it and the ground under them are one colour, and the next cluster may be another. The patches are made of the beds themselves: ground is the colour of the bed whose old block is nearest, so an edge
 // runs between two clusters and never through one, and beds that lie together share theirs (RH.sq: how many beds across, about, the ground one clone won). What picks a colour is the light. A colony's own farmers are brown; in strong light it lays a sunscreen over them, violet or rose; where the light is going it needs none, and is its farmers' ochre and then their rust
 // RH.key: which draw of the patches; col: [r, g, b, the depths it comes in over, goes out over, how common], m; edge how wide two run into each other on the ground; wave how far an edge wanders; ground, crust, small: how much of the stand's colour the living ground, the old frame and the small pieces take; dim: how much darker the ground is than a block's top
 const RH={key:3424,sq:2.8,col:[[0.66,0.41,0.21,3,6,30,46,1],[0.69,0.31,0.34,3,5,22,34,0.9],[0.53,0.32,0.57,3,5,18,30,1],[0.52,0.26,0.17,14,24,70,100,1.3]],edge:7,wave:[1/19,9],ground:0.8,crust:0.65,small:0.8,dim:0.78};
 const RH_M=new Map(),RH_O=[0,0,0];
-function rhSite(i,j){const key=(i+524288)*1048576+(j+524288);let s=RH_M.get(key);if(s)return s;const B=RB.bed,H=c=>shHash(i,j,3300+c),b=rbBed(i,j)[0],x=b?b.x:(i+0.5+(H(0)-0.5)*0.5)*B,z=b?b.z:(j+0.5+(H(1)-0.5)*0.5)*B;let u=rbPatch(x,z,RH.sq*B,RH.key); // a bed: where its middle is, and which colour it has
-  const d=-rbBare(()=>sampleH(x,z)),W=RH.col.map(c=>c[7]*smooth(c[3],c[4],d)*smooth(c[6],c[5],d));let t=0,k=0;for(const w of W)t+=w;u*=t;while(k<W.length-1&&u>=W[k])u-=W[k++];if(!(t>0))k=0;s={x:x,z:z,c:RH.col[k],k:k};if(RH_M.size>8192)RH_M.clear();RH_M.set(key,s);return s;}
+function rhSite(i,j){const key=(i+524288)*1048576+(j+524288);let s=RH_M.get(key);if(s)return s;const B=RB.bed,H=c=>shHash(i,j,3300+c),b=rbBed(i,j)[0];s=rhPick(b?b.x:(i+0.5+(H(0)-0.5)*0.5)*B,b?b.z:(j+0.5+(H(1)-0.5)*0.5)*B);if(RH_M.size>8192)RH_M.clear();RH_M.set(key,s);return s;} // a bed: where its middle is, and which colour it has
+function rhPick(x,z){let u=rbPatch(x,z,RH.sq*RB.bed,RH.key);const d=-rbBare(()=>sampleH(x,z)),W=RH.col.map(c=>c[7]*smooth(c[3],c[4],d)*smooth(c[6],c[5],d));let t=0,k=0;for(const w of W)t+=w;u*=t;while(k<W.length-1&&u>=W[k])u-=W[k++];if(!(t>0))k=0;return {x:x,z:z,c:RH.col[k],k:k};}
+// the same from far off: a bed's middle without asking what stands there, so an edge between two stands may lie a few metres from where it is
+const RH_F=new Map();
+function rhFar(i,j){const key=(i+524288)*1048576+(j+524288);let s=RH_M.get(key)||RH_F.get(key);if(s)return s;const B=RB.bed,H=c=>shHash(i,j,3300+c);s=rhPick((i+0.5+(H(0)-0.5)*0.5)*B,(j+0.5+(H(1)-0.5)*0.5)*B);if(RH_F.size>16384)RH_F.clear();RH_F.set(key,s);return s;}
 // the colour of the stand at a spot: the nearest bed's; wavy: as the ground has it, the edge wandering and the two run together over RH.edge
-function reefHue(x,z,wavy){const B=RB.bed,o=RH_O;if(wavy){const f=RH.wave[0],a=RH.wave[1]*2;const dx=(vnoise(x*f+11,z*f+53)-0.5)*a,dz=(vnoise(x*f+71,z*f+5)-0.5)*a;x+=dx;z+=dz;}const i=Math.floor(x/B),j=Math.floor(z/B);let p=null,q=null,pd=1e18,qd=1e18;
-  for(let v=j-1;v<=j+1;v++)for(let u=i-1;u<=i+1;u++){const s=rhSite(u,v),d=(s.x-x)**2+(s.z-z)**2;if(d<pd){if(p&&p.k!==s.k){q=p;qd=pd;}p=s;pd=d;}else if(d<qd&&s.k!==p.k){q=s;qd=d;}}
+function reefHue(x,z,wavy){const B=RB.bed,o=RH_O,site=RB_OFF?rhFar:rhSite;if(wavy){const f=RH.wave[0],a=RH.wave[1]*2;const dx=(vnoise(x*f+11,z*f+53)-0.5)*a,dz=(vnoise(x*f+71,z*f+5)-0.5)*a;x+=dx;z+=dz;}const i=Math.floor(x/B),j=Math.floor(z/B);let p=null,q=null,pd=1e18,qd=1e18;
+  for(let v=j-1;v<=j+1;v++)for(let u=i-1;u<=i+1;u++){const s=site(u,v),d=(s.x-x)**2+(s.z-z)**2;if(d<pd){if(p&&p.k!==s.k){q=p;qd=pd;}p=s;pd=d;}else if(d<qd&&s.k!==p.k){q=s;qd=d;}}
   const w=wavy&&q&&q.k!==p.k?0.5*smooth(RH.edge,0,Math.sqrt(qd)-Math.sqrt(pd)):0;for(let c=0;c<3;c++)o[c]=w>0?lerp(p.c[c],q.c[c],w):p.c[c];return o;}
 // the blocks that do anything to the ground of the square (i, j), its neighbours' too, each with how far it reaches (w): a square's points ask for the same few, so the last square's are kept at hand
 const RB_N=new Map(),RB_L={i:NaN,j:NaN,L:[]},rbWide=b=>b.k===9?b.R+3:b.k===10?b.R:b.k===8?b.R*1.1:b.k===7?b.R+RB.halo[1]*0.55:b.R+RB.halo[1]*1.3;
@@ -1852,18 +1884,23 @@ function rbHere(x,z){const B=RB.bed,i=Math.floor(x/B),j=Math.floor(z/B),K=RB_L;i
 function rbNear(x,z){if(!RB.on||RB_OFF)return false;const L=rbHere(x,z);for(let n=0;n<L.length;n++){const b=L[n],w=rbWide(b),dx=x-b.x,dz=z-b.z;if(dx*dx+dz*dz<w*w&&b.k!==8&&b.k!==10&&(b.k!==4||rbCanyonIn(b,x,z,3))&&(b.k!==9||osUnder(b,x,z)>-6))return true;}return false;}
 // ---------- the old shore (v11.446, CORAL.md "The old shore") ----------
 // The person, 29 Dec 2026: "A dead drowned reef is fantastic, that provides such a unique reason to go deeper." Thirty thousand years ago the ice held a hundred and twenty eight metres of the sea (region.js rgSea), and for some twenty thousand it had stood within thirty five of that. Then it rose eighty metres in six thousand, faster than a reef grows, and what had been built there was left in the dark as it stood: a cliff the waves had cut, a notch along its foot, the platform before it, and the reef.
-// at: [x, z, radius, how wide it fades], a place on trial (the spread comes after); sea where the sea stood; band the depths of the bare ground it can change; line where the cliff stands, as the bare ground's height, how far that wanders and over how many metres; foot the platform at the cliff, end where the platform has come back to the bare ground; rise how far over its line the cliff's top is; steep half the cliff's width, in metres of the bare ground's height; shade the light left in the notch
+// home: the place it was made in (x, z, how far); g, sq, lie, young: the grid osPlace is on, how steep a coast has none of it and all of it, how young ground must be to have buried it; sea where the sea stood; band the depths of the bare ground it can change; line where the cliff stands, as the bare ground's height, how far that wanders and over how many metres; foot the platform at the cliff, end where the platform has come back to the bare ground; rise how far over its line the cliff's top is; steep half the cliff's width, in metres of the bare ground's height; shade the light left in the notch
 // bed, open, pot: the reef's blocks, on RB's beds with the sea at its old level (osBed). vis: the notch, a square's stretch of it at a time: sq, step between stations, reach how far out what hangs over it stands, up how high its underside is over the platform, gone the share that has come down
-const OS={on:true,at:[[-19140,9920,360,80]],sea:-128,band:[-92,-170],line:[-121,6,64],foot:-131.2,end:-153,rise:5,steep:0.9,shade:0.3,quiet:0.96,open:0.1,broke:0.62,d:[4.6,30],vis:{sq:40,step:5.5,half:7,reach:[4.6,8],up:[3,4.4],gone:0.2,span:30},fan:{sq:44,p:0.5,n:[7,13],R:[1.3,3.1]}};
+const OS={on:true,home:[-19140,9920,360],g:36,sq:108,lie:[0.06,0.13],young:[0.35,0.8],sea:-128,band:[-92,-170],line:[-121,6,64],foot:-131.2,end:-153,rise:5,steep:0.9,shade:0.3,quiet:0.96,open:0.1,broke:0.62,d:[4.6,30],vis:{sq:40,step:5.5,half:7,reach:[4.6,8],up:[3,4.4],gone:0.2,span:30},fan:{sq:44,p:0.5,n:[7,13],R:[1.3,3.1]}};
 let OS_OFF=false;const OS_O={h:0,lime:0,sub:0,k:0,out:0},OS_M=new Map(),OS_V=new Map(),OS_S=new Map();
-function osPlace(x,z){let w=0;for(const p of OS.at){const dx=x-p[0],dz=z-p[1],d2=dx*dx+dz*dz;if(d2<p[2]*p[2])w=Math.max(w,smooth(p[2],p[2]-p[3],Math.sqrt(d2)));}return w;}
-function osNear(x0,z0,x1,z1){if(!OS.on)return false;for(const p of OS.at){const dx=Math.max(x0-p[0],0,p[0]-x1),dz=Math.max(z0-p[1],0,p[1]-z1);if(dx*dx+dz*dz<p[2]*p[2])return true;}return false;}
+// v11.447: how much of the old shore a place has, 0 to 1. A cliff is cut where the ground came up out of the sea steeply; over a flat bank the same waves ran out on a beach, and left nothing. And ground younger than that shore has lava over it. On a grid of OS.g m, from the bare ground's own fall over two of its squares
+const OS_G=new Map(),OS_W=new Map(),OS_Q=new Map(),OS_F=new Float32Array(NF);
+function osNode(i,j){const key=rbKey(i,j);let h=OS_G.get(key);if(h===undefined){const s=SWELL[0];h=rbBare(()=>osBare(()=>sampleH(i*OS.g,j*OS.g)));SWELL[0]=s;if(OS_G.size>65536)OS_G.clear();OS_G.set(key,h);}return h;}
+function osWeight(i,j){const key=rbKey(i,j);let w=OS_W.get(key);if(w===undefined){const g=OS.g*2,sl=Math.hypot(osNode(i+1,j)-osNode(i-1,j),osNode(i,j+1)-osNode(i,j-1))/g;w=smooth(OS.lie[0],OS.lie[1],sl);if(w>0){const s=SWELL[0];rbBare(()=>osBare(()=>sample(i*OS.g,j*OS.g,OS_F)));SWELL[0]=s;w*=1-smooth(OS.young[0],OS.young[1],OS_F[FI.young]);}if(OS_W.size>65536)OS_W.clear();OS_W.set(key,w);}return w;}
+function osPlace(x,z){const u=x/OS.g,v=z/OS.g,i=Math.floor(u),j=Math.floor(v);return lerp(lerp(osWeight(i,j),osWeight(i+1,j),u-i),lerp(osWeight(i,j+1),osWeight(i+1,j+1),u-i),v-j);}
+function osSq(i,j){const key=rbKey(i,j);let v=OS_Q.get(key);if(v!==undefined)return v;v=false;const B=OS.sq;let lo=1e9,hi=-1e9;for(let b=0;b<4;b++)for(let a=0;a<4;a++){const h=osNode(Math.floor(i*B/OS.g)+a,Math.floor(j*B/OS.g)+b);lo=Math.min(lo,h);hi=Math.max(hi,h);}if(lo<OS.band[0]+6&&hi>OS.band[1]-6)for(let b=0;b<4;b++)for(let a=0;a<4;a++)if(osWeight(Math.floor(i*B/OS.g)+a,Math.floor(j*B/OS.g)+b)>0)v=true;if(OS_Q.size>65536)OS_Q.clear();OS_Q.set(key,v);return v;} // whether any of a square may have it: three of the grid's squares on a side
+function osNear(x0,z0,x1,z1){if(!OS.on)return false;const B=OS.sq;for(let j=Math.floor(z0/B);j*B<=z1;j++)for(let i=Math.floor(x0/B);i*B<=x1;i++)if(osSq(i,j))return true;return false;}
 const osLine=(x,z)=>OS.line[0]+OS.line[1]*(2*vnoise(x/OS.line[2]+17,z/OS.line[2]+5)-1)+1.6*(2*vnoise(x/19+3,z/19+41)-1); // the bare ground's height where the cliff stands: it goes in and out in coves
 // the ground of it from the bare ground's height h, w how much of the place is here
 function osLand(h,x,z,w){const o=OS_O,E=OS,c=osLine(x,z),u=h-c,s=E.steep,top=c+E.rise;let g=h;if(u>s&&u<E.rise+5)g=lerp(top,c+E.rise+5,(u-s)/(E.rise+5-s));else if(u>-s&&u<=s)g=lerp(E.foot,top,(u+s)/(2*s));else if(u<=-s&&h>E.end)g=lerp(E.foot,E.end,(c-s-h)/(c-s-E.end));
   o.h=lerp(h,g,w);o.k=w*smooth(E.band[0],E.band[0]-8,h)*smooth(E.band[1],E.band[1]+8,h);const face=smooth(s*2.6,s*1.4,Math.abs(u));o.lime=0.95*o.k;
   o.sub=u>0?0.86:lerp(0.86,0.34+0.5*smooth(0.52,0.66,fbm(x*0.045+9,z*0.045+77,2)),1-face);return o;} // sub: rock on the cliff and over it, lime sand on the platform with the old rock showing through it
-function osBare(fn){const was=OS_OFF;OS_OFF=true;const v=fn();OS_OFF=was;return v;}
+function osBare(fn){const was=OS_OFF;OS_OFF=true;const v=fn();OS_OFF=was;return v;} // fn asked of the ground without the old shore. A survey whose points are further apart than the shore is wide (chemoGen, the zoomed-out map, the sea's colour from high up) asks so too: it could see nothing of it, and each point alone would find the slope round it out for itself, at four times the ground's price (v11.447)
 const osRise=(x,z)=>sample(x,z,RB_F).h-osLine(x,z); // under osBare and rbBare: over 0 on the land's side of the cliff
 function osSpot(x,z,far){if(osPlace(x,z)<0.6)return null;const h=sampleH(x,z),d=OS.sea-h;if(d<OS.d[0]||d>OS.d[1])return null;const e=4,gx=(sampleH(x+e,z)-sampleH(x-e,z))/(2*e),gz=(sampleH(x,z+e)-sampleH(x,z-e))/(2*e),sl=Math.sqrt(gx*gx+gz*gz);return sl>0.4?null:{h:h,sl:sl,q:smooth(26,9,d)-sl};}
 // the reef's blocks: as rbBed's, by the old sea. Closest together where the water was shallow, thin on the deep side
@@ -2352,8 +2389,8 @@ function* chemoGen(){const G=OXY.G,ax=WORLD70.i0*CELL-HALF,az=WORLD70.j0*CELL-HA
 // v11.113 (the province): the flood's samples a slice a frame from the menu on (main.js loop: chemoStep), so at a province's size (~0.5 M
 // samples, a second or more) nothing stalls; anything that asks before it is done finishes it at once (chemoInit), so the answer is never a
 // partial one. In the tests nothing slices: the first chemoAt builds it whole, as before.
-function chemoInit(){if(CHEMO_B)return;if(!CHEMO_G)CHEMO_G=chemoGen();while(!CHEMO_G.next().done){}CHEMO_G=null;}
-function chemoStep(ms){if(CHEMO_B)return;if(!CHEMO_G)CHEMO_G=chemoGen();const t0=performance.now();do{if(CHEMO_G.next().done){CHEMO_G=null;return;}}while(performance.now()-t0<ms);}
+function chemoInit(){if(CHEMO_B)return;if(!CHEMO_G)CHEMO_G=rbStep(chemoGen(),true);while(!osBare(()=>CHEMO_G.next()).done){}CHEMO_G=null;}
+function chemoStep(ms){if(CHEMO_B)return;if(!CHEMO_G)CHEMO_G=rbStep(chemoGen(),true);const t0=performance.now();do{if(osBare(()=>CHEMO_G.next()).done){CHEMO_G=null;return;}}while(performance.now()-t0<ms);}
 function chemoAt(x,z){if(!CHEMO_B)chemoInit();const B=CHEMO_B,i=Math.floor((x-B.x0)/B.G),j=Math.floor((z-B.z0)/B.G);if(i<0||j<0||i>=B.nx||j>=B.nz)return null;const l=B.lab[j*B.nx+i];return l>=0?B.ch[l]:null;} // a basin's chemocline over (x,z), or null
 function underChemo(x,y,z){const c=chemoAt(x,z);return c!==null&&y<c;} // in a basin's anoxic water
 // oxygen at a point, as a share of the surface's: 0 under a chemocline; else the profile, its core lower where the food rains (nut: the fields'
@@ -5763,9 +5800,9 @@ function pigment(h,line){const d=clamp(-h,0,150),T=PIG[line]||PIG.green;let c=T[
   for(let i=1;i<T.length;i++)if(d<=T[i][0]){const a=T[i-1],b=T[i],t=(d-a[0])/(b[0]-a[0]||1);c=[lerp(a[1][0],b[1][0],t),lerp(a[1][1],b[1][1],t),lerp(a[1][2],b[1][2],t)];break;}
   const v=1+(line in PIG_BOOST?PIG_BOOST[line]:0.22)*smooth(25,8,d);return [c[0]*v,c[1]*v,c[2]*v];}
 // The weed on a reef (v11.444, CORAL.md "The colours"; the person, 29 Dec 2026: "Yes go ahead and change the weed"). Over the stands' muted colours (world.js reefHue) the greens' sunscreen green was the loudest thing in the bay. Where a reef does well the water is poor and a weed is short of nitrogen: it is pale
-// and olive there, no bright green, and what grows on its blades is what grows round it. So on a reef a weed loses `sat` of its green, takes `hue` of its stand's colour at its own lightness, and is `dim` as light. line: how much of that each line has (the reds, limed, are the reef's own); top: over the lowest tides there is no reef to match, m. c itself where there is none
+// and olive there, no bright green, and what grows on its blades is what grows round it. So on a reef a weed loses `sat` of its green, takes `hue` of its stand's colour at its own lightness, and is `dim` as light. line: how much of that each line has (the reds, limed, are the reef's own); top: over the lowest tides there is no reef to match, m. c itself where there is none, or the water is rich (world.js reefRound, v11.447)
 const RW={sat:0.42,hue:0.34,dim:0.86,line:{green:1,float:0.7},top:[-2,-5]};
-function reefWeed(c,x,z,h,line){const a=RW.line[line]||0,w=a>0?a*reefPlace(x,z)*smooth(RW.top[0],RW.top[1],h):0;if(!(w>0))return c;const L=0.3*c[0]+0.59*c[1]+0.11*c[2],T=reefHue(x,z,true),k=L/(0.3*T[0]+0.59*T[1]+0.11*T[2]),s=w*RW.sat,q=w*RW.hue,d=1-w*(1-RW.dim);return [0,1,2].map(i=>lerp(lerp(c[i],L,s),T[i]*k,q)*d);}
+function reefWeed(c,x,z,h,line){const a=RW.line[line]||0,w=a>0?a*reefRound(x,z)*smooth(RW.top[0],RW.top[1],h):0;if(!(w>0))return c;const L=0.3*c[0]+0.59*c[1]+0.11*c[2],T=reefHue(x,z,true),k=L/(0.3*T[0]+0.59*T[1]+0.11*T[2]),s=w*RW.sat,q=w*RW.hue,d=1-w*(1-RW.dim);return [0,1,2].map(i=>lerp(lerp(c[i],L,s),T[i]*k,q)*d);}
 // ---------- the ecotype by exposure (v11.67, SEAFLOOR §2) ----------
 // The variant index was a free per-instance channel: species() packs three, the cell drew one at random and nothing drove it. An `eco`
 // species draws it from the wave exposure at the instance instead — k 0 sheltered, 1 the middle, 2 exposed — and its builder reads k as the
@@ -13910,7 +13947,7 @@ function rbBuild(b){if(b.k===2)return rbRingBuild(b);if(b.k===3)return rlBuild(b
     for(let i=0,k=R>4.5?1+Math.floor(rg()*2):0;i<k;i++){const y=H*(0.2+0.55*rg()),s=y/H,q=R*(0.3+0.16*rg());rbShelf(M,rg,S,{x:lx*s,z:lz*s,y:y,th:0.2+q*0.04,drop:q*0.36,r:w*0.55,t:T.map(v=>v*0.92),m:8,tip:-0.05,out:rbLobe(rg,rg()*TAU,q,w*0.55,1.3,0)});}}
   if(M.brk)M.brk.lay(M,S,T);return {M:M,S:S};}
 // the cell's: its own blocks in one mesh, and every block that reaches into it in its hash, so a plant's place sees the same ones whatever is loaded (chunks.js placeBigSolids)
-function* rbCell(ch){if(!RB.on)return;const V=[],near=b=>{const m=b.R*(b.k===3||b.k===5?1:b.dead?1.5:1.4);if(b.x+m<ch.x0||b.x-m>ch.x0+CELL||b.z+m<ch.z0||b.z-m>ch.z0+CELL)return;V.push(b);};rbEach(ch.x0,ch.z0,ch.x0+CELL,ch.z0+CELL,near);rlEach(ch.x0,ch.z0,ch.x0+CELL,ch.z0+CELL,near);skEach(ch.x0,ch.z0,ch.x0+CELL,ch.z0+CELL,near);if(!V.length)return;
+function* rbCell(ch){if(!RB.on)return;const V=[],near=b=>{const m=b.R*(b.k===3||b.k===5?1:b.dead?1.6:1.55);if(b.x+m<ch.x0||b.x-m>ch.x0+CELL||b.z+m<ch.z0||b.z-m>ch.z0+CELL)return;V.push(b);};rbEach(ch.x0,ch.z0,ch.x0+CELL,ch.z0+CELL,near);rlEach(ch.x0,ch.z0,ch.x0+CELL,ch.z0+CELL,near);skEach(ch.x0,ch.z0,ch.x0+CELL,ch.z0+CELL,near);if(!V.length)return;
   for(const b of V)if(!b.g){const B=/** @type {any} */(b.g=rbBuild(b));B.M.p=Float64Array.from(B.M.p);B.M.n=Float32Array.from(B.M.n);B.M.c=Float32Array.from(B.M.c);yield;} // cut one at a time: a cell's worth at once was 28 ms the first time
   const P=[];let nt=0,nb=0;for(const b of V){if(++nb%8===0)yield;const B=b.g,y=b.y+b.m*0.8;for(const s of B.S){const pl=new Float32Array(s.pl);for(let k=0;k<48;k+=4)pl[k+3]+=pl[k]*b.x+pl[k+1]*y+pl[k+2]*b.z;const x=s.x+b.x,sy=s.y+y,z=s.z+b.z,o={t:4,x:x,y:sy,z:z,pl:pl,br:s.br};ch.solids.push(o);hashAdd(ch,o,x-s.br,x+s.br,z-s.br,z+s.br);solidBound(ch,x,sy,z,s.br);}
     if(b.x>=ch.x0&&b.x<ch.x0+CELL&&b.z>=ch.z0&&b.z<ch.z0+CELL){P.push([b,B.M,y]);nt+=B.M.p.length;}}
@@ -13927,17 +13964,17 @@ const RL_M=new Map(),RL_N=new Map(),RL_L={i:NaN,j:NaN,L:[]},RL_A={shade:1,in:fal
 // the edge nearest (x, z) along n, the way down: the ground's heights on a line across it, and the place with the most fall before it and the least rise behind
 function rlSnap(x,z,nx,nz){for(let k=0;k<20;k++){const d=-10.5+k*1.5;RL_P[k]=sampleH(x+nx*d,z+nz*d);}let q=-1e9,o=null;for(let k=4;k<=10;k++){const h=RL_P[k],back=RL_P[k-4]-h,fall=h-RL_P[k+6],v=fall-1.7*Math.max(0,back)-0.12*Math.abs(k-7);if(v>q){q=v;const d=-10.5+k*1.5;o={x:x+nx*d,z:z+nz*d,h:h,back:back,fall:fall,nx:nx,nz:nz,hb:RL_P[k-2]-h,h3:RL_P[k+2]-h,h6:RL_P[k+4]-h,h9:RL_P[k+6]-h};}}return o;} // hb the ground 3 m behind, h3 h6 h9 before it, all from the edge's own height
 function rlDown(x,z){const e=4,gx=sampleH(x+e,z)-sampleH(x-e,z),gz=sampleH(x,z+e)-sampleH(x,z-e),l=Math.hypot(gx,gz);return l<0.4?null:[-gx/l,-gz/l];}
-function rlFree(x,z){let ok=true;rbEach(x-3,z-3,x+3,z+3,b=>{if((b.x-x)**2+(b.z-z)**2<(b.R+2.5)**2&&(b.k!==4||rbCanyonIn(b,x,z,2)))ok=false;});if(ok)skEach(x-6,z-6,x+6,z+6,b=>{if(skFar(b,x,z)<8)ok=false;});return ok;} // no block stands there
-function rlCell(i,j){const key=(i+524288)*1048576+(j+524288);let b=RL_M.get(key);if(b!==undefined)return b;b=null;const B=RL.sq,H=c=>shHash(i,j,2300+c),o=RF_O,c0=o.c,p0=o.pot,d0=o.old,k0=Float64Array.from(o.k); // the reef's answer is one object, given back as it was (rbBare)
-  if(reefNear(i*B,j*B,(i+1)*B,(j+1)*B)&&H(0)>=RL.open)b=rlFind(i,j,H);
-  o.c=c0;o.pot=p0;o.old=d0;o.k.set(k0);if(RL_M.size>8192)RL_M.clear();RL_M.set(key,b);return b;}
-function rlFind(i,j,H){const B=RL.sq,n=6,G=[],e=B/(n-1);let lo=1e9,hi=-1e9;for(let v=0;v<n;v++)for(let u=0;u<n;u++){const h=sampleH(i*B+u*e,j*B+v*e);G.push(h);lo=Math.min(lo,h);hi=Math.max(hi,h);}if(hi-lo<RL.drop||hi<-34)return null;
+function rlFree(x,z){const s=RB.keep;if(s&&(x-s[0])**2+(z-s[1])**2<s[2]*s[2])return false;let ok=true;rbEach(x-3,z-3,x+3,z+3,b=>{if((b.x-x)**2+(b.z-z)**2<(b.R+2.5)**2&&(b.k!==4||rbCanyonIn(b,x,z,2)))ok=false;});if(ok)skEach(x-6,z-6,x+6,z+6,b=>{if(skFar(b,x,z)<8)ok=false;});return ok;} // no block stands there, and it is not the stage's floor
+function rlCell(i,j){const b=RL_M.get(rbKey(i,j));return b!==undefined?b:rbBare(()=>rbOn(()=>rbDrain(rlCellF(i,j))));} // rbBare: the reef's answer is one object, given back as it was
+function* rlCellF(i,j){const B=RL.sq,H=c=>shHash(i,j,2300+c),b=reefNear(i*B,j*B,(i+1)*B,(j+1)*B)&&H(0)>=RL.open?yield* rlFind(i,j,H):null;return rbHave(RL_M,rbKey(i,j),b,8192);}
+function* rlFind(i,j,H){const B=RL.sq,n=6,G=[],e=B/(n-1);let lo=1e9,hi=-1e9;for(let v=0;v<n;v++)for(let u=0;u<n;u++){const h=rbBare(()=>sampleH(i*B+u*e,j*B+v*e));lo=Math.min(lo,h);hi=Math.max(hi,h);}if(hi-lo<RL.drop-1.5||hi<-36)return null;yield; // the bare ground first: a block lifts it a metre at most
+  yield* rlWarm(i*B,j*B,(i+1)*B,(j+1)*B);lo=1e9;hi=-1e9;for(let v=0;v<n;v++)for(let u=0;u<n;u++){const h=sampleH(i*B+u*e,j*B+v*e);G.push(h);lo=Math.min(lo,h);hi=Math.max(hi,h);}if(hi-lo<RL.drop||hi<-34)return null;
   const C=[];for(let v=0;v<n;v++)for(let u=0;u<n;u++){const h=G[v*n+u];if(h>RL.top||h<-30)continue;let up=-1e9,dn=1e9;for(const [a,c] of [[1,0],[-1,0],[0,1],[0,-1]]){const p=u+a,q=v+c;if(p<0||q<0||p>=n||q>=n)continue;up=Math.max(up,G[q*n+p]);dn=Math.min(dn,G[q*n+p]);}C.push([h-dn-1.2*Math.max(0,up-h),i*B+u*e,j*B+v*e]);}
-  C.sort((p,q)=>q[0]-p[0]);const inside=s=>s.x>i*B+1.2&&s.x<(i+1)*B-1.2&&s.z>j*B+1.2&&s.z<(j+1)*B-1.2,good=s=>s.back<RL.back&&s.fall>=RL.drop&&s.h<=RL.top&&s.h>-30&&inside(s)&&rlFree(s.x,s.z),at=(x,z,was)=>{const g=rlDown(x,z);if(!g)return null;if(was){const d=g[0]*was.nx+g[1]*was.nz;if(d<0.5)return null;g[0]=g[0]*0.6+was.nx*0.4;g[1]=g[1]*0.6+was.nz*0.4;const l=Math.hypot(g[0],g[1]);g[0]/=l;g[1]/=l;}const s=rlSnap(x,z,g[0],g[1]);return good(s)?s:null;};
-  let s=null;for(let k=0;k<3&&k<C.length&&!s;k++)s=at(C[k][1],C[k][2],null);if(!s)return null;const F=new Float32Array(NF),h=sample(s.x,s.z,F).h;if(F[FI.sub]<0.45||reefAt(s.x,s.z,h,F).pot<RB.pot)return null;
-  const S=[s];for(const w of [1,-1]){let c=s;for(let k=0;k<RL.half;k++){const q=at(c.x-c.nz*w*RL.step,c.z+c.nx*w*RL.step,c);if(!q)break;const d=Math.hypot(q.x-c.x,q.z-c.z);if(d<2.2||d>8.5)break;if(w>0)S.push(q);else S.unshift(q);c=q;}}
-  const m=S.length;if(m<3)return null;let bite=-1,pile=null;
-  if(m>=5&&H(1)<RL.bite){bite=1+Math.floor(H(2)*(m-3));const p=S[bite],q=S[bite+1],x=(p.x+q.x)/2,z=(p.z+q.z)/2,nx=(p.nx+q.nx)/2,nz=(p.nz+q.nz)/2,y=(p.h+q.h)/2;for(let d=4.5;d<30;d+=1.5){const a=sampleH(x+nx*d,z+nz*d);if(y-a>=4&&a-sampleH(x+nx*(d+3),z+nz*(d+3))<0.8){pile={x:x+nx*(d+1.5),z:z+nz*(d+1.5),h:a,nx:nx,nz:nz,g:[]};break;}}if(pile&&(!rlFree(pile.x,pile.z)||pile.h<-40))pile=null;} // the bite is from station bite to the next but one
+  C.sort((p,q)=>q[0]-p[0]);const inside=s=>s.x>i*B+1.2&&s.x<(i+1)*B-1.2&&s.z>j*B+1.2&&s.z<(j+1)*B-1.2,good=s=>s.back<RL.back&&s.fall>=RL.drop&&s.h<=RL.top&&s.h>-30&&inside(s),at=function*(x,z,was){yield;const g=rlDown(x,z);if(!g)return null;if(was){const d=g[0]*was.nx+g[1]*was.nz;if(d<0.5)return null;g[0]=g[0]*0.6+was.nx*0.4;g[1]=g[1]*0.6+was.nz*0.4;const l=Math.hypot(g[0],g[1]);g[0]/=l;g[1]/=l;}const s=rlSnap(x,z,g[0],g[1]);if(!good(s))return null;yield* rlWarm(s.x-6,s.z-6,s.x+6,s.z+6);return rlFree(s.x,s.z)?s:null;};
+  let s=null;for(let k=0;k<3&&k<C.length&&!s;k++)s=yield* at(C[k][1],C[k][2],null);if(!s)return null;const F=new Float32Array(NF),h=sample(s.x,s.z,F).h;if(F[FI.sub]<0.45||reefAt(s.x,s.z,h,F).pot<RB.pot)return null;
+  const S=[s];for(const w of [1,-1]){let c=s;for(let k=0;k<RL.half;k++){const q=yield* at(c.x-c.nz*w*RL.step,c.z+c.nx*w*RL.step,c);if(!q)break;const d=Math.hypot(q.x-c.x,q.z-c.z);if(d<2.2||d>8.5)break;if(w>0)S.push(q);else S.unshift(q);c=q;}}
+  const m=S.length;if(m<3)return null;let bite=-1,pile=null;yield;
+  if(m>=5&&H(1)<RL.bite){bite=1+Math.floor(H(2)*(m-3));const p=S[bite],q=S[bite+1],x=(p.x+q.x)/2,z=(p.z+q.z)/2,nx=(p.nx+q.nx)/2,nz=(p.nz+q.nz)/2,y=(p.h+q.h)/2;for(let d=4.5;d<30;d+=1.5){const a=sampleH(x+nx*d,z+nz*d);if(y-a>=4&&a-sampleH(x+nx*(d+3),z+nz*(d+3))<0.8){pile={x:x+nx*(d+1.5),z:z+nz*(d+1.5),h:a,nx:nx,nz:nz,g:[]};break;}}if(pile)yield* rlWarm(pile.x-24,pile.z-24,pile.x+24,pile.z+24);if(pile&&(!rlFree(pile.x,pile.z)||pile.h<-40))pile=null;} // the bite is from station bite to the next but one
   if(pile&&!rlPile(pile,S[bite],S[bite+1],H))pile=null;
   const b={x:s.x,z:s.z,y:s.h,R:0,H:0,k:3,m:0,sl:0,f:0,seed:(H(3)*4294967296)>>>0,bite:bite,S:S,pile:pile};
   S.forEach((q,k)=>{const end=Math.min(k,m-1-k);q.D=clamp(q.fall*0.95,RL.reach[0],RL.reach[1])*(0.72+0.42*H(10+k))*(end===0?0.42:1);if((bite===1&&k<2)||(bite===m-4&&k>m-3))q.D=Math.min(q.D,k===0||k===m-1?2.6:5.2);q.th=lerp(RL.th[0],RL.th[1],clamp((q.D-3)/8,0,1));b.R=Math.max(b.R,Math.hypot(q.x-s.x,q.z-s.z)+q.D+2);});if(pile)b.R=Math.max(b.R,Math.hypot(pile.x+pile.nx*pile.m-s.x,pile.z+pile.nz*pile.m-s.z)+pile.R+2);return b;}
@@ -13959,9 +13996,11 @@ function rlAt(x,z){const o=RL_A;o.shade=1;o.in=false;const L=rlHere(x,z);for(let
     if(b.pile){const p=b.pile,e=Math.hypot(x-p.x-p.nx*p.m,z-p.z-p.nz*p.m)/p.R;if(e<1){o.in=true;o.shade=Math.min(o.shade,lerp(0.4,1,smooth(0.35,1,e)));}}}
   const K=skHere(x,z);for(let n=0;n<K.length;n++){const e=skFar(K[n],x,z);if(e<K[n].in)o.in=true;if(e<7)o.shade=Math.min(o.shade,lerp(SK.shade,1,smooth(1,7,e)));} // what stands off the wall (stack.js)
   return o;}
-// a cell's blocks, rings and lips found a square at a time before anything asks for them, so no one step of the cell's build pays for the lot
-function* reefFind(ch){if(!RB.on||!reefNear(ch.x0,ch.z0,ch.x0+CELL,ch.z0+CELL))return;const over=function*(B,m,f,n){let k=0;for(let j=Math.floor((ch.z0-m)/B);j<=Math.floor((ch.z0+CELL+m)/B);j++)for(let i=Math.floor((ch.x0-m)/B);i<=Math.floor((ch.x0+CELL+m)/B);i++){f(i,j);if(++k%n===0)yield;}};
-  yield* over(RB.bed,RB.reach+RB.bed,rbBed,4);yield* over(RB.bed*RB.hall.sq,RB.reach+RB.bed*RB.hall.sq*2,rbHall0,1);yield* over(RB.run.g,118,rbGrid,40);yield* over(RB.bed*RB.run.sq,100,rbCanyon,1);yield* over(RB.bed*RB.cup.sq,RB.reach,rbCups,1);yield* over(RB.rose.g,6,rbRoses,3);yield* over(RL.sq,RL.span+RL.sq,rlCell,1);}
+// what rlFree and the ground of a box will want, a step at a time: the blocks (world.js rbWarm) and what stands off the wall
+function* rlWarm(x0,z0,x1,z1){yield* rbStep(rbWarm(x0,z0,x1,z1),true);if(!SK.on||!RB.on||!reefNear(x0-90,z0-90,x1+90,z1+90))return;const B=RB.bed*RB.run.sq,m=106;for(let j=Math.floor((z0-m)/B);j<=Math.floor((z1+m)/B);j++)for(let i=Math.floor((x0-m)/B);i<=Math.floor((x1+m)/B);i++){const c=yield* rbStep(rbGet(RB_C,rbCanyonF,i,j),true);if(c&&!SK_M.has(c)){const e=c.len/2+22,x=c.x+c.ax*e,z=c.z+c.az*e;yield* rbStep(rbWarm(x-44,z-44,x+44,z+44),true);rbOn(()=>skOf(c));yield;}}}
+// everything of the reef's that a box will ask for, found ahead and a step at a time, so no one step of what is built there pays for the lot; under rbStep(…, false): a lip is looked for on the ground with its blocks
+function* reefWarm(x0,z0,x1,z1){if(!RB.on)return;yield* rlWarm(x0,z0,x1,z1);if(RL.on&&reefNear(x0-RL.span,z0-RL.span,x1+RL.span,z1+RL.span))for(let B=RL.sq,m=RL.span,j=Math.floor((z0-m)/B);j<=Math.floor((z1+m)/B);j++)for(let i=Math.floor((x0-m)/B);i<=Math.floor((x1+m)/B);i++)yield* rbGet(RL_M,rlCellF,i,j);}
+function* reefFind(ch){yield* reefWarm(ch.x0,ch.z0,ch.x0+CELL,ch.z0+CELL);}
 function rlNear(x,z){const L=rlHere(x,z);for(let n=0;n<L.length;n++){const b=L[n],bx=x-b.x,bz=z-b.z;if(bx*bx+bz*bz>b.R*b.R)continue;for(const q of b.S)if((x-q.x)**2+(z-q.z)**2<90)return true;if(b.pile&&(x-b.pile.x-b.pile.nx*b.pile.m)**2+(z-b.pile.z-b.pile.nz*b.pile.m)**2<b.pile.R**2)return true;}for(const b of skHere(x,z))if(skFar(b,x,z)<7)return true;return false;}
 // a lip's faces and hulls, from its first station found. Its section is eight corners, from the back, under the ground, over the top and round the edge to the wall below, under the ground again; the same eight at each station, so it is a strip with two ends
 function rlBuild(b){const rg=mulberry(b.seed^0x51f7),M=rbMesh(),S=[],T=rbTone(b,rg),rim=T.map(v=>v*RBC.rim[0]+RBC.rim[1]),F=rbFlat(T,rg),n=b.S.length,runs=b.bite<0?[[0,n-1]]:[[0,b.bite],[b.bite+2,n-1]];
@@ -14001,8 +14040,10 @@ function rcnBuild(b){const E=RB.run,rg=mulberry(b.seed^0x7a31),M=rbMesh(),S=[],T
 // Like the rims they change nothing in the ground: they are asked for when something is laid on it, never by sample(). One set to a canyon, and only where the drop is deep enough to stand them in.
 // A record: v 0 the arch (s0 to s1 along (ax, az), its root and its leg; G the ground along it, at its root, and the lowest round its foot), 1 the stack, 2 the stump (r its radius, G the ground round it; lie which way its head fell); in: how near nothing else may stand
 // SK: on; deep the least and the most depth at the foot of one, m; arch and stack how far out from the canyon's end and to the side of its line; lit the depths a shelf grows in, all of it to none; rock the bare core; shade the light left at the foot of one
-const SK={on:true,deep:[36,78],arch:{t:[20,24],root:[-13,-4],leg:[25,29],top:-9.5},stack:{s:[24,30],t:[13,18],r:[4.6,5.6],top:-6.6},stump:{s:[46,52],t:[3,9],r:[5.4,6.2],top:-43},lit:[14,46],rock:[0.27,0.26,0.27],shade:0.55};
+const SK={on:true,mark:[[45072,-7895],[78125,4876],[71592,-3238],[106626,-46649],[151068,-35722],[142425,-6598],[123782,-8584],[226320,-1236],[228535,28147],[215767,107438],[293596,27054]],alone:0.8,calm:[0.42,0.6],deep:[36,78],arch:{t:[20,24],root:[-13,-4],leg:[25,29],top:-9.5},stack:{s:[24,30],t:[13,18],r:[4.6,5.6],top:-6.6},stump:{s:[46,52],t:[3,9],r:[5.4,6.2],top:-43},lit:[14,46],rock:[0.27,0.26,0.27],shade:0.55};
 const SK_M=new Map(),SK_Q=new Map(),SK_0=[],SK_L={i:NaN,j:NaN,L:SK_0};
+// which canyon has all three: the two bays', and one to an island, SK.mark: near [x, z] (the canyon with the longest drop of those with room for all three; `MARKS=1 node test/spread.js` finds them, some ten minutes, and test/spread.js holds them to the world)
+const skAll=c=>reefHome(c.x,c.z)||SK.mark.some(p=>(c.x-p[0])**2+(c.z-p[1])**2<90000);
 // the set off the canyon c, found once: w is the side the arch is on
 function skOf(c){let L=SK_M.get(c);if(L)return L;L=SK_0;const hl=c.len/2,H=k=>shHash(Math.round(c.x),Math.round(c.z),3100+k),at=(s,t)=>[c.x+c.ax*(hl+s)-c.az*t,c.z+c.az*(hl+s)+c.ax*t],h=(s,t)=>{const p=at(s,t);return sampleH(p[0],p[1]);},l=(e,k)=>lerp(e[0],e[1],H(k)),o=RF_O,c0=o.c,p0=o.pot,d0=o.old,k0=Float64Array.from(o.k);
   const deep=y=>-y>=SK.deep[0]&&-y<=SK.deep[1],A=SK.arch,rec=(s,t,R,v,k,top,e)=>{const p=at(s,t),y=sampleH(p[0],p[1]);return Object.assign({x:p[0],z:p[1],y:y,R:R,H:top-y,k:5,v:v,m:0,f:0,sl:0,in:[5,5,3][v],seed:(H(40+v)*4294967296)>>>0,ax:c.ax,az:c.az},e);};
@@ -14010,6 +14051,7 @@ function skOf(c){let L=SK_M.get(c);if(L)return L;L=SK_0;const hl=c.len/2,H=k=>sh
   if(w){L=[];const ta=w*l(A.t,1),leg=l(A.leg,2);L.push(rec((root+leg)/2,ta,(leg-root)/2+15,0,0,A.top,{s0:root-(root+leg)/2,s1:leg-(root+leg)/2}));
     const a=SK.stack,sa=l(a.s,5),b=SK.stump,sb=l(b.s,7);if(deep(h(sa,-w*l(a.t,6))))L.push(rec(sa,-w*l(a.t,6),13,1,0,a.top-1.5*H(8),{r:l(a.r,9)}));if(deep(h(sb,w*l(b.t,10))))L.push(rec(sb,w*l(b.t,10),27,2,0,b.top-5*H(11),{r:l(b.r,12),lie:Math.atan2(c.az,c.ax)+w*(0.7+0.8*H(13))}));
     const g=(b,x,z)=>sampleH(b.x+x,b.z+z)-b.y;for(const b of L)if(b.v)b.G=[0,1,2,3,4,5,6,7].map(k=>g(b,Math.cos(k/8*TAU)*b.r*1.5,Math.sin(k/8*TAU)*b.r*1.5));else b.G=[-1,-0.5,0,0.5,1,-1.5].map(k=>{const s=k<-1?b.s0-13:lerp(b.s0,b.s1,(k+1)/2);return g(b,c.ax*s,c.az*s);});if(L[0].v===0){const b=L[0],s=b.s1+2;b.G.push(Math.min(...[0,1,2,3,4,5,6,7].map(k=>g(b,c.ax*s+Math.cos(k/8*TAU)*7,c.az*s+Math.sin(k/8*TAU)*7))));}}
+  if(L.length&&!skAll(c)){let v=1;if(H(30)>=SK.alone)L=SK_0;else{sample(c.x,c.z,RB_F);v=SWELL[0]<SK.calm[0]?0:SWELL[0]>SK.calm[1]?2:1;L=L.filter(b=>b.v===v);}} // v11.447: mostly one alone, as worn as the sea there makes it
   o.c=c0;o.pot=p0;o.old=d0;o.k.set(k0);if(SK_M.size>256)SK_M.clear();SK_M.set(c,L);return L;}
 function skEach(x0,z0,x1,z1,fn){if(!SK.on||!RB.on||RB_OFF||!reefNear(x0-90,z0-90,x1+90,z1+90))return;const B=RB.bed*RB.run.sq,m=100;for(let j=Math.floor((z0-m)/B);j<=Math.floor((z1+m)/B);j++)for(let i=Math.floor((x0-m)/B);i<=Math.floor((x1+m)/B);i++){const c=rbCanyon(i,j);if(c)for(const b of skOf(c))if(b.x+b.R>x0&&b.x-b.R<x1&&b.z+b.R>z0&&b.z-b.R<z1)fn(b);}}
 // how far (x, z) is from where b stands on the ground, m: round its foot; for an arch its root too, but not under its span, which is high over it
@@ -14059,7 +14101,7 @@ function cupBuild(b){const rg=mulberry(b.seed^0x51d7),M=rbMesh(),S=[],E=RB.cup,H
   for(let j=0;j<m;j++){const a=A+(j+off[j]+(rg()-0.5)*(off[j]?0.1:0.24))/m*TAU,c=Math.cos(a),s=Math.sin(a),k=kind[j],Ro=far(a)*(0.95+0.1*rg()),wl=E.wall*(0.86+0.34*rg()),cr=Ro-wl*0.56-lean,g=sampleH(b.x+c*cr,b.z+s*cr)-b.y,top=k===2?g+0.35+0.4*rg():H-0.35*rg(),h=top-g,th=k===2?0.4:clamp(0.9+h*0.06+(rg()-0.5)*0.5,0.9,1.8),lo=k===1?g+Math.min(h-th-1.3,3.1+1.2*rg()):g-1,under=Math.max(top-th-h*0.14,lo+(k===1?0.5:0.6)),mid=lerp(Math.max(lo,g),under,0.45);
     const f=k===1?0.95:2.1+0.4*rg(),w=k===2?1.7:1.15+0.25*rg(),l=k===2?1.6:wl/2,p=[[f,lo],[w+rg()*0.8,mid],[w*1.12,under],[l*0.92,top-th],[l,top-th*0.5],[l*0.9,top],[0,top+0.1+0.12*rg()],[-l*0.88,top-0.02],[-l*0.96,top-th*0.5],[-l*0.86,top-th],[-w*1.1,under],[-w-(rg()-0.5)*0.3,mid],[-f,lo]];
     Q.push({k:k,g:g,lo:lo,un:under,top:top,th:th,p:p.map(([r,y],i)=>{const q=cr+r+(k===2?0.2:lean)*Math.pow(clamp((y-g)/(H-g),0,1),1.25);return [c*q,y,s*q];})});}
-  const N=13,K=[0.62,0.56,0.46,0.66,0.98,1.06,1.03,0.96,0.6,0.44,0.5,0.58,0.36],C=[F,T,T,rim,rim,T,T,rim,rim,T,T,F,T];let w=0;{const a=Q[0].p,z=Q[1].p;w=rbOut(a[4],a[5],z[5],a[1]);}
+  const N=13,K=[0.62,0.56,0.46,0.66,0.98,1.06,1.03,0.96,0.6,0.44,0.5,0.58,0.36],C=[F,T,T,rim,rim,T,T,rim,rim,T,T,F,T];let w=0;for(let j=0;j<m;j++){const a=Q[j].p,z=Q[(j+1)%m].p,c=[0,1,2].map(v=>a.reduce((t,p)=>t+p[v],0)/N);w+=rbOut(a[4],a[5],z[5],c);} // which way is out, by the whole ring: by its first face alone two cups in twenty-seven were inside out (v11.447)
   for(let j=0;j<m;j++){const a=Q[j],z=Q[(j+1)%m];for(let i=0;i<N;i++){const e=(i+1)%N,q=()=>(a.k!==z.k&&(a.k===2||z.k===2)&&i>3&&i<8?0.6:K[i])*(0.92+0.16*rg()),P=[a.p[i],a.p[e],z.p[e],z.p[i]];if(rbD(P[0],P[2])<rbD(P[1],P[3])){rbTri(M,P[0],P[1],P[2],w,C[i],q());rbTri(M,P[0],P[2],P[3],w,C[i],q());}else{rbTri(M,P[0],P[1],P[3],w,C[i],q());rbTri(M,P[1],P[2],P[3],w,C[i],q());}}
     const at=(i,u)=>{const p=a.p[i],q=z.p[i];return [lerp(p[0],q[0],u),0,lerp(p[2],q[2],u)];},hull=(o,i,u,v,y0,y1)=>{if(y1-y0<0.2)return;const L=[at(o,u),at(o,v),at(i,u),at(i,v)],x=(L[0][0]+L[1][0]+L[2][0]+L[3][0])/4,y=(L[0][2]+L[1][2]+L[2][2]+L[3][2])/4;S.push(rbHull(x,(y0+y1)/2,y,L,y0,y1));};
     if(a.k===z.k){hull(1,11,0,1,Math.min(a.lo,z.lo),Math.max(a.un,z.un));hull(4,8,0,1,Math.max(a.top-a.th,z.top-z.th)-0.2,Math.max(a.top,z.top)-0.1);}
@@ -14069,7 +14111,7 @@ function cupBuild(b){const rg=mulberry(b.seed^0x51d7),M=rbMesh(),S=[],E=RB.cup,H
 // Kind 7, a clump of pillars: they rise from one old foot, the tallest in the middle, the rest its broken walls. What fell lies beside it
 function pilBuild(b){const rg=mulberry(b.seed^0x2f4b),M=rbMesh(),S=[],T=rbTone(b,rg),R=b.R,N=clamp(Math.round(R*R*0.42+3),5,17),P=[],G=(x,z)=>sampleH(b.x+x,b.z+z)-b.y-b.m*0.8;
   for(let t=0;t<120&&P.length<N;t++){const d=P.length?R*Math.sqrt(rg())*0.86:R*0.15*rg(),a=rg()*TAU,r=(0.62+0.5*rg())*(0.75+R*0.085)*(P.length?1-0.3*d/R:1.3),x=Math.cos(a)*d,z=Math.sin(a)*d;if(P.some(p=>(p[0]-x)**2+(p[1]-z)**2<((p[2]+r)*0.74)**2))continue;P.push([x,z,r,d,P.length<2+R*0.3?0.8+0.2*rg():0.28+0.45*rg()]);} // the last: how high of the clump's height; a few towers, and the rest their broken walls
-  for(const [x,z,r,d,v] of P){const g=G(x,z),tv=(0.12+0.3*rg())*r,h=Math.min(b.H*(1-0.25*d/R)*v,b.H-g)-tv,n=r>1.05?6:5,A=rg()*TAU,lx=x*0.05*v+(rg()-0.5)*h*0.07,lz=z*0.05*v+(rg()-0.5)*h*0.07,V=Array.from({length:n},()=>0.86+0.28*rg()),l=0.9+0.2*rg(),t=T.map(v=>v*l),ta=rg()*TAU,Q=[[g-1.2,1.62,0.48],[g+h*0.24,1.16,0.66],[g+h*0.68,0.98,0.92],[g+h*0.95,1,1.08],[g+h,0.74,1.12]].map(([y,q,k],i)=>{const s=(y-g)/h;return {y:y,k:k,R:rbRing(n,A+(i&1&&i<3?Math.PI/n:0),(a,j)=>{const u=r*q*V[j]*(i>2?1:0.93+0.14*rg());return [x+lx*s+Math.cos(a)*u,y+(i>2?Math.cos(a-ta)*tv*q:i===2?(rg()-0.5)*h*0.16:0),z+lz*s+Math.sin(a)*u];})};}); // its head is cut aslant, with one narrow face round it: it broke, or stopped, and is not a dome
+  for(const [x,z,r,d,v] of P){const g=G(x,z),tv=(0.12+0.3*rg())*r,h=Math.min(b.H*(1-0.25*d/R)*v,b.H-g)-tv,n=r>1.05?6:5;if(h<0.6)continue;const A=rg()*TAU,lx=x*0.05*v+(rg()-0.5)*h*0.07,lz=z*0.05*v+(rg()-0.5)*h*0.07,V=Array.from({length:n},()=>0.86+0.28*rg()),l=0.9+0.2*rg(),t=T.map(v=>v*l),ta=rg()*TAU,Q=[[g-1.2,1.62,0.48],[g+h*0.24,1.16,0.66],[g+h*0.68,0.98,0.92],[g+h*0.95,1,1.08],[g+h,0.74,1.12]].map(([y,q,k],i)=>{const s=(y-g)/h;return {y:y,k:k,R:rbRing(n,A+(i&1&&i<3?Math.PI/n:0),(a,j)=>{const u=r*q*V[j]*(i>2?1:0.93+0.14*rg());return [x+lx*s+Math.cos(a)*u,y+(i>2?Math.cos(a-ta)*tv*q:i===2?(rg()-0.5)*h*0.16:0),z+lz*s+Math.sin(a)*u];})};}); // its head is cut aslant, with one narrow face round it: it broke, or stopped, and is not a dome
     for(let i=1;i<Q.length;i++)rbBand(M,rg,Q[i-1].R,Q[i].R,[x+lx*0.5,(Q[i-1].y+Q[i].y)/2,z+lz*0.5],t,Q[i-1].k,Q[i].k);const e=Q[4];rbFan(M,rg,[x+lx,e.y+0.04,z+lz],e.R,[x+lx,e.y-9,z+lz],t,1.06);S.push(rbHull(x+lx*0.5,g+h*0.45,z+lz*0.5,Q[1].R.concat(Q[2].R,Q[3].R).map(p=>[lerp(x+lx*0.5,p[0],0.93),0,lerp(z+lz*0.5,p[2],0.93)]),g-1,g+h));}
   if(R>3.4&&rg()<0.8){const a=rg()*TAU,c=Math.cos(a),s=Math.sin(a),r=0.6+0.3*rg(),l=2.8+2.4*rg(),d=R*0.95,L=[0,0.5,1].map(u=>{const x=c*d-s*(u-0.5)*l,z=s*d+c*(u-0.5)*l;return [x,G(x,z)+r*0.5,z,r*(1.1-0.2*u),r];});skTube(M,rg,S,L,-s,c,b.y,T);}
   return {M:M,S:S};}
@@ -14109,7 +14151,7 @@ function osFanBuild(b){const rg=mulberry(b.seed^0x77a5),M=rbMesh(),S=[],E=OS.fan
     const st=[0,1,2].map(k=>{const e=k/3*TAU,r=0.05+R*0.035;return [[x+Math.cos(e)*r*1.5,g,z+Math.sin(e)*r*1.5],[foot[0]+Math.cos(e)*r,foot[1]+0.1,foot[2]+Math.sin(e)*r]];});let w=0;const mc=[(x+foot[0])/2,(g+foot[1])/2,(z+foot[2])/2];for(let k=0;k<3;k++)w+=rbOut(st[k][0],st[(k+1)%3][0],st[k][1],mc);for(let k=0;k<3;k++){const A=st[k],B=st[(k+1)%3];rbTri(M,A[0],B[0],B[1],w,tint(0.45,1),1);rbTri(M,A[0],B[1],A[1],w,tint(0.5,1),1);}}
   return {M:M,S:S};}
 // what a dead block has lost: at each ledge, whether a piece of it is gone, which way and how near the trunk it broke. The piece lies below, or stands on its edge against the foot; no further off than a cell looks for it (block.js rbCell, 1.5 of the block's half width)
-function osBreak(b,rg){const A=[];return {A:A,cut:(o,q)=>{if(rg()>OS.broke)return null;const a=rg()*TAU,d=lerp(o.r*1.3,q,0.12+0.5*rg());A.push([a,d,q,o.th,o.x,o.z,o.y]);return [a,d];},lay:(M,S,T)=>{for(const [a,d,q,th,x,z,y] of A){const r=(q-d*0.7)*0.5;if(r<0.8||y<1.6)continue;const v=0.2+0.75*rg()*smooth(1.5,5,y),l=1.1+0.5*rg(),D=Math.min(d+r*(0.5+0.5*rg())+0.5,b.R*1.38-r*1.18*l-Math.hypot(x,z)),px=x+Math.cos(a)*D,pz=z+Math.sin(a)*D,g=sampleH(b.x+px,b.z+pz)-b.y-b.m*0.8;rbSlab(M,rg,S,px,g+r*Math.sin(v)*0.72+th*0.25,pz,r,th*1.1+0.12,a,v,T.map((c,i)=>lerp(c,OSC.film[i],0.3)),l);}}};}
+function osBreak(b,rg){const A=[];return {A:A,cut:(o,q)=>{if(rg()>OS.broke)return null;const a=rg()*TAU,d=lerp(o.r*1.3,q,0.12+0.5*rg());A.push([a,d,q,o.th,o.x,o.z,o.y]);return [a,d];},lay:(M,S,T)=>{for(const [a,d,q,th,x,z,y] of A){const r=(q-d*0.7)*0.5;if(r<0.8||y<1.6)continue;const v=0.2+0.75*rg()*smooth(1.5,5,y),l=1.1+0.5*rg(),D=Math.min(d+r*(0.5+0.5*rg())+0.5,b.R*1.36-r*1.22*l-Math.hypot(x,z)),px=x+Math.cos(a)*D,pz=z+Math.sin(a)*D,g=sampleH(b.x+px,b.z+pz)-b.y-b.m*0.8;rbSlab(M,rg,S,px,g+r*Math.sin(v)*0.72+th*0.25,pz,r,th*1.1+0.12,a,v,T.map((c,i)=>lerp(c,OSC.film[i],0.3)),l);}}};}
 
 // creatures_defs.js — species stats and where they spawn. This is the file to edit for ecology changes.
 // v11.55 (COMBAT.md): there are no hit points. hp keeps two meanings only — ≤1 is forage (dies at the touch), ≥1e8 is immortal (takes no wound);
@@ -14392,7 +14434,7 @@ function stOf(e){return e.st!==undefined?e.st:DEFS[e.kind].station;}
 // the weed forest, by the stalks' own envelope. Seven are proposed (wall, lee, lip, edge, canopy, open, crevice); these three are built.
 const STATION={wall:{lo:0.3,hi:0.75,reach:10},lee:{lo:0.2,hi:0.5},canopy:{env:{h:[-54,-16],sub:[0.55,1],nut:[0.45,1],flow:[0.15,0.85],young:[0,0.45]}}}; // canopy (v11.227): in the weed forest — the stalks' own envelope (flora.js stipe), so a kind that names it stands where the stalks stand // wall lo/hi 0.45/0.9 to v11.223 (16–32 m faces); v11.223.1 (the person: more common, "a sea full of these things") 11–27 m
 function stationW(st,h,rise,run,f,deepY){let w=1; // f: the place's fields (FI)
-  for(let i=0;i<st.length;i++){const s=st[i];if(s==='wall'){w*=smooth(STATION.wall.lo,STATION.wall.hi,rise/run);if(deepY!==undefined&&h+rise<deepY+STATION.wall.reach)return 0;}else if(s==='lee')w*=1-smooth(STATION.lee.lo,STATION.lee.hi,f[FI.flow]);else if(s==='canopy')w*=envW(STATION.canopy.env,h,0,f);if(w<=0)return 0;}
+  for(let i=0;i<st.length;i++){const s=st[i];if(s==='wall'){w*=smooth(STATION.wall.lo,STATION.wall.hi,rise/run);if(deepY!==undefined&&h+rise<deepY+STATION.wall.reach)return 0;}else if(s==='lee')w*=1-smooth(STATION.lee.lo,STATION.lee.hi,f[FI.flow]);else if(s==='canopy')w*=envW(STATION.canopy.env,h,0,f)*reefWood(h,f);if(w<=0)return 0;}
   return w;}
 // the rise to the highest of a grid point's four neighbours (a G×G grid of heights hs): the wall's height beside it
 function gridRise(hs,G,n){const a=n%G,b=(n-a)/G,h=hs[n];let r=0;if(a>0)r=Math.max(r,hs[n-1]-h);if(a<G-1)r=Math.max(r,hs[n+1]-h);if(b>0)r=Math.max(r,hs[n-G]-h);if(b<G-1)r=Math.max(r,hs[n+G]-h);return r;}
@@ -15509,7 +15551,7 @@ const SENSE={sil:1.5, // decades of light a body straight over the eye is seen a
 // the weed's cover at a body (0..1): the stalks' envelope where it is (STATION.canopy, the stipe's own), read once a second a body (c.cov, c.covT; the
 // player's in PL_COV) — the kelp stands from the floor to the surface, so inside its envelope the whole column is in it
 const PL_COV={v:0,t:-1};
-function weedAt(x,z){const ch=chunkAt(x,z);if(!ch)return 0;return envW(STATION.canopy.env,ch.h(x,z),0,ch.f(x,z));}
+function weedAt(x,z){const ch=chunkAt(x,z);if(!ch)return 0;const h=ch.h(x,z),f=ch.f(x,z);return envW(STATION.canopy.env,h,0,f)*reefWood(h,f);} // v11.447: and no stalks stand where a reef does well
 function coverOf(o){if(o===player){if(t-PL_COV.t>1){PL_COV.t=t;PL_COV.v=weedAt(player.pos.x,player.pos.z);}return PL_COV.v;}
   if(!(t-o.covT<=1)){o.covT=t;o.cov=o.den&&inDen(o)?1:weedAt(o.pos.x,o.pos.z);}return o.cov;} // v11.232: in its den, covered (DEN)
 function sightOf(d,vy,o,dist){const E=d.eye;if(!E)return 0;if(o!==player&&o.inkT>INK.cool-INK.hide)return 0; /* v11.230: in its own ink cloud (INK) */const ty=o.pos.y;let lg=CK.lg0+Math.min(0,ty-TIDE)/LIGHT_P.dec;const el=(ty-vy)/(dist||1);if(el>0)lg+=SENSE.sil*el;
@@ -16615,7 +16657,7 @@ function* placeFloraType(ch,rng,f){
     if(f.field)p*=fieldK(f.field,x,z);
     if(f.stand&&p>0)p*=standK(f.stand,x,z); // v11.234: the tidewood's stands — whole coasts bare, the big islands' shores most often held
     if(ch.os&&rf&&!rock&&p>0){const y=ch.h(x,z);if(y<OS.band[0]&&y>OS.band[1])p*=1-OS.quiet*osPlace(x,z);} // v11.446: a drowned reef is a quiet place
-    if(rf&&p>0){const o=reefAt(x,z,ch.h(x,z),ch.f(x,z));p*=rbAt(x,z).in||rlAt(x,z).in?0:f.reach?Math.max(0,1-1.6*o.pot):(1-o.c)*(1-o.c);} // v11.404: nothing else stands where living coral covers the ground, and where coral does well there is no forest over it
+    if(rf&&p>0){const o=reefAt(x,z,ch.h(x,z),ch.f(x,z));p*=rbAt(x,z).in||rlAt(x,z).in?0:f.reach?reefWood(ch.h(x,z),ch.f(x,z)):(1-o.c)*(1-o.c);} // v11.404: nothing else stands where living coral covers the ground, and where coral does well there is no forest over it
     if(f.succ&&p>0)p*=smooth(f.succ[0],f.succ[1],distAge(x,z,ch.f(x,z)[FI.expo],ch.h(x,z))); // v11.120: the age of the storm's clearing here (grow.js distAge)
     if(f.wood&&p>0){if(ch.h(x,z)<f.minH)p=0;else{const s=sample(x,z,WOOD_F);wh=s.h;p*=woodAt(x,z,s.h,ch.slope(x,z),WOOD_F,WOOD_P,0);}} // v11.180: the wood's cover (world.js woodAt), its canopy's height in WOOD_P for the scale below. v11.295: its fields and height at the tree, as far.js's copy reads them (to v11.294 the nearest vertex's: a flow's margin between two vertices split a tree from its copy); none under minH (the test below), no sample taken
     if(WS&&p>0&&WS.length&&!woodClear(WS,x,z))p=0; // v11.298: none within a colonnade's reach (world.js woodSites)
@@ -16676,8 +16718,9 @@ function woodRiders(ch,rng,L){if(!ch.lz||!L.length)return;const R=RIDE,Z=ch.lz,o
     if(u<pj)ride(2,h(4));else if(u<pj+pr)ride(3,h(4));}
   for(let k=0;k<4;k++){const f=RIDE_F[k];if(out[k].length)makeInstanced(ch,rng,f.geo,f.mat,f.tints,out[k],false,true,f);}}
 function envsW(ch,E,x,z){let w=0;for(const e of E){const v=ch.w(e,x,z);if(v>w)w=v;}return w;} // the best tolerance among several envelopes (v11.66)
-function placeBigSolids(ch){
+function* placeBigSolids(ch){
   const byGeo=new Map();
+  for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++)if(gridIn(ch.i+di,ch.j+dj))yield* bigsGen(ch.i+di,ch.j+dj); // v11.447: the lists it is about to read, a few tries a step
   for(const s of bigsFor(ch.i,ch.j)){addLumps(ch,s.f.lumps,s.m,s.rs);let L=byGeo.get(s.f.geo);if(!L){L=[];byGeo.set(s.f.geo,L);}L.push(s);}
   // the structures' shadow proxies (v11.30): the cell's own structures again as instanced meshes on layer 1 only — never drawn by the
   // camera (the far layer draws them), only into the world's shadow map when the cell is in its box (scene.js updateShadowS). The
@@ -16875,14 +16918,16 @@ function* placeKind(ch,e,count,rng,opt){
 }
 // ---------- streaming ----------
 // Generation is a generator so it can be spread over frames under a time budget.
-function* genChunk(i,j){
+// v11.447: a cell is the one thing built with the reef's blocks on its ground (world.js RB_OFF), so they are on from step to step here and off between
+function* genChunk(i,j){yield* rbStep(genCell(i,j),false);}
+function* genCell(i,j){
   const rng=mulberry(((i*73856093)^(j*19349663)^0x5bd1e995)>>>0);
   const ch=makeChunk(i,j);yield* reefFind(ch);
   for(let jj=0;jj<GR;jj++){sampleRow(ch,jj);if(jj%2===1)yield;} // two rows a step (v11.12): 98 samples at ~35 µs is 3.4 ms; six rows was 10 against a 6 ms budget
   const fine=yield* fineGrid(ch);finishGrid(ch);yield* buildTerrain(ch,fine);yield;yield* coralCell(ch);yield;
   // v11.22, the order: rock first (the structures' collision, the cliffs' ledges, the cell's blocks), then everything that grows, each
   // asking the hash before it stands (clearOf). One rng stream per entry (v11.2), so the order moves nothing
-  placeBigSolids(ch);yield;yield* rbCell(ch);yield;
+  yield* placeBigSolids(ch);yield;yield* rbCell(ch);yield;
   yield* placeRockSolids(ch);yield;
   placeCliffs(ch,rng);yield;
   for(const f of FLORA){if(f.mat!==MATROCK||f.farRock)continue;yield* placeFloraType(ch,mulberry((((i*73856093)^(j*19349663)^hashStr(f.id))>>>0)),f);yield;}
@@ -17391,7 +17436,8 @@ function bigPlace(f,x,z,h,sc,yaw,sx,sz,minSc){
 // runs over the whole cell and the cairns yield too. (The ~35 µs a sample this file used to cite is the cold figure; warm it
 // measures 0.7 µs, 13 Sep — DESIGN "The far layer" already had it at ~2 µs warm.)
 const BIG_YIELD=16; // tries between yields: a try is ~3 samples, or ~11 with settleOn's eight probes, so a step stays near 0.1 ms
-function* bigsGen(i,j){
+function* bigsGen(i,j){return yield* rbStep(bigsGen0(i,j),true);} // v11.447: near or far, asked of the bare ground, so a cell's list is the same whoever asks first
+function* bigsGen0(i,j){
   const ck=ckey(i,j);let L=bigCache.get(ck);if(L)return L;L=[];
   const x0=i*CELL-HALF,z0=j*CELL-HALF;let tn=0; // tn: tries this cell over every entry — the yield's clock
   for(let fi=0;fi<BIG.length;fi++){const f=BIG[fi];
@@ -17409,7 +17455,7 @@ function* bigsGen(i,j){
       if(h<0.5&&!f.fill)sc=Math.min(sc,(-(f.clear||12)-h)/(f.top-(f.sink||0)));if(sc<f.s[0]*0.5)continue; // the same test as bigPlace's, here so a rejection draws nothing more
       let yaw=rng()*TAU;const sx=f.sx?f.sx[0]+rng()*(f.sx[1]-f.sx[0]):1,sz=f.sx?f.sx[0]+rng()*(f.sx[1]-f.sx[0]):1;
       if(f.flow)yaw=flowYaw(x,z)+(yaw-Math.PI)*0.12; // a reef mound lies along the current, a drowned reef along the contour (reef.js); the draw is kept so the stream is unchanged
-      const e=bigPlace(f,x,z,h,sc,yaw,sx,sz,f.s[0]*0.5);if(!e||rbKeep(x,z)||rlAt(x,z).in||h<OS.band[0]&&h>OS.band[1]&&osPlace(x,z)>0.2)continue; /* v11.438: a reef block has the place */
+      const e=bigPlace(f,x,z,h,sc,yaw,sx,sz,f.s[0]*0.5);if(!e||h<OS.band[0]&&h>OS.band[1]&&osPlace(x,z)>0.2)continue;yield* rbStep(reefWarm(x-28,z-28,x+28,z+28),false);if(rbOn(()=>rbKeep(x,z)||rlAt(x,z).in))continue; /* v11.438: a reef block has the place */
       let tc=f.tints[Math.floor(rng()*f.tints.length)];if(f.tints===ROCKT)tc=rockTint(tc,h,s.f); // v11.396: the rock of the place (world.js rockAt)
       const ja=0.85+rng()*0.25,jb=0.85+rng()*0.25,jc=0.85+rng()*0.25,gr=f.mat===MATROCK;e.col=[tc[0]*ja,tc[1]*(gr?ja:jb),tc[2]*(gr?ja:jc)];L.push(e); /* gr (v11.395): basalt by its brightness alone, chunks.js makeInstanced */
     }
@@ -17431,7 +17477,8 @@ const FROCK=FLORA.filter(f=>f.farRock),rockCache=new Map(),ROCK_YIELD=16,RK_F=ne
 // the coarse look (RK_*): a cell's 13×13 lattice at 18 m, each point's tolerance of each entry, and each quad's best of its corners; a try
 // whose quad's best + RK_M is under its draw costs no sample() — the sand under the bare-rock blocks, the deep's mud, the meadows (most of the
 // world: 2,466 tries a cell, three samples each, were 3–20 ms of it); every other try is judged by the point's own sample(), as before
-function* rocksGen(i,j){
+function* rocksGen(i,j){return yield* rbStep(rocksGen0(i,j),true);}
+function* rocksGen0(i,j){
   const ck=ckey(i,j);let L=rockCache.get(ck);if(L)return L;L=[];
   const x0=i*CELL-HALF,z0=j*CELL-HALF,G=RK_G,NE=FROCK.length,RK_H=new Float64Array(G*G),RK_FG=new Float32Array(G*G*NF),RK_Q=new Float32Array((G-1)*(G-1)*NE),RK_R=new Float32Array((G-1)*(G-1));let tn=0; // its own buffers: a region's and a cell's generators may interleave
   for(let b=0;b<G;b++){for(let a=0;a<G;a++){const k=b*G+a;RK_H[k]=sample(x0+a*RK_GS,z0+b*RK_GS,RK_FG.subarray(k*NF,(k+1)*NF)).h;}if(b%4===3)yield;}
@@ -17447,7 +17494,7 @@ function* rocksGen(i,j){
       const s=sample(x,z,RK_F),h=s.h,sl=Math.hypot((sampleH(x+STEP,z)-h)/STEP,(sampleH(x,z+STEP)-h)/STEP);
       if(u>=envW(f.env,h,sl,fixF(RK_F,sl)))continue;
       if(sl>maxSlope||underChemo(x,h,z))continue; // nothing on a cliff face; nothing under a basin's chemocline
-      const sc=f.s[0]+rng()*(f.s[1]-f.s[0]),yaw=rng()*TAU;if(reefOver(x,z,h,RK_F))continue; // v11.404: under the reef
+      const sc=f.s[0]+rng()*(f.s[1]-f.s[0]),yaw=rng()*TAU;if(h<RF.top&&reefAt(x,z,h,RK_F).old>0.25||h<OS.band[0]&&h>OS.band[1]&&osPlace(x,z)>0.2)continue; // v11.404: under the reef; v11.447: by the reef's own rule and not block by block, for there are hundreds to a cell, near and far
       if(!settleOn(bigD,f,x,z,h,sc,yaw,bigH,rng))continue; // the one ground rule; a talus block only under a face
       const sx=f.sx?f.sx[0]+rng()*(f.sx[1]-f.sx[0]):1,sz=f.sx?f.sx[0]+rng()*(f.sx[1]-f.sx[0]):1;bigD.scale.set(sc*sx,sc,sc*sz);bigD.updateMatrix();
       let tc=f.tints[Math.floor(rng()*f.tints.length)];if(f.tints===ROCKT)tc=rockTint(tc,h,RK_F); // v11.396
@@ -18089,7 +18136,7 @@ const CLADES=['ringmouths','slowbloods','hingeshells'].map(k=>playerClade(SPECS[
 // random (startSpot, save.js startNew)
 const STAGE={h:[-24,-18],r:16,flat:3,step:200,x:0,z:0};
 function shallowAt(x,z,lo,hi){const h=sampleH(x,z);if(!(h>=lo&&h<=hi))return false;for(let k=0;k<8;k++){const a=k*TAU/8;if(Math.abs(sampleH(x+Math.cos(a)*STAGE.r,z+Math.sin(a)*STAGE.r)-h)>STAGE.flat)return false;}return true;}
-{let found=false;for(let r=0;r<80000&&!found;r+=STAGE.step){const n=Math.max(1,Math.round(TAU*r/STAGE.step));for(let k=0;k<n;k++){const a=k*TAU/n,x=Math.cos(a)*r,z=Math.sin(a)*r;if(inWorld(x,z,500)&&shallowAt(x,z,STAGE.h[0],STAGE.h[1])){STAGE.x=x;STAGE.z=z;found=true;break;}}}}
+{RF.on=false;let found=false;for(let r=0;r<80000&&!found;r+=STAGE.step){const n=Math.max(1,Math.round(TAU*r/STAGE.step));for(let k=0;k<n;k++){const a=k*TAU/n,x=Math.cos(a)*r,z=Math.sin(a)*r;if(inWorld(x,z,500)&&shallowAt(x,z,STAGE.h[0],STAGE.h[1])){STAGE.x=x;STAGE.z=z;found=true;break;}}}RF.on=true;RB.keep=[STAGE.x,STAGE.z,45];} // v11.447: found on the rock under the reef, where it was before the reef came to this shore; and no block of the reef stands on its floor, for the bestiary shows its animals there (RB.keep, m)
 let floor0=-1e9;for(let a=0;a<TAU;a+=0.3)for(let r=0;r<=16;r+=4)floor0=Math.max(floor0,sampleH(STAGE.x+Math.cos(a)*r,STAGE.z+Math.sin(a)*r));
 const dispY=floor0+4.5,spawnPos=V3(STAGE.x,floor0+3,STAGE.z);
 // a start `somewhere at random` (every new game's to v11.392; now the picker's second word, pick.js pickAny): shallows anywhere in the world (the person, 4 Dec 2026: "any random shallows works because I can TP around"), the ground
@@ -18098,7 +18145,7 @@ const dispY=floor0+4.5,spawnPos=V3(STAGE.x,floor0+3,STAGE.z);
 // on the strand instead, the ground within START_LAND — over spring high water (world.js TIDE_A1, +4.5 m) and the swash, the strand cover's foot (flora.js STRAND_FOOT) — and set down on it
 const START_H=[-16,-6],START_LAND=[5.5,14];
 function startSpot(C){if(C&&C.flies){const p=startSpot(null);p.y=FLY_H;return p;} // v11.371: a flyer starts gliding (flight.js flyStart)
-  const land=!!(C&&C.legs),h=land?START_LAND:START_H;for(let k=0;k<20000;k++){const x=WX0+2000+(WX1-WX0-4000)*Math.random(),z=WZ0+2000+(WZ1-WZ0-4000)*Math.random();if(shallowAt(x,z,h[0],h[1]))return V3(x,sampleH(x,z)+(land?(C.clear||0.3)+0.3:3),z);}return spawnPos.clone();}
+  const land=!!(C&&C.legs),h=land?START_LAND:START_H;for(let k=0;k<20000;k++){const x=WX0+2000+(WX1-WX0-4000)*Math.random(),z=WZ0+2000+(WZ1-WZ0-4000)*Math.random();if(shallowAt(x,z,h[0],h[1])&&!rbOn(()=>rbNear(x,z)))return V3(x,sampleH(x,z)+(land?(C.clear||0.3)+0.3:3),z);}return spawnPos.clone();}
 /** @typedef {{clade:any,pos:any,vel:any,yaw:any,pitch:any,byaw:any,bpitch:any,angV:any,g:any,b:any,anim:any,inkT:any,withdrawn:any,cd:any,jetT:any,hurtT:any,lastHurt:any,dead:any,pulse:any,spd:any,biteCD:any,sub:any,wet:any,grounded:any,flopT:any,camAbove:any,camFlipT:any,fp:any,mass:any,bound:any,reach:any,shapesW:any,chainW:any,grab:any,grabT:any,heldT:any,heldK:any,holding:any,armT:any,touchF:any,hold:any,held:any,grabKey:any,grabCD:any,bleed:any,blood:any,wounds:any,paraT:any,stungT:any,sickT:any,hunger:any,starveT:any,waste:any,soft:any,shut:any,armsLost:any,regrow:any,cause:any,speedK:any,turnK:any,live:any,lost:any,cWith:any,onPad:any,def:any,hitRk:any,hitFl:any,landV:any,wasGrounded:any,away:any,sprint:any,eaten:any,oxyD:any,chokeT:any,hopT:any,snapT:any,fovKickT:any,nudgeT:any,nudgeD:any,sw:any,swT:any,ro:any,fl:any,rollV:any,rollBias:any,turnV:any,accV:any,fxAcc:any,fxJet:any,fxFlop:any}} Player — every key the player carries, closed: the literal below in the same order; a key added to it goes here too (v11.193, test/types.js: its last twenty keys — fovKickT, eaten, away… — were set only as play went; they are declared in the literal now, unset, so the player is one shape) */
 const player=/** @type {Player} */({clade:null,pos:V3(STAGE.x,dispY,STAGE.z),vel:V3(0,0,0),yaw:0,pitch:0,byaw:0,bpitch:0,angV:0,g:null,b:null,anim:null,inkT:0,withdrawn:false,cd:0,jetT:0,hurtT:0,lastHurt:-100,dead:true,pulse:0,spd:0,biteCD:0,sub:1,wet:true,grounded:false,flopT:0,camAbove:false,camFlipT:0,fp:false,
   mass:6,bound:0,reach:0,shapesW:null,chainW:null,grab:null,grabT:0,heldT:0,heldK:1,holding:0,armT:0,touchF:-1,hold:null,held:0,grabKey:false,grabCD:0,bleed:0,blood:0,wounds:null,paraT:0,stungT:0,sickT:0,hunger:0,starveT:0,waste:0,soft:false,shut:false,armsLost:0,regrow:null,cause:'',speedK:1,turnK:1,live:null,lost:null,cWith:null,onPad:null,def:{size:1.6},hitRk:0,hitFl:0,landV:0,wasGrounded:false,away:undefined,sprint:undefined,eaten:undefined,oxyD:undefined,chokeT:undefined,hopT:undefined,snapT:undefined,fovKickT:undefined,nudgeT:undefined,nudgeD:undefined,sw:undefined,swT:undefined,ro:undefined,fl:flyState(),rollV:undefined,rollBias:undefined,turnV:undefined,accV:undefined,fxAcc:undefined,fxJet:undefined,fxFlop:undefined}); // hitRk/hitFl: this frame's push was against rock / a plant; landV: the speed of the last landing on the floor (audio.js consumes both) // def.size: creatures read it when the player is their target
@@ -19885,7 +19932,7 @@ const WW_GLSL='uniform sampler2D uWide;uniform float uWideK;uniform float uWideF
   'vec4 wideW(vec2 m){float k=wideK(m);vec4 a=texture2D(uWaterMap,m);return k>0.0?mix(a,wideT(m,0.0),k):a;}\nvec4 wideF(vec2 m){float k=wideK(m);vec4 a=texture2D(uFloorMap,m);return k>0.0?mix(a,wideT(m,1.0),k):a;}\n';
 {const mk='varying float vFogDepth;varying vec3 vFogPos;varying vec3 vFogRel;',F=HZ_SEA_MAT.fragmentShader;if(F.split(mk).length!==2)console.warn('the far sea: the fog chunk is not as the wide map expects');else HZ_SEA_MAT.fragmentShader=F.replace(/texture2D\(uFloorMap,/g,'wideF(').replace(/texture2D\(uWaterMap,/g,'wideW(').replace(mk,mk+'\n'+WW_GLSL);}
 HZ_SEA_MAT.uniforms.uHzGl={value:1};HZ_SEA_MAT.uniforms.uWide={value:WW.tex};HZ_SEA_MAT.uniforms.uWideK={value:0};HZ_SEA_MAT.uniforms.uWideF={value:0}; // uWideF (v11.380): the wide map all over, while the window is somewhere new and not filled (far.js wmFar)
-function wwTexel(i,j,o){const x=WX0+(i+0.5)/WW.n[0]*(WX1-WX0),z=WZ0+(j+0.5)/WW.n[1]*(WZ1-WZ0),s=sample(x,z),c=waterColor(s),p=plankTexel(x,z,s,wmTx);o[0]=c[0];o[1]=c[1];o[2]=c[2];o[3]=p[2];o[4]=clamp(-s.h/FM_SCALE,0,1);o[5]=waveEnergy(x,z,s);o[6]=p[0];o[7]=p[1];WW.n1++;} // far.js wmFill's eight
+function wwTexel(i,j,o){const x=WX0+(i+0.5)/WW.n[0]*(WX1-WX0),z=WZ0+(j+0.5)/WW.n[1]*(WZ1-WZ0),s=osBare(()=>sample(x,z)),c=waterColor(s),p=plankTexel(x,z,s,wmTx);o[0]=c[0];o[1]=c[1];o[2]=c[2];o[3]=p[2];o[4]=clamp(-s.h/FM_SCALE,0,1);o[5]=waveEnergy(x,z,s);o[6]=p[0];o[7]=p[1];WW.n1++;} // far.js wmFill's eight
 function wwPut(i,j,o){const D=WW.data,a=(j*WW.n[0]+i)*4,b=a+D.length/2;for(let c=0;c<4;c++){D[a+c]=Math.round(255*clamp(o[c],0,1));D[b+c]=Math.round(255*clamp(o[4+c],0,1));}}
 function* wwGen(cx,cz){const [nx,nz]=WW.n,k=WW.k,bx=nx/k,bz=nz/k,C=new Float32Array(bx*bz*8),o=new Float32Array(8);
   for(let j=0;j<bz;j++)for(let i=0;i<bx;i++){wwTexel(i*k+(k-1)/2,j*k+(k-1)/2,o);C.set(o,(j*bx+i)*8);if((i&7)===7)yield;}
@@ -21108,7 +21155,7 @@ function wmapLevel(mpp){return Math.max(0,Math.min(40,Math.ceil(2*Math.log2(WMAP
 // one tile: heights on a (T+2)² grid (a ring for the shade and for the lines to reach the edge), a row a step; the colours by height lit from the
 // north-west (test/mapdraw.js relief, the same numbers); the contours by marching squares through the sample points, stroked
 function* wmapTileGen(L,tx,tz){const T=WMAP_T,N=T+2,m=wmapMpp(L),X0=WX0+tx*T*m,Z0=WZ0+tz*T*m,H=new Float32Array(N*N),f=new Float32Array(NF),nat=wmap.nat,F=nat?new Float32Array(N*N*NF):null;
-  for(let j=0;j<N;j++){const z=Z0+(j-0.5)*m;for(let i=0;i<N;i++){H[j*N+i]=sample(X0+(i-0.5)*m,z,f).h;if(nat)F.set(f,(j*N+i)*NF);}wmap.st.samples+=N;yield;}
+  for(let j=0;j<N;j++){const z=Z0+(j-0.5)*m;for(let i=0;i<N;i++){const x=X0+(i-0.5)*m;H[j*N+i]=(m>54?osBare(()=>sample(x,z,f)):sample(x,z,f)).h;if(nat)F.set(f,(j*N+i)*NF);}wmap.st.samples+=N;yield;}
   const cv=document.createElement('canvas');cv.width=T;cv.height=T;const g=cv.getContext('2d'),img=g.createImageData(T,T),d=img.data,c=[0,0,0];
   for(let y=0;y<T;y++){for(let x=0;x<T;x++){const k=(y+1)*N+(x+1),dx=(H[k+1]-H[k-1])/(2*m),dz=(H[k+N]-H[k-N])/(2*m),sh=0.35+0.75*Math.max(0,Math.min(1,(WMAP_SUN[0]+WMAP_SUN[1]*(dx+dz))/Math.sqrt(1+dx*dx+dz*dz)));
       if(nat)wmapGround(X0+(x+0.5)*m,Z0+(y+0.5)*m,H[k],F.subarray(k*NF,(k+1)*NF),Math.hypot(dx,dz),c);else wmapBand(H[k],c);const o=(y*T+x)*4;d[o]=Math.min(255,c[0]*sh*255);d[o+1]=Math.min(255,c[1]*sh*255);d[o+2]=Math.min(255,c[2]*sh*255);d[o+3]=255;}
