@@ -647,7 +647,7 @@ function dropRegion(reg){scene.remove(reg.group);if(reg.cr){hzScene.remove(reg.h
   for(const o of reg.group.children)if(o.isInstancedMesh){o.dispose();if(o.userData.ownGeo)o.geometry.dispose();}regions.delete(ckey(reg.ri,reg.rj));farList.splice(farList.indexOf(reg),1);farBuilt--;if(reg.sh)shrubVer++;} // the structure and card geometries are shared (FLORA's, FAR_IMP's): only the instance buffers go, and the wood's own clone (its aVar, v11.290)
 // ---------- the kits' light copies (v11.285) ----------
 // A heap is 3,600 triangles and a sheet 1,680 at any distance to v11.284, and a slide's fan holds thousands of them in sight (v11.284 thinned them
-// for it). Now a region draws each kit with a light copy (flora.js ROCK_LITE: the same lumps a facet level coarser, a quarter of the triangles)
+// for it). Now a region draws each kit with a light copy (flora.js ROCK_LITE: the same lumps, a pentagon a face, 0.6 of the triangles)
 // past BIG_LOD of the camera and the whole one within it: two instanced meshes, each instance in one, packed from the region's own list (mats,
 // cols) when the region comes into sight, when the camera has moved BIG_LOD_STEP since the last pack, or when the region's square passes wholly
 // beyond BIG_LOD + BIG_LOD_STEP (then the copy alone, packed once). Only what is packed is uploaded (chunks.js `poolUp`).
