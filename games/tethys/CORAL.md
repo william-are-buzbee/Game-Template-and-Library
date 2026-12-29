@@ -129,13 +129,47 @@ On Earth: the Azure Window on Gozo, which fell in 2017, for the arch; the Old Ma
 
 **A core is lava, and lava comes in beds.** The first ones were smooth posts. Each flow is hard above and rotten at its foot, so the waves left it standing out over the one below, and a shelf starts on each ledge: two to a ledge near the top, one lower, none under 46 m, where the light gives out. Over the foot is the waist the waves cut. The rock is bare and dark in the deep.
 
+## The colours (v11.443)
+
+Step three of the order: colour, in broad patches. The person, 29 Dec 2026: *"finish color and then spread it all at once"*, and earlier *"Muted please"*.
+
+**What was wrong.** Every block drew its own colour from a list, so a cluster was five browns, the ground under it a sixth, and none of it said where one stand ended. Far off it was all the water's green.
+
+**The rule** (world.js `RH`, `reefHue`). A stand is a few clones that won a piece of ground, so a cluster, the small things round it and the ground between are one colour, and the next stand may be another. The patches are made of the blocks' own beds: ground takes the colour of the bed whose old block is nearest, so an edge runs between two clusters and never through one.
+Beds that lie together mostly share a colour (about three pairs in four), so a patch is 60 to 200 m across. On the ground two stands run into each other over 7 m, and the edge wanders.
+
+**What picks a colour is the light.** A colony's farmers are brown. In strong light it lays a sunscreen over them, and those are the violets and roses of Earth's reef flats. Deeper it needs none and shows its farmers: amber, and past 25 m a dark rust, which is all there is below 48 m.
+
+| colour | from | to |
+|---|---|---|
+| amber | the shallows | about 40 m |
+| rose | the shallows | about 28 m |
+| violet | the shallows | about 24 m |
+| rust | about 20 m | the end of the reef |
+
+**Mixed stronger than they are meant to look.** The water mutes everything between it and the eye. On a card held 4 m away every colour came out soft by itself; at 30 m the same rose was grey. Straw was tried and dropped: through this water it is the sand's own green. Amber turns lemon in the shallows if it has much yellow in it.
+
+**The blocks carry it, the ground whispers it.** At full strength the ground was a violet carpet and the blocks sank into it. It has now two thirds to four fifths of the stand's colour, darkened, and the sand round the blocks stays sand. A shape has one colour: a pale rim, a little sand on a dead flat top, a dark trunk of its own hue. The cliff's bare rock has none.
+
+**How the bay's draw was picked** (`RH.key`). The rule deals the colours. Which of its deals the world has is one number, and it was picked for this bay: a rose canyon in front of the rust cliff, a violet ring in the middle.
+
+## The spread, agreed (29 Dec 2026)
+
+Everything here is world generation and nothing is placed by hand; only the circle round the bay (`RF.at`) keeps it from the rest of the world. Let loose as they are, on what lies within 2.5 km of the bay (about 9 km of shore), the rules give 388 blocks, 84 rims, 13 rings and 16 canyons, nine of those with all three of the sea cliff's shapes. The first two are the landscape. The rest would spoil itself: the second one found makes the first ordinary. So, each rare for a reason:
+
+- **Blocks and rims:** wherever the reef does well.
+- **Canyons and rings:** about one to a good bay. A canyon wants a bay with enough sand in it to need a way out.
+- **An arch, a stack or a stump:** mostly one alone, every few kilometres, how far worn by the waves there: an arch on a sheltered coast, stumps on an open one.
+- **All three together:** once to an island, a landmark. The person: *"One full set sounds cool."*
+
 ## Open
 
-- **The blocks:** how many to a bay, how tall, whether the flat tops want something on them; then the colour.
+- **The blocks:** how many to a bay, how tall, whether the flat tops want something on them.
+- **The colours:** muted enough, or too much so; whether the old ornaments and the weed standing on a stand should take its colour. The weed is still a bright green on every one.
 - **The sea cliff:** how much life the bare rock under 46 m should have; the person has not seen it by night.
 - **The rims and the canyon:** what lives there. On Earth the underside of a ledge is where the fish are by day.
 
-- **The person's:** muted enough, or too dull; the knolls, more or fewer.
-- **Then the spread** (`RF.at` goes): each island by its age and its waters. The atolls should have twice the volcano's cover. The old islands' shallows are a fifth as uneven as m168's and want their spurs and grooves first.
+- **The person's:** the knolls, more or fewer.
+- **The spread** (`RF.at` goes; what is rare and why is above): each island by its age and its waters. The atolls should have twice the volcano's cover. The old islands' shallows are a fifth as uneven as m168's and want their spurs and grooves first.
 - **Then the old ornaments** (tables, horns, domes: `REEF.md`, reef.js): which are still wanted as the few giants on top.
 - What lives in it. A reef this full has holes, and nothing uses them yet.
