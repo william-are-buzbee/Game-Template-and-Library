@@ -220,8 +220,33 @@ Let loose as they were, the rules would have spoiled what is good in them: withi
 
 **What it cost to find.** A block's feet are worked out from its neighbours', some hundred times the price of bare ground, so the ground now answers bare to everyone but a cell being built (`RB_OFF`; world.js), and a cell finds its shapes a little at a time before it is built (`reefWarm`).
 
+## The flowers (agreed 29 Dec 2026, tried in v11.448)
+
+A mockup: the first bay only (flowers.js `FL.at`), for the person to judge before they go over the world.
+
+**The person's answers, 29 December 2026.** Asked whether they may be bright in a muted reef, whether the crowns should shut when one comes close, and whether kelp and coral should share the clear water stand by stand: *"Yes to all. Go right ahead with the flowers. I agree with 3 on the clear water as well. Anything believable and physical like that, yes."* (The third is a change of its own, after this one.)
+
+**The cause.** The brown farmers on top live by the light. Under a ledge there is none, and nothing that needs it grows there; what does is small animals that take their food out of the moving water. So a flower here is an animal, and it is where a plant cannot be: under the ledges and in the ways through. The tops stay calm, no floor has any, and the colour comes when one swims in under something. Earth's do the same (cup corals and sea fans under overhangs, in caves and along walls).
+
+| | what | where | how many |
+|---|---|---|---|
+| cups | a short tube and two rounds of petals, 0.2 to 0.4 m | hanging under a ledge | 8 to 16 to a cluster |
+| fans | blades with slits of water between, 0.6 to 1.25 m, all of them across the current (`CUR_A`), as the old shore's | hanging under a ledge, or on a wall the current runs along | 3 to 6 |
+| crowns | a tube with eyes and two rounds of arms, 0.55 to 0.9 m | on a wall with a roof over it | 4 to 8 |
+
+**The crowns are ringmouths** that sat down and kept their ring of eyes (`FLORA.md`, "Eye-ringed crowns that fold"), so they shut because they see a body: each at its own distance, 4 to 5.8 m, in 0.14 s, and they open again some four to seven seconds after it has gone. They mind the player only, for now.
+
+**A cluster is one clone**: one kind and one colour, a block's clusters of a kind all the same colour. By the block's kind (`FL.per`, `FL.most`): the ring up to 8 and the canyon up to 14, looking first for the faces with a wall across from them; a shelf or a mushroom at most two, and most have none.
+
+**Why they are bright.** Deep water leaves only blue-green light, and amber in it goes olive. These take that light in and give it back as their own colour, as the pigments of Earth's corals do (`FL.glow`). It is no light of their own: at night they are as dark as the rest.
+
+**Nothing pops in.** The rock under a cluster has a tint of its colour at any distance (`FL.patch`), and the animals grow out of it between 52 and 30 m, opening on the way (`FL.cut`).
+
+**Built** as one pooled mesh to a kind, chosen afresh when the eye has gone 4 m. Each has two places for every corner, open and shut (`aFold`), and the shader goes between by the crown's own clock (`aShy`), so a crown that shuts sends a few numbers and no shape. test/flowers.js.
+
 ## Open
 
+- **The flowers:** too many or too few, too bright or not, larger or smaller; whether the crowns should mind the animals as well; and then the rest of the world.
 - **The blocks:** how many to a bay, how tall, whether the flat tops want something on them.
 - **The colours:** settled for now. Still open: whether the old ornaments standing on a stand should take its colour, as the weed now does.
 - **The sea cliff:** how much life the bare rock under 46 m should have; the person has not seen it by night.
@@ -229,7 +254,7 @@ Let loose as they were, the rules would have spoiled what is good in them: withi
 
 - **The old shore:** how dark it is on the person's own screen; how much of the cliff should have fallen; whether the bare slope over it wants anything; and under it, from 166 m, the black lava (the person, 27 Dec 2026, of NOAA's Samoa pictures: *"use that 100% for when we start going into the depths"*).
 - **The person's:** the knolls, more or fewer.
-- **The kelp:** half of it gave way (above), the canopy behind the title with it. Whether the two should share the water between, stand by stand, is the person's.
+- **The kelp:** half of it gave way (above), the canopy behind the title with it. The two are to share the clear water, stand by stand (the person, 29 Dec 2026: *"I agree with 3 on the clear water as well"*); the next change.
 - **After the spread:** the atolls should have about twice the volcano's cover, and the old islands' shallows are a fifth as uneven as m168's and want their spurs and grooves; neither is done. Whether there is too much of it, or too little, is the person's to say once they have swum other coasts.
 - **Then the old ornaments** (tables, horns, domes: `REEF.md`, reef.js): which are still wanted as the few giants on top.
 - What lives in it. A reef this full has holes, and nothing uses them yet.
