@@ -181,11 +181,11 @@ ok(RB.struck.every(q=>RB.recs.some(r=>r.id===q.by)||q.by==='platform'),`${RB.str
   ok(n>3000&&mx>=0.4&&deep>=0.03,`the living banks' tops (v11.146): ${sh.map(v=>(100*v).toFixed(0)+'%').join(' ')} by 10 m band — a flat (the most ${(100*mx).toFixed(0)}% in one; Chagos 42%) and basins under 60 m (${(100*deep).toFixed(0)}%; Chagos 9%)`);}
 // v11.114: where records meet, the fill (smax's knee) stops at FILL_TOP: above it the ground is the highest record's own, so no land stands where
 // no record has land — to v11.113 coalesced banks' lagoons (−20) met at up to +90, hundreds of km² of plateau the model has not got
-// v11.445: asked of the ground with no reef on it (RF.home emptied for the while, and the old shore's cliff out: v11.446): a reef builds on the records' ground, up to its blocks' feet, and is coral.js's and block.js's to test
-{const reef=G.RF.on;G.OS.on=false;let n=0,over=0,land=0,worst=-1e9,at='';const I={};for(let x=G.WX0+200;x<G.WX1;x+=400)for(let z=G.WZ0+200;z<G.WZ1;z+=400){const h=G.sample(x,z).h;if(h<=G.FILL_TOP)continue;n++;if(h>0)land++;
+// v11.445: asked of the ground with no reef on it (RF.on and OS.on off for the while: v11.447): a reef builds on the records' ground, up to its blocks' feet, and is coral.js's and block.js's to test
+{const reef=G.RF.on;G.RF.on=false;G.OS.on=false;let n=0,over=0,land=0,worst=-1e9,at='';const I={};for(let x=G.WX0+200;x<G.WX1;x+=400)for(let z=G.WZ0+200;z<G.WZ1;z+=400){const h=G.sample(x,z).h;if(h<=G.FILL_TOP)continue;n++;if(h>0)land++;
     let own=G.rgPlat(x,z,{});for(const i of G.recsAt(x,z)){const R=G.ISLANDS[i];if(Math.hypot(x-R.x,z-R.z)>R.reach*R.sc)continue;G.islandH(R,x,z,I);if(I.h>own)own=I.h;}
     if(h>own+0.01){over++;if(h-own>worst){worst=h-own;at=`(${(x/1000).toFixed(1)}, ${(z/1000).toFixed(1)}) km`;}}}
-  ok(n>1000&&over===0,`above ${G.FILL_TOP} m the ground is the highest record's own or the platform's (v11.122): ${over} of ${n} places at 400 m over the world higher${over?' (the worst '+worst.toFixed(1)+' m at '+at+')':''}; ${(land*0.16).toFixed(0)} km² of land, every bit some record's or the platform's rim`);G.RF.home.push(...reef);G.OS.on=true;}
+  ok(n>1000&&over===0,`above ${G.FILL_TOP} m the ground is the highest record's own or the platform's (v11.122): ${over} of ${n} places at 400 m over the world higher${over?' (the worst '+worst.toFixed(1)+' m at '+at+')':''}; ${(land*0.16).toFixed(0)} km² of land, every bit some record's or the platform's rim`);G.RF.on=reef;G.OS.on=true;}
 // v11.117 (analysis_flora_diversity §5.4; the person, 12 Nov 2026): the islands shelter each other — what stands at the surface upwind casts a
 // wave shadow, what stands up into the current a wake (world.js SHELTER, shelterBuild); the pins take none (their fields were set by hand); the
 // land is untouched (its rain and its sea cliffs read the record's own aspect, the shelter only the water's fields)
@@ -194,7 +194,8 @@ ok(RB.struck.every(q=>RB.recs.some(r=>r.id===q.by)||q.by==='platform'),`${RB.str
   const c165=sh('m165',1,CA),w91=sh('m91',0,WA),o117=sh('m117',1,CA),n=G.ISLANDS.filter(R=>R.sh&&[...R.sh].some(v=>v>0.3)).length;
   ok(c165>0.2&&w91>0.2&&o117<0.1,`the young shield 55 km west's fed face in a wake (m165, ${c165.toFixed(2)}; m154's 0.3+ to v11.279, gone into m168), the bank m91's windward face in a wave shadow (${w91.toFixed(2)}), the atoll m117's fed face open (${o117.toFixed(2)}; v11.135: m88 to v11.134, 0.11 with the lobes); ${n} of ${G.ISLANDS.length} records sheltered over 0.3 somewhere`);
   const pts=[];for(let k=0;k<4000;k++){const R=G.ISLANDS[k%G.ISLANDS.length],a=k*2.399,r=(R.land?R.land.r*1.2:R.rimR!==undefined?R.rimR+800:1500)*R.sc*((k%7)/7+0.2);pts.push([R.x+Math.cos(a)*r,R.z+Math.sin(a)*r]);}
-  const h1=pts.map(p=>G.sample(p[0],p[1]).h),keep=G.ISLANDS.map(R=>R.sh);for(const R of G.ISLANDS)R.sh=null;const h0=pts.map(p=>G.sample(p[0],p[1]).h);G.ISLANDS.forEach((R,i)=>{R.sh=keep[i];});
+  const reef=G.RF.on;G.RF.on=false; // the bare ground: a reef grows by the waves and the water, so by the shelter too (v11.447, when it went to every shore)
+  const h1=pts.map(p=>G.sample(p[0],p[1]).h),keep=G.ISLANDS.map(R=>R.sh);for(const R of G.ISLANDS)R.sh=null;const h0=pts.map(p=>G.sample(p[0],p[1]).h);G.ISLANDS.forEach((R,i)=>{R.sh=keep[i];});G.RF.on=reef;
   ok(h1.every((h,i)=>h===h0[i]),'the ground with the shelter and without it the same to the bit at 4,000 places over every record (the water\'s fields alone take it)');}
 // v11.121 (analysis_archipelago §1.2, §2.5, §6; the person, 12 Nov 2026): the edifice that holds its volume (7° above the sea it was born
 // under, 12° below: rgShape2), the awesome shield held at its 2,533 m (K.tune), and a high island's living reef ring built as a barrier reef
