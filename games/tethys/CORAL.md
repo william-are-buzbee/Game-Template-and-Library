@@ -220,6 +220,16 @@ Let loose as they were, the rules would have spoiled what is good in them: withi
 
 **What it cost to find.** A block's feet are worked out from its neighbours', some hundred times the price of bare ground, so the ground now answers bare to everyone but a cell being built (`RB_OFF`; world.js), and a cell finds its shapes a little at a time before it is built (`reefWarm`).
 
+## Kelp and coral share (agreed 29 Dec 2026, built in v11.449)
+
+With the spread (v11.447) coral took every place in clear water the two could both live in, and half the world's kelp went. Asked whether they should share it, stand by stand: *"I agree with 3 on the clear water as well. Anything believable and physical like that, yes."*
+
+**The cause.** A weed eats what the water brings it, and clear water brings little. So in clear water it can live only where the current runs and where water comes up the slope from the rich deep: under the reef's best depth, not over it. Earth's clear tropical seas have their kelps there too, in forests under the reefs that were not found until people looked for them (Graham and others, 2007). Down there the two do about equally well, and whoever has a stand keeps it: a forest shades the coral out, a reef leaves a stalk no hold.
+
+**The rule** (world.js `weedHold`, `KW`). Down to 19 m the clear water is the coral's, everywhere. From there to 29 m the weed comes in, and it is out of light by 62. A stand is some hundreds of metres across, its edge a few tens; where the current is stronger or the water a little richer, more of them are the weed's (`flow`, `nut`). It has none in the two bays: what stands there stays.
+
+**What changes with a stand, and what does not.** The coral's skin goes and the stalks come (`reefAt` c, `reefWood`), and with them the animals that live among stalks (`stationW`). The ground stays as the reef built it, and so do the big shapes, for they took centuries and a stand changes hands in decades: every ring, canyon, rim and cliff is where it was. Only the deep shelves and the roses are not in a weed's stand (`rbWeed`), and that is asked last of all, after every shape has its place, so nothing moves up into the room. (The first way took the reef's own number down, and the rarity rule then gave each lost ring to the next best place: one stood beside the title's stage.)
+
 ## Open
 
 - **The blocks:** how many to a bay, how tall, whether the flat tops want something on them.
@@ -229,7 +239,6 @@ Let loose as they were, the rules would have spoiled what is good in them: withi
 
 - **The old shore:** how dark it is on the person's own screen; how much of the cliff should have fallen; whether the bare slope over it wants anything; and under it, from 166 m, the black lava (the person, 27 Dec 2026, of NOAA's Samoa pictures: *"use that 100% for when we start going into the depths"*).
 - **The person's:** the knolls, more or fewer.
-- **The kelp:** half of it gave way (above), the canopy behind the title with it. Whether the two should share the water between, stand by stand, is the person's.
 - **After the spread:** the atolls should have about twice the volcano's cover, and the old islands' shallows are a fifth as uneven as m168's and want their spurs and grooves; neither is done. Whether there is too much of it, or too little, is the person's to say once they have swum other coasts.
 - **Then the old ornaments** (tables, horns, domes: `REEF.md`, reef.js): which are still wanted as the few giants on top.
 - What lives in it. A reef this full has holes, and nothing uses them yet.
