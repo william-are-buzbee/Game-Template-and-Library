@@ -449,7 +449,7 @@ following the map for now."*
 - **Where it goes**: the glint's lobe (Beckmann m² = 2/502 + `su2` as Blinn-Phong's shininess); its masking (`seaGk`: Smith's, height-correlated,
   where the slopes are filtered — three's Blinn-Phong has N·L N·V, which darkens toward grazing, so the road toward a low sun went out as its slopes
   went into the lobe); the mirrored ray, which climbs by the facets that face the eye (√(y² + π`su2`)), and the Fresnel's incidence (√(cos² +
-  π/4·`s2t`), v11.291: by all the slopes, drawn or not — to v11.290 `su2`); and the sun's and the moon's discs and sharp glare, which leave the mirrored sky as the lobe takes them (exp(−1000·`su2`)).
+  π/4·`s2t`), v11.291: by all the slopes, drawn or not — to v11.290 `su2`; the law at that incidence Fresnel's own since v11.NNN, `seaFr`, 0.85 of a cube before, WATER.md Part 8); and the sun's and the moon's discs and sharp glare, which leave the mirrored sky as the lobe takes them (exp(−1000·`su2`)).
 - **The seam**: over the last 0.6–0.97 of `FAR` (by distance, so round) the near surface goes opaque over the far sea's column (v11.291
   `seaUnder`: the water there as the fog chunk paints it under the surface from above; to v11.290 `seaCol`, the open ocean's one colour), the water under it the far sea's, and at the far plane it is the horizon's
   sea pixel for pixel: the disc (horizon.js `HZ_SEA_MAT`) is the surface's rule by hand — three's Phong term for term, the waves and ripples

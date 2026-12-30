@@ -747,7 +747,10 @@ const seaBrkGLSL=chop=>'float seaBrk(vec2 dw){float cap='+WAVE_BRK.toFixed(2)+'*
 // under an 8° sun the far sea a dark band to the horizon). Where the lobe is the filtered slopes' (the weight that takes the discs out of the mirrored sky,
 // 1 − exp(−disc·su2)) the glint takes Smith's masking instead, height-correlated, for Beckmann's slopes (Λ: Walter et al. 2007) — three's times G/(N·L N·V).
 // Facets the pixel still draws keep three's, as tuned; the light it adds is the key's (the sun, or the moon by night), so the road is as bright as it makes it.
-const SEA_G_GLSL='float seaGk(float nl,float nv,float su2){float u=1.0-exp(-'+SEA_RGH.disc.toFixed(1)+'*su2);if(u<1e-3)return 1.0;nl=clamp(nl,1e-3,0.999);nv=clamp(nv,1e-3,0.999);float m=sqrt('+SEA_RGH.m0.toExponential(6)+'+su2);'+
+// How much of the sky the sea mirrors (v11.NNN, WATER.md Part 8): Fresnel's, for water (Schlick: 2% straight down, 1 at the horizon), at the incidence the facets give. To v11.455 it was 0.85·(1 − c)³,
+// which is right for a calm at the horizon and nowhere else: against Fresnel's own over the trades' slopes 1.2 times too much there, 1.5 to 1.8 times 10 to 30° down, and nothing at all straight down (test/seahue.js).
+const SEA_FR_GLSL='float seaFr(float c){float q=1.0-min(c,1.0),q2=q*q;return 0.02+0.98*q2*q2*q;}\n';
+const SEA_G_GLSL=SEA_FR_GLSL+'float seaGk(float nl,float nv,float su2){float u=1.0-exp(-'+SEA_RGH.disc.toFixed(1)+'*su2);if(u<1e-3)return 1.0;nl=clamp(nl,1e-3,0.999);nv=clamp(nv,1e-3,0.999);float m=sqrt('+SEA_RGH.m0.toExponential(6)+'+su2);'+
   'float av=nv/(m*sqrt(1.0-nv*nv)),al=nl/(m*sqrt(1.0-nl*nl));float Lv=av<1.6?(1.0-1.259*av+0.396*av*av)/(3.535*av+2.181*av*av):0.0,Ll=al<1.6?(1.0-1.259*al+0.396*al*al)/(3.535*al+2.181*al*al):0.0;return mix(1.0,1.0/((1.0+Lv+Ll)*nl*nv),u);}\n';
 // The glint over the water (v11.386, BACKLOG A5). The surface is blended over what is under it at its cover (a, ~0.3 looked down on), and its colour was held under 1 before that, twice: by the highlights' curve
 // (toneC) and by the frame's own 8 bits. So the sun's road, 6 to 20 times white, came out as white × a: a mid grey, to where the far sea (opaque, one curve over the sum) went on in white. The light that comes off

@@ -508,6 +508,7 @@ just as bright. (Hue: 120° is green, 180° cyan, 210° the open sea's blue.)
 | the water alone, the surface hidden | 105, 112, 114, 118° | 0.36 to 0.61 |
 | and the surface's own body, as it was | 139, 161, 137, 140° | 0.42 to 0.59 |
 | and the sky it mirrors: the picture | 163, 178, 171, 178° | 0.33 to 0.40 |
+| *the picture now, with both changes below* | 125, 128, 144, 157° | 0.34 to 0.42 |
 | *from below, for comparison* | 114 to 122° | 0.56 to 0.60 |
 
 The water itself agrees on the two sides; all that differs is the surface's. A real sea's colour from above is two things: the light that comes up out of the water, which is the water's colour from below and about half as bright, and the sky it mirrors. The body is
@@ -517,6 +518,19 @@ that the plankton's tint; the body was missed.
 **Built.** The body takes the same tint (scene.js `cropT`, atmosphere.js `SURF_BODY`; the far sea's the same, horizon.js). At the spot the water and its body are now 107 to 117°, and the picture with the sky 139 to 166°. The tint is 1 in poor water, so the open sea
 moves by under 1 of 255. The first bay, at 3 mg/m³ of crop, had the same fault and is 9 to 12° greener. Taking the body away altogether would have done as much for the hue, and darkened the blue sea by 6 to 13 of 255 for nothing. Nothing is changed from below.
 
+**Built with it, a change to every sea seen from above: how much of the sky it mirrors.** The surface took the sky at 0.85·(1 − cos θ)³, a guess of v11's. Water has a law for it, Fresnel's: 2% straight down, nearly all of it at the horizon, and little in
+between. Averaged over the slopes of a trades sea (mean square 0.04, Cox and Munk's) as the eye meets them:
+
+| the eye looks down by | 0.5° | 10° | 20° | 30° | 50° | 90° |
+|---|---|---|---|---|---|---|
+| Fresnel's law | 0.40 | 0.25 | 0.13 | 0.07 | 0.03 | 0.02 |
+| as it was | 0.47 | 0.38 | 0.24 | 0.11 | 0.01 | 0 |
+| now (scene.js `seaFr`) | 0.39 | 0.27 | 0.14 | 0.05 | 0.02 | 0.02 |
+
+So in the ten metres in front of a swimmer's eye the water wore one and a half times the sky it should, up to nearly twice, and beyond that a fifth to a third more. At the spot the picture goes to hue 125, 128, 144 and 157°. The open sea by day keeps its hue and is deeper: saturation 0.46 → 0.53 near and 0.57 → 0.61 farther, 4 to 14
+of 255 darker. At dusk the near water is a quarter darker and the mirrored sky toward the horizon a tenth to a fifth; at night 1 to 2 of 255. The glow through the crests (`CREST`) still goes by the old cube, since its strength was set by eye with it.
+It is one line in one place, and a commit of its own.
+
 **Left, because it is right.** The sky in the picture. It grows toward the horizon, takes the water toward blue, and thins its colour; under the water there is none. So the two pictures do not match and should not.
 
 **Left, not looked into.** Two things.
@@ -524,4 +538,4 @@ moves by under 1 of 255. The first bay, at 3 mg/m³ of crop, had the same fault 
   sky's, so here below may be the side that is wrong. The person likes how it looks from under water; it is their call.
 - Straight down on a bloom from a height the water is olive (hue 101° from 40 m). The darkening downward multiplies the tint into a veil that has it already. v11.82.1 chose that and a dense bloom does look so from the air.
 
-test/seahue.js holds the first part: the water's hue from the air, before the sky, against its hue from below, in three places.
+test/seahue.js holds both: the water's hue from the air, before the sky, against its hue from below, in three places; and the mirrored share against Fresnel's exact law over a rough sea's slopes, in the trades and in a calm.
