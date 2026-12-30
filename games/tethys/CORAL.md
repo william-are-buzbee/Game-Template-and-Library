@@ -292,7 +292,9 @@ A trial in the first bay only (young.js `YG.at`), for the person to judge before
 
 - **The open floor.** Hard, bright, clear ground that was painted as living coral and had none on it, since nearly everything stood near a big shape. A larva is carried by the water and takes wherever the ground is good, so now a half-grown one stands out there too, as likely as the ground is good for it, and the young round it (`half.near`, `near`, their last numbers). Of the good floor under 6.6 m, 11% had nothing within 8 m, and now 4%.
 - **The walls.** Nothing that stands can stand on ground so steep; but what spreads for the light can grow out of it. So there is a sixth form, for the walls alone (`ygBracket`): a shelf with its back in the rock and its front hanging over the drop, tipped a little to the light. They stand in groups (`YG.wall`, `ygWalls`), a half-grown one high up and the rest along the wall and down it, no two so near that nothing passes between, and one metre at least under the front of a wide one, mostly three. In bright water most of a wall has them; the deeper, the more bare rock between.
-- **The shallow flat.** Too shallow for any of the five to stand up. Next: microatolls, which are what grows there on Earth.
+- **The shallow flat** (v11.454). Too shallow for any of the five to stand up, so two thirds of it had nothing within five metres. What grows there on Earth is the microatoll: a round colony that reaches the lowest tide, dies on top, where the air gets at it, and goes on outward, so it ends as a low wide disc with a living rim and a dead middle a little sunken. That is the block's own rule (`RB`) with no room for a stalk. So a seventh form (`ygAtoll`), by three makes: a round one; two that have grown together; and one just come up, most of its top alive yet (of the wide ones, a lobed one). **Every one's top is at the same lowest tide** (`RB.top`), so the deeper the floor the taller it stands, and where the floor comes up to the tide there are none: that ground dries. A narrow colony on a deep floor has not come up yet, so it is still a plain round head (`ygBud`), and so are the small ones round a wide one. They stand in groups (`YG.flat`, `ygFlats`), in stands with bare ground between. Of the flat a reef could hold, 65% had nothing within five metres, now 18%.
+  **The dead middle is a part of its own** (`YG_DM`), for a species' faces all take its stand's colour and the dead have none: old rock, the same in a yellow stand and a pink one.
+  Three makes went wrong first. With tall sides, a thin rim and a deep hole it was a flowerpot. Low, but with the middle in the rim's colour and every one the same ring, a field of them was tubs. And a plain grey middle takes the water's green, so each held a pool of mint; the ground's warm brown reads as rock.
 
 **What stays bare:** the sand, the rings of it round the big shapes, and the ways through. The full places are seen by the empty ones beside them.
 
@@ -306,11 +308,11 @@ A trial in the first bay only (young.js `YG.at`), for the person to judge before
 
 **Weed is one rule for the whole world, growth against grazing** (`ygLeft`). Asked whether the weeds go everywhere or only from reefs: *"Whatever is most physically believable."* What eats weed hides in a reef by day and feeds round it, so near a reef the floor is cropped to a film, the green on the ground. On a rich coast weed outgrows what eats it, and there is no reef there to hide in: both come from the one number that says how rich the water is (`reefRound`), so kelp coasts keep all of theirs. The tall stipes go by their own rule (`reefWood`), which says the same.
 
-**Next**: the microatolls on the shallow flat; when the person has seen the bay, all of it over the world; then the small animals, attached; then the fans; then flowers.
+**Next**: when the person has seen the bay, all of it over the world; then the small animals, attached; then the fans; then flowers.
 
 ## Open
 
-- **The middle sizes:** the person likes them (30 Dec 2026); and the half-grown (*"It looks SO much better … Much busier in a really great way"*); whether the walls and the open floor are right now; the microatolls; then the rest of the world.
+- **The middle sizes:** the person likes them (30 Dec 2026); and the half-grown (*"It looks SO much better … Much busier in a really great way"*); whether the walls, the open floor and the microatolls are right now; then the rest of the world.
 - **The flowers:** parked (above); when they return, whether the crowns should mind the larger animals as well.
 - **The blocks:** how many to a bay, how tall, whether the flat tops want something on them.
 - **The colours:** settled for now.

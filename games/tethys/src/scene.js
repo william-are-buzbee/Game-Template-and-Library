@@ -1315,7 +1315,7 @@ function vpullGLSL(sh,main){sh.uniforms.uPull={value:VPULL_TEX};
 function vpullMat(m){let p=vpullMats.get(m);if(p)return p;p=m.clone();const ob=m.onBeforeCompile,key=m.customProgramCacheKey();
   if(m.cutAt!==undefined||m.cutU){p.cutU={value:cutUOf(m).value.clone()};} // v11.194: its own cut (poolLod moves it); the depth pass keeps the base's
   p.onBeforeCompile=function(sh){ob.call(m,sh);vpullGLSL(sh,m.pullMain);if(p.cutU&&!(sh.defines&&sh.defines.DEPTH_PASS))sh.uniforms.uCut=p.cutU;};p.customProgramCacheKey=function(){return key+'pull';};
-  for(const k of ['sway','land','extensions','defaultAttributeValues'])if(m[k]!==undefined)p[k]=m[k];vpullMats.set(m,p);return p;}
+  for(const k of ['sway','land','noCast','extensions','defaultAttributeValues'])if(m[k]!==undefined)p[k]=m[k];vpullMats.set(m,p);return p;}
 // a plant's light copy draws with its pulled material's twin (v11.241): the same program (the same key), its own aHide window (HIDE_FAR), the same cut
 const plodMats=new Map();
 function plodMat(m){const p0=vpullMat(m);let p=plodMats.get(p0);if(p)return p;p=p0.clone();const ob=p0.onBeforeCompile,key=p0.customProgramCacheKey;
