@@ -318,10 +318,32 @@ They were tried in the first bay (v11.450 to v11.454). The person, 30 December 2
 
 Nothing was needed for the rest. At nine landmarks none stood on the feet of an arch, a stack or a stump. In three pillar beds they take a fifth of the open water, and 98% of what is left still joins up in stretches one can swim. The drowned shore lies far under the depth they stop at.
 
-**Next**: the small animals, attached; then the fans; then flowers, when the person says so.
+**Next**: the small life (below); then the fans; then flowers, when the person says so.
+
+## The small life (agreed 30 Dec 2026, tried in v11.460 in the first bay)
+
+src/small.js; test/small.js. The person: *"go ahead and start on the small animals in the first bay. That sounds like a good place to go, but I will say that we might want to consider adding more ground objects/cover (like those small stalked circles that come in patches) to areas that are small bald spots. This is mostly in reference to bald spots on flat ground, not on the sides of cliffs or walls, but I suppose that as well. Mostly its when you're deep in a reef and you can see significant patches of dry spot beneath you. More structures wouldn't be a great answer, but more groundcover I think could work"*.
+
+**The ground cover** (`CV`, `cvPatch`). What buds goes on budding until it meets something it cannot grow under. So a patch stands in a gap, is as wide as the gap, and stops at its neighbours' feet. It is one clone: one colour, one form.
+
+- **Two forms** (coral.js `rcForm` 6 and 7), drawn as pieces of the reef's skin, whose distances and copies they share: **caps** on stalks in the light, and **whorls** of broad leaves, like a cabbage coral, where the light is going (13 to 24 m).
+- **Wide gaps always, narrow ones seldom** (`CV.p`). At first every gap had the same chance, and one spot in ten on the reef's ground was still 2 m and more from anything.
+- **Six muted colours**, and seldom the colour of what stands round it, or it would not be seen (`CV.col`).
+- **On steep faces** less than half as much (`CV.wall`): the ask was the floor.
+- **What stays bare, and is meant to:** the sand round the big shapes, which what feeds there keeps scoured; the ways through; cups; and the microatolls' fields (`cvTide`). With caps to the horizon the microatolls were lost, and some grew up through their rims.
+
+**The small animals** (`SM`, `smCell`). The seven old kinds that were to come back small: cones, a wormshell, tulips, a gaper, a burr, a star, a stilt. Each is drawn again as the big shapes are, in 30 to 150 cut faces and muted colours, and put where such a thing lives.
+
+- **Where:** stuck down under a cap or at a foot, out of what grazes the open floor; some at the feet of the half-grown, few by a large young one. Cones and wormshells where the water moves, on rock; tulips deeper; gapers, burrs and stars mostly in the shade; the stilt out on the sand.
+- **Few:** some 240 in the bay. One finds them near, and from afar there is nothing of them to see.
+- **One cannot swim through** a gaper or a burr. The rest are soft or small.
+- **Everywhere else in the world** the old kinds stand as they did. These go to the other reefs when the person has seen the bay.
+
+**Not yet:** they do nothing. A gaper that shuts when something large comes over, and tulips that open at night, are ideas and no more.
 
 ## Open
 
+- **The small life:** seen by nobody but in pictures yet. Whether the cover is enough or too much, and whether the sand round the big shapes should stay bare, is the person's to say.
 - **The middle sizes:** the person likes them (30 Dec 2026); and the half-grown (*"It looks SO much better … Much busier in a really great way"*); and the walls, the open floor and the microatolls (*"Spread it to the world! Looks fantastic"*). Whether there is too much of it on the other islands is theirs to say once they have swum there.
 - **The flowers:** parked (above); when they return, whether the crowns should mind the larger animals as well.
 - **The blocks:** how many to a bay, how tall, whether the flat tops want something on them.
