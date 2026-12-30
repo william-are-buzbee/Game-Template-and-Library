@@ -796,7 +796,7 @@ function* genCell(i,j){
   const fine=yield* fineGrid(ch);finishGrid(ch);yield* buildTerrain(ch,fine);yield;yield* coralCell(ch);yield;
   // v11.22, the order: rock first (the structures' collision, the cliffs' ledges, the cell's blocks), then everything that grows, each
   // asking the hash before it stands (clearOf). One rng stream per entry (v11.2), so the order moves nothing
-  yield* placeBigSolids(ch);yield;yield* rbCell(ch);yield;yield* ygCell(ch);yield; // v11.450: the reef's middle sizes stand before anything small asks for a place
+  yield* placeBigSolids(ch);yield;yield* rbCell(ch);yield;yield* ygCell(ch);yield;yield* smCell(ch);yield; // v11.450: the reef's middle sizes stand before anything small asks for a place
   
   yield* placeRockSolids(ch);yield;
   placeCliffs(ch,rng);yield;
