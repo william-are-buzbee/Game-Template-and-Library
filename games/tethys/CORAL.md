@@ -280,7 +280,15 @@ A trial in the first bay only (young.js `YG.at`), for the person to judge before
 
 **They come in groups, for one cause:** bits break off a big shape, roll to its foot and take there. So most groups are at a foot and few are out on the open floor (`YG.near`), a group is mostly one form (`YG.like`), its small ones stand round its large ones and thin outward, and between the groups the floor is open. Nothing stands under a roof or in a way through, so the lanes stay clear. A large one is solid.
 
-**The colour is its stand's, a shade off** (`YG.tone`; the person: *"Sure, shade off"*): young shelves and domes a little darker, thickets, tubes and vases lighter.
+**The half-grown, four and a half to eight metres** (v11.451, `YG.half`). The person, 30 December 2026, having swum the trial: *"they are perfect, we just have a 100-70 (being our larger structures) and now you added a 40-10 range. It's perfect. We just need some 30-70 range sized items, or maybe a larger proportion of them."* The count says the same: of the bay's 42 big shapes 7 were between four metres across and ten. Now there are 63 more:
+
+- **The same five forms**, with a slab or two more than the young have, and larger faces and not more of them (126 to 378). A dome of that size stands on a narrower foot, scoured by the sand, so its edge hangs. A vase is ribbed, and open: a swimmer fits into it, about a metre and a half down.
+- **Where:** near the big ones and a little further out than the young (`half.at`, `half.near`), at most one to a square of twelve metres, and never two in one another. Clear of the ring all round and of the canyon and both its mouths by three metres and more, so no way through is shut (`ygWay`).
+- **In the shallows they are low.** Coral that has come up to the lowest tide grows out and not up, so there the forms that can be squat are, and the tall ones are not there (`half.low`).
+- **The young stand at their feet too**, though not so often as at an old one's (`half.skirt`), and take after them. So it goes down in steps: a big one, a half-grown one, young ones, small ones, and more of each the smaller it is.
+- **Set down by the foot.** Each piece, of any size, is let into the ground until the whole of its foot is in it.
+
+**The colour is its stand's, a shade off** (`YG.tone`; the half-grown less so than the young; the person: *"Sure, shade off"*): young shelves and domes a little darker, thickets, tubes and vases lighter.
 
 **The old pieces**, in the split the person agreed to (*"No, this is fine"*):
 
@@ -294,7 +302,7 @@ A trial in the first bay only (young.js `YG.at`), for the person to judge before
 
 ## Open
 
-- **The middle sizes:** too many or too few, each form's look, how far out the groups run; then the rest of the world.
+- **The middle sizes:** the person likes them (30 Dec 2026); whether the half-grown are now enough; then the rest of the world.
 - **The flowers:** parked (above); when they return, whether the crowns should mind the larger animals as well.
 - **The blocks:** how many to a bay, how tall, whether the flat tops want something on them.
 - **The colours:** settled for now.
