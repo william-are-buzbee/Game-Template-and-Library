@@ -30,7 +30,7 @@ function hOut(ch,x,z){return x<ch.x0||x>ch.x0+CELL||z<ch.z0||z>ch.z0+CELL?sample
 
 function makeChunk(i,j){
   const x0=i*CELL-HALF,z0=j*CELL-HALF,hf=new Float32Array(FG1*FG1),hg=new Float32Array(GR*GR),fg=new Float32Array(GR*GR*NF),[ox,oz]=originOf(x0,z0),group=new THREE.Group();group.position.set(ox,0,oz); // v11.110: the group at the cell's corner, everything in it local to that (ox, oz)
-  return {i:i,j:j,k:ckey(i,j),x0:x0,z0:z0,ox:ox,oz:oz,cx:x0+CELL/2,cz:z0+CELL/2,hg:hg,hf:hf,fg:fg,lz:null,landN:0,minH:0,maxH:-1e9,tv:null,tvf:null,group:group,creatures:[],schools:[],eggs:[],meshes:[],plumes:[],lightSrc:[],solids:[],seeps:[],hash:makeHash(),solidR:0,sphere:null,terrain:null,shBig:[],rf:reefNear(x0,z0,x0+CELL,z0+CELL)||osNear(x0,z0,x0+CELL,z0+CELL),os:osNear(x0,z0,x0+CELL,z0+CELL),reef:null, // rf, reef (v11.404): whether any reef can be here, and its pieces (coral.js)
+  return {i:i,j:j,k:ckey(i,j),x0:x0,z0:z0,ox:ox,oz:oz,cx:x0+CELL/2,cz:z0+CELL/2,hg:hg,hf:hf,fg:fg,lz:null,landN:0,minH:0,maxH:-1e9,tv:null,tvf:null,group:group,creatures:[],schools:[],eggs:[],meshes:[],plumes:[],lightSrc:[],solids:[],slim:[],seeps:[],hash:makeHash(),solidR:0,sphere:null,terrain:null,shBig:[],rf:reefNear(x0,z0,x0+CELL,z0+CELL)||osNear(x0,z0,x0+CELL,z0+CELL),os:osNear(x0,z0,x0+CELL,z0+CELL),reef:null, // rf, reef (v11.404): whether any reef can be here, and its pieces (coral.js)
     // terrain, shBig (v11.30): the ground's mesh and the structures' shadow proxies, casters into the world's map (scene.js updateShadowS)
     pooled:[],flora:[],near:true,ac:new Float32Array(16),sheds:[], // sheds (v11.66): the cast carapaces dropped in this cell in play (creatures_ai.js dropShed) // pooled (v11.52): the species pools this cell has written a block into (poolAdd); taken out on unload // ac: the swaying flora's height summed in a 4×4 grid of the cell — the forest's sound (audio.js) // flora: the instanced meshes hidden once the cell is past FLORA_FAR (v11.12, cullChunks); near: whether they are drawn now
     h:function(x,z){const fx=clamp((x-x0)/FSTP,0,FN-0.001),fz=clamp((z-z0)/FSTP,0,FN-0.001),ix=Math.floor(fx),iz=Math.floor(fz),tx=fx-ix,tz=fz-iz,n=iz*FG1+ix,a=hf[n],b=hf[n+1],c=hf[n+FG1],d=hf[n+FG1+1];return a+(b-a)*tx+(c-a)*tz+(a-b-c+d)*tx*tz;},
@@ -793,10 +793,10 @@ function* genCell(i,j){
   const rng=mulberry(((i*73856093)^(j*19349663)^0x5bd1e995)>>>0);
   const ch=makeChunk(i,j);yield* reefFind(ch);
   for(let jj=0;jj<GR;jj++){sampleRow(ch,jj);if(jj%2===1)yield;} // two rows a step (v11.12): 98 samples at ~35 µs is 3.4 ms; six rows was 10 against a 6 ms budget
-  const fine=yield* fineGrid(ch);finishGrid(ch);yield* buildTerrain(ch,fine);yield;yield* coralCell(ch);yield;
+  const fine=yield* fineGrid(ch);finishGrid(ch);yield* buildTerrain(ch,fine);yield;
   // v11.22, the order: rock first (the structures' collision, the cliffs' ledges, the cell's blocks), then everything that grows, each
   // asking the hash before it stands (clearOf). One rng stream per entry (v11.2), so the order moves nothing
-  yield* placeBigSolids(ch);yield;yield* rbCell(ch);yield;yield* ygCell(ch);yield;yield* smCell(ch);yield; // v11.450: the reef's middle sizes stand before anything small asks for a place
+  yield* placeBigSolids(ch);yield;yield* rbCell(ch);yield;yield* ygCell(ch);yield;const sm=yield* smCell(ch);yield;yield* coralCell(ch);yield;yield* owLay(ch,sm);yield; // v11.450: the reef's middle sizes stand before anything small asks for a place; and before the skin is laid (v11.464), which fits itself round all of them and under them; what sits on rock keeps off the skin, so it is last
   
   yield* placeRockSolids(ch);yield;
   placeCliffs(ch,rng);yield;
