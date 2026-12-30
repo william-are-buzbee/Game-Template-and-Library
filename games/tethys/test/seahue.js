@@ -1,4 +1,4 @@
-// test/seahue.js — one water from both sides (v11.NNN, WATER.md Part 8). Under the water the sea is the veil (scene.js fogVeil: the water map's colour × the plankton's tint);
+// test/seahue.js — one water from both sides (v11.461, WATER.md Part 8). Under the water the sea is the veil (scene.js fogVeil: the water map's colour × the plankton's tint);
 // from the air it is that veil, darkened downward (UPWELL), under the surface's own body (atmosphere.js SURF_BODY, a fifth of the pixel) and the sky it mirrors. The body was one
 // teal everywhere, so over a green bloom the same water was another colour from above (the person, 30 Dec 2026). Here, from the game's own fields at the person's spot, in the
 // first bay and over the open sea: the water's hue from above, before the sky, is its hue from below; without the tint it is not; the open sea is as it was. The sky over it is
