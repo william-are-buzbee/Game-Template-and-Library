@@ -931,7 +931,7 @@ const RF={on:true,sq:108,home:[[-18700,9470,270,70],[-26170,-2200,330,70]],top:-
   // the forms, in the skin's order: cauliflower heads (the surf's), lobed mounds, finger thickets, plates in tiers, the red farmer's plates. Their colour as the eye sums a field of them (the paint), muted: brown, olive, a dull pink
   col:[[0.37,0.33,0.26],[0.36,0.37,0.23],[0.40,0.34,0.28],[0.33,0.29,0.19],[0.25,0.12,0.11]]};
 const SWELL=new Float64Array(1);
-const RF_O={c:0.5,pot:0.5,k:new Float64Array(5),old:0}; // reefAt's answer: the share of the ground living coral covers, that with no patches in it, whoever has the place (how well a reef would do: what the big shapes ask), and the forms' shares of it (summing to 1); old: the share of the rest that is the reef's own old frame, crusted pink
+const RF_O={c:0.5,pot:0.5,k:new Float64Array(5),old:0,hold:0.5}; // reefAt's answer: the share of the ground living coral covers, that with no patches in it, whoever has the place (how well a reef would do: what the big shapes ask), and the forms' shares of it (summing to 1); old: the share of the rest that is the reef's own old frame, crusted pink; hold: how much of the place is the coral's and not the weed's (weedHold), where pot is over 0
 function reefPlace(x,z){return RF.on?1:0;} // v11.447: to v11.446 a reef stood on trial in two circles, and this was how much of one was here; now it is wherever the depth, the water and the ground are right (reefAt)
 const reefHome=(x,z)=>{for(const p of RF.home)if((x-p[0])**2+(z-p[1])**2<p[2]*p[2])return true;return false;}; // the two bays it was made in: what stands there stays, whatever stands near it
 // where a reef can be at all, by squares of RF.sq m (v11.447): under 0 where none of a square's sixteen places has the depth, the clear water and the hard ground for one, with some to spare; else how well one does at the best of them, 0 to 1, the light aside. Kept, for most of the sea has none and every cell, bed and square asks
@@ -951,7 +951,7 @@ function reefAt(x,z,h,f){const o=RF_O,k=o.k;o.c=o.pot=o.old=0;if(h>=RF.top||h<=-
   const d=-h,G=RF.green,R=RF.red,env=w*reefEnv(f);if(env<=0)return o;const hold=1-weedHold(x,z,h,f);
   const rd=RF.redK*smooth(R[0],R[1],d)*smooth(R[3],R[2],d);
   const P=RF.patch,n=fbm(x*P[0]+17,z*P[0]+61,2),n2=vnoise(x*P[1]+3,z*P[1]+29),q=smooth(P[2],P[3],n+0.12*(n2-0.5)); // the patches: a colony's young settle by it, and a storm clears a stand at a time
-  o.pot=env*reefLit(d,f);o.old=(0.45+0.55*hold)*smooth(0.08,0.5,env*Math.max(smooth(G[0],G[1],d)*smooth(G[3],G[2],d),rd));o.c=Math.min(RF.most,o.pot*hold*(P[4]*0.35+(1-P[4]*0.35)*q));
+  o.pot=env*reefLit(d,f);o.hold=hold;o.old=(0.45+0.55*hold)*smooth(0.08,0.5,env*Math.max(smooth(G[0],G[1],d)*smooth(G[3],G[2],d),rd));o.c=Math.min(RF.most,o.pot*hold*(P[4]*0.35+(1-P[4]*0.35)*q));
   const e=f[FI.expo],m1=vnoise(x*0.052+9,z*0.052+77),m2=vnoise(x*0.061+45,z*0.061+13); // which form holds a stand: by the depth and the waves, and between neighbours who came first
   k[0]=smooth(11,5.5,d)*(0.35+smooth(0.25,0.7,e))+0.06*smooth(20,12,d);k[1]=smooth(4.5,8,d)*smooth(30,20,d)*(0.35+1.3*smooth(0.62,0.42,m1));
   k[2]=smooth(7.5,12,d)*smooth(38,27,d)*smooth(0.75,0.45,e)*1.9*smooth(0.4,0.6,m1);k[3]=smooth(10,22,d)*smooth(60,42,d)*(0.12+1.5*smooth(0.48,0.62,m2));k[4]=1.6*smooth(R[0],R[1],d);
@@ -976,7 +976,7 @@ const RB={on:true,keep:null,bed:56,jit:0.2,d:[5.9,34],slope:0.42,pot:0.3,open:0.
   cup:{sq:4,d:[9.4,13.6],surf:0.55,out:[44,-25],R:[9,15],wall:4.4,lie:4,n:[2,3]},
   hall:{sq:4,R:[13.5,17],room:[6.8,7.4],lie:4.2,n:[6,7],hole:[0.27,0.34],up:0.7},
   run:{sq:4,g:14,len:48,w:9.8,foot:2.5,bend:2.5,wave:46,back:[-15,-10.4],edge:[-21,-14],drop:5,lean:2.8,shade:0.3}}; // the old rings: at most one to a square of sq beds, R its half width, room the water it needs under the lowest tide and where it does best, for deeper is darker and slower, lie the most its ground may fall across it, n places for a leg (one is left empty), hole the open middle's radius, of R, up the rise at a leg's foot
-const RB_M=new Map(),RB_F=new Float32Array(NF),RB_A={up:0,sand:0,shade:1,in:false};let RB_OFF=true; // off: the ground is asked with no block on it. v11.447: that is what sample() answers to anyone but a cell being built (chunks.js genChunk, rbOn): a block's foot is a hand high and a few metres across, nothing far off can show it, and to find out where one stands costs a hundred times the ground itself
+const RB_M=new Map(),RB_F=new Float32Array(NF),RB_A={up:0,sand:0,shade:1,in:false,cup:false};let RB_OFF=true; // off: the ground is asked with no block on it. v11.447: that is what sample() answers to anyone but a cell being built (chunks.js genChunk, rbOn): a block's foot is a hand high and a few metres across, nothing far off can show it, and to find out where one stands costs a hundred times the ground itself
 function* rbStep(g,off){for(;;){const was=RB_OFF;RB_OFF=off;let q;try{q=g.next();}finally{RB_OFF=was;}if(q.done)return q.value;yield q.value;}} // the same for a generator, its every step with the blocks off, or on
 function rbOn(fn){const was=RB_OFF;RB_OFF=false;const v=fn();RB_OFF=was;return v;} // fn asked of the ground as a cell has it, blocks and all
 function rbSpot(x,z,E){const D=E?E.d:RB.d,h=sample(x,z,RB_F).h,d=-h;if(d<D[0]||d>D[1]||RB_F[FI.sub]<0.5)return null;const pot=reefAt(x,z,h,RB_F).pot;if(pot<(E&&E.pot||RB.pot))return null; // the ground at a spot with no block on it: its height, how steep, and how well a reef does there
@@ -1148,12 +1148,12 @@ function osEach(x0,z0,x1,z1,fn){const over=(B,m,f)=>{for(let j=Math.floor((z0-m)
   over(RB.bed*0.75,M,(i,j)=>{for(const b of osBed(i,j))if(b.cut===undefined?b.cut=clear(b):b.cut)if(b.x+M>x0&&b.x-M<x1&&b.z+M>z0&&b.z-M<z1)fn(b);});over(OS.fan.sq,6,(i,j)=>{const b=osFans(i,j);if(b&&b.x+6>x0&&b.x-6<x1&&b.z+6>z0&&b.z-6<z1)fn(b);});}
 const rbKeep=(x,z)=>{const o=rbAt(x,z);return o.in||o.sand>0.2;}; // ground a block holds: no loose rock lies on it, and no old giant stands
 // what the blocks do to the ground at a spot: how far it rises to a foot, how much of it is swept sand, how much light is left under the ledges, and whether it is under one
-function rbAt(x,z){const o=RB_A;o.up=0;o.sand=0;o.shade=1;o.in=false;if(!RB.on||RB_OFF)return o;const L=rbHere(x,z);
+function rbAt(x,z){const o=RB_A;o.up=0;o.sand=0;o.shade=1;o.in=false;o.cup=false;if(!RB.on||RB_OFF)return o;const L=rbHere(x,z);
   for(let n=0;n<L.length;n++){const b=L[n],dx=x-b.x,dz=z-b.z,w=rbWide(b),d2=dx*dx+dz*dz;if(d2>=w*w)continue;if(b.k===4){rbCanyonAt(b,dx,dz,o);continue;}const d=Math.sqrt(d2);
     if(b.k===9){const e=osUnder(b,x,z);if(e>-3.5){o.in=true;if(OS_O.out>-0.9)o.shade=Math.min(o.shade,lerp(OS.shade,1,Math.max(smooth(1.5,-3,e),smooth(0,-0.9,OS_O.out))));}continue;} // the old notch: dark under what hangs over it
     if(b.k===10){if(d<b.R)o.in=true;continue;} // a stand of fans keeps its ground
     if(b.k===8){if(d<b.R*1.1){o.shade=Math.min(o.shade,lerp(0.45,1,smooth(b.R*0.4,b.R*1.1,d)));if(d<b.R*0.9)o.in=true;}continue;} // a rose only shades it
-    if(b.k===6){const c=b.R-RB.cup.wall*0.6,q=Math.abs(d-c),e=b.R+4;o.sand=Math.max(o.sand,smooth(e+2,e,d)*smooth(0.42,0.24,b.sl));if(q<5.5){o.shade=Math.min(o.shade,lerp(RB.shade,1,smooth(1.6,5.5,q)));if(q<2.6)o.in=true;}continue;} // a cup: sand in it and round it, dark under both its lips
+    if(b.k===6){const c=b.R-RB.cup.wall*0.6,q=Math.abs(d-c),e=b.R+4;o.sand=Math.max(o.sand,smooth(e+2,e,d)*smooth(0.42,0.24,b.sl));if(q<5.5){o.shade=Math.min(o.shade,lerp(RB.shade,1,smooth(1.6,5.5,q)));if(q<2.6)o.in=true;}if(d<c)o.cup=true;continue;} // a cup: sand in it and round it, dark under both its lips
     const u=b.k===2?1:d/(b.f*2.3);if(b.k===2)for(const [sx,sz,sr] of b.st){const q=((dx-sx)**2+(dz-sz)**2)/(sr*sr*9);if(q<1)o.up=Math.max(o.up,RB.hall.up*(1-q)*(1-q));}
     if(u<1){const v=1-u*u;o.up=Math.max(o.up,b.m*v*v);}
     const e=b.R+lerp(RB.halo[0],RB.halo[1],vnoise(x*0.13+b.seed%97,z*0.13+31))*(0.5+0.5*smooth(2,6,b.R))*(b.k===7?0.5:1);o.sand=Math.max(o.sand,smooth(e,e-2.2,d)*(b.k===2?1:smooth(b.f,b.f*1.5,d))*smooth(0.42,0.24,b.sl));

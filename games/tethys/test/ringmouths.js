@@ -158,7 +158,7 @@ if(wx){X.setClock(dark);const wch=X.chunkIJ(X.cellOf(wx[0]),X.cellOf(wx[1])),fl=
 console.log('the lurker');
 if(wx){X.setClock(dark);for(const c of X.creatures.slice())X.removeCreature(c);X.schools.length=0; /* the cell's own animals out: nothing passes this post */const wch=X.chunkIJ(X.cellOf(wx[0]),X.cellOf(wx[1])),fl=X.groundAt(wx[0],wx[1]);P.pos.set(wx[0]+200,fl+10,wx[1]);hold();
   const l=X.spawn(wch,'lurker',X.V3(wx[0],fl+1,wx[1]),Math.random,{ent:-1});l.state='sit';l.home.copy(l.pos);l.hunger=0.8;l.cool=0;const h0=l.home.clone();
-  const k=frames(60*(X.LURK.give+10),()=>{P.pos.set(wx[0]+200,fl+10,wx[1]);hold();return l.state==='return';});
+  const k=frames(60*(X.LURK.give*2+15),()=>{ /* two goes at finding another (v11.455): here one in 33 finds none, and it waits its time again */P.pos.set(wx[0]+200,fl+10,wx[1]);hold();return l.state==='return';});
   check(k>=0&&l.home.distanceTo(h0)>1.5,'hungry at night with nothing passing, after '+(k/60).toFixed(0)+' s it leaves its post for another '+l.home.distanceTo(h0).toFixed(0)+' m off');
   const s2=frames(60*20,()=>{P.pos.set(wx[0]+200,fl+10,wx[1]);hold();return l.state==='sit';});check(s2>=0&&l.pos.distanceTo(l.home)<1,'and sits there');}
 

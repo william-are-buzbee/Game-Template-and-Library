@@ -450,18 +450,18 @@
    "pcm": "38200110d0ed"
   },
   "mix_shore": {
-   "fp": "d1418378a473",
+   "fp": "87fbd0edfa21",
    "secs": 8,
-   "lufs": -32.5,
-   "stmax": -31.8,
-   "peak": -21.4,
+   "lufs": -32.4,
+   "stmax": -31.7,
+   "peak": -20.7,
    "centroid": 233,
-   "roll": 281,
-   "bands": [0.3,0.61,0.08,0.01,0],
+   "roll": 328,
+   "bands": [0.31,0.61,0.08,0.01,0],
    "decay": -1,
-   "steady": 0.63,
+   "steady": 0.62,
    "clip": 0,
-   "pcm": "5468490fdf6c"
+   "pcm": "4a0b0702a449"
   },
   "mix_wood": {
    "fp": "308a0643f075",
