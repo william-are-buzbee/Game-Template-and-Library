@@ -844,5 +844,6 @@ function cullChunks(dt){
     const ex=Math.max(ch.x0-cx,cx-ch.x0-CELL,0),ez=Math.max(ch.z0-cz,cz-ch.z0-CELL,0),near=ex*ex+ez*ez<FLORA_FAR*FLORA_FAR;
     if(near!==ch.near){ch.near=near;for(const m of ch.flora)m.visible=near;farCellDrawn(ch.i,ch.j);}}
   reefDraw(); // the reef's skin (v11.404, coral.js)
+  flDraw(); // the animals in its shade (v11.448, flowers.js)
   poolCull(dt); // the species pools follow the cells' visibility (v11.52.1; v11.125 by flags)
 }

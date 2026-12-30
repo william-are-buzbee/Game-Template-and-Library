@@ -399,7 +399,8 @@ lanterns (lure-feeders), the rockfall's rust (living), the dark (empty of sessil
 
 ## Hooks (derived here, not built)
 - **Withdrawal**: crowns fold into their stalks within a radius of a body (a per-instance attribute the vertex shader
-  reads, like `aDip`); tulips shut; cones pull their combs in. The first sessile behaviour, and cheap.
+  reads, like `aDip`); tulips shut; cones pull their combs in. The first sessile behaviour, and cheap. *Built first for the crowns in the
+  reef's shade (v11.448, flowers.js, CORAL.md "The flowers"); the flora's own still stand open.*
 - **The tide clock**: crowns and cones open on the flood, shut on the ebb — needs the tide (day/night is a PLANET hook).
 - **Epibionts** and **rubble**: horn fragments and shed carapaces around their sources.
 - **Crowns that leave**: a lily that swims off when a crusher comes — a creature, later.
