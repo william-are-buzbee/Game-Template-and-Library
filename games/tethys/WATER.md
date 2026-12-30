@@ -1,6 +1,6 @@
 # WATER.md — the sea surface from both sides: audit and proposals (14 Sep 2026)
 
-Status: **Part 5 (17 Nov 2026): light across the line, both ways — an audit with frames and numbers, what other games do, proposals A–F; the person's answers at its end; A and B built as v11.172, C as v11.173, D and E as v11.174, F as v11.175.** Part 4 (17 Nov 2026): what other games do, and the person's answers — item 1 built as v11.164 (the colour lost by channel), item 3 as v11.165 (light through the crests), item 2's halo as v11.166 (the sun's lobe not built), item 6 as v11.167 (murk by the plankton), item 5 as v11.168 (schools), item 4 as v11.169 (the shore's foam). Item 2's sun lobe and 7 (ripples, chromatic caustics) are left; lens effects declined.** Part 1–2 the 14 Sep audit (A, B, C, D and H built as v11.42–v11.44); Part 3 (14 Sep, later) the line from above — built as v11.45 and v11.46; nothing in this file is left unbuilt; E (the whitecaps by steepness) was struck in v11.50.2 — sparkles from below, and the person asked for them gone from above as well; the surf's foam stays. The person asked for scrutiny of how the game looks through the water from below and at it from
+Status: **Part 8 (30 Dec 2026): one water, one colour, from both sides — built as v11.461.** **Part 5 (17 Nov 2026): light across the line, both ways — an audit with frames and numbers, what other games do, proposals A–F; the person's answers at its end; A and B built as v11.172, C as v11.173, D and E as v11.174, F as v11.175.** Part 4 (17 Nov 2026): what other games do, and the person's answers — item 1 built as v11.164 (the colour lost by channel), item 3 as v11.165 (light through the crests), item 2's halo as v11.166 (the sun's lobe not built), item 6 as v11.167 (murk by the plankton), item 5 as v11.168 (schools), item 4 as v11.169 (the shore's foam). Item 2's sun lobe and 7 (ripples, chromatic caustics) are left; lens effects declined.** Part 1–2 the 14 Sep audit (A, B, C, D and H built as v11.42–v11.44); Part 3 (14 Sep, later) the line from above — built as v11.45 and v11.46; nothing in this file is left unbuilt; E (the whitecaps by steepness) was struck in v11.50.2 — sparkles from below, and the person asked for them gone from above as well; the surf's foam stays. The person asked for scrutiny of how the game looks through the water from below and at it from
 above, then a brainstorm of believable additions. Read with DESIGN *The surface*, *Visibility*, *The medium*, and POLISH's
 "What not to build". Files: atmosphere.js (the surface block, `updateAtmosphere`), scene.js (the fog chunk, `WAVE_GLSL`, `addTint`),
 world.js (`WAVES`, `waveH`, `WCOL`, `SEA_FOG`, `AIR`), player.js (`camAbove`, `CAM_CLEAR`, `splash`), far.js (the water and floor maps).
@@ -494,3 +494,48 @@ strongest measured are about 8 to 10). A real one wanders and breaks up in minut
 stops you that you cannot see. If it still lands wrong, `WHL.hit` and `WHL.cut` set high make it only pull you down.
 
 **Not done.** The far copies of the kelp (past about 90 m) stand up straight in it. Animals do not know to keep away. Rafts ride down into it but are not carried round. One at a time near the eye.
+
+## Part 8 — one water, one colour, from both sides (v11.461, 30 Dec 2026)
+
+The person, 30 Dec 2026, with two pictures of one spot, from just over the water and just under it: *"it seems like there is some disconnect between the water color. that seems not green enough from above or too green from below. I also know the camera not
+being submerged is a factor but even then I wonder."* The spot is a kelp bed in a bloom, `at(-14915,-0.2,21775,-2.11,-0.02,38.37)`. In the pictures the water is hue 159 to 166° and saturation 0.33 to 0.42 from above, 114 to 122° and 0.59 to 0.64 from below, and
+just as bright. (Hue: 120° is green, 180° cyan, 210° the open sea's blue.)
+
+**Which side.** From above. The terms were switched off one at a time in the running game, at that spot and hour, and the picture read in the same four places, near to far:
+
+| from above, what is drawn | hue | saturation |
+|---|---|---|
+| the water alone, the surface hidden | 105, 112, 114, 118° | 0.36 to 0.61 |
+| and the surface's own body, as it was | 139, 161, 137, 140° | 0.42 to 0.59 |
+| and the sky it mirrors: the picture | 163, 178, 171, 178° | 0.33 to 0.40 |
+| *the picture now, with both changes below* | 125, 128, 144, 157° | 0.34 to 0.42 |
+| *from below, for comparison* | 114 to 122° | 0.56 to 0.60 |
+
+The water itself agrees on the two sides; all that differs is the surface's. A real sea's colour from above is two things: the light that comes up out of the water, which is the water's colour from below and about half as bright, and the sky it mirrors. The body is
+neither. It is what v11.42 left of the old painted surface (Part 1, item 3), 22% of the pixel in one dark teal, made for the open sea and drawn over every sea. v11.82.1 met the same fault in the darkening downward ("green water from above looked the blue") and gave
+that the plankton's tint; the body was missed.
+
+**Built.** The body takes the same tint (scene.js `cropT`, atmosphere.js `SURF_BODY`; the far sea's the same, horizon.js). At the spot the water and its body are now 107 to 117°, and the picture with the sky 139 to 166°. The tint is 1 in poor water, so the open sea
+moves by under 1 of 255. The first bay, at 3 mg/m³ of crop, had the same fault and is 9 to 12° greener. Taking the body away altogether would have done as much for the hue, and darkened the blue sea by 6 to 13 of 255 for nothing. Nothing is changed from below.
+
+**Built with it, a change to every sea seen from above: how much of the sky it mirrors.** The surface took the sky at 0.85·(1 − cos θ)³, a guess of v11's. Water has a law for it, Fresnel's: 2% straight down, nearly all of it at the horizon, and little in
+between. Averaged over the slopes of a trades sea (mean square 0.04, Cox and Munk's) as the eye meets them:
+
+| the eye looks down by | 0.5° | 10° | 20° | 30° | 50° | 90° |
+|---|---|---|---|---|---|---|
+| Fresnel's law | 0.40 | 0.25 | 0.13 | 0.07 | 0.03 | 0.02 |
+| as it was | 0.47 | 0.38 | 0.24 | 0.11 | 0.01 | 0 |
+| now (scene.js `seaFr`) | 0.39 | 0.27 | 0.14 | 0.05 | 0.02 | 0.02 |
+
+So in the ten metres in front of a swimmer's eye the water wore one and a half times the sky it should, up to nearly twice, and beyond that a fifth to a third more. At the spot the picture goes to hue 125, 128, 144 and 157°. The open sea by day keeps its hue and is deeper: saturation 0.46 → 0.53 near and 0.57 → 0.61 farther, 4 to 14
+of 255 darker. At dusk the near water is a quarter darker and the mirrored sky toward the horizon a tenth to a fifth; at night 1 to 2 of 255. The glow through the crests (`CREST`) still goes by the old cube, since its strength was set by eye with it.
+It is one line in one place, and a commit of its own.
+
+**Left, because it is right.** The sky in the picture. It grows toward the horizon, takes the water toward blue, and thins its colour; under the water there is none. So the two pictures do not match and should not.
+
+**Left, not looked into.** Two things.
+- What stands in the water is lit by the medium the *camera* is in: from the air the player and the kelp near the top have the sky's blue-grey light, and from a metre lower the sea's green, and brighter. Just under the surface the light is still nearly the
+  sky's, so here below may be the side that is wrong. The person likes how it looks from under water; it is their call.
+- Straight down on a bloom from a height the water is olive (hue 101° from 40 m). The darkening downward multiplies the tint into a veil that has it already. v11.82.1 chose that and a dense bloom does look so from the air.
+
+test/seahue.js holds both: the water's hue from the air, before the sky, against its hue from below, in three places; and the mirrored share against Fresnel's exact law over a rough sea's slopes, in the trades and in a calm.
