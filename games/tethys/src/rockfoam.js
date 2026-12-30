@@ -1,0 +1,78 @@
+// rockfoam.js — the water round what stands in it (v11.NNN; DESIGN "The water round a rock"; test/rockfoam.js)
+// The shore's foam (atmosphere.js SHORE) is made of the ground's height, and the near map has the ground alone: a boulder in the shallows had no line at all, and the
+// breaker went over it as if it were not there. The person, 30 Dec 2026: "When an object like a rock has water around it, there is no foam or reaction or anything. it
+// just goes around it, which looks odd when foam is the norm everywhere else".
+// Here is what stands through the water near the eye: every boulder (far.js rocksGen) and every lump of the big rock kits (bigsGen) that the water's level now cuts. Each one's
+// drawn shape is cut level at RKF.dl under the tide, at it and over it, and the three outlines are kept as RKF.k radii round one middle; between them the outline at any height a wave
+// stands to is a mix of two, so the line is against the rock's own face, trough and crest. One small texture has it all: first RKF.n squares each way, RKF.g m each, with the
+// numbers of up to four rocks whose water a square is in; then the rocks, RKF.w texels each. The surface's shader reads its square, and nearly all are empty.
+// What it makes of them (RKF_GLSL), all of it by the wave's height there, so a calm has a thread and a gale a mess:
+//  - the ring at the waterline, torn, wide on the side the waves come from and thin behind, and wider for a moment as each front of the surf (the shore's own, shoreFoam's `fr`) gets to it;
+//  - the wash thrown back off the struck side as it does;
+//  - the tail of streaks drawn out down the waves behind it;
+//  - and the breaker's own foam is stopped there: none in the rock's lee (the second number).
+// And spray (rkSpray): as a crest gets to a near rock that stands out of it, a few drops go up its struck side, as many and as high as the crest is. One set of points, drawn only while any is in the air.
+// The waves come down the wind, and turn toward the shore over the shallows as real ones do. Made again as the tide moves RKF.tide m, the player RKF.move m or a cell comes; a millisecond or two.
+const RKF={n:256,g:3,max:255,k:16,w:18,per:14,dl:0.7,far:[260,360],move:24,tide:0.2,top:0.6,rs:0.07,r0:2,ring:[0.10,0.34],wash:[0.5,1.7],tail:[1.5,3.2]};
+const RKF_H=RKF.n+Math.ceil(RKF.max/RKF.per),RKF_D=new Uint8Array(RKF.n*RKF_H*4),RKF_T=new THREE.DataTexture(RKF_D,RKF.n,RKF_H,THREE.RGBAFormat,THREE.UnsignedByteType);
+RKF_T.minFilter=RKF_T.magFilter=THREE.NearestFilter;RKF_T.generateMipmaps=false;RKF_T.needsUpdate=true;
+const RKF_O=new THREE.Vector4(0,0,1/RKF.g,0),RKF_S={v:-1,c:-1,x:1e9,z:1e9,n:0,cut:0,L:[]},RKF_LUMP=(function(){const T=[];for(const f of DODEC.f)for(let i=1;i<4;i++)for(const q of [f[0],f[i],f[i+1]])T.push(DODEC.v[q][0],DODEC.v[q][1],DODEC.v[q][2]);return new Float32Array(T);})(); // a kit's lump: the dodecahedron its collider is
+// The level cut of triangles T under the matrix e at y: its edges [x, z, x, z …] into out
+function rkCut(T,e,y,out){out.length=0;for(let i=0;i<T.length;i+=9){let n=0,ax=0,az=0;const h0=e[1]*T[i]+e[5]*T[i+1]+e[9]*T[i+2]+e[13]-y,h1=e[1]*T[i+3]+e[5]*T[i+4]+e[9]*T[i+5]+e[13]-y,h2=e[1]*T[i+6]+e[5]*T[i+7]+e[9]*T[i+8]+e[13]-y;
+    if(h0>0===h1>0&&h1>0===h2>0)continue;for(let q=0;q<3;q++){const a=i+q*3,b=i+(q+1)%3*3,u=q===0?h0:q===1?h1:h2,v=q===0?h1:q===1?h2:h0;if(u>0===v>0)continue;const s=u/(u-v),X=T[a]+(T[b]-T[a])*s,Y=T[a+1]+(T[b+1]-T[a+1])*s,Z=T[a+2]+(T[b+2]-T[a+2])*s,x=e[0]*X+e[4]*Y+e[8]*Z+e[12],z=e[2]*X+e[6]*Y+e[10]*Z+e[14];if(n++){out.push(ax,az,x,z);break;}ax=x;az=z;}}
+  return out;}
+// how far the cut goes from (cx, cz) on each of RKF.k bearings, into R
+function rkRad(L,cx,cz,R){for(let k=0;k<RKF.k;k++){const a=k/RKF.k*TAU,c=Math.cos(a),s=Math.sin(a);let m=0;for(let i=0;i<L.length;i+=4){const x=L[i]-cx,z=L[i+1]-cz,dx=L[i+2]-L[i],dz=L[i+3]-L[i+1],D=c*dz-s*dx;if(Math.abs(D)<1e-9)continue;const u=(x*s-z*c)/D,r=(x*dz-z*dx)/D;if(u>=-1e-6&&u<=1.000001&&r>m)m=r;}R[k]=m;}return R;}
+const RKF_A=[],RKF_B=[],RKF_R0=new Float32Array(RKF.k),RKF_R1=new Float32Array(RKF.k),RKF_RM=new Float32Array(RKF.k);
+// one thing that may stand in the water: T its triangles, e its matrix, r how far any of it is from its middle at the most; the rock as the texture has it, or null where the water does not cut it
+function rkOne(T,e,r,y){if(e[13]-r>y+RKF.dl||e[13]+r<y-RKF.top)return null;const g=nearH(e[12],e[14]);if(g>y+RKF.dl)return null;let top=-1e9,lo=1e9,tx=0,tz=0;
+  for(let i=0;i<T.length;i+=3){const h=e[1]*T[i]+e[5]*T[i+1]+e[9]*T[i+2]+e[13];if(h>top){top=h;tx=e[0]*T[i]+e[4]*T[i+1]+e[8]*T[i+2]+e[12];tz=e[2]*T[i]+e[6]*T[i+1]+e[10]*T[i+2]+e[14];}if(h<lo)lo=h;}
+  if(top<y-RKF.top||lo>y||top<g)return null;const y0=Math.max(Math.min(y-RKF.dl,top-0.15),lo+0.02),y1=y+RKF.dl;
+  const M=rkCut(T,e,Math.max(y0,Math.min(y1,top-0.12*(top-y0))),RKF_A);let cx=0,cz=0,n=0;for(let i=0;i<M.length;i+=4){const w=Math.hypot(M[i+2]-M[i],M[i+3]-M[i+1]);cx+=(M[i]+M[i+2])/2*w;cz+=(M[i+1]+M[i+3])/2*w;n+=w;}if(n>0){cx/=n;cz/=n;}else{cx=tx;cz=tz;}
+  const yt=Math.min(y1,Math.max(top-0.08,y0+0.05));rkRad(rkCut(T,e,y0,RKF_A),cx,cz,RKF_R0);rkRad(rkCut(T,e,yt,RKF_B),cx,cz,RKF_R1);const mid=y>y0&&y<yt;if(mid)rkRad(rkCut(T,e,y,RKF_B),cx,cz,RKF_RM);let R=0,m=0;
+  const o={x:cx,z:cz,top:top,g:g,R:0,m:0,a:0,d:0,s:null,h:0,up:0,q:new Float32Array(RKF.k*3)};for(let k=0;k<RKF.k;k++){const g=(RKF_R0[k]-RKF_R1[k])/(yt-y0),f=h=>Math.max(-RKF.r0,h<y0||h>yt?RKF_R0[k]-g*(h-y0):h===y0?RKF_R0[k]:RKF_R1[k]),c=mid?RKF_RM[k]:f(y);o.q[k*3]=f(y-RKF.dl);o.q[k*3+1]=c;o.q[k*3+2]=f(y1);const w=Math.max(c,0);R=Math.max(R,w);m+=w;} // where the top is under the upper cut, or the foot over the lower, the line through what there is, drawn on; past the top the shader draws it in
+  o.R=R;o.m=m/RKF.k;const s=13,gx=nearH(cx+s,cz)-nearH(cx-s,cz),gz=nearH(cx,cz+s)-nearH(cx,cz-s),gl=Math.hypot(gx,gz),k=smooth(0.01,0.05,gl/(2*s))*(1-smooth(4,11,y-g)),wx=Math.cos(WIND_A)*(1-k)+(gl>0?gx/gl:0)*k,wz=Math.sin(WIND_A)*(1-k)+(gl>0?gz/gl:0)*k; // the way the waves go: down the wind, and over the shallows up the floor
+  o.a=((Math.atan2(wz,wx)/TAU)%1+1)%1;return o;}
+const RKF_M=new THREE.Matrix4(),RKF_WT=new Float32Array(RKF.n*RKF.n*4); // how near each number in a square is to it: read only where a number is, so never cleared
+function rkList(px,pz,y){const L=[],half=RKF.n*RKF.g/2,i0=cellOf(px-half),i1=cellOf(px+half),j0=cellOf(pz-half),j1=cellOf(pz+half),B=BOULDER_G.attributes.position.array,put=(T,e,r,s)=>{const d=Math.hypot(e[12]-px,e[14]-pz);if(d>RKF.far[1]+r)return;const o=rkOne(T,e,r,y);if(o){o.d=d;o.s=s;L.push(o);}};
+  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=ckey(i,j),A=rockCache.get(k),G=bigCache.get(k);if(A)for(const s of A)put(B,s.m.elements,s.r*1.25,s);
+    if(G)for(const s of G)if(s.y<y+80&&s.y>y-120)for(const l of s.f.lumps){let e;if(l.s)e=lumpMatrix(l,s.m);else{RKF_M.makeScale(l.r,l.r,l.r).setPosition(l.x,l.y,l.z).premultiply(s.m);e=RKF_M.elements;}put(RKF_LUMP,e,Math.max(len3(e[0],e[1],e[2]),len3(e[4],e[5],e[6]),len3(e[8],e[9],e[10]))*1.05,l);}}
+  if(L.length>RKF.max){L.sort((a,b)=>a.d-b.d);L.length=RKF.max;}return L;}
+// how far down the waves a rock's tail goes, and how far round it the wash (the shader's own, at the sea's most)
+const rkTail=o=>o.m*(RKF.tail[0]+RKF.tail[1])+1.5,RKF_W=RKF.wash[0]+RKF.wash[1]*1.4;
+function rkBuild(){const S=RKF_S,p=player.pos,y=TIDE;if(S.v===CHUNK_V&&S.c===rockCache.size&&Math.abs(p.x-S.x)<RKF.move&&Math.abs(p.z-S.z)<RKF.move&&Math.abs(y-RKF_O.w)<RKF.tide)return;
+  S.v=CHUNK_V;S.c=rockCache.size;S.x=p.x;S.z=p.z;const N=RKF.n,g=RKF.g,x0=(Math.floor(p.x/g)-N/2)*g,z0=(Math.floor(p.z/g)-N/2)*g,L=rkList(p.x,p.z,y),D=RKF_D,was=S.n;RKF_O.set(x0,z0,1/g,y);S.n=L.length;for(const o of S.L){const m=L.find(q=>q.s===o.s);if(m){m.h=o.h;m.up=o.up;}}S.L=L;if(!L.length&&!was)return;D.fill(0);S.cut=0;
+  const W=RKF_WT,b8=v=>v<0?0:v>255?255:Math.round(v),u16=(v,q)=>{const u=Math.max(0,Math.min(65535,Math.round(v/(N*g)*65535)));D[q]=u>>8;D[q+1]=u&255;};
+  L.forEach((o,n)=>{let q=((RKF.n+Math.floor(n/RKF.per))*N+(n%RKF.per)*RKF.w)*4;u16(o.x-x0,q);u16(o.z-z0,q+2);D[q+4]=Math.floor(o.a*256)&255;D[q+5]=b8(o.m/RKF.rs);D[q+6]=b8((o.g-SHORE.H[0])*255/(SHORE.H[1]-SHORE.H[0]));D[q+7]=b8((o.top-y+2)*32);q+=8;
+    for(let k=0;k<RKF.k;k++,q+=4)for(let v=0;v<3;v++)D[q+v]=b8((o.q[k*3+v]+RKF.r0)/RKF.rs);
+    const a=o.a*TAU,wx=Math.cos(a),wz=Math.sin(a),t=rkTail(o),r=o.R+RKF_W+g*0.75,hx=Math.max(r,Math.abs(wx)*t+o.m+g),i0=Math.max(0,Math.floor((o.x-hx-x0)/g)),i1=Math.min(N-1,Math.floor((o.x+hx-x0)/g)),hz=Math.max(r,Math.abs(wz)*t+o.m+g),j0=Math.max(0,Math.floor((o.z-hz-z0)/g)),j1=Math.min(N-1,Math.floor((o.z+hz-z0)/g));
+    for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const x=x0+(i+0.5)*g-o.x,z=z0+(j+0.5)*g-o.z,d=Math.hypot(x,z),al=x*wx+z*wz,ac=Math.abs(z*wx-x*wz);if(d>r&&!(al>0&&al<t+g&&ac<o.m*1.15+g*0.75))continue;const s=d>r?50+al:d-o.R+10,c=(j*N+i)*4;let m=-1; // the nearest four; a tail gives way to any ring
+      for(let v=0;v<4;v++){if(!D[c+v]){m=v;break;}if(W[c+v]>s&&(m<0||W[c+v]>W[c+m]))m=v;}if(m<0){S.cut++;continue;}if(D[c+m])S.cut++;D[c+m]=n+1;W[c+m]=s;}});
+  RKF_T.needsUpdate=true;}
+// the near map's ground (atmosphere.js nearBuild): no sample(), a byte read; −12 or lower and where no cell is loaded, −12
+function nearH(x,z){const i=Math.round((x-NEAR_O.x)*NEAR_O.z*NEAR_N),j=Math.round((z-NEAR_O.y)*NEAR_O.z*NEAR_N);return i<0||j<0||i>=NEAR_N||j>=NEAR_N?SHORE.H[0]:SHORE.H[0]+NEAR_D[j*NEAR_N+i]*(SHORE.H[1]-SHORE.H[0])/255;}
+// rockFoam: at p on the water, y its height there: how much foam the rocks make (x), and how much of the breaker's own is left there (y). In shoreFoam's terms (atmosphere.js SHORE_GLSL): A, H, db, fr
+function rkfGLSL(){const F=(v,n)=>v.toFixed(n===undefined?3:n),N=RKF.n,T=TAU;return 'uniform sampler2D uRkT;uniform vec4 uRkO;\nvec4 rkT(vec2 q){return floor(texture2D(uRkT,(q+0.5)*vec2('+(1/N).toFixed(9)+','+(1/RKF_H).toFixed(9)+'))*255.0+0.5);}\n'+
+  'vec2 rockFoam(vec2 p,float y,float t,float en,float far){if(uShore.x<=0.0||far>'+F(RKF.far[1],1)+')return vec2(0.0,1.0);vec2 q=(p-uRkO.xy)*uRkO.z;if(min(q.x,q.y)<0.0||max(q.x,q.y)>='+F(N,1)+')return vec2(0.0,1.0);vec4 id=rkT(floor(q));if(id.x<0.5)return vec2(0.0,1.0);'+
+  'float H=2.0*('+F(SH_SW)+'*(0.5+0.5*en)*(1.0+'+F(SH_GL)+'*max(uChop-1.0,0.0))+'+F(SH_CH)+'*min(uChop,1.0)*en),db=H*'+F(SHORE.zone[1]/0.78,4)+',hk=min(H/0.8,1.4),fo=0.0,kp=1.0,ns=0.6*shNoise(p*0.95+vec2(t*0.11,-t*0.08))+0.4*shNoise(p*2.4-vec2(t*0.05,t*0.13));'+
+  'for(int i=0;i<4;i++){float n=(i==0?id.x:i==1?id.y:i==2?id.z:id.w)-1.0;if(n<-0.5)break;float rw=floor((n+0.5)/'+F(RKF.per,1)+');vec2 o=vec2((n-rw*'+F(RKF.per,1)+')*'+F(RKF.w,1)+','+F(N,1)+'+rw);vec4 a=rkT(o),b=rkT(o+vec2(1.0,0.0));'+
+  'vec2 c=vec2(a.x*256.0+a.y,a.z*256.0+a.w)*'+(N*RKF.g/65535).toFixed(9)+',d=p-uRkO.xy-c;float r=length(d),an=fract(atan(d.y,d.x)*'+(1/T).toFixed(8)+'+1.0)*'+F(RKF.k,1)+',k=min(floor(an),'+F(RKF.k-1,1)+');vec3 e=mix(rkT(o+vec2(2.0+k,0.0)).xyz,rkT(o+vec2(2.0+mod(k+1.0,'+F(RKF.k,1)+'),0.0)).xyz,an-k)*'+F(RKF.rs)+'-'+F(RKF.r0,1)+';float v=clamp((y-uRkO.w)*'+F(1/RKF.dl,4)+',-2.0,2.0),tp=y-uRkO.w+2.0-b.w*0.03125,s=r-(e.y+(v<0.0?e.y-e.x:e.z-e.y)*v)+max(tp,0.0)*(1.0+2.0*b.y*'+F(RKF.rs)+');'+
+  'float wa=b.x*'+(T/256).toFixed(8)+',m=b.y*'+F(RKF.rs)+',dd=uRkO.w-(b.z*'+((SHORE.H[1]-SHORE.H[0])/255).toFixed(7)+'+('+F(SHORE.H[0],1)+')),up=smoothstep(-0.25,0.25,-tp);vec2 w=vec2(cos(wa),sin(wa));float al=dot(d,w),ac=abs(d.y*w.x-d.x*w.y),ww=0.5-0.5*al/max(r,0.01);'+
+  // the front of the surf: at a depth that falls from db to nothing over a swell (shoreFoam's df), it is here when that is the depth here; age 0 as it strikes, 1 before the next. In deep water no front, but the swell goes by all the same
+  'vec2 cw=c+uRkO.xy;float age=fract('+(SH_W0/T).toFixed(5)+'*t+0.13*shNoise(cw*0.06)-(dd<db?1.0-max(dd,0.0)/db:-0.007*dot(cw,w))),st=exp(-4.0*age)*smoothstep(0.0,0.03,age);'+
+  'float wd=('+F(RKF.ring[0])+'+'+F(RKF.ring[1])+'*H*(0.75+0.5*st))*(0.45+1.1*ww),x=s+(ns-0.5)*wd*1.1,ring=(1.0-smoothstep(wd*0.35,wd*1.25,x))*(0.45+0.55*min(H/0.4,1.0))*mix(smoothstep(0.38,0.60,ns+0.22*st),1.0,up);'+ // over a top the wave has gone over, broken
+  'float wl=('+F(RKF.wash[0])+'+'+F(RKF.wash[1])+'*min(H,1.4))*ww*ww*(0.35+0.65*min(age*5.0,1.0)),wash=(1.0-smoothstep(0.1*wl,wl,s))*exp(-2.6*age)*hk*smoothstep(0.30,0.62,ns+0.30*st);'+
+  'float tl=m*('+F(RKF.tail[0])+'+'+F(RKF.tail[1])+'*min(hk,1.0))+1.0,sk=0.65*shNoise(vec2(al*0.26-t*0.22,ac*sign(d.y*w.x-d.x*w.y)*0.95)+cw*0.37)+0.35*ns,tail=al>0.0?(1.0-smoothstep(m*0.4,m*1.05+0.1,ac))*(1.0-smoothstep(0.1*tl,tl,al))*smoothstep(0.30,0.78,sk+0.22*exp(-2.0*age)-0.08)*0.8*min(hk,1.0):0.0;'+
+  'fo=max(fo,max(ring,max(wash,tail)*step(0.0,s)));kp=min(kp,1.0-0.92*up*(1.0-smoothstep(m*0.7,m*1.1+0.2,ac))*smoothstep(-0.3*m,0.3*m,al)*(1.0-smoothstep(1.5*m,4.0*m+1.0,al)));}'+
+  'float fk=1.0-smoothstep('+F(RKF.far[0],1)+','+F(RKF.far[1],1)+',far);return vec2(clamp(fo,0.0,1.0)*fk*uShore.x,mix(1.0,kp,fk));}\n';}
+// ---------- the spray ----------
+const RKS={n:160,at:70,every:0.1,crest:0.20,size:0.5,each:[10,30],up:[0.8,3.4],px:0.11}; // points at once; how near (m); s between looks; the least crest (m) and rock (mean radius, m); drops a crest; m/s up; a drop's side (m)
+const RKS_P=new Float32Array(RKS.n*3).fill(-1e4),RKS_V=new Float32Array(RKS.n*3),RKS_L=new Float32Array(RKS.n),RKS_S={on:0,k:0,t:0,look:0,x:0,z:0,rg:mulberry(4021)}; // its own generator: what is thrown here is nobody else's draw
+const RKS_O=(function(){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(RKS_P,3));const m=new THREE.Points(g,new THREE.PointsMaterial({color:0xe8f4f8,size:RKS.px,transparent:true,opacity:0.9,depthWrite:false}));m.frustumCulled=false;m.renderOrder=2;m.visible=false;scene.add(m);return m;})(); // over the surface, as a splash is (player.js)
+function rkThrow(o,h){const S=RKS_S,rg=S.rg,k=clamp(h/0.8,0.25,1.6),a=o.a*TAU,n=Math.round(lerp(RKS.each[0],RKS.each[1],Math.min(k,1))*Math.min(1,o.m/1.5));
+  if(!S.on){S.x=o.x;S.z=o.z;RKS_O.position.set(S.x,0,S.z);}for(let i=0;i<n;i++){const q=S.k;S.k=(S.k+1)%RKS.n;if(!(RKS_L[q]>0))S.on++;const b=a+Math.PI+(rg()-0.5)*1.9,c=Math.cos(b),s=Math.sin(b),R=o.q[(Math.round((b/TAU%1+1)%1*RKF.k)%RKF.k)*3+1],r=Math.max(R,0)+0.35,v=RKS.up[0]+RKS.up[1]*Math.pow(rg(),1.6)*k,u=(rg()-0.5)*2.4*k,w=(0.75-rg())*1.7*k; // up the side the waves come to, most of it low; some back over the rock, more of it out, and along the edge both ways
+    RKS_P[q*3]=o.x+c*r-S.x;RKS_P[q*3+1]=TIDE+h*0.8;RKS_P[q*3+2]=o.z+s*r-S.z;RKS_V[q*3]=c*w-s*u;RKS_V[q*3+1]=v;RKS_V[q*3+2]=s*w+c*u;RKS_L[q]=v/GRAV*2+0.15;}}
+function rkSpray(){const S=RKS_S,dt=clamp(t-S.t,0,0.1);S.t=t;if(!(SHORE_U.x>0)){RKS_O.visible=false;return;}
+  if(t>=S.look||S.look>t+1){S.look=t+RKS.every;const p=player.pos;for(const o of RKF_S.L){if(o.m<RKS.size||o.top<TIDE+0.15)continue;const d=Math.hypot(o.x-p.x,o.z-p.z);if(d>RKS.at)continue;const a=o.a*TAU,h=waveH(o.x-Math.cos(a)*(o.R+0.5),o.z-Math.sin(a)*(o.R+0.5))-TIDE,up=h-o.h;if(o.up>0&&up<=0&&o.h>RKS.crest&&o.h<o.top-TIDE+0.3)rkThrow(o,o.h);o.h=h;o.up=up;}} // it was rising and is not: the crest is there
+  if(!S.on){RKS_O.visible=false;return;}let on=0;for(let q=0;q<RKS.n;q++){if(!(RKS_L[q]>0))continue;RKS_L[q]-=dt;RKS_V[q*3+1]-=GRAV*dt;for(let i=0;i<3;i++)RKS_P[q*3+i]+=RKS_V[q*3+i]*dt;if(RKS_L[q]>0)on++;else RKS_P[q*3+1]=-1e4;}
+  S.on=on;RKS_O.visible=on>0;RKS_O.geometry.attributes.position.needsUpdate=true;const w=surfaceU.uWin.value,g=surfaceU.uGlint.value,u=FOAM_SUN*Math.max(FOG_S[1],0);RKS_O.material.color.setRGB(Math.min(0.79*(w.x+u*g.x),1),Math.min(0.83*(w.y+u*g.y),1),Math.min(0.83*(w.z+u*g.z),1));} // the foam's own white (atmosphere.js SURF_MAT)

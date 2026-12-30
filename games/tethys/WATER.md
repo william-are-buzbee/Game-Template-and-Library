@@ -275,7 +275,8 @@ and five analytic trains are what this game can afford.
 3. **Light through the crests.** Sea of Thieves colours its water by view angle, sun direction and a mask of the wave peaks; Crest has a
    sun-falloff knob for the same. A thin crest with the sun behind it glows green-teal; on flat facets, a stained-glass row toward a low sun. **Built as v11.165** — at a strength past the physical estimate, which on this gentle swell is invisible (CHANGELOG).
 4. **Foam lines at the shore** (Wind Waker: no reflection, flat shading, white lines that follow the coast and travel in), from a distance to the
-   shore finer than the floor map — the loaded cell's 49×49 heights — moving in with each wave and running up the sand. **Built as v11.169** (the person, 17 Nov 2026: "let's do the shore foam lines next").
+   shore finer than the floor map — the loaded cell's 49×49 heights — moving in with each wave and running up the sand. **Built as v11.169** (the person, 17 Nov 2026: "let's do the shore foam lines next"). And round the rocks that
+   stand in it as v11.NNN, which the ground's height does not know of (DESIGN.md "The water round a rock").
 5. **Schools at a tenth of the cost** (Abzu: swimming done in the vertex shader on instanced bodies, credited in its GDC talk with ten times the
    fish on screen). Much of why Abzu's water reads as big is life and parallax, not the surface. **The person (17 Nov 2026), asked:** ribbons of 20–40; the small ones juveniles of the schoolers (no new species); a shared simple body far off and the full animal near; the ledger rebalanced to hold its totals. **Built as v11.168.**
 6. **Murk by place.** Subnautica's density changes by biome; Tethys has one per medium. **Built as v11.167** — by the plankton's crop, relative to the forest's.
