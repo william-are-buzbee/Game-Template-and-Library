@@ -100,7 +100,7 @@ if(wx){X.setClock(noon);const wch=X.chunkIJ(X.cellOf(wx[0]),X.cellOf(wx[1])),bx=
   const q=[0,1,2].map(i=>{const c=X.spawn(wch,'quill',X.V3(bx+(i-1)*1.2,fl+8,bz),Math.random,{ent:-1});c.state='sit';c.t0=10+i*30.3;c.home.copy(c.pos);c.home.y=X.plumbY(D.quill,fl,c);c.hunger=0;c.cool=1e9;c.post=post;return c;});
   check(X.phaseOf(q[0])===X.phaseOf(q[1])&&X.phaseOf(q[1])===X.phaseOf(q[2])&&X.phaseOf(q[0])!==q[0].t0,'three quills of a stand share one phase (they sway and drift as one)');
   P.pos.set(bx+60,fl+6,bz);hold();frames(60*8,()=>{P.pos.set(bx+60,fl+6,bz);hold();});const y0=q.map(c=>c.pos.y);
-  const hid=frames(60*12,()=>{P.pos.set(bx+3,fl+6,bz);P.vel.set(1.6,0,0);}); /* 3 m: in the weed the player is covered, and a quill's eyes see it there within ~4 m (the senses) */const dy=q.map((c,i)=>y0[i]-c.pos.y);
+  const m0=q[1].pos.clone(),hid=frames(60*12,()=>{P.pos.set(m0.x+3,m0.y,m0.z);P.vel.set(1.6,0,0);}); /* 3 m from where the middle one hangs by now (v11.449: it was from where it was put, and they drift: 3.99 m on a sight of 4.00): in the weed the player is covered, and a quill's eyes see it there within ~4 m (the senses) */const dy=q.map((c,i)=>y0[i]-c.pos.y);
   check(q.every(c=>c.waitT>0)&&dy.every(v=>v>1.5),'the player swimming 3 m off: the stand slips down into the stalks ('+dy.map(v=>v.toFixed(1)).join(', ')+' m down)');
   q[0].hunger=1;q[0].cool=0;const dit=X.makeSchool(wch,'darter',X.V3(q[0].pos.x,q[0].pos.y-3,q[0].pos.z),1,Math.random,{ent:-1});while(!dit.next().done);const dsc=X.schools[X.schools.length-1];dsc.t=1e9;dsc.scanT=1e9;const dr=dsc.members[0];
   const lg=frames(60*1,()=>{P.pos.set(bx+3,fl+6,bz);P.vel.set(1.6,0,0);dr.pos.set(q[0].pos.x,q[0].pos.y-3,q[0].pos.z);return q[0].state==='lunge';});

@@ -338,18 +338,18 @@
    "pcm": "b4fcda868f42"
   },
   "mix_atoll": {
-   "fp": "32f0fafdb9e1",
+   "fp": "a8ad6acdbd74",
    "secs": 8,
-   "lufs": -37.1,
-   "stmax": -36.1,
-   "peak": -25.1,
-   "centroid": 247,
-   "roll": 375,
-   "bands": [0.36,0.53,0.11,0.01,0],
+   "lufs": -37,
+   "stmax": -36,
+   "peak": -24.9,
+   "centroid": 282,
+   "roll": 469,
+   "bands": [0.35,0.5,0.14,0.01,0],
    "decay": -1,
-   "steady": 0.63,
+   "steady": 0.64,
    "clip": 0,
-   "pcm": "f3b60d87f886"
+   "pcm": "c0a9c46e6093"
   },
   "mix_canopy": {
    "fp": "91d35d82c8a3",
