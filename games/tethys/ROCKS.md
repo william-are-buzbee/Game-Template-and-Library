@@ -122,7 +122,7 @@ The person, 28 Dec 2026: *"we are ready for the shape of Kona work"*. What it wa
 | slid | it let go (v11.398) | 42% | the coves, as they were; what is left between them has its shelf |
 | new lava | where the rifts meet the sea, and where a flow has come since | 25% | no shelf: fresh fronts, black and rust, straight down from the waterline (Tinakula) |
 
-To v11.400 the small slides stood shoulder to shoulder round the whole island (one every 300 m), so there was no coast left whole. The scars of the great collapses have a shelf at their own shore too. On the benches the flows' ridges stand under a metre, square to the shore, sand in the lowest troughs, but none on the step's own face, which is steeper than sand lies (v11.452); on the drop the same ridges are its
+To v11.400 the small slides stood shoulder to shoulder round the whole island (one every 300 m), so there was no coast left whole. The scars of the great collapses have a shelf at their own shore too. On the benches the flows' ridges stand under a metre, square to the shore, sand in the lowest troughs, but none on the step's own face, which is steeper than sand lies (v11.453); on the drop the same ridges are its
 buttresses and chutes. m168 alone, as the slides are.
 
 **Seen** (28 Dec 2026, the person). The three places: *"they look so damn good"*. The step on the surf's side, which the changelog asked about as perhaps too neat: *"i really like the surf side step. as long as it's meant to literally look like a step, then it's perfect."* It is meant to: it stays a clean step, and the coral
