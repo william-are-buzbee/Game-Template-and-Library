@@ -288,6 +288,14 @@ A trial in the first bay only (young.js `YG.at`), for the person to judge before
 - **The young stand at their feet too**, though not so often as at an old one's (`half.skirt`), and take after them. So it goes down in steps: a big one, a half-grown one, young ones, small ones, and more of each the smaller it is.
 - **Set down by the foot.** Each piece, of any size, is let into the ground until the whole of its foot is in it.
 
+**The bald spots** (v11.453). The person, 30 December 2026, from the foot of a step in the lava: *"can we do a pass over these reefs where we look for any bald spots on the reef?"* and *"Any ideas for the bald spots? Open to your thoughts"*. The whole bay was gone over, a place every three metres, for ground with nothing standing within eight. It is bald for five causes, and two of them are right: sand, and what dries out at low tide or lies too deep. The other three, and the person's answer (*"Start on the open floor and the walls and then the microatoll, that sounds fascinating"*):
+
+- **The open floor.** Hard, bright, clear ground that was painted as living coral and had none on it, since nearly everything stood near a big shape. A larva is carried by the water and takes wherever the ground is good, so now a half-grown one stands out there too, as likely as the ground is good for it, and the young round it (`half.near`, `near`, their last numbers). Of the good floor under 6.6 m, 11% had nothing within 8 m, and now 4%.
+- **The walls.** Nothing that stands can stand on ground so steep; but what spreads for the light can grow out of it. So there is a sixth form, for the walls alone (`ygBracket`): a shelf with its back in the rock and its front hanging over the drop, tipped a little to the light. They stand in groups (`YG.wall`, `ygWalls`), a half-grown one high up and the rest along the wall and down it, no two so near that nothing passes between, and one metre at least under the front of a wide one, mostly three. In bright water most of a wall has them; the deeper, the more bare rock between.
+- **The shallow flat.** Too shallow for any of the five to stand up. Next: microatolls, which are what grows there on Earth.
+
+**What stays bare:** the sand, the rings of it round the big shapes, and the ways through. The full places are seen by the empty ones beside them.
+
 **The colour is its stand's, a shade off** (`YG.tone`; the half-grown less so than the young; the person: *"Sure, shade off"*): young shelves and domes a little darker, thickets, tubes and vases lighter.
 
 **The old pieces**, in the split the person agreed to (*"No, this is fine"*):
@@ -298,11 +306,11 @@ A trial in the first bay only (young.js `YG.at`), for the person to judge before
 
 **Weed is one rule for the whole world, growth against grazing** (`ygLeft`). Asked whether the weeds go everywhere or only from reefs: *"Whatever is most physically believable."* What eats weed hides in a reef by day and feeds round it, so near a reef the floor is cropped to a film, the green on the ground. On a rich coast weed outgrows what eats it, and there is no reef there to hide in: both come from the one number that says how rich the water is (`reefRound`), so kelp coasts keep all of theirs. The tall stipes go by their own rule (`reefWood`), which says the same.
 
-**Next**, when the person has seen the bay: over the world; then the small animals, attached; then the fans; then flowers.
+**Next**: the microatolls on the shallow flat; when the person has seen the bay, all of it over the world; then the small animals, attached; then the fans; then flowers.
 
 ## Open
 
-- **The middle sizes:** the person likes them (30 Dec 2026); whether the half-grown are now enough; then the rest of the world.
+- **The middle sizes:** the person likes them (30 Dec 2026); and the half-grown (*"It looks SO much better … Much busier in a really great way"*); whether the walls and the open floor are right now; the microatolls; then the rest of the world.
 - **The flowers:** parked (above); when they return, whether the crowns should mind the larger animals as well.
 - **The blocks:** how many to a bay, how tall, whether the flat tops want something on them.
 - **The colours:** settled for now.
