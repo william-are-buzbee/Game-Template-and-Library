@@ -1,4 +1,4 @@
-// test/small.js: the reef's small life (v11.458, CORAL.md "The small life"; src/small.js), in the first bay alone. 1. The shapes of the seven small animals: small, few faces, every face turned out, a foot in the ground. 2. The ground cover: only there, in the gaps, off the ways through, out of the microatolls' fields and off what stands; and the gaps it is for are filled.
+// test/small.js: the reef's small life (v11.460, CORAL.md "The small life"; src/small.js), in the first bay alone. 1. The shapes of the seven small animals: small, few faces, every face turned out, a foot in the ground. 2. The ground cover: only there, in the gaps, off the ways through, out of the microatolls' fields and off what stands; and the gaps it is for are filled.
 // 3. The animals: few, all seven, on the ground, each by something that stands, none in another, the same whichever cell is built first; and one is put out of the solid ones
 // `node test/small.js`; V=1 says where it fails
 const fs=require('fs'),path=require('path'),os=require('os'),ROOT=path.join(__dirname,'..');

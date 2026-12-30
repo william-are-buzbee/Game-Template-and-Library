@@ -320,7 +320,7 @@ Nothing was needed for the rest. At nine landmarks none stood on the feet of an 
 
 **Next**: the small life (below); then the fans; then flowers, when the person says so.
 
-## The small life (agreed 30 Dec 2026, tried in v11.458 in the first bay)
+## The small life (agreed 30 Dec 2026, tried in v11.460 in the first bay)
 
 src/small.js; test/small.js. The person: *"go ahead and start on the small animals in the first bay. That sounds like a good place to go, but I will say that we might want to consider adding more ground objects/cover (like those small stalked circles that come in patches) to areas that are small bald spots. This is mostly in reference to bald spots on flat ground, not on the sides of cliffs or walls, but I suppose that as well. Mostly its when you're deep in a reef and you can see significant patches of dry spot beneath you. More structures wouldn't be a great answer, but more groundcover I think could work"*.
 
