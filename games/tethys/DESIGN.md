@@ -1520,7 +1520,7 @@ get only the sun/hemi (the light pool is assigned by distance), so distant vents
   `ROCK_FADE` 120; 620 on the low tier, the far cut's start); the cell registers their collision, its neighbours' reaching over its line too, and
   casts them through a layer-1 proxy (chunks.js `placeRockSolids`). A coarse look first: a 13×13 lattice at 18 m per cell, each quad's best tolerance
   of each entry and its rise; a try its quad refuses (best + `RK_M` 0.15 under the draw, or no face for talus) costs no `sample()`. A cache entry goes
-  with its region (`dropRegion`).
+  with its region (`dropRegion`). Over 3 m above the sea the list is `landRocks`' instead (v11.NNN): the same list, drawing and collision, by causes in place of tolerances.
 
 **The horizon tier** (v11.64, ARCHIPELAGO step 3; `horizon.js`). Above the water the frame is two passes: first a scene of its own — the sky
 dome (moved from the main scene while the camera is in air), a sea disc from `HZ_SEA0`·FAR (0.75) to `HZ_FAR` (250 km, v11.65: from 886 m the horizon is 106 km off) about the camera, and one mesh
@@ -1722,7 +1722,8 @@ with the one basalt palette `ROCKT` and `MATROCK`):
 
 | form | kit | entries | where (by the fields, never a place) |
 |---|---|---|---|
-| **block** | one dodecahedron (`boulderGeo`, collider `{d:1}`; 60 tris, 20 past `BIG_LOD`) | `boulder` 110 a cell on a slide's fresh rubble (`young` ≥ 0.6; 330 to v11.283), `boulder2` 60 on bare rock (`sub` ≥ 0.72, `maxSlope` 1.2), `boulder3` 12 on sand, **`talus`** 420 tries under a face (`face` [14, 6], off the fan and the arms) | the fan's field, a flow's rubble, and talus at the foot of every face: the risers' boulder beaches, the scarp, the dikes, the rim |
+| **block** | one dodecahedron (`boulderGeo`, collider `{d:1}`; 60 tris, 20 past `BIG_LOD`) | `boulder` 110 a cell on a slide's fresh rubble (`young` ≥ 0.6; 330 to v11.283), `boulder2` 60 on bare rock (`sub` ≥ 0.72, `maxSlope` 1.2), `boulder3` 12 on sand, **`talus`** 420 tries under a face (`face` [14, 6], off the fan and the arms) | the fan's field, a flow's rubble, and talus at the foot of every face: the risers' boulder beaches, the scarp, the dikes, the rim. All four under 3 m over the sea only (v11.NNN) |
+| **block, on land** | the same one | `scree`, `washed`, `flowrock`, `surfrock` (far.js `LROCK`, `landRocks`; ROCKS.md "Loose rock on land") | v11.NNN: a wall's foot, a gully's bed, a flow too young for soil, a struck shore; nowhere else |
 | **heap** | fifteen alike blocks piled two courses (`heapGeo`, 900 tris; past `BIG_LOD` its light copy, 540: the far layer above) | `crag` 8–20 (h −180..−60, `young` ≥ 0.8), `crag2` 6–14 (h −6000..−150, `young` ≥ 0.4, 2 a cell since v11.284), on the fan (`heat` ≤ 0.05), `fit` [0.35, 0.5]; `crag3` 4–10 under a face (`face` [16, 8], `sub` ≥ 0.6) | the fan's hummocks; a rockfall cone at a face's foot |
 | **sheet** | seven flat lumps, shingled (`sheetGeo`, 5.6 wide; 420 tris; its light copy 252) | `slab` 6–14 (h −170..−60, `young` ≥ 0.8), `slab2` 5–12 (h −6000..−100, `young` ≥ 0.4, 1.5 a cell since v11.284), on the fan, `fit` [0.3, 0.55] | the slide's coherent blocks (toreva blocks) lying in the fan where it can carry them |
 | **stack** | struck v11.95 with the pit and its seven cairns (the person: a holdover) | — | — |
