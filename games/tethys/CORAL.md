@@ -258,9 +258,9 @@ A mockup: the first bay only (flowers.js `FL.at`), for the person to judge befor
 
 **Built** as one pooled mesh to a kind, chosen afresh when the eye has gone 4 m. Each has two places for every corner, open and shut (`aFold`), and the shader goes between by the crown's own clock (`aShy`), so a crown that shuts sends a few numbers and no shape. test/flowers.js.
 
-## The middle sizes (agreed 29 Dec 2026, tried in v11.450)
+## The middle sizes (agreed 29 Dec 2026, tried in v11.450, over the world since v11.455)
 
-A trial in the first bay only (young.js `YG.at`), for the person to judge before it goes over the world.
+They were tried in the first bay (v11.450 to v11.454). The person, 30 December 2026: *"Spread it to the world! Looks fantastic"*. What the rest of the world asked of them that the bay had not is under "Over the world" below.
 
 **The person, 29 December 2026:** *"The improvement from baren to large structures was enormous, and now we need to go down a size … it would behoove us to add the biggest -> smallest coral in that order, not jump from big to flowers."* And of the pieces that were there before the reef was: *"some are just out of place now … like a small piece of coral that isn't a part of something. that's more generation than it is the object."* To the proposal below: *"I completely agree with your thoughts, go right ahead and clear the old pieces, add the larger then smaller coral."*
 
@@ -303,16 +303,26 @@ A trial in the first bay only (young.js `YG.at`), for the person to judge before
 **The old pieces**, in the split the person agreed to (*"No, this is fine"*):
 
 - **Grown into the middle sizes:** table, horn, rusthorn, tube, cup, dome, rustdome.
-- **To come back small, and attached to something:** cone, burr, star, wormshell, gaper, tulip, stilt; under ledges and at the feet of shapes, with the small things. Until then they are gone from the bay.
+- **To come back small, and attached to something:** cone, burr, star, wormshell, gaper, tulip, stilt; under ledges and at the feet of shapes, with the small things. Until then they are gone from the reefs.
 - **Off the reef:** the weeds, and the rest.
 
 **Weed is one rule for the whole world, growth against grazing** (`ygLeft`). Asked whether the weeds go everywhere or only from reefs: *"Whatever is most physically believable."* What eats weed hides in a reef by day and feeds round it, so near a reef the floor is cropped to a film, the green on the ground. On a rich coast weed outgrows what eats it, and there is no reef there to hide in: both come from the one number that says how rich the water is (`reefRound`), so kelp coasts keep all of theirs. The tall stipes go by their own rule (`reefWood`), which says the same.
 
-**Next**: when the person has seen the bay, all of it over the world; then the small animals, attached; then the fans; then flowers.
+**Over the world** (v11.455). The rules needed no place of their own: they ask how well a reef does here, which is asked everywhere. Taking the circle off was a line. The first bay is the same to the piece. What it has none of had to be settled:
+
+- **Forests that share a reef** (`weedHold`, "Kelp and coral share"). Where the weed has the place no coral stands, of any size: every form asks how much of the place is the coral's (`RF_O.hold`). And what grows among the stalks stays (`ygLeft`): it is there because it outgrows what eats it. The stage by the title has such a wood beside it.
+- **Cups.** Nothing stands inside one or in its gate: it is open sand to swim down to (`rbAt` `cup`, `ygIn`, `ygWay`).
+- **Sand banks.** The side of an old lagoon's bank can be as steep as a wall, and the first try had shelves growing out of dunes, hundreds of them. A cell calls all that is steep rock, for its colour, so the shelves now ask the ground itself for rock within a dozen metres (`ygRock`).
+- **Uneven flats.** Let into a rough floor by its foot, a microatoll could end well under its neighbours, and their one level is the point of them. Such a one is not there.
+- **Rich coasts** keep every weed, and have none of these: no reef does well in that water.
+
+Nothing was needed for the rest. At nine landmarks none stood on the feet of an arch, a stack or a stump. In three pillar beds they take a fifth of the open water, and 98% of what is left still joins up in stretches one can swim. The drowned shore lies far under the depth they stop at.
+
+**Next**: the small animals, attached; then the fans; then flowers, when the person says so.
 
 ## Open
 
-- **The middle sizes:** the person likes them (30 Dec 2026); and the half-grown (*"It looks SO much better … Much busier in a really great way"*); whether the walls, the open floor and the microatolls are right now; then the rest of the world.
+- **The middle sizes:** the person likes them (30 Dec 2026); and the half-grown (*"It looks SO much better … Much busier in a really great way"*); and the walls, the open floor and the microatolls (*"Spread it to the world! Looks fantastic"*). Whether there is too much of it on the other islands is theirs to say once they have swum there.
 - **The flowers:** parked (above); when they return, whether the crowns should mind the larger animals as well.
 - **The blocks:** how many to a bay, how tall, whether the flat tops want something on them.
 - **The colours:** settled for now.
