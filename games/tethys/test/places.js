@@ -33,8 +33,8 @@ module.exports={
   wood:[696,826],        // a coast wood on m168 above the stage, +116 m, the canopy whole, 4.5 km from it ((1473, 698) at +106 to v11.285, now +81)
   arena:[5991,-4959],    // a floor flat to 3 m over 60 × 160 m at −30 m, sand (5.6 km from the stage): combat's ground, the nearest such strip found at v11.398 where its checks hold
                          // ((5706, −2796) to v11.397, (−1477, 12398) to v11.285)
-  tidewood:[-12363,9353], // a tidewood stand, 12 trees in its 3×3 of cells, the nearest such with a dozen at v11.286 (20 km from the stage now; FLORA tidetree `stand`; (−12777, 9448)
-                          // to v11.285, 13 trees, now under the sea; 17 trees to v11.282: m168's 0.47 Ma collapse lowered part of its shore)
+  tidewood:[-18738,9240], // the first bay's beach, the person's own spot (v11.457): 240 tidewoods in its 3×3 of cells while they stood; they are on the bench (flora.js BENCH), and test/pool.js asks for
+                          // them here ((−12363, 9353) to v11.455, a stand of 12 at v11.286 whose shore has moved since: none had grown there for a while)
   sand:[36506,-13096],   // sand in the shallows (substrate 0.18 at −13.6 m), the nearest such to the stage: m122's lagoon, 3.6 km inside its barrier. m168's shelves are
                          // young rock ((67920, 4820) at −18 to v11.285, now −107: under m122's moat)
 };

@@ -8,7 +8,7 @@ const fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..');
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
-js+='\nglobal.__pool={POOL_TILE,CELL,ORIGIN,camera,cutFarOf,poolFar,POOLS,poolStats,poolCull,chunks,ckey,cellOf,loadChunkNow,unloadChunk,worldClear,FLORA,FAR_IMP,player,Q,NCELL,distAge,sample,FI,POOL_BUSY,poolPackBytes};';
+js+='\nglobal.__pool={POOL_TILE,CELL,ORIGIN,camera,cutFarOf,poolFar,POOLS,poolStats,poolCull,chunks,ckey,cellOf,loadChunkNow,unloadChunk,worldClear,FLORA,FAR_IMP,player,Q,NCELL,distAge,sample,FI,POOL_BUSY,poolPackBytes,impCache,impostorsGen};';
 const tmp=path.join(require('os').tmpdir(),'tethys_pool.js');
 fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
 process.env.PICK='0';
@@ -109,9 +109,12 @@ const st=X.poolStats();console.log('  the 5×5: '+st.draws+' pool draws for '+st
 X.worldClear();
 // v11.234: the tidewood grows in stands (FLORA `stand`), so the far copy's mirror (v11.188, TREE_LOD) is checked at one (test/places.js tidewood;
 // to v11.279 on the giant's south-west shore). (Its reach is the copy's, which has no cut, so no tile of it is ever hidden by distance.)
-{const si=X.cellOf(PL.tidewood[0]),sj=X.cellOf(PL.tidewood[1]);for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++)X.loadChunkNow(si+di,sj+dj);check('a 3×3 at a tidewood stand loaded');
+// v11.457: the tidewood is on the bench (flora.js BENCH): none grows, near or far, where its best stand was; and it is asked for here at its old number, so what is on the bench still works the day it comes back
+{const si=X.cellOf(PL.tidewood[0]),sj=X.cellOf(PL.tidewood[1]),tw=X.FLORA.find(e=>e.id==='tidetree'),load=()=>{for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++)X.loadChunkNow(si+di,sj+dj);},far=()=>{X.impCache.clear();let n=0;for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){const g=X.impostorsGen(si+di,sj+dj,99);let r=g.next();while(!r.done)r=g.next();n+=r.value.filter(e=>X.FAR_IMP[e.si].f===tw).length;}X.impCache.clear();return n;};
+  load();const near0=[...X.POOLS.values()].filter(P=>P.f===tw).reduce((n,P)=>n+P.n,0),far0=far();X.worldClear();tw.per=150;const far1=far();ok(tw&&near0===0&&far0===0&&far1>0,'the tidewood is on the bench: '+near0+' trees and '+far0+' far copies where its best stand was; asked for, '+far1+' far copies');
+  load();check('a 3×3 at a tidewood stand loaded');
   const L=[...X.POOLS.values()].filter(P=>P.lod&&P.n>0);ok(L.length>0&&L.every(P=>P.lod.instanceMatrix===P.im.instanceMatrix&&P.lod.instanceColor===P.im.instanceColor&&P.lod.geometry.attributes.aHide===P.geo.attributes.aHide&&P.lod.geometry.attributes.aVar===P.geo.attributes.aVar),'the far copy\'s mirror (v11.188) on its pool\'s own buffers: '+L.map(P=>P.f.id+' '+P.n).join(' '));
-  X.worldClear();}
+  X.worldClear();tw.per=0;}
 // v11.120 (analysis_flora_diversity §5.7): the storm clearings — a mosaic of patch ages over the exposed shallows (grow.js distAge), each
 // species back at its own pace (`succ`): the reef's polyps last, the canopy after its young, the turfs and crusts at once
 {const f=new Float32Array(9),F=id=>X.FLORA.find(e=>e.id===id);let n=0,cl=0,deep=1,calm=1;
