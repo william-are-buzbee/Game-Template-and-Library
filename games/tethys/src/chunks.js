@@ -526,7 +526,7 @@ function* placeFloraType(ch,rng,f){
     if(f.field)p*=fieldK(f.field,x,z);
     if(f.stand&&p>0)p*=standK(f.stand,x,z); // v11.234: the tidewood's stands — whole coasts bare, the big islands' shores most often held
     if(ch.os&&rf&&!rock&&p>0){const y=ch.h(x,z);if(y<OS.band[0]&&y>OS.band[1])p*=1-OS.quiet*osPlace(x,z);} // v11.446: a drowned reef is a quiet place
-    if(rf&&p>0){const o=reefAt(x,z,ch.h(x,z),ch.f(x,z));p*=rbAt(x,z).in||rlAt(x,z).in?0:f.reach?reefWood(ch.h(x,z),ch.f(x,z)):(1-o.c)*(1-o.c);} // v11.404: nothing else stands where living coral covers the ground, and where coral does well there is no forest over it
+    if(rf&&p>0){const o=reefAt(x,z,ch.h(x,z),ch.f(x,z));p*=rbAt(x,z).in||rlAt(x,z).in?0:f.reach?reefWood(ch.h(x,z),ch.f(x,z),x,z):(1-o.c)*(1-o.c);} // v11.404: nothing else stands where living coral covers the ground, and where coral does well there is no forest over it
     if(f.succ&&p>0)p*=smooth(f.succ[0],f.succ[1],distAge(x,z,ch.f(x,z)[FI.expo],ch.h(x,z))); // v11.120: the age of the storm's clearing here (grow.js distAge)
     if(f.wood&&p>0){if(ch.h(x,z)<f.minH)p=0;else{const s=sample(x,z,WOOD_F);wh=s.h;p*=woodAt(x,z,s.h,ch.slope(x,z),WOOD_F,WOOD_P,0);}} // v11.180: the wood's cover (world.js woodAt), its canopy's height in WOOD_P for the scale below. v11.295: its fields and height at the tree, as far.js's copy reads them (to v11.294 the nearest vertex's: a flow's margin between two vertices split a tree from its copy); none under minH (the test below), no sample taken
     if(WS&&p>0&&WS.length&&!woodClear(WS,x,z))p=0; // v11.298: none within a colonnade's reach (world.js woodSites)
@@ -746,7 +746,7 @@ const STATION_RUN=CELL/6,ST_DIR=[[1,0],[-1,0],[0,1],[0,-1],[0.7071,0.7071],[0.70
 function stationPoint(ch,e,D,rng,p,dir,st){let tot=0; // st: the row's stations (stOf, v11.230.1)
   for(let n=0;n<64;n++){const x=ch.x0+((n&7)+0.2+0.6*rng())/8*CELL,z=ch.z0+((n>>3)+0.2+0.6*rng())/8*CELL,h=ch.h(x,z);let rise=0,k=0;
     for(let q=0;q<8;q++){const r=ch.h(x+ST_DIR[q][0]*STATION_RUN,z+ST_DIR[q][1]*STATION_RUN)-h;if(r>rise){rise=r;k=q;}}
-    const f=ch.f(x,z);let w=envW(e.env,h,ch.slope(x,z),f);if(w>0)w*=stationW(st,h,rise,STATION_RUN,f,D.deepY);w*=w;ST_W[n]=w;ST_X[n]=x;ST_Z[n]=z;ST_D[n]=k;tot+=w;}
+    const f=ch.f(x,z);let w=envW(e.env,h,ch.slope(x,z),f);if(w>0)w*=stationW(st,h,rise,STATION_RUN,f,D.deepY,x,z);w*=w;ST_W[n]=w;ST_X[n]=x;ST_Z[n]=z;ST_D[n]=k;tot+=w;}
   if(tot<1e-6)return false;let u=rng()*tot;
   for(let n=0;n<64;n++){u-=ST_W[n];if(u<=0||n===63){p.set(ST_X[n],ch.h(ST_X[n],ST_Z[n]),ST_Z[n]);dir.set(ST_DIR[ST_D[n]][0],0,ST_DIR[ST_D[n]][1]);return true;}}
   return false;}
