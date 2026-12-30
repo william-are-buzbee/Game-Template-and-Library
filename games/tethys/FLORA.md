@@ -214,6 +214,8 @@ with species per biome capped at eight — measured, not assumed.
   `young ≤ 0.45`. A flow decades old has crusts, turfs and rust, not a forest: kelp settles new lava within years, but a tall canopy takes
   longer than the rift arms, the fan's fresh blocks (`young` 0.5–1) and the giant's rift flows (0.7) have had. The turfs, the rinds and the
   rust forms keep their range, so a fresh flow reads bare, dark and encrusted between two forests, on either island.
+- **The tidewood is on the bench** (v11.457; **the person, 30 Dec 2026**: *"Can we get rid of those beach plants? They have never read well and I'm ready to see the world with them benched"*).
+  None grows, near or far: flora.js `BENCH.tidetree`, and false brings all of it back as the next entry has it. The reed, its dwarf in the sheltered shallows, is not on it.
 - **The tidewood's stands** (v11.234; **the person, 25 Nov 2026**: *"greatly reduce the odds of the tidal plant from spawning, make it sparse and
   completely absent from many above-waterline land areas"*, and *"too much of an eye sore. Interesting in a small dose or most commonly on the larger
   islands, but in general it should be a minimal part of the game now visually. Should be sparse"*). Decided that day: the tidewood stays, sparse and

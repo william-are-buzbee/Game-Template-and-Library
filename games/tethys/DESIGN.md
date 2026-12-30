@@ -509,7 +509,7 @@ tip (`whorl`); 510 tris a variant. The **reed** (`reedB`) is its dwarf on the sh
 by `pigment(h,'green')` (the tussock and the scrub by their zone since v11.296: [The ground cover](#the-ground-cover)) — but the tidewood, since v11.190 on pigment's `greenAir` (grow.js `PIG`, `PIG_BOOST`): one colour, [0.35, 0.47, 0.21],
 with no sunscreen boost, between the greens' shallow green and the wood's leaf (`WOOD_C.leaf`); to v11.189 the greens' 0–15 m ×1.22, [0.44, 0.73, 0.24], which the person
 found neon beside the wood (20 Nov 2026; six colours tried in the game, this the midpoint of the two they liked). `env {h:[−3.5,2.8], expo:[0,0.75]}`, `per` 150 (700 to v11.233), `field` 0.02, `maxSlope` 0.5,
-and since v11.234 in **stands** (the person, 25 Nov 2026: "an eye sore … should be sparse"; FLORA "The tidewood's stands"): `stand`
+(none stands since v11.457: it is on the bench, flora.js `BENCH`) and since v11.234 in **stands** (the person, 25 Nov 2026: "an eye sore … should be sparse"; FLORA "The tidewood's stands"): `stand`
 [0.0003, 0.72, 0.78, 0.15] — chunks.js `standK`, a seeded noise at ~3 km that is zero under 0.72 and full over 0.78, both lowered by up to 0.15 by
 the catchment of the land whose coast is nearest (`isleK`, `STAND_LAND` [1500, 7000, 2000, 5000]: a high or shield island's land radius from none to
 full, fading 2–5 km off its coast; a record without land — ours, an atoll, a bank — and the carbonate platform none). So a big island keeps trees on a quarter to a third of
