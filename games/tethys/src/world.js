@@ -547,7 +547,7 @@ const _sh={h:0.5,hs:0.5,k:0.5,sand:0.5,rock:0.5};
 const shelfR=(V,d,x,z,ns)=>{const g=SHF.rg,S=_sf[8],s=S+g[6]*2*(vnoise(x*g[7]+5,z*g[7]+ns)-0.5);_sh.k=vnoise(s*g[1]+7,d*g[2]+ns);return smooth(0,150,Math.min(S,V[V.length-1]-S))*(g[0]*2*(_sh.k-0.5)+g[3]*2*(vnoise(s*g[4]+3,d*g[5]+ns)-0.5));}; // none where the count of metres begins and ends. // the ridges there, m of the slope's depth; _sh.k the wide ones' own 0–1
 // the shelf at a point of the slope: h its height, h0 that without the flows (for hs, the smooth surface's own shift), w how much of it there is to be here
 function shelfAt(R,d,x,z,h,h0,w){const k=_sf[0]*w;if(k<=0){_sh.k=0;return;}
-  const r=shelfR(R.shf,d,x,z,R.ns),q=_sh.k,p=-h-smooth(0.2,3,-h)*smooth(SHF.to,SHF.to-20,-h)*r,u=smooth(0.3,1.5,p)*k,foot=smooth(_sf[6]-2,_sf[6]+2,p),low=smooth(0.42,0.24,q)*smooth(_sf[1]*0.6,_sf[1]+2,p)*smooth(_sf[4]+2,_sf[4]-2,p),s=Math.max(foot,low);
+  const r=shelfR(R.shf,d,x,z,R.ns),q=_sh.k,p=-h-smooth(0.2,3,-h)*smooth(SHF.to,SHF.to-20,-h)*r,u=smooth(0.3,1.5,p)*k,foot=smooth(_sf[6]-2,_sf[6]+2,p),low=smooth(0.42,0.24,q)*smooth(_sf[1]*0.6,_sf[1]+2,p)*smooth(_sf[4]+2,_sf[4]-2,p)*(1-smooth(_sf[1]-0.2,_sf[1]-0.05,p)*smooth(_sf[1]+0.45,_sf[1]+0.3,p)),s=Math.max(foot,low); // v11.452: none on the step's own face, which is steeper than sand lies
   _sh.h=h+k*(-shelfT(p)-h);_sh.hs=h0<0&&h0>-SHF.to?k*(-shelfT(-h0)-h0):0;_sh.k=u;_sh.sand=s;_sh.rock=u*(1-s)*0.86;}
 const _cs={h:0.5,hs:0.5,sand:0.5,rock:0.5,rub:0.5,young:0.5,cut:0.5};
 // one tier of loose blocks: at most one to a cell of c m, wholly inside it, so a point asks one cell; angular (an octagon), steep-sided, its top tilted
