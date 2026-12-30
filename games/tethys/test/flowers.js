@@ -5,9 +5,10 @@ const O=fs.readFileSync(ROOT+'/src/order.txt','utf8').split('\n').map(s=>s.trim(
 js+='\nglobal.__C={FL,FL_D,FL_GEO,FL_H,flRay,flDraw,flFind,RB,CUR_A,player,camera,chunks,cellOf,ckey,loadChunkNow,unloadChunk,sampleH,rbOn,rbEach,rlEach,skEach,RB_M:typeof RB_M===\'undefined\'?null:RB_M,FX,fxToggle,setT(v){t=v;}};';
 process.env.PICK='1';const log=console.log;console.log=()=>{};require('./stub.js');
 const tmp=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'tethys-flowers-')),'bundle.js');fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');require(tmp);console.log=log;const C=global.__C,{FL,FL_D}=C,say=process.env.V?log:()=>{};
+const parked=!FL.on;FL.on=true; // they are out of the game since v11.450 (flowers.js FL.on) and tested as they will come back
 let fails=0;const ok=(c,s)=>{log((c?'  ok   ':'  FAIL ')+s);if(!c)fails++;};const [X,Z,R]=FL.at||[-18720,9560,230];
 const all=()=>{const L=[];for(let j=C.cellOf(Z-R);j<=C.cellOf(Z+R);j++)for(let i=C.cellOf(X-R);i<=C.cellOf(X+R);i++){C.loadChunkNow(i,j);const ch=C.chunks.get(C.ckey(i,j));if(ch&&ch.flw)for(const c of ch.flw)L.push({c:c,ch:ch});}return L;};
-log('flowers: the animals in the reef\'s shade');const L=all(),B=[];C.rbOn(()=>{const seen=new Set();for(const g of [C.rbEach,C.rlEach,C.skEach])g(X-R,Z-R,X+R,Z+R,b=>{if(b.g&&!seen.has(b)){seen.add(b);B.push(b);}});});
+log('flowers: the animals in the reef\'s shade'+(parked?' (parked: out of the game, tested as they would come back)':''));const L=all(),B=[];C.rbOn(()=>{const seen=new Set();for(const g of [C.rbEach,C.rlEach,C.skEach])g(X-R,Z-R,X+R,Z+R,b=>{if(b.g&&!seen.has(b)){seen.add(b);B.push(b);}});});
 // ---- 1. how many ----
 {const n=[0,0,0],m=[0,0,0];for(const {c} of L){n[c.k]++;m[c.k]+=c.n;}const S=B.filter(b=>b.fl&&b.k!==2&&b.k!==4&&b.k!==5),none=S.filter(b=>!b.fl.L.length).length,way=B.filter(b=>b.fl&&(b.k===2||b.k===4)),w=way.reduce((a,b)=>a+b.fl.L.length,0);
   log('       cups, fans, crowns: '+n.join(', ')+' clusters, '+m.join(', ')+' animals');ok(n.every(v=>v>1)&&L.length<70,'all three kinds, and few ('+L.length+' clusters in '+R+' m round)');ok(S.length>20&&none>S.length*0.5&&none<S.length*0.9,'most shapes have none ('+none+' of '+S.length+')');ok(way.length===2&&w>L.length*0.4,'the ring and the canyon have '+w+' of them');

@@ -220,7 +220,9 @@ Let loose as they were, the rules would have spoiled what is good in them: withi
 
 **What it cost to find.** A block's feet are worked out from its neighbours', some hundred times the price of bare ground, so the ground now answers bare to everyone but a cell being built (`RB_OFF`; world.js), and a cell finds its shapes a little at a time before it is built (`reefWarm`).
 
-## The flowers (agreed 29 Dec 2026, tried in v11.448)
+## The flowers (agreed 29 Dec 2026, tried in v11.448, parked in v11.450)
+
+**Parked** (`FL.on`), until the smaller coral stands and the person asks for them: *"Leave the fans and flowers out until we decide to bring back."* What they said of the trial, 29 December 2026: *"I actually really enjoy them. They are too bright and should be more muted … are essentially tiny stickers attached to otherwise clean, smooth structures. The fans read more natural than the literal flowers but I'm not opposed to flower like things in structure."* So when they return: the fans first; then flowers in muted colours that grow out of something, a knobbly base of short tubes each ending in a bloom, and not set on a bare face.
 
 A mockup: the first bay only (flowers.js `FL.at`), for the person to judge before they go over the world.
 
@@ -244,11 +246,46 @@ A mockup: the first bay only (flowers.js `FL.at`), for the person to judge befor
 
 **Built** as one pooled mesh to a kind, chosen afresh when the eye has gone 4 m. Each has two places for every corner, open and shut (`aFold`), and the shader goes between by the crown's own clock (`aShy`), so a crown that shuts sends a few numbers and no shape. test/flowers.js.
 
+## The middle sizes (agreed 29 Dec 2026, tried in v11.450)
+
+A trial in the first bay only (young.js `YG.at`), for the person to judge before it goes over the world.
+
+**The person, 29 December 2026:** *"The improvement from baren to large structures was enormous, and now we need to go down a size … it would behoove us to add the biggest -> smallest coral in that order, not jump from big to flowers."* And of the pieces that were there before the reef was: *"some are just out of place now … like a small piece of coral that isn't a part of something. that's more generation than it is the object."* To the proposal below: *"I completely agree with your thoughts, go right ahead and clear the old pieces, add the larger then smaller coral."*
+
+**What was there.** Counted on 42 hectares of good reef: 32 old kinds, 97 pieces to a hectare, two in three of them green weed, each put down by its own throw of the dice. Among the big shapes nothing stood upright under four metres but a few mushrooms. So between a shelf ten metres wide and a tuft of turf there was nothing, and the tuft was beside nothing.
+
+**What stands there now.** Five forms, each two to four metres and again at half a metre to one and a half:
+
+| | who holds a group | made of |
+|---|---|---|
+| young shelf | everywhere, most where the light is getting low | one slab on a thick stalk |
+| thicket | calm water | square boughs forking from one foot, their growing ends pale |
+| dome | where the waves come | two to four low domes grown into one another |
+| tubes | where the current runs | a few standing tubes, open and dark within |
+| vase | where the current runs, below the brightest water | one flaring cup |
+
+**A young one is no copy of an old one.** An old shelf at a tenth of its size would make the big one look like a toy. A young one is simpler: one slab for the old one's five, a thicker stalk for its size, and the smaller the fewer faces (55 to 330 a large one, 30 to 135 a small).
+
+**They come in groups, for one cause:** bits break off a big shape, roll to its foot and take there. So most groups are at a foot and few are out on the open floor (`YG.near`), a group is mostly one form (`YG.like`), its small ones stand round its large ones and thin outward, and between the groups the floor is open. Nothing stands under a roof or in a way through, so the lanes stay clear. A large one is solid.
+
+**The colour is its stand's, a shade off** (`YG.tone`; the person: *"Sure, shade off"*): young shelves and domes a little darker, thickets, tubes and vases lighter.
+
+**The old pieces**, in the split the person agreed to (*"No, this is fine"*):
+
+- **Grown into the middle sizes:** table, horn, rusthorn, tube, cup, dome, rustdome.
+- **To come back small, and attached to something:** cone, burr, star, wormshell, gaper, tulip, stilt; under ledges and at the feet of shapes, with the small things. Until then they are gone from the bay.
+- **Off the reef:** the weeds, and the rest.
+
+**Weed is one rule for the whole world, growth against grazing** (`ygLeft`). Asked whether the weeds go everywhere or only from reefs: *"Whatever is most physically believable."* What eats weed hides in a reef by day and feeds round it, so near a reef the floor is cropped to a film, the green on the ground. On a rich coast weed outgrows what eats it, and there is no reef there to hide in: both come from the one number that says how rich the water is (`reefRound`), so kelp coasts keep all of theirs. The tall stipes go by their own rule (`reefWood`), which says the same.
+
+**Next**, when the person has seen the bay: over the world; then the small animals, attached; then the fans; then flowers.
+
 ## Open
 
-- **The flowers:** too many or too few, too bright or not, larger or smaller; whether the crowns should mind the animals as well; and then the rest of the world.
+- **The middle sizes:** too many or too few, each form's look, how far out the groups run; then the rest of the world.
+- **The flowers:** parked (above); when they return, whether the crowns should mind the larger animals as well.
 - **The blocks:** how many to a bay, how tall, whether the flat tops want something on them.
-- **The colours:** settled for now. Still open: whether the old ornaments standing on a stand should take its colour, as the weed now does.
+- **The colours:** settled for now.
 - **The sea cliff:** how much life the bare rock under 46 m should have; the person has not seen it by night.
 - **The rims and the canyon:** what lives there. On Earth the underside of a ledge is where the fish are by day.
 
@@ -256,5 +293,4 @@ A mockup: the first bay only (flowers.js `FL.at`), for the person to judge befor
 - **The person's:** the knolls, more or fewer.
 - **The kelp:** half of it gave way (above), the canopy behind the title with it. The two are to share the clear water, stand by stand (the person, 29 Dec 2026: *"I agree with 3 on the clear water as well"*); the next change.
 - **After the spread:** the atolls should have about twice the volcano's cover, and the old islands' shallows are a fifth as uneven as m168's and want their spurs and grooves; neither is done. Whether there is too much of it, or too little, is the person's to say once they have swum other coasts.
-- **Then the old ornaments** (tables, horns, domes: `REEF.md`, reef.js): which are still wanted as the few giants on top.
 - What lives in it. A reef this full has holes, and nothing uses them yet.

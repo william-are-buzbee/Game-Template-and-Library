@@ -156,7 +156,8 @@ dist.js; `archive/` old docs kept whole; `parked/` code kept out of the game, un
 | stack.js | the arch, the stack and the stump off the reef's wall where a canyon opens (v11.442, `CORAL.md` "The sea cliff"); like the rims they change nothing in the ground; mostly one of the three, and `SK.mark` lists the landmarks that keep all (v11.447) |
 | forms.js | the cup, the pillars and the rose: three more ways a reef builds large (v11.445, `CORAL.md` "The second bay, and three more forms"); world.js says where each stands |
 | oldshore.js | the shore of the last ice age, 105 to 165 m down: what hangs over the notch in its cliff, how its dead reef is broken, and the fans (v11.446, `CORAL.md` "The old shore"); world.js `OS` shapes the ground and says where each stands |
-| flowers.js | the small animals in the reef's shade: cups, fans and the crowns that shut when one comes (v11.448, `CORAL.md` "The flowers"); tried in the first bay (`FL.at`) |
+| flowers.js | the small animals in the reef's shade: cups, fans and the crowns that shut when one comes (v11.448, `CORAL.md` "The flowers"); tried in the first bay (`FL.at`), parked since v11.450 (`FL.on`) |
+| young.js | the reef's middle sizes: groups of young coral, half a metre to four, at the feet of the big shapes, and what is left of the old small pieces there (v11.450, `CORAL.md` "The middle sizes"); tried in the first bay (`YG.at`) |
 | coral.js | the reef's living skin (v11.404, `CORAL.md`): its pieces, the pieces of a cell, which are drawn, what a body meets; where it grows is world.js `RF`, `reefAt` |
 | creatures_defs.js | `DEFS` (roles, behaviour, `defPhysics`), `SPAWN`, `ROSTER` |
 | creatures_ai.js | spawning, LOD, behaviour by role, hunger, the clock and the risk (v11.228), carcasses, eggs, the frame's update |
