@@ -539,3 +539,25 @@ It is one line in one place, and a commit of its own.
 - Straight down on a bloom from a height the water is olive (hue 101° from 40 m). The darkening downward multiplies the tint into a veil that has it already. v11.82.1 chose that and a dense bloom does look so from the air.
 
 test/seahue.js holds both: the water's hue from the air, before the sky, against its hue from below, in three places; and the mirrored share against Fresnel's exact law over a rough sea's slopes, in the trades and in a calm.
+
+## Part 9 — through a wave, from its trough (v11.NNN, 30 Dec 2026)
+
+The person, 30 Dec 2026: *"F9 has a bug when you're looking through a wave and see visual bugs"*, and in a storm: *"effect is more pronounced"*. Reports #464 (`at(-19628,-1.1,8568,-1.82,0.04,38.53)`) and #465 (`at(-19439,-0.3,8748,-2.9,-0.11,64.11)`; the
+camera's own height there is 1.7 m).
+
+**What the two share.** The camera is in the trough of a wave: in air, and *under the tide's level*, by 0.5 m in the first and 0.9 m in the storm. The tide's level is where half the sea's rules put the water, and from under it three of them came out wrong:
+
+| what was seen | why |
+|---|---|
+| a pale slab with torn stripes, right across the wave | The water dome (the water past the last floor) steps aside where the ray meets the tide over land. From under the tide a ray down meets that plane *behind* the eye, so the map was read at the player's back; where that was shoal the dome went, and the frame's clear colour stood in the wave |
+| a flat dark band of sea over it, above the horizon | The horizon pass's sea is a disc at the tide's level: from under it, a ceiling |
+| dark slabs and dashes at the foot of the shore, sharp, past water already gone to its own colour | A shallow floor keeps its sand from the air, however far (`SCAT_D`, v11.320: right from over the water). Through the wave's face, level, it had a metre of water where the ray had gone through a hundred. And shoal left bare between two far waves had none at all |
+
+**Built.** The dome's land test is asked only from over the tide, its wave test only from over the waves' mean (atmosphere.js `waterDome`). The disc lies at the tide or `HZ_LOW`, 0.1 m, under the eye, whichever is lower (horizon.js `hzLevel`). From an eye under
+`LOW_EYE` × the chop over the waves' mean, a shallow floor takes the ray's whole length and the scatter, as a deep one does; and past `LOW_FAR`, 15 to 40 m, what lies under the tide counts as under water though the wave over it is down (scene.js, the fog chunk).
+From higher than that nothing is changed, to the pixel.
+
+**Tried and taken out.** Making the view from the trough the view from under the water, clear to the far shoals, so that nothing would jump as the wave goes over the eye. The far floor then ended in a ruler's line across the wave at the height of the eye, with the wave's
+own blue over it: a worse thing than the one it mended.
+
+**Left.** That jump. As a wave goes over the eye the far floor, hidden by the scatter from the air, is there from below. It has been so since v11.42.1, and it is there in life too; how much of it is right is the person's to say.
