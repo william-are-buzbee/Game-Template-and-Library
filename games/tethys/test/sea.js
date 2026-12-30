@@ -2,7 +2,7 @@
 const fs=require('fs'),path=require('path'),ROOT=path.join(__dirname,'..');
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
-js+='\nglobal.__sea={ripGLSL,RIP_BEND,RIP_CAP,SEA_OUT_GLSL,seaFogFrag,TONE,WAVES,WAVE_AMP,GALE_AMP,GALE,ORB_D,WSH_MEAN,galeUp,galeGLSL,galeUpGLSL,waveH,orbitAt,weatherAt,DAY_H,YEAR_D,SKY,updateHaze,updateSky,THREE,get TIDE(){return TIDE;},get top(){return SEA_TOP;},set chop(v){SEA_CHOP=v;},get chop(){return SEA_CHOP;},set t(v){t=v;},set clock(v){clockH=v;},snap(){hazeSnap=true;},sampleH};';
+js+='\nglobal.__sea={sg,SN,SSTEP,surface,camera,updateSurface,ripGLSL,RIP_BEND,RIP_CAP,SEA_OUT_GLSL,seaFogFrag,TONE,WAVES,WAVE_AMP,GALE_AMP,GALE,ORB_D,WSH_MEAN,galeUp,galeGLSL,galeUpGLSL,waveH,orbitAt,weatherAt,DAY_H,YEAR_D,SKY,updateHaze,updateSky,THREE,get TIDE(){return TIDE;},get top(){return SEA_TOP;},set chop(v){SEA_CHOP=v;},get chop(){return SEA_CHOP;},set t(v){t=v;},set clock(v){clockH=v;},snap(){hazeSnap=true;},sampleH};';
 const tmp=path.join(require('os').tmpdir(),'tethys_sea_'+process.pid+'.js');fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');process.env.PICK='1';
 require('./stub.js');require(tmp);fs.unlinkSync(tmp);
 const S=global.__sea,T=v=>+v.toFixed(3);let bad=0;const ok=(c,m)=>{console.log((c?'  ok   ':'  FAIL ')+m);if(!c)bad++;};
@@ -36,4 +36,16 @@ for(const [c,name] of [[1,'the trades'],[2,'a gale']]){S.chop=c;const p=new S.TH
     .replace('gl_FragColor=vec4(q/max(a1,1e-3),a1);','return q/max(a1,1e-3)*a1+u*(1-a1);').replace('gl_FragColor.rgb=toneC(ec,uSkD.w);','return tone(ec)*a0+u*(1-a0);').replace('uUnder<0.5&&gl_FrontFacing','true');
   const now=new Function('ec','a0','u','tone','max',js);let same=0,less=0,one=0;for(const a of [0.05,0.22,0.4,0.7,1])for(const u of [0,0.15,0.4])for(let c=0;c<20;c+=0.05){const n=now(c,a,u,tone,Math.max),w=was(c,a,u);if(c<=T&&Math.abs(n-w)>1e-9)same++;if(n<w-1e-3&&n<u)less++;if(a===1&&Math.abs(n-w)>1e-9)one++;}
   ok(same===0,'nothing under the curve\'s foot is changed');ok(one===0,'opaque, it is what the far sea is');ok(less===0,'no glint darkens what is under it');const g=was(8,0.4,0.1),n=now(8,0.4,0.1,tone,Math.max);ok(g<0.5&&n>0.95,'a glint 8 times white at a cover of 0.4: '+n.toFixed(2)+' (it was '+g.toFixed(2)+')');}
+// v11.462: the sheet is drawn from the eye outward (atmosphere.js sg), or the back of a wave is painted before the crest that hides it and shows through it as pale teeth
+{const N=S.SN,n=N+1,P=S.sg.attributes.position.array,I=S.sg.index.array||S.sg.index,X0=[];for(let i=0;i<n;i++)X0.push(P[i*3]);
+  const ranks=ix=>{const R=new Int32Array(N*N*2).fill(-1);for(let t=0;t<ix.length;t+=3){const v=[ix[t],ix[t+1],ix[t+2]];let i=n,j=n;for(const q of v){i=Math.min(i,q%n);j=Math.min(j,q/n|0);}R[(j*N+i)*2+(v.includes(j*n+i)?0:1)]=t/3;}return R;};
+  const cell=x=>{let a=0,b=N;while(b-a>1){const m=(a+b)>>1;if(X0[m]<=x)a=m;else b=m;}return a;};
+  const wrong=(R,x0,z0)=>{let w=0,m=0,h=0;for(let k=0;k<720;k++){const g=(k+0.31)/720*Math.PI*2,dx=Math.cos(g),dz=Math.sin(g);let was=-1,sq=-1;for(let r=0.05;r<S.sg.attributes.position.array[(n-1)*3]*0.98;r*=1.004){const x=x0+dx*r,z=z0+dz*r;const i=cell(x),j=cell(z),u=(x-X0[i])/(X0[i+1]-X0[i]),v=(z-X0[j])/(X0[j+1]-X0[j]),q=R[(j*N+i)*2+(u+v>1?1:0)];
+    if(q!==was){m++;if(q<was){if(sq===j*N+i)h++;else w++;}was=q;sq=j*N+i;}}}return [w/m,h/m];};
+  const R=ranks(I);ok(I.length===N*N*6&&!R.includes(-1),'every triangle of the sheet is there once ('+I.length/3+')');
+  const old=[];for(let j=0;j<N;j++)for(let i=0;i<N;i++){const a=j*n+i;old.push(a,a+n,a+1,a+1,a+n,a+n+1);}const O=ranks(old);let w=0,h=0,o=0,d=0;
+  for(const [cx,cz] of [[12.3,-7.9],[-14915.02,21775.4],[-16541.6,21984.9],[S.SSTEP*7,S.SSTEP*-3],[-0.01,0.01]]){S.camera.position.set(cx,3,cz);S.updateSurface();const x=cx-S.surface.position.x,z=cz-S.surface.position.z;if(cell(x)!==N/2||cell(z)!==N/2)d++;const a=wrong(R,x,z),b=wrong(O,x,z);w=Math.max(w,a[0]);h=Math.max(h,a[1]);o=Math.max(o,b[0]+b[1]);}
+  ok(d===0,'the eye is over the sheet\'s middle square, wherever it is');ok(w===0&&o>0.2,'whichever way one looks, the nearer square is drawn first (from one corner to the other, to v11.457, '+(100*o).toFixed(0)+'% of the steps outward went back)');
+  // the two halves of one square: its cut runs one way, so in the squares on the other diagonal from the eye a look along the cut crosses it either way; and the square under the eye
+  ok(h<0.005,'and in it the nearer half, but for the squares seen along their own cut: '+(100*h).toFixed(2)+'% of the steps');}
 console.log(bad?'sea: FAILED':'sea: ok');process.exit(bad?1:0);
