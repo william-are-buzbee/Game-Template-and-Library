@@ -339,11 +339,34 @@ src/small.js; test/small.js. The person: *"go ahead and start on the small anima
 - **One cannot swim through** a gaper or a burr. The rest are soft or small.
 - **Everywhere else in the world** the old kinds stand as they did. These go to the other reefs when the person has seen the bay.
 
+**The ringed one** (v11.463, `smRinged`). What stood here first was a star: an Earth starfish of six arms. The person, 30 Dec 2026: *"I'd like to make sure these are tethyfied animals and not earth clones exactly. Would the star always have 6 limbs, it evolves from the same ancestor as the other animals … 6 limbs? Or like 12? or 4? or 3? or a mix?"* So it is what CLADES.md says all three clades came from, living yet; of that: *"I really enjoy the living-fossil idea, let's try that"*.
+
+- **Its mouth looks up,** a dark well that plates shut over, and an eye sits in every gap between two arms. It has no front.
+- **Its arms are of two kinds, turn about:** long ones held up that feel for food, one of them bringing it in, and short ones bent like a stool's legs that it stands and creeps on.
+- **How many is no fixed number.** A body that goes one way needs so many limbs and no more; one with no front has nothing to ask for a number. Six when young, and a new pair comes in as it grows, side by side and short yet: ten, then fourteen.
+- **The others mind their descent too:** the wormshell has its eight arms out and eyes between them, the oldest tulip a ring of eyes where the arms leave the cup, the gaper a row of combs in the gape and eyes along its lips.
+
+**Grown large** (v11.463, src/great.js `GT`; test/great.js). *"I would enjoy if some of these had larger variants, as large as would be believable."* How large goes by how it feeds:
+
+| | how large | why no larger |
+|---|---|---|
+| burr | 3 to 4 m | it pumps its own water, so only its age stops it; the one to swim into (FLORA.md, "the cistern") is another |
+| tulip | 3 to 5 m high | a stalk in moving water |
+| heap of cones | 2 to 3 m, each cone under a metre | a larger net only drags, so the heap grows and not the cone |
+| gaper | 2 to 3 m along the lip | light and drift for one body |
+| ringed one | 1.4 to 3 m | what it can carry |
+
+Few, some 50 in the bay, each in a gap that has the room, by what it needs, with its own young at its foot; the ground cover gives them room. Larger faces, not more of them.
+
+**On rock and wall** (v11.463, `OW`). *"The burrs also look fantastic as barnacles, and I think those belong on rocks as well. Cones are in the same category as burrs … and would really make walls look much better."* A cone combs what the water brings, so cones are thick on the surf's boulders as far up as the tide wets, and on trunks and walls in the light. A burr pumps its own and cannot stand being grazed or silted, so burrs are on undersides and in the shade, and deeper. They sit in patches, each next one up against one that is there, on bare rock between the reef's skin, square to the face they are on; never on a big shape's top, which is the reef's.
+
+**The budding tulip** (v11.463). *"Fractals are more common right? Due to how easy that mutation is to make. So we would see plants that have their own copies on themselves sometimes right?"* It buds from its own stalk, and each bud from its own again: one rule at half the size, three times over. It stops there, for the next would be too small to feed; and it stands in calm water, for surf would have the lot off.
+
 **Not yet:** they do nothing. A gaper that shuts when something large comes over, and tulips that open at night, are ideas and no more.
 
 ## Open
 
-- **The small life:** seen by nobody but in pictures yet. Whether the cover is enough or too much, and whether the sand round the big shapes should stay bare, is the person's to say.
+- **The small life:** the ground cover "looks right" and the sand round the big shapes stays bare for now (the person, 30 Dec 2026); whether it goes to the other reefs is theirs to say. Of v11.463's: whether there are too many or too few on the walls, and whether the large ones are large enough. After it: a true fractal plant for the calm, and caves with burrs in them.
 - **The middle sizes:** the person likes them (30 Dec 2026); and the half-grown (*"It looks SO much better … Much busier in a really great way"*); and the walls, the open floor and the microatolls (*"Spread it to the world! Looks fantastic"*). Whether there is too much of it on the other islands is theirs to say once they have swum there.
 - **The flowers:** parked (above); when they return, whether the crowns should mind the larger animals as well.
 - **The blocks:** how many to a bay, how tall, whether the flat tops want something on them.

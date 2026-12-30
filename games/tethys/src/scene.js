@@ -1146,6 +1146,9 @@ const MOSS_CUT=[50,15];
 // a pixel; what rides the pagodas (a coat's cushions a fifth of a metre, a climber's strands four centimetres) is under two pixels past 80 m. Each on
 // MATWD's program (the cut is a uniform): its sway, so a coat or a climber bends with its host, the same phase and the same height's share
 const FAN_CUT=[140,30],RIDE_CUT=[80,20];
+// The reef's small animals (v11.463, MATVS: MATVD's program): cones and burrs a hand to half a metre wide, 4,300 of them on the first bay's rock alone, are two
+// pixels or three at 110 m, and the water has them first
+const SMALL_CUT=[110,30];
 // v11.194 (analysis_project.md §4): the cut is a uniform, `uCut` (x: the near edge — an instance nearer is gone, 0 none; y: the far edge; z: the fade
 // into it), each material's own (cutUOf) — made for v11.194's far copies (struck v11.201); kept, as it costs nothing and the pictures are the same.
 // The numbers are the ones the shaders had as literals; a material with no cut has its far edge at NO_CUT, which nothing reaches.
@@ -1264,7 +1267,7 @@ function swayMaterial(amp,freq,hn,dir,bob,H,strand,cap,cut,thin){
 // the tubes, cups, lilies, tulips, chains, burrs and loops, which were rigid. Crusts and cones under 0.25 m don't move; a collapsed vertex stays at zero.
 const PULSE_GLSL='{float pp=uTime*0.7+instanceMatrix[3][0]*0.37+instanceMatrix[3][2]*0.29;float pk=smoothstep(0.25,1.0,transformed.y)*0.025*(1.0+0.5*sin(pp*1.7));transformed.xz*=1.0+pk*sin(pp);}';
 function varMaterial(dead){const m=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});m.cutAt=null;m.onBeforeCompile=function(sh){sh.uniforms.uCut=cutUOf(m);sh.uniforms.uTime=timeU;sh.vertexShader=CUT_V+'uniform float uTime;\n'+VAR_GLSL+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>'+FAR_CUT+VAR_COLLAPSE+(dead?'':'\n#if defined(USE_INSTANCING)&&!defined(DEPTH_PASS)\n'+PULSE_GLSL+'\n#endif\n')+FAR_FADE);};return addTint(m,dead?'lamvd':'lamv',true,undefined,undefined,'plant');} // no breathing in the world's shadow map (v11.30) // cut beyond FLORA_FAR too (v11.12)
-const MATV=varMaterial(),MATVD=varMaterial(true); // MATVD: the variants without the breath — a stranded float is a corpse (v11.31.4)
+const MATV=varMaterial(),MATVD=varMaterial(true),MATVS=varMaterial(true);MATVS.cutAt=SMALL_CUT; // MATVD: the variants without the breath — a stranded float is a corpse (v11.31.4)
 // (v11.33: fogExtinctOnly is gone — nothing has called it since the glow clouds went in v10.1. The rule it carried stands and the
 // light shafts re-implement it by hand: an additive thing must lose its own colour with distance and never take the veil's.)
 const MATG=swayMaterial(0.35,1.6,2.4,1,false,2.4,false,true,true,0.35),MATSG=swayMaterial(0.35,1.6,2.4,1,false,2.4,false,true,THIN_CUT,0.35),MATB=swayMaterial(3.0,0.5,45,1,false,1.0,false,true,false,0.3),MATR=swayMaterial(2.2,0.9,12,-1,true,12,true,false,false,0.2), // the bladder, rafts and colonies: no cut, their cards take over

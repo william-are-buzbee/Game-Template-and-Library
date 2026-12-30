@@ -59,9 +59,9 @@ function smRinged(M,rg,n,L){const A=rg()*TAU,B=L*(0.28+0.022*n),yr=L*0.2,yt=L*0.
   rbFan(M,rg,[0,yr*0.4,0],c[0],[0,9,0],SM_C.band,0.6);rbBand(M,rg,c[0],c[1],[0,yr*1.4,0],SM_C.band,0.6,0.8);rbBand(M,rg,c[1],c[2],q,SM_C.bone,0.92,1.08);rbBand(M,rg,c[2],c[3],q,SM_C.bone,1.16,1.16);rbFan(M,rg,[0,yr*0.9,0],c[3],[0,-9,0],SM_C.dark,1); // the body: a low drum on its legs, the mouth a dark well in its top
   for(let i=0;i<n;i++){const j=i*2,a=c[3][j],b=c[3][(j+1)%m],d=c[3][(j+m-1)%m],t=[a[0]*0.24,yt*1.16,a[2]*0.24],u=[a[0]*0.6,yr,a[2]*0.6];for(const [x,y] of [[d,a],[a,b]])rbTri(M,x,y,t,rbOut(x,y,t,u),SM_C.maw,0.9+0.35*rg());rbTri(M,d,b,t,rbOut(d,b,t,[0,9,0]),SM_C.maw,0.5);} // the plates that shut over it, one to an arm
   const feed=Math.floor(rg()*n)&~1,young=n>6?1+2*Math.floor(rg()*(n/2-1)):-9;for(let i=0;i<n;i++){const g=A+i/n*TAU,cu=Math.cos(g),su=Math.sin(g),P=(r,y,o)=>[cu*r-su*(o||0),y,su*r+cu*(o||0)],sw=(rg()-0.5)*L*0.36,k=i===young||i===young+1?0.5:0.9+0.2*rg(),l=L*k,T=[SM_C.bone,SM_C.band],h=L*0.23*lerp(1,k,0.6);
-    if(i&1)smLimb(M,rg,[P(B*0.84,yr*1.05),P(B+l*0.22,yr*1.45,sw*0.15),P(B+l*0.36,yr*0.12,sw*0.3),P(B+l*0.38,-L*0.12,sw*0.3)],[h*0.6,h*0.56,h*0.42],w,T,0.9,1); // a leg
-    else if(i===feed)smLimb(M,rg,[P(B*0.84,yr*1.2),P(B+l*0.22,yt+l*0.22,sw*0.2),P(B*0.7,yt+l*0.5,sw*0.3),P(B*0.3,yt+l*0.42,0)],[h*0.62,h*0.54,h*0.42],w,T,0.95,1.2); // the one that is bringing something in
-    else smLimb(M,rg,[P(B*0.84,yr*1.2),P(B+l*0.4,yr+l*(0.14+0.1*rg()),sw*0.3),P(B+l*0.8,yr+l*(0.24+0.14*rg()),sw*0.8),P(B+l*0.9,yr+l*(0.38+0.14*rg()),sw)],[h*0.62,h*0.56,h*0.44],w,T,0.95,1.2);
+    if(i&1)smLimb(M,rg,[P(B*0.6,yr*0.95),P(B+l*0.22,yr*1.45,sw*0.15),P(B+l*0.36,yr*0.12,sw*0.3),P(B+l*0.38,-L*0.12,sw*0.3)],[h*0.6,h*0.56,h*0.42],w,T,0.9,1); // a leg
+    else if(i===feed)smLimb(M,rg,[P(B*0.6,yr*0.98),P(B+l*0.22,yt+l*0.22,sw*0.2),P(B*0.7,yt+l*0.5,sw*0.3),P(B*0.3,yt+l*0.42,0)],[h*0.62,h*0.54,h*0.42],w,T,0.95,1.2); // the one that is bringing something in
+    else smLimb(M,rg,[P(B*0.6,yr*0.98),P(B+l*0.4,yr+l*(0.14+0.1*rg()),sw*0.3),P(B+l*0.8,yr+l*(0.24+0.14*rg()),sw*0.8),P(B+l*0.9,yr+l*(0.38+0.14*rg()),sw)],[h*0.62,h*0.56,h*0.44],w,T,0.95,1.2);
     const e=c[1][(i*2+1)%m],r=Math.hypot(e[0],e[2]);smEye(M,rg,[e[0]*0.96,yr*1.2,e[2]*0.96],[e[0]/r,0.35,e[2]/r],L*0.06);}
   return [{e:[0,yr,0,B,yt*0.8,B]}];}
 // a cone with its foot at p, its mouth along u, r wide and h high, turned by A: six plates, shut round a dark hole
@@ -79,10 +79,10 @@ const SM_B=[
   (M,rg)=>smRinged(M,rg,6,0.5),
   (M,rg)=>{const L=0.85,s=0.5,D=[0,Math.sin(s),Math.cos(s)],N=6,U=[0,Math.cos(s),-Math.sin(s)],at=u=>[0,0.02+D[1]*L*u,-0.35+D[2]*L*u],R=u=>rbRing(6,0.3,g=>{const p=at(u),r=0.03+0.15*u;return [p[0]+Math.cos(g)*r,p[1]+U[1]*Math.sin(g)*r,p[2]+U[2]*Math.sin(g)*r];});for(let i=0;i<N;i++)rbBand(M,rg,R(i/N),R(Math.min(0.98,(i+1)/N)),at((i+0.5)/N),i&1?SM_C.shell2:SM_C.shell,0.8+0.05*i,0.84+0.05*i);const e=at(0.98),o=R(0.98),l=o.map(p=>p.map((v,c)=>e[c]+(v-e[c])*0.76)),b=at(-9); // a stilt: a banded shell with its mouth held up out of the silt on two props
     rbBand(M,rg,o,l,b,SM_C.lip,1,1);rbFan(M,rg,at(0.86),l,b,SM_C.dark,1);for(const g of [-1,1]){const p=[e[0]+g*0.12,e[1]-0.05,e[2]-0.02],f=[g*0.42,-0.05,e[2]+0.24],d=V3(f[0]-p[0],f[1]-p[1],f[2]-p[2]),l1=d.length();ygBough(M,rg,p,d.normalize(),l1,0.035,0.05,0.8,0.5,false);}return null;}];
-// a species of three makes, each of them one of the shapes B; nothing places it but smCell (per 0)
-function smSpecies(id,B,V){const e=species(id,{mat:MATVD,tints:[YG_1],per:0,env:{h:[-60,-4]}},(rg,k)=>{const M=rbMesh(),C=B[V[k][0]](M,rg,V[k][1]),g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(M.p,3));g.setAttribute('color',new THREE.Float32BufferAttribute(M.c,3));return {P:[part(g,0,0,0,YG_1)],col:C};});FLORA.push(e);FLORA_BY_ID[e.id]=e;return e;}
+// a species of three makes, each of them one of the shapes B; nothing places it but smCell (per 0). mat: MATVS, which ends sooner (scene.js SMALL_CUT), or MATVD for the large
+function smSpecies(id,B,V,mat){const e=species(id,{mat:mat,tints:[YG_1],per:0,env:{h:[-60,-4]}},(rg,k)=>{const M=rbMesh(),C=B[V[k][0]](M,rg,V[k][1]),g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(M.p,3));g.setAttribute('color',new THREE.Float32BufferAttribute(M.c,3));return {P:[part(g,0,0,0,YG_1)],col:C};});FLORA.push(e);FLORA_BY_ID[e.id]=e;return e;}
 // three species of three makes each, all of them in the pools' three draws
-const SM_OF=[[[0,5],[1],[2]],[[3,0],[4],[5]],[[3,1],[0,3],[6]]],SM_F=SM_OF.map((V,i)=>smSpecies('small'+i,SM_B,V));
+const SM_OF=[[[0,5],[1],[2]],[[3,0],[4],[5]],[[3,1],[0,3],[6]]],SM_F=SM_OF.map((V,i)=>smSpecies('small'+i,SM_B,V,MATVS));
 // which of them lives at a spot: f the ground's numbers, d how deep, roof whether something hangs over it
 const smKinds=(f,d,roof)=>{const hard=smooth(0.35,0.6,f[FI.sub]),fl=f[FI.flow],ex=f[FI.expo];return [hard*(0.2+0.9*fl)*(roof?0.35:1)*smooth(24,9,d),hard*(0.25+0.8*ex)*(roof?0.6:1)*smooth(22,8,d),(0.25+0.7*fl)*smooth(7,13,d),0.6*(roof?0.55:1)*smooth(34,20,d),0.55*(roof?1:0.35),0.24*(roof?1:0.5),0.9*(1-hard)*(roof?0.4:1),(roof?0.3:1)*1.1*smooth(10,15,d)*smooth(0.65,0.4,ex)];};
 // the cell's: a cluster to a spot, the spots under the caps and at the feet of what stands, each shape's its own whichever cell asks

@@ -97,6 +97,10 @@ Earth phyla:
   slowbloods, as the row along the shield's edge on hingeshells (the tread has it). Predators add a forward cluster on top of the
   relic; the relic never goes. Many cheap eyes are the planet's default and two good ones are the exception (PLANET, Ringmouths).
 
+**One line kept the ring** (the person, 30 Dec 2026: *"I really enjoy the living-fossil idea, let's try that"*; v11.463, small.js `smRinged`): the **ringed one**, on the reefs' floor, a crawler still, its mouth up, an eye in
+every gap between two arms, long arms to feel with and short ones to stand on, turn about. Its arms are no fixed number, six when young and fourteen when old, for a count is fixed only in a body that has a front:
+hence the ringmouths' eight and the slowbloods' three.
+
 Everything below is what each clade did with the ring. The eye-tracking tiers are the person's (9 Sep): ringmouths track
 plainly, slowbloods poorly, hingeshells not at all.
 
