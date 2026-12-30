@@ -221,7 +221,7 @@ const HZ_IN=5,HZ_DIP=0.9; // the rings inside HZ_SEA0·FAR; m, the most the draw
 // ring at HZ_EPS m is the centre that closes it (the shader's max(r, uHzIn)/max(r, 1) pushes it out with the rest while there is a hole; at 1 m, so the
 // division leaves it where it is when there is none: a metre from 1500 m up is a hundredth of a pixel).
 const HZ_REACH=0.95,HZ_EPS=1;
-const HZ_LOW=0.1; // m (v11.NNN): the least the far sea lies under the eye. In the trough of a wave the eye is in air and under the tide's level, by a metre in a storm; the disc at the tide was then a ceiling over it, cut off at HZ_NEAR: a flat dark band of sea standing over the horizon (reports #464, #465), and under the horizon there was neither sea nor sky
+const HZ_LOW=0.1; // m (v11.468): the least the far sea lies under the eye. In the trough of a wave the eye is in air and under the tide's level, by a metre in a storm; the disc at the tide was then a ceiling over it, cut off at HZ_NEAR: a flat dark band of sea standing over the horizon (reports #464, #465), and under the horizon there was neither sea nor sky
 function hzLevel(y){return Math.min(TIDE,y-HZ_LOW);} // where the far sea lies for an eye at y: the tide, or just under the eye
 function hzIn(h){const e=Math.max(h,0),f=HZ_REACH*FAR;return Math.min(FAR*HZ_SEA0,FAR*e/(e+HZ_DIP),Math.sqrt(Math.max(f*f-e*e,0)));} // m: the disc's inner radius for an eye h over the tide
 function hzSeaBuild(){const K=18,NS=96,r0=FAR*HZ_SEA0,p=[],c=[],ix=[];for(let k=-HZ_IN-1;k<=K;k++){const r=k<-HZ_IN?HZ_EPS:r0*Math.pow(HZ_FAR/r0,k/K);for(let s=0;s<NS;s++){const a=s/NS*TAU;p.push(Math.cos(a)*r,0,Math.sin(a)*r);c.push(1,1,1);}}

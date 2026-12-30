@@ -540,7 +540,7 @@ It is one line in one place, and a commit of its own.
 
 test/seahue.js holds both: the water's hue from the air, before the sky, against its hue from below, in three places; and the mirrored share against Fresnel's exact law over a rough sea's slopes, in the trades and in a calm.
 
-## Part 9 — through a wave, from its trough (v11.NNN, 30 Dec 2026)
+## Part 9 — through a wave, from its trough (v11.468, 30 Dec 2026)
 
 The person, 30 Dec 2026: *"F9 has a bug when you're looking through a wave and see visual bugs"*, and in a storm: *"effect is more pronounced"*. Reports #464 (`at(-19628,-1.1,8568,-1.82,0.04,38.53)`) and #465 (`at(-19439,-0.3,8748,-2.9,-0.11,64.11)`; the
 camera's own height there is 1.7 m).

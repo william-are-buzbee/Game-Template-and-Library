@@ -906,7 +906,7 @@ function updateRain(dt,above){const K=SKY,on=above&&K.rainA>0.02&&FX.rain&&FX.cl
 // the dome lay behind the ground, and since v11.324 the ground fades out over 0.82–0.97 of FAR (HZ_FADE; by distance from the eye since v11.350)
 // onto what is behind it — meant to be the horizon pass's land, but there the dome's sea colour: a ring of sea over the land, from 0.82 of FAR to
 // the dome. The dome left there, the ground fades onto the horizon pass's land, as it does where no dome lies.
-// v11.NNN (the person's reports #464 and #465, 30 Dec 2026, looking through a wave): neither test for an eye in a trough, in air and under the tide's level. A ray down
+// v11.468 (the person's reports #464 and #465, 30 Dec 2026, looking through a wave): neither test for an eye in a trough, in air and under the tide's level. A ray down
 // from there meets the tide's plane behind the eye, so the floor map was read somewhere at its back, and where that was shoal or land the dome was dropped and nothing
 // lay under the wave but the clear colour: a pale slab with a flat top and torn stripes, in the water. Such a ray has come in by a wave's face, and what is past it is water.
 const DOME_M=0.2; // m: how far under the drawn sea a pixel's step above a fragment of the dome must be for it to be drawn in air (the mesh's chords against the wave sum at FAR·0.95: 0.12 m at most, shoaled, on the diagonal; test/horizon.js)
