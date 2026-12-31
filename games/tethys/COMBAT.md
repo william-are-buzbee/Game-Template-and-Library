@@ -633,10 +633,14 @@ point half the weapon's reach ahead of the root, wherever the claw was.
   read as newtons) is how far in it goes. Under `WPN.slow` (2 m/s) it pushes. From there on the depth is where the tip is, step by step, both bodies slowed by it.
   The vitals are reached when the tip reaches them (`opens`), not by the spear's whole length.
 - **The hold** is at the point the claw met, with nothing to reel in. The other claw goes on until it is on the body too, and one the body slips from closes after it.
+  What is held in a claw or on a shaft is no swivel (`wpnFix`): it keeps the way it lay within `WPN.give` (0.3 rad) and turns with its holder, a heavy one slowly.
+  Being carried does not turn it: every other hold's body still comes about to face the way it is moved. This is §12's swing limit, for these holds alone.
 - **The hunter** steers so that the middle of its claws' stroke passes over the prey (`wpnAim`): the hood comes in above it, claws open, and shuts them when the
   picture a tenth of a second on has them on the prey (`wpnMeets`). If that never comes they shut on water and it is open for 1.5 bite cooldowns, as a miss was.
 
 **The player.** Click: the strike, on what is in its path or on water. Right button or r: claws are held open and shut on what comes into them, and keep it while the
 button is held; spears are levelled, and what is swum on to them fast enough is run through and stays. A sprint levels the spears too. A click at a carcass still eats.
+Small prey a claw shuts on is eaten there, as it was. A point is metres ahead of the mouth: what small thing it runs through is dead where it was hit, a body to swim up to
+(`spearFry`), and with spears a click also takes small live prey within `WPN.mouth` (0.8 m) of the mouth.
 
 **Not wired yet:** the sickle's spears, the hose's and the trap's folding claws, the lash's whips, the ram, the plates that hold (relict, hook). They land as they did.

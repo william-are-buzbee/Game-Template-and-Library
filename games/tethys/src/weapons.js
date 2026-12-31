@@ -101,18 +101,19 @@ function weaponsStep(dt){if(!(dt>1e-4))return;
   const P=player;if(P.clade&&mode==='play'){const W=wpnWired(P);if(W)wpnPlayer(P,W,dt);}}
 // the limbs a step on through the phase: each stops where it was stopped
 function wpnTick(W,dt){W.phT+=dt;for(let i=0;i<2;i++)W.p[i]=Math.min(W.stop[i],W.phT/W.T);wpnPose(W);return W.phT>=W.T;}
-// limb i stopped where its edge crossed (WH.f of this step), not where the step ended
-function wpnHalt(W,i,dt){W.stop[i]=W.p[i]=Math.max(0,W.p[i]-(1-WH.f)*dt/W.T);wpnPose(W);}
+// limb i stopped on what it crossed in this step: at the first place from the crossing (WH.f) on where it is on the body as the two are now, not where the step ended (17 cm further in, at the claws' speed)
+function wpnOn(o,W,i,b){wpnLocal(W);for(let k=0;k<W.n*6;k+=3)toWorld(o,W.loc,k,W.now,k);const N=W.now,s=W.b.g.scale.x;for(let j=0;j<W.n;j++)if(W.arm[j]===i)for(const w of b.shapesW){const k=j*6;if(edgeGap(N[k],N[k+1],N[k+2],N[k+3],N[k+4],N[k+5],w.ax,w.ay,w.az,w.bx,w.by,w.bz)<W.fit[j][6]*s+w.r+WPN.skin)return true;}return false;}
+function wpnHalt(o,W,i,b,dt){const p1=W.p[i],p0=Math.max(0,p1-dt/W.T);for(let k=Math.floor(WH.f*5);k<=5;k++){W.p[i]=p0+(p1-p0)*k/5;wpnPose(W);if(wpnOn(o,W,i,b))break;}W.stop[i]=W.p[i];}
 // a hunter's: drawn through its tell, held drawn through its rush until they would meet the prey, shut on it or on water, and back (creatures_ai.js updateHunter has the rush and the miss)
 function wpnHunter(c,W,dt){const K=WPN[W.style],tg=c.target;if(c.g.position.x!==c.pos.x||c.g.position.y!==c.pos.y||c.g.position.z!==c.pos.z){c.g.position.copy(c.pos);}c.g.updateMatrix();
   const done=wpnTick(W,dt);wpnPlace(c,W);
   if(W.ph===1&&done)wpnGo(W,2,1);
   if(W.ph===2){if(c.strikeT<=0&&c.tellT<=0)wpnGo(W,5,K.back*W.K);else if(c.strikeT>0&&tg&&(meetsNow(c,W,tg)||c.strikeT<=dt*1.5))wpnGo(W,3,K.out*W.K);}
-  else if(W.ph===3){if(tg&&!c.hold&&(tg===player?!playerGone():tg.alive)&&c.pos.distanceTo(tg.pos)<W.far+bodyExt(tg).hitB+1)for(let i=0;i<2;i++)if(!W.hit&&wpnSweep(c,W,i,tg,dt,false)){W.hit=1;wpnHalt(W,i,dt);c.bit=true;c.face=null;landBite(c,tg,WH);break;}
+  else if(W.ph===3){if(tg&&!c.hold&&(tg===player?!playerGone():tg.alive)&&c.pos.distanceTo(tg.pos)<W.far+bodyExt(tg).hitB+1)for(let i=0;i<2;i++)if(!W.hit&&wpnSweep(c,W,i,tg,dt,false)){W.hit=1;wpnHalt(c,W,i,tg,dt);c.bit=true;c.face=null;landBite(c,tg,WH);break;}
     if(c.hold)wpnClose(c,W,dt,c.hold.b);else if(done)wpnGo(W,4,K.stay);}
   else if(W.ph===4&&done)wpnGo(W,5,K.back*W.K);}
 // round what they hold: each limb goes on until it is on the body, and one the body has slid off closes after it, slower
-function wpnClose(o,W,dt,b){for(let i=0;i<2;i++){if(W.p[i]>=1)continue;const on=wpnSweep(o,W,i,b,dt,false);if(W.stop[i]>=1){if(on)wpnHalt(W,i,dt);}else if(!on)W.stop[i]=Math.min(1,W.stop[i]+dt*WPN.grip);}}
+function wpnClose(o,W,dt,b){for(let i=0;i<2;i++){if(W.p[i]>=1)continue;const on=wpnSweep(o,W,i,b,dt,false);if(W.stop[i]>=1){if(on)wpnHalt(o,W,i,b,dt);}else if(!on)W.stop[i]=Math.min(1,W.stop[i]+dt*WPN.grip);}}
 // what is held in it turns with the holder: two claws shut on a body, or a shaft through it, are no swivel. It works itself about by WPN.give; past that the grip turns it back, a heavy one slowly (share: the holder's of the two masses)
 const WFQ=new THREE.Quaternion();
 function wpnLay(a,b){const q=a.g.quaternion.clone();q.x=-q.x;q.y=-q.y;q.z=-q.z;return q.multiply(b.g.quaternion);} // how b lies as a sees it
@@ -134,7 +135,7 @@ function wpnPlayer(P,W,dt){const K=WPN[W.style],C=W.style==='claws',ok=!P.dead&&
   if(!C)spearsStep(P,W,dt,want);}
 function clawsMeet(P,W,dt,want){if(P.hold){wpnClose(P,W,dt,P.hold.b);return;}
   for(let i=0;i<2;i++){if(W.stop[i]<1)continue;let b=null,bf=2;for(const o of bodies)if(o!==P&&o.alive&&P.pos.distanceTo(o.pos)<W.far+bodyExt(o).hitB+0.6&&wpnSweep(P,W,i,o,dt,false)&&WH.f<bf){bf=WH.f;b=o;}
-    if(!b)continue;wpnSweep(P,W,i,b,dt,false);wpnHalt(W,i,dt);if(W.hit)continue;W.hit=1;
+    if(!b)continue;wpnSweep(P,W,i,b,dt,false);wpnHalt(P,W,i,b,dt);if(W.hit)continue;W.hit=1;
     if(want&&!gulps(b)&&startHold(P,b,WH,-1))return;clawBlow(P,W,b);}}
 // a claw's blow that takes hold of nothing: the edge at the point (combat.js thruK, cutAt), and the shove of the limb with what is behind it
 function clawBlow(P,W,b){HP1.set(WH.x,WH.y,WH.z);if(!playerHits(P,b,HP1))return;const k=thruK(P,b,WH.ci),ci=WH.ci;wpnShove(P,b,WPN.limb);if(b.def.hp>=1e8||k<1){wpnStopped(b,ci);bruise(b,P,HP1);}else{HP2.set(P.pos.x,P.pos.y,P.pos.z);cutAt(b,P,ci,HP1,edgeOf(P),rhoOf(P),0,HP2);}}
