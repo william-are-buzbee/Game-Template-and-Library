@@ -285,7 +285,7 @@ body.crvcam #compass,body.crvcam #biome{opacity:0!important}
 <div id="holdline"><i></i></div>
 <canvas id="spark" class="layer"></canvas>
 <div id="stats"></div>
-<script>window.TETHYS_BUILD={v:"v11.476",wh:"8fb7d18237d8467d"};</script>
+<script>window.TETHYS_BUILD={v:"v11.476",wh:"e0e558e62e59cf66"};</script>
 <script>
 // loader.js — the page's loader, in tethys.html only, outside the game's bundle and before it: three.js and the world cache fetched side by side, then the
 // game. Since v11.215 (three.js-ready) three.js is loaded as a module — every release after r160 is only that — with import(); its exports are copied onto
@@ -13861,7 +13861,7 @@ for (const e of [
 // The look (the person, 28 Dec 2026, of a smooth first pass: it "has to really be more like Tethys style of art"): the ground is smooth and what lives on it is cut. So a colony is a few flat faces, each its own colour, about as wide as the plants' are (0.4 m in the middle), with no grain on them; and so is the crust.
 // Six forms (RF.col's order, then the frame), a shape for each cause: 0 cauliflower heads, short and thick, the surf's; 1 lobed mounds run together; 2 thickets of forked boughs, where the water is calm enough for them to stand; 3 plates in tiers, where the light is going; 4 the red farmer's plates, flat to the slope, for the last of it; 5 the reef's old frame under its pink crust, wherever no colony holds the ground.
 // Each form has three variants and three copies, whole, plain and plainest, and none of the changes between them shows (the person: "noticeable pop in when you get close"). Which one's numbers a vertex takes comes from the vertex texture (grow.js VPULL).
-const RC={n:8,r:1.35,lay:1.16,g:1.9,bin:6,d:[27,80,240],m:[15,45],fade:60,thin:[72,1.35,0.2],lean:0.75,move:0.7,turn:4,most:1.35,long:1.2,big:[0.05,1.7],tall:[0.64,0.59,0.92,0.98,0.5,0.62,0.6,0.6],solid:[0.36,0.48,0.5,0.5,0,0,0,0],reach:3,amt:[0,0.15,0,0.2,0.6,0,1,1]};
+const RC={n:8,r:1.35,lay:1.16,g:1.9,bin:6,d:[27,80,240],m:[15,45],fade:60,thin:[72,1.35,0.2],lean:0.75,move:0.7,turn:4,most:1.35,long:1.2,big:[0.05,1.7],tall:[0.64,0.59,0.92,0.98,0.5,0.62,0.6,0.64],solid:[0.36,0.48,0.5,0.5,0,0,0,0],reach:3,amt:[0,0.15,0,0.2,0.6,0,1,1]};
 // ---------- the builders ----------
 // A piece is built once, each corner with its place in all three copies (0 near, 1 past RC.d[0], 2 past RC.d[1]): a side merges into its neighbour, a colony draws in to its foot, a bough thickens. A copy is the triangles that still have a size in it, and the shader slides each corner to its place in the next copy
 // on the way there (RC.m to RC.d), so where one copy takes over from another the two are the same shape, and nothing jumps
@@ -13896,10 +13896,18 @@ function rcCap(B,rg,o){B.f.push([o.x+o.lx,o.z+o.lz,o.r,o.h,0,0,0]);const m=o.m[0
   const at=(j,f,y,g,l)=>{const w=o.w[l];if(!w)return [o.x,-0.1,o.z];const e=R[S[l][j]],q=l?g[0]:f,Y=l?g[1]:y;return [o.x+(Y/H)*o.lx+Math.cos(e[0])*e[1]*q*w,Y+(q>0.5?e[2]:0),o.z+(Y/H)*o.lz+Math.sin(e[0])*e[1]*q*w];};
   const ring=(f,y,s,g)=>R.map((e,j)=>rcV(B,l=>at(j,f,y,g||[f,y],l),s,o.t)),c=rcV(B,l=>at(0,0,H-th*0.9,[0,H-th*0.3],l),0.6,o.t),a=ring(0.66,H-th*0.7,0.74,[0,H-th*0.3]),b=ring(1,H,1.05),e=ring(1,H,0.56),n=ring(0.2,H*0.55,0.34,[0,-0.1]),f=rcV(B,()=>[o.x,-0.1,o.z],0.3,o.t);
   for(let j=0;j<m;j++){const k=(j+1)%m;B.ix.push(c,a[k],a[j],a[j],a[k],b[k],a[j],b[k],b[j],e[j],e[k],n[k],e[j],n[k],n[j],n[j],n[k],f);}}
-// a whorl: broad leaves side by side in two rings, each leaf over its neighbour's edge, the inner ring closed and upright and the outer laid open (v11.460). n: how many in the outer; w: how wide in each copy, and the inner ring is the first copy's alone
-function rcWhorl(B,rg,o){B.f.push([o.x,o.z,o.r*1.06,o.h,0,0,0]);const A=rg()*TAU,T=o.t;for(let q=0;q<2;q++){const n=q?Math.max(3,o.n-2):o.n,r=o.r*(q?0.62:1.06),H=o.h*(q?1.15:0.62),S=Math.PI/n*(q?1.12:1.18);for(let i=0;i<n;i++){const a=A+q*0.5+(i+(rg()-0.5)*0.25)/n*TAU,L=r*(0.88+0.24*rg()),y=H*(0.8+0.4*rg()),e=y*0.14;
-    const P=(g,d,h)=>l=>{const w=q&&l?0:o.w[l];return w?[o.x+Math.cos(a+g)*d*w,h,o.z+Math.sin(a+g)*d*w]:[o.x,-0.1,o.z];},E=[[-S,L*0.13,-0.08],[S,L*0.13,-0.08],[-S,L*0.72,y*0.5+e],[S,L*0.72,y*0.5-e],[-S*0.5,L,y],[S*0.5,L*0.97,y*0.92]],K=q?[0.52,0.52,0.8,0.73,1,1]:[0.7,0.7,0.84,0.78,0.98,0.98],up=E.map((g,j)=>rcV(B,P(...g),K[j],T)),dn=E.map((g,j)=>rcV(B,P(g[0],g[1],g[2]-0.02),j<2?0.3:0.46,T));
-    B.ix.push(up[0],up[1],up[3],up[0],up[3],up[2],up[2],up[3],up[5],up[2],up[5],up[4],dn[0],dn[3],dn[1],dn[0],dn[2],dn[3],dn[2],dn[5],dn[3],dn[2],dn[4],dn[5]);}}}
+// a cabbage rose (v11.473; the person, 31 Dec 2026, of the thin leaves that stood in two open rings till then: "it reads different where the other's feel like 3d it feels like 2d petals"): a mass first, and the leaves cut into it. In two parts: a collar of thick leaves run together, held off the ground over a dark underside; and in the middle of it a stout cup.
+// A young one is a cup and no more, near shut; it grows its collar; and the oldest of a clump has opened on a dark heart. So one in four has: with all of them open a field of roses was a field of holes, and with the rest quite shut the young were cut gems
+// The collar: n leaves, r as far as it reaches; its top slopes from the height t in the middle to s at its shoulder, and from there its edge falls away to e, so how thick it is shows from above as well. Each leaf has three corners in the first copy, a notch and the two of its end; one in the next; and in the last its edge has closed
+function rcCollar(B,rg,o){const n=o.n,m=n*3,T=o.t,G=[];for(let i=0;i<n;i++){const j=(rg()-0.5)*0.16,k=0.94+0.12*rg(),d=(rg()-0.5)*(o.s-o.e)*0.5;G.push([i-0.5,0.84,(o.t0-o.s)*0.3],[i+j-0.27,k,d],[i+j+0.27,k*(0.96+0.08*rg()),d]);}
+  const at=(q,f,y)=>l=>{const w=o.w[l];if(!w)return [o.x,-0.1,o.z];const g=l?[Math.floor(q/3),0.98,0]:G[q],a=o.A+g[0]/n*TAU,r=o.r*g[1]*(l>1?0.92:f)*w;return [o.x+Math.cos(a)*r,(l>1?(o.s+o.e)/2:y)+g[2],o.z+Math.sin(a)*r];},pole=y=>l=>[o.x,o.w[l]?y:-0.1,o.z],ring=(f,y,s,z)=>G.map((_,q)=>rcV(B,at(q,f,y),q%3?s:z,T));
+  const top=rcV(B,pole(o.t0),0.9,T),a=ring(0.84,o.s,1.12,0.95),b=ring(0.84,o.s,0.98,0.5),c=ring(1,o.e,0.72,0.34),d=ring(1,o.e,0.36,0.26),low=rcV(B,pole(-0.12),0.2,T);for(let q=0;q<m;q++){const k=(q+1)%m;B.ix.push(top,a[k],a[q],b[q],b[k],c[k],b[q],c[k],c[q],d[q],d[k],low);}}
+// The cup: o.m sides in each copy, r half as wide as it is at its belly (b, how high that is of its height), y0 its foot, y1 its rim, no two of its corners at one height; its heart 0.46 of r wide and closed below, deep and dark in an open one; and by the last copy every one has shut
+function rcCup(B,rg,o){const m=o.m[0],S=rcSides(o.m),T=o.t,H=o.y1-o.y0,G=[],N=0.46,D=o.open?[0.45,0.12,0.36]:[0.78,0.6,0.72];for(let j=0;j<m;j++)G.push([o.A+(j+(rg()-0.5)*0.3)/m*TAU,0.93+0.14*rg(),(rg()-0.5)*0.2]);
+  const at=(j,f,y,v)=>l=>{const w=o.w[l];if(!w)return [o.x,-0.1,o.z];const g=G[S[l][j]],q=l>1&&f===N?0:1,r=o.r*g[1]*f*w*q;return [o.x+Math.cos(g[0])*r,o.y0+H*(y+g[2]*v*q),o.z+Math.sin(g[0])*r];},pole=y=>l=>[o.x,o.w[l]?o.y0+H*(l>1&&y?0.9:y):-0.1,o.z],ring=(f,y,v,s)=>G.map((_,j)=>rcV(B,at(j,f,y,v),s,T));
+  const low=rcV(B,pole(0),0.2,T),u=ring(1,o.b,0.5,0.4),b=ring(1,o.b,0.5,0.7),r=ring(0.8,1,1,1.02),r2=ring(0.8,1,1,1.2),i=ring(N,0.9,1,1.08),i2=ring(N,0.9,1,D[2]),c=rcV(B,pole(D[0]),D[1],T);for(let j=0;j<m;j++){const k=(j+1)%m;B.ix.push(u[j],u[k],low,r[j],r[k],b[k],r[j],b[k],b[j],i[j],i[k],r2[k],i[j],r2[k],r2[j],i2[k],i2[j],c);}}
+function rcRose(B,rg,o){B.f.push([o.x,o.z,o.r*1.04,o.h,1,0,0]);const A=rg()*TAU,H=o.h,e={x:o.x,z:o.z,t:o.t,w:o.w};if(!o.old){rcCup(B,rg,{...e,A:A,m:[5,5,4],r:o.r,y0:-0.1,y1:H,b:0.42,open:false});return;}
+  rcCollar(B,rg,{...e,A:A,n:5,r:o.r,t0:H*0.62,s:H*0.52,e:H*0.2});rcCup(B,rg,{...e,A:A+0.5,m:[8,5,4],r:o.r*0.62,y0:H*0.3,y1:H*1.04,b:0.5,open:o.open});}
 // n places in the piece's disc, each its own size, none nearer another than `gap` of the two sizes together
 function rcSpread(rg,sizes,R,gap){const P=[];for(const r of sizes){let b=null,bd=-1e9;for(let t=0;t<60;t++){const a=rg()*TAU,q=Math.sqrt(rg())*Math.max(0,R-r*0.55),x=Math.cos(a)*q,z=Math.sin(a)*q;let d=1e9;for(const p of P)d=Math.min(d,Math.hypot(x-p.x,z-p.z)-gap*(r+p.r));if(d>bd){bd=d;b={x:x,z:z,r:r};if(d>=0)break;}}P.push(b);}return P;}
 // the same for what stands on a stalk (v11.466): h(r) says how high a head of that size is held. Two may share the ground only if one is held clear over the other and the lower one is clear of its stalk; the disc R has the whole of each in it, so that the piece next to it has none in this one
@@ -13923,7 +13931,7 @@ const rcForm=[
       for(let i=0;i<=n;i++){F.push([]);for(let j=0;j<m;j++){const q=[0.16,0.62,1.12,1.52][i]*(1+(rg()-0.5)*(i<n?0.42:0.16)),a=A+(j+(i&1)*0.5+(rg()-0.5)*0.55)/m*TAU;F[i].push([Math.cos(a)*q,[0.24,0.22,0.09,-0.18][i]+(rg()-0.5)*[0.12,0.26,0.22,0.04][i],Math.sin(a)*q]);}}
       rcRings(B,m,n,(i,j)=>rcV(B,l=>{const q=!i||(l&&i<2)?F[0][0]:F[i][j];return l<2?q:[q[0],-0.3+0.2*q[1],q[2]];},[0.9,0.92,0.76,0.44][i],t,2));return B;},
   rg=>{const B=rcNew(),t0=rcTone(rg,0.1);rcLay(rg,[0.52,0.45,0.4,0.36,0.32,0.28,0.25,0.21,0.18,0.15,0.13],RC.lay,r=>(0.1+1.05*r)*(0.85+0.3*rg())).forEach((p,i)=>rcCap(B,rg,{x:p.x,z:p.z,r:p.r,h:p.h,lx:(rg()-0.5)*0.06,lz:(rg()-0.5)*0.06,t:t0.map(v=>v*(0.9+0.2*rg())),w:[1,i<5?1.25:0,i<3?1.7:0],m:i<3?[8,6,5]:i<7?[6,5,5]:[5,5,5]}));return B;}, // 6, the ground cover (small.js): caps on stalks, a clone's, the old ones in the middle over the young
-  rg=>{const B=rcNew(),t0=rcTone(rg,0.1);rcSpread(rg,[0.66,0.54,0.44,0.34],RC.r,0.78).forEach((p,i)=>rcWhorl(B,rg,{x:p.x,z:p.z,r:p.r,h:p.r*(0.62+0.25*rg()),n:i<2?6:5,t:t0.map(v=>v*(0.9+0.2*rg())),w:[1,1.15,i<2?1.7:0]}));return B;}]; // 7, the other: leaves in whorls, for the dimmer water
+  rg=>{const B=rcNew(),t0=rcTone(rg,0.1);rcSpread(rg,[0.72,0.57,0.38,0.29],RC.r,0.96).forEach((p,i)=>rcRose(B,rg,{x:p.x,z:p.z,r:p.r,h:p.r*(0.74+0.2*rg()),old:i<2,open:!i,t:t0.map(v=>v*(0.9+0.2*rg())),w:[1,1.12,i<2?1.6:0]}));return B;}]; // 7, the other: cabbage roses, for the dimmer water, the old ones with their young among them
 // What is drawn: every face cut, with its own three corners, one normal and one colour, no two quite alike, and no grain on it (the frame too since the person, 28 Dec 2026, of the first, smooth and grained: "richer than the low poly above and ought to have the same art style").
 // A corner's place in the next copy is packed in one float (RC_PK: 8 bits each way) and its face's normal there in another (12 bits each of the two of an octahedron), and the next copy is made of those same rounded places
 const RC_PK={o:[-2.6,-0.4,-2.6],s:[5.2/255,1.7/255,5.2/255]},rcCode=(v,i)=>Math.round(clamp((v-RC_PK.o[i])/RC_PK.s[i],0,255)),rcOct=n=>{const s=Math.abs(n[0])+Math.abs(n[1])+Math.abs(n[2]);let x=n[0]/s,z=n[2]/s;if(n[1]<0){const a=x;x=(1-Math.abs(z))*(x<0?-1:1);z=(1-Math.abs(a))*(z<0?-1:1);}return Math.round((x+1)/2*4095)*4096+Math.round((z+1)/2*4095);};
@@ -13967,6 +13975,12 @@ function rcClash(ch,m,F){const X=m[12]+ch.x0,Z=m[14]+ch.z0,s=Math.hypot(m[0],m[2
 function rcMat(e){const c=Math.cos(e.ya),n=Math.sin(e.ya),ax=e.gx*c+e.gz*n,az=e.gz*c-e.gx*n,sa=e.s*Math.min(1,e.long/Math.sqrt(1+ax*ax)),sb=e.s*Math.min(1,e.long/Math.sqrt(1+az*az)),up=e.sy/Math.sqrt(1+e.ln*e.ln*(e.gx*e.gx+e.gz*e.gz));e.m=[sa*c,sa*ax,sa*n,0,-e.gx*e.ln*up,up,-e.gz*e.ln*up,0,-sb*n,sb*az,sb*c,0,e.x,e.y,e.z,1];return e;}
 // a piece made to fit: another make of it or another turn or a step aside, then a smaller one, and if none does there is no piece. Whether there is one
 function rcFit(ch,e){const k=e.b%RC.n;if(k===0||k===2||k===5||!rcClash(ch,e.m,RC_FT[k][e.v]))return true;const s=e.s,sy=e.sy,ya=e.ya,v=e.v,x=e.x,y=e.y,z=e.z;for(const q of [1,0.8,0.62,0.46])for(let t=q<1?0:1;t<(k<5?3:7);t++){e.s=s*q;e.sy=sy*q;e.v=(v+t)%3;if(k>5){e.ya=ya+t*2.4;const d=t?(1-q)*1.2+0.15:0;e.x=x+Math.cos(e.ya)*d;e.z=z+Math.sin(e.ya)*d;if(d)e.y=hOut(ch,e.x+ch.x0,e.z+ch.z0)-0.03;else e.y=y;}if(!rcClash(ch,rcMat(e).m,RC_FT[k][e.v]))return true;}return false;}
+// The roses' shade (v11.473): the skin casts none, and each old rose has a stand-in that does, a disc as wide as its collar, seen by the world's shadow map alone (scene.js updateShadowS; as chunks.js placeBigSolids' are). It faces down, for the map is drawn from the faces turned away from the light. And it hangs `up` m over the collar: the map takes nothing nearer than
+// SHM_BIAS along the light for a shadow, so a thing half a metre high had next to none; lifted by as much, its shade falls about where its own would and none of it on itself. from: how wide a rose has one
+const RC_SH={up:0.3,from:0.45,geo:(()=>{const P=[],m=6;for(let j=0;j<m;j++)P.push(0,0.5,0,Math.cos(j/m*TAU)*0.93,0.5,Math.sin(j/m*TAU)*0.93,Math.cos((j+1)/m*TAU)*0.93,0.5,Math.sin((j+1)/m*TAU)*0.93);const g=new THREE.BufferGeometry(),at=(s,v)=>g.setAttribute(s,new THREE.Float32BufferAttribute(v,3));at('position',P);at('normal',P.map((_,i)=>i%3===1?-1:0));at('color',P.map(()=>1));return g;})()};
+function rcCast(ch,L){const H=[];for(const p of L)if(p.b%RC.n===7)for(const f of RC_FT[7][p.v])if(f[2]>RC_SH.from)H.push([p.m,f]);const n=H.length;if(!n)return;const im=new THREE.InstancedMesh(RC_SH.geo,MATROCKB,n),I=/** @type {Float32Array} */(im.instanceMatrix.array);im.layers.set(1);shadowCaster(im,MATROCKB,ch.sphere);im.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(n*3).fill(1),3); // the colour is never seen: it is in the depth program's key
+  for(let i=0;i<n;i++){const [m,f]=H[i],o=i*16;for(let c=0;c<3;c++){I[o+c]=m[c]*f[2];I[o+4+c]=m[4+c]*f[3];I[o+8+c]=m[8+c]*f[2];I[o+12+c]=m[12+c]+m[c]*f[0]+m[8+c]*f[1];}I[o+12]+=ch.x0-ch.ox;I[o+13]+=RC_SH.up;I[o+14]+=ch.z0-ch.oz;I[o+15]=1;}
+  im.instanceMatrix.needsUpdate=true;ch.group.add(im);ch.meshes.push(im);ch.shBig.push(im);}
 // A grid over the whole sea floor, a place every RC.g m each way, moved a little at random; at a place there is a piece as often as living coral covers the ground there (world.js reefAt), of the form that holds it. A piece lies on the slope of its ground: its own upright is most of the way to the slope's.
 // ch.reef: the pieces in order of their square (RC.bin m a side) and form, S where each form of each square begins, B the squares that have any [square, x, y, z of its middle]
 function* coralCell(ch){if(!ch.rf||!reefNear(ch.x0,ch.z0,ch.x0+CELL,ch.z0+CELL))return;yield* cvWarm(ch);const g=RC.g,gz=g*0.866,L=[],nb=Math.ceil(CELL/RC.bin),x1=ch.x0+CELL,z1=ch.z0+CELL,HF=(x,z)=>hOut(ch,x,z);
@@ -13984,7 +13998,7 @@ function* coralCell(ch){if(!ch.rf||!reefNear(ch.x0,ch.z0,ch.x0+CELL,ch.z0+CELL))
   // the squares' heights and how much of them is drawn, then what is drawn fitted to what stands
   const lo=new Float32Array(nb*nb).fill(1e9),hi=new Float32Array(nb*nb).fill(-1e9),pt=new Float32Array(nb*nb).fill(1);for(const p of L){const b=p.b/RC.n|0;lo[b]=Math.min(lo[b],p.y);hi[b]=Math.max(hi[b],p.y);}
   for(let b=0;b<nb*nb;b++)if(hi[b]>-1e8)pt[b]=clamp((vnoise((ch.x0+(b%nb+0.5)*RC.bin)*0.045+61,(ch.z0+((b/nb|0)+0.5)*RC.bin)*0.045+17)-0.2)/0.6,0,1)*lerp(1,0.1,smooth(3,6,hi[b]-lo[b]));
-  let kept=0,lost=0,look=0;for(let i=0;i<L.length;i++){const p=L[i],k=p.b%RC.n;if(p.u<rcKeep(pt[p.b/RC.n|0],k)){if(++look%80===0)yield;if(!rcFit(ch,p)){if(k<5)lost++;continue;}}L[kept++]=p;}L.length=kept;if(!kept)return;yield;const N=L.length,M=new Float32Array(N*16),C=new Float32Array(N*3),V=new Float32Array(N),U=new Float32Array(N),S=new Uint32Array(nb*nb*RC.n+1),B=[];
+  let kept=0,lost=0,look=0;for(let i=0;i<L.length;i++){const p=L[i],k=p.b%RC.n;if(p.u<rcKeep(pt[p.b/RC.n|0],k)){if(++look%80===0)yield;if(!rcFit(ch,p)){if(k<5)lost++;continue;}}L[kept++]=p;}L.length=kept;if(!kept)return;yield;rcCast(ch,L);yield;const N=L.length,M=new Float32Array(N*16),C=new Float32Array(N*3),V=new Float32Array(N),U=new Float32Array(N),S=new Uint32Array(nb*nb*RC.n+1),B=[];
   for(let i=0;i<N;i++){const p=L[i];M.set(p.m,i*16);C.set(p.c,i*3);U[i]=p.u;V[i]=p.v+RC_RANK*p.u;S[p.b+1]++;}for(let b=0;b<nb*nb*RC.n;b++)S[b+1]+=S[b];yield; // in four steps (v11.445): a rich cell has nine thousand, and in one it was 8 ms
   for(let b=0;b<nb*nb;b++){const a=S[b*RC.n],e=S[(b+1)*RC.n];if(e===a)continue;B.push([b,ch.x0+(b%nb+0.5)*RC.bin,(lo[b]+hi[b])/2,ch.z0+((b/nb|0)+0.5)*RC.bin,RC.bin*0.71+1.8+(hi[b]-lo[b])/2]);}
   let y0=1e9,y1=-1e9;for(const b of B){y0=Math.min(y0,b[2]-b[4]);y1=Math.max(y1,b[2]+b[4]);}const R=new Float32Array(N*4),top=new Float32Array(nb*nb).fill(-1e9);for(let i=0;i<N;i++){const k=L[i].b%RC.n,b=(L[i].b-k)/RC.n,o=i*16,u=len3(M[o+4],M[o+5],M[o+6]),a=1.3*len3(M[o],M[o+1],M[o+2]),t=RC.solid[k]*u;if(!t)continue; // what a body meets: a cap of a ball, as wide and as high as the piece
@@ -14451,11 +14465,11 @@ function* ygCell(ch){if(!YG.on||!ch.rf)return;
 // small.js — the reef's small life (v11.460, CORAL.md "The small life"): the ground cover that fills the gaps, and the small animals that sit under the big shapes and at their feet.
 // The person, 30 Dec 2026: "we might want to consider adding more ground objects/cover (like those small stalked circles that come in patches) to areas that are small bald spots … when you're deep in a reef and you can see significant patches of dry spot beneath you. More structures wouldn't be a great answer, but more groundcover I think could work."
 // ---------- the ground cover ----------
-// What buds goes on budding until it meets something it cannot grow under. So a patch stands in a gap, is as wide as the gap, and stops at its neighbours' feet; it is one clone, so it is one colour and one form. Two forms (coral.js rcForm 6, 7), drawn as pieces of the reef's skin, for that changes with distance and never shows it: caps on stalks, and leaves in whorls where the light is going.
+// What buds goes on budding until it meets something it cannot grow under. So a patch stands in a gap, is as wide as the gap, and stops at its neighbours' feet; it is one clone, so it is one colour and one form. Two forms (coral.js rcForm 6, 7), drawn as pieces of the reef's skin, for that changes with distance and never shows it: caps on stalks, and cabbage roses where the light is going.
 // What stays bare: the rings of sand round the big shapes, which what feeds there keeps scoured; the ways through; cups; and what is no reef's ground at all
 const CV={on:true,at:[-18720,9560,250,40], // at: where it is tried: x, z, how far, and over how many metres it ends there
   g:7,p:[0.3,1,1.4,2.6],clear:1.2,r:[1.7,4.8],past:0.7,ask:[1.2,2.2,3.4,5],pot:0.25,slope:1.1,wall:[0.5,0.9,0.45],edge:0.3,foot:0.7,deep:[13,24], // a square has one patch at most, m; how likely in a narrow gap and in a wide one, and what is narrow and what wide, m (what has had room has used it); the least room it needs; how wide it grows, and how far past its gap's edge; how far off a big shape is looked for; how well a reef must do; the steepest ground; from how steep on there is less of it, and how much less: it is the floor's (the person: "mostly in reference to bald spots on flat ground"); how ragged its edge is; how far a piece of it keeps from what stands, m; from what depth on leaves come in, and to where they are most of it
-  col:[[0.54,0.34,0.31],[0.46,0.33,0.45],[0.55,0.41,0.22],[0.45,0.36,0.27],[0.50,0.27,0.19],[0.31,0.32,0.36]],stand:0.22}; // the clones' colours, muted; how much of its stand's colour one takes
+  col:[[0.54,0.34,0.31],[0.46,0.33,0.45],[0.55,0.41,0.22],[0.45,0.36,0.27],[0.50,0.27,0.19],[0.31,0.32,0.36]],stand:0.22,leaf:[0.84,1.2]}; // the clones' colours, muted; how much of its stand's colour one takes; a leafy one's: how much darker, and how much further from grey (v11.473)
 // up where the lowest tide nearly bares the ground little of it lives, and none where the microatolls have their fields (young.js ygFlats): 0 none, 1 as below
 const cvTide=(x,z,h)=>{const w=YG.flat;return h>w.h[0]-0.5&&vnoise(x*w.sq+71,z*w.sq+5)>w.at[0]+0.08?0:smooth(-5.1,-6.8,h);};
 const CV_M=new Map(),CV_F=new Float32Array(NF);
@@ -14467,7 +14481,7 @@ function cvBare(x,z,least){if(ygIn(x,z))return -1;let d=CV.ask[3]+1;for(let q=3;
 function cvPatch(i,j){const key=rbKey(i,j);let b=CV_M.get(key);if(b!==undefined)return b;b=null;const G=CV.g,H=c=>shHash(i,j,5600+c),mx=(i+0.5)*G,mz=(j+0.5)*G,A=CV.at,far=A?smooth(A[2]+A[3],A[2],Math.hypot(mx-A[0],mz-A[1])):1;
   if(H(0)<CV.p[1]*far){let x=0,z=0,c=0;const way=ygWay(mx,mz,G*0.6+1);for(let k=0;k<6&&c<4.5;k++){const u=(i+0.08+0.84*H(20+k))*G,v=(j+0.08+0.84*H(30+k))*G,h=sample(u,v,CV_F).h;if(h>-4.9||h<YG.deep[1]||cvTide(u,v,h)<=0||way&&ygWay(u,v,1))continue;const o=reefAt(u,v,h,CV_F);if(o.pot*o.hold<CV.pot)continue;const d=cvRoom(u,v,c);if(d>c){c=d;x=u;z=v;}}
     const h=c>=CV.clear?sample(x,z).h:0,st=h?Math.hypot(sample(x+1,z).h-h,sample(x,z+1).h-h):0;if(h&&H(0)<far*lerp(CV.p[0],CV.p[1],smooth(CV.p[2],CV.p[3],c))*cvTide(x,z,h)*lerp(1,CV.wall[2],smooth(CV.wall[0],CV.wall[1],st))){const leaf=H(13)<0.85*smooth(CV.deep[0],CV.deep[1],-h)+0.12,hue=reefHue(x,z),w=CV.col.map(t=>Math.abs(t[0]-hue[0])+Math.abs(t[1]-hue[1])+Math.abs(t[2]-hue[2])).map(v=>v<0.3?0.15:1);let s=0,n=0;for(const v of w)s+=v;s*=H(14);while(n<w.length-1&&(s-=w[n])>0)n++; // seldom the colour of what stands round it, or it would not be seen
-      b={x:x,z:z,r:clamp((c+CV.past)*(0.8+0.3*H(15)),CV.r[0],CV.r[1]),k:leaf?7:6,c:CV.col[n].map((v,q)=>lerp(v,hue[q],CV.stand)*(leaf?0.86:1)),s:H(16)*50};}}
+      b={x:x,z:z,r:clamp((c+CV.past)*(0.8+0.3*H(15)),CV.r[0],CV.r[1]),k:leaf?7:6,c:CV.col[n].map((v,q)=>{const c=lerp(v,hue[q],CV.stand);return leaf?Math.max(0.05,lerp((CV.col[n][0]+CV.col[n][1]+CV.col[n][2])/3,c,CV.leaf[1]))*CV.leaf[0]:c;}),s:H(16)*50};}}
   if(CV_M.size>16384)CV_M.clear();CV_M.set(key,b);return b;}
 // a cell's patches, found a few at a time before its skin is laid, or a row of the skin would find thirty of them at once
 function* cvWarm(ch){const A=CV.at,G=CV.g;if(!CV.on||A&&Math.hypot(clamp(A[0],ch.x0,ch.x0+CELL)-A[0],clamp(A[1],ch.z0,ch.z0+CELL)-A[1])>A[2]+A[3]+G)return;let n=0;for(let j=Math.floor(ch.z0/G)-1;j*G<ch.z0+CELL+G;j++)for(let i=Math.floor(ch.x0/G)-1;i*G<ch.x0+CELL+G;i++){cvPatch(i,j);if(++n%5===0)yield;}}
@@ -16909,7 +16923,7 @@ function* buildTerrain(ch,fine){const {S:FS_,Q:FQ_,H:FH_,V:FV_}=fine;
     far(a,b,FT,FTN,0);fh[k]=FT[0];for(let c=0;c<3;c++){fc[k*4+c]=clamp(FT[c+1]*255/SRL.max,0,255);fnn[k*4+c]=32767*FTN[c];}if(k%1500===1499)yield;}
   const tg=new THREE.BufferGeometry(),set=(n,a,s)=>tg.setAttribute(n,new THREE.BufferAttribute(a,s,!(a instanceof Float32Array)));
   tg.setIndex(new THREE.BufferAttribute(nv>65535?new Uint32Array(idx):new Uint16Array(idx),1));set('position',pos,3);set('normal',nor,4);set('aFarH',fh,1);set('aFarC',fc,4);set('aFarN',fnn,4);set('aSand',gs,4);set('aRock',gr,4);if(wv)set('aWood',wv,4);tg.computeBoundingSphere();
-  const m=shadowCaster(new THREE.Mesh(tg,TERRAIN_MAT),TERRAIN_MAT);ch.group.add(m);ch.meshes.push(m);ch.terrain=m; // a caster into the world's map when FX.ground (v11.30)
+  const m=shadowCaster(new THREE.Mesh(tg,TERRAIN_MAT),TERRAIN_MAT);ch.group.add(m);ch.meshes.push(m);ch.terrain=m;ch.gix=IX;ch.loose=[];ch.ground=null; // gix, loose (v11.472): which point of the fine grid is which of the mesh's, and what lies loose on it, for the banks (sanded.js), which take both and leave neither; a caster into the world's map when FX.ground (v11.30)
 }
 function makeInstanced(ch,rng,geo,mat,tints,list,dip,vars,f){
   if(f&&f.gp&&geo===f.geo){geo=f.gp;mat=f.mp;} // the species' variants pulled (v11.187, VPULL below): its pool and a padded species' cell mesh alike
@@ -17270,7 +17284,7 @@ function envsW(ch,E,x,z){let w=0;for(const e of E){const v=ch.w(e,x,z);if(v>w)w=
 function* placeBigSolids(ch){
   const byGeo=new Map();
   for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++)if(gridIn(ch.i+di,ch.j+dj))yield* bigsGen(ch.i+di,ch.j+dj); // v11.447: the lists it is about to read, a few tries a step
-  for(const s of bigsFor(ch.i,ch.j)){addLumps(ch,s.f.lumps,s.m,s.rs);let L=byGeo.get(s.f.geo);if(!L){L=[];byGeo.set(s.f.geo,L);}L.push(s);}
+  for(const s of bigsFor(ch.i,ch.j)){addLumps(ch,s.f.lumps,s.m,s.rs);ch.loose.push({geo:s.f.geo,m:s.m,col:s.f.mat===MATROCK?s.col:null});let L=byGeo.get(s.f.geo);if(!L){L=[];byGeo.set(s.f.geo,L);}L.push(s);}
   // the structures' shadow proxies (v11.30): the cell's own structures again as instanced meshes on layer 1 only — never drawn by the
   // camera (the far layer draws them), only into the world's shadow map when the cell is in its box (scene.js updateShadowS). The
   // region's mesh holds a whole region's structures and would submit them all; this submits the cell's
@@ -17293,7 +17307,7 @@ function* placeBigSolids(ch){
 function* placeRockSolids(ch){
   const own=[];
   for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){const i=ch.i+di,j=ch.j+dj;if(!gridIn(i,j))continue;const L=yield* rocksGen(i,j);
-    for(const s of L){if(!di&&!dj){own.push(s);addFloraSolids(ch,s.f,s.m,s.x,s.y,s.z,null,false);continue;}
+    for(const s of L){if(!di&&!dj){own.push(s);ch.loose.push({geo:BOULDER_G,m:s.m,col:s.col});addFloraSolids(ch,s.f,s.m,s.x,s.y,s.z,null,false);continue;}
       if(s.x+s.r<ch.x0||s.x-s.r>ch.x0+CELL||s.z+s.r<ch.z0||s.z-s.r>ch.z0+CELL)continue;addFloraSolids(ch,s.f,s.m,s.x,s.y,s.z,null,false);}}
   if(own.length){const c=new THREE.Color(),im=new THREE.InstancedMesh(BOULDER_G,MATROCKB,own.length);im.layers.set(1);shadowCaster(im,MATROCKB,ch.sphere);
     for(let i=0;i<own.length;i++){im.setMatrixAt(i,own[i].m);c.setRGB(own[i].col[0],own[i].col[1],own[i].col[2]);im.setColorAt(i,c);}instLocal(im,own,ch.ox,ch.oz,q=>q.m);
@@ -17366,7 +17380,7 @@ function placeCliffs(ch,rng){
     let lo=h;for(let k=0;k<8;k+=2)lo=Math.min(lo,hOut(ch,x+FACE_C[k]*sc*0.6,z+FACE_S[k]*sc*0.6));if(h-lo>sc*0.55)continue; // on its lowest edge: nothing stands clear of the ground, nor hangs off a step
     d.position.set(x,Math.max(lo,h-sc*0.45)+sc*(0.32-TAL.sink),z);lieOn(d,gx,gz,rng()*TAU);
     d.scale.set(sc*(0.85+rng()*0.4),sc*(0.7+rng()*0.45),sc*(0.8+rng()*0.4));d.updateMatrix();
-    const j=0.85+rng()*0.25;addLumps(ch,f.lumps,d.matrix,sc*0.9);put.push([x,z,sc]);list.push({m:d.matrix.clone(),x:x,y:h,z:z,tint:rockTint(f.tints[Math.floor(rng()*f.tints.length)],h,ch.f(x,z)).slice(),jit:[j,j,j]}); // the rock of the place (world.js rockAt), lighter or darker and never another hue
+    const j=0.85+rng()*0.25;addLumps(ch,f.lumps,d.matrix,sc*0.9);put.push([x,z,sc]);list.push({m:d.matrix.clone(),x:x,y:h,z:z,tint:rockTint(f.tints[Math.floor(rng()*f.tints.length)],h,ch.f(x,z)).slice(),jit:[j,j,j]});ch.loose.push({geo:f.geo,m:d.matrix.clone(),col:list[list.length-1].tint.map(v=>v*j)}); // the rock of the place (world.js rockAt), lighter or darker and never another hue
   }
   if(list.length)makeInstanced(ch,rng,f.geo,f.mat,f.tints,list,false,false,f);
 }
@@ -17481,6 +17495,7 @@ function* genCell(i,j){
   yield* placeRockSolids(ch);yield;
   placeCliffs(ch,rng);yield;
   for(const f of FLORA){if(f.mat!==MATROCK||f.farRock)continue;yield* placeFloraType(ch,mulberry((((i*73856093)^(j*19349663)^hashStr(f.id))>>>0)),f);yield;}
+  yield* sndCell(ch,ch.loose);ch.loose=null;yield; // v11.472: the sand against all of it
   for(const f of FLORA){if(f.mat===MATROCK)continue;yield* placeFloraType(ch,mulberry((((i*73856093)^(j*19349663)^hashStr(f.id))>>>0)),f);yield;}
   yield* spawnChunkCreatures(ch,rng);lineLoad(ch);fallsLoad(ch); // the player's broods that lie in it (line.js, v11.69); the falls in it (v11.99)
   scene.add(ch.group);chunks.set(ch.k,ch);CHUNK_V++;farCellChanged(i,j);shadowDirty(ch);
@@ -17527,6 +17542,71 @@ function cullChunks(dt){
   reefDraw(); // the reef's skin (v11.404, coral.js)
   flDraw(); // the animals in its shade (v11.448, flowers.js)
   poolCull(dt); // the species pools follow the cells' visibility (v11.52.1; v11.125 by flags)
+}
+
+// ---------- the bank: loose ground against what lies on it (v11.472) ----------
+// The person, 30 Dec 2026: "Seeing a perfectly clean divide between the rocks and the ground looks a little odd, but the rocks placement is great"; under water they "lack the kind of 'sanded' look on the ground that you'd expect".
+// What sand does round a stone (photographs of the sea floor, NOAA's dives off American Samoa among them): it lies up against it in a smooth bank and fills the hollows between two; a current digs a trough at the foot of the side it meets, throws that sand up in a low lip round it, and
+// lays a tail down behind; down a slope it gathers on the upper side; and the grit, stones the size of a head and less, collects at the foot.
+// So the rock stays where it is and as it is, and the ground comes up to it. The bank is ground: smooth, in the colour the ground has under it, drawn with it (triangles of the cell's own mesh, no draw of its own). The stones are cut, and of the rock they lie under.
+// Only where there is loose ground (FI.sub), so none on bare lava, a wall or the living reef; low in the breakers, which carry it off again; and on land little but what creeps down a slope and gathers on the upper side, and no grit.
+// ring: how far apart its points are along the foot, m, how few and how many, and how much further apart on land, where there are most of them; h: how high it lies, of the foot's radius, no more than that of what shows of the rock, and no more than that, m;
+// w: how wide, of its height and of the radius; hard: the substrate it is all there under and gone over; soil: the ground's age (log10 years) it has a soil from; land: how much of it on land, of what a slope brings there and of its width; surf: how much the breakers take, over these depths, by the exposure;
+// up: a slope's, for each metre a metre; cur: what the current adds in the lee and takes at the front; lip: the front's lip, of its height; t: its rings, from the foot (0) to its end (1); shade: the light at the foot; sink: how far its end goes under, m, no more than that of its width;
+// dust: the silt on a rock under water: how level a face is for none of it and for all, how much of the face's colour it is then, and how much of that a current takes;
+// grit: stones for each metre of radius, at most, how big they are of the radius, and at least and at most, m
+const SND={on:true,ring:[1.2,8,26,1.8],h:[0.3,0.5,0.95],w:[1.7,0.42],hard:[0.34,0.52],soil:[2.8,3.6],steep:[0.5,0.75],land:[0.22,0.8,0.7],surf:[2.5,9,0.7],up:0.5,cur:[0.7,0.75],lip:0.5,t:[0.28,0.62,1],shade:0.9,sink:[0.07,0.09],dust:[0.62,0.9,0.6,0.6],grit:[1.8,6,0.05,0.16,0.07,0.55]};
+const SDK_T=new Map(),SDK_S=[],SDK_C=V3(0,0,0),SDK_O={top:0,x:0,z:0,n:0},SDK_V=new Float64Array(12);
+// a shape's triangles, one after another
+function sndTris(g){let t=SDK_T.get(g);if(!t){const p=g.attributes.position.array,x=g.index&&g.index.array;if(x){t=new Float32Array(x.length*3);for(let k=0;k<x.length;k++)for(let c=0;c<3;c++)t[k*3+c]=p[x[k]*3+c];}else t=p;SDK_T.set(g,t);}return t;}
+// where a thing comes out of the ground: SDK_S, the lines its faces are cut along by it (x, z, x, z); its middle and how far it stands out
+function sndFoot(ch,T,e){const S=SDK_S,V=SDK_V,O=SDK_O;S.length=0;O.top=0;let sx=0,sz=0;
+  for(let i=0;i<T.length;i+=9){let up=0;for(let q=0;q<3;q++){const a=T[i+q*3],b=T[i+q*3+1],c=T[i+q*3+2],x=e[0]*a+e[4]*b+e[8]*c+e[12],y=e[1]*a+e[5]*b+e[9]*c+e[13],z=e[2]*a+e[6]*b+e[10]*c+e[14],d=y-hOut(ch,x,z);V[q*3]=x;V[q*3+1]=z;V[q*3+2]=d;if(d>0)up++;if(d>O.top)O.top=d;}
+    if(up===0||up===3)continue;let n=0;for(let q=0;q<3&&n<2;q++){const p=q*3,r=(q+1)%3*3,d0=V[p+2],d1=V[r+2];if((d0>0)===(d1>0))continue;const k=d0/(d0-d1),x=V[p]+(V[r]-V[p])*k,z=V[p+1]+(V[r+1]-V[p+1])*k;S.push(x,z);sx+=x;sz+=z;n++;}}
+  O.n=S.length/4;if(O.n){O.x=sx/(O.n*2);O.z=sz/(O.n*2);}return O.n;}
+// how far the foot is from (x, z) towards (c, s): the furthest line that way, or 0
+function sndReach(x,z,c,s){let r=0;const S=SDK_S;for(let k=0;k<S.length;k+=4){const ax=S[k]-x,az=S[k+1]-z,dx=S[k+2]-S[k],dz=S[k+3]-S[k+1],D=c*dz-s*dx;if(Math.abs(D)<1e-9)continue;const u=(ax*dz-az*dx)/D,v=(ax*s-az*c)/D;if(v>=-1e-6&&v<=1+1e-6&&u>r)r=u;}return r;}
+// how loose the ground is at a place: under water by the substrate; the strand is sand whatever lies under it (terrainColor); on land there is soil where the ground is old enough to have one
+function sndLoose(ch,x,z,h){const f=ch.f(clamp(x,ch.x0,ch.x0+CELL),clamp(z,ch.z0,ch.z0+CELL)),B=SND;return Math.max(smooth(B.hard[1],B.hard[0],f[FI.sub]),smooth(-4,-1.5,h)*smooth(5,2.5,h),smooth(2.5,5,h)*smooth(B.soil[0],B.soil[1],f[FI.age]));}
+// The banks of a cell, a generator: L is what lies loose in it ({geo, m, col}); each gets its bank and its grit, put on the end of the ground's own mesh (ch.ground: how much of that is the ground's own, v its points and i its index, and rings, each bank's first point, how many bearings, middle, radius and height)
+function* sndCell(ch,L){const G=ch.terrain&&ch.terrain.geometry,IX=ch.gix;ch.gix=null;if(!SND.on||!G||!IX||!L.length)return;
+  const B=SND,A=n=>G.attributes[n].array,sand=A('aSand'),rock=A('aRock'),farC=A('aFarC'),farN=A('aFarN'),farH=A('aFarH'),wood=G.attributes.aWood?A('aWood'):null,nv=A('position').length/3,P=[],N=[],S=[],K=[],FC=[],FV=[],FH=[],WD=[],I=[],rings=[];let n0=0;
+  let k0=0,k1=0,k2=0,k3=0,w0=0,w1=0,w2=0,w3=0;const mix=(T,s,c)=>T[k0*s+c]*w0+T[k1*s+c]*w1+T[k2*s+c]*w2+T[k3*s+c]*w3; // the ground's own at the point in hand, between the four corners of its square
+  // a point of it: where, and how high over the ground; the ground's own colours there (dim: the light left; a: how much of it is the bank's own, all sand), or the grit's (g)
+  const put=(x,z,up,dim,a,g)=>{const y=hOut(ch,x,z)+up,p=clamp((x-ch.x0)/STEP,0,CH_RES-1e-4),q=clamp((z-ch.z0)/STEP,0,CH_RES-1e-4),i=p|0,j=q|0,u=p-i,v=q-j,W=FG1,n=(j*W+i)*FM;k0=IX[n];k1=IX[n+FM];k2=IX[n+FM*W];k3=IX[n+FM*W+FM];w0=(1-u)*(1-v);w1=u*(1-v);w2=(1-u)*v;w3=u*v;
+    P.push(x-ch.ox,y,z-ch.oz);N.push(0,0,0);for(let c=0;c<3;c++){const s=g?g[c]*255/SRL.max:mix(sand,4,c),r=g?s:mix(rock,4,c);S.push(clamp(s*dim,0,255));K.push(clamp(r*dim,0,255));if(c===2){const w=mix(sand,4,3);S.push(g?0:Math.min(w,lerp(w,20,a)));K.push(g?70:mix(rock,4,3));}FC.push(mix(farC,4,c));FV.push(mix(farN,4,c));if(c===2){FC.push(0);FV.push(0);}}
+    FH.push(mix(farH,1,0)-0.4);if(wood){const m=w0>=w1&&w0>=w2&&w0>=w3?k0:w1>=w2&&w1>=w3?k1:w2>=w3?k2:k3;for(let c=0;c<4;c++)WD.push(wood[m*4+c]);}return n0++;};
+  const tone=(x,z,c)=>{const i=clamp((x-ch.x0)/STEP,0,CH_RES)|0,j=clamp((z-ch.z0)/STEP,0,CH_RES)|0;return sand[IX[(j*FG1+i)*FM]*4+c]*SRL.max/255;}; // the sand's colour near a place
+  const tri=(a,b,c,end)=>{I.push(nv+a,nv+b,nv+c);if(end)return; // the last strip goes down into the ground, and its slope is not to be seen
+    const ux=P[b*3]-P[a*3],uy=P[b*3+1]-P[a*3+1],uz=P[b*3+2]-P[a*3+2],vx=P[c*3]-P[a*3],vy=P[c*3+1]-P[a*3+1],vz=P[c*3+2]-P[a*3+2],x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx;for(const k of [a,b,c]){N[k*3]+=x;N[k*3+1]+=y;N[k*3+2]+=z;}};
+  let did=0;for(const o of L){if(++did%2===0)yield;const e=o.m.elements;if(!sndFoot(ch,sndTris(o.geo),e))continue;const ox=SDK_O.x,oz=SDK_O.z,top=SDK_O.top;let r=0;for(let k=0;k<8;k++)r+=sndReach(ox,oz,FACE_C[k],FACE_S[k])/8;if(r<0.25||top<0.15)continue;
+    const h=hOut(ch,ox,oz),f=ch.f(clamp(ox,ch.x0,ch.x0+CELL),clamp(oz,ch.z0,ch.z0+CELL)),dry=smooth(2,6,h),wet=1-dry,surf=B.surf[2]*smooth(B.surf[1],B.surf[0],-h)*(0.4+0.6*smooth(0.3,0.7,f[FI.expo]))*wet,part=(1-surf)*lerp(1,B.land[0],dry),creep=(1-surf)*lerp(1,B.land[1],dry);
+    const gx=(hOut(ch,ox+r+1,oz)-hOut(ch,ox-r-1,oz))/(2*r+2),gz=(hOut(ch,ox,oz+r+1)-hOut(ch,ox,oz-r-1))/(2*r+2),sl=Math.hypot(gx,gz);if(sl>B.steep[1])continue;
+    let H=Math.min(B.h[0]*r,B.h[1]*top,B.h[2])*part*smooth(B.steep[1],B.steep[0],sl);if(H<0.04)continue;
+    steadyOf(ch,clamp(ox,ch.x0+4,ch.x0+CELL-4),clamp(oz,ch.z0+4,ch.z0+CELL-4),h+3,SDK_C);const cu=Math.hypot(SDK_C.x,SDK_C.z),cx=cu>1e-4?SDK_C.x/cu:1,cz=cu>1e-4?SDK_C.z/cu:0,run=wet*clamp(cu/CUR_MAX,0,1); // how hard the water runs, and which way
+    const rg=mulberry((Math.round(ox*8)*73856093^Math.round(oz*8)*19349663)>>>0),f1=rg()*TAU,f2=rg()*TAU,n=clamp(Math.round(TAU*r/(B.ring[0]*lerp(1,B.ring[3],dry))),B.ring[1],B.ring[2]),st=n0,R=B.t.length+2,here=[];let any=0;
+    for(let k=0;k<n;k++){const a=k/n*TAU,c=Math.cos(a),s=Math.sin(a);let q=sndReach(ox,oz,c,s);if(!q)q=r;const x=ox+c*q,z=oz+s*q,loose=sndLoose(ch,x,z,h),al=c*cx+s*cz,uneven=0.72+0.38*Math.sin(a*2+f1)+0.26*Math.sin(a*3+f2),hill=c*gx+s*gz;any+=loose;
+      const lee=run*Math.max(0,al),front=run*Math.max(0,-al),hc=Math.max(0,H*(uneven+B.cur[0]*lee)*(1-B.cur[1]*front)+B.up*Math.min(0.5,q*Math.max(0,hill))*creep-0.35*H*Math.min(1,Math.max(0,-hill)*2))*loose,wd=(B.w[0]*Math.max(hc,H*0.6)+B.w[1]*r*lerp(1,B.land[2],dry))*(1+1.4*lee*lee),lip=B.lip*H*front*loose;here.push([q,wd,loose]);
+      const i=Math.max(q*0.5,q-1.2-hc);put(ox+c*i,oz+s*i,hc*1.3+0.02,B.shade*0.9,loose,null);put(x,z,hc,B.shade,loose,null);
+      for(let t=0;t<B.t.length;t++){const T=B.t[t],d=(1-T)*(1-T)*hc+lip*Math.exp(-(((T-0.55)/0.24)**2))-(T===1||loose<0.05?Math.min(B.sink[0],B.sink[1]*wd):0);put(ox+c*(q+wd*T),oz+s*(q+wd*T),d,lerp(B.shade,1,smooth(0,0.6,T)),loose*(1-smooth(0,0.8,T)),null);}}
+    if(any<n*0.12){P.length=st*3;N.length=st*3;S.length=K.length=FC.length=FV.length=st*4;FH.length=st;if(wood)WD.length=st*4;n0=st;continue;}
+    for(let k=0;k<n;k++){const p=st+k*R,q=st+(k+1)%n*R;if(here[k][2]<0.05&&here[(k+1)%n][2]<0.05)continue;for(let t=0;t<R-1;t++){tri(p+t,q+t,p+t+1,t===R-2);tri(q+t,q+t+1,p+t+1,t===R-2);}}
+    for(let k=0;k<n;k++)for(const [t,w] of [[R-1,1],[R-2,0.85],[R-3,0.25]]){const v=(st+k*R+t)*3,x=P[v]+ch.ox,z=P[v+2]+ch.oz,dx=(hOut(ch,x+1,z)-hOut(ch,x-1,z))/2,dz=(hOut(ch,x,z+1)-hOut(ch,x,z-1))/2,l=1/Math.hypot(dx,1,dz),m=1/(Math.hypot(N[v],N[v+1],N[v+2])||1);N[v]=lerp(N[v]*m,-dx*l,w);N[v+1]=lerp(N[v+1]*m,l,w);N[v+2]=lerp(N[v+2]*m,-dz*l,w);} // its end lies as the ground does, and it comes to that before its end
+    rings.push([st,n,ox,oz,r,H]);
+    // the silt: on a face that lies flat enough to hold it, the whole of the face and one colour, between the rock's and the sand's (moved out from the rock's middle, so that two faces of it still meet at their edge)
+    if(o.col&&wet>0){const D=B.dust,T=sndTris(o.geo),W=SDK_V,sc=[0,1,2].map(c=>tone(ox,oz,c)),kd=D[2]*wet*(any/n)*(1-surf)*(1-D[3]*run);if(kd>0.03)for(let i=0;i<T.length;i+=9){let lo=1e9;for(let q=0;q<3;q++){const a=T[i+q*3],b=T[i+q*3+1],c=T[i+q*3+2];W[q*4]=e[0]*a+e[4]*b+e[8]*c+e[12];W[q*4+1]=e[1]*a+e[5]*b+e[9]*c+e[13];W[q*4+2]=e[2]*a+e[6]*b+e[10]*c+e[14];lo=Math.min(lo,W[q*4+1]-hOut(ch,W[q*4],W[q*4+2]));}
+        const ux=W[4]-W[0],uy=W[5]-W[1],uz=W[6]-W[2],vx=W[8]-W[0],vy=W[9]-W[1],vz=W[10]-W[2],nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,l=Math.hypot(nx,ny,nz)||1,k=smooth(D[0],D[1],ny/l)*kd;if(k<0.03||lo<0.05)continue;const g=[0,1,2].map(c=>lerp(o.col[c],sc[c],k)),u=[0,1,2].map(q=>{const x=W[q*4],y=W[q*4+1],z=W[q*4+2],dx=x-e[12],dy=y-e[13],dz=z-e[14],m=0.04/(Math.hypot(dx,dy,dz)||1);return put(x+dx*m,z+dz*m,y+dy*m-hOut(ch,x+dx*m,z+dz*m),1,0,g);});tri(u[0],u[1],u[2]);}}
+    // the grit: in the trough the water has dug and at the foot below, in two trains and not evenly
+    if(wet<0.9||!o.col)continue;const G2=B.grit,m=Math.round(Math.min(G2[1],G2[0]*r)*(any/n)*(0.5+0.8*rg())),t0=Math.atan2(-cz*run-gz,-cx*run-gx),tr=[t0+(rg()-0.5)*1.2,rg()*TAU];
+    for(let k=0;k<m;k++){const a=tr[rg()<0.65?0:1]+(rg()+rg()-1)*0.75,v=rg(),s=clamp(r*(G2[2]+G2[3]*v*v),G2[4],G2[5]),q=here[Math.floor(((a/TAU%1)+1)%1*n)%n],d=q[0]+s*0.4+q[1]*0.8*rg()*rg();if(q[2]<0.3)continue;const x=ox+Math.cos(a)*d,z=oz+Math.sin(a)*d,up=H*0.55*(1-Math.min(1,(d-q[0])/q[1]))**2,t=rg()*TAU,l=0.75+0.35*rg(),flat=0.5+0.3*rg(),V=[];
+      for(let i=0;i<5;i++){const b=t+(i+rg()*0.5)/5*TAU,j=0.85+0.3*rg();V.push([x+Math.cos(b)*s*j,z+Math.sin(b)*s*j,up-s*0.4],[x+Math.cos(b+0.2)*s*0.62*j,z+Math.sin(b+0.2)*s*0.62*j,up+s*flat*(0.8+0.4*rg())]);}
+      const face=(a,b,c)=>{const p=[a,b,c].map(i=>put(V[i][0],V[i][1],V[i][2],l,0,o.col));tri(p[0],p[1],p[2]);};for(let i=0;i<5;i++){const a=i*2,b=(i+1)%5*2;face(a,a+1,b);face(a+1,b+1,b);}face(1,5,3);face(1,7,5);face(1,9,7);}
+  }
+  if(!n0)return;yield;
+  for(let k=0;k<n0;k++){const l=32767/(Math.hypot(N[k*3],N[k*3+1],N[k*3+2])||1);for(let c=0;c<3;c++)N[k*3+c]*=l;}
+  const add=(nm,L)=>{const a=G.attributes[nm],T=a.array,o=new T.constructor(T.length+L.length);o.set(T);o.set(L,T.length);G.setAttribute(nm,new THREE.BufferAttribute(o,a.itemSize,a.normalized));},N4=[];for(let k=0;k<n0;k++)N4.push(N[k*3],N[k*3+1],N[k*3+2],0);
+  ch.ground={v:nv,i:G.index.array.length,rings:rings};yield;for(const [nm,L] of [['position',P],['normal',N4],['aFarH',FH],['aFarC',FC],['aFarN',FV],['aSand',S],['aRock',K],['aWood',WD]])if(L.length){add(nm,L);yield;}
+  const x=G.index.array,o=new (nv+n0>65535?Uint32Array:Uint16Array)(x.length+I.length);o.set(x);o.set(I,x.length);G.setIndex(new THREE.BufferAttribute(o,1));if(G.boundingSphere)G.boundingSphere.radius+=6; // a bank at the cell's edge reaches a few metres past it
 }
 
 // ecology.js — the world's population as a ledger (v11.26). Before this the world was frozen: a cell spawned the same animals
