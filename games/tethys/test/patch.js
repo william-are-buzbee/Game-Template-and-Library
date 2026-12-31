@@ -4,9 +4,9 @@
 // `node test/patch.js`; V=1 says more
 const fs=require('fs'),path=require('path'),os=require('os'),ROOT=process.env.BASE||path.join(__dirname,'..');
 const O=fs.readFileSync(ROOT+'/src/order.txt','utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');let js=O.map(n=>fs.readFileSync(ROOT+'/src/'+n+'.js','utf8')).join('\n');
-js+='\nconst opt=f=>{try{return f();}catch(e){return null;}};global.__C={RB,YG,FI,NF,CELL,sample,reefAt,reefHome,rbEach,rbOn,rbBare,osBare,ygHalf,ygGroup,meadowCover,MEADOW_SP,POOLS,ORIGIN,chunks,cellOf,loadChunkNow,unloadChunk,crop:opt(()=>gzCrop),old:opt(()=>v=>{PR_OLD=v;})};';
+js+='\nconst opt=f=>{try{return f();}catch(e){return null;}};global.__C={RB,YG,FI,NF,CELL,sample,reefAt,reefHome,rbEach,rbOn,rbBare,osBare,ygHalf,ygGroup,meadowCover,MEADOW_SP,POOLS,ORIGIN,chunks,cellOf,loadChunkNow,unloadChunk,crop:opt(()=>gzCrop),old:opt(()=>(PR_OLD,v=>{PR_OLD=v;}))};';
 process.env.PICK='1';const log=console.log;console.log=()=>{};require('./stub.js');
-const tmp=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'tethys-patch-')),'bundle.js');fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');require(tmp);console.log=log;const C=global.__C,{RB,YG,FI}=C,F=new Float32Array(C.NF),say=process.env.V?log:()=>{};
+const tmp=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'tethys-patch-'+process.pid+'-')),'bundle.js');fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');require(tmp);console.log=log;const C=global.__C,{RB,YG,FI}=C,F=new Float32Array(C.NF),say=process.env.V?log:()=>{};
 let fails=0;const ok=(c,s)=>{log((c?'  ok   ':'  FAIL ')+s);if(!c)fails++;};const pc=v=>Math.round(100*v)+'%';
 const bare=fn=>C.rbBare(()=>C.osBare(fn)),at=(x,z)=>{const h=C.sample(x,z,F).h;return {h:h,s:F[FI.sub],lag:F[FI.shel],c:C.reefAt(x,z,h,F).c};};
 let seed=5;const rnd=()=>{seed=(seed+0x6D2B79F5)|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;};
@@ -17,7 +17,7 @@ bare(()=>{for(const [n,x0,z0,W,least] of PLACES){const g=W/150,H=new Float32Arra
   const rock=up.filter(o=>o.s>0.8).length/up.length,sand=up.filter(o=>o.s<0.45).length/up.length,rub=up.filter(o=>o.s>=0.45&&o.s<=0.8).length/up.length,coral=up.filter(o=>o.c>0.2).length/up.length,flat=low.filter(o=>o.s<0.45).length/low.length,over=up.filter(o=>o.s>0.6&&o.h>RB.top).length/up.length,top=Math.max(...up.filter(o=>o.s>0.6).map(o=>o.h));
   ok(rock>=least&&coral>=least*0.7,n+': what stands up out of the lagoon\'s floor is rock, '+pc(rock)+' of it, and coral has '+pc(coral));
   ok(sand>0.05&&rub>0.015&&flat>0.95,'  with sand in its hollows ('+pc(sand)+'), rubble between ('+pc(rub)+') and the floor round it sand ('+pc(flat)+')');
-  ok(over<0.02&&top<-3.9,'  and next to none of it over the lowest tide ('+(100*over).toFixed(1)+'%, a knoll\'s head; the highest at '+top.toFixed(1)+' m)');}});
+  ok(over<0.02&&top<-3.9&&top>-9,'  and next to none of it over the lowest tide ('+(100*over).toFixed(1)+'%, a knoll\'s head; the highest at '+top.toFixed(1)+' m)');}});
 // no hard edge: from sand to rock takes some metres
 bare(()=>{let n=0,sharp=0;for(let k=0;k<400;k++){const x=196000+rnd()*6000,z=68000+rnd()*6000,a=rnd()*6.283,ux=Math.cos(a),uz=Math.sin(a);let p=at(x,z).s;for(let d=2;d<200;d+=2){const s=at(x+ux*d,z+uz*d).s;if(p<0.45&&s>0.45){n++;let q=s;for(let e=2;e<=2;e+=2)q=at(x+ux*(d+e),z+uz*(d+e)).s;if(q>0.85)sharp++;}p=s;}}
   ok(n>10&&sharp/n<0.15,'no hard edge: of '+n+' crossings from sand to rock '+sharp+' are done in two metres');});

@@ -13,21 +13,32 @@
 
 **What came by itself.** All the new reef needed was hard ground in clear water. The ground cover and the small animals are not there: they stand in the first bay alone until the person says otherwise.
 
-| | rock, rubble, sand on the rises | with coral | each rise carries: big, half-grown, young, small | to the next reef |
+| | rock, rubble, sand on the rises | with coral | each rise carries: big, half-grown, young, small | to the next reef (the middle of all places on the sand) |
 |---|---|---|---|---|
-| bank by (198795, 70195) | 0, 0, 100 → @A1 | 0% → @A2 | 0 → @A3 | over 3 km → @A4 |
-| bank by (285000, 120000) | 0, 0, 100 → @B1 | 1% → @B2 | 0 → @B3 | over 3 km → @B4 |
-| bank by (232800, 14700) | 0, 0, 100 → @C1 | 1% → @C2 | 0 → @C3 | over 3 km → @C4 |
-| atoll m88 | 0, 0, 100 → @D1 | 1% → @D2 | 1, 2, 0, 0 → @D3 | about 3 km → @D4 |
-| behind m122's ring | 1, 0, 99 → @E1 | 2% → @E2 | 3, 11, 0, 0 → @E3 | over 3 km → @E4 |
-| behind m109's ring | 0, 0, 100 → @F1 | 1% → @F2 | 2, 3, 0, 0 → @F3 | over 3 km → @F4 |
+| bank by (198795, 70195) | 0, 0, 100 → **66, 4, 30** | 0% → **57%** | 0 → **96, 148, 287, 1,090** | over 3 km → **394 m** |
+| bank by (285000, 120000) | 0, 0, 100 → **66, 4, 29** | 1% → **57%** | 0 → **130, 205, 391, 1,468** | over 3 km → **369 m** |
+| bank by (232800, 14700) | 0, 0, 100 → **58, 4, 38** | 1% → **50%** | 0 → **124, 200, 380, 1,484** | over 3 km → **360 m** |
+| atoll m88 | 0, 0, 100 → **55, 4, 41** | 1% → **47%** | 1, 2, 0, 0 → **108, 152, 293, 1,093** | about 3 km → **256 m** |
+| behind m122's ring | 1, 0, 99 → **32, 5, 64** | 2% → **29%** | 3, 11, 0, 0 → **157, 203, 376, 1,451** | over 3 km → **299 m** |
+| behind m109's ring | 0, 0, 100 → **23, 7, 70** | 1% → **23%** | 2, 3, 0, 0 → **146, 75, 181, 614** | over 3 km → **395 m** |
 
-**What does not move.** Outside the rims the ground is the same to the bit (131,096 places compared). Of the @N rings and canyons outside the rims of the three islands with the widest lagoons, those that touch a lagoon's ground could move, and did: @R. Three islands' landmarks had been set on the sides of lagoon rises while these were sand; they are on the best canyon there is on the same island now: m122's is at (44988, -7713), 200 m from where it was, m88's at (71141, 4786) and m109's at (102688, 6001).
+**What does not move.** Outside the rims the ground is the same to the bit (131,096 places compared). Neither do the young corals there (4,570 squares). Of the 249 rings and canyons outside the rims round the three widest lagoons, 9 that touched a lagoon's ground went or moved a little and 14 came. Inside those rims there are 180 rings, which were 62, and 226 canyons, which were 217. Three islands' landmarks had been set on the sides of lagoon rises while these were sand; they are on the best canyon there is on the same island now: m122's is at (44988, -7713), 200 m from where it was, m88's at (71141, 4786) and m109's at (102688, 6001).
 
 **Tried and left:** the rises as one solid lump (a loaf, rock from foot to top); their tops at 2 m as they were (bare); hollows by a finer noise (evenly speckled); the slopes without the still water's thinning (studded with slabs from top to bottom); a ring cut by the hundred-metre squares that keep weeds off reefs elsewhere (square holes in the meadow); one width of ring for all.
 
-**What it cost.** @COST
+**What it cost.** More is drawn on and round a rise than was, and less than in the first bay, which was the limit set. A frame at 1600x900 (test/gpu.js), and a cell's build in processor time, the mean of nine cells:
+
+| | draws | triangles | a cell's build, ms |
+|---|---|---|---|
+| the first bay, inside; from 60 m off | 193; 247, both as before | 1.27M; 1.39M, as before | 492 → 510 |
+| the plain between two reefs | 178 → 132 | 1.01M → 1.02M | 87 → 89 |
+| a rise from 60 m | 123 → 135 | 1.19M → 1.00M | |
+| on its top | 85 → 172 | 1.36M → 1.07M | 87 → 198 |
+| an atoll's lagoon, several in sight | 117 → 235 | 1.02M → 1.10M | 141 → 240 |
+| behind a green island's ring | 136 → 186 | 0.95M → 0.96M | 141 → 276 |
+
+The triangles hardly move, or fall, because grass goes where the reef comes. The most draws are the atoll's, 235, twice what they were and 12 under the bay's. The pools hold 28,700 pieces round a rise (29,400 before), with room for 69,000 (50,000), 4.4 MB; the bay's have room for 138,000. A `sample()` takes no longer. Nothing had to be thinned for the cost; `ygStill` is there for the look.
 
 **Checked:** @CHECKED
 
-**Unseen, ask in this order:** @UNSEEN
+**Unseen, ask in this order:** a rise on the bank from over the grass, `at(198510,-10,70470,2.214,-0.273,34)`: whether it reads as an island of coral, and whether the bare ring shows; its top, `at(198360,-7,70445,-2.578,-0.044,34)`; another bank, `at(285100,-18,120700,0.942,0.044,34)`: the pale rubble at its foot; behind m122's ring, `at(43420,-9,-24500,2.531,0.016,34)`, the fullest of them: whether it is too busy; an atoll's lagoon, `at(72700,-16,28050,2.279,0.011,34)`. Then a swim over a bank's sand from one to the next: whether there are too many or too few.
