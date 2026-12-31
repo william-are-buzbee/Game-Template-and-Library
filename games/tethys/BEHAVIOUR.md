@@ -49,7 +49,7 @@ following its food (the filter feeders, the ram on the sifters, the sifters and 
 | | the day | the night | dusk | rest | Earth's reference |
 |---|---|---|---|---|---|
 | arrow | 0.15 | 0.9 | 1 | hover | the squid: hover by day, hunt at dusk and through the night |
-| ortho | 0.3 | 0.8 | 1 | hover | the slope's spear, about at dusk and in the dark |
+| ortho | 0.3 | 0.8 | 1 | hover | the slope's spear, about at dusk and in the dark; its pack comes up the slope with the dark (§3c, `BAND`) |
 | great | 0.8 | 0.3 | 0.6 | hover | |
 | plumb | 0.4 | 1 | 1 | its post | the layer it eats comes up to it at night (the nautilus's commute) |
 | quill | 1 | 0.3 | 0.6 | its post | the shrimpfish feeds by day among the spines |
@@ -135,7 +135,7 @@ or the hunter's need is past `RISK.reckless` (0.85). Instead:
 
 - **a slowblood circles** (`'circle'`: the ridge, the needle, the crusher, the basker, the abyssal) — the shark at the seal: round it at `RISK.pace` of its
   speed, the ring closing from 2.4 × size + 2 m to 1.3 × size + 1 m as the look runs on (a hungrier one starts closer), a little under it;
-- **a ringmouth holds off facing it** (`'stand'`: the arrow, the ortho; the eel, which watches from its post rather than circling) — at its standoff
+- **a ringmouth holds off facing it** (`'stand'`: the arrow; the ortho has a look of its own since v11.NNN, §3c; the eel, which watches from its post rather than circling) — at its standoff
   (1.8 → 1.15 × size), sliding round, the ring's eyes on it, as the watcher stands;
 - **a hingeshell never looks** — no pursuit, and nothing to read between its strikes (PLANET). Nor do the ambushers.
 
@@ -221,6 +221,32 @@ PLANET's ringmouths are *"fast, clever, short-lived … packs … intelligence a
   `coil` that rammed the player and ate nothing; the role is struck. Its forward capsule ended 1.3 m into its arms, so a prey's body was held 1.6–2.5 m
   off its beak at contact; it ends at the beak now (`SPECS.great`), the arms before it their own chains. The crusher is not its prey: its plates kept
   the beak a metre off even so.
+- **The orthos' packs** (v11.NNN, src/orthos.js; the person, 31 Dec 2026: *"Orthos need to be more exploratory, threatening and curious. Orthos should represent
+  the threat class below ridges, that terrorize smaller creatures with their speed and potential for tiny outline despite larger size. Orthos could fight in
+  packs to hunt you, but don't."*). To v11.486 an ortho was alone, hovered, and chased you down 3 to 6 s after you could have seen it. Now each is one of a
+  pack, a record beside `schools` (`BANDS`):
+  - *Who.* `BAND.size` 3 as a rule, two to four. The world has no more of them. The slope holds an ortho to about eight cells, so the first to load calls in
+    whole animals out of the shares of the cells no one is in (`bandGather`, `GATHER`): the ledger's total is the same, and when their cell unloads what is over
+    is shared out again where there is room (`bandScatter`). One that roves past its cell's edge while you are near is handed to the next (`bandKeep`).
+  - *Where* (`bandHour`, `bandLeg`): from sunset to first light over floors of 46 to 68 m, the reefs' edge; by day over 112 m and more, where they rest as they
+    did, in a hover, unless hungry. Never over a floor above 40 m, so never in a bay's middle. They go in legs of 55 to 115 m, stop a little, and now and then go
+    round a big rock.
+  - *The look* (`LOOK`, `lookStep`). A pack that is fed, or not sure, sends one. It comes on in pulses with its spear on you: seen end-on, 8 m of shell is a disc
+    0.8 m across that does not cross the view but grows. It stands 2.5 of its lengths off, shifts to another side of you, comes nearer behind your back, backs off
+    shell first when you rush it, and the second time goes for good. It lasts half a minute or so. The others hang back. They look at a carcass, a big harmless
+    animal or a big school in the same way.
+  - *The arms are the sign* (arms.js `armAim`): shut together before it for as long as its spear is on what it weighs up, 0.4 m to a side, where they stand 1.1 to
+    1.8 m out as it swims. They open in the last body's length of a strike that is meant.
+  - *The hunt* (`RING`, `ringStep`, `bandHunt`). One stays before you, end-on. The others go round out of reach to your side and below. The first run at you is a feint,
+    past your side with its arms shut. Then one strikes at a time, always one you are not looking at; the next goes as you turn to the last. A miss goes on past you
+    and round, it does not stop beside you.
+  - *Got away from* (`OUT`, `RING`): above 15 m, over a floor above 32 m or in thick weed for 5 s; by turning to each as it comes, which it does not finish (it goes by
+    wide; four misses and they lose heart); by swimming at them, which breaks the pack for half a minute to a minute and then it may come back once; and they give up
+    if one of them is badly hurt. After a look or a hunt no pack has to do with you for 15 to 25 min (`BAND.you`), and it keeps off you.
+  - *One by itself* (`bandLone`) looks as a pack does, and hunts only what weighs no more than an arrow, or you once you bleed.
+  - *Below the ridge* (`bandBigger`): a hunter of three times its mass that they notice within 75 m ends any look or hunt, and they go the other way.
+  - *What fears them.* A school opens to both sides of a spear and closes behind it (`spearFlash`), and a pack works one for up to two minutes, a fish at a time, `RING.catch` 6
+    at the most. A needle that sees one goes for cover in the rock (`spearScare`).
 
 Not built in the pass: reputation (DIRECTION: *"some species remember"*); the watcher watching other animals; the pall's lure's meal (BIOLUM §7.11, the
 person's); the ortho's spear as a jet; the plumb's demigods (LINEAGE §7c.6).
@@ -409,8 +435,8 @@ the drawing makes the cloud's blobs for each the step queues (`PHO_Q`). **The pl
 
 - The fixed step: every choice and timer from `SIMR`; nothing the drawing sets is read by a step (test/step.js, test/simrand.js).
 - One shape: a key a creature takes is in spawn's literal and the `Creature` typedef (v11.228: `awake`, `sink`, `inspT`, `deter`, `dread`; v11.229:
-  `crypt`, `cov`, `covT`; v11.230: `goal`, `waitT`, `inkT`; v11.481: `low`, `lay`); a `DEFS` key in `DEF_KEYS` (`act`, `rest`, `insp`, and v11.229's `eye`, `lat`, `freeze`, come from `BEHAVE`, `EYE_K` and
-  `LAT_CLADE` before it is made; v11.230's `scav` from `BEHAVE`, `pack`, `ink`; v11.481's `lie`); a school's keys in `makeSchool`'s literal (`awake`, `rest`).
+  `crypt`, `cov`, `covT`; v11.230: `goal`, `waitT`, `inkT`; v11.481: `low`, `lay`; v11.NNN: `band`, `ph`, `phT`, `az`, `el`, `rad`, `shy`); a `DEFS` key in `DEF_KEYS` (`act`, `rest`, `insp`, and v11.229's `eye`, `lat`, `freeze`, come from `BEHAVE`, `EYE_K` and
+  `LAT_CLADE` before it is made; v11.230's `scav` from `BEHAVE`, `pack`, `ink`; v11.481's `lie`; v11.NNN's `spear`); a school's keys in `makeSchool`'s literal (`awake`, `rest`, v11.NNN's `by`).
 - `dropTarget` is the one way out of a pursuit; `kill()`, `removeCreature`, `placeKind` with `ent` for the ledger.
 - The paper model (ecology.js) knows nothing of hours, rest, risk or the look: the ledger's rates and the census are unchanged, and only what is seen in
   the loaded cells moves. A pass that changes how often things eat on screen checks `test/live.js`'s starving share.
