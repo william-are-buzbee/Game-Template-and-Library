@@ -143,6 +143,7 @@ dist.js; `archive/` old docs kept whole; `parked/` code kept out of the game, un
 | rec.js · probe.js | the flight recorder (loaded first) · the probe (F8: each part of the frame skipped in turn on the person's GPU, v11.208). The recorder: every frame by phase and place, the GPU's time by pass (`recGpu`), the worst frames, the errors; F9 / `report()` sends it, `machine()` names the browser |
 | util.js | math helpers, `mulberry`, value noise |
 | world.js | the world as a function: `sample(x,z)` → the ground and ten fields `FI`; `envW`; tide, clock, sun, moon, the year, weather, waves; the water's colour and plankton; oxygen; aprons; reef caps `CARB`; `lightPhys`; the wood `woodAt` |
+| reach.js | where the sea can get to round the player (v11.476, `WATER.md` Part 10): the lowest way in from the open sea to every point, and what follows from it: which hollows keep a pool, how far a wave runs, what the body, the sheets and the fog read (`WAY`, `reachAt`, `reachGLSL`) |
 | region.js | the region as a plume's history (`regionModel`, `REGION_K`); at load its members become the `ISLANDS` records (`rgBuild`) and its floor the world's (`rgFloor`) |
 | physics.js | contact: the collider hash, capsules, verlet chains and rigs, body push, disturbance lists |
 | scene.js | the tier `Q`, renderer, camera, lights, the fog, shadow maps, every shared material, the resolution `RES` |
@@ -164,6 +165,7 @@ dist.js; `archive/` old docs kept whole; `parked/` code kept out of the game, un
 | creatures_defs.js | `DEFS` (roles, behaviour, `defPhysics`), `SPAWN`, `ROSTER` |
 | creatures_ai.js | spawning, LOD, behaviour by role, hunger, the clock and the risk (v11.228), carcasses, eggs, the frame's update |
 | chunks.js | cell streaming: grid, terrain, flora placement (`settleOn`, `clearOf`), the pools `POOLS`, solids, spawns, culling, `ORIGIN` |
+| sanded.js | the loose ground against what lies on it (v11.472, `ROCKS.md` "The bank"): a boulder's bank of sand, its lee tail and trough, the silt on its flat faces, the grit at its foot; `SND` its knobs. On the end of the cell's own ground mesh |
 | ecology.js | the ledger `POP`: capacity, the off-screen model, births owed; the fine box and coarse patches |
 | far.js | past the cells: far terrain, the apron, big structures, impostors, the water and floor maps (`wmAt`) |
 | rockfoam.js | the water round a rock: what stands through the surface near the eye, its outline at the water, and the foam and spray the waves make at it (v11.471, `DESIGN.md` "The water round a rock") |

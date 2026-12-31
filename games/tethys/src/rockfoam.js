@@ -49,8 +49,8 @@ function rkBuild(){const S=RKF_S,p=player.pos,y=TIDE;if(S.v===CHUNK_V&&S.c===roc
     for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const x=x0+(i+0.5)*g-o.x,z=z0+(j+0.5)*g-o.z,d=Math.hypot(x,z),al=x*wx+z*wz,ac=Math.abs(z*wx-x*wz);if(d>r&&!(al>0&&al<t+g&&ac<o.m*1.15+g*0.75))continue;const s=d>r?50+al:d-o.R+10,c=(j*N+i)*4;let m=-1; // the nearest four; a tail gives way to any ring
       for(let v=0;v<4;v++){if(!D[c+v]){m=v;break;}if(W[c+v]>s&&(m<0||W[c+v]>W[c+m]))m=v;}if(m<0){S.cut++;continue;}if(D[c+m])S.cut++;D[c+m]=n+1;W[c+m]=s;}});
   RKF_T.needsUpdate=true;}
-// the near map's ground (atmosphere.js nearBuild): no sample(), a byte read; −12 or lower and where no cell is loaded, −12
-function nearH(x,z){const i=Math.round((x-NEAR_O.x)*NEAR_O.z*NEAR_N),j=Math.round((z-NEAR_O.y)*NEAR_O.z*NEAR_N);return i<0||j<0||i>=NEAR_N||j>=NEAR_N?SHORE.H[0]:SHORE.H[0]+NEAR_D[j*NEAR_N+i]*(SHORE.H[1]-SHORE.H[0])/255;}
+// the ground by the reach map (reach.js), no sample(): −12 or lower, and where the map does not go, −12
+const NEAR_R=new Float32Array(3);function nearH(x,z){return reachAt(x,z,NEAR_R)>0?NEAR_R[0]:RCH.enc[0];}
 // rockFoam: at p on the water, y its height there: how much foam the rocks make (x), and how much of the breaker's own is left there (y). In shoreFoam's terms (atmosphere.js SHORE_GLSL): A, H, db, fr
 function rkfGLSL(){const F=(v,n)=>v.toFixed(n===undefined?3:n),N=RKF.n,T=TAU;return 'uniform sampler2D uRkT;uniform vec4 uRkO;\nvec4 rkT(vec2 q){return floor('+(GL2?'textureLod':'texture2D')+'(uRkT,(q+0.5)*vec2('+(1/N).toFixed(9)+','+(1/RKF_H).toFixed(9)+')'+(GL2?',0.0':'')+')*255.0+0.5);}\n'+ // textureLod: it is read in a loop, and a read that finds its own level there makes Direct3D run both arms of the surface's ifs (test/flatten.js)
   'vec2 rockFoam(vec2 p,float y,float t,float en,float far){if(uShore.x<=0.0||far>'+F(RKF.far[1],1)+')return vec2(0.0,1.0);vec2 q=(p-uRkO.xy)*uRkO.z;if(min(q.x,q.y)<0.0||max(q.x,q.y)>='+F(N,1)+')return vec2(0.0,1.0);vec4 id=rkT(floor(q));if(id.x<0.5)return vec2(0.0,1.0);'+

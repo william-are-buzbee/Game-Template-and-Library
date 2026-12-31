@@ -8,6 +8,7 @@ rec
 util
 wcache
 world
+reach
 whirl
 region
 physics
@@ -34,6 +35,7 @@ creatures_defs
 audio
 creatures_ai
 chunks
+sanded
 ecology
 far
 rockfoam
