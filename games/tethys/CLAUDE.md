@@ -143,6 +143,7 @@ dist.js; `archive/` old docs kept whole; `parked/` code kept out of the game, un
 | rec.js · probe.js | the flight recorder (loaded first) · the probe (F8: each part of the frame skipped in turn on the person's GPU, v11.208). The recorder: every frame by phase and place, the GPU's time by pass (`recGpu`), the worst frames, the errors; F9 / `report()` sends it, `machine()` names the browser |
 | util.js | math helpers, `mulberry`, value noise |
 | world.js | the world as a function: `sample(x,z)` → the ground and ten fields `FI`; `envW`; tide, clock, sun, moon, the year, weather, waves; the water's colour and plankton; oxygen; aprons; reef caps `CARB`; `lightPhys`; the wood `woodAt` |
+| reach.js | where the sea can get to round the player (v11.476, `WATER.md` Part 10): the lowest way in from the open sea to every point, and what follows from it: which hollows keep a pool, how far a wave runs, what the body, the sheets and the fog read (`WAY`, `reachAt`, `reachGLSL`) |
 | region.js | the region as a plume's history (`regionModel`, `REGION_K`); at load its members become the `ISLANDS` records (`rgBuild`) and its floor the world's (`rgFloor`) |
 | physics.js | contact: the collider hash, capsules, verlet chains and rigs, body push, disturbance lists |
 | scene.js | the tier `Q`, renderer, camera, lights, the fog, shadow maps, every shared material, the resolution `RES` |
@@ -161,7 +162,7 @@ dist.js; `archive/` old docs kept whole; `parked/` code kept out of the game, un
 | small.js | the reef's small life, in the first bay: the ground cover that fills the gaps on the floor, and the small animals under the big shapes and at their feet, the ringed one among them (v11.460, v11.463, `CORAL.md` "The small life") |
 | great.js | the small life grown large, each in a gap with room for it, the budding tulip, and the cones and burrs on boulders, trunks, undersides and walls; in the first bay (v11.463, `CORAL.md` "The small life") |
 | coral.js | the reef's living skin (v11.404, `CORAL.md`): its pieces, the pieces of a cell, which are drawn, what a body meets; where it grows is world.js `RF`, `reefAt` |
-| cabbage.js | the cabbage rose grown large: grown ones a man's height across and a rare old one of 5 to 8 m, in the green water of every reef (v11.NNN, `CORAL.md` "The small life", "The old roses"); asked last of all that stands, so it moves nothing large |
+| cabbage.js | the cabbage rose grown large: grown ones a man's height across and a rare old one of 5 to 8 m, in the green water of every reef (v11.485, `CORAL.md` "The small life", "The old roses"); asked last of all that stands, so it moves nothing large |
 | creatures_defs.js | `DEFS` (roles, behaviour, `defPhysics`), `SPAWN`, `ROSTER` |
 | creatures_ai.js | spawning, LOD, behaviour by role, hunger, the clock and the risk (v11.228), carcasses, eggs, the frame's update |
 | chunks.js | cell streaming: grid, terrain, flora placement (`settleOn`, `clearOf`), the pools `POOLS`, solids, spawns, culling, `ORIGIN` |
