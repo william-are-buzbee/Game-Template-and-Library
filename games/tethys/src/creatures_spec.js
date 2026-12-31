@@ -3814,7 +3814,7 @@ const PARTS = {
       };
       return {
         anim: anim,
-        limbs: arms.length ? {style: W, arms: arms} : null, // what weapons.js strikes with: the nodes that turn, and through them the drawn pieces
+        limbs: arms.length ? {style: W, arms: arms} : W === 'ram' ? {style: W, arms: arms, face: [H.w / 2, F.hy || 0, H.h, F.nose]} : null, // what weapons.js strikes with: the nodes that turn, and through them the drawn pieces; a ram's is the head's own front, half its width, its middle, its height and how far forward
         rig: whips,
         reach: (W === 'spears' ? L * 0.45 : W === 'whips' ? L * 0.7 : W === 'combs' ? p.seg * p.n * 0.8 : H.l * 1.6) * ln,
         area: W === 'ram' ? 0 : H.w * H.l * 0.1 * wd,

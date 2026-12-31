@@ -321,10 +321,10 @@ function combatBite(a,b,hit){
   if(b===player){if(playerGone())return;if(player.withdrawn){a.bored++;return;}}
   else{if(!b.alive)return;if(b.def.hp>=1e8){a.bored++;return;}
     if(hit&&a.wpn.style==='spears'){pointBlow(a,b);return;}
-    const sw=swallows(a,b);if(b.def.hp<=1||sw){if(hit&&!a.hold&&startHold(a,b,hit,-1,sw?2:1))return;kill(b,a,sw);dropTarget(a,6);return;}} // forage dies at the touch; a slowblood gulps what fits its gape (v11.55)
+    const sw=swallows(a,b);if(b.def.hp<=1||sw){if(hit&&!a.hold&&a.wpn.style!=='ram'&&startHold(a,b,hit,-1,sw?2:1))return;kill(b,a,sw);dropTarget(a,6);return;}} // forage dies at the touch; a slowblood gulps what fits its gape (v11.55)
   if(hit&&a.wpn.style==='spears'){pointBlow(a,b);return;}
   if(!gripOf(a)){bruise(b,a,b.pos);return;}
-  if(edgeOf(a)==='ram'){blow(b,a);dropTarget(a,RAM.cool);return;} // the blow (v11.66, RAM)
+  if(edgeOf(a)==='ram'){if(hit)ramBlow(a,b);else blow(b,a);dropTarget(a,RAM.cool);return;} // the blow (v11.66, RAM)
   if(a.hold){if(a.hold.b===b)return;releaseHold(a.hold);}
   if(hit&&!wpnRound(a.wpn,b,hit.ci)){clawBlow(a,b);return;} // too thick to be got round: cut, or knocked
   startHold(a,b,hit,-1);
@@ -533,7 +533,7 @@ function updateBlood(dt){
 // down, the rope doing the rest — a small thing is yours, a big one drags you. Let go and it goes. The clamp of the finback's jaws bites
 function playerGrab(want,dt){
   const P=player;P.grabKey=want;P.grabCD=Math.max(0,(P.grabCD||0)-dt);
-  if(!want||P.hold||P.grabCD>0||P.dead||P.withdrawn||!gripOf(P)||wpnWired(P))return; // v11.NNN: claws and spears take hold of what they meet (weapons.js)
+  if(!want||P.hold||P.grabCD>0||P.dead||P.withdrawn||!gripOf(P)||wpnSwung(P))return; // v11.NNN: claws and spears take hold of what they meet (weapons.js)
   const tg=playerTarget(false);if(!tg)return;
   if(gulps(tg)){P.grabCD=0.3;return;} // small enough to eat: the bite does that
   startHold(P,tg);if(P.b.rigs)P.grab=tg;
@@ -550,7 +550,7 @@ function playerTarget(dead){const P=player;T3.set(0,0,1).applyQuaternion(P.g.qua
 // arms close on it for a moment as before; a bite on what holds you loosens its grip
 function playerBite(){
   const P=player;if(mode!=='play'||P.dead||P.withdrawn||P.biteCD>0)return;P.biteCD=0.5;thump(0.35,120,50,null,1.6,0.03);P.pulse=Math.max(P.pulse,0.6);P.snapT=0.1;
-  const W=P.hold?null:wpnWired(P);if(W&&!wpnClick(P,W)){P.biteCD=0.05;return;} // v11.NNN: the limb goes out, and what it meets it meets (weapons.js); the mouth still has a carcass, and what small thing is right at it
+  const W=P.hold?null:wpnSwung(P);if(W&&!wpnClick(P,W)){P.biteCD=0.05;return;} // v11.NNN: the limb goes out, and what it meets it meets (weapons.js); the mouth still has a carcass, and what small thing is right at it
   const fry=W&&W.style==='spears'?(W.ph===7?onSpear(W):atMouth(P,W)):null,best=P.hold?P.hold.b:fry||playerTarget(true);if(!best||(W&&!best.dead&&best!==fry))return;P.nudgeT=0.15;(P.nudgeD||(P.nudgeD=V3())).copy(best.pos).sub(P.pos).normalize(); // the camera nudged toward the bite (v11.53)
   T3.set(0,0,1).applyQuaternion(P.g.quaternion);
   if(best.dead){eatAt(P,best,EAT.bite);return;} // a carcass: a mouthful at the world's rate (v11.73: creatures_ai.js eatAt feeds the stomach, or sickens you on a poisoned body)
