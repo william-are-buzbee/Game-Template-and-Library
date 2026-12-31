@@ -6,7 +6,7 @@
 //    kept) — the target changes what is kept, not what is seen; with them on above the water the clouds were laid by the depth (WD_U.uWDk.w);
 //  - in the wood the depth kept is the world's: each of a grid of points rebuilt from it (the camera's inverse projection, the world's in the depth
 //    range's front half, WD.split) lies on or above the ground there (groundAt, less GROUND_SLACK: the terrain's triangles against its bilinear
-//    height), most within REACH of it or of a tree's bark; the horizon pass's in the back half and the sky's 1, only above the lower third;
+//    height; and less half a pixel at its distance, `px`, v11.477: 1.8 km off a pixel is 3 m of ground, and a flow's front in it 3 m high was 1.1 m out), most within REACH of it or of a tree's bark; the horizon pass's in the back half and the sky's 1, only above the lower third;
 //  - under the water the surface had its copy (surfaceU.uRefrOn) from WD's buffers;
 //  - in the deck the cloud is one over the land and the sky: across DECK.box (a hill's ridge against the sky, where to stage 1 the lid's cloud met
 //    the dome's on a line 50 levels deep) no two neighbouring pixels differ by more than DECK.step;
@@ -73,7 +73,7 @@ async function shoot(pw,name,flat,clouds){const P=await open(pw,ROOT,{width:W,he
       const v=new THREE.Vector3();
       for(let j=0;j<GY;j++)for(let i=0;i<GX;i++){const k=(j*GX+i)*4,d=(b[k]*65536+b[k+1]*256+b[k+2])/16777215,u=(i+0.5)/GX,t=(j+0.5)/GY;
         if(d>=(r.laid?r.split:0.999999)){r.pts.push({d,u,t});continue;}const dm=r.laid?d/r.split:d;
-        v.set(u*2-1,t*2-1,dm*2-1).applyMatrix4(camera.projectionMatrixInverse).applyMatrix4(camera.matrixWorld);r.pts.push({d,u,t,x:v.x,y:v.y,z:v.z,g:groundAt(v.x,v.z),dist:v.distanceTo(camera.position)});}
+        v.set(u*2-1,t*2-1,dm*2-1).applyMatrix4(camera.projectionMatrixInverse).applyMatrix4(camera.matrixWorld);r.pts.push({d,u,t,x:v.x,y:v.y,z:v.z,g:groundAt(v.x,v.z),dist:v.distanceTo(camera.position),px:v.distanceTo(camera.position)*Math.tan(camera.fov*Math.PI/360)/h});}
       rt.dispose();m.dispose();g.dispose();return r;},[p,GX,GY,clouds]);
     if(name==='wood'&&!flat&&clouds)o.unit=await page.evaluate(UNIT);
     o.errs=P.errs.slice();return o;}finally{await P.close();}}
@@ -100,9 +100,9 @@ const UNIT=()=>{const n=0.2,f=1600,dLeaf=0.5*f*(1-n/10)/(f-n),tex=(a)=>{const t=
     const pa=Buffer.from(s.pixels,'base64'),pb=Buffer.from(b.pixels,'base64');let n=0,mx=0;for(let i=0;i<Math.min(pa.length,pb.length);i++){const d=Math.abs(pa[i]-pb[i]);if(d){n++;if(d>mx)mx=d;}}
     ok(pa.length===pb.length&&n===0,'the same picture as #nodepth'+(above?', the clouds off':'')+' ('+n+' channels differ, by at most '+mx+')');
     if(name==='wood'){const pts=a.pts.filter(p=>p.x!==undefined),far=a.pts.filter(p=>p.x===undefined);
-      const under=pts.filter(p=>p.y<p.g-GROUND_SLACK),near=pts.filter(p=>p.y<p.g+1.5);
+      const low=pts.filter(p=>p.y<p.g-GROUND_SLACK),under=low.filter(p=>p.y<p.g-GROUND_SLACK-p.px),near=pts.filter(p=>p.y<p.g+1.5);
       ok(pts.length>=GX*GY/3,'the world in front of the far plane at '+pts.length+' of '+GX*GY+' points');
-      ok(under.length===0,'no point under the ground'+(under.length?': '+under.slice(0,4).map(p=>'('+p.x.toFixed(1)+', '+p.y.toFixed(1)+', '+p.z.toFixed(1)+') ground '+p.g.toFixed(1)).join(' '):''));
+      ok(under.length===0,'no point under the ground'+(under.length?': '+under.slice(0,4).map(p=>'('+p.x.toFixed(1)+', '+p.y.toFixed(1)+', '+p.z.toFixed(1)+') ground '+p.g.toFixed(1)+', '+p.dist.toFixed(0)+' m off').join(' '):'')+(low.length>under.length?' ('+low.filter(p=>!under.includes(p)).map(p=>(p.g-p.y).toFixed(1)+' m under it '+p.dist.toFixed(0)+' m off, where half a pixel is '+p.px.toFixed(1)+' m').join('; ')+')':''));
       ok(near.length>=REACH*pts.length,near.length+' of '+pts.length+' points on the ground (within 1.5 m)');
       const U=a.unit;ok(U&&Math.abs(U.sky-U.S)<0.02,'a sky pixel beside a leaf takes the sky\'s cloud ('+(U&&U.sky.toFixed(3))+' of '+(U&&U.S)+'; read bilinearly '+(U&&(0.25*U.L+0.75*U.S).toFixed(3))+')');
       ok(U&&Math.abs(U.leaf-U.L)<0.01,'a leaf pixel takes the leaf\'s ('+(U&&U.leaf.toFixed(3))+' of '+(U&&U.L)+')');

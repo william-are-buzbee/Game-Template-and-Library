@@ -133,6 +133,8 @@ Four causes, all of the land being read as if it were sea floor. (1) `sub`, how 
 
 **What those hills are:** the floor of m168's great collapse scar, 4,000 to 16,000 years bare. The round hills, 40 to 190 m high, are the slide's own hummocks and the long cliff behind them is its headwall. Earth has them: Mount Shasta's fill a valley for 45 km, and USGS's picture shows grass and scrub, dark on the hills' own rock, with no strewn boulders one can make out from that far (https://www.usgs.gov/volcanoes/mount-shasta/hummocks-indicate-large-eruption-shasta).
 
+(v11.477: those hills are gone, and they were not hummocks. They were a noise in the angle round the island, the same on every shore of m168, slide or not: ARCHIPELAGO.md, "A young coast's ground". The floor goes down in the steps of its flows now, and the blocks lie at the steps' feet.)
+
 **What Earth does.** From sources:
 
 - **Old ground has almost none.** On Kauaʻi the basalt has rotted to soil and saprolite, commonly 60 feet deep. The sound rock left inside is rounded boulders, "abundant at depth, but decrease in number upward and are rare at the surface, except in scattered areas of incompletely weathered young flows" (USGS Professional Paper 656, pages 8 and 9, https://pubs.usgs.gov/pp/0656/report.pdf).
