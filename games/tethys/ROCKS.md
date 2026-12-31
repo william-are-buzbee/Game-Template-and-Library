@@ -138,11 +138,14 @@ The person, 31 Dec 2026, on being offered the great cliff with black lava down i
 | the same, 4 November 2016 | a few long lobes over the sheet, each stopped at another height, and the hard edge of black on green |
 | the same, 5 April 2012 | a row of islands (kīpuka) in one flow, no two alike |
 
-**It is one black shape from the rim to the sea.** That is what makes it known from 4 km. Three things carry it:
+**It is one black shape from the crater to the sea.** That is what makes it known from 4 km. Four things carry it:
 
 1. **Width, not number.** The great fall is a skirt: 230 m to a side at the lip, 540 at the foot. The islands are cut out of it. (The first build was a few strands of 30 m each laid on the wall: from 3 km, hairs.)
-2. **The same lava goes on.** From the foot it crosses the plain, 1.7 km, over the older red-brown flow, and builds a delta where it meets the sea: three hands of black with deep coves between, and tongues below. It is `NL`'s delta, given its own fingers (`LF.delta`).
-3. **The wall behind it is lighter.** Black on a dark grey cliff has no edge at 4 km: the haze gives the two the same grey (measured: 87 against 91 of 255). So the old wall about each fall is rust where it is dry and moss down its seeps (`LF.old`), in streaks from the rim, each as long as its own water made it. The ground's lava is a fifth as light as the darkest of them. From 3 km out the haze sets how dark the lava looks, and its own tone hardly counts; what counts is how light the wall is.
+2. **The same lava goes on.** From the foot it crosses the plain, 1.7 km, over the older red-brown flow, and builds a delta where it meets the sea: one large hand, a smaller one grown together with it for part of its way, and a stub, the coves between of different depths, and tongues below. It is `NL`'s delta, given its own fingers (`LF.delta`, `hands`). Three of one length at even angles were a bird's foot.
+3. **The wall behind it is lighter.** Black on a dark grey cliff has no edge at 4 km: the haze gives the two the same grey (measured: 87 against 91 of 255). So the old wall about each fall is rust where it is dry and moss down its seeps (`LF.old`), and less of it the farther from the fall. The wall is old flows, one on another, and water comes out along the top of one and stains it on its way down: so each ledge has streaks of its own, broad under its brow and thinning. Streaks that ran from the rim to the foot were stripes of paint. The ground's lava is a fifth as light as the darkest of them. From 3 km out the haze sets how dark the lava looks, and its own tone hardly counts; what counts is how light the wall is.
+4. **The cone it came out of stands black against the sky** (`cone`, `lfCone`). At 4.6 km at noon the lava measured 93, 101, 110 and the bare cliff 91, 100, 112; a perfect black would be 85. So neither blacker lava nor more width can part them there, and the only thing truly lighter is the sky.
+
+**The cone** is after Puʻu ʻŌʻō on Kīlauea: cinders as steep as they lie (32 degrees), higher on the side the wind laid them (194 m over its crater, 98 on the other), broken open where the lava ran out, the rim ragged there. It stands 640 m behind the lip. It is cut into fifteen sides, and its ground is flat between the same points its crust is drawn on, two and a half metres under, so the two never cross. The lava starts in its crater; before it had a cone it came from nowhere. `cone:null` takes it away, and the flow then comes from 1.5 km inland.
 
 **By hand, and by rule.** The three places are chosen (`LF.falls`). The rest follows from the ground: the line is walked up from the lip and down from the foot by the fall of the land (`lfLine`), and all else is told along that line, in metres run and metres to the side. A fourth fall is one line of the table.
 
@@ -153,13 +156,14 @@ The person, 31 Dec 2026, on being offered the great cliff with black lava down i
 - **Tongues,** four on the great fall, which stopped at different heights, round at the end and dark under it. They come out of the skin over 150 m: sooner, and each begins with a bright bar across the strand.
 - **Fingers that never got down,** thinning to a point on the bare wall.
 - **Feet that end round,** each strand's where it stopped, 70 to 165 m out on the plain, over the flow that went on. All ending on one line, they were the hem of a cloth.
+- **The flow's edge on the plain** is a low wall of its own crust, 36 m of it, laid over where the black ground ends (`lfEdge`). Colour is told at the ground's points, 18 m apart in the far regions, so an edge that is only colour is a staircase there; this one runs clean at every distance. Nothing grows on the strip it covers.
 - **The crust begins where the wall is steep.** A cliff's edge may step down first; over the step there is only the flow.
 
 **The hollow.** The head of the great fall is a crust whose core ran out from under it: 170 m long, some 120 wide, 30 to 45 m from the wall to the roof. In at the arch, out at the hole where its roof fell in. Red-brown inside, as such tubes are: the gas that ran through burnt the iron. A body 8 m across goes in and out with three metres to spare (`test/lavafalls.js`).
 
 **One crust for every distance.** The horizon draws the near crust's own triangles (`lfHz`), so nothing changes shape as it comes near.
 
-**Tried and dropped.** Strands built of short lengths with a lip under each: a caterpillar. Strands that stop on the wall with a square foot: they look cut. Hulls whose planes were taken from three corners of a long twisted face (`nlBox`): wedges with no end, up to 10 km of rock nobody saw; `lfBox` goes by the face's own plane. A delta of seven fingers side by side: a lid on the sea. A thread of glowing lava and steam: not built, it is cold.
+**Tried and dropped.** Strands built of short lengths with a lip under each: a caterpillar. Strands that stop on the wall with a square foot: they look cut. Hulls whose planes were taken from three corners of a long twisted face (`nlBox`): wedges with no end, up to 10 km of rock nobody saw; `lfBox` goes by the face's own plane. A delta of seven fingers side by side: a lid on the sea. A cone with a small crater: a tent. A thread of glowing lava and steam: not built, it is cold.
 
 **Not done.** Columns; the headlands; rope lava and small forms on the crust. At 10 m it is large plain faces and an edge.
 
