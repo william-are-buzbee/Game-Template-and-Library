@@ -60,8 +60,8 @@ console.log('buried');
 for(const k of kinds.filter(k=>D[k].rest==='bury')){const d=D[k],was=d.clear,H=hours(k),h=H.day!==undefined?H.day:H.night;for(const clear of [was,0.02]){d.clear=clear;clearAll();X.setClock(h);const L=[];
     for(const [x,z] of places(PL.arena,0,0.08)){const c=X.spawn(X.chunkAt(x,z),k,X.V3(x,X.groundAt(x,z)+X.bodyClear(d),z),Math.random,{ent:-1});c.hunger=0;c.soft=false;c.moultT=0;L.push(c);}
     for(let i=0;i<60*12;i++){P.pos.set(PL.arena[0],X.groundAt(PL.arena[0],PL.arena[1])+30,PL.arena[1]);P.vel.set(0,0,0);P.hunger=0;for(const c of L)c.hunger=0;step();}
-    const R=L.filter(c=>c.alive&&c.state==='rest'),q=R.map(shows),lo=Math.min(...q),hi=Math.max(...q);
-    check(R.length>=L.length-1&&lo>0.15&&hi<0.5,'a '+k+' that stands '+Math.round(X.bodyClear(d)*100)+' cm over the ground, buried: '+Math.round(lo*100)+' to '+Math.round(hi*100)+'% of its height shows ('+R.length+')');}d.clear=was;}
+    const R=L.filter(c=>c.alive&&c.state==='rest'),q=R.map(shows),lo=Math.min(...q),hi=Math.max(...q),head=Math.min(...R.map(c=>c.pos.y-X.groundAt(c.pos.x,c.pos.z)+(c.b.F.hy+c.b.F.ht)*c.g.scale.x)); // the top of its head: the eyes stand on it
+    check(R.length>=L.length-1&&lo>0.15&&hi<0.55&&head>0,'a '+k+' that stands '+Math.round(X.bodyClear(d)*100)+' cm over the ground, buried: '+Math.round(lo*100)+' to '+Math.round(hi*100)+'% of its height shows, and its head by '+f1(head*100)+' cm ('+R.length+')');}d.clear=was;}
 
 // ---- at work: walking a slope, eating on it ----
 console.log('at work');

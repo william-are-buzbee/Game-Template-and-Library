@@ -111,8 +111,8 @@ down, and then no velocity at all: it stayed as it was, on its nose. Since v11.2
 to 90° down, up to 2.7 m of a crusher under the sand. Two smaller ones beside it: a sleeper with a rock between it and its cover leant on the rock, off the
 ground, all its rest (it lies down where it is after `LIE.stuck`, 4 s), and a scavenger ate up to a metre over its meal.
 
-**How deep** (`lieAt`). *bury* goes by the body's own height: `REST.bury` (0.4) of it, back to belly on its trunk's capsule, is out of the sand, so its back and
-its eyes show whatever its legs or its clearance are. (It was a share of the clearance, which is how high a body stands: it left a scuttle in the open.) The
+**How deep** (`lieAt`). *bury* goes by the body's own height: `REST.bury` (0.48) of it, back to belly on its trunk's capsule, is out of the sand, so its back,
+its head and its eyes show whatever its legs or its clearance are. (It was a share of the clearance, which is how high a body stands: it left a scuttle in the open.) The
 others rest with the belly on the ground: `BEHAVE` `lie`, × the size, for the four whose clearance carries them over it (eel 0.12, wedge 0.1, hose 0.17, lash
 0.28), and never higher than they stand. `c.low` is the share of its clearance it is at, eased; `c.lay` how it lies (0 not, 1 settling, 2 settled, and then
 nothing is read). `c.sink` under 1 is what the senses read for buried.

@@ -486,7 +486,7 @@ const REST={k:0.45, // the hunger a resting animal hunts at, above ECO.hungry, a
   go:0.35, // the share of its speed it goes to its rest at
   r:24, // m round it a 'cover' rest is looked for in (coverSpot: twelve tries); the open floor where it is when there is none
   arrive:1.5, // m from its rest at which it is there
-  bury:0.4, // the share of its own height a buried body shows over the sand: its back, and the eyes on it (v11.NNN; to v11.462 a share of its clearance, 0.3, which left it standing in the open)
+  bury:0.48, // the share of its own height a buried body shows over the sand: its back, and its head with the eyes on it — at 0.4 a scuttle's head was under and its eyes stood in the sand by themselves (v11.NNN; to v11.462 a share of its clearance, 0.3, which left it standing in the open)
   lift:2, // m over the floor, plus its size, that a 'hover' rest holds at the least
   slow:0.45, // the share of its cruise a 'slow' rest keeps up
   school:0.45}; // the share of its speed a settled school's member keeps
