@@ -1,0 +1,90 @@
+# EATING.md — how the animals eat, and what becomes of a body
+
+**Status (31 December 2026): written down; nothing of it built yet.** Downstream of `CLADES.md` (no hinged jaw anywhere on the planet; every mouth a ring) and
+`COMBAT.md` (what a bite cuts, what a hold does). What dies and of what is theirs; what is seen of it is this file's.
+
+The person, 31 December 2026: *"Eating is unclear, like what the larger fatter fish are eating, it's needing some kind of visual or something"*; *"All animals must be able to
+visually feed themselves and have particle effects showing that they ate, that the food they ate dissapeared (or became smaller), etc. This includes filter feeders"*; *"a
+physical eating of a body is better than it turning sideways and then disappearing"*; *"If an animal has a tiny mouth and no jaw, it must have some ability to consume it's prey, so that has to
+be figured out"*.
+
+## 1. Five ways to eat
+
+None of them needs a hinge. A body too big to swallow is taken in pieces, so a small mouth eats as well as a large one: it takes longer.
+
+| way | how it works | what is seen |
+|---|---|---|
+| **swallow** | the ring of petals or arms opens, shuts round the prey and draws it in | the prey goes into the mouth and is gone inside a moment |
+| **tear** | the edge is set in, the head shakes and pulls back, a piece comes away | the shake, the piece in the mouth, blood, a scrap or two that sink |
+| **crush** | hard plates close from every side and grind | short slow bites, crumbs |
+| **rasp** | a rough disc or a rake is drawn over a surface | the mouth held against it, small quick strokes, a thin puff |
+| **strain** | water or sand is passed through a comb or a net, and what stays on it is carried to the mouth | grains gathered on the comb and brought in |
+
+## 2. Every kind
+
+The first way is for its own food, the second, where there is one, for a body. *Italics*: the rules give the kind no such food; the row says what its body is made for.
+
+| kind | its food | way | mouth across | what is seen |
+|---|---|---|---|---|
+| **Ringmouths** | | | | |
+| arrow | flickers, darters, sifters, scuttles | tear | 16 cm | a flicker is taken whole; anything longer is held on the arms and nipped into pieces by the beak |
+| soarer (not in the world yet) | small fish at the surface | tear | 4 cm | caught in the grasp arms, eaten on the wing in nips |
+| lurker | what passes its hole | swallow, tear | 90 cm | arms over the prey, under the web, gone; a grazer in pieces |
+| great | grazers, eels, ploughs | tear | 1.2 m | arms hold, the beak takes a piece at a time |
+| ortho | needles, darters, pickers whole; grazers | tear | 40 cm | the same, from a small beak: many small pieces |
+| plumb | anything under it; carrion | tear | 54 cm | drawn up on the arms into the ring |
+| quill | flickers whole, darters, needles | tear | 12 cm | the same, small |
+| rasp | the turf on the rock; carrion | rasp, rasp | 18 cm | the shell rocks as the disc works; a green puff (*next*); on a body, a pale patch and a thin cloud |
+| watcher | *a scavenger that looks first* | tear | 28 cm | two arms hold a bit up to the beak |
+| veil | the swarms | strain | 2.8 m | the net of arms closes on the grains and is wiped at the beak, an arm at a time (*next*) |
+| pall | *what sinks: the net of webbed arms catches falling grains* | strain | 1.1 m | the net shuts slowly on what has fallen in it (*next*) |
+| **Slowbloods** | | | | |
+| darter, glim | *the plankton, a grain at a time* | strain, swallow | 14, 12 cm | a school picks at the grains; each a dart and a snap (*next*) |
+| needle | flickers whole; darters and sifters in pieces | swallow, tear | 10 cm | the point goes in, the thin head shakes the piece loose |
+| grazer | the turf and the weed's skin | rasp | 1.1 m | head down, the rakes work, green bits drift (*next*) |
+| eel | darters, flickers, sifters | swallow, tear | 56 cm | whole, or the saw and a turn of the body |
+| ridge | pickers and ploughs whole; grazers | tear | 1.4 m | the saw, two shakes, a pull, a piece the size of its mouth |
+| basker | pickers, needles, cinders whole; grazers | tear | 1.5 m | the same, slower |
+| abyssal | combs and orthos whole; hoops | tear | 2.7 m | the same, a mouthful of tonnes |
+| stone | pickers, rasps, ploughs whole; grazers | swallow, tear | 1.6 m | the mouth opens, the water and the prey go in |
+| crusher | rasps, scuttles, wedges; carrion | crush, crush | 1.6 m | the shell cracked in the plates, crumbs, the soft part swallowed |
+| hoop | the swarms | strain | 3.5 m | swims with its ring held open, grains streaming in (*next*) |
+| **Hingeshells** | | | | |
+| scuttle | the turf; carrion | rasp, tear | 26 cm | claws to mouth, quick; on a body small pinches |
+| wedge | the crust in the surf; carrion | rasp, tear | 28 cm | the same |
+| cinder | the seep's mats; carrion | rasp, tear | 42 cm | the same |
+| plough | the sand | strain | 32 cm | a furrow, silt out behind (*next*) |
+| tread | the mud | strain | 70 cm | the row of combs sweeping, silt (*next*) |
+| picker | what sinks | tear | 12 cm | long mouthparts, pinch and lift |
+| flicker | *grains off the water and off the blades* | strain | 4 cm | the leg hairs beat them in (*next*) |
+| sifter | the swarms | strain | 16 cm | the two combs swept to the mouth by turns (*next*) |
+| comb | the swarms | strain | 1.2 m | the same, large and slow (*next*) |
+| ram | a stunned shoal, and the swarms | crush, strain | 1.5 m | picks up what the blow left |
+| trap | flickers, darters, needles; scuttles | crush | 40 cm | the folded claws hold it on the mill |
+| hood | the same, arrows and rasps | crush | 66 cm | the same, from below |
+| lash | needles, arrows, darters | crush | 66 cm | the whips bring it down to the mill |
+| hook | flickers, darters, needles | crush | 22 cm | hangs, and eats it in its claws |
+| hose | flickers and darters off the stalks | crush | 26 cm | the claw on its trunk passes it back |
+| relict | pickers | crush | 40 cm | the same |
+| sickle | needles whole; grazers | crush, tear | 94 cm | the spears pull it onto the ring of plates |
+| **Drifters** | | | | |
+| jelly, deepbell | what touches them | swallow | — | stung, drawn up under the bell, dissolved there |
+| sailer, greatsailer | what touches the lines | swallow | — | hauled up the line to the float |
+| **Swarm** | — | — | — | it is the food: thinner where it has been eaten |
+
+The small mouths, then: the arrow (16 cm), the quill (12), the needle (10) and the hose (26) meet prey wider than their mouths. Each has an edge or a claw, and **tear** or **crush** is how it eats it. No
+animal on the list is left without a way.
+
+## 3. A body
+
+A dead animal is a body with a weight (tonnes of flesh, the number the rules had) until it has been eaten.
+
+- **It goes limp.** It keeps the way it was going and slows as a thing of its shape does: far along its own length, not far broadside. It turns slowly over as it sinks. Arms, petals and lines trail
+  after it by their own weight, the tail droops. It sinks by its build: a shell at about 2 m/s, armour 1.5, a fat finback 1, a bell a quarter.
+- **It comes to rest** on the ground on its flank, along the slope, no part of it under the sand; on a slope steeper than about 35° it slides on down. The waves roll it in the shallows and up the beach; on land it lies.
+  Then it settles and costs nothing until something moves it.
+- **It is eaten in an order**: tail, fins, legs, arms; then the trunk, from the tail forward (a shelled one from the mouth back into its shell), a slice to a mouthful. What is hard is left: a slowblood's
+  backbone, ribs and head, a ringmouth's shell or the pen in its back, a hingeshell's plates. How much of it is left is the rules' own number and nothing else, so the picture and the weight agree, and a
+  half-eaten body in a save is that number.
+- **The hard parts stay** where they are for ten minutes after the flesh is gone, and go under the sand when nobody is near.
+- With nothing at it a body rots away over about 36 minutes of play, in the same order, a bit falling off at a time.
