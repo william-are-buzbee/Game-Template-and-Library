@@ -161,6 +161,7 @@ dist.js; `archive/` old docs kept whole; `parked/` code kept out of the game, un
 | small.js | the reef's small life, in the first bay: the ground cover that fills the gaps on the floor, and the small animals under the big shapes and at their feet, the ringed one among them (v11.460, v11.463, `CORAL.md` "The small life") |
 | great.js | the small life grown large, each in a gap with room for it, the budding tulip, and the cones and burrs on boulders, trunks, undersides and walls; in the first bay (v11.463, `CORAL.md` "The small life") |
 | coral.js | the reef's living skin (v11.404, `CORAL.md`): its pieces, the pieces of a cell, which are drawn, what a body meets; where it grows is world.js `RF`, `reefAt` |
+| cabbage.js | the cabbage rose grown large: grown ones a man's height across and a rare old one of 5 to 8 m, in the green water of every reef (v11.NNN, `CORAL.md` "The small life", "The old roses"); asked last of all that stands, so it moves nothing large |
 | creatures_defs.js | `DEFS` (roles, behaviour, `defPhysics`), `SPAWN`, `ROSTER` |
 | creatures_ai.js | spawning, LOD, behaviour by role, hunger, the clock and the risk (v11.228), carcasses, eggs, the frame's update |
 | chunks.js | cell streaming: grid, terrain, flora placement (`settleOn`, `clearOf`), the pools `POOLS`, solids, spawns, culling, `ORIGIN` |
