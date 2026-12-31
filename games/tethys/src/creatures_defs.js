@@ -125,7 +125,7 @@ for(const k in DEFS)if(SPECS[k])defPhysics(DEFS[k],SPECS[k]);
 const BEHAVE={
   // ringmouths: high metabolism and the ring's eyes; the night is the cephalopods'
   arrow:{act:[0.15,0.9,1],rest:'hover',insp:'stand',eye:'night',pack:true,ink:true}, // the squid's: in a loose hover by day, hunting the ribbons at dusk and through the night; v11.230: a pack (PACK) that inks when held (INK)
-  ortho:{act:[0.3,0.8,1],rest:'hover',insp:'stand'}, // the slope's spear: about at dusk and in the dark, held in the current by day
+  ortho:{act:[0.3,0.8,1],rest:'hover',insp:'stand',spear:true}, // the slope's spear: about at dusk and in the dark, held in the current by day; v11.NNN: a mind of its own (spear: orthos.js) — it looks, it hunts in a pack, it comes up the slope with the dark
   great:{act:[0.8,0.3,0.6],rest:'hover',insp:'stand'}, // the shelf's coil: by day; it holds still in the water at night; v11.230: a hunter, a ringmouth's look
   plumb:{act:[0.4,1,1],scav:150}, // its post at the wall (HANG): the layer it eats comes up at night, and it drops readily then; by day only the hungry drop. v11.230: hungry at night it leaves the wall to forage (PLUMB), and smells carrion from 150 m down the current (the nautilus's nose: it finds bait by odour from far off)
   quill:{act:[1,0.3,0.6]}, // the lit weed's (the shrimpfish feeds by day among the spines)
@@ -176,7 +176,7 @@ const EYE_K={ring:[-10.5,-5.5],two:[-10,-6],stalk:[-9,-5],night:[-11,-7],deep:[-
 // motion is the school's); nor the player, whose cold is the loop's (DIRECTION decision 2) and the person's to place
 const THERM_F={ecto:0.25,mixo:0.8,giga:0.85,torpid:0.75};
 const EYE_CLADE={ringmouths:'ring',slowbloods:'two',hingeshells:'stalk'},LAT_CLADE={ringmouths:1.3,slowbloods:2.0,hingeshells:1.6,drifters:0};
-for(const k in DEFS){const d=DEFS[k],sp=SPECS[k],b=BEHAVE[k]||{};if(b.act!==undefined)d.act=b.act;if(b.rest!==undefined)d.rest=b.rest;if(b.insp!==undefined)d.insp=b.insp;if(b.scav!==undefined)d.scav=b.scav;d.pack=b.pack||undefined;d.ink=b.ink||undefined;d.herd=b.herd||undefined;d.bask=b.bask||undefined;d.foray=b.foray||undefined;d.tidal=b.tidal||undefined;d.strand=b.strand||undefined;d.layer=b.layer||undefined;d.lie=b.lie;if(!sp)continue; // v11.230: scav, pack, ink (the ringmouths' pass); v11.231: herd, bask, foray (the slowbloods')
+for(const k in DEFS){const d=DEFS[k],sp=SPECS[k],b=BEHAVE[k]||{};if(b.act!==undefined)d.act=b.act;if(b.rest!==undefined)d.rest=b.rest;if(b.insp!==undefined)d.insp=b.insp;if(b.scav!==undefined)d.scav=b.scav;d.pack=b.pack||undefined;d.spear=b.spear||undefined;d.ink=b.ink||undefined;d.herd=b.herd||undefined;d.bask=b.bask||undefined;d.foray=b.foray||undefined;d.tidal=b.tidal||undefined;d.strand=b.strand||undefined;d.layer=b.layer||undefined;d.lie=b.lie;if(!sp)continue; // v11.230: scav, pack, ink (the ringmouths' pass); v11.231: herd, bask, foray (the slowbloods')
   d.thermF=sp.clade==='slowbloods'&&d.role!=='boid'&&d.role!=='player'?THERM_F[b.therm||'ecto']:undefined;
   d.dens=sp.clade==='hingeshells'&&d.rest==='cover'||undefined;d.hinge=sp.clade==='hingeshells'&&!!d.strike&&d.role==='hunter'||undefined; // v11.232: a hingeshell that rests in cover keeps a den (DEN); one that strikes hunts by the strike alone (HINGE)
   const e=b.eye||EYE_CLADE[sp.clade];d.eye=e?EYE_K[e]:undefined;d.lat=b.lat!==undefined?b.lat:LAT_CLADE[sp.clade]||0;d.freeze=b.freeze||undefined;}
