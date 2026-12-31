@@ -19,6 +19,12 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+# one run per pull request, and one for main: a newer push stops the run it replaces. On main the newest run holds every merge
+# before it, so nothing goes unchecked; without this, five merges in a row were five full runs sharing the same 20 machines with
+# every open pull request (docs/decisions.md, 34).
+concurrency:
+  group: check-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 env:
   # on a pull request, compare with the branch it goes into; on main, nothing (everything runs)
   CHANGED: ${{ github.event_name == 'pull_request' && format('--changed=origin/{0}', github.base_ref) || '' }}
