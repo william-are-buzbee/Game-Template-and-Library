@@ -62,10 +62,19 @@ const APRON_L=[2000,1.3,11100]; // the floor's supply (v11.97/v11.102, apronR be
 // into it — a shaft 60–150 m across and 60–160 m deep in one 2.5 km cell of four (the Great Blue Hole is 318 m across and 124 m deep, Dean's
 // 202 m). lagoonF(x, z, floor, top): the floor there, on h alone (the smooth surface keeps the flat, so the knolls read as relief and the holes
 // as hollows); the model's atolls, banks and barriers and the plateau's platform take it, ours does not
+// The patch reefs (v11.NNN, CORAL.md "The patch reefs"). Before that every rise in a lagoon was sand from its foot to its top, since a lagoon's floor is, and its top stood 2 m under the
+// mean sea, dry at every low tide: so of a thousand reefs none had a reef on it. A reef grows from the floor to the low water. So what stands up out of the floor is reef rock (LGR[0], how much
+// of the ground here is), its top the lowest tide's less the metre the living reef adds (reefLand); and it is many reefs grown into one, some of them behind the rest, with sand where none has grown.
+// low: how high the rock comes; up: the metres a rise must stand over the floor to be a reef and not a heap; k: of its height, where the rubble of its foot begins, and the rock, and where all is rock; hard: the ground's kind on it (1 is bare rock);
+// f: the noise that parts it, 1/m; edge: how far that moves the foot in and out; cut: where in that noise its hollows end and the rock begins, dig: how deep they lie under it; lag: from where to where in it a reef has come up to the low water, and how far down those are that have not
+// back: the heads on the sand behind a rim's crest, where the waves that come over it bring them water (LGR[1], how near behind the crest): their noise, how much of it is reef just behind the crest and at the sand's far edge, and how soft
+const PR={low:-5.9,up:[0.4,1.6],k:[0.04,0.16,0.42],hard:0.95,f:1/110,edge:0.5,cut:[0.39,0.52],dig:2.2,lag:[0.47,0.72,4.5],back:[1/150,0.5,0.8,0.1]};const LGR=new Float64Array(2);let PR_OLD=false; // PR_OLD: the ground as it was without all this, which the shore of the last ice age is cut in (osNode): the reefs grew after it
+function reefUp(x,z,floor,top,k){const P=PR,t=Math.min(top,P.low);LGR[0]=0;if(PR_OLD)return k>0?lerp(floor,Math.max(floor,top),k):floor;if(!(k>0)||t<=floor)return floor;const n=fbm(x*P.f+61.7,z*P.f+17.3,3),e=k+(n-0.5)*P.edge*Math.min(1,k*8)*(1-smooth(0.5,1,k)),o=smooth(P.cut[0],P.cut[1],n);
+  LGR[0]=smooth(P.up[0],P.up[1],t-floor)*(0.5*smooth(P.k[0],P.k[1],e)+0.5*smooth(P.k[1],P.k[2],e))*o;return lerp(floor,t-Math.min(1,(t-floor)/12)*(P.dig*(1-o)+P.lag[2]*(1-smooth(P.lag[0],P.lag[1],n))),k);}
 const LAGF={f:0.0018,lo:0.7,hi:0.8,cl:0.08,cf:1/7000,dl:0.1,dd:[35,60],cell:2500,p:0.25,r0:60,r1:150,d0:60,d1:160}; // v11.145: the knolls clustered (lo ±cl over 1/cf m: Earth's lagoons' patch reefs come in fields, not sprinkled); v11.146: fewer and larger (f 0.004, lo 0.66 to v11.145), and fewer still in a deep lagoon's basins (lo +dl over dd m of water)
-function lagoonF(x,z,floor,top){const L=LAGF,q=fbm(x*L.f+401,z*L.f+211,2),lo=L.lo+L.cl*(fbm(x*L.cf+57,z*L.cf+133,2)-0.5)*4+L.dl*smooth(L.dd[0],L.dd[1],top-floor);let h=floor;if(q>lo)h=lerp(floor,Math.max(floor,top-2),smooth(lo,lo+L.hi-L.lo,q));
+function lagoonF(x,z,floor,top){const L=LAGF,q=fbm(x*L.f+401,z*L.f+211,2),lo=L.lo+L.cl*(fbm(x*L.cf+57,z*L.cf+133,2)-0.5)*4+L.dl*smooth(L.dd[0],L.dd[1],top-floor);let h=floor;LGR[0]=0;if(q>lo)h=reefUp(x,z,floor,top-2,smooth(lo,lo+L.hi-L.lo,q));
   const ci=Math.floor(x/L.cell),cj=Math.floor(z/L.cell);if(hash(ci&255,cj&255)<L.p){const hx=(ci+0.2+0.6*hash((ci+101)&255,(cj+57)&255))*L.cell,hz=(cj+0.2+0.6*hash((ci+13)&255,(cj+211)&255))*L.cell,r=L.r0+(L.r1-L.r0)*hash((ci+7)&255,(cj+3)&255),d=Math.hypot(x-hx,z-hz);
-    if(d<r)h=Math.min(h,floor)-(L.d0+(L.d1-L.d0)*hash((ci+29)&255,(cj+91)&255))*smooth(r,0.7*r,d);}return h;}
+    if(d<r){LGR[0]*=smooth(0.6*r,r,d);h=Math.min(h,floor)-(L.d0+(L.d1-L.d0)*hash((ci+29)&255,(cj+91)&255))*smooth(r,0.7*r,d);}}return h;}
 // v11.154 (analysis_archipelago §10.12; the person, 15 Nov 2026: "Go with 1 and 2 together, measure first"): the ninth sheet found the chain by
 // "a marbling effect inside the cyan" — measured (test/measures.js lagoons), our lagoons one depth (p10 −49 to −54 m, p50 −42 to −46) stippled by
 // knolls of one size, Earth's shallows p50 −15 to −27, p90 −7 to −14, relief at 1–8 km as much as under 1 km. Two things Earth's have and ours did
@@ -78,12 +87,12 @@ function lagoonF(x,z,floor,top){const L=LAGF,q=fbm(x*L.f+401,z*L.f+211,2),lo=L.l
 // model's records only; the platform keeps lagoonF
 const BACKREEF={on:true,k:0.15,w:[300,3500],ww:[0.35,1.2],flat:[3,7],in:0.5,nf:1/2500};
 const LAGM={f:0.0007,oct:4,lo:0.62,cl:0.08,cf:1/9000,ret:{f:1/3200,w:0.07,lo:0.35},bA:9,bf:1/5000,dl:0.08};
-function apronF(fl,top,dIn,wA,x,z){if(!BACKREEF.on||!(wA>0))return fl;const A=BACKREEF,n=fbm(x*A.nf+19.7,z*A.nf+3.1,2),w=wA*(0.55+0.9*n),at=top-A.flat[0]-(A.flat[1]-A.flat[0])*n;return at>fl?lerp(at,fl,smooth(A.in*w,w,dIn)):fl;}
+function apronF(fl,top,dIn,wA,x,z){LGR[1]=0;if(!BACKREEF.on||!(wA>0))return fl;const A=BACKREEF,n=fbm(x*A.nf+19.7,z*A.nf+3.1,2),w=wA*(0.55+0.9*n),at=top-A.flat[0]-(A.flat[1]-A.flat[0])*n;if(!(at>fl))return fl;LGR[1]=1-clamp(dIn/w,0,1);return lerp(at,fl,smooth(A.in*w,w,dIn));}
 function apronW(r,e){return clamp(BACKREEF.k*r,BACKREEF.w[0],BACKREEF.w[1])*lerp(BACKREEF.ww[0],BACKREEF.ww[1],Math.max(0,e));}
 function lagoonM(x,z,floor,top){const L=LAGM,d=top-floor,b=L.bA*clamp(d/40,0.3,1.2)*(fbm(x*L.bf+77.1,z*L.bf+31.9,3)-0.5)*2.4;floor-=b;
   const q=fbm(x*L.f+401,z*L.f+211,L.oct),lo=L.lo+L.cl*(fbm(x*L.cf+57,z*L.cf+133,2)-0.5)*4+L.dl*smooth(35,60,top-floor),rn=fbm(x*L.ret.f+13.3,z*L.ret.f+87.7,2),rt=1-Math.abs(2*rn-1); // rt 1 on the network's lines
-  let k=smooth(lo,lo+0.12,q);const kr=smooth(1-L.ret.w,1-L.ret.w*0.3,rt)*smooth(L.ret.lo,L.ret.lo+0.15,q);if(kr>k)k=kr;let h=floor;if(k>0)h=lerp(floor,Math.max(floor,top-2-6*(1-q)),k);
-  const hole=floor-lagoonF(x,z,floor,-1e9);return hole>0?Math.min(h,floor)-hole:h;} // the blue holes lagoonF's (its knolls none with top −1e9)
+  let k=smooth(lo,lo+0.12,q);const kr=smooth(1-L.ret.w,1-L.ret.w*0.3,rt)*smooth(L.ret.lo,L.ret.lo+0.15,q);if(kr>k)k=kr;const bk=LGR[1],P=PR.back;let t=top-2-6*(1-q);if(bk>0&&!PR_OLD){const lb=lerp(P[2],P[1],bk),kb=smooth(lb,lb+P[3],fbm(x*P[0]+9.1,z*P[0]+53.7,2));if(kb>k){k=kb;t=top;}}const h=reefUp(x,z,floor,t,k),up=LGR[0];
+  const hole=floor-lagoonF(x,z,floor,-1e9);LGR[0]=hole>0?0:up;return hole>0?Math.min(h,floor)-hole:h;} // the blue holes lagoonF's (its knolls none with top −1e9)
 const CARB={base:-1000,A:30,sp:320,k:0.75};
 const REEF_LEE={D:50,F:120000}; // v11.128 (analysis_archipelago §3.3, §5 #9; v11.127's law): a reef's crest under the sea in its own lee by D·(1 − e^(−fetch/F)) m, the fetch the run of its own shallows upwind — Saya de Malha's west 50–55 m behind 230 km of bank, an atoll's lee a few metres; the platform's (region.js RG_PL_K.leeD, leeF) and the atolls' rims and the barriers alike
 // the condition fields, by index in sample().f
@@ -463,7 +472,7 @@ const AGE={act:{b:[2.3,3.4],off:0.6,coast:0.5,fl:[0.3,2.3],cd:[0.5,1.5],rf:[1,2.
 // Where a reef's fill meets the old volcano standing out of it (v11.400): a lagoon's sand lies to a level and thins to a feather edge, so its cover comes in over its first d m of depth, and the rock is the volcano's own until the reef over it is 4 to 12 d thick. To v11.398 all of it
 // changed at once where the depth passed 0: a switch no grid follows, so the edge of each outcrop was a zig-zag from point to point, and its rock went from the reef's pale to basalt just inside it, a pale rim (the person, 28 Dec 2026, on m122's lagoon)
 const LAG_FE={d:0.25};
-const _islNew=()=>({isl:0.5,bare:0.5,carb:0.5,h:0.5,hs:0.5,rw:0.5,cw:0.5,young:0.5,age:0.5,heat:0.5,lag:0.5,rimK:0.5,rimA:0.5,pass:0.5,shelfEdge:0.5,upW:0.5,expoW:0.5,lime:0.5,gone:0.5,ws:0.5,wth:0.5,sand:0.5,rock:0.5}),_islA=_islNew(),_islB=_islNew(); // the islands' intermediates for the fields: the winner's and a spare, reused (nothing allocates per sample) — v11.148: both one shape from the start, every field a double (the 0.5s are never read: islandH or sample()'s open-water line writes each before it is; integers here made the engine re-type the fields mid-run, a tenth slower)
+const _islNew=()=>({isl:0.5,bare:0.5,carb:0.5,h:0.5,hs:0.5,rw:0.5,cw:0.5,young:0.5,age:0.5,heat:0.5,lag:0.5,rise:0.5,rimK:0.5,rimA:0.5,pass:0.5,shelfEdge:0.5,upW:0.5,expoW:0.5,lime:0.5,gone:0.5,ws:0.5,wth:0.5,sand:0.5,rock:0.5}),_islA=_islNew(),_islB=_islNew(); // the islands' intermediates for the fields: the winner's and a spare, reused (nothing allocates per sample) — v11.148: both one shape from the start, every field a double (the 0.5s are never read: islandH or sample()'s open-water line writes each before it is; integers here made the engine re-type the fields mid-run, a tenth slower)
 // the island's ground in its own frame (lx,lz local, scaled) and the intermediates the conditions read, into `o`
 // a record's angular noises as tables (v11.102): the model's records carry theirs (R.an, region.js), a sixth of islandH's cost each; ours and
 // the giant compute theirs, so their doubles stay v11.101's. AN_K: islandH's six [frequency, seed] in the order anT's k reads them
@@ -718,14 +727,14 @@ function islandH(R,x,z,o,plx,plz){
       h+=CARB.A*capZ*amp*(s-0.4);carb=capZ*smooth(0.45,0.8,s);}}
   if(R.rimR!==undefined)lime=smooth(CARB.base,CARB.base+150,hSmooth); // v11.396: a reef's own record is limestone to its cap's foot
   // the caldera: a flat sandy floor at -22 inside a rim of land broken by passes (the passes run at -14: the lagoon's flushing)
-  let lag=0,rimA=0,rimK=0;
+  let lag=0,rise=0,rimA=0,rimK=0;
   // v11.128 (analysis_archipelago §3.3; the person, 13 Nov 2026: "the atolls' rims by the wind"): a model reef's rim by its side — windward (the shore the
   // waves strike, expoW) a broader flat at the reef's top, its passes fewer, the islets; in its own lee the crest under the sea by the chord of its lagoon
   // upwind (REEF_LEE), its islets gone with its depth and its passes more (Earth's atolls: the windward motu, the leeward reef flat submerged and cut by
   // passes). To v11.127 the islets and passes fell by the angular noise alone. No R.patch: ours' basalt rim, to v11.279 (no record now)
   const rwe=R.patch?2*expoW-1:0,rW=R.patch?R.rimW*(0.7+0.6*Math.max(0,rwe)):R.rimW,rdL=R.patch?Math.max(0,Math.min(REEF_LEE.D*(1-Math.exp(-2*R.rimR*Math.max(0,-rwe)/REEF_LEE.F)),R.rimH-R.lagH-15)):0;
   if(R.rimR!==undefined){lag=smooth(R.rimR-rW*0.4,R.rimR-rW*1.6,rw); // a record without a rim has no lagoon and no passes (v11.62: the giant)
-    if(lag>0){const fl=R.lagH+1.5*(fbm(lx*0.02+5+ns,lz*0.02+3,2)-0.5)*2;h=lerp(h,R.patch?lagoonM(x,z,apronF(fl,R.rimH-rdL,R.rimR-rW*0.4-rw,apronW(R.rimR,rwe),x,z),R.rimH):fl,lag);} // v11.154: the apron and the floor by many scales // v11.123: the model's reefs' patch reefs and blue holes (R.patch); ours' floor as it was
+    if(lag>0){const fl=R.lagH+1.5*(fbm(lx*0.02+5+ns,lz*0.02+3,2)-0.5)*2;h=lerp(h,R.patch?lagoonM(x,z,apronF(fl,R.rimH-rdL,R.rimR-rW*0.4-rw,apronW(R.rimR,rwe),x,z),R.rimH):fl,lag);if(R.patch)rise=LGR[0];} // v11.154: the apron and the floor by many scales // v11.123: the model's reefs' patch reefs and blue holes (R.patch); ours' floor as it was
     rimK=smooth(R.rimR-rW,R.rimR-rW*0.3,rw)*smooth(R.rimR+rW,R.rimR+rW*0.3,rw);
     const mm=R.rimM?rgAng(R.rimM,a):1;if(R.rimM)rimK*=mm;
     if(rimK>0)rimA=smooth(0.3-0.15*rwe,0.62-0.15*rwe,0.5+0.5*(an?anT(an,5,aw):angN(caw,saw,2.4,77+ns))); // v11.148: the passes' noise only on the rim's band — off it rimK is 0 and everything that reads rimA is multiplied by it (o.pass a zero either way; o.rimA itself, which nothing reads, is 0 off the band where it was the noise) // v11.123: the arc of the rim inside another's lagoon is none (region.js rgMargins)
@@ -740,14 +749,14 @@ function islandH(R,x,z,o,plx,plz){
     const bm=R.rimM?rgAng(R.rimM,a):1,ck=crK*bm,bl=(1-bm)*smooth(br-bw*1.6,br-bw*0.4,rw)*smooth(br+bw*1.6,br+bw*0.4,rw); // v11.123: one margin; the lagoon's features
     let rp=ra,dp=0;if(R.vly){const pw=smooth(0.2,0.6,_vy.m);rp=ra*(1-pw);dp=1.5*R.vly.ic*pw*ck;} // v11.151: a pass where a master's channel meets the reef (its depth the channel's), the lagoon's floor vlyLag's
     const c=lerp(lerp(rw<=br?lerp(bt-14,R.vly?vlyLag(R,B,x,z,n1,rw,br,be):lagoonM(x,z,apronF(B.lag+1.5*n1,bt,br-bw*0.4-rw,apronW(B.r,be),x,z),B.top),inK):bt-14-(rw-br)*B.s,bt+lerp(1.5*n1,2.5+3.5*n1,smooth(-8,-1,bt)),ck*rp)-3*(1-rp)*ck-dp,B.lag,bl);
-    if(c>hSmooth)hSmooth=c;if(c>h){const u=smooth(0,LAG_FE.d,c-h),v=Math.max(ck,smooth(LAG_FE.d*4,LAG_FE.d*12,c-h));h=c;lag=inK*u;rimK=ck*u;rimA=rp;lime=lerp(lime,1,v);gone*=1-v;}} // v11.400 (LAG_FE): the fill thins to nothing against the rock that stands out of it
+    const lr=rw<=br&&inK>0?LGR[0]:0;if(c>hSmooth)hSmooth=c;if(c>h){const u=smooth(0,LAG_FE.d,c-h),v=Math.max(ck,smooth(LAG_FE.d*4,LAG_FE.d*12,c-h));h=c;lag=inK*u;rise=lr;rimK=ck*u;rimA=rp;lime=lerp(lime,1,v);gone*=1-v;}} // v11.400 (LAG_FE): the fill thins to nothing against the rock that stands out of it
   // a seamount's summit (v11.102; the sill's summits' rule of v11.58): swept bare by the current over its upper 200 m, the ooze lying only in
   // the hollows of a noise; R.bare is the summit's height
   // and knobbed (v11.102): pillow mounds and small cones R.knob high on the summit's upper 200 m, on h alone, so they read as relief (the gardens
   // and the mounds on them, DEEP §3: the sill's knobs did this to v11.101)
   let bare=0;if(R.bare!==undefined){const zone=smooth(R.bare-260,R.bare-140,h);bare=zone*smooth(0.3,0.5,fbm(lx*0.004+44+ns,lz*0.004+19,2));if(R.knob&&zone>0)h+=R.knob*zone*smooth(0.5,0.75,fbm(lx*0.008+17+ns,lz*0.008+63,3));}
   o.isl=smooth(R.fade[1],R.fade[0],rw); // the island's influence here (v11.102: sample blends every record's)
-  o.bare=bare;o.carb=carb;o.h=h;o.hs=hSmooth;o.rw=rw;o.cw=cw;o.young=young;o.age=age;o.heat=heat;o.lag=lag;o.rimK=rimK;o.rimA=rimA;o.pass=(1-rimA)*rimK;o.shelfEdge=smooth(T.r0-50,T.r0+30,rw)*smooth(T.r1+150,T.r1-50,rw);o.upW=upW*(1-shc);o.expoW=expoW*(1-shw);
+  o.bare=bare;o.carb=carb;o.h=h;o.hs=hSmooth;o.rw=rw;o.cw=cw;o.young=young;o.age=age;o.heat=heat;o.lag=lag;o.rise=rise;o.rimK=rimK;o.rimA=rimA;o.pass=(1-rimA)*rimK;o.shelfEdge=smooth(T.r0-50,T.r0+30,rw)*smooth(T.r1+150,T.r1-50,rw);o.upW=upW*(1-shc);o.expoW=expoW*(1-shw);
   o.sand=sand;o.rock=rock;o.lime=lime;o.gone=gone+vcut;o.ws=R.ws===undefined?0:R.ws;o.wth=Math.max(age,R.dead||0); /* v11.396: the rock (FI above) */
   return h;
 }
@@ -878,8 +887,8 @@ function sample(x,z,out){
     _isE[q]=1;if(w.isl>0){iS+=w.isl;iU+=w.isl*w.upW;iP*=1-w.isl;iN++;iU1=w.upW;iI1=w.isl;}}
   for(let q=0;q<n;q++){if(_isE[q])continue;const i=_isI[q],R=ISLANDS[i];if(_isL[i]>R.fade[1]/0.84)continue; // the rest: their influence alone (v11.135: by their own radius)
     const own=_isO[i]===1,w=islandW(R,x,z,own?_isX[i]:undefined,own?_isZ[i]:undefined);if(w.isl>0){iS+=w.isl;iU+=w.isl*w.upW;iP*=1-w.isl;iN++;iU1=w.upW;iI1=w.isl;}}
-  if(!best){o.rw=rNear;o.carb=0;o.cw=0;o.young=0;o.age=AGE.sea;o.heat=0;o.lag=0;o.rimK=0;o.rimA=0;o.pass=0;o.shelfEdge=0;o.upW=0;o.expoW=0;o.bare=0;o.lime=0;o.gone=0;o.sand=0;o.rock=0;o.ws=1e4;o.wth=AGE.sea;} // open water: the floor's conditions alone
-  let rw=o.rw,carb=o.carb,cw=o.cw,heat=o.heat,lag=o.lag,rimK=o.rimK,pass=o.pass,shelfEdge=o.shelfEdge,upW=iN===1?iU1:iN?iU/iS:0,expoW=o.expoW,bare=o.bare,young=o.young,age=o.age,lime=o.lime,gone=o.gone,ws=o.ws,wth=o.wth,fan=0; // let since v11.122: the platform below may take them // upW: the blend's (one record alone: its own, to the bit)
+  if(!best){o.rw=rNear;o.carb=0;o.cw=0;o.young=0;o.age=AGE.sea;o.heat=0;o.lag=0;o.rise=0;o.rimK=0;o.rimA=0;o.pass=0;o.shelfEdge=0;o.upW=0;o.expoW=0;o.bare=0;o.lime=0;o.gone=0;o.sand=0;o.rock=0;o.ws=1e4;o.wth=AGE.sea;} // open water: the floor's conditions alone
+  let rw=o.rw,carb=o.carb,cw=o.cw,heat=o.heat,lag=o.lag,rise=o.rise,rimK=o.rimK,pass=o.pass,shelfEdge=o.shelfEdge,upW=iN===1?iU1:iN?iU/iS:0,expoW=o.expoW,bare=o.bare,young=o.young,age=o.age,lime=o.lime,gone=o.gone,ws=o.ws,wth=o.wth,fan=0; // let since v11.122: the platform below may take them // upW: the blend's (one record alone: its own, to the bit)
   // the floor (fl, above) with its hills under every record. Skipped inside a record's core (ours and the
   // giant's 2400: the warped radius is under 2900 there, the flank above -600, the floor under -1040, and smax is exact past its knee — the
   // island is untouched to the bit)
@@ -891,8 +900,8 @@ function sample(x,z,out){
   // are its own — the lagoon's shelter and sand, the rim's rock and passes, the waves and the current by its margin's outward face, the wall's
   // spurs; outside it its influence joins the islands' (the seamount effect: a margin is a coast). Nothing here west of its box (ours, the old
   // square, the ±70.5 km world: it starts 120 km east)
-  if(!core&&RG_PL){const pg=rgPlat(x,z,_plO,flo);if(pg>-1e8){const P=_plO;isl=1-(1-isl)*(1-P.isl);
-    if(pg>=h){h=pg;if(P.hs>hSmooth)hSmooth=P.hs;lag=P.lag;rimK=P.rimK;pass=(1-P.rimA)*P.rimK;carb=P.carb;expoW=0.5-0.5*(P.nx*WIND_C+P.nz*WIND_S);upW=0.5-0.5*(P.nx*CUR_C+P.nz*CUR_S);
+  if(!core&&RG_PL){LGR[0]=0;const pg=rgPlat(x,z,_plO,flo);if(pg>-1e8){const P=_plO;isl=1-(1-isl)*(1-P.isl);
+    if(pg>=h){h=pg;if(P.hs>hSmooth)hSmooth=P.hs;lag=P.lag;rise=LGR[0];rimK=P.rimK;pass=(1-P.rimA)*P.rimK;carb=P.carb;expoW=0.5-0.5*(P.nx*WIND_C+P.nz*WIND_S);upW=0.5-0.5*(P.nx*CUR_C+P.nz*CUR_S);
       bare=0;cw=0;young=0;age=AGE.sea;heat=0;lime=1;gone=0;wth=AGE.sea;shelfEdge=smooth(-200,-60,pg)*smooth(-20,-60,pg);rw=1e9;}}}
   if(!core&&RG_SAD){const sg=rgSad(x,z);if(sg>-1e8){const K=RG_SAD_K,sk=BASIN.knee,sS=smooth(-K.sh-K.b0,-K.sh-K.b0-300,sg),sH=(RG_GR?0.6:1)*grH; /* v11.280: to v11.279 both eased off within 4.5 km of the origin, round ours */
     if(!(h-sk-(sg+RG_STEP.up*RG_STEP.H+RG_STEP.cone.h1+Math.max(0,sH+K.rough)*sS*(RG_STEP.on?RG_STEP.hk:1))>0.001)){const sb=rgStep(sg,x,z),r=smax(h,sb+(sH+K.rough*(fbm(x*K.rS+61,z*K.rS+17,3)-0.5)*2)*sS*(RG_STEP.on?RG_STEP.hk:1),sk);if(r>h){h=Math.min(r,Math.max(h,FILL_TOP));hSmooth=Math.max(hSmooth,Math.min(sb,h));}}}} /* v11.152: the base stepped (region.js rgStep: flats and scarps), its skip by the most a step raises it */ /* v11.148: where the base with the most its hills and roll can add (the noise at its top) is still a knee under the ground, smax returns the ground itself and nothing here moves: the roll's noise is not taken there (the same doubles) */ // never above FILL_TOP: there the ground is the records' own (v11.114) // v11.143: the saddles' base between neighbours (region.js rgSad), the floor's hills on it and its own roll (rough m over 1/rS; none at its top), met with the ground by the floor's knee (a hard max within 3 km of ours, so its square is the same to the bit: the base is 125 m under it at the nearest) , never raising it past FILL_TOP
@@ -907,7 +916,7 @@ function sample(x,z,out){
   const shelfS=smooth(-75,-12,h);
   let cover=0.1+0.75*smooth(-90,-260,h)+(shelfS>0||!(expoW<=1)?shelfS*(0.65*Math.pow(1-expoW,1.3)+0.25*(fbm(x*0.008+41,z*0.008+23,3)-0.5)*2):0)+0.45*lag; // v11.148: the shelf's sand only where the shelf is — below −75 its weight is 0 and the term a zero added to 0.1 or more, so the power and the noise are not taken (most of the world; the same double. expoW past 1 would make the power NaN: left to the old line)
   if(carb>0)cover-=CARB.k*carb; // the cap's spurs: cemented limestone the current keeps clean (v11.107)
-  let sub=clamp(1-cover,0,1);if(cw>0)sub=lerp(sub,0.66,cw);sub=lerp(sub,0.33,lag); // a collapse's floor and its fan are rubble (v11.283, v11.284; v11.279 ours' fan's); the lagoon floor is sand
+  let sub=clamp(1-cover,0,1);if(cw>0)sub=lerp(sub,0.66,cw);sub=lerp(sub,rise>0?lerp(0.33,PR.hard,rise):0.33,lag); // a collapse's floor and its fan are rubble (v11.283, v11.284; v11.279 ours' fan's); the lagoon floor is sand
   if(o.rock>0)sub=Math.max(sub,o.rock); // v11.398: the coast's fallen ground: rock where it broke, sand where it holds it
   if(o.sand>0)sub=lerp(sub,0.15,o.sand);
   sub=Math.max(sub,rimK); // bare rock: the rim band (v11.280: and to v11.279 ours' dikes' crests and the collapse's blocks)
@@ -938,6 +947,20 @@ const reefHome=(x,z)=>{for(const p of RF.home)if((x-p[0])**2+(z-p[1])**2<p[2]*p[
 const RF_SQ=new Map(),RF_SF=new Float32Array(NF);
 function reefSq(i,j){const key=(i+524288)*1048576+(j+524288);let v=RF_SQ.get(key);if(v!==undefined)return v;v=-1;const B=RF.sq,s0=SWELL[0];rbBare(()=>{for(let k=0;k<16;k++){const f=RF_SF,h=sample((i+(k%4+0.5)/4)*B,(j+(Math.floor(k/4)+0.5)/4)*B,f).h;if(h<RF.top+4&&h>-RF.red[3]-6&&f[FI.nut]<RF.rich[0]+0.04&&f[FI.sub]>RF.hard[0]-0.15)v=Math.max(v,smooth(RF.rich[0],RF.rich[1],f[FI.nut])*smooth(RF.hard[0],0.6,f[FI.sub])*reefOld(f[FI.young]));}});SWELL[0]=s0;if(RF_SQ.size>65536)RF_SQ.clear();RF_SQ.set(key,v);return v;}
 function reefRound(x,z){if(!RF.on)return 0;const u=x/RF.sq-0.5,v=z/RF.sq-0.5,i=Math.floor(u),j=Math.floor(v),q=(a,b)=>Math.max(0,reefSq(a,b));return lerp(lerp(q(i,j),q(i+1,j),u-i),lerp(q(i,j+1),q(i+1,j+1),u-i),v-j);} // how much of a reef's water a place is in: whole among them, gone a square away
+// The bare ring (v11.NNN). What eats weed hides in a reef and will not go far from it, so round each one the grass is cropped to the sand, a pale ring that is seen from space on Earth (Madin and others), and then the grass begins. Outside a lagoon all weeds still go from a whole square of 108 m near a reef (young.js ygLeft): in a lagoon,
+// where every reef stands in grass, that would be a square hole in it. g: the grid it is worked out on, m, n to a side of a tile (one of RF.sq's squares); w: how wide the ring is, by how much of the ground within r m is reef (by: from, to), for more reef hides more of them; soft: the grass thins in over so many metres; at: how good a reef has to be to hide anything
+// paint: whether the ground's colour asks (chunks.js: the cells' does; far off the ring is too narrow to see, and each corner would ask for a tile of its own)
+const GZ={g:9,n:12,w:[5,20],by:[0.05,0.45],r:45,soft:5,at:0.3,paint:false},GZ_R=new Map(),GZ_C=new Map(),GZ_F=new Float32Array(NF);
+// how well a reef does at each place of a tile, or null where there is none
+function gzRock(i,j){const key=rbKey(i,j);let T=GZ_R.get(key);if(T!==undefined)return T;T=null;if(reefSq(i,j)>0){const N=GZ.n,g=GZ.g,s0=SWELL[0];T=new Float32Array(N*N);let any=false;rbBare(()=>{for(let b=0;b<N;b++)for(let a=0;a<N;a++){const h=sample((i*N+a)*g,(j*N+b)*g,GZ_F).h,v=h<RF.top?reefEnv(GZ_F)*reefLit(-h,GZ_F):0;T[b*N+a]=v;if(v>0)any=true;}});SWELL[0]=s0;if(!any)T=null;}if(GZ_R.size>8192)GZ_R.clear();GZ_R.set(key,T);return T;}
+const GZ_M=Math.ceil(GZ.r/GZ.g),GZ_W=GZ.n+2*GZ_M,GZ_O=(()=>{const L=[],m=GZ_M;for(let v=-m;v<=m;v++)for(let u=-m;u<=m;u++){const r=Math.hypot(u,v)*GZ.g;if(r<=GZ.r)L.push([v*GZ_W+u,r]);}return L.sort((a,b)=>a[1]-b[1]);})(),GZ_B=new Float32Array(GZ_W*GZ_W);
+function gzTile(i,j){const key=rbKey(i,j);let C=GZ_C.get(key);if(C!==undefined)return C;C=null;const N=GZ.n,g=GZ.g,m=GZ_M,W=GZ_W,R=GZ_B,O=GZ_O,far=GZ.w[1]*1.3+GZ.soft+g/2;let some=false;R.fill(0);
+  for(let q=-1;q<=1;q++)for(let p=-1;p<=1;p++){const T=gzRock(i+p,j+q);if(!T)continue;some=true;for(let b=Math.max(0,-m-q*N);b<Math.min(N,N+m-q*N);b++)for(let a=Math.max(0,-m-p*N);a<Math.min(N,N+m-p*N);a++)R[(b+q*N+m)*W+a+p*N+m]=T[b*N+a];}
+  if(some){C=new Float32Array(N*N);for(let b=0;b<N;b++)for(let a=0;a<N;a++){const at=(b+m)*W+a+m;let d=-1;for(let q=0;q<O.length&&O[q][1]<far;q++)if(R[at+O[q][0]]>GZ.at){d=O[q][1];break;}if(d<0)continue;let s=0;for(let q=0;q<O.length;q++)s+=R[at+O[q][0]];
+      const w=lerp(GZ.w[0],GZ.w[1],smooth(GZ.by[0],GZ.by[1],s/O.length))*(0.7+0.6*vnoise((i*N+a)*g/23+3.7,(j*N+b)*g/23+8.1));C[b*N+a]=1-smooth(w,w+GZ.soft,d-g/2);}}
+  if(GZ_C.size>8192)GZ_C.clear();GZ_C.set(key,C);return C;}
+// how much of the grass is gone at a spot, 0 to 1
+function gzCrop(x,z){const N=GZ.n,u=x/GZ.g,v=z/GZ.g,a=Math.floor(u),b=Math.floor(v),q=(a,b)=>{const i=Math.floor(a/N),j=Math.floor(b/N),C=gzTile(i,j);return C?C[(b-j*N)*N+a-i*N]:0;};return lerp(lerp(q(a,b),q(a+1,b),u-a),lerp(q(a,b+1),q(a+1,b+1),u-a),v-b);}
 function reefNear(x0,z0,x1,z1){if(!RF.on)return false;const B=RF.sq;for(let j=Math.floor(z0/B);j*B<=z1;j++)for(let i=Math.floor(x0/B);i*B<=x1;i++)if(reefSq(i,j)>=0)return true;return false;} // whether any of a box may have one
 const reefClear=nut=>smooth(RF.nut[0],RF.nut[1],nut)*smooth(RF.rich[0],RF.rich[1],nut),reefOld=yg=>1-RF.young[2]*smooth(RF.young[0],RF.young[1],yg);
 const reefEnv=f=>reefClear(f[FI.nut])*smooth(RF.hard[0],RF.hard[1],f[FI.sub])*reefOld(f[FI.young]),reefLit=(d,f)=>{const G=RF.green,R=RF.red,S=RF.surf;return Math.max(smooth(G[0],G[1],d)*smooth(G[3],G[2],d)*(1-(1-S[0])*smooth(S[2],S[1],d)*smooth(0.2,0.75,f[FI.expo])),RF.redK*smooth(R[0],R[1],d)*smooth(R[3],R[2],d));}; // how well a reef does: by the water, the ground and its age; by the light and the waves
@@ -1101,7 +1124,7 @@ const OS={on:true,home:[-19140,9920,360],g:36,sq:108,lie:[0.06,0.13],young:[0.35
 let OS_OFF=false;const OS_O={h:0,lime:0,sub:0,k:0,out:0},OS_M=new Map(),OS_V=new Map(),OS_S=new Map();
 // v11.447: how much of the old shore a place has, 0 to 1. A cliff is cut where the ground came up out of the sea steeply; over a flat bank the same waves ran out on a beach, and left nothing. And ground younger than that shore has lava over it. On a grid of OS.g m, from the bare ground's own fall over two of its squares
 const OS_G=new Map(),OS_W=new Map(),OS_Q=new Map(),OS_F=new Float32Array(NF);
-function osNode(i,j){const key=rbKey(i,j);let h=OS_G.get(key);if(h===undefined){const s=SWELL[0];h=rbBare(()=>osBare(()=>sampleH(i*OS.g,j*OS.g)));SWELL[0]=s;if(OS_G.size>65536)OS_G.clear();OS_G.set(key,h);}return h;}
+function osNode(i,j){const key=rbKey(i,j);let h=OS_G.get(key);if(h===undefined){const s=SWELL[0];PR_OLD=true;h=rbBare(()=>osBare(()=>sampleH(i*OS.g,j*OS.g)));PR_OLD=false;SWELL[0]=s;if(OS_G.size>65536)OS_G.clear();OS_G.set(key,h);}return h;}
 function osWeight(i,j){const key=rbKey(i,j);let w=OS_W.get(key);if(w===undefined){const g=OS.g*2,sl=Math.hypot(osNode(i+1,j)-osNode(i-1,j),osNode(i,j+1)-osNode(i,j-1))/g;w=smooth(OS.lie[0],OS.lie[1],sl);if(w>0){const s=SWELL[0];rbBare(()=>osBare(()=>sample(i*OS.g,j*OS.g,OS_F)));SWELL[0]=s;w*=1-smooth(OS.young[0],OS.young[1],OS_F[FI.young]);}if(OS_W.size>65536)OS_W.clear();OS_W.set(key,w);}return w;}
 function osPlace(x,z){const u=x/OS.g,v=z/OS.g,i=Math.floor(u),j=Math.floor(v);return lerp(lerp(osWeight(i,j),osWeight(i+1,j),u-i),lerp(osWeight(i,j+1),osWeight(i+1,j+1),u-i),v-j);}
 function osSq(i,j){const key=rbKey(i,j);let v=OS_Q.get(key);if(v!==undefined)return v;v=false;const B=OS.sq;let lo=1e9,hi=-1e9;for(let b=0;b<4;b++)for(let a=0;a<4;a++){const h=osNode(Math.floor(i*B/OS.g)+a,Math.floor(j*B/OS.g)+b);lo=Math.min(lo,h);hi=Math.max(hi,h);}if(lo<OS.band[0]+6&&hi>OS.band[1]-6)for(let b=0;b<4;b++)for(let a=0;a<4;a++)if(osWeight(Math.floor(i*B/OS.g)+a,Math.floor(j*B/OS.g)+b)>0)v=true;if(OS_Q.size>65536)OS_Q.clear();OS_Q.set(key,v);return v;} // whether any of a square may have it: three of the grid's squares on a side
