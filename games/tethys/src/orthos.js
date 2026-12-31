@@ -22,7 +22,7 @@ const BAND={size:3,max:4,join:700,near:200,apart:260, // a pack as a rule, at th
   big:3,clear:75, // × its own mass: a hunter it keeps clear of (the ridge), and from how far (m)
   lone:0.04,bled:0.03, // × its own mass: what one by itself goes for, a school's fish and what weighs an arrow at the most; the share of your blood gone that makes you one of those
   thing:[40,14,50]}; // m off, a thing worth a look; s between looks at things, least and more
-const LOOK={at:1.8,near:1.3,far:3.3,min:1, // × its length: where it stops (in the dark your own light catches its shell at 13 to 16 m, a fifth brighter than the water; at 21 m it is as bright as the water and gone, past 28 a third darker); how near it comes while you look away; where it backs to; nearer than this it backs off whatever you do
+const LOOK={at:1.8,near:1.3,far:3.3,min:1, // × its length: where it stops (in the dark your own light catches its shell at 13 to 16 m, up to a fifth brighter than the water; at 21 m it is as bright as the water and gone, past 28 a third darker); how near it comes while you look away; where it backs to; nearer than this it backs off whatever you do
   T:[26,30],Tthing:[12,14], // s a look lasts, least and more: at you; at anything else
   in:4.4,round:4.3,rush:1.5, // m/s: how fast it comes, in pulses; goes round; you, toward it, that sends it back
   hold:[4,9],arc:[0.6,1.45], // s it stands before it shifts, and by how far round (rad)

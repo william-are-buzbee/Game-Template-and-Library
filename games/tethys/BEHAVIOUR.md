@@ -234,7 +234,7 @@ PLANET's ringmouths are *"fast, clever, short-lived … packs … intelligence a
     round a big rock.
   - *The look* (`LOOK`, `lookStep`). A pack that is fed, or not sure, sends one. It comes on in pulses with its spear on you: seen end-on, 8 m of shell is a disc
     0.8 m across that does not cross the view but grows. It stands 1.8 of its lengths off (in the dark your own light catches its shell
-    there, a fifth brighter than the water; at 21 m it is as bright as the water and gone, past 28 a dark disc again), shifts to another side of you, comes nearer behind your back, backs off
+    there, up to a fifth brighter than the water; at 21 m it is as bright as the water and gone, past 28 a dark disc again), shifts to another side of you, comes nearer behind your back, backs off
     shell first when you rush it, and the second time goes for good. It lasts half a minute or so. The others hang back. They look at a carcass, a big harmless
     animal or a big school in the same way.
   - *The arms are the sign* (arms.js `armAim`): shut together before it for as long as its spear is on what it weighs up, 0.4 m to a side, where they stand 1.1 to

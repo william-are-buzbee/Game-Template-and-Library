@@ -165,6 +165,7 @@ dist.js; `archive/` old docs kept whole; `parked/` code kept out of the game, un
 | coral.js | the reef's living skin (v11.404, `CORAL.md`): its pieces, the pieces of a cell, which are drawn, what a body meets; where it grows is world.js `RF`, `reefAt` |
 | creatures_defs.js | `DEFS` (roles, behaviour, `defPhysics`), `SPAWN`, `ROSTER` |
 | creatures_ai.js | spawning, LOD, behaviour by role, hunger, the clock and the risk (v11.228), carcasses, eggs, the frame's update |
+| orthos.js | the ortho's mind (`BEHAVIOUR.md` §3c): the packs (`BANDS`), the hour's ground (`BAND`), the look (`LOOK`), the hunt (`RING`), where you are safe (`OUT`), what fears them |
 | chunks.js | cell streaming: grid, terrain, flora placement (`settleOn`, `clearOf`), the pools `POOLS`, solids, spawns, culling, `ORIGIN` |
 | sanded.js | the loose ground against what lies on it (v11.472, `ROCKS.md` "The bank"): a boulder's bank of sand, its lee tail and trough, the silt on its flat faces, the grit at its foot; `SND` its knobs. On the end of the cell's own ground mesh |
 | ecology.js | the ledger `POP`: capacity, the off-screen model, births owed; the fine box and coarse patches |
