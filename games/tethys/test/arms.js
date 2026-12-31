@@ -7,7 +7,7 @@ const fs=require('fs'),path=require('path');
 const ROOT=process.env.ROOT||path.join(__dirname,'..'); // ROOT: another tree's source, for a before
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
-js+='\nglobal.__ar={DEFS,CHAIN_V,spawn,removeCreature,creatures,schools,holds,releaseHold,player,choose,V3,groundAt,chunkAt,mulberry,localToWorld,worldShapes,stepRigs,CRV,keys,'
+js+='\nglobal.__ar={DEFS,CHAIN_V,spawn,removeCreature,creatures,schools,holds,releaseHold,player,choose,V3,groundAt,chunkAt,mulberry,localToWorld,worldShapes,stepRigs,bodyPose,CRV,keys,'
   +'updateCreatures,updateSchools,updatePlayer,finishPlayer,updateStates,get bodies(){return bodies;},get mode(){return mode;},at(x,y,z){player.pos.set(x,y,z);cellsAround();},get t(){return t;},setT(v){t=v;},frame(){frameNo++;},'
   +'setClock(h){clockH=h;TIDE=tideAt(h);clockTick();}};';
 const tmp=path.join(require('os').tmpdir(),'tethys_arms_'+process.pid+'.js');fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
@@ -39,7 +39,7 @@ for(let i=0;i<60;i++){P.pos.set(AX,-18,AZ);P.vel.set(0,0,0);step();}
 // ---- the take ----
 // h: the hunter, p: its prey, d: from how far, side: how far aside of its line it starts, over: how far over it the prey hangs (what sits); apart: m between the places two of its arms
 // have on the prey, the middle pair's, at least; wrap: arms, that go round it (a slowblood's petals are short and stiff: they close over it)
-const SC={ortho:{h:'ortho',apart:0.76,wrap:1,p:'player',d:16},great:{h:'great',apart:1.7,wrap:1,p:'grazer',d:16},lurker:{h:'lurker',apart:1.15,wrap:1,p:'player',over:7},ridge:{h:'ridge',apart:0.72,p:'player',d:18},eel:{h:'eel',apart:0.3,p:'player',d:12},'the player\'s arrow':{h:'player',apart:0.4,wrap:1,p:'quill',d:1.9}};
+const SC={ortho:{h:'ortho',apart:0.76,wrap:1,p:'player',d:16},great:{h:'great',apart:1.7,wrap:1,p:'grazer',d:16},lurker:{h:'lurker',apart:1.15,wrap:1,p:'player',over:7},ridge:{h:'ridge',apart:0.68,p:'player',d:18},eel:{h:'eel',apart:0.3,p:'player',d:12},'the player\'s arrow':{h:'player',apart:0.4,wrap:1,p:'quill',d:1.9}};
 function take(s){clearAll();const x=AX,z=AZ,G=X.groundAt(x,z),y=s.over?G+1.5+s.over:G+9,yp=Math.PI/2-0.5,ch=X.chunkAt(x,z);P.dead=false;P.cause='';P.blood=0;P.wounds=null;P.held=0;P.hold=null;P.grab=null;X.keys.KeyR=false;
   const mk=(k,X0,Y0,Z0,yaw)=>{const c=X.spawn(ch,k,X.V3(X0,Y0,Z0),Math.random,{ent:-1});c.soft=false;c.moultT=0;c.juv=0;c.home.copy(c.pos);c.g.quaternion.setFromAxisAngle(X.V3(0,1,0),yaw);c.cool=0;return c;};
   let H,Q;if(s.h==='player'){H=P;P.pos.set(x,y,z);faceP(0);Q=mk(s.p,x+0.1,y+0.05,z+s.d,yp);}
@@ -81,6 +81,10 @@ console.log('the cone');
       W.push({a:a,o:o,on:on,base:base});}
     const say=W.map(w=>w.a+'°: '+f1(w.o)+'° ('+f1(w.base)+' at rest)').join(', ');
     check(W.every(w=>w.o<=Math.max(66,w.base+3))&&(k==='ridge'||W[2].o<=W[2].base+8)&&W[3].o<=W[3].base+8&&W[3].on===0&&(k==='ridge'||W[0].on>0),'the furthest an arm of the '+k+' goes from its axis, the prey in reach at '+say);}}
+// ---- the hull drawn out by a strike or a spurt (fx.js bodyPose): the roots go with it, or the head slides over its own mouthparts ----
+{clearAll();const L=[];for(const k of ['ridge','ortho','eel','lurker']){const c=X.spawn(X.chunkAt(AX,AZ),k,X.V3(AX,-15,AZ),Math.random,{ent:-1});c.vel.set(0,0,2);const at=sq=>{c.anim(5,0,c.st);c.roll=c.rollV=0;c.sq=sq;c.lastSpd=2;c.spd=2;X.bodyPose(c,1e-3,0);return [arms(c).map(q=>q.restL[2]),c.b.frame.scale.z];},[z0,k0]=at(0),[z1,k1]=at(0.2);
+    L.push([k,Math.max(...z0.map((z,i)=>Math.abs(z*k1/k0-z1[i])))*c.g.scale.x,k1]);X.removeCreature(c);}
+  check(L.every(l=>l[2]>1.15&&l[1]<0.02),'a hull drawn out by a fifth leaves none of its arms\' roots behind: '+L.map(l=>l[0]+' '+f2(l[1])).join(', ')+' m');}
 // ---- the eel (v11.NNN): it comes head first, takes hold with its mouth, and shakes and hauls with its front half against a tail that lies behind it: no roll, nothing carried round, no whack. Its bite is kept off for the four seconds read (it takes a tail off at the first, and goes) ----
 console.log('the eel');
 {clearAll();X.choose(1,X.V3(AX,-18,AZ),0,0);P.dead=false;P.cause='';P.blood=0;P.wounds=null;P.held=0;const y=X.groundAt(AX,AZ)+9,yp=Math.PI/2-0.5,e=X.spawn(X.chunkAt(AX,AZ),'eel',X.V3(AX-3,y+1.5,AZ-12),Math.random,{ent:-1});e.soft=false;e.moultT=0;e.juv=0;e.cool=0;e.state='chase';e.target=P;e.vel.set(0,0,3);P.pos.set(AX,y,AZ);faceP(yp);

@@ -146,6 +146,7 @@ dist.js; `archive/` old docs kept whole; `parked/` code kept out of the game, un
 | reach.js | where the sea can get to round the player (v11.476, `WATER.md` Part 10): the lowest way in from the open sea to every point, and what follows from it: which hollows keep a pool, how far a wave runs, what the body, the sheets and the fog read (`WAY`, `reachAt`, `reachGLSL`) |
 | region.js | the region as a plume's history (`regionModel`, `REGION_K`); at load its members become the `ISLANDS` records (`rgBuild`) and its floor the world's (`rgFloor`) |
 | physics.js | contact: the collider hash, capsules, verlet chains and rigs, body push, disturbance lists |
+| arms.js | the pose an arm is drawn to: gathered, open, on its place on the prey, streamed back at speed (`ARM`, COMBAT.md §12) |
 | scene.js | the tier `Q`, renderer, camera, lights, the fog, shadow maps, every shared material, the resolution `RES` |
 | parts.js | the geometry kit `part`/`merge`, arm rigs and poses, `swimClock`, LOD bakes, the build tape |
 | grow.js | the flora grammar: bauplans, `pigment(h,line)`, `species()`, `VPULL` |
