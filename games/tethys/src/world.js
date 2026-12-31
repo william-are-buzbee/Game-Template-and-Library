@@ -475,7 +475,7 @@ const _islNew=()=>({isl:0.5,bare:0.5,carb:0.5,h:0.5,hs:0.5,rw:0.5,cw:0.5,young:0
 // levee (lev of its height, up m from the edge to its top, to where it is gone). lo: the heights over the sea it comes in by, so the shore's own ground and all under it stay; old: what is left
 // of it on ground the flows have not covered for 8,000 years; hill: how much of the old rolling noise it takes the place of. _lvs: the edge nearest the last point, for what will stand
 // on it (ledges.js): T its height, d the metres from it (over 0 behind the lip); cut the valley's depth there, scar how far down a slide's side it is (0 the rim, 1 the floor), down the metres the slide took
-const LVS={k:[{dz:32,T:[3,13],n:768,l:2000,A:1.15,B:0.24},{dz:11,T:[0.8,4.6],n:2048,l:520,A:1,B:0.2}],fr:0.52,lev:[0.2,1,4,15],lo:[5,16],old:0.85,hill:0.8,keep:[5,14],low:0.4,sea:[0.97,0.84]},_lvs={T:0.5,d:0.5,cut:0.5,scar:0.5,down:0.5},_vnG={v:0.5,x:0.5,y:0.5};
+const LVS={k:[{dz:32,T:[3,13],n:768,l:2000,A:1.15,B:0.24},{dz:11,T:[0.8,4.6],n:2048,l:520,A:1,B:0.2}],fr:0.52,lev:[0.2,1,4,15],lo:[5,16],old:0.85,hill:0.8,keep:[5,14],low:0.4,top:[60,150],sea:[0.97,0.84]},_lvs={T:0.5,d:0.5,cut:0.5,scar:0.5,down:0.5},_vnG={v:0.5,x:0.5,y:0.5};
 function vnoiseG(x,y){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf),X=xi&255,Y=yi&255,p0=perm[X]+Y,p1=perm[X+1]+Y,a=permF[p0],b=permF[p1],c=permF[p0+1],d=permF[p1+1],k=a-b-c+d; // vnoise, and its slope both ways
   _vnG.v=a+(b-a)*u+(c-a)*v+k*u*v;_vnG.x=6*xf*(1-xf)*(b-a+k*v);_vnG.y=6*yf*(1-yf)*(c-a+k*u);}
 function lavaStep(a,r,sc,hs,sl,ns){let y=0,bT=0,bD=1e9;const R=Math.max(r,300)*sc,G=_vnG,ak=clamp(sl/0.09,0.4,1.2); // ak: the tongues as long as the slope lets them be, so the way down has no way up
@@ -647,7 +647,7 @@ function islandH(R,x,z,o,plx,plz){
   let young=0,heat=0; // heat 0 until vents are generated (TETHYS.md, the one-offs)
   const AG=R.land&&R.land.ag?R.land.ag:null;let age=AG?AG[0]:6+Math.log10(Math.max(R.age,1e-3)); // v11.294: the ground's age (AGE above): a land's base, or a record's own
   let gone=0,lime=0; // v11.396: the metres of volcano gone from over this ground; its limestone
-  let fa=false,ageR=0,lfin=0,aaL=0,vcut=0,cK=0,cQ=0,uL=2; // v11.295, the relief's (AGE.rl, below): flowAge ran here (fa); the age of the flow under the last flows (ageR: the mosaic's, a rift's, an overflow's); the last flow's weight (lfin) and kind's draw (aaL); the valley's cut (vcut); the caldera's floor (cK) and a scar's (cQ) weights; the share of the land's radius (uL)
+  let fa=false,ageR=0,lfin=0,aaL=0,vcut=0,hsL=0,cK=0,cQ=0,uL=2; // v11.295, the relief's (AGE.rl, below): flowAge ran here (fa); the age of the flow under the last flows (ageR: the mosaic's, a rift's, an overflow's); the last flow's weight (lfin) and kind's draw (aaL); the valley's cut (vcut); the caldera's floor (cK) and a scar's (cQ) weights; the share of the land's radius (uL)
   // ---- land (v11.62, ARCHIPELAGO step 2): the subaerial shield inside R.land.r, the term the kit lacked ----
   // The shield's surface (PLANET, The shield: subaerial flows lie at 4-8°) rises from the shore to the summit at L.h as a mix of a cone and an
   // S-curve, so the coastal plain and the summit are the gentle parts (4° at both ends, 9° mid-flank; 7.3° mean at 900 over 7000). Where the
@@ -674,7 +674,7 @@ function islandH(R,x,z,o,plx,plz){
           if(fw>0&&hash(fj,77+ns)>0.45){const tk=FL.h*lerp(AGE.lft[0],AGE.lft[1],hash(fj,92+ns)),ew=Math.max(AGE.ew,AGE.fr*tk/(R.sc||1)),st=lerp(0.3,0.92,hash(fj,78+ns)),en=lerp(-0.02,0.55,hash(fj,79+ns))*st,eT=ew/L.r,tn=tl+0.5*AGE.lobe/L.r*_fa.ln,lf=smooth(st+eT,st-eT,tn)*smooth(en-eT,en+eT,tn);
             if(lf>0){const th=0.5+0.25*(fbm(lx*0.0016+43+ns,lz*0.0016+11,2)-0.5)*2+AGE.lobe*kq*_fa.ln,e=Math.min(0.25,2*kq*ew),inn=lf*smooth(th-e,th+e,ft);
               if(inn>0){fh=tk*inn*Math.sqrt(fw)*(0.7+0.3*fbm(lx*0.004+23+ns,lz*0.004+61,2));young=Math.max(young,0.6*inn);lfin=inn*smooth(0,0.3,fw);aaL=hash(fj,91+ns);age=lerp(age,lerp(AG[2],AG[3],hash(fj,82+ns)),lfin);}}}}
-        const top=ridge+cl+fh,cv=_wbl?0:vlyCut(V,L.r,tl,top,av,rw,wet,dB);let lnd=top-cv,lndS=top-0.35*cv;vcut=cv;
+        const top=ridge+cl+fh,cv=_wbl?0:vlyCut(V,L.r,tl,top,av,rw,wet,dB);let lnd=top-cv,lndS=top-0.35*cv;vcut=cv;hsL=ridge;
         if(cv>AGE.vlyD[0]){const vq=smooth(AGE.vlyD[0],AGE.vlyD[1],cv);age=Math.min(age,lerp(age,lerp(AGE.vly[1],AGE.vly[0],vq),vq));} // v11.294: a valley's walls and floor renewed
         const K=L.cald;if(K){const ck=smooth(K.r+K.w,K.r-K.w,rw);if(ck>0){const tr=1-K.r/L.r,fl=LH*(0.55*tr+0.45*tr*tr*(3-2*tr))-K.d;lnd=lerp(lnd,fl,ck);lndS=lerp(lndS,fl,ck);young=Math.max(young,0.5*ck);cK=ck;}
           const rO=K.r+AGE.cdW*K.w*(fa?0.6+0.4*_fa.ln:1),ca=smooth(rO+AGE.ew,rO-AGE.ew,rw);if(ca>0){const a1=lerp(AG[4],AG[5],fa?_fa.p:hash(3,83+ns));age=lerp(age,lerp(a1,lerp(AG[4],AG[5],hash(3,83+ns)),ck),ca);ageR=lerp(ageR,a1,ca);}} // v11.294: the floor's age and its overflows' past the rim (cdW of the wall's width); v11.295 the overflows' edge sharp and lobed, each piece of them its own age (the floor one)
@@ -721,10 +721,10 @@ function islandH(R,x,z,o,plx,plz){
   // u1; the ground lowered by its depth there (rgClD: D0 at the head, Dt at the old coast, none at the toe) through walls ww m wide a metre of depth,
   // their line wandering by E over ~1.4 km (spurs and re-entrants); where two overlap, the deeper. Lowering only, so the bound tables hold; under the
   // sea its floor carries the debris' hummocks (never above the ground it was cut from); its floor's fresh rock (young) and rubble (cw) for the fields
-  let cw=0,sand=0,rock=0,cN=false;if(R.slp&&jk<1){const d=(rw-R.land.r)*slW;if(d>SLP.d[0]&&d<SLP.d[1]){slumpAt(R,a,d,x,z,h);h=_cs.h;hSmooth+=_cs.hs;sand=_cs.sand;rock=_cs.rock;cw=_cs.rub;young=Math.max(young,_cs.young);gone+=_cs.cut;}}
+  let cw=0,sand=0,rock=0;if(R.slp&&jk<1){const d=(rw-R.land.r)*slW;if(d>SLP.d[0]&&d<SLP.d[1]){slumpAt(R,a,d,x,z,h);h=_cs.h;hSmooth+=_cs.hs;sand=_cs.sand;rock=_cs.rock;cw=_cs.rub;young=Math.max(young,_cs.young);gone+=_cs.cut;}}
   if(R.coll){const C=R.coll;let lw=0,lq=0,lk=-1;
     for(let k=0;k<C.length;k+=RG_CL){const u=lx*C[k]+lz*C[k+1],t=u-C[k+2],E=RAIN.wan*1.35*C[k+13];if(t<=-E||u>=C[k+9])continue;const Lh=C[k+3],Wh=C[k+4],v=Math.abs(lz*C[k]-lx*C[k+1]);if(v>=Wh*(1+C[k+5]*Math.max(0,t-Lh))+E)continue;
-      cN=true;const D=rgClD(u,C[k+2],C[k+6],C[k+7],C[k+8],C[k+9]);if(D<=1)continue;const q=v/Wh,sq=2*Lh/Wh*q,kl=smooth(RAIN.h[0],RAIN.h[1],h),
+      const D=rgClD(u,C[k+2],C[k+6],C[k+7],C[k+8],C[k+9]);if(D<=1)continue;const q=v/Wh,sq=2*Lh/Wh*q,kl=smooth(RAIN.h[0],RAIN.h[1],h),
         e0=Math.min((t-Lh*q*q)/Math.sqrt(1+sq*sq),Wh*(1+C[k+5]*(t-Lh))-v), /* v11.395: the distance to the curve (its value over its slope): to v11.394 along the axis alone, and by the square root W, whose slope at the scar's top is infinite — a sheer step of up to 59 m along the headwall's rim */
         S=kl>0?(lz*C[k]<lx*C[k+1]?-1:1)*(t<Lh?0.8*Wh*Math.atan2(v,Lh-t):0.8*Wh*HPI+t-Lh):0,wa=kl>0?scarWan(S,C[k+13],C[k+14]):0,
         e=e0+(kl<1?lerp(C[k+13]*clamp((fbm(lx*0.0007+C[k+14],lz*0.0007+C[k+15],2)-0.5)*2.5,-1,1),wa,kl):wa);if(e<=0)continue;
@@ -735,7 +735,7 @@ function islandH(R,x,z,o,plx,plz){
           if(rk>0){const L=RAIN.L/sl,am=Math.min(RAIN.most,L/wr)*lerp(RAIN.dry,1,smooth(0.25,0.85,expoW)),x=e/wr;
             f=lerp(f,rainFace(x-am*rainCut(S+0.7*Math.min(e,wr)*dw/(sd*sd),clamp(x,0,1),L,ns+k)),rk);}}}
       if(D*f>lw){lw=D*f;lq=f;lk=k;}}
-    if(lk>=0){_lvs.down=lw;const k=lk,u=lx*C[k]+lz*C[k+1],sea=smooth(C[k+8],C[k+8]+1500,u);if(vcut>0&&R.vly&&R.vly.hold>0){const v0=lerp(Math.min(vcut,lw),vcut,smooth(0.5,0.9,lq));h+=v0;hSmooth+=0.35*v0;vcut-=v0;} /* v11.NNN: the slide took the valley with the ground it was cut in, so the deeper of the two, not both, and on its floor the slide's alone: a valley cut before it ends in its wall */h-=lw;hSmooth-=lw;gone+=lw;cQ=lq;const wl=smooth(C[k+18]-RG_COLL.sh,C[k+18],h);young=Math.max(young,lerp(C[k+11],C[k+16],wl)*lq);age=Math.min(age,lerp(age,C[k+19],lq));cw=lerp(cw,lerp(C[k+12],C[k+17],wl),lq);sand*=1-lq;rock*=1-lq; /* above the deepest shore since (wl) the land's: soil, sand or reef within 0.15 Myr; below it the deep sea's */
+    if(lk>=0){_lvs.down=lw;const k=lk,u=lx*C[k]+lz*C[k+1],sea=smooth(C[k+8],C[k+8]+1500,u);if(vcut>0&&R.vly&&R.vly.hold>0){const v0=lerp(Math.min(vcut,lw),vcut,smooth(0.5,0.9,lq));h+=v0;hSmooth+=0.35*v0;vcut-=v0;} /* v11.NNN: the slide took the valley with the ground it was cut in, so the deeper of the two, not both, and on its floor the slide's alone: a valley cut before it ends in its wall */h-=lw;hSmooth-=lw;hsL-=lw;gone+=lw;cQ=lq;const wl=smooth(C[k+18]-RG_COLL.sh,C[k+18],h);young=Math.max(young,lerp(C[k+11],C[k+16],wl)*lq);age=Math.min(age,lerp(age,C[k+19],lq));cw=lerp(cw,lerp(C[k+12],C[k+17],wl),lq);sand*=1-lq;rock*=1-lq; /* above the deepest shore since (wl) the land's: soil, sand or reef within 0.15 Myr; below it the deep sea's */
       if(R.shf&&h<4&&h>-SHF.to-3&&sea<1){const d=(rw-R.land.r)*slW;shelfIn(R.shf,a);shelfAt(R,d,x,z,h,hSmooth,lq*(1-sea));if(_sh.k>0){h=_sh.h;hSmooth+=_sh.hs;sand=lerp(sand,_sh.sand,_sh.k);rock=Math.max(rock,_sh.rock);}} /* v11.401: the surf has cut its shelf into the scar's own shore too */
       if(sea>0)h+=0.4*lw*sea*smooth(0.5,0.68,fbm(lx*0.004+C[k+15],lz*0.004+C[k+14],3));}} // the hummocks: 40% of what was taken at most, beyond the old coast
   // v11.295: the young flows' relief (AGE.rl above): the buried flow's thickness by its own age, the surface's levees, rubble or billows by its own
@@ -744,10 +744,10 @@ function islandH(R,x,z,o,plx,plz){
       if(kp>0){const aa=smooth(0.4,0.6,lerp(_fa.aa,aaL,lfin)+RL.aaU*(uL-0.5)),dm=_fa.d;
         let rl=ys*lerp(RL.t[0],RL.t[1],_fa.k);if(yv>0)rl+=yv*(aa*(RL.lev*(1-lfin)*smooth(1,5,dm)*smooth(14,7,dm)+RL.aa*(vnoise(lx*RL.aF+17+ns,lz*RL.aF+5)-0.5)*2)+(1-aa)*RL.pa*(fbm(lx*RL.pF+7+ns,lz*RL.pF+3,2)-0.5)*2);
         rl*=kp;h+=rl;hSmooth+=rl;}}}
-  if(R.jt!==undefined&&uL<1&&!_wbl){ // v11.NNN: a growing volcano's land: its flows' steps (lavaStep), then the cones on its rifts (coneAt)
-    const kp=(1-cK)*(1-smooth(2,12,vcut))*(1-smooth(0,0.06,cQ)*smooth(1,0.94,cQ))*smooth(LVS.lo[0],LVS.lo[1],h);
-    if(kp>0){const tl=1-uL,sl=R.land.h/(R.land.r*R.sc)*(0.55+2.7*tl*(1-tl))+(cQ>0.5?0.05:0),w=kp*lerp(LVS.old,1,clamp((AGE.rl.y[1]-age)/(AGE.rl.y[1]-AGE.rl.y[0]),0,1)),y=w*lavaStep(aS,r,R.sc,hSmooth,sl,ns);_lvs.T*=w;h+=y;hSmooth+=0.5*y;}
-    if(R.cone){const y=coneAt(R.cone,x,z)*(1-cK)*(1-cQ);if(y>0){h+=y;hSmooth+=0.7*y;const w=smooth(1,6,y);age=lerp(age,_cnA.age,w);young=lerp(young,_cnA.young,w);}}}
+  if(R.jt!==undefined&&uL<1&&!_wbl){const yc=R.cone?coneAt(R.cone,x,z)*(1-cK)*(1-cQ):0; // v11.NNN: a growing volcano's land: its flows' steps (lavaStep), then the cones on its rifts (coneAt), which the flows go round. The flows run by the plain slope they came down (hsL), not by every bank and wall on it: where the ground they were told by was steep, an edge 13 m high was a metre wide
+    const kp=(1-cK)*(1-smooth(2,12,vcut))*(1-smooth(0,0.06,cQ)*smooth(1,0.94,cQ))*smooth(LVS.lo[0],LVS.lo[1],h)*smooth(12,1,yc);
+    if(kp>0){const tl=1-uL,sl=R.land.h/(R.land.r*R.sc)*(0.55+2.7*tl*(1-tl))+(cQ>0.5?0.05:0),w=kp*lerp(LVS.old,1,clamp((AGE.rl.y[1]-age)/(AGE.rl.y[1]-AGE.rl.y[0]),0,1)),y=w*lavaStep(aS,r,R.sc,hsL,sl,ns);_lvs.T*=w;h+=y;hSmooth+=0.5*y;}
+    if(yc>0){h+=yc;hSmooth+=0.7*yc;const w=smooth(1,6,yc);age=lerp(age,_cnA.age,w);young=lerp(young,_cnA.young,w);}}
   // v11.102: the smooth surface goes down with the flank (to v11.101 it stayed at the apron's -290, so the relief read 0 on every lower flank and on the floor inside every record's reach)
   if(R.sat&&h<R.sat.b){h=R.sat.b+(h-R.sat.b)*R.sat.k;if(hSmooth<R.sat.b)hSmooth=R.sat.b+(hSmooth-R.sat.b)*R.sat.k;} // v11.131: a satellite (region.js rgRecord) ends at its base, its flank there a skirt onto its host
   // the carbonate cap's flank (v11.107, CARB above): spurs and chutes down the reef's slope, the crests hard
@@ -788,10 +788,11 @@ function islandH(R,x,z,o,plx,plz){
   o.bare=bare;o.carb=carb;o.h=h;o.hs=hSmooth;o.rw=rw;o.cw=cw;o.young=young;o.age=age;o.heat=heat;o.lag=lag;o.rimK=rimK;o.rimA=rimA;o.pass=(1-rimA)*rimK;o.shelfEdge=smooth(T.r0-50,T.r0+30,rw)*smooth(T.r1+150,T.r1-50,rw);o.upW=upW*(1-shc);o.expoW=expoW*(1-shw);
   o.sand=sand;o.rock=rock;o.lime=lime;o.gone=gone+vcut;o.ws=R.ws===undefined?0:R.ws;o.wth=Math.max(age,R.dead||0); /* v11.396: the rock (FI above) */
   // v11.NNN: the great slide let the sea in over ground the old noise had shaped: the pools, islets and shallows of the scar's shore, and the second of the first two bays among them, are its mounds drowned.
-  // What lies under the highest tide there is as it was, to the bit; from LVS.keep[0] to [1] m over the sea the land's own shape takes over, and a mound that stood out of the water keeps LVS.low of its height
-  if(R.jt!==undefined&&jk>0&&!_wbl&&h<(cN?150:30)){const T=_lvs.T,D=_lvs.down;let h1=w1;if(h1!==h1){_wbl=true;h1=islandH(R,x,z,_islC,plx,plz);_wbl=false;}const C=_islC,K=LVS.keep;
-    if(h1<K[1]||K[0]+LVS.low*(h1-K[0])>h){const s=smooth(K[0],K[1],h1),b=Math.max(h,K[0]+LVS.low*(h1-K[0])),q=lerp(h1,b,s);o.hs=lerp(C.hs,hSmooth+0.5*(b-h),s);o.h=q;
-      _lvs.T=s*T;_lvs.down=D;_lvs.cut=s*vcut;_lvs.scar=cQ;if(s<0.5){o.rw=C.rw;o.cw=C.cw;o.young=C.young;o.age=C.age;o.sand=C.sand;o.rock=C.rock;o.gone=C.gone;o.wth=C.wth;}return q;}_lvs.T=T;_lvs.down=D;}
+  // What lies under the highest tide there is as it was, to the bit; from LVS.keep[0] to [1] m over the sea the land's own shape takes over, and a mound that stood out of the water keeps LVS.low of its height (less what a
+  // valley has cut there since). Both let go as the new ground rises from LVS.top[0] to [1], not at a height: a slide's side or a valley's stands beside old ground 20 to 100 m lower, and a limit there was a sheer tear (test/flows.js)
+  if(R.jt!==undefined&&!_wbl&&h<LVS.top[1]&&(jk>0||h>=LVS.keep[0])){const T=_lvs.T,D=_lvs.down;let h1=w1;if(h1!==h1){_wbl=true;h1=islandH(R,x,z,_islC,plx,plz);_wbl=false;}const C=_islC,K=LVS.keep,b0=K[0]+LVS.low*(h1-K[0])-vcut;
+    if(h1<K[1]||b0>h){const w=smooth(LVS.top[1],LVS.top[0],h),s=smooth(K[0],K[1],h1),b=Math.max(h,b0),q=lerp(h,lerp(h1,b,s),w);o.hs=lerp(hSmooth,lerp(C.hs,hSmooth+0.5*(b-h),s),w);o.h=q;
+      _lvs.T=lerp(1,s,w)*T;_lvs.down=D;_lvs.cut=lerp(1,s,w)*vcut;_lvs.scar=cQ;if(w*(1-s)>0.5){o.rw=C.rw;o.cw=C.cw;o.young=C.young;o.age=C.age;o.sand=C.sand;o.rock=C.rock;o.gone=C.gone;o.wth=C.wth;}return q;}_lvs.T=T;_lvs.down=D;}
   if(R.land){_lvs.cut=vcut;_lvs.scar=cQ;}
   return h;
 }
