@@ -26,7 +26,7 @@ const wayEnc=v=>{const i=(v-RCH.enc[0])/RCH.enc[1]*4095+0.5;return i<0?0:i>4095?
 const RCH_D=new Uint16Array(RCH.N*RCH.N*4),RCH_T=(function(){const t=new THREE.DataTexture(RCH_D,RCH.N,RCH.N,THREE.RGBAFormat,THREE.HalfFloatType);t.minFilter=t.magFilter=THREE.LinearFilter;t.generateMipmaps=false;t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;t.needsUpdate=true;t.clone=function(){return this;};return t;})();
 // Found a few thousand points a frame (wayBuild), in arrays of its own, and swapped in whole: a cell coming in must not cost a frame, and the map on screen stays right till the new one is.
 const wayMap=()=>({H:new Float32Array(RCH.N*RCH.N),S:new Float32Array(RCH.N*RCH.N),E:new Float32Array(RCH.N*RCH.N),x0:0,z0:0});
-const WAY={on:false,m:null,b:null,st:0,head:null,nxt:null,at:0,ci:NaN,cj:NaN,v:-1,bci:0,bcj:0,bv:0,builds:0};
+const WAY={on:false,m:null,b:null,st:0,head:null,nxt:null,at:0,ci:NaN,cj:NaN,v:-1,bci:0,bcj:0,bv:0,builds:0,strips:null};
 // One search over the shore's ground, from the sea up, lowest first (Dijkstra's, with the heights in RCH.db steps for its queue). A: the heights found; f: what a metre of way costs, 0 for S
 function waySeed(B,A){const N=RCH.N,H=B.H,lo=RCH.lo,hi=RCH.hi,nb=Math.ceil((hi-lo)/RCH.db)+2;if(!WAY.head||WAY.head.length!==nb){WAY.head=new Int32Array(nb);WAY.nxt=new Int32Array(N*N);}WAY.head.fill(-1);WAY.at=0;
   for(let j=0,k=0;j<N;j++)for(let i=0;i<N;i++,k++){const h=H[k];if(h<=lo||h>=hi){A[k]=h;continue;}
@@ -43,19 +43,32 @@ function wayGather(ci,cj){const B=WAY.b||(WAY.b=wayMap()),n=RCH.n,N=RCH.N,s=FM*C
   WAY.bci=ci;WAY.bcj=cj;WAY.bv=CHUNK_V;}
 // The squares of the map (four points) sorted by the lowest lip at their corners, in steps of RCH.kdb: the water's edge at any tide is one run of them (WAY_EDGE, atmosphere.js), and the map's fourth channel says a square's step, so that the sea's
 // own sheet knows, to the square, where it leaves off. at[b]: the first square of step b; ix: the squares' triangles in that order
-const WAY_K={lo:RCH.lo-0.2,n:Math.ceil((RCH.hi-RCH.lo+0.4)/RCH.kdb),at:null,ix:null,q:0,key:new Int16Array(RCH.N*RCH.N)};
-function wayKeys(B){const K=WAY_K,N=RCH.N,S=B.S,e=Math.ceil(RCH.edge[1]*N)+1,at=K.at||(K.at=new Int32Array(K.n+2)),key=K.key;at.fill(0);key.fill(-1);let q=0;
-  for(let j=e;j<N-1-e;j++)for(let i=e;i<N-1-e;i++){const k=j*N+i,l=Math.min(S[k],S[k+1],S[k+N],S[k+N+1]),b=Math.floor((l-K.lo)/RCH.kdb);if(b<0||b>=K.n)continue;key[k]=b;at[b+1]++;q++;}
-  for(let b=1;b<at.length;b++)at[b]+=at[b-1];if(!K.ix||K.ix.length<q*6)K.ix=new Uint32Array(Math.ceil(q*1.25)*6);const ix=K.ix,to=at.slice();K.q=q;
-  for(let j=e;j<N-1-e;j++)for(let i=e;i<N-1-e;i++){const k=j*N+i,b=key[k];if(b<0)continue;const o=to[b]++*6;if((i+j)&1){ix[o]=k;ix[o+1]=k+N;ix[o+2]=k+1;ix[o+3]=k+1;ix[o+4]=k+N;ix[o+5]=k+N+1;}else{ix[o]=k;ix[o+1]=k+N;ix[o+2]=k+N+1;ix[o+3]=k;ix[o+4]=k+N+1;ix[o+5]=k+1;}}}
+const WAY_K={lo:RCH.lo-0.2,n:Math.ceil((RCH.hi-RCH.lo+0.4)/RCH.kdb),at:null,ix:null,q:0,key:new Int16Array(RCH.N*RCH.N),nat:null,nq:0,to:null}; // nat: the next map's at, theirs till wayShow
+function wayKeys(B){const K=WAY_K,N=RCH.N,S=B.S,e=Math.ceil(RCH.edge[1]*N)+1,at=K.nat||(K.nat=new Int32Array(K.n+2)),key=K.key;at.fill(0);key.fill(-1);
+  for(let j=e;j<N-1-e;j++)for(let i=e,k=j*N+e;i<N-1-e;i++,k++){const a=S[k],b=S[k+1],c=S[k+N],d=S[k+N+1],p=a<b?a:b,q=c<d?c:d,h=((p<q?p:q)-K.lo)/RCH.kdb;if(h>=0&&h<K.n){key[k]=h;at[(h|0)+1]++;}}
+  for(let b=1;b<at.length;b++)at[b]+=at[b-1];const q=at[K.n];if(!K.ix||K.ix.length<q*6)K.ix=new Uint32Array(Math.ceil(q*1.25)*6);if(!K.to)K.to=new Int32Array(at.length);K.to.set(at);K.nq=q;}
+function waySquares(){const K=WAY_K,N=RCH.N,ix=K.ix,to=K.to,key=K.key;for(let j=0,k=0;j<N;j++)for(let i=0;i<N;i++,k++){const b=key[k];if(b<0)continue;let o=to[b]++*6;ix[o++]=k;ix[o++]=k+N;ix[o++]=(i+j)&1?k+1:k+N+1;ix[o++]=(i+j)&1?k+1:k;ix[o++]=(i+j)&1?k+N:k+N+1;ix[o]=(i+j)&1?k+N+1:k+1;}}
 const wayStep=h=>clamp(Math.floor((h-WAY_K.lo)/RCH.kdb),0,WAY_K.n); // the step a height is in
-function wayShow(){const B=WAY.b,D=RCH_D,n=RCH.N*RCH.N,q=WAY_HALF,key=WAY_K.key;wayKeys(B);for(let k=0,o=0;k<n;k++,o+=4){D[o]=q[wayEnc(B.H[k])];D[o+1]=q[wayEnc(B.S[k])];D[o+2]=q[wayEnc(B.E[k])];D[o+3]=q[key[k]<0?0:wayEnc(WAY_K.lo+(key[k]+0.5)*RCH.kdb)];}
+// the map as the shaders read it, a quarter at a time; then the maps change places
+// The fourth channel: the lowest step of a square and the eight round it, 0 where one of them has none. The sea's own sheet leaves a square out only where all nine are the edge's, so the two lie one square over each other and no slit shows between them
+const wayNine=(key,k,N)=>{let l=key[k];for(let b=-N;b<=N;b+=N)for(let a=-1;a<2;a++){const v=key[k+b+a];if(v<l)l=v;}return l;};
+function wayTexels(B,a,b){const N=RCH.N;const D=RCH_D,q=WAY_HALF,key=WAY_K.key,H=B.H,S=B.S,E=B.E;for(let k=a,o=a*4;k<b;k++,o+=4){D[o]=q[wayEnc(H[k])];D[o+1]=q[wayEnc(S[k])];D[o+2]=q[wayEnc(E[k])];const l=key[k]<0?-1:wayNine(key,k,N);D[o+3]=q[l<0?0:wayEnc(WAY_K.lo+(l+0.5)*RCH.kdb)];}}
+// The hollows as strips of water: along each row of squares, as long as the level is one. [level, first square, last + 1, row], the highest first, so that those over the tide are the front of the list (wayPools, atmosphere.js)
+function wayStrips(B){const N=RCH.N,H=B.H,S=B.S,p=RCH.pool,lo=-TIDE_A1,hi=RCH.top,Q=[];
+  const lvl=k=>{let l=-1e9,s=S[k];if(s-H[k]>p&&s>lo&&s<hi)l=s;s=S[k+1];if(s-H[k+1]>p&&s>l&&s>lo&&s<hi)l=s;s=S[k+N];if(s-H[k+N]>p&&s>l&&s>lo&&s<hi)l=s;s=S[k+N+1];if(s-H[k+N+1]>p&&s>l&&s>lo&&s<hi)l=s;return l;};
+  for(let j=0;j<N-1;j++)for(let i=0;i<N-1;i++){const l=lvl(j*N+i);if(l<-1e8)continue;let e=i+1;while(e<N-1&&Math.abs(lvl(j*N+e)-l)<0.005)e++;Q.push([l,i,e,j]);i=e-1;}
+  Q.sort((a,b)=>b[0]-a[0]);WAY.strips=Q;}
+function wayShow(){const B=WAY.b,K=WAY_K,a=K.at;K.at=K.nat;K.nat=a;K.q=K.nq;
   WAY.b=WAY.m;WAY.m=B;WAY.on=true;WAY.ci=WAY.bci;WAY.cj=WAY.bcj;WAY.v=WAY.bv;WAY.builds++;RCH_O[0]=B.x0;RCH_O[1]=B.z0;RCH_O[2]=RCH.n/(CELL*RCH.N);RCH_O[3]=0.5/RCH.N;RCH_T.needsUpdate=true;}
 // a frame's share of the work: true when the map has changed. The first one whole (all), at the boot
 function wayBuild(ci,cj,all){let per=all?1e9:RCH.per;
   if(WAY.st===0){if(ci===WAY.ci&&cj===WAY.cj&&WAY.v===CHUNK_V)return false;wayGather(ci,cj);waySeed(WAY.b,WAY.b.S);WAY.st=1;if(!all)return false;}
   if(WAY.st===1){if(!wayFlood(WAY.b,WAY.b.S,0,per))return false;waySeed(WAY.b,WAY.b.E);WAY.st=2;if(!all)return false;}
   if(WAY.st===2){if(!wayFlood(WAY.b,WAY.b.E,RCH.fric,per))return false;WAY.st=3;if(!all)return false;}
+  if(WAY.st===3){wayKeys(WAY.b);WAY.st=4;if(!all)return false;}
+  if(WAY.st===4){waySquares();WAY.st=5;if(!all)return false;}
+  for(const n=RCH.N*RCH.N;WAY.st<9;){const q=WAY.st++-5;wayTexels(WAY.b,q*n/4|0,(q+1)*n/4|0);if(!all)return false;}
+  if(WAY.st===9){wayStrips(WAY.b);WAY.st=10;if(!all)return false;}
   WAY.st=0;wayShow();return true;}
 // What the maps say at a point, between their points as the texture reads them: o [H, S, E]; returns how far to go by it, 0 off the map
 const _rch=new Float32Array(3);
