@@ -22,7 +22,7 @@ const BAND={size:3,max:4,join:700,near:200,apart:260, // a pack as a rule, at th
   big:3,clear:75, // × its own mass: a hunter it keeps clear of (the ridge), and from how far (m)
   lone:0.04,bled:0.03, // × its own mass: what one by itself goes for, a school's fish and what weighs an arrow at the most; the share of your blood gone that makes you one of those
   thing:[40,14,50]}; // m off, a thing worth a look; s between looks at things, least and more
-const LOOK={at:1.8,near:1.3,far:3.3,min:1, // × its length: where it stops (in the dark your own light catches its shell at 13 to 16 m, up to a fifth brighter than the water; at 21 m it is as bright as the water and gone, past 28 a third darker); how near it comes while you look away; where it backs to; nearer than this it backs off whatever you do
+const LOOK={at:1.8,near:1.3,far:3.3,min:1,lit:15, // × its length: where it stops, and lit (m), the farthest that may be for a big one (they grow to 11 m, and 1.8 of that is out of your light: in the dark your own light catches its shell at 13 to 16 m, up to a fifth brighter than the water; at 21 m it is as bright as the water and gone, past 28 a third darker); how near it comes while you look away; where it backs to; nearer than this it backs off whatever you do
   T:[26,30],Tthing:[12,14], // s a look lasts, least and more: at you; at anything else
   in:4.4,round:4.3,rush:1.5, // m/s: how fast it comes, in pulses; goes round; you, toward it, that sends it back
   hold:[4,9],arc:[0.6,1.45], // s it stands before it shifts, and by how far round (rad)
@@ -167,19 +167,21 @@ function spearHold(c,p,pv,az,el,R,vt,vin,vout,dt,acc,swim){const dx=c.pos.x-p.x,
   const s=Math.sqrt(X*X+Y*Y+Z*Z);OV1.set(c.pos.x+X,c.pos.y+Y,c.pos.z+Z);const fh=groundAt(OV1.x,OV1.z)+bodyClear(c.def)+1.2;if(OV1.y<fh)OV1.y=fh;if(OV1.y>-13)OV1.y=Math.min(OV1.y,Math.max(-13,c.pos.y-1));
   if(swim){c.face=null;seekTurn(c,OV1,Math.min(s,c.def.speed*1.2),dt,1.8);}else{c.face=p;if(s>0.02)seek(c,OV1,s,dt,acc);}
   return w;}
+// k of its lengths off, and never out of your light
+function standAt(c,k){return Math.min(k*c.def.size,LOOK.lit);}
 function bandLook(b,c,e){b.mode='look';b.t=0;b.eye=e;b.was=e;b.lead=c;b.stop=0;b.qs=null;const T=e===player?LOOK.T:LOOK.Tthing;for(const o of b.members)if(o.state==='rest')restEnd(o);
-  c.state='inspect';c.target=e===player?player:null;c.inspT=T[0]+SIMR()*T[1];c.deter=0;c.shy=0;c.ph=0;c.phT=0;c.rad=LOOK.at*c.def.size*srnd(0.9,1.15);c.az=Math.atan2(c.pos.z-e.pos.z,c.pos.x-e.pos.x);c.el=0;c.chaseT=0;}
+  c.state='inspect';c.target=e===player?player:null;c.inspT=T[0]+SIMR()*T[1];c.deter=0;c.shy=0;c.ph=0;c.phT=0;c.rad=standAt(c,LOOK.at)*srnd(0.9,1.15);c.az=Math.atan2(c.pos.z-e.pos.z,c.pos.x-e.pos.x);c.el=0;c.chaseT=0;}
 function lookGo(c,tp){c.ph=4;c.phT=9;c.face=null;const g=c.goal||(c.goal=V3()),a=Math.atan2(c.pos.z-tp.z,c.pos.x-tp.x)+srnd(-1.1,1.1);g.set(c.pos.x+Math.cos(a)*60,0,c.pos.z+Math.sin(a)*60);const h=groundAt(g.x,g.z);g.y=clamp(c.pos.y,h+5,-16);}
 function lookStep(c,dt){const b=c.band,e=b.eye,you=e===player,tp=e.pos,L=c.def.size;c.phT-=dt;
   if(c.ph===4){seekTurn(c,c.goal,c.def.speed*0.7,dt,1.5);if(c.phT<=0||c.pos.distanceTo(tp)>48){bandHadEnough(b,you);bandRove(b);}return;} // it has seen enough: it turns, and is eight metres long
   const pv=you?player.vel:e.vel||null,D=c.pos.distanceTo(tp),dx=c.pos.x-tp.x,dy=c.pos.y-tp.y,dz=c.pos.z-tp.z,near=pv?(pv.x*dx+pv.y*dy+pv.z*dz)/(D||1):0,w=you&&watches(player,c);
   if(you&&(playerGone()||player.inkT>0)||spearSafe(tp,you)||e.gone||D>c.def.detect*1.9){c.shy=9;lookGo(c,tp);return;}
   if(c.ph<3&&((near>LOOK.rush&&w&&D<LOOK.far*L*0.95)||D<LOOK.min*L)){c.ph=3;c.phT=LOOK.back+(near>4?0.6:0);c.shy++;c.az=Math.atan2(dz,dx)+srnd(-0.35,0.35);c.el=clamp(Math.atan2(dy,Math.hypot(dx,dz)),-0.4,0.3);c.rad=(LOOK.far+0.7*c.shy)*L;}
-  if(c.ph===3){spearHold(c,tp,null,c.az,c.el,c.rad,2,1,c.def.speed*1.05,dt,4.5,false);if(c.phT<=0){if(c.shy>=LOOK.shy)lookGo(c,tp);else{c.ph=1;c.phT=srnd(3,5);c.rad=LOOK.at*1.25*L;c.deter=0;}}return;} // back, shell first, its eyes still on you
+  if(c.ph===3){spearHold(c,tp,null,c.az,c.el,c.rad,2,1,c.def.speed*1.05,dt,4.5,false);if(c.phT<=0){if(c.shy>=LOOK.shy)lookGo(c,tp);else{c.ph=1;c.phT=srnd(3,5);c.rad=standAt(c,LOOK.at)*1.25;c.deter=0;}}return;} // back, shell first, its eyes still on you
   if(c.ph===0){const k=smooth(-0.35,0.55,Math.sin(t*1.25+c.t0)),v=(0.5+LOOK.in*k)*(D>LOOK.at*L*1.6?1.25:1);spearHold(c,tp,pv,c.az,c.el,c.rad,1,v,2,dt,1.6,false);if(D<c.rad+2.5){c.ph=1;c.phT=srnd(LOOK.hold[0],LOOK.hold[1]);}else if(b.t>25)c.inspT-=dt*2;if(c.inspT<=0)lookGo(c,tp);return;} // it comes on, stops, comes on
   c.inspT-=dt;if(c.inspT<=0){lookGo(c,tp);return;}
   if(w)c.deter+=dt;else c.deter=Math.max(0,c.deter-2*dt);
-  const lo=LOOK.near*L,at=LOOK.at*L;if(!w)c.rad=Math.max(lo,c.rad-1.5*dt);else if(c.deter>2.2&&c.rad<at)c.rad=Math.min(at,c.rad+1.3*dt); // nearer behind your back; caught at it, it stands, then gives a little
+  const at=standAt(c,LOOK.at),lo=Math.min(LOOK.near*L,at*0.9);if(!w)c.rad=Math.max(lo,c.rad-1.5*dt);else if(c.deter>2.2&&c.rad<at)c.rad=Math.min(at,c.rad+1.3*dt); // nearer behind your back; caught at it, it stands, then gives a little
   const left=spearHold(c,tp,pv,c.az,c.el+0.05*Math.sin(t*0.8+c.t0),c.rad,c.ph===2?LOOK.round:0.8,near<-1?6:3,3.5,dt,c.ph===2?2.4:1.6,false);
   if(c.ph===2){if(left<0.14||c.phT<=0){c.ph=1;c.phT=srnd(LOOK.hold[0],LOOK.hold[1]);}}
   else if(c.phT<=0){c.ph=2;c.phT=7;c.az=Math.atan2(dz,dx)+(SIMR()<0.5?-1:1)*srnd(LOOK.arc[0],LOOK.arc[1]);c.el=srnd(-0.5,0.3);}} // it shifts to another side of you
@@ -193,7 +195,7 @@ function bandHuntOn(b,q,qs){b.mode='hunt';b.t=0;b.q=q;b.qs=qs;b.eye=q||qs;b.lead
   const a0=Math.atan2(f.pos.z-p.z,f.pos.x-p.x);let i=0,s=1;
   for(const c of M){if(c.state==='feed'||c.state==='flee'||c.hold)continue;c.state='ring';c.target=q;c.face=null;c.chaseT=0;c.phT=0;c.shy=0;
     if(qs){c.ph=1;c.az=a0+i*TAU/M.length;c.el=i&1?-0.35:0.1;c.rad=RING.schoolR*c.def.size+3;i++;continue;}
-    if(c===f){c.ph=0;c.az=a0;c.el=0.05;c.rad=RING.front*c.def.size;continue;}
+    if(c===f){c.ph=0;c.az=a0;c.el=0.05;c.rad=standAt(c,RING.front);continue;}
     if(i===0){const r=Math.atan2(c.pos.z-p.z,c.pos.x-p.x);s=wrapA(r-a0)<0?-1:1;}
     const j=Math.min(i,1);c.ph=1+j;c.az=a0+s*RING.az[j]*srnd(0.9,1.08);c.el=RING.el[j];c.rad=(j?RING.low:RING.side)*c.def.size;s=-s;i++;}}
 function spearSees(c){if(c.band.q!==player)return false;watches(player,c);return T3.dot(T4)/(T4.length()||1)>RING.view;} // in your view

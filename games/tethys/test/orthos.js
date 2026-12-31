@@ -8,7 +8,7 @@ const fs=require('fs'),path=require('path');
 const ROOT=process.env.ROOT||path.join(__dirname,'..'); // ROOT: another tree's source, for a before
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
-js+='\nglobal.__or={DEFS,spawn,makeSchool,removeCreature,creatures,schools,holds,releaseHold,player,choose,V3,groundAt,chunkAt,mulberry,clamp,simStep,simSeed,CK,POP,SPAWN,Q,ecoId,watches,schoolLive,'
+js+='\nglobal.__or={DEFS,spawn,makeSchool,removeCreature,creatures,schools,holds,releaseHold,player,choose,V3,groundAt,chunkAt,mulberry,clamp,simStep,simSeed,CK,POP,SPAWN,Q,ecoId,indiv,watches,schoolLive,'
   +'get BANDS(){return typeof BANDS==="undefined"?[]:BANDS;},K:typeof BAND==="undefined"?null:{BAND,LOOK,RING,OUT},bandLeg:typeof bandLeg==="undefined"?null:bandLeg,bandHour:typeof bandHour==="undefined"?null:bandHour,get hi(){return typeof bandHi!=="undefined"&&bandHi;},'
   +'get mode(){return mode;},at(x,y,z){player.pos.set(x,y,z);cellsAround();},cellsPending,manageChunks,setClock(h){t=h/CLOCK_RATE;clockH=h;TIDE=tideAt(h);clockTick();},get t(){return t;},'
   +'wrap(n){if(typeof bandGather==="undefined")return;const g=bandGather,s=bandScatter,k=bandKeep;bandGather=function(c,e){return n("gather",()=>g(c,e));};bandScatter=function(c){return n("scatter",()=>s(c));};bandKeep=function(c){return n("keep",()=>k(c));};},'
@@ -29,7 +29,7 @@ const aim=(p,r)=>{const w=Math.atan2(-(p.x-P.pos.x),-(p.z-P.pos.z)),d=wrap(w-P.y
 // the player still at the reef's edge on a dark evening, nothing else there, and orthos at [distance, bearing off where the player looks, height]
 function stage(o){for(const h of X.holds.slice())X.releaseHold(h);X.simSeed(o.seed||77);P.dead=false;P.blood=P.bleed=0;P.wounds=null;P.inkT=0;P.hunger=0;P.vel.set(0,0,0);X.setClock(o.h||11.8);X.at(o.x||PX,o.y||-48,o.z||PZ);
   for(const c of X.creatures.slice())X.removeCreature(c);X.schools.length=0;X.BANDS.length=0;P.yaw=P.byaw=Math.PI;P.pitch=P.bpitch=0;const G=X.groundAt(P.pos.x,P.pos.z);if(P.pos.y<G+3)P.pos.y=G+3;bites=[];deaths=0;
-  const ch=X.chunkAt(P.pos.x,P.pos.z),O=[];for(const [r,b,y] of o.at){const a=-P.yaw-Math.PI/2+b,x=P.pos.x+Math.cos(a)*r,z=P.pos.z+Math.sin(a)*r,c=X.spawn(ch,o.kind||'ortho',X.V3(x,Math.max(X.groundAt(x,z)+4,P.pos.y+(y||0)),z),X.mulberry(41+O.length*7),{ent:-1});
+  const ch=X.chunkAt(P.pos.x,P.pos.z),O=[];for(const [r,b,y] of o.at){const a=-P.yaw-Math.PI/2+b,x=P.pos.x+Math.cos(a)*r,z=P.pos.z+Math.sin(a)*r,c=X.spawn(ch,o.kind||'ortho',X.V3(x,Math.max(X.groundAt(x,z)+4,P.pos.y+(y||0)),z),X.mulberry(41+O.length*7),o.seeds?{ent:0,seed:o.seeds[O.length]}:{ent:-1});
     c.soft=false;c.juv=0;c.hunger=o.hunger;c.cool=0;c.home.copy(c.pos);const f=Math.atan2(P.pos.x-x,P.pos.z-z);c.g.quaternion.setFromAxisAngle(X.V3(0,1,0),f);c.vel.set(Math.sin(f)*2,0,Math.cos(f)*2);O.push(c);}
   if(o.school){const [x,y,z,n]=o.school,p=X.V3(P.pos.x+x,Math.max(X.groundAt(P.pos.x+x,P.pos.z+z)+6,P.pos.y+y),P.pos.z+z),g=X.makeSchool(ch,'darter',p,n,X.mulberry(9),{ent:-1});while(!g.next().done);}
   O.still=P.pos.clone();return O;}
@@ -56,6 +56,12 @@ const TRIO=[[34,0.1,3],[42,0.35,1],[46,-0.3,4]];
   check(w.length>0&&mean(a)<mean(w)-2.5,'look away and it comes nearer: '+f1(mean(w))+' m watched, '+f1(mean(a))+' behind your back');}
 {const o={at:TRIO,hunger:0.1},O=stage(o);let c=null,t0=0,d0=0,far=0,aw=[],gone=-1,back=0;const T=run(o,60,t=>{const p=(c||O[0]).pos;aim(p,0.06);if(c&&((t>t0+8&&t<t0+11)||(t>t0+18&&t<t0+21)))swimAt(p,2.6);},t=>{const l=O.find(q=>q.state==='inspect');if(l&&!c){c=l;t0=t;}if(!c)return;const d=c.pos.distanceTo(P.pos);if(t<t0+8)d0=d;if(t>t0+8.5&&t<t0+12.5){aw.push(off(c,P.pos));back=Math.max(back,c.vel.length());far=Math.max(far,d);}if(c.ph===4&&gone<0)gone=t-t0;},()=>gone>0);
   check(far>d0+3&&back>5,'rush it and it backs off fast: from '+f1(d0)+' m to '+f1(far)+' at '+f1(back)+' m/s, though you come on');check(aw.length>0&&Math.max(...aw)<14,'   shell first, its spear still on you ('+f1(Math.max(...aw,0))+'° at most)');check(gone>0&&gone<32,'   rushed twice it goes for good ('+f1(gone)+' s after it came)');}
+
+// the world's orthos are 6.5 to 11.3 m long: the biggest stand no farther off than the rest, where your light is
+{const big=[];for(let k=1;big.length<3&&k<4000;k++){const q=X.indiv('ortho',k*7919,null);if(q&&q.k*L>10.3)big.push(k*7919);}
+  for(const [what,hunger] of [['looks',0.1],['stands before you in a hunt',0.95]]){const o={at:TRIO,hunger:hunger,seeds:big},O=stage(o),ds=[];let c=null,t0=0;const near0=Math.min(...O.map(q=>q.def.size));
+    run(o,60,()=>{aim((c||O[0]).pos,0.02);},t=>{const l=O.find(q=>hunger<0.5?q.state==='inspect'&&q.ph===1&&q.shy===0:q.state==='ring'&&q.ph===0);if(l&&!c){c=l;t0=t;}if(c&&l===c&&t>t0+(hunger<0.5?2:12))ds.push(c.pos.distanceTo(P.pos));},t=>c&&t>t0+22);
+    check(near0>10&&ds.length>60&&mean(ds)<17.5,'one of '+f1(near0)+' m '+what+' at '+f1(mean(ds))+' m (under 17.5: past 20 it is as bright as the dark water)');}}
 
 // ---------- the pack ----------
 {const o={at:TRIO,hunger:0.95};let sides=0,runs=0,two=0,first=[],feints=0,feintNear=[],circ=[],front=0,frontN=0,shut=0,seenF=0,seeds=6,frontOff=[],low=0,open=[];
