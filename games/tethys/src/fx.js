@@ -83,11 +83,11 @@ function bodyPose(o,dt,yaw){
   const rigged=!!(b.rigs&&b.rigs.length),cap=rigged?POSE_K.bankRig:POSE_K.bankMax;let rollT=clamp(-POSE_K.bank*rate*spd,-cap,cap)+(o.rollBias||0); // rollBias (v11.78): a walker's lean into the side slope (player.js)
   if(o===player&&o.fl.on)rollT=o.fl.bank; // v11.371: a flyer's roll is its bank (flight.js); right side down positive, as the frame's z turn is
   if(o.stun>0)rollT=POSE_K.stunRoll*(o.stunSide||1)*(rigged?0.5:1);
-  if(o.spinV){o.roll=wrapA((o.roll||0)+o.spinV*dt);o.rollV=0;} // the roll (v11.93, combat.js holderWork SPIN): a chain body with a hold spins on its axis, the frame with it; the held is carried round in combat.js
-  else{o.rollV=(o.rollV||0)*Math.exp(-3*dt);let dr=(rollT-(o.roll||0))*(1-Math.exp(-4*dt));if(o!==player)dr=clamp(dr,-POSE_K.unroll*dt,POSE_K.unroll*dt);o.roll=(o.roll||0)+dr+o.rollV*dt;}
+  {o.rollV=(o.rollV||0)*Math.exp(-3*dt);let dr=(rollT-(o.roll||0))*(1-Math.exp(-4*dt));if(o!==player)dr=clamp(dr,-POSE_K.unroll*dt,POSE_K.unroll*dt);o.roll=(o.roll||0)+dr+o.rollV*dt;}
   const s=o.sq;b.frame.scale.set(1-s*0.5,1-s*0.5,1+s);b.frame.rotation.z=o.roll;
   // a rigged body: its chains' rest positions (rewritten by the anim each frame, then turned by the frame's yaw for the rigs that ride it — creatures_spec.js
   // compile) turned by the roll too, so the arms and the tail lean with the hull and their skins (world chains, physics.js rigSkin) meet the rolled body
+  if(rigged&&o!==player&&o.shook&&(specOf(o)||{core:{}}).core.kind==='chain'){const c=b.rigs[0].chains[0],R=c.restL;for(let k=1;k<=c.n;k++){const a=-o.shook*smooth(0,0.5,k/c.n),cs=Math.cos(a),sn=Math.sin(a),x=R[k*3],z=R[k*3+2];R[k*3]=x*cs+z*sn;R[k*3+2]=z*cs-x*sn;}} // v11.NNN: a chain body shakes with its front half (combat.js TUG): the head's turn runs out by the middle of it, and the tail lies where it did
   if(rigged&&o.roll!==0){const cs=Math.cos(o.roll),sn=Math.sin(o.roll);for(const rig of b.rigs){if(!rig.ride)continue;for(const c of rig.chains){const R=c.restL;for(let k=0;k<=c.n;k++){const x=R[k*3],y=R[k*3+1];R[k*3]=x*cs-y*sn;R[k*3+1]=x*sn+y*cs;}}}}
 }
 // ---------- at a wound (combat.js wound): the flinch (23), the flush (24), the debris (26) ----------

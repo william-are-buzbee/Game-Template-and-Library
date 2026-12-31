@@ -28,7 +28,7 @@
 // v11.93 (COMBAT.md §10, pass C — the edge's work; the person on B: "AWESOME. terrifying."). The verdict is physics: an edge is through a covering when its
 // force × its sharpness beats the covering's toughness × the struck capsule's radius (EDGE_K, COVER_T, thruK) — a crush against the radius squared, a shell
 // breaks whole or not at all — so a small jaw fails where a big one of the same edge gets in, and the same tables say what a line's mouth would do. The holder
-// does what its build does (holderWork): a cutting jaw shakes its head at its tail-beat rate (SHAKE) and a chain body rolls on its axis (SPIN), each cycle
+// does what its build does (holderWork): a cutting jaw shakes its head at its tail-beat rate (SHAKE) and a chain body shakes and hauls with its front half (TUG), each cycle
 // sharpening the saw (h.saw, to 3×: the eel gets through the finback's hide on the second cycle, never through a plate); claws holding a limb back off and the
 // limb tears at its root when the pull passes the root's strength (PULL); a plain jaw clamps and waits. Subdued (SUBDUE) is by stamina, not a clock: the
 // held body's struggle is its thrust × its blood × a stamina that drains while it struggles and fills at rest (STAMINA, by clade — slowbloods hard for
@@ -91,10 +91,11 @@ const SUBDUE={k:0.5,t:1,bored:8};
 // by its clade. The sprint is untouched: this is the held body's only
 const STAMINA={slowbloods:{full:6,fade:6,floor:0.33,rest:40},ringmouths:{full:12,fade:10,floor:0.4,rest:50},hingeshells:{full:40,fade:20,floor:0.6,rest:90},drifters:{full:3,fade:3,floor:0.3,rest:20}};
 // the shake (§10.4): a cutting jaw yaws its head ±amp rad at hz × √(ref/size) a second (the eel 2.4 Hz, the ridge 1.6, the abyssal 1.2 — the tail-beat's order) with the
-// prey's inertia as the anvil; each cycle multiplies the edge's sharpness by saw, to sawMax. A chain body (the eel's core) rolls instead: SPIN rad/s on its own axis, the
-// held carried round it, a turn a cycle (the crocodile's roll, the moray's knot). Far from the player (no joint) the saw grows on the clock alone
+// prey's inertia as the anvil; each cycle multiplies the edge's sharpness by saw, to sawMax. A chain body (the eel's core) works with its front half against a tail that lies still
+// behind it (TUG, v11.NNN): a shake of a few beats, then a haul backwards, a cycle. To v11.481 it rolled on its axis, 3.2 rad/s, the held carried round it: the person, 31 Dec 2026,
+// "an incredibly strange attack pattern where it rolls up on you … it reads really strangely and is hard to understand". Far from the player (no joint) the saw grows on the clock alone
 const SHAKE={amp:0.44,hz:1.6,ref:9,saw:1.5,sawMax:3};
-const SPIN={rate:3.2,yaw:0.15}; // rad/s; yaw: the roller's head yaws a little too (a body corkscrewing, not a spindle)
+const TUG={hz:0.51,part:0.55,beats:2,yaw:0.46,back:2.4,ease:7}; // hz: cycles a second (the roll's own, so what the saw gets through it does when it did); part: the share of one that is the shake, of so many beats to ±yaw rad; back m/s: what the haul eases to, at ease a second
 // the claws' pull (§10.4–5): a claws hold on a limb (a part with its own capsule) backs off at back of its speed; the limb tears at its root when the pull — the claw's
 // own force, or the struggle's if that is more — passes the root's strength τ × r² (root: N/m², skin and tendon at a few MPa) for t seconds' worth. The sickle
 // (1.26 MN) takes the finback's tail (375 kN) in half a second, the lash (0.42 MN) in ten, the trap and the hood never
@@ -308,7 +309,7 @@ function startHold(a,b){
   if(g.kind==='arms')thump(0.3,90,40,b===player?null:wb,0.8,0.06);else if(a!==player&&fatal(h)){h.doom=true;h.biteT=CLAMP;thump(0.45,80,35,b===player?null:wb,1,0.08);}else afterBite(h,biteOn(h,false)); // the clamp is a jaw's or claws' first bite (v11.91: through the covering or a bruise); the arms only take hold
   return holds.indexOf(h)>=0?h:null;
 }
-function releaseHold(h){const k=holds.indexOf(h);if(k<0)return;holds.splice(k,1);if(h.a.hold===h)h.a.hold=null;h.b.held=Math.max(0,(h.b.held||0)-1);if(h.a!==player&&h.kind==='arms')h.a.grab=null;h.a.shakeYaw=0;h.a.spinV=0;} // the head stops shaking or rolling (creatures_ai.js, fx.js read them)
+function releaseHold(h){const k=holds.indexOf(h);if(k<0)return;holds.splice(k,1);if(h.a.hold===h)h.a.hold=null;h.b.held=Math.max(0,(h.b.held||0)-1);if(h.a!==player&&h.kind==='arms')h.a.grab=null;h.a.shakeYaw=0;} // the head stops shaking (creatures_ai.js, fx.js read them)
 function releaseAll(o){for(let i=holds.length-1;i>=0;i--){const h=holds[i];if(h.a===o||h.b===o)releaseHold(h);}}
 // the AI's bite (creatures_ai.js landBite): a hunter within reach of its prey. Forage dies at the touch as before; something that can
 // fight is taken hold of, and the hold does the biting from here; a body with nothing to hold with (none placed) bumps it
@@ -381,24 +382,20 @@ function updateHolds(dt){
       afterBite(h,r);}}
   }
 }
-const SPQ=new THREE.Quaternion(),SPV=V3(),SPU=V3(0,1,0);
 // the holder does what its build does (v11.93, COMBAT.md §10.4), once a frame before the joint closes: a cutting jaw shakes its head (the yaw the orientation
-// composes on, creatures_ai.js updateCreatures: the grip moves with it and the joint swings the held) or, a chain body, rolls on its axis (SPIN: fx.js bodyPose
-// spins the frame; the held is carried round the axis here) — each cycle sharpens the saw; claws on a limb back off and the pull tears the root; a swallow
+// composes on, creatures_ai.js updateCreatures: the grip moves with it and the joint swings the held) or, a chain body, shakes and then hauls back, its tail lying where it
+// was (TUG: fx.js bodyPose keeps the turn out of the rear half) — each cycle sharpens the saw; claws on a limb back off and the pull tears the root; a swallow
 // draws the held into the mouth along the grip's own axis. Far from the player nothing is seen and the saw grows on the clock alone
 function holderWork(h,dt,nearP){const a=h.a,b=h.b;
   if(h.swallowT>0){const p=1-h.swallowT/h.swallowD,g=gripOf(a);if(g){h.la[2]=g.at[2]-p*SWALLOW.draw*lengthOf(b)/((a.b.g.scale.x)||1);}return;} // the joint's point on the swallower walks back into its body (in its own frame, unscaled)
-  if(saws(a)){const chain=(specOf(a)||{core:{}}).core.kind==='chain',rate=chain?SPIN.rate/TAU:SHAKE.hz*Math.sqrt(SHAKE.ref/Math.max(0.5,a.def.size||1));
+  if(saws(a)){const chain=(specOf(a)||{core:{}}).core.kind==='chain',rate=chain?TUG.hz:SHAKE.hz*Math.sqrt(SHAKE.ref/Math.max(0.5,a.def.size||1));
     const p0=a.shakeP||0,p1=p0+rate*dt;a.shakeP=p1;if(Math.floor(p1)>Math.floor(p0))h.saw=Math.min(SHAKE.sawMax,h.saw*SHAKE.saw); // a cycle done: the saw sharper
-    if(!nearP){a.shakeYaw=0;a.spinV=0;return;}
-    if(chain){a.spinV=SPIN.rate;a.shakeYaw=SPIN.yaw*Math.sin(p1*TAU);
-      // the held carried round the roller's axis through the grip: its position turned by the frame's spin, its facing with it (the player's position only: its facing is its own)
-      const e=a.g.matrix.elements,fl=len3(e[8],e[9],e[10])||1;SPV.set(e[8]/fl,e[9]/fl,e[10]/fl);const G=localToWorld(a,h.la,HP1),th=SPIN.rate*dt;SPQ.setFromAxisAngle(SPV,th);
-      T4.copy(b.pos).sub(G).applyQuaternion(SPQ).add(G);shiftBody(b,T4.x-b.pos.x,T4.y-b.pos.y,T4.z-b.pos.z);
-      if(b!==player){T4.set(SPQ.x,SPQ.y,SPQ.z);const w=SPQ.w;SPQ.copy(b.g.quaternion);b.g.quaternion.set(T4.x,T4.y,T4.z,w).multiply(SPQ);}} // q' = spin × q (a world-axis turn); no premultiply in the stub
-    else{a.spinV=0;a.shakeYaw=SHAKE.amp*Math.sin(p1*TAU);}
+    if(!nearP){a.shakeYaw=0;return;}
+    if(chain){const u=p1-Math.floor(p1),q=u/TUG.part;a.shakeYaw=q<1?TUG.yaw*Math.sin(Math.PI*q)*Math.sin(q*TAU*TUG.beats):0;
+      if(q>=1){T4.set(0,0,-TUG.back).applyQuaternion(a.g.quaternion);a.vel.lerp(T4,(1-Math.exp(-TUG.ease*dt))*Math.sin(Math.PI*(u-TUG.part)/(1-TUG.part)));}} // the haul: back along its own length; the joint brings the held, as far as it is the lighter
+    else a.shakeYaw=SHAKE.amp*Math.sin(p1*TAU);
     return;}
-  a.shakeYaw=0;a.spinV=0;
+  a.shakeYaw=0;
   if(h.kind==='claws'&&losable(b,partUnder(b,h.ci))){ // the pull: back off holding the limb; the root tears under the claw's force or the struggle's
     if(nearP){T4.copy(a.pos).sub(b.pos);T4.y*=0.3;const l=T4.length()||1;T4.multiplyScalar((a.def.speed||3)*PULL.back/l);a.vel.lerp(T4,1-Math.exp(-3*dt));}
     const W=b.shapesW,r=W&&W[h.ci]?W[h.ci].r:0.2,rootF=PULL.root*r*r,F=Math.max(h.load,EDGE_K.claws.K*Math.pow(Math.max(1,kgOf(a)),2/3)*bloodK(a));

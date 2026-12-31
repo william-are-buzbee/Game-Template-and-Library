@@ -81,6 +81,23 @@ console.log('the cone');
       W.push({a:a,o:o,on:on,base:base});}
     const say=W.map(w=>w.a+'°: '+f1(w.o)+'° ('+f1(w.base)+' at rest)').join(', ');
     check(W.every(w=>w.o<=Math.max(66,w.base+3))&&(k==='ridge'||W[2].o<=W[2].base+8)&&W[3].o<=W[3].base+8&&W[3].on===0&&(k==='ridge'||W[0].on>0),'the furthest an arm of the '+k+' goes from its axis, the prey in reach at '+say);}}
+// ---- the eel (v11.NNN): it comes head first, takes hold with its mouth, and shakes and hauls with its front half against a tail that lies behind it: no roll, nothing carried round, no whack. Its bite is kept off for the four seconds read (it takes a tail off at the first, and goes) ----
+console.log('the eel');
+{clearAll();X.choose(1,X.V3(AX,-18,AZ),0,0);P.dead=false;P.cause='';P.blood=0;P.wounds=null;P.held=0;const y=X.groundAt(AX,AZ)+9,yp=Math.PI/2-0.5,e=X.spawn(X.chunkAt(AX,AZ),'eel',X.V3(AX-3,y+1.5,AZ-12),Math.random,{ent:-1});e.soft=false;e.moultT=0;e.juv=0;e.cool=0;e.state='chase';e.target=P;e.vel.set(0,0,3);P.pos.set(AX,y,AZ);faceP(yp);
+  const c=e.b.rigs[0].chains[0],B=[],R={roll:0,yaw0:9,yaw1:-9,near:1e9,tail:0,back:0,n:0,saw:0};let pt=null;
+  for(let i=0;i<60*14&&R.n<60*4;i++){if(!e.hold){P.pos.set(AX,y,AZ);e.hunger=0.95;e.cool=0;e.chaseT=0;if(e.state!=='chase'&&e.state!=='lunge'){e.state='chase';e.target=P;}P.vel.set(0,0,0);}else{e.hold.biteT=1;e.hold.calm=0;}P.hunger=0;P.oxyD=0;P.blood=0;P.dead=false;step();
+    const p=c.pts,k=c.n*3,m=mouth(e),S=P.shapesW,q=(c.n>>1)*3;let half=1e9;for(let j=q;j<=k;j+=3)half=Math.min(half,-deep(S,p[j],p[j+1],p[j+2]));
+    if(!e.hold){if(R.n)break;const g=-deep(S,m.x,m.y,m.z);fwd(e);const to=P.pos.clone().sub(m);if(g<3&&g>0.3)B.push([g<half,Math.acos(cl(to.dot(F)/(to.length()||1)))*DEG]);continue;}
+    R.n++;if(R.n<20){pt=null;continue;}const r=e.b.frame.rotation.z;R.roll=Math.max(R.roll,Math.abs(Math.atan2(Math.sin(r),Math.cos(r)))*DEG);fwd(e);const y1=Math.atan2(F.x,F.z);R.y0=R.y0===undefined?y1:R.y0;const d=Math.atan2(Math.sin(y1-R.y0),Math.cos(y1-R.y0))*DEG;R.yaw0=Math.min(R.yaw0,d);R.yaw1=Math.max(R.yaw1,d);R.near=Math.min(R.near,half);R.saw=e.hold.saw;
+    const T=[p[k]-e.pos.x,p[k+1]-e.pos.y,p[k+2]-e.pos.z];if(pt)R.tail=Math.max(R.tail,Math.hypot(T[0]-pt[0],T[1]-pt[1],T[2]-pt[2])/dt);pt=T;R.back=Math.max(R.back,-(e.vel.x*F.x+e.vel.y*F.y+e.vel.z*F.z));}
+  check(B.length>3&&B.every(b=>b[0])&&B[B.length-1][1]<60,'it comes at the finback head first: its mouth the nearest of it, '+(B.length?B[B.length-1][1].toFixed(0):'-')+'° off its axis as it takes it');
+  check(R.n>=60*3.5,'and holds it: '+(R.n*dt).toFixed(1)+' s of it read');
+  check(R.roll<25,'it does not roll: '+R.roll.toFixed(0)+'° at most');
+  check(R.yaw1-R.yaw0>25&&R.yaw1-R.yaw0<120,'it shakes its head: over '+(R.yaw1-R.yaw0).toFixed(0)+'°');
+  check(R.back>0.4,'and hauls back, at up to '+f1(R.back)+' m/s');
+  check(R.near>1&&R.tail<8,'its rear half only pushes: never nearer the finback than '+f1(R.near)+' m, its tip no faster than '+f1(R.tail)+' m/s about its head');
+  check(R.saw>=2,'and the saw is as it was: ×'+f2(R.saw)+' by then');
+  clearAll();X.choose(0,X.V3(AX,-18,AZ),0,0);P.dead=false;}
 // ---- at speed, in open water and (the fastest) over it: the person's arrow, "sent flying at 60 mph" — flown by hand (creative.js), from rest to 27, 60 and 200 m/s in its third of a second, turned at it and let go ----
 console.log('at speed');
 {clearAll();P.dead=false;P.hold=null;P.held=0;P.blood=0;P.wounds=null;P.vel.set(0,0,0);X.CRV.on=true;X.CRV.mv='fly';X.CRV.vx=X.CRV.vy=X.CRV.vz=0;P.pitch=0;P.yaw=0;
