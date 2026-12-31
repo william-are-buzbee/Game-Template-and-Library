@@ -94,6 +94,29 @@ What makes such a cradle in the world is a **slump**: a piece of a young volcano
 
 Only on a volcano that is still building and is big enough (`rgSlumpy`: m168 alone today). The old islands' shores are reef, and are as they were.
 
+## Built: new lava in the sea (v11.NNN)
+
+The person, 31 Dec 2026: *"I also think basalt underwater (especially to make the area where the lava flowed down more interesting, assuming that's where the basalt would be) is a great idea too."* It is where it would be: the big island's south arm (m168's), 17 km of shore whose lava is some 16 years old. Before, it was a low red shore with
+a smooth slope under it.
+
+**Four things, in the order lava does them** (region.js `NL`, the ground; lava.js `NLR`, what lies on it):
+
+1. **It builds the shore out.** Each mouth of a tube makes a fan, a **delta** is three to five of them: a bench 2 to 8 m over the sea, black, its edge broken straight. Pieces of the edge have fallen in (Kīlauea's bench at East Laeʻapuki: 26 ha, of which 18 fell in one day in November 2005), or have sunk a step and stopped.
+2. **What shatters lies in front**, as steep as loose rock can: the **front**, 35 to 40° (Moore and others 1973; ours 38). A fan stands no nearer a drop than its front needs to lie on.
+3. **What comes out under the water runs on**, a **tongue**: 22 to 52 m wide, 4 to 8 thick, 80 to 390 long, round on the back and 66° at the nose. The ground itself leads it (`nlWalk`: the way down, a stride at a time), so it goes round a rise and into a hollow. More than half of a flow in 2018 ended under the water; so does ours.
+4. **Between two, the old floor is left**, a trough, and the sand gathers there. That pale line is what gives a tongue its outline.
+
+**What lies on them, cut, and large:** slabs of the top flows hanging out over the surf; blocks at the front's foot, up to 9 m; pillows a metre or three across at each nose, piled; stacks and arches (9 to 25 m off Kona); and a **tube** in a few of the tongues, a trough in the ground with the crust put back over it in lengths, one of them fallen in, sand on the floor and dark
+inside. A body 2.4 m across swims every one from end to end (`test/basalt.js`).
+
+**Why it is bare, and where it is not.** Coral takes new lava within decades. So the front is bare because it still moves, the tongue's side because it is steep, the bench because the surf scours it. About half the tongues were laid down some centuries before the rest (`tongue.old`), and coral stands on *their* backs, half of them covered between 8 and 22 m, with the raw black beside it.
+
+**Why it reads where the pillars did not.** Each piece ends against something else: the bench against the sea, the tongue against sand, the stack against the sky. Nothing is a band across a hill, and there are few pieces, each big. The black is `ROCK.lava`, a blue-grey at 0.14: under that the faces stop showing.
+
+**To give another young coast the same,** add it to `NL.coasts`: the island, and from which angle of its record to which. The north arm (angle 3.5 to 4.0) is the next one; the person's word first. `NL.on=false` is the ground without any.
+
+**Not done.** The arm's crest is still drawn as mud from about 250 m down, 16 years old or not: that is the rule for how deep mud lies, asked everywhere, and not part of this. Fields of flat rope lava on the bench, ledges inside a tube, and steam: none tried.
+
 ## Built: the ground drawn as ground (v11.400)
 
 The person, 27 Dec 2026, shown their own five places without slabs and without grain: *"I actually really enjoy the smoothed out and new looking underwater areas"*; *"it's going to feel like a scuba diving game now"*. On grain: *"the grain is simply looking odd for this game, so we best just leave it off for now."*

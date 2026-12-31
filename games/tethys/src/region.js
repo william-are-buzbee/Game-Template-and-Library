@@ -690,10 +690,10 @@ const NL={on:true,coasts:/** @type {any[]} */([['m168',0.44,0.535],['m168',0.262
   calm:[-46,150],          // no delta where the old floor is deeper than this so far out: the lava ran on down
   fan:{n:[3,5],r:[58,120],foot:[-9,-25],wide:[170,340],root:0.55}, // how many fans, how wide each, how deep the old floor is at its edge, how far to either side of the middle they spread, and how much of that already at the shore
   top:[3,8.5],lean:0.013,  // the bench: how high its edge stands, m, and its fall toward the sea
-  bite:{n:[1,4],r:[16,46]},tier:{w:[16,34],d:[1.4,3.4],p:0.5}, // what has fallen in; what has only sunk: how wide a strip behind the edge, how far, along how much of it
+  bite:{n:[3,7],r:[15,44]},tier:{w:[16,34],d:[1.4,3.4],p:0.5}, // what has fallen in; what has only sunk: how wide a strip behind the edge, how far, along how much of it
   cliff:[2.2,-2.2,1.6],    // the edge's face: over how many metres, to what level, and how that varies
   run:120,front:[0.7,0.84],toe:2.4,rib:[2.6,1/17,1/60], // how far out from the edge the rubble is looked for; its slope, rise over run; how it meets the floor; its ribs and chutes
-  rag:[3.4,1/11,7,1/37],   // how the edge wanders: straight pieces some 11 m long, and slower
+  rag:[4.6,1/13,9,1/41],   // how the edge wanders: straight pieces some 13 m long, and slower
   tongue:{n:[4,7],w:[12,26],T:[4.4,8.5],L:[110,400],deep:-85,old:0.5,top:-1.4,step:9,turn:0.55}, // how many to a delta, half as wide, how thick, how long, no deeper; the share laid down some centuries earlier; planed by the surf there; the walk's stride, and how far it may turn at one
   tube:{T:5.4,w:15,L:[45,104],r:[3.1,4.1],from:20,pit:9,step:8.5,gap:[0.42,0.62],fill:0.5,crust:1.5,bend:0.75}, // a tube the lava ran out of: in a tongue at least so thick and so wide, so long, half as wide, from so far down the tongue; its upper end fallen in for so far, its roof in lengths of a stride, one fallen at about the middle; what lies on its floor, how thick its roof, and how sharply it may turn in two strides of the walk
   sand:[20,5],pale:0.5,    // the sand between tongues: from how far off one to how near; how much of it is the reef's crumbs and shells, not black

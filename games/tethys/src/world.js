@@ -896,7 +896,7 @@ let RG_PL=null; // v11.122: the plateau's platform, region.js rgPlatform's (null
 const _SH_F=new Float32Array(NF); // sampleH's fields, never read (v11.205)
 function sampleH(x,z){return sample(x,z,_SH_F).h;} // the ground's height only (v11.205): sample() without a new Float32Array for fields no one reads — 25 callers made one a call
 function sample(x,z,out){
-  const nlL=NL_C!==null&&NL_OFF!==1&&x>NL_B[0]&&x<NL_B[2]&&z>NL_B[1]&&z<NL_B[3]?NL_OFF?NL_ONE:nlHere(x,z):null; // v11.NNN: new lava in the sea (region.js NL); asked first, for a delta is made by asking the ground
+  const nlL=NL_C!==null&&NL.on&&NL_OFF!==1&&x>NL_B[0]&&x<NL_B[2]&&z>NL_B[1]&&z<NL_B[3]?NL_OFF?NL_ONE:nlHere(x,z):null; // v11.NNN: new lava in the sea (region.js NL); asked first, for a delta is made by asking the ground
   // the islands: the highest in reach wins the conditions; the rest raise the ground under it through smax (a volcano on another's flank)
   let o=_islA,spare=_islB,best=null,h=-1e9,hSmooth=-1e9,rNear=1e9,core=false,n=0;const LR=recsAt(x,z),N=LR.length; // the records near here (v11.103: the index's; rNear is theirs, read only where no record is in reach and nothing then uses it)
   for(let q0=0;q0<N;q0++){const i=LR[q0],R=ISLANDS[i],dx=x-R.x,dz=z-R.z,d2=dx*dx+dz*dz;_isD[i]=d2;if(d2<rNear)rNear=d2; // squared: Math.hypot is slow, and two dozen records a sample
@@ -946,7 +946,7 @@ function sample(x,z,out){
     if(!(h-sk-(sg+RG_STEP.up*RG_STEP.H+RG_STEP.cone.h1+Math.max(0,sH+K.rough)*sS*(RG_STEP.on?RG_STEP.hk:1))>0.001)){const sb=rgStep(sg,x,z),r=smax(h,sb+(sH+K.rough*(fbm(x*K.rS+61,z*K.rS+17,3)-0.5)*2)*sS*(RG_STEP.on?RG_STEP.hk:1),sk);if(r>h){h=Math.min(r,Math.max(h,FILL_TOP));hSmooth=Math.max(hSmooth,Math.min(sb,h));}}}} /* v11.152: the base stepped (region.js rgStep: flats and scarps), its skip by the most a step raises it */ /* v11.148: where the base with the most its hills and roll can add (the noise at its top) is still a knee under the ground, smax returns the ground itself and nothing here moves: the roll's noise is not taken there (the same doubles) */ // never above FILL_TOP: there the ground is the records' own (v11.114) // v11.143: the saddles' base between neighbours (region.js rgSad), the floor's hills on it and its own roll (rough m over 1/rS; none at its top), met with the ground by the floor's knee (a hard max within 3 km of ours, so its square is the same to the bit: the base is 125 m under it at the nearest) , never raising it past FILL_TOP
   // a slide's fan (v11.284, region.js rgFan): its fresh rubble where the floor is the ground (within 10–60 m of it)
   if(fC>0&&flB>-1e8){const wf=smooth(60,10,h-flB);if(wf>0){cw=Math.max(cw,fC*wf);young=Math.max(young,fC*wf);wth=lerp(wth,4,fC*wf);fan=fC*wf;}} /* v11.396: broken flank, grey, whatever sea it was built in */
-  let nlK=null;if(nlL!==null&&nlL.n>0){const g=nlAt(nlL,x,z,h);if(g.k>0){nlK=g;hSmooth+=0.5*(g.h-h);h=g.h;young=lerp(young,0.8,g.n);age=lerp(age,g.age,g.n);wth=lerp(wth,g.age,g.n);}}
+  let nlK=false,nlN=0,nlS=0,nlU=0,nlB=0;if(nlL!==null&&nlL.n>0){const g=nlAt(nlL,x,z,h);if(g.k>0){nlK=true;nlN=g.n;nlS=g.sand;nlU=g.sub;nlB=g.bare; /* taken out at once: the reef's place, below, may ask for the ground again */ hSmooth+=0.5*(g.h-h);h=g.h;young=lerp(young,0.8,g.n);age=lerp(age,g.age,g.n);wth=lerp(wth,g.age,g.n);}}
   // ---- the conditions ----
   const f=out||new Float32Array(NF),light=smooth(-150,-10,h);
   const flow=clamp((lerp(0.4,0.2+0.6*upW,isl)*(0.55+0.45*shelfEdge)+0.8*pass)*(1-0.85*lag),0,1); // v11.58: the wake fades to the basin's steady 0.4 past the island (v11.102: the sill's gap and its jet, 0.95, went with the sill)
@@ -961,9 +961,9 @@ function sample(x,z,out){
   if(o.sand>0)sub=lerp(sub,0.15,o.sand);
   sub=Math.max(sub,rimK); // bare rock: the rim band (v11.280: and to v11.279 ours' dikes' crests and the collapse's blocks)
   if(h>0.5)sub=Math.max(sub,0.3);
-  if(nlK!==null){sub=lerp(lerp(sub,0.12,nlK.sand),nlK.sub,nlK.n);lime=lerp(lerp(lime,NL.pale,nlK.sand),-0.5-0.5*nlK.bare,nlK.n);} // v11.NNN: lime under 0 is new lava (FI)
+  if(nlK){sub=lerp(lerp(sub,0.12,nlS),nlU,nlN);lime=lerp(lerp(lime,NL.pale,nlS),-0.5-0.5*nlB,nlN);} // v11.NNN: lime under 0 is new lava (FI)
   if(bare>0)sub=Math.max(sub,0.9*bare); // a seamount's summit is bare rock (the sill's summits', v11.58, are the model's seamounts' since v11.102)
-  if(h<RF.top&&h>RF.land[3]){const w=reefPlace(x,z);if(w>0){const up=reefLand(x,z,h,sub,nut,young)*(nlK!==null?w*(1-nlK.n):w);if(up>0){h+=up;lime=Math.max(lime,RF.lime*smooth(0.15,0.8,up));sub=Math.max(sub,0.92*smooth(0.1,0.5,up));}}} // v11.404: the reef has built here since the sea came up to where it stands
+  if(h<RF.top&&h>RF.land[3]){const w=reefPlace(x,z);if(w>0){const up=reefLand(x,z,h,sub,nut,young)*(nlK?w*(1-nlN):w);if(up>0){h+=up;lime=Math.max(lime,RF.lime*smooth(0.15,0.8,up));sub=Math.max(sub,0.92*smooth(0.1,0.5,up));}}} // v11.404: the reef has built here since the sea came up to where it stands
   let os=0;if(h<OS.band[0]&&h>OS.band[1]&&OS.on&&!OS_OFF){os=osPlace(x,z);if(os>0){const g=osLand(h,x,z,os);h=g.h;lime=Math.max(lime,g.lime);sub=lerp(sub,g.sub,g.k);}} // v11.446: the shore of the last ice age: its cliff, its platform, its reef's lime
   if(RB.on&&!RB_OFF&&h<RF.top&&(os>0||h>-RB.d[1]-6&&reefPlace(x,z)>0)){const o=rbAt(x,z);if(o.up>0)h=Math.max(h,Math.min(h+o.up,RF.top-1));if(o.sand>0)sub=lerp(sub,0.33,o.sand);} // v11.438: the blocks' feet, and the sand round them
   const turb=clamp(expo*(1-sub)*0.7+0.4*nut*light+0.5*heat,0,1);

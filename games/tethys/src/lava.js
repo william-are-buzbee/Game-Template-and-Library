@@ -3,7 +3,7 @@
 // is a piece of the bench the sea has cut off, and an **arch** one it has not quite; a **tube** is what was left when the lava ran out from under its own crust.
 // A record is a block.js record (k 11, v which of these), so a cell's are in the one mesh with the reef's shapes, and a body meets each by its hulls. They change nothing in the ground
 // NLR: tone the rock, near black and a little blue, tops how much lighter a face is that looks up, and under how dark one that looks down
-const NLR={on:true,tone:[0.165,0.166,0.182],tops:1.5,under:0.5,slab:{gap:[20,38],r:[5.5,10],th:[1.7,3],p:0.7},block:{gap:[17,30],r:[1.7,4.6],top:0.3},pil:{r:[1,1.8],rows:4,deep:-75},stack:{p:0.8,off:[13,30],r:[4.2,7],deep:[-5,-17]},arch:{p:0.7,span:[21,29],w:[4,6.2]}};
+const NLR={on:true,tone:[0.165,0.166,0.182],tops:1.32,under:0.5,slab:{gap:[20,38],r:[5.5,10],th:[1.7,3],p:0.7},block:{gap:[17,30],r:[1.7,4.6],top:0.3},pil:{r:[1,1.8],rows:4,deep:-75},stack:{p:0.8,off:[13,30],r:[4.2,7],deep:[-5,-17]},arch:{p:0.7,span:[21,29],w:[4,6.2]}};
 // ---- the shapes ----
 const nlTone=(rg,q)=>{const l=(q||1)*(0.86+0.3*rg()),w=(rg()-0.5)*0.05;return [NLR.tone[0]*l*(1+w),NLR.tone[1]*l,NLR.tone[2]*l*(1-w)];};
 // a face lit by which way it looks: what falls out of the water settles on what is level, and an underside has only what light the sea sends back
@@ -21,7 +21,7 @@ function nlPillow(M,rg,S,x,y,z,dx,dy,dz,l,r,t){const h=Math.hypot(dx,dz)||1,e=[-
   const q=u=>[x+dx*l*u,y+dy*l*u,z+dz*l*u];for(let i=1;i<4;i++)nlBand(M,rg,R[i-1],R[i],q([0,0.1,0.5,0.8][i]),t);const o=q(1);nlFanT(M,rg,[o[0]+dx*r*0.5,o[1]+dy*r*0.5,o[2]+dz*r*0.5],R[3],q(0.6),t);if(r>0.95)S.push(nlHull(R[1].concat(R[2],R[3])));}
 // a slab of the bench's top flows, its back in the bench and its edge over the water: broken straight, with the dark under it
 function nlSlab(M,rg,S,x,y,z,r,th,a,tip,t){const c=Math.cos(a),s=Math.sin(a),m=rg()<0.5?5:6,W=[],a0=rg()*TAU;for(let j=0;j<m;j++)W.push(0.72+0.5*rg());const at=(f,h,d)=>rbRing(m,a0,(g,j)=>{const u=Math.cos(g)*r*W[j]*f,w=Math.sin(g)*r*W[j]*f*1.35;return [x+u*c-w*s,y+h-u*tip+(rg()-0.5)*d,z+w*c+u*s];}),A=at(1,0,0.2),B=at(1.02,-th*0.7,0.5),C=at(0.8,-th*1.1,0.5),D=at(0.42,-th*1.7,0.3),q=[x,y-th*0.5,z];
-  nlFanT(M,rg,[x,y+0.12,z],A,[x,y-9,z],t);nlBand(M,rg,A,B,q,t);nlBand(M,rg,B,C,q,t);nlBand(M,rg,C,D,[x,y+4,z],t,0.85);nlFanT(M,rg,[x,y-th*1.7,z],D,[x,y+4,z],t,0.8);S.push(nlHull(A.concat(B,C)));S.push(nlHull(C.concat(D)));}
+  nlFanT(M,rg,[x,y+0.12,z],A,[x,y-9,z],t,0.72);nlBand(M,rg,A,B,q,t);nlBand(M,rg,B,C,q,t);nlBand(M,rg,C,D,[x,y+4,z],t,0.85);nlFanT(M,rg,[x,y-th*1.7,z],D,[x,y+4,z],t,0.8);S.push(nlHull(A.concat(B,C)));S.push(nlHull(C.concat(D)));}
 // a stack: the bench's own beds, a flow each, hard on top and rotten under, wider at the foot and cut in where the surf is at it
 function nlStack(M,rg,S,r,g,H,sea,t){const m=8,W=[],lx=(rg()-0.5)*r*0.5,lz=(rg()-0.5)*r*0.5,C=[[g-2,1.55],[g+1.5,1.25]];for(let j=0;j<m;j++)W.push(0.82+0.36*rg());let y=g+1.5;while(y<H-2){const h=Math.min(H-y,3+3.4*rg()),e=H-y-h<2.4?H:y+h,w=1.1+0.2*(rg()-0.5)-0.3*(e-g)/(H-g),cut=0.84+0.16*smooth(1,3.6,Math.abs(y+0.5-sea));C.push([y+0.3+0.5*rg(),w*(0.9+0.12*rg())*cut],[e,w*0.97]);y=e;}
   const R=C.map(([y,w],i)=>{const u=clamp((y-g)/(H-g),0,1),x=lx*u+(rg()-0.5)*0.7,z=lz*u+(rg()-0.5)*0.7;return {c:[x,y,z],R:rbRing(m,0.2,(a,j)=>{const q=r*w*W[j]*(0.9+0.2*rg());return [x+Math.cos(a)*q,y+(rg()-0.5)*(i<2?1.4:0.9),z+Math.sin(a)*q];})};});
