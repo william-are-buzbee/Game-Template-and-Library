@@ -143,6 +143,7 @@ dist.js; `archive/` old docs kept whole; `parked/` code kept out of the game, un
 | rec.js · probe.js | the flight recorder (loaded first) · the probe (F8: each part of the frame skipped in turn on the person's GPU, v11.208). The recorder: every frame by phase and place, the GPU's time by pass (`recGpu`), the worst frames, the errors; F9 / `report()` sends it, `machine()` names the browser |
 | util.js | math helpers, `mulberry`, value noise |
 | world.js | the world as a function: `sample(x,z)` → the ground and ten fields `FI`; `envW`; tide, clock, sun, moon, the year, weather, waves; the water's colour and plankton; oxygen; aprons; reef caps `CARB`; `lightPhys`; the wood `woodAt` |
+| reach.js | where the sea can get to round the player (v11.476, `WATER.md` Part 10): the lowest way in from the open sea to every point, and what follows from it: which hollows keep a pool, how far a wave runs, what the body, the sheets and the fog read (`WAY`, `reachAt`, `reachGLSL`) |
 | region.js | the region as a plume's history (`regionModel`, `REGION_K`); at load its members become the `ISLANDS` records (`rgBuild`) and its floor the world's (`rgFloor`) |
 | ledges.js | where big rock can stand, by what made the ground: `ledgeAt`, `ledgeSites` (v11.477, `ARCHIPELAGO.md` "Where rock will stand"); nothing calls them in the game yet |
 | physics.js | contact: the collider hash, capsules, verlet chains and rigs, body push, disturbance lists |

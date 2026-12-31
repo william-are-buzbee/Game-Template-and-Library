@@ -1,6 +1,6 @@
 # WATER.md — the sea surface from both sides: audit and proposals (14 Sep 2026)
 
-Status: **Part 8 (30 Dec 2026): one water, one colour, from both sides — built as v11.461.** **Part 5 (17 Nov 2026): light across the line, both ways — an audit with frames and numbers, what other games do, proposals A–F; the person's answers at its end; A and B built as v11.172, C as v11.173, D and E as v11.174, F as v11.175.** Part 4 (17 Nov 2026): what other games do, and the person's answers — item 1 built as v11.164 (the colour lost by channel), item 3 as v11.165 (light through the crests), item 2's halo as v11.166 (the sun's lobe not built), item 6 as v11.167 (murk by the plankton), item 5 as v11.168 (schools), item 4 as v11.169 (the shore's foam). Item 2's sun lobe and 7 (ripples, chromatic caustics) are left; lens effects declined.** Part 1–2 the 14 Sep audit (A, B, C, D and H built as v11.42–v11.44); Part 3 (14 Sep, later) the line from above — built as v11.45 and v11.46; nothing in this file is left unbuilt; E (the whitecaps by steepness) was struck in v11.50.2 — sparkles from below, and the person asked for them gone from above as well; the surf's foam stays. The person asked for scrutiny of how the game looks through the water from below and at it from
+Status: **Part 10 (31 Dec 2026): the first of three maps for the shore, where the sea can get to — built as v11.476; the second (when a wave gets there) and the third (the water's edge) are next.** **Part 8 (30 Dec 2026): one water, one colour, from both sides — built as v11.461.** **Part 5 (17 Nov 2026): light across the line, both ways — an audit with frames and numbers, what other games do, proposals A–F; the person's answers at its end; A and B built as v11.172, C as v11.173, D and E as v11.174, F as v11.175.** Part 4 (17 Nov 2026): what other games do, and the person's answers — item 1 built as v11.164 (the colour lost by channel), item 3 as v11.165 (light through the crests), item 2's halo as v11.166 (the sun's lobe not built), item 6 as v11.167 (murk by the plankton), item 5 as v11.168 (schools), item 4 as v11.169 (the shore's foam). Item 2's sun lobe and 7 (ripples, chromatic caustics) are left; lens effects declined.** Part 1–2 the 14 Sep audit (A, B, C, D and H built as v11.42–v11.44); Part 3 (14 Sep, later) the line from above — built as v11.45 and v11.46; nothing in this file is left unbuilt; E (the whitecaps by steepness) was struck in v11.50.2 — sparkles from below, and the person asked for them gone from above as well; the surf's foam stays. The person asked for scrutiny of how the game looks through the water from below and at it from
 above, then a brainstorm of believable additions. Read with DESIGN *The surface*, *Visibility*, *The medium*, and POLISH's
 "What not to build". Files: atmosphere.js (the surface block, `updateAtmosphere`), scene.js (the fog chunk, `WAVE_GLSL`, `addTint`),
 world.js (`WAVES`, `waveH`, `WCOL`, `SEA_FOG`, `AIR`), player.js (`camAbove`, `CAM_CLEAR`, `splash`), far.js (the water and floor maps).
@@ -541,24 +541,58 @@ It is one line in one place, and a commit of its own.
 
 test/seahue.js holds both: the water's hue from the air, before the sky, against its hue from below, in three places; and the mirrored share against Fresnel's exact law over a rough sea's slopes, in the trades and in a calm.
 
-## Part 9 — through a wave, from its trough (v11.468, 30 Dec 2026)
+## Part 9 — through a wave, from its trough (v11.468, 30 Dec 2026; v11.475, 31 Dec)
 
 The person, 30 Dec 2026: *"F9 has a bug when you're looking through a wave and see visual bugs"*, and in a storm: *"effect is more pronounced"*. Reports #464 (`at(-19628,-1.1,8568,-1.82,0.04,38.53)`) and #465 (`at(-19439,-0.3,8748,-2.9,-0.11,64.11)`; the
-camera's own height there is 1.7 m).
+camera's own height there is 1.7 m). And on 31 Dec, of the first fix: *"it looks like it's fixed- just a small issue with the white horizon showing through during a gale"*, report #469 (`at(-18667,3,9664,-1.94,-0.13,64.9)`).
 
-**What the two share.** The camera is in the trough of a wave: in air, and *under the tide's level*, by 0.5 m in the first and 0.9 m in the storm. The tide's level is where half the sea's rules put the water, and from under it three of them came out wrong:
+**What they share.** A wave stands to the camera's height or over it, and the camera looks level into its face. In the first two the camera is down in a trough, in air but *under the tide's level*, by 0.5 m and 0.9 m. In the gale it is about a metre *over* the tide, and the
+crests are higher still. Half the sea's rules take the tide's level for where the water is:
 
 | what was seen | why |
 |---|---|
-| a pale slab with torn stripes, right across the wave | The water dome (the water past the last floor) steps aside where the ray meets the tide over land. From under the tide a ray down meets that plane *behind* the eye, so the map was read at the player's back; where that was shoal the dome went, and the frame's clear colour stood in the wave |
-| a flat dark band of sea over it, above the horizon | The horizon pass's sea is a disc at the tide's level: from under it, a ceiling |
-| dark slabs and dashes at the foot of the shore, sharp, past water already gone to its own colour | A shallow floor keeps its sand from the air, however far (`SCAT_D`, v11.320: right from over the water). Through the wave's face, level, it had a metre of water where the ray had gone through a hundred. And shoal left bare between two far waves had none at all |
+| a pale slab with torn stripes, right across the wave (#465) | The water dome (the water past the last floor) steps aside where the ray meets the tide over land. From under the tide a ray down meets that plane *behind* the eye, so the map was read at the player's back; where that was shoal the dome went, and the frame's clear colour stood in the wave |
+| a flat dark band of sea over it, above the horizon (#465) | The horizon pass's sea is a disc at the tide's level: from under it, a ceiling |
+| dark slabs and dashes at the foot of the shore, sharp, past water already gone to its own colour (all three) | The surface lets through what is behind it, and what is behind a wave at the horizon's height is the far shore's foot. A shallow floor keeps its sand from the air, however far (`SCAT_D`, v11.320: right from over the water), and shoal left bare between two far waves has no water on it at all |
+| a thin pale line straight across the wave at the horizon's height, and the water another shade above it than below (#469) | Above the horizon's height the surface was already opaque, in the water's colour (v11.291), but read at the wave, 25 m on. Under it one sees what is behind, the fog's colour read 260 m on, and palest just there: the haze at the far shore's foot, the far water |
 
-**Built.** The dome's land test is asked only from over the tide, its wave test only from over the waves' mean (atmosphere.js `waterDome`). The disc lies at the tide or `HZ_LOW`, 0.1 m, under the eye, whichever is lower (horizon.js `hzLevel`). From an eye under
-`LOW_EYE` × the chop over the waves' mean, a shallow floor takes the ray's whole length and the scatter, as a deep one does; and past `LOW_FAR`, 15 to 40 m, what lies under the tide counts as under water though the wave over it is down (scene.js, the fog chunk).
-From higher than that nothing is changed, to the pixel.
+**Built.** For the first two (v11.468): the dome's land test is asked only from over the tide, its wave test only from over the waves' mean (atmosphere.js `waterDome`), and the disc lies at the tide or `HZ_LOW`, 0.1 m, under the eye, whichever is lower (horizon.js
+`hzLevel`). For the others (v11.475) one rule in the surface (atmosphere.js `WFACE`): a level ray that goes in by a wave's face meets the water's own colour, whole, and nothing behind it. How much of a face a point is goes by how far up it stands from the waves' mean toward the
+eye's level (none by a quarter, whole by six tenths), so a flat sea has none, nor has any sea from a height; from an eye within 0.4 m × the chop of the mean, or under it, all of it is. It holds down to `SCAT`'s first angle under level, 3.4° in the trades and 5° in the gale,
+where the chop has scrambled everything already, and is gone by twice that. The colour is read as far on as the fog reads it, and level at the most, so it is one above the line and below.
+
+**What v11.468 had wrong.** It mended the dark slabs in the fog, for an eye under the tide alone, and so did nothing in a gale, where the waves stand over an eye that is over the tide. That part is gone; the fog is as it was in v11.463.
+
+**Not a hole: the pale grey patches along the crest's top.** They are the gale's foam (v11.383), lit by an overcast sky and so nearly its colour. With the foam switched off they go and the crest under them is whole.
 
 **Tried and taken out.** Making the view from the trough the view from under the water, clear to the far shoals, so that nothing would jump as the wave goes over the eye. The far floor then ended in a ruler's line across the wave at the height of the eye, with the wave's
 own blue over it: a worse thing than the one it mended.
 
-**Left.** That jump. As a wave goes over the eye the far floor, hidden by the scatter from the air, is there from below. It has been so since v11.42.1, and it is there in life too; how much of it is right is the person's to say.
+**Left.** That jump. As a wave goes over the eye the far floor, hidden by the scatter from the air, is there from below. It has been so since v11.42.1; how much of it is right is the person's to say. And over a flat sea, from a metre or two up, the shoal at a shore's foot
+still stands dark past bluer water: there it is seen from above, down through what little water it has, as v11.320 made it.
+
+## Part 10 — a way in: where the sea can get to (v11.476, 31 Dec 2026)
+
+The person, 30 Dec 2026, with report #467 (`at(-39880,19.6,-14438,0.25,-0.24,184.13,0.45)`): *"a larger issue- how to deal with waves interacting with the "shore"? The game currently just allows the water to clip through the land at whatever elevation it's at, and then the
+game politely and artistically renders a foam ring around that area. Sometimes it might accidentally resemble a shoreline, but any level of complexity (or a pocket of isolated area that goes around the water line will have water just spontaneous clip up from the floor and then
+disappear. It's obvious that we need some sort of system for creating a shoreline that has the correct direction and such."*
+
+**What was wrong is three things.** The sea was one sheet, up and down with the tide and the waves, and any ground under it was wet: no way in was asked for. The waves do not know the coast: the swell goes one way over the whole world, and its height near land is by the floor map,
+36 m to a texel. And the foam is drawn round whatever edge there happens to be. Three maps were put to the person: **1**, where the sea can get to; **2**, when a wave gets there (slowed and turned by the shallows, so it comes in square to the beach and is weak behind a headland);
+**3**, the water's edge itself (a tongue up the sand and back, a burst on a rock). Their answer: *"Yes, hollows should stay full the way the real tide pools do. And go right ahead on the first map now."* This is the first. 2 and 3 are to be tried on this one stretch of coast before the world.
+
+**Built** (src/reach.js, whose head says how; drawn by atmosphere.js; test/reach.js). Over the 25 cells round the player, 2.2 m to a point, three heights: the ground; the *lip*, the least over every way from the open sea of the highest ground on it; and the *head* a running wave needs,
+the same with 2 cm lost to every metre of the way. The sea is where the tide is over the lip, or the tide and a wave's run over the head. Both only rise along a way in, so whatever is wet is wet all the way back to the sea. The lips are the ground's own and no tide or wave changes them,
+so they are found once, a few thousand points a frame, when a cell comes or goes.
+
+- **The waves are held to the water over the lip**, so they can not bare what the tide covers, die out at the water's edge, and hardly reach the water behind a shallow bar.
+- **A run** goes up the shore with the long swell, 0.26 m of head in the trades and more in a gale, early here and late there. It dies on a flat in 13 m. It is the stand-in for map 3.
+- **The pools.** A hollow the sea has left keeps its water, still, at its lip. Counted on four shores: 8 to 120 hollows in the map's square, a kilometre a side, the deepest 1.4 m, the widest 3,300 m²; none is a lake left hanging. A pool has no foam and no waves; the sea goes over it again when the tide does.
+- **The water's edge has a sheet of its own**, on the map's points. The sea's sheet has its points 6 m apart at 30 m from the eye and cut through the sand in blocks. The squares are sorted by their lips, so the edge at any tide is one stretch of the same index.
+- **Everything reads the one answer**: the body and the animals (`waveH`), the sheets, the fog's level on what stands in the water, the rafts and the canopies.
+
+**Tried and changed.** The run with no loss along the way: at its height a flat shelf was wet all at once, the same fault again more slowly. And the seam between the two sheets, four times. With all the waves the map has, the edge's sheet met the sea's in a line of cracks, for
+30 m off the sea's own has given up the short ones. Laid a square over each other as they were, the water was drawn twice there, in teal patches. With the edge's outer points on the sea's own surface (worked out from its three points round each, `SHEET_GLSL`) and no overlap, slits and
+pinholes were left where a side 2.2 m long cut the corner of a wave. Now they do both: the points lie on the sea's surface, the sheets overlap by one square, and on that square the edge's is drawn first and counts as 15 cm nearer the eye (`EDGE_LIFT`), so the other is hidden behind it and shows only where there would have been a slit.
+
+**Not done.** Past the map (over half a kilometre off) the sea is as it was. A rock standing in the shallows is not in the map: it is not ground (its foam is v11.471's, and reads this map's ground). The foam is the old foam, now on the right line. A pool's animals and its colour are for later.
