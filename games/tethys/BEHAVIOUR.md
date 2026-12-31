@@ -229,7 +229,8 @@ PLANET's ringmouths are *"fast, clever, short-lived … packs … intelligence a
     whole animals out of the shares of the cells no one is in (`bandGather`, `GATHER`): the ledger's total is the same, and when their cell unloads what is over
     is shared out again where there is room (`bandScatter`). One that roves past its cell's edge while you are near is handed to the next (`bandKeep`).
   - *Where* (`bandHour`, `bandLeg`): from sunset to first light over floors of 46 to 68 m, the reefs' edge; by day over 112 m and more, where they rest as they
-    did, in a hover, unless hungry. Never over a floor above 40 m, so never in a bay's middle. They go in legs of 55 to 115 m, stop a little, and now and then go
+    did, in a hover, unless hungry. Their legs never go over a floor above 40 m, and a school
+    is worked over 26 m of floor at the least (`OUT.school`), so never in a bay's middle. They go in legs of 55 to 115 m, stop a little, and now and then go
     round a big rock.
   - *The look* (`LOOK`, `lookStep`). A pack that is fed, or not sure, sends one. It comes on in pulses with its spear on you: seen end-on, 8 m of shell is a disc
     0.8 m across that does not cross the view but grows. It stands 2.5 of its lengths off, shifts to another side of you, comes nearer behind your back, backs off
@@ -242,7 +243,7 @@ PLANET's ringmouths are *"fast, clever, short-lived … packs … intelligence a
     and round, it does not stop beside you.
   - *Got away from* (`OUT`, `RING`): above 15 m, over a floor above 32 m or in thick weed for 5 s; by turning to each as it comes, which it does not finish (it goes by
     wide; four misses and they lose heart); by swimming at them, which breaks the pack for half a minute to a minute and then it may come back once; and they give up
-    if one of them is badly hurt. After a look or a hunt no pack has to do with you for 15 to 25 min (`BAND.you`), and it keeps off you.
+    if one of them is badly hurt. After a look or a hunt no pack has to do with you for 25 to 45 min (`BAND.you`), and it keeps off you.
   - *One by itself* (`bandLone`) looks as a pack does, and hunts only what weighs no more than an arrow, or you once you bleed.
   - *Below the ridge* (`bandBigger`): a hunter of three times its mass that they notice within 75 m ends any look or hunt, and they go the other way.
   - *What fears them.* A school opens to both sides of a spear and closes behind it (`spearFlash`), and a pack works one for up to two minutes, a fish at a time, `RING.catch` 6
@@ -470,3 +471,7 @@ the drawing makes the cloud's blobs for each the step queues (`PHO_Q`). **The pl
    eaters of jellies are the sunfish, the leatherback, the butterfish and the filefish, the blue sea slug that eats the man o' war, and the crabs on the
    strand (v11.233 gives the strand's scavengers the stranded sailers). In the roster nothing has the mouth for it: a plated slowblood (the crusher's
    family — the cells cannot get through plates) could, or a new kind could. Wanted, and if so which?
+11. **The orthos' packs** (v11.NNN, §3c): how often (one meeting a night on the outer slope, `BAND.you`), how long the look goes on before a hungry pack
+   makes up its mind (`LOOK.weigh`, `RING.first`), and whether turning to each and swimming at them is enough, or too much, to get away with (`RING.balk`, `RING.give`).
+12. **Whether a pack should ever come into a bay** — by a night with no moon, say, or after blood. It does not: its legs keep over floors of 40 m
+    and more, and the nearest in it works a school is over 26 m of floor, the outer reefs.

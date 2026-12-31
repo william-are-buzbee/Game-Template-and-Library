@@ -1,7 +1,7 @@
 // orthos.js — the ortho's mind (v11.NNN; BEHAVIOUR.md §3c): the look, the pack, the rise at dusk
 // The person (31 Dec 2026): "Orthos need to be more exploratory, threatening and curious. Orthos should represent the threat class below ridges, that
 // terrorize smaller creatures with their speed and potential for tiny outline despite larger size. Orthos could fight in packs to hunt you, but don't."
-// To v11.481 an ortho was alone: it hovered, stood off a prey that watched it for a few seconds and chased. Here every ortho is one of a pack (a band: PACK is
+// To v11.486 an ortho was alone: it hovered, stood off a prey that watched it for a few seconds and chased. Here every ortho is one of a pack (a band: PACK is
 // the arrows'), a record beside `schools`: up to BAND.size of the animals the ledger already has near by. Nothing is added to the world: each is still its own
 // cell's, counted there and written back there (bandKeep). A band is in one of three minds:
 //   rove  between hunts: legs along the slope at the depth of the hour (bandUp: the reefs' edge in the dark, BAND.day by day), round a big rock on the way
@@ -16,8 +16,8 @@ const BAND={size:3,max:4,join:700,near:200,apart:260, // a pack as a rule, at th
   night:[-68,-46],day:[-190,-112],least:-40,over:[5,13], // m: the floors it goes along in the dark and by day (LAND's reef edge is 40–60); the shallowest floor it swims over; how high over the floor
   leg:[55,115],pace:0.4,stop:[2,6],round:0.35, // m a leg; the share of its speed it swims one at; s it stands at the end of one; the chance the next goes round a big rock
   back:7,side:7, // m behind and beside the first that the others swim
-  scan:0.5,see:1.1, // s between looks round; × detect: how far it takes notice of you
-  you:[900,1500],shun:170,off:60, // s it leaves you alone after a look or a hunt; m from you its legs end in that time, and pass
+  scan:0.5,see:1.6, // s between looks round; × detect: how far it takes notice of you
+  you:[1500,2700],new:[60,420],shun:170,off:60, // s no pack has to do with you after a look or a hunt, and one that has just come into your water; m from you its legs end in that time, and pass
   sat:[420,840],food:360,show:[25,95], // s between a pack's hunts of a school; m it goes to one from; m from you: of two schools it takes the one you might see it at (as if at half its distance)
   big:3,clear:75, // × its own mass: a hunter it keeps clear of (the ridge), and from how far (m)
   lone:0.04,bled:0.03, // × its own mass: what one by itself goes for, a school's fish and what weighs an arrow at the most; the share of your blood gone that makes you one of those
@@ -37,22 +37,22 @@ const RING={front:2.4,side:2.7,low:2.7,way:3.9, // × its length: the one you se
   press:1.1, // m/s: how fast you must come at one for it to back off
   give:3.2, // s of being driven at that break the pack
   school:[1.6,3.2],schoolT:[70,150],schoolR:1.9,catch:6}; // s between strikes at a school; s one is worked; × its length beside it; the fish that end it
-const OUT={light:-15,floor:-32,weed:0.6,t:5,far:58,farT:6}; // where a quarry is safe: over this (m), over a floor above this, in weed this thick, for t s; or m off for s
+const OUT={light:-15,floor:-32,school:-26,weed:0.6,t:5,far:58,farT:6}; // where a quarry is safe: over this (m), over a floor above this (a school, at the reefs' edge, over a floor above that), in weed this thick, for t s; or m off for s
 /** @typedef {{members:Creature[],pos:any,home:any,goal:any,yaw:number,mode:string,t:number,scanT:number,q:any,qs:any,lead:any,gap:number,miss:number,got:number,press:number,back:number,you:number,sat:number,eye:any,eyeT:number,was:any,stop:number,rx:number,rz:number,rr:number,ra:number,rn:number,safe:number,grip:boolean,ring:boolean,farT:number,mergeT:number,legT:number,strikes:number,wait:number,feint:boolean,feinter:any,mark:any,why:string}} Band */
 const BANDS=/** @type {Band[]} */([]),OV1=V3(),OV2=V3(),OV3=V3();
 let bandHi=false,bandHiT=0,bandYou=0; // up the slope; s to the next look at the sun; s that no pack will have to do with you, after one has
-function bandMake(p){const b=/** @type {Band} */({members:[],pos:p.clone(),home:p.clone(),goal:p.clone(),yaw:SIMR()*TAU,mode:'rove',t:0,scanT:SIMR()*BAND.scan,q:null,qs:null,lead:null,gap:0,miss:0,got:0,press:0,back:0,you:Math.max(bandYou,srnd(60,420)),sat:srnd(60,300),eye:null,eyeT:srnd(BAND.thing[1],BAND.thing[2]),was:null,stop:0,rx:0,rz:0,rr:0,ra:0,rn:0,safe:0,grip:false,ring:false,farT:0,mergeT:srnd(2,8),legT:0,strikes:0,wait:0,feint:false,feinter:null,mark:null,why:''});BANDS.push(b);return b;}
+function bandMake(p){const b=/** @type {Band} */({members:[],pos:p.clone(),home:p.clone(),goal:p.clone(),yaw:SIMR()*TAU,mode:'rove',t:0,scanT:SIMR()*BAND.scan,q:null,qs:null,lead:null,gap:0,miss:0,got:0,press:0,back:0,you:bandYou,sat:srnd(60,300),eye:null,eyeT:srnd(BAND.thing[1],BAND.thing[2]),was:null,stop:0,rx:0,rz:0,rr:0,ra:0,rn:0,safe:0,grip:false,ring:false,farT:0,mergeT:srnd(2,8),legT:0,strikes:0,wait:0,feint:false,feinter:null,mark:null,why:''});BANDS.push(b);return b;}
 // the hour's ground: up the slope from sunset till first light (the dark comes, the water over the reefs' edge is theirs), down again before the day
 function bandHour(dt){bandHiT-=dt;if(bandHiT>0)return;bandHiT=1;const s=CK.sun,r=skyDir(sunHA(clockH+0.1),OV3,sunDec(clockH+0.1)).y>s;bandHi=r?s<-0.1:s<0.08;}
 function bandNear(p,R,kind){let best=null,bd=R;for(const b of BANDS){const n=b.members.length;if(!n||n>=BAND.max||b.members[0].kind!==kind)continue;const d=b.pos.distanceTo(p);if(d<bd&&(n<BAND.size||d<BAND.near)){bd=d;best=b;}}return best;}
 function bandJoin(c){const b=bandNear(c.pos,BAND.join,c.kind)||bandMake(c.pos);b.members.push(c);c.band=b;c.ph=0;c.az=SIMR()*TAU;return b;}
 // an ortho as its cell loads (chunks.js placeKind): with the pack that is near, if no one sees it put there; the first of a pack on the ground of the hour
 // (true: it is the first of one)
-function bandPut(c){const b0=bandNear(c.pos,BAND.join,c.kind),b=bandJoin(c);if(!unseenAt(c.pos))return !b0;
+function bandPut(c){const b0=bandNear(c.pos,BAND.join,c.kind),b=bandJoin(c);if(!b0)b.you=Math.max(bandYou,srnd(BAND.new[0],BAND.new[1]));if(!unseenAt(c.pos))return !b0;
   if(b0){const a=SIMR()*TAU,r=srnd(8,16);OV1.set(b.pos.x+Math.cos(a)*r,0,b.pos.z+Math.sin(a)*r);const h=groundAt(OV1.x,OV1.z);OV1.y=clamp(b.pos.y,h+4,-14);if(h<BAND.least&&unseenAt(OV1)){c.pos.copy(OV1);c.home.copy(OV1);c.wander.copy(OV1);}return false;}
   bandHiT=0;bandHour(0);if(!bandHi)return true;let x=c.pos.x,z=c.pos.z,h=groundAt(x,z);
   for(let k=0;k<7&&h<BAND.night[0];k++){let bx=x,bz=z,bh=h;for(let q=0;q<8;q++){const X=x+Math.cos(q*TAU/8)*70,Z=z+Math.sin(q*TAU/8)*70,H=groundAt(X,Z);if(H>bh&&H<BAND.night[1]){bh=H;bx=X;bz=Z;}}if(bh===h)break;x=bx;z=bz;h=bh;}
-  OV1.set(x,Math.min(h+srnd(BAND.over[0],BAND.over[1]),-14),z);if(h<BAND.least&&unseenAt(OV1)){c.pos.copy(OV1);c.wander.copy(OV1);b.pos.copy(OV1);b.goal.copy(OV1);}return true;}
+  OV1.set(x,Math.min(h+srnd(BAND.over[0],BAND.over[1]),-14),z);if(h<BAND.least&&unseenAt(OV1)){c.pos.copy(OV1);c.wander.copy(OV1);b.pos.copy(OV1);b.goal.copy(OV1);b.home.copy(OV1);}return true;}
 // The rest of a pack. The slope has an ortho to about eight of its cells and a player's water is twenty-five, so what loads round you is one, or none. The first
 // of a pack calls the others in from the cells no one is in (bandGather): their shares of an animal, taken in proportion, make one or two or three whole ones
 // here — the ledger's total the same to the last digit — and when their cell unloads they are shared out again where there is room (bandScatter)
@@ -98,7 +98,7 @@ function bandScan(b){const M=b.members,play=mode==='play'&&!playerGone();
   if(play&&b.you<=0){let best=null,bd=1e9;for(const c of M){if(c.state!=='wander'&&c.state!=='rest')continue;const R=c.def.detect*BAND.see*(c.state==='rest'?0.7:1),d=c.pos.distanceTo(player.pos);if(d<R&&d<bd&&notices(c.def,c.pos.y,player,d,R)){bd=d;best=c;}}
     if(best&&!spearSafe(player.pos,true)){b.qs=null;if(n>0&&bandDares(b,player,n))bandHuntOn(b,player,null);else bandLook(b,best,player);return;}}
   if(!awake)return;
-  if(b.qs){if(schoolLive(b.qs)<4||b.qs.pos.distanceTo(b.pos)>BAND.food*1.3||spearSafe(b.qs.pos,false))b.qs=null;else{if(b.pos.distanceTo(b.qs.pos)<42)bandHuntOn(b,null,b.qs);return;}}
+  if(b.qs){if(schoolLive(b.qs)<4||b.qs.pos.distanceTo(b.pos)>BAND.food*1.3||schoolSafe(b.qs))b.qs=null;else{if(b.pos.distanceTo(b.qs.pos)<42)bandHuntOn(b,null,b.qs);return;}}
   if(b.sat<=0&&(bandHi||n>0)){b.sat=20;const s=bandSchool(b);if(s){b.qs=s;b.rr=0;b.stop=0;return;}}
   if(n>0)for(const c of M){if(c.state!=='wander'||c.cool>0)continue;const tg=spearSingle(c,n);if(tg){c.cool=srnd(50,120);if(kgOf(tg)>kgOf(c)*BAND.lone){bandHuntOn(b,tg,null);return;} /* a grazer: the whole pack's */c.target=tg;c.bored=0;c.chaseT=0;c.sink=1;c.missN=0;c.state='chase';c.face=null;POP.chases++;return;}} // a mouthful by itself: one goes for it, as it did alone
   if(b.eyeT<=0){b.eyeT=srnd(BAND.thing[1],BAND.thing[2]);const e=bandThing(b);if(e){let best=null,bd=1e9;for(const c of M){const d=c.pos.distanceTo(e.pos);if(c.state==='wander'&&d<bd){bd=d;best=c;}}if(best)bandLook(b,best,e);}}}
@@ -108,7 +108,8 @@ function bandDares(b,o,n){return !bandLone(b,o)&&dares(n,riskOf(b.members[0],o)/
 // one small thing on its own within its eyes' reach
 function spearSingle(c,n){const d=c.def,R=d.detect;let best=null,bd=R;for(const o of cgNear(c.pos.x,c.pos.z,R)||creatures){if(!o.alive||o===c||o.school||o.kind===c.kind||!(preyOn(d,o)||(o.soft&&softPrey(c,o))))continue;const dd=c.pos.distanceTo(o.pos);if(dd>=bd||spearSafe(o.pos,false)||!notices(d,c.pos.y,o,dd,R)||!(bandLone(c.band,o)?false:kgOf(o)>kgOf(c)*BAND.lone?bandDares(c.band,o,n):dares(n,riskOf(c,o))))continue;bd=dd;best=o;}return best;}
 // the school worth going to: near, big enough, over water deep enough for a spear
-function bandSchool(b){const d=b.members[0].def;let best=null,bd=BAND.food;for(const s of schools){if(!s.members.length||d.prey.indexOf(s.members[0].kind)<0||schoolLive(s)<6)continue;const y=s.pos.distanceTo(player.pos),e=s.pos.distanceTo(b.pos)*(y>BAND.show[0]&&y<BAND.show[1]?0.5:1);if(e<bd&&!spearSafe(s.pos,false)&&s.pos.distanceTo(b.home)<BAND.range*1.3){bd=e;best=s;}}return best;}
+function schoolSafe(s){return s.pos.y>OUT.light||groundAt(s.pos.x,s.pos.z)>OUT.school;}
+function bandSchool(b){const d=b.members[0].def;let best=null,bd=BAND.food;for(const s of schools){if(!s.members.length||d.prey.indexOf(s.members[0].kind)<0||schoolLive(s)<6)continue;const y=s.pos.distanceTo(player.pos),e=s.pos.distanceTo(b.pos)*(y>BAND.show[0]&&y<BAND.show[1]?0.5:1);if(e<bd&&!schoolSafe(s)&&s.pos.distanceTo(b.home)<BAND.range*1.3){bd=e;best=s;}}return best;}
 // something new to look at: a carcass, a big animal that eats no one, a school drawn up; never the last thing twice
 function bandThing(b){const R=BAND.thing[0];let best=null,bd=R;for(const f of carcasses){if(f===b.was||f.gone)continue;const e=f.pos.distanceTo(b.pos);if(e<bd&&!spearSafe(f.pos,false)){bd=e;best=f;}}
   for(const o of cgNear(b.pos.x,b.pos.z,R)||creatures){if(!o.alive||o===b.was||o.def.size<4||o.def.ghost||o.def.role==='hunter'||o.def.role==='ambush'||o.def.role==='trap')continue;const e=o.pos.distanceTo(b.pos);if(e<bd&&!spearSafe(o.pos,false)){bd=e;best=o;}}
@@ -259,7 +260,7 @@ function strikeOver(b,c,miss,veer){b.miss+=miss;passOn(c,veer);b.lead=null;const
 // a hunt let go: they turn and swim off, together
 function bandCalm(b,p){if(b.q!==player)for(const c of b.members)c.cool=srnd(150,300);if(b.qs)b.sat=srnd(BAND.sat[0],BAND.sat[1]);b.back=0;for(const c of b.members)if(c.state==='chase'&&!c.hold)passOn(c,0);bandRove(b);bandAway(b,p,100);}
 // broken: each its own way at its best speed, and once, if they are hungry still, back
-function bandBreak(b,from,why,again){const you=b.eye===player||b.q===player;b.why=why;if(b.q&&!you)for(const c of b.members)c.cool=srnd(150,300);b.qs=null;for(const c of b.members){if(c.state==='feed'&&why!=='ridge')continue;if(c.state==='flee')continue;dropTarget(c);const a=Math.atan2(c.pos.z-from.z,c.pos.x-from.x)+srnd(-0.5,0.5),g=c.goal||(c.goal=V3());g.set(c.pos.x+Math.cos(a)*70,0,c.pos.z+Math.sin(a)*70);g.y=clamp(c.pos.y-4,groundAt(g.x,g.z)+5,-16);c.state='pass';c.phT=srnd(4,6.5);}
+function bandBreak(b,from,why,again){const you=b.eye===player||b.q===player;b.why=why;if(!you){b.sat=Math.max(b.sat,srnd(60,120));b.eyeT=Math.max(b.eyeT,srnd(20,40));}if(b.q&&!you)for(const c of b.members)c.cool=srnd(150,300);b.qs=null;for(const c of b.members){if(c.state==='feed'&&why!=='ridge')continue;if(c.state==='flee')continue;dropTarget(c);const a=Math.atan2(c.pos.z-from.z,c.pos.x-from.x)+srnd(-0.5,0.5),g=c.goal||(c.goal=V3());g.set(c.pos.x+Math.cos(a)*70,0,c.pos.z+Math.sin(a)*70);g.y=clamp(c.pos.y-4,groundAt(g.x,g.z)+5,-16);c.state='pass';c.phT=srnd(4,6.5);}
   if(you){if(again&&b.back<1&&bandNeed(b)>0.15){b.back++;b.you=srnd(30,60);}else{b.back=0;bandHadEnough(b,true);}}
   b.mode='rove';b.t=0;b.q=null;b.lead=null;b.eye=null;b.grip=false;b.ring=false;bandAway(b,from,110);b.legT=-20;}
 
