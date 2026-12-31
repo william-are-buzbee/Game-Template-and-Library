@@ -15,7 +15,7 @@ const SUNK={stone:0.6,trap:0.35}; // sits in the ground on purpose: how far its 
 function load(){
   const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
   let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
-  js+='\nglobal.__jt={DEFS,SPECS,SPEC_BLANK,PARTS,CORES,ROSTER,VARIETY,BREED,compile,validate,derive,buildKind,juvDef,varKind,variantSpec,variantDef,gauntClade,flyState,rigRest,paramsFor,regParam,mulberry,hashStr,bodyClear};';
+  js+='\nglobal.__jt={PAL,DEFS,SPECS,SPEC_BLANK,PARTS,CORES,ROSTER,VARIETY,BREED,compile,validate,derive,buildKind,juvDef,varKind,variantSpec,variantDef,gauntClade,flyState,rigRest,paramsFor,regParam,mulberry,hashStr,bodyClear};';
   const tmp=path.join(require('os').tmpdir(),'tethys_joints_'+process.pid+'.js');fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
   const log=console.log,warn=console.warn;process.env.PICK='0';console.log=()=>{};console.warn=()=>{};
   require('./stub.js');require('./geo.js')(global.THREE);require(tmp);fs.unlinkSync(tmp);console.log=log;console.warn=warn;return global.__jt;}

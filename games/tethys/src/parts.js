@@ -28,6 +28,10 @@ const G={
   // throat; two: its outside as well, a cup, shut from every side. Named, so the seat takes it with the open solid it shuts (creatures_spec.js seatRun)
   pit:(p,d,s,two)=>{s=geoLk(s||8,3);const g=new THREE.BufferGeometry(),P=[],h=p.length>3?p[3]:p[0],y=p[2]||0;for(let i=0;i<s;i++){const a=i*(1/s)*Math.PI*2,b=(i+1)*(1/s)*Math.PI*2,A=[p[0]*Math.sin(a),p[1],h*Math.cos(a)-y],B=[p[0]*Math.sin(b),p[1],h*Math.cos(b)-y],C=[0,p[1]-d,-y];
     P.push(C[0],C[1],C[2],A[0],A[1],A[2],B[0],B[1],B[2]);if(two)P.push(C[0],C[1],C[2],B[0],B[1],B[2],A[0],A[1],A[2]);}g.name='pit';g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));return g;},
+  // an eye, r wide, looking along y (v11.480; EYE_FORM): what each face is goes with it, for eyeTint
+  eye:(r,f)=>{const F=EYE_FORM[f],s=geoLk(F.n,3),g=new THREE.BufferGeometry(),P=[],K=[],at=(k,i)=>{const a=i/s*Math.PI*2,q=F.p[k];return [q[0]*r*Math.sin(a),q[1]*r,q[0]*r*Math.cos(a)];};
+    for(let k=0;k<F.k.length;k++)for(let i=0;i<s;i++){const a=at(k,i),b=at(k,i+1),c=at(k+1,i+1),d=at(k+1,i);P.push(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2]);K.push(F.k[k]);if(F.p[k+1][0]>0){P.push(a[0],a[1],a[2],c[0],c[1],c[2],d[0],d[1],d[2]);K.push(F.k[k]);}}
+    g.name='eye';g.userData={k:K,r:r,cap:f==='cap',lens:null};g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));return g;},
   // a quad a-b-c-d (each [x,y,z]) seen from both sides: four triangles, no index (the webs and the tail fans)
   quad:(a,b,c,d)=>{const g=new THREE.BufferGeometry(),P=[];const tri=(p,q,r)=>P.push(p[0],p[1],p[2],q[0],q[1],q[2],r[0],r[1],r[2]);tri(a,b,c);tri(a,c,d);tri(c,b,a);tri(d,c,a);g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));return g;}
 };
@@ -93,21 +97,30 @@ function merge(parts){
   if(T!==null)T.list.push({n:parts.length,pos:pos.slice(),nor:nor.slice(),col:col.slice()}); // v11.149: recording — a copy, before any caller writes into it
   return geo;
 }
-function eyes(P,x,y,z,r,c,pc){
-  P.push(part(G.sph(r,6,5),x,y,z,c));P.push(part(G.sph(r,6,5),-x,y,z,c));
-  if(pc){P.push(part(G.sph(r*0.45,5,4),x+r*0.55,y,z+r*0.5,pc));P.push(part(G.sph(r*0.45,5,4),-x-r*0.55,y,z+r*0.5,pc));}
-}
-// A ring of n small eyes round the z axis at z, R from it (PLANET: a ringmouth prey form's mantle ring). phase in turns.
-function eyeRing(P,n,z,R,r,c,phase,sy,y0){for(let i=0;i<n;i++){const a=(i+(phase||0))/n*TAU;P.push(part(G.sph(r,5,4),Math.cos(a)*R,(y0||0)+Math.sin(a)*R*(sy||1),z,c));}}
-// A stalked eye (PLANET: hingeshells): a stalk from (x,y,z) along dir (a Vector3, any length) for len, the eye at its end.
-// The forward eye cluster of a ringmouth predator (CLADES): n (3 or 5) pupiled eyes on a knuckle at (0,y,z) of radius R, the
-// pair at the sides, one above, two more between for five. Pupils forward: they show where it looks.
-function eyeCluster(P,n,y,z,R,r,c,pc,mantle){
-  P.push(part(G.sph(R,6,5),0,y,z,mantle,{s:[1.4,0.75,1]}));
-  const at=(x,yy,zz,rr)=>{P.push(part(G.sph(rr,6,5),x,yy,zz,c));P.push(part(G.sph(rr*0.45,5,4),x,yy,zz+rr*0.6,pc));};
-  at(R*0.85,y+R*0.25,z+R*0.55,r);at(-R*0.85,y+R*0.25,z+R*0.55,r);at(0,y+R*0.7,z+R*0.5,r*0.75);
-  if(n>3){at(R*0.5,y+R*0.65,z+R*0.55,r*0.6);at(-R*0.5,y+R*0.65,z+R*0.55,r*0.6);}
-}
+// ---------- the eye (v11.480): one for every animal ----------
+// The person, 31 December 2026, on a mock-up of it: "Yes that works because black makes more sense evolutionarily and makes them less immediately
+// empathetic." And before: "Animal eyes should not have white sclera"; "the bug eyes feel like they're from earth. A more serious tone for the
+// animals is in." So an eye is black, a low lens in a shallow socket in the skin, nothing round it paler than the skin: no ball, no iris, no
+// pupil, no lobe that carries it forward. It is hard to read, which is the point: where an animal looks is where its head is turned.
+// Eight places made eyes to v11.478, each its own balls; all of them call eye() or stalkEye() now. An eye is put down where its builder means it,
+// looking the way it means, and is set into the skin there afterwards (creatures_spec.js eyesIn), which is also where its lip gets the skin's colour.
+const EYE_C=[0.018,0.018,0.022]; // every coat's `eye`
+const EYES={
+  max:0.145, // m: the widest any eye is built, to its lip (29 cm across): a giant squid's are 27 and an ichthyosaur's were 25, and nothing that sees by lenses gains by more. The roster's own are less, so that the largest of a kind (VARIETY) keeps under it too
+  big:0.05, // m: from here up a lens has a second ring of faces and a socket wall, and an animal's chief eyes at any size; under it a dark dish
+  glint:[0.07,0.08,0.085], // the one face of a big eye's lens that looks most upward: the light on it, wet. The rest is the coat's `eye`
+  lip:0.72,wall:0.34 // the skin's colour on the lip, and on the wall of the socket inside it
+};
+// its outline from the skin in: [out, up] in radii, and what each ring of faces between two of them is (0 the lip, 1 the socket's wall, 2 the lens)
+const EYE_FORM={big:{p:[[1.32,-0.55],[1,0.13],[0.87,0.01],[0.5,0.1],[0,0.13]],k:[0,1,2,2],n:7},dish:{p:[[1.3,-0.5],[1,0.1],[0,0.05]],k:[0,2],n:5},cap:{p:[[1,-0.15],[0.94,0.38],[0.55,0.72],[0,0.82]],k:[2,2,2],n:5}};
+const EYE_W=[1,1,1]; // an eye's colours are its geometry's own
+// an eye at (x,y,z) that looks along (dx,dy,dz), r its radius in the body's units. o: ctx (the scale and the coat); f: 'big', a chief one, or 'cap', a stalk's end
+function eye(P,o,x,y,z,dx,dy,dz,r,f){const R=Math.min(r,EYES.max/o.s),p=part(G.eye(R,f||(R*o.s>=EYES.big?'big':'dish')),x,y,z,EYE_W,{dir:V3(dx,dy,dz)});if(p.m)eyeTint(p,palk(o.pal,'top','mantle','flesh')||EYE_W,o.pal.eye);P.push(p);}
+// an eye's faces coloured: the lip as the skin round it, the lens dark, its one wet face the one that looks most up and forward
+function eyeTint(p,skin,lens){const g=p.g,U=g.userData,a=g.attributes.position.array,n=a.length/9,C=new Float32Array(a.length),e=p.m.elements;let top=-1,best=-Infinity;if(lens||!U.lens)U.lens=lens||EYE_C;
+  for(let i=0;i<n;i++){if(U.k[i]!==2||n<20)continue;const o=i*9,ux=a[o+3]-a[o],uy=a[o+4]-a[o+1],uz=a[o+5]-a[o+2],vx=a[o+6]-a[o],vy=a[o+7]-a[o+1],vz=a[o+8]-a[o+2],nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,q=((e[1]*nx+e[5]*ny+e[9]*nz)+0.35*(e[2]*nx+e[6]*ny+e[10]*nz))/(Math.hypot(nx,ny,nz)||1);if(q>best+1e-6){best=q;top=i;}}
+  for(let i=0;i<n;i++){const k=U.k[i],c=k===2?(i===top?EYES.glint:U.lens):skin,m=k===2?1:k===1?EYES.wall:EYES.lip;for(let j=0;j<9;j+=3){C[i*9+j]=c[0]*m;C[i*9+j+1]=c[1]*m;C[i*9+j+2]=c[2]*m;}}
+  g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));}
 // A helical band over a merged geometry: vertices between zA and zB coloured c1 or c2 by a stripe that winds `turns` times along
 // the length (the ortho's shell: bands as a screw, not rings). Returns the geometry, for a part with a white colour.
 function helix(geo,c1,c2,zA,zB,turns){
@@ -115,7 +128,8 @@ function helix(geo,c1,c2,zA,zB,turns){
   for(let i=0;i<pa.length;i+=3){const x=pa[i],y=pa[i+1],z=pa[i+2];if(z<zA||z>zB)continue;const u=(Math.atan2(y,x)/TAU+(z-zA)/(zB-zA)*turns)%1,b=((u+1)%1)<0.5;const c=b?c1:c2;ca[i]=c[0];ca[i+1]=c[1];ca[i+2]=c[2];}
   return geo;
 }
-function stalkEye(P,x,y,z,dir,len,rs,re,cs,ce){const d=dir.clone().normalize();P.push(part(G.cyl(rs*0.75,rs,len,5),x+d.x*len/2,y+d.y*len/2,z+d.z*len/2,cs,{dir:d}));P.push(part(G.sph(re,6,5),x+d.x*len,y+d.y*len,z+d.z*len,ce));}
+// A stalked eye (PLANET: hingeshells): a stalk from (x,y,z) along dir (a Vector3, any length), len long and rs thick, its end the eye, re wide
+function stalkEye(P,o,x,y,z,dir,len,rs,re,cs){const d=dir.clone().normalize();P.push(part(G.cyl(rs,rs*1.15,len,5),x+d.x*len/2,y+d.y*len/2,z+d.z*len/2,cs,{dir:d}));eye(P,o,x+d.x*len,y+d.y*len,z+d.z*len,d.x,d.y,d.z,re,'cap');}
 // n arms on a ring, each a chain of segs tapering boxes. The chains are simulated by physics.js (simChain) and skinned into
 // ONE mesh for the whole ring (a rig): the arms bend, lag, collide and wrap for real. Each frame the creature's anim sets
 // the swim pose with ringPose (the chains' rest), then stepRigs moves them. o: flat (ring around y, arms radial along the
