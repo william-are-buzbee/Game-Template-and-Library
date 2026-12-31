@@ -200,7 +200,7 @@ function* hzMember(m){const H=hzSetup(),{S,C,x0,z0,nx,nz,cx,cz,tops}=H,t0=perfor
   for(const tl of TL.values()){if(!tl.n.length&&!tl.f.length)continue;const ix=tl.n.length?tl.n:tl.f,lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(const L of [tl.n,tl.f])for(const v of L)for(let c=0;c<3;c++){const q=pos[v*3+c];if(q<lo[c])lo[c]=q;if(q>hi[c])hi[c]=q;}
     const ctr=V3((lo[0]+hi[0])/2,(lo[1]+hi[1])/2,(lo[2]+hi[2])/2),rad=len3(hi[0]-lo[0],hi[1]-lo[1],hi[2]-lo[2])/2,geo=L=>{const g=new THREE.BufferGeometry();for(const k in at)g.setAttribute(k,at[k]);g.setIndex(L);g.boundingSphere=new THREE.Sphere(ctr.clone(),rad+HZ_DROP);return g;};
     const near=geo(ix),far=tl.fine&&tl.f.length?geo(tl.f):null,mesh=new THREE.Mesh(near,HZ_TERRAIN_MAT);mesh.name=m.id;mesh.position.set(ox,0,oz);hzLand.add(mesh);H.n.t+=ix.length/3;if(far)HZ_TILES.push({mesh:mesh,near:near,far:far,x:ox+ctr.x,z:oz+ctr.z,r:rad});}
-  lfHz(m.id);} // v11.NNN: the lava falls' crust, the near one's own triangles (falls.js)
+  lfHz(m.id);} // v11.NNN: the lava falls' crust, the near one's own triangles (lavafalls.js)
 const HZ_TILES=[]; // the tiles with a finer shore
 function hzTiles(c){for(const t of HZ_TILES)t.mesh.geometry=Math.hypot(t.x-c.x,t.z-c.z)-t.r>HZ_SHORE.far?t.far:t.near;}
 function* hzGen(cx0,cz0){const H=hzSetup(),order=H.tops.slice().sort((a,b)=>(Math.hypot(a.x-cx0,a.z-cz0)-a.to)-(Math.hypot(b.x-cx0,b.z-cz0)-b.to));

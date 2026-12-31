@@ -10,7 +10,7 @@ wcache
 world
 reach
 whirl
-falls
+lavafalls
 region
 ledges
 physics

@@ -897,7 +897,7 @@ let RG_PL=null; // v11.122: the plateau's platform, region.js rgPlatform's (null
 const _SH_F=new Float32Array(NF); // sampleH's fields, never read (v11.205)
 function sampleH(x,z){return sample(x,z,_SH_F).h;} // the ground's height only (v11.205): sample() without a new Float32Array for fields no one reads — 25 callers made one a call
 function sample(x,z,out){
-  if(!NL_K&&NL_C!==null&&NL.on)nlChoose();const nlL=NL_C!==null&&NL.on&&x>NL_B[0]&&x<NL_B[2]&&z>NL_B[1]&&z<NL_B[3]?NL_OFF===0?nlHere(x,z):NL_OFF===2?NL_ONE:null:null; // v11.488: new lava in the sea (region.js NL); asked first, for a delta is made by asking the ground
+  if(!NL_K&&NL_C!==null&&NL.on)nlChoose();const nlL=NL.on&&nlIn(x,z)?NL_OFF===0?nlHere(x,z):NL_OFF===2?NL_ONE:null:null; // v11.488: new lava in the sea (region.js NL); asked first, for a delta is made by asking the ground
   // the islands: the highest in reach wins the conditions; the rest raise the ground under it through smax (a volcano on another's flank)
   let o=_islA,spare=_islB,best=null,h=-1e9,hSmooth=-1e9,rNear=1e9,core=false,n=0;const LR=recsAt(x,z),N=LR.length; // the records near here (v11.103: the index's; rNear is theirs, read only where no record is in reach and nothing then uses it)
   for(let q0=0;q0<N;q0++){const i=LR[q0],R=ISLANDS[i],dx=x-R.x,dz=z-R.z,d2=dx*dx+dz*dz;_isD[i]=d2;if(d2<rNear)rNear=d2; // squared: Math.hypot is slow, and two dozen records a sample

@@ -155,6 +155,7 @@ function terrainColor(x,z,h,f,sl,tc,n,wo){ // wo (v11.180): the wood's shell for
     else if(wo){wo[n*4]=0;wo[n*4+1]=0;wo[n*4+2]=1;wo[n*4+3]=0;}
     const q=smooth(0.9,1.9,sl)*(1-fr); // v11.295: a young flow's front is its own black rock, not the grey of a cliff
     r=lerp(r,rock[0]*k,q);g=lerp(g,rock[1]*k,q);bl=lerp(bl,rock[2]*k,q);a2*=1-q;
+    if(h>4&&sl>0.7){const w=lfOld(x,z,h)*(1-Math.max(fr,lv))*smooth(0.7,1.4,sl);if(w>0){r=lerp(r,LF_OLD[0]*k,w);g=lerp(g,LF_OLD[1]*k,w);bl=lerp(bl,LF_OLD[2]*k,w);a2*=1-w;}} // v11.NNN: the old wall the lava fell down (lavafalls.js)
     // the crust (v11.97, DEEP §2): iron-manganese grows on rock left bare in oxic water, 1-5 mm a million years, thickest in the crust zone
     // just under the oxygen minimum — so old rock below the light darkens with depth; fresh flows (young) carry none. Ours is 3 Ma: a stain
     const cq=smooth(0.4,0.05,f[FI.young])*smooth(-250,-900,h)*Math.max(smooth(0.55,0.8,sub),q)*0.6;
