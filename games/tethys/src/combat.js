@@ -193,18 +193,19 @@ function killAt(o,by,at,edge,act){const cl=cladeOf(o);bloodBurst(at,16,cl);hitFx
   if(o===player){die((act||actOf(edge))+' by a '+(by===player?'player':by?by.kind:'bite'));return;}
   kill(o,by,false);}
 const WL=[0,0,0],WL2=[0,0,0];
+// how far up capsule ci the point is (0 its tail end, 1 its head's), and whether a bite of that depth there is through to the vitals (the nape from above, or the front)
+function fracAt(o,ci,at){const H=o.b&&o.b.hit&&o.b.hit[ci];if(!H)return 0.5;const z0=Math.min(H.a[2],H.b[2]),z1=Math.max(H.a[2],H.b[2]);return z1>z0+1e-6?clamp((worldToLocal(o,at,WL)[2]-z0)/(z1-z0),0,1):0.5;}
+function opens(o,ci,at,edge,rho,pd,from,atNape){const W=o.shapesW,r=W&&W[ci]?W[ci].r:trunkR(o),H=o.b&&o.b.hit&&o.b.hit[ci],frac=fracAt(o,ci,at),dorsal=!!H&&worldToLocal(o,from||at,WL2)[1]>VITAL.napeY*H.r;
+  const nape=atNape||(frac>=VITAL.nape0&&frac<=VITAL.nape1&&dorsal);return (nape||frac>=VITAL.front)&&(edge==='point'?pd:rho)>=(nape?VITAL.nape:VITAL.core)*r;}
 // the edge on the body at capsule ci, at the world point `at` (COMBAT.md §10.5): a limb severed or wounded; the trunk or the head opened to the vitals
 // (the kill) or wounded — a wound of area (ρ/r)², and the piece is the biter's. from: where the biter's mouth is (the hold point is on the capsule's
 // axis, so which side the bite came from is read off the mouth: dorsal is the nape's side). Returns what it did
 function cutAt(o,by,ci,at,edge,rho,pd,from,atNape){
-  const W=o.shapesW,r=W&&W[ci]?W[ci].r:trunkR(o),pi=partUnder(o,ci),H=o.b&&o.b.hit&&o.b.hit[ci];
+  const W=o.shapesW,r=W&&W[ci]?W[ci].r:trunkR(o),pi=partUnder(o,ci);
   if(losable(o,pi)){ // a limb: off at the root, or a wound on it. Claws pinch: a limb in them goes by the pull at the root (PULL, holderWork), never by the pinch's size (v11.93)
     if(rho>=SEVER*r&&edge!=='claws')return severLimb(o,by,ci,pi,at,rho);
     const sp=specOf(o),kind=sp&&sp.parts[pi]?sp.parts[pi].kind:'tail';openWound(o,by,ci,rho,at,BLOOD.vessel[kind]||1);feedPiece(by,o,pieceShare(o,rho)*0.5);return 'wound';}
-  const lb=worldToLocal(o,at,WL),lf=from?worldToLocal(o,from,WL2):lb;let frac=0.5,dorsal=false;
-  if(H){const z0=Math.min(H.a[2],H.b[2]),z1=Math.max(H.a[2],H.b[2]);frac=z1>z0+1e-6?clamp((lb[2]-z0)/(z1-z0),0,1):0.5;dorsal=lf[1]>VITAL.napeY*H.r;}
-  const nape=atNape||(frac>=VITAL.nape0&&frac<=VITAL.nape1&&dorsal),front=frac>=VITAL.front,depth=edge==='point'?pd:rho,need=(nape?VITAL.nape:VITAL.core)*r;
-  if((nape||front)&&depth>=need){killAt(o,by,at,edge);return 'killed';}
+  const frac=fracAt(o,ci,at);if(opens(o,ci,at,edge,rho,pd,from,atNape)){killAt(o,by,at,edge);return 'killed';}
   if(edge==='point'){openWound(o,by,ci,rho,at,BLOOD.vessel.punct);return 'wound';}
   openWound(o,by,ci,rho,at,frac>VITAL.nape1?BLOOD.vessel.head:BLOOD.vessel.trunk);const sh=pieceShare(o,rho);feedPiece(by,o,sh);o.eaten=(o.eaten||0)+sh;
   if(o.eaten>=TORN){killAt(o,by,at,edge,'torn apart');return 'killed';}return 'wound';}
@@ -287,17 +288,24 @@ function gripOf(o){return o.b&&o.b.grip;}
 // tens of metres off the animal — a rope that never shortened. The stamp is updateCreatures' frame counter.
 function freshShapes(o){if(o===player||o.shapeF===frameNo)return;o.g.position.copy(o.pos);o.g.updateMatrix();worldShapes(o);o.shapeF=frameNo;}
 // ---------- holds ----------
+// The jaws shut before they cut (v11.NNN; the person, 31 Dec 2026: "Yes please. go ahead with 1 and 2"): a jaw's or claws' clamp is its first bite, and one that kills — the vitals
+// opened, or the piece that tears it apart — is held CLAMP s first. A ridge killed the finback on the frame it touched it, 6 of 6: nothing was seen of what
+// had done it. 0.9 s is what the arms have always taken to their beak's first bite (GRIP.arms.cd): the head has time for one shake with the body in it. Every
+// hunter's, at every prey. In it (h.doom) no arm is dropped and nothing swallowed; a shell can shut, ink breaks it, and a struggle strong enough still tears free
+const CLAMP=0.9;
+function fatal(h){const a=h.a,b=h.b;if(b===player?playerGone()||crvSafe()||player.withdrawn:b.def.hp>=1e8)return false;if(h.k<1||losable(b,partUnder(b,h.ci)))return false;const rho=rhoOf(a);
+  return opens(b,h.ci,h.at,h.edge,rho,pointDepth(a),localToWorld(a,h.la,HP2),false)||(h.edge!=='point'&&(b.eaten||0)+pieceShare(b,rho)>=TORN);}
 function startHold(a,b){
   const g=gripOf(a);if(!g||a.hold)return null;const K=GRIP[g.kind];
   freshShapes(a);freshShapes(b);
   const wa=localToWorld(a,g.at,T1),wq=bodyPointNear(b,wa,T2),ci=bpIdx,rW=b.shapesW&&b.shapesW[ci]?b.shapesW[ci].r:0; // the axis point of the nearest capsule, and the surface point toward the mouth (v11.92: the joint is on the skin)
   {let dx=wa.x-wq.x,dy=wa.y-wq.y,dz=wa.z-wq.z;const dl=len3(dx,dy,dz);if(dl>1e-4&&rW>0){wq.x+=dx/dl*rW;wq.y+=dy/dl*rW;wq.z+=dz/dl*rW;}}
-  const wb=wq,lb=worldToLocal(b,wb,[0,0,0]),reach0=a===player?0:Math.min(2.5,len3(wa.x-wb.x,wa.y-wb.y,wa.z-wb.z)); // the gap a hunter's grip was taken across (v11.184): the reel draws it in (GRIP reel)
+  const wb=wq,lb=worldToLocal(b,wb,[0,0,0]),reach0=a===player?0:len3(wa.x-wb.x,wa.y-wb.y,wa.z-wb.z); // the gap a hunter's grip was taken across (v11.184): the reel draws it in (GRIP reel)
   const edge=edgeOf(a),cover=coverAt(b,ci); // what the hold is on and what the edge can do there (v11.54; v11.93: the ratio k, the saw the shake works up)
-  const h={a:a,b:b,K:K,kind:g.kind,la:g.at.slice(),lb:lb,len:reach0,biteT:K.cd,load:0,pull:0,t:0,ci:ci,edge:edge,cover:cover,k:thruK(a,b,ci,cover),saw:1,thru:'',calm:0,tear:0,swallowT:0,swallowD:0,pinned:false,stingT:stings(b)&&(g.kind==='jaw'||g.kind==='arms')&&massOf(a)<STING.mass*massOf(b)?STING.t:0,placed:false,bit:false,near:false,at:V3().copy(wb)}; // the states (v11.55): subdued by the stamina (v11.93) unless the held tears free; a spined slowblood stings the mouth or arms on it
+  const h={a:a,b:b,K:K,kind:g.kind,la:g.at.slice(),lb:lb,len:reach0,biteT:K.cd,load:0,pull:0,t:0,ci:ci,edge:edge,cover:cover,k:thruK(a,b,ci,cover),saw:1,thru:'',calm:0,tear:0,swallowT:0,swallowD:0,pinned:false,stingT:stings(b)&&(g.kind==='jaw'||g.kind==='arms')&&massOf(a)<STING.mass*massOf(b)?STING.t:0,placed:false,bit:false,near:false,doom:false,at:V3().copy(wb)}; // the states (v11.55): subdued by the stamina (v11.93) unless the held tears free; a spined slowblood stings the mouth or arms on it
   h.thru=thruOf(a,b,ci,cover);
   holds.push(h);a.hold=h;b.held=(b.held||0)+1;impact(a,b);
-  if(g.kind==='arms')thump(0.3,90,40,b===player?null:wb,0.8,0.06);else afterBite(h,biteOn(h,false)); // the clamp is a jaw's or claws' first bite (v11.91: through the covering or a bruise); the arms only take hold
+  if(g.kind==='arms')thump(0.3,90,40,b===player?null:wb,0.8,0.06);else if(a!==player&&fatal(h)){h.doom=true;h.biteT=CLAMP;thump(0.45,80,35,b===player?null:wb,1,0.08);}else afterBite(h,biteOn(h,false)); // the clamp is a jaw's or claws' first bite (v11.91: through the covering or a bruise); the arms only take hold
   return holds.indexOf(h)>=0?h:null;
 }
 function releaseHold(h){const k=holds.indexOf(h);if(k<0)return;holds.splice(k,1);if(h.a.hold===h)h.a.hold=null;h.b.held=Math.max(0,(h.b.held||0)-1);if(h.a!==player&&h.kind==='arms')h.a.grab=null;h.a.shakeYaw=0;h.a.spinV=0;} // the head stops shaking or rolling (creatures_ai.js, fx.js read them)
@@ -337,7 +345,7 @@ function updateHolds(dt){
     if(nearP){
       const A=localToWorld(a,h.la,HP1),B=localToWorld(b,h.lb,HP2);
       let dx=B.x-A.x,dy=B.y-A.y,dz=B.z-A.z;const d=len3(dx,dy,dz);
-      if(a!==P&&h.len>0)h.len=Math.max(0,h.len-(K.reel||3)*dt); // the reel (v11.184): a grip taken at the limbs' reach draws the held in to the grip's point
+      if(a!==P&&h.len>0)h.len=Math.max(0,h.len-((K.reel||3)+Math.max(0,h.len-2.5)*6)*dt); // v11.NNN: what is past 2.5 m is drawn in fast (to v11.462 in one step: the held jumped up to 1.2 m as it was taken) // the reel (v11.184): a grip taken at the limbs' reach draws the held in to the grip's point
       if(d-h.len>3){releaseHold(h);continue;} // something moved one of them (a respawn, a cell line): the hold is gone
       if(h.len>0){const f=d>h.len?(d-h.len)/d:0;dx*=f;dy*=f;dz*=f;}
       // the joint (v11.92, COMBAT.md §10.4): the grip and the struck point are one point — the gap closed by mass share every frame, the two velocities made
@@ -360,7 +368,7 @@ function updateHolds(dt){
     // the states, near or far (v11.55, COMBAT.md §2–3; v11.93 §10.4): the sting lets the holder go; a ringmouth about to be subdued drops the held arm; a
     // body whose struggle has stayed under the grip for SUBDUE.t (a paralysed one at once) is subdued, and the placed act follows (the swallow, or the hunter
     // that can do nothing where it holds lets go); a swallow under way ends in the mouth
-    {const at=h.near?h.at:b.pos;
+    if(!h.doom){const at=h.near?h.at:b.pos;
       if(h.stingT>0){h.stingT-=dt;if(h.stingT<=0){stung(a,b,at);releaseHold(h);continue;}}
       const para=(b===P?P.paraT:b.paraT)>0;
       if(!h.pinned&&(para||h.calm>=SUBDUE.t*0.7)&&a!==P&&h.kind!=='arms'&&canDropArm(b)){autotomy(h);continue;}
@@ -368,7 +376,7 @@ function updateHolds(dt){
       if(h.swallowT>0){h.swallowT-=dt;if(h.swallowT<=0){killBy(h,'swallowed');continue;}}}
     // the bites, on the hold's clock (the player bites by hand: playerBite). v11.91: each is the edge on the body where the hold is (biteOn); a severed limb
     // is a mouthful — a moment, the target kept. A swallowing mouth does not bite: it is full
-    if(a!==P&&!(h.swallowT>0)){h.biteT-=dt;if(h.biteT<=0){h.biteT=K.cd;const r=biteOn(h,h.pinned);if(holds.indexOf(h)<0)continue;
+    if(a!==P&&!(h.swallowT>0)){h.biteT-=dt;if(h.biteT<=0){h.biteT=K.cd;h.doom=false;const r=biteOn(h,h.pinned);if(holds.indexOf(h)<0)continue;
       if(!h.bit){h.bit=true;envenom(a,b);} // the first bite in the hold carries the holder's venom, if it has one (COMBAT.md §3b)
       afterBite(h,r);}}
   }

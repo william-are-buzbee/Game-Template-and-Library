@@ -1907,7 +1907,9 @@ the ground, the solids (`solidPush` per point) and the body shapes it was given 
 neighbours'), then the lengths once more and the bodies once more so the last word is the contact's. **Own body, since v10.8:**
 the first free point never collides with its own body (it sits where the arm leaves the hull, which the capsule overshoots), and
 any other point may sit as deep as its rest point does and no deeper — the coil's, the great's and the watcher's roots sat inside
-their capsules and shivered (pushed out, pulled back, every frame). **Grab:** a hunter with a rig in
+their capsules and shivered (pushed out, pulled back, every frame). **The cap (v11.NNN):** no point
+moves faster about its root than `CHAIN_V` 40 m/s, whatever moved it — the spring's velocity was capped and what the lengths, the joints and the contact did to
+a point was not. A chain behind its body (`sign` −1, the eel's) takes no grab: its tail had gone for what the eel bit, through its own neck, at up to 155 m/s. **Grab:** a hunter with a rig in
 chase and within `armReach` (`reach*1.3 + prey*0.5`, floored by the two bodies' contact since v11.31.1; the lurker in its lunge at 1.6,
 the player on a bite, and since v11.31 any arms with a hold —
 [Combat](#combat)) has `grab` set; the tips are
@@ -2168,7 +2170,9 @@ sphere at the grip's point of radius gape × `STRIKE.slack` 1.3, biting within `
 touches (`mouthOn`, `landsOn`; a plain jaw draws a body it can swallow from `STRIKE.suck` 2 gapes: suction). Arms and claws bite at their reach
 (`reachOf`, `armReach`, `BITE_M`). `MISS` is gone. The chase steers by `seekTurn` (creatures_ai.js): the heading turns at the turn rate (× `turnK` in a
 lunge), braking into tight turns (`TURN_BRAKE` 0.9 at a reversal, floor 0.3 of the speed) and yawing past 2.3 rad; the facing follows the velocity at
-`TURN_FACE` 5× the rate, and in a strike snaps to the point at `TURN_STRIKE` 6× (`c.face`). The aim (`aimAt`) leads by the time to close at the closing
+`TURN_FACE` 5× the rate and by no more than `TURN_CAP` 1.5× it (v11.NNN, `turnTo`: ease, then cap — the ease alone turned a lash's head 14–16° in the frame
+its strike ended), and in a strike snaps to the point at `TURN_STRIKE` 6×, capped at 3× (`c.face`), until the body is past the point: then the head goes on the
+way the body goes. The aim (`aimAt`) leads by the time to close at the closing
 speed, ≤ `STRIKE.lead` 0.8 s; a jaw hunter steers for `approachPt` — a nose-length (`noseD`) short of the prey along its facing (the run-up point of v11.92–183,
 `STRIKE.runup` 5 m out on its own side when the prey was beside its mouth, is struck: v11.184 below). The commit (`c.commitT` = `STRIKE.dur`, 0.6 s to v11.183) at
 `strikeRange` (contact + `STRIKE.range` 0.3 s of the sprint, `d.sprint` = derive's burst) with the prey ahead of the mouth (`mouthAhead`,

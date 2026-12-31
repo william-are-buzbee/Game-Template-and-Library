@@ -70,7 +70,7 @@ function updateFlush(dt){for(let i=flushes.length-1;i>=0;i--){const f=flushes[i]
 // into a turn by the yaw rate and the speed (a fish leans in) and, stunned, listed to one side while it sinks (creatures_ai.js: the stun's
 // drift). A rigged body (arms, tails) rolls less (bankRig) and its chains' rest positions turn with it, below. worldShapes reads g's scale,
 // never the frame's, so contact is untouched. Runs after the anim and before stepRigs, so the rest it turns is this frame's.
-const POSE_K={sq:0.02,sqMax:0.14,strike:0.12,snap:0.15,bank:0.09,bankMax:0.6,bankRig:0.35,stunRoll:1.0,jerk:2.0}; // s per m/s² of acceleration and its cap; the strike's and the bite's stretch; roll per (rad/s × m/s) and its cap; the stun's list; the flinch's spin
+const POSE_K={sq:0.02,sqMax:0.14,strike:0.12,snap:0.15,bank:0.09,bankMax:0.6,bankRig:0.35,stunRoll:1.0,jerk:2.0,unroll:3}; // unroll (v11.NNN): rad/s a creature rights itself at, at most — an eel that let go belly-up came round by 12° in a frame // s per m/s² of acceleration and its cap; the strike's and the bite's stretch; roll per (rad/s × m/s) and its cap; the stun's list; the flinch's spin
 function bodyPose(o,dt,yaw){
   const b=o.b;if(!b||!b.frame||!(dt>1e-4))return;const spd=o.spd!==undefined?o.spd:o.vel.length(),acc=(spd-(o.lastSpd||0))/dt;o.lastSpd=spd;
   let dy=o.lastYaw===undefined?0:yaw-o.lastYaw;o.lastYaw=yaw;if(dy>Math.PI)dy-=TAU;else if(dy<-Math.PI)dy+=TAU;const rate=clamp(dy/dt,-6,6);
@@ -84,7 +84,7 @@ function bodyPose(o,dt,yaw){
   if(o===player&&o.fl.on)rollT=o.fl.bank; // v11.371: a flyer's roll is its bank (flight.js); right side down positive, as the frame's z turn is
   if(o.stun>0)rollT=POSE_K.stunRoll*(o.stunSide||1)*(rigged?0.5:1);
   if(o.spinV){o.roll=wrapA((o.roll||0)+o.spinV*dt);o.rollV=0;} // the roll (v11.93, combat.js holderWork SPIN): a chain body with a hold spins on its axis, the frame with it; the held is carried round in combat.js
-  else{o.rollV=(o.rollV||0)*Math.exp(-3*dt);o.roll=(o.roll||0)+(rollT-(o.roll||0))*(1-Math.exp(-4*dt))+o.rollV*dt;}
+  else{o.rollV=(o.rollV||0)*Math.exp(-3*dt);let dr=(rollT-(o.roll||0))*(1-Math.exp(-4*dt));if(o!==player)dr=clamp(dr,-POSE_K.unroll*dt,POSE_K.unroll*dt);o.roll=(o.roll||0)+dr+o.rollV*dt;}
   const s=o.sq;b.frame.scale.set(1-s*0.5,1-s*0.5,1+s);b.frame.rotation.z=o.roll;
   // a rigged body: its chains' rest positions (rewritten by the anim each frame, then turned by the frame's yaw for the rigs that ride it — creatures_spec.js
   // compile) turned by the roll too, so the arms and the tail lean with the hull and their skins (world chains, physics.js rigSkin) meet the rolled body

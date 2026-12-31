@@ -329,6 +329,12 @@ of the body's mass × the body's food, so the census does not move.
 - **A swallow takes time**: 1 + 4 × (the held's length ÷ the swallower's) seconds (the ridge on the finback, 2.6 s), the held in the mouth
   with the grip doubled. A spined body stings the swallower (as built); one that tears free mid-swallow keeps the wound where it was held.
   The swallowed death is seen coming.
+- **The jaws shut before they cut (v11.NNN).** A jaw's or claws' clamp is its first bite, and one that kills — the vitals opened, or the piece that tears the
+  body apart — is held `CLAMP` 0.9 s first (`fatal`, `h.doom`). A ridge killed the finback on the frame it touched it, so the screen went to the death with
+  nothing seen of what had done it. 0.9 s is what arms have always taken to the beak's first bite (`GRIP.arms.cd`), and is time for one shake of a ridge's head
+  with the body in it. It is every hunter's at every prey. In it no arm is dropped and nothing is swallowed; but a shell can shut, ink still breaks
+  it, and a struggle past 1.6 times the grip's strength still tears free. In test/combat.js what dies, and of what, is as it was; it dies 0.9 s later. (The person, 31 Dec 2026, on this plan: *"Yes
+  please. go ahead with 1 and 2."*)
 
 ### 10.5 The wound: the size of the bite against the size of the part
 

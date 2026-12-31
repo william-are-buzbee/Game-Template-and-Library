@@ -78,8 +78,8 @@ What the hours do (`awakeOf` → `c.awake`, read at each scan):
   gets it up, so a starving night hunter hunts at noon. A trap's reflex threshold rises by half as much; an ambusher out of its hours looks only
   `REST.see` (0.35) of its radius.
 - **Rest** (`restBegin`, `restStep`), under `REST.on` (0.35), up again over `REST.off` (0.5): *cover* — against a rock, a stalk or a structure's foot
-  within `REST.r` (24 m; `coverSpot`, the moult's `hideSpot` test), the open floor where there is none; *floor* — lying where it is; *bury* — sunk to
-  `REST.bury` (0.3) of its clearance (`c.sink`, read by the floor clamp); *hover* — in the water at `REST.lift` + its size over the floor,
+  within `REST.r` (24 m; `coverSpot`, the moult's `hideSpot` test), the open floor where there is none; *floor* — lying where it is; *bury* — sunk into
+  the sand to its back and eyes (`REST.bury`, `c.sink`; how the three of them lie is §2b); *hover* — in the water at `REST.lift` + its size over the floor,
   keeping station as a squid or a nautilus does (v11.245, `HOVER`, `hoverShift`: to v11.244 it held a point with its speed damped to nothing, and the
   person found the ortho "frozen" — 0.03 m/s, 0.1 m and 5° in a minute, ~45% of every game day): it drifts round its spot on periods of 37 and 53 s
   and bobs on 9 s (`HOVER.drift` 0.3 of its length, at least 1.5 m; `HOVER.bob` 0.08, at least 0.4 m), faces the way it drifts — into the current
@@ -94,6 +94,30 @@ What the hours do (`awakeOf` → `c.awake`, read at each scan):
 Not yet: the tide's other uses (the lee swinging round a pinnacle twice a day, CLADES; low tide stranding prey for the walkers, DIRECTION), the year (the
 filter giant with the bloom, PLANKTON §6), the moon (a bright night is an emptier one for the visual hunters: pass 1), the temperature model that should
 move the slowbloods' hours (PLANET Hooks; decided 12 Sep 2026).
+
+## 2b. How a body lies (v11.NNN)
+
+The person, 31 Dec 2026: *"Most animals seem to be sitting there floating around, or laying face down in the dirt on the ground. Maybe that's a sleeping
+animation? Or a bug?"* — a bug, and on the plan to level the sleepers and clean up the strikes, then give them somewhere to go: *"Yes please. go ahead with 1
+and 2."* This is the first.
+
+**The rule: a body on the ground lies along it.** Asleep, waiting, eating or walking, its belly follows the slope under it — read from its own tail to its own
+nose and a third of its length to each side, so a long one lies across a dip a short one follows — and its heading is the one it came with, its walk's, or its
+food's (`lies`, `layDown`, `LIE`; creatures_ai.js). It settles at `LIE.down` (0.25 m/s) at most, turns onto the ground at `LIE.cap` (0.8 rad/s) at most, sinks and
+gets up at `LIE.rise` (0.6 m/s). A body in the water, a hanger, a carcass, and one that holds or is held are none of its business.
+
+**The cause.** A creature's facing follows its velocity. One that stopped over the floor had only the last of its sinking left to follow, which is straight
+down, and then no velocity at all: it stayed as it was, on its nose. Since v11.228 every kind that rests on the floor stood so for the whole of its rest, 40
+to 90° down, up to 2.7 m of a crusher under the sand. Two smaller ones beside it: a sleeper with a rock between it and its cover leant on the rock, off the
+ground, all its rest (it lies down where it is after `LIE.stuck`, 4 s), and a scavenger ate up to a metre over its meal.
+
+**How deep** (`lieAt`). *bury* goes by the body's own height: `REST.bury` (0.4) of it, back to belly on its trunk's capsule, is out of the sand, so its back and
+its eyes show whatever its legs or its clearance are. (It was a share of the clearance, which is how high a body stands: it left a scuttle in the open.) The
+others rest with the belly on the ground: `BEHAVE` `lie`, × the size, for the four whose clearance carries them over it (eel 0.12, wedge 0.1, hose 0.17, lash
+0.28), and never higher than they stand. `c.low` is the share of its clearance it is at, eased; `c.lay` how it lies (0 not, 1 settling, 2 settled, and then
+nothing is read). `c.sink` under 1 is what the senses read for buried.
+
+test/rest.js holds it: every kind, day and night, flat and slope, both tiers.
 
 ## 3. The risk and the look (built v11.228)
 
@@ -385,8 +409,8 @@ the drawing makes the cloud's blobs for each the step queues (`PHO_Q`). **The pl
 
 - The fixed step: every choice and timer from `SIMR`; nothing the drawing sets is read by a step (test/step.js, test/simrand.js).
 - One shape: a key a creature takes is in spawn's literal and the `Creature` typedef (v11.228: `awake`, `sink`, `inspT`, `deter`, `dread`; v11.229:
-  `crypt`, `cov`, `covT`; v11.230: `goal`, `waitT`, `inkT`); a `DEFS` key in `DEF_KEYS` (`act`, `rest`, `insp`, and v11.229's `eye`, `lat`, `freeze`, come from `BEHAVE`, `EYE_K` and
-  `LAT_CLADE` before it is made; v11.230's `scav` from `BEHAVE`, `pack`, `ink`); a school's keys in `makeSchool`'s literal (`awake`, `rest`).
+  `crypt`, `cov`, `covT`; v11.230: `goal`, `waitT`, `inkT`; v11.NNN: `low`, `lay`); a `DEFS` key in `DEF_KEYS` (`act`, `rest`, `insp`, and v11.229's `eye`, `lat`, `freeze`, come from `BEHAVE`, `EYE_K` and
+  `LAT_CLADE` before it is made; v11.230's `scav` from `BEHAVE`, `pack`, `ink`; v11.NNN's `lie`); a school's keys in `makeSchool`'s literal (`awake`, `rest`).
 - `dropTarget` is the one way out of a pursuit; `kill()`, `removeCreature`, `placeKind` with `ent` for the ledger.
 - The paper model (ecology.js) knows nothing of hours, rest, risk or the look: the ledger's rates and the census are unchanged, and only what is seen in
   the loaded cells moves. A pass that changes how often things eat on screen checks `test/live.js`'s starving share.
