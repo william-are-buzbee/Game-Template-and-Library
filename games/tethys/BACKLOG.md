@@ -99,7 +99,7 @@ In full:
 **Decided 31 Dec 2026: the order waits for the surveys.** *"Animals that move first, but I also think basalt underwater (especially to make the area where the lava flowed down more interesting, assuming that's where the basalt would be) is a great idea too. At one point basalt was made and it looked good
 but we benched it. I'm confident basalt will be a cool part of the game. Then grass, sure. But mostly I want our decision made once we have surveyed everything and taken our pictures and compared to the best of our abilities. Especially on the regional areas."*
 
-1. **Under way: two surveys** (looking only). The map and each kind of place beside Earth's archipelagos, with where bare basalt belongs on land and under water; and the absurd or repeating shapes, each with what made it.
+1. ~~**Two surveys**~~ (looking only; done 31 Dec 2026). The map holds up beside ten real archipelagos; what is missing is the middle size, 5 to 500 m: lava tongues, sand bars, drowned valleys, pits, reef heads. Depth and "inside a ring or not" name the ground right 97% of the time, the island's age hardly speaks. And some 700 km of wall in the shallows that no rule meant.
 2. **Basalt**, land and sea. The benched columns are in ROCKS.md ("Tried"), and what to try instead.
 3. **Grass as one system**: lone blades, tufts, turf, a brim over a rock's edge, one dial through all of them; moss by the same.
 4. **Plants on land**: not stickers, not Earth's trees, the biggest first, room for the flyers; and cheaper.
@@ -173,4 +173,13 @@ In full:
 4. ~~The flyer's body.~~ (v11.378)
 5. C, then the weather.
 
-**From 31 Dec 2026:** F1 to F3 first; everything in G is ordered with the person when the surveys are in.
+**From 31 Dec 2026:** F1 to F3 first. Then G, in the order agreed the same day once both surveys were in (the person: *"yes please start on the step 1 fixes you mentioned, keep going on that list until you encounter a question. anything you feel you are unsure about, let me know. Good finds. And I like your idea about the mountain with black lava, and I look forward to it."*):
+
+1. The mistakes: the walls no rule meant (the platform's 3 km lines, the banks' edges, the drowned valleys shut at the mouth), and the lagoons' patch reefs, which one rule paints as sand.
+2. Basalt under the water, on the big island's south arm (20 km of lava 16 years old), the best of it in the top 40 m, where there is light to see black rock by.
+3. Basalt that stands up: the two headlands' beds, black lava falls down the great cliff (-21048, -4331), columns in one valley a flow has filled.
+4. The valleys carried on under the sea to the old low shore. It moves the shore where the game starts: pictures first, then the person's word.
+5. Grass as one system, then the sand sorted by the tide.
+6. The drowned flat of the east: pits, old shorelines, fields of red nodules.
+
+Trees come in anywhere after the grass; animals by region go by depth and age, the strangest deep and east. Landmarks: the cliff with its lava falls (in 3), and the fastest channel (187795, 36195) with banded stone mounds built by microbes.
