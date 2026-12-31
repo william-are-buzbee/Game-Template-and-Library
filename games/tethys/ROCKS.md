@@ -157,6 +157,25 @@ The sea floor's blocks are, block for block, what they were. Bombs near a vent w
 **Smooth above ground?** No: the rule of v11.435 stands, the ground smooth and loose rock cut, and it is the same above and below the water; the blocks were never smooth down there, only the ground is, and the water softens the edges. It is also right: rock that broke off a wall or a flow is angular, on land above all. What Earth does round is a stream's boulders and the surf's (and an old soil's cores, which seldom show).
 A second, rounder block for `washed` and `surfrock` would say that; it is one more shape to draw, and the person's to choose.
 
+## Built: the bank (v11.472)
+
+The person, 30 Dec 2026: *"Seeing a perfectly clean divide between the rocks and the ground looks a little odd, but the rocks placement is great"*; under water they *"lack the kind of 'sanded' look on the ground that you'd expect."*
+
+**The rock stays where it is, and the ground comes up to it** (src/sanded.js, `SND`). What sand does round a stone, from photographs of the sea floor (NOAA's dives off American Samoa among them), written as its causes:
+
+- **It lies up against it** in a smooth bank, unevenly: to half of what shows of the rock, and rarely over a metre. The foot is found from the rock's own faces and the ground, so it follows the rock's real outline.
+- **The current shapes it** (`steadyOf`): a trough at the front with a low lip round it, a longer, higher tail in the lee.
+- **A slope feeds it** from above. On land that is nearly all there is: soil creeps down and gathers on the upper side. Only ground old enough to have a soil has it (log age 2.8 to 3.6).
+- **The breakers take it away,** by depth and exposure.
+- **Silt settles on what is level:** a face of the rock flat enough to hold it takes some of the sand's colour, the whole face and one colour, less where the water runs. Under water only.
+- **Grit gathers at the foot:** a few cut stones of the rock's own colour, in two trains and not a ring. Under water only.
+
+It stands only on loose ground (`FI.sub`): none on bare lava, on a wall or on the living reef. The bank is ground, so it is smooth and the ground's own colour; grit and silted faces are the rock's, so they are cut.
+
+**What does not know of it:** `ch.h`, which bodies stand on. A small animal at a rock's very foot wades in it. Beyond the loaded cells (some 430 m) there is none.
+
+**To give it to something else** that lies on sand: put `{geo, m, col}` on `ch.loose` before `sndCell` runs (genCell, after the rocks). `col` is the thing's colour as drawn, and brings silt and grit; null brings the bank alone.
+
 ## Built: the shelf, the step and the drop (v11.401)
 
 The person, 28 Dec 2026: *"we are ready for the shape of Kona work"*. What it was built from is the next section; what stood there before was an even slope of 8 to 9° from the waterline to 75 m, with none of those parts.
