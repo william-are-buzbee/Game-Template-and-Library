@@ -203,6 +203,16 @@ the bench at −122), `ml` (the lee's sand, a shoulder, the slope, the apron), `
 slopes' steepness (`rgMq`, ×0.6–1.6 by the margin's foot) are the grid nodes' (`RG_PL.wl`, `mq`, `wl2`, `mq2`), read bilinearly; past 1.5–4 km
 the exact distance (`RG_PL.so`, `so2`) and the warps fading; 16 km out the aprons eased onto sample()'s floor. A reef drowned past −300 m
 (`deep`) is the floor's, not the flat's.
+**No wall of the grid's (v11.NNN):** whatever hangs on which way a margin faces (the crest's breadth and its passes, the wall's place, the lagoon's depth
+near it, the food and the current) is told by the nodes' outward normals (`RG_PL.nX`, `nZ`) blended between the four, as the distance is; where they
+point against each other (the middle of a bank, a narrow channel) the blend is short, and under `RG_PL_K.nMin` it is left short: neither windward
+nor lee. To v11.475 it was the distance's slope in one square of the grid, another past every line 3 km apart: 243 km of straight wall in water
+under 400 m, 135 of them in the top 60 m, and forests and coral that stopped dead. **Where two pieces of a reef's ground meet at different heights a bank of
+rubble joins them** (`RG_RUB`, `rgRubble`, `rgRubProf`): `k` of the fall within `w` m of the brink, about the angle broken coral rests at, the rest run
+out by `toe` m. Behind a lee crest (the sand outside stands 6 m over the floor inside; its brink wanders 12 m), and outside the rim of every reef
+record whose first fall had no room (a ring over about 5 km: m31, m54, m60, m91, and the drowned m4, m8, m24). The smaller atolls' first fall had 26 to
+53 m and is as it was. The drowned flat's roll fades to its edge, its own way out comes in over its last 800 m, and where it stands over a living
+bank's edge it runs on in over it and down. test/region.js holds all of it: no step on the grid's lines, at the margins, or at those joins.
 **The saddles (v11.143; analysis_archipelago §11.5):** the islands stand on a shared base, as Earth's plume archipelagos do. `rgSaddles`
 (built last at load, on a 1 km grid): the shallows above −100 m by each record's own profile and the platform's carbonate, each piece of 2 km² a
 region (not ours), each region's exact distance (`rgEdt`), the pairs that are somewhere each other's nearest; each pair's base a lens falling from
@@ -301,7 +311,8 @@ burials (v11.131) by the burier's own frame. A record's bound table and `quiet` 
 broader flat with fewer passes, leeward the crest `REEF_LEE` under the sea by the chord of its lagoon upwind, more passes; ours' rim as it was.
 **Reefs (v11.123; analysis_archipelago §3):** a reef record's lagoon is `rgLagD` deep by its ring; its floor carries patch reefs and blue
 holes (world.js `LAGF`, `lagoonF`: the model's reefs, the barriers and the platform, not ours); its outer slope is a reef's — terrace, a wall
-to −122, the one lowstand bench, the wall to −580, the talus (rgRecord). `rgMargins` gives each reef record a rim table `R.rimM` by angle
+to −122, the one lowstand bench, the wall to −580, the talus (rgRecord; the first fall, from the reef flat's edge, a bank of rubble on a ring over 5 km
+since v11.NNN, above). `rgMargins` gives each reef record a rim table `R.rimM` by angle
 (`RG_RM` bins, `rgAng`): an arc inside another reef's lagoon or the platform's is that lagoon (islandH scales the crest and fills its band),
 small reefs wholly inside a wide lagoon kept as faros, merged reefs sharing their deepest lagoon. `FILL_TOP` −150: two grounds meet at their
 plain max above it.
