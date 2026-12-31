@@ -181,7 +181,7 @@ function* hzMember(m){const H=hzSetup(),{S,C,x0,z0,nx,nz,cx,cz,tops}=H,t0=perfor
     const gx=(hAt(Math.min(i+1,nx-1),j)-hAt(Math.max(i-1,0),j))/(2*S),gz=(hAt(i,Math.min(j+1,nz-1))-hAt(i,Math.max(j-1,0)))/(2*S),sl=Math.sqrt(gx*gx+gz*gz),L=Math.sqrt(gx*gx+1+gz*gz);
     terrainColor(x,z,h,fixF(fields(n),sl),sl,cT,0,wT);gndPut(i,j,h);v=pos.length/3;pos.push(OL?(i-li)*S:x,h,OL?(j-lj)*S:z);col.push(cT[0],cT[1],cT[2]);wd.push(wT[0],wT[1],wT[2],wT[3]);wf.push(hzB3(_wd.dry,_wd.hi,_wd.cl),hzB3(_wd.cov,_wd.wind,f[FI.rel]),_wd.dev);nrm.push(-gx/L,1/L,-gz/L);keep.set(k,v);return v;};
   // a vertex of the shore's lattice: a step's own point is the coarse vertex; one on an edge shared with a quad drawn whole is that edge's, by its ends (its height, colour, normal and wood), else its own
-  const FV=new Map(),edge=(I,J)=>{const a=I%K,b=J%K;if(a&&b)return 0;const i=(I-a)/K,j=(J-b)/K;return a?(fine(i,j)&&fine(i,j-1)?0:1):fine(i,j)&&fine(i-1,j)?0:2;}; // 1 along x, 2 along z
+  const WQ=new Map(),WH=[],FV=new Map(),edge=(I,J)=>{const a=I%K,b=J%K;if(a&&b)return 0;const i=(I-a)/K,j=(J-b)/K;return a?(fine(i,j)&&fine(i,j-1)?0:1):fine(i,j)&&fine(i-1,j)?0:2;}; // 1 along x, 2 along z
   const fh=(I,J)=>{if(I%K===0&&J%K===0)return fAt(I,J);const e=edge(I,J);if(!e)return fAt(I,J);const a=I%K,b=J%K,i=(I-a)/K,j=(J-b)/K,t=(a+b)/K,p=hAt(i,j),q=e===1?hAt(i+1,j):hAt(i,j+1);return p+(q-p)*t;};
   const fuse=(I,J)=>{const a=I%K,b=J%K,i=(I-a)/K,j=(J-b)/K;if(!a&&!b)return use(i,j);const k=J*NX+I;let v=FV.get(k);if(v!==undefined)return v;const h=fh(I,J);
     if(edge(I,J)){const p=use(i,j),q=a?use(i+1,j):use(i,j+1),t=(a+b)/K,near=t<0.5?p:q;v=pos.length/3;pos.push(OL?(I-li*K)*s1:x0+I*s1,h,OL?(J-lj*K)*s1:z0+J*s1);
@@ -192,9 +192,10 @@ function* hzMember(m){const H=hzSetup(),{S,C,x0,z0,nx,nz,cx,cz,tops}=H,t0=perfor
   for(let c=0;c<cells.length;c+=2){const ci=cells[c],cj=cells[c+1],tk=Math.floor(cj/HZ_SHORE.tile)*4096+Math.floor(ci/HZ_SHORE.tile);let tl=TL.get(tk);if(!tl){tl={n:[],f:[],fine:false};TL.set(tk,tl);}const idx=tl.n; // n: the tile as drawn near, f: its plain quads
     for(let j=cj*HZ_C;j<Math.min((cj+1)*HZ_C,nz-1);j++){for(let i=ci*HZ_C;i<Math.min((ci+1)*HZ_C,nx-1);i++){const dry=hAt(i,j)>=HZ_CUT||hAt(i+1,j)>=HZ_CUT||hAt(i,j+1)>=HZ_CUT||hAt(i+1,j+1)>=HZ_CUT,fn=fine(i,j);if(!dry&&!fn)continue;
         if(dry){const A=use(i,j),B=use(i+1,j),Cc=use(i,j+1),D=use(i+1,j+1);tl.f.push(A,Cc,B,B,Cc,D);if(!fn){idx.push(A,Cc,B,B,Cc,D);continue;}} // a→b along +x, a→c along +z, the far layer's winding (a fine quad's corners too: the field stands on them, hzLat)
-        H.n.f++;tl.fine=true;for(let J=j*K;J<(j+1)*K;J++)for(let I=i*K;I<(i+1)*K;I++){if(fh(I,J)<HZ_CUT&&fh(I+1,J)<HZ_CUT&&fh(I,J+1)<HZ_CUT&&fh(I+1,J+1)<HZ_CUT)continue;const A=fuse(I,J),B=fuse(I+1,J),Cc=fuse(I,J+1),D=fuse(I+1,J+1);idx.push(A,Cc,B,B,Cc,D);}}
+        H.n.f++;tl.fine=true;if(Math.min(hAt(i,j),hAt(i+1,j),hAt(i,j+1),hAt(i+1,j+1))>HZ_SHORE.tide+3){WQ.set(j*nx+i,WH.length);for(let J=j*K;J<=(j+1)*K;J++)for(let I=i*K;I<=(i+1)*K;I++)WH.push(fh(I,J));} // WQ, WH (v11.NNN): a wall's quarters as drawn, for the crowns on it (fieldTile)
+        for(let J=j*K;J<(j+1)*K;J++)for(let I=i*K;I<(i+1)*K;I++){if(fh(I,J)<HZ_CUT&&fh(I+1,J)<HZ_CUT&&fh(I,J+1)<HZ_CUT&&fh(I+1,J+1)<HZ_CUT)continue;const A=fuse(I,J),B=fuse(I+1,J),Cc=fuse(I,J+1),D=fuse(I+1,J+1);idx.push(A,Cc,B,B,Cc,D);}}
       if(performance.now()-tq>HZ_MS){yield;tq=performance.now();}}}
-  H.built.add(m);H.n.cells+=cells.length/2;gndFlush();H.n.ms+=performance.now()-t0;if(!pos.length)return;hzLat(m,keep,pos,wd,wf,nx);H.n.v+=pos.length/3;
+  H.built.add(m);H.n.cells+=cells.length/2;gndFlush();H.n.ms+=performance.now()-t0;if(!pos.length)return;hzLat(m,keep,pos,wd,wf,nx,WQ,WH);H.n.v+=pos.length/3;
   const at={position:new THREE.Float32BufferAttribute(pos,3),color:new THREE.Float32BufferAttribute(col,3),normal:new THREE.Float32BufferAttribute(nrm,3),aWood:new THREE.Float32BufferAttribute(wd,4)};
   for(const tl of TL.values()){if(!tl.n.length&&!tl.f.length)continue;const ix=tl.n.length?tl.n:tl.f,lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(const L of [tl.n,tl.f])for(const v of L)for(let c=0;c<3;c++){const q=pos[v*3+c];if(q<lo[c])lo[c]=q;if(q>hi[c])hi[c]=q;}
     const ctr=V3((lo[0]+hi[0])/2,(lo[1]+hi[1])/2,(lo[2]+hi[2])/2),rad=len3(hi[0]-lo[0],hi[1]-lo[1],hi[2]-lo[2])/2,geo=L=>{const g=new THREE.BufferGeometry();for(const k in at)g.setAttribute(k,at[k]);g.setIndex(L);g.boundingSphere=new THREE.Sphere(ctr.clone(),rad+HZ_DROP);return g;};
@@ -251,10 +252,10 @@ function hzPark(){const q=hzOf;if(!hzG||!q)return;q.gen=hzG;q.queued=true;HZ.que
 // (each by its own hash over WOOD_FIELD.end), its far end the shell's rise (WOOD_RISE), where it shrinks into the shell. One draw, in this pass.
 const FIELD={tiles:new Map(),geo:null,mesh:null,cap:0,n:0,px:NaN,py:NaN,pz:NaN,fwd:new THREE.Vector3(),dirty:false,f:0};
 function fieldHash(a,b,s){let h=Math.imul(a,0x27d4eb2d)^Math.imul(b,0x165667b1)^Math.imul(s,0x9e3779b1);h=Math.imul(h^(h>>>15),0x85ebca6b);h=Math.imul(h^(h>>>13),0xc2b2ae35);return ((h^(h>>>16))>>>0)/4294967296;} // [0, 1) from three integers
-function hzLat(m,keep,pos,wd,wf,nx){let i0=1e9,i1=-1,j0=1e9,j1=-1,any=false;for(const [k,v] of keep){const i=k%nx,j=(k-i)/nx;if(i<i0)i0=i;if(i>i1)i1=i;if(j<j0)j0=j;if(j>j1)j1=j;if(wd[v*4]>0.02)any=true;}
+function hzLat(m,keep,pos,wd,wf,nx,WQ,WH){let i0=1e9,i1=-1,j0=1e9,j1=-1,any=false;for(const [k,v] of keep){const i=k%nx,j=(k-i)/nx;if(i<i0)i0=i;if(i>i1)i1=i;if(j<j0)j0=j;if(j>j1)j1=j;if(wd[v*4]>0.02)any=true;}
   if(!any)return;const w=i1-i0+1,h=j1-j0+1,Hh=new Float32Array(w*h).fill(NaN),W=new Float32Array(w*h*4),F=new Float32Array(w*h*HZ_WF);
   for(const [k,v] of keep){const i=k%nx,j=(k-i)/nx,q=(j-j0)*w+(i-i0);Hh[q]=pos[v*3+1];for(let t=0;t<4;t++)W[q*4+t]=wd[v*4+t];for(let t=0;t<HZ_WF;t++)F[q*HZ_WF+t]=wf[v*HZ_WF+t];}
-  m.lat={i0:i0,j0:j0,w:w,h:h,H:Hh,W:W,F:F};fieldDrop(i0,j0,i1,j1);} // NaN where the member has no vertex
+  m.lat={i0:i0,j0:j0,w:w,h:h,H:Hh,W:W,F:F,wq:WQ,wh:Float32Array.from(WH)};fieldDrop(i0,j0,i1,j1);} // NaN where the member has no vertex
 function fieldDrop(i0,j0,i1,j1){const T=WOOD_FIELD.tile;for(const [k,t] of FIELD.tiles)if(t.ti*T<=i1&&(t.ti+1)*T>=i0&&t.tj*T<=j1&&(t.tj+1)*T>=j0)FIELD.tiles.delete(k);FIELD.dirty=true;} // a new member's tiles made again
 const HZ_WF=3,ONE3=[1,1,1]; // v11.354: a lattice point's wood for woodForm and woodPick (hzLat's F): dry, hi, cl and cov, wind, rel, a byte each in two floats (hzB3), and dev (world.js _wd)
 function hzB3(a,b,c){const q=v=>Math.round(Math.min(Math.max(v,0),1)*255);return q(a)*65536+q(b)*256+q(c);} // three shares in [0, 1] as three bytes in one float (exact to 2^24, as scene.js WOOD_DEC)
@@ -269,9 +270,11 @@ function fieldTile(ti,tj){const H=hzSetup(),S=H.S,FL=WOOD_FIELD,T=FL.tile,k=Math
     for(const A of mem){const ii=i-A.i0,jj=j-A.j0;if(ii<0||jj<0||ii+1>=A.w||jj+1>=A.h)continue;q=jj*A.w+ii;const h=A.H;if(isNaN(h[q])||isNaN(h[q+1])||isNaN(h[q+A.w])||isNaN(h[q+A.w+1]))continue;M=A;break;}
     if(!M)continue;const W=M.W,qa=q*4,qb=qa+4,qc=(q+M.w)*4,qd=qc+4;if(Math.max(W[qa],W[qb],W[qc],W[qd])<0.02)continue;
     const ha=M.H[q],hb=M.H[q+1],hc=M.H[q+M.w],hd=M.H[q+M.w+1];
+    const wq0=M.wq.get(j*H.nx+i); // v11.NNN: on a wall the mesh draws in quarters (hzFine; a valley's side) a crown stands on those: on the plain quad's two triangles it was up to 60 m off them
     for(let b=0;b<k;b++)for(let a=0;a<k;a++){const gi=i*k+a,gj=j*k+b,u=(a+fieldHash(gi,gj,1))/k,v=(b+fieldHash(gi,gj,2))/k,wa=(1-u)*(1-v),wb=u*(1-v),wc=(1-u)*v,wq=u*v;
       if(fieldHash(gi,gj,3)>=wa*W[qa]+wb*W[qb]+wc*W[qc]+wq*W[qd])continue;const ch=wa*W[qa+1]+wb*W[qb+1]+wc*W[qc+1]+wq*W[qd+1];if(ch<4)continue;
-      const y=u+v<=1?ha+u*(hb-ha)+v*(hc-ha):hd+(1-u)*(hc-hd)+(1-v)*(hb-hd); // the mesh's own triangles: a,c,b and b,c,d (hzMember's winding)
+      let y=u+v<=1?ha+u*(hb-ha)+v*(hc-ha):hd+(1-u)*(hc-hd)+(1-v)*(hb-hd); // the mesh's own triangles: a,c,b and b,c,d (hzMember's winding)
+      if(wq0!==undefined){const K=HZ_SHORE.k,U=u*K,Y=v*K,I=Math.min(K-1,Math.floor(U)),J=Math.min(K-1,Math.floor(Y)),e=U-I,h=Y-J,o=wq0+J*(K+1)+I,A=M.wh[o],B=M.wh[o+1],C=M.wh[o+K+1],D=M.wh[o+K+2];y=e+h<=1?A+e*(B-A)+h*(C-A):D+(1-e)*(C-D)+(1-h)*(B-D);}
       const ea=W[qa]>0.02?wa:-1,eb=W[qb]>0.02?wb:-1,ec=W[qc]>0.02?wc:-1,ed=W[qd]>0.02?wq:-1,qn=ea>=Math.max(eb,ec,ed)?qa:eb>=Math.max(ec,ed)?qb:ec>=ed?qc:qd,K=fieldPick(M.F,qn/4*HZ_WF,W[qn+3],gi,gj),LK=WOOD_FAR[K.form].lk||ONE3; // v11.354: the tree a place stands for, by the regions' own rule (chunks.js woodPick): its form, its species' tint, its jitter, its form's shade
       L.push(fieldHash(gi,gj,4),H.x0+(i+u)*S,y,H.z0+(j+v)*S,ch*(FL.hk[0]+FL.hk[1]*fieldHash(gi,gj,5)),K.c[0]*K.j[0]*LK[0],K.c[1]*K.j[1]*LK[1],K.c[2]*K.j[2]*LK[2]);}}
   const n=L.length/8,o=Array.from({length:n},(_,t)=>t).sort((x,y)=>L[x*8]-L[y*8]),P=new Float32Array(n*4),Qd=new Float32Array(n*4);let y0=Infinity,y1=-Infinity;

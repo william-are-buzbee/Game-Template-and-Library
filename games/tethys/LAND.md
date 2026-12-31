@@ -592,7 +592,7 @@ leathery leaves, seedlings hanging from its cones: they germinate on the tree, E
   the strand"*, Earth's exception (Papakōlea's, a cinder cone's olivine), and with the band's olive film over it the strand read as turf to the water.
   A young coast's sand is its own basalt, black (lava shattered in the surf: Kaimu, Punalu'u); an old one's the fringing reef's, carbonate and pale
   (Earth's older high islands' beaches). By the surface's age: black under 10^4.6 years, the reef's over 10^5.6, a noise moving the line a few hundred
-  metres. Every strand near the stage is young (10–4,000 years), so they are black now; the old islands' are pale.
+  metres. Every strand near the stage is young (10–4,000 years), so they are black now; the old islands' are pale. (v11.NNN: the sand has a top, `SHORE_SAND.top`: none of it over 7 m.)
 - **The ground cover's foot over spring high water** (flora.js `STRAND_FOOT`, 5.5 m): the tussock (from 1.2 m), the scrub (from 2) and the cushion
   (from 4) to over +4.5 and the swash a storm runs past it. The turf's paint already began over the spray's foot (`WOOD.spray`, 4 m).
 

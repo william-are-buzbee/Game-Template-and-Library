@@ -1,6 +1,6 @@
 # ARCHIPELAGO.md — the chain (15 Sep 2026)
 
-Status: **steps 1–4 built** (v11.61 the islands as records; v11.62 the giant's record and the land term; v11.64 the horizon tier and a trade-wind air; v11.65 the world at 240 cells with the ledger's index); step 5 designed nowhere yet. The person's decisions are at the end. **Revised 25 Sep 2026 (GLOBE.md):** the "one chain" below is one lobe of a hotspot *cluster* on a slow plate with a seamount province round it; the built members stay where they are, and the region is drawn from the planet before any more are placed.
+Status: **steps 1–4 built** (v11.61 the islands as records; v11.62 the giant's record and the land term; v11.64 the horizon tier and a trade-wind air; v11.65 the world at 240 cells with the ledger's index); step 5 designed nowhere yet. **A young coast's ground (v11.NNN)** and the places for big rock: below. The person's decisions are at the end. **Revised 25 Sep 2026 (GLOBE.md):** the "one chain" below is one lobe of a hotspot *cluster* on a slow plate with a seamount province round it; the built members stay where they are, and the region is drawn from the planet before any more are placed.
 Read PLANET.md first (the basin, the shield's rules) and DESIGN.md World shape; the maps are `map.html` and `node test/map.js`.
 
 ## What it is
@@ -70,6 +70,46 @@ the flank cone's ring shows (a tuff ring since v11.86, its downwind rim 49 m).
 
 Tools: `map.html` (the plan; "built" rings are `ISLANDS`, yellow rings the plan; json in and out), `node test/map.js` (`PLAN=` for the
 same rings to a png), `tp(x,z,y)` in the game's console to go and look, `test/preview.js` for creatures.
+
+## A young coast's ground (v11.NNN)
+
+**What was wrong.** Every line round an island was wavy by a noise added to its *angle* (world.js `islandH`, `aw`). An angle's reach grows with the radius: a ripple on a small island, a field of mounds 26 m high and 140 m
+across on m168. On the shore of the person's second picture there were 1.2 tops of 10 m or more on every km²; Earth's young islands have 0.03 to 0.18, and those are cinder cones. The slope under the sea lost the same
+noise in v11.398. Seen by a study of 30 Dec 2026: ours from the waterline beside fourteen real islands through the same lens at the same distance.
+
+**What is there now**, on a volcano still building (region.js `rgSlumpy`: m168 alone):
+
+| what | how | knobs |
+|---|---|---|
+| flows in steps | the way down is a stack of sheets, each edge drawn out into tongues down the slope, a levee behind its lip; nothing is dammed, so there is no closed hollow | `LVS`, `lavaStep` |
+| cinder cones | thirteen, on the two rift arms and nowhere else: 40–143 m high, sides at 31°, a crater, most open down the slope; the old ones grassed over, the young ones red and black | region.js `RG_CNE`, `rgCones`; `coneAt` |
+| valleys | each spot by the time since *its own* vent stopped building: the southern and eastern shields (0.7, 2.3 and 2.5 Myr) have great valleys and gulches, the north-west that still grows has none | region.js `VNT`, `rgVentEnd`, `rgValleys` |
+| the scar | 194,000 years is too short for a valley on the dry side: its floor is whole. A valley that was there before it now ends in the air, in its headwall | `islandH`, the scars |
+
+**What stays as it was.** Everything under the highest tide. The pools, islets and shallows on the scar's shore, the second of the first two bays among them, *are* the old mounds, drowned: that ground is computed as before, to the bit
+(`_wbl`), and the land's own shape takes over between 5 and 14 m up (`LVS.keep`).
+
+**The old islands** keep their smooth domes. Their ridges have to come down between the valleys, which moves their coasts and lagoon mouths: the next piece, on its own.
+
+The person, 30 Dec 2026, of the study: *"1-3, yes completely. I agree. I would also assume that we are going to work hard on making some actually "3d" rocks, in the sense that we will be landscaping the surface as same we did for the
+coral reef. So we might end up sticking huge slabs of basalt in the right spots or other rocks, so keep that in mind for the discussion. because we will 100% do that and some of those island images represent that well, it's not all
+smooth. some of it is just rocks and trees looking. we have tons of smoothness and beaches, which look good but are probably not realistic."* (1 the mounds, 2 the big island's valleys, 3 the old islands' ridges.)
+
+### Where rock will stand
+
+Not built. The places are, and how code asks for them (src/ledges.js):
+
+| kind | where | `T`, its size | what belongs there |
+|---|---|---|---|
+| `front` | a flow's edge or front, on m168's land | the step, 2.5–13 m | broken slabs on the lip, clinker blocks at its foot |
+| `gully` | a valley's side over 31°, on every high island | the valley's depth there | beds of flows standing out as ledges |
+| `scar` | a great slide's headwall and sides | how far the ground went down | the biggest faces there are |
+| `head` | a headland: under 45 m, the sea on more than half of the ring 90 m round it | its height | outcrops the surf has cleaned |
+
+- `ledgeAt(x, z)` gives one spot: `k` its kind (`''` for none), `h` the ground, `sl` the slope, `nx, nz` the way down (so what stands there faces that way), `T`, and `age` (log₁₀ years: under about 4 the rock is still bare).
+- `ledgeSites(x0, z0, x1, z1, k)` gives all of a box, or one kind: at most one to a 48 m square, each with `q`, a number of its own from 0 to 1. To use a third of them, take those with `q` under 0.33.
+- It is the same whatever is asked first, so a cell asks for its own box while it is built. No list is kept.
+- In 4 km²: about 180 fronts and 220 valley sides by the eastern valleys, 380 on the great headwall. Far more than wanted: `q`, `T` and `sl` are for choosing.
 
 ## The person's answers (15 Sep 2026)
 

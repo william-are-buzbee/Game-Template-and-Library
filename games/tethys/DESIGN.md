@@ -250,15 +250,19 @@ horizon's build order take the scale without it. Since v11.151 `lbAt` reads the 
 **The coast by its valleys (v11.151; analysis_archipelago §10.8):** every model high island but a satellite on land carries `R.vly` (region.js
 `rgVly`, `RG_VLY`): `n0` master valleys and `n1` valleys (one every `sp` of coast), each a centre jittered off an even comb, a head (`m`, `s`: the
 share of the land's radius in from the coast — none reaches the summit), a mouth's half-width, a draw, a mouth's depth under the sea and its floor
-at its head (`hd` under the old surface), in typed arrays of six. world.js `vlyCut` cuts them into the land on an angle warped by a noise over
+at its head (`hd` under the old surface) and its ripeness, in typed arrays of seven. world.js `vlyCut` cuts them into the land on an angle warped by a noise over
 position (its reach `wa` and wavelength `wl` shares of the land's radius): the floor concave from its head to its mouth (`p`), a delta's flat where it crosses the sea, the mouth at its floor whatever the
-rain and the depth upslope by the rain's side times the draw times the island's ripeness (`mat`, the time since its shield over `ripe`); past the
+rain and the depth upslope by the rain's side times the draw times the island's ripeness (`mat`, the time since its shield over `ripe`; v11.NNN: on a volcano still building each valley's own, by the vent whose ground it is in: `rgValleys`, `VNT`,
+its floor never under `hold` m, so its coast does not move); past the
 coast the masters run on as channels (`g`) across the shelf (`xs`) or the lagoon. A barrier's masters drown to its lagoon's floor less `ic`, each
 by its own share; where one's channel meets the reef the crest is a pass (`_vy.m`, its weight across the channel). `vlyLag`: the lagoon's floor
 with basins (`md` m deepest mid-way, where the lagoon is wide, in patches) and the channels. A barrier's ring steps back on its lee half by `kl`
 (`rgRingAt`; islandH by the same exposure), and `rgBound` holds its crest from there out; `rgMargins` reads each ring where it stands. The flows of
 a young island run from vents along the rift zones (start and end by slot) on the valleys' angle. Everything here only lowers the ground but the
 crest's range, so the bound tables hold. The giant keeps v11.62's gullies; ours and the giant's own ground the same to the bit.
+**A growing volcano's land (v11.NNN; ARCHIPELAGO.md "A young coast's ground"):** m168's land has no noise in its angle. Its surface goes down in the steps of its flows (`lavaStep`, `LVS`), cones stand on its rift arms (`R.cone`, `coneAt`),
+its long-finished shields are cut by valleys (`rgValleys`) and its scars by none. Ground under the highest tide is still computed with the noise (`_wbl`: `islandH` asks that ground first by the shore and in a scar's outer part, `wblSea`, and stops there if it is under 5 m; elsewhere second, where the land is low), so
+nothing drowned moved. `ledgeAt` and `ledgeSites` (src/ledges.js) say where big rock can stand.
 **A growing volcano's coast under the sea (v11.398; ROCKS.md "Built: a growing volcano's coast"):** `islandH` turns the angle it reads its sectors at
 by ±0.22 of noise, which on m168 (23 km in radius) moved the ground by hundreds of metres and folded the slope over itself. On a record with
 `rgSlumpy` (still building, not a satellite, land over `RG_SLP.min`: m168) that turn dies out over the last 1.7 km to the shore (`R.jt`), a small wave in
@@ -489,7 +493,8 @@ Shoreline slopes: median 0.12, p90 0.44 — flat enough to flop across.
    (`−0.6±2.6`, bars and pools, 40–60 units wide) and a hill to about +42.
 
 Ground above 0.5 is **the strand** (the old biome 13; no id since v10). Colours are done in `terrainColor` (chunks.js) by height:
-sand from −4, a dark wet band across the wave zone (−1.6 to 1.2), the dry strand above 1.5, bare rock above 6; the slope→rock
+sand from −4, a dark wet band across the wave zone (−1.6 to 1.2), the dry strand above 1.5, the land's own ground from 3.5 and whole at 7 (v11.NNN: `SHORE_SAND.top`; sooner where
+it is steep, `steep`; to v11.463 from 6 to 18 and never whole, so old islands were cream to 20 m and pale to the top); the slope→rock
 lerp still applies on top. **v11.305 (LAND.md "The strand"):** the sand is what the shore is made of, by the surface's age (`SHORE_SAND`:
 `FI.age` over 4.6–5.6, log₁₀ years, a noise of ±0.4 moving the line): a young coast's own basalt, black `[0.25,0.24,0.23]`, an old one's
 the fringing reef's carbonate `[0.80,0.75,0.60]`; wet ×0.62–0.68, dry ×1.12–1.06 of it. To v11.304 olivine green everywhere `[0.58,0.62,0.40]`
