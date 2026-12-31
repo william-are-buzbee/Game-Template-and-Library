@@ -611,7 +611,7 @@ gets through, it gets through when it did. This is §10.4's fourth point changed
 
 **The pass this takes the place of:** §11.2's pass 3 as far as the arms go (each its own point on the held body). The swing limit on the joint is not built.
 
-## 13. The weapons (31 Dec 2026; built in part v11.NNN)
+## 13. The weapons (31 Dec 2026; built v11.NNN)
 
 The person, 31 Dec 2026: *"Weaponry should recieve some attention so that the hitboxes are accurate and you can physically use your weapons to harm or hunt"*;
 *"Combat and the ability to harm other life needs to be a real part of the game"*. Measured first, on v11.493: the drawn weapon against the struck body's
@@ -621,26 +621,45 @@ a sickle's spears in 40 of 71, up to 3.26 m; and the player's click took a body 
 **What it was.** `landsOn` and `playerTarget` asked how far apart the two bodies were. The claws or spears were a pose played beside that, and the hold was one
 point half the weapon's reach ahead of the root, wherever the claw was.
 
-**What it is** (src/weapons.js), for what is wired — the hood's claws (`WPN_AI`), the player's claws and spears (`WPN_ME`):
+**What it is** (src/weapons.js; whose: `WPN_AI`, `WPN_ME`):
 
 - **The edge** is the drawn piece. `edgeFit` takes each mesh of the weapon as built and finds the segment along it and how far its corners stand off it. Nothing
-  is typed by hand, so a longer claw in the creator is a longer edge. The segment rides the node the pose turns.
+  is typed by hand, so a longer claw in the creator is a longer edge. The segment rides the node the pose turns; a whip's rides its own chain of links.
 - **The sweep.** Each step the edge goes from where it was to where it is, less the way the other body went, in pieces no longer than the two radii (`wpnSweep`). The
   first capsule it crosses is the hit: that point, that capsule (so that covering and that part), at that speed.
-- **The strike** is a limb with a clock: carried, drawn, held drawn, out, stay, back. A claw goes out from the shoulder and shuts at the elbow; a spear
-  swings level, is drawn back along itself and thrust. Each limb stops at what it meets. Nothing turns it toward anything: the body brings it to bear.
+- **The strike** is a limb with a clock: carried, drawn, held drawn, out, stay, back. Each limb stops at what it meets. Nothing turns it toward anything: the body
+  brings it to bear.
 - **The force.** The muscle's is §10.5's (`thruK`), unchanged. A point has the bodies' closing speed as well: their energy over what holds it out (the same τ × r ÷ σ,
   read as newtons) is how far in it goes. Under `WPN.slow` (2 m/s) it pushes. From there on the depth is where the tip is, step by step, both bodies slowed by it.
   The vitals are reached when the tip reaches them (`opens`), not by the spear's whole length.
-- **The hold** is at the point the claw met, with nothing to reel in. The other claw goes on until it is on the body too, and one the body slips from closes after it.
-  What is held in a claw or on a shaft is no swivel (`wpnFix`): it keeps the way it lay within `WPN.give` (0.3 rad) and turns with its holder, a heavy one slowly.
-  Being carried does not turn it: every other hold's body still comes about to face the way it is moved. This is §12's swing limit, for these holds alone.
-- **The hunter** steers so that the middle of its claws' stroke passes over the prey (`wpnAim`): the hood comes in above it, claws open, and shuts them when the
-  picture a tenth of a second on has them on the prey (`wpnMeets`). If that never comes they shut on water and it is open for 1.5 bite cooldowns, as a miss was.
+- **The hunter** steers so that the middle of its weapon's stroke passes over the prey (`wpnAim`), begins a rush only from where the rush can arrive (`wpnRuns`), and lets go
+  when the picture a tenth of a second on has the weapon on the prey (`wpnMeets`). If that never comes it strikes water and is open for 1.5 bite cooldowns, as a miss was.
 
-**The player.** Click: the strike, on what is in its path or on water. Right button or r: claws are held open and shut on what comes into them, and keep it while the
-button is held; spears are levelled, and what is swum on to them fast enough is run through and stays. A sprint levels the spears too. A click at a carcass still eats.
-Small prey a claw shuts on is eaten there, as it was. A point is metres ahead of the mouth: what small thing it runs through is dead where it was hit, a body to swim up to
-(`spearFry`), and with spears a click also takes small live prey within `WPN.mouth` (0.8 m) of the mouth.
+**What each does.**
 
-**Not wired yet:** the sickle's spears, the hose's and the trap's folding claws, the lash's whips, the ram, the plates that hold (relict, hook). They land as they did.
+| | drawn | the stroke | what it meets |
+|---|---|---|---|
+| claws (hood) | open and up | over the prey, and shut at the elbow | goes round it if it is no thicker than `WPN.span` of the claw; if it is, cut or pushed |
+| spears (sickle) | back along the flanks | thrust, at the end of a rush | goes in, by speed; stays in |
+| ram | (none) | the front face and its lip, at the body's speed | a square blow: momentum shared, `bounce` of it given back, stunned by the speed it gained. A graze (`ram.face`) is a push |
+| whips (lash) | out to the sides | flicked across the front, the tip trailing the root by `whips.lag` | crossed fast it is cut; what is ahead and in reach it goes round and reels in |
+| folding claws (hose, trap) | the elbow cocked, raised or lowered to where it will go (`fold.lift`) | out, round and in behind | as claws. A trap waits cocked up to `fold.wait` for something to come into them |
+| plates (relict, hook) | (none) | the mouth itself, by the body | bites what is at it. A hook dropping steers its mouth, not its middle |
+
+**The grip** (`wpnGrip`). Each claw closes until it is on the body or at its own end, its joints limited to what they do (`WPN.joint`), and goes round the skin toward the
+far side (`WPN.wrap`, `WPN.round`). Held from two sides, or by a claw and the underside of the head, the body is drawn in to the mouth in `WPN.haul` (0.5 s) if it is light
+beside its holder; if not, the holder is drawn up on to it, each by its share of the weight. Only the claws' faces turn it, and by no more than `WPN.press`. A claw that
+finds no hold in `WPN.slip` lets it go. No step moves what is held by more than 0.1 m against its holder (test/weapons.js).
+
+**What a point is in stays on it** (`spearsStep`). A joint at the wound, to both bodies' weights: you are slower and turn slower by its share. It comes off when the head has gone
+back out through the skin: by backing off, by a turn hard enough that its weight beats what the flesh holds with (`WPN.stick`, more for a head wider than its shaft, worn
+loose in time by `WPN.tear`), by its own struggling if it is alive, or eaten. A shaft pushes a body it lies against; it does not pass through one. A click with something on a point slides the
+shafts back until it is by the mouth, and the next one eats.
+
+**The player.** Click: the strike, on what is in its path or on water. Right button or r: claws and folding claws are held open and shut on what comes into them, and keep it while the
+button is held; whips go round it and reel it in; spears are levelled, and what is swum on to them fast enough is run through. A sprint levels the spears too. A ram needs no key: it is
+the speed. A click at a carcass still eats, and with spears a click also takes small live prey within `WPN.mouth` (0.8 m) of the mouth.
+
+**Left as they are:** the bites that crush, tear and suck. A third of a crusher's, a ridge's, an eel's and an ortho's fall with the drawn mouth up to 0.3 m short of the skin. That is
+the mouth's ball (`gapeOf`) taking a body `STRIKE.slack` (1.3) of its radius away, while the drawn jaws are inside that ball; for an ortho, the reach of its arms. Most
+close it in the next 0.15 s.
