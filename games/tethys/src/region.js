@@ -677,7 +677,7 @@ const RG_FG={c:0,d:0};
 function rgFanG(x,z){const F=RG_FL,o=RG_FG;o.c=0;o.d=0;if(!F||!F.C)return o;const u=(x-F.x0)/F.G+F.mi,v=(z-F.z0)/F.G+F.mj,i=Math.floor(u),j=Math.floor(v);if(!(i>=0&&j>=0&&i<F.nx-1&&j<F.nz-1))return o;
   const n=F.nx,k=j*n+i,C=F.C,D=F.D;if(D[k]===0&&D[k+1]===0&&D[k+n]===0&&D[k+n+1]===0)return o;const a=u-i,b=v-j,a1=1-a,b1=1-b;
   o.c=(C[k]*a1+C[k+1]*a)*b1+(C[k+n]*a1+C[k+n+1]*a)*b;o.d=(D[k]*a1+D[k+1]*a)*b1+(D[k+n]*a1+D[k+n+1]*a)*b;return o;}
-// ---------- new lava where it ran into the sea (v11.NNN, ROCKS.md "Built: new lava in the sea"): the ground's own part of it. What lies on that ground, cut, is lava.js's
+// ---------- new lava where it ran into the sea (v11.488, ROCKS.md "Built: new lava in the sea"): the ground's own part of it. What lies on that ground, cut, is lava.js's
 // The person, 31 Dec 2026: "I also think basalt underwater (especially to make the area where the lava flowed down more interesting, assuming that's where the basalt would be) is a great idea too." A flow that reaches the sea does four things, and this writes them in the order they happen:
 //   1. It builds the shore out: a **delta**, flat and black, its edge a cliff the surf keeps breaking. Each tube's mouth makes a fan of its own (NL.fan), a delta is two to four of them, and pieces of its edge have fallen in (bite), whole or half way (tier).
 //   2. What breaks off and what shatters in the water falls in front of it, and lies as steep as loose rock can: the **front**, 35 to 40 degrees (Moore and others 1973), down to the old sea floor.

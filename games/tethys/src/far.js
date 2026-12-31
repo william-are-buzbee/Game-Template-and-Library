@@ -574,7 +574,7 @@ function* genRegion(ri,rj){
   {const L=[];for(let dj=0;dj<FR;dj++)for(let di=0;di<FR;di++){for(const s of (yield* rocksGen(ci0+di,cj0+dj)))L.push(s);yield;}
     if(L.length)rocks(L,BOULDER_G,MATROCKF);} // with a light copy too since v11.400
   yield;
-  {const im=yield* nlFar(x0,z0,FR*CELL,ox,oz,reg.sphere);if(im)reg.group.add(im);} // v11.NNN: new lava's stacks, arches and slabs, near and far (lava.js)
+  {const im=yield* nlFar(x0,z0,FR*CELL,ox,oz,reg.sphere);if(im)reg.group.add(im);} // v11.488: new lava's stacks, arches and slabs, near and far (lava.js)
   // the impostors, one instanced mesh per kind, instances grouped by cell so a cell's run can be zeroed when it loads
   const cellL=[];for(let dj=0;dj<FR;dj++)for(let di=0;di<FR;di++){let top=-1e9;for(let b=dj*FQ;b<=(dj+1)*FQ;b++)for(let a=di*FQ;a<=(di+1)*FQ;a++)top=Math.max(top,hg[(b+1)*N+a+1]); // the cell's highest ground on the region's grid (v11.290: the wood's cheap test)
     cellL.push(yield* impostorsGen(ci0+di,cj0+dj,top));yield;}

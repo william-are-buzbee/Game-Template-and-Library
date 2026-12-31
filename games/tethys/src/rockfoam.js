@@ -37,7 +37,7 @@ const RKF_M=new THREE.Matrix4(),RKF_WT=new Float32Array(RKF.n*RKF.n*4); // how n
 function rkList(px,pz,y){const L=[],half=RKF.n*RKF.g/2,i0=cellOf(px-half),i1=cellOf(px+half),j0=cellOf(pz-half),j1=cellOf(pz+half),B=BOULDER_G.attributes.position.array,put=(T,e,r,s)=>{const d=Math.hypot(e[12]-px,e[14]-pz);if(d>RKF.far[1]+r)return;const o=rkOne(T,e,r,y);if(o){o.d=d;o.s=s;L.push(o);}};
   for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=ckey(i,j),A=rockCache.get(k),G=bigCache.get(k);if(A)for(const s of A)put(B,s.m.elements,s.r*1.25,s);
     if(G)for(const s of G)if(s.y<y+80&&s.y>y-120)for(const l of s.f.lumps){let e;if(l.s)e=lumpMatrix(l,s.m);else{RKF_M.makeScale(l.r,l.r,l.r).setPosition(l.x,l.y,l.z).premultiply(s.m);e=RKF_M.elements;}put(RKF_LUMP,e,Math.max(len3(e[0],e[1],e[2]),len3(e[4],e[5],e[6]),len3(e[8],e[9],e[10]))*1.05,l);}}
-  nlEach(px-half,pz-half,px+half,pz+half,b=>{const F=b.g&&b.g.F;if(F)put(F.p,RKF_M.makeTranslation(b.x+F.x,b.y,b.z+F.z).elements,F.r,b);}); // v11.NNN: new lava's stacks, and an arch's leg (lava.js)
+  nlEach(px-half,pz-half,px+half,pz+half,b=>{const F=b.g&&b.g.F;if(F)put(F.p,RKF_M.makeTranslation(b.x+F.x,b.y,b.z+F.z).elements,F.r,b);}); // v11.488: new lava's stacks, and an arch's leg (lava.js)
   if(L.length>RKF.max){L.sort((a,b)=>a.d-b.d);L.length=RKF.max;}return L;}
 // how far down the waves a rock's tail goes, and how far round it the wash and the ring (the shader's own, at the sea's most, RKF.hm: a square past that is not looked at, and foam that went on would be cut off along its edge)
 const rkTail=o=>o.m*(RKF.tail[0]+RKF.tail[1])+1.5,RKF_W=Math.max(RKF.wash[0]+RKF.wash[1]*1.4,(RKF.ring[0]+RKF.ring[1]*RKF.hm*1.25)*1.55*1.8);

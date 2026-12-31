@@ -1,4 +1,4 @@
-// lava.js — what lies on new lava, cut (v11.NNN, ROCKS.md "Built: new lava in the sea"): the ground of it, the bench, the front and the tongues, is region.js's (NL). Flat faces, one colour each, big things with big faces
+// lava.js — what lies on new lava, cut (v11.488, ROCKS.md "Built: new lava in the sea"): the ground of it, the bench, the front and the tongues, is region.js's (NL). Flat faces, one colour each, big things with big faces
 // Each kind has its cause: **slabs** hang from the bench's edge, for the surf takes the rubble from under the flows on top of it; **blocks** are what has come off that edge, and the largest roll farthest, to the front's foot; **pillows** are the lobes a tongue puts out at its nose and its sides as it stops, each a skin of glass over what was still running; a **stack**
 // is a piece of the bench the sea has cut off, and an **arch** one it has not quite; a **tube** is what was left when the lava ran out from under its own crust.
 // A record is a block.js record (k 11, v which of these), so a cell's are in the one mesh with the reef's shapes, and a body meets each by its hulls. They change nothing in the ground
