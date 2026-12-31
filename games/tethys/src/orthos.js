@@ -17,18 +17,18 @@ const BAND={size:3,max:4,join:700,near:200,apart:260, // a pack as a rule, at th
   leg:[55,115],pace:0.4,stop:[2,6],round:0.35, // m a leg; the share of its speed it swims one at; s it stands at the end of one; the chance the next goes round a big rock
   back:7,side:7, // m behind and beside the first that the others swim
   scan:0.5,see:1.6, // s between looks round; × detect: how far it takes notice of you
-  you:[1500,2700],new:[60,420],shun:170,off:60, // s no pack has to do with you after a look or a hunt, and one that has just come into your water; m from you its legs end in that time, and pass
+  you:[1500,2700],new:[60,420],shun:170,off:75, // s no pack has to do with you after a look or a hunt, and one that has just come into your water; m from you its legs end in that time, and pass
   sat:[420,840],food:360,show:[25,95], // s between a pack's hunts of a school; m it goes to one from; m from you: of two schools it takes the one you might see it at (as if at half its distance)
   big:3,clear:75, // × its own mass: a hunter it keeps clear of (the ridge), and from how far (m)
   lone:0.04,bled:0.03, // × its own mass: what one by itself goes for, a school's fish and what weighs an arrow at the most; the share of your blood gone that makes you one of those
   thing:[40,14,50]}; // m off, a thing worth a look; s between looks at things, least and more
-const LOOK={at:2.5,near:1.65,far:3.7,min:1.2, // × its length: where it stops; how near it comes while you look away; where it backs to; nearer than this it backs off whatever you do
+const LOOK={at:1.8,near:1.3,far:3.3,min:1, // × its length: where it stops (in the dark your own light catches its shell at 13 to 16 m, a fifth brighter than the water; at 21 m it is as bright as the water and gone, past 28 a third darker); how near it comes while you look away; where it backs to; nearer than this it backs off whatever you do
   T:[26,30],Tthing:[12,14], // s a look lasts, least and more: at you; at anything else
-  in:4.4,round:5.5,rush:1.5, // m/s: how fast it comes, in pulses; goes round; you, toward it, that sends it back
+  in:4.4,round:4.3,rush:1.5, // m/s: how fast it comes, in pulses; goes round; you, toward it, that sends it back
   hold:[4,9],arc:[0.6,1.45], // s it stands before it shifts, and by how far round (rad)
   back:2.2,shy:2, // s it goes back for; the times it is sent back before it goes for good
   weigh:9}; // s a hungry pack looks before it hunts
-const RING={front:2.4,side:2.7,low:2.7,way:3.9, // × its length: the one you see, the ones beside and under you; how far out they go round
+const RING={front:1.8,side:2.7,low:2.7,way:3.9, // × its length: the one you see, the ones beside and under you; how far out they go round
   az:[1.9,2.75],el:[-0.3,-0.75], // rad: how far round from the one you see, the second and the third; how far under you
   v:7,first:[5,8],gap:[2.6,4.6],soon:1.1,ready:5, // m/s round; s from the ring's closing to the first strike, between strikes, and when you have turned to the last; m from its station that will do
   view:0.26,balk:0.7,balkT:0.15,balkD:7, // cos: what is in your view (75°); the strike you have turned to (45°), for s, from more than m off, is broken off

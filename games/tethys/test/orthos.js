@@ -48,7 +48,7 @@ const TRIO=[[34,0.1,3],[42,0.35,1],[46,-0.3,4]];
   check(!!c&&t0<15,'fed, one of three comes to look at a still player'+(c?', '+f1(t0)+' s after it is there to be seen':': none came in 90 s'));
   offs.sort((a,b)=>a-b);const p95=offs[Math.floor(offs.length*0.95)]||180,mo=offs[offs.length-1]||180;check(!!c&&p95<8&&mo<20,'   its spear on you all the while: 95% of it within '+f1(p95)+'° of you (under 8), '+f1(mo)+' at most');
   arm.sort((a,b)=>a-b);const aw=arm.length?arm[Math.floor(arm.length*0.9)]:9,rw=Math.max(...roam,0);check(aw<0.6&&rw>0.9,'   its arms shut before it: no wider than '+aw.toFixed(2)+' m off its axis (under 0.6; '+rw.toFixed(2)+' as it swims)');
-  const st=ds.slice(Math.floor(ds.length*0.3)),m=mean(st);check(m>1.6*L&&m<3*L&&near>1.1*L,'   it stands off '+f1(m/L)+' of its lengths (1.6 to 3), never nearer than '+f1(near/L));
+  const st=ds.slice(Math.floor(ds.length*0.3)),m=mean(st);check(m>1.4*L&&m<2.2*L&&near>0.95*L,'   it stands off '+f1(m/L)+' of its lengths (1.4 to 2.2: where a player\'s own light catches its shell in the dark), never nearer than '+f1(near/L));
   let turn=0;for(const a of az)turn=Math.max(turn,Math.abs(wrap(a-az[0])));check(turn*DEG>35,'   and goes round to another side of you: '+Math.round(turn*DEG)+'°');
   check(others>1.6*L,'   the others hang back: never nearer than '+f1(others)+' m');
   check(t1>0&&t1-t0<75&&sideOn>70&&!bites.length&&B().you>600,'   it has seen enough after '+f1(t1-t0)+' s, turns its length to you ('+Math.round(sideOn)+'°) and goes, and they leave you be for '+Math.round(B().you/60)+' min');}
@@ -99,7 +99,7 @@ const TRIO=[[34,0.1,3],[42,0.35,1],[46,-0.3,4]];
   const spread=()=>{let q=0,n=0;W.copy(from).multiplyScalar(-1);for(const f of s.members)if(f.alive){const d=f.pos.clone().sub(c.pos),a=d.dot(W);if(a>1&&a<16){q+=d.addScaledVector(W,-a).length();n++;}}return n>2?q/n:-1;};
   const a0=spread();let best=0;for(let i=0;i<60*6;i++){P.vel.set(0,0,0);c.vel.copy(from).multiplyScalar(-9);c.state='wander';c.g.quaternion.setFromAxisAngle(X.V3(0,1,0),Math.atan2(-from.x,-from.z));X.simStep(dt);c.vel.copy(from).multiplyScalar(-9);const d=c.pos.distanceTo(s.pos);if(d<10){const q=spread();best=Math.max(best,q);for(const f of s.members)if(f.alive)min=Math.min(min,f.pos.distanceTo(c.pos));}}
   const wide1=()=>{let q=0,n=0;for(const f of s.members)if(f.alive){q+=f.pos.distanceTo(s.pos);n++;}return q/n;};const w0=wide1();X.removeCreature(c);for(let i=0;i<60*12;i++)X.simStep(dt);const w1=wide1();
-  check(best>3.2,'a school opens before a spear: its fish '+f1(best)+' m off the line on average as it goes through (over 3.2)');check(w1<w0+0.5&&w1<6,'   and closes behind it ('+f1(w1)+' m about its middle twelve seconds later)');}
+  check(best>6.8,'a school opens before a spear: its fish '+f1(best)+' m off the line on average as it goes through (over 6.8; 5.6 before)');check(w1<w0+0.5&&w1<6,'   and closes behind it ('+f1(w1)+' m about its middle twelve seconds later)');}
 {const o={at:[[30,0.1,2]],hunger:0.1,you:1e9,sat:1e9},O=stage(o),ch=X.chunkAt(P.pos.x,P.pos.z),p=O[0].pos.clone().add(X.V3(14,-2,4)),n=X.spawn(ch,'needle',p,X.mulberry(3),{ent:-1});n.hunger=0.1;let fled=0;run(o,12,null,()=>{if(n.state==='flee'&&n.dread===O[0])fled++;});check(fled>60,'a needle that sees one flees it');}
 
 // ---------- the hour ----------
