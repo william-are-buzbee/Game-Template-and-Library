@@ -1,4 +1,4 @@
-// Headless check of where the sea can get to (v11.NNN, src/reach.js, WATER.md Part 10): on a made shore with a beach, a flat, hollows and a basin behind high ground, no water without a way to the sea,
+// Headless check of where the sea can get to (v11.476, src/reach.js, WATER.md Part 10): on a made shore with a beach, a flat, hollows and a basin behind high ground, no water without a way to the sea,
 // at any tide, over a wave's whole run, in the trades and in a gale; the waves never bare a place the tide covers; a hollow the sea has left keeps its water at its lip; the shaders' sums the physics'.
 const fs=require('fs'),path=require('path'),ROOT=path.join(__dirname,'..');
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');

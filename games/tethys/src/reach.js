@@ -1,4 +1,4 @@
-// reach.js — where the sea can get to, on the shore round the player (v11.NNN; WATER.md Part 10).
+// reach.js — where the sea can get to, on the shore round the player (v11.476; WATER.md Part 10).
 //
 // The person, 30 Dec 2026 (report #467): "The game currently just allows the water to clip through the land at whatever elevation it's at … a pocket of isolated area
 // that goes around the water line will have water just spontaneous clip up from the floor and then disappear." To v11.466 the sea was one sheet that went up and down with

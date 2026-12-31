@@ -79,7 +79,7 @@ const CREST={col:[0.16,0.62,0.52],k:2.0,g:0.8,cap:12.0,h:[0.0,0.6],low:[-0.02,0.
 // decaying behind it (`tail`), broken by a value noise (`brk`). ω the longest swell's (9.8 s). Topside, and a paler patch from below. `shore foam` on the effects
 // list, its strength `shoreK`.
 const SHORE={H:[-12,4],edge:0.12,run:0.15,flat:[0.02,0.1],slope:[0.02,0.07],zone:[0.7,1.3],lw:1.2,trail:0.6,brk:[0.30,0.62],k:0.9,dmax:6.0,dry:[-0.30,-0.08],surf:[0.5,1.6,1.2,2.0],lace:[0.03,0.07]}; // surf (v11.387): the true depths a breaker stands in, from a least to where the sea that is running breaks (times its H/0.78): the waves' own (waveBrk) is by the floor map, 36 m to a texel and 4 m to a step, and stood whole in a pool a foot deep inside a bar and in the channel beside it // slope: the bores only where the floor rises (v11.169, seen: over a 2–3 m flat — all inside the breaking depth — the lines traced every bump of the depth like a contour map); mMin: the least slope the phase takes
-// (its map of the ground is the reach's since v11.NNN: reach.js, the same points, in half floats)
+// (its map of the ground is the reach's since v11.476: reach.js, the same points, in half floats)
 // The foam's look (v11.316; the person, 11 Dec 2026: "a sortof cyan-blue that ought to be the white foamy characteristic. Also, foam is created just for
 // being close to the surface"). Seen at the start's shore, before: the bores a translucent grey sheet over the whole shallow flat, pulsing once a swell
 // period, and streaks of it on the teal further out. Three causes:
@@ -93,7 +93,7 @@ const SHORE={H:[-12,4],edge:0.12,run:0.15,flat:[0.02,0.1],slope:[0.02,0.07],zone
 //  - the line at the water's edge was a depth (to 0.18 m + half the wave's height): on a flat, the whole flat. Now 0.12 m + SHORE.run of the wave's
 //    height, and its depth narrows with the floor's slope under SHORE.flat[1] (to SHORE.flat[0] of it): a flat awash is glassy water, not foam
 const FOAM_COV=[0.15,0.55],FOAM_SUN=0.6;
-const SHORE_U=new THREE.Vector4(0,0,0,0),EDGE_U=new THREE.Vector2(0,0),EDGE_LIFT=0.15,SHEET_U=new THREE.Vector2(0,0),SHORE_LIFT=[3,8]; // SHORE_LIFT (v11.NNN): m between the sheet's points over which it stops riding a wave's run: far off, a triangle from the sea to the sand would lift the water off the shore between
+const SHORE_U=new THREE.Vector4(0,0,0,0),EDGE_U=new THREE.Vector2(0,0),EDGE_LIFT=0.15,SHEET_U=new THREE.Vector2(0,0),SHORE_LIFT=[3,8]; // SHORE_LIFT (v11.476): m between the sheet's points over which it stops riding a wave's run: far off, a triangle from the sea to the sand would lift the water off the shore between
 const SH_W0=(()=>{let b=WAVES[0];for(const w of WAVES)if(w.L>b.L)b=w;return b.w;})(),SH_SW=WAVES.reduce((a,w)=>a+(w.L<20?0:w.A),0),SH_CH=WAVES.reduce((a,w)=>a+(w.L<20?w.A:0),0),SH_GL=WAVES.reduce((a,w)=>a+w.A*w.g,0)/SH_SW;
 function nearBuild(){if(wayBuild(cellOf(player.pos.x),cellOf(player.pos.z),!WAY.on)){wayEdge();wayPools();}} // reach.js: a few thousand points a frame, the first one whole
 const SHORE_GLSL=REACH_U+'uniform vec4 uShore;float dryK=1.0;\n'+
@@ -126,9 +126,9 @@ const GFOAM_GLSL='float gn(vec2 p){float w=max(fwidth(p.x),fwidth(p.y));return m
   'float s=gn(vec2(q.x*0.011-t*0.012,q.y*0.21+2.2*shNoise(q*vec2(0.012,0.03)+5.0)));c=max(c,'+GFOAM.streak.toFixed(2)+'*smoothstep(0.60,0.85,s));'+
   'float e=1.0-0.95*c;return g*smoothstep(e,e+0.22,l)*smoothstep(0.0,0.15,c)*(0.50+0.55*c);}\n';
 const SN=Q.surf,SR=FAR*1.05,SSTEP=SR*0.06*2/SN; // reaches past the far plane; ~1 unit between vertices under the camera (v11.4: was 2.1, which could not resolve the chop), ~50 at the edge
-// Is this square of the map the edge's own sheet's, and the eight round it (v11.NNN; reach.js wayNine)? The sea's sheet leaves such a square out
+// Is this square of the map the edge's own sheet's, and the eight round it (v11.476; reach.js wayNine)? The sea's sheet leaves such a square out
 const EDGE_SQ_GLSL=REACH_U+'uniform vec2 uEdge;\nbool edgeSq(vec2 q){if(min(q.x,q.y)<0.0||max(q.x,q.y)>='+(RCH.N-1).toFixed(1)+')return false;float k=texture2D(uReach,(q+0.5)/'+RCH.N.toFixed(1)+').a*'+RCH.enc[1].toFixed(1)+'+('+RCH.enc[0].toFixed(1)+');return k>uEdge.x&&k<uEdge.y;}\n';
-// The sheet as it is drawn, at any point of the ground (v11.NNN): its three points round p, each with the waves the vertex stage gives it, and the flat between them. sheetSp: how far apart its points are there. The water's edge has a sheet of its own (WAY_EDGE), and where the two
+// The sheet as it is drawn, at any point of the ground (v11.476): its three points round p, each with the waves the vertex stage gives it, and the flat between them. sheetSp: how far apart its points are there. The water's edge has a sheet of its own (WAY_EDGE), and where the two
 // meet its points lie on this, or the sea has a line of cracks in it. sg's map is x = SR·(0.06u + 0.94u³), and u is that cubic's one root; every square of it is cut from b to c
 const SHEET_GLSL=(()=>{const p=0.06/0.94,h=Math.sqrt(p/3),q=3/(2*p*0.94)*Math.sqrt(3/p),R=SR.toFixed(4);return 'uniform vec2 uSheet;uniform vec2 uEdge;\n'+
   'float shU(float x){float a=min(abs(x)/'+R+',1.0)*'+q.toFixed(5)+',l=log(a+sqrt(a*a+1.0))/3.0;return '+h.toFixed(7)+'*(exp(l)-exp(-l))*sign(x);}\nfloat shX(float u){return '+R+'*(0.06*u+0.94*u*u*u);}\nfloat shS(float u){return '+(SR*2/SN).toFixed(5)+'*(0.06+2.82*u*u);}\n'+
@@ -229,7 +229,7 @@ const SURF_MAT=(function(){
   return m;
 })();
 const surface=new THREE.Mesh(sg,SURF_MAT);surface.frustumCulled=false;scene.add(surface);
-// The water's edge (v11.NNN, reach.js WAY_K): a sheet of its own on the map's own points, 2.2 m apart. The sea's has its points 1 m apart at the eye and 6 at 30 m, too few to lie on a shore: it cut through the sand in blocks. The squares are sorted by
+// The water's edge (v11.476, reach.js WAY_K): a sheet of its own on the map's own points, 2.2 m apart. The sea's has its points 1 m apart at the eye and 6 at 30 m, too few to lie on a shore: it cut through the sand in blocks. The squares are sorted by
 // the lip, so those within RCH.deep of water of the tide, and as far up as a run goes, are one stretch of the index: nothing is built as the tide goes. The points never change (they are against the map's corner); a new map writes the index. The sea's sheet leaves those squares out
 // (uEdge, the two heights, in its fragments), so there is one sheet everywhere. aSpace −2 is how the material knows it.
 const WAY_EDGE=(function(){const N=RCH.N,st=CELL/RCH.n,p=new Float32Array(N*N*3),g=new THREE.BufferGeometry();for(let j=0,k=0;j<N;j++)for(let i=0;i<N;i++,k+=3){p[k]=i*st;p[k+2]=j*st;}
@@ -237,7 +237,7 @@ const WAY_EDGE=(function(){const N=RCH.N,st=CELL/RCH.n,p=new Float32Array(N*N*3)
 function wayEdge(){const M=WAY.m,g=WAY_EDGE.o.geometry,ix=WAY_K.ix;if(!g.index||g.index.array!==ix)g.setIndex(new THREE.BufferAttribute(ix,1));else{const a=/** @type {any} */(g.index),n=WAY_K.q*6;if(a.addUpdateRange){a.clearUpdateRanges();a.addUpdateRange(0,n);}else{a.updateRange.offset=0;a.updateRange.count=n;}a.needsUpdate=true;}WAY_EDGE.o.position.set(M.x0,0,M.z0);}
 function wayEdgeDraw(){const E=WAY_EDGE,K=WAY_K;if(!WAY.on)return;const top=RCH.run*(1+WAY_G*Math.max(SEA_CHOP-1,0)),a=wayStep(TIDE-RCH.deep),b=wayStep(TIDE+top)+1,i=K.at[a],n=K.at[Math.min(b,K.n)]-i;E.n=n;E.o.visible=n>0;E.o.geometry.setDrawRange(i*6,n*6);E.o.position.y=TIDE;E.o.renderOrder=surface.renderOrder-0.1;
   EDGE_U.set(K.lo+a*RCH.kdb,K.lo+b*RCH.kdb);}
-// The pools (v11.NNN, reach.js): the hollows the sea has left, each a level sheet at its lip, of the sea's own material. aSpace under 0 is how the material knows one: no wave, no foam, and drawn only where
+// The pools (v11.476, reach.js): the hollows the sea has left, each a level sheet at its lip, of the sea's own material. aSpace under 0 is how the material knows one: no wave, no foam, and drawn only where
 // the sea is not (its fragment asks the same map, so the two never lie over each other). Runs of squares along x, each at one height, the highest lips first: what is drawn is the ones over the tide.
 const WAY_POOLS=(function(){const o=new THREE.Mesh(new THREE.BufferGeometry(),SURF_MAT);o.frustumCulled=false;o.visible=false;scene.add(o);return {o,lv:new Float32Array(0),n:0};})();
 function wayPools(){const M=WAY.m,st=CELL/RCH.n,Q=WAY.strips,n=Q.length,P=WAY_POOLS,p=new Float32Array(n*12),sp=new Float32Array(n*4).fill(-1),ix=new Uint32Array(n*6);P.lv=new Float32Array(n);P.n=n;
@@ -250,7 +250,7 @@ function wayPoolsDraw(){const P=WAY_POOLS,lv=P.lv;let a=0,b=P.n;while(a<b){const
 // surface is drawn first as depth alone (SURF_OCC, renderOrder −12, before the dome and the sky), and only its facets under OCC.cv (a margin under WIN_LO,
 // for the window's refraction reads the frame up to REFR_MAX of the screen off), pushed back by a few depth steps (polygonOffset) so the real surface still
 // draws over it: what lies beyond it fails the depth test before its pixel shader runs. Its vertices are the surface's own (SURF_MAT's vertex code); its
-// pixel shader only the facet's cosine. In the air, or OCC.on false, it is not drawn. Nor in the squares that have the edge's own sheet (v11.NNN): that lies a little over or under this one there.
+// pixel shader only the facet's cosine. In the air, or OCC.on false, it is not drawn. Nor in the squares that have the edge's own sheet (v11.476): that lies a little over or under this one there.
 const OCC={on:true,cv:0.25,cvU:{value:0.25}}; // cvU (v11.240): the threshold the shader reads — OCC.cv while the frame is refracted, WIN_LO when it is not (skyUnder)
 const SURF_OCC=(function(){const m=new THREE.MeshPhongMaterial({flatShading:true,side:THREE.DoubleSide,colorWrite:false,depthWrite:true,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:4});
   m.onBeforeCompile=function(sh){SURF_MAT.onBeforeCompile.call(SURF_MAT,sh);sh.uniforms.uOccCv=OCC.cvU;sh.fragmentShader=EDGE_SQ_GLSL+'uniform float uOccCv;varying vec3 vViewPosition;varying vec2 vWp;\nvoid main(){if(uReachO.z>0.0&&edgeSq(floor((vWp-uReachO.xy)*uReachO.z*'+RCH.N.toFixed(1)+')))discard;vec3 n=normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)));if(gl_FrontFacing||abs(dot(normalize(vViewPosition),n))>uOccCv)discard;gl_FragColor=vec4(0.0);}';};
