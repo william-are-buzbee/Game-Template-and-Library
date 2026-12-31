@@ -836,7 +836,7 @@ function updateHunter(c,dt){
   if(c.inkT>0)c.inkT=Math.max(0,c.inkT-dt);else if(d.ink&&c.held>0)inkEscape(c); // v11.230: an arrow taken hold of inks (INK) // the stun is every role's now, before the roles (updateCreatures, v11.66)
   if(c.state==='feed'){const f=c.feedAt;c.feedT-=dt;if(!f||f.gone||f.flesh<=0||c.feedT<=0||c.hunger<=0){c.state='wander';c.feedAt=null;c.cool=d.cool||4;setWander(c);return;}
     const dist=c.pos.distanceTo(f.pos),at=reachOf(c,f);if(dist>at*0.9)seek(c,f.pos,d.speed*0.35,dt,1.5);else{c.vel.multiplyScalar(1-3*dt);eatAt(c,f,dt);}c.face=dist<at*1.5?f.pos:null;return;}
-  if(c.state==='flee'){c.grab=null;c.fleeT-=dt;if(c.fleeT<=0){c.state='wander';c.dread=null;}seekAway(c,c.dread&&c.dread!==player?c.dread.pos:player.pos,d.speed,dt);return;} // v11.228: away from what hurt it (c.dread, combat.js), not from the player whatever did
+  if(c.state==='flee'){c.grab=null;c.fleeT-=dt;if(c.fleeT<=0){c.state='wander';c.dread=null;}if(c.goal&&c.dread&&c.dread.band){if(c.pos.distanceTo(c.goal)>1.5)seek(c,c.goal,d.speed,dt,2.4);else c.vel.multiplyScalar(1-Math.min(1,3*dt));return;} /* v11.NNN: to cover, and still in it, from an ortho (orthos.js spearScare) */seekAway(c,c.dread&&c.dread!==player?c.dread.pos:player.pos,d.speed,dt);return;} // v11.228: away from what hurt it (c.dread, combat.js), not from the player whatever did
   c.scanT-=dt;c.cool-=dt;
   if(c.state==='inspect'){const tg=c.target,tp=tg===player?player.pos:tg?tg.pos:c.pos; // the look (v11.228, RISK): lost as a chase is, else inspectStep
     if(!tg||(tg!==player&&!tg.alive)||(tg===player&&(playerGone()||player.inkT>0))||c.pos.distanceTo(tp)>d.detect*1.6||c.pos.distanceTo(c.home)>(d.home||30)*1.9)dropTarget(c,d.cool||4);else inspectStep(c,dt);return;}
@@ -877,7 +877,7 @@ function updateHunter(c,dt){
       else if(c.coastT>0)c.coastT-=dt;
       else if(!(c.band&&c.band.mode==='hunt')&&pivots(c,tg,tpos,dist,dt)){} // v11.NNN: an ortho of a pack goes on past and round, it does not stop beside its prey (orthos.js)
      
-      else{aimAt(c,tg,T2);approachPt(c,T2,T2);if(d.pack&&dist>PACK.close)flankPt(c,T2,dist);seekTurn(c,T2,d.speed*k,dt,2.2*k);const jaw=gripOf(c)&&gripOf(c).kind==='jaw';if(c.biteT<=0&&dist<strikeRange(c,tg)&&mouthAhead(c,tpos,STRIKE.face)&&(!jaw||mouthGap(c,tg)<strikeReach(c)))commit(c,tg);} // the pursuit's clock restarts at a strike (ECO_CHASE counts the run-up, not a hunter at its prey) // v11.230: a packmate from its side (flankPt)
+      else{aimAt(c,tg,T2);if(!(c.band&&c.band.mode==='hunt'))approachPt(c,T2,T2);if(d.pack&&dist>PACK.close)flankPt(c,T2,dist);seekTurn(c,T2,d.speed*k,dt,2.2*k);const jaw=gripOf(c)&&gripOf(c).kind==='jaw';if(c.biteT<=0&&dist<strikeRange(c,tg)&&mouthAhead(c,tpos,STRIKE.face)&&(!jaw||mouthGap(c,tg)<strikeReach(c)))commit(c,tg);} // the pursuit's clock restarts at a strike (ECO_CHASE counts the run-up, not a hunter at its prey) // v11.230: a packmate from its side (flankPt)
     }
   }else{
     if(d.bask&&c.state!=='bask'&&c.therm<BASK.go){c.state='bask';c.hunt=0;c.face=null;if(c.scav){c.scav=null;}} // v11.231: cooled, back to the vents (BASK)

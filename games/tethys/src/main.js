@@ -204,6 +204,18 @@ window.cloud=function(what){if(mode!=='play'||!player.clade)return 'start a game
   const x=C.x+WA0*22000,z=C.z+WA1*22000,y=Math.atan2(WA0,WA1);return 'at('+x.toFixed(0)+',5000,'+z.toFixed(0)+','+y.toFixed(2)+',-0.35) — '+(SKY.windS<0.6?'the wind is '+(SKY.windS*100).toFixed(0)+'% of the trades now: faint':'the trades are blowing');};
 // whirls() from the console (v11.385): the whirlpools within 5 km, nearest first, which way the tide must run for each, and a tp() to 60 m off it
 window.whirls=function(){const p=player.pos,C=WHL.cell,i=Math.floor(p.x/C),j=Math.floor(p.z/C),L=[];for(let b=-8;b<=8;b++)for(let a=-8;a<=8;a++)for(const w of [1,-1]){const q=whirlSite(i+a,j+b,w);if(q)L.push({m:Math.round(Math.hypot(q.x-p.x,q.z-p.z)),tide:w>0?'flood':'ebb',now:q.id===WHIRL.id&&WHIRL.k>0.1?'running':'still',speed:+q.V.toFixed(1),depth:Math.round(q.d),tp:'tp('+Math.round(q.x+60)+','+Math.round(q.z)+',-4)'});}return L.sort((x,y)=>x.m-y.m).slice(0,8);};
+// pack(what) from the console (v11.NNN, orthos.js): you 38 m from the nearest pack of orthos, facing it, free to swim; pack('look') with them fed and curious,
+// pack('hunt') hungry, pack('school') hungry and sent at the nearest school. The hour stays: they are at the reefs' edge in the dark, down at 110 m and more by day
+window.pack=function(what){if(mode!=='play'||!player.clade)return 'start a game first';if(what!==undefined&&what!=='look'&&what!=='hunt'&&what!=='school')return "pack(), pack('look'), pack('hunt') or pack('school')";
+  const P=player,px=P.pos.x,pz=P.pos.z,near=()=>{let b=null,d=1e9;for(const q of BANDS){if(what!=='look'&&q.members.length<2)continue;const e=q.pos.distanceTo(P.pos);if(e<d){d=e;b=q;}}return b;};let b=near();
+  if(!b){const L=[],i0=Math.round(px/CELL),j0=Math.round(pz/CELL),R=bandSites();for(let i=-14;i<=14;i++)for(let j=-14;j<=14;j++){const c=ecoId(i0+i,j0+j);if(c>=0&&R(c)>0.05)L.push([Math.hypot(i,j),i0+i,j0+j]);}
+    L.sort((a,q)=>a[0]-q[0]);for(let k=0,n=0;k<L.length&&n<5&&!b;k++){const q=L[k];if(n&&Math.hypot(q[1]*CELL-P.pos.x,q[2]*CELL-P.pos.z)<CELL*2.5)continue;n++;at(q[1]*CELL,Math.min(-20,groundAt(q[1]*CELL,q[2]*CELL)+15),q[2]*CELL);b=near();}}
+  if(!b){at(px,-20,pz);hover();return 'no pack within 3 km of you: tp(-18375,10040) is the edge of the first bay';}
+  let S=null;if(what==='school'){let d=170;for(const s of schools){const e=s.pos.distanceTo(b.pos);if(schoolLive(s)>=6&&e<d&&!spearSafe(s.pos,false)){d=e;S=s;}}if(!S)return 'no school near enough to that pack: try again in a minute, or pack(\'hunt\')';}
+  const M=b.members,c=S?S.pos:M[0].pos;let x=0,y=0,z=0,ok=false;for(let k=0;k<16&&!ok;k++){const a=k*TAU/16;x=c.x+Math.cos(a)*(S?34:38);z=c.z+Math.sin(a)*(S?34:38);const g=groundAt(x,z);y=Math.max(c.y,g+4);ok=y<-18&&g<OUT.floor-4;}
+  at(x,y,z,Math.atan2(-(c.x-x),-(c.z-z)),Math.atan2(c.y-y,38));hover();b.you=what==='school'?600:0;b.back=0;for(const q of M){if(q.state==='rest')restEnd(q);if(what)q.hunger=what==='look'?0.1:0.92;q.cool=0;}
+  if(S){for(const q of M){q.pos.set(c.x-(x-c.x)*0.8+srnd(-9,9),c.y+srnd(-3,3),c.z-(z-c.z)*0.8+srnd(-9,9));const h=groundAt(q.pos.x,q.pos.z)+4;if(q.pos.y<h)q.pos.y=h;}bandRove(b);b.sat=0;b.qs=S;}
+  return 'a pack of '+M.length+(what==='look'?', fed':what?', hungry':'')+(S?', behind the school ahead of you':', '+Math.round(M[0].pos.distanceTo(P.pos))+' m ahead')+' — '+recAt(recPose());};
 // skip(days) from the console (v11.76): the world clock moved on by that many game days, in play — for looking at what a clock brings (a moult, a hatch, a
 // brood's losses) without waiting for it; the ledger's model catches up over its next ticks (ecology.js ECO_MAX_STEP), the broods lazily (line.js
 // broodCatchUp). A dev tool beside tp: nothing saves it, nothing reads it
