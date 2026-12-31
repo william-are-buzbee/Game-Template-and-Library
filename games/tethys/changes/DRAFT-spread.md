@@ -8,20 +8,20 @@ The person, 31 December, of the bay: *"Can we make those updated reef plants and
 
 | | patches of cover to a hectare of reef | of them roses | small animals | large | on rock | the mix |
 |---|---|---|---|---|---|---|
-| the first bay | 66 | 34% | 42 | 6 | 600 | burrs, tulips, wormshells |
-| the second bay, clear | 84 | 30% | 43 | 4 | 192 | burrs two in five, budding tulips one in six; few cones |
-| its island's other reefs | 62 | 29% | 30 | 2 | 445 | burrs two in five |
-| m122, green | 54 | 55% | 54 | 6 | 82 | tulips, burrs, great gapers |
-| m109, green | 43 | 25% | 26 | 3 | 89 | the ringed ones, gapers |
-| m60, a bank | 104 | 17% | 91 | 8 | 479 | cones one in four, tulips one in three |
-| m54, a bank | 89 | 25% | 85 | 7 | 360 | tulips two in five, cones |
-| the atolls | 90 | 28% | 67 | 6 | 328 | cones, tulips, great gapers |
-| the platform's rim | 106 | 29% | 75 | 8 | 297 | cones, tulips, wormshells |
-| its flat, 20 to 40 m | 80 | 91% | 56 | 6 | 44 | tulips, burrs, budding tulips; no cones |
-| its flat, 40 to 60 m | 36 | 97% | 18 | 5 | 0 | tulips and burrs |
-| the far east | 121 | 17% | 83 | 8 | 265 | tulips two in five, ringed ones |
+| the first bay | 63 | 34% | 42 | 5.7 | 569 | burrs 30%, tulips 20%, gapers 18% |
+| the second bay, clear | 73 | 30% | 43 | 4.2 | 152 | burrs 44%, tulips 26%, budding tulips 15%; hardly a cone |
+| its island's other reefs | 55 | 30% | 30 | 2.5 | 379 | burrs 40%, wormshells 14% |
+| m122, green | 46 | 55% | 49 | 4.7 | 81 | tulips 26%, burrs 23%, wormshells 17% |
+| m109, green | 39 | 24% | 27 | 2.6 | 71 | burrs 25%, gapers 20%, wormshells 19% |
+| m60, a bank | 91 | 18% | 85 | 8.2 | 446 | tulips 35%, cones 24% |
+| m54, a bank | 76 | 25% | 85 | 7.4 | 331 | tulips 42%, cones 18% |
+| the atolls | 81 | 29% | 67 | 6.1 | 307 | tulips 24%, cones 20%; heaps of cones |
+| the great platform's rim | 96 | 28% | 75 | 7.8 | 296 | tulips 27%, cones 22%; heaps, old ringed ones |
+| its flat, 20 to 40 m | 72 | 91% | 56 | 5.6 | 43 | tulips 42%, burrs 29%, budding tulips 19%; no cones |
+| its flat, 40 to 60 m | 33 | 97% | 18 | 5.2 | 0 | tulips 59%, burrs 28% |
+| the far east | 108 | 17% | 83 | 8.0 | 262 | tulips 40%, burrs 16%, cones 11% |
 
-**Why they are not alike.** With the circle only taken off, every reef was that bay again, burrs and tulips half of all that stood on it. So past the bay the place has more of a say, by numbers the world has already: what goes by to be eaten, how calm it is, how clear, how long the ground has lain, and how deep it is by its light. No new form, no list of places. The cover's colours go by them too: half of it is violet in clear water, half ochre and brown in green water and on the banks, and two thirds rust and slate on the deep flat.
+**Why they are not alike.** With the circle only taken off, every reef was that bay again, burrs and tulips half of all that stood on it. So past the bay the place has more of a say, by numbers the world has already: what goes by to be eaten, how calm it is, how clear, how long the ground has lain, and how deep it is by its light. No new form, no list of places. The cover's colours go by them too: half of it is violet in the clear second bay, half ochre and brown in green water and on the banks, and two thirds rust and slate on the deep flat.
 
 **What was wrong outside the bay.**
 
@@ -29,19 +29,40 @@ The person, 31 December, of the bay: *"Can we make those updated reef plants and
 - **Giants in every gap.** The bay's surf keeps most of its gaps empty. In calm water each one had its great tulip. Under half are taken now.
 - **Burrs on dunes.** The side of a sand bank is as steep as a wall. They ask for rock, as the walls' shelves do.
 - **Cones on the great roses,** which are living leaf all over, and patches that spread round a big shape's edge on to its top. Neither now.
-- **Trunks in plates.** On the deep flat one plate in eleven stood through a shelf or a trunk; 28 of 364 did before this as well. A wide head is asked half way out now, not at its rim alone: 5 in a hundred, and none by much.
+- **Trunks in plates.** On the deep flat 28 plates in 364 stood through a shelf or a trunk before this as well. A wide head is asked half way out now, not at its rim alone: 17 in 293. Not none.
 - **Animals up through a shelf's edge.** The shelves of the young are too thin for the rule that keeps an animal clear, which did not know of them. One animal in seven on a bank stood in one; one in sixteen now.
-- **Burrs in the roses on a wall.** The rule asked only what stops a body, and a rose stops none. 48 pairs on one wall of the second bay, now 2. The first bay has some 300 such on its own walls and keeps them, as asked: see below.
+- **Burrs in the roses on a wall.** The rule asked only what stops a body, and a rose stops none. 48 pairs on one wall of the second bay, now 2. The first bay has some 300 such on its own walls and keeps them, since it is to stay as it is.
+- **Burrs a hundred metres down.** The big shapes' own had no depth to stop at, for the bay's stand above 46 m; those of the old shore had them at 130 m. test/oldshore.js found it.
 
 **On rock where no reef is.** Cones and burrs ask for rock, moving water and some light, and none of that is a reef. So they are on the surf's boulders and the steep rock of every coast, the rich ones too, and on the loose boulders of the sand banks. A cliff of the rich coast would have had twice the bay's; its walls have a hundred and twenty clusters to a cell and no more (`OW.most`).
 
-**The old kinds.** Cone, wormshell, tulip, gaper, burr, star and stilt stood wherever no reef was. On a reef there are none left. Off it they stay by their own rules, as many as before, for none of them is an animal of reefs only: to a square kilometre some 970 tulips and 1,080 stars on lagoon sand, 1,140 burrs and 370 gapers at 60 to 150 m, 420 stars, 120 wormshells and 100 cones in the surf, 1,000 burrs in a forest. But they have the new bodies, or one animal would be two things either side of a reef's edge, and the Earth starfish is gone from the sands. In the first bay that is the 48 small things that stood in its surf and its weed; they are where they were. Easily undone: one line in small.js.
+**The old kinds.** Cone, wormshell, tulip, gaper, burr, star and stilt stood wherever no reef was. On a reef there are none left. Off it they stay by their own rules, as many as before, for none of them is an animal of reefs only: to a square kilometre some 970 tulips and 1,080 stars on lagoon sand, 1,140 burrs and 370 gapers at 60 to 150 m, 420 stars, 120 wormshells and 100 cones in the surf, 1,000 burrs in a forest. But they have the new bodies, or one animal would be two things either side of a reef's edge, and the Earth starfish is gone from the sands. In the first bay that is the 45 small things that stood in its surf and its weed, 51 now. Easily undone: one line in small.js.
 
-**The first bay.** All 38,515 things within 247 m of its middle, the skin's pieces among them, are where they were, the same size, turn and colour, but for those 48.
+**The first bay.** Everything that stands within 247 m of its middle, 38,500 things with the skin's pieces among them, was listed before and after: all the same, in place, size, turn and colour, but for those 45 to 51.
 
-**What it cost.** COST
+**What it cost.** A frame at noon, 1600 by 900, looking along the reef (test/gpu.js's counts):
 
-**Checked.** CHECKED
+| | draws | triangles | of which this adds |
+|---|---|---|---|
+| the first bay | 249, now 247 | 1.27M, now 1.26M | |
+| the second bay | 150, now 162 | 1.46M, now 1.62M | 0.16M |
+| a green island (m122) | 224, now 234 | 1.89M, now 2.11M | 0.22M |
+| a bank (m54) | 261, now 271 | 1.93M, now 2.18M | 0.25M |
+| a bank (m60) | 134, now 171 | 1.26M, now 1.46M | 0.20M |
+| an atoll | 283, now 304 | 1.45M, now 1.72M | 0.27M |
+| the great platform's flat, 34 m down | 394, now 422 | 2.15M, now 2.40M | 0.25M |
+
+Most reefs were over the first bay before this, and it makes each of them dearer still, by a tenth to a fifth. The bay's own small life is 0.05 to 0.17M of its frame, by the view. The counts are of the cover some 15% thicker than it is now. The vertices go the same way, and the bytes sent a frame hardly move. No program is made at first sight.
+
+Building a cell takes 300 to 440 ms at the richest reefs before this and 330 to 480 ms now, against 560 ms for the bay's richest before and 340 now (processor time, the least of four, on a busy machine). It would have been a third more: the rules that ask some hundred thousand times what stands near a spot now ask it once for each square, or before they look for a gap (`rbIn`, `rlIn`, `ygWays`, `cvYoung`, `cvFree`, coral.js `RC_NR`, `solidsNear`). No single step is longer than it was. The great tulips are drawn at their own 228 faces and not the ringed one's 520, for a pool draws every one of its kinds at the largest one's count. The pools grow by doubling, so none fills up; their matrices take 1 to 2 MB more, 17 MB at the green island.
+
+MOVED
+
+**Checked.** `small` and `great` have the world in them now: on reefs in eight regions the small life is there, seated, clear of the ways through, in the numbers its rules say, none of it on ground that is no reef, and its mix differs with the water; on two rocky shores the cones and burrs are on the rock; on a wall none reaches into a rose beside it. `clip`, every triangle against every other, is asked on four more reefs. The version before fails all three. TESTS
+
+One test was changed for what it stands on: `pool` asks that nothing is sent when a camera has only just turned from two cells, and a coast's boulders have so many cones now that those two pass the size at which a pool is packed in motion; that rule is off for those lines, and has its own below them.
+
+Looked at before and after from the same spots, at a swimmer's height, at noon: LOOKED
 
 **Not checked:** the person's screen; how it is to swim there; most of the world's reefs, of which these are a sample.
 
