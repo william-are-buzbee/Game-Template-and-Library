@@ -875,7 +875,7 @@ function lfAt(L,x,z,h){const o=LF_O;o.h=h;o.n=o.k=o.m=0;for(const [G,a,b] of L){
 // A thick flow came down the valley west of (1800, 1570) while the sea lay far lower, and filled it. It cooled into columns as thick as a hut. The river found a way down the flow's south side, the softer ground on both sides wore away,
 // the sea rose: the fill stands now as a flat-topped bench that leaves the grass land at (1300, 1340) and walks out over the water, its sides a bank of grass, then a step or two of columns, then columns bare to the sea bed.
 // A frame of its own: u out to sea along `dir` from `at`, v to the left of that (the north-east). Every height is a pure rule of its place, made in tiles of 8 × 8 cells when first asked for, so it is the same whoever asks first (test/columns.js). columns.js draws it and stops bodies at it.
-const CC={on:true,places:[{id:'coast',isle:'m168',at:[1775,1560],dir:[0.735,0.678],
+const CC={on:true,places:[{id:'coast',isle:'m168',at:[1775,1560],dir:[0.7350334,0.6780308],
     top:[48.4,-0.010,0.5],   // its level top: m over the sea at u 0, its fall outward, and how much it swells
     rim:[[-60,58],[-14,78],[50,90],[94,82],[118,44],[138,16],[184,16],[204,50],[232,84],[270,88],[318,74],[352,48],[372,-4],[350,-44],[300,-64],[238,-86],[202,-72],[180,-46],[140,-44],[118,-72],[78,-92],[24,-86],[-20,-76],
       [-60,-68],[-155,-84],[-250,-112],[-342,-148],[-425,-171],[-505,-199],[-536,-176],[-505,-135],[-425,-101],[-342,-70],[-250,-25],[-155,21]], // the edge of what is left of it, u v: the head round by the north-east, then the tongue back up the valley and down again
@@ -937,6 +937,8 @@ function ccCol(F,u,v,i,j){CC_K=0;const T=CC_T=ccTop(F,u,v),d0=ccInside(F.rim,u,v
 // the bank under the bare side: at d m inside the edge (under 0 outside)
 const ccBank=(F,u,v,T,d)=>{const o=Math.max(0,-d);return T-ccFace(F,u,v)-F.bank*(Math.sqrt(o*o+36)-6);};
 // the tiles of a box made one at a time, before the ground of it is asked for: a tile is about a millisecond, and a row of points can want a dozen
+// how far in from the nearest break a point of the level top is: its edge, or the fallen corner, which reaches in under it
+const ccIn=(F,u,v,d)=>Math.min(d,Math.hypot(Math.max(0,F.corner[0]-12-u),Math.max(0,F.corner[1]-8-v)));
 function* ccWarm(x0,z0,x1,z1){if(!CC.on||x1<CC_B[0]||x0>CC_B[2]||z1<CC_B[1]||z0>CC_B[3])return;if(CC_L===null)ccAll();const m=34;for(const G of CC_L){const F=G.F,w=CC.p*8,d=w*0.866;for(let tj=0;tj<G.nz/8;tj++)for(let ti=0;ti<G.tx;ti++){if(G.t[tj*G.tx+ti])continue;const u=(G.i0+ti*8+4)*CC.p,v=(G.j0+tj*8+4)*CC.p*0.866,x=F.at[0]+F.dir[0]*u+F.dir[1]*v,z=F.at[1]+F.dir[1]*u-F.dir[0]*v;if(x<x0-m||x>x1+m||z<z0-m||z>z1+m||u<F.end-w||ccInside(F.rim,u,v)>CC.far+60)continue;ccTile(G,ti,tj);yield;}}}
 function ccAll(){CC_L=[];if(CC.on)for(const F of CC.places){const p=CC.p,q=p*0.866,{U,V}=ccSpan(F),i0=Math.floor(U[0]/p),j0=Math.floor(V[0]/q),nx=Math.ceil((U[1]/p-i0)/8),nz=Math.ceil((V[1]/q-j0)/8);CC_L.push({F:F,U:U,V:V,i0:i0,j0:j0,nx:nx*8,nz:nz*8,tx:nx,t:new Array(nx*nz).fill(null),lay:null});}}
 // a tile: 8 × 8 cells, their middles, their tops, the flow's top there and which they are
@@ -948,7 +950,7 @@ function ccCell(G,u,v){const p=CC.p,q=p*0.866,b=Math.round(v/q);let d=1e9;CC_A.t
 function ccAt(x,z,h){if(CC_L===null)ccAll();for(const G of CC_L){const F=G.F,X=x-F.at[0],Z=z-F.at[1],u=X*F.dir[0]+Z*F.dir[1],v=X*F.dir[1]-Z*F.dir[0];if(u<G.U[0]||u>G.U[1]||v<G.V[0]||v>G.V[1])continue;
     const d=ccInside(F.rim,u,v),T=ccTop(F,u,v);let y=-1e3;
     if(u<F.end){const w=smooth(F.end,F.end-60,u);y=ccBank(F,u,v,T,d+w*14*(vnoise(u/46+3,v/46)-0.5)+w*2);}
-    else{const top=T-0.3+0.75*Math.max(smooth(CC.far-12,CC.far-2,d),smooth(F.end+40,F.end+14,u));if(d>CC.far+(CC_OFF===2?32:12))y=top;else if(ccCell(G,u,v)&&CC_A.t.k[CC_A.e]){ // under the turf that lies on the columns near the edge, over it farther in, where that is not drawn; and the lowest of what the columns round it allow
+    else{const di=ccIn(F,u,v,d),top=T-0.3+0.75*Math.max(smooth(CC.far-12,CC.far-2,di),smooth(F.end+40,F.end+14,u));if(di>CC.far+(CC_OFF===2?32:12))y=top;else if(ccCell(G,u,v)&&CC_A.t.k[CC_A.e]){ // under the turf that lies on the columns near the edge, over it farther in, where that is not drawn; and the lowest of what the columns round it allow
         const r0=CC.in[CC_OFF===2?1:0],R=r0+(T-CC.deep)/CC.k,p=CC.p,q=p*0.866;y=top;const j0=Math.max(0,Math.ceil((v-R)/q-0.35)-G.j0),j1=Math.min(G.nz-1,Math.floor((v+R)/q+0.35)-G.j0),i0=Math.max(0,Math.ceil((u-R)/p-0.8)-G.i0),i1=Math.min(G.nx-1,Math.floor((u+R)/p+0.3)-G.i0);
         for(let tj=j0>>3;tj<=j1>>3;tj++)for(let ti=i0>>3;ti<=i1>>3;ti++){const t=ccTile(G,ti,tj),a0=Math.max(i0,ti*8)&7,a1=Math.min(i1,ti*8+7)&7,b1=Math.min(j1,tj*8+7)&7;for(let b=Math.max(j0,tj*8)&7;b<=b1;b++)for(let e=b*8+a0;e<=b*8+a1;e++){const k=t.k[e];if(k>1)continue;const c=k?t.top[e]-CC.under:-1e3;if(c>=y)continue;const m=Math.sqrt((t.cu[e]-u)*(t.cu[e]-u)+(t.cv[e]-v)*(t.cv[e]-v));if(m<R)y=Math.min(y,c+CC.k*Math.max(0,m-r0));}}}
       if(u<60)y=Math.max(y,ccBank(F,u,v,T,d));}
