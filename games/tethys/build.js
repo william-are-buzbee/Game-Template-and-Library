@@ -110,6 +110,7 @@ if(process.argv.includes('--test')){
   SIDE.push([['test/rockfoam.js'],{},7]);
   SIDE.push([['test/rest.js'],{},35],[['test/rest.js'],{TIER:'low'},30]);
   SIDE.push([['test/seahue.js'],{},5]); // a line of its own (v11.461): SIDE is one line, so two branches that each add a test to it cannot both merge
+  SIDE.push([['test/joints.js'],{},16]);SIDE.push([['test/joints.js'],{TIER:'low'},16]);SIDE.push([['test/eyes.js'],{},6]);SIDE.push([['test/eyes.js'],{TIER:'low'},6]);
   const part=new Map();if(SH){const load=new Array(+SH[2]).fill(0);for(const r of ALONE.concat(SIDE).sort((a,b)=>b[2]-a[2])){let k=0;for(let i=1;i<load.length;i++)if(load[i]<load[k])k=i;load[k]+=r[2];part.set(r,k+1);}}
   const mine=r=>!SH||part.get(r)===+SH[1],alone=ALONE.filter(mine),side=SIDE.filter(mine);
   const JOBS=Math.max(1,+process.env.JOBS||Math.min(8,os.availableParallelism())),T0=Date.now(),res=[]; // eight at most by default: smoke.js alone (~3 min) is the floor past five or six, and all fifteen at once peak near 9 GB

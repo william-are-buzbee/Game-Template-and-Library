@@ -2389,6 +2389,12 @@ far LOD), `setLOD`, steering, one `updateX` per role, `updateCreatures()`.
   else pulled, nearest first, onto the nearest held thing. Places are composed from position, turn and scale (`seatMat`), never `matrixWorld`. A
   kind's first build decides and its meshes' moves go on the build's tape (`{seat: [{n, tri, d}]}`, one entry a compile). `test/seat.js` holds the
   roster within 3% and every part thrown off a body of each core back on it; `test/gaps.js` lists what is left.
+  v11.478, the joints: `eps` is at most `SEAT.near` (2 cm in the world), a 0.6% of a 12 m body being a hand's width. A piece whose node a hook moves
+  holds only what is in the same node. The rigs' roots are found too (`roots` on the tape's entry, three numbers a chain): inside the core or a still
+  piece, or on the nearest skin, sunk as a piece is; `seatRoots` runs in the body's `anim` after the hooks and before the breath: a ring's or a
+  line's root is that place whatever the pose (it was swung about the ring's middle, off the skin and back), an appendage's (`limb`) and a mouth's petals
+  are moved by a fixed amount, as they open about the mouth's middle. Where two solids of a core do not meet, `neck` joins them (trunk, shield,
+  arches). The mantle's anchors go by its radius (`fz`). `test/joints.js` holds all of it.
   v11.252 (CREATOR.md Tenth round): in the lab each part's own mesh hangs from the body's (it breathes with it, as the merged body does in play);
   a part goes only when let go well clear of the body (`labFar`, `LAB_FAR`), unseen while it is out there; the stage is open water (`LAB_STAGE`).
   v11.253 (CREATOR.md Eleventh round): a click on a part opens its configs (`crtConfigs`: the clade's species' shapes of the kind on the core, one a
@@ -2598,7 +2604,7 @@ far LOD), `setLOD`, steering, one `updateX` per role, `updateCreatures()`.
   underside sit `size*0.35` under its origin, the game's floor clearance). Shared kit in creatures_builders.js: `trunk` (plates
   with joint boxes between, the hingeshells' machine look), `leg` (two segments, a knob at the knee, an optional hook), `flapRow`
   and `flapWave` (a paddler's flaps down one side as one mesh per phase, three phases a side, beaten in a metachronal wave),
-  `mouthRing`, `coilShell`; in parts.js `eyeRing` (a prey ringmouth's mantle ring), `stalkEye` (hingeshells), `G.quad`,
+  `mouthRing`, `coilShell`; in parts.js ~~`eyeRing` (a prey ringmouth's mantle ring)~~ `eye` (v11.480), `stalkEye` (hingeshells), `G.quad`,
   `trunkPose` (a chain running forward from a head: the hose's proboscis) and `armRing`'s `web` option (each segment carries a
   quad out to the mid-angle of its neighbours at the radius of the pose `web.spread`; the halves meet in that pose and shear a
   little off it — the pall's net). Draw calls at near LOD: tread 15 (fourteen legs, each its own pivot), sickle 12, comb 10, trap 8,
