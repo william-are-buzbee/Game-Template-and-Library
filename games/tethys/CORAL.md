@@ -364,6 +364,20 @@ Few, some 50 in the bay, each in a gap that has the room, by what it needs, with
 
 **Not yet:** they do nothing. A gaper that shuts when something large comes over, and tulips that open at night, are ideas and no more.
 
+## Room for each (v11.466, 30 Dec 2026)
+
+coral.js `rcFit`, `rcClash`, `rcLay`; young.js `apart`; test/clip.js. The person, with five pictures: *"found a few clipping incidents. It's mostly from this cabbage rose looking one, which is not bad necessarily, but it clips a lot. Would be interesting to see if the base of those structures is not properly seated, as they appear to be clipping through the ground a bit … these look great otherwise"*; and with two more, of small roses well apart that run on beneath a wall's shelves: *"These are examples of how it can look really good."*
+
+Every drawn thing in the bay was held against every other, face by face. Two causes, and the person had named both.
+
+**What was laid did not know what stood.** The skin and the ground cover were laid before the young, the walls' shelves and the animals, and knew only the big shapes. So they are laid after all of those, and each piece is made to fit: another make of it, another turn, a step aside, then a smaller one, and only if nothing does is there none.
+
+- **The rule is "under what is above you", not "away from it".** A piece asks for each of its heads by itself, at the height that head is held, so a low one passes under a shelf. That is what an animal does that must have light and will take what is left; and it is the person's good example.
+- **The caps of a piece keep clear of one another** too: side by side, or one held well over the next. The roses' leaves still touch.
+- **The young keep clear of other groups',** which they never asked about: one that would stand in another is moved off it, by no more than its own half width, before it is left out. Domes grow into one another, as they do.
+
+**A foot was only as deep as its plant was flat.** On a slope a plant was sunk until the last corner of its foot was in the ground, which took a thicket down to its forks, and its boughs came out one by one. A thicket now has one foot, a knob, and that and the slabs' go on down into the slope; the plant stays where it grew.
+
 ## Open
 
 - **The small life:** the ground cover "looks right" and the sand round the big shapes stays bare for now (the person, 30 Dec 2026); whether it goes to the other reefs is theirs to say. Of v11.463's: whether there are too many or too few on the walls, and whether the large ones are large enough. After it: a true fractal plant for the calm, and caves with burrs in them.
