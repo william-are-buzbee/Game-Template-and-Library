@@ -401,7 +401,7 @@ vertices) — is checked against the core's own triangles:
 - the rest, nearest first, are **pulled** straight to the nearest thing held — the skin, or a held piece, so a chain of plates stays a chain — and
   sunk `embed` of their least extent into it (at most twice eps).
 The rigs (arms, lines, tentacles) are not moved and hold nothing: their skins are posed each frame (the arrow's arms stand a little ahead of its
-mantle still). It reads the primitives' geometry, so it is decided on a kind's first build and its meshes' moves go on the build's tape (one entry a
+mantle still) — to v11.478, which seats their roots (DESIGN.md "The seat"). It reads the primitives' geometry, so it is decided on a kind's first build and its meshes' moves go on the build's tape (one entry a
 compile); a replay applies them (`test/registry.js`: 440 bodies replayed to the bit). `SEAT.on` false builds as before.
 
 **What it did:** 70 clusters past 1% → 6, the largest 2.7% (the arrow's beak, in its mantle's open front, which a mouth may be); the darter, the
@@ -409,7 +409,7 @@ hoop and the glim have their eyes. **The drag:** nothing new in the hand — a p
 again, so it slides on the skin and does not float or sink (`test/seat.js` throws every part of a body of each core a body's length up, half of it
 aside and past the nose, 87 parts, and finds each back on its body). Letting go of a part off the body still takes it off (round seven).
 
-**Not done:** the rigs (an arm crown ahead of its mantle stays there); a piece through another part (a leg through a fin) is held, not parted; the
+**Not done:** the rigs (an arm crown ahead of its mantle stays there: done, v11.478); a piece through another part (a leg through a fin) is held, not parted; the
 seat holds a piece where it touches, not where it would look best (a ring of eyes pulled in sits where its nearest corner met the skin).
 
 ## Tenth round (29 Nov 2026, v11.252): the hand, the breath, the stage
@@ -542,7 +542,8 @@ Built (creatures_spec.js `PARTS.limb` anew, `limbShape`, `limbBloom`, `limbCopy`
 `crtLimbPlace`, the drop; shell.html `#crt-limb`):
 - **On the skin under the hand.** The drop puts the root on the mesh's own point under the cursor and aims it off the skin there (the face's
   normal, leaned forward by the style's `fw`); a drag slides it over the mesh, the aim turning as the normal turns. A root is where it was put; only
-  the lab's default place is still found on the ellipse.
+  the lab's default place is still found on the ellipse. (v11.478: where it was put if that is on the body; off it, by numbers written or bred, it is on
+  the nearest of it, its aim as given.)
 - **Its own shape.** `yaw` and `pitch` (degrees) aim it; `twist` turns the way it bends about its aim; `curl` is its curve (0 straight); `segs`
   its count; `ws` each segment's own width, root first (none: `w` and the `taper`); `fill` how much of its segment a box covers.
 - **Copies:** `mirror` (the pair) or `ring` (n round the body's long axis at `ringY`, every copy alike). A feeding ring blooms about its centre on

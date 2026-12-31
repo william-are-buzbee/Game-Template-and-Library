@@ -94,9 +94,10 @@ function palKey(id){return PAL_OF[id]===undefined?id:PAL_OF[id];}
 const PLAN242=[{phi:-0.55,len:1.35,w:0.95},{phi:0.55,len:1.35,w:0.95},{phi:-1.3,len:0.5,w:1.7,sp:0.7},{phi:1.3,len:0.5,w:1.7,sp:0.7},
   {phi:-2.05,len:0.5,w:1.7,sp:0.7},{phi:2.05,len:0.5,w:1.7,sp:0.7},{phi:-2.9,len:0.5,w:1.4,sp:-0.15},{phi:2.9,len:0.5,w:1.4,sp:-0.15}];
 // the mouth ring and beak at (0,y,z), radius R, facing +z
-function ringMouth(P,pal,y,z,R){P.push(part(G.cyl(R,R*1.15,R*0.7,8,true),0,y,z,pal.mouth,{r:[HPI,0,0]}));P.push(part(G.cone(R*0.38,R*0.9,4),0,y,z+R*0.35,pal.mouth,{r:[HPI,0,0]}));}
+function ringMouth(P,pal,y,z,R){P.push(part(G.pit([R*1.1,R*0.35],R*1.05,8,true),0,y,z,pal.mouth,{r:[HPI,0,0]}));P.push(part(G.cone(R*0.38,R*0.9,4),0,y,z+R*0.35,pal.mouth,{r:[HPI,0,0]}));}
 // the three-lobed skirt at z (one up, two down and out), lobes of height h and length L on a body of radius R; returns the meshes
-function skirtTrio(g,pal,z,R,h,L){const lobes=[];for(let i=0;i<3;i++){const G3=new THREE.Group();G3.position.set(0,0,z);G3.rotation.z=i*TAU/3;g.add(G3);const m=new THREE.Mesh(merge([part(G.box(R*0.14,h,L),0,R*0.45+h/2,0,pal.mantle||pal.top,{c2:pal.belly})]),MAT);G3.add(m);lobes.push(m);}return lobes;}
+function skirtTrio(g,pal,z,R,h,L,rz){const f=Math.min(R*0.45,(rz||R)*0.8),H=R*0.45+h-f; // rz: the body's radius there — each lobe's foot is in it (v11.478)
+  const lobes=[];for(let i=0;i<3;i++){const G3=new THREE.Group();G3.position.set(0,0,z);G3.rotation.z=i*TAU/3;g.add(G3);const m=new THREE.Mesh(merge([part(G.box(R*0.14,H,L),0,f+H/2,0,pal.mantle||pal.top,{c2:pal.belly})]),MAT);G3.add(m);lobes.push(m);}return lobes;}
 // The web wings (v11.371, made properly v11.378; LANDLIFE.md "How the ringmouths flew", FLIGHT.md "The body"): the four oar arms, two a side, with a web between them and run back
 // along the mantle. The first arm is the leading edge, out past a wrist at WING.wr of the half span to the tip; the second runs back through the web to its trailing edge at WING.fb;
 // between them the arm's side fingers (the cirri of a deep octopus) stiffen the web, drawn as its darker lines.
@@ -191,14 +192,14 @@ function coilShell(S,pal,o){
 function mouthArms(g,pal,z,r,len,n,w,segs,capG){ // capG: where the cap goes (the spec's body frame, so it sways with the hull; the rig stays in g)
   // the mouth: n short stiff tentacles on a ring of radius r at z, converging to a point len ahead at rest (the ring's curve carries
   // each tip to the axis), blooming on the bite. The same chain rig as a ringmouth's arms, stiffer; ringPose every frame from open().
-  const rig=armRing(g,n,z,r,len,w,pal.top,segs,-r/len,{ks:150,damp:14,cosMax:0.85,c2:pal.belly,taper:0.68,phase:0.5});for(const c of rig.chains)c.mouth=true; // mouth (v11.92): physics.js draws these to the struck point on the prey's surface, and only inside the mouth's cone — never to its centre through the head
+  const rig=armRing(g,n,z,r,len,w,pal.top,segs,-r/len,{ks:150,damp:14,cosMax:0.85,c2:pal.belly,taper:0.68,phase:0.5});for(const c of rig.chains){c.mouth=true;c.dz/=Math.sqrt(1+c.curve*c.curve);}ringPose(rig,0.3,0,0,0);rigRest(rig); // dz (v11.478): the points at rest as far apart as the links hold them, or a petal seen at rest had water between its root and its tip (creatures_spec.js PARTS.limb). mouth (v11.92): physics.js draws these to the struck point on the prey's surface, and only inside the mouth's cone — never to its centre through the head
   // the nose: a rounded cap the tentacles grow out of (the lathe is open at its front, and single-sided: without it you see into the
   // hull between the arms — seen v11.8.8), with the dark mouth at its centre, seen open
   mouthCap(capG||g,pal,z,r,len);
   return {rig:rig,open:(k,t)=>ringPose(rig,k*0.7,0,t||0)};
 }
 // the petals' nose cap and the dark mouth at its centre, seen open (the mouth style `hole` alone, v11.256: its petals placed as appendages)
-function mouthCap(parent,pal,z,r,len){parent.add(new THREE.Mesh(merge([part(G.sph(r*1.12,8,6),0,0,z-r*0.15,pal.top,{s:[1,1,0.62],c2:pal.belly}),part(G.sph(r*0.55,6,5),0,0,z+len*0.18,pal.mouth||pal.band,{s:[1,1,0.6]})]),MAT));}
+function mouthCap(parent,pal,z,r,len){const m=new THREE.Mesh(merge([part(G.sph(r*1.12,8,6),0,0,z-r*0.15,pal.top,{s:[1,1,0.62],c2:pal.belly}),part(G.sph(r*0.55,6,5),0,0,z+len*0.18,pal.mouth||pal.band,{s:[1,1,0.6]})]),MAT);m.userData.still=true;parent.add(m);} // still: the ring's hook does not move it, so it may hold (creatures_spec.js the seat, v11.478)
 // The slowblood eyes (v11.8.6–7, the person): a ring of six small dark eyes round the head at z (the species' 360° function), and on
 // predators two of them carried forward and made big on lobes of the head's own flesh with room behind (a hammerhead's extension,
 // not a stalk), a darker pupil you see only close. Dark on dark: readable up close, unreadable fuzzed. No band (v11.8.7).
@@ -228,6 +229,21 @@ function profR(prof){return (z)=>{for(let i=1;i<prof.length;i++){const a=prof[i-
 // back), each a box with a narrower joint box in the joint colour behind it. y(u): the centreline height. Parts pushed to P.
 function trunk(P,pal,n,z0,z1,w,h,y,tilt){const L=(z0-z1)/n;for(let k=0;k<n;k++){const u=(k+0.5)/n,z=z0-(k+0.5)*L,ww=w(u),hh=h(u),yy=y?y(u):0;P.push(part(G.box(ww,hh,L*0.78),0,yy,z,pal.top,tilt?{c2:pal.belly,r:[tilt(u),0,0]}:{c2:pal.belly}));
   if(k<n-1){const uj=(k+1)/n;P.push(part(G.box(ww*0.8,hh*0.8,L*0.34),0,tilt?y(uj):yy,z-L*0.5,pal.joint,tilt?{r:[tilt(uj),0,0]}:undefined));}}} // tilt (v11.246, the spine): a bent trunk's plates and joints pitch along it, each joint on the bend where it falls
+// Two solids of a hull that do not meet, joined (v11.478): a box in the joint colour from inside the one to inside the other, narrower than either, as
+// the joints between a trunk's plates are. a, b: {y, z, w, h, l} boxes on the midline; b may be round (an ellipsoid). Nothing where they meet already
+function neck(P,pal,a,b){
+  const c=(v,m,r)=>Math.max(m-r,Math.min(m+r,v)),qy=c(b.y,a.y,a.h/2)-b.y,qz=c(b.z,a.z,a.l/2)-b.z; // a's nearest to b's middle
+  if(b.round?Math.pow(qy*2/b.h,2)+Math.pow(qz*2/b.l,2)<0.7:Math.abs(qy)<b.h/2&&Math.abs(qz)<b.l/2)return;
+  const top=Math.min(a.y+a.h/2,b.y+b.h/2),bot=Math.max(a.y-a.h/2,b.y-b.h/2),sg=a.z>b.z?1:-1,in_=o=>o.l*(o.round?0.3:0.35),z0=b.z+sg*in_(b),z1=a.z-sg*in_(a),lv=top-bot>0.3*Math.min(a.h,b.h); // level where their heights overlap, else from the one's middle to the other's
+  const w=0.8*Math.min(a.w,b.w),h=0.8*(lv?top-bot:Math.min(a.h,b.h)),y0=lv?(top+bot)/2:b.y,y1=lv?y0:a.y,d=V3(0,y1-y0,z1-z0);
+  P.push(part(G.box(w,h,d.length()),0,(y0+y1)/2,(z0+z1)/2,pal.joint||pal.top,{r:[Math.atan2(y0-y1,z1-z0),0,0]}));
+}
+// A side's legs swung as one mesh, every one at its own hip (v11.478): the hips are a line along the body at (±x, y), and the swing fore and aft is a
+// shear — each point goes by its height under the hips — so no hip moves and no foot leaves the ground it stands on; turned about the body's axis, as to
+// v11.478, the hips of the cinder's fore and hind legs went up and down out of its side. up: the turn about the hips' line (the hook's drop). The mesh's
+// place (the seat's) is kept in its position
+function legSwing(m,x,y,up,k){const e=m.matrix.elements,p=m.position,hx=m.userData.sx*x,c=Math.cos(up),s=Math.sin(up);m.matrixAutoUpdate=false;m.matrixWorldNeedsUpdate=true;
+  e[0]=c;e[1]=s;e[2]=0;e[4]=-s;e[5]=c;e[6]=k;e[8]=0;e[9]=0;e[10]=1;e[12]=p.x+hx-c*hx+s*y;e[13]=p.y+y-s*hx-c*y;e[14]=p.z-k*y;}
 // A two-segment leg (hingeshells): the hip at (x,y,z), the knee at hip+(kx,ky,kz) with a joint knob, the foot at hip+(fx,fy,fz);
 // w thick. hook: a claw of that length curving from the foot toward -y.
 function leg(P,pal,x,y,z,kx,ky,kz,fx,fy,fz,w,hook){
@@ -242,8 +258,8 @@ function leg(P,pal,x,y,z,kx,ky,kz,fx,fy,fz,w,hook){
 // it, the caller phases its siblings for the metachronal wave. Returns the mesh.
 function flapRow(g,pal,n,k0,every,sx,px,py,z0,z1,len,w,th,rake,hw){
   const P=[],a=sx*rake;
-  for(let k=k0;k<n;k+=every){const u=(k+0.5)/n,z=z0+(z1-z0)*u,L=len*(0.5+0.5*Math.sin(u*Math.PI)),X=sx*L/2,rx=sx*(hw(u)-px);
-    P.push(part(G.box(L+0.2,th,w*(0.75+0.25*Math.sin(u*Math.PI))),rx+X*Math.cos(a),0,z-X*Math.sin(a),pal.flap,{r:[0,a,0],c2:pal.belly}));}
+  for(let k=k0;k<n;k+=every){const u=(k+0.5)/n,z=z0+(z1-z0)*u,L=len*(0.5+0.5*Math.sin(u*Math.PI)),r=hw(u,z)-px,e=Math.max(0.1,r/Math.cos(a)),X=sx*(L+0.1-e)/2; // e: in from the side to the hinge (v11.478; 0.1 before), so the beat turns the root in the body instead of lifting it out
+    P.push(part(G.box(L+0.1+e,th,w*(0.75+0.25*Math.sin(u*Math.PI))),sx*r+X*Math.cos(a),0,z-X*Math.sin(a),pal.flap,{r:[0,a,0],c2:pal.belly}));}
   const m=new THREE.Mesh(merge(P),MAT);m.position.set(sx*px,py,0);m.userData.sx=sx;m.userData.ph=k0/every;g.add(m);return m;
 }
 // the flap wave: three phases down each side, damped when still
@@ -264,9 +280,9 @@ function valves(g,pal,z0,z1,w,y,th){
 function comb(P,pal,x,y,z,n,w,len){for(let i=0;i<n;i++){const u=n>1?i/(n-1)-0.5:0;P.push(part(G.box(len*0.14,len*0.3,len),x+u*w,y-len*0.15,z+len*0.45,pal.joint,{r:[0.55,u*0.7,0]}));}}
 // The mouth of the anomalocarids: a ring of plates at (0,y,z), radius R — facing down (under the head), or forward (front: on the
 // head's face, the axis z).
-function mouthRing(P,pal,y,z,R,front){
-  if(front){P.push(part(G.cyl(R,R*1.1,R*0.35,14,true),0,y,z,pal.belly,{r:[HPI,0,0]}));for(let i=0;i<14;i++){const a=i/14*TAU;P.push(part(G.box(R*0.2,R*0.28,R*0.7),Math.cos(a)*R*0.62,y+Math.sin(a)*R*0.62,z+R*0.15,pal.joint,{r:[0,0,a]}));}return;}
-  P.push(part(G.cyl(R,R*1.1,R*0.35,14,true),0,y,z,pal.belly));for(let i=0;i<14;i++){const a=i/14*TAU;P.push(part(G.box(R*0.28,R*0.2,R*0.8),Math.cos(a)*R*0.62,y-R*0.1,z+Math.sin(a)*R*0.62,pal.joint,{r:[0,HPI-a,0]}));}
+function mouthRing(P,pal,y,z,R,front){ // the plates in a cup (v11.478: in a ring open at both ends, which showed the water through itself wherever it stood proud of the head, and round a proboscis hung on nothing)
+  if(front){P.push(part(G.pit([R*1.1,R*0.175],R*0.9,14,true),0,y,z,pal.belly,{r:[HPI,0,0]}));for(let i=0;i<14;i++){const a=i/14*TAU;P.push(part(G.box(R*0.2,R*0.28,R*0.7),Math.cos(a)*R*0.62,y+Math.sin(a)*R*0.62,z+R*0.15,pal.joint,{r:[0,0,a]}));}return;}
+  P.push(part(G.pit([R*1.1,R*0.175],R*0.9,14,true),0,y,z,pal.belly,{r:[Math.PI,0,0]}));for(let i=0;i<14;i++){const a=i/14*TAU;P.push(part(G.box(R*0.28,R*0.2,R*0.8),Math.cos(a)*R*0.62,y-R*0.1,z+Math.sin(a)*R*0.62,pal.joint,{r:[0,HPI-a,0]}));}
 }
 // The remaining hand builders went in v11.25: every species of the roster is a spec in creatures_spec.js (SPECS); the kit above is what
 // they compile from. The old builders are kept out of the repo (a session copy served test/ident.js).
