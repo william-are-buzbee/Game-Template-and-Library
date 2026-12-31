@@ -800,7 +800,7 @@ function* placeKind(ch,e,count,rng,opt){
 function* genChunk(i,j){yield* rbStep(genCell(i,j),false);}
 function* genCell(i,j){
   const rng=mulberry(((i*73856093)^(j*19349663)^0x5bd1e995)>>>0);
-  const ch=makeChunk(i,j);yield* ccWarm(ch.x0,ch.z0,ch.x0+CELL,ch.z0+CELL);yield* reefFind(ch);
+  const ch=makeChunk(i,j);yield* ccWarm(ch.x0,ch.z0,ch.x0+CELL,ch.z0+CELL);yield* ccRods(ch.x0,ch.z0,ch.x0+CELL,ch.z0+CELL);yield* reefFind(ch);
   for(let jj=0;jj<GR;jj++){sampleRow(ch,jj);if(jj%2===1)yield;} // two rows a step (v11.12): 98 samples at ~35 µs is 3.4 ms; six rows was 10 against a 6 ms budget
   const fine=yield* fineGrid(ch);finishGrid(ch);yield* buildTerrain(ch,fine);yield;
   // v11.22, the order: rock first (the structures' collision, the cliffs' ledges, the cell's blocks), then everything that grows, each
