@@ -263,10 +263,13 @@ function mouthAhead(c,tpos,k){const g=gripOf(c);if(!g||g.kind!=='jaw')return ahe
 // or at their reach (creatures_ai.js reachOf: the bodies' contact) — the touch alone took a flicker of 0.14 m radius so seldom that the arrows' kills in test/live.js fell by
 // two thirds; claws at their reach. To v11.183 arms bit at the centres' distance alone, whatever the arms were doing. The petals touching are not the bite: they reach 1.55 m on the ridge against its 0.89 m sphere, and a grazer 1.6 m beside the mouth of a
 // ridge passing at 15 m/s had three of six on it (test/combat.js §13's dodge) — a brush, not a bite; what made them a bumper was the push (creatures_ai.js updateCreatures)
+// a mouth of plates on tg: its place, from a step ago to now, against the capsules, its own width round it
+function platesOn(c,tg){const g=gripOf(c);if(c!==player){c.g.position.copy(c.pos);c.g.updateMatrix();}freshShapes(tg);const m=localToWorld(c,g.at,HP2),k=1/60,x=(c.vel.x-tg.vel.x)*k,y=(c.vel.y-tg.vel.y)*k,z=(c.vel.z-tg.vel.z)*k,R=gapeOf(c);for(const w of tg.shapesW||[])if(edgeGap(m.x-x,m.y-y,m.z-z,m.x,m.y,m.z,w.ax,w.ay,w.az,w.bx,w.by,w.bz)<w.r+R)return true;return false;}
 const LAND={arms:2}; // arms: chains touching the prey
 function landsOn(c,tg){const g=gripOf(c),felt=c.touchF>=frameNo-1&&c.grab===tg;
   if(g&&g.kind==='jaw')return mouthOn(c,tg,0)||(c.cWith===tg&&mouthOn(c,tg,headR(c),STRIKE.bump));
   if(g&&g.kind==='arms'&&felt&&c.armT>=LAND.arms)return true;
+  if(g&&g.kind==='claws'&&edgeOf(c)==='shred')return platesOn(c,tg); // v11.NNN: a mouth of plates and no more bites what is at it (the hook)
   return c.pos.distanceTo(tg===player?player.pos:tg.pos)<reachOf(c,tg);}
 // where the prey will be: its velocity led by the time to close, at most STRIKE.lead s (the chase's aim, and the point the lunge locks on)
 function aimAt(c,tg,out,sprint){const tp=tg===player?player.pos:tg.pos,tv=tg===player?player.vel:tg.vel,dist=c.pos.distanceTo(tp)||1,my=(c.def.top||c.def.speed||5)*(sprint?(c.def.sprint||1.3):1),along=((tp.x-c.pos.x)*tv.x+(tp.y-c.pos.y)*tv.y+(tp.z-c.pos.z)*tv.z)/dist,tt=Math.min(STRIKE.lead,dist/Math.max(1,my-along));return out.copy(tp).addScaledVector(tv,tt);} // led by the time to close at the closing speed (the prey's speed away taken off; the lunge at the sprint)
@@ -310,6 +313,7 @@ function startHold(a,b,hit,dp,eat){ // hit (v11.NNN, weapons.js WH): where a dra
   if(h.fix)b.clasp=true; // in a drawn weapon it keeps the way it lay when it was taken (weapons.js wpnFix), and what carries it along does not turn it
   holds.push(h);a.hold=h;b.held=(b.held||0)+1;impact(a,b);
   if(eat){h.biteT=1e9;hitFx(b,a,h.at,3);return h;} // the mouth has it when it is there
+  if(h.wpn&&h.wpn.rig&&a!==player){h.biteT=0.1;h.doom=fatal(h);if(h.doom)h.biteT=CLAMP;hitFx(b,a,h.at,3);thump(0.3,90,40,b===player?null:wb,0.8,0.06);return h;} // whips cut nothing: the first bite is the mouth's, when they have brought it there (updateHolds)
   if(g.kind==='arms')thump(0.3,90,40,b===player?null:wb,0.8,0.06);else if(a!==player&&fatal(h)){h.doom=true;h.biteT=CLAMP;thump(0.45,80,35,b===player?null:wb,1,0.08);}else afterBite(h,biteOn(h,false)); // the clamp is a jaw's or claws' first bite (v11.91: through the covering or a bruise); the arms only take hold
   return holds.indexOf(h)>=0?h:null;
 }
@@ -384,7 +388,7 @@ function updateHolds(dt){
       if(h.swallowT>0){h.swallowT-=dt;if(h.swallowT<=0){killBy(h,'swallowed');continue;}}}
     // the bites, on the hold's clock (the player bites by hand: playerBite). v11.91: each is the edge on the body where the hold is (biteOn); a severed limb
     // is a mouthful — a moment, the target kept. A swallowing mouth does not bite: it is full
-    if(a!==P&&!(h.swallowT>0)){h.biteT-=dt;if(h.biteT<=0){h.biteT=K.cd;h.doom=false;const r=biteOn(h,h.pinned);if(holds.indexOf(h)<0)continue;
+    if(a!==P&&!(h.swallowT>0)){h.biteT-=dt;if(h.biteT<=0&&!(h.wpn&&h.wpn.rig&&h.wpn.u<1)){h.biteT=K.cd;h.doom=false;const r=biteOn(h,h.pinned);if(holds.indexOf(h)<0)continue;
       if(!h.bit){h.bit=true;envenom(a,b);} // the first bite in the hold carries the holder's venom, if it has one (COMBAT.md §3b)
       afterBite(h,r);}}
   }
