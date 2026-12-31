@@ -36,6 +36,7 @@ creatures_defs
 audio
 creatures_ai
 chunks
+sanded
 ecology
 far
 rockfoam

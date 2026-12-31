@@ -166,6 +166,7 @@ dist.js; `archive/` old docs kept whole; `parked/` code kept out of the game, un
 | creatures_defs.js | `DEFS` (roles, behaviour, `defPhysics`), `SPAWN`, `ROSTER` |
 | creatures_ai.js | spawning, LOD, behaviour by role, hunger, the clock and the risk (v11.228), carcasses, eggs, the frame's update |
 | chunks.js | cell streaming: grid, terrain, flora placement (`settleOn`, `clearOf`), the pools `POOLS`, solids, spawns, culling, `ORIGIN` |
+| sanded.js | the loose ground against what lies on it (v11.472, `ROCKS.md` "The bank"): a boulder's bank of sand, its lee tail and trough, the silt on its flat faces, the grit at its foot; `SND` its knobs. On the end of the cell's own ground mesh |
 | ecology.js | the ledger `POP`: capacity, the off-screen model, births owed; the fine box and coarse patches |
 | far.js | past the cells: far terrain, the apron, big structures, impostors, the water and floor maps (`wmAt`) |
 | rockfoam.js | the water round a rock: what stands through the surface near the eye, its outline at the water, and the foam and spray the waves make at it (v11.471, `DESIGN.md` "The water round a rock") |
