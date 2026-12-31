@@ -169,7 +169,7 @@ const surfaceU={uSss:{value:new THREE.Vector3(0,0,0)},uRefr:{value:refrTex},uRef
 // uRain: rain 0..1 — bright specks where drops hit the water; uBody: the topside's body alpha (SURF_BODY). The reflected sky (uSkyR to v11.44) is skyLite
 // of the reflected direction now (REFL_FACET, above). The sky as the window and the topside see it — skyLite, and skyFar with the haze to infinity — lives in
 // scene.js since v11.45 (the air's fog converges to it too) and reads the sky's shared uniforms (uSkA..uSkF, written by pushSky); SKY_FS is its reference.
-// WFACE, a wave's face (v11.474; report #469, in a gale, and v11.468's #464 and #465): a level ray that goes in by the face of a wave stays in the water, and the chop has scrambled what it carries (SCAT), so there
+// WFACE, a wave's face (v11.475; report #469, in a gale, and v11.468's #464 and #465): a level ray that goes in by the face of a wave stays in the water, and the chop has scrambled what it carries (SCAT), so there
 // the surface is the water's own colour whole and nothing behind it shows: the far sea's haze as a pale line at the horizon's height, the shore's shoal as a dark strip under it. How much of a face
 // a point is, by how far up it stands from the waves' mean toward the eye's level, `up`: none on a flat sea or from a height, whole on a crest that stands to the eye; all of it from an
 // eye within `low` × the chop of the mean, or under it, in a trough. Down to SCAT[0] under level, gone by twice that: nearer than that a shoal is seen through the face, as it should be

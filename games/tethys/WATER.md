@@ -540,7 +540,7 @@ It is one line in one place, and a commit of its own.
 
 test/seahue.js holds both: the water's hue from the air, before the sky, against its hue from below, in three places; and the mirrored share against Fresnel's exact law over a rough sea's slopes, in the trades and in a calm.
 
-## Part 9 — through a wave, from its trough (v11.468, 30 Dec 2026; v11.474, 31 Dec)
+## Part 9 — through a wave, from its trough (v11.468, 30 Dec 2026; v11.475, 31 Dec)
 
 The person, 30 Dec 2026: *"F9 has a bug when you're looking through a wave and see visual bugs"*, and in a storm: *"effect is more pronounced"*. Reports #464 (`at(-19628,-1.1,8568,-1.82,0.04,38.53)`) and #465 (`at(-19439,-0.3,8748,-2.9,-0.11,64.11)`; the
 camera's own height there is 1.7 m). And on 31 Dec, of the first fix: *"it looks like it's fixed- just a small issue with the white horizon showing through during a gale"*, report #469 (`at(-18667,3,9664,-1.94,-0.13,64.9)`).
@@ -556,7 +556,7 @@ crests are higher still. Half the sea's rules take the tide's level for where th
 | a thin pale line straight across the wave at the horizon's height, and the water another shade above it than below (#469) | Above the horizon's height the surface was already opaque, in the water's colour (v11.291), but read at the wave, 25 m on. Under it one sees what is behind, the fog's colour read 260 m on, and palest just there: the haze at the far shore's foot, the far water |
 
 **Built.** For the first two (v11.468): the dome's land test is asked only from over the tide, its wave test only from over the waves' mean (atmosphere.js `waterDome`), and the disc lies at the tide or `HZ_LOW`, 0.1 m, under the eye, whichever is lower (horizon.js
-`hzLevel`). For the others (v11.474) one rule in the surface (atmosphere.js `WFACE`): a level ray that goes in by a wave's face meets the water's own colour, whole, and nothing behind it. How much of a face a point is goes by how far up it stands from the waves' mean toward the
+`hzLevel`). For the others (v11.475) one rule in the surface (atmosphere.js `WFACE`): a level ray that goes in by a wave's face meets the water's own colour, whole, and nothing behind it. How much of a face a point is goes by how far up it stands from the waves' mean toward the
 eye's level (none by a quarter, whole by six tenths), so a flat sea has none, nor has any sea from a height; from an eye within 0.4 m × the chop of the mean, or under it, all of it is. It holds down to `SCAT`'s first angle under level, 3.4° in the trades and 5° in the gale,
 where the chop has scrambled everything already, and is gone by twice that. The colour is read as far on as the fog reads it, and level at the most, so it is one above the line and below.
 
