@@ -22,6 +22,7 @@ const WPN={claws:{draw:0.12,out:0.15,stay:0.12,back:0.4,ref:1.2},spears:{draw:0.
   rush:0.15, // s: how much longer a hunter's rush may run than its strike did, its claws open, before they shut on water
   give:0.3,swing:4, // rad, rad/s: how far what is held in it can turn from the way it lay when it was taken, and how fast the grip brings a lighter body back to that
   grip:1.5, // of its stroke a second: how fast a claw closes after what is slipping in it
+  mouth:0.8, // m: what is this near the front of the trunk is at the mouth
   out:0.12}; // m: a point that has gone back this close to the skin is out
 const EDGES=new WeakMap(); // geometry → its segment (a build's geometry is shared by its kind)
 // the segment of a drawn piece, in the piece's own frame: along the vertices' longest axis, end to end, the end nearer its joint first (the frame's origin is the joint); the radius the
@@ -33,7 +34,7 @@ function edgeFit(geo){let E=EDGES.get(geo);if(E)return E;const A=geo.attributes.
   if(hyp2(mx+ux*lo,my+uy*lo)+Math.abs(mz+uz*lo)>hyp2(mx+ux*hi,my+uy*hi)+Math.abs(mz+uz*hi)){ux=-ux;uy=-uy;uz=-uz;const q=lo;lo=-hi;hi=-q;}
   E=new Float64Array([mx+ux*lo,my+uy*lo,mz+uz*lo,mx+ux*hi,my+uy*hi,mz+uz*hi,Math.sqrt(Math.max(0,s2/n))]);EDGES.set(geo,E);return E;}
 // the phases: 0 carried, 1 being drawn, 2 drawn and held so, 3 going out, 4 on what it met (or shut on water), 5 coming back
-class Wpn{constructor(o){const b=o.b;this.b=b;this.style='';this.arms=null;this.n=0;this.ph=0;this.phT=0;this.T=1;this.K=1;this.on=false;this.fresh=true;this.hit=0;this.click=false;this.cool=0;this.met=null;this.metT=0;this.len=0;this.far=0;this.swY=0;this.swZ=0;this.wound=null;
+class Wpn{constructor(o){const b=o.b;this.b=b;this.style='';this.arms=null;this.n=0;this.ph=0;this.phT=0;this.T=1;this.K=1;this.on=false;this.fresh=true;this.hit=0;this.click=false;this.cool=0;this.met=null;this.metT=0;this.len=0;this.far=0;this.front=0;this.swY=0;this.swZ=0;this.wound=null;
   let S=null;for(const r of b.built)if(r&&r.limbs&&WPN_POSE[r.limbs.style])S=r.limbs;const seg=[];if(S){this.style=S.style;this.arms=S.arms;S.arms.forEach((a,i)=>{for(const g of [a.A,a.B])if(g)for(const m of g.children)if(m.isMesh)seg.push({m:m,arm:i,low:g===a.B||!a.B});});}
   const n=this.n=seg.length;this.mesh=seg.map(s=>s.m);this.arm=new Int8Array(seg.map(s=>s.arm));this.low=new Int8Array(seg.map(s=>s.low?1:0));this.fit=seg.map(s=>edgeFit(s.m.geometry)); // low: the piece that bites (a claw's lower arm, the spear)
   this.loc=new Float64Array(n*6);this.now=new Float64Array(n*6);this.was=new Float64Array(n*6);this.path=new Float64Array(n*6*WPN.K); // its ends in the body's frame, in the world now and a step ago, and along the whole way it goes
@@ -42,7 +43,7 @@ class Wpn{constructor(o){const b=o.b;this.b=b;this.style='';this.arms=null;this.
   if(!n)return;const s=b.g.scale.x,R=WPN_POSE[this.style].rest;for(let i=0;i<2;i++){this.q[i*3]=R[0];this.q[i*3+1]=R[1];this.q[i*3+2]=R[2];}
   const D=WPN_POSE[this.style].drawn;for(let k=0;k<WPN.K;k++){for(let i=0;i<2;i++){this.q0[i*3]=D[0];this.q0[i*3+1]=D[1];this.q0[i*3+2]=D[2];this.stop[i]=1;this.p[i]=k/(WPN.K-1);}this.ph=3;wpnPose(this);wpnLocal(this);this.path.set(this.loc,k*n*6);}
   {let y=0,z=0,c=0;const k0=Math.round((WPN.K-1)*0.5),P=this.path;for(let j=0;j<n;j++)if(this.low[j]){const i=(k0*n+j)*6;y+=(P[i+1]+P[i+4])/2;z+=(P[i+2]+P[i+5])/2;c++;}this.swY=y/c*s;this.swZ=z/c*s;} // the middle of what bites, half way through: where a hunter wants its prey (m)
-  let far=0;for(let i=0;i<this.path.length;i+=3)far=Math.max(far,len3(this.path[i],this.path[i+1],this.path[i+2]));this.far=far*s;for(let j=0;j<n;j++){const f=this.fit[j];this.len+=len3(f[3]-f[0],f[4]-f[1],f[5]-f[2])*s*(this.arm[j]===0?1:0);}
+  let far=0;for(let i=0;i<this.path.length;i+=3)far=Math.max(far,len3(this.path[i],this.path[i+1],this.path[i+2]));this.far=far*s;for(const h of b.hit)this.front=Math.max(this.front,(Math.max(h.a[2],h.b[2])+h.r)*s);for(let j=0;j<n;j++){const f=this.fit[j];this.len+=len3(f[3]-f[0],f[4]-f[1],f[5]-f[2])*s*(this.arm[j]===0?1:0);}
   this.K=clamp(Math.sqrt(this.len/WPN[this.style].ref),0.6,1.6);this.ph=0;for(let i=0;i<2;i++){this.p[i]=0;for(let k=0;k<3;k++)this.q[i*3+k]=this.q0[i*3+k]=R[k];}wpnTurn(this);}}
 // the body's weapon as edges, made the first time it is asked for (and again when the player's body is another); null: it has none of these
 function wpnOf(o){let W=o.wpn;if(!W||W.b!==o.b){if(!o.b||!o.b.built)return null;W=o.wpn=new Wpn(o);}return W.n?W:null;}
@@ -157,7 +158,7 @@ function spearsStep(P,W,dt,want){const live=(W.ph>=2&&W.ph<=4)||(W.ph===1&&!W.cl
     for(const o of bodies){if(o===P||!o.alive||P.pos.distanceTo(o.pos)>W.far+bodyExt(o).hitB+0.6||!wpnSweep(P,W,i,o,dt,true))continue;
       const v=WH.vx*ax+WH.vy*ay+WH.vz*az,face=-(WH.nx*ax+WH.ny*ay+WH.nz*az);if(v<0.3||face<0.15)continue; // sideways, backwards, or along the skin: nothing for a point
       spearMeets(P,W,i,o,ax,ay,az,v,want);break;}}}
-function spearMeets(P,W,i,b,ax,ay,az,v,want){HP1.set(WH.x,WH.y,WH.z);const ci=WH.ci;if(gulps(b)){if(W.ph===3||v>WPN.slow){W.cool=0.4;W.hit=1;playerHits(P,b,HP1);}return;}
+function spearMeets(P,W,i,b,ax,ay,az,v,want){HP1.set(WH.x,WH.y,WH.z);const ci=WH.ci;if(gulps(b)){if(W.ph===3||v>WPN.slow){W.cool=0.4;W.hit=1;spearFry(P,b,ax,ay,az,v);}return;}
   const S=b.shapesW,r=S[ci].r,ma=massOf(P),mb=massOf(b),mu=ma*mb/(ma+mb),R=pointHolds(b,ci),F=W.ph===3?pointPush(P):0,vb=Math.max(0,(P.vel.x-b.vel.x)*ax+(P.vel.y-b.vel.y)*ay+(P.vel.z-b.vel.z)*az-WPN.slow),vl=W.ph===3?v:0,e=0.5*mu*vb*vb+0.5*Math.min(ma*WPN.limb,mb)*vl*vl,deep=F>=R?1e9:e/Math.max(1,R-F*0.5); // the bodies' closing with all their mass behind it, the limb's own with its share
   if(v<=WPN.slow||deep<WPN.thin*r){ // a push, or a covering it cannot get through: the two bodies meet at the point
     const ml=ma*WPN.limb,vw=clamp((P.vel.x-b.vel.x)*ax+(P.vel.y-b.vel.y)*ay+(P.vel.z-b.vel.z)*az,0,v),q=vw*(v>WPN.slow?1.15:0.5),p=(v-vw)*ml*mb/(ml+mb),sa=q*mb/(ma+mb)+p/ma,sb=q*ma/(ma+mb)+p/mb; // the bodies' closing taken off with all their mass, the limb's own way with its share
@@ -165,6 +166,10 @@ function spearMeets(P,W,i,b,ax,ay,az,v,want){HP1.set(WH.x,WH.y,WH.z);const ci=WH
     if(v>WPN.felt){W.cool=0.4;W.hit=1;P.nudgeT=0.15;(P.nudgeD||(P.nudgeD=V3())).copy(HP1).sub(P.pos).normalize();wpnStopped(b,ci);bruise(b,P,HP1);if(W.ph===3)wpnGo(W,4,WPN.spears.stay);}return;}
   W.hit=1;playerHits(P,b,HP1);W.inB[i]=b;W.inC[i]=ci;W.inD[i]=0;W.inM[i]=0;W.inS[i]=false;const q=worldToLocal(b,HP1,WQ);W.inL[i*3]=q[0];W.inL[i*3+1]=q[1];W.inL[i*3+2]=q[2];
   bloodBurst(HP1,5,cladeOf(b),1.2);hitFx(b,P,HP1,6);thump(0.45,110,40,HP1,1,0.05);}
+// what is small enough to eat is run through and left there dead, for the mouth to come to: the point is metres ahead of it (a claw is at the mouth, and what it shuts on goes in)
+function spearFry(P,b,ax,ay,az,v){P.nudgeT=0.15;(P.nudgeD||(P.nudgeD=V3())).copy(HP1).sub(P.pos).normalize();bloodBurst(HP1,6,cladeOf(b));hitFx(b,P,HP1,6);const u=Math.min(3,v*0.3);b.vel.copy(P.vel);b.vel.x+=ax*u;b.vel.y+=ay*u;b.vel.z+=az*u;kill(b,null,false);}
+// the small live thing at the mouth of a body whose weapon is not there: a click takes it as it takes a carcass (combat.js playerBite)
+function atMouth(P,W){HP1.set(0,0,W.front).applyQuaternion(P.g.quaternion).add(P.pos);let best=null,bd=WPN.mouth;for(const c of bodies){if(c===P||!c.alive||P.pos.distanceTo(c.pos)>W.far+2||!gulps(c))continue;freshShapes(c);for(const w of c.shapesW){const d=edgeGap(HP1.x,HP1.y,HP1.z,HP1.x,HP1.y,HP1.z,w.ax,w.ay,w.az,w.bx,w.by,w.bz)-w.r;if(d<bd){bd=d;best=c;}}}return best;}
 const WQ=[0,0,0],WE=V3();
 function spearIn(P,W,i,b,ax,ay,az,dt,want){const k=i*6,N=W.now,L=W.was,ci=W.inC[i];if(!b.alive||!b.shapesW){W.inB[i]=null;W.cool=0.4;return;}freshShapes(b);WQ[0]=W.inL[i*3];WQ[1]=W.inL[i*3+1];WQ[2]=W.inL[i*3+2];localToWorld(b,WQ,WE);
   const d=(N[k+3]-WE.x)*ax+(N[k+4]-WE.y)*ay+(N[k+5]-WE.z)*az,off=len3(N[k+3]-WE.x-ax*d,N[k+4]-WE.y-ay*d,N[k+5]-WE.z-az*d),r=b.shapesW[ci]?b.shapesW[ci].r:trunkR(b);if(P.hold&&P.hold.b===b)return; // held on it: as deep as it was when it stopped

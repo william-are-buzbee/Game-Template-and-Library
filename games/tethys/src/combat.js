@@ -544,8 +544,8 @@ function playerTarget(dead){const P=player;T3.set(0,0,1).applyQuaternion(P.g.qua
 // arms close on it for a moment as before; a bite on what holds you loosens its grip
 function playerBite(){
   const P=player;if(mode!=='play'||P.dead||P.withdrawn||P.biteCD>0)return;P.biteCD=0.5;thump(0.35,120,50,null,1.6,0.03);P.pulse=Math.max(P.pulse,0.6);P.snapT=0.1;
-  const W=P.hold?null:wpnWired(P);if(W&&!wpnClick(P,W)){P.biteCD=0.05;return;} // v11.NNN: the limb goes out, and what it meets it meets (weapons.js); the mouth still has a carcass
-  const best=P.hold?P.hold.b:playerTarget(true);if(!best||(W&&!best.dead))return;P.nudgeT=0.15;(P.nudgeD||(P.nudgeD=V3())).copy(best.pos).sub(P.pos).normalize(); // the camera nudged toward the bite (v11.53)
+  const W=P.hold?null:wpnWired(P);if(W&&!wpnClick(P,W)){P.biteCD=0.05;return;} // v11.NNN: the limb goes out, and what it meets it meets (weapons.js); the mouth still has a carcass, and what small thing is right at it
+  const fry=W&&W.style==='spears'?atMouth(P,W):null,best=P.hold?P.hold.b:fry||playerTarget(true);if(!best||(W&&!best.dead&&best!==fry))return;P.nudgeT=0.15;(P.nudgeD||(P.nudgeD=V3())).copy(best.pos).sub(P.pos).normalize(); // the camera nudged toward the bite (v11.53)
   T3.set(0,0,1).applyQuaternion(P.g.quaternion);
   if(best.dead){eatAt(P,best,EAT.bite);return;} // a carcass: a mouthful at the world's rate (v11.73: creatures_ai.js eatAt feeds the stomach, or sickens you on a poisoned body)
   if(gulps(best)){bloodBurst(best.pos,4,cladeOf(best));kill(best,player,true);return;} // eaten whole (v11.26: no respawn; the ledger is debited; v11.55: by the finback's gape, the beaks by mass; v11.73: kill feeds the stomach, or sickens you)
