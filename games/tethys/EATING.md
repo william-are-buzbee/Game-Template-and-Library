@@ -100,15 +100,19 @@ A dead animal is a body with a weight (tonnes of flesh, the number the rules had
 
 The person, first of all they named: *"Eating is unclear, like what the larger fatter fish are eating"*. That is the grazer, and it had no way to eat: it wandered over its food. By the rules it still takes nothing, so nobody's food changes.
 
-- **It goes to something that is there.** Within 90 m of the player, a grazer that is awake and not afraid picks a weed near it, swims to it, comes down and bites: head down, a pull, the head up level, three to five times, then a
-  swallow, and on to the next, a body's length or so away. Each has a beat of its own (1.4 s, more or less) and its own draws, none of them the sim's. With no weed at hand it scrapes the film off the ground.
+- **It goes to something that is there.** Within 90 m of the player, a grazer that is awake and not afraid picks a weed near it, one large enough to be seen rather than a tuft, and one of its leaves; swims to it, comes down and bites:
+  head down, the mouth shut on the leaves, a small jerk back with them, the head up level, three to five times, then a swallow, and on to the next, a body's length or so away. Each has a beat of its own (1.5 s, more or less) and its own
+  draws, none of them the sim's. With no weed at hand it scrapes the green off the ground, a hand's length further at each bite, and leaves a paler track as wide as its mouth.
+- **The plant gives.** It leans over to the mouth while the mouth has hold of it, and then springs back, shorter (`CROP.lean`, `hold`). A body swimming by pushes weeds aside (`updateDisturbers`), and a grazer's own bulk did that to its food:
+  every weed within two metres bent away from its mouth, and it was seen to bite bare ground. It does not while its head is down to a plant (`feedPart`).
 - **What each does** (`GRAZE`): the grazer crops; the rasp, the wedge and the cinder scrape the rock; the scuttle and the picker pick; the plough walks with its mouth in the sand; the tread walks with its row of combs in it. These two crouch to
   it (`SQUAT`), so that their feet stay on the ground: tipped forward alone, the tread's hind legs stood half a metre in the air.
-- **What is seen**: bits of the plant's own colour and dust of the ground's come off at the mouth, drift and settle; some go in; a swallow.
-- **What is left**: a weed is shorter by a sixth at a bite, never under half its height; a scraped place is paler; sand has a furrow. It stays while you are near and is gone when you have been 75 to 85 m away, sinking or growing back
-  over seconds.
+- **What is seen**: three leaves of the plant's own colour stand out of the grazer's mouth from one bite to the next and are drawn in; two or three cut ones sink, turning over. The tread rolls sand out from under its head on both sides, and
+  what has gone through it hangs behind for five to nine seconds: a low cloud to be seen from 25 m (fx.js kind 3). The plough does the same, smaller. The scrapers raise a little dust.
+- **What is left**: a weed is shorter by a sixth at a bite, never under half its height; a scraped place is paler; sand has a furrow, the tread's trail five side by side, one to a comb (three on the low tier). It stays while you are near and is gone when you have been 75 to 85 m away, sinking or growing back
+  over seconds. Which weeds are bitten is kept by the step (`cropsTick`), how they look by the frame: a grazer chooses by it.
 - **Nothing strips a reef.** Only weeds and turf are eaten (`CROP_ID`), never a coral, a crust or the tall forest, and of those three plants in ten, by their number in their tile, always the same ones (`sweet`). So a herd of twenty, however
-  long it stays, leaves seven weeds in ten as they grew and the other three half as tall. It has done that within some four minutes; in an hour it bites about HERDBITES times, mostly at the film after that.
+  long it stays, leaves seven weeds in ten as they grew and the other three half as tall. It has done that within some four minutes; in an hour it bites about HERDBITES times, more and more of them at the green on the ground.
 - By day the plough, the scuttle and the rasp mostly lie up, as they did; the time to see them eat is dusk.
 
 ## 5. Plankton
@@ -118,8 +122,12 @@ feeder circled in the cloud, and points went out one by one, anywhere in it.
 
 - **A speck is caught where the animal catches it**: on the arms of a net (veil, pall), on the teeth of two combs (comb, sifter), on the comb over the mouth (ram), in the ring (hoop). It is drawn in from ahead, sits there, is carried to the mouth
   and is gone inside it. No speck in the cloud goes out where it is.
-- **How it goes in** (`NETS`): a net's arms are emptied one after another; one comb, then the other, folds back under the head and is drawn off; the hoop's ring closes on what has gathered.
-- **The water behind is clearer.** Specks behind the feeder thin out and come in again ahead of it, faint at first, so there is something in front of it to watch it take. A cloud that is being fed in borrows the points no other cloud is using.
+- **How it goes in** (`NETS`). A comb gathers a row on its teeth, two or three dozen specks; then it folds back under the head, slowly, some three and a half seconds of it, the row is drawn along it into the mouth, and it swings out clean while the
+  other goes on. The veil fills its whole net and shuts it, everything on it sliding down to the beak, and opens it again. The hoop's ring closes on what has gathered; the ram's comb is drawn off as it fills. A large animal is slow about it, a
+  small one quick (`S.tk`). What is caught clumps: larger and more solid than a speck in the water, so that the row is to be seen from ten metres and more.
+- **Without a cloud a comb is folded away** under the head, and comes out when there is something to strain (`st.sv`).
+- **The water behind is clearer.** Specks behind the feeder thin out and come in again ahead of it, faint at first, so there is something in front of it to watch it take. A cloud that is being fed in near you is drawn with points of its own
+  (`SN_SWX`, 14 blocks of 75, 8 of 41 on the low tier, beside the one block every cloud has; shared out if several are fed in), small and many, and its other points are made as small (`SW_FINE`); with nobody feeding they are not drawn, moved or sent.
 - **How much** is the rules' (`filterIntake`) to the last figure. The cloud shows the share of its points its flesh leaves, as before.
 - The four nearest feeders within 80 m of the eye are followed; further off a cloud thins as it did.
 - **A school that picks** (darter, glim, flicker) takes a speck of the snow within a metre or so of one of them, every other frame at most, with a snap of the mouth.
@@ -130,5 +138,5 @@ feeder circled in the cloud, and points went out one by one, anywhere in it.
 One mesh for each body that has been cut into (`CUT_SLOTS`, 12, 6 on the low tier: the furthest gives its up), one pool of pieces for the whole sea (`BIT_N`, 90 and 40, a single draw), ten and five things being swallowed at once.
 Nothing is shown of a mouthful past 110 m; the weight goes the same. What an eater eats by the second is COMBAT's and ecology's, unchanged. The knobs are `EATEN`, `LIMP`, `REMAIN` and `WAYS` in `src/eating.js`.
 
-Grazing: a shortened weed is its own instance in the plants' pool, its height written smaller (`CROPS`, 220 and 80 at once); the marks are one mesh in the ground's own material (`MARKS`, 208 and 72, one draw); the bits are eating's pool, 90 and 40 now.
-Straining: no mesh and no draw, only where the snow's points are. The knobs are `GZ`, `GRAZE`, `CROP`, `MK` in `src/grazing.js` and `STR`, `NETS` in `src/straining.js`.
+Grazing: a shortened weed is its own instance in the plants' pool, its height written smaller (`CROPS`, 220 and 80 at once); the marks are one mesh in the ground's own material (`MARKS`, 208 and 72, one draw); the bits and leaves are eating's pool, 90 and 40 now; the sand is fx.js's, 1040 and 440 points.
+Straining: no mesh and no draw, only where the snow's points are, and the reserve at the end of them. The knobs are `GZ`, `GRAZE`, `CROP`, `MK` in `src/grazing.js` and `STR`, `NETS` in `src/straining.js`.
