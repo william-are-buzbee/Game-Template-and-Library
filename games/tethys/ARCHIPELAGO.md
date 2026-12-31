@@ -82,7 +82,7 @@ noise in v11.398. Seen by a study of 30 Dec 2026: ours from the waterline beside
 | what | how | knobs |
 |---|---|---|
 | flows in steps | the way down is a stack of sheets, each edge drawn out into tongues down the plain slope of the land (not down a cove's or a valley's wall), a levee behind its lip; nothing is dammed, so there is no closed hollow; they go round a cone | `LVS`, `lavaStep` |
-| cinder cones | thirteen, on the two rift arms and nowhere else: 40–143 m high, sides at 31°, a crater, most open down the slope; the old ones grassed over, the young ones red and black | region.js `RG_CNE`, `rgCones`; `coneAt` |
+| cinder cones | thirteen, on the two rift arms and nowhere else: 44–141 m high, sides at 31°, a crater, most open down the slope; the old ones grassed over, the young ones red and black | region.js `RG_CNE`, `rgCones`; `coneAt` |
 | valleys | each spot by the time since *its own* vent stopped building: the southern and eastern shields (0.7, 2.3 and 2.5 Myr) have great valleys and gulches, each as wide as its depth asks, the north-west that still grows has none | region.js `VNT`, `rgVentEnd`, `rgValleys` |
 | the scar | 194,000 years is too short for a valley on the dry side: its floor is whole. A valley that was there before it now ends in the air, in its headwall | `islandH`, the scars |
 
