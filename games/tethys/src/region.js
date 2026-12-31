@@ -893,6 +893,7 @@ const CC={on:true,places:[{id:'coast',isle:'m168',at:[1775,1560],dir:[0.7350334,
   deep:-31,foot:[-27.5,0.6], // columns go down so far; what fell from them lies against them so high, and so steep
   ent_:{d:15.5,wave:2.2,out:0.8,lean:1.9,len:30,split:0.34}, // the upper third: how deep it comes down from the top, how far that line wanders; how far it hangs over; how far its columns lean, over what length; how far each is split into two
   ent0:[-62,-36],            // inland of this the bare rock is all upper third, and too low to show two
+  sq:6,pad:[1.2,4],          // how far apart the places are at which it is kept how high the columns round there stand, for a body half as wide as the one, or as the other (ccHigh)
   in:[6.5,27],k:20,under:1.7,far:38}; // how far inside the last column the ground stays, near and far off (its points are 18 m apart there), how fast it comes up behind that, and how far under a broken top; and how far inside the edge a column no longer matters
 let CC_L=null,CC_OFF=0; // the places; and how the ground is asked: 1 without them, 2 as the far land has it, whose points are 18 m apart, so its ground stays farther inside, 3 as its level top is over all of it, for what the turf on it is
 const ccSpan=F=>{const U=[1e9,-1e9],V=[1e9,-1e9];for(const [u,v] of F.rim.concat(F.stair.p,F.stacks)){U[0]=Math.min(U[0],u-60);U[1]=Math.max(U[1],u+60);V[0]=Math.min(V[0],v-60);V[1]=Math.max(V[1],v+60);}const X=[1e9,-1e9],Z=[1e9,-1e9];for(const u of U)for(const v of V){const x=F.at[0]+F.dir[0]*u+F.dir[1]*v,z=F.at[1]+F.dir[1]*u-F.dir[0]*v;X[0]=Math.min(X[0],x);X[1]=Math.max(X[1],x);Z[0]=Math.min(Z[0],z);Z[1]=Math.max(Z[1],z);}return {U:U,V:V,X:X,Z:Z};};
@@ -942,7 +943,7 @@ const ccBank=(F,u,v,T,d)=>{const o=Math.max(0,-d);return T-ccFace(F,u,v)-F.bank*
 // how far in from the nearest break a point of the level top is: its edge, or the fallen corner, which reaches in under it
 const ccIn=(F,u,v,d)=>Math.min(d,Math.hypot(Math.max(0,F.corner[0]-12-u),Math.max(0,F.corner[1]-8-v)));
 function* ccWarm(x0,z0,x1,z1){if(!CC.on||x1<CC_B[0]||x0>CC_B[2]||z1<CC_B[1]||z0>CC_B[3])return;if(CC_L===null)ccAll();const m=34;for(const G of CC_L){const F=G.F,w=CC.p*8,d=w*0.866;for(let tj=0;tj<G.nz/8;tj++)for(let ti=0;ti<G.tx;ti++){if(G.t[tj*G.tx+ti])continue;const u=(G.i0+ti*8+4)*CC.p,v=(G.j0+tj*8+4)*CC.p*0.866,x=F.at[0]+F.dir[0]*u+F.dir[1]*v,z=F.at[1]+F.dir[1]*u-F.dir[0]*v;if(x<x0-m||x>x1+m||z<z0-m||z>z1+m||u<F.end-w||ccInside(F.rim,u,v)>CC.far+60)continue;ccTile(G,ti,tj);yield;}}}
-function ccAll(){CC_L=[];if(CC.on)for(const F of CC.places){const p=CC.p,q=p*0.866,{U,V}=ccSpan(F),i0=Math.floor(U[0]/p),j0=Math.floor(V[0]/q),nx=Math.ceil((U[1]/p-i0)/8),nz=Math.ceil((V[1]/q-j0)/8);CC_L.push({F:F,U:U,V:V,i0:i0,j0:j0,nx:nx*8,nz:nz*8,tx:nx,t:new Array(nx*nz).fill(null),lay:null});}}
+function ccAll(){CC_L=[];if(CC.on)for(const F of CC.places){const p=CC.p,q=p*0.866,{U,V}=ccSpan(F),i0=Math.floor(U[0]/p),j0=Math.floor(V[0]/q),nx=Math.ceil((U[1]/p-i0)/8),nz=Math.ceil((V[1]/q-j0)/8);CC_L.push({F:F,U:U,V:V,i0:i0,j0:j0,nx:nx*8,nz:nz*8,tx:nx,t:new Array(nx*nz).fill(null),lay:null,dm:null,rl:null,qx:Math.ceil((U[1]-U[0])/CC.sq)+1,q:new Float32Array(2*(Math.ceil((U[1]-U[0])/CC.sq)+1)*(Math.ceil((V[1]-V[0])/CC.sq)+1)).fill(NaN)});}}
 // a tile: 8 × 8 cells, their middles, their tops, the flow's top there and which they are
 // a whole column at the brow with fewer than three whole ones round it is a sliver of a big group whose rest has gone: it has gone too, to the highest of the broken ones beside it. By what each of them is by itself, so it is the same whoever asks first
 const CC_N=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
@@ -985,10 +986,15 @@ function ccAt(x,z,h){if(CC_L===null)ccAll();for(const G of CC_L){const F=G.F,X=x
     if(u<60){if(y>h-3){const f=1-smooth(F.fade[0],F.fade[1],u);h=smax(h,y>h?h+(y-h)*f:y,3*f+1e-4);}}else if(y>h)h=y; // it runs out into the land's own ground with no edge at all
   }
   return h;}
+// The highest top a body as wide as `pad` could meet at (u, v), by squares of CC.sq, each kept once asked: most that swim near the coast are far enough from every column, or over them, to be let go by this alone
+function ccHigh(G,u,v,pad){if(pad>CC.pad[1])return 1e9;const s=CC.sq,i=Math.floor((u-G.U[0])/s),j=Math.floor((v-G.V[0])/s),n=2*(j*G.qx+i),h=G.q[n+(pad>CC.pad[0]?1:0)];if(h===h)return h;
+  const F=G.F,mu=G.U[0]+(i+0.5)*s,mv=G.V[0]+(j+0.5)*s,p=CC.p,q=p*0.866,r=s*0.71+p*0.75+2.6+Math.max(ccFanBy(F,mu-s/2,mv+s/2),ccFanBy(F,mu+s/2,mv+s/2)),R=r+CC.pad[1],r0=r+CC.pad[0];let a=-1e3,b=-1e3;
+  for(let z=Math.max(0,Math.floor((mv-R)/q)-G.j0-1),z1=Math.min(G.nz-1,Math.ceil((mv+R)/q)-G.j0+1);z<=z1;z++)for(let x=Math.max(0,Math.floor((mu-R)/p)-G.i0-1),x1=Math.min(G.nx-1,Math.ceil((mu+R)/p)-G.i0+1);x<=x1;x++){const t=ccTile(G,x>>3,z>>3),e=(z&7)*8+(x&7),k=t.k[e];if(!k)continue;const d=Math.hypot(t.cu[e]-mu,t.cv[e]-mv);if(d>R)continue;const y=k===1?t.top[e]:t.lv[e]+1.5;if(y>b)b=y;if(d<=r0&&y>a)a=y;}
+  G.q[n]=a;G.q[n+1]=b;return pad>CC.pad[0]?b:a;}
 // the top a body can stand on at (x, z): the column's there, -1e3 where there is none; at height y, if that is given, in the cave its stump's
 // Where they lean it is asked at a height: from the flow's top, or from y, down to the top of the column that is there, and at that height again
 function ccFloor(x,z,y){if(CC_L===null)ccAll();for(const G of CC_L){const F=G.F,X=x-F.at[0],Z=z-F.at[1],u=X*F.dir[0]+Z*F.dir[1],v=X*F.dir[1]-Z*F.dir[0];if(u<F.end||u<G.U[0]||u>G.U[1]||v<G.V[0]||v>G.V[1])continue;
-    const T=ccTop(F,u,v),E=ccEnt(F,u,v,T),lean=v>12&&ccFanBy(F,u,v)>0;if((y===undefined||y>T-2)&&ccInside(F.rim,u,v)>14&&ccCell(G,u,v)&&CC_A.t.k[CC_A.e]>1)return T+0.12;
+    if(ccHigh(G,u,v,0)<-999)continue;const T=ccTop(F,u,v),E=ccEnt(F,u,v,T),lean=v>12&&ccFanBy(F,u,v)>0;if((y===undefined||y>T-2)&&ccInside(F.rim,u,v)>14&&ccCell(G,u,v)&&CC_A.t.k[CC_A.e]>1)return T+0.12;
     let at=y===undefined?T:Math.min(y,T),was=-1e3,wu=u,wv=v,from=1e3;for(let k=0;k<9;k++){ccUp(F,u,v,at);const t=ccCell(G,CC_O[0],CC_O[1]),e=CC_A.e,h=t===null||!t.k[e]?-1e3:y!==undefined&&ccHole(t,e)&&y<t.hi[e]?t.lo[e]:t.k[e]===1?t.top[e]:T+0.12;if(h<-999){was=h;if(at>E)at=E-0.1;else if(!lean||at<-24)break;else at-=8;continue;}if(was>-999&&h>was){if(h<from)was=h;else ccCell(G,wu,wv);break;}was=was<-999&&k&&h>at&&at<E-1?at:h;wu=CC_O[0];wv=CC_O[1];if(h>=at-0.05)break;from=at;at=h;} // from under it a leaning one's side is met, and not its top
     return was;}return -1e3;}
 // the records: shaped, the buried struck, the rest kept if their foot reaches the world; the floor's grid over the world and every kept record's land.
