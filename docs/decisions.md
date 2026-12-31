@@ -241,3 +241,13 @@ which found four repositories sharing no code, copying it instead (the same rand
     pull requests' number on the same day, and two were numbered again by hand. The person was offered *"giving each PR its own small changelog file and assigning the
     version number at merge"*, and said go ahead. The number is not assigned at the merge after all: `main` takes nothing but the person's merges, so nothing could
     write it there. The pull request's own number does the same job, being unique from the moment it opens. So versions jump from v11.40x to v11.43x, and have gaps.
+
+34. **A newer push stops the checks it replaces, and the browser tests are dealt by what they take now** (31 Dec 2026; the person: *"I am merging the
+    minute I can, these checks take ages. It takes me 45 minutes on Github to merge fully."*). A pull request alone took 25 to 37 minutes; six at once,
+    with a full run on `main` for every merge, shared GitHub's 20 machines and took up to 72. Two causes. `check.yml` never stopped a run that a newer push had
+    replaced: now there is one run for a pull request and one for `main`, whose newest run holds every merge before it (a merge's own run can show
+    "cancelled" for that reason; the last one is the one to read). If that one fails after several merges, the merges since the last green are the suspects. And
+    `test/browsers.js` dealt Tethys's browser tests by seconds measured on 26 Dec, before the reefs: one machine had 35 minutes, and three stood empty after 5,
+    because each view of horizon_page had one to itself (30, above). With the seconds of four runs of 31 Dec, and those views going first on their machines
+    instead of alone, the longest has 23: `test/depth_page.js` by itself, so the next gain is splitting that test and motion's `deck`, `body` and
+    `ring`. Every test still runs. The seconds go stale as the world grows: measure them again when the longest part's log says it is well over.

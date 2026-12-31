@@ -1,6 +1,6 @@
 # COMBAT.md — injury as states, not numbers
 
-**Status: designed and built in full 15 Sep 2026 (passes 1, 2, 4, 3: v11.54–v11.57); §10 passes A–C built v11.91–93 (24–25 Sep 2026); §11 (19 Nov 2026) the hunt as it plays — pass 1 built v11.184, passes 2–4 designed** (pass 1: the edge and the covering read off the spec, the hold knows what it is on, no capsule past the nose; pass 2: no hit points — the gape, the pin and the placed act, wounds that bleed and slow, paralysis and the sting, autotomy, death ends the slot's animal; pass 4: hunters read blood, the strike's miss rule, injuries in the save, the poison by feeding; pass 3: the wound as a spec edit — a tail torn off, the body re-derived, the stump and the regrowth; the numbers in DESIGN Combat). §7 has what the matrix found; §8 the passes as built. **§10 (24 Sep 2026): the physics pass — A and B built v11.91–92, C–D designed** — the person's report after hours as the finback, the cause of each point in the code, and passes A–D (the wound and the blood; contact and the hold; the edge's work; predator behaviour); it strikes §4's "bleeding never kills", `MISS`, `PIN.t`, the reach sphere and the verdict table. Replaces the hit-point half of v11.31 (DESIGN Combat): the hold, the rope, the struggle by
+**Status: designed and built in full 15 Sep 2026 (passes 1, 2, 4, 3: v11.54–v11.57); §10 passes A–C built v11.91–93 (24–25 Sep 2026); §11 (19 Nov 2026) the hunt as it plays — passes 1 and 4 built v11.184 and v11.231; §12 (31 Dec 2026) the arms, built v11.486** (pass 1: the edge and the covering read off the spec, the hold knows what it is on, no capsule past the nose; pass 2: no hit points — the gape, the pin and the placed act, wounds that bleed and slow, paralysis and the sting, autotomy, death ends the slot's animal; pass 4: hunters read blood, the strike's miss rule, injuries in the save, the poison by feeding; pass 3: the wound as a spec edit — a tail torn off, the body re-derived, the stump and the regrowth; the numbers in DESIGN Combat). §7 has what the matrix found; §8 the passes as built. **§10 (24 Sep 2026): the physics pass — A and B built v11.91–92, C–D designed** — the person's report after hours as the finback, the cause of each point in the code, and passes A–D (the wound and the blood; contact and the hold; the edge's work; predator behaviour); it strikes §4's "bleeding never kills", `MISS`, `PIN.t`, the reach sphere and the verdict table. Replaces the hit-point half of v11.31 (DESIGN Combat): the hold, the rope, the struggle by
 mass, the blood and the debris stay; `hp`, `dmg`, the bite clock's damage share and the bleed-as-hp-loss go. The person's ask, in
 their words: "instead of taking damage from a skewer, you are actually physically skewered, and die"; "instead of taking damage from a
 bite, you mostly just die from the bite"; dismemberment; "a realistic and believable combat system that is as scary and freaky as real
@@ -225,7 +225,7 @@ gape by geometry. Findings, for the person:
 3. **Cutting petals for the finback:** born with them (the finback is the roster's fast hunter) or a creator choice later? The roster's
    slowblood hunters (ridge, eel, abyssal) get them either way.
    **Answered 15 Sep 2026: later, by the creator.** The default slowblood swallows; blades on the petals are derived, in the lineages that
-   take prey past their gape (ridge, abyssal, basker; the eel's knot is its thrash). A 3.5 m swimmer has a diet that fits whole; it earns
+   take prey past their gape (ridge, abyssal, basker; the eel's shake and haul is its thrash, §12). A 3.5 m swimmer has a diet that fits whole; it earns
    the edge when it is big enough to take pieces from a grazer. Until then its answer to the ridge is the sprint and the blow.
    *24 Sep 2026: widened — the edge is the clade's, a real thing in the lines that have it, not a default (§10.9, 2).*
 4. **The rasp as a player path** (latch on a basker and feed): a fourth playable, or the rasp's own thing? Not now, but it decides
@@ -317,7 +317,7 @@ of the body's mass × the body's food, so the census does not move.
   its own thrust. The struggle is a body thrashing in the jaws, not a body sliding round a sphere.
 - **The holder does what its build does**, not the chase (it has the prey):
   - a cutting edge **shakes** — the head yawed ±25° at its tail-beat rate; the prey's inertia is the anvil and the edge saws (§10.5);
-  - a chain body **rolls** — the eel spins on its long axis or knots its tail round to brace; the same shear;
+  - a chain body **shakes and hauls** with its front half, its tail lying still behind it (§12, v11.486; v11.93 to v11.481 it rolled on its long axis);
   - a plain jaw **clamps and waits** — until the held is subdued, then swallows it if the gape takes it, else lets go;
   - arms **reel in** — the held is drawn to the beak, which goes for the nape once it is subdued (§3, as built);
   - claws **pull** — the hingeshell backs off holding a limb, the limb tears at its root when the pull passes the root's strength
@@ -329,6 +329,12 @@ of the body's mass × the body's food, so the census does not move.
 - **A swallow takes time**: 1 + 4 × (the held's length ÷ the swallower's) seconds (the ridge on the finback, 2.6 s), the held in the mouth
   with the grip doubled. A spined body stings the swallower (as built); one that tears free mid-swallow keeps the wound where it was held.
   The swallowed death is seen coming.
+- **The jaws shut before they cut (v11.481).** A jaw's or claws' clamp is its first bite, and one that kills — the vitals opened, or the piece that tears the
+  body apart — is held `CLAMP` 0.9 s first (`fatal`, `h.doom`). A ridge killed the finback on the frame it touched it, so the screen went to the death with
+  nothing seen of what had done it. 0.9 s is what arms have always taken to the beak's first bite (`GRIP.arms.cd`), and is time for one shake of a ridge's head
+  with the body in it. It is every hunter's at every prey. In it no arm is dropped and nothing is swallowed; but a shell can shut, ink still breaks
+  it, and a struggle past 1.6 times the grip's strength still tears free. In test/combat.js what dies, and of what, is as it was; it dies 0.9 s later. (The person, 31 Dec 2026, on this plan: *"Yes
+  please. go ahead with 1 and 2."*)
 
 ### 10.5 The wound: the size of the bite against the size of the part
 
@@ -431,7 +437,7 @@ refill), `STAMINA` (by clade), `STRIKE` (the lock, the lunge's steering 0.3, the
   calibrated to §7's verdicts and §10.5's table, the `EDGE` words gone; the shake as a yaw composed on the facing, the roll for the chain cores with the
   held carried round the axis, the saw ×1.5 a cycle to 3×; the claws' pull against `PULL.root` × r² with the claw's own force or the struggle's, and a
   claw's bite a pinch (`EDGE_RHO.claws` 0.35); the stamina by clade riding `slowOf` for a held body, subdued as a second under half the grip; the swallow
-  as `h.la` drawn back into the swallower's frame, the grip doubled; the arms' cone (`ARM_CONE`, note b of §10.9); the edge at conception as `BUDGET.edge`,
+  as `h.la` drawn back into the swallower's frame, the grip doubled; the arms' cone (`ARM_CONE`, note b of §10.9; `ARM.cone` since v11.486, §12); the edge at conception as `BUDGET.edge`,
   the bill naming the sawmouths' step): the shake, the roll, the claws' pull, the crush; subdued by stamina; the swallow as a sequence;
   the edge as a line's trait (§10.9). Not built: the bestiary's word for a sawmouth by descent (§10.10); the middle range's readable hold (note c) beyond
   what the stamina does to it; the tentacles' wrap (note d, a later pass).
@@ -565,3 +571,42 @@ petals blown back, the ortho for the tentacles through you, both for the circlin
    Good idea."
 3. **Which animals:** the ridge for the mouthparts blown back when it swims with its mouth open to eat you; the ortho for the tentacles through
    you; both for the circling.
+
+## 12. The arms (31 Dec 2026; built v11.486)
+
+The person, of the ortho, the ridge and anything that attacks: the mouthparts *"will orbit towards you in an unbelievable and strange way"*; they
+*"aren't like, appendages they grab you with and pull you in to eat you with, they're like lines that they touch you with at a point, like pointing
+many pencil tips at you"*; *"sometimes that mouth part will home in on you at a 90 degree angle from the animals face, its very strange"*. Of the
+arrow at 60 mph: *"its tentacles will fly backwards into your own headand disappear due to the speed"*. Of the eel: *"an incredibly strange attack
+pattern where it rolls up on you and kindof whacks you with its tail before eating you with it's head"*. Of the ridge: *"actually scary as hell the way
+they stalk you and speed up, so no changes there"*: how it stalks and how fast it comes is not touched here.
+
+**What it was.** Every free point of every arm was pulled at one point of the prey, so the arms met there as straight lines, from as far as 72° off the
+face. At speed the arms were carried by nothing past 50 m/s, and hung through the head. A chain body with a hold rolled on its axis.
+
+**What an arm does now** (src/arms.js: a pose for each chain, a segment at a time from its root; physics.js springs the chain to it, and the lengths, the
+joints and the contact have the last word). The same code for the player's body and the animals':
+
+- **Gather.** After its prey an animal carries its arms ahead of it in a bundle, the petals shut to a point. `ARM.rate.gather`.
+- **Open.** `ARM.near` before the arms can reach they flare, as wide as what is ahead asks (`ARM.wide`), about a line half way between the body's own axis
+  and the way to the prey.
+- **Take.** Each arm has a place of its own on the prey, by its side of the ring and spread along the body (`ARM.along`). It goes for it only when the
+  prey's near side is inside the cone about the body's axis (`ARM.cone` 0.8, 37°; a petal 0.85, 32°) and the place is in reach; otherwise the head
+  turns first. What is left of the arm lies along the body there or round it. The place is kept on the prey's own skin as both move.
+  Round a held prey too thin for its boxes to lie on (`ARM.thin`), what is over of a long arm curls: past it on one side, across in front, back to the mouth.
+  Which way it winds is settled in the prey's frame as the arm takes hold, so it does not change over as the prey turns.
+- **Draw in.** The hold's reel (`GRIP` `reel`: arms 2 m/s, a jaw 5, claws 4) shortens the gap, and an arm with less far to go has more of itself to wrap.
+  It runs for the player's grab too: to v11.481 what the player took hold of was at the mouth in one frame.
+- **Petals** are short and stiff and wrap nothing: they open as a flower does and close from all sides over what the mouth has.
+- **Stream.** Over 14 m/s (`ARM.fast`), when it is not taking anything, a body's arms lie back along the skin; under 11
+  they come forward. They go by a fold (`ARM.fold`): the bend starts at the free end, which the water holds back, and runs up to the root, a hairpin close
+  along the body to the arm's own left or right; forward again it runs the other way, root first. Half a second at 27 m/s, longer when slower. No point
+  of a long arm is further off the body's axis than 0.43 of its length meanwhile (to a trial of the same day they swung over as rods, 1.14). More than 30 m/s² (`ARM.acc`) of the body's own acceleration goes into the arms as into the body. A flyer on the wing has its own.
+- **The stretch.** A body is drawn out by up to a fifth as it strikes or starts fast (fx.js `bodyPose`), and its arms and petals now go with it; the hull
+  alone was stretched, and the head slid over its own mouthparts. It is over as soon as the animal has hold: the grip is where the mouth is unstretched.
+
+**The eel** (`TUG`, for any chain body) comes at you mouth first, takes hold, and works with its front half: two beats of the head, to
+about 25° either side, then a haul backwards, every two seconds. Its rear half lies where it lay. The cycle is the roll's own, so what the saw
+gets through, it gets through when it did. This is §10.4's fourth point changed; and any holder that goes backwards keeps its face to what it holds.
+
+**The pass this takes the place of:** §11.2's pass 3 as far as the arms go (each its own point on the held body). The swing limit on the joint is not built.
