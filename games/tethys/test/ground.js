@@ -2,7 +2,7 @@
 // 1. the mesh is whole: every triangle faces up, no edge is left open but the cell's own, and together they cover the cell once. 2. Two cells agree along the edge they share: the same points, at the same height, with the same normal and the same colours,
 // so no gap and no line. 3. What is drawn is what is stood on: ch.h at a triangle's middle is the triangle. 4. It is the world's own ground, to what FINE lets go. 5. Points are spent where the ground bends: few on the open floor. 6. No loose rock on
 // a wall: no boulder, and no fallen block, on ground steeper than REST_SLOPE under the whole of it. 7. Nothing about a cell's ground goes by which cells were there first.
-// 8. The line between sand and rock is only where there is a margin (scene.js SRL.edge): in a cove, not on a flat floor that is half of each, where it cut puddles, nor on land; and the rock is one colour across it (world.js LAG_FE: a lagoon's outcrops had a pale rim) (the person, 28 Dec 2026). In --test.
+// (All of it of the ground's own triangles: the sand banked against the rocks is on the end of the same mesh, and is test/sanded.js's, v11.472.) 8. The line between sand and rock is only where there is a margin (scene.js SRL.edge): in a cove, not on a flat floor that is half of each, where it cut puddles, nor on land; and the rock is one colour across it (world.js LAG_FE: a lagoon's outcrops had a pale rim) (the person, 28 Dec 2026). In --test.
 'use strict';
 const fs=require('fs'),path=require('path'),os=require('os');
 const ROOT=path.join(__dirname,'..');
@@ -19,7 +19,7 @@ const fold=(x,z)=>Z.osPlace(x,z)>0&&[[0,0],[2,0],[-2,0],[0,2],[0,-2]].some(([a,b
 const run=(i,j)=>{const g=Z.genChunk(i,j);while(!g.next().done);return Z.chunkIJ(i,j);};
 let off=0,steep=0,blocks=0,fallen=0,hang=0;
 for(const k in AT){const ci=Z.cellOf(AT[k][0]),cj=Z.cellOf(AT[k][1]),B=[[0,0],[1,0],[0,1]].map(d=>run(ci+d[0],cj+d[1]));
-  const T=B.map(ch=>{const g=ch.terrain.geometry,p=g.attributes.position.array,x=g.index.array,E=new Map();let down=0,area=0,open=0,over=0,apart=0;
+  const T=B.map(ch=>{const g=ch.terrain.geometry,p=g.attributes.position.array,x=g.index.array.subarray(0,ch.ground?ch.ground.i:undefined),E=new Map();let down=0,area=0,open=0,over=0,apart=0;
     for(let t=0;t<x.length;t+=3){const a=x[t]*3,b=x[t+1]*3,c=x[t+2]*3,ny=(p[b+2]-p[a+2])*(p[c]-p[a])-(p[b]-p[a])*(p[c+2]-p[a+2]);if(!(ny>1e-9))down++;area+=ny/2;
       for(const [s,e] of [[x[t],x[t+1]],[x[t+1],x[t+2]],[x[t+2],x[t]]]){const q=s<e?s*1e6+e:e*1e6+s;E.set(q,(E.get(q)||0)+1);}
       const mx=ch.ox+(p[a]+p[b]+p[c])/3,mz=ch.oz+(p[a+2]+p[b+2]+p[c+2])/3,d=Math.abs(ch.h(mx,mz)-(p[a+1]+p[b+1]+p[c+1])/3);if(d>0.35&&fold(mx,mz)){const ux=p[b]-p[a],uy=p[b+1]-p[a+1],uz=p[b+2]-p[a+2],vx=p[c]-p[a],vy=p[c+1]-p[a+1],vz=p[c+2]-p[a+2];cliff.n++;cliff.drawn=Math.max(cliff.drawn,d*Math.abs(uz*vx-ux*vz)/Math.hypot(uy*vz-uz*vy,uz*vx-ux*vz,ux*vy-uy*vx));}else apart=Math.max(apart,d);}
