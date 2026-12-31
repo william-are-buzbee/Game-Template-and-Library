@@ -598,6 +598,8 @@ joints and the contact have the last word). The same code for the player's body 
 - **Petals** are short and stiff and wrap nothing: they open as a flower does and close from all sides over what the mouth has.
 - **Stream.** Over 14 m/s (`ARM.fast`), when it is not taking anything, a body's arms swing out by their own side and lie back along the skin; under 11
   they come forward. More than 30 m/s² (`ARM.acc`) of the body's own acceleration goes into the arms as into the body. A flyer on the wing has its own.
+- **The stretch.** A body is drawn out by up to a fifth as it strikes or starts fast (fx.js `bodyPose`), and its arms and petals now go with it; the hull
+  alone was stretched, and the head slid over its own mouthparts. It is over as soon as the animal has hold: the grip is where the mouth is unstretched.
 
 **The eel** (`TUG`, for any chain body) comes at you mouth first, takes hold, and works with its front half: two beats of the head, to
 about 25° either side, then a haul backwards, every two seconds. Its rear half lies where it lay. The cycle is the roll's own, so what the saw
