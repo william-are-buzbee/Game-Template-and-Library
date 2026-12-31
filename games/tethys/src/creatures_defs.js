@@ -53,7 +53,7 @@ const DEFS={
   sailer:{build:()=>compile(SPECS.sailer),size:1.8,hp:1e9,role:'sail',dmg:6,noOrient:true,surface:true,ys:-0.15,lines:0.9,lodNear:130},
   greatsailer:{build:()=>compile(SPECS.greatsailer),size:4.5,hp:1e9,role:'sail',dmg:10,noOrient:true,surface:true,ys:-0.3,lines:1.4,lodNear:230},
   // legs: walks on the strand and the sea floor alike; the only thing that is at home out of the water
-  scuttle:{build:()=>compile(SPECS.scuttle),stock:4,size:0.7,pace:0.63,flee:true,hp:1,edible:true,food:10,role:'graze',home:18,floor:true,legs:true,cruiseF:0.5,scav:30,clear:0.02}, // clear (v11.NNN, with the wedge's and the lurker's): 0.35 × the size stood them 22, 24 and 53 cm over the ground (test/joints.js)
+  scuttle:{build:()=>compile(SPECS.scuttle),stock:4,size:0.7,pace:0.63,flee:true,hp:1,edible:true,food:10,role:'graze',home:18,floor:true,legs:true,cruiseF:0.5,scav:30,clear:0.02}, // clear (v11.478, with the wedge's and the lurker's): 0.35 × the size stood them 22, 24 and 53 cm over the ground (test/joints.js)
   // The roster (PLANET.md), placed v10.7: size is the roster's half-length in metres; the stats are first guesses, tuned from what the
   // person sees. No temperature model yet (the basker is quick everywhere; PLANET Hooks), no moulting, no detection modes.
   rasp:{build:()=>compile(SPECS.rasp),stock:8,size:0.5,pace:0.22,flee:true,hp:1,edible:true,food:8,role:'graze',home:10,floor:true,cruiseF:0.6,scav:12},

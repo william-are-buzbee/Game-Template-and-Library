@@ -2385,7 +2385,7 @@ far LOD), `setLOD`, steering, one `updateX` per role, `updateCreatures()`.
   else pulled, nearest first, onto the nearest held thing. Places are composed from position, turn and scale (`seatMat`), never `matrixWorld`. A
   kind's first build decides and its meshes' moves go on the build's tape (`{seat: [{n, tri, d}]}`, one entry a compile). `test/seat.js` holds the
   roster within 3% and every part thrown off a body of each core back on it; `test/gaps.js` lists what is left.
-  v11.NNN, the joints: `eps` is at most `SEAT.near` (2 cm in the world), a 0.6% of a 12 m body being a hand's width. A piece whose node a hook moves
+  v11.478, the joints: `eps` is at most `SEAT.near` (2 cm in the world), a 0.6% of a 12 m body being a hand's width. A piece whose node a hook moves
   holds only what is in the same node. The rigs' roots are found too (`roots` on the tape's entry, three numbers a chain): inside the core or a still
   piece, or on the nearest skin, sunk as a piece is; `seatRoots` runs in the body's `anim` after the hooks and before the breath: a ring's or a
   line's root is that place whatever the pose (it was swung about the ring's middle, off the skin and back), an appendage's (`limb`) and a mouth's petals
