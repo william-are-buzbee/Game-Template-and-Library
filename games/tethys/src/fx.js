@@ -44,7 +44,7 @@ function updateFXEmit(dt){
 }
 function updateDebris(dt){
   whirlShow(whirlAir,dt);
-  updateFXEmit(dt);
+  updateFXEmit(dt);updateBits(dt);
   if(!fxLive){fxPts.visible=false;return;}
   fxM.color.copy(pm.color); // the light on the snow is the light on the debris
   let live=0;const kf=1-Math.exp(-3*dt),ks=Math.exp(-1.2*dt);

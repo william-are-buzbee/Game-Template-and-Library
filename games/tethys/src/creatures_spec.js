@@ -3882,6 +3882,11 @@ function paramOf(owner,key,p,F){const d=PARTS[owner]||CORES[owner],q=d&&d.params
   if(q.x&&F){const qb=bandOf(q,F,p),mul=q.k==='len'||q.k==='z'?F.L:1;o.b=qb.b;o.x=qb.x;o.lo=qb.x[0]*mul;o.hi=qb.x[1]*mul;o.b0=qb.b[0]*mul;o.b1=qb.b[1]*mul;}
   return o;}
 function paramsOf(owner,p,F){return (PARTS[owner]?paramsFor(owner,p.style):Object.keys(CORES[owner].params)).map(k=>paramOf(owner,k,p,F));}
+// Where each part's faces lie in the body's one mesh, taken before its merge (v11.NNN; eating.js takes a body apart by it): the triangles before each piece, and how many pieces
+// are the core's. On a playing tape the pieces have no faces to count (parts.js LAZY_G), so the count is recorded with the merges and handed back
+function cutRanges(P,nCore){const T=GEO_TAPE;if(T!==null&&T.play){const r=T.list[T.i++];if(!r||!r.cut)throw new Error('the build tape: entry '+(T.i-1)+' is not a part count');return r.cut;}
+  const off=new Int32Array(P.length+1);for(let i=0;i<P.length;i++){const g=P[i].g,n=g.index?g.index.count:g.attributes.position?g.attributes.position.count:0;off[i+1]=off[i]+Math.floor(n/3);}
+  const cut={off:off,core:nCore};if(T!==null)T.list.push({cut:cut});return cut;}
 // ---------- compile ----------
 // spec → {g, anim, hit, rigs}: the same object every hand builder returns. s: the build scale (spec.s by default); pal: the palette
 // (the spec's coat by default — a PAL key, or the palette itself). The static parts of the core and the parts merge into one body

@@ -1,6 +1,6 @@
 # EATING.md — how the animals eat, and what becomes of a body
 
-**Status (31 December 2026): the limp body built (§3's first half; v11.NNN, `src/eating.js`, test/eating.js); the eating of it written down and not built.** Downstream of `CLADES.md` (no hinged jaw anywhere on the planet; every mouth a ring) and
+**Status (31 December 2026): the limp body and the eating of it built (§3, and *tear*, *crush*, *swallow* and the *rasp* on a body; v11.NNN, `src/eating.js`, test/eating.js). Grazing, sand eating and straining (what §2 marks *next*) are written down and not built.** Downstream of `CLADES.md` (no hinged jaw anywhere on the planet; every mouth a ring) and
 `COMBAT.md` (what a bite cuts, what a hold does). What dies and of what is theirs; what is seen of it is this file's.
 
 The person, 31 December 2026: *"Eating is unclear, like what the larger fatter fish are eating, it's needing some kind of visual or something"*; *"All animals must be able to
@@ -83,8 +83,19 @@ A dead animal is a body with a weight (tonnes of flesh, the number the rules had
   after it by their own weight, the tail droops. It sinks by its build: a shell at about 2 m/s, armour 1.5, a fat finback 1, a bell a quarter.
 - **It comes to rest** on the ground on its flank, along the slope, no part of it under the sand; on a slope steeper than about 35° it slides on down. The waves roll it in the shallows and up the beach; on land it lies.
   Then it settles and costs nothing until something moves it.
-- **It is eaten in an order**: tail, fins, legs, arms; then the trunk, from the tail forward (a shelled one from the mouth back into its shell), a slice to a mouthful. What is hard is left: a slowblood's
-  backbone, ribs and head, a ringmouth's shell or the pen in its back, a hingeshell's plates. How much of it is left is the rules' own number and nothing else, so the picture and the weight agree, and a
-  half-eaten body in a save is that number.
-- **The hard parts stay** where they are for ten minutes after the flesh is gone, and go under the sand when nobody is near.
+- **It is eaten in an order**: what is nearest the eater first of the tail, the fins, the legs and the arms; then the trunk, from the tail forward (a shelled one from the mouth back into its shell), a slice to a mouthful.
+  What is hard is left: a slowblood's backbone, ribs and head, a ringmouth's shell or the pen in its back, a hingeshell's plates. How much of it is left is the rules' own number and nothing else
+  (`eatenTo`), so the picture and the weight agree, and a half-eaten body in a save is that number.
+- **A mouthful** (`dine`, `chewEnd`): the eater brings its mouth to the place, works it by its way (a saw's shake and pull, a mill's short bites), and on the shut a piece of the body's own colour goes to the mouth, one or two
+  more fall and lie till they are gone, a little blood in the clade's colour hangs, and small fry within 22 m come to pick for 25 s. If it cannot get its mouth there in 3 s the mouthful goes all the same.
+- **Small prey** goes into the mouth in half a second, tail or head first as it was caught, smaller as it goes in; what is wider than the mouth goes in two to five bites.
+- **The killer eats what it killed.** The rules pay a killer its whole meal at the bite, and to v11.481 it was then full and swam off, so nobody ever saw a hunter eat. The payment is as it was; the killer now owes that weight
+  (`c.owed`) and stays until it has eaten it off the body. What it leaves is the scavengers', and is less than it was.
+- **The hard parts stay** where they lie for ten minutes of play after the flesh is gone, and go down into the sand: at once if nobody is near, at 2 cm a second if somebody is.
+- **A body is kept** by its cell and by a save (`BODIES`, the last 60), half eaten as it is. One of 5 m or more is a fall (DEEP.md §4) and lies as long as that says.
 - With nothing at it a body rots away over about 36 minutes of play, in the same order, a bit falling off at a time.
+
+## 4. What it is made of
+
+One mesh for each body that has been cut into (`CUT_SLOTS`, 12, 6 on the low tier: the furthest gives its up), one pool of pieces for the whole sea (`BIT_N`, 56 and 28, a single draw), ten and five things being swallowed at once.
+Nothing is shown of a mouthful past 110 m; the weight goes the same. What an eater eats by the second is COMBAT's and ecology's, unchanged. The knobs are `EATEN`, `LIMP`, `REMAIN` and `WAYS` in `src/eating.js`.
