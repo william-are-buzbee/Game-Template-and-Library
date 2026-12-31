@@ -10,6 +10,7 @@ wcache
 world
 reach
 whirl
+basalt
 region
 ledges
 physics
@@ -28,6 +29,7 @@ canyon
 stack
 forms
 oldshore
+lava
 young
 small
 great

@@ -404,14 +404,14 @@ function rgSlumps(R,m){const C=RG_SLP,L=R.land;if(!rgSlumpy(R))return;const P={}
   const at=a=>{const aS=a+0.32*anT(R.an,0,a),r=L.r/(1+0.16*anT(R.an,1,aS));rgAt(R,r,a-0.004,P);rgAt(R,r,a+0.004,Q);const mA=Math.round(Math.hypot(P.x-Q.x,P.z-Q.z)/0.008);rgAt(R,r,a,P);return {mA,sl:+(Math.hypot(P.x-R.x,P.z-R.z)/r).toFixed(6)};};
   // Each kind has its slots round the coast and each slot draws from a generator of its own, and what comes of the geometry is rounded: the browser's
   // and node's last bits differ, and a chain of draws made of that another coast
-  C.kinds.forEach((F,fi)=>{const N=Math.ceil(TAU*L.r*R.sc/(0.4*F.sp));for(let i=0;i<N;i++){const h=mulberry(WB.hashString('slump:'+m.id+':'+fi+':'+i)),rd=q=>q[0]+(q[1]-q[0])*h(),a=(i+0.1+0.8*h())/N*TAU,g=at(a);
+  C.kinds.forEach((F,fi)=>{const N=Math.ceil(TAU*L.r*R.sc/(0.4*F.sp));for(let i=0;i<N;i++){const h=mulberry(WB.hashString('slump:'+m.id+':'+fi+':'+i)),rd=q=>q[0]+(q[1]-q[0])*h(),a=(i+0.1+0.8*h())/N*TAU,g=at(a);if(F.dl&&nlIn(m.id,a))continue; /* v11.NNN: new lava's own deltas stand there (basalt.js) */
     const nw=F.dl?rgNew(R,a):0;if(h()>=lerp(1,0,nw)*TAU*g.mA/N/F.sp*2*smooth(0.15,0.65,vnoise(a*L.r*R.sc/3800+R.ns,F.sp))*(F.sh?1-F.sh*rgWhole(R,a):1)+nw*0.9)continue; // they come in stretches; the smaller ones hardly at all where the coast stands whole (v11.401: to v11.400 they left no shelf anywhere)
     if(F.dl){const v=[a,g.mA,rd(F.T),rd(F.E),rd(F.W),h()*200,0,rd(F.s),Math.max(0.85*nw,h()<2*C.fresh?0.8:0.33+0.09*h())];while(v.length<SLP.n)v.push(0);if(rgSquare(R,a,v[4]/g.mA)>=RG_SHF.sq)out.push(v);continue;}
     const Ls=rd(F.L),W=rd(F.W),n=F.n[0]+Math.floor((F.n[1]-F.n[0]+1)*h()),d0=rd(F.d0),B=d=>Math.round(20*rgRadial(R,L.r+d/g.sl))/20,v=[a,g.mA,d0,Ls,W,0,n,rd(F.Ld),h()<C.fresh?0.95:0.33+0.09*h(),F.p*(0.6+0.4*h())];
     let D1=0;for(let k=0;k<4;k++){if(k>=n){v.push(0,0,0);continue;}const th=0.22*Ls,lv=B(d0+th+(k+0.7)/n*(Ls-th))-5,bd=rd(F.bd),D=B(d0+k/n*Ls)-lv+bd,b=rd(F.B);if(!k)D1=D;v.push(D,b,lv);}
     v[5]=Math.max(20,D1/1.35);for(let k=0;k<4;k++){const Hf=k<n?v[11+3*k]+(k+1<n?v[13+3*k]:0.2*Ls/n):0;v.push(1-clamp(Hf*n/(1.25*Ls),0.25,0.6));} // each block's front as wide as its height asks
     while(v.length<SLP.n)v.push(0);if(rgSquare(R,a,1.4*W/g.mA)>=RG_SHF.sq)out.push(v);}});
-  rgShelf(R);
+  rgShelf(R);nlPlan(R,m.id);
   const nb=C.bins,bin=Array.from({length:nb},()=>[]);out.forEach((v,i)=>{const hw=(1.65*v[4]+90)/v[1],b0=Math.floor((v[0]-hw)/TAU*nb),b1=Math.floor((v[0]+hw)/TAU*nb);for(let b=b0;b<=b1;b++)bin[((b%nb)+nb)%nb].push(i);});
   R.slp=new Float64Array(out.length*SLP.n);out.forEach((v,i)=>R.slp.set(v,i*SLP.n));R.sls=new Int32Array(nb+1);const ids=[];bin.forEach((q,b)=>{R.sls[b]=ids.length;ids.push(...q);});R.sls[nb]=ids.length;R.sli=Int16Array.from(ids);}
 // the most a record's ground (h or the smooth hs) can stand at a distance d from its centre, on a table of RG_HIS steps (world.js sample skips a
