@@ -28,7 +28,10 @@ const GRAZE={
   scuttle:{eats:'pick',t:0.5,n:[5,9],lift:0.1,shake:0.03,on:0,sp:0,w:0.1,low:0,bit:0.025,gulp:0.5},
   picker:{eats:'pick',t:0.75,n:[3,6],lift:0.05,shake:0,on:0,sp:0,w:0,low:0,bit:0.03,gulp:0.7},
   plough:{eats:'furrow',t:0.9,n:[1,1],lift:0,shake:0.04,on:8,sp:0.42,w:0.36,low:0,bit:0.03,gulp:1.3},
-  tread:{eats:'sweep',t:2.2,n:[1,1],lift:0,shake:0.03,on:13,sp:0.55,w:1.8,low:0.76,bit:0.07,gulp:2.6}};
+  tread:{eats:'sweep',t:2.2,n:[1,1],lift:0,shake:0.03,on:13,sp:0.55,w:1.8,low:0.6,bit:0.07,gulp:2.6}};
+const SQUAT={tread:0.93}; // of its height off the ground while it sweeps: tilted alone, the combs hung a hand over the sand and the hind legs stood half a metre off it
+/** how high it stands at its food (×; updateCreatures' c.low, eased there) */
+function feedLow(c){const G=c.gz,s=G!==null&&G.st===2&&G.f>=frameNo-2?SQUAT[c.kind]:undefined;return s===undefined?1:s;}
 const CROP_ID=['turf','wisp','strap','paddle','tress','grape','coin','chain','stipeling']; // what a cropper crops: the weeds and nothing else. The reef's animals, the crusts and the stalk forest are not on it
 /** what a grazer near the player carries (Creature.gz, null till it first feeds there): the place it is at or going to, and how far on it is */
 class Meal{constructor(c){this.st=0;this.f=-9; // st: 0 none, 1 going to it, 2 at it, 3 swallowing; f: the step it was last at it
