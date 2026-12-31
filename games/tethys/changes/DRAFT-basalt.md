@@ -47,7 +47,7 @@ The first bay's frame is 193 to 247 draws and 1.3 to 1.4M triangles: under water
 **Unseen, ask in this order:** type each in the preview's console; all are noon.
 
 1. The tube, from outside its top end, then swim in: `at(-12955,-2.6,9533,2.82,-0.1,34)`. Is it big enough, and is it too dark inside? (From inside: `at(-12963,-11,9560,2.95,0,34)`.)
-2. A tongue's end with its pillows: `at(-13943,-23.2,9784,0.407,0.05,34)`; a larger and darker one, 54 m down, `at(-12982,-50,9756,-0.46,0.12,34)`. Does it read as lava that stopped there?
+2. A tongue's end with its pillows, stopped among a reef: `at(-13943,-23.2,9784,0.407,0.05,34)`; a larger and darker one, 54 m down, `at(-12982,-50,9756,-0.46,0.12,34)`. Does it read as lava that stopped there?
 3. The delta from the air: `at(-12790,40,9700,0.45,-0.35,34)`. Is the black right against the red land and the green water?
-4. Lava that met a reef: `at(-11914,-10,10017,-0.518,0.02,34)`. Is that a good place, and is it right that lava took a reef there?
-5. The stack and the edge from under water: `at(-14108,-9.8,9674,-0.819,0.02,34)`. Then: should the north arm have the same?
+4. A reef grown on an older tongue's back: `at(-11914,-10,10017,-0.518,0.02,34)`. Is this how black rock and coral should meet?
+5. A stack and the edge from under water, `at(-14108,-9.8,9674,-0.819,0.02,34)`: this is the one place where the lava took a reef, on purpose. Is that right, or should it keep off every one? Then: should the north arm have the same?
