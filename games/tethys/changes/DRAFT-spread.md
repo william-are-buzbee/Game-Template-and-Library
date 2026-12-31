@@ -56,14 +56,20 @@ Most reefs were over the first bay before this, and it makes each of them dearer
 
 Building a cell takes 300 to 440 ms at the richest reefs before this and 330 to 480 ms now, against 560 ms for the bay's richest before and 340 now (processor time, the least of four, on a busy machine). It would have been a third more: the rules that ask some hundred thousand times what stands near a spot now ask it once for each square, or before they look for a gap (`rbIn`, `rlIn`, `ygWays`, `cvYoung`, `cvFree`, coral.js `RC_NR`, `solidsNear`). No single step is longer than it was. The great tulips are drawn at their own 228 faces and not the ringed one's 520, for a pool draws every one of its kinds at the largest one's count. The pools grow by doubling, so none fills up; their matrices take 1 to 2 MB more, 17 MB at the green island.
 
-MOVED
+test/gpu.json is counted again at the places with any of it in sight, on top of v11.476. No count moved by a tenth: triangles at the atoll +5%, the coast +7%, the canopy's shore +7%, the shore −3%, FORESTMOVE; draws +1 to +4%; the load's bytes to buffers +4%, 66.9 to 69.5 MB. SOUNDMOVE
 
-**Checked.** `small` and `great` have the world in them now: on reefs in eight regions the small life is there, seated, clear of the ways through, in the numbers its rules say, none of it on ground that is no reef, and its mix differs with the water; on two rocky shores the cones and burrs are on the rock; on a wall none reaches into a rose beside it. `clip`, every triangle against every other, is asked on four more reefs. The version before fails all three. TESTS
+**Checked.** `small` and `great` have the world in them now: on reefs in eight regions the small life is there, seated, clear of the ways through, in the numbers its rules say, none of it on ground that is no reef, and its mix differs with the water; on two rocky shores the cones and burrs are on the rock; on a wall none reaches into a rose beside it. `clip`, every triangle against every other, is asked on four more reefs. The version before fails all three. Run by hand on the code as it is here, main's v11.476 in it, and passing: small, great, coral, young and block on both tiers; clip, oldshore, spread, pool, cells, ledger, registry, seat, stack, forms, steer, vsplit, farlod, gaps, lint, types, and sanded, which on the low tier fails the one line it fails on main. Before main was merged: smoke, census, creator, rim, canyon, plod, grove, variety. The low tier's smoke is left to CI.
 
 One test was changed for what it stands on: `pool` asks that nothing is sent when a camera has only just turned from two cells, and a coast's boulders have so many cones now that those two pass the size at which a pool is packed in motion; that rule is off for those lines, and has its own below them.
 
-Looked at before and after from the same spots, at a swimmer's height, at noon: LOOKED
+Looked at before and after from the same spots, at a swimmer's height, at noon: a bay in clear water, two green islands, two banks, an atoll, an island with kelp beside it, the great platform's flat at 32 m, a wall, a steep rock face, boulders in the surf, and the first bay. (Those of the surf are of the sea as it was before v11.476.)
 
 **Not checked:** the person's screen; how it is to swim there; most of the world's reefs, of which these are a sample.
 
-**Unseen, ask in this order:** ASK
+**Unseen, ask in this order:** 
+
+1. Whether it is too much or too little out there: an atoll `at(106330,-13.5,-40706.5,3.14,-0.22,34)`, the second bay `at(-26171.4,-14.5,-2186.9,2.36,-0.22,34)`.
+2. Whether two reefs are unlike enough: a green island `at(54211.9,-11.2,-12142,1.57,-0.22,34)` against the great platform's flat `at(198973,-31.6,27796.6,0.79,-0.22,34)`.
+3. The boulders of a shore with no reef: `at(-32137.4,-3.2,-38564,-2.18,-0.07,34)`.
+4. The old kinds off the reef in the new bodies, and the starfish gone.
+5. The first bay's own walls, where some 300 burrs touch a rose: whether the better rule should have them as well.
