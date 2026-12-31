@@ -112,7 +112,7 @@ The person, first of all they named: *"Eating is unclear, like what the larger f
 - **What is left**: a weed is shorter by a sixth at a bite, never under half its height; a scraped place is paler; sand has a furrow, the tread's trail five side by side, one to a comb (three on the low tier). It stays while you are near and is gone when you have been 75 to 85 m away, sinking or growing back
   over seconds. Which weeds are bitten is kept by the step (`cropsTick`), how they look by the frame: a grazer chooses by it.
 - **Nothing strips a reef.** Only weeds and turf are eaten (`CROP_ID`), never a coral, a crust or the tall forest, and of those three plants in ten, by their number in their tile, always the same ones (`sweet`). So a herd of twenty, however
-  long it stays, leaves seven weeds in ten as they grew and the other three half as tall. It has done that within some four minutes; in an hour it bites about HERDBITES times, more and more of them at the green on the ground.
+  long it stays, leaves seven weeds in ten as they grew and the other three half as tall. It has done that within some three minutes; in an hour it bites about 20,000 times, more and more of them at the green on the ground.
 - By day the plough, the scuttle and the rasp mostly lie up, as they did; the time to see them eat is dusk.
 
 ## 5. Plankton
