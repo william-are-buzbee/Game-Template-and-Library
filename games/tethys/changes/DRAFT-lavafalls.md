@@ -10,14 +10,14 @@
 - **Three falls,** 492, 375 and 652 m down the face, not evenly set. Each comes over narrow, parts round islands of the old ground with a point at the top, and is one again at the foot. What it does follows from the ground: the line is walked up from the lip and down from the foot by the fall of the land.
 - **The crust, cut:** long faces, 50 to 86 m down the fall, raised at the free sides; seven tongues over the sheet, stopped at different heights; five fingers that never got down and thin to a point; feet that end round, each where it stopped. On the plain the flow's edge is a low wall of the same crust, so it runs clean from any distance. About 3,900 faces for all of it, and all of it can be bumped into.
 - **The hollow,** where the core ran out from under its crust: 170 m long, some 120 wide, 30 to 45 from the wall to the roof, red-brown inside. A body 8 m across flies in and out with three metres to spare all round.
-- **The delta:** one large hand, a smaller one grown together with it for part of its way, and a stub, the coves between of different depths; four tongues below with pillows, one of them a tube; two stacks and an arch. The same lava as v11.488's, with its own numbers.
+- **The delta:** one large hand, a smaller one grown together with it for part of its way, and a stub, the coves between of different depths; four tongues below with pillows, one of them a tube; two stacks and an arch. The same lava as v11.492's, with its own numbers.
 - **The old wall** about each fall, rust where dry and moss where wet, each ledge with streaks of its own, and less of it the farther from the lava.
 
-**The reef it met.** Of the 1,163 big reef shapes within 1.6 by 1.9 km of the delta it takes 100, 8.2% of their area (v11.488's arm: 8.1%), and 7 new ones stand: 1,070 now. Most of those taken are small: 59 of the 100 are shelf blocks.
+**The reef it met.** Of the 1,163 big reef shapes within 1.6 by 1.9 km of the delta it takes 100, 8.2% of their area (v11.492's arm: 8.1%), and 7 new ones stand: 1,070 now. Most of those taken are small: 59 of the 100 are shelf blocks.
 
-**What moved.** Only the falls and what they ran over. 400,000 places were asked in both versions, half over the whole world and half round the falls: every one outside x −22,249 to −19,664, z −4,997 to 1,631 is the same to the bit. Inside it the ground rose by up to 207 m (the cone) and fell by up to 2.6. The cells of the first two bays, of the person's second picture and of v11.488's arm hold the same things to the last number. No landmark, title view or bay stands in the box. One test's place does, and its ground is unchanged. A picture the person sent for v11.358, `at(-21953,271.7,1916,-0.21,-0.4)`, looks over this shore and now has the delta in it.
+**What moved.** Only the falls and what they ran over. 400,000 places were asked in both versions, half over the whole world and half round the falls: every one outside x −22,249 to −19,664, z −4,997 to 1,631 is the same to the bit. Inside it the ground rose by up to 207 m (the cone) and fell by up to 2.6. The cells of the first two bays, of the person's second picture and of v11.492's arm hold the same things to the last number. No landmark, title view or bay stands in the box. One test's place does, and its ground is unchanged. A picture the person sent for v11.358, `at(-21953,271.7,1916,-0.21,-0.4)`, looks over this shore and now has the delta in it.
 
-**What it cost.** Against v11.488, on a busy machine, so times are the processor's and rough; what the GPU is asked is counted, and is exact.
+**What it cost.** Against v11.492, on a busy machine, so times are the processor's and rough; what the GPU is asked is counted, and is exact.
 
 | | before | now |
 |---|---|---|
@@ -40,8 +40,8 @@ The two views from the air were over 1.4M triangles before the falls (the wood a
 
 **Found on the way.**
 
-- A hull whose planes are taken from three corners of a face (`nlBox`) does not close where the face is long and twisted. It left wedges of rock up to 10 km long that nobody could see. The falls have their own (`lfBox`), and the test asks every hull how far it reaches past what is drawn (6 m at most). v11.488's own hulls were asked the same: 4.7 m at most, nothing to mend.
-- An edge that is only a colour is a staircase in the far regions, whose ground has a point every 18 m. v11.488's flows and the old red ones have soft edges and do not show it; a hard black edge on pale sand does.
+- A hull whose planes are taken from three corners of a face (`nlBox`) does not close where the face is long and twisted. It left wedges of rock up to 10 km long that nobody could see. The falls have their own (`lfBox`), and the test asks every hull how far it reaches past what is drawn (6 m at most). v11.492's own hulls were asked the same: 4.7 m at most, nothing to mend.
+- An edge that is only a colour is a staircase in the far regions, whose ground has a point every 18 m. v11.492's flows and the old red ones have soft edges and do not show it; a hard black edge on pale sand does.
 - The first builds were strands of 30 m, each laid on the wall: from 3 km, hairs. Strands of short lengths with a lip under each were a caterpillar. What carries is width, and an outline against the sky.
 
 **Checked:** @CHECKED@

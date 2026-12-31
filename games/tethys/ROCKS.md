@@ -94,7 +94,7 @@ What makes such a cradle in the world is a **slump**: a piece of a young volcano
 
 Only on a volcano that is still building and is big enough (`rgSlumpy`: m168 alone today). The old islands' shores are reef, and are as they were.
 
-## Built: new lava in the sea (v11.488)
+## Built: new lava in the sea (v11.492)
 
 The person, 31 Dec 2026: *"I also think basalt underwater (especially to make the area where the lava flowed down more interesting, assuming that's where the basalt would be) is a great idea too."* It is where it would be: the big island's south arm (m168's), 17 km of shore whose lava is some 16 years old. Before, it was a low red shore with
 a smooth slope under it.

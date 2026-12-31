@@ -599,7 +599,7 @@ function slumpAt(R,a,d,x,z,h0){const S=R.slp,T=R.sls,I=R.sli,N=T.length-1,J=SLP.
   // hb: the ground a slump took: the slope without most of its ridges, so the sand it holds lies where its level says
   for(let i=i0;i<i1;i++){const k=I[i]*SLP.n,n=S[k+6];if(n>0){const t0=d+jd-S[k+2];if(t0<=0||t0>=S[k+3]+S[k+7])continue;}let da=a-S[k];if(da>Math.PI)da-=TAU;else if(da<-Math.PI)da+=TAU;
     if(n===0){ // a lava delta: new land pushed out over the sea, its front steep; m out E, half-width W, its edge fingered
-      if(R.nl!==undefined&&nlNear(R.nl,S[k]))continue; // v11.488: a new delta stands on it
+      if(R.nl!==undefined&&nlNear(R.nl,S[k]))continue; // v11.492: a new delta stands on it
       const W=S[k+4],v=da*S[k+1]+js,u=Math.abs(v)/W;if(u>=1.35||d<-260)continue;const fg=vnoise(v/85+S[k+5],S[k+5]*3+0.3)-0.5,fh=vnoise(v/34+S[k+5],7.7)-0.5,E=u<1?S[k+3]*Math.sqrt(1-u*u)*(1+0.75*fg+0.3*fh):-S[k+3]*(u-1)*2.5,t0=d+0.6*jd-E;let t=t0,y=S[k+2]-0.015*Math.max(0,d)-(t>0?S[k+7]*t:0);if(y>h-12&&y<-0.3){const g=shelfR(R.shf,d,x,z,R.ns+S[k+5])*smooth(0.3,2.5,-y);t-=3*g;y=S[k+2]-0.015*Math.max(0,d)-(t>0?S[k+7]*t:0)+0.35*g;} /* v11.401: the new land's own flows, so its top is no table and its front has buttresses */
       if(y>h-8){const f=smooth(-260,-60,d),y2=smax(h,y,5);const up=f*smooth(0,3,y2-h);yg=Math.max(yg,up*S[k+8]*(t>-10?1:0.6));sand*=1-up;rock=Math.max(rock,up*(t>0?0.68:0.92));h+=(y2-h)*f;}
       if(t>0){const drop=S[k+2]-h,w=smooth(1.1,0.9,u)*smooth(2.6*drop/S[k+7],1.1*drop/S[k+7],t)*0.5*smooth(8,25,drop);if(w>rub){rub=w;yr=S[k+8];}}
@@ -897,7 +897,7 @@ let RG_PL=null; // v11.122: the plateau's platform, region.js rgPlatform's (null
 const _SH_F=new Float32Array(NF); // sampleH's fields, never read (v11.205)
 function sampleH(x,z){return sample(x,z,_SH_F).h;} // the ground's height only (v11.205): sample() without a new Float32Array for fields no one reads — 25 callers made one a call
 function sample(x,z,out){
-  if(!NL_K&&NL_C!==null&&NL.on)nlChoose();const nlL=NL.on&&nlIn(x,z)?NL_OFF===0?nlHere(x,z):NL_OFF===2?NL_ONE:null:null; // v11.488: new lava in the sea (region.js NL); asked first, for a delta is made by asking the ground
+  if(!NL_K&&NL_C!==null&&NL.on)nlChoose();const nlL=NL.on&&nlIn(x,z)?NL_OFF===0?nlHere(x,z):NL_OFF===2?NL_ONE:null:null; // v11.492: new lava in the sea (region.js NL); asked first, for a delta is made by asking the ground
   // the islands: the highest in reach wins the conditions; the rest raise the ground under it through smax (a volcano on another's flank)
   let o=_islA,spare=_islB,best=null,h=-1e9,hSmooth=-1e9,rNear=1e9,core=false,n=0;const LR=recsAt(x,z),N=LR.length; // the records near here (v11.103: the index's; rNear is theirs, read only where no record is in reach and nothing then uses it)
   for(let q0=0;q0<N;q0++){const i=LR[q0],R=ISLANDS[i],dx=x-R.x,dz=z-R.z,d2=dx*dx+dz*dz;_isD[i]=d2;if(d2<rNear)rNear=d2; // squared: Math.hypot is slow, and two dozen records a sample
@@ -963,9 +963,9 @@ function sample(x,z,out){
   if(o.sand>0)sub=lerp(sub,0.15,o.sand);
   sub=Math.max(sub,rimK); // bare rock: the rim band (v11.280: and to v11.279 ours' dikes' crests and the collapse's blocks)
   if(h>0.5)sub=Math.max(sub,0.3);
-  if(nlK){const q=h<-2?nlN>0.3?1:0:nlN;sub=lerp(lerp(sub,0.12,nlS),nlU,q);lime=lerp(lerp(lime,NL.pale,nlS),-0.5-0.5*nlB,q); /* under water sand or black, nothing between: half of each is neither, and drew a brown line along the foot */} // v11.488: lime under 0 is new lava (FI)
+  if(nlK){const q=h<-2?nlN>0.3?1:0:nlN;sub=lerp(lerp(sub,0.12,nlS),nlU,q);lime=lerp(lerp(lime,NL.pale,nlS),-0.5-0.5*nlB,q); /* under water sand or black, nothing between: half of each is neither, and drew a brown line along the foot */} // v11.492: lime under 0 is new lava (FI)
   if(bare>0)sub=Math.max(sub,0.9*bare); // a seamount's summit is bare rock (the sill's summits', v11.58, are the model's seamounts' since v11.102)
-  if(h<RF.top&&h>RF.land[3]){const w=reefPlace(x,z);if(w>0){const up=reefLand(x,z,h,sub,nut,young)*(nlK?w*(1-nlN):w);if(up>0){h+=up;if(!(lime<0))lime=Math.max(lime,RF.lime*smooth(0.15,0.8,up));sub=Math.max(sub,0.92*smooth(0.1,0.5,up));}}} // v11.404: the reef has built here since the sea came up to where it stands (v11.488: a lime under 0 is new lava, and stays it)
+  if(h<RF.top&&h>RF.land[3]){const w=reefPlace(x,z);if(w>0){const up=reefLand(x,z,h,sub,nut,young)*(nlK?w*(1-nlN):w);if(up>0){h+=up;if(!(lime<0))lime=Math.max(lime,RF.lime*smooth(0.15,0.8,up));sub=Math.max(sub,0.92*smooth(0.1,0.5,up));}}} // v11.404: the reef has built here since the sea came up to where it stands (v11.492: a lime under 0 is new lava, and stays it)
   let os=0;if(h<OS.band[0]&&h>OS.band[1]&&OS.on&&!OS_OFF&&NL_OFF===0){os=osPlace(x,z);if(os>0){const g=osLand(h,x,z,os);h=g.h;if(!(lime<0))lime=Math.max(lime,g.lime);sub=lerp(sub,g.sub,g.k);}} // v11.446: the shore of the last ice age: its cliff, its platform, its reef's lime
   if(RB.on&&!RB_OFF&&NL_OFF===0&&h<RF.top&&(os>0||h>-RB.d[1]-6&&reefPlace(x,z)>0)){const o=rbAt(x,z);if(o.up>0)h=Math.max(h,Math.min(h+o.up,RF.top-1));if(o.sand>0)sub=lerp(sub,0.33,o.sand);} // v11.438: the blocks' feet, and the sand round them
   const turb=clamp(expo*(1-sub)*0.7+0.4*nut*light+0.5*heat,0,1);
@@ -991,7 +991,7 @@ const RF_SQ=new Map(),RF_SF=new Float32Array(NF);
 function reefSq(i,j){const key=(i+524288)*1048576+(j+524288);let v=RF_SQ.get(key);if(v!==undefined)return v;v=-1;const B=RF.sq,s0=SWELL[0];rbBare(()=>{for(let k=0;k<16;k++){const f=RF_SF,h=sample((i+(k%4+0.5)/4)*B,(j+(Math.floor(k/4)+0.5)/4)*B,f).h;if(h<RF.top+4&&h>-RF.red[3]-6&&f[FI.nut]<RF.rich[0]+0.04&&f[FI.sub]>RF.hard[0]-0.15)v=Math.max(v,smooth(RF.rich[0],RF.rich[1],f[FI.nut])*smooth(RF.hard[0],0.6,f[FI.sub])*reefOld(f[FI.young]));}});SWELL[0]=s0;if(RF_SQ.size>65536)RF_SQ.clear();RF_SQ.set(key,v);return v;}
 function reefRound(x,z){if(!RF.on)return 0;const u=x/RF.sq-0.5,v=z/RF.sq-0.5,i=Math.floor(u),j=Math.floor(v),q=(a,b)=>Math.max(0,reefSq(a,b));return lerp(lerp(q(i,j),q(i+1,j),u-i),lerp(q(i,j+1),q(i+1,j+1),u-i),v-j);} // how much of a reef's water a place is in: whole among them, gone a square away
 function reefNear(x0,z0,x1,z1){if(!RF.on)return false;const B=RF.sq;for(let j=Math.floor(z0/B);j*B<=z1;j++)for(let i=Math.floor(x0/B);i*B<=x1;i++)if(reefSq(i,j)>=0)return true;return false;} // whether any of a box may have one
-const reefRaw=l=>l<0?smooth(-0.95,-0.6,l)/(1-RF.young[2]):1; // v11.488: new lava (FI.lime under 0): none where it is too steep, too loose or too raw; on a tongue's back as much as on old rock (over what its youth takes, reefOld)
+const reefRaw=l=>l<0?smooth(-0.95,-0.6,l)/(1-RF.young[2]):1; // v11.492: new lava (FI.lime under 0): none where it is too steep, too loose or too raw; on a tongue's back as much as on old rock (over what its youth takes, reefOld)
 const reefClear=nut=>smooth(RF.nut[0],RF.nut[1],nut)*smooth(RF.rich[0],RF.rich[1],nut),reefOld=yg=>1-RF.young[2]*smooth(RF.young[0],RF.young[1],yg);
 const reefEnv=f=>reefClear(f[FI.nut])*smooth(RF.hard[0],RF.hard[1],f[FI.sub])*reefOld(f[FI.young])*reefRaw(f[FI.lime]),reefLit=(d,f)=>{const G=RF.green,R=RF.red,S=RF.surf;return Math.max(smooth(G[0],G[1],d)*smooth(G[3],G[2],d)*(1-(1-S[0])*smooth(S[2],S[1],d)*smooth(0.2,0.75,f[FI.expo])),RF.redK*smooth(R[0],R[1],d)*smooth(R[3],R[2],d));}; // how well a reef does: by the water, the ground and its age; by the light and the waves
 // who has the clear water (v11.449, CORAL.md "Kelp and coral share"; the person, 29 Dec 2026: "I agree with 3 on the clear water as well"). A weed eats what the water brings it, and clear water brings little: it can live there only where the current runs and comes up the slope from the rich deep, under the depth the reef does best at, as the kelps of Earth's clear tropical seas do. Down there the two are about even, and whoever has a stand keeps it: a forest shades the coral out, and a reef leaves a stalk no hold
@@ -1229,7 +1229,7 @@ function rockAt(h,f){const K=ROCK,C=RK_C,W=RK_W,P=f[FI.pil]>0.01?f[FI.pil]:0,L=f
       if(w>0){r=lerp(r,K.rot[0],w);g=lerp(g,K.rot[1],w);b=lerp(b,K.rot[2],w);}if(c>0){r=lerp(r,K.core[0],c);g=lerp(g,K.core[1],c);b=lerp(b,K.core[2],c);}}
     if(P>0){const a=smooth(K.glassA[0],K.glassA[1],f[FI.age]);W[3]=P*(1-a);W[4]=P*a;r=lerp(r,lerp(K.glass[0],K.pal[0],a),P);g=lerp(g,lerp(K.glass[1],K.pal[1],a),P);b=lerp(b,lerp(K.glass[2],K.pal[2],a),P);}}
   if(L>0){const d=smooth(K.deep[0],K.deep[1],h);r=lerp(r,lerp(K.lime[0],K.limeD[0],d),L);g=lerp(g,lerp(K.lime[1],K.limeD[1],d),L);b=lerp(b,lerp(K.lime[2],K.limeD[2],d),L);}
-  if(L<0){const w=smooth(-0.05,-0.35,L);W[6]=w;r=lerp(r,K.lava[0],w);g=lerp(g,K.lava[1],w);b=lerp(b,K.lava[2],w);}else W[6]=0; // v11.488: new lava, black glass and all
+  if(L<0){const w=smooth(-0.05,-0.35,L);W[6]=w;r=lerp(r,K.lava[0],w);g=lerp(g,K.lava[1],w);b=lerp(b,K.lava[2],w);}else W[6]=0; // v11.492: new lava, black glass and all
   C[0]=r;C[1]=g;C[2]=b;return C;}
 function rockName(h,f){rockAt(h,f);const W=RK_W;return ROCK_N[W[6]>0.5?6:W[5]>0.5?5:W[3]>0.5?3:W[4]>0.5?4:W[2]>0.4?2:W[1]>0.4?1:0];} // the one it mostly is
 // a loose rock's colour: the ground's rock where it lies, as light or dark as the entry's own pick of the greys (tc; flora.js ROCKT, their mean ROCKT_L)

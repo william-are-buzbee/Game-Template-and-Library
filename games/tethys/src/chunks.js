@@ -113,7 +113,7 @@ function terrainColor(x,z,h,f,sl,tc,n,wo){ // wo (v11.180): the wood's shell for
       r=lerp(r,F.ooze[0]*k,oz);g=lerp(g,F.ooze[1]*k,oz);bl=lerp(bl,F.ooze[2]*k,oz);a2*=(1-oz)*(1-aq);r=lerp(r,F.apron[0]*k,aq);g=lerp(g,F.apron[1]*k,aq);bl=lerp(bl,F.apron[2]*k,aq);
       if(sw>0){const pq=dp*sw*(0.7+0.3*smooth(0.5,0.7,fbm(x*0.9+3,z*0.9+7,2)));r=lerp(r,F.pave[0]*k,pq);g=lerp(g,F.pave[1]*k,pq);bl=lerp(bl,F.pave[2]*k,pq);a2*=1-pq;}} // the pavement: the sill's gap, where the inflow sweeps the floor bare (Blake Plateau's, under the Gulf Stream at ~800 m), nodules speckling it
     if(sub>0.6&&light>0.7&&f[FI.nut]<0.5&&m>0.6&&lv===0){const q=(m-0.6)*4*light;r=lerp(r,0.85,q);g=lerp(g,0.42,q);bl=lerp(bl,0.5,q);a2*=1-q;} // lime on clear bright rock
-    if(lv>0&&h<-3){const D=NL.dust,q=lv*D[3]*smooth(0.45,0.15,sl)*smooth(-3,-7,h);r=lerp(r,D[0]*k,q);g=lerp(g,D[1]*k,q);bl=lerp(bl,D[2]*k,q);} // v11.488: a tongue's level back is dusted, so it parts from its faces
+    if(lv>0&&h<-3){const D=NL.dust,q=lv*D[3]*smooth(0.45,0.15,sl)*smooth(-3,-7,h);r=lerp(r,D[0]*k,q);g=lerp(g,D[1]*k,q);bl=lerp(bl,D[2]*k,q);} // v11.492: a tongue's level back is dusted, so it parts from its faces
     const yg=f[FI.young];if(yg>0.3){const q=smooth(0.3,0.8,yg);r=lerp(r,rock[0]*0.8*k,q*0.5);g=lerp(g,rock[1]*0.8*k,q*0.5);bl=lerp(bl,rock[2]*0.8*k,q*0.5);a2*=1-q*0.5;if(m>0.62&&lv<1){const rq=(m-0.62)*3*q*(1-lv);r=lerp(r,0.55,rq);g=lerp(g,0.28,rq);bl=lerp(bl,0.1,rq);a2*=1-rq;}} // young basalt, rust where the mat is
     const ht=f[FI.heat];if(ht>0.2){const v=fbm(x*0.03+50,z*0.03+50,3);if(v>0.55){const q=Math.min(1,(v-0.55)*5)*smooth(0.2,0.7,ht);r=lerp(r,0.62,q);g=lerp(g,0.5,q);bl=lerp(bl,0.16,q);a2*=1-q;}} // sulfur round the fissure
     if(h<RF.top&&h>-RF.red[3]){const o=reefAt(x,z,h,f);if(o.old>0){const cq=RF.crust[3]*o.old*(1-o.c),q=0.94*o.c,K=RF.col,w=o.k,T=reefHue(x,z,true),kc=RH.crust,kg=RH.ground,D=RH.dim;r=lerp(r,lerp(RF.crust[0],T[0]*D,kc)*k,cq);g=lerp(g,lerp(RF.crust[1],T[1]*D,kc)*k,cq);bl=lerp(bl,lerp(RF.crust[2],T[2]*D,kc)*k,cq);a2*=1-cq; // v11.404: the reef: the pink crust that cements it, and the living skin in the colour the eye sums it to, under the pieces and past them (coral.js)
@@ -151,7 +151,7 @@ function terrainColor(x,z,h,f,sl,tc,n,wo){ // wo (v11.180): the wood's shell for
         if(bq>0){r=lerp(r,A.bog[0]*k,bq);g=lerp(g,A.bog[1]*k,bq);bl=lerp(bl,A.bog[2]*k,bq);}
         if(fk>0){r=lerp(r,C.floor[0]*k,fk);g=lerp(g,C.floor[1]*k,fk);bl=lerp(bl,C.floor[2]*k,fk);}}
       else if(wo){wo[n*4]=0;wo[n*4+1]=0;wo[n*4+2]=1;wo[n*4+3]=0;}
-      if(lv>0){const ld=k*lfDark(x,z);r=lerp(r,rock[0]*ld,lv);g=lerp(g,rock[1]*ld,lv);bl=lerp(bl,rock[2]*ld,lv);a2*=1-lv;}} // v11.488: new lava is its own black, wet or dry, under every other rule of the shore (region.js NL)
+      if(lv>0){const ld=k*lfDark(x,z);r=lerp(r,rock[0]*ld,lv);g=lerp(g,rock[1]*ld,lv);bl=lerp(bl,rock[2]*ld,lv);a2*=1-lv;}} // v11.492: new lava is its own black, wet or dry, under every other rule of the shore (region.js NL)
     else if(wo){wo[n*4]=0;wo[n*4+1]=0;wo[n*4+2]=1;wo[n*4+3]=0;}
     const q=smooth(0.9,1.9,sl)*(1-fr); // v11.295: a young flow's front is its own black rock, not the grey of a cliff
     {const rk=lv>0?k*lerp(1,lfDark(x,z),lv):k;r=lerp(r,rock[0]*rk,q);g=lerp(g,rock[1]*rk,q);bl=lerp(bl,rock[2]*rk,q);a2*=1-q;}
