@@ -2071,7 +2071,7 @@ const PARTS = {
         label: 'radius',
         k: 'len',
         b: [0.004, 0.2],
-        x: [0.005, 0.5],
+        x: [0.002, 0.5],
         d: (F, p) => {
           if (p.style === 'arc') return F.H ? F.H.l * 0.35 : F.Rmax * 0.3;
           const a = F.anchors[p.style === 'cluster' ? 'cluster' : 'collar'];

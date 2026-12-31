@@ -18,11 +18,11 @@ The person, 31 December 2026, on a mock-up: *"Yes that works because black makes
 
 **It overrules** the lobes the person chose on 9 September 2026 (v11.8.6–7), and v11.8's pale iris and silver-grey eye. CLADES.md, "One eye", has both quotes and what is struck out.
 
-**What it cost.** @@COST@@
+**What it cost.** It saves a little. Triangles, all 43 kinds together: 51,798 to 48,379; draws the same for every kind. Most: the plumb 1,610 to 1,199, the ortho 1,390 to 1,077. A few rise: the veil and the pall 228 more each (twelve chief eyes), the stone and the hoop 114, the ram and the sickle 95. Building every kind again from its tape: ×0.97. A frame at the forest's shelf with 1,122 creatures: 1.440 to 1.455 ms, which is the shared machine's noise (test/bench_creatures.js, three rounds). What a frame asks of the GPU at the forest and the atoll (test/gpu.js): every count within 10% of the record.
 
-**Checked.** @@CHECKED@@
+**Checked.** test/eyes.js on both tiers (266 bodies, 1,835 eyes); it fails on v11.478. The mass, speed, turn and reach `derive` gives are the same for every kind, and 1,122 creatures stand to the bit where they stood after 200 frames; only the rasp's arms start up to 2 cm from where they did, an eye having held one. Green: joints on both tiers, creator, seat, gaps, registry, anim, farlod, variety, measures, young, types, lint, check:quick, the build. Left to CI: the rest of the suite. Looked at: 25 heads close, before and after, and in the game an arrow played, a grazer by day, the eel's head, a ridge by day and by night, a lurker at night.
 
 **Unseen, ask in this order.**
 1. Can you still tell a hunter's front from its back at a distance? The pale eyes did some of that.
-2. The veil, the pall and the watcher have eyes on dark skin, and they all but vanish. Is that too far?
-3. The arrow at night, by a lamp: does the glint read as wet, or as a hole?
+2. The pall's and the abyssal's eyes are black on near-black skin and all but vanish. Is that too far?
+3. Close, by day: does the one lighter face read as wet, or the whole as a hole?

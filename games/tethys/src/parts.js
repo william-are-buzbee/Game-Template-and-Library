@@ -109,7 +109,7 @@ const EYES={
   max:0.145, // m: the widest any eye is built, to its lip (29 cm across): a giant squid's are 27 and an ichthyosaur's were 25, and nothing that sees by lenses gains by more. The roster's own are less, so that the largest of a kind (VARIETY) keeps under it too
   big:0.05, // m: from here up a lens has a second ring of faces and a socket wall, and an animal's chief eyes at any size; under it a dark dish
   glint:[0.07,0.08,0.085], // the one face of a big eye's lens that looks most upward: the light on it, wet. The rest is the coat's `eye`
-  lip:0.86,wall:0.34 // the skin's colour on the lip, and on the wall of the socket inside it
+  lip:0.72,wall:0.34 // the skin's colour on the lip, and on the wall of the socket inside it
 };
 // its outline from the skin in: [out, up] in radii, and what each ring of faces between two of them is (0 the lip, 1 the socket's wall, 2 the lens)
 const EYE_FORM={big:{p:[[1.32,-0.55],[1,0.13],[0.87,0.01],[0.5,0.1],[0,0.13]],k:[0,1,2,2],n:7},dish:{p:[[1.3,-0.5],[1,0.1],[0,0.05]],k:[0,2],n:5},cap:{p:[[1,-0.15],[0.94,0.38],[0.55,0.72],[0,0.82]],k:[2,2,2],n:5}};
