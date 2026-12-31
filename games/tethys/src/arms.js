@@ -34,9 +34,10 @@ function armSides(rig){const C=rig.chains,n=C.length;let x=0,y=0;for(const c of 
     c.sx=dx/l;c.sy=dy/l;}}
 // what the body is about this step (stepRigs, before its chains): fills AG, eases the body's own shares (o.armG the bundle, o.armS the stream)
 function armAim(o,e,s,dt){
-  const b=o.b,G=o.hold&&o.hold.near?o.hold.b:o.grab,tg=G||(o!==player&&(o.state==='chase'||o.state==='lunge')?o.target:null);
+  const b=o.b,G=o.hold&&o.hold.near?o.hold.b:o.grab,tg=G||(o!==player&&(o.state==='chase'||o.state==='lunge')?o.target:null),sp=!tg&&o!==player&&o.band?spearAim(o):null; // sp: what an ortho has its spear on (orthos.js, v11.493): the same bundle, or seen end-on it is a star and no spear
   AG.G=null;AG.any=false;const fl=len3(e[8],e[9],e[10])||1,fx=e[8]/fl,fy=e[9]/fl,fz=e[10]/fl;AG.fx=fx;AG.fy=fy;AG.fz=fz;let gather=0;
   if(tg&&tg.pos){const p=tg===player?player.pos:tg.pos,dx=p.x-o.pos.x,dy=p.y-o.pos.y,dz=p.z-o.pos.z,l=len3(dx,dy,dz)||1;if((dx*fx+dy*fy+dz*fz)/l>0.6&&l<o.reach*4+8)gather=1;}
+  else if(sp){const dx=sp.x-o.pos.x,dy=sp.y-o.pos.y,dz=sp.z-o.pos.z,l=len3(dx,dy,dz)||1;if((dx*fx+dy*fy+dz*fz)/l>0.6)gather=1;}
   const v=len3(SIM.vx,SIM.vy,SIM.vz),fast=SIM.jump?o.armF:!gather&&!(o===player&&o.fl.on)&&v>ARM.fast[o.armF?1:0];o.armF=fast;
   o.armG+=(gather-o.armG)*(1-Math.exp(-ARM.rate.gather*dt));if(o.armG<0.004)o.armG=0;if(fast?o.armS<1:o.armS>0){let l=0;for(const g of b.rigs)for(const c of g.chains){let q=0;for(let k=0;k<c.n;k++)q+=c.rl[k];if(q>l&&c.sign>0&&!c.mouth&&!c.feel)l=q;}const q=dt*clamp(v/ARM.fold.v,ARM.fold.slow,1)/(ARM.fold.t*Math.sqrt(Math.max(1,l*s/ARM.fold.len)));o.armS=clamp(o.armS+(fast?q:-q),0,1);}
   if(G&&G.pos&&G.shapesW&&G.shapesW.length){if(G!==player)freshShapes(G);

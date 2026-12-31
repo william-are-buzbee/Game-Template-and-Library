@@ -36,6 +36,7 @@ flowers
 creatures_defs
 audio
 creatures_ai
+orthos
 chunks
 sanded
 ecology

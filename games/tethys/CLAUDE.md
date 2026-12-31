@@ -166,6 +166,7 @@ dist.js; `archive/` old docs kept whole; `parked/` code kept out of the game, un
 | coral.js | the reef's living skin (v11.404, `CORAL.md`): its pieces, the pieces of a cell, which are drawn, what a body meets; where it grows is world.js `RF`, `reefAt` |
 | creatures_defs.js | `DEFS` (roles, behaviour, `defPhysics`), `SPAWN`, `ROSTER` |
 | creatures_ai.js | spawning, LOD, behaviour by role, hunger, the clock and the risk (v11.228), carcasses, eggs, the frame's update |
+| orthos.js | the ortho's mind (`BEHAVIOUR.md` §3c): the packs (`BANDS`), the hour's ground (`BAND`), the look (`LOOK`), the hunt (`RING`), where you are safe (`OUT`), what fears them |
 | chunks.js | cell streaming: grid, terrain, flora placement (`settleOn`, `clearOf`), the pools `POOLS`, solids, spawns, culling, `ORIGIN` |
 | sanded.js | the loose ground against what lies on it (v11.472, `ROCKS.md` "The bank"): a boulder's bank of sand, its lee tail and trough, the silt on its flat faces, the grit at its foot; `SND` its knobs. On the end of the cell's own ground mesh |
 | ecology.js | the ledger `POP`: capacity, the off-screen model, births owed; the fine box and coarse patches |
@@ -176,7 +177,7 @@ dist.js; `archive/` old docs kept whole; `parked/` code kept out of the game, un
 | atmosphere.js · clouds.js · horizon.js | the surface, sky, rain, haze, shafts, snow, fog and light by medium, HUD · the cloud field, caps, cloud fog, showers, the volume · the horizon tier; `renderFrame()` |
 | combat.js · fx.js | holds, the edge and covering, wounds, blood, the player's grab and bite · debris, `bodyPose`, `hitFx`, the night's lights |
 | eating.js | the dead and the eating of them (v11.487, `EATING.md`): the limp body, what each kind eats and how (`EATS`), the mouthful, the parts going in order (`eatenTo` is the one place a body loses anything), small prey going in, the pieces, the bones left, the bodies a save keeps |
-| grazing.js · straining.js | what eats plants, film and sand, near the player (v11.NNN, `EATING.md` §4): going to a weed that is there, its instance shortened, the marks on the ground · what strains plankton (§5): the snow's own points caught on the net or the comb and carried to the mouth (`strainAt`, `strainRide`, `swarmPoint`, called from atmosphere.js) |
+| grazing.js · straining.js | what eats plants, film and sand, near the player (v11.494, `EATING.md` §4): going to a weed that is there, its instance shortened, the marks on the ground · what strains plankton (§5): the snow's own points caught on the net or the comb and carried to the mouth (`strainAt`, `strainRide`, `swarmPoint`, called from atmosphere.js) |
 | audio.js · bench.js | procedural WebAudio · the sound bench |
 | effects.js · worldmap.js · creative.js · above.js · save.js | the effects list (`e`) · the world map (`n`) · creative mode (`g`, v11.376) · the world from above (`v`, v11.379) · slots, the profile, `startNew`/`startFrom`, `slotDeath` |
 | step.js | the fixed step (v11.210): `simStep`, the accumulator's constants, the drawing between steps (`lerpSnap`, `lerpApply`, `lerpRestore`) |
