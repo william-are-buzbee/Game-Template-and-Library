@@ -101,19 +101,27 @@ a smooth slope under it.
 
 **Four things, in the order lava does them** (region.js `NL`, the ground; lava.js `NLR`, what lies on it):
 
-1. **It builds the shore out.** Each mouth of a tube makes a fan, a **delta** is three to five of them: a bench 2 to 8 m over the sea, black, its edge broken straight. Pieces of the edge have fallen in (Kīlauea's bench at East Laeʻapuki: 26 ha, of which 18 fell in one day in November 2005), or have sunk a step and stopped.
-2. **What shatters lies in front**, as steep as loose rock can: the **front**, 35 to 40° (Moore and others 1973; ours 38). A fan stands no nearer a drop than its front needs to lie on.
-3. **What comes out under the water runs on**, a **tongue**: 22 to 52 m wide, 4 to 8 thick, 80 to 390 long, round on the back and 66° at the nose. The ground itself leads it (`nlWalk`: the way down, a stride at a time), so it goes round a rise and into a hollow. More than half of a flow in 2018 ended under the water; so does ours.
+1. **It builds the shore out.** Each mouth of a tube makes a fan, a **delta** is three to five of them: a bench 5 to 9 m over the sea (a spring tide here is 4.5), black, its edge broken straight. Pieces of the edge have fallen in (Kīlauea's bench at East Laeʻapuki: 26 ha, of which 18 fell in one day in November 2005), or have sunk a step and stopped.
+2. **What shatters lies in front**, as steep as loose rock can: the **front**, 35 to 40° (Moore and others 1973; ours 37). A fan stands no nearer a drop than its front needs to lie on.
+3. **What comes out under the water runs on**, a **tongue**: 25 to 52 m wide, 5 to 8 thick, 117 to 342 long, round on the back and 70° at the nose. The ground itself leads it (`nlWalk`: the way down, a stride at a time), so it goes round a rise and into a hollow. More than half of a flow in 2018 ended under the water; so does ours.
 4. **Between two, the old floor is left**, a trough, and the sand gathers there. That pale line is what gives a tongue its outline.
 
-**What lies on them, cut, and large:** slabs of the top flows hanging out over the surf; blocks at the front's foot, up to 9 m; pillows a metre or three across at each nose, piled; stacks and arches (9 to 25 m off Kona); and a **tube** in a few of the tongues, a trough in the ground with the crust put back over it in lengths, one of them fallen in, sand on the floor and dark
+**What lies on them, cut, and large:** slabs of the top flows hanging out over the surf; blocks at the front's foot, up to 9 m; stacks and arches (9 to 25 m off Kona); and a **tube** in a few of the tongues, a trough in the ground with the crust put back over it in lengths, one of them fallen in, sand on the floor and dark
 inside. A body 2.4 m across swims every one from end to end (`test/basalt.js`).
 
-**Why it is bare, and where it is not.** Coral takes new lava within decades. So the front is bare because it still moves, the tongue's side because it is steep, the bench because the surf scours it. About half the tongues were laid down some centuries before the rest (`tongue.old`), and coral stands on *their* backs, half of them covered between 8 and 22 m, with the raw black beside it.
+**Pillows are what says "lava stopped here".** The ground has no cut faces, so a tongue's front with nothing on it was a dark slope, from 25 m off no different from black sand. Pillows 2.4 to 5 m through are heaped at each nose (`nlPile`) and lie along both sides (`nlSide`): two to five together at the foot, two in five of them hung over the brink, then 9 to 40 m with none, or it is a hem. More and larger toward the nose: it is the last to stop. A little pale dust lies on a level back and not on the faces (`NL.dust`; it is in the ground's own paint, and costs nothing).
+
+**It goes where a reef does not do well.** The first run along the arm laid 14 deltas and took 271 of the 667 big reef shapes there, 41%. Lava does bury reefs, but these are the best thing on that shore. So a place is asked, as it was before the lava, how well a reef does over the ground the delta would cover (`reefAt`'s own answer, where the reef's blocks would stand: `NL.reef.pot`). Over more than 30% of it, the lava came down somewhere else (`nlChoose`), and a tongue stops 6 m short of such ground (`nlMake`). **One place in eight is let be** (`reef.meet`): its tongues run on up to 110 m in among the reef and stop there. That leaves 8 deltas and 34 tongues, none of them west of x −14,200, where the reef is best. It took 54 of the 667 shapes, 8.1%: 22 at the place that is meant to (3.3%), 32 everywhere else (4.8%). 174 others stand where none did, on the older tongues' backs and on slopes the lava left gentler: the arm has 786 now.
+
+**Why it is bare, and where it is not.** Coral takes new lava within decades. So the front is bare because it still moves, the tongue's side because it is steep, the bench because the surf scours it. About half the tongues were laid down some centuries before the rest (`tongue.old`), and coral stands on *their* backs, 44% of them covered between 8 and 22 m, with the raw black beside it.
 
 **Why it reads where the pillars did not.** Each piece ends against something else: the bench against the sea, the tongue against sand, the stack against the sky. Nothing is a band across a hill, and there are few pieces, each big. The black is `ROCK.lava`, a blue-grey at 0.14: under that the faces stop showing.
 
+**A delta is made from ground that knows nothing of it** (`NL_OFF`): what keeps its answers, the old shore's grid and the reef's, is left out while one is being made, or it would hold the shore with the lava in one player's world and without it in another's, by which of the two swam there first. The far land showed it, by one triangle.
+
 **To give another young coast the same,** add it to `NL.coasts`: the island, and from which angle of its record to which. The north arm (angle 3.5 to 4.0) is the next one; the person's word first. `NL.on=false` is the ground without any.
+
+**Tried and dropped.** Pillows in a row round a nose: a necklace. A bench 2 to 8 m high: drowned at a spring tide. Blocks all of one size at the foot: gravel.
 
 **Not done.** The arm's crest is still drawn as mud from about 250 m down, 16 years old or not: that is the rule for how deep mud lies, asked everywhere, and not part of this. Fields of flat rope lava on the bench, ledges inside a tube, and steam: none tried.
 
