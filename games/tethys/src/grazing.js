@@ -2,10 +2,10 @@
 // larger fatter fish are eating, it's needing some kind of visual or something".
 // To v11.487 a grazer had no way of feeding at all: it swam from place to place at half its speed over what it eats, and nothing on the ground was any different for it. By the rules
 // it still takes nothing (no number of a grazer's food is kept: how many of them a place holds is the ledger's, ecology.js), so all of this is what is seen and nobody's food changes.
-// Near the player (GZ.see) it goes to a plant that is there, or to the sand or the rock; its head goes down till its mouth is at it; it works in bites or rasps, each at its own beat;
+// Near the player (GRAZ.see) it goes to a plant that is there, or to the sand or the rock; its head goes down till its mouth is at it; it works in bites or rasps, each at its own beat;
 // bits and dust come off where the mouth is and settle; its head comes up and it swallows; it goes a length on and begins again. A bitten plant is shorter (CROPS), the bare rock paler and
 // the sand furrowed (MARKS), for as long as you are near.
-const GZ={see:90,far:105, // m from the player within which it begins, and past which it leaves off (it wanders, as before)
+const GRAZ={see:90,far:105, // m from the player within which it begins, and past which it leaves off (it wanders, as before)
   seen:75, // m within which bits, dust and marks are made
   reach:9, // m, and its own length, within which it looks for the next plant
   apart:1.1, // × its length: how near another of its kind may be at its own meal
@@ -47,7 +47,7 @@ class Meal{constructor(c){this.st=0;this.f=-9; // st: 0 none, 1 going to it, 2 a
 function gzRnd(G){G.s=(Math.imul(G.s,1664525)+1013904223)>>>0;return G.s/4294967296;}
 // how far its head must go down for its mouth to be h over the ground (rad), and (GZ_R) how far ahead of its middle the mouth is then
 let GZ_R=0;
-function dipFor(c,h){const g=gripOf(c),s=c.g.scale.x,y=g?g.at[1]*s:0,z=g?Math.max(g.at[2]*s,0.05):c.def.size*0.45,R=len3(y,z,0),ph=Math.atan2(y,z),p=g?clamp(ph-Math.asin(clamp((h-bodyClear(c.def)*c.low)/R,-0.95,0.95)),0,GZ.dip):0;GZ_R=R*Math.cos(ph-p);return p;}
+function dipFor(c,h){const g=gripOf(c),s=c.g.scale.x,y=g?g.at[1]*s:0,z=g?Math.max(g.at[2]*s,0.05):c.def.size*0.45,R=len3(y,z,0),ph=Math.atan2(y,z),p=g?clamp(ph-Math.asin(clamp((h-bodyClear(c.def)*c.low)/R,-0.95,0.95)),0,GRAZ.dip):0;GZ_R=R*Math.cos(ph-p);return p;}
 // A body pushes the weeds aside (physics.js updateDisturbers), a grazer's by two metres and more all round its nose: it ate at a bare place, its food bent away from its mouth (the first pictures of this).
 // 1 while it has its head down to a plant, or nearly at one; 0 as it swims. Once a frame, for the nearest six
 function feedPart(c,dt){const G=c.gz,at=G.st>1||G.st===1&&G.P!==null&&G.d0<2.5?1:0;G.part+=(at-G.part)*Math.min(1,2.2*dt);if(Math.abs(at-G.part)<0.002)G.part=at;return G.part;}
@@ -68,12 +68,12 @@ function varOf(P,n){const a=P.im.geometry.attributes.aVar;return a?a.array[n]:0;
 // is another of its kind at a meal within r of a place
 function mealTaken(c,x,z,r){for(const o of c.chunk.creatures){const G=o.gz;if(o===c||o.kind!==c.kind||!G||G.f<frameNo-3||G.st===0)continue;const dx=G.x-x,dz=G.z-z;if(dx*dx+dz*dz<r*r)return true;}return false;}
 // the best plant for it: near, ahead of it rather than behind, not one already bitten down, its neighbours apart. True if there is one (G.P, b, k, and the place)
-function findPlant(c,G){const ch=chunkAt(c.pos.x,c.pos.z);if(!ch)return false;const d=c.def,R=GZ.reach+d.size,px=c.pos.x,pz=c.pos.z,ox=ORIGIN.x,oz=ORIGIN.z,q=c.g.quaternion,fx=2*(q.x*q.z+q.w*q.y),fz=1-2*(q.x*q.x+q.y*q.y),near=noseD(c)+0.3,hr=(d.home||30)+R;let best=1e9;
+function findPlant(c,G){const ch=chunkAt(c.pos.x,c.pos.z);if(!ch)return false;const d=c.def,R=GRAZ.reach+d.size,px=c.pos.x,pz=c.pos.z,ox=ORIGIN.x,oz=ORIGIN.z,q=c.g.quaternion,fx=2*(q.x*q.z+q.w*q.y),fz=1-2*(q.x*q.x+q.y*q.y),near=noseD(c)+0.3,hr=(d.home||30)+R;let best=1e9;
   for(const F of fodderOf(ch)){const b=F.b;if(px<b.x0-R||px>b.x1+R||pz<b.z0-R||pz>b.z1+R)continue;const M=F.P.im.instanceMatrix.array;
     for(let k=0;k<b.count;k++){const i=(b.start+k)*16,x=M[i+12]+ox,z=M[i+14]+oz,dx=x-px,dz=z-pz,d2=dx*dx+dz*dz;if(d2>R*R)continue;const dd=Math.sqrt(d2),ah=(dx*fx+dz*fz)/(dd||1);let w=Math.abs(dd-near)*(dd<near?2.5:1)-ah*3+gzRnd(G)*2.5+Math.max(0,1.5-leavesOf(F.P,varOf(F.P,b.start+k)).big*M[i+5])*4;if(w>=best)continue; // a big one rather than a tuft: what it eats is to be seen
      
       const y=M[i+13],h0=groundAt(x,z);if(h0>-1.2||Math.abs(y-h0)>0.5)continue;const hx=x-c.home.x,hz=z-c.home.z;if(hx*hx+hz*hz>hr*hr)continue;
-      if(!sweet(b.ch,k)||cropped(b,k))continue;if(mealTaken(c,x,z,d.size*GZ.apart))continue;if(Math.abs(groundAt(x+0.8,z)-h0)+Math.abs(groundAt(x,z+0.8)-h0)>GZ.steep)continue;
+      if(!sweet(b.ch,k)||cropped(b,k))continue;if(mealTaken(c,x,z,d.size*GRAZ.apart))continue;if(Math.abs(groundAt(x+0.8,z)-h0)+Math.abs(groundAt(x,z+0.8)-h0)>GRAZ.steep)continue;
       best=w;G.P=F.P;G.b=b;G.k=k;G.x=x;G.y=h0;G.z=z;}}
   if(best>=1e9){G.P=null;G.b=null;return false;}
   const n=G.b.start+G.k,i=n*16,M=G.P.im.instanceMatrix.array,L=leavesOf(G.P,varOf(G.P,n)).at,q3=Math.floor(gzRnd(G)*LEAF_N)*3,a=L[q3],h=L[q3+1],e=L[q3+2]; // one of its leaves
@@ -81,34 +81,34 @@ function findPlant(c,G){const ch=chunkAt(c.pos.x,c.pos.z);if(!ch)return false;co
 // a place on the ground for one that scrapes it or sifts it: hard for a scraper, loose for a sifter. A few tries a look
 function findGround(c,G,K){const d=c.def,q=c.g.quaternion,a0=Math.atan2(2*(q.x*q.z+q.w*q.y),1-2*(q.x*q.x+q.y*q.y)),walk=K.eats==='furrow'||K.eats==='sweep',L=walk?K.on:d.size*(0.3+gzRnd(G)*0.8)+0.2,hx0=c.pos.x-c.home.x,hz0=c.pos.z-c.home.z,back=hx0*hx0+hz0*hz0>(d.home||30)*(d.home||30);
   for(let k=0;k<5;k++){const a=(back&&k===0?Math.atan2(-hx0,-hz0):a0)+(gzRnd(G)-0.5)*(walk?0.9:1.6)*(1+k*0.6),sx=Math.sin(a),cz=Math.cos(a),r=L+(walk?0:noseD(c)||d.size*0.45),x=c.pos.x+sx*r,z=c.pos.z+cz*r,h=groundAt(x,z);
-    if(h>TIDE-0.4||Math.abs(h-groundAt(c.pos.x,c.pos.z))>GZ.steep*r||Math.abs(groundAt(x+0.7,z)-h)+Math.abs(groundAt(x,z+0.7)-h)>GZ.steep)continue;
-    const ch=chunkAt(x,z);if(!ch)continue;const s=ch.f(x,z)[FI.sub];if(walk?s>0.5:K.eats==='film'&&d.role==='graze'&&c.kind!=='cinder'&&s<0.45)continue;if(mealTaken(c,x,z,d.size*GZ.apart))continue;
+    if(h>TIDE-0.4||Math.abs(h-groundAt(c.pos.x,c.pos.z))>GRAZ.steep*r||Math.abs(groundAt(x+0.7,z)-h)+Math.abs(groundAt(x,z+0.7)-h)>GRAZ.steep)continue;
+    const ch=chunkAt(x,z);if(!ch)continue;const s=ch.f(x,z)[FI.sub];if(walk?s>0.5:K.eats==='film'&&d.role==='graze'&&c.kind!=='cinder'&&s<0.45)continue;if(mealTaken(c,x,z,d.size*GRAZ.apart))continue;
     G.P=null;G.b=null;G.x=x;G.y=h;G.z=z;G.hx=sx;G.hz=cz;G.top=0;return true;}
   return false;}
 // ---------- a step of it ----------
 // True while it is at it (updateGrazer: before it would wander)
-function browse(c,dt){const K=GRAZE[c.kind];if(!K)return false;let G=c.gz;const on=G!==null&&G.st!==0,dp=c.pos.distanceTo(player.pos);if(dp>(on?GZ.far:GZ.see)||c.sub<0.9||c.hold||c.held>0){if(on)mealEnd(c);return false;}
+function browse(c,dt){const K=GRAZE[c.kind];if(!K)return false;let G=c.gz;const on=G!==null&&G.st!==0,dp=c.pos.distanceTo(player.pos);if(dp>(on?GRAZ.far:GRAZ.see)||c.sub<0.9||c.hold||c.held>0){if(on)mealEnd(c);return false;}
   if(G===null){G=c.gz=new Meal(c);G.beat=0.82+0.36*gzRnd(G);G.wait=gzRnd(G)*2.5;G.left=2+Math.floor(gzRnd(G)*8);}
-  if(G.st===0){G.wait-=dt;if(G.wait>0)return false;if(G.left<=0){G.left=Math.round(lerp(GZ.spell[0],GZ.spell[1],gzRnd(G)));G.wait=lerp(GZ.rest[0],GZ.rest[1],gzRnd(G));return false;} // a spell of it, then a way on: wander's
+  if(G.st===0){G.wait-=dt;if(G.wait>0)return false;if(G.left<=0){G.left=Math.round(lerp(GRAZ.spell[0],GRAZ.spell[1],gzRnd(G)));G.wait=lerp(GRAZ.rest[0],GRAZ.rest[1],gzRnd(G));return false;} // a spell of it, then a way on: wander's
     if(K.eats==='crop'?!findPlant(c,G)&&!(gzRnd(G)<0.5&&findGround(c,G,K)):!findGround(c,G,K)){G.wait=1+gzRnd(G);return false;}
     G.st=1;G.t=0;G.d0=1e9;G.rec=-1;G.mk=-1;}
   G.f=frameNo;const p=c.pos,v=c.vel,d=c.def,walk=K.eats==='furrow'||K.eats==='sweep',sl=Math.pow(2/Math.max(d.size,0.5),0.4),want=dipFor(c,G.top+K.low),R=GZ_R;
   const settle=()=>{v.y-=(v.y+0.5)*Math.min(1,4*dt);};
   if(G.st===1){const dx=G.x-p.x,dz=G.z-p.z,far=Math.sqrt(dx*dx+dz*dz);G.t+=dt;c.dip+=(0-c.dip)*Math.min(1,3*dt);
     if(walk){mealBegin(c,G,K);G.hx=dx/(far||1);G.hz=dz/(far||1);return true;} // it begins where it stands
-    const go=far-R;if(go>GZ.arrive){if(go<G.d0-0.15){G.d0=go;G.t=0;}if(G.t>GZ.lost){mealEnd(c);return false;}
-      const k=(far-R)/(far||1),sp=Math.min(d.speed*GZ.go,0.22+go*0.8);BP.set(p.x+dx*k,groundAt(p.x+dx*k,p.z+dz*k)+bodyClear(d)*(d.legs?c.low:1),p.z+dz*k);if(go>3&&!d.legs)BP.y+=Math.min(0.6,(go-3)*0.15);seek(c,BP,sp,dt,go<1?3:1.6);if(d.legs)settle();if(go<1.2){G.face.set(G.x,G.y,G.z);c.face=G.face;}else if(c.face===G.face)c.face=null;return true;}
-    {const q=c.g.quaternion,fx=2*(q.x*q.z+q.w*q.y),fz=1-2*(q.x*q.x+q.y*q.y),l=Math.sqrt(fx*fx+fz*fz)||1;if(((fx*dx+fz*dz)/(l*(far||1))<0.94||p.y>groundAt(p.x,p.z)+bodyClear(d)*c.low+0.12)&&G.t<GZ.lost){G.face.set(G.x,G.y,G.z);c.face=G.face;const e=clamp((far-R)*1.4,-0.24,0.24)/(far||1),kv=Math.min(1,4*dt);v.x+=(dx*e-v.x)*kv;v.z+=(dz*e-v.z)*kv;settle();return true;}} // its belly is down and its face to it before it bites
+    const go=far-R;if(go>GRAZ.arrive){if(go<G.d0-0.15){G.d0=go;G.t=0;}if(G.t>GRAZ.lost){mealEnd(c);return false;}
+      const k=(far-R)/(far||1),sp=Math.min(d.speed*GRAZ.go,0.22+go*0.8);BP.set(p.x+dx*k,groundAt(p.x+dx*k,p.z+dz*k)+bodyClear(d)*(d.legs?c.low:1),p.z+dz*k);if(go>3&&!d.legs)BP.y+=Math.min(0.6,(go-3)*0.15);seek(c,BP,sp,dt,go<1?3:1.6);if(d.legs)settle();if(go<1.2){G.face.set(G.x,G.y,G.z);c.face=G.face;}else if(c.face===G.face)c.face=null;return true;}
+    {const q=c.g.quaternion,fx=2*(q.x*q.z+q.w*q.y),fz=1-2*(q.x*q.x+q.y*q.y),l=Math.sqrt(fx*fx+fz*fz)||1;if(((fx*dx+fz*dz)/(l*(far||1))<0.94||p.y>groundAt(p.x,p.z)+bodyClear(d)*c.low+0.12)&&G.t<GRAZ.lost){G.face.set(G.x,G.y,G.z);c.face=G.face;const e=clamp((far-R)*1.4,-0.24,0.24)/(far||1),kv=Math.min(1,4*dt);v.x+=(dx*e-v.x)*kv;v.z+=(dz*e-v.z)*kv;settle();return true;}} // its belly is down and its face to it before it bites
     mealBegin(c,G,K);}
   G.t+=dt;
   if(G.st===2){const T=K.t*G.beat,p0=G.ph;G.ph+=dt/T;
     if(walk){const s=smooth(0,0.8,G.t)*(0.75+0.25*Math.sin(G.ph*TAU)),sp=K.sp*G.beat*s,ex=p.x+G.hx*6,ez=p.z+G.hz*6;BP.set(ex,p.y,ez);v.x+=(G.hx*sp-v.x)*Math.min(1,2.5*dt);v.z+=(G.hz*sp-v.z)*Math.min(1,2.5*dt);settle();G.face.copy(BP);c.face=G.face;G.done+=sp*dt;
       mealDip(c,want,sl,dt);c.st.strike=Math.max(c.st.strike,0.35+0.25*Math.sin(G.ph*TAU));if(G.ph>=1)G.ph-=1;c.shakeYaw=K.shake*Math.sin(G.ph*TAU);
       if(K.w>1)mealSweeps(c,G,K,p0,R);else mealWalks(c,G,K,p0,R);
-      if(G.done>K.on||Math.abs(groundAt(p.x+G.hx*(R+0.6),p.z+G.hz*(R+0.6))-groundAt(p.x,p.z))>GZ.steep*(R+0.6)||(G.t>2&&(frameNo+c.par)%16===0&&mealBlocked(c,G,K))){G.st=3;G.t=0;c.shakeYaw=0;}
+      if(G.done>K.on||Math.abs(groundAt(p.x+G.hx*(R+0.6),p.z+G.hz*(R+0.6))-groundAt(p.x,p.z))>GRAZ.steep*(R+0.6)||(G.t>2&&(frameNo+c.par)%16===0&&mealBlocked(c,G,K))){G.st=3;G.t=0;c.shakeYaw=0;}
       return true;}
     // standing at it: kept at arm's length from the place, its face to it
-    const dx=G.x-p.x,dz=G.z-p.z,far=Math.sqrt(dx*dx+dz*dz)||1,tg=K.eats==='crop'?smooth(0.43,0.5,G.ph)*(1-smooth(0.66,0.94,G.ph)):0,e=clamp((far-R-GZ.tug*tg)*(tg>0?5:1.4),tg>0?-0.9:-0.24,0.3),kv=Math.min(1,(tg>0?11:4)*dt);v.x+=(dx/far*e-v.x)*kv; /* tg: it has hold of it and pulls back */v.z+=(dz/far*e-v.z)*kv;settle();G.face.set(G.x,G.y,G.z);c.face=G.face;if(far>R+1.6){mealEnd(c);return false;} // pushed off it
+    const dx=G.x-p.x,dz=G.z-p.z,far=Math.sqrt(dx*dx+dz*dz)||1,tg=K.eats==='crop'?smooth(0.43,0.5,G.ph)*(1-smooth(0.66,0.94,G.ph)):0,e=clamp((far-R-GRAZ.tug*tg)*(tg>0?5:1.4),tg>0?-0.9:-0.24,0.3),kv=Math.min(1,(tg>0?11:4)*dt);v.x+=(dx/far*e-v.x)*kv; /* tg: it has hold of it and pulls back */v.z+=(dz/far*e-v.z)*kv;settle();G.face.set(G.x,G.y,G.z);c.face=G.face;if(far>R+1.6){mealEnd(c);return false;} // pushed off it
     const ph=G.ph,dn=smooth(0,0.3,ph)*(1-smooth(0.5,0.72,ph)),up=smooth(0.5,0.7,ph)*(1-smooth(0.76,0.94,ph));mealDip(c,want+0.05*dn-K.lift*up,sl,dt);
     c.st.strike=Math.max(c.st.strike,ph<0.36?smooth(0.02,0.24,ph):ph<0.46?1-smooth(0.36,0.46,ph):0.08);
     c.shakeYaw=ph>0.42&&ph<0.8?K.shake*Math.sin((ph-0.42)/0.38*TAU*(K.eats==='crop'?1.5:1))*smooth(0.42,0.5,ph)*(1-smooth(0.72,0.8,ph)):0;
@@ -120,8 +120,8 @@ function browse(c,dt){const K=GRAZE[c.kind];if(!K)return false;let G=c.gz;const 
   const T=K.gulp*G.beat,u=G.t/T,kv=Math.min(1,3*dt);v.x-=v.x*kv;v.z-=v.z*kv;settle();mealDip(c,want*0.35*(walk?0.5:1),sl,dt);c.st.strike=Math.max(c.st.strike,0.5*Math.max(0,Math.sin(u*Math.PI*3))*(1-u*0.5));if(G.t-dt<T*0.12&&G.t>=T*0.12)mealGulp(c,G,K);
   if(u>=1){G.left--;c.face=null;G.st=0;G.wait=0.1+gzRnd(G)*0.8;if(G.left>0)G.wait*=0.4;}
   return true;}
-function mealDip(c,a,sl,dt){const e=(a-c.dip)*(1-Math.exp(-GZ.rate*sl*dt)),m=GZ.cap*sl*dt;c.dip+=clamp(e,-m,m);}
-function mealBegin(c,G,K){G.st=2;G.t=0;G.ph=gzRnd(G)*0.3;G.n=Math.round(lerp(K.n[0],K.n[1],gzRnd(G)));G.done=0;G.mk=-1;if(c.pos.distanceTo(player.pos)<GZ.seen)groundTone(G,G.x,G.z);}
+function mealDip(c,a,sl,dt){const e=(a-c.dip)*(1-Math.exp(-GRAZ.rate*sl*dt)),m=GRAZ.cap*sl*dt;c.dip+=clamp(e,-m,m);}
+function mealBegin(c,G,K){G.st=2;G.t=0;G.ph=gzRnd(G)*0.3;G.n=Math.round(lerp(K.n[0],K.n[1],gzRnd(G)));G.done=0;G.mk=-1;if(c.pos.distanceTo(player.pos)<GRAZ.seen)groundTone(G,G.x,G.z);}
 // a step it was not at it: a fright, a rest, a body to eat, the player gone (updateCreatures, each living animal each step)
 function mealEnd(c){const G=c.gz;G.st=0;G.wait=1+gzRnd(G)*2;G.P=null;G.b=null;c.shakeYaw=0;if(c.face===G.face)c.face=null;}
 function mealTick(c,dt){if(c.gz.st!==0&&c.gz.f<frameNo-3)mealEnd(c);if(c.gz.st===0&&c.dip!==0){c.dip-=c.dip*Math.min(1,4*dt);if(Math.abs(c.dip)<0.002)c.dip=0;}}
@@ -132,13 +132,13 @@ const GZ_C=[0,0,0],GZ_D=[0,0,0],GP=V3();
 function mealColor(G,K,k){if(G.P&&G.b){const C=G.P.im.instanceColor.array,i=(G.b.start+G.k)*3;GZ_C[0]=(C[i]*1.08+0.03)*k;GZ_C[1]=(C[i+1]*1.05+0.02)*k;GZ_C[2]=(C[i+2]*1.08+0.02)*k;}else if(K.eats==='film'){GZ_C[0]=G.r*0.7*k;GZ_C[1]=(G.g*0.75+0.06)*k;GZ_C[2]=G.bl*0.6*k;}else{GZ_C[0]=G.r*k;GZ_C[1]=G.g*k;GZ_C[2]=G.bl*k;}return GZ_C;}
 function mealDust(G,x,y,z,n,sp){GZ_D[0]=G.r*1.15+0.05;GZ_D[1]=G.g*1.15+0.05;GZ_D[2]=G.bl*1.1+0.05;fxEmit(0,x,y,z,n,sp,GZ_D);}
 // a bite lands: the plant is shorter, the rock paler; a few pieces, a little of the ground's own dust
-function mealBite(c,G,K){const near=c.pos.distanceTo(player.pos)<GZ.seen&&c.g.visible;if(G.P)cropBite(G,c.pos.x,c.pos.z);if(!near)return;c.g.position.copy(c.pos);mouthOf(c,GP);const x=(GP.x+G.x)/2,z=(GP.z+G.z)/2,y=Math.max(G.y+0.05,Math.min(GP.y,G.y+G.top+0.1)),s=c.def.size,col=mealColor(G,K,1);
+function mealBite(c,G,K){const near=c.pos.distanceTo(player.pos)<GRAZ.seen&&c.g.visible;if(G.P)cropBite(G,c.pos.x,c.pos.z);if(!near)return;c.g.position.copy(c.pos);mouthOf(c,GP);const x=(GP.x+G.x)/2,z=(GP.z+G.z)/2,y=Math.max(G.y+0.05,Math.min(GP.y,G.y+G.top+0.1)),s=c.def.size,col=mealColor(G,K,1);
   if(K.eats==='crop'){const f=gapeOf(c)*0.9,bx=x+BM.x*f,bz=z+BM.z*f,T=K.t*G.beat;fxEmit(2,bx,y,bz,G.P?6:4,0.5,col);for(let i=0;i<(G.P?3:1);i++){const e=(i-1)*f*1.1;leafDrop(bx+BM.z*e,y+0.1,bz-BM.x*e,K.leaf*(0.3+Math.random()*0.2),col,0.5);}mealDust(G,x,G.y+0.12,z,G.P?0:5,0.35);
     if(G.P){const n=G.n>0?1.12:1.7;for(let i=0;i<3;i++)bitHang(c,K.leaf*(0.75+Math.random()*0.5),T*n*(0.85+Math.random()*0.3),mealColor(G,K,1.08),(i-1)*0.75+(Math.random()-0.5)*0.4);}else bitTo(x,y,z,K.bit*1.7,col,c);} // the leaves stand out of its mouth till the next bite
   else{if(K.eats==='film'||G.sub<0.6)mealDust(G,x,G.y+0.04,z,s>1?2:1,0.18);if(Math.random()<0.6)bitGreen(x,G.y+0.05,z,K.bit*(0.7+Math.random()*0.6),col,0.25);if(K.eats==='pick')bitTo(x,G.y+0.04,z,K.bit*1.3,col,c);}
   if(K.w>0&&(K.eats!=='crop'||!G.P||G.n===0)){if(G.mk<0||MARKS[G.mk].own!==c||K.eats==='crop'&&!G.P||K.on>0&&Math.random()<0.45)G.mk=markScrape(c,G,G.x,G.z,K.w*(0.75+Math.random()*0.5));else markMore(G.mk,1.12);}}
 // a walker's: a piece of the furrow each length of it, sand out behind at each beat
-function mealWalks(c,G,K,p0,R){if(c.pos.distanceTo(player.pos)>GZ.seen||!c.g.visible)return;const x=c.pos.x+G.hx*R,z=c.pos.z+G.hz*R,L=0.5;if(G.mk<0){G.mk=0;G.mx=x;G.mz=z;G.mdx=G.hx;G.mdz=G.hz;}
+function mealWalks(c,G,K,p0,R){if(c.pos.distanceTo(player.pos)>GRAZ.seen||!c.g.visible)return;const x=c.pos.x+G.hx*R,z=c.pos.z+G.hz*R,L=0.5;if(G.mk<0){G.mk=0;G.mx=x;G.mz=z;G.mdx=G.hx;G.mdz=G.hz;}
   const dx=x-G.mx,dz=z-G.mz,l=Math.sqrt(dx*dx+dz*dz);if(l>L){markFurrow(c,G,x,z,dx/l,dz/l,K.w*(0.9+Math.random()*0.2),l>L*3?0:1);G.mx=x;G.mz=z;G.mdx=dx/l;G.mdz=dz/l;if((frameNo&3)===0)groundTone(G,x,z);}
   if(Math.floor(p0*3)!==Math.floor(G.ph*3)){const o=(Math.random()-0.5)*2*K.w,b=c.def.size*0.16,y=groundAt(x,z)+0.1,e=c.def.size*0.75,tx=c.pos.x-G.hx*e+G.hz*o*0.6,tz=c.pos.z-G.hz*e-G.hx*o*0.6;GZ_D[0]=G.r*0.78;GZ_D[1]=G.g*0.8;GZ_D[2]=G.bl*0.74;
     for(let i=-1;i<2;i+=2){const a=o*0.4+i*K.w*0.8;fxRoll(x-G.hx*b+G.hz*a,y+0.1,z-G.hz*b-G.hx*a,1,0.12,GZ_D,G.hz*i*0.35,-G.hx*i*0.35);mealDust(G,x-G.hx*b+G.hz*a,y+Math.random()*0.15,z-G.hz*b-G.hx*a,4,0.5);}
@@ -146,13 +146,13 @@ function mealWalks(c,G,K,p0,R){if(c.pos.distanceTo(player.pos)>GZ.seen||!c.g.vis
 // the big one's: sand rolls out from under its head on both sides and hangs behind it, and its combs leave their lines (LANES of them, side by side)
 const K_SWEEP=c=>GRAZE[c.kind]!==undefined&&GRAZE[c.kind].eats==='sweep';
 const LANES=Q.tier==='low'?3:5,LANE_L=1.8,ROLL_N=Q.tier==='low'?0.5:1;
-function mealSweeps(c,G,K,p0,R){if(c.pos.distanceTo(player.pos)>GZ.seen||!c.g.visible)return;const x=c.pos.x+G.hx*R,z=c.pos.z+G.hz*R,sx=G.hz,sz=-G.hx;if(G.mk<0){G.mk=0;G.mx=x;G.mz=z;G.mdx=G.hx;G.mdz=G.hz;}
+function mealSweeps(c,G,K,p0,R){if(c.pos.distanceTo(player.pos)>GRAZ.seen||!c.g.visible)return;const x=c.pos.x+G.hx*R,z=c.pos.z+G.hz*R,sx=G.hz,sz=-G.hx;if(G.mk<0){G.mk=0;G.mx=x;G.mz=z;G.mdx=G.hx;G.mdz=G.hz;}
   const dx=x-G.mx,dz=z-G.mz,l=Math.sqrt(dx*dx+dz*dz);if(l>LANE_L){const ux=dx/l,uz=dz/l,ox=G.mx,oz=G.mz;for(let i=0;i<LANES;i++){const o=(i/(LANES-1)*2-1)*K.w*0.86;G.mx=ox+G.mdz*o;G.mz=oz-G.mdx*o;markFurrow(c,G,x+uz*o,z-ux*o,ux,uz,K.w/LANES*0.8,l>LANE_L*2.5?0:1);}G.mx=x;G.mz=z;G.mdx=ux;G.mdz=uz;groundTone(G,x,z);}
   if(Math.floor(p0*6)===Math.floor(G.ph*6))return;GZ_D[0]=G.r*0.76;GZ_D[1]=G.g*0.8;GZ_D[2]=G.bl*0.74; /* what is under the sand is darker than its lit skin, or the cloud is not to be seen over it */ const y=groundAt(x,z)+0.3;
   for(let i=-1;i<2;i+=2){const o=K.w*(0.55+Math.random()*0.35)*i,b=Math.random()*0.8;fxRoll(x+sx*o-G.hx*b,y,z+sz*o-G.hz*b,8*ROLL_N,0.25,GZ_D,sx*i*(1.2+Math.random()*1.3)-G.hx*0.35,sz*i*(1.2+Math.random()*1.3)-G.hz*0.35);} // out to each side
   {const e=c.def.size*(0.3+Math.random()*1.05),o=(Math.random()*2-1)*K.w*1.1,tx=c.pos.x-G.hx*e+sx*o,tz=c.pos.z-G.hz*e+sz*o;fxRoll(tx,groundAt(tx,tz)+0.35,tz,8*ROLL_N,0.3,GZ_D,-G.hx*0.3,-G.hz*0.3);} // and what has gone through it, out behind
   mealDust(G,x+sx*(Math.random()*2-1)*K.w,y-0.1,z+sz*(Math.random()*2-1)*K.w,4,0.5);if(Math.random()<0.4){const o=(Math.random()-0.5)*K.w;bitGreen(x+sx*o,y,z+sz*o,K.bit*(0.7+Math.random()*0.6),mealColor(G,K,1.1),0.4);bitTo(x+sx*o*0.6,y,z+sz*o*0.6,K.bit*1.4,mealColor(G,K,0.8),c);}}
-function mealGulp(c,G,K){if(c.pos.distanceTo(player.pos)>GZ.seen||!c.g.visible)return;c.g.position.copy(c.pos);mouthOf(c,GP);const col=mealColor(G,K,1);bitTo(GP.x,GP.y,GP.z,K.bit*(K.eats==='crop'?2:1.6),col,c);if(K.eats!=='film')fxEmit(K.eats==='crop'?2:0,GP.x,GP.y,GP.z,2,0.2,col);}
+function mealGulp(c,G,K){if(c.pos.distanceTo(player.pos)>GRAZ.seen||!c.g.visible)return;c.g.position.copy(c.pos);mouthOf(c,GP);const col=mealColor(G,K,1);bitTo(GP.x,GP.y,GP.z,K.bit*(K.eats==='crop'?2:1.6),col,c);if(K.eats!=='film')fxEmit(K.eats==='crop'?2:0,GP.x,GP.y,GP.z,2,0.2,col);}
 // a piece of a leaf cut loose: long and flat, it sinks slowly and turns over
 function leafDrop(x,y,z,s,c,sp){if(bitLive>BIT_N*0.7)return;const b=bitDrop(x,y,z,s,c,sp);if(b){b.f=0.12;b.wd=0.42;b.life=3+Math.random()*4;}}
 // a loose piece of what it is eating: out of the same bits a body's come from (eating.js), never more than leaves room for those, and soon down and gone

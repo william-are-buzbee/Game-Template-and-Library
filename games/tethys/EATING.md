@@ -139,4 +139,4 @@ One mesh for each body that has been cut into (`CUT_SLOTS`, 12, 6 on the low tie
 Nothing is shown of a mouthful past 110 m; the weight goes the same. What an eater eats by the second is COMBAT's and ecology's, unchanged. The knobs are `EATEN`, `LIMP`, `REMAIN` and `WAYS` in `src/eating.js`.
 
 Grazing: a shortened weed is its own instance in the plants' pool, its height written smaller (`CROPS`, 220 and 80 at once); the marks are one mesh in the ground's own material (`MARKS`, 208 and 72, one draw); the bits and leaves are eating's pool, 90 and 40 now; the sand is fx.js's, 1040 and 440 points.
-Straining: no mesh and no draw, only where the snow's points are, and the reserve at the end of them. The knobs are `GZ`, `GRAZE`, `CROP`, `MK` in `src/grazing.js` and `STR`, `NETS` in `src/straining.js`.
+Straining: no mesh and no draw, only where the snow's points are, and the reserve at the end of them. The knobs are `GRAZ`, `GRAZE`, `CROP`, `MK` in `src/grazing.js` and `STR`, `NETS` in `src/straining.js`.

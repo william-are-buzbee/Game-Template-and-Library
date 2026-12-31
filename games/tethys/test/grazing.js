@@ -12,7 +12,7 @@ let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join(
 const have=n=>js.includes('function '+n+'(')||new RegExp('\\b(?:const|let) (?:[^;\\n]*,)?'+n+'=').test(js);
 js+='\nglobal.__gt={DEFS,SPECS,spawn,removeCreature,creatures,schools,holds,releaseHold,player,camera,choose,V3,groundAt,chunkAt,mulberry,simSeed,bioMass,ecoOf,updateCreatures,updateSchools,updateStates,updateDebris,updatePlankton,swarmShare,swarmR,pp,ps,PN,PN_SN,bodyClear,POP,Q,ORIGIN,chunks,'
   +'at(x,y,z){player.pos.set(x,y,z);cellsAround();},get t(){return t;},setT(v){t=v;},get TIDE(){return TIDE;},setClock(h){clockH=h;TIDE=tideAt(h);clockTick();},frame(){frameNo++;},'
-  +['mouthOf','GZ','GRAZE','CROPS','CROP','CROP_SEEN','MARKS','fodderOf','STRS','stS','stO','stA','netOf','BITS','leavesOf','varOf','updateDisturbers','DIST_A','DIST_B','fxStats','NETS'].filter(have).join(',')+'};';
+  +['mouthOf','GRAZ','GRAZE','CROPS','CROP','CROP_SEEN','MARKS','fodderOf','STRS','stS','stO','stA','netOf','BITS','leavesOf','varOf','updateDisturbers','DIST_A','DIST_B','fxStats','NETS'].filter(have).join(',')+'};';
 const tmp=path.join(require('os').tmpdir(),'tethys_grazing_'+process.pid+'.js');fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
 process.env.PICK='0';require('./stub.js');require('./geo.js')(global.THREE);require(tmp);fs.unlinkSync(tmp); // geo.js: the mouth and the reach are measured on the hull's real triangles
 const X=global.__gt,P=X.player,D=X.DEFS,PL=require('./places.js'),dt=1/60;let fails=0;Math.random=X.mulberry(61);
