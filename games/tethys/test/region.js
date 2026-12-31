@@ -220,6 +220,15 @@ ok(RB.struck.every(q=>RB.recs.some(r=>r.id===q.by)||q.by==='platform'),`${RB.str
     if(R.barrier){ln++;const w=G.WIND_A,up=G.rgRingAt(R,w+Math.PI),dn=G.rgRingAt(R,w);if(Math.abs(up-R.barrier.r)<1&&Math.abs(dn-(R.land.r+(R.barrier.r-R.land.r)*(1-Q.kl)))<1)lee++;}}
   for(const R of G.ISLANDS){if(!R.lobe)continue;let mx=-1e9,mn=1e9;for(let k=0;k<R.lobe.length-1;k++){mx=Math.max(mx,R.lobe[k]);mn=Math.min(mn,R.lobe[k]);}for(let k=0;k<4096;k++){const v=G.lbAt(R.lobe,k/4096*Math.PI*2);sn++;if(v<=mx+1e-12&&v>=mn-1e-12)spl++;}}
   ok(V.length>=3&&top===0&&inK===rows.length&&rows.length>=1&&lee===ln&&spl===sn,`the valleys on ${V.length} high islands (none at a summit: ${top}); ${rows.join('; ')} (m122 struck v11.244–285); ${lee} of ${ln} barriers' rings stepped back in their lee by ${G.RG_VLY.kl}; the lobes' spline inside its table at ${spl} of ${sn} angles`);}
+// v11.NNN: a drowned valley runs on past the coast (world.js vlyCut, RG_VLY.cx): all round each old high island the ground is the same on both sides of the land's
+// outline (0.05 m of the record's either way; to v11.480 a wall of up to 12 m stood across every small valley's bay), and off the deepest of its bays the bed goes on
+// under the shelf between the bays, and has let the shelf be by cx. A volcano still building is not asked: its coast is the surf's and the slides'
+{const I={},rows=[],bad=[];for(const R of G.ISLANDS){const Q=R.vly;if(!Q||Q.hold>0||Q.mat<0.5)continue;let n=0,mx=0;const L=R.land,A=[];
+    for(let k=0;k<4096;k++){const a=k/4096*Math.PI*2,h=r=>{const P=G.rgAt(R,r,a,{});return G.islandH(R,P.x,P.z,I);};let lo=0.5*L.r,hi=1.6*L.r;for(let i=0;i<30;i++){const m=(lo+hi)/2;h(m);if(I.rw<L.r)lo=m;else hi=m;}const h0=h(lo-0.05),h1=h(hi+0.05);n++;mx=Math.max(mx,Math.abs(h1-h0));A.push([h0,hi,h]);}
+    const S=Q.S,M=Q.M,s0=Float64Array.from(S),m0=Float64Array.from(M),cut=(k,x)=>{const g=on=>{for(let i=0;i<Q.n1;i++)S[i*7+6]=on?s0[i*7+6]:0;return A[k][2](A[k][1]+x);};return g(false)-g(true);}; // how much the small valleys lower the ground x m out from the coast
+    for(let i=0;i<Q.n0;i++)M[i*7+6]=0;let bays=0,on=0,past=0;for(let k=0;k<4096;k+=8){const c=cut(k,1);if(c<3)continue;bays++;if(cut(k,100)>0.5*c)on++;if(cut(k,Q.cx+20)===0)past++;}S.set(s0);M.set(m0);
+    if(mx>0.3||bays<50||on<0.8*bays||past<bays)bad.push(R.id);rows.push(`${R.id} ${mx.toFixed(2)} m at the most over ${n} bearings, and of ${bays} in a small valley's bay ${on} are still over half as deep 100 m out, ${past} back to the shelf by ${Q.cx} m`);}
+  ok(rows.length>=1&&bad.length===0,`no wall across a drowned valley's mouth: ${rows.join('; ')}`);}
 // v11.152 (analysis_archipelago §10.9; the person, 15 Nov 2026: "go ahead with your thoughts on the saddles and the scarping"): the saddles' base stepped
 // into flats and scarps (region.js rgStep) — never above its top (−160), never more than sample()'s skip allows over the smooth base (up·H and the cones'
 // h1), and its slopes on a 400 m lattice over the base flats and scarps, not v11.151's ramp
