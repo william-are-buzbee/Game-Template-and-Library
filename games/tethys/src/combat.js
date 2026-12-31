@@ -320,7 +320,9 @@ function releaseAll(o){for(let i=holds.length-1;i>=0;i--){const h=holds[i];if(h.
 function combatBite(a,b,hit){
   if(b===player){if(playerGone())return;if(player.withdrawn){a.bored++;return;}}
   else{if(!b.alive)return;if(b.def.hp>=1e8){a.bored++;return;}
+    if(hit&&a.wpn.style==='spears'){pointBlow(a,b);return;}
     const sw=swallows(a,b);if(b.def.hp<=1||sw){if(hit&&!a.hold&&startHold(a,b,hit,-1,sw?2:1))return;kill(b,a,sw);dropTarget(a,6);return;}} // forage dies at the touch; a slowblood gulps what fits its gape (v11.55)
+  if(hit&&a.wpn.style==='spears'){pointBlow(a,b);return;}
   if(!gripOf(a)){bruise(b,a,b.pos);return;}
   if(edgeOf(a)==='ram'){blow(b,a);dropTarget(a,RAM.cool);return;} // the blow (v11.66, RAM)
   if(a.hold){if(a.hold.b===b)return;releaseHold(a.hold);}
@@ -377,7 +379,7 @@ function updateHolds(dt){
     if(!h.doom&&!h.eat){const at=h.near?h.at:b.pos;
       if(h.stingT>0){h.stingT-=dt;if(h.stingT<=0){stung(a,b,at);releaseHold(h);continue;}}
       const para=(b===P?P.paraT:b.paraT)>0;
-      if(!h.pinned&&(para||h.calm>=SUBDUE.t*0.7)&&a!==P&&h.kind!=='arms'&&canDropArm(b)){autotomy(h);continue;}
+      if(!h.pinned&&(para||h.calm>=SUBDUE.t*0.7)&&a!==P&&h.kind!=='arms'&&h.dp<0&&canDropArm(b)){autotomy(h);continue;} // (dp: a point through its body is no arm to be left behind)
       if(!h.pinned&&(para||h.calm>=SUBDUE.t)){h.pinned=true;if(a!==P){placedAct(h);if(holds.indexOf(h)<0)continue;}}
       if(h.swallowT>0){h.swallowT-=dt;if(h.swallowT<=0){killBy(h,'swallowed');continue;}}}
     // the bites, on the hold's clock (the player bites by hand: playerBite). v11.91: each is the edge on the body where the hold is (biteOn); a severed limb

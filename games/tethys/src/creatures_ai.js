@@ -856,10 +856,10 @@ function updateHunter(c,dt){
       const S=d.strike,W=wpnWired(c);c.biteT-=dt; // W (v11.NNN, weapons.js): its weapon as it is drawn — it strikes with that, and what is below for the rest is not asked
       if(W&&c.strikeT>0){c.st.strike=1;if(W.ph!==3||c.strikeT>dt)c.strikeT-=dt;c.face=c.strikeP;seekTurn(c,c.strikeP,S.speed,dt,4,STRIKE.steer);if(c.strikeT<=0){c.face=null;if(!c.bit)missed(c,tg);else c.biteT=d.biteCD||1.5;}} // the rush runs until the claws have shut (weaponsStep): on the prey (c.bit) or on water
       else if(c.strikeT>0){c.strikeT-=dt;c.st.strike=1;c.face=c.strikeP;seekTurn(c,c.strikeP,S.speed,dt,4,STRIKE.steer);if(!c.bit&&landsOn(c,tg)){c.bit=true;c.face=null;landBite(c,tg);}if(c.strikeT<=0){c.face=null;if(!c.bit)missed(c,tg);else c.biteT=d.biteCD||1.5;c.grab=null;}} // the strike is the commit (v11.92): a burst at the point aimed, the steering low (updateCreatures, STRIKE.steer), the bite on contact (landsOn); none by its end is a miss
-      else if(c.tellT>0){c.tellT-=dt;c.st.tell=Math.min(1,c.st.tell+dt/S.tell*1.5);c.vel.multiplyScalar(1-3*dt);c.face=tpos;if(c.tellT<=0){c.strikeT=S.dur+(W?WPN.rush:0);c.bit=false;c.face=null;if(W)wpnAim(c,W,tg,S.speed,c.strikeP||(c.strikeP=V3()));else aimAt(c,tg,c.strikeP||(c.strikeP=V3()));}}
+      else if(c.tellT>0){c.tellT-=dt;c.st.tell=Math.min(1,c.st.tell+dt/S.tell*1.5);c.vel.multiplyScalar(1-3*dt);c.face=W&&W.side>0?wpnLine(c,W,tg,S.speed,dt):tpos;if(c.tellT<=0){c.strikeT=S.dur+(W?WPN.rush:0);c.bit=false;c.face=null;if(W)wpnAim(c,W,tg,S.speed,c.strikeP||(c.strikeP=V3()));else aimAt(c,tg,c.strikeP||(c.strikeP=V3()));}}
       else if(pivots(c,tg,tpos,dist,dt))c.grab=null; // a slow prey beside it: it stops and turns (v11.184, PIVOT)
-      else{const k=burstK(c,dt)*chaseK;aimAt(c,tg,T2);seekTurn(c,T2,d.speed*k,dt,2.2*k);c.grab=null;
-        if(dist<reachOf(c,tg)*(S.range||1.6)&&c.biteT<=0&&ahead(c,tpos,STRIKE.face)){c.tellT=S.tell;c.st.tell=0;c.chaseT=0;if(W)wpnBegin(c,S.tell);}}
+      else{const k=burstK(c,dt)*chaseK,near=dist<reachOf(c,tg)*(S.range||1.6),pt=W&&W.side>0&&near?wpnAim(c,W,tg,S.speed,c.strikeP||(c.strikeP=V3()),S.tell):null;if(!pt)aimAt(c,tg,T2);seekTurn(c,pt||T2,d.speed*k,dt,2.2*k);c.grab=null; // pt: a point is brought to bear before it is cocked
+        if(near&&c.biteT<=0&&ahead(c,pt||tpos,pt?WPN.line:STRIKE.face)){c.tellT=S.tell;c.st.tell=0;c.chaseT=0;if(W)wpnBegin(c,S.tell);}}
       if(c.strikeT>0)c.grab=(c.b.rigs&&dist<armReach(c,tg,1.3))?tg:null;
     }
     else{
