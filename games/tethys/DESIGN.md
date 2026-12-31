@@ -203,6 +203,16 @@ the bench at −122), `ml` (the lee's sand, a shoulder, the slope, the apron), `
 slopes' steepness (`rgMq`, ×0.6–1.6 by the margin's foot) are the grid nodes' (`RG_PL.wl`, `mq`, `wl2`, `mq2`), read bilinearly; past 1.5–4 km
 the exact distance (`RG_PL.so`, `so2`) and the warps fading; 16 km out the aprons eased onto sample()'s floor. A reef drowned past −300 m
 (`deep`) is the floor's, not the flat's.
+**No wall of the grid's (v11.483):** whatever hangs on which way a margin faces (the crest's breadth and its passes, the wall's place, the lagoon's depth
+near it, the food and the current) is told by the nodes' outward normals (`RG_PL.nX`, `nZ`) blended between the four, as the distance is; where they
+point against each other (the middle of a bank, a narrow channel) the blend is short, and under `RG_PL_K.nMin` it is left short: neither windward
+nor lee. To v11.476 it was the distance's slope in one square of the grid, another past every line 3 km apart: 243 km of straight wall in water
+under 400 m, 135 of them in the top 60 m, and forests and coral that stopped dead. **Where two pieces of a reef's ground meet at different heights a bank of
+rubble joins them** (`RG_RUB`, `rgRubble`, `rgRubProf`): `k` of the fall within `w` m of the brink, about the angle broken coral rests at, the rest run
+out by `toe` m. Behind a lee crest (the sand outside stands 6 m over the floor inside; its brink wanders 12 m), and outside the rim of every reef
+record whose first fall had no room (a ring over about 5 km: m31, m54, m60, m91, and the drowned m4, m8, m24). The smaller atolls' first fall had 26 to
+53 m and is as it was. The drowned flat's roll fades to its edge, its own way out comes in over its last 800 m, and where it stands over a living
+bank's edge it runs on in over it and down. test/region.js holds all of it: no step on the grid's lines, at the margins, or at those joins.
 **The saddles (v11.143; analysis_archipelago §11.5):** the islands stand on a shared base, as Earth's plume archipelagos do. `rgSaddles`
 (built last at load, on a 1 km grid): the shallows above −100 m by each record's own profile and the platform's carbonate, each piece of 2 km² a
 region (not ours), each region's exact distance (`rgEdt`), the pairs that are somewhere each other's nearest; each pair's base a lens falling from
@@ -306,7 +316,8 @@ broader flat with fewer passes, leeward the crest `REEF_LEE` under the sea by th
 **Reefs (v11.123; analysis_archipelago §3):** a reef record's lagoon is `rgLagD` deep by its ring; its floor carries patch reefs and blue
 holes (world.js `LAGF`, `lagoonF`: the model's reefs, the barriers and the platform, not ours; since v11.484 the patch reefs are rock, topped at
 the low water, CORAL.md "The patch reefs"); its outer slope is a reef's — terrace, a wall
-to −122, the one lowstand bench, the wall to −580, the talus (rgRecord). `rgMargins` gives each reef record a rim table `R.rimM` by angle
+to −122, the one lowstand bench, the wall to −580, the talus (rgRecord; the first fall, from the reef flat's edge, a bank of rubble on a ring over 5 km
+since v11.483, above). `rgMargins` gives each reef record a rim table `R.rimM` by angle
 (`RG_RM` bins, `rgAng`): an arc inside another reef's lagoon or the platform's is that lagoon (islandH scales the crest and fills its band),
 small reefs wholly inside a wide lagoon kept as faros, merged reefs sharing their deepest lagoon. `FILL_TOP` −150: two grounds meet at their
 plain max above it.
@@ -1914,7 +1925,9 @@ the ground, the solids (`solidPush` per point) and the body shapes it was given 
 neighbours'), then the lengths once more and the bodies once more so the last word is the contact's. **Own body, since v10.8:**
 the first free point never collides with its own body (it sits where the arm leaves the hull, which the capsule overshoots), and
 any other point may sit as deep as its rest point does and no deeper — the coil's, the great's and the watcher's roots sat inside
-their capsules and shivered (pushed out, pulled back, every frame). **Grab:** a hunter with a rig in
+their capsules and shivered (pushed out, pulled back, every frame). **The cap (v11.481):** no point
+moves faster about its root than `CHAIN_V` 40 m/s, whatever moved it — the spring's velocity was capped and what the lengths, the joints and the contact did to
+a point was not. A chain behind its body (`sign` −1, the eel's) takes no grab: its tail had gone for what the eel bit, through its own neck, at up to 155 m/s. **Grab:** a hunter with a rig in
 chase and within `armReach` (`reach*1.3 + prey*0.5`, floored by the two bodies' contact since v11.31.1; the lurker in its lunge at 1.6,
 the player on a bite, and since v11.31 any arms with a hold —
 [Combat](#combat)) has `grab` set; the tips are
@@ -2175,7 +2188,9 @@ sphere at the grip's point of radius gape × `STRIKE.slack` 1.3, biting within `
 touches (`mouthOn`, `landsOn`; a plain jaw draws a body it can swallow from `STRIKE.suck` 2 gapes: suction). Arms and claws bite at their reach
 (`reachOf`, `armReach`, `BITE_M`). `MISS` is gone. The chase steers by `seekTurn` (creatures_ai.js): the heading turns at the turn rate (× `turnK` in a
 lunge), braking into tight turns (`TURN_BRAKE` 0.9 at a reversal, floor 0.3 of the speed) and yawing past 2.3 rad; the facing follows the velocity at
-`TURN_FACE` 5× the rate, and in a strike snaps to the point at `TURN_STRIKE` 6× (`c.face`). The aim (`aimAt`) leads by the time to close at the closing
+`TURN_FACE` 5× the rate and by no more than `TURN_CAP` 1.5× it (v11.481, `turnTo`: ease, then cap — the ease alone turned a lash's head 14–16° in the frame
+its strike ended), and in a strike snaps to the point at `TURN_STRIKE` 6×, capped at 3× (`c.face`), until the body is past the point: then the head goes on the
+way the body goes. The aim (`aimAt`) leads by the time to close at the closing
 speed, ≤ `STRIKE.lead` 0.8 s; a jaw hunter steers for `approachPt` — a nose-length (`noseD`) short of the prey along its facing (the run-up point of v11.92–183,
 `STRIKE.runup` 5 m out on its own side when the prey was beside its mouth, is struck: v11.184 below). The commit (`c.commitT` = `STRIKE.dur`, 0.6 s to v11.183) at
 `strikeRange` (contact + `STRIKE.range` 0.3 s of the sprint, `d.sprint` = derive's burst) with the prey ahead of the mouth (`mouthAhead`,
@@ -2391,6 +2406,12 @@ far LOD), `setLOD`, steering, one `updateX` per role, `updateCreatures()`.
   else pulled, nearest first, onto the nearest held thing. Places are composed from position, turn and scale (`seatMat`), never `matrixWorld`. A
   kind's first build decides and its meshes' moves go on the build's tape (`{seat: [{n, tri, d}]}`, one entry a compile). `test/seat.js` holds the
   roster within 3% and every part thrown off a body of each core back on it; `test/gaps.js` lists what is left.
+  v11.478, the joints: `eps` is at most `SEAT.near` (2 cm in the world), a 0.6% of a 12 m body being a hand's width. A piece whose node a hook moves
+  holds only what is in the same node. The rigs' roots are found too (`roots` on the tape's entry, three numbers a chain): inside the core or a still
+  piece, or on the nearest skin, sunk as a piece is; `seatRoots` runs in the body's `anim` after the hooks and before the breath: a ring's or a
+  line's root is that place whatever the pose (it was swung about the ring's middle, off the skin and back), an appendage's (`limb`) and a mouth's petals
+  are moved by a fixed amount, as they open about the mouth's middle. Where two solids of a core do not meet, `neck` joins them (trunk, shield,
+  arches). The mantle's anchors go by its radius (`fz`). `test/joints.js` holds all of it.
   v11.252 (CREATOR.md Tenth round): in the lab each part's own mesh hangs from the body's (it breathes with it, as the merged body does in play);
   a part goes only when let go well clear of the body (`labFar`, `LAB_FAR`), unseen while it is out there; the stage is open water (`LAB_STAGE`).
   v11.253 (CREATOR.md Eleventh round): a click on a part opens its configs (`crtConfigs`: the clade's species' shapes of the kind on the core, one a
@@ -2600,7 +2621,7 @@ far LOD), `setLOD`, steering, one `updateX` per role, `updateCreatures()`.
   underside sit `size*0.35` under its origin, the game's floor clearance). Shared kit in creatures_builders.js: `trunk` (plates
   with joint boxes between, the hingeshells' machine look), `leg` (two segments, a knob at the knee, an optional hook), `flapRow`
   and `flapWave` (a paddler's flaps down one side as one mesh per phase, three phases a side, beaten in a metachronal wave),
-  `mouthRing`, `coilShell`; in parts.js `eyeRing` (a prey ringmouth's mantle ring), `stalkEye` (hingeshells), `G.quad`,
+  `mouthRing`, `coilShell`; in parts.js ~~`eyeRing` (a prey ringmouth's mantle ring)~~ `eye` (v11.480), `stalkEye` (hingeshells), `G.quad`,
   `trunkPose` (a chain running forward from a head: the hose's proboscis) and `armRing`'s `web` option (each segment carries a
   quad out to the mid-angle of its neighbours at the radius of the pose `web.spread`; the halves meet in that pose and shear a
   little off it — the pall's net). Draw calls at near LOD: tread 15 (fourteen legs, each its own pivot), sickle 12, comb 10, trap 8,

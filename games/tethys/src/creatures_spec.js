@@ -18,10 +18,10 @@ const GRAMMAR = {
     req: ['eyes:collar', 'mouth', 'arms'],
     density: 1.02,
     shell: 2.6,
-    eye: 'a pale iris with a black pupil'
+    eye: 'black, set in the skin: a collar, and a hunter\'s cluster forward'
   },
-  slowbloods: {cores: ['lathe', 'chain'], req: ['eyes:ring', 'mouth', 'tail'], density: 1.06, shell: 1.6, eye: 'silver-grey'},
-  hingeshells: {cores: ['trunk', 'shield', 'bean', 'arches'], req: ['mouth'], density: 1.12, shell: 1.8, eye: 'black beads', moult: true}, // moult (v11.66, PLANET): the clade sheds its exoskeleton — a soft state and a shed carapace (creatures_ai.js MOULT)
+  slowbloods: {cores: ['lathe', 'chain'], req: ['eyes:ring', 'mouth', 'tail'], density: 1.06, shell: 1.6, eye: 'black, set in the skin: six round the head, a hunter\'s pair forward'},
+  hingeshells: {cores: ['trunk', 'shield', 'bean', 'arches'], req: ['mouth'], density: 1.12, shell: 1.8, eye: 'black, in the shell\'s rim or the end of a stalk', moult: true}, // moult (v11.66, PLANET): the clade sheds its exoskeleton — a soft state and a shed carapace (creatures_ai.js MOULT)
   // the drifters (DRIFTERS.md, v11.16; in the lab since v11.25): the ring kept radial and hung with stinging arms, no eyes, no mouth
   // parts — the bell pulses, the float sails; translucent (spec.mat 'glass')
   drifters: {cores: ['bell', 'float'], req: ['arms'], density: 1.01, shell: 1, eye: 'none'}
@@ -63,9 +63,13 @@ const CORES = {
         L = c.L,
         R = c.R,
         M = mantleRings(c), // the spine (v11.246): the mantle's rings, back to front — null while it is the plain cone it always was
-        yb = M ? M[0][2] : 0;
+        yb = M ? M[0][2] : 0,
+        fz = z => 0.2 + (z - 0.2) * R / 0.6; // a place on the head, before its middle (0.2): these were written for R 0.6 and stood still as R changed, so the arrow's (R 0.25) beak, eyes and arms stood 30 cm ahead of its nose (v11.478)
       if (!M) P.push(part(G.cyl(R * 0.92, R * 0.28, L, 8), 0, 0, -L / 2 + 0.1, palk(pal, 'mantle', 'top'), {r: [HPI, 0, 0], c2: pal.belly}));
-      else P.push(part(G.loft(M, 8), 0, 0, 0, palk(pal, 'mantle', 'top'), {r: [HPI, 0, 0], c2: pal.belly})); // open at both ends: the knob and the collar close them
+      else {
+        const kf = (c.kf === undefined ? 0.92 : c.kf) * R; // a small head's ball is not wide yet where the cone ends (the soarer's): there the cone goes on to its middle, or its front is an open rim (v11.478)
+        P.push(part(G.loft(R * 0.38 < 0.1 ? M.concat([[kf, 0.2, 0, kf]]) : M, 8), 0, 0, 0, palk(pal, 'mantle', 'top'), {r: [HPI, 0, 0], c2: pal.belly})); // open at both ends: the knob and the collar close them
+      }
       P.push(part(G.sph(R * 0.3, 6, 5), 0, yb, -L + 0.1, palk(pal, 'mantle', 'top')));
       P.push(part(G.sph(R * 1.06, 8, 6), 0, 0, 0.2, palk(pal, 'mantle', 'top'), {s: [1, 0.92, 0.72], c2: pal.belly}));
       const rM = M ? profR(M) : null,
@@ -86,10 +90,10 @@ const CORES = {
         round: true,
         ride: M && profBent(M) ? rideOf(profV(M, 2), 1) : null,
         anchors: {
-          collar: {z: 0.42, R: R * 0.98, r: R * 0.11, sy: 0.82, y0: 0},
-          cluster: {y: R * 0.62, z: 0.55, R: R * 0.42, r: R * 0.17},
-          mouth: {y: -R * 0.08, z: 0.72, R: R * 0.3},
-          ring: {z: 0.62, R: R * 0.62},
+          collar: {z: fz(0.42), R: R * 0.98, r: R * 0.05, sy: 0.82, y0: 0},
+          cluster: {y: R * 0.62, z: fz(0.55), R: R * 0.42, r: R * 0.12},
+          mouth: {y: -R * 0.08, z: fz(0.72), R: R * 0.3},
+          ring: {z: fz(0.62), R: R * 0.62},
           skirt: {z: -L * 0.7, R: R, h: R * 1.3, len: L * 0.42},
           ridge: {w: R * 0.2, h: R * 0.26, len: L * 0.72, y: R * 0.86, z: -L * 0.44}
         },
@@ -153,8 +157,8 @@ const CORES = {
         cy: y,
         ride: ek ? ellRide(ek, z, R * c.sz, true) : null,
         anchors: {
-          collar: {z: R * 0.95, R: R * 0.9, r: R * 0.13, sy: 0.8, y0: y},
-          cluster: {y: y + R * 0.45, z: R * 0.8, R: R * 0.42, r: R * 0.18},
+          collar: {z: R * 0.95, R: R * 0.9, r: R * 0.05, sy: 0.8, y0: y},
+          cluster: {y: y + R * 0.45, z: R * 0.8, R: R * 0.42, r: R * 0.1},
           mouth: {y: y - R * 0.15, z: R * 1.05, R: R * 0.32},
           ring: {z: R * 1.0, R: R * 0.62},
           ridge: {w: R * 0.2, h: R * 0.2, len: R * c.sz * 1.4, y: y + R * c.sy * 0.95, z: z},
@@ -189,6 +193,9 @@ const CORES = {
         o = {r: [HPI, 0, 0], c2: pal[c.belly] || pal.belly};
       if (c.sz !== 1) o.s = [1, 1, c.sz];
       P.push(part(G.loft(prof, c.segs), 0, c.y || 0, 0, pal.top, o)); // the spine (v11.246): a ring may be an ellipse off the axis, [r, z, y, h]; a plain profile is G.lathe's
+      const lip = prof[prof.length - 1], hole = ((ctx.spec && ctx.spec.parts) || []).find(q => q.kind === 'mouth' && q.style === 'hole');
+      const deep = hole && hole.r < lip[0] * 0.95 ? clamp((lip[1] - hole.z) * lip[0] / (lip[0] - hole.r), lip[0] * 0.9, lip[0] * 2.5) : lip[0] * 0.9; // deep enough to come down on the mouth's own rim where that lies back in it (the stone's, a metre in)
+      if (lip[0] > 1e-3) P.push(part(G.pit(lip, deep, c.segs), 0, c.y || 0, 0, pal.mouth || pal.band || pal.belly, c.sz !== 1 ? {r: [HPI, 0, 0], s: [1, 1, c.sz]} : {r: [HPI, 0, 0]})); // the throat (v11.478): a profile that ends off the axis is an open tube, and a back face is not drawn — the water behind showed through the stone's mouth and round the darter's
       const rAt = profR(prof),
         nose = prof[prof.length - 1][1] * c.sz,
         tail = prof[0][1] * c.sz,
@@ -304,6 +311,10 @@ const CORES = {
         y || bentT ? u => knotV(K, u, 'y') : undefined,
         bentT ? u => Math.atan2(knotV(K, u + 0.5 / n, 'y') - knotV(K, u - 0.5 / n, 'y'), L / n) : undefined // a bent trunk's plates pitch with it
       );
+      const head = {y: hy, z: zh, w: H.w, h: H.h, l: H.l}, plate = u => ({y: knotV(K, u, 'y'), z: z0 - u * L, w: Kw(u), h: Kh(u), l: L / n * 0.78}); // the plates have joints between them, the head box, the snout and the tail box had none (v11.478)
+      neck(P, pal, head, plate(0.5 / n));
+      if (c.nl > 0) neck(P, pal, {y: c.ny === undefined ? y : c.ny, z: zh + H.l * 0.5 + (c.nz || 0) + c.nl * 0.5, w: c.nw, h: c.nh, l: c.nl}, head);
+      if (c.tl > 0) neck(P, pal, {y: c.ty === undefined ? y : c.ty, z: z1 + (c.tz || 0) - c.tl * 0.5, w: c.tw, h: c.th, l: c.tl}, plate(1 - 0.5 / n));
       const wAt = z => (z > z0 ? H.w * 0.5 : Kw((z0 - z) / L) * 0.5),
         hAt = z => (z > z0 ? ht : Kh((z0 - z) / L) * 0.5);
       let vol = 0;
@@ -430,8 +441,8 @@ const CORES = {
         round: true,
         ride: ride,
         anchors: {
-          collar: {z: cz + cR * c.csz * 0.3, R: cR * 0.9, r: cR * 0.15, sy: 0.9, y0: c.cy},
-          cluster: {y: c.cy + cR * 0.45, z: cz + cR * c.csz * 0.5, R: cR * 0.4, r: cR * 0.15},
+          collar: {z: cz + cR * c.csz * 0.3, R: cR * 0.9, r: cR * 0.05, sy: 0.9, y0: c.cy},
+          cluster: {y: c.cy + cR * 0.45, z: cz + cR * c.csz * 0.5, R: cR * 0.4, r: cR * 0.1},
           mouth: {y: c.cy - cR * 0.1, z: cz + cR * c.csz * 0.65, R: cR * 0.3},
           ring: {z: cz + cR * c.csz * 0.9, R: cR * 0.5},
           skirt: {z: tail + L * 0.18, R: Rm, h: Rm * 1.2, len: L * 0.28},
@@ -574,6 +585,9 @@ const CORES = {
       P.push(part(c.ek ? G.ellK(R, c.ws, c.hs, c.ek, c.sy, c.sz) : G.sph(R, c.ws, c.hs), 0, y, z, pal.top, {s: [c.sx, c.sy, c.sz], c2: pal.belly})); // the spine's knots (v11.246)
       P.push(part(G.box(H.w, H.h, H.l), 0, c.hy, c.hz, pal.top, {c2: pal.belly}));
       if (c.tl > 0) P.push(part(G.box(c.tw, c.th, c.tl), 0, c.ty, c.tz, pal.top, {c2: pal.belly}));
+      const disc = {y: y, z: z, w: R * c.sx * 2, h: R * c.sy * 2, l: R * c.sz * 2, round: true};
+      neck(P, pal, {y: c.hy, z: c.hz, w: H.w, h: H.h, l: H.l}, disc); // a narrower one's head stood clear of it (the scuttle's own sets, v11.478)
+      if (c.tl > 0) neck(P, pal, {y: c.ty, z: c.tz, w: c.tw, h: c.th, l: c.tl}, disc);
       const nose = Math.max(c.hz + H.l * 0.5, z + R * c.sz),
         tail = Math.min(c.tl > 0 ? c.tz - c.tl * 0.5 : 1e9, z - R * c.sz),
         ell = (k, kk) => zz => {
@@ -729,11 +743,15 @@ const CORES = {
           ya = bentA ? knotV(K, u, 'y') : y;
         P.push(part(G.cyl(w / 2, (w / 2) * 1.04, L * 1.1, c.segs, true), 0, ya, z, c.alt && k % 2 ? pal.top : pal.rim || pal.top, {r: [HPI, 0, 0], s: [1, 1, h / (w / 2)]}));
         P.push(part(G.cyl((w / 2) * 0.93, (w / 2) * 0.93, L * 1.3, c.segs, true), 0, ya, z, pal.leg || pal.joint, {r: [HPI, 0, 0], s: [1, 1, h / (w / 2)]}));
+        P.push(part(G.pit([(w / 2) * 1.04, L * 0.55], L * 0.3, c.segs), 0, ya, z, c.alt && k % 2 ? pal.top : pal.rim || pal.top, {r: [-HPI, 0, 0], s: [1, 1, h / (w / 2)]})); // its back shut round the next one's front (v11.478): each is wider than the next, and from behind one saw into all eight
         P.push(part(G.box(w * 0.96, h, L * 1.3), 0, ya - h / 2, z, pal.belly));
         vol += w * h * L * 1.4;
       }
       P.push(part(G.sph(c.hR, 10, 6), 0, c.hy, c.hz, pal.rim || pal.top, {s: [1, c.hsy, c.hsz], c2: pal.belly}));
       P.push(part(G.sph(c.tR, 7, 5), 0, c.ty, c.tz, pal.top, {s: [1, c.tsy, c.tsz], c2: pal.belly}));
+      const arch = u => {const h = hU(u), w = wU(u); return {y: (bentA ? knotV(K, u, 'y') : y) - h * 0.25, z: c.z0 - (u * (n - 1) + 0.5) * L, w: w * 0.9, h: h * 1.3, l: L};};
+      neck(P, pal, arch(0), {y: c.hy, z: c.hz, w: c.hR * 2, h: c.hR * c.hsy * 2, l: c.hR * c.hsz * 2, round: true});
+      neck(P, pal, arch(1), {y: c.ty, z: c.tz, w: c.tR * 2, h: c.tR * c.tsy * 2, l: c.tR * c.tsz * 2, round: true});
       const nose = c.hz + c.hR * c.hsz,
         tail = Math.min(c.tz - c.tR * c.tsz, c.z0 - n * L),
         z1 = c.z0 - n * L,
@@ -870,8 +888,13 @@ const CORES = {
         for (let i = 0; i < c.bodies; i++) {
           const a = (i / 18) * TAU * 2.3,
             d = 0.15 + 0.35 * (i % 3),
-            y = -0.25 - 0.12 * (i % 4);
-          B.push(part(G.sph(0.11 + 0.05 * (i % 2), 5, 4), Math.cos(a) * d * 0.5, y, Math.sin(a) * d * 1.2, bc));
+            r = 0.11 + 0.05 * (i % 2),
+            x = Math.cos(a) * d * 0.5 * (c.sx / 0.62),
+            z = Math.sin(a) * d * 1.2 * (c.sz / 1.8), // under the float, whatever its width and length
+            lo = -0.25 - 0.12 * (i % 4) - r,
+            hi = c.y - c.sy * 0.85 * Math.sqrt(Math.max(0.1, 1 - Math.pow(x / c.sx, 2) - Math.pow(z / c.sz, 2))), // the float's underside over it, a little inside
+            h = Math.max(r, (hi - lo) / 2); // each hangs from the float (v11.478: a ball in the water under it, the lowest 16 cm clear): as low as it was, drawn up to the skin
+          B.push(part(G.sph(r, 5, 4), x, lo + h, z, bc, {s: [1, h / r, 1]}));
         }
         ctx.bf.add(new THREE.Mesh(merge(B), ctx.mat || MAT));
       }
@@ -1242,9 +1265,16 @@ function spineRide(ride, P, n0, nodes, rigMeshes) {
 // clustered, or a mesh of its own (a fin, a tail) — is checked against the body: one inside the core or within `eps` of its skin, or touching a
 // piece already held, is held; one wholly inside is pushed out till its middle is on the skin (but a mouth's may sit inside: a beak in its ring, a cap); the rest, nearest first, are pulled
 // straight to the nearest thing held (the skin, or a held piece: a chain of plates stays a chain) and sunk `embed` of their own least extent into
-// it (at most twice eps). The rigs (arms, lines, tentacles) are not moved and hold nothing. The decision reads the primitives' geometry, so it is made on a kind's
+// it (at most twice eps). The decision reads the primitives' geometry, so it is made on a kind's
 // first build and its mesh moves go on the build's tape (one entry a compile: {n: the mesh, tri: its triangles moved or null for all of it, d}); a replay applies them (parts.js GEO_TAPE).
-const SEAT = {on: true, eps: 0.006, embed: 0.15, inner: ['mouth']}; // on: false builds as before v11.251; eps: touching, of the body's length; embed: a pulled piece sunk, of its least extent (at most 2 eps); inner: the kinds a piece of which may sit wholly inside
+// v11.478, joints (the person, December 2026: "the little blue guys with shells have legs attached to nothing, the arrow has nonsense geometry"): three things
+// the seat did not know. (1) The rigs (arms, lines, tentacles) were left out because their hooks write every point of them anew each frame, so a
+// move at the build was gone at the first pose: the rasp's arms stood 29 cm off a body of 62. Now each chain's root is found a place at the build —
+// where it is, if that is in the body or on it, else the nearest skin — and seatRoots puts it there after every pose; the tape keeps it.
+// An arm's root is then a place on the body: a ring's pose swung it round the ring's middle, off the skin and back. (2) What moves cannot hold what
+// does not: the flicker's eyes hung on its valves, which open, the ridge's last spines on its tail (moves). (3) `eps` is a share of the length, so a long body's
+// pieces "touched" from 10 cm away: it is at most `near` metres now.
+const SEAT = {on: true, eps: 0.006, near: 0.02, embed: 0.15, inner: ['mouth']}; // on: false builds as before v11.251; eps: touching, of the body's length, near: and at most this, m; embed: a pulled piece sunk, of its least extent (at most 2 eps); inner: the kinds a piece of which may sit wholly inside
 function seatTri(px, py, pz, T, o, out) { // the squared distance from a point to the triangle at T[o..o+9]; out: the nearest point
   const ax = T[o], ay = T[o + 1], az = T[o + 2], abx = T[o + 3] - ax, aby = T[o + 4] - ay, abz = T[o + 5] - az, acx = T[o + 6] - ax, acy = T[o + 7] - ay, acz = T[o + 8] - az;
   const apx = px - ax, apy = py - ay, apz = pz - az, d1 = abx * apx + aby * apy + abz * apz, d2 = acx * apx + acy * apy + acz * apz;
@@ -1363,8 +1393,9 @@ function seatBox(T) {
 function seatGap(a, b) { // the separation of two boxes, axis by axis (0 where they overlap), from a to b
   return [0, 1, 2].map(k => (b.lo[k] > a.hi[k] ? b.lo[k] - a.hi[k] : a.lo[k] > b.hi[k] ? b.hi[k] - a.lo[k] : 0));
 }
-function seatParts(P, nCore, built, rigMeshes, kinds, root) {
-  const T = GEO_TAPE;
+// → where the rigs' roots are held: three numbers a chain, in the rigs' order (seatRoots), or null (the seat off). own: the meshes the core made
+function seatParts(P, nCore, built, rigs, kinds, root, own) {
+  const T = GEO_TAPE, rigMeshes = rigs.map(r => r.mesh);
   if (T !== null && T.play) { // a replay: the primitives' moves are in the merges; the meshes' are on the tape
     const r = T.list[T.i++];
     if (!r || !r.seat) throw new Error('the build tape: the seat ' + (T.i - 1) + ' does not match its recording');
@@ -1375,11 +1406,22 @@ function seatParts(P, nCore, built, rigMeshes, kinds, root) {
       if (m.tri) seatShift(/** @type {import('three').Mesh} */ (o).geometry, m.tri, m.d[0], m.d[1], m.d[2]);
       else {o.position.x += m.d[0]; o.position.y += m.d[1]; o.position.z += m.d[2];}
     }
-    return;
+    return r.roots;
   }
-  const rec = [];
-  if (SEAT.on) seatRun(P, nCore, built, rigMeshes, rec, kinds, root);
-  if (T !== null) T.list.push({seat: rec});
+  const rec = [], roots = SEAT.on ? seatRun(P, nCore, built, rigs, rigMeshes, rec, kinds, root, own) : null;
+  if (T !== null) T.list.push({seat: rec, roots: roots});
+  return roots;
+}
+// every rig's chains put back on their roots, after the hooks have posed them (compile's anim): a ring's or a line's root stands where the seat
+// found it (A: a place), whatever the pose did with it; an appendage's (limb) and a mouth's petals, which open about the mouth's middle to bite,
+// keep their pose and are moved by what the seat moved them (A: a move). zoff: the shelled body drawn into its shell, its arms with it
+function seatRoots(rigs, A) {
+  let i = 0;
+  for (const rig of rigs) for (const c of rig.chains) {
+    const R = c.restL, by = rig.limb || c.mouth, dx = by ? A[i] : A[i] - R[0], dy = by ? A[i + 1] : A[i + 1] - R[1], dz = by ? A[i + 2] : A[i + 2] + (rig.zoff || 0) - R[2];
+    i += 3;
+    if (dx !== 0 || dy !== 0 || dz !== 0) for (let k = 0, m = c.n * 3 + 3; k < m; k += 3) {R[k] += dx; R[k + 1] += dy; R[k + 2] += dz;}
+  }
 }
 function seatShift(geo, tri, dx, dy, dz) { // a mesh's triangles moved (a piece of merged primitives)
   const a = geo.attributes.position.array;
@@ -1409,11 +1451,14 @@ function seatNearest(M, px, py, pz, r0, out) {
     if (d <= r * r || r > 4 * (M.z1 - M.z0 + 1)) return d;
   }
 }
-function seatRun(P, nCore, built, rigMeshes, rec, kinds, root) {
-  const CT = [];
-  for (let q = 0; q < nCore; q++) if (P[q].m && P[q].g && !P[q].g.lazy) seatTris(P[q].g, P[q].m, CT);
-  if (CT.length < 27) return;
-  const M = seatMesh(CT), L = Math.max(1e-6, M.z1 - M.z0), eps = SEAT.eps * L;
+function seatRun(P, nCore, built, rigs, rigMeshes, rec, kinds, root, own) {
+  const CT = [], hull = []; // hull: the core's primitives one by one, and its own meshes: what an arm's root may stand on
+  const solid = t => {if (t.length) hull.push({t: t, b: seatBox(t), M: null});};
+  for (let q = 0; q < nCore; q++) if (P[q].m && P[q].g && !P[q].g.lazy) {const t = P[q].g.name === 'pit' && hull.length ? hull[hull.length - 1].t : []; seatTris(P[q].g, P[q].m, t); if (t.length && (!hull.length || hull[hull.length - 1].t !== t)) solid(t);}
+  for (const o of hull) {o.b = seatBox(o.t); for (let i = 0; i < o.t.length; i++) CT.push(o.t[i]);}
+  if (CT.length < 27) return null;
+  for (const o of own || []) o.traverse(m0 => {const m = /** @type {import('three').Mesh} */ (m0); if (m.isMesh && m.geometry) {const t = []; seatTris(m.geometry, seatMat(m, root), t); solid(t);}});
+  const M = seatMesh(CT), L = Math.max(1e-6, M.z1 - M.z0), eps = Math.min(SEAT.eps * L, SEAT.near / (root.scale.x || 1));
   const meshOf = pc => pc.M || (pc.M = seatMesh(pc.t));
   const inBox = (x, y, z, b, e) => x >= b.lo[0] - e && x <= b.hi[0] + e && y >= b.lo[1] - e && y <= b.hi[1] + e && z >= b.lo[2] - e && z <= b.hi[2] + e;
   // a piece touches another: a corner within eps of its faces, or inside it
@@ -1437,9 +1482,16 @@ function seatRun(P, nCore, built, rigMeshes, rec, kinds, root) {
     if (!r) return;
     // the part's atoms: each primitive; each mesh of its own split into the primitives merged in it (a side's legs, swung as one); a group whole
     const at = [];
+    for (const o of r.nodes) if (o.userData.root) { // it turns about its root (a tail's stem, an abdomen, a proboscis; v11.478): the root itself on the skin, or the first swing lifts it off
+      const e = seatMat(o, root), x = e[12], y = e[13], z = e[14], q = [0, 0, 0];
+      if (hull.some(h => seatIn(h, x, y, z)) || seatNearest(M, x, y, z, eps, q) <= eps * eps) continue;
+      const d = o.parent && o.parent !== root ? seatLocal(seatMat(o.parent, root), q[0] - x, q[1] - y, q[2] - z) : [q[0] - x, q[1] - y, q[2] - z];
+      o.position.x += d[0]; o.position.y += d[1]; o.position.z += d[2];
+      rec.push({n: nodes.indexOf(o), tri: null, d: d});
+    }
     for (let q = r.P[0]; q < r.P[1]; q++) {
       const p = P[q];
-      if (!p.m || !p.g || p.g.lazy) continue;
+      if (!p.m || !p.g || p.g.lazy || (p.g.name === 'eye' && !p.g.userData.cap)) continue; // an eye is set into the skin once all else is seated (eyesIn)
       const t = [];
       seatTris(p.g, p.m, t);
       if (t.length) at.push(atom([{q: q, node: null, tri: null}], t));
@@ -1467,7 +1519,9 @@ function seatRun(P, nCore, built, rigMeshes, rec, kinds, root) {
     }
     // one piece: the atoms that touch, whatever holds them (each pair once, joined through a union)
     const par = at.map((x, i) => i), f = i => {while (par[i] !== i) i = par[i] = par[par[i]]; return i;};
-    for (let i = 0; i < at.length; i++) for (let j = i + 1; j < at.length; j++) if (f(i) !== f(j) && touches(at[i], at[j])) par[f(j)] = f(i);
+    // — but what a hook moves is one piece with nothing else (v11.478): the flaps of a side's three rows touch at rest and part on the beat
+    const nodeOf = x => {const n = x.mem[0].node; return r.anim && n && !n.userData.still ? n : null;};
+    for (let i = 0; i < at.length; i++) for (let j = i + 1; j < at.length; j++) if (f(i) !== f(j) && nodeOf(at[i]) === nodeOf(at[j]) && touches(at[i], at[j])) par[f(j)] = f(i);
     const grp = new Map();
     at.forEach((x, i) => {const g = f(i); if (!grp.has(g)) grp.set(g, []); grp.get(g).push(x);});
     for (const xs of grp.values()) {
@@ -1482,7 +1536,9 @@ function seatRun(P, nCore, built, rigMeshes, rec, kinds, root) {
         if (c === all) {mem.push({q: -1, node: m.node, tri: null}); cnt.set(m.node, -1);}
         else if (c !== -1) mem.push(m);
       }
-      pcs.push({part: pi, kind: kinds[pi], mem: mem, t: t, u: u, b: seatBox(t), held: false, M: null, near: Infinity, nv: null});
+      // moves: a mesh its part's hook turns or shifts (a tail, a valve, a row of legs): it holds nothing of another part, nor what of its own is still (v11.478)
+      const moves = nodeOf(xs[0]);
+      pcs.push({part: pi, kind: kinds[pi], mem: mem, t: t, u: u, b: seatBox(t), held: false, M: null, near: Infinity, nv: null, moves: moves});
     }
   });
   const move = (pc, dx, dy, dz) => {
@@ -1520,15 +1576,17 @@ function seatRun(P, nCore, built, rigMeshes, rec, kinds, root) {
     seatNearest(M, c[0], c[1], c[2], eps, q);
     move(pc, q[0] - c[0], q[1] - c[1], q[2] - c[2]);
   }
-  // held by a held piece: one touches the other
+  // held by a held piece: one touches the other. A piece that moves holds none that does not go with it
+  const may = (pc, o) => !o.moves || pc.moves === o.moves;
   for (let grew = true; grew; ) {
     grew = false;
-    for (const pc of pcs) if (!pc.held && pcs.some(o => o.held && o !== pc && touches(pc, o))) {pc.held = true; grew = true;}
+    for (const pc of pcs) if (!pc.held && pcs.some(o => o.held && o !== pc && may(pc, o) && touches(pc, o))) {pc.held = true; grew = true;}
   }
   // the rest, nearest first: pulled to the nearest thing held and sunk into it. Each one's nearest is the skin's (found once: the body does not
   // move) or a held piece's, brought up to date as each piece comes to be held
   const q = [0, 0, 0];
   const nearTo = (pc, o) => { // pc's nearest approach to the held piece o, if nearer than pc's best so far
+    if (!may(pc, o)) return;
     const g = seatGap(pc.b, o.b);
     if (g[0] * g[0] + g[1] * g[1] + g[2] * g[2] >= pc.near) return;
     const Mo = meshOf(o), Mp = meshOf(pc);
@@ -1558,7 +1616,119 @@ function seatRun(P, nCore, built, rigMeshes, rec, kinds, root) {
     best.held = true;
     for (const pc of loose) if (!pc.held) nearTo(pc, best);
   }
+  // the eyes (v11.480): the skin is the body and what covers it still (a plate, a keel; what the surface, below, has parts sit on)
+  const S = eyeSkin();
+  for (let q = 0; q < nCore; q++) if (P[q].m && P[q].g && !P[q].g.lazy) eyeSkinAdd(S, P[q]);
+  built.forEach((r, i) => {if (r && PARTS[kinds[i]].cover) for (let q = r.P[0]; q < r.P[1]; q++) if (P[q].m) eyeSkinAdd(S, P[q]);});
+  eyesIn(P, S);
+  // the arms' roots (v11.478): each chain's first point, as its builder's pose has it, on the hull or a piece that stays still
+  let n = 0;
+  for (const rig of rigs) n += rig.chains.length;
+  if (!n) return null;
+  const A = new Float32Array(n * 3), on = hull.concat(pcs.filter(pc => !pc.moves));
+  let i = 0, was = null;
+  for (const rig of rigs) for (const c of rig.chains) {
+    const R = c.restL, x = R[0], y = R[1], z = R[2], by = rig.limb || c.mouth;
+    if (rig.limb && was && was.x !== 0 && was.x === -x && was.y === y && was.z === z) {A[i] = -A[i - 3]; A[i + 1] = A[i - 2]; A[i + 2] = A[i - 1]; i += 3; was = null; continue;} // the other of a mirrored pair: the first's move mirrored, whatever the body has on that side
+    was = {x: x, y: y, z: z};
+    let best = on.some(o => seatIn(o, x, y, z)) ? 0 : Infinity, d = [0, 0, 0];
+    if (best) for (const o of on) {
+      let g = 0;
+      for (let k = 0; k < 3; k++) {const v = R[k], a = Math.max(0, o.b.lo[k] - v, v - o.b.hi[k]); g += a * a;}
+      if (g >= best) continue;
+      const e = seatNear(meshOf(o), x, y, z, Infinity, q);
+      if (e < best) {best = e; d = [q[0] - x, q[1] - y, q[2] - z];}
+    }
+    const l = Math.sqrt(best), k = l > (rig.limb ? eps : 1e-9) && l < Infinity ? (l + Math.min(SEAT.embed * c.rr[0] / 0.6, 2 * eps)) / l : 0; // off the body: onto it and in, as a loose piece is. An appendage the hand put on the skin (v11.256) is within eps of it and stays
+    for (let j = 0; j < 3; j++) d[j] *= k;
+    A[i++] = d[0] + (by ? 0 : x); A[i++] = d[1] + (by ? 0 : y); A[i++] = d[2] + (by ? 0 : z);
+  }
+  return A;
 }
+function seatIn(o, x, y, z) {return x >= o.b.lo[0] && x <= o.b.hi[0] && y >= o.b.lo[1] && y <= o.b.hi[1] && z >= o.b.lo[2] && z <= o.b.hi[2] && seatInside(o.M || (o.M = seatMesh(o.t)), x, y, z);} // a point inside one solid
+// ---------- the eyes in the skin (v11.480; parts.js eye) ----------
+// A builder puts an eye about where it means it and says which way it looks. Here it is set into the skin: on the outermost skin along that line, so
+// nothing of the body is in front of it, turned as the skin is turned there, moved in from an edge it would hang over (a square head's), and made
+// smaller if there is no room. The eel's ring of eyes stood round a circle on a square head; each goes to the side of the head it faces.
+// The two of a pair are each other's mirror wherever the body is its own. Decided at a kind's first build; the merge has it after that.
+const EYE_SET = {reach: 1.12, drop: 0.36, step: 0.3, tries: 10, least: 0.55}; // in eye radii: how far out the skin is felt, how far it may fall away there, a step in from an edge and how many; least: the smallest an eye is made to fit
+const eyeSkin = () => ({T: [], by: []}); // the skin: its triangles, and whose colour each has
+function eyeSkinAdd(S, p) {const n = S.T.length; seatTris(p.g, p.m, S.T); for (let i = n; i < S.T.length; i += 9) S.by.push(p);}
+const triN = (T, o) => {const ux = T[o + 3] - T[o], uy = T[o + 4] - T[o + 1], uz = T[o + 5] - T[o + 2], vx = T[o + 6] - T[o], vy = T[o + 7] - T[o + 1], vz = T[o + 8] - T[o + 2], x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx, l = Math.hypot(x, y, z) || 1; return [x / l, y / l, z / l];};
+// the last triangle crossed on the way along d that faces that way, no further than lim: {t: how far along, i: which}. J: only these of them
+function eyeRay(T, J, x, y, z, d, lim) {
+  let best = -Infinity, at = -1;
+  for (let j = 0, n = J ? J.length : T.length / 9; j < n; j++) {
+    const i = J ? J[j] : j, o = i * 9, ux = T[o + 3] - T[o], uy = T[o + 4] - T[o + 1], uz = T[o + 5] - T[o + 2], vx = T[o + 6] - T[o], vy = T[o + 7] - T[o + 1], vz = T[o + 8] - T[o + 2];
+    const px = d[1] * vz - d[2] * vy, py = d[2] * vx - d[0] * vz, pz = d[0] * vy - d[1] * vx, det = ux * px + uy * py + uz * pz;
+    if (det > -1e-14) continue;
+    const sx = x - T[o], sy = y - T[o + 1], sz = z - T[o + 2], u = (sx * px + sy * py + sz * pz) / det;
+    if (u < -1e-6 || u > 1 + 1e-6) continue;
+    const qx = sy * uz - sz * uy, qy = sz * ux - sx * uz, qz = sx * uy - sy * ux, v = (d[0] * qx + d[1] * qy + d[2] * qz) / det;
+    if (v < -1e-6 || u + v > 1 + 1e-6) continue;
+    const t = (vx * qx + vy * qy + vz * qz) / det;
+    if (t > best && t <= lim) {best = t; at = i;}
+  }
+  return at < 0 ? null : {t: best, i: at};
+}
+function eyesIn(P, S) { // every eye on the list P that is not a stalk's, set into the skin S
+  const T = S.T, done = [];
+  if (T.length < 27) return;
+  for (const p of P) {
+    if (!p.m || p.g.name !== 'eye' || p.g.userData.cap) continue;
+    const e = p.m.elements, r = p.g.userData.r, x = e[12], y = e[13], z = e[14], dl = Math.hypot(e[4], e[5], e[6]) || 1, d = [e[4] / dl, e[5] / dl, e[6] / dl], mid = Math.abs(x) < 1e-9, same = (a, b) => Math.abs(a - b) < 1e-9, twin = mid ? null : done.find(q => same(q.x, -x) && same(q.y, y) && same(q.z, z));
+    let c, n, k = 1, i;
+    const flat = v => {if (mid) v[0] = 0; const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l];}; // one on the middle line stays on it
+    if (twin) { // the other of a pair: the first's place mirrored, if the skin is there (a body of an odd number of sides is not its own mirror)
+      c = [-twin.c[0], twin.c[1], twin.c[2]]; n = [-twin.n[0], twin.n[1], twin.n[2]];
+      const t = eyeRay(T, null, c[0], c[1], c[2], n, Infinity);
+      if (t && Math.abs(t.t + twin.up) < 0.05 * r) {k = twin.k; i = t.i;} else c = null;
+    }
+    let up = 0;
+    if (!c) {
+      const far = eyeRay(T, null, x, y, z, d, Infinity);
+      if (far) {i = far.i; c = [mid ? 0 : x + d[0] * far.t, y + d[1] * far.t, z + d[2] * far.t];}
+      else { // it looks past the body from there: the nearest skin
+        const q = [0, 0, 0];
+        let best = Infinity;
+        for (let j = 0; j < T.length; j += 9) {const w = seatTri(x, y, z, T, j, q); if (w < best) {best = w; i = j / 9; c = q.slice();}}
+      }
+      n = flat(triN(T, i * 9));
+      // felt all round: where the skin falls away, a step in from there; the way it faces is the mean of what is felt
+      for (let a = 0; ; a++) {
+        const R = r * k, near = [], f = R * EYE_SET.reach, u = Math.abs(n[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0], b = triUnit(n, u), w = triUnit(n, b), m = [0, 0, 0], off = [0, 0, 0];
+        for (let j = 0; j < T.length; j += 9) if ([0, 1, 2].every(h => Math.min(T[j + h], T[j + 3 + h], T[j + 6 + h]) < c[h] + 2 * R && Math.max(T[j + h], T[j + 3 + h], T[j + 6 + h]) > c[h] - 2 * R)) near.push(j / 9);
+        let bad = 0;
+        for (let h = 0; h < 8; h++) {
+          const g = h * TAU / 8, v = [0, 1, 2].map(o => b[o] * Math.cos(g) + w[o] * Math.sin(g)), t = eyeRay(T, near, c[0] + v[0] * f, c[1] + v[1] * f, c[2] + v[2] * f, n, R);
+          if (t && t.t > -EYE_SET.drop * R) {const q = triN(T, t.i * 9); for (let o = 0; o < 3; o++) m[o] += q[o] / 8;}
+          else {bad++; for (let o = 0; o < 3; o++) off[o] -= v[o];}
+        }
+        if (!bad || (a >= EYE_SET.tries && k <= EYE_SET.least)) {
+          n = flat([n[0] + m[0], n[1] + m[1], n[2] + m[2]]);
+          // an edge of the skin runs under it: raised by what stands over the socket's floor, or it comes through the lens
+          const b2 = triUnit(n, Math.abs(n[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0]), w2 = triUnit(n, b2);
+          for (let h = 0; h < 16; h++) {const g = h * TAU / 8, f = R * (h < 8 ? 0.5 : 0.92), v = [0, 1, 2].map(o => (b2[o] * Math.cos(g) + w2[o] * Math.sin(g)) * f), t = eyeRay(T, near, c[0] + v[0], c[1] + v[1], c[2] + v[2], n, R); if (t) up = Math.max(up, t.t);}
+          for (const j of near) for (let o = j * 9; o < j * 9 + 9; o += 3) {const v = [T[o] - c[0], T[o + 1] - c[1], T[o + 2] - c[2]], q = v[0] * n[0] + v[1] * n[1] + v[2] * n[2]; if (q > up && q < R && Math.hypot(v[0], v[1], v[2]) < 0.95 * R) up = q;}
+          for (let o = 0; o < 3; o++) c[o] += n[o] * up;
+          break;
+        }
+        if (mid) off[0] = 0;
+        if (a >= EYE_SET.tries) {k = Math.max(EYE_SET.least, k * 0.85); continue;}
+        const l = Math.hypot(off[0], off[1], off[2]);
+        if (l < 0.3) {k = Math.max(EYE_SET.least, k * 0.85); if (k <= EYE_SET.least) a = EYE_SET.tries; continue;} // it falls away on every side: too big for the place
+        const s = EYE_SET.step * R / l, t = eyeRay(T, near, c[0] + off[0] * s, c[1] + off[1] * s, c[2] + off[2] * s, n, R);
+        if (!t) {a = EYE_SET.tries; continue;}
+        c = [0, 1, 2].map(o => c[o] + off[o] * s + n[o] * t.t); i = t.i; n = flat(triN(T, i * 9));
+      }
+    }
+    done.push({x: x, y: y, z: z, c: c, n: n, k: k, up: up});
+    p.m.compose(V3(c[0], c[1], c[2]), new THREE.Quaternion().setFromUnitVectors(V3(0, 1, 0), V3(n[0], n[1], n[2])), V3(k, k, k));
+    const by = S.by[i], h = smooth(-0.45, 0.45, triN(T, i * 9)[1]), top = by.c, bot = by.c2 || top; // the colour merge gives the skin there
+    eyeTint(p, [lerp(bot[0], top[0], h), lerp(bot[1], top[1], h), lerp(bot[2], top[2], h)], null);
+  }
+}
+const triUnit = (a, b) => {const x = a[1] * b[2] - a[2] * b[1], y = a[2] * b[0] - a[0] * b[2], z = a[0] * b[1] - a[1] * b[0], l = Math.hypot(x, y, z) || 1; return [x / l, y / l, z / l];};
 // ---------- the surface: where a part sits ----------
 // A part that snaps asks the body where its surface is at (x,z): the core's shape (an ellipse section for the round bodies, the
 // box for a trunk) raised by whatever armour covers that spot — a part's `cover(F,core,p)` returns {top(x,z), bottom(x,z)} in
@@ -1865,7 +2035,7 @@ const PARTS = {
     reg:{
       collar:{clades:['ringmouths'],params:['n','z','R','r','sy','y0']},
       cluster:{clades:['ringmouths'],params:['n','y','z','R','r']},
-      ring:{clades:['slowbloods'],params:['z','R','pred']},
+      ring:{clades:['slowbloods'],params:['z','R','pred','size','size2']},
       stalks:{clades:['hingeshells'],params:['n','x','y','z','len','size','tilt','splay','thick','sc','rise','snap']},
       rim:{clades:['hingeshells'],params:['n','x','y','z','size','sweep','snap']},
       crown:{clades:['hingeshells'],params:['x','y','z','len','size','tilt','snap']},
@@ -1900,12 +2070,12 @@ const PARTS = {
       r: {
         label: 'radius',
         k: 'len',
-        b: [0.01, 0.2],
-        x: [0.005, 0.5],
+        b: [0.004, 0.2],
+        x: [0.002, 0.5],
         d: (F, p) => {
           if (p.style === 'arc') return F.H ? F.H.l * 0.35 : F.Rmax * 0.3;
           const a = F.anchors[p.style === 'cluster' ? 'cluster' : 'collar'];
-          return a ? a.r : F.Rmax * 0.09;
+          return a ? a.r : F.Rmax * 0.05;
         }
       },
       y: {
@@ -1930,11 +2100,11 @@ const PARTS = {
       },
       len: {label: 'length', k: 'len', b: [0.02, 0.3], x: [0.005, 1], d: (F, p) => (F.H ? F.H.h * (p.style === 'crown' ? 0.9 : 0.7) : 0.2)},
       size: {
-        label: 'eye size',
+        label: 'eye size', by: {ring: 'forward eyes\' size'},
         k: 'len',
-        b: [0.005, 0.08],
+        b: [0.002, 0.08],
         x: [0.002, 0.3],
-        d: (F, p) => (F.H ? F.H.h * (p.style === 'stalks' ? 0.3 : p.style === 'crown' ? 0.32 : p.style === 'rim' ? 0.16 : 0.17) : 0.05)
+        d: (F, p) => (p.style === 'ring' ? p.R * 0.13 : F.H ? F.H.h * (p.style === 'stalks' ? 0.13 : p.style === 'crown' ? 0.12 : 0.09) : 0.03) // half of what they were (v11.480)
       },
       tilt: {label: 'tilt forward', unit: '°', k: 'k', b: [-30, 80], x: [-90, 90], d: (F, p) => (p.style === 'crown' ? 11.3 : 8.5)},
       splay: {label: 'splay out', unit: '°', k: 'k', b: [0, 70], x: [-30, 90], d: 35},
@@ -1945,29 +2115,37 @@ const PARTS = {
       // arc: n eyes on an arc round the head's rim (the scuttle, the tread) — x and r its half-axes, sweep the half-angle in degrees;
       // rows: rows of n across the face (the hook's eight in two rows, the picker's pair), dy/dz between rows, size2 the lower row's
       rise: {label: 'rise on the tell', k: 'len', b: [0, 0.2], x: [0, 1], d: 0},
-      thick: {label: 'stalk thickness', k: 'k', b: [0.2, 0.7], x: [0.05, 1.5], d: 0.4},
+      thick: {label: 'stalk thickness', k: 'k', b: [0.6, 1], x: [0.05, 1.5], d: 0.85}, // of the eye's: the eye is the stalk's end (v11.480; a ball twice as wide on it before)
       sc: {label: 'stalk colour', k: 's', opts: ['joint', 'top', 'eye'], d: 'joint'},
       rows: {label: 'rows', k: 'n', b: [1, 2], x: [1, 4], d: (F, p) => (p.style === 'rows' ? 2 : 1)},
       dy: {label: 'row drop', k: 'len', b: [-0.1, 0], x: [-0.5, 0.5], d: F => -(F.H ? F.H.h * 0.33 : 0.1)},
       dz: {label: 'spacing', k: 'len', b: [-0.05, 0.05], x: [-0.5, 0.5], d: 0},
       // valve (v11.70.1: it had no controls): two pairs on the valves' faces — vs/vs2 the front and back eye, vx out across the valve (of its width), vy up, vf/vb along it (of its length); the valves part builds them
-      vs: {label: 'front eye size', k: 'len', b: [0.008, 0.04], x: [0.002, 0.1], d: F => F.h0 * 0.14},
-      vs2: {label: 'back eye size', k: 'len', b: [0.006, 0.04], x: [0.002, 0.1], d: F => F.h0 * 0.12},
+      vs: {label: 'front eye size', k: 'len', b: [0.008, 0.04], x: [0.002, 0.1], d: F => F.h0 * 0.08},
+      vs2: {label: 'back eye size', k: 'len', b: [0.006, 0.04], x: [0.002, 0.1], d: F => F.h0 * 0.06},
       vx: {label: 'out', unit: '×valve', k: 'k', b: [0.3, 0.5], x: [0, 0.6], d: 0.47},
       vy: {label: 'y (up)', k: 'len', b: [-0.02, 0.03], x: [-0.1, 0.1], d: F => F.h0 * 0.06},
       vf: {label: 'front eye', unit: '×valve', k: 'k', b: [0, 0.5], x: [-0.5, 0.5], d: 0.3},
       vb: {label: 'back eye', unit: '×valve', k: 'k', b: [0, 0.4], x: [-0.5, 0.5], d: 0.1},
-      size2: {label: 'lower row size', k: 'len', b: [0.005, 0.08], x: [0.002, 0.3], d: (F, p) => (F.H ? F.H.h * 0.1 : 0.04)}
+      size2: {label: 'lower row size', by: {ring: 'ring eyes\' size'}, k: 'len', b: [0.002, 0.08], x: [0.001, 0.3], d: (F, p) => (p.style === 'ring' ? p.R * 0.05 : F.H ? F.H.h * 0.06 : 0.02)}
     },
     build: (ctx, p) => {
       const P = ctx.P,
         pal = ctx.pal,
         F = ctx.F,
         st = p.style;
-      if (st === 'collar') eyeRing(P, p.n, p.z, p.R, p.r, pal.eye, 0.5, p.sy, p.y0);
-      else if (st === 'cluster') eyeCluster(P, p.n === 5 ? 5 : 3, p.y, p.z, p.R, p.r, pal.eye, pal.pupil, palk(pal, 'mantle', 'flesh', 'top'));
-      else if (st === 'ring') slowEyes(P, pal, p.z, p.R, !!p.pred);
-      else {
+      // every eye is parts.js eye(), put about where it belongs and set into the skin there once the body is whole (eyesIn, v11.480)
+      const at = (x, y, z, dx, dy, dz, r, f) => eye(P, ctx, x, y, z, dx, dy, dz, r, f);
+      if (st === 'collar') for (let i = 0; i < p.n; i++) {const a = ((i + 0.5) / p.n) * TAU, c = Math.cos(a), v = Math.sin(a); at(c * p.R, (p.y0 || 0) + v * p.R * (p.sy || 1), p.z, c, v * (p.sy || 1), 0.3, p.r);}
+      else if (st === 'cluster') { // a predator's, over the mouth and forward: a pair, one above, two more between for five; in the mantle itself (on a knuckle of its own to v11.478)
+        const R = p.R, y = p.y, z = p.z + R * 0.1;
+        for (const sx of [1, -1]) at(sx * R * 1.1, y + R * 0.2, z, sx * 0.8, 0.3, 0.45, p.r, 'big');
+        at(0, y + R * 0.7, z, 0, 0.8, 0.4, p.r * 0.6);
+        if (p.n > 3) for (const sx of [1, -1]) at(sx * R * 0.6, y + R * 0.65, z, sx * 0.5, 0.7, 0.4, p.r * 0.5);
+      } else if (st === 'ring') { // six round the head; a hunter's pair ahead of them, on the sides and turned forward (on lobes of flesh to v11.478)
+        for (let i = 0; i < 6; i++) {const a = ((i + 0.5) / 6) * TAU; at(Math.cos(a) * p.R, Math.sin(a) * p.R, p.z, Math.cos(a), Math.sin(a), 0.1, p.size2);}
+        if (p.pred) for (const sx of [1, -1]) at(sx * p.R * 0.9, p.R * 0.18, Math.min(p.z + p.R * 0.32, F.nose - p.size * 1.5), sx, 0.2, 0.35, p.size, 'big');
+      } else {
         // the hingeshell styles: placed at (x, y, z) on the body, snapped to its surface (the armour on top of it) unless told not to
         const H = F.H,
           z = p.z,
@@ -1980,7 +2158,7 @@ const PARTS = {
           bot = (x, zz) => {
             if (!p.snap || !ctx.bottom) return p.y;
             const y = ctx.bottom(x, zz);
-            return y === null ? p.y : y - sz * 0.9;
+            return y === null ? p.y : y;
           };
         if (st === 'stalks') {
           const n = Math.max(1, Math.round(p.n)),
@@ -1991,6 +2169,7 @@ const PARTS = {
             for (const sx of [1, -1])
               stalkEye(
                 SP,
+                ctx,
                 sx * p.x,
                 top(sx * p.x, zz),
                 zz,
@@ -1998,8 +2177,7 @@ const PARTS = {
                 p.len * (1 - 0.12 * k),
                 sz * p.thick,
                 sz,
-                scol,
-                pal.eye
+                scol
               );
           }
           if (p.rise > 0) {
@@ -2020,7 +2198,7 @@ const PARTS = {
             const a = -sw + (i * 2 * sw) / (n - 1),
               x = Math.sin(a) * p.x,
               zz = z + Math.cos(a) * p.r;
-            P.push(part(G.sph(sz, sz > 0.1 ? 6 : 5, sz > 0.1 ? 5 : 4), x, top(x, zz), zz, pal.eye));
+            at(x, H ? Math.min(top(x, zz), (F.hy || 0) + F.ht - sz * 1.6) : top(x, zz), zz, Math.sin(a), 0.1, Math.cos(a), sz); // on the head's face, under its upper edge
           }
         } else if (st === 'rows') {
           const n = Math.max(1, Math.round(p.n)),
@@ -2030,26 +2208,29 @@ const PARTS = {
               const u = n > 1 ? i / (n - 1) - 0.5 : 0,
                 x = u * 2 * p.x,
                 zz = z + r * p.dz,
-                y = (p.snap ? top(x, zz) : p.y) + r * p.dy;
-              P.push(part(G.sph(r ? p.size2 : sz, 5, 4), x, y, zz, pal.eye));
+                s = r ? p.size2 : sz;
+              at(x, Math.min(p.snap ? top(x, zz) : p.y, H ? (F.hy || 0) + F.ht - s * 1.6 : Infinity) + r * p.dy, zz, u * 0.3, 0, 1, s); // on the face, under its upper edge
             }
         } else if (st === 'rim') {
-          const n = Math.max(2, Math.round(p.n));
+          const n = Math.max(2, Math.round(p.n)),
+            m = ctx.spec.parts.find(q => q.kind === 'mouth' && q.where === 'front'),
+            full = m && m.y + m.R * 1.1 > (F.hy || 0) + F.ht - sz * 2.7; // a mouth that takes the face to its top (the ram's): the row is on the top then, along its edge
           for (let i = 0; i < n; i++) {
             const u = i / (n - 1) - 0.5,
               x = u * 2 * p.x,
               zz = z - Math.abs(u) * p.sweep * H.l;
-            P.push(part(G.sph(sz, 5, 4), x, top(x, zz), zz, pal.eye));
+            if (full) at(x, top(x, zz), zz - sz * 1.5, u * 0.5, 1, 0.2, sz);
+            else at(x, top(x, zz) - sz * 1.6, zz, u * 1.2, 0, 1, sz);
           }
         } else if (st === 'crown') {
-          stalkEye(P, 0, top(0, z), z, V3(0, 1, Math.tan(p.tilt * DEG)), p.len, sz * 0.3125, sz, pal.joint, pal.eye);
-          for (const sx of [1, -1]) P.push(part(G.sph(sz * 0.625, 5, 4), sx * p.x, p.y, z + H.l * 0.2, pal.eye));
+          stalkEye(P, ctx, 0, top(0, z), z, V3(0, 1, Math.tan(p.tilt * DEG)), p.len, sz * 0.8, sz, pal.joint);
+          for (const sx of [1, -1]) at(sx * p.x, p.y, z + H.l * 0.2, sx, 0.15, 0.3, sz * 0.6);
         } else if (st === 'under') {
           const n = Math.max(2, Math.round(p.n));
           for (let i = 0; i < n; i++) {
             const u = i / (n - 1) - 0.5,
               x = u * 2 * p.x;
-            P.push(part(G.sph(sz, 5, 4), x, bot(x, z), z, pal.eye));
+            at(x, bot(x, z), z, 0, -1, 0.15, sz);
           }
         }
         ctx.eyeStyle = st;
@@ -2141,6 +2322,7 @@ const PARTS = {
             ctx.mat
           );
         m.position.set(0, p.y, p.z);
+        m.userData.root = true;
         ctx.bf.add(m);
         return {
           anim: (t, spd, st2) => {
@@ -2278,6 +2460,8 @@ const PARTS = {
       const col = palk(ctx.pal, p.col, 'arm', 'flesh', 'top'),
         rig = armRing(ctx.g, p.n, p.z, p.R, p.len, p.w, col, p.segs, p.curve, o),
         ck = ctx.clock(ctx.beat[0], ctx.beat[1]);
+      if (st0 === 'lines') linePose(rig, 0, 0, 0, 0);
+      else if (st0 !== 'jet') ringPose(rig, st0 === 'hang' ? 0 : p.s0, 0, 0, 0); // built as it is held when still: where its roots are then is where they stay (the seat, v11.478)
       let anim;
       if (st0 === 'jet') {
         const jetK = easer(7);
@@ -2444,7 +2628,7 @@ const PARTS = {
       sk: {label: 'speed gain', k: 'k', b: [0, 0.4], x: [0, 1], d: 0.2}
     },
     build: (ctx, p) => {
-      const lobes = skirtTrio(ctx.g, ctx.pal, p.z, p.R, p.h, p.len),
+      const lobes = skirtTrio(ctx.g, ctx.pal, p.z, p.R, p.h, p.len, ctx.F && ctx.F.rAt ? ctx.F.rAt(p.z) : 0),
         ckf = ctx.clock(p.f0, p.f1);
       return {
         anim: (t, spd) => {
@@ -2549,12 +2733,12 @@ const PARTS = {
       col: {label: 'colour', k: 's', opts: ['arm', 'top', 'belly', 'flesh', 'claw', 'joint'], d: (F, p) => LIMB_STYLE[p.style].col}
     },
     build: (ctx, p) => {
-      const job = LIMB_JOB[p.style], S = LIMB_STYLE[p.style], bl = p.ring >= 2 || p.bloom, cy = bl && isFinite(p.ringY) ? p.ringY : ctx.F.cy || 0, /* the axis the bend aims at and a ring turns about */ n = Math.max(1, Math.round(p.segs)), dz = p.len / n,
+      const job = LIMB_JOB[p.style], S = LIMB_STYLE[p.style], bl = p.ring >= 2 || p.bloom, cy = bl && isFinite(p.ringY) ? p.ringY : ctx.F.cy || 0, /* the axis the bend aims at and a ring turns about */ n = Math.max(1, Math.round(p.segs)), dz = p.len / n, dl = p.fill === 1.06 ? dz : (dz * p.fill) / 1.06, /* dl: from joint to joint (the links' length, below) */
         ring = p.ring >= 2 ? Math.round(p.ring) : 0, two = !ring && p.mirror && Math.abs(p.x) > 1e-3, copies = ring || (two ? 2 : 1),
         col = palk(ctx.pal, p.col, 'arm', 'flesh', 'top'), segd = [], chains = [],
         ks = job === 'feed' ? 150 : job === 'feel' ? 40 : 55, damp = job === 'feed' ? 14 : 9, cosMax = job === 'feed' ? 0.85 : 0.55,
         yaw = p.yaw * DEG, pitch = p.pitch * DEG, twist = p.twist * DEG, base = new Float32Array((n + 1) * 3), up = [0, 1, 0], sxs = [];
-      const shape = (phi, open) => {limbShape(base, up, n, p.x, p.y, p.z, yaw, pitch, twist, phi, bl ? 0 : open, dz, cy); if (bl && open) limbBloom(base, n, open, cy);}; // a ring (or a piece of one, bloom) blooms about its centre; one or a pair hinges at the root
+      const shape = (phi, open) => {limbShape(base, up, n, p.x, p.y, p.z, yaw, pitch, twist, phi, bl ? 0 : open, dl, cy); if (bl && open) limbBloom(base, n, open, cy);}; // a ring (or a piece of one, bloom) blooms about its centre; one or a pair hinges at the root
       shape(p.curl, 0);
       for (let j = 0; j < copies; j++) {
         const sx = two && j === 1 ? -1 : 1, th = ring ? (j * TAU) / ring : 0, cu = Math.cos(th), su = Math.sin(th), ux = up[0] * sx;
@@ -2567,8 +2751,8 @@ const PARTS = {
         sxs.push(sx);
         for (let k = 0; k < n; k++) {
           const ww = Array.isArray(p.ws) && isFinite(p.ws[k]) ? p.ws[k] : p.w * Math.pow(p.taper, k), tip = k === n - 1 && S.tip;
-          segd.push({parts: [tip ? part(G.cone(ww * 0.6, dz * p.fill, 4), 0, 0, dz / 2, col, {r: [HPI, 0, 0]}) : part(G.box(ww, ww * S.h, dz * p.fill), 0, 0, dz / 2, col, {c2: S.shade ? ctx.pal.belly : undefined})], chain: c, k: k});
-          c.rl[k] = (dz * p.fill) / 1.06; // a link as long as its box (v11.257: the petals' ring linked its points by their run along the body — the held petals of the ridge folded past their roots on the longer link, test/combat.js)
+          segd.push({parts: [tip ? part(G.cone(ww * 0.6, dz * p.fill, 4), 0, 0, dl / 2, col, {r: [HPI, 0, 0]}) : part(G.box(ww, ww * S.h, dz * p.fill), 0, 0, dl / 2, col, {c2: S.shade ? ctx.pal.belly : undefined})], chain: c, k: k});
+          c.rl[k] = dl; // a link as long as its box (v11.257: the petals' ring linked its points by their run along the body — the held petals of the ridge folded past their roots on the longer link, test/combat.js); v11.478: the pose at rest too, its boxes with it — a body too far off to be simulated showed water between a petal's root and its tip, 11 cm on the crusher
           c.rr[k] = ww * 0.6;
         }
         chains.push(c);
@@ -2819,7 +3003,8 @@ const PARTS = {
         lobeRaw = p.lh * p.ll * DERIVE_K.lobeT,
         lobe = Math.min(lobeRaw, DERIVE_K.stemM * Math.PI * rbar * rbar);
       const tail = new THREE.Mesh(merge(T), MAT);
-      tail.position.set(0, 0, p.z);
+      tail.position.set(0, 0, p.style === 'lobes' && ctx.F ? Math.max(p.z, ctx.F.tail - p.lz - p.ll * 0.5 - 0.01) : p.z); // lobes with no stem swing on the body's own end: their hinge no further back than leaves them at it (v11.478)
+      if (p.style !== 'lobes') tail.userData.root = true; // it turns about its stem's root (the seat, v11.478)
       ctx.bf.add(tail);
       const ck = ctx.clock(ctx.beat[0], ctx.beat[1]);
       ctx.tailClock = ck;
@@ -2972,13 +3157,16 @@ const PARTS = {
           a += p.curl;
           z -= p.seg * 0.5 * Math.cos(a);
           y -= p.seg * 0.5 * Math.sin(a);
-          A.push(part(G.box(w, w * 0.8, p.seg * 0.92), 0, y, z, pal.top, {r: [-a, 0, 0]}));
+          A.push(part(G.box(w, w * 0.8, p.seg * 1.04), 0, y, z, pal.top, {r: [-a, 0, 0]}));
           z -= p.seg * 0.5 * Math.cos(a);
           y -= p.seg * 0.5 * Math.sin(a);
         }
         for (let i = -1; i <= 1; i++) A.push(part(G.box(p.w0 * 0.43, 0.01, p.seg), i * p.w0 * 0.29, y - 0.02, z - p.seg * 0.5, pal.top, {r: [-a, i * 0.3, 0]}));
         const abd = new THREE.Mesh(merge(A), ctx.mat);
         abd.position.set(0, p.y, p.z);
+        const gap = F.tail - p.z; // from the body's end to the hinge (v11.478): a stem, still, as thick as the tail's first ring allows — the flicker's hung 15 cm of its 34 behind its body, on its shell; none, and the hinge itself is put on the skin
+        if (gap > p.seg * 0.1) {const l = gap + p.w0 * 0.4, cy = F.cy || 0; P.push(part(G.box(p.w0 * 0.62, p.w0 * 0.5, Math.hypot(l, p.y - cy)), 0, (cy + p.y) / 2, p.z + l / 2 - p.w0 * 0.05, pal.top, {r: [Math.atan2(p.y - cy, l), 0, 0]}));}
+        else abd.userData.root = true;
         ctx.bf.add(abd);
         const ck = ctx.clock(ctx.beat[0], ctx.beat[1]);
         return {
@@ -3055,6 +3243,9 @@ const PARTS = {
         pal = ctx.pal,
         S = p.style,
         n = Math.max(1, Math.round(p.n));
+      let hx = p.x; // the hips (v11.478): in the body's side where it is narrowest among them — given further out they hung beside it, one leg of a side touching for the rest (the hook's) — the knees and feet where they are asked for. The picker's stand on roots of their own across the body (root)
+      if (!(p.root > 0) && (S === 'placed' || S === 'walk' || S === 'hang')) for (let k = 0; k < n; k++) {const w = F.wAt(p.z + k * p.dz) * 0.8; if (w > 0) hx = Math.min(hx, w);}
+      const dx = p.x - hx;
       if (S === 'rear') {
         const l = p.len;
         for (const sx of [1, -1])
@@ -3079,7 +3270,7 @@ const PARTS = {
         for (const sx of [1, -1])
           for (let k = 0; k < n; k++) {
             const z = p.z + k * p.dz;
-            leg(ctx.P, pal, sx * p.x, p.y, z, sx * p.kx, p.ky, p.kz + z * p.kzk, sx * p.fx, p.fy, p.fz + z * p.fzk, p.wl, p.hook || undefined);
+            leg(ctx.P, pal, sx * hx, p.y, z, sx * (p.kx + dx), p.ky, p.kz + z * p.kzk, sx * (p.fx + dx), p.fy, p.fz + z * p.fzk, p.wl, p.hook || undefined);
           }
         return {legs: true, leg: Math.hypot(p.fx, p.fy), thrust: n * 2 * p.wl * (p.kx + p.fx) * 3};
       }
@@ -3089,19 +3280,25 @@ const PARTS = {
       }
       if (S === 'rock') {
         // two side meshes of n paddles each, pivoted at y, rocking against each other on the beat
-        const meshes = [];
+        // (v11.478) about the middle of the row, each paddle run in to the body where that is narrower than they were asked to stand, and rocked no further than keeps its root in the body's side
+        const meshes = [], zc = p.z + (n - 1) * p.dz / 2, cs = Math.cos(p.splay * DEG);
+        let lim = p.amp;
+        for (let k = 0; k < n; k++) {const z = p.z + k * p.dz, h = F.hAt(z); if (h > 0 && Math.abs(z - zc) > 1e-3) lim = Math.min(lim, h * 0.8 / Math.abs(z - zc));}
         for (const sg of [1, -1]) {
           const L = [];
-          for (let k = 0; k < n; k++) L.push(part(G.box(p.ll, p.th, p.wl), sg * p.x, 0.02, p.z + k * p.dz, pal.leg || pal.top, {r: [0, sg * p.yaw * DEG * (k - (n - 1) / 2), -sg * p.splay * DEG]}));
+          for (let k = 0; k < n; k++) {
+            const z = p.z + k * p.dz, w = F.wAt(z) * 0.8, e = w > 0 ? Math.max(0, p.x - p.ll * cs / 2 - w) / cs : 0; // e: how much longer inward
+            L.push(part(G.box(p.ll + e, p.th, p.wl), sg * (p.x - e * cs / 2), 0.02 + e * Math.sin(p.splay * DEG) / 2, z - zc, pal.leg || pal.top, {r: [0, sg * p.yaw * DEG * (k - (n - 1) / 2), -sg * p.splay * DEG]}));
+          }
           const m = new THREE.Mesh(merge(L), ctx.mat);
-          m.position.y = p.y;
+          m.position.set(0, p.y, zc);
           ctx.bf.add(m);
           meshes.push(m);
         }
         const ck = ctx.clock(ctx.beat[0], ctx.beat[1]);
         return {
           anim: (t, spd) => {
-            const a = p.amp * Math.min(1, p.k0 + spd * p.sk) * Math.sin(ck(t, spd));
+            const a = lim * Math.min(1, p.k0 + spd * p.sk) * Math.sin(ck(t, spd));
             meshes[0].rotation.x = a;
             meshes[1].rotation.x = -a;
           },
@@ -3118,9 +3315,9 @@ const PARTS = {
             fzk = p.fzk || 0;
           for (const k of ks) {
             const z = p.z + k * p.dz,
-              sp = (k - (n - 1) / 2) * fan;
+              sp = ((n - 1) / 2 - k) * fan * (p.dz > 0 ? -1 : 1); // spread fore and aft in the order of the hips: k counts from the front when dz goes back, and to v11.478 the front leg's foot stood behind the hindmost's
             if (p.root > 0) ctx.P.push(part(G.box(p.root, p.wl * 2.2, p.wl * 2.2), 0, p.y, z, pal.top)); // the leg roots across the body (the picker)
-            leg(L, pal, sx * p.x, p.y, z, sx * p.kx, p.ky, p.kz + z * kzk + sp * (p.kf || 0) - (fan ? z : 0), sx * p.fx, p.fy, p.fz + z * fzk + sp * (p.ff || 0) - (fan ? z : 0), p.wl, p.hook || undefined);
+            leg(L, pal, sx * hx, p.y, z, sx * (p.kx + dx), p.ky, p.kz + z * kzk + sp * (p.kf || 0) - (fan ? z : 0), sx * (p.fx + dx), p.fy, p.fz + z * fzk + sp * (p.ff || 0) - (fan ? z : 0), p.wl, p.hook || undefined);
           }
           const m = new THREE.Mesh(merge(L), ctx.mat);
           m.userData.sx = sx;
@@ -3142,7 +3339,7 @@ const PARTS = {
             anim: (t, spd) => {
               const k = Math.min(1, p.k0 + spd * p.sk),
                 ph = ck(t, spd);
-              for (const m of groups) m.rotation.x = p.amp * k * Math.sin(ph + m.userData.ph);
+              for (const m of groups) legSwing(m, hx, p.y, 0, p.amp * k * Math.sin(ph + m.userData.ph));
             },
             legs: true,
             leg: Math.hypot(p.fx, p.fy),
@@ -3156,8 +3353,7 @@ const PARTS = {
             for (const m of groups) {
               const sx = m.userData.sx,
                 ph = m.userData.ph;
-              m.rotation.z = -sx * (p.wob * Math.sin(t * 0.9 + ph * 1.6) + p.swing * tell + p.drop * strike);
-              m.rotation.x = 0.1 * Math.sin(t * 1.1 + ph * 2) * Math.min(1, spd);
+              legSwing(m, hx, p.y, -sx * (p.wob * Math.sin(t * 0.9 + ph * 1.6) + p.swing * tell + p.drop * strike), 0.1 * Math.sin(t * 1.1 + ph * 2) * Math.min(1, spd));
             }
           },
           legs: true,
@@ -3334,15 +3530,11 @@ const PARTS = {
         if (ctx.eyeStyle === 'valve')
           for (const Gi of g.children.slice(-2)) {
             const sx = Gi.userData.sx;
-            Gi.add(
-              new THREE.Mesh(
-                merge([
-                  part(G.sph(ctx.eyeP.vs, 5, 4), sx * wv * ctx.eyeP.vx, ctx.eyeP.vy, (zv0 - zv1) * ctx.eyeP.vf, pal.eye),
-                  part(G.sph(ctx.eyeP.vs2, 5, 4), sx * wv * ctx.eyeP.vx, ctx.eyeP.vy, -(zv0 - zv1) * ctx.eyeP.vb, pal.eye)
-                ]),
-                ctx.mat
-              )
-            );
+            const E = [], S = eyeSkin(), q = ctx.eyeP, face = part(G.box(wv / 2, th, zv0 - zv1), sx * wv / 4, 0, 0, pal.valve || pal.top, {c2: pal.joint}); // the valve itself, as builders.js valves makes it: these two are set in its face, by the edge
+            eye(E, ctx, sx * wv * q.vx, q.vy, (zv0 - zv1) * q.vf, sx * 0.2, 1, 0.1, q.vs);
+            eye(E, ctx, sx * wv * q.vx, q.vy, -(zv0 - zv1) * q.vb, sx * 0.2, 1, 0.1, q.vs2);
+            if (face.m) {eyeSkinAdd(S, face); eyesIn(E, S);}
+            Gi.add(new THREE.Mesh(merge(E), ctx.mat));
           }
       }
       return {
@@ -3393,7 +3585,12 @@ const PARTS = {
         g.add(fg);
       }
       const hw = p.style === 'vertical' ? u => lerp(F.h0, F.h1, u) * 0.5 : u => lerp(F.w0, F.w1, u) * 0.5;
-      for (const sx of [1, -1]) for (let ph = 0; ph < 3; ph++) flaps.push(flapRow(fg, pal, np, ph, 3, sx, p.px, p.py, p.z0, p.z1, p.len, p.w, p.th, p.rake, hw));
+      // on the body there is (v11.478): the row no longer than the trunk, each root at the trunk's own side, the hinge inside the narrowest of them
+      const at = p.style === 'vertical' ? F.hAt : F.wAt, zf = isFinite(F.z0) ? F.z0 : F.nose, zb = isFinite(F.z1) ? F.z1 : F.tail, a0 = clamp(p.z0, zb + 0.02, zf - 0.01), a1 = clamp(p.z1, zb + 0.01, zf - 0.02);
+      let px = p.px;
+      const hz = (u, z) => {const h = at(z); return h > 0 ? Math.min(hw(u), h) : hw(u);};
+      for (let k = 0; k < np; k++) {const u = (k + 0.5) / np; px = Math.min(px, hz(u, a0 + (a1 - a0) * u) * 0.8);}
+      for (const sx of [1, -1]) for (let ph = 0; ph < 3; ph++) flaps.push(flapRow(fg, pal, np, ph, 3, sx, px, p.py, a0, a1, p.len, p.w, p.th, p.rake, hz));
       const ck = ctx.clock(ctx.beat[0], ctx.beat[1]);
       return {
         anim: (t, spd) => {
@@ -3623,7 +3820,7 @@ const PARTS = {
       };
     }
   },
-  // v11.25: the raised head of the ringmouth crawlers (the watcher): a sphere on the mantle carrying a forward pair of pupiled eyes and
+  // v11.25: the raised head of the ringmouth crawlers (the watcher): a sphere on the mantle carrying a forward pair of eyes and
   // three more (five in all), turning slowly to look about (swing/nod, at rates f/fn); the body's own collar of eyes stays below it
   head: {
     reg:{
@@ -3636,7 +3833,7 @@ const PARTS = {
       R: {label: 'head radius', k: 'len', b: [0.15, 0.6], x: [0.05, 2], d: F => (F.anchors.head ? F.anchors.head.R : F.Rmax * 0.7)},
       sy: {label: 'squash', k: 'k', b: [0.7, 1.1], x: [0.4, 1.5], d: 0.9},
       n: {label: 'eyes', k: 'n', b: [3, 5], x: [2, 5], d: 5},
-      er: {label: 'eye radius', k: 'len', b: [0.03, 0.5], x: [0.01, 1], d: F => (F.anchors.head ? F.anchors.head.R * 0.34 : F.Rmax * 0.24)},
+      er: {label: 'eye radius', k: 'len', b: [0.03, 0.5], x: [0.01, 1], d: F => (F.anchors.head ? F.anchors.head.R * 0.2 : F.Rmax * 0.14)},
       ex: {label: 'eyes out', k: 'k', b: [0.3, 0.8], x: [0, 1.2], d: 0.56},
       ey: {label: 'eyes up', k: 'k', b: [0, 0.5], x: [-0.5, 1], d: 0.24},
       ez: {label: 'eyes fore', k: 'k', b: [0.4, 1], x: [0, 1.5], d: 0.8},
@@ -3652,12 +3849,12 @@ const PARTS = {
       head.position.set(0, p.y, p.z);
       ctx.bf.add(head);
       const HP = [part(G.sph(R, 8, 6), 0, 0, 0, palk(pal, 'mantle', 'flesh', 'top'), {s: [1, p.sy, 1], c2: pal.belly})];
-      eyes(HP, p.ex * R, p.ey * R, p.ez * R, p.er, pal.eye, pal.pupil);
-      HP.push(part(G.sph(p.er * 0.53, 5, 4), 0, R * 0.68, R * 0.72, pal.eye));
-      if (p.n > 3) {
-        HP.push(part(G.sph(p.er * 0.47, 5, 4), R * 0.84, R * 0.6, R * 0.48, pal.eye));
-        HP.push(part(G.sph(p.er * 0.47, 5, 4), -R * 0.84, R * 0.6, R * 0.48, pal.eye));
-      }
+      const on = (x, y, z) => {const k = R / Math.max(1, Math.hypot(x, y / p.sy, z)); return [x * k, y * k, z * k];}; // a place given in head radii, brought in to the head's skin if it is off it (v11.478: the two at the back stood 4 cm clear)
+      const look = (e, r) => {for (const sx of e[0] ? [1, -1] : [1]) eye(HP, ctx, sx * e[0], e[1], e[2], sx * e[0], e[1], e[2], r, 'big');};
+      look(on(p.ex, p.ey, p.ez), p.er);
+      look(on(0, 0.68, 0.72), p.er * 0.53);
+      if (p.n > 3) look(on(0.84, 0.6, 0.48), p.er * 0.47);
+      if (HP[0].m) {const S = eyeSkin(); eyeSkinAdd(S, HP[0]); eyesIn(HP, S);}
       head.add(new THREE.Mesh(merge(HP), ctx.mat));
       return {
         anim: t => {
@@ -3730,7 +3927,8 @@ function compile(spec, s, pal, opt) {
     soft = spec.core.kind === 'coilbody' ? new THREE.Group() : null;
   // the shelled ringmouths carry the soft body in its own group so it can withdraw (buildCoil); the shell mesh is added first
   const built = [],
-    nCore = P.length;
+    nCore = P.length,
+    own = g.children.concat(bf.children).filter(o => o !== bf); // the core's own meshes (the float's bodies, the bell's core)
   for (const p of spec.parts) {
     const def = PARTS[p.kind];
     if (!def) {
@@ -3763,7 +3961,9 @@ function compile(spec, s, pal, opt) {
     rigs.push(rig);
   }
   if (F.ride) spineRide(F.ride, P, nCore, [].concat(...built.map(r => (r ? r.nodes : []))), rigs.map(r => r.mesh)); // the spine bent (v11.246): the parts ride it
-  if (!F.finish) seatParts(P, nCore, built, rigs.map(r => r.mesh), spec.parts.map(p => p.kind), g); // every piece on the body (v11.251): the floating pulled in
+  g.scale.setScalar(s); // before the seat: it reads the scale (SEAT.near is metres)
+  const held = rigs.slice(), roots = seatParts(P, nCore, built, rigs, spec.parts.map(p => p.kind), g, own); // every piece on the body (v11.251): the floating pulled in, the arms' roots found; a chain body's onto its head, which they ride (v11.478)
+  if (roots) {seatRoots(held, roots); for (const rig of held) rigRest(rig);}
   const split = !!(opt && opt.split) && !F.finish; // the lab: every part's static geometry as its own mesh, so a part can be lit up under the cursor (not on a chain body: its parts ride the root segment)
   let body;
   if (F.finish) {
@@ -3789,7 +3989,6 @@ function compile(spec, s, pal, opt) {
   // draw order: the body before the parts that were added while building (fins, tails, skirts, rigs), as the hand builders had it
   bf.children.splice(bf.children.indexOf(soft || body), 1);
   bf.children.unshift(soft || body);
-  g.scale.setScalar(s);
   const pat=patternOf(spec);g.traverse(o=>{if(o.isMesh&&o.geometry&&o.geometry.attributes.position)patternOn(o.geometry,pat);}); // the texel pattern on every mesh of the body, the rigs' too (v11.41; the far LOD gets it in creatures_ai.js spawn)
   const B = {body: body, soft: soft, frame: bf},
     ca = F.anim;
@@ -3800,6 +3999,7 @@ function compile(spec, s, pal, opt) {
     if (BREATH_RIDE.on) for (const rig of rigs) for (const c of rig.chains) if (c.bdx !== 0 || c.bdy !== 0 || c.bdz !== 0) {const R = c.restL; for (let k = 0; k <= c.n; k++) {R[k * 3] -= c.bdx; R[k * 3 + 1] -= c.bdy; R[k * 3 + 2] -= c.bdz;} c.bdx = c.bdy = c.bdz = 0;} // last frame's breath off (a hook that poses anew overwrites it anyway)
     if (ca) ca(t, spd, st, B);
     for (const h of hooks) h(t, spd, st, B);
+    if (roots) seatRoots(held, roots);
     // the rigs' roots ride the breath (v11.255, BREATH_RIDE): a mantle's pulse, a coil's breath scale the body's mesh and every part merged into
     // it (the eyes), but a rig is skinned beside it — the arms stood still while the flesh round their roots swelled and shrank. Each chain is
     // moved whole by what the body's scale does to its root, so the arm keeps its shape and its root keeps to the skin
@@ -3912,6 +4112,7 @@ function validate(spec0) {
     W = [],
     gr = GRAMMAR[spec.clade],
     core = CORES[spec.core.kind];
+  if (spec.coat && typeof spec.coat === 'object') {const c = spec.coat = Object.assign({}, spec.coat, {eye: EYE_C.slice()}); delete c.pupil;} // a coat kept from before v11.480 has a pale eye
   if (!gr) return {spec: spec, warnings: ['unknown clade ' + spec.clade]};
   if (gr.cores.indexOf(spec.core.kind) < 0) W.push('a ' + spec.core.kind + ' core is not a ' + spec.clade + ' body');
   const req = gr.req.filter(r => !(core.provides || []).some(k => k === r.split(':')[0])); // a core may carry a required part itself (the chain body is its own tail)
@@ -4389,7 +4590,7 @@ function coatTab(clade, base, tab) {
 // (COAT_CHEM_KEYS): a hingeshell's whole exoskeleton mineralises, so every plate key moves; the other clades' rows are empty until their own
 // passes decide what their pigment does (a ringmouth's shell, a slowblood's plates are the candidates). Two more classes are states, not places:
 // `soft` (the moult: the whole animal pale, the bleached coat of v11.8) and `shed` (the cast carapace: dull, drying). The pale keys (joint, belly,
-// jaw) keep their lightness where the class darkens; eyes, pupils, mouths and claws never move (PAL_FIXED, as palVariant). coatClassAt reads the
+// jaw) keep their lightness where the class darkens; eyes, mouths and claws never move (PAL_FIXED, as palVariant). coatClassAt reads the
 // class off the ground's height, the water's depth and the fields; creatures_ai.js spawn caches a geometry per kind and class.
 const COAT_CHEM_KEYS = {hingeshells: ['top', 'belly', 'flap', 'plate', 'leg', 'valve', 'rim', 'shell', 'comb', 'gut'], ringmouths: ['shell', 'band'], slowbloods: [], drifters: []}; // ringmouths (v11.225, VARIETY §5): the shell takes the water's chemistry (PLANET), the flesh is the blood's
 const COAT_CLASSES = {
@@ -4484,8 +4685,7 @@ function coatFor(clade, depth, diet, rng, f) {
     claw: hsl2rgb(h, sa * 0.6, 0.14),
     leg: dark,
     mouth: [0.05, 0.06, 0.07],
-    eye: clade === 'ringmouths' ? [0.8, 0.84, 0.76] : clade === 'slowbloods' ? [0.06, 0.06, 0.07] : [0.06, 0.06, 0.06],
-    pupil: [0.04, 0.04, 0.05],
+    eye: EYE_C.slice(), // every animal's (v11.480)
     // the drifters' keys (v11.25): a bell colourless in the light and dark red below it (DRIFTERS.md); a float blue-violet at the surface
     bell: depth < -200 ? hsl2rgb(355, 0.72, 0.12) : hsl2rgb(200, 0.3, 0.9),
     core: depth < -200 ? hsl2rgb(355, 0.7, 0.08) : hsl2rgb(205, 0.35, 0.85),
@@ -4537,8 +4737,8 @@ const SPECS = {
     core: {kind: 'mantle', L: 1.1, R: 0.25, beat: [1.8, 0.45]},
     parts: [
       {kind: 'ridge'},
-      {kind: 'eyes', style: 'collar', n: 8},
-      {kind: 'eyes', style: 'cluster', n: 3},
+      {kind: 'eyes', style: 'collar', n: 8, r: 0.0145},
+      {kind: 'eyes', style: 'cluster', n: 3, r: 0.034},
       {kind: 'mouth', style: 'beak'},
       {kind: 'skirt'},
       {kind: 'arms', style: 'jet', each: [{phi: -0.55, len: 1.35, w: 0.95, mirror: true}, {phi: -1.3, len: 0.5, w: 1.7, sp: 0.7, mirror: true}, {phi: -2.05, len: 0.5, w: 1.7, sp: 0.7, mirror: true}, {phi: -2.9, len: 0.5, w: 1.4, sp: -0.15, mirror: true}], n: 8, len: 0.8, w: 0.08, segs: 3, ks: 80, damp: 10}
@@ -4556,8 +4756,8 @@ const SPECS = {
     core: {kind: 'mantle', L: 1.12, R: 0.14, kb: 0.16, kf: 0.86, rings: [{u: 0.3, k: 0.6, y: 0}, {u: 0.62, k: 0.98, y: 0}, {u: 0.84, k: 1.04, y: 0}], beat: [1.4, 0.3]}, // v11.378: a drop, deepest at the shoulders
     parts: [
       {kind: 'ridge'},
-      {kind: 'eyes', style: 'collar', n: 8},
-      {kind: 'eyes', style: 'cluster', n: 3},
+      {kind: 'eyes', style: 'collar', n: 8, z: 0.27, r: 0.011},
+      {kind: 'eyes', style: 'cluster', n: 3, r: 0.02},
       {kind: 'mouth', style: 'beak'},
       {kind: 'wings', style: 'web', span: 7.2, chord: 1.2, w: 0.05, x: 0.06},
       {kind: 'arms', style: 'jet', each: [{phi: -2.05, len: 0.95, w: 1.05, sp: 0.06, mirror: true}, {phi: -2.75, len: 1.35, w: 0.95, sp: -0.12, mirror: true}], n: 4, z: 0.44, len: 0.62, w: 0.054, segs: 4, taper: 0.84, col: 'belly', ks: 90, damp: 11}
@@ -4573,8 +4773,8 @@ const SPECS = {
     core: {kind: 'coilbody', R: 0.58, z: 0.15, beat: [1.6, 0.8]},
     parts: [
       {kind: 'shell', style: 'coil', n: 28, R0: 0.09, R1: 1.05, cy: 0.62, cz: -1.05, k: 0.38, carry: 'up', spines: true},
-      {kind: 'eyes', style: 'collar', n: 8},
-      {kind: 'eyes', style: 'cluster', n: 5},
+      {kind: 'eyes', style: 'collar', n: 8, r: 0.017},
+      {kind: 'eyes', style: 'cluster', n: 5, r: 0.0335},
       {kind: 'mouth', style: 'beak'},
       {kind: 'arms', style: 'cone', each: [{phi: -0.55, len: 1.35, w: 0.95, mirror: true}, {phi: -1.3, len: 0.5, w: 1.7, sp: 0.7, mirror: true}, {phi: -2.05, len: 0.5, w: 1.7, sp: 0.7, mirror: true}, {phi: -2.9, len: 0.5, w: 1.4, sp: -0.15, mirror: true}], n: 8, len: 1.15, w: 0.12, segs: 4, ks: 60, damp: 10, s0: 0.3, s1: 0.1, a0: 0.1, a1: 0.1, k0: 0.6, k1: 1.4}
     ],
@@ -4593,8 +4793,8 @@ const SPECS = {
     core: {kind: 'coilbody', R: 0.7, z: 3.55, sx: 1, sy: 0.92, sz: 0.75, beat: [2, 1]},
     parts: [
       {kind: 'shell', style: 'cone', L: 7.5, z0: 3.4, r0: 0.62, segs: 7, turns: 3.5},
-      {kind: 'eyes', style: 'collar', n: 8, z: 3.75, R: 0.62, r: 0.08, sy: 0.82, y0: 0},
-      {kind: 'eyes', style: 'cluster', n: 5, y: 0.4, z: 3.85, R: 0.3, r: 0.12},
+      {kind: 'eyes', style: 'collar', n: 8, z: 3.75, R: 0.62, r: 0.04, sy: 0.82, y0: 0},
+      {kind: 'eyes', style: 'cluster', n: 5, y: 0.4, z: 3.85, R: 0.3, r: 0.1},
       {kind: 'mouth', style: 'beak', y: -0.05, z: 4.0, R: 0.2},
       {
         kind: 'arms',
@@ -4636,8 +4836,8 @@ const SPECS = {
     core: {kind: 'coilbody', R: 0.66, z: 3.55, sx: 1, sy: 0.95, sz: 0.8, beat: [2, 1]},
     parts: [
       {kind: 'shell', style: 'cone', L: 9.5, z0: 3.35, r0: 0.6, segs: 9, turns: 5},
-      {kind: 'eyes', style: 'collar', n: 10, z: 3.75, R: 0.6, r: 0.07, sy: 0.82, y0: 0},
-      {kind: 'eyes', style: 'cluster', n: 5, y: 0.38, z: 3.85, R: 0.28, r: 0.11},
+      {kind: 'eyes', style: 'collar', n: 10, z: 3.75, R: 0.6, r: 0.037, sy: 0.82, y0: 0},
+      {kind: 'eyes', style: 'cluster', n: 5, y: 0.38, z: 3.85, R: 0.28, r: 0.0685},
       {kind: 'mouth', style: 'beak', y: -0.05, z: 4.0, R: 0.2},
       {
         kind: 'arms',
@@ -4679,8 +4879,8 @@ const SPECS = {
     core: {kind: 'coilbody', R: 0.66, z: 3.55, sx: 1, sy: 0.95, sz: 0.8, beat: [2, 1]},
     parts: [
       {kind: 'shell', style: 'cone', L: 9.5, z0: 3.35, r0: 0.55, segs: 9, turns: 4},
-      {kind: 'eyes', style: 'collar', n: 8, z: 3.75, R: 0.58, r: 0.08, sy: 0.82, y0: 0},
-      {kind: 'eyes', style: 'cluster', n: 3, y: 0.36, z: 3.85, R: 0.26, r: 0.12},
+      {kind: 'eyes', style: 'collar', n: 8, z: 3.75, R: 0.58, r: 0.043, sy: 0.82, y0: 0},
+      {kind: 'eyes', style: 'cluster', n: 3, y: 0.36, z: 3.85, R: 0.26, r: 0.09},
       {kind: 'mouth', style: 'beak', y: -0.05, z: 4.0, R: 0.2},
       {kind: 'arms', style: 'cone', each: [{phi: -0.55, len: 1.35, w: 0.95, mirror: true}, {phi: -1.3, len: 0.5, w: 1.7, sp: 0.7, mirror: true}, {phi: -2.05, len: 0.5, w: 1.7, sp: 0.7, mirror: true}, {phi: -2.9, len: 0.5, w: 1.4, sp: -0.15, mirror: true}], n: 8, z: 3.95, R: 0.34, len: 4.2, w: 0.2, segs: 5, curve: 0.04, ks: 55, damp: 9, s0: 0.18, s1: 0.08, a0: 0.2, a1: 0.08, k0: 0.6, k1: 1.5}
     ],
@@ -4698,7 +4898,7 @@ const SPECS = {
     coat: 'ridge',
     core: {kind: 'lathe', prof: FIN_PROF, segs: 8, beat: [1.5, 0.9]},
     parts: [
-      {kind: 'eyes', style: 'ring', z: 1.1, R: 0.37, pred: true},
+      {kind: 'eyes', style: 'ring', z: 1.1, R: 0.37, pred: true, size: 0.029, size2: 0.012},
       {kind: 'chevrons', z0: 0.8, z1: -0.5, ds: 0.22, sz: 0.12},
       {kind: 'spines', n: 6, r: 0.08, h: 0.45, z0: 0.5, dz: 0.32, y0: 0.55, dy: 0.02, x: 0, rx: -0.5},
       {kind: 'mouth', style: 'hole', z: 1.38, r: 0.22, len: 0.5, edge: 'cut'}, // v11.257: the petals as pieces below — v11.260 mirrored pairs, their ring turned until it is its own mirror (the mouth was tentacles: {z: 1.38, r: 0.22, len: 0.5, n: 6, w: 0.1, segs: 2, pulse: true, edge: 'cut'})
@@ -4740,7 +4940,7 @@ const SPECS = {
       beat: [1.1, 0.6]
     },
     parts: [
-      {kind: 'eyes', style: 'ring', z: 1.2, R: 0.52},
+      {kind: 'eyes', style: 'ring', z: 1.2, R: 0.52, size2: 0.0145},
       {kind: 'chevrons', z0: 0.9, z1: -0.5, ds: 0.24, sz: 0.1},
       {kind: 'mouth', style: 'hole', z: 1.5, r: 0.42, len: 0.85, sieve: true}, // v11.257: the petals as pieces below — v11.260 mirrored pairs, their ring turned until it is its own mirror (the mouth was tentacles: {z: 1.5, r: 0.42, len: 0.85, n: 8, w: 0.1, segs: 3, kk: 1, sieve: true, edge: 'hold'})
       {kind: 'limb', style: 'petal', x: -0.160727, y: 0.38803, z: 1.5, yaw: 10.70767, pitch: -24.15893, twist: 0, len: 0.948103, segs: 3, w: 0.1, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: false, ring: 0, ringY: 0, fill: 0.950318, mirror: true, col: 'top', bloom: true},
@@ -4778,7 +4978,7 @@ const SPECS = {
       beat: [1.2, 0.7]
     },
     parts: [
-      {kind: 'eyes', style: 'ring', z: 1.15, R: 0.42, pred: true},
+      {kind: 'eyes', style: 'ring', z: 1.15, R: 0.42, pred: true, size: 0.0175, size2: 0.009},
       {kind: 'chevrons', z0: 0.9, z1: -0.55, ds: 0.2, sz: 0.14},
       {kind: 'spines', n: 7, r: 0.07, h: 0.5, z0: 0.6, dz: 0.3, y0: 0.62, dy: 0.03, x: 0.14, rx: -0.45, ry: 0.25},
       {
@@ -4847,7 +5047,7 @@ const SPECS = {
       beat: [1.6, 1]
     },
     parts: [
-      {kind: 'eyes', style: 'ring', z: 1.05, R: 0.55, pred: false},
+      {kind: 'eyes', style: 'ring', z: 1.05, R: 0.55, pred: false, size2: 0.023},
       {kind: 'chevrons', z0: 0.8, z1: -0.85, ds: 0.25, sz: 0.14},
       {kind: 'spines', n: 6, r: 0.07, h: 0.4, z0: 0.6, dz: 0.3, y0: 0.6, dy: 0.02, x: 0, rx: -0.5}, // the grazer's spines (v11.55, COMBAT.md §3b): a herd animal that cannot outrun a holder is a bad thing to hold
       {kind: 'mouth', style: 'hole', z: 1.33, r: 0.36, len: 0.42}, // v11.257: the petals as pieces below — v11.260 mirrored pairs, their ring turned until it is its own mirror (the mouth was tentacles: {z: 1.33, r: 0.36, len: 0.42, n: 8, w: 0.12, segs: 2, idle: 0.15, kk: 0})
@@ -4896,7 +5096,7 @@ const SPECS = {
       beat: [6, 2]
     },
     parts: [
-      {kind: 'eyes', style: 'ring', z: 0.17, R: 0.085, pred: false},
+      {kind: 'eyes', style: 'ring', z: 0.17, R: 0.085, pred: false, size2: 0.0075},
       {kind: 'mouth', style: 'hole', z: 0.25, r: 0.055, len: 0.1}, // v11.257: the petals as pieces below — v11.260 mirrored pairs, their ring turned until it is its own mirror (the mouth was tentacles: {z: 0.25, r: 0.055, len: 0.1, n: 4, w: 0.025, segs: 1, kk: 0})
       {kind: 'limb', style: 'petal', x: -0.038891, y: 0.038891, z: 0.25, yaw: 21.25161, pitch: -19.92355, twist: 0, len: 0.114127, segs: 1, w: 0.025, taper: 0.68, curl: 0, gape: 0, rest: 0, tell: 0, pulse: false, ring: 0, ringY: 0, fill: 0.928789, mirror: true, col: 'top', bloom: true},
       {kind: 'limb', style: 'petal', x: -0.038891, y: -0.038891, z: 0.25, yaw: 21.25138, pitch: 19.9238, twist: 0, len: 0.114127, segs: 1, w: 0.025, taper: 0.68, curl: 0, gape: 0, rest: 0, tell: 0, pulse: false, ring: 0, ringY: 0, fill: 0.928789, mirror: true, col: 'top', bloom: true},
@@ -4927,7 +5127,7 @@ const SPECS = {
       beat: [4, 2]
     },
     parts: [
-      {kind: 'eyes', style: 'ring', z: 0.92, R: 0.115, pred: true},
+      {kind: 'eyes', style: 'ring', z: 0.92, R: 0.115, pred: true, size: 0.024, size2: 0.0093},
       {kind: 'chevrons', z0: 0.7, z1: -0.5, ds: 0.2, sz: 0.05},
       {kind: 'mouth', style: 'hole', z: 1.1, r: 0.07, len: 0.65, edge: 'point'}, // v11.257: the petals as pieces below — v11.260 mirrored pairs, their ring turned until it is its own mirror (the mouth was tentacles: {z: 1.1, r: 0.07, len: 0.65, n: 4, w: 0.035, segs: 2, kk: 0.8, edge: 'point'})
       {kind: 'limb', style: 'petal', x: -0.049498, y: 0.049498, z: 1.1, yaw: 4.35466, pitch: -4.34215, twist: 0, len: 0.653758, segs: 2, w: 0.035, taper: 0.68, curl: 0, gape: 0.56, rest: 0, tell: 0, pulse: false, ring: 0, ringY: 0, fill: 1.053906, mirror: true, col: 'top', bloom: true},
@@ -4961,7 +5161,7 @@ const SPECS = {
       belly: 'rust'
     },
     parts: [
-      {kind: 'eyes', style: 'ring', z: 2.7, R: 1.0, pred: true},
+      {kind: 'eyes', style: 'ring', z: 2.7, R: 1.0, pred: true, size: 0.081, size2: 0.036},
       {kind: 'chevrons', z0: 2.0, z1: -1.6, ds: 0.5, sz: 0.3},
       {kind: 'spines', n: 7, r: 0.12, h: 0.9, z0: 1.4, dz: 0.6, y0: 1.25, dy: 0.06, x: 0, rx: -0.5}, // the basker's spines (v11.55, COMBAT.md §3b): the slowbloods' defensive venom sits on them
       {kind: 'mouth', style: 'hole', z: 3.25, r: 0.62, len: 1, edge: 'cut'}, // v11.257: the petals as pieces below — v11.260 mirrored pairs, their ring turned until it is its own mirror (the mouth was tentacles: {z: 3.25, r: 0.62, len: 1, n: 6, w: 0.24, segs: 2, edge: 'cut'})
@@ -5015,7 +5215,7 @@ const SPECS = {
       beat: [1.4, 1]
     },
     parts: [
-      {kind: 'eyes', style: 'ring', z: 2.8, R: 0.98, pred: true},
+      {kind: 'eyes', style: 'ring', z: 2.8, R: 0.98, pred: true, size: 0.078, size2: 0.035},
       {kind: 'barbels', style: 'cone', x: 0.7, y: -0.5, z: 3.4, len: 0.7, r: 0.05, rx: HPI - 0.5, ry: 0.5},
       {kind: 'plates', rows: 3, n: 6, z0: 2.4, dz: 0.75, w: 0.55, th: 0.12, l: 0.5, spread: 0.62, yk: 0.98, rr: [1.15, 1.15, 1.15, 1.15, 0.9, 0.9]},
       {kind: 'mouth', style: 'hole', z: 3.25, r: 0.7, len: 0.85, edge: 'crush'}, // v11.257: the petals as pieces below — v11.260 mirrored pairs, their ring turned until it is its own mirror (the mouth was tentacles: {z: 3.25, r: 0.7, len: 0.85, n: 6, w: 0.3, segs: 2, tell: 0.12, edge: 'crush'})
@@ -5037,7 +5237,7 @@ const SPECS = {
     coat: 'sickle',
     core: {kind: 'trunk', L: 9.5, n: 8, w0: 1.5, w1: 0.6, h0: 2.0, h1: 0.8, hw: 1.8, hh: 1.8, hl: 1.9, beat: [1.6, 0.8]},
     parts: [
-      {kind: 'eyes', style: 'rim'},
+      {kind: 'eyes', style: 'rim', size: 0.1025},
       {kind: 'mouth', style: 'plates', where: 'front'},
       {kind: 'comb', n: 5},
       {kind: 'tailplate', style: 'plates'},
@@ -5056,7 +5256,7 @@ const SPECS = {
     coat: 'hood',
     core: {kind: 'trunk', L: 8.5, n: 7, w0: 3.0, w1: 1.2, h0: 0.9, h1: 0.5, hw: 2.6, hh: 0.9, hl: 1.8, beat: [1.6, 0.8]},
     parts: [
-      {kind: 'eyes', style: 'under'},
+      {kind: 'eyes', style: 'under', size: 0.095},
       {kind: 'mouth', style: 'plates', where: 'under'},
       {kind: 'tailplate', style: 'spine'},
       {kind: 'legs'},
@@ -5074,7 +5274,7 @@ const SPECS = {
     coat: 'hose',
     core: {kind: 'trunk', L: 2.4, n: 7, w0: 0.9, w1: 0.35, h0: 0.36, h1: 0.2, hw: 0.8, hh: 0.36, hl: 0.6, beat: [1.6, 0.8]},
     parts: [
-      {kind: 'eyes', style: 'valve'},
+      {kind: 'eyes', style: 'valve', vs: 0.04, vs2: 0.03},
       {kind: 'mouth', style: 'plates', where: 'probe'},
       {kind: 'tailplate', style: 'fan'},
       {kind: 'valves', style: 'back'},
@@ -5091,7 +5291,7 @@ const SPECS = {
     coat: 'lash',
     core: {kind: 'trunk', L: 5.5, n: 8, w0: 1.1, w1: 0.45, h0: 0.9, h1: 0.4, hw: 1.1, hh: 0.9, hl: 1.1, beat: [1.6, 0.8]},
     parts: [
-      {kind: 'eyes', style: 'crown'},
+      {kind: 'eyes', style: 'crown', size: 0.1},
       {kind: 'mouth', style: 'plates', where: 'under'},
       {kind: 'comb', n: 5},
       {kind: 'tailplate', style: 'spine'},
@@ -5109,7 +5309,7 @@ const SPECS = {
     coat: 'ram',
     core: {kind: 'trunk', L: 7.0, n: 6, w0: 2.4, w1: 1.0, h0: 1.6, h1: 0.7, hw: 2.8, hh: 1.5, hl: 2.2, beat: [1.6, 0.8]},
     parts: [
-      {kind: 'eyes', style: 'rim'},
+      {kind: 'eyes', style: 'rim', size: 0.1},
       {kind: 'mouth', style: 'plates', where: 'front'},
       {kind: 'comb', n: 5, sieve: true},
       {kind: 'tailplate', style: 'plates'},
@@ -5131,7 +5331,7 @@ const SPECS = {
     core: {kind: 'coilbody', R: 0.24, z: 0.28, y: 0.1, sx: 1, sy: 0.8, sz: 1.3, ws: 7, hs: 5, beat: [1.6, 1]},
     parts: [
       {kind: 'shell', style: 'coil', n: 16, R0: 0.06, R1: 0.4, cy: 0.3, cz: -0.38, k: 0.36, carry: 'up'},
-      {kind: 'eyes', style: 'collar', n: 8, z: 0.3, R: 0.21, r: 0.032, sy: 0.8, y0: 0.1},
+      {kind: 'eyes', style: 'collar', n: 8, z: 0.3, R: 0.21, r: 0.015, sy: 0.8, y0: 0.1},
       {kind: 'mouth', style: 'rasp', y: -0.1, z: 0.44, R: 0.09, h: 0.06},
       {kind: 'arms', style: 'crawl', each: [{phi: -0.35, len: 1.3, mirror: true}, {phi: -1, len: 0.75, w: 1.3, mirror: true}, {phi: -1.7, len: 0.7, w: 1.3, mirror: true}], n: 6, len: 0.5, w: 0.06, segs: 3, ks: 60, damp: 9, cosMax: 0.45, plan: 'crawl', z0: 0.34, y0: -0.08, taper: 0.78, h: 0.8, col: 'flesh', s0: -0.15, s1: -0.15, a0: 0.06, a1: 0.06, sw: 0.3}
     ],
@@ -5151,8 +5351,8 @@ const SPECS = {
     core: {kind: 'coilbody', R: 1.0, z: -0.7, y: 0.6, sx: 1.15, sy: 0.8, sz: 1.3, breathe: 0.04, bf: 1.3, beat: [0.9, 0]},
     parts: [
       {kind: 'ridge', w: 0.2, h: 0.2, len: 1.8, y: 1.3, z: -0.8},
-      {kind: 'eyes', style: 'collar', n: 8, z: 0.3, R: 0.95, r: 0.11, sy: 0.6, y0: 0.6},
-      {kind: 'eyes', style: 'cluster', n: 3, y: 0.95, z: 0.35, R: 0.36, r: 0.15},
+      {kind: 'eyes', style: 'collar', n: 8, z: 0.3, R: 0.95, r: 0.032, sy: 0.6, y0: 0.6},
+      {kind: 'eyes', style: 'cluster', n: 3, y: 0.95, z: 0.35, R: 0.36, r: 0.072},
       {kind: 'mouth', style: 'beak', y: 0.2, z: 0.5, R: 0.28},
       {kind: 'arms', style: 'crawl', each: [{phi: -0.32, len: 1.25, w: 0.9, mirror: true}, {phi: -0.8, len: 0.62, w: 1.3, mirror: true}, {phi: -1.25, len: 0.6, w: 1.3, mirror: true}, {phi: -1.7, len: 0.45, w: 1.2, mirror: true}], n: 8, len: 4.0, w: 0.34, segs: 5, curve: 0, ks: 45, damp: 8, cosMax: 0.45, plan: 'fan', z0: 0.3, y0: 0.12, taper: 0.78, h: 0.8, col: 'top', shade: true, s0: 0, s1: 0.5, a0: 0.04, a1: 0, k0: 1.2, k1: 1.8, sw: 0.15}
     ],
@@ -5169,8 +5369,8 @@ const SPECS = {
     core: {kind: 'coilbody', R: 0.72, z: -0.55, y: 0.35, sx: 1.0, sy: 0.85, sz: 1.55, beat: [1.3, 1]},
     parts: [
       {kind: 'ridge', w: 0.18, h: 0.16, len: 1.8, y: 0.95, z: -0.55},
-      {kind: 'eyes', style: 'collar', n: 8, z: 0.4, R: 0.6, r: 0.06, sy: 0.85, y0: 0.35},
-      {kind: 'head', style: 'turret', y: 0.85, z: 0.5, R: 0.5, sy: 0.9, n: 5, er: 0.17, ex: 0.56, ey: 0.24, ez: 0.8},
+      {kind: 'eyes', style: 'collar', n: 8, z: 0.4, R: 0.6, r: 0.034, sy: 0.85, y0: 0.35},
+      {kind: 'head', style: 'turret', y: 0.85, z: 0.5, R: 0.5, sy: 0.9, n: 5, er: 0.1, ex: 0.56, ey: 0.24, ez: 0.8},
       {kind: 'mouth', style: 'beak', y: 0.1, z: 0.45, R: 0.14},
       {kind: 'arms', style: 'crawl', n: 4, len: 2.2, w: 0.2, segs: 5, ks: 45, damp: 8, cosMax: 0.45, plan: 'equal', phase: 0.5, z0: 0.35, y0: 0.1, taper: 0.8, h: 0.85, col: 'top', shade: true, s0: -0.32, s1: -0.32, a0: 0.06, a1: 0.06, sw: 0.25},
       {kind: 'arms', style: 'raise', each: [{phi: -0.5, len: 1.3, w: 0.9, mirror: true}, {phi: -2.4, len: 0.7, w: 1.2, mirror: true}], n: 4, len: 2.0, w: 0.16, segs: 5, ks: 40, damp: 8, cosMax: 0.45, plan: 'raise', z0: 0.35, y0: 0.45, taper: 0.78, h: 0.85, col: 'top', shade: true, s0: 0.8, a0: 0.2, wob: 0.1, wf: 0.9, f0: 0.7, sw: 0.15}
@@ -5188,7 +5388,7 @@ const SPECS = {
     core: {kind: 'sac', R: 1.0, sy: 0.95, sz: 1.9, z: -1.1, ws: 9, hs: 7, cR: 1.05, cy: -0.05, cz: 1.1, csy: 0.9, csz: 0.75, beat: [0.5, 0]},
     parts: [
       {kind: 'ridge', w: 0.22, h: 0.22, len: 2.6, y: 0.95, z: -1.0},
-      {kind: 'eyes', style: 'collar', n: 12, z: 1.3, R: 0.95, r: 0.16, sy: 0.9, y0: 0},
+      {kind: 'eyes', style: 'collar', n: 12, z: 1.3, R: 0.95, r: 0.069, sy: 0.9, y0: 0},
       {kind: 'mouth', style: 'beak', y: -0.1, z: 1.6, R: 0.3},
       {kind: 'arms', style: 'net', n: 8, z: 1.8, R: 0.5, len: 5.0, w: 0.34, segs: 5, curve: 0.12, ks: 30, damp: 7, cosMax: 0.4, plan: 'equal', col: 'top', shade: true, soft: false, web: true, wsp: 0.8, s0: 0.8, s1: 0.15, a0: 0.05, wob: 0.06, wf: 0.5, f0: 0.5}
     ],
@@ -5226,7 +5426,7 @@ const SPECS = {
     },
     parts: [
       {kind: 'ridge', w: 0.5, h: 0.5, len: 7, y: 2.75, z: 0.4},
-      {kind: 'eyes', style: 'collar', n: 12, z: 5.3, R: 2.45, r: 0.28, sy: 0.82, y0: 0},
+      {kind: 'eyes', style: 'collar', n: 12, z: 5.3, R: 2.45, r: 0.064, sy: 0.82, y0: 0},
       {kind: 'mouth', style: 'beak', y: -0.2, z: 5.5, R: 1.0},
       {kind: 'skirt', z: -4.2, R: 3.0, h: 3.6, len: 3.2, f0: 0.7, f1: 0, amp: 0.2, k0: 1, sk: 0},
       {kind: 'arms', style: 'net', n: 22, z: 5.6, R: 2.1, len: 7, w: 0.16, segs: 3, curve: 0.2, ks: 20, damp: 6, cosMax: 0.3, plan: 'equal', col: 'belly', soft: true, web: true, wsp: 0.55, sieve: true, s0: 0.55, s1: 0.55, jet: false, a0: 0.1, wob: 0.05, wf: 0.4, f0: 0.8}
@@ -5243,7 +5443,7 @@ const SPECS = {
     coat: 'eel',
     core: {kind: 'chain', n: 11, L: 0.68, w0: 0.16, w1: 0.5, hl: 0.7, fin: true, fh: 0.8, lobes: 2.6, ll: 0.7, amp: 0.3, sp0: 0.25, spk: 0.3, kph: 0.75, ks: 130, damp: 12, cosMax: 0.72, beat: [2.2, 0.8]},
     parts: [
-      {kind: 'eyes', style: 'ring', z: 0.5, R: 0.4092, pred: true},
+      {kind: 'eyes', style: 'ring', z: 0.5, R: 0.4092, pred: true, size: 0.08, size2: 0.03},
       {kind: 'mouth', style: 'hole', z: 0.7, r: 0.28, len: 0.45, edge: 'cut'}, // v11.257: the petals as pieces below — v11.260 mirrored pairs, their ring turned until it is its own mirror (the mouth was tentacles: {z: 0.7, r: 0.28, len: 0.45, n: 6, w: 0.1, segs: 2, edge: 'cut'})
       {kind: 'limb', style: 'petal', x: -0.14, y: 0.242487, z: 0.7, yaw: 17.28151, pitch: -27.22737, twist: 0, len: 0.53, segs: 2, w: 0.1, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: false, ring: 0, ringY: 0, fill: 0.9, mirror: true, col: 'top', bloom: true},
       {kind: 'limb', style: 'petal', x: -0.28, y: 0, z: 0.7, yaw: 31.89079, pitch: 0, twist: 0, len: 0.53, segs: 2, w: 0.1, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: false, ring: 0, ringY: 0, fill: 0.9, mirror: true, col: 'top', bloom: true},
@@ -5278,7 +5478,7 @@ const SPECS = {
     },
     parts: [
       {kind: 'plates', rows: 3, n: 5, z0: 1.7, dz: 0.9, th: 0.1, l: 0.75, spread: 0.4675, yk: 0.5, wk: 0.35, rr: [1.4754, 1.8554, 1.9486, 1.8, 1.3311]},
-      {kind: 'eyes', style: 'ring', z: 1.0, R: 1.5},
+      {kind: 'eyes', style: 'ring', z: 1.0, R: 1.5, size2: 0.06},
       {kind: 'barbels', style: 'cone', x: 0.55, y: -0.85, z: 2.25, len: 0.45, r: 0.05, rx: 1.2708, ry: 0.4},
       {kind: 'mouth', style: 'hole', z: 1.15, r: 0.8, len: 0.75}, // v11.257: the petals as pieces below — v11.260 mirrored pairs, their ring turned until it is its own mirror (the mouth was tentacles: {z: 1.15, r: 0.8, len: 0.75, n: 8, w: 0.3, segs: 2, tell: 0.06})
       {kind: 'limb', style: 'petal', x: -0.306147, y: 0.739103, z: 1.15, yaw: 22.20509, pitch: -42.37688, twist: 0, len: 1.096586, segs: 2, w: 0.3, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0.042, pulse: false, ring: 0, ringY: 0, fill: 0.724978, mirror: true, col: 'top', bloom: true},
@@ -5299,8 +5499,8 @@ const SPECS = {
     coat: 'scuttle',
     core: {kind: 'shield', R: 0.5, sx: 1, sy: 0.45, sz: 1.4, y: 0.22, z: 0.02, ws: 7, hs: 4, hw: 0.62, hh: 0.16, hl: 0.42, hy: 0.2, hz: 0.68, tw: 0.4, th: 0.14, tl: 0.3, ty: 0.16, tz: -0.8, beat: [4, 4]},
     parts: [
-      {kind: 'eyes', style: 'arc', n: 5, x: 0.3, r: 0.18, y: 0.3, z: 0.7, arc: 51.6, size: 0.04, snap: false},
-      {kind: 'eyes', style: 'stalks', n: 1, x: 0.16, y: 0.27, z: 0.62, len: 0.14, size: 0.04, tilt: 21.8, splay: 21.8, thick: 0.45, snap: false},
+      {kind: 'eyes', style: 'arc', n: 5, x: 0.3, r: 0.18, y: 0.3, z: 0.7, arc: 51.6, size: 0.02, snap: false},
+      {kind: 'eyes', style: 'stalks', n: 1, x: 0.16, y: 0.27, z: 0.62, len: 0.14, size: 0.022, tilt: 21.8, splay: 21.8, thick: 0.85, snap: false},
       {kind: 'comb', y: 0.08, z: 0.86, n: 5, w: 0.42, len: 0.2},
       {kind: 'mouth', style: 'plates', where: 'under', y: 0.05, z: 0.5, R: 0.13, snap: false},
       {kind: 'valves', style: 'placed', z0: 0.52, z1: -0.62, w: 1.02, y: 0.36, th: 0.1, o0: 0.04, o1: 0.2, tc: 0},
@@ -5322,7 +5522,7 @@ const SPECS = {
       {kind: 'comb', y: -0.22, z: 1.68, n: 5, w: 0.9, len: 0.36},
       {kind: 'mouth', style: 'plates', where: 'front', y: -0.36, z: 1.68, R: 0.2, snap: false},
       {kind: 'valves', style: 'placed', z0: 1.3, z1: -1.85, w: 1.8, y: -0.06, th: 0.07, o0: 0, o1: 0, tc: 0, tk: 0.3, sk: 0.15},
-      {kind: 'eyes', style: 'stalks', n: 1, x: 0.38, y: -0.55, z: 1.35, len: 0.75, size: 0.14, tilt: 0, splay: 0, thick: 0.64, rise: 0.35, snap: false},
+      {kind: 'eyes', style: 'stalks', n: 1, x: 0.38, y: -0.55, z: 1.35, len: 0.75, size: 0.065, tilt: 0, splay: 0, thick: 0.9, rise: 0.35, snap: false},
       {kind: 'weapon', style: 'fold', x: 0.48, y: -0.3, z: 1.55, len: 1.58, w: 1.08, pitch: 0, yaw: 0}
     ],
     hit: [{a: [0, -0.35, -1.9], b: [0, -0.35, 1.5], r: 0.6}],
@@ -5337,7 +5537,7 @@ const SPECS = {
     coat: 'hook',
     core: {kind: 'trunk', L: 3.5, n: 7, z0: 1.6, w0: 0.44, w1: 0.32, h0: 0.48, h1: 0.3, hw: 0.58, hh: 0.52, hl: 0.62, hy: 0.02, hz: 0.04, beat: [1.6, 0.8]},
     parts: [
-      {kind: 'eyes', style: 'rows', n: 4, rows: 2, x: 0.21, y: 0.17, z: 2.25, dy: -0.17, dz: 0.02, size: 0.065, size2: 0.05, snap: false},
+      {kind: 'eyes', style: 'rows', n: 4, rows: 2, x: 0.21, y: 0.17, z: 2.25, dy: -0.17, dz: 0.02, size: 0.06, size2: 0.04, snap: false},
       {kind: 'spines', n: 3, r: 0.06, h: 0.3, z0: -1.95, dz: -0.1, y0: 0.3, dy: 0, rx: -1.1708, x: 0, col: 'joint', style: 'thorns'},
       {kind: 'comb', y: -0.12, z: 2.26, n: 4, w: 0.4, len: 0.26},
       {kind: 'mouth', style: 'plates', where: 'front', y: -0.16, z: 2.28, R: 0.11, snap: false},
@@ -5356,7 +5556,7 @@ const SPECS = {
     coat: 'picker',
     core: {kind: 'trunk', L: 0.88, n: 4, z0: 0.43, w0: 0.16, w1: 0.16, h0: 0.14, h1: 0.14, hw: 0.15, hh: 0.15, hl: 0.16, hy: 0.11, hz: -0.07, beat: [2, 1]},
     parts: [
-      {kind: 'eyes', style: 'rows', n: 2, rows: 1, x: 0.05, y: 0.21, z: 0.44, size: 0.03, snap: false},
+      {kind: 'eyes', style: 'rows', n: 2, rows: 1, x: 0.05, y: 0.21, z: 0.44, size: 0.025, snap: false},
       {kind: 'spines', n: 1, r: 0.05, h: 0.18, z0: -0.55, dz: 0, y0: 0.02, dy: 0, rx: -1.5708, x: 0, style: 'thorns'},
       {kind: 'comb', y: 0.06, z: 0.52, n: 3, w: 0.18, len: 0.14},
       {kind: 'mouth', style: 'peck', y: -0.02, z: 0.5, len: 0.55, r: 0.055, dip: 0.45, pk: 0.9, wob: 0.05},
@@ -5376,7 +5576,7 @@ const SPECS = {
     mat: 'glass',
     core: {kind: 'bean', R: 0.12, sx: 0.7, sy: 0.9, sz: 1.5, y: -0.02, z: 0.05, ws: 7, hs: 5, gut: true, gw: 0.03, gl: 0.34, gy: 0.06, beat: [5, 0.3]},
     parts: [
-      {kind: 'eyes', style: 'stalks', n: 1, x: 0.05, y: 0.04, z: 0.28, len: 0.09, size: 0.028, tilt: 73.3, splay: 59, thick: 0.43, sc: 'top', snap: false},
+      {kind: 'eyes', style: 'stalks', n: 1, x: 0.05, y: 0.04, z: 0.28, len: 0.09, size: 0.015, tilt: 73.3, splay: 59, thick: 0.85, sc: 'top', snap: false},
       {kind: 'comb', y: 0.02, z: 0.28, n: 3, w: 0.06, len: 0.09},
       {kind: 'legs', style: 'swim', n: 4, x: 0.06, y: -0.16, z: 0.16, dz: -0.08, ll: 0.15, wl: 0.016, th: 0.02, splay: 22.9},
       {kind: 'valves', style: 'clam', R: 0.2, sx: 0.5, sy: 0.85, sz: 1.5, y: 0.14, ox: 0.085, oy: -0.15, o0: 0.16, o1: 0, tc: 0, sc: 1},
@@ -5395,7 +5595,7 @@ const SPECS = {
     coat: 'tread',
     core: {kind: 'arches', n: 8, z0: 5.0, L: 1.7, w0: 5.0, w1: 2.4, h0: 1.35, h1: 0.75, y: -0.35, segs: 12, alt: true, hR: 2.9, hsy: 0.42, hsz: 0.75, hy: -0.15, hz: 5.4, tR: 1.2, tsy: 0.5, tsz: 0.9, ty: -0.6, tz: -8.7, beat: [1.4, 0.6]},
     parts: [
-      {kind: 'eyes', style: 'arc', n: 9, x: 2.55, r: 2.0, y: -0.05, z: 5.4, arc: 71.6, size: 0.17, snap: false},
+      {kind: 'eyes', style: 'arc', n: 9, x: 2.55, r: 2.0, y: -0.05, z: 5.4, arc: 71.6, size: 0.07, snap: false},
       {kind: 'comb', style: 'teeth', n: 14, x: 1.69, y: -1.55, z: 5.2, w: 0.1, len: 1.0, stag: 0.15, rake: 14.3},
       {kind: 'mouth', style: 'plates', where: 'under', y: -1.4, z: 5.9, R: 0.35, snap: false},
       {kind: 'legs', style: 'march', n: 7, z: 3.9, dz: -1.5, kx: 1.25, ky: 0.55, fx: 1.55, floor: -2.45, inset: 0.5, wl: 0.4, amp: 0.26, k0: 0.15, sk: 0.7, lift: 0.18, step: 0.9, side: 0.45}
@@ -5412,7 +5612,7 @@ const SPECS = {
     coat: 'comb',
     core: {kind: 'trunk', L: 9.5, n: 9, z0: 4.5, w0: 2.5, w1: 0.9, h0: 1.15, h1: 0.45, hw: 2.4, hh: 1.1, hl: 2.0, hz: 0, nw: 1.8, nh: 0.8, nl: 1.0, ny: -0.05, nz: -0.1, beat: [0.9, 0.5]},
     parts: [
-      {kind: 'eyes', style: 'stalks', n: 1, x: 0.7, y: 0.5, z: 6.2, len: 0.55, size: 0.2, tilt: 11.3, splay: 31, thick: 0.5, snap: false},
+      {kind: 'eyes', style: 'stalks', n: 1, x: 0.7, y: 0.5, z: 6.2, len: 0.55, size: 0.08, tilt: 11.3, splay: 31, thick: 0.85, snap: false},
       {kind: 'mouth', style: 'plates', where: 'under', y: -0.6, z: 5.0, R: 0.6, snap: false},
       {kind: 'tailplate', style: 'fan', w: 1.8, l: 0.8, x: 0.9, dx: 0.3, y: 0.05, dy: 0.1, z: -5.3, dz: 0.55},
       {kind: 'valves', style: 'placed', z0: 4.4, z1: -4.4, w: 2.2, y: 0.55, th: 0.1, o0: 0.15, o1: 0.2, tc: 0},
@@ -5425,15 +5625,15 @@ const SPECS = {
   // ---------- v11.66: the hingeshell variety pass — five forms by mechanism (PLANET roster; CLADES, the tells) ----------
   // Written as the lab exports them (dense, the person's rule for new code); every one validated and previewed headless (test/preview.js).
   // paddlers: the comb's small relative in the lit, fed water — a filter-feeding swarmer the size of a forearm, its frontal combs sweeping; tells: stalked eyes, flap rows
-  sifter:{id:'sifter',clade:'hingeshells',size:0.6,s:1,coat:'sifter',core:{kind:'trunk',L:0.95,n:6,w0:0.3,w1:0.13,h0:0.24,h1:0.11,hw:0.3,hh:0.24,hl:0.3,beat:[2.6,1.3]},parts:[{kind:'eyes',style:'stalks',n:1},{kind:'mouth',style:'plates',where:'front'},{kind:'comb',n:3},{kind:'valves',style:'small'},{kind:'flaps',style:'sides',np:7,th:0.03},{kind:'weapon',style:'combs',n:3,seg:0.14,teeth:5,tl:0.1,w:0.8},{kind:'tailplate',style:'spine'}],behaviour:{role:'boid'}},
+  sifter:{id:'sifter',clade:'hingeshells',size:0.6,s:1,coat:'sifter',core:{kind:'trunk',L:0.95,n:6,w0:0.3,w1:0.13,h0:0.24,h1:0.11,hw:0.3,hh:0.24,hl:0.3,beat:[2.6,1.3]},parts:[{kind:'eyes',style:'stalks',n:1,size:0.028},{kind:'mouth',style:'plates',where:'front'},{kind:'comb',n:3},{kind:'valves',style:'small'},{kind:'flaps',style:'sides',np:7,th:0.03},{kind:'weapon',style:'combs',n:3,seg:0.14,teeth:5,tl:0.1,w:0.8},{kind:'tailplate',style:'spine'}],behaviour:{role:'boid'}},
   // walkers: the seep form — the picker's cousin on the diffuse vents' mats, plated where the picker is stilted, black by the sulfide it lives in, poison by its diet (combat.js POISON); tells: mouth under
-  cinder:{id:'cinder',clade:'hingeshells',size:1.2,s:1,coat:'cinder',core:{kind:'trunk',L:1.7,n:5,z0:0.75,w0:0.72,w1:0.5,h0:0.34,h1:0.24,hw:0.7,hh:0.34,hl:0.5,hz:0,beat:[2,1]},parts:[{kind:'eyes',style:'rows',n:3,rows:1,x:0.2,size:0.045},{kind:'comb',n:4},{kind:'mouth',style:'plates',where:'under'},{kind:'valves',style:'placed',th:0.06,o0:0.08,o1:0.15},{kind:'legs',style:'walk',n:4,x:0.4,y:-0.12,z:0.5,dz:-0.38,kx:0.42,ky:0.12,fx:0.7,fy:-0.42,wl:0.06,amp:0.25},{kind:'spines',n:3,r:0.05,h:0.16,z0:0.3,dz:-0.35,y0:0.2,x:0,rx:-1.3,col:'joint',style:'thorns'}],behaviour:{role:'graze',floor:true}},
+  cinder:{id:'cinder',clade:'hingeshells',size:1.2,s:1,coat:'cinder',core:{kind:'trunk',L:1.7,n:5,z0:0.75,w0:0.72,w1:0.5,h0:0.34,h1:0.24,hw:0.7,hh:0.34,hl:0.5,hz:0,beat:[2,1]},parts:[{kind:'eyes',style:'rows',n:3,rows:1,x:0.2,size:0.03},{kind:'comb',n:4},{kind:'mouth',style:'plates',where:'under'},{kind:'valves',style:'placed',th:0.06,o0:0.08,o1:0.15},{kind:'legs',style:'walk',n:4,x:0.4,y:-0.12,z:0.5,dz:-0.38,kx:0.42,ky:0.12,fx:0.7,fy:-0.42,wl:0.06,amp:0.25},{kind:'spines',n:3,r:0.05,h:0.16,z0:0.3,dz:-0.35,y0:0.2,x:0,rx:-1.3,col:'joint',style:'thorns'}],behaviour:{role:'graze',floor:true}},
   // walkers: the surf-zone walker — the scuttle's exposure ecotype (SEAFLOOR §2): a low wide shield, short paddle legs, valves twice as thick, wedged on the rock the waves strike; tells: mouth under
-  wedge:{id:'wedge',clade:'hingeshells',size:0.9,s:1,coat:'wedge',core:{kind:'shield',R:0.55,sx:1.4,sy:0.28,sz:1.25,y:0.14,z:0,ws:8,hs:4,hw:0.9,hh:0.12,hl:0.42,hy:0.12,hz:0.62,tw:0.5,th:0.1,tl:0.25,ty:0.1,tz:-0.78,beat:[3.5,3]},parts:[{kind:'eyes',style:'arc',n:7,x:0.5,r:0.22,y:0.2,z:0.62,arc:60,size:0.035,snap:false},{kind:'comb',y:0.04,z:0.82,n:5,w:0.5,len:0.16},{kind:'mouth',style:'plates',where:'under',y:0.0,z:0.45,R:0.14,snap:false},{kind:'valves',style:'placed',z0:0.5,z1:-0.62,w:1.5,y:0.28,th:0.14,o0:0.03,o1:0.06,tc:1},{kind:'legs',style:'rock',n:4,x:0.62,y:0.08,z:0.38,dz:-0.26,ll:0.34,wl:0.07,th:0.06,splay:36,yaw:7,amp:0.28,k0:0.2,sk:0.6}],hit:[{a:[0,0.14,-0.75],b:[0,0.14,0.5],r:0.32}],behaviour:{role:'graze',floor:true}},
+  wedge:{id:'wedge',clade:'hingeshells',size:0.9,s:1,coat:'wedge',core:{kind:'shield',R:0.55,sx:1.4,sy:0.28,sz:1.25,y:0.14,z:0,ws:8,hs:4,hw:0.9,hh:0.12,hl:0.42,hy:0.12,hz:0.62,tw:0.5,th:0.1,tl:0.25,ty:0.1,tz:-0.78,beat:[3.5,3]},parts:[{kind:'eyes',style:'arc',n:7,x:0.5,r:0.22,y:0.2,z:0.62,arc:60,size:0.022,snap:false},{kind:'comb',y:0.04,z:0.82,n:5,w:0.5,len:0.16},{kind:'mouth',style:'plates',where:'under',y:0.0,z:0.45,R:0.14,snap:false},{kind:'valves',style:'placed',z0:0.5,z1:-0.62,w:1.5,y:0.28,th:0.14,o0:0.03,o1:0.06,tc:1},{kind:'legs',style:'rock',n:4,x:0.62,y:0.08,z:0.38,dz:-0.26,ll:0.34,wl:0.07,th:0.06,splay:36,yaw:7,amp:0.28,k0:0.2,sk:0.6}],hit:[{a:[0,0.14,-0.75],b:[0,0.14,0.5],r:0.32}],behaviour:{role:'graze',floor:true}},
   // walkers: the flats' burrower that is not the trap — feeding combs under the front, no weapon, the mouth under, on the sand the grazers pasture; tells: stalked eyes, mouth under
-  plough:{id:'plough',clade:'hingeshells',size:1.6,s:1,coat:'plough',core:{kind:'trunk',L:2.5,n:6,z0:1.05,y:-0.18,w0:1.15,w1:0.75,h0:0.48,h1:0.32,hw:1.05,hh:0.44,hl:0.6,hy:-0.18,hz:0,beat:[1.5,0.8]},parts:[{kind:'eyes',style:'stalks',n:2,x:0.28,y:0.02,z:1.25,len:0.22,size:0.06,tilt:20,splay:25,snap:false},{kind:'comb',style:'teeth',n:10,x:0.42,y:-0.46,z:1.3,w:0.03,len:0.28,stag:0.04,rake:15},{kind:'mouth',style:'plates',where:'under',y:-0.4,z:1.1,R:0.16,snap:false},{kind:'valves',style:'placed',z0:1.2,z1:-1.35,w:1.2,y:0.04,th:0.06,o0:0.05,o1:0.06,tc:1},{kind:'legs',style:'placed',n:4,x:0.55,y:-0.38,z:0.7,dz:-0.45,kx:0.32,ky:0.06,kz:0,fx:0.55,fy:-0.24,fz:0.04,wl:0.07}],hit:[{a:[0,-0.18,-1.5],b:[0,-0.18,1.2],r:0.5}],behaviour:{role:'graze',floor:true}},
+  plough:{id:'plough',clade:'hingeshells',size:1.6,s:1,coat:'plough',core:{kind:'trunk',L:2.5,n:6,z0:1.05,y:-0.18,w0:1.15,w1:0.75,h0:0.48,h1:0.32,hw:1.05,hh:0.44,hl:0.6,hy:-0.18,hz:0,beat:[1.5,0.8]},parts:[{kind:'eyes',style:'stalks',n:2,x:0.28,y:0.02,z:1.25,len:0.22,size:0.032,tilt:20,splay:25,snap:false},{kind:'comb',style:'teeth',n:10,x:0.42,y:-0.46,z:1.3,w:0.03,len:0.28,stag:0.04,rake:15},{kind:'mouth',style:'plates',where:'under',y:-0.4,z:1.1,R:0.16,snap:false},{kind:'valves',style:'placed',z0:1.2,z1:-1.35,w:1.2,y:0.04,th:0.06,o0:0.05,o1:0.06,tc:1},{kind:'legs',style:'placed',n:4,x:0.55,y:-0.38,z:0.7,dz:-0.45,kx:0.32,ky:0.06,kz:0,fx:0.55,fy:-0.24,fz:0.04,wl:0.07}],hit:[{a:[0,-0.18,-1.5],b:[0,-0.18,1.2],r:0.5}],behaviour:{role:'graze',floor:true}},
   // paddlers: the sill relict (SEAFLOOR §3) — the hose's line stranded on the drowned summits as their island sank, larger, pale, its eyes small below the light and its comb large, the proboscis picking pickers off the rock; tells: stalked eyes, flap rows
-  relict:{id:'relict',clade:'hingeshells',size:4,s:1,coat:'relict',core:{kind:'trunk',L:7.0,n:8,w0:1.2,w1:0.5,h0:0.9,h1:0.4,hw:1.25,hh:0.9,hl:1.3,beat:[1.0,0.5]},parts:[{kind:'eyes',style:'stalks',n:1,x:0.38,len:0.28,size:0.11,tilt:15,splay:30},{kind:'mouth',style:'plates',where:'probe',plen:1.5,R:0.2},{kind:'comb',n:7,w:1.15,len:0.75},{kind:'valves',style:'back'},{kind:'flaps',style:'sides',np:11},{kind:'tailplate',style:'spine'}],behaviour:{role:'hunter'}},
+  relict:{id:'relict',clade:'hingeshells',size:4,s:1,coat:'relict',core:{kind:'trunk',L:7.0,n:8,w0:1.2,w1:0.5,h0:0.9,h1:0.4,hw:1.25,hh:0.9,hl:1.3,beat:[1.0,0.5]},parts:[{kind:'eyes',style:'stalks',n:1,x:0.38,len:0.28,size:0.07,tilt:15,splay:30},{kind:'mouth',style:'plates',where:'probe',plen:1.5,R:0.2},{kind:'comb',n:7,w:1.15,len:0.75},{kind:'valves',style:'back'},{kind:'flaps',style:'sides',np:11},{kind:'tailplate',style:'spine'}],behaviour:{role:'hunter'}},
   // drifters, bells: the pulser of the lit water (buildJelly) — colourless, eight arms hung loose that part round what swims through
   jelly: {
     id: 'jelly',
