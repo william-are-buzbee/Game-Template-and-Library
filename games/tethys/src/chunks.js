@@ -150,7 +150,7 @@ function terrainColor(x,z,h,f,sl,tc,n,wo){ // wo (v11.180): the wood's shell for
         if(bq>0){r=lerp(r,A.bog[0]*k,bq);g=lerp(g,A.bog[1]*k,bq);bl=lerp(bl,A.bog[2]*k,bq);}
         if(fk>0){r=lerp(r,C.floor[0]*k,fk);g=lerp(g,C.floor[1]*k,fk);bl=lerp(bl,C.floor[2]*k,fk);}}
       else if(wo){wo[n*4]=0;wo[n*4+1]=0;wo[n*4+2]=1;wo[n*4+3]=0;}
-      if(lv>0){r=lerp(r,rock[0]*k,lv);g=lerp(g,rock[1]*k,lv);bl=lerp(bl,rock[2]*k,lv);a2*=1-lv;}} // v11.NNN: new lava is its own black, wet or dry, under every other rule of the shore (basalt.js)
+      if(lv>0){r=lerp(r,rock[0]*k,lv);g=lerp(g,rock[1]*k,lv);bl=lerp(bl,rock[2]*k,lv);a2*=1-lv;}} // v11.NNN: new lava is its own black, wet or dry, under every other rule of the shore (region.js NL)
     else if(wo){wo[n*4]=0;wo[n*4+1]=0;wo[n*4+2]=1;wo[n*4+3]=0;}
     const q=smooth(0.9,1.9,sl)*(1-fr); // v11.295: a young flow's front is its own black rock, not the grey of a cliff
     r=lerp(r,rock[0]*k,q);g=lerp(g,rock[1]*k,q);bl=lerp(bl,rock[2]*k,q);a2*=1-q;

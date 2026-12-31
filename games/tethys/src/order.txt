@@ -10,7 +10,6 @@ wcache
 world
 reach
 whirl
-basalt
 region
 ledges
 physics

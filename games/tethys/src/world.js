@@ -896,7 +896,7 @@ let RG_PL=null; // v11.122: the plateau's platform, region.js rgPlatform's (null
 const _SH_F=new Float32Array(NF); // sampleH's fields, never read (v11.205)
 function sampleH(x,z){return sample(x,z,_SH_F).h;} // the ground's height only (v11.205): sample() without a new Float32Array for fields no one reads — 25 callers made one a call
 function sample(x,z,out){
-  const nlL=NL_C!==null&&NL_OFF!==1&&x>NL_B[0]&&x<NL_B[2]&&z>NL_B[1]&&z<NL_B[3]?NL_OFF?NL_ONE:nlHere(x,z):null; // v11.NNN: new lava in the sea (basalt.js); asked first, for a delta is made by asking the ground
+  const nlL=NL_C!==null&&NL_OFF!==1&&x>NL_B[0]&&x<NL_B[2]&&z>NL_B[1]&&z<NL_B[3]?NL_OFF?NL_ONE:nlHere(x,z):null; // v11.NNN: new lava in the sea (region.js NL); asked first, for a delta is made by asking the ground
   // the islands: the highest in reach wins the conditions; the rest raise the ground under it through smax (a volcano on another's flank)
   let o=_islA,spare=_islB,best=null,h=-1e9,hSmooth=-1e9,rNear=1e9,core=false,n=0;const LR=recsAt(x,z),N=LR.length; // the records near here (v11.103: the index's; rNear is theirs, read only where no record is in reach and nothing then uses it)
   for(let q0=0;q0<N;q0++){const i=LR[q0],R=ISLANDS[i],dx=x-R.x,dz=z-R.z,d2=dx*dx+dz*dz;_isD[i]=d2;if(d2<rNear)rNear=d2; // squared: Math.hypot is slow, and two dozen records a sample
@@ -1197,7 +1197,7 @@ function osEach(x0,z0,x1,z1,fn){const over=(B,m,f)=>{for(let j=Math.floor((z0-m)
   const clear=b=>{let ok=true;for(let v=-1;v<2;v++)for(let u=-1;u<2;u++){for(const n of osNotch(Math.floor(b.x/V.sq)+u,Math.floor(b.z/V.sq)+v))for(const o of n.S)if((o.x-b.x)**2+(o.z-b.z)**2<(o.D+b.R+2.5)**2)ok=false;}
     if(ok&&b.k<2){const B=RB.bed*0.75,I=Math.floor(b.x/B),J=Math.floor(b.z/B);for(let v=J-1;v<=J+1;v++)for(let u=I-1;u<=I+1;u++)for(const e of osBed(u,v))if(e!==b&&(e.R>b.R||e.R===b.R&&e.seed>b.seed)&&(e.x-b.x)**2+(e.z-b.z)**2<(e.R+b.R)**2*0.8)ok=false;}return ok;}; // a block gives way to the notch, and to a greater one it would stand in
   over(RB.bed*0.75,M,(i,j)=>{for(const b of osBed(i,j))if(b.cut===undefined?b.cut=clear(b):b.cut)if(b.x+M>x0&&b.x-M<x1&&b.z+M>z0&&b.z-M<z1)fn(b);});over(OS.fan.sq,6,(i,j)=>{const b=osFans(i,j);if(b&&b.x+6>x0&&b.x-6<x1&&b.z+6>z0&&b.z-6<z1)fn(b);});}
-const rbKeep=(x,z)=>{const o=rbAt(x,z);return o.in||o.sand>0.2;}; // ground a block holds: no loose rock lies on it, and no old giant stands
+const rbKeep=(x,z)=>{const o=rbAt(x,z);return o.in||o.sand>0.2||nlHeld(x,z);}; // ground a block holds: no loose rock lies on it, and no old giant stands
 // what the blocks do to the ground at a spot: how far it rises to a foot, how much of it is swept sand, how much light is left under the ledges, and whether it is under one
 function rbAt(x,z){const o=RB_A;o.up=0;o.sand=0;o.shade=1;o.in=false;o.cup=false;if(!RB.on||RB_OFF)return o;const L=rbHere(x,z);
   for(let n=0;n<L.length;n++){const b=L[n],dx=x-b.x,dz=z-b.z,w=rbWide(b),d2=dx*dx+dz*dz;if(d2>=w*w)continue;if(b.k===4){rbCanyonAt(b,dx,dz,o);continue;}const d=Math.sqrt(d2);
