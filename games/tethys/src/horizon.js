@@ -221,6 +221,8 @@ const HZ_IN=5,HZ_DIP=0.9; // the rings inside HZ_SEA0·FAR; m, the most the draw
 // ring at HZ_EPS m is the centre that closes it (the shader's max(r, uHzIn)/max(r, 1) pushes it out with the rest while there is a hole; at 1 m, so the
 // division leaves it where it is when there is none: a metre from 1500 m up is a hundredth of a pixel).
 const HZ_REACH=0.95,HZ_EPS=1;
+const HZ_LOW=0.1; // m (v11.468): the least the far sea lies under the eye. In the trough of a wave the eye is in air and under the tide's level, by a metre in a storm; the disc at the tide was then a ceiling over it, cut off at HZ_NEAR: a flat dark band of sea standing over the horizon (reports #464, #465), and under the horizon there was neither sea nor sky
+function hzLevel(y){return Math.min(TIDE,y-HZ_LOW);} // where the far sea lies for an eye at y: the tide, or just under the eye
 function hzIn(h){const e=Math.max(h,0),f=HZ_REACH*FAR;return Math.min(FAR*HZ_SEA0,FAR*e/(e+HZ_DIP),Math.sqrt(Math.max(f*f-e*e,0)));} // m: the disc's inner radius for an eye h over the tide
 function hzSeaBuild(){const K=18,NS=96,r0=FAR*HZ_SEA0,p=[],c=[],ix=[];for(let k=-HZ_IN-1;k<=K;k++){const r=k<-HZ_IN?HZ_EPS:r0*Math.pow(HZ_FAR/r0,k/K);for(let s=0;s<NS;s++){const a=s/NS*TAU;p.push(Math.cos(a)*r,0,Math.sin(a)*r);c.push(1,1,1);}}
   for(let k=0;k<K+HZ_IN+1;k++)for(let s=0;s<NS;s++){const a=k*NS+s,b=k*NS+(s+1)%NS,cc=a+NS,d=b+NS;ix.push(a,cc,b,b,cc,d);}
@@ -320,7 +322,7 @@ function renderFrame(){const above=wasAbove===true&&!!renderer.clearDepth;SKY_UW
   const cn=wd&&above&&!!hzSea&&CLDP.on&&sky.visible&&skyU.uFxCloud.value>0.5,gl=/** @type {WebGL2RenderingContext} */(WD_CTX);cloudPass(cn);
   if(above&&hzSea){const sp=cn?CLD_OVR.sky:hzScene;if(sky.parent!==sp)sp.add(sky);if(CLD_LID.far.parent!==hzScene)hzScene.add(CLD_LID.far);hzLight();skyU.uSkyStep.value=1; // v11.237: in this pass the sky is cut at the water a pixel's step down: the cut is one fragment for every sample of a pixel, and on the sea line it took the pixel whole, leaving the samples over the disc's curved horizon to the clear colour (the disc and the land draw over the sky where they are)
     hzCam.position.copy(camera.position);hzCam.quaternion.copy(camera.quaternion);if(hzCam.fov!==camera.fov||hzCam.aspect!==camera.aspect){hzCam.fov=camera.fov;hzCam.aspect=camera.aspect;hzCam.updateProjectionMatrix();}hzPlanes(camera.position.y-TIDE);hzCam.updateMatrixWorld();
-    camera.getWorldDirection(HZ_FWD);HZ_FADE.u.set(HZ_FWD.x,HZ_FWD.y,HZ_FWD.z,1);hzSea.position.set(camera.position.x,TIDE,camera.position.z);HZ_SEA_MAT.uniforms.uHzIn.value=hzIn(camera.position.y-TIDE);
+    camera.getWorldDirection(HZ_FWD);HZ_FADE.u.set(HZ_FWD.x,HZ_FWD.y,HZ_FWD.z,1);const lv=hzLevel(camera.position.y);hzSea.position.set(camera.position.x,lv,camera.position.z);HZ_SEA_MAT.uniforms.uHzIn.value=hzIn(camera.position.y-lv);skyU.uCamH.value=Math.max(skyU.uCamH.value,HZ_LOW);
     const bg=scene.background;hzScene.background=bg;scene.background=null; // three clears to a scene's background colour whatever autoClear says (WebGLBackground forces it), so the main pass takes none while the horizon pass is under it
     renderer.autoClear=false;recGpu(1);renderer.clear();if(cn)gl.depthRange(WD.split,1);renderer.render(hzScene,hzCam);if(cn)gl.depthRange(0,WD.split);else renderer.clearDepth();recGpu(0);MW.hide=true;if(!abvFar())renderer.render(scene,camera);MW.hide=false;recGpuEnd();
     if(cn){gl.depthRange(0,1);cloudOver();}renderer.autoClear=true;scene.background=bg;}

@@ -541,6 +541,36 @@ It is one line in one place, and a commit of its own.
 
 test/seahue.js holds both: the water's hue from the air, before the sky, against its hue from below, in three places; and the mirrored share against Fresnel's exact law over a rough sea's slopes, in the trades and in a calm.
 
+## Part 9 — through a wave, from its trough (v11.468, 30 Dec 2026; v11.475, 31 Dec)
+
+The person, 30 Dec 2026: *"F9 has a bug when you're looking through a wave and see visual bugs"*, and in a storm: *"effect is more pronounced"*. Reports #464 (`at(-19628,-1.1,8568,-1.82,0.04,38.53)`) and #465 (`at(-19439,-0.3,8748,-2.9,-0.11,64.11)`; the
+camera's own height there is 1.7 m). And on 31 Dec, of the first fix: *"it looks like it's fixed- just a small issue with the white horizon showing through during a gale"*, report #469 (`at(-18667,3,9664,-1.94,-0.13,64.9)`).
+
+**What they share.** A wave stands to the camera's height or over it, and the camera looks level into its face. In the first two the camera is down in a trough, in air but *under the tide's level*, by 0.5 m and 0.9 m. In the gale it is about a metre *over* the tide, and the
+crests are higher still. Half the sea's rules take the tide's level for where the water is:
+
+| what was seen | why |
+|---|---|
+| a pale slab with torn stripes, right across the wave (#465) | The water dome (the water past the last floor) steps aside where the ray meets the tide over land. From under the tide a ray down meets that plane *behind* the eye, so the map was read at the player's back; where that was shoal the dome went, and the frame's clear colour stood in the wave |
+| a flat dark band of sea over it, above the horizon (#465) | The horizon pass's sea is a disc at the tide's level: from under it, a ceiling |
+| dark slabs and dashes at the foot of the shore, sharp, past water already gone to its own colour (all three) | The surface lets through what is behind it, and what is behind a wave at the horizon's height is the far shore's foot. A shallow floor keeps its sand from the air, however far (`SCAT_D`, v11.320: right from over the water), and shoal left bare between two far waves has no water on it at all |
+| a thin pale line straight across the wave at the horizon's height, and the water another shade above it than below (#469) | Above the horizon's height the surface was already opaque, in the water's colour (v11.291), but read at the wave, 25 m on. Under it one sees what is behind, the fog's colour read 260 m on, and palest just there: the haze at the far shore's foot, the far water |
+
+**Built.** For the first two (v11.468): the dome's land test is asked only from over the tide, its wave test only from over the waves' mean (atmosphere.js `waterDome`), and the disc lies at the tide or `HZ_LOW`, 0.1 m, under the eye, whichever is lower (horizon.js
+`hzLevel`). For the others (v11.475) one rule in the surface (atmosphere.js `WFACE`): a level ray that goes in by a wave's face meets the water's own colour, whole, and nothing behind it. How much of a face a point is goes by how far up it stands from the waves' mean toward the
+eye's level (none by a quarter, whole by six tenths), so a flat sea has none, nor has any sea from a height; from an eye within 0.4 m × the chop of the mean, or under it, all of it is. It holds down to `SCAT`'s first angle under level, 3.4° in the trades and 5° in the gale,
+where the chop has scrambled everything already, and is gone by twice that. The colour is read as far on as the fog reads it, and level at the most, so it is one above the line and below.
+
+**What v11.468 had wrong.** It mended the dark slabs in the fog, for an eye under the tide alone, and so did nothing in a gale, where the waves stand over an eye that is over the tide. That part is gone; the fog is as it was in v11.463.
+
+**Not a hole: the pale grey patches along the crest's top.** They are the gale's foam (v11.383), lit by an overcast sky and so nearly its colour. With the foam switched off they go and the crest under them is whole.
+
+**Tried and taken out.** Making the view from the trough the view from under the water, clear to the far shoals, so that nothing would jump as the wave goes over the eye. The far floor then ended in a ruler's line across the wave at the height of the eye, with the wave's
+own blue over it: a worse thing than the one it mended.
+
+**Left.** That jump. As a wave goes over the eye the far floor, hidden by the scatter from the air, is there from below. It has been so since v11.42.1; how much of it is right is the person's to say. And over a flat sea, from a metre or two up, the shoal at a shore's foot
+still stands dark past bluer water: there it is seen from above, down through what little water it has, as v11.320 made it.
+
 ## Part 10 — a way in: where the sea can get to (v11.NNN, 31 Dec 2026)
 
 The person, 30 Dec 2026, with report #467 (`at(-39880,19.6,-14438,0.25,-0.24,184.13,0.45)`): *"a larger issue- how to deal with waves interacting with the "shore"? The game currently just allows the water to clip through the land at whatever elevation it's at, and then the
