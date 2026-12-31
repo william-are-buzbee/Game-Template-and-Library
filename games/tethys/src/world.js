@@ -87,7 +87,7 @@ function lagoonM(x,z,floor,top){const L=LAGM,d=top-floor,b=L.bA*clamp(d/40,0.3,1
 const CARB={base:-1000,A:30,sp:320,k:0.75};
 const REEF_LEE={D:50,F:120000}; // v11.128 (analysis_archipelago §3.3, §5 #9; v11.127's law): a reef's crest under the sea in its own lee by D·(1 − e^(−fetch/F)) m, the fetch the run of its own shallows upwind — Saya de Malha's west 50–55 m behind 230 km of bank, an atoll's lee a few metres; the platform's (region.js RG_PL_K.leeD, leeF) and the atolls' rims and the barriers alike
 // the condition fields, by index in sample().f
-const FI={sub:0,flow:1,expo:2,nut:3,turb:4,young:5,heat:6,shel:7,rel:8,age:9,lime:10,cut:11,pil:12,wth:13},NF=14; // age (v11.294, LAND.md "The ground's age"): log10 of the years the ground's surface has stood
+const FI={sub:0,flow:1,expo:2,nut:3,turb:4,young:5,heat:6,shel:7,rel:8/* 0.5 flat, 1 a crest, 0 a gully; on land under 0 in a deep valley (REL, v11.477) */,age:9,lime:10,cut:11,pil:12,wth:13},NF=14; // age (v11.294, LAND.md "The ground's age"): log10 of the years the ground's surface has stood
 // v11.396 (ROCKS.md), what the rock under it is, read by rockAt (below): lime, 0–1, a reef's limestone and not the volcano's basalt; cut, the metres of volcano that have gone from over it (the rain's wear, a valley, a slide);
 // pil, 0–1, erupted under the sea (pillows and glass) and not in the air; wth, log10 of the years the rock itself has lain open to weather (a wall slips and is a fresh face of old rock: its age is young and its weathering old)
 // ---------- the clock and the tide ----------
@@ -393,8 +393,8 @@ function sectorW(a,c,hw,fade){const x=a-c;let d=x<TAU&&x>-TAU?x:x%TAU;if(d<0)d+=
 // gives up on a read's fast path: every `R.x` in sample() and islandH was a lookup by name (sample() 30% slower near the islands for it). A key
 // a record lacks reads undefined as before; a new key goes in this list (test/records.js fails on a record with a key outside it, or a key
 // deleted: set it undefined instead)
-/** @typedef {{id:any,x:any,z:any,rot:any,sc:any,ns:any,state:any,age:any,asq:any,sat:any,h0:any,prof:any,terr:any,rimR:any,rimW:any,rimH:any,lagH:any,patch:any,rifts:any,riftR:any,flank:any,fade:any,reach:any,core:any,land:any,barrier:any,isl:any,apr:any,carb:any,bare:any,knob:any,arm:any,lobe:any,lmax:any,lbR:any,lbG:any,bite:any,btR:any,rdg:any,cny:any,rdgR:any,rdgF:any,hi:any,hiS:any,quiet:any,an:any,rimM:any,sh:any,vly:any,coll:any,cfan:any,hops:any,rng:any,ws:any,dead:any,jt:any,shf:any,slp:any,sls:any,sli:any,_c:any,_s:any}} Rec — a record's every key (recNew), closed: the type checker flags a key misspelt or added later (v11.193, test/types.js) */
-/** @returns {Rec} */function recNew(){return {id:undefined,x:undefined,z:undefined,rot:undefined,sc:undefined,ns:undefined,state:undefined,age:undefined,asq:undefined,sat:undefined,h0:undefined,prof:undefined,terr:undefined,rimR:undefined,rimW:undefined,rimH:undefined,lagH:undefined,patch:undefined,rifts:undefined,riftR:undefined,flank:undefined,fade:undefined,reach:undefined,core:undefined,land:undefined,barrier:undefined,isl:undefined,apr:undefined,carb:undefined,bare:undefined,knob:undefined,arm:undefined,lobe:undefined,lmax:undefined,lbR:undefined,lbG:undefined,bite:undefined,btR:undefined,rdg:undefined,cny:undefined,rdgR:undefined,rdgF:undefined,hi:undefined,hiS:undefined,quiet:undefined,an:undefined,rimM:undefined,sh:undefined,vly:undefined,coll:undefined,cfan:undefined,hops:undefined,rng:undefined,ws:undefined,dead:undefined,jt:undefined,shf:undefined,slp:undefined,sls:undefined,sli:undefined,_c:undefined,_s:undefined};}
+/** @typedef {{id:any,x:any,z:any,rot:any,sc:any,ns:any,state:any,age:any,asq:any,sat:any,h0:any,prof:any,terr:any,rimR:any,rimW:any,rimH:any,lagH:any,patch:any,rifts:any,riftR:any,flank:any,fade:any,reach:any,core:any,land:any,barrier:any,isl:any,apr:any,carb:any,bare:any,knob:any,arm:any,lobe:any,lmax:any,lbR:any,lbG:any,bite:any,btR:any,rdg:any,cny:any,rdgR:any,rdgF:any,hi:any,hiS:any,quiet:any,an:any,rimM:any,sh:any,vly:any,coll:any,cfan:any,hops:any,rng:any,ws:any,dead:any,jt:any,shf:any,slp:any,sls:any,sli:any,cone:any,_c:any,_s:any}} Rec — a record's every key (recNew), closed: the type checker flags a key misspelt or added later (v11.193, test/types.js) */
+/** @returns {Rec} */function recNew(){return {id:undefined,x:undefined,z:undefined,rot:undefined,sc:undefined,ns:undefined,state:undefined,age:undefined,asq:undefined,sat:undefined,h0:undefined,prof:undefined,terr:undefined,rimR:undefined,rimW:undefined,rimH:undefined,lagH:undefined,patch:undefined,rifts:undefined,riftR:undefined,flank:undefined,fade:undefined,reach:undefined,core:undefined,land:undefined,barrier:undefined,isl:undefined,apr:undefined,carb:undefined,bare:undefined,knob:undefined,arm:undefined,lobe:undefined,lmax:undefined,lbR:undefined,lbG:undefined,bite:undefined,btR:undefined,rdg:undefined,cny:undefined,rdgR:undefined,rdgF:undefined,hi:undefined,hiS:undefined,quiet:undefined,an:undefined,rimM:undefined,sh:undefined,vly:undefined,coll:undefined,cfan:undefined,hops:undefined,rng:undefined,ws:undefined,dead:undefined,jt:undefined,shf:undefined,slp:undefined,sls:undefined,sli:undefined,cone:undefined,_c:undefined,_s:undefined};}
 // The records' own data on shapes of their own (v11.197; the person's GC pauses, analysis_project.md). V8 gives an object literal the shape of every
 // object whose keys begin the same way — {n: …} is every counter in the game — and keeps a field of decimals unboxed; when one of them first holds a
 // decimal where the others held integers, the field's storage changes and V8 retires the shape, and the objects made before keep the retired one. A
@@ -465,7 +465,37 @@ const AGE={act:{b:[2.3,3.4],off:0.6,coast:0.5,fl:[0.3,2.3],cd:[0.5,1.5],rf:[1,2.
 // Where a reef's fill meets the old volcano standing out of it (v11.400): a lagoon's sand lies to a level and thins to a feather edge, so its cover comes in over its first d m of depth, and the rock is the volcano's own until the reef over it is 4 to 12 d thick. To v11.398 all of it
 // changed at once where the depth passed 0: a switch no grid follows, so the edge of each outcrop was a zig-zag from point to point, and its rock went from the reef's pale to basalt just inside it, a pale rim (the person, 28 Dec 2026, on m122's lagoon)
 const LAG_FE={d:0.25};
-const _islNew=()=>({isl:0.5,bare:0.5,carb:0.5,h:0.5,hs:0.5,rw:0.5,cw:0.5,young:0.5,age:0.5,heat:0.5,lag:0.5,rimK:0.5,rimA:0.5,pass:0.5,shelfEdge:0.5,upW:0.5,expoW:0.5,lime:0.5,gone:0.5,ws:0.5,wth:0.5,sand:0.5,rock:0.5}),_islA=_islNew(),_islB=_islNew(); // the islands' intermediates for the fields: the winner's and a spare, reused (nothing allocates per sample) — v11.148: both one shape from the start, every field a double (the 0.5s are never read: islandH or sample()'s open-water line writes each before it is; integers here made the engine re-type the fields mid-run, a tenth slower)
+const _islNew=()=>({isl:0.5,bare:0.5,carb:0.5,h:0.5,hs:0.5,rw:0.5,cw:0.5,young:0.5,age:0.5,heat:0.5,lag:0.5,rimK:0.5,rimA:0.5,pass:0.5,shelfEdge:0.5,upW:0.5,expoW:0.5,lime:0.5,gone:0.5,ws:0.5,wth:0.5,sand:0.5,rock:0.5}),_islA=_islNew(),_islB=_islNew(),_islC=_islNew();let _wbl=false; // the islands' intermediates for the fields: the winner's and a spare, reused (nothing allocates per sample) — v11.148: both one shape from the start, every field a double (the 0.5s are never read: islandH or sample()'s open-water line writes each before it is; integers here made the engine re-type the fields mid-run, a tenth slower)
+// ---------- a growing volcano's land: lava in steps, and its cones (v11.477, ARCHIPELAGO.md "A young coast's ground") ----------
+// To v11.477 the land of a growing volcano was lumpy by a noise in the angle round it (islandH's aw): mounds ~26 m high and ~140 m across, 1.2 with 10 m of
+// their own on every km² of the shore in the person's picture, where Earth's young islands have 0.03–0.18. What such ground really is: flows, one on another, each a
+// tongue with a steep edge and a steep front, so the way down is in steps (Kona, El Golfo). lavaStep(a, r, sc, hs, sl, ns): that, in metres over the plain slope.
+// Each set in LVS.k is a stack of sheets, one edge every dz m of fall, T m high (lo, hi, by a noise over ~1 km); its line is drawn out into tongues by a noise of the
+// angle and the way down (n: how many of its cells go round the island, a multiple of 256 so it closes on itself; l its length down the slope, m; A how many edges'
+// spacing it moves one, B the same of a noise four times finer). Between two edges the ground lies out as much as the edge took, so nothing is dammed: no closed
+// hollow. An edge is as wide as its height asks (fr of it either way, ~44°) whatever way it runs, since the noise gives its slope too (vnoiseG); behind its lip a
+// levee (lev of its height, up m from the edge to its top, to where it is gone). lo: the heights over the sea it comes in by, so the shore's own ground and all under it stay; old: what is left
+// of it on ground the flows have not covered for 8,000 years; hill: how much of the old rolling noise it takes the place of. _lvs: the edge nearest the last point, for what will stand
+// on it (ledges.js): T its height, d the metres from it (over 0 behind the lip); cut the valley's depth there, scar how far down a slide's side it is (0 the rim, 1 the floor), down the metres the slide took
+const LVS={k:[{dz:32,T:[3,13],n:768,l:2000,A:1.15,B:0.24},{dz:11,T:[0.8,4.6],n:2048,l:520,A:1,B:0.2}],fr:0.52,lev:[0.2,1,4,15],lo:[5,16],old:0.85,hill:0.8,keep:[5,14],low:0.4,top:[60,150],sea:[0.97,0.84]},_lvs={T:0.5,d:0.5,cut:0.5,scar:0.5,down:0.5},_vnG={v:0.5,x:0.5,y:0.5};
+function vnoiseG(x,y){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf),X=xi&255,Y=yi&255,p0=perm[X]+Y,p1=perm[X+1]+Y,a=permF[p0],b=permF[p1],c=permF[p0+1],d=permF[p1+1],k=a-b-c+d; // vnoise, and its slope both ways
+  _vnG.v=a+(b-a)*u+(c-a)*v+k*u*v;_vnG.x=6*xf*(1-xf)*(b-a+k*v);_vnG.y=6*yf*(1-yf)*(c-a+k*u);}
+function lavaStep(a,r,sc,hs,sl,ns){let y=0,bT=0,bD=1e9;const R=Math.max(r,300)*sc,G=_vnG,ak=clamp(sl/0.09,0.4,1.2); // ak: the tongues as long as the slope lets them be, so the way down has no way up
+  for(let i=0;i<LVS.k.length;i++){const K=LVS.k[i],A=K.A*ak,B=K.B*ak,f=K.n/TAU,U=a*f,V=R/K.l,T=lerp(K.T[0],K.T[1],smooth(0.22,0.85,vnoise(a*(256/TAU)+ns,V*K.l/1700+7*i)));
+    vnoiseG(U+ns+31*i,V+11);let q=hs/K.dz+2*A*(G.v-0.5),gu=2*A*G.x*f/R,gv=-sl/K.dz+2*A*G.y/K.l;vnoiseG(4*U+57,2*V+ns);q+=2*B*(G.v-0.5);gu+=8*B*G.x*f/R;gv+=4*B*G.y/K.l;
+    const g=Math.sqrt(gu*gu+gv*gv),p=q-Math.floor(q),e=Math.min(0.45,LVS.fr*T*g),d=(p-0.5)/Math.max(g,1e-6),L=LVS.lev;y+=T*(smooth(0.5-e,0.5+e,p)-p+(d>0?L[0]*smooth(L[1],L[2],d)*smooth(L[3],L[2]+1,d)*smooth(1,0.8,p):0));
+    if(Math.abs(d)<Math.abs(bD)){bD=d;bT=T;}}
+  _lvs.T=bT;_lvs.d=bD;return y;}
+// the cones (region.js rgCones lists them: R.cone, CNE.n numbers each): x, z in the world, H the height, b the foot's radius, c the crater's, the way it is open (cos, sin) and how far (0 whole), its age
+// (log₁₀ years), a seed. Straight sides at the angle loose cinder lies (~31°), a round lip, a crater a third as deep as the cone is high, the foot run out a little; most open where the lava
+// left, down the slope (Wood 1980: a cone's height 0.18 of its width, its crater 0.4 of it)
+const CNE={n:10},_cnA={age:0.5,young:0.5};
+function coneAt(C,x,z){let y=0;for(let k=0;k<C.length;k+=CNE.n){const b=C[k+3],dx=x-C[k],dz=z-C[k+1],m=1.15*b;if(dx>m||dx<-m||dz>m||dz<-m)continue;
+    const d0=hyp2(dx,dz),s=C[k+9],H=C[k+2],c=C[k+4],d=d0*(1+0.12*(vnoise(x*0.011+s,z*0.011+s)-0.5)+0.05*(vnoise(x*0.045+s,z*0.045)-0.5));if(d>=1.09*b)continue;
+    const t=(b-d)/(b-c),q=t>0.12?t:(t+0.12)*(t+0.12)/0.48,op=C[k+7]*smooth(0.45,0.92,(dx*C[k+5]+dz*C[k+6])/Math.max(d0,1))*smooth(0,0.7*c,d),
+      o=H*(t<-0.12?0:q)*(1-op),i=H*(1-0.34*(1-(d/c)*(d/c))),v=d<1.6*c?-smax(-o,-Math.max(i,0.2*H),0.09*H):o;
+    if(v>y){y=v;_cnA.age=C[k+8];_cnA.young=C[k+8]<3?0.62:0.05;}}
+  return y;}
 // the island's ground in its own frame (lx,lz local, scaled) and the intermediates the conditions read, into `o`
 // a record's angular noises as tables (v11.102): the model's records carry theirs (R.an, region.js), a sixth of islandH's cost each; ours and
 // the giant compute theirs, so their doubles stay v11.101's. AN_K: islandH's six [frequency, seed] in the order anT's k reads them
@@ -509,21 +539,21 @@ function rainFace(x){const r=RAIN.r;if(x<=0)return 0;x=x<2*r?x*x/(4*r):x-r;x/=1-
 // at a point (tl the share of the land's radius in from the coast, negative past it; top the surface there over the record's base); _vy the
 // nearest master's weight across it and its floor (the lagoon's channels and the reef's passes read them)
 const _vy={m:0,mf:0};
-function vlyCut(V,LR,tl,top,av,rw,wet,dB){let cut=0;const M=V.M,n0=V.n0,k0=Math.floor((av-V.mo)/TAU*n0)|0; // |0 (v11.200): an index, never −0 or a double — V8 threw this out 24 times in 400 frames for 'not int32'
-  for(let j=-1;j<=1;j++){let k=((k0+j)%n0)|0;if(k<0)k+=n0;const o=k*6,tlh=M[o+1]; /* |0 (v11.200): −9 % 9 is −0, an index V8 will not take as an int (24 throw-outs in 400 frames); the same element */if(tl>=tlh)continue;let d=av-M[o];d-=TAU*Math.round(d/TAU);
+function vlyCut(V,LR,tl,top,av,rw,wet,dB){let cut=0;const hd=V.hold;if(hd>0&&(tl<=0||top<=hd))return 0;const M=V.M,n0=V.n0,k0=Math.floor((av-V.mo)/TAU*n0)|0; // |0 (v11.200): an index, never −0 or a double — V8 threw this out 24 times in 400 frames for 'not int32'
+  for(let j=-1;j<=1;j++){let k=((k0+j)%n0)|0;if(k<0)k+=n0;const o=k*7,tlh=M[o+1],mat=M[o+6]; /* |0 (v11.200): −9 % 9 is −0, an index V8 will not take as an int (24 throw-outs in 400 frames); the same element */if(tl>=tlh||mat<=0)continue;let d=av-M[o];d-=TAU*Math.round(d/TAU);
     const sv=tl>0?tl/tlh:0,hw=M[o+2]*(1-0.65*sv),lat=Math.abs(d)*rw;if(lat>=hw)continue;
-    const dm=dB>0?dB*M[o+4]/V.dmM:M[o+4],dr=Math.min(1,wet*M[o+3])*V.mat;let flo=tl>=0?-dm+(M[o+5]+dm)*Math.pow(sv,V.p):-dm+V.g*tl*LR;
-    flo-=0.65*(flo-1)*smooth(-8,-2,flo)*smooth(10,4,flo); // the delta's flat where the floor meets the sea
-    const w=smooth(hw,0.2*hw,lat)*(tl>0?smooth(tlh,tlh-0.05,tl):1),dp=Math.max(0,top-flo)*V.mat*lerp(1,Math.min(1,wet*M[o+3]),sv);let wv=w;
+    const dm=dB>0?dB*M[o+4]/V.dmM:M[o+4],dr=Math.min(1,wet*M[o+3])*mat;let flo=hd>0?hd+(M[o+5]-hd)*Math.pow(sv,V.p):tl>=0?-dm+(M[o+5]+dm)*Math.pow(sv,V.p):-dm+V.g*tl*LR;
+    if(!(hd>0))flo-=0.65*(flo-1)*smooth(-8,-2,flo)*smooth(10,4,flo); // the delta's flat where the floor meets the sea
+    const w=smooth(hw,0.2*hw,lat)*(tl>0?smooth(tlh,tlh-0.05,tl):1),dp=Math.max(0,top-flo)*mat*lerp(1,Math.min(1,wet*M[o+3]),sv);let wv=w;
     // v11.395: a tall side is a rain-cut face (RAIN), its grooves running down to the floor; a low one the smooth side it was
     if(tl>0&&dp>RAIN.wall[0]){const kw=smooth(RAIN.wall[0],RAIN.wall[1],dp)*smooth(tlh,tlh-0.05,tl),x=(hw-lat)/(0.8*hw),am=Math.min(RAIN.most,RAIN.vL/hw)*lerp(RAIN.dry,1,Math.min(1,wet));if(kw>0&&x<1.6)wv=lerp(w,rainFace(x-am*rainCut(tl*LR,clamp(x,0,1),RAIN.vL,2*k+(d<0?1:0))),kw);}
     const c=dp*wv;if(c>cut)cut=c;if(w*dr>_vy.m){_vy.m=w*dr;_vy.mf=flo;}} // the mouth at its floor whatever its rain (cut to the sea of its day), the rain how far up
   if(tl<0)return cut;
   const Q=V.S,n1=V.n1,k1=Math.floor((av-V.so)/TAU*n1)|0;
-  for(let j=-1;j<=1;j++){let k=((k1+j)%n1)|0;if(k<0)k+=n1;const o=k*6,tlh=Q[o+1];if(tl>=tlh)continue;let d=av-Q[o];d-=TAU*Math.round(d/TAU);
+  for(let j=-1;j<=1;j++){let k=((k1+j)%n1)|0;if(k<0)k+=n1;const o=k*7,tlh=Q[o+1],mat=Q[o+6];if(tl>=tlh||mat<=0)continue;let d=av-Q[o];d-=TAU*Math.round(d/TAU);
     const sv=tl/tlh,hw=Q[o+2]*(1-0.6*sv),lat=Math.abs(d)*rw;if(lat>=hw)continue;
-    const dm=Q[o+4];let flo=-dm+(Q[o+5]+dm)*Math.pow(sv,V.p);flo-=0.65*(flo-1)*smooth(-8,-2,flo)*smooth(10,4,flo);
-    const c=Math.max(0,top-flo)*V.mat*lerp(1,Math.min(1,wet*Q[o+3]),sv)*smooth(hw,0.25*hw,lat)*smooth(tlh,tlh-0.05,tl);if(c>cut)cut=c;}
+    const dm=hd>0?-hd:Q[o+4];let flo=-dm+(Q[o+5]+dm)*Math.pow(sv,V.p);if(!(hd>0))flo-=0.65*(flo-1)*smooth(-8,-2,flo)*smooth(10,4,flo);
+    const c=Math.max(0,top-flo)*mat*lerp(1,Math.min(1,wet*Q[o+3]),sv)*smooth(hw,0.25*hw,lat)*smooth(tlh,tlh-0.05,tl);if(c>cut)cut=c;}
   return cut;}
 // a barrier's lagoon floor with its basins and channels (v11.151): deepest mid-way from the coast to the reef where the lagoon is wide (md m, in
 // patches: Mayotte's to 60–80 m, its fringe and back-reef shallow), the masters' channels ic under it; lagoonF's knolls on that
@@ -588,10 +618,14 @@ function slumpAt(R,a,d,x,z,h0){const S=R.slp,T=R.sls,I=R.sli,N=T.length-1,J=SLP.
   _cs.h=h;_cs.hs=hs;_cs.sand=sand;_cs.rock=rock;_cs.rub=0.9*smooth(0,0.6,rub);_cs.young=yg;_cs.cut=cut;}
 // v11.148: plx, plz — the point in the record's own frame where the caller has it already (sample(): recLoc's _rlx, _rlz, the same doubles as the
 // lines below make — the turn, the scale, the squeeze and the lobe are not done twice); without them, as before
+// where a growing volcano's old ground is asked first (islandH, _wbl): by place alone, so a point is the same whatever was asked before it — LVS.sea[0] of the land's radius out, or [1] of it out within a slide's sides
+function wblSea(R,r,lx,lz){const u0=r/R.land.r;if(u0<LVS.sea[1])return false;if(u0>LVS.sea[0])return true;const C=R.coll;if(C)for(let k=0;k<C.length;k+=RG_CL){const t=lx*C[k]+lz*C[k+1]-C[k+2];if(t>0&&Math.abs(lz*C[k]-lx*C[k+1])<C[k+4]*(1+C[k+5]*Math.max(0,t-C[k+3])))return true;}return false;}
+function islCopy(a,o){o.isl=a.isl;o.bare=a.bare;o.carb=a.carb;o.h=a.h;o.hs=a.hs;o.rw=a.rw;o.cw=a.cw;o.young=a.young;o.age=a.age;o.heat=a.heat;o.lag=a.lag;o.rimK=a.rimK;o.rimA=a.rimA;o.pass=a.pass;o.shelfEdge=a.shelfEdge;o.upW=a.upW;o.expoW=a.expoW;o.lime=a.lime;o.gone=a.gone;o.ws=a.ws;o.wth=a.wth;o.sand=a.sand;o.rock=a.rock;}
 function islandH(R,x,z,o,plx,plz){
   let lx=x-R.x,lz=z-R.z;if(plx!==undefined){lx=plx;lz=plz;}else{if(R.rot){const c=Math.cos(R.rot),s=Math.sin(R.rot),tx=lx*c+lz*s;lz=lz*c-lx*s;lx=tx;}if(R.sc!==1){lx/=R.sc;lz/=R.sc;}if(R.asq)lz*=R.asq;if(R.lobe){const f=lbF(R,Math.atan2(lz,lx),hyp2(lx,lz)*R.lmax);lx/=f;lz/=f;}} // v11.135: a lobed record (region.js rgLobe) scaled by its outline at its own angle, its sc the farthest lobe's; v11.129: an oval record (region.js RG_OVAL) squeezed across its axis, its sc the long axis's
   const ns=R.ns,r=hyp2(lx,lz),a=Math.atan2(lz,lx);
-  const an=R.an,ca0=an?0:Math.cos(a),sa0=an?0:Math.sin(a),aS=a+0.32*(an?anT(an,0,a):angN(ca0,sa0,1.6,11+ns)),jk=R.jt===undefined?1:smooth(R.jt[1],R.jt[0],r*(1+0.16*anT(an,1,aS))),aw=jk>0?aS+jk*0.22*(fbm(lx*0.0035+80+ns,lz*0.0035+20,3)-0.5)*2:aS; // warped angle: wavy sectors
+  const an=R.an,ca0=an?0:Math.cos(a),sa0=an?0:Math.sin(a),aS=a+0.32*(an?anT(an,0,a):angN(ca0,sa0,1.6,11+ns)),jk=R.jt===undefined?1:smooth(R.jt[1],R.jt[0],r*(1+0.16*anT(an,1,aS))),aw=jk>0&&(R.jt===undefined||_wbl)?aS+jk*0.22*(fbm(lx*0.0035+80+ns,lz*0.0035+20,3)-0.5)*2:aS; // warped angle: wavy sectors. v11.477: none on a growing volcano (R.jt), inland as under its shore since v11.398 — an angle's reach grows with the radius, and what is a ripple on a small island was a field of 26 m mounds here (_wbl: but for its drowned ground, at the end)
+  let w1=NaN;if(jk>0&&R.jt!==undefined&&!_wbl&&wblSea(R,r,lx,lz)){_wbl=true;w1=islandH(R,x,z,_islC,plx,plz);_wbl=false;if(w1<LVS.keep[0]){islCopy(_islC,o);return w1;}} // v11.477: where the sea most likely stands, the old ground first: under the tide it is all there is to know (one look, not two)
   const caw=an?0:Math.cos(aw),saw=an?0:Math.sin(aw); // v11.148: a record without tables (ours, the giant) takes its angular noises from the angle's cosine and sine, once for the five or six that read it (angN: angNoise's own arithmetic, the same doubles; each took both anew)
   let rw=r*(1+0.16*(an?anT(an,1,aw):angN(caw,saw,1.2,29+ns)));const slW=jk<1?hyp2(x-R.x,z-R.z)/Math.max(r,1):1;if(jk<1)rw+=(1-jk)*coastWave(x,z,ns)/slW; // warped radius: wavy contours
   let awn=aw<TAU&&aw>-TAU?aw:aw%TAU;if(awn<0)awn+=TAU; // v11.148: under a turn the remainder is the number itself (as in sectorW): the division's loop not run
@@ -604,7 +638,7 @@ function islandH(R,x,z,o,plx,plz){
   const T=R.terr,tS=smooth(T.r0,T.r1,rw);
   let hb=R.h0;for(const s of R.prof)hb-=s[2]*smooth(s[0],s[1],rw);
   const hills=8*(fbm(lx*0.006+3+ns,lz*0.006+7,4)-0.5)*2+2.5*(fbm(lx*0.03+9+ns,lz*0.03+1,3)-0.5)*2;
-  hb+=hills*(0.5+0.5*smooth(0,270,rw));
+  hb+=hills*(0.5+0.5*smooth(0,270,rw))*(R.jt===undefined||_wbl?1:1-LVS.hill*jk); // v11.477: a growing volcano's land has its flows' own unevenness (LVS), not this
   const tAll=T.n*T.step;let hSmooth=hb-tAll*tS;
   // the terraces: the slope between -60 and -156 cut where the sea stood longest over the island's own history, rings round the whole island,
   // sharper on the face the waves strike (v11.281, region.js rgBench: the windward and lee tables, a share of the band's width to a share of its
@@ -615,7 +649,7 @@ function islandH(R,x,z,o,plx,plz){
   let young=0,heat=0; // heat 0 until vents are generated (TETHYS.md, the one-offs)
   const AG=R.land&&R.land.ag?R.land.ag:null;let age=AG?AG[0]:6+Math.log10(Math.max(R.age,1e-3)); // v11.294: the ground's age (AGE above): a land's base, or a record's own
   let gone=0,lime=0; // v11.396: the metres of volcano gone from over this ground; its limestone
-  let fa=false,ageR=0,lfin=0,aaL=0,vcut=0,cK=0,cQ=0,uL=2; // v11.295, the relief's (AGE.rl, below): flowAge ran here (fa); the age of the flow under the last flows (ageR: the mosaic's, a rift's, an overflow's); the last flow's weight (lfin) and kind's draw (aaL); the valley's cut (vcut); the caldera's floor (cK) and a scar's (cQ) weights; the share of the land's radius (uL)
+  let fa=false,ageR=0,lfin=0,aaL=0,vcut=0,hsL=0,cK=0,cQ=0,uL=2; // v11.295, the relief's (AGE.rl, below): flowAge ran here (fa); the age of the flow under the last flows (ageR: the mosaic's, a rift's, an overflow's); the last flow's weight (lfin) and kind's draw (aaL); the valley's cut (vcut); the caldera's floor (cK) and a scar's (cQ) weights; the share of the land's radius (uL)
   // ---- land (v11.62, ARCHIPELAGO step 2): the subaerial shield inside R.land.r, the term the kit lacked ----
   // The shield's surface (PLANET, The shield: subaerial flows lie at 4-8°) rises from the shore to the summit at L.h as a mix of a cone and an
   // S-curve, so the coastal plain and the summit are the gentle parts (4° at both ends, 9° mid-flank; 7.3° mean at 900 over 7000). Where the
@@ -629,7 +663,7 @@ function islandH(R,x,z,o,plx,plz){
   // from the caldera's rim over the shore onto the shelf — and are fresh rock (young). A summit caldera (L.cald, the shield's normal end: Mauna
   // Loa's, Kilauea's): a flat floor L.cald.d under the rim, its wall L.cald.w wide, the valley heads that reach the rim notched into it. The
   // gullies go on h alone; hSmooth carries the surface less a third of the cut, so a valley floor reads as relief 0 and a planeze as a crest.
-  if(R.land){const L=R.land,LH=L.b?L.h-L.b:L.h,u=rw/L.r;if(u<1)gone=L.wear*(1-u); /* v11.131: LH the land's relief over h0 — a satellite's over its base (L.b), any other's L.h */
+  if(R.land){const L=R.land,LH=L.b?L.h-L.b:L.h,u=rw/L.r;_lvs.T=0;_lvs.down=0;if(u<1)gone=L.wear*(1-u); /* v11.131: LH the land's relief over h0 — a satellite's over its base (L.b), any other's L.h */
     if(R.vly){const V=R.vly,xm=u<1?0:R.barrier?R.barrier.r-L.r+2*R.barrier.w:V.xs;_vy.m=0;_vy.mf=0; // v11.151: the valleys (vlyCut); past the coast only within xm (to the reef, or across the shelf), where the masters' channels run
       const av=u<1||rw-L.r<xm?a+0.12*anT(an,2,a)+V.wa/Math.max(r,1500)*(fbm(lx*V.wf+31+ns,lz*V.wf+57,3)-0.5)*2:0,wet=lerp(L.gully.lee,1,smooth(0.25,0.85,expoW)),dB=R.barrier?R.barrier.top-R.barrier.lag+V.ic:0; // their wandering angle where they can be (most of a lagoon is past it: the noise not taken there); dB a barrier's masters' mouths at its lagoon's floor less their channel
       if(u<1){const tl=1-u,S=tl*tl*(3-2*tl),ridge=LH*(0.55*tl+0.45*S),cl=L.cliff*smooth(0.45,0.85,expoW)*smooth(0,0.008,tl);let fh=0;const FL=L.flows;uL=u;
@@ -642,7 +676,7 @@ function islandH(R,x,z,o,plx,plz){
           if(fw>0&&hash(fj,77+ns)>0.45){const tk=FL.h*lerp(AGE.lft[0],AGE.lft[1],hash(fj,92+ns)),ew=Math.max(AGE.ew,AGE.fr*tk/(R.sc||1)),st=lerp(0.3,0.92,hash(fj,78+ns)),en=lerp(-0.02,0.55,hash(fj,79+ns))*st,eT=ew/L.r,tn=tl+0.5*AGE.lobe/L.r*_fa.ln,lf=smooth(st+eT,st-eT,tn)*smooth(en-eT,en+eT,tn);
             if(lf>0){const th=0.5+0.25*(fbm(lx*0.0016+43+ns,lz*0.0016+11,2)-0.5)*2+AGE.lobe*kq*_fa.ln,e=Math.min(0.25,2*kq*ew),inn=lf*smooth(th-e,th+e,ft);
               if(inn>0){fh=tk*inn*Math.sqrt(fw)*(0.7+0.3*fbm(lx*0.004+23+ns,lz*0.004+61,2));young=Math.max(young,0.6*inn);lfin=inn*smooth(0,0.3,fw);aaL=hash(fj,91+ns);age=lerp(age,lerp(AG[2],AG[3],hash(fj,82+ns)),lfin);}}}}
-        const top=ridge+cl+fh,cv=vlyCut(V,L.r,tl,top,av,rw,wet,dB);let lnd=top-cv,lndS=top-0.35*cv;vcut=cv;
+        const top=ridge+cl+fh,cv=_wbl?0:vlyCut(V,L.r,tl,top,av,rw,wet,dB);let lnd=top-cv,lndS=top-0.35*cv;vcut=cv;hsL=ridge;
         if(cv>AGE.vlyD[0]){const vq=smooth(AGE.vlyD[0],AGE.vlyD[1],cv);age=Math.min(age,lerp(age,lerp(AGE.vly[1],AGE.vly[0],vq),vq));} // v11.294: a valley's walls and floor renewed
         const K=L.cald;if(K){const ck=smooth(K.r+K.w,K.r-K.w,rw);if(ck>0){const tr=1-K.r/L.r,fl=LH*(0.55*tr+0.45*tr*tr*(3-2*tr))-K.d;lnd=lerp(lnd,fl,ck);lndS=lerp(lndS,fl,ck);young=Math.max(young,0.5*ck);cK=ck;}
           const rO=K.r+AGE.cdW*K.w*(fa?0.6+0.4*_fa.ln:1),ca=smooth(rO+AGE.ew,rO-AGE.ew,rw);if(ca>0){const a1=lerp(AG[4],AG[5],fa?_fa.p:hash(3,83+ns));age=lerp(age,lerp(a1,lerp(AG[4],AG[5],hash(3,83+ns)),ck),ca);ageR=lerp(ageR,a1,ca);}} // v11.294: the floor's age and its overflows' past the rim (cdW of the wall's width); v11.295 the overflows' edge sharp and lobed, each piece of them its own age (the floor one)
@@ -703,7 +737,7 @@ function islandH(R,x,z,o,plx,plz){
           if(rk>0){const L=RAIN.L/sl,am=Math.min(RAIN.most,L/wr)*lerp(RAIN.dry,1,smooth(0.25,0.85,expoW)),x=e/wr;
             f=lerp(f,rainFace(x-am*rainCut(S+0.7*Math.min(e,wr)*dw/(sd*sd),clamp(x,0,1),L,ns+k)),rk);}}}
       if(D*f>lw){lw=D*f;lq=f;lk=k;}}
-    if(lk>=0){const k=lk,u=lx*C[k]+lz*C[k+1],sea=smooth(C[k+8],C[k+8]+1500,u);h-=lw;hSmooth-=lw;gone+=lw;cQ=lq;const wl=smooth(C[k+18]-RG_COLL.sh,C[k+18],h);young=Math.max(young,lerp(C[k+11],C[k+16],wl)*lq);age=Math.min(age,lerp(age,C[k+19],lq));cw=lerp(cw,lerp(C[k+12],C[k+17],wl),lq);sand*=1-lq;rock*=1-lq; /* above the deepest shore since (wl) the land's: soil, sand or reef within 0.15 Myr; below it the deep sea's */
+    if(lk>=0){_lvs.down=lw;const k=lk,u=lx*C[k]+lz*C[k+1],sea=smooth(C[k+8],C[k+8]+1500,u);if(vcut>0&&R.vly&&R.vly.hold>0){const v0=lerp(Math.min(vcut,lw),vcut,smooth(0.5,0.9,lq));h+=v0;hSmooth+=0.35*v0;vcut-=v0;} /* v11.477: the slide took the valley with the ground it was cut in, so the deeper of the two, not both, and on its floor the slide's alone: a valley cut before it ends in its wall */h-=lw;hSmooth-=lw;hsL-=lw;gone+=lw;cQ=lq;const wl=smooth(C[k+18]-RG_COLL.sh,C[k+18],h);young=Math.max(young,lerp(C[k+11],C[k+16],wl)*lq);age=Math.min(age,lerp(age,C[k+19],lq));cw=lerp(cw,lerp(C[k+12],C[k+17],wl),lq);sand*=1-lq;rock*=1-lq; /* above the deepest shore since (wl) the land's: soil, sand or reef within 0.15 Myr; below it the deep sea's */
       if(R.shf&&h<4&&h>-SHF.to-3&&sea<1){const d=(rw-R.land.r)*slW;shelfIn(R.shf,a);shelfAt(R,d,x,z,h,hSmooth,lq*(1-sea));if(_sh.k>0){h=_sh.h;hSmooth+=_sh.hs;sand=lerp(sand,_sh.sand,_sh.k);rock=Math.max(rock,_sh.rock);}} /* v11.401: the surf has cut its shelf into the scar's own shore too */
       if(sea>0)h+=0.4*lw*sea*smooth(0.5,0.68,fbm(lx*0.004+C[k+15],lz*0.004+C[k+14],3));}} // the hummocks: 40% of what was taken at most, beyond the old coast
   // v11.295: the young flows' relief (AGE.rl above): the buried flow's thickness by its own age, the surface's levees, rubble or billows by its own
@@ -712,6 +746,10 @@ function islandH(R,x,z,o,plx,plz){
       if(kp>0){const aa=smooth(0.4,0.6,lerp(_fa.aa,aaL,lfin)+RL.aaU*(uL-0.5)),dm=_fa.d;
         let rl=ys*lerp(RL.t[0],RL.t[1],_fa.k);if(yv>0)rl+=yv*(aa*(RL.lev*(1-lfin)*smooth(1,5,dm)*smooth(14,7,dm)+RL.aa*(vnoise(lx*RL.aF+17+ns,lz*RL.aF+5)-0.5)*2)+(1-aa)*RL.pa*(fbm(lx*RL.pF+7+ns,lz*RL.pF+3,2)-0.5)*2);
         rl*=kp;h+=rl;hSmooth+=rl;}}}
+  if(R.jt!==undefined&&uL<1&&!_wbl){const yc=R.cone?coneAt(R.cone,x,z)*(1-cK)*(1-cQ):0; // v11.477: a growing volcano's land: its flows' steps (lavaStep), then the cones on its rifts (coneAt), which the flows go round. The flows run by the plain slope they came down (hsL), not by every bank and wall on it: where the ground they were told by was steep, an edge 13 m high was a metre wide
+    const kp=(1-cK)*(1-smooth(2,12,vcut))*(1-smooth(0,0.06,cQ)*smooth(1,0.94,cQ))*smooth(LVS.lo[0],LVS.lo[1],h)*smooth(12,1,yc);
+    if(kp>0){const tl=1-uL,sl=R.land.h/(R.land.r*R.sc)*(0.55+2.7*tl*(1-tl))+(cQ>0.5?0.05:0),w=kp*lerp(LVS.old,1,clamp((AGE.rl.y[1]-age)/(AGE.rl.y[1]-AGE.rl.y[0]),0,1)),y=w*lavaStep(aS,r,R.sc,hsL,sl,ns);_lvs.T*=w;h+=y;hSmooth+=0.5*y;}
+    if(yc>0){h+=yc;hSmooth+=0.7*yc;const w=smooth(1,6,yc);age=lerp(age,_cnA.age,w);young=lerp(young,_cnA.young,w);}}
   // v11.102: the smooth surface goes down with the flank (to v11.101 it stayed at the apron's -290, so the relief read 0 on every lower flank and on the floor inside every record's reach)
   if(R.sat&&h<R.sat.b){h=R.sat.b+(h-R.sat.b)*R.sat.k;if(hSmooth<R.sat.b)hSmooth=R.sat.b+(hSmooth-R.sat.b)*R.sat.k;} // v11.131: a satellite (region.js rgRecord) ends at its base, its flank there a skirt onto its host
   // the carbonate cap's flank (v11.107, CARB above): spurs and chutes down the reef's slope, the crests hard
@@ -751,6 +789,13 @@ function islandH(R,x,z,o,plx,plz){
   o.isl=smooth(R.fade[1],R.fade[0],rw); // the island's influence here (v11.102: sample blends every record's)
   o.bare=bare;o.carb=carb;o.h=h;o.hs=hSmooth;o.rw=rw;o.cw=cw;o.young=young;o.age=age;o.heat=heat;o.lag=lag;o.rimK=rimK;o.rimA=rimA;o.pass=(1-rimA)*rimK;o.shelfEdge=smooth(T.r0-50,T.r0+30,rw)*smooth(T.r1+150,T.r1-50,rw);o.upW=upW*(1-shc);o.expoW=expoW*(1-shw);
   o.sand=sand;o.rock=rock;o.lime=lime;o.gone=gone+vcut;o.ws=R.ws===undefined?0:R.ws;o.wth=Math.max(age,R.dead||0); /* v11.396: the rock (FI above) */
+  // v11.477: the great slide let the sea in over ground the old noise had shaped: the pools, islets and shallows of the scar's shore, and the second of the first two bays among them, are its mounds drowned.
+  // What lies under the highest tide there is as it was, to the bit; from LVS.keep[0] to [1] m over the sea the land's own shape takes over, and a mound that stood out of the water keeps LVS.low of its height (less what a
+  // valley has cut there since). Both let go as the new ground rises from LVS.top[0] to [1], not at a height: a slide's side or a valley's stands beside old ground 20 to 100 m lower, and a limit there was a sheer tear (test/flows.js)
+  if(R.jt!==undefined&&!_wbl&&h<LVS.top[1]&&(jk>0||h>=LVS.keep[0])){const T=_lvs.T,D=_lvs.down;let h1=w1;if(h1!==h1){_wbl=true;h1=islandH(R,x,z,_islC,plx,plz);_wbl=false;}const C=_islC,K=LVS.keep,b0=K[0]+LVS.low*(h1-K[0])-vcut;
+    if(h1<K[1]||b0>h){const w=smooth(LVS.top[1],LVS.top[0],h),s=smooth(K[0],K[1],h1),b=Math.max(h,b0),q=lerp(h,lerp(h1,b,s),w);o.hs=lerp(hSmooth,lerp(C.hs,hSmooth+0.5*(b-h),s),w);o.h=q;
+      _lvs.T=lerp(1,s,w)*T;_lvs.down=D;_lvs.cut=lerp(1,s,w)*vcut;_lvs.scar=cQ;if(w*(1-s)>0.5){o.rw=C.rw;o.cw=C.cw;o.young=C.young;o.age=C.age;o.sand=C.sand;o.rock=C.rock;o.gone=C.gone;o.wth=C.wth;}return q;}_lvs.T=T;_lvs.down=D;}
+  if(R.land){_lvs.cut=vcut;_lvs.scar=cQ;}
   return h;
 }
 // sample(x,z) → {h, f}: the ground and the conditions. `out` may be passed to reuse the field array.
@@ -790,7 +835,7 @@ function lbF(R,a,rb){const l=lbAt(R.lobe,a),g=R.lbG+(1-R.lbG)*clamp(1-(rb-1.2*R.
 // (R.btR) growing from half its land's radius to its reef's or shelf's, so the scar bites the shelf and the reef more than the old coast (the halo)
 function btAt(T,a){const N=T.length-1;let u=a*(N/TAU);u-=Math.floor(u/N)*N;const i=Math.min(N-1,Math.floor(u));return T[i]+(T[i+1]-T[i])*(u-i);}
 function islandW(R,x,z,plx,plz){let lx=x-R.x,lz=z-R.z;if(plx!==undefined){lx=plx;lz=plz;}else{if(R.rot){const c=Math.cos(R.rot),s=Math.sin(R.rot),tx=lx*c+lz*s;lz=lz*c-lx*s;lx=tx;}if(R.sc!==1){lx/=R.sc;lz/=R.sc;}if(R.asq)lz*=R.asq;if(R.lobe){const f=lbF(R,Math.atan2(lz,lx),hyp2(lx,lz)*R.lmax);lx/=f;lz/=f;}} /* v11.148: plx, plz as islandH's */
-  const ns=R.ns,an=R.an,r=hyp2(lx,lz),a=Math.atan2(lz,lx),aS=a+0.32*(an?anT(an,0,a):angNoise(a,1.6,11+ns)),jk=R.jt===undefined?1:smooth(R.jt[1],R.jt[0],r*(1+0.16*anT(an,1,aS))),aw=jk>0?aS+jk*0.22*(fbm(lx*0.0035+80+ns,lz*0.0035+20,3)-0.5)*2:aS;let rw=r*(1+0.16*(an?anT(an,1,aw):angNoise(aw,1.2,29+ns)));if(jk<1)rw+=(1-jk)*coastWave(x,z,ns)/(hyp2(x-R.x,z-R.z)/Math.max(r,1));
+  const ns=R.ns,an=R.an,r=hyp2(lx,lz),a=Math.atan2(lz,lx),aS=a+0.32*(an?anT(an,0,a):angNoise(a,1.6,11+ns)),jk=R.jt===undefined?1:smooth(R.jt[1],R.jt[0],r*(1+0.16*anT(an,1,aS))),aw=R.jt===undefined?aS+0.22*(fbm(lx*0.0035+80+ns,lz*0.0035+20,3)-0.5)*2:aS;let rw=r*(1+0.16*(an?anT(an,1,aw):angNoise(aw,1.2,29+ns)));if(jk<1)rw+=(1-jk)*coastWave(x,z,ns)/(hyp2(x-R.x,z-R.z)/Math.max(r,1));
   const ag=R.asq?Math.atan2(z-R.z,x-R.x):R.rot?a+R.rot:a;_iw.isl=smooth(R.fade[1],R.fade[0],rw);_iw.upW=(0.5-0.5*(Math.cos(ag)*CUR_C+Math.sin(ag)*CUR_S))*(R.sh?1-shT(R.sh,1,ag):1);return _iw;}
 // ---------- the islands' shelter of each other (v11.117; analysis_flora_diversity §5.4; the person, 12 Nov 2026: "YES to islands shielding each other") ----------
 // A record's aspect to the wind and the current (expoW, upW in islandH) was its own alone: every atoll's windward face surf and its fed face a
@@ -919,7 +964,7 @@ function sample(x,z,out){
   let os=0;if(h<OS.band[0]&&h>OS.band[1]&&OS.on&&!OS_OFF){os=osPlace(x,z);if(os>0){const g=osLand(h,x,z,os);h=g.h;lime=Math.max(lime,g.lime);sub=lerp(sub,g.sub,g.k);}} // v11.446: the shore of the last ice age: its cliff, its platform, its reef's lime
   if(RB.on&&!RB_OFF&&h<RF.top&&(os>0||h>-RB.d[1]-6&&reefPlace(x,z)>0)){const o=rbAt(x,z);if(o.up>0)h=Math.max(h,Math.min(h+o.up,RF.top-1));if(o.sand>0)sub=lerp(sub,0.33,o.sand);} // v11.438: the blocks' feet, and the sand round them
   const turb=clamp(expo*(1-sub)*0.7+0.4*nut*light+0.5*heat,0,1);
-  const rel=clamp(0.5+(h-hSmooth)/40,0,1);
+  const rel=clamp(0.5+(h-hSmooth)/REL.m,h>WOOD.spray[0]?-REL.deep:0,1); // v11.477: on land under 0 too, by a valley's depth (relCut, below WOOD)
   f[0]=sub;f[1]=flow;f[2]=expo;f[3]=nut;f[4]=turb;f[5]=Math.min(1,young);f[6]=heat;f[7]=lag;f[8]=rel;f[9]=age;f[10]=lime;f[11]=gone;f[12]=smooth(ws+40,ws-60,h)*(1-fan);f[13]=wth;
   return {h:h,f:f};
 }
@@ -1480,6 +1525,9 @@ const NIGHT_EYE={ref:0.6,k:0.4,max:4,open:80,close:5,desat:0.6}; // ref: the sky
 // 0.82–1.18, the canopy's colour packed as three bytes (v11.293: the zones, WOOD_Z; to v11.292 the dry share 0..1)] at o[k], and
 // the crown's colour unpacked in _wd.c for the trees (chunks.js woodPick). Read by the terrain at every tier (chunks.js terrainColor: the floor's colour and the shell, scene.js
 // woodGLSL) and by the near trees' placement (FLORA `wood`). Not by sample(): the ground is the ground, the wood stands on it.
+// v11.477: how deep the valley is that a spot lies in, m, off its relief, with no field of its own: the smooth surface the relief is told from (islandH hSmooth) goes down with all a slide or the wear took but only 0.35 of a valley's cut, so on land the rest of the cut is
+// the relief under 0.5, 1/REL.m of it a metre. To here it stopped at 0, a cut of 31 m; everything else that reads it asks for a crest or a gully and is full by 0. Under REL.on m it is any hollow, and counts for none; whole by the second
+const REL={m:40,cut:0.65,on:[31,60],deep:40},relCut=f=>{const v=f[FI.rel];if(v>=0)return 0;const c=(0.5-v)*REL.m/REL.cut;return c*smooth(REL.on[0],REL.on[1],c);};
 const WOOD={base:0.42,oro:0.58,lift:350,lee:0.2,inv:0.35,r:[0.4,0.64],H:22,rough:0.3,spray:[4,10,28],slope:[2.4,1.3],heat:[0.25,0.08]}; // the rain index on any land (the trade showers); the windward flank's lift to the inversion and the height over which it comes in (m: the rain a slope lifts is the slope's — no field says how high the island behind a coast is, so a high island's windward coast is woodland and its forest begins ~100 m up, and a low island's coast stays dry, as Earth's low islands in the trades are); the lee's middle band; the drop above the inversion; the index over which the cover goes from none to closed; the canopy's height (m) in the wet; the crowns' relief (a share); the spray's reach (m: 4, and 10 + 28 on the windward face); the slope (gradient) over which a face is bare; the heat over which none grows (to v11.293 `young` too: the ground's age since, AGE_D)
 // The colours (test/leaf.js, the person's question of 18 Nov 2026: the colour from the star). A pigment pair sits where the light at the ground
 // changes fastest; the red pair at 677 nm under this star and Tethys's air against 678 under the Sun and Earth's — pinned by the falling edge into
@@ -1517,9 +1565,10 @@ const _wd={site:0,r:0,dev:0,bog:0,cl:0,hi:0,dry:0,cov:0,wind:0,c:new Float64Arra
 function woodAt(x,z,h,sl,f,o,k){
   let c=0,r=0,g=0.5,n=0.5,ww=0,dv=f[FI.age];_wd.site=0;_wd.r=0;_wd.dev=dv;_wd.bog=0;_wd.cl=0;_wd.hi=0;_wd.dry=0;_wd.wind=0;
   if(h>WOOD.spray[0]){ww=smooth(0.2,0.8,clamp((f[FI.expo]-0.25)/0.75,0,1)); // the windward face: sample()'s expo on land is 0.25 + 0.75 × the record's aspect to the wind
+    // v11.477: the lift by the height the flank had before its valley was cut (relCut): the air climbs the flank, not the valley's floor, so a floor cut far into the wet side is as wet as the ridges over it (Waipi'o, Waimanu); the spray, the cloud and the inversion by the ground's own height
     {const W=WOOD_WIND,sp=smooth(WOOD.spray[0],WOOD.spray[1]+WOOD.spray[2]*ww,h);_wd.wind=ww*Math.max(smooth(W.ridge[0],W.ridge[1],f[FI.rel]),smooth(W.back[0],W.back[1],sp)*(1-smooth(W.back[2],W.back[3],sp)));} // v11.299: the wind's load — the windward face's ridges and the spray belt's back (sp: the spray's let-up, 0 at its reach's foot, 1 past it)
     const inv=CLOUD_H+CLOUD_T,D=AGE_D,Z=WOOD_Z;_wd.cl=ww*smooth(CLOUD_H-Z.cloud[0],CLOUD_H+Z.cloud[0],h)*(1-smooth(inv-Z.cloud[1],inv+Z.cloud[2],h));_wd.hi=smooth(inv+Z.hair[0],inv+Z.hair[1],h); // v11.296: the zones' bands wherever there is land, not only under a crown
-    r=WOOD.base+WOOD.oro*ww*smooth(0,WOOD.lift,h)*(1-smooth(inv,inv+650,h))+WOOD.lee*(1-ww)*smooth(150,700,h)*(1-smooth(inv-350,inv+250,h))-WOOD.inv*smooth(inv+50,inv+750,h)+0.16*(fbm(x*0.0016+11,z*0.0016+37,2)-0.5)*(1-0.6*ww); // the stands at a kilometre's scale (to v11.292 "the lee's burns": LAND.md)
+    r=WOOD.base+WOOD.oro*ww*smooth(0,WOOD.lift,h+relCut(f))*(1-smooth(inv,inv+650,h))+WOOD.lee*(1-ww)*smooth(150,700,h)*(1-smooth(inv-350,inv+250,h))-WOOD.inv*smooth(inv+50,inv+750,h)+0.16*(fbm(x*0.0016+11,z*0.0016+37,2)-0.5)*(1-0.6*ww); // the stands at a kilometre's scale (to v11.292 "the lee's burns": LAND.md)
     _wd.r=r;dv=Math.min(dv,lerp(D.slip[0],D.slip[1],smooth(D.slipS[0],D.slipS[1],sl)))+lerp(D.rain[0],D.rain[1],smooth(D.rainR[0],D.rainR[1],r));_wd.dev=dv; // v11.294: the development (AGE_D); the rain index for every land point above the spray's reach since (to v11.293 only where the site took a tree)
     const bg=smooth(D.bog[0],D.bog[1],dv)*smooth(D.bogS[0],D.bogS[1],sl)*smooth(D.bogR[0],D.bogR[1],r);_wd.bog=bg;
     c=smooth(WOOD.spray[0],WOOD.spray[1]+WOOD.spray[2]*ww,h)*smooth(WOOD.slope[0],WOOD.slope[1],sl)*smooth(WOOD.heat[0],WOOD.heat[1],f[FI.heat]);
