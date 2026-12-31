@@ -12,7 +12,7 @@ js+='\nglobal.__dr={CK,DRIFT,STRAND,POP,DEFS,get TIDE(){return TIDE;},carcasses,
 const tmp=path.join(require('os').tmpdir(),'tethys_drifters_'+process.pid+'.js');
 fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
 process.env.PICK='0';
-require('./stub.js');require(tmp);fs.unlinkSync(tmp);
+require('./stub.js');require('./geo.js')(global.THREE);require(tmp);fs.unlinkSync(tmp);
 const X=global.__dr;let fails=0;
 Math.random=X.mulberry(53);
 function check(ok,msg){if(!ok){fails++;console.error('  FAIL '+msg);}else console.log('  ok   '+msg);}
@@ -81,7 +81,7 @@ console.log('the stranding');
   if(fx){X.at(fx,fz);clearAll();const sch=X.chunkIJ(X.cellOf(fx),X.cellOf(fz));const sl=X.spawn(sch,'sailer',X.V3(fx,X.TIDE,fz),Math.random,{ent:-1});
     P.pos.set(fx+40,X.TIDE-3,fz);hold();const k=frames(60*3,()=>{P.pos.set(fx+40,X.TIDE-3,fz);hold();return !sl.alive;});
     check(k>=0&&sl.dead&&X.carcasses.indexOf(sl)>=0,'a sailer aground there strands and dies ('+(k/60).toFixed(2)+' s), a carcass');
-    frames(60*2,()=>{P.pos.set(fx+40,X.TIDE-3,fz);hold();});const fl=X.groundAt(sl.pos.x,sl.pos.z);check(sl.pos.y-fl<D.sailer.size*0.35+0.05,'lying on the sand ('+(sl.pos.y-fl).toFixed(2)+' m up)');
+    frames(60*2,()=>{P.pos.set(fx+40,X.TIDE-3,fz);hold();});const fl=X.groundAt(sl.pos.x,sl.pos.z);check(sl.pos.y-fl<D.sailer.size*0.35+0.05&&sl.pos.y-fl>-0.1,'lying on the sand, not in it ('+(sl.pos.y-fl).toFixed(2)+' m up)');
     const sc=X.spawn(sch,'scuttle',X.V3(fx+12,X.groundAt(fx+12,fz)+0.6,fz),Math.random,{ent:-1});sc.home.copy(sc.pos);sc.hunger=0.9;sc.scavT=0;sc.state='wander';const f0=sl.flesh;
     const ate=frames(60*40,()=>{P.pos.set(fx+40,X.TIDE-3,fz);hold();return sl.flesh<f0*0.995;});
     check(ate>=0,'a hungry scuttle 12 m off comes to eat at it ('+(ate/60).toFixed(0)+' s)');
