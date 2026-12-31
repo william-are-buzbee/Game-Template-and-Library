@@ -10,7 +10,7 @@
 
 **Found on the way.** Plants keep clear of blocks, so a few more shrubs stand on the hills than did.
 
-**What it cost.** Less to draw where the blocks were: looking at the hills from the water, instances 22,500 → 14,800, triangles 1.70M → 1.54M, draws 151 and programs 45 as before, nothing compiled at first sight. Listing a cell's blocks takes 6.8 ms where it took 7.6 (160 land cells, a session's machine), its dearest twentieth 15 where it was 12 (a cell with walls runs every fall), in the same slices.
+**What it cost.** Less to draw where the blocks were: looking at the hills from the water, instances 22,500 → 14,800, triangles 1.70M → 1.54M, draws 151 and programs 45 as before, nothing compiled at first sight. At the highland the bench keeps (`peak`) instances 143,300 → 128,300 and triangles 4.90M → 4.72M: `test/gpu.json` updated there; the other land places are within its 10%. Listing a cell's blocks takes 6.8 ms where it took 7.6 (160 land cells, a session's machine), its dearest twentieth 15 where it was 12 (a cell with walls runs every fall), in the same slices.
 
 **Checked:** `test/landrock.js`, new, and `rock`, `ground`, `great`, `types`, `seat`, `registry`, `lint`, `young`, `spread`, `cells`, `farlod`, each on both tiers. Pictures before and after from the same places: the hills from the water and from close to, a gully, a gorge, a forest canyon, two young shores. The rest of the suite is the pull request's to list.
 
