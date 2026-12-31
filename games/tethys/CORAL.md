@@ -400,6 +400,8 @@ world.js `PR`, `reefUp`, the bare ring `GZ`; young.js `ygStill`; test/patch.js. 
 
 **The bare ring** (`gzCrop`). What eats weed hides in the reef by day and feeds near it by night, so round each reef in a lagoon the grass is cropped to the sand and then begins: 5 m out from a small head, 20 from a large reef, by how much of the ground within 45 m is reef that does well. Grass and weeds only, the plants and the paint of the beds alike; the animals of the sand go by the old rule. Outside a lagoon nothing changes: there weeds go from round a reef by whole squares of a hundred metres (`ygLeft`), which would have cut square holes in a meadow.
 
+**How much of it there is.** On a bank two thirds of a rise is rock, on an atoll half, behind a green island's ring a quarter to a third, and on a bank's rises coral stands on four fifths of what lies over 12 m and on less than a third of what lies deeper. A rise of 10 to 15 ha carries a hundred big shapes or more, half as many again of the half-grown and three to four hundred young. A hectare of good reef has more big shapes than the first bay's (8 or 9 against 5 or 6), as many half-grown and half as many young and small ones. From anywhere on the sand the next reef is some 250 to 400 m off, twice as far as one sees. A rise costs a frame less than the first bay does.
+
 **What does not move.** Outside every rim the ground is the same to the bit. The shore of the last ice age is worked out from slopes that reach inside the rims, so it is asked of the ground as it was before (`PR_OLD`), which is also the order it happened in.
 
 ## Open
