@@ -689,17 +689,17 @@ const NL={on:true,coasts:/** @type {any[]} */([['m168',0.44,0.535],['m168',0.262
   slot:[880,0.3,0.4],      // one delta to so many metres of shore, set in it from this share on and over that one
   calm:[-46,150],          // no delta where the old floor is deeper than this so far out: the lava ran on down
   fan:{n:[3,5],r:[58,120],foot:[-9,-25],wide:[170,340],root:0.55}, // how many fans, how wide each, how deep the old floor is at its edge, how far to either side of the middle they spread, and how much of that already at the shore
-  top:[3,8.5],lean:0.013,  // the bench: how high its edge stands, m, and its fall toward the sea
+  top:[6.4,10],lean:0.013,  // the bench: how high its edge stands, m (a spring tide reaches 4.5), and its fall toward the sea
   bite:{n:[3,7],r:[15,44]},tier:{w:[16,34],d:[1.4,3.4],p:0.5}, // what has fallen in; what has only sunk: how wide a strip behind the edge, how far, along how much of it
   cliff:[2.2,-2.2,1.6],    // the edge's face: over how many metres, to what level, and how that varies
   run:120,front:[0.7,0.84],toe:2.4,rib:[2.6,1/17,1/60], // how far out from the edge the rubble is looked for; its slope, rise over run; how it meets the floor; its ribs and chutes
   rag:[4.6,1/13,9,1/41],   // how the edge wanders: straight pieces some 13 m long, and slower
   tongue:{n:[4,7],w:[12,26],T:[4.4,8.5],L:[110,400],deep:-85,old:0.5,top:-1.4,step:9,turn:0.55}, // how many to a delta, half as wide, how thick, how long, no deeper; the share laid down some centuries earlier; planed by the surf there; the walk's stride, and how far it may turn at one
   tube:{T:5.4,w:15,L:[45,104],r:[3.1,4.1],from:20,pit:9,step:8.5,gap:[0.42,0.62],fill:0.5,crust:1.5,bend:0.75}, // a tube the lava ran out of: in a tongue at least so thick and so wide, so long, half as wide, from so far down the tongue; its upper end fallen in for so far, its roof in lengths of a stride, one fallen at about the middle; what lies on its floor, how thick its roof, and how sharply it may turn in two strides of the walk
-  sand:[20,5],pale:0.5,    // the sand between tongues: from how far off one to how near; how much of it is the reef's crumbs and shells, not black
+  sand:[20,5],pale:0.25,   // the sand between tongues: from how far off one to how near; how much of it is the reef's crumbs and shells, not black
   calm2:[0.75,300,520]};   // the old ridges of those shores (SLP.rib) are lower near the land, by so much, the troughs between them filled since: whole to so far out, none past there
 const NL_O={h:0,n:0,bare:0,sub:0,sand:0,age:0,k:0},NL_Q=new Map(),NL_0={d:[],t:[],n:0},NL_L={i:NaN,j:NaN,L:NL_0},NL_SQ=48;
-let NL_TB=true,NL_C=null,NL_OFF=0,NL_B=[1e9,1e9,-1e9,-1e9]; // NL_C: every delta's place; NL_OFF: 1 the ground with no lava on it, 2 with a delta's own fans and no tongues; NL_B the box they are all in
+let NL_TB=true,NL_C=null,NL_OFF=0,NL_B=[1e9,1e9,-1e9,-1e9]; // NL_C: every delta's place; NL_OFF: 1 the ground with no lava on it, 2 with a delta's own fans and no tongues (neither with the old shore or the reef's blocks, which keep what they are told of the ground: osNode, rbGrid); NL_B the box they are all in
 // the deltas' places along a record's young shores, as the region is made (region.js rgSlumps): only where the old shore runs is asked, nothing of the ground
 function nlIn(id,a){if(!NL.on)return false;for(const c of NL.coasts)if(c[0]===id&&a>c[1]&&a<c[2])return true;return false;}
 const nlCalm=(V,a,d)=>{let k=0;for(let i=0;i<V.length;i+=2)k=Math.max(k,smooth(V[i],V[i]+0.012,a)*smooth(V[i+1],V[i+1]-0.012,a));const C=NL.calm2;return k>0?1-C[0]*k*smooth(C[2],C[1],d):1;};
@@ -726,7 +726,7 @@ function nlTube(G,h){const K=NL.tube,r=lerp(K.r[0],K.r[1],h()),g=h(),e=h();let B
     for(let i=2;i<=k;i++)if(sampleH(t.p[i*3],t.p[i*3+1])>-1.5-t.T)c=9; /* its back whole, not planed by the surf */ if(c<K.bend&&y>by&&!NL_C.some(E=>{if(Math.abs(E.x-G.x)>1100||Math.abs(E.z-G.z)>1100)return false;const F=nlFans(E);if(F===G||!F.ok)return false;for(let i=0;i<=k;i+=2)if(nlOut(F,t.p[i*3],t.p[i*3+1])<50)return true;return false;})){by=y;B=[t,s1];}}
   if(!B)return;const t=B[0],n=Math.floor((B[1]-K.from-K.pit)/K.step),s1=K.from+K.pit+n*K.step;t.old=0;t.tube={s0:K.from,s1:s1,end:s1>t.L-10,r:r,n:n,gap:n>5?Math.floor(n*lerp(K.gap[0],K.gap[1],g)):-1};G.tube=t;t.lobe=t.lobe.filter(c=>{let m=1e9;for(let k=0;k<t.n;k++)if(t.p[k*3+2]<s1+20)m=Math.min(m,Math.hypot(t.p[k*3]-c[0],t.p[k*3+1]-c[1]));return m>c[2]+6;});}
 // how much light is left on the floor of one at (x, z): whole under a fallen roof and at its ends
-function nlShade(x,z){if(NL_C===null||x<NL_B[0]||x>NL_B[2]||z<NL_B[1]||z>NL_B[3])return 1;let o=1;const L=nlHere(x,z);for(const [T,a,b] of L.t){const U=T.tube;if(!U)continue;nlOn(T,a,b,x,z);if(NL_S.d>U.r+1.5)continue;const s=(NL_S.s-NL.tube.from-NL.tube.pit)/NL.tube.step,m=Math.min(s,U.n-s,U.gap<0?99:Math.max(U.gap-s,s-U.gap-1));if(m>-0.6)o=Math.min(o,lerp(1,0.3,smooth(-0.6,1.3,m)));}return o;}
+function nlShade(x,z){if(NL_C===null||x<NL_B[0]||x>NL_B[2]||z<NL_B[1]||z>NL_B[3])return 1;let o=1;const L=nlHere(x,z);for(const [T,a,b] of L.t){const U=T.tube;if(!U)continue;nlOn(T,a,b,x,z);if(NL_S.d>U.r+2.6)continue;const s=(NL_S.s-NL.tube.from-NL.tube.pit)/NL.tube.step,m=Math.min(s,U.n-s,U.gap<0?99:Math.max(U.gap-s,s-U.gap-1));if(m>-0.6)o=Math.min(o,lerp(1,0.45,smooth(-0.6,1.3,m)));}return o;}
 function nlHeld(x,z){if(NL_C===null||x<NL_B[0]||x>NL_B[2]||z<NL_B[1]||z>NL_B[3])return false;for(const [T,a,b] of nlHere(x,z).t)if(T.tube){nlOn(T,a,b,x,z);if(NL_S.d<T.tube.r+4&&NL_S.s>T.tube.s0-3&&NL_S.s<T.tube.s1+12)return true;}return false;} // no loose rock from up the slope lies in a tube or on its roof
 // where (x, z) is along a tongue and how far from its line
 const NL_S={s:0,d:0};
@@ -752,15 +752,16 @@ function nlAt(L,x,z,h){const o=NL_O;o.h=h;o.n=o.bare=o.sub=o.sand=o.k=0;o.age=1.
   for(let q=0;q<L.d.length;q++){const G=L.d[q],d=nlOut(G,x,z);if(d>NL.run)continue;const C=NL.cliff,v=x*-G.nz+z*G.nx,rb=NL.rib,f0=C[1]+C[2]*2*(vnoise(v/29+G.e,G.e)-0.5);let t;
     if(d<=C[0]){const K=NL.tier,w=lerp(K.w[0],K.w[1],vnoise(v/90+G.e,3)),s=smooth(0.56,0.6,vnoise(v/75+31,G.e+x*0.003))*smooth(w+1.2,w-1.2,-d),top=G.T+NL.lean*Math.max(0,-d)+0.9*(vnoise(x/31+G.e,z/31)-0.5)-s*lerp(K.d[0],K.d[1],vnoise(v/60,G.e+9));t=d<=0?top:lerp(top,f0,d/C[0]);}
     else{const e=d-C[0],r=smooth(1,14,e);t=f0-G.s*e-(e>55?(e-55)*(e-55)/28:0)+r*rb[0]*2*(vnoise(v*rb[1]+G.e,e*rb[2])-0.5);}
-    const g=smax(y,t,NL.toe),up=smooth(0.15,1.2,g-y);if(g>y){y=g;}if(up>0){o.n=Math.max(o.n,up);o.bare=Math.max(o.bare,up);o.sub=lerp(o.sub,d>C[0]?0.8:0.96,up);o.k=1;}
+    const g=smax(y,t,NL.toe),up=Math.max(smooth(0.15,1.2,g-y),d>6?smooth(4.5,1.5,h-t):0);if(g>y){y=g;}if(up>0){o.n=Math.max(o.n,up);o.bare=Math.max(o.bare,up);o.sub=lerp(o.sub,d>C[0]?0.8:0.96,up);o.k=1;}
     if(d>6&&y===h||up<1&&d>6)o.sand=Math.max(o.sand,smooth(26,4,h-t)*0.9);}
   let e0=-1e9,rise=0,old=0,side=0,cut=0;for(let q=0;q<L.t.length;q++){const [T,a,b]=L.t[q],P=T.p;let e=-1e9,w=T.w;for(let k=a;k<=b;k++){const ax=P[k*3],az=P[k*3+1],ux=P[k*3+3]-ax,uz=P[k*3+4]-az,l2=ux*ux+uz*uz,t=clamp(((x-ax)*ux+(z-az)*uz)/l2,0,1),dx=x-ax-ux*t,dz=z-az-uz*t,s=P[k*3+2]+t*NL.tongue.step,wd=T.w*(0.82+0.36*vnoise(s/33+T.e,T.e)+0.22*smooth(T.L-3.2*T.w,T.L-T.w,s)),r=wd-Math.sqrt(dx*dx+dz*dz);if(r>e){e=r;w=wd;}}
     for(const c of T.lobe){const r=c[2]-Math.hypot(x-c[0],z-c[1]);if(r>e){e=r;w=c[2];}}
     e+=1.5*(vnoise(x/7+T.e,z/7)-0.5);if(e>e0)e0=e;if(e<=0)continue;const k=T.T*0.8,u=Math.min(1,e/k),up=T.T*(0.86*Math.sqrt(1-(1-u)*(1-u))+0.14*(1-Math.pow(1-Math.min(1,e/w),2)))*(w<T.w*0.8?0.75:1);if(up>rise){rise=up;old=T.old;side=smooth(0.3,0.62,e/w);}}
-  if(NL_TB&&rise>0)for(let q=0;q<L.t.length;q++){const T=L.t[q][0],U=T.tube;if(!U)continue;nlOn(T,L.t[q][1],L.t[q][2],x,z);const s=NL_S.s;if(s<U.s0-2||s>U.s1+(U.end?20:9))continue;const c=smooth(U.r+1.3,U.r+0.3,NL_S.d)*smooth(U.s0-2,U.s0+5,s)*(U.end?1:smooth(U.s1+9,U.s1+2,s));if(c>cut){cut=c;}}
+  if(NL_TB&&rise>0)for(let q=0;q<L.t.length;q++){const T=L.t[q][0],U=T.tube;if(!U)continue;nlOn(T,L.t[q][1],L.t[q][2],x,z);const s=NL_S.s;if(s<U.s0-2||s>U.s1+(U.end?20:9))continue;const c=smooth(U.r+2.6,U.r+1.4,NL_S.d)*smooth(U.s0-2,U.s0+5,s)*(U.end?1:smooth(U.s1+9,U.s1+2,s));if(c>cut){cut=c;}}
   if(cut>0)rise=lerp(rise,Math.min(rise,NL.tube.fill),cut);
   if(e0>-NL.sand[0]&&e0<=0)o.sand=Math.max(o.sand,smooth(-NL.sand[0],-NL.sand[1],e0));
   if(rise>0){const c=NL.tongue.top,g=y+rise,up=smooth(0.1,1,rise);y=g>c?Math.max(y,c-0.25*Math.exp(c-g)):g;o.n=Math.max(o.n,up);o.bare=lerp(o.bare,old?1-side:1,up);o.sub=lerp(o.sub,0.97,up);if(old)o.age=lerp(1.2,2.6,up);o.sand*=1-up;if(cut>0){const c=smooth(0.8,1,cut);o.n*=1-c;o.bare*=1-c;o.sand=Math.max(o.sand,c);}o.k=1;}
+  if(e0>-3.4&&cut<=0&&y<-1){const u=smooth(-3.4,-1,e0)*(1-o.n);o.n+=u;o.bare=lerp(o.bare,1,u);o.sub=lerp(o.sub,0.85,u);o.sand*=1-u;o.k=1;} // what has broken off its side lies along the foot, so the black ends on level ground and not half way up
   if(o.sand>0){o.sand*=smooth(-3.5,-6.5,y);if(o.sand>0)o.k=1;}
   o.h=y;return o;}
 // the records: shaped, the buried struck, the rest kept if their foot reaches the world; the floor's grid over the world and every kept record's land.
