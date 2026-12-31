@@ -125,6 +125,7 @@ function solidPush(p,pad,vel,extra,noPad,own){ // own (v11.52): only extra's has
         }
       }
     }
+    if(CC.on&&ccBody(p,pad,vel))moved=true; // v11.NNN: the column coast's (columns.js)
     if(!moved)break;any=true;
   }
   return any;
