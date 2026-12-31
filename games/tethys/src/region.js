@@ -882,8 +882,8 @@ const CC={on:true,places:[{id:'coast',isle:'m168',at:[1775,1560],dir:[0.735,0.67
     end:-300,fade:[-400,-545], // inland of `end` no rock shows, it is all ground; over `fade` its top comes down to the land's own
     face:[[80,72],[20,36],[-40,18],[-130,12],[-210,8],[-270,3.5],[-305,0]],bank:0.5, // how much of its side stands bare over the bank, by u; how steep the bank is
     sad:[82,142,178,238,19], // the waist: the crust has gone from it, a dip in the top as deep as this
-    corner:[286,24,[27,14.5]], // the north-east corner has fallen, as one, to two great steps: from which u, from which v, how high
-    stair:{p:[[288,-44],[338,-104],[402,-158],[468,-206]],w:[38,34,28,15],h:[[30,50],[17,58],[8.2,60],[5.4,44],[2,30],[-1.5,30]]}, // where it goes down into the sea: its line, half its width; the great steps, how high and how long
+    corner:[208,40,[27,14.5]], // the north-east corner has fallen, as one, to two great steps: from which u, from which v, how high
+    stair:{p:[[288,-44],[338,-104],[402,-158],[468,-206]],w:[38,34,28,15],way:7,h:[[30,50],[17,58],[8.2,60],[5.4,44],[2,30],[-1.5,30]]}, // where it goes down into the sea: its line, half its width; how far to each side of the line its low steps can be climbed; the great steps, how high and how long
     stacks:[[400,92,14,39],[342,138,11,28],[374,126,6,12],[428,74,5,7]], // what stands off it by itself: u, v, how wide (half), how high
     }],
   p:3.6,jit:0.3,             // from one column's middle to the next, and how far off the lattice one may be, in parts of that
@@ -916,7 +916,7 @@ function ccBig(F,g){const n=(g.i&7)*8+(g.j&7),B=CC_M[n];if(B&&B.i===g.i&&B.j===g
 let CC_K=0,CC_T=0;
 function ccCol(F,u,v,i,j){CC_K=0;const T=CC_T=ccTop(F,u,v),d0=ccInside(F.rim,u,v);
   if(u<F.end){if(d0>0){CC_K=3;return T;}return -1e3;}if(d0>CC.far){CC_K=2;return T;}
-  let h=-1e3;const inl=smooth(40,-40,u);
+  let h=-1e3,up=false;const inl=smooth(40,-40,u);
   if(d0>-48){const g=ccGroup(CC.big,11,u,v),B=ccBig(F,g),gu=B.u,gv=B.v,a=B.a,b=B.b,c=B.c,e=B.e,gd=B.d,off=(a-0.5)*ccPush1(F,u)*smooth(36,14,gd),d=d0+off,s=ccGroup(CC.step,31,u,v),k1=ccH(s.i,s.j,41),k2=ccH(s.i,s.j,42);
     if(d>0){CC_K=2;h=T; // a big group stands whole, or has broken off as one, to one level; its edge gives way a small group at a time, and then by metres
       const fell=gu>F.corner[0]&&gv>F.corner[1];
@@ -925,12 +925,14 @@ function ccCol(F,u,v,i,j){CC_K=0;const T=CC_T=ccTop(F,u,v),d0=ccInside(F.rim,u,v
       else if(d<8&&k1<0.2){CC_K=1;h=T-(k2<0.5?4:9)*(1-0.6*inl);}}
     // at its foot some of what broke off still stands, in steps down and outward
     else if(inl<0.5){const w=e<0.45?0:lerp(10,26,c),out=-d;if(out<w){CC_K=1;h=out<w*0.4?(b<0.5?11:6.5):out<w*0.7?1.8:-6;if(k1<0.25)h-=3.5;}else if(out<w+14&&k1<0.5){CC_K=1;h=k2<0.5?-11:-17-out*0.2;}}
-    // inland it is the bank a second step comes out of
-    else if(e<0.5&&d0<-9&&d0>-19){CC_K=1;h=ccBank(F,u,v,T,-9)+0.5+(k1<0.3?-1.6:0);}}
+    // inland it is the bank a second step comes out of, one level to a group
+    else if(e<0.5&&gu<-50&&d0<-9&&d0>-19){CC_K=1;h=ccBank(F,gu,gv,T,-9)+0.8+(k1<0.3?-1.6:0);}}
   // the way down into the sea: great steps, each many columns wide and long, their edges a small group's
-  if(ccStair(F,u,v)<CC.step){const D=ccGroup(CC.step,61,u,v);if(ccStair(F,D.u,D.v)<0){const t1=ccH(D.i,D.j,62),t2=ccH(D.i,D.j,63),H=F.stair.h;let m=CC_S[2]+(t1-0.5)*10+(CC_S[0]>CC_S[1]*0.74?26:0),k=0;while(k<H.length-1&&m>H[k][1]){m-=H[k][1];k++;}let e=H[k][0];if(e<7&&t2<0.4)e-=7;else if(t2>0.86)e-=Math.min(2.6,e*0.3);if(e<T&&(e>h||h<=-999)){h=e;CC_K=1;}}}
+  if(ccStair(F,u,v)<CC.step){const way=CC_S[0]<F.stair.way,sl=CC_S[2],D=ccGroup(CC.step,61,u,v);if(ccStair(F,D.u,D.v)<0){const t1=ccH(D.i,D.j,62),t2=ccH(D.i,D.j,63),H=F.stair.h;let m=CC_S[2]+(t1-0.5)*10+(CC_S[0]>CC_S[1]*0.74?26:0),k=0;while(k<H.length-1&&m>H[k][1]){m-=H[k][1];k++;}let e=H[k][0];if(e<7&&t2<0.4)e-=7;else if(t2>0.86)e-=Math.min(2.6,e*0.3);
+    if(way){let q=sl,n=0;while(n<H.length-1&&q>H[n][1]){q-=H[n][1];n++;}if(n>1&&n<H.length-1){const r=H[n][0]-H[n+1][0],c=Math.ceil(r/1.1),s=Math.floor((H[n][1]-q)/4.2);up=true;e=s<c-1?H[n+1][0]+(s+1)*r/c:H[n][0];}} // up the middle of the low ones a body can climb: their edges are broken into small rises there
+    if(e<T&&(e>h||h<=-999)){h=e;CC_K=1;}}}
   for(const S of F.stacks){const r=Math.hypot(u-S[0],v-S[1])/S[2]*(0.86+0.3*vnoise(u/7+S[0],v/7));if(r<1.5){const s=ccGroup(CC.step*0.8,71,u,v),k1=ccH(s.i,s.j,72),e=r<1?S[3]*(r>0.55&&k1<0.4?0.62:1):k1<0.5?-7-9*(r-1):-1e3;if(e>h){h=e;CC_K=1;}}}
-  if(CC_K===1){const one=ccH(i,j,51);h-=one<0.05?1.5:one<0.3?0.45:0;if(h<CC.deep+3){CC_K=0;return -1e3;}} // and the single ones: most stand level with the next
+  if(CC_K===1){const one=ccH(i,j,51);if(!up)h-=one<0.05?1.5:one<0.16?0.45:0;if(h<CC.deep+3){CC_K=0;return -1e3;}} // and the single ones: most stand level with the next
   return h;}
 // the bank under the bare side: at d m inside the edge (under 0 outside)
 const ccBank=(F,u,v,T,d)=>{const o=Math.max(0,-d);return T-ccFace(F,u,v)-F.bank*(Math.sqrt(o*o+36)-6);};
@@ -956,7 +958,7 @@ function ccAt(x,z,h){if(CC_L===null)ccAll();for(const G of CC_L){const F=G.F,X=x
   }
   return h;}
 // the top a body can stand on at (x, z): the column's there, -1e3 where there is none
-function ccFloor(x,z){if(CC_L===null)ccAll();for(const G of CC_L){const F=G.F,X=x-F.at[0],Z=z-F.at[1],u=X*F.dir[0]+Z*F.dir[1],v=X*F.dir[1]-Z*F.dir[0];if(u<F.end||u<G.U[0]||u>G.U[1]||v<G.V[0]||v>G.V[1])continue;if(ccCell(G,u,v)&&CC_A.t.k[CC_A.e])return CC_A.t.top[CC_A.e];}return -1e3;}
+function ccFloor(x,z){if(CC_L===null)ccAll();for(const G of CC_L){const F=G.F,X=x-F.at[0],Z=z-F.at[1],u=X*F.dir[0]+Z*F.dir[1],v=X*F.dir[1]-Z*F.dir[0];if(u<F.end||u<G.U[0]||u>G.U[1]||v<G.V[0]||v>G.V[1])continue;if(ccCell(G,u,v)&&CC_A.t.k[CC_A.e])return CC_A.t.k[CC_A.e]===1?CC_A.t.top[CC_A.e]:ccTop(F,u,v)+0.12;}return -1e3;}
 // the records: shaped, the buried struck, the rest kept if their foot reaches the world; the floor's grid over the world and every kept record's land.
 // v11.106 (GLOBE §10.1 step 4, the world to ±WHALF): in two passes, so the old square's records are v11.102's to the bit — first the members
 // that reach the old square (HALF + 2 km, as v11.102–105 built them: the same list, order, rng and noise seeds), then the rest that reach the

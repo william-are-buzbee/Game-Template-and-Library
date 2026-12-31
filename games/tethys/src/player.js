@@ -293,10 +293,10 @@ function updatePlayer(dt){
   // // carried by the current (chunks.js); not a walker with its feet on the ground (v11.78, as the world's floor creatures hold on)
   const hx0=P.vel.x,hy0=P.vel.y,hz0=P.vel.z,wx0=P.pos.x,wy0=P.pos.y,wz0=P.pos.z;contactK=0;const pad=bodyPush(P.pos,P.vel,P.g.quaternion,C.size*0.7,0.9,0.5);P.hitFl=contactK&1;P.hitRk=contactK&2; // rock and pads first (centre, nose and tail), then the floor has the last word
   // floor: gentle slopes clamp you up, steep walls push you back
-  const clr=C.legs||C.flies?C.clear:1.1;let fh=groundAt(P.pos.x,P.pos.z)+clr;P.grounded=false;const vy0=P.vel.y; // v11.78: a legged body stands at its kind's clearance
+  const clr=C.legs||C.flies?C.clear:1.1;let fh=floorAt(P.pos.x,P.pos.z,P.pos.y)+clr;P.grounded=false;const vy0=P.vel.y; // v11.78: a legged body stands at its kind's clearance
   if(P.pos.y<fh){
-    const gx=(groundAt(P.pos.x+1,P.pos.z)-groundAt(P.pos.x-1,P.pos.z))*0.5,gz=(groundAt(P.pos.x,P.pos.z+1)-groundAt(P.pos.x,P.pos.z-1))*0.5,gl=Math.hypot(gx,gz);
-    if(gl>1.2){const pen=fh-P.pos.y,k=pen/(gl*gl);P.pos.x-=gx*k;P.pos.z-=gz*k;const vn=(P.vel.x*gx+P.vel.z*gz)/gl;if(vn>0){P.vel.x-=gx/gl*vn;P.vel.z-=gz/gl*vn;}fh=groundAt(P.pos.x,P.pos.z)+clr;if(P.pos.y<fh){P.pos.y=fh;P.grounded=true;}}
+    const y0=P.pos.y,gx=(floorAt(P.pos.x+1,P.pos.z,y0)-floorAt(P.pos.x-1,P.pos.z,y0))*0.5,gz=(floorAt(P.pos.x,P.pos.z+1,y0)-floorAt(P.pos.x,P.pos.z-1,y0))*0.5,gl=Math.hypot(gx,gz);
+    if(gl>1.2){const pen=fh-P.pos.y,k=pen/(gl*gl);P.pos.x-=gx*k;P.pos.z-=gz*k;const vn=(P.vel.x*gx+P.vel.z*gz)/gl;if(vn>0){P.vel.x-=gx/gl*vn;P.vel.z-=gz/gl*vn;}fh=floorAt(P.pos.x,P.pos.z,P.pos.y)+clr;if(P.pos.y<fh){P.pos.y=fh;P.grounded=true;}}
     else{P.pos.y=fh;if(P.vel.y<0)P.vel.y*=-0.2;P.grounded=true;}
   }
   else if((C.legs||(C.flies&&sub<0.5))&&!flying&&P.wasGrounded&&!(P.hopT>0)&&!P.dead&&P.pos.y-fh<WALK.step*Math.max(0.8,C.size)){P.pos.y=fh;if(P.vel.y<0)P.vel.y=0;P.grounded=true;} // v11.78: a walker keeps its feet down a step; a deeper drop is a ledge and it falls
@@ -344,7 +344,7 @@ function camFrame(dt){ // the camera, once a frame (v11.210, step.js): not stepp
   const arm=camArm(C),lift=arm*CAM_LIFT; // the third-person arm and how far above the body's line it sits — a share of the arm, so a 21 m sickle is looked down on as much as a 3 m finback (v11.79: 1.4 m flat put the camera on the body's own axis, "positioned exactly behind … like I was driving a racecar")
   if(P.fp){const nose=(P.b&&P.b.F?P.b.F.nose*P.g.scale.x:C.size)+FP_AHEAD;T2.copy(bp).addScaledVector(bodyFwd(P,T1),nose);} // at the nose, along the body
   else{T2.copy(bp).addScaledVector(fwd,-arm).addScaledVector(UP,lift);if(P.fl.on)T2.addScaledVector(P.vel,CAM_FLY); /* v11.371: the camera eases after the body at 8/s, an eighth of a second behind: at a dive's 40 m/s the body left the frame */ // v11.48: CAM_K.arm from the readout's tuner
-  const ch=groundAt(T2.x,T2.z)+1.0;if(T2.y<ch)T2.y=ch;}
+  const ch=floorAt(T2.x,T2.z,T2.y)+1.0;if(T2.y<ch)T2.y=ch;}
   // camAbove is which side the camera's natural spot is on, with hysteresis: it flips CAM_FLIP past the wave and never within CAM_DWELL of
   // the last flip (a wave passing the spot is not a reason to change the light). Since v11.42 it drives only the light's crossfade, the sound
   // and the water's own things (updateAtmosphere): the fog and the surface's look are decided per fragment, so the camera itself is no longer
