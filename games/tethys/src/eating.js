@@ -31,7 +31,7 @@ function facesOf(b,spec,want){const A=[],pa=b.body.geometry.attributes.position.
     for(const n of r.nodes)n.traverse(o=>{if(!o.isMesh||(r.rig&&r.rig.mesh===o))return;const q=o.geometry.attributes.position.array,e=placeIn(o,b.g,m4);for(let i=0;i<q.length;i+=3)A.push(e[0]*q[i]+e[4]*q[i+1]+e[8]*q[i+2]+e[12],e[1]*q[i]+e[5]*q[i+1]+e[9]*q[i+2]+e[13],e[2]*q[i]+e[6]*q[i+1]+e[10]*q[i+2]+e[14]);});});
   return A;}
 // N slices across a heap of faces along an axis (0 x, 1 y, 2 z): each one's half widths on the other two axes, its middle, and the share of the volume up to it
-function slicesOf(A,ax,N){const u=ax===0?1:0,w=ax===2?1:2;let z0=Infinity,z1=-Infinity;for(let i=ax;i<A.length;i+=3){if(A[i]<z0)z0=A[i];if(A[i]>z1)z1=A[i];}
+function slicesOf(A,ax,N){const u=ax===0?1:0,w=ax===2?1:2;let z0=Infinity,z1=-Infinity;for(let i=ax;i<A.length;i+=3){if(A[i]<z0)z0=A[i];if(A[i]>z1)z1=A[i];}if(!A.length)z0=z1=0; // no faces (the shapes of the tests' stub): a point, and not a length that is no number, which would be the body's place a step later
   const S={ax:ax,u:u,w:w,N:N,z0:z0,z1:z1,dz:(z1-z0)/N,a:new Float64Array(N),b:new Float64Array(N),ca:new Float64Array(N),cb:new Float64Array(N),vol:new Float64Array(N+1)};
   for(let k=0;k<N;k++){const z=z0+(k+0.5)*S.dz;let u0=Infinity,u1=-Infinity,w0=Infinity,w1=-Infinity;
     for(let i=0;i<A.length;i+=9)for(let e=0;e<3;e++){const p=i+e*3,q=i+((e+1)%3)*3,d0=A[p+ax]-z,d1=A[q+ax]-z;if((d0<0)===(d1<0))continue;const f=d0/(d0-d1),x=A[p+u]+(A[q+u]-A[p+u])*f,y=A[p+w]+(A[q+w]-A[p+w])*f;if(x<u0)u0=x;if(x>u1)u1=x;if(y<w0)w0=y;if(y>w1)w1=y;}
@@ -44,7 +44,7 @@ function hullOf(c){const b=c.b,key=b.body.geometry,h0=HULL.get(key);if(h0)return
   if(core==='chain'){const q=b.rigs[0].chains[0],r=q.rr[1]||q.rr[0]||0.2;H={N:3,z:[-r,0,r],a:[r,r,r],b:[r,r,r],cy:[0,0,0],box:0,am:r,bm:r,r:r,L:spec.core.L||8,Lc:r*3,R:r*2,zm:0,rolls:[HPI,-HPI],p0:-0.5,r0:HPI,chain:true};HULL.set(key,H);return H;}
   const A=facesOf(b,spec,k=>k==='core'||k==='shell'||k==='plates'||k==='valves'&&core!=='shield'),S=slicesOf(A,2,N);let m=0,R=0,vb=0,va=0;
   for(let k=0;k<N;k++){const z=S.z0+(k+0.5)*S.dz;if(Math.max(S.a[k],S.b[k])>Math.max(S.a[m],S.b[m]))m=k;R=Math.max(R,len3(z,S.a[k]+Math.abs(S.ca[k]),S.b[k]+Math.abs(S.cb[k])));va+=S.a[k];vb+=S.b[k];}
-  const L=S.z1-S.z0,shell=b.cover[0]==='shell'&&cl==='ringmouths',cone=shell&&spec.parts.some(p=>p.kind==='shell'&&p.style==='cone'),legs=spec.parts.some(p=>p.kind==='legs');
+  const L=Math.max(0.05,S.z1-S.z0),shell=b.cover[0]==='shell'&&cl==='ringmouths',cone=shell&&spec.parts.some(p=>p.kind==='shell'&&p.style==='cone'),legs=spec.parts.some(p=>p.kind==='legs');
   let zm=0;for(let k=0;k<N;k++)zm+=(S.vol[k+1]-S.vol[k])*(S.z0+(k+0.5)*S.dz);if(Math.abs(zm)<L*0.08)zm=0; // its middle by its weight
   H={N:N,zm:zm,z:Array.from({length:N},(_,k)=>S.z0+(k+0.5)*S.dz),a:Array.from(S.a),b:Array.from(S.b),cy:Array.from(S.cb),box:cl==='hingeshells'?0.3:0,am:S.a[m],bm:S.b[m],r:Math.max(0.02,vb/N),L:L,Lc:L,R:R,rolls:[2.1,-2.1],p0:-0.35,r0:2.1,chain:false};
   if(cl==='drifters'){H.rolls=[0];H.r0=0;H.p0=0;}                                     // a bell or a float the way it swam, only slower
