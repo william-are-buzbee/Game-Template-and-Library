@@ -84,11 +84,12 @@ function nlBuild(b){const rg=mulberry(b.seed^0x1a7a),M=rbMesh(),S=[],t=nlTone(rg
   else if(b.v===3)for(const q of b.B)nlRock(M,rg,S,q[0],q[1]+q[3]*0.22,q[2],q[3],nlTone(rg));
   else if(b.v===4)for(const q of b.B)nlPillow(M,rg,S,q[0],q[1],q[2],q[3],q[4],q[5],q[6],q[7],nlTone(rg));
   else if(b.v===5)F=nlArch(M,rg,S,b.l,b.a,b.w,b.top,b.low,b.th,t);
+  else if(b.v===7)lfShell(M,rg,S,b);
   else if(b.v===6)nlRoof(M,rg,S,b.A,b.Z,b.ea,b.eb,b.dk,nlTone(rg));
   return {M:M,S:S,F:F};}
-function nlEach(x0,z0,x1,z1,fn){if(!NLR.on||NL_C===null||x1<NL_B[0]||x0>NL_B[2]||z1<NL_B[1]||z0>NL_B[3])return;for(const D of NL_C){if(D.x<x0-820||D.x>x1+820||D.z<z0-820||D.z>z1+820)continue;const G=D.g||nlMake(D);if(G.ok)for(const b of nlLay(G))if(b.x+b.R>x0&&b.x-b.R<x1&&b.z+b.R>z0&&b.z-b.R<z1)fn(b);}}
+function nlEach(x0,z0,x1,z1,fn){lfEach(x0,z0,x1,z1,fn);if(!NLR.on||NL_C===null||x1<NL_B[0]||x0>NL_B[2]||z1<NL_B[1]||z0>NL_B[3])return;for(const D of NL_C){if(D.x<x0-820||D.x>x1+820||D.z<z0-820||D.z>z1+820)continue;const G=D.g||nlMake(D);if(G.ok)for(const b of nlLay(G))if(b.x+b.R>x0&&b.x-b.R<x1&&b.z+b.R>z0&&b.z-b.R<z1)fn(b);}}
 // what stands in the air is the far layer's, as the boulders are, near and far, so a stack is there from as far off as the bench is: the cell only registers its body (block.js rbCell). One mesh to a region, casting its own shadow
-const nlBig=b=>b.v===1||b.v===2||b.v===5;
+const nlBig=b=>b.v===1||b.v===2||b.v===5||b.v===7;
 function* nlFar(x0,z0,w,ox,oz,sphere){const V=[];nlEach(x0,z0,x0+w,z0+w,b=>{if(nlBig(b)&&b.x>=x0&&b.x<x0+w&&b.z>=z0&&b.z<z0+w)V.push(b);});if(!V.length)return null;let n=0,q=0;for(const b of V){n+=(b.g||rbMade(b)).M.p.length;yield;}
   const pos=new Float32Array(n),nor=new Float32Array(n),col=new Float32Array(n);for(const b of V){const M=b.g.M;for(let i=0;i<M.p.length;i+=3){pos[q+i]=M.p[i]+b.x-ox;pos[q+i+1]=M.p[i+1]+b.y;pos[q+i+2]=M.p[i+2]+b.z-oz;}nor.set(M.n,q);col.set(M.c,q);q+=M.p.length;}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('normal',new THREE.BufferAttribute(nor,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));
