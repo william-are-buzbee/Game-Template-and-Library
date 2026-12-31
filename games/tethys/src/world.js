@@ -1159,6 +1159,8 @@ function rbAt(x,z){const o=RB_A;o.up=0;o.sand=0;o.shade=1;o.in=false;o.cup=false
     const e=b.R+lerp(RB.halo[0],RB.halo[1],vnoise(x*0.13+b.seed%97,z*0.13+31))*(0.5+0.5*smooth(2,6,b.R))*(b.k===7?0.5:1);o.sand=Math.max(o.sand,smooth(e,e-2.2,d)*(b.k===2?1:smooth(b.f,b.f*1.5,d))*smooth(0.42,0.24,b.sl));
     if(d<b.R*1.15){o.shade=Math.min(o.shade,lerp(RB.shade,1,b.k===2?Math.max(smooth(b.R*0.74,b.R*1.12,d),smooth(b.hr*1.5,b.hr*0.45,Math.hypot(dx-b.hx,dz-b.hz))):smooth(b.R*0.42,b.R*1.15,d)));if(d<b.R)o.in=true;}}
   return o;}
+// rbAt's in or cup, asked for those alone (v11.NNN): what grows asks it at some hundred thousand spots of a cell, and has no use for the sand and the shade
+function rbIn(x,z){if(!RB.on||RB_OFF)return false;const L=rbHere(x,z);for(let n=0;n<L.length;n++){const b=L[n],dx=x-b.x,dz=z-b.z,w=rbWide(b),d2=dx*dx+dz*dz,k=b.k;if(d2>=w*w)continue;if(k===4){if(rbCanyonIn(b,x,z,-0.5))return true;}else if(k===9){if(osUnder(b,x,z)>-3.5)return true;}else{const r=k===8?b.R*0.9:k===6?b.R-RB.cup.wall*0.6+2.6:b.R;if(d2<r*r)return true;}}return false;}
 // steepness into the substrate: a steep face is bare rock whatever lies around it (sl is |grad h|)
 // ---------- the rock (v11.396, ROCKS.md) ----------
 // What rock the ground at a spot is, from its height and its fields, and its bare colour. One rule for every rock drawn: terrainColor's cliffs, rubble and bare
