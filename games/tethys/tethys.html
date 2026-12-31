@@ -285,7 +285,7 @@ body.crvcam #compass,body.crvcam #biome{opacity:0!important}
 <div id="holdline"><i></i></div>
 <canvas id="spark" class="layer"></canvas>
 <div id="stats"></div>
-<script>window.TETHYS_BUILD={v:"v11.468",wh:"0c5ed8e7e41b911f"};</script>
+<script>window.TETHYS_BUILD={v:"v11.470",wh:"d9108d03fe445bd2"};</script>
 <script>
 // loader.js — the page's loader, in tethys.html only, outside the game's bundle and before it: three.js and the world cache fetched side by side, then the
 // game. Since v11.215 (three.js-ready) three.js is loaded as a module — every release after r160 is only that — with import(); its exports are copied onto
@@ -13547,7 +13547,7 @@ const FLORA = [
   // rock (the four forms above; one placement rule, chunks.js settleOn; DESIGN Structures, "Where rock goes" — v11.19). The block:
   // the fan's boulder field and the rift arms' rubble (young), a scatter on bare rock that a block can rest on (sub; maxSlope 1.2:
   // nothing sits on a face), a few on sand and mud, and talus — blocks at the foot of a face (`face`: the ground rises 6 within 14),
-  // which is where the risers, the scarp, the dike flanks and the rim shed to
+  // which is where the risers, the scarp, the dike flanks and the rim shed to. The sea's only: over LROCK.h0 (3 m) the land's blocks are far.js landRocks' (v11.470)
   rock('boulder', null, {farRock: true, s: [1, 4.5], sink: 0.35, tilt: true, maxSlope: REST_SLOPE, rest: REST_SLOPE, per: 110, env: {sub: [0.55, 0.78], young: [0.6, 1]}}), // a slide's boulder field, its chute and its fan's, one every ~16 m (v11.284: per 330 and young from 0.4 to v11.283, ours' fan's and the pit's — a fan's blocky half is hundreds of km², and at 330 a place on it asked 2M triangles of the GPU for its boulders alone; the drape buries the small first)
   rock('boulder2', null, {farRock: true, s: [1, 4], sink: 0.35, tilt: true, maxSlope: REST_SLOPE, rest: REST_SLOPE, per: 60, env: {sub: [0.72, 1]}}), // the odd block on bare rock
   rock('boulder3', null, {farRock: true, s: [1, 3.5], sink: 0.45, tilt: true, maxSlope: REST_SLOPE, rest: REST_SLOPE, per: 12, env: {sub: [0.05, 0.5]}}), // the odd one on sand and mud
@@ -17936,6 +17936,37 @@ const FROCK=FLORA.filter(f=>f.farRock),rockCache=new Map(),ROCK_YIELD=16,RK_F=ne
 // the coarse look (RK_*): a cell's 13×13 lattice at 18 m, each point's tolerance of each entry, and each quad's best of its corners; a try
 // whose quad's best + RK_M is under its draw costs no sample() — the sand under the bare-rock blocks, the deep's mud, the meadows (most of the
 // world: 2,466 tries a cell, three samples each, were 3–20 ms of it); every other try is judged by the point's own sample(), as before
+// ---------- loose rock on land (v11.470, ROCKS.md "Loose rock on land") ----------
+// The person, 30 Dec 2026, of black blocks strewn evenly over yellow hills: "is it normal for there to be these black rocks everywhere … Where do they concentrate and how do you distribute them properly? It's starting to look like deer poop".
+// To v11.463 the land had the sea floor's four entries: where they stood was read from the sea's sediment (`sub`, which means nothing in air), and the talus' "face" was any ground rising 6 m in 14, a grass hill of 23°: 98 in
+// 100 of them had no cliff over them. Now a block on land has a cause, one of four, and where none is there is none:
+// fall — it broke from a wall (steeper than `wall`) and ran down it by the steepest way until the line back up to where it broke is as low as its friction: 26°, the mean USGS measured from the talus' top to the farthest boulders
+//   in Yosemite (OFR 98-467), for the largest, to 38°, loose rock's rest, for the small. So they gather under a wall, in cones below its grooves, the big ones farthest out;
+// wash — rain has taken the soil from round it and left it: in gullies, stream beds and at a slope's foot (the ring at R stands `cc` over the point), in runs and gaps (`n`), never on a crest;
+// flow — lava still too young for soil is rubble itself, in clumps, until it has grown over (`dev`, world.js woodAt's development: rain is faster than drought);
+// surf — on a coast the waves strike, thrown up the shore as high as they reach.
+// h0: under it the sea's own rule, as it was. ha: how many a hectare tries, where its cause is whole. s, D: sizes, few large and many small (a broken rock's, a power law; a flow's own rubble the coarser). q: how far its colour goes to the ground's under it (dust, lichen, its own rust).
+const LROCK={h0:3,fall:{D:2.1,wall:0.95,ha:70,step:6,run:200,rest:[0.49,0.78],to:-1.5,s:[0.7,4.2],q:0.35},wash:{D:2.1,ha:110,R:12,cc:[0.6,2.4],up:[1,4],n:0.013,s:[0.45,2.2],q:0.55},flow:{D:1.1,ha:44,dev:[3.1,2.2],n:0.021,s:[0.9,4.5],q:0.55},surf:{D:1.6,ha:26,h:[8.5,4],expo:[0.35,0.7],s:[0.7,3],q:0.5}};
+const LR_E={fall:rock('scree',null,{sink:0.3,tilt:true,rest:REST_SLOPE}),wash:rock('washed',null,{sink:0.5,tilt:true,rest:REST_SLOPE}),flow:rock('flowrock',null,{sink:0.35,tilt:true,rest:REST_SLOPE}),surf:rock('surfrock',null,{sink:0.42,tilt:true,rest:REST_SLOPE})},LR_C=new Float32Array(3),LR_FD=new Float32Array(NF);
+// H, Fd: rocksGen0's lattice of the cell
+function* landRocks(i,j,x0,z0,H,L){const G=RK_G,K=LROCK,rng=mulberry((((i*73856093)^(j*19349663)^hashStr('landrock'))>>>0)),A=RK_GS*RK_GS/1e4,HA=CELL*CELL/1e4;let tn=0;
+  const put=(c,x,z,h,big)=>{const f=LR_E[c],C=K[c],a=1-Math.pow(C.s[0]/C.s[1],C.D),sc=C.s[0]*Math.pow(1-(big===undefined?rng():big)*a,-1/C.D),yaw=rng()*TAU;if(!settleOn(bigD,f,x,z,h,sc,yaw,bigH,rng))return false;
+    const sx=f.sx[0]+rng()*(f.sx[1]-f.sx[0]),sz=f.sx[0]+rng()*(f.sx[1]-f.sx[0]);bigD.scale.set(sc*sx,sc,sc*sz);bigD.updateMatrix();const s=sample(x,z,LR_FD),sl=Math.hypot((sampleH(x+STEP,z)-s.h)/STEP,(sampleH(x,z+STEP)-s.h)/STEP);fixF(LR_FD,sl);
+    terrainColor(x,z,s.h,LR_FD,sl,LR_C,0,null);const tc=rockTint(f.tints[Math.floor(rng()*f.tints.length)],s.h,LR_FD),q=C.q,k=0.88+rng()*0.24;L.push({f:f,m:bigD.matrix.clone(),x:x,y:bigD.position.y,z:z,r:sc*Math.max(sx,sz,1),col:[lerp(tc[0],LR_C[0],q)*k,lerp(tc[1],LR_C[1],q)*k,lerp(tc[2],LR_C[2],q)*k]});return true;};
+  // fall: from the walls of the cell, wherever they come to rest (a block may lie in the next cell: its list is still this one's)
+  for(let qb=0;qb<G-1;qb++)for(let qa=0;qa<G-1;qa++){const o=qb*G+qa,a=H[o],b=H[o+1],c=H[o+G],d=H[o+G+1];if(Math.max(a,b,c,d)<K.h0||Math.max(Math.abs(a-b),Math.abs(c-d),Math.abs(a-c),Math.abs(b-d))<0.45*RK_GS)continue;
+    for(let n=Math.floor(K.fall.ha*A*Q.flora+rng());n>0;n--){if(++tn%4===0)yield;let x=x0+(qa+rng())*RK_GS,z=z0+(qb+rng())*RK_GS,h=sampleH(x,z);const u=rng(),w=rng(),E=K.fall,e=2;let gx=(sampleH(x+e,z)-h)/e,gz=(sampleH(x,z+e)-h)/e,g=Math.hypot(gx,gz);if(g<E.wall||h<K.h0)continue;
+      const top=h,fr=lerp(E.rest[1],E.rest[0],clamp(0.75*u+0.25*w,0,1));let run=0,on=false;while(run<E.run){x-=gx/g*E.step;z-=gz/g*E.step;run+=E.step;h=sampleH(x,z);if(h<E.to)break;gx=(sampleH(x+e,z)-h)/e;gz=(sampleH(x,z+e)-h)/e;g=Math.max(Math.hypot(gx,gz),1e-4);if(g<REST_SLOPE*0.95&&top-h<fr*run){on=true;break;}}
+      if(on)put('fall',x,z,h,u);}}
+  // wash: where the lattice is hollow, then by the ground itself
+  const E=K.wash;for(let n=Math.round(E.ha*HA*Q.flora);n>0;n--){const x=x0+rng()*CELL,z=z0+rng()*CELL,u=rng(),a=clamp(Math.round((x-x0)/RK_GS),1,G-2),b=clamp(Math.round((z-z0)/RK_GS),1,G-2),o=b*G+a;if((H[o-1]+H[o+1]+H[o-G]+H[o+G])/4-H[o]<0.15||H[o]<K.h0-3)continue;if(++tn%4===0)yield;
+    const h=sampleH(x,z);if(h<K.h0)continue;let m=0,up=-1e9;for(let k=0;k<8;k++){const q=sampleH(x+FACE_C[k]*E.R,z+FACE_S[k]*E.R);m+=q/8;if(q>up)up=q;}if(u<smooth(E.cc[0],E.cc[1],m-h)*smooth(E.up[0],E.up[1],up-h)*clamp(3.5*(fbm(x*E.n+61,z*E.n+3,2)-0.36),0.12,1))put('wash',x,z,h);}
+  yield;
+  // flow and surf: by the ground's age and by the shore
+  const Fl=K.flow,Su=K.surf;for(let n=Math.round(Fl.ha*HA*Q.flora);n>0;n--){const x=x0+rng()*CELL,z=z0+rng()*CELL,u=rng();if(u>=clamp(4.5*(fbm(x*Fl.n+7,z*Fl.n+29,2)-0.42),0,1))continue;if(++tn%8===0)yield;const s=sample(x,z,LR_FD),h=s.h;if(h<K.h0||LR_FD[FI.lime]>0.5||LR_FD[FI.age]-1.1>Fl.dev[0])continue;
+    const sl=Math.hypot((sampleH(x+STEP,z)-h)/STEP,(sampleH(x,z+STEP)-h)/STEP);if(h>WOOD.spray[0])woodAt(x,z,h,sl,LR_FD,null,0);if(u<clamp(4.5*(fbm(x*Fl.n+7,z*Fl.n+29,2)-0.42),0,1)*smooth(Fl.dev[0],Fl.dev[1],h>WOOD.spray[0]?_wd.dev:LR_FD[FI.age]))put('flow',x,z,h);}
+  let lo=1e9;for(let k=0;k<G*G;k++)lo=Math.min(lo,H[k]);if(lo<Su.h[0])for(let n=Math.round(Su.ha*HA*Q.flora);n>0;n--){const x=x0+rng()*CELL,z=z0+rng()*CELL,u=rng(),a=Math.round((x-x0)/RK_GS),b=Math.round((z-z0)/RK_GS);if(H[b*G+a]>Su.h[0]+8||H[b*G+a]<-8)continue;if(++tn%8===0)yield;const h=sample(x,z,LR_FD).h;if(h<K.h0||h>Su.h[0])continue;if(u<smooth(Su.h[0],Su.h[1],h)*smooth(Su.expo[0],Su.expo[1],LR_FD[FI.expo])*(1-0.8*LR_FD[FI.lime]))put('surf',x,z,h);}
+}
 function* rocksGen(i,j){return yield* rbStep(rocksGen0(i,j),true);}
 function* rocksGen0(i,j){
   const ck=ckey(i,j);let L=rockCache.get(ck);if(L)return L;L=[];
@@ -17944,7 +17975,8 @@ function* rocksGen0(i,j){
   for(let b=0;b<G;b++)for(let a=0;a<G;a++){const k=b*G+a,sl=Math.hypot((RK_H[b*G+Math.min(a+1,G-1)]-RK_H[b*G+Math.max(a-1,0)])/((Math.min(a+1,G-1)-Math.max(a-1,0))*RK_GS),(RK_H[Math.min(b+1,G-1)*G+a]-RK_H[Math.max(b-1,0)*G+a])/((Math.min(b+1,G-1)-Math.max(b-1,0))*RK_GS)),fv=fixF(RK_FG.subarray(k*NF,(k+1)*NF),sl);
     for(let e=0;e<NE;e++){const w=envW(FROCK[e].env,RK_H[k],sl,fv);if(w<=0)continue;for(let qb=Math.max(0,b-1);qb<=Math.min(G-2,b);qb++)for(let qa=Math.max(0,a-1);qa<=Math.min(G-2,a);qa++){const q=(qb*(G-1)+qa)*NE+e;if(w>RK_Q[q])RK_Q[q]=w;}}}
   for(let qb=0;qb<G-1;qb++)for(let qa=0;qa<G-1;qa++){let lo=1e9,hi=-1e9;for(let b=qb;b<=qb+1;b++)for(let a=qa;a<=qa+1;a++)lo=Math.min(lo,RK_H[b*G+a]);for(let b=Math.max(0,qb-1);b<=Math.min(G-1,qb+2);b++)for(let a=Math.max(0,qa-1);a<=Math.min(G-1,qa+2);a++)hi=Math.max(hi,RK_H[b*G+a]);RK_R[qb*(G-1)+qa]=hi-lo;} // the rise round each quad: a face (talus) wants f.face[1] within f.face[0] of the point
-  for(let e=0;e<NE;e++){const f=FROCK[e],rng=mulberry((((i*73856093)^(j*19349663)^hashStr(f.id))>>>0)),tries=Math.round((f.per||0)*Q.flora),maxSlope=f.maxSlope!==undefined?f.maxSlope:0.9;
+  let top=-1e9,low=1e9;for(let k=0;k<G*G;k++){top=Math.max(top,RK_H[k]);low=Math.min(low,RK_H[k]);}
+  if(low<LROCK.h0+9)for(let e=0;e<NE;e++){const f=FROCK[e],rng=mulberry((((i*73856093)^(j*19349663)^hashStr(f.id))>>>0)),tries=Math.round((f.per||0)*Q.flora),maxSlope=f.maxSlope!==undefined?f.maxSlope:0.9;
     for(let n=0;n<tries;n++){
       if(++tn%ROCK_YIELD===0)yield;
       const x=x0+rng()*CELL,z=z0+rng()*CELL,u=rng();
@@ -17958,9 +17990,11 @@ function* rocksGen0(i,j){
       const sx=f.sx?f.sx[0]+rng()*(f.sx[1]-f.sx[0]):1,sz=f.sx?f.sx[0]+rng()*(f.sx[1]-f.sx[0]):1;bigD.scale.set(sc*sx,sc,sc*sz);bigD.updateMatrix();
       let tc=f.tints[Math.floor(rng()*f.tints.length)];if(f.tints===ROCKT)tc=rockTint(tc,h,RK_F); // v11.396
       const ja=0.85+rng()*0.25,jb=0.85+rng()*0.25,jc=0.85+rng()*0.25,gr=f.mat===MATROCK;
+      if(h>=LROCK.h0)continue; // v11.470: the land has a rule of its own (landRocks); asked last, so the sea's blocks are drawn from the stream as they were
       L.push({f:f,m:bigD.matrix.clone(),x:x,y:bigD.position.y,z:z,r:sc*Math.max(sx,sz,1),col:[tc[0]*ja,tc[1]*(gr?ja:jb),tc[2]*(gr?ja:jc)]});
     }
   }
+  if(top>LROCK.h0)yield* landRocks(i,j,x0,z0,RK_H,L);
   rockCache.set(ck,L);return L;
 }
 
