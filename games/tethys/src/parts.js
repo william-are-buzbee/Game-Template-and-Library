@@ -28,7 +28,7 @@ const G={
   // throat; two: its outside as well, a cup, shut from every side. Named, so the seat takes it with the open solid it shuts (creatures_spec.js seatRun)
   pit:(p,d,s,two)=>{s=geoLk(s||8,3);const g=new THREE.BufferGeometry(),P=[],h=p.length>3?p[3]:p[0],y=p[2]||0;for(let i=0;i<s;i++){const a=i*(1/s)*Math.PI*2,b=(i+1)*(1/s)*Math.PI*2,A=[p[0]*Math.sin(a),p[1],h*Math.cos(a)-y],B=[p[0]*Math.sin(b),p[1],h*Math.cos(b)-y],C=[0,p[1]-d,-y];
     P.push(C[0],C[1],C[2],A[0],A[1],A[2],B[0],B[1],B[2]);if(two)P.push(C[0],C[1],C[2],B[0],B[1],B[2],A[0],A[1],A[2]);}g.name='pit';g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));return g;},
-  // an eye, r wide, looking along y (v11.NNN; EYE_FORM): what each face is goes with it, for eyeTint
+  // an eye, r wide, looking along y (v11.480; EYE_FORM): what each face is goes with it, for eyeTint
   eye:(r,f)=>{const F=EYE_FORM[f],s=geoLk(F.n,3),g=new THREE.BufferGeometry(),P=[],K=[],at=(k,i)=>{const a=i/s*Math.PI*2,q=F.p[k];return [q[0]*r*Math.sin(a),q[1]*r,q[0]*r*Math.cos(a)];};
     for(let k=0;k<F.k.length;k++)for(let i=0;i<s;i++){const a=at(k,i),b=at(k,i+1),c=at(k+1,i+1),d=at(k+1,i);P.push(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2]);K.push(F.k[k]);if(F.p[k+1][0]>0){P.push(a[0],a[1],a[2],c[0],c[1],c[2],d[0],d[1],d[2]);K.push(F.k[k]);}}
     g.name='eye';g.userData={k:K,r:r,cap:f==='cap',lens:null};g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));return g;},
@@ -97,7 +97,7 @@ function merge(parts){
   if(T!==null)T.list.push({n:parts.length,pos:pos.slice(),nor:nor.slice(),col:col.slice()}); // v11.149: recording — a copy, before any caller writes into it
   return geo;
 }
-// ---------- the eye (v11.NNN): one for every animal ----------
+// ---------- the eye (v11.480): one for every animal ----------
 // The person, 31 December 2026, on a mock-up of it: "Yes that works because black makes more sense evolutionarily and makes them less immediately
 // empathetic." And before: "Animal eyes should not have white sclera"; "the bug eyes feel like they're from earth. A more serious tone for the
 // animals is in." So an eye is black, a low lens in a shallow socket in the skin, nothing round it paler than the skin: no ball, no iris, no

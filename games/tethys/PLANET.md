@@ -221,7 +221,7 @@ radial, stinging, eyeless; bells in the water, floats on the surface (the button
   grabs, and the plain's "stones".
 - **The eye ring** (v11.8.7, CLADES): a ring of small dark eyes round the base of the snout, on every one, no band;
   predators have a larger pair ahead of them, on the sides and turned forward ~~on lobes of the head's flesh, big, pupilled — a shark's eyes: they
-  track, but dark on dark you see it only close (the person, 9 Sep 2026)~~ (in the skin since v11.NNN: the person, 31 Dec 2026, CLADES "One eye"). The weapon is the bite: the ring of arms kept as a ring of **short stiff mouth
+  track, but dark on dark you see it only close (the person, 9 Sep 2026)~~ (in the skin since v11.480: the person, 31 Dec 2026, CLADES "One eye"). The weapon is the bite: the ring of arms kept as a ring of **short stiff mouth
   tentacles** closing to a point (v11.8.8) that bloom on the bite, and the petals' inner edges are the variable — the clade's dermal plate rows, carried onto the petals' inner faces and reshaped by diet (COMBAT §10.10): needle (fish-eater), plate (a crusher that eats shells — the
   coilshell player's specific enemy), rake (grazer), none (suction). Fins in threes at 120°, a three-lobed tail: the ring's relic.
 - **Armour** when present is chitinous with the clade's own plate pattern — rows of plates along an unsegmented body,

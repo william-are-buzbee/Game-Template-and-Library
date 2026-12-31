@@ -110,7 +110,7 @@ On a mock-up of one shared black eye beside the eyes the animals had: *"Yes that
 them less immediately empathetic."* It answers what they had asked that month: *"Animal eyes should not have white sclera, that is a human and dog
 specific thing"*; *"the bug eyes feel like they're from earth. A more serious tone for the animals is in."*
 
-- **Every animal has the same eye** (v11.NNN): black, a low lens in a shallow socket in the skin. No ball, white, iris, pupil or lobe. The end of a stalk is
+- **Every animal has the same eye** (v11.480): black, a low lens in a shallow socket in the skin. No ball, white, iris, pupil or lobe. The end of a stalk is
   the same lens drawn over it. `eye()` in parts.js makes it for all three clades and the player's bodies; `eyesIn` in creatures_spec.js sets it into the skin.
 - **What a clade keeps is where its eyes are, how many and how big:** the collar and a hunter's forward cluster (ringmouths), six round the head and a
   hunter's forward pair (slowbloods), the rim's row and the stalks (hingeshells).
@@ -265,7 +265,7 @@ by colour alone and is the least loud; the bleached coat is what the moult would
 
 Kit (`parts.js`): `armRing` takes a `plan` (an entry per arm: `phi`, `len`/`w` multipliers, `sp` a spread offset — `ringPose` adds
 it); ~~`eyeCluster` (the predator's three or five pupiled eyes on a knuckle)~~; `helix` (recolours a merged geometry in a winding band);
-~~`eyeRing` takes a `y0`~~ (one maker, `eye`, since v11.NNN). In `creatures_builders.js`: `PLAN242`, `ringMouth` (the dark ring and beak), `skirtTrio` (the three-lobed
+~~`eyeRing` takes a `y0`~~ (one maker, `eye`, since v11.480). In `creatures_builders.js`: `PLAN242`, `ringMouth` (the dark ring and beak), `skirtTrio` (the three-lobed
 tail skirt), `buildJetter` (the soft-arm and the arrow are one builder with proportions), `coilShell` with `flat`, `coilBody` (the
 soft body under a flat shell, shared by the coilshell, the rasp and the great), `buildGreat` (its own builder at last).
 
@@ -281,7 +281,7 @@ soft body under a flat shell, shared by the coilshell, the rasp and the great), 
 | pall | ear fins gone; gladius ridge; the mouth ring; the net stays equal (the deep line keeps the ancestral ring) |
 | veil | no forward eyes; a collar of twelve; the twenty-two arms webbed into a forward funnel; three-lobed skirt; ridge; the glow spots gone; grey-teal |
 
-~~Every ringmouth eye is a pale grey-green iris (a black pupil on the clusters); every slowblood eye is silver-grey;~~ (every eye is black, v11.NNN) the abyssal's
+~~Every ringmouth eye is a pale grey-green iris (a black pupil on the clusters); every slowblood eye is silver-grey;~~ (every eye is black, v11.480) the abyssal's
 red eyes and every yellow eye are gone. The darter's `glim` glow variant is still in the code, unspawned.
 
 **Unseen:** all of it in the game's light. The first things to ask: does the soft-arm read as an animal at all with no head (the
@@ -292,7 +292,7 @@ the veil's funnel against the pall's net at distance. The helix on the ortho is 
 
 Kit (`creatures_builders.js`): `mouthArms` (v11.8.8: the mouth is a ring of short stiff tentacles on the ringmouths' chain rig, converging to a point at rest and blooming
 on the bite — the petal and flap mouths of 11.8.4–7 read as bolted on and then as a Lego fish; six or eight, four long on the needle), ~~`slowEyes` (six small dark eyes round the head, no band, and on predators two
-carried forward on flesh lobes, big, pupilled — a shark's eyes: dark on dark)~~ (v11.NNN: the six and the pair, black and in the skin),
+carried forward on flesh lobes, big, pupilled — a shark's eyes: dark on dark)~~ (v11.480: the six and the pair, black and in the skin),
 `eyeBand` (a dark iron collar with two silver eye patches — forward on predators, lateral on prey — and six dark vents behind; v11.8.5), `finTrio` (three at 120°, the ventral pair
 beating against the dorsal), `tailTrio` (one up, two down and out), `chevrons` (paired plates in a ^ down the back, sized to the
 lathe profile by `profR`), `buildAbyssal`.

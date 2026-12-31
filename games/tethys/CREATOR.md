@@ -55,7 +55,7 @@ under everything. Every part below already handles countershading (`c2`) and the
 | carapace | `valves(g,pal,z0,z1,w,y,th)` → `set(k)` | hingeshells | the hinge; hood variant in `buildRaptor` |
 | arms | `armRing(parent,n,z,ringR,len,w,col,segs,curve,o)` with `plan` (per-arm phi/len/w/sp), `ringPose` | all | the chain rig: simulated, collides, grabs |
 | mouth | `ringMouth` (dark ring + beak), `mouthArms` (short stiff tentacles → `open(k)`), `mouthRing` (plates, under or `front`) | ringmouths / slowbloods / hingeshells | |
-| eyes | `eye` (parts.js; every one, v11.NNN), `stalkEye`; set into the skin by `eyesIn` (creatures_spec.js) | ringmouths / slowbloods / hingeshells | the clade eye rules of CLADES |
+| eyes | `eye` (parts.js; every one, v11.480), `stalkEye`; set into the skin by `eyesIn` (creatures_spec.js) | ringmouths / slowbloods / hingeshells | the clade eye rules of CLADES |
 | propulsion | `skirtTrio`, jet pulse / `finTrio`, `tailTrio`, tail lathe / `flapRow`+`flapWave`, `leg`, tail flick | | |
 | weapons | grasp arms (plan) / the bite (`mouthArms.open`) / claws, spears, whips, fold (`buildRaptor`) | | |
 | ornament | gladius ridge, spines (cones), `chevrons`, `comb` | | |

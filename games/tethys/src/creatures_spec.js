@@ -1616,7 +1616,7 @@ function seatRun(P, nCore, built, rigs, rigMeshes, rec, kinds, root, own) {
     best.held = true;
     for (const pc of loose) if (!pc.held) nearTo(pc, best);
   }
-  // the eyes (v11.NNN): the skin is the body and what covers it still (a plate, a keel; what the surface, below, has parts sit on)
+  // the eyes (v11.480): the skin is the body and what covers it still (a plate, a keel; what the surface, below, has parts sit on)
   const S = eyeSkin();
   for (let q = 0; q < nCore; q++) if (P[q].m && P[q].g && !P[q].g.lazy) eyeSkinAdd(S, P[q]);
   built.forEach((r, i) => {if (r && PARTS[kinds[i]].cover) for (let q = r.P[0]; q < r.P[1]; q++) if (P[q].m) eyeSkinAdd(S, P[q]);});
@@ -1646,7 +1646,7 @@ function seatRun(P, nCore, built, rigs, rigMeshes, rec, kinds, root, own) {
   return A;
 }
 function seatIn(o, x, y, z) {return x >= o.b.lo[0] && x <= o.b.hi[0] && y >= o.b.lo[1] && y <= o.b.hi[1] && z >= o.b.lo[2] && z <= o.b.hi[2] && seatInside(o.M || (o.M = seatMesh(o.t)), x, y, z);} // a point inside one solid
-// ---------- the eyes in the skin (v11.NNN; parts.js eye) ----------
+// ---------- the eyes in the skin (v11.480; parts.js eye) ----------
 // A builder puts an eye about where it means it and says which way it looks. Here it is set into the skin: on the outermost skin along that line, so
 // nothing of the body is in front of it, turned as the skin is turned there, moved in from an edge it would hang over (a square head's), and made
 // smaller if there is no room. The eel's ring of eyes stood round a circle on a square head; each goes to the side of the head it faces.
@@ -2104,7 +2104,7 @@ const PARTS = {
         k: 'len',
         b: [0.002, 0.08],
         x: [0.002, 0.3],
-        d: (F, p) => (p.style === 'ring' ? p.R * 0.13 : F.H ? F.H.h * (p.style === 'stalks' ? 0.13 : p.style === 'crown' ? 0.12 : 0.09) : 0.03) // half of what they were (v11.NNN)
+        d: (F, p) => (p.style === 'ring' ? p.R * 0.13 : F.H ? F.H.h * (p.style === 'stalks' ? 0.13 : p.style === 'crown' ? 0.12 : 0.09) : 0.03) // half of what they were (v11.480)
       },
       tilt: {label: 'tilt forward', unit: '°', k: 'k', b: [-30, 80], x: [-90, 90], d: (F, p) => (p.style === 'crown' ? 11.3 : 8.5)},
       splay: {label: 'splay out', unit: '°', k: 'k', b: [0, 70], x: [-30, 90], d: 35},
@@ -2115,7 +2115,7 @@ const PARTS = {
       // arc: n eyes on an arc round the head's rim (the scuttle, the tread) — x and r its half-axes, sweep the half-angle in degrees;
       // rows: rows of n across the face (the hook's eight in two rows, the picker's pair), dy/dz between rows, size2 the lower row's
       rise: {label: 'rise on the tell', k: 'len', b: [0, 0.2], x: [0, 1], d: 0},
-      thick: {label: 'stalk thickness', k: 'k', b: [0.6, 1], x: [0.05, 1.5], d: 0.85}, // of the eye's: the eye is the stalk's end (v11.NNN; a ball twice as wide on it before)
+      thick: {label: 'stalk thickness', k: 'k', b: [0.6, 1], x: [0.05, 1.5], d: 0.85}, // of the eye's: the eye is the stalk's end (v11.480; a ball twice as wide on it before)
       sc: {label: 'stalk colour', k: 's', opts: ['joint', 'top', 'eye'], d: 'joint'},
       rows: {label: 'rows', k: 'n', b: [1, 2], x: [1, 4], d: (F, p) => (p.style === 'rows' ? 2 : 1)},
       dy: {label: 'row drop', k: 'len', b: [-0.1, 0], x: [-0.5, 0.5], d: F => -(F.H ? F.H.h * 0.33 : 0.1)},
@@ -2134,7 +2134,7 @@ const PARTS = {
         pal = ctx.pal,
         F = ctx.F,
         st = p.style;
-      // every eye is parts.js eye(), put about where it belongs and set into the skin there once the body is whole (eyesIn, v11.NNN)
+      // every eye is parts.js eye(), put about where it belongs and set into the skin there once the body is whole (eyesIn, v11.480)
       const at = (x, y, z, dx, dy, dz, r, f) => eye(P, ctx, x, y, z, dx, dy, dz, r, f);
       if (st === 'collar') for (let i = 0; i < p.n; i++) {const a = ((i + 0.5) / p.n) * TAU, c = Math.cos(a), v = Math.sin(a); at(c * p.R, (p.y0 || 0) + v * p.R * (p.sy || 1), p.z, c, v * (p.sy || 1), 0.3, p.r);}
       else if (st === 'cluster') { // a predator's, over the mouth and forward: a pair, one above, two more between for five; in the mantle itself (on a knuckle of its own to v11.478)
@@ -4112,7 +4112,7 @@ function validate(spec0) {
     W = [],
     gr = GRAMMAR[spec.clade],
     core = CORES[spec.core.kind];
-  if (spec.coat && typeof spec.coat === 'object') {const c = spec.coat = Object.assign({}, spec.coat, {eye: EYE_C.slice()}); delete c.pupil;} // a coat kept from before v11.NNN has a pale eye
+  if (spec.coat && typeof spec.coat === 'object') {const c = spec.coat = Object.assign({}, spec.coat, {eye: EYE_C.slice()}); delete c.pupil;} // a coat kept from before v11.480 has a pale eye
   if (!gr) return {spec: spec, warnings: ['unknown clade ' + spec.clade]};
   if (gr.cores.indexOf(spec.core.kind) < 0) W.push('a ' + spec.core.kind + ' core is not a ' + spec.clade + ' body');
   const req = gr.req.filter(r => !(core.provides || []).some(k => k === r.split(':')[0])); // a core may carry a required part itself (the chain body is its own tail)
@@ -4685,7 +4685,7 @@ function coatFor(clade, depth, diet, rng, f) {
     claw: hsl2rgb(h, sa * 0.6, 0.14),
     leg: dark,
     mouth: [0.05, 0.06, 0.07],
-    eye: EYE_C.slice(), // every animal's (v11.NNN)
+    eye: EYE_C.slice(), // every animal's (v11.480)
     // the drifters' keys (v11.25): a bell colourless in the light and dark red below it (DRIFTERS.md); a float blue-violet at the surface
     bell: depth < -200 ? hsl2rgb(355, 0.72, 0.12) : hsl2rgb(200, 0.3, 0.9),
     core: depth < -200 ? hsl2rgb(355, 0.7, 0.08) : hsl2rgb(205, 0.35, 0.85),

@@ -2600,7 +2600,7 @@ far LOD), `setLOD`, steering, one `updateX` per role, `updateCreatures()`.
   underside sit `size*0.35` under its origin, the game's floor clearance). Shared kit in creatures_builders.js: `trunk` (plates
   with joint boxes between, the hingeshells' machine look), `leg` (two segments, a knob at the knee, an optional hook), `flapRow`
   and `flapWave` (a paddler's flaps down one side as one mesh per phase, three phases a side, beaten in a metachronal wave),
-  `mouthRing`, `coilShell`; in parts.js ~~`eyeRing` (a prey ringmouth's mantle ring)~~ `eye` (v11.NNN), `stalkEye` (hingeshells), `G.quad`,
+  `mouthRing`, `coilShell`; in parts.js ~~`eyeRing` (a prey ringmouth's mantle ring)~~ `eye` (v11.480), `stalkEye` (hingeshells), `G.quad`,
   `trunkPose` (a chain running forward from a head: the hose's proboscis) and `armRing`'s `web` option (each segment carries a
   quad out to the mid-angle of its neighbours at the radius of the pose `web.spread`; the halves meet in that pose and shear a
   little off it — the pall's net). Draw calls at near LOD: tread 15 (fourteen legs, each its own pivot), sickle 12, comb 10, trap 8,

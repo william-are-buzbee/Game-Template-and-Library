@@ -1,4 +1,4 @@
-// test/eyes.js — one eye for every animal (v11.NNN; parts.js `eye`, creatures_spec.js `eyesIn`). The person, 31 December 2026: "Yes that works because black
+// test/eyes.js — one eye for every animal (v11.480; parts.js `eye`, creatures_spec.js `eyesIn`). The person, 31 December 2026: "Yes that works because black
 // makes more sense evolutionarily and makes them less immediately empathetic", and before: "Animal eyes should not have white sclera". Every species is built
 // as the game builds it (the second build, off the tape), and so are its individuals' proportions, its young, the blanks, the presets of v11.308 and children
 // with their numbers moved; its eyes are looked at as triangles, by their colour:

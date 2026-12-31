@@ -24,7 +24,7 @@ const PAL={
   glim:{top:[0.62,0.72,0.72],belly:[0.84,0.88,0.86],mouth:[0.06,0.04,0.04],band:[0.30,0.15,0.10],eye:EYE_C},
   scuttle:{top:[0.44,0.31,0.22],belly:[0.62,0.52,0.40],leg:[0.36,0.26,0.18],joint:[0.74,0.66,0.44],eye:EYE_C},
   // by blood (PLANET): ringmouths copper (grey-green, teal), slowbloods iron (rust, red-brown), hingeshells pale
-  // (yellow-green joints, the machine look). Every eye is black (EYE_C, parts.js; v11.NNN); to v11.478 a ringmouth's was a pale iris round a pupil
+  // (yellow-green joints, the machine look). Every eye is black (EYE_C, parts.js; v11.480); to v11.478 a ringmouth's was a pale iris round a pupil
   // and the hoop's silver-grey. No eye is bright: nothing glows (v11.8, the person: eyeshine is a reflection and there is no light to reflect down there)
   rasp:{shell:[0.90,0.84,0.70],band:[0.60,0.36,0.24],flesh:[0.40,0.54,0.52],mouth:[0.12,0.11,0.10],eye:EYE_C},
   watcher:{top:[0.26,0.50,0.48],belly:[0.56,0.70,0.66],ridge:[0.20,0.40,0.40],mouth:[0.05,0.06,0.07],eye:EYE_C},
