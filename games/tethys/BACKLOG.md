@@ -60,6 +60,12 @@ One camera, four uses: the live map, the way to travel, choosing the animal (cre
    **Decided 25 Dec 2026, built as v11.393: every new game starts there** (*"completely agree about making it all one place"*), with no cut; a random start is a word beside begin. And the swimmers are by the islet too, not 3 km off (*"the whole idea of the fish teleporting to that place has gotta go … move the camera a bit, or turn it"*).
 3. **Low by default?** The person's picture says `low`, the GPU at 12 ms: a report (F9) would say why.
 
+## F. Basalt (the person, 31 Dec 2026)
+
+1. **Built, v11.NNN: the column coast** (ROCKS.md "Built: the column coast"). *"Can we discuss making basalt on land and also underwater? These images are a good showcase. I would also look into other games that use basalt pillars like this. Open to your thoughts."* Offered: one place, from grass to seabed, in a valley that lava filled and the sea has cut open. Asked: one place or two, and whether columns 3 to 4 m thick, fatter than Earth's, would do.
+   **Answered 31 Dec 2026:** *"As a response to the basalt questions, its whatever makes the most sense plausibly and believably. After that, we would do something that visually reads well and that grass to seabed sounds cool. Thicker columns work just fine."* So one place; the cause first, then how it reads; thick columns.
+   Open: whether there is ever a second place (one line in region.js `CC.places`), and of which kind: a hillside of bent columns inland, an arch.
+
 ## Already in hand (HANDOFF.md)
 
 ~~The flyer's body and animation~~ (FLIGHT.md; v11.378); ~~the storms, waves and whirlpools~~ (the waves and the gale v11.383, the lightning v11.384, the whirlpools and the spout that throws v11.385); ~~the rain, *"a perfect circle in the map"*~~ (v11.382).
