@@ -142,16 +142,17 @@ The person, 31 Dec 2026, on being offered the great cliff with black lava down i
 
 1. **Width, not number.** The great fall is a skirt: 230 m to a side at the lip, 540 at the foot. The islands are cut out of it. (The first build was a few strands of 30 m each laid on the wall: from 3 km, hairs.)
 2. **The same lava goes on.** From the foot it crosses the plain, 1.7 km, over the older red-brown flow, and builds a delta where it meets the sea: three hands of black with deep coves between, and tongues below. It is `NL`'s delta, given its own fingers (`LF.delta`).
-3. **The wall behind it is lighter.** Black on a dark grey cliff has no edge at 4 km: the haze gives the two the same grey (measured: 87 against 91 of 255). So the old wall about each fall is rust where it is dry and moss down its seeps (`LF.old`), in streaks from the rim, each as long as its own water made it. The lava is a third as light as the darkest of them.
+3. **The wall behind it is lighter.** Black on a dark grey cliff has no edge at 4 km: the haze gives the two the same grey (measured: 87 against 91 of 255). So the old wall about each fall is rust where it is dry and moss down its seeps (`LF.old`), in streaks from the rim, each as long as its own water made it. The ground's lava is a fifth as light as the darkest of them. From 3 km out the haze sets how dark the lava looks, and its own tone hardly counts; what counts is how light the wall is.
 
 **By hand, and by rule.** The three places are chosen (`LF.falls`). The rest follows from the ground: the line is walked up from the lip and down from the foot by the fall of the land (`lfLine`), and all else is told along that line, in metres run and metres to the side. A fourth fall is one line of the table.
 
 **Two parts, as with all rock here.** The ground is raised and black (region.js `LF`, `lfAt`), so plants, bodies, the map and the far land have it. On the face lies the crust, cut (lavafalls.js):
 
-- **Long faces.** A ring of points every 50 to 86 m down the face, seven across. Every face is one colour, lighter the more it leans back, for a glassy skin takes the sky. Without that a wall in shade is a hole.
+- **Long faces.** A ring of points every 50 to 86 m down the face, seven across. Every face is one colour, lighter the more it leans back, for a glassy skin takes the sky; on the level, in the full light, it is as dark as the flow it lies on. Its black is the arm's: at half of that a wall in shade was a hole.
 - **Sides raised, where they are free.** Where two strands lap there is no lip, or the seam is a spike.
 - **Tongues,** four on the great fall, which stopped at different heights, round at the end and dark under it. They come out of the skin over 150 m: sooner, and each begins with a bright bar across the strand.
 - **Fingers that never got down,** thinning to a point on the bare wall.
+- **Feet that end round,** each strand's where it stopped, 70 to 165 m out on the plain, over the flow that went on. All ending on one line, they were the hem of a cloth.
 - **The crust begins where the wall is steep.** A cliff's edge may step down first; over the step there is only the flow.
 
 **The hollow.** The head of the great fall is a crust whose core ran out from under it: 170 m long, some 120 wide, 30 to 45 m from the wall to the roof. In at the arch, out at the hole where its roof fell in. Red-brown inside, as such tubes are: the gas that ran through burnt the iron. A body 8 m across goes in and out with three metres to spare (`test/lavafalls.js`).
