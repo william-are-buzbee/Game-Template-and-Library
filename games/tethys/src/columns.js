@@ -3,7 +3,7 @@
 // One set of triangles for every distance: the far regions draw it, near and far (ccFar), and past them the horizon the same (ccHz).
 const CCR={side:[0.66,0.685,0.72],ent:[0.78,0.755,0.70],top:[0.70,0.68,0.61],rust:[0.66,0.60,0.54], // the rock where it broke along a joint: the thick columns, the upper third; where it broke across, weathered pale; a joint the water comes out of
   cut:[0.24,0.25,0.27],      // the shadow under the upper third
-  band:[-1.2,3.4,7.4],tint:[[1.12,1.1,1.0],[0.30,0.31,0.32],[1,1,1]], // by height, m: a pale band of barnacles, then the black of what the spray keeps wet; from where, and what the rock's own colour is multiplied by
+  band:[-1.2,3.4,7.4],rag:[0.5,0.8,1.6],tint:[[1.12,1.1,1.0],[0.47,0.48,0.49],[1,1,1]], // by height, m: a pale band of barnacles, then the dark of what the spray keeps wet; from where, how far up or down of that a small group of columns has it (straight across the whole wall it was a painted stripe at low water), and what the rock's own colour is multiplied by
   under:[0.80,0.86,0.80],    // and under the tides
   ent_:{d:15.5,wave:2.2,out:0.8,lean:1.9,len:30,split:0.34}, // the upper third: how deep it comes down from the top, how far that line wanders; how far it hangs over; how far its columns lean, over what length; how far each is split into two
   sky:[0.36,1.16],group:0.2, // how light a face is that sees none of the sky before it, and one that sees all: so a bay is dark and a buttress light; and by how much one big group differs from the next
@@ -23,7 +23,7 @@ function ccLay(G){if(G.lay)return G.lay;const F=G.F,L=G.lay=[],w=CCR.bx*CC.p,d=C
 const CC_O=[0,0];
 function ccBend(F,u,v,q){const E=CCR.ent_,e=2,d=ccInside(F.rim,u,v);let x=ccInside(F.rim,u+e,v)-d,y=ccInside(F.rim,u,v+e)-d;const l=Math.hypot(x,y)||1;x/=l;y/=l;const s=E.lean*2*(vnoise(u/E.len+11,v/E.len+4)-0.5)*4*q*(1-q)*1.6;const w=smooth(CCR.ent0[0],CCR.ent0[1],u);const o=E.out*smooth(0,0.4,q)*(1-smooth(5,12,d));CC_O[0]=u-(x*o+y*s)*w;CC_O[1]=v-(y*o-x*s)*w;return CC_O;}
 const ccEnt=(F,u,v,T)=>u<CCR.ent0[0]?1e3:T-CCR.ent_.d+CCR.ent_.wave*2*(vnoise(u/52+1,v/52+6)-0.5); // the line under it
-const ccTint=y=>{let w=CCR.under;for(let s=0;s<CCR.band.length;s++)if(y>CCR.band[s])w=CCR.tint[s];return w;}; // what a face at that height is multiplied by
+const ccTint=(y,B)=>{let w=CCR.under;for(let s=0;s<B.length;s++)if(y>B[s])w=CCR.tint[s];return w;}; // what a face at that height is multiplied by, its column's bands from B
 const ccPack=Q=>({p:Float32Array.from(Q.p),n:Float32Array.from(Q.n),c:Float32Array.from(Q.c),w:Float32Array.from(Q.w)});
 const CC_F=new Float32Array(NF),CC_C=new Float32Array(3),CC_W=new Float32Array(4);
 function ccTurf(x,z,h){if(typeof terrainColor==='undefined')return [0.5,0.47,0.33,0,0,1,0];const o=CC_OFF;CC_OFF=3;const f=fixF(sample(x,z,CC_F).f,0.05);CC_OFF=o;terrainColor(x,z,h,f,0.05,CC_C,0,CC_W);return [CC_C[0],CC_C[1],CC_C[2],CC_W[0],CC_W[1],CC_W[2],CC_W[3]];}
@@ -47,7 +47,7 @@ function* ccCut(b){const G=b.G,F=G.F,E=CCR.ent_,g=ccPatch(G,b.a,b.b),nx=g.nx,M={
     let open_=k===1;if(!open_)for(let e=-1;e<=1&&!open_;e++)for(let a=-1;a<=1;a++)if(g.k[n+e*nx+a]<2){open_=true;break;}
     let P=null;if(!open_){let on=true,near=false;for(let a=0;a<4&&on;a++)if(!inFull(u+(a&1?1.9:-1.9),v+(a&2?1.9:-1.9)))on=false;for(let a=0;a<8&&on&&!near;a++)near=!inFull(u+3.4*Math.cos(a*0.785),v+3.4*Math.sin(a*0.785));if(on&&near){P=ccPoly(g,n);on=P.every(p=>inFull(p[0],p[1]));}if(on)continue;}
     if(P===null)P=ccPoly(g,n);const m=P.length;if(bur(n))continue;
-    const yv=k===2?p=>ccTop(F,p[0],p[1])+0.12:()=>h,gr=ccBig(F,ccGroup(CC.big,11,u,v)),k0=(1+CCR.group*2*(gr.e-0.5))*(0.96+0.08*ccH(i,j,71)),R=[]; // R: its top's outline as it is cut
+    const yv=k===2?p=>ccTop(F,p[0],p[1])+0.12:()=>h,gr=ccBig(F,ccGroup(CC.big,11,u,v)),k0=(1+CCR.group*2*(gr.e-0.5))*(0.96+0.08*ccH(i,j,71)),sg=ccGroup(CC.step,31,u,v),B=CCR.band.map((y,s)=>y+CCR.rag[s]*(1.5*(ccH(sg.i,sg.j,76)-0.5)+0.5*(ccH(i,j,77)-0.5))),R=[]; // R: its top's outline as it is cut
     for(let e=0;e<m;e++){const p=P[e],q=P[(e+1)%m],o=p[2],lu=q[0]-p[0],lv=q[1]-p[1],l=Math.hypot(lu,lv),w=o<0?0:g.k[o],ho=w===0?-1e3:g.top[o],yp=yv(p),yq=yv(q),y1=(yp+yq)/2,free=l>0.004&&w<2&&ho<y1-0.05,Tp=ccTop(F,p[0],p[1]),e1=ccEnt(F,p[0],p[1],Tp),qp=clamp((yp-e1)/(Tp-e1),0,1);
       const c1=yp>e1+1.2?ccBend(F,p[0],p[1],qp):p;R.push([c1[0],c1[1],yp]);if(!free)continue;
       let nu=lv/l,nv=-lu/l;const mu=(p[0]+q[0])/2,mv=(p[1]+q[1])/2;if((mu-u)*nu+(mv-v)*nv<0){nu=-nu;nv=-nv;}
@@ -56,8 +56,8 @@ function* ccCut(b){const G=b.G,F=G.F,E=CCR.ent_,g=ccPatch(G,b.a,b.b),nx=g.nx,M={
       const mid=lerp(Math.max(y0,gm),y1,0.55);let sky=0;for(let s=-1;s<=1;s++){const sa=Math.sin(s*0.8),ca=Math.cos(s*0.8),du=nu*ca-nv*sa,dv=nu*sa+nv*ca;let t=0;for(const r of [5,12,22]){const c=cell(mu+du*r,mv+dv*r);if(c>=0&&g.k[c])t=Math.max(t,(g.top[c]-mid)/r);}sky+=1/Math.sqrt(1+t*t);}
       const kk=k0*(0.97+0.06*ccH(i*7+e,j,74))*lerp(CCR.sky[0],CCR.sky[1],Math.pow(sky/3,1.5)),ga=ccGroup(CC.big,11,mu+nv*2.6,mv-nu*2.6),g1=ga.i*4096+ga.j,gb=ccGroup(CC.big,11,mu-nv*2.6,mv+nu*2.6),rust=g1!==gb.i*4096+gb.j&&ccH(i,j*3+(e>>1),75)<0.34,own=rust?CCR.rust:u<CCR.ent0[0]?CCR.ent:CCR.side,tone=(c,w)=>[c[0]*w[0]*kk,c[1]*w[1]*kk,c[2]*w[2]*kk];
       const Tq=ccTop(F,q[0],q[1]),e2=ccEnt(F,q[0],q[1],Tq),el=(e1+e2)/2,hasE=y1>el+1.2,yl=hasE?Math.min(e1,e2):y1; // the lower, upright part
-      const Y=[y0];for(const y of CCR.band)if(y>y0+0.5&&y<yl-0.5)Y.push(y);if(hasE&&yl-1.5>Y[Y.length-1]+0.5)Y.push(yl-1.5);Y.push(yl);
-      for(let r=0;r+1<Y.length;r++){const a=Y[r],c=Y[r+1],m_=(a+c)/2,last=r+2===Y.length;const w=ccTint(m_);const col=hasE&&last&&c-a<1.6?tone(CCR.cut,[1.5,1.5,1.5]):tone(own,w);
+      const Y=[y0];for(const y of B)if(y>y0+0.5&&y<yl-0.5)Y.push(y);if(hasE&&yl-1.5>Y[Y.length-1]+0.5)Y.push(yl-1.5);Y.push(yl);
+      for(let r=0;r+1<Y.length;r++){const a=Y[r],c=Y[r+1],m_=(a+c)/2,last=r+2===Y.length;const w=ccTint(m_,B);const col=hasE&&last&&c-a<1.6?tone(CCR.cut,[1.5,1.5,1.5]):tone(own,w);
         face([[p[0],p[1],a],[q[0],q[1],a],[q[0],q[1],last?(hasE?e2:yq):c],[p[0],p[1],last?(hasE?e1:yp):c]],nu,0,nv,col);}
       if(!hasE)continue;
       // the upper third: hung out a little, split in two, leaning one way half way up and back
@@ -67,7 +67,7 @@ function* ccCut(b){const G=b.G,F=G.F,E=CCR.ent_,g=ccPatch(G,b.a,b.b),nx=g.nx,M={
       for(let r=0;r+1<rows.length;r++)for(let s=0;s+1<nr;s++){const w=0.93+0.14*(s?lt:1-lt)+(r?0.05:0);face([rows[r][s],rows[r][s+1],rows[r+1][s+1],rows[r+1][s]],nu,0,nv,tone(rust&&s===0?CCR.rust:CCR.ent,[w,w,w]));}
       if(nr>2)R.push(rows[rows.length-1][1]);}
     if(k===2||h>14&&u<CCR.grass+40*(ccH(gr.i,gr.j,81)-0.5)){turf(R,null,[ccTurf(X(u,v)+b.x,Z(u,v)+b.z,T)]);continue;}
-    const w=ccTint(h).map(a=>lerp(a,1,0.35));
+    const w=ccTint(h,B).map(a=>lerp(a,1,0.35));
     const kt=k0*(0.94+0.12*ccH(i,j,79)),c=[CCR.top[0]*kt*w[0],CCR.top[1]*kt*w[1],CCR.top[2]*kt*w[2]];face(R,0,1,0,c);}
   b.M=ccPack(M);b.W=ccPack(W);}
 function ccEach(x0,z0,x1,z1,fn){if(!CC.on||x1<CC_B[0]||x0>CC_B[2]||z1<CC_B[1]||z0>CC_B[3])return;if(CC_L===null)ccAll();for(const G of CC_L)for(const b of ccLay(G))if(b.x>=x0&&b.x<x1&&b.z>=z0&&b.z<z1)fn(b);}
