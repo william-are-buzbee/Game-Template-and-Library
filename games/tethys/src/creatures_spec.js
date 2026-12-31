@@ -1887,8 +1887,8 @@ function armsPlan(p) {
 const PLANS = {
   242: PLAN242,
   fan: [
-    {phi: -0.32, len: 1.25, w: 0.9},
-    {phi: 0.32, len: 1.25, w: 0.9},
+    {phi: -0.32, len: 1.25, w: 0.9, fine: 1.4},
+    {phi: 0.32, len: 1.25, w: 0.9, fine: 1.4},
     {phi: -0.8, len: 0.62, w: 1.3},
     {phi: 0.8, len: 0.62, w: 1.3},
     {phi: -1.25, len: 0.6, w: 1.3},
@@ -2747,6 +2747,7 @@ const PARTS = {
         // test/frames.js's census `chains`). phi is the copy's angle, the mirror's side in sxs; the phase drawn from SIMR as the ring's arms draw
         // theirs, so a body's petals moved onto appendages leave the sim's draws as they were (v11.257)
         c.phi = th; c.ph = SIMR() * TAU; c.z = p.z; c.ringR = 0; c.curve = 0; c.z0 = 0; c.y0 = 0; c.kind = 3; c.dz = dz; c.i = j; c.sp0 = 0;
+        c.feel = job === 'feel';
         if (job === 'feed') c.mouth = true; // drawn to the struck point inside the mouth's cone (physics.js), as the petals are
         sxs.push(sx);
         for (let k = 0; k < n; k++) {

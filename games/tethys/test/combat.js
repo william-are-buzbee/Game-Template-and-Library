@@ -457,10 +457,10 @@ const groundY=-12;
   check(P.stam>0.4&&P.stam<0.6,'half the rest later the finback\'s stamina is half back ('+P.stam.toFixed(2)+'; STAMINA.slowbloods.rest '+X.STAMINA.slowbloods.rest+' s)');P.stam=1;
   // the arms' cone: an ortho with the finback abeam, within its arms' reach, does not reach for it (the limbs would go through its own body); the finback ahead, it does
   clearAll();P.pos.copy(W3(0,-30,30));P.vel.set(0,0,0);P.dead=false;P.cause='';P.yaw=P.byaw=Math.PI;P.pitch=P.bpitch=0;X.faceQ(P);
-  frame();const py=P.pos.y; // the finback on its floor clearance
+  frame();const py=P.pos.y+4; // clear of the floor, both: on it the ortho is lifted 1.4 m by its own clearance and held level here, the finback then 57° under its mouth and not ahead of it (v11.NNN: inside the 72° the arms went to, outside the 37° they do)
   const ort=put('ortho',W3(-3.5,py,30),'chase',P);ort.hunger=1;ort.g.quaternion.setFromAxisAngle(X.V3(0,1,0),0);let touchAbeam=0,grabAbeam=0; // facing +z with the finback 3.5 m off its beam
   for(let i=0;i<60*1.5;i++){frame();ort.pos.copy(W3(-3.5,py,30));ort.vel.set(0,0,0);ort.g.quaternion.setFromAxisAngle(X.V3(0,1,0),0);ort.commitT=0;P.pos.copy(W3(0,py,30));P.vel.set(0,0,0);if(ort.grab===P)grabAbeam++;touchAbeam+=ort.holding||0;}
-  check(grabAbeam>0&&touchAbeam===0,'an ortho with the finback abeam wants it ('+grabAbeam+' frames of grab) but its arms do not reach outside their cone (ARM_CONE): no touch');
+  check(grabAbeam>0&&touchAbeam===0,'an ortho with the finback abeam wants it ('+grabAbeam+' frames of grab) but its arms do not reach outside their cone (ARM.cone, arms.js): no touch');
   ort.pos.copy(W3(0,py,30-6));ort.g.quaternion.setFromAxisAngle(X.V3(0,1,0),0);let touchAhead=0;for(let i=0;i<60*2;i++){frame();ort.pos.copy(W3(0,py,24));ort.vel.set(0,0,0);ort.g.quaternion.setFromAxisAngle(X.V3(0,1,0),0);ort.commitT=0;P.pos.copy(W3(0,py,30));P.vel.set(0,0,0);touchAhead+=ort.holding||0;if(ort.hold)break;}
   check(touchAhead>0||!!ort.hold,'the finback ahead of it, the arms reach and touch ('+touchAhead+' chain contacts'+(ort.hold?', a hold':'')+')');
   clearAll();

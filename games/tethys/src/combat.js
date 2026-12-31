@@ -35,7 +35,7 @@
 // seconds, ringmouths longer, hingeshells weak but long; stamK rides slowOf), and a struggle under half the grip for a second is subdued. A swallow is a
 // sequence (SWALLOW): 1 + 4 × (the held's length ÷ the swallower's) seconds with the grip doubled and the body drawn into the mouth — seen coming; a body
 // that tears free mid-swallow keeps its wounds. EDGE (the verdict table), PIN and pinTime are gone; the arms reach only inside a cone about the body
-// (physics.js ARM_CONE, the person's note b); the mouth's edge at conception is priced as a line's step (line.js BUDGET.edge, §10.10)
+// (arms.js ARM.cone, the person's note b); the mouth's edge at conception is priced as a line's step (line.js BUDGET.edge, §10.10)
 const holds=[]; // {a: holder, b: held, K: GRIP[kind], la: the grip in a's frame (a copy: the swallow draws it in), lb: the hold point in b's frame, biteT, load, pull, t, ci, edge, cover, k, saw, calm, tear, swallowT}
 // by the way a body takes hold (creatures_spec.js compile → b.grip). k: the grip's strength, newtons per kg^(2/3) of the holder (muscle scales with
 // cross-section; v11.91: the mass is kilograms now, and the struggle F = m_held·Δv/dt is newtons — a 3 t white shark clamps at ~18 kN, which is ~85
@@ -300,7 +300,7 @@ function startHold(a,b){
   freshShapes(a);freshShapes(b);
   const wa=localToWorld(a,g.at,T1),wq=bodyPointNear(b,wa,T2),ci=bpIdx,rW=b.shapesW&&b.shapesW[ci]?b.shapesW[ci].r:0; // the axis point of the nearest capsule, and the surface point toward the mouth (v11.92: the joint is on the skin)
   {let dx=wa.x-wq.x,dy=wa.y-wq.y,dz=wa.z-wq.z;const dl=len3(dx,dy,dz);if(dl>1e-4&&rW>0){wq.x+=dx/dl*rW;wq.y+=dy/dl*rW;wq.z+=dz/dl*rW;}}
-  const wb=wq,lb=worldToLocal(b,wb,[0,0,0]),reach0=a===player?0:len3(wa.x-wb.x,wa.y-wb.y,wa.z-wb.z); // the gap a hunter's grip was taken across (v11.184): the reel draws it in (GRIP reel)
+  const wb=wq,lb=worldToLocal(b,wb,[0,0,0]),reach0=len3(wa.x-wb.x,wa.y-wb.y,wa.z-wb.z); // the gap the grip was taken across (v11.184; the player's too, v11.NNN: to v11.481 what you took hold of was at your mouth in one frame): the reel draws it in (GRIP reel)
   const edge=edgeOf(a),cover=coverAt(b,ci); // what the hold is on and what the edge can do there (v11.54; v11.93: the ratio k, the saw the shake works up)
   const h={a:a,b:b,K:K,kind:g.kind,la:g.at.slice(),lb:lb,len:reach0,biteT:K.cd,load:0,pull:0,t:0,ci:ci,edge:edge,cover:cover,k:thruK(a,b,ci,cover),saw:1,thru:'',calm:0,tear:0,swallowT:0,swallowD:0,pinned:false,stingT:stings(b)&&(g.kind==='jaw'||g.kind==='arms')&&massOf(a)<STING.mass*massOf(b)?STING.t:0,placed:false,bit:false,near:false,doom:false,at:V3().copy(wb)}; // the states (v11.55): subdued by the stamina (v11.93) unless the held tears free; a spined slowblood stings the mouth or arms on it
   h.thru=thruOf(a,b,ci,cover);
@@ -345,7 +345,7 @@ function updateHolds(dt){
     if(nearP){
       const A=localToWorld(a,h.la,HP1),B=localToWorld(b,h.lb,HP2);
       let dx=B.x-A.x,dy=B.y-A.y,dz=B.z-A.z;const d=len3(dx,dy,dz);
-      if(a!==P&&h.len>0)h.len=Math.max(0,h.len-((K.reel||3)+Math.max(0,h.len-2.5)*6)*dt); // v11.481: what is past 2.5 m is drawn in fast (to v11.480 in one step: the held jumped up to 1.2 m as it was taken) // the reel (v11.184): a grip taken at the limbs' reach draws the held in to the grip's point
+      if(h.len>0)h.len=Math.max(0,h.len-((K.reel||3)+Math.max(0,h.len-2.5)*6)*dt); // v11.481: what is past 2.5 m is drawn in fast (to v11.480 in one step: the held jumped up to 1.2 m as it was taken) // the reel (v11.184): a grip taken at the limbs' reach draws the held in to the grip's point
       if(d-h.len>3){releaseHold(h);continue;} // something moved one of them (a respawn, a cell line): the hold is gone
       if(h.len>0){const f=d>h.len?(d-h.len)/d:0;dx*=f;dy*=f;dz*=f;}
       // the joint (v11.92, COMBAT.md §10.4): the grip and the struck point are one point — the gap closed by mass share every frame, the two velocities made
