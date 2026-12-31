@@ -77,15 +77,15 @@ function reachAt(x,z,o){if(!WAY.on)return 0;const M=WAY.m,N=RCH.N,u=(x-M.x0)*RCH
   o[0]=f(M.H);o[1]=f(M.S);o[2]=f(M.E);return smooth(RCH.edge[0],RCH.edge[1],e);}
 // The run-up at a point now, m over the tide: 0 to its most and back in the long swell's period, up fast and back slow; en the place's wave energy (far.js wmWave)
 const WAY_W0=WAVES.reduce((b,w)=>w.L>b.L?w:b).w,WAY_G=WAVES.reduce((a,w)=>a+w.A*w.g,0)/WAVES.reduce((a,w)=>a+(w.L<20?0:w.A),0);
-function wayRun(x,z,en){const P=RCH.ph,th=WAY_W0*t+P[0]*Math.sin(x*P[1]+P[2])+P[3]*Math.sin(z*P[4]+x*P[5]);return RCH.run*(0.5+0.5*en)*(1+WAY_G*Math.max(SEA_CHOP-1,0))*(0.5+0.5*Math.sin(th+RCH.skew*Math.sin(th)));}
+function wayRun(x,z,en){const P=RCH.ph,q=RCH.run*(0.5+0.5*en)*(1+WAY_G*Math.max(SEA_CHOP-1,0)),th=WAY_W0*t+P[0]*Math.sin(x*P[1]+P[2])+P[3]*Math.sin(z*P[4]+x*P[5]);return arrRun(x,z,q*(0.5+0.5*Math.sin(th+RCH.skew*Math.sin(th))),q);} // arrRun (arrive.js): by the wave's own time there, where that is known
 // The sea at a point (o from reachAt, k its share): the lift over the tide a run gives it, and whether the sea is there at all
 const WAY_AT={up:0,wet:true};
 function waySea(x,z,o,k){const ds=TIDE-o[1],r=wayRun(x,z,wmWave(x,z)),q=TIDE+r-o[2];WAY_AT.up=k*Math.max(ds>=0?RCH.c*Math.max(q,0)*(1-smooth(0,RCH.calm,ds)):clamp(RCH.c*q-ds,0,r),Math.min(o[0]+RCH.film-TIDE,r+RCH.fup));WAY_AT.wet=k<0.5||ds>=0||q>0;return WAY_AT;}
 const wayPool=o=>o[1]-o[0]>RCH.pool&&o[1]<RCH.top; // a hollow that holds water when the sea is not in it
 // The same for the shaders. seaReach: x the depth the waves go by (waveDep's, held to the water over the lip), y the lift over the tide, z 1 where the sea is and 0 where it is not. name, chop: the caller's own (the fog's chop is another uniform)
 const REACH_U='#ifndef REACH_U\n#define REACH_U\nuniform sampler2D uReach;uniform vec4 uReachO;float reachQ=99.0;\n#endif\n'; // a program may take both the fog's and the surface's: declared once; reachQ: the head over the water's edge at the last point asked for, 0 at the edge itself
-const reachGLSL=(name,chop)=>REACH_U+'vec3 '+name+'(vec2 p,float T,float t,vec2 dw){vec2 uv=(p-uReachO.xy)*uReachO.z+uReachO.w,e=min(uv,1.0-uv);float k=smoothstep('+RCH.edge[0].toFixed(3)+','+RCH.edge[1].toFixed(3)+',min(e.x,e.y));if(k<=0.0||uReachO.z<=0.0)return vec3(dw.x,0.0,1.0);'+
+const reachGLSL=(name,chop)=>REACH_U+arrGLSL()+'vec3 '+name+'(vec2 p,float T,float t,vec2 dw){vec2 uv=(p-uReachO.xy)*uReachO.z+uReachO.w,e=min(uv,1.0-uv);float k=smoothstep('+RCH.edge[0].toFixed(3)+','+RCH.edge[1].toFixed(3)+',min(e.x,e.y));if(k<=0.0||uReachO.z<=0.0)return vec3(dw.x,0.0,1.0);'+
   'vec4 n=texture2D(uReach,uv)*'+RCH.enc[1].toFixed(1)+'+('+RCH.enc[0].toFixed(1)+');float ds=T-n.y,th='+WAY_W0.toFixed(5)+'*t+'+RCH.ph[0].toFixed(3)+'*sin(p.x*'+RCH.ph[1].toFixed(4)+'+'+RCH.ph[2].toFixed(3)+')+'+RCH.ph[3].toFixed(3)+'*sin(p.y*'+RCH.ph[4].toFixed(4)+'+p.x*'+RCH.ph[5].toFixed(4)+');'+
-  'float r='+RCH.run.toFixed(3)+'*(0.5+0.5*dw.y)*(1.0+'+WAY_G.toFixed(4)+'*max('+chop+'-1.0,0.0))*(0.5+0.5*sin(th+'+RCH.skew.toFixed(3)+'*sin(th))),q=T+r-n.z;'+
+  'float r='+RCH.run.toFixed(3)+'*(0.5+0.5*dw.y)*(1.0+'+WAY_G.toFixed(4)+'*max('+chop+'-1.0,0.0)),q=0.0;'+(ARR_GL?'arrRead(p);r=arrRun(p,t,r*(0.5+0.5*sin(th+'+RCH.skew.toFixed(3)+'*sin(th))),r);':'r*=0.5+0.5*sin(th+'+RCH.skew.toFixed(3)+'*sin(th));')+'q=T+r-n.z;'+
   'float up=ds>=0.0?'+RCH.c.toFixed(2)+'*max(q,0.0)*(1.0-smoothstep(0.0,'+RCH.calm.toFixed(1)+',ds)):clamp('+RCH.c.toFixed(2)+'*q-ds,0.0,r);up=max(up,min(n.x+'+RCH.film.toFixed(3)+'-T,r+'+RCH.fup.toFixed(2)+'));reachQ=max(q,ds);'+
   'return vec3(mix(dw.x,min(dw.x,max('+RCH.w.toFixed(3)+'*ds,'+RCH.wmin.toFixed(4)+')),k),up*k,k<0.5||ds>=0.0||q>0.0?1.0:0.0);}\n';

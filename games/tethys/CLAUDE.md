@@ -144,6 +144,7 @@ dist.js; `archive/` old docs kept whole; `parked/` code kept out of the game, un
 | util.js | math helpers, `mulberry`, value noise |
 | world.js | the world as a function: `sample(x,z)` → the ground and ten fields `FI`; `envW`; tide, clock, sun, moon, the year, weather, waves; the water's colour and plankton; oxygen; aprons; reef caps `CARB`; `lightPhys`; the wood `woodAt` |
 | reach.js | where the sea can get to round the player (v11.476, `WATER.md` Part 10): the lowest way in from the open sea to every point, and what follows from it: which hollows keep a pool, how far a wave runs, what the body, the sheets and the fog read (`WAY`, `reachAt`, `reachGLSL`) |
+| arrive.js | when a wave gets to a place and from which way (v11.NNN, `WATER.md` Part 11): each long wave's delay and strength round the player, over a coarse map and a fine one, by the tide; what turns the waves in to the beach and calms a lee (`ARR`, `arrAt`, `arrRun`, `arrGLSL`). On trial on one stretch of coast: `ARR.at`, null for the world |
 | region.js | the region as a plume's history (`regionModel`, `REGION_K`); at load its members become the `ISLANDS` records (`rgBuild`) and its floor the world's (`rgFloor`) |
 | physics.js | contact: the collider hash, capsules, verlet chains and rigs, body push, disturbance lists |
 | scene.js | the tier `Q`, renderer, camera, lights, the fog, shadow maps, every shared material, the resolution `RES` |
