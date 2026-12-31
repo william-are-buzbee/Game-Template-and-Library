@@ -8,7 +8,7 @@ process.env.PICK='1';const log=console.log;console.log=()=>{};require('./stub.js
 const tmp=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'tethys-sanded-')),'bundle.js');fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');require(tmp);console.log=log;const C=global.__C,{SND}=C,say=process.env.V?log:()=>{};
 let fails=0;const ok=(c,s)=>{log((c?'  ok   ':'  FAIL ')+s);if(!c)fails++;};
 log('sanded: the loose ground against what lies on it');
-const AT={'the wall\'s foot':[-20105,8704],'the mud':[-32137,-8346],'the black shore':[-19628,8568],'the first bay':[-18720,9560],'young land':[-20930,-1330],'old land':[-33008,-10015],'spurs of lava':[-5478,14187]};
+const AT={'the wall\'s foot':[-20105,8704],'the mud':[-32137,-8346],'the black shore':[-19628,8568],'the first bay':[-18720,9560],'young land':[-20930,-1330],'old land':[-33008,-10015],'dry land':[-32793,-10015],'spurs of lava':[-5478,14187]};
 const S={with:0,should:0,none:0,on:0,down:0,flat:0,high:0,out:0,far:0,col:0,low:[0,0],tris:0,cells:0,rings:0,most:0,wetH:[],dryH:[],grit:0},NR=SND.t.length+2;
 for(const k in AT){const [X,Z]=AT[k],i=C.cellOf(X),j=C.cellOf(Z);C.loadChunkNow(i,j);const ch=C.chunkIJ(i,j),L=__L.find(q=>q[0]===ch)[1],G=ch.terrain.geometry,A=n=>G.attributes[n].array,p=A('position'),nr=A('normal'),x=G.index.array,g=ch.ground;S.cells++;
   // what is there, and which of it has a bank
