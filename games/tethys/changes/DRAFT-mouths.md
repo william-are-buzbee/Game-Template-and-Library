@@ -17,7 +17,7 @@
 
 **What it cost.** A sample of the world on that strip 2.3 µs where it was 1.9; elsewhere no difference to be told. What stands in the cells there changes with the ground.
 
-**Checked.** test/region.js has a new line that the version before fails on both islands (11.9 and 11.8 m): the ground the same on both sides of the coast at 4,096 bearings, the beds still over half as deep 100 m out, and gone by 2,200 m. @CHECKED@ Looked at: four stills before and after, from the air and from the water.
+**Checked.** test/region.js has a new line that the version before fails on both islands (11.9 and 11.8 m): the ground the same on both sides of the coast at 4,096 bearings, the beds still over half as deep 100 m out, and gone by 2,200 m. region, spread, cells, coral, clip, rock, oldshore, strata, shelf, rim and canyon pass on both tiers; ground, small, young, steer, flows, maps, horizon, great, landrock, plankton, whirl, census, ledger, wcache, stack, block, types and lint on the high one. test/gpu.js --check at the atoll, the one of its places on these coasts: every count within 10%, 9 of 12 the same. Looked at: four stills before and after, from the air and from the water.
 
 **Left as it was.** The beds are covered like the ground round them: coral grows in them in clear water, where a real river's mouth would be bare mud. The young island's coast has some 5 km of steps of 0.6 to 4 m of its own, at its cliffs' and slides' feet.
 
