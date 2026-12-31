@@ -17,7 +17,8 @@ const LIMP={
   calm:0.2,hang:9,ease:1.6, // its limbs are left to fall until they are slower than this (m/s) or this long after the body is still (s); then they slow to nothing over this long, and do not stop short
   look:0.5,wake:0.45, // s between a settled body's looks at the waves, and the water's m/s that moves it again
   arm:0.6,armD:3, // a limb's own sinking speed (× the body's) and how fast the water takes it along (/s)
-  chain:0.7}; // how nearly straight a limb's joints stay (the least distance over two links, × their length)
+  chain:0.7, // how nearly straight a limb's joints stay (the least distance over two links, × their length)
+  fine:8}; // m (and twice its size) past which the skin of its limbs is drawn anew every other step: most of what a sinking body costs
 const BQ=new THREE.Quaternion(),BQ2=new THREE.Quaternion(),BW=V3(),BD=new Float64Array(3),BZ=new Float64Array(3);
 // ---------- the shape ----------
 // a mesh's place in the body's frame (its own matrix and its parents', up to the group), as sixteen numbers
@@ -163,7 +164,7 @@ function corpseMove(c,dt,dp){const C=c.corpse,was=C.rest;corpseStep(c,dt,dp);
   const near=c.g.visible&&c.lod===0;if(near&&!C.seat)limpSeat(c);
   if(near&&!C.rest){limpFrame(c,dt);limpStep(c,dt);}else if(!C.rest)C.seat=false; // out of sight its limbs are not moved: they are put where it is when it is seen again
   c.g.position.copy(c.pos);
-  if(near&&(C.skin||!was)&&c.b.rigs){c.g.updateMatrix();const e=c.g.matrix.elements;for(const r of c.b.rigs)if(r.mesh.visible)rigSkin(r,e);C.skin=false;}}
+  if(near&&(C.skin||!was)&&c.b.rigs&&(dp<LIMP.fine+c.def.size*2||(frameNo+C.seed)%2===0)){c.g.updateMatrix();const e=c.g.matrix.elements;for(const r of c.b.rigs)if(r.mesh.visible)rigSkin(r,e);C.skin=false;}}
 // a body put down where it lay (a cell loaded with one in it, a save): its fall run through at once, unseen, until it lies still
 function corpseSettle(c){const C=c.corpse;c.g.position.copy(c.pos);c.vel.set(0,0,0);limpSeat(c);for(let k=0;k<150&&!C.rest;k++){corpseStep(c,1/30,1e9);if(k>30||C.ground){limpFrame(c,1/30);limpStep(c,1/30);}}C.rest=C.rest||C.ground;c.vel.set(0,0,0);C.wx=C.wy=C.wz=0;
   c.g.position.copy(c.pos);c.g.updateMatrix();if(c.b.rigs)for(const r of c.b.rigs)rigSkin(r,c.g.matrix.elements);C.seat=true;C.skin=false;}
@@ -271,22 +272,32 @@ function cutBones(c,M,zc,last){const sl=M.sl,L=sl.z1-sl.z0,y=z=>sliceAt(sl.cb,sl
 // ---------- the mouthful ----------
 const BP=V3(),BS=V3(),BM=V3();
 // where the next mouthful of a body is, for one that comes at it from where o is: the middle of the fin or the tail that is next, a limb's own, or the edge of the wound on o's side of it
-function siteOf(o,c,out){const C=c.corpse,M=C.M||(C.M=mealOf(c)),sl=M.sl;c.g.updateMatrix();if(C.stage<M.pool&&C.next<0)C.next=nextLimb(o,c);const s=M.steps[C.stage<M.pool?C.next:Math.min(C.stage,M.n-1)];
+function siteOf(o,c,out){BN.copy(c.pos);const C=c.corpse,d=o.def;if((d.floor||d.legs)&&c!==o&&C.M&&C.M.sl&&C.stage<C.M.pool)return siteLow(o,c,out);return siteAt(o,c,out);}
+// for what walks: it cannot get up to a fin over its head. The nearest of the fins and arms it can reach from the ground, or the skin in front of it
+function siteLow(o,c,out){const C=c.corpse,M=C.M,top=o.pos.y+o.def.size*0.6,p=o.pos;c.g.updateMatrix();skinAt(o,c,null,out);let bd=len3(out.x-p.x,0,out.z-p.z),b=-1;
+  for(let i=0;i<M.pool;i++){if(C.done>>i&1)continue;const s=M.steps[i];if(s.p)localToWorld(c,s.p,BM);else if(C.seat){const q=c.b.rigs[s.i].chains[s.j],k=Math.min(q.n,2)*3;BM.set(q.pts[k],q.pts[k+1],q.pts[k+2]);}else continue;if(BM.y>top||BM.y<p.y-o.def.size*0.5)continue;const e=len3(BM.x-p.x,0,BM.z-p.z);if(e<bd){bd=e;b=i;out.copy(BM);}}
+  if(b>=0){C.next=b;BN.copy(out);}else if(C.next<0)C.next=nextLimb(o,c);return out;}
+function siteAt(o,c,out){const C=c.corpse,M=C.M||(C.M=mealOf(c)),sl=M.sl;c.g.updateMatrix();if(C.stage<M.pool&&C.next<0)C.next=nextLimb(o,c);const s=M.steps[C.stage<M.pool?C.next:Math.min(C.stage,M.n-1)];
   if(s.k==='node'&&s.p)return localToWorld(c,s.p,out);
   if(s.k==='arm'){const q=c.b.rigs[s.i].chains[s.j],k=Math.min(q.n,2)*3;if(C.seat)return out.set(q.pts[k],q.pts[k+1],q.pts[k+2]);}
   if(s.k==='link'){const q=c.b.rigs[0].chains[0],k=Math.min(q.n,s.j)*3;if(C.seat)return out.set(q.pts[k],q.pts[k+1],q.pts[k+2]);}
   if(!sl)return out.copy(c.pos);
   let z=M.dir>0?sl.z0:sl.z1;for(let i=C.stage;i>=0;i--)if(M.steps[Math.min(i,M.n-1)].k==='cut'&&i<C.stage){z=M.steps[i].z;break;}
-  z+=M.dir*sl.dz*0.6;const e=c.g.matrix.elements,S2=C.s*C.s,dx=o.pos.x-c.pos.x,dy=o.pos.y-c.pos.y,dz=o.pos.z-c.pos.z,L=[(e[0]*dx+e[1]*dy+e[2]*dz)/S2,(e[4]*dx+e[5]*dy+e[6]*dz)/S2,(e[8]*dx+e[9]*dy+e[10]*dz)/S2],a=sliceAt(sl.a,sl,z),b=sliceAt(sl.b,sl,z),ca=sliceAt(sl.ca,sl,z),cb=sliceAt(sl.cb,sl,z);
-  let u=L[sl.u]-ca,w=L[sl.w]-cb;const l=len3(u,w,0)||1;L[sl.u]=ca+u/l*a*0.8;L[sl.w]=cb+w/l*b*0.8;L[sl.ax]=z;return localToWorld(c,L,out);}
+  return skinAt(o,c,z+M.dir*sl.dz*0.6,out);}
+// the skin of the trunk on o's side of it: at z along it, or (null) the nearest to where o stands on what is left of it, its ends taken as round, so the way in to it is straight from any side
+function skinAt(o,c,z,out){const C=c.corpse,sl=C.M.sl,e=c.g.matrix.elements,S2=C.s*C.s,dx=o.pos.x-c.pos.x,dy=o.pos.y-c.pos.y,dz=o.pos.z-c.pos.z,ax=sl.ax;let k=0.8,h=0;BL[0]=(e[0]*dx+e[1]*dy+e[2]*dz)/S2;BL[1]=(e[4]*dx+e[5]*dy+e[6]*dz)/S2;BL[2]=(e[8]*dx+e[9]*dy+e[10]*dz)/S2;
+  if(z===null){let a=sl.z0,b=sl.z1;for(let i=0;i<C.stage;i++){const q=C.M.steps[i];if(q.k==='cut'){if(C.M.dir>0)a=Math.max(a,q.z);else b=Math.min(b,q.z);}}const m=(a+b)/2,r=Math.min((b-a)*0.4,(sliceAt(sl.a,sl,m)+sliceAt(sl.b,sl,m))*0.4);z=clamp(BL[ax],a+r,b-r);h=BL[ax]-z;k=0.95;}
+  const a=sliceAt(sl.a,sl,z),b=sliceAt(sl.b,sl,z),ca=sliceAt(sl.ca,sl,z),cb=sliceAt(sl.cb,sl,z),u=BL[sl.u]-ca,w=BL[sl.w]-cb,l=k/(k<0.9?len3(u,w,0)||1:len3(u/a,w/b,h/((a+b)/2))||1);
+  BL[sl.u]=ca;BL[sl.w]=cb;BL[ax]=z;localToWorld(c,BL,BN);BL[sl.u]=ca+u*l*(k<0.9?a:1);BL[sl.w]=cb+w*l*(k<0.9?b:1);BL[ax]=z+h*l;return localToWorld(c,BL,out);}
+const BL=[0,0,0],BN=V3(); // BN: the middle of the trunk under the last such place, or of the body: what walks stands off along the line from there out through its skin, so never inside it
 // at a body to eat: its mouth is brought to the mouthful, and kept on it as the body gets shorter. at: how near its middle must be to the body's to eat, as before (what it eats by the second is
 // unchanged); sp: how fast it comes. True while it eats
 function dine(c,f,dt,at,sp){const C=f.corpse,p=c.pos,dist=p.distanceTo(f.pos),d=c.def,nose=noseD(c)||d.size*0.45;
   if(!C){if(dist>at)seek(c,f.pos,sp,dt,1.4);else{c.vel.multiplyScalar(1-3*dt);if(d.floor)c.vel.y-=(c.vel.y+0.5)*Math.min(1,4*dt);eatAt(c,f,dt);}c.face=dist<at*1.4?f.pos:null;return dist<=at;} // a clutch of eggs
-  const P=c.chewP||(c.chewP=V3());siteOf(c,f,P);const W=WAYS[wayOf(c,true)],ph=c.chewF>=frameNo-2?c.chew:0,back=nose*(0.94+W.pull*smooth(0.55,0.85,ph)*(1-smooth(0.9,1,ph))),hx=p.x-P.x,hz=p.z-P.z,hl=Math.sqrt(hx*hx+hz*hz)||1,up=d.floor||d.legs?0:0.36,ck=back*Math.sqrt(1-up*up)/hl;
-  BP.set(P.x+hx*ck,P.y+back*up,P.z+hz*ck);if(d.floor||d.legs)BP.y=p.y;const off=BP.distanceTo(p),eats=dist<=at||off<Math.max(0.25,nose*0.35); // BP: where it must be for its mouth to be there, its head a little down
+  const P=c.chewP||(c.chewP=V3());siteOf(c,f,P);const W=WAYS[wayOf(c,true)],ph=c.chewF>=frameNo-2?c.chew:0,wk=d.floor||d.legs,back=nose*(0.94+W.pull*(wk?0.4:1)*smooth(0.55,0.85,ph)*(1-smooth(0.9,1,ph))),ax=P.x-BN.x,az=P.z-BN.z,sk=wk&&ax*ax+az*az>0.01,hx=sk?ax:p.x-P.x,hz=sk?az:p.z-P.z,hl=Math.sqrt(hx*hx+hz*hz)||1,up=wk?0:0.36,ck=back*Math.sqrt(1-up*up)/hl;
+  BP.set(P.x+hx*ck,P.y+back*up,P.z+hz*ck);if(wk)BP.y=p.y;const off=BP.distanceTo(p),eats=dist<=at||off<Math.max(0.25,nose*0.35); // BP: where it must be for its mouth to be there, its head a little down
   seek(c,BP,eats?Math.min(sp,0.05+off*1.6):sp,dt,eats?3.5:1.4);if(eats){if(d.floor)c.vel.y-=(c.vel.y+0.5)*Math.min(1,4*dt);eatAt(c,f,dt);}
-  c.face=off<nose*2+2?P:null;return eats;}
+  if(off<nose+1.5){c.eatB=f;c.eatF=frameNo;}c.face=off<nose*2+2?P:null;return eats;} // eatB: at its mouthful the two are not pushed apart, as a hold's are not (physics.js resolveBodies): what a body is pushed with is a round bar as thick as its middle, and at its thin ends that kept a mouth a metre off it
 // a step of a mouthful (eatAt, creatures_ai.js): the mouth opens, shuts on it, the head shakes it loose and draws back, and it comes away (biteLands). The player's own bite is one mouthful
 function eatSeen(o,c,dt){const C=c.corpse;C.eatT=t;if(o===player){biteLands(o,c);return;}const W=WAYS[wayOf(o,true)];
   if(o.chewF<frameNo-3){o.chew=0;if(t-C.biteT>30)C.biteT=t;if(o.chewP&&t-C.biteT<EATEN.wait&&mouthOf(o,BP).distanceTo(o.chewP)>0.35+noseD(o)*0.4)return;}o.chewF=frameNo; // by the rules it eats once it is within its reach; what is seen begins when its mouth is there, or it has been as near as it can come a while
@@ -295,11 +306,11 @@ function eatSeen(o,c,dt){const C=c.corpse;C.eatT=t;if(o===player){biteLands(o,c)
     o.shakeYaw=p1>0.38&&p1<0.86?W.shake*Math.sin((p1-0.38)*T*W.hz*TAU)*smooth(0.38,0.46,p1)*(1-smooth(0.8,0.86,p1)):0;}
   if(p0<0.84&&p1>=0.84)biteLands(o,c);}
 // it has let go: the shake is over (updateCreatures, each living animal each step)
-function chewEnd(c){if(c.chewF>=0&&c.chewF<frameNo-3){c.chewF=-1;c.chew=0;c.shakeYaw=0;}}
+function chewEnd(c){if(c.chewF>=0&&c.chewF<frameNo-3){c.chewF=-1;c.chew=0;c.shakeYaw=0;c.eatB=null;}}
 // a mouthful comes away: what has gone from the body goes from the picture (eatenTo), a piece into the mouth, blood and a few scraps
 function biteLands(o,c){const C=c.corpse;siteOf(o,c,BS);C.biteT=t;snackAt(BS.x,BS.y,BS.z);if(!c.g.visible)return;const M=C.M,st=C.stage<M.pool?'node':C.stage<M.n?M.steps[C.stage].k:'',n=eatenTo(c);tug(o,c);if(c.pos.distanceTo(player.pos)>EATEN.see)return;
   const W=WAYS[wayOf(o,true)],g=o===player?gapeOf(o)||0.12:gapeOf(o)||o.def.size*0.06,sz=clamp(Math.min(g*0.9,C.H.r*C.s*0.8),0.025,0.55),cl=M.clade,col=M.flesh,dry=c.sub<0.5||st==='bones';
-  if(!dry)bloodBurst(BS,3+Math.round(sz*8),cl,0.35+sz*0.5);fxEmit(2,BS.x,BS.y,BS.z,4,0.6,col);
+  if(!dry)for(let i=0;i<3;i++)bloodBurst(BP.set(BS.x+rnd(-1.3,1.3)*sz,BS.y+rnd(-0.5,1.1)*sz,BS.z+rnd(-1.3,1.3)*sz),2+Math.round(sz*3),cl,0.35+sz*0.5);fxEmit(2,BS.x,BS.y,BS.z,4,0.6,col);
   bitTo(BS.x,BS.y,BS.z,sz*(n>0?1:0.7),st==='bones'?BONE:col,o);for(let i=0;i<W.bits;i++)bitDrop(BS.x,BS.y,BS.z,sz*(0.22+Math.random()*0.25),col,0.5);
   if(n>0&&st!=='cut'&&st!=='bones'){bodyColor(c,FX_BODY);bitDrop(BS.x,BS.y,BS.z,sz*0.6,FX_BODY,0.4);}}
 // the pull of a mouthful torn off: the body comes a little way with it, the smaller what is left of it the further

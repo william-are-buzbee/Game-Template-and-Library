@@ -87,7 +87,7 @@ console.log('3. a kill, eaten');
   check(b.dead&&a.state==='feed'&&(a.owed===undefined||a.owed>1),'a ridge at 0.85 of its hunger kills a grazer ('+f1(C.m0)+' t) and is fed for '+f1(a.owed)+' t of it at the kill');
   for(let i=0;i<60*40&&a.state==='feed';i++){const s0=C.stage;step();P.pos.set(FL[0]+16,fh+5,FL[1]);T=i/60;jump=Math.max(jump,b.pos.distanceTo(p0));p0.copy(b.pos);most=Math.max(most,fl-b.flesh);fl=b.flesh;bits=Math.max(bits,X.BITS.filter(q=>q.on).length);if(a.chew>0){open=Math.max(open,a.st.strike);shut=Math.min(shut,a.st.strike);}
     if(C.stage>s0){lands++;st=C.stage;}if(a.chew>0.3&&a.chew<0.5){X.mouthOf(a,m);X.siteOf(a,b,s);const d=m.distanceTo(s);if(d<1.6)near++;else near-=0.5;}}
-  check(T>8&&lands>=6&&b.flesh<C.m0*0.3,'it stays at it '+f1(T)+' s and takes '+lands+' mouthfuls that show: '+(100*b.flesh/C.m0).toFixed(0)+'% left, '+st+' of '+C.M.n+' parts gone');
+  check(T>8&&lands>=6&&b.flesh<C.m0*0.3,'it stays at it '+f1(T)+' s and takes '+lands+' mouthfuls that show: '+(100*Math.max(0,b.flesh)/C.m0).toFixed(0)+'% left, '+st+' of '+C.M.n+' parts gone');
   check(near>60&&open>0.8&&shut<0.3,'its mouth is at the wound when it shuts ('+near.toFixed(0)+' steps), and it opens ('+f2(open)+') and shuts ('+f2(shut)+')');check(bits>3&&bits<=X.BITS.length,'pieces come off it ('+bits+' at once at the most, of '+X.BITS.length+')');
   check(most<C.m0*0.02&&jump<0.35,'no more goes in a step than before, and the body does not jump ('+f2(jump)+' m)');
   // what is hard stays, and goes when nobody sees it go

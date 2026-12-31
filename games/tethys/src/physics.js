@@ -200,7 +200,8 @@ function resolveBodies(list){
   for(let i=0;i<list.length;i++){const A=list[i];
     for(let j=i+1;j<list.length;j++){const B=list[j];
       const dd=A.pos.distanceTo(B.pos);if(dd>A.bound+B.bound)continue;
-      if((A.hold&&A.hold.b===B)||(B.hold&&B.hold.b===A))continue; // a hold is a joint (combat.js, v11.92): the jaws are on the body — the two are not pushed apart
+      if((A.hold&&A.hold.b===B)||(B.hold&&B.hold.b===A)||(A.eatB===B&&A.eatF>=frameNo-1)||(B.eatB===A&&B.eatF>=frameNo-1))continue; // eatB: at a mouthful of it (eating.js dine, v11.NNN);
+      // a hold is a joint (combat.js, v11.92): the jaws are on the body — the two are not pushed apart
       const wa=B.mass/(A.mass+B.mass),wb=A.mass/(A.mass+B.mass);
       for(const sa of A.shapesW)for(const sb of B.shapesW){
         const cd=len3(sa.cx-sb.cx,sa.cy-sb.cy,sa.cz-sb.cz);if(cd>sa.br+sb.br)continue;
