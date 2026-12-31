@@ -36,7 +36,7 @@ const RING={front:1.8,side:2.7,low:2.7,way:3.9, // × its length: the one you se
   heart:4,T:80, // misses and balks that send them away; s a hunt lasts at the most
   press:1.1, // m/s: how fast you must come at one for it to back off
   give:3.2, // s of being driven at that break the pack
-  school:[1.6,3.2],schoolT:[70,150],schoolR:1.9,catch:6}; // s between strikes at a school; s one is worked; × its length beside it; the fish that end it
+  school:[1.6,3.2],schoolT:110,schoolR:1.9,catch:6}; // s between strikes at a school; s one is worked; × its length beside it; the fish that end it
 const OUT={light:-15,floor:-32,school:-26,weed:0.6,t:5,far:58,farT:6}; // where a quarry is safe: over this (m), over a floor above this (a school, at the reefs' edge, over a floor above that), in weed this thick, for t s; or m off for s
 /** @typedef {{members:Creature[],pos:any,home:any,goal:any,yaw:number,mode:string,t:number,scanT:number,q:any,qs:any,lead:any,gap:number,miss:number,got:number,press:number,back:number,you:number,sat:number,eye:any,eyeT:number,was:any,stop:number,rx:number,rz:number,rr:number,ra:number,rn:number,safe:number,grip:boolean,ring:boolean,farT:number,mergeT:number,legT:number,strikes:number,wait:number,feint:boolean,feinter:any,mark:any,why:string}} Band */
 const BANDS=/** @type {Band[]} */([]),OV1=V3(),OV2=V3(),OV3=V3();
@@ -237,7 +237,7 @@ function bandHunt(b,dt){const you=b.q===player,qs=b.qs,M=b.members;
     if(b.miss>=RING.heart||b.t>RING.T){bandBreak(b,p,'heart',false);return;}
     if(you&&player.inkT>0&&!s)b.gap=Math.max(b.gap,3);
     if(!b.ring&&(at>=Math.min(2,M.length)||b.t>18)){b.ring=true;b.gap=srnd(RING.first[0],RING.first[1]);}}
-  else if(b.got>=RING.catch||b.t>b.sat+RING.schoolT[1]||spearSafe(p,false)){bandCalm(b,p);return;}
+  else if(b.got>=RING.catch||b.t>RING.schoolT||schoolSafe(qs)){bandCalm(b,p);return;}
   if(s){spearStrike(b,s,dt);return;}
   if(b.gap>0||!n||(!qs&&b.safe>0.4))return;
   // whose turn: one you do not see, at its station; of a school, the one with the most of it before its spear

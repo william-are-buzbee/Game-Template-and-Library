@@ -240,7 +240,7 @@ PLANET's ringmouths are *"fast, clever, short-lived … packs … intelligence a
   - *The arms are the sign* (arms.js `armAim`): shut together before it for as long as its spear is on what it weighs up, 0.4 m to a side, where they stand 1.1 to
     1.8 m out as it swims. They open in the last body's length of a strike that is meant.
   - *The hunt* (`RING`, `ringStep`, `bandHunt`). One stays before you, end-on. The others go round out of reach to your side and below. The first run at you is a feint,
-    past your side with its arms shut. Then one strikes at a time, always one you are not looking at; the next goes as you turn to the last. A miss goes on past you
+    across before your face at full speed with its arms shut. Then one strikes at a time, always one you are not looking at; the next goes as you turn to the last. A miss goes on past you
     and round, it does not stop beside you.
   - *Got away from* (`OUT`, `RING`): above 15 m, over a floor above 32 m or in thick weed for 5 s; by turning to each as it comes, which it does not finish (it goes by
     wide; four misses and they lose heart); by swimming at them, which breaks the pack for half a minute to a minute and then it may come back once; and they give up
