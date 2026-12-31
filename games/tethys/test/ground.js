@@ -2,7 +2,7 @@
 // 1. the mesh is whole: every triangle faces up, no edge is left open but the cell's own, and together they cover the cell once. 2. Two cells agree along the edge they share: the same points, at the same height, with the same normal and the same colours,
 // so no gap and no line. 3. What is drawn is what is stood on: ch.h at a triangle's middle is the triangle. 4. It is the world's own ground, to what FINE lets go. 5. Points are spent where the ground bends: few on the open floor. 6. No loose rock on
 // a wall: no boulder, and no fallen block, on ground steeper than REST_SLOPE under the whole of it. 7. Nothing about a cell's ground goes by which cells were there first.
-// (All of it of the ground's own triangles: the sand banked against the rocks is on the end of the same mesh, and is test/sanded.js's, v11.NNN.) 8. The line between sand and rock is only where there is a margin (scene.js SRL.edge): in a cove, not on a flat floor that is half of each, where it cut puddles, nor on land; and the rock is one colour across it (world.js LAG_FE: a lagoon's outcrops had a pale rim) (the person, 28 Dec 2026). In --test.
+// (All of it of the ground's own triangles: the sand banked against the rocks is on the end of the same mesh, and is test/sanded.js's, v11.472.) 8. The line between sand and rock is only where there is a margin (scene.js SRL.edge): in a cove, not on a flat floor that is half of each, where it cut puddles, nor on land; and the rock is one colour across it (world.js LAG_FE: a lagoon's outcrops had a pale rim) (the person, 28 Dec 2026). In --test.
 'use strict';
 const fs=require('fs'),path=require('path'),os=require('os');
 const ROOT=path.join(__dirname,'..');

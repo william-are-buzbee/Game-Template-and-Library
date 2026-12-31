@@ -1,4 +1,4 @@
-// test/sanded.js: the loose ground against what lies on it (v11.NNN, ROCKS.md "The bank"; src/sanded.js), in the cells of a wall's foot on sand, the open mud, a black shore, bare lava and dry land. 1. What stands on loose ground has its bank and what stands on bare rock has none. 2. The bank: every face
+// test/sanded.js: the loose ground against what lies on it (v11.472, ROCKS.md "The bank"; src/sanded.js), in the cells of a wall's foot on sand, the open mud, a black shore, bare lava and dry land. 1. What stands on loose ground has its bank and what stands on bare rock has none. 2. The bank: every face
 // up, its foot over the ground and against the thing, its end under the ground, no higher than SND.h and a slope allow, lower on land; at its end the ground's own colour, to a byte. 3. The ground's own mesh and what else is in the cell are as they are without it, and it is the same whichever cell was
 // there first. 4. What it costs, in triangles. `node test/sanded.js`; V=1 says where it fails
 const fs=require('fs'),path=require('path'),os=require('os'),ROOT=path.join(__dirname,'..');

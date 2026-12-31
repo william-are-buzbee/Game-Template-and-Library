@@ -1,4 +1,4 @@
-// ---------- the bank: loose ground against what lies on it (v11.NNN) ----------
+// ---------- the bank: loose ground against what lies on it (v11.472) ----------
 // The person, 30 Dec 2026: "Seeing a perfectly clean divide between the rocks and the ground looks a little odd, but the rocks placement is great"; under water they "lack the kind of 'sanded' look on the ground that you'd expect".
 // What sand does round a stone (photographs of the sea floor, NOAA's dives off American Samoa among them): it lies up against it in a smooth bank and fills the hollows between two; a current digs a trough at the foot of the side it meets, throws that sand up in a low lip round it, and
 // lays a tail down behind; down a slope it gathers on the upper side; and the grit, stones the size of a head and less, collects at the foot.

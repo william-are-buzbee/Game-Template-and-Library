@@ -109,7 +109,7 @@ The person, 28 Dec 2026: *"the rocks having angular points (not being smooth) ma
 **The rule: the ground is smooth, and what lies or lives on it is cut.** So bedrock, cliffs, sand and the reef's old crust are smooth; boulders, talus, heaps, sheets, fallen blocks, plants, corals and animals are flat planes. It is also how a player can tell, at a glance, what is a thing and what is the place.
 A boulder keeps v11.400's worn outline, so it is not the twelve-sided die it was before that.
 
-## Built: the bank (v11.NNN)
+## Built: the bank (v11.472)
 
 The person, 30 Dec 2026: *"Seeing a perfectly clean divide between the rocks and the ground looks a little odd, but the rocks placement is great"*; under water they *"lack the kind of 'sanded' look on the ground that you'd expect."*
 
