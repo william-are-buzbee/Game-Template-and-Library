@@ -1,4 +1,4 @@
-// A small reader of GLSL for the tests (v11.NNN): enough of the language to run a shader's own text on numbers, so that a sum the physics and the shaders both have can be held to one answer without a GPU.
+// A small reader of GLSL for the tests (v11.491): enough of the language to run a shader's own text on numbers, so that a sum the physics and the shaders both have can be held to one answer without a GPU.
 // run(text, uniforms, textures) gives {call(name, ...args), get(name)}: floats are numbers, vectors arrays; a texture is a function (u, v) => [r, g, b, a]. No loops, no matrices, no arrays: what needs them is not for this.
 let R=x=>x; // run.single(true): the sums in single floats, and a sine by the fraction of a turn in one, as a card has them: of an argument in the tens of millions that fraction has four values, and a hash made of it is no hash
 const isV=Array.isArray,map2=(a,b,f)=>isV(a)?isV(b)?a.map((x,i)=>f(x,b[i])):a.map(x=>f(x,b)):isV(b)?b.map(x=>f(a,x)):f(a,b),map1=(a,f)=>isV(a)?a.map(f):f(a),map3=(a,b,c,f)=>isV(a)||isV(b)||isV(c)?(isV(a)?a:isV(b)?b:c).map((_,i)=>f(isV(a)?a[i]:a,isV(b)?b[i]:b,isV(c)?c[i]:c)):f(a,b,c);

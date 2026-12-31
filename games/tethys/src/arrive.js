@@ -1,4 +1,4 @@
-// arrive.js — when a wave gets to a place, and from which way, on the shore round the player (v11.NNN; WATER.md Part 11).
+// arrive.js — when a wave gets to a place, and from which way, on the shore round the player (v11.491; WATER.md Part 11).
 //
 // The person, 30 Dec 2026 (report #467): "It's obvious that we need some sort of system for creating a shoreline that has the correct direction and such." To v11.476 every wave was one plane wave over the
 // whole world: it ran through an island as if the island were not there, and came to a beach at whatever angle the wind had, the crests standing out from the shore like the teeth of a comb.

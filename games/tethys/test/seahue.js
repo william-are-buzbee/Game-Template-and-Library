@@ -34,7 +34,7 @@ for(const [name,x,z,was] of [['the person\'s spot, a kelp bed in a bloom',-14915
   ok(i>0&&j>i,'the surface tints its body, its light and its glow alike, before the sky is laid over it');
   const h=K.HZ_SEA_MAT.fragmentShader,vec=c=>'vec3('+c.map(v=>v.toFixed(6)).join(',')+')';
   ok(h.includes('vec3 cM=cropT(p);')&&h.includes(vec(ALB)+'*cM*uBody*')&&h.includes(vec(EMI)+'*cM*uWin*uBody*'),'the far sea the same, on the same two colours');}
-// what the surface asks of the waves and the shore is in its program once (v11.NNN): a renderer that runs both sides of an if and keeps one (SwiftShader, CI's) pays for every copy at every point
+// what the surface asks of the waves and the shore is in its program once (v11.491): a renderer that runs both sides of an if and keeps one (SwiftShader, CI's) pays for every copy at every point
 {const sh={uniforms:{},vertexShader:'#include <begin_vertex>',fragmentShader:'#include <clipping_planes_fragment>\n#include <normal_fragment_begin>\n'+K.THREE.ShaderChunk.fog_fragment.replace(/#else[\s\S]*?#endif/,'#endif')};K.SURF_MAT.onBeforeCompile(sh);const calls=(t,n)=>t.split(new RegExp('(?<!(?:float|vec[234]) )\\b'+n+'\\(')).length-1;
   const V=['seaReach','waveH','waveBrk'].map(n=>calls(sh.vertexShader,n)),F=['fogReach','seaRough','shoreFoam','rockFoam'].map(n=>calls(sh.fragmentShader,n));
   ok(V.concat(F).every(n=>n===1)&&sh.fragmentShader.includes('#define FOG_WHOLE'),'the surface asks for the shore and for each of its waves\' sums once a point ('+V+' in its vertices, '+F+' in its fragments)');}
