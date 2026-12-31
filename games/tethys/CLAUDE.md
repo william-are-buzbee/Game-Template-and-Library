@@ -145,6 +145,7 @@ dist.js; `archive/` old docs kept whole; `parked/` code kept out of the game, un
 | world.js | the world as a function: `sample(x,z)` → the ground and ten fields `FI`; `envW`; tide, clock, sun, moon, the year, weather, waves; the water's colour and plankton; oxygen; aprons; reef caps `CARB`; `lightPhys`; the wood `woodAt` |
 | reach.js | where the sea can get to round the player (v11.476, `WATER.md` Part 10): the lowest way in from the open sea to every point, and what follows from it: which hollows keep a pool, how far a wave runs, what the body, the sheets and the fog read (`WAY`, `reachAt`, `reachGLSL`) |
 | region.js | the region as a plume's history (`regionModel`, `REGION_K`); at load its members become the `ISLANDS` records (`rgBuild`) and its floor the world's (`rgFloor`) |
+| ledges.js | where big rock can stand, by what made the ground: `ledgeAt`, `ledgeSites` (v11.477, `ARCHIPELAGO.md` "Where rock will stand"); nothing calls them in the game yet |
 | physics.js | contact: the collider hash, capsules, verlet chains and rigs, body push, disturbance lists |
 | arms.js | the pose an arm is drawn to: gathered, open, on its place on the prey, streamed back at speed (`ARM`, COMBAT.md §12) |
 | scene.js | the tier `Q`, renderer, camera, lights, the fog, shadow maps, every shared material, the resolution `RES` |
@@ -175,6 +176,7 @@ dist.js; `archive/` old docs kept whole; `parked/` code kept out of the game, un
 | player.js · line.js | the player as a spec, movement, camera, abilities, the stomach · the line across generations: clutches, broods, moults, the editor at conception, the handover |
 | atmosphere.js · clouds.js · horizon.js | the surface, sky, rain, haze, shafts, snow, fog and light by medium, HUD · the cloud field, caps, cloud fog, showers, the volume · the horizon tier; `renderFrame()` |
 | combat.js · fx.js | holds, the edge and covering, wounds, blood, the player's grab and bite · debris, `bodyPose`, `hitFx`, the night's lights |
+| eating.js | the dead and the eating of them (v11.487, `EATING.md`): the limp body, what each kind eats and how (`EATS`), the mouthful, the parts going in order (`eatenTo` is the one place a body loses anything), small prey going in, the pieces, the bones left, the bodies a save keeps |
 | audio.js · bench.js | procedural WebAudio · the sound bench |
 | effects.js · worldmap.js · creative.js · above.js · save.js | the effects list (`e`) · the world map (`n`) · creative mode (`g`, v11.376) · the world from above (`v`, v11.379) · slots, the profile, `startNew`/`startFrom`, `slotDeath` |
 | step.js | the fixed step (v11.210): `simStep`, the accumulator's constants, the drawing between steps (`lerpSnap`, `lerpApply`, `lerpRestore`) |
@@ -185,7 +187,7 @@ dist.js; `archive/` old docs kept whole; `parked/` code kept out of the game, un
 **`TETHYS.md` what Tethys is: the rule, the givens, what is not derived yet — above everything** · `PLANET.md` the planet, its rules and the roster — the game changes when it conflicts · `TAXA.md`, `FLORA.md`, `REEF.md`, `CORAL.md` the sessile life
 (TAXA wins) · `LANDLIFE.md` how the land's life breeds and travels, and what crossed to the islands (no flowers; above LAND) · `WALKERS.md` the land's walkers: when each clade came ashore, and what walks on the islands (beside LANDLIFE) · `FLIGHT.md` the flyers and how flight works (beside LANDLIFE) · `LAND.md` the land's plants, where they came from and where they stand (wins over TAXA on the land) · `CLADES.md`, `DRIFTERS.md`, `CREATOR.md` the bodies and the lab, `VARIETY.md` the individual, `BEHAVIOUR.md` what they do · `ROCKS.md` what the ground is made of: every rock from its causes, the metals, the person's order of 26 Dec 2026 (above LAND, SEAFLOOR and DEEP for what a rock is) · `ARCHIPELAGO.md`, `GLOBE.md`, `DEEP.md`, `SEAFLOOR.md` the
 islands, the region and the deep — read before placing an island or touching `CHEMO` · `PLANKTON.md`, `BIOLUM.md` (before any light on a
-creature), `CLOUDS.md`, `WATER.md`, `PIXEL.md`, `POLISH.md`, `COMBAT.md`, `AUDIO.md` (every number chosen blind), `LINEAGE.md` ·
+creature), `CLOUDS.md`, `WATER.md`, `PIXEL.md`, `POLISH.md`, `COMBAT.md`, `EATING.md`, `AUDIO.md` (every number chosen blind), `LINEAGE.md` ·
 `DIRECTION.md` the game's loop; its Open list is the person's · **`DESIGN.md` the reference: a section per system, its numbers, knobs and
 reasons** · `analysis_*.md` reviews with the person's answers (project, loading, fog, sessile, creators, archipelago with its working notes, flora
 diversity, believability, review) · `changes/` the versions, a file each · `CHANGELOG.md` those before 28 Dec 2026 · `HANDOFF.md` what is open · `BACKLOG.md` the person's list of 22 Dec 2026, sorted, and what is next · `IDEAS.txt` their older one · `archive/` old docs whole.

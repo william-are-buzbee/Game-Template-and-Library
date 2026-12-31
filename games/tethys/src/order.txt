@@ -11,6 +11,7 @@ world
 reach
 whirl
 region
+ledges
 physics
 arms
 scene
@@ -49,6 +50,7 @@ bolt
 horizon
 combat
 fx
+eating
 effects
 worldmap
 creative
