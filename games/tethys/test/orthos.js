@@ -12,7 +12,7 @@ js+='\nglobal.__or={DEFS,spawn,makeSchool,removeCreature,creatures,schools,holds
   +'get BANDS(){return typeof BANDS==="undefined"?[]:BANDS;},K:typeof BAND==="undefined"?null:{BAND,LOOK,RING,OUT},bandLeg:typeof bandLeg==="undefined"?null:bandLeg,bandHour:typeof bandHour==="undefined"?null:bandHour,get hi(){return typeof bandHi!=="undefined"&&bandHi;},'
   +'get mode(){return mode;},at(x,y,z){player.pos.set(x,y,z);cellsAround();},cellsPending,manageChunks,setClock(h){t=h/CLOCK_RATE;clockH=h;TIDE=tideAt(h);clockTick();},get t(){return t;},'
   +'wrap(n){if(typeof bandGather==="undefined")return;const g=bandGather,s=bandScatter,k=bandKeep;bandGather=function(c,e){return n("gather",()=>g(c,e));};bandScatter=function(c){return n("scatter",()=>s(c));};bandKeep=function(c){return n("keep",()=>k(c));};},'
-  +'hold(n){const s=startHold;startHold=function(a,b){n(a,b);return s(a,b);};},noDeath(n){die=function(c){n(c);for(const h of holds.slice())if(h.b===player)releaseHold(h);player.blood=0;player.bleed=0;player.wounds=null;};}};';
+  +'fill(){while(POP.gen)ecoTick(0);},tick(){bandsTick(0.001);},hold(n){const s=startHold;startHold=function(a,b){n(a,b);return s(a,b);};},noDeath(n){die=function(c){n(c);for(const h of holds.slice())if(h.b===player)releaseHold(h);player.blood=0;player.bleed=0;player.wounds=null;};}};';
 const tmp=path.join(require('os').tmpdir(),'tethys_orthos_'+process.pid+'.js');fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
 process.env.PICK='0';require('./stub.js');require(tmp);fs.unlinkSync(tmp);
 const X=global.__or,P=X.player,dt=1/60,DEG=180/Math.PI,TAU=Math.PI*2;let fails=0;Math.random=X.mulberry(61);
@@ -116,10 +116,12 @@ const TRIO=[[34,0.1,3],[42,0.35,1],[46,-0.3,4]];
 // ---------- the ledger ----------
 {const E=[];X.SPAWN.forEach((s,i)=>{if(s.kind==='ortho')E.push(i);});const total=()=>{let s=0;for(const e of E){const N=X.POP.n[e];for(let i=0;i<N.length;i++)s+=N[i];}return s;};
   const D={gather:[0,0,0],scatter:[0,0,0],keep:[0,0,0]};let on=true;X.wrap((w,f)=>{if(!on)return f();const a=total(),n=f(),d=total()-a+(w==='gather'?n/X.Q.creatures:0),q=D[w];q[0]++;q[1]=Math.max(q[1],Math.abs(d));q[2]+=w==='gather'?n:0;return n;});
-  for(const c of X.creatures.slice())X.removeCreature(c);X.setClock(18);const go=(x,z)=>{P.pos.set(x,-40,z);for(let i=0;i<4000;i++){X.manageChunks(50);if(!X.cellsPending())break;}};X.simSeed(5);go(-14000,14500);let most=0,packs=0,alone=0;const t0=total();
-  for(let k=0;k<9;k++){go(-19500+k*330,8900+k*330);for(const b of X.BANDS){most=Math.max(most,b.members.length);if(b.members.length>1)packs++;else alone++;}for(const c of X.creatures)if(c.kind==='ortho'){P.pos.copy(c.pos);break;}}
+  for(const c of X.creatures.slice())X.removeCreature(c);X.setClock(18);const go=(x,z)=>{P.pos.set(x,-40,z);for(let i=0;i<4000;i++){X.manageChunks(50);X.tick();if(!X.cellsPending())break;}};X.fill();go(-14000,14500);let most=0,packs=0,alone=0;const t0=total();
+  // three swims along 2.6 km of the slope: each pack met counted once, by the animals of it that are there (a cell's own leave its pack as it unloads: bandsTick)
+  for(const s of [5,11,23]){const met=new Map();go(-14000,14500);X.simSeed(s);for(let k=0;k<4;k++){go(-19500+k*880,8900+k*880);for(const b of X.BANDS){const n=b.members.filter(c=>c.alive&&!c.gone).length;if(n)met.set(b,Math.max(met.get(b)||0,n));}}
+    for(const n of met.values()){most=Math.max(most,n);if(n>1)packs++;else alone++;}}
   go(-14000,14500);const t1=total();on=false;
-  check(most>=2&&most<=4&&packs>alone,'cells loaded along the slope hold packs: '+packs+' packs to '+alone+' alone, '+most+' the most together');
+  check(most>=2&&most<=4&&packs>alone,'three swims along the slope meet packs: '+packs+' packs to '+alone+' alone, '+most+' the most together');
   check(D.gather[2]>0&&D.gather[1]<2e-3,'   called together out of the shares of the cells round them, '+D.gather[2]+' animals: the ledger is as much less as they are ('+D.gather[1].toExponential(1)+' off at most)');
   check(D.scatter[0]>0&&D.scatter[1]<2e-3&&D.keep[1]<2e-3,'   and shared out again as their cells unload, the total the same ('+Math.max(D.scatter[1],D.keep[1]).toExponential(1)+' off at most; '+t0.toFixed(1)+' in all before, '+t1.toFixed(1)+' after: the rounding of a cell to whole animals, as ever)');}
 
