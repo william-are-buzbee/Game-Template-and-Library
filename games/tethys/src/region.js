@@ -884,6 +884,7 @@ const CC={on:true,places:[{id:'coast',isle:'m168',at:[1775,1560],dir:[0.7350334,
     sad:[82,142,178,238,19], // the waist: the crust has gone from it, a dip in the top as deep as this
     corner:[208,40,[27,14.5]], // the north-east corner has fallen, as one, to two great steps: from which u, from which v, how high
     stair:{p:[[288,-44],[338,-104],[402,-158],[468,-206]],w:[38,34,28,15],way:7,h:[[30,50],[17,58],[8.2,60],[5.4,44],[2,30],[-1.5,30]]}, // where it goes down into the sea: its line, half its width; how far to each side of the line its low steps can be climbed; the great steps, how high and how long
+    fan:[{u:[-20,106],v:[24,60],m:[-19,0]},{u:[218,336],v:[16,56],m:[18,-3]}],bow:[4,46], // the north-east side, where they bend: from which u to which, from which v in to the wall, and how far along the wall one's foot is from its head; and how far under the line of the upper third it begins, and is done
     cave:{p:[[370,3],[350,2],[332,-4]],w:[[0,4.8],[-20,4],[-42,3.3]],lo:[[0,-10],[-15,-8.6],[-26,-6],[-34,-2.8],[-39,1.6]],hi:[[0,11.5],[-16,9.6],[-30,7.4],[-42,6]],arch:3.6,side:[0.45,5.5]}, // the sea has got in at the water's edge: from its mouth along a line; by how far along (under 0, or the table would run the other way) half its width, the tops of the stumps that are its floor and the ends of those that hang over it; how much lower they hang at its sides; how many of its side stumps stand higher, and by how much
     stacks:[[400,92,14,39],[342,138,11,28],[374,126,6,12],[428,74,5,7]], // what stands off it by itself: u, v, how wide (half), how high
     }],
@@ -961,7 +962,7 @@ function ccAt(x,z,h){if(CC_L===null)ccAll();for(const G of CC_L){const F=G.F,X=x
     const d=ccInside(F.rim,u,v),T=ccTop(F,u,v);if(CC_OFF===3)return d>-30&&u>F.end-20?Math.max(h,T):h;let y=-1e3;
     if(u<F.end){const w=smooth(F.end,F.end-60,u);y=ccBank(F,u,v,T,d+w*14*(vnoise(u/46+3,v/46)-0.5)+w*2);}
     else{const di=ccIn(F,u,v,d),top=T-0.3+0.75*smooth(F.end+34,F.end+10,u);if(di>CC.far+(CC_OFF===2?32:12))y=top;else if(ccCell(G,u,v)&&CC_A.t.k[CC_A.e]){ // under the turf that lies on the columns, and over it where that ends inland; and the lowest of what the columns round it allow
-        const r0=CC.in[CC_OFF===2?1:0],R=r0+(T-CC.deep)/CC.k,p=CC.p,q=p*0.866;y=top;const j0=Math.max(0,Math.ceil((v-R)/q-0.35)-G.j0),j1=Math.min(G.nz-1,Math.floor((v+R)/q+0.35)-G.j0),i0=Math.max(0,Math.ceil((u-R)/p-0.8)-G.i0),i1=Math.min(G.nx-1,Math.floor((u+R)/p+0.3)-G.i0);
+        const r0=CC.in[CC_OFF===2?1:0]+(v>12?ccFanBy(F,u,v):0),R=r0+(T-CC.deep)/CC.k,p=CC.p,q=p*0.866;y=top;const j0=Math.max(0,Math.ceil((v-R)/q-0.35)-G.j0),j1=Math.min(G.nz-1,Math.floor((v+R)/q+0.35)-G.j0),i0=Math.max(0,Math.ceil((u-R)/p-0.8)-G.i0),i1=Math.min(G.nx-1,Math.floor((u+R)/p+0.3)-G.i0);
         for(let tj=j0>>3;tj<=j1>>3;tj++)for(let ti=i0>>3;ti<=i1>>3;ti++){const t=ccTile(G,ti,tj),a0=Math.max(i0,ti*8)&7,a1=Math.min(i1,ti*8+7)&7,b1=Math.min(j1,tj*8+7)&7;for(let b=Math.max(j0,tj*8)&7;b<=b1;b++)for(let e=b*8+a0;e<=b*8+a1;e++){const k=t.k[e],w=t.lo!==null&&t.hi[e]>t.lo[e];if(k>1&&!w)continue;const c=w?t.lo[e]-CC.under:k?t.top[e]-CC.under:-1e3;if(c>=y)continue;const m=Math.sqrt((t.cu[e]-u)*(t.cu[e]-u)+(t.cv[e]-v)*(t.cv[e]-v));if(m<R)y=Math.min(y,c+CC.k*Math.max(0,m-r0));}}}
       if(u<60)y=Math.max(y,ccBank(F,u,v,T,d));}
     if(u>-60){let o=-d-8;if(u>200){o=Math.min(o,ccStair(F,u,v)-4);for(const S of F.stacks)o=Math.min(o,Math.hypot(u-S[0],v-S[1])-S[2]);}
@@ -970,7 +971,11 @@ function ccAt(x,z,h){if(CC_L===null)ccAll();for(const G of CC_L){const F=G.F,X=x
   }
   return h;}
 // the top a body can stand on at (x, z): the column's there, -1e3 where there is none; at height y, if that is given, in the cave its stump's
-function ccFloor(x,z,y){if(CC_L===null)ccAll();for(const G of CC_L){const F=G.F,X=x-F.at[0],Z=z-F.at[1],u=X*F.dir[0]+Z*F.dir[1],v=X*F.dir[1]-Z*F.dir[0];if(u<F.end||u<G.U[0]||u>G.U[1]||v<G.V[0]||v>G.V[1])continue;if(ccCell(G,u,v)&&CC_A.t.k[CC_A.e])return y!==undefined&&ccHole(CC_A.t,CC_A.e)&&y<CC_A.t.hi[CC_A.e]?CC_A.t.lo[CC_A.e]:CC_A.t.k[CC_A.e]===1?CC_A.t.top[CC_A.e]:ccTop(F,u,v)+0.12;}return -1e3;}
+// Where they lean it is asked at a height: from the flow's top, or from y, down to the top of the column that is there, and at that height again
+function ccFloor(x,z,y){if(CC_L===null)ccAll();for(const G of CC_L){const F=G.F,X=x-F.at[0],Z=z-F.at[1],u=X*F.dir[0]+Z*F.dir[1],v=X*F.dir[1]-Z*F.dir[0];if(u<F.end||u<G.U[0]||u>G.U[1]||v<G.V[0]||v>G.V[1])continue;
+    const T=ccTop(F,u,v),E=ccEnt(F,u,v,T),lean=v>12&&ccFanBy(F,u,v)>0;if((y===undefined||y>T-2)&&ccInside(F.rim,u,v)>14&&ccCell(G,u,v)&&CC_A.t.k[CC_A.e]>1)return T+0.12;
+    let at=y===undefined?T:Math.min(y,T),was=-1e3,wu=u,wv=v,from=1e3;for(let k=0;k<9;k++){ccUp(F,u,v,at);const t=ccCell(G,CC_O[0],CC_O[1]),e=CC_A.e,h=t===null||!t.k[e]?-1e3:y!==undefined&&ccHole(t,e)&&y<t.hi[e]?t.lo[e]:t.k[e]===1?t.top[e]:T+0.12;if(h<-999){was=h;if(at>E)at=E-0.1;else if(!lean||at<-24)break;else at-=8;continue;}if(was>-999&&h>was){if(h<from)was=h;else ccCell(G,wu,wv);break;}was=was<-999&&k&&h>at&&at<E-1?at:h;wu=CC_O[0];wv=CC_O[1];if(h>=at-0.05)break;from=at;at=h;} // from under it a leaning one's side is met, and not its top
+    return was;}return -1e3;}
 // the records: shaped, the buried struck, the rest kept if their foot reaches the world; the floor's grid over the world and every kept record's land.
 // v11.106 (GLOBE §10.1 step 4, the world to ±WHALF): in two passes, so the old square's records are v11.102's to the bit — first the members
 // that reach the old square (HALF + 2 km, as v11.102–105 built them: the same list, order, rng and noise seeds), then the rest that reach the
