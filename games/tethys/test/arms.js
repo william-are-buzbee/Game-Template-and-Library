@@ -81,4 +81,15 @@ console.log('the cone');
       W.push({a:a,o:o,on:on,base:base});}
     const say=W.map(w=>w.a+'°: '+f1(w.o)+'° ('+f1(w.base)+' at rest)').join(', ');
     check(W.every(w=>w.o<=Math.max(66,w.base+3))&&(k==='ridge'||W[2].o<=W[2].base+8)&&W[3].o<=W[3].base+8&&W[3].on===0&&(k==='ridge'||W[0].on>0),'the furthest an arm of the '+k+' goes from its axis, the prey in reach at '+say);}}
+// ---- at speed, in open water and (the fastest) over it: the person's arrow, "sent flying at 60 mph" — flown by hand (creative.js), from rest to 27, 60 and 200 m/s in its third of a second, turned at it and let go ----
+console.log('at speed');
+{clearAll();P.dead=false;P.hold=null;P.held=0;P.blood=0;P.wounds=null;P.vel.set(0,0,0);X.CRV.on=true;X.CRV.mv='fly';X.CRV.vx=X.CRV.vy=X.CRV.vz=0;P.pitch=0;P.yaw=0;
+  const look=()=>{let ang=[],o=0,long=0;const S=P.shapesW;for(const c of arms(P)){ang.push(off(P,c));const p=c.pts;for(let k=1;k<=c.n;k++){const i=k*3,j=i-3;long=Math.max(long,Math.hypot(p[i]-p[j],p[i+1]-p[j+1],p[i+2]-p[j+2])/c.L[k-1]);
+      for(const u of k===1?[0.75,1]:[0.25,0.5,0.75,1])o=Math.max(o,deep(S,p[j]+(p[i]-p[j])*u,p[j+1]+(p[i+1]-p[j+1])*u,p[j+2]+(p[i+2]-p[j+2])*u,0.85));}}return {lo:Math.min(...ang),hi:Math.max(...ang),own:o,long:long};}; // along its boxes, not at its joints alone; in the hull as the chains know it (0.85 of the capsules); a box's length over its own
+  const run=(n,from)=>{const R={own:0,long:0,lo:180,hi:0};for(let i=0;i<n;i++){P.hunger=0;P.oxyD=0;step();const r=look();R.own=Math.max(R.own,r.own);R.long=Math.max(R.long,r.long);if(i>=(from||0)){R.lo=Math.min(R.lo,r.lo);R.hi=Math.max(R.hi,r.hi);}}return R;};
+  for(const v of [27,60,200]){X.CRV.spd=v;P.pos.set(PL.open[0],v>100?150:-20,PL.open[1]);P.yaw=0;run(60);X.keys.KeyW=true;const a=run(75,65),V=Math.hypot(X.CRV.vx,X.CRV.vz);P.yaw+=1.2;const b=run(45,40);X.keys.KeyW=false;const c=run(90,85);
+    check(V>v*0.97&&a.lo>120&&b.lo>110,'at '+v+' m/s its arms are back along its body: '+a.lo.toFixed(0)+' to '+a.hi.toFixed(0)+'° off the way it goes, '+b.lo.toFixed(0)+' to '+b.hi.toFixed(0)+' after a turn');
+    check(Math.max(a.own,b.own,c.own)<0.08&&Math.max(a.long,b.long,c.long)<1.05,'   getting there, turning and stopping, none is in its body ('+f2(Math.max(a.own,b.own,c.own))+' m at most) or left behind (none longer than '+f2(Math.max(a.long,b.long,c.long))+' of itself)');
+    check(c.hi<90,'   and they come forward again as it stops: '+c.lo.toFixed(0)+' to '+c.hi.toFixed(0)+'°');}
+  X.CRV.mv='';X.CRV.on=false;}
 console.log(fails?fails+' FAILED':'arms: ok');process.exit(fails?1:0);

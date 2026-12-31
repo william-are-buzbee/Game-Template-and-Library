@@ -13,8 +13,8 @@
 // ks, damp: the spring's and the drag's rate while a pose of these is held; cone, coneM: cos of the half-angle about the body's axis the prey's near side must be in for an
 // arm, a petal, to go for it, and slip: how far past it one that has it keeps it; root: cos of how far off the way to the prey an arm may leave its root; wide [least,
 // most] rad: how far they open, and widest for petals; near: s of the closing speed, and m at least, before an arm's reach at which it opens; along: how far along the body
-// the places are spread, a share of the arm; fast [on, off] m/s; rate /s: how quickly each comes on; let: s an arm without a place holds the last before it lets go
-const ARM={ks:150,damp:17,cone:0.8,coneM:0.85,slip:0.2,root:0.42,bend:0.3,wide:[0.35,0.75],wideM:0.5,near:[0.28,1],along:0.3,fast:[14,11],rate:{gather:5,open:9,take:11,drop:6,stream:5}};
+// the places are spread, a share of the arm; fast [on, off] m/s (not a flyer on the wing: parts.js flyArms has those); acc: m/s² of the body's own that an arm feels (what is over it goes into the arm as into the body: flown from rest to 60 m/s by hand they were flung through the head); rate /s: how quickly each comes on; let: s an arm without a place holds the last before it lets go
+const ARM={ks:150,damp:17,cone:0.8,coneM:0.85,slip:0.2,root:0.42,bend:0.3,wide:[0.35,0.75],wideM:0.5,near:[0.28,1],along:0.3,fast:[14,11],acc:30,rate:{gather:5,open:9,take:11,drop:6,stream:5}};
 // this frame's grab, one body's at a time: the prey, the way to it (a) from the root's middle, and what is half way from the body's axis to that (b: they open about it, never far off the face), its near side (h) and the middle of the body there (c, radius r), how far the
 // near side is and how fast it comes; ok, okM: inside the arms' cone, the petals'
 const AG={G:null,S:null,mx:0,my:0,mz:0,ax:0,ay:0,az:0,bx:0,by:0,bz:0,fx:0,fy:0,fz:0,hx:0,hy:0,hz:0,cx:0,cy:0,cz:0,r:0,v:0,cos:0,held:false,any:false},AN={x:0,y:0,z:0,r:0,d:0,to:0,back:0,nx:0,ny:0,nz:0,ex:0,ey:0,ez:0};
@@ -34,7 +34,7 @@ function armAim(o,e,s,dt){
   const b=o.b,G=o.hold&&o.hold.near?o.hold.b:o.grab,tg=G||(o!==player&&(o.state==='chase'||o.state==='lunge')?o.target:null);
   AG.G=null;AG.any=false;const fl=len3(e[8],e[9],e[10])||1,fx=e[8]/fl,fy=e[9]/fl,fz=e[10]/fl;AG.fx=fx;AG.fy=fy;AG.fz=fz;let gather=0;
   if(tg&&tg.pos){const p=tg===player?player.pos:tg.pos,dx=p.x-o.pos.x,dy=p.y-o.pos.y,dz=p.z-o.pos.z,l=len3(dx,dy,dz)||1;if((dx*fx+dy*fy+dz*fz)/l>0.6&&l<o.reach*4+8)gather=1;}
-  const v=len3(SIM.vx,SIM.vy,SIM.vz),fast=!(o===player&&o.fl.on)&&!gather&&v>(o.armF?ARM.fast[1]:ARM.fast[0]);o.armF=fast;
+  const v=len3(SIM.vx,SIM.vy,SIM.vz),fast=SIM.jump?o.armF:!gather&&!(o===player&&o.fl.on)&&v>ARM.fast[o.armF?1:0];o.armF=fast;
   o.armG+=(gather-o.armG)*(1-Math.exp(-ARM.rate.gather*dt));if(o.armG<0.004)o.armG=0;o.armS+=((fast?1:0)-o.armS)*(1-Math.exp(-ARM.rate.stream*dt));if(o.armS<0.004)o.armS=0;
   if(G&&G.pos&&G.shapesW&&G.shapesW.length){if(G!==player)freshShapes(G);
     const g=b.grip,m=g?localToWorld(o,g.at,T1):T1.copy(o.pos),h=o.hold&&o.hold.b===G?o.hold:null,S=G.shapesW;AG.G=G;AG.S=S;AG.held=!!h;AG.mx=m.x;AG.my=m.y;AG.mz=m.z;
@@ -73,7 +73,7 @@ function armGoal(o,c,e,s,dt){
     else c.on=false;}
   else c.on=false;
   c.open=armEase(c.open,open,ARM.rate.open,dt);c.aim=armEase(c.aim,take,take?ARM.rate.take:ARM.rate.drop,dt);
-  const g=o.armG,st=o.armS*(c.mouth?0:1),w=Math.max(g,st,c.open,c.aim);if(w<=0)return 0;
+  const st=c.mouth?0:o.armS,g=c.mouth?Math.max(o.armG,o.armS):o.armG,w=Math.max(g,st,c.open,c.aim);if(w<=0)return 0;
   const S=AG.G?AG.S:null,W=o.shapesW,fx=AG.fx,fy=AG.fy,fz=AG.fz,cb=Math.min(0.97,armBend(c)+JOINT_SOFT),sb=Math.sqrt(1-cb*cb);T[0]=x0;T[1]=y0;T[2]=z0;
   let x=x0,y=y0,z=z0,lx=ax,ly=ay,lz=az,past=false,used=0;
   for(let k=1;k<=n;k++){const i=k*3,L=c.L[k-1],u=(k-0.5)/n;
@@ -81,7 +81,7 @@ function armGoal(o,c,e,s,dt){
     if(g>0){const q=c.mouth?-0.25:-0.12*u;dx+=(ax+ux*q-dx)*g;dy+=(ay+uy*q-dy)*g;dz+=(az+uz*q-dz)*g;}
     if(st>0){ // back along the body: out round the head from the root, then along the skin
       const q=k===1?0.6:0;let qx=x+(ux*q-fx)*L,qy=y+(uy*q-fy)*L,qz=z+(uz*q-fz)*L;if(W&&W.length){armNear(W,qx,qy,qz);const pen=c.r[k-1]*1.4+ra*0.5-AN.d;if(pen>0){let nx=AN.nx,ny=AN.ny,nz=AN.nz;if(nx*ux+ny*uy+nz*uz<0.2){nx=ux;ny=uy;nz=uz;}qx+=nx*pen;qy+=ny*pen;qz+=nz*pen;}}
-      qx-=x;qy-=y;qz-=z;const l=len3(qx,qy,qz)||1;dx+=(qx/l-dx)*st;dy+=(qy/l-dy)*st;dz+=(qz/l-dz)*st;}
+      qx-=x;qy-=y;qz-=z;const l=len3(qx,qy,qz)||1,h=st*2-1;if(h<0){dx+=(ux-dx)*(1+h);dy+=(uy-dy)*(1+h);dz+=(uz-dz)*(1+h);}else{dx=ux+(qx/l-ux)*h;dy=uy+(qy/l-uy)*h;dz=uz+(qz/l-uz)*h;}} // by way of its side, as a parasol turns out: drawn straight back at its own root a chain only stands on it
     if(c.open>0){const a=th*(1.35-0.9*u),ca=Math.cos(a),sa=Math.sin(a);dx+=(AG.bx*ca+ux*sa-dx)*c.open;dy+=(AG.by*ca+uy*sa-dy)*c.open;dz+=(AG.bz*ca+uz*sa-dz)*c.open;}
     if(c.aim>0&&c.on){let qx,qy,qz;const vx=px-x,vy=py-y,vz=pz-z,l=len3(vx,vy,vz);
       if(!past&&l>L*0.6){const slack=clamp((len-used-l)/len,0,1)*(c.mouth?0.2:0.9);qx=vx/l+ux*slack;qy=vy/l+uy*slack;qz=vz/l+uz*slack;}
