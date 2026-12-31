@@ -49,7 +49,7 @@ function nlRings(t){const U=t.tube,K=NL.tube,R=[],h=mulberry(WB.hashString('tube
 // a delta's edge as it is, bites and all: [x, z, the way out], a point every few metres, seaward of its fans' ends only
 function nlEdge(G){if(G.edge)return G.edge;const E=G.edge=[],o0=Math.atan2(G.nz,G.nx);for(const c of G.c){const n=Math.ceil(3.6*c[2]/3);for(let i=0;i<=n;i++){const a=o0-1.8+3.6*i/n,ca=Math.cos(a),sa=Math.sin(a);let r=c[2],d=0;for(let k=0;k<5;k++){d=nlOut(G,c[0]+ca*r,c[1]+sa*r);if(d>6)break;r-=d*0.9;}if(Math.abs(d)>0.8||r<8)continue;const x=c[0]+ca*r,z=c[1]+sa*r,gx=nlOut(G,x+3,z)-nlOut(G,x-3,z),gz=nlOut(G,x,z+3)-nlOut(G,x,z-3),l=Math.hypot(gx,gz);if(l<1||E.some(e=>Math.abs(e[0]-x)+Math.abs(e[1]-z)<2.2))continue;if(sampleH(x+gx/l*9,z+gz/l*9)>-2.5)continue;E.push([x,z,gx/l,gz/l]);}}return E;}
 function nlLay(G){if(G.lay)return G.lay;const L=G.lay=[],E=nlEdge(G),K=NLR,h=mulberry(WB.hashString('lay:'+Math.round(G.x)+':'+Math.round(G.z))),rd=q=>q[0]+(q[1]-q[0])*h(),seed=()=>(h()*4294967296)>>>0,clear=(x,z,m)=>!G.tube||G.tube.p.every((v,i,P)=>i%3||Math.hypot(v-x,P[i+1]-z)>m),far=(x,z,m)=>clear(x,z,m*0.7+6)&&L.every(b=>b.v===4||b.v===6||Math.hypot(b.x-x,b.z-z)>m+b.in),
-    put=(v,x,z,y,R,H,o)=>{const b=Object.assign({x:x,z:z,y:y,R:R,H:H,k:11,v:v,m:0,f:0,sl:0,in:R,seed:seed(),g:null},o);L.push(b);return b;};
+    put=(v,x,z,y,R,H,o)=>{const b=Object.assign({x:x,z:z,y:y,R:R,H:H,k:11,v:v,m:0,f:0,sl:0,in:R,seed:seed(),g:null},o,G.lt?{lt:G.lt}:null);L.push(b);return b;};
   if(E.length<12)return L;
   // the arch and the stacks: off the points that stand out farthest, in water deep enough to swim round one
   const O=E.map((e,i)=>[i,e[0]*G.nx+e[1]*G.nz+60*(h()-0.5)]).sort((a,b)=>b[1]-a[1]).map(q=>E[q[0]]),A=K.arch,T=K.stack;let na=0,ns=0;
@@ -78,14 +78,14 @@ function nlSide(put,h,clear,t){const K=NLR.side,end=t.L-t.w*0.6;for(const sd of 
 function nlPile(put,h,clear,x,z,dx,dz,w,T,span){const a0=Math.atan2(dz,dx),K=NLR.pil,B=[];if(sampleH(x+dx*(w+4),z+dz*(w+4))<K.deep)return;let lo=1e9,up=0;const e=h()*50,heap=a=>smooth(0.28,0.72,vnoise(a*w/11+e,e)); // it broke out here and there round the nose, not all along it: heaps
   for(let j=0;j<K.rows&&up<T*0.8;j++){const r0=lerp(K.r[1],K.r[0],j/K.rows),s=span*(1-0.14*j),n=Math.max(2,Math.round(2*s*w/(r0*1.7)));for(let i=0;i<n;i++){const a=a0+s*((i+0.2+0.6*h())/n*2-1),r=r0*(0.7+0.65*h()),d=w+1.6-j*1.5+(h()-0.5)*1.8;if(heap(a)<(j+0.35)/K.rows)continue;const px=x+Math.cos(a)*d,pz=z+Math.sin(a)*d,g=sampleH(x+Math.cos(a)*(w+3),z+Math.sin(a)*(w+3)),y=g+r*0.4+up+(h()-0.5)*0.4;if(g>-4||!clear(px,pz,9)||g-sampleH(x+Math.cos(a)*(w+7),z+Math.sin(a)*(w+7))>2.8)continue;const b=a+(h()-0.5)*0.8,dn=-0.25-0.35*h(),q=Math.sqrt(1-dn*dn);B.push([px,y,pz,Math.cos(b)*q,dn,Math.sin(b)*q,r*(1.3+0.9*h()),r]);lo=Math.min(lo,g);}up+=r0*1.25;}
   if(B.length>2)put(4,x,z,lo,Math.max(...B.map(q=>Math.hypot(q[0]-x,q[2]-z)+q[6]+q[7]*1.4)),0,{in:0,B:B.map(q=>[q[0]-x,q[1]-lo,q[2]-z,q[3],q[4],q[5],q[6],q[7]])});}
-function nlBuild(b){const rg=mulberry(b.seed^0x1a7a),M=rbMesh(),S=[],t=nlTone(rg);let F=null; // F: what of it stands in the sea, for the foam round it (rockfoam.js)
+function nlBuild(b){const rg=mulberry(b.seed^0x1a7a),M=rbMesh(),S=[],lt=b.lt||1,t=nlTone(rg,lt);let F=null; // F: what of it stands in the sea, for the foam round it (rockfoam.js)
   if(b.v===1){nlStack(M,rg,S,b.r,b.low,b.top,0,t);F={p:Float64Array.from(M.p),x:0,z:0,r:b.top+4};}
-  else if(b.v===2){nlSlab(M,rg,S,0,0,0,b.r,b.th,b.a,b.tip,t);if(b.two)nlSlab(M,rg,S,Math.cos(b.a+1.5)*b.r*0.35,-b.th*1.05,Math.sin(b.a+1.5)*b.r*0.35,b.r*b.two*1.1,b.th*0.8,b.a,0.02,nlTone(rg,0.9));}
-  else if(b.v===3)for(const q of b.B)nlRock(M,rg,S,q[0],q[1]+q[3]*0.22,q[2],q[3],nlTone(rg));
-  else if(b.v===4)for(const q of b.B)nlPillow(M,rg,S,q[0],q[1],q[2],q[3],q[4],q[5],q[6],q[7],nlTone(rg));
+  else if(b.v===2){nlSlab(M,rg,S,0,0,0,b.r,b.th,b.a,b.tip,t);if(b.two)nlSlab(M,rg,S,Math.cos(b.a+1.5)*b.r*0.35,-b.th*1.05,Math.sin(b.a+1.5)*b.r*0.35,b.r*b.two*1.1,b.th*0.8,b.a,0.02,nlTone(rg,0.9*lt));}
+  else if(b.v===3)for(const q of b.B)nlRock(M,rg,S,q[0],q[1]+q[3]*0.22,q[2],q[3],nlTone(rg,lt));
+  else if(b.v===4)for(const q of b.B)nlPillow(M,rg,S,q[0],q[1],q[2],q[3],q[4],q[5],q[6],q[7],nlTone(rg,lt));
   else if(b.v===5)F=nlArch(M,rg,S,b.l,b.a,b.w,b.top,b.low,b.th,t);
   else if(b.v===7)lfShell(M,rg,S,b);
-  else if(b.v===6)nlRoof(M,rg,S,b.A,b.Z,b.ea,b.eb,b.dk,nlTone(rg));
+  else if(b.v===6)nlRoof(M,rg,S,b.A,b.Z,b.ea,b.eb,b.dk,nlTone(rg,lt));
   return {M:M,S:S,F:F};}
 function nlEach(x0,z0,x1,z1,fn){lfEach(x0,z0,x1,z1,fn);if(!NLR.on||NL_C===null||(x1<NL_B[0]||x0>NL_B[2]||z1<NL_B[1]||z0>NL_B[3])&&(x1<NL_BF[0]||x0>NL_BF[2]||z1<NL_BF[1]||z0>NL_BF[3]))return;for(const D of NL_C){if(D.x<x0-820||D.x>x1+820||D.z<z0-820||D.z>z1+820)continue;const G=D.g||nlMake(D);if(G.ok)for(const b of nlLay(G))if(b.x+b.R>x0&&b.x-b.R<x1&&b.z+b.R>z0&&b.z-b.R<z1)fn(b);}}
 // what stands in the air is the far layer's, as the boulders are, near and far, so a stack is there from as far off as the bench is: the cell only registers its body (block.js rbCell). One mesh to a region, casting its own shadow

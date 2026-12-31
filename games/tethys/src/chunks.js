@@ -151,10 +151,10 @@ function terrainColor(x,z,h,f,sl,tc,n,wo){ // wo (v11.180): the wood's shell for
         if(bq>0){r=lerp(r,A.bog[0]*k,bq);g=lerp(g,A.bog[1]*k,bq);bl=lerp(bl,A.bog[2]*k,bq);}
         if(fk>0){r=lerp(r,C.floor[0]*k,fk);g=lerp(g,C.floor[1]*k,fk);bl=lerp(bl,C.floor[2]*k,fk);}}
       else if(wo){wo[n*4]=0;wo[n*4+1]=0;wo[n*4+2]=1;wo[n*4+3]=0;}
-      if(lv>0){r=lerp(r,rock[0]*k,lv);g=lerp(g,rock[1]*k,lv);bl=lerp(bl,rock[2]*k,lv);a2*=1-lv;}} // v11.488: new lava is its own black, wet or dry, under every other rule of the shore (region.js NL)
+      if(lv>0){const ld=k*lfDark(x,z);r=lerp(r,rock[0]*ld,lv);g=lerp(g,rock[1]*ld,lv);bl=lerp(bl,rock[2]*ld,lv);a2*=1-lv;}} // v11.488: new lava is its own black, wet or dry, under every other rule of the shore (region.js NL)
     else if(wo){wo[n*4]=0;wo[n*4+1]=0;wo[n*4+2]=1;wo[n*4+3]=0;}
     const q=smooth(0.9,1.9,sl)*(1-fr); // v11.295: a young flow's front is its own black rock, not the grey of a cliff
-    r=lerp(r,rock[0]*k,q);g=lerp(g,rock[1]*k,q);bl=lerp(bl,rock[2]*k,q);a2*=1-q;
+    {const rk=lv>0?k*lerp(1,lfDark(x,z),lv):k;r=lerp(r,rock[0]*rk,q);g=lerp(g,rock[1]*rk,q);bl=lerp(bl,rock[2]*rk,q);a2*=1-q;}
     if(h>4&&sl>0.7){const w=lfOld(x,z,h)*(1-Math.max(fr,lv))*smooth(0.7,1.4,sl);if(w>0){r=lerp(r,LF_OLD[0]*k,w);g=lerp(g,LF_OLD[1]*k,w);bl=lerp(bl,LF_OLD[2]*k,w);a2*=1-w;}} // v11.NNN: the old wall the lava fell down (lavafalls.js)
     // the crust (v11.97, DEEP §2): iron-manganese grows on rock left bare in oxic water, 1-5 mm a million years, thickest in the crust zone
     // just under the oxygen minimum — so old rock below the light darkens with depth; fresh flows (young) carry none. Ours is 3 Ma: a stain
