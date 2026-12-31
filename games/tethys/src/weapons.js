@@ -24,7 +24,7 @@ const WPN={claws:{draw:0.12,out:0.15,stay:0.12,back:0.4,ref:1.2},spears:{draw:0.
   rush:0.22,runs:0.9, // s: how much longer a hunter's rush may run than its strike did, its claws open, before they shut on water. By this a hood kills a swimmer as often as it did (51 of 60 in a minute, 52 to v11.493; at 0.15 s 46)
   line:0.97, // cos of how far off its own line a hunter with points begins a strike
   give:0.3,swing:4, // rad, rad/s: how far what is held in it can turn from the way it lay when it was taken, and how fast the grip brings a lighter body back to that
-  span:0.8, // how thick a body the claws get round, its radius as a share of the piece that hooks over it; anything thicker is cut or pushed
+  span:0.85, // how thick a body the claws get round, its radius as a share of the piece that hooks over it; anything thicker is cut or pushed
   haul:0.5,wrap:11,joint:10,slide:3, // the grip: s to draw a body in to the mouth; rad/s a claw goes round its skin; rad/s its joints turn; m/s it slides along it
   round:[0.6,-0.3,0.75], // where on the body the claws want to be, from its axis: out to their own side, under it, and past it (the mouth has the near side)
   slip:0.4, // s: neither claw round it by then, and it is out of them
@@ -64,7 +64,7 @@ class Wpn{constructor(o){const b=o.b;this.b=b;this.style='';this.hands=false;thi
   let far=0;for(let i=0;i<this.path.length;i+=3)far=Math.max(far,len3(this.path[i],this.path[i+1],this.path[i+2]));this.far=far*s;for(const h of b.hit)this.front=Math.max(this.front,(Math.max(h.a[2],h.b[2])+h.r)*s);for(let j=0;j<n;j++){const f=this.fit[j];const l=len3(f[3]-f[0],f[4]-f[1],f[5]-f[2]);this.len+=l*s*(this.arm[j]===0?1:0);if(this.low[j]){this.jaw[this.arm[j]]=j;this.hook=Math.max(this.hook,l*s);}}
   if(this.style==='spears'){this.back=D[1];const k=(WPN.K>>1)*n*6;this.side=Math.abs(this.path[k+3])*s;this.swY=this.path[k+4]*s;this.swZ=this.path[k+5]*s;}if(held){const c=this.rig.chains[0];let l=0;for(let k=0;k<c.n;k++)l+=c.rl[k];this.len=l*s;this.hook=l*s*WPN.whips.hook;const z=this.path[2];this.swZ=(z+l*0.6)*s;this.swY=this.path[(WPN.K-1)*n*6+4]*s; /* where they come across */ this.rig.chains.forEach((c,i)=>c.restL.set(held[i]));}if(this.style==='spears')this.barb=headOf(this.mesh[0].geometry);this.K=clamp(Math.sqrt(this.len/WPN[this.style].ref),0.6,1.6);this.ph=0;for(let i=0;i<2;i++){this.p[i]=0;for(let k=0;k<3;k++)this.q[i*3+k]=this.q0[i*3+k]=R[k];}wpnTurn(this);}}
 // the body's weapon as edges, made the first time it is asked for (and again when the player's body is another); null: it has none of these
-function wpnOf(o){let W=o.wpn;if(!W||W.b!==o.b){if(!o.b||!o.b.built)return null;if(W)for(let i=0;i<2;i++)spearOff(W,i);W=o.wpn=new Wpn(o);}return W.n?W:null;}
+function wpnOf(o){let W=o.wpn;if(!W||W.b!==o.b){if(!o.b||!o.b.built)return null;if(W)for(let i=0;i<2;i++)pointOff(W,i);W=o.wpn=new Wpn(o);}return W.n?W:null;}
 function wpnWired(o){if(o===player){const W=wpnOf(o);return W&&WPN_ME[W.style]?W:null;}return WPN_AI[o.kind]?wpnOf(o):null;}
 function wpnSwung(o){const W=wpnWired(o);return W&&!W.head?W:null;} // a limb to strike with, not the head itself
 function wpnGo(W,ph,T){W.ph=ph;W.phT=0;W.T=T;for(let i=0;i<6;i++)W.q0[i]=W.q[i];W.p[0]=W.p[1]=0;W.stop[0]=W.stop[1]=1;}
@@ -162,8 +162,8 @@ function hunterPoints(c,W,dt,done){const K=WPN.spears,N=W.now,tg=c.target,on=tg&
       if(e&&W.grip){if(b!==player)b.paraT=Math.max(b.paraT||0,3);wpnBring(W,i,b);}}
     else if(done)if(W.ph===3)wpnGo(W,4,K.stay);else hunterDone(W);}
   else if(W.ph===6){const h=W.grip,k=i*6,L=W.loc;if(h){const l=len3(L[k+3]-L[k],L[k+4]-L[k+1],L[k+5]-L[k+2])||1,f=W.inD[i]/(l*W.b.g.scale.x);for(let n=0;n<3;n++)h.la[n]=L[k+3+n]+(L[k+n]-L[k+3+n])*f; // it is where the shaft has it
-      if(h.eat){W.u=Math.min(1,W.u+dt/W.gT);const p=smooth(0,1,W.u);for(let j=0;j<2;j++)W.q[j*3+1]=lerp(W.q0[j*3+1],W.gu[j],p);if(W.u>=1){releaseHold(h);W.grip=null;spearOff(W,i);b.paraT=0;gulpLay=true;kill(b,c,h.eat===2);gulpLay=false;dropTarget(c,6);wpnGo(W,4,K.stay);}}}}
-  else if(W.ph===5&&done){for(let j=0;j<2;j++)spearOff(W,j);W.shed=false;W.back=W.dr[1];W.ph=0;}}
+      if(h.eat){W.u=Math.min(1,W.u+dt/W.gT);const p=smooth(0,1,W.u);for(let j=0;j<2;j++)W.q[j*3+1]=lerp(W.q0[j*3+1],W.gu[j],p);if(W.u>=1){releaseHold(h);W.grip=null;pointOff(W,i);b.paraT=0;gulpLay=true;kill(b,c,h.eat===2);gulpLay=false;dropTarget(c,6);wpnGo(W,4,K.stay);}}}}
+  else if(W.ph===5&&done){for(let j=0;j<2;j++)pointOff(W,j);W.shed=false;W.back=W.dr[1];W.ph=0;}}
 // the shafts straight back out of what they are in, and folded away
 function hunterDone(W){const L=W.fit[0][5]*W.b.g.scale.x;let d=0;for(let i=0;i<2;i++)if(W.inB[i])d=Math.max(d,W.inD[i]);W.shed=true;W.back=Math.min(W.dr[1],Math.max(-0.95,W.q[1]-(d+0.4)/L));wpnGo(W,5,WPN.spears.back*W.K*(1+d*0.4));}
 // how far back the shafts slide for what is on one of them to be at the mouth, and how long that takes (gu, gT)
@@ -229,7 +229,7 @@ function wpnClick(P,W){if(W.ph===3||(W.ph===1&&W.click))return false;
     wpnBring(W,i,b);wpnGo(W,7,W.gT);return true;}
   W.click=true;W.hit=0;wpnGo(W,1,(W.ph===2?0.5:1)*WPN[W.style].draw*W.K);return true;}
 function wpnPlayer(P,W,dt){const K=WPN[W.style],C=W.style!=='spears',ok=!P.dead&&!P.withdrawn&&!P.shut,want=ok&&P.grabKey,up=want||(!C&&ok&&!!P.sprint&&(P.paraT||0)<=0);W.cool=Math.max(0,W.cool-dt);
-  const has=!!W.inB[0]||!!W.inB[1];if(has&&P.dead)for(let i=0;i<2;i++)spearOff(W,i);
+  const has=!!W.inB[0]||!!W.inB[1];if(has&&P.dead)for(let i=0;i<2;i++)pointOff(W,i);
   if(W.ph===0&&!up&&!has){W.fresh=true;W.load=1;return;} // carried: the body's own anim has it (creatures_spec.js)
   P.g.position.copy(P.pos);P.g.updateMatrix();
   const done=wpnTick(W,dt);wpnPlace(P,W);
@@ -317,13 +317,13 @@ const WQ=[0,0,0],WE=V3(),WU=V3();
 // A body a point is in goes with the shaft: it is held across it, its weight slows the swimmer and its turning by its share, and along it only the flesh's hold keeps it, as far as the head (WPN.stick, what holds the point out,
 // and the point's head): so it slides off when it is drawn away from (the water has hold of it too), a hard turn throws it, and a live one's struggle works it loose
 function spearTake(P,W,i,b,ci){const q=worldToLocal(b,HP1,WQ);W.inB[i]=b;W.inC[i]=ci;W.inD[i]=0;W.inM[i]=0;W.inS[i]=false;W.inF[i]=0;W.inK[i]=false;W.inL[i*3]=q[0];W.inL[i*3+1]=q[1];W.inL[i*3+2]=q[2];W.inQ[i].copy(wpnLay(P,b));W.inP[i].copy(b.g.quaternion);W.inA[i]=true;b.held=(b.held||0)+1;if(b!==player)b.clasp=true;W.shed=false;}
-function spearOff(W,i){const b=W.inB[i];if(!b)return;W.inB[i]=null;W.cool=0.4;b.held=Math.max(0,(b.held||0)-1);if(b!==player)b.clasp=W.inB[1-i]===b;if(W.inK[i]){W.inK[i]=false;if(b.alive){b.paraT=0;kill(b,null,false);}}}
-function spearOn(P,W,i,b,ax,ay,az,l,dt){const k=i*6,N=W.now,L=W.was,ci=W.inC[i];if(b===player?playerGone():b.gone||!b.alive&&!b.dead){spearOff(W,i);return;}if(!b.shapesW||!b.shapesW[ci]){spearOff(W,i);return;}
-  const C=b.corpse;if(b.dead&&C){if(C.bare){spearOff(W,i);return;}C.rest=false;C.still=0;C.wx=C.wy=C.wz=0;}
+function pointOff(W,i){const b=W.inB[i];if(!b)return;W.inB[i]=null;W.cool=0.4;b.held=Math.max(0,(b.held||0)-1);if(b!==player)b.clasp=W.inB[1-i]===b;if(W.inK[i]){W.inK[i]=false;if(b.alive){b.paraT=0;kill(b,null,false);}}}
+function spearOn(P,W,i,b,ax,ay,az,l,dt){const k=i*6,N=W.now,L=W.was,ci=W.inC[i];if(b===player?playerGone():b.gone||!b.alive&&!b.dead){pointOff(W,i);return;}if(!b.shapesW||!b.shapesW[ci]){pointOff(W,i);return;}
+  const C=b.corpse;if(b.dead&&C){if(C.bare){pointOff(W,i);return;}C.rest=false;C.still=0;C.wx=C.wy=C.wz=0;}
   if(b.dead&&W.inA[i]){W.inA[i]=false;GQ.copy(W.inP[i]);GQ.x=-GQ.x;GQ.y=-GQ.y;GQ.z=-GQ.z;GQ.multiply(b.g.quaternion);W.inQ[i].multiply(GQ);GQ.x=-GQ.x;GQ.y=-GQ.y;GQ.z=-GQ.z;GN.set(W.inL[i*3],W.inL[i*3+1],W.inL[i*3+2]).applyQuaternion(GQ);W.inL[i*3]=GN.x;W.inL[i*3+1]=GN.y;W.inL[i*3+2]=GN.z;} // dead: its roll is its body's own from here (eating.js corpseMake), and the place is where it was
   if(b.dead)b.shapeF=-1;freshShapes(b);WQ[0]=W.inL[i*3];WQ[1]=W.inL[i*3+1];WQ[2]=W.inL[i*3+2];
   const r=b.shapesW[ci].r,ma=massOf(P),mb=massOf(b),wa=mb/(ma+mb),wb=1-wa,mu=ma*wa,u=clamp(1-W.inD[i]/l,0,1),h=1/dt; // u: where along the shaft it is
-  WU.set((N[k]-L[k])*(1-u)+(N[k+3]-L[k+3])*u,(N[k+1]-L[k+1])*(1-u)+(N[k+4]-L[k+4])*u,(N[k+2]-L[k+2])*(1-u)+(N[k+5]-L[k+5])*u).multiplyScalar(h);if(WU.length()>120){spearOff(W,i);return;} // the shaft's own way there, its turning too; past that something has put one of them elsewhere
+  WU.set((N[k]-L[k])*(1-u)+(N[k+3]-L[k+3])*u,(N[k+1]-L[k+1])*(1-u)+(N[k+4]-L[k+4])*u,(N[k+2]-L[k+2])*(1-u)+(N[k+5]-L[k+5])*u).multiplyScalar(h);if(WU.length()>120){pointOff(W,i);return;} // the shaft's own way there, its turning too; past that something has put one of them elsewhere
   WU.sub(b.vel);const ra=WU.x*ax+WU.y*ay+WU.z*az,sx=WU.x-ax*ra,sy=WU.y-ay*ra,sz=WU.z-az*ra,side=len3(sx,sy,sz),R=pointHolds(b,ci),H=fleshHolds(b,ci)*WPN.stick*W.barb*clamp(W.inD[i]/r,0.05,1.5)*(W.ph===7&&W.phT<W.T?WPN.bring:W.shed?0.05:1);
   let q=0;const thin=small(P,b)?2*r+WPN.through-W.inD[i]:0; // small enough to eat: it is run through, and stops when the head is out beyond it
   if(ra>0){if(W.inS[i])q=ra;else if(thin>0){q=Math.min(ra,ra*ra/(2*thin)*dt);W.inD[i]=Math.min(l*0.9,W.inD[i]+(ra-q*0.5)*dt);if(ra-q<0.2)W.inS[i]=true;}else{q=Math.min(ra,Math.max(0,R-(W.ph===3?pointPush(P):0))/mu*dt);W.inD[i]=Math.max(W.inD[i],Math.min(l*0.9,W.loc[k+5]*W.b.g.scale.x-W.front-r,W.inD[i]+(ra-q*0.5)*dt));if(ra-q<WPN.slow*0.5&&W.ph!==3)W.inS[i]=true;}} // going in; at rest in it, it pushes: the two go on as one
@@ -332,14 +332,14 @@ function spearOn(P,W,i,b,ax,ay,az,l,dt){const k=i*6,N=W.now,L=W.was,ci=W.inC[i];
   if(W.inD[i]>W.inM[i])W.inM[i]=W.inD[i];W.inF[i]=clamp(W.inF[i]+dt*WPN.tear*clamp(mu*(Math.max(0,side-0.3*Math.max(0,ra))*0.8+Math.max(0,-ra))*h/H-1,-1,3),0,2);
   if(b!==player){b.clasp=true;layTo(P,b,W.inQ[i],wb,dt);}b.g.updateMatrix();localToWorld(b,WQ,WE); // it lies as it was taken, and where the shaft has it
   const D=W.inD[i],ex=N[k+3]-ax*D-WE.x,ey=N[k+4]-ay*D-WE.y,ez=N[k+5]-az*D-WE.z;shiftBody(b,ex*wb,ey*wb,ez*wb);wpnBack(P,W,ex*wa,ey*wa,ez*wa);b.g.position.copy(b.pos);b.shapeF=-1;W.inP[i].copy(b.g.quaternion);WE.x+=ex*wb;WE.y+=ey*wb;WE.z+=ez*wb;
-  if(P===player&&b.alive&&!W.inK[i]&&opens(b,ci,WE,'point',rhoOf(P),W.inM[i],P.pos,false)){envenom(P,b);killAt(b,P,WE,'point');if(b.gone)spearOff(W,i);return;} // through to the vitals: dead, and on it still
-  const torn=W.inF[i]>=1;if(torn||D<=0||D<WPN.out&&W.inM[i]>WPN.out){const live=b.alive&&!W.inK[i];if(live&&P===player)spearOut(P,W,i,b,ci,torn?1.6:1);else bloodBurst(WE,3,cladeOf(b),0.6);spearOff(W,i);}}
+  if(P===player&&b.alive&&!W.inK[i]&&opens(b,ci,WE,'point',rhoOf(P),W.inM[i],P.pos,false)){envenom(P,b);killAt(b,P,WE,'point');if(b.gone)pointOff(W,i);return;} // through to the vitals: dead, and on it still
+  const torn=W.inF[i]>=1;if(torn||D<=0||D<WPN.out&&W.inM[i]>WPN.out){const live=b.alive&&!W.inK[i];if(live&&P===player)spearOut(P,W,i,b,ci,torn?1.6:1);else bloodBurst(WE,3,cladeOf(b),0.6);pointOff(W,i);}}
 // the swimmer set back by what it holds, its points with it: that is no speed of theirs the step after
 function wpnBack(P,W,x,y,z){P.pos.x-=x;P.pos.y-=y;P.pos.z-=z;const N=W.now;for(let i=0;i<12;i+=3){N[i]-=x;N[i+1]-=y;N[i+2]-=z;}}
 // drawn out: the wound is as deep as it went (an opening of the point's width, its vessels by how much of the body it went through), and more where it tore
 function spearOut(P,W,i,b,ci,k){const r=b.shapesW&&b.shapesW[ci]?b.shapesW[ci].r:trunkR(b);envenom(P,b);openWound(b,P,ci,rhoOf(P),WE,k*BLOOD.vessel.punct*clamp(W.inM[i]/(0.5*r),0.4,3));b.lastHurt=t;}
 // what is on them is at the mouth: a small one is eaten, a big one has the first mouthful taken; the clicks after are the mouth's (combat.js playerBite)
-function spearEat(P,W){for(let i=0;i<2;i++){const b=W.inB[i];if(!b)continue;if(W.inK[i]){W.inK[i]=false;spearOff(W,i);b.paraT=0;kill(b,P,true);}else if(b.dead)eatAt(P,b,EAT.bite);}}
+function spearEat(P,W){for(let i=0;i<2;i++){const b=W.inB[i];if(!b)continue;if(W.inK[i]){W.inK[i]=false;pointOff(W,i);b.paraT=0;kill(b,P,true);}else if(b.dead)eatAt(P,b,EAT.bite);}}
 function onSpear(W){return W.inB[0]&&W.inB[0].dead?W.inB[0]:W.inB[1]&&W.inB[1].dead?W.inB[1]:null;}
 // a shaft is not water: what comes against its side is pushed out of its way, and what is on the other point is turned about that
 function spearSide(P,W,i,ax,ay,az,dt){for(const o of bodies)if(o!==P&&o.alive)sideOf(P,W,i,o,ax,ay,az,dt);for(const o of carcasses)if(!o.gone)sideOf(P,W,i,o,ax,ay,az,dt);}
