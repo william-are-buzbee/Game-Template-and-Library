@@ -380,7 +380,7 @@ Every drawn thing in the bay was held against every other, face by face. Two cau
 
 **A foot was only as deep as its plant was flat.** On a slope a plant was sunk until the last corner of its foot was in the ground, which took a thicket down to its forks, and its boughs came out one by one. A thicket now has one foot, a knob, and that and the slabs' go on down into the slope; the plant stays where it grew.
 
-## The patch reefs (v11.NNN, 31 Dec 2026)
+## The patch reefs (v11.484, 31 Dec 2026)
 
 world.js `PR`, `reefUp`, the bare ring `GZ`; young.js `ygStill`; test/patch.js. A survey of the map found that the great banks of the east, the atolls and the green islands' lagoons have a rise every half kilometre or so, a hundred metres to half a kilometre across, built as the patch reefs of a lagoon, and all of them sand. The person: *"yes please start on the step 1 fixes you mentioned … Good finds."*
 
@@ -417,5 +417,5 @@ world.js `PR`, `reefUp`, the bare ring `GZ`; young.js `ygStill`; test/patch.js. 
 - **The old shore:** how dark it is on the person's own screen; how much of the cliff should have fallen; whether the bare slope over it wants anything; and under it, from 166 m, the black lava (the person, 27 Dec 2026, of NOAA's Samoa pictures: *"use that 100% for when we start going into the depths"*).
 - **The person's:** the knolls, more or fewer.
 - **After the spread:** the atolls should have about twice the volcano's cover, and the old islands' shallows are a fifth as uneven as m168's and want their spurs and grooves; neither is done. Whether there is too much of it, or too little, is the person's to say once they have swum other coasts.
-- **The patch reefs** (v11.NNN): whether there are too many or too few, whether their tops should come nearer to the surface, and how wide the bare ring should be.
+- **The patch reefs** (v11.484): whether there are too many or too few, whether their tops should come nearer to the surface, and how wide the bare ring should be.
 - What lives in it. A reef this full has holes, and nothing uses them yet.

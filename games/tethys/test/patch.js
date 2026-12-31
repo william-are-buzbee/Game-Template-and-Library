@@ -1,4 +1,4 @@
-// test/patch.js: the lagoons' patch reefs (v11.NNN, CORAL.md "The patch reefs"; world.js `PR`, `reefUp`, the bare ring `GZ`; young.js `ygStill`), on two banks, an atoll and behind a barrier.
+// test/patch.js: the lagoons' patch reefs (v11.484, CORAL.md "The patch reefs"; world.js `PR`, `reefUp`, the bare ring `GZ`; young.js `ygStill`), on two banks, an atoll and behind a barrier.
 // 1. What stands up out of a lagoon's floor is rock with coral on it, and sand lies on the floor and in the hollows, rubble between. 2. None of it stands over the lowest tide. 3. Outside every rim the ground is, to the bit, what it is with the rule off.
 // 4. Each carries the new reef: big shapes, half-grown, young. 5. A bare ring goes round each and then the grass begins; wider round a big reef than a small one; the paint and the plants alike.
 // `node test/patch.js`; V=1 says more
