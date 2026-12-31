@@ -658,7 +658,7 @@ shafts back until it is by the mouth, and the next one eats.
 
 **The player.** Click: the strike, on what is in its path or on water. Right button or r: claws and folding claws are held open and shut on what comes into them, and keep it while the
 button is held; whips go round it and reel it in; spears are levelled, and what is swum on to them fast enough is run through. A sprint levels the spears too. A ram needs no key: it is
-the speed. A click at a carcass still eats, and with spears a click also takes small live prey within `WPN.mouth` (0.8 m) of the mouth.
+the speed. A click at a carcass still eats, and with anything but claws a click also takes small live prey within `WPN.mouth` (0.8 m) of the mouth.
 
 **Left as they are:** the bites that crush, tear and suck. A third of a crusher's, a ridge's, an eel's and an ortho's fall with the drawn mouth up to 0.3 m short of the skin. That is
 the mouth's ball (`gapeOf`) taking a body `STRIKE.slack` (1.3) of its radius away, while the drawn jaws are inside that ball; for an ortho, the reach of its arms. Most

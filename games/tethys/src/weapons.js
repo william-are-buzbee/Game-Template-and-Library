@@ -313,7 +313,7 @@ function spearMeets(P,W,i,b,ax,ay,az,v){HP1.set(WH.x,WH.y,WH.z);const ci=WH.ci;i
   W.hit=1;playerHits(P,b,HP1);spearTake(P,W,i,b,ci);
   bloodBurst(HP1,5,cladeOf(b),1.2);hitFx(b,P,HP1,6);thump(0.45,110,40,HP1,1,0.05);}
 // the small live thing at the mouth of a body whose weapon is not there: a click takes it as it takes a carcass (combat.js playerBite)
-function atMouth(P,W){HP1.set(0,0,W.front).applyQuaternion(P.g.quaternion).add(P.pos);let best=null,bd=WPN.mouth;for(const c of bodies){if(c===P||!c.alive||P.pos.distanceTo(c.pos)>W.far+2||!gulps(c))continue;freshShapes(c);for(const w of c.shapesW){const d=edgeGap(HP1.x,HP1.y,HP1.z,HP1.x,HP1.y,HP1.z,w.ax,w.ay,w.az,w.bx,w.by,w.bz)-w.r;if(d<bd){bd=d;best=c;}}}return best;}
+function atMouth(P,W){HP1.set(0,0,W.front).applyQuaternion(P.g.quaternion).add(P.pos);let best=null,bd=WPN.mouth;for(const c of creatures){if(!c.alive||P.pos.distanceTo(c.pos)>W.far+2||!gulps(c))continue;freshShapes(c);for(const w of c.shapesW){const d=edgeGap(HP1.x,HP1.y,HP1.z,HP1.x,HP1.y,HP1.z,w.ax,w.ay,w.az,w.bx,w.by,w.bz)-w.r;if(d<bd){bd=d;best=c;}}}return best;}
 const WQ=[0,0,0],WE=V3(),WU=V3();
 // ---------- what is on a point ----------
 // A body a point is in goes with the shaft: it is held across it, its weight slows the swimmer and its turning by its share, and along it only the flesh's hold keeps it, as far as the head (WPN.stick, what holds the point out,
