@@ -26,7 +26,7 @@ const ccEnt=(F,u,v,T)=>u<CCR.ent0[0]?1e3:T-CCR.ent_.d+CCR.ent_.wave*2*(vnoise(u/
 const ccTint=y=>{let w=CCR.under;for(let s=0;s<CCR.band.length;s++)if(y>CCR.band[s])w=CCR.tint[s];return w;}; // what a face at that height is multiplied by
 const ccPack=Q=>({p:Float32Array.from(Q.p),n:Float32Array.from(Q.n),c:Float32Array.from(Q.c),w:Float32Array.from(Q.w)});
 const CC_F=new Float32Array(NF),CC_C=new Float32Array(3),CC_W=new Float32Array(4);
-function ccTurf(x,z,h){if(typeof terrainColor==='undefined')return [0.5,0.47,0.33,0,0,1,0];const f=fixF(sample(x,z,CC_F).f,0.05);terrainColor(x,z,h,f,0.05,CC_C,0,CC_W);return [CC_C[0],CC_C[1],CC_C[2],CC_W[0],CC_W[1],CC_W[2],CC_W[3]];}
+function ccTurf(x,z,h){if(typeof terrainColor==='undefined')return [0.5,0.47,0.33,0,0,1,0];const o=CC_OFF;CC_OFF=3;const f=fixF(sample(x,z,CC_F).f,0.05);CC_OFF=o;terrainColor(x,z,h,f,0.05,CC_C,0,CC_W);return [CC_C[0],CC_C[1],CC_C[2],CC_W[0],CC_W[1],CC_W[2],CC_W[3]];}
 // a piece, cut: b.M the rock's triangles and b.W the turf's, both from (b.x, 0, b.z)
 function* ccCut(b){const G=b.G,F=G.F,E=CCR.ent_,g=ccPatch(G,b.a,b.b),nx=g.nx,M={p:[],n:[],c:[],w:[]},W={p:[],n:[],c:[],w:[]},ax=F.dir[0],az=F.dir[1],X=(u,v)=>F.at[0]+ax*u+az*v-b.x,Z=(u,v)=>F.at[1]+az*u-ax*v-b.z;
   // a flat face of three or four corners [u, v, y], turned to look along (nu, y, nv)
@@ -34,7 +34,7 @@ function* ccCut(b){const G=b.G,F=G.F,E=CCR.ent_,g=ccPatch(G,b.a,b.b),nx=g.nx,M={
     const wx=n0*ax+n2*az,wz=n0*az-n2*ax;for(let i=1;i+1<P.length;i++){let p=P[i],r=P[i+1];const ex=p[0]-o[0],ey=p[2]-o[2],ez=p[1]-o[1],gx=r[0]-o[0],gy=r[2]-o[2],gz=r[1]-o[1];if((ey*gz-ez*gy)*n0+(ez*gx-ex*gz)*n1+(ex*gy-ey*gx)*n2>0){const t=p;p=r;r=t;} // the frame is a mirror of the world's: what turns right in it turns left there
       for(const w of [o,p,r]){M.p.push(X(w[0],w[1]),w[2],Z(w[0],w[1]));M.n.push(wx,n1,wz);M.c.push(c[0],c[1],c[2]);}}};
   const turf=(P,y,C)=>{for(let i=1;i+1<P.length;i++){const A=P[0],B=P[i],D=P[i+1],up=(B[0]-A[0])*(D[1]-A[1])-(B[1]-A[1])*(D[0]-A[0])>0,I=up?[0,i,i+1]:[0,i+1,i];for(const e of I){const w=P[e],c=C.length===1?C[0]:C[e];W.p.push(X(w[0],w[1]),y===null?w[2]:y,Z(w[0],w[1]));W.n.push(0,1,0);W.c.push(c[0],c[1],c[2]);W.w.push(c[3],c[4],c[5],c[6]);}}};
-  // the level turf in squares, where every column under one is whole: all of it, though near to the ground lies over the middle, because far off that is let down for 30 m and more round every break
+  // the level turf in squares, where every column under one is whole: all of it. The ground lies just under it: far off that is let down for 30 m and more round every break, and near to it is drawn as bare rock where the far ground is steep (scene.js vRk)
   const sk=CCR.skin*2,su=CCR.bx*CC.p/sk,sv=CCR.bz*CC.p*0.866/sk,u0=b.u-CCR.bx*CC.p/2,v0=b.v-CCR.bz*CC.p*0.433,ful=new Uint8Array(sk*sk).fill(1);
   for(let n=0;n<g.k.length;n++){if(g.k[n]>1)continue;const i0=Math.max(0,Math.floor((g.cu[n]-2.2-u0)/su)),i1=Math.min(sk-1,Math.floor((g.cu[n]+2.2-u0)/su)),j0=Math.max(0,Math.floor((g.cv[n]-2.2-v0)/sv)),j1=Math.min(sk-1,Math.floor((g.cv[n]+2.2-v0)/sv));for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++)ful[j*sk+i]=0;}
   const V=new Map(),at=(i,j)=>{const k=j*16+i;let c=V.get(k);if(!c){const u=u0+i*su,v=v0+j*sv,y=ccTop(F,u,v)+0.1;V.set(k,c=[u,v,y,ccTurf(X(u,v)+b.x,Z(u,v)+b.z,y)]);}return c;},sq=(i,j,e)=>{const P=[at(i,j),at(i+e,j),at(i+e,j+e),at(i,j+e)];turf(P,null,P.map(p=>p[3]));};

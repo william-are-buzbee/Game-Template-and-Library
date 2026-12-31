@@ -892,7 +892,7 @@ const CC={on:true,places:[{id:'coast',isle:'m168',at:[1775,1560],dir:[0.7350334,
   age:4.2,                   // log10 of its years: it came while the sea was low
   deep:-31,foot:[-27.5,0.6], // columns go down so far; what fell from them lies against them so high, and so steep
   in:[6.5,27],k:20,under:1.7,far:38}; // how far inside the last column the ground stays, near and far off (its points are 18 m apart there), how fast it comes up behind that, and how far under a broken top; and how far inside the edge a column no longer matters
-let CC_L=null,CC_OFF=0; // the places; and how the ground is asked: 1 without them, 2 as the far land has it, whose points are 18 m apart, so its ground stays farther inside
+let CC_L=null,CC_OFF=0; // the places; and how the ground is asked: 1 without them, 2 as the far land has it, whose points are 18 m apart, so its ground stays farther inside, 3 as its level top is over all of it, for what the turf on it is
 const ccSpan=F=>{const U=[1e9,-1e9],V=[1e9,-1e9];for(const [u,v] of F.rim.concat(F.stair.p,F.stacks)){U[0]=Math.min(U[0],u-60);U[1]=Math.max(U[1],u+60);V[0]=Math.min(V[0],v-60);V[1]=Math.max(V[1],v+60);}const X=[1e9,-1e9],Z=[1e9,-1e9];for(const u of U)for(const v of V){const x=F.at[0]+F.dir[0]*u+F.dir[1]*v,z=F.at[1]+F.dir[1]*u-F.dir[0]*v;X[0]=Math.min(X[0],x);X[1]=Math.max(X[1],x);Z[0]=Math.min(Z[0],z);Z[1]=Math.max(Z[1],z);}return {U:U,V:V,X:X,Z:Z};};
 const CC_B=CC.places.map(ccSpan).reduce((b,s)=>[Math.min(b[0],s.X[0]),Math.min(b[1],s.Z[0]),Math.max(b[2],s.X[1]),Math.max(b[3],s.Z[1])],[1e9,1e9,-1e9,-1e9]); // the box they are in, known before any is made
 // a number in [0, 1) from two whole numbers and a stream
@@ -925,8 +925,8 @@ function ccCol(F,u,v,i,j){CC_K=0;const T=CC_T=ccTop(F,u,v),d0=ccInside(F.rim,u,v
       else if(d<8&&k1<0.2){CC_K=1;h=T-(k2<0.5?4:9)*(1-0.6*inl);}}
     // at its foot some of what broke off still stands, in steps down and outward
     else if(inl<0.5){const w=e<0.45?0:lerp(10,26,c),out=-d;if(out<w){CC_K=1;h=out<w*0.4?(b<0.5?11:6.5):out<w*0.7?1.8:-6;if(k1<0.25)h-=3.5;}else if(out<w+14&&k1<0.5){CC_K=1;h=k2<0.5?-11:-17-out*0.2;}}
-    // inland it is the bank a second step comes out of, one level to a group
-    else if(e<0.5&&gu<-50&&d0<-9&&d0>-19){CC_K=1;h=ccBank(F,gu,gv,T,-9)+0.8+(k1<0.3?-1.6:0);}}
+    // inland it is the bank a second step comes out of, one level to a group, and a small group of it at a time
+    else if(d0<-9&&d0>-19){const x=s.u,z=s.v,d1=ccInside(F.rim,x,z),Q=ccBig(F,ccGroup(CC.big,11,x,z));if(Q.e<0.5&&Q.u<-50&&d1<-9&&d1>-17){CC_K=1;h=Math.min(ccBank(F,Q.u,Q.v,T,-9)+0.8,ccBank(F,x,z,T,-9)+2)+(k1<0.3?-1.6:0);}}}
   // the way down into the sea: great steps, each many columns wide and long, their edges a small group's
   if(ccStair(F,u,v)<CC.step){const way=CC_S[0]<F.stair.way,sl=CC_S[2],D=ccGroup(CC.step,61,u,v);if(ccStair(F,D.u,D.v)<0){const t1=ccH(D.i,D.j,62),t2=ccH(D.i,D.j,63),H=F.stair.h;let m=CC_S[2]+(t1-0.5)*10+(CC_S[0]>CC_S[1]*0.74?26:0),k=0;while(k<H.length-1&&m>H[k][1]){m-=H[k][1];k++;}let e=H[k][0];if(e<7&&t2<0.4)e-=7;else if(t2>0.86)e-=Math.min(2.6,e*0.3);
     if(way){let q=sl,n=0;while(n<H.length-1&&q>H[n][1]){q-=H[n][1];n++;}if(n>1&&n<H.length-1){const r=H[n][0]-H[n+1][0],c=Math.ceil(r/1.1),s=Math.floor((H[n][1]-q)/4.2);up=true;e=s<c-1?H[n+1][0]+(s+1)*r/c:H[n][0];}} // up the middle of the low ones a body can climb: their edges are broken into small rises there
@@ -948,9 +948,9 @@ const CC_A={t:null,e:0,n:0};
 function ccCell(G,u,v){const p=CC.p,q=p*0.866,b=Math.round(v/q);let d=1e9;CC_A.t=null;for(let j=b-1;j<=b+1;j++){const a=Math.round(u/p-(j&1)*0.5);for(let i=a-1;i<=a+1;i++){const x=i-G.i0,z=j-G.j0;if(x<0||z<0||x>=G.nx||z>=G.nz)continue;const t=ccTile(G,x>>3,z>>3),n=(z&7)*8+(x&7),e=(t.cu[n]-u)*(t.cu[n]-u)+(t.cv[n]-v)*(t.cv[n]-v);if(e<d){d=e;CC_A.t=t;CC_A.e=n;CC_A.n=z*G.nx+x;}}}return CC_A.t;}
 // the ground at (x, z), h without the columns: the turf on whole ones, a mass kept behind the faces and under the broken tops, the bank and what fell to the foot. The horizon's points are too far apart to have any of it (CC_OFF 1): out there columns.js's own skin is what is seen
 function ccAt(x,z,h){if(CC_L===null)ccAll();for(const G of CC_L){const F=G.F,X=x-F.at[0],Z=z-F.at[1],u=X*F.dir[0]+Z*F.dir[1],v=X*F.dir[1]-Z*F.dir[0];if(u<G.U[0]||u>G.U[1]||v<G.V[0]||v>G.V[1])continue;
-    const d=ccInside(F.rim,u,v),T=ccTop(F,u,v);let y=-1e3;
+    const d=ccInside(F.rim,u,v),T=ccTop(F,u,v);if(CC_OFF===3)return d>-30&&u>F.end-20?Math.max(h,T):h;let y=-1e3;
     if(u<F.end){const w=smooth(F.end,F.end-60,u);y=ccBank(F,u,v,T,d+w*14*(vnoise(u/46+3,v/46)-0.5)+w*2);}
-    else{const di=ccIn(F,u,v,d),top=T-0.3+0.75*Math.max(smooth(CC.far-12,CC.far-2,di),smooth(F.end+40,F.end+14,u));if(di>CC.far+(CC_OFF===2?32:12))y=top;else if(ccCell(G,u,v)&&CC_A.t.k[CC_A.e]){ // under the turf that lies on the columns near the edge, over it farther in, where that is not drawn; and the lowest of what the columns round it allow
+    else{const di=ccIn(F,u,v,d),top=T-0.3+0.75*smooth(F.end+34,F.end+10,u);if(di>CC.far+(CC_OFF===2?32:12))y=top;else if(ccCell(G,u,v)&&CC_A.t.k[CC_A.e]){ // under the turf that lies on the columns, and over it where that ends inland; and the lowest of what the columns round it allow
         const r0=CC.in[CC_OFF===2?1:0],R=r0+(T-CC.deep)/CC.k,p=CC.p,q=p*0.866;y=top;const j0=Math.max(0,Math.ceil((v-R)/q-0.35)-G.j0),j1=Math.min(G.nz-1,Math.floor((v+R)/q+0.35)-G.j0),i0=Math.max(0,Math.ceil((u-R)/p-0.8)-G.i0),i1=Math.min(G.nx-1,Math.floor((u+R)/p+0.3)-G.i0);
         for(let tj=j0>>3;tj<=j1>>3;tj++)for(let ti=i0>>3;ti<=i1>>3;ti++){const t=ccTile(G,ti,tj),a0=Math.max(i0,ti*8)&7,a1=Math.min(i1,ti*8+7)&7,b1=Math.min(j1,tj*8+7)&7;for(let b=Math.max(j0,tj*8)&7;b<=b1;b++)for(let e=b*8+a0;e<=b*8+a1;e++){const k=t.k[e];if(k>1)continue;const c=k?t.top[e]-CC.under:-1e3;if(c>=y)continue;const m=Math.sqrt((t.cu[e]-u)*(t.cu[e]-u)+(t.cv[e]-v)*(t.cv[e]-v));if(m<R)y=Math.min(y,c+CC.k*Math.max(0,m-r0));}}}
       if(u<60)y=Math.max(y,ccBank(F,u,v,T,d));}
