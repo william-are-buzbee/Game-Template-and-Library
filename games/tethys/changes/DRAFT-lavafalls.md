@@ -23,8 +23,8 @@
 |---|---|---|
 | a frame from the air, 350 m up, crater to reef: draws, triangles | 145, 2.01M | 150, 2.01M |
 | a frame 850 m from the great fall | 122, 1.73M | 130, 1.73M |
-| a frame under water at the delta | 299, 1.30M | @UW@ |
-| a frame from the water, 4.6 km off | 147, 1.31M | @FAR@ |
+| a frame under water at the delta | 299, 1.30M | 259, 1.17M |
+| a frame from the water, 4.6 km off | 147, 1.31M | 148, 1.31M |
 | the buffers filled at load | 67.3 MB | 67.7 MB |
 | a cell built on the great face, the middle one of nine and the longest | 101, 462 ms | 254, 1384 ms |
 | on the plain | 94, 184 ms | 159, 343 ms |
@@ -44,7 +44,7 @@ The two views from the air were over 1.4M triangles before the falls (the wood a
 - An edge that is only a colour is a staircase in the far regions, whose ground has a point every 18 m. v11.492's flows and the old red ones have soft edges and do not show it; a hard black edge on pale sand does.
 - The first builds were strands of 30 m, each laid on the wall: from 3 km, hairs. Strands of short lengths with a lip under each were a caterpillar. What carries is width, and an outline against the sky.
 
-**Checked:** @CHECKED@
+**Checked:** `test/lavafalls.js`, new, on both tiers; on v11.492 it fails at its first line, for there is no lava on the cliff. On the full tier: landrock, region, cells, ground, coral, flows, farlod, block, rockfoam, basalt, sanded, great, records, tier, maps, horizon, census; on the low one: cells and basalt. The types and lint. All pass, on the final ground. The crust was put into slices after most of these had begun; it is the same crust to the bit. Everything else is left to CI. Looked at in the real game at noon, from 4.6 km to inside the hollow and under water, with no error on the page. Coming nearer from 1,750 to 1,550 m in steps of 50, across the place where the horizon hands over to the near land, nothing was seen to change shape. Not looked at: other hours, storms, the low tier in a browser, and flying it by hand.
 
 **Unseen, ask in this order:** type each in the preview's console; all are noon.
 
