@@ -599,6 +599,7 @@ function slumpAt(R,a,d,x,z,h0){const S=R.slp,T=R.sls,I=R.sli,N=T.length-1,J=SLP.
   // hb: the ground a slump took: the slope without most of its ridges, so the sand it holds lies where its level says
   for(let i=i0;i<i1;i++){const k=I[i]*SLP.n,n=S[k+6];if(n>0){const t0=d+jd-S[k+2];if(t0<=0||t0>=S[k+3]+S[k+7])continue;}let da=a-S[k];if(da>Math.PI)da-=TAU;else if(da<-Math.PI)da+=TAU;
     if(n===0){ // a lava delta: new land pushed out over the sea, its front steep; m out E, half-width W, its edge fingered
+      if(R.nl!==undefined&&nlNear(R.nl,S[k]))continue; // v11.NNN: a new delta stands on it
       const W=S[k+4],v=da*S[k+1]+js,u=Math.abs(v)/W;if(u>=1.35||d<-260)continue;const fg=vnoise(v/85+S[k+5],S[k+5]*3+0.3)-0.5,fh=vnoise(v/34+S[k+5],7.7)-0.5,E=u<1?S[k+3]*Math.sqrt(1-u*u)*(1+0.75*fg+0.3*fh):-S[k+3]*(u-1)*2.5,t0=d+0.6*jd-E;let t=t0,y=S[k+2]-0.015*Math.max(0,d)-(t>0?S[k+7]*t:0);if(y>h-12&&y<-0.3){const g=shelfR(R.shf,d,x,z,R.ns+S[k+5])*smooth(0.3,2.5,-y);t-=3*g;y=S[k+2]-0.015*Math.max(0,d)-(t>0?S[k+7]*t:0)+0.35*g;} /* v11.401: the new land's own flows, so its top is no table and its front has buttresses */
       if(y>h-8){const f=smooth(-260,-60,d),y2=smax(h,y,5);const up=f*smooth(0,3,y2-h);yg=Math.max(yg,up*S[k+8]*(t>-10?1:0.6));sand*=1-up;rock=Math.max(rock,up*(t>0?0.68:0.92));h+=(y2-h)*f;}
       if(t>0){const drop=S[k+2]-h,w=smooth(1.1,0.9,u)*smooth(2.6*drop/S[k+7],1.1*drop/S[k+7],t)*0.5*smooth(8,25,drop);if(w>rub){rub=w;yr=S[k+8];}}
@@ -896,7 +897,7 @@ let RG_PL=null; // v11.122: the plateau's platform, region.js rgPlatform's (null
 const _SH_F=new Float32Array(NF); // sampleH's fields, never read (v11.205)
 function sampleH(x,z){return sample(x,z,_SH_F).h;} // the ground's height only (v11.205): sample() without a new Float32Array for fields no one reads — 25 callers made one a call
 function sample(x,z,out){
-  const nlL=NL_C!==null&&NL.on&&NL_OFF!==1&&x>NL_B[0]&&x<NL_B[2]&&z>NL_B[1]&&z<NL_B[3]?NL_OFF?NL_ONE:nlHere(x,z):null; // v11.NNN: new lava in the sea (region.js NL); asked first, for a delta is made by asking the ground
+  if(!NL_K&&NL_C!==null&&NL.on)nlChoose();const nlL=NL_C!==null&&NL.on&&x>NL_B[0]&&x<NL_B[2]&&z>NL_B[1]&&z<NL_B[3]?NL_OFF===0?nlHere(x,z):NL_OFF===2?NL_ONE:null:null; // v11.NNN: new lava in the sea (region.js NL); asked first, for a delta is made by asking the ground
   // the islands: the highest in reach wins the conditions; the rest raise the ground under it through smax (a volcano on another's flank)
   let o=_islA,spare=_islB,best=null,h=-1e9,hSmooth=-1e9,rNear=1e9,core=false,n=0;const LR=recsAt(x,z),N=LR.length; // the records near here (v11.103: the index's; rNear is theirs, read only where no record is in reach and nothing then uses it)
   for(let q0=0;q0<N;q0++){const i=LR[q0],R=ISLANDS[i],dx=x-R.x,dz=z-R.z,d2=dx*dx+dz*dz;_isD[i]=d2;if(d2<rNear)rNear=d2; // squared: Math.hypot is slow, and two dozen records a sample
