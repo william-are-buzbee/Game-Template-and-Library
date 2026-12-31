@@ -63,9 +63,13 @@ const CORES = {
         L = c.L,
         R = c.R,
         M = mantleRings(c), // the spine (v11.246): the mantle's rings, back to front — null while it is the plain cone it always was
-        yb = M ? M[0][2] : 0;
+        yb = M ? M[0][2] : 0,
+        fz = z => 0.2 + (z - 0.2) * R / 0.6; // a place on the head, before its middle (0.2): these were written for R 0.6 and stood still as R changed, so the arrow's (R 0.25) beak, eyes and arms stood 30 cm ahead of its nose (v11.NNN)
       if (!M) P.push(part(G.cyl(R * 0.92, R * 0.28, L, 8), 0, 0, -L / 2 + 0.1, palk(pal, 'mantle', 'top'), {r: [HPI, 0, 0], c2: pal.belly}));
-      else P.push(part(G.loft(M, 8), 0, 0, 0, palk(pal, 'mantle', 'top'), {r: [HPI, 0, 0], c2: pal.belly})); // open at both ends: the knob and the collar close them
+      else {
+        const kf = (c.kf === undefined ? 0.92 : c.kf) * R; // a small head's ball is not wide yet where the cone ends (the soarer's): there the cone goes on to its middle, or its front is an open rim (v11.NNN)
+        P.push(part(G.loft(R * 0.38 < 0.1 ? M.concat([[kf, 0.2, 0, kf]]) : M, 8), 0, 0, 0, palk(pal, 'mantle', 'top'), {r: [HPI, 0, 0], c2: pal.belly})); // open at both ends: the knob and the collar close them
+      }
       P.push(part(G.sph(R * 0.3, 6, 5), 0, yb, -L + 0.1, palk(pal, 'mantle', 'top')));
       P.push(part(G.sph(R * 1.06, 8, 6), 0, 0, 0.2, palk(pal, 'mantle', 'top'), {s: [1, 0.92, 0.72], c2: pal.belly}));
       const rM = M ? profR(M) : null,
@@ -86,10 +90,10 @@ const CORES = {
         round: true,
         ride: M && profBent(M) ? rideOf(profV(M, 2), 1) : null,
         anchors: {
-          collar: {z: 0.42, R: R * 0.98, r: R * 0.11, sy: 0.82, y0: 0},
-          cluster: {y: R * 0.62, z: 0.55, R: R * 0.42, r: R * 0.17},
-          mouth: {y: -R * 0.08, z: 0.72, R: R * 0.3},
-          ring: {z: 0.62, R: R * 0.62},
+          collar: {z: fz(0.42), R: R * 0.98, r: R * 0.11, sy: 0.82, y0: 0},
+          cluster: {y: R * 0.62, z: fz(0.55), R: R * 0.42, r: R * 0.17},
+          mouth: {y: -R * 0.08, z: fz(0.72), R: R * 0.3},
+          ring: {z: fz(0.62), R: R * 0.62},
           skirt: {z: -L * 0.7, R: R, h: R * 1.3, len: L * 0.42},
           ridge: {w: R * 0.2, h: R * 0.26, len: L * 0.72, y: R * 0.86, z: -L * 0.44}
         },
@@ -189,6 +193,9 @@ const CORES = {
         o = {r: [HPI, 0, 0], c2: pal[c.belly] || pal.belly};
       if (c.sz !== 1) o.s = [1, 1, c.sz];
       P.push(part(G.loft(prof, c.segs), 0, c.y || 0, 0, pal.top, o)); // the spine (v11.246): a ring may be an ellipse off the axis, [r, z, y, h]; a plain profile is G.lathe's
+      const lip = prof[prof.length - 1], hole = ((ctx.spec && ctx.spec.parts) || []).find(q => q.kind === 'mouth' && q.style === 'hole');
+      const deep = hole && hole.r < lip[0] * 0.95 ? clamp((lip[1] - hole.z) * lip[0] / (lip[0] - hole.r), lip[0] * 0.9, lip[0] * 2.5) : lip[0] * 0.9; // deep enough to come down on the mouth's own rim where that lies back in it (the stone's, a metre in)
+      if (lip[0] > 1e-3) P.push(part(G.pit(lip, deep, c.segs), 0, c.y || 0, 0, pal.mouth || pal.band || pal.belly, c.sz !== 1 ? {r: [HPI, 0, 0], s: [1, 1, c.sz]} : {r: [HPI, 0, 0]})); // the throat (v11.NNN): a profile that ends off the axis is an open tube, and a back face is not drawn — the water behind showed through the stone's mouth and round the darter's
       const rAt = profR(prof),
         nose = prof[prof.length - 1][1] * c.sz,
         tail = prof[0][1] * c.sz,
@@ -304,6 +311,10 @@ const CORES = {
         y || bentT ? u => knotV(K, u, 'y') : undefined,
         bentT ? u => Math.atan2(knotV(K, u + 0.5 / n, 'y') - knotV(K, u - 0.5 / n, 'y'), L / n) : undefined // a bent trunk's plates pitch with it
       );
+      const head = {y: hy, z: zh, w: H.w, h: H.h, l: H.l}, plate = u => ({y: knotV(K, u, 'y'), z: z0 - u * L, w: Kw(u), h: Kh(u), l: L / n * 0.78}); // the plates have joints between them, the head box, the snout and the tail box had none (v11.NNN)
+      neck(P, pal, head, plate(0.5 / n));
+      if (c.nl > 0) neck(P, pal, {y: c.ny === undefined ? y : c.ny, z: zh + H.l * 0.5 + (c.nz || 0) + c.nl * 0.5, w: c.nw, h: c.nh, l: c.nl}, head);
+      if (c.tl > 0) neck(P, pal, {y: c.ty === undefined ? y : c.ty, z: z1 + (c.tz || 0) - c.tl * 0.5, w: c.tw, h: c.th, l: c.tl}, plate(1 - 0.5 / n));
       const wAt = z => (z > z0 ? H.w * 0.5 : Kw((z0 - z) / L) * 0.5),
         hAt = z => (z > z0 ? ht : Kh((z0 - z) / L) * 0.5);
       let vol = 0;
@@ -574,6 +585,9 @@ const CORES = {
       P.push(part(c.ek ? G.ellK(R, c.ws, c.hs, c.ek, c.sy, c.sz) : G.sph(R, c.ws, c.hs), 0, y, z, pal.top, {s: [c.sx, c.sy, c.sz], c2: pal.belly})); // the spine's knots (v11.246)
       P.push(part(G.box(H.w, H.h, H.l), 0, c.hy, c.hz, pal.top, {c2: pal.belly}));
       if (c.tl > 0) P.push(part(G.box(c.tw, c.th, c.tl), 0, c.ty, c.tz, pal.top, {c2: pal.belly}));
+      const disc = {y: y, z: z, w: R * c.sx * 2, h: R * c.sy * 2, l: R * c.sz * 2, round: true};
+      neck(P, pal, {y: c.hy, z: c.hz, w: H.w, h: H.h, l: H.l}, disc); // a narrower one's head stood clear of it (the scuttle's own sets, v11.NNN)
+      if (c.tl > 0) neck(P, pal, {y: c.ty, z: c.tz, w: c.tw, h: c.th, l: c.tl}, disc);
       const nose = Math.max(c.hz + H.l * 0.5, z + R * c.sz),
         tail = Math.min(c.tl > 0 ? c.tz - c.tl * 0.5 : 1e9, z - R * c.sz),
         ell = (k, kk) => zz => {
@@ -729,11 +743,15 @@ const CORES = {
           ya = bentA ? knotV(K, u, 'y') : y;
         P.push(part(G.cyl(w / 2, (w / 2) * 1.04, L * 1.1, c.segs, true), 0, ya, z, c.alt && k % 2 ? pal.top : pal.rim || pal.top, {r: [HPI, 0, 0], s: [1, 1, h / (w / 2)]}));
         P.push(part(G.cyl((w / 2) * 0.93, (w / 2) * 0.93, L * 1.3, c.segs, true), 0, ya, z, pal.leg || pal.joint, {r: [HPI, 0, 0], s: [1, 1, h / (w / 2)]}));
+        P.push(part(G.pit([(w / 2) * 1.04, L * 0.55], L * 0.3, c.segs), 0, ya, z, c.alt && k % 2 ? pal.top : pal.rim || pal.top, {r: [-HPI, 0, 0], s: [1, 1, h / (w / 2)]})); // its back shut round the next one's front (v11.NNN): each is wider than the next, and from behind one saw into all eight
         P.push(part(G.box(w * 0.96, h, L * 1.3), 0, ya - h / 2, z, pal.belly));
         vol += w * h * L * 1.4;
       }
       P.push(part(G.sph(c.hR, 10, 6), 0, c.hy, c.hz, pal.rim || pal.top, {s: [1, c.hsy, c.hsz], c2: pal.belly}));
       P.push(part(G.sph(c.tR, 7, 5), 0, c.ty, c.tz, pal.top, {s: [1, c.tsy, c.tsz], c2: pal.belly}));
+      const arch = u => {const h = hU(u), w = wU(u); return {y: (bentA ? knotV(K, u, 'y') : y) - h * 0.25, z: c.z0 - (u * (n - 1) + 0.5) * L, w: w * 0.9, h: h * 1.3, l: L};};
+      neck(P, pal, arch(0), {y: c.hy, z: c.hz, w: c.hR * 2, h: c.hR * c.hsy * 2, l: c.hR * c.hsz * 2, round: true});
+      neck(P, pal, arch(1), {y: c.ty, z: c.tz, w: c.tR * 2, h: c.tR * c.tsy * 2, l: c.tR * c.tsz * 2, round: true});
       const nose = c.hz + c.hR * c.hsz,
         tail = Math.min(c.tz - c.tR * c.tsz, c.z0 - n * L),
         z1 = c.z0 - n * L,
@@ -870,8 +888,13 @@ const CORES = {
         for (let i = 0; i < c.bodies; i++) {
           const a = (i / 18) * TAU * 2.3,
             d = 0.15 + 0.35 * (i % 3),
-            y = -0.25 - 0.12 * (i % 4);
-          B.push(part(G.sph(0.11 + 0.05 * (i % 2), 5, 4), Math.cos(a) * d * 0.5, y, Math.sin(a) * d * 1.2, bc));
+            r = 0.11 + 0.05 * (i % 2),
+            x = Math.cos(a) * d * 0.5 * (c.sx / 0.62),
+            z = Math.sin(a) * d * 1.2 * (c.sz / 1.8), // under the float, whatever its width and length
+            lo = -0.25 - 0.12 * (i % 4) - r,
+            hi = c.y - c.sy * 0.85 * Math.sqrt(Math.max(0.1, 1 - Math.pow(x / c.sx, 2) - Math.pow(z / c.sz, 2))), // the float's underside over it, a little inside
+            h = Math.max(r, (hi - lo) / 2); // each hangs from the float (v11.NNN: a ball in the water under it, the lowest 16 cm clear): as low as it was, drawn up to the skin
+          B.push(part(G.sph(r, 5, 4), x, lo + h, z, bc, {s: [1, h / r, 1]}));
         }
         ctx.bf.add(new THREE.Mesh(merge(B), ctx.mat || MAT));
       }
@@ -1242,9 +1265,16 @@ function spineRide(ride, P, n0, nodes, rigMeshes) {
 // clustered, or a mesh of its own (a fin, a tail) — is checked against the body: one inside the core or within `eps` of its skin, or touching a
 // piece already held, is held; one wholly inside is pushed out till its middle is on the skin (but a mouth's may sit inside: a beak in its ring, a cap); the rest, nearest first, are pulled
 // straight to the nearest thing held (the skin, or a held piece: a chain of plates stays a chain) and sunk `embed` of their own least extent into
-// it (at most twice eps). The rigs (arms, lines, tentacles) are not moved and hold nothing. The decision reads the primitives' geometry, so it is made on a kind's
+// it (at most twice eps). The decision reads the primitives' geometry, so it is made on a kind's
 // first build and its mesh moves go on the build's tape (one entry a compile: {n: the mesh, tri: its triangles moved or null for all of it, d}); a replay applies them (parts.js GEO_TAPE).
-const SEAT = {on: true, eps: 0.006, embed: 0.15, inner: ['mouth']}; // on: false builds as before v11.251; eps: touching, of the body's length; embed: a pulled piece sunk, of its least extent (at most 2 eps); inner: the kinds a piece of which may sit wholly inside
+// v11.NNN, joints (the person, December 2026: "the little blue guys with shells have legs attached to nothing, the arrow has nonsense geometry"): three things
+// the seat did not know. (1) The rigs (arms, lines, tentacles) were left out because their hooks write every point of them anew each frame, so a
+// move at the build was gone at the first pose: the rasp's arms stood 29 cm off a body of 62. Now each chain's root is found a place at the build —
+// where it is, if that is in the body or on it, else the nearest skin — and seatRoots puts it there after every pose; the tape keeps it.
+// An arm's root is then a place on the body: a ring's pose swung it round the ring's middle, off the skin and back. (2) What moves cannot hold what
+// does not: the flicker's eyes hung on its valves, which open, the ridge's last spines on its tail (moves). (3) `eps` is a share of the length, so a long body's
+// pieces "touched" from 10 cm away: it is at most `near` metres now.
+const SEAT = {on: true, eps: 0.006, near: 0.02, embed: 0.15, inner: ['mouth']}; // on: false builds as before v11.251; eps: touching, of the body's length, near: and at most this, m; embed: a pulled piece sunk, of its least extent (at most 2 eps); inner: the kinds a piece of which may sit wholly inside
 function seatTri(px, py, pz, T, o, out) { // the squared distance from a point to the triangle at T[o..o+9]; out: the nearest point
   const ax = T[o], ay = T[o + 1], az = T[o + 2], abx = T[o + 3] - ax, aby = T[o + 4] - ay, abz = T[o + 5] - az, acx = T[o + 6] - ax, acy = T[o + 7] - ay, acz = T[o + 8] - az;
   const apx = px - ax, apy = py - ay, apz = pz - az, d1 = abx * apx + aby * apy + abz * apz, d2 = acx * apx + acy * apy + acz * apz;
@@ -1363,8 +1393,9 @@ function seatBox(T) {
 function seatGap(a, b) { // the separation of two boxes, axis by axis (0 where they overlap), from a to b
   return [0, 1, 2].map(k => (b.lo[k] > a.hi[k] ? b.lo[k] - a.hi[k] : a.lo[k] > b.hi[k] ? b.hi[k] - a.lo[k] : 0));
 }
-function seatParts(P, nCore, built, rigMeshes, kinds, root) {
-  const T = GEO_TAPE;
+// → where the rigs' roots are held: three numbers a chain, in the rigs' order (seatRoots), or null (the seat off). own: the meshes the core made
+function seatParts(P, nCore, built, rigs, kinds, root, own) {
+  const T = GEO_TAPE, rigMeshes = rigs.map(r => r.mesh);
   if (T !== null && T.play) { // a replay: the primitives' moves are in the merges; the meshes' are on the tape
     const r = T.list[T.i++];
     if (!r || !r.seat) throw new Error('the build tape: the seat ' + (T.i - 1) + ' does not match its recording');
@@ -1375,11 +1406,22 @@ function seatParts(P, nCore, built, rigMeshes, kinds, root) {
       if (m.tri) seatShift(/** @type {import('three').Mesh} */ (o).geometry, m.tri, m.d[0], m.d[1], m.d[2]);
       else {o.position.x += m.d[0]; o.position.y += m.d[1]; o.position.z += m.d[2];}
     }
-    return;
+    return r.roots;
   }
-  const rec = [];
-  if (SEAT.on) seatRun(P, nCore, built, rigMeshes, rec, kinds, root);
-  if (T !== null) T.list.push({seat: rec});
+  const rec = [], roots = SEAT.on ? seatRun(P, nCore, built, rigs, rigMeshes, rec, kinds, root, own) : null;
+  if (T !== null) T.list.push({seat: rec, roots: roots});
+  return roots;
+}
+// every rig's chains put back on their roots, after the hooks have posed them (compile's anim): a ring's or a line's root stands where the seat
+// found it (A: a place), whatever the pose did with it; an appendage's (limb) and a mouth's petals, which open about the mouth's middle to bite,
+// keep their pose and are moved by what the seat moved them (A: a move). zoff: the shelled body drawn into its shell, its arms with it
+function seatRoots(rigs, A) {
+  let i = 0;
+  for (const rig of rigs) for (const c of rig.chains) {
+    const R = c.restL, by = rig.limb || c.mouth, dx = by ? A[i] : A[i] - R[0], dy = by ? A[i + 1] : A[i + 1] - R[1], dz = by ? A[i + 2] : A[i + 2] + (rig.zoff || 0) - R[2];
+    i += 3;
+    if (dx !== 0 || dy !== 0 || dz !== 0) for (let k = 0, m = c.n * 3 + 3; k < m; k += 3) {R[k] += dx; R[k + 1] += dy; R[k + 2] += dz;}
+  }
 }
 function seatShift(geo, tri, dx, dy, dz) { // a mesh's triangles moved (a piece of merged primitives)
   const a = geo.attributes.position.array;
@@ -1409,11 +1451,14 @@ function seatNearest(M, px, py, pz, r0, out) {
     if (d <= r * r || r > 4 * (M.z1 - M.z0 + 1)) return d;
   }
 }
-function seatRun(P, nCore, built, rigMeshes, rec, kinds, root) {
-  const CT = [];
-  for (let q = 0; q < nCore; q++) if (P[q].m && P[q].g && !P[q].g.lazy) seatTris(P[q].g, P[q].m, CT);
-  if (CT.length < 27) return;
-  const M = seatMesh(CT), L = Math.max(1e-6, M.z1 - M.z0), eps = SEAT.eps * L;
+function seatRun(P, nCore, built, rigs, rigMeshes, rec, kinds, root, own) {
+  const CT = [], hull = []; // hull: the core's primitives one by one, and its own meshes: what an arm's root may stand on
+  const solid = t => {if (t.length) hull.push({t: t, b: seatBox(t), M: null});};
+  for (let q = 0; q < nCore; q++) if (P[q].m && P[q].g && !P[q].g.lazy) {const t = P[q].g.name === 'pit' && hull.length ? hull[hull.length - 1].t : []; seatTris(P[q].g, P[q].m, t); if (t.length && (!hull.length || hull[hull.length - 1].t !== t)) solid(t);}
+  for (const o of hull) {o.b = seatBox(o.t); for (let i = 0; i < o.t.length; i++) CT.push(o.t[i]);}
+  if (CT.length < 27) return null;
+  for (const o of own || []) o.traverse(m0 => {const m = /** @type {import('three').Mesh} */ (m0); if (m.isMesh && m.geometry) {const t = []; seatTris(m.geometry, seatMat(m, root), t); solid(t);}});
+  const M = seatMesh(CT), L = Math.max(1e-6, M.z1 - M.z0), eps = Math.min(SEAT.eps * L, SEAT.near / (root.scale.x || 1));
   const meshOf = pc => pc.M || (pc.M = seatMesh(pc.t));
   const inBox = (x, y, z, b, e) => x >= b.lo[0] - e && x <= b.hi[0] + e && y >= b.lo[1] - e && y <= b.hi[1] + e && z >= b.lo[2] - e && z <= b.hi[2] + e;
   // a piece touches another: a corner within eps of its faces, or inside it
@@ -1437,6 +1482,13 @@ function seatRun(P, nCore, built, rigMeshes, rec, kinds, root) {
     if (!r) return;
     // the part's atoms: each primitive; each mesh of its own split into the primitives merged in it (a side's legs, swung as one); a group whole
     const at = [];
+    for (const o of r.nodes) if (o.userData.root) { // it turns about its root (a tail's stem, an abdomen, a proboscis; v11.NNN): the root itself on the skin, or the first swing lifts it off
+      const e = seatMat(o, root), x = e[12], y = e[13], z = e[14], q = [0, 0, 0];
+      if (hull.some(h => seatIn(h, x, y, z)) || seatNearest(M, x, y, z, eps, q) <= eps * eps) continue;
+      const d = o.parent && o.parent !== root ? seatLocal(seatMat(o.parent, root), q[0] - x, q[1] - y, q[2] - z) : [q[0] - x, q[1] - y, q[2] - z];
+      o.position.x += d[0]; o.position.y += d[1]; o.position.z += d[2];
+      rec.push({n: nodes.indexOf(o), tri: null, d: d});
+    }
     for (let q = r.P[0]; q < r.P[1]; q++) {
       const p = P[q];
       if (!p.m || !p.g || p.g.lazy) continue;
@@ -1467,7 +1519,9 @@ function seatRun(P, nCore, built, rigMeshes, rec, kinds, root) {
     }
     // one piece: the atoms that touch, whatever holds them (each pair once, joined through a union)
     const par = at.map((x, i) => i), f = i => {while (par[i] !== i) i = par[i] = par[par[i]]; return i;};
-    for (let i = 0; i < at.length; i++) for (let j = i + 1; j < at.length; j++) if (f(i) !== f(j) && touches(at[i], at[j])) par[f(j)] = f(i);
+    // — but what a hook moves is one piece with nothing else (v11.NNN): the flaps of a side's three rows touch at rest and part on the beat
+    const nodeOf = x => {const n = x.mem[0].node; return r.anim && n && !n.userData.still ? n : null;};
+    for (let i = 0; i < at.length; i++) for (let j = i + 1; j < at.length; j++) if (f(i) !== f(j) && nodeOf(at[i]) === nodeOf(at[j]) && touches(at[i], at[j])) par[f(j)] = f(i);
     const grp = new Map();
     at.forEach((x, i) => {const g = f(i); if (!grp.has(g)) grp.set(g, []); grp.get(g).push(x);});
     for (const xs of grp.values()) {
@@ -1482,7 +1536,9 @@ function seatRun(P, nCore, built, rigMeshes, rec, kinds, root) {
         if (c === all) {mem.push({q: -1, node: m.node, tri: null}); cnt.set(m.node, -1);}
         else if (c !== -1) mem.push(m);
       }
-      pcs.push({part: pi, kind: kinds[pi], mem: mem, t: t, u: u, b: seatBox(t), held: false, M: null, near: Infinity, nv: null});
+      // moves: a mesh its part's hook turns or shifts (a tail, a valve, a row of legs): it holds nothing of another part, nor what of its own is still (v11.NNN)
+      const moves = nodeOf(xs[0]);
+      pcs.push({part: pi, kind: kinds[pi], mem: mem, t: t, u: u, b: seatBox(t), held: false, M: null, near: Infinity, nv: null, moves: moves});
     }
   });
   const move = (pc, dx, dy, dz) => {
@@ -1520,15 +1576,17 @@ function seatRun(P, nCore, built, rigMeshes, rec, kinds, root) {
     seatNearest(M, c[0], c[1], c[2], eps, q);
     move(pc, q[0] - c[0], q[1] - c[1], q[2] - c[2]);
   }
-  // held by a held piece: one touches the other
+  // held by a held piece: one touches the other. A piece that moves holds none that does not go with it
+  const may = (pc, o) => !o.moves || pc.moves === o.moves;
   for (let grew = true; grew; ) {
     grew = false;
-    for (const pc of pcs) if (!pc.held && pcs.some(o => o.held && o !== pc && touches(pc, o))) {pc.held = true; grew = true;}
+    for (const pc of pcs) if (!pc.held && pcs.some(o => o.held && o !== pc && may(pc, o) && touches(pc, o))) {pc.held = true; grew = true;}
   }
   // the rest, nearest first: pulled to the nearest thing held and sunk into it. Each one's nearest is the skin's (found once: the body does not
   // move) or a held piece's, brought up to date as each piece comes to be held
   const q = [0, 0, 0];
   const nearTo = (pc, o) => { // pc's nearest approach to the held piece o, if nearer than pc's best so far
+    if (!may(pc, o)) return;
     const g = seatGap(pc.b, o.b);
     if (g[0] * g[0] + g[1] * g[1] + g[2] * g[2] >= pc.near) return;
     const Mo = meshOf(o), Mp = meshOf(pc);
@@ -1558,7 +1616,31 @@ function seatRun(P, nCore, built, rigMeshes, rec, kinds, root) {
     best.held = true;
     for (const pc of loose) if (!pc.held) nearTo(pc, best);
   }
+  // the arms' roots (v11.NNN): each chain's first point, as its builder's pose has it, on the hull or a piece that stays still
+  let n = 0;
+  for (const rig of rigs) n += rig.chains.length;
+  if (!n) return null;
+  const A = new Float32Array(n * 3), on = hull.concat(pcs.filter(pc => !pc.moves));
+  let i = 0, was = null;
+  for (const rig of rigs) for (const c of rig.chains) {
+    const R = c.restL, x = R[0], y = R[1], z = R[2], by = rig.limb || c.mouth;
+    if (rig.limb && was && was.x !== 0 && was.x === -x && was.y === y && was.z === z) {A[i] = -A[i - 3]; A[i + 1] = A[i - 2]; A[i + 2] = A[i - 1]; i += 3; was = null; continue;} // the other of a mirrored pair: the first's move mirrored, whatever the body has on that side
+    was = {x: x, y: y, z: z};
+    let best = on.some(o => seatIn(o, x, y, z)) ? 0 : Infinity, d = [0, 0, 0];
+    if (best) for (const o of on) {
+      let g = 0;
+      for (let k = 0; k < 3; k++) {const v = R[k], a = Math.max(0, o.b.lo[k] - v, v - o.b.hi[k]); g += a * a;}
+      if (g >= best) continue;
+      const e = seatNear(meshOf(o), x, y, z, Infinity, q);
+      if (e < best) {best = e; d = [q[0] - x, q[1] - y, q[2] - z];}
+    }
+    const l = Math.sqrt(best), k = l > (rig.limb ? eps : 1e-9) && l < Infinity ? (l + Math.min(SEAT.embed * c.rr[0] / 0.6, 2 * eps)) / l : 0; // off the body: onto it and in, as a loose piece is. An appendage the hand put on the skin (v11.256) is within eps of it and stays
+    for (let j = 0; j < 3; j++) d[j] *= k;
+    A[i++] = d[0] + (by ? 0 : x); A[i++] = d[1] + (by ? 0 : y); A[i++] = d[2] + (by ? 0 : z);
+  }
+  return A;
 }
+function seatIn(o, x, y, z) {return x >= o.b.lo[0] && x <= o.b.hi[0] && y >= o.b.lo[1] && y <= o.b.hi[1] && z >= o.b.lo[2] && z <= o.b.hi[2] && seatInside(o.M || (o.M = seatMesh(o.t)), x, y, z);} // a point inside one solid
 // ---------- the surface: where a part sits ----------
 // A part that snaps asks the body where its surface is at (x,z): the core's shape (an ellipse section for the round bodies, the
 // box for a trunk) raised by whatever armour covers that spot — a part's `cover(F,core,p)` returns {top(x,z), bottom(x,z)} in
@@ -2141,6 +2223,7 @@ const PARTS = {
             ctx.mat
           );
         m.position.set(0, p.y, p.z);
+        m.userData.root = true;
         ctx.bf.add(m);
         return {
           anim: (t, spd, st2) => {
@@ -2278,6 +2361,8 @@ const PARTS = {
       const col = palk(ctx.pal, p.col, 'arm', 'flesh', 'top'),
         rig = armRing(ctx.g, p.n, p.z, p.R, p.len, p.w, col, p.segs, p.curve, o),
         ck = ctx.clock(ctx.beat[0], ctx.beat[1]);
+      if (st0 === 'lines') linePose(rig, 0, 0, 0, 0);
+      else if (st0 !== 'jet') ringPose(rig, st0 === 'hang' ? 0 : p.s0, 0, 0, 0); // built as it is held when still: where its roots are then is where they stay (the seat, v11.NNN)
       let anim;
       if (st0 === 'jet') {
         const jetK = easer(7);
@@ -2444,7 +2529,7 @@ const PARTS = {
       sk: {label: 'speed gain', k: 'k', b: [0, 0.4], x: [0, 1], d: 0.2}
     },
     build: (ctx, p) => {
-      const lobes = skirtTrio(ctx.g, ctx.pal, p.z, p.R, p.h, p.len),
+      const lobes = skirtTrio(ctx.g, ctx.pal, p.z, p.R, p.h, p.len, ctx.F && ctx.F.rAt ? ctx.F.rAt(p.z) : 0),
         ckf = ctx.clock(p.f0, p.f1);
       return {
         anim: (t, spd) => {
@@ -2549,12 +2634,12 @@ const PARTS = {
       col: {label: 'colour', k: 's', opts: ['arm', 'top', 'belly', 'flesh', 'claw', 'joint'], d: (F, p) => LIMB_STYLE[p.style].col}
     },
     build: (ctx, p) => {
-      const job = LIMB_JOB[p.style], S = LIMB_STYLE[p.style], bl = p.ring >= 2 || p.bloom, cy = bl && isFinite(p.ringY) ? p.ringY : ctx.F.cy || 0, /* the axis the bend aims at and a ring turns about */ n = Math.max(1, Math.round(p.segs)), dz = p.len / n,
+      const job = LIMB_JOB[p.style], S = LIMB_STYLE[p.style], bl = p.ring >= 2 || p.bloom, cy = bl && isFinite(p.ringY) ? p.ringY : ctx.F.cy || 0, /* the axis the bend aims at and a ring turns about */ n = Math.max(1, Math.round(p.segs)), dz = p.len / n, dl = p.fill === 1.06 ? dz : (dz * p.fill) / 1.06, /* dl: from joint to joint (the links' length, below) */
         ring = p.ring >= 2 ? Math.round(p.ring) : 0, two = !ring && p.mirror && Math.abs(p.x) > 1e-3, copies = ring || (two ? 2 : 1),
         col = palk(ctx.pal, p.col, 'arm', 'flesh', 'top'), segd = [], chains = [],
         ks = job === 'feed' ? 150 : job === 'feel' ? 40 : 55, damp = job === 'feed' ? 14 : 9, cosMax = job === 'feed' ? 0.85 : 0.55,
         yaw = p.yaw * DEG, pitch = p.pitch * DEG, twist = p.twist * DEG, base = new Float32Array((n + 1) * 3), up = [0, 1, 0], sxs = [];
-      const shape = (phi, open) => {limbShape(base, up, n, p.x, p.y, p.z, yaw, pitch, twist, phi, bl ? 0 : open, dz, cy); if (bl && open) limbBloom(base, n, open, cy);}; // a ring (or a piece of one, bloom) blooms about its centre; one or a pair hinges at the root
+      const shape = (phi, open) => {limbShape(base, up, n, p.x, p.y, p.z, yaw, pitch, twist, phi, bl ? 0 : open, dl, cy); if (bl && open) limbBloom(base, n, open, cy);}; // a ring (or a piece of one, bloom) blooms about its centre; one or a pair hinges at the root
       shape(p.curl, 0);
       for (let j = 0; j < copies; j++) {
         const sx = two && j === 1 ? -1 : 1, th = ring ? (j * TAU) / ring : 0, cu = Math.cos(th), su = Math.sin(th), ux = up[0] * sx;
@@ -2567,8 +2652,8 @@ const PARTS = {
         sxs.push(sx);
         for (let k = 0; k < n; k++) {
           const ww = Array.isArray(p.ws) && isFinite(p.ws[k]) ? p.ws[k] : p.w * Math.pow(p.taper, k), tip = k === n - 1 && S.tip;
-          segd.push({parts: [tip ? part(G.cone(ww * 0.6, dz * p.fill, 4), 0, 0, dz / 2, col, {r: [HPI, 0, 0]}) : part(G.box(ww, ww * S.h, dz * p.fill), 0, 0, dz / 2, col, {c2: S.shade ? ctx.pal.belly : undefined})], chain: c, k: k});
-          c.rl[k] = (dz * p.fill) / 1.06; // a link as long as its box (v11.257: the petals' ring linked its points by their run along the body — the held petals of the ridge folded past their roots on the longer link, test/combat.js)
+          segd.push({parts: [tip ? part(G.cone(ww * 0.6, dz * p.fill, 4), 0, 0, dl / 2, col, {r: [HPI, 0, 0]}) : part(G.box(ww, ww * S.h, dz * p.fill), 0, 0, dl / 2, col, {c2: S.shade ? ctx.pal.belly : undefined})], chain: c, k: k});
+          c.rl[k] = dl; // a link as long as its box (v11.257: the petals' ring linked its points by their run along the body — the held petals of the ridge folded past their roots on the longer link, test/combat.js); v11.NNN: the pose at rest too, its boxes with it — a body too far off to be simulated showed water between a petal's root and its tip, 11 cm on the crusher
           c.rr[k] = ww * 0.6;
         }
         chains.push(c);
@@ -2819,7 +2904,8 @@ const PARTS = {
         lobeRaw = p.lh * p.ll * DERIVE_K.lobeT,
         lobe = Math.min(lobeRaw, DERIVE_K.stemM * Math.PI * rbar * rbar);
       const tail = new THREE.Mesh(merge(T), MAT);
-      tail.position.set(0, 0, p.z);
+      tail.position.set(0, 0, p.style === 'lobes' && ctx.F ? Math.max(p.z, ctx.F.tail - p.lz - p.ll * 0.5 - 0.01) : p.z); // lobes with no stem swing on the body's own end: their hinge no further back than leaves them at it (v11.NNN)
+      if (p.style !== 'lobes') tail.userData.root = true; // it turns about its stem's root (the seat, v11.NNN)
       ctx.bf.add(tail);
       const ck = ctx.clock(ctx.beat[0], ctx.beat[1]);
       ctx.tailClock = ck;
@@ -2972,13 +3058,16 @@ const PARTS = {
           a += p.curl;
           z -= p.seg * 0.5 * Math.cos(a);
           y -= p.seg * 0.5 * Math.sin(a);
-          A.push(part(G.box(w, w * 0.8, p.seg * 0.92), 0, y, z, pal.top, {r: [-a, 0, 0]}));
+          A.push(part(G.box(w, w * 0.8, p.seg * 1.04), 0, y, z, pal.top, {r: [-a, 0, 0]}));
           z -= p.seg * 0.5 * Math.cos(a);
           y -= p.seg * 0.5 * Math.sin(a);
         }
         for (let i = -1; i <= 1; i++) A.push(part(G.box(p.w0 * 0.43, 0.01, p.seg), i * p.w0 * 0.29, y - 0.02, z - p.seg * 0.5, pal.top, {r: [-a, i * 0.3, 0]}));
         const abd = new THREE.Mesh(merge(A), ctx.mat);
         abd.position.set(0, p.y, p.z);
+        const gap = F.tail - p.z; // from the body's end to the hinge (v11.NNN): a stem, still, as thick as the tail's first ring allows — the flicker's hung 15 cm of its 34 behind its body, on its shell; none, and the hinge itself is put on the skin
+        if (gap > p.seg * 0.1) {const l = gap + p.w0 * 0.4, cy = F.cy || 0; P.push(part(G.box(p.w0 * 0.62, p.w0 * 0.5, Math.hypot(l, p.y - cy)), 0, (cy + p.y) / 2, p.z + l / 2 - p.w0 * 0.05, pal.top, {r: [Math.atan2(p.y - cy, l), 0, 0]}));}
+        else abd.userData.root = true;
         ctx.bf.add(abd);
         const ck = ctx.clock(ctx.beat[0], ctx.beat[1]);
         return {
@@ -3055,6 +3144,9 @@ const PARTS = {
         pal = ctx.pal,
         S = p.style,
         n = Math.max(1, Math.round(p.n));
+      let hx = p.x; // the hips (v11.NNN): in the body's side where it is narrowest among them — given further out they hung beside it, one leg of a side touching for the rest (the hook's) — the knees and feet where they are asked for. The picker's stand on roots of their own across the body (root)
+      if (!(p.root > 0) && (S === 'placed' || S === 'walk' || S === 'hang')) for (let k = 0; k < n; k++) {const w = F.wAt(p.z + k * p.dz) * 0.8; if (w > 0) hx = Math.min(hx, w);}
+      const dx = p.x - hx;
       if (S === 'rear') {
         const l = p.len;
         for (const sx of [1, -1])
@@ -3079,7 +3171,7 @@ const PARTS = {
         for (const sx of [1, -1])
           for (let k = 0; k < n; k++) {
             const z = p.z + k * p.dz;
-            leg(ctx.P, pal, sx * p.x, p.y, z, sx * p.kx, p.ky, p.kz + z * p.kzk, sx * p.fx, p.fy, p.fz + z * p.fzk, p.wl, p.hook || undefined);
+            leg(ctx.P, pal, sx * hx, p.y, z, sx * (p.kx + dx), p.ky, p.kz + z * p.kzk, sx * (p.fx + dx), p.fy, p.fz + z * p.fzk, p.wl, p.hook || undefined);
           }
         return {legs: true, leg: Math.hypot(p.fx, p.fy), thrust: n * 2 * p.wl * (p.kx + p.fx) * 3};
       }
@@ -3089,19 +3181,25 @@ const PARTS = {
       }
       if (S === 'rock') {
         // two side meshes of n paddles each, pivoted at y, rocking against each other on the beat
-        const meshes = [];
+        // (v11.NNN) about the middle of the row, each paddle run in to the body where that is narrower than they were asked to stand, and rocked no further than keeps its root in the body's side
+        const meshes = [], zc = p.z + (n - 1) * p.dz / 2, cs = Math.cos(p.splay * DEG);
+        let lim = p.amp;
+        for (let k = 0; k < n; k++) {const z = p.z + k * p.dz, h = F.hAt(z); if (h > 0 && Math.abs(z - zc) > 1e-3) lim = Math.min(lim, h * 0.8 / Math.abs(z - zc));}
         for (const sg of [1, -1]) {
           const L = [];
-          for (let k = 0; k < n; k++) L.push(part(G.box(p.ll, p.th, p.wl), sg * p.x, 0.02, p.z + k * p.dz, pal.leg || pal.top, {r: [0, sg * p.yaw * DEG * (k - (n - 1) / 2), -sg * p.splay * DEG]}));
+          for (let k = 0; k < n; k++) {
+            const z = p.z + k * p.dz, w = F.wAt(z) * 0.8, e = w > 0 ? Math.max(0, p.x - p.ll * cs / 2 - w) / cs : 0; // e: how much longer inward
+            L.push(part(G.box(p.ll + e, p.th, p.wl), sg * (p.x - e * cs / 2), 0.02 + e * Math.sin(p.splay * DEG) / 2, z - zc, pal.leg || pal.top, {r: [0, sg * p.yaw * DEG * (k - (n - 1) / 2), -sg * p.splay * DEG]}));
+          }
           const m = new THREE.Mesh(merge(L), ctx.mat);
-          m.position.y = p.y;
+          m.position.set(0, p.y, zc);
           ctx.bf.add(m);
           meshes.push(m);
         }
         const ck = ctx.clock(ctx.beat[0], ctx.beat[1]);
         return {
           anim: (t, spd) => {
-            const a = p.amp * Math.min(1, p.k0 + spd * p.sk) * Math.sin(ck(t, spd));
+            const a = lim * Math.min(1, p.k0 + spd * p.sk) * Math.sin(ck(t, spd));
             meshes[0].rotation.x = a;
             meshes[1].rotation.x = -a;
           },
@@ -3118,9 +3216,9 @@ const PARTS = {
             fzk = p.fzk || 0;
           for (const k of ks) {
             const z = p.z + k * p.dz,
-              sp = (k - (n - 1) / 2) * fan;
+              sp = ((n - 1) / 2 - k) * fan * (p.dz > 0 ? -1 : 1); // spread fore and aft in the order of the hips: k counts from the front when dz goes back, and to v11.NNN the front leg's foot stood behind the hindmost's
             if (p.root > 0) ctx.P.push(part(G.box(p.root, p.wl * 2.2, p.wl * 2.2), 0, p.y, z, pal.top)); // the leg roots across the body (the picker)
-            leg(L, pal, sx * p.x, p.y, z, sx * p.kx, p.ky, p.kz + z * kzk + sp * (p.kf || 0) - (fan ? z : 0), sx * p.fx, p.fy, p.fz + z * fzk + sp * (p.ff || 0) - (fan ? z : 0), p.wl, p.hook || undefined);
+            leg(L, pal, sx * hx, p.y, z, sx * (p.kx + dx), p.ky, p.kz + z * kzk + sp * (p.kf || 0) - (fan ? z : 0), sx * (p.fx + dx), p.fy, p.fz + z * fzk + sp * (p.ff || 0) - (fan ? z : 0), p.wl, p.hook || undefined);
           }
           const m = new THREE.Mesh(merge(L), ctx.mat);
           m.userData.sx = sx;
@@ -3142,7 +3240,7 @@ const PARTS = {
             anim: (t, spd) => {
               const k = Math.min(1, p.k0 + spd * p.sk),
                 ph = ck(t, spd);
-              for (const m of groups) m.rotation.x = p.amp * k * Math.sin(ph + m.userData.ph);
+              for (const m of groups) legSwing(m, hx, p.y, 0, p.amp * k * Math.sin(ph + m.userData.ph));
             },
             legs: true,
             leg: Math.hypot(p.fx, p.fy),
@@ -3156,8 +3254,7 @@ const PARTS = {
             for (const m of groups) {
               const sx = m.userData.sx,
                 ph = m.userData.ph;
-              m.rotation.z = -sx * (p.wob * Math.sin(t * 0.9 + ph * 1.6) + p.swing * tell + p.drop * strike);
-              m.rotation.x = 0.1 * Math.sin(t * 1.1 + ph * 2) * Math.min(1, spd);
+              legSwing(m, hx, p.y, -sx * (p.wob * Math.sin(t * 0.9 + ph * 1.6) + p.swing * tell + p.drop * strike), 0.1 * Math.sin(t * 1.1 + ph * 2) * Math.min(1, spd));
             }
           },
           legs: true,
@@ -3393,7 +3490,12 @@ const PARTS = {
         g.add(fg);
       }
       const hw = p.style === 'vertical' ? u => lerp(F.h0, F.h1, u) * 0.5 : u => lerp(F.w0, F.w1, u) * 0.5;
-      for (const sx of [1, -1]) for (let ph = 0; ph < 3; ph++) flaps.push(flapRow(fg, pal, np, ph, 3, sx, p.px, p.py, p.z0, p.z1, p.len, p.w, p.th, p.rake, hw));
+      // on the body there is (v11.NNN): the row no longer than the trunk, each root at the trunk's own side, the hinge inside the narrowest of them
+      const at = p.style === 'vertical' ? F.hAt : F.wAt, zf = isFinite(F.z0) ? F.z0 : F.nose, zb = isFinite(F.z1) ? F.z1 : F.tail, a0 = clamp(p.z0, zb + 0.02, zf - 0.01), a1 = clamp(p.z1, zb + 0.01, zf - 0.02);
+      let px = p.px;
+      const hz = (u, z) => {const h = at(z); return h > 0 ? Math.min(hw(u), h) : hw(u);};
+      for (let k = 0; k < np; k++) {const u = (k + 0.5) / np; px = Math.min(px, hz(u, a0 + (a1 - a0) * u) * 0.8);}
+      for (const sx of [1, -1]) for (let ph = 0; ph < 3; ph++) flaps.push(flapRow(fg, pal, np, ph, 3, sx, px, p.py, a0, a1, p.len, p.w, p.th, p.rake, hz));
       const ck = ctx.clock(ctx.beat[0], ctx.beat[1]);
       return {
         anim: (t, spd) => {
@@ -3652,11 +3754,13 @@ const PARTS = {
       head.position.set(0, p.y, p.z);
       ctx.bf.add(head);
       const HP = [part(G.sph(R, 8, 6), 0, 0, 0, palk(pal, 'mantle', 'flesh', 'top'), {s: [1, p.sy, 1], c2: pal.belly})];
-      eyes(HP, p.ex * R, p.ey * R, p.ez * R, p.er, pal.eye, pal.pupil);
-      HP.push(part(G.sph(p.er * 0.53, 5, 4), 0, R * 0.68, R * 0.72, pal.eye));
+      const on = (x, y, z) => {const k = R / Math.max(1, Math.hypot(x, y / p.sy, z)); return [x * k, y * k, z * k];}; // a place given in head radii, brought in to the head's skin if it is off it (v11.NNN: the two at the back stood 4 cm clear)
+      const e0 = on(p.ex, p.ey, p.ez), e1 = on(0, 0.68, 0.72), e2 = on(0.84, 0.6, 0.48);
+      eyes(HP, e0[0], e0[1], e0[2], p.er, pal.eye, pal.pupil);
+      HP.push(part(G.sph(p.er * 0.53, 5, 4), e1[0], e1[1], e1[2], pal.eye));
       if (p.n > 3) {
-        HP.push(part(G.sph(p.er * 0.47, 5, 4), R * 0.84, R * 0.6, R * 0.48, pal.eye));
-        HP.push(part(G.sph(p.er * 0.47, 5, 4), -R * 0.84, R * 0.6, R * 0.48, pal.eye));
+        HP.push(part(G.sph(p.er * 0.47, 5, 4), e2[0], e2[1], e2[2], pal.eye));
+        HP.push(part(G.sph(p.er * 0.47, 5, 4), -e2[0], e2[1], e2[2], pal.eye));
       }
       head.add(new THREE.Mesh(merge(HP), ctx.mat));
       return {
@@ -3730,7 +3834,8 @@ function compile(spec, s, pal, opt) {
     soft = spec.core.kind === 'coilbody' ? new THREE.Group() : null;
   // the shelled ringmouths carry the soft body in its own group so it can withdraw (buildCoil); the shell mesh is added first
   const built = [],
-    nCore = P.length;
+    nCore = P.length,
+    own = g.children.concat(bf.children).filter(o => o !== bf); // the core's own meshes (the float's bodies, the bell's core)
   for (const p of spec.parts) {
     const def = PARTS[p.kind];
     if (!def) {
@@ -3763,7 +3868,9 @@ function compile(spec, s, pal, opt) {
     rigs.push(rig);
   }
   if (F.ride) spineRide(F.ride, P, nCore, [].concat(...built.map(r => (r ? r.nodes : []))), rigs.map(r => r.mesh)); // the spine bent (v11.246): the parts ride it
-  if (!F.finish) seatParts(P, nCore, built, rigs.map(r => r.mesh), spec.parts.map(p => p.kind), g); // every piece on the body (v11.251): the floating pulled in
+  g.scale.setScalar(s); // before the seat: it reads the scale (SEAT.near is metres)
+  const held = rigs.slice(), roots = seatParts(P, nCore, built, rigs, spec.parts.map(p => p.kind), g, own); // every piece on the body (v11.251): the floating pulled in, the arms' roots found; a chain body's onto its head, which they ride (v11.NNN)
+  if (roots) {seatRoots(held, roots); for (const rig of held) rigRest(rig);}
   const split = !!(opt && opt.split) && !F.finish; // the lab: every part's static geometry as its own mesh, so a part can be lit up under the cursor (not on a chain body: its parts ride the root segment)
   let body;
   if (F.finish) {
@@ -3789,7 +3896,6 @@ function compile(spec, s, pal, opt) {
   // draw order: the body before the parts that were added while building (fins, tails, skirts, rigs), as the hand builders had it
   bf.children.splice(bf.children.indexOf(soft || body), 1);
   bf.children.unshift(soft || body);
-  g.scale.setScalar(s);
   const pat=patternOf(spec);g.traverse(o=>{if(o.isMesh&&o.geometry&&o.geometry.attributes.position)patternOn(o.geometry,pat);}); // the texel pattern on every mesh of the body, the rigs' too (v11.41; the far LOD gets it in creatures_ai.js spawn)
   const B = {body: body, soft: soft, frame: bf},
     ca = F.anim;
@@ -3800,6 +3906,7 @@ function compile(spec, s, pal, opt) {
     if (BREATH_RIDE.on) for (const rig of rigs) for (const c of rig.chains) if (c.bdx !== 0 || c.bdy !== 0 || c.bdz !== 0) {const R = c.restL; for (let k = 0; k <= c.n; k++) {R[k * 3] -= c.bdx; R[k * 3 + 1] -= c.bdy; R[k * 3 + 2] -= c.bdz;} c.bdx = c.bdy = c.bdz = 0;} // last frame's breath off (a hook that poses anew overwrites it anyway)
     if (ca) ca(t, spd, st, B);
     for (const h of hooks) h(t, spd, st, B);
+    if (roots) seatRoots(held, roots);
     // the rigs' roots ride the breath (v11.255, BREATH_RIDE): a mantle's pulse, a coil's breath scale the body's mesh and every part merged into
     // it (the eyes), but a rig is skinned beside it — the arms stood still while the flesh round their roots swelled and shrank. Each chain is
     // moved whole by what the body's scale does to its root, so the arm keeps its shape and its root keeps to the skin
