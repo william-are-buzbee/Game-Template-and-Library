@@ -1,4 +1,4 @@
-// orthos.js — the ortho's mind (v11.NNN; BEHAVIOUR.md §3c): the look, the pack, the rise at dusk
+// orthos.js — the ortho's mind (v11.493; BEHAVIOUR.md §3c): the look, the pack, the rise at dusk
 // The person (31 Dec 2026): "Orthos need to be more exploratory, threatening and curious. Orthos should represent the threat class below ridges, that
 // terrorize smaller creatures with their speed and potential for tiny outline despite larger size. Orthos could fight in packs to hunt you, but don't."
 // To v11.486 an ortho was alone: it hovered, stood off a prey that watched it for a few seconds and chased. Here every ortho is one of a pack (a band: PACK is

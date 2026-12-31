@@ -135,7 +135,7 @@ or the hunter's need is past `RISK.reckless` (0.85). Instead:
 
 - **a slowblood circles** (`'circle'`: the ridge, the needle, the crusher, the basker, the abyssal) — the shark at the seal: round it at `RISK.pace` of its
   speed, the ring closing from 2.4 × size + 2 m to 1.3 × size + 1 m as the look runs on (a hungrier one starts closer), a little under it;
-- **a ringmouth holds off facing it** (`'stand'`: the arrow; the ortho has a look of its own since v11.NNN, §3c; the eel, which watches from its post rather than circling) — at its standoff
+- **a ringmouth holds off facing it** (`'stand'`: the arrow; the ortho has a look of its own since v11.493, §3c; the eel, which watches from its post rather than circling) — at its standoff
   (1.8 → 1.15 × size), sliding round, the ring's eyes on it, as the watcher stands;
 - **a hingeshell never looks** — no pursuit, and nothing to read between its strikes (PLANET). Nor do the ambushers.
 
@@ -221,7 +221,7 @@ PLANET's ringmouths are *"fast, clever, short-lived … packs … intelligence a
   `coil` that rammed the player and ate nothing; the role is struck. Its forward capsule ended 1.3 m into its arms, so a prey's body was held 1.6–2.5 m
   off its beak at contact; it ends at the beak now (`SPECS.great`), the arms before it their own chains. The crusher is not its prey: its plates kept
   the beak a metre off even so.
-- **The orthos' packs** (v11.NNN, src/orthos.js; the person, 31 Dec 2026: *"Orthos need to be more exploratory, threatening and curious. Orthos should represent
+- **The orthos' packs** (v11.493, src/orthos.js; the person, 31 Dec 2026: *"Orthos need to be more exploratory, threatening and curious. Orthos should represent
   the threat class below ridges, that terrorize smaller creatures with their speed and potential for tiny outline despite larger size. Orthos could fight in
   packs to hunt you, but don't."*). To v11.486 an ortho was alone, hovered, and chased you down 3 to 6 s after you could have seen it. Now each is one of a
   pack, a record beside `schools` (`BANDS`):
@@ -439,8 +439,8 @@ the drawing makes the cloud's blobs for each the step queues (`PHO_Q`). **The pl
 
 - The fixed step: every choice and timer from `SIMR`; nothing the drawing sets is read by a step (test/step.js, test/simrand.js).
 - One shape: a key a creature takes is in spawn's literal and the `Creature` typedef (v11.228: `awake`, `sink`, `inspT`, `deter`, `dread`; v11.229:
-  `crypt`, `cov`, `covT`; v11.230: `goal`, `waitT`, `inkT`; v11.481: `low`, `lay`; v11.NNN: `band`, `ph`, `phT`, `az`, `el`, `rad`, `shy`); a `DEFS` key in `DEF_KEYS` (`act`, `rest`, `insp`, and v11.229's `eye`, `lat`, `freeze`, come from `BEHAVE`, `EYE_K` and
-  `LAT_CLADE` before it is made; v11.230's `scav` from `BEHAVE`, `pack`, `ink`; v11.481's `lie`; v11.NNN's `spear`); a school's keys in `makeSchool`'s literal (`awake`, `rest`, v11.NNN's `by`).
+  `crypt`, `cov`, `covT`; v11.230: `goal`, `waitT`, `inkT`; v11.481: `low`, `lay`; v11.493: `band`, `ph`, `phT`, `az`, `el`, `rad`, `shy`); a `DEFS` key in `DEF_KEYS` (`act`, `rest`, `insp`, and v11.229's `eye`, `lat`, `freeze`, come from `BEHAVE`, `EYE_K` and
+  `LAT_CLADE` before it is made; v11.230's `scav` from `BEHAVE`, `pack`, `ink`; v11.481's `lie`; v11.493's `spear`); a school's keys in `makeSchool`'s literal (`awake`, `rest`, v11.493's `by`).
 - `dropTarget` is the one way out of a pursuit; `kill()`, `removeCreature`, `placeKind` with `ent` for the ledger.
 - The paper model (ecology.js) knows nothing of hours, rest, risk or the look: the ledger's rates and the census are unchanged, and only what is seen in
   the loaded cells moves. A pass that changes how often things eat on screen checks `test/live.js`'s starving share.
@@ -474,7 +474,7 @@ the drawing makes the cloud's blobs for each the step queues (`PHO_Q`). **The pl
    eaters of jellies are the sunfish, the leatherback, the butterfish and the filefish, the blue sea slug that eats the man o' war, and the crabs on the
    strand (v11.233 gives the strand's scavengers the stranded sailers). In the roster nothing has the mouth for it: a plated slowblood (the crusher's
    family — the cells cannot get through plates) could, or a new kind could. Wanted, and if so which?
-11. **The orthos' packs** (v11.NNN, §3c): how often (one meeting a night on the outer slope, `BAND.you`), how long the look goes on before a hungry pack
+11. **The orthos' packs** (v11.493, §3c): how often (one meeting a night on the outer slope, `BAND.you`), how long the look goes on before a hungry pack
    makes up its mind (`LOOK.weigh`, `RING.first`), and whether turning to each and swimming at them is enough, or too much, to get away with (`RING.balk`, `RING.give`).
 12. **Whether a pack should ever come into a bay** — by a night with no moon, say, or after blood. It does not: its legs keep over floors of 40 m
     and more, and the nearest in it works a school is over 26 m of floor, the outer reefs.

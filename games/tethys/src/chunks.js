@@ -777,7 +777,7 @@ function* placeKind(ch,e,count,rng,opt){
     else if(kind==='pall'){if(p.y>OXY.core[0]+20)continue;p.y=Math.max(p.y+10,OXY.core[0]-rng()*(OXY.core[0]-OXY.core[1]));spawn(ch,'pall',p,rng,o);placed++;} // in the oxygen minimum's core, -500..-800, off the mud (v11.96, DEEP §2; below the chemocline to v11.95)
     else if(D.floor){p.y+=D.size*0.35+0.3;spawn(ch,kind,p,rng,o);placed++;} // rasp, watcher, tread, picker, scuttle: on the floor
     else if(kind==='veil'){p.y=openY(ch,p,rng,30,110);spawn(ch,'veil',p,rng,o);placed++;}
-    else if(kind==='ridge'||kind==='ortho'||kind==='abyssal'){p.y=openY(ch,p,rng,15,80);const c=spawn(ch,kind,p,rng,o);placed++;if(D.spear&&!opt.off&&bandPut(c)&&!opt.juv)for(let q=bandGather(ch,ent);q>0;q--){yield;bandPut(spawn(ch,kind,p,mulberry((ch.i*7919^ch.j*104729^q*31)>>>0),o));placed++;}} // v11.NNN: an ortho with the pack that is near (orthos.js)
+    else if(kind==='ridge'||kind==='ortho'||kind==='abyssal'){p.y=openY(ch,p,rng,15,80);const c=spawn(ch,kind,p,rng,o);placed++;if(D.spear&&!opt.off&&bandPut(c)&&!opt.juv)for(let q=bandGather(ch,ent);q>0;q--){yield;bandPut(spawn(ch,kind,p,mulberry((ch.i*7919^ch.j*104729^q*31)>>>0),o));placed++;}} // v11.493: an ortho with the pack that is near (orthos.js)
     else if(kind==='great'){p.y=openY(ch,p,rng,4,12);spawn(ch,'great',p,rng,o);placed++;}
     else if(kind==='eel'){p.y=openY(ch,p,rng,2,12);spawn(ch,'eel',p,rng,o);placed++;}
     else{p.y=openY(ch,p,rng,6,60);spawn(ch,kind,p,rng,o);placed++;}

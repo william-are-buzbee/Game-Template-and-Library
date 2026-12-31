@@ -125,7 +125,7 @@ for(const k in DEFS)if(SPECS[k])defPhysics(DEFS[k],SPECS[k]);
 const BEHAVE={
   // ringmouths: high metabolism and the ring's eyes; the night is the cephalopods'
   arrow:{act:[0.15,0.9,1],rest:'hover',insp:'stand',eye:'night',pack:true,ink:true}, // the squid's: in a loose hover by day, hunting the ribbons at dusk and through the night; v11.230: a pack (PACK) that inks when held (INK)
-  ortho:{act:[0.3,0.8,1],rest:'hover',insp:'stand',spear:true}, // the slope's spear: about at dusk and in the dark, held in the current by day; v11.NNN: a mind of its own (spear: orthos.js) — it looks, it hunts in a pack, it comes up the slope with the dark
+  ortho:{act:[0.3,0.8,1],rest:'hover',insp:'stand',spear:true}, // the slope's spear: about at dusk and in the dark, held in the current by day; v11.493: a mind of its own (spear: orthos.js) — it looks, it hunts in a pack, it comes up the slope with the dark
   great:{act:[0.8,0.3,0.6],rest:'hover',insp:'stand'}, // the shelf's coil: by day; it holds still in the water at night; v11.230: a hunter, a ringmouth's look
   plumb:{act:[0.4,1,1],scav:150}, // its post at the wall (HANG): the layer it eats comes up at night, and it drops readily then; by day only the hungry drop. v11.230: hungry at night it leaves the wall to forage (PLUMB), and smells carrion from 150 m down the current (the nautilus's nose: it finds bait by odour from far off)
   quill:{act:[1,0.3,0.6]}, // the lit weed's (the shrimpfish feeds by day among the spines)

@@ -1,4 +1,4 @@
-// test/orthos.js — the ortho's mind (v11.NNN; BEHAVIOUR.md §3c, src/orthos.js). The person, 31 Dec 2026: "Orthos need to be more exploratory, threatening and curious … terrorize
+// test/orthos.js — the ortho's mind (v11.493; BEHAVIOUR.md §3c, src/orthos.js). The person, 31 Dec 2026: "Orthos need to be more exploratory, threatening and curious … terrorize
 // smaller creatures with their speed and potential for tiny outline despite larger size. Orthos could fight in packs to hunt you, but don't." One is put before the player fed, and
 // followed as it comes to look, end-on; a pack of three hungry, against a player who does nothing, who turns to each as it comes, who swims at them, who goes up into the light; one by
 // itself; a pack at a school; a ridge coming by; the hour's ground, at dusk and at dawn; and the ledger's total through a pack called together and shared out again. Both tiers.

@@ -79,7 +79,7 @@ console.log('the strikes');
   const R={};for(const k of ['eel','lash','sickle','ridge','great','ortho']){const r=R[k]={tip:0,ahead:0,bend:0,end:0,ends:0,hold:[],str:0,n:0};
     for(let q=0;q<5;q++){clearAll();const a=q*1.4,d=D[k];P.dead=false;P.cause='';P.blood=0;P.bleed=0;P.wounds=null;P.eaten=0;P.stam=1;P.held=0;P.hold=null;P.grab=null;P.pos.set(px,py,pz);P.vel.set(0,0,0);P.yaw=P.byaw=0;
       const c=X.spawn(X.chunkAt(px,pz),k,X.V3(px+Math.cos(a)*(10+d.size),py+1,pz+Math.sin(a)*(10+d.size)),Math.random,{ent:-1});c.cool=0;c.soft=false;c.moultT=0;let pq=qa(c.g.quaternion),was=false,had=null,end=0,held=0;const pts=new Map(),ax=X.V3();
-      for(let i=0;i<60*14;i++){c.hunger=0.95;P.hunger=0;if(k==='ortho'&&!c.hold&&(c.state==='wander'||c.state==='inspect'||c.state==='ring')){c.state='chase';c.target=P;} // v11.NNN: one ortho by itself only looks (test/orthos.js); here it is its strike that is measured, so it is set on
+      for(let i=0;i<60*14;i++){c.hunger=0.95;P.hunger=0;if(k==='ortho'&&!c.hold&&(c.state==='wander'||c.state==='inspect'||c.state==='ring')){c.state='chase';c.target=P;} // v11.493: one ortho by itself only looks (test/orthos.js); here it is its strike that is measured, so it is set on
         if(!c.hold){P.pos.set(px,py,pz);P.vel.set(0,0,0);if(q>2&&was)P.pos.addScaledVector(ax.set(Math.cos(a+1.57),0,Math.sin(a+1.57)),(6+d.size)*(q>3?1:-1));} // still in the first three, so that it is taken; in the last two it is gone to the side as the strike comes, so that it is missed
         step();const str=c.commitT>0||c.strikeT>0,tr=turned(c.g.quaternion,pq);pq=qa(c.g.quaternion);if(str){r.str++;end=0;}else if(was)end=1;was=str;
         if(end>0&&!c.hold&&!had){r.end=Math.max(r.end,tr);if(end===1)r.ends++;if(end++>30)end=0;}had=c.hold;
