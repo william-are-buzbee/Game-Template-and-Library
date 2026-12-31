@@ -118,6 +118,8 @@ bodies and bones lie as they fell — the graveyard.
   ~5.4 a game day over the world (ortho 2.7, ridge 1.7, sickle 0.7, comb 0.3). Not the swarms (no body). `FALL.max` 400 records kept ~74
   days of them, the oldest bones first; since v11.106 (the world ±70 km, ~40 falls a game day) the farthest from the player go first, so
   round the player they are the world's own density out to ~25 km.
+- **What is seen of it (v11.487, EATING.md §3):** the flesh goes off the body part by part; while anybody is by, its bones are the body's own, where it lay (`FALLS` record's `bare`), and the
+  skeleton of this section is what stands there after an unload. It lies along the body: to v11.481 it was drawn across it.
 - **The graveyard:** a fall under a basin's chemocline draws no scavenger (`findCarcass`), its flesh goes at a twentieth of the rate and no
   mats grow. None in the world yet (no basin), so unseen.
 - **`falls()`** in the console: the nearest falls, their stage and the `tp()` to each. The ledger's census fills the world's cells over the

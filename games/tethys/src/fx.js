@@ -44,7 +44,7 @@ function updateFXEmit(dt){
 }
 function updateDebris(dt){
   whirlShow(whirlAir,dt);
-  updateFXEmit(dt);
+  updateFXEmit(dt);updateBits(dt);
   if(!fxLive){fxPts.visible=false;return;}
   fxM.color.copy(pm.color); // the light on the snow is the light on the debris
   let live=0;const kf=1-Math.exp(-3*dt),ks=Math.exp(-1.2*dt);
@@ -78,16 +78,17 @@ function bodyPose(o,dt,yaw){
   // cannot lag the way a chain does, so its builder swings it at its root by these instead. Eased, or a part would jitter with the frame's own noise
   o.turnV=(o.turnV||0)+(rate-(o.turnV||0))*(1-Math.exp(-8*dt));o.accV=(o.accV||0)+(acc-(o.accV||0))*(1-Math.exp(-6*dt));
   const strike=(o.st&&o.st.strike)||(o===player&&o.hold)?1:0;
-  const sqT=clamp(acc*POSE_K.sq,-0.1,POSE_K.sqMax)+strike*POSE_K.strike+(o.snapT>0?POSE_K.snap:0);
-  o.sq=(o.sq||0)+(sqT-(o.sq||0))*(1-Math.exp(-9*dt));
+  const has=o!==player&&!!o.hold,sqT=has?0:clamp(acc*POSE_K.sq,-0.1,POSE_K.sqMax)+strike*POSE_K.strike+(o.snapT>0?POSE_K.snap:0); // has (v11.486): the stretch is the lunge's, and is over when an animal has hold: its grip is where its mouth is unstretched
+  const s0=o.sq||0;o.sq=s0+(sqT-s0)*(1-Math.exp(-(has?16:9)*dt));
   const rigged=!!(b.rigs&&b.rigs.length),cap=rigged?POSE_K.bankRig:POSE_K.bankMax;let rollT=clamp(-POSE_K.bank*rate*spd,-cap,cap)+(o.rollBias||0); // rollBias (v11.78): a walker's lean into the side slope (player.js)
   if(o===player&&o.fl.on)rollT=o.fl.bank; // v11.371: a flyer's roll is its bank (flight.js); right side down positive, as the frame's z turn is
   if(o.stun>0)rollT=POSE_K.stunRoll*(o.stunSide||1)*(rigged?0.5:1);
-  if(o.spinV){o.roll=wrapA((o.roll||0)+o.spinV*dt);o.rollV=0;} // the roll (v11.93, combat.js holderWork SPIN): a chain body with a hold spins on its axis, the frame with it; the held is carried round in combat.js
-  else{o.rollV=(o.rollV||0)*Math.exp(-3*dt);let dr=(rollT-(o.roll||0))*(1-Math.exp(-4*dt));if(o!==player)dr=clamp(dr,-POSE_K.unroll*dt,POSE_K.unroll*dt);o.roll=(o.roll||0)+dr+o.rollV*dt;}
+  {o.rollV=(o.rollV||0)*Math.exp(-3*dt);let dr=(rollT-(o.roll||0))*(1-Math.exp(-4*dt));if(o!==player)dr=clamp(dr,-POSE_K.unroll*dt,POSE_K.unroll*dt);o.roll=(o.roll||0)+dr+o.rollV*dt;}
   const s=o.sq;b.frame.scale.set(1-s*0.5,1-s*0.5,1+s);b.frame.rotation.z=o.roll;
+  if(rigged&&(s!==0||s0!==0))for(const rig of b.rigs)for(const c of rig.chains){if(c.sign<0)continue;const R=c.restL,x=-R[0]*0.5,y=-R[1]*0.5,z=R[2],e=b.g.matrix.elements,P=c.pts,q=s-s0,wx=(e[0]*x+e[4]*y+e[8]*z)*q,wy=(e[1]*x+e[5]*y+e[9]*z)*q,wz=(e[2]*x+e[6]*y+e[10]*z)*q;for(let k=0,n=(c.n+1)*3;k<n;k+=3){R[k]+=x*s;R[k+1]+=y*s;R[k+2]+=z*s;P[k]+=wx;P[k+1]+=wy;P[k+2]+=wz;}} // v11.486: and the root of every arm and petal goes with the hull it grows from, and what it carries with it, not by a tug at the root — to v11.481 a head drawn out by a strike or a spurt slid over its own mouthparts, and the ridge's petals were gone in the last fifth of a second
   // a rigged body: its chains' rest positions (rewritten by the anim each frame, then turned by the frame's yaw for the rigs that ride it — creatures_spec.js
   // compile) turned by the roll too, so the arms and the tail lean with the hull and their skins (world chains, physics.js rigSkin) meet the rolled body
+  if(rigged&&o!==player&&o.shook&&(specOf(o)||{core:{}}).core.kind==='chain'){const c=b.rigs[0].chains[0],R=c.restL;for(let k=1;k<=c.n;k++){const a=-o.shook*smooth(0,0.5,k/c.n),cs=Math.cos(a),sn=Math.sin(a),x=R[k*3],z=R[k*3+2];R[k*3]=x*cs+z*sn;R[k*3+2]=z*cs-x*sn;}} // v11.486: a chain body shakes with its front half (combat.js TUG): the head's turn runs out by the middle of it, and the tail lies where it did
   if(rigged&&o.roll!==0){const cs=Math.cos(o.roll),sn=Math.sin(o.roll);for(const rig of b.rigs){if(!rig.ride)continue;for(const c of rig.chains){const R=c.restL;for(let k=0;k<=c.n;k++){const x=R[k*3],y=R[k*3+1];R[k*3]=x*cs-y*sn;R[k*3+1]=x*sn+y*cs;}}}}
 }
 // ---------- at a wound (combat.js wound): the flinch (23), the flush (24), the debris (26) ----------
