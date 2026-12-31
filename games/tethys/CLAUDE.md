@@ -176,6 +176,7 @@ dist.js; `archive/` old docs kept whole; `parked/` code kept out of the game, un
 | player.js · line.js | the player as a spec, movement, camera, abilities, the stomach · the line across generations: clutches, broods, moults, the editor at conception, the handover |
 | atmosphere.js · clouds.js · horizon.js | the surface, sky, rain, haze, shafts, snow, fog and light by medium, HUD · the cloud field, caps, cloud fog, showers, the volume · the horizon tier; `renderFrame()` |
 | combat.js · fx.js | holds, the edge and covering, wounds, blood, the player's grab and bite · debris, `bodyPose`, `hitFx`, the night's lights |
+| weapons.js | a weapon hits where it is drawn (v11.NNN, COMBAT.md §13): the edges fitted to the built geometry (`edgeFit`), swept against the capsules (`wpnSweep`), the strike's phases and poses (`Wpn`, `WPN`, `WPN_POSE`), a hunter's aim with it, the player's claws and spears; `WPN_AI`, `WPN_ME`: what is wired |
 | eating.js | the dead and the eating of them (v11.487, `EATING.md`): the limp body, what each kind eats and how (`EATS`), the mouthful, the parts going in order (`eatenTo` is the one place a body loses anything), small prey going in, the pieces, the bones left, the bodies a save keeps |
 | audio.js · bench.js | procedural WebAudio · the sound bench |
 | effects.js · worldmap.js · creative.js · above.js · save.js | the effects list (`e`) · the world map (`n`) · creative mode (`g`, v11.376) · the world from above (`v`, v11.379) · slots, the profile, `startNew`/`startFrom`, `slotDeath` |

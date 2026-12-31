@@ -303,13 +303,14 @@ function startHold(a,b,hit,dp){ // hit (v11.NNN, weapons.js WH): where a drawn w
   if(!hit){let dx=wa.x-wq.x,dy=wa.y-wq.y,dz=wa.z-wq.z;const dl=len3(dx,dy,dz);if(dl>1e-4&&rW>0){wq.x+=dx/dl*rW;wq.y+=dy/dl*rW;wq.z+=dz/dl*rW;}}
   const wb=wq,lb=worldToLocal(b,wb,[0,0,0]),reach0=len3(wa.x-wb.x,wa.y-wb.y,wa.z-wb.z); // the gap the grip was taken across (v11.184; the player's too, v11.486: to v11.481 what you took hold of was at your mouth in one frame): the reel draws it in (GRIP reel)
   const edge=edgeOf(a),cover=coverAt(b,ci); // what the hold is on and what the edge can do there (v11.54; v11.93: the ratio k, the saw the shake works up)
-  const h={a:a,b:b,K:K,kind:g.kind,la:hit?worldToLocal(a,wa,[0,0,0]):g.at.slice(),lb:lb,len:reach0,biteT:K.cd,load:0,pull:0,t:0,ci:ci,edge:edge,cover:cover,k:thruK(a,b,ci,cover),saw:1,thru:'',calm:0,tear:0,swallowT:0,swallowD:0,pinned:false,stingT:stings(b)&&(g.kind==='jaw'||g.kind==='arms')&&massOf(a)<STING.mass*massOf(b)?STING.t:0,placed:false,bit:false,near:false,doom:false,dp:dp===undefined?-1:dp,at:V3().copy(wb)}; // the states (v11.55): subdued by the stamina (v11.93) unless the held tears free; a spined slowblood stings the mouth or arms on it
+  const h={a:a,b:b,K:K,kind:g.kind,la:hit?worldToLocal(a,wa,[0,0,0]):g.at.slice(),lb:lb,len:reach0,biteT:K.cd,load:0,pull:0,t:0,ci:ci,edge:edge,cover:cover,k:thruK(a,b,ci,cover),saw:1,thru:'',calm:0,tear:0,swallowT:0,swallowD:0,pinned:false,stingT:stings(b)&&(g.kind==='jaw'||g.kind==='arms')&&massOf(a)<STING.mass*massOf(b)?STING.t:0,placed:false,bit:false,near:false,doom:false,dp:dp===undefined?-1:dp,fix:hit&&b!==player?wpnLay(a,b):null,at:V3().copy(wb)}; // the states (v11.55): subdued by the stamina (v11.93) unless the held tears free; a spined slowblood stings the mouth or arms on it
   h.thru=thruOf(a,b,ci,cover);
+  if(h.fix)b.clasp=true; // in a drawn weapon it keeps the way it lay when it was taken (weapons.js wpnFix), and what carries it along does not turn it
   holds.push(h);a.hold=h;b.held=(b.held||0)+1;impact(a,b);
   if(g.kind==='arms')thump(0.3,90,40,b===player?null:wb,0.8,0.06);else if(a!==player&&fatal(h)){h.doom=true;h.biteT=CLAMP;thump(0.45,80,35,b===player?null:wb,1,0.08);}else afterBite(h,biteOn(h,false)); // the clamp is a jaw's or claws' first bite (v11.91: through the covering or a bruise); the arms only take hold
   return holds.indexOf(h)>=0?h:null;
 }
-function releaseHold(h){const k=holds.indexOf(h);if(k<0)return;holds.splice(k,1);if(h.a.hold===h)h.a.hold=null;h.b.held=Math.max(0,(h.b.held||0)-1);if(h.a!==player&&h.kind==='arms')h.a.grab=null;h.a.shakeYaw=0;} // the head stops shaking (creatures_ai.js, fx.js read them)
+function releaseHold(h){const k=holds.indexOf(h);if(k<0)return;holds.splice(k,1);if(h.a.hold===h)h.a.hold=null;h.b.held=Math.max(0,(h.b.held||0)-1);if(h.a!==player&&h.kind==='arms')h.a.grab=null;h.a.shakeYaw=0;if(h.fix)h.b.clasp=false;} // the head stops shaking (creatures_ai.js, fx.js read them)
 function releaseAll(o){for(let i=holds.length-1;i>=0;i--){const h=holds[i];if(h.a===o||h.b===o)releaseHold(h);}}
 // the AI's bite (creatures_ai.js landBite): a hunter within reach of its prey. Forage dies at the touch as before; something that can
 // fight is taken hold of, and the hold does the biting from here; a body with nothing to hold with (none placed) bumps it
@@ -351,7 +352,7 @@ function updateHolds(dt){
       if(h.len>0){const f=d>h.len?(d-h.len)/d:0;dx*=f;dy*=f;dz*=f;}
       // the joint (v11.92, COMBAT.md §10.4): the grip and the struck point are one point — the gap closed by mass share every frame, the two velocities made
       // one with the momentum shared exactly; the heavier drags. What the joint takes off the held body each frame is its struggle (below): its own thrust
-      shiftBody(a,dx*wa,dy*wa,dz*wa);shiftBody(b,-dx*wb,-dy*wb,-dz*wb);
+      shiftBody(a,dx*wa,dy*wa,dz*wa);shiftBody(b,-dx*wb,-dy*wb,-dz*wb);if(h.fix)wpnFix(h,wb,dt);
       const rx=b.vel.x-a.vel.x,ry=b.vel.y-a.vel.y,rz=b.vel.z-a.vel.z;
       a.vel.x+=rx*wa;a.vel.y+=ry*wa;a.vel.z+=rz*wa;b.vel.x-=rx*wb;b.vel.y-=ry*wb;b.vel.z-=rz*wb;const dv=len3(rx,ry,rz)*wb;
       // the struggle: what the joint took off the held body this frame is a force on the grip (newtons: kg × m/s²); a grip has a strength by the

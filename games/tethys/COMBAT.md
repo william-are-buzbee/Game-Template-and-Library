@@ -610,3 +610,33 @@ about 25° either side, then a haul backwards, every two seconds. Its rear half 
 gets through, it gets through when it did. This is §10.4's fourth point changed; and any holder that goes backwards keeps its face to what it holds.
 
 **The pass this takes the place of:** §11.2's pass 3 as far as the arms go (each its own point on the held body). The swing limit on the joint is not built.
+
+## 13. The weapons (31 Dec 2026; built in part v11.NNN)
+
+The person, 31 Dec 2026: *"Weaponry should recieve some attention so that the hitboxes are accurate and you can physically use your weapons to harm or hunt"*;
+*"Combat and the ability to harm other life needs to be a real part of the game"*. Measured first, on v11.493: the drawn weapon against the struck body's
+capsules at the step a blow landed, thirty hunts a row (the table is in `changes/`). A hood's claws were on nothing in 49 of 60 blows, up to 1.64 m off;
+a sickle's spears in 40 of 71, up to 3.26 m; and the player's click took a body up to 3.8 m from a weapon that did not move at all.
+
+**What it was.** `landsOn` and `playerTarget` asked how far apart the two bodies were. The claws or spears were a pose played beside that, and the hold was one
+point half the weapon's reach ahead of the root, wherever the claw was.
+
+**What it is** (src/weapons.js), for what is wired — the hood's claws (`WPN_AI`), the player's claws and spears (`WPN_ME`):
+
+- **The edge** is the drawn piece. `edgeFit` takes each mesh of the weapon as built and finds the segment along it and how far its corners stand off it. Nothing
+  is typed by hand, so a longer claw in the creator is a longer edge. The segment rides the node the pose turns.
+- **The sweep.** Each step the edge goes from where it was to where it is, less the way the other body went, in pieces no longer than the two radii (`wpnSweep`). The
+  first capsule it crosses is the hit: that point, that capsule (so that covering and that part), at that speed.
+- **The strike** is a limb with a clock: carried, drawn, held drawn, out, stay, back. A claw goes out from the shoulder and shuts at the elbow; a spear
+  swings level, is drawn back along itself and thrust. Each limb stops at what it meets. Nothing turns it toward anything: the body brings it to bear.
+- **The force.** The muscle's is §10.5's (`thruK`), unchanged. A point has the bodies' closing speed as well: their energy over what holds it out (the same τ × r ÷ σ,
+  read as newtons) is how far in it goes. Under `WPN.slow` (2 m/s) it pushes. From there on the depth is where the tip is, step by step, both bodies slowed by it.
+  The vitals are reached when the tip reaches them (`opens`), not by the spear's whole length.
+- **The hold** is at the point the claw met, with nothing to reel in. The other claw goes on until it is on the body too, and one the body slips from closes after it.
+- **The hunter** steers so that the middle of its claws' stroke passes over the prey (`wpnAim`): the hood comes in above it, claws open, and shuts them when the
+  picture a tenth of a second on has them on the prey (`wpnMeets`). If that never comes they shut on water and it is open for 1.5 bite cooldowns, as a miss was.
+
+**The player.** Click: the strike, on what is in its path or on water. Right button or r: claws are held open and shut on what comes into them, and keep it while the
+button is held; spears are levelled, and what is swum on to them fast enough is run through and stays. A sprint levels the spears too. A click at a carcass still eats.
+
+**Not wired yet:** the sickle's spears, the hose's and the trap's folding claws, the lash's whips, the ram, the plates that hold (relict, hook). They land as they did.
