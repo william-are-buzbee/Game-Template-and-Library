@@ -1,4 +1,4 @@
-// test/arms.js — what an animal does with its arms (v11.NNN; COMBAT.md §12, src/arms.js). The person, 31 Dec 2026: mouthparts "will orbit towards you in an unbelievable and strange way",
+// test/arms.js — what an animal does with its arms (v11.486; COMBAT.md §12, src/arms.js). The person, 31 Dec 2026: mouthparts "will orbit towards you in an unbelievable and strange way",
 // "like pointing many pencil tips at you", "at a 90 degree angle from the animals face"; the arrow's "will fly backwards into your own head and disappear due to the speed"; the eel "rolls
 // up on you and kind of whacks you with its tail". A hunter of each make is put before its prey and followed through its take: the arms gathered ahead of it, then each with a place of
 // its own on the prey, none over the cone, none in the prey or in its own body, none faster than a chain goes, and the prey at the mouth at the end. Both tiers. `node test/arms.js`.
@@ -27,6 +27,10 @@ const deep=(S,x,y,z,k)=>{let d=1e9;for(const w of S||[]){const ex=w.bx-w.ax,ey=w
 const own=o=>{let m=0;const e=o.g.matrix.elements;for(const c of arms(o))for(let k=2;k<=c.n;k++){const i=k*3,R=c.restL,w=j=>e[j]*R[i]+e[j+4]*R[i+1]+e[j+8]*R[i+2]+e[j+12];
   m=Math.max(m,deep(o.shapesW,c.pts[i],c.pts[i+1],c.pts[i+2],0.85)-Math.max(0,deep(o.shapesW,w(0),w(1),w(2),0.85)));}return m;};
 const off=(o,c)=>{fwd(o);const i=c.n*3,x=c.pts[i]-c.pts[0],y=c.pts[i+1]-c.pts[1],z=c.pts[i+2]-c.pts[2];return Math.acos(cl((x*F.x+y*F.y+z*F.z)/(Math.hypot(x,y,z)||1)))*DEG;};
+// how far a point of a body's long arms (the longest, and any within a fifth of it) stands off the body's axis, as a share of the arm; how far the free end of one is from a prey's skin, as a share of it
+const armLen=c=>{let q=0;for(const w of c.L)q+=w;return q;},longs=o=>{const A=arms(o),m=Math.max(...A.map(armLen));return A.filter(c=>armLen(c)>m*0.8);};
+const wideOff=o=>{let m=0;fwd(o);for(const c of longs(o)){const l=armLen(c);for(let k=1;k<=c.n;k++){const x=c.pts[k*3]-o.pos.x,y=c.pts[k*3+1]-o.pos.y,z=c.pts[k*3+2]-o.pos.z,d=x*F.x+y*F.y+z*F.z;m=Math.max(m,Math.hypot(x-F.x*d,y-F.y*d,z-F.z*d)/l);}}return m;};
+const freeEnd=(o,S)=>Math.max(...longs(o).filter(c=>!c.mouth).map(c=>{const i=c.n*3;return -deep(S,c.pts[i],c.pts[i+1],c.pts[i+2])/armLen(c);}),-9);
 // how fast a point goes about its own root (m/s), from the step before
 const pace=(o,M)=>{let m=0;for(const c of arms(o)){const w=M.get(c);if(w)for(let k=1;k<=c.n;k++){const i=k*3;m=Math.max(m,Math.hypot(c.pts[i]-c.pts[0]-w[i]+w[0],c.pts[i+1]-c.pts[1]-w[i+1]+w[1],c.pts[i+2]-c.pts[2]-w[i+2]+w[2])/dt);}M.set(c,Float32Array.from(c.pts));}return m;};
 // the capsule nearest a point, and a point's angle about its axis (degrees)
@@ -39,12 +43,12 @@ for(let i=0;i<60;i++){P.pos.set(AX,-18,AZ);P.vel.set(0,0,0);step();}
 // ---- the take ----
 // h: the hunter, p: its prey, d: from how far, side: how far aside of its line it starts, over: how far over it the prey hangs (what sits); apart: m between the places two of its arms
 // have on the prey, the middle pair's, at least; wrap: arms, that go round it (a slowblood's petals are short and stiff: they close over it)
-const SC={ortho:{h:'ortho',apart:0.76,wrap:1,p:'player',d:16},great:{h:'great',apart:1.7,wrap:1,p:'grazer',d:16},lurker:{h:'lurker',apart:1.15,wrap:1,p:'player',over:7},ridge:{h:'ridge',apart:0.68,p:'player',d:18},eel:{h:'eel',apart:0.3,p:'player',d:12},'the player\'s arrow':{h:'player',apart:0.4,wrap:1,p:'quill',d:1.9}};
+const SC={ortho:{h:'ortho',apart:0.72,wrap:1,p:'player',d:16},great:{h:'great',apart:1.7,wrap:1,p:'grazer',d:16},lurker:{h:'lurker',apart:1.0,wrap:1,p:'player',over:7},ridge:{h:'ridge',apart:0.68,p:'player',d:18},eel:{h:'eel',apart:0.3,p:'player',d:12},'the player\'s arrow':{h:'player',apart:0.4,wrap:1,p:'quill',d:1.9}};
 function take(s){clearAll();const x=AX,z=AZ,G=X.groundAt(x,z),y=s.over?G+1.5+s.over:G+9,yp=Math.PI/2-0.5,ch=X.chunkAt(x,z);P.dead=false;P.cause='';P.blood=0;P.wounds=null;P.held=0;P.hold=null;P.grab=null;X.keys.KeyR=false;
   const mk=(k,X0,Y0,Z0,yaw)=>{const c=X.spawn(ch,k,X.V3(X0,Y0,Z0),Math.random,{ent:-1});c.soft=false;c.moultT=0;c.juv=0;c.home.copy(c.pos);c.g.quaternion.setFromAxisAngle(X.V3(0,1,0),yaw);c.cool=0;return c;};
   let H,Q;if(s.h==='player'){H=P;P.pos.set(x,y,z);faceP(0);Q=mk(s.p,x+0.1,y+0.05,z+s.d,yp);}
   else{Q=s.p==='player'?P:mk(s.p,x,y,z,yp);if(Q===P){P.pos.set(x,y,z);faceP(yp);}H=s.over?mk(s.h,x-0.4,G+0.6,z-1.2,0.3):mk(s.h,x-s.d*0.25,y+1.5,z-s.d,0);if(!s.over)H.vel.set(0,0,3);}
-  const q0=Q.pos.clone(),M=new Map(),R={hold:-1,cone:[],open:[],tips:[],bend:[],span:[],prey:0,own:0,v:0,vi:0,gap0:0,gap1:0,n:0,on:0};
+  const q0=Q.pos.clone(),M=new Map(),R={hold:-1,free:[],cone:[],open:[],tips:[],bend:[],span:[],prey:0,own:0,v:0,vi:0,gap0:0,gap1:0,n:0,on:0};
   for(let i=0;i<720;i++){
     if(R.hold<0){const e=s.h==='player'?0:i*dt*0.8;Q.pos.set(q0.x+Math.sin(yp)*e,q0.y,q0.z+Math.cos(yp)*e);Q.vel.set(0,0,0);if(Q!==P){Q.g.quaternion.setFromAxisAngle(X.V3(0,1,0),yp);Q.stun=0.1;Q.hunger=0;}
       if(H!==P){H.hunger=0.95;H.cool=0;H.stam=1;H.chaseT=0;if(s.over){if(i<40)H.state='sit';if(i===40){H.state='lunge';H.target=Q;H.lungeT=2.5;H.bit=false;H.biteT=0;}}else if(H.state!=='chase'){H.state='chase';H.target=Q;}}}
@@ -55,7 +59,7 @@ function take(s){clearAll();const x=AX,z=AZ,G=X.groundAt(x,z),y=s.over?G+1.5+s.o
     if(!h||h.b!==Q||i>R.hold+75)break;
     const S=Q.shapesW,m=mouth(H);R.n++;const g=Math.max(0,-deep(S,m.x,m.y,m.z));if(R.n===1)R.gap0=Math.max(g,h.len);R.gap1=g;
     R.own=Math.max(R.own,own(H));for(const c of A)for(let k=1;k<=c.n;k++)R.prey=Math.max(R.prey,deep(S,c.pts[k*3],c.pts[k*3+1],c.pts[k*3+2]));
-    if(R.n>=20){const w=nearCap(S,m),T=[];let on=0,th=[],bend=[]; // w: the prey's capsule at the mouth; T: where each arm is on it, about its axis
+    if(R.n>=40)R.free.push(freeEnd(H,S));if(R.n>=20){const w=nearCap(S,m),T=[];let on=0,th=[],bend=[]; // w: the prey's capsule at the mouth; T: where each arm is on it, about its axis
       for(const c of A){let d=1e9,q=null;for(let k=1;k<=c.n;k++){const z=-deep(S,c.pts[k*3],c.pts[k*3+1],c.pts[k*3+2])-c.r[k-1];if(z<d){d=z;q=[c.pts[k*3],c.pts[k*3+1],c.pts[k*3+2]];}}
         if(d>0.12*c.dz*c.n*H.g.scale.x)continue;on++;T.push(q);th.push(about(w,q));let t=0;for(let k=2;k<=c.n;k++){const i=k*3,p=c.pts,ax=p[i-3]-p[i-6],ay=p[i-2]-p[i-5],az=p[i-1]-p[i-4],bx=p[i]-p[i-3],by=p[i+1]-p[i-2],bz=p[i+2]-p[i-1];t+=Math.acos(cl((ax*bx+ay*by+az*bz)/(Math.hypot(ax,ay,az)*Math.hypot(bx,by,bz)||1)))*DEG;}bend.push(t);}
       const L=[];for(let a=0;a<T.length;a++)for(let b=0;b<a;b++)L.push(Math.hypot(T[a][0]-T[b][0],T[a][1]-T[b][1],T[a][2]-T[b][2]));R.tips.push(med(L));R.on=Math.max(R.on,on);R.bend.push(Math.max(0,...bend));
@@ -68,6 +72,7 @@ for(const k of Object.keys(SC)){const R=take(SC[k]);
   if(R.cone.length)check(cone<30&&open<60&&R.open.length>5,'   after it, its arms are ahead of it, none more than '+f1(cone)+'° off its axis; about to take it they open, '+f1(open)+'° at most');
   check(R.on===R.A&&med(R.tips)>s.apart,'   '+R.on+' of '+R.A+' arms are on it, each in a place of its own: '+f2(med(R.tips))+' m between two, over '+s.apart);
   if(s.wrap)check(med(R.span)>150&&med(R.bend)>60,'   they go round it: over '+med(R.span).toFixed(0)+'° of it, the most bent of them by '+med(R.bend).toFixed(0)+'°');
+  if(s.wrap)check(R.free.length>5&&Math.max(...R.free)<0.27,'   what is over of a long arm curls in round it: no free end further from its skin than '+f2(Math.max(-9,...R.free))+' of the arm once it is at the mouth, under 0.27');
   check(R.gap0>0.1&&R.gap1<0.15&&R.gap1<R.gap0,'   it is drawn in: '+f2(R.gap0)+' m from the mouth as it is taken, '+f2(R.gap1)+' at the end');
   check(R.prey<0.03&&R.own<0.03,'   no arm in the prey ('+f2(R.prey)+' m at most) nor in its own body past its rest ('+f2(R.own)+')');
   check(R.v<X.CHAIN_V+0.5,'   no part of an arm faster than '+f1(R.v)+' m/s about its root');
@@ -85,7 +90,7 @@ console.log('the cone');
 {clearAll();const L=[];for(const k of ['ridge','ortho','eel','lurker']){const c=X.spawn(X.chunkAt(AX,AZ),k,X.V3(AX,-15,AZ),Math.random,{ent:-1});c.vel.set(0,0,2);const at=sq=>{c.anim(5,0,c.st);c.roll=c.rollV=0;c.sq=sq;c.lastSpd=2;c.spd=2;X.bodyPose(c,1e-3,0);return [arms(c).map(q=>q.restL[2]),c.b.frame.scale.z];},[z0,k0]=at(0),[z1,k1]=at(0.2);
     L.push([k,Math.max(...z0.map((z,i)=>Math.abs(z*k1/k0-z1[i])))*c.g.scale.x,k1]);X.removeCreature(c);}
   check(L.every(l=>l[2]>1.15&&l[1]<0.02),'a hull drawn out by a fifth leaves none of its arms\' roots behind: '+L.map(l=>l[0]+' '+f2(l[1])).join(', ')+' m');}
-// ---- the eel (v11.NNN): it comes head first, takes hold with its mouth, and shakes and hauls with its front half against a tail that lies behind it: no roll, nothing carried round, no whack. Its bite is kept off for the four seconds read (it takes a tail off at the first, and goes) ----
+// ---- the eel (v11.486): it comes head first, takes hold with its mouth, and shakes and hauls with its front half against a tail that lies behind it: no roll, nothing carried round, no whack. Its bite is kept off for the four seconds read (it takes a tail off at the first, and goes) ----
 console.log('the eel');
 {clearAll();X.choose(1,X.V3(AX,-18,AZ),0,0);P.dead=false;P.cause='';P.blood=0;P.wounds=null;P.held=0;const y=X.groundAt(AX,AZ)+9,yp=Math.PI/2-0.5,e=X.spawn(X.chunkAt(AX,AZ),'eel',X.V3(AX-3,y+1.5,AZ-12),Math.random,{ent:-1});e.soft=false;e.moultT=0;e.juv=0;e.cool=0;e.state='chase';e.target=P;e.vel.set(0,0,3);P.pos.set(AX,y,AZ);faceP(yp);
   const c=e.b.rigs[0].chains[0],B=[],R={roll:0,yaw0:9,yaw1:-9,near:1e9,tail:0,back:0,n:0,saw:0};let pt=null;
@@ -106,11 +111,12 @@ console.log('the eel');
 console.log('at speed');
 {clearAll();P.dead=false;P.hold=null;P.held=0;P.blood=0;P.wounds=null;P.vel.set(0,0,0);X.CRV.on=true;X.CRV.mv='fly';X.CRV.vx=X.CRV.vy=X.CRV.vz=0;P.pitch=0;P.yaw=0;
   const look=()=>{let ang=[],o=0,long=0;const S=P.shapesW;for(const c of arms(P)){ang.push(off(P,c));const p=c.pts;for(let k=1;k<=c.n;k++){const i=k*3,j=i-3;long=Math.max(long,Math.hypot(p[i]-p[j],p[i+1]-p[j+1],p[i+2]-p[j+2])/c.L[k-1]);
-      for(const u of k===1?[0.75,1]:[0.25,0.5,0.75,1])o=Math.max(o,deep(S,p[j]+(p[i]-p[j])*u,p[j+1]+(p[i+1]-p[j+1])*u,p[j+2]+(p[i+2]-p[j+2])*u,0.85));}}return {lo:Math.min(...ang),hi:Math.max(...ang),own:o,long:long};}; // along its boxes, not at its joints alone; in the hull as the chains know it (0.85 of the capsules); a box's length over its own
-  const run=(n,from)=>{const R={own:0,long:0,lo:180,hi:0};for(let i=0;i<n;i++){P.hunger=0;P.oxyD=0;step();const r=look();R.own=Math.max(R.own,r.own);R.long=Math.max(R.long,r.long);if(i>=(from||0)){R.lo=Math.min(R.lo,r.lo);R.hi=Math.max(R.hi,r.hi);}}return R;};
-  for(const v of [27,60,200]){X.CRV.spd=v;P.pos.set(PL.open[0],v>100?150:-20,PL.open[1]);P.yaw=0;run(60);X.keys.KeyW=true;const a=run(75,65),V=Math.hypot(X.CRV.vx,X.CRV.vz);P.yaw+=1.2;const b=run(45,40);X.keys.KeyW=false;const c=run(90,85);
+      for(const u of k===1?[0.75,1]:[0.25,0.5,0.75,1])o=Math.max(o,deep(S,p[j]+(p[i]-p[j])*u,p[j+1]+(p[i+1]-p[j+1])*u,p[j+2]+(p[i+2]-p[j+2])*u,0.85));}}return {lo:Math.min(...ang),hi:Math.max(...ang),own:o,long:long,wide:wideOff(P)};}; // along its boxes, not at its joints alone; in the hull as the chains know it (0.85 of the capsules); a box's length over its own
+  const run=(n,from)=>{const R={own:0,long:0,lo:180,hi:0,wide:0,swim:0};for(let i=0;i<n;i++){P.hunger=0;P.oxyD=0;step();const r=look();R.own=Math.max(R.own,r.own);R.long=Math.max(R.long,r.long);if(P.armS>0.15)R.wide=Math.max(R.wide,r.wide);else R.swim=Math.max(R.swim,r.wide);if(i>=(from||0)){R.lo=Math.min(R.lo,r.lo);R.hi=Math.max(R.hi,r.hi);}}return R;};
+  for(const v of [27,60,200]){X.CRV.spd=v;P.pos.set(PL.open[0],v>100?150:-20,PL.open[1]);P.yaw=0;const w0=run(60);X.keys.KeyW=true;const a=run(75,65),V=Math.hypot(X.CRV.vx,X.CRV.vz);P.yaw+=1.2;const b=run(45,40);X.keys.KeyW=false;const c=run(90,85);
     check(V>v*0.97&&a.lo>120&&b.lo>110,'at '+v+' m/s its arms are back along its body: '+a.lo.toFixed(0)+' to '+a.hi.toFixed(0)+'° off the way it goes, '+b.lo.toFixed(0)+' to '+b.hi.toFixed(0)+' after a turn');
     check(Math.max(a.own,b.own,c.own)<0.08&&Math.max(a.long,b.long,c.long)<1.05,'   getting there, turning and stopping, none is in its body ('+f2(Math.max(a.own,b.own,c.own))+' m at most) or left behind (none longer than '+f2(Math.max(a.long,b.long,c.long))+' of itself)');
+    check(a.wide>0&&c.wide>0&&Math.max(a.wide,b.wide,c.wide)<0.45&&Math.max(a.swim,c.swim)<0.75,'   its long arms fold back along it and out again, never standing off: at most '+f2(a.wide)+' of their length from its axis as it starts, '+f2(b.wide)+' as it turns, '+f2(c.wide)+' as it stops, under 0.45 (at their own swimming pose, before it and after: '+f2(w0.swim)+' still, '+f2(Math.max(a.swim,c.swim))+' at most)'); // the arrow's arms are held out at 25 to 30 degrees as it swims: that is its anim's, and no part of the fold
     check(c.hi<90,'   and they come forward again as it stops: '+c.lo.toFixed(0)+' to '+c.hi.toFixed(0)+'°');}
   X.CRV.mv='';X.CRV.on=false;}
 console.log(fails?fails+' FAILED':'arms: ok');process.exit(fails?1:0);

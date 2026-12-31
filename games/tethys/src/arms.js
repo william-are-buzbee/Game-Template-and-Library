@@ -1,4 +1,4 @@
-// arms.js — where an arm wants to be (v11.NNN; COMBAT.md §12). physics.js simulates the chains; this says what pose they are drawn to when the body has something to
+// arms.js — where an arm wants to be (v11.486; COMBAT.md §12). physics.js simulates the chains; this says what pose they are drawn to when the body has something to
 // do with them: a prey to take, or water to go through fast. Nothing of it runs for a body that has neither, whose chains keep the pose its own anim gives them.
 // The person, 31 Dec 2026: the mouthparts of anything that attacks "orbit towards you in an unbelievable and strange way", they "aren't like, appendages they grab you
 // with and pull you in to eat you with, they're like lines that they touch you with at a point, like pointing many pencil tips at you", "sometimes that mouth part will
@@ -8,13 +8,16 @@
 //   open    a body's length off they flare, wide enough to go round what is ahead, as a flower does;
 //   take    an arm that can reach its place on the prey, inside the cone about its head, goes to it and lays what is left of it along or round the body there. The place is
 //           its own (its side of the ring), kept on the prey as both move, so an arm that is drawn in has more of itself to wrap: the reel (combat.js) brings the prey to
-//           the mouth and the arms close on it from every side. One that cannot reach goes on being open, and one outside the cone stays home: the head turns first;
-//   stream  faster than ARM.fast through the water, the arms go back along the outside of the body and lie there till it slows.
+//           the mouth and the arms close on it from every side. Round a prey too thin to lie on (ARM.thin) what is left of a long one curls: past it on one side, over in
+//           front, back toward the mouth. One that cannot reach goes on being open, and one outside the cone stays home: the head turns first;
+//   stream  faster than ARM.fast through the water, the arms go back along the outside of the body and lie there till it slows. They get there by a fold (ARM.fold): the water holds
+//           the free end back, so the bend starts there and runs up the arm to its root, out to the arm's own left or right, a hairpin close along the body; as it slows the same
+//           fold runs down again, the root first. No box but the one in the bend ever stands across the way it goes.
 // ks, damp: the spring's and the drag's rate while a pose of these is held; cone, coneM: cos of the half-angle about the body's axis the prey's near side must be in for an
 // arm, a petal, to go for it, and slip: how far past it one that has it keeps it; root: cos of how far off the way to the prey an arm may leave its root; wide [least,
 // most] rad: how far they open, and widest for petals; near: s of the closing speed, and m at least, before an arm's reach at which it opens; along: how far along the body
-// the places are spread, a share of the arm; fast [on, off] m/s (not a flyer on the wing: parts.js flyArms has those); acc: m/s² of the body's own that an arm feels (what is over it goes into the arm as into the body: flown from rest to 60 m/s by hand they were flung through the head); rate /s: how quickly each comes on; let: s an arm without a place holds the last before it lets go
-const ARM={ks:150,damp:17,cone:0.8,coneM:0.85,slip:0.2,root:0.42,bend:0.3,wide:[0.35,0.75],wideM:0.5,near:[0.28,1],along:0.3,fast:[14,11],acc:30,rate:{gather:5,open:9,take:11,drop:6,stream:5}};
+// the places are spread, a share of the arm; fast [on, off] m/s (not a flyer on the wing: parts.js flyArms has those); acc: m/s² of the body's own that an arm feels (what is over it goes into the arm as into the body: flown from rest to 60 m/s by hand they were flung through the head); rate /s: how quickly each comes on; curl: cos a joint gives to when an arm winds round a thin prey, thin [none, all]: a box's length over the prey's radius and its own; fold: t s from ahead to back for an arm of len m (longer ones slower, by the root of it) at v m/s, slow the least share of that rate (at 14 m/s the water pushes less), w the share of it one box takes to go round, lean rad inward of what is still ahead, g the share spent first coming together ahead, bend cos a joint gives to in the fold, ks, damp the spring's while it lasts; let: s an arm without a place holds the last before it lets go
+const ARM={ks:150,damp:17,cone:0.8,coneM:0.85,slip:0.2,root:0.42,bend:0.3,curl:-0.4,thin:[1.4,2.4],wide:[0.35,0.75],wideM:0.5,near:[0.28,1],along:0.3,fast:[14,11],acc:30,fold:{t:0.45,v:24,slow:0.6,len:1.2,w:0.32,lean:0.17,g:0.28,bend:-0.75,ks:900,damp:52},rate:{gather:5,open:9,take:11,drop:6}};
 // this frame's grab, one body's at a time: the prey, the way to it (a) from the root's middle, and what is half way from the body's axis to that (b: they open about it, never far off the face), its near side (h) and the middle of the body there (c, radius r), how far the
 // near side is and how fast it comes; ok, okM: inside the arms' cone, the petals'
 const AG={G:null,S:null,mx:0,my:0,mz:0,ax:0,ay:0,az:0,bx:0,by:0,bz:0,fx:0,fy:0,fz:0,hx:0,hy:0,hz:0,cx:0,cy:0,cz:0,r:0,v:0,cos:0,held:false,any:false},AN={x:0,y:0,z:0,r:0,d:0,to:0,back:0,nx:0,ny:0,nz:0,ex:0,ey:0,ez:0};
@@ -35,7 +38,7 @@ function armAim(o,e,s,dt){
   AG.G=null;AG.any=false;const fl=len3(e[8],e[9],e[10])||1,fx=e[8]/fl,fy=e[9]/fl,fz=e[10]/fl;AG.fx=fx;AG.fy=fy;AG.fz=fz;let gather=0;
   if(tg&&tg.pos){const p=tg===player?player.pos:tg.pos,dx=p.x-o.pos.x,dy=p.y-o.pos.y,dz=p.z-o.pos.z,l=len3(dx,dy,dz)||1;if((dx*fx+dy*fy+dz*fz)/l>0.6&&l<o.reach*4+8)gather=1;}
   const v=len3(SIM.vx,SIM.vy,SIM.vz),fast=SIM.jump?o.armF:!gather&&!(o===player&&o.fl.on)&&v>ARM.fast[o.armF?1:0];o.armF=fast;
-  o.armG+=(gather-o.armG)*(1-Math.exp(-ARM.rate.gather*dt));if(o.armG<0.004)o.armG=0;o.armS+=((fast?1:0)-o.armS)*(1-Math.exp(-ARM.rate.stream*dt));if(o.armS<0.004)o.armS=0;
+  o.armG+=(gather-o.armG)*(1-Math.exp(-ARM.rate.gather*dt));if(o.armG<0.004)o.armG=0;if(fast?o.armS<1:o.armS>0){let l=0;for(const g of b.rigs)for(const c of g.chains){let q=0;for(let k=0;k<c.n;k++)q+=c.rl[k];if(q>l&&c.sign>0&&!c.mouth&&!c.feel)l=q;}const q=dt*clamp(v/ARM.fold.v,ARM.fold.slow,1)/(ARM.fold.t*Math.sqrt(Math.max(1,l*s/ARM.fold.len)));o.armS=clamp(o.armS+(fast?q:-q),0,1);}
   if(G&&G.pos&&G.shapesW&&G.shapesW.length){if(G!==player)freshShapes(G);
     const g=b.grip,m=g?localToWorld(o,g.at,T1):T1.copy(o.pos),h=o.hold&&o.hold.b===G?o.hold:null,S=G.shapesW;AG.G=G;AG.S=S;AG.held=!!h;AG.mx=m.x;AG.my=m.y;AG.mz=m.z;
     if(h&&h.near){armNear(S,h.at.x,h.at.y,h.at.z);}else armNear(S,m.x,m.y,m.z);
@@ -50,7 +53,11 @@ function armAim(o,e,s,dt){
 }
 const armEase=(v,to,r,dt)=>{v+=(to-v)*(1-Math.exp(-r*dt));return v<0.004&&to===0?0:v;};
 // how far a joint gives: an arm that has hold of something curls round it further than one that swims (cos of the angle)
-const armBend=c=>c.mouth?c.cosMax:lerp(c.cosMax,ARM.bend,c.aim);
+const armThin=c=>AG.held&&!c.mouth?clamp((c.L[c.n-1]/(AG.r+c.r[c.n-1])-ARM.thin[0])/(ARM.thin[1]-ARM.thin[0]),0,1):0; // 0..1: how much too thin what it has hold of is for its boxes to lie on (while it only reaches for it the arms go to it: their touch is the grab, combat.js landsOn)
+const armBend=c=>c.mouth?c.cosMax:lerp(c.cosMax,lerp(ARM.bend,ARM.curl,armThin(c)),c.aim);
+// how much of a chain's joints is let go for the fold: all of it while it is on its way back or forward again
+const armWay=st=>{const q=clamp(st/ARM.fold.g,0,1);return q*q*(3-2*q);}; // how much it is drawn to the fold at all, eased in: the arms come together ahead before the first of it bends
+const armFold=(o,c)=>c.mouth?0:clamp(o.armS*(1-o.armS)*12,0,1);
 // the pose of one chain (world points into c.gw) from its own rest (RW, world) and this frame's AG; returns how much of it is a pose of these, 0 where it is its anim's alone
 function armGoal(o,c,e,s,dt){
   const n=c.n,R=c.rw,hadG=c.aim>0||c.open>0;if(!AG.any&&!hadG){return 0;}
@@ -63,30 +70,37 @@ function armGoal(o,c,e,s,dt){
     {const out=AG.r*1.15+ra-((x0-AG.cx)*ux+(y0-AG.cy)*uy+(z0-AG.cz)*uz);th=c.mouth?ARM.wideM:clamp(Math.atan2(out,Math.max(0.5*len,gap+AG.r)),ARM.wide[0],ARM.wide[1]);} // as wide as what is ahead asks
     if(c.mouth){c.on=AG.held;if(c.on){c.pf=G; // a petal closes over what the mouth has: to a point ahead of the mouth, a third of its root's way out, or on the skin where the prey fills that
         const q=len*0.88,rr=Math.max(0,(x0-AG.mx)*ux+(y0-AG.my)*uy+(z0-AG.mz)*uz)*0.35;px=AG.mx+ax*q+ux*rr;py=AG.my+ay*q+uy*rr;pz=AG.mz+az*q+uz*rr;armNear(AG.S,px,py,pz);const pen=ra-AN.d;if(pen>0){px+=AN.nx*pen;py+=AN.ny*pen;pz+=AN.nz*pen;}take=1;}}
-    else if(in_){
-      if(c.on){localToWorld(G,c.pl,T2);px=T2.x;py=T2.y;pz=T2.z;const vx=px-x0,vy=py-y0,vz=pz-z0,l=len3(vx,vy,vz)||1;if(c.pf!==G||l>len*1.02||(vx*ax+vy*ay+vz*az)/l<ARM.root-0.12){c.on=false;}} // lost: the prey turned it out of reach
+    else if(in_){const rt=gap<0.4*len&&armThin(c)>0?-1:ARM.root; // a thin thing at the mouth is beside the arms' roots, not ahead of them: the long ones come back round it
+      if(c.on){localToWorld(G,c.pl,T2);px=T2.x;py=T2.y;pz=T2.z;const vx=px-x0,vy=py-y0,vz=pz-z0,l=len3(vx,vy,vz)||1;if(c.pf!==G||l>len*1.02||(vx*ax+vy*ay+vz*az)/l<rt-0.12){c.on=false;}} // lost: the prey turned it out of reach
       if(!c.on){ // its place: out to its side of the near face, on the skin there; the arms along the body lie along it, those across it go round
         const f=lerp(-0.8,0.5,clamp(gap/(0.6*len),0,1))*AG.r,rr=AG.r+ARM.along*len*(c.i&1?1:0.55),X=AG.cx+ux*rr-ax*f,Y=AG.cy+uy*rr-ay*f,Z=AG.cz+uz*rr-az*f;armNear(AG.S,X,Y,Z); // on the near face from afar, over the far one of what is at the mouth already
         px=X-AN.nx*AN.d;py=Y-AN.ny*AN.d;pz=Z-AN.nz*AN.d;const vx=px-x0,vy=py-y0,vz=pz-z0,l=len3(vx,vy,vz)||1;
-        if(l<len*0.95&&(vx*ax+vy*ay+vz*az)/l>=ARM.root){c.on=true;c.pf=G;T2.set(px,py,pz);worldToLocal(G,T2,c.pl);}}
+        if(l<len*0.95&&(vx*ax+vy*ay+vz*az)/l>=rt){c.on=true;c.pf=G;{const q=ux*(AN.ey*az-AN.ez*ay)+uy*(AN.ez*ax-AN.ex*az)+uz*(AN.ex*ay-AN.ey*ax);c.wd=(Math.abs(q)>0.1?q>0:c.i&1)?1:-1;}T2.set(px,py,pz);worldToLocal(G,T2,c.pl);}}
       if(c.on)take=1;}
     else c.on=false;}
   else c.on=false;
   c.open=armEase(c.open,open,ARM.rate.open,dt);c.aim=armEase(c.aim,take,take?ARM.rate.take:ARM.rate.drop,dt);
-  const st=c.mouth?0:o.armS,g=c.mouth?Math.max(o.armG,o.armS):o.armG,w=Math.max(g,st,c.open,c.aim);if(w<=0)return 0;
-  const S=AG.G?AG.S:null,W=o.shapesW,fx=AG.fx,fy=AG.fy,fz=AG.fz,cb=Math.min(0.97,armBend(c)+JOINT_SOFT),sb=Math.sqrt(1-cb*cb);T[0]=x0;T[1]=y0;T[2]=z0;
+  const st=c.mouth?0:o.armS,g=c.mouth?Math.max(o.armG,o.armS):o.armG,w=Math.max(g,armWay(st),c.open,c.aim);if(w<=0)return 0;
+  let vx0=0,vy0=0,vz0=0;if(st>0){const q=c.sy>0?c.sy*clamp(1-Math.abs(c.sx)*2.5,0,1):c.sy;vx0=(e[0]*c.sx+e[4]*q)/s;vy0=(e[1]*c.sx+e[5]*q)/s;vz0=(e[2]*c.sx+e[6]*q)/s;const l=len3(vx0,vy0,vz0)||1;vx0/=l;vy0/=l;vz0/=l;} // the side it folds out by: its own, but an upper arm's to the left or right of it and not over the top: it stays low, and its root is nearer the middle that way
+  const S=AG.G?AG.S:null,W=o.shapesW,fx=AG.fx,fy=AG.fy,fz=AG.fz,cb=Math.min(0.97,lerp(armBend(c)+JOINT_SOFT,ARM.fold.bend,armFold(o,c))),sb=Math.sqrt(1-cb*cb);T[0]=x0;T[1]=y0;T[2]=z0;
+  const tn=c.aim>0&&c.on?armThin(c):0;let wx=ux,wy=uy,wz=uz,gx=0,gy=0,gz=0,gd=0; // round a thin prey: g its own line where the arm has it, w the side the arm goes by, square to that (c.wd: settled as it took its place, so it turns with the prey and never changes over), gd how far on along it
+  if(tn>0){armNear(S,px,py,pz);gx=AN.ex;gy=AN.ey;gz=AN.ez;gd=clamp((ux*gx+uy*gy+uz*gz)*2,-1,1)*0.2;const qx=gy*az-gz*ay,qy=gz*ax-gx*az,qz=gx*ay-gy*ax,l=len3(qx,qy,qz);if(l>0.05){wx=qx*c.wd/l;wy=qy*c.wd/l;wz=qz*c.wd/l;}}
   let x=x0,y=y0,z=z0,lx=ax,ly=ay,lz=az,past=false,used=0;
   for(let k=1;k<=n;k++){const i=k*3,L=c.L[k-1],u=(k-0.5)/n;
     let dx=(R[i]-R[i-3])/L,dy=(R[i+1]-R[i-2])/L,dz=(R[i+2]-R[i-1])/L;
     if(g>0){const q=c.mouth?-0.25:-0.12*u;dx+=(ax+ux*q-dx)*g;dy+=(ay+uy*q-dy)*g;dz+=(az+uz*q-dz)*g;}
-    if(st>0){ // back along the body: out round the head from the root, then along the skin
-      const q=k===1?0.6:0;let qx=x+(ux*q-fx)*L,qy=y+(uy*q-fy)*L,qz=z+(uz*q-fz)*L;if(W&&W.length){armNear(W,qx,qy,qz);const pen=c.r[k-1]*1.4+ra*0.5-AN.d;if(pen>0){let nx=AN.nx,ny=AN.ny,nz=AN.nz;if(nx*ux+ny*uy+nz*uz<0.2){nx=ux;ny=uy;nz=uz;}qx+=nx*pen;qy+=ny*pen;qz+=nz*pen;}}
-      qx-=x;qy-=y;qz-=z;const l=len3(qx,qy,qz)||1,h=st*2-1;if(h<0){dx+=(ux-dx)*(1+h);dy+=(uy-dy)*(1+h);dz+=(uz-dz)*(1+h);}else{dx=ux+(qx/l-ux)*h;dy=uy+(qy/l-uy)*h;dz=uz+(qz/l-uz)*h;}} // by way of its side, as a parasol turns out: drawn straight back at its own root a chain only stands on it
+    if(st>0){ // back along the body by way of a fold: the bend starts at the free end, held back by the water, and runs up the arm to its root as armS goes 0 to 1 (and down it again); before it the arm lies ahead, behind it along the skin
+      const F=ARM.fold,g1=armWay(st);let a=clamp((st-F.g*0.7-(1-u)*(1-F.w-F.g*0.7))/F.w,0,1);a=a*a*(3-2*a);const ph=-F.lean+((k===1?2.6:Math.PI)+F.lean)*a,cp=Math.cos(ph),sp=Math.sin(ph);
+      let qx=(fx*cp+vx0*sp)*L,qy=(fy*cp+vy0*sp)*L,qz=(fz*cp+vz0*sp)*L;if(a>0&&W&&W.length){armNear(W,x+qx,y+qy,z+qz);const pen=(c.r[k-1]*1.4+ra*0.5-AN.d)*a;if(pen>0){let nx=AN.nx,ny=AN.ny,nz=AN.nz;if(nx*vx0+ny*vy0+nz*vz0<0.2){nx=vx0;ny=vy0;nz=vz0;}qx+=nx*pen;qy+=ny*pen;qz+=nz*pen;}}
+      const l=len3(qx,qy,qz)||1;dx+=(qx/l-dx)*g1;dy+=(qy/l-dy)*g1;dz+=(qz/l-dz)*g1;}
     if(c.open>0){const a=th*(1.35-0.9*u),ca=Math.cos(a),sa=Math.sin(a);dx+=(AG.bx*ca+ux*sa-dx)*c.open;dy+=(AG.by*ca+uy*sa-dy)*c.open;dz+=(AG.bz*ca+uz*sa-dz)*c.open;}
     if(c.aim>0&&c.on){let qx,qy,qz;const vx=px-x,vy=py-y,vz=pz-z,l=len3(vx,vy,vz);
-      if(!past&&l>L*0.6){const slack=clamp((len-used-l)/len,0,1)*(c.mouth?0.2:0.9);qx=vx/l+ux*slack;qy=vy/l+uy*slack;qz=vz/l+uz*slack;}
+      if(!past&&(tn>0.3?k===1||vx*ax+vy*ay+vz*az>L*0.5:l>L*0.6)){const slack=clamp((len-used-l)/len,0,1)*(c.mouth?0.2:0.9);qx=vx/l+(ux+(wx-ux)*tn)*slack;qy=vy/l+(uy+(wy-uy)*tn)*slack;qz=vz/l+(uz+(wz-uz)*tn)*slack;
+        if(tn>0){const f=Math.max(vx*ax+vy*ay+vz*az,L*0.6)/L,h=(vx*gx+vy*gy+vz*gz)/L,q=((vx*wx+vy*wy+vz*wz)+AG.r+c.r[k-1])/L;qx+=(ax*f+gx*h+wx*q-qx)*tn;qy+=(ay*f+gy*h+wy*q-qy)*tn;qz+=(az*f+gz*h+wz*q-qz)*tn;}} // past it on that side, not away from it
       else{past=true;armNear(S,x,y,z);/* on: along the skin, the more along the body the thinner it is, back from its end */const d=lx*AN.nx+ly*AN.ny+lz*AN.nz,de=lx*AN.ex+ly*AN.ey+lz*AN.ez;let hx=(Math.abs(de)>0.25?de>0:c.i&1)?1:-1;if((hx>0?AN.to:AN.back)<L*0.6&&(hx>0?AN.back:AN.to)>L*0.6)hx=-hx;hx*=clamp(L/(1.1*(AN.r+c.r[k-1])),0.35,1.8);let tx=lx-AN.nx*d+AN.ex*hx,ty=ly-AN.ny*d+AN.ey*hx,tz=lz-AN.nz*d+AN.ez*hx;const tl=len3(tx,ty,tz)||1;
-        qx=x+tx/tl*L;qy=y+ty/tl*L;qz=z+tz/tl*L;armNear(S,qx,qy,qz);const off=AN.d-c.r[k-1]*0.7;qx-=AN.nx*off+x;qy-=AN.ny*off+y;qz-=AN.nz*off+z;}
+        qx=x+tx/tl*L;qy=y+ty/tl*L;qz=z+tz/tl*L;armNear(S,qx,qy,qz);const off=AN.d-c.r[k-1]*0.7;qx-=AN.nx*off+x;qy-=AN.ny*off+y;qz-=AN.nz*off+z;
+        if(tn>0){armNear(S,x,y,z);const d=lx*gx+ly*gy+lz*gz;let mx=lx-gx*d,my=ly-gy*d,mz=lz-gz*d;const ml=len3(mx,my,mz)||1;mx/=ml;my/=ml;mz/=ml;let hx=(gy*mz-gz*my)*c.wd,hy=(gz*mx-gx*mz)*c.wd,hz=(gx*my-gy*mx)*c.wd;// too thin to lie on: what is left curls in round it, always the one way, back toward the mouth
+          const b=Math.min(2*Math.atan(L*0.5/(AG.r+c.r[k-1])),1.85,5.2/Math.max(1,n-1)),cb1=Math.cos(b),sb1=-Math.sin(b),ql=len3(qx,qy,qz)||1;qx=qx/ql+(mx*cb1+hx*sb1+gx*gd-qx/ql)*tn;qy=qy/ql+(my*cb1+hy*sb1+gy*gd-qy/ql)*tn;qz=qz/ql+(mz*cb1+hz*sb1+gz*gd-qz/ql)*tn;}}
       const ql=len3(qx,qy,qz)||1;dx+=(qx/ql-dx)*c.aim;dy+=(qy/ql-dy)*c.aim;dz+=(qz/ql-dz)*c.aim;}
     {const l=len3(dx,dy,dz);if(l<1e-3){dx=lx;dy=ly;dz=lz;}else{dx/=l;dy/=l;dz/=l;}}
     if(k>1){const d=dx*lx+dy*ly+dz*lz;if(d<cb){let qx=dx-lx*d,qy=dy-ly*d,qz=dz-lz*d;const l=len3(qx,qy,qz);if(l>1e-4){qx/=l;qy/=l;qz/=l;}dx=lx*cb+qx*sb;dy=ly*cb+qy*sb;dz=lz*cb+qz*sb;}} // no joint asked to bend more than it does
