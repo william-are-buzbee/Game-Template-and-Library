@@ -231,7 +231,7 @@ function resolveBodies(list){
 // (SHAPES=1 node test/frames.js, its chains row), every read in simChain, rigSkin and the poses past the shape rule's four.
 function makeChain(n,sign,upx,upy,upz,o){
   o=o||{};return {n:n,sign:sign,pts:new Float32Array((n+1)*3),vel:new Float32Array((n+1)*3),restL:new Float32Array((n+1)*3),L:new Float32Array(n),r:new Float32Array(n),rl:new Float32Array(n),rr:new Float32Array(n),up:[upx,upy,upz],ks:o.ks||50,damp:o.damp||9,cosMax:o.cosMax||0.55,fresh:true,touch:0,lastT:-1,bdx:0,bdy:0,bdz:0,
-    phi:0,ph:0,z:0,ringR:0,curve:0,z0:0,y0:0,kind:0,dz:0,i:0,sp0:0,curl:0,base:0,mouth:false,gone:false,grow:0,rw:null,feel:false,sx:0,sy:0,open:0,aim:0,on:false,pf:null,pl:[0,0,0],gw:null};
+    phi:0,ph:0,z:0,ringR:0,curve:0,z0:0,y0:0,kind:0,dz:0,i:0,sp0:0,curl:0,base:0,mouth:false,gone:false,grow:0,rw:null,feel:false,sx:0,sy:0,open:0,aim:0,on:false,pf:null,pl:[0,0,0],wd:1,gw:null};
 }
 // How much of the rest's *own* motion is not carried (v11.80, the person, 22 Sep 2026: "the creature parts do not sway with them when they curve at an
 // angle while moving"). The drag was measured against the whole rest velocity, which carries translation, rotation and the swim stroke alike — so a
@@ -261,21 +261,21 @@ function simChain(c,e,s,dt){
   if(c.fresh||stale||jump>8){for(let k=0;k<=n;k++){P[k*3]=RW[k*3];P[k*3+1]=RW[k*3+1];P[k*3+2]=RW[k*3+2];}V.fill(0);c.fresh=false;c.touch=0;return;}
   if(SIM.jump){for(let k=1;k<=n;k++){P[k*3]+=jx;P[k*3+1]+=jy;P[k*3+2]+=jz;}jx=jy=jz=0;}
   P[0]=RW[0];P[1]=RW[1];P[2]=RW[2];
-  const gw=c.sign<0||c.feel?0:armGoal(SIM.self,c,e,s,dt),G=gw>0&&c.aim>0?AG.G:null,D=gw>0?c.gw:RW,damp=lerp(c.damp,Math.max(c.damp,ARM.damp),gw),kd=Math.exp(-damp*dt),ks=lerp(c.ks,Math.max(c.ks,ARM.ks),gw)*dt; // the pose it is drawn to: its anim's, or what the body does with its arms (arms.js, v11.NNN; to v11.481 every free point went for one point of the prey). A body behind its head (sign −1, the eel's) is not an arm and reaches for nothing (v11.481)
+  const gw=c.sign<0||c.feel?0:armGoal(SIM.self,c,e,s,dt),G=gw>0&&c.aim>0?AG.G:null,D=gw>0?c.gw:RW,sw=gw>0&&!c.mouth?armWay(SIM.self.armS):0,damp=lerp(c.damp,Math.max(c.damp,lerp(ARM.damp,ARM.fold.damp,sw)),gw),kd=Math.exp(-damp*dt),ks=lerp(c.ks,Math.max(c.ks,lerp(ARM.ks,ARM.fold.ks,sw)),gw)*dt; // the pose it is drawn to: its anim's, or what the body does with its arms (arms.js, v11.NNN; to v11.481 every free point went for one point of the prey). A body behind its head (sign −1, the eel's) is not an arm and reaches for nothing (v11.481)
   const Q=simChain.Q||(simChain.Q=new Float32Array(3*40));
-  const bvx=SIM.vx,bvy=SIM.vy,bvz=SIM.vz,cy=gw>0?c.mouth?gw:Math.max(c.open,c.aim):0,kw=(1-SWAY)*(1-cy); // the owner's own travel (carried whole) and the share of the rest's motion under it that is carried (v11.80: SWAY of the turn and the stroke is not)
+  const bvx=SIM.vx,bvy=SIM.vy,bvz=SIM.vz,cy=gw>0?c.mouth?gw:Math.max(c.open,c.aim,sw):0,kw=(1-SWAY)*(1-cy); // the owner's own travel (carried whole) and the share of the rest's motion under it that is carried (v11.80: SWAY of the turn and the stroke is not)
   const gd=gw*dt; // the pose is where the body goes this step and the point where it was: an arm at work is drawn to it less the travel, or it stands that far ahead of it (0.45 m at 27 m/s); the anim's own pose is held so still, a hand's breadth at a swim, as it has been tuned to
   let rx=jx,ry=jy,rz=jz; // what its root moved past what it was carried by
   if(cy>0){const T=SIM.dR,ox=e[12]-bvx*dt,oy=e[13]-bvy*dt,oz=e[14]-bvz*dt; // an arm at work turns with the head it is on (v11.NNN): the ridge shakes its own at up to 18 m/s, and its petals trailed 60° behind it
     for(let k=0;k<=n;k++){const i=k*3,x=(k?P[i]:RW[0]-jx)-ox,y=(k?P[i+1]:RW[1]-jy)-oy,z=(k?P[i+2]:RW[2]-jz)-oz,dx=(T[0]*x+T[1]*y+T[2]*z)*cy,dy=(T[3]*x+T[4]*y+T[5]*z)*cy,dz=(T[6]*x+T[7]*y+T[8]*z)*cy;if(k){P[i]+=dx;P[i+1]+=dy;P[i+2]+=dz;}else{rx-=dx;ry-=dy;rz-=dz;}}}
-  {const h=Math.max(SIM.hold,SIM.take,gw>0?SIM.self.armS:0);if(h>0){const dx=SIM.dvx*h,dy=SIM.dvy*h,dz=SIM.dvz*h;for(let k=1;k<=n;k++){V[k*3]+=dx;V[k*3+1]+=dy;V[k*3+2]+=dz;}}} // a held ring (v11.93.2, above): its share of the body's change of travel, taken whole; so does an arm streamed back, and any of more than ARM.acc of it
+  {const h=Math.max(SIM.hold,SIM.take,sw);if(h>0){const dx=SIM.dvx*h,dy=SIM.dvy*h,dz=SIM.dvz*h;for(let k=1;k<=n;k++){V[k*3]+=dx;V[k*3+1]+=dy;V[k*3+2]+=dz;}}} // a held ring (v11.93.2, above): its share of the body's change of travel, taken whole; so does an arm streamed back, and any of more than ARM.acc of it
   for(let k=1;k<=n;k++){const i=k*3;const rvx=bvx+((RW[i]-RP[i])/dt-bvx)*kw,rvy=bvy+((RW[i+1]-RP[i+1])/dt-bvy)*kw,rvz=bvz+((RW[i+2]-RP[i+2])/dt-bvz)*kw;
     let vx=rvx+(V[i]-rvx)*kd,vy=rvy+(V[i+1]-rvy)*kd,vz=rvz+(V[i+2]-rvz)*kd;
     vx+=(D[i]-P[i]-bvx*gd)*ks;vy+=(D[i+1]-P[i+1]-bvy*gd)*ks;vz+=(D[i+2]-P[i+2]-bvz*gd)*ks;
     let x=P[i]+vx*dt,y=P[i+1]+vy*dt,z=P[i+2]+vz*dt;
     Q[i]=x;Q[i+1]=y;Q[i+2]=z;}
   Q[0]=P[0];Q[1]=P[1];Q[2]=P[2];
-  const lim=(c.aim>0?armBend(c):c.cosMax)+JOINT_SOFT,constrain=()=>{for(let k=1;k<=n;k++){const i=k*3,j=i-3;let dx=Q[i]-Q[j],dy=Q[i+1]-Q[j+1],dz=Q[i+2]-Q[j+2];const d=len3(dx,dy,dz)||1e-6,f=c.L[k-1]/d;Q[i]=Q[j]+dx*f;Q[i+1]=Q[j+1]+dy*f;Q[i+2]=Q[j+2]+dz*f;
+  const lim=lerp((c.aim>0?armBend(c):c.cosMax)+JOINT_SOFT,ARM.fold.bend,sw>0?armFold(SIM.self,c):0),constrain=()=>{for(let k=1;k<=n;k++){const i=k*3,j=i-3;let dx=Q[i]-Q[j],dy=Q[i+1]-Q[j+1],dz=Q[i+2]-Q[j+2];const d=len3(dx,dy,dz)||1e-6,f=c.L[k-1]/d;Q[i]=Q[j]+dx*f;Q[i+1]=Q[j+1]+dy*f;Q[i+2]=Q[j+2]+dz*f;
     if(k>=2){const h=j-3;const ax=Q[j]-Q[h],ay=Q[j+1]-Q[h+1],az=Q[j+2]-Q[h+2],al=len3(ax,ay,az)||1e-6;dx=Q[i]-Q[j];dy=Q[i+1]-Q[j+1];dz=Q[i+2]-Q[j+2];
       // the joint limit as a ramp: from JOINT_SOFT above cosMax the point is eased toward the straight continuation, fully (half-way
       // a pass) at cosMax. A hard threshold snapped an arm bent past it half-way straight in one pass — the coil's short segments got
@@ -283,7 +283,7 @@ function simChain(c,e,s,dt){
       const cs=(ax*dx+ay*dy+az*dz)/(al*c.L[k-1]);if(cs<lim){const L=c.L[k-1]/al,wj=0.5*Math.min(1,(lim-cs)/JOINT_SOFT);Q[i]=lerp(Q[i],Q[j]+ax*L,wj);Q[i+1]=lerp(Q[i+1],Q[j+1]+ay*L,wj);Q[i+2]=lerp(Q[i+2],Q[j+2]+az*L,wj);}}}};
   constrain();constrain();
   // contact: ground, solids, bodies; the lengths again; then the bodies once more so the last word is the contact's
-  let touch=0;const S=SIM.shapes,along=gw>0&&SIM.self.armS>0.5; // along: back along the body at speed, whose own way through the rock and off the ground is theirs
+  let touch=0;const S=SIM.shapes,along=gw>0&&SIM.self.armS>0.3; // along: back along the body at speed, whose own way through the rock and off the ground is theirs
   const contact=(solids)=>{for(let k=1;k<=n;k++){const i=k*3,r=c.r[k-1];let x=Q[i],y=Q[i+1],z=Q[i+2];
     if(!along){const gh=chainGround(x,z)+r;if(y<gh)y=gh;}
     if(solids&&!along){CPT.x=x;CPT.y=y;CPT.z=z;solidPush(CPT,r,null,null);x=CPT.x;y=CPT.y;z=CPT.z;}

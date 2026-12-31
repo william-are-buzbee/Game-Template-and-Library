@@ -593,11 +593,15 @@ joints and the contact have the last word). The same code for the player's body 
 - **Take.** Each arm has a place of its own on the prey, by its side of the ring and spread along the body (`ARM.along`). It goes for it only when the
   prey's near side is inside the cone about the body's axis (`ARM.cone` 0.8, 37°; a petal 0.85, 32°) and the place is in reach; otherwise the head
   turns first. What is left of the arm lies along the body there or round it. The place is kept on the prey's own skin as both move.
+  Round a held prey too thin for its boxes to lie on (`ARM.thin`), what is over of a long arm curls: past it on one side, across in front, back to the mouth.
+  Which way it winds is settled in the prey's frame as the arm takes hold, so it does not change over as the prey turns.
 - **Draw in.** The hold's reel (`GRIP` `reel`: arms 2 m/s, a jaw 5, claws 4) shortens the gap, and an arm with less far to go has more of itself to wrap.
   It runs for the player's grab too: to v11.481 what the player took hold of was at the mouth in one frame.
 - **Petals** are short and stiff and wrap nothing: they open as a flower does and close from all sides over what the mouth has.
-- **Stream.** Over 14 m/s (`ARM.fast`), when it is not taking anything, a body's arms swing out by their own side and lie back along the skin; under 11
-  they come forward. More than 30 m/s² (`ARM.acc`) of the body's own acceleration goes into the arms as into the body. A flyer on the wing has its own.
+- **Stream.** Over 14 m/s (`ARM.fast`), when it is not taking anything, a body's arms lie back along the skin; under 11
+  they come forward. They go by a fold (`ARM.fold`): the bend starts at the free end, which the water holds back, and runs up to the root, a hairpin close
+  along the body to the arm's own left or right; forward again it runs the other way, root first. Half a second at 27 m/s, longer when slower. No point
+  of a long arm is further off the body's axis than 0.43 of its length meanwhile (to a trial of the same day they swung over as rods, 1.14). More than 30 m/s² (`ARM.acc`) of the body's own acceleration goes into the arms as into the body. A flyer on the wing has its own.
 - **The stretch.** A body is drawn out by up to a fifth as it strikes or starts fast (fx.js `bodyPose`), and its arms and petals now go with it; the hull
   alone was stretched, and the head slid over its own mouthparts. It is over as soon as the animal has hold: the grip is where the mouth is unstretched.
 
