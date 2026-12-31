@@ -1887,8 +1887,8 @@ function armsPlan(p) {
 const PLANS = {
   242: PLAN242,
   fan: [
-    {phi: -0.32, len: 1.25, w: 0.9, fine: 1.4},
-    {phi: 0.32, len: 1.25, w: 0.9, fine: 1.4},
+    {phi: -0.32, len: 1.25, w: 0.9},
+    {phi: 0.32, len: 1.25, w: 0.9},
     {phi: -0.8, len: 0.62, w: 1.3},
     {phi: 0.8, len: 0.62, w: 1.3},
     {phi: -1.25, len: 0.6, w: 1.3},
