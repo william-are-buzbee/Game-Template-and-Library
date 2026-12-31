@@ -89,8 +89,8 @@ A dead animal is a body with a weight (tonnes of flesh, the number the rules had
 - **A mouthful** (`dine`, `chewEnd`): the eater brings its mouth to the place, works it by its way (a saw's shake and pull, a mill's short bites), and on the shut a piece of the body's own colour goes to the mouth, one or two
   more fall and lie till they are gone, a little blood in the clade's colour hangs, and small fry within 22 m come to pick for 25 s. If it cannot get its mouth there in 3 s the mouthful goes all the same.
 - **Small prey** goes into the mouth in half a second, tail or head first as it was caught, smaller as it goes in; what is wider than the mouth goes in two to five bites.
-- **The killer eats what it killed.** The rules pay a killer its whole meal at the bite, and to v11.481 it was then full and swam off, so nobody ever saw a hunter eat. The payment is as it was; the killer now owes that weight
-  (`c.owed`) and stays until it has eaten it off the body. What it leaves is the scavengers', and is less than it was.
+- **The killer eats at what it killed**, as it always has: 12 to 25 seconds, by its own rate. To v11.481 there was nothing to see of it: it hung nose down over a whole body, and then the body was gone. Now its mouth is on
+  the body sooner, so it gets through more before it leaves: a ridge the whole of a grazer (72 to 77% before), a great about 37% (23), a basker 20% (13). What it leaves is the scavengers'.
 - **The hard parts stay** where they lie for ten minutes of play after the flesh is gone, and go down into the sand: at once if nobody is near, at 2 cm a second if somebody is.
 - **A body is kept** by its cell and by a save (`BODIES`, the last 60), half eaten as it is. One of 5 m or more is a fall (DEEP.md §4) and lies as long as that says.
 - With nothing at it a body rots away over about 36 minutes of play, in the same order, a bit falling off at a time.

@@ -84,7 +84,7 @@ function drawn(c){const g=c.b.body.geometry,p=g.attributes.position.array,n=g.dr
 console.log('3. a kill, eaten');
 {clearAll();X.setClock(4);P.pos.set(FL[0]+16,fh+5,FL[1]);P.vel.set(0,0,0);const put=(k,x,y,z)=>{const c=X.spawn(X.chunkAt(x,z),k,X.V3(x,y,z),Math.random,{ent:-1});c.g.visible=true;return c;};
   const a=put('ridge',FL[0],fh+4,FL[1]),b=put('grazer',FL[0],fh+4,FL[1]+D.ridge.size*0.5);a.hunger=0.85;step();X.kill(b,a,false);const C=b.corpse,s=X.V3(),m=X.V3();let near=0,lands=0,fl=b.flesh,most=0,st=0,bits=0,open=0,shut=1,jump=0,p0=b.pos.clone(),T=0;
-  check(b.dead&&a.state==='feed'&&(a.owed===undefined||a.owed>1),'a ridge at 0.85 of its hunger kills a grazer ('+f1(C.m0)+' t) and is fed for '+f1(a.owed)+' t of it at the kill');
+  check(b.dead&&a.state==='feed','a ridge at 0.85 of its hunger kills a grazer ('+f1(C.m0)+' t)');
   for(let i=0;i<60*40&&a.state==='feed';i++){const s0=C.stage;step();P.pos.set(FL[0]+16,fh+5,FL[1]);T=i/60;jump=Math.max(jump,b.pos.distanceTo(p0));p0.copy(b.pos);most=Math.max(most,fl-b.flesh);fl=b.flesh;bits=Math.max(bits,X.BITS.filter(q=>q.on).length);if(a.chew>0){open=Math.max(open,a.st.strike);shut=Math.min(shut,a.st.strike);}
     if(C.stage>s0){lands++;st=C.stage;}if(a.chew>0.3&&a.chew<0.5){X.mouthOf(a,m);X.siteOf(a,b,s);const d=m.distanceTo(s);if(d<1.6)near++;else near-=0.5;}}
   check(T>8&&lands>=6&&b.flesh<C.m0*0.3,'it stays at it '+f1(T)+' s and takes '+lands+' mouthfuls that show: '+(100*Math.max(0,b.flesh)/C.m0).toFixed(0)+'% left, '+st+' of '+C.M.n+' parts gone');

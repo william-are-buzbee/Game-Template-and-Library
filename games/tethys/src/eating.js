@@ -308,8 +308,9 @@ function eatSeen(o,c,dt){const C=c.corpse;C.eatT=t;if(o===player){biteLands(o,c)
 // it has let go: the shake is over (updateCreatures, each living animal each step)
 function chewEnd(c){if(c.chewF>=0&&c.chewF<frameNo-3){c.chewF=-1;c.chew=0;c.shakeYaw=0;c.eatB=null;}}
 // a mouthful comes away: what has gone from the body goes from the picture (eatenTo), a piece into the mouth, blood and a few scraps
-function biteLands(o,c){const C=c.corpse;siteOf(o,c,BS);C.biteT=t;snackAt(BS.x,BS.y,BS.z);if(!c.g.visible)return;const M=C.M,st=C.stage<M.pool?'node':C.stage<M.n?M.steps[C.stage].k:'',n=eatenTo(c);tug(o,c);if(c.pos.distanceTo(player.pos)>EATEN.see)return;
-  const W=WAYS[wayOf(o,true)],g=o===player?gapeOf(o)||0.12:gapeOf(o)||o.def.size*0.06,sz=clamp(Math.min(g*0.9,C.H.r*C.s*0.8),0.025,0.55),cl=M.clade,col=M.flesh,dry=c.sub<0.5||st==='bones';
+function biteLands(o,c){const C=c.corpse;siteOf(o,c,BS);if(o===player&&C.M.sl)skinAt(o,c,null,BS);C.biteT=t; // yours comes off the skin in front of you, whichever fin the weight is taken from
+  snackAt(BS.x,BS.y,BS.z);if(!c.g.visible)return;const M=C.M,st=C.stage<M.pool?'node':C.stage<M.n?M.steps[C.stage].k:'',n=eatenTo(c);tug(o,c);if(c.pos.distanceTo(player.pos)>EATEN.see)return;
+  const W=WAYS[wayOf(o,true)],g=o===player?Math.max(0.13,gapeOf(o)):gapeOf(o)||o.def.size*0.06,sz=clamp(Math.min(g*0.9,C.H.r*C.s*0.8),0.025,0.55),cl=M.clade,col=M.flesh,dry=c.sub<0.5||st==='bones';
   if(!dry)for(let i=0;i<3;i++)bloodBurst(BP.set(BS.x+rnd(-1.3,1.3)*sz,BS.y+rnd(-0.5,1.1)*sz,BS.z+rnd(-1.3,1.3)*sz),2+Math.round(sz*3),cl,0.35+sz*0.5);fxEmit(2,BS.x,BS.y,BS.z,4,0.6,col);
   bitTo(BS.x,BS.y,BS.z,sz*(n>0?1:0.7),st==='bones'?BONE:col,o);for(let i=0;i<W.bits;i++)bitDrop(BS.x,BS.y,BS.z,sz*(0.22+Math.random()*0.25),col,0.5);
   if(n>0&&st!=='cut'&&st!=='bones'){bodyColor(c,FX_BODY);bitDrop(BS.x,BS.y,BS.z,sz*0.6,FX_BODY,0.4);}}
