@@ -23,13 +23,13 @@ const GZ={see:90,far:105, // m from the player within which it begins, and past 
 const GRAZE={
   grazer:{eats:'crop',t:1.4,n:[3,5],lift:0.34,shake:0.1,on:0,sp:0,w:0.42,low:0,bit:0.13,gulp:1.6},
   rasp:{eats:'film',t:0.95,n:[9,15],lift:0.05,shake:0.05,on:0.5,sp:0.03,w:0.13,low:0,bit:0.02,gulp:0.6},
-  wedge:{eats:'film',t:0.7,n:[7,12],lift:0.05,shake:0.05,on:0.5,sp:0.04,w:0.16,low:0,bit:0.025,gulp:0.7},
+  wedge:{eats:'film',t:0.7,n:[7,12],lift:0.03,shake:0.05,on:0.5,sp:0.04,w:0.16,low:0.03,bit:0.025,gulp:0.7},
   cinder:{eats:'film',t:0.8,n:[6,10],lift:0.12,shake:0.06,on:0.6,sp:0.05,w:0.24,low:0,bit:0.04,gulp:0.9},
-  scuttle:{eats:'pick',t:0.5,n:[5,9],lift:0.1,shake:0.03,on:0,sp:0,w:0.1,low:0,bit:0.025,gulp:0.5},
+  scuttle:{eats:'pick',t:0.5,n:[5,9],lift:0.04,shake:0.03,on:0,sp:0,w:0.1,low:0.05,bit:0.025,gulp:0.5},
   picker:{eats:'pick',t:0.75,n:[3,6],lift:0.05,shake:0,on:0,sp:0,w:0,low:0,bit:0.03,gulp:0.7},
   plough:{eats:'furrow',t:0.9,n:[1,1],lift:0,shake:0.04,on:8,sp:0.42,w:0.36,low:0,bit:0.03,gulp:1.3},
   tread:{eats:'sweep',t:2.2,n:[1,1],lift:0,shake:0.03,on:13,sp:0.55,w:1.8,low:0.6,bit:0.07,gulp:2.6}};
-const SQUAT={tread:0.93}; // of its height off the ground while it sweeps: tilted alone, the combs hung a hand over the sand and the hind legs stood half a metre off it
+const SQUAT={tread:0.93,plough:0.8}; // of its height off the ground while it feeds, walking: tilted alone, the tread's combs hung a hand over the sand and its hind legs stood half a metre off it, and the plough went down a slope on its nose (test/rest.js)
 /** how high it stands at its food (×; updateCreatures' c.low, eased there) */
 function feedLow(c){const G=c.gz,s=G!==null&&G.st===2&&G.f>=frameNo-2?SQUAT[c.kind]:undefined;return s===undefined?1:s;}
 const CROP_ID=['turf','wisp','strap','paddle','tress','grape','coin','chain','stipeling']; // what a cropper crops: the weeds and nothing else. The reef's animals, the crusts and the stalk forest are not on it
