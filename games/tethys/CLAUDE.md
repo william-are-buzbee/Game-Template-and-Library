@@ -166,7 +166,7 @@ dist.js; `archive/` old docs kept whole; `parked/` code kept out of the game, un
 | chunks.js | cell streaming: grid, terrain, flora placement (`settleOn`, `clearOf`), the pools `POOLS`, solids, spawns, culling, `ORIGIN` |
 | ecology.js | the ledger `POP`: capacity, the off-screen model, births owed; the fine box and coarse patches |
 | far.js | past the cells: far terrain, the apron, big structures, impostors, the water and floor maps (`wmAt`) |
-| rockfoam.js | the water round a rock: what stands through the surface near the eye, its outline at the water, and the foam and spray the waves make at it (v11.NNN, `DESIGN.md` "The water round a rock") |
+| rockfoam.js | the water round a rock: what stands through the surface near the eye, its outline at the water, and the foam and spray the waves make at it (v11.471, `DESIGN.md` "The water round a rock") |
 | flight.js | flight (v11.371, `FLIGHT.md`): the air at a point (`airAt`), the winged body in it (`flyStep`), the launches |
 | player.js · line.js | the player as a spec, movement, camera, abilities, the stomach · the line across generations: clutches, broods, moults, the editor at conception, the handover |
 | atmosphere.js · clouds.js · horizon.js | the surface, sky, rain, haze, shafts, snow, fog and light by medium, HUD · the cloud field, caps, cloud fog, showers, the volume · the horizon tier; `renderFrame()` |

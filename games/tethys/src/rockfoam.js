@@ -1,4 +1,4 @@
-// rockfoam.js — the water round what stands in it (v11.NNN; DESIGN "The water round a rock"; test/rockfoam.js)
+// rockfoam.js — the water round what stands in it (v11.471; DESIGN "The water round a rock"; test/rockfoam.js)
 // The shore's foam (atmosphere.js SHORE) is made of the ground's height, and the near map has the ground alone: a boulder in the shallows had no line at all, and the
 // breaker went over it as if it were not there. The person, 30 Dec 2026: "When an object like a rock has water around it, there is no foam or reaction or anything. it
 // just goes around it, which looks odd when foam is the norm everywhere else".
