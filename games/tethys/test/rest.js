@@ -1,4 +1,4 @@
-// test/rest.js — how the animals lie down and how a strike ends (v11.NNN; BEHAVIOUR.md §2b; the person, 31 Dec 2026: animals "laying face down in the dirt on the ground. Maybe that's a sleeping
+// test/rest.js — how the animals lie down and how a strike ends (v11.481; BEHAVIOUR.md §2b; the person, 31 Dec 2026: animals "laying face down in the dirt on the ground. Maybe that's a sleeping
 // animation? Or a bug?" — a bug). Every kind that rests on the floor (read off DEFS: cover, floor, bury, and the ones that sit), at an hour it rests at — the day's and the night's — on
 // the flat and on a slope: it lies along the ground under its own length, its nose out of it (the buried ones' level with the rest of them), and it neither turns nor moves in a jump as
 // it lies down or gets up. A walker's belly follows the slope it walks and a scavenger's the ground it eats on. The chains: no point faster than CHAIN_V about its root in a strike, and

@@ -114,7 +114,7 @@ for(const k in DEFS)if(SPECS[k])defPhysics(DEFS[k],SPECS[k]);
 // sifters, the swarms) and what has no brain to keep hours with (the drifters). rest: what it does outside its hours — 'cover' against a rock,
 // a stalk or a structure's foot (creatures_ai.js coverSpot; the open floor where there is none), 'floor' lying on the open floor, 'bury' sunk into the
 // sand, 'hover' held in the water near home, 'slow' cruising on at a fraction of its pace (a body that cannot stop: a mixotherm's warm muscle, a big
-// slowblood's ram-ventilation). lie (v11.NNN; creatures_ai.js lieAt): how high over the ground its
+// slowblood's ram-ventilation). lie (v11.481; creatures_ai.js lieAt): how high over the ground its
 // middle rests, × its size, for a body whose clearance carries it over the ground — an eel's belly is down at 0.12, where it swims 1.4 m up; one that
 // buries goes by its own height (REST.bury). The ambushers and the traps keep their posts; their hours move how hungry they must be to strike and how far they
 // look. The schools settle (updateSchools). insp: how a hunter approaches prey that is watching it — 'circle' (a slowblood: the tightening ring of a

@@ -259,7 +259,7 @@ function simChain(c,e,s,dt){
   const jx=RW[0]-P[0],jy=RW[1]-P[1],jz=RW[2]-P[2],jump=len3(jx,jy,jz),stale=t-c.lastT>0.25;c.lastT=t; // stale: not simulated lately (far LOD), so its memory is no use
   if(c.fresh||stale||jump>8){for(let k=0;k<=n;k++){P[k*3]=RW[k*3];P[k*3+1]=RW[k*3+1];P[k*3+2]=RW[k*3+2];}V.fill(0);c.fresh=false;c.touch=0;return;}
   P[0]=RW[0];P[1]=RW[1];P[2]=RW[2];
-  const G=c.mouth?SIM.grabM:c.sign<0?null:SIM.grab,kd=Math.exp(-c.damp*dt),ks=c.ks*dt*(G?0.3:1); // a mouth chain (v11.92) goes for the surface point inside its cone, or holds its pose; a body behind its head (sign −1, the eel's) is not an arm and reaches for nothing (v11.NNN: to v11.462 the eel's whole tail went for what it bit, through its own neck, its tip at up to 155 m/s)
+  const G=c.mouth?SIM.grabM:c.sign<0?null:SIM.grab,kd=Math.exp(-c.damp*dt),ks=c.ks*dt*(G?0.3:1); // a mouth chain (v11.92) goes for the surface point inside its cone, or holds its pose; a body behind its head (sign −1, the eel's) is not an arm and reaches for nothing (v11.481: to v11.480 the eel's whole tail went for what it bit, through its own neck, its tip at up to 155 m/s)
   const Q=simChain.Q||(simChain.Q=new Float32Array(3*40));
   const bvx=SIM.vx,bvy=SIM.vy,bvz=SIM.vz,kw=1-SWAY; // the owner's own travel (carried whole) and the share of the rest's motion under it that is carried (v11.80: SWAY of the turn and the stroke is not)
   if(SIM.hold>0){const h=SIM.hold,dx=SIM.dvx*h,dy=SIM.dvy*h,dz=SIM.dvz*h;for(let k=1;k<=n;k++){V[k*3]+=dx;V[k*3+1]+=dy;V[k*3+2]+=dz;}} // a held ring (v11.93.2, above): its share of the body's change of travel, taken whole
@@ -296,7 +296,7 @@ function simChain(c,e,s,dt){
     Q[i]=x;Q[i+1]=y;Q[i+2]=z;}};
   contact(true);
   constrain();contact(false);
-  const m=CHAIN_V*dt; // v11.NNN: the point is held to it and not its velocity alone — the lengths, the joints and the contact move a point too, and nothing capped them
+  const m=CHAIN_V*dt; // v11.481: the point is held to it and not its velocity alone — the lengths, the joints and the contact move a point too, and nothing capped them
   for(let k=1;k<=n;k++){const i=k*3;let dx=Q[i]-P[i]-jx,dy=Q[i+1]-P[i+1]-jy,dz=Q[i+2]-P[i+2]-jz;const l=len3(dx,dy,dz);if(l>m){dx*=m/l;dy*=m/l;dz*=m/l;}
     dx+=jx;dy+=jy;dz+=jz;V[i]=dx/dt;V[i+1]=dy/dt;V[i+2]=dz/dt;P[i]+=dx;P[i+1]+=dy;P[i+2]+=dz;}
   c.touch=touch;

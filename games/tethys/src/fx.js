@@ -70,7 +70,7 @@ function updateFlush(dt){for(let i=flushes.length-1;i>=0;i--){const f=flushes[i]
 // into a turn by the yaw rate and the speed (a fish leans in) and, stunned, listed to one side while it sinks (creatures_ai.js: the stun's
 // drift). A rigged body (arms, tails) rolls less (bankRig) and its chains' rest positions turn with it, below. worldShapes reads g's scale,
 // never the frame's, so contact is untouched. Runs after the anim and before stepRigs, so the rest it turns is this frame's.
-const POSE_K={sq:0.02,sqMax:0.14,strike:0.12,snap:0.15,bank:0.09,bankMax:0.6,bankRig:0.35,stunRoll:1.0,jerk:2.0,unroll:3}; // unroll (v11.NNN): rad/s a creature rights itself at, at most — an eel that let go belly-up came round by 12° in a frame // s per m/s² of acceleration and its cap; the strike's and the bite's stretch; roll per (rad/s × m/s) and its cap; the stun's list; the flinch's spin
+const POSE_K={sq:0.02,sqMax:0.14,strike:0.12,snap:0.15,bank:0.09,bankMax:0.6,bankRig:0.35,stunRoll:1.0,jerk:2.0,unroll:3}; // unroll (v11.481): rad/s a creature rights itself at, at most — an eel that let go belly-up came round by 12° in a frame // s per m/s² of acceleration and its cap; the strike's and the bite's stretch; roll per (rad/s × m/s) and its cap; the stun's list; the flinch's spin
 function bodyPose(o,dt,yaw){
   const b=o.b;if(!b||!b.frame||!(dt>1e-4))return;const spd=o.spd!==undefined?o.spd:o.vel.length(),acc=(spd-(o.lastSpd||0))/dt;o.lastSpd=spd;
   let dy=o.lastYaw===undefined?0:yaw-o.lastYaw;o.lastYaw=yaw;if(dy>Math.PI)dy-=TAU;else if(dy<-Math.PI)dy+=TAU;const rate=clamp(dy/dt,-6,6);

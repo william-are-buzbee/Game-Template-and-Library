@@ -95,7 +95,7 @@ Not yet: the tide's other uses (the lee swinging round a pinnacle twice a day, C
 filter giant with the bloom, PLANKTON §6), the moon (a bright night is an emptier one for the visual hunters: pass 1), the temperature model that should
 move the slowbloods' hours (PLANET Hooks; decided 12 Sep 2026).
 
-## 2b. How a body lies (v11.NNN)
+## 2b. How a body lies (v11.481)
 
 The person, 31 Dec 2026: *"Most animals seem to be sitting there floating around, or laying face down in the dirt on the ground. Maybe that's a sleeping
 animation? Or a bug?"* — a bug, and on the plan to level the sleepers and clean up the strikes, then give them somewhere to go: *"Yes please. go ahead with 1
@@ -409,8 +409,8 @@ the drawing makes the cloud's blobs for each the step queues (`PHO_Q`). **The pl
 
 - The fixed step: every choice and timer from `SIMR`; nothing the drawing sets is read by a step (test/step.js, test/simrand.js).
 - One shape: a key a creature takes is in spawn's literal and the `Creature` typedef (v11.228: `awake`, `sink`, `inspT`, `deter`, `dread`; v11.229:
-  `crypt`, `cov`, `covT`; v11.230: `goal`, `waitT`, `inkT`; v11.NNN: `low`, `lay`); a `DEFS` key in `DEF_KEYS` (`act`, `rest`, `insp`, and v11.229's `eye`, `lat`, `freeze`, come from `BEHAVE`, `EYE_K` and
-  `LAT_CLADE` before it is made; v11.230's `scav` from `BEHAVE`, `pack`, `ink`; v11.NNN's `lie`); a school's keys in `makeSchool`'s literal (`awake`, `rest`).
+  `crypt`, `cov`, `covT`; v11.230: `goal`, `waitT`, `inkT`; v11.481: `low`, `lay`); a `DEFS` key in `DEF_KEYS` (`act`, `rest`, `insp`, and v11.229's `eye`, `lat`, `freeze`, come from `BEHAVE`, `EYE_K` and
+  `LAT_CLADE` before it is made; v11.230's `scav` from `BEHAVE`, `pack`, `ink`; v11.481's `lie`); a school's keys in `makeSchool`'s literal (`awake`, `rest`).
 - `dropTarget` is the one way out of a pursuit; `kill()`, `removeCreature`, `placeKind` with `ent` for the ledger.
 - The paper model (ecology.js) knows nothing of hours, rest, risk or the look: the ledger's rates and the census are unchanged, and only what is seen in
   the loaded cells moves. A pass that changes how often things eat on screen checks `test/live.js`'s starving share.

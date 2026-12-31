@@ -288,7 +288,7 @@ function gripOf(o){return o.b&&o.b.grip;}
 // tens of metres off the animal — a rope that never shortened. The stamp is updateCreatures' frame counter.
 function freshShapes(o){if(o===player||o.shapeF===frameNo)return;o.g.position.copy(o.pos);o.g.updateMatrix();worldShapes(o);o.shapeF=frameNo;}
 // ---------- holds ----------
-// The jaws shut before they cut (v11.NNN; the person, 31 Dec 2026: "Yes please. go ahead with 1 and 2"): a jaw's or claws' clamp is its first bite, and one that kills — the vitals
+// The jaws shut before they cut (v11.481; the person, 31 Dec 2026: "Yes please. go ahead with 1 and 2"): a jaw's or claws' clamp is its first bite, and one that kills — the vitals
 // opened, or the piece that tears it apart — is held CLAMP s first. A ridge killed the finback on the frame it touched it, 6 of 6: nothing was seen of what
 // had done it. 0.9 s is what the arms have always taken to their beak's first bite (GRIP.arms.cd): the head has time for one shake with the body in it. Every
 // hunter's, at every prey. In it (h.doom) no arm is dropped and nothing swallowed; a shell can shut, ink breaks it, and a struggle strong enough still tears free
@@ -345,7 +345,7 @@ function updateHolds(dt){
     if(nearP){
       const A=localToWorld(a,h.la,HP1),B=localToWorld(b,h.lb,HP2);
       let dx=B.x-A.x,dy=B.y-A.y,dz=B.z-A.z;const d=len3(dx,dy,dz);
-      if(a!==P&&h.len>0)h.len=Math.max(0,h.len-((K.reel||3)+Math.max(0,h.len-2.5)*6)*dt); // v11.NNN: what is past 2.5 m is drawn in fast (to v11.462 in one step: the held jumped up to 1.2 m as it was taken) // the reel (v11.184): a grip taken at the limbs' reach draws the held in to the grip's point
+      if(a!==P&&h.len>0)h.len=Math.max(0,h.len-((K.reel||3)+Math.max(0,h.len-2.5)*6)*dt); // v11.481: what is past 2.5 m is drawn in fast (to v11.480 in one step: the held jumped up to 1.2 m as it was taken) // the reel (v11.184): a grip taken at the limbs' reach draws the held in to the grip's point
       if(d-h.len>3){releaseHold(h);continue;} // something moved one of them (a respawn, a cell line): the hold is gone
       if(h.len>0){const f=d>h.len?(d-h.len)/d:0;dx*=f;dy*=f;dz*=f;}
       // the joint (v11.92, COMBAT.md §10.4): the grip and the struck point are one point — the gap closed by mass share every frame, the two velocities made

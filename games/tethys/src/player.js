@@ -332,7 +332,7 @@ function camSide(P,p,dt){const cw=waveH(p.x,p.z);P.camFlipT=Math.max(0,(P.camFli
   else{if(p.y>cw+CAM_FLIP&&P.camFlipT<=0){P.camAbove=true;P.camFlipT=CAM_DWELL;}}}
 function camArm(C){return (C.flies?C.cam*(1-0.55*player.fl.near):C.cam)+CAM_K.arm;} // the third-person arm; a flyer's is its span's, and comes in as its wings do (v11.378)
 function camDip(C){const arm=camArm(C);return Math.atan2(arm*CAM_LIFT*(1-CAM_AIM),arm+3);} // the angle the third-person look is dipped by
-// the third-person camera kept out of the animals (v11.NNN): CAM_SHY m off the capsules of any body near it, after its ease — it had the solids to go round and not the bodies, and a lash
+// the third-person camera kept out of the animals (v11.481): CAM_SHY m off the capsules of any body near it, after its ease — it had the solids to go round and not the bodies, and a lash
 // that came at the finback over its shoulder was seen from inside for up to 0.6 s of its strike. The body slides it aside as it comes, so it is never moved in a jump
 const CAM_SHY=0.5;
 function camClear(p){for(const c of nearList)if(c.alive&&c.shapesW&&c.pos.distanceTo(p)<c.bound+CAM_SHY)sphereOutOf(p,CAM_SHY,null,c.shapesW);}
