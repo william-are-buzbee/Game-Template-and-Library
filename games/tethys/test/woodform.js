@@ -24,7 +24,8 @@ const slope=(x,z)=>Math.hypot((X.sampleH(x+4,z)-X.sampleH(x-4,z))/8,(X.sampleH(x
     const b=st[B.findIndex(q=>dry>=q[0]&&dry<q[1])];b.n++;if(W.form===0||W.form===3)b.p++;else b.c[W.v]++;} // v11.304: the pale emergent (form 3) is the pagoda's emergent's place
   const sh=st.map(b=>b.p/Math.max(1,b.n)),c2=st.map(b=>b.c[2]/Math.max(1,b.c[0]+b.c[1]+b.c[2]));
   ok(n>2000&&st.every(b=>b.n>100)&&sh[0]>0.85&&sh[3]<0.15&&sh[0]>sh[1]&&sh[1]>sh[2]&&sh[2]>sh[3]&&hiP===0,n+' wooded points: the pagoda\'s share by dryness '+sh.map(v=>(v*100).toFixed(0)+'%').join(', ')+' (over 85% wet, under 15% dry, falling), none of the '+'trees over the inversion a pagoda');
-  ok(st[0].c[2]+st[1].c[2]===0&&c2[3]>c2[2]&&c2[3]>0.1,'the candelabra\'s short wide form (k 2) none under dryness 0.5, its share '+(c2[2]*100).toFixed(0)+'% then '+(c2[3]*100).toFixed(0)+'% of the candelabras over it');}
+  const wet2=(st[0].c[2]+st[1].c[2])/(st[0].n+st[1].n); // v11.477: none at all to here; a valley's brink on m168 is a bare ridge in the wet, where the rule's own score (candK) lets one stand
+  ok(wet2<0.002&&c2[3]>c2[2]&&c2[3]>0.1,'the candelabra\'s short wide form (k 2) at '+(wet2*1000).toFixed(1)+' of 1,000 wooded points under dryness 0.5, its share '+(c2[2]*100).toFixed(0)+'% then '+(c2[3]*100).toFixed(0)+'% of the candelabras over it');}
 // 2. the colonnades' sites over the world
 const W=X.WOOD_SITE,G=W.g,sites=[],ids=[];
 for(let gi=Math.floor(X.WX0/G);gi<=Math.floor(X.WX1/G);gi++)for(let gj=Math.floor(X.WZ0/G);gj<=Math.floor(X.WZ1/G);gj++){
