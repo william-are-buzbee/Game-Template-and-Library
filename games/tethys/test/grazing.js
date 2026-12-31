@@ -9,10 +9,10 @@ const fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..');
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
-const have=n=>js.includes('function '+n+'(')||js.includes('const '+n+'=');
+const have=n=>js.includes('function '+n+'(')||new RegExp('\\b(?:const|let) (?:[^;\\n]*,)?'+n+'=').test(js);
 js+='\nglobal.__gt={DEFS,SPECS,spawn,removeCreature,creatures,schools,holds,releaseHold,player,camera,choose,V3,groundAt,chunkAt,mulberry,simSeed,bioMass,ecoOf,updateCreatures,updateSchools,updateStates,updateDebris,updatePlankton,swarmShare,swarmR,pp,ps,PN,PN_SN,bodyClear,POP,Q,ORIGIN,chunks,'
   +'at(x,y,z){player.pos.set(x,y,z);cellsAround();},get t(){return t;},setT(v){t=v;},get TIDE(){return TIDE;},setClock(h){clockH=h;TIDE=tideAt(h);clockTick();},frame(){frameNo++;},'
-  +['mouthOf','GZ','GRAZE','CROPS','CROP','CROP_SEEN','MARKS','fodderOf','STRS','stS','stO','netOf'].filter(have).join(',')+'};';
+  +['mouthOf','GZ','GRAZE','CROPS','CROP','CROP_SEEN','MARKS','fodderOf','STRS','stS','stO','stA','netOf','BITS','leavesOf','varOf','updateDisturbers','DIST_A','DIST_B','fxStats','NETS'].filter(have).join(',')+'};';
 const tmp=path.join(require('os').tmpdir(),'tethys_grazing_'+process.pid+'.js');fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
 process.env.PICK='0';require('./stub.js');require('./geo.js')(global.THREE);require(tmp);fs.unlinkSync(tmp); // geo.js: the mouth and the reach are measured on the hull's real triangles
 const X=global.__gt,P=X.player,D=X.DEFS,PL=require('./places.js'),dt=1/60;let fails=0;Math.random=X.mulberry(61);
@@ -27,14 +27,19 @@ const G=X.GRAZE,keys={};for(const k of ['grazer','comb'])keys[k]=null;
 console.log('1. a herd at the weeds');
 const W=[5326,846];X.at(W[0],-15,W[1]);clearAll();
 {const [x,z]=W,g=X.groundAt(x,z),herd=[];for(let i=0;i<8;i++){const a=i*2.4,r=1.5+Math.sqrt(i)*3,px=x+Math.cos(a)*r,pz=z+Math.sin(a)*r;herd.push(put('grazer',px,X.groundAt(px,pz)+X.bodyClear(D.grazer)+0.4,pz,5+i,a));}
-  const n0=herd.map(c=>Object.keys(c).length+' '+Object.keys(c.st).length),h0=herd.map(c=>c.hunger+' '+c.flesh+' '+c.hp),off=[],over=[],beat={};let bites=0,meals=0,atPlant=0,low=1,busy=0,tot=0;const last=herd.map(()=>[0,0]);
+  const big=[],hung=[],push=[];const n0=herd.map(c=>Object.keys(c).length+' '+Object.keys(c.st).length),h0=herd.map(c=>c.hunger+' '+c.flesh+' '+c.hp),off=[],over=[],beat={};let bites=0,meals=0,atPlant=0,low=1,busy=0,tot=0;const last=herd.map(()=>[0,0]);
   for(let i=0;i<60*75;i++){step(x+13,g+4,z);if(!G)break;let eat=0;herd.forEach((c,j)=>{const M=c.gz,L=last[j];tot++;if(!M)return;if(M.st===1||M.st===2)busy++;if(M.st===2)eat++;
-      if(M.st===2&&L[0]===2&&M.n<L[1]){bites++;if(M.P)atPlant++;c.g.position.copy(c.pos);X.mouthOf(c,V);off.push(Math.hypot(V.x-M.x,V.z-M.z));over.push(V.y-M.y);beat[i]=(beat[i]||0)+1;}if(M.st===3&&L[0]!==3)meals++;L[0]=M.st;L[1]=M.n;});
+      if(M.st===2&&L[0]===2&&M.n<L[1]){bites++;if(M.P)atPlant++;c.g.position.copy(c.pos);X.mouthOf(c,V);off.push(Math.hypot(V.x-M.x,V.z-M.z));over.push(V.y-M.y);if(M.P&&X.leavesOf){const n=M.b.start+M.k;big.push(X.leavesOf(M.P,X.varOf(M.P,n)).big*M.P.im.instanceMatrix.array[n*16+5]);}beat[i]=(beat[i]||0)+1;}if(M.st===3&&L[0]!==3)meals++;L[0]=M.st;L[1]=M.n;
+      if(M.st===2&&M.P&&M.ph>0.6&&M.ph<0.64&&X.BITS)hung.push(X.BITS.filter(b=>b.on===4&&b.to===c).length);});
+    if(G)X.updateDisturbers(dt);if(G&&i%20===0&&i>300)for(const c of herd){const M=c.gz;if(!M||M.st!==2||!M.P||M.t<1.5)continue;c.g.position.copy(c.pos);X.mouthOf(c,V);for(let k=0;k<X.DIST_A.length/4;k++){const R=X.DIST_A[k*4+3];if(R<=0)continue;const ax=X.DIST_A[k*4],ay=X.DIST_A[k*4+1],az=X.DIST_A[k*4+2],bx=X.DIST_B[k*4],by=X.DIST_B[k*4+1],bz=X.DIST_B[k*4+2],mx=(ax+bx)/2-c.pos.x,mz=(az+bz)/2-c.pos.z;if(Math.hypot(mx,mz)>c.def.size*0.6)continue;const dx=bx-ax,dy=by-ay,dz=bz-az,u=Math.max(0,Math.min(1,((M.x-ax)*dx+(M.y+M.top-ay)*dy+(M.z-az)*dz)/(dx*dx+dy*dy+dz*dz)));push.push(R-Math.hypot(M.x-ax-dx*u,M.y+M.top-ay-dy*u,M.z-az-dz*u));}}
     if(i%60===0){for(const r of X.CROPS)if(r.b)low=Math.min(low,r.f);}}
   check(G&&bites>40&&meals>8,'eight grazers in 75 s: '+bites+' bites, '+meals+' swallows, '+Math.round(busy/tot*100)+'% of their time at it or on their way');
   check(atPlant>bites*0.3,Math.round(atPlant/bites*100)+'% of the bites are out of a weed that is there, the rest off the ground');
   check(q(over,0.5)<0.5&&q(over,0.9)<0.7,'and it comes down to it: '+f2(q(over,0.5))+' m over the ground in the middle, '+f2(q(over,0.9))+' m at nine in ten');
   check(q(off,0.5)<0.25&&q(off,0.9)<0.6,'the mouth is at it when it bites: '+f2(q(off,0.5))+' m off in the middle, '+f2(q(off,0.9))+' m at nine in ten');
+  check(big.length>20&&q(big,0.5)>0.35,'and what it crops is large enough to see: '+f2(q(big,0.5))+' m across or high in the middle of '+big.length);
+  check(hung.length>10&&q(hung,0.2)>=(X.Q.tier==='low'?1:2),'leaves of it stand out of the mouth between bites: '+(hung.reduce((a,b)=>a+b,0)/Math.max(1,hung.length)).toFixed(1)+' of them');
+  check(push.length>20&&q(push,0.8)<0.35,'its own body does not push that weed out of its mouth: the bulk ends '+f2(-q(push,0.5))+' m short of it');
   check(Object.values(beat).length>bites*0.85,'each at its own beat: '+bites+' bites in '+Object.values(beat).length+' different steps');
   const L=G?X.CROPS.filter(r=>r.b):[];check(L.length>3&&low>=0.5-1e-6&&low<0.95,L.length+' weeds stand shorter, the shortest at '+Math.round(low*100)+'% of its height');
   check(L.length>0&&L.every(r=>{const M=r.P.im.instanceMatrix.array,o=(r.b.start+r.k)*16;return Math.abs(M[o+5]-r.y*r.f)<1e-4;}),'and that is what is drawn: the plant\'s own instance, no other');
@@ -46,19 +51,21 @@ const W=[5326,846];X.at(W[0],-15,W[1]);clearAll();
     check(near>=L.length*0.9&&!X.CROPS.some(r=>r.b)&&keep.every(([M,o,y])=>Math.abs(M[o]-y)<1e-4),'they stay short while you are there ('+near+'), and are whole when you have been 100 m away');}}
 
 console.log('2. the sand and the film');
-{const S0=[36506,-13096],R0=[5903,-4790];for(const [k,at,lim] of [['plough',S0,0.8],['tread',S0,1.6],['cinder',R0,0.5],['wedge',R0,0.5],['picker',S0,0.7]]){clearAll();const [x,z]=at,far=16+D[k].size;X.at(x,-10,z);const g=X.groundAt(x,z),c=put(k,x,g+X.bodyClear(D[k]),z,7,0.4),off=[];let eat=0,sw=0,was=0,mk=0;const rest=D[k].rest;D[k].rest=undefined; // by day some of them lie up: this is how they eat, not when
+{const S0=[36506,-13096],R0=[5880,-4800];for(const [k,at,lim] of [['plough',S0,0.8],['tread',S0,1.6],['cinder',R0,0.5],['wedge',R0,0.5],['picker',S0,0.7]]){clearAll();const [x,z]=at,far=16+D[k].size;X.at(x,-10,z);const g=X.groundAt(x,z),c=put(k,x,g+X.bodyClear(D[k]),z,7,0.4),off=[];let eat=0,sw=0,was=0,mk=0,cl=0;const rest=D[k].rest;D[k].rest=undefined; // by day some of them lie up: this is how they eat, not when
     if(G)for(const m of X.MARKS)m.on=0;
-    for(let i=0;i<60*45;i++){step(x+far,g+6,z);const M=c.gz;if(!M)continue;if(M.st===2){eat++;if(i%10===0){c.g.position.copy(c.pos);X.mouthOf(c,V);off.push(V.y-X.groundAt(V.x,V.z));}}if(M.st===3&&was!==3)sw++;was=M.st;if(X.MARKS)mk=Math.max(mk,X.MARKS.filter(m=>m.on===1).length);}
+    for(let i=0;i<60*45;i++){step(x+far,g+6,z);const M=c.gz;if(!M)continue;if(M.st===2){eat++;if(i%10===0){c.g.position.copy(c.pos);X.mouthOf(c,V);off.push(V.y-X.groundAt(V.x,V.z));}}if(M.st===3&&was!==3)sw++;was=M.st;if(X.MARKS)mk=Math.max(mk,X.MARKS.filter(m=>m.on===1).length);if(G&&k==='tread'&&i%30===0)cl=Math.max(cl,X.fxStats().clouds);}
     D[k].rest=rest;check(eat>60*6&&sw>0&&q(off,0.5)<lim&&(mk>2||k==='picker'),k+': '+f1(eat/60)+' s of 45 at it, '+sw+' swallows, its mouth '+f2(q(off,0.5))+' m over the ground, '+mk+' marks');
+    if(k==='tread')check(cl>(X.Q.tier==='low'?60:150),'  sand rolls out from under it: '+cl+' puffs of it in the water at once');
     if(G){clearAll();for(let i=0;i<60*7;i++)step(x+230,g+10,z);check(!X.MARKS.some(m=>m.on),'  and the marks are gone when you are');}}}
 
 console.log('3. the strainers');
 {const [x,z]=PL.open,g=X.groundAt(x,z),y=-20;X.at(x,y,z);
   // a cloud and one that eats it; draw: whether the snow is drawn. The flesh left at each half second, and what became of the points
-  const run=(k,secs,draw)=>{clearAll();Math.random=X.mulberry(99);X.simSeed(77);X.setT(1000);const sw=put('swarm',x,y,z,5);sw.flesh=X.bioMass(sw.def);const c=put(k,x-5,y+0.5,z+3,9,1.2);c.hunger=0.95;c.sw=sw;const n0=Object.keys(c).length+' '+Object.keys(c.st).length;const out={fl:[],caught:0,eaten:0,far:0,jump:0,pop:0,cut:0,err:0,keys:true,nan:0};
+  const run=(k,secs,draw)=>{clearAll();Math.random=X.mulberry(99);X.simSeed(77);X.setT(1000);const sw=put('swarm',x,y,z,5);sw.flesh=X.bioMass(sw.def);const c=put(k,x-5,y+0.5,z+3,9,1.2);c.hunger=0.95;c.sw=sw;const n0=Object.keys(c).length+' '+Object.keys(c.st).length;const out={fl:[],caught:0,eaten:0,far:0,jump:0,pop:0,cut:0,err:0,keys:true,nan:0,row:0,left:0,shut:0};
     const s0=X.stS?Uint8Array.from(X.stS):null,p0=Float64Array.from(X.pp),a0=Float32Array.from(X.ps);
     for(let i=0;i<60*secs;i++){step(x+48,y+3,z+4,x+13);sw.pos.y=y;c.g.visible=true;c.lod=0;if(!sw.alive)break;if(i%30===0)out.fl.push(sw.flesh);if(!draw)continue;X.updatePlankton(dt);
-      let live=0;const S=X.STRS&&X.STRS.find(S=>S.o===c);for(let j=X.PN_SN;j<X.PN;j++){const s=X.stS?X.stS[j]:X.ps[j*2+1]>0?0:4,w=s0?s0[j]:a0[j*2+1]>0?0:4,a=X.ps[j*2+1];if(!(X.pp[j*3]===X.pp[j*3])||!(a===a))out.nan++;
+      let live=0;const S=X.STRS&&X.STRS.find(S=>S.o===c);if(S&&k==='comb')for(let a=0;a<2;a++){if(S.go[a]===0)out.row=Math.max(out.row,S.load[a]);out.shut=Math.max(out.shut,a?c.st.w1:c.st.w0);if(S.go[a]>X.NETS.combs.slide*S.tk*1.05){let on=0;for(let j=X.PN_SN;j<X.PN;j++)if(X.stS[j]===2&&X.stA[j]===a&&X.stO[j]===X.STRS.indexOf(S))on++;out.left=Math.max(out.left,on);}}
+      for(let j=X.PN_SN;j<X.PN;j++){const s=X.stS?X.stS[j]:X.ps[j*2+1]>0?0:4,w=s0?s0[j]:a0[j*2+1]>0?0:4,a=X.ps[j*2+1];if(!(X.pp[j*3]===X.pp[j*3])||!(a===a))out.nan++;
         if(s!==4)live++;if(i>60){if(s===2&&w!==2)out.caught++;if(w===3&&s===4){out.eaten++;if(S)out.far=Math.max(out.far,Math.hypot(p0[j*3]-S.mx,p0[j*3+1]-S.my,p0[j*3+2]-S.mz));}
           if(s!==4&&w!==4&&Math.hypot(X.pp[j*3]-p0[j*3],X.pp[j*3+1]-p0[j*3+1],X.pp[j*3+2]-p0[j*3+2])>1.2)out.jump++;if(w!==4&&a0[j*2+1]>0.35&&a<0.05)out.cut++;if(s!==4&&w!==4&&Math.abs(a-a0[j*2+1])>0.3)out.pop++;}
         if(s0)s0[j]=s;}
@@ -70,6 +77,8 @@ console.log('3. the strainers');
     check(a.eaten>0&&a.far<deep,'  inside the mouth: the furthest '+f2(a.far)+' m from it');
     check(a.cut===0&&a.pop===0&&a.jump===0&&a.nan===0,'  none went out where it was ('+a.cut+'), none blinked ('+a.pop+'), none jumped ('+a.jump+')');
     check(a.fl.length===b.fl.length&&a.fl.every((v,i)=>v===b.fl[i]),'  and the cloud\'s flesh is what it is with nothing drawn, at '+a.fl.length+' times');
+    if(k==='comb'){check(a.row>=(X.Q.tier==='low'?6:12)&&a.shut>0.95&&a.left<=1,'  a row builds on the comb ('+a.row+' at the most), it folds right in to the mouth ('+f2(a.shut)+'), and comes out clean ('+a.left+' left)');
+      clearAll();const c=put('comb',x-5,y,z,9,1.2);c.hunger=0;for(let i=0;i<60*12;i++){step(x+40,y+3,z);c.g.visible=true;c.lod=0;}check(c.st.sv>0.9,'  and with no cloud to strain its combs are folded away ('+f2(c.st.sv||0)+')');}
     check(a.keys,'  no new key on it');}}
 if(G)console.log('  the pools: '+X.CROPS.length+' weeds, '+X.MARKS.length+' marks, '+X.STRS.length+' strainers followed');
 console.log(fails?fails+' failed':'grazing: all ok ('+X.Q.tier+')');process.exit(fails?1:0);

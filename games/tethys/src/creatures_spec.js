@@ -2497,7 +2497,7 @@ const PARTS = {
       } else if (st0 === 'net') {
         const cw = ctx.clock(p.f0, 0);
         anim = (t, spd, st) => {
-          ringPose(rig, st.jet && p.jet ? p.s1 : p.s0 + p.wob * Math.sin(t * p.wf), p.a0, cw(t, 0));
+          ringPose(rig, st.jet && p.jet ? p.s1 : p.s0 + p.wob * Math.sin(t * p.wf) - (p.s0 + 0.04) * (st.w0 || 0), p.a0, cw(t, 0)); // w0 (v11.NNN, straining.js): the net drawn shut, to be wiped at the beak
         };
       } else if (st0 === 'hang')
         anim = (t, spd, st, B) => {
@@ -3807,7 +3807,7 @@ const PARTS = {
           const tw = clamp((st.turn || 0) * COMB_LAG.yaw, -COMB_LAG.max, COMB_LAG.max),
             aw = clamp((st.acc || 0) * COMB_LAG.acc, -COMB_LAG.max, COMB_LAG.max);
           for (const c of combs) {
-            c.C.rotation.x = -0.15 + 0.25 * Math.sin(t * 0.5) + aw + 1.7 * ((c.sx > 0 ? st.w0 : st.w1) || 0); // v11.NNN (straining.js): folded back under the head to be wiped
+            c.C.rotation.x = -0.15 + 0.25 * Math.sin(t * 0.5) + aw + Math.max(1.75 * ((c.sx > 0 ? st.w0 : st.w1) || 0), 1.3 * (st.sv || 0)); // v11.NNN (straining.js): folded back under the head to be wiped, and stowed there where there is nothing to strain
             c.C.rotation.y = c.sx * (0.1 + 0.15 * Math.sin(t * 0.5 + 1)) - tw;
           }
         }
