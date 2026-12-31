@@ -1,4 +1,4 @@
-// eating.js — a dead body as a body (v11.NNN, EATING.md §3): it goes limp, sinks, turns as the water turns it, comes to rest along the ground, and is
+// eating.js — a dead body as a body (v11.487, EATING.md §3): it goes limp, sinks, turns as the water turns it, comes to rest along the ground, and is
 // rolled by the waves where they reach. The person, 31 December 2026: "corpses maintain their physics in the water and on land ragdoll"; "a physical
 // eating of a body is better than it turning sideways and then disappearing."
 // To v11.481 a dead animal was slid down at one speed, turned a quarter over about its own length whatever it was, and held 0.3 of its size off the floor.

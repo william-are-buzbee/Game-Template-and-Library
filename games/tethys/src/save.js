@@ -5,7 +5,7 @@
 // file and read back in (fileSave/filePick), so nothing depends on the browser keeping it. The world outside the loaded cells *is* the ledger
 // (ecology.js POP), so a save is the ledger's five tables and the clock; the loaded cells are counted into the tables as the tick counts them
 // (the living, and the eggs). What a cell drew — wounds, a school's shape — is not kept, as it is not kept across an unload either; the dead are,
-// half eaten as they lie, since v11.NNN (eating.js BODIES; a big one is a fall and was, v11.99).
+// half eaten as they lie, since v11.487 (eating.js BODIES; a big one is a fall and was, v11.99).
 // A save is written every SAVE_EVERY seconds of play (in slices, v11.196: saveSoon), on leaving to the menu (menu.js toMenu) and when the page is hidden.
 const SAVE_V=4,SAVE_EVERY=30,SEEN_R=30; // the record format's version (4, v11.196: the ledger in binary streams, `pop.bin`; a 3 has v11.58's arrays of runs and loads as it did. 2, v11.68: the player's spec on the record; a 1 has only the clade id and loads as its preset. 3, v11.69: the line — line.js — and `over`, the save ended; an older record's animal is its line's founder); seconds of play between autosaves; m: a species drawn nearer than this in play is seen
 // ---------- the store ----------

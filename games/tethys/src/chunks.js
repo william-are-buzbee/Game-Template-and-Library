@@ -803,7 +803,7 @@ function* genCell(i,j){
   for(const f of FLORA){if(f.mat!==MATROCK||f.farRock)continue;yield* placeFloraType(ch,mulberry((((i*73856093)^(j*19349663)^hashStr(f.id))>>>0)),f);yield;}
   yield* sndCell(ch,ch.loose);ch.loose=null;yield; // v11.472: the sand against all of it
   for(const f of FLORA){if(f.mat===MATROCK)continue;yield* placeFloraType(ch,mulberry((((i*73856093)^(j*19349663)^hashStr(f.id))>>>0)),f);yield;}
-  yield* spawnChunkCreatures(ch,rng);lineLoad(ch);fallsLoad(ch);bodiesLoad(ch); // the player's broods that lie in it (line.js, v11.69); the falls in it (v11.99); the bodies it held (v11.NNN)
+  yield* spawnChunkCreatures(ch,rng);lineLoad(ch);fallsLoad(ch);bodiesLoad(ch); // the player's broods that lie in it (line.js, v11.69); the falls in it (v11.99); the bodies it held (v11.487)
   scene.add(ch.group);chunks.set(ch.k,ch);CHUNK_V++;farCellChanged(i,j);shadowDirty(ch);
 }
 function loadChunkNow(i,j){if(chunks.has(ckey(i,j)))return;const g=genChunk(i,j);while(!g.next().done){}}

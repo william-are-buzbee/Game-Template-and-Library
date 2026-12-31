@@ -1,4 +1,4 @@
-// test/eating.js — a dead body is a body, and it is eaten (v11.NNN; EATING.md; the person, 31 Dec 2026: "a physical eating of a body is better than it turning sideways and then
+// test/eating.js — a dead body is a body, and it is eaten (v11.487; EATING.md; the person, 31 Dec 2026: "a physical eating of a body is better than it turning sideways and then
 // disappearing"). 1. The limp body: every kind that leaves one is killed on its way and let fall, on the flat and on a slope: it keeps the way it was going, turns no faster than water
 // turns it, limbs and all, sinks at its own pace, and comes to lie along the ground, its hull neither in the sand nor off it; then it is still, and nothing of it is worked out.
 // In the surf the waves move it, and on land it lies. 2. Every kind has a way to eat, and its body goes part by part as its flesh does. 3. A killer eats what it killed, its mouth at the

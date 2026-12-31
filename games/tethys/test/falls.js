@@ -26,14 +26,14 @@ const g0=X.groundAt(px,pz),r=X.spawn(ch,'ridge',X.V3(px,g0+6,pz),X.mulberry(3),{
 const F=X.FALLS[X.FALLS.length-1];
 ok(r.fall===F&&F.kind==='ridge'&&F.c===r&&Math.abs(F.flesh-X.bioMass('ridge'))<1e-6,`a ridge (${X.DEFS.ridge.size} m) killed in sight is a fall: its record holds the carcass and its flesh (${F.flesh.toFixed(1)})`);
 __step(900);
-{const up=F.y-X.groundAt(F.x,F.z),v=r.pos.y;__step(60);ok(up>0.02*X.DEFS.ridge.size&&up<0.35*X.DEFS.ridge.size&&Math.abs(F.y-r.pos.y)<0.05&&r.corpse.rest&&r.pos.y===v,`it sank and lies on the floor, still (its middle ${up.toFixed(2)} m over it: on its own trunk since v11.NNN, 0.3 of its size to v11.481)`);}
+{const up=F.y-X.groundAt(F.x,F.z),v=r.pos.y;__step(60);ok(up>0.02*X.DEFS.ridge.size&&up<0.35*X.DEFS.ridge.size&&Math.abs(F.y-r.pos.y)<0.05&&r.corpse.rest&&r.pos.y===v,`it sank and lies on the floor, still (its middle ${up.toFixed(2)} m over it: on its own trunk since v11.487, 0.3 of its size to v11.481)`);}
 const sd=X.fallScavDays(F);ok(Math.abs(sd-(1+2*(9-5)/10))<1e-9,`the scavengers' days for 9 m: ${sd.toFixed(2)} (1 for 5 m, 3 for 15)`);
 const fl0=F.flesh;__skip(0.5);__step(2);
 ok(F.flesh<fl0&&F.flesh>0&&r.flesh===F.flesh,`half a game day on: the flesh ${fl0.toFixed(1)} → ${F.flesh.toFixed(1)} (the clock's ${(fl0-F.m0*0.5/sd).toFixed(1)} or less, with the scavengers')`);
 __skip(2);__step(2);
 ok(!X.carcasses.includes(r)&&F.c===null&&F.flesh===0,'two days more: the flesh is gone and the carcass with it');
 ok(!!F.mesh&&F.ch===ch,'its bones are a mesh in the cell');
-// v11.NNN (eating.js): while somebody is by, the bones are the body's own, where it lay; the mesh is what grows round them, and has the bones once the body's are out of sight
+// v11.487 (eating.js): while somebody is by, the bones are the body's own, where it lay; the mesh is what grows round them, and has the bones once the body's are out of sight
 ok(F.bare===r&&!r.gone&&r.corpse.stage===r.corpse.M.n&&r.corpse.F===F,'in sight its own bones lie there, bare');{const n0=F.mesh.children.length;__far(r);ok(r.gone&&F.bare===null&&!!F.mesh&&F.mesh.children.length>n0,'out of sight they are the mesh\'s');}
 const tB=F.tB,st=t=>X.fallState(F,tB+t);
 ok(st(0.1).rich>0&&st(5).rich>0.9&&st(12).rich===0,`the enriched patch: ${st(0.1).rich.toFixed(2)} at once, ${st(5).rich.toFixed(2)} at day 5, gone by 12`);

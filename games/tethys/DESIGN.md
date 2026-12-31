@@ -2768,7 +2768,7 @@ the save brings it all back. The model's step costs ~6% more for the lookups (th
   that drops one (1.9 × home). It costs nothing: the same one `findPrey` call, a wider radius. Over 60 s of shelf play it took kills from
   18 to 27, the hunter role's mean hunger from 0.47 to 0.43 and the share of it sitting at hunger 1.00 from 13% to 8%.
 - **Carcasses**: `kill(c, by, whole)` — whole (the player's bite, prey under 0.35 of the killer's meal, a flicker) removes; else the body
-  stays (`carcasses`), is limp, sinks at its build's speed and lies on its flank (v11.NNN, eating.js, EATING.md §3; to v11.481 1.6 m/s and a roll to `lieQ`), mass 1e6 for contact, `flesh` = mass decaying over `ECO.carc` 0.45 days,
+  stays (`carcasses`), is limp, sinks at its build's speed and lies on its flank (v11.487, eating.js, EATING.md §3; to v11.481 1.6 m/s and a roll to `lieQ`), mass 1e6 for contact, `flesh` = mass decaying over `ECO.carc` 0.45 days,
   eaten at `eatAt` (a hunter min(mass/75, meal/20) a second; a scavenger mass/40); gone at flesh 0 or 1.5× carc. `def.scav` is a
   scavenger's smell radius (`scavenge` in the grazer's and the watcher's update: walk to the nearest, eat).
 - **Eggs and juveniles**: `ecoTick` lays what the ledger owes a loaded cell (over the living and the unhatched) as a clutch

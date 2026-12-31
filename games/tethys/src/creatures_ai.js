@@ -194,7 +194,7 @@ class Cr{constructor(ch,kind,pos,rng,D,d,b,EK,ent,juv,vary,k,cls,soft,seed,vx,cr
     this.shM=null;this.cast=false;this.lodNear=0;this.lodFar=0;this.nearR=0;this.stepR=0; // set below, in this order
     this.carried=undefined;this.cur=undefined;this.curT=undefined;this.turnedF=undefined;this.turnV=undefined;this.accV=undefined;this.shapeF=undefined;this.rigV=undefined;this.rigO=undefined;this.hitN=undefined;this.hitB=undefined;this.chaseT=undefined;this.lungeP=undefined;this.strikeP=undefined;this.gapMin=undefined;this.pivotT=undefined;
     this.sw=undefined;this.swT=undefined;this.filtT=undefined;this.q=undefined;this.pig=undefined;this.hand=undefined;this.fall=undefined;this.brood=undefined;this.fxStruck=undefined;this.fxAcc=undefined;this.stam=undefined;this.shook=undefined;this.shakeYaw=undefined;this.shakeP=undefined;this.pointD=undefined;
-    this.lenM=undefined;this.lastHurt=undefined;this.eaten=undefined;this.liveMass=undefined;this.fullMass=undefined;this.wallD=undefined;this.seed=seed;this.vk=vx?vx.key:undefined;this.awake=1;this.sink=1;this.inspT=0;this.deter=0;this.dread=null;this.crypt=crypt;this.cov=0;this.covT=-1;this.goal=null;this.waitT=0;this.inkT=0;this.post=null;this.roamD=0;this.pel=false;this.bodyT=-99;this.therm=1;this.thmT=0;this.den=null;this.seq=++CSEQ;this.cgI=-1;this.low=1;this.lay=0;this.corpse=null;this.chew=0;this.chewF=-1;this.chewP=null;this.eatB=null;this.eatF=-9;}} // corpse (v11.NNN, eating.js): what it carries once it is dead: its turning, the way it lies; chew, chewF, chewP: how far through a mouthful it is (0..1), the step it last ate at a body, where on the body its mouth is; eatB, eatF: the body it is at a mouthful of, and the step it last was (dine) // low, lay (v11.481, LIE): the share of its clearance it keeps, eased; how it lies on the ground (0 not, 1 settling, 2 settled) // seq, cgI (v11.238): its place in `creatures` (spawn order, which every splice keeps) and its entry in the scans' grid (CG.list) // den (v11.232): a hingeshell's kept den (DEN) // bodyT, therm, thmT (v11.231): a slowblood's body's warmth (°C; -99 unread), the activity it allows (THERM), when it is next read // post, pel (v11.230.1): a hanger's post, round which its station roams (a stand's one, shared); placed in the water column (a SPAWN row's mid), it keeps to its depth there // wallD (v11.223): the way to the wall from a station (chunks.js stationPoint), a unit vector; seed, vk (v11.225): the individual's seed and its variant's key // the individual (v11.66): its size factor, its coat class, the soft state and its clocks // awake, sink, inspT, deter, dread (v11.228, BEHAVIOUR.md): how much it is about (awakeOf, at its last scan), its clearance's share (a buried rest), the look's clock and how far it has been stood up to (RISK), what it flees; crypt, cov, covT (v11.229): how well it matches its ground (SENSE), the weed's cover where it is and when that was read; goal, waitT, inkT (v11.230): where it makes for (a plumb foraging), how long it has waited (a plumb, a lurker) or a quill hides, how long until it inks again (an arrow)
+    this.lenM=undefined;this.lastHurt=undefined;this.eaten=undefined;this.liveMass=undefined;this.fullMass=undefined;this.wallD=undefined;this.seed=seed;this.vk=vx?vx.key:undefined;this.awake=1;this.sink=1;this.inspT=0;this.deter=0;this.dread=null;this.crypt=crypt;this.cov=0;this.covT=-1;this.goal=null;this.waitT=0;this.inkT=0;this.post=null;this.roamD=0;this.pel=false;this.bodyT=-99;this.therm=1;this.thmT=0;this.den=null;this.seq=++CSEQ;this.cgI=-1;this.low=1;this.lay=0;this.corpse=null;this.chew=0;this.chewF=-1;this.chewP=null;this.eatB=null;this.eatF=-9;}} // corpse (v11.487, eating.js): what it carries once it is dead: its turning, the way it lies; chew, chewF, chewP: how far through a mouthful it is (0..1), the step it last ate at a body, where on the body its mouth is; eatB, eatF: the body it is at a mouthful of, and the step it last was (dine) // low, lay (v11.481, LIE): the share of its clearance it keeps, eased; how it lies on the ground (0 not, 1 settling, 2 settled) // seq, cgI (v11.238): its place in `creatures` (spawn order, which every splice keeps) and its entry in the scans' grid (CG.list) // den (v11.232): a hingeshell's kept den (DEN) // bodyT, therm, thmT (v11.231): a slowblood's body's warmth (°C; -99 unread), the activity it allows (THERM), when it is next read // post, pel (v11.230.1): a hanger's post, round which its station roams (a stand's one, shared); placed in the water column (a SPAWN row's mid), it keeps to its depth there // wallD (v11.223): the way to the wall from a station (chunks.js stationPoint), a unit vector; seed, vk (v11.225): the individual's seed and its variant's key // the individual (v11.66): its size factor, its coat class, the soft state and its clocks // awake, sink, inspT, deter, dread (v11.228, BEHAVIOUR.md): how much it is about (awakeOf, at its last scan), its clearance's share (a buried rest), the look's clock and how far it has been stood up to (RISK), what it flees; crypt, cov, covT (v11.229): how well it matches its ground (SENSE), the weed's cover where it is and when that was read; goal, waitT, inkT (v11.230): where it makes for (a plumb foraging), how long it has waited (a plumb, a lurker) or a quill hides, how long until it inks again (an arrow)
 function spawn(ch,kind,pos,rng,opt){
   const juv=!!(opt&&opt.juv),D0=juv?juvDef(kind):DEFS[kind],EK=ecoOf(kind),ent=opt&&opt.ent!==undefined?opt.ent:-1,vary=ent>=0&&kind!=='lab';
   // the individual (v11.66, above): the size band, the coat class of the place, the soft state; plain outside the ledger. v11.225: a kind with a
@@ -368,16 +368,16 @@ function findPrey(c,R,thr){
 function kill(c,by,whole){if(!c.alive)return;c.alive=false;c.target=null;c.grab=null;c.threat=null;c.scav=null;c.bleed=0;c.wounds=null;c.paraT=0;releaseAll(c);ecoDebit(c);POP.kills++;
   const mass=bioMass(c.def);
   if(by){const K=eaterK(by),food=ecoOf(c.kind).food;if(c.poison>POISON.min&&!by.def.immune)sicken(by);else if(feeds(by)){by.hunger=Math.max(0,by.hunger-food/K.meal);by.starveT=0;}if(mass<=K.meal*0.35)whole=true;} // a body fed at the seeps is no meal: the eater is sick (combat.js POISON, v11.56). v11.73: the player's stomach is fed by the same line — its kind's meal, the prey's food. v11.74: a brooding ringmouth kills and is not fed (line.js feeds)
-  if(whole||c.def.role==='boid'&&c.def.size<0.5){gulpShow(c,by);removeCreature(c);return;} // v11.NNN: out of the world here, and seen into the mouth (eating.js)
-  c.dead=true;c.flesh=mass;c.deadT=0;carcasses.push(c); // v11.NNN: it keeps the way it was going (to v11.481 a third of it)
+  if(whole||c.def.role==='boid'&&c.def.size<0.5){gulpShow(c,by);removeCreature(c);return;} // v11.487: out of the world here, and seen into the mouth (eating.js)
+  c.dead=true;c.flesh=mass;c.deadT=0;carcasses.push(c); // v11.487: it keeps the way it was going (to v11.481 a third of it)
   if(c.def.size>=FALL.size){c.fall=fallAdd(c.kind,c.pos.x,c.pos.y,c.pos.z,mass,c.def.size,Math.atan2(c.vel.x,c.vel.z)||0,(POP.kills*7919)>>>0);c.fall.c=c;} // a fall (v11.99, DEEP §4): its record outlives the cell
-  corpseMake(c,mass,c.fall?c.fall.seed:(POP.kills*7919)>>>0); // v11.NNN: limp from here (eating.js); to v11.481 it was turned a quarter over about its own length and its limbs snapped to their rest
+  corpseMake(c,mass,c.fall?c.fall.seed:(POP.kills*7919)>>>0); // v11.487: limp from here (eating.js); to v11.481 it was turned a quarter over about its own length and its limbs snapped to their rest
   if(by&&by!==player){by.state='feed';by.feedAt=c;by.feedT=12+mass*0.4*(1+SIMR());by.target=null;by.grab=null;}
 }
 // a carcass: a limp body in the water (eating.js corpseMove), decays; a scavenger or its killer at it eats it faster (c.flesh)
 function updateCarcass(c,dt,dp){
   c.deadT+=dt;const vis=dp<c.lodFar,C=c.corpse;c.g.visible=vis;if(vis){visibleCreatures++;setLOD(c,dp<c.lodNear||C.stage>0?0:1);if(dp<c.nearR)nearList.push(c);} // a body to push against (c.nearR: 90, or size×5 for a giant — v11.67.2)
-  if(C.bare){bareStep(c,dt,dp);return;} // v11.NNN: its shell or its bones, after the flesh
+  if(C.bare){bareStep(c,dt,dp);return;} // v11.487: its shell or its bones, after the flesh
   corpseMove(c,dt,dp);waterTakes(c,vis,dt);
   const mass=bioMass(c.def),F=c.fall;
   if(F){const t=nowD(),fl=fallFleshNow(F,t);if(fl<c.flesh)c.flesh=fl;if(c.grounded){const q=c.g.quaternion;F.x=c.pos.x;F.y=c.pos.y;F.z=c.pos.z;F.yaw=Math.atan2(2*(q.x*q.z+q.w*q.y),1-2*(q.x*q.x+q.y*q.y));}F.flesh=Math.max(0,c.flesh);F.tF=t; // the clock is the record's (it ran on while the cell was away or the camera far); what ate at it since is in c.flesh
@@ -427,17 +427,17 @@ function fallDeathIJ(ei,i,j,span,n){if(!FALL_E)FALL_E=SPAWN.map(e=>{const d=DEFS
 // the falls a cell holds, as it loads: the flesh as a carcass (outside the ledger), the bones as a mesh
 function fallsLoad(ch){const t=nowD();for(const F of FALLS){if(F.c||F.mesh||cellOf(F.x)!==ch.i||cellOf(F.z)!==ch.j)continue;const st=fallState(F,t);if(st.gone)continue;
   if(st.flesh>0){const c=spawn(ch,F.kind,V3(F.x,F.y,F.z),mulberry(F.seed),{ent:-1});c.alive=false;c.dead=true;c.flesh=st.flesh;c.deadT=0;c.vel.set(0,0,0);c.fall=F;F.c=c;carcasses.push(c);
-    c.g.quaternion.setFromAxisAngle(UP,F.yaw);corpseMake(c,F.m0,F.seed);corpseSettle(c);} // v11.NNN: it lies as it lay (its seed's side), down on the ground from the first frame
+    c.g.quaternion.setFromAxisAngle(UP,F.yaw);corpseMake(c,F.m0,F.seed);corpseSettle(c);} // v11.487: it lies as it lay (its seed's side), down on the ground from the first frame
   else fallShow(F,ch);}}
 function fallsUnload(ch){for(const F of FALLS)if(F.ch===ch){F.mesh=null;F.ch=null;}} // the mesh went with the cell's group
 // the bones as a mesh in the cell: a spine, ribs on its middle, a skull; the mats as pale tufts on and round them by the mats' stage; the
 // enriched patch a dark ring of sediment draped on the ground under them, by its stage. Built when shown (a cell's load, the flesh's end)
 const FALL_BONE=[0.85,0.82,0.72],FALL_RICH=[0.13,0.11,0.09],FALL_MATS=[[0.92,0.92,0.9],[0.8,0.8,0.8],[0.62,0.62,0.64]];
-function fallShow(F,ch){if(F.mesh)return;const st=fallState(F,nowD());if(st.gone||st.flesh>0)return;const rg=mulberry(F.seed^0x5f3759df),L=F.size,P=[],yw=F.yaw+HPI,cy=Math.cos(yw),sy=Math.sin(yw); // yw (v11.NNN): along the body as it lay, the skull at its head (to v11.481 across it)
+function fallShow(F,ch){if(F.mesh)return;const st=fallState(F,nowD());if(st.gone||st.flesh>0)return;const rg=mulberry(F.seed^0x5f3759df),L=F.size,P=[],yw=F.yaw+HPI,cy=Math.cos(yw),sy=Math.sin(yw); // yw (v11.487): along the body as it lay, the skull at its head (to v11.481 across it)
   const at=(u,v)=>[F.x+u*cy+v*sy,F.z-u*sy+v*cy];
   if(!F.bare){for(let i=0;i<10;i++){const u=(i/9-0.5)*L*0.9,v=L*0.04*Math.sin(i*0.7+F.seed%7),[x,z]=at(u,v);P.push(part(G.sph(L*0.035*(1-0.3*Math.abs(i/9-0.4)),5,4),x,groundAt(x,z)+L*0.03,z,FALL_BONE));
     if(i>=2&&i<=6){const r=L*(0.13-0.012*Math.abs(i-4));P.push(part(new THREE.TorusGeometry(r,L*0.012,4,10,Math.PI*0.9),x,groundAt(x,z)+L*0.02,z,FALL_BONE,{r:[HPI,yw+(i&1?0.08:-0.08),HPI*0.9]}));}}
-  {const [x,z]=at(-L*0.5,0);P.push(part(G.box(L*0.16,L*0.08,L*0.1),x,groundAt(x,z)+L*0.04,z,FALL_BONE,{r:[0,yw,0.1]}));}} // v11.NNN: while its own bones lie there (F.bare, eating.js corpseBare) the mesh is what grows round them
+  {const [x,z]=at(-L*0.5,0);P.push(part(G.box(L*0.16,L*0.08,L*0.1),x,groundAt(x,z)+L*0.04,z,FALL_BONE,{r:[0,yw,0.1]}));}} // v11.487: while its own bones lie there (F.bare, eating.js corpseBare) the mesh is what grows round them
   const nm=Math.round(28*st.mat);for(let k=0;k<nm;k++){const u=(rg()-0.5)*L,v=(rg()-0.5)*L*0.35,[x,z]=at(u,v),s=L*(0.02+0.03*rg());P.push(part(G.cone(s,s*1.6,4),x,groundAt(x,z)+s*0.6,z,FALL_MATS[k%3]));}
   const grp=new THREE.Group();if(P.length){const geo=merge(P);{const q=geo.attributes.position.array;for(let k=0;k<q.length;k+=3){q[k]-=ch.ox;q[k+2]-=ch.oz;}}geo.computeBoundingSphere();const m=new THREE.Mesh(geo,MATLM);grp.add(m);ch.meshes.push(m);} // the cell's frame (v11.110; from the merged floats: a few mm baked in at most, never a swim)
   if(st.rich>0.02){const pm=new THREE.Mesh(fallPatch(F,st.rich,at,ch.ox,ch.oz),MATLM);grp.add(pm);ch.meshes.push(pm);}
@@ -832,7 +832,7 @@ function updateHunter(c,dt){
   if(hungerTick(c,dt))return;
   if(c.inkT>0)c.inkT=Math.max(0,c.inkT-dt);else if(d.ink&&c.held>0)inkEscape(c); // v11.230: an arrow taken hold of inks (INK) // the stun is every role's now, before the roles (updateCreatures, v11.66)
   if(c.state==='feed'){const f=c.feedAt;c.feedT-=dt;if(!f||f.gone||f.flesh<=0||c.feedT<=0||c.hunger<=0){c.state='wander';c.feedAt=null;c.face=null;c.cool=d.cool||4;setWander(c);return;}
-    dine(c,f,dt,reachOf(c,f)*0.9,d.speed*0.35);return;} // v11.NNN: its mouth on the body (eating.js dine)
+    dine(c,f,dt,reachOf(c,f)*0.9,d.speed*0.35);return;} // v11.487: its mouth on the body (eating.js dine)
   if(c.state==='flee'){c.grab=null;c.fleeT-=dt;if(c.fleeT<=0){c.state='wander';c.dread=null;}seekAway(c,c.dread&&c.dread!==player?c.dread.pos:player.pos,d.speed,dt);return;} // v11.228: away from what hurt it (c.dread, combat.js), not from the player whatever did
   c.scanT-=dt;c.cool-=dt;
   if(c.state==='inspect'){const tg=c.target,tp=tg===player?player.pos:tg?tg.pos:c.pos; // the look (v11.228, RISK): lost as a chase is, else inspectStep
@@ -936,7 +936,7 @@ function updateBoid(c,dt){
 function updateSchools(dt){schoolMerge(dt);cgBuild(); // the scans' grid for the step (CG): the schools read it first
   for(const s of schools){
     let n=0;T1.set(0,0,0);for(const c of s.members)if(c.alive){n++;T1.add(c.pos);}if(n)s.pos.copy(T1.multiplyScalar(1/n));
-    s.t-=dt;if(t-snackT<EATEN.fryT)snackFor(s); // v11.NNN: a meal near it (eating.js)
+    s.t-=dt;if(t-snackT<EATEN.fryT)snackFor(s); // v11.487: a meal near it (eating.js)
     if(s.t<=0||s.pos.distanceTo(s.target)<3){if(s.sw&&s.sw.alive){const R=swarmR(s.sw);s.t=srnd(3,6);s.target.set(s.sw.pos.x+(SIMR()-0.5)*R,s.sw.pos.y+(SIMR()-0.5)*R*0.4,s.sw.pos.z+(SIMR()-0.5)*R);} // v11.85: a hungry school of filter feeders moves through the swarm it found
       else{s.t=srnd(5,12);const W=s.rest?12:30,p=s.home.clone().add(V3(srnd(-W,W),0,srnd(-W,W)));const fh=groundAt(p.x,p.z),mid=s.members.length&&s.members[0].def.mid;p.y=fh<OXY.top?clamp(s.home.y+srnd(-30,30),-400,-20):mid?clamp(s.home.y+srnd(-12,12),fh+8,-8):s.rest?clamp(fh+srnd(0.8,2.5),fh+0.8,-3):clamp(fh+srnd(1.5,8),fh+1.5,-3);s.target.copy(p);}} // mid (v11.66): a swarm of the water column keeps its own depth; s.rest (v11.228): a school out of its hours settles close over the floor, near home
     // threats: the player, and any hunter of the members' kind, scanned four times a second (every member reading every creature
@@ -1268,7 +1268,7 @@ function updateCreatures(dt0){
       case 'sail':updateSailer(c,dt);break;
       case 'swarm':updateSwarm(c,dt);break;
     }
-    if(c.chewF>=0)chewEnd(c); // v11.NNN (eating.js): it has left off eating
+    if(c.chewF>=0)chewEnd(c); // v11.487 (eating.js): it has left off eating
     if(c.moultT>0&&premoult(c))c.st.soft=1; // v11.232: the moult's cue — the valves stay down (after the role, whose fright lets them up)
     if(sub<1&&!d.legs){const k=1-sub;c.vel.x=lerp(c.vel.x,vx0,k);c.vel.y=lerp(c.vel.y,vy0,k);c.vel.z=lerp(c.vel.z,vz0,k);}
     if(sub<1){c.vel.y-=GRAV*(1-sub)*dt;c.vel.multiplyScalar(1-0.12*(1-sub)*dt);}

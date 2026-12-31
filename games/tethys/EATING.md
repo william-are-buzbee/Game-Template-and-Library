@@ -1,6 +1,6 @@
 # EATING.md — how the animals eat, and what becomes of a body
 
-**Status (31 December 2026): the limp body and the eating of it built (§3, and *tear*, *crush*, *swallow* and the *rasp* on a body; v11.NNN, `src/eating.js`, test/eating.js). Grazing, sand eating and straining (what §2 marks *next*) are written down and not built.** Downstream of `CLADES.md` (no hinged jaw anywhere on the planet; every mouth a ring) and
+**Status (31 December 2026): the limp body and the eating of it built (§3, and *tear*, *crush*, *swallow* and the *rasp* on a body; v11.487, `src/eating.js`, test/eating.js). Grazing, sand eating and straining (what §2 marks *next*) are written down and not built.** Downstream of `CLADES.md` (no hinged jaw anywhere on the planet; every mouth a ring) and
 `COMBAT.md` (what a bite cuts, what a hold does). What dies and of what is theirs; what is seen of it is this file's.
 
 The person, 31 December 2026: *"Eating is unclear, like what the larger fatter fish are eating, it's needing some kind of visual or something"*; *"All animals must be able to
