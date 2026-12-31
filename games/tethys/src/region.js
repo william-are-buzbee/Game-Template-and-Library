@@ -534,7 +534,7 @@ function rgVly(m,L){const K=RG_VLY,h=mulberry(WB.hashString('vly:'+m.id)),LH=L.b
   for(let k=0;k<n0;k++){const o=k*7,t=lerp(K.m[0],K.m[1],h());M[o+6]=mt;M[o]=mo+(k+0.5+0.85*(h()-0.5))*TAU/n0;M[o+1]=t;M[o+2]=clamp(K.mw[0]*L.r,K.mw[1],K.mw[2])*(0.5+0.9*h());M[o+3]=0.55+0.7*h();M[o+4]=lerp(K.dm[0],K.dm[1],h());M[o+5]=top(t)*(1-K.hd);}
   for(let k=0;k<n1;k++){const o=k*7,t=lerp(K.s[0],K.s[1],h());Q[o+6]=mt;Q[o]=so+(k+0.5+0.5*(h()-0.5))*TAU/n1;Q[o+1]=t;Q[o+2]=K.sw*TAU*L.r/n1*(0.6+0.6*h());Q[o+3]=0.3+0.9*h();Q[o+4]=lerp(K.ds[0],K.ds[1],h());Q[o+5]=top(t)*(1-K.hd);}
   return {n0,mo,M,n1,so,S:Q,mat:mt,hold:0,wa:clamp(K.wa[0]*L.r,K.wa[1],K.wa[2]),wf:1/(K.wl*L.r),p:K.p,g:K.g,xs:K.xs,ic:K.ic,md:K.md,kl:K.kl,dmM:(K.dm[0]+K.dm[1])/2};}
-// v11.NNN: a growing volcano's valleys, each by the time its own ground has had (rgSlumpy: m168). A volcano of many vents counted as unfinished until its last one's shield was
+// v11.477: a growing volcano's valleys, each by the time its own ground has had (rgSlumpy: m168). A volcano of many vents counted as unfinished until its last one's shield was
 // done, so m168, whose great southern and eastern shields ended 0.7, 2.4 and 2.5 Myr ago, was cut nowhere. Each spot's ground is that of the vent whose own cone stands highest
 // there (a cone of its volume at the shield's slope); a valley keeps to ground whose building ended more than VNT.t0 Myr ago (before it, lava drinks the rain: Mauna Loa has no
 // valleys, Mauna Kea gullies, Kohala's 0.3–0.4 Myr old ones are 700 m deep) and is as ripe as the time since, over RG_VLY.ripe. Its head stops where younger ground
@@ -548,7 +548,7 @@ function rgValleys(R,m){const V=R.vly;if(!V||!rgSlumpy(R)||!m.vents)return;V.hol
     for(;tl<T[o+1];tl+=0.04){rgAt(R,R.land.r*(1-tl),T[o],P);const t=(rgVentEnd(R,m,P.x,P.z)-VNT.t0)/K.ripe;if(t<=0.05)break;s+=Math.min(1,t);c++;}
     T[o+6]=c>1?am*s/c:0;T[o+1]=Math.min(T[o+1],tl);let dm=0;for(let i=1;i<20;i++)dm=Math.max(dm,(top(T[o+1]*i/20)-VNT.hold-(T[o+5]-VNT.hold)*Math.pow(i/20,V.p))*T[o+6]/(1-nw*i/20));T[o+2]=Math.max(T[o+2],1.9*dm/VNT.wall)/R.sc;}}; // as wide as its depth asks (nw: how much it narrows to its head, vlyCut), its walls no steeper than `wall`
   ripe(V.M,V.n0,0.65);ripe(V.S,V.n1,0.6);}
-// v11.NNN: the cones on a growing volcano's rift arms (world.js coneAt, CNE says what each number is; ARCHIPELAGO.md "A young coast's ground"): one about every sp m along each arm, from past the
+// v11.477: the cones on a growing volcano's rift arms (world.js coneAt, CNE says what each number is; ARCHIPELAGO.md "A young coast's ground"): one about every sp m along each arm, from past the
 // caldera to the shore, off its line by up to `off` m, H m high (most of them low), as wide as Wood's (1980) figures have a fresh one; its age by its own draw (log₁₀ years: the old ones grassed over among
 // black flows). None in a slide's scar or a valley, none on another, none under `low` m
 const RG_CNE={on:true,sp:2600,off:700,H:[45,150],age:[2,4.1],op:0.6,low:25};

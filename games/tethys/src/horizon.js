@@ -192,7 +192,7 @@ function* hzMember(m){const H=hzSetup(),{S,C,x0,z0,nx,nz,cx,cz,tops}=H,t0=perfor
   for(let c=0;c<cells.length;c+=2){const ci=cells[c],cj=cells[c+1],tk=Math.floor(cj/HZ_SHORE.tile)*4096+Math.floor(ci/HZ_SHORE.tile);let tl=TL.get(tk);if(!tl){tl={n:[],f:[],fine:false};TL.set(tk,tl);}const idx=tl.n; // n: the tile as drawn near, f: its plain quads
     for(let j=cj*HZ_C;j<Math.min((cj+1)*HZ_C,nz-1);j++){for(let i=ci*HZ_C;i<Math.min((ci+1)*HZ_C,nx-1);i++){const dry=hAt(i,j)>=HZ_CUT||hAt(i+1,j)>=HZ_CUT||hAt(i,j+1)>=HZ_CUT||hAt(i+1,j+1)>=HZ_CUT,fn=fine(i,j);if(!dry&&!fn)continue;
         if(dry){const A=use(i,j),B=use(i+1,j),Cc=use(i,j+1),D=use(i+1,j+1);tl.f.push(A,Cc,B,B,Cc,D);if(!fn){idx.push(A,Cc,B,B,Cc,D);continue;}} // a→b along +x, a→c along +z, the far layer's winding (a fine quad's corners too: the field stands on them, hzLat)
-        H.n.f++;tl.fine=true;if(Math.min(hAt(i,j),hAt(i+1,j),hAt(i,j+1),hAt(i+1,j+1))>HZ_SHORE.tide+3){WQ.set(j*nx+i,WH.length);for(let J=j*K;J<=(j+1)*K;J++)for(let I=i*K;I<=(i+1)*K;I++)WH.push(fh(I,J));} // WQ, WH (v11.NNN): a wall's quarters as drawn, for the crowns on it (fieldTile)
+        H.n.f++;tl.fine=true;if(Math.min(hAt(i,j),hAt(i+1,j),hAt(i,j+1),hAt(i+1,j+1))>HZ_SHORE.tide+3){WQ.set(j*nx+i,WH.length);for(let J=j*K;J<=(j+1)*K;J++)for(let I=i*K;I<=(i+1)*K;I++)WH.push(fh(I,J));} // WQ, WH (v11.477): a wall's quarters as drawn, for the crowns on it (fieldTile)
         for(let J=j*K;J<(j+1)*K;J++)for(let I=i*K;I<(i+1)*K;I++){if(fh(I,J)<HZ_CUT&&fh(I+1,J)<HZ_CUT&&fh(I,J+1)<HZ_CUT&&fh(I+1,J+1)<HZ_CUT)continue;const A=fuse(I,J),B=fuse(I+1,J),Cc=fuse(I,J+1),D=fuse(I+1,J+1);idx.push(A,Cc,B,B,Cc,D);}}
       if(performance.now()-tq>HZ_MS){yield;tq=performance.now();}}}
   H.built.add(m);H.n.cells+=cells.length/2;gndFlush();H.n.ms+=performance.now()-t0;if(!pos.length)return;hzLat(m,keep,pos,wd,wf,nx,WQ,WH);H.n.v+=pos.length/3;
@@ -272,7 +272,7 @@ function fieldTile(ti,tj){const H=hzSetup(),S=H.S,FL=WOOD_FIELD,T=FL.tile,k=Math
     for(const A of mem){const ii=i-A.i0,jj=j-A.j0;if(ii<0||jj<0||ii+1>=A.w||jj+1>=A.h)continue;q=jj*A.w+ii;const h=A.H;if(isNaN(h[q])||isNaN(h[q+1])||isNaN(h[q+A.w])||isNaN(h[q+A.w+1]))continue;M=A;break;}
     if(!M)continue;const W=M.W,qa=q*4,qb=qa+4,qc=(q+M.w)*4,qd=qc+4;if(Math.max(W[qa],W[qb],W[qc],W[qd])<0.02)continue;
     const ha=M.H[q],hb=M.H[q+1],hc=M.H[q+M.w],hd=M.H[q+M.w+1];
-    const wq0=M.wq.get(j*H.nx+i); // v11.NNN: on a wall the mesh draws in quarters (hzFine; a valley's side) a crown stands on those: on the plain quad's two triangles it was up to 60 m off them
+    const wq0=M.wq.get(j*H.nx+i); // v11.477: on a wall the mesh draws in quarters (hzFine; a valley's side) a crown stands on those: on the plain quad's two triangles it was up to 60 m off them
     for(let b=0;b<k;b++)for(let a=0;a<k;a++){const gi=i*k+a,gj=j*k+b,u=(a+fieldHash(gi,gj,1))/k,v=(b+fieldHash(gi,gj,2))/k,wa=(1-u)*(1-v),wb=u*(1-v),wc=(1-u)*v,wq=u*v;
       if(fieldHash(gi,gj,3)>=wa*W[qa]+wb*W[qb]+wc*W[qc]+wq*W[qd])continue;const ch=wa*W[qa+1]+wb*W[qb+1]+wc*W[qc+1]+wq*W[qd+1];if(ch<4)continue;
       let y=u+v<=1?ha+u*(hb-ha)+v*(hc-ha):hd+(1-u)*(hc-hd)+(1-v)*(hb-hd); // the mesh's own triangles: a,c,b and b,c,d (hzMember's winding)

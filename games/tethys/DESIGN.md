@@ -56,7 +56,7 @@ rounded mounds — `smooth(0.5, 0.68, fbm)` (v11.19.1; a tent's crease before, w
 flank the current strikes, the shelf break, the rim passes; nothing in the lagoon), `expo` wave exposure (the shore facing the
 wind, to −30), `nut` food (upwelling on the struck flank, the shelf break, the vents), `turb` turbidity (stirred sediment,
 plankton in fed lit water, a vent's plume), `young` fresh basalt (the fan, the rift flows, the fissure), `heat` (the
-fissure), `shel` (the lagoon), `rel` relief (0.5 flat, 1 a crest: the dikes; 0 a gully, and on land under 0 in a deep valley, by its depth: `REL`, `relCut`, v11.NNN). Steepness goes into `sub` afterwards
+fissure), `shel` (the lagoon), `rel` relief (0.5 flat, 1 a crest: the dikes; 0 a gully, and on land under 0 in a deep valley, by its depth: `REL`, `relCut`, v11.477). Steepness goes into `sub` afterwards
 (`fixF(f,slope)`: a steep face is bare rock) — the cell from its grid, far.js from two extra samples. Light, temperature,
 pressure and oxygen are functions of depth and need no field. **A reef's carbonate cap (v11.107, world.js `CARB`, islandH's `carb`;
 DEEP §3):** on an atoll's, a bank's or a drowned bank's slope from its terraces' foot to −1000, spurs every 320 m round the record, 30 m from
@@ -252,7 +252,7 @@ horizon's build order take the scale without it. Since v11.151 `lbAt` reads the 
 share of the land's radius in from the coast — none reaches the summit), a mouth's half-width, a draw, a mouth's depth under the sea and its floor
 at its head (`hd` under the old surface) and its ripeness, in typed arrays of seven. world.js `vlyCut` cuts them into the land on an angle warped by a noise over
 position (its reach `wa` and wavelength `wl` shares of the land's radius): the floor concave from its head to its mouth (`p`), a delta's flat where it crosses the sea, the mouth at its floor whatever the
-rain and the depth upslope by the rain's side times the draw times the island's ripeness (`mat`, the time since its shield over `ripe`; v11.NNN: on a volcano still building each valley's own, by the vent whose ground it is in: `rgValleys`, `VNT`,
+rain and the depth upslope by the rain's side times the draw times the island's ripeness (`mat`, the time since its shield over `ripe`; v11.477: on a volcano still building each valley's own, by the vent whose ground it is in: `rgValleys`, `VNT`,
 its floor never under `hold` m, so its coast does not move, and each as wide as its depth asks: no plain side over `wall`); past the
 coast the masters run on as channels (`g`) across the shelf (`xs`) or the lagoon. A barrier's masters drown to its lagoon's floor less `ic`, each
 by its own share; where one's channel meets the reef the crest is a pass (`_vy.m`, its weight across the channel). `vlyLag`: the lagoon's floor
@@ -260,7 +260,7 @@ with basins (`md` m deepest mid-way, where the lagoon is wide, in patches) and t
 (`rgRingAt`; islandH by the same exposure), and `rgBound` holds its crest from there out; `rgMargins` reads each ring where it stands. The flows of
 a young island run from vents along the rift zones (start and end by slot) on the valleys' angle. Everything here only lowers the ground but the
 crest's range, so the bound tables hold. The giant keeps v11.62's gullies; ours and the giant's own ground the same to the bit.
-**A growing volcano's land (v11.NNN; ARCHIPELAGO.md "A young coast's ground"):** m168's land has no noise in its angle. Its surface goes down in the steps of its flows (`lavaStep`, `LVS`; told by the shield's plain slope, `hsL`: told by the ground with its coves and banks, an edge 13 m high was a metre wide), cones stand on its rift arms (`R.cone`, `coneAt`),
+**A growing volcano's land (v11.477; ARCHIPELAGO.md "A young coast's ground"):** m168's land has no noise in its angle. Its surface goes down in the steps of its flows (`lavaStep`, `LVS`; told by the shield's plain slope, `hsL`: told by the ground with its coves and banks, an edge 13 m high was a metre wide), cones stand on its rift arms (`R.cone`, `coneAt`),
 its long-finished shields are cut by valleys (`rgValleys`) and its scars by none. Ground under the highest tide is still computed with the noise (`_wbl`: `islandH` asks that ground first by the shore and in a scar's outer part, `wblSea`, and stops there if it is under 5 m; elsewhere second, where the land is low), so
 nothing drowned moved. From 5 to 14 m of *that* ground the land's own takes over, or as the new ground rises from 60 to 150 m over the sea (`LVS.keep`, `LVS.top`), with no edge between them. `ledgeAt` and `ledgeSites` (src/ledges.js) say where big rock can stand.
 **A growing volcano's coast under the sea (v11.398; ROCKS.md "Built: a growing volcano's coast"):** `islandH` turns the angle it reads its sectors at
@@ -493,7 +493,7 @@ Shoreline slopes: median 0.12, p90 0.44 — flat enough to flop across.
    (`−0.6±2.6`, bars and pools, 40–60 units wide) and a hill to about +42.
 
 Ground above 0.5 is **the strand** (the old biome 13; no id since v10). Colours are done in `terrainColor` (chunks.js) by height:
-sand from −4, a dark wet band across the wave zone (−1.6 to 1.2), the dry strand above 1.5, the land's own ground from 3.5 and whole at 7 (v11.NNN: `SHORE_SAND.top`; sooner where
+sand from −4, a dark wet band across the wave zone (−1.6 to 1.2), the dry strand above 1.5, the land's own ground from 3.5 and whole at 7 (v11.477: `SHORE_SAND.top`; sooner where
 it is steep, `steep`; to v11.463 from 6 to 18 and never whole, so old islands were cream to 20 m and pale to the top); the slope→rock
 lerp still applies on top. **v11.305 (LAND.md "The strand"):** the sand is what the shore is made of, by the surface's age (`SHORE_SAND`:
 `FI.age` over 4.6–5.6, log₁₀ years, a noise of ±0.4 moving the line): a young coast's own basalt, black `[0.25,0.24,0.23]`, an old one's
@@ -553,7 +553,7 @@ v11.62); the summit only on the map.
 `woodShell`, `MATWD`; horizon.js `HZ_WOOD`; flora.js `platewood`, since v11.298 `pagodaB`, `candelabraB`, `colonnadeB` (`platewoodB` to v11.297); world.js `woodForm`, `woodSite`; test/leaf.js, test/woodform.js; TAXA "The wood").** The person: a canopy over the big islands'
 land, "a loose silhouette … painted on the entirety of these larger islands at no real performance hit", with LODs, the existing trees left alone, the colour
 from the star. **Where:** `woodAt(x, z, h, sl, f)` is the cover 0..1 from the fields sample() already gives — a rain index (`WOOD.base` 0.42 on any land;
-`oro` 0.58 × the windward aspect × `smooth(0, lift 350, h)` to the inversion at `CLOUD_H + CLOUD_T`, gone 650 m above it (v11.NNN: in a valley the height is the flank's before it was cut, `relCut`: the air climbs the flank, so the floors on the wet side are the wettest ground; a slide's wide floor goes by its own height); `lee` 0.2 on the lee's middle
+`oro` 0.58 × the windward aspect × `smooth(0, lift 350, h)` to the inversion at `CLOUD_H + CLOUD_T`, gone 650 m above it (v11.477: in a valley the height is the flank's before it was cut, `relCut`: the air climbs the flank, so the floors on the wet side are the wettest ground; a slide's wide floor goes by its own height); `lee` 0.2 on the lee's middle
 slopes; −`inv` 0.35 above the inversion; ±0.08 of stands at a kilometre's scale — to v11.292 the lee's burns, LAND.md's holdover) through `smooth(0.40, 0.64)` with ±0.11 of
 gaps at ~70 m, times the site: off the spray (`h` 4 → 10, 38 on the windward face), cliffs (gradient 1.3 → 2.4 bare), the heat; and since v11.294 the ground's development (below; to v11.293 young flows by `young` 0.12 → 0.4). The windward aspect is sample()'s `expo` on land (0.25 + 0.75 × the record's aspect). The giant 47% mean cover, 37% closed;
 the awesome shield 63%, 56%; ours none. **Its colour** (test/leaf.js): a pigment pair sits where the ground's light changes fastest (Arp et al. 2020); the red

@@ -41,7 +41,7 @@ function grid(R,G,fn){const rr=R.land.r*(R.sc||1)*1.05;for(let x=R.x-rr;x<=R.x+r
   grid(act,250,(x,z,h)=>{const sl=slope(x,z,h);if(sl>0.4)return;const c=Z.woodAt(x,z,h,sl,f,o,0),dv=Z._wd.dev,r=Z._wd.r;Z.terrainColor(x,z,h,f,sl,tc,0,null);const L=lum();
     if(f[Z.FI.age]<1.2&&h>Z.WOOD.spray[2]+10){fr++;if(c>0.01)frW++;if(dv<1.6){if(tc[0]>1.5*tc[1]){ci++;ciL=Math.max(ciL,L);}else{frD++;frL=Math.max(frL,L);}}}else if(c>0.8){fo++;foL=Math.min(foL,L);}
     if(r>0.85&&f[Z.FI.age]>3&&f[Z.FI.age]<4&&h<600&&f[Z.FI.expo]>0.8){wet++;if(c>0.7)wetC++;}});
-  // v11.NNN: the red ground apart: it is cinder, burnt by the air it fell through (chunks.js CINDER, v11.396), not a flow's fresh rock, and by its own colour near the forest floor's darkest. Until the land's old noise went, the grid met none lighter than that
+  // v11.477: the red ground apart: it is cinder, burnt by the air it fell through (chunks.js CINDER, v11.396), not a flow's fresh rock, and by its own colour near the forest floor's darkest. Until the land's old noise went, the grid met none lighter than that
   const cL=0.2126*Z.CINDER.c[0]+0.7152*Z.CINDER.c[1]+0.0722*Z.CINDER.c[2];
   ok(fr>20&&frW===0&&frD>5&&fo>100&&frL<foL&&ci>0&&ci<frD&&ciL<1.15*cL,fr+' points on fresh rock (under 16 yr) with no wood ('+frW+' with); the '+frD+' of them not yet crusted (development under 1.6: the dry, the high) and not red cinder the brightest '+frL.toFixed(3)+', darker than the darkest of '+fo+' forest floors ('+foL.toFixed(3)+'); '+ci+' of red cinder, at most '+(ciL/cL).toFixed(2)+' of its own colour\'s lightness');
   ok(wet>20&&wetC/wet>0.6,(100*wetC/wet).toFixed(0)+'% of '+wet+' wet windward points on 1–10 kyr ground under a closed forest (cover over 0.7)');

@@ -1,6 +1,6 @@
 # ARCHIPELAGO.md — the chain (15 Sep 2026)
 
-Status: **steps 1–4 built** (v11.61 the islands as records; v11.62 the giant's record and the land term; v11.64 the horizon tier and a trade-wind air; v11.65 the world at 240 cells with the ledger's index); step 5 designed nowhere yet. **A young coast's ground (v11.NNN)** and the places for big rock: below. The person's decisions are at the end. **Revised 25 Sep 2026 (GLOBE.md):** the "one chain" below is one lobe of a hotspot *cluster* on a slow plate with a seamount province round it; the built members stay where they are, and the region is drawn from the planet before any more are placed.
+Status: **steps 1–4 built** (v11.61 the islands as records; v11.62 the giant's record and the land term; v11.64 the horizon tier and a trade-wind air; v11.65 the world at 240 cells with the ledger's index); step 5 designed nowhere yet. **A young coast's ground (v11.477)** and the places for big rock: below. The person's decisions are at the end. **Revised 25 Sep 2026 (GLOBE.md):** the "one chain" below is one lobe of a hotspot *cluster* on a slow plate with a seamount province round it; the built members stay where they are, and the region is drawn from the planet before any more are placed.
 Read PLANET.md first (the basin, the shield's rules) and DESIGN.md World shape; the maps are `map.html` and `node test/map.js`.
 
 ## What it is
@@ -71,7 +71,7 @@ the flank cone's ring shows (a tuff ring since v11.86, its downwind rim 49 m).
 Tools: `map.html` (the plan; "built" rings are `ISLANDS`, yellow rings the plan; json in and out), `node test/map.js` (`PLAN=` for the
 same rings to a png), `tp(x,z,y)` in the game's console to go and look, `test/preview.js` for creatures.
 
-## A young coast's ground (v11.NNN)
+## A young coast's ground (v11.477)
 
 **What was wrong.** Every line round an island was wavy by a noise added to its *angle* (world.js `islandH`, `aw`). An angle's reach grows with the radius: a ripple on a small island, a field of mounds 26 m high and 140 m
 across on m168. On the shore of the person's second picture there were 1.2 tops of 10 m or more on every km²; Earth's young islands have 0.03 to 0.18, and those are cinder cones. The slope under the sea lost the same

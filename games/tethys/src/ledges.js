@@ -1,4 +1,4 @@
-// ---------- where big rock will stand (v11.NNN; ARCHIPELAGO.md "Where rock will stand") ----------
+// ---------- where big rock will stand (v11.477; ARCHIPELAGO.md "Where rock will stand") ----------
 // The person, 30 Dec 2026: "we might end up sticking huge slabs of basalt in the right spots or other rocks, so keep that in mind". Nothing is built here yet: these are the spots, by what made the ground, and
 // the way to ask for them. Four kinds, `k`:
 //   'front'  a lava flow's edge or its front (world.js lavaStep), T m high: broken slabs along the lip, clinker blocks at the foot

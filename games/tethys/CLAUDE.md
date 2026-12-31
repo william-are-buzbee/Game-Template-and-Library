@@ -144,7 +144,7 @@ dist.js; `archive/` old docs kept whole; `parked/` code kept out of the game, un
 | util.js | math helpers, `mulberry`, value noise |
 | world.js | the world as a function: `sample(x,z)` → the ground and ten fields `FI`; `envW`; tide, clock, sun, moon, the year, weather, waves; the water's colour and plankton; oxygen; aprons; reef caps `CARB`; `lightPhys`; the wood `woodAt` |
 | region.js | the region as a plume's history (`regionModel`, `REGION_K`); at load its members become the `ISLANDS` records (`rgBuild`) and its floor the world's (`rgFloor`) |
-| ledges.js | where big rock can stand, by what made the ground: `ledgeAt`, `ledgeSites` (v11.NNN, `ARCHIPELAGO.md` "Where rock will stand"); nothing calls them in the game yet |
+| ledges.js | where big rock can stand, by what made the ground: `ledgeAt`, `ledgeSites` (v11.477, `ARCHIPELAGO.md` "Where rock will stand"); nothing calls them in the game yet |
 | physics.js | contact: the collider hash, capsules, verlet chains and rigs, body push, disturbance lists |
 | scene.js | the tier `Q`, renderer, camera, lights, the fog, shadow maps, every shared material, the resolution `RES` |
 | parts.js | the geometry kit `part`/`merge`, arm rigs and poses, `swimClock`, LOD bakes, the build tape |
