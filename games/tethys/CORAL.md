@@ -380,6 +380,26 @@ Every drawn thing in the bay was held against every other, face by face. Two cau
 
 **A foot was only as deep as its plant was flat.** On a slope a plant was sunk until the last corner of its foot was in the ground, which took a thicket down to its forks, and its boughs came out one by one. A thicket now has one foot, a knob, and that and the slabs' go on down into the slope; the plant stays where it grew.
 
+## The patch reefs (v11.NNN, 31 Dec 2026)
+
+world.js `PR`, `reefUp`, the bare ring `GZ`; young.js `ygStill`; test/patch.js. A survey of the map found that the great banks of the east, the atolls and the green islands' lagoons have a rise every half kilometre or so, a hundred metres to half a kilometre across, built as the patch reefs of a lagoon, and all of them sand. The person: *"yes please start on the step 1 fixes you mentioned … Good finds."*
+
+**Two faults, not one.** A lagoon's floor is sand, by one line of the ground's rule, and that line took in whatever stood up out of the floor. And most of the banks' rises ended in a flat 2 m under the mean sea, which every low tide lays dry (the lowest is at −4.75 m): half their ground was bare for that reason alone, and would have been as rock. The water was never the trouble: it is still in there but clear, and clear is what coral asks.
+
+**The rule** (`reefUp`). A reef grows from the floor to the low water and no further.
+
+- **What stands up out of the floor is rock:** by its height over the floor and by how much of that height it has where it is asked. Rubble round its foot, then rock.
+- **Its top is the low water's,** less the metre the living reef adds (`reefLand`). Where it is lowest, shelves and domes; where it has come all the way up, the microatolls' flat.
+- **It is many reefs run together.** A noise of about a hundred metres parts it: where it is high the reef has come up, where it is middling it is behind by a few metres, and where it is low none grew and there is sand, some two metres under the rock round it. So a rise is a chain or a horseshoe of reefs round a court of sand, and no two are alike. As one solid lump it was a loaf.
+- **Behind a rim's crest** the waves come over and bring food, and there are heads on the sand there, thick behind the crest and none at the sand's far edge (`PR.back`). They are for the wide sand of the windward sides; the rises and ridges behind the green islands' rings follow the rule above.
+- **Still water brings little,** so the half-grown and the young come up in stands with open ground between (`ygStill`). Without it the slopes were studded with slabs from foot to top.
+
+**The new reef came by itself.** It has stood wherever the ground is hard and the water clear since the spread (v11.447, v11.455), and the only thing these places lacked was hard ground. The big shapes, the half-grown, the young, the walls' shelves and the microatolls are all there. Not there: the ground cover and the small animals, which stand in the first bay alone until the person says otherwise.
+
+**The bare ring** (`gzCrop`). What eats weed hides in the reef by day and feeds near it by night, so round each reef in a lagoon the grass is cropped to the sand and then begins: 5 m out from a small head, 20 from a large reef, by how much of the ground within 45 m is reef that does well. Grass and weeds only, the plants and the paint of the beds alike; the animals of the sand go by the old rule. Outside a lagoon nothing changes: there weeds go from round a reef by whole squares of a hundred metres (`ygLeft`), which would have cut square holes in a meadow.
+
+**What does not move.** Outside every rim the ground is the same to the bit. The shore of the last ice age is worked out from slopes that reach inside the rims, so it is asked of the ground as it was before (`PR_OLD`), which is also the order it happened in.
+
 ## Open
 
 - **The small life:** the ground cover "looks right" and the sand round the big shapes stays bare for now (the person, 30 Dec 2026); whether it goes to the other reefs is theirs to say. Of v11.463's: whether there are too many or too few on the walls, and whether the large ones are large enough. After it: a true fractal plant for the calm, and caves with burrs in them.
@@ -393,4 +413,5 @@ Every drawn thing in the bay was held against every other, face by face. Two cau
 - **The old shore:** how dark it is on the person's own screen; how much of the cliff should have fallen; whether the bare slope over it wants anything; and under it, from 166 m, the black lava (the person, 27 Dec 2026, of NOAA's Samoa pictures: *"use that 100% for when we start going into the depths"*).
 - **The person's:** the knolls, more or fewer.
 - **After the spread:** the atolls should have about twice the volcano's cover, and the old islands' shallows are a fifth as uneven as m168's and want their spurs and grooves; neither is done. Whether there is too much of it, or too little, is the person's to say once they have swum other coasts.
+- **The patch reefs** (v11.NNN): whether there are too many or too few, whether their tops should come nearer to the surface, and how wide the bare ring should be.
 - What lives in it. A reef this full has holes, and nothing uses them yet.
