@@ -125,6 +125,43 @@ inside. A body 2.4 m across swims every one from end to end (`test/basalt.js`).
 
 **Not done.** The arm's crest is still drawn as mud from about 250 m down, 16 years old or not: that is the rule for how deep mud lies, asked everywhere, and not part of this. Fields of flat rope lava on the bench, ledges inside a tube, and steam: none tried.
 
+## Built: the lava falls (v11.NNN)
+
+The person, 31 Dec 2026, on being offered the great cliff with black lava down it as a landmark: *"And I like your idea about the mountain with black lava, and I look forward to it."* The cliff is the big island's west wall (m168's), 490 m high where the great fall comes over it and 650 at the far one.
+
+**Where it is from.** Kīlauea's scarps, Pūlama Pali and Hōlei Pali, from four of the USGS's pictures (public domain):
+
+| picture | what it gave |
+|---|---|
+| Pūlama Pali, 4 October 2012, from the air | the outline: narrow at the lip, islands of green with a point at the top, the strands one again at the foot |
+| the same, 6 March 2012 | a strand's sides stand higher than its middle; it opens into a fan |
+| the same, 4 November 2016 | a few long lobes over the sheet, each stopped at another height, and the hard edge of black on green |
+| the same, 5 April 2012 | a row of islands (kīpuka) in one flow, no two alike |
+
+**It is one black shape from the rim to the sea.** That is what makes it known from 4 km. Three things carry it:
+
+1. **Width, not number.** The great fall is a skirt: 230 m to a side at the lip, 540 at the foot. The islands are cut out of it. (The first build was a few strands of 30 m each laid on the wall: from 3 km, hairs.)
+2. **The same lava goes on.** From the foot it crosses the plain, 1.7 km, over the older red-brown flow, and builds a delta where it meets the sea: three hands of black with deep coves between, and tongues below. It is `NL`'s delta, given its own fingers (`LF.delta`).
+3. **The wall behind it is lighter.** Black on a dark grey cliff has no edge at 4 km: the haze gives the two the same grey (measured: 87 against 91 of 255). So the old wall about each fall is rust where it is dry and moss down its seeps (`LF.old`), in streaks from the rim, each as long as its own water made it. The lava is a third as light as the darkest of them.
+
+**By hand, and by rule.** The three places are chosen (`LF.falls`). The rest follows from the ground: the line is walked up from the lip and down from the foot by the fall of the land (`lfLine`), and all else is told along that line, in metres run and metres to the side. A fourth fall is one line of the table.
+
+**Two parts, as with all rock here.** The ground is raised and black (region.js `LF`, `lfAt`), so plants, bodies, the map and the far land have it. On the face lies the crust, cut (lavafalls.js):
+
+- **Long faces.** A ring of points every 50 to 86 m down the face, seven across. Every face is one colour, lighter the more it leans back, for a glassy skin takes the sky. Without that a wall in shade is a hole.
+- **Sides raised, where they are free.** Where two strands lap there is no lip, or the seam is a spike.
+- **Tongues,** four on the great fall, which stopped at different heights, round at the end and dark under it. They come out of the skin over 150 m: sooner, and each begins with a bright bar across the strand.
+- **Fingers that never got down,** thinning to a point on the bare wall.
+- **The crust begins where the wall is steep.** A cliff's edge may step down first; over the step there is only the flow.
+
+**The hollow.** The head of the great fall is a crust whose core ran out from under it: 170 m long, some 120 wide, 30 to 45 m from the wall to the roof. In at the arch, out at the hole where its roof fell in. Red-brown inside, as such tubes are: the gas that ran through burnt the iron. A body 8 m across goes in and out with three metres to spare (`test/lavafalls.js`).
+
+**One crust for every distance.** The horizon draws the near crust's own triangles (`lfHz`), so nothing changes shape as it comes near.
+
+**Tried and dropped.** Strands built of short lengths with a lip under each: a caterpillar. Strands that stop on the wall with a square foot: they look cut. Hulls whose planes were taken from three corners of a long twisted face (`nlBox`): wedges with no end, up to 10 km of rock nobody saw; `lfBox` goes by the face's own plane. A delta of seven fingers side by side: a lid on the sea. A thread of glowing lava and steam: not built, it is cold.
+
+**Not done.** Columns; the headlands; rope lava and small forms on the crust. At 10 m it is large plain faces and an edge.
+
 ## Built: the ground drawn as ground (v11.400)
 
 The person, 27 Dec 2026, shown their own five places without slabs and without grain: *"I actually really enjoy the smoothed out and new looking underwater areas"*; *"it's going to feel like a scuba diving game now"*. On grain: *"the grain is simply looking odd for this game, so we best just leave it off for now."*

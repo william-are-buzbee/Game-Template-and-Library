@@ -787,9 +787,9 @@ const LF={on:true,id:'m168',falls:[
   lip:1.4,foot:0.55,       // the slope that is the face, and the one that is its foot
   skirt:[0.15,0.38,0.85,1.2,1.4,2,2.85,3.05,1.4,1.5], // half its width, in w: at its source, 0.6 of the way up, 160 m over the lip, at the lip, 0.3 and 0.7 down the face, at the foot, 110 and 460 m on, and at its end
   isle:{at:[0.1,0.46],to:[0.72,1.06],g:[0.1,0.17],over:14}, // an island of the old ground: where down the face it begins and ends, half its width as a part of the skirt's; how far two strands lap where there is none
-  shell:{arc:[50,86],lev:0.42,q:[-1.03,-0.9,-0.5,0.02,0.48,0.88,1.03],k:0.72,sky:1.3,in:[0.200,0.122,0.090]}, // the crust: how many metres down the face one ring of it is from the next, how much higher a strand's sides stand; where across it its points are; how dark beside the other lava (black against an old wall), and the colour a hollow has inside: the gas that ran out through it burnt its iron red-brown
-  old:{rust:[0.43,0.295,0.2],moss:[0.325,0.365,0.2],to:[7.4,4.4],k:0.9}, // the old wall about a fall: rust where it is dry, moss down its seeps; to how many of the fall's widths, and how much of the wall's grey it covers
-  dark:0.68,               // how light the ground is that is this lava, beside the arm's, which has had longer in the sun
+  shell:{arc:[50,86],lev:0.42,q:[-1.03,-0.9,-0.5,0.02,0.48,0.88,1.03],k:0.54,sky:1.6,in:[0.200,0.122,0.090]}, // the crust: how many metres down the face one ring of it is from the next, how much higher a strand's sides stand; where across it its points are; how dark beside the other lava (black against an old wall), and the colour a hollow has inside: the gas that ran out through it burnt its iron red-brown
+  old:{rust:[0.56,0.41,0.29],moss:[0.4,0.44,0.26],to:[7.4,4.6],k:0.92}, // the old wall about a fall: rust where it is dry, moss down its seeps; to how many of the fall's widths, and how much of the wall's grey it covers
+  dark:0.6,               // how light the ground is that is this lava, beside the arm's, which has had longer in the sun
   delta:{fan:{n:[6,6],r:[34,62],foot:[-5,-26],wide:[400,420],root:0.4},into:75}, // its delta: fingers, each as far out as the floor let it, with coves between (region.js NL.fan); how far in among a good reef its tongues go
   under:0.4};              // how much of its thickness is the ground's own on the face, the crust lying over that
 const LF_0=[],LF_SQ=64,LF_Q=new Map(),LF_L={i:NaN,j:NaN,L:LF_0},LF_O={h:0,n:0,k:0},LF_P={x:0,z:0,dx:0,dz:0};
