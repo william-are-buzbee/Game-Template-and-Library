@@ -18,12 +18,12 @@
  },
  "places": {
   "forest": {
-   "draws": 240,
-   "instances": 20219,
-   "triangles": 1695070,
-   "vertices": 5088810,
-   "programs": 46,
-   "uniforms": 1963.8,
+   "draws": 241,
+   "instances": 20002,
+   "triangles": 1635255,
+   "vertices": 4909365,
+   "programs": 47,
+   "uniforms": 1973.8,
    "passes": 12,
    "bufferBytes": 454464,
    "textureBytes": 0,
