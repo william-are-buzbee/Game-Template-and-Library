@@ -247,7 +247,14 @@ PLANET's ringmouths are *"fast, clever, short-lived … packs … intelligence a
     finish (it goes by wide; four misses and they lose heart); by swimming at them, which breaks the pack for half a minute to a minute and then it may
     come back once; and they give up if one of them is badly hurt. After a look or a hunt no pack has to do with you for 25 to 45 min (`BAND.you`), and
     it keeps off you.
-  - *One by itself* (`bandLone`) looks as a pack does, and hunts only what weighs no more than an arrow, or you once you bleed.
+  - *One by itself* (`bandLone`) looks as a pack does, and hunts only what weighs no more than an arrow, or you once you bleed, or you when you are a meal.
+  - *A meal* (v11.NNN, `MEAL`, `bandMeal`; the person, 31 Dec 2026, having played an arrow among them: *"I am a tiny unarmored creature it can just grab, so it should honestly just attack me on sight or after observing me
+    closer. I am food to it. But if I were an ortho, I'd totally get the three backing off if I ran at them. Even if I was smaller than all three were individually"*). All of the above is for what could hurt one. To v11.493 it was
+    for an arrow too: 210 kg to its 6 tonnes, which the read every hunter has (§3) calls no risk at all, and the pack never asked it. Now what the read calls none (`MEAL.risk`) is food. They go for it at 0.6 of the hunger they need for
+    others; one comes close before it, as ever with its arms shut; no feint; the first strike is meant, a strike is not broken off because it turns to them, and one by itself does the same. If it runs, the nearest runs it down
+    (`MEAL.run`). **Coming at them** still scatters all three: pointed at one, at 2.5 m/s or more, for 0.6 s. But they go no farther than out of its sight, keep level with it there (`MEAL.shadow`), and come back at their full speed, which is more than an arrow's: a rush buys the time to get to cover, no more. The second time they are back sooner than the
+    first; each time it takes more to move them, and past the third they stand. They have learnt that nothing comes of it, for as long as this meeting lasts. The light, the shallows and the weed save it as before. The first use of
+    `MINDS.md`'s read, and of a ringmouth that learns.
   - *Below the ridge* (`bandBigger`): a hunter of three times its mass that they notice within 75 m ends any look or hunt, and they go the other way.
   - *What fears them.* A school opens to both sides of a spear and closes behind it (`spearFlash`), and a pack works one for up to two minutes, a fish
     at a time, `RING.catch` 6 at the most. A needle that sees one goes for cover in the rock (`spearScare`).
@@ -476,5 +483,6 @@ the drawing makes the cloud's blobs for each the step queues (`PHO_Q`). **The pl
    family — the cells cannot get through plates) could, or a new kind could. Wanted, and if so which?
 11. **The orthos' packs** (v11.493, §3c): how often (one meeting a night on the outer slope, `BAND.you`), how long the look goes on before a hungry pack
    makes up its mind (`LOOK.weigh`, `RING.first`), and whether turning to each and swimming at them is enough, or too much, to get away with (`RING.balk`, `RING.give`).
+   **Answered in part (31 Dec 2026)**: *"it was really cool but I think the question is more in it's level of confidence"* — an arrow is food to them (v11.NNN, `MEAL`, §3c). How each clade thinks, in general: `MINDS.md`, a plan to be marked up.
 12. **Whether a pack should ever come into a bay** — by a night with no moon, say, or after blood. It does not: its legs keep over floors of 40 m
     and more, and the nearest in it works a school is over 26 m of floor, the outer reefs.
