@@ -91,7 +91,7 @@ function palKey(id){return PAL_OF[id]===undefined?id:PAL_OF[id];}
 // a dark ring with a beak at the ring's centre; the eight arms are differentiated 2-4-2 (PLAN242: two long grasp arms at the top,
 // four short stiff oars held out at the sides, two short keel arms fused-looking under the siphon); the jetters carry a three-lobed
 // skirt at the tail (the ring's relic) instead of paired fins, and a gladius ridge down the back. Copper blood: teal-grey, never pink.
-const PLAN242=[{phi:-0.55,len:1.35,w:0.95,fine:1.6},{phi:0.55,len:1.35,w:0.95,fine:1.6},{phi:-1.3,len:0.5,w:1.7,sp:0.7},{phi:1.3,len:0.5,w:1.7,sp:0.7},
+const PLAN242=[{phi:-0.55,len:1.35,w:0.95},{phi:0.55,len:1.35,w:0.95},{phi:-1.3,len:0.5,w:1.7,sp:0.7},{phi:1.3,len:0.5,w:1.7,sp:0.7},
   {phi:-2.05,len:0.5,w:1.7,sp:0.7},{phi:2.05,len:0.5,w:1.7,sp:0.7},{phi:-2.9,len:0.5,w:1.4,sp:-0.15},{phi:2.9,len:0.5,w:1.4,sp:-0.15}];
 // the mouth ring and beak at (0,y,z), radius R, facing +z
 function ringMouth(P,pal,y,z,R){P.push(part(G.pit([R*1.1,R*0.35],R*1.05,8,true),0,y,z,pal.mouth,{r:[HPI,0,0]}));P.push(part(G.cone(R*0.38,R*0.9,4),0,y,z+R*0.35,pal.mouth,{r:[HPI,0,0]}));}
