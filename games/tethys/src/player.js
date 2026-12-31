@@ -332,6 +332,10 @@ function camSide(P,p,dt){const cw=waveH(p.x,p.z);P.camFlipT=Math.max(0,(P.camFli
   else{if(p.y>cw+CAM_FLIP&&P.camFlipT<=0){P.camAbove=true;P.camFlipT=CAM_DWELL;}}}
 function camArm(C){return (C.flies?C.cam*(1-0.55*player.fl.near):C.cam)+CAM_K.arm;} // the third-person arm; a flyer's is its span's, and comes in as its wings do (v11.378)
 function camDip(C){const arm=camArm(C);return Math.atan2(arm*CAM_LIFT*(1-CAM_AIM),arm+3);} // the angle the third-person look is dipped by
+// the third-person camera kept out of the animals (v11.481): CAM_SHY m off the capsules of any body near it, after its ease — it had the solids to go round and not the bodies, and a lash
+// that came at the finback over its shoulder was seen from inside for up to 0.6 s of its strike. The body slides it aside as it comes, so it is never moved in a jump
+const CAM_SHY=0.5;
+function camClear(p){for(const c of nearList)if(c.alive&&c.shapesW&&c.pos.distanceTo(p)<c.bound+CAM_SHY)sphereOutOf(p,CAM_SHY,null,c.shapesW);}
 function camFrame(dt){ // the camera, once a frame (v11.210, step.js): not stepped — from the body as drawn (P.g.position, set between the last two steps by lerpApply) and the heading as the mouse left it, so the look has no step's lag and the body does not slide in the frame while the camera orbits. Nothing the sim reads is the camera's
   const P=player,C=P.clade;if(!C)return;if(ABV.on){abvCam(dt);return;}if(CRV.mv==='cam'){crvCam(dt);return;}if(CRV.mv==='go'){crvTravel(dt);return;}const bp=P.g.position;
   if(CRV.mv==='fly'){if(CRV.lx===CRV.lx){const c=camera.position;c.x+=bp.x-CRV.lx;c.y+=bp.y-CRV.ly;c.z+=bp.z-CRV.lz;}CRV.lx=bp.x;CRV.ly=bp.y;CRV.lz=bp.z;} // v11.376: at 500 m/s the eased camera would trail 60 m behind: it rides with the body, and only its turn is eased
@@ -350,7 +354,7 @@ function camFrame(dt){ // the camera, once a frame (v11.210, step.js): not stepp
   // and the water's own things (updateAtmosphere): the fog and the surface's look are decided per fragment, so the camera itself is no longer
   // nudged or held clear of the water — it goes where the player takes it, and at the line the view is half air, half water.
   camSide(P,T2,dt);
-  applyCam();if(P.fp)camera.position.copy(T2);else{solidPush(T2,0.6,null,null,true);camera.position.lerp(T2,1-Math.exp(-8*dt));if(P.nudgeT>0&&P.nudgeD&&FX.camFx)camera.position.addScaledVector(P.nudgeD,P.nudgeT*2.0);}
+  applyCam();if(P.fp)camera.position.copy(T2);else{solidPush(T2,0.6,null,null,true);camera.position.lerp(T2,1-Math.exp(-8*dt));camClear(camera.position);if(P.nudgeT>0&&P.nudgeD&&FX.camFx)camera.position.addScaledVector(P.nudgeD,P.nudgeT*2.0);}
   if(P.hurtT>0&&FX.camFx){camera.position.x+=rnd(-1,1)*P.hurtT*0.3;camera.position.y+=rnd(-1,1)*P.hurtT*0.3;} // v11.80: the effects list's `camera shake` covers the three camera effects (the shake, the nudge, the fov kick)
   // The look is the heading's, dipped by a constant (v11.80). Until here it was a lookAt at the *body*, from a camera position that lags it: any
   // sideways move of the animal swung the camera after it — a alone rolled the view 3° off the heading with the mouse untouched, and rocking a and d

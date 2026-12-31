@@ -127,6 +127,7 @@ if '--test' in sys.argv:
     SH = re.match(r'^(\d+)/(\d+)$', os.environ.get('SHARD', ''))
     if os.environ.get('SHARD') and not (SH and 1 <= int(SH.group(1)) <= int(SH.group(2))):
         print('SHARD is k/n with 1 <= k <= n, not ' + os.environ['SHARD'], file=sys.stderr); sys.exit(1)
+    SIDE += [(['test/rest.js'], {}, 35), (['test/rest.js'], {'TIER': 'low'}, 30)]
     part = {}
     if SH:
         load = [0] * int(SH.group(2))

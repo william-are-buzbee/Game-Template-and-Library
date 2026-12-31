@@ -108,6 +108,7 @@ if(process.argv.includes('--test')){
   const SH=/^(\d+)\/(\d+)$/.exec(process.env.SHARD||'');
   if(process.env.SHARD&&!(SH&&+SH[1]>=1&&+SH[1]<=+SH[2])){console.error('SHARD is k/n with 1 <= k <= n, not '+process.env.SHARD);process.exit(1);}
   SIDE.push([['test/rockfoam.js'],{},7]);
+  SIDE.push([['test/rest.js'],{},35],[['test/rest.js'],{TIER:'low'},30]);
   SIDE.push([['test/seahue.js'],{},5]); // a line of its own (v11.461): SIDE is one line, so two branches that each add a test to it cannot both merge
   SIDE.push([['test/joints.js'],{},16]);SIDE.push([['test/joints.js'],{TIER:'low'},16]);SIDE.push([['test/eyes.js'],{},6]);SIDE.push([['test/eyes.js'],{TIER:'low'},6]);
   SIDE.push([['test/flows.js'],{},12]); // v11.477

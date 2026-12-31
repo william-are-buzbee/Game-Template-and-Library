@@ -246,7 +246,7 @@ const SWAY=0.5;
 // A ring closed on the jet is held together, not trailed: rig.hold (0..1, the jet pose's ease, creatures_spec.js) is the share of the body's change of
 // velocity its chains take whole, SIM.dv; the turn and the stroke still lag by SWAY. Every other rig's hold is 0, as before.
 const SIM={shapes:[],grab:null,grabM:null,self:null,ch:null,vx:0,vy:0,vz:0,hold:0,dvx:0,dvy:0,dvz:0},JOINT_SOFT=0.2; // grabM (v11.92): the mouth chains' point, the prey's surface inside the cone, or null // the joint limit's ramp width in cos: 0.55 -> 0.75 is 57 -> 41 degrees
-const CPT={x:0,y:0,z:0};
+const CPT={x:0,y:0,z:0},CHAIN_V=40; // CHAIN_V: m/s a chain's point moves at about its root, at most
 function chainGround(x,z){const ch=SIM.ch;return ch&&x>=ch.x0&&x<ch.x0+CELL&&z>=ch.z0&&z<ch.z0+CELL?ch.h(x,z):groundAt(x,z);}
 function simChain(c,e,s,dt){
   const P=c.pts,V=c.vel,R=c.restL,n=c.n;if(dt<1e-4)return;
@@ -256,10 +256,10 @@ function simChain(c,e,s,dt){
   for(let i=0,m=(n+1)*3;i<m;i++)RP[i]=RW[i];
   for(let k=0;k<=n;k++){const x=R[k*3],y=R[k*3+1],z=R[k*3+2];RW[k*3]=e[0]*x+e[4]*y+e[8]*z+e[12];RW[k*3+1]=e[1]*x+e[5]*y+e[9]*z+e[13];RW[k*3+2]=e[2]*x+e[6]*y+e[10]*z+e[14];}
   for(let k=0;k<n;k++){c.L[k]=c.rl[k]*s;c.r[k]=c.rr[k]*s;}
-  const jump=len3(RW[0]-P[0],RW[1]-P[1],RW[2]-P[2]),stale=t-c.lastT>0.25;c.lastT=t; // stale: not simulated lately (far LOD), so its memory is no use
+  const jx=RW[0]-P[0],jy=RW[1]-P[1],jz=RW[2]-P[2],jump=len3(jx,jy,jz),stale=t-c.lastT>0.25;c.lastT=t; // stale: not simulated lately (far LOD), so its memory is no use
   if(c.fresh||stale||jump>8){for(let k=0;k<=n;k++){P[k*3]=RW[k*3];P[k*3+1]=RW[k*3+1];P[k*3+2]=RW[k*3+2];}V.fill(0);c.fresh=false;c.touch=0;return;}
   P[0]=RW[0];P[1]=RW[1];P[2]=RW[2];
-  const G=c.mouth?SIM.grabM:SIM.grab,kd=Math.exp(-c.damp*dt),ks=c.ks*dt*(G?0.3:1); // a mouth chain (v11.92) goes for the surface point inside its cone, or holds its pose
+  const G=c.mouth?SIM.grabM:c.sign<0?null:SIM.grab,kd=Math.exp(-c.damp*dt),ks=c.ks*dt*(G?0.3:1); // a mouth chain (v11.92) goes for the surface point inside its cone, or holds its pose; a body behind its head (sign −1, the eel's) is not an arm and reaches for nothing (v11.481: to v11.480 the eel's whole tail went for what it bit, through its own neck, its tip at up to 155 m/s)
   const Q=simChain.Q||(simChain.Q=new Float32Array(3*40));
   const bvx=SIM.vx,bvy=SIM.vy,bvz=SIM.vz,kw=1-SWAY; // the owner's own travel (carried whole) and the share of the rest's motion under it that is carried (v11.80: SWAY of the turn and the stroke is not)
   if(SIM.hold>0){const h=SIM.hold,dx=SIM.dvx*h,dy=SIM.dvy*h,dz=SIM.dvz*h;for(let k=1;k<=n;k++){V[k*3]+=dx;V[k*3+1]+=dy;V[k*3+2]+=dz;}} // a held ring (v11.93.2, above): its share of the body's change of travel, taken whole
@@ -296,8 +296,9 @@ function simChain(c,e,s,dt){
     Q[i]=x;Q[i+1]=y;Q[i+2]=z;}};
   contact(true);
   constrain();contact(false);
-  for(let k=1;k<=n;k++){const i=k*3;let vx=(Q[i]-P[i])/dt,vy=(Q[i+1]-P[i+1])/dt,vz=(Q[i+2]-P[i+2])/dt;const vl=len3(vx,vy,vz);if(vl>40){vx*=40/vl;vy*=40/vl;vz*=40/vl;}
-    V[i]=vx;V[i+1]=vy;V[i+2]=vz;P[i]=Q[i];P[i+1]=Q[i+1];P[i+2]=Q[i+2];}
+  const m=CHAIN_V*dt; // v11.481: the point is held to it and not its velocity alone — the lengths, the joints and the contact move a point too, and nothing capped them
+  for(let k=1;k<=n;k++){const i=k*3;let dx=Q[i]-P[i]-jx,dy=Q[i+1]-P[i+1]-jy,dz=Q[i+2]-P[i+2]-jz;const l=len3(dx,dy,dz);if(l>m){dx*=m/l;dy*=m/l;dz*=m/l;}
+    dx+=jx;dy+=jy;dz+=jz;V[i]=dx/dt;V[i+1]=dy/dt;V[i+2]=dz/dt;P[i]+=dx;P[i+1]+=dy;P[i+2]+=dz;}
   c.touch=touch;
 }
 // A rig: the chains of one mesh plus the skin — per vertex, the segment it belongs to and its offset from that segment's
