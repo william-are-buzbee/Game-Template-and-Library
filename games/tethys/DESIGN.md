@@ -206,7 +206,7 @@ the exact distance (`RG_PL.so`, `so2`) and the warps fading; 16 km out the apron
 **No wall of the grid's (v11.NNN):** whatever hangs on which way a margin faces (the crest's breadth and its passes, the wall's place, the lagoon's depth
 near it, the food and the current) is told by the nodes' outward normals (`RG_PL.nX`, `nZ`) blended between the four, as the distance is; where they
 point against each other (the middle of a bank, a narrow channel) the blend is short, and under `RG_PL_K.nMin` it is left short: neither windward
-nor lee. To v11.475 it was the distance's slope in one square of the grid, another past every line 3 km apart: 243 km of straight wall in water
+nor lee. To v11.476 it was the distance's slope in one square of the grid, another past every line 3 km apart: 243 km of straight wall in water
 under 400 m, 135 of them in the top 60 m, and forests and coral that stopped dead. **Where two pieces of a reef's ground meet at different heights a bank of
 rubble joins them** (`RG_RUB`, `rgRubble`, `rgRubProf`): `k` of the fall within `w` m of the brink, about the angle broken coral rests at, the rest run
 out by `toe` m. Behind a lee crest (the sand outside stands 6 m over the floor inside; its brink wanders 12 m), and outside the rim of every reef
