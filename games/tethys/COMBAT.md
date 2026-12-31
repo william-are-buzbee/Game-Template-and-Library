@@ -1,6 +1,6 @@
 # COMBAT.md — injury as states, not numbers
 
-**Status: designed and built in full 15 Sep 2026 (passes 1, 2, 4, 3: v11.54–v11.57); §10 passes A–C built v11.91–93 (24–25 Sep 2026); §11 (19 Nov 2026) the hunt as it plays — passes 1 and 4 built v11.184 and v11.231; §12 (31 Dec 2026) the arms, built v11.NNN** (pass 1: the edge and the covering read off the spec, the hold knows what it is on, no capsule past the nose; pass 2: no hit points — the gape, the pin and the placed act, wounds that bleed and slow, paralysis and the sting, autotomy, death ends the slot's animal; pass 4: hunters read blood, the strike's miss rule, injuries in the save, the poison by feeding; pass 3: the wound as a spec edit — a tail torn off, the body re-derived, the stump and the regrowth; the numbers in DESIGN Combat). §7 has what the matrix found; §8 the passes as built. **§10 (24 Sep 2026): the physics pass — A and B built v11.91–92, C–D designed** — the person's report after hours as the finback, the cause of each point in the code, and passes A–D (the wound and the blood; contact and the hold; the edge's work; predator behaviour); it strikes §4's "bleeding never kills", `MISS`, `PIN.t`, the reach sphere and the verdict table. Replaces the hit-point half of v11.31 (DESIGN Combat): the hold, the rope, the struggle by
+**Status: designed and built in full 15 Sep 2026 (passes 1, 2, 4, 3: v11.54–v11.57); §10 passes A–C built v11.91–93 (24–25 Sep 2026); §11 (19 Nov 2026) the hunt as it plays — passes 1 and 4 built v11.184 and v11.231; §12 (31 Dec 2026) the arms, built v11.486** (pass 1: the edge and the covering read off the spec, the hold knows what it is on, no capsule past the nose; pass 2: no hit points — the gape, the pin and the placed act, wounds that bleed and slow, paralysis and the sting, autotomy, death ends the slot's animal; pass 4: hunters read blood, the strike's miss rule, injuries in the save, the poison by feeding; pass 3: the wound as a spec edit — a tail torn off, the body re-derived, the stump and the regrowth; the numbers in DESIGN Combat). §7 has what the matrix found; §8 the passes as built. **§10 (24 Sep 2026): the physics pass — A and B built v11.91–92, C–D designed** — the person's report after hours as the finback, the cause of each point in the code, and passes A–D (the wound and the blood; contact and the hold; the edge's work; predator behaviour); it strikes §4's "bleeding never kills", `MISS`, `PIN.t`, the reach sphere and the verdict table. Replaces the hit-point half of v11.31 (DESIGN Combat): the hold, the rope, the struggle by
 mass, the blood and the debris stay; `hp`, `dmg`, the bite clock's damage share and the bleed-as-hp-loss go. The person's ask, in
 their words: "instead of taking damage from a skewer, you are actually physically skewered, and die"; "instead of taking damage from a
 bite, you mostly just die from the bite"; dismemberment; "a realistic and believable combat system that is as scary and freaky as real
@@ -317,7 +317,7 @@ of the body's mass × the body's food, so the census does not move.
   its own thrust. The struggle is a body thrashing in the jaws, not a body sliding round a sphere.
 - **The holder does what its build does**, not the chase (it has the prey):
   - a cutting edge **shakes** — the head yawed ±25° at its tail-beat rate; the prey's inertia is the anvil and the edge saws (§10.5);
-  - a chain body **shakes and hauls** with its front half, its tail lying still behind it (§12, v11.NNN; v11.93 to v11.481 it rolled on its long axis);
+  - a chain body **shakes and hauls** with its front half, its tail lying still behind it (§12, v11.486; v11.93 to v11.481 it rolled on its long axis);
   - a plain jaw **clamps and waits** — until the held is subdued, then swallows it if the gape takes it, else lets go;
   - arms **reel in** — the held is drawn to the beak, which goes for the nape once it is subdued (§3, as built);
   - claws **pull** — the hingeshell backs off holding a limb, the limb tears at its root when the pull passes the root's strength
@@ -437,7 +437,7 @@ refill), `STAMINA` (by clade), `STRIKE` (the lock, the lunge's steering 0.3, the
   calibrated to §7's verdicts and §10.5's table, the `EDGE` words gone; the shake as a yaw composed on the facing, the roll for the chain cores with the
   held carried round the axis, the saw ×1.5 a cycle to 3×; the claws' pull against `PULL.root` × r² with the claw's own force or the struggle's, and a
   claw's bite a pinch (`EDGE_RHO.claws` 0.35); the stamina by clade riding `slowOf` for a held body, subdued as a second under half the grip; the swallow
-  as `h.la` drawn back into the swallower's frame, the grip doubled; the arms' cone (`ARM_CONE`, note b of §10.9; `ARM.cone` since v11.NNN, §12); the edge at conception as `BUDGET.edge`,
+  as `h.la` drawn back into the swallower's frame, the grip doubled; the arms' cone (`ARM_CONE`, note b of §10.9; `ARM.cone` since v11.486, §12); the edge at conception as `BUDGET.edge`,
   the bill naming the sawmouths' step): the shake, the roll, the claws' pull, the crush; subdued by stamina; the swallow as a sequence;
   the edge as a line's trait (§10.9). Not built: the bestiary's word for a sawmouth by descent (§10.10); the middle range's readable hold (note c) beyond
   what the stamina does to it; the tentacles' wrap (note d, a later pass).
@@ -572,7 +572,7 @@ petals blown back, the ortho for the tentacles through you, both for the circlin
 3. **Which animals:** the ridge for the mouthparts blown back when it swims with its mouth open to eat you; the ortho for the tentacles through
    you; both for the circling.
 
-## 12. The arms (31 Dec 2026; built v11.NNN)
+## 12. The arms (31 Dec 2026; built v11.486)
 
 The person, of the ortho, the ridge and anything that attacks: the mouthparts *"will orbit towards you in an unbelievable and strange way"*; they
 *"aren't like, appendages they grab you with and pull you in to eat you with, they're like lines that they touch you with at a point, like pointing

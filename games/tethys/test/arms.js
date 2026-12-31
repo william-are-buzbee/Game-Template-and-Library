@@ -1,4 +1,4 @@
-// test/arms.js — what an animal does with its arms (v11.NNN; COMBAT.md §12, src/arms.js). The person, 31 Dec 2026: mouthparts "will orbit towards you in an unbelievable and strange way",
+// test/arms.js — what an animal does with its arms (v11.486; COMBAT.md §12, src/arms.js). The person, 31 Dec 2026: mouthparts "will orbit towards you in an unbelievable and strange way",
 // "like pointing many pencil tips at you", "at a 90 degree angle from the animals face"; the arrow's "will fly backwards into your own head and disappear due to the speed"; the eel "rolls
 // up on you and kind of whacks you with its tail". A hunter of each make is put before its prey and followed through its take: the arms gathered ahead of it, then each with a place of
 // its own on the prey, none over the cone, none in the prey or in its own body, none faster than a chain goes, and the prey at the mouth at the end. Both tiers. `node test/arms.js`.
@@ -90,7 +90,7 @@ console.log('the cone');
 {clearAll();const L=[];for(const k of ['ridge','ortho','eel','lurker']){const c=X.spawn(X.chunkAt(AX,AZ),k,X.V3(AX,-15,AZ),Math.random,{ent:-1});c.vel.set(0,0,2);const at=sq=>{c.anim(5,0,c.st);c.roll=c.rollV=0;c.sq=sq;c.lastSpd=2;c.spd=2;X.bodyPose(c,1e-3,0);return [arms(c).map(q=>q.restL[2]),c.b.frame.scale.z];},[z0,k0]=at(0),[z1,k1]=at(0.2);
     L.push([k,Math.max(...z0.map((z,i)=>Math.abs(z*k1/k0-z1[i])))*c.g.scale.x,k1]);X.removeCreature(c);}
   check(L.every(l=>l[2]>1.15&&l[1]<0.02),'a hull drawn out by a fifth leaves none of its arms\' roots behind: '+L.map(l=>l[0]+' '+f2(l[1])).join(', ')+' m');}
-// ---- the eel (v11.NNN): it comes head first, takes hold with its mouth, and shakes and hauls with its front half against a tail that lies behind it: no roll, nothing carried round, no whack. Its bite is kept off for the four seconds read (it takes a tail off at the first, and goes) ----
+// ---- the eel (v11.486): it comes head first, takes hold with its mouth, and shakes and hauls with its front half against a tail that lies behind it: no roll, nothing carried round, no whack. Its bite is kept off for the four seconds read (it takes a tail off at the first, and goes) ----
 console.log('the eel');
 {clearAll();X.choose(1,X.V3(AX,-18,AZ),0,0);P.dead=false;P.cause='';P.blood=0;P.wounds=null;P.held=0;const y=X.groundAt(AX,AZ)+9,yp=Math.PI/2-0.5,e=X.spawn(X.chunkAt(AX,AZ),'eel',X.V3(AX-3,y+1.5,AZ-12),Math.random,{ent:-1});e.soft=false;e.moultT=0;e.juv=0;e.cool=0;e.state='chase';e.target=P;e.vel.set(0,0,3);P.pos.set(AX,y,AZ);faceP(yp);
   const c=e.b.rigs[0].chains[0],B=[],R={roll:0,yaw0:9,yaw1:-9,near:1e9,tail:0,back:0,n:0,saw:0};let pt=null;

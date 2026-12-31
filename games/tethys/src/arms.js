@@ -1,4 +1,4 @@
-// arms.js — where an arm wants to be (v11.NNN; COMBAT.md §12). physics.js simulates the chains; this says what pose they are drawn to when the body has something to
+// arms.js — where an arm wants to be (v11.486; COMBAT.md §12). physics.js simulates the chains; this says what pose they are drawn to when the body has something to
 // do with them: a prey to take, or water to go through fast. Nothing of it runs for a body that has neither, whose chains keep the pose its own anim gives them.
 // The person, 31 Dec 2026: the mouthparts of anything that attacks "orbit towards you in an unbelievable and strange way", they "aren't like, appendages they grab you
 // with and pull you in to eat you with, they're like lines that they touch you with at a point, like pointing many pencil tips at you", "sometimes that mouth part will

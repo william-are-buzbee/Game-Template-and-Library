@@ -92,7 +92,7 @@ const SUBDUE={k:0.5,t:1,bored:8};
 const STAMINA={slowbloods:{full:6,fade:6,floor:0.33,rest:40},ringmouths:{full:12,fade:10,floor:0.4,rest:50},hingeshells:{full:40,fade:20,floor:0.6,rest:90},drifters:{full:3,fade:3,floor:0.3,rest:20}};
 // the shake (§10.4): a cutting jaw yaws its head ±amp rad at hz × √(ref/size) a second (the eel 2.4 Hz, the ridge 1.6, the abyssal 1.2 — the tail-beat's order) with the
 // prey's inertia as the anvil; each cycle multiplies the edge's sharpness by saw, to sawMax. A chain body (the eel's core) works with its front half against a tail that lies still
-// behind it (TUG, v11.NNN): a shake of a few beats, then a haul backwards, a cycle. To v11.481 it rolled on its axis, 3.2 rad/s, the held carried round it: the person, 31 Dec 2026,
+// behind it (TUG, v11.486): a shake of a few beats, then a haul backwards, a cycle. To v11.481 it rolled on its axis, 3.2 rad/s, the held carried round it: the person, 31 Dec 2026,
 // "an incredibly strange attack pattern where it rolls up on you … it reads really strangely and is hard to understand". Far from the player (no joint) the saw grows on the clock alone
 const SHAKE={amp:0.44,hz:1.6,ref:9,saw:1.5,sawMax:3};
 const TUG={hz:0.51,part:0.55,beats:2,yaw:0.46,back:2.4,ease:7}; // hz: cycles a second (the roll's own, so what the saw gets through it does when it did); part: the share of one that is the shake, of so many beats to ±yaw rad; back m/s: what the haul eases to, at ease a second
@@ -301,7 +301,7 @@ function startHold(a,b){
   freshShapes(a);freshShapes(b);
   const wa=localToWorld(a,g.at,T1),wq=bodyPointNear(b,wa,T2),ci=bpIdx,rW=b.shapesW&&b.shapesW[ci]?b.shapesW[ci].r:0; // the axis point of the nearest capsule, and the surface point toward the mouth (v11.92: the joint is on the skin)
   {let dx=wa.x-wq.x,dy=wa.y-wq.y,dz=wa.z-wq.z;const dl=len3(dx,dy,dz);if(dl>1e-4&&rW>0){wq.x+=dx/dl*rW;wq.y+=dy/dl*rW;wq.z+=dz/dl*rW;}}
-  const wb=wq,lb=worldToLocal(b,wb,[0,0,0]),reach0=len3(wa.x-wb.x,wa.y-wb.y,wa.z-wb.z); // the gap the grip was taken across (v11.184; the player's too, v11.NNN: to v11.481 what you took hold of was at your mouth in one frame): the reel draws it in (GRIP reel)
+  const wb=wq,lb=worldToLocal(b,wb,[0,0,0]),reach0=len3(wa.x-wb.x,wa.y-wb.y,wa.z-wb.z); // the gap the grip was taken across (v11.184; the player's too, v11.486: to v11.481 what you took hold of was at your mouth in one frame): the reel draws it in (GRIP reel)
   const edge=edgeOf(a),cover=coverAt(b,ci); // what the hold is on and what the edge can do there (v11.54; v11.93: the ratio k, the saw the shake works up)
   const h={a:a,b:b,K:K,kind:g.kind,la:g.at.slice(),lb:lb,len:reach0,biteT:K.cd,load:0,pull:0,t:0,ci:ci,edge:edge,cover:cover,k:thruK(a,b,ci,cover),saw:1,thru:'',calm:0,tear:0,swallowT:0,swallowD:0,pinned:false,stingT:stings(b)&&(g.kind==='jaw'||g.kind==='arms')&&massOf(a)<STING.mass*massOf(b)?STING.t:0,placed:false,bit:false,near:false,doom:false,at:V3().copy(wb)}; // the states (v11.55): subdued by the stamina (v11.93) unless the held tears free; a spined slowblood stings the mouth or arms on it
   h.thru=thruOf(a,b,ci,cover);

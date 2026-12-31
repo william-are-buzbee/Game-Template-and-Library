@@ -2184,7 +2184,7 @@ the struck point (the capsule's surface toward the mouth) are one point, the gap
 (`updateHolds`; no rope, no `HOLD_DRAG`, no `GRIP.close`); `resolveBodies` skips a held pair; the holder drifts (no seek) and turns by its mass share;
 the arms holding the player do not push it out. `GRIP.k` jaw 450, arms 350, claws 650 (the joint takes the held body's whole thrust: 3 g from rest).
 The mouth's chains (`mouthArms` marks `c.mouth`) and the arms are each drawn to a pose of their own (src/arms.js `armAim`, `armGoal`, `ARM`; COMBAT.md
-§12, v11.NNN). The stub has real `lookAt`/`setFromRotationMatrix`/`slerp` and composes from the quaternion.
+§12, v11.486). The stub has real `lookAt`/`setFromRotationMatrix`/`slerp` and composes from the quaternion.
 
 **The edge's work (v11.93, COMBAT.md §10 pass C).** **The verdict is physics** (`EDGE_K`, `COVER_T`, `thruK`, `thruOf`): an edge is through a covering
 when F × σ ≥ τ × r — F = `K` × M^(2/3) the holder's force in newtons (K per kg^(2/3): cut 85, point 85, hold 85, crush 170, beak 150, claws 1300,
@@ -2194,7 +2194,7 @@ toughness (skin 25e3, hide 100e3, plate 1.2e6, shell 4e6 N per m of radius), r t
 saw — or `no`). The `EDGE` table, `PIN` and `pinTime` are gone. **The holder's work** (`holderWork`, once a frame before the joint closes): a cutting jaw
 **shakes** — `c.shakeYaw` = `SHAKE.amp` 0.44 rad × sin at `SHAKE.hz` 1.6 × √(`ref` 9 ÷ size) Hz, composed on the facing in creatures_ai.js (last
 frame's yaw taken off before the steering, this frame's put on after: `c.shook`), the grip moving with the head and the joint swinging the held; every
-cycle `h.saw` ×`SHAKE.saw` 1.5 to `sawMax` 3 and `biteOn` is through when k × saw ≥ 1; a **chain body** (the core's kind) **shakes and hauls** (v11.NNN;
+cycle `h.saw` ×`SHAKE.saw` 1.5 to `sawMax` 3 and `biteOn` is through when k × saw ≥ 1; a **chain body** (the core's kind) **shakes and hauls** (v11.486;
 it rolled to v11.481) — `TUG`: `hz` 0.51 cycles a second, `part` 0.55 of each a shake of `beats` 2 to ±`yaw` 0.46 rad (the same `c.shakeYaw`; fx.js `bodyPose`
 keeps it out of the rear half of the chain), the rest a haul: the velocity eased to `back` 2.4 m/s tail first; **claws on a limb pull** — the holder's velocity eased
 toward away at `PULL.back` 0.5 of its speed, `h.tear` growing by (max(`h.load`, K_claws × M^(2/3)) ÷ (`PULL.root` 6e6 × r²) − 1) per `PULL.t` 1 s, the

@@ -71,7 +71,7 @@ const groundY=-12;
   for(let i=0;i<60*60;i++){frame();if(e.hold&&e.hold.b===P){if(formed<0){formed=i;k0=e.hold.k;}heldK=Math.min(heldK,P.heldK);if(e.hold.pinned&&pinned<0)pinned=i;{const r=e.b.frame.rotation.z;if(Math.abs(Math.atan2(Math.sin(r),Math.cos(r)))>0.5)spun=true;if(Math.abs(e.shook||0)>0.2)shaken=true;}stamMin=Math.min(stamMin,X.stamOf(P));}if(P.bleed>0){bleedSeen=true;if(X.slowOf(P)<1)slowSeen=true;}if(P.wounds&&P.wounds.length&&!nW){nW=P.wounds.length;q1=P.bleed;saw1=e.hold?e.hold.saw:0;}if(P.blood>X.BLOOD.weak&&weakAt<0){weakAt=i;L1=P.blood;}if(P.cause&&died<0){died=i;break;}}
   check(formed>=0,'the eel takes hold of the player ('+(formed*dt).toFixed(1)+' s)');
   check(k0>0.5&&k0<1&&saw1>=X.SHAKE.saw,'its clamp is short of the hide (k '+k0.toFixed(2)+': the eel\'s '+X.EDGE_K.cut.K+' N/kg^⅔ × '+X.EDGE_K.cut.s+' against the hide\'s '+X.COVER_T.hide.cut/1000+' kN/m × r 0.53) and the shake gets it through (saw ×'+saw1.toFixed(2)+' at the first wound; v11.93)');
-  check(shaken&&!spun,'an eel is a chain body: it shakes and hauls with its front half holding you (TUG '+X.TUG.hz+' Hz), and does not roll (v11.NNN; v11.93 to v11.481 it did)');
+  check(shaken&&!spun,'an eel is a chain body: it shakes and hauls with its front half holding you (TUG '+X.TUG.hz+' Hz), and does not roll (v11.486; v11.93 to v11.481 it did)');
   check(nW>0&&q1>0.004&&q1<0.02,'the bite through is a wound of the bite\'s size: '+nW+' wound draining '+(q1*100).toFixed(2)+'% of the blood a second (an eel\'s ρ '+X.rhoOf(e).toFixed(2)+' m on a trunk of r 0.53: a flank wound, short of the vitals)');
   check(bleedSeen&&slowSeen&&weakAt>=0,'the player bleeds by it and is weak past '+(X.BLOOD.weak*100)+'% lost ('+(weakAt>=0?(weakAt*dt).toFixed(1)+' s':'never')+')');
   check(heldK<1,'and slower again while held (×'+heldK.toFixed(2)+')');
@@ -457,7 +457,7 @@ const groundY=-12;
   check(P.stam>0.4&&P.stam<0.6,'half the rest later the finback\'s stamina is half back ('+P.stam.toFixed(2)+'; STAMINA.slowbloods.rest '+X.STAMINA.slowbloods.rest+' s)');P.stam=1;
   // the arms' cone: an ortho with the finback abeam, within its arms' reach, does not reach for it (the limbs would go through its own body); the finback ahead, it does
   clearAll();P.pos.copy(W3(0,-30,30));P.vel.set(0,0,0);P.dead=false;P.cause='';P.yaw=P.byaw=Math.PI;P.pitch=P.bpitch=0;X.faceQ(P);
-  frame();const py=P.pos.y+4; // clear of the floor, both: on it the ortho is lifted 1.4 m by its own clearance and held level here, the finback then 57° under its mouth and not ahead of it (v11.NNN: inside the 72° the arms went to, outside the 37° they do)
+  frame();const py=P.pos.y+4; // clear of the floor, both: on it the ortho is lifted 1.4 m by its own clearance and held level here, the finback then 57° under its mouth and not ahead of it (v11.486: inside the 72° the arms went to, outside the 37° they do)
   const ort=put('ortho',W3(-3.5,py,30),'chase',P);ort.hunger=1;ort.g.quaternion.setFromAxisAngle(X.V3(0,1,0),0);let touchAbeam=0,grabAbeam=0; // facing +z with the finback 3.5 m off its beam
   for(let i=0;i<60*1.5;i++){frame();ort.pos.copy(W3(-3.5,py,30));ort.vel.set(0,0,0);ort.g.quaternion.setFromAxisAngle(X.V3(0,1,0),0);ort.commitT=0;P.pos.copy(W3(0,py,30));P.vel.set(0,0,0);if(ort.grab===P)grabAbeam++;touchAbeam+=ort.holding||0;}
   check(grabAbeam>0&&touchAbeam===0,'an ortho with the finback abeam wants it ('+grabAbeam+' frames of grab) but its arms do not reach outside their cone (ARM.cone, arms.js): no touch');
