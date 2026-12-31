@@ -6,14 +6,14 @@
 // drawn shape is cut level at RKF.dl under the tide, at it and over it, and the three outlines are kept as RKF.k radii round one middle; between them the outline at any height a wave
 // stands to is a mix of two, so the line is against the rock's own face, trough and crest. One small texture has it all: first RKF.n squares each way, RKF.g m each, with the
 // numbers of up to four rocks whose water a square is in; then the rocks, RKF.w texels each. The surface's shader reads its square, and nearly all are empty.
-// What it makes of them (RKF_GLSL), all of it by the wave's height there, so a calm has a thread and a gale a mess:
+// What it makes of them (RKF_GLSL), all of it by the wave's height there, and in a calm by RKF.calm of it (the swell never stops, but with no wind on it little of it breaks):
 //  - the ring at the waterline, torn, wide on the side the waves come from and thin behind, and wider for a moment as each front of the surf (the shore's own, shoreFoam's `fr`) gets to it;
 //  - the wash thrown back off the struck side as it does;
 //  - the tail of streaks drawn out down the waves behind it;
 //  - and the breaker's own foam is stopped there: none in the rock's lee (the second number).
 // And spray (rkSpray): as a crest gets to a near rock that stands out of it, a few drops go up its struck side, as many and as high as the crest is. One set of points, drawn only while any is in the air.
 // The waves come down the wind, and turn toward the shore over the shallows as real ones do. Made again as the tide moves RKF.tide m, the player RKF.move m or a cell comes; a millisecond or two.
-const RKF={n:256,g:3,max:255,k:16,w:18,per:14,dl:0.7,far:[260,360],move:24,tide:0.2,top:0.6,rs:0.07,r0:2,ring:[0.10,0.34],wash:[0.5,1.7],tail:[1.5,3.2]};
+const RKF={n:256,g:3,max:255,k:16,w:18,per:14,dl:0.7,far:[260,360],move:24,tide:0.2,top:0.6,rs:0.07,r0:2,ring:[0.10,0.34],wash:[0.5,1.7],tail:[1.5,3.2],calm:0.35,hm:4.5};
 const RKF_H=RKF.n+Math.ceil(RKF.max/RKF.per),RKF_D=new Uint8Array(RKF.n*RKF_H*4),RKF_T=new THREE.DataTexture(RKF_D,RKF.n,RKF_H,THREE.RGBAFormat,THREE.UnsignedByteType);
 RKF_T.minFilter=RKF_T.magFilter=THREE.NearestFilter;RKF_T.generateMipmaps=false;RKF_T.needsUpdate=true;
 const RKF_O=new THREE.Vector4(0,0,1/RKF.g,0),RKF_S={v:-1,c:-1,x:1e9,z:1e9,n:0,cut:0,L:[]},RKF_LUMP=(function(){const T=[];for(const f of DODEC.f)for(let i=1;i<4;i++)for(const q of [f[0],f[i],f[i+1]])T.push(DODEC.v[q][0],DODEC.v[q][1],DODEC.v[q][2]);return new Float32Array(T);})(); // a kit's lump: the dodecahedron its collider is
@@ -38,8 +38,8 @@ function rkList(px,pz,y){const L=[],half=RKF.n*RKF.g/2,i0=cellOf(px-half),i1=cel
   for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=ckey(i,j),A=rockCache.get(k),G=bigCache.get(k);if(A)for(const s of A)put(B,s.m.elements,s.r*1.25,s);
     if(G)for(const s of G)if(s.y<y+80&&s.y>y-120)for(const l of s.f.lumps){let e;if(l.s)e=lumpMatrix(l,s.m);else{RKF_M.makeScale(l.r,l.r,l.r).setPosition(l.x,l.y,l.z).premultiply(s.m);e=RKF_M.elements;}put(RKF_LUMP,e,Math.max(len3(e[0],e[1],e[2]),len3(e[4],e[5],e[6]),len3(e[8],e[9],e[10]))*1.05,l);}}
   if(L.length>RKF.max){L.sort((a,b)=>a.d-b.d);L.length=RKF.max;}return L;}
-// how far down the waves a rock's tail goes, and how far round it the wash (the shader's own, at the sea's most)
-const rkTail=o=>o.m*(RKF.tail[0]+RKF.tail[1])+1.5,RKF_W=RKF.wash[0]+RKF.wash[1]*1.4;
+// how far down the waves a rock's tail goes, and how far round it the wash and the ring (the shader's own, at the sea's most, RKF.hm: a square past that is not looked at, and foam that went on would be cut off along its edge)
+const rkTail=o=>o.m*(RKF.tail[0]+RKF.tail[1])+1.5,RKF_W=Math.max(RKF.wash[0]+RKF.wash[1]*1.4,(RKF.ring[0]+RKF.ring[1]*RKF.hm*1.25)*1.55*1.8);
 function rkBuild(){const S=RKF_S,p=player.pos,y=TIDE;if(S.v===CHUNK_V&&S.c===rockCache.size&&Math.abs(p.x-S.x)<RKF.move&&Math.abs(p.z-S.z)<RKF.move&&Math.abs(y-RKF_O.w)<RKF.tide)return;
   S.v=CHUNK_V;S.c=rockCache.size;S.x=p.x;S.z=p.z;const N=RKF.n,g=RKF.g,x0=(Math.floor(p.x/g)-N/2)*g,z0=(Math.floor(p.z/g)-N/2)*g,L=rkList(p.x,p.z,y),D=RKF_D,was=S.n;RKF_O.set(x0,z0,1/g,y);S.n=L.length;for(const o of S.L){const m=L.find(q=>q.s===o.s);if(m){m.h=o.h;m.up=o.up;}}S.L=L;if(!L.length&&!was)return;D.fill(0);S.cut=0;
   const W=RKF_WT,b8=v=>v<0?0:v>255?255:Math.round(v),u16=(v,q)=>{const u=Math.max(0,Math.min(65535,Math.round(v/(N*g)*65535)));D[q]=u>>8;D[q+1]=u&255;};
@@ -54,7 +54,7 @@ function nearH(x,z){const i=Math.round((x-NEAR_O.x)*NEAR_O.z*NEAR_N),j=Math.roun
 // rockFoam: at p on the water, y its height there: how much foam the rocks make (x), and how much of the breaker's own is left there (y). In shoreFoam's terms (atmosphere.js SHORE_GLSL): A, H, db, fr
 function rkfGLSL(){const F=(v,n)=>v.toFixed(n===undefined?3:n),N=RKF.n,T=TAU;return 'uniform sampler2D uRkT;uniform vec4 uRkO;\nvec4 rkT(vec2 q){return floor(texture2D(uRkT,(q+0.5)*vec2('+(1/N).toFixed(9)+','+(1/RKF_H).toFixed(9)+'))*255.0+0.5);}\n'+
   'vec2 rockFoam(vec2 p,float y,float t,float en,float far){if(uShore.x<=0.0||far>'+F(RKF.far[1],1)+')return vec2(0.0,1.0);vec2 q=(p-uRkO.xy)*uRkO.z;if(min(q.x,q.y)<0.0||max(q.x,q.y)>='+F(N,1)+')return vec2(0.0,1.0);vec4 id=rkT(floor(q));if(id.x<0.5)return vec2(0.0,1.0);'+
-  'float H=2.0*('+F(SH_SW)+'*(0.5+0.5*en)*(1.0+'+F(SH_GL)+'*max(uChop-1.0,0.0))+'+F(SH_CH)+'*min(uChop,1.0)*en),db=H*'+F(SHORE.zone[1]/0.78,4)+',hk=min(H/0.8,1.4),fo=0.0,kp=1.0,ns=0.6*shNoise(p*0.95+vec2(t*0.11,-t*0.08))+0.4*shNoise(p*2.4-vec2(t*0.05,t*0.13));'+
+  'float H=2.0*('+F(SH_SW)+'*(0.5+0.5*en)*(1.0+'+F(SH_GL)+'*max(uChop-1.0,0.0))+'+F(SH_CH)+'*min(uChop,1.0)*en),db=H*'+F(SHORE.zone[1]/0.78,4)+';H=min(H*('+F(RKF.calm)+'+'+F(1-RKF.calm)+'*smoothstep(0.25,1.0,uChop)),'+F(RKF.hm,1)+');float hk=min(H/0.8,1.4),fo=0.0,kp=1.0,ns=0.6*shNoise(p*0.95+vec2(t*0.11,-t*0.08))+0.4*shNoise(p*2.4-vec2(t*0.05,t*0.13));'+
   'for(int i=0;i<4;i++){float n=(i==0?id.x:i==1?id.y:i==2?id.z:id.w)-1.0;if(n<-0.5)break;float rw=floor((n+0.5)/'+F(RKF.per,1)+');vec2 o=vec2((n-rw*'+F(RKF.per,1)+')*'+F(RKF.w,1)+','+F(N,1)+'+rw);vec4 a=rkT(o),b=rkT(o+vec2(1.0,0.0));'+
   'vec2 c=vec2(a.x*256.0+a.y,a.z*256.0+a.w)*'+(N*RKF.g/65535).toFixed(9)+',d=p-uRkO.xy-c;float r=length(d),an=fract(atan(d.y,d.x)*'+(1/T).toFixed(8)+'+1.0)*'+F(RKF.k,1)+',k=min(floor(an),'+F(RKF.k-1,1)+');vec3 e=mix(rkT(o+vec2(2.0+k,0.0)).xyz,rkT(o+vec2(2.0+mod(k+1.0,'+F(RKF.k,1)+'),0.0)).xyz,an-k)*'+F(RKF.rs)+'-'+F(RKF.r0,1)+';float v=clamp((y-uRkO.w)*'+F(1/RKF.dl,4)+',-2.0,2.0),tp=y-uRkO.w+2.0-b.w*0.03125,s=r-(e.y+(v<0.0?e.y-e.x:e.z-e.y)*v)+max(tp,0.0)*(1.0+2.0*b.y*'+F(RKF.rs)+');'+
   'float wa=b.x*'+(T/256).toFixed(8)+',m=b.y*'+F(RKF.rs)+',dd=uRkO.w-(b.z*'+((SHORE.H[1]-SHORE.H[0])/255).toFixed(7)+'+('+F(SHORE.H[0],1)+')),up=smoothstep(-0.25,0.25,-tp);vec2 w=vec2(cos(wa),sin(wa));float al=dot(d,w),ac=abs(d.y*w.x-d.x*w.y),ww=0.5-0.5*al/max(r,0.01);'+
