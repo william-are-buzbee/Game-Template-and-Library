@@ -10,7 +10,6 @@ wcache
 world
 reach
 whirl
-lavafalls
 region
 ledges
 physics
@@ -30,6 +29,7 @@ stack
 forms
 oldshore
 lava
+lavafalls
 young
 small
 great

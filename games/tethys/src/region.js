@@ -773,6 +773,82 @@ function nlAt(L,x,z,h){const o=NL_O;o.h=h;o.n=o.bare=o.sub=o.sand=o.k=0;o.age=1.
   if(e0>-3.4&&cut<=0&&y<-1){const u=smooth(-3.4,-1,e0)*(1-o.n);o.n+=u;o.bare=lerp(o.bare,1,u);o.sub=lerp(o.sub,0.85,u);o.sand*=1-u;o.k=1;} // what has broken off its side lies along the foot, so the black ends on level ground and not half way up
   if(o.sand>0){o.sand*=smooth(-3.5,-6.5,y);if(o.sand>0)o.k=1;}
   o.h=y;return o;}
+// ---------- the lava falls (v11.NNN, ROCKS.md "Built: the lava falls") ----------
+// Flows that came over the great cliff of the big island and stopped, black on the old wall. The person, 31 Dec 2026, offered it as a landmark: "And I like your idea about the mountain with black lava, and I look forward to it."
+// What such a fall is, from Kīlauea's scarps (Pūlama Pali, Hōlei Pali): one channel comes to the lip, narrow. On the face it parts round islands of the old green ground (kīpuka), each long down the slope, and the strands run together again at the foot in a fan. From there it goes on over the plain
+// by the ground's own fall, and where that is the sea it builds a delta (NL). Some of it never got down: a finger that stopped on the face.
+// The places are chosen (LF.falls). What the lava does at each is its own ground's: the line is walked up and down the fall of the land (lfLine), and everything else is told along that line, by metres run from the lip, down the face as on the flat (s), and to its side (v).
+// Here is the ground of it, raised and black (lfAt, asked by sample()), so plants, bodies, the map and the far land have the lava too. The crust cut on it is lavafalls.js's.
+const LF={on:true,id:'m168',falls:[
+    {id:'great',at:[-20420,100],w:190,T:18,isl:4,drip:2,lobe:4,up:1500,sea:true,vault:[-30,60,215,56,8,76]}, // where it came over the rim; its measure, m (the skirt, below, is in these); how thick; how many islands stand in it, strands stopped on the face, tongues lie over it; from how far up; whether it got to the sea; the drained part of its crust: from where, at its full height by where, to its mouth where, how high over the wall it stands, how thick it is, half its width
+    {id:'second',at:[-20620,-880],w:74,T:11,isl:2,drip:2,lobe:2,up:1100,run:820},
+    {id:'far',at:[-21048,-4331],w:70,T:10,isl:2,drip:1,lobe:1,up:900,run:560}],
+  g:45,step:10,turn:0.35,back:110,  // the walk: over how many metres it feels the fall, its stride, how far it may turn at one, and how far back from the lip it is already headed over it
+  lip:1.4,foot:0.55,       // the slope that is the face, and the one that is its foot
+  skirt:[0.15,0.38,0.85,1.2,1.4,2,2.85,3.05,1.4,1.5], // half its width, in w: at its source, 0.6 of the way up, 160 m over the lip, at the lip, 0.3 and 0.7 down the face, at the foot, 110 and 460 m on, and at its end
+  isle:{at:[0.1,0.46],to:[0.72,1.06],g:[0.1,0.17],over:14}, // an island of the old ground: where down the face it begins and ends, half its width as a part of the skirt's; how far two strands lap where there is none
+  shell:{arc:[50,86],lev:0.42,q:[-1.03,-0.9,-0.5,0.02,0.48,0.88,1.03],k:0.72,sky:1.3,in:[0.200,0.122,0.090]}, // the crust: how many metres down the face one ring of it is from the next, how much higher a strand's sides stand; where across it its points are; how dark beside the other lava (black against an old wall), and the colour a hollow has inside: the gas that ran out through it burnt its iron red-brown
+  old:{rust:[0.43,0.295,0.2],moss:[0.325,0.365,0.2],to:[7.4,4.4],k:0.9}, // the old wall about a fall: rust where it is dry, moss down its seeps; to how many of the fall's widths, and how much of the wall's grey it covers
+  dark:0.68,               // how light the ground is that is this lava, beside the arm's, which has had longer in the sun
+  delta:{fan:{n:[6,6],r:[34,62],foot:[-5,-26],wide:[400,420],root:0.4},into:75}, // its delta: fingers, each as far out as the floor let it, with coves between (region.js NL.fan); how far in among a good reef its tongues go
+  under:0.4};              // how much of its thickness is the ground's own on the face, the crust lying over that
+const LF_0=[],LF_SQ=64,LF_Q=new Map(),LF_L={i:NaN,j:NaN,L:LF_0},LF_O={h:0,n:0,k:0},LF_P={x:0,z:0,dx:0,dz:0};
+let LF_C=null,LF_B=[1e9,1e9,-1e9,-1e9];
+// a value along the line by its knots [s, v, s, v, ...], eased between two
+function lfKnot(K,s){if(s<=K[0])return K[1];for(let i=2;i<K.length;i+=2)if(s<=K[i])return lerp(K[i-1],K[i+1],smooth(K[i-2],K[i],s));return K[K.length-1];}
+// the line: up from the lip by the steepest way for F.up m, straight down the face, and on by the fall of the land to the sea or to where it stopped; p [x, z, s, h], s the metres it has run from the lip, measured on the ground and not on the map
+function lfLine(F){const K=LF,D=K.step,H=sampleH,go=(sg,len,x,z,dx,dz)=>{let s=0;const P=[],set=dx===undefined;while(s<len){const g=K.g,gx=H(x+g,z)-H(x-g,z),gz=H(x,z+g)-H(x,z-g),l=Math.hypot(gx,gz)||1,f=s||!set?K.turn:1;dx=lerp(dx||0,-sg*gx/l,f);dz=lerp(dz||0,-sg*gz/l,f);const q=Math.hypot(dx,dz)||1;dx/=q;dz/=q;x+=dx*D;z+=dz*D;s+=D;const h=H(x,z);P.push([x,z,0,h]);if(h<0.5&&sg>0)break;}return P;};
+  // the lip: from where forty metres on fall more than so steeply, and not the edge of an old flow; the foot: the last place that falls half so fast. Across the face the lava falls straight
+  const Q=go(-1,300,F.at[0],F.at[1]).reverse().concat(go(1,900,F.at[0],F.at[1])),m=Q.length,fall=i=>(Q[i][3]-Q[Math.min(m-1,i+4)][3])/(4*D);let a=0;while(a<m-6&&!(fall(a)>K.lip&&fall(a+2)>K.lip))a++;let b=a;for(let i=a;i<Math.min(m-4,a+50);i++)if(fall(i)>K.foot)b=i+3;
+  let ux=Q[b][0]-Q[a][0],uz=Q[b][1]-Q[a][1];const L=Math.hypot(ux,uz);ux/=L;uz/=L;const X=[],back=K.back,x0=Q[a][0],z0=Q[a][1];for(let u=-back;u<=L+30;u+=D)X.push([x0+ux*u,z0+uz*u,0,H(x0+ux*u,z0+uz*u)]);const e=X[X.length-1],U=go(-1,F.up,X[0][0],X[0][1],-ux,-uz).reverse(),P=U.concat(X,go(1,F.sea?6000:F.run,e[0],e[1],ux,uz)),n=P.length,la=U.length+Math.round(back/D),lb=Math.min(n-1,la+Math.round(L/D)),p=new Float64Array(n*4);
+  for(let i=0;i<n;i++){p[i*4]=P[i][0];p[i*4+1]=P[i][1];p[i*4+2]=i?p[i*4-2]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1],P[i][3]-P[i-1][3]):0;p[i*4+3]=P[i][3];}const s0=p[la*4+2];for(let i=0;i<n;i++)p[i*4+2]-=s0;
+  return {p:p,n:n,top:p[la*4+3],low:p[lb*4+3],foot:p[lb*4+2],end:p[n*4-2],k:[la,lb]};}
+// how far down the face a height is: a wall's edge is not straight, so on the face a place is told by how far it is down it, and only on the level by how far it is along
+function lfDown(G,h){const p=G.p;let i=G.k[0],m=G.k[1];if(h>=p[i*4+3])return 0;if(h<=p[m*4+3])return G.foot;while(m-i>1){const k=(i+m)>>1;if(p[k*4+3]>h)i=k;else m=k;}return lerp(p[i*4+2],p[m*4+2],clamp((p[i*4+3]-h)/(p[i*4+3]-p[m*4+3]||1),0,1));}
+// where s, v is in the world, and the way the line runs there (its corners eased)
+function lfPos(G,s,v){const at=q=>{const p=G.p;let i=0,m=G.n-1;while(m-i>1){const k=(i+m)>>1;if(p[k*4+2]<=q)i=k;else m=k;}const t=clamp((q-p[i*4+2])/(p[i*4+6]-p[i*4+2]),0,1);return [lerp(p[i*4],p[i*4+4],t),lerp(p[i*4+1],p[i*4+5],t)];},p=at(s),a=at(s-25),b=at(s+25),l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,o=LF_P;o.dx=(b[0]-a[0])/l;o.dz=(b[1]-a[1])/l;o.x=p[0]-o.dz*v;o.z=p[1]+o.dx*v;return o;}
+// how wide a fall is: half of it at s, to either side of its middle, which wanders
+function lfHalf(G,s){return lfKnot(G.skirt,s);}
+const lfMid=(G,s)=>G.F.w*0.7*(vnoise(s/330+G.e,G.e*1.3)-0.5)*smooth(0,240,s);
+// half the width of an island at s: pointed where the lava parted over it, round where it met again
+function lfGap(I,G,s){const u=(s-I.a)/(I.b-I.a);return u<=0||u>=1?0:I.g*lfHalf(G,s)*Math.pow(Math.sin(Math.PI*Math.pow(u,0.82)),0.8);}
+// a strand's two sides at s: LF_E.o its middle, .w half its width. One of the face runs from one island to the next; one that stopped there narrows to its end
+const LF_E={o:0,w:0,l:1,r:1}; // .l and .r how free each side is: 0 where the next strand laps it
+function lfSides(G,t,s){const E=LF_E;E.l=E.r=1;if(t.k==='drip'){E.o=lfKnot(t.o,s)+t.m*2*(vnoise(s/90+t.e,t.e*1.3)-0.5)*smooth(-10,70,s);E.w=lfKnot(t.w,s)*(0.88+0.24*vnoise(s/60+t.e,3.1));return;}
+  const H=lfHalf(G,s),c=lfMid(G,s),n=(k,a)=>a*2*(vnoise(s/78+k*7.7,G.e+k)-0.5),K=LF.isle;let L=-H*G.al+n(1,H*0.1),R=H*G.ar+n(2,H*0.1);if(t.k==='face'){if(t.i>0){const I=G.isl[t.i-1],g=lfGap(I,G,s);L=I.p*H+(g>0?g+n(3+t.i,g*0.3):0)-K.over*smooth(K.over,0,g);E.l=smooth(0,16,g);}if(t.i<G.isl.length){const I=G.isl[t.i],g=lfGap(I,G,s);R=I.p*H-(g>0?g+n(9+t.i,g*0.3):0)+K.over*smooth(K.over,0,g);E.r=smooth(0,16,g);}}
+  E.o=c+(L+R)/2;E.w=(R-L)/2;}
+const lfO=(G,t,s)=>{lfSides(G,t,s);return LF_E.o;},lfW=(G,t,s)=>{lfSides(G,t,s);return LF_E.w;};
+// a fall: its line and its strands, made once
+function lfMake(F){if(F.g)return F.g;const was=NL_OFF;NL_OFF=1;const G=F.g=Object.assign(lfLine(F),{F:F,t:[],isl:[],kz:null}),h=mulberry(WB.hashString('fall:'+F.id)),rd=(a,b)=>a+(b-a)*h(),W=F.w,B=G.foot,E=G.end,up=F.up,Y=LF.skirt.map(v=>v*W);G.e=rd(0,200);G.al=rd(0.86,1);G.ar=rd(1,1.14);
+  G.kz=new Float64Array(G.n);for(let i=0;i<G.n;i++){let q=0,m=0;for(let j=Math.max(1,i-2);j<=Math.min(G.n-2,i+2);j++){q+=(G.p[j*4-1]-G.p[j*4+7])/Math.hypot(G.p[j*4+4]-G.p[j*4-4],G.p[j*4+5]-G.p[j*4-3]);m++;}q=m?q/m:0;G.kz[i]=Math.min(3.4,Math.sqrt(1+q*q));}
+  G.skirt=[-up,Y[0],-up*0.6,Y[1],-160,Y[2],0,Y[3],B*0.3,Y[4],B*0.7,Y[5],B,Y[6],B+110,Y[7],B+460,Y[8],Math.max(E,B+500),Y[9]];
+  // one dark sheet from the source to its end, and on the face islands of the old ground in it: uneven, pointed at the top
+  const K=LF.isle,n=F.isl;for(let i=0;i<n;i++){const p=-0.74+1.48*(i+0.5+0.5*(h()-0.5))/n,a=B*rd(K.at[0],K.at[1]);G.isl.push({p:p,a:F.vault&&Math.abs(p)*lfHalf(G,F.vault[2])<F.vault[5]*1.35?Math.max(a,F.vault[2]+18):a, /* none under the hollow: lava came out of it */ b:B*rd(K.to[0],K.to[1]),g:rd(K.g[0],K.g[1])*4/(n+2)});}
+  const T=(k,a,b,x)=>G.t.push(Object.assign({k:k,a:a,b:b,T:F.T,e:rd(0,200),i:0,o:null,w:null,m:0},x));T('road',-up,B*0.09,{});for(let i=0;i<=n;i++)T('face',-34,B+95,{i:i});T('road',B+40,E,{});
+  // and what never got down: it came over beside the rest and thinned out on the wall
+  const sd=h()<0.5?-1:1;for(let k=0;k<F.drip;k++){const c=k%2?-sd:sd,w=W*rd(0.2,0.34),o=c*W*(k<2?rd(1.95,2.3):rd(2.75,3.1)),b=B*[0.62,0.36,0.24][k]*rd(0.85,1.15);T('drip',-rd(300,460),b,{T:F.T*0.72,m:W*0.12,o:[-460,0,-300,o*0.3,-60,o*0.95,B*0.6,o*rd(1.0,1.2)],w:[-300,w*1.3,-40,w*1.35,b*0.3,w,b*0.62,w*0.72,b,w*0.16]});}
+  for(let s=-up;s<=E;s+=20){const m=lfHalf(G,s)*1.3+40;for(const c of [-1,1]){const q=lfPos(G,s,c*m);LF_B[0]=Math.min(LF_B[0],q.x);LF_B[1]=Math.min(LF_B[1],q.z);LF_B[2]=Math.max(LF_B[2],q.x);LF_B[3]=Math.max(LF_B[3],q.z);}}
+  for(const k of G.k){const x=G.p[k*4],z=G.p[k*4+1],m=W*LF.old.to[0]+40;LF_B[0]=Math.min(LF_B[0],x-m);LF_B[1]=Math.min(LF_B[1],z-m);LF_B[2]=Math.max(LF_B[2],x+m);LF_B[3]=Math.max(LF_B[3],z+m);}
+  NL_OFF=was;return G;}
+// all of them, the first time any ground is asked (region.js nlChoose, before the deltas, for one of these makes one)
+function lfAll(){if(!LF.on||LF_C)return;LF_C=[];LF_Q.clear();LF_L.i=NaN;LF_B=[1e9,1e9,-1e9,-1e9];for(const F of LF.falls){F.g=null;LF_C.push(lfMake(F));}
+  for(const G of LF_C){if(!G.F.sea)continue;const q=lfPos(G,G.end,0),r=v=>Math.round(v*10)/10;NL_C.push({id:'falls',fall:G.F.id,x:r(q.x),z:r(q.z),nx:Math.round(q.dx*1e4)/1e4,nz:Math.round(q.dz*1e4)/1e4,seed:'lava:fall:'+G.F.id,a:1e6,q:1,on:true,meet:true,into:LF.delta.into,fan:LF.delta.fan,rich:0,f:null,g:null});NL_BF=[q.x-900,q.z-900,q.x+900,q.z+900];}}
+// what of them may touch a square of the ground
+function lfHere(x,z){const K=LF_L,i=Math.floor(x/LF_SQ),j=Math.floor(z/LF_SQ);if(K.i===i&&K.j===j)return K.L;const key=(i+524288)*1048576+(j+524288);let L=LF_Q.get(key);if(!L){L=LF_0;const cx=(i+0.5)*LF_SQ,cz=(j+0.5)*LF_SQ,m=LF_SQ*0.71+LF.step;for(const G of LF_C){let a=-1,b=-1;for(let k=0;k<G.n;k++){const p=G.p,s=p[k*4+2];if(s<-G.F.up-40)continue;const q=m+G.F.w*7.4;if((p[k*4]-cx)**2+(p[k*4+1]-cz)**2<q*q){if(a<0)a=k;b=k;}}if(a>=0){if(L===LF_0)L=[];L.push([G,Math.max(0,a-1),Math.min(G.n-2,b)]);}}if(LF_Q.size>8192)LF_Q.clear();LF_Q.set(key,L);}K.i=i;K.j=j;K.L=L;return L;}
+// where a point of the ground at a height is along a fall: LF_S.s, .v, and .i the length of its line it is beside
+const LF_S={s:0,v:0,i:0};
+function lfOn(G,a,b,x,z,h){const p=G.p;let m=1e12,s=0,v=0,i=a;for(let k=a;k<=b;k++){const ax=p[k*4],az=p[k*4+1],ux=p[k*4+4]-ax,uz=p[k*4+5]-az,t=clamp(((x-ax)*ux+(z-az)*uz)/(ux*ux+uz*uz),0,1),dx=x-ax-ux*t,dz=z-az-uz*t,d=dx*dx+dz*dz;if(d<m){m=d;s=lerp(p[k*4+2],p[k*4+6],t);v=(ux*dz-uz*dx)>0?1:-1;i=k;}}
+  if(s>-LF.back&&s<G.foot+60){if(h>G.top-9)s=Math.min(s,0);else s=lerp(s,lfDown(G,h),smooth(G.low+4,G.low+22,h));}LF_S.s=s;LF_S.v=v*Math.sqrt(m);LF_S.i=i;}
+// the old wall about the falls (chunks.js terrainColor): how much of a cliff's grey is under rust and moss here; LF_OLD its colour
+const LF_OLD=[0,0,0];
+function lfOld(x,z,h){if(LF_C===null||NL_OFF!==0||x<LF_B[0]||x>LF_B[2]||z<LF_B[1]||z>LF_B[3])return 0;const K=LF.old;let o=0,s=0,v=0;for(const [G,a,b] of lfHere(x,z)){lfOn(G,a,b,x,z,h);const S=LF_S.s,V=LF_S.v,W=G.F.w,far=W*(K.to[0]-(K.to[0]-K.to[1])*vnoise(V/W/0.9+G.e,1.7))*0.94,len=G.foot*(0.5+1.05*vnoise(V/64+G.e,5.1))+200*smooth(3,2,Math.abs(V)/W);if(S<-60||S>G.foot+140)continue;
+    const w=smooth(far,far*0.72,Math.abs(V))*smooth(-60,0,S)*Math.min(smooth(G.foot+140,G.foot+20,S),smooth(len+90,len-90,S));if(w>o){o=w;s=S;v=V;}} // each streak runs down from the rim as far as its own water took it, so it has no edge of its own
+  if(o<=0)return 0;const m=smooth(0.46,0.64,0.7*vnoise(v/120+3,s/520)+0.3*vnoise(v/37,s/160+9)+0.2*smooth(120,420,s)-0.08);for(let i=0;i<3;i++)LF_OLD[i]=lerp(K.rust[i],K.moss[i],m);return o*K.k;}
+// how light the lava is that lies here, over the arm's: the falls' own, down to its delta, is younger and blacker
+function lfDark(x,z){return LF_C!==null&&(x>LF_B[0]&&x<LF_B[2]&&z>LF_B[1]&&z<LF_B[3]||x>NL_BF[0]&&x<NL_BF[2]&&z>NL_BF[1]&&z<NL_BF[3])?LF.dark:1;}
+// the lava at a point over the ground h: h the ground with it, n how much of it is lava, k over 0 where there is any
+function lfAt(L,x,z,h){const o=LF_O;o.h=h;o.n=o.k=0;for(const [G,a,b] of L){lfOn(G,a,b,x,z,h);const s=LF_S.s,v=LF_S.v,i=LF_S.i,j=5*(vnoise(x/31+7,z/31)-0.5)+2.4*(vnoise(x/9,z/9+5)-0.5),kz=G.kz[i],face=smooth(-60,-10,s)*smooth(G.foot+70,G.foot+10,s);let up=0,d0=-1e9;const on=s<0?smooth(G.top-22,G.top-9,h):1;if(on<=0)continue; /* above the lip it lies on the land, and not down the wall beside it */ for(const t of G.t){if(s<t.a||s>t.b+t.T)continue;lfSides(G,t,Math.min(s,t.b));const w=LF_E.w,o2=LF_E.o,e0=t.b-s,end=t.k==='drip'||t.k==='road'&&t.a>0,d=Math.min(w-Math.abs(v-o2),end?(e0+t.T)*(e0<w?1:9):1e6)+j-face*Math.min(5,w*0.1);if(end&&e0<w){const q=Math.max(0,w-e0),r=w-Math.hypot(q,v-o2)+j;if(r<=0)continue;}if(d>d0)d0=d;if(d<=0)continue;const u=Math.min(1,d/(t.T*0.75)),lv=0.3*smooth(Math.min(60,w*0.55),Math.min(22,w*0.2),d),r=t.T*(Math.sqrt(1-(1-u)*(1-u))*(0.8+lv)+0.12*(vnoise(x/23,z/23+t.e)-0.5))*(s<0?lerp(0.45,1,smooth(t.k==='drip'?-20:t.a,0,s)):1);if(r>up)up=r;}
+    if(d0<=0)continue;const n=smooth(0,1.6,d0)*on,y=h+on*up*lerp(1,LF.under,face)*lerp(1,kz,smooth(20,130,s));if(y>o.h)o.h=y;if(n>o.n)o.n=n;o.k=1;}return o;}
 // the records: shaped, the buried struck, the rest kept if their foot reaches the world; the floor's grid over the world and every kept record's land.
 // v11.106 (GLOBE §10.1 step 4, the world to ±WHALF): in two passes, so the old square's records are v11.102's to the bit — first the members
 // that reach the old square (HALF + 2 km, as v11.102–105 built them: the same list, order, rng and noise seeds), then the rest that reach the
