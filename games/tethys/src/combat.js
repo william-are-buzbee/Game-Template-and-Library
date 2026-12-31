@@ -278,6 +278,8 @@ function impact(a,b){const ma=massOf(a),mb=massOf(b),k=1/(ma+mb),vx=(a.vel.x*ma+
 function localToWorld(o,l,out){const e=o.g.matrix.elements;out.x=e[0]*l[0]+e[4]*l[1]+e[8]*l[2]+o.pos.x;out.y=e[1]*l[0]+e[5]*l[1]+e[9]*l[2]+o.pos.y;out.z=e[2]*l[0]+e[6]*l[1]+e[10]*l[2]+o.pos.z;return out;}
 function worldToLocal(o,w,out){const e=o.g.matrix.elements,s2=e[0]*e[0]+e[1]*e[1]+e[2]*e[2]||1,wx=w.x-o.pos.x,wy=w.y-o.pos.y,wz=w.z-o.pos.z;out[0]=(e[0]*wx+e[1]*wy+e[2]*wz)/s2;out[1]=(e[4]*wx+e[5]*wy+e[6]*wz)/s2;out[2]=(e[8]*wx+e[9]*wy+e[10]*wz)/s2;return out;}
 // the point on o's body (the axis of the nearest hit capsule) closest to w; o.pos if it has no shapes this frame
+// the point on the skin of o's capsule ci nearest to w
+function nearOn(o,ci,w,out){const c=o.shapesW[ci];edgeGap(w.x,w.y,w.z,w.x,w.y,w.z,c.ax,c.ay,c.az,c.bx,c.by,c.bz);const u=SS.t;out.set(c.ax+(c.bx-c.ax)*u,c.ay+(c.by-c.ay)*u,c.az+(c.bz-c.az)*u);const x=w.x-out.x,y=w.y-out.y,z=w.z-out.z,l=len3(x,y,z);if(l>1e-4){const k=Math.min(c.r,l)/l;out.x+=x*k;out.y+=y*k;out.z+=z*k;}return out;}
 function bodyPointNear(o,w,out){const W=o.shapesW;let bx=o.pos.x,by=o.pos.y,bz=o.pos.z,bd=1e9,bi=-1;
   if(W)for(let k=0;k<W.length;k++){const c=W[k],ex=c.bx-c.ax,ey=c.by-c.ay,ez=c.bz-c.az,l2=ex*ex+ey*ey+ez*ez;let qx=c.ax,qy=c.ay,qz=c.az;
     if(l2>1e-6){const tt=clamp(((w.x-c.ax)*ex+(w.y-c.ay)*ey+(w.z-c.az)*ez)/l2,0,1);qx+=ex*tt;qy+=ey*tt;qz+=ez*tt;}
@@ -296,17 +298,18 @@ function freshShapes(o){if(o===player||o.shapeF===frameNo)return;o.g.position.co
 const CLAMP=0.9;
 function fatal(h){const a=h.a,b=h.b;if(b===player?playerGone()||crvSafe()||player.withdrawn:b.def.hp>=1e8)return false;if(h.k<1||losable(b,partUnder(b,h.ci)))return false;const rho=rhoOf(a);
   return opens(b,h.ci,h.at,h.edge,rho,h.dp>=0?h.dp:pointDepth(a),localToWorld(a,h.la,HP2),false)||(h.edge!=='point'&&(b.eaten||0)+pieceShare(b,rho)>=TORN);}
-function startHold(a,b,hit,dp){ // hit (v11.NNN, weapons.js WH): where a drawn weapon met it — the hold is there, with nothing to draw in; dp: how deep a point is in it (-1: by its length, pointDepth)
+function startHold(a,b,hit,dp,eat){ // hit (v11.NNN, weapons.js WH): where a drawn weapon met it — the hold is on that part, and the claws draw it in (wpnGrip); dp: how deep a point is in it (-1: by its length, pointDepth); eat: small enough to be eaten when it is at the mouth (2: whole)
   const g=gripOf(a);if(!g||a.hold)return null;const K=GRIP[g.kind];
   freshShapes(a);freshShapes(b);
-  const wa=hit?T1.set(hit.x,hit.y,hit.z):localToWorld(a,g.at,T1),wq=hit?T2.copy(T1):bodyPointNear(b,wa,T2),ci=hit?hit.ci:bpIdx,rW=b.shapesW&&b.shapesW[ci]?b.shapesW[ci].r:0; // the axis point of the nearest capsule, and the surface point toward the mouth (v11.92: the joint is on the skin)
+  const wa=hit?T1.set(hit.x,hit.y,hit.z):localToWorld(a,g.at,T1),claw=hit&&!(dp>=0),wq=claw?nearOn(b,hit.ci,localToWorld(a,g.at,T3),T2):hit?T2.copy(T1):bodyPointNear(b,wa,T2),ci=hit?hit.ci:bpIdx,rW=b.shapesW&&b.shapesW[ci]?b.shapesW[ci].r:0; // the axis point of the nearest capsule, and the surface point toward the mouth (v11.92: the joint is on the skin)
   if(!hit){let dx=wa.x-wq.x,dy=wa.y-wq.y,dz=wa.z-wq.z;const dl=len3(dx,dy,dz);if(dl>1e-4&&rW>0){wq.x+=dx/dl*rW;wq.y+=dy/dl*rW;wq.z+=dz/dl*rW;}}
-  const wb=wq,lb=worldToLocal(b,wb,[0,0,0]),reach0=len3(wa.x-wb.x,wa.y-wb.y,wa.z-wb.z); // the gap the grip was taken across (v11.184; the player's too, v11.486: to v11.481 what you took hold of was at your mouth in one frame): the reel draws it in (GRIP reel)
+  const wb=wq,lb=worldToLocal(b,wb,[0,0,0]),reach0=hit?0:len3(wa.x-wb.x,wa.y-wb.y,wa.z-wb.z); // the gap the grip was taken across (v11.184; the player's too, v11.486: to v11.481 what you took hold of was at your mouth in one frame): the reel draws it in (GRIP reel)
   const edge=edgeOf(a),cover=coverAt(b,ci); // what the hold is on and what the edge can do there (v11.54; v11.93: the ratio k, the saw the shake works up)
-  const h={a:a,b:b,K:K,kind:g.kind,la:hit?worldToLocal(a,wa,[0,0,0]):g.at.slice(),lb:lb,len:reach0,biteT:K.cd,load:0,pull:0,t:0,ci:ci,edge:edge,cover:cover,k:thruK(a,b,ci,cover),saw:1,thru:'',calm:0,tear:0,swallowT:0,swallowD:0,pinned:false,stingT:stings(b)&&(g.kind==='jaw'||g.kind==='arms')&&massOf(a)<STING.mass*massOf(b)?STING.t:0,placed:false,bit:false,near:false,doom:false,dp:dp===undefined?-1:dp,fix:hit&&b!==player?wpnLay(a,b):null,at:V3().copy(wb)}; // the states (v11.55): subdued by the stamina (v11.93) unless the held tears free; a spined slowblood stings the mouth or arms on it
+  const h={a:a,b:b,K:K,kind:g.kind,la:hit?worldToLocal(a,wb,[0,0,0]):g.at.slice(),lb:lb,len:reach0,biteT:K.cd,load:0,pull:0,t:0,ci:ci,edge:edge,cover:cover,k:thruK(a,b,ci,cover),saw:1,thru:'',calm:0,tear:0,swallowT:0,swallowD:0,pinned:false,stingT:stings(b)&&(g.kind==='jaw'||g.kind==='arms')&&massOf(a)<STING.mass*massOf(b)?STING.t:0,placed:false,bit:false,near:!!hit,doom:false,dp:dp===undefined?-1:dp,fix:hit&&b!==player?wpnLay(a,b):null,wpn:claw?a.wpn:null,eat:eat||0,at:V3().copy(hit?wa:wb)}; // the states (v11.55): subdued by the stamina (v11.93) unless the held tears free; a spined slowblood stings the mouth or arms on it
   h.thru=thruOf(a,b,ci,cover);
   if(h.fix)b.clasp=true; // in a drawn weapon it keeps the way it lay when it was taken (weapons.js wpnFix), and what carries it along does not turn it
   holds.push(h);a.hold=h;b.held=(b.held||0)+1;impact(a,b);
+  if(eat){h.biteT=1e9;hitFx(b,a,h.at,3);return h;} // the mouth has it when it is there
   if(g.kind==='arms')thump(0.3,90,40,b===player?null:wb,0.8,0.06);else if(a!==player&&fatal(h)){h.doom=true;h.biteT=CLAMP;thump(0.45,80,35,b===player?null:wb,1,0.08);}else afterBite(h,biteOn(h,false)); // the clamp is a jaw's or claws' first bite (v11.91: through the covering or a bruise); the arms only take hold
   return holds.indexOf(h)>=0?h:null;
 }
@@ -317,10 +320,11 @@ function releaseAll(o){for(let i=holds.length-1;i>=0;i--){const h=holds[i];if(h.
 function combatBite(a,b,hit){
   if(b===player){if(playerGone())return;if(player.withdrawn){a.bored++;return;}}
   else{if(!b.alive)return;if(b.def.hp>=1e8){a.bored++;return;}
-    const sw=swallows(a,b);if(b.def.hp<=1||sw){kill(b,a,sw);dropTarget(a,6);return;}} // forage dies at the touch; a slowblood gulps what fits its gape (v11.55)
+    const sw=swallows(a,b);if(b.def.hp<=1||sw){if(hit&&!a.hold&&startHold(a,b,hit,-1,sw?2:1))return;kill(b,a,sw);dropTarget(a,6);return;}} // forage dies at the touch; a slowblood gulps what fits its gape (v11.55)
   if(!gripOf(a)){bruise(b,a,b.pos);return;}
   if(edgeOf(a)==='ram'){blow(b,a);dropTarget(a,RAM.cool);return;} // the blow (v11.66, RAM)
   if(a.hold){if(a.hold.b===b)return;releaseHold(a.hold);}
+  if(hit&&!wpnRound(a.wpn,b,hit.ci)){clawBlow(a,b);return;} // too thick to be got round: cut, or knocked
   startHold(a,b,hit,-1);
 }
 const HP1=V3(),HP2=V3(),HV=V3();
@@ -334,7 +338,7 @@ function updateHolds(dt){
     const h=holds[i],a=h.a,b=h.b,K=h.K;h.t+=dt;
     // does the hold stand? the holder must still want the held (the AI's target), both must be alive, the player's key held
     let drop=false;
-    if(a===P){if(P.dead||mode!=='play'||!P.grabKey||P.withdrawn)drop=true;}else if(!a.alive||a.target!==b)drop=true;
+    if(a===P){if(P.dead||mode!=='play'||!P.grabKey&&!h.eat||P.withdrawn)drop=true;}else if(!a.alive||a.target!==b)drop=true;
     if(b===P){if(P.dead||mode!=='play')drop=true;}else if(!b.alive)drop=true;
     if(drop){releaseHold(h);continue;}
     if(b===P){const cv=coverAt(P,h.ci);if(cv!==h.cover){h.cover=cv;h.k=thruK(a,P,h.ci,cv);h.thru=thruOf(a,P,h.ci,cv);}} // v11.75: the player's covering follows its state while held — shut under the jaws, or hardened in them
@@ -370,7 +374,7 @@ function updateHolds(dt){
     // the states, near or far (v11.55, COMBAT.md §2–3; v11.93 §10.4): the sting lets the holder go; a ringmouth about to be subdued drops the held arm; a
     // body whose struggle has stayed under the grip for SUBDUE.t (a paralysed one at once) is subdued, and the placed act follows (the swallow, or the hunter
     // that can do nothing where it holds lets go); a swallow under way ends in the mouth
-    if(!h.doom){const at=h.near?h.at:b.pos;
+    if(!h.doom&&!h.eat){const at=h.near?h.at:b.pos;
       if(h.stingT>0){h.stingT-=dt;if(h.stingT<=0){stung(a,b,at);releaseHold(h);continue;}}
       const para=(b===P?P.paraT:b.paraT)>0;
       if(!h.pinned&&(para||h.calm>=SUBDUE.t*0.7)&&a!==P&&h.kind!=='arms'&&canDropArm(b)){autotomy(h);continue;}
