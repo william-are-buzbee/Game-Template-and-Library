@@ -10,3 +10,9 @@
 - **The run-up** is a stand-in till the third map: the edge goes up the shore with the long swell and back, and dies out over a flat.
 - **The edge itself** is a finer sheet of water of its own. The sea's sheet has its points 6 m apart at 30 m from the eye, and cut through the sand in blocks.
 - **One answer for all:** the body, the animals, the water drawn, the fog on what stands in it, the rafts and the canopies.
+
+**What it cost.** COSTGPU The map is found again when a cell comes or goes: 19 ms in all, over 19 frames, the dearest slice about 3 ms, on a busy machine; the near map it takes the place of was 4.7 ms in one frame. With nothing to do it is under a thousandth of a millisecond a frame. Asking the water's height at a point (`waveH`: bodies, animals) is about 15% dearer, 1.42–1.47 → 1.65–1.73 µs. The texture is 1.85 MB where the near map's was 0.23.
+
+**Checked.** test/reach.js, new, on both tiers: whatever is wet is wet all the way back to the sea, at every tide tried; a pool stands at its lip; every square of the map is drawn by one sheet or the other, and by both only within the overlap. Beside it, on this code: RAN. Looked at: the person's own view at low tide and at four moments of the tide coming in over the spit, at dusk's place by day, and from under the water at high tide.
+
+**Unseen, ask in this order:** the seam between the two sheets while the waves move, which stills do not show; whether the edge going up and down the sand reads as water or as a sheet sliding; whether a pool joining the sea jumps; frame time on the person's own machine.
