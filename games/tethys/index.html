@@ -285,7 +285,7 @@ body.crvcam #compass,body.crvcam #biome{opacity:0!important}
 <div id="holdline"><i></i></div>
 <canvas id="spark" class="layer"></canvas>
 <div id="stats"></div>
-<script>window.TETHYS_BUILD={v:"v11.478",wh:"45150387b59c7174"};</script>
+<script>window.TETHYS_BUILD={v:"v11.480",wh:"df171969065c49c0"};</script>
 <script>
 // loader.js — the page's loader, in tethys.html only, outside the game's bundle and before it: three.js and the world cache fetched side by side, then the
 // game. Since v11.215 (three.js-ready) three.js is loaded as a module — every release after r160 is only that — with import(); its exports are copied onto
@@ -5787,6 +5787,10 @@ const G={
   // throat; two: its outside as well, a cup, shut from every side. Named, so the seat takes it with the open solid it shuts (creatures_spec.js seatRun)
   pit:(p,d,s,two)=>{s=geoLk(s||8,3);const g=new THREE.BufferGeometry(),P=[],h=p.length>3?p[3]:p[0],y=p[2]||0;for(let i=0;i<s;i++){const a=i*(1/s)*Math.PI*2,b=(i+1)*(1/s)*Math.PI*2,A=[p[0]*Math.sin(a),p[1],h*Math.cos(a)-y],B=[p[0]*Math.sin(b),p[1],h*Math.cos(b)-y],C=[0,p[1]-d,-y];
     P.push(C[0],C[1],C[2],A[0],A[1],A[2],B[0],B[1],B[2]);if(two)P.push(C[0],C[1],C[2],B[0],B[1],B[2],A[0],A[1],A[2]);}g.name='pit';g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));return g;},
+  // an eye, r wide, looking along y (v11.480; EYE_FORM): what each face is goes with it, for eyeTint
+  eye:(r,f)=>{const F=EYE_FORM[f],s=geoLk(F.n,3),g=new THREE.BufferGeometry(),P=[],K=[],at=(k,i)=>{const a=i/s*Math.PI*2,q=F.p[k];return [q[0]*r*Math.sin(a),q[1]*r,q[0]*r*Math.cos(a)];};
+    for(let k=0;k<F.k.length;k++)for(let i=0;i<s;i++){const a=at(k,i),b=at(k,i+1),c=at(k+1,i+1),d=at(k+1,i);P.push(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2]);K.push(F.k[k]);if(F.p[k+1][0]>0){P.push(a[0],a[1],a[2],c[0],c[1],c[2],d[0],d[1],d[2]);K.push(F.k[k]);}}
+    g.name='eye';g.userData={k:K,r:r,cap:f==='cap',lens:null};g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));return g;},
   // a quad a-b-c-d (each [x,y,z]) seen from both sides: four triangles, no index (the webs and the tail fans)
   quad:(a,b,c,d)=>{const g=new THREE.BufferGeometry(),P=[];const tri=(p,q,r)=>P.push(p[0],p[1],p[2],q[0],q[1],q[2],r[0],r[1],r[2]);tri(a,b,c);tri(a,c,d);tri(c,b,a);tri(d,c,a);g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));return g;}
 };
@@ -5852,21 +5856,30 @@ function merge(parts){
   if(T!==null)T.list.push({n:parts.length,pos:pos.slice(),nor:nor.slice(),col:col.slice()}); // v11.149: recording — a copy, before any caller writes into it
   return geo;
 }
-function eyes(P,x,y,z,r,c,pc){
-  P.push(part(G.sph(r,6,5),x,y,z,c));P.push(part(G.sph(r,6,5),-x,y,z,c));
-  if(pc){P.push(part(G.sph(r*0.45,5,4),x+r*0.55,y,z+r*0.5,pc));P.push(part(G.sph(r*0.45,5,4),-x-r*0.55,y,z+r*0.5,pc));}
-}
-// A ring of n small eyes round the z axis at z, R from it (PLANET: a ringmouth prey form's mantle ring). phase in turns.
-function eyeRing(P,n,z,R,r,c,phase,sy,y0){for(let i=0;i<n;i++){const a=(i+(phase||0))/n*TAU;P.push(part(G.sph(r,5,4),Math.cos(a)*R,(y0||0)+Math.sin(a)*R*(sy||1),z,c));}}
-// A stalked eye (PLANET: hingeshells): a stalk from (x,y,z) along dir (a Vector3, any length) for len, the eye at its end.
-// The forward eye cluster of a ringmouth predator (CLADES): n (3 or 5) pupiled eyes on a knuckle at (0,y,z) of radius R, the
-// pair at the sides, one above, two more between for five. Pupils forward: they show where it looks.
-function eyeCluster(P,n,y,z,R,r,c,pc,mantle){
-  P.push(part(G.sph(R,6,5),0,y,z,mantle,{s:[1.4,0.75,1]}));
-  const at=(x,yy,zz,rr)=>{P.push(part(G.sph(rr,6,5),x,yy,zz,c));P.push(part(G.sph(rr*0.45,5,4),x,yy,zz+rr*0.6,pc));};
-  at(R*0.85,y+R*0.25,z+R*0.55,r);at(-R*0.85,y+R*0.25,z+R*0.55,r);at(0,y+R*0.7,z+R*0.5,r*0.75);
-  if(n>3){at(R*0.5,y+R*0.65,z+R*0.55,r*0.6);at(-R*0.5,y+R*0.65,z+R*0.55,r*0.6);}
-}
+// ---------- the eye (v11.480): one for every animal ----------
+// The person, 31 December 2026, on a mock-up of it: "Yes that works because black makes more sense evolutionarily and makes them less immediately
+// empathetic." And before: "Animal eyes should not have white sclera"; "the bug eyes feel like they're from earth. A more serious tone for the
+// animals is in." So an eye is black, a low lens in a shallow socket in the skin, nothing round it paler than the skin: no ball, no iris, no
+// pupil, no lobe that carries it forward. It is hard to read, which is the point: where an animal looks is where its head is turned.
+// Eight places made eyes to v11.478, each its own balls; all of them call eye() or stalkEye() now. An eye is put down where its builder means it,
+// looking the way it means, and is set into the skin there afterwards (creatures_spec.js eyesIn), which is also where its lip gets the skin's colour.
+const EYE_C=[0.018,0.018,0.022]; // every coat's `eye`
+const EYES={
+  max:0.145, // m: the widest any eye is built, to its lip (29 cm across): a giant squid's are 27 and an ichthyosaur's were 25, and nothing that sees by lenses gains by more. The roster's own are less, so that the largest of a kind (VARIETY) keeps under it too
+  big:0.05, // m: from here up a lens has a second ring of faces and a socket wall, and an animal's chief eyes at any size; under it a dark dish
+  glint:[0.07,0.08,0.085], // the one face of a big eye's lens that looks most upward: the light on it, wet. The rest is the coat's `eye`
+  lip:0.72,wall:0.34 // the skin's colour on the lip, and on the wall of the socket inside it
+};
+// its outline from the skin in: [out, up] in radii, and what each ring of faces between two of them is (0 the lip, 1 the socket's wall, 2 the lens)
+const EYE_FORM={big:{p:[[1.32,-0.55],[1,0.13],[0.87,0.01],[0.5,0.1],[0,0.13]],k:[0,1,2,2],n:7},dish:{p:[[1.3,-0.5],[1,0.1],[0,0.05]],k:[0,2],n:5},cap:{p:[[1,-0.15],[0.94,0.38],[0.55,0.72],[0,0.82]],k:[2,2,2],n:5}};
+const EYE_W=[1,1,1]; // an eye's colours are its geometry's own
+// an eye at (x,y,z) that looks along (dx,dy,dz), r its radius in the body's units. o: ctx (the scale and the coat); f: 'big', a chief one, or 'cap', a stalk's end
+function eye(P,o,x,y,z,dx,dy,dz,r,f){const R=Math.min(r,EYES.max/o.s),p=part(G.eye(R,f||(R*o.s>=EYES.big?'big':'dish')),x,y,z,EYE_W,{dir:V3(dx,dy,dz)});if(p.m)eyeTint(p,palk(o.pal,'top','mantle','flesh')||EYE_W,o.pal.eye);P.push(p);}
+// an eye's faces coloured: the lip as the skin round it, the lens dark, its one wet face the one that looks most up and forward
+function eyeTint(p,skin,lens){const g=p.g,U=g.userData,a=g.attributes.position.array,n=a.length/9,C=new Float32Array(a.length),e=p.m.elements;let top=-1,best=-Infinity;if(lens||!U.lens)U.lens=lens||EYE_C;
+  for(let i=0;i<n;i++){if(U.k[i]!==2||n<20)continue;const o=i*9,ux=a[o+3]-a[o],uy=a[o+4]-a[o+1],uz=a[o+5]-a[o+2],vx=a[o+6]-a[o],vy=a[o+7]-a[o+1],vz=a[o+8]-a[o+2],nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,q=((e[1]*nx+e[5]*ny+e[9]*nz)+0.35*(e[2]*nx+e[6]*ny+e[10]*nz))/(Math.hypot(nx,ny,nz)||1);if(q>best+1e-6){best=q;top=i;}}
+  for(let i=0;i<n;i++){const k=U.k[i],c=k===2?(i===top?EYES.glint:U.lens):skin,m=k===2?1:k===1?EYES.wall:EYES.lip;for(let j=0;j<9;j+=3){C[i*9+j]=c[0]*m;C[i*9+j+1]=c[1]*m;C[i*9+j+2]=c[2]*m;}}
+  g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));}
 // A helical band over a merged geometry: vertices between zA and zB coloured c1 or c2 by a stripe that winds `turns` times along
 // the length (the ortho's shell: bands as a screw, not rings). Returns the geometry, for a part with a white colour.
 function helix(geo,c1,c2,zA,zB,turns){
@@ -5874,7 +5887,8 @@ function helix(geo,c1,c2,zA,zB,turns){
   for(let i=0;i<pa.length;i+=3){const x=pa[i],y=pa[i+1],z=pa[i+2];if(z<zA||z>zB)continue;const u=(Math.atan2(y,x)/TAU+(z-zA)/(zB-zA)*turns)%1,b=((u+1)%1)<0.5;const c=b?c1:c2;ca[i]=c[0];ca[i+1]=c[1];ca[i+2]=c[2];}
   return geo;
 }
-function stalkEye(P,x,y,z,dir,len,rs,re,cs,ce){const d=dir.clone().normalize();P.push(part(G.cyl(rs*0.75,rs,len,5),x+d.x*len/2,y+d.y*len/2,z+d.z*len/2,cs,{dir:d}));P.push(part(G.sph(re,6,5),x+d.x*len,y+d.y*len,z+d.z*len,ce));}
+// A stalked eye (PLANET: hingeshells): a stalk from (x,y,z) along dir (a Vector3, any length), len long and rs thick, its end the eye, re wide
+function stalkEye(P,o,x,y,z,dir,len,rs,re,cs){const d=dir.clone().normalize();P.push(part(G.cyl(rs,rs*1.15,len,5),x+d.x*len/2,y+d.y*len/2,z+d.z*len/2,cs,{dir:d}));eye(P,o,x+d.x*len,y+d.y*len,z+d.z*len,d.x,d.y,d.z,re,'cap');}
 // n arms on a ring, each a chain of segs tapering boxes. The chains are simulated by physics.js (simChain) and skinned into
 // ONE mesh for the whole ring (a rig): the arms bend, lag, collide and wrap for real. Each frame the creature's anim sets
 // the swim pose with ringPose (the chains' rest), then stepRigs moves them. o: flat (ring around y, arms radial along the
@@ -6253,53 +6267,53 @@ function midVariants(id,build){const geos=[];GEO_LK=0.5;JMID.on=true;JMID.n=0;tr
 // armRing/makeRig, posed by anim (ringPose/tailPose) and stepped by physics.js after the body has moved.
 // ---------- palettes ----------
 const PAL={
-  softP:{mantle:[0.36,0.52,0.50],belly:[0.64,0.74,0.70],ridge:[0.26,0.40,0.40],arm:[0.42,0.56,0.53],mouth:[0.05,0.06,0.07],eye:[0.80,0.84,0.76],pupil:[0.04,0.04,0.05]},
-  finP:{top:[0.17,0.30,0.35],belly:[0.78,0.82,0.80],mouth:[0.06,0.04,0.04],band:[0.30,0.14,0.10],plate:[0.14,0.24,0.28],eye:[0.06,0.06,0.07]},
-  coilP:{shell:[0.90,0.82,0.66],band:[0.62,0.30,0.20],flesh:[0.42,0.56,0.54],belly:[0.62,0.72,0.68],mouth:[0.05,0.06,0.07],eye:[0.80,0.84,0.76],pupil:[0.04,0.04,0.05]},
-  arrow:{mantle:[0.46,0.60,0.60],belly:[0.72,0.80,0.76],ridge:[0.34,0.48,0.48],arm:[0.52,0.64,0.62],mouth:[0.05,0.06,0.07],eye:[0.82,0.86,0.80],pupil:[0.04,0.04,0.05]},
-  soarer:{mantle:[0.20,0.30,0.34],belly:[0.80,0.85,0.82],ridge:[0.13,0.20,0.23],arm:[0.15,0.23,0.27],web:[0.27,0.38,0.41],thru:[0.50,0.80,0.94],mouth:[0.05,0.06,0.07],eye:[0.84,0.86,0.76],pupil:[0.04,0.04,0.05]}, // v11.371: dark above against the sea, pale below against the sky, as the birds that fish in clear water are
-  darter:{top:[0.20,0.30,0.42],belly:[0.75,0.80,0.82],mouth:[0.06,0.04,0.04],band:[0.28,0.14,0.10],eye:[0.05,0.05,0.06]},
-  grazer:{top:[0.42,0.40,0.33],belly:[0.72,0.70,0.62],mouth:[0.06,0.04,0.04],band:[0.30,0.16,0.10],plate:[0.34,0.32,0.26],eye:[0.06,0.05,0.05]},
-  veil:{top:[0.22,0.28,0.30],belly:[0.42,0.50,0.50],web:[0.30,0.38,0.40],ridge:[0.16,0.22,0.24],mouth:[0.04,0.05,0.06],eye:[0.72,0.76,0.70]},
-  great:{shell:[0.36,0.40,0.26],band:[0.18,0.17,0.12],flesh:[0.28,0.38,0.36],belly:[0.40,0.48,0.46],mouth:[0.04,0.05,0.06],eye:[0.76,0.80,0.72],pupil:[0.04,0.04,0.05]},
-  ridge:{top:[0.11,0.15,0.19],belly:[0.45,0.50,0.48],mouth:[0.06,0.04,0.04],band:[0.32,0.13,0.09],plate:[0.09,0.12,0.15],eye:[0.04,0.04,0.05]},
-  ortho:{shell:[0.86,0.83,0.72],band:[0.30,0.26,0.24],flesh:[0.32,0.46,0.44],belly:[0.46,0.58,0.55],mouth:[0.04,0.05,0.06],eye:[0.80,0.84,0.76],pupil:[0.04,0.04,0.05]},
-  plumb:{shell:[0.80,0.70,0.63],band:[0.32,0.19,0.17],flesh:[0.30,0.44,0.43],belly:[0.44,0.56,0.54],mouth:[0.04,0.05,0.06],eye:[0.80,0.84,0.76],pupil:[0.04,0.04,0.05]}, // v11.223: a rose shell under a dark helix, to tell from the ortho's cream at a distance (v11.223.1: paler, 0.66 to 0.80 — it read dark against the rock at 70 m)
-  quill:{shell:[0.40,0.36,0.20],band:[0.22,0.18,0.08],flesh:[0.30,0.40,0.34],belly:[0.46,0.52,0.44],mouth:[0.04,0.05,0.06],eye:[0.80,0.84,0.76],pupil:[0.04,0.04,0.05]}, // v11.227: the weed's olive under a darker helix — a stalk among stalks
-  hoop:{top:[0.20,0.23,0.26],belly:[0.66,0.64,0.58],mouth:[0.10,0.08,0.08],band:[0.14,0.13,0.14],plate:[0.24,0.26,0.28],eye:[0.70,0.72,0.74]}, // v11.227: open water's slate over a pale belly, the iron's rust in the dark of the mouth
-  eel:{top:[0.20,0.28,0.14],belly:[0.55,0.60,0.40],fin:[0.32,0.42,0.18],mouth:[0.06,0.04,0.04],band:[0.30,0.15,0.09],eye:[0.05,0.05,0.04]},
-  lurker:{top:[0.34,0.38,0.40],belly:[0.5,0.52,0.52],ridge:[0.26,0.30,0.32],mouth:[0.05,0.06,0.07],eye:[0.80,0.84,0.76],pupil:[0.04,0.04,0.05]},
-  abyss:{top:[0.05,0.06,0.09],belly:[0.22,0.25,0.28],mouth:[0.06,0.04,0.04],band:[0.24,0.10,0.08],plate:[0.04,0.05,0.07],eye:[0.02,0.02,0.03]},
-  glim:{top:[0.62,0.72,0.72],belly:[0.84,0.88,0.86],mouth:[0.06,0.04,0.04],band:[0.30,0.15,0.10],eye:[0.06,0.06,0.07]},
-  scuttle:{top:[0.44,0.31,0.22],belly:[0.62,0.52,0.40],leg:[0.36,0.26,0.18],joint:[0.74,0.66,0.44],eye:[0.08,0.08,0.08]},
-  // by blood (PLANET): ringmouths copper (grey-green, teal; a pale iris and a black pupil), slowbloods iron (rust, red-brown; a
-  // silver-grey eye), hingeshells pale (yellow-green joints, the machine look; black beads). No eye is bright: nothing glows
-  // (v11.8, the person: eyeshine is a reflection and there is no light to reflect down there)
-  rasp:{shell:[0.90,0.84,0.70],band:[0.60,0.36,0.24],flesh:[0.40,0.54,0.52],mouth:[0.12,0.11,0.10],eye:[0.10,0.11,0.13]},
-  watcher:{top:[0.26,0.50,0.48],belly:[0.56,0.70,0.66],ridge:[0.20,0.40,0.40],mouth:[0.05,0.06,0.07],eye:[0.82,0.86,0.78],pupil:[0.04,0.04,0.05]},
-  pall:{top:[0.05,0.06,0.07],belly:[0.10,0.12,0.13],web:[0.11,0.13,0.14],mouth:[0.03,0.03,0.04],eye:[0.78,0.80,0.74]},
-  needle:{top:[0.40,0.28,0.20],belly:[0.82,0.78,0.68],mouth:[0.06,0.04,0.04],band:[0.30,0.13,0.09],plate:[0.34,0.24,0.17],eye:[0.05,0.05,0.05]},
-  basker:{top:[0.09,0.08,0.08],belly:[0.30,0.24,0.20],rust:[0.52,0.22,0.10],mouth:[0.06,0.04,0.04],band:[0.38,0.14,0.08],plate:[0.16,0.12,0.11],eye:[0.03,0.03,0.03]},
-  stone:{top:[0.14,0.13,0.12],belly:[0.28,0.26,0.24],plate:[0.26,0.25,0.22],band:[0.30,0.14,0.10],jaw:[0.22,0.20,0.18],eye:[0.05,0.05,0.05]},
-  crusher:{top:[0.36,0.20,0.14],belly:[0.66,0.56,0.46],plate:[0.50,0.30,0.20],mouth:[0.06,0.04,0.04],band:[0.30,0.12,0.08],jaw:[0.80,0.78,0.70],eye:[0.05,0.04,0.04]},
-  trap:{top:[0.56,0.24,0.14],belly:[0.72,0.50,0.36],joint:[0.82,0.74,0.42],claw:[0.24,0.12,0.08],eye:[0.06,0.06,0.06]},
-  hook:{top:[0.22,0.20,0.16],belly:[0.34,0.32,0.26],joint:[0.82,0.80,0.62],eye:[0.05,0.05,0.05]},
-  tread:{top:[0.36,0.36,0.28],rim:[0.48,0.46,0.34],belly:[0.56,0.52,0.42],leg:[0.42,0.40,0.30],joint:[0.66,0.64,0.46],eye:[0.10,0.10,0.10]},
-  picker:{top:[0.68,0.68,0.58],joint:[0.86,0.86,0.72],eye:[0.10,0.10,0.10]},
-  flicker:{top:[0.84,0.86,0.78],belly:[0.84,0.86,0.78],joint:[0.84,0.86,0.78],gut:[0.50,0.44,0.34],eye:[0.04,0.04,0.04]},
-  hose:{top:[0.62,0.66,0.52],belly:[0.80,0.82,0.70],flap:[0.55,0.62,0.50],joint:[0.82,0.78,0.42],claw:[0.24,0.22,0.16],eye:[0.06,0.06,0.06]},
-  sickle:{top:[0.16,0.15,0.13],belly:[0.34,0.32,0.26],flap:[0.28,0.26,0.20],joint:[0.78,0.70,0.30],eye:[0.06,0.06,0.06]},
-  hood:{top:[0.20,0.22,0.18],belly:[0.40,0.42,0.34],flap:[0.30,0.32,0.26],joint:[0.80,0.78,0.48],claw:[0.12,0.12,0.10],eye:[0.05,0.05,0.05]},
-  lash:{top:[0.30,0.26,0.20],belly:[0.52,0.48,0.38],flap:[0.42,0.38,0.30],joint:[0.84,0.80,0.52],eye:[0.05,0.05,0.05]},
-  ram:{top:[0.26,0.24,0.20],belly:[0.46,0.44,0.36],flap:[0.36,0.34,0.28],joint:[0.78,0.74,0.46],eye:[0.05,0.05,0.05]},
-  comb:{top:[0.74,0.72,0.62],belly:[0.86,0.84,0.76],flap:[0.62,0.60,0.50],joint:[0.80,0.76,0.50],comb:[0.52,0.50,0.40],eye:[0.08,0.08,0.08]},
+  softP:{mantle:[0.36,0.52,0.50],belly:[0.64,0.74,0.70],ridge:[0.26,0.40,0.40],arm:[0.42,0.56,0.53],mouth:[0.05,0.06,0.07],eye:EYE_C},
+  finP:{top:[0.17,0.30,0.35],belly:[0.78,0.82,0.80],mouth:[0.06,0.04,0.04],band:[0.30,0.14,0.10],plate:[0.14,0.24,0.28],eye:EYE_C},
+  coilP:{shell:[0.90,0.82,0.66],band:[0.62,0.30,0.20],flesh:[0.42,0.56,0.54],belly:[0.62,0.72,0.68],mouth:[0.05,0.06,0.07],eye:EYE_C},
+  arrow:{mantle:[0.46,0.60,0.60],belly:[0.72,0.80,0.76],ridge:[0.34,0.48,0.48],arm:[0.52,0.64,0.62],mouth:[0.05,0.06,0.07],eye:EYE_C},
+  soarer:{mantle:[0.20,0.30,0.34],belly:[0.80,0.85,0.82],ridge:[0.13,0.20,0.23],arm:[0.15,0.23,0.27],web:[0.27,0.38,0.41],thru:[0.50,0.80,0.94],mouth:[0.05,0.06,0.07],eye:EYE_C}, // v11.371: dark above against the sea, pale below against the sky, as the birds that fish in clear water are
+  darter:{top:[0.20,0.30,0.42],belly:[0.75,0.80,0.82],mouth:[0.06,0.04,0.04],band:[0.28,0.14,0.10],eye:EYE_C},
+  grazer:{top:[0.42,0.40,0.33],belly:[0.72,0.70,0.62],mouth:[0.06,0.04,0.04],band:[0.30,0.16,0.10],plate:[0.34,0.32,0.26],eye:EYE_C},
+  veil:{top:[0.22,0.28,0.30],belly:[0.42,0.50,0.50],web:[0.30,0.38,0.40],ridge:[0.16,0.22,0.24],mouth:[0.04,0.05,0.06],eye:EYE_C},
+  great:{shell:[0.36,0.40,0.26],band:[0.18,0.17,0.12],flesh:[0.28,0.38,0.36],belly:[0.40,0.48,0.46],mouth:[0.04,0.05,0.06],eye:EYE_C},
+  ridge:{top:[0.11,0.15,0.19],belly:[0.45,0.50,0.48],mouth:[0.06,0.04,0.04],band:[0.32,0.13,0.09],plate:[0.09,0.12,0.15],eye:EYE_C},
+  ortho:{shell:[0.86,0.83,0.72],band:[0.30,0.26,0.24],flesh:[0.32,0.46,0.44],belly:[0.46,0.58,0.55],mouth:[0.04,0.05,0.06],eye:EYE_C},
+  plumb:{shell:[0.80,0.70,0.63],band:[0.32,0.19,0.17],flesh:[0.30,0.44,0.43],belly:[0.44,0.56,0.54],mouth:[0.04,0.05,0.06],eye:EYE_C}, // v11.223: a rose shell under a dark helix, to tell from the ortho's cream at a distance (v11.223.1: paler, 0.66 to 0.80 — it read dark against the rock at 70 m)
+  quill:{shell:[0.40,0.36,0.20],band:[0.22,0.18,0.08],flesh:[0.30,0.40,0.34],belly:[0.46,0.52,0.44],mouth:[0.04,0.05,0.06],eye:EYE_C}, // v11.227: the weed's olive under a darker helix — a stalk among stalks
+  hoop:{top:[0.20,0.23,0.26],belly:[0.66,0.64,0.58],mouth:[0.10,0.08,0.08],band:[0.14,0.13,0.14],plate:[0.24,0.26,0.28],eye:EYE_C}, // v11.227: open water's slate over a pale belly, the iron's rust in the dark of the mouth
+  eel:{top:[0.20,0.28,0.14],belly:[0.55,0.60,0.40],fin:[0.32,0.42,0.18],mouth:[0.06,0.04,0.04],band:[0.30,0.15,0.09],eye:EYE_C},
+  lurker:{top:[0.34,0.38,0.40],belly:[0.5,0.52,0.52],ridge:[0.26,0.30,0.32],mouth:[0.05,0.06,0.07],eye:EYE_C},
+  abyss:{top:[0.05,0.06,0.09],belly:[0.22,0.25,0.28],mouth:[0.06,0.04,0.04],band:[0.24,0.10,0.08],plate:[0.04,0.05,0.07],eye:EYE_C},
+  glim:{top:[0.62,0.72,0.72],belly:[0.84,0.88,0.86],mouth:[0.06,0.04,0.04],band:[0.30,0.15,0.10],eye:EYE_C},
+  scuttle:{top:[0.44,0.31,0.22],belly:[0.62,0.52,0.40],leg:[0.36,0.26,0.18],joint:[0.74,0.66,0.44],eye:EYE_C},
+  // by blood (PLANET): ringmouths copper (grey-green, teal), slowbloods iron (rust, red-brown), hingeshells pale
+  // (yellow-green joints, the machine look). Every eye is black (EYE_C, parts.js; v11.480); to v11.478 a ringmouth's was a pale iris round a pupil
+  // and the hoop's silver-grey. No eye is bright: nothing glows (v11.8, the person: eyeshine is a reflection and there is no light to reflect down there)
+  rasp:{shell:[0.90,0.84,0.70],band:[0.60,0.36,0.24],flesh:[0.40,0.54,0.52],mouth:[0.12,0.11,0.10],eye:EYE_C},
+  watcher:{top:[0.26,0.50,0.48],belly:[0.56,0.70,0.66],ridge:[0.20,0.40,0.40],mouth:[0.05,0.06,0.07],eye:EYE_C},
+  pall:{top:[0.05,0.06,0.07],belly:[0.10,0.12,0.13],web:[0.11,0.13,0.14],mouth:[0.03,0.03,0.04],eye:EYE_C},
+  needle:{top:[0.40,0.28,0.20],belly:[0.82,0.78,0.68],mouth:[0.06,0.04,0.04],band:[0.30,0.13,0.09],plate:[0.34,0.24,0.17],eye:EYE_C},
+  basker:{top:[0.09,0.08,0.08],belly:[0.30,0.24,0.20],rust:[0.52,0.22,0.10],mouth:[0.06,0.04,0.04],band:[0.38,0.14,0.08],plate:[0.16,0.12,0.11],eye:EYE_C},
+  stone:{top:[0.14,0.13,0.12],belly:[0.28,0.26,0.24],plate:[0.26,0.25,0.22],band:[0.30,0.14,0.10],jaw:[0.22,0.20,0.18],eye:EYE_C},
+  crusher:{top:[0.36,0.20,0.14],belly:[0.66,0.56,0.46],plate:[0.50,0.30,0.20],mouth:[0.06,0.04,0.04],band:[0.30,0.12,0.08],jaw:[0.80,0.78,0.70],eye:EYE_C},
+  trap:{top:[0.56,0.24,0.14],belly:[0.72,0.50,0.36],joint:[0.82,0.74,0.42],claw:[0.24,0.12,0.08],eye:EYE_C},
+  hook:{top:[0.22,0.20,0.16],belly:[0.34,0.32,0.26],joint:[0.82,0.80,0.62],eye:EYE_C},
+  tread:{top:[0.36,0.36,0.28],rim:[0.48,0.46,0.34],belly:[0.56,0.52,0.42],leg:[0.42,0.40,0.30],joint:[0.66,0.64,0.46],eye:EYE_C},
+  picker:{top:[0.68,0.68,0.58],joint:[0.86,0.86,0.72],eye:EYE_C},
+  flicker:{top:[0.84,0.86,0.78],belly:[0.84,0.86,0.78],joint:[0.84,0.86,0.78],gut:[0.50,0.44,0.34],eye:EYE_C},
+  hose:{top:[0.62,0.66,0.52],belly:[0.80,0.82,0.70],flap:[0.55,0.62,0.50],joint:[0.82,0.78,0.42],claw:[0.24,0.22,0.16],eye:EYE_C},
+  sickle:{top:[0.16,0.15,0.13],belly:[0.34,0.32,0.26],flap:[0.28,0.26,0.20],joint:[0.78,0.70,0.30],eye:EYE_C},
+  hood:{top:[0.20,0.22,0.18],belly:[0.40,0.42,0.34],flap:[0.30,0.32,0.26],joint:[0.80,0.78,0.48],claw:[0.12,0.12,0.10],eye:EYE_C},
+  lash:{top:[0.30,0.26,0.20],belly:[0.52,0.48,0.38],flap:[0.42,0.38,0.30],joint:[0.84,0.80,0.52],eye:EYE_C},
+  ram:{top:[0.26,0.24,0.20],belly:[0.46,0.44,0.36],flap:[0.36,0.34,0.28],joint:[0.78,0.74,0.46],eye:EYE_C},
+  comb:{top:[0.74,0.72,0.62],belly:[0.86,0.84,0.76],flap:[0.62,0.60,0.50],joint:[0.80,0.76,0.50],comb:[0.52,0.50,0.40],eye:EYE_C},
   // v11.66, the variety pass: presets the place's chemistry shifts (creatures_spec.js coatChem) — the sifter's a filter feeder's straw, the
   // cinder's the sulfide black it always lives in, the wedge's the rust of the surf's rock, the plough's the sand's, the relict's the pale of a life below the light
-  sifter:{top:[0.70,0.68,0.54],belly:[0.84,0.82,0.70],flap:[0.60,0.58,0.46],joint:[0.80,0.76,0.48],comb:[0.56,0.52,0.40],eye:[0.06,0.06,0.06]},
-  cinder:{top:[0.12,0.11,0.11],belly:[0.24,0.22,0.20],leg:[0.10,0.10,0.10],joint:[0.50,0.48,0.36],eye:[0.05,0.05,0.05]},
-  wedge:{top:[0.32,0.20,0.15],belly:[0.52,0.42,0.34],leg:[0.24,0.16,0.12],joint:[0.66,0.58,0.40],eye:[0.06,0.06,0.06]},
-  plough:{top:[0.56,0.50,0.40],belly:[0.72,0.66,0.54],leg:[0.46,0.40,0.30],joint:[0.78,0.72,0.50],eye:[0.06,0.06,0.06]},
-  relict:{top:[0.78,0.76,0.70],belly:[0.86,0.84,0.78],flap:[0.70,0.70,0.64],joint:[0.80,0.76,0.60],eye:[0.06,0.06,0.06]},
+  sifter:{top:[0.70,0.68,0.54],belly:[0.84,0.82,0.70],flap:[0.60,0.58,0.46],joint:[0.80,0.76,0.48],comb:[0.56,0.52,0.40],eye:EYE_C},
+  cinder:{top:[0.12,0.11,0.11],belly:[0.24,0.22,0.20],leg:[0.10,0.10,0.10],joint:[0.50,0.48,0.36],eye:EYE_C},
+  wedge:{top:[0.32,0.20,0.15],belly:[0.52,0.42,0.34],leg:[0.24,0.16,0.12],joint:[0.66,0.58,0.40],eye:EYE_C},
+  plough:{top:[0.56,0.50,0.40],belly:[0.72,0.66,0.54],leg:[0.46,0.40,0.30],joint:[0.78,0.72,0.50],eye:EYE_C},
+  relict:{top:[0.78,0.76,0.70],belly:[0.86,0.84,0.78],flap:[0.70,0.70,0.64],joint:[0.80,0.76,0.60],eye:EYE_C},
   // the drifters (DRIFTERS.md; v11.25 palettes, the builders' fixed colours as keys): the bell colourless in the lit water, dark red
   // below the light (red is the first colour the water eats); the float blue-violet, sunscreen at the surface; the lines the float's
   jelly:{bell:[0.86,0.92,0.96],core:[0.78,0.86,0.94],arm:[0.86,0.92,0.96]},
@@ -6307,9 +6321,9 @@ const PAL={
   sailer:{float:[0.6,0.64,0.94],crest:[0.9,0.62,0.84],body:[0.56,0.42,0.76],line:[0.52,0.56,0.92],arm:[0.52,0.56,0.92]}
 };
 // Palette variants (v11.8): quick colour swaps of a built palette, for looking at the roster in other coats in the bestiary
-// (zoo.js: up/down) and the preview tool (PALV=k). Nothing in the world uses them. Eyes, pupils, glow, mouths and claws are
+// (zoo.js: up/down) and the preview tool (PALV=k). Nothing in the world uses them. Eyes, glow, mouths and claws are
 // left alone (the read of intent survives the coat); joints and bellies stay the pale keys. Every swap is in HSL.
-const PAL_FIXED={eye:1,pupil:1,glow:1,mouth:1,claw:1,gut:1},PAL_PALE={belly:1,joint:1,jaw:1};
+const PAL_FIXED={eye:1,glow:1,mouth:1,claw:1,gut:1},PAL_PALE={belly:1,joint:1,jaw:1};
 function rgb2hsl(c){const r=c[0],g=c[1],b=c[2],mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2;if(mx===mn)return [0,0,l];const d=mx-mn,s=l>0.5?d/(2-mx-mn):d/(mx+mn);let h=mx===r?((g-b)/d+(g<b?6:0)):mx===g?((b-r)/d+2):((r-g)/d+4);return [h*60,s,l];}
 function hsl2rgb(h,s,l){h=((h%360)+360)%360;const c=(1-Math.abs(2*l-1))*s,x=c*(1-Math.abs((h/60)%2-1)),m=l-c/2;let r,g,b;if(h<60){r=c;g=x;b=0;}else if(h<120){r=x;g=c;b=0;}else if(h<180){r=0;g=c;b=x;}else if(h<240){r=0;g=x;b=c;}else if(h<300){r=x;g=0;b=c;}else{r=c;g=0;b=x;}return [r+m,g+m,b+m];}
 // the variants: [name, f(hsl, key, clade) -> hsl]. The blood variant pulls every hue to the clade's pigment (PLANET, Cross-clade
@@ -6336,7 +6350,7 @@ function palKey(id){return PAL_OF[id]===undefined?id:PAL_OF[id];}
 // ---------- creature builders (all face +z) ----------
 // ---------- ringmouths (CLADES, v11.8: the ring kept open and told apart) ----------
 // The clade's kit: no head (the mantle runs straight into the ring); a collar of small eyes round the mantle's rim on every one;
-// predators add a forward cluster of three or five pupiled eyes on a knuckle at the top of the ring (eyeCluster); the mouth shows as
+// predators add a forward cluster of three or five, set in the mantle over the ring (the eyes part, creatures_spec.js); the mouth shows as
 // a dark ring with a beak at the ring's centre; the eight arms are differentiated 2-4-2 (PLAN242: two long grasp arms at the top,
 // four short stiff oars held out at the sides, two short keel arms fused-looking under the siphon); the jetters carry a three-lobed
 // skirt at the tail (the ring's relic) instead of paired fins, and a gladius ridge down the back. Copper blood: teal-grey, never pink.
@@ -6449,14 +6463,6 @@ function mouthArms(g,pal,z,r,len,n,w,segs,capG){ // capG: where the cap goes (th
 }
 // the petals' nose cap and the dark mouth at its centre, seen open (the mouth style `hole` alone, v11.256: its petals placed as appendages)
 function mouthCap(parent,pal,z,r,len){const m=new THREE.Mesh(merge([part(G.sph(r*1.12,8,6),0,0,z-r*0.15,pal.top,{s:[1,1,0.62],c2:pal.belly}),part(G.sph(r*0.55,6,5),0,0,z+len*0.18,pal.mouth||pal.band,{s:[1,1,0.6]})]),MAT);m.userData.still=true;parent.add(m);} // still: the ring's hook does not move it, so it may hold (creatures_spec.js the seat, v11.478)
-// The slowblood eyes (v11.8.6–7, the person): a ring of six small dark eyes round the head at z (the species' 360° function), and on
-// predators two of them carried forward and made big on lobes of the head's own flesh with room behind (a hammerhead's extension,
-// not a stalk), a darker pupil you see only close. Dark on dark: readable up close, unreadable fuzzed. No band (v11.8.7).
-function slowEyes(P,pal,z,R,pred){
-  const n=6;for(let i=0;i<n;i++){const a=(i+0.5)/n*TAU;P.push(part(G.sph(R*0.09,5,4),Math.cos(a)*R*0.98,Math.sin(a)*R*0.98,z,pal.eye));}
-  if(pred)for(const sx of [1,-1]){P.push(part(G.sph(R*0.42,6,5),sx*R*0.82,R*0.14,z+R*0.32,pal.top,{s:[1.45,0.85,1.5],c2:pal.belly}));
-    P.push(part(G.sph(R*0.24,6,5),sx*R*1.18,R*0.2,z+R*0.62,pal.eye));P.push(part(G.sph(R*0.09,5,4),sx*R*1.3,R*0.2,z+R*0.8,pal.pupil||[0.02,0.02,0.02]));}
-}
 // Three fins at 120° (one dorsal at a0=HPI, two ventro-lateral) at z on a body of radius R, each hgt tall and len long, swept
 // back; returns the meshes (rotation.y beats them; the anim phases the ventral pair against the dorsal). Colour c (pal.top).
 function finTrio(g,pal,z,R,hgt,len,c){const out=[];for(let i=0;i<3;i++){const a=HPI+i*TAU/3;const Gi=new THREE.Group();Gi.position.set(0,0,z);Gi.rotation.z=a-HPI;g.add(Gi);
@@ -6556,10 +6562,10 @@ const GRAMMAR = {
     req: ['eyes:collar', 'mouth', 'arms'],
     density: 1.02,
     shell: 2.6,
-    eye: 'a pale iris with a black pupil'
+    eye: 'black, set in the skin: a collar, and a hunter\'s cluster forward'
   },
-  slowbloods: {cores: ['lathe', 'chain'], req: ['eyes:ring', 'mouth', 'tail'], density: 1.06, shell: 1.6, eye: 'silver-grey'},
-  hingeshells: {cores: ['trunk', 'shield', 'bean', 'arches'], req: ['mouth'], density: 1.12, shell: 1.8, eye: 'black beads', moult: true}, // moult (v11.66, PLANET): the clade sheds its exoskeleton — a soft state and a shed carapace (creatures_ai.js MOULT)
+  slowbloods: {cores: ['lathe', 'chain'], req: ['eyes:ring', 'mouth', 'tail'], density: 1.06, shell: 1.6, eye: 'black, set in the skin: six round the head, a hunter\'s pair forward'},
+  hingeshells: {cores: ['trunk', 'shield', 'bean', 'arches'], req: ['mouth'], density: 1.12, shell: 1.8, eye: 'black, in the shell\'s rim or the end of a stalk', moult: true}, // moult (v11.66, PLANET): the clade sheds its exoskeleton — a soft state and a shed carapace (creatures_ai.js MOULT)
   // the drifters (DRIFTERS.md, v11.16; in the lab since v11.25): the ring kept radial and hung with stinging arms, no eyes, no mouth
   // parts — the bell pulses, the float sails; translucent (spec.mat 'glass')
   drifters: {cores: ['bell', 'float'], req: ['arms'], density: 1.01, shell: 1, eye: 'none'}
@@ -6628,8 +6634,8 @@ const CORES = {
         round: true,
         ride: M && profBent(M) ? rideOf(profV(M, 2), 1) : null,
         anchors: {
-          collar: {z: fz(0.42), R: R * 0.98, r: R * 0.11, sy: 0.82, y0: 0},
-          cluster: {y: R * 0.62, z: fz(0.55), R: R * 0.42, r: R * 0.17},
+          collar: {z: fz(0.42), R: R * 0.98, r: R * 0.05, sy: 0.82, y0: 0},
+          cluster: {y: R * 0.62, z: fz(0.55), R: R * 0.42, r: R * 0.12},
           mouth: {y: -R * 0.08, z: fz(0.72), R: R * 0.3},
           ring: {z: fz(0.62), R: R * 0.62},
           skirt: {z: -L * 0.7, R: R, h: R * 1.3, len: L * 0.42},
@@ -6695,8 +6701,8 @@ const CORES = {
         cy: y,
         ride: ek ? ellRide(ek, z, R * c.sz, true) : null,
         anchors: {
-          collar: {z: R * 0.95, R: R * 0.9, r: R * 0.13, sy: 0.8, y0: y},
-          cluster: {y: y + R * 0.45, z: R * 0.8, R: R * 0.42, r: R * 0.18},
+          collar: {z: R * 0.95, R: R * 0.9, r: R * 0.05, sy: 0.8, y0: y},
+          cluster: {y: y + R * 0.45, z: R * 0.8, R: R * 0.42, r: R * 0.1},
           mouth: {y: y - R * 0.15, z: R * 1.05, R: R * 0.32},
           ring: {z: R * 1.0, R: R * 0.62},
           ridge: {w: R * 0.2, h: R * 0.2, len: R * c.sz * 1.4, y: y + R * c.sy * 0.95, z: z},
@@ -6979,8 +6985,8 @@ const CORES = {
         round: true,
         ride: ride,
         anchors: {
-          collar: {z: cz + cR * c.csz * 0.3, R: cR * 0.9, r: cR * 0.15, sy: 0.9, y0: c.cy},
-          cluster: {y: c.cy + cR * 0.45, z: cz + cR * c.csz * 0.5, R: cR * 0.4, r: cR * 0.15},
+          collar: {z: cz + cR * c.csz * 0.3, R: cR * 0.9, r: cR * 0.05, sy: 0.9, y0: c.cy},
+          cluster: {y: c.cy + cR * 0.45, z: cz + cR * c.csz * 0.5, R: cR * 0.4, r: cR * 0.1},
           mouth: {y: c.cy - cR * 0.1, z: cz + cR * c.csz * 0.65, R: cR * 0.3},
           ring: {z: cz + cR * c.csz * 0.9, R: cR * 0.5},
           skirt: {z: tail + L * 0.18, R: Rm, h: Rm * 1.2, len: L * 0.28},
@@ -8029,7 +8035,7 @@ function seatRun(P, nCore, built, rigs, rigMeshes, rec, kinds, root, own) {
     }
     for (let q = r.P[0]; q < r.P[1]; q++) {
       const p = P[q];
-      if (!p.m || !p.g || p.g.lazy) continue;
+      if (!p.m || !p.g || p.g.lazy || (p.g.name === 'eye' && !p.g.userData.cap)) continue; // an eye is set into the skin once all else is seated (eyesIn)
       const t = [];
       seatTris(p.g, p.m, t);
       if (t.length) at.push(atom([{q: q, node: null, tri: null}], t));
@@ -8154,6 +8160,11 @@ function seatRun(P, nCore, built, rigs, rigMeshes, rec, kinds, root, own) {
     best.held = true;
     for (const pc of loose) if (!pc.held) nearTo(pc, best);
   }
+  // the eyes (v11.480): the skin is the body and what covers it still (a plate, a keel; what the surface, below, has parts sit on)
+  const S = eyeSkin();
+  for (let q = 0; q < nCore; q++) if (P[q].m && P[q].g && !P[q].g.lazy) eyeSkinAdd(S, P[q]);
+  built.forEach((r, i) => {if (r && PARTS[kinds[i]].cover) for (let q = r.P[0]; q < r.P[1]; q++) if (P[q].m) eyeSkinAdd(S, P[q]);});
+  eyesIn(P, S);
   // the arms' roots (v11.478): each chain's first point, as its builder's pose has it, on the hull or a piece that stays still
   let n = 0;
   for (const rig of rigs) n += rig.chains.length;
@@ -8179,6 +8190,89 @@ function seatRun(P, nCore, built, rigs, rigMeshes, rec, kinds, root, own) {
   return A;
 }
 function seatIn(o, x, y, z) {return x >= o.b.lo[0] && x <= o.b.hi[0] && y >= o.b.lo[1] && y <= o.b.hi[1] && z >= o.b.lo[2] && z <= o.b.hi[2] && seatInside(o.M || (o.M = seatMesh(o.t)), x, y, z);} // a point inside one solid
+// ---------- the eyes in the skin (v11.480; parts.js eye) ----------
+// A builder puts an eye about where it means it and says which way it looks. Here it is set into the skin: on the outermost skin along that line, so
+// nothing of the body is in front of it, turned as the skin is turned there, moved in from an edge it would hang over (a square head's), and made
+// smaller if there is no room. The eel's ring of eyes stood round a circle on a square head; each goes to the side of the head it faces.
+// The two of a pair are each other's mirror wherever the body is its own. Decided at a kind's first build; the merge has it after that.
+const EYE_SET = {reach: 1.12, drop: 0.36, step: 0.3, tries: 10, least: 0.55}; // in eye radii: how far out the skin is felt, how far it may fall away there, a step in from an edge and how many; least: the smallest an eye is made to fit
+const eyeSkin = () => ({T: [], by: []}); // the skin: its triangles, and whose colour each has
+function eyeSkinAdd(S, p) {const n = S.T.length; seatTris(p.g, p.m, S.T); for (let i = n; i < S.T.length; i += 9) S.by.push(p);}
+const triN = (T, o) => {const ux = T[o + 3] - T[o], uy = T[o + 4] - T[o + 1], uz = T[o + 5] - T[o + 2], vx = T[o + 6] - T[o], vy = T[o + 7] - T[o + 1], vz = T[o + 8] - T[o + 2], x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx, l = Math.hypot(x, y, z) || 1; return [x / l, y / l, z / l];};
+// the last triangle crossed on the way along d that faces that way, no further than lim: {t: how far along, i: which}. J: only these of them
+function eyeRay(T, J, x, y, z, d, lim) {
+  let best = -Infinity, at = -1;
+  for (let j = 0, n = J ? J.length : T.length / 9; j < n; j++) {
+    const i = J ? J[j] : j, o = i * 9, ux = T[o + 3] - T[o], uy = T[o + 4] - T[o + 1], uz = T[o + 5] - T[o + 2], vx = T[o + 6] - T[o], vy = T[o + 7] - T[o + 1], vz = T[o + 8] - T[o + 2];
+    const px = d[1] * vz - d[2] * vy, py = d[2] * vx - d[0] * vz, pz = d[0] * vy - d[1] * vx, det = ux * px + uy * py + uz * pz;
+    if (det > -1e-14) continue;
+    const sx = x - T[o], sy = y - T[o + 1], sz = z - T[o + 2], u = (sx * px + sy * py + sz * pz) / det;
+    if (u < -1e-6 || u > 1 + 1e-6) continue;
+    const qx = sy * uz - sz * uy, qy = sz * ux - sx * uz, qz = sx * uy - sy * ux, v = (d[0] * qx + d[1] * qy + d[2] * qz) / det;
+    if (v < -1e-6 || u + v > 1 + 1e-6) continue;
+    const t = (vx * qx + vy * qy + vz * qz) / det;
+    if (t > best && t <= lim) {best = t; at = i;}
+  }
+  return at < 0 ? null : {t: best, i: at};
+}
+function eyesIn(P, S) { // every eye on the list P that is not a stalk's, set into the skin S
+  const T = S.T, done = [];
+  if (T.length < 27) return;
+  for (const p of P) {
+    if (!p.m || p.g.name !== 'eye' || p.g.userData.cap) continue;
+    const e = p.m.elements, r = p.g.userData.r, x = e[12], y = e[13], z = e[14], dl = Math.hypot(e[4], e[5], e[6]) || 1, d = [e[4] / dl, e[5] / dl, e[6] / dl], mid = Math.abs(x) < 1e-9, same = (a, b) => Math.abs(a - b) < 1e-9, twin = mid ? null : done.find(q => same(q.x, -x) && same(q.y, y) && same(q.z, z));
+    let c, n, k = 1, i;
+    const flat = v => {if (mid) v[0] = 0; const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l];}; // one on the middle line stays on it
+    if (twin) { // the other of a pair: the first's place mirrored, if the skin is there (a body of an odd number of sides is not its own mirror)
+      c = [-twin.c[0], twin.c[1], twin.c[2]]; n = [-twin.n[0], twin.n[1], twin.n[2]];
+      const t = eyeRay(T, null, c[0], c[1], c[2], n, Infinity);
+      if (t && Math.abs(t.t + twin.up) < 0.05 * r) {k = twin.k; i = t.i;} else c = null;
+    }
+    let up = 0;
+    if (!c) {
+      const far = eyeRay(T, null, x, y, z, d, Infinity);
+      if (far) {i = far.i; c = [mid ? 0 : x + d[0] * far.t, y + d[1] * far.t, z + d[2] * far.t];}
+      else { // it looks past the body from there: the nearest skin
+        const q = [0, 0, 0];
+        let best = Infinity;
+        for (let j = 0; j < T.length; j += 9) {const w = seatTri(x, y, z, T, j, q); if (w < best) {best = w; i = j / 9; c = q.slice();}}
+      }
+      n = flat(triN(T, i * 9));
+      // felt all round: where the skin falls away, a step in from there; the way it faces is the mean of what is felt
+      for (let a = 0; ; a++) {
+        const R = r * k, near = [], f = R * EYE_SET.reach, u = Math.abs(n[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0], b = triUnit(n, u), w = triUnit(n, b), m = [0, 0, 0], off = [0, 0, 0];
+        for (let j = 0; j < T.length; j += 9) if ([0, 1, 2].every(h => Math.min(T[j + h], T[j + 3 + h], T[j + 6 + h]) < c[h] + 2 * R && Math.max(T[j + h], T[j + 3 + h], T[j + 6 + h]) > c[h] - 2 * R)) near.push(j / 9);
+        let bad = 0;
+        for (let h = 0; h < 8; h++) {
+          const g = h * TAU / 8, v = [0, 1, 2].map(o => b[o] * Math.cos(g) + w[o] * Math.sin(g)), t = eyeRay(T, near, c[0] + v[0] * f, c[1] + v[1] * f, c[2] + v[2] * f, n, R);
+          if (t && t.t > -EYE_SET.drop * R) {const q = triN(T, t.i * 9); for (let o = 0; o < 3; o++) m[o] += q[o] / 8;}
+          else {bad++; for (let o = 0; o < 3; o++) off[o] -= v[o];}
+        }
+        if (!bad || (a >= EYE_SET.tries && k <= EYE_SET.least)) {
+          n = flat([n[0] + m[0], n[1] + m[1], n[2] + m[2]]);
+          // an edge of the skin runs under it: raised by what stands over the socket's floor, or it comes through the lens
+          const b2 = triUnit(n, Math.abs(n[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0]), w2 = triUnit(n, b2);
+          for (let h = 0; h < 16; h++) {const g = h * TAU / 8, f = R * (h < 8 ? 0.5 : 0.92), v = [0, 1, 2].map(o => (b2[o] * Math.cos(g) + w2[o] * Math.sin(g)) * f), t = eyeRay(T, near, c[0] + v[0], c[1] + v[1], c[2] + v[2], n, R); if (t) up = Math.max(up, t.t);}
+          for (const j of near) for (let o = j * 9; o < j * 9 + 9; o += 3) {const v = [T[o] - c[0], T[o + 1] - c[1], T[o + 2] - c[2]], q = v[0] * n[0] + v[1] * n[1] + v[2] * n[2]; if (q > up && q < R && Math.hypot(v[0], v[1], v[2]) < 0.95 * R) up = q;}
+          for (let o = 0; o < 3; o++) c[o] += n[o] * up;
+          break;
+        }
+        if (mid) off[0] = 0;
+        if (a >= EYE_SET.tries) {k = Math.max(EYE_SET.least, k * 0.85); continue;}
+        const l = Math.hypot(off[0], off[1], off[2]);
+        if (l < 0.3) {k = Math.max(EYE_SET.least, k * 0.85); if (k <= EYE_SET.least) a = EYE_SET.tries; continue;} // it falls away on every side: too big for the place
+        const s = EYE_SET.step * R / l, t = eyeRay(T, near, c[0] + off[0] * s, c[1] + off[1] * s, c[2] + off[2] * s, n, R);
+        if (!t) {a = EYE_SET.tries; continue;}
+        c = [0, 1, 2].map(o => c[o] + off[o] * s + n[o] * t.t); i = t.i; n = flat(triN(T, i * 9));
+      }
+    }
+    done.push({x: x, y: y, z: z, c: c, n: n, k: k, up: up});
+    p.m.compose(V3(c[0], c[1], c[2]), new THREE.Quaternion().setFromUnitVectors(V3(0, 1, 0), V3(n[0], n[1], n[2])), V3(k, k, k));
+    const by = S.by[i], h = smooth(-0.45, 0.45, triN(T, i * 9)[1]), top = by.c, bot = by.c2 || top; // the colour merge gives the skin there
+    eyeTint(p, [lerp(bot[0], top[0], h), lerp(bot[1], top[1], h), lerp(bot[2], top[2], h)], null);
+  }
+}
+const triUnit = (a, b) => {const x = a[1] * b[2] - a[2] * b[1], y = a[2] * b[0] - a[0] * b[2], z = a[0] * b[1] - a[1] * b[0], l = Math.hypot(x, y, z) || 1; return [x / l, y / l, z / l];};
 // ---------- the surface: where a part sits ----------
 // A part that snaps asks the body where its surface is at (x,z): the core's shape (an ellipse section for the round bodies, the
 // box for a trunk) raised by whatever armour covers that spot — a part's `cover(F,core,p)` returns {top(x,z), bottom(x,z)} in
@@ -8485,7 +8579,7 @@ const PARTS = {
     reg:{
       collar:{clades:['ringmouths'],params:['n','z','R','r','sy','y0']},
       cluster:{clades:['ringmouths'],params:['n','y','z','R','r']},
-      ring:{clades:['slowbloods'],params:['z','R','pred']},
+      ring:{clades:['slowbloods'],params:['z','R','pred','size','size2']},
       stalks:{clades:['hingeshells'],params:['n','x','y','z','len','size','tilt','splay','thick','sc','rise','snap']},
       rim:{clades:['hingeshells'],params:['n','x','y','z','size','sweep','snap']},
       crown:{clades:['hingeshells'],params:['x','y','z','len','size','tilt','snap']},
@@ -8520,12 +8614,12 @@ const PARTS = {
       r: {
         label: 'radius',
         k: 'len',
-        b: [0.01, 0.2],
-        x: [0.005, 0.5],
+        b: [0.004, 0.2],
+        x: [0.002, 0.5],
         d: (F, p) => {
           if (p.style === 'arc') return F.H ? F.H.l * 0.35 : F.Rmax * 0.3;
           const a = F.anchors[p.style === 'cluster' ? 'cluster' : 'collar'];
-          return a ? a.r : F.Rmax * 0.09;
+          return a ? a.r : F.Rmax * 0.05;
         }
       },
       y: {
@@ -8550,11 +8644,11 @@ const PARTS = {
       },
       len: {label: 'length', k: 'len', b: [0.02, 0.3], x: [0.005, 1], d: (F, p) => (F.H ? F.H.h * (p.style === 'crown' ? 0.9 : 0.7) : 0.2)},
       size: {
-        label: 'eye size',
+        label: 'eye size', by: {ring: 'forward eyes\' size'},
         k: 'len',
-        b: [0.005, 0.08],
+        b: [0.002, 0.08],
         x: [0.002, 0.3],
-        d: (F, p) => (F.H ? F.H.h * (p.style === 'stalks' ? 0.3 : p.style === 'crown' ? 0.32 : p.style === 'rim' ? 0.16 : 0.17) : 0.05)
+        d: (F, p) => (p.style === 'ring' ? p.R * 0.13 : F.H ? F.H.h * (p.style === 'stalks' ? 0.13 : p.style === 'crown' ? 0.12 : 0.09) : 0.03) // half of what they were (v11.480)
       },
       tilt: {label: 'tilt forward', unit: '°', k: 'k', b: [-30, 80], x: [-90, 90], d: (F, p) => (p.style === 'crown' ? 11.3 : 8.5)},
       splay: {label: 'splay out', unit: '°', k: 'k', b: [0, 70], x: [-30, 90], d: 35},
@@ -8565,29 +8659,37 @@ const PARTS = {
       // arc: n eyes on an arc round the head's rim (the scuttle, the tread) — x and r its half-axes, sweep the half-angle in degrees;
       // rows: rows of n across the face (the hook's eight in two rows, the picker's pair), dy/dz between rows, size2 the lower row's
       rise: {label: 'rise on the tell', k: 'len', b: [0, 0.2], x: [0, 1], d: 0},
-      thick: {label: 'stalk thickness', k: 'k', b: [0.2, 0.7], x: [0.05, 1.5], d: 0.4},
+      thick: {label: 'stalk thickness', k: 'k', b: [0.6, 1], x: [0.05, 1.5], d: 0.85}, // of the eye's: the eye is the stalk's end (v11.480; a ball twice as wide on it before)
       sc: {label: 'stalk colour', k: 's', opts: ['joint', 'top', 'eye'], d: 'joint'},
       rows: {label: 'rows', k: 'n', b: [1, 2], x: [1, 4], d: (F, p) => (p.style === 'rows' ? 2 : 1)},
       dy: {label: 'row drop', k: 'len', b: [-0.1, 0], x: [-0.5, 0.5], d: F => -(F.H ? F.H.h * 0.33 : 0.1)},
       dz: {label: 'spacing', k: 'len', b: [-0.05, 0.05], x: [-0.5, 0.5], d: 0},
       // valve (v11.70.1: it had no controls): two pairs on the valves' faces — vs/vs2 the front and back eye, vx out across the valve (of its width), vy up, vf/vb along it (of its length); the valves part builds them
-      vs: {label: 'front eye size', k: 'len', b: [0.008, 0.04], x: [0.002, 0.1], d: F => F.h0 * 0.14},
-      vs2: {label: 'back eye size', k: 'len', b: [0.006, 0.04], x: [0.002, 0.1], d: F => F.h0 * 0.12},
+      vs: {label: 'front eye size', k: 'len', b: [0.008, 0.04], x: [0.002, 0.1], d: F => F.h0 * 0.08},
+      vs2: {label: 'back eye size', k: 'len', b: [0.006, 0.04], x: [0.002, 0.1], d: F => F.h0 * 0.06},
       vx: {label: 'out', unit: '×valve', k: 'k', b: [0.3, 0.5], x: [0, 0.6], d: 0.47},
       vy: {label: 'y (up)', k: 'len', b: [-0.02, 0.03], x: [-0.1, 0.1], d: F => F.h0 * 0.06},
       vf: {label: 'front eye', unit: '×valve', k: 'k', b: [0, 0.5], x: [-0.5, 0.5], d: 0.3},
       vb: {label: 'back eye', unit: '×valve', k: 'k', b: [0, 0.4], x: [-0.5, 0.5], d: 0.1},
-      size2: {label: 'lower row size', k: 'len', b: [0.005, 0.08], x: [0.002, 0.3], d: (F, p) => (F.H ? F.H.h * 0.1 : 0.04)}
+      size2: {label: 'lower row size', by: {ring: 'ring eyes\' size'}, k: 'len', b: [0.002, 0.08], x: [0.001, 0.3], d: (F, p) => (p.style === 'ring' ? p.R * 0.05 : F.H ? F.H.h * 0.06 : 0.02)}
     },
     build: (ctx, p) => {
       const P = ctx.P,
         pal = ctx.pal,
         F = ctx.F,
         st = p.style;
-      if (st === 'collar') eyeRing(P, p.n, p.z, p.R, p.r, pal.eye, 0.5, p.sy, p.y0);
-      else if (st === 'cluster') eyeCluster(P, p.n === 5 ? 5 : 3, p.y, p.z, p.R, p.r, pal.eye, pal.pupil, palk(pal, 'mantle', 'flesh', 'top'));
-      else if (st === 'ring') slowEyes(P, pal, p.z, p.R, !!p.pred);
-      else {
+      // every eye is parts.js eye(), put about where it belongs and set into the skin there once the body is whole (eyesIn, v11.480)
+      const at = (x, y, z, dx, dy, dz, r, f) => eye(P, ctx, x, y, z, dx, dy, dz, r, f);
+      if (st === 'collar') for (let i = 0; i < p.n; i++) {const a = ((i + 0.5) / p.n) * TAU, c = Math.cos(a), v = Math.sin(a); at(c * p.R, (p.y0 || 0) + v * p.R * (p.sy || 1), p.z, c, v * (p.sy || 1), 0.3, p.r);}
+      else if (st === 'cluster') { // a predator's, over the mouth and forward: a pair, one above, two more between for five; in the mantle itself (on a knuckle of its own to v11.478)
+        const R = p.R, y = p.y, z = p.z + R * 0.1;
+        for (const sx of [1, -1]) at(sx * R * 1.1, y + R * 0.2, z, sx * 0.8, 0.3, 0.45, p.r, 'big');
+        at(0, y + R * 0.7, z, 0, 0.8, 0.4, p.r * 0.6);
+        if (p.n > 3) for (const sx of [1, -1]) at(sx * R * 0.6, y + R * 0.65, z, sx * 0.5, 0.7, 0.4, p.r * 0.5);
+      } else if (st === 'ring') { // six round the head; a hunter's pair ahead of them, on the sides and turned forward (on lobes of flesh to v11.478)
+        for (let i = 0; i < 6; i++) {const a = ((i + 0.5) / 6) * TAU; at(Math.cos(a) * p.R, Math.sin(a) * p.R, p.z, Math.cos(a), Math.sin(a), 0.1, p.size2);}
+        if (p.pred) for (const sx of [1, -1]) at(sx * p.R * 0.9, p.R * 0.18, Math.min(p.z + p.R * 0.32, F.nose - p.size * 1.5), sx, 0.2, 0.35, p.size, 'big');
+      } else {
         // the hingeshell styles: placed at (x, y, z) on the body, snapped to its surface (the armour on top of it) unless told not to
         const H = F.H,
           z = p.z,
@@ -8600,7 +8702,7 @@ const PARTS = {
           bot = (x, zz) => {
             if (!p.snap || !ctx.bottom) return p.y;
             const y = ctx.bottom(x, zz);
-            return y === null ? p.y : y - sz * 0.9;
+            return y === null ? p.y : y;
           };
         if (st === 'stalks') {
           const n = Math.max(1, Math.round(p.n)),
@@ -8611,6 +8713,7 @@ const PARTS = {
             for (const sx of [1, -1])
               stalkEye(
                 SP,
+                ctx,
                 sx * p.x,
                 top(sx * p.x, zz),
                 zz,
@@ -8618,8 +8721,7 @@ const PARTS = {
                 p.len * (1 - 0.12 * k),
                 sz * p.thick,
                 sz,
-                scol,
-                pal.eye
+                scol
               );
           }
           if (p.rise > 0) {
@@ -8640,7 +8742,7 @@ const PARTS = {
             const a = -sw + (i * 2 * sw) / (n - 1),
               x = Math.sin(a) * p.x,
               zz = z + Math.cos(a) * p.r;
-            P.push(part(G.sph(sz, sz > 0.1 ? 6 : 5, sz > 0.1 ? 5 : 4), x, top(x, zz), zz, pal.eye));
+            at(x, H ? Math.min(top(x, zz), (F.hy || 0) + F.ht - sz * 1.6) : top(x, zz), zz, Math.sin(a), 0.1, Math.cos(a), sz); // on the head's face, under its upper edge
           }
         } else if (st === 'rows') {
           const n = Math.max(1, Math.round(p.n)),
@@ -8650,26 +8752,29 @@ const PARTS = {
               const u = n > 1 ? i / (n - 1) - 0.5 : 0,
                 x = u * 2 * p.x,
                 zz = z + r * p.dz,
-                y = (p.snap ? top(x, zz) : p.y) + r * p.dy;
-              P.push(part(G.sph(r ? p.size2 : sz, 5, 4), x, y, zz, pal.eye));
+                s = r ? p.size2 : sz;
+              at(x, Math.min(p.snap ? top(x, zz) : p.y, H ? (F.hy || 0) + F.ht - s * 1.6 : Infinity) + r * p.dy, zz, u * 0.3, 0, 1, s); // on the face, under its upper edge
             }
         } else if (st === 'rim') {
-          const n = Math.max(2, Math.round(p.n));
+          const n = Math.max(2, Math.round(p.n)),
+            m = ctx.spec.parts.find(q => q.kind === 'mouth' && q.where === 'front'),
+            full = m && m.y + m.R * 1.1 > (F.hy || 0) + F.ht - sz * 2.7; // a mouth that takes the face to its top (the ram's): the row is on the top then, along its edge
           for (let i = 0; i < n; i++) {
             const u = i / (n - 1) - 0.5,
               x = u * 2 * p.x,
               zz = z - Math.abs(u) * p.sweep * H.l;
-            P.push(part(G.sph(sz, 5, 4), x, top(x, zz), zz, pal.eye));
+            if (full) at(x, top(x, zz), zz - sz * 1.5, u * 0.5, 1, 0.2, sz);
+            else at(x, top(x, zz) - sz * 1.6, zz, u * 1.2, 0, 1, sz);
           }
         } else if (st === 'crown') {
-          stalkEye(P, 0, top(0, z), z, V3(0, 1, Math.tan(p.tilt * DEG)), p.len, sz * 0.3125, sz, pal.joint, pal.eye);
-          for (const sx of [1, -1]) P.push(part(G.sph(sz * 0.625, 5, 4), sx * p.x, p.y, z + H.l * 0.2, pal.eye));
+          stalkEye(P, ctx, 0, top(0, z), z, V3(0, 1, Math.tan(p.tilt * DEG)), p.len, sz * 0.8, sz, pal.joint);
+          for (const sx of [1, -1]) at(sx * p.x, p.y, z + H.l * 0.2, sx, 0.15, 0.3, sz * 0.6);
         } else if (st === 'under') {
           const n = Math.max(2, Math.round(p.n));
           for (let i = 0; i < n; i++) {
             const u = i / (n - 1) - 0.5,
               x = u * 2 * p.x;
-            P.push(part(G.sph(sz, 5, 4), x, bot(x, z), z, pal.eye));
+            at(x, bot(x, z), z, 0, -1, 0.15, sz);
           }
         }
         ctx.eyeStyle = st;
@@ -9969,15 +10074,11 @@ const PARTS = {
         if (ctx.eyeStyle === 'valve')
           for (const Gi of g.children.slice(-2)) {
             const sx = Gi.userData.sx;
-            Gi.add(
-              new THREE.Mesh(
-                merge([
-                  part(G.sph(ctx.eyeP.vs, 5, 4), sx * wv * ctx.eyeP.vx, ctx.eyeP.vy, (zv0 - zv1) * ctx.eyeP.vf, pal.eye),
-                  part(G.sph(ctx.eyeP.vs2, 5, 4), sx * wv * ctx.eyeP.vx, ctx.eyeP.vy, -(zv0 - zv1) * ctx.eyeP.vb, pal.eye)
-                ]),
-                ctx.mat
-              )
-            );
+            const E = [], S = eyeSkin(), q = ctx.eyeP, face = part(G.box(wv / 2, th, zv0 - zv1), sx * wv / 4, 0, 0, pal.valve || pal.top, {c2: pal.joint}); // the valve itself, as builders.js valves makes it: these two are set in its face, by the edge
+            eye(E, ctx, sx * wv * q.vx, q.vy, (zv0 - zv1) * q.vf, sx * 0.2, 1, 0.1, q.vs);
+            eye(E, ctx, sx * wv * q.vx, q.vy, -(zv0 - zv1) * q.vb, sx * 0.2, 1, 0.1, q.vs2);
+            if (face.m) {eyeSkinAdd(S, face); eyesIn(E, S);}
+            Gi.add(new THREE.Mesh(merge(E), ctx.mat));
           }
       }
       return {
@@ -10263,7 +10364,7 @@ const PARTS = {
       };
     }
   },
-  // v11.25: the raised head of the ringmouth crawlers (the watcher): a sphere on the mantle carrying a forward pair of pupiled eyes and
+  // v11.25: the raised head of the ringmouth crawlers (the watcher): a sphere on the mantle carrying a forward pair of eyes and
   // three more (five in all), turning slowly to look about (swing/nod, at rates f/fn); the body's own collar of eyes stays below it
   head: {
     reg:{
@@ -10276,7 +10377,7 @@ const PARTS = {
       R: {label: 'head radius', k: 'len', b: [0.15, 0.6], x: [0.05, 2], d: F => (F.anchors.head ? F.anchors.head.R : F.Rmax * 0.7)},
       sy: {label: 'squash', k: 'k', b: [0.7, 1.1], x: [0.4, 1.5], d: 0.9},
       n: {label: 'eyes', k: 'n', b: [3, 5], x: [2, 5], d: 5},
-      er: {label: 'eye radius', k: 'len', b: [0.03, 0.5], x: [0.01, 1], d: F => (F.anchors.head ? F.anchors.head.R * 0.34 : F.Rmax * 0.24)},
+      er: {label: 'eye radius', k: 'len', b: [0.03, 0.5], x: [0.01, 1], d: F => (F.anchors.head ? F.anchors.head.R * 0.2 : F.Rmax * 0.14)},
       ex: {label: 'eyes out', k: 'k', b: [0.3, 0.8], x: [0, 1.2], d: 0.56},
       ey: {label: 'eyes up', k: 'k', b: [0, 0.5], x: [-0.5, 1], d: 0.24},
       ez: {label: 'eyes fore', k: 'k', b: [0.4, 1], x: [0, 1.5], d: 0.8},
@@ -10293,13 +10394,11 @@ const PARTS = {
       ctx.bf.add(head);
       const HP = [part(G.sph(R, 8, 6), 0, 0, 0, palk(pal, 'mantle', 'flesh', 'top'), {s: [1, p.sy, 1], c2: pal.belly})];
       const on = (x, y, z) => {const k = R / Math.max(1, Math.hypot(x, y / p.sy, z)); return [x * k, y * k, z * k];}; // a place given in head radii, brought in to the head's skin if it is off it (v11.478: the two at the back stood 4 cm clear)
-      const e0 = on(p.ex, p.ey, p.ez), e1 = on(0, 0.68, 0.72), e2 = on(0.84, 0.6, 0.48);
-      eyes(HP, e0[0], e0[1], e0[2], p.er, pal.eye, pal.pupil);
-      HP.push(part(G.sph(p.er * 0.53, 5, 4), e1[0], e1[1], e1[2], pal.eye));
-      if (p.n > 3) {
-        HP.push(part(G.sph(p.er * 0.47, 5, 4), e2[0], e2[1], e2[2], pal.eye));
-        HP.push(part(G.sph(p.er * 0.47, 5, 4), -e2[0], e2[1], e2[2], pal.eye));
-      }
+      const look = (e, r) => {for (const sx of e[0] ? [1, -1] : [1]) eye(HP, ctx, sx * e[0], e[1], e[2], sx * e[0], e[1], e[2], r, 'big');};
+      look(on(p.ex, p.ey, p.ez), p.er);
+      look(on(0, 0.68, 0.72), p.er * 0.53);
+      if (p.n > 3) look(on(0.84, 0.6, 0.48), p.er * 0.47);
+      if (HP[0].m) {const S = eyeSkin(); eyeSkinAdd(S, HP[0]); eyesIn(HP, S);}
       head.add(new THREE.Mesh(merge(HP), ctx.mat));
       return {
         anim: t => {
@@ -10557,6 +10656,7 @@ function validate(spec0) {
     W = [],
     gr = GRAMMAR[spec.clade],
     core = CORES[spec.core.kind];
+  if (spec.coat && typeof spec.coat === 'object') {const c = spec.coat = Object.assign({}, spec.coat, {eye: EYE_C.slice()}); delete c.pupil;} // a coat kept from before v11.480 has a pale eye
   if (!gr) return {spec: spec, warnings: ['unknown clade ' + spec.clade]};
   if (gr.cores.indexOf(spec.core.kind) < 0) W.push('a ' + spec.core.kind + ' core is not a ' + spec.clade + ' body');
   const req = gr.req.filter(r => !(core.provides || []).some(k => k === r.split(':')[0])); // a core may carry a required part itself (the chain body is its own tail)
@@ -11034,7 +11134,7 @@ function coatTab(clade, base, tab) {
 // (COAT_CHEM_KEYS): a hingeshell's whole exoskeleton mineralises, so every plate key moves; the other clades' rows are empty until their own
 // passes decide what their pigment does (a ringmouth's shell, a slowblood's plates are the candidates). Two more classes are states, not places:
 // `soft` (the moult: the whole animal pale, the bleached coat of v11.8) and `shed` (the cast carapace: dull, drying). The pale keys (joint, belly,
-// jaw) keep their lightness where the class darkens; eyes, pupils, mouths and claws never move (PAL_FIXED, as palVariant). coatClassAt reads the
+// jaw) keep their lightness where the class darkens; eyes, mouths and claws never move (PAL_FIXED, as palVariant). coatClassAt reads the
 // class off the ground's height, the water's depth and the fields; creatures_ai.js spawn caches a geometry per kind and class.
 const COAT_CHEM_KEYS = {hingeshells: ['top', 'belly', 'flap', 'plate', 'leg', 'valve', 'rim', 'shell', 'comb', 'gut'], ringmouths: ['shell', 'band'], slowbloods: [], drifters: []}; // ringmouths (v11.225, VARIETY §5): the shell takes the water's chemistry (PLANET), the flesh is the blood's
 const COAT_CLASSES = {
@@ -11129,8 +11229,7 @@ function coatFor(clade, depth, diet, rng, f) {
     claw: hsl2rgb(h, sa * 0.6, 0.14),
     leg: dark,
     mouth: [0.05, 0.06, 0.07],
-    eye: clade === 'ringmouths' ? [0.8, 0.84, 0.76] : clade === 'slowbloods' ? [0.06, 0.06, 0.07] : [0.06, 0.06, 0.06],
-    pupil: [0.04, 0.04, 0.05],
+    eye: EYE_C.slice(), // every animal's (v11.480)
     // the drifters' keys (v11.25): a bell colourless in the light and dark red below it (DRIFTERS.md); a float blue-violet at the surface
     bell: depth < -200 ? hsl2rgb(355, 0.72, 0.12) : hsl2rgb(200, 0.3, 0.9),
     core: depth < -200 ? hsl2rgb(355, 0.7, 0.08) : hsl2rgb(205, 0.35, 0.85),
@@ -11182,8 +11281,8 @@ const SPECS = {
     core: {kind: 'mantle', L: 1.1, R: 0.25, beat: [1.8, 0.45]},
     parts: [
       {kind: 'ridge'},
-      {kind: 'eyes', style: 'collar', n: 8},
-      {kind: 'eyes', style: 'cluster', n: 3},
+      {kind: 'eyes', style: 'collar', n: 8, r: 0.0145},
+      {kind: 'eyes', style: 'cluster', n: 3, r: 0.034},
       {kind: 'mouth', style: 'beak'},
       {kind: 'skirt'},
       {kind: 'arms', style: 'jet', each: [{phi: -0.55, len: 1.35, w: 0.95, mirror: true}, {phi: -1.3, len: 0.5, w: 1.7, sp: 0.7, mirror: true}, {phi: -2.05, len: 0.5, w: 1.7, sp: 0.7, mirror: true}, {phi: -2.9, len: 0.5, w: 1.4, sp: -0.15, mirror: true}], n: 8, len: 0.8, w: 0.08, segs: 3, ks: 80, damp: 10}
@@ -11201,8 +11300,8 @@ const SPECS = {
     core: {kind: 'mantle', L: 1.12, R: 0.14, kb: 0.16, kf: 0.86, rings: [{u: 0.3, k: 0.6, y: 0}, {u: 0.62, k: 0.98, y: 0}, {u: 0.84, k: 1.04, y: 0}], beat: [1.4, 0.3]}, // v11.378: a drop, deepest at the shoulders
     parts: [
       {kind: 'ridge'},
-      {kind: 'eyes', style: 'collar', n: 8},
-      {kind: 'eyes', style: 'cluster', n: 3},
+      {kind: 'eyes', style: 'collar', n: 8, z: 0.27, r: 0.011},
+      {kind: 'eyes', style: 'cluster', n: 3, r: 0.02},
       {kind: 'mouth', style: 'beak'},
       {kind: 'wings', style: 'web', span: 7.2, chord: 1.2, w: 0.05, x: 0.06},
       {kind: 'arms', style: 'jet', each: [{phi: -2.05, len: 0.95, w: 1.05, sp: 0.06, mirror: true}, {phi: -2.75, len: 1.35, w: 0.95, sp: -0.12, mirror: true}], n: 4, z: 0.44, len: 0.62, w: 0.054, segs: 4, taper: 0.84, col: 'belly', ks: 90, damp: 11}
@@ -11218,8 +11317,8 @@ const SPECS = {
     core: {kind: 'coilbody', R: 0.58, z: 0.15, beat: [1.6, 0.8]},
     parts: [
       {kind: 'shell', style: 'coil', n: 28, R0: 0.09, R1: 1.05, cy: 0.62, cz: -1.05, k: 0.38, carry: 'up', spines: true},
-      {kind: 'eyes', style: 'collar', n: 8},
-      {kind: 'eyes', style: 'cluster', n: 5},
+      {kind: 'eyes', style: 'collar', n: 8, r: 0.017},
+      {kind: 'eyes', style: 'cluster', n: 5, r: 0.0335},
       {kind: 'mouth', style: 'beak'},
       {kind: 'arms', style: 'cone', each: [{phi: -0.55, len: 1.35, w: 0.95, mirror: true}, {phi: -1.3, len: 0.5, w: 1.7, sp: 0.7, mirror: true}, {phi: -2.05, len: 0.5, w: 1.7, sp: 0.7, mirror: true}, {phi: -2.9, len: 0.5, w: 1.4, sp: -0.15, mirror: true}], n: 8, len: 1.15, w: 0.12, segs: 4, ks: 60, damp: 10, s0: 0.3, s1: 0.1, a0: 0.1, a1: 0.1, k0: 0.6, k1: 1.4}
     ],
@@ -11238,8 +11337,8 @@ const SPECS = {
     core: {kind: 'coilbody', R: 0.7, z: 3.55, sx: 1, sy: 0.92, sz: 0.75, beat: [2, 1]},
     parts: [
       {kind: 'shell', style: 'cone', L: 7.5, z0: 3.4, r0: 0.62, segs: 7, turns: 3.5},
-      {kind: 'eyes', style: 'collar', n: 8, z: 3.75, R: 0.62, r: 0.08, sy: 0.82, y0: 0},
-      {kind: 'eyes', style: 'cluster', n: 5, y: 0.4, z: 3.85, R: 0.3, r: 0.12},
+      {kind: 'eyes', style: 'collar', n: 8, z: 3.75, R: 0.62, r: 0.04, sy: 0.82, y0: 0},
+      {kind: 'eyes', style: 'cluster', n: 5, y: 0.4, z: 3.85, R: 0.3, r: 0.1},
       {kind: 'mouth', style: 'beak', y: -0.05, z: 4.0, R: 0.2},
       {
         kind: 'arms',
@@ -11281,8 +11380,8 @@ const SPECS = {
     core: {kind: 'coilbody', R: 0.66, z: 3.55, sx: 1, sy: 0.95, sz: 0.8, beat: [2, 1]},
     parts: [
       {kind: 'shell', style: 'cone', L: 9.5, z0: 3.35, r0: 0.6, segs: 9, turns: 5},
-      {kind: 'eyes', style: 'collar', n: 10, z: 3.75, R: 0.6, r: 0.07, sy: 0.82, y0: 0},
-      {kind: 'eyes', style: 'cluster', n: 5, y: 0.38, z: 3.85, R: 0.28, r: 0.11},
+      {kind: 'eyes', style: 'collar', n: 10, z: 3.75, R: 0.6, r: 0.037, sy: 0.82, y0: 0},
+      {kind: 'eyes', style: 'cluster', n: 5, y: 0.38, z: 3.85, R: 0.28, r: 0.0685},
       {kind: 'mouth', style: 'beak', y: -0.05, z: 4.0, R: 0.2},
       {
         kind: 'arms',
@@ -11324,8 +11423,8 @@ const SPECS = {
     core: {kind: 'coilbody', R: 0.66, z: 3.55, sx: 1, sy: 0.95, sz: 0.8, beat: [2, 1]},
     parts: [
       {kind: 'shell', style: 'cone', L: 9.5, z0: 3.35, r0: 0.55, segs: 9, turns: 4},
-      {kind: 'eyes', style: 'collar', n: 8, z: 3.75, R: 0.58, r: 0.08, sy: 0.82, y0: 0},
-      {kind: 'eyes', style: 'cluster', n: 3, y: 0.36, z: 3.85, R: 0.26, r: 0.12},
+      {kind: 'eyes', style: 'collar', n: 8, z: 3.75, R: 0.58, r: 0.043, sy: 0.82, y0: 0},
+      {kind: 'eyes', style: 'cluster', n: 3, y: 0.36, z: 3.85, R: 0.26, r: 0.09},
       {kind: 'mouth', style: 'beak', y: -0.05, z: 4.0, R: 0.2},
       {kind: 'arms', style: 'cone', each: [{phi: -0.55, len: 1.35, w: 0.95, mirror: true}, {phi: -1.3, len: 0.5, w: 1.7, sp: 0.7, mirror: true}, {phi: -2.05, len: 0.5, w: 1.7, sp: 0.7, mirror: true}, {phi: -2.9, len: 0.5, w: 1.4, sp: -0.15, mirror: true}], n: 8, z: 3.95, R: 0.34, len: 4.2, w: 0.2, segs: 5, curve: 0.04, ks: 55, damp: 9, s0: 0.18, s1: 0.08, a0: 0.2, a1: 0.08, k0: 0.6, k1: 1.5}
     ],
@@ -11343,7 +11442,7 @@ const SPECS = {
     coat: 'ridge',
     core: {kind: 'lathe', prof: FIN_PROF, segs: 8, beat: [1.5, 0.9]},
     parts: [
-      {kind: 'eyes', style: 'ring', z: 1.1, R: 0.37, pred: true},
+      {kind: 'eyes', style: 'ring', z: 1.1, R: 0.37, pred: true, size: 0.029, size2: 0.012},
       {kind: 'chevrons', z0: 0.8, z1: -0.5, ds: 0.22, sz: 0.12},
       {kind: 'spines', n: 6, r: 0.08, h: 0.45, z0: 0.5, dz: 0.32, y0: 0.55, dy: 0.02, x: 0, rx: -0.5},
       {kind: 'mouth', style: 'hole', z: 1.38, r: 0.22, len: 0.5, edge: 'cut'}, // v11.257: the petals as pieces below — v11.260 mirrored pairs, their ring turned until it is its own mirror (the mouth was tentacles: {z: 1.38, r: 0.22, len: 0.5, n: 6, w: 0.1, segs: 2, pulse: true, edge: 'cut'})
@@ -11385,7 +11484,7 @@ const SPECS = {
       beat: [1.1, 0.6]
     },
     parts: [
-      {kind: 'eyes', style: 'ring', z: 1.2, R: 0.52},
+      {kind: 'eyes', style: 'ring', z: 1.2, R: 0.52, size2: 0.0145},
       {kind: 'chevrons', z0: 0.9, z1: -0.5, ds: 0.24, sz: 0.1},
       {kind: 'mouth', style: 'hole', z: 1.5, r: 0.42, len: 0.85, sieve: true}, // v11.257: the petals as pieces below — v11.260 mirrored pairs, their ring turned until it is its own mirror (the mouth was tentacles: {z: 1.5, r: 0.42, len: 0.85, n: 8, w: 0.1, segs: 3, kk: 1, sieve: true, edge: 'hold'})
       {kind: 'limb', style: 'petal', x: -0.160727, y: 0.38803, z: 1.5, yaw: 10.70767, pitch: -24.15893, twist: 0, len: 0.948103, segs: 3, w: 0.1, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: false, ring: 0, ringY: 0, fill: 0.950318, mirror: true, col: 'top', bloom: true},
@@ -11423,7 +11522,7 @@ const SPECS = {
       beat: [1.2, 0.7]
     },
     parts: [
-      {kind: 'eyes', style: 'ring', z: 1.15, R: 0.42, pred: true},
+      {kind: 'eyes', style: 'ring', z: 1.15, R: 0.42, pred: true, size: 0.0175, size2: 0.009},
       {kind: 'chevrons', z0: 0.9, z1: -0.55, ds: 0.2, sz: 0.14},
       {kind: 'spines', n: 7, r: 0.07, h: 0.5, z0: 0.6, dz: 0.3, y0: 0.62, dy: 0.03, x: 0.14, rx: -0.45, ry: 0.25},
       {
@@ -11492,7 +11591,7 @@ const SPECS = {
       beat: [1.6, 1]
     },
     parts: [
-      {kind: 'eyes', style: 'ring', z: 1.05, R: 0.55, pred: false},
+      {kind: 'eyes', style: 'ring', z: 1.05, R: 0.55, pred: false, size2: 0.023},
       {kind: 'chevrons', z0: 0.8, z1: -0.85, ds: 0.25, sz: 0.14},
       {kind: 'spines', n: 6, r: 0.07, h: 0.4, z0: 0.6, dz: 0.3, y0: 0.6, dy: 0.02, x: 0, rx: -0.5}, // the grazer's spines (v11.55, COMBAT.md §3b): a herd animal that cannot outrun a holder is a bad thing to hold
       {kind: 'mouth', style: 'hole', z: 1.33, r: 0.36, len: 0.42}, // v11.257: the petals as pieces below — v11.260 mirrored pairs, their ring turned until it is its own mirror (the mouth was tentacles: {z: 1.33, r: 0.36, len: 0.42, n: 8, w: 0.12, segs: 2, idle: 0.15, kk: 0})
@@ -11541,7 +11640,7 @@ const SPECS = {
       beat: [6, 2]
     },
     parts: [
-      {kind: 'eyes', style: 'ring', z: 0.17, R: 0.085, pred: false},
+      {kind: 'eyes', style: 'ring', z: 0.17, R: 0.085, pred: false, size2: 0.0075},
       {kind: 'mouth', style: 'hole', z: 0.25, r: 0.055, len: 0.1}, // v11.257: the petals as pieces below — v11.260 mirrored pairs, their ring turned until it is its own mirror (the mouth was tentacles: {z: 0.25, r: 0.055, len: 0.1, n: 4, w: 0.025, segs: 1, kk: 0})
       {kind: 'limb', style: 'petal', x: -0.038891, y: 0.038891, z: 0.25, yaw: 21.25161, pitch: -19.92355, twist: 0, len: 0.114127, segs: 1, w: 0.025, taper: 0.68, curl: 0, gape: 0, rest: 0, tell: 0, pulse: false, ring: 0, ringY: 0, fill: 0.928789, mirror: true, col: 'top', bloom: true},
       {kind: 'limb', style: 'petal', x: -0.038891, y: -0.038891, z: 0.25, yaw: 21.25138, pitch: 19.9238, twist: 0, len: 0.114127, segs: 1, w: 0.025, taper: 0.68, curl: 0, gape: 0, rest: 0, tell: 0, pulse: false, ring: 0, ringY: 0, fill: 0.928789, mirror: true, col: 'top', bloom: true},
@@ -11572,7 +11671,7 @@ const SPECS = {
       beat: [4, 2]
     },
     parts: [
-      {kind: 'eyes', style: 'ring', z: 0.92, R: 0.115, pred: true},
+      {kind: 'eyes', style: 'ring', z: 0.92, R: 0.115, pred: true, size: 0.024, size2: 0.0093},
       {kind: 'chevrons', z0: 0.7, z1: -0.5, ds: 0.2, sz: 0.05},
       {kind: 'mouth', style: 'hole', z: 1.1, r: 0.07, len: 0.65, edge: 'point'}, // v11.257: the petals as pieces below — v11.260 mirrored pairs, their ring turned until it is its own mirror (the mouth was tentacles: {z: 1.1, r: 0.07, len: 0.65, n: 4, w: 0.035, segs: 2, kk: 0.8, edge: 'point'})
       {kind: 'limb', style: 'petal', x: -0.049498, y: 0.049498, z: 1.1, yaw: 4.35466, pitch: -4.34215, twist: 0, len: 0.653758, segs: 2, w: 0.035, taper: 0.68, curl: 0, gape: 0.56, rest: 0, tell: 0, pulse: false, ring: 0, ringY: 0, fill: 1.053906, mirror: true, col: 'top', bloom: true},
@@ -11606,7 +11705,7 @@ const SPECS = {
       belly: 'rust'
     },
     parts: [
-      {kind: 'eyes', style: 'ring', z: 2.7, R: 1.0, pred: true},
+      {kind: 'eyes', style: 'ring', z: 2.7, R: 1.0, pred: true, size: 0.081, size2: 0.036},
       {kind: 'chevrons', z0: 2.0, z1: -1.6, ds: 0.5, sz: 0.3},
       {kind: 'spines', n: 7, r: 0.12, h: 0.9, z0: 1.4, dz: 0.6, y0: 1.25, dy: 0.06, x: 0, rx: -0.5}, // the basker's spines (v11.55, COMBAT.md §3b): the slowbloods' defensive venom sits on them
       {kind: 'mouth', style: 'hole', z: 3.25, r: 0.62, len: 1, edge: 'cut'}, // v11.257: the petals as pieces below — v11.260 mirrored pairs, their ring turned until it is its own mirror (the mouth was tentacles: {z: 3.25, r: 0.62, len: 1, n: 6, w: 0.24, segs: 2, edge: 'cut'})
@@ -11660,7 +11759,7 @@ const SPECS = {
       beat: [1.4, 1]
     },
     parts: [
-      {kind: 'eyes', style: 'ring', z: 2.8, R: 0.98, pred: true},
+      {kind: 'eyes', style: 'ring', z: 2.8, R: 0.98, pred: true, size: 0.078, size2: 0.035},
       {kind: 'barbels', style: 'cone', x: 0.7, y: -0.5, z: 3.4, len: 0.7, r: 0.05, rx: HPI - 0.5, ry: 0.5},
       {kind: 'plates', rows: 3, n: 6, z0: 2.4, dz: 0.75, w: 0.55, th: 0.12, l: 0.5, spread: 0.62, yk: 0.98, rr: [1.15, 1.15, 1.15, 1.15, 0.9, 0.9]},
       {kind: 'mouth', style: 'hole', z: 3.25, r: 0.7, len: 0.85, edge: 'crush'}, // v11.257: the petals as pieces below — v11.260 mirrored pairs, their ring turned until it is its own mirror (the mouth was tentacles: {z: 3.25, r: 0.7, len: 0.85, n: 6, w: 0.3, segs: 2, tell: 0.12, edge: 'crush'})
@@ -11682,7 +11781,7 @@ const SPECS = {
     coat: 'sickle',
     core: {kind: 'trunk', L: 9.5, n: 8, w0: 1.5, w1: 0.6, h0: 2.0, h1: 0.8, hw: 1.8, hh: 1.8, hl: 1.9, beat: [1.6, 0.8]},
     parts: [
-      {kind: 'eyes', style: 'rim'},
+      {kind: 'eyes', style: 'rim', size: 0.1025},
       {kind: 'mouth', style: 'plates', where: 'front'},
       {kind: 'comb', n: 5},
       {kind: 'tailplate', style: 'plates'},
@@ -11701,7 +11800,7 @@ const SPECS = {
     coat: 'hood',
     core: {kind: 'trunk', L: 8.5, n: 7, w0: 3.0, w1: 1.2, h0: 0.9, h1: 0.5, hw: 2.6, hh: 0.9, hl: 1.8, beat: [1.6, 0.8]},
     parts: [
-      {kind: 'eyes', style: 'under'},
+      {kind: 'eyes', style: 'under', size: 0.095},
       {kind: 'mouth', style: 'plates', where: 'under'},
       {kind: 'tailplate', style: 'spine'},
       {kind: 'legs'},
@@ -11719,7 +11818,7 @@ const SPECS = {
     coat: 'hose',
     core: {kind: 'trunk', L: 2.4, n: 7, w0: 0.9, w1: 0.35, h0: 0.36, h1: 0.2, hw: 0.8, hh: 0.36, hl: 0.6, beat: [1.6, 0.8]},
     parts: [
-      {kind: 'eyes', style: 'valve'},
+      {kind: 'eyes', style: 'valve', vs: 0.04, vs2: 0.03},
       {kind: 'mouth', style: 'plates', where: 'probe'},
       {kind: 'tailplate', style: 'fan'},
       {kind: 'valves', style: 'back'},
@@ -11736,7 +11835,7 @@ const SPECS = {
     coat: 'lash',
     core: {kind: 'trunk', L: 5.5, n: 8, w0: 1.1, w1: 0.45, h0: 0.9, h1: 0.4, hw: 1.1, hh: 0.9, hl: 1.1, beat: [1.6, 0.8]},
     parts: [
-      {kind: 'eyes', style: 'crown'},
+      {kind: 'eyes', style: 'crown', size: 0.1},
       {kind: 'mouth', style: 'plates', where: 'under'},
       {kind: 'comb', n: 5},
       {kind: 'tailplate', style: 'spine'},
@@ -11754,7 +11853,7 @@ const SPECS = {
     coat: 'ram',
     core: {kind: 'trunk', L: 7.0, n: 6, w0: 2.4, w1: 1.0, h0: 1.6, h1: 0.7, hw: 2.8, hh: 1.5, hl: 2.2, beat: [1.6, 0.8]},
     parts: [
-      {kind: 'eyes', style: 'rim'},
+      {kind: 'eyes', style: 'rim', size: 0.1},
       {kind: 'mouth', style: 'plates', where: 'front'},
       {kind: 'comb', n: 5, sieve: true},
       {kind: 'tailplate', style: 'plates'},
@@ -11776,7 +11875,7 @@ const SPECS = {
     core: {kind: 'coilbody', R: 0.24, z: 0.28, y: 0.1, sx: 1, sy: 0.8, sz: 1.3, ws: 7, hs: 5, beat: [1.6, 1]},
     parts: [
       {kind: 'shell', style: 'coil', n: 16, R0: 0.06, R1: 0.4, cy: 0.3, cz: -0.38, k: 0.36, carry: 'up'},
-      {kind: 'eyes', style: 'collar', n: 8, z: 0.3, R: 0.21, r: 0.032, sy: 0.8, y0: 0.1},
+      {kind: 'eyes', style: 'collar', n: 8, z: 0.3, R: 0.21, r: 0.015, sy: 0.8, y0: 0.1},
       {kind: 'mouth', style: 'rasp', y: -0.1, z: 0.44, R: 0.09, h: 0.06},
       {kind: 'arms', style: 'crawl', each: [{phi: -0.35, len: 1.3, mirror: true}, {phi: -1, len: 0.75, w: 1.3, mirror: true}, {phi: -1.7, len: 0.7, w: 1.3, mirror: true}], n: 6, len: 0.5, w: 0.06, segs: 3, ks: 60, damp: 9, cosMax: 0.45, plan: 'crawl', z0: 0.34, y0: -0.08, taper: 0.78, h: 0.8, col: 'flesh', s0: -0.15, s1: -0.15, a0: 0.06, a1: 0.06, sw: 0.3}
     ],
@@ -11796,8 +11895,8 @@ const SPECS = {
     core: {kind: 'coilbody', R: 1.0, z: -0.7, y: 0.6, sx: 1.15, sy: 0.8, sz: 1.3, breathe: 0.04, bf: 1.3, beat: [0.9, 0]},
     parts: [
       {kind: 'ridge', w: 0.2, h: 0.2, len: 1.8, y: 1.3, z: -0.8},
-      {kind: 'eyes', style: 'collar', n: 8, z: 0.3, R: 0.95, r: 0.11, sy: 0.6, y0: 0.6},
-      {kind: 'eyes', style: 'cluster', n: 3, y: 0.95, z: 0.35, R: 0.36, r: 0.15},
+      {kind: 'eyes', style: 'collar', n: 8, z: 0.3, R: 0.95, r: 0.032, sy: 0.6, y0: 0.6},
+      {kind: 'eyes', style: 'cluster', n: 3, y: 0.95, z: 0.35, R: 0.36, r: 0.072},
       {kind: 'mouth', style: 'beak', y: 0.2, z: 0.5, R: 0.28},
       {kind: 'arms', style: 'crawl', each: [{phi: -0.32, len: 1.25, w: 0.9, mirror: true}, {phi: -0.8, len: 0.62, w: 1.3, mirror: true}, {phi: -1.25, len: 0.6, w: 1.3, mirror: true}, {phi: -1.7, len: 0.45, w: 1.2, mirror: true}], n: 8, len: 4.0, w: 0.34, segs: 5, curve: 0, ks: 45, damp: 8, cosMax: 0.45, plan: 'fan', z0: 0.3, y0: 0.12, taper: 0.78, h: 0.8, col: 'top', shade: true, s0: 0, s1: 0.5, a0: 0.04, a1: 0, k0: 1.2, k1: 1.8, sw: 0.15}
     ],
@@ -11814,8 +11913,8 @@ const SPECS = {
     core: {kind: 'coilbody', R: 0.72, z: -0.55, y: 0.35, sx: 1.0, sy: 0.85, sz: 1.55, beat: [1.3, 1]},
     parts: [
       {kind: 'ridge', w: 0.18, h: 0.16, len: 1.8, y: 0.95, z: -0.55},
-      {kind: 'eyes', style: 'collar', n: 8, z: 0.4, R: 0.6, r: 0.06, sy: 0.85, y0: 0.35},
-      {kind: 'head', style: 'turret', y: 0.85, z: 0.5, R: 0.5, sy: 0.9, n: 5, er: 0.17, ex: 0.56, ey: 0.24, ez: 0.8},
+      {kind: 'eyes', style: 'collar', n: 8, z: 0.4, R: 0.6, r: 0.034, sy: 0.85, y0: 0.35},
+      {kind: 'head', style: 'turret', y: 0.85, z: 0.5, R: 0.5, sy: 0.9, n: 5, er: 0.1, ex: 0.56, ey: 0.24, ez: 0.8},
       {kind: 'mouth', style: 'beak', y: 0.1, z: 0.45, R: 0.14},
       {kind: 'arms', style: 'crawl', n: 4, len: 2.2, w: 0.2, segs: 5, ks: 45, damp: 8, cosMax: 0.45, plan: 'equal', phase: 0.5, z0: 0.35, y0: 0.1, taper: 0.8, h: 0.85, col: 'top', shade: true, s0: -0.32, s1: -0.32, a0: 0.06, a1: 0.06, sw: 0.25},
       {kind: 'arms', style: 'raise', each: [{phi: -0.5, len: 1.3, w: 0.9, mirror: true}, {phi: -2.4, len: 0.7, w: 1.2, mirror: true}], n: 4, len: 2.0, w: 0.16, segs: 5, ks: 40, damp: 8, cosMax: 0.45, plan: 'raise', z0: 0.35, y0: 0.45, taper: 0.78, h: 0.85, col: 'top', shade: true, s0: 0.8, a0: 0.2, wob: 0.1, wf: 0.9, f0: 0.7, sw: 0.15}
@@ -11833,7 +11932,7 @@ const SPECS = {
     core: {kind: 'sac', R: 1.0, sy: 0.95, sz: 1.9, z: -1.1, ws: 9, hs: 7, cR: 1.05, cy: -0.05, cz: 1.1, csy: 0.9, csz: 0.75, beat: [0.5, 0]},
     parts: [
       {kind: 'ridge', w: 0.22, h: 0.22, len: 2.6, y: 0.95, z: -1.0},
-      {kind: 'eyes', style: 'collar', n: 12, z: 1.3, R: 0.95, r: 0.16, sy: 0.9, y0: 0},
+      {kind: 'eyes', style: 'collar', n: 12, z: 1.3, R: 0.95, r: 0.069, sy: 0.9, y0: 0},
       {kind: 'mouth', style: 'beak', y: -0.1, z: 1.6, R: 0.3},
       {kind: 'arms', style: 'net', n: 8, z: 1.8, R: 0.5, len: 5.0, w: 0.34, segs: 5, curve: 0.12, ks: 30, damp: 7, cosMax: 0.4, plan: 'equal', col: 'top', shade: true, soft: false, web: true, wsp: 0.8, s0: 0.8, s1: 0.15, a0: 0.05, wob: 0.06, wf: 0.5, f0: 0.5}
     ],
@@ -11871,7 +11970,7 @@ const SPECS = {
     },
     parts: [
       {kind: 'ridge', w: 0.5, h: 0.5, len: 7, y: 2.75, z: 0.4},
-      {kind: 'eyes', style: 'collar', n: 12, z: 5.3, R: 2.45, r: 0.28, sy: 0.82, y0: 0},
+      {kind: 'eyes', style: 'collar', n: 12, z: 5.3, R: 2.45, r: 0.064, sy: 0.82, y0: 0},
       {kind: 'mouth', style: 'beak', y: -0.2, z: 5.5, R: 1.0},
       {kind: 'skirt', z: -4.2, R: 3.0, h: 3.6, len: 3.2, f0: 0.7, f1: 0, amp: 0.2, k0: 1, sk: 0},
       {kind: 'arms', style: 'net', n: 22, z: 5.6, R: 2.1, len: 7, w: 0.16, segs: 3, curve: 0.2, ks: 20, damp: 6, cosMax: 0.3, plan: 'equal', col: 'belly', soft: true, web: true, wsp: 0.55, sieve: true, s0: 0.55, s1: 0.55, jet: false, a0: 0.1, wob: 0.05, wf: 0.4, f0: 0.8}
@@ -11888,7 +11987,7 @@ const SPECS = {
     coat: 'eel',
     core: {kind: 'chain', n: 11, L: 0.68, w0: 0.16, w1: 0.5, hl: 0.7, fin: true, fh: 0.8, lobes: 2.6, ll: 0.7, amp: 0.3, sp0: 0.25, spk: 0.3, kph: 0.75, ks: 130, damp: 12, cosMax: 0.72, beat: [2.2, 0.8]},
     parts: [
-      {kind: 'eyes', style: 'ring', z: 0.5, R: 0.4092, pred: true},
+      {kind: 'eyes', style: 'ring', z: 0.5, R: 0.4092, pred: true, size: 0.08, size2: 0.03},
       {kind: 'mouth', style: 'hole', z: 0.7, r: 0.28, len: 0.45, edge: 'cut'}, // v11.257: the petals as pieces below — v11.260 mirrored pairs, their ring turned until it is its own mirror (the mouth was tentacles: {z: 0.7, r: 0.28, len: 0.45, n: 6, w: 0.1, segs: 2, edge: 'cut'})
       {kind: 'limb', style: 'petal', x: -0.14, y: 0.242487, z: 0.7, yaw: 17.28151, pitch: -27.22737, twist: 0, len: 0.53, segs: 2, w: 0.1, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: false, ring: 0, ringY: 0, fill: 0.9, mirror: true, col: 'top', bloom: true},
       {kind: 'limb', style: 'petal', x: -0.28, y: 0, z: 0.7, yaw: 31.89079, pitch: 0, twist: 0, len: 0.53, segs: 2, w: 0.1, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: false, ring: 0, ringY: 0, fill: 0.9, mirror: true, col: 'top', bloom: true},
@@ -11923,7 +12022,7 @@ const SPECS = {
     },
     parts: [
       {kind: 'plates', rows: 3, n: 5, z0: 1.7, dz: 0.9, th: 0.1, l: 0.75, spread: 0.4675, yk: 0.5, wk: 0.35, rr: [1.4754, 1.8554, 1.9486, 1.8, 1.3311]},
-      {kind: 'eyes', style: 'ring', z: 1.0, R: 1.5},
+      {kind: 'eyes', style: 'ring', z: 1.0, R: 1.5, size2: 0.06},
       {kind: 'barbels', style: 'cone', x: 0.55, y: -0.85, z: 2.25, len: 0.45, r: 0.05, rx: 1.2708, ry: 0.4},
       {kind: 'mouth', style: 'hole', z: 1.15, r: 0.8, len: 0.75}, // v11.257: the petals as pieces below — v11.260 mirrored pairs, their ring turned until it is its own mirror (the mouth was tentacles: {z: 1.15, r: 0.8, len: 0.75, n: 8, w: 0.3, segs: 2, tell: 0.06})
       {kind: 'limb', style: 'petal', x: -0.306147, y: 0.739103, z: 1.15, yaw: 22.20509, pitch: -42.37688, twist: 0, len: 1.096586, segs: 2, w: 0.3, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0.042, pulse: false, ring: 0, ringY: 0, fill: 0.724978, mirror: true, col: 'top', bloom: true},
@@ -11944,8 +12043,8 @@ const SPECS = {
     coat: 'scuttle',
     core: {kind: 'shield', R: 0.5, sx: 1, sy: 0.45, sz: 1.4, y: 0.22, z: 0.02, ws: 7, hs: 4, hw: 0.62, hh: 0.16, hl: 0.42, hy: 0.2, hz: 0.68, tw: 0.4, th: 0.14, tl: 0.3, ty: 0.16, tz: -0.8, beat: [4, 4]},
     parts: [
-      {kind: 'eyes', style: 'arc', n: 5, x: 0.3, r: 0.18, y: 0.3, z: 0.7, arc: 51.6, size: 0.04, snap: false},
-      {kind: 'eyes', style: 'stalks', n: 1, x: 0.16, y: 0.27, z: 0.62, len: 0.14, size: 0.04, tilt: 21.8, splay: 21.8, thick: 0.45, snap: false},
+      {kind: 'eyes', style: 'arc', n: 5, x: 0.3, r: 0.18, y: 0.3, z: 0.7, arc: 51.6, size: 0.02, snap: false},
+      {kind: 'eyes', style: 'stalks', n: 1, x: 0.16, y: 0.27, z: 0.62, len: 0.14, size: 0.022, tilt: 21.8, splay: 21.8, thick: 0.85, snap: false},
       {kind: 'comb', y: 0.08, z: 0.86, n: 5, w: 0.42, len: 0.2},
       {kind: 'mouth', style: 'plates', where: 'under', y: 0.05, z: 0.5, R: 0.13, snap: false},
       {kind: 'valves', style: 'placed', z0: 0.52, z1: -0.62, w: 1.02, y: 0.36, th: 0.1, o0: 0.04, o1: 0.2, tc: 0},
@@ -11967,7 +12066,7 @@ const SPECS = {
       {kind: 'comb', y: -0.22, z: 1.68, n: 5, w: 0.9, len: 0.36},
       {kind: 'mouth', style: 'plates', where: 'front', y: -0.36, z: 1.68, R: 0.2, snap: false},
       {kind: 'valves', style: 'placed', z0: 1.3, z1: -1.85, w: 1.8, y: -0.06, th: 0.07, o0: 0, o1: 0, tc: 0, tk: 0.3, sk: 0.15},
-      {kind: 'eyes', style: 'stalks', n: 1, x: 0.38, y: -0.55, z: 1.35, len: 0.75, size: 0.14, tilt: 0, splay: 0, thick: 0.64, rise: 0.35, snap: false},
+      {kind: 'eyes', style: 'stalks', n: 1, x: 0.38, y: -0.55, z: 1.35, len: 0.75, size: 0.065, tilt: 0, splay: 0, thick: 0.9, rise: 0.35, snap: false},
       {kind: 'weapon', style: 'fold', x: 0.48, y: -0.3, z: 1.55, len: 1.58, w: 1.08, pitch: 0, yaw: 0}
     ],
     hit: [{a: [0, -0.35, -1.9], b: [0, -0.35, 1.5], r: 0.6}],
@@ -11982,7 +12081,7 @@ const SPECS = {
     coat: 'hook',
     core: {kind: 'trunk', L: 3.5, n: 7, z0: 1.6, w0: 0.44, w1: 0.32, h0: 0.48, h1: 0.3, hw: 0.58, hh: 0.52, hl: 0.62, hy: 0.02, hz: 0.04, beat: [1.6, 0.8]},
     parts: [
-      {kind: 'eyes', style: 'rows', n: 4, rows: 2, x: 0.21, y: 0.17, z: 2.25, dy: -0.17, dz: 0.02, size: 0.065, size2: 0.05, snap: false},
+      {kind: 'eyes', style: 'rows', n: 4, rows: 2, x: 0.21, y: 0.17, z: 2.25, dy: -0.17, dz: 0.02, size: 0.06, size2: 0.04, snap: false},
       {kind: 'spines', n: 3, r: 0.06, h: 0.3, z0: -1.95, dz: -0.1, y0: 0.3, dy: 0, rx: -1.1708, x: 0, col: 'joint', style: 'thorns'},
       {kind: 'comb', y: -0.12, z: 2.26, n: 4, w: 0.4, len: 0.26},
       {kind: 'mouth', style: 'plates', where: 'front', y: -0.16, z: 2.28, R: 0.11, snap: false},
@@ -12001,7 +12100,7 @@ const SPECS = {
     coat: 'picker',
     core: {kind: 'trunk', L: 0.88, n: 4, z0: 0.43, w0: 0.16, w1: 0.16, h0: 0.14, h1: 0.14, hw: 0.15, hh: 0.15, hl: 0.16, hy: 0.11, hz: -0.07, beat: [2, 1]},
     parts: [
-      {kind: 'eyes', style: 'rows', n: 2, rows: 1, x: 0.05, y: 0.21, z: 0.44, size: 0.03, snap: false},
+      {kind: 'eyes', style: 'rows', n: 2, rows: 1, x: 0.05, y: 0.21, z: 0.44, size: 0.025, snap: false},
       {kind: 'spines', n: 1, r: 0.05, h: 0.18, z0: -0.55, dz: 0, y0: 0.02, dy: 0, rx: -1.5708, x: 0, style: 'thorns'},
       {kind: 'comb', y: 0.06, z: 0.52, n: 3, w: 0.18, len: 0.14},
       {kind: 'mouth', style: 'peck', y: -0.02, z: 0.5, len: 0.55, r: 0.055, dip: 0.45, pk: 0.9, wob: 0.05},
@@ -12021,7 +12120,7 @@ const SPECS = {
     mat: 'glass',
     core: {kind: 'bean', R: 0.12, sx: 0.7, sy: 0.9, sz: 1.5, y: -0.02, z: 0.05, ws: 7, hs: 5, gut: true, gw: 0.03, gl: 0.34, gy: 0.06, beat: [5, 0.3]},
     parts: [
-      {kind: 'eyes', style: 'stalks', n: 1, x: 0.05, y: 0.04, z: 0.28, len: 0.09, size: 0.028, tilt: 73.3, splay: 59, thick: 0.43, sc: 'top', snap: false},
+      {kind: 'eyes', style: 'stalks', n: 1, x: 0.05, y: 0.04, z: 0.28, len: 0.09, size: 0.015, tilt: 73.3, splay: 59, thick: 0.85, sc: 'top', snap: false},
       {kind: 'comb', y: 0.02, z: 0.28, n: 3, w: 0.06, len: 0.09},
       {kind: 'legs', style: 'swim', n: 4, x: 0.06, y: -0.16, z: 0.16, dz: -0.08, ll: 0.15, wl: 0.016, th: 0.02, splay: 22.9},
       {kind: 'valves', style: 'clam', R: 0.2, sx: 0.5, sy: 0.85, sz: 1.5, y: 0.14, ox: 0.085, oy: -0.15, o0: 0.16, o1: 0, tc: 0, sc: 1},
@@ -12040,7 +12139,7 @@ const SPECS = {
     coat: 'tread',
     core: {kind: 'arches', n: 8, z0: 5.0, L: 1.7, w0: 5.0, w1: 2.4, h0: 1.35, h1: 0.75, y: -0.35, segs: 12, alt: true, hR: 2.9, hsy: 0.42, hsz: 0.75, hy: -0.15, hz: 5.4, tR: 1.2, tsy: 0.5, tsz: 0.9, ty: -0.6, tz: -8.7, beat: [1.4, 0.6]},
     parts: [
-      {kind: 'eyes', style: 'arc', n: 9, x: 2.55, r: 2.0, y: -0.05, z: 5.4, arc: 71.6, size: 0.17, snap: false},
+      {kind: 'eyes', style: 'arc', n: 9, x: 2.55, r: 2.0, y: -0.05, z: 5.4, arc: 71.6, size: 0.07, snap: false},
       {kind: 'comb', style: 'teeth', n: 14, x: 1.69, y: -1.55, z: 5.2, w: 0.1, len: 1.0, stag: 0.15, rake: 14.3},
       {kind: 'mouth', style: 'plates', where: 'under', y: -1.4, z: 5.9, R: 0.35, snap: false},
       {kind: 'legs', style: 'march', n: 7, z: 3.9, dz: -1.5, kx: 1.25, ky: 0.55, fx: 1.55, floor: -2.45, inset: 0.5, wl: 0.4, amp: 0.26, k0: 0.15, sk: 0.7, lift: 0.18, step: 0.9, side: 0.45}
@@ -12057,7 +12156,7 @@ const SPECS = {
     coat: 'comb',
     core: {kind: 'trunk', L: 9.5, n: 9, z0: 4.5, w0: 2.5, w1: 0.9, h0: 1.15, h1: 0.45, hw: 2.4, hh: 1.1, hl: 2.0, hz: 0, nw: 1.8, nh: 0.8, nl: 1.0, ny: -0.05, nz: -0.1, beat: [0.9, 0.5]},
     parts: [
-      {kind: 'eyes', style: 'stalks', n: 1, x: 0.7, y: 0.5, z: 6.2, len: 0.55, size: 0.2, tilt: 11.3, splay: 31, thick: 0.5, snap: false},
+      {kind: 'eyes', style: 'stalks', n: 1, x: 0.7, y: 0.5, z: 6.2, len: 0.55, size: 0.08, tilt: 11.3, splay: 31, thick: 0.85, snap: false},
       {kind: 'mouth', style: 'plates', where: 'under', y: -0.6, z: 5.0, R: 0.6, snap: false},
       {kind: 'tailplate', style: 'fan', w: 1.8, l: 0.8, x: 0.9, dx: 0.3, y: 0.05, dy: 0.1, z: -5.3, dz: 0.55},
       {kind: 'valves', style: 'placed', z0: 4.4, z1: -4.4, w: 2.2, y: 0.55, th: 0.1, o0: 0.15, o1: 0.2, tc: 0},
@@ -12070,15 +12169,15 @@ const SPECS = {
   // ---------- v11.66: the hingeshell variety pass — five forms by mechanism (PLANET roster; CLADES, the tells) ----------
   // Written as the lab exports them (dense, the person's rule for new code); every one validated and previewed headless (test/preview.js).
   // paddlers: the comb's small relative in the lit, fed water — a filter-feeding swarmer the size of a forearm, its frontal combs sweeping; tells: stalked eyes, flap rows
-  sifter:{id:'sifter',clade:'hingeshells',size:0.6,s:1,coat:'sifter',core:{kind:'trunk',L:0.95,n:6,w0:0.3,w1:0.13,h0:0.24,h1:0.11,hw:0.3,hh:0.24,hl:0.3,beat:[2.6,1.3]},parts:[{kind:'eyes',style:'stalks',n:1},{kind:'mouth',style:'plates',where:'front'},{kind:'comb',n:3},{kind:'valves',style:'small'},{kind:'flaps',style:'sides',np:7,th:0.03},{kind:'weapon',style:'combs',n:3,seg:0.14,teeth:5,tl:0.1,w:0.8},{kind:'tailplate',style:'spine'}],behaviour:{role:'boid'}},
+  sifter:{id:'sifter',clade:'hingeshells',size:0.6,s:1,coat:'sifter',core:{kind:'trunk',L:0.95,n:6,w0:0.3,w1:0.13,h0:0.24,h1:0.11,hw:0.3,hh:0.24,hl:0.3,beat:[2.6,1.3]},parts:[{kind:'eyes',style:'stalks',n:1,size:0.028},{kind:'mouth',style:'plates',where:'front'},{kind:'comb',n:3},{kind:'valves',style:'small'},{kind:'flaps',style:'sides',np:7,th:0.03},{kind:'weapon',style:'combs',n:3,seg:0.14,teeth:5,tl:0.1,w:0.8},{kind:'tailplate',style:'spine'}],behaviour:{role:'boid'}},
   // walkers: the seep form — the picker's cousin on the diffuse vents' mats, plated where the picker is stilted, black by the sulfide it lives in, poison by its diet (combat.js POISON); tells: mouth under
-  cinder:{id:'cinder',clade:'hingeshells',size:1.2,s:1,coat:'cinder',core:{kind:'trunk',L:1.7,n:5,z0:0.75,w0:0.72,w1:0.5,h0:0.34,h1:0.24,hw:0.7,hh:0.34,hl:0.5,hz:0,beat:[2,1]},parts:[{kind:'eyes',style:'rows',n:3,rows:1,x:0.2,size:0.045},{kind:'comb',n:4},{kind:'mouth',style:'plates',where:'under'},{kind:'valves',style:'placed',th:0.06,o0:0.08,o1:0.15},{kind:'legs',style:'walk',n:4,x:0.4,y:-0.12,z:0.5,dz:-0.38,kx:0.42,ky:0.12,fx:0.7,fy:-0.42,wl:0.06,amp:0.25},{kind:'spines',n:3,r:0.05,h:0.16,z0:0.3,dz:-0.35,y0:0.2,x:0,rx:-1.3,col:'joint',style:'thorns'}],behaviour:{role:'graze',floor:true}},
+  cinder:{id:'cinder',clade:'hingeshells',size:1.2,s:1,coat:'cinder',core:{kind:'trunk',L:1.7,n:5,z0:0.75,w0:0.72,w1:0.5,h0:0.34,h1:0.24,hw:0.7,hh:0.34,hl:0.5,hz:0,beat:[2,1]},parts:[{kind:'eyes',style:'rows',n:3,rows:1,x:0.2,size:0.03},{kind:'comb',n:4},{kind:'mouth',style:'plates',where:'under'},{kind:'valves',style:'placed',th:0.06,o0:0.08,o1:0.15},{kind:'legs',style:'walk',n:4,x:0.4,y:-0.12,z:0.5,dz:-0.38,kx:0.42,ky:0.12,fx:0.7,fy:-0.42,wl:0.06,amp:0.25},{kind:'spines',n:3,r:0.05,h:0.16,z0:0.3,dz:-0.35,y0:0.2,x:0,rx:-1.3,col:'joint',style:'thorns'}],behaviour:{role:'graze',floor:true}},
   // walkers: the surf-zone walker — the scuttle's exposure ecotype (SEAFLOOR §2): a low wide shield, short paddle legs, valves twice as thick, wedged on the rock the waves strike; tells: mouth under
-  wedge:{id:'wedge',clade:'hingeshells',size:0.9,s:1,coat:'wedge',core:{kind:'shield',R:0.55,sx:1.4,sy:0.28,sz:1.25,y:0.14,z:0,ws:8,hs:4,hw:0.9,hh:0.12,hl:0.42,hy:0.12,hz:0.62,tw:0.5,th:0.1,tl:0.25,ty:0.1,tz:-0.78,beat:[3.5,3]},parts:[{kind:'eyes',style:'arc',n:7,x:0.5,r:0.22,y:0.2,z:0.62,arc:60,size:0.035,snap:false},{kind:'comb',y:0.04,z:0.82,n:5,w:0.5,len:0.16},{kind:'mouth',style:'plates',where:'under',y:0.0,z:0.45,R:0.14,snap:false},{kind:'valves',style:'placed',z0:0.5,z1:-0.62,w:1.5,y:0.28,th:0.14,o0:0.03,o1:0.06,tc:1},{kind:'legs',style:'rock',n:4,x:0.62,y:0.08,z:0.38,dz:-0.26,ll:0.34,wl:0.07,th:0.06,splay:36,yaw:7,amp:0.28,k0:0.2,sk:0.6}],hit:[{a:[0,0.14,-0.75],b:[0,0.14,0.5],r:0.32}],behaviour:{role:'graze',floor:true}},
+  wedge:{id:'wedge',clade:'hingeshells',size:0.9,s:1,coat:'wedge',core:{kind:'shield',R:0.55,sx:1.4,sy:0.28,sz:1.25,y:0.14,z:0,ws:8,hs:4,hw:0.9,hh:0.12,hl:0.42,hy:0.12,hz:0.62,tw:0.5,th:0.1,tl:0.25,ty:0.1,tz:-0.78,beat:[3.5,3]},parts:[{kind:'eyes',style:'arc',n:7,x:0.5,r:0.22,y:0.2,z:0.62,arc:60,size:0.022,snap:false},{kind:'comb',y:0.04,z:0.82,n:5,w:0.5,len:0.16},{kind:'mouth',style:'plates',where:'under',y:0.0,z:0.45,R:0.14,snap:false},{kind:'valves',style:'placed',z0:0.5,z1:-0.62,w:1.5,y:0.28,th:0.14,o0:0.03,o1:0.06,tc:1},{kind:'legs',style:'rock',n:4,x:0.62,y:0.08,z:0.38,dz:-0.26,ll:0.34,wl:0.07,th:0.06,splay:36,yaw:7,amp:0.28,k0:0.2,sk:0.6}],hit:[{a:[0,0.14,-0.75],b:[0,0.14,0.5],r:0.32}],behaviour:{role:'graze',floor:true}},
   // walkers: the flats' burrower that is not the trap — feeding combs under the front, no weapon, the mouth under, on the sand the grazers pasture; tells: stalked eyes, mouth under
-  plough:{id:'plough',clade:'hingeshells',size:1.6,s:1,coat:'plough',core:{kind:'trunk',L:2.5,n:6,z0:1.05,y:-0.18,w0:1.15,w1:0.75,h0:0.48,h1:0.32,hw:1.05,hh:0.44,hl:0.6,hy:-0.18,hz:0,beat:[1.5,0.8]},parts:[{kind:'eyes',style:'stalks',n:2,x:0.28,y:0.02,z:1.25,len:0.22,size:0.06,tilt:20,splay:25,snap:false},{kind:'comb',style:'teeth',n:10,x:0.42,y:-0.46,z:1.3,w:0.03,len:0.28,stag:0.04,rake:15},{kind:'mouth',style:'plates',where:'under',y:-0.4,z:1.1,R:0.16,snap:false},{kind:'valves',style:'placed',z0:1.2,z1:-1.35,w:1.2,y:0.04,th:0.06,o0:0.05,o1:0.06,tc:1},{kind:'legs',style:'placed',n:4,x:0.55,y:-0.38,z:0.7,dz:-0.45,kx:0.32,ky:0.06,kz:0,fx:0.55,fy:-0.24,fz:0.04,wl:0.07}],hit:[{a:[0,-0.18,-1.5],b:[0,-0.18,1.2],r:0.5}],behaviour:{role:'graze',floor:true}},
+  plough:{id:'plough',clade:'hingeshells',size:1.6,s:1,coat:'plough',core:{kind:'trunk',L:2.5,n:6,z0:1.05,y:-0.18,w0:1.15,w1:0.75,h0:0.48,h1:0.32,hw:1.05,hh:0.44,hl:0.6,hy:-0.18,hz:0,beat:[1.5,0.8]},parts:[{kind:'eyes',style:'stalks',n:2,x:0.28,y:0.02,z:1.25,len:0.22,size:0.032,tilt:20,splay:25,snap:false},{kind:'comb',style:'teeth',n:10,x:0.42,y:-0.46,z:1.3,w:0.03,len:0.28,stag:0.04,rake:15},{kind:'mouth',style:'plates',where:'under',y:-0.4,z:1.1,R:0.16,snap:false},{kind:'valves',style:'placed',z0:1.2,z1:-1.35,w:1.2,y:0.04,th:0.06,o0:0.05,o1:0.06,tc:1},{kind:'legs',style:'placed',n:4,x:0.55,y:-0.38,z:0.7,dz:-0.45,kx:0.32,ky:0.06,kz:0,fx:0.55,fy:-0.24,fz:0.04,wl:0.07}],hit:[{a:[0,-0.18,-1.5],b:[0,-0.18,1.2],r:0.5}],behaviour:{role:'graze',floor:true}},
   // paddlers: the sill relict (SEAFLOOR §3) — the hose's line stranded on the drowned summits as their island sank, larger, pale, its eyes small below the light and its comb large, the proboscis picking pickers off the rock; tells: stalked eyes, flap rows
-  relict:{id:'relict',clade:'hingeshells',size:4,s:1,coat:'relict',core:{kind:'trunk',L:7.0,n:8,w0:1.2,w1:0.5,h0:0.9,h1:0.4,hw:1.25,hh:0.9,hl:1.3,beat:[1.0,0.5]},parts:[{kind:'eyes',style:'stalks',n:1,x:0.38,len:0.28,size:0.11,tilt:15,splay:30},{kind:'mouth',style:'plates',where:'probe',plen:1.5,R:0.2},{kind:'comb',n:7,w:1.15,len:0.75},{kind:'valves',style:'back'},{kind:'flaps',style:'sides',np:11},{kind:'tailplate',style:'spine'}],behaviour:{role:'hunter'}},
+  relict:{id:'relict',clade:'hingeshells',size:4,s:1,coat:'relict',core:{kind:'trunk',L:7.0,n:8,w0:1.2,w1:0.5,h0:0.9,h1:0.4,hw:1.25,hh:0.9,hl:1.3,beat:[1.0,0.5]},parts:[{kind:'eyes',style:'stalks',n:1,x:0.38,len:0.28,size:0.07,tilt:15,splay:30},{kind:'mouth',style:'plates',where:'probe',plen:1.5,R:0.2},{kind:'comb',n:7,w:1.15,len:0.75},{kind:'valves',style:'back'},{kind:'flaps',style:'sides',np:11},{kind:'tailplate',style:'spine'}],behaviour:{role:'hunter'}},
   // drifters, bells: the pulser of the lit water (buildJelly) — colourless, eight arms hung loose that part round what swims through
   jelly: {
     id: 'jelly',
@@ -24378,7 +24477,7 @@ function labPanelHTML() {
     h += '<div class="swatches">';
     for (const k in pal) {
       const c = pal[k];
-      if (!Array.isArray(c)) continue;
+      if (!Array.isArray(c) || k === 'eye') continue; // every animal's eye is black (v11.480)
       const hex = '#' + [0, 1, 2].map(i => ('0' + Math.round(clamp(c[i], 0, 1) * 255).toString(16)).slice(-2)).join('');
       h += '<label class="sw"><input type="color" data-coat="' + k + '" value="' + hex + '"><span>' + k + '</span></label>';
     }
