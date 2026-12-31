@@ -285,7 +285,7 @@ body.crvcam #compass,body.crvcam #biome{opacity:0!important}
 <div id="holdline"><i></i></div>
 <canvas id="spark" class="layer"></canvas>
 <div id="stats"></div>
-<script>window.TETHYS_BUILD={v:"v11.486",wh:"7effc9988430a08a"};</script>
+<script>window.TETHYS_BUILD={v:"v11.486",wh:"9dcc6a4069f2dfd2"};</script>
 <script>
 // loader.js — the page's loader, in tethys.html only, outside the game's bundle and before it: three.js and the world cache fetched side by side, then the
 // game. Since v11.215 (three.js-ready) three.js is loaded as a module — every release after r160 is only that — with import(); its exports are copied onto
@@ -5904,14 +5904,14 @@ function stalkEye(P,o,x,y,z,dir,len,rs,re,cs){const d=dir.clone().normalize();P.
 // floor: the lurker), down (ring around y, hanging: the jelly), y0 (ring height for flat/down), z0 (where the arms start
 // along their axis), phase, taper (0.76), h (box height over width), c2, mat, ks/damp/cosMax (spring, drag, joint limit),
 // r (collision radius over width, 0.6), web ({c, spread}: the arms webbed together, the pall), plan (CLADES, the ring
-// differentiated: an entry per arm {phi: its angle, len/w: multipliers on len and w, sp: a spread offset in the pose, fine: its segments over the ring's} — the
+// differentiated: an entry per arm {phi: its angle, len/w: multipliers on len and w, sp: a spread offset in the pose} — the
 // 2-4-2 ring of the ringmouths; an arm without an entry is as before; v11.261, the arms as pieces: an entry's own segs, curve and ws —
 // each segment's width, root first — where it has them). phi: for a ring (kind 0) 0 is the top, positive toward
 // -x; for a flat ring (kind 1) 0 is forward (+z), positive toward +x.
 function armRing(parent,n,z,ringR,len,w,col,segs,curve,o){
   o=o||{};const taper=o.taper!==undefined?o.taper:0.76,chains=[],segd=[];
   for(let i=0;i<n;i++){
-    const pl=(o.plan&&o.plan[i])||{},sg=pl.segs>=1?Math.round(pl.segs):Math.round(segs*(pl.fine||1)),tp=Math.pow(taper,pl.segs>=1?1:segs/sg),dz=len*(pl.len||1)/sg;
+    const pl=(o.plan&&o.plan[i])||{},sg=pl.segs>=1?Math.round(pl.segs):segs,dz=len*(pl.len||1)/sg;
     const phi=pl.phi!==undefined?pl.phi:i/n*TAU+(o.phase!==undefined?o.phase:Math.PI/n);
     const up=o.flat?[0,1,0]:o.down?[Math.cos(phi),0,Math.sin(phi)]:[-Math.sin(phi),Math.cos(phi),0];
     const c=makeChain(sg,1,up[0],up[1],up[2],o);c.phi=phi;c.ph=SIMR()*TAU;c.z=z;c.ringR=ringR;c.curve=pl.curve!==undefined?pl.curve:curve||0;c.z0=o.z0||0;c.y0=o.y0||0;c.kind=o.flat?1:o.down?2:0;c.dz=dz;c.i=i;c.sp0=pl.sp||0;c.curl=pl.curl||0;
@@ -5919,7 +5919,7 @@ function armRing(parent,n,z,ringR,len,w,col,segs,curve,o){
       // web: a quad between this arm and the mid-angle to each neighbour, at the arms' radial distance in the pose o.web.spread
       // (the arm's frame: y radial, x tangential); the halves of neighbouring arms meet in that pose and shear a little off it
       if(o.web){const wc=Math.cos(o.web.spread),ws=Math.sin(o.web.spread),hc=Math.sin(Math.PI/n),d0=(ringR+c.curve*dz*k)*wc+(c.z0+k*dz)*ws,d1=(ringR+c.curve*dz*(k+1))*wc+(c.z0+(k+1)*dz)*ws;sp.push(part(G.quad([-d0*hc,0,0],[d0*hc,0,0],[d1*hc,0,dz],[-d1*hc,0,dz]),0,0,0,o.web.c));}
-      segd.push({parts:sp,chain:c,k:k});c.rl[k]=dz;c.rr[k]=wk*(o.r||0.6);ww*=tp;}
+      segd.push({parts:sp,chain:c,k:k});c.rl[k]=dz;c.rr[k]=wk*(o.r||0.6);ww*=taper;}
     chains.push(c);
   }
   const rig=makeRig(segd,o.mat||MAT,chains);rig.solid=!o.soft;
@@ -6363,7 +6363,7 @@ function palKey(id){return PAL_OF[id]===undefined?id:PAL_OF[id];}
 // a dark ring with a beak at the ring's centre; the eight arms are differentiated 2-4-2 (PLAN242: two long grasp arms at the top,
 // four short stiff oars held out at the sides, two short keel arms fused-looking under the siphon); the jetters carry a three-lobed
 // skirt at the tail (the ring's relic) instead of paired fins, and a gladius ridge down the back. Copper blood: teal-grey, never pink.
-const PLAN242=[{phi:-0.55,len:1.35,w:0.95,fine:1.6},{phi:0.55,len:1.35,w:0.95,fine:1.6},{phi:-1.3,len:0.5,w:1.7,sp:0.7},{phi:1.3,len:0.5,w:1.7,sp:0.7},
+const PLAN242=[{phi:-0.55,len:1.35,w:0.95},{phi:0.55,len:1.35,w:0.95},{phi:-1.3,len:0.5,w:1.7,sp:0.7},{phi:1.3,len:0.5,w:1.7,sp:0.7},
   {phi:-2.05,len:0.5,w:1.7,sp:0.7},{phi:2.05,len:0.5,w:1.7,sp:0.7},{phi:-2.9,len:0.5,w:1.4,sp:-0.15},{phi:2.9,len:0.5,w:1.4,sp:-0.15}];
 // the mouth ring and beak at (0,y,z), radius R, facing +z
 function ringMouth(P,pal,y,z,R){P.push(part(G.pit([R*1.1,R*0.35],R*1.05,8,true),0,y,z,pal.mouth,{r:[HPI,0,0]}));P.push(part(G.cone(R*0.38,R*0.9,4),0,y,z+R*0.35,pal.mouth,{r:[HPI,0,0]}));}
@@ -8440,8 +8440,8 @@ function armsPlan(p) {
 const PLANS = {
   242: PLAN242,
   fan: [
-    {phi: -0.32, len: 1.25, w: 0.9, fine: 1.4},
-    {phi: 0.32, len: 1.25, w: 0.9, fine: 1.4},
+    {phi: -0.32, len: 1.25, w: 0.9},
+    {phi: 0.32, len: 1.25, w: 0.9},
     {phi: -0.8, len: 0.62, w: 1.3},
     {phi: 0.8, len: 0.62, w: 1.3},
     {phi: -1.25, len: 0.6, w: 1.3},
