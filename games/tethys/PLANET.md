@@ -196,7 +196,7 @@ radial, stinging, eyeless; bells in the water, floats on the surface (the button
   boom-and-bust numbers, packs. This is why they can *afford* intelligence and manipulation, and why most of them
   stay in the warm oxic water.
 - **Eyes:** every form carries a ring of small eyes round the mantle rim (360°, motion detection); predators add a forward
-  cluster of three to five (binocular) on a knuckle at the top of the ring. Many simple eyes are cheap without a big visual
+  cluster of three to five (binocular) at the top of the ring. Many simple eyes are cheap without a big visual
   brain; two good ones are not. (v11.8: the ring on all, per CLADES.)
 - **The ring** (v11.8, CLADES): eight arms differentiated 2-4-2 — two grasp arms, four stiff oars, two keel arms under the
   siphon — on everything but the deep line, which keeps the ancestral equal ring (the pall's net, the veil's funnel). No head:
@@ -220,8 +220,8 @@ radial, stinging, eyeless; bells in the water, floats on the surface (the button
 - **Torpor:** a slowblood can sit for minutes to weeks and starve for longer — an ambusher that bites rather than
   grabs, and the plain's "stones".
 - **The eye ring** (v11.8.7, CLADES): a ring of small dark eyes round the base of the snout, on every one, no band;
-  predators carry two of them forward on lobes of the head's flesh, big, pupilled — a shark's eyes: they track, but dark on dark you
-  see it only close (the person, 9 Sep 2026). The weapon is the bite: the ring of arms kept as a ring of **short stiff mouth
+  predators have a larger pair ahead of them, on the sides and turned forward ~~on lobes of the head's flesh, big, pupilled — a shark's eyes: they
+  track, but dark on dark you see it only close (the person, 9 Sep 2026)~~ (in the skin since v11.NNN: the person, 31 Dec 2026, CLADES "One eye"). The weapon is the bite: the ring of arms kept as a ring of **short stiff mouth
   tentacles** closing to a point (v11.8.8) that bloom on the bite, and the petals' inner edges are the variable — the clade's dermal plate rows, carried onto the petals' inner faces and reshaped by diet (COMBAT §10.10): needle (fish-eater), plate (a crusher that eats shells — the
   coilshell player's specific enemy), rake (grazer), none (suction). Fins in threes at 120°, a three-lobed tail: the ring's relic.
 - **Armour** when present is chitinous with the clade's own plate pattern — rows of plates along an unsegmented body,
@@ -257,10 +257,11 @@ radial, stinging, eyeless; bells in the water, floats on the surface (the button
 ## Cross-clade rules
 
 - **Eyes show intent regardless of clade:** predators forward and clustered, prey lateral or ringed (ringmouths: the cluster over
-  the collar; slowbloods: the band's lobes; hingeshells: stalks). The ridge wears the lobes (v11.8.4).
+  the collar; slowbloods: the forward pair; hingeshells: stalks). Where the eyes are says it, not what is in them.
 - **No eye glows** (the person, 9 Sep 2026: a believability rule). Eyeshine is a reflection of a light source and there is
-  none down there; a pale iris with a black pupil is pigment and reads intent as well. Eye colour by clade: ringmouths a pale
-  grey-green iris and a black pupil; slowbloods silver-grey; hingeshells black beads. ~~No emissive material on any creature.~~ **Revised 17 Nov
+  none down there. **Every eye is black, a low lens set in the skin** (the person, 31 Dec 2026: "black makes more sense evolutionarily and makes them less
+  immediately empathetic"; CLADES "One eye"). ~~A pale iris with a black pupil is pigment and reads intent as well. Eye colour by clade: ringmouths a pale
+  grey-green iris and a black pupil; slowbloods silver-grey; hingeshells black beads.~~ ~~No emissive material on any creature.~~ **Revised 17 Nov
   2026 (the person: "old rules existed for old reasons sometimes"; BIOLUM.md §6):** an eye still never glows, but a creature may make light from organs
   whose use can be named — a lure that feeds it, a pattern its own kind reads, a flash or a cloud that saves it, a belly matched to the light above —
   drawn as the organ's own flat faces, never a halo round the animal. Nothing glows for nothing.

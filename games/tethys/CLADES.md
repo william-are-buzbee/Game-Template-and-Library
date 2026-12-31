@@ -104,13 +104,31 @@ hence the ringmouths' eight and the slowbloods' three.
 Everything below is what each clade did with the ring. The eye-tracking tiers are the person's (9 Sep): ringmouths track
 plainly, slowbloods poorly, hingeshells not at all.
 
+### One eye (the person, 31 December 2026)
+
+On a mock-up of one shared black eye beside the eyes the animals had: *"Yes that works because black makes more sense evolutionarily and makes
+them less immediately empathetic."* It answers what they had asked that month: *"Animal eyes should not have white sclera, that is a human and dog
+specific thing"*; *"the bug eyes feel like they're from earth. A more serious tone for the animals is in."*
+
+- **Every animal has the same eye** (v11.NNN): black, a low lens in a shallow socket in the skin. No ball, white, iris, pupil or lobe. The end of a stalk is
+  the same lens drawn over it. `eye()` in parts.js makes it for all three clades and the player's bodies; `eyesIn` in creatures_spec.js sets it into the skin.
+- **What a clade keeps is where its eyes are, how many and how big:** the collar and a hunter's forward cluster (ringmouths), six round the head and a
+  hunter's forward pair (slowbloods), the rim's row and the stalks (hingeshells).
+- **Size is by what the animal does.** Large in a hunter of the dim (the lurker's 21 cm, the plumb's 17, the eel's 14), small in what grazes or
+  filters in the light (the grazer's 7, the tread's 13 on a body of 17 m). None is over 30 cm across, on the largest of its kind either.
+- **Intent is read from the body.** With no white and no pupil an eye does not say where it looks. The tiers stand, and what shows them is what turns:
+  the watcher's head, a ringmouth's whole ring, a slowblood's body, late; a hingeshell's stalks point and do not follow. No eye ever moved in its
+  socket (the pupils of the clusters were part of the body's mesh), so nothing that worked was lost.
+- **It overrules** what is struck out below: the pale iris and black pupil (v11.8), the silver-grey eye, the slowbloods' big pair on lobes of flesh,
+  the lobes the person chose on 9 Sep 2026 (v11.8.6–7), and the knuckle under the ringmouths' cluster.
+
 ### Ringmouths — the ring kept open, and told apart
 
 | | proposed |
 |---|---|
 | the ring | eight arms, **differentiated 2-4-2**: two long *grasp* arms forward (the weapon: hooks or suckers), four short stiff *oar* arms held out at the ring's sides (rowing, walking, bracing on the floor — they *do* things), two *keel* arms fused into a ventral fin the jet exits between. Never read as eight: read as a Y with a fringe |
 | head | **none.** Mantle straight into the ring; no box head, no neck. The squid read is mostly the head |
-| eyes | the collar: a ring of small eyes round the mantle rim, on everything. Predators add 3–5 larger eyes on a knuckle at the grasp arms' bases. **Pupils, and they track**: the pupil offsets toward `face` (the watcher's head already turns; this is the same idea on every ringmouth) |
+| eyes | the collar: a ring of small eyes round the mantle rim, on everything. Predators add 3–5 larger eyes ~~on a knuckle~~ at the grasp arms' bases. ~~**Pupils, and they track**: the pupil offsets toward `face` (the watcher's head already turns; this is the same idea on every ringmouth)~~ Black, in the skin ([One eye](#one-eye-the-person-31-december-2026)) |
 | mouth | visible: a dark ring at the ring's centre with a beak in it |
 | fins | none paired. The keel below; the mantle's tail end flares into a **three-lobed** skirt on the jetters (the ring's relic) |
 | integument | smooth; the internal mineral shows as a **gladius ridge** down the mantle (the watcher has it); the shelled forms wear it outside |
@@ -126,7 +144,7 @@ plainly, slowbloods poorly, hingeshells not at all.
 |---|---|
 | the ring | kept as a ring of **short stiff mouth tentacles** closing to a point (v11.8.8; the rigid petals and flaps of 11.8.4–7 were tried and struck). The person's first idea, exactly: "rigid, muscular mouth tentacles... pointed into an arrow". `st.strike` opens them |
 | the bite | the petals' inner edges: needle ridges (needle, ridge), a thick plate on each (crusher: a vice from four sides beats a vice from two), a rake (grazer), none (the stone's suction) — all four the integument's plate rows on the petals' inner faces, reshaped (COMBAT §10.10, 24 Sep 2026): the saw once, in the sawmouths (ridge, abyssal, eel, basker) |
-| eyes | the **eye band**: an unbroken dark collar round the base of the snout, a visor. Prey: even all round. Predators: the band thickens into two forward lobes. **No pupil, no sphere, no tracking** — the whole head turns, slowly (poor tracking, the person's tier) |
+| eyes | ~~the **eye band**: an unbroken dark collar round the base of the snout, a visor. Prey: even all round. Predators: the band thickens into two forward lobes.~~ Six round the head, and a predator's pair ahead of them on its sides, in the skin. **No pupil, no sphere, no tracking** — the whole head turns, slowly (poor tracking, the person's tier) |
 | fins | **three at 120°** — one dorsal, two ventro-lateral — and a **three-lobed tail** (one up, two down and out). The ring's relic in the fins; a fish has a different count everywhere you look |
 | integument | scratchy: **chevron rows of small plates** down the back (the crusher's rows, on everything); the platebacks in full armour |
 | blood / tint | iron: rust and red-brown flesh; the band dark iron; **no white teeth, no yellow or red eyes** |
@@ -142,7 +160,7 @@ plainly, slowbloods poorly, hingeshells not at all.
 | the ring | strung out into **rows** down each side: flaps (paddlers) or legs (walkers) — as now |
 | the hinge | **the clade's own thing, and its name: a bivalved carapace along the back**, two valves hinged at the midline like a book. Raised when swimming or walking (the flaps and legs clear it), clamped shut when threatened and through the moult (the soft state hides inside). Earth's precedent is the ostracod and the clam shrimp, tiny and obscure; a 5 m predator with raised valves reads as nothing |
 | mouth | the ring of plates (`mouthRing`), on every one, **at the front** |
-| eyes | stalked beads that **never track**, plus the rim row along the front shield. Black |
+| eyes | stalks that **never track**, ~~beads~~ their ends the eye, plus the rim row along the front shield. Black |
 | sensing | **no antennae.** A **comb**: a rake of rigid plates on the front of the shield (the person's "sensing probes"); the comb's size says how blind the animal is |
 | integument | plates with pale joints (the `trunk`/`leg` kit — keep; it is the one clade kit that works). The inside of the valves is pale: **opening them is the tell**, and the moult is the whole animal pale |
 | blood / tint | vanadium straw: pale joints, pale valve-linings |
@@ -171,8 +189,8 @@ can converge all they like.
 - "Even the mammalian/reptilian clades need their own odd vision. Maybe they too can have multiple eyes" — I'd argue against more
   eyes on the slowbloods: if everything has many eyes, many eyes stops being a tell. The band is odder than more spheres and
   it is one clade's, and it gives the tracking tier for free (a band can't track).
-- Two-eyes-with-pupils forward is the human-readable intent signal PLANET wanted to keep. It survives on one clade (the
-  ringmouths, the clever ones); the slowbloods' lobes and the hingeshells' stalks show intent by *pointing*, not by pupils.
+- ~~Two-eyes-with-pupils forward is the human-readable intent signal PLANET wanted to keep. It survives on one clade (the
+  ringmouths, the clever ones); the slowbloods' lobes and the hingeshells' stalks show intent by *pointing*, not by pupils.~~ None has it now: all three point.
 - Asymmetry is a real alien tell that costs nothing: one grasp arm longer than the other on a ringmouth family (the fiddler
   crab precedent), the hose's proboscis as one of a mismatched pair rather than a trunk.
 
@@ -246,8 +264,8 @@ by colour alone and is the least loud; the bleached coat is what the moult would
 ## The ringmouth pass (built, v11.8 — unseen)
 
 Kit (`parts.js`): `armRing` takes a `plan` (an entry per arm: `phi`, `len`/`w` multipliers, `sp` a spread offset — `ringPose` adds
-it); `eyeCluster` (the predator's three or five pupiled eyes on a knuckle); `helix` (recolours a merged geometry in a winding band);
-`eyeRing` takes a `y0`. In `creatures_builders.js`: `PLAN242`, `ringMouth` (the dark ring and beak), `skirtTrio` (the three-lobed
+it); ~~`eyeCluster` (the predator's three or five pupiled eyes on a knuckle)~~; `helix` (recolours a merged geometry in a winding band);
+~~`eyeRing` takes a `y0`~~ (one maker, `eye`, since v11.NNN). In `creatures_builders.js`: `PLAN242`, `ringMouth` (the dark ring and beak), `skirtTrio` (the three-lobed
 tail skirt), `buildJetter` (the soft-arm and the arrow are one builder with proportions), `coilShell` with `flat`, `coilBody` (the
 soft body under a flat shell, shared by the coilshell, the rasp and the great), `buildGreat` (its own builder at last).
 
@@ -263,7 +281,7 @@ soft body under a flat shell, shared by the coilshell, the rasp and the great), 
 | pall | ear fins gone; gladius ridge; the mouth ring; the net stays equal (the deep line keeps the ancestral ring) |
 | veil | no forward eyes; a collar of twelve; the twenty-two arms webbed into a forward funnel; three-lobed skirt; ridge; the glow spots gone; grey-teal |
 
-Every ringmouth eye is a pale grey-green iris (a black pupil on the clusters); every slowblood eye is silver-grey; the abyssal's
+~~Every ringmouth eye is a pale grey-green iris (a black pupil on the clusters); every slowblood eye is silver-grey;~~ (every eye is black, v11.NNN) the abyssal's
 red eyes and every yellow eye are gone. The darter's `glim` glow variant is still in the code, unspawned.
 
 **Unseen:** all of it in the game's light. The first things to ask: does the soft-arm read as an animal at all with no head (the
@@ -273,8 +291,8 @@ the veil's funnel against the pall's net at distance. The helix on the ortho is 
 ## The slowblood pass (built, v11.8.4 — unseen)
 
 Kit (`creatures_builders.js`): `mouthArms` (v11.8.8: the mouth is a ring of short stiff tentacles on the ringmouths' chain rig, converging to a point at rest and blooming
-on the bite — the petal and flap mouths of 11.8.4–7 read as bolted on and then as a Lego fish; six or eight, four long on the needle), `slowEyes` (six small dark eyes round the head, no band, and on predators two
-carried forward on flesh lobes, big, pupilled — a shark's eyes: dark on dark),
+on the bite — the petal and flap mouths of 11.8.4–7 read as bolted on and then as a Lego fish; six or eight, four long on the needle), ~~`slowEyes` (six small dark eyes round the head, no band, and on predators two
+carried forward on flesh lobes, big, pupilled — a shark's eyes: dark on dark)~~ (v11.NNN: the six and the pair, black and in the skin),
 `eyeBand` (a dark iron collar with two silver eye patches — forward on predators, lateral on prey — and six dark vents behind; v11.8.5), `finTrio` (three at 120°, the ventral pair
 beating against the dorsal), `tailTrio` (one up, two down and out), `chevrons` (paired plates in a ^ down the back, sized to the
 lathe profile by `profR`), `buildAbyssal`.

@@ -386,7 +386,7 @@ function labPanelHTML() {
     h += '<div class="swatches">';
     for (const k in pal) {
       const c = pal[k];
-      if (!Array.isArray(c)) continue;
+      if (!Array.isArray(c) || k === 'eye') continue; // every animal's eye is black (v11.NNN)
       const hex = '#' + [0, 1, 2].map(i => ('0' + Math.round(clamp(c[i], 0, 1) * 255).toString(16)).slice(-2)).join('');
       h += '<label class="sw"><input type="color" data-coat="' + k + '" value="' + hex + '"><span>' + k + '</span></label>';
     }

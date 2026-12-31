@@ -55,7 +55,7 @@ under everything. Every part below already handles countershading (`c2`) and the
 | carapace | `valves(g,pal,z0,z1,w,y,th)` → `set(k)` | hingeshells | the hinge; hood variant in `buildRaptor` |
 | arms | `armRing(parent,n,z,ringR,len,w,col,segs,curve,o)` with `plan` (per-arm phi/len/w/sp), `ringPose` | all | the chain rig: simulated, collides, grabs |
 | mouth | `ringMouth` (dark ring + beak), `mouthArms` (short stiff tentacles → `open(k)`), `mouthRing` (plates, under or `front`) | ringmouths / slowbloods / hingeshells | |
-| eyes | `eyeRing`, `eyeCluster`, `eyes` (+pupil) / `slowEyes(pred)` / `stalkEye`, rim rows | ringmouths / slowbloods / hingeshells | the clade eye rules of CLADES |
+| eyes | `eye` (parts.js; every one, v11.NNN), `stalkEye`; set into the skin by `eyesIn` (creatures_spec.js) | ringmouths / slowbloods / hingeshells | the clade eye rules of CLADES |
 | propulsion | `skirtTrio`, jet pulse / `finTrio`, `tailTrio`, tail lathe / `flapRow`+`flapWave`, `leg`, tail flick | | |
 | weapons | grasp arms (plan) / the bite (`mouthArms.open`) / claws, spears, whips, fold (`buildRaptor`) | | |
 | ornament | gladius ridge, spines (cones), `chevrons`, `comb` | | |
@@ -92,7 +92,7 @@ Rules the compiler enforces, from CLADES (the person's decisions):
 
 - **Clade grammar.** A core kind belongs to a clade (`mantle`/`coilbody` → ringmouths, `lathe` → slowbloods, `trunk` → hingeshells);
   every part kind has a clade whitelist; a spec that mixes is rejected with a reason. Ringmouths: no head, the collar of eyes always,
-  eight arms in a plan (the deep line's equal ring is the exception); slowbloods: six-eye ring, predators' forward pair on lobes,
+  eight arms in a plan (the deep line's equal ring is the exception); slowbloods: six-eye ring, predators' forward pair,
   the tentacle mouth, fins in threes; hingeshells: stalks that never track, valves on all but the giant, a comb, no antennae,
   no undulation (the core cannot be a chain).
 - **Symmetry** is the default (a part with `n` is mirrored across x); a part may be `mirror:false` (the hose's mismatched pair).
