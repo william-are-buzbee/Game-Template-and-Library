@@ -19,7 +19,7 @@ const WPN={claws:{draw:0.12,out:0.15,stay:0.12,back:0.4,ref:1.2},spears:{draw:0.
   slow:2,felt:3.5, // m/s: a point that comes slower than slow pushes and does not pierce (the body gives way before the force has built); a blow that does not get in is felt from felt
   thin:0.05, // the least a point must get in to be in, a share of the struck capsule's radius (a covering's thickness)
   limb:0.04, // the share of the striker's mass that is behind a limb that hits (the shove it gives)
-  rush:0.15, // s: how much longer a hunter's rush may run than its strike did, its claws open, before they shut on water
+  rush:0.22, // s: how much longer a hunter's rush may run than its strike did, its claws open, before they shut on water. By this a hood kills a swimmer as often as it did (51 of 60 in a minute, 52 to v11.493; at 0.15 s 46)
   give:0.3,swing:4, // rad, rad/s: how far what is held in it can turn from the way it lay when it was taken, and how fast the grip brings a lighter body back to that
   grip:1.5, // of its stroke a second: how fast a claw closes after what is slipping in it
   mouth:0.8, // m: what is this near the front of the trunk is at the mouth
