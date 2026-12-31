@@ -63,7 +63,7 @@ function sent(){ // the ranges pending upload, by attribute, then cleared as thr
     for(const [a,k] of L){const u=a.updateRange;if(u&&u.count>0){r[k]+=u.count*4;u.count=-1;u.offset=0;}}}return r;}
 const starts=()=>{const m=new Map();for(const P of X.POOLS.values())for(const b of P.blocks)m.set(b,b.start);return m;};
 sent();check('every cell in view');ok([...X.POOLS.values()].every(P=>P.nVis===P.n&&P.nDraw===P.n),'every block seen: nVis = nDraw = n');
-X.POOL_BUSY.on=false; // these are of a camera that has only just turned, and what is packed in motion has its own below: a coast's boulders have so many cones that two cells of them out of sight pass its `min` (v11.NNN)
+X.POOL_BUSY.on=false; // these are of a camera that has only just turned, and what is packed in motion has its own below: a coast's boulders have so many cones that two cells of them out of sight pass its `min` (v11.489)
 const m5=X.chunks.get(X.ckey(ci,cj)),st0=starts();let mb=0;for(const P of m5.pooled)for(const b of P.blocks)if(b.ch===m5)mb+=b.count*4;
 m5.group.visible=false;X.poolCull(0);check('the middle cell out of view');let u=sent();
 ok([...X.POOLS.values()].every(P=>P.blocks.every(b=>(b.ch!==m5)===b.vis)),'only the middle cell\'s blocks hidden');

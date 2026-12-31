@@ -320,7 +320,7 @@ Nothing was needed for the rest. At nine landmarks none stood on the feet of an 
 
 **Next**: the small life (below); then the fans; then flowers, when the person says so.
 
-## The small life (agreed 30 Dec 2026, tried in v11.460 in the first bay, over the world since v11.NNN)
+## The small life (agreed 30 Dec 2026, tried in v11.460 in the first bay, over the world since v11.489)
 
 src/small.js; test/small.js. The first bay came first, and what was learned there is told first; what the rest of the world asked is under "The small life over the world". The person: *"go ahead and start on the small animals in the first bay. That sounds like a good place to go, but I will say that we might want to consider adding more ground objects/cover (like those small stalked circles that come in patches) to areas that are small bald spots. This is mostly in reference to bald spots on flat ground, not on the sides of cliffs or walls, but I suppose that as well. Mostly its when you're deep in a reef and you can see significant patches of dry spot beneath you. More structures wouldn't be a great answer, but more groundcover I think could work"*.
 
@@ -365,7 +365,7 @@ Few, some 50 in the bay, each in a gap that has the room, by what it needs, with
 
 **Not yet:** they do nothing. A gaper that shuts when something large comes over, and tulips that open at night, are ideas and no more.
 
-### The small life over the world (v11.NNN, 31 Dec 2026)
+### The small life over the world (v11.489, 31 Dec 2026)
 
 src/small.js `smWater`; test/small.js section 4, test/great.js section 4, test/clip.js. The person: *"Can we make those updated reef plants and animals a part of the world everywhere? I love how that area turned out"*.
 
@@ -409,7 +409,7 @@ Every drawn thing in the bay was held against every other, face by face. Two cau
 
 ## Open
 
-- **The small life:** on every reef since v11.NNN (the person, 31 Dec 2026: *"I love how that area turned out"*). The ground cover "looks right" and the sand round the big shapes stays bare for now (30 Dec 2026). Whether the other reefs have too much of it or too little, and whether they differ enough, is theirs to say once they have swum there. Of v11.463's: whether there are too many or too few on the walls, and whether the large ones are large enough. After it: a true fractal plant for the calm, and caves with burrs in them.
+- **The small life:** on every reef since v11.489 (the person, 31 Dec 2026: *"I love how that area turned out"*). The ground cover "looks right" and the sand round the big shapes stays bare for now (30 Dec 2026). Whether the other reefs have too much of it or too little, and whether they differ enough, is theirs to say once they have swum there. Of v11.463's: whether there are too many or too few on the walls, and whether the large ones are large enough. After it: a true fractal plant for the calm, and caves with burrs in them.
 - **The middle sizes:** the person likes them (30 Dec 2026); and the half-grown (*"It looks SO much better … Much busier in a really great way"*); and the walls, the open floor and the microatolls (*"Spread it to the world! Looks fantastic"*). Whether there is too much of it on the other islands is theirs to say once they have swum there.
 - **The flowers:** parked (above); when they return, whether the crowns should mind the larger animals as well.
 - **The blocks:** how many to a bay, how tall, whether the flat tops want something on them.

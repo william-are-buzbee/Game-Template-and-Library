@@ -38,7 +38,7 @@ function rlAt(x,z){const o=RL_A;o.shade=1;o.in=false;const L=rlHere(x,z);for(let
     if(b.pile){const p=b.pile,e=Math.hypot(x-p.x-p.nx*p.m,z-p.z-p.nz*p.m)/p.R;if(e<1){o.in=true;o.shade=Math.min(o.shade,lerp(0.4,1,smooth(0.35,1,e)));}}}
   const K=skHere(x,z);for(let n=0;n<K.length;n++){const e=skFar(K[n],x,z);if(e<K[n].in)o.in=true;if(e<7)o.shade=Math.min(o.shade,lerp(SK.shade,1,smooth(1,7,e)));} // what stands off the wall (stack.js)
   return o;}
-// rlAt's in, asked for that alone (v11.NNN)
+// rlAt's in, asked for that alone (v11.489)
 function rlIn(x,z){const L=rlHere(x,z);for(let n=0;n<L.length;n++){const b=L[n],bx=x-b.x,bz=z-b.z;if(bx*bx+bz*bz>b.R*b.R)continue;const S=b.S;
     for(let k=0;k<S.length-1;k++){if(b.bite>=0&&(k===b.bite||k===b.bite+1))continue;const p=S[k],q=S[k+1],ex=q.x-p.x,ez=q.z-p.z,u=((x-p.x)*ex+(z-p.z)*ez)/(ex*ex+ez*ez);if(u<-0.2||u>1.2)continue;const v=clamp(u,0,1),d=(x-p.x-ex*v)*lerp(p.nx,q.nx,v)+(z-p.z-ez*v)*lerp(p.nz,q.nz,v);if(d>-2.5&&d<lerp(p.D,q.D,v)+0.5)return true;}
     if(b.pile){const p=b.pile;if((x-p.x-p.nx*p.m)**2+(z-p.z-p.nz*p.m)**2<p.R*p.R)return true;}}

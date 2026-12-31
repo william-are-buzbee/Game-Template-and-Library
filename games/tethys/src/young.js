@@ -87,7 +87,7 @@ const ygLeft=(x,z,h,f)=>{if(!YG.on||h>=-3)return 1;const w=smooth(0.25,0.7,reefR
 const ygForms=(k,fl,ex,d)=>[0.8+0.9*k[3],0.3+0.9*k[2]+0.4*smooth(0.7,0.3,ex),0.2+0.6*k[1]+0.5*k[0],0.26+0.7*smooth(0.3,0.7,fl),0.24+0.45*smooth(0.25,0.6,fl)*smooth(7,14,d)];
 // the half-grown (v11.451). The person, 30 Dec 2026, of the groups: "we just have a 100-70 (being our larger structures) and now you added a 40-10 range. It's perfect. We just need some 30-70 range sized items, or maybe a larger proportion of them." In the bay 7 of the 42 big shapes were between four metres across and ten, and under those stood the young at two to four.
 // So one of four and a half to eight, with a slab or two more than the young have: near the big ones, as they are, but further out, and the young stand round it as round an old one. It keeps out of the ways through: clear of the ring all round, of a cup and its gate, and of the canyon and both its mouths
-// the ways and the cups of the beds round a spot, for each bed asks some thousand times (v11.NNN)
+// the ways and the cups of the beds round a spot, for each bed asks some thousand times (v11.489)
 const YG_WM=new Map(),YG_WL={k:NaN,L:/** @type {any[]} */([])};
 function ygWays(x,z){if(!RB.on||RB_OFF)return [];const B=RB.bed,m=RB.reach+40,i=Math.floor((x-m)/B),j=Math.floor((z-m)/B),u=Math.floor((x+m)/B)-i,v=Math.floor((z+m)/B)-j,key=rbKey(i,j)*4+(u&1)*2+(v&1),K=YG_WL;if(K.k===key)return K.L;let L=YG_WM.get(key);
   if(!L){L=[];rbEach(x-40,z-40,x+40,z+40,b=>{if(b.k===2||b.k===4||b.k===6)L.push(b);});if(YG_WM.size>4096)YG_WM.clear();YG_WM.set(key,L);}K.k=key;K.L=L;return L;}

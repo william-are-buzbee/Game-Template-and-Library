@@ -73,7 +73,7 @@ function addFloraSolids(ch,f,m,x,y,z,inst,soft){ // soft: a swaying plant — it
 // component. extra: a chunk not yet in the grid (used while it is being generated). Pads: a body whose centre is above the
 // disc's centre is set down on it (within a short reach, so a body bobbing just over a pad, or a pad rising under one,
 // sticks) and `lastPad` says so; a body below is kept under it. A pad seen from the side is nothing.
-// whether a ball is in a solid: what solidPush would push it out of (pads apart), and nothing pushed; and those of a cell being built that a ball meets, for one that asks again and again round the same spot (v11.NNN: a cell's skin asks some hundred thousand times, coral.js rcFit)
+// whether a ball is in a solid: what solidPush would push it out of (pads apart), and nothing pushed; and those of a cell being built that a ball meets, for one that asks again and again round the same spot (v11.489: a cell's skin asks some hundred thousand times, coral.js rcFit)
 function solidHit(s,x,y,z,r){const t=s.t;if(t===2)return false;
   if(t===3||t===4){const dx=x-s.x,dy=y-s.y,dz=z-s.z,bb=s.br+r;if(dx*dx+dy*dy+dz*dz>=bb*bb)return false;
     if(t===4){const pl=s.pl;for(let q=0;q<48;q+=4)if(pl[q]*x+pl[q+1]*y+pl[q+2]*z-pl[q+3]>=r)return false;return true;}
