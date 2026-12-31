@@ -136,14 +136,14 @@ function stalkEye(P,o,x,y,z,dir,len,rs,re,cs){const d=dir.clone().normalize();P.
 // floor: the lurker), down (ring around y, hanging: the jelly), y0 (ring height for flat/down), z0 (where the arms start
 // along their axis), phase, taper (0.76), h (box height over width), c2, mat, ks/damp/cosMax (spring, drag, joint limit),
 // r (collision radius over width, 0.6), web ({c, spread}: the arms webbed together, the pall), plan (CLADES, the ring
-// differentiated: an entry per arm {phi: its angle, len/w: multipliers on len and w, sp: a spread offset in the pose} — the
+// differentiated: an entry per arm {phi: its angle, len/w: multipliers on len and w, sp: a spread offset in the pose, fine: its segments over the ring's} — the
 // 2-4-2 ring of the ringmouths; an arm without an entry is as before; v11.261, the arms as pieces: an entry's own segs, curve and ws —
 // each segment's width, root first — where it has them). phi: for a ring (kind 0) 0 is the top, positive toward
 // -x; for a flat ring (kind 1) 0 is forward (+z), positive toward +x.
 function armRing(parent,n,z,ringR,len,w,col,segs,curve,o){
   o=o||{};const taper=o.taper!==undefined?o.taper:0.76,chains=[],segd=[];
   for(let i=0;i<n;i++){
-    const pl=(o.plan&&o.plan[i])||{},sg=pl.segs>=1?Math.round(pl.segs):segs,dz=len*(pl.len||1)/sg;
+    const pl=(o.plan&&o.plan[i])||{},sg=pl.segs>=1?Math.round(pl.segs):Math.round(segs*(pl.fine||1)),tp=Math.pow(taper,pl.segs>=1?1:segs/sg),dz=len*(pl.len||1)/sg;
     const phi=pl.phi!==undefined?pl.phi:i/n*TAU+(o.phase!==undefined?o.phase:Math.PI/n);
     const up=o.flat?[0,1,0]:o.down?[Math.cos(phi),0,Math.sin(phi)]:[-Math.sin(phi),Math.cos(phi),0];
     const c=makeChain(sg,1,up[0],up[1],up[2],o);c.phi=phi;c.ph=SIMR()*TAU;c.z=z;c.ringR=ringR;c.curve=pl.curve!==undefined?pl.curve:curve||0;c.z0=o.z0||0;c.y0=o.y0||0;c.kind=o.flat?1:o.down?2:0;c.dz=dz;c.i=i;c.sp0=pl.sp||0;c.curl=pl.curl||0;
@@ -151,7 +151,7 @@ function armRing(parent,n,z,ringR,len,w,col,segs,curve,o){
       // web: a quad between this arm and the mid-angle to each neighbour, at the arms' radial distance in the pose o.web.spread
       // (the arm's frame: y radial, x tangential); the halves of neighbouring arms meet in that pose and shear a little off it
       if(o.web){const wc=Math.cos(o.web.spread),ws=Math.sin(o.web.spread),hc=Math.sin(Math.PI/n),d0=(ringR+c.curve*dz*k)*wc+(c.z0+k*dz)*ws,d1=(ringR+c.curve*dz*(k+1))*wc+(c.z0+(k+1)*dz)*ws;sp.push(part(G.quad([-d0*hc,0,0],[d0*hc,0,0],[d1*hc,0,dz],[-d1*hc,0,dz]),0,0,0,o.web.c));}
-      segd.push({parts:sp,chain:c,k:k});c.rl[k]=dz;c.rr[k]=wk*(o.r||0.6);ww*=taper;}
+      segd.push({parts:sp,chain:c,k:k});c.rl[k]=dz;c.rr[k]=wk*(o.r||0.6);ww*=tp;}
     chains.push(c);
   }
   const rig=makeRig(segd,o.mat||MAT,chains);rig.solid=!o.soft;
