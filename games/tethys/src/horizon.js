@@ -166,7 +166,7 @@ function hzSort(x,z){const far=q=>{const d=Math.hypot(q.x-x,q.z-z)-q.to;return q
 function* hzMember(m){const H=hzSetup(),{S,C,x0,z0,nx,nz,cx,cz,tops}=H,t0=performance.now();let tq=t0;
   const CH=new Map(),cH=(i,j)=>{const k=j*(cx+1)+i;let h=CH.get(k);if(h===undefined){h=sampleH(x0+i*C,z0+j*C);CH.set(k,h);}return h;};
   // v11.394: a point is sampled once. Its height and the ground's fields there (NF of them) are kept while the member is built, by slot; to v11.393 a vertex sampled again what its height had been read from (512,000 samples for the 300,000 points of the giant's)
-  const hs=[],FB=[],keepF=(x,z)=>{const n=hs.length,b=n&4095;if(!b)FB.push(new Float32Array(4096*NF));hs.push(sample(x,z,f).h);const B=FB[n>>12];for(let c=0,o=b*NF;c<NF;c++)B[o+c]=f[c];return n;},fields=n=>{const B=FB[n>>12];for(let c=0,o=(n&4095)*NF;c<NF;c++)f[c]=B[o+c];return f;};
+  const hs=[],FB=[],keepF=(x,z)=>{const n=hs.length,b=n&4095,co=CC_OFF;if(!b)FB.push(new Float32Array(4096*NF));CC_OFF=1;hs.push(sample(x,z,f).h);CC_OFF=co;const B=FB[n>>12];for(let c=0,o=b*NF;c<NF;c++)B[o+c]=f[c];return n;},fields=n=>{const B=FB[n>>12];for(let c=0,o=(n&4095)*NF;c<NF;c++)f[c]=B[o+c];return f;};
   const f=new Float32Array(NF),HH=new Map(),hSlot=(i,j)=>{const k=j*nx+i;let n=HH.get(k);if(n===undefined){n=keepF(x0+i*S,z0+j*S);HH.set(k,n);}return n;},hAt=(i,j)=>hs[hSlot(i,j)];
   const K=HZ_SHORE.k,s1=S/K,NX=(nx-1)*K+1,FH=new Map(),fSlot=(I,J)=>{const k=J*NX+I;let n=FH.get(k);if(n===undefined){n=keepF(x0+I*s1,z0+J*s1);FH.set(k,n);}return n;},fAt=(I,J)=>{if(I%K===0&&J%K===0)return hAt(I/K,J/K);return hs[fSlot(I,J)];}; // v11.373: the shore's own lattice, K to a step
   const RF=new Map(),fine=(i,j)=>{if(i<0||j<0||i>=nx-1||j>=nz-1)return true;const k=j*nx+i;let r=RF.get(k);if(r===undefined){r=hzFine(hAt,fAt,i,j);RF.set(k,r);}return r;};
@@ -200,6 +200,7 @@ function* hzMember(m){const H=hzSetup(),{S,C,x0,z0,nx,nz,cx,cz,tops}=H,t0=perfor
   for(const tl of TL.values()){if(!tl.n.length&&!tl.f.length)continue;const ix=tl.n.length?tl.n:tl.f,lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(const L of [tl.n,tl.f])for(const v of L)for(let c=0;c<3;c++){const q=pos[v*3+c];if(q<lo[c])lo[c]=q;if(q>hi[c])hi[c]=q;}
     const ctr=V3((lo[0]+hi[0])/2,(lo[1]+hi[1])/2,(lo[2]+hi[2])/2),rad=len3(hi[0]-lo[0],hi[1]-lo[1],hi[2]-lo[2])/2,geo=L=>{const g=new THREE.BufferGeometry();for(const k in at)g.setAttribute(k,at[k]);g.setIndex(L);g.boundingSphere=new THREE.Sphere(ctr.clone(),rad+HZ_DROP);return g;};
     const near=geo(ix),far=tl.fine&&tl.f.length?geo(tl.f):null,mesh=new THREE.Mesh(near,HZ_TERRAIN_MAT);mesh.name=m.id;mesh.position.set(ox,0,oz);hzLand.add(mesh);H.n.t+=ix.length/3;if(far)HZ_TILES.push({mesh:mesh,near:near,far:far,x:ox+ctr.x,z:oz+ctr.z,r:rad});}
+  yield* ccHz(m.id);
   yield* lfHz(m.id);} // v11.492: the lava falls' crust, the near one's own triangles (lavafalls.js)
 const HZ_TILES=[]; // the tiles with a finer shore
 function hzTiles(c){for(const t of HZ_TILES)t.mesh.geometry=Math.hypot(t.x-c.x,t.z-c.z)-t.r>HZ_SHORE.far?t.far:t.near;}

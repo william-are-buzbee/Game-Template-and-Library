@@ -175,10 +175,11 @@ function terrainColor(x,z,h,f,sl,tc,n,wo){ // wo (v11.180): the wood's shell for
 const FT_F=new Float32Array(NF),FT_C=new Float32Array(3);
 function farTwin(ch){const fq=CH_RES/FS,M=fq+1,hh=new Float32Array((M+2)*(M+2)),fc=new Float32Array(M*M*3),fn=new Float32Array(M*M*3);
   const gx=a=>(ch.i*CH_RES+a*FS)*STEP-HALF,gz=b=>(ch.j*CH_RES+b*FS)*STEP-HALF;
-  for(let b=-1;b<=M;b++)for(let a=-1;a<=M;a++)hh[(b+1)*(M+2)+a+1]=a>=0&&a<M&&b>=0&&b<M?ch.hg[b*FS*GR+a*FS]:sampleH(gx(a),gz(b));
+  const cc=CC.on&&ch.x0<CC_B[2]&&ch.x0+CELL>CC_B[0]&&ch.z0<CC_B[3]&&ch.z0+CELL>CC_B[1];if(cc)CC_OFF=2; // v11.NNN: on the column coast the far land's ground is its own (region.js ccAt)
+  for(let b=-1;b<=M;b++)for(let a=-1;a<=M;a++)hh[(b+1)*(M+2)+a+1]=!cc&&a>=0&&a<M&&b>=0&&b<M?ch.hg[b*FS*GR+a*FS]:sampleH(gx(a),gz(b));
   for(let b=0;b<M;b++)for(let a=0;a<M;a++){const k=(b+1)*(M+2)+a+1,n=b*M+a,x=gx(a),z=gz(b),dx=(hh[k+1]-hh[k-1])/(2*FSTEP),dz=(hh[k+M+2]-hh[k-M-2])/(2*FSTEP),sl=Math.hypot(dx,dz);
     sample(x,z,FT_F);terrainColor(x,z,hh[k],fixF(FT_F,sl),sl,FT_C,0,null);fc[n*3]=FT_C[0];fc[n*3+1]=FT_C[1];fc[n*3+2]=FT_C[2];
-    const l=Math.sqrt(dx*dx+1+dz*dz);fn[n*3]=-dx/l;fn[n*3+1]=1/l;fn[n*3+2]=-dz/l;}
+    const l=Math.sqrt(dx*dx+1+dz*dz);fn[n*3]=-dx/l;fn[n*3+1]=1/l;fn[n*3+2]=-dz/l;}CC_OFF=0;
   const H=(a,b)=>hh[(b+1)*(M+2)+a+1],K=FS*FM;
   return (ii,jj,f,nn,n)=>{const a=Math.min((ii/K)|0,fq-1),b=Math.min((jj/K)|0,fq-1),u=ii/K-a,v=jj/K-b; // (ii, jj): a point of the fine grid (v11.400; the 4.5 m one's to v11.398), its numbers put in f and nn at n
     let p,q,r,wp,wq,wr;if(u+v<=1){p=b*M+a;q=b*M+a+1;r=(b+1)*M+a;wp=1-u-v;wq=u;wr=v;}else{p=(b+1)*M+a+1;q=(b+1)*M+a;r=b*M+a+1;wp=u+v-1;wq=1-u;wr=1-v;}
