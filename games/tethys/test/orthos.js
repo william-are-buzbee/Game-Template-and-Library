@@ -58,19 +58,19 @@ const TRIO=[[34,0.1,3],[42,0.35,1],[46,-0.3,4]];
   check(far>d0+3&&back>5,'rush it and it backs off fast: from '+f1(d0)+' m to '+f1(far)+' at '+f1(back)+' m/s, though you come on');check(aw.length>0&&Math.max(...aw)<14,'   shell first, its spear still on you ('+f1(Math.max(...aw,0))+'° at most)');check(gone>0&&gone<32,'   rushed twice it goes for good ('+f1(gone)+' s after it came)');}
 
 // ---------- the pack ----------
-{const o={at:TRIO,hunger:0.95};let sides=0,runs=0,two=0,first=[],feints=0,feintNear=[],circ=[],front=0,frontN=0,shut=0,seeds=6,frontOff=[],low=0,open=[];
-  for(let s=0;s<seeds;s++){o.seed=100+s*7;const O=stage(o);let seen=-1,bit=-1,feint=null,fd=1e9,fw=0,ring=null,past=null,strike=null;
+{const o={at:TRIO,hunger:0.95};let sides=0,runs=0,two=0,first=[],feints=0,feintNear=[],circ=[],front=0,frontN=0,shut=0,seenF=0,seeds=6,frontOff=[],low=0,open=[];
+  for(let s=0;s<seeds;s++){o.seed=100+s*7;const O=stage(o);let seen=-1,bit=-1,feint=null,fd=1e9,fw=0,fv=180,ring=null,past=null,strike=null;
     run(o,60,()=>{aim(O[0].pos,0.02);},t=>{for(const c of O)if(seen<0&&c.pos.distanceTo(P.pos)<45)seen=t;const b=B();if(b.mode!=='hunt')return;
       const ch=O.filter(c=>c.state==='chase');if(ch.length>1)two++;const fr=O.find(c=>c.state==='ring'&&c.ph===0);
       if(fr){frontN++;if(view(fr)<40)front++;if(t>16)frontOff.push(off(fr,P.pos));}
-      const q=ch[0]||(b.feinter&&b.feinter.state==='pass'?b.feinter:null);if(q&&q!==ring){runs++;if(view(q)>74)sides++;if(q.pos.y<P.pos.y-2)low++;ring=q;if(b.feinter===q){feints++;feint=q;fd=1e9;fw=0;}}else if(!q)ring=null;
-      if(feint){if(b.feinter===feint){fd=Math.min(fd,feint.pos.distanceTo(P.pos));if(feint.pos.distanceTo(P.pos)<14&&off(feint,P.pos)<60)fw=Math.max(fw,wide(feint));}else{feintNear.push(fd);if(fw<0.75)shut++;feint=null;}}
+      const q=ch[0]||(b.feinter&&b.feinter.state==='pass'?b.feinter:null);if(q&&q!==ring){runs++;if(view(q)>74)sides++;if(q.pos.y<P.pos.y-2)low++;ring=q;if(b.feinter===q){feints++;feint=q;fd=1e9;fw=0;fv=180;}}else if(!q)ring=null;
+      if(feint){if(b.feinter===feint){fd=Math.min(fd,feint.pos.distanceTo(P.pos));if(feint.pos.distanceTo(P.pos)<14)fv=Math.min(fv,view(feint));if(feint.pos.distanceTo(P.pos)<14&&off(feint,P.pos)<60)fw=Math.max(fw,wide(feint));}else{feintNear.push(fd);if(fv<50)seenF++;if(fw<0.75)shut++;feint=null;}}
       if(ch[0]&&ch[0].hold===null&&ch[0].pos.distanceTo(P.pos)<14&&ch[0].pos.distanceTo(P.pos)>L*1.2)open.push(wide(ch[0]));
       if(bites.length&&bit<0){bit=t;}},()=>bit>0);if(bit>0)first.push(bit-seen);}
   check(feints===seeds,'hungry, a pack of three goes for a player who does nothing, and its first run is a feint ('+feints+' of '+seeds+')');
   check(frontN>0&&front/frontN>0.9,'   one stays before your eyes ('+Math.round(100*front/(frontN||1))+'% of the time)');frontOff.sort((a,b)=>a-b);check(frontOff.length>0&&frontOff[Math.floor(frontOff.length*0.95)]<8,'   end-on, within '+f1(frontOff[Math.floor(frontOff.length*0.95)]||180)+'°');
   check(runs>=seeds*2&&sides/runs>0.85,'   the runs come from where you do not look: '+sides+' of '+runs+' from over 74° off, '+low+' from below');check(runs>0&&two===0,'   one at a time (never two strikes at once)');
-  check(feintNear.length===seeds&&Math.min(...feintNear)>1&&Math.max(...feintNear)<9,'   the feint passes '+f1(Math.min(...feintNear))+' to '+f1(Math.max(...feintNear))+' m from you and takes nothing');check(shut===seeds,'   with its arms shut');
+  check(feintNear.length===seeds&&Math.min(...feintNear)>1&&Math.max(...feintNear)<9&&seenF===seeds,'   the feint passes '+f1(Math.min(...feintNear))+' to '+f1(Math.max(...feintNear))+' m from you, across before your face ('+seenF+' of '+seeds+'), and takes nothing');check(shut===seeds,'   with its arms shut');
   first.sort((a,b)=>a-b);check(first.length>=4&&first[0]>14,'   from the first moment one is within 45 m to the first bite: '+first.map(v=>v.toFixed(0)).join(', ')+' s (over 14; 3 to 6 before)');}
 {const o={at:TRIO,hunger:0.95};let bit=0,over=[],past=[],n=6;for(let s=0;s<n;s++){o.seed=200+s*11;const O=stage(o);let ch=null,m=[],on=false;const T=run(o,110,()=>{const c=O.find(q=>q.state==='chase')||O.find(q=>q.state==='pass'&&B().feinter===q)||O.slice().sort((a,b)=>a.pos.distanceTo(P.pos)-b.pos.distanceTo(P.pos))[0];aim(c.pos,0.07);},t=>{if(B().mode==='hunt')on=true;for(const q of m){q.t+=dt;q.d=q.c.pos.distanceTo(P.pos);}const c=O.find(q=>q.state==='chase');if(!c&&ch&&ch.state==='pass')m.push({c:ch,t:0,d:0,a:Math.atan2(ch.pos.z-P.pos.z,ch.pos.x-P.pos.x),q:0});ch=c||null;for(const q of m){if(q.t<2.2){const a=Math.atan2(q.c.pos.z-P.pos.z,q.c.pos.x-P.pos.x);q.q+=Math.abs(wrap(a-q.a));q.a=a;q.end=q.d;}}},()=>on&&B().mode==='rove');
     if(bites.length)bit++;over.push(on&&B().mode==='rove'?T:999);for(const q of m)if(q.t>2.2)past.push(q);}

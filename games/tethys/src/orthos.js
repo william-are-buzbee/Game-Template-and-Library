@@ -31,8 +31,8 @@ const LOOK={at:2.5,near:1.65,far:3.7,min:1.2, // × its length: where it stops; 
 const RING={front:2.4,side:2.7,low:2.7,way:3.9, // × its length: the one you see, the ones beside and under you; how far out they go round
   az:[1.9,2.75],el:[-0.3,-0.75], // rad: how far round from the one you see, the second and the third; how far under you
   v:7,first:[5,8],gap:[2.6,4.6],soon:1.1,ready:5, // m/s round; s from the ring's closing to the first strike, between strikes, and when you have turned to the last; m from its station that will do
-  view:0.26,balk:0.75,balkT:0.22,balkD:8.5, // cos: what is in your view (75°); the strike you have turned to (41°), for s, from more than m off, is broken off
-  feint:2.6, // m to your side that the first run goes by
+  view:0.26,balk:0.7,balkT:0.15,balkD:7, // cos: what is in your view (75°); the strike you have turned to (45°), for s, from more than m off, is broken off
+  feint:5, // m before your face that the first run goes by
   heart:4,T:80, // misses and balks that send them away; s a hunt lasts at the most
   press:1.1, // m/s: how fast you must come at one for it to back off
   give:3.2, // s of being driven at that break the pack
@@ -205,9 +205,12 @@ function ringStep(c,dt){const b=c.band,q=b.q,you=q===player,p=bandQP(b),pv=you?p
   const far=da>0.55&&!b.qs;if(far)R=Math.max(R,RING.way*L);
   const pulse=c.ph===0&&D>R+3?0.35+0.65*smooth(-0.35,0.55,Math.sin(t*1.25+c.t0)):1;
   spearHold(c,p,pv,c.az,e,R,far?RING.v:3,(c.ph===0?5:7)*pulse,4,dt,c.ph===0?1.7:2.2,far&&D>27);}
-function strikeOn(c,tg){const b=c.band;b.lead=c;b.mark=tg;b.strikes++;c.state='chase';c.target=tg;c.bored=0;c.chaseT=0;c.sink=1;c.missN=0;c.biteT=0;c.commitT=0;c.coastT=0;c.pivotT=0;c.face=null;c.phT=0;c.home.copy(c.pos);b.grip=false;}
-// the first run at you is a feint: past your side at arm's length, whole speed and nothing taken — it sees how you move, and you know what you have to do with
-function feintOn(c,p){c.band.feinter=c;const g=c.goal||(c.goal=V3());OV1.copy(p).sub(c.pos);const l=OV1.length()||1;OV1.multiplyScalar(1/l);const s=(c.t0>50?1:-1)*RING.feint;g.set(p.x+OV1.x*40-OV1.z*s*(1+40/l),p.y+OV1.y*12+0.8,p.z+OV1.z*40+OV1.x*s*(1+40/l));c.state='pass';c.phT=l/(c.def.speed*1.15)+1.7;c.target=null;c.face=null;}
+// it goes off the way it points: a jet along its own length, whatever way it was drifting
+function spearOff(c){const v=c.vel.length();if(v<4){OV2.set(0,0,1).applyQuaternion(c.g.quaternion);c.vel.copy(OV2).multiplyScalar(Math.max(0.6,v));}}
+function strikeOn(c,tg){const b=c.band;spearOff(c);b.lead=c;b.mark=tg;b.strikes++;c.state='chase';c.target=tg;c.bored=0;c.chaseT=0;c.sink=1;c.missN=0;c.biteT=0;c.commitT=0;c.coastT=0;c.pivotT=0;c.face=null;c.phT=0;c.home.copy(c.pos);b.grip=false;}
+// the first run at you is a feint: across before your face at arm's length, whole speed and nothing taken — it sees how you move, and you know what you have to do with
+function feintOn(c,p){spearOff(c);c.band.feinter=c;const g=c.goal||(c.goal=V3());OV2.set(0,0,1).applyQuaternion(player.g.quaternion);g.set(p.x+OV2.x*RING.feint,p.y+OV2.y*RING.feint*0.5+0.4,p.z+OV2.z*RING.feint);OV1.copy(g).sub(c.pos);const l=OV1.length()||1;OV1.multiplyScalar(1/l);g.set(g.x+OV1.x*40,g.y+OV1.y*12,g.z+OV1.z*40);
+  c.state='pass';c.phT=l/(c.def.speed*1.15)+1.9;c.target=null;c.face=null;}
 // what it has its spear on, for its arms (arms.js armAim): shut together before it while it looks, waits or feints — they open in the last length of a strike that
 // is meant, so arms that open are the sign
 function spearAim(c){return c.face||(c.state==='pass'&&c.band.feinter===c?c.goal:null);}

@@ -128,6 +128,7 @@ if '--test' in sys.argv:
         print('SHARD is k/n with 1 <= k <= n, not ' + os.environ['SHARD'], file=sys.stderr); sys.exit(1)
     SIDE += [(['test/rest.js'], {}, 35), (['test/rest.js'], {'TIER': 'low'}, 30)]
     SIDE += [(['test/arms.js'], {}, 22), (['test/arms.js'], {'TIER': 'low'}, 22)]
+    SIDE += [(['test/orthos.js'], {}, 70), (['test/orthos.js'], {'TIER': 'low'}, 70)]
     part = {}
     if SH:
         load = [0] * int(SH.group(2))
