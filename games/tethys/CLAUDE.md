@@ -458,7 +458,7 @@ diversity, believability, review) · `changes/` the versions, a file each · `CH
   whole in it pushed out, decided on a kind's first build and taped. A builder never needs to place a piece exactly on the skin; a mouth may sit
   inside (`SEAT.inner`). The seat reads places from position, turn and scale (`seatMat`): `matrixWorld` is stale at build (and the stub never sets
   it). A new mesh a part adds is a piece like any other; one that must float (none yet) needs a way out of `seatRun`. `test/seat.js` holds it.
-  Since v11.NNN the rigs are seated too: each chain's root is found a place on the body at the build and `seatRoots` puts it there after every pose
+  Since v11.478 the rigs are seated too: each chain's root is found a place on the body at the build and `seatRoots` puts it there after every pose
   (the hooks write a rig's points anew each frame, so a move at the build alone is lost). What a part's hook moves holds nothing of another part's;
   a node that keeps still in a part that has a hook says so (`userData.still`), one that turns about its own root too (`userData.root`: that root is
   put on the skin). `test/joints.js` measures every kind at rest, moving and in action, its young, its individual sets, children of it and parts put

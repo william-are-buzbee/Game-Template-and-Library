@@ -1,4 +1,4 @@
-// test/joints.js — every part belongs to a body (v11.NNN; creatures_spec.js the seat, CREATOR.md Ninth round). The person, December 2026: "find the ones with
+// test/joints.js — every part belongs to a body (v11.478; creatures_spec.js the seat, CREATOR.md Ninth round). The person, December 2026: "find the ones with
 // nonsensical geometry- the little blue guys with shells have legs attached to nothing, the arrow has nonsense geometry". test/gaps.js looks at a body as
 // the lab builds it, at rest, its rigs (arms, lines, tentacles) left out: the rasp's six arms stood 29 cm off a body of 62 and nothing said so. Here every
 // species is built as the game builds it (the second build, off the tape), rigs and all, and looked at still, swimming, striking and jetting, in the poses

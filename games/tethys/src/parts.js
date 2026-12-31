@@ -24,7 +24,7 @@ const G={
   // knots never calls this)
   ellK:(r,w,h,K,sy,sz)=>{const g=new THREE.SphereGeometry(r,geoLk(w||6,3),geoLk(h||5,2)),a=/** @type {Float32Array} */(g.attributes.position.array); // r128's sphere: a Float32Array, written in place
     for(let i=0;i<a.length;i+=3){const u=a[i+2]/r;a[i]*=knotV(K,u,'kw');a[i+1]=a[i+1]*knotV(K,u,'kh')+knotV(K,u,'dy')/sy;a[i+2]+=knotV(K,u,'dz')/sz;}return g;},
-  // the inside of a hollow (v11.NNN): from a ring p ([r, along, y, h], as G.loft's) back to a point d behind it, its faces turned in and forward — a
+  // the inside of a hollow (v11.478): from a ring p ([r, along, y, h], as G.loft's) back to a point d behind it, its faces turned in and forward — a
   // throat; two: its outside as well, a cup, shut from every side. Named, so the seat takes it with the open solid it shuts (creatures_spec.js seatRun)
   pit:(p,d,s,two)=>{s=geoLk(s||8,3);const g=new THREE.BufferGeometry(),P=[],h=p.length>3?p[3]:p[0],y=p[2]||0;for(let i=0;i<s;i++){const a=i*(1/s)*Math.PI*2,b=(i+1)*(1/s)*Math.PI*2,A=[p[0]*Math.sin(a),p[1],h*Math.cos(a)-y],B=[p[0]*Math.sin(b),p[1],h*Math.cos(b)-y],C=[0,p[1]-d,-y];
     P.push(C[0],C[1],C[2],A[0],A[1],A[2],B[0],B[1],B[2]);if(two)P.push(C[0],C[1],C[2],B[0],B[1],B[2],A[0],A[1],A[2]);}g.name='pit';g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));return g;},
@@ -102,7 +102,7 @@ function merge(parts){
 // empathetic." And before: "Animal eyes should not have white sclera"; "the bug eyes feel like they're from earth. A more serious tone for the
 // animals is in." So an eye is black, a low lens in a shallow socket in the skin, nothing round it paler than the skin: no ball, no iris, no
 // pupil, no lobe that carries it forward. It is hard to read, which is the point: where an animal looks is where its head is turned.
-// Eight places made eyes to v11.471, each its own balls; all of them call eye() or stalkEye() now. An eye is put down where its builder means it,
+// Eight places made eyes to v11.478, each its own balls; all of them call eye() or stalkEye() now. An eye is put down where its builder means it,
 // looking the way it means, and is set into the skin there afterwards (creatures_spec.js eyesIn), which is also where its lip gets the skin's colour.
 const EYE_C=[0.018,0.018,0.022]; // every coat's `eye`
 const EYES={
