@@ -520,6 +520,7 @@ function* placeFloraType(ch,rng,f){
   const cw=f.leePer?cellLee(ch):0;if(cw>0.03)maxN=Math.max(maxN,f.leePer);
   if(!maxN)return;
   const tries=Math.round(maxN*Q.flora),list=[],d=new THREE.Object3D(),maxSlope=f.maxSlope!==undefined?f.maxSlope:(f.big?9:0.9);
+  const cc=CC.on&&ch.x0<CC_B[2]&&ch.x0+CELL>CC_B[0]&&ch.z0<CC_B[3]&&ch.z0+CELL>CC_B[1]; // v11.NNN: the column coast is in it (columns.js ccBare)
   const WS=f===WOOD_FORMS[0]?woodSitesIn(ch.x0,ch.z0,ch.x0+CELL,ch.z0+CELL,[]):null,lists=WS?[list,[],[],[]]:null; // v11.298: the wood's stream — the colonnades' sites over the cell (asked before the tries: they call woodAt), a list a form
   const rf=ch.rf&&f.y!=='surface'&&f.y!=='mid'&&!f.land&&!(f.minH>=0); // v11.404
   const hAt=(x,z)=>hOut(ch,x,z); // settleOn's probes reach past the cell line (v11.31.3); ch.h alone clamps there
@@ -539,6 +540,7 @@ function* placeFloraType(ch,rng,f){
     if(WS&&p>0&&WS.length&&!woodClear(WS,x,z))p=0; // v11.298: none within a colonnade's reach (world.js woodSites)
     if(f.land&&p>0)p*=ch.lz?landW(ch.lz,f.land,lzAt(ch,x,z)):0; // v11.296: the ground cover by its zone, the land's state at the nearest vertex (landW; v11.295 `turf`, the development alone): none where the cell has no land
     if(rng()>=p)continue;
+    if(cc&&!f.wood&&!rock&&ccBare(x,z,f))continue;
     const h=ch.h(x,z);
     if(f.y!=='surface'){const cz=chemoAt(x,z);if(f.chemo?cz===null||h<cz+f.chemo[0]||h>cz+f.chemo[1]:cz!==null&&h<cz)continue;} // nothing sessile under a basin's chemocline but what straddles or mats it (f.chemo: a band about the chemocline, so none where there is none: v11.96, DEEP §2 — to v11.95 the -450 under the whole world)
     if(f.y==='surface'&&h>-4)continue; // rafts don't ground
@@ -686,7 +688,7 @@ function placeCliffs(ch,rng){
     const gx=(ch.hg[n+1]-ch.hg[n-1])/(2*STEP),gz=(ch.hg[n+GR]-ch.hg[n-GR])/(2*STEP);if(gx*gx+gz*gz>TAL.slope*TAL.slope)continue; // it rests, or it is not there
     const x=ch.x0+(ii+r1-0.5)*STEP,z=ch.z0+(jj+r2-0.5)*STEP;
     let near=0,drop=0;for(const u of TAL.up){for(let k=0;k<8;k++){const e=at(x+FACE_C[k]*u,z+FACE_S[k]*u)-h;if(e>TAL.drop&&e/u>TAL.g&&!near){near=u;}if(e>drop)drop=e;}if(near)break;}
-    if(!near||reefOver(x,z,h,ch.f(x,z)))continue;
+    if(!near||reefOver(x,z,h,ch.f(x,z))||CC.on&&ccBy(x,z,26))continue; // v11.NNN: what falls from columns is lengths of column (columns.js ccDrums)
     const patch=fbm(x/38+2.1,z/38+7.7,2);if(r3>smooth(0.3,0.56,patch)*(near<8?1:near<16?0.5:0.22))continue; // they come down in falls, not evenly, and thin away from the wall
     const sc=Math.min(TAL.s[0]+(TAL.s[1]-TAL.s[0])*Math.pow(r4,3.2)*(near<8?0.8:1.1),drop*0.45,(-h-TIDE_A1)*0.5); // most small, a few big, and the big ones roll furthest
     let ok=true;for(const p of put)if(Math.hypot(p[0]-x,p[1]-z)<(p[2]+sc)*0.75){ok=false;break;}if(!ok)continue;
@@ -803,14 +805,16 @@ function* genCell(i,j){
   const fine=yield* fineGrid(ch);finishGrid(ch);yield* buildTerrain(ch,fine);yield;
   // v11.22, the order: rock first (the structures' collision, the cliffs' ledges, the cell's blocks), then everything that grows, each
   // asking the hash before it stands (clearOf). One rng stream per entry (v11.2), so the order moves nothing
-  yield* placeBigSolids(ch);yield;yield* rbCell(ch);yield;yield* ygCell(ch);yield;const sm=yield* smCell(ch);yield;yield* coralCell(ch);yield;yield* owLay(ch,sm);yield; // v11.450: the reef's middle sizes stand before anything small asks for a place; and before the skin is laid (v11.466), which fits itself round all of them and under them; what sits on rock keeps off the skin, so it is last
+  yield* placeBigSolids(ch);yield;yield* rbCell(ch);yield;
+  const h0=ch.h,cc=CC.on&&ch.x0<CC_B[2]&&ch.x0+CELL>CC_B[0]&&ch.z0<CC_B[3]&&ch.z0+CELL>CC_B[1],h1=cc?(x,z)=>ccLedge(x,z,h0(x,z)):h0; // v11.NNN: to what grows, a column's top is ground (columns.js ccLedge)
+  ch.h=h1;yield* ygCell(ch);yield;const sm=yield* smCell(ch);ch.h=h0;yield;yield* coralCell(ch);yield;yield* owLay(ch,sm);yield; // v11.450: the reef's middle sizes stand before anything small asks for a place; and before the skin is laid (v11.466), which fits itself round all of them and under them; what sits on rock keeps off the skin, so it is last
   
   yield* placeRockSolids(ch);yield;
   placeCliffs(ch,rng);yield;
   for(const f of FLORA){if(f.mat!==MATROCK||f.farRock)continue;yield* placeFloraType(ch,mulberry((((i*73856093)^(j*19349663)^hashStr(f.id))>>>0)),f);yield;}
   yield* sndCell(ch,ch.loose);ch.loose=null;yield; // v11.472: the sand against all of it
-  for(const f of FLORA){if(f.mat===MATROCK)continue;yield* placeFloraType(ch,mulberry((((i*73856093)^(j*19349663)^hashStr(f.id))>>>0)),f);yield;}
-  yield* spawnChunkCreatures(ch,rng);lineLoad(ch);fallsLoad(ch); // the player's broods that lie in it (line.js, v11.69); the falls in it (v11.99)
+  ch.h=h1;for(const f of FLORA){if(f.mat===MATROCK)continue;yield* placeFloraType(ch,mulberry((((i*73856093)^(j*19349663)^hashStr(f.id))>>>0)),f);yield;}
+  ch.h=h0;yield* spawnChunkCreatures(ch,rng);lineLoad(ch);fallsLoad(ch); // the player's broods that lie in it (line.js, v11.69); the falls in it (v11.99)
   scene.add(ch.group);chunks.set(ch.k,ch);CHUNK_V++;farCellChanged(i,j);shadowDirty(ch);
 }
 function loadChunkNow(i,j){if(chunks.has(ckey(i,j)))return;const g=genChunk(i,j);while(!g.next().done){}}

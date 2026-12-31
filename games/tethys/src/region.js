@@ -907,7 +907,7 @@ function ccGroup(w,s,u,v){const i0=Math.round(u/w),j0=Math.round(v/w);let q=1e9;
 const ccTop=(F,u,v)=>{const S=F.sad;return F.top[0]+F.top[1]*u+F.top[2]*2*(vnoise(u/70+3.3,v/70+9.1)-0.5)-(u>S[0]&&u<S[3]?S[4]*smooth(S[0],S[1],u)*(1-smooth(S[2],S[3],u)):0);}; // the flow's own top: level, with low swells in it, and the waist
 const ccTab=(P,u)=>{if(u>=P[0][0])return P[0][1];for(let k=1;k<P.length;k++)if(u>=P[k][0])return lerp(P[k][1],P[k-1][1],(u-P[k][0])/(P[k-1][0]-P[k][0]));return P[P.length-1][1];};
 // how much of the side is bare over the bank at a place: whole lengths of it are buried and others stand clear
-const ccFace=(F,u,v)=>{const f=ccTab(F.face,u);return u>30?f:f*clamp(0.15+1.7*vnoise(u/34+7,v/60+2),0.1,1.45);};
+const ccFace=(F,u,v)=>{const f=ccTab(F.face,u);if(u>30)return f;const b=f*clamp(0.15+1.7*vnoise(u/34+7,v/60+2),0.1,1.45);return b*smooth(2.2,4.6,b);}; // and what would stand out by no more than a man's height does not: a row of single teeth in the grass
 const ccPush1=(F,u)=>22*lerp(1,0.35,smooth(0,-110,u)); // how far a big group stands forward of the next, m
 function ccStair(F,u,v){const P=F.stair.p,W=F.stair.w;let q=1e9,l=0;for(let k=0;k+1<P.length;k++){const x=P[k],z=P[k+1],ex=z[0]-x[0],ey=z[1]-x[1],n=Math.hypot(ex,ey),t=clamp(((u-x[0])*ex+(v-x[1])*ey)/(n*n),0,1),r=Math.hypot(u-x[0]-ex*t,v-x[1]-ey*t);if(r<q){q=r;CC_S[1]=lerp(W[k],W[k+1],t);CC_S[2]=l+n*t;}l+=n;}CC_S[0]=q;return q-CC_S[1];}
 const CC_S=[0,1,0]; // how far from the way down a point is, half its width there, how far along it
@@ -927,8 +927,8 @@ function ccCol(F,u,v,i,j){CC_K=0;const T=CC_T=ccTop(F,u,v),d0=ccInside(F.rim,u,v
       else if(d<8&&k1<0.2){CC_K=1;h=T-(k2<0.5?4:9)*(1-0.6*inl);}}
     // at its foot some of what broke off still stands, in steps down and outward
     else if(inl<0.5){const w=e<0.45?0:lerp(10,26,c),out=-d;if(out<w){CC_K=1;h=out<w*0.4?(b<0.5?11:6.5):out<w*0.7?1.8:-6;if(k1<0.25)h-=3.5;}else if(out<w+14&&k1<0.5){CC_K=1;h=k2<0.5?-11:-17-out*0.2;}}
-    // inland it is the bank a second step comes out of, one level to a group, a small group of it at a time, and no more than 6 m of it bare
-    else if(d0<-9&&d0>-19){const x=s.u,z=s.v,d1=ccInside(F.rim,x,z),Q=ccBig(F,ccGroup(CC.big,11,x,z));if(Q.e<0.5&&Q.u<-50&&d1<-9&&d1>-17){CC_K=1;h=Math.min(ccBank(F,Q.u,Q.v,T,-9)+0.8,ccBank(F,x,z,T,-9)+2)+(k1<0.3?-1.6:0);if(h>ccBank(F,u,v,T,d0)+6){CC_K=0;h=-1e3;}}}}
+    // inland it is the bank a second step comes out of, one level to a group, a small group of it at a time, and no more than 6 m of it bare; none where the side runs out into the turf, or it is loose teeth in the grass
+    else if(d0<-9&&d0>-19){const x=s.u,z=s.v,d1=ccInside(F.rim,x,z),Q=ccBig(F,ccGroup(CC.big,11,x,z));if(Q.e<0.5&&Q.u<-50&&x>-140&&d1<-9&&d1>-17){CC_K=1;h=Math.min(ccBank(F,Q.u,Q.v,T,-9)+0.8,ccBank(F,x,z,T,-9)+2)+(k1<0.3?-1.6:0);if(h>ccBank(F,u,v,T,d0)+6){CC_K=0;h=-1e3;}}}}
   // the way down into the sea: great steps, each many columns wide and long, their edges a small group's
   if(ccStair(F,u,v)<CC.step){const way=CC_S[0]<F.stair.way,sl=CC_S[2],D=ccGroup(CC.step,61,u,v);if(ccStair(F,D.u,D.v)<0){const t1=ccH(D.i,D.j,62),t2=ccH(D.i,D.j,63),H=F.stair.h;let m=CC_S[2]+(t1-0.5)*10+(CC_S[0]>CC_S[1]*0.74?26:0),k=0;while(k<H.length-1&&m>H[k][1]){m-=H[k][1];k++;}let e=H[k][0];if(e<7&&t2<0.4)e-=7;else if(t2>0.86)e-=Math.min(2.6,e*0.3);
     if(way){let q=sl,n=0;while(n<H.length-1&&q>H[n][1]){q-=H[n][1];n++;}if(n>1&&n<H.length-1){const r=H[n][0]-H[n+1][0],c=Math.ceil(r/1.1),s=Math.floor((H[n][1]-q)/4.2);up=true;e=s<c-1?H[n+1][0]+(s+1)*r/c:H[n][0];}} // up the middle of the low ones a body can climb: their edges are broken into small rises there
