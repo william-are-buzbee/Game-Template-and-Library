@@ -36,6 +36,7 @@ creatures_ai
 chunks
 ecology
 far
+rockfoam
 flight
 player
 atmosphere
