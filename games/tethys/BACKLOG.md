@@ -1,6 +1,6 @@
 # BACKLOG.md — the person's list, sorted
 
-The person's list of 22 Dec 2026, in their words (*italic*), with what the code says about each and the order proposed. Nothing here is built
+The person's list of 22 Dec 2026 (A to E) and their two of 31 Dec 2026 (F, G), in their words (*italic*), with what the code says about each and the order proposed. Nothing here is built
 until its version says so in CHANGELOG.md; strike an item when it ships. Older: `IDEAS.txt`; what waits on the person: HANDOFF.md's Open.
 
 **How it is worked:** one stream of versions, batched by area; a change that can cost frames alone in its pull request. Studies (looking, comparing, no
@@ -60,6 +60,107 @@ One camera, four uses: the live map, the way to travel, choosing the animal (cre
    **Decided 25 Dec 2026, built as v11.393: every new game starts there** (*"completely agree about making it all one place"*), with no cut; a random start is a word beside begin. And the swimmers are by the islet too, not 3 km off (*"the whole idea of the fish teleporting to that place has gotta go … move the camera a bit, or turn it"*).
 3. **Low by default?** The person's picture says `low`, the GPU at 12 ms: a report (F9) would say why.
 
+## F. The list of 31 Dec 2026: the map, storms, animals
+
+**Decided 31 Dec 2026.** Animals first: *"1. Yes please. go ahead with 1 and 2."* (sleepers lie level and strikes are clean; then somewhere to go: herds graze and move on, homes move with the tide and the dusk). The eyes: *"2. Yes that works because black makes more sense evolutionarily
+and makes them less immediately empathetic."* One black, set-in eye for every animal.
+
+1. **Under way: movement.** The sleepers and the strikes, then somewhere to go.
+2. **Built, v11.478: the joints.** Nothing hung on nothing.
+3. **Under way: the eyes.**
+4. **Asked, not answered: slimmer giants.** The largest animals are thicker than anything that long needs to be.
+5. **Next after movement: bubbles** trailing a body that splashes or swims hard, and **the map**: a closer level that still shows kelp and coral, and an edge that is weather, a wall of storm cloud.
+6. **After the shoreline's waves: true storms**, well off the shores, where the wind has the room to raise them.
+7. **Said yes to, on v11.473: large cabbage roses.** *"maybe we should even make some that are larger than that. It's such a cool shape"*. Rare, one standing over a patch of small ones.
+
+In full:
+
+> General Ideas:
+> - For the world map, keep what we have completely except add a second level of functionality. Instead of immediately zooming out past the point your player character spawns out of view, we could keep the camera high enough to still see into shallower water, like for kelp or coral. Currently it's too zoomed out to notice that kind of thing in the east. This way you could see more of the immediate area.
+> - The map would benefit greatly from some kind of visual border for when you're at the edge of the map. zooming out too far looks odd. Open to your ideas on this one.
+> - Particles as you move through water, so when you splash into water it actually creates bubbles or trails of particles
+> - Actual storms that crash and roll over, not just high rolling hills but true storms- is this plausible on tethys, the kind of storms that can destroy ships on Earth? If so, how do we build it, and where does this occur? Wouldn't it have to be decently away from shores?
+> Animal Thoughts:
+> - Go through each of the animals and find the ones with nonsensical geometry- the little blue guys with shells have legs attached to nothing, the arrow has nonsense geometry
+> - Animal eyes should not have white sclera, that is a human and dog specific thing.
+> - We should go through the look of Tethys animals and then try to scale the animals into believability now. The animals before were a mix of what looked good, what was accurate and what was from a prior version. Some animals could use a believability touch up. Some might need more than that
+>   - Things like the eel and ridge's eyes being these big bulbs on the sides of their heads, it looks a little odd and feels innacurate.
+>   - The circle of eyes doesn't read right on the eel, because it's a square most likely
+>   - Partly, if the animals were made more believable (adaptive, correctly sized body parts mostly) they might feel more like Tethys animals. the bug eyes feel like they're from earth. A more serious tone for the animals is in. Low poly still, but constructed more... realistic?
+> - Animals feel awfully inactive, only predators occasionally feel threatening or active
+>   - The huge squids with the shells that float are the worst example, they never seem to move fast or threateningly, they provide zero challenge and it's a wonder they catch anything at all
+>   - Most animals seem to be sitting there floating around, or laying face down in the dirt on the ground. Maybe that's a sleeping animation? Or a bug?
+>   - Predators that hunt you are the best part, even though it's visually quite buggy with the mouth parts/tentacles.
+>   - Animals need to MOVE. No animals migrate, no animals are out on a mission, no animals are reading info or following something from the environment. It's a bunch of NPCs that sometimes roam and chase the player in a fun sequence, while others are essentially highly believable props.
+>   - It might be believable in the sense that activity is generally this low in nature, but sitting around doesn't exactly provide the excitement after a while, it stays the same. How can we make nature more exciting? Open to your thoughts.
+
+## G. The list of 31 Dec 2026: the world's generation
+
+**Decided 31 Dec 2026: the order waits for the surveys.** *"Animals that move first, but I also think basalt underwater (especially to make the area where the lava flowed down more interesting, assuming that's where the basalt would be) is a great idea too. At one point basalt was made and it looked good
+but we benched it. I'm confident basalt will be a cool part of the game. Then grass, sure. But mostly I want our decision made once we have surveyed everything and taken our pictures and compared to the best of our abilities. Especially on the regional areas."*
+
+1. **Under way: two surveys** (looking only). The map and each kind of place beside Earth's archipelagos, with where bare basalt belongs on land and under water; and the absurd or repeating shapes, each with what made it.
+2. **Basalt**, land and sea. The benched columns are in ROCKS.md ("Tried"), and what to try instead.
+3. **Grass as one system**: lone blades, tufts, turf, a brim over a rock's edge, one dial through all of them; moss by the same.
+4. **Plants on land**: not stickers, not Earth's trees, the biggest first, room for the flyers; and cheaper.
+5. **Marks on walls**: cracks and weathering. Proposed: drawn by the wall itself and cut where deep, not laid on as stickers.
+6. **Animals by region**: proposed by the age of the islands, which the world already knows.
+7. **Wonders**: proposed from the world's own extremes, pushed further where their cause is, not put down by hand.
+8. **The empty east.**
+
+In full:
+
+> World Generation Changes:
+> -Look over the world map itself and compare it to similar geographic stretches like chagos, hawaii, seychelles, any archipelago you like. Find out if and where it looks different
+> -Do the same thing but for different geographic areas- not just east west, but say, the saddles between islands, the shallow areas in the east, the vast sandy desert looking regions in the east, the thick kelp forests, etc.
+>   -After comparing, find the biggest world changes you could make to improve the game's generation and then go geographic region by region
+> -A secondary approach in parallel would be surveying the world for absurd, strange, repetitive or geometrically odd structures and asking what generated them/what should go instead.
+>
+> -The large open and empty areas of the east are a great example of comparison between an Earth location like Chagos and Tethys
+>   -Look through all the archipelagos and decide what we are missing- large kelp pockets? changes in elevation? large stony areas? huge vents? what?
+>   -Consider what could make multiple KM of similar biome exciting and unique beyond animal encounters or surface conditions (microbes, storms, day/night, etc)
+>   -Are these archipelagos just tons of reef and then tons of sand and tons of kelp? like, it's all elevation based? Or are there truly "biomes" as an exception?
+>
+> -Fauna as location
+>   -Although we understandably have the same predators everywhere for the most part (the large squids are in "rocky" areas that don't exist anymore really, but are not threatening at all so their territoriality feels lame), there is no area with unique predators or prey
+>   -It would be interesting if different regions had physical reasons (migration is a good one, and others reasons for travel like mating) for different predators
+>   -Burrowing predators in sandy environments, predators tailor made for specific coloration/shapes in specific environments
+>   -Might be best to look at what environments have been around long enough that animals evolved along side it, vs new environments that have a mess of creatures
+>
+> -Another consideration are the "wonders of the world" in the sense that, perhaps Tethys itself contains one or a few
+>   -Considering large geographic areas, zones, monuments or other landmarks would be huge for the game
+>   -Lava vents are a big one, but any special region that is considered like, "THAT reef" or "that one place where there are like 20,000 barnacles?? etc
+>   -Doesn't have to be crazy or even yosemite level I mean (not the subnautica 2 world tree or the aurora, nothing like that), just some areas that have distinction and character and real landmark status
+>
+> -What works
+>   -The boundary between sand and stone looks good with our smoothing underwater (stone as in, the same ground as the sand, just textured differently)
+>   -Coral looks unbelievably good
+>   -Whirlpools and underwater effects are fantastic like that
+>   -Kelp looks pretty good, as do most small sea grasses that are individually in sand (kelp could maybe use some love)
+>
+> -What we could use and work on
+>   -Could use some better tools for Tethy's style grasses (this would be handy underwater, especially for areas where sand would become a grassland + sand)
+>     -We need to be able to say "top this thing off with grass brim that is a layer on top" but also "just place a thicket of grass inside this sand right here" if that makes sense
+>     -Being able to create a tasteful gradient from individual strands of grass poking out of the sand, to progressively thicker until we're at 3d "grass" objects that take over
+>     -This will allow us to create gradations in grass texture, quality, height, thickness, and have it sway with the current better as it would be more full
+>     -The use of the grass brim is in-case we decide there are multiple types of grass, or places where grass grows so thick that it's crowded for space and is practically pushing itself off rocks
+>     -Moss might benefit from a similar system, although placement would be different
+>
+>   -Could use real Basalt
+>     -Tons of morrowind style pictures and just Basalt island pictures online which are truly stunning and will look awesome in-game
+>
+>   -Could use better trees or foliage on land
+>     -Right now the art style is getting cleaner but still needs some work on land, that was our first pass and now it feels like trees are "stickers" on the land instead of pieces of structure
+>     -Trees need some unique looking characteristics instead of aping earth too much
+>     -Trees need to be less performance intense and also somehow convey a sense of density, space and thickness that isn't conveyed right now
+>     -Instead of thinking in terms of "land means trees" we should consider the alien, Tethys like nature of the plants and how they'd grow in unique ways
+>     -Perhaps a more shared thicket, or a system where larger trees are built first, then smaller, then larger plants, then smaller, etc.
+>     -Doing this will make it easier to house the flyers and figure out where they are going to land, nest, etc.
+>
+>   -Could maybe use some trick textures (made up term)
+>     -on the side of sandy walls, perhaps certain cracks or lines could be drawn to make it look aged or weathered or... etc.
+>     -Perhaps texture stickers could be used to add character to certain areas, like a cracked wall or even 3d decals that provides a random touch to the world
+
 ## Already in hand (HANDOFF.md)
 
 ~~The flyer's body and animation~~ (FLIGHT.md; v11.378); ~~the storms, waves and whirlpools~~ (the waves and the gale v11.383, the lightning v11.384, the whirlpools and the spout that throws v11.385); ~~the rain, *"a perfect circle in the map"*~~ (v11.382).
@@ -71,3 +172,5 @@ One camera, four uses: the live map, the way to travel, choosing the animal (cre
 3. ~~B, with the free camera and the home screen's shots~~ (v11.376); the title turns through five of its own (decided 23 Dec 2026, *"It should indeed rotate"*; v11.377).
 4. ~~The flyer's body.~~ (v11.378)
 5. C, then the weather.
+
+**From 31 Dec 2026:** F1 to F3 first; everything in G is ordered with the person when the surveys are in.
