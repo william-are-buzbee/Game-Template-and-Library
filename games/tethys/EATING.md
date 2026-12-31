@@ -102,7 +102,8 @@ The person, first of all they named: *"Eating is unclear, like what the larger f
 
 - **It goes to something that is there.** Within 90 m of the player, a grazer that is awake and not afraid picks a weed near it, swims to it, comes down and bites: head down, a pull, the head up level, three to five times, then a
   swallow, and on to the next, a body's length or so away. Each has a beat of its own (1.4 s, more or less) and its own draws, none of them the sim's. With no weed at hand it scrapes the film off the ground.
-- **What each does** (`GRAZE`): the grazer crops; the rasp, the wedge and the cinder scrape the rock; the scuttle and the picker pick; the plough walks with its mouth in the sand; the tread walks with its row of combs in it.
+- **What each does** (`GRAZE`): the grazer crops; the rasp, the wedge and the cinder scrape the rock; the scuttle and the picker pick; the plough walks with its mouth in the sand; the tread walks with its row of combs in it. These two crouch to
+  it (`SQUAT`), so that their feet stay on the ground: tipped forward alone, the tread's hind legs stood half a metre in the air.
 - **What is seen**: bits of the plant's own colour and dust of the ground's come off at the mouth, drift and settle; some go in; a swallow.
 - **What is left**: a weed is shorter by a sixth at a bite, never under half its height; a scraped place is paler; sand has a furrow. It stays while you are near and is gone when you have been 75 to 85 m away, sinking or growing back
   over seconds.
