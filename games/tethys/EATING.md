@@ -1,6 +1,6 @@
 # EATING.md — how the animals eat, and what becomes of a body
 
-**Status (31 December 2026): written down; nothing of it built yet.** Downstream of `CLADES.md` (no hinged jaw anywhere on the planet; every mouth a ring) and
+**Status (31 December 2026): the limp body built (§3's first half; v11.NNN, `src/eating.js`, test/eating.js); the eating of it written down and not built.** Downstream of `CLADES.md` (no hinged jaw anywhere on the planet; every mouth a ring) and
 `COMBAT.md` (what a bite cuts, what a hold does). What dies and of what is theirs; what is seen of it is this file's.
 
 The person, 31 December 2026: *"Eating is unclear, like what the larger fatter fish are eating, it's needing some kind of visual or something"*; *"All animals must be able to

@@ -47,6 +47,7 @@ bolt
 horizon
 combat
 fx
+eating
 effects
 worldmap
 creative
