@@ -1,4 +1,4 @@
-// lavafalls.js — the crust of the lava falls (v11.NNN, ROCKS.md "Built: the lava falls"; the ground of them, where they run and why there, is region.js LF)
+// lavafalls.js — the crust of the lava falls (v11.492, ROCKS.md "Built: the lava falls"; the ground of them, where they run and why there, is region.js LF)
 // The ground is smooth and what lies on it is cut: on the face lies a sheet to each strand, long faces down the fall, its sides raised, a few tongues over it that stopped at different heights, and over the head of the great one a part whose core ran out from under its crust, to fly into. Where the lava came from stands a cone, cut as well, and on the plain a low wall of crust is the flow's edge. One mesh for every distance.
 // the old wall under a fall, asked once on a grid of its own: u metres out from the lip, v to the side
 function lfFace(G){if(!G.face)for(const _ of lfFaceG(G));return G.face;}

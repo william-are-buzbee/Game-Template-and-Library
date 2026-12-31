@@ -773,7 +773,7 @@ function nlAt(L,x,z,h){const o=NL_O;o.h=h;o.n=o.bare=o.sub=o.sand=o.k=0;o.age=1.
   if(e0>-3.4&&cut<=0&&y<-1){const u=smooth(-3.4,-1,e0)*(1-o.n);o.n+=u;o.bare=lerp(o.bare,1,u);o.sub=lerp(o.sub,0.85,u);o.sand*=1-u;o.k=1;} // what has broken off its side lies along the foot, so the black ends on level ground and not half way up
   if(o.sand>0){o.sand*=smooth(-3.5,-6.5,y);if(o.sand>0)o.k=1;}
   o.h=y;return o;}
-// ---------- the lava falls (v11.NNN, ROCKS.md "Built: the lava falls") ----------
+// ---------- the lava falls (v11.492, ROCKS.md "Built: the lava falls") ----------
 // Flows that came over the great cliff of the big island and stopped, black on the old wall. The person, 31 Dec 2026, offered it as a landmark: "And I like your idea about the mountain with black lava, and I look forward to it."
 // What such a fall is, from Kīlauea's scarps (Pūlama Pali, Hōlei Pali): one channel comes to the lip, narrow. On the face it parts round islands of the old green ground (kīpuka), each long down the slope, and the strands run together again at the foot in a fan. From there it goes on over the plain
 // by the ground's own fall, and where that is the sea it builds a delta (NL). Some of it never got down: a finger that stopped on the face.
