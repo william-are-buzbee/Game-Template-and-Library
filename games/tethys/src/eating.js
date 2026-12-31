@@ -323,7 +323,7 @@ const EATEN={see:110,decay:3,wait:3,gulp:0.42,fry:22,fryT:25}; // m past which n
 // ---------- the bits ----------
 // What comes off a body is a few chunky pieces of it, each a thing in the water: one goes into the mouth, some sink and lie on the ground till they are gone into it, or till a small fish has
 // them. A fixed number, one draw while there are any, moved once a frame (fx.js updateDebris): they are only seen, and the sim reads nothing of them (Math.random is theirs)
-const BIT_N=Q.tier==='low'?28:56,BITS=[];for(let i=0;i<BIT_N;i++)BITS.push({on:0,x:0,y:0,z:0,vx:0,vy:0,vz:0,ux:0,uy:1,uz:0,a:0,w:0,s:0,age:0,life:0,gy:0,gt:0,to:null,k:1,r:0,g:0,b:0}); // on: 0 not, 1 in the water, 2 into a mouth, 3 on the ground
+const BIT_N=Q.tier==='low'?40:90,BITS=[];for(let i=0;i<BIT_N;i++)BITS.push({on:0,x:0,y:0,z:0,vx:0,vy:0,vz:0,ux:0,uy:1,uz:0,a:0,w:0,s:0,age:0,life:0,gy:0,gt:0,to:null,k:1,r:0,g:0,b:0}); // on: 0 not, 1 in the water, 2 into a mouth, 3 on the ground
 let bitI=0,bitLive=0,bitNew=false,bitMesh=null,bitF=0;
 function bitTake(x,y,z,s,c){let b=null;for(let k=0;k<BIT_N;k++){const q=BITS[(bitI+k)%BIT_N];if(!q.on){b=q;bitI=(bitI+k+1)%BIT_N;break;}}if(!b){for(let k=0;k<BIT_N&&!b;k++){const q=BITS[(bitI+k)%BIT_N];if(q.on===3){b=q;bitI=(bitI+k+1)%BIT_N;}}}if(!b)return null; // all in use: one that is lying on the ground gives up its place, never one that is moving
   b.x=x;b.y=y;b.z=z;b.s=s;b.r=c[0]*(0.85+Math.random()*0.3);b.g=c[1]*(0.85+Math.random()*0.3);b.b=c[2]*(0.85+Math.random()*0.3);b.age=0;b.gt=0;b.k=0.6+Math.random()*0.8;b.a=Math.random()*TAU;const u=Math.random()*2-1,h=Math.random()*TAU,r=Math.sqrt(1-u*u);b.ux=r*Math.cos(h);b.uy=u;b.uz=r*Math.sin(h);b.to=null;bitNew=true;return b;}

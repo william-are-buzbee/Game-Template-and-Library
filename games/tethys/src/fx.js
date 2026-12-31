@@ -20,8 +20,8 @@ function fxEmit(kind,x,y,z,n,sp,col){if(!FX.debris)return;if(y>waveH(x,z)-0.1)re
     fxL[i]=rnd(K.life[0],K.life[1]);fxA[i]=fxL[i];fxS[i*2]=rnd(K.size[0],K.size[1]);fxS[i*2+1]=K.alpha;fxK[i]=kind;fxW[i]=rnd(0,TAU);}
   fxLive=FX_N;fxPts.visible=true;}
 // silt in the floor's own colour at a point (terrainColor, chunks.js, through sample()): sand, mud, rust, whatever the ground is there
-const FX_TC={c:[0,0,0],setXYZ(i,r,g,b){this.c[0]=r;this.c[1]=g;this.c[2]=b;}},FX_S={};
-function fxSilt(x,y,z,n,sp){const s=sample(x,z,FX_S);terrainColor(x,z,s.h,fixF(s.f,0),0,FX_TC,0);const c=FX_TC.c;fxEmit(0,x,Math.max(y,s.h+0.15),z,n,sp===undefined?0.6:sp,[c[0]*1.15+0.05,c[1]*1.15+0.05,c[2]*1.1+0.05]);}
+const FX_TC=[0,0,0],FX_S={}; // v11.NNN: three numbers, as terrainColor writes them; it had been handed an object whose numbers were never read, and all silt was black
+function fxSilt(x,y,z,n,sp){const s=sample(x,z,FX_S);terrainColor(x,z,s.h,fixF(s.f,0),0,FX_TC,0);const c=FX_TC;fxEmit(0,x,Math.max(y,s.h+0.15),z,n,sp===undefined?0.6:sp,[c[0]*1.15+0.05,c[1]*1.15+0.05,c[2]*1.1+0.05]);}
 function fxBubbles(x,y,z,n){fxEmit(1,x,y,z,n,0.08,[0.86,0.93,0.95]);}
 const FX_BODY=[0.5,0.5,0.5];
 function bodyColor(o,out){ // a random vertex colour off the body's first coloured mesh: the prey's own flesh, whatever the coat
@@ -44,7 +44,7 @@ function updateFXEmit(dt){
 }
 function updateDebris(dt){
   whirlShow(whirlAir,dt);
-  updateFXEmit(dt);updateBits(dt);
+  updateFXEmit(dt);updateBits(dt);updateGrazed(dt);
   if(!fxLive){fxPts.visible=false;return;}
   fxM.color.copy(pm.color); // the light on the snow is the light on the debris
   let live=0;const kf=1-Math.exp(-3*dt),ks=Math.exp(-1.2*dt);
