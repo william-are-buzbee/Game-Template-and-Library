@@ -320,9 +320,9 @@ Nothing was needed for the rest. At nine landmarks none stood on the feet of an 
 
 **Next**: the small life (below); then the fans; then flowers, when the person says so.
 
-## The small life (agreed 30 Dec 2026, tried in v11.460 in the first bay)
+## The small life (agreed 30 Dec 2026, tried in v11.460 in the first bay, over the world since v11.489)
 
-src/small.js; test/small.js. The person: *"go ahead and start on the small animals in the first bay. That sounds like a good place to go, but I will say that we might want to consider adding more ground objects/cover (like those small stalked circles that come in patches) to areas that are small bald spots. This is mostly in reference to bald spots on flat ground, not on the sides of cliffs or walls, but I suppose that as well. Mostly its when you're deep in a reef and you can see significant patches of dry spot beneath you. More structures wouldn't be a great answer, but more groundcover I think could work"*.
+src/small.js; test/small.js. The first bay came first, and what was learned there is told first; what the rest of the world asked is under "The small life over the world". The person: *"go ahead and start on the small animals in the first bay. That sounds like a good place to go, but I will say that we might want to consider adding more ground objects/cover (like those small stalked circles that come in patches) to areas that are small bald spots. This is mostly in reference to bald spots on flat ground, not on the sides of cliffs or walls, but I suppose that as well. Mostly its when you're deep in a reef and you can see significant patches of dry spot beneath you. More structures wouldn't be a great answer, but more groundcover I think could work"*.
 
 **The ground cover** (`CV`, `cvPatch`). What buds goes on budding until it meets something it cannot grow under. So a patch stands in a gap, is as wide as the gap, and stops at its neighbours' feet. It is one clone: one colour, one form.
 
@@ -339,7 +339,6 @@ src/small.js; test/small.js. The person: *"go ahead and start on the small anima
 - **Where:** stuck down under a cap or at a foot, out of what grazes the open floor; some at the feet of the half-grown, few by a large young one. Cones and wormshells where the water moves, on rock; tulips deeper; gapers, burrs and stars mostly in the shade; the stilt out on the sand.
 - **Few:** some 240 in the bay. One finds them near, and from afar there is nothing of them to see.
 - **One cannot swim through** a gaper or a burr. The rest are soft or small.
-- **Everywhere else in the world** the old kinds stand as they did. These go to the other reefs when the person has seen the bay.
 
 **The ringed one** (v11.463, `smRinged`). What stood here first was a star: an Earth starfish of six arms. The person, 30 Dec 2026: *"I'd like to make sure these are tethyfied animals and not earth clones exactly. Would the star always have 6 limbs, it evolves from the same ancestor as the other animals … 6 limbs? Or like 12? or 4? or 3? or a mix?"* So it is what CLADES.md says all three clades came from, living yet; of that: *"I really enjoy the living-fossil idea, let's try that"*.
 
@@ -364,7 +363,43 @@ Few, some 50 in the bay, each in a gap that has the room, by what it needs, with
 
 **The budding tulip** (v11.463). *"Fractals are more common right? Due to how easy that mutation is to make. So we would see plants that have their own copies on themselves sometimes right?"* It buds from its own stalk, and each bud from its own again: one rule at half the size, three times over. It stops there, for the next would be too small to feed; and it stands in calm water, for surf would have the lot off.
 
+**The old roses** (v11.485, src/cabbage.js `CAB`; test/cabbage.js). The person, 31 Dec 2026, of the small ones once they were a mass: *"WOW i love the look of those … maybe we should even make some that are larger than that. It's such a cool shape, I really enjoy it. Was not expecting it to look so good"*.
+
+- **The same animal with years behind it.** A collar of thick leaves run together, dark beneath, a stout cup, a dark heart: that is a **grown** one, 1.6 to 3 m across. An **old** one, 5 to 8 m, has put a second collar over the first and stands on a stout foot, with a hollow under its leaves that a diver's head goes into all the way round. A leaf is a few flat faces at any age, so the faces grow with the animal and there are never more of them.
+- **Where** (`cbSpots`, `cbOld`, `cbFind`). Where the light is going (from 10 m, all of it by 17, gone by 47), where a reef does well and has stood long. An old one wants a gap as wide as itself, and stands in the widest of those round about, never two close together: it is rare because it is old. Its own young stand round it, grown, and its buds at its feet, all one clone and so one colour. In the first bay there are 9 old and 29 grown.
+- **It is asked last.** It fits itself to the big shapes, the lips, the half-grown and the large animals, and none of those has moved. A grown one stands where it would shade out no large young thing, an old one where it shades out fewest. What gives way is what lives under it: no skin, no cover, no plant and none of the small young grow under one, so the small roses stop in a ring round it.
+- **On every reef, by the same causes,** with nothing about the first bay in the rule: 24 old and 140 grown to a km² in the west, 32 and 201 in the east, 38 and 274 in the south. The small ones are in the first bay alone as yet, so out there an old one stands with its own young and buds and no field of small roses round it. With the small ones let out over the world the two fit (tried once, with `CV.at` null: of 52 roses one grazes a young shelf).
+- **It has the green water, and the thin-leaved rose** (kind 8, "Three more forms") **has the clear** (`CAB.green`). Two ways of taking the last of the light: a heavy one that also feeds on what the green water carries, and thin plates that live by light alone. So the second bay has none of these, the first none of those, and they are never seen together.
+
 **Not yet:** they do nothing. A gaper that shuts when something large comes over, and tulips that open at night, are ideas and no more.
+
+### The small life over the world (v11.489, 31 Dec 2026)
+
+src/small.js `smWater`; test/small.js section 4, test/great.js section 4, test/clip.js. The person: *"Can we make those updated reef plants and animals a part of the world everywhere? I love how that area turned out"*.
+
+The four rules (the ground cover, the small animals, the large ones, the cones and burrs on rock) ask how well a reef does at a spot, so they work anywhere. Three things had to be settled.
+
+**The bay they love stays as it is.** Inside its 250 m (`SM_BAY`) the rules are the ones it was made by, to the piece. All that follows is for the rest of the world.
+
+**One mix everywhere would have made every reef that bay again.** With the circle only taken off, burrs and tulips were half of what stood on every reef there is. So the place has more of a say, by five numbers the world already has (`smWater`):
+
+| what the place has | who comes |
+|---|---|
+| **what goes by to be eaten** (the current times what is in it) | cones and heaps of cones where there is much, as on a bank the tide runs over; burrs, which pump their own, where there is little, as in a clear bay |
+| **calm** | tulips, the budding tulip, the great burr; in the surf a wormshell |
+| **clear or green water** | gapers in the green |
+| **how long the ground has lain** | the ringed one, the oldest of them, on old calm ground |
+| **how deep it is by its light** (clear water lets it further down) | caps in the light and roses below it: in clear water caps go down to 25 m, in green water roses begin at 12 |
+
+The cover's colour goes by water and light as well (`CV.by`): pink and violet, a screen against the sun, where it is clear and bright; ochre and brown, more farmers, in green water; rust where the light is going, and slate where that is clear. It still keeps off the colour of what stands round it, so half the cover is violet in the second bay, half ochre and brown on the banks, and two thirds rust and slate on the great platform's flat.
+
+**A wide flat reef was one carpet.** In the bay the great shapes and the middle sizes break the floor up, and the cover fills what is left. A reef that is flat for a kilometre has gaps from end to end, and with every one full there was nothing else to see, and it cost half as much again as the bay. So past the bay the cover lies in stands with fewer patches between (`CV.lie`), and where the light is going there are only the stands. What is bare between them is sand and old rock, as it is round the shapes.
+
+**The large ones** went the same way: the bay's surf had kept most of their gaps empty, and in calm water every gap had its giant. Under half are taken (`GT.many`).
+
+**On rock, reef or none** (`owLay`). Cones and burrs ask for rock, water that moves and some light, and no reef. So they are on the surf's boulders and the steep rock of every coast, and on the boulders of the sand banks. A coast that is nothing but cliff has them thinner (`OW.most`), or it alone would have had twice the bay's. They keep off sand however steep it is (`ygRock`), off the great roses, which are living leaf all over, and off the cover beside them: the rule asked what stops a body, and a cap or a cabbage rose stops none. On the first bay's own walls some 300 of 4,300 still touch a rose, since that bay is to stay as it is.
+
+**The old kinds** that these replace were still wherever no reef is: on sand, on the rich coasts and down past the light. They stay there by their own rules, as thin as they were, for a burr or a gaper is no reef animal only. But one animal should not be two things on either side of a reef's edge, so they have the new bodies; and the Earth starfish that lay on the sands is gone, a ringed one in its place.
 
 ## Room for each (v11.466, 30 Dec 2026)
 
@@ -380,9 +415,33 @@ Every drawn thing in the bay was held against every other, face by face. Two cau
 
 **A foot was only as deep as its plant was flat.** On a slope a plant was sunk until the last corner of its foot was in the ground, which took a thicket down to its forks, and its boughs came out one by one. A thicket now has one foot, a knob, and that and the slabs' go on down into the slope; the plant stays where it grew.
 
+## The patch reefs (v11.484, 31 Dec 2026)
+
+world.js `PR`, `reefUp`, the bare ring `GZ`; young.js `ygStill`; test/patch.js. A survey of the map found that the great banks of the east, the atolls and the green islands' lagoons have a rise every half kilometre or so, a hundred metres to half a kilometre across, built as the patch reefs of a lagoon, and all of them sand. The person: *"yes please start on the step 1 fixes you mentioned … Good finds."*
+
+**Two faults, not one.** A lagoon's floor is sand, by one line of the ground's rule, and that line took in whatever stood up out of the floor. And most of the banks' rises ended in a flat 2 m under the mean sea, which every low tide lays dry (the lowest is at −4.75 m): half their ground was bare for that reason alone, and would have been as rock. The water was never the trouble: it is still in there but clear, and clear is what coral asks.
+
+**The rule** (`reefUp`). A reef grows from the floor to the low water and no further.
+
+- **What stands up out of the floor is rock:** by its height over the floor and by how much of that height it has where it is asked. Rubble round its foot, then rock.
+- **Its top is the low water's,** less the metre the living reef adds (`reefLand`). Where it is lowest, shelves and domes; where it has come all the way up, the microatolls' flat.
+- **It is many reefs run together.** A noise of about a hundred metres parts it: where it is high the reef has come up, where it is middling it is behind by a few metres, and where it is low none grew and there is sand, some two metres under the rock round it. So a rise is a chain or a horseshoe of reefs round a court of sand, and no two are alike. As one solid lump it was a loaf.
+- **Behind a rim's crest** the waves come over and bring food, and there are heads on the sand there, thick behind the crest and none at the sand's far edge (`PR.back`). They are for the wide sand of the windward sides; the rises and ridges behind the green islands' rings follow the rule above.
+- **Still water brings little,** so the half-grown and the young come up in stands with open ground between (`ygStill`). Without it the slopes were studded with slabs from foot to top.
+
+**The new reef came by itself.** It has stood wherever the ground is hard and the water clear since the spread (v11.447, v11.455), and the only thing these places lacked was hard ground. The big shapes, the half-grown, the young, the walls' shelves and the microatolls are all there. Not there: the ground cover and the small animals, which stand in the first bay alone until the person says otherwise.
+
+**The rings and canyons** (`rbLag`, `rbOver`; "one only where no better place lies within two squares", above) came too, and too many of them: there are so many reefs in a lagoon that most would have one. One in four is kept there, and where two are too close together the one on the coast outside stands, never the lagoon's. Three of the islands' landmarks (stack.js `SK.mark`) had been set on the sides of these rises while they were sand, and have moved to the best canyon there is on the same islands now.
+
+**The bare ring** (`gzCrop`). What eats weed hides in the reef by day and feeds near it by night, so round each reef in a lagoon the grass is cropped to the sand and then begins: 5 m out from a small head, 20 from a large reef, by how much of the ground within 45 m is reef that does well. Grass and weeds only, the plants and the paint of the beds alike; the animals of the sand go by the old rule. Outside a lagoon nothing changes: there weeds go from round a reef by whole squares of a hundred metres (`ygLeft`), which would have cut square holes in a meadow.
+
+**How much of it there is.** On a bank two thirds of a rise is rock, on an atoll half, behind a green island's ring a quarter to a third, and on a bank's rises coral stands on four fifths of what lies over 12 m and on less than a third of what lies deeper. A rise of 10 to 15 ha carries a hundred big shapes or more, half as many again of the half-grown and three to four hundred young. A hectare of good reef has more big shapes than the first bay's (8 or 9 against 5 or 6), as many half-grown and half as many young and small ones. From anywhere on the sand the next reef is some 250 to 400 m off, twice as far as one sees. A rise costs a frame less than the first bay does.
+
+**What does not move.** Outside every rim the ground is the same to the bit. The shore of the last ice age is worked out from slopes that reach inside the rims, so it is asked of the ground as it was before (`PR_OLD`), which is also the order it happened in.
+
 ## Open
 
-- **The small life:** the ground cover "looks right" and the sand round the big shapes stays bare for now (the person, 30 Dec 2026); whether it goes to the other reefs is theirs to say. Of v11.463's: whether there are too many or too few on the walls, and whether the large ones are large enough. After it: a true fractal plant for the calm, and caves with burrs in them.
+- **The small life:** on every reef since v11.489 (the person, 31 Dec 2026: *"I love how that area turned out"*). The ground cover "looks right" and the sand round the big shapes stays bare for now (30 Dec 2026). Whether the other reefs have too much of it or too little, and whether they differ enough, is theirs to say once they have swum there. Of v11.463's: whether there are too many or too few on the walls, and whether the large ones are large enough. After it: a true fractal plant for the calm, and caves with burrs in them.
 - **The middle sizes:** the person likes them (30 Dec 2026); and the half-grown (*"It looks SO much better … Much busier in a really great way"*); and the walls, the open floor and the microatolls (*"Spread it to the world! Looks fantastic"*). Whether there is too much of it on the other islands is theirs to say once they have swum there.
 - **The flowers:** parked (above); when they return, whether the crowns should mind the larger animals as well.
 - **The blocks:** how many to a bay, how tall, whether the flat tops want something on them.
@@ -393,4 +452,5 @@ Every drawn thing in the bay was held against every other, face by face. Two cau
 - **The old shore:** how dark it is on the person's own screen; how much of the cliff should have fallen; whether the bare slope over it wants anything; and under it, from 166 m, the black lava (the person, 27 Dec 2026, of NOAA's Samoa pictures: *"use that 100% for when we start going into the depths"*).
 - **The person's:** the knolls, more or fewer.
 - **After the spread:** the atolls should have about twice the volcano's cover, and the old islands' shallows are a fifth as uneven as m168's and want their spurs and grooves; neither is done. Whether there is too much of it, or too little, is the person's to say once they have swum other coasts.
+- **The patch reefs** (v11.484): whether there are too many or too few, whether their tops should come nearer to the surface, and how wide the bare ring should be.
 - What lives in it. A reef this full has holes, and nothing uses them yet.
