@@ -21,12 +21,21 @@
 - On the low setting two of every three specks of a cloud were not in it: 82 of 250 were, now all are.
 - A grazer pushed the weeds aside as it came, as every body does, and so bent its own food away from its mouth.
 
-COSTPARA
+**What it costs.** Measured before and after on this shared machine, three runs of each, the fastest tenth; processor time.
 
-CHECKEDPARA
+| | before | now |
+|---|---|---|
+| a step of the open world, 1,130 animals | 2.3 to 2.8 ms | 2.3 to 2.9 ms, no difference to be told |
+| a step with twenty grazers feeding beside you | 0.65 to 0.80 ms | 0.73 to 0.95 ms, about 0.1 ms more |
+| the drifting snow and plankton, a frame, nothing feeding | 0.13 to 0.17 ms | 0.14 to 0.16 ms, the same |
+| the same, a veil feeding in a cloud beside you | 0.14 to 0.17 ms | 0.29 to 0.38 ms, about 0.2 ms more |
+
+Of the graphics card, a frame beside the twenty grazers asks 433 draws where it asked 424, and 0.2% more triangles; beside the veil the same draws and a thousand more points. No shader is new and nothing is compiled while you play. What the card itself takes cannot be measured from here.
+
+**Checked.** test/grazing.js is new, on both tiers: 30 of its checks fail on the version before. Passing with it: eating, live and snow's light and food on both tiers; step (the same world at 30, 60 and 144 frames a second), rest, combat, hold, senses, simrand, ledger, census, drifters, glow, falls, plankton, arms, joints, lint and types. Two checks against the clock fail on this busy machine, and fail on the version before as well: snow's "under 0.6 ms a frame" (0.66 ms now, 0.72 before) and physics' "20 rigged creatures under 4 ms". CI has to say. Looked at: strips of four moments, before and after, of a grazer, a tread, a comb, a veil and twenty grazers, near and from 25 m.
 
 **Not in it.** The mouths' shapes: these are the ones the animals have. The basker is a hunter by the rules, whatever its name says, and does not strain.
 
-**Seen and not put right.** SEENPARA
+**Seen and not put right.** A single grazer at 25 m is small, and its tail in the air says more than the leaf in its mouth. The sand clouds are soft squares when looked at closely, as all the game's dust is, and a speck of plankton that drifts right up to the eye is still a square of up to some 20 dots across. By day the plough, the scuttle and the rasp mostly rest, so they are seldom seen feeding before dusk. What the ram catches is little for its size. The petals round the ridge's mouth still leave dark gaps at the neck when it opens: they bend out from their roots, and that belongs to the mouths' shapes.
 
 **Unseen, ask in this order.** Whether a grazer reads as eating from where you would swim. Whether three weeds in ten, half as tall, is too much or too little of a mark. Whether the veil in a cloud is worth stopping for.
