@@ -49,6 +49,7 @@ spout
 bolt
 horizon
 combat
+weapons
 fx
 eating
 effects

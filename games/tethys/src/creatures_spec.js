@@ -3787,7 +3787,7 @@ const PARTS = {
       const anim = (t, spd, st) => {
         const tell = st.tell || 0,
           strike = st.strike || 0;
-        for (const a of arms) {
+        if (!st.limb) for (const a of arms) { // limb: weapons.js has the limbs, and turns them itself
           if (a.kind === 'claw') {
             a.A.rotation.x = -0.6 * tell + 0.8 * strike;
             a.A.rotation.y = a.sx * (0.4 * tell - 0.25 * strike);
@@ -3814,6 +3814,7 @@ const PARTS = {
       };
       return {
         anim: anim,
+        limbs: arms.length ? {style: W, arms: arms} : null, // what weapons.js strikes with: the nodes that turn, and through them the drawn pieces
         rig: whips,
         reach: (W === 'spears' ? L * 0.45 : W === 'whips' ? L * 0.7 : W === 'combs' ? p.seg * p.n * 0.8 : H.l * 1.6) * ln,
         area: W === 'ram' ? 0 : H.w * H.l * 0.1 * wd,
