@@ -190,7 +190,7 @@ const FROCK=FLORA.filter(f=>f.farRock),rockCache=new Map(),ROCK_YIELD=16,RK_F=ne
 // the coarse look (RK_*): a cell's 13×13 lattice at 18 m, each point's tolerance of each entry, and each quad's best of its corners; a try
 // whose quad's best + RK_M is under its draw costs no sample() — the sand under the bare-rock blocks, the deep's mud, the meadows (most of the
 // world: 2,466 tries a cell, three samples each, were 3–20 ms of it); every other try is judged by the point's own sample(), as before
-// ---------- loose rock on land (v11.NNN, ROCKS.md "Loose rock on land") ----------
+// ---------- loose rock on land (v11.470, ROCKS.md "Loose rock on land") ----------
 // The person, 30 Dec 2026, of black blocks strewn evenly over yellow hills: "is it normal for there to be these black rocks everywhere … Where do they concentrate and how do you distribute them properly? It's starting to look like deer poop".
 // To v11.463 the land had the sea floor's four entries: where they stood was read from the sea's sediment (`sub`, which means nothing in air), and the talus' "face" was any ground rising 6 m in 14, a grass hill of 23°: 98 in
 // 100 of them had no cliff over them. Now a block on land has a cause, one of four, and where none is there is none:
@@ -244,7 +244,7 @@ function* rocksGen0(i,j){
       const sx=f.sx?f.sx[0]+rng()*(f.sx[1]-f.sx[0]):1,sz=f.sx?f.sx[0]+rng()*(f.sx[1]-f.sx[0]):1;bigD.scale.set(sc*sx,sc,sc*sz);bigD.updateMatrix();
       let tc=f.tints[Math.floor(rng()*f.tints.length)];if(f.tints===ROCKT)tc=rockTint(tc,h,RK_F); // v11.396
       const ja=0.85+rng()*0.25,jb=0.85+rng()*0.25,jc=0.85+rng()*0.25,gr=f.mat===MATROCK;
-      if(h>=LROCK.h0)continue; // v11.NNN: the land has a rule of its own (landRocks); asked last, so the sea's blocks are drawn from the stream as they were
+      if(h>=LROCK.h0)continue; // v11.470: the land has a rule of its own (landRocks); asked last, so the sea's blocks are drawn from the stream as they were
       L.push({f:f,m:bigD.matrix.clone(),x:x,y:bigD.position.y,z:z,r:sc*Math.max(sx,sz,1),col:[tc[0]*ja,tc[1]*(gr?ja:jb),tc[2]*(gr?ja:jc)]});
     }
   }

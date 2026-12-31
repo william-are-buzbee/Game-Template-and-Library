@@ -109,7 +109,7 @@ The person, 28 Dec 2026: *"the rocks having angular points (not being smooth) ma
 **The rule: the ground is smooth, and what lies or lives on it is cut.** So bedrock, cliffs, sand and the reef's old crust are smooth; boulders, talus, heaps, sheets, fallen blocks, plants, corals and animals are flat planes. It is also how a player can tell, at a glance, what is a thing and what is the place.
 A boulder keeps v11.400's worn outline, so it is not the twelve-sided die it was before that.
 
-## Built: loose rock on land (v11.NNN)
+## Built: loose rock on land (v11.470)
 
 The person, 30 Dec 2026, on black blocks strewn over yellow hills: *"is it normal for there to be these black rocks everywhere, even though it's a volcanic island? Where do they concentrate and how do you distribute them properly? It's starting to look like deer poop on these rolling mountains"*; of a young dark shore with grey boulders: *"how the rocks can look really good, when they match the soil below them and feel like they belong"*; and: *"should basalt rocks above ground be smooth like underwater?"*
 

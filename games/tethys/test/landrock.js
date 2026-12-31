@@ -1,4 +1,4 @@
-// test/landrock.js — loose rock on land (v11.NNN, ROCKS.md "Loose rock on land"; far.js LROCK, landRocks, rocksGen). 1. Every block on land has a cause: a fallen one a wall above it and lies no farther out than its friction lets it, a
+// test/landrock.js — loose rock on land (v11.470, ROCKS.md "Loose rock on land"; far.js LROCK, landRocks, rocksGen). 1. Every block on land has a cause: a fallen one a wall above it and lies no farther out than its friction lets it, a
 // washed-out one lies in a hollow, a flow's on ground too young for soil, the surf's low on a struck shore. 2. The hills the person photographed are bare: the crests of the great slide's hummocks have none, their hollows keep some. 3. Few are large
 // and many small. 4. Each wears its ground: nearer to it in colour than bare rock is, and never lost in it. 5. Under h0 the sea floor's blocks are, block for block, what they were. 6. The same list twice, whichever cell is asked first. In --test.
 'use strict';
