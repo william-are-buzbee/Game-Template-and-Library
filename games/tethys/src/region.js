@@ -891,6 +891,8 @@ const CC={on:true,places:[{id:'coast',isle:'m168',at:[1775,1560],dir:[0.7350334,
   soil:3.6,                  // and of its turf's soil: the valley's own, or the top is another colour than the land it runs out into
   age:4.2,                   // log10 of its years: it came while the sea was low
   deep:-31,foot:[-27.5,0.6], // columns go down so far; what fell from them lies against them so high, and so steep
+  ent_:{d:15.5,wave:2.2,out:0.8,lean:1.9,len:30,split:0.34}, // the upper third: how deep it comes down from the top, how far that line wanders; how far it hangs over; how far its columns lean, over what length; how far each is split into two
+  ent0:[-62,-36],            // inland of this the bare rock is all upper third, and too low to show two
   in:[6.5,27],k:20,under:1.7,far:38}; // how far inside the last column the ground stays, near and far off (its points are 18 m apart there), how fast it comes up behind that, and how far under a broken top; and how far inside the edge a column no longer matters
 let CC_L=null,CC_OFF=0; // the places; and how the ground is asked: 1 without them, 2 as the far land has it, whose points are 18 m apart, so its ground stays farther inside, 3 as its level top is over all of it, for what the turf on it is
 const ccSpan=F=>{const U=[1e9,-1e9],V=[1e9,-1e9];for(const [u,v] of F.rim.concat(F.stair.p,F.stacks)){U[0]=Math.min(U[0],u-60);U[1]=Math.max(U[1],u+60);V[0]=Math.min(V[0],v-60);V[1]=Math.max(V[1],v+60);}const X=[1e9,-1e9],Z=[1e9,-1e9];for(const u of U)for(const v of V){const x=F.at[0]+F.dir[0]*u+F.dir[1]*v,z=F.at[1]+F.dir[1]*u-F.dir[0]*v;X[0]=Math.min(X[0],x);X[1]=Math.max(X[1],x);Z[0]=Math.min(Z[0],z);Z[1]=Math.max(Z[1],z);}return {U:U,V:V,X:X,Z:Z};};
@@ -955,6 +957,21 @@ const ccHole=(t,e)=>t.lo!==null&&t.hi[e]>t.lo[e]; // the sea has cut through thi
 // the cell a point is in: CC_A its tile and its number there, and its number in the place; null off the lattice
 const CC_A={t:null,e:0,n:0};
 function ccCell(G,u,v){const p=CC.p,q=p*0.866,b=Math.round(v/q);let d=1e9;CC_A.t=null;for(let j=b-1;j<=b+1;j++){const a=Math.round(u/p-(j&1)*0.5);for(let i=a-1;i<=a+1;i++){const x=i-G.i0,z=j-G.j0;if(x<0||z<0||x>=G.nx||z>=G.nz)continue;const t=ccTile(G,x>>3,z>>3),n=(z&7)*8+(x&7),e=(t.cu[n]-u)*(t.cu[n]-u)+(t.cv[n]-v)*(t.cv[n]-v);if(e<d){d=e;CC_A.t=t;CC_A.e=n;CC_A.n=z*G.nx+x;}}}return CC_A.t;}
+// how the upper third bends: what is moved at (u, v), a share q of the way up it (0 its foot, 1 the top): out over the edge, and along it this way or that, most half way up. CC_O the answer
+const CC_O=[0,0];
+function ccBend(F,u,v,q){const E=CC.ent_,e=2,d=ccInside(F.rim,u,v);let x=ccInside(F.rim,u+e,v)-d,y=ccInside(F.rim,u,v+e)-d;const l=Math.hypot(x,y)||1;x/=l;y/=l;const s=E.lean*2*(vnoise(u/E.len+11,v/E.len+4)-0.5)*4*q*(1-q)*1.6;const w=smooth(CC.ent0[0],CC.ent0[1],u);const o=E.out*smooth(0,0.4,q)*(1-smooth(5,12,d));CC_O[0]=u-(x*o+y*s)*w;CC_O[1]=v-(y*o-x*s)*w;return CC_O;}
+// The river found the cooling flow again where the waist is, and ran over it, and the cold went into the rock from there to both sides: so on the north-east the thick columns turn away from the waist as they go down (F.fan), a fan as wide as the bay and both its shoulders. CC_D how far along a point at (u, v, y) has gone; false where none do
+const CC_D=[0,0],CC_BOW=7; // straight between one height and the next that many m over it, so that a face with a corner between them still lies along the next one's
+function ccFan(F,u,v,y){if(v<16||u>340)return false;for(const A of F.fan){if(u<=A.u[0]||u>=A.u[1]||v<=A.v[0])continue;const t=(u-A.u[0])/(A.u[1]-A.u[0]),e=ccEnt(F,u,v,ccTop(F,u,v)),k=Math.floor(y/CC_BOW),s=Math.sin(Math.PI*t),w=s*s*smooth(A.v[0],A.v[1],v)*lerp(smooth(F.bow[0],F.bow[1],e-k*CC_BOW),smooth(F.bow[0],F.bow[1],e-(k+1)*CC_BOW),y/CC_BOW-k);if(w<=0)return false;CC_D[0]=A.m[0]*w;CC_D[1]=A.m[1]*w;return true;}return false;}
+// no point near (u, v) has gone farther than this, m
+function ccFanBy(F,u,v){let m=0;for(const A of F.fan){if(u<A.u[0]-20||u>A.u[1]+20||v<A.v[0]-4)continue;const c=(A.u[0]+A.u[1])/2,q=u<c?Math.min(c,u+14):Math.max(c,u-14),s=Math.sin(Math.PI*clamp((q-A.u[0])/(A.u[1]-A.u[0]),0,1));m=Math.max(m,Math.abs(A.m[0])*s*s*smooth(A.v[0]-4,A.v[1]-4,v));}return m;}
+// where what is at (u, v, y) would be if its column stood upright: CC_O
+function ccUp(F,u,v,y){let a=u,b=v;if(v>12&&ccFanBy(F,u,v)>0)for(let k=0;k<12;k++){if(!ccFan(F,a,b,y)){if(k===0)break;CC_D[0]=CC_D[1]=0;}const x=u-CC_D[0],z=v-CC_D[1],e=Math.abs(x-a)+Math.abs(z-b);a=x;b=z;if(e<0.02)break;}
+  const T=ccTop(F,a,b),e=ccEnt(F,a,b,T);if(y>e&&y<T+2){const q=clamp((y-e)/(T-e),0,1),a0=a,b0=b;for(let k=0;k<3;k++){ccBend(F,a,b,q);a+=a0-CC_O[0];b+=b0-CC_O[1];}}CC_O[0]=a;CC_O[1]=b;return CC_O;}
+const ccEnt=(F,u,v,T)=>u<CC.ent0[0]?1e3:T-CC.ent_.d+CC.ent_.wave*2*(vnoise(u/52+1,v/52+6)-0.5); // the line under it
+const ccIn2=(x,z)=>CC.on&&x>CC_B[0]&&x<CC_B[2]&&z>CC_B[1]&&z<CC_B[3];
+// how much of the wood may stand at (x, z) (world.js woodAt, so near and far alike): none at the rim, where the wind has it, nor right under the wall
+function ccWood(x,z){if(!ccIn2(x,z))return 1;if(CC_L===null)ccAll();for(const G of CC_L){const F=G.F,X=x-F.at[0],Z=z-F.at[1],u=X*F.dir[0]+Z*F.dir[1],v=X*F.dir[1]-Z*F.dir[0];if(u<F.end||u>G.U[1]||v<G.V[0]||v>G.V[1])continue;const d=ccInside(F.rim,u,v);return d>0?smooth(13,24,d):smooth(6,16,-d);}return 1;}
 // the ground at (x, z), h without the columns: the turf on whole ones, a mass kept behind the faces and under the broken tops, the bank and what fell to the foot. The horizon's points are too far apart to have any of it (CC_OFF 1): out there columns.js's own skin is what is seen
 function ccAt(x,z,h){if(CC_L===null)ccAll();for(const G of CC_L){const F=G.F,X=x-F.at[0],Z=z-F.at[1],u=X*F.dir[0]+Z*F.dir[1],v=X*F.dir[1]-Z*F.dir[0];if(u<G.U[0]||u>G.U[1]||v<G.V[0]||v>G.V[1])continue;
     const d=ccInside(F.rim,u,v),T=ccTop(F,u,v);if(CC_OFF===3)return d>-30&&u>F.end-20?Math.max(h,T):h;let y=-1e3;
