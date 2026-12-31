@@ -109,6 +109,52 @@ The person, 28 Dec 2026: *"the rocks having angular points (not being smooth) ma
 **The rule: the ground is smooth, and what lies or lives on it is cut.** So bedrock, cliffs, sand and the reef's old crust are smooth; boulders, talus, heaps, sheets, fallen blocks, plants, corals and animals are flat planes. It is also how a player can tell, at a glance, what is a thing and what is the place.
 A boulder keeps v11.400's worn outline, so it is not the twelve-sided die it was before that.
 
+## Built: loose rock on land (v11.470)
+
+The person, 30 Dec 2026, on black blocks strewn over yellow hills: *"is it normal for there to be these black rocks everywhere, even though it's a volcanic island? Where do they concentrate and how do you distribute them properly? It's starting to look like deer poop on these rolling mountains"*; of a young dark shore with grey boulders: *"how the rocks can look really good, when they match the soil below them and feel like they belong"*; and: *"should basalt rocks above ground be smooth like underwater?"*
+
+**The answer in one line: no, it is not normal, and the rule above already said why.** Loose rock on a volcanic island lies where something put it, and an old slope's rock has rotted to soil. Ours was placed on land by the sea floor's rule.
+
+**What was there** (260 cells of the three high islands, blocks a hectare; `boulder`, `boulder2`, `boulder3` and `talus`, flora.js, one list for near and far, far.js `rocksGen`):
+
+| | to v11.463 | now |
+|---|---|---|
+| land over 6 m | 13.1 | 2.3 |
+| its slopes of 24 to 40° | 64.1 | 4.2 |
+| under a real wall (over 45°; 1 ha of 614) | 89.6 | 66.2 |
+| ground under 1,000 years old | 17.2 | 16.5 |
+| ground over 100,000 years old | 10.4 | 1.0 |
+| the hills in the person's picture | 22.0 | 3.4 |
+| their backs, their hollows | 15.4, 33.0 | 0.2, 9.0 |
+| the sea floor to 30 m, to 150 m | 3.4, 4.4 | the same blocks |
+
+Four causes, all of the land being read as if it were sea floor. (1) `sub`, how bare the ground is, is the sea's sediment: on land it is noise. (2) The talus' "face" was any ground that rises 6 m in 14, which is a 23° grass hill, so 98 in 100 of them had no cliff over them and lay all over the slope. (3) Sizes even from 1 to 4 m, so all looked alike.
+(4) The colour was the bare rock's, whatever ground it lay on: near-black on hay.
+
+**What those hills are:** the floor of m168's great collapse scar, 4,000 to 16,000 years bare. The round hills, 40 to 190 m high, are the slide's own hummocks and the long cliff behind them is its headwall. Earth has them: Mount Shasta's fill a valley for 45 km, and USGS's picture shows grass and scrub, dark on the hills' own rock, with no strewn boulders one can make out from that far (https://www.usgs.gov/volcanoes/mount-shasta/hummocks-indicate-large-eruption-shasta).
+
+**What Earth does.** From sources:
+
+- **Old ground has almost none.** On Kauaʻi the basalt has rotted to soil and saprolite, commonly 60 feet deep. The sound rock left inside is rounded boulders, "abundant at depth, but decrease in number upward and are rare at the surface, except in scattered areas of incompletely weathered young flows" (USGS Professional Paper 656, pages 8 and 9, https://pubs.usgs.gov/pp/0656/report.pdf).
+- **Stream beds have them,** "from fine sand to large boulders … chiefly of stream-rounded fragments of basalt" (the same paper).
+- **Under a cliff they stop at a known line.** In Yosemite the talus ends and a few larger boulders go on, to a line that drops 26.1° from the talus' top in the mean, 21.6° at the farthest (25 boulders; USGS Open-File Report 98-467, https://pubs.usgs.gov/of/1998/ofr-98-0467/). Granite, but it is friction, not chemistry.
+
+From my own knowledge, not looked up here: aʻā is rubble from the day it stops; bombs lie within a few hundred metres of a vent; ash and cinder cones have hardly any blocks; storm waves throw boulders some metres above the tide; broken pieces are few large and many small; a fresh face is black to grey, then dust, lichen and its own rust take it toward the soil's colour.
+
+**The rule** (far.js `LROCK`, `landRocks`; over 3 m above the sea): a block has one of four causes, and where there is none there is no block.
+
+| cause | where | its look |
+|---|---|---|
+| it **fell** | from ground steeper than 43°, down the steepest way until friction holds it: 26° for the largest, 38° for the small. Under walls, in cones below their grooves, the big ones farthest out | 0.7 to 4.2 m in radius; a third of the way to the ground's colour |
+| it was **washed out** | gullies, stream beds, the foot of a slope; in runs and gaps; never on a crest | 0.45 to 2.2 m; half way |
+| its **flow** is too young for soil | in clumps, thinning out as the ground grows over (rain is faster than drought) | 0.9 to 4.5 m, coarser; half way |
+| the **surf** threw it up | 3 to 8.5 m up, on coasts the waves strike | 0.7 to 3 m; half way |
+
+The sea floor's blocks are, block for block, what they were. Bombs near a vent wait for the vents ("Next", 3).
+
+**Smooth above ground?** No: the rule of v11.435 stands, the ground smooth and loose rock cut, and it is the same above and below the water; the blocks were never smooth down there, only the ground is, and the water softens the edges. It is also right: rock that broke off a wall or a flow is angular, on land above all. What Earth does round is a stream's boulders and the surf's (and an old soil's cores, which seldom show).
+A second, rounder block for `washed` and `surfrock` would say that; it is one more shape to draw, and the person's to choose.
+
 ## Built: the bank (v11.472)
 
 The person, 30 Dec 2026: *"Seeing a perfectly clean divide between the rocks and the ground looks a little odd, but the rocks placement is great"*; under water they *"lack the kind of 'sanded' look on the ground that you'd expect."*
