@@ -87,7 +87,7 @@ function lagoonM(x,z,floor,top){const L=LAGM,d=top-floor,b=L.bA*clamp(d/40,0.3,1
 const CARB={base:-1000,A:30,sp:320,k:0.75};
 const REEF_LEE={D:50,F:120000}; // v11.128 (analysis_archipelago §3.3, §5 #9; v11.127's law): a reef's crest under the sea in its own lee by D·(1 − e^(−fetch/F)) m, the fetch the run of its own shallows upwind — Saya de Malha's west 50–55 m behind 230 km of bank, an atoll's lee a few metres; the platform's (region.js RG_PL_K.leeD, leeF) and the atolls' rims and the barriers alike
 // the condition fields, by index in sample().f
-const FI={sub:0,flow:1,expo:2,nut:3,turb:4,young:5,heat:6,shel:7,rel:8,age:9,lime:10,cut:11,pil:12,wth:13},NF=14; // age (v11.294, LAND.md "The ground's age"): log10 of the years the ground's surface has stood
+const FI={sub:0,flow:1,expo:2,nut:3,turb:4,young:5,heat:6,shel:7,rel:8/* 0.5 flat, 1 a crest, 0 a gully; on land under 0 in a deep valley (REL, v11.NNN) */,age:9,lime:10,cut:11,pil:12,wth:13},NF=14; // age (v11.294, LAND.md "The ground's age"): log10 of the years the ground's surface has stood
 // v11.396 (ROCKS.md), what the rock under it is, read by rockAt (below): lime, 0–1, a reef's limestone and not the volcano's basalt; cut, the metres of volcano that have gone from over it (the rain's wear, a valley, a slide);
 // pil, 0–1, erupted under the sea (pillows and glass) and not in the air; wth, log10 of the years the rock itself has lain open to weather (a wall slips and is a fresh face of old rock: its age is young and its weathering old)
 // ---------- the clock and the tide ----------
@@ -962,7 +962,7 @@ function sample(x,z,out){
   let os=0;if(h<OS.band[0]&&h>OS.band[1]&&OS.on&&!OS_OFF){os=osPlace(x,z);if(os>0){const g=osLand(h,x,z,os);h=g.h;lime=Math.max(lime,g.lime);sub=lerp(sub,g.sub,g.k);}} // v11.446: the shore of the last ice age: its cliff, its platform, its reef's lime
   if(RB.on&&!RB_OFF&&h<RF.top&&(os>0||h>-RB.d[1]-6&&reefPlace(x,z)>0)){const o=rbAt(x,z);if(o.up>0)h=Math.max(h,Math.min(h+o.up,RF.top-1));if(o.sand>0)sub=lerp(sub,0.33,o.sand);} // v11.438: the blocks' feet, and the sand round them
   const turb=clamp(expo*(1-sub)*0.7+0.4*nut*light+0.5*heat,0,1);
-  const rel=clamp(0.5+(h-hSmooth)/40,0,1);
+  const rel=clamp(0.5+(h-hSmooth)/REL.m,h>WOOD.spray[0]?-REL.deep:0,1); // v11.NNN: on land under 0 too, by a valley's depth (relCut, below WOOD)
   f[0]=sub;f[1]=flow;f[2]=expo;f[3]=nut;f[4]=turb;f[5]=Math.min(1,young);f[6]=heat;f[7]=lag;f[8]=rel;f[9]=age;f[10]=lime;f[11]=gone;f[12]=smooth(ws+40,ws-60,h)*(1-fan);f[13]=wth;
   return {h:h,f:f};
 }
@@ -1521,6 +1521,9 @@ const NIGHT_EYE={ref:0.6,k:0.4,max:4,open:80,close:5,desat:0.6}; // ref: the sky
 // 0.82–1.18, the canopy's colour packed as three bytes (v11.293: the zones, WOOD_Z; to v11.292 the dry share 0..1)] at o[k], and
 // the crown's colour unpacked in _wd.c for the trees (chunks.js woodPick). Read by the terrain at every tier (chunks.js terrainColor: the floor's colour and the shell, scene.js
 // woodGLSL) and by the near trees' placement (FLORA `wood`). Not by sample(): the ground is the ground, the wood stands on it.
+// v11.NNN: how deep the valley is that a spot lies in, m, off its relief, with no field of its own: the smooth surface the relief is told from (islandH hSmooth) goes down with all a slide or the wear took but only 0.35 of a valley's cut, so on land the rest of the cut is
+// the relief under 0.5, 1/REL.m of it a metre. To here it stopped at 0, a cut of 31 m; everything else that reads it asks for a crest or a gully and is full by 0. Under REL.on m it is any hollow, and counts for none; whole by the second
+const REL={m:40,cut:0.65,on:[31,60],deep:40},relCut=f=>{const v=f[FI.rel];if(v>=0)return 0;const c=(0.5-v)*REL.m/REL.cut;return c*smooth(REL.on[0],REL.on[1],c);};
 const WOOD={base:0.42,oro:0.58,lift:350,lee:0.2,inv:0.35,r:[0.4,0.64],H:22,rough:0.3,spray:[4,10,28],slope:[2.4,1.3],heat:[0.25,0.08]}; // the rain index on any land (the trade showers); the windward flank's lift to the inversion and the height over which it comes in (m: the rain a slope lifts is the slope's — no field says how high the island behind a coast is, so a high island's windward coast is woodland and its forest begins ~100 m up, and a low island's coast stays dry, as Earth's low islands in the trades are); the lee's middle band; the drop above the inversion; the index over which the cover goes from none to closed; the canopy's height (m) in the wet; the crowns' relief (a share); the spray's reach (m: 4, and 10 + 28 on the windward face); the slope (gradient) over which a face is bare; the heat over which none grows (to v11.293 `young` too: the ground's age since, AGE_D)
 // The colours (test/leaf.js, the person's question of 18 Nov 2026: the colour from the star). A pigment pair sits where the light at the ground
 // changes fastest; the red pair at 677 nm under this star and Tethys's air against 678 under the Sun and Earth's — pinned by the falling edge into
@@ -1558,9 +1561,10 @@ const _wd={site:0,r:0,dev:0,bog:0,cl:0,hi:0,dry:0,cov:0,wind:0,c:new Float64Arra
 function woodAt(x,z,h,sl,f,o,k){
   let c=0,r=0,g=0.5,n=0.5,ww=0,dv=f[FI.age];_wd.site=0;_wd.r=0;_wd.dev=dv;_wd.bog=0;_wd.cl=0;_wd.hi=0;_wd.dry=0;_wd.wind=0;
   if(h>WOOD.spray[0]){ww=smooth(0.2,0.8,clamp((f[FI.expo]-0.25)/0.75,0,1)); // the windward face: sample()'s expo on land is 0.25 + 0.75 × the record's aspect to the wind
+    // v11.NNN: the lift by the height the flank had before its valley was cut (relCut): the air climbs the flank, not the valley's floor, so a floor cut far into the wet side is as wet as the ridges over it (Waipi'o, Waimanu); the spray, the cloud and the inversion by the ground's own height
     {const W=WOOD_WIND,sp=smooth(WOOD.spray[0],WOOD.spray[1]+WOOD.spray[2]*ww,h);_wd.wind=ww*Math.max(smooth(W.ridge[0],W.ridge[1],f[FI.rel]),smooth(W.back[0],W.back[1],sp)*(1-smooth(W.back[2],W.back[3],sp)));} // v11.299: the wind's load — the windward face's ridges and the spray belt's back (sp: the spray's let-up, 0 at its reach's foot, 1 past it)
     const inv=CLOUD_H+CLOUD_T,D=AGE_D,Z=WOOD_Z;_wd.cl=ww*smooth(CLOUD_H-Z.cloud[0],CLOUD_H+Z.cloud[0],h)*(1-smooth(inv-Z.cloud[1],inv+Z.cloud[2],h));_wd.hi=smooth(inv+Z.hair[0],inv+Z.hair[1],h); // v11.296: the zones' bands wherever there is land, not only under a crown
-    r=WOOD.base+WOOD.oro*ww*smooth(0,WOOD.lift,h)*(1-smooth(inv,inv+650,h))+WOOD.lee*(1-ww)*smooth(150,700,h)*(1-smooth(inv-350,inv+250,h))-WOOD.inv*smooth(inv+50,inv+750,h)+0.16*(fbm(x*0.0016+11,z*0.0016+37,2)-0.5)*(1-0.6*ww); // the stands at a kilometre's scale (to v11.292 "the lee's burns": LAND.md)
+    r=WOOD.base+WOOD.oro*ww*smooth(0,WOOD.lift,h+relCut(f))*(1-smooth(inv,inv+650,h))+WOOD.lee*(1-ww)*smooth(150,700,h)*(1-smooth(inv-350,inv+250,h))-WOOD.inv*smooth(inv+50,inv+750,h)+0.16*(fbm(x*0.0016+11,z*0.0016+37,2)-0.5)*(1-0.6*ww); // the stands at a kilometre's scale (to v11.292 "the lee's burns": LAND.md)
     _wd.r=r;dv=Math.min(dv,lerp(D.slip[0],D.slip[1],smooth(D.slipS[0],D.slipS[1],sl)))+lerp(D.rain[0],D.rain[1],smooth(D.rainR[0],D.rainR[1],r));_wd.dev=dv; // v11.294: the development (AGE_D); the rain index for every land point above the spray's reach since (to v11.293 only where the site took a tree)
     const bg=smooth(D.bog[0],D.bog[1],dv)*smooth(D.bogS[0],D.bogS[1],sl)*smooth(D.bogR[0],D.bogR[1],r);_wd.bog=bg;
     c=smooth(WOOD.spray[0],WOOD.spray[1]+WOOD.spray[2]*ww,h)*smooth(WOOD.slope[0],WOOD.slope[1],sl)*smooth(WOOD.heat[0],WOOD.heat[1],f[FI.heat]);

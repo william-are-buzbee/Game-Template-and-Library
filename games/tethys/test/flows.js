@@ -7,7 +7,7 @@ const fs=require('fs'),path=require('path'),os=require('os');
 const ROOT=path.join(__dirname,'..');
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
-js+='\nglobal.__W={sample,sampleH,ISLANDS,rgSlumpy,rgVentEnd,islandH,_islNew,_lvs,recLoc,anT,CNE,VNT,REGION,terrainColor,fixF,SHORE_SAND,FI,NF,ledgeSites,ledgeAt,TAU};';
+js+='\nglobal.__W={sample,sampleH,ISLANDS,rgSlumpy,rgVentEnd,islandH,_islNew,_lvs,recLoc,anT,CNE,VNT,REGION,terrainColor,fixF,SHORE_SAND,FI,NF,ledgeSites,ledgeAt,TAU,woodAt,_wd};';
 const tmp=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'tethys-flows-')),'bundle.js');fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
 const log=console.log;console.log=()=>{};console.warn=()=>{};require('./stub.js');require(tmp);console.log=log;
 const Z=global.__W;let fails=0;const ok=(c,m)=>{log((c?'  ok   ':'  FAIL ')+m);if(!c)fails++;};
@@ -42,6 +42,11 @@ ok(hA<0.003&&hB<0.012,'closed hollows over 3 m deep: '+(100*hA).toFixed(2)+'% of
   ok(P.length>1000&&same===P.length,'no valley in a slide\'s floor: the ground within half a metre with and without them at '+same+' of '+P.length+' places ('+off.toFixed(2)+' m at most: the headwall\'s own rain reads the slope over it)');
   ok(yn>2000&&young<0.02*yn,'none on the volcano still building: over 20 m deep at '+young+' of '+yn+' places');
   ok(C.length>0.08*on&&deep>350,'the shields done 1.5 Myr ago and more are cut: over 20 m deep on '+(100*C.length/on).toFixed(0)+'% of them, '+deep.toFixed(0)+' m at the deepest');}
+// a valley's floor is as wet as the flank it is cut in (world.js relCut: the lift read off the relief), a slide's floor by its own height, and the relief under the sea stops at 0 as it did
+{const O=Z._islNew(),F=new Float32Array(Z.NF),W=new Float32Array(4),fl=[0,0,0],rg=[0,0,0];let off=0,sn=0,sb=0,un=0,ub=0;for(let k=0;k<40000;k++){const x=R.x-26000+52000*((k*0.7548776662)%1),z=R.z-26000+52000*((k*0.5698402910)%1),h=Z.sample(x,z,F).h,v=F[Z.FI.rel];if(h<=4){un++;if(v<0||v>1)ub++;continue;}
+    Z.islandH(R,x,z,O);const cut=Z._lvs.cut,sc=Z._lvs.scar;if(sc>0.5&&cut<1){sn++;if(v<0)sb++;}if(cut>60)off=Math.max(off,Math.abs((0.5-v)*40/0.65-cut));
+    if(F[Z.FI.expo]<0.95||h>900||h<40)continue;const g=Math.hypot(Z.sampleH(x+6,z)-Z.sampleH(x-6,z),Z.sampleH(x,z+6)-Z.sampleH(x,z-6))/12;if(g>0.5)continue;const c=Z.woodAt(x,z,h,g,F,W,0),t=cut>100&&h<350&&h+cut>350?fl:cut<1&&h>350?rg:null;if(t){t[0]++;t[1]+=Z._wd.r;t[2]+=c;}}
+  ok(fl[0]>40&&rg[0]>200&&fl[1]/fl[0]>0.95*rg[1]/rg[0]&&fl[2]/fl[0]>0.93*rg[2]/rg[0]&&off<3&&sn>300&&sb===0&&ub===0,'the valleys\' floors on the wet side as wet as the ridges over them: the rain index '+(fl[1]/fl[0]).toFixed(2)+' at '+fl[0]+' places under 350 m cut in land over it, '+(rg[1]/rg[0]).toFixed(2)+' at '+rg[0]+' over it, wooded '+(fl[2]/fl[0]).toFixed(2)+' and '+(rg[2]/rg[0]).toFixed(2)+'; the valley\'s depth read off the relief to '+off.toFixed(1)+' m; none read in a slide\'s floor ('+sb+' of '+sn+') or under the tide ('+ub+' of '+un+')');}
 {const C=R.cone,n=C.length/Z.CNE.n;let bad=[],hs=[];for(let k=0;k<n;k++){const o=k*Z.CNE.n,x=C[o],z=C[o+1],H=C[o+2],b=C[o+3],c=C[o+4],sl=[],top=[];const rx=x-R.x,rz=z-R.z,l=Math.hypot(rx,rz),px=-rz/l,pz=rx/l; /* across the slope: the hill it stands on left out */
     for(const s of [1,-1]){const f=d=>Z.sampleH(x+s*px*d,z+s*pz*d);sl.push((f(c+0.3*(b-c))-f(c+0.8*(b-c)))/(0.5*(b-c)));top.push(f(c)-f(1.25*b));}
     const s=Math.atan((sl[0]+sl[1])/2)*57.3,t=(top[0]+top[1])/2,cr=(Z.sampleH(x+px*c,z+pz*c)+Z.sampleH(x-px*c,z-pz*c))/2-Z.sampleH(x,z);hs.push(t);if(!(s>24&&s<38&&t>0.6*H&&t<1.5*H&&cr>0.1*H))bad.push([Math.round(x),Math.round(z),H,s.toFixed(0)+'°',t.toFixed(0)+' m','crater '+cr.toFixed(0)].join(' '));}

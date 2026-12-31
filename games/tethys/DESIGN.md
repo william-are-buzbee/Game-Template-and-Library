@@ -56,7 +56,7 @@ rounded mounds — `smooth(0.5, 0.68, fbm)` (v11.19.1; a tent's crease before, w
 flank the current strikes, the shelf break, the rim passes; nothing in the lagoon), `expo` wave exposure (the shore facing the
 wind, to −30), `nut` food (upwelling on the struck flank, the shelf break, the vents), `turb` turbidity (stirred sediment,
 plankton in fed lit water, a vent's plume), `young` fresh basalt (the fan, the rift flows, the fissure), `heat` (the
-fissure), `shel` (the lagoon), `rel` relief (0.5 flat, 1 a crest: the dikes). Steepness goes into `sub` afterwards
+fissure), `shel` (the lagoon), `rel` relief (0.5 flat, 1 a crest: the dikes; 0 a gully, and on land under 0 in a deep valley, by its depth: `REL`, `relCut`, v11.NNN). Steepness goes into `sub` afterwards
 (`fixF(f,slope)`: a steep face is bare rock) — the cell from its grid, far.js from two extra samples. Light, temperature,
 pressure and oxygen are functions of depth and need no field. **A reef's carbonate cap (v11.107, world.js `CARB`, islandH's `carb`;
 DEEP §3):** on an atoll's, a bank's or a drowned bank's slope from its terraces' foot to −1000, spurs every 320 m round the record, 30 m from
@@ -553,7 +553,7 @@ v11.62); the summit only on the map.
 `woodShell`, `MATWD`; horizon.js `HZ_WOOD`; flora.js `platewood`, since v11.298 `pagodaB`, `candelabraB`, `colonnadeB` (`platewoodB` to v11.297); world.js `woodForm`, `woodSite`; test/leaf.js, test/woodform.js; TAXA "The wood").** The person: a canopy over the big islands'
 land, "a loose silhouette … painted on the entirety of these larger islands at no real performance hit", with LODs, the existing trees left alone, the colour
 from the star. **Where:** `woodAt(x, z, h, sl, f)` is the cover 0..1 from the fields sample() already gives — a rain index (`WOOD.base` 0.42 on any land;
-`oro` 0.58 × the windward aspect × `smooth(0, lift 350, h)` to the inversion at `CLOUD_H + CLOUD_T`, gone 650 m above it; `lee` 0.2 on the lee's middle
+`oro` 0.58 × the windward aspect × `smooth(0, lift 350, h)` to the inversion at `CLOUD_H + CLOUD_T`, gone 650 m above it (v11.NNN: in a valley the height is the flank's before it was cut, `relCut`: the air climbs the flank, so the floors on the wet side are the wettest ground; a slide's wide floor goes by its own height); `lee` 0.2 on the lee's middle
 slopes; −`inv` 0.35 above the inversion; ±0.08 of stands at a kilometre's scale — to v11.292 the lee's burns, LAND.md's holdover) through `smooth(0.40, 0.64)` with ±0.11 of
 gaps at ~70 m, times the site: off the spray (`h` 4 → 10, 38 on the windward face), cliffs (gradient 1.3 → 2.4 bare), the heat; and since v11.294 the ground's development (below; to v11.293 young flows by `young` 0.12 → 0.4). The windward aspect is sample()'s `expo` on land (0.25 + 0.75 × the record's aspect). The giant 47% mean cover, 37% closed;
 the awesome shield 63%, 56%; ours none. **Its colour** (test/leaf.js): a pigment pair sits where the ground's light changes fastest (Arp et al. 2020); the red
