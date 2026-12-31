@@ -1,4 +1,4 @@
-// reach.js — where the sea can get to, on the shore round the player (v11.NNN; WATER.md Part 9).
+// reach.js — where the sea can get to, on the shore round the player (v11.NNN; WATER.md Part 10).
 //
 // The person, 30 Dec 2026 (report #467): "The game currently just allows the water to clip through the land at whatever elevation it's at … a pocket of isolated area
 // that goes around the water line will have water just spontaneous clip up from the floor and then disappear." To v11.466 the sea was one sheet that went up and down with
@@ -15,7 +15,7 @@
 // "hollows should stay full the way the real tide pools do". The tide goes over the lip (TIDE_A1 4.5 m, twice in a day of 31 h), and the pool is filled again.
 // Nothing here is a clock or a state: S and E are the ground's alone, so they are found once for a set of cells and any tide and any wave reads them.
 // The waves themselves are held to the water over the lip (RCH.w of it, for each wave: all of them down at once leave it covered), so they die out toward the water's edge, and behind a lip a hand deep the water is as good as still.
-const RCH={n:96,N:481,lo:-5.5,hi:6.5,db:0.02,enc:[-12,20],w:0.36,wmin:0.003,fric:0.02,run:0.26,c:0.5,calm:3,skew:0.45,ph:[1.9,0.021,1.3,1.9,0.017,0.007],pool:0.04,top:4.7,per:16000,edge:[0.01,0.06],film:0.06,fup:0.35,deep:1.2,kdb:0.04};
+const RCH={n:96,N:481,lo:-5.5,hi:6.5,db:0.02,enc:[-12,20],w:0.36,wmin:0.003,fric:0.02,run:0.26,c:0.5,calm:1.2,skew:0.45,ph:[1.9,0.021,1.3,1.9,0.017,0.007],pool:0.04,top:4.7,per:16000,edge:[0.01,0.06],film:0.06,fup:0.35,deep:1.2,kdb:0.04};
 // n: points a cell's side (chunks.js CH_RES × NEAR_R); lo, hi: under lo is the open sea, over hi no sea comes; db: the search's step in height, m; enc: the texture's least height and its span; w, wmin: the waves' depth over the lip, a wave; fric: height a metre of way
 // costs a running wave; run: the trades' run-up over the tide, m (a gale's by its waves); c: how much of the head over the ground a tongue of water is deep; calm: the water over the lip, m, by which the run has gone into the waves; skew: up fast, back slow;
 // ph: where along the shore a run is early or late (two slow sines; its slope is under fric, or a run's own shape would leave a wet place cut off); pool: the least depth of a pool; top: no lip higher is ever filled (the springs' 4.5 m); per: points a frame;
