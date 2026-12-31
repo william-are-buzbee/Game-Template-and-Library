@@ -3807,7 +3807,7 @@ const PARTS = {
           const tw = clamp((st.turn || 0) * COMB_LAG.yaw, -COMB_LAG.max, COMB_LAG.max),
             aw = clamp((st.acc || 0) * COMB_LAG.acc, -COMB_LAG.max, COMB_LAG.max);
           for (const c of combs) {
-            c.C.rotation.x = -0.15 + 0.25 * Math.sin(t * 0.5) + aw;
+            c.C.rotation.x = -0.15 + 0.25 * Math.sin(t * 0.5) + aw + 1.7 * ((c.sx > 0 ? st.w0 : st.w1) || 0); // v11.NNN (straining.js): folded back under the head to be wiped
             c.C.rotation.y = c.sx * (0.1 + 0.15 * Math.sin(t * 0.5 + 1)) - tw;
           }
         }

@@ -47,17 +47,19 @@ function dipFor(c,h){const g=gripOf(c),s=c.g.scale.x,y=g?g.at[1]*s:0,z=g?Math.ma
 // The blocks of a cell that hold a weed (chunks.js: a species' pool, a block a tile), found once a cell. A block stays the same object however its pool is packed, so a plant is a block and a number in it
 const FODDER=new WeakMap();
 function fodderOf(ch){let A=FODDER.get(ch);if(A&&A.n===ch.pooled.length)return A.b;const b=[];for(const P of ch.pooled){if(!P.f||CROP_ID.indexOf(P.f.id)<0||b.some(q=>q.P===P))continue;for(const q of P.blocks)if(q.ch===ch)b.push({P:P,b:q});}A={n:ch.pooled.length,b:b};FODDER.set(ch,A);return b;}
+// three plants in ten are ever eaten, the same ones each time, by their number in their tile: a herd that stays in one spot leaves seven of every ten round it as they grew
+function sweet(ch,k){let h=Math.imul(ch.i,73856093)^Math.imul(ch.j,19349663)^Math.imul(k+1,83492791);h=Math.imul(h^(h>>>15),2246822519);return ((h^(h>>>13))>>>0)<CROP.share*4294967296;}
 // is another of its kind at a meal within r of a place
 function mealTaken(c,x,z,r){for(const o of c.chunk.creatures){const G=o.gz;if(o===c||o.kind!==c.kind||!G||G.f<frameNo-3||G.st===0)continue;const dx=G.x-x,dz=G.z-z;if(dx*dx+dz*dz<r*r)return true;}return false;}
 // the best plant for it: near, ahead of it rather than behind, not one already bitten down, its neighbours apart. True if there is one (G.P, b, k, and the place)
 function findPlant(c,G){const ch=chunkAt(c.pos.x,c.pos.z);if(!ch)return false;const d=c.def,R=GZ.reach+d.size,px=c.pos.x,pz=c.pos.z,ox=ORIGIN.x,oz=ORIGIN.z,q=c.g.quaternion,fx=2*(q.x*q.z+q.w*q.y),fz=1-2*(q.x*q.x+q.y*q.y),near=noseD(c)+0.3,hr=(d.home||30)+R;let best=1e9;
-  for(const F of fodderOf(ch)){const b=F.b;if(px<b.x0-R||px>b.x1+R||pz<b.z0-R||pz>b.z1+R)continue;const M=F.P.im.instanceMatrix.array;let shared=-1;
+  for(const F of fodderOf(ch)){const b=F.b;if(px<b.x0-R||px>b.x1+R||pz<b.z0-R||pz>b.z1+R)continue;const M=F.P.im.instanceMatrix.array;
     for(let k=0;k<b.count;k++){const i=(b.start+k)*16,x=M[i+12]+ox,z=M[i+14]+oz,dx=x-px,dz=z-pz,d2=dx*dx+dz*dz;if(d2>R*R)continue;const dd=Math.sqrt(d2),ah=(dx*fx+dz*fz)/(dd||1);let w=Math.abs(dd-near)*(dd<near?2.5:1)-ah*3+gzRnd(G)*2.5;if(w>=best)continue;
       const y=M[i+13],h0=groundAt(x,z);if(h0>-1.2||Math.abs(y-h0)>0.5)continue;const hx=x-c.home.x,hz=z-c.home.z;if(hx*hx+hz*hz>hr*hr)continue;
-      if(shared<0)shared=cropCount(b);if(shared>Math.max(2,b.count*CROP.share)||cropped(b,k))continue;if(mealTaken(c,x,z,d.size*GZ.apart))continue;if(Math.abs(groundAt(x+0.8,z)-h0)+Math.abs(groundAt(x,z+0.8)-h0)>GZ.steep)continue;
+      if(!sweet(b.ch,k)||cropped(b,k))continue;if(mealTaken(c,x,z,d.size*GZ.apart))continue;if(Math.abs(groundAt(x+0.8,z)-h0)+Math.abs(groundAt(x,z+0.8)-h0)>GZ.steep)continue;
       best=w;G.P=F.P;G.b=b;G.k=k;G.x=x;G.y=h0;G.z=z;}}
   if(best>=1e9){G.P=null;G.b=null;return false;}
-  const i=(G.b.start+G.k)*16,M=G.P.im.instanceMatrix.array,s=len3(M[i+4],M[i+5],M[i+6]);G.top=clamp((G.P.f.top||0.5)*s*0.55,0.04,1.1);return true;}
+  const i=(G.b.start+G.k)*16,M=G.P.im.instanceMatrix.array,s=len3(M[i+4],M[i+5],M[i+6]);G.top=clamp((G.P.f.top||0.5)*s*0.3,0.03,0.15); /* a tall blade is taken low: the head always comes down to its food, and half of them lie flat */ return true;}
 // a place on the ground for one that scrapes it or sifts it: hard for a scraper, loose for a sifter. A few tries a look
 function findGround(c,G,K){const d=c.def,q=c.g.quaternion,a0=Math.atan2(2*(q.x*q.z+q.w*q.y),1-2*(q.x*q.x+q.y*q.y)),walk=K.eats==='furrow'||K.eats==='sweep',L=walk?K.on:d.size*(0.3+gzRnd(G)*0.8)+0.2,hx0=c.pos.x-c.home.x,hz0=c.pos.z-c.home.z,back=hx0*hx0+hz0*hz0>(d.home||30)*(d.home||30);
   for(let k=0;k<5;k++){const a=(back&&k===0?Math.atan2(-hx0,-hz0):a0)+(gzRnd(G)-0.5)*(walk?0.9:1.6)*(1+k*0.6),sx=Math.sin(a),cz=Math.cos(a),r=L+(walk?0:noseD(c)||d.size*0.45),x=c.pos.x+sx*r,z=c.pos.z+cz*r,h=groundAt(x,z);
@@ -89,7 +91,7 @@ function browse(c,dt){const K=GRAZE[c.kind];if(!K)return false;let G=c.gz;const 
       return true;}
     // standing at it: kept at arm's length from the place, its face to it
     const dx=G.x-p.x,dz=G.z-p.z,far=Math.sqrt(dx*dx+dz*dz)||1,e=clamp((far-R)*1.4,-0.24,0.24),kv=Math.min(1,4*dt);v.x+=(dx/far*e-v.x)*kv;v.z+=(dz/far*e-v.z)*kv;settle();G.face.set(G.x,G.y,G.z);c.face=G.face;if(far>R+1.6){mealEnd(c);return false;} // pushed off it
-    const ph=G.ph,dn=smooth(0,0.34,ph)*(1-smooth(0.42,0.72,ph)),up=smooth(0.42,0.7,ph)*(1-smooth(0.8,1,ph));mealDip(c,want+0.05*dn-K.lift*up,sl,dt);
+    const ph=G.ph,dn=smooth(0,0.3,ph)*(1-smooth(0.5,0.72,ph)),up=smooth(0.5,0.7,ph)*(1-smooth(0.76,0.94,ph));mealDip(c,want+0.05*dn-K.lift*up,sl,dt);
     c.st.strike=Math.max(c.st.strike,ph<0.36?smooth(0.02,0.24,ph):ph<0.46?1-smooth(0.36,0.46,ph):0.08);
     c.shakeYaw=ph>0.42&&ph<0.8?K.shake*Math.sin((ph-0.42)/0.38*TAU*(K.eats==='crop'?1.5:1))*smooth(0.42,0.5,ph)*(1-smooth(0.72,0.8,ph)):0;
     if(p0<0.42&&ph>=0.42){G.n--;mealBite(c,G,K);}
@@ -126,12 +128,11 @@ function bitGreen(x,y,z,s,c,sp){if(bitLive>BIT_N*0.7)return;const i=bitI;bitDrop
 // ---------- a bitten plant ----------
 // It is the plant itself that is shorter: its own instance in its species' pool, drawn as it was and no draw more. It grows back when you are away (CROP.back), or when its cell is let go, and
 // is whole when you come again. How many may be short at once is fixed (CROP_N), of any stand no more than a share, and none is ever bitten below `min` of its height: a herd cannot strip a place
-const CROP={min:0.5,step:0.16,share:0.25,ease:7,back:75,grow:1/90,lean:0.3},CROP_N=Q.tier==='low'?80:220;
+const CROP={min:0.5,step:0.16,share:0.3,ease:7,back:75,grow:1/90,lean:0.3},CROP_N=Q.tier==='low'?80:220;
 const CROPS=[];for(let i=0;i<CROP_N;i++)CROPS.push({P:null,b:null,k:0,x:0,y:0,z:0,wx:0,wz:0,f:1,to:1,lx:0,lz:0,t:0,own:null,grow:false}); // x, y, z: its height as it stood; f: the share of it that stands, to: what that is coming to; lx, lz: how far it leans to the mouth
 let cropLive=0,cropI=0;const CROP_AT=[];for(let i=0;i<6;i++)CROP_AT.push({P:null,k:0});
 const CROP_SEEN={n:0}; // how many have been bitten, for the count (test/grazing.js, EATING.md §4)
 function cropped(b,k){if(cropLive)for(const r of CROPS)if(r.b===b&&r.k===k)return true;return false;}
-function cropCount(b){let n=0;if(cropLive)for(const r of CROPS)if(r.b===b)n++;return n;}
 function cropBite(G,px,pz){let r=G.rec>=0?CROPS[G.rec]:null;if(r&&(r.b!==G.b||r.k!==G.k))r=null;
   if(!r){if(G.rec===-2)return;let j=-1;for(let i=0;i<CROP_N;i++)if(!CROPS[i].b){j=i;break;}
     if(j<0){let old=null;for(const q of CROPS)if(!q.grow&&(!old||q.t<old.t))old=q;if(old)old.grow=true;G.rec=-2;return;} // all in use: this one is nibbled and no more, and the first bitten begins to grow again

@@ -1,6 +1,6 @@
 # EATING.md — how the animals eat, and what becomes of a body
 
-**Status (31 December 2026): the limp body and the eating of it built (§3, and *tear*, *crush*, *swallow* and the *rasp* on a body; v11.487, `src/eating.js`, test/eating.js). Grazing, sand eating and straining (what §2 marks *next*) are written down and not built.** Downstream of `CLADES.md` (no hinged jaw anywhere on the planet; every mouth a ring) and
+**Status (31 December 2026): built.** The limp body and the eating of it (§3, and *tear*, *crush*, *swallow* and the *rasp* on a body) in v11.487, `src/eating.js`, test/eating.js; what eats plants and sand (§4, `src/grazing.js`) and what strains the water (§5, `src/straining.js`) in v11.NNN, test/grazing.js. Downstream of `CLADES.md` (no hinged jaw anywhere on the planet; every mouth a ring) and
 `COMBAT.md` (what a bite cuts, what a hold does). What dies and of what is theirs; what is seen of it is this file's.
 
 The person, 31 December 2026: *"Eating is unclear, like what the larger fatter fish are eating, it's needing some kind of visual or something"*; *"All animals must be able to
@@ -34,31 +34,31 @@ The first way is for its own food, the second, where there is one, for a body. *
 | ortho | needles, darters, pickers whole; grazers | tear | 40 cm | the same, from a small beak: many small pieces |
 | plumb | anything under it; carrion | tear | 54 cm | drawn up on the arms into the ring |
 | quill | flickers whole, darters, needles | tear | 12 cm | the same, small |
-| rasp | the turf on the rock; carrion | rasp, rasp | 18 cm | the shell rocks as the disc works; a green puff (*next*); on a body, a pale patch and a thin cloud |
+| rasp | the turf on the rock; carrion | rasp, rasp | 18 cm | the shell rocks as the disc works; a green puff; on a body, a pale patch and a thin cloud |
 | watcher | *a scavenger that looks first* | tear | 28 cm | two arms hold a bit up to the beak |
-| veil | the swarms | strain | 2.8 m | the net of arms closes on the grains and is wiped at the beak, an arm at a time (*next*) |
-| pall | *what sinks: the net of webbed arms catches falling grains* | strain | 1.1 m | the net shuts slowly on what has fallen in it (*next*) |
+| veil | the swarms | strain | 2.8 m | the net of arms closes on the grains and is wiped at the beak, an arm at a time |
+| pall | *what sinks: the net of webbed arms catches falling grains* | strain | 1.1 m | the net shuts slowly on what has fallen in it |
 | **Slowbloods** | | | | |
-| darter, glim | *the plankton, a grain at a time* | strain, swallow | 14, 12 cm | a school picks at the grains; each a dart and a snap (*next*) |
+| darter, glim | *the plankton, a grain at a time* | strain, swallow | 14, 12 cm | a school picks at the grains; each a dart and a snap |
 | needle | flickers whole; darters and sifters in pieces | swallow, tear | 10 cm | the point goes in, the thin head shakes the piece loose |
-| grazer | the turf and the weed's skin | rasp | 1.1 m | head down, the rakes work, green bits drift (*next*) |
+| grazer | the turf and the weed's skin | rasp | 1.1 m | head down, the rakes work, green bits drift |
 | eel | darters, flickers, sifters | swallow, tear | 56 cm | whole, or the saw and a turn of the body |
 | ridge | pickers and ploughs whole; grazers | tear | 1.4 m | the saw, two shakes, a pull, a piece the size of its mouth |
 | basker | pickers, needles, cinders whole; grazers | tear | 1.5 m | the same, slower |
 | abyssal | combs and orthos whole; hoops | tear | 2.7 m | the same, a mouthful of tonnes |
 | stone | pickers, rasps, ploughs whole; grazers | swallow, tear | 1.6 m | the mouth opens, the water and the prey go in |
 | crusher | rasps, scuttles, wedges; carrion | crush, crush | 1.6 m | the shell cracked in the plates, crumbs, the soft part swallowed |
-| hoop | the swarms | strain | 3.5 m | swims with its ring held open, grains streaming in (*next*) |
+| hoop | the swarms | strain | 3.5 m | swims with its ring held open, grains streaming in |
 | **Hingeshells** | | | | |
 | scuttle | the turf; carrion | rasp, tear | 26 cm | claws to mouth, quick; on a body small pinches |
 | wedge | the crust in the surf; carrion | rasp, tear | 28 cm | the same |
 | cinder | the seep's mats; carrion | rasp, tear | 42 cm | the same |
-| plough | the sand | strain | 32 cm | a furrow, silt out behind (*next*) |
-| tread | the mud | strain | 70 cm | the row of combs sweeping, silt (*next*) |
+| plough | the sand | strain | 32 cm | a furrow, silt out behind |
+| tread | the mud | strain | 70 cm | the row of combs sweeping, silt |
 | picker | what sinks | tear | 12 cm | long mouthparts, pinch and lift |
-| flicker | *grains off the water and off the blades* | strain | 4 cm | the leg hairs beat them in (*next*) |
-| sifter | the swarms | strain | 16 cm | the two combs swept to the mouth by turns (*next*) |
-| comb | the swarms | strain | 1.2 m | the same, large and slow (*next*) |
+| flicker | *grains off the water and off the blades* | strain | 4 cm | the leg hairs beat them in |
+| sifter | the swarms | strain | 16 cm | the two combs swept to the mouth by turns |
+| comb | the swarms | strain | 1.2 m | the same, large and slow |
 | ram | a stunned shoal, and the swarms | crush, strain | 1.5 m | picks up what the blow left |
 | trap | flickers, darters, needles; scuttles | crush | 40 cm | the folded claws hold it on the mill |
 | hood | the same, arrows and rasps | crush | 66 cm | the same, from below |
@@ -96,7 +96,38 @@ A dead animal is a body with a weight (tonnes of flesh, the number the rules had
 - **A body is kept** by its cell and by a save (`BODIES`, the last 60), half eaten as it is. One of 5 m or more is a fall (DEEP.md §4) and lies as long as that says.
 - With nothing at it a body rots away over about 36 minutes of play, in the same order, a bit falling off at a time.
 
-## 4. What it is made of
+## 4. Plants, film and sand
 
-One mesh for each body that has been cut into (`CUT_SLOTS`, 12, 6 on the low tier: the furthest gives its up), one pool of pieces for the whole sea (`BIT_N`, 56 and 28, a single draw), ten and five things being swallowed at once.
+The person, first of all they named: *"Eating is unclear, like what the larger fatter fish are eating"*. That is the grazer, and it had no way to eat: it wandered over its food. By the rules it still takes nothing, so nobody's food changes.
+
+- **It goes to something that is there.** Within 90 m of the player, a grazer that is awake and not afraid picks a weed near it, swims to it, comes down and bites: head down, a pull, the head up level, three to five times, then a
+  swallow, and on to the next, a body's length or so away. Each has a beat of its own (1.4 s, more or less) and its own draws, none of them the sim's. With no weed at hand it scrapes the film off the ground.
+- **What each does** (`GRAZE`): the grazer crops; the rasp, the wedge and the cinder scrape the rock; the scuttle and the picker pick; the plough walks with its mouth in the sand; the tread walks with its row of combs in it.
+- **What is seen**: bits of the plant's own colour and dust of the ground's come off at the mouth, drift and settle; some go in; a swallow.
+- **What is left**: a weed is shorter by a sixth at a bite, never under half its height; a scraped place is paler; sand has a furrow. It stays while you are near and is gone when you have been 75 to 85 m away, sinking or growing back
+  over seconds.
+- **Nothing strips a reef.** Only weeds and turf are eaten (`CROP_ID`), never a coral, a crust or the tall forest, and of those three plants in ten, by their number in their tile, always the same ones (`sweet`). So a herd of twenty, however
+  long it stays, leaves seven weeds in ten as they grew and the other three half as tall. It has done that within some four minutes; in an hour it bites about HERDBITES times, mostly at the film after that.
+- By day the plough, the scuttle and the rasp mostly lie up, as they did; the time to see them eat is dusk.
+
+## 5. Plankton
+
+*"No clouds of food can disappear, they must actually get the plankton the way they can and put it in their mouths visually."* The food is what was drawn already: a swarm is points of the marine snow (PLANKTON.md §10). To v11.487 a
+feeder circled in the cloud, and points went out one by one, anywhere in it.
+
+- **A speck is caught where the animal catches it**: on the arms of a net (veil, pall), on the teeth of two combs (comb, sifter), on the comb over the mouth (ram), in the ring (hoop). It is drawn in from ahead, sits there, is carried to the mouth
+  and is gone inside it. No speck in the cloud goes out where it is.
+- **How it goes in** (`NETS`): a net's arms are emptied one after another; one comb, then the other, folds back under the head and is drawn off; the hoop's ring closes on what has gathered.
+- **The water behind is clearer.** Specks behind the feeder thin out and come in again ahead of it, faint at first, so there is something in front of it to watch it take. A cloud that is being fed in borrows the points no other cloud is using.
+- **How much** is the rules' (`filterIntake`) to the last figure. The cloud shows the share of its points its flesh leaves, as before.
+- The four nearest feeders within 80 m of the eye are followed; further off a cloud thins as it did.
+- **A school that picks** (darter, glim, flicker) takes a speck of the snow within a metre or so of one of them, every other frame at most, with a snap of the mouth.
+- The basker is a hunter by the rules and by §2, not a strainer, whatever its name says.
+
+## 6. What it is made of
+
+One mesh for each body that has been cut into (`CUT_SLOTS`, 12, 6 on the low tier: the furthest gives its up), one pool of pieces for the whole sea (`BIT_N`, 90 and 40, a single draw), ten and five things being swallowed at once.
 Nothing is shown of a mouthful past 110 m; the weight goes the same. What an eater eats by the second is COMBAT's and ecology's, unchanged. The knobs are `EATEN`, `LIMP`, `REMAIN` and `WAYS` in `src/eating.js`.
+
+Grazing: a shortened weed is its own instance in the plants' pool, its height written smaller (`CROPS`, 220 and 80 at once); the marks are one mesh in the ground's own material (`MARKS`, 208 and 72, one draw); the bits are eating's pool, 90 and 40 now.
+Straining: no mesh and no draw, only where the snow's points are. The knobs are `GZ`, `GRAZE`, `CROP`, `MK` in `src/grazing.js` and `STR`, `NETS` in `src/straining.js`.
