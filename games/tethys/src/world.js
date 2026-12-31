@@ -963,8 +963,8 @@ function sample(x,z,out){
   if(h>0.5)sub=Math.max(sub,0.3);
   if(nlK){const q=h<-2?nlN>0.3?1:0:nlN;sub=lerp(lerp(sub,0.12,nlS),nlU,q);lime=lerp(lerp(lime,NL.pale,nlS),-0.5-0.5*nlB,q); /* under water sand or black, nothing between: half of each is neither, and drew a brown line along the foot */} // v11.NNN: lime under 0 is new lava (FI)
   if(bare>0)sub=Math.max(sub,0.9*bare); // a seamount's summit is bare rock (the sill's summits', v11.58, are the model's seamounts' since v11.102)
-  if(h<RF.top&&h>RF.land[3]){const w=reefPlace(x,z);if(w>0){const up=reefLand(x,z,h,sub,nut,young)*(nlK?w*(1-nlN):w);if(up>0){h+=up;lime=Math.max(lime,RF.lime*smooth(0.15,0.8,up));sub=Math.max(sub,0.92*smooth(0.1,0.5,up));}}} // v11.404: the reef has built here since the sea came up to where it stands
-  let os=0;if(h<OS.band[0]&&h>OS.band[1]&&OS.on&&!OS_OFF&&NL_OFF===0){os=osPlace(x,z);if(os>0){const g=osLand(h,x,z,os);h=g.h;lime=Math.max(lime,g.lime);sub=lerp(sub,g.sub,g.k);}} // v11.446: the shore of the last ice age: its cliff, its platform, its reef's lime
+  if(h<RF.top&&h>RF.land[3]){const w=reefPlace(x,z);if(w>0){const up=reefLand(x,z,h,sub,nut,young)*(nlK?w*(1-nlN):w);if(up>0){h+=up;if(!(lime<0))lime=Math.max(lime,RF.lime*smooth(0.15,0.8,up));sub=Math.max(sub,0.92*smooth(0.1,0.5,up));}}} // v11.404: the reef has built here since the sea came up to where it stands (v11.NNN: a lime under 0 is new lava, and stays it)
+  let os=0;if(h<OS.band[0]&&h>OS.band[1]&&OS.on&&!OS_OFF&&NL_OFF===0){os=osPlace(x,z);if(os>0){const g=osLand(h,x,z,os);h=g.h;if(!(lime<0))lime=Math.max(lime,g.lime);sub=lerp(sub,g.sub,g.k);}} // v11.446: the shore of the last ice age: its cliff, its platform, its reef's lime
   if(RB.on&&!RB_OFF&&NL_OFF===0&&h<RF.top&&(os>0||h>-RB.d[1]-6&&reefPlace(x,z)>0)){const o=rbAt(x,z);if(o.up>0)h=Math.max(h,Math.min(h+o.up,RF.top-1));if(o.sand>0)sub=lerp(sub,0.33,o.sand);} // v11.438: the blocks' feet, and the sand round them
   const turb=clamp(expo*(1-sub)*0.7+0.4*nut*light+0.5*heat,0,1);
   const rel=clamp(0.5+(h-hSmooth)/REL.m,h>WOOD.spray[0]?-REL.deep:0,1); // v11.477: on land under 0 too, by a valley's depth (relCut, below WOOD)
