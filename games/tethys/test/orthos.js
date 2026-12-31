@@ -27,7 +27,7 @@ const view=c=>{F.set(0,0,1).applyQuaternion(P.g.quaternion);W.copy(c.pos).sub(P.
 const wide=c=>{F.set(0,0,1).applyQuaternion(c.g.quaternion);let m=0;for(const g of c.b.rigs)for(const h of g.chains){if(h.mouth||h.sign<0||h.feel)continue;for(let k=0;k<=h.n;k++){const x=h.pts[k*3]-c.pos.x,y=h.pts[k*3+1]-c.pos.y,z=h.pts[k*3+2]-c.pos.z,a=x*F.x+y*F.y+z*F.z;m=Math.max(m,Math.sqrt(Math.max(0,x*x+y*y+z*z-a*a)));}}return m;};
 const aim=(p,r)=>{const w=Math.atan2(-(p.x-P.pos.x),-(p.z-P.pos.z)),d=wrap(w-P.yaw);P.yaw+=Math.max(-r,Math.min(r,d));P.byaw=P.yaw;const e=X.clamp(Math.atan2(p.y-P.pos.y,Math.hypot(p.x-P.pos.x,p.z-P.pos.z)),-1.2,1.2)-P.pitch;P.pitch+=Math.max(-r,Math.min(r,e));P.bpitch=P.pitch;};
 // the player still at the reef's edge on a dark evening, nothing else there, and orthos at [distance, bearing off where the player looks, height]
-function stage(o){for(const h of X.holds.slice())X.releaseHold(h);X.simSeed(o.seed||77);P.dead=false;P.blood=P.bleed=0;P.wounds=null;P.inkT=0;P.hunger=0;P.vel.set(0,0,0);X.setClock(o.h||11.8);X.at(o.x||PX,o.y||-48,o.z||PZ);
+function stage(o){for(const h of X.holds.slice())X.releaseHold(h);X.simSeed(o.seed||77);P.dead=false;P.blood=P.bleed=0;P.wounds=null;P.inkT=0;P.hunger=0;P.mass=o.mass||BIG;P.vel.set(0,0,0);X.setClock(o.h||11.8);X.at(o.x||PX,o.y||-48,o.z||PZ);
   for(const c of X.creatures.slice())X.removeCreature(c);X.schools.length=0;X.BANDS.length=0;P.yaw=P.byaw=Math.PI;P.pitch=P.bpitch=0;const G=X.groundAt(P.pos.x,P.pos.z);if(P.pos.y<G+3)P.pos.y=G+3;bites=[];deaths=0;
   const ch=X.chunkAt(P.pos.x,P.pos.z),O=[];for(const [r,b,y] of o.at){const a=-P.yaw-Math.PI/2+b,x=P.pos.x+Math.cos(a)*r,z=P.pos.z+Math.sin(a)*r,c=X.spawn(ch,o.kind||'ortho',X.V3(x,Math.max(X.groundAt(x,z)+4,P.pos.y+(y||0)),z),X.mulberry(41+O.length*7),o.seeds?{ent:0,seed:o.seeds[O.length]}:{ent:-1});
     c.soft=false;c.juv=0;c.hunger=o.hunger;c.cool=0;c.home.copy(c.pos);const f=Math.atan2(P.pos.x-x,P.pos.z-z);c.g.quaternion.setFromAxisAngle(X.V3(0,1,0),f);c.vel.set(Math.sin(f)*2,0,Math.cos(f)*2);O.push(c);}
@@ -37,8 +37,10 @@ function ready(o){for(const b of X.BANDS){b.you=o.you===undefined?0:o.you;b.sat=
 // T seconds of it: act(t) is what the player does, see(t) what is read each step; stops when stop(t)
 function run(o,T,act,see,stop){for(let i=0;i<T*60;i++){const q=i*dt;P.hunger=0;P.vel.set(0,0,0);if(act)act(q);X.simStep(dt);if(i===2)ready(o);if(see)see(q,i);if(stop&&stop(q))return q;}return T;}
 const B=()=>X.BANDS[0]||{mode:'',members:[],you:0,why:'',miss:0,back:0,lead:null};
-const swimAt=(p,v)=>{const d=p.clone().sub(P.pos).normalize();P.vel.copy(d).multiplyScalar(v);P.pos.addScaledVector(d,v*dt);};
+// the player going toward p at v m/s: its speed is set and the sim carries it, less the water's drag in the step (to v11.493 this moved it as well, so it went at nearly twice the v asked: an arrow's own best is 6.3)
+const going=v=>(v+0.3)/0.93,swimAt=(p,v)=>{P.vel.copy(p).sub(P.pos).normalize().multiplyScalar(going(v));};
 const TRIO=[[34,0.1,3],[42,0.35,1],[46,-0.3,4]];
+const ARROW=P.mass,BIG=3500; // kg: the arrow you start as, a thirtieth of an ortho and nothing it need fear (riskOf 0), and a body grown to half of one, which it goes about with care
 
 // ---------- the look ----------
 {const o={at:TRIO,hunger:0.1},O=stage(o);let c=null,offs=[],ds=[],az=[],t0=-1,t1=-1,arm=[],roam=[],others=1e9,near=1e9,sideOn=0;
@@ -73,7 +75,7 @@ const TRIO=[[34,0.1,3],[42,0.35,1],[46,-0.3,4]];
       if(feint){if(b.feinter===feint){fd=Math.min(fd,feint.pos.distanceTo(P.pos));if(feint.pos.distanceTo(P.pos)<14)fv=Math.min(fv,view(feint));if(feint.pos.distanceTo(P.pos)<14&&off(feint,P.pos)<60)fw=Math.max(fw,wide(feint));}else{feintNear.push(fd);if(fv<50)seenF++;if(fw<0.75)shut++;feint=null;}}
       if(ch[0]&&ch[0].hold===null&&ch[0].pos.distanceTo(P.pos)<14&&ch[0].pos.distanceTo(P.pos)>L*1.2)open.push(wide(ch[0]));
       if(bites.length&&bit<0){bit=t;}},()=>bit>0);if(bit>0)first.push(bit-seen);}
-  check(feints===seeds,'hungry, a pack of three goes for a player who does nothing, and its first run is a feint ('+feints+' of '+seeds+')');
+  check(feints===seeds,'hungry, a pack of three goes for a player of half their weight who does nothing, and its first run is a feint ('+feints+' of '+seeds+')');
   check(frontN>0&&front/frontN>0.9,'   one stays before your eyes ('+Math.round(100*front/(frontN||1))+'% of the time)');frontOff.sort((a,b)=>a-b);check(frontOff.length>0&&frontOff[Math.floor(frontOff.length*0.95)]<8,'   end-on, within '+f1(frontOff[Math.floor(frontOff.length*0.95)]||180)+'°');
   check(runs>=seeds*2&&sides/runs>0.85,'   the runs come from where you do not look: '+sides+' of '+runs+' from over 74° off, '+low+' from below');check(runs>0&&two===0,'   one at a time (never two strikes at once)');
   check(feintNear.length===seeds&&Math.min(...feintNear)>1&&Math.max(...feintNear)<9&&seenF===seeds,'   the feint passes '+f1(Math.min(...feintNear))+' to '+f1(Math.max(...feintNear))+' m from you, across before your face ('+seenF+' of '+seeds+'), and takes nothing');check(shut===seeds,'   with its arms shut');
@@ -84,12 +86,29 @@ const TRIO=[[34,0.1,3],[42,0.35,1],[46,-0.3,4]];
   check(past.length>=n&&past.filter(q=>q.end>10&&q.q<Math.PI*1.1).length>=past.length*0.8,'   one that is turned aside goes on past and away: '+past.filter(q=>q.end>10&&q.q<Math.PI*1.1).length+' of '+past.length+' over 10 m off 2 s later, never half round you');}
 {const o={at:TRIO,hunger:0.95};let done=0,ts=[],backs=[],n=4;for(let s=0;s<n;s++){o.seed=300+s*13;const O=stage(o);let on=-1,out=-1,hunts=0,was='';run(o,240,t=>{const c=O.slice().sort((a,b)=>a.pos.distanceTo(P.pos)-b.pos.distanceTo(P.pos))[0];if(on>=0&&B().mode==='hunt'){aim(c.pos,0.07);if(c.pos.distanceTo(P.pos)<34)swimAt(c.pos,2.6);}},t=>{const m=B().mode;if(m==='hunt'&&was!=='hunt'){hunts++;if(on<0)on=t;}if(was==='hunt'&&m!=='hunt'&&out<0)out=t-on;was=m;});if(out>0)done++;ts.push(out);backs.push(hunts);}
   check(done===n,'swim at them and they break: after '+ts.map(v=>v.toFixed(0)).join(', ')+' s');check(done===n&&Math.max(...backs)<=2,'   and come back once at the most ('+backs.join(', ')+' hunts in four minutes)');}
-{const o={at:TRIO,hunger:0.95},O=stage(o);let on=-1,end=-1;run(o,90,t=>{aim(O[0].pos,0.03);if(on>=0&&t>on+3&&P.pos.y<-7){P.vel.set(0,4,0);P.pos.y+=4*dt;}},t=>{const m=B().mode;if(m==='hunt'&&on<0)on=t;if(on>=0&&m==='rove'&&end<0)end=t;},()=>end>0);let hi=-99;for(const c of O)hi=Math.max(hi,c.pos.y);
+{const o={at:TRIO,hunger:0.95},O=stage(o);let on=-1,end=-1;run(o,90,t=>{aim(O[0].pos,0.03);if(on>=0&&t>on+3&&P.pos.y<-7){P.vel.set(0,going(4),0);}},t=>{const m=B().mode;if(m==='hunt'&&on<0)on=t;if(on>=0&&m==='rove'&&end<0)end=t;},()=>end>0);let hi=-99;for(const c of O)hi=Math.max(hi,c.pos.y);
   check(on>=0&&end>0&&end-on<30&&!bites.length&&B().why==='out','go up into the light and they let you go: '+f1(end-on)+' s after they came, no bite');check(on>=0&&hi<-11,'   none of them follows over '+f1(-hi)+' m down');}
 {let ok=0,n=0,all=0;for(let k=0;k<24;k++){const x=PX+(k%6)*60-150,z=PZ+Math.floor(k/6)*60-90;if(X.groundAt(x,z)>-34)n++;all++;}
   const K=X.K;check(!!K&&K.BAND.least<=-38&&K.OUT.floor<=-30,'no leg of theirs ends over a floor above '+(K?K.BAND.least:'?')+' m, and over one above '+(K?K.OUT.floor:'?')+' they give a quarry up');}
+// ---------- a meal ----------
+// what cannot hurt one is not weighed up (orthos.js MEAL): the arrow, and what it can do about it
+{const tryIt=(o,act,T,stop)=>{const O=stage(Object.assign({at:TRIO,hunger:0.7,mass:ARROW},o));const q={O:O,seen:-1,bit:-1,hunts:[],outs:[],feint:0,two:0,arm:[],why:[]};let was='';
+    run(o,T,t=>act(t,q),t=>{for(const c of O)if(q.seen<0&&c.pos.distanceTo(P.pos)<45)q.seen=t;const b=B();if(b.feinter)q.feint++;if(O.filter(c=>c.state==='chase').length>1)q.two++;if(b.mode!==was){if(b.mode==='hunt')q.hunts.push(t);else if(was==='hunt'){q.outs.push(t);q.why.push(b.why);}was=b.mode;}
+      const f=O.find(c=>c.state==='ring'&&c.ph===0);if(f&&t>5)q.arm.push(wide(f));if(bites.length&&q.bit<0)q.bit=t;},()=>q.bit>0||(stop&&stop(q)));return q;};
+  const near=O=>O.slice().sort((a,b)=>a.pos.distanceTo(P.pos)-b.pos.distanceTo(P.pos))[0],secs=L=>L.map(q=>q.bit<0?'none':(q.bit-q.seen).toFixed(0)).join(', '),S4=[100,107,114,121];
+  const still=S4.map(s=>tryIt({seed:s},(t,q)=>aim(q.O[0].pos,0.02),40)),face=S4.map(s=>tryIt({seed:s},(t,q)=>aim((q.O.find(c=>c.state==='chase')||near(q.O)).pos,0.07),40));
+  const ts=still.map(q=>q.bit-q.seen);check(still.every(q=>q.bit>0)&&Math.min(...ts)>=8&&Math.max(...ts)<=20,'an arrow is food: a pack has it '+secs(still)+' s after the first is there to be seen (8 to 20; a body half its weight is still being weighed up then)');
+  check(still.every(q=>!q.feint&&!q.two),'   no feint, and still one at a time');const arm=still.flatMap(q=>q.arm).sort((a,b)=>a-b);check(arm.length>0&&arm[Math.floor(arm.length*0.9)]<0.6,'   the one before it comes with its arms shut, as ever: the sign is kept');
+  check(face.every(q=>q.bit>0&&q.bit-q.seen<=20),'   and to face each as it comes does not stop it ('+secs(face)+' s)');
+  const less=tryIt({seed:5,hunger:0.3},(t,q)=>aim(q.O[0].pos,0.02),40),fed=tryIt({seed:5,hunger:0.1},(t,q)=>aim(q.O[0].pos,0.02),40);check(less.hunts.length>0&&!fed.hunts.length&&fed.bit<0,'   it need not be hungry for that, only not fed (a hunger of 0.3 will do, 0.1 only looks)');
+  const lone=[1,2,3].map(s=>tryIt({seed:s,at:[[34,0.1,3]]},(t,q)=>aim(q.O[0].pos,0.02),40));check(lone.every(q=>q.bit>0&&q.bit-q.seen>=5),'   one by itself takes it too ('+secs(lone)+' s)');
+  // swim at them: they scatter, and are back, sooner each time, until they know it for nothing
+  const rush=[100,107,121].map(s=>tryIt({seed:s},(t,q)=>{if(B().mode!=='hunt')return;const c=near(q.O);aim(c.pos,0.07);if(c.pos.distanceTo(P.pos)<30)swimAt(c.pos,4);},150,q=>q.hunts.length>=4)),gone=rush.map(q=>q.hunts.slice(1).map((h,i)=>h-q.outs[i]));
+  check(rush.every(q=>q.outs.length>=2&&q.why[0]==='driven'&&q.why[1]==='driven'&&q.outs[0]-q.hunts[0]<8),'swim at them and all three scatter, small as it is: '+rush.map(q=>(q.outs[0]-q.hunts[0]).toFixed(0)).join(', ')+' s after they came, and again the second time');
+  check(gone.every(g=>g.length>=2&&g[g.length-1]<g[0]),'   they come back, and sooner: '+gone.map(g=>g.map(v=>v.toFixed(0)).join(' then ')).join('; ')+' s later');
+  const up=S4.map(s=>{let on=-1;return tryIt({seed:s},(t,q)=>{aim(q.O[0].pos,0.03);if(q.hunts.length&&on<0)on=t;if(on>=0&&t>on+3&&P.pos.y<-7){P.vel.set(0,going(5),0);}},40,q=>q.outs.length>0);});check(up.filter(q=>q.bit<0&&q.why[0]==='out').length>=3,'   and the light saves it yet: free in '+up.filter(q=>q.bit<0).length+' of 4');}
 // ---------- one by itself ----------
-{const o={at:[[17,0.1,3]],hunger:0.95};let O=stage(o),look=0,hunt=0;run(o,60,()=>{aim(O[0].pos,0.02);},()=>{if(B().mode==='look')look++;if(B().mode==='hunt'||O[0].state==='chase')hunt++;});check(look>300&&hunt===0,'one by itself, hungry, comes to look and no more ('+Math.round(look/60)+' s of it)');
+{const o={at:[[17,0.1,3]],hunger:0.95};let O=stage(o),look=0,hunt=0;run(o,60,()=>{aim(O[0].pos,0.02);},()=>{if(B().mode==='look')look++;if(B().mode==='hunt'||O[0].state==='chase')hunt++;});check(look>300&&hunt===0,'one by itself, hungry, comes to look at a body half its weight and no more ('+Math.round(look/60)+' s of it)');
   O=stage(o);hunt=0;run(o,60,t=>{aim(O[0].pos,0.02);if(t>8)P.blood=Math.max(P.blood,0.06);},()=>{if(B().mode==='hunt')hunt++;});check(hunt>60,'   but you bleeding, it hunts');}
 {const o={at:TRIO,hunger:0.95},O=stage(o);let on=-1,end=-1;run(o,60,()=>{aim(O[0].pos,0.02);},t=>{if(B().mode==='hunt'&&on<0)on=t;if(on>=0&&t>on+4&&O.length===3){X.removeCreature(O[1]);X.removeCreature(O[2]);O.length=1;O[0].alive=true;}if(O.length===1&&B().mode==='rove'&&end<0)end=t;},()=>end>0);check(on>=0&&end>0&&end-on<8,'   the last of a pack gives the hunt up');}
 
