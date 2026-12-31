@@ -149,7 +149,7 @@ The person, 31 Dec 2026, on being offered the great cliff with black lava down i
 
 **By hand, and by rule.** The three places are chosen (`LF.falls`). The rest follows from the ground: the line is walked up from the lip and down from the foot by the fall of the land (`lfLine`), and all else is told along that line, in metres run and metres to the side. A fourth fall is one line of the table.
 
-**Two parts, as with all rock here.** The ground is raised and black (region.js `LF`, `lfAt`), so plants, bodies, the map and the far land have it. On the face lies the crust, cut (lavafalls.js):
+**Two parts, as with all rock here.** The ground is raised and black (region.js `LF`, `lfAt`), so plants, bodies, the map and the far land have it. Where the line bends, a place on the inner side is near more than one length of it, and the lava there is the highest of theirs (`lfOn`, `LF_N`); by the nearest alone the flow tore along the middle of the bend, by up to 14 m. On the face lies the crust, cut (lavafalls.js):
 
 - **Long faces.** A ring of points every 50 to 86 m down the face, seven across. Every face is one colour, lighter the more it leans back, for a glassy skin takes the sky; on the level, in the full light, it is as dark as the flow it lies on. Its black is the arm's: at half of that a wall in shade was a hole.
 - **Sides raised, where they are free.** Where two strands lap there is no lip, or the seam is a spike.
@@ -161,7 +161,7 @@ The person, 31 Dec 2026, on being offered the great cliff with black lava down i
 
 **The hollow.** The head of the great fall is a crust whose core ran out from under it: 170 m long, some 120 wide, 30 to 45 m from the wall to the roof. In at the arch, out at the hole where its roof fell in. Red-brown inside, as such tubes are: the gas that ran through burnt the iron. A body 8 m across goes in and out with three metres to spare (`test/lavafalls.js`).
 
-**One crust for every distance.** The horizon draws the near crust's own triangles (`lfHz`), so nothing changes shape as it comes near.
+**One crust for every distance.** The horizon draws the near crust's own triangles (`lfHz`), so nothing changes shape as it comes near. It is made in slices, as the horizon's land is: whole, it was a stall of a fifth of a second the first time the island came in range.
 
 **Tried and dropped.** Strands built of short lengths with a lip under each: a caterpillar. Strands that stop on the wall with a square foot: they look cut. Hulls whose planes were taken from three corners of a long twisted face (`nlBox`): wedges with no end, up to 10 km of rock nobody saw; `lfBox` goes by the face's own plane. A delta of seven fingers side by side: a lid on the sea. A cone with a small crater: a tent. A thread of glowing lava and steam: not built, it is cold.
 

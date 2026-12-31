@@ -15,9 +15,28 @@
 
 **The reef it met.** Of the 1,163 big reef shapes within 1.6 by 1.9 km of the delta it takes 100, 8.2% of their area (v11.488's arm: 8.1%), and 7 new ones stand: 1,070 now. Most of those taken are small: 59 of the 100 are shelf blocks.
 
-**What moved.** @MOVED@
+**What moved.** Only the falls and what they ran over. 400,000 places were asked in both versions, half over the whole world and half round the falls: every one outside x −22,249 to −19,664, z −4,997 to 1,631 is the same to the bit. Inside it the ground rose by up to 207 m (the cone) and fell by up to 2.6. The cells of the first two bays, of the person's second picture and of v11.488's arm hold the same things to the last number. No landmark, title view or bay stands in the box. One test's place does, and its ground is unchanged. A picture the person sent for v11.358, `at(-21953,271.7,1916,-0.21,-0.4)`, looks over this shore and now has the delta in it.
 
-@COST@
+**What it cost.** Against v11.488, on a busy machine, so times are the processor's and rough; what the GPU is asked is counted, and is exact.
+
+| | before | now |
+|---|---|---|
+| a frame from the air, 350 m up, crater to reef: draws, triangles | 145, 2.01M | 150, 2.01M |
+| a frame 850 m from the great fall | 122, 1.73M | 130, 1.73M |
+| a frame under water at the delta | 299, 1.30M | @UW@ |
+| a frame from the water, 4.6 km off | 147, 1.31M | @FAR@ |
+| the buffers filled at load | 67.3 MB | 67.7 MB |
+| a cell built on the great face, the middle one of nine and the longest | 101, 462 ms | 254, 1384 ms |
+| on the plain | 94, 184 ms | 159, 343 ms |
+| at the delta | 336, 813 ms | 377, 812 ms |
+| at the second fall | 130, 195 ms | 340, 483 ms |
+| the first bay's, for comparison | 450, 1708 ms | 415, 1535 ms |
+| `sample()` on the plain and the face | 3.2 µs | 5.7 µs |
+| `sample()` at the delta | 2.6 µs | 4.0 µs |
+| `sample()` on the island off the falls | 2.5 to 2.6 µs | 2.5 to 2.6 µs |
+| `sample()` in the open sea (several runs) | 0.43 to 0.57 µs | 0.54 to 0.59 µs |
+
+The two views from the air were over 1.4M triangles before the falls (the wood and the land), and still are; the falls add next to none. The crust takes about 0.2 s to make, once. It is made with the horizon, in 272 slices, most under 6 ms and the longest 25 to 30. No new program is compiled, and nothing at first sight.
 
 **Found on the way.**
 
