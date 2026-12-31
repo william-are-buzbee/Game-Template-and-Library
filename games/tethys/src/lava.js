@@ -1,7 +1,7 @@
 // lava.js — what lies on new lava, cut (v11.492, ROCKS.md "Built: new lava in the sea"): the ground of it, the bench, the front and the tongues, is region.js's (NL). Flat faces, one colour each, big things with big faces
 // Each kind has its cause: **slabs** hang from the bench's edge, for the surf takes the rubble from under the flows on top of it; **blocks** are what has come off that edge, and the largest roll farthest, to the front's foot; **pillows** are the lobes a tongue puts out at its nose and its sides as it stops, each a skin of glass over what was still running; a **stack**
 // is a piece of the bench the sea has cut off, and an **arch** one it has not quite; a **tube** is what was left when the lava ran out from under its own crust.
-// A record is a block.js record (k 11, v which of these), so a cell's are in the one mesh with the reef's shapes, and a body meets each by its hulls. They change nothing in the ground
+// A record is a block.js record (k 12, v which of these), so a cell's are in the one mesh with the reef's shapes, and a body meets each by its hulls. They change nothing in the ground
 // NLR: tone the rock, near black and a little blue, tops how much lighter a face is that looks up, and under how dark one that looks down
 const NLR={on:true,side:{n:[2,5],r:[1.2,2.3],gap:[9,30],over:0.4},tone:[0.18,0.181,0.196],tops:1.25,under:0.6,slab:{gap:[20,38],r:[5.5,10],th:[1.7,3],p:0.7},block:{gap:[15,27],r:[1.9,5.4],top:0.4},pil:{r:[1.2,2.6],rows:4,deep:-75},stack:{p:0.8,off:[13,30],r:[4.2,7],deep:[-5,-17]},arch:{p:0.7,span:[21,29],w:[4,6.2]}};
 // ---- the shapes ----
@@ -49,7 +49,7 @@ function nlRings(t){const U=t.tube,K=NL.tube,R=[],h=mulberry(WB.hashString('tube
 // a delta's edge as it is, bites and all: [x, z, the way out], a point every few metres, seaward of its fans' ends only
 function nlEdge(G){if(G.edge)return G.edge;const E=G.edge=[],o0=Math.atan2(G.nz,G.nx);for(const c of G.c){const n=Math.ceil(3.6*c[2]/3);for(let i=0;i<=n;i++){const a=o0-1.8+3.6*i/n,ca=Math.cos(a),sa=Math.sin(a);let r=c[2],d=0;for(let k=0;k<5;k++){d=nlOut(G,c[0]+ca*r,c[1]+sa*r);if(d>6)break;r-=d*0.9;}if(Math.abs(d)>0.8||r<8)continue;const x=c[0]+ca*r,z=c[1]+sa*r,gx=nlOut(G,x+3,z)-nlOut(G,x-3,z),gz=nlOut(G,x,z+3)-nlOut(G,x,z-3),l=Math.hypot(gx,gz);if(l<1||E.some(e=>Math.abs(e[0]-x)+Math.abs(e[1]-z)<2.2))continue;if(sampleH(x+gx/l*9,z+gz/l*9)>-2.5)continue;E.push([x,z,gx/l,gz/l]);}}return E;}
 function nlLay(G){if(G.lay)return G.lay;const L=G.lay=[],E=nlEdge(G),K=NLR,h=mulberry(WB.hashString('lay:'+Math.round(G.x)+':'+Math.round(G.z))),rd=q=>q[0]+(q[1]-q[0])*h(),seed=()=>(h()*4294967296)>>>0,clear=(x,z,m)=>!G.tube||G.tube.p.every((v,i,P)=>i%3||Math.hypot(v-x,P[i+1]-z)>m),far=(x,z,m)=>clear(x,z,m*0.7+6)&&L.every(b=>b.v===4||b.v===6||Math.hypot(b.x-x,b.z-z)>m+b.in),
-    put=(v,x,z,y,R,H,o)=>{const b=Object.assign({x:x,z:z,y:y,R:R,H:H,k:11,v:v,m:0,f:0,sl:0,in:R,seed:seed(),g:null},o,G.lt?{lt:G.lt}:null);L.push(b);return b;};
+    put=(v,x,z,y,R,H,o)=>{const b=Object.assign({x:x,z:z,y:y,R:R,H:H,k:12,v:v,m:0,f:0,sl:0,in:R,seed:seed(),g:null},o,G.lt?{lt:G.lt}:null);L.push(b);return b;};
   if(E.length<12)return L;
   // the arch and the stacks: off the points that stand out farthest, in water deep enough to swim round one
   const O=E.map((e,i)=>[i,e[0]*G.nx+e[1]*G.nz+60*(h()-0.5)]).sort((a,b)=>b[1]-a[1]).map(q=>E[q[0]]),A=K.arch,T=K.stack;let na=0,ns=0;

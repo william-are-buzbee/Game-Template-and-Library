@@ -9,10 +9,12 @@ util
 wcache
 world
 reach
+arrive
 whirl
 region
 ledges
 physics
+arms
 scene
 clouds
 parts
@@ -33,6 +35,7 @@ lavafalls
 young
 small
 great
+cabbage
 flowers
 creatures_defs
 audio
@@ -50,6 +53,7 @@ bolt
 horizon
 combat
 fx
+eating
 effects
 worldmap
 creative

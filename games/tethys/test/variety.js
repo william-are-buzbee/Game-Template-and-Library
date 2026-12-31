@@ -67,7 +67,7 @@ console.log('the place (v11.226.1: a morph\'s odds follow what the animal is see
 console.log('the palettes');
 {const P=X.PAL.plumb,L=X.palMorph(P,X.MORPHS.leucistic),M=X.palMorph(P,X.MORPHS.melanic),l=c=>X.rgb2hsl(c)[2];
   check(l(L.shell)>l(P.shell)&&l(M.shell)<l(P.shell)&&l(M.flesh)<l(P.flesh),'the pale morph is paler, the dark one darker, shell and flesh');
-  check(JSON.stringify(L.eye)===JSON.stringify(P.eye)&&JSON.stringify(M.pupil)===JSON.stringify(P.pupil),'and the eyes are the eyes');
+  check(JSON.stringify(L.eye)===JSON.stringify(P.eye)&&JSON.stringify(M.eye)===JSON.stringify(P.eye),'and the eyes are the eyes');
   const E=X.palMorph(X.PAL.ortho,X.MORPHS.erythristic),h=X.rgb2hsl(E.shell)[0];
   check((h<40||h>330)&&JSON.stringify(E.flesh)===JSON.stringify(X.PAL.ortho.flesh),'the red morph reddens the shell (hue '+h.toFixed(0)+'°) and leaves the flesh to the blood');
   const C=X.coatChem(X.PAL.rasp,'rust','ringmouths');
