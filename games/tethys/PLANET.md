@@ -369,7 +369,7 @@ the clever ones) and **the deep line** (below the light, low metabolism, webbed 
 | ~~soft-arm (player)~~ | jetters | — | — | 1.6 | struck (v11.309): the arrow is the founder |
 | arrow | jetters | small-prey hunter, pack | the shelf | 1.0 | exists; forward eyes; the ringmouths' founder (v11.309) |
 | lurker | crawlers | floor ambush, grab | kelp, rockfall, spires, the arch | 2.4 | exists |
-| **watcher** | crawlers | none — a curious omnivore | kelp towers, bladders, terraces | 1.8 | walks on four arms with four held up; a raised head with a forward cluster of five eyes that tracks whatever is near; teal flesh, a gladius ridge under the skin of the back; never attacks, never flees far. Low priority |
+| **watcher** | crawlers | none — a curious omnivore | kelp towers, bladders, terraces | 1.8 | walks on four arms with four held up; a raised head with a forward cluster of five eyes that tracks whatever is near; teal flesh, a gladius ridge under the skin of the back; never attacks, never flees far. **Benched since v11.482**, to come back as an explorer of the reef |
 | **pall** | the deep line | the dark's resident | below −450: the void (DEEP §2: the oxygen minimum's core) | 9 | black; the arms webbed into a net held open; twelve pale eyes in a ring round the mantle; drifts more than swims; the vampire-squid precedent |
 | veil | the deep line | big filter feeder | the drop, lanterns, plain, the rim | 16 | exists; skirt = arms, glow ring = eye ring. **Placement unconfirmed** |
 
