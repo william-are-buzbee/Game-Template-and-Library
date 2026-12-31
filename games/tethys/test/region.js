@@ -287,7 +287,7 @@ ok(RB.struck.every(q=>RB.recs.some(r=>r.id===q.by)||q.by==='platform'),`${RB.str
     while(st.length){const q=st.pop();n++;if(P.lg[q]!==d)one=false;const i=q%P.nx,j=(q-i)/P.nx;for(const [di,dj] of [[1,0],[-1,0],[0,1],[0,-1]]){const ii=i+di,jj=j+dj;if(ii<0||jj<0||ii>=P.nx||jj>=P.nz)continue;const w=jj*P.nx+ii;if(S[w]>0&&lb[w]<0){lb[w]=k;st.push(w);}}}L2.push([one?d:NaN,n]);}
   const by=L2.map(([d,n])=>({d,A:n*P.G*P.G/1e6})).sort((p,q)=>q.A-p.A),law=by.every(b=>Math.abs(b.d-G.rgLagD(Math.sqrt(b.A*1e6/Math.PI)))<0.5);
   ok(by.length>=3&&law&&by[0].d>by[by.length-1].d,`each bank's lagoon by its size (rgLagD of the disc of its area): ${by.slice(0,5).map(b=>b.A.toFixed(0)+' km² '+b.d.toFixed(0)+' m').join(', ')}${by.length>5?' …':''} (50 for all to v11.126)`);}
-// v11.NNN (the person, 31 Dec 2026, of a survey of odd shapes: "please start on the step 1 fixes"): no wall that the grid or a join makes. To v11.476 the
+// v11.483 (the person, 31 Dec 2026, of a survey of odd shapes: "please start on the step 1 fixes"): no wall that the grid or a join makes. To v11.476 the
 // margin's direction was one square's of the 3 km grid, so the ground, the food and the current stepped on its lines; the ground behind a lee crest stood
 // 6 m under the sand outside it, a sheer step along the whole lee; a drowned flat's roll and its direction stopped at its edge; and the first fall
 // of a reef's outer slope had no width on a ring over 5 km. The platform's own ground (rgPlat) and what it tells the water, two centimetres apart

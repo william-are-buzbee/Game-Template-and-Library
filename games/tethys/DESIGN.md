@@ -203,7 +203,7 @@ the bench at −122), `ml` (the lee's sand, a shoulder, the slope, the apron), `
 slopes' steepness (`rgMq`, ×0.6–1.6 by the margin's foot) are the grid nodes' (`RG_PL.wl`, `mq`, `wl2`, `mq2`), read bilinearly; past 1.5–4 km
 the exact distance (`RG_PL.so`, `so2`) and the warps fading; 16 km out the aprons eased onto sample()'s floor. A reef drowned past −300 m
 (`deep`) is the floor's, not the flat's.
-**No wall of the grid's (v11.NNN):** whatever hangs on which way a margin faces (the crest's breadth and its passes, the wall's place, the lagoon's depth
+**No wall of the grid's (v11.483):** whatever hangs on which way a margin faces (the crest's breadth and its passes, the wall's place, the lagoon's depth
 near it, the food and the current) is told by the nodes' outward normals (`RG_PL.nX`, `nZ`) blended between the four, as the distance is; where they
 point against each other (the middle of a bank, a narrow channel) the blend is short, and under `RG_PL_K.nMin` it is left short: neither windward
 nor lee. To v11.476 it was the distance's slope in one square of the grid, another past every line 3 km apart: 243 km of straight wall in water
@@ -312,7 +312,7 @@ broader flat with fewer passes, leeward the crest `REEF_LEE` under the sea by th
 **Reefs (v11.123; analysis_archipelago §3):** a reef record's lagoon is `rgLagD` deep by its ring; its floor carries patch reefs and blue
 holes (world.js `LAGF`, `lagoonF`: the model's reefs, the barriers and the platform, not ours); its outer slope is a reef's — terrace, a wall
 to −122, the one lowstand bench, the wall to −580, the talus (rgRecord; the first fall, from the reef flat's edge, a bank of rubble on a ring over 5 km
-since v11.NNN, above). `rgMargins` gives each reef record a rim table `R.rimM` by angle
+since v11.483, above). `rgMargins` gives each reef record a rim table `R.rimM` by angle
 (`RG_RM` bins, `rgAng`): an arc inside another reef's lagoon or the platform's is that lagoon (islandH scales the crest and fills its band),
 small reefs wholly inside a wide lagoon kept as faros, merged reefs sharing their deepest lagoon. `FILL_TOP` −150: two grounds meet at their
 plain max above it.
