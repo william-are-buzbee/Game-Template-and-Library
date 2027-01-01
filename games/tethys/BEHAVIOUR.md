@@ -48,7 +48,7 @@ following its food (the filter feeders, the ram on the sifters, the sifters and 
 
 | | the day | the night | dusk | rest | Earth's reference |
 |---|---|---|---|---|---|
-| arrow | 0.15 | 0.9 | 1 | hover | the squid: hover by day, hunt at dusk and through the night |
+| arrow | 0.15 | 0.9 | 1 | hover | hover by day, hunt at dusk and through the night |
 | ortho | 0.3 | 0.8 | 1 | hover | the slope's spear, about at dusk and in the dark; its pack comes up the slope with the dark (§3c, `BAND`) |
 | great | 0.8 | 0.3 | 0.6 | hover | |
 | plumb | 0.4 | 1 | 1 | its post | the layer it eats comes up to it at night (the nautilus's commute) |
@@ -258,7 +258,7 @@ PLANET's ringmouths are *"fast, clever, short-lived … packs … intelligence a
   - *One by itself* (`bandLone`) looks as a pack does, and hunts only what weighs no more than an arrow, or you once you bleed, or you when you are a meal.
   - *A meal* (v11.NNN, `MEAL`, `bandMeal`; the person, 31 Dec 2026, having played an arrow among them: *"I am a tiny unarmored creature it can just grab, so it should honestly just attack me on sight or after observing me
     closer. I am food to it. But if I were an ortho, I'd totally get the three backing off if I ran at them. Even if I was smaller than all three were individually"*). All of the above is for what could hurt one. To v11.493 it was
-    for an arrow too: 210 kg to its 6 tonnes, which the read every hunter has (§3) calls no risk at all, and the pack never asked it. Now what the read calls none (`MEAL.risk`) is food. They go for it at 0.6 of the hunger they need for
+    for an arrow too: 210 kg (80 since v11.NNN) to its 6 tonnes, which the read every hunter has (§3) calls no risk at all, and the pack never asked it. Now what the read calls none (`MEAL.risk`) is food. They go for it at 0.6 of the hunger they need for
     others; one comes close before it, as ever with its arms shut; no feint; the first strike is meant, a strike is not broken off because it turns to them, and one by itself does the same. If it runs, the nearest runs it down
     (`MEAL.run`). **Coming at them** still scatters all three: pointed at one, at 2.5 m/s or more, for 0.6 s. But they go no farther than out of its sight, keep level with it there (`MEAL.shadow`), and come back at their full speed, which is more than an arrow's: a rush buys the time to get to cover, no more. The second time they are back sooner than the
     first; each time it takes more to move them, and past the third they stand. They have learnt that nothing comes of it, for as long as this meeting lasts. The light, the shallows and the weed save it as before. The first use of
