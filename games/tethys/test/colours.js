@@ -21,7 +21,7 @@ const lin=v=>v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4),lch=c=>{const r=li
 {const C=Z.CREST,thru=d=>C.K.map(k=>Math.exp(-k*d)),foot=lch(thru(C.s[0])),top=lch(thru(C.s[1]));
   ok(C.s[1]<C.s[0]&&top[1]<foot[1]&&C.s[0]<=C.cap&&C.s[0]<=10,'a crest\'s light crosses '+C.s[1]+' m of sea at its top and '+C.s[0]+' at its foot, and is palest where it is thinnest (chroma '+top[1].toFixed(3)+' and '+foot[1].toFixed(3)+')');
   ok(top[2]>195&&foot[2]<225&&foot[1]<0.13,'white light comes through it turquoise, hue '+top[2].toFixed(0)+' at the top and '+foot[2].toFixed(0)+' at the foot (a low sun\'s takes it toward sea-green); to v11.498 one green for every sea, hue '+lch([0.16,0.62,0.52])[2].toFixed(0)+' at chroma '+lch([0.16,0.62,0.52])[1].toFixed(2));
-  ok(1/C.knee<=0.4,'and however strong the sun behind it, it adds no more than '+(1/C.knee).toFixed(1)+' of white: no neon toward a low sun');}
+  ok(1/C.knee<=0.4,'and however strong the sun behind it, it adds no more than '+(1/C.knee).toFixed(2)+' of white: no neon toward a low sun');}
 // 2. the sun's disc in the haze
 {const H=Z.HAZE,tau=(deg,salt)=>H.dens*salt*(Z.CLOUD_H+H.cl*Z.CLOUD_T)/Math.max(Math.sin(deg*Math.PI/180),0.012)+0,D=Z.SUN_DISC.air,clear=[0,0.5,1,3].map(a=>tau(a,1.25)),thick=tau(1,4);
   ok(clear[0]<Math.log(1e5)&&Math.max(...clear)<(D[0]+D[1])/2,'a clear evening\'s haze takes e^'+clear.map(v=>v.toFixed(1)).join(', e^')+' of the sun at 0, 0.5, 1 and 3 degrees: less than the e^11.5 it has over the sky, so the disc holds (SUN_DISC.air '+D.join(', ')+')');
