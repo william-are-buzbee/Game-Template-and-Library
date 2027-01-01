@@ -134,7 +134,7 @@ function solidPush(p,pad,vel,extra,noPad,own){ // own (v11.52): only extra's has
         }
       }
     }
-    if(CC.on&&ccBody(p,pad,vel))moved=true; // v11.NNN: the column coast's (columns.js)
+    if(CC.on&&ccBody(p,pad,vel))moved=true; // v11.501: the column coast's (columns.js)
     if(!moved)break;any=true;
   }
   return any;
@@ -165,15 +165,17 @@ function updatePads(dt){
 
 // ---------- body shapes ----------
 // A builder gives its creature `hit`: capsules {a:[x,y,z],b:[x,y,z],r} in its own unscaled frame (facing +z). Each frame
-// the owners near the player get them in world space (shapesW), plus the live segments of their chains.
+// the owners near the player get them in world space (shapesW), plus the live segments of their chains. A body in one skin over many links (longback.js) has a capsule to each two of
+// them besides its head's, `k0`, `k1` the points of its chain it runs between: it lies where the chain has it, or, far off where nothing moves the chain, straight behind the head as it is
+// drawn there. Such a one is `soft`: teeth, arms and points find it, and it pushes nobody, because a link gives way to what it meets by itself (simChain). v11.NNN
 function worldShapes(o){
-  const g=o.b.g,e=g.matrix.elements,s=len3(e[0],e[1],e[2]),hit=o.b.hit||[];
+  const g=o.b.g,e=g.matrix.elements,s=len3(e[0],e[1],e[2]),hit=o.b.hit||[],q=hit.length>1&&hit[1].k0>=0?lkLive(o):null;
   const W=o.shapesW||(o.shapesW=[]),C=o.chainW||(o.chainW=[]);let n=0,m=0;
-  const put=(A,i,ax,ay,az,bx,by,bz,r)=>{let w=A[i];if(!w)w=A[i]={ax:0,ay:0,az:0,bx:0,by:0,bz:0,r:0,cx:0,cy:0,cz:0,br:0,own:o};w.ax=ax;w.ay=ay;w.az=az;w.bx=bx;w.by=by;w.bz=bz;w.r=r;w.cx=(ax+bx)/2;w.cy=(ay+by)/2;w.cz=(az+bz)/2;w.br=r+len3(ax-bx,ay-by,az-bz)/2;};
-  for(const h of hit){const a=h.a,b=h.b;
+  const put=(A,i,ax,ay,az,bx,by,bz,r,soft)=>{let w=A[i];if(!w)w=A[i]={ax:0,ay:0,az:0,bx:0,by:0,bz:0,r:0,cx:0,cy:0,cz:0,br:0,own:o,soft:false};w.soft=soft;w.ax=ax;w.ay=ay;w.az=az;w.bx=bx;w.by=by;w.bz=bz;w.r=r;w.cx=(ax+bx)/2;w.cy=(ay+by)/2;w.cz=(az+bz)/2;w.br=r+len3(ax-bx,ay-by,az-bz)/2;};
+  for(const h of hit){const a=h.a,b=h.b;if(q!==null&&h.k0>=0){const P=q.pts,i=h.k0*3,j=h.k1*3;put(W,n++,P[j],P[j+1],P[j+2],P[i],P[i+1],P[i+2],Math.max(q.rr[h.k0],q.rr[h.k1-1])*s,true);continue;}
     put(W,n++,e[0]*a[0]+e[4]*a[1]+e[8]*a[2]+e[12],e[1]*a[0]+e[5]*a[1]+e[9]*a[2]+e[13],e[2]*a[0]+e[6]*a[1]+e[10]*a[2]+e[14],
-        e[0]*b[0]+e[4]*b[1]+e[8]*b[2]+e[12],e[1]*b[0]+e[5]*b[1]+e[9]*b[2]+e[13],e[2]*b[0]+e[6]*b[1]+e[10]*b[2]+e[14],h.r*s);}
-  if(o.b.rigs)for(const rig of o.b.rigs)if(rig.solid)for(const c of rig.chains){const P=c.pts;for(let k=0;k<c.n;k++)put(C,m++,P[k*3],P[k*3+1],P[k*3+2],P[k*3+3],P[k*3+4],P[k*3+5],c.r[k]);}
+        e[0]*b[0]+e[4]*b[1]+e[8]*b[2]+e[12],e[1]*b[0]+e[5]*b[1]+e[9]*b[2]+e[13],e[2]*b[0]+e[6]*b[1]+e[10]*b[2]+e[14],h.r*s,h.k0>=0);}
+  if(o.b.rigs)for(const rig of o.b.rigs)if(rig.solid)for(const c of rig.chains){const P=c.pts;for(let k=0;k<c.n;k++)put(C,m++,P[k*3],P[k*3+1],P[k*3+2],P[k*3+3],P[k*3+4],P[k*3+5],c.r[k],false);}
   W.length=n;C.length=m;
   let br=0,cr=0;for(const w of W){const d=len3(w.cx-o.pos.x,w.cy-o.pos.y,w.cz-o.pos.z)+w.br;if(d>br)br=d;}
   for(const w of C){const d=len3(w.cx-o.pos.x,w.cy-o.pos.y,w.cz-o.pos.z)+w.br;if(d>cr)cr=d;}
@@ -213,7 +215,7 @@ function resolveBodies(list){
       if((A.hold&&A.hold.b===B)||(B.hold&&B.hold.b===A)||(A.eatB===B&&A.eatF>=frameNo-1)||(B.eatB===A&&B.eatF>=frameNo-1))continue; // eatB: at a mouthful of it (eating.js dine, v11.487);
       // a hold is a joint (combat.js, v11.92): the jaws are on the body — the two are not pushed apart
       const wa=B.mass/(A.mass+B.mass),wb=A.mass/(A.mass+B.mass);
-      for(const sa of A.shapesW)for(const sb of B.shapesW){
+      for(const sa of A.shapesW)if(!sa.soft)for(const sb of B.shapesW){if(sb.soft)continue;
         const cd=len3(sa.cx-sb.cx,sa.cy-sb.cy,sa.cz-sb.cz);if(cd>sa.br+sb.br)continue;
         segSeg(sa,sb);let nx=CP.ax-CP.bx,ny=CP.ay-CP.by,nz=CP.az-CP.bz;const d=len3(nx,ny,nz),R=sa.r+sb.r;if(d>=R)continue;
         A.cWith=B;B.cWith=A;
@@ -242,7 +244,7 @@ function resolveBodies(list){
 // (SHAPES=1 node test/frames.js, its chains row), every read in simChain, rigSkin and the poses past the shape rule's four.
 function makeChain(n,sign,upx,upy,upz,o){
   o=o||{};return {n:n,sign:sign,pts:new Float32Array((n+1)*3),vel:new Float32Array((n+1)*3),restL:new Float32Array((n+1)*3),L:new Float32Array(n),r:new Float32Array(n),rl:new Float32Array(n),rr:new Float32Array(n),up:[upx,upy,upz],ks:o.ks||50,damp:o.damp||9,cosMax:o.cosMax||0.55,fresh:true,touch:0,lastT:-1,bdx:0,bdy:0,bdz:0,
-    phi:0,ph:0,z:0,ringR:0,curve:0,z0:0,y0:0,kind:0,dz:0,i:0,sp0:0,curl:0,base:0,mouth:false,gone:false,grow:0,rw:null,feel:false,sx:0,sy:0,open:0,aim:0,on:false,pf:null,pl:[0,0,0],wd:1,gw:null,bend:null};
+    phi:0,ph:0,z:0,ringR:0,curve:0,z0:0,y0:0,kind:0,dz:0,i:0,sp0:0,curl:0,base:0,mouth:false,gone:false,grow:0,rw:null,feel:false,sx:0,sy:0,cy:0,open:0,aim:0,on:false,pf:null,pl:[0,0,0,-1],wd:1,gw:null,bend:null,of:null,lie:0,out:-1,side:1,back:false,hole:null,elbow:0,clasp:false,jaw:0,gape:0,shut:false}; // of: the chain it is part of or hangs from; lie, out, side, back, hole: how it lies in its hole (longback.js; kind 4 are its chains). v11.NNN: elbow: the joint that is a hinge and bends one way only (0: none; `up` is then the hinge's own line, and the arm's back square to it); clasp: its last link is two leaves that open by jaw, rad (or by gape, what the pose itself asks: a strike at nothing); shut: they have closed on something
 }
 // A body behind its head (sign −1: the eel's) bends where its head turned (v11.496; the person, 1 Jan 2027: it "needs to have unguiliform swimming (whatever is where you use your whole body to move) in order to be
 // effective at turning"). Its rest was straight behind the head and its spring drew it there, so a turn swung the whole length round behind the head: a ring 15 m and more across for 9 m of animal. Now the turn stays
@@ -275,7 +277,7 @@ const SWAY=0.5;
 // A ring closed on the jet is held together, not trailed: rig.hold (0..1, the jet pose's ease, creatures_spec.js) is the share of the body's change of
 // velocity its chains take whole, SIM.dv; the turn and the stroke still lag by SWAY. Every other rig's hold is 0, as before.
 const SIM={shapes:[],self:null,ch:null,vx:0,vy:0,vz:0,hold:0,take:0,jump:false,dvx:0,dvy:0,dvz:0,dR:new Float64Array(9)},JOINT_SOFT=0.2; // the joint limit's ramp width in cos: 0.55 -> 0.75 is 57 -> 41 degrees
-const CPT={x:0,y:0,z:0},CHAIN_V=40; // CHAIN_V: m/s a chain's point moves at about its root, at most
+const CPT={x:0,y:0,z:0},CHAIN_V=40,SKIN_V=8; // CHAIN_V: m/s a chain's point moves at about its root, at most; SKIN_V (v11.NNN): one of a whole body in one skin past the way it goes: put against a rock its tail was thrown about by its own joints
 function chainGround(x,z,y){const ch=SIM.ch;return ch&&x>=ch.x0&&x<ch.x0+CELL&&z>=ch.z0&&z<ch.z0+CELL?CC.on?ccStand(x,z,y,ch.h(x,z)):ch.h(x,z):floorAt(x,z,y);}
 function simChain(c,e,s,dt){
   const P=c.pts,V=c.vel,R=c.restL,n=c.n;if(dt<1e-4)return;
@@ -289,23 +291,28 @@ function simChain(c,e,s,dt){
   if(c.fresh||stale||jump>8){for(let k=0;k<=n;k++){P[k*3]=RW[k*3];P[k*3+1]=RW[k*3+1];P[k*3+2]=RW[k*3+2];}V.fill(0);c.fresh=false;c.touch=0;return;}
   if(SIM.jump){for(let k=1;k<=n;k++){P[k*3]+=jx;P[k*3+1]+=jy;P[k*3+2]+=jz;}jx=jy=jz=0;}
   P[0]=RW[0];P[1]=RW[1];P[2]=RW[2];
-  const gw=c.sign<0||c.feel?0:armGoal(SIM.self,c,e,s,dt),G=gw>0&&c.aim>0?AG.G:null,D=gw>0?c.gw:RW,sw=gw>0&&!c.mouth?armWay(SIM.self.armS):0,damp=lerp(c.damp,Math.max(c.damp,lerp(ARM.damp,ARM.fold.damp,sw)),gw),kd=Math.exp(-damp*dt),ks=lerp(c.ks,Math.max(c.ks,lerp(ARM.ks,ARM.fold.ks,sw)),gw)*dt; // the pose it is drawn to: its anim's, or what the body does with its arms (arms.js, v11.486; to v11.481 every free point went for one point of the prey). A body behind its head (sign −1, the eel's) is not an arm and reaches for nothing (v11.481)
+  const gw=c.sign<0||c.feel?0:armGoal(SIM.self,c,e,s,dt),G=gw>0&&c.aim>0?AG.G:null,D=gw>0?c.gw:RW,sw=gw>0&&!c.mouth&&!c.elbow?armWay(SIM.self.armS):0,damp=lerp(c.damp,Math.max(c.damp,c.elbow?CATCH.damp:lerp(ARM.damp,ARM.fold.damp,sw)),gw),kd=Math.exp(-damp*dt),ks=lerp(c.ks,Math.max(c.ks,c.elbow?CATCH.ks:lerp(ARM.ks,ARM.fold.ks,sw)),gw)*dt; // the pose it is drawn to: its anim's, or what the body does with its arms (arms.js, v11.486; to v11.481 every free point went for one point of the prey). A body behind its head (sign −1, the eel's) is not an arm and reaches for nothing (v11.481)
   const Q=simChain.Q||(simChain.Q=new Float32Array(3*40));
-  const bvx=SIM.vx,bvy=SIM.vy,bvz=SIM.vz,cy=gw>0?c.mouth?gw:Math.max(c.open,c.aim,sw):0,kw=c.sign<0?1:(1-SWAY)*(1-cy); // the owner's own travel (carried whole) and the share of the rest's motion under it that is carried (v11.80: SWAY of the turn and the stroke is not; a body behind its head keeps the whole of it: its rest lies along the way the head went, still in the water, v11.496)
-  const gd=gw*dt; // the pose is where the body goes this step and the point where it was: an arm at work is drawn to it less the travel, or it stands that far ahead of it (0.45 m at 27 m/s); the anim's own pose is held so still, a hand's breadth at a swim, as it has been tuned to
+  const bvx=SIM.vx,bvy=SIM.vy,bvz=SIM.vz,cy=c.elbow?1:gw>0?c.mouth?gw:Math.max(c.open,c.aim,sw):0,kw=c.sign<0?1:(1-SWAY)*(1-cy); // the owner's own travel (carried whole) and the share of the rest's motion under it that is carried (v11.80: SWAY of the turn and the stroke is not; a body behind its head keeps the whole of it: its rest lies along the way the head went, still in the water, v11.496)
+  const lay=0.5*c.lie; // v11.NNN: a body laid in its hole (longback.js) goes by the way it lies and is not hauled round it: in a lunge its tail was drawn across the ring like the end of a whip
+  const gd=(c.elbow||c.kind===4?1:gw)*dt; // (and a body in one skin all of it, longback.js: pushed ahead by it, its short links folded against each other) the pose is where the body goes this step and the point where it was: an arm at work is drawn to it less the travel, or it stands that far ahead of it (0.45 m at 27 m/s); the anim's own pose is held so still, a hand's breadth at a swim, as it has been tuned to. An arm with an elbow (v11.NNN) is held where it is put, folded or not: it goes with the body and its turning whole
   let rx=jx,ry=jy,rz=jz; // what its root moved past what it was carried by
   if(cy>0){const T=SIM.dR,ox=e[12]-bvx*dt,oy=e[13]-bvy*dt,oz=e[14]-bvz*dt; // an arm at work turns with the head it is on (v11.486): the ridge shakes its own at up to 18 m/s, and its petals trailed 60° behind it
     for(let k=0;k<=n;k++){const i=k*3,x=(k?P[i]:RW[0]-jx)-ox,y=(k?P[i+1]:RW[1]-jy)-oy,z=(k?P[i+2]:RW[2]-jz)-oz,dx=(T[0]*x+T[1]*y+T[2]*z)*cy,dy=(T[3]*x+T[4]*y+T[5]*z)*cy,dz=(T[6]*x+T[7]*y+T[8]*z)*cy;if(k){P[i]+=dx;P[i+1]+=dy;P[i+2]+=dz;}else{rx-=dx;ry-=dy;rz-=dz;}}}
-  {const h=Math.max(SIM.hold,SIM.take,sw);if(h>0){const dx=SIM.dvx*h,dy=SIM.dvy*h,dz=SIM.dvz*h;for(let k=1;k<=n;k++){V[k*3]+=dx;V[k*3+1]+=dy;V[k*3+2]+=dz;}}} // a held ring (v11.93.2, above): its share of the body's change of travel, taken whole; so does an arm streamed back, and any of more than ARM.acc of it
+  {const h=Math.max(SIM.hold,SIM.take,c.mouth&&gw>0?SIM.self.armS:sw);if(h>0){const dx=SIM.dvx*h,dy=SIM.dvy*h,dz=SIM.dvz*h;for(let k=1;k<=n;k++){V[k*3]+=dx;V[k*3+1]+=dy;V[k*3+2]+=dz;}}} // a held ring (v11.93.2, above): its share of the body's change of travel, taken whole; so does an arm streamed back, a mouth's own drawn to a point at speed (v11.NNN: 20 to 30 m/s² pulls a point 0.13 to 0.2 m off its place, more than an arrow's fingers are long, and laid them in over its face), and any of more than ARM.acc of it
   for(let k=1;k<=n;k++){const i=k*3;const rvx=bvx+((RW[i]-RP[i])/dt-bvx)*kw,rvy=bvy+((RW[i+1]-RP[i+1])/dt-bvy)*kw,rvz=bvz+((RW[i+2]-RP[i+2])/dt-bvz)*kw;
     let vx=rvx+(V[i]-rvx)*kd,vy=rvy+(V[i+1]-rvy)*kd,vz=rvz+(V[i+2]-rvz)*kd;
     vx+=(D[i]-P[i]-bvx*gd)*ks;vy+=(D[i+1]-P[i+1]-bvy*gd)*ks;vz+=(D[i+2]-P[i+2]-bvz*gd)*ks;
     let x=P[i]+vx*dt,y=P[i+1]+vy*dt,z=P[i+2]+vz*dt;
+    if(lay>0){x+=(D[i]-x)*lay;y+=(D[i+1]-y)*lay;z+=(D[i+2]-z)*lay;}
     Q[i]=x;Q[i+1]=y;Q[i+2]=z;}
   const k0=c.sign<0?2:1;if(k0===2){Q[3]=RW[3];Q[4]=RW[4];Q[5]=RW[5];} // the first length of a body behind its head is the head's own, and its mouth and eyes are fixed to the frame: it goes with them (v11.496; to v11.489 it lagged, and in a turn the mouth stood beside the head)
   Q[0]=P[0];Q[1]=P[1];Q[2]=P[2];
+  let hx=0,hy=0,hz=0;if(c.elbow){const u=c.up;hx=(e[0]*u[0]+e[4]*u[1]+e[8]*u[2])/s;hy=(e[1]*u[0]+e[5]*u[1]+e[9]*u[2])/s;hz=(e[2]*u[0]+e[6]*u[1]+e[10]*u[2])/s;}
   const lim=lerp((c.aim>0?armBend(c):c.cosMax)+JOINT_SOFT,ARM.fold.bend,sw>0?armFold(SIM.self,c):0),constrain=()=>{for(let k=1;k<=n;k++){const i=k*3,j=i-3;let dx=Q[i]-Q[j],dy=Q[i+1]-Q[j+1],dz=Q[i+2]-Q[j+2];const d=len3(dx,dy,dz)||1e-6,f=c.L[k-1]/d;Q[i]=Q[j]+dx*f;Q[i+1]=Q[j+1]+dy*f;Q[i+2]=Q[j+2]+dz*f;
     if(k>=2){const h=j-3;const ax=Q[j]-Q[h],ay=Q[j+1]-Q[h+1],az=Q[j+2]-Q[h+2],al=len3(ax,ay,az)||1e-6;dx=Q[i]-Q[j];dy=Q[i+1]-Q[j+1];dz=Q[i+2]-Q[j+2];
+      if(k-1===c.elbow){ // a hinge (v11.NNN): it folds as far as it likes to one side, and not past straight to the other: what of the link lies that side of the plane of the hinge and the one before it is taken off
+        const qx=hy*az-hz*ay,qy=hz*ax-hx*az,qz=hx*ay-hy*ax,q2=qx*qx+qy*qy+qz*qz,q=dx*qx+dy*qy+dz*qz;if(q<0&&q2>1e-12){const f=q/q2;Q[i]-=qx*f;Q[i+1]-=qy*f;Q[i+2]-=qz*f;}continue;}
       // the joint limit as a ramp: from JOINT_SOFT above cosMax the point is eased toward the straight continuation, fully (half-way
       // a pass) at cosMax. A hard threshold snapped an arm bent past it half-way straight in one pass — the coil's short segments got
       // there on every deceleration (an arm leads a slowing body by a/ks, 0.11 units on a 0.25 segment) and flung, one arm after another
@@ -330,50 +337,54 @@ function simChain(c,e,s,dt){
     Q[i]=x;Q[i+1]=y;Q[i+2]=z;}};
   contact(true);
   constrain();contact(false);
-  const m=CHAIN_V*dt; // v11.481: the point is held to it and not its velocity alone — the lengths, the joints and the contact move a point too, and nothing capped them
-  for(let k=1;k<=n;k++){const i=k*3;let dx=Q[i]-P[i]-rx,dy=Q[i+1]-P[i+1]-ry,dz=Q[i+2]-P[i+2]-rz;const l=len3(dx,dy,dz);if(l>m){dx*=m/l;dy*=m/l;dz*=m/l;}
+  const own=c.kind===4&&c.of===null,m=(own?SKIN_V:CHAIN_V)*dt; // v11.481: the point is held to it and not its velocity alone — the lengths, the joints and the contact move a point too, and nothing capped them
+  for(let k=1;k<=n;k++){const i=k*3;if(own){rx=RW[i]-RP[i];ry=RW[i+1]-RP[i+1];rz=RW[i+2]-RP[i+2];}let dx=Q[i]-P[i]-rx,dy=Q[i+1]-P[i+1]-ry,dz=Q[i+2]-P[i+2]-rz;const l=len3(dx,dy,dz);if(l>m){dx*=m/l;dy*=m/l;dz*=m/l;}
     dx+=rx;dy+=ry;dz+=rz;V[i]=dx/dt;V[i+1]=dy/dt;V[i+2]=dz/dt;P[i]+=dx;P[i+1]+=dy;P[i+2]+=dz;}
   c.touch=touch;
 }
 // A rig: the chains of one mesh plus the skin — per vertex, the segment it belongs to and its offset from that segment's
 // origin in the segment's rest frame. Skinning is in the owner's local frame (points converted once per segment).
 const RIG_STUMP=1; // a dropped arm (combat.js autotomy): this many segments stay as the stump; the rest collapse to its end and grow back as c.grow runs 0..1 (v11.57)
+const ELBOW_STUMP=0.4; // v11.NNN: of an arm with an elbow, whose first link is half of it, no more than this share of that link; it is a whole upper arm again before the forearm comes
 function rigSkin(rig,e){
   const s2=e[0]*e[0]+e[1]*e[1]+e[2]*e[2],tx=e[12],ty=e[13],tz=e[14];
   const pos=rig.geo.attributes.position.array,nor=rig.geo.attributes.normal.array,LO=rig.lo,LN=rig.ln,SG=rig.sg;
   const F=rigSkin.F||(rigSkin.F=new Float32Array(12*160));let seg=0;
-  for(const c of rig.chains){const P=c.pts,n=c.n,ux=c.up[0],uy=c.up[1],uz=c.up[2];
+  for(const c of rig.chains){const P=c.pts,n=c.n,on=c.kind===4;let ux=c.up[0],uy=c.up[1],uz=c.up[2]; // on: the up carried from link to link (longback.js), so that no link turns over as it points straight up
     const LP=rigSkin.LP||(rigSkin.LP=new Float32Array(3*40));
     for(let k=0;k<=n;k++){const wx=P[k*3]-tx,wy=P[k*3+1]-ty,wz=P[k*3+2]-tz;LP[k*3]=(e[0]*wx+e[1]*wy+e[2]*wz)/s2;LP[k*3+1]=(e[4]*wx+e[5]*wy+e[6]*wz)/s2;LP[k*3+2]=(e[8]*wx+e[9]*wy+e[10]*wz)/s2;}
     for(let k=0;k<n;k++){const i=k*3;let zx=(LP[i+3]-LP[i])*c.sign,zy=(LP[i+4]-LP[i+1])*c.sign,zz=(LP[i+5]-LP[i+2])*c.sign;const zl=len3(zx,zy,zz)||1e-6;zx/=zl;zy/=zl;zz/=zl;
-      const d=ux*zx+uy*zy+uz*zz;let yx=ux-zx*d,yy=uy-zy*d,yz=uz-zz*d;let yl=len3(yx,yy,yz);if(yl<1e-4){yx=zy;yy=-zx;yz=0;yl=len3(yx,yy,yz)||1;}yx/=yl;yy/=yl;yz/=yl;
+      let vx=ux,vy=uy,vz=uz;if(c.elbow){vx=zy*uz-zz*uy;vy=zz*ux-zx*uz;vz=zx*uy-zy*ux;} // its back, out of the bend: square to the link and to the hinge
+      const d=vx*zx+vy*zy+vz*zz;let yx=vx-zx*d,yy=vy-zy*d,yz=vz-zz*d;let yl=len3(yx,yy,yz);if(yl<1e-4){yx=zy;yy=-zx;yz=0;yl=len3(yx,yy,yz)||1;}yx/=yl;yy/=yl;yz/=yl;
       const xx=yy*zz-yz*zy,xy=yz*zx-yx*zz,xz=yx*zy-yy*zx;
-      const f=(seg+k)*12;F[f]=xx;F[f+1]=xy;F[f+2]=xz;F[f+3]=yx;F[f+4]=yy;F[f+5]=yz;F[f+6]=zx;F[f+7]=zy;F[f+8]=zz;F[f+9]=LP[i];F[f+10]=LP[i+1];F[f+11]=LP[i+2];}
-    if(c.gone){const keep=Math.min(n,RIG_STUMP+Math.round((c.grow||0)*(n-RIG_STUMP)));for(let k=keep;k<n;k++){const f=(seg+k)*12;for(let q=0;q<9;q++)F[f+q]=0;F[f+9]=LP[keep*3];F[f+10]=LP[keep*3+1];F[f+11]=LP[keep*3+2];}} // a dropped arm (combat.js autotomy, v11.55): the stump stays, the rest collapses to its end and grows back (v11.57)
-    seg+=n;}
-  for(let v=0,nv=SG.length;v<nv;v++){const f=SG[v]*12,i=v*3,lx=LO[i],ly=LO[i+1],lz=LO[i+2],nx=LN[i],ny=LN[i+1],nz=LN[i+2];
+      const f=(seg+k)*12;F[f]=xx;F[f+1]=xy;F[f+2]=xz;F[f+3]=yx;F[f+4]=yy;F[f+5]=yz;F[f+6]=zx;F[f+7]=zy;F[f+8]=zz;F[f+9]=LP[i];F[f+10]=LP[i+1];F[f+11]=LP[i+2];if(on){ux=yx;uy=yy;uz=yz;}}
+    if(c.gone){const keep=Math.min(n,RIG_STUMP+Math.round((c.grow||0)*(n-RIG_STUMP)));if(c.elbow&&keep===RIG_STUMP){const q=ELBOW_STUMP+(1-ELBOW_STUMP)*Math.min(1,(c.grow||0)*2*(n-RIG_STUMP)),f=seg*12,i=keep*3;for(let h=0;h<3;h++){F[f+6+h]*=q;LP[i+h]=LP[h]+(LP[i+h]-LP[h])*q;}}for(let k=keep;k<n;k++){const f=(seg+k)*12;for(let q=0;q<9;q++)F[f+q]=0;F[f+9]=LP[keep*3];F[f+10]=LP[keep*3+1];F[f+11]=LP[keep*3+2];}} // a dropped arm (combat.js autotomy, v11.55): the stump stays, the rest collapses to its end and grows back (v11.57)
+    seg+=n;if(c.clasp){const l=(seg-1)*12;for(let q=0;q<2;q++){const f=(seg+q)*12,a=(c.on?c.jaw:Math.max(c.jaw,c.gape))*(q?-0.55:0.45),ca=Math.cos(a),sa=Math.sin(a);for(let h=0;h<3;h++){F[f+h]=F[l+h];F[f+3+h]=F[l+3+h]*ca-F[l+6+h]*sa;F[f+6+h]=F[l+6+h]*ca+F[l+3+h]*sa;F[f+9+h]=F[l+9+h];}}seg+=2;}} // the clasp's two leaves: the last link's own frame, each turned its share of the opening about the hinge's line at the wrist
+  if(rig.flat!==null)lkFlat(rig.flat,F,pos,nor); // one skin over many links (longback.js)
+  else for(let v=0,nv=SG.length;v<nv;v++){const f=SG[v]*12,i=v*3,lx=LO[i],ly=LO[i+1],lz=LO[i+2],nx=LN[i],ny=LN[i+1],nz=LN[i+2];
     pos[i]=F[f]*lx+F[f+3]*ly+F[f+6]*lz+F[f+9];pos[i+1]=F[f+1]*lx+F[f+4]*ly+F[f+7]*lz+F[f+10];pos[i+2]=F[f+2]*lx+F[f+5]*ly+F[f+8]*lz+F[f+11];
     nor[i]=F[f]*nx+F[f+3]*ny+F[f+6]*nz;nor[i+1]=F[f+1]*nx+F[f+4]*ny+F[f+7]*nz;nor[i+2]=F[f+2]*nx+F[f+5]*ny+F[f+8]*nz;}
   rig.geo.attributes.position.needsUpdate=true;rig.geo.attributes.normal.needsUpdate=true;
 }
 // Build a rig's mesh from segment parts: segs is a list of {parts:[part...], chain, k} (parts in the segment's rest frame,
-// the segment's origin at its chain point). One geometry for the whole rig.
+// the segment's origin at its chain point; oz: how far ahead of theirs that is). One geometry for the whole rig.
 // v11.149 (parts.js GEO_TAPE): the rig is one entry on a build's tape — its whole skin (positions, normals, colours, segments) recorded, its
 // segments' merges inside it not; replayed, nothing is merged and the arrays are copied whole (to v11.148 a merge a segment, every vertex pushed
 // through plain arrays and converted back: the most of a ringmouth's build). Its chains are made by the caller as before: they are the creature's own
 function makeRig(segs,mat,chains){
-  let base=0;for(const c of chains)c.base=base,base+=c.n;
+  let base=0;for(const c of chains)c.base=base,base+=c.n+(c.clasp?2:0); // a clasp's leaves are two more
+ 
   const T=GEO_TAPE;let fp,fn,fc,fs;
   if(T!==null&&T.play){const r=T.list[T.i++];if(!r||r.rig!==segs.length)throw new Error('the build tape: rig '+(T.i-1)+' does not match its recording');for(const sd of segs)for(const p of sd.parts)p.g.dispose();fp=r.pos;fn=r.nor;fc=r.col;fs=r.sg.slice();} /* the attributes below copy them */
   else{const pos=[],nor=[],col=[],sg=[];GEO_TAPE=null; // its segments' merges are not on the tape: the rig is, below
-    try{for(const sd of segs){const g=merge(sd.parts),pa=g.attributes.position.array,na=g.attributes.normal.array,ca=g.attributes.color.array,id=sd.chain.base+sd.k;
-      for(let i=0;i<pa.length;i+=3){pos.push(pa[i],pa[i+1],pa[i+2]);nor.push(na[i],na[i+1],na[i+2]);col.push(ca[i],ca[i+1],ca[i+2]);sg.push(id);}
+    try{for(const sd of segs){if(sd.skin){const r=sd.skin();for(let i=0;i<r.pos.length;i++){pos.push(r.pos[i]);nor.push(r.nor[i]);col.push(r.col[i]);}for(const id of r.sg)sg.push(id);continue;} /* a skin over many segments (longback.js lkBind) */ const g=merge(sd.parts),pa=g.attributes.position.array,na=g.attributes.normal.array,ca=g.attributes.color.array,id=sd.chain.base+sd.k,oz=sd.oz||0;
+      for(let i=0;i<pa.length;i+=3){pos.push(pa[i],pa[i+1],pa[i+2]-oz);nor.push(na[i],na[i+1],na[i+2]);col.push(ca[i],ca[i+1],ca[i+2]);sg.push(id);}
       g.dispose();}}finally{GEO_TAPE=T;}
     fp=new Float32Array(pos);fn=new Float32Array(nor);fc=new Float32Array(col);fs=Int16Array.from(sg);if(T!==null)T.list.push({rig:segs.length,pos:fp,nor:fn,col:fc,sg:fs.slice()});} /* fp, fn, fc are never written: the attributes and lo, ln are copies */
   const geo=new THREE.BufferGeometry();
   const pa=new THREE.Float32BufferAttribute(fp,3),na=new THREE.Float32BufferAttribute(fn,3);pa.setUsage(THREE.DynamicDrawUsage);na.setUsage(THREE.DynamicDrawUsage);
   geo.setAttribute('position',pa);geo.setAttribute('normal',na);geo.setAttribute('color',new THREE.Float32BufferAttribute(fc,3));
-  const rig={geo:geo,mesh:new THREE.Mesh(geo,mat),chains:chains,lo:fp.slice(),ln:fn.slice(),sg:fs,solid:true};
+  const rig={geo:geo,mesh:new THREE.Mesh(geo,mat),chains:chains,lo:fp.slice(),ln:fn.slice(),sg:fs,flat:null,solid:true}; // flat: the points of a skin that runs over the joints (longback.js lkPoints)
   rig.mesh.frustumCulled=false;
   return rig;
 }
@@ -394,13 +405,14 @@ function stepRigs(o,near,dt){
    px[0]=ox;px[1]=oy;px[2]=oz;SIM.vx=vx;SIM.vy=vy;SIM.vz=vz;
    const ok=!jumped&&on; // the travel's change since the last step, for a held ring (v11.93.2, simChain): none across a jump or a gap (far LOD, a respawn)
    SIM.dvx=ok?vx-pv[0]:0;SIM.dvy=ok?vy-pv[1]:0;SIM.dvz=ok?vz-pv[2]:0;{const a=len3(SIM.dvx,SIM.dvy,SIM.dvz)/dt;SIM.take=a>ARM.acc?1-ARM.acc/a:0;}pv[0]=vx;pv[1]=vy;pv[2]=vz;pv[3]=jumped?-1:t;}
-  if(o.shapesW)for(const w of o.shapesW)S.push(w);
-  if(near)for(const q of near){if(q===o||!q.shapesW)continue;if(q.pos.distanceTo(o.pos)>o.reach+q.bound+1)continue;for(const w of q.shapesW)S.push(w);}
+  const lk=lkChain(b)!==null; // one body of links passes another's by: each would give way to the other, and neither lie still
+  if(o.shapesW)for(const w of o.shapesW)if(!w.soft)S.push(w);
+  if(near)for(const q of near){if(q===o||!q.shapesW)continue;if(q.pos.distanceTo(o.pos)>o.reach+q.bound+1)continue;for(const w of q.shapesW)if(!w.soft||!lk)S.push(w);}
   armAim(o,e,s,dt); // what it does with its arms this step (arms.js): the prey it takes, the speed it streams them at
-  {const G=AG.G;if(G&&(!near||near.indexOf(G)<0))for(const w of G.shapesW)S.push(w);}
+  {const G=AG.G;if(G&&(!near||near.indexOf(G)<0))for(const w of G.shapesW)if(!w.soft||!lk)S.push(w);}
   let touch=0,at=0;
-  for(const rig of b.rigs){SIM.hold=rig.hold||0;if(AG.any&&rig.chains.length&&rig.chains[0].sx===0&&rig.chains[0].sy===0)armSides(rig);for(const c of rig.chains){if(c.sign<0)bodyBend(c,e,s,dt);simChain(c,e,s,dt);touch+=c.touch;if(c.touch&&!c.mouth)at++;}rigSkin(rig,e);}SIM.hold=0;
-  if(o.wpn&&o.wpn.rig&&o.wpn.b===b&&o.wpn.ph>0)whipsMet(o,dt); // v11.NNN: a whip at work, and what it came round this step (weapons.js)
+  for(const rig of b.rigs){SIM.hold=rig.hold||0;if(AG.any&&rig.chains.length&&rig.chains[0].sx===0&&rig.chains[0].sy===0)armSides(rig);for(const c of rig.chains){if(c.kind===4){if(lkStep(c,e,s,dt))continue;}else if(c.sign<0)bodyBend(c,e,s,dt);simChain(c,e,s,dt);if(c.gone)continue;touch+=c.touch;if(c.touch&&!c.mouth)at++;}rigSkin(rig,e);}SIM.hold=0;
+  if(o.wpn&&o.wpn.rig&&o.wpn.b===b&&o.wpn.ph>0)whipsMet(o,dt); // v11.500: a whip at work, and what it came round this step (weapons.js)
   o.holding=touch;o.armT=at;o.touchF=frameNo; // v11.184: the arms touching what it grabs at, and the frame — the grab is that touch (combat.js landsOn)
 }
 // ---------- disturbance ----------

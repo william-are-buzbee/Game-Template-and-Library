@@ -34,7 +34,7 @@ About thirty rocks a person could tell apart, and a hundred or more variations, 
 | pillow lava | eruption under the sea | black glass; ochre as the glass rots | every flank under the shore it was built to | colour built; shapes later |
 | manganese crust | bare rock in moving water for millions of years | a black skin | old deep rock (DEEP.md) | v11.97 |
 | reef limestone | the reef | cream, grey in the deep | atolls, banks, the rings round old islands | built |
-| basalt columns | lava that pooled thick and cooled slowly | six-sided columns, the other cliffs' dark grey (v11.NNN) | one place, the column coast, not a band in a hillside ("Tried") | v11.NNN |
+| basalt columns | lava that pooled thick and cooled slowly | six-sided columns, the other cliffs' dark grey (v11.501) | one place, the column coast, not a band in a hillside ("Tried") | v11.501 |
 | late lava | the last melt of an old volcano | pale grey; pumice, rarely obsidian | the caps of a few old volcanoes | 3 |
 | tuff | hot ash wetted by the sea | tan to honey, soft, cut by the waves | vents on or by a shore | 3 |
 | vent rock | hot springs on the ridge | black, brassy, green with copper | the near ridge | 4 |
@@ -167,7 +167,7 @@ The person, 31 Dec 2026, on being offered the great cliff with black lava down i
 
 **Not done.** Columns; the headlands; rope lava and small forms on the crust. At 10 m it is large plain faces and an edge.
 
-## Built: the column coast (v11.NNN)
+## Built: the column coast (v11.501)
 
 The person, 31 Dec 2026, with eight photographs (Staffa and its cave, the Carsaig Arches, Los Órganos, Stuðlagil and others): *"Can we discuss making basalt on land and also underwater? These images are a good showcase. I would also look into other games that use basalt pillars like this"*, and named Skywind. Asked whether it should be one place from grass to seabed, and whether columns 3 to 4 m thick would do: *"As a response to the basalt questions, its whatever makes the most sense plausibly and believably. After that, we would do something that visually reads well and that grass to seabed sounds cool. Thicker columns work just fine."* So: a cause first, then a shape that reads. One place, and only one: it is rare or it is wallpaper.
 
@@ -185,7 +185,7 @@ The person, 31 Dec 2026, with eight photographs (Staffa and its cave, the Carsai
 4. **The fan.** On the north-east side the thick columns bend, too. The river found the cooling flow again where the waist is and ran over it, and the cold went into the rock from there to both sides; so the columns turn away from the waist as they go down, by up to 19 m between head and foot. Straight on both sides, that side was a fence.
 5. **The tides.** A pale band of barnacles, over it the dark of what the spray keeps wet, each at its own height from one group to the next (straight across the whole wall it was a painted stripe).
 
-**Its colour (v11.NNN; the person, 1 January 2027: "Definately make the steps gray like the basalt").** All of it is `ROCK.flow`, the basalt of every other cliff, times a little (columns.js `CCR`, `ccGrey`): the thick sides 1.2, which by what each sees of the sky (`sky`, 0.42 to 1.03) is about 1 on the mean, the upper third a little browner, the broken tops 1.0. To v11.498 it was twice as light, pale grey sides and cream tops, and stood on a dark coast like chalk. What tells one column from the next is the light on its faces, how much sky it sees and the dark line under the upper third, as before; a face that sees no sky is a little less black than it was.
+**Its colour (v11.501; the person, 1 January 2027: "Definately make the steps gray like the basalt").** All of it is `ROCK.flow`, the basalt of every other cliff, times a little (columns.js `CCR`, `ccGrey`): the thick sides 1.2, which by what each sees of the sky (`sky`, 0.42 to 1.03) is about 1 on the mean, the upper third a little browner, the broken tops 1.0. Its first drawing was twice as light, pale grey sides and cream tops, and stood on a dark coast like chalk. What tells one column from the next is the light on its faces, how much sky it sees and the dark line under the upper third, as before; a face that sees no sky is a little less black than it was.
 
 **The cave.** In the front, where the wall is seen from the sea and from under it: 33 m deep, 7.6 wide on the whole and 6 at its narrowest, half of it under water. Its floor is stumps that rise toward the back, its roof the ends of columns at many heights. Light dies away inside, but the stumps' tops keep some, and lead the eye in. A body 2.4 m across swims in and out.
 
@@ -325,7 +325,7 @@ Agreed 27 Dec 2026 (*"As for 1 and 2, yes. I agree"*): the shelf, the small clif
 ## Next
 
 1. **The coral,** on that shape (the person: *"big changes to the coral and other sessile structures"*).
-2. ~~**Pillars.**~~ The column coast (v11.NNN). A second place only on the person's word.
+2. ~~**Pillars.**~~ The column coast (v11.501). A second place only on the person's word.
 3. **Late lava, obsidian, tuff.** `cut` already says where an old volcano's cap can be left: m122 has lost 273 m from its top, m109 1,713.
 4. **The ridge, its vents, and copper.** Moves the region's age (`REGION_K.plateAge`), so it is a version of its own size.
 

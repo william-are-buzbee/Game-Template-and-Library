@@ -70,7 +70,7 @@ const groundY=-12;
   let formed=-1,pinned=-1,died=-1,bleedSeen=false,slowSeen=false,heldK=1,weakAt=-1,L1=0,q1=0,nW=0,k0=0,saw1=0,spun=false,shaken=false,stamMin=1;
   for(let i=0;i<60*60;i++){frame();if(e.hold&&e.hold.b===P){if(formed<0){formed=i;k0=e.hold.k;}heldK=Math.min(heldK,P.heldK);if(e.hold.pinned&&pinned<0)pinned=i;{const r=e.b.frame.rotation.z;if(Math.abs(Math.atan2(Math.sin(r),Math.cos(r)))>0.5)spun=true;if(Math.abs(e.shook||0)>0.2)shaken=true;}stamMin=Math.min(stamMin,X.stamOf(P));}if(P.bleed>0){bleedSeen=true;if(X.slowOf(P)<1)slowSeen=true;}if(P.wounds&&P.wounds.length&&!nW){nW=P.wounds.length;q1=P.bleed;saw1=e.hold?e.hold.saw:0;}if(P.blood>X.BLOOD.weak&&weakAt<0){weakAt=i;L1=P.blood;}if(P.cause&&died<0){died=i;break;}}
   check(formed>=0,'the eel takes hold of the player ('+(formed*dt).toFixed(1)+' s)');
-  check(k0>0.5&&k0<1&&saw1>=X.SHAKE.saw,'its clamp is short of the hide (k '+k0.toFixed(2)+': the eel\'s '+X.EDGE_K.cut.K+' N/kg^⅔ × '+X.EDGE_K.cut.s+' against the hide\'s '+X.COVER_T.hide.cut/1000+' kN/m × r 0.53) and the shake gets it through (saw ×'+saw1.toFixed(2)+' at the first wound; v11.93)');
+  check(k0*X.SHAKE.sawMax>=1&&k0<1&&saw1>=X.SHAKE.saw,'its clamp is short of the hide (k '+k0.toFixed(2)+': the eel\'s '+X.EDGE_K.cut.K+' N/kg^⅔ × '+X.EDGE_K.cut.s+' against the hide\'s '+X.COVER_T.hide.cut/1000+' kN/m × r 0.53) and the shake gets it through (saw ×'+saw1.toFixed(2)+' at the first wound; v11.93)');
   check(shaken&&!spun,'an eel is a chain body: it shakes and hauls with its front half holding you (TUG '+X.TUG.hz+' Hz), and does not roll (v11.486; v11.93 to v11.481 it did)');
   check(nW>0&&q1>0.004&&q1<0.02,'the bite through is a wound of the bite\'s size: '+nW+' wound draining '+(q1*100).toFixed(2)+'% of the blood a second (an eel\'s ρ '+X.rhoOf(e).toFixed(2)+' m on a trunk of r 0.53: a flank wound, short of the vitals)');
   check(bleedSeen&&slowSeen&&weakAt>=0,'the player bleeds by it and is weak past '+(X.BLOOD.weak*100)+'% lost ('+(weakAt>=0?(weakAt*dt).toFixed(1)+' s':'never')+')');
@@ -339,9 +339,9 @@ const groundY=-12;
   clearAll();choose(1);
   check(Math.abs(P.mass-1770)<60,'one mass, in kilograms, derive\'s: the finback '+P.mass+' kg');
   const e0=put('eel',W3(0,-30,60),'wander'),r0=put('ridge',W3(0,-30,90),'wander'),f0=put('flicker',W3(0,-30,70),'wander');
-  check(Math.abs(X.kgOf(e0)-2650)<100&&Math.abs(X.kgOf(r0)-45450)<2000&&X.kgOf(f0)>0.15&&X.kgOf(f0)<0.35,'the eel '+X.kgOf(e0).toFixed(0)+' kg, the ridge '+X.kgOf(r0).toFixed(0)+', a flicker '+X.kgOf(f0).toFixed(2)+' (a 30 cm fish\'s; to v11.NNN 10, what a body that weighed nothing was given)');
+  check(Math.abs(X.kgOf(e0)-780)<40&&Math.abs(X.kgOf(r0)-45450)<2000&&X.kgOf(f0)>0.15&&X.kgOf(f0)<0.35,'the eel '+X.kgOf(e0).toFixed(0)+' kg, the ridge '+X.kgOf(r0).toFixed(0)+', a flicker '+X.kgOf(f0).toFixed(2)+' (a 30 cm fish\'s; to v11.NNN 10, what a body that weighed nothing was given)');
   const rhoR=X.rhoOf(r0),rhoE=X.rhoOf(e0);
-  check(rhoR>0.36&&rhoR<0.45&&rhoE>0.2&&rhoE<0.25,'the bite\'s radius off the mouth: the ridge\'s cut '+rhoR.toFixed(2)+' m, the eel\'s '+rhoE.toFixed(2)+' (EDGE_RHO.cut '+X.EDGE_RHO.cut+' of the gape)');
+  check(rhoR>0.36&&rhoR<0.45&&rhoE>0.15&&rhoE<0.19,'the bite\'s radius off the mouth: the ridge\'s cut '+rhoR.toFixed(2)+' m, the eel\'s '+rhoE.toFixed(2)+' (EDGE_RHO.cut '+X.EDGE_RHO.cut+' of the gape)');
   clearAll();
   // the finback's plain petals on a grazer's hide: bruises, no blood, nothing opened (the person, 24 Sep 2026: "blood gushes out even when you inflict no damage")
   P.pos.copy(W3(0,-30,30));P.vel.set(0,0,0);P.grabCD=0;for(let i=0;i<60*6;i++)frame(); // the earlier blood out of the water
@@ -422,7 +422,7 @@ const groundY=-12;
   choose(2);P.pos.copy(W3(0,-30,30));P.g.position.copy(P.pos);P.g.updateMatrix();X.worldShapes(P);const kCrush=kOn('crusher',P,0),kSickleSh=kOn('sickle',P,0),kOrthoSh=kOn('ortho',P,0);choose(1);P.pos.copy(W3(0,-30,30));
   const si2=0;choose(si2);P.pos.copy(W3(0,-30,30));P.g.position.copy(P.pos);P.g.updateMatrix();X.worldShapes(P);const kHoodSkin=kOn('hood',P,0);choose(1);P.pos.copy(W3(0,-30,30));
   console.log('  k: eel/finback hide '+kEel.toFixed(2)+'  ridge/finback '+kRidge.toFixed(2)+'  ridge/sickle plate '+kRidgePl.toFixed(2)+'  ridge/plough shell '+kRidgeSh.toFixed(2)+'  soft-arm beak/grazer '+kSoft.toFixed(2)+'  hood claws/finback '+kHood.toFixed(2)+' /soft-arm skin '+kHoodSkin.toFixed(2)+'  lash/finback '+kLash.toFixed(2)+'  sickle spears/finback '+kSickle.toFixed(2)+' /coil shell '+kSickleSh.toFixed(2)+'  crusher/coil shell '+kCrush.toFixed(2)+'  ortho/coil shell '+kOrthoSh.toFixed(2));
-  check(kEel>0.5&&kEel<1&&kEel*X.SHAKE.sawMax>=1,'the eel\'s cut is short of the finback\'s hide at rest and through with the saw (k '+kEel.toFixed(2)+', ×'+X.SHAKE.sawMax+' with the shake)');
+  check(kEel<1&&kEel*X.SHAKE.sawMax>=1,'the eel\'s cut is short of the finback\'s hide at rest and through with the saw (k '+kEel.toFixed(2)+', ×'+X.SHAKE.sawMax+' with the shake)');
   check(kRidge>=1,'the ridge\'s is through it at rest (k '+kRidge.toFixed(2)+')');
   check(kRidgePl*X.SHAKE.sawMax<1&&kRidgeSh*X.SHAKE.sawMax<1,'and never through a plate or a shell, shake as it may (the hard sickle '+kRidgePl.toFixed(2)+', the plough '+kRidgeSh.toFixed(2)+')');
   check(kCrush>=1,'the crusher\'s plate jaw breaks the coil\'s shell (k '+kCrush.toFixed(2)+': F against τc × r²)');
@@ -488,7 +488,7 @@ const groundY=-12;
   console.log('  a finback holding still 6 m beside each hunter of the player (PIVOT k '+X.PIVOT.k+', crawl '+X.PIVOT.crawl+'; STRIKE.dur '+X.STRIKE.dur+' s to the closest approach):');
   let bad=[];for(const k of ['ridge','abyssal','eel','basker','crusher','ortho','sickle','hood','lash']){const r=run(k,false,12);console.log('    '+say(k,r));if(r.taken<0||r.taken>8||r.laps>0.5||r.misses>1)bad.push(k);}
   check(!bad.length,'every hunter of the player takes a finback holding still beside it within 8 s, under half a lap round it and at most one miss'+(bad.length?' — not: '+bad.join(', '):''));
-  // v11.NNN: one start says little. A cocked spear stands 6 m ahead of its sickle: from 6 m beside the prey it had no room, and from twelve starts of forty it never struck at all — this line above passed by the one it was given
+  // v11.500: one start says little. A cocked spear stands 6 m ahead of its sickle: from 6 m beside the prey it had no room, and from twelve starts of forty it never struck at all — this line above passed by the one it was given
   {const rnd=X.mulberry(7),N=process.env.TIER==='low'?8:16,late=[];let first=0,miss=0;for(let i=0;i<N;i++){const a=rnd()*2*Math.PI,d=5+rnd()*9,r=run('sickle',false,12,[Math.sin(a)*d,(rnd()-0.5)*3,Math.cos(a)*d]);if(r.taken>=0&&r.taken<=8&&!r.misses)first++;else late.push((a*57.3).toFixed(0)+'° '+d.toFixed(1)+' m');miss+=r.misses;}
     check(first>=N-1,'a sickle, which needs room for its spears, takes it at the first rush from '+first+' of '+N+' places about it, 5 to 14 m off ('+miss+' missed)'+(late.length?' — not: '+late.join(', '):''));}
   for(const k of ['ridge','ortho']){const r=run(k,true,20);console.log('    tail gone (speedK '+r.speedK.toFixed(2)+'), crawling: '+say(k,r));

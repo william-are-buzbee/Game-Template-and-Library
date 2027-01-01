@@ -32,6 +32,17 @@ const G={
   eye:(r,f)=>{const F=EYE_FORM[f],s=geoLk(F.n,3),g=new THREE.BufferGeometry(),P=[],K=[],at=(k,i)=>{const a=i/s*Math.PI*2,q=F.p[k];return [q[0]*r*Math.sin(a),q[1]*r,q[0]*r*Math.cos(a)];};
     for(let k=0;k<F.k.length;k++)for(let i=0;i<s;i++){const a=at(k,i),b=at(k,i+1),c=at(k+1,i+1),d=at(k+1,i);P.push(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2]);K.push(F.k[k]);if(F.p[k+1][0]>0){P.push(a[0],a[1],a[2],c[0],c[1],c[2],d[0],d[1],d[2]);K.push(F.k[k]);}}
     g.name='eye';g.userData={k:K,r:r,cap:f==='cap',lens:null};g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));return g;},
+  // a skin over rings of points given outright (v11.NNN), for what has no round section: the cups' waved rims, an arm flat on its inner face. S: a function that makes the rings ([[x,y,z]…], all
+  // of one length, asked for only when the skin is made: not on a replay of the tape). o: a, b its first and last ring closed; flip: seen from inside; open: not joined round; tone(i,j): what the
+  // part's colour is multiplied by on the faces between corners i and i+1 of rings j and j+1 — a number, three, or 0 for no face there; ak, bk: the ends'. Each four corners split by the shorter way across
+  skin:(S,o)=>{o=o||{};S=S();const V=[],K=[],m=S[0].length,c=[0,0,0];let n=0;for(const s of S)for(const p of s){for(let k=0;k<3;k++)c[k]+=p[k];n++;}for(let k=0;k<3;k++)c[k]/=n;
+    const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],far=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+    const tri=(a,b,d,k)=>{if(k===0)return;const x=crs(sub(b,a),sub(d,a));if(Math.hypot(x[0],x[1],x[2])<1e-9)return;V.push(a,b,d);K.push(k);};
+    for(let j=0;j<S.length-1;j++)for(let i=0;i<(o.open?m-1:m);i++){const a=S[j][i],b=S[j][(i+1)%m],d=S[j+1][(i+1)%m],e=S[j+1][i],k=o.tone?o.tone(i,j):1;if(far(a,d)<=far(b,e)){tri(a,b,d,k);tri(a,d,e,k);}else{tri(a,b,e,k);tri(b,d,e,k);}}
+    if(o.a)for(let i=1;i<m-1;i++)tri(S[0][0],S[0][i+1],S[0][i],o.ak||1);if(o.b){const s=S[S.length-1];for(let i=1;i<m-1;i++)tri(s[0],s[i],s[i+1],o.bk||1);}
+    let v=0;for(let i=0;i<V.length;i+=3){const x=crs(sub(V[i],c),sub(V[i+1],c)),d=sub(V[i+2],c);v+=x[0]*d[0]+x[1]*d[1]+x[2]*d[2];} // wound to face out from its middle
+    const f=(v<0)!==!!o.flip,P=[],C=[];for(let i=0;i<V.length;i+=3){const k=K[i/3];for(const p of f?[V[i],V[i+2],V[i+1]]:[V[i],V[i+1],V[i+2]]){P.push(p[0],p[1],p[2]);if(Array.isArray(k))C.push(k[0],k[1],k[2]);else C.push(k,k,k);}}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));return g;},
   // a quad a-b-c-d (each [x,y,z]) seen from both sides: four triangles, no index (the webs and the tail fans)
   quad:(a,b,c,d)=>{const g=new THREE.BufferGeometry(),P=[];const tri=(p,q,r)=>P.push(p[0],p[1],p[2],q[0],q[1],q[2],r[0],r[1],r[2]);tri(a,b,c);tri(a,c,d);tri(c,b,a);tri(d,c,a);g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));return g;}
 };
@@ -233,9 +244,9 @@ function bakeLOD(g,glass){ // glass (v11.NNN): a see-through body's parts too, i
   const groups=new Map(),v=new THREE.Vector3(),m=new THREE.Matrix4(),nm=new THREE.Matrix3();
   g.traverse(o=>{
     if(!o.isMesh||!o.geometry.attributes.color||(o.material.transparent&&!(glass&&o.material===MATT)))return;
-    m.multiplyMatrices(inv,o.matrixWorld);nm.getNormalMatrix(m);
+    m.multiplyMatrices(inv,o.matrixWorld);nm.getNormalMatrix(m);const G0=o.userData.far?o.userData.far():o.geometry; // far: a body's own plainer skin for far off (longback.js)
     let acc=groups.get(o.material);if(!acc){acc={pos:[],nor:[],col:[]};groups.set(o.material,acc);}
-    const pa=o.geometry.attributes.position,na=o.geometry.attributes.normal,ca=o.geometry.attributes.color;
+    const pa=G0.attributes.position,na=G0.attributes.normal,ca=G0.attributes.color;
     for(let i=0;i<pa.count;i++){v.fromBufferAttribute(pa,i).applyMatrix4(m);acc.pos.push(v.x,v.y,v.z);v.fromBufferAttribute(na,i).applyMatrix3(nm).normalize();acc.nor.push(v.x,v.y,v.z);acc.col.push(ca.getX(i),ca.getY(i),ca.getZ(i));}
   });
   const out=[];

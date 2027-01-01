@@ -87,7 +87,7 @@ function bodyPose(o,dt,yaw){
   if(o.stun>0)rollT=POSE_K.stunRoll*(o.stunSide||1)*(rigged?0.5:1);
   {o.rollV=(o.rollV||0)*Math.exp(-3*dt);let dr=(rollT-(o.roll||0))*(1-Math.exp(-4*dt));if(o!==player)dr=clamp(dr,-POSE_K.unroll*dt,POSE_K.unroll*dt);o.roll=(o.roll||0)+dr+o.rollV*dt;}
   const s=o.sq;b.frame.scale.set(1-s*0.5,1-s*0.5,1+s);b.frame.rotation.z=o.roll;
-  if(rigged&&(s!==0||s0!==0))for(const rig of b.rigs)for(const c of rig.chains){if(c.sign<0)continue;const R=c.restL,x=-R[0]*0.5,y=-R[1]*0.5,z=R[2],e=b.g.matrix.elements,P=c.pts,q=s-s0,wx=(e[0]*x+e[4]*y+e[8]*z)*q,wy=(e[1]*x+e[5]*y+e[9]*z)*q,wz=(e[2]*x+e[6]*y+e[10]*z)*q;for(let k=0,n=(c.n+1)*3;k<n;k+=3){R[k]+=x*s;R[k+1]+=y*s;R[k+2]+=z*s;P[k]+=wx;P[k+1]+=wy;P[k+2]+=wz;}} // v11.486: and the root of every arm and petal goes with the hull it grows from, and what it carries with it, not by a tug at the root — to v11.481 a head drawn out by a strike or a spurt slid over its own mouthparts, and the ridge's petals were gone in the last fifth of a second
+  if(rigged&&(s!==0||s0!==0))for(const rig of b.rigs)for(const c of rig.chains){if(c.sign<0||c.of!==null)continue;const R=c.restL,x=-R[0]*0.5,y=-R[1]*0.5,z=R[2],e=b.g.matrix.elements,P=c.pts,q=s-s0,wx=(e[0]*x+e[4]*y+e[8]*z)*q,wy=(e[1]*x+e[5]*y+e[9]*z)*q,wz=(e[2]*x+e[6]*y+e[10]*z)*q;for(let k=0,n=(c.n+1)*3;k<n;k+=3){R[k]+=x*s;R[k+1]+=y*s;R[k+2]+=z*s;P[k]+=wx;P[k+1]+=wy;P[k+2]+=wz;}} // v11.486: and the root of every arm and petal goes with the hull it grows from, and what it carries with it, not by a tug at the root — to v11.481 a head drawn out by a strike or a spurt slid over its own mouthparts, and the ridge's petals were gone in the last fifth of a second
   // a rigged body: its chains' rest positions (rewritten by the anim each frame, then turned by the frame's yaw for the rigs that ride it — creatures_spec.js
   // compile) turned by the roll too, so the arms and the tail lean with the hull and their skins (world chains, physics.js rigSkin) meet the rolled body
   if(rigged&&o.roll!==0){const cs=Math.cos(o.roll),sn=Math.sin(o.roll);for(const rig of b.rigs){if(!rig.ride)continue;for(const c of rig.chains){const R=c.restL;for(let k=0;k<=c.n;k++){const x=R[k*3],y=R[k*3+1];R[k*3]=x*cs-y*sn;R[k*3+1]=x*sn+y*cs;}}}}
@@ -252,6 +252,7 @@ const PHO={col:[0.30,0.62,1.0],web:[2,3,4],sz:[0.5,0.75],inset:0.25,K:[0.55,0.3,
 // over grow s, fading over life s (Robison: minutes), thrown at spread m/s, K their brightness, slots at once, and the light-pool source on the
 // brightest (lightK, lightD m, color).
 const PHO_K={pall:true}; // the kinds that carry these lights
+const phoOn=q=>q.kind!==4||(q.of!==null&&q.sign<0); // the chains that do: a body of links in one skin (longback.js) ends in its lashes, and has no light where they are joined to it nor in the corners of its mouth
 const PHO_C=[],PHO_REST={}; // the lit creatures; a kind's lights at rest in its own frame ([x, y, z, tip] a light, from the rig's chains at spawn)
 const PHO_SH={uniforms:null,vertexShader:'attribute float aGl;uniform float uSoft;varying float vG;varying float vD;varying float vF;\nvoid main(){mat4 im=mat4(1.0);\n#ifdef USE_INSTANCING\nim=instanceMatrix;\n#endif\nvec4 mv=modelViewMatrix*im*vec4(position,1.0);vD=length(mv.xyz);vG=aGl;vec3 n=normalize(mat3(modelViewMatrix)*mat3(im)*normal);vF=abs(dot(n,normalize(-mv.xyz)));gl_Position=projectionMatrix*mv;}',
   fragmentShader:'uniform vec3 uCol;uniform float uK;uniform float uSoft;uniform vec4 uFogP;uniform float uFogD;uniform vec4 uSkE;varying float vG;varying float vD;varying float vF;\nvoid main(){float d=vD;float tn=exp(-uFogD*uFogD*d*d);float ex=mix(exp(-uFogP.x*d),tn,uFogP.y)'+FOG_CUT_GLSL+';float f=mix(1.0,0.15+0.85*vF*vF,uSoft);gl_FragColor=vec4(uCol*(uK*vG*ex*f*uSkE.w),1.0);}'};
@@ -273,7 +274,7 @@ const PHO_M=new THREE.Matrix4(),PHO_V=V3(),PHO_S=V3(),PHO_P=V3();
 // the web's gate at height y (0..1) by the sky now
 function phoGate(y){const L=lightPhys(SKY.sunAlt,SKY.moonL/MOONL,y);return smooth(PHO.dark[0],PHO.dark[1],-Math.log10(Math.max(L,1e-30)));}
 // a new lit creature (spawn, right after its rigs are posed at rest: their chains' points are in its own frame then)
-function phoSpawn(c){const R=c.b.rigs;if(!R)return;if(!PHO_REST[c.kind]){const L=[];for(const r of R)for(const q of r.chains){const n=q.n;for(const k of PHO.web)if(k<n)L.push(q.pts[k*3],q.pts[k*3+1],q.pts[k*3+2],0);L.push(q.pts[n*3],q.pts[n*3+1],q.pts[n*3+2],1);}PHO_REST[c.kind]=L;}PHO_C.push(c);}
+function phoSpawn(c){const R=c.b.rigs;if(!R)return;if(!PHO_REST[c.kind]){const L=[];for(const r of R)for(const q of r.chains){if(!phoOn(q))continue;const n=q.n;for(const k of PHO.web)if(k<n)L.push(q.pts[k*3],q.pts[k*3+1],q.pts[k*3+2],0);L.push(q.pts[n*3],q.pts[n*3+1],q.pts[n*3+2],1);}PHO_REST[c.kind]=L;}PHO_C.push(c);}
 // The lights' state in the step (v11.229; BEHAVIOUR §6, pass 1): the hold that ends in a cloud, the dark after it and the flee are what the pall does,
 // so they run in the sim (simStep, updateCreatures' end: phoStep on its h) whatever the effects list says — to v11.228 all of it ran once a frame on
 // the frame's dt, and phoCloud returned when `biolum` was off, so a cosmetic switch took away the pall's escape. The drawing (updatePho) keeps the
@@ -288,7 +289,7 @@ function phoCloud(c,from){if(c.lumD>0)return;c.lumD=PHO.darkT;c.lumF=0;c.lumH=0;
 function phoBlobs(c){
   let S=PHO_CL[0];for(const s of PHO_CL)if(!s.on||s.a>S.a)S=s;S.on=true;S.a=0;const k=c.k||1;
   // where the tips are: their mean (the chains' own points once simulated, else at rest)
-  let x=0,y=0,z=0,m=0;for(const r of c.b.rigs||[])for(const q of r.chains){if(q.fresh)continue;const n=q.n;x+=q.pts[n*3];y+=q.pts[n*3+1];z+=q.pts[n*3+2];m++;}
+  let x=0,y=0,z=0,m=0;for(const r of c.b.rigs||[])for(const q of r.chains){if(q.fresh||!phoOn(q))continue;const n=q.n;x+=q.pts[n*3];y+=q.pts[n*3+1];z+=q.pts[n*3+2];m++;}
   if(m){x/=m;y/=m;z/=m;}else{PHO_V.set(0,0,1).applyQuaternion(c.g.quaternion);x=c.pos.x+PHO_V.x*4*k;y=c.pos.y+PHO_V.y*4*k;z=c.pos.z+PHO_V.z*4*k;}
   for(const b of S.b){b.x=x+rnd(-2,2)*k;b.y=Math.min(y+rnd(-2,2)*k,TIDE-1);b.z=z+rnd(-2,2)*k;const a=Math.random()*TAU,u=Math.random()*2-1,w=Math.sqrt(1-u*u);b.vx=w*Math.cos(a)*PHO.cl.spread;b.vy=u*PHO.cl.spread;b.vz=w*Math.sin(a)*PHO.cl.spread;b.r=rnd(PHO.cl.r[0],PHO.cl.r[1])*k;
     b.q.setFromAxisAngle(PHO_S.set(Math.random()-0.5,Math.random()-0.5,Math.random()-0.5).normalize(),Math.random()*TAU);}}
@@ -310,7 +311,7 @@ function updatePho(dt,on){
     if(lw<0.01&&lt<0.01||!c.g.visible)continue;const dx=c.pos.x-cam.x,dy=c.pos.y-cam.y,dz=c.pos.z-cam.z;if(dx*dx+dy*dy+dz*dz>PHO.R*PHO.R)continue;
     const k=c.k||1,L=PHO_REST[c.kind];if(!L)continue;c.g.updateMatrix();const e=c.g.matrix.elements;PHO_V.set(0,0,1).applyQuaternion(c.g.quaternion);const fx=PHO_V.x,fy=PHO_V.y,fz=PHO_V.z;
     const live=c.lod===0;let li=0,sx=0,sy=0,sz=0,sn=0;
-    for(const r of c.b.rigs)for(const q of r.chains){const n=q.n,sim=live&&!q.fresh;
+    for(const r of c.b.rigs)for(const q of r.chains){if(!phoOn(q))continue;const n=q.n,sim=live&&!q.fresh;
       for(let j=0;j<=n;j++){const tip=j===n;if(!tip&&PHO.web.indexOf(j)<0)continue;if(nf>=PHO.max)break;
         let px,py,pz;if(sim){px=q.pts[j*3];py=q.pts[j*3+1];pz=q.pts[j*3+2];}else{const lx=L[li*4],ly=L[li*4+1],lz=L[li*4+2];px=e[0]*lx+e[4]*ly+e[8]*lz+e[12];py=e[1]*lx+e[5]*ly+e[9]*lz+e[13];pz=e[2]*lx+e[6]*ly+e[10]*lz+e[14];}
         li++;
