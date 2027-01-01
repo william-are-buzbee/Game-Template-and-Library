@@ -120,7 +120,7 @@ function pltDraw(S,M,least){const pa=S.geo.attributes.position,na=S.geo.attribut
   let i=0;while(i<M.length&&Math.abs(M[i]-W[i])<least)i++;if(i===M.length)return;W.set(M);
   for(let r=S.r0;r<S.r1;r+=3){const m=R[r+2]*12,a=M[m],b=M[m+1],c=M[m+2],u=M[m+3],d=M[m+4],e=M[m+5],f=M[m+6],v=M[m+7],g=M[m+8],h=M[m+9],k=M[m+10],w=M[m+11];
     for(let i=R[r]*3,n=R[r+1]*3;i<n;i+=3){const x=lo[i],y=lo[i+1],z=lo[i+2],X=ln[i],Y=ln[i+1],Z=ln[i+2];p[i]=a*x+b*y+c*z+u;p[i+1]=d*x+e*y+f*z+v;p[i+2]=g*x+h*y+k*z+w;q[i]=a*X+b*Y+c*Z;q[i+1]=d*X+e*Y+f*Z;q[i+2]=g*X+h*Y+k*Z;}}
-  const a=R[S.r0],n=R[S.r1-2]-a;poolUp(pa,a,n,3);poolUp(na,a,n,3);} // only from the first corner that can move to the last (chunks.js poolUp)
+  const a=R[S.r0],n=R[S.r1-2]-a;poolUp(pa,a,n,3);poolUp(na,a,n,3);} // only from the first corner that can move to the last (util.js poolUp)
 // which plate (pl: the core's, its P the body's pieces) or which piece of a list (pl null) each corner is on. On the build's tape, as the pieces' faces are (creatures_spec.js cutRanges)
 function pltOf(P,pl){const T=GEO_TAPE;if(T!==null&&T.play){const r=T.list[T.i++];if(!r||!r.of)throw new Error('the build tape: entry '+(T.i-1)+' is not a list of plates');return r.of;}
   const out=[],v=V3();P.forEach((p,i)=>{const g=p.g,n=g.index?g.index.count:g.attributes.position.count,A=g.attributes.position;if(!pl){for(let k=0;k<n;k++)out.push(i);return;}

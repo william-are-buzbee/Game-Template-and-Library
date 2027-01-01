@@ -700,7 +700,7 @@ function farLod(reg){
       if(x*x+y*y+z*z<D2){A.array.set(L.mats.subarray(i*16,i*16+16),a*16);Ac.array.set(L.cols.subarray(i*3,i*3+3),a*3);a++;}
       else{B.array.set(L.mats.subarray(i*16,i*16+16),b*16);Bc.array.set(L.cols.subarray(i*3,i*3+3),b*3);b++;}}
     L.im.count=a;L.im.visible=a>0;L.il.count=b;L.il.visible=b>0;
-    if(a){poolUp(A,0,a,16);poolUp(Ac,0,a,3);} /* chunks.js poolUp: r128's updateRange or a later three's updateRanges (three.js-ready; v11.285 wrote r128's alone, and r187 threw) */
+    if(a){poolUp(A,0,a,16);poolUp(Ac,0,a,3);} /* util.js poolUp: r128's updateRange or a later three's updateRanges (three.js-ready; v11.285 wrote r128's alone, and r187 threw) */
     if(b){poolUp(B,0,b,16);poolUp(Bc,0,b,3);}}
 }
 // after cullChunks, which sets the frustum
