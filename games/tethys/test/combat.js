@@ -487,7 +487,7 @@ const groundY=-12;
   console.log('  a finback holding still 6 m beside each hunter of the player (PIVOT k '+X.PIVOT.k+', crawl '+X.PIVOT.crawl+'; STRIKE.dur '+X.STRIKE.dur+' s to the closest approach):');
   let bad=[];for(const k of ['ridge','abyssal','eel','basker','crusher','ortho','sickle','hood','lash']){const r=run(k,false,12);console.log('    '+say(k,r));if(r.taken<0||r.taken>8||r.laps>0.5||r.misses>1)bad.push(k);}
   check(!bad.length,'every hunter of the player takes a finback holding still beside it within 8 s, under half a lap round it and at most one miss'+(bad.length?' — not: '+bad.join(', '):''));
-  // v11.NNN: one start says little. A cocked spear stands 6 m ahead of its sickle: from 6 m beside the prey it had no room, and from twelve starts of forty it never struck at all — this line above passed by the one it was given
+  // v11.500: one start says little. A cocked spear stands 6 m ahead of its sickle: from 6 m beside the prey it had no room, and from twelve starts of forty it never struck at all — this line above passed by the one it was given
   {const rnd=X.mulberry(7),N=process.env.TIER==='low'?8:16,late=[];let first=0,miss=0;for(let i=0;i<N;i++){const a=rnd()*2*Math.PI,d=5+rnd()*9,r=run('sickle',false,12,[Math.sin(a)*d,(rnd()-0.5)*3,Math.cos(a)*d]);if(r.taken>=0&&r.taken<=8&&!r.misses)first++;else late.push((a*57.3).toFixed(0)+'° '+d.toFixed(1)+' m');miss+=r.misses;}
     check(first>=N-1,'a sickle, which needs room for its spears, takes it at the first rush from '+first+' of '+N+' places about it, 5 to 14 m off ('+miss+' missed)'+(late.length?' — not: '+late.join(', '):''));}
   for(const k of ['ridge','ortho']){const r=run(k,true,20);console.log('    tail gone (speedK '+r.speedK.toFixed(2)+'), crawling: '+say(k,r));
