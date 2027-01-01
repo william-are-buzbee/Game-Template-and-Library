@@ -26,7 +26,7 @@ function placeIn(o,g,out){o.updateMatrix();out.copy(o.matrix);for(let q=o.parent
 // the faces of some pieces, flat: 9 numbers a triangle in the body's own frame. want: which parts' pieces and meshes ('core' the core's own)
 function facesOf(b,spec,want){const A=[],pa=b.body.geometry.attributes.position.array,C=b.cut,m4=new THREE.Matrix4();
   const range=(i0,i1)=>{for(let i=C.off[i0]*9,e=Math.min(pa.length,C.off[i1]*9);i<e;i++)A.push(pa[i]);};
-  if(want('core',null)){range(0,C.core);if(b.F.cups)for(const q of b.F.cups){const g=q.o.geometry.attributes.position.array;for(let i=0;i<g.length;i++)A.push(g[i]);}} // the cups slide and are meshes of their own (v11.NNN), and they are its trunk
+  if(want('core',null)){range(0,C.core);if(b.F.cups)for(const q of b.F.cups){const g=q.o.geometry.attributes.position.array;for(let i=0;i<g.length;i++)A.push(g[i]);}} // the cups slide and are meshes of their own (v11.506), and they are its trunk
   spec.parts.forEach((p,k)=>{const r=b.built[k];if(!r||!want(p.kind,p))return;range(r.P[0],r.P[1]);
     for(const n of r.nodes)n.traverse(o=>{if(!o.isMesh||(r.rig&&r.rig.mesh===o))return;const q=o.geometry.attributes.position.array,e=placeIn(o,b.g,m4);for(let i=0;i<q.length;i+=3)A.push(e[0]*q[i]+e[4]*q[i+1]+e[8]*q[i+2]+e[12],e[1]*q[i]+e[5]*q[i+1]+e[9]*q[i+2]+e[13],e[2]*q[i]+e[6]*q[i+1]+e[10]*q[i+2]+e[14]);});});
   return A;}
@@ -202,7 +202,7 @@ function mealOf(c){const b=c.b,key=b.body.geometry;let M=MEALS.get(key);if(M)ret
   const n=clamp(Math.round(left/SLICE),5,12);let sl=null,dir=1,A=null;
   if(lkChain(b)){const q=lkChain(b);for(let i=0;i<q.n-1;i++)put('link',left/(q.n-1),0,q.n-1-i,null);}
   else{A=facesOf(b,spec,k=>k==='core');const ax=core==='bell'||core==='float'?1:2;sl=slicesOf(A,ax,14);const shell=b.cover[0]==='shell'&&cl==='ringmouths';dir=shell?-1:1;const all=cl==='drifters'?1:shell?0.94:0.84;let v0=0,v1=0,m=n,g=0; // m cuts from v1 of it to all (the first a step on from v1: g 0)
-    const L=b.F.cups;if(L&&L.length){const at=z=>{const f=clamp((z-sl.z0)/sl.dz,0,14),j=Math.min(13,Math.floor(f));return lerp(sl.vol[j],sl.vol[j+1],f-j);};for(let q=L.length-1;q>=0;q--){const z=L[q].z,v=at(z);put('cup',left*(v-v0),q,0,null);S[S.length-1].z=z;v0=v;}m=Math.max(3,Math.round(n*(1-v0)*0.7));v1=at(L[0].hole[0]+L[0].hole[2]*1.1+0.2*L[0].hole[1]);g=1;} // a cup at a time, the last first (v11.NNN), and then what stands in the collar, from ahead of its waved rim
+    const L=b.F.cups;if(L&&L.length){const at=z=>{const f=clamp((z-sl.z0)/sl.dz,0,14),j=Math.min(13,Math.floor(f));return lerp(sl.vol[j],sl.vol[j+1],f-j);};for(let q=L.length-1;q>=0;q--){const z=L[q].z,v=at(z);put('cup',left*(v-v0),q,0,null);S[S.length-1].z=z;v0=v;}m=Math.max(3,Math.round(n*(1-v0)*0.7));v1=at(L[0].hole[0]+L[0].hole[2]*1.1+0.2*L[0].hole[1]);g=1;} // a cup at a time, the last first (v11.506), and then what stands in the collar, from ahead of its waved rim
     for(let i=1;i<=m;i++){const v=v1+(i-g)/(m-g)*(all-v1),f=dir>0?v:1-v;let j=0;while(j<13&&sl.vol[j+1]<f)j++;const z=sl.z0+sl.dz*(j+clamp((f-sl.vol[j])/Math.max(1e-6,sl.vol[j+1]-sl.vol[j]),0,1));put('cut',left*(1-v0)/m,i,0,null);S[S.length-1].z=z;}} // the volume, not the length, in equal slices: the last sixth or so is the head
   if(bones)put('bones',bones,0,0,null);
   let a=0;for(const s of S){a+=s.w;at.push(a);}const e=at[at.length-1]||1;for(let i=0;i<at.length;i++)at[i]/=e;
@@ -217,7 +217,7 @@ function eatenTo(c){const C=c.corpse,M=C.M||(C.M=mealOf(c)),f=1-Math.max(0,c.fle
     else if(s.k==='cup'){cupOff(c,M,s.i);cut=true;}
     else{if(c.b.F.cups&&c.b.F.cups.length)c.b.F.cups[0].o.visible=false;C.cut=s.k==='bones'?-1:s.i;cut=true;}}
   const n=k-C.stage;C.stage=k;if(cut){C.rest=false;C.still=0;C.ease=0;C.down=Math.min(C.down,LIMP.tire[0]*0.8);if(M.sl){if(C.cut)cutBody(c);hullCut(c);}}return n;}
-// a cup off (v11.NNN): what is left of it is its torn root in the cup ahead, and that goes with the cup ahead. Its own mesh has the root's shape from then on
+// a cup off (v11.506): what is left of it is its torn root in the cup ahead, and that goes with the cup ahead. Its own mesh has the root's shape from then on
 function cupOff(c,M,i){const L=c.b.F.cups,q=L[i],o=q.o,was=o.geometry;if(i+1<L.length)L[i+1].o.visible=false;o.geometry=cupRoot(M,q,i);if(!SHARED_GEO.has(was))was.dispose();o.position.z=i?L[i-1].o.position.z:0;trimHits(c.b,M,q.z);}
 function cupRoot(M,q,i){if(M.roots[i])return M.roots[i];const H=q.hole,rn=mulberry(i*77+5),f=M.flesh,S=[cupRing(12,H[0],H[1],H[1]*0.965,0,cupWave(H[2],H[3]),null,0)];
   S.push(S[0].map(v=>{const k=0.74+0.16*rn();return [v[0]*k,v[1]*k,lerp(v[2],H[0],0.5)-H[1]*(0.1+0.5*rn())];}),S[0].map(v=>[v[0]*0.3,v[1]*0.3,H[0]+H[1]*0.1])); // ragged, and its middle bitten in

@@ -136,7 +136,7 @@ function meetsNow(o,W,b){if(W.rig){const T=WPN.whips.out*W.K*0.75,vx=(b.vel.x-o.
 // folded claws are raised or lowered while they are cocked (WPN.fold.lift rad/s), and once they are off they go where they were aimed: a trap lies still and what it is after goes by over it, and a walker's body keeps to the
 // ground under it. A hunter's to what it is after; the player's to where the player looks
 function foldAim(o,W,b,dt){let to=0;if(b){bodyPointNear(b,localToWorld(o,[0,W.sy,W.sz],T4),T2);T2.addScaledVector(b.vel,WPN.fold.out*W.K*0.6);worldToLocal(o,T2,GA);to=Math.atan2(W.sy-GA[1],Math.max(0.05,GA[2]-W.sz));}else to=o.bpitch-o.pitch;to=clamp(to,FLIM[0][0]-0.4,FLIM[0][1]);const v=WPN.fold.lift*dt;for(let i=0;i<2;i++)W.q[i*3]=W.q0[i*3]+=clamp(to-W.q[i*3],-v,v);wpnTurn(W);}
-// the player's: what is small enough to eat and before them, within WPN.fold.sees rad of the way they point, they go up or down to meet by themselves (v11.NNN), as a mantis's do; else they point where you look
+// the player's: what is small enough to eat and before them, within WPN.fold.sees rad of the way they point, they go up or down to meet by themselves (v11.505), as a mantis's do; else they point where you look
 function foldSees(P,W){let best=null,bd=1e9;const at=localToWorld(P,[0,W.sy,W.sz],T4),f=T3.set(0,0,1).applyQuaternion(P.g.quaternion);for(const b of bodies){if(b===P||!b.alive||!gulps(b))continue;const dx=b.pos.x-at.x,dy=b.pos.y-at.y,dz=b.pos.z-at.z,d=len3(dx,dy,dz);if(d<bd&&d<W.far+1&&(dx*f.x+dy*f.y+dz*f.z)>Math.cos(WPN.fold.sees)*d){bd=d;best=b;}}return best;}
 function foldUp(W,k){const y=WA[k+1]-W.sy,z=WA[k+2]-W.sz,c=Math.cos(W.q[0]),n=Math.sin(W.q[0]);WA[k+1]=W.sy+y*c-z*n;WA[k+2]=W.sz+y*n+z*c;} // a point of the path as they are raised now
 // ---------- the step ----------
@@ -155,7 +155,7 @@ function wpnHalt(o,W,i,b,dt){const p1=W.p[i],p0=Math.max(0,p1-dt/W.T);for(let k=
 // a hunter's: drawn through its tell, held drawn through its rush until they would meet the prey, shut on it or on water, and back (creatures_ai.js updateHunter has the rush and the miss)
 function wpnHunter(c,W,dt){const K=WPN[W.style],tg=c.target;if(c.g.position.x!==c.pos.x||c.g.position.y!==c.pos.y||c.g.position.z!==c.pos.z){c.g.position.copy(c.pos);}c.g.updateMatrix();
   const done=wpnTick(W,dt);wpnPlace(c,W);if(W.ph===5&&done&&W.style!=='spears'){W.ph=0;return;} // carried again: its anim has it (weaponsStep)
-  if(W.ph===2&&tg&&W.style==='fold')foldAim(c,W,tg,dt); // v11.NNN: every one that has them (a trap's to v11.NNN): a 35 cm fish goes by over a claw or under it
+  if(W.ph===2&&tg&&W.style==='fold')foldAim(c,W,tg,dt); // v11.505: every one that has them (a trap's to v11.505): a 35 cm fish goes by over a claw or under it
   if(W.ph===1&&done)wpnGo(W,2,1);
   if(W.head){const ram=W.style==='ram';if(W.ph===2&&c.strikeT>0&&tg&&!W.hit&&tg.alive!==false&&c.pos.distanceTo(tg.pos)<W.far+bodyExt(tg).hitL+1&&wpnSweep(c,W,0,tg,dt,false)&&(!ram||ramMeets(c,W,tg)>=WPN.felt)){W.hit=1;c.bit=true;c.face=null;if(ram)landBite(c,tg,WH);else landBite(c,tg);wpnGo(W,4,K.stay);}else if(W.ph===2&&c.strikeT<=0&&c.tellT<=0||W.ph===4&&done)wpnGo(W,5,K.back);W.vx=c.vel.x;W.vy=c.vel.y;W.vz=c.vel.z;return;}
   if(W.ph===2&&W.side>0&&tg&&c.strikeT>c.def.strike.dur*0.5+WPN.rush)wpnAim(c,W,tg,c.def.strike.speed,c.strikeP); // a point's is kept on the prey for the first of the rush: a turn after that is a dodge
