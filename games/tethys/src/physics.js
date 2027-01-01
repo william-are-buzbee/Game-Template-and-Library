@@ -400,7 +400,7 @@ function stepRigs(o,near,dt){
   {const G=AG.G;if(G&&(!near||near.indexOf(G)<0))for(const w of G.shapesW)S.push(w);}
   let touch=0,at=0;
   for(const rig of b.rigs){SIM.hold=rig.hold||0;if(AG.any&&rig.chains.length&&rig.chains[0].sx===0&&rig.chains[0].sy===0)armSides(rig);for(const c of rig.chains){if(c.sign<0)bodyBend(c,e,s,dt);simChain(c,e,s,dt);touch+=c.touch;if(c.touch&&!c.mouth)at++;}rigSkin(rig,e);}SIM.hold=0;
-  if(o.wpn&&o.wpn.rig&&o.wpn.b===b&&o.wpn.ph>0)whipsMet(o,dt); // v11.NNN: a whip at work, and what it came round this step (weapons.js)
+  if(o.wpn&&o.wpn.rig&&o.wpn.b===b&&o.wpn.ph>0)whipsMet(o,dt); // v11.500: a whip at work, and what it came round this step (weapons.js)
   o.holding=touch;o.armT=at;o.touchF=frameNo; // v11.184: the arms touching what it grabs at, and the frame — the grab is that touch (combat.js landsOn)
 }
 // ---------- disturbance ----------
