@@ -136,7 +136,7 @@ function liftOf(C,v){if(C.buoy!=='sinks'||!(C.liftV>0))return 1;const r=v/C.lift
 // drop is a ledge, and it falls), space a hop off the floor (WALK.hop; the strand's jump in the air). Off the floor it swims by what its build says: a
 // flapper with legs (the hood, the ram) swims as any flapper; a body whose only propulsion is its legs (derive's mode 'walk': canSwim false) has no
 // thrust in the water and sinks at WALK.sink until its feet find the ground again.
-const GLIDE={coast:0.12,brake:0.7}; // v11.NNN (effects.js glide): what is left, with the slider full, of the rate at which an animal nobody drives loses its way, and of its thrust's rate when s slows it. At 1 it came to half its speed in half its own length and s stopped it in a tenth: a thing with no weight
+const GLIDE={coast:0.12,brake:0.7}; // v11.502 (effects.js glide): what is left, with the slider full, of the rate at which an animal nobody drives loses its way, and of its thrust's rate when s slows it. At 1 it came to half its speed in half its own length and s stopped it in a tenth: a thing with no weight
 const WALK={acc:8,step:0.6,hop:2.5,sink:1.2,lean:0.8}; // acc: the walk's velocity rate (1/s); step: the height (× size) a walker steps down without leaving the ground; hop: m/s off the floor under water; sink: m/s a legs-only body sinks off the floor; lean: the share of the side slope the body rolls into
 const GG={x:0,z:0};
 function groundGrad(x,z,out){out.x=(groundAt(x+1,z)-groundAt(x-1,z))*0.5;out.z=(groundAt(x,z+1)-groundAt(x,z-1))*0.5;return out;} // the ground's slope (dh/dx, dh/dz) over 2 m // m/s: derive's buoyancy as a drift the body trims with its pitch — a dense body settles, a chambered one rises, unless it swims against it
@@ -267,7 +267,7 @@ function updatePlayer(dt){
   P.grabT=Math.max(0,P.grabT-dt);if(P.grabT<=0||(P.grab&&!P.grab.alive))P.grab=null;
   if(still)sprint=false;
   T2.copy(move).multiplyScalar(spd);if(!walker)T2.y+=((BUOY_V[C.buoy]||0)*liftOf(C,P.vel.length())-(C.canSwim?0:WALK.sink))*sub; // the thrust along the body, and derive's buoyancy as a drift (a sinking body swims a little nose-up to hold its depth); a legs-only body off the floor sinks
-  const gl=FX.glide&&!walker&&sub>=0.5&&!still?FX.glideK:0,ak=C.accel*(brake?lerp(STEER.brake,GLIDE.brake,gl):moving?1:Math.pow(GLIDE.coast,gl)); // v11.NNN: let go of, it glides
+  const gl=FX.glide&&!walker&&sub>=0.5&&!still?FX.glideK:0,ak=C.accel*(brake?lerp(STEER.brake,GLIDE.brake,gl):moving?1:Math.pow(GLIDE.coast,gl)); // v11.502: let go of, it glides
   if(walker){const k=1-Math.exp(-WALK.acc*dt);P.vel.x=lerp(P.vel.x,T2.x,k);P.vel.z=lerp(P.vel.z,T2.z,k);if(sub>=0.5)P.vel.y=lerp(P.vel.y,T2.y,k);else P.vel.y-=GRAV*(1-sub)*dt; // along the slope; on the strand gravity holds it down
     if(my>0&&!still&&P.vel.y<=0.1){P.vel.y=sub>=0.5?WALK.hop:(C.jump||5);P.hopT=0.3;}} // the hop off the floor, the jump on the strand
   else if(sub>=0.999)P.vel.lerp(T2,1-Math.exp(-ak*dt));
@@ -355,7 +355,7 @@ function camFrame(dt){ // the camera, once a frame (v11.210, step.js): not stepp
   // and the water's own things (updateAtmosphere): the fog and the surface's look are decided per fragment, so the camera itself is no longer
   // nudged or held clear of the water — it goes where the player takes it, and at the line the view is half air, half water.
   camSide(P,T2,dt);
-  applyCam();if(P.fp)camera.position.copy(T2);else{const o=P.camO;if(FX.steady&&cf)camera.position.addScaledVector(fwd,-arm).addScaledVector(UP,lift).sub(o);o.set(0,lift,0).addScaledVector(fwd,-arm);P.camF=true; /* v11.NNN (steady): by how much the look has moved the camera's place about the body, all of it at once; what is eased is the following. Eased both ways, a brisk turn (180 degrees in a second) slid the animal 20 to 27 degrees off the middle of the screen */solidPush(T2,0.6,null,null,true);camera.position.lerp(T2,1-Math.exp(-8*dt));camClear(camera.position);if(P.nudgeT>0&&P.nudgeD&&FX.camFx)camera.position.addScaledVector(P.nudgeD,P.nudgeT*2.0);}
+  applyCam();if(P.fp)camera.position.copy(T2);else{const o=P.camO;if(FX.steady&&cf)camera.position.addScaledVector(fwd,-arm).addScaledVector(UP,lift).sub(o);o.set(0,lift,0).addScaledVector(fwd,-arm);P.camF=true; /* v11.502 (steady): by how much the look has moved the camera's place about the body, all of it at once; what is eased is the following. Eased both ways, a brisk turn (180 degrees in a second) slid the animal 20 to 27 degrees off the middle of the screen */solidPush(T2,0.6,null,null,true);camera.position.lerp(T2,1-Math.exp(-8*dt));camClear(camera.position);if(P.nudgeT>0&&P.nudgeD&&FX.camFx)camera.position.addScaledVector(P.nudgeD,P.nudgeT*2.0);}
   if(P.hurtT>0&&FX.camFx){camera.position.x+=rnd(-1,1)*P.hurtT*0.3;camera.position.y+=rnd(-1,1)*P.hurtT*0.3;} // v11.80: the effects list's `camera shake` covers the three camera effects (the shake, the nudge, the fov kick)
   // The look is the heading's, dipped by a constant (v11.80). Until here it was a lookAt at the *body*, from a camera position that lags it: any
   // sideways move of the animal swung the camera after it — a alone rolled the view 3° off the heading with the mouse untouched, and rocking a and d
