@@ -54,7 +54,7 @@ const FF_=new Float32Array(NF);
 function* fineGrid(ch){const hf=ch.hf,S=new Float32Array(FG1*FG1),FQ_=new Uint8Array(CH_RES*CH_RES),FH_=new Uint8Array(CH_RES*GR),FV_=new Uint8Array(GR*CH_RES),W=FG1,N=CH_RES,x0=ch.i*FN,z0=ch.j*FN,
     ask=(a,b)=>{const n=b*W+a;hf[n]=sample((x0+a)*FSTP-HALF,(z0+b)*FSTP-HALF,FF_).h;S[n]=FF_[FI.sub];},mid=(n,p,q)=>{hf[n]=(hf[p]+hf[q])/2;S[n]=(S[p]+S[q])/2;},bent=(n,p,q)=>Math.abs(hf[n]-(hf[p]+hf[q])/2)>FINE.bend?1:0,
     turn=(n,e,k)=>k<1||k>N-1?0:Math.abs(hf[n-e]-2*hf[n]+hf[n+e]), // how far the ground turns at a point of the 4.5 m grid along a line of it (none is known at the line's ends: its own points alone say, so the cell across says the same)
-    warm=vtIn(ch),near=ch.rf||warm?(a,b)=>{const x=(x0+a)*FSTP-HALF,z=(z0+b)*FSTP-HALF;return ch.rf&&(rbNear(x,z)||rlNear(x,z))||warm&&vtHeat(x,z)>VTG.fine;}:()=>false, // v11.438: round a block the ground is asked finely, for its foot, the sand's edge and the shade; v11.NNN: and where a hot spring has its crust, for the line of it
+    warm=vtIn(ch),near=ch.rf||warm?(a,b)=>{const x=(x0+a)*FSTP-HALF,z=(z0+b)*FSTP-HALF;return ch.rf&&(rbNear(x,z)||rlNear(x,z))||warm&&(vtHeat(x,z)>VTG.fine||ogFine(x,z));}:()=>false, // v11.438: round a block the ground is asked finely, for its foot, the sand's edge and the shade; v11.NNN: and where a hot spring has its crust, for the line of it
     straight=(n,e,k)=>turn(n,e,k)<FINE.turn&&turn(n+e,e,k+1)<FINE.turn&&Math.abs(S[n+e]-S[n])<FINE.even; // a side whose line is straight before it and after it is not asked: most of the open floor
   for(let j=0;j<GR;j++)for(let i=0;i<GR;i++){const n=j*FM*W+i*FM;hf[n]=ch.hg[j*GR+i];S[n]=ch.fg[(j*GR+i)*NF+FI.sub];}
   for(let j=0;j<GR;j++){for(let i=0;i<N;i++){const n=j*4*W+i*4;const w=near(i*4+2,j*4);if(!w&&straight(n,4,i)){mid(n+2,n,n+4);FH_[j*N+i]=2;}else{ask(i*4+2,j*4);FH_[j*N+i]=(w?1:0)|bent(n+2,n,n+4)|(turn(n,4,i)>FINE.sharp||turn(n+4,4,i+1)>FINE.sharp?1:0);}}if(j%4===3)yield;}
@@ -692,7 +692,7 @@ function placeCliffs(ch,rng){
     const gx=(ch.hg[n+1]-ch.hg[n-1])/(2*STEP),gz=(ch.hg[n+GR]-ch.hg[n-GR])/(2*STEP);if(gx*gx+gz*gz>TAL.slope*TAL.slope)continue; // it rests, or it is not there
     const x=ch.x0+(ii+r1-0.5)*STEP,z=ch.z0+(jj+r2-0.5)*STEP;
     let near=0,drop=0;for(const u of TAL.up){for(let k=0;k<8;k++){const e=at(x+FACE_C[k]*u,z+FACE_S[k]*u)-h;if(e>TAL.drop&&e/u>TAL.g&&!near){near=u;}if(e>drop)drop=e;}if(near)break;}
-    if(!near||reefOver(x,z,h,ch.f(x,z))||CC.on&&ccBy(x,z,26))continue; // v11.NNN: what falls from columns is lengths of column (columns.js ccDrums)
+    if(!near||reefOver(x,z,h,ch.f(x,z))||CC.on&&ccBy(x,z,26)||ogFine(x,z))continue; // v11.NNN: what falls from columns is lengths of column (columns.js ccDrums)
     const patch=fbm(x/38+2.1,z/38+7.7,2);if(r3>smooth(0.3,0.56,patch)*(near<8?1:near<16?0.5:0.22))continue; // they come down in falls, not evenly, and thin away from the wall
     const sc=Math.min(TAL.s[0]+(TAL.s[1]-TAL.s[0])*Math.pow(r4,3.2)*(near<8?0.8:1.1),drop*0.45,(-h-TIDE_A1)*0.5); // most small, a few big, and the big ones roll furthest
     let ok=true;for(const p of put)if(Math.hypot(p[0]-x,p[1]-z)<(p[2]+sc)*0.75){ok=false;break;}if(!ok)continue;

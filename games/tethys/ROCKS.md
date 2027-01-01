@@ -411,3 +411,17 @@ The second of the four kinds of vent (the person's words are above). One group a
 | m168, north-north-west: none | -25705, -39481 | 71°: a wall | 48 | 100 m |
 
 The limit is 40 degrees (`RV.steep`, `rvMay`). Built on even slopes to see: to 42 a heap stands as a heap; at 46 it is a tongue down a wall and its hole a slot. The four that are not built have not been looked at. They are listed in BACKLOG.md, for when the person says so.
+
+## Built: the rust gardens (v11.NNN, the first one)
+
+The third of the four kinds of vent. One garden at (-15984, 23792), 81 to 98 m down, just below m171's rust chimneys: some 400 m² of soft rust in five ragged patches, 35 m across and 22 down the slope.
+
+**The cause is the chimneys' own** (region.js `OG`, `ogMake`, `ogHeat`, into the same `FI.heat`). The crack goes on down the flank, and the water that has come that far through cold rock is only warm and builds no mouth: it oozes, and its iron rusts where it is. Ground that is pulled apart tears in short lines, each beginning beside the last, so there are three tears (`cr`) and not one line. The crust lies thickest in the hollow along a tear, and hangs downhill from there in tongues of 3 to 11 m, for what settles out of slow water settles down the slope. 0.2 of heat at most: less than a chimney's foot (0.28), and under the 0.3 from which anything lives on sulphur. Round all of it is the bare black ground that the chimneys have.
+
+**Soft is ground, hard is cut.** The crust is the ground's own colour (garden.js `ogGround`): a dark film, rust, and ochre where it is thick, its edge broken by noise that runs the way the slope falls, with folds in it from 46 m in and smaller ones from 15. Under the paint the ground itself is raised, in low cushions with creases between (`swell`) and four steps where it has crept downhill (`steps`, `ogRise`): 1.2 m at the most, where the two come together. Cut, all of that failed, in this order: cushions in chains (potatoes), ledges (claws), round pads (pancakes), lips along the steps (driftwood), clumps like moss (nuggets). Whatever has an edge of its own lies on the slope; what is soft cannot have one.
+
+**Cut are its knobs** (`ogBuild`, block record k 15, in the cell's one mesh of rock): five clumps of one to three, 0.35 to 1.15 m, standing on the tears, where a chimney began and never grew. 66 faces each, 726 in all.
+
+**Its colour is stronger in the code than on the screen.** At 85 m the sea has taken most of the red, and an ochre with more than half as much green as red turns olive there. `OGC` is nearly pure orange for that reason.
+
+**Nothing has fallen on it**: no loose stone and no fallen block is put where the crust is (chunks.js, far.js; `ogFine`).

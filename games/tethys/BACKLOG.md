@@ -183,7 +183,7 @@ In full:
 | m165, south-south-west | `['m165',1]` | -55386, 5740 | 15° |
 | m168 (the big island), south-south-east | `['m168',0]` | -14390, 10275 | 24° |
 
-3. Rust gardens, further down the same crack.
+3. **Built, v11.NNN, one of them. Rust gardens** (ROCKS.md, "Built: the rust gardens"), down the slope from the first chimneys. Each of the other four groups could have one: name it in region.js `OG.at`. They wait with the chimneys, for the person to say go.
 4. The fourth kind, as one place.
 
 ## Already in hand (HANDOFF.md)
