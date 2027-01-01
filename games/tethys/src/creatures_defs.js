@@ -72,23 +72,23 @@ const DEFS={
   tread:{build:()=>compile(SPECS.tread),size:7,pace:0.18,hp:800,role:'graze',calm:true,home:90,floor:true,legs:true,cruiseF:1},
   picker:{build:()=>compile(SPECS.picker),stock:3,size:1.5,pace:0.62,flee:true,hp:1,edible:true,food:10,role:'graze',home:40,floor:true,legs:true,cruiseF:0.6,scav:90},
   flicker:{build:()=>compile(SPECS.flicker),stock:200,size:0.108,pace:0.51,flee:true,hp:1,edible:true,food:6,role:'boid',lodNear:15},
-  hose:{build:()=>compile(SPECS.hose),size:1.5,hp:30,role:'hunter',prey:['flicker','darter'],detect:14,reach:2.2,dmg:0,biteCD:1.2,strike:{tell:0.25,dur:0.25,speed:9,range:1.8},burst:{on:0.45,off:0.9},home:30,cruise:10,cruiseF:0.5,cool:2},
+  hose:{build:()=>compile(SPECS.hose),size:0.8,hp:30,role:'hunter',prey:['flicker','darter'],detect:14,reach:1.2,dmg:0,biteCD:1.2,strike:{tell:0.25,dur:0.25,speed:9,range:1.8},burst:{on:0.45,off:0.9},home:30,cruise:10,cruiseF:0.5,cool:2},
   sickle:{build:()=>compile(SPECS.sickle),size:3.4,hp:150,role:'hunter',prey:['player','needle','grazer'],detect:42,reach:4.4,dmg:14,biteCD:1.8,strike:{tell:0.5,dur:0.4,speed:17,range:2.0},burst:{on:0.7,off:1.5},home:200,cruise:50,cruiseF:0.4,cool:5},
   // the raptor family's other looks (v11.9.1), placed v11.66 (the person's default: all five looks live, one each, where the build says). COMBAT.md §7's
   // finding — the hood's, lash's and ram's claws get through neither the grazer's nor the finback's hide — is answered by prey they can open: the forage
   // (dies at the touch), the ringmouths' skin, and any hingeshell at its moult (creatures_ai.js MOULT: a soft body is prey to whatever is big enough).
   // v11.10: every species whose build is compile(SPECS.x) is a spec (creatures_spec.js); the lab (#lab) edits them. A hand builder is a species without one.
   swarm:{build:swarmBuild,size:6,hp:1e9,edible:true,role:'swarm',ghost:true,noOrient:true,r:0.5,cycle:2,home:90,cruiseF:1,lodNear:10}, // v11.84: see above; size is the cloud's half-width. v11.85: edible — mortal on the ledger, the filter feeders' prey (ecoOf); still no capsule, so no bite ever lands on it: it is eaten through (creatures_ai.js filterIntake), and its biomass (bioMass: 216 t, a dense krill swarm's) is c.flesh
-  hood:{build:()=>compile(SPECS.hood),size:2,hp:60,role:'hunter',prey:['player','flicker','darter','needle','scuttle','rasp','sifter','arrow'],detect:24,reach:4.6,dmg:18,biteCD:1.4,strike:{tell:0.35,dur:0.35,speed:12,range:1.8},burst:{on:0.5,off:1.1},home:50,cruise:16,cruiseF:0.4,cool:4}, // v11.83.1 (the person, 22 Sep): a player-sized hunter of the sand flats and the lagoon floor, the look kept at 0.42 of its build — the claws take the small prey, and you; to v11.83 it was the ambusher from under the sand (size 5, buried, a lunge like the lurker's)
+  hood:{build:()=>compile(SPECS.hood),size:1.25,hp:60,role:'hunter',prey:['player','flicker','darter','needle','scuttle','rasp','sifter','arrow'],detect:24,reach:2.9,dmg:7,biteCD:1.4,strike:{tell:0.35,dur:0.35,speed:12,range:1.8},burst:{on:0.5,off:1.1},home:50,cruise:16,cruiseF:0.4,cool:4}, // v11.83.1 (the person, 22 Sep): a player-sized hunter of the sand flats and the lagoon floor, the look kept at 0.42 of its build — the claws take the small prey, and you; to v11.83 it was the ambusher from under the sand (size 5, buried, a lunge like the lurker's)
   lash:{build:()=>compile(SPECS.lash),size:2.1,hp:90,role:'hunter',prey:['player','needle','darter','flicker','arrow','rasp','sifter'],detect:30,reach:3.5,dmg:10,biteCD:1.5,strike:{tell:0.4,dur:0.35,speed:17,range:2.0},burst:{on:0.6,off:1.2},home:60,cruise:20,cruiseF:0.4,cool:4}, // on the ledges, whips out
-  ram:{build:()=>compile(SPECS.ram),size:4,hp:200,role:'hunter',prey:['sifter','flicker','darter','arrow'],detect:38,reach:5.5,dmg:34,biteCD:2.0,strike:{tell:0.6,dur:0.5,speed:14,range:2.4},burst:{on:0.8,off:2.0},home:180,cruise:45,cruiseF:0.4,cool:6}, // slow and big in the open water over the flank: its blow stuns a shoal (combat.js RAM), never the player's hunter
-  comb:{build:()=>compile(SPECS.comb),size:7,pace:0.14,hp:260,role:'wander',burst:{on:1.4,off:3},home:180,cruise:60,cruiseF:1},
+  ram:{build:()=>compile(SPECS.ram),size:2.4,hp:200,role:'hunter',prey:['sifter','flicker','darter','arrow'],detect:38,reach:3.3,dmg:12,biteCD:2.0,strike:{tell:0.6,dur:0.5,speed:14,range:2.4},burst:{on:0.8,off:2.0},home:180,cruise:45,cruiseF:0.4,cool:6}, // slow and big in the open water over the flank: its blow stuns a shoal (combat.js RAM), never the player's hunter
+  comb:{build:()=>compile(SPECS.comb),size:5,pace:0.14,hp:260,role:'wander',burst:{on:1.4,off:3},home:180,cruise:60,cruiseF:1},
   // v11.66, the variety pass: five forms by mechanism (creatures_spec.js SPECS; PLANET roster)
   sifter:{build:()=>compile(SPECS.sifter),stock:90,size:0.193,pace:0.53,flee:true,hp:1,edible:true,food:8,role:'boid',lodNear:18,mid:true}, // mid (v11.66): a swarmer of the water column, its ribbons wander at their own depth, not over the floor
   cinder:{build:()=>compile(SPECS.cinder),stock:3,size:1.2,pace:0.58,flee:true,hp:1,edible:true,food:10,role:'graze',home:30,floor:true,legs:true,cruiseF:0.6,scav:60,clear:0.55},
   wedge:{build:()=>compile(SPECS.wedge),stock:4,size:0.9,pace:0.58,flee:true,hp:1,edible:true,food:10,role:'graze',home:14,floor:true,legs:true,cruiseF:0.5,scav:20,clear:0.07},
   plough:{build:()=>compile(SPECS.plough),stock:2,size:1.6,pace:0.6,flee:true,hp:60,role:'graze',home:40,floor:true,legs:true,cruiseF:0.6,clear:0.62},
-  relict:{build:()=>compile(SPECS.relict),size:4,hp:120,role:'hunter',prey:['picker'],detect:22,reach:5.7,dmg:14,biteCD:1.5,strike:{tell:0.5,dur:0.4,speed:7,range:1.8},burst:{on:0.9,off:2.5},home:120,cruise:30,cruiseF:0.4,cool:5}, // slow: a life below the light on a diet of pickers
+  relict:{build:()=>compile(SPECS.relict),size:2.6,hp:120,role:'hunter',prey:['picker'],detect:22,reach:3.7,dmg:6,biteCD:1.5,strike:{tell:0.5,dur:0.6,speed:7,range:1.8},burst:{on:0.9,off:2.5},home:120,cruise:30,cruiseF:0.4,cool:5}, // slow: a life below the light on a diet of pickers; v11.NNN: its rush lasts 0.6 s (0.4): its front is 2.1 m nearer its middle than the old one's was, and it stopped half a metre short of one picker in three
 };
 // The founder's row (v11.75, LINEAGE §8.2's seam): a player's spec carries `founder`, the species id its line began from (menu.js founderClade; a
 // child's spec inherits it through the editor at conception, which copies the parent's), and everything about the animal that the calculator does not
@@ -152,7 +152,7 @@ const BEHAVE={
   flicker:{act:[0.2,1,0.7]}, // the demersal plankton's: in the weed by day, up in the water at night
   hose:{act:[0.2,1,0.8],rest:'cover',lie:0.17,eye:'night'}, // after the flickers
   sickle:{act:[0.3,0.7,1],rest:'cover'}, // among the rockfall's blocks out of its hours
-  hood:{act:[1,0.2,0.6],rest:'floor'}, // the sand flats' by day
+  hood:{act:[1,0.2,0.6],rest:'floor',lie:0.28}, // the sand flats' by day
   lash:{act:[0.3,1,0.8],rest:'cover',lie:0.115,eye:'night'}, // the ledges at night
   wedge:{act:[1,1,1,1],rest:'cover',lie:0.1,freeze:true}, // the surf zone's walker: about when the water is over it, clamped to the rock at low tide
   plough:{act:[0.3,1,0.6],rest:'bury',freeze:true}, // ploughs the flats at night, under the sand by day

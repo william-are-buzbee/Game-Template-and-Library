@@ -125,7 +125,7 @@ const EYES={
   lip:0.72,wall:0.34 // the skin's colour on the lip, and on the wall of the socket inside it
 };
 // its outline from the skin in: [out, up] in radii, and what each ring of faces between two of them is (0 the lip, 1 the socket's wall, 2 the lens)
-const EYE_FORM={big:{p:[[1.32,-0.55],[1,0.13],[0.87,0.01],[0.5,0.1],[0,0.13]],k:[0,1,2,2],n:7},dish:{p:[[1.3,-0.5],[1,0.1],[0,0.05]],k:[0,2],n:5},cap:{p:[[1,-0.15],[0.94,0.38],[0.55,0.72],[0,0.82]],k:[2,2,2],n:5}};
+const EYE_FORM={big:{p:[[1.32,-0.55],[1,0.13],[0.87,0.01],[0.5,0.1],[0,0.13]],k:[0,1,2,2],n:7},dish:{p:[[1.3,-0.5],[1,0.1],[0,0.05]],k:[0,2],n:5},bead:{p:[[1.2,-0.3],[0,0.35]],k:[2],n:4},cap:{p:[[1,-0.15],[0.94,0.38],[0.55,0.72],[0,0.82]],k:[2,2,2],n:5}};
 const EYE_W=[1,1,1]; // an eye's colours are its geometry's own
 // an eye at (x,y,z) that looks along (dx,dy,dz), r its radius in the body's units. o: ctx (the scale and the coat); f: 'big', a chief one, or 'cap', a stalk's end
 function eye(P,o,x,y,z,dx,dy,dz,r,f){const R=Math.min(r,EYES.max/o.s),p=part(G.eye(R,f||(R*o.s>=EYES.big?'big':'dish')),x,y,z,EYE_W,{dir:V3(dx,dy,dz)});if(p.m)eyeTint(p,palk(o.pal,'top','mantle','flesh')||EYE_W,o.pal.eye);P.push(p);}
