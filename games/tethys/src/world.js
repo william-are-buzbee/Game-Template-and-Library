@@ -1505,7 +1505,7 @@ const SKYC=[ // [sinAlt, zenith, horizon, glow, sunlight]
   [-0.30,[0.012,0.016,0.035],[0.030,0.036,0.058],[0,0,0],[0,0,0]],
   [-0.12,[0.045,0.062,0.135],[0.118,0.128,0.180],[0.62,0.30,0.08],[0,0,0]],
   [-0.03,[0.140,0.205,0.400],[0.410,0.400,0.435],[1.00,0.61,0.15],[1.0,0.40,0.16]],
-  [0.06,[0.240,0.400,0.660],[0.680,0.645,0.640],[1.00,0.68,0.27],[1.0,0.62,0.32]],
+  [0.06,[0.240,0.400,0.660],[0.680,0.645,0.640],[1.00,0.68,0.27],[1.0,0.74,0.38]], // v11.NNN (the colour audit): the light of a sun 3.4° up was (1.0, 0.62, 0.32): the road on the sea hue 56 at 3° and 62 at 10°, where clear air under this star gives 72 and 83
   [0.35,AIR.zenith,AIR.fog,[0.30,0.24,0.14],[1.0,0.94,0.84]]];
 // v11.374 (STUDY-LIGHT.md, beside photographs from the sea, 500 m and an airliner; the person, 22 Dec 2026): the dusk's horizon had green its lowest channel all round the sky, a
 // purple; the pink is the twilight band's alone now (scene.js TWI), and the sun's side is SKY_GLOW's.
