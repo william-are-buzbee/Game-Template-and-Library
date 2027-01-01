@@ -3787,7 +3787,7 @@ const PARTS = {
       const anim = (t, spd, st) => {
         const tell = st.tell || 0,
           strike = st.strike || 0;
-        for (const a of arms) {
+        if (!st.limb) for (const a of arms) { // limb: weapons.js has the limbs, and turns them itself
           if (a.kind === 'claw') {
             a.A.rotation.x = -0.6 * tell + 0.8 * strike;
             a.A.rotation.y = a.sx * (0.4 * tell - 0.25 * strike);
@@ -3798,7 +3798,7 @@ const PARTS = {
             a.B.rotation.y = -a.sx * 2.6 * strike;
           }
         }
-        if (whips) ringPose(whips, 0.35 - 0.2 * tell - 0.3 * strike, 0.08 * (1 - strike), t * 0.9);
+        if (whips) ringPose(whips, st.limb ? 0 : 0.35 - 0.2 * tell - 0.3 * strike, st.limb ? 0 : 0.08 * (1 - strike), t * 0.9); // a whip in weapons.js's hands: its chain has its own spread and bend (wpnTurn)
         // the combs (v11.80.1, the person on a hingeshell curving: "the top part of the hingeshell comb does not sway with the hingeshell"): rigid
         // geometry in a group, so it cannot lag the way a chain does — it is swung at its root instead by the body's own turn and acceleration
         // (COMB_LAG, st.turn and st.acc from fx.js bodyPose, eased there), on top of the slow sweep it always had. A pair of long frontal appendages
@@ -3814,6 +3814,7 @@ const PARTS = {
       };
       return {
         anim: anim,
+        limbs: arms.length ? {style: W, arms: arms} : W === 'ram' ? {style: W, arms: arms, face: [H.w / 2, F.hy || 0, H.h, F.nose]} : whips ? {style: W, arms: arms, rig: whips} : null, // what weapons.js strikes with: the nodes that turn, and through them the drawn pieces; a ram's is the head's own front, half its width, its middle, its height and how far forward; a whip's is its chains
         rig: whips,
         reach: (W === 'spears' ? L * 0.45 : W === 'whips' ? L * 0.7 : W === 'combs' ? p.seg * p.n * 0.8 : H.l * 1.6) * ln,
         area: W === 'ram' ? 0 : H.w * H.l * 0.1 * wd,
