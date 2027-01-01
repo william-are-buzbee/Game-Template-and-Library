@@ -6,7 +6,7 @@ const fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..');
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
-js+='\nglobal.__dr={CK,DRIFT,STRAND,POP,DEFS,get TIDE(){return TIDE;},carcasses,spawn,removeCreature,creatures,schools,makeSchool,player,choose,V3,groundAt,cellOf,chunkIJ,'
+js+='\nglobal.__dr={CK,bodyExt,DRIFT,STRAND,POP,DEFS,get TIDE(){return TIDE;},carcasses,spawn,removeCreature,creatures,schools,makeSchool,player,choose,V3,groundAt,cellOf,chunkIJ,'
   +'updateCreatures,updateSchools,updatePlayer,finishPlayer,updateStates,get bodies(){return bodies;},get mode(){return mode;},mulberry,'
   +'at(x,z){player.pos.set(x,-30,z);cellsAround();},get t(){return t;},setT(v){t=v;},setClock(h){clockH=h;TIDE=tideAt(h);clockTick();}};';
 const tmp=path.join(require('os').tmpdir(),'tethys_drifters_'+process.pid+'.js');
@@ -32,7 +32,7 @@ console.log('the jelly');
 {clearAll();P.pos.set(SX+80,Y,SZ);hold();const j=X.spawn(ch,'jelly',X.V3(SX,Y,SZ),Math.random,{ent:-1});j.home.copy(j.pos);
   const dr=fish('darter',X.V3(SX+0.8,Y,SZ));const st0=X.POP.stung;
   const k=frames(60*10,()=>{P.pos.set(SX+80,Y,SZ);hold();if(j.feedAt!==dr&&dr.alive&&!(dr.paraT>0))dr.pos.set(j.pos.x+0.8,j.pos.y,j.pos.z);return j.feedAt===dr;});
-  check(k>=0&&dr.paraT>0&&X.POP.stung===st0+1,'a darter (0.6 m) at its bell is held, paralysed ('+(k/60).toFixed(2)+' s; a chance of '+X.DRIFT.p+' a '+X.DRIFT.scan+' s scan)');
+  check(k>=0&&dr.paraT>0&&X.POP.stung===st0+1,'a darter (0.35 m) at its bell is held, paralysed ('+(k/60).toFixed(2)+' s; a chance of '+X.DRIFT.p+' a '+X.DRIFT.scan+' s scan)');
   let near=1e9;const e=frames(60*(X.DRIFT.haul+1),()=>{P.pos.set(SX+80,Y,SZ);hold();if(dr.alive)near=Math.min(near,Math.hypot(dr.pos.x-j.pos.x,dr.pos.y-(j.pos.y-D.jelly.size*0.35),dr.pos.z-j.pos.z));return !dr.alive;});
   check(near<0.6,'it is drawn to the mouth under the bell (within '+near.toFixed(2)+' m)');
   check(e>=0&&Math.abs(e/60-X.DRIFT.haul)<1&&dr.gone,'and eaten whole at the haul\'s end ('+((e)/60).toFixed(1)+' s on)');
@@ -41,7 +41,7 @@ console.log('the jelly');
   check(k2<0,'digesting, it takes nothing for 20 s (a darter at its bell all the while)');X.removeCreature(d2);
   j.cool=0;const nd=X.spawn(ch,'needle',X.V3(j.pos.x+0.8,j.pos.y,j.pos.z),Math.random,{ent:-1});nd.hunger=0;nd.cool=1e9;
   const k3=frames(60*10,()=>{P.pos.set(SX+80,Y,SZ);hold();nd.pos.set(j.pos.x+0.8,j.pos.y,j.pos.z);return j.feedAt===nd;});
-  check(k3<0&&D.needle.size>D.jelly.size*X.DRIFT.take,'a needle ('+D.needle.size+' m, over '+(D.jelly.size*X.DRIFT.take).toFixed(2)+') it does not take');X.removeCreature(nd);
+  const nl=X.bodyExt(nd).hitB*2;check(k3<0&&nl>D.jelly.size*X.DRIFT.take,'a needle ('+nl.toFixed(1)+' m long, over '+(D.jelly.size*X.DRIFT.take).toFixed(2)+') it does not take');X.removeCreature(nd);
   P.pos.set(j.pos.x+0.8,j.pos.y,j.pos.z);hold();const pk=frames(60*3,()=>{P.pos.set(j.pos.x+0.8,j.pos.y,j.pos.z);hold();return P.stungT>0;});
   check(pk>=0&&j.feedAt===null&&!(P.paraT>0),'the player it stings, and does not hold');
   X.removeCreature(j);

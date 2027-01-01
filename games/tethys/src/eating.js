@@ -97,12 +97,12 @@ function corpseStep(c,dt,dp){const C=c.corpse,H=C.H,s=C.s,p=c.pos,v=c.vel,q=c.g.
   const gW=(LIMP.across/r*C.vt+LIMP.line)*C.vt,gE=GRAV*(1-sub)+gW*sub;v.y-=gE*dt; // its weight in the water is what sinks it at vt broadside on
   p.x=worldX(p.x+v.x*dt,2);p.y+=v.y*dt;p.z=worldZ(p.z+v.z*dt,2);
   // the ground: read under its middle, and under its ends and beside it once it is near
-  const gm=groundAt(p.x,p.z),R=H.R*s;C.g0=gm;let hit=false,lie=0,nx=C.nx,ny=C.ny,nz=C.nz;
-  if(p.y-R*2.2<gm){const d=Math.max(0.3,R*0.5);nx=gm-groundAt(p.x+d,p.z);nz=gm-groundAt(p.x,p.z+d);const nl=len3(nx,d,nz);nx/=nl;ny=d/nl;nz/=nl;C.nx=nx;C.ny=ny;C.nz=nz;
+  const gm=floorAt(p.x,p.z,p.y),R=H.R*s;C.g0=gm;let hit=false,lie=0,nx=C.nx,ny=C.ny,nz=C.nz;
+  if(p.y-R*2.2<gm){const d=Math.max(0.3,R*0.5);nx=gm-floorAt(p.x+d,p.z,p.y);nz=gm-floorAt(p.x,p.z+d,p.y);const nl=len3(nx,d,nz);nx/=nl;ny=d/nl;nz/=nl;C.nx=nx;C.ny=ny;C.nz=nz;
     const lx=Math.abs(sx*nx+sy*ny+sz*nz),lu=Math.abs(ux*nx+uy*ny+uz*nz),dl=fx*nx+fy*ny+fz*nz,dc=ux*nx+uy*ny+uz*nz,lf=Math.abs(dl)*0.5,m3=H.N/3;let deep=0;
     for(let i=0;i<3;i++){let bk=0,be=0,bd=-1e9; // the slice of the three that is lowest against the slope; the ground is read under that one alone
       for(let k=i*m3;k<(i+1)*m3;k++){if(C.gone>>k&1)continue;const a=H.a[k]*lx,b=H.b[k]*lu,g=Math.min(H.a[k],H.b[k])*lf,e=(Math.sqrt(a*a+b*b+g*g)*(1-H.box)+(a+b)*H.box)*s,d2=e-(H.z[k]*dl+H.cy[k]*dc)*s;if(d2>bd){bd=d2;bk=k;be=e;}}
-      if(bd<-1e8){BZ[i]=0;BD[i]=-1e9;continue;}const zi=H.z[bk]*s,cy=H.cy[bk]*s;BZ[i]=zi-H.zm*s;BD[i]=(groundAt(p.x+fx*zi+ux*cy,p.z+fz*zi+uz*cy)-(p.y+fy*zi+uy*cy))*ny+be;if(BD[i]>deep)deep=BD[i];if(i===0)lie-=be-cy*dc;else if(i===2)lie=(lie+be-cy*dc)/((H.z[H.N-1]-H.z[0])*s||1);} // lie: how steep its middle line is when it lies along the ground on its own side, thick end up
+      if(bd<-1e8){BZ[i]=0;BD[i]=-1e9;continue;}const zi=H.z[bk]*s,cy=H.cy[bk]*s;BZ[i]=zi-H.zm*s;BD[i]=(floorAt(p.x+fx*zi+ux*cy,p.z+fz*zi+uz*cy,p.y)-(p.y+fy*zi+uy*cy))*ny+be;if(BD[i]>deep)deep=BD[i];if(i===0)lie-=be-cy*dc;else if(i===2)lie=(lie+be-cy*dc)/((H.z[H.N-1]-H.z[0])*s||1);} // lie: how steep its middle line is when it lies along the ground on its own side, thick end up
     if(C.gone)lie=0;if(deep>0){hit=true;const I=L*L/10,zm=H.zm*s;let th=0,up=0; // each end or middle that is under lifts it, and turns it if it is an end: so it comes to lie along the slope
       for(let k=0;k<3;k++)for(let i=0;i<3;i++){const d2=BD[i]-up-th*BZ[i];if(d2<=0)continue;const l=d2/(1+BZ[i]*BZ[i]/I);up+=l;th+=l*BZ[i]/I;}
       const cap=2.5*dt,tc=clamp(th,-cap,cap);if(tc!==0){let ax=fy*nz-fz*ny,ay=fz*nx-fx*nz,az=fx*ny-fy*nx;const al=len3(ax,ay,az);if(al>1e-3)spinBody(p,q,zm,ax/al,ay/al,az/al,tc);}
@@ -110,7 +110,7 @@ function corpseStep(c,dt,dp){const C=c.corpse,H=C.H,s=C.s,p=c.pos,v=c.vel,q=c.g.
       p.x+=nx*lift;p.y+=ny*lift;p.z+=nz*lift;
       const vn=v.x*nx+v.y*ny+v.z*nz;if(vn<0){v.x-=nx*vn;v.y-=ny*vn;v.z-=nz*vn;}
       const sp=len3(v.x,v.y,v.z),k=sp>1e-6?Math.max(0,1-LIMP.mu*gE*ny*dt/sp):0;v.x*=k;v.y*=k;v.z*=k;}}
-  if(dp<c.nearR&&solidPush(p,Math.min(r,1.2),v,null,true)){const k=Math.exp(-3*dt);v.x*=k;v.z*=k;if(v.y>-0.05)hit=true;}
+  const y0=p.y;if(dp<c.nearR&&solidPush(p,Math.min(r,1.2),v,null,true)){const k=Math.exp(-3*dt);v.x*=k;v.z*=k;if(v.y>-0.05&&p.y>y0+1e-6)hit=true;} // v11.NNN: it lies on what pushes it up. What only holds it off sideways is no ground: to v11.487 a wall was, a wave's way down was not given to what lies on the ground, and each wave took a light body a little higher up the columns, 8 m in half a minute
   C.hit=hit?0.5:Math.max(0,C.hit-dt);if(C.hit>0)hit=true; // on the ground is half a second's fact: one that rocks on its end is not hanging in the water between two touches
   C.ground=hit;C.down=hit?C.down+dt:Math.max(0,C.down-dt*4);const tire=C.wave<LIMP.wake?clamp((C.down-LIMP.tire[0])/LIMP.tire[1],0,1):0;if(tire>0){const k=1/(1+tire*12*dt);v.x*=k;v.z*=k;}
   // its turning: onto the way it hangs as it sinks, or onto its flank on the ground; the ground stops it, the water slows it, a wave across it rolls it
@@ -140,7 +140,7 @@ function limpStep(c,dt){const C=c.corpse,b=c.b,H=C.H,s=C.s;if(!b.rigs)return;con
   for(const rig of b.rigs){if(!rig.mesh.visible)continue;for(const q of rig.chains){const P=q.pts,V=q.vel,R=q.restL,n=q.n,body=H.chain&&rig===b.rigs[0];if(q.of!==null&&q.sign<0)lkRoot(q,e,s); // what hangs from the end of it (longback.js)
       P[0]=e[0]*R[0]+e[4]*R[1]+e[8]*R[2]+e[12];P[1]=e[1]*R[0]+e[5]*R[1]+e[9]*R[2]+e[13];P[2]=e[2]*R[0]+e[6]*R[1]+e[10]*R[2]+e[14];
       if(q.mouth||q.gone||!V){for(let i=3;i<=n*3;i+=3){P[i]=e[0]*R[i]+e[4]*R[i+1]+e[8]*R[i+2]+e[12];P[i+1]=e[1]*R[i]+e[5]*R[i+1]+e[9]*R[i+2]+e[13];P[i+2]=e[2]*R[i]+e[6]*R[i+1]+e[10]*R[i+2]+e[14];}continue;}
-      const gv=body?C.vt*LIMP.armD*sub+GRAV*(1-sub):gA,h=n>>1,gr=near?C.g0-(C.nx*(P[0]-p.x)+C.nz*(P[2]-p.z))/Math.max(C.ny,0.2):0,gh=near?groundAt(P[h*3],P[h*3+2]):0,gt=near?groundAt(P[n*3],P[n*3+2]):0;let ux=e[8]*(R[3]-R[0]),uy=0,uz=0;
+      const gv=body?C.vt*LIMP.armD*sub+GRAV*(1-sub):gA,h=n>>1,gr=near?C.g0-(C.nx*(P[0]-p.x)+C.nz*(P[2]-p.z))/Math.max(C.ny,0.2):0,gh=near?floorAt(P[h*3],P[h*3+2],P[h*3+1]):0,gt=near?floorAt(P[n*3],P[n*3+2],P[n*3+1]):0;let ux=e[8]*(R[3]-R[0]),uy=0,uz=0;
       {const a=R[3]-R[0],d=R[4]-R[1],f=R[5]-R[2];ux=e[0]*a+e[4]*d+e[8]*f;uy=e[1]*a+e[5]*d+e[9]*f;uz=e[2]*a+e[6]*d+e[10]*f;const l=len3(ux,uy,uz)||1;ux/=l;uy/=l;uz/=l;}
       for(let k=1;k<=n;k++){const i=k*3,ox=P[i],oy=P[i+1],oz=P[i+2],l=q.rl[k-1]*s;let vx=V[i],vy=V[i+1]-gv*dt,vz=V[i+2];vx+=(wx-vx)*kw;vy-=vy*kw;vz+=(wz-vz)*kw;
         let x=ox+vx*dt,y=oy+vy*dt,z=oz+vz*dt;
@@ -148,7 +148,7 @@ function limpStep(c,dt){const C=c.corpse,b=c.b,H=C.H,s=C.s;if(!b.rigs)return;con
         if(rb>0&&k>1){const dx=x-p.x,dy=y-p.y,dz=z-p.z,a=clamp(dx*fx+dy*fy+dz*fz,z0,z1),qx=dx-fx*a,qy=dy-fy*a,qz=dz-fz*a,d=len3(qx,qy,qz);if(d<rb&&d>1e-4){const f=(rb-d)/d*0.5;x+=qx*f;y+=qy*f;z+=qz*f;}} // out of the trunk
         let dx=x-P[i-3],dy=y-P[i-2],dz=z-P[i-1],d=len3(dx,dy,dz)||1e-6;x=P[i-3]+dx*l/d;y=P[i-2]+dy*l/d;z=P[i-1]+dz*l/d;
         if(k>1){const m=(q.rl[k-2]*s+l)*(body?0.93:LIMP.chain);dx=x-P[i-6];dy=y-P[i-5];dz=z-P[i-4];d=len3(dx,dy,dz)||1e-6;if(d<m){const f=(m-d)/d*0.5;x+=dx*f;y+=dy*f;z+=dz*f;dx=x-P[i-3];dy=y-P[i-2];dz=z-P[i-1];d=len3(dx,dy,dz)||1e-6;x=P[i-3]+dx*l/d;y=P[i-2]+dy*l/d;z=P[i-1]+dz*l/d;}}
-        if(near){const f=(far&&k!==h&&k!==n?groundAt(x,z):k<=h?gr+(gh-gr)*k/h:gh+(gt-gh)*(k-h)/(n-h))+Math.max(q.rr[k-1]*s,0.02)*0.9;if(y<f){y=Math.min(f,Math.max(y,oy)+lim);x=ox+(x-ox)*0.25;z=oz+(z-oz)*0.25; // over the ground, which what lies on it drags on
+        if(near){const f=(far&&k!==h&&k!==n?floorAt(x,z,y):k<=h?gr+(gh-gr)*k/h:gh+(gt-gh)*(k-h)/(n-h))+Math.max(q.rr[k-1]*s,0.02)*0.9;if(y<f){y=Math.min(f,Math.max(y,oy)+lim);x=ox+(x-ox)*0.25;z=oz+(z-oz)*0.25; // over the ground, which what lies on it drags on
             dx=x-P[i-3];dy=y-P[i-2];dz=z-P[i-1];const nd=Math.sqrt(Math.max(0,l*l-dy*dy)),hd=Math.sqrt(dx*dx+dz*dz);if(hd<nd){let cx=dx,cz=dz,cl=hd;if(cl<l*0.05){cx=P[0]-p.x;cz=P[2]-p.z;cl=Math.sqrt(cx*cx+cz*cz);if(cl<1e-3){cx=1;cz=0;cl=1;}}const m=Math.min(nd-hd,lim*Math.min(1,5/n))/cl;x+=cx*m;z+=cz*m;}}} // a link come down on its end goes over, outward
         if(hold<1){x=ox+(x-ox)*hold;y=oy+(y-oy)*hold;z=oz+(z-oz)*hold;}
         P[i]=x;P[i+1]=y;P[i+2]=z;vx=(x-ox)/dt;vy=(y-oy)/dt;vz=(z-oz)/dt;const sp=len3(vx,vy,vz),cp=sp>8?8/sp:1;V[i]=vx*cp;V[i+1]=vy*cp;V[i+2]=vz*cp;if(sp>top)top=sp;}}}
@@ -327,7 +327,7 @@ const BIT_N=Q.tier==='low'?40:90,BITS=[];for(let i=0;i<BIT_N;i++)BITS.push({on:0
 let bitI=0,bitLive=0,bitNew=false,bitMesh=null,bitF=0;
 function bitTake(x,y,z,s,c){let b=null;for(let k=0;k<BIT_N;k++){const q=BITS[(bitI+k)%BIT_N];if(!q.on){b=q;bitI=(bitI+k+1)%BIT_N;break;}}if(!b){for(let k=0;k<BIT_N&&!b;k++){const q=BITS[(bitI+k)%BIT_N];if(q.on===3){b=q;bitI=(bitI+k+1)%BIT_N;}}}if(!b)return null; // all in use: one that is lying on the ground gives up its place, never one that is moving
   b.x=x;b.y=y;b.z=z;b.s=s;b.l=b.f=b.wd=1;b.r=c[0]*(0.85+Math.random()*0.3);b.g=c[1]*(0.85+Math.random()*0.3);b.b=c[2]*(0.85+Math.random()*0.3);b.age=0;b.gt=0;b.k=0.6+Math.random()*0.8;b.a=Math.random()*TAU;const u=Math.random()*2-1,h=Math.random()*TAU,r=Math.sqrt(1-u*u);b.ux=r*Math.cos(h);b.uy=u;b.uz=r*Math.sin(h);b.to=null;bitNew=true;return b;}
-function bitDrop(x,y,z,s,c,sp){const b=bitTake(x+(Math.random()-0.5)*s,y+(Math.random()-0.5)*s,z+(Math.random()-0.5)*s,s,c);if(!b)return null;b.on=1;b.vx=(Math.random()-0.5)*2*sp;b.vy=(Math.random()-0.3)*sp;b.vz=(Math.random()-0.5)*2*sp;b.w=1+Math.random()*3;b.life=14+Math.random()*16;b.gy=groundAt(b.x,b.z);return b;}
+function bitDrop(x,y,z,s,c,sp){const b=bitTake(x+(Math.random()-0.5)*s,y+(Math.random()-0.5)*s,z+(Math.random()-0.5)*s,s,c);if(!b)return null;b.on=1;b.vx=(Math.random()-0.5)*2*sp;b.vy=(Math.random()-0.3)*sp;b.vz=(Math.random()-0.5)*2*sp;b.w=1+Math.random()*3;b.life=14+Math.random()*16;b.gy=floorAt(b.x,b.z,b.y);return b;}
 function bitTo(x,y,z,s,c,o){const b=bitTake(x,y,z,s,c);if(!b)return;b.on=2;b.to=o;b.vx=x;b.vy=y;b.vz=z;b.w=0.5;b.gt=0.22+0.06*Math.min(8,mouthOf(o,BP).distanceTo(b));b.life=0.55+b.gt;} // vx..: where it set out from
 // a leaf that hangs out of a mouth and is drawn in, L long, over T seconds (v11.497, grazing.js). at: where along its lips, -1 to 1. vx: that; vy: how far it stands up
 function bitHang(o,L,T,c,at){const b=bitTake(o.pos.x,o.pos.y,o.pos.z,L,c);if(!b)return;b.on=4;b.to=o;b.vx=at;b.vy=0.25-Math.random()*0.4;b.vz=0.55+Math.random()*0.35;b.f=0.06;b.wd=0.15+Math.random()*0.06;b.life=T;b.w=5+Math.random()*3;}
@@ -347,7 +347,7 @@ function updateBits(dt){gulpFrame(dt);if(!bitLive&&!bitNew){if(bitMesh)bitMesh.v
       mouthOf(o,BP);const l=Math.sqrt(BM.x*BM.x+BM.z*BM.z)||1,sx=BM.z/l,sz=-BM.x/l,g=gapeOf(o)*0.42,u=clamp(b.age/b.life,0,1),v=clamp(u+0.035*Math.sin(b.age*b.w*2)*(1-u),0,1);sl=1-0.97*v*v*(1.6-0.6*v); // in by small pulls, the last of it quickest
       let dx=BM.x*b.vz+sx*b.vx*0.85,dy=Math.max(BM.y,-0.15)*b.vz+b.vy-0.12*Math.sin(b.age*b.w),dz=BM.z*b.vz+sz*b.vx*0.85;const q=1/(Math.sqrt(dx*dx+dy*dy+dz*dz)||1);dx*=q;dy*=q;dz*=q;const h=b.s*sl*0.5-b.s*0.06,k=g*(1.2-1.1*u);b.x=BP.x+BM.x*k+sx*b.vx*g+dx*h;b.y=BP.y+BM.y*k+dy*h;b.z=BP.z+BM.z*k+sz*b.vx*g+dz*h;leafAlong(dx,dy,dz);hang=true;}
     else if(b.on===1){const f=-0.16-0.45*Math.sqrt(b.s)*b.k*(b.f<1?0.6:1);b.vx+=(CURV.x+Math.sin(b.age*1.7+b.a)*0.06-b.vx)*kd;b.vy+=(f-b.vy)*kd;b.vz+=(CURV.z+Math.cos(b.age*1.3+b.a)*0.06-b.vz)*kd;b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt;b.a+=b.w*dt*0.5;
-      b.gt-=dt;if(b.gt<=0){b.gt=0.5;b.gy=groundAt(b.x,b.z);}if(b.y<b.gy+b.s*0.22){b.y=b.gy+b.s*0.22;b.on=3;b.age=0;}else if(b.age>90)b.on=0;}
+      b.gt-=dt;if(b.gt<=0){b.gt=0.5;b.gy=floorAt(b.x,b.z,b.y);}if(b.y<b.gy+b.s*0.22){b.y=b.gy+b.s*0.22;b.on=3;b.age=0;}else if(b.age>90)b.on=0;}
     else{if(b.age>b.life){const k=(b.age-b.life)/2.5;if(k>=1){b.on=0;continue;}s*=1-0.4*k;b.y-=b.s*0.45*dt/2.5;}} // it goes into the silt
     if(hang)_q.set(LEAF_Q[0],LEAF_Q[1],LEAF_Q[2],LEAF_Q[3]);else{const sn=Math.sin(b.a/2);_q.set(b.ux*sn,b.uy*sn,b.uz*sn,Math.cos(b.a/2));}BS.set(b.x,b.y,b.z);BW.set(s*sl,s*b.f,s*b.wd);_m.compose(BS,_q,BW);A.set(_m.elements,n*16);K[n*3]=b.r;K[n*3+1]=b.g;K[n*3+2]=b.b;n++;}
   bitLive=n;bitMesh.count=n;bitMesh.visible=n>0;if(n){bitMesh.instanceMatrix.needsUpdate=true;bitMesh.instanceColor.needsUpdate=true;}
@@ -364,7 +364,7 @@ const GULPS=[],GULP_N=Q.tier==='low'?5:10;let gulpLive=0,gulpLay=false; // gulpL
 function gulpShow(c,by){if(!c.g.visible||c.kind==='lab'||c.pos.distanceTo(player.pos)>EATEN.see)return;let src=c.lodMeshes&&c.lodMeshes.length?c.lodMeshes[0]:c.b.body;if(!SHARED_GEO.has(src.geometry))src=c.b.body;if(!SHARED_GEO.has(src.geometry)||c.corpse&&c.corpse.stage>0)return;
   let q=null;for(const g of GULPS)if(!g.on){q=g;break;}if(!q&&GULPS.length<GULP_N){q={on:0,m:new THREE.Mesh(src.geometry,src.material),by:null,age:0,T:0,x:0,y:0,z:0,qx:0,qy:0,qz:0,qw:1,s:1,len:0,gy:0,vx:0,vy:0,vz:0,n:1,k:0,lay:false,ox:0,oy:0,oz:0,cl:'',cr:0,cg:0,cb:0};q.m.visible=false;q.m.castShadow=false;scene.add(q.m);GULPS.push(q);}
   if(!q)for(const g of GULPS)if(!g.by&&(!q||g.age>q.age))q=g;if(!q)return;
-  const a=c.g.quaternion;q.m.geometry=src.geometry;q.m.material=src.material;q.by=by&&by.g?by:null;q.on=1;q.age=0;q.T=EATEN.gulp*clamp(0.8+c.def.size*0.35,0.8,2.2);q.x=c.g.position.x;q.y=c.g.position.y;q.z=c.g.position.z;q.qx=a.x;q.qy=a.y;q.qz=a.z;q.qw=a.w;q.s=c.g.scale.x;q.len=c.def.size;q.vx=c.vel.x;q.vy=c.vel.y;q.vz=c.vel.z;q.gy=groundAt(q.x,q.z);q.m.position.set(q.x,q.y,q.z);q.m.quaternion.copy(a);q.m.scale.setScalar(q.s);q.m.visible=true;gulpLive++;
+  const a=c.g.quaternion;q.m.geometry=src.geometry;q.m.material=src.material;q.by=by&&by.g?by:null;q.on=1;q.age=0;q.T=EATEN.gulp*clamp(0.8+c.def.size*0.35,0.8,2.2);q.x=c.g.position.x;q.y=c.g.position.y;q.z=c.g.position.z;q.qx=a.x;q.qy=a.y;q.qz=a.z;q.qw=a.w;q.s=c.g.scale.x;q.len=c.def.size;q.vx=c.vel.x;q.vy=c.vel.y;q.vz=c.vel.z;q.gy=floorAt(q.x,q.z,q.y);q.m.position.set(q.x,q.y,q.z);q.m.quaternion.copy(a);q.m.scale.setScalar(q.s);q.m.visible=true;gulpLive++;
   q.n=1;q.k=0;q.lay=gulpLay&&!!q.by;q.cl=cladeOf(c);bodyColor(c,FX_BODY);q.cr=FX_BODY[0];q.cg=FX_BODY[1];q.cb=FX_BODY[2];
   if(q.lay){const u=by.g.quaternion;_q.set(-u.x,-u.y,-u.z,u.w);BS.copy(c.g.position).sub(mouthOf(by,BP)).applyQuaternion(_q);q.ox=BS.x;q.oy=BS.y;q.oz=BS.z;_q.multiply(a);q.qx=_q.x;q.qy=_q.y;q.qz=_q.z;q.qw=_q.w;const g=gapeOf(by)||(by.def?by.def.size:1)*0.06;q.n=clamp(Math.ceil(c.def.size/(g*3)),2,4);q.T=0.35+q.n*0.35;fxScraps(c,c.pos,3);if(c.sub>0.5)bloodBurst(c.pos,2,q.cl,0.3);} // where it lies to the mouth, and to who has it
   else if(q.by){const r=headR(c)||c.def.size*0.12,g=gapeOf(by)||(by.def?by.def.size:1)*0.06;if(r>g*0.75){q.n=clamp(Math.ceil(r/g*2),2,5);q.T=0.45+q.n*0.5;}fxScraps(c,c.pos,3);if(q.n>1&&c.sub>0.5)bloodBurst(c.pos,2,q.cl,0.3);}} // wider than the mouth: held at it and taken in so many bites
@@ -375,7 +375,7 @@ function gulpFrame(dt){if(!gulpLive)return;gulpLive=0;for(const q of GULPS){if(!
         const h=q.len*0.42*(1-2.1*v);
       m.position.set(q.x+(BP.x+BM.x*h-q.x)*u,q.y+(BP.y+BM.y*h-q.y)*u,q.z+(BP.z+BM.z*h-q.z)*u);_q.set(q.qx,q.qy,q.qz,q.qw);const fx=2*(q.qx*q.qz+q.qw*q.qy),fy=2*(q.qy*q.qz-q.qw*q.qx),fz=1-2*(q.qx*q.qx+q.qy*q.qy),head=fx*BM.x+fy*BM.y+fz*BM.z<0;BW.set(0,0,1);BS.copy(BM);if(head)BS.multiplyScalar(-1);BQ.setFromUnitVectors(BW,BS);m.quaternion.copy(_q).slerp(BQ,u);m.scale.setScalar(q.s*z);}
     else{gulpLive++;const g=q.gy+q.len*0.12;if(q.age>40){q.on=0;m.visible=false;gulpLive--;continue;}q.vx+=(CURV.x-q.vx)*Math.min(1,2*dt);q.vz+=(CURV.z-q.vz)*Math.min(1,2*dt);q.vy+=(-0.28-q.vy)*Math.min(1,2*dt);
-      if(m.position.y>g){m.position.x+=q.vx*dt;m.position.y=Math.max(g,m.position.y+q.vy*dt);m.position.z+=q.vz*dt;const w=0.7*dt;BQ.set(0,0,Math.sin(w/2),Math.cos(w/2));m.quaternion.multiply(BQ);if((bitF&15)===0)q.gy=groundAt(m.position.x,m.position.z);}else if(q.age>34)m.position.y-=q.len*0.05*dt;}}}
+      if(m.position.y>g){m.position.x+=q.vx*dt;m.position.y=Math.max(g,m.position.y+q.vy*dt);m.position.z+=q.vz*dt;const w=0.7*dt;BQ.set(0,0,Math.sin(w/2),Math.cos(w/2));m.quaternion.multiply(BQ);if((bitF&15)===0)q.gy=floorAt(m.position.x,m.position.z,m.position.y);}else if(q.age>34)m.position.y-=q.len*0.05*dt;}}}
 // ---------- what is hard ----------
 const BARE=[];
 // the last of the flesh is gone (updateCarcass): what is hard stays where it lies for REMAIN.t. True if anything of it does

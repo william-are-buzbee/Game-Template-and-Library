@@ -958,6 +958,7 @@ function sample(x,z,out){
   if(fC>0&&flB>-1e8){const wf=smooth(60,10,h-flB);if(wf>0){cw=Math.max(cw,fC*wf);young=Math.max(young,fC*wf);wth=lerp(wth,4,fC*wf);fan=fC*wf;}} /* v11.396: broken flank, grey, whatever sea it was built in */
   let nlK=false,nlN=0,nlS=0,nlU=0,nlB=0;if(NL.on&&NL_OFF===0&&LF_C!==null&&x>LF_B[0]&&x<LF_B[2]&&z>LF_B[1]&&z<LF_B[3]){const L=lfHere(x,z);if(L.length){const g=lfAt(L,x,z,h);if(g.k>0){nlK=true;nlN=g.n;nlU=0.94;nlB=1;hSmooth+=0.5*(g.h-h);h=g.h;young=lerp(young,0.8,g.n);age=lerp(age,1.2,Math.max(g.n,g.m));wth=lerp(wth,1.2,Math.max(g.n,g.m));}}} /* v11.492: the lava falls (region.js LF), and what ran on from them; a delta lies over its end */
   if(nlL!==null&&nlL.n>0){const g=nlAt(nlL,x,z,h);if(g.k>0){if(nlN<g.n||!nlK){nlN=g.n;nlU=g.sub;nlB=g.bare;}nlK=true;nlS=g.sand; /* taken out at once: the reef's place, below, may ask for the ground again */ hSmooth+=0.5*(g.h-h);h=g.h;young=lerp(young,0.8,g.n);age=lerp(age,g.age,g.n);wth=lerp(wth,g.age,g.n);}}
+  let ccK=0;if(CC.on&&CC_OFF!==1&&x>CC_B[0]&&x<CC_B[2]&&z>CC_B[1]&&z<CC_B[3]){const g=ccAt(x,z,h);if(g>h){const k=smooth(0,4,g-h);hSmooth=lerp(hSmooth,g,k);h=g;ccK=1;young*=1-k;const o=lerp(CC.age,CC.soil,smooth(0,6,h));age=lerp(age,o,k);wth=lerp(wth,o,k);gone*=1-k;lime*=1-k;if(k>0.5)ws=-1e4;}} // v11.NNN: the column coast (region.js CC): the turf on it, and the mass inside it. It cooled on land, so it is no pillow lava, though the open sea's floor is where half of it stands
   // ---- the conditions ----
   const f=out||new Float32Array(NF),light=smooth(-150,-10,h);
   const flow=clamp((lerp(0.4,0.2+0.6*upW,isl)*(0.55+0.45*shelfEdge)+0.8*pass)*(1-0.85*lag),0,1); // v11.58: the wake fades to the basin's steady 0.4 past the island (v11.102: the sill's gap and its jet, 0.95, went with the sill)
@@ -973,6 +974,7 @@ function sample(x,z,out){
   sub=Math.max(sub,rimK); // bare rock: the rim band (v11.280: and to v11.279 ours' dikes' crests and the collapse's blocks)
   if(h>0.5)sub=Math.max(sub,0.3);
   if(nlK){const q=h<-2?nlN>0.3?1:0:nlN;sub=lerp(lerp(sub,0.12,nlS),nlU,q);lime=lerp(lerp(lime,NL.pale,nlS),-0.5-0.5*nlB,q); /* under water sand or black, nothing between: half of each is neither, and drew a brown line along the foot */} // v11.492: lime under 0 is new lava (FI)
+  if(ccK&&h<0)sub=Math.max(sub,0.92);
   if(bare>0)sub=Math.max(sub,0.9*bare); // a seamount's summit is bare rock (the sill's summits', v11.58, are the model's seamounts' since v11.102)
   if(h<RF.top&&h>RF.land[3]){const w=reefPlace(x,z);if(w>0){const up=reefLand(x,z,h,sub,nut,young)*(nlK?w*(1-nlN):w);if(up>0){h+=up;if(!(lime<0))lime=Math.max(lime,RF.lime*smooth(0.15,0.8,up));sub=Math.max(sub,0.92*smooth(0.1,0.5,up));}}} // v11.404: the reef has built here since the sea came up to where it stands (v11.492: a lime under 0 is new lava, and stays it)
   let os=0;if(h<OS.band[0]&&h>OS.band[1]&&OS.on&&!OS_OFF&&NL_OFF===0){os=osPlace(x,z);if(os>0){const g=osLand(h,x,z,os);h=g.h;if(!(lime<0))lime=Math.max(lime,g.lime);sub=lerp(sub,g.sub,g.k);}} // v11.446: the shore of the last ice age: its cliff, its platform, its reef's lime
@@ -1597,6 +1599,7 @@ const WOOD_WIND={ridge:[0.55,0.75],back:[0.2,0.5,0.8,1]}; // v11.299 (LAND.md "T
 const _wd={site:0,r:0,dev:0,bog:0,cl:0,hi:0,dry:0,cov:0,wind:0,c:new Float64Array(3)}; // woodAt's by-products: the site's share without the rain (the open ground's turf, chunks.js terrainColor), the rain index, the development and the bog (v11.294, AGE_D), the cloud band's share and the share over the inversion; the dryness the crown's colour reads and the cover (v11.298: woodForm reads both; dry only where o is asked and there is cover) (v11.296: WOOD_Z's bands, for every land point the ground cover reads, chunks.js landW), the crown's colour (v11.293, WOOD_Z: the trees')
 function woodAt(x,z,h,sl,f,o,k){
   let c=0,r=0,g=0.5,n=0.5,ww=0,dv=f[FI.age];_wd.site=0;_wd.r=0;_wd.dev=dv;_wd.bog=0;_wd.cl=0;_wd.hi=0;_wd.dry=0;_wd.wind=0;
+  const ccw=CC.on?ccWood(x,z):1; // v11.NNN: none on the column coast's rim, nor under its wall (columns.js)
   if(h>WOOD.spray[0]){ww=smooth(0.2,0.8,clamp((f[FI.expo]-0.25)/0.75,0,1)); // the windward face: sample()'s expo on land is 0.25 + 0.75 × the record's aspect to the wind
     // v11.477: the lift by the height the flank had before its valley was cut (relCut): the air climbs the flank, not the valley's floor, so a floor cut far into the wet side is as wet as the ridges over it (Waipi'o, Waimanu); the spray, the cloud and the inversion by the ground's own height
     {const W=WOOD_WIND,sp=smooth(WOOD.spray[0],WOOD.spray[1]+WOOD.spray[2]*ww,h);_wd.wind=ww*Math.max(smooth(W.ridge[0],W.ridge[1],f[FI.rel]),smooth(W.back[0],W.back[1],sp)*(1-smooth(W.back[2],W.back[3],sp)));} // v11.299: the wind's load — the windward face's ridges and the spray belt's back (sp: the spray's let-up, 0 at its reach's foot, 1 past it)
@@ -1605,7 +1608,7 @@ function woodAt(x,z,h,sl,f,o,k){
     _wd.r=r;dv=Math.min(dv,lerp(D.slip[0],D.slip[1],smooth(D.slipS[0],D.slipS[1],sl)))+lerp(D.rain[0],D.rain[1],smooth(D.rainR[0],D.rainR[1],r));_wd.dev=dv; // v11.294: the development (AGE_D); the rain index for every land point above the spray's reach since (to v11.293 only where the site took a tree)
     const bg=smooth(D.bog[0],D.bog[1],dv)*smooth(D.bogS[0],D.bogS[1],sl)*smooth(D.bogR[0],D.bogR[1],r);_wd.bog=bg;
     c=smooth(WOOD.spray[0],WOOD.spray[1]+WOOD.spray[2]*ww,h)*smooth(WOOD.slope[0],WOOD.slope[1],sl)*smooth(WOOD.heat[0],WOOD.heat[1],f[FI.heat]);
-    _wd.site=c*smooth(D.turf[0],D.turf[1],dv);if(c>0){
+    _wd.site=c*smooth(D.turf[0],D.turf[1],dv);c*=ccw;if(c>0){
       g=fbm(x*0.013+5,z*0.013+71,2);c*=smooth(WOOD.r[0],WOOD.r[1],r+0.22*(g-0.5))*smooth(D.wood[0],D.wood[1],dv)*(1-D.bogK*bg);}} // the gaps at ~70 m: a closed canopy where it is wet, a mosaic where it is not; v11.294 the development's cover, and a bog's open ground
   if(o){if(c>0){n=fbm(x*0.07+3,z*0.07+9,2); // the crowns, ~14 m
       o[k]=c;const A=AGE_D;o[k+1]=WOOD.H*(0.45+0.55*smooth(0.45,0.85,r))*(1-0.45*smooth(1100,1900,h))*lerp(A.hLo,1,smooth(A.hUp[0],A.hUp[1],dv))*(1-A.oldK*smooth(A.old[0],A.old[1],dv))*c*(1+WOOD.rough*2*(n-0.5));o[k+2]=0.82+0.36*n; // shorter where it is dry and where the cloud forest is stunted; v11.294 on young ground and on old leached ground (AGE_D)
