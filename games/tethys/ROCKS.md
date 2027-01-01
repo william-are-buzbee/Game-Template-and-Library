@@ -94,6 +94,79 @@ What makes such a cradle in the world is a **slump**: a piece of a young volcano
 
 Only on a volcano that is still building and is big enough (`rgSlumpy`: m168 alone today). The old islands' shores are reef, and are as they were.
 
+## Built: new lava in the sea (v11.492)
+
+The person, 31 Dec 2026: *"I also think basalt underwater (especially to make the area where the lava flowed down more interesting, assuming that's where the basalt would be) is a great idea too."* It is where it would be: the big island's south arm (m168's), 17 km of shore whose lava is some 16 years old. Before, it was a low red shore with
+a smooth slope under it.
+
+**Four things, in the order lava does them** (region.js `NL`, the ground; lava.js `NLR`, what lies on it):
+
+1. **It builds the shore out.** Each mouth of a tube makes a fan, a **delta** is three to five of them: a bench 5 to 9 m over the sea (a spring tide here is 4.5), black, its edge broken straight. Pieces of the edge have fallen in (Kīlauea's bench at East Laeʻapuki: 26 ha, of which 18 fell in one day in November 2005), or have sunk a step and stopped.
+2. **What shatters lies in front**, as steep as loose rock can: the **front**, 35 to 40° (Moore and others 1973; ours 37). A fan stands no nearer a drop than its front needs to lie on.
+3. **What comes out under the water runs on**, a **tongue**: 25 to 52 m wide, 5 to 8 thick, 117 to 342 long, round on the back and 70° at the nose. The ground itself leads it (`nlWalk`: the way down, a stride at a time), so it goes round a rise and into a hollow. More than half of a flow in 2018 ended under the water; so does ours.
+4. **Between two, the old floor is left**, a trough, and the sand gathers there. That pale line is what gives a tongue its outline.
+
+**What lies on them, cut, and large:** slabs of the top flows hanging out over the surf; blocks at the front's foot, up to 9 m; stacks and arches (9 to 25 m off Kona); and a **tube** in a few of the tongues, a trough in the ground with the crust put back over it in lengths, one of them fallen in, sand on the floor and dark
+inside. A body 2.4 m across swims every one from end to end (`test/basalt.js`).
+
+**Pillows are what says "lava stopped here".** The ground has no cut faces, so a tongue's front with nothing on it was a dark slope, from 25 m off no different from black sand. Pillows 2.4 to 5 m through are heaped at each nose (`nlPile`) and lie along both sides (`nlSide`): two to five together at the foot, two in five of them hung over the brink, then 9 to 40 m with none, or it is a hem. More and larger toward the nose: it is the last to stop. A little pale dust lies on a level back and not on the faces (`NL.dust`; it is in the ground's own paint, and costs nothing).
+
+**It goes where a reef does not do well.** The first run along the arm laid 14 deltas and took 271 of the 667 big reef shapes there, 41%. Lava does bury reefs, but these are the best thing on that shore. So a place is asked, as it was before the lava, how well a reef does over the ground the delta would cover (`reefAt`'s own answer, where the reef's blocks would stand: `NL.reef.pot`). Over more than 30% of it, the lava came down somewhere else (`nlChoose`), and a tongue stops 6 m short of such ground (`nlMake`). **One place in eight is let be** (`reef.meet`): its tongues run on up to 110 m in among the reef and stop there. That leaves 8 deltas and 34 tongues, none of them west of x −14,200, where the reef is best. It took 54 of the 667 shapes, 8.1%: 22 at the place that is meant to (3.3%), 32 everywhere else (4.8%). 174 others stand where none did, on the older tongues' backs and on slopes the lava left gentler: the arm has 786 now.
+
+**Why it is bare, and where it is not.** Coral takes new lava within decades. So the front is bare because it still moves, the tongue's side because it is steep, the bench because the surf scours it. About half the tongues were laid down some centuries before the rest (`tongue.old`), and coral stands on *their* backs, 44% of them covered between 8 and 22 m, with the raw black beside it.
+
+**Why it reads where the pillars did not.** Each piece ends against something else: the bench against the sea, the tongue against sand, the stack against the sky. Nothing is a band across a hill, and there are few pieces, each big. The black is `ROCK.lava`, a blue-grey at 0.14: under that the faces stop showing.
+
+**A delta is made from ground that knows nothing of it** (`NL_OFF`): what keeps its answers, the old shore's grid and the reef's, is left out while one is being made, or it would hold the shore with the lava in one player's world and without it in another's, by which of the two swam there first. The far land showed it, by one triangle.
+
+**To give another young coast the same,** add it to `NL.coasts`: the island, and from which angle of its record to which. The north arm (angle 3.5 to 4.0) is the next one; the person's word first. `NL.on=false` is the ground without any.
+
+**Tried and dropped.** Pillows in a row round a nose: a necklace. A bench 2 to 8 m high: drowned at a spring tide. Blocks all of one size at the foot: gravel.
+
+**Not done.** The arm's crest is still drawn as mud from about 250 m down, 16 years old or not: that is the rule for how deep mud lies, asked everywhere, and not part of this. Fields of flat rope lava on the bench, ledges inside a tube, and steam: none tried.
+
+## Built: the lava falls (v11.492)
+
+The person, 31 Dec 2026, on being offered the great cliff with black lava down it as a landmark: *"And I like your idea about the mountain with black lava, and I look forward to it."* The cliff is the big island's west wall (m168's), 490 m high where the great fall comes over it and 650 at the far one.
+
+**Where it is from.** Kīlauea's scarps, Pūlama Pali and Hōlei Pali, from four of the USGS's pictures (public domain):
+
+| picture | what it gave |
+|---|---|
+| Pūlama Pali, 4 October 2012, from the air | the outline: narrow at the lip, islands of green with a point at the top, the strands one again at the foot |
+| the same, 6 March 2012 | a strand's sides stand higher than its middle; it opens into a fan |
+| the same, 4 November 2016 | a few long lobes over the sheet, each stopped at another height, and the hard edge of black on green |
+| the same, 5 April 2012 | a row of islands (kīpuka) in one flow, no two alike |
+
+**It is one black shape from the crater to the sea.** That is what makes it known from 4 km. Four things carry it:
+
+1. **Width, not number.** The great fall is a skirt: 230 m to a side at the lip, 540 at the foot. The islands are cut out of it. (The first build was a few strands of 30 m each laid on the wall: from 3 km, hairs.)
+2. **The same lava goes on.** From the foot it crosses the plain, 1.7 km, over the older red-brown flow, and builds a delta where it meets the sea: one large hand, a smaller one grown together with it for part of its way, and a stub, the coves between of different depths, and tongues below. It is `NL`'s delta, given its own fingers (`LF.delta`, `hands`). Three of one length at even angles were a bird's foot.
+3. **The wall behind it is lighter.** Black on a dark grey cliff has no edge at 4 km: the haze gives the two the same grey (measured: 87 against 91 of 255). So the old wall about each fall is rust where it is dry and moss down its seeps (`LF.old`), and less of it the farther from the fall. The wall is old flows, one on another, and water comes out along the top of one and stains it on its way down: so each ledge has streaks of its own, broad under its brow and thinning. Streaks that ran from the rim to the foot were stripes of paint. The ground's lava is a fifth as light as the darkest of them. From 3 km out the haze sets how dark the lava looks, and its own tone hardly counts; what counts is how light the wall is.
+4. **The cone it came out of stands black against the sky** (`cone`, `lfCone`). At 4.6 km at noon the lava measured 93, 101, 110 and the bare cliff 91, 100, 112; a perfect black would be 85. So neither blacker lava nor more width can part them there, and the only thing truly lighter is the sky.
+
+**The cone** is after Puʻu ʻŌʻō on Kīlauea: cinders as steep as they lie (32 degrees), higher on the side the wind laid them (194 m over its crater, 98 on the other), broken open where the lava ran out, the rim ragged there. It stands 640 m behind the lip. It is cut into fifteen sides, and its ground is flat between the same points its crust is drawn on, two and a half metres under, so the two never cross. The lava starts in its crater; before it had a cone it came from nowhere. `cone:null` takes it away, and the flow then comes from 1.5 km inland.
+
+**By hand, and by rule.** The three places are chosen (`LF.falls`). The rest follows from the ground: the line is walked up from the lip and down from the foot by the fall of the land (`lfLine`), and all else is told along that line, in metres run and metres to the side. A fourth fall is one line of the table.
+
+**Two parts, as with all rock here.** The ground is raised and black (region.js `LF`, `lfAt`), so plants, bodies, the map and the far land have it. Where the line bends, a place on the inner side is near more than one length of it, and the lava there is the highest of theirs (`lfOn`, `LF_N`); by the nearest alone the flow tore along the middle of the bend, by up to 14 m. On the face lies the crust, cut (lavafalls.js):
+
+- **Long faces.** A ring of points every 50 to 86 m down the face, seven across. Every face is one colour, lighter the more it leans back, for a glassy skin takes the sky; on the level, in the full light, it is as dark as the flow it lies on. Its black is the arm's: at half of that a wall in shade was a hole.
+- **Sides raised, where they are free.** Where two strands lap there is no lip, or the seam is a spike.
+- **Tongues,** four on the great fall, which stopped at different heights, round at the end and dark under it. They come out of the skin over 150 m: sooner, and each begins with a bright bar across the strand.
+- **Fingers that never got down,** thinning to a point on the bare wall.
+- **Feet that end round,** each strand's where it stopped, 70 to 165 m out on the plain, over the flow that went on. All ending on one line, they were the hem of a cloth.
+- **The flow's edge on the plain** is a low wall of its own crust, 36 m of it, laid over where the black ground ends (`lfEdge`). Colour is told at the ground's points, 18 m apart in the far regions, so an edge that is only colour is a staircase there; this one runs clean at every distance. Nothing grows on the strip it covers.
+- **The crust begins where the wall is steep.** A cliff's edge may step down first; over the step there is only the flow.
+
+**The hollow.** The head of the great fall is a crust whose core ran out from under it: 170 m long, some 120 wide, 30 to 45 m from the wall to the roof. In at the arch, out at the hole where its roof fell in. Red-brown inside, as such tubes are: the gas that ran through burnt the iron. A body 8 m across goes in and out with three metres to spare (`test/lavafalls.js`).
+
+**One crust for every distance.** The horizon draws the near crust's own triangles (`lfHz`), so nothing changes shape as it comes near. It is made in slices, as the horizon's land is: whole, it was a stall of a fifth of a second the first time the island came in range.
+
+**Tried and dropped.** Strands built of short lengths with a lip under each: a caterpillar. Strands that stop on the wall with a square foot: they look cut. Hulls whose planes were taken from three corners of a long twisted face (`nlBox`): wedges with no end, up to 10 km of rock nobody saw; `lfBox` goes by the face's own plane. A delta of seven fingers side by side: a lid on the sea. A cone with a small crater: a tent. A thread of glowing lava and steam: not built, it is cold.
+
+**Not done.** Columns; the headlands; rope lava and small forms on the crust. At 10 m it is large plain faces and an edge.
+
 ## Built: the ground drawn as ground (v11.400)
 
 The person, 27 Dec 2026, shown their own five places without slabs and without grain: *"I actually really enjoy the smoothed out and new looking underwater areas"*; *"it's going to feel like a scuba diving game now"*. On grain: *"the grain is simply looking odd for this game, so we best just leave it off for now."*

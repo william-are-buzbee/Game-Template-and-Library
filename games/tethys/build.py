@@ -124,6 +124,8 @@ if '--test' in sys.argv:
     SIDE.append((['test/joints.js'], {}, 16)); SIDE.append((['test/joints.js'], {'TIER': 'low'}, 16)); SIDE.append((['test/eyes.js'], {}, 6)); SIDE.append((['test/eyes.js'], {'TIER': 'low'}, 6))
     SIDE.append((['test/patch.js'], {}, 9))
     SIDE.append((['test/flows.js'], {}, 12))  # v11.477
+    SIDE.append((['test/basalt.js'], {}, 9))  # v11.492
+    SIDE.append((['test/lavafalls.js'], {}, 9))  # v11.492
     # v11.93.4: SHARD=k/n runs the k-th of n parts, dealt as build.js deals them: longest first to the part with the fewest seconds, ties low
     SH = re.match(r'^(\d+)/(\d+)$', os.environ.get('SHARD', ''))
     if os.environ.get('SHARD') and not (SH and 1 <= int(SH.group(1)) <= int(SH.group(2))):
