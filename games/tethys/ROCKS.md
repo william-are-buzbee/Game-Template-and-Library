@@ -225,9 +225,15 @@ Of the three live volcanoes one has all three, on one arm of its two. The big is
 2. **Under the sea:** a column of milk from each great mouth up to the face, widening as it climbs, billowing; the milk lying under the face, with the light in it; short pale columns over the middling mouths that give out on the way; and strings of bubbles over all of them.
 3. **On the ground:** a skin of low flakes, crust or white mats by the heat; the mouths, low bosses with a dark throat; blocks of loosened lava, black, with the crust on what of them looks up.
 
+4. **On the land** where the same crack comes ashore: thin steam, leaning far over with the wind, gone in twenty metres. From low over the sea the milk itself cannot be seen past a few hundred metres (at 500 m and 3 m up it lies at less than half a degree, a line thinner than the picture's own), so the steam is what tells a boat where to go.
+
 **One flow moves all of it** (`ventFlow`): the steady current along the shore, the tide's stream, and the wind's drag on the top. So the columns lean the way the trails go, and both turn with the tide.
 
-**In the milk you see milk:** the water's clearness falls to an eighth in the heart of it (`ventHaze`).
+**In the milk you see milk:** the water's clearness falls to a seventh in the heart of it (`ventHaze`). What lights the milk has come through water, so a low sun's orange leaves it pale and not yellow (`vtL`).
+
+**What the heat does by itself to what lives there** (nothing new was made to live there, and nothing is hurt yet). The cinder comes, three of them, since its row asks for a heat of 0.06 and up. The picker could be there a third of the time; the ortho's row for vents comes to three in a thousand. The basker would have had a tenth of an animal at 24 m down, which was wrong, and its row is now the deep's. No body is warmed: above 60 m the sea's temperature is one number (`TEMP.top`, 27 degrees) and the heat is read only under that (`tempAt`), so an arrow over a mouth is as warm as one off it.
+
+**Not done.** No harm from the heat or the sour water, which is the person's to ask for. No name, no sign on the map. The bare ring has smooth ground with nothing on it, as the bare ground has everywhere.
 
 ## Built: the ground drawn as ground (v11.400)
 

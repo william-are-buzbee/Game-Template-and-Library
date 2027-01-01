@@ -18,3 +18,32 @@
 - *Dropped:* the brown water over heat (a smoker's, and these are not smokers).
 - *Used as they are:* the sound of bubbling, and the marine snow's answer to heat.
 - *Kept for the deep stages, and not seen here:* the chimney with its plume of grey points, the tube plumes, the hair, the mats in tufts, the limpet, and the basker. All are held below 60 m now.
+
+**What the heat does by itself to what lives there.** Three cinders come, by their own row (heat of 0.06 and up), and nothing else does. The basker would have had a tenth of an animal at 24 m down; its row is now the deep's, below 60 m, so it has none. An arrow's body is not warmed: above 60 m the sea's temperature is one number, 27 degrees, over a mouth and off it.
+
+**What moved.** Only that shore. 60,000 places asked in both versions, half over the whole world: all that changed lie in x -15974 to -15799, z 23546 to 23744, and none of the world's half did. The ground itself by 0.2 m up and 0.6 m down at the most.
+
+**What it cost.** What the GPU is asked is counted, and is exact; the times were taken on a busy machine.
+
+| | before | now |
+|---|---|---|
+| a frame under water among them, high: draws, triangles | 240, 1.20M | 230, 1.14M |
+| AIRROW
+| LOWROW
+| programs made at the boot | 65 | 68 |
+| programs made in play on meeting them | 0 | 0 |
+| the world's load | 2.69 s | 2.82 s |
+| a point of the world asked, over the whole of it | 1.76 µs | 1.77 µs |
+| added to one cell there (four have them), low tier | | 25 ms, in slices |
+
+It draws less because the coral that stood there is gone.
+
+**Checked.** test/vents.js, new (11 checks: one place and no other, the mouths' depth and lines, the field without an edge, no coral and no lime, the same twice, nothing with the switch off). TESTSROW
+
+**Not checked:** played by hand; frames a second and the GPU's own time; the sound; the whole suite, which is CI's.
+
+**Known, and left.**
+
+- From low over the sea at 500 m the milk cannot be seen, only the steam on the shore. It lies flat, at half a degree, and is thinner than a line of the picture.
+- Yellow crust under 15 m of green water is a pale green-grey, and the yellow shows only close by.
+- At slack water the trails shrink to spots, for there is no flow to draw them out.
