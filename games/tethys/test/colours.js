@@ -2,13 +2,14 @@
 // 2. On a clear evening the haze along the ray has taken less than the sun has over the sky (e^11.5) at every height, so the disc keeps its brightness to the horizon; in thick air it does not. 3. A low sun's light is the
 // yellow-orange clear air leaves, not red. 4. A cloud is lit from below by pale floors alone: the atoll's sand, none of the first coast's black sand and lava, soft at its edge. 5. A bark has its own colour, no leaf's tint on
 // it, and a wood's barks are one family. 6. An underside is lit by what lies below it: the sea in the column coast's cave, soil on the land, and the one goes over into the other without a step.
-// 7. Under a low sun the shade is lit by the sky, as light as noon's or a little more; noon, dusk, night and an eclipse are as they were. In --test.
+// 7. Under a low sun the shade is lit by the sky, as light as noon's or a little more; noon, dusk, night and an eclipse are as they were.
+// 8. Rust lies in the land's hollows and on some faces of its stones, never on a slope, a rise or young lava. 9. The columns are the other cliffs' basalt. 10. The clear shallows are the half step to what clear sea passes, and the deep is what it was. In --test.
 'use strict';
 const fs=require('fs'),path=require('path'),os=require('os');
 const ROOT=path.join(__dirname,'..');
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
-js+='\nglobal.__C={MIST_P,SKY,camera,uSunG,sunGlare,SUN_R,CREST,SUN_DISC,HAZE,CLOUD_H,CLOUD_T,SKYC,LAG,LAG_N,LAG_DATA,lagGlow,sample,sampleH,WOOD_BARK,woodCols,WOOD_C,BARK_GLSL,BELOW,belowStep,wmFill,WM_N,WM_A,WM_I0,WM_J0,WM_T,airShade,twilAt,smooth,STARL,RUST,loadChunkNow,chunks,ckey,cellOf,rocksGen,CCR,ROCK};';
+js+='\nglobal.__C={MIST_P,SKY,camera,uSunG,sunGlare,SUN_R,CREST,SUN_DISC,HAZE,CLOUD_H,CLOUD_T,SKYC,LAG,LAG_N,LAG_DATA,lagGlow,sample,sampleH,WOOD_BARK,woodCols,WOOD_C,BARK_GLSL,BELOW,belowStep,wmFill,WM_N,WM_A,WM_I0,WM_J0,WM_T,airShade,twilAt,smooth,STARL,RUST,loadChunkNow,chunks,ckey,cellOf,rocksGen,CCR,ROCK,WCOL,wcolAt,SUB_COL,SHORE_SAND};';
 const tmp=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'tethys-colours-')),'bundle.js');fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
 const log=console.log;console.log=()=>{};console.warn=()=>{};require('./stub.js');require(tmp);console.log=log;
 const Z=global.__C;let fails=0;const ok=(c,m)=>{log((c?'  ok   ':'  FAIL ')+m);if(!c)fails++;};
@@ -59,4 +60,8 @@ const lin=v=>v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4),lch=c=>{const r=li
 {const F=lch(Z.ROCK.flow),C=Z.CCR,q=['side','ent','top'].map(k=>lch(C[k])),old=[[0.66,0.685,0.72],[0.78,0.755,0.70],[0.70,0.68,0.61]].map(lch);
   ok(q.every(c=>Math.abs(c[0]-F[0])<0.1&&c[1]<0.03),'the columns\' sides, their upper third and their tops are the other cliffs\' basalt, lightness '+q.map(c=>c[0].toFixed(2)).join(', ')+' against '+F[0].toFixed(2)+' (to v11.498 '+old.map(c=>c[0].toFixed(2)).join(', ')+')');
   ok(C.cut[0]*1.5<C.side[0]*0.6&&C.sky[0]/C.sky[1]<0.45,'and a joint still reads: the line under the upper third is '+(C.cut[0]*1.5/C.side[0]*100).toFixed(0)+'% as light as the side, a column that sees no sky '+(C.sky[0]/C.sky[1]*100).toFixed(0)+'% of one that sees all');}
+// 10. the clear shallows
+{const was=[[0,[0.10,0.46,0.58]],[20,[0.10,0.42,0.52]],[60,[0.09,0.34,0.40]]],all=[[0,[0.08,0.43,0.62]],[20,[0.08,0.39,0.56]],[60,[0.07,0.31,0.45]]];
+  ok(was.every(([d,c],i)=>c.every((v,k)=>Math.abs(Z.wcolAt(d)[k]-(v+all[i][1][k])/2)<0.006)),'the water at 0, 20 and 60 m is half-way from what it was to what the audit\'s picture had: hue '+was.map(([d])=>lch(Z.wcolAt(d))[2].toFixed(0)).join(', ')+' (it was '+was.map(e=>lch(e[1])[2].toFixed(0)).join(', ')+', the picture '+all.map(e=>lch(e[1])[2].toFixed(0)).join(', ')+')');
+  ok(JSON.stringify(Z.WCOL.slice(3))==='[[150,[0.07,0.26,0.36]],[250,[0.05,0.2,0.32]]]','at 150 m and deeper it is what it was');const sd=lch(Z.SUB_COL[1]),bc=lch(Z.SHORE_SAND.reef);ok(sd[1]<0.085&&Math.abs(sd[2]-bc[2])<15,'the reef\'s sand is one sand under water and on the beach, hue '+sd[2].toFixed(0)+' and '+bc[2].toFixed(0)+', chroma '+sd[1].toFixed(3)+' and '+bc[1].toFixed(3)+' (it was '+lch([0.70,0.66,0.48])[1].toFixed(3)+' and '+lch([0.80,0.75,0.60])[1].toFixed(3)+')');}
 log(fails?'colours: '+fails+' FAILED':'colours: all ok');process.exit(fails?1:0);

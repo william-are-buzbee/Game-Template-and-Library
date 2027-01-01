@@ -93,7 +93,8 @@ as rock and how much of it is rock, and each pixel is the one or the other: wher
 map for cheap 3×3 lookups. `genChunk` is a generator run under a per-frame budget in `manageChunks()`. Chunk seams: positions
 are computed from integer grid indices so they match exactly. `terrainColor` (by substrate, young rock, lime in clear bright
 water, sulfur at the fissure, the seagrass beds, the shore by height, bare rock on steep ground) is shared with the far terrain; `waterColor`
-(world.js: by the floor's depth, toward silt with turbidity, brown in the plume; the plankton's green left it in v11.81) fills the water map.
+(world.js: by the floor's depth, `WCOL`, toward silt with turbidity, brown in the plume; the plankton's green left it in v11.81) fills the water map. **The clear shallows (v11.NNN; the person, 1 Jan 2027: "the half version"):** `WCOL`'s first 60 m are
+half-way from the grey-green they were to what clear sea passes, hue 226 → 233 at the surface and 218 → 230 over 60 m, and the reef's sand under it (`SUB_COL`, `SHORE_SAND.reef`) is less yellow, so a lagoon's floor is a pale turquoise and not mint. 150 m and deeper are as they were; where the sea is fed the plankton's tint lies over it and the bays have hardly moved.
 
 **The plankton** (v11.81, PLANKTON.md §3–4, §7, §12; world.js the plankton section, far.js the maps, scene.js the fog block). The water's own
 life is a field, never organisms: a standing stock C in mg/m³ of pigment, in three kinds — green (the greens' ancestor: bright, shallow, fed),
@@ -511,7 +512,7 @@ sand from −4, a dark wet band across the wave zone (−1.6 to 1.2), the dry st
 it is steep, `steep`; to v11.463 from 6 to 18 and never whole, so old islands were cream to 20 m and pale to the top); the slope→rock
 lerp still applies on top. **v11.305 (LAND.md "The strand"):** the sand is what the shore is made of, by the surface's age (`SHORE_SAND`:
 `FI.age` over 4.6–5.6, log₁₀ years, a noise of ±0.4 moving the line): a young coast's own basalt, black `[0.25,0.24,0.23]`, an old one's
-the fringing reef's carbonate `[0.80,0.75,0.60]`; wet ×0.62–0.68, dry ×1.12–1.06 of it. To v11.304 olivine green everywhere `[0.58,0.62,0.40]`
+the fringing reef's carbonate `[0.80,0.7525,0.6325]` (v11.NNN: less yellow, with the sand under water; `[0.80,0.75,0.60]` before); wet ×0.62–0.68, dry ×1.12–1.06 of it. To v11.304 olivine green everywhere `[0.58,0.62,0.40]`
 (v11, PLANET: "basalt sheds green sand", which is Papakōlea's exception, not the rule), and under the band's olive film the strand read as
 turf to the water. The rock above the spray zone is dark basalt `[0.27,0.26,0.25]`. **Its rust (v11.NNN; world.js `RUST`; the person, 1 Jan 2027: keep it, less of it, only in hollows and on stones):** iron
 rusts where water stands on it and the soil is old. `terrainColor` says how far a spot is open old ground (`RUST_K`: none on fresh lava, under a crust, a bog, litter or the reef's sand, half under turf, none on a slope), and the near ground (chunks.js `buildTerrain`) lays
