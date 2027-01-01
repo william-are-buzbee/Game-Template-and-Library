@@ -100,11 +100,13 @@ const CARB={base:-1000,A:30,sp:320,k:0.75};
 // before them, dry at low water. h: the ridge over the reef's top, the ground behind it, m (the tide's highest is TIDE_A1); rg: the ridge, from the edge in, and its half width, m; bch: the beaches' breadth, m; len: the noise
 // along the rim that says where they are, m; on: the share of it bare in the wind and out of it; hoa: the channels' noise, m, and half width of it; sea, lag: the edges, shares of the rim's half width, and their wobble
 const MOTU={h:[7.8,6.2],rg:[62,30],bch:64,len:1700,on:[0.40,0.62],hoa:[520,0.035],sea:[0.24,0.1],lag:[-0.42,0.28]};
-// the height over the reef's top at a point of the rim: lx, lz in the record's frame, rw its warped radius, rr and W the ring's and its half width, sc the record's scale, rn a noise of the flat (-1..1), wind -1 in the lee to 1, top the reef's top (m)
-function motuH(lx,lz,rw,rr,W,sc,rn,wind,top,ns){const K=MOTU,up=smooth(-8,-1,top),flat=lerp(1.5,0.8,up)*rn;if(up<=0)return flat;
-  const k=rr/Math.max(rw,1)*sc,px=lx*k,pz=lz*k,n=fbm(px/K.len+13+ns,pz/K.len+41,2),th=lerp(K.on[1],K.on[0],smooth(-0.2,0.9,wind)),on=(n-th)*9;if(on<=0)return flat; // px, pz: the place on the ring beside it, so that what is asked there is the same across the rim
-  const w1=vnoise(px/190+7,pz/190+ns)-0.5,w2=vnoise(lx*sc/70+3,lz*sc/70+ns)-0.5,M=W*sc,sea=(K.sea[0]+2*K.sea[1]*w1)*M+14*w2,lag=(K.lag[0]-K.lag[1]*Math.min(1,on))*M+30*w2,q=(rw-rr)*sc,hoa=(Math.abs(vnoise(px/K.hoa[0]+71,pz/K.hoa[0]+ns)-0.5)-K.hoa[1])*K.hoa[0];
+// the height over the reef's top at a point of a rim, all in metres: px, pz the place on the crest's line beside it, so that what is asked there is the same across the rim; q how far outside that line it is; M the rim's half width; x, z the point;
+// rn a noise of the flat (-1..1), wind -1 in the lee to 1, top the reef's top, ns the reef's seed. An island's (islandH) and a bank's (region.js rgPlat)
+function motuH(px,pz,q,M,x,z,rn,wind,top,ns){const K=MOTU,up=smooth(-8,-1,top),flat=lerp(1.5,0.8,up)*rn;if(up<=0)return flat;
+  const n=fbm(px/K.len+13+ns,pz/K.len+41,2),th=lerp(K.on[1],K.on[0],smooth(-0.2,0.9,wind)),on=(n-th)*9;if(on<=0)return flat;
+  const w1=vnoise(px/190+7,pz/190+ns)-0.5,w2=vnoise(x/70+3,z/70+ns)-0.5,sea=(K.sea[0]+2*K.sea[1]*w1)*M+14*w2,lag=(K.lag[0]-K.lag[1]*Math.min(1,on))*M+30*w2,hoa=(Math.abs(vnoise(px/K.hoa[0]+71,pz/K.hoa[0]+ns)-0.5)-K.hoa[1])*K.hoa[0];
   const D=Math.min(sea-q,q-lag,on*220,hoa);if(D<=0)return flat;const a=(sea-q-K.rg[0])/K.rg[1],H=K.h[1]+0.6*rn+(K.h[0]-K.h[1])*Math.exp(-a*a/2);return lerp(flat,H,smooth(0,K.bch,D));}
+function motuR(R,lx,lz,rw,rr,W,rn,wind,top){const s=R.sc,k=rr/Math.max(rw,1)*s;return motuH(lx*k,lz*k,(rw-rr)*s,W*s,lx*s,lz*s,rn,wind,top,R.ns);} // in a record's own frame: rw its warped radius, rr and W its ring's and half width
 const REEF_LEE={D:50,F:120000}; // v11.128 (analysis_archipelago §3.3, §5 #9; v11.127's law): a reef's crest under the sea in its own lee by D·(1 − e^(−fetch/F)) m, the fetch the run of its own shallows upwind — Saya de Malha's west 50–55 m behind 230 km of bank, an atoll's lee a few metres; the platform's (region.js RG_PL_K.leeD, leeF) and the atolls' rims and the barriers alike
 // the condition fields, by index in sample().f
 const FI={sub:0,flow:1,expo:2,nut:3,turb:4,young:5,heat:6,shel:7,rel:8/* 0.5 flat, 1 a crest, 0 a gully; on land under 0 in a deep valley (REL, v11.477) */,age:9,lime:10,cut:11,pil:12,wth:13},NF=14; // age (v11.294, LAND.md "The ground's age"): log10 of the years the ground's surface has stood
@@ -790,7 +792,7 @@ function islandH(R,x,z,o,plx,plz){
     rimK=smooth(R.rimR-rW,R.rimR-rW*0.3,rw)*smooth(R.rimR+rW,R.rimR+rW*0.3,rw);
     const mm=R.rimM?rgAng(R.rimM,a):1;if(R.rimM)rimK*=mm;
     if(rimK>0)rimA=smooth(0.3-0.15*rwe,0.62-0.15*rwe,0.5+0.5*(an?anT(an,5,aw):angN(caw,saw,2.4,77+ns))); // v11.148: the passes' noise only on the rim's band — off it rimK is 0 and everything that reads rimA is multiplied by it (o.pass a zero either way; o.rimA itself, which nothing reads, is 0 off the band where it was the noise) // v11.123: the arc of the rim inside another's lagoon is none (region.js rgMargins)
-    if(rimK>0){const rn=(fbm(lx*0.02+5+ns,lz*0.02+3,2)-0.5)*2,rc=R.patch?(R.rimH-rdL)+motuH(lx,lz,rw,R.rimR,rW,R.sc,rn,rwe,R.rimH-rdL,ns):(R.rimH||0)+2.5+3.5*rn;h=lerp(h,rc,rimK*rimA);h-=3*(1-rimA)*rimK;}
+    if(rimK>0){const rn=(fbm(lx*0.02+5+ns,lz*0.02+3,2)-0.5)*2,rc=R.patch?(R.rimH-rdL)+motuR(R,lx,lz,rw,R.rimR,rW,rn,rwe,R.rimH-rdL):(R.rimH||0)+2.5+3.5*rn;h=lerp(h,rc,rimK*rimA);h-=3*(1-rimA)*rimK;}
     if(mm<1)h=lerp(h,R.lagH,(1-mm)*smooth(R.rimR-rW*1.6,R.rimR-rW*0.4,rw)*smooth(R.rimR+rW*1.6,R.rimR+rW*0.4,rw));} // rimH (v11.102): the reef's top today, the model's (an atoll awash at 0, a drowned one under); ours none, so +2..+6
   // a high island's barrier reef (v11.121, region.js rgCap): a cap of reef over the ground by max — the lagoon inside the ring (the land stands above
   // it), the crest awash with islets where the noise is high and passes where it is low (an atoll's rim's), outside a wall and the fore-reef down
@@ -800,7 +802,7 @@ function islandH(R,x,z,o,plx,plz){
     inK=smooth(br-bw*0.4,br-bw*1.6,rw),crK=smooth(br-bw,br-bw*0.3,rw)*smooth(br+bw,br+bw*0.3,rw),ra=smooth(0.3-0.15*be,0.62-0.15*be,0.5+0.5*(an?anT(an,5,aw):angN(caw,saw,2.4,77+ns)));
     const bm=R.rimM?rgAng(R.rimM,a):1,ck=crK*bm,bl=(1-bm)*smooth(br-bw*1.6,br-bw*0.4,rw)*smooth(br+bw*1.6,br+bw*0.4,rw); // v11.123: one margin; the lagoon's features
     let rp=ra,dp=0;if(R.vly){const pw=smooth(0.2,0.6,_vy.m);rp=ra*(1-pw);dp=1.5*R.vly.ic*pw*ck;} // v11.151: a pass where a master's channel meets the reef (its depth the channel's), the lagoon's floor vlyLag's
-    const c=lerp(lerp(rw<=br?lerp(bt-14,R.vly?vlyLag(R,B,x,z,n1,rw,br,be):lagoonM(x,z,apronF(B.lag+1.5*n1,bt,br-bw*0.4-rw,apronW(B.r,be),x,z),B.top),inK):bt-14-(rw-br)*B.s,bt+motuH(lx,lz,rw,br,bw,R.sc,n1,be,bt,ns),ck*rp)-3*(1-rp)*ck-dp,B.lag,bl);
+    const c=lerp(lerp(rw<=br?lerp(bt-14,R.vly?vlyLag(R,B,x,z,n1,rw,br,be):lagoonM(x,z,apronF(B.lag+1.5*n1,bt,br-bw*0.4-rw,apronW(B.r,be),x,z),B.top),inK):bt-14-(rw-br)*B.s,bt+motuR(R,lx,lz,rw,br,bw,n1,be,bt),ck*rp)-3*(1-rp)*ck-dp,B.lag,bl);
     const lr=rw<=br&&inK>0?LGR[0]:0;if(c>hSmooth)hSmooth=c;if(c>h){const u=smooth(0,LAG_FE.d,c-h),v=Math.max(ck,smooth(LAG_FE.d*4,LAG_FE.d*12,c-h));h=c;lag=inK*u;rise=lr;rimK=ck*u;rimA=rp;lime=lerp(lime,1,v);gone*=1-v;}} // v11.400 (LAG_FE): the fill thins to nothing against the rock that stands out of it
   // a seamount's summit (v11.102; the sill's summits' rule of v11.58): swept bare by the current over its upper 200 m, the ooze lying only in
   // the hollows of a noise; R.bare is the summit's height
