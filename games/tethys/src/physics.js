@@ -73,6 +73,15 @@ function addFloraSolids(ch,f,m,x,y,z,inst,soft){ // soft: a swaying plant — it
 // component. extra: a chunk not yet in the grid (used while it is being generated). Pads: a body whose centre is above the
 // disc's centre is set down on it (within a short reach, so a body bobbing just over a pad, or a pad rising under one,
 // sticks) and `lastPad` says so; a body below is kept under it. A pad seen from the side is nothing.
+// whether a ball is in a solid: what solidPush would push it out of (pads apart), and nothing pushed; and those of a cell being built that a ball meets, for one that asks again and again round the same spot (v11.489: a cell's skin asks some hundred thousand times, coral.js rcFit)
+function solidHit(s,x,y,z,r){const t=s.t;if(t===2)return false;
+  if(t===3||t===4){const dx=x-s.x,dy=y-s.y,dz=z-s.z,bb=s.br+r;if(dx*dx+dy*dy+dz*dz>=bb*bb)return false;
+    if(t===4){const pl=s.pl;for(let q=0;q<48;q+=4)if(pl[q]*x+pl[q+1]*y+pl[q+2]*z-pl[q+3]>=r)return false;return true;}
+    const mi=s.mi,m=s.m,a=mi[0]*dx+mi[3]*dy+mi[6]*dz,b=mi[1]*dx+mi[4]*dy+mi[7]*dz,c=mi[2]*dx+mi[5]*dy+mi[8]*dz,l=len3(a,b,c);if(l<1e-6)return true;const u=a/l,v=b/l,w=c/l;return (l-1)*len3(m[0]*u+m[3]*v+m[6]*w,m[1]*u+m[4]*v+m[7]*w,m[2]*u+m[5]*v+m[8]*w)<r;}
+  let sx=s.x,sy=s.y,sz=s.z;if(t===1){const ex=s.x2-s.x,ey=s.y2-s.y,ez=s.z2-s.z,l2=ex*ex+ey*ey+ez*ez;if(l2>1e-6){const u=clamp(((x-s.x)*ex+(y-s.y)*ey+(z-s.z)*ez)/l2,0,1);sx+=ex*u;sy+=ey*u;sz+=ez*u;}}const R=s.r+r,d2=(x-sx)**2+(y-sy)**2+(z-sz)**2;return d2<R*R&&d2>=1e-6;}
+function solidsNear(ch,x,y,z,r,L){L.length=0;const mg=ch.solidR+r;if(!ch.solids.length||x<ch.x0-mg||x>ch.x0+CELL+mg||z<ch.z0-mg||z>ch.z0+CELL+mg)return L;
+  const i0=clamp(Math.floor((x-r-ch.x0)/HB),0,HN-1),i1=clamp(Math.floor((x+r-ch.x0)/HB),0,HN-1),j0=clamp(Math.floor((z-r-ch.z0)/HB),0,HN-1),j1=clamp(Math.floor((z+r-ch.z0)/HB),0,HN-1);
+  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const B=ch.hash[j*HN+i];if(B)for(let k=0;k<B.length;k++)if(solidHit(B[k],x,y,z,r)&&L.indexOf(B[k])<0)L.push(B[k]);}return L;}
 let lastPad=null,contactK=0; // contactK: what the pushes since it was last cleared moved a point out of — 1 a soft plant, 2 rock or a hard thing (the player clears it, audio.js reads it)
 // noPad: ignore pads (the camera).
 function solidPush(p,pad,vel,extra,noPad,own){ // own (v11.52): only extra's hash — a cell placing its flora must not read what neighbours happen to be loaded (DESIGN Determinism; test/pool.js found the wisp placed differently by arrival order)
