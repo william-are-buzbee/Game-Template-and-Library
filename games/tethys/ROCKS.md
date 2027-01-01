@@ -368,3 +368,25 @@ Agreed 27 Dec 2026 (*"As for 1 and 2, yes. I agree"*): the shelf, the small clif
 - Limestone in air is all new sand and rubble: no atoll stands high enough today to have caves and pits.
 - Green sand (Papakōlea's) needs a cone at the shore: with step 3's vents.
 - The coats of the animals (`coatClassAt`) read their own classes, not this rule. To bring together when play reads the ground.
+
+## Built: the rust chimneys (v11.NNN, the first group)
+
+The second of the four kinds of vent (the person's words are above). One group of nine in five stands, 1 to 3 m tall, at (-15964, 23786), 70 to 77 m down, where the reef's foot ends on m171's black lava. Nobody placed it: it is on the same crack as the hot springs, 160 m from their middle and 50 m below them.
+
+**Why there, in one rule.** It is the springs' crack; **how deep it opens decides what comes out of it** (region.js `RV`, `vtSeep`). Above some 30 m the gas leaves the water, and that is the milk. Under some 60 m the weight of the sea holds the gas in, so there is nothing white and no smoke: the water has come a long way through the rock, has left its sulphur in it, seeps out hot and not boiling (36 degrees against the sea's 25), and carries iron. Iron water rusts where it meets the sea, and sets at once. So each mouth builds a tube round itself, and it grows. The further down the crack, and the older the crack, the weaker the seep: that is the rust gardens, and they are to ask the same question of the same crack.
+
+**The same field** (`rvHeat`, into `FI.heat`): 0.28 at most, at a chimney's foot, and so under the 0.3 from which everything that lives on sulphur begins; a faint warmth along the crack; and 11 m round all of it enough (0.1) to stop the reef. So from the outside in: reef, a bare black ring, mats, chimneys.
+
+**An outline first** (rust.js `rvBuild`, block record k 14). There is little light at 75 m. So they are dark, leaning, two or three joined at the foot, broken open at the top in a few horns round a dark throat, with one side spout on the tallest, and one that fell: its stump, and down the slope the three lengths it broke in. Six or seven sides and seven rings to one, 100 to 130 faces. The foot spreads and goes half a metre into the ground at every corner. From the slope beside them they stand black against the open water.
+
+**The rust on them** is where it is fresh: round the lips, in runs down from there, and on what looks up. It is not lit to save it. Red is weaker at 75 m and not gone in this sea: the daylight that gets there has kept about 0.65 of its red against its blue (the sea's own table, atmosphere.js `SPECTRAL`), and 10 m more of water to the eye takes 8 in a hundred. Paint of four parts red to one and a half of green is therefore a dull orange from 10 m, and from 40 m only its dark is left. After dark it is the light an animal carries that shows it, from about 5 m.
+
+**The mats** are the ground's own colour, as the springs' crust is (`rvGround`, asked by vents.js `vtGround` under 46 m): thin and brown at their edge and in their gaps, orange within, round each foot and trailing down the slope, where what falls out of the water goes. They are what lives on the iron itself.
+
+**The water over them** is warm and clear. It is seen by what it bends (`RV_WARM`): the picture behind it, a few pixels off, and a little light and dark in thin wisps going up. Nothing else is drawn of it, and on the low setting, which keeps no copy of the picture to bend, nothing at all. In it a few flakes of rust that did not stay, rising, carried down the current, sinking (`RV_FLK`). Both are made within 95 m of the eye and under water, and moved wholly in the vertex shader.
+
+**What lives there:** the mats. By its own row the cinder may come (from 0.06), and the place is so small that it is 0.08 of an animal; nothing else answers to 0.28. The white and yellow tufts of the sulphur mats (flora.js `mat`) began at 0.18 and would have grown here; they begin at 0.3 now.
+
+**The old chimney** (flora.js `chimneyGeo`, 11 m, and its plume of grey points, chunks.js `addPlume`) is a black smoker, and there are to be none. Nothing of it is used here and it grows nowhere (it wants 0.45 of heat, under 60 m). To be taken out with the next round.
+
+**Not done.** One group only, until it has been seen. Two or three to a volcano are meant, on m165 and m168 as well.
