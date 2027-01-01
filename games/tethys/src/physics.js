@@ -134,6 +134,7 @@ function solidPush(p,pad,vel,extra,noPad,own){ // own (v11.52): only extra's has
         }
       }
     }
+    if(CC.on&&ccBody(p,pad,vel))moved=true; // v11.NNN: the column coast's (columns.js)
     if(!moved)break;any=true;
   }
   return any;
@@ -275,7 +276,7 @@ const SWAY=0.5;
 // velocity its chains take whole, SIM.dv; the turn and the stroke still lag by SWAY. Every other rig's hold is 0, as before.
 const SIM={shapes:[],self:null,ch:null,vx:0,vy:0,vz:0,hold:0,take:0,jump:false,dvx:0,dvy:0,dvz:0,dR:new Float64Array(9)},JOINT_SOFT=0.2; // the joint limit's ramp width in cos: 0.55 -> 0.75 is 57 -> 41 degrees
 const CPT={x:0,y:0,z:0},CHAIN_V=40; // CHAIN_V: m/s a chain's point moves at about its root, at most
-function chainGround(x,z){const ch=SIM.ch;return ch&&x>=ch.x0&&x<ch.x0+CELL&&z>=ch.z0&&z<ch.z0+CELL?ch.h(x,z):groundAt(x,z);}
+function chainGround(x,z,y){const ch=SIM.ch;return ch&&x>=ch.x0&&x<ch.x0+CELL&&z>=ch.z0&&z<ch.z0+CELL?CC.on?ccStand(x,z,y,ch.h(x,z)):ch.h(x,z):floorAt(x,z,y);}
 function simChain(c,e,s,dt){
   const P=c.pts,V=c.vel,R=c.restL,n=c.n;if(dt<1e-4)return;
   // rest in world; the rest's own velocity (the body moving, the swim pose) is what the drag is measured against, so a
@@ -313,7 +314,7 @@ function simChain(c,e,s,dt){
   // contact: ground, solids, bodies; the lengths again; then the bodies once more so the last word is the contact's
   let touch=0;const S=SIM.shapes,along=gw>0&&SIM.self.armS>0.3; // along: back along the body at speed, whose own way through the rock and off the ground is theirs
   const contact=(solids)=>{for(let k=k0;k<=n;k++){const i=k*3,r=c.r[k-1];let x=Q[i],y=Q[i+1],z=Q[i+2];
-    if(!along){const gh=chainGround(x,z)+r;if(y<gh)y=gh;}
+    if(!along){const gh=chainGround(x,z,y)+r;if(y<gh)y=gh;}
     if(solids&&!along){CPT.x=x;CPT.y=y;CPT.z=z;solidPush(CPT,r,null,null);x=CPT.x;y=CPT.y;z=CPT.z;}
     for(let m=0;m<S.length;m++){const w=S[m];const cd=len3(w.cx-x,w.cy-y,w.cz-z);if(cd>w.br+r)continue;
       const ex=w.bx-w.ax,ey=w.by-w.ay,ez=w.bz-w.az,l2=ex*ex+ey*ey+ez*ez;let qx=w.ax,qy=w.ay,qz=w.az;
