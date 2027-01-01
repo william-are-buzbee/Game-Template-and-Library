@@ -821,12 +821,13 @@ const STARVE_T=1.2; // cycles past hunger 1 before the body dies of it (the 1.2 
 // (updateCreatures); with the prey ahead the chase goes on and commits as before. A prey faster than PIVOT.fast of the hunter's speed leaves the circle by
 // itself and is chased; past PIVOT.max s of turning (a prey circling it) it swims out on its heading for PIVOT.out s, the pass, and comes again
 const PIVOT={k:1.5,fast:0.5,crawl:0.2,stand:2,rate:3,max:4,out:1.2};
-function pivots(c,tg,tpos,dist,dt){const d=c.def;
+// A point has to be brought to bear (v11.NNN, weapons.js wpnBears): with one it goes on turning until the line is right and there is room in front of it for the rush, and backs off for that room
+function pivots(c,tg,tpos,dist,dt){const d=c.def,W=d.strike?wpnWired(c):null,pt=!!W&&W.side>0;
   if(c.pivotT<0){c.pivotT=Math.min(0,c.pivotT+dt);c.face=null;T3.set(0,0,1).applyQuaternion(c.g.quaternion);T2.copy(c.pos).addScaledVector(T3,20);seekTurn(c,T2,d.speed,dt,2.2);return true;} // the pass: out on its heading
   const tv=tg===player?player.vel:tg.vel,R=d.speed/((d.turnYaw||d.turn||2)*(c.turnK||1)); /* v11.264: the circle it would swim round the prey is a yaw */
-  if(tv.length()>PIVOT.fast*d.speed||dist>PIVOT.k*R+noseD(c)||mouthAhead(c,tpos,STRIKE.face)){if(c.pivotT>0)c.face=null;c.pivotT=0;return false;}
+  if(tv.length()>PIVOT.fast*d.speed||dist>PIVOT.k*R+noseD(c)+(pt&&c.pivotT>0?PIVOT.stand:0)||(pt?wpnBears(c,W,tg,c.pivotT>0):mouthAhead(c,tpos,STRIKE.face))){if(c.pivotT>0)c.face=null;c.pivotT=0;return false;}
   c.pivotT=(c.pivotT||0)+dt;if(c.pivotT>PIVOT.max){c.pivotT=-PIVOT.out;c.face=null;return true;}
-  c.face=tpos;const sd=noseD(c)+PIVOT.stand;T2.copy(c.pos).sub(tpos);const l=T2.length()||1;T2.multiplyScalar(sd/l).add(tpos);seek(c,T2,d.speed*PIVOT.crawl,dt,3);return true;}
+  c.face=pt?c.strikeP:tpos;const sd=noseD(c)+PIVOT.stand;T2.copy(c.pos).sub(tpos);const l=T2.length()||1;T2.multiplyScalar(sd/l).add(tpos);seek(c,T2,d.speed*PIVOT.crawl,dt,3);return true;}
 // the commit (v11.92; v11.184): the lunge locked on the point aimed, its least gap to the skin reset; a lunge from a hover (the pivot) starts where the nose points
 function commit(c,tg){const d=c.def;c.commitT=STRIKE.dur;c.gapMin=1e9;c.chaseT=0;c.pivotT=0;aimAt(c,tg,c.lungeP||(c.lungeP=V3()),true);c.st.strike=1;
   const v=c.vel.length();if(v<d.speed*0.5){T3.set(0,0,1).applyQuaternion(c.g.quaternion);c.vel.copy(T3).multiplyScalar(v);}}
@@ -857,9 +858,9 @@ function updateHunter(c,dt){
       const S=d.strike,W=wpnWired(c);c.biteT-=dt; // W (v11.NNN, weapons.js): its weapon as it is drawn — it strikes with that, and what is below for the rest is not asked
       if(W&&c.strikeT>0){c.st.strike=1;if(W.ph!==3||c.strikeT>dt)c.strikeT-=dt;c.face=c.strikeP;seekTurn(c,c.strikeP,S.speed,dt,4,STRIKE.steer);if(c.strikeT<=0){c.face=null;if(!c.bit)missed(c,tg);else c.biteT=d.biteCD||1.5;}} // the rush runs until the claws have shut (weaponsStep): on the prey (c.bit) or on water
       else if(c.strikeT>0){c.strikeT-=dt;c.st.strike=1;c.face=c.strikeP;seekTurn(c,c.strikeP,S.speed,dt,4,STRIKE.steer);if(!c.bit&&landsOn(c,tg)){c.bit=true;c.face=null;landBite(c,tg);}if(c.strikeT<=0){c.face=null;if(!c.bit)missed(c,tg);else c.biteT=d.biteCD||1.5;c.grab=null;}} // the strike is the commit (v11.92): a burst at the point aimed, the steering low (updateCreatures, STRIKE.steer), the bite on contact (landsOn); none by its end is a miss
-      else if(c.tellT>0){c.tellT-=dt;c.st.tell=Math.min(1,c.st.tell+dt/S.tell*1.5);c.vel.multiplyScalar(1-3*dt);c.face=W&&W.side>0?wpnLine(c,W,tg,S.speed,dt):tpos;if(c.tellT<=0){c.strikeT=S.dur+(W?WPN.rush:0);c.bit=false;c.face=null;if(W)wpnAim(c,W,tg,S.speed,c.strikeP||(c.strikeP=V3()));else aimAt(c,tg,c.strikeP||(c.strikeP=V3()));}}
+      else if(c.tellT>0){c.tellT-=dt;c.st.tell=Math.min(1,c.st.tell+dt/S.tell*1.5);c.vel.multiplyScalar(1-3*dt);c.face=W&&W.side>0?wpnLine(c,W,tg,S.speed,dt):tpos;if(c.tellT<=0){c.strikeT=S.dur+(W?WPN.rush:0);c.bit=false;c.face=null;if(W){wpnAim(c,W,tg,S.speed,c.strikeP||(c.strikeP=V3()));const v=c.vel.length();if(v<d.speed*0.5){T3.set(0,0,1).applyQuaternion(c.g.quaternion);c.vel.copy(T3).multiplyScalar(v);} /* as a lunge does (commit): from a hover it starts where the nose points, not backwards */}else aimAt(c,tg,c.strikeP||(c.strikeP=V3()));}}
       else if(pivots(c,tg,tpos,dist,dt))c.grab=null; // a slow prey beside it: it stops and turns (v11.184, PIVOT)
-      else{const k=burstK(c,dt)*chaseK,near=dist<reachOf(c,tg)*(S.range||1.6)&&(!W||wpnRuns(c,W,tg,S)),pt=W&&W.side>0&&near?wpnAim(c,W,tg,S.speed,c.strikeP||(c.strikeP=V3()),S.tell):null;if(!pt)aimAt(c,tg,T2);seekTurn(c,pt||T2,d.speed*k,dt,2.2*k);c.grab=null; // pt: a point is brought to bear before it is cocked
+      else{const k=burstK(c,dt)*chaseK,near=dist<reachOf(c,tg)*(S.range||1.6)&&(!W||wpnRuns(c,W,tg,S)&&wpnRoom(c,W,tg,S)),pt=W&&W.side>0&&near?wpnAim(c,W,tg,S.speed,c.strikeP||(c.strikeP=V3()),S.tell):null;if(!pt)aimAt(c,tg,T2);seekTurn(c,pt||T2,d.speed*k,dt,2.2*k);c.grab=null; // pt: a point is brought to bear before it is cocked
         if(near&&c.biteT<=0&&ahead(c,pt||tpos,pt?WPN.line:STRIKE.face)){c.tellT=S.tell;c.st.tell=0;c.chaseT=0;if(W)wpnBegin(c,S.tell);}}
       if(c.strikeT>0)c.grab=(c.b.rigs&&dist<armReach(c,tg,1.3))?tg:null;
     }
