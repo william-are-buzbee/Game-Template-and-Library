@@ -28,16 +28,17 @@
 
 | | before | now |
 |---|---|---|
-| a frame under water among them, high: draws, triangles | 240, 1.20M | 230, 1.14M |
-| from the air over the sea, 120 m up, high | 241, 1.78M | 235, 1.76M |
-| under water, low | 146, 592k | 135, 564k |
+| a frame under water among them, high: draws, triangles | 240, 1.20M | 228, 1.14M |
+| from the air over the sea, 120 m up, high | 241, 1.78M | 231, 1.76M |
+| under water, low | 146, 592k | 132, 570k |
+| bytes sent to the GPU a frame: under water high, from the air, under water low | 78, 55, 52 KB | 110, 55, 66 KB |
 | programs made at the boot, high / low | 65 / 64 | 68 / 67 |
 | programs made in play on meeting them | 0 | 0 |
 | the world's load | 2.69 s | 2.82 s |
 | a point of the world asked, over the whole of it | 1.76 µs | 1.77 µs |
 | added to the making of a cell there (four have them), in slices | | up to 20 ms, and 1,300 to 5,200 triangles of ground |
 
-It draws less because the coral that stood there is gone. The draws, triangles, programs and load were counted before the crust became the ground's own colour, and are to be counted again; the row for a cell is as it is now.
+Counted again on the springs as they are now, against the branch they stand on. It draws less because the coral that stood there is gone. The bytes are up by more than a tenth under water, and not by the springs, which send none (their water and steam move in the shader): other animals come in place of the coral's, and a kind of schooling fish more in sight sends its own 32 KB. The ten kept places (test/gpu.json, kept again here) draw what they drew: one uniform more a frame in each, and three more programs at the boot, 65 to 68.
 
 **Checked.** test/vents.js, new (16 checks: one place and no other, the mouths' depth and lines, the field without an edge, no coral and no lime, the same twice, nothing with the switch off; a mouth built at each, none looking down or standing over a metre, every throat dark, the ground carrying its heat). On both tiers: ground, rock, region, map, seahue, block, basalt, clip, census. On the high one: types, lint, columns, above, coral, hue, skyunder, earth, maps. Snow runs through but for its clock (under 0.6 ms a frame), which the version before misses as well on a machine this busy.
 
