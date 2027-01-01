@@ -371,19 +371,23 @@ Agreed 27 Dec 2026 (*"As for 1 and 2, yes. I agree"*): the shelf, the small clif
 
 ## Built: the rust chimneys (v11.NNN, the first group)
 
-The second of the four kinds of vent (the person's words are above). One group at (-15964, 23786), 70 to 80 m down, where the reef's foot ends on m171's black lava: a leader 4.7 m to its highest horn, heap and all, two lower stands 6 and 7 m from it, 2.4 and 2.9 m, and one that fell, 6 m off. Nobody placed it: it is on the same crack as the hot springs, 160 m from their middle and 50 m below them.
+The second of the four kinds of vent (the person's words are above). One group at (-15964, 23786), 70 to 80 m down, where the reef's foot ends on m171's black lava: a leader 4.3 m to its highest horn, heap and all, two lower stands 6 and 7 m from it, 2.5 and 2.9 m, and one that fell, 6 m off. Nobody placed it: it is on the same crack as the hot springs, 160 m from their middle and 50 m below them.
 
 **Why there, in one rule.** It is the springs' crack; **how deep it opens decides what comes out of it** (region.js `RV`, `vtSeep`). Above some 30 m the gas leaves the water, and that is the milk. Under some 60 m the weight of the sea holds the gas in, so there is nothing white and no smoke: the water has come a long way through the rock, has left its sulphur in it, seeps out hot and not boiling (36 degrees against the sea's 25), and carries iron. Iron water rusts where it meets the sea, and sets at once. So each mouth builds a tube round itself, and it grows. The further down the crack, and the older the crack, the weaker the seep: that is the rust gardens, and they are to ask the same question of the same crack.
 
 **The same field** (`rvHeat`, into `FI.heat`): 0.28 at most, at a stand's foot, and so under the 0.3 from which everything that lives on sulphur begins; a faint warmth along the crack; and 11 m round all of it enough (0.1) to stop the reef. So from the outside in: reef, a bare black ring, a little mat, chimneys.
 
-**A stand is one thing** (rust.js `rvBuild`, block record k 14), as they are off Panarea at the same depth: a heap, wider than it is tall, of a few round lumps run into one dark skin (`rvLump`); on each lump a spire, four to six of them, at different heights and leans; knobs on its sides with mouths of their own, most of them on the low side; and one dark hole to see into, a crooked arch under a brow, where the water first came out. The spires grew in stages, so they thicken to each lip they once ended in and come out of it narrower. Seven sides to a spire, twelve to the heap; 1,350 faces to the leader, 700 to 800 to the lesser two. The heap spreads downhill, and its foot goes half a metre into the ground at every corner. The first try was nine tapered posts in five stands down the slope, each alone: they read as stumps, or as teeth.
+**A stand is one thing** (rust.js `rvBuild`, block record k 14), as they are off Panarea at the same depth: a heap, wider than it is tall, of a few round lumps run into one dark skin (`rvLump`); on each lump a spire, four to six of them, short and thick, at different heights and leans, every other one with a pointed horn to its lip, and none near the middle one's height; and knobs on its sides with mouths of their own, most of them on the low side. The spires grew in stages, so they thicken to each lip they once ended in and come out of it narrower. Seven sides to a spire, twelve to the heap; 1,343 faces to the leader, 734 and 679 to the lesser two, 598 to the fallen one. The heap spreads downhill, and its foot goes half a metre into the ground at every corner. The first try was nine tapered posts in five stands down the slope, each alone: they read as stumps, or as teeth. The second had spires half as tall again and two thirds as thick, over an upright hole with an even rim in every heap: two small castles.
+
+**The hole** is where the water first came out, and the leader alone has one: low, lopsided, wider than it is tall, two of the heap's columns wide and one of its bands high. It has no rim. Its brow is a lump of the heap itself, pushed out over it, with the rust running off that in two tips; inside, one end is shallow and the other goes in under the brow, out of sight.
+
+**Turned together.** A band of a skin is turned to face outward as one (`side`), and no corner of a spire stands behind the ones under it. Turned face by face, a sliver in a fold showed its back, and the water could be seen through some of the necks; test/vents.js looks at each from all round for that.
 
 **An outline first.** There is little light at 75 m. From the slope beside them they stand black against the open water, and the leader is what is seen from 40 m.
 
 **The one that fell:** a low heap with the stump of it, a small spire grown since, and from it down the slope the three lengths it broke in, sunk to their middles, their broken ends open.
 
-**The rust drapes.** It starts at a lip and runs down in tongues like wax (`band`): so many whole bands of faces to a tongue, and then the one triangle that hangs from the edge above, so that each ends at the edges of faces and no line goes round. Brightest at the lip, duller the further down, and black rock between. On the heap it runs from the foot of a spire and from under a knob. It is not lit to save it. Red is weaker at 75 m and not gone in this sea: the daylight that gets there has kept about 0.65 of its red against its blue (the sea's own table, atmosphere.js `SPECTRAL`), and 10 m more of water to the eye takes 8 in a hundred. Paint of four parts red to one and a half of green is therefore a dull orange from 10 m, and from 40 m only its dark is left. After dark the lips are a pale brown, which is what blue light makes of rust.
+**The rust drapes.** It starts at a lip and runs down in tongues like wax (`band`): so many whole bands of faces to a tongue, and then the one triangle that hangs from the edge above, so that each ends at the edges of faces and no line goes round. The one that runs down the low side is broken, its upper part in one column of the heap and its lower in the next, for whole it was two flat faces. Brightest at the lip, duller the further down, and black rock between. On the heap it runs from the foot of a spire and from under a knob. It is not lit to save it. Red is weaker at 75 m and not gone in this sea: the daylight that gets there has kept about 0.65 of its red against its blue (the sea's own table, atmosphere.js `SPECTRAL`), and 10 m more of water to the eye takes 8 in a hundred. Paint of four parts red to one and a half of green is therefore a dull orange from 10 m, and from 40 m only its dark is left. After dark the lips are a pale brown, which is what blue light makes of rust.
 
 **The mats** are the ground's own colour, as the springs' crust is (`rvGround`, asked by vents.js `vtGround` under 46 m), with the same soft ragged edge, and about a third of a lip's light: no lighter than the bare rock, and told from it by their hue. They gather at each heap's foot and run a little way down the slope, where what falls out of the water goes. What makes their edge ragged is held under what the crack alone is warm by, so there is never a spot of them anywhere else. They are what lives on the iron itself.
 
@@ -393,4 +397,15 @@ The second of the four kinds of vent (the person's words are above). One group a
 
 **The old chimney is out** (flora.js's `chimney`, 11 m, and its plume of grey points and its light, chunks.js `addPlume`): it was a black smoker, and there are to be none. It had grown nowhere since v11.280.
 
-**Not done.** One group only, until it has been seen. Two or three to a volcano are meant, on m165 and m168 as well.
+**The rest of them, not built.** One group only, until it has been seen (`RV.at` names it: the rule itself has no list). Asked of every arm of the three live volcanoes, the same question gives six places, two to a volcano, 74 m down on the crack:
+
+| volcano, arm | where | slope | lava, years | nearest land |
+|---|---|---|---|---|
+| m171, south-east: built | -15965, 23787 | 33° | 37 | 210 m |
+| m171, north-west | -14734, 21696 | 20° | 200 | 280 m |
+| m165, south-east | -54087, 2571 | 12° | 144 | 500 m |
+| m165, north-west | -55386, 5740 | 15° | 156 | 630 m |
+| m168, south-east | -14390, 10275 | 24° | 17 | 260 m |
+| m168, north-west | -25705, -39481 | 71°: a wall | 48 | 100 m |
+
+Nothing can stand on the last: before they are spread, the rule wants a limit to how steep the ground may be, and then it gives five. None of the five has been looked at.
