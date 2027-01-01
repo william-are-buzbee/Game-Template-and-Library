@@ -65,7 +65,7 @@ function part(g,x,y,z,c,o){
   o=o||{};const r=o.r||[0,0,0],s=o.s||[1,1,1];
   const q=o.dir?new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),o.dir.clone().normalize()):new THREE.Quaternion().setFromEuler(new THREE.Euler(r[0],r[1],r[2],o.order||'XYZ'));
   const m=new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),q,new THREE.Vector3(s[0],s[1],s[2]));
-  return {g:g,m:m,c:c,c2:o.c2||null,k2:o.k2||null}; // k2 (v11.NNN): how far up, by the way a face looks (its normal's y), the under colour c2 gives way to c; else -0.45 to 0.45, a side half of each
+  return {g:g,m:m,c:c,c2:o.c2||null,k2:o.k2||null}; // k2 (v11.504): how far up, by the way a face looks (its normal's y), the under colour c2 gives way to c; else -0.45 to 0.45, a side half of each
 }
 // Bake parts into one flat-shaded, vertex-colored geometry. Countershading blends by face normal. A geometry that carries
 // its own `color` attribute (flora.js rockGeo: a shade per facet) has it multiplied into the part's colour.
@@ -227,7 +227,7 @@ function linePose(rig,lx,lz,lean,tf){
 // (v11.33: trunkPose, a proboscis pose for a chain, is gone — no spec ever used it; the hose's appendage is a rig posed by ringPose.)
 // Flatten an animated creature group into one static mesh per material, in the group's local frame.
 // Used as the far LOD: one draw call instead of thirty. Transparent parts (jelly bells) are skipped.
-function bakeLOD(g,glass){ // glass (v11.NNN): a see-through body's parts too, in their own material (a schooler's: the flicker, which was drawn part by part however far off, three or four draws a fish)
+function bakeLOD(g,glass){ // glass (v11.504): a see-through body's parts too, in their own material (a schooler's: the flicker, which was drawn part by part however far off, three or four draws a fish)
   g.updateMatrixWorld(true);
   const inv=new THREE.Matrix4().copy(g.matrixWorld).invert();
   const groups=new Map(),v=new THREE.Vector3(),m=new THREE.Matrix4(),nm=new THREE.Matrix3();
