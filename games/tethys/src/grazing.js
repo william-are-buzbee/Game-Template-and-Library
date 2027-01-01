@@ -104,7 +104,7 @@ function browse(c,dt){const K=GRAZE[c.kind];if(!K)return false;let G=c.gz;const 
   G.t+=dt;
   if(G.st===2){const T=K.t*G.beat,p0=G.ph;G.ph+=dt/T;
     if(walk){const s=smooth(0,0.8,G.t)*(0.75+0.25*Math.sin(G.ph*TAU)),sp=K.sp*G.beat*s,ex=p.x+G.hx*6,ez=p.z+G.hz*6;BP.set(ex,p.y,ez);v.x+=(G.hx*sp-v.x)*Math.min(1,2.5*dt);v.z+=(G.hz*sp-v.z)*Math.min(1,2.5*dt);settle();G.face.copy(BP);c.face=G.face;G.done+=sp*dt;
-      mealDip(c,want,sl,dt);c.st.strike=Math.max(c.st.strike,0.35+0.25*Math.sin(G.ph*TAU));if(G.ph>=1)G.ph-=1;c.shakeYaw=K.shake*Math.sin(G.ph*TAU);
+      mealDip(c,want,sl,dt);c.st.strike=Math.max(c.st.strike,0.35+0.25*Math.sin(G.ph*TAU));if(G.ph>=1)G.ph-=1;c.shakeYaw=K.shake*Math.sin(G.ph*TAU)*smooth(0,0.8,G.t); /* v11.NNN: come into, not begun part of the way over */
       if(K.w>1)mealSweeps(c,G,K,p0,R);else mealWalks(c,G,K,p0,R);
       if(G.done>K.on||Math.abs(groundAt(p.x+G.hx*(R+0.6),p.z+G.hz*(R+0.6))-groundAt(p.x,p.z))>GRAZ.steep*(R+0.6)||(G.t>2&&(frameNo+c.par)%16===0&&mealBlocked(c,G,K))){G.st=3;G.t=0;c.shakeYaw=0;}
       return true;}

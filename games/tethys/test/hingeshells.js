@@ -55,7 +55,7 @@ console.log('the den');
   const w=put('lash',SX,SZ,2);w.hunger=0;w.cool=1e9;
   const k=frames(60*6,()=>{P.pos.set(SX+200,SH+6,SZ);hold();return w.state==='rest';});
   check(k>=0&&!!w.den,'a lash out of its hours rests in cover and keeps it as its den'+(w.den?' ('+w.den.distanceTo(w.home).toFixed(1)+' m from where it was)':''));
-  if(w.den){const den=w.den.clone();frames(60*30,()=>{P.pos.set(SX+200,SH+6,SZ);hold();});
+  if(w.den){frames(60*30,()=>{P.pos.set(SX+200,SH+6,SZ);hold();});const den=(w.den||w.pos).clone(); // v11.NNN: the one it lies in: with a rock before the first, where it was stopped is its den (creatures_ai.js restStep)
     check(X.inDen(w)&&X.coverOf(w)===1,'it lies in its den, covered there (cover '+X.coverOf(w).toFixed(2)+')');
     w.state='wander';w.pos.set(den.x+15,den.y+2,den.z);w.vel.set(0,0,0);w.scanT=0;w.covT=-9;
     const k2=frames(60*30,()=>{P.pos.set(SX+200,SH+6,SZ);hold();return w.state==='rest'&&X.inDen(w);});

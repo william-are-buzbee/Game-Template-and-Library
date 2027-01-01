@@ -603,7 +603,7 @@ function restStep(c,dt){const d=c.def,m=d.rest,p=c.wander;if(c.coil>0){lkRest(c,
     seek(c,q,Math.min(d.speed*HOVER.go,0.3+c.pos.distanceTo(q)*0.5),dt,1.2,d.speed*(d.cruiseF||0.45));return;} // v11.278: against the current at up to its cruise (HOVER)
   const dx=p.x-c.pos.x,dz=p.z-c.pos.z,far=Math.sqrt(dx*dx+dz*dz);
   if(far>REST.arrive){c.sink=1;const w=Math.min(d.speed*REST.go,0.4+far*0.5);c.wanderT=(c.vel.x*dx+c.vel.z*dz)/far<w*slowOf(c)*0.25?c.wanderT+dt:0;
-    if(c.wanderT>LIE.stuck){c.wanderT=0;p.set(c.pos.x,groundAt(c.pos.x,c.pos.z)+lieAt(c),c.pos.z);} // v11.481: stopped on its way (to v11.480 one with a rock between it and its cover leant on the rock, off the ground, all its rest): it lies down where it is
+    if(c.wanderT>LIE.stuck){c.wanderT=0;p.set(c.pos.x,groundAt(c.pos.x,c.pos.z)+lieAt(c),c.pos.z);if(d.dens&&c.den&&!inDen(c)){T2.copy(p);if(solidPush(T2,d.size*0.5+2,null,c.chunk,true))c.den.copy(p);else c.den=null;}} // v11.481: stopped on its way (to v11.480 one with a rock between it and its cover leant on the rock, off the ground, all its rest): it lies down where it is // v11.NNN: and if something stands beside it there, that is its den from now on, or it has none and finds another: it kept the one it could not get to, and lay short of it uncovered
     seek(c,p,w,dt,1.2);return;}
   c.sink=m==='bury'?REST.bury:1;const k=Math.min(1,2*dt);c.vel.x-=c.vel.x*k;c.vel.z-=c.vel.z*k;c.vel.y+=(Math.max(-LIE.down,(p.y-c.pos.y)*0.8)-c.vel.y)*k;}
 // ---------- the lie (v11.481; the person, 31 Dec 2026: animals "laying face down in the dirt on the ground … a sleeping animation? Or a bug?") ----------
