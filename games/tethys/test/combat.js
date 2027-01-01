@@ -319,7 +319,8 @@ const groundY=-12;
   const r1=noseOn('ridge',hard);let held1=-1,verdict1='';for(let i=0;i<60*12;i++){frame();if(r1.hold&&r1.hold.b===hard&&held1<0){held1=i;verdict1=r1.hold.thru;}if(!hard.alive||(held1>=0&&!r1.hold))break;}
   check(held1>=0&&verdict1==='no'&&hard.alive,'a ridge holds the hard sickle on its plate and its cutting edge can do nothing there (verdict '+verdict1+', k '+(r1.hold?r1.hold.k.toFixed(2):'-')+' — not with the saw at ×'+X.SHAKE.sawMax+' either): it lives');
   X.removeCreature(r1);hard.soft=false;
-  const r2=noseOn('ridge',soft);let held2=-1,verdict2='',died2=-1;for(let i=0;i<60*90;i++){frame();if(r2.hold&&r2.hold.b===soft&&held2<0){held2=i;verdict2=r2.hold.thru;}if(!soft.alive){died2=i;break;}}
+  const r2=noseOn('ridge',soft);let held2=-1,verdict2='',died2=-1;for(let i=0;i<60*150;i++){frame();if(r2.hold&&r2.hold.b===soft&&held2<0){held2=i;verdict2=r2.hold.thru;}if(!soft.alive){died2=i;break;}}
+  /* v11.NNN: 150 s for 90: the ridge's mouth is a quarter narrower, so a sickle of its own weight takes it 102 s (41 before) */
   check(died2>0&&(held2<0||verdict2==='yes'),'the same ridge takes the soft sickle on its skin (verdict '+(held2>=0?verdict2:'yes — the clamp itself the kill, a nape bite from above')+') and kills it — opened, or torn apart in pieces (v11.91: '+(died2>0?((died2-held2)*dt).toFixed(1)+' s after the hold, '+(soft.eaten?Math.round(soft.eaten*100)+'% taken, ':'')+(soft.blood*100).toFixed(0)+'% of its blood lost':'alive')+')');
   clearAll();
   // the moult itself: the twin soft, the cast carapace on the floor beside it; hardened, an adult with a clock
@@ -340,7 +341,7 @@ const groundY=-12;
   const e0=put('eel',W3(0,-30,60),'wander'),r0=put('ridge',W3(0,-30,90),'wander'),f0=put('flicker',W3(0,-30,70),'wander');
   check(Math.abs(X.kgOf(e0)-2650)<100&&Math.abs(X.kgOf(r0)-45450)<2000&&X.kgOf(f0)>5&&X.kgOf(f0)<40,'the eel '+X.kgOf(e0).toFixed(0)+' kg, the ridge '+X.kgOf(r0).toFixed(0)+', a flicker '+X.kgOf(f0).toFixed(0)+' (size³ gave 64, 729 and 0.6)');
   const rhoR=X.rhoOf(r0),rhoE=X.rhoOf(e0);
-  check(rhoR>0.5&&rhoR<0.6&&rhoE>0.2&&rhoE<0.25,'the bite\'s radius off the mouth: the ridge\'s cut '+rhoR.toFixed(2)+' m, the eel\'s '+rhoE.toFixed(2)+' (EDGE_RHO.cut '+X.EDGE_RHO.cut+' of the gape)');
+  check(rhoR>0.36&&rhoR<0.45&&rhoE>0.2&&rhoE<0.25,'the bite\'s radius off the mouth: the ridge\'s cut '+rhoR.toFixed(2)+' m, the eel\'s '+rhoE.toFixed(2)+' (EDGE_RHO.cut '+X.EDGE_RHO.cut+' of the gape)');
   clearAll();
   // the finback's plain petals on a grazer's hide: bruises, no blood, nothing opened (the person, 24 Sep 2026: "blood gushes out even when you inflict no damage")
   P.pos.copy(W3(0,-30,30));P.vel.set(0,0,0);P.grabCD=0;for(let i=0;i<60*6;i++)frame(); // the earlier blood out of the water
