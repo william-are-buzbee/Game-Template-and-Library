@@ -4540,7 +4540,7 @@ function compile(spec, s, pal, opt) {
     return o;
   });
   if (onPlates) pltBody(F.plates, body, onPlates, hitF);
-  return {g: g, anim: anim, rigs: rigs, hit: hitF, hitOwn: hitOwn, built: built, F: F, grip: grip, edge: edge, cover: cover, gape: gape * s, pat: pat, frame: bf, body: body, cut: cut, far: core.light || spec.parts.some(p => PARTS[p.kind] && PARTS[p.kind].reg[p.style] && PARTS[p.kind].reg[p.style].light) ? () => farForm(spec, s, pal) : null}; // frame, body (v11.53): the secondary motion scales and rolls the frame (fx.js bodyPose)
+  return {g: g, anim: anim, rigs: rigs, hit: hitF, hitOwn: hitOwn, built: built, F: F, grip: grip, edge: edge, cover: cover, gape: gape * s, pat: pat, frame: bf, body: body, cut: cut, tall: null, far: core.light || spec.parts.some(p => PARTS[p.kind] && PARTS[p.kind].reg[p.style] && PARTS[p.kind].reg[p.style].light) ? () => farForm(spec, s, pal) : null}; // frame, body (v11.53): the secondary motion scales and rolls the frame (fx.js bodyPose)
 }
 // The far bake (creatures_ai.js spawn) of a body whose core has a light form (core.light; v11.NNN): the same animal at rest, built once for it with fewer
 // faces — no eyes, no teeth, nothing of a hand's breadth (ctx.far: what each core and part leaves out is its own to say). Every other kind's bake is its near body whole.
@@ -6051,7 +6051,7 @@ const SPECS = {
       {kind: 'comb', style: 'hoes', y: 0, z: 1, len: 1},
       {kind: 'mouth', style: 'plates', where: 'front', y: 0.245, z: 0.835, R: 0.036, snap: false},
       {kind: 'valves', style: 'leaves', n: 8, R: 1, z0: 0.1},
-      {kind: 'legs', style: 'pace', n: 3, z: 0.42, dz: -0.35, f: 110, tuck: 0, hy: 0, kx: 0.03, ky: -0.08, fx: 0.1, fan: 0.04, floor: -0.004, wl: 0.046, stride: 0.3, lift: 0.09, duty: 0.6, pace: 0.25}
+      {kind: 'legs', style: 'pace', n: 3, z: 0.38, dz: -0.33, f: 110, tuck: 0, hy: 0, kx: 0.03, ky: -0.08, fx: 0.1, fan: 0.04, floor: -0.004, wl: 0.046, stride: 0.3, lift: 0.09, duty: 0.6, pace: 0.25}
     ],
     hit: [{a: [0, 0.28, -0.72], b: [0, 0.28, 0.6], r: 0.34}],
     behaviour: {role: 'graze', floor: true}
@@ -6064,9 +6064,9 @@ const SPECS = {
     size: 1.26,
     s: 1.1,
     coat: 'trap',
-    core: {kind: 'plated', form: 'shield', n: 7, z1: 0.1, z2: -1.2, edge: 0.55, cl: 0.3, bend: 0, beat: [1.6, 0.8], out: [[-1.3, 0.2, 0.07, 0.08, -0.3], [-1, 0.4, 0.13, 0.13, -0.27], [-0.6, 0.58, 0.19, 0.17, -0.26], [-0.1, 0.68, 0.22, 0.19, -0.26], [0.35, 0.7, 0.22, 0.18, -0.26], [0.7, 0.6, 0.19, 0.14, -0.25], [0.95, 0.4, 0.12, 0.08, -0.215], [1.08, 0.22, 0.07, 0.04, -0.19]]},
+    core: {kind: 'plated', form: 'shield', n: 7, z1: 0.1, z2: -1.2, edge: 0.55, cl: 0.3, bend: 0, beat: [1.6, 0.8], out: [[-1.3, 0.2, 0.07, 0.08, -0.3], [-1, 0.4, 0.13, 0.13, -0.27], [-0.6, 0.58, 0.19, 0.155, -0.26], [-0.1, 0.68, 0.22, 0.17, -0.26], [0.35, 0.7, 0.22, 0.165, -0.26], [0.7, 0.6, 0.19, 0.14, -0.25], [0.95, 0.4, 0.12, 0.08, -0.215], [1.08, 0.22, 0.07, 0.04, -0.19]]},
     parts: [
-      {kind: 'legs', style: 'small', n: 4, z: 0.1, dz: -0.28, f: 112, tuck: 0.06, kx: 0.2, ky: -0.02, fx: 0.34, fy: -0.1, wl: 0.05},
+      {kind: 'legs', style: 'small', n: 4, z: 0.1, dz: -0.28, f: 112, tuck: 0.06, kx: 0.2, ky: -0.02, fx: 0.34, fy: -0.08, wl: 0.05},
       {kind: 'mouth', style: 'plates', where: 'front', y: -0.215, z: 1.06, R: 0.055, snap: false},
       {kind: 'eyes', style: 'stalks', n: 1, x: 0.2, y: -0.36, z: 0.8, len: 0.33, size: 0.022, tilt: 12, splay: 14, thick: 1, sc: 'top', rise: 0.16, snap: false},
       {kind: 'weapon', style: 'fold', x: 0.3, y: -0.09, z: 0.95, len: 1, w: 1, pitch: 0, yaw: 0}
@@ -6082,7 +6082,7 @@ const SPECS = {
     coat: 'hook',
     core: {kind: 'plated', form: 'shield', n: 8, z1: 0.62, z2: -1.05, edge: 0.34, cl: 0.16, bend: 0, lap: 1.3, beat: [1.6, 0.8], out: [[-1.1, 0.06, 0.06, 0.05, 0.02], [-0.8, 0.12, 0.11, 0.09, 0.01], [-0.3, 0.17, 0.16, 0.12, 0], [0.2, 0.2, 0.19, 0.14, 0], [0.6, 0.21, 0.2, 0.14, 0], [0.9, 0.17, 0.16, 0.12, -0.01], [1.12, 0.1, 0.08, 0.07, -0.03], [1.2, 0.06, 0.04, 0.04, -0.04]]},
     parts: [
-      {kind: 'eyes', style: 'side', n: 4, z: 1.04, dz: 0.085, f: 78, df: 3, size: 0.02, size2: 0.016},
+      {kind: 'eyes', style: 'side', n: 4, z: 1.04, dz: 0.085, f: 78, df: 3, size: 0.033, size2: 0.02},
       {kind: 'comb', n: 3, y: -0.02, z: 1.16, w: 0.012, len: 0.16},
       {kind: 'mouth', style: 'plates', where: 'front', y: -0.05, z: 1.19, R: 0.045, snap: false},
       {kind: 'legs', style: 'grip', n: 3, z: 0.5, dz: -0.5, f: 104, tuck: 0.04, hy: 0.03, kx: 0.72, ky: 0.24, fx: 1.42, fan: 0.62, floor: -0.3, up: 1.1, wl: 0.045, hook: 0.2, wob: 0.05},
@@ -6111,15 +6111,15 @@ const SPECS = {
   flicker: {
     id: 'flicker',
     clade: 'hingeshells',
-    size: 0.108,
+    size: 0.105,
     s: 0.1,
     coat: 'flicker',
     mat: 'glass',
-    core: {kind: 'plated', form: 'small', n: 3, z1: 0.35, z2: -0.75, edge: 0.36, cl: 0.2, bend: 0, beat: [5, 0.3], out: [[-0.8, 0.18, 0.15, 0.12, 0.02], [-0.45, 0.25, 0.25, 0.19, 0.03], [0.1, 0.28, 0.31, 0.24, 0.02], [0.6, 0.24, 0.26, 0.21, -0.02], [1, 0.15, 0.14, 0.13, -0.07], [1.25, 0.06, 0.04, 0.05, -0.1]]},
+    core: {kind: 'plated', form: 'small', n: 3, z1: 0.35, z2: -0.75, edge: 0.36, cl: 0.2, bend: 0, beat: [5, 0.3], out: [[-0.8, 0.18, 0.15, 0.12, 0.02], [-0.45, 0.24, 0.23, 0.175, 0.03], [0.1, 0.27, 0.285, 0.22, 0.02], [0.6, 0.23, 0.24, 0.195, -0.02], [1, 0.15, 0.14, 0.13, -0.07], [1.25, 0.06, 0.04, 0.05, -0.1]]},
     parts: [
       {kind: 'eyes', style: 'side', n: 1, z: 0.98, dz: 0.1, f: 82, df: 3, size: 0.05, size2: 0.04},
       {kind: 'mouth', style: 'slit', y: -0.24, z: 0.85, R: 0.05, h: 0.045},
-      {kind: 'legs', style: 'swim', n: 3, x: 0.16, y: -0.2, z: 0.25, dz: -0.32, ll: 0.42, wl: 0.07, splay: 24},
+      {kind: 'legs', style: 'swim', n: 3, x: 0.13, y: 0.04, z: 0.23, dz: -0.28, ll: 0.6, wl: 0.044, splay: 24},
       {kind: 'tailplate', style: 'abdomen', n: 2, w0: 0.165, dw: 0.04, seg: 0.42, curl: 0.3, y: 0.03, z: -0.82, amp: 0.12, flick: 1.4}
     ],
     behaviour: {role: 'boid'}

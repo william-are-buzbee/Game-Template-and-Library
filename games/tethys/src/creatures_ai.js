@@ -576,7 +576,7 @@ function perchSpot(ch,x,z,p,n){const K=HOOK,f=PER_F,e=PER_E,q=PER_Q,w=PER_W,g=gr
   const meets=(o,r)=>{const u=groundAt(o.x,o.z)+r;if(o.y<u){n.set(groundAt(o.x-0.4,o.z)-groundAt(o.x+0.4,o.z),0.8,groundAt(o.x,o.z-0.4)-groundAt(o.x,o.z+0.4)).normalize();return true;}w.copy(o);if(!solidPush(w,r,null,ch,true,true))return false;n.copy(w).sub(o);const l=n.length();if(l<1e-4)return false;n.multiplyScalar(1/l);return true;};
   for(const h of K.face){if(g+h>-3)continue;q.set(x,g+h,z);if(meets(q,0.6))continue;
     for(let a=0;a<12;a++){const cx=Math.cos(a*TAU/12),cz=Math.sin(a*TAU/12);for(let d=K.by;d<K.far&&d<best;d+=K.by){q.set(x+cx*d,g+h,z+cz*d);if(q.x<ch.x0+1||q.x>ch.x0+CELL-1||q.z<ch.z0+1||q.z>ch.z0+CELL-1)break;if(!meets(q,K.by*0.6))continue;
-      for(let b=0;b<4;b++){q.addScaledVector(n,-0.1);if(meets(q,0.06))break;} // on the face, or as good as
+      for(let b=0;b<4;b++){q.addScaledVector(n,-0.1);if(meets(q,0.06))break;}PER_O.copy(n);for(let b=0;b<4&&meets(q,0.02);b++)q.addScaledVector(PER_O,0.04);n.copy(PER_O); // on the face, or as good as: down to it, and out of it again
       if(n.y>K.lean||n.y<-0.9)break;f.set(0,-1,0).addScaledVector(n,n.y).normalize();e.crossVectors(n,f);PER_E.copy(e);const nx=n.x,ny=n.y,nz=n.z;let on=0;
       for(let s=0;s<4;s++){PER_O.copy(q).addScaledVector(s<2?f:e,s%2?K.wide:-K.wide);if(meets(PER_O,0.35))on++;} // its four sides asked
       n.set(nx,ny,nz);if(on<3)break;PER_O.copy(q).addScaledVector(n,K.off+0.6);const shut=meets(PER_O,0.35);n.set(nx,ny,nz);if(shut)break; // room for its back
@@ -654,10 +654,13 @@ const LIE={rate:2.5,cap:0.8, // the ease onto it (1/s), and the most it turns by
   hang:0.5, // m over where it should lie, and sinking no more, at which something holds it up
   stuck:4}; // s it gets no nearer its resting place before it lies down where it is, or hangs before it looks for another
 const _n=V3(),O3=V3();
-// how high over the ground its middle lies (m): a buried one by its own height — the trunk's capsule, back to belly, REST.bury of it out of the sand — and any other
+// a body's lowest and highest built point, arms left out, in its own measure: read off its meshes the first time something asks. v11.NNN: to v11.499 it was the trunk's capsule, which is not the height of a flat body with plates over it
+// (a scuttle's stood under its feet and short of its back)
+function tallOf(b){if(b.tall)return b.tall;const arms=b.rigs||[];let lo=1e9,hi=-1e9;const walk=(o,y)=>{const g=o.geometry,p=g&&g.attributes&&g.attributes.position;if(p&&!arms.some(r=>r.mesh===o)){const a=p.array;for(let i=1;i<a.length;i+=3){const v=y+a[i];if(v<lo)lo=v;if(v>hi)hi=v;}}for(const c of o.children)walk(c,y+c.position.y);};walk(b.g,0);return b.tall=hi>lo?[lo,hi]:[0,0];}
+// how high over the ground its middle lies (m): a buried one by its own height — what is built of it, feet to back (tallOf), REST.bury of it out of the sand — and any other
 // with its belly on the ground (DEFS.lie, a share of its size) or, with none given, where it stands. Never over its clearance: that is where its feet are
-function lieAt(c){const d=c.def,k=bodyClear(d),h=c.b&&c.b.hit&&c.b.hit[0];
-  if(d.rest==='bury'&&h){const s=c.g.scale.x,top=Math.max(h.a[1],h.b[1])+h.r,low=Math.min(h.a[1],h.b[1])-h.r;return Math.min(k,s*(REST.bury*(top-low)-top));}
+function lieAt(c){const d=c.def,k=bodyClear(d);
+  if(d.rest==='bury'&&c.b&&c.b.g){const h=tallOf(c.b);return Math.min(k,c.g.scale.x*(REST.bury*(h[1]-h[0])-h[1]));}
   return d.lie!==undefined?Math.min(k,d.lie*d.size):k;}
 // where its middle comes to rest (y), lying along (hx, gf, hz) (v11.NNN): its lie over the ground under it, and over a hollow as much more as its nose and its tail ask for. Read where it will have
 // stopped: restStep takes 2/s off its way. To v11.497 the height was its resting place's, and it is there 1.5 m off (REST.arrive): on a slope one lay as much as 1.5 m over the ground

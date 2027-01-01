@@ -43,8 +43,8 @@ function aloft(c){if(c.coil>0){const up=c.pos.y-X.groundAt(c.pos.x,c.pos.z)-X.LK
   return mid<Math.max(0.06,0.02*d.size)||Math.min(end(c.b.F.nose*s),end(c.b.F.tail*s))<0.11||X.solidPush(X.V3(c.pos.x,c.pos.y-0.1,c.pos.z),d.size*0.75,null,null,true)?0:mid;}
 // is it under a rock, which will not let it rise: the three places a body meets the solid at (physics.js bodyPush: its middle, its nose end, its tail end), 3 cm higher than they are
 function under(c){const z=c.def.size;fwd(c);return [[0,0.35],[0.75,0.28],[-0.75,0.28]].some(([a,r])=>{const q=X.V3(c.pos.x+F.x*a*z,c.pos.y+F.y*a*z+0.03,c.pos.z+F.z*a*z),y=q.y;return X.solidPush(q,r*z,null,null,true)&&q.y<y-0.002;});}
-// how much of the drawn hull (not the legs, not the far mesh) is over the ground, as a share of its height: a level body's
-function shows(c){let hull=null;c.g.traverse(o=>{if(!hull&&o.isMesh&&o.geometry&&o.geometry.attributes.position.count>100)hull=o.geometry.attributes.position;});let lo=9,hi=-9;for(let i=1;i<hull.array.length;i+=3){lo=Math.min(lo,hull.array[i]);hi=Math.max(hi,hull.array[i]);}
+// how much of the built body (not the far mesh) is over the ground, as a share of its height: a level body's
+function shows(c){let lo=9,hi=-9;const walk=(o,y,s)=>{if(o.isMesh&&o.geometry&&o.geometry.attributes.position){const a=o.geometry.attributes.position.array;for(let i=1;i<a.length;i+=3){lo=Math.min(lo,y+a[i]*s);hi=Math.max(hi,y+a[i]*s);}}for(const q of o.children)walk(q,y+q.position.y*s,s*q.scale.y);};walk(c.b.g,0,1); // all that is built of it (v11.NNN: to v11.499 its first mesh alone, and the scuttle's first is the body under its leaves)
   const s=c.g.scale.x,y=c.pos.y-X.groundAt(c.pos.x,c.pos.z);return (y+hi*s)/((hi-lo)*s);}
 console.log('lying down and getting up');
 for(const site of ['flat','slope']){const SP=places(SITES[site],site==='flat'?0:0.25,site==='flat'?0.08:0.6);
