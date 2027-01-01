@@ -1,4 +1,4 @@
-// grazing.js — what eats what grows or lies on the ground does it where you can see it (v11.494, EATING.md §4). The person, 31 December 2026: "Eating is unclear, like what the
+// grazing.js — what eats what grows or lies on the ground does it where you can see it (v11.496, EATING.md §4). The person, 31 December 2026: "Eating is unclear, like what the
 // larger fatter fish are eating, it's needing some kind of visual or something".
 // To v11.487 a grazer had no way of feeding at all: it swam from place to place at half its speed over what it eats, and nothing on the ground was any different for it. By the rules
 // it still takes nothing (no number of a grazer's food is kept: how many of them a place holds is the ledger's, ecology.js), so all of this is what is seen and nobody's food changes.

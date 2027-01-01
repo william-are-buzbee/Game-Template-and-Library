@@ -1,4 +1,4 @@
-// straining.js — what lives on plankton takes it where you can see it (v11.494, EATING.md §5). The person, 31 December 2026: "This includes filter feeders, no clouds of food can
+// straining.js — what lives on plankton takes it where you can see it (v11.496, EATING.md §5). The person, 31 December 2026: "This includes filter feeders, no clouds of food can
 // disappear, they must actually get the plankton the way they can and put it in their mouths visually".
 // The food is the plankton that is drawn already (PLANKTON.md §10): a swarm is points of the marine snow. To v11.487 a feeder circled in the cloud and points of it went out, one by one, anywhere
 // in it. Now a point near what does the catching is drawn towards it, caught on it, carried down it to the mouth and gone inside; the points that are left are those it has not had, so

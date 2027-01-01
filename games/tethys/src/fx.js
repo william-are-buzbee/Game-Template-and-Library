@@ -4,7 +4,7 @@
 // numbers the game already has: a body on the floor, a jet near the sand, a strike out of it, a bite, a seep. Nothing glows but the night's lights at the end (v11.161: carcasses, the dusk displays; the wake of v11.160 struck v11.162). The points are
 // the snow's kind (atmosphere.js pm: squares, lit like the snow and by the player's light, alpha by distance), one draw for all of it.
 const FX_N=Q.tier==='low'?440:1040,fxP=new Float64Array(FX_N*3),fxPG=new Float32Array(FX_N*3),fxV=new Float32Array(FX_N*3),fxC=new Float32Array(FX_N*3),fxS=new Float32Array(FX_N*2),fxL=new Float32Array(FX_N),fxA=new Float32Array(FX_N),fxK=new Uint8Array(FX_N),fxW=new Float32Array(FX_N);let fxNext=0,fxLive=0;
-const FXK=[{life:[3,4.5],fall:0.15,size:[0.7,1.3],grow:0.25,alpha:0.7},{life:[6,9],fall:-0.9,size:[0.35,0.6],grow:0.06,alpha:0.6},{life:[2.5,3.5],fall:0.3,size:[0.5,0.9],grow:0,alpha:0.85},{life:[5,9],fall:0.07,size:[1.4,2.8],grow:0.6,alpha:0.5}]; // the last (v11.494): the cloud of sand a big body stirs up, that rolls and hangs. life (s), fall (m/s; bubbles rise), size × the material's, growth (size/s), alpha
+const FXK=[{life:[3,4.5],fall:0.15,size:[0.7,1.3],grow:0.25,alpha:0.7},{life:[6,9],fall:-0.9,size:[0.35,0.6],grow:0.06,alpha:0.6},{life:[2.5,3.5],fall:0.3,size:[0.5,0.9],grow:0,alpha:0.85},{life:[5,9],fall:0.07,size:[1.4,2.8],grow:0.6,alpha:0.5}]; // the last (v11.496): the cloud of sand a big body stirs up, that rolls and hangs. life (s), fall (m/s; bubbles rise), size × the material's, growth (size/s), alpha
 const fxG=new THREE.BufferGeometry();fxG.setAttribute('position',new THREE.BufferAttribute(fxPG,3));/* v11.113: fxP the simulation in doubles, fxPG the GPU's copy against the render origin (atmosphere.js, the snow) */fxG.setAttribute('color',new THREE.BufferAttribute(fxC,3));fxG.setAttribute('aSz',new THREE.BufferAttribute(fxS,2));
 const fxM=new THREE.PointsMaterial({color:0xcfe6ee,size:0.24,transparent:true,opacity:0.8,depthWrite:false,vertexColors:true});
 fxM.onBeforeCompile=function(sh){const n=ptsLit(sh,54,0.4,1.5,false);if(n!==5)console.warn('fx: points chunks not as expected ('+n+' of 5); the debris is lit by the ambient alone');}; // the snow's patch (atmosphere.js ptsLit): a size and an alpha per point, the world's light where it is (v11.236)
@@ -19,10 +19,10 @@ function fxEmit(kind,x,y,z,n,sp,col){if(!FX.debris)return;if(y>waveH(x,z)-0.1)re
     const j=rnd(0.8,1.15);fxC[i3]=col[0]*j;fxC[i3+1]=col[1]*j;fxC[i3+2]=col[2]*j;
     fxL[i]=rnd(K.life[0],K.life[1]);fxA[i]=fxL[i];fxS[i*2]=rnd(K.size[0],K.size[1]);fxS[i*2+1]=K.alpha;fxK[i]=kind;fxW[i]=rnd(0,TAU);}
   fxLive=FX_N;fxPts.visible=true;}
-// a rolling cloud of it (v11.494): n puffs thrown (ux, uz) m/s along the ground
+// a rolling cloud of it (v11.496): n puffs thrown (ux, uz) m/s along the ground
 function fxRoll(x,y,z,n,sp,col,ux,uz){const a=fxNext;fxEmit(3,x,y,z,n,sp,col);for(let i=a;i!==fxNext;i=(i+1)%FX_N){const k=0.6+Math.random()*0.8;fxV[i*3]+=ux*k;fxV[i*3+1]+=(0.1+Math.random()*0.5)*len3(ux,0,uz);fxV[i*3+2]+=uz*k;fxS[i*2+1]=0.01;}}
 // silt in the floor's own colour at a point (terrainColor, chunks.js, through sample()): sand, mud, rust, whatever the ground is there
-const FX_TC=[0,0,0],FX_S={}; // v11.494: three numbers, as terrainColor writes them; it had been handed an object whose numbers were never read, and all silt was black
+const FX_TC=[0,0,0],FX_S={}; // v11.496: three numbers, as terrainColor writes them; it had been handed an object whose numbers were never read, and all silt was black
 function fxSilt(x,y,z,n,sp){const s=sample(x,z,FX_S);terrainColor(x,z,s.h,fixF(s.f,0),0,FX_TC,0);const c=FX_TC;fxEmit(0,x,Math.max(y,s.h+0.15),z,n,sp===undefined?0.6:sp,[c[0]*1.15+0.05,c[1]*1.15+0.05,c[2]*1.1+0.05]);}
 function fxBubbles(x,y,z,n){fxEmit(1,x,y,z,n,0.08,[0.86,0.93,0.95]);}
 const FX_BODY=[0.5,0.5,0.5];
