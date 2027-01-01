@@ -7,3 +7,15 @@
 **The cause.** An arm of the rift is fed by a wall of melt standing in the crack under it. Most of it never comes up at the top: it breaks out of the side, where the flank falls away steepest and there is least rock to hold it (region.js `LU`, `luPlace`). Under 40 m of water it cannot boil over, so nothing comes up into the air.
 
 **Picture stage.** Nothing is tested yet, and it hurts nobody: it is warm to an animal (`tempAt`) and no more.
+
+**What it costs so far**, at 25 m, against the rust garden's branch:
+
+| | before | now |
+|---|---|---|
+| a frame, high: draws, triangles | 435, 1.52M | 441, 1.49M |
+| a frame, low | 276, 887k | 288, 867k |
+| bytes sent to the GPU a frame, high / low | 78 / 52 KB | 117 / 58 KB |
+| programs made at the boot, high / low | 70 / 69 | 70 / 69 |
+| programs made in play on meeting it | 0 | 0 |
+
+Fewer triangles, for less grows on the bare ground than lies on it now. The pillows that move are 6 KB a frame, and that is all of it on the low setting. The other 33 on the high one are not explained yet: one large upload in the four frames counted would do it. The heap is 12,299 faces in the cell's rock, in 32 records of one to three milliseconds undisturbed (the first, cold, 8) and up to 30 on the busy machine; laying it out is 38 steps, none over 0.6 undisturbed. What moves takes 0.04 ms a frame, and 8 ms once, when one comes within 190 m.
