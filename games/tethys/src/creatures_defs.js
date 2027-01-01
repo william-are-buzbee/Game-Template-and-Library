@@ -66,7 +66,7 @@ const DEFS={
   trap:{build:()=>compile(SPECS.trap),size:2,hp:60,role:'trap',prey:['player','flicker','needle','darter','scuttle','sifter'],detect:4.5,reach:3.3,dmg:24,strike:{tell:0.35,dur:0.3},cool:3,floor:true,clear:0.45},
   plumb:{build:()=>compile(SPECS.plumb),size:7.15,hp:120,role:'ambush',upright:true,station:['wall','lee'],below:0.5,prey:['player','darter','needle','arrow','flicker','sifter','hose','eel','watcher','grazer'],radius:22,lunge:8,reach:4.2,dmg:11,clear:7.1}, // v11.223 (CLADES, The radiation): hangs shell-up at a wall in still water (station), strikes only down (below), rides the swarm's layer (creatures_ai.js updatePlumb); clear: its arms' tips under its origin. v11.NNN: 13 m over all (it was 20: size 11, reach 6.5, dmg 26, clear 11); it drops from as high as it did
   gleaner:{build:()=>compile(SPECS.gleaner),size:0.67,pace:0.6,flee:true,hp:1,edible:true,food:12,role:'graze',home:26,floor:true,cruiseF:0.5,scav:90,clear:0.25}, // v11.NNN: the reef's own scavenger; it swims, a hand over the ground
-  quill:{build:()=>compile(SPECS.quill),size:0.92,hp:30,role:'ambush',upright:true,station:['canopy'],canopy:[2,9],below:0.5,prey:['flicker','darter'],radius:7,lunge:5,reach:0.6,dmg:2,clear:1.35}, // v11.227: the plumb's small line in the weed (CLADES, The radiation): hangs among the stalks (canopy: its height over the floor, a band, each its own), drops on the small
+  quill:{build:()=>compile(SPECS.quill),size:0.92,hp:30,role:'ambush',upright:true,station:['canopy'],canopy:[2,9],below:0.5,prey:['darter','flicker','needle'],radius:7,lunge:5,reach:0.6,dmg:2,clear:1.35}, // v11.227: the plumb's small line in the weed (CLADES, The radiation): hangs among the stalks (canopy: its height over the floor, a band, each its own), drops on the small
   hoop:{build:()=>compile(SPECS.hoop),size:8,pace:0.22,hp:500,role:'wander',gape:true,home:220,cruise:60,cruiseF:0.9,lodNear:110}, // v11.227: the filter giant — gape: its mouth's ring held open while it sieves (creatures_ai.js filterSeek); the abyssal's prey
   hook:{build:()=>compile(SPECS.hook),size:2.5,hp:50,role:'ambush',prey:['player','flicker','darter','needle'],hang:true,below:0.3,radius:11,lunge:11,reach:2.8,dmg:18}, // below (v11.232, HOOK): it drops on what passes under it, up in the structure
   tread:{build:()=>compile(SPECS.tread),size:7,pace:0.17,hp:800,role:'graze',calm:true,home:90,floor:true,legs:true,cruiseF:1},
@@ -262,7 +262,7 @@ const SPAWN=[
   // (stOf); mid: placed in the water column, not over the floor, and it keeps to its depth there (the creature's pel, setWander)
   {kind:'plumb',n:0.4,st:['lee'],env:{h:[-600,-40],flow:[0,0.3]}}, // a hung body needs still water, not a wall (the wall is cover from what hunts it, and the wall's own row is eight times as dense): off the walls, over the slopes and the flank, thinly — the ledger feeds it where its prey is
   {kind:'quill',n:1,env:{h:[-54,-16],sub:[0.55,1],nut:[0.45,1]}}, // and alone in the weed: a stand is how shrimpfish live, not the only way
-  {kind:'quill',n:0.4,st:['lee'],env:{h:[-40,-8],expo:[0,0.6]}}, // and alone over the shallows' still water past the weed — turf, rock, sand: its prey (the ribbons) is there too; out of the stalks it has no cover
+  {kind:'quill',n:0.4,st:['lee'],env:{h:[-40,-8],expo:[0,0.6]}}, // and alone over the shallows' still water past the weed — turf, rock, sand: its prey (the ribbons, the needles) is there too; out of the stalks it has no cover
   {kind:'arrow',grp:5,n:1.2,mid:true,env:{h:[-300,-60],nut:[0.5,1],flow:[0.3,1]}}, // a pack in the open water over the upwelling, with the sifters it hunts (Earth: most squid are oceanic)
   {kind:'gleaner',n:2.5,env:{h:[-45,-4],sub:[0.5,1]}} // v11.NNN: the reefs and the rock of the shallows, where most is eaten and so most is left
 ];
@@ -414,7 +414,7 @@ const VARIETY={
 const ROSTER=[
   {id:'rasp',clade:'ringmouths',family:'coilshells',niche:'floor grazer, shelled',floor:true},
   {id:'great',clade:'ringmouths',family:'coilshells',niche:'shelf apex'},
-  {id:'ortho',clade:'ringmouths',family:'straightshells',niche:'player-size predator, spear'},
+  {id:'ortho',clade:'ringmouths',family:'straightshells',niche:'hunts the slope in packs, its two long arms a spear'},
   {id:'plumb',clade:'ringmouths',family:'straightshells',niche:'hangs at walls, drops on what passes under'},
   {id:'quill',clade:'ringmouths',family:'straightshells',niche:'hangs among the weed\'s stalks, drops on the small'},
   {id:'arrow',clade:'ringmouths',family:'jetters',niche:'small-prey hunter, in packs'},

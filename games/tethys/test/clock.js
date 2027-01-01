@@ -72,13 +72,14 @@ if(S){clearAll();X.setClock(noon);P.pos.set(S.x+150,Y,S.z);hold();
 // to nothing — the ortho at noon 0.03 m/s, 0.1 m and 5° in a minute — and the person found it frozen ----
 console.log('the hover');
 if(S){const hov=(kind,h,when,minPath)=>{clearAll();X.setClock(h);const at=()=>{P.pos.set(S.x+120,Y,S.z);hold();};at();const c=put(kind,X.V3(S.x,Y,S.z),0.2),d=D[kind];
-    const r=frames(60*20,()=>{at();return c.state==='rest';});const w0=c.wander.clone(),q=c.pos.clone(),qq=c.g.quaternion.clone();let path=0,run=0,still=0,turn=0,far=0,out=0,moved=0;
-    frames(60*60,()=>{at();const m=c.pos.distanceTo(q);path+=m;q.copy(c.pos);run=m<0.05/60?run+1:0;still=Math.max(still,run);const g=c.g.quaternion,k=Math.abs(qq.x*g.x+qq.y*g.y+qq.z*g.z+qq.w*g.w);turn+=2*Math.acos(Math.min(1,k));qq.copy(g);
+    const r=frames(60*20,()=>{at();return c.state==='rest';});const w0=c.wander.clone(),q=c.pos.clone(),qq=c.g.quaternion.clone();let path=0,run=0,still=0,turn=0,far=0,out=0,moved=0,sh=0,least=1e9;const wp=c.wander.clone();
+    frames(60*60,()=>{at();if(c.wander.distanceTo(wp)>1e-6){sh++;least=Math.min(least,Math.hypot(c.wander.x-q.x,c.wander.z-q.z));wp.copy(c.wander);}const m=c.pos.distanceTo(q);path+=m;q.copy(c.pos);run=m<0.05/60?run+1:0;still=Math.max(still,run);const g=c.g.quaternion,k=Math.abs(qq.x*g.x+qq.y*g.y+qq.z*g.z+qq.w*g.w);turn+=2*Math.acos(Math.min(1,k));qq.copy(g);
       far=Math.max(far,Math.hypot(c.pos.x-c.home.x,c.pos.z-c.home.z));if(c.state!=='rest')out++;moved=Math.max(moved,c.wander.distanceTo(w0));});
     check(r>=0&&out===0,'a '+kind+' '+when+' rests in the water and stays at rest for the minute ('+c.state+')');
     check(path>=minPath&&still<60&&turn>Math.PI/2,'and keeps station, never still: '+path.toFixed(1)+' m in a minute, still '+(still/60).toFixed(2)+' s at the most, turned '+(turn*57.3).toFixed(0)+'°');
-    const A=Math.max(X.HOVER.drift[1],X.HOVER.drift[0]*d.size); // a shift is a step from where the body is, which drifts up to A off its spot; v11.278: the farthest it went, not where it ended (a second shift may step back toward the first spot: SEED=32 ended 0.8 m off)
-    check(moved>=X.HOVER.step[2]-A&&far<=(d.home||30)+A+2,'its spot shifting within its home range ('+moved.toFixed(1)+' m from where it began at the most, '+far.toFixed(0)+' m from home at the most)');};
+    const A=Math.max(X.HOVER.drift[1],X.HOVER.drift[0]*d.size),L=Math.max(X.HOVER.step[2],X.HOVER.step[0]*d.size); // v11.NNN: each shift is asked for itself, a whole step from where the body is then. To v11.497 it was how far the spot had gone from the minute's first, and two
+    // steps of which the second turns back, or one taken while the body drifts ahead of its spot, came to 1.3 m of the 1.5 asked at the seed the small fish and the wound shell left it
+    check(sh>0&&least>=L-0.1&&far<=(d.home||30)+A+2,'its spot shifting within its home range ('+sh+' time'+(sh===1?'':'s')+' in the minute, each at least '+least.toFixed(1)+' m from where it is, '+moved.toFixed(1)+' m from where it began at the most, '+far.toFixed(0)+' m from home at the most)');};
   hov('ortho',noon,'at noon',15);hov('needle',mid,'at midnight',15);} // v11.278: the needle's 8 m was what it made swept off its spot by the current there (0.7 m/s against its 0.65; HOVER): holding it, 20–23
 
 // ---- 3. the risk, and the player as any body ----
