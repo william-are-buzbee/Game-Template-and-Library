@@ -64,6 +64,7 @@ const EDGE_K={
   point:{K:85,s:6}, // a needle jaw, the spears: through skin and hide (the sickle on the finback k 6), never a plate or a shell
   crush:{K:170,s:1}, // the crusher's plate jaw: twice the jaw's force, against τc × r² — the coil's shell (k 1.4), the plough's (3.6), the finback's hide (13)
   beak:{K:150,s:5}, // the ringmouths' beak: through skin and hide (the ortho on the finback k 4.8, the soft-arm on a grazer 1.4 — it bleeds one), never plate or shell
+  blades:{K:150,s:5}, // v11.NNN, the arrow's six hard wedges round a throat: driven as a beak is, and as sharp; what they take out is more (EDGE_RHO)
   claws:{K:1300,s:0.1}, // the hardest grip and the bluntest edge: a pinch through skin (the hood on a soft-arm k 1.3), not a hide (0.4–0.8); a limb goes by the pull (PULL)
   shred:{K:40,s:1}, // the hingeshells' mouthparts: slow pieces from what the claws hold; through skin
   rasp:{K:20,s:1.5}, // the lamprey's disc: latches on skin
@@ -130,9 +131,9 @@ const PLAYER_GRIP={arms:1.2,other:1.0,coiled:0.6}; // the grips by the kind of b
 const BLOOD_COL={ringmouths:[0.16,0.24,0.34],slowbloods:[0.32,0.03,0.03],hingeshells:[0.52,0.5,0.32],drifters:[0.6,0.6,0.6]}; // copper, iron, vanadium (PLANET)
 // ---------- the wound and the blood (v11.91, COMBAT.md §10.5–6, pass A) ----------
 // The bite's radius ρ by the edge, as a share of the mouth's gape: the piece an edge takes out. cut: a crescent the size of the mouth (a shark's bite);
-// crush: the covering broken whole under the gape; beak: the beak's R; claws: a pinch at a point, a third of the mouth (the limb goes by the pull, v11.93 PULL); shred: slow
+// crush: the covering broken whole under the gape; beak: the beak's R; blades: six points that stand out past the lip and close on each other, so wider than the ring they stand in; claws: a pinch at a point, a third of the mouth (the limb goes by the pull, v11.93 PULL); shred: slow
 // pieces; rasp: the disc; point: a puncture — its width nil, its depth the needle's or the spear's length (pointDepth); hold and ram take nothing
-const EDGE_RHO={cut:0.8,crush:1,beak:1,claws:0.35,shred:0.7,rasp:1,point:0.35,hold:0,ram:0}; // claws 1 to v11.92: a hood pinching a tail bled a finback out in five seconds; a pinch is a point (§10.5), the limb goes by the pull
+const EDGE_RHO={cut:0.8,crush:1,beak:1,blades:1.3,claws:0.35,shred:0.7,rasp:1,point:0.35,hold:0,ram:0}; // claws 1 to v11.92: a hood pinching a tail bled a finback out in five seconds; a pinch is a point (§10.5), the limb goes by the pull
 // the vitals as depth into the struck capsule, a share of its radius: the nerve cord and the heart on the axis (core) along the trunk's front — the
 // capsule's length from `front` of the way from its tail end to its nose end — and shallow at the nape (from nape0 to nape1 of the capsule's length,
 // behind the head, dorsal: the biter's mouth over napeY × r above the axis), which is why a beak kills there (COMBAT.md §3); the face past nape1 is
@@ -466,7 +467,7 @@ function placedAct(h){const a=h.a,b=h.b;if(b!==player&&!b.alive)return;
   if(h.k*(saws(a)?SHAKE.sawMax:1)>=1){h.placed=true;return;}
   if(h.kind==='claws'&&losable(b,partUnder(b,h.ci))){h.placed=true;return;} // the pull is working
   dropTarget(a,SUBDUE.bored);}
-function actOf(e){return e==='point'?'skewered':e==='crush'?'crushed':e==='cut'?'opened':e==='beak'?'bitten at the nerve cord':'dismembered';}
+function actOf(e){return e==='point'?'skewered':e==='crush'?'crushed':e==='cut'?'opened':e==='beak'||e==='blades'?'bitten at the nerve cord':'dismembered';}
 function killBy(h,act){const a=h.a,b=h.b,at=h.at||b.pos,cl=cladeOf(b);bloodBurst(at,16,cl);hitFx(b,a,at,24);thump(0.6,90,40,b===player?null:at,1,0.1);
   if(b===player){die((act==='swallowed'?'swallowed by':act+' by')+' a '+(a===player?'player':a.kind));return;}
   kill(b,a,act==='swallowed');}

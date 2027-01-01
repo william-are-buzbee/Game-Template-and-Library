@@ -620,7 +620,7 @@ and its elbow folds one way.
   held further along (`CATCH.least`), each arm its own way.
 - **Losing one** (`AUTOTOMY.pair`). Held and about to be subdued it leaves one arm and never the other, where a ring of eight goes down to two. It hunts with one
   meanwhile; the other is back in five days, the upper arm first. A save keeps it.
-- **The mouth** is six blades in the snout's end, a bite of 0.045 m where the squid's beak was 0.083. Its edge is a beak's.
+- **The mouth** is six blades in the snout's end, a ring of 0.045 m where the squid's beak was 0.083. It is driven as a beak is and is as sharp, and its points take out 1.3 of the ring (`EDGE_RHO` `blades`): a bite of 0.058.
 
 **The pass this takes the place of:** §11.2's pass 3 as far as the arms go (each its own point on the held body). The swing limit on the joint is not built.
 

@@ -4236,7 +4236,7 @@ function compile(spec, s, pal, opt) {
   const hasPlates = spec.parts.some(p => p.kind === 'plates'), bigValves = spec.parts.some(p => p.kind === 'valves' && (p.style === 'back' || p.style === 'hood' || p.style === 'placed'));
   for (const p of spec.parts) {
     if (p.kind === 'weapon') { if (p.style === 'spears') edge = 'point'; else if (p.style === 'claws' || p.style === 'fold' || p.style === 'whips') edge = 'claws'; else if (p.style === 'ram') edge = 'ram'; }
-    else if (p.kind === 'mouth' && !edge) { if (p.style === 'beak' || p.style === 'blades') edge = 'beak'; else if (p.style === 'rasp') edge = 'rasp'; else if (p.style === 'plates') edge = 'shred'; else if (p.style === 'tentacles' || p.style === 'hole') edge = p.edge || 'hold'; }
+    else if (p.kind === 'mouth' && !edge) { if (p.style === 'beak' || p.style === 'blades') edge = p.style; else if (p.style === 'rasp') edge = 'rasp'; else if (p.style === 'plates') edge = 'shred'; else if (p.style === 'tentacles' || p.style === 'hole') edge = p.edge || 'hold'; }
     if (p.kind === 'mouth' && !gape) gape = (p.style === 'tentacles' || p.style === 'hole' ? p.r : p.style === 'peck' ? p.r : p.R) || 0;
   }
   const base = cl === 'slowbloods' ? (hasPlates ? 'plate' : 'hide') : cl === 'hingeshells' ? (bigValves ? 'shell' : 'plate') : 'skin';
