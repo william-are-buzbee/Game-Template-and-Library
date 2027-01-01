@@ -26,7 +26,7 @@ function placeIn(o,g,out){o.updateMatrix();out.copy(o.matrix);for(let q=o.parent
 // the faces of some pieces, flat: 9 numbers a triangle in the body's own frame. want: which parts' pieces and meshes ('core' the core's own)
 function facesOf(b,spec,want){const A=[],pa=b.body.geometry.attributes.position.array,C=b.cut,m4=new THREE.Matrix4();
   const range=(i0,i1)=>{for(let i=C.off[i0]*9,e=Math.min(pa.length,C.off[i1]*9);i<e;i++)A.push(pa[i]);};
-  if(want('core',null))range(0,C.core);
+  if(want('core',null)){range(0,C.core);if(b.F.cups)for(const q of b.F.cups){const g=q.o.geometry.attributes.position.array;for(let i=0;i<g.length;i++)A.push(g[i]);}} // the cups slide and are meshes of their own (v11.NNN), and they are its trunk
   spec.parts.forEach((p,k)=>{const r=b.built[k];if(!r||!want(p.kind,p))return;range(r.P[0],r.P[1]);
     for(const n of r.nodes)n.traverse(o=>{if(!o.isMesh||(r.rig&&r.rig.mesh===o))return;const q=o.geometry.attributes.position.array,e=placeIn(o,b.g,m4);for(let i=0;i<q.length;i+=3)A.push(e[0]*q[i]+e[4]*q[i+1]+e[8]*q[i+2]+e[12],e[1]*q[i]+e[5]*q[i+1]+e[9]*q[i+2]+e[13],e[2]*q[i]+e[6]*q[i+1]+e[10]*q[i+2]+e[14]);});});
   return A;}
@@ -41,7 +41,7 @@ function slicesOf(A,ax,N){const u=ax===0?1:0,w=ax===2?1:2;let z0=Infinity,z1=-In
 // how a dead one of its build hangs in the water (p0, its nose up or down; r0, over on which side) and may lie on the ground (rolls). Its kind's, made once
 const HULL=new WeakMap();
 function hullOf(c){const b=c.b,key=b.body.geometry,h0=HULL.get(key);if(h0)return h0;const spec=specOf(c),core=spec.core.kind,cl=spec.clade,N=9;let H;
-  if(core==='chain'){const q=b.rigs[0].chains[0],r=q.rr[1]||q.rr[0]||0.2;H={N:3,z:[-r,0,r],a:[r,r,r],b:[r,r,r],cy:[0,0,0],box:0,am:r,bm:r,r:r,L:spec.core.L||8,Lc:r*3,R:r*2,zm:0,rolls:[HPI,-HPI],p0:-0.5,r0:HPI,chain:true};HULL.set(key,H);return H;}
+  if(lkChain(b)){const q=lkChain(b),r=q.rr[1]||q.rr[0]||0.2;H={N:3,z:[-r,0,r],a:[r,r,r],b:[r,r,r],cy:[0,0,0],box:0,am:r,bm:r,r:r,L:spec.core.L||8,Lc:r*3,R:r*2,zm:0,rolls:[HPI,-HPI],p0:-0.5,r0:HPI,chain:true};HULL.set(key,H);return H;}
   const A=facesOf(b,spec,k=>k==='core'||k==='shell'||k==='plates'||k==='valves'&&core!=='shield'),S=slicesOf(A,2,N);let m=0,R=0,vb=0,va=0;
   for(let k=0;k<N;k++){const z=S.z0+(k+0.5)*S.dz;if(Math.max(S.a[k],S.b[k])>Math.max(S.a[m],S.b[m]))m=k;R=Math.max(R,len3(z,S.a[k]+Math.abs(S.ca[k]),S.b[k]+Math.abs(S.cb[k])));va+=S.a[k];vb+=S.b[k];}
   const L=Math.max(0.05,S.z1-S.z0),shell=b.cover[0]==='shell'&&cl==='ringmouths',cone=shell&&spec.parts.some(p=>p.kind==='shell'&&p.style!=='coil'),legs=spec.parts.some(p=>p.kind==='legs');
@@ -137,7 +137,7 @@ function limpSeat(c){const C=c.corpse,b=c.b;C.seat=true;C.skin=true;if(!b.rigs)r
 function limpStep(c,dt){const C=c.corpse,b=c.b,H=C.H,s=C.s;if(!b.rigs)return;const g=c.g,p=c.pos;g.position.copy(p);g.updateMatrix();const e=g.matrix.elements,sub=c.sub;
   const hold=clamp(1-C.ease,0,1),vt=LIMP.arm*C.vt+0.05,kd=LIMP.armD*(0.15+0.85*sub),gA=GRAV*(1-sub)+vt*LIMP.armD*sub,kw=Math.min(1,kd*dt),cu=c.cur,wx=cu?cu.x*(C.ground?0.5:1):0,wz=cu?cu.z*(C.ground?0.5:1):0,lim=1.2*dt+0.006,far=C.len>4;let top=0;
   const fx=e[8]/s,fy=e[9]/s,fz=e[10]/s,z0=H.z[0]*s,z1=H.z[H.N-1]*s,rb=H.chain?0:Math.min(H.am,H.bm)*s*0.8,near=p.y-H.R*s-C.len<C.g0+2;
-  for(const rig of b.rigs){if(!rig.mesh.visible)continue;for(const q of rig.chains){const P=q.pts,V=q.vel,R=q.restL,n=q.n,body=H.chain&&rig===b.rigs[0];
+  for(const rig of b.rigs){if(!rig.mesh.visible)continue;for(const q of rig.chains){const P=q.pts,V=q.vel,R=q.restL,n=q.n,body=H.chain&&rig===b.rigs[0];if(q.of!==null&&q.sign<0)lkRoot(q,e,s); // what hangs from the end of it (longback.js)
       P[0]=e[0]*R[0]+e[4]*R[1]+e[8]*R[2]+e[12];P[1]=e[1]*R[0]+e[5]*R[1]+e[9]*R[2]+e[13];P[2]=e[2]*R[0]+e[6]*R[1]+e[10]*R[2]+e[14];
       if(q.mouth||q.gone||!V){for(let i=3;i<=n*3;i+=3){P[i]=e[0]*R[i]+e[4]*R[i+1]+e[8]*R[i+2]+e[12];P[i+1]=e[1]*R[i]+e[5]*R[i+1]+e[9]*R[i+2]+e[13];P[i+2]=e[2]*R[i]+e[6]*R[i+1]+e[10]*R[i+2]+e[14];}continue;}
       const gv=body?C.vt*LIMP.armD*sub+GRAV*(1-sub):gA,h=n>>1,gr=near?C.g0-(C.nx*(P[0]-p.x)+C.nz*(P[2]-p.z))/Math.max(C.ny,0.2):0,gh=near?floorAt(P[h*3],P[h*3+2],P[h*3+1]):0,gt=near?floorAt(P[n*3],P[n*3+2],P[n*3+1]):0;let ux=e[8]*(R[3]-R[0]),uy=0,uz=0;
@@ -200,29 +200,36 @@ function mealOf(c){const b=c.b,key=b.body.geometry;let M=MEALS.get(key);if(M)ret
   {let n=0;for(const q of armN)n+=q[1];const per=Math.max(1,Math.ceil(n/8));for(const q of armN)for(let j=0;j<q[1];j+=per)put('arm',SHARE.arms*Math.min(per,q[1]-j)/n,q[0],j,null),S[S.length-1].n=Math.min(per,q[1]-j);}
   const bones=cl==='drifters'?0:SHARE.bones,left=Math.max(0.3,1-used-bones),k0=(1-bones-left)/Math.max(1e-6,used);for(const s of S)s.w*=k0; // many legs cannot take the trunk's share
   const n=clamp(Math.round(left/SLICE),5,12);let sl=null,dir=1,A=null;
-  if(core==='chain'){const q=b.rigs[0].chains[0];for(let i=0;i<q.n-1;i++)put('link',left/(q.n-1),0,q.n-1-i,null);}
-  else{A=facesOf(b,spec,k=>k==='core');const ax=core==='bell'||core==='float'?1:2;sl=slicesOf(A,ax,14);const shell=b.cover[0]==='shell'&&cl==='ringmouths';dir=shell?-1:1;
-    for(let i=1;i<=n;i++){const v=i/n*(cl==='drifters'?1:shell?0.94:0.84),f=dir>0?v:1-v;let j=0;while(j<13&&sl.vol[j+1]<f)j++;const z=sl.z0+sl.dz*(j+clamp((f-sl.vol[j])/Math.max(1e-6,sl.vol[j+1]-sl.vol[j]),0,1));put('cut',left/n,i,0,null);S[S.length-1].z=z;}} // the volume, not the length, in equal slices: the last sixth or so is the head
+  if(lkChain(b)){const q=lkChain(b);for(let i=0;i<q.n-1;i++)put('link',left/(q.n-1),0,q.n-1-i,null);}
+  else{A=facesOf(b,spec,k=>k==='core');const ax=core==='bell'||core==='float'?1:2;sl=slicesOf(A,ax,14);const shell=b.cover[0]==='shell'&&cl==='ringmouths';dir=shell?-1:1;const all=cl==='drifters'?1:shell?0.94:0.84;let v0=0,v1=0,m=n,g=0; // m cuts from v1 of it to all (the first a step on from v1: g 0)
+    const L=b.F.cups;if(L&&L.length){const at=z=>{const f=clamp((z-sl.z0)/sl.dz,0,14),j=Math.min(13,Math.floor(f));return lerp(sl.vol[j],sl.vol[j+1],f-j);};for(let q=L.length-1;q>=0;q--){const z=L[q].z,v=at(z);put('cup',left*(v-v0),q,0,null);S[S.length-1].z=z;v0=v;}m=Math.max(3,Math.round(n*(1-v0)*0.7));v1=at(L[0].hole[0]+L[0].hole[2]*1.1+0.2*L[0].hole[1]);g=1;} // a cup at a time, the last first (v11.NNN), and then what stands in the collar, from ahead of its waved rim
+    for(let i=1;i<=m;i++){const v=v1+(i-g)/(m-g)*(all-v1),f=dir>0?v:1-v;let j=0;while(j<13&&sl.vol[j+1]<f)j++;const z=sl.z0+sl.dz*(j+clamp((f-sl.vol[j])/Math.max(1e-6,sl.vol[j+1]-sl.vol[j]),0,1));put('cut',left*(1-v0)/m,i,0,null);S[S.length-1].z=z;}} // the volume, not the length, in equal slices: the last sixth or so is the head
   if(bones)put('bones',bones,0,0,null);
   let a=0;for(const s of S){a+=s.w;at.push(a);}const e=at[at.length-1]||1;for(let i=0;i<at.length;i++)at[i]/=e;
   const pal=typeof spec.coat==='string'?PAL[spec.coat]:spec.coat;
   let pool=0;while(pool<31&&pool<S.length&&(S[pool].k==='node'||S[pool].k==='arm'))pool++;
-  M={steps:S,at:at,n:S.length,pool:pool,sl:sl,dir:dir,clade:cl,core:core,src:key,hard:parts.map(p=>p.kind==='shell'||p.kind==='valves'||p.kind==='mouth'&&cl==='ringmouths'),hardZ:b.cover[0]==='shell'&&cl==='ringmouths',flesh:FLESH[cl]||FLESH.slowbloods,keeps:cl!=='drifters',shell:pal&&(pal.shell||pal.plate||pal.top)||BONE};MEALS.set(key,M);return M;}
+  M={steps:S,at:at,n:S.length,pool:pool,sl:sl,dir:dir,roots:[],clade:cl,core:core,src:key,hard:parts.map(p=>p.kind==='shell'||p.kind==='valves'||p.kind==='mouth'&&cl==='ringmouths'),hardZ:b.cover[0]==='shell'&&cl==='ringmouths',flesh:FLESH[cl]||FLESH.slowbloods,keeps:cl!=='drifters',shell:pal&&(pal.shell||pal.plate||pal.top)||BONE};MEALS.set(key,M);return M;}
 // the step it is at for what is left of it, and what has gone since: returns how many went. by: who ate it (null: the water)
 function eatenTo(c){const C=c.corpse,M=C.M||(C.M=mealOf(c)),f=1-Math.max(0,c.flesh)/C.m0;let k=C.stage,cut=false;while(k<M.n&&M.at[k]<=f+1e-6){let i=k++;if(i<M.pool){i=C.next>=0?C.next:nextLimb(c,c);C.done|=1<<i;C.next=-1;}const s=M.steps[i];
     if(s.k==='node'){const o=c.b.built[s.i].nodes[s.j];o.visible=false;const i=c.parts.indexOf(o);if(i>=0)c.parts.splice(i,1);} // struck from what the near look shows again (setLOD)
     else if(s.k==='arm'){const r=c.b.rigs[s.i];for(let j=s.j;j<s.j+s.n;j++){const q=r.chains[j];q.gone=true;q.grow=M.clade==='drifters'?-1/Math.max(1,q.n-1):0;}C.skin=true;} // a stump is left of an arm (physics.js RIG_STUMP), nothing of a drifter's line
     else if(s.k==='link'){C.links=s.j;linkBone(c,s.j);C.skin=true;}
-    else{C.cut=s.k==='bones'?-1:s.i;cut=true;}}
-  const n=k-C.stage;C.stage=k;if(cut){C.rest=false;C.still=0;C.ease=0;C.down=Math.min(C.down,LIMP.tire[0]*0.8);if(M.sl){cutBody(c);hullCut(c);}}return n;}
+    else if(s.k==='cup'){cupOff(c,M,s.i);cut=true;}
+    else{if(c.b.F.cups&&c.b.F.cups.length)c.b.F.cups[0].o.visible=false;C.cut=s.k==='bones'?-1:s.i;cut=true;}}
+  const n=k-C.stage;C.stage=k;if(cut){C.rest=false;C.still=0;C.ease=0;C.down=Math.min(C.down,LIMP.tire[0]*0.8);if(M.sl){if(C.cut)cutBody(c);hullCut(c);}}return n;}
+// a cup off (v11.NNN): what is left of it is its torn root in the cup ahead, and that goes with the cup ahead. Its own mesh has the root's shape from then on
+function cupOff(c,M,i){const L=c.b.F.cups,q=L[i],o=q.o,was=o.geometry;if(i+1<L.length)L[i+1].o.visible=false;o.geometry=cupRoot(M,q,i);if(!SHARED_GEO.has(was))was.dispose();o.position.z=i?L[i-1].o.position.z:0;trimHits(c.b,M,q.z);}
+function cupRoot(M,q,i){if(M.roots[i])return M.roots[i];const H=q.hole,rn=mulberry(i*77+5),f=M.flesh,S=[cupRing(12,H[0],H[1],H[1]*0.965,0,cupWave(H[2],H[3]),null,0)];
+  S.push(S[0].map(v=>{const k=0.74+0.16*rn();return [v[0]*k,v[1]*k,lerp(v[2],H[0],0.5)-H[1]*(0.1+0.5*rn())];}),S[0].map(v=>[v[0]*0.3,v[1]*0.3,H[0]+H[1]*0.1])); // ragged, and its middle bitten in
+  const g=merge([part(G.skin(()=>S,{b:true,bk:0.62,tone:(u,j)=>(j?0.8:1)+0.16*rn()}),0,0,0,f)]);SHARED_GEO.add(g);return M.roots[i]=g;}
 // what is left of the trunk is what it lies on: the slices of its hull that have gone are not read (corpseStep)
-function hullCut(c){const C=c.corpse,M=C.M,H=C.H,sl=M.sl;if(C.cut<0||H.chain||sl.ax!==2)return;let z=0;for(const s of M.steps)if(s.k==='cut'&&s.i===C.cut)z=s.z;for(let k=0;k<H.N;k++){const off=M.dir>0?H.z[k]<z:H.z[k]>z;if(off&&!M.hardZ)C.gone|=1<<k;}if(C.gone===(1<<H.N)-1)C.gone&=M.dir>0?~(1<<(H.N-1)):~1;}
+function hullCut(c){const C=c.corpse,M=C.M,H=C.H,sl=M.sl;if(C.cut<0||H.chain||sl.ax!==2)return;const z=M.steps[C.stage-1].z;for(let k=0;k<H.N;k++){const off=M.dir>0?H.z[k]<z:H.z[k]>z;if(off&&!M.hardZ)C.gone|=1<<k;}if(C.gone===(1<<H.N)-1)C.gone&=M.dir>0?~(1<<(H.N-1)):~1;}
 // which of the fins and limbs still on it is the next to go: the nearest to the mouth that is at it (the numbers say how many have gone, not which)
 function nextLimb(o,c){const C=c.corpse,M=C.M,W=c.g.matrix.elements;let b=-1,bd=1e9;if(o!==c)mouthOf(o,BP);for(let i=0;i<M.pool;i++){if(C.done>>i&1)continue;if(o===c)return i;const s=M.steps[i];let d=1e8+i;
     if(s.p)d=len3(W[0]*s.p[0]+W[4]*s.p[1]+W[8]*s.p[2]+W[12]-BP.x,W[1]*s.p[0]+W[5]*s.p[1]+W[9]*s.p[2]+W[13]-BP.y,W[2]*s.p[0]+W[6]*s.p[1]+W[10]*s.p[2]+W[14]-BP.z);
     else if(C.seat){const q=c.b.rigs[s.i].chains[s.j],k=Math.min(q.n,2)*3;d=len3(q.pts[k]-BP.x,q.pts[k+1]-BP.y,q.pts[k+2]-BP.z);}if(d<bd){bd=d;b=i;}}return b;}
 // a link of a body that is one chain (the eel): the flesh off it and the backbone left, the same links thinner and pale
-function linkBone(c,k){const rig=c.b.rigs[0],q=rig.chains[0],id=q.base+k,SG=rig.sg,L=rig.lo,col=rig.geo.attributes.color.array;for(let v=0;v<SG.length;v++)if(SG[v]===id){const i=v*3;L[i]*=0.22;L[i+1]*=0.22;col[i]=BONE[0];col[i+1]=BONE[1];col[i+2]=BONE[2];}rig.geo.attributes.color.needsUpdate=true;rig.was=null;q.rr[k]*=0.3;}
+function linkBone(c,k){const rig=c.b.rigs[0],q=rig.chains[0],id=q.base+k,SG=rig.sg,L=rig.lo,col=rig.geo.attributes.color.array;for(let v=0;v<SG.length;v++)if(SG[v]===id){const i=v*3;L[i]*=0.22;L[i+1]*=0.22;col[i]=BONE[0];col[i+1]=BONE[1];col[i+2]=BONE[2];}rig.geo.attributes.color.needsUpdate=true;rig.was=null;q.rr[k]*=0.3;if(rig.flat!==null)rig.flat=lkPoints(rig);if(k===q.n-1)for(const h of rig.chains)if(h.of===q&&h.sign<0){h.gone=true;h.grow=-1/Math.max(1,h.n-1);}} // the lashes go with the link they hang from, and leave no stump
 // ---------- the cut ----------
 // a mesh to hold a body that has been eaten into: one of CUT_SLOTS, its arrays kept and only ever made longer; the furthest body gives its up when all are held
 function cutSlot(c){let s=null;for(const q of CUTS)if(q.own===c||!q.own||q.own.gone||q.own.b.body.geometry!==q.geo){s=q;break;}
@@ -260,10 +267,11 @@ function cutBody(c){const C=c.corpse,M=C.M,b=c.b,sl=M.sl,s=cutSlot(c);if(!s)retu
   // the pieces that ride the trunk (eyes, spines, plates): each stays or goes whole with the trunk under its middle; what is hard stays
   const P=specOf(c).parts;for(let k=0;k<P.length;k++){const r=b.built[k];if(!r)continue;for(let q=r.P[0];q<r.P[1];q++){const i0=cu.off[q],i1=cu.off[q+1];if(i1<=i0)continue;
       if(!M.hard[k]){let z=0;for(let i=i0*9+ax;i<i1*9;i+=3)z+=pa[i];z/=(i1-i0)*3;if(dir*(z-zc)<am*0.5||(last&&P[k].kind!=='eyes'))continue;if(last&&!back)continue;}for(let i=i0;i<i1;i++)putFace(i);}}
-  if(back)cutBones(c,M,zc,last);else if(M.clade==='ringmouths'&&dir>0){ // the pen in a soft one's back: a thin blade of horn, bare where the mantle is gone
+  if(back)cutBones(c,M,zc,last);else if(M.clade==='ringmouths'&&dir>0&&!b.F.cups){ // the pen in a soft one's back: a thin blade of horn, bare where the mantle is gone (one of cups has none)
     const n=5;for(let i=0;i<n;i++){const z0=sl.z0+(zc-sl.z0+am)*i/n+0.02,z1=sl.z0+(zc-sl.z0+am)*(i+1)/n+0.02,w=h=>Math.max(0.012,sliceAt(sl.a,sl,h)*0.16),y=h=>sliceAt(sl.cb,sl,h)+sliceAt(sl.b,sl,h)*0.45;for(const sd of [1,-1])for(const t2 of [0,1]){cbTri(-w(z0),y(z0),z0,w(z0),y(z0),z0,w(z1),y(z1),z1,PEN,1,0.9,1,0,sd,0);cbTri(-w(z0),y(z0),z0,w(z1),y(z1),z1,-w(z1),y(z1),z1,PEN,1,1,0.9,0,sd,0);if(t2===0)break;}}}
   s.n=CB.n;s.geo.setDrawRange(0,s.n);for(const a of [s.pos,s.nor,s.col,s.pat])a.needsUpdate=true;if(!M.src.boundingSphere)M.src.computeBoundingSphere();s.geo.boundingSphere=M.src.boundingSphere;b.body.geometry=s.geo;
-  if(ax===2&&b.hit!==undefined)for(const h of b.hit){if(dir>0){h.a[2]=Math.max(h.a[2],zc);h.b[2]=Math.max(h.b[2],zc);}else{h.a[2]=Math.min(h.a[2],zc);h.b[2]=Math.min(h.b[2],zc);}}} // what is gone is not pushed against
+  trimHits(b,M,zc);}
+function trimHits(b,M,zc){if(M.sl.ax===2&&b.hit!==undefined)for(const h of b.hit){if(M.dir>0){h.a[2]=Math.max(h.a[2],zc);h.b[2]=Math.max(h.b[2],zc);}else{h.a[2]=Math.min(h.a[2],zc);h.b[2]=Math.min(h.b[2],zc);}}} // what is gone is not pushed against
 function sliceAt(A,sl,z){const f=sl.dz>0?clamp((z-sl.z0)/sl.dz-0.5,0,sl.N-1):0,i=Math.min(sl.N-2,Math.floor(f));return A[i]+(A[i+1]-A[i])*(f-i);}
 // a slowblood's backbone and ribs, where the trunk is off them: a bar down its middle to the root of the tail, and a pair of ribs to each step of its chest
 function cutBones(c,M,zc,last){const sl=M.sl,L=sl.z1-sl.z0,y=z=>sliceAt(sl.cb,sl,z)+sliceAt(sl.b,sl,z)*0.3,n=7,z0=sl.z0+L*0.02,ze=zc+L*0.06;if(ze<=z0)return;const r=Math.max(0.012,Math.max(...sl.b)*0.1);
@@ -282,11 +290,11 @@ function siteAt(o,c,out){const C=c.corpse,M=C.M||(C.M=mealOf(c)),sl=M.sl;c.g.upd
   if(s.k==='arm'){const q=c.b.rigs[s.i].chains[s.j],k=Math.min(q.n,2)*3;if(C.seat)return out.set(q.pts[k],q.pts[k+1],q.pts[k+2]);}
   if(s.k==='link'){const q=c.b.rigs[0].chains[0],k=Math.min(q.n,s.j)*3;if(C.seat)return out.set(q.pts[k],q.pts[k+1],q.pts[k+2]);}
   if(!sl)return out.copy(c.pos);
-  let z=M.dir>0?sl.z0:sl.z1;for(let i=C.stage;i>=0;i--)if(M.steps[Math.min(i,M.n-1)].k==='cut'&&i<C.stage){z=M.steps[i].z;break;}
+  let z=M.dir>0?sl.z0:sl.z1;for(let i=C.stage;i>=0;i--)if(M.steps[Math.min(i,M.n-1)].z!==undefined&&i<C.stage){z=M.steps[i].z;break;}
   return skinAt(o,c,z+M.dir*sl.dz*0.6,out);}
 // the skin of the trunk on o's side of it: at z along it, or (null) the nearest to where o stands on what is left of it, its ends taken as round, so the way in to it is straight from any side
 function skinAt(o,c,z,out){const C=c.corpse,sl=C.M.sl,e=c.g.matrix.elements,S2=C.s*C.s,dx=o.pos.x-c.pos.x,dy=o.pos.y-c.pos.y,dz=o.pos.z-c.pos.z,ax=sl.ax;let k=0.8,h=0;BL[0]=(e[0]*dx+e[1]*dy+e[2]*dz)/S2;BL[1]=(e[4]*dx+e[5]*dy+e[6]*dz)/S2;BL[2]=(e[8]*dx+e[9]*dy+e[10]*dz)/S2;
-  if(z===null){let a=sl.z0,b=sl.z1;for(let i=0;i<C.stage;i++){const q=C.M.steps[i];if(q.k==='cut'){if(C.M.dir>0)a=Math.max(a,q.z);else b=Math.min(b,q.z);}}const m=(a+b)/2,r=Math.min((b-a)*0.4,(sliceAt(sl.a,sl,m)+sliceAt(sl.b,sl,m))*0.4);z=clamp(BL[ax],a+r,b-r);h=BL[ax]-z;k=0.95;}
+  if(z===null){let a=sl.z0,b=sl.z1;for(let i=0;i<C.stage;i++){const q=C.M.steps[i];if(q.z!==undefined){if(C.M.dir>0)a=Math.max(a,q.z);else b=Math.min(b,q.z);}}const m=(a+b)/2,r=Math.min((b-a)*0.4,(sliceAt(sl.a,sl,m)+sliceAt(sl.b,sl,m))*0.4);z=clamp(BL[ax],a+r,b-r);h=BL[ax]-z;k=0.95;}
   const a=sliceAt(sl.a,sl,z),b=sliceAt(sl.b,sl,z),ca=sliceAt(sl.ca,sl,z),cb=sliceAt(sl.cb,sl,z),u=BL[sl.u]-ca,w=BL[sl.w]-cb,l=k/(k<0.9?len3(u,w,0)||1:len3(u/a,w/b,h/((a+b)/2))||1);
   BL[sl.u]=ca;BL[sl.w]=cb;BL[ax]=z;localToWorld(c,BL,BN);BL[sl.u]=ca+u*l*(k<0.9?a:1);BL[sl.w]=cb+w*l*(k<0.9?b:1);BL[ax]=z+h*l;return localToWorld(c,BL,out);}
 const BL=[0,0,0],BN=V3(); // BN: the middle of the trunk under the last such place, or of the body: what walks stands off along the line from there out through its skin, so never inside it
@@ -369,7 +377,7 @@ function gulpShow(c,by){if(!c.g.visible||c.kind==='lab'||c.pos.distanceTo(player
   if(q.lay){const u=by.g.quaternion;_q.set(-u.x,-u.y,-u.z,u.w);BS.copy(c.g.position).sub(mouthOf(by,BP)).applyQuaternion(_q);q.ox=BS.x;q.oy=BS.y;q.oz=BS.z;_q.multiply(a);q.qx=_q.x;q.qy=_q.y;q.qz=_q.z;q.qw=_q.w;const g=gapeOf(by)||(by.def?by.def.size:1)*0.06;q.n=clamp(Math.ceil(c.def.size/(g*3)),2,4);q.T=0.35+q.n*0.35;fxScraps(c,c.pos,3);if(c.sub>0.5)bloodBurst(c.pos,2,q.cl,0.3);} // where it lies to the mouth, and to who has it
   else if(q.by){const r=headR(c)||c.def.size*0.12,g=gapeOf(by)||(by.def?by.def.size:1)*0.06;if(r>g*0.75){q.n=clamp(Math.ceil(r/g*2),2,5);q.T=0.45+q.n*0.5;}fxScraps(c,c.pos,3);if(q.n>1&&c.sub>0.5)bloodBurst(c.pos,2,q.cl,0.3);}} // wider than the mouth: held at it and taken in so many bites
 function gulpFrame(dt){if(!gulpLive)return;gulpLive=0;for(const q of GULPS){if(!q.on)continue;q.age+=dt;const m=q.m;
-    if(q.by){const o=q.by;if(o.gone||!o.g||q.age>=q.T){q.on=0;q.by=null;m.visible=false;continue;}gulpLive++;mouthOf(o,BP);const k=q.age/q.T;if(o.st&&o!==player)o.st.strike=Math.max(o.st.strike||0,1-smooth(0.6,0.85,k));const u=smooth(0,q.n>1?0.3:0.5,k);let v=smooth(0.42,1,k),z=1-0.5*v;if(q.n>1){const f=clamp((q.age-0.35)/(q.T-0.35),0,0.999),b=Math.floor(f*q.n);v=(b+smooth(0.55,1,f*q.n-b))/q.n*0.8;z=1-0.75*b/q.n;
+    if(q.by){const o=q.by;if(o.gone||!o.g||q.age>=q.T){q.on=0;q.by=null;m.visible=false;continue;}gulpLive++;mouthOf(o,BP);const k=q.age/q.T;if(o.st&&o!==player){o.st.strike=Math.max(o.st.strike||0,1-smooth(0.6,0.85,k));o.st.fed=2;}/* fed: its mouth is open for what goes in, and it strikes at nothing (creatures_spec.js, the catchers) */const u=smooth(0,q.n>1?0.3:0.5,k);let v=smooth(0.42,1,k),z=1-0.5*v;if(q.n>1){const f=clamp((q.age-0.35)/(q.T-0.35),0,0.999),b=Math.floor(f*q.n);v=(b+smooth(0.55,1,f*q.n-b))/q.n*0.8;z=1-0.75*b/q.n;
           if(b>q.k){q.k=b;const w=gapeOf(o)||0.1;FX_BODY[0]=q.cr;FX_BODY[1]=q.cg;FX_BODY[2]=q.cb;bloodBurst(m.position,2,q.cl,0.3);bitDrop(m.position.x,m.position.y,m.position.z,Math.min(w*0.5,0.3),FLESH[q.cl]||FLESH.slowbloods,0.4);bitDrop(m.position.x,m.position.y,m.position.z,Math.min(w*0.4,0.2),FX_BODY,0.4);if(o.st)o.st.strike=Math.max(o.st.strike||0,0.8);}}
         if(q.lay){const w=1-0.9*v,a=o.g.quaternion;BS.set(q.ox*w,q.oy*w,q.oz*w).applyQuaternion(a);m.position.copy(BP).add(BS);_q.set(q.qx,q.qy,q.qz,q.qw);m.quaternion.copy(a).multiply(_q);m.scale.setScalar(q.s*z);continue;}
         const h=q.len*0.42*(1-2.1*v);

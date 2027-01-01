@@ -142,7 +142,7 @@ for(const id in X.SPECS){const sp0=X.SPECS[id],hi=sp0.parts.findIndex(p=>p.kind=
   const da=X.derive(X.validate(old).spec),db=X.derive(X.validate(JSON.parse(JSON.stringify(sp0))).spec);
   for(const k of ['mass','speed','turn','accel','filter'])if(typeof da[k]==='number'&&Math.abs(da[k]-db[k])>Math.max(1e-6,Math.abs(da[k])*1e-4))fail(id,'derive\'s '+k+' is '+db[k]+', was '+da[k]);
   rebuilt++;}
-if(rebuilt<12)fail('rebuilt','only '+rebuilt+' mouths are pieces');
+if(rebuilt<11)fail('rebuilt','only '+rebuilt+' mouths are pieces'); // v11.NNN: 12 before the eel's: its mouth is a style again, six wedges that are its own face's ridges (longback.js lkMouth)
 // a ring or a pair made pieces of their own (v11.257, the strip's split): the finback's petals made a ring again and broken into its three mirrored
 // pairs (v11.260: a ring its own mirror splits into pairs), the same ring twisted (not its own mirror) into its six, and a mirrored palp pair into its two, every chain where the whole's was, at rest and on the bite (the pieces of a ring open about its axis, `bloom`), each piece its own part
 let split=0;
@@ -183,7 +183,7 @@ for(const id of ['fin','soft','sickle']){const sp=JSON.parse(JSON.stringify(X.SP
 // the ring by the hand (its twin the other way); a ring of copies alike (the pall's) written out as pairs at its first edit; each an undo back
 let armsN=0;
 {const sig=b=>{const o=[];for(const r of b.rigs)for(const c of r.chains)o.push(Array.from(c.restL).join(),c.n,Array.from(c.rl).join(),Array.from(c.rr).join());b.g.traverse(m=>{if(m.geometry&&m.geometry.attributes&&m.geometry.attributes.position)o.push(Array.from(m.geometry.attributes.position.array).join());});return o.join('|');};
-  const SP=Object.assign({},require('./oldshells.js'),X.SPECS),own=sp=>sp.parts.some(p=>p.kind==='arms'&&p.each&&p.each.some(e=>e.curl!==undefined)); // v11.NNN: the ortho's, the plumb's and the quill's rings of eight are gone from the game and not from the saves (oldshells.js): asked what they were. What they have now, and the gleaner, are arms each of its own bend: no plan by name ever was one, so those are asked below instead
+  const SP=Object.assign({'an arrow of an old save':require('./oldarrow.js')},require('./oldshells.js'),X.SPECS),own=sp=>sp.parts.some(p=>p.kind==='arms'&&p.each&&p.each.some(e=>e.curl!==undefined)); // v11.NNN: the arrow's, the ortho's, the plumb's and the quill's rings of eight are gone from the game and not from the saves (oldarrow.js, oldshells.js): asked what they were. What they have now, and the gleaner, are arms each of its own bend: no plan by name ever was one, so those are asked below instead
   for(const id in SP){const sp=SP[id];if(!sp.parts.some(p=>p.kind==='arms'&&p.each)||sp.parts.some(p=>p.kind==='wings')||own(sp))continue; /* v11.371: a flyer's oar arms are its wings, its ring the four left: no plan by name */ const old=JSON.parse(JSON.stringify(sp));for(const p of old.parts)if(p.kind==='arms'&&p.each){p.plan=p.plan||'242';delete p.each;}
     X.simSeed(7);const a=X.compile(X.validate(old).spec,1);X.simSeed(7);const b=X.compile(X.validate(JSON.parse(JSON.stringify(sp))).spec,1);
     for(const t of [0.3,1.7])for(const st of [{},{jet:1}]){a.anim(t,0.5,st,a);b.anim(t,0.5,st,b);}

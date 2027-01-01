@@ -47,7 +47,7 @@ Half of the 43 kinds weigh over 4 tonnes and none is under 10 kg. The person, on
 giants (abyssal, tread, veil), most of the rest at 50 to 75% of their length, schools at about 30 cm, the arrow as it is. Lengths are over all, arms
 and tails in. Each new size goes in with that animal's new body, not as a change of its own.
 The small ones (darter, glim, flicker, sifter, needle) have theirs already (v11.NNN), and **the arrow is not as it is: 1.8 m** (the person, 1 Jan 2027, on its new
-body: *"I would be open to the new arrow being smaller- it seems a bit oversized itself for a small prey hunter."*), some 65 kg, a big Humboldt squid's.
+body: *"I would be open to the new arrow being smaller- it seems a bit oversized itself for a small prey hunter."*), 80 kg.
 
 Done with the small ones: `derive`'s speed fell too fast at small sizes (a drag no body could go under), and the schools are larger. To do with the rest: the hood at 4 m is slower than an arrow. Put right by it: the soarer hunts darters three times its own weight today.
 
@@ -86,7 +86,7 @@ Done with the small ones: `derive`'s speed fell too fast at small sizes (a drag 
 | cinder | 2.3 m, 630 kg | 1.2 m, 86 kg |
 | wedge | 1.9 m, 610 kg | 0.9 m, 68 kg |
 | scuttle | 2.0 m, 590 kg | 1.2 m, 127 kg |
-| arrow | 2.7 m, 210 kg | 2.7 m, 214 kg |
+| arrow | 2.7 m, 210 kg | 1.8 m, 80 kg |
 | rasp | 1.6 m, 210 kg | 0.8 m, 24 kg |
 | quill | 4.7 m, 170 kg | 2.4 m, 33 kg (built) |
 | sifter | 1.9 m, 80 kg | 0.6 m, 2.6 kg |

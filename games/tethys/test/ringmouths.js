@@ -139,7 +139,7 @@ console.log('the wider ranges');
 // ---- 3. the arrows' pack and their ink ----
 console.log('the arrows');
 if(wx){X.setClock(dark);const wch=X.chunkIJ(X.cellOf(wx[0]),X.cellOf(wx[1])),fl=X.groundAt(wx[0],wx[1]),y=fl+8;P.pos.set(wx[0]+200,y,wx[1]);hold();
-  const it=X.makeSchool(wch,'darter',X.V3(wx[0]+18,y,wx[1]),8,Math.random,{ent:-1});while(!it.next().done);const sc=X.schools[X.schools.length-1];sc.t=1e9;sc.scanT=1e9;sc.target.copy(sc.pos);
+  const it=X.makeSchool(wch,'darter',X.V3(wx[0]+X.DEFS.arrow.detect+3,y,wx[1]),8,Math.random,{ent:-1});while(!it.next().done);const sc=X.schools[X.schools.length-1];sc.t=1e9;sc.scanT=1e9;sc.target.copy(sc.pos);
   const ar=[0,1,2].map(i=>{const c=X.spawn(wch,'arrow',X.V3(wx[0],y,wx[1]+(i-1)*4),Math.random,{ent:-1});c.hunger=i===0?1:0.6;c.cool=i===0?0:1e9;c.scanT=i===0?0:1e9;c.t0=i===2?80:20;c.home.copy(c.pos);return c;});
   const k=frames(60*3,()=>{P.pos.set(wx[0]+200,y,wx[1]);hold();if(ar[0].state==='chase')return true;for(const i of [1,2]){ar[i].pos.copy(ar[i].home);ar[i].vel.set(0,0,0);}return false;}); // v11.398: the mates held where they were set until it hunts, or one can have drifted past the 22 m a chase is dropped at
   check(k>=0&&ar[1].state==='chase'&&ar[2].state==='chase'&&ar[1].target===ar[0].target,'one arrow takes on a darter and its two packmates join it ('+ar.map(c=>c.state).join(', ')+')');

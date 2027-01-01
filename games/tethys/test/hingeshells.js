@@ -118,8 +118,9 @@ console.log('the flats');
     check(ok>=30,'at low water ('+X.TIDE.toFixed(1)+' m) '+ok+' of '+n+' of its wanders are on the wet sand just above the waterline');
     X.setClock(high);let ok2=0;for(let i=0;i<40;i++){X.setWander(sc);const g=X.groundAt(sc.wander.x,sc.wander.z);if(g>=X.TIDE+X.TIDEW.band[0])ok2++;}
     check(ok2===0,'at high water ('+X.TIDE.toFixed(1)+' m) none ('+ok2+')');
-    X.setClock(low);sc.state='wander';sc.wanderT=0;sc.pos.set(fx,X.groundAt(fx,fz)+0.6,fz);sc.vel.set(0,0,0);P.pos.set(fx+60,-6,fz);hold();frames(2,()=>{P.pos.set(fx+60,-6,fz);hold();});const sub0=sc.sub;let out=-1;frames(60*90,i=>{P.pos.set(fx+60,-6,fz);hold();if(sc.sub<0.5&&out<0)out=i/60;return out>=0;});
-    check(sub0>0.9&&out>=0,'and walks up out of the water onto them (in it to start: '+sub0.toFixed(2)+'; out at '+(out>=0?out.toFixed(0)+' s':'not in 90 s: '+sc.state+', '+sc.pos.y.toFixed(1))+')');
+    let sub0=1;const outs=[];for(let sd=1;sd<=6;sd++){Math.random=X.mulberry(sd);X.simSeed(sd); // v11.NNN: six times, each on a stream of its own, and half of them at the least: in 90 s it is out in six draws of ten, in the version before too, and the one draw this took went by what had been built ahead of it
+      X.setClock(low);sc.state='wander';sc.wanderT=0;sc.pos.set(fx,X.groundAt(fx,fz)+0.6,fz);sc.vel.set(0,0,0);P.pos.set(fx+60,-6,fz);hold();frames(2,()=>{P.pos.set(fx+60,-6,fz);hold();});sub0=Math.min(sub0,sc.sub);let out=-1;frames(60*90,i=>{P.pos.set(fx+60,-6,fz);hold();if(sc.sub<0.5&&out<0)out=i/60;return out>=0;});outs.push(out);}
+    const got=outs.filter(o=>o>=0).length;check(sub0>0.9&&got>=3,'and walks up out of the water onto them in '+got+' of '+outs.length+' tries of 90 s (in it to start: '+sub0.toFixed(2)+'; out at '+outs.map(o=>o>=0?o.toFixed(0):'not').join(', ')+' s)');
     X.removeCreature(sc);}}
 
 try{fs.unlinkSync(tmp);}catch(e){}

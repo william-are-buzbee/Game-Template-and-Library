@@ -265,7 +265,7 @@ at its head (`hd` under the old surface) and its ripeness, in typed arrays of se
 position (its reach `wa` and wavelength `wl` shares of the land's radius): the floor concave from its head to its mouth (`p`), a delta's flat where it crosses the sea, the mouth at its floor whatever the
 rain and the depth upslope by the rain's side times the draw times the island's ripeness (`mat`, the time since its shield over `ripe`; v11.477: on a volcano still building each valley's own, by the vent whose ground it is in: `rgValleys`, `VNT`,
 its floor never under `hold` m, so its coast does not move, and each as wide as its depth asks: no plain side over `wall`); past the
-coast the masters run on as channels (`g`) across the shelf (`xs`) or the lagoon. The small valleys run on too (v11.NNN): each one's drowned bed falls by `g`, closes in by `cn` and is let go by `cx` m, by when the shelf
+coast the masters run on as channels (`g`) across the shelf (`xs`) or the lagoon. The small valleys run on too (v11.498): each one's drowned bed falls by `g`, closes in by `cn` and is let go by `cx` m, by when the shelf
 has mostly sunk below it (to v11.480 they ended at the coast line, a wall of up to 12 m across every bay). At the coast a floor is reckoned from the land's plain flank, as inland, and from `cb` m out from the ground itself. A barrier's masters drown to its lagoon's floor less `ic`, each
 by its own share; where one's channel meets the reef the crest is a pass (`_vy.m`, its weight across the channel). `vlyLag`: the lagoon's floor
 with basins (`md` m deepest mid-way, where the lagoon is wide, in patches) and the channels. A barrier's ring steps back on its lee half by `kl`
@@ -1916,8 +1916,8 @@ narrower than it was.
 **Chains** (`makeChain/simChain`, the rigs `makeRig/rigSkin/stepRigs`; `parts.js` `armRing/ringPose/tailPose`). Every
 arm ring (soft-arm, coilshell, the great, ortho, arrow, the veil's skirt), the lurker's eight floor-arms, the eel's whole
 body and the jelly's tentacles are chains of `n` segments from a root welded to the creature. Each frame the creature's
-`anim` writes the *rest* points (the old swim pose: `ringPose` is `animArms` as points, `tailPose` the eel's nested
-yaws) and `stepRigs` runs position-based dynamics: a spring to the rest (`ks`, 50 for arms, 130 for the eel, 14 for the
+`anim` writes the *rest* points (the old swim pose: `ringPose` is `animArms` as points, `tailPose` a `chain`'s nested
+yaws; the eel's since v11.NNN `lkPose`, longback.js: each joint keeps the bend the head made, and it goes down the body as the body goes forward) and `stepRigs` runs position-based dynamics: a spring to the rest (`ks`, 50 for arms, 130 for the eel, 14 for the
 jelly), drag measured against the rest's own motion *except* `SWAY` (0.5) of the part that is not the body's own travel (v11.80: the body's translation is carried whole, so a steady swim carries the arms with it and a squid swimming arms-first does not stream backwards, but the body turning under them and the stroke moving them are water they push — a tip sits damp/ks × SWAY × that speed, 0.09 s of it, behind its rest for as long as a curve lasts: the finback's petals 0.11–0.23 m through a 69°/s curve against 0.07 cruising. The body's travel is read off the frame's origin, `o.rigO`, not `o.vel` — they need not agree). **A held ring (v11.93.2):** the body's *change* of travel reaches a chain only through that relaxation (`damp`, 9/s) and the spring, so a point lags a steady acceleration by about a/ks — 0.9 m under the soft-arm's squeeze (`jetImp` 10 m/s over `JET_W` 0.18 s, 55 m/s²), and an arm leading into the push cannot lag along its own length: the 1.05 m keel arms (`PLAN242` ±2.9) buckled, the fold walked down the joints and snapped out at the tip (9 m/s in a frame, one run in three by the arms' random stroke phase `c.ph`). `rig.hold` (0..1) is the share of the body's change of velocity (`SIM.dv`, from `o.rigV`; none across a jump or a gap) a rig's chains take whole; the jet style sets it to its pose's ease (closed on the jet, the ring is held together and goes with the body; open, it trails), every other rig leaves it 0. The turn and the stroke still lag by `SWAY`. Then the steps: the segment lengths kept from
 the root outward (two passes), a joint limit (`cosMax`, 0.55) so nothing folds on itself — **a ramp since v10.8** (`JOINT_SOFT`
 0.2 in cos: the point is eased toward the straight continuation from 41°, half-way a pass at 57°; the hard threshold snapped an
@@ -1928,7 +1928,7 @@ the first free point never collides with its own body (it sits where the arm lea
 any other point may sit as deep as its rest point does and no deeper — the coil's, the great's and the watcher's roots sat inside
 their capsules and shivered (pushed out, pulled back, every frame). **The cap (v11.481):** no point
 moves faster about its root than `CHAIN_V` 40 m/s, whatever moved it — the spring's velocity was capped and what the lengths, the joints and the contact did to
-a point was not. A chain behind its body (`sign` −1, the eel's) takes no grab: its tail had gone for what the eel bit, through its own neck, at up to 155 m/s. **Grab:** a hunter with a rig in
+a point was not. A whole body in one skin (the eel's, v11.NNN) moves no more than `SKIN_V` 8 m/s past the way it swims: against a rock its joints threw its tail about at the full 40. A chain behind its body (`sign` −1, the eel's) takes no grab: its tail had gone for what the eel bit, through its own neck, at up to 155 m/s. **Grab:** a hunter with a rig in
 chase and within `armReach` (`reach*1.3 + prey*0.5`, floored by the two bodies' contact since v11.31.1; the lurker in its lunge at 1.6,
 the player on a bite, and since v11.31 any arms with a hold —
 [Combat](#combat)) has `grab` set; the tips are
@@ -2158,7 +2158,7 @@ would hold; its findings are COMBAT.md §7.
 **The wound and the blood (v11.91, COMBAT.md §10 pass A).** The person's eight points after hours as the finback (§10's table: blood with no
 damage, blood not by the injury, no bleeding out, the hunter leaving after a tail, the petals' point, the orbit) — A is the first three. **One
 mass**: `kgOfBody` (combat.js) is derive's mass × 1000, kilograms, per kind once and by the body's scale; `c.mass`/`c.mass0` and `player.mass`
-carry it (the finback 1770 kg, the eel 2650, the ridge 45,450); `bodyMass` is the ledger's unit only. `GRIP.k` is N per kg^(2/3): jaw 90, arms
+carry it (the finback 1770 kg, the eel 780 since v11.NNN and 2650 before, the ridge 45,450); `bodyMass` is the ledger's unit only. `GRIP.k` is N per kg^(2/3): jaw 90, arms
 70, claws 130. **Every bite in a hold is the edge on the body** (`biteOn` → `cutAt`): the verdict (`EDGE`) says whether the covering opens at
 all — not, a **bruise** (`bruise`: felt, no blood); through, the geometry: ρ = `EDGE_RHO[edge]` × the gape (cut 0.8, crush 1, beak 1, claws 1,
 shred 0.7, rasp 1, point 0.35 — a point's depth is the needle's petals or the spears' length, `pointDepth`) against the struck capsule's r. A
