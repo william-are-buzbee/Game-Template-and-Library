@@ -335,14 +335,14 @@ function farTreeGeo(){
 // WOOD_FAR[form]: r0, r1, y1 the trunk (the lite's spike to y1, or ly); t the tiers on the axis [y, r, n, fill, sunlit]; lim the leaders [m, R, y, r0, r1]
 // and c the cluster at each one's end [y, r, n, fill, sunlit] (the lite's without the leaders, its clusters n − 2, none with lc false; since v11.342 it keeps every tier, a lobe fewer — to v11.341 it kept
 // those from `lite` up, the rest under the fill);
-// cols the colonnade's columns [radius out, the column's radius, how many]; tr the bark over the leaf, lk the crown's shade over it, ck the clusters'.
+// cols the colonnade's columns [radius out, the column's radius, how many]; lk the crown's shade over the leaf, ck the clusters'.
 // Triangles, full and lite (to v11.334): the pagoda 44 and 19 (62, 23), the candelabra 62 and 21 (48, 23), the colonnade 144 and 69 (84, 23: 520 in
 // the world), the pale emergent 76 and 15 (62, 23).
 const WOOD_FAR=[
   {r0:0.62,r1:0.17,y1:21.3,t:[[12.8,4.8,4,0.4,0],[16.3,7.9,5,0.35,0],[19.1,10.1,5,0.35,0],[21.6,7.5,5,0.5,1]]}, // the pagoda: its whorls of four and five limbs, the leader's shelf at the top
   {r0:1.7,r1:1.2,y1:7.1,ly:9,t:[[17.2,3.6,4,0.8,1]],lim:[3,7,13.5,0.85,0.5],c:[14.5,5,5,0.8,1]}, // the candelabra k 1: the bole to 0.36 of 19.8 m, three leaders at 0.5–0.75 rad forking to rosettes 11 m out at most, an upright in the middle
   {r0:1.1,r1:0.4,y1:22.5,t:[[14.4,13,6,0.7,0],[22.4,5.5,5,1,1]],lim:[8,18,0,0,0],c:[12.5,8.5,5,0.8,1],cols:[[8,0.8,6],[15,0.6,6]]}, // the colonnade: its crown a ring of eight clumps (the laterals' shoots) round an inner tier, on its columns (lim's radii 0: no leaders)
-  {r0:0.64,r1:0.46,y1:18.5,ly:26,t:[[28,10.5,7,0.4,1]],lim:[4,6,24.5,0.42,0.28],c:[25.5,5.5,4,0.5,0],lc:false,tr:FIXC.pale,lk:FIXC.sickle,ck:[0.3,FIXC.pale]}]; // the pale emergent k 1 (fixerB's billowed: 32 m, its crown 12.5 m in radius at 24–28 m): the trunk to 0.58, four steep leaders, the twigs' dome
+  {r0:0.64,r1:0.46,y1:18.5,ly:26,t:[[28,10.5,7,0.4,1]],lim:[4,6,24.5,0.42,0.28],c:[25.5,5.5,4,0.5,0],lc:false,lk:FIXC.sickle,ck:[0.3,FIXC.pale]}]; // the pale emergent k 1 (fixerB's billowed: 32 m, its crown 12.5 m in radius at 24–28 m): the trunk to 0.58, four steep leaders, the twigs' dome
 // v11.300 (LAND.md Open 9, the person's "distant trees tend to have flat parts that you can see through"): each tier a lens — up and dn its cones' heights
 // over its radius (a tier's plates spread ~2 m deep on the real ones), kd the shade under it
 const WOOD_LENS={up:0.14,dn:0.1,kd:0.72};
@@ -356,7 +356,7 @@ function farLimb(T,a,b,r0,r1,k){const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],l=Math.h
   const Q=(p,r,t)=>[p[0]+(Math.cos(t)*u[0]+Math.sin(t)*v[0])*r,p[1]+(Math.cos(t)*u[1]+Math.sin(t)*v[1])*r,p[2]+(Math.cos(t)*u[2]+Math.sin(t)*v[2])*r],m=[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2];
   const tri=(p,q,s)=>{const ux=q[0]-p[0],uy=q[1]-p[1],uz=q[2]-p[2],vx=s[0]-p[0],vy=s[1]-p[1],vz=s[2]-p[2],nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,cx=(p[0]+q[0]+s[0])/3-m[0],cy=(p[1]+q[1]+s[1])/3-m[1],cz=(p[2]+q[2]+s[2])/3-m[2];T.push(nx*cx+ny*cy+nz*cz<0?[p,s,q,k]:[p,q,s,k]);};
   for(let i=0;i<3;i++){const t0=i/3*TAU,t1=(i+1)/3*TAU;tri(Q(a,r0,t0),Q(a,r0,t1),Q(b,r1,t1));tri(Q(a,r0,t0),Q(b,r1,t1),Q(b,r1,t0));}}
-function farWoodGeo(form,lite){const T=[],W=WOOD_FAR[form],TR=W.tr||WOOD_C.trunk.map((v,i)=>v/WOOD_C.leaf[i]),LK=W.lk||[1,1,1],L=WOOD_LENS; // tr, lk (v11.304): a form's own bark and its crown's shade over the leaf (the pale emergent's)
+function farWoodGeo(form,lite){const T=[],W=WOOD_FAR[form],TR=ownC(WOOD_BARK[form].bark),LK=W.lk||[1,1,1],L=WOOD_LENS; // the bark is the form's own (flora.js WOOD_BARK, v11.NNN); lk (v11.304): its crown's shade over the leaf (the pale emergent's)
   const sh=(sun,K)=>(sun?[1.06,1.06,1.0]:[0.86,0.88,0.9]).map((v,i)=>v*K[i]),CK=W.ck?LK.map((v,i)=>lerp(v,W.ck[1][i],W.ck[0])):LK; // ck (v11.335): the clusters' shade, a share of the twigs' over the leaves'
   if(lite){const P=a=>[Math.cos(a)*W.r0,0,Math.sin(a)*W.r0],top=[0,W.ly||W.y1,0];for(let k=0;k<3;k++)outTri(T,P(0.4+k/3*TAU),P(0.4+(k+1)/3*TAU),top,TR);}
   else{farStalk(T,3,W.r0,W.r1,0,W.y1,0.4,TR);if(W.cols)for(const [R,r,m] of W.cols)for(let c=0;c<m;c++){const a=c/m*TAU+R*0.1,x=Math.cos(a)*R,z=Math.sin(a)*R,Q=b=>[x+Math.cos(b)*r,0,z+Math.sin(b)*r],top=[x,W.c?W.c[0]:W.t[0][0],z];for(let k=0;k<3;k++)outTri(T,Q(k/3*TAU),Q((k+1)/3*TAU),top,TR);}}

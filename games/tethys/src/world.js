@@ -1574,7 +1574,7 @@ const WOOD={base:0.42,oro:0.58,lift:350,lee:0.2,inv:0.35,r:[0.4,0.64],H:22,rough
 // O₂'s B band and water's 720, which are the air's and not the star's — and the blue is the greens' own, set in the sea (TAXA; Earth's land plants
 // kept the green algae's chlorophylls). So the leaf is Earth's green: an olive green, hue ~83°, under the game's white light (the star's warmth
 // is its sun, ABOVE). The canopy is that many leaves deep with the shade between crowns: darker and a touch more saturated.
-const WOOD_C={col:[0.254,0.314,0.156],dry:[0.30,0.31,0.18],leaf:[0.325,0.398,0.207],floor:[0.17,0.17,0.10],grass:[0.33,0.37,0.20],hay:[0.46,0.42,0.27],grassK:0.55,floorK:0.8,trunk:[0.36,0.33,0.27]}; // the canopy from far off (test/leaf.js, many leaves deep, 60% sunlit); a drier canopy (more carotenoid sunscreen, thicker leaves: paler and yellower — Earth's dry forests read olive-grey); one leaf (the near trees' plates); the floor under a canopy (litter and the seedlings of the shade); the open ground's turf where it rains (the tussock and the scrub as the eye sums them past their draw distance) and where it is dry; how much of the open ground the turf covers and how much of the floor the litter; the trunks (pale, the greens' jointed axis)
+const WOOD_C={col:[0.254,0.314,0.156],dry:[0.30,0.31,0.18],leaf:[0.325,0.398,0.207],floor:[0.17,0.17,0.10],grass:[0.33,0.37,0.20],hay:[0.46,0.42,0.27],grassK:0.55,floorK:0.8}; // the canopy from far off (test/leaf.js, many leaves deep, 60% sunlit); a drier canopy (more carotenoid sunscreen, thicker leaves: paler and yellower — Earth's dry forests read olive-grey); one leaf (the near trees' plates); the floor under a canopy (litter and the seedlings of the shade); the open ground's turf where it rains (the tussock and the scrub as the eye sums them past their draw distance) and where it is dry; how much of the open ground the turf covers and how much of the floor the litter (the trunks' colours: flora.js WOOD_BARK)
 // The zones' colours (v11.293, LAND.md "The zones' colours"; the person, 7 Dec 2026: the zones first). The roof and the trees take the colour the eye
 // will sum from each zone's flora once its lines are built, as WOOD_C.grass is the tussock's and the scrub's: three of Earth's mechanisms over the wet
 // forest's leaf. Dry (the dry share, as before): thicker leaves with more carotenoid, paler and yellower (WOOD_C.dry, the canopy's; dryL the crown's).
@@ -1661,7 +1661,7 @@ function woodSite(gi,gj){const key=gi*1048576+gj;let S=SITES.get(key);if(S!==und
     if(h>W.h[0]&&h<W.h[1]){const E=4,sl=Math.hypot((sampleH(x+E,z)-sampleH(x-E,z))/(2*E),(sampleH(x,z+E)-sampleH(x,z-E))/(2*E)),cv=woodAt(x,z,h,sl,SITE_F,SITE_W,0);
       if(cv>W.cov&&_wd.dry<W.dry&&_wd.dev>W.dv&&_wd.cl<W.cl){const R=lerp(W.R[0],W.R[1],smooth(W.age[0],W.age[1],_wd.dev))*(0.85+0.3*shHash(gi,gj,80)),c=[_wd.c[0],_wd.c[1],_wd.c[2]];let ok=true;
         for(let q=0;q<8&&ok;q++){const a=q/8*TAU,g=sampleH(x+Math.cos(a)*R*0.7,z+Math.sin(a)*R*0.7);if(g<h-WOOD_J.sink||g>h+W.up)ok=false;}
-        if(ok){const k=R<W.k[0]?0:R<W.k[1]?1:2,j=[0.85+0.25*shHash(gi,gj,82),0.85+0.25*shHash(gi,gj,83),0.85+0.25*shHash(gi,gj,84)];
+        if(ok){const k=R<W.k[0]?0:R<W.k[1]?1:2,j0=0.85+0.25*shHash(gi,gj,82),j=[j0,j0,j0]; // one shake, as woodPick's
           const sc=R/COL_K[k].R;S={x:x,z:z,h:h,R:R,k:k,sc:sc,sy:Math.pow(sc,W.yk),yaw:shHash(gi,gj,81)*TAU,c:c,j:j};}}}}
   SITES.set(key,S);return S;}
 // the live sites whose reach (and clear) meets the box x0..x1, z0..z1, into out

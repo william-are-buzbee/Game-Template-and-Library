@@ -503,9 +503,7 @@ const WOOD_T={s:1,yaw:0,v:0,form:0,c:[0,0,0],j:[0,0,0]};
 // v11.298: rel, the relief at the tree (FI.rel); the form and the variant are world.js woodForm's, by the place (woodAt's last call, at this try) and two of the hash's draws
 function woodPick(f,i,j,n,zc,rel){const T=WOOD_T,a=i^hashStr(f.id),k=n*8,r=m=>shHash(a,j,k+m);T.s=f.s?f.s[0]+r(0)*(f.s[1]-f.s[0]):1;T.yaw=r(1)*TAU;woodForm(rel===undefined?0.5:rel,r(7),r(2),T);
   const t=f.tints[Math.min(f.tints.length-1,Math.floor(r(3)*f.tints.length))];const L=WOOD_C.leaf;T.c[0]=t[0]*zc[0]/L[0];T.c[1]=t[1]*zc[1]/L[1];T.c[2]=t[2]*zc[2]/L[2]; // v11.293: the pick scaled to the zone's crown (zc: woodAt's _wd.c at this try, world.js WOOD_Z), so a tree is the roof's colour where it stands
- T.j[0]=0.85+r(4)*0.25;T.j[1]=0.85+r(5)*0.25;T.j[2]=0.85+r(6)*0.25;
-  const mx=Math.max(zc[0],zc[1],zc[2]),sk=Math.min(1,(mx-Math.min(zc[0],zc[1],zc[2]))/mx/WOOD_JS),jm=(T.j[0]+T.j[1]+T.j[2])/3;if(sk<1){T.j[0]=jm+(T.j[0]-jm)*sk;T.j[1]=jm+(T.j[1]-jm)*sk;T.j[2]=jm+(T.j[2]-jm)*sk;}return T;} // v11.293: the jitter's hue in proportion to the crown's saturation — a tree differs from its neighbour in its pigments, so a greyed crown (hairs, WOOD_Z) varies in brightness, not toward lilac
-const WOOD_JS=(WOOD_C.leaf[1]-WOOD_C.leaf[2])/WOOD_C.leaf[1]; // the leaf's own saturation (0.48): at it or over, the jitter as it was
+ T.j[0]=T.j[1]=T.j[2]=0.85+r(4)*0.25;return T;} // v11.NNN: lighter or darker, one shake for all three channels: a wood's colours are its zone's and its three picks. To v11.498 each channel had its own, and the trunks, under the same numbers, were lilac, pink and green side by side
 // The place's stain on a plant (grow.js tintBy, v11.67): the water's chemistry — iron off fresh basalt, a vent's sulfur, the shallow rock's lime — so none
 // on a plant that stands in air (v11.299: the wood and the ground cover; to v11.298 the lime's band, open above -22 m, washed the trees of 64% of the
 // wood 40% toward cream and the rust browned them on young ground — the person's "pinkish tree colors", 8 Dec 2026, LAND.md Open 8), on the rock

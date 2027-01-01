@@ -580,8 +580,10 @@ woodAt already had the fields for — dry (the dry share, as before: toward `dry
 inversion from +50 to +450 m, and at `hairYK` 0.5 of that on young ground, development 3.6 → 2.6 (`hairY`, v11.294; `young` 0.04 → 0.2 to v11.293): `hairK` 0.4 toward a grey of `hairL` 1.2 × the crown's
 luminance) — and the canopy is the crown × `can` (`col` over `leaf`). The canopy goes to the shaders as three bytes in `aWood.w` (scene.js `WOOD_DEC`:
 powers of two and integers, exact in a highp float; the dry share to v11.292); the crown, unpacked, to the trees (`_wd.c`, chunks.js `woodPick`: the
-pick × the crown over the leaf), and the trees' jitter keeps its hue only in proportion to the crown's saturation over the leaf's (`WOOD_JS` 0.48), so a
-greyed crown varies in brightness and not toward lilac. Along m168's windward ray: the leaf to ~650 m, [0.29, 0.35, 0.17] from 750 to 1,500, [0.40, 0.41,
+pick × the crown over the leaf), and a tree differs from its neighbour by one shake of all three channels (`T.j`, 0.85–1.1; v11.NNN: lighter or darker, never
+another hue; to v11.498 each channel had its own, in proportion to the crown's saturation). **The bark (v11.NNN; flora.js `WOOD_BARK`, `ownC`; scene.js `BARK_GLSL`):** each form has one
+bark of its own colour (the pagoda [0.36, 0.33, 0.27], the candelabra, the colonnade, the pale emergent), written as a vertex colour below nought, which is not under the instance's tint:
+the shader takes the tint out and keeps half of how light or dark the tree is. Along m168's windward ray: the leaf to ~650 m, [0.29, 0.35, 0.17] from 750 to 1,500, [0.40, 0.41,
 0.30] at 1,880. Of m168's cover, by woodAt over its land: 39% in the cloud band, 8% over the inversion, 16% dry.
 **The ground's age (v11.294, LAND.md "The ground's age"; v11.295 up close, LAND.md "Up close"; world.js `AGE`, `flowAge`, `AGE_D`, `AGE_C`; region.js rgRecord's `L.ag`; test/age.js):** sample()'s
 tenth field `age` (`FI.age`) is log₁₀ of the years since the surface was made or bared. A record's land carries ten numbers (`L.ag`): an active shield's
