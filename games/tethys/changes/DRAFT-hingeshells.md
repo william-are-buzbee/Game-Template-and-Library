@@ -16,4 +16,6 @@ The person, 1 January: *"they are just these segmented insectoid like underwater
 
 **In a fight.** A lighter body has lighter jaws. The sickle takes a finback's tail off in six seconds, where it took half of one; it is a strike and a hold now, not shears. No plate is cut through by anything that hunts here, as before (`COVER_T.plate`). The lash's whips go round a body as thick as a hood's, one from each side (`WPN.whips.hook` 0.3 for 0.22): with shorter whips it swam round a finback without taking hold.
 
-**A den behind a rock.** A hingeshell that a rock stops on its way to its den lies down where it is (v11.481), and its den stayed behind the rock: one in 25 lay uncovered and went at the rock again the next day, the old bodies too. The place it comes to is its den now.
+**A place to lie.** A hingeshell that a rock stopped on its way to its den lay down short of it, uncovered (one in 25, the old bodies too). The place it comes to is its den now, if something stands beside it (taken from the eel's branch, `restStep`). And one that is held off the ground between two rocks for four seconds goes and lies somewhere else; it hung there until it slid off (`LIE.hang`). Of 96 put down beside a rock, all 96 lie in their dens.
+
+**The tread's mouth** is under its belly behind the comb, where the old one's was, so that it need not tip its tail into the air to eat.

@@ -6080,7 +6080,7 @@ const SPECS = {
     parts: [
       {kind: 'eyes', style: 'front', n: 10, x: 1.38, r: 0.8, y: 0, z: 6.13, arc: 64, drop: 0.9, size: 0.08},
       {kind: 'comb', style: 'teeth', n: 13, x: 1.5, y: -0.5, z: 6.1, w: 0.105, len: 1.86, stag: 0.16, rake: 12.7},
-      {kind: 'mouth', style: 'plates', where: 'under', y: -1.06, z: 6.5, R: 0.24, snap: false},
+      {kind: 'mouth', style: 'plates', where: 'under', y: -1.36, z: 5.05, R: 0.24, snap: false},
       {kind: 'legs', style: 'tread', n: 13, z: 3, dz: -0.883, f: 118, tuck: 0.3, hy: 0.15, kx: 0.34, ky: 0, fx: 0.4, floor: -2.45, wl: 0.17, stride: 0.8, lift: 0.3, duty: 0.66, pace: 0.5, step: 0.9, side: 2.2}
     ],
     behaviour: {role: 'graze', floor: true}

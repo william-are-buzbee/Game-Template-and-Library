@@ -603,8 +603,9 @@ function restStep(c,dt){const d=c.def,m=d.rest,p=c.wander;
     seek(c,q,Math.min(d.speed*HOVER.go,0.3+c.pos.distanceTo(q)*0.5),dt,1.2,d.speed*(d.cruiseF||0.45));return;} // v11.278: against the current at up to its cruise (HOVER)
   const dx=p.x-c.pos.x,dz=p.z-c.pos.z,far=Math.sqrt(dx*dx+dz*dz);
   if(far>REST.arrive){c.sink=1;const w=Math.min(d.speed*REST.go,0.4+far*0.5);c.wanderT=(c.vel.x*dx+c.vel.z*dz)/far<w*slowOf(c)*0.25?c.wanderT+dt:0;
-    if(c.wanderT>LIE.stuck){c.wanderT=0;p.set(c.pos.x,groundAt(c.pos.x,c.pos.z)+lieAt(c),c.pos.z);if(c.den)c.den.copy(p);} // v11.481: stopped on its way (to v11.480 one with a rock between it and its cover leant on the rock, off the ground, all its rest): it lies down where it is, and v11.NNN that is its den: to then its den stayed behind the rock, and it lay out of it, uncovered, and went at the rock again the next day (one in 25)
+    if(c.wanderT>LIE.stuck){c.wanderT=0;p.set(c.pos.x,groundAt(c.pos.x,c.pos.z)+lieAt(c),c.pos.z);if(d.dens&&c.den&&!inDen(c)){T2.copy(p);if(solidPush(T2,d.size*0.5+2,null,c.chunk,true))c.den.copy(p);else c.den=null;}} // v11.481: stopped on its way (to v11.480 one with a rock between it and its cover leant on the rock, off the ground, all its rest): it lies down where it is // v11.NNN: and if something stands beside it there, that is its den from now on, or it has none and finds another: it kept the one it could not get to, and lay short of it uncovered
     seek(c,p,w,dt,1.2);return;}
+  if(m==='cover'){if(c.pos.y-p.y>LIE.hang&&c.vel.y>-LIE.down*0.2){c.wanderT+=dt;if(c.wanderT>LIE.stuck){c.den=null;restBegin(c);return;}}else c.wanderT=0;} // v11.NNN: held off the ground by the rocks it lies between, it goes and lies somewhere else
   c.sink=m==='bury'?REST.bury:1;const k=Math.min(1,2*dt);c.vel.x-=c.vel.x*k;c.vel.z-=c.vel.z*k;c.vel.y+=(Math.max(-LIE.down,(p.y-c.pos.y)*0.8)-c.vel.y)*k;}
 // ---------- the lie (v11.481; the person, 31 Dec 2026: animals "laying face down in the dirt on the ground … a sleeping animation? Or a bug?") ----------
 // A bug: a body's facing follows its velocity, and one that stops on the floor has only the last of its sinking left to follow — straight down — so every
@@ -620,7 +621,8 @@ const LIE={rate:2.5,cap:0.8, // the ease onto it (1/s), and the most it turns by
   wide:0.35, // half the width its roll is read over, × size
   moved:0.01, // m it may be pushed along from where it was laid before its lie is asked for again
   ends:0.06, // m its nose and its tail are kept over the ground, in a hollow it lies across (lieOver); less for one whose whole lie is lower
-  stuck:4}; // s it gets no nearer its resting place before it lies down where it is
+  hang:0.5, // m over where it should lie, and sinking no more, at which something holds it up
+  stuck:4}; // s it gets no nearer its resting place before it lies down where it is, or hangs before it looks for another
 const _n=V3(),O3=V3();
 // how high over the ground its middle lies (m): a buried one by its own height — the trunk's capsule, back to belly, REST.bury of it out of the sand — and any other
 // with its belly on the ground (DEFS.lie, a share of its size) or, with none given, where it stands. Never over its clearance: that is where its feet are
