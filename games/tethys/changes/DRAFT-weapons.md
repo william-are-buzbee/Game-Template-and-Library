@@ -16,7 +16,7 @@ How far the drawn weapon was from the body it struck, as the blow landed. Thirty
 | crusher / ridge / eel / ortho | you | 30, 10, 0.23 m / 30, 9, 0.30 m / 30, 11, 0.24 m / 30, 11, 0.28 m | left as they are |
 | **your click** | claws / spears / whips / fold | took a body up to 2.91 / 3.81 / 3.68 / 2.33 m from a weapon that did not move | only what is in the weapon's path |
 
-How often they kill, before and now: **hood** on you, 60 s, 120 hunts each: 111, 115 (the middle one at 45 s both). In 45 s, of 16: **sickle** on you 14, 16; needle 16, 16; grazer 7, 6. **Ram** on darter, arrow, sifter 16, 16, 15; 15, 15, 15. **Lash** on you, of 40: 16, 20; needle, darter, arrow 16, 15, 15; all 16. **Hose** all 16 of both. **Relict** 16, 16. **Trap** 0 and 1, 0 and 0. **Hook** on you 0, 0; darter 2, 1.
+How often they kill, before and now: **hood** on you, 60 s, 120 hunts each: 111, 115 (the middle one at 45 s both). In 45 s, of 16: **sickle** on you 14, 16; needle 16, 16; grazer 7, 6. **Ram** on darter, arrow, sifter 16, 16, 15; 15, 15, 15. **Lash** on you, of 40: 16, 20; needle, darter, arrow 16, 15, 15; all 16. **Hose** all 16 of both. **Relict** 16, 16. **Trap** 0 and 1, 0 and 0. **Hook** on you 0, 0; darter 2, 1. (The sickle's, before "A point needs room", below.)
 
 What it costs. One process, a step of the old code and a step of the new by turns, the same twenty animals put in the same places every second, nothing streaming; ms a step:
 
