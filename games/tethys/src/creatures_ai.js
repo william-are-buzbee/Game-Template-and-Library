@@ -352,8 +352,8 @@ function setWander(c){
   c.wander.copy(p);c.wanderT=srnd(6,14);
 }
 function wander(c,dt){if(filterSeek(c,dt))return;c.wanderT-=dt;if(c.wanderT<=0||c.pos.distanceTo(c.wander)<3)setWander(c);const k=burstK(c,dt);seek(c,c.wander,c.def.speed*(c.def.cruiseF||0.45)*k,dt,0.8*k);} // v11.85: a hungry filter feeder goes to the swarm instead (the veil, the comb; the ram between hunts)
-// o is on d's prey list: by its kind, or (v11.69) a young of the player's line to whatever hunts the player (line.js lineKind; the crusher's preyClade by the line's kind of body, player.js bodyKind)
-function preyOn(d,o){if(d.prey.indexOf(o.kind)>=0)return true;return !!(o.def.line&&d.prey.indexOf('player')>=0&&(!d.preyClade||o.def.lineId===d.preyClade));}
+// o is on d's prey list: by its kind, as a young one of a kind whose grown are too much for it (v11.NNN: `young`), or (v11.69) a young of the player's line to whatever hunts the player (line.js lineKind; the crusher's preyClade by the line's kind of body, player.js bodyKind)
+function preyOn(d,o){if(d.prey.indexOf(o.kind)>=0||o.juv>0&&d.young!==undefined&&d.young.indexOf(o.kind)>=0)return true;return !!(o.def.line&&d.prey.indexOf('player')>=0&&(!d.preyClade||o.def.lineId===d.preyClade));}
 // whether a hunter can go for a thing at p, dist away (v11.223): never below the depth its body is held above (deepY — a gas shell's); and for a body
 // that strikes only downward, only what is under it by d.below of the distance (the plumb's 0.5: 30° or more below level)
 function reachable(c,d,p,dist){if(d.deepY!==undefined&&p.y<d.deepY-2)return false;if(d.below!==undefined&&c.pos.y-p.y<d.below*dist)return false;return true;}

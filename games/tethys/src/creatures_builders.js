@@ -109,7 +109,7 @@ function catchArms(g,pal,col,o){const A=o.len*0.489,B=o.len-A,L=[A,B,o.hand],w0=
     segd.push({parts:[limb([[-w1*0.04,w1*0.9],[B*0.38,(w1+(w2-w1)*0.38)*1.24],[B,w2]],true)],chain:c,k:1});
     segd.push({parts:[leaf(1)].concat(teeth(1)),chain:c,k:3},{parts:[leaf(-1)].concat(teeth(-1)),chain:c,k:4});
     chains.push(c);}
-  const rig=makeRig(segd,o.mat||MAT,chains);rig.hold=1;catchPose(rig,0,0);rigRest(rig);g.add(rig.mesh);return rig;} // hold: folded, an arm with an elbow goes with the body when it jumps; it has no way to trail
+  const rig=makeRig(segd,o.mat||MAT,chains);rig.hold=1;catchPose(rig,0,0,0);rigRest(rig);g.add(rig.mesh);return rig;} // hold: folded, an arm with an elbow goes with the body when it jumps; it has no way to trail
 // The blades (v11.NNN): a small ring of six, each a low spike with its back to the lip, round a throat in the snout's own end; their points stand a third of the
 // mouth apart. far: a dark end, no more
 function bladeMouth(P,pal,y,z,R,far){const at=(a,r,d)=>[Math.sin(a)*r,y+Math.cos(a)*r,z+d],n=6;

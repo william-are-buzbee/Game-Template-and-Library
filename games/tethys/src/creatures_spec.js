@@ -57,13 +57,13 @@ function palk(pal, ...keys) {
 // behind its bottom, of its height)]. rims: the cups' hinder rims, front to back [how far along L, radius over R, depth of its three waves over R]; each cup is turned a
 // sixth from the last, so a wave lies over a hollow. front: the collar's fore rim [z, radius, wave], lip its thickness, in its inner wall [how deep,
 // radius], cut and dent: at the two notches the arms leave by, how far the rim is set back and how far the collar is drawn in. gap: how far a cup stands off the
-// one it is in; hide: how deep that one's rim turns in to it. Tones: what the body's colour is multiplied by, pale along a rim, dark in a gap
+// one it is in; hide: how deep that one's rim turns in to it. fill: the share of its outline that is the animal, the rest the sea's own water, between the cups and in the last one, which is open behind. Tones: what the body's colour is multiplied by: warm along a rim, and a half-step darker than the body (a rim lighter in red alone is the body's own colour again by 5 m, where the water has taken the red), dark in a gap
 const CUP = {
   R: 0.244, L: 1.15,
   head: [[0.14, 0.19, 0.184, -0.006, 0.3], [0.28, 0.203, 0.193, -0.014, 0.25], [0.38, 0.198, 0.19, -0.014, 0.18], [0.53, 0.152, 0.142, -0.034, 0.08], [0.66, 0.092, 0.084, -0.052, 0], [0.725, 0.054, 0.051, -0.055, 0]],
   rims: [[0.087, 1, 0.41], [0.435, 0.82, 0.45], [0.739, 0.607, 0.41], [1, 0.377, 0.533]],
-  front: [0.335, 0.228, 0.05], lip: 0.016, in: [0.13, 0.176], cut: 0.07, dent: 0.2, gap: 0.022, hide: 0.035,
-  pale: [1.23, 1.09, 1.03], dark: [0.24, 0.27, 0.28], deep: 0.08, tooth: [0.72, 0.69, 0.57], blade: [0.27, 0.25, 0.23]
+  front: [0.335, 0.228, 0.05], lip: 0.016, in: [0.13, 0.176], cut: 0.07, dent: 0.2, gap: 0.022, hide: 0.035, fill: 0.55,
+  warm: [0.97, 0.75, 0.63], dark: [0.24, 0.27, 0.28], deep: 0.08, tooth: [0.72, 0.69, 0.57], blade: [0.27, 0.25, 0.23]
 };
 const CUP_IN = -0.35; // how far in a hard squeeze pulls the cups, of their slide
 // a ring of m corners from the top round, as G.skin takes it: half width w and half height h about (0, y), each corner's own way along (dz) and share of the radius (sh)
@@ -148,7 +148,7 @@ const CORES = {
         
         C = (c.rims || CUP.rims).map(q => [-q[0] * L, q[1] * R, q[2] * R]), N = C.length, zf = hz(CUP.front[0]), rf = hr(CUP.front[1]),
         len = C.map((q, i) => (i ? C[i - 1][0] - q[0] : 0)), // each cup's own length, from rim to rim
-        nose = hz(H[H.length - 1][0]), e = C[N - 1], tail = e[0] - e[2];
+        nose = hz(H[H.length - 1][0]), e = C[N - 1], tail = e[0]; // tail: the last rim; its three waves stand past it by e[2]
       // the outline [z, radius], back to front: each cup from its rim to where it goes into the one ahead
       const prof = [];
       for (let i = N - 1; i > 0; i--) prof.push([C[i][0], C[i][1] * 1.03], [C[i - 1][0] - 1e-4, C[i - 1][1] * 1.03 - hr(CUP.gap)]);
@@ -156,8 +156,8 @@ const CORES = {
       for (const h of H) if (hz(h[0]) > zf) prof.push([hz(h[0]), hr((h[1] + h[2]) / 2)]);
       let vol = 0;
       for (let i = 1; i < prof.length; i++) {const a = prof[i - 1][1], b = prof[i][1]; vol += ((Math.PI * (a * a + a * b + b * b)) / 3) * (prof[i][0] - prof[i - 1][0]);}
-      const rAt = z => {if (z <= prof[0][0]) return z < tail ? 0 : prof[0][1]; for (let i = 1; i < prof.length; i++) if (z <= prof[i][0]) {const a = prof[i - 1], b = prof[i]; return lerp(a[1], b[1], (z - a[0]) / (b[0] - a[0]));} return z > nose ? 0 : prof[prof.length - 1][1];};
-      const cups = []; // the meshes of the cups that slide, front to back, and how far each goes back full
+      const rAt = z => {if (z <= prof[0][0]) return z < tail - e[2] ? 0 : prof[0][1]; for (let i = 1; i < prof.length; i++) if (z <= prof[i][0]) {const a = prof[i - 1], b = prof[i]; return lerp(a[1], b[1], (z - a[0]) / (b[0] - a[0]));} return z > nose ? 0 : prof[prof.length - 1][1];};
+      const cups = []; // the meshes of the cups that slide, front to back, how far each goes back full, and where it comes off
       if (ctx.bf && !ctx.fp) { // the calculator and the defaults want the numbers alone
         const col = palk(pal, 'mantle', 'top', 'flesh'), bel = pal.belly || col, P = ctx.P, sk = (S, o, x) => part(G.skin(S, o), 0, 0, 0, x ? x : col, {c2: x ? null : bel}),
           rim = (i, z, r, A, n) => cupRing(m, z, r, r * 0.965, 0, A ? cupWave(A, n) : null, null, 0),
@@ -166,14 +166,14 @@ const CORES = {
             return () => [rim(i, zn, rn, 0, 0)].concat(far ? [] : [rim(i, lerp(a[0], b[0], 0.66), b[1] * 0.965, b[2] * 0.45, i)], [cupRing(m, b[0], b[1] * 1.03, b[1] * 1.03 * 0.965, 0, cupWave(b[2], i), q => 1 - flare * w(q), 0)]);
           },
           ledge = i => () => {const b = C[i], ri = b[1] * 1.03 - hr(CUP.gap + 0.026); return [rim(i, b[0], b[1] * 1.03, b[2], i), rim(i, b[0] + hz(CUP.hide), ri, b[2] * 0.9, i)];}, // the rim turned in to the cup behind it: the dark line round the body
-          tone = far ? [[1.1, 1.04, 1.01]] : [1, CUP.pale]; // far: the mean of the two
+          tone = far ? [[0.985, 0.875, 0.815]] : [1, CUP.warm]; // far: the mean of the two
         // the head, its back in the collar
         P.push(sk(() => (far ? [1, 3, 5] : [0, 1, 2, 3, 4, 5]).map(j => cupRing(far ? 7 : 9, hz(H[j][0]), hr(H[j][1]), hr(H[j][2]), hr(H[j][3]), null, null, H[j][4])), {b: far, tone: (i, j) => (j || far ? 1 : 0.8)}));
         // the collar: its inner wall, the fore rim with its two notches, and back to the hinder rim, drawn in from the notches
         const F0 = CUP.front, notch = i => i === 4 || i === 8, fore = (z, r, cut, dent) => cupRing(m, z, r, r * 0.965, hr(-0.014), i => hz((notch(i) || i === 0 ? -F0[2] : i % 4 === 2 ? F0[2] : 0) - (notch(i) ? cut : 0)), i => (notch(i) ? 1 - dent : 1), 0),
           back = cupRing(m, C[0][0], C[0][1] * 1.03, C[0][1] * 1.03 * 0.965, 0, cupWave(C[0][2], 0), null, 0), mid = cupRing(m, lerp(zf, C[0][0], 0.5), C[0][1] * 1.005, C[0][1] * 1.005 * 0.965, 0, i => hz(notch(i) || i === 0 ? -0.02 : i % 4 === 2 ? 0.02 : 0), i => (notch(i) ? 0.85 : 1), 0),
           inner = cupRing(m, zf - hz(CUP.in[0]), hr(CUP.in[1]), hr(CUP.in[1]) * 0.965, hr(-0.014), null, null, 0);
-        P.push(far ? sk(() => [inner, fore(zf, rf, CUP.cut, CUP.dent), back], {tone: (i, j) => (j ? 1 : CUP.dark)}) : sk(() => [inner, fore(zf - hz(0.004), rf - hr(CUP.lip), CUP.cut, CUP.dent), fore(zf, rf, CUP.cut, CUP.dent), mid, back], {tone: (i, j) => [CUP.dark, CUP.pale, 1.03, CUP.pale][j]}));
+        P.push(far ? sk(() => [inner, fore(zf, rf, CUP.cut, CUP.dent), back], {tone: (i, j) => (j ? 1 : CUP.dark)}) : sk(() => [inner, fore(zf - hz(0.004), rf - hr(CUP.lip), CUP.cut, CUP.dent), fore(zf, rf, CUP.cut, CUP.dent), mid, back], {tone: (i, j) => [CUP.dark, CUP.warm, 1.03, CUP.warm][j]}));
         P.push(sk(ledge(0), {flip: true, tone: () => CUP.dark}));
         let back0 = 0;
         for (let i = 1; i < N; i++) {
@@ -189,7 +189,8 @@ const CORES = {
           const o = new THREE.Mesh(merge(S), ctx.mat || MAT);
           o.userData.skin = true; // it is the body's own skin: what a part is seated on (seatRun)
           ctx.bf.add(o);
-          cups.push({o: o, d: back0});
+          const a = C[i - 1]; // the rim it comes out of: where a mouth has it off, and the hole it leaves (eating.js cupOff): how far in, its radius, its wave and its turn
+          cups.push({o: o, d: back0, z: a[0], hole: [a[0] + hz(CUP.hide), a[1] * 1.03 - hr(CUP.gap + 0.02), a[2] * 0.9, i - 1]});
         }
       }
       let ck = null;
@@ -208,12 +209,12 @@ const CORES = {
         ride: null,
         cups: cups,
         anchors: {
-          collar: {z: hz(0.462), R: hr(0.172), r: hr(0.03), sy: 0.94, y0: 0},
+          collar: {z: hz(0.462), R: hr(0.172), r: hr(0.022), sy: 0.94, y0: 0},
           cluster: {y: hr(0.06), z: hz(0.56), R: hr(0.08), r: hr(0.024)},
           mouth: {y: hr(-0.055), z: nose, R: hr(0.052)},
           ring: {z: hz(0.37), R: hr(0.204)},
           skirt: {z: -L * 0.85, R: R * 0.7, h: R, len: L * 0.3},
-          ridge: {w: R * 0.2, h: R * 0.26, len: L * 0.6, y: R * 0.86, z: -L * 0.4}
+          ridge: {w: R * 0.2, h: R * 0.26, len: (zf - C[0][0]) * 0.8, y: R * 0.95, z: (zf + C[0][0]) / 2} // on the collar: the cups behind it slide
         },
         // the pump: out as it fills, in as it throws. f: 0 the cups as they are drawn, 1 drawn right out, under 0 pulled in. At rest it breathes; swimming, and the more on the jet,
         // it goes the whole way on the beat, in over a fifth of it and out over the rest. A squeeze of the player's own (st.pulse, 1 as it is made and dying off) has it over the beat's
@@ -225,9 +226,10 @@ const CORES = {
           for (const q of cups) q.o.position.z = -q.d * f;
         },
         hit: [{a: [0, 0, -L * 0.85], b: [0, 0, nose - R * 0.9], r: R * 0.9}],
-        volume: vol,
+        volume: vol * CUP.fill,
+        face: nose - zf + hz(CUP.cut / 2), // what of its length is the head, ahead of the middle of the collar's rim (derive's trunk: the camera's arm)
         area: Math.PI * R * R * 1.02,
-        cd: 0.78, // a step at every rim and a mouth open behind: more than the mantle's smooth 0.55
+        cd: 0.8, // a step at every rim and a mouth open behind: more than the mantle's smooth 0.55
         jet: true
       };
     }
@@ -2592,13 +2594,13 @@ const PARTS = {
     },
     build: (ctx, p) => {
       if (p.style === 'catch') {
-        const rig = catchArms(ctx.g, ctx.pal, palk(ctx.pal, p.col, 'arm', 'flesh', 'top'), {z: p.z, R: p.R, a: p.side * DEG, len: p.len, hand: p.hand, w: p.w, ks: p.ks, damp: p.damp, cosMax: p.cosMax, mat: ctx.mat, far: !!ctx.far}), jetK = easer(7);
+        const rig = catchArms(ctx.g, ctx.pal, palk(ctx.pal, p.col, 'arm', 'flesh', 'top'), {z: p.z, R: p.R, a: p.side * DEG, len: p.len, hand: p.hand, w: p.w, ks: p.ks, damp: p.damp, cosMax: p.cosMax, mat: ctx.mat, far: !!ctx.far}), jetK = easer(7), outK = easer(12), k = p.n === 1 ? 1 : 2; // k: a pair, or what it has left of one (combat.js armsLive writes it a count; no style of two has one to set)
         return {
           rig: rig,
-          anim: (t, spd, st) => {catchPose(rig, Math.max(jetK(t, st.jet ? 1 : 0), smooth(1, 3.5, spd)), t * 0.9);},
-          mass: 2 * (p.len * p.w * p.w * 0.55 + p.hand * p.hand * p.hand * 0.1),
-          turn: 0.3,
-          thrust: 2 * p.len * p.w * 0.4,
+          anim: (t, spd, st) => {catchPose(rig, Math.max(jetK(t, st.jet ? 1 : 0), smooth(1, 3.5, spd)), t * 0.9, outK(t, Math.max(st.strike || 0, st.snap || 0, (st.tell || 0) * CATCH.cock)));},
+          mass: k * (p.len * p.w * p.w * 0.55 + p.hand * p.hand * p.hand * 0.1),
+          turn: 0.15 * k,
+          thrust: k * p.len * p.w * 0.4,
           reach: p.len + p.hand
         };
       }
@@ -4607,6 +4609,7 @@ function deriveBody(spec0) {
     wingM: wingS > 0 ? +((vol - DERIVE_K.sac * F.volume * s3) * dens * 1000).toFixed(2) : 0, // the flyer's mass in kg (`mass` is tonnes to the hundredth, ten kilos): the mantle's cavity, a sea ringmouth's jet, holds air (the lung), a quarter of the body
     cost: cost,
     length: +L.toFixed(2),
+    trunk: +(L - (F.face || 0) * s).toFixed(2), // v11.NNN: the length without a head that stands out ahead of the trunk (the cups'): a squid's arms never counted in its length, and this head lies where they did
     form: fm ? +fm.form.toFixed(2) : 1, // v11.247: the shape's drag, × the core's cd (1: a swimmer's outline)
     formWhy: fm && fm.form !== 1 ? [fm.lump ? 'lumpy' : '', fm.crook ? 'bent' : '', fm.rear ? 'fat at the back' : ''].filter(x => x).join(', ') : '',
     plausible: plausible
@@ -4910,8 +4913,8 @@ const SPECS = {
   arrow: {
     id: 'arrow',
     clade: 'ringmouths',
-    size: 1.0,
-    s: 1.06,
+    size: 0.8,
+    s: 0.86, // 1.8 m over all, the arms folded: a big squid's length and weight (v11.NNN; the person, 1 Jan 2027: "a bit oversized itself for a small prey hunter"; 2.2 at the 1.06 it was drawn at)
     coat: 'arrow',
     core: {kind: 'cups', L: 1.15, R: 0.244, beat: [1.8, 0.45]},
     parts: [

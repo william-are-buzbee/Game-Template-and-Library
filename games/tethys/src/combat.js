@@ -106,7 +106,7 @@ const SWALLOW={base:1,k:4,grip:2,draw:0.9};
 const GAPE_K=1.15; // a mouth swallows a body whose widest capsule is under gape × this (prey deform; a fish takes prey to about its mouth's width)
 const BLEED_T={ringmouths:6,slowbloods:14,hingeshells:3,drifters:4}; // seconds a wound's rate falls by e (the clotting time), by clade (a ringmouth clots fast, a slowblood slowly, a hingeshell barely bleeds); a big wound stretches it (BLOOD.clot)
 const STING={t:0.45,slow:0.5,dur:6,cool:6,mass:4}; // a jaw or arms on a spined slowblood: a holder under mass × the spined body's mass lets go after t seconds, swims at slow for dur, waits cool before it hunts again (a ridge on a grazer swallows the spines)
-const AUTOTOMY={keep:2,regrow:5,cool:6}; // a ringmouth drops a held arm (never its last keep), it regrows in regrow game days; the holder keeps the arm (a cooldown; the arm feeds it by its share)
+const AUTOTOMY={keep:2,pair:1,regrow:5,cool:6}; // a ringmouth drops a held arm (never its last keep; of a pair of catchers, v11.NNN, never its last one: it eats and holds on with that, and the other is back in regrow days), it regrows in regrow game days; the holder keeps the arm (a cooldown; the arm feeds it by its share)
 const LOSE={cool:4,flee:12,parts:{tail:1,fins:1}}; // pass 3 (v11.57, COMBAT.md §2): a part torn off instead of the life — which parts a hold can take (the ones with their own capsule: the tail), the hunter's moment with its mouthful, how long a crippled hunter flees
 // pass 4 (v11.56, COMBAT.md §4–5): the trail, the miss, the poison
 const SMELL_R=90; // m: a hungry hunter takes a bleeding body it eats as its target this far off, past its detect — the wound you survived is what brings the next hunter. v11.91: for a wound at BLOOD.qRef; by the square root of the rate, at most twice
@@ -265,12 +265,12 @@ function mouthAhead(c,tpos,k){const g=gripOf(c);if(!g||g.kind!=='jaw')return ahe
 // ridge passing at 15 m/s had three of six on it (test/combat.js §13's dodge) — a brush, not a bite; what made them a bumper was the push (creatures_ai.js updateCreatures)
 // a mouth of plates on tg: its place, from a step ago to now, against the capsules, its own width round it
 function platesOn(c,tg){const g=gripOf(c);if(c!==player){c.g.position.copy(c.pos);c.g.updateMatrix();}freshShapes(tg);const m=localToWorld(c,g.at,HP2),k=1/60,x=(c.vel.x-tg.vel.x)*k,y=(c.vel.y-tg.vel.y)*k,z=(c.vel.z-tg.vel.z)*k,R=gapeOf(c);for(const w of tg.shapesW||[])if(edgeGap(m.x-x,m.y-y,m.z-z,m.x,m.y,m.z,w.ax,w.ay,w.az,w.bx,w.by,w.bz)<w.r+R)return true;return false;}
-const LAND={arms:2}; // arms: chains touching the prey
+const LAND={arms:2,nose:0.5}; // arms: chains touching the prey (v11.NNN, a pair of catchers: both, or the one on what it can eat whole). nose: of its reach, how near a body with catchers that are being moved has a prey without them: at its nose (at the whole of its reach the prey died a hand's breadth short of two open clasps)
 function landsOn(c,tg){const g=gripOf(c),felt=c.touchF>=frameNo-1&&c.grab===tg;
   if(g&&g.kind==='jaw')return mouthOn(c,tg,0)||(c.cWith===tg&&mouthOn(c,tg,headR(c),STRIKE.bump));
-  if(g&&g.kind==='arms'&&felt&&c.armT>=LAND.arms)return true;
+  let k=1;if(g&&g.kind==='arms'&&felt){const pair=armPair(armsOf(c));if(c.armT>=LAND.arms||pair&&c.armT>0&&swallows(c,tg))return true;if(pair)k=LAND.nose;}
   if(g&&g.kind==='claws'&&edgeOf(c)==='shred')return platesOn(c,tg); // v11.NNN: a mouth of plates and no more bites what is at it (the hook)
-  return c.pos.distanceTo(tg===player?player.pos:tg.pos)<reachOf(c,tg);}
+  return c.pos.distanceTo(tg===player?player.pos:tg.pos)<reachOf(c,tg)*k;}
 // where the prey will be: its velocity led by the time to close, at most STRIKE.lead s (the chase's aim, and the point the lunge locks on)
 function aimAt(c,tg,out,sprint){const tp=tg===player?player.pos:tg.pos,tv=tg===player?player.vel:tg.vel,dist=c.pos.distanceTo(tp)||1,my=(c.def.top||c.def.speed||5)*(sprint?(c.def.sprint||1.3):1),along=((tp.x-c.pos.x)*tv.x+(tp.y-c.pos.y)*tv.y+(tp.z-c.pos.z)*tv.z)/dist,tt=Math.min(STRIKE.lead,dist/Math.max(1,my-along));return out.copy(tp).addScaledVector(tv,tt);} // led by the time to close at the closing speed (the prey's speed away taken off; the lunge at the sprint)
 // the distance at which a chaser commits: what its sprint covers in STRIKE.range s past the two bodies' contact
@@ -423,8 +423,10 @@ function stings(o){const v=venomOf(o);return !!(v&&v.kind==='sting');}
 function stung(a,b,at){if(a===player){player.stungT=STING.dur;player.grabCD=STING.cool;hurtPlayer(0,null);}else{a.stungT=STING.dur;dropTarget(a,STING.cool);}thump(0.35,160,70,a===player?null:at,1.2,0.05);bloodBurst(at,2,cladeOf(a));}
 function stingPlayer(){player.stungT=STING.dur;hurtPlayer(0,null);} // the drifters' cells (creatures_ai.js): a sting, no wound
 function envenom(a,b){const v=venomOf(a);if(!v||v.kind!=='paralyse'||!v.against[cladeOf(b)])return;if(b===player){if(player.withdrawn)return;player.paraT=v.t;}else b.paraT=v.t;}
-function armsOf(o){const R=o.b&&o.b.rigs;if(!R)return null;let best=null;for(const r of R)if(!r.limb&&r.chains.length>=4&&(!best||r.chains.length>best.chains.length))best=r;return best;} // the arm ring: the rig with the most chains (v11.255: not the appendages', which are a body's placed limbs merged)
-function canDropArm(o){if(cladeOf(o)!=='ringmouths')return false;const rig=armsOf(o);if(!rig)return false;return (o.armsLost||0)<rig.chains.length-AUTOTOMY.keep;}
+function armsOf(o){const R=o.b&&o.b.rigs;if(!R)return null;let best=null;for(const r of R)if(!r.limb&&(r.chains.length>=4||armPair(r))&&(!best||r.chains.length>best.chains.length))best=r;return best;} // the arm ring: the rig with the most chains (v11.255: not the appendages', which are a body's placed limbs merged), or the pair of catchers
+function armPair(r){return !!r&&r.chains.length>0&&r.chains[0].clasp;} // v11.NNN: two arms with an elbow and a clasp (arms.js CATCH)
+function canDropArm(o){if(cladeOf(o)!=='ringmouths')return false;const rig=armsOf(o);if(!rig)return false;return (o.armsLost||0)<rig.chains.length-armsKept(rig);}
+function armsKept(rig){return armPair(rig)?AUTOTOMY.pair:AUTOTOMY.keep;} // how many of them it never lets go
 // autotomy (COMBAT.md §3; the person, 15 Sep 2026: automatic): the held arm is dropped, the hold goes with it, the holder keeps the arm — food by its
 // share of the body (v11.91) — and the arm's base bleeds as a graze: the drop is at a place built to close
 function autotomy(h){const a=h.a,b=h.b,rig=armsOf(b);let ch=null;for(const c of rig.chains)if(!c.gone){ch=c;break;}if(!ch)return;
@@ -445,7 +447,7 @@ function liveSpec(o){if(o.live)return o.live;const sp=specOf(o);o.live=sp?JSON.p
 function liveMass(o){if(o.liveMass===undefined){let m=0;try{m=derive(specOf(o)).mass;}catch(e){m=0;}o.liveMass=o.fullMass=m;}return o.liveMass;} // the live build's derived mass (tonnes; the whole body's until a part goes)
 function rederive(o){const sp=specOf(o),live=o.live;if(!sp||!live){o.speedK=1;o.turnK=1;return;}
   try{const full=derive(sp),now=derive(Object.assign({},live,{parts:live.parts.filter(p=>!p.lost)}));o.fullMass=full.mass;o.liveMass=now.mass;o.speedK=clamp(now.speed/(full.speed||1),0.05,1);o.turnK=clamp(now.turn/(full.turn||1),0.3,1.5);}catch(e){o.speedK=1;o.turnK=1;}} // v11.91: no floor but the build's own (a finback without its tail has its fins and nothing else)
-function armsLive(o){const live=liveSpec(o);if(!live)return;const rig=armsOf(o);const ai=live.parts.findIndex(p=>p.kind==='arms'&&!p.lost);if(ai<0||!rig)return;const full=fillSpec(specOf(o)).parts[ai].n||rig.chains.length;live.parts[ai].n=Math.max(AUTOTOMY.keep,full-(o.armsLost||0));rederive(o);} // the arm count in the live spec follows the arms dropped and regrown
+function armsLive(o){const live=liveSpec(o);if(!live)return;const rig=armsOf(o);const ai=live.parts.findIndex(p=>p.kind==='arms'&&!p.lost);if(ai<0||!rig)return;const full=armPair(rig)?rig.chains.length:fillSpec(specOf(o)).parts[ai].n||rig.chains.length;live.parts[ai].n=Math.max(armsKept(rig),full-(o.armsLost||0));rederive(o);} // the arm count in the live spec follows the arms dropped and regrown
 function partUnder(o,ci){const H=o.b&&o.b.hitOwn;return H&&ci>=0&&ci<H.length?H[ci]:-1;}
 function losable(o,pi){if(pi<0)return false;const sp=specOf(o);const p=sp&&sp.parts[pi];return !!(p&&LOSE.parts[p.kind]&&!(o.lost&&o.lost.indexOf(pi)>=0));}
 // the part torn off: hidden, struck from the live spec, the body re-derived; a hunter that loses one leaves. quiet: the save putting it back. Returns

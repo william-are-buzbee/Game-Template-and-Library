@@ -56,16 +56,16 @@ function armAim(o,e,s,dt){
 // ---------- the catchers (v11.NNN) ----------
 // Two arms of an upper arm, a forearm and a clasp, with an elbow (physics.js makeChain: elbow, clasp, jaw). An arm of bones and muscle, not a tentacle: its links keep their length, the elbow
 // folds one way, and what it does is three things: it lies folded under the collar; it goes out to the prey, the clasp open, each from its own side; and the clasp shuts there and holds on, the elbow
-// folding out to the side as the prey is brought to the mouth (combat.js reels it in: the hand stays where it took hold). fold, go: the ways the upper arm and the forearm lie at rest and at speed
+// folding out to the side as the prey is brought to the mouth (combat.js reels it in: the hand stays where it took hold). fold, go, out: the ways the upper arm and the forearm lie at rest, at speed and struck out at nothing (a strike with no prey to put them on: the bestiary's, the player's bite at water; cock: how far of that way while it is only meant)
 // (+x the arm's own side, +z ahead; the clasp goes on from the forearm). open, shut: the angle between its leaves, rad, reaching and on the prey (less on a thin one). in: how much the hand turns in
 // to the prey from the way to it; wrist: cos the clasp gives to there; near: of the clasp's length, how near its place it shuts (and three times as near it stays shut); lead s: how far ahead of a place that moves it goes, give m at most; ks, damp: ARM's, stiffer: a pair, and muscle on a bone; rate /s: out, home, and the leaves'
-const CATCH={fold:[[0.125,-0.29,-1],[-0.185,-0.065,1]],go:[[0.105,-0.19,-1],[-0.22,-0.11,1]],open:0.95,shut:0.34,in:0.6,wrist:0.45,near:0.6,lead:0.08,give:0.3,ks:320,damp:26,rate:{out:11,home:5,jaw:16},q:new Float64Array(9)};
+const CATCH={fold:[[0.125,-0.29,-1],[-0.185,-0.065,1]],go:[[0.105,-0.19,-1],[-0.22,-0.11,1]],out:[[0.42,-0.42,0.8],[-0.2,0.1,1]],cock:0.5,open:0.95,shut:0.34,in:0.6,wrist:0.45,near:0.6,least:0.5,lead:0.08,give:0.3,ks:320,damp:26,rate:{out:11,home:5,jaw:16},q:new Float64Array(9)};
 // the hinge of an arm whose links go along a then b, as `up`: square to both, the same way round whichever way it lies
 function catchHinge(up,ax,ay,az,bx,by,bz){const x=ay*bz-az*by,y=az*bx-ax*bz,z=ax*by-ay*bx,l=len3(x,y,z);if(l>0.03){up[0]=x/l;up[1]=y/l;up[2]=z/l;}}
-// at rest, k 0..1 the share of the way to lying flat at speed; wob: a slow stir of the forearms
-function catchPose(rig,k,wob){const A=CATCH.fold,B=CATCH.go;for(const c of rig.chains){const R=c.restL,sx=c.i?-1:1,w=0.03*Math.sin(wob+c.i*1.7)*(1-k);
+// at rest, k 0..1 the share of the way to lying flat at speed, r that to struck out, the clasp opening as they go; wob: a slow stir of the forearms
+function catchPose(rig,k,wob,r){const A=CATCH.fold,B=CATCH.go,O=CATCH.out;for(const c of rig.chains){const R=c.restL,sx=c.i?-1:1,w=0.03*Math.sin(wob+c.i*1.7)*(1-k);c.gape=CATCH.open*r;
     let x=c.ringR*sx,y=c.y0,z=c.z,px=0,py=0,pz=0;R[0]=x;R[1]=y;R[2]=z;
-    for(let q=0;q<3;q++){if(q<2){const a=A[q],b=B[q];const vx=(a[0]+(b[0]-a[0])*k)*sx,vy=a[1]+(b[1]-a[1])*k+(q?w:-w),vz=a[2]+(b[2]-a[2])*k,l=len3(vx,vy,vz);if(q)catchHinge(c.up,px,py,pz,vx,vy,vz);px=vx/l;py=vy/l;pz=vz/l;}
+    for(let q=0;q<3;q++){if(q<2){const a=A[q],b=B[q],o=O[q],e=1-r;const vx=((a[0]+(b[0]-a[0])*k)*e+o[0]*r)*sx,vy=(a[1]+(b[1]-a[1])*k)*e+o[1]*r+(q?w:-w),vz=(a[2]+(b[2]-a[2])*k)*e+o[2]*r,l=len3(vx,vy,vz);if(q)catchHinge(c.up,px,py,pz,vx,vy,vz);px=vx/l;py=vy/l;pz=vz/l;}
       const L=c.rl[q];x+=px*L;y+=py*L;z+=pz*L;R[q*3+3]=x;R[q*3+4]=y;R[q*3+5]=z;}}}
 // the pose of one catcher this step (armGoal's, for a chain with an elbow): world points into c.gw, the hinge into c.up, the clasp's opening into c.jaw; returns how much of it is this
 function catchGoal(o,c,e,s,dt){const G=AG.G;if(G===null&&c.aim===0&&c.open===0&&c.jaw===0)return 0;
@@ -76,7 +76,9 @@ function catchGoal(o,c,e,s,dt){const G=AG.G;if(G===null&&c.aim===0&&c.open===0&&
     if(gap<len+Math.max(ARM.near[1],ARM.near[0]*AG.v)){out=1;jaw=K.open;const r=AG.r;
       if(c.on){localToWorld(G,c.pl,T2);if(c.pf!==G||len3(T2.x-x0,T2.y-y0,T2.z-z0)>len*1.06)c.on=false;else{px=T2.x;py=T2.y;pz=T2.z;armNear(AG.S,px,py,pz);nx=AN.nx;ny=AN.ny;nz=AN.nz;}}
       if(!c.on){armNear(AG.S,AG.cx+ux*r*0.95-ax*r*0.5,AG.cy+uy*r*0.95-ay*r*0.5,AG.cz+uz*r*0.95-az*r*0.5);const x=AN.x+AN.nx*AN.r,y=AN.y+AN.ny*AN.r,z=AN.z+AN.nz*AN.r,l=len3(x-x0,y-y0,z-z0); // its own flank of the near side
-        nx=AN.nx;ny=AN.ny;nz=AN.nz;if(l<len){px=x;py=y;pz=z;c.on=true;c.pf=G;T2.set(x,y,z);worldToLocal(G,T2,c.pl);}else{const k=len*0.97/l;px=x0+(x-x0)*k;py=y0+(y-y0)*k;pz=z0+(z-z0)*k;}}
+        nx=AN.nx;ny=AN.ny;nz=AN.nz;if(l<len){px=x;py=y;pz=z;c.on=true;c.pf=G;{const q=ux*AN.ex+uy*AN.ey+uz*AN.ez;c.wd=(Math.abs(q)>0.25?q>0:c.i&1)?1:-1;}T2.set(x,y,z);worldToLocal(G,T2,c.pl);}else{const k=len*0.97/l;px=x0+(x-x0)*k;py=y0+(y-y0)*k;pz=z0+(z-z0)*k;}}
+      if(c.on&&AG.held){const vx=px-x0,vy=py-y0,vz=pz-z0,d2=vx*vx+vy*vy+vz*vz,m=len*K.least; // drawn in to the mouth, a slim thing lies by its shoulder, where it cannot fold to: it has it further along, each arm its own way
+        if(d2<m*m){const ex=AN.ex,ey=AN.ey,ez=AN.ez,q=Math.sqrt(m*m-d2);if((c.wd>0?AN.to:AN.back)<q*0.7&&(c.wd>0?AN.back:AN.to)>(c.wd>0?AN.to:AN.back))c.wd=-c.wd;const h=Math.min(q,c.wd>0?AN.to:AN.back)*c.wd;armNear(AG.S,px+ex*h,py+ey*h,pz+ez*h);px+=ex*h-AN.nx*AN.d;py+=ey*h-AN.ny*AN.d;pz+=ez*h-AN.nz*AN.d;nx=AN.nx;ny=AN.ny;nz=AN.nz;}}
       if(c.on){take=1;const P=c.pts,m=c.n*3;if(AG.held||len3(P[m]-px,P[m+1]-py,P[m+2]-pz)<(C*K.near+c.r[2])*(c.shut?3:1)){c.shut=true;jaw=Math.min(K.shut,2*Math.atan(r*1.5/C));}else c.shut=false;
         if(!AG.held){const gv=G.vel,q=Math.min(1,K.give/(1e-6+len3(gv.x-SIM.vx,gv.y-SIM.vy,gv.z-SIM.vz)*K.lead))*K.lead;px+=(gv.x-SIM.vx)*q;py+=(gv.y-SIM.vy)*q;pz+=(gv.z-SIM.vz)*q;}}} // it gives with what comes at it: drawn to where the place is going, or at 6 m/s it stands 0.7 m past it
     else c.on=false;}
@@ -86,10 +88,11 @@ function catchGoal(o,c,e,s,dt){const G=AG.G;if(G===null&&c.aim===0&&c.open===0&&
   const w=Math.max(c.open,c.aim);if(w<=0)return 0;
   // the hand turned in to the prey, the wrist behind its point, and the elbow out to the arm's own side: the two links' triangle
   let hx=ax-nx*K.in,hy=ay-ny*K.in,hz=az-nz*K.in;{const l=len3(hx,hy,hz)||1;hx/=l;hy/=l;hz/=l;}
+  const Q=K.q;for(let it=0;it<3;it++){ // again for the hand as the wrist lets it lie
   let wx=px-hx*C-x0,wy=py-hy*C-y0,wz=pz-hz*C-z0,D=len3(wx,wy,wz)||1e-6;const wl=1/D;wx*=wl;wy*=wl;wz*=wl;D=clamp(D,Math.abs(A-B)+0.3*A,(A+B)*0.985);
   const ca=clamp((A*A+D*D-B*B)/(2*A*D),-1,1),sa=Math.sqrt(1-ca*ca);let qx=ux,qy=uy,qz=uz;{const d=qx*wx+qy*wy+qz*wz;qx-=wx*d;qy-=wy*d;qz-=wz*d;const l=len3(qx,qy,qz)||1;qx/=l;qy/=l;qz/=l;}
-  const Q=K.q;Q[0]=wx*ca+qx*sa;Q[1]=wy*ca+qy*sa;Q[2]=wz*ca+qz*sa;Q[3]=(wx*D-Q[0]*A)/B;Q[4]=(wy*D-Q[1]*A)/B;Q[5]=(wz*D-Q[2]*A)/B;
-  {const d=Q[3]*hx+Q[4]*hy+Q[5]*hz;if(d<K.wrist){let gx=hx-Q[3]*d,gy=hy-Q[4]*d,gz=hz-Q[5]*d;const l=len3(gx,gy,gz)||1,sb=Math.sqrt(1-K.wrist*K.wrist)/l;hx=Q[3]*K.wrist+gx*sb;hy=Q[4]*K.wrist+gy*sb;hz=Q[5]*K.wrist+gz*sb;}}
+  Q[0]=wx*ca+qx*sa;Q[1]=wy*ca+qy*sa;Q[2]=wz*ca+qz*sa;Q[3]=(wx*D-Q[0]*A)/B;Q[4]=(wy*D-Q[1]*A)/B;Q[5]=(wz*D-Q[2]*A)/B;
+  const d=Q[3]*hx+Q[4]*hy+Q[5]*hz;if(d>=K.wrist)break;{let gx=hx-Q[3]*d,gy=hy-Q[4]*d,gz=hz-Q[5]*d;const l=len3(gx,gy,gz)||1,sb=Math.sqrt(1-K.wrist*K.wrist)/l;hx=Q[3]*K.wrist+gx*sb;hy=Q[4]*K.wrist+gy*sb;hz=Q[5]*K.wrist+gz*sb;}}
   Q[6]=hx;Q[7]=hy;Q[8]=hz;let x=x0,y=y0,z=z0;T[0]=x;T[1]=y;T[2]=z;
   for(let k=0;k<3;k++){const i=k*3,L=c.L[k];let dx=(R[i+3]-R[i])/L,dy=(R[i+4]-R[i+1])/L,dz=(R[i+5]-R[i+2])/L;dx+=(Q[i]-dx)*w;dy+=(Q[i+1]-dy)*w;dz+=(Q[i+2]-dz)*w;const l=len3(dx,dy,dz)||1;dx/=l;dy/=l;dz/=l;Q[i]=dx;Q[i+1]=dy;Q[i+2]=dz;x+=dx*L;y+=dy*L;z+=dz*L;T[i+3]=x;T[i+4]=y;T[i+5]=z;}
   {const u=c.up,f=(a,b,d)=>(e[a]*Q[0]+e[b]*Q[1]+e[d]*Q[2])/s,g=(a,b,d)=>(e[a]*Q[3]+e[b]*Q[4]+e[d]*Q[5])/s;catchHinge(u,f(0,1,2),f(4,5,6),f(8,9,10),g(0,1,2),g(4,5,6),g(8,9,10));}

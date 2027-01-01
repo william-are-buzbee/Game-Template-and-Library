@@ -241,7 +241,7 @@ function resolveBodies(list){
 // (SHAPES=1 node test/frames.js, its chains row), every read in simChain, rigSkin and the poses past the shape rule's four.
 function makeChain(n,sign,upx,upy,upz,o){
   o=o||{};return {n:n,sign:sign,pts:new Float32Array((n+1)*3),vel:new Float32Array((n+1)*3),restL:new Float32Array((n+1)*3),L:new Float32Array(n),r:new Float32Array(n),rl:new Float32Array(n),rr:new Float32Array(n),up:[upx,upy,upz],ks:o.ks||50,damp:o.damp||9,cosMax:o.cosMax||0.55,fresh:true,touch:0,lastT:-1,bdx:0,bdy:0,bdz:0,
-    phi:0,ph:0,z:0,ringR:0,curve:0,z0:0,y0:0,kind:0,dz:0,i:0,sp0:0,curl:0,base:0,mouth:false,gone:false,grow:0,rw:null,feel:false,sx:0,sy:0,open:0,aim:0,on:false,pf:null,pl:[0,0,0],wd:1,gw:null,bend:null,elbow:0,clasp:false,jaw:0,shut:false}; // v11.NNN: elbow: the joint that is a hinge and bends one way only (0: none; `up` is then the hinge's own line, and the arm's back square to it); clasp: its last link is two leaves that open by jaw, rad; shut: they have closed on something
+    phi:0,ph:0,z:0,ringR:0,curve:0,z0:0,y0:0,kind:0,dz:0,i:0,sp0:0,curl:0,base:0,mouth:false,gone:false,grow:0,rw:null,feel:false,sx:0,sy:0,open:0,aim:0,on:false,pf:null,pl:[0,0,0],wd:1,gw:null,bend:null,elbow:0,clasp:false,jaw:0,gape:0,shut:false}; // v11.NNN: elbow: the joint that is a hinge and bends one way only (0: none; `up` is then the hinge's own line, and the arm's back square to it); clasp: its last link is two leaves that open by jaw, rad; shut: they have closed on something
 }
 // A body behind its head (sign −1: the eel's) bends where its head turned (v11.496; the person, 1 Jan 2027: it "needs to have unguiliform swimming (whatever is where you use your whole body to move) in order to be
 // effective at turning"). Its rest was straight behind the head and its spring drew it there, so a turn swung the whole length round behind the head: a ring 15 m and more across for 9 m of animal. Now the turn stays
@@ -295,7 +295,7 @@ function simChain(c,e,s,dt){
   let rx=jx,ry=jy,rz=jz; // what its root moved past what it was carried by
   if(cy>0){const T=SIM.dR,ox=e[12]-bvx*dt,oy=e[13]-bvy*dt,oz=e[14]-bvz*dt; // an arm at work turns with the head it is on (v11.486): the ridge shakes its own at up to 18 m/s, and its petals trailed 60° behind it
     for(let k=0;k<=n;k++){const i=k*3,x=(k?P[i]:RW[0]-jx)-ox,y=(k?P[i+1]:RW[1]-jy)-oy,z=(k?P[i+2]:RW[2]-jz)-oz,dx=(T[0]*x+T[1]*y+T[2]*z)*cy,dy=(T[3]*x+T[4]*y+T[5]*z)*cy,dz=(T[6]*x+T[7]*y+T[8]*z)*cy;if(k){P[i]+=dx;P[i+1]+=dy;P[i+2]+=dz;}else{rx-=dx;ry-=dy;rz-=dz;}}}
-  {const h=Math.max(SIM.hold,SIM.take,sw);if(h>0){const dx=SIM.dvx*h,dy=SIM.dvy*h,dz=SIM.dvz*h;for(let k=1;k<=n;k++){V[k*3]+=dx;V[k*3+1]+=dy;V[k*3+2]+=dz;}}} // a held ring (v11.93.2, above): its share of the body's change of travel, taken whole; so does an arm streamed back, and any of more than ARM.acc of it
+  {const h=Math.max(SIM.hold,SIM.take,c.mouth&&gw>0?SIM.self.armS:sw);if(h>0){const dx=SIM.dvx*h,dy=SIM.dvy*h,dz=SIM.dvz*h;for(let k=1;k<=n;k++){V[k*3]+=dx;V[k*3+1]+=dy;V[k*3+2]+=dz;}}} // a held ring (v11.93.2, above): its share of the body's change of travel, taken whole; so does an arm streamed back, a mouth's own drawn to a point at speed (v11.NNN: 20 to 30 m/s² pulls a point 0.13 to 0.2 m off its place, more than an arrow's fingers are long, and laid them in over its face), and any of more than ARM.acc of it
   for(let k=1;k<=n;k++){const i=k*3;const rvx=bvx+((RW[i]-RP[i])/dt-bvx)*kw,rvy=bvy+((RW[i+1]-RP[i+1])/dt-bvy)*kw,rvz=bvz+((RW[i+2]-RP[i+2])/dt-bvz)*kw;
     let vx=rvx+(V[i]-rvx)*kd,vy=rvy+(V[i+1]-rvy)*kd,vz=rvz+(V[i+2]-rvz)*kd;
     vx+=(D[i]-P[i]-bvx*gd)*ks;vy+=(D[i+1]-P[i+1]-bvy*gd)*ks;vz+=(D[i+2]-P[i+2]-bvz*gd)*ks;
@@ -353,7 +353,7 @@ function rigSkin(rig,e){
       const xx=yy*zz-yz*zy,xy=yz*zx-yx*zz,xz=yx*zy-yy*zx;
       const f=(seg+k)*12;F[f]=xx;F[f+1]=xy;F[f+2]=xz;F[f+3]=yx;F[f+4]=yy;F[f+5]=yz;F[f+6]=zx;F[f+7]=zy;F[f+8]=zz;F[f+9]=LP[i];F[f+10]=LP[i+1];F[f+11]=LP[i+2];}
     if(c.gone){const keep=Math.min(n,RIG_STUMP+Math.round((c.grow||0)*(n-RIG_STUMP)));for(let k=keep;k<n;k++){const f=(seg+k)*12;for(let q=0;q<9;q++)F[f+q]=0;F[f+9]=LP[keep*3];F[f+10]=LP[keep*3+1];F[f+11]=LP[keep*3+2];}} // a dropped arm (combat.js autotomy, v11.55): the stump stays, the rest collapses to its end and grows back (v11.57)
-    seg+=n;if(c.clasp){const l=(seg-1)*12;for(let q=0;q<2;q++){const f=(seg+q)*12,a=c.jaw*(q?-0.55:0.45),ca=Math.cos(a),sa=Math.sin(a);for(let h=0;h<3;h++){F[f+h]=F[l+h];F[f+3+h]=F[l+3+h]*ca-F[l+6+h]*sa;F[f+6+h]=F[l+6+h]*ca+F[l+3+h]*sa;F[f+9+h]=F[l+9+h];}}seg+=2;}} // the clasp's two leaves: the last link's own frame, each turned its share of the opening about the hinge's line at the wrist
+    seg+=n;if(c.clasp){const l=(seg-1)*12;for(let q=0;q<2;q++){const f=(seg+q)*12,a=(c.on?c.jaw:Math.max(c.jaw,c.gape))*(q?-0.55:0.45),ca=Math.cos(a),sa=Math.sin(a);for(let h=0;h<3;h++){F[f+h]=F[l+h];F[f+3+h]=F[l+3+h]*ca-F[l+6+h]*sa;F[f+6+h]=F[l+6+h]*ca+F[l+3+h]*sa;F[f+9+h]=F[l+9+h];}}seg+=2;}} // the clasp's two leaves: the last link's own frame, each turned its share of the opening about the hinge's line at the wrist
   for(let v=0,nv=SG.length;v<nv;v++){const f=SG[v]*12,i=v*3,lx=LO[i],ly=LO[i+1],lz=LO[i+2],nx=LN[i],ny=LN[i+1],nz=LN[i+2];
     pos[i]=F[f]*lx+F[f+3]*ly+F[f+6]*lz+F[f+9];pos[i+1]=F[f+1]*lx+F[f+4]*ly+F[f+7]*lz+F[f+10];pos[i+2]=F[f+2]*lx+F[f+5]*ly+F[f+8]*lz+F[f+11];
     nor[i]=F[f]*nx+F[f+3]*ny+F[f+6]*nz;nor[i+1]=F[f+1]*nx+F[f+4]*ny+F[f+7]*nz;nor[i+2]=F[f+2]*nx+F[f+5]*ny+F[f+8]*nz;}
@@ -403,7 +403,7 @@ function stepRigs(o,near,dt){
   armAim(o,e,s,dt); // what it does with its arms this step (arms.js): the prey it takes, the speed it streams them at
   {const G=AG.G;if(G&&(!near||near.indexOf(G)<0))for(const w of G.shapesW)S.push(w);}
   let touch=0,at=0;
-  for(const rig of b.rigs){SIM.hold=rig.hold||0;if(AG.any&&rig.chains.length&&rig.chains[0].sx===0&&rig.chains[0].sy===0)armSides(rig);for(const c of rig.chains){if(c.sign<0)bodyBend(c,e,s,dt);simChain(c,e,s,dt);touch+=c.touch;if(c.touch&&!c.mouth)at++;}rigSkin(rig,e);}SIM.hold=0;
+  for(const rig of b.rigs){SIM.hold=rig.hold||0;if(AG.any&&rig.chains.length&&rig.chains[0].sx===0&&rig.chains[0].sy===0)armSides(rig);for(const c of rig.chains){if(c.sign<0)bodyBend(c,e,s,dt);simChain(c,e,s,dt);if(c.gone)continue;touch+=c.touch;if(c.touch&&!c.mouth)at++;}rigSkin(rig,e);}SIM.hold=0;
   if(o.wpn&&o.wpn.rig&&o.wpn.b===b&&o.wpn.ph>0)whipsMet(o,dt); // v11.NNN: a whip at work, and what it came round this step (weapons.js)
   o.holding=touch;o.armT=at;o.touchF=frameNo; // v11.184: the arms touching what it grabs at, and the frame — the grab is that touch (combat.js landsOn)
 }

@@ -25,7 +25,7 @@ const X=global.__pl;let fails=0;
 const OLD=JSON.parse(fs.readFileSync(path.join(__dirname,'presets308.json'),'utf8')),OLDM={},OLDC=id=>OLDM[id]||(OLDM[id]=X.playerClade(OLD[id])); // one clade per preset, as CLADES' were
 function check(ok,msg){if(!ok){fails++;console.error('  FAIL '+msg);}else console.log('  ok   '+msg);}
 // ---- 1. the presets (v11.71): speed, accel and turn are derive's, as every animal's; the contact mass is the creatures' rule; the fixed few are the founder's (v11.309: the founders, the presets to v11.308) ----
-const FIXED={arrow:{jet:true,jetImp:7.8,cam:3.8,size:1,sprint:undefined,venom:undefined,ability:'ink',legs:false},needle:{sprint:1.75,cam:4.4,size:0.9,jet:false,jetImp:undefined,venom:undefined,ability:'stun',legs:false},
+const FIXED={arrow:{jet:true,jetImp:6.6,cam:3.1,size:0.8,sprint:undefined,venom:undefined,ability:'ink',legs:false},needle:{sprint:1.75,cam:4.4,size:0.9,jet:false,jetImp:undefined,venom:undefined,ability:'stun',legs:false},
   scuttle:{jet:false,jetImp:undefined,cam:4.3,size:0.7,sprint:undefined,venom:undefined,ability:'shut',legs:true,canSwim:false}}; // v11.309: the founders (creatures_defs.js FOUNDER_OF), species of the world — the soft-arm, the finback and the coilshell to v11.308. The numbers are the build's and the row's (player.js, v11.75): the jet's kick and the sprint derive's terms, the arm the body's length, the venom the row's, the ability the parts'
 for(const id in FIXED){const C=X.CLADES.find(c=>c.id===id),o=FIXED[id];if(!C){check(false,id+': no founder');continue;}
   const d=X.derive(X.SPECS[id]),bad=Object.keys(o).filter(k=>JSON.stringify(!!o[k]===o[k]?!!C[k]:C[k])!==JSON.stringify(o[k]));
@@ -275,10 +275,10 @@ const Cf=X.player.clade;check(['speed','accel','turn','mass','bite','cam','sprin
     check(!K.pick.on&&gone&&(!shot||Math.abs(K.camera.position.x-shot.p[0])<1e-6&&Math.abs(K.camera.position.z-shot.p[2])<1e-6),'back: the bodies gone from the scene, the camera at the menu\'s shot again');
     K.player.pos.copy(pp);K.camera.position.copy(cp);K.menu.page=pg;}
   X.PROFILE.seen.sp.length=0;for(const id of seen0)X.PROFILE.seen.sp.push(id);
-  // the numbers: cam from the length, the kick from the speed, the sprint from the mode, the founder's row down the line
+  // the numbers: cam from the length (derive's trunk; the share of the screen a small body keeps, v11.NNN), the kick from the speed, the sprint from the mode, the founder's row down the line
   for(const id of ['arrow','needle','hose']){const C=X.founderClade(id),d=X.derive(C.spec),fd=X.DEFS[id];
     check(C.spec.founder===id&&C.founder===id&&C.spec!==X.SPECS[id]&&C.name===id,id+': a founder copy that knows its species');
-    check(C.cam===+(X.CAM_BODY.at+X.CAM_BODY.per*d.length).toFixed(1)&&(d.jet?C.jetImp===d.jetImp&&C.jetImp>0:C.jetImp===undefined)&&(d.burst>1?C.sprint===d.burst:C.sprint===undefined),id+': cam '+C.cam+' from '+d.length+' m, kick '+C.jetImp+', sprint '+C.sprint+' ('+d.mode+')');
+    const K=X.CAM_BODY,L=d.trunk;check(C.cam===+(L<K.least/K.share?Math.min(K.at+K.per*L,K.least):Math.min(K.at+K.per*L,K.share*L)).toFixed(1)&&(d.jet?C.jetImp===d.jetImp&&C.jetImp>0:C.jetImp===undefined)&&(d.burst>1?C.sprint===d.burst:C.sprint===undefined),id+': cam '+C.cam+' from a trunk of '+L+' m, kick '+C.jetImp+', sprint '+C.sprint+' ('+d.mode+')');
     const k=X.lineKind(C.spec),ld=X.DEFS[k];
     check(ld.role===(fd.role==='boid'?'graze':fd.role)&&ld.prey.join()===fd.prey.filter(p=>p!=='player'&&X.DEFS[p]).join()&&ld.hp===fd.hp&&JSON.stringify(ld.venom)===JSON.stringify(fd.venom)&&ld.top===d.speed&&ld.reach===d.reach,id+'\'s young run its row on their own body: role '+ld.role+', prey '+ld.prey.join('+')+', hp '+ld.hp+', top '+ld.top);}
   // boots and swims, one founder a clade that was never a preset
