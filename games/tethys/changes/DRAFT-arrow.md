@@ -48,7 +48,7 @@
 - `weapons.js`: the arrow on a barb that is not thrown off by a hard turn is the old one of 210 kg, kept in `test/oldarrow.js`. It was never the turn: the old body was thrown because the test's stand-in hull had no faces, and the water stopped it at once. With its real hull neither is thrown.
 - `player.js`: what has been seen is forgotten in both the places it is kept before the founders' list is asked for; whether a hose had swum by before was the draw's.
 - `player.js`, `plumb.js`, `ringmouths.js`: the new numbers. The dive is driven for six seconds for four, which also has the coilshell come to the line it is asked to stop at (it had not); the pack's prey stands three metres past what an arrow takes on at sight.
-- `eating.js`, `rest.js`, `grazing.js`, `hingeshells.js`: checks that went by what had been drawn before them have a stream of their own: the surf's wave, which ploughs are on the slope, how high a grazing mouth stands, and the scuttle that walks out onto the sand. Three of them were at their limit: of ten draws, four fail the ploughs' and four the scuttle's in the version before too.
+- `eating.js`, `hingeshells.js`: two checks that went by what had been drawn before them. The surf's wave has a time and a stream of its own and five animals for one. The scuttle that walks out onto the sand is asked six times for once, and half of them at the least: it is out within 90 s in six draws of ten, in the version before too.
 - `creator.js`: the arms as single pieces are asked of the squid as well, which is a save's body still.
 
 **Cost**, against the version before, on a crowded machine:
