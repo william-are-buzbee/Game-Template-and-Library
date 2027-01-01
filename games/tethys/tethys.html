@@ -285,7 +285,7 @@ body.crvcam #compass,body.crvcam #biome{opacity:0!important}
 <div id="holdline"><i></i></div>
 <canvas id="spark" class="layer"></canvas>
 <div id="stats"></div>
-<script>window.TETHYS_BUILD={v:"v11.496",wh:"b94691cbdb0e25a4"};</script>
+<script>window.TETHYS_BUILD={v:"v11.497",wh:"0be3d4e1d61646ef"};</script>
 <script>
 // loader.js — the page's loader, in tethys.html only, outside the game's bundle and before it: three.js and the world cache fetched side by side, then the
 // game. Since v11.215 (three.js-ready) three.js is loaded as a module — every release after r160 is only that — with import(); its exports are copied onto
@@ -4483,9 +4483,9 @@ function updateDisturbers(dt){
   const N6=updateDisturbers.N6||(updateDisturbers.N6=[]);N6.length=0;
   for(const c of creatures){if(!c.alive||!c.g.visible)continue;const d=c.pos.distanceTo(camera.position);if(d>70)continue;
     let i=N6.length;if(i>=6){if(d>=N6[5].d6)continue;i=5;}c.d6=d;N6[i]=c;while(i>0&&N6[i-1].d6>d){N6[i]=N6[i-1];N6[i-1]=c;i--;}}
-  for(const c of N6){const R=c.def.size*0.55+0.9,sp=c.vel.length(),fa=c.def.size*0.45+0.3,hl=c.def.size*0.8;
+  for(const c of N6){const fd=c.gz===null?0:feedPart(c,dt),R=(c.def.size*0.55+0.9)*(1-0.62*fd),sp=c.vel.length(),fa=c.def.size*0.45+0.3,hl=c.def.size*0.8,hn=hl*(1-1.35*fd); // v11.497: one with its head in the weeds does not push them out of its own mouth
     T3.set(0,0,1).applyQuaternion(c.g.quaternion);
-    put(c.pos.x+T3.x*hl,c.pos.y+T3.y*hl,c.pos.z+T3.z*hl,R,c.pos.x-T3.x*hl,c.pos.y-T3.y*hl,c.pos.z-T3.z*hl,1.1,c.vel.x,c.vel.y,c.vel.z,sp>0.3?fa:0);
+    put(c.pos.x+T3.x*hn,c.pos.y+T3.y*hn,c.pos.z+T3.z*hn,R,c.pos.x-T3.x*hl,c.pos.y-T3.y*hl,c.pos.z-T3.z*hl,1.1,c.vel.x,c.vel.y,c.vel.z,sp>0.3?fa:0);
     if(flowN<FLOW.length&&sp>0.3&&c.d6<40){const f=FLOW[flowN++];f.x=c.pos.x;f.y=c.pos.y;f.z=c.pos.z;f.a=fa;f.a4=f.a*4;f.ux=c.vel.x;f.uy=c.vel.y;f.uz=c.vel.z;}}
   for(let i=n;i<DIST_N;i++)DIST_A[i*4+3]=0;
 }
@@ -9585,7 +9585,7 @@ const PARTS = {
       } else if (st0 === 'net') {
         const cw = ctx.clock(p.f0, 0);
         anim = (t, spd, st) => {
-          ringPose(rig, st.jet && p.jet ? p.s1 : p.s0 + p.wob * Math.sin(t * p.wf), p.a0, cw(t, 0));
+          ringPose(rig, st.jet && p.jet ? p.s1 : p.s0 + p.wob * Math.sin(t * p.wf) - (p.s0 + 0.04) * (st.w0 || 0), p.a0, cw(t, 0)); // w0 (v11.497, straining.js): the net drawn shut, to be wiped at the beak
         };
       } else if (st0 === 'hang')
         anim = (t, spd, st, B) => {
@@ -10895,7 +10895,7 @@ const PARTS = {
           const tw = clamp((st.turn || 0) * COMB_LAG.yaw, -COMB_LAG.max, COMB_LAG.max),
             aw = clamp((st.acc || 0) * COMB_LAG.acc, -COMB_LAG.max, COMB_LAG.max);
           for (const c of combs) {
-            c.C.rotation.x = -0.15 + 0.25 * Math.sin(t * 0.5) + aw;
+            c.C.rotation.x = -0.15 + 0.25 * Math.sin(t * 0.5) + aw + Math.max(1.75 * ((c.sx > 0 ? st.w0 : st.w1) || 0), 1.3 * (st.sv || 0)); // v11.497 (straining.js): folded back under the head to be wiped, and stowed there where there is nothing to strain
             c.C.rotation.y = c.sx * (0.1 + 0.15 * Math.sin(t * 0.5 + 1)) - tw;
           }
         }
@@ -16769,7 +16769,7 @@ function shedFlora(){const byKind={};SPAWN.forEach(e=>{if(e.land||!moults(e.kind
     const f={id:'shed_'+kind,shed:kind,geo:geo,mat:MAT,tints:[[1,1,1],[0.94,0.92,0.88],[0.9,0.9,0.86]],s:[MOULT.keep*0.9,MOULT.keep*1.05],sink:0.08,tilt:true,per:Math.max(1,Math.round(dens)),rare:Math.min(1,dens),envs:K.envs,top:d.size*0.6,maxSlope:1.0};
     FLORA.push(f);FLORA_BY_ID[f.id]=f;}}
 shedFlora();
-/** @typedef {{kind:any,def:any,g:any,anim:any,pos:any,vel:any,home:any,hp:any,state:any,t0:any,lastSpd:any,lastYaw:any,roll:any,rollV:any,sq:any,stunSide:any,target:any,biteT:any,wanderT:any,wander:any,alive:any,gone:any,stun:any,bored:any,cool:any,scanT:any,alarm:any,fleeT:any,lungeT:any,ramT:any,school:any,off:any,offT:any,chunk:any,lod:any,parts:any,lodMeshes:any,sub:any,wet:any,grounded:any,flopT:any,b:any,mass:any,mass0:any,bound:any,reach:any,shapesW:any,chainW:any,grab:any,holding:any,armT:any,touchF:any,armG:any,armS:any,armF:any,hold:any,held:any,bleed:any,blood:any,wounds:any,paraT:any,stungT:any,armsLost:any,regrow:any,sickT:any,poison:any,poisT:any,commitT:any,coastT:any,missN:any,speedK:any,turnK:any,live:any,lost:any,cWith:any,d6:any,par:any,st:any,tellT:any,strikeT:any,recoverT:any,burstT:any,face:any,bit:any,accT:any,threat:any,ent:any,hunger:any,starveT:any,hunt:any,feedT:any,feedAt:any,dead:any,flesh:any,deadT:any,scav:any,scavT:any,glow:any,lumL:any,lumF:any,lumD:any,lumH:any,juv:any,k:any,cls:any,soft:any,softT:any,moultT:any,shM:any,cast:any,lodNear:any,lodFar:any,nearR:any,stepR:any,carried:any,cur:any,curT:any,turnedF:any,turnV:any,accV:any,shapeF:any,rigV:any,rigO:any,hitN:any,hitB:any,chaseT:any,lungeP:any,strikeP:any,gapMin:any,pivotT:any,sw:any,swT:any,filtT:any,q:any,pig:any,hand:any,fall:any,brood:any,fxStruck:any,fxAcc:any,stam:any,shook:any,shakeYaw:any,shakeP:any,pointD:any,lenM:any,lastHurt:any,eaten:any,liveMass:any,fullMass:any,wallD:any,seed:any,vk:any,awake:any,sink:any,inspT:any,deter:any,dread:any,crypt:any,cov:any,covT:any,goal:any,waitT:any,inkT:any,post:any,roamD:any,pel:any,bodyT:any,therm:any,thmT:any,den:any,seq:any,cgI:any,low:any,lay:any,corpse:any,chew:any,chewF:any,chewP:any,eatB:any,eatF:any,band:any,ph:any,phT:any,az:any,el:any,rad:any,shy:any}} Creature — every key a creature carries, closed: Cr's constructor below (spawn's literal to v11.257) in the same order (CLAUDE.md, "one shape"); a key added to the literal goes here too, and the type checker flags one misspelt or set that is not here (v11.193, test/types.js) */
+/** @typedef {{kind:any,def:any,g:any,anim:any,pos:any,vel:any,home:any,hp:any,state:any,t0:any,lastSpd:any,lastYaw:any,roll:any,rollV:any,sq:any,stunSide:any,target:any,biteT:any,wanderT:any,wander:any,alive:any,gone:any,stun:any,bored:any,cool:any,scanT:any,alarm:any,fleeT:any,lungeT:any,ramT:any,school:any,off:any,offT:any,chunk:any,lod:any,parts:any,lodMeshes:any,sub:any,wet:any,grounded:any,flopT:any,b:any,mass:any,mass0:any,bound:any,reach:any,shapesW:any,chainW:any,grab:any,holding:any,armT:any,touchF:any,armG:any,armS:any,armF:any,hold:any,held:any,bleed:any,blood:any,wounds:any,paraT:any,stungT:any,armsLost:any,regrow:any,sickT:any,poison:any,poisT:any,commitT:any,coastT:any,missN:any,speedK:any,turnK:any,live:any,lost:any,cWith:any,d6:any,par:any,st:any,tellT:any,strikeT:any,recoverT:any,burstT:any,face:any,bit:any,accT:any,threat:any,ent:any,hunger:any,starveT:any,hunt:any,feedT:any,feedAt:any,dead:any,flesh:any,deadT:any,scav:any,scavT:any,glow:any,lumL:any,lumF:any,lumD:any,lumH:any,juv:any,k:any,cls:any,soft:any,softT:any,moultT:any,shM:any,cast:any,lodNear:any,lodFar:any,nearR:any,stepR:any,carried:any,cur:any,curT:any,turnedF:any,turnV:any,accV:any,shapeF:any,rigV:any,rigO:any,hitN:any,hitB:any,chaseT:any,lungeP:any,strikeP:any,gapMin:any,pivotT:any,sw:any,swT:any,filtT:any,q:any,pig:any,hand:any,fall:any,brood:any,fxStruck:any,fxAcc:any,stam:any,shook:any,shakeYaw:any,shakeP:any,pointD:any,lenM:any,lastHurt:any,eaten:any,liveMass:any,fullMass:any,wallD:any,seed:any,vk:any,awake:any,sink:any,inspT:any,deter:any,dread:any,crypt:any,cov:any,covT:any,goal:any,waitT:any,inkT:any,post:any,roamD:any,pel:any,bodyT:any,therm:any,thmT:any,den:any,seq:any,cgI:any,low:any,lay:any,corpse:any,chew:any,chewF:any,chewP:any,eatB:any,eatF:any,band:any,ph:any,phT:any,az:any,el:any,rad:any,shy:any,gz:any,dip:any}} Creature — every key a creature carries, closed: Cr's constructor below (spawn's literal to v11.257) in the same order (CLAUDE.md, "one shape"); a key added to the literal goes here too, and the type checker flags one misspelt or set that is not here (v11.193, test/types.js) */
 // A creature is made by a constructor, not a literal (v11.259; CLAUDE.md "the shape rule"). Its 172 keys are past V8's 128 for a literal's shared map
 // (the native context's map cache): such a literal is made a dictionary and then a fast object with a map of its own, and until spawn has its feedback
 // vector (its first ten calls or so) no literal site holds a boilerplate to share — so the first school spawned at a load kept a map each, and the census
@@ -16779,7 +16779,7 @@ shedFlora();
 class Cr{constructor(ch,kind,pos,rng,D,d,b,EK,ent,juv,vary,k,cls,soft,seed,vx,crypt){
   this.kind=kind;this.def=d;this.g=b.g;this.anim=b.anim;this.pos=pos.clone();this.vel=V3(0,0,0);this.home=pos.clone();this.hp=d.hp;this.state='wander';this.t0=rng()*100;this.lastSpd=0;this.lastYaw=0;this.roll=0;this.rollV=0;this.sq=0;this.stunSide=rng()<0.5?-1:1;this.target=null;this.biteT=0;this.wanderT=0;this.wander=pos.clone();this.alive=true;this.gone=false;this.stun=0;this.bored=0;this.cool=rng()*3;this.scanT=rng()*0.5;this.alarm=0;this.fleeT=0;this.lungeT=0;this.ramT=0;this.school=null;this.off=null;this.offT=0;this.chunk=ch;this.lod=-1;this.parts=null;this.lodMeshes=null;this.sub=1;this.wet=true;this.grounded=false;this.flopT=0;
     this.b=b;this.mass=0;this.mass0=0;this.bound=0;this.reach=0;this.shapesW=null;this.chainW=null;this.grab=null;this.holding=0;this.armT=0;this.touchF=-1;this.armG=0;this.armS=0;this.armF=false;this.hold=null;this.held=0;this.bleed=0;this.blood=0;this.wounds=null;this.paraT=0;this.stungT=0;this.armsLost=0;this.regrow=null;this.sickT=0;this.poison=0;this.poisT=rng()*2;this.commitT=0;this.coastT=0;this.missN=0;this.speedK=1;this.turnK=1;this.live=null;this.lost=null;this.cWith=null;this.d6=0;this.par=creatures.length&1; // hold: the hold it has on something, held: how many have hold of it, bleed: the rate its wounds drain at, blood: the share of its blood lost (combat.js, v11.91); mass: kg (combat.js kgOfBody; 1e6 while it sits), mass0 its own
-    this.st={tell:0,strike:0,jet:false,soft:undefined,lx:undefined,lz:undefined,turn:undefined,acc:undefined};this.tellT=0; /* st: every key it takes later declared, unset (v11.149: one shape, as the creature's) */this.strikeT=0;this.recoverT=0;this.burstT=rng()*2;this.face=null;this.bit=false;this.accT=0;this.threat=null;
+    this.st={tell:0,strike:0,jet:false,soft:undefined,lx:undefined,lz:undefined,turn:undefined,acc:undefined,w0:0,w1:0,sv:0};this.tellT=0; /* st: every key it takes later declared, unset (v11.149: one shape, as the creature's) */this.strikeT=0;this.recoverT=0;this.burstT=rng()*2;this.face=null;this.bit=false;this.accT=0;this.threat=null;
     this.ent=ent;this.hunger=EK.hunter?rng():0;this.starveT=0;this.hunt=0;this.feedT=0;this.feedAt=null;this.dead=false;this.flesh=0;this.deadT=0;this.scav=null;this.scavT=rng()*0.5;this.glow=0;this.lumL=0;this.lumF=0;this.lumD=0;this.lumH=0;this.juv=juv?EK.grow*DAY_S*(0.8+0.4*rng()):0; // ent: the ledger entry; hunger 0 fed..1 starving (ecology.js); juv: seconds until it grows up // st: what the anim reads (creatures_builders.js); the tell and the strike as clocks
     this.k=k;this.cls=cls;this.soft=soft;this.softT=soft?MOULT.soft*Math.pow(EK.mass,0.25)*DAY_S*(0.7+0.6*rng()):0;this.moultT=vary&&!soft&&!juv&&moults(kind)&&D.role!=='boid'?MOULT.every*Math.pow(EK.mass,0.25)*DAY_S*(0.5+rng()):0;
     this.shM=null;this.cast=false;this.lodNear=0;this.lodFar=0;this.nearR=0;this.stepR=0; // set below, in this order
@@ -16787,7 +16787,8 @@ class Cr{constructor(ch,kind,pos,rng,D,d,b,EK,ent,juv,vary,k,cls,soft,seed,vx,cr
     this.sw=undefined;this.swT=undefined;this.filtT=undefined;this.q=undefined;this.pig=undefined;this.hand=undefined;this.fall=undefined;this.brood=undefined;this.fxStruck=undefined;this.fxAcc=undefined;this.stam=undefined;this.shook=undefined;this.shakeYaw=undefined;this.shakeP=undefined;this.pointD=undefined;
     this.lenM=undefined;this.lastHurt=undefined;this.eaten=undefined;this.liveMass=undefined;this.fullMass=undefined;this.wallD=undefined;this.seed=seed;this.vk=vx?vx.key:undefined;this.awake=1;this.sink=1;this.inspT=0;this.deter=0;this.dread=null;this.crypt=crypt;this.cov=0;this.covT=-1;this.goal=null;this.waitT=0;this.inkT=0;this.post=null;this.roamD=0;this.pel=false;this.bodyT=-99;this.therm=1;this.thmT=0;this.den=null;this.seq=++CSEQ;this.cgI=-1;this.low=1;this.lay=0;
     this.corpse=null;this.chew=0;this.chewF=-1;this.chewP=null;this.eatB=null;this.eatF=-9;
-    this.band=null;this.ph=0;this.phT=0;this.az=0;this.el=0;this.rad=0;this.shy=0;}} // band, ph, phT, az, el, rad, shy (v11.493, orthos.js): an ortho's pack; what it is about in a look or a ring and for how long yet; the bearing, the height (rad) and the distance (m) it keeps from what it is at; how often it has been sent back // corpse (v11.487, eating.js): what it carries once it is dead: its turning, the way it lies; chew, chewF, chewP: how far through a mouthful it is (0..1), the step it last ate at a body, where on the body its mouth is; eatB, eatF: the body it is at a mouthful of, and the step it last was (dine) // low, lay (v11.481, LIE): the share of its clearance it keeps, eased; how it lies on the ground (0 not, 1 settling, 2 settled) // seq, cgI (v11.238): its place in `creatures` (spawn order, which every splice keeps) and its entry in the scans' grid (CG.list) // den (v11.232): a hingeshell's kept den (DEN) // bodyT, therm, thmT (v11.231): a slowblood's body's warmth (°C; -99 unread), the activity it allows (THERM), when it is next read // post, pel (v11.230.1): a hanger's post, round which its station roams (a stand's one, shared); placed in the water column (a SPAWN row's mid), it keeps to its depth there // wallD (v11.223): the way to the wall from a station (chunks.js stationPoint), a unit vector; seed, vk (v11.225): the individual's seed and its variant's key // the individual (v11.66): its size factor, its coat class, the soft state and its clocks // awake, sink, inspT, deter, dread (v11.228, BEHAVIOUR.md): how much it is about (awakeOf, at its last scan), its clearance's share (a buried rest), the look's clock and how far it has been stood up to (RISK), what it flees; crypt, cov, covT (v11.229): how well it matches its ground (SENSE), the weed's cover where it is and when that was read; goal, waitT, inkT (v11.230): where it makes for (a plumb foraging), how long it has waited (a plumb, a lurker) or a quill hides, how long until it inks again (an arrow)
+    this.band=null;this.ph=0;this.phT=0;this.az=0;this.el=0;this.rad=0;this.shy=0;
+    this.gz=null;this.dip=0;}} // gz, dip (v11.497, grazing.js): the meal it is at on the ground, and how far its head is down for it (rad) // band, ph, phT, az, el, rad, shy (v11.493, orthos.js): an ortho's pack; what it is about in a look or a ring and for how long yet; the bearing, the height (rad) and the distance (m) it keeps from what it is at; how often it has been sent back // corpse (v11.487, eating.js): what it carries once it is dead: its turning, the way it lies; chew, chewF, chewP: how far through a mouthful it is (0..1), the step it last ate at a body, where on the body its mouth is; eatB, eatF: the body it is at a mouthful of, and the step it last was (dine) // low, lay (v11.481, LIE): the share of its clearance it keeps, eased; how it lies on the ground (0 not, 1 settling, 2 settled) // seq, cgI (v11.238): its place in `creatures` (spawn order, which every splice keeps) and its entry in the scans' grid (CG.list) // den (v11.232): a hingeshell's kept den (DEN) // bodyT, therm, thmT (v11.231): a slowblood's body's warmth (°C; -99 unread), the activity it allows (THERM), when it is next read // post, pel (v11.230.1): a hanger's post, round which its station roams (a stand's one, shared); placed in the water column (a SPAWN row's mid), it keeps to its depth there // wallD (v11.223): the way to the wall from a station (chunks.js stationPoint), a unit vector; seed, vk (v11.225): the individual's seed and its variant's key // the individual (v11.66): its size factor, its coat class, the soft state and its clocks // awake, sink, inspT, deter, dread (v11.228, BEHAVIOUR.md): how much it is about (awakeOf, at its last scan), its clearance's share (a buried rest), the look's clock and how far it has been stood up to (RISK), what it flees; crypt, cov, covT (v11.229): how well it matches its ground (SENSE), the weed's cover where it is and when that was read; goal, waitT, inkT (v11.230): where it makes for (a plumb foraging), how long it has waited (a plumb, a lurker) or a quill hides, how long until it inks again (an arrow)
 function spawn(ch,kind,pos,rng,opt){
   const juv=!!(opt&&opt.juv),D0=juv?juvDef(kind):DEFS[kind],EK=ecoOf(kind),ent=opt&&opt.ent!==undefined?opt.ent:-1,vary=ent>=0&&kind!=='lab';
   // the individual (v11.66, above): the size band, the coat class of the place, the soft state; plain outside the ledger. v11.225: a kind with a
@@ -17220,16 +17221,16 @@ function lies(c,fh){const d=c.def;if(c.hold||c.held||c.paraT>0||c.stun>0||c.sub<
   if(c.pos.y>fh+LIE.near)return false;if(c.soft||d.legs)return true;
   const v=c.vel,s=v.x*v.x+v.z*v.z<LIE.slow*LIE.slow;return s&&(d.role==='graze'||(c.grounded&&!c.face));}
 // a step of it: the body turned onto the ground under it, its heading its own — or, walking, the way it goes; eating, its food's. Settled and still, nothing is read
-function layDown(c,dt){const d=c.def,v=c.vel,v2=v.lengthSq();if(c.lay===2&&v2<0.0025&&!c.face)return;const q=c.g.quaternion;c.lay=1;
+function layDown(c,dt){const d=c.def,v=c.vel,v2=v.lengthSq();if(c.lay===2&&v2<0.0025&&!c.face&&c.dip===0)return;const q=c.g.quaternion;c.lay=1;
   let hx=v.x,hz=v.z;const walk=hx*hx+hz*hz>LIE.slow*LIE.slow&&c.state!=='rest';
   if(!walk&&c.face){hx=c.face.x-c.pos.x;hz=c.face.z-c.pos.z;}
   if(!walk&&(!c.face||hx*hx+hz*hz<0.01)){T3.set(0,0,1).applyQuaternion(q);T4.set(0,1,0).applyQuaternion(q);hx=T4.y*T3.x-T3.y*T4.x;hz=T4.y*T3.z-T3.y*T4.z;} // the heading of a pitched body: right way up or on its nose
   const l=Math.sqrt(hx*hx+hz*hz);if(l<1e-4){hx=0;hz=1;}else{hx/=l;hz/=l;}
   let gf=0,gs=0;if(!walk||c.lod===0){const x=c.pos.x,z=c.pos.z,F=c.b.F,s=c.g.scale.x,a=Math.max(0.5,F?F.nose*s:d.size),e=Math.max(0.5,F?-F.tail*s:d.size),b=Math.max(0.4,d.size*LIE.wide); // the slope from its tail to its nose and across it; a walker's only where its legs are drawn
     gf=(groundAt(x+hx*a,z+hz*a)-groundAt(x-hx*e,z-hz*e))/(a+e);gs=(groundAt(x+hz*b,z-hx*b)-groundAt(x-hz*b,z+hx*b))/(2*b);}
-  T3.set(hx,gf,hz);_n.set(-gf*hx-gs*hz,1,-gf*hz+gs*hx);_m.lookAt(T3,O3,_n);_q.setFromRotationMatrix(_m);
+  T3.set(hx,c.dip===0?gf:Math.tan(Math.atan(gf)-c.dip),hz);_n.set(-gf*hx-gs*hz,1,-gf*hz+gs*hx);_m.lookAt(T3,O3,_n);_q.setFromRotationMatrix(_m);
   if(walk){const r=(d.turn||2)*(c.turnK||1)*dt,st=c.turnedF===frameNo,s=d.top?clamp(Math.sqrt(v2)/d.top,TURN_MIN,1):1;turnTo(q,_q,r*(st?TURN_FACE:s),r*(st?TURN_CAP:s));return;}
-  const ang=2*Math.acos(Math.min(1,Math.abs(q.x*_q.x+q.y*_q.y+q.z*_q.z+q.w*_q.w)));q.slerp(_q,Math.min(1-Math.exp(-LIE.rate*dt),ang>0?LIE.cap*dt/ang:1));
+  const ang=2*Math.acos(Math.min(1,Math.abs(q.x*_q.x+q.y*_q.y+q.z*_q.z+q.w*_q.w))),fed=c.dip!==0;q.slerp(_q,Math.min(1-Math.exp(-(fed?12:LIE.rate)*dt),ang>0?(fed?1.6:LIE.cap)*dt/ang:1)); // v11.497: its head going down to feed is eased where it is asked for (grazing.js mealDip)
   if(ang<0.005&&v2<0.0025)c.lay=2;}
 // ---------- the risk, and the approach (v11.228; BEHAVIOUR.md §3) ----------
 // A hunter no longer takes whatever it eats once hungry. Each prey is weighed (riskOf): a body near its own mass can fight (a share for one with no bite),
@@ -17549,7 +17550,7 @@ function updateSchools(dt){schoolMerge(dt);cgBuild(); // the scans' grid for the
 }
 function updateGrazer(c,dt){
   const d=c.def;
-  if(d.calm){wander(c,dt);return;} // the tread: nothing hunts it, so nothing moves it
+  if(d.calm){if(!browse(c,dt))wander(c,dt);return;} // the tread: nothing hunts it, so nothing moves it
   // threats, scanned three times a second (a hundred grazers reading a thousand creatures a frame was the frame's biggest cost)
   c.scanT-=dt;if(c.scanT<=0){c.scanT=0.3;let threat=null,by=null;const k=c.therm; // v11.231: a cold slowblood notices late (THERM)
     if(!playerGone()){const dp=c.pos.distanceTo(player.pos);if(dp<8*k&&notices(d,c.pos.y,player,dp,8*k)){threat=player.pos;by=player;}} // v11.229: what it notices (the senses), not what is there
@@ -17563,7 +17564,7 @@ function updateGrazer(c,dt){
     else if(!still)seekAway(c,threat,d.flee,dt);else if(c.state==='rest')restStep(c,dt);else{const k=Math.min(1,6*dt);c.vel.x-=c.vel.x*k;c.vel.z-=c.vel.z*k;c.vel.y-=c.vel.y*k;}}
   else if(c.alarm>0){c.alarm-=dt;c.vel.multiplyScalar(1-0.8*dt);if(c.alarm<=0)c.st.soft=undefined;}
   else if(c.state==='rest'){if(!scavenge(c,dt,d.scav*REST.see))restStep(c,dt);} // a resting scavenger takes what comes close, as a resting hunter does (REST.see of its range), and goes back to its rest
-  else if(!scavenge(c,dt))wander(c,dt);
+  else if(!scavenge(c,dt)&&!browse(c,dt))wander(c,dt); // v11.497 (grazing.js): near the player it feeds where you can see it
 }
 // A scavenger (def.scav: the distance it smells a carcass from — the picker 90, the watcher 50, the crusher 40, the scuttle 30, the
 // rasp 12) walks to the nearest carcass in range and eats at it until it is gone; true while it is at that
@@ -17835,7 +17836,7 @@ const nearList=[],simList=[],bodies=[]; // this frame's creatures within 90 of t
 let frameNo=0;
 function updateCreatures(dt0){
   clockTick();bandsTick(dt0); /* v11.493: the orthos' packs, before their members (orthos.js) */ // v11.228: the sim's sun and tide for the step's hours (the schools, updated before this, read the step before's)
-  visibleCreatures=0;nearList.length=0;simList.length=0;const near=nearList;frameNo++;
+  visibleCreatures=0;nearList.length=0;simList.length=0;const near=nearList;frameNo++;if(cropLive>0&&frameNo%30===0)cropsTick(); /* v11.497 (grazing.js) */
   for(const c of creatures){
     const d=c.def,dp=c.pos.distanceTo(player.pos);
     if(!c.alive){if(c.dead&&!c.gone&&dp<400)updateCarcass(c,dt0,dp);continue;}
@@ -17863,7 +17864,7 @@ function updateCreatures(dt0){
       case 'sail':updateSailer(c,dt);break;
       case 'swarm':updateSwarm(c,dt);break;
     }
-    if(c.chewF>=0)chewEnd(c); // v11.487 (eating.js): it has left off eating
+    if(c.gz!==null)mealTick(c,dt);if(c.chewF>=0)chewEnd(c); // v11.487 (eating.js): it has left off eating
     if(c.moultT>0&&premoult(c))c.st.soft=1; // v11.232: the moult's cue — the valves stay down (after the role, whose fright lets them up)
     if(sub<1&&!d.legs){const k=1-sub;c.vel.x=lerp(c.vel.x,vx0,k);c.vel.y=lerp(c.vel.y,vy0,k);c.vel.z=lerp(c.vel.z,vz0,k);}
     if(sub<1){c.vel.y-=GRAV*(1-sub)*dt;c.vel.multiplyScalar(1-0.12*(1-sub)*dt);}
@@ -17875,7 +17876,7 @@ function updateCreatures(dt0){
     c.carried=sub>0&&!c.grounded&&(c.state!=='sit'||d.upright===true)&&d.role!=='trap'&&!d.floor&&!(c.state==='rest'&&(d.rest==='cover'||d.rest==='floor'||d.rest==='bury')); // v11.228: an animal resting on the floor holds on, as one sitting does // upright (v11.223.1): a hanging plumb is in the water, not on anything — the current carries it and it drifts back
     if(dp<200&&c.carried){if(!c.cur){c.cur=V3(0,0,0);c.curT=0;}c.curT-=dt;if(c.curT<=0){c.curT=WHIRL.on&&Math.abs(c.pos.x-WHIRL.x)+Math.abs(c.pos.z-WHIRL.z)<WHIRL.rc*6?0.08:0.4+SIMR()*0.2;currentAt(c.pos.x,c.pos.z,c.pos.y,c.cur);}c.pos.addScaledVector(c.cur,dt*sub);if(dp<120&&c.pos.y>TIDE-ORB_D&&!d.surface)c.pos.addScaledVector(orbitAt(c.pos.x,c.pos.y,c.pos.z,groundAt(c.pos.x,c.pos.z)+d.size*0.5,ORBV),dt*sub);} // v11.383: the waves move it as they move the player
     let pad=null;if(dp<200&&!d.ghost)pad=bodyPush(c.pos,c.vel,c.g.quaternion,d.size*0.75,d.size*0.35,d.size*0.28);
-    {const lw=(c.sink<1||(c.state==='rest'&&c.lay>0))?lieAt(c)/bodyClear(d):1;if(c.low!==lw){const s=LIE.rise*dt/bodyClear(d);c.low=lw>c.low?Math.min(lw,c.low+s):Math.max(lw,c.low-s);}} // v11.481 (LIE): to v11.480 the clearance was c.sink's at once, and a buried body stood up out of the sand in one step
+    {const lw=(c.sink<1||(c.state==='rest'&&c.lay>0))?lieAt(c)/bodyClear(d):c.gz===null?1:feedLow(c);if(c.low!==lw){const s=LIE.rise*dt/bodyClear(d);c.low=lw>c.low?Math.min(lw,c.low+s):Math.max(lw,c.low-s);}} // v11.481 (LIE): to v11.480 the clearance was c.sink's at once, and a buried body stood up out of the sand in one step
     const fh=groundAt(c.pos.x,c.pos.z)+(d.clear!==undefined?d.clear:d.size*0.35)*c.low;c.grounded=false;if(c.pos.y<fh){c.pos.y=fh;if(c.vel.y<0)c.vel.y*=-0.15;c.grounded=true;}if(d.deepY!==undefined&&c.pos.y<d.deepY&&!c.held){c.pos.y=d.deepY;if(c.vel.y<0)c.vel.y=0;} /* deepY (v11.223): a gas-chambered body is held above the depth its chambers flood at (derive; the person, 23 Nov 2026: no exceptions) — a held one goes where its holder takes it */ // clear: how high the origin sits over the floor (a buried trap sits low). v11.92 tried the body's own radius (a ridge hangs 3 m up on 0.35 × size, its mouth over a floor prey's head) and wedged it in the floor's rocks: the lunge pitches down instead
     if(d.surface){c.pos.y=waveH(c.pos.x,c.pos.z)+(d.ys||0);c.vel.y=0;c.grounded=false;} // a float: on the wave, always (the sailers)
     if(pad){c.grounded=true;loadPad(pad,clamp(d.size*0.3/pad.r,0.02,0.5));} // a fish that lands on a lily pad lies on it (and flops off)
@@ -17895,7 +17896,7 @@ function updateCreatures(dt0){
     // the action state the anim reads: the tell and the strike are set by the behaviours above and let go here
     const st=c.st;if(c.tellT<=0&&c.strikeT<=0){st.tell*=Math.exp(-4*dt);st.strike*=Math.exp(-7*dt);if(d.role==='ambush'&&c.state!=='lunge')st.strike*=Math.exp(-7*dt);}st.jet=c.state==='chase'&&d.jetter===true;st.turn=c.turnV||0;st.acc=c.accV||0;
     const vis=dp<c.lodFar;c.g.visible=vis;
-    if(vis){visibleCreatures++;if(dp<SEEN_R&&mode==='play')seeSpec(c.kind);if(dp>=c.lodNear&&SCHOOL_INST.on&&d.role==='boid'&&!c.hold&&!c.held&&siPush(c))setLOD(c,2);else if(dp<c.lodNear){setLOD(c,0);if(c.anim)c.anim(t+c.t0,Math.min(4,c.vel.length()/(d.size*0.5)),st);T4.set(0,0,1).applyQuaternion(c.g.quaternion);bodyPose(c,dt,Math.atan2(T4.x,T4.z));}else setLOD(c,1);} // bodyPose (fx.js, v11.53): squash and stretch, banking, the stun's list // seen within SEEN_R (save.js, v11.47): the creator's parts
+    if(vis){visibleCreatures++;if(dp<SEEN_R&&mode==='play')seeSpec(c.kind);if(dp>=c.lodNear&&SCHOOL_INST.on&&d.role==='boid'&&!c.hold&&!c.held&&siPush(c))setLOD(c,2);else if(dp<c.lodNear){setLOD(c,0);if(d.filter>0)st.sv+=((c.state==='filter'?0:1)-st.sv)*Math.min(1,0.8*dt);if(c.anim)c.anim(t+c.t0,Math.min(4,c.vel.length()/(d.size*0.5)),st);T4.set(0,0,1).applyQuaternion(c.g.quaternion);bodyPose(c,dt,Math.atan2(T4.x,T4.z));}else setLOD(c,1);} // bodyPose (fx.js, v11.53): squash and stretch, banking, the stun's list // seen within SEEN_R (save.js, v11.47): the creator's parts
     if(vis&&dp<c.lodNear&&c.lod===0)simList.push(c);
     if(vis&&dp<c.nearR)near.push(c);
   }
@@ -21739,7 +21740,7 @@ const waterDome=(function(){const mat=new THREE.MeshBasicMaterial({color:0x00000
 // Drawn as one Points with a per-point colour (the particle's own), size and alpha (aSz), lit by the light the world has where the point is
 // (ptsLit and snowLight, below: v11.236). The shader patch reads r128's points chunks; if a line isn't found it warns and the snow is lit by
 // the ambient alone (the material colour) rather than not drawn.
-const PN=Q.snow,SN_SW=Math.min(480,Math.floor(PN*0.25)),SN_SWN=6,SN_SWP=SN_SW/SN_SWN,PN_SN=PN-SN_SW,SN_HW=30,pp=new Float64Array(PN*3),ppG=new Float32Array(PN*3),pv=new Float32Array(PN*3),pc=new Float32Array(PN*3),ps=new Float32Array(PN*2),pk=new Uint8Array(PN),pr=new Float32Array(PN),ph=new Float32Array(PN),pf=new Float32Array(PN*10),snL=new Uint16Array(PN); // pf (v11.82): the six fields, then the maps' texel (the two crops, X, the floor); snL: a chain follower's leader (its own index otherwise)
+const SN_SWN=6,SN_SW=Math.floor(Math.min(480,Q.snow*0.25)/SN_SWN)*SN_SWN, /* whole blocks (v11.497): the low tier's 250 over six was 41 and two thirds, and every block but the first and the fourth was written between the points */ SN_SWP=SN_SW/SN_SWN,SN_SWX=Q.tier==='low'?8:14,SN_SWB=SN_SWN+SN_SWX,PN_SN=Q.snow-SN_SW,PN=Q.snow+SN_SWX*SN_SWP, /* the last SN_SWX blocks (v11.497, straining.js) are for a cloud that is being fed in near you: small specks, many, in the same draw; with nobody feeding they are neither moved, sent nor drawn (PNL, how many are) */ SN_HW=30,pp=new Float64Array(PN*3),ppG=new Float32Array(PN*3),pv=new Float32Array(PN*3),pc=new Float32Array(PN*3),ps=new Float32Array(PN*2),pk=new Uint8Array(PN),pr=new Float32Array(PN),ph=new Float32Array(PN),pf=new Float32Array(PN*10),snL=new Uint16Array(PN); // pf (v11.82): the six fields, then the maps' texel (the two crops, X, the floor); snL: a chain follower's leader (its own index otherwise)
 const SN_K=[{sz:0.5,fall:0.005},{sz:1.0,fall:0.02},{sz:0.6,fall:0.05},{sz:0.55,fall:-0.28},{sz:1.35,fall:0.006},{sz:0.5,fall:0.012}]; // size × the material's, m/s down; 5 the chain (v11.82)
 const SN_PIG=[[0.70,0.86,0.62],[0.86,0.78,0.48],[0.78,0.62,0.68]],SN_PALE=[0.82,0.90,0.78],SN_CHAIN=[0.80,0.78,0.66],SN_CK=0.6,SN_CHW=0.12;
 // The swarm block (v11.84, PLANKTON.md §10): the last SN_SW points of the snow's own buffer are the swarms' — SN_SWN swarms nearest the camera
@@ -21747,20 +21748,21 @@ const SN_PIG=[[0.70,0.86,0.62],[0.86,0.78,0.48],[0.78,0.62,0.68]],SN_PALE=[0.82,
 // swarm from the snow is motion and density: the points hold an offset in the cloud (swOff, a slowly turning jitter), relax back to it after the
 // flow round a body scatters them (the same FLOW the snow reads), and the whole cloud rises and sinks with its record (creatures_ai.js updateSwarm).
 // A swarm that leaves the reach or the world gives its block back; an unassigned block parks at the camera like a parked point.
-const SW_SEE=160,SW_SZ=1.7,swAt=new Array(SN_SWN).fill(null),swOff=new Float32Array(SN_SW*3),swSeed=new Float32Array(SN_SW);let swT=0;const SW_COL=[[0.78,0.90,0.66],[0.92,0.82,0.50],[0.84,0.66,0.72]]; // the cloud's radius is swarmR (creatures_ai.js SW_R, v11.85: the intake reads the same volume); SW_COL the kinds' colours for a swarm
+const SW_SEE=160,SW_SZ=1.7,SW_FINE=0.38,swAt=new Array(SN_SWB).fill(null),swOff=new Float32Array(SN_SWB*SN_SWP*3),swSeed=new Float32Array(SN_SWB*SN_SWP);let swT=0,PNL=Q.snow;const SW_COL=[[0.78,0.90,0.66],[0.92,0.82,0.50],[0.84,0.66,0.72]]; // the cloud's radius is swarmR (creatures_ai.js SW_R, v11.85: the intake reads the same volume); SW_COL the kinds' colours for a swarm
 function swAssign(){ // every half second: the nearest swarms take the blocks, the rest give theirs back
   const cx=camera.position.x,cy=camera.position.y,cz=camera.position.z,near=[];
   for(const c of creatures){if(c.def.role!=='swarm'||!c.alive)continue;const dd=len3(c.pos.x-cx,c.pos.y-cy,c.pos.z-cz);if(dd<SW_SEE)near.push([dd,c]);}
   near.sort((a,b)=>a[0]-b[0]);const keep=new Set(near.slice(0,SN_SWN).map(e=>e[1]));
-  for(let k=0;k<SN_SWN;k++)if(swAt[k]&&!keep.has(swAt[k]))swAt[k]=null;
-  for(const [,c] of near.slice(0,SN_SWN)){if(swAt.indexOf(c)>=0)continue;const k=swAt.indexOf(null);if(k<0)break;swAt[k]=c;swBlock(k,c);}
+  for(let k=0;k<SN_SWB;k++)if(swAt[k]&&!keep.has(swAt[k]))swAt[k]=null;
+  for(const [,c] of near.slice(0,SN_SWN)){if(swAt.indexOf(c)>=0)continue;let k=-1;for(let q=0;q<SN_SWN&&k<0;q++)if(!swAt[q]&&swSeen[q]===0)k=q;if(k<0)break;swAt[k]=c;swBlock(k,c);} // v11.497: a block is taken when the last cloud's points have thinned out
+  swarmLend(); // v11.497 (straining.js): more of it where it is being fed in
 }
 function swBlock(k,c){ // a block seeded for a swarm: offsets in a flattened cloud, the kind's colour, a bigger size; the points start at the cloud
   const R=swarmR(c),col=SW_COL[c.pig||0];
   for(let m=0;m<SN_SWP;m++){const i=PN_SN+k*SN_SWP+m,a=Math.random()*TAU,u=Math.random()*2-1,rr=R*Math.cbrt(Math.random()),s=Math.sqrt(1-u*u);
     swOff[(i-PN_SN)*3]=rr*s*Math.cos(a);swOff[(i-PN_SN)*3+1]=rr*u*0.45;swOff[(i-PN_SN)*3+2]=rr*s*Math.sin(a);swSeed[i-PN_SN]=Math.random()*TAU;
     pp[i*3]=c.pos.x+swOff[(i-PN_SN)*3];pp[i*3+1]=c.pos.y+swOff[(i-PN_SN)*3+1];pp[i*3+2]=c.pos.z+swOff[(i-PN_SN)*3+2];pv[i*3]=pv[i*3+1]=pv[i*3+2]=0;
-    const j=(Math.random()-0.5)*0.08;pc[i*3]=col[0]+j;pc[i*3+1]=col[1]+j;pc[i*3+2]=col[2]+j;ps[i*2]=SW_SZ*(0.7+0.6*Math.random());ps[i*2+1]=0.85;pk[i]=254;snL[i]=i;}
+    const j=(Math.random()-0.5)*0.08;pc[i*3]=col[0]+j;pc[i*3+1]=col[1]+j;pc[i*3+2]=col[2]+j;ps[i*2]=(k<SN_SWN?SW_SZ:SW_FINE)*(0.7+0.6*swSeed[i-PN_SN]/TAU);pk[i]=254;snL[i]=i;stS[i]=m<swarmShare(c)*SN_SWP?0:4;stT[i]=0;ps[i*2+1]=stS[i]?0:0.85;}
   snDirty=true;
 } // the live kind's colour by pigment kind (green, gold, red) and in poor water; the chain's; the crop (mg/m³) at which the live kind is half its full weight; the chains' share of the live weight
 const SN_TH=-64,SN_W0=0.9,SN_GAIN=3.0,SN_REF=63;let SN_CH=-1e5; // the thermocline (y); SN_CH the chemocline under the camera (world.js chemoAt, set each frame in updatePlankton; -1e5 where there is none — round ours since v11.96, DEEP §2: no plate, no black flakes; the -450 to v11.95); the weight that fills the count; weight → alpha; the refresh mask (one point in 64 a frame: a point re-rolls about once a second)
@@ -21856,7 +21858,7 @@ function snowSeed(i,x,y,z,keep){
   else{const ht=pf[b+4];if(ht>0.05&&q>0.7){cr=cg=0.85;cb=0.83;}else{cr=lerp(0.09,0.28,ht);cg=lerp(0.10,0.27,ht);cb=lerp(0.12,0.27,ht);}}
   pc[i*3]=cr+j;pc[i*3+1]=cg+j;pc[i*3+2]=cb+j;ps[i*2]=SN_K[k].sz*(0.7+0.6*q);
   if(k===5){const n=q<0.5?1:2,a=Math.random()*TAU,c=Math.random()*2-1,s=Math.sqrt(1-c*c),dx=s*Math.cos(a)*0.28,dy=c*0.28,dz=s*Math.sin(a)*0.28; // the chain (v11.82): one or two followers strung along a random direction, sharing the leader's look, fall and eddy
-    for(let m=1;m<=n;m++){const j=i+m;if(j>=PN)break;if(snL[j]!==j&&snL[j]!==i)continue;pk[j]=5;snL[j]=i;pp[j*3]=x+dx*m;pp[j*3+1]=y+dy*m;pp[j*3+2]=z+dz*m;pv[j*3]=pv[j*3+1]=pv[j*3+2]=0;pr[j]=q;ph[j]=h;for(let c2=0;c2<10;c2++)pf[j*10+c2]=pf[b+c2];pc[j*3]=pc[i*3];pc[j*3+1]=pc[i*3+1];pc[j*3+2]=pc[i*3+2];ps[j*2]=ps[i*2];ps[j*2+1]=ps[i*2+1];}}
+    for(let m=1;m<=n;m++){const j=i+m;if(j>=PN_SN||stS[j])break;if(snL[j]!==j&&snL[j]!==i)continue;pk[j]=5;snL[j]=i;pp[j*3]=x+dx*m;pp[j*3+1]=y+dy*m;pp[j*3+2]=z+dz*m;pv[j*3]=pv[j*3+1]=pv[j*3+2]=0;pr[j]=q;ph[j]=h;for(let c2=0;c2<10;c2++)pf[j*10+c2]=pf[b+c2];pc[j*3]=pc[i*3];pc[j*3+1]=pc[i*3+1];pc[j*3+2]=pc[i*3+2];ps[j*2]=ps[i*2];ps[j*2+1]=ps[i*2+1];}}
 }
 for(let i=0;i<PN;i++){pk[i]=255;snL[i]=i;pf.fill(0,i*10,i*10+10);} // all parked until the first frame under water seeds them where the camera is; the swarm block (i ≥ PN_SN) is assigned by swAssign
 function updatePlankton(dt){
@@ -21868,13 +21870,15 @@ function updatePlankton(dt){
   snFrame++;const ref=snFrame&SN_REF;
   swT-=dt;if(swT<=0){swT=0.5;swAssign();}
   if(Math.abs(cx-snLast.x)+Math.abs(cy-snLast.y)+Math.abs(cz-snLast.z)>SN_HW){for(let i=0;i<PN_SN;i++)snowSeed(i,cx+(Math.random()-0.5)*2*SN_HW,cy+(Math.random()-0.5)*2*SN_HW,cz+(Math.random()-0.5)*2*SN_HW);}snLast.set(cx,cy,cz);
-  for(let i=0;i<PN;i++){
+  strainFrame(dt);{let k=SN_SWB;while(k>SN_SWN&&!swAt[k-1]&&swSeen[k-1]===0)k--;PNL=PN_SN+k*SN_SWP;pg.setDrawRange(0,PNL);}const snowy=strN>0&&STRS.some(S=>S.o&&S.snow); // v11.497 (straining.js)
+  for(let i=0;i<PNL;i++){
     const k=pk[i],b=i*10;
-    if(i>=PN_SN){const sw=swAt[Math.floor((i-PN_SN)/SN_SWP)];if(!sw||!sw.alive||(i-PN_SN)%SN_SWP>=swarmShare(sw)*SN_SWP){pp[i*3]=cx;pp[i*3+1]=cy;pp[i*3+2]=cz;ps[i*2+1]=0;continue;} // the swarm block (v11.84): parked when its swarm is gone — or eaten (v11.85: a swarm draws the share of its points its flesh leaves, so a cloud thins as a filter feeder works through it)
+    if(i>=PN_SN){const sb=Math.floor((i-PN_SN)/SN_SWP),sw=swAt[sb];if(stS[i]===7||swarmPoint(i,sb,sw,dt,cx,cy,cz))continue; // the swarm block (v11.84): parked when its swarm is gone — or eaten (v11.85: a swarm draws the share of its points its flesh leaves, so a cloud thins as a filter feeder works through it; v11.497, straining.js: and the ones that go are seen to be eaten)
       let x=pp[i*3],y=pp[i*3+1],z=pp[i*3+2],vx=pv[i*3]*kd,vy=pv[i*3+1]*kd,vz=pv[i*3+2]*kd;
       for(let bb=0;bb<flowN;bb++){const f=FLOW[bb],rx=x-f.x;if(rx>f.a4||rx<-f.a4)continue;const ry=y-f.y,rz=z-f.z,r2=rx*rx+ry*ry+rz*rz;if(r2>f.a4*f.a4)continue;const a=f.a;let r=Math.sqrt(r2),fx=0,fy=0,fz=0;if(r<a*0.9){const q=(a*0.9-r)*8;r=Math.max(r,1e-3);fx+=rx/r*q;fy+=ry/r*q;fz+=rz/r*q;r=a*0.9;}const inv=a*a*a/(2*r*r*r),ur=(f.ux*rx+f.uy*ry+f.uz*rz)/(r*r),dr=Math.exp(-(r-a)/(0.35*a))*0.6;fx+=inv*(3*ur*rx-f.ux)+f.ux*dr;fy+=inv*(3*ur*ry-f.uy)+f.uy*dr;fz+=inv*(3*ur*rz-f.uz)+f.uz*dr;vx+=(fx-vx)*kf;vy+=(fy-vy)*kf;vz+=(fz-vz)*kf;} // scattered by a body, as the snow is
       const o=(i-PN_SN)*3,ph=swSeed[i-PN_SN]+t*0.6,tx=sw.pos.x+swOff[o]+0.6*Math.sin(ph),ty=sw.pos.y+swOff[o+1]+0.25*Math.cos(ph*1.3),tz=sw.pos.z+swOff[o+2]+0.6*Math.cos(ph*0.8); // its place in the cloud, jittering
-      const kk=Math.min(1,1.5*dt);x+=(tx-x)*kk+vx*dt;y+=(ty-y)*kk+vy*dt;z+=(tz-z)*kk+vz*dt;pp[i*3]=x;pp[i*3+1]=y;pp[i*3+2]=z;pv[i*3]=vx;pv[i*3+1]=vy;pv[i*3+2]=vz;ps[i*2+1]=y>TIDE-0.3||y<groundAt(x,z)?0:0.85;continue;}
+      const kk=Math.min(1,1.5*dt);x+=(tx-x)*kk+vx*dt;y+=(ty-y)*kk+vy*dt;z+=(tz-z)*kk+vz*dt;pp[i*3]=x;pp[i*3+1]=y;pp[i*3+2]=z;pv[i*3]=vx;pv[i*3+1]=vy;pv[i*3+2]=vz;ps[i*2+1]=y>TIDE-0.3||y<groundAt(x,z)?0:swarmAlpha(i);if(strN&&stS[i]===0)strainAt(i,x,y,z,sw,dt);continue;}
+    if(stS[i]){if(stS[i]===7)continue;if(stS[i]===2||stS[i]===3){if(strainRide(i,dt)){stS[i]=0;snowSeed(i,cx+(Math.random()-0.5)*2*SN_HW,cy+(Math.random()-0.5)*2*SN_HW,cz+(Math.random()-0.5)*2*SN_HW);}continue;}stS[i]=0;} // v11.497: on a net, or picked
     if(k===255){if((i&SN_REF)===ref)snowSeed(i,cx+(Math.random()-0.5)*2*SN_HW,cy+(Math.random()-0.5)*2*SN_HW,cz+(Math.random()-0.5)*2*SN_HW);else{pp[i*3]=cx;pp[i*3+1]=cy;pp[i*3+2]=cz;}continue;} // parked: ride at the camera (clipped); one in 64 a frame tries the water at a random spot in the box
     let x=pp[i*3],y=pp[i*3+1],z=pp[i*3+2],vx=pv[i*3]*kd,vy=pv[i*3+1]*kd,vz=pv[i*3+2]*kd;
     for(let bb=0;bb<flowN;bb++){const f=FLOW[bb],rx=x-f.x;if(rx>f.a4||rx<-f.a4)continue;const ry=y-f.y,rz=z-f.z,r2=rx*rx+ry*ry+rz*rz;if(r2>f.a4*f.a4)continue; // physics.js flowAt, inlined: this is the hot loop
@@ -21899,10 +21903,11 @@ function updatePlankton(dt){
     if(z-cz>SN_HW){z-=2*SN_HW;wrap=true;}else if(z-cz<-SN_HW){z+=2*SN_HW;wrap=true;}
     if(wrap){snowSeed(i,x,y,z);continue;}
     pp[i*3]=x;pp[i*3+1]=y;pp[i*3+2]=z;pv[i*3]=vx;pv[i*3+1]=vy;pv[i*3+2]=vz;
-    if((i&SN_REF)===ref&&snL[i]===i)snowSeed(i,x,y,z,true);else if(y>TIDE-0.3||y<ph[i])ps[i*2+1]=0; // a chain's follower is not refreshed on its own: it goes when its leader does (snFree) // out of the water or into the floor between refreshes: hidden // the refresh: every point re-rolls where it is (keeping its look if the kind holds), so the live share tracks the water's density and a point that has sunk out of its layer changes kind
+    if((i&SN_REF)===ref&&snL[i]===i)snowSeed(i,x,y,z,true);else if(y>TIDE-0.3||y<ph[i])ps[i*2+1]=0;else if(snowy&&ps[i*2+1]>0.1)strainAt(i,x,y,z,null,dt); // a chain's follower is not refreshed on its own: it goes when its leader does (snFree) // out of the water or into the floor between refreshes: hidden // the refresh: every point re-rolls where it is (keeping its look if the kind holds), so the live share tracks the water's density and a point that has sunk out of its layer changes kind
   }
-  {const ox=ORIGIN.x,oz=ORIGIN.z;for(let i=0;i<PN;i++){ppG[i*3]=pp[i*3]-ox;ppG[i*3+1]=pp[i*3+1];ppG[i*3+2]=pp[i*3+2]-oz;}plankton.position.set(ox,0,oz);}
-  pg.attributes.position.needsUpdate=true;pg.attributes.aSz.needsUpdate=true;if(snDirty){pg.attributes.color.needsUpdate=true;snDirty=false;}
+  pickGrain();pickFrame(dt);
+  {const ox=ORIGIN.x,oz=ORIGIN.z;for(let i=0;i<PNL;i++){ppG[i*3]=pp[i*3]-ox;ppG[i*3+1]=pp[i*3+1];ppG[i*3+2]=pp[i*3+2]-oz;}plankton.position.set(ox,0,oz);}
+  poolUp(pg.attributes.position,0,PNL,3);poolUp(pg.attributes.aSz,0,PNL,2);if(snDirty){poolUp(pg.attributes.color,0,PNL,3);snDirty=false;}
 }
 
 const fogTarget=new THREE.Color(),hemiSkyA=new THREE.Color(AIR.hemiSky),hemiSkyW=new THREE.Color(ABOVE.sky[0],ABOVE.sky[1],ABOVE.sky[2]),hemiGroundA=new THREE.Color(AIR.hemiGround),wmHere=[0,0,0,0],skyT=new THREE.Color(),skyT2=new THREE.Color(),WHITE=new THREE.Color(1,1,1);
@@ -22008,6 +22013,122 @@ function updateCompass(dt){
   if(turned){lastHdg=hdg;cstripEl.style.transform='translateX('+(130-(hdg+360)*2.4).toFixed(1)+'px)';}
   else if(P.spd<0.6)return;
 }
+
+// straining.js — what lives on plankton takes it where you can see it (v11.497, EATING.md §5). The person, 31 December 2026: "This includes filter feeders, no clouds of food can
+// disappear, they must actually get the plankton the way they can and put it in their mouths visually".
+// The food is the plankton that is drawn already (PLANKTON.md §10): a swarm is points of the marine snow. To v11.487 a feeder circled in the cloud and points of it went out, one by one, anywhere
+// in it. Now a point near what does the catching is drawn towards it, caught on it, carried down it to the mouth and gone inside; the points that are left are those it has not had, so
+// the water behind it is clearer. How much it eats is the rules' and unchanged (creatures_ai.js filterIntake): a cloud shows the share of its points its flesh leaves, and the ones that go are the
+// ones that were eaten. Only what is seen, near the camera, once a frame (atmosphere.js updatePlankton): Math.random is its own, and the sim reads nothing of it
+const STR={n:4,see:80, // how many at once are followed, the nearest for their size; and how near (m)
+  ahead:2.4,side:1.5, // how far ahead of the net and out from it the water is drawn in (× its half width)
+  pull:[1.5,1.0], // m/s: the way in, along it and from the side
+  near:0.24,least:0.3, // how near an arm a point is caught (× the net's half width; m at least)
+  clump:1.15,solid:1.6, // how large a speck looks on the net (SW_FINE in the water), and how far from see-through (0.85)
+  last:9, // s it has for that
+  gap:0.45, // s between two such looks round for feeders
+  meet:[1.2,3.2], // s ahead of the net, by the way it is going, that they come in
+  lead:0.75, // the share of a cloud's new points that come in ahead of a feeder
+  turn:0.12, // the share of a fed cloud's points behind the feeder that thin out in a second, and come in again ahead: the water behind it clears
+  slack:0.3, // how far what is seen may lag behind what is eaten (a share of the block) before points thin out by themselves
+  pick:[1.3,18]}; // m a small fish of a school takes a grain from, and how near the camera
+// How each kind of net is emptied. arms: a web of arms, an arm at a time drawn down to the beak; combs: two long combs, one and then the other folded back under the head (creatures_spec.js, the combs' anim: st.w0, st.w1);
+// rake: a comb set over the mouth, drawn off by what is round it; ring: a mouth held open like a hoop, shut on what has gathered in it. wait: s between two; slide: s from the tip to the mouth; into: s from there to inside it; full, hold: it is emptied when it has this many on it, or has had any for this long
+// The large ones are slow about it and wait till there is a row to be had: full is for a net three metres across, less for a smaller, and a body of seven metres takes the times as they are, a small one less (S.tk). row: what gathers on it is to be seen as a row, solid
+const NETS={arms:{wait:9,slide:4.4,into:0.5,full:70,hold:11,all:true,row:true},combs:{wait:5.6,slide:3.4,into:0.55,full:20,hold:9,row:true},rake:{wait:0.8,slide:0.5,into:0.3,full:2,hold:2},ring:{wait:3,slide:0.55,into:0.5,full:5,hold:5}};
+const STRS=[];for(let i=0;i<STR.n;i++)STRS.push({o:null,by:'',k:0,snow:false,n:0,A:new Float32Array(26*15),x:0,y:0,z:0,fx:0,fy:0,fz:1,mx:0,my:0,mz:0,R:1,arm:0,wait:0,load:new Uint16Array(26),go:new Float32Array(26),D:new Float32Array(26*3),tk:1,gulp:0,s:1,end:0,held:0,ra:1,rs:1,lim:1,c:1,vx:0,vy:0,vz:0,old:0}); // A: five places along each arm, root to tip, in the world; x..: the middle of the net; m: the mouth; load: what is on each arm; go: s since that arm began to be emptied (0 not); D: the way a tooth hangs from it, its length; tk: how long it takes about things
+let strN=0,strT=0;const strNear=[];
+// what a body strains with: the part that sieves, or the web of a ringmouth's arms. By its spec, found once
+const NETOF=new WeakMap();
+function netOf(o){const b=o.b,sp=b&&b.built?specOf(o):null;if(!sp)return null;let N=NETOF.get(b);if(N!==undefined)return N;N=null;let f=null;try{f=fillSpec(sp);}catch(e){f=null;}
+  if(f)f.parts.forEach((p,k)=>{if(N&&N.by!=='rake')return;const r=b.built[k];if(!r)return;if(p.kind==='weapon'&&p.style==='combs')N={by:'combs',k:k,p:p,at:r.nodes.filter(n=>n.children&&n.children.length),seg:combLine(p,f),teeth:Math.max(2,Math.round(p.n)*Math.round(p.teeth))};else if(p.kind==='arms'&&(p.style==='net'||p.sieve)&&r.rig)N={by:'arms',k:k,p:p};else if(p.kind==='mouth'&&p.sieve)N={by:'ring',k:k,p:p};else if(p.kind==='comb'&&p.sieve)N={by:'rake',k:k,p:p};});
+  NETOF.set(b,N);return N;}
+// a comb's middle line, five places from its root, as the kit built it (creatures_spec.js, weapon 'combs'), for the right side: the left is its mirror
+function combLine(p,f){const ns=Math.max(1,Math.round(p.n)),H=[[0,0,0]];let q=[0,0,0],d=V3(0.4,-0.12,1).normalize();for(let i=0;i<ns;i++){const L=p.seg*(p.len||1);q=[q[0]+d.x*L,q[1]+d.y*L,q[2]+d.z*L];H.push(q);d=V3(d.x*0.7,d.y-0.28,d.z*0.85).normalize();}
+  const out=[];for(let i=0;i<5;i++){const u=i/4*ns,k=Math.min(ns-1,Math.floor(u)),v=u-k;out.push([lerp(H[k][0],H[k+1][0],v),lerp(H[k][1],H[k+1][1],v)-p.tl*0.45,lerp(H[k][2],H[k+1][2],v)]);}return out;} // in the middle of its teeth, not on its spine
+const SM4=new THREE.Matrix4(),SV=V3();
+// where the net is this frame
+function netFill(S){const o=S.o,N=netOf(o),b=o.b,g=o.g,s=g.scale.x,A=S.A;g.position.copy(o.pos);g.updateMatrix();const e=g.matrix.elements;mouthOf(o,SV);S.mx=SV.x;S.my=SV.y;S.mz=SV.z;S.fx=BM.x;S.fy=BM.y;S.fz=BM.z;S.s=s;let n=0;
+  {const z=o.def?o.def.size:2;S.ra=S.R*STR.ahead+z*0.3;S.rs=S.R*STR.side+z*0.2;S.lim=Math.max(STR.least,S.R*STR.near,Math.min(0.5,z*0.12));S.c=z<1.5?0.6:S.R<1.5?1.6:1;S.tk=clamp(Math.sqrt(z/7),0.35,1.2);} // how far it draws the water in goes by the body as well: the ram is seven metres behind a comb of one and a half
+  if(S.by==='arms'){const C=b.built[N.k].rig.chains;for(const q of C){if(n>=26)break;if(q.gone)continue;const P=q.pts;for(let i=0;i<5;i++){const u=i/4*q.n,k=Math.min(q.n-1,Math.floor(u)),v=u-k,j=n*15+i*3;for(let c=0;c<3;c++)A[j+c]=P[k*3+c]+(P[k*3+3+c]-P[k*3+c])*v;}n++;}}
+  else if(S.by==='combs'){for(const C of N.at){const m=placeIn(C,g,SM4),sx=C.position.x<0?-1:1;for(let i=0;i<5;i++){const L=N.seg[i],x=L[0]*sx,y=L[1],z=L[2],a=m[0]*x+m[4]*y+m[8]*z+m[12],c=m[1]*x+m[5]*y+m[9]*z+m[13],d=m[2]*x+m[6]*y+m[10]*z+m[14],j=n*15+i*3;A[j]=e[0]*a+e[4]*c+e[8]*d+e[12];A[j+1]=e[1]*a+e[5]*c+e[9]*d+e[13];A[j+2]=e[2]*a+e[6]*c+e[10]*d+e[14];}{const l=-N.p.tl*0.8,a=m[4]*l,c=m[5]*l,d=m[6]*l,j=n*3;S.D[j]=e[0]*a+e[4]*c+e[8]*d;S.D[j+1]=e[1]*a+e[5]*c+e[9]*d;S.D[j+2]=e[2]*a+e[6]*c+e[10]*d;}n++;}}
+  else if(S.by==='rake'){const p=N.p;for(const sx of [1,-1]){for(let i=0;i<5;i++){const a=sx*p.w*0.5*i/4,c=p.y+0.1*p.len,d=p.z+p.len*0.7,j=n*15+i*3;A[j]=e[0]*a+e[4]*c+e[8]*d+e[12];A[j+1]=e[1]*a+e[5]*c+e[9]*d+e[13];A[j+2]=e[2]*a+e[6]*c+e[10]*d+e[14];}n++;}}
+  S.n=n;if(S.by==='ring'||n===0){S.R=Math.max(gapeOf(o),0.2);S.x=S.mx+S.fx*S.R*0.3;S.y=S.my+S.fy*S.R*0.3;S.z=S.mz+S.fz*S.R*0.3;return;}
+  let x=0,y=0,z=0;for(let a=0;a<n;a++)for(let i=1;i<5;i++){x+=A[a*15+i*3];y+=A[a*15+i*3+1];z+=A[a*15+i*3+2];}const q=n*4;x/=q;y/=q;z/=q;let R=0;for(let a=0;a<n;a++){const j=a*15+12;R=Math.max(R,len3(A[j]-x,A[j+1]-y,A[j+2]-z));}S.x=x;S.y=y;S.z=z;S.R=Math.max(R,0.25);}
+// is it at it: in the cloud it seeks, hungry; one that lives on what sinks always is
+function strains(o){const sw=o.sw;if(!sw||!sw.alive)return false;if(o!==player&&o.state!=='filter'&&o.def.role!=='boid')return false;const R=swarmR(sw)+3;return o.hunger>0.002&&o.pos.distanceTo(sw.pos)<R;}
+function strainPick(){const cx=camera.position.x,cy=camera.position.y,cz=camera.position.z;strNear.length=0;
+  const add=o=>{const N=netOf(o);if(!N)return;const snow=N.by==='arms'&&!(o.def&&o.def.filter>0)&&o!==player;if(!snow&&!strains(o))return;const s=o.def?o.def.size:2,d=len3(o.pos.x-cx,o.pos.y-cy,o.pos.z-cz);strNear.push({o:o,w:d-Math.min(s,10)*1.5,snow:snow,by:N.by,k:N.k});};
+  for(const c of creatures){if(!c.alive||c.lod!==0||!c.g.visible)continue;const d=c.def;if(!(d.filter>0)&&c.kind!=='pall')continue;if(Math.abs(c.pos.x-cx)>STR.see||Math.abs(c.pos.z-cz)>STR.see)continue;add(c);}
+  if(mode==='play'&&!player.dead&&player.b&&player.sw&&eaterK(player).filter>0)add(player);
+  strNear.sort((a,b)=>a.w-b.w);strNear.length=Math.min(strNear.length,STR.n);
+  for(const S of STRS){if(!S.o)continue;if(strNear.some(q=>q.o===S.o)){S.end=0;continue;}let on=0;const j=STRS.indexOf(S);for(let i=0;i<PNL&&!on;i++)if((stS[i]===2||stS[i]===3)&&stO[i]===j)on=1;S.end+=STR.gap;if(!on&&S.gulp<=0&&S.end>STR.gap||S.end>STR.last)strainDrop(S);} // one that is full, or has left the cloud, first puts away what is on its net
+  for(const q of strNear){if(STRS.some(S=>S.o===q.o))continue;const S=STRS.find(S=>!S.o);if(!S)break;S.o=q.o;S.by=q.by;S.k=q.k;S.snow=q.snow;S.arm=0;S.wait=1;S.gulp=0;S.end=0;S.held=0;S.old=0;S.load.fill(0);S.go.fill(0);}
+  strN=0;for(const S of STRS)if(S.o)strN++;for(let k=0;k<SN_SWB;k++)swFed[k]=swAt[k]?STRS.findIndex(S=>S.o&&!S.snow&&S.end===0&&S.o.sw===swAt[k])+1:0;}
+function strainDrop(S){const st=S.o.st;if(st){st.w0=0;st.w1=0;}S.o=null;const j=STRS.indexOf(S);for(let i=0;i<PNL;i++)if((stS[i]===2||stS[i]===3)&&stO[i]===j){if(i<PN_SN){stS[i]=0;ps[i*2+1]=Math.min(ps[i*2+1],stW[i]);}else{stS[i]=5;stT[i]=1.8*clamp(ps[i*2+1]/0.85,0,1);}}} // what it had caught it lets go
+// a point of the snow: 0 free; 2 on a net; 3 on its way in; 4 eaten, or the share its cloud has lost; 5 coming into the cloud; 6 thinning out
+const stS=new Uint8Array(PN),stO=new Uint8Array(PN),stA=new Uint8Array(PN),stU=new Float32Array(PN),stT=new Float32Array(PN),stX=new Float32Array(PN*3),stW=new Float32Array(PN),swLive=new Int16Array(SN_SWB),swCnt=new Int16Array(SN_SWB),swGo=new Int16Array(SN_SWB),swSeen=new Int16Array(SN_SWB),swFed=new Uint8Array(SN_SWB);stS.fill(4,Q.snow);for(let i=Q.snow;i<PN;i++)ps[i*2+1]=0; /* the reserve: there is nothing to be seen of it till a cloud is fed in */ // of each block, last frame: the points drawn, and those of them that are not on their way out (swLive); swGo is this frame's count of the ones that are
+// once a frame, before the points
+function strainFrame(dt){strT-=dt;if(strT<=0){strT=STR.gap;strainPick();}for(let k=0;k<SN_SWB;k++){swLive[k]=swCnt[k]-swGo[k];swSeen[k]=swCnt[k];swCnt[k]=swGo[k]=0;}if(!strN)return;
+  for(const S of STRS){const o=S.o;if(!o)continue;if(o.gone||!o.g||o!==player&&!o.alive){strainDrop(S);strN--;continue;}const x0=S.x,y0=S.y,z0=S.z;netFill(S);if(S.old&&dt>0){const k=Math.min(1,2.5*dt)/dt,j=Math.min(1,2.5*dt);S.vx+=(S.x-x0)*k-S.vx*j;S.vy+=(S.y-y0)*k-S.vy*j;S.vz+=(S.z-z0)*k-S.vz*j;}else{S.vx=S.vy=S.vz=0;S.old=1;} // how the net itself goes: a mouth on a long body swings faster than the body swims
+    const N=NETS[S.by],ring=S.by==='ring',T=N.slide*S.tk;
+    // one arm after another, those with something on them, is drawn down to the mouth
+    S.wait-=dt;if(S.wait<=0){let a=-1;const n=ring?1:S.n;for(let q=1;q<=n;q++){const k=(S.arm+q)%n;if(S.go[k]===0&&S.load[k]>(a<0?0:S.load[a]))a=k;}if(a>=0)S.held+=dt+0.1;else S.held=0;let on=a>=0?S.load[a]:0;if(N.all){on=0;for(let k=0;k<n;k++)on+=S.load[k];}if(a>=0&&(on>=Math.max(2,N.full*clamp(S.R/3,0.15,1.2)*(Q.tier==='low'?0.6:1))||S.held>N.hold*S.tk||S.end>0)){if(N.all)for(let k=0;k<n;k++)S.go[k]=1e-4;else S.go[a]=1e-4;S.arm=a;S.held=0;S.wait=N.wait*S.tk*(0.9+Math.random()*0.2);}else S.wait=0.1;}
+    for(let a=0;a<26;a++){if(S.go[a]>0){S.go[a]+=dt;if(S.go[a]>T*1.5)S.go[a]=0;}S.load[a]=0;}
+    if(S.gulp>0)S.gulp-=dt;const st=o.st;if(st&&o!==player){if(ring){const u=S.go[0]/T;if(S.go[0]>0)st.strike=Math.min(st.strike,1-0.85*smooth(0,0.45,u)*(1-smooth(0.9,1.5,u)));}else if(S.gulp>0)st.strike=Math.max(st.strike,0.6*Math.sin(clamp(S.gulp/0.3,0,1)*Math.PI));}
+    if(st&&S.by==='combs')for(let a=0;a<2;a++){const u=S.go[a]/T,w=S.go[a]>0?smooth(0,0.45,u)*(1-smooth(1,1.5,u)):0;if(a)st.w1=w;else st.w0=w;}
+    else if(st&&N.all){const u=S.go[0]/T;st.w0=S.go[0]>0?smooth(0,0.5,u)*(1-smooth(0.95,1.5,u)):0;}}}
+// the place u along an arm
+function netAt(S,a,u,out){const f=clamp(u,0,1)*4,k=Math.min(3,Math.floor(f)),v=f-k,j=a*15+k*3,A=S.A;out.set(A[j]+(A[j+3]-A[j])*v,A[j+1]+(A[j+4]-A[j+1])*v,A[j+2]+(A[j+5]-A[j+2])*v);return out;}
+// a free point near a net: drawn in, or caught. True if it is caught
+function strainAt(i,x,y,z,sw,dt){for(let j=0;j<STR.n;j++){const S=STRS[j];if(!S.o||S.end>0||(sw?S.snow||S.o.sw!==sw:!S.snow))continue;const dx=x-S.x,dy=y-S.y,dz=z-S.z,R=S.R,al=dx*S.fx+dy*S.fy+dz*S.fz;if(al<-R*0.8||al>S.ra)continue;const rx=dx-al*S.fx,ry=dy-al*S.fy,rz=dz-al*S.fz,r=len3(rx,ry,rz);if(r>S.rs)continue;
+    if(ps[i*2+1]<0.1)continue;if(S.by==='ring'){if(S.go[0]===0&&r<R*0.95&&al<R*0.45&&al>-R*0.6){caught(i,S,j,0,1,x,y,z);return true;}}
+    else{const A=S.A,lim=S.lim;let b=lim*lim,arm=-1,at=0;for(let a=0;a<S.n;a++)if(S.go[a]===0)for(let k=1;k<5;k++){const q=a*15+k*3,ax=A[q]-x,ay=A[q+1]-y,az=A[q+2]-z,d=ax*ax+ay*ay+az*az;if(d<b){b=d;arm=a;at=k;}}if(arm>=0){caught(i,S,j,arm,(S.by==='arms'?at-Math.random()*2.6:at-0.4+Math.random()*0.8)/4,x,y,z);return true;}}
+    const k=(1-Math.max(0,al)/S.ra)*(1-r/S.rs),c=S.c,v=STR.pull[0]*c*k*(al>0?1:0.3)*dt,w=STR.pull[1]*c*k*(r>R*0.35?1:0)*dt/(r||1);pp[i*3]=x-S.fx*v-rx*w;pp[i*3+1]=y-S.fy*v-ry*w;pp[i*3+2]=z-S.fz*v-rz*w;return false;}return false;}
+function caught(i,S,j,a,u,x,y,z){stS[i]=2;snL[i]=i; /* a chain's (atmosphere.js) is its own now, or its leader's end would take it off the net */ stO[i]=j;stA[i]=a;stU[i]=clamp(u,0.12,1);stT[i]=0;stW[i]=ps[i*2+1];S.load[a]++;const s=S.R*0.05;stX[i*3]=(Math.random()-0.5)*s;stX[i*3+1]=(Math.random()-0.5)*s;stX[i*3+2]=(Math.random()-0.5)*s;if(S.by==='combs'){const n=netOf(S.o).teeth;stU[i]=(Math.min(n-1,Math.floor(stU[i]*n))+0.5)/n;stX[i*3]=Math.random()-0.5;} /* on a tooth, somewhere down it */ if(S.by==='ring'){const dx=x-S.x,dy=y-S.y,dz=z-S.z,al=dx*S.fx+dy*S.fy+dz*S.fz;stX[i*3]=(dx-al*S.fx)*0.7;stX[i*3+1]=(dy-al*S.fy)*0.7;stX[i*3+2]=(dz-al*S.fz)*0.7;}pp[i*3]=x;pp[i*3+1]=y;pp[i*3+2]=z;}
+// a frame of a point that is caught: it rides the net, goes down its arm when the arm's turn comes, and in at the mouth, getting smaller. True when it has gone in
+function strainRide(i,dt){const S=STRS[stO[i]];if(!S.o){stS[i]=0;return false;}const N=NETS[S.by],a=stA[i],T=N.slide*S.tk;stT[i]+=dt;let k=1-Math.exp(-7*Math.min(stT[i]*2,1)*dt);
+  if(stS[i]===2){if(S.by==='ring'){SV.set(S.x+stX[i*3]-S.fx*S.R*0.35,S.y+stX[i*3+1]-S.fy*S.R*0.35,S.z+stX[i*3+2]-S.fz*S.R*0.35);if(S.go[0]>T*0.35){stS[i]=3;stT[i]=0;}S.load[0]++;}
+    else{const u=S.go[a]/T,w=S.go[a]>0?stU[i]*(1-smooth(0.38,0.94,u)):stU[i];netAt(S,a,w,SV);if(S.by==='combs'){const h=stX[i*3],q=a*3;SV.x+=S.D[q]*h;SV.y+=S.D[q+1]*h;SV.z+=S.D[q+2]*h;}else{SV.x+=stX[i*3];SV.y+=stX[i*3+1];SV.z+=stX[i*3+2];} /* it comes in on the comb, the row still on it, and is drawn along it at the mouth */ if(S.go[a]>0){k=Math.max(k,1-Math.exp(-14*dt));if(u>0.92||S.go[a]>0&&w<0.1){stS[i]=3;stT[i]=0;if(S.gulp<=0)S.gulp=0.3;}}else S.load[a]++;}
+    if(stT[i]>20&&S.go[a]===0)S.wait=Math.min(S.wait,0);}
+  else{const h=S.s*(S.by==='ring'?0.5:0.12),v=stT[i]/(N.into*S.tk),u=smooth(0,0.9,v);SV.set(S.mx-S.fx*h*u,S.my-S.fy*h*u,S.mz-S.fz*h*u);k=1-Math.exp(-(4+18*v)*dt*0.36/(N.into*S.tk)*1.5);ps[i*2+1]=Math.min(ps[i*2+1],(i<PN_SN?stW[i]:N.row?STR.solid:0.95)*(1-smooth(N.row?0.5:0.6,1,v)));if(v>1)return true;}
+  {const l=len3(SV.x-pp[i*3],SV.y-pp[i*3+1],SV.z-pp[i*3+2])*k,m=14*dt;if(l>m)k*=m/l;} /* never faster than the eye goes with it */
+  pp[i*3]+=(SV.x-pp[i*3])*k;pp[i*3+1]+=(SV.y-pp[i*3+1])*k;pp[i*3+2]+=(SV.z-pp[i*3+2])*k;const v=S.o.vel;pp[i*3]+=v.x*dt*(1-k);pp[i*3+1]+=v.y*dt*(1-k);pp[i*3+2]+=v.z*dt*(1-k);if(i>=PN_SN){if(stS[i]===2){ps[i*2+1]=0.85+((N.row?STR.solid:0.95)-0.85)*Math.min(1,stT[i]*1.5);ps[i*2]+=(STR.clump*S.c*(0.75+0.5*swSeed[i-PN_SN]/TAU)-ps[i*2])*Math.min(1,2.5*dt);}else ps[i*2]+=(STR.clump*0.45-ps[i*2])*Math.min(1,3*dt);} /* what is on it clumps: a row to be seen from ten metres, where one speck is a dot; and is pressed small going in */ return false;}
+// a frame of a swarm's point (the last blocks of the snow, atmosphere.js). True if there is nothing more to do with it
+function swarmPoint(i,k,sw,dt,cx,cy,cz){const s=stS[i],q=i*3;
+  if(s===2||s===3){swCnt[k]++;if(strainRide(i,dt)){stS[i]=4;ps[i*2+1]=0;}return true;}
+  if(!sw||!sw.alive){const a=ps[i*2+1]*Math.exp(-1.6*dt);if(s===4||a<0.03||Math.abs(pp[q]-cx)+Math.abs(pp[q+1]-cy)+Math.abs(pp[q+2]-cz)>SW_SEE){stS[i]=4;ps[i*2+1]=0;pp[q]=cx;pp[q+1]=cy;pp[q+2]=cz;}else{ps[i*2+1]=a;swCnt[k]++;swGo[k]++;}return true;} // its cloud is gone, or eaten up: what is left of it thins out where it is, or is gone at once if you are elsewhere by now (a tp: lit by its own shallows it was the brightest thing at 480 m)
+  const want=swarmShare(sw)*SN_SWP;
+  if(s===4){pp[q]=cx;pp[q+1]=cy;pp[q+2]=cz;ps[i*2+1]=0;if(swLive[k]<want-0.5&&Math.random()<Math.min(1,(want-swLive[k])*0.02)){stS[i]=5;stT[i]=0;swLive[k]++;swarmEnter(i,sw);}return true;} // eaten: as many come in again, away from the feeder, as the cloud still has flesh for
+  swCnt[k]++;{const z=(swFed[k]||k>=SN_SWN?SW_FINE:SW_SZ)*(0.7+0.6*swSeed[i-PN_SN]/TAU);ps[i*2]+=(z-ps[i*2])*Math.min(1,0.8*dt);} // a cloud's own are as fine as the rest while it is being fed in
+  if(s===5){stT[i]+=dt;if(stT[i]>1.8)stS[i]=0;}
+  else if(s===6){swGo[k]++;stT[i]+=dt;if(stT[i]>1.8){stS[i]=4;ps[i*2+1]=0;swCnt[k]--;swGo[k]--;return true;}}
+  else if(swLive[k]>want+(strN?SN_SWP*STR.slack:1)&&Math.random()<0.03){stS[i]=6;stT[i]=0;swLive[k]--;} // more are drawn than the cloud has, and nothing was there to be seen eating them
+  else if(s===0&&swFed[k]&&Math.random()<STR.turn*dt){const S=STRS[swFed[k]-1];if(S.o&&(pp[q]-S.x)*S.fx+(pp[q+1]-S.y)*S.fy+(pp[q+2]-S.z)*S.fz<-Math.min(S.R,3)){stS[i]=6;stT[i]=0;}} // behind the feeder: it thins there
+  return false;}
+function swarmAlpha(i){const s=stS[i];return s===5?0.85*smooth(0,1.8,stT[i]):s===6?0.85*(1-smooth(0,1.8,stT[i])):0.85;}
+// a point's place in its cloud, not in a feeder's wake; two in three on the way of one that is feeding, or a small one, which sweeps a square metre, would meet a speck a minute
+function swarmEnter(i,sw){const R=swarmR(sw),o=(i-PN_SN)*3,q=i*3;let F=null;if(Math.random()<STR.lead)for(const S of STRS)if(S.o&&S.o.sw===sw&&S.end===0&&(!F||Math.random()<0.5))F=S;
+  if(F){const u=STR.meet[0]+Math.random()*(STR.meet[1]-STR.meet[0]),l=F.R*(0.4+Math.random()*0.9)+0.3,e=F.R*0.9+0.2,x=F.x+F.vx*u+F.fx*l+(Math.random()*2-1)*e,y=F.y+F.vy*u+F.fy*l+(Math.random()*2-1)*e,z=F.z+F.vz*u+F.fz*l+(Math.random()*2-1)*e; // where the net will be when the speck is all there
+    const dx=x-sw.pos.x,dy=y-sw.pos.y,dz=z-sw.pos.z,q0=F.o.pos,b=len3(F.x-q0.x,F.y-q0.y,F.z-q0.z); // anywhere it feeds by the rules: they ask whether its middle is in a ball round the cloud (filterIntake), and the ram's mouth is six metres ahead of that
+    if(len3(dx,dy,dz)<R*1.1+b&&y<TIDE-0.6&&y>groundAt(x,z)+0.3){swOff[o]=dx;swOff[o+1]=y-sw.pos.y;swOff[o+2]=dz;pp[q]=x;pp[q+1]=y;pp[q+2]=z;pv[q]=pv[q+1]=pv[q+2]=0;return;}}
+  for(let t2=0;t2<5;t2++){const a=Math.random()*TAU,u=Math.random()*2-1,rr=R*Math.cbrt(Math.random()),s=Math.sqrt(1-u*u);swOff[o]=rr*s*Math.cos(a);swOff[o+1]=rr*u*0.45;swOff[o+2]=rr*s*Math.sin(a);
+    let ok=true;for(const S of STRS){if(!S.o||S.o.sw!==sw)continue;const dx=sw.pos.x+swOff[o]-S.x,dy=sw.pos.y+swOff[o+1]-S.y,dz=sw.pos.z+swOff[o+2]-S.z;if(dx*S.fx+dy*S.fy+dz*S.fz<Math.min(S.R,3)*0.5)ok=false;}if(ok)break;}
+  pp[q]=sw.pos.x+swOff[o];pp[q+1]=sw.pos.y+swOff[o+1];pp[q+2]=sw.pos.z+swOff[o+2];pv[q]=pv[q+1]=pv[q+2]=0;}
+// a cloud that is fed in near you gets the reserve (atmosphere.js SN_SWX; swAssign, twice a second), shared out if there are several: its points come in over a second or two, and thin out when the feeder has done
+function swarmLend(){let n=0;for(const S of STRS)if(S.o&&!S.snow&&S.end===0&&S.o.sw&&S.o.sw.alive&&swAt.indexOf(S.o.sw)>=0&&STRS.findIndex(q=>q.o&&q.o.sw===S.o.sw)===STRS.indexOf(S))n++;const each=n?Math.floor(SN_SWX/n):0;
+  for(let k=SN_SWN;k<SN_SWB;k++){const sw=swAt[k];if(!sw)continue;let fed=false,m=0;for(const S of STRS)if(S.o&&!S.snow&&S.o.sw===sw)fed=true;for(let q=SN_SWN;q<k;q++)if(swAt[q]===sw)m++;if(!fed||m>=each)swAt[k]=null;}
+  if(n)for(const S of STRS){const sw=S.o&&!S.snow&&S.end===0?S.o.sw:null;if(!sw||!sw.alive||swAt.indexOf(sw)<0)continue;let m=0;for(let q=SN_SWN;q<SN_SWB;q++)if(swAt[q]===sw)m++;
+    for(let k=SN_SWN;k<SN_SWB&&m<each;k++)if(!swAt[k]&&swSeen[k]===0){swAt[k]=sw;swBlock(k,sw);for(let q=0;q<SN_SWP;q++){const i=PN_SN+k*SN_SWP+q;stS[i]=4;ps[i*2+1]=0;}m++;}}}
+// ---------- the small ones that pick ----------
+// A school of plankton eaters picks grains out of the water one by one: a flick of the mouth and one of the specks by it is in. One of them is looked at every other frame, and the speck is one that was there
+let pickF=0;
+function pickGrain(){if((++pickF&1)||!nearList.length)return;const c=nearList[(pickF>>1)*7%nearList.length],d=c.def;if(!c.alive||d.role!=='boid'||(c.kind!=='darter'&&c.kind!=='glim'&&c.kind!=='flicker')||c.pos.distanceTo(camera.position)>STR.pick[1]||c.school&&(c.school.threat||c.school.rest))return;
+  mouthOf(c,SV);const R=STR.pick[0]*(0.6+d.size*0.6),x=SV.x+BM.x*R*0.7,y=SV.y+BM.y*R*0.7,z=SV.z+BM.z*R*0.7;let b=R*R*0.5,at=-1;for(let i=0;i<PNL;i++){if(stS[i]||ps[i*2+1]<0.12)continue;const dx=pp[i*3]-x,dy=pp[i*3+1]-y,dz=pp[i*3+2]-z,q=dx*dx+dy*dy+dz*dz;if(q<b){b=q;at=i;}}
+  if(at<0)return;const f=FREE_PICK.find(p=>p.i<0);if(!f)return;f.i=at;f.o=c;f.t=0;f.a=ps[at*2+1];stS[at]=7;snL[at]=at;}
+const FREE_PICK=[];for(let i=0;i<8;i++)FREE_PICK.push({i:-1,o:null,t:0,a:0});
+function pickFrame(dt){for(const f of FREE_PICK){if(f.i<0)continue;const i=f.i,o=f.o;f.t+=dt;if(!o.alive||o.gone||f.t>0.34){f.i=-1;f.o=null;stS[i]=i<PN_SN?0:4;ps[i*2+1]=0;if(i<PN_SN)snowSeed(i,camera.position.x+(Math.random()-0.5)*2*SN_HW,camera.position.y+(Math.random()-0.5)*2*SN_HW,camera.position.z+(Math.random()-0.5)*2*SN_HW);continue;}
+    mouthOf(o,SV);const k=1-Math.exp(-(6+f.t*40)*dt);pp[i*3]+=(SV.x-pp[i*3])*k;pp[i*3+1]+=(SV.y-pp[i*3+1])*k;pp[i*3+2]+=(SV.z-pp[i*3+2])*k;ps[i*2+1]=f.a*(1-smooth(0.24,0.34,f.t));o.st.strike=Math.max(o.st.strike,Math.sin(clamp(f.t/0.3,0,1)*Math.PI));}}
 
 // ---------- waterspouts (v11.370, CLOUDS.md §22) ----------
 // The person, 22 Dec 2026: "Continue on with water spouts, I think these look awesome". The fair-weather kind: the air under the flank of a shower still growing
@@ -23044,11 +23165,11 @@ function playerBite(){
 // cloud in the clade's colour; the breach's foam and its bubble puff stay in player.js splash (v11.46). Everything here is a term in the
 // numbers the game already has: a body on the floor, a jet near the sand, a strike out of it, a bite, a seep. Nothing glows but the night's lights at the end (v11.161: carcasses, the dusk displays; the wake of v11.160 struck v11.162). The points are
 // the snow's kind (atmosphere.js pm: squares, lit like the snow and by the player's light, alpha by distance), one draw for all of it.
-const FX_N=Q.tier==='low'?320:720,fxP=new Float64Array(FX_N*3),fxPG=new Float32Array(FX_N*3),fxV=new Float32Array(FX_N*3),fxC=new Float32Array(FX_N*3),fxS=new Float32Array(FX_N*2),fxL=new Float32Array(FX_N),fxA=new Float32Array(FX_N),fxK=new Uint8Array(FX_N),fxW=new Float32Array(FX_N);let fxNext=0,fxLive=0;
-const FXK=[{life:[3,4.5],fall:0.15,size:[0.7,1.3],grow:0.25,alpha:0.7},{life:[6,9],fall:-0.9,size:[0.35,0.6],grow:0.06,alpha:0.6},{life:[2.5,3.5],fall:0.3,size:[0.5,0.9],grow:0,alpha:0.85}]; // life (s), fall (m/s; bubbles rise), size × the material's, growth (size/s), alpha
+const FX_N=Q.tier==='low'?440:1040,fxP=new Float64Array(FX_N*3),fxPG=new Float32Array(FX_N*3),fxV=new Float32Array(FX_N*3),fxC=new Float32Array(FX_N*3),fxS=new Float32Array(FX_N*2),fxL=new Float32Array(FX_N),fxA=new Float32Array(FX_N),fxK=new Uint8Array(FX_N),fxW=new Float32Array(FX_N);let fxNext=0,fxLive=0;
+const FXK=[{life:[3,4.5],fall:0.15,size:[0.7,1.3],grow:0.25,alpha:0.7},{life:[6,9],fall:-0.9,size:[0.35,0.6],grow:0.06,alpha:0.6},{life:[2.5,3.5],fall:0.3,size:[0.5,0.9],grow:0,alpha:0.85},{life:[5,9],fall:0.07,size:[1.4,2.8],grow:0.6,alpha:0.5}]; // the last (v11.497): the cloud of sand a big body stirs up, that rolls and hangs. life (s), fall (m/s; bubbles rise), size × the material's, growth (size/s), alpha
 const fxG=new THREE.BufferGeometry();fxG.setAttribute('position',new THREE.BufferAttribute(fxPG,3));/* v11.113: fxP the simulation in doubles, fxPG the GPU's copy against the render origin (atmosphere.js, the snow) */fxG.setAttribute('color',new THREE.BufferAttribute(fxC,3));fxG.setAttribute('aSz',new THREE.BufferAttribute(fxS,2));
 const fxM=new THREE.PointsMaterial({color:0xcfe6ee,size:0.24,transparent:true,opacity:0.8,depthWrite:false,vertexColors:true});
-fxM.onBeforeCompile=function(sh){const n=ptsLit(sh,36,0.4,1.5,false);if(n!==5)console.warn('fx: points chunks not as expected ('+n+' of 5); the debris is lit by the ambient alone');}; // the snow's patch (atmosphere.js ptsLit): a size and an alpha per point, the world's light where it is (v11.236)
+fxM.onBeforeCompile=function(sh){const n=ptsLit(sh,54,0.4,1.5,false);if(n!==5)console.warn('fx: points chunks not as expected ('+n+' of 5); the debris is lit by the ambient alone');}; // the snow's patch (atmosphere.js ptsLit): a size and an alpha per point, the world's light where it is (v11.236)
 fxM.customProgramCacheKey=function(){return 'fxpts';};
 const fxPts=new THREE.Points(fxG,fxM);fxPts.frustumCulled=false;fxPts.visible=false;scene.add(fxPts);
 for(let i=0;i<FX_N;i++){fxS[i*2+1]=0;fxP[i*3+1]=-1e4;}
@@ -23060,9 +23181,11 @@ function fxEmit(kind,x,y,z,n,sp,col){if(!FX.debris)return;if(y>waveH(x,z)-0.1)re
     const j=rnd(0.8,1.15);fxC[i3]=col[0]*j;fxC[i3+1]=col[1]*j;fxC[i3+2]=col[2]*j;
     fxL[i]=rnd(K.life[0],K.life[1]);fxA[i]=fxL[i];fxS[i*2]=rnd(K.size[0],K.size[1]);fxS[i*2+1]=K.alpha;fxK[i]=kind;fxW[i]=rnd(0,TAU);}
   fxLive=FX_N;fxPts.visible=true;}
+// a rolling cloud of it (v11.497): n puffs thrown (ux, uz) m/s along the ground
+function fxRoll(x,y,z,n,sp,col,ux,uz){const a=fxNext;fxEmit(3,x,y,z,n,sp,col);for(let i=a;i!==fxNext;i=(i+1)%FX_N){const k=0.6+Math.random()*0.8;fxV[i*3]+=ux*k;fxV[i*3+1]+=(0.1+Math.random()*0.5)*len3(ux,0,uz);fxV[i*3+2]+=uz*k;fxS[i*2+1]=0.01;}}
 // silt in the floor's own colour at a point (terrainColor, chunks.js, through sample()): sand, mud, rust, whatever the ground is there
-const FX_TC={c:[0,0,0],setXYZ(i,r,g,b){this.c[0]=r;this.c[1]=g;this.c[2]=b;}},FX_S={};
-function fxSilt(x,y,z,n,sp){const s=sample(x,z,FX_S);terrainColor(x,z,s.h,fixF(s.f,0),0,FX_TC,0);const c=FX_TC.c;fxEmit(0,x,Math.max(y,s.h+0.15),z,n,sp===undefined?0.6:sp,[c[0]*1.15+0.05,c[1]*1.15+0.05,c[2]*1.1+0.05]);}
+const FX_TC=[0,0,0],FX_S={}; // v11.497: three numbers, as terrainColor writes them; it had been handed an object whose numbers were never read, and all silt was black
+function fxSilt(x,y,z,n,sp){const s=sample(x,z,FX_S);terrainColor(x,z,s.h,fixF(s.f,0),0,FX_TC,0);const c=FX_TC;fxEmit(0,x,Math.max(y,s.h+0.15),z,n,sp===undefined?0.6:sp,[c[0]*1.15+0.05,c[1]*1.15+0.05,c[2]*1.1+0.05]);}
 function fxBubbles(x,y,z,n){fxEmit(1,x,y,z,n,0.08,[0.86,0.93,0.95]);}
 const FX_BODY=[0.5,0.5,0.5];
 function bodyColor(o,out){ // a random vertex colour off the body's first coloured mesh: the prey's own flesh, whatever the coat
@@ -23085,22 +23208,22 @@ function updateFXEmit(dt){
 }
 function updateDebris(dt){
   whirlShow(whirlAir,dt);
-  updateFXEmit(dt);updateBits(dt);
+  updateFXEmit(dt);updateBits(dt);updateGrazed(dt);
   if(!fxLive){fxPts.visible=false;return;}
   fxM.color.copy(pm.color); // the light on the snow is the light on the debris
-  let live=0;const kf=1-Math.exp(-3*dt),ks=Math.exp(-1.2*dt);
+  let live=0;const kf3=1-Math.exp(-3*dt),ks3=Math.exp(-1.2*dt),kfr=1-Math.exp(-0.55*dt);
   for(let i=0;i<FX_N;i++){if(fxS[i*2+1]<=0)continue;const i3=i*3;fxA[i]-=dt;if(fxA[i]<=0){fxS[i*2+1]=0;fxP[i3+1]=-1e4;continue;}
     live++;const k=fxK[i],K=FXK[k],x=fxP[i3],y=fxP[i3+1],z=fxP[i3+2];flowAt(x,y,z,HV);
-    const wob=k===1?Math.sin(fxA[i]*5+fxW[i])*0.12:0;
+    const kf=k===3?kfr:kf3,ks=k===3?1:ks3,wob=k===1?Math.sin(fxA[i]*5+fxW[i])*0.12:0;
     fxV[i3]=(fxV[i3]+(HV.x+CURV.x+wob-fxV[i3])*kf)*ks;fxV[i3+1]=(fxV[i3+1]+(HV.y+CURV.y-K.fall-fxV[i3+1])*kf)*ks;fxV[i3+2]=(fxV[i3+2]+(HV.z+CURV.z-wob*0.7-fxV[i3+2])*kf)*ks;
     let ny=y+fxV[i3+1]*dt;
     if(k===1&&ny>=waveH(x,z)-0.06){fxS[i*2+1]=0;fxP[i3+1]=-1e4;continue;} // a bubble ends at the water
-    if(k===0){const g=groundAt(x,z)+0.05;if(ny<g){ny=g;fxV[i3+1]=0;}} // silt settles on the floor
+    if(k===0||k===3&&((i+frameNo)&7)===0){const g=groundAt(x,z)+(k?0.2:0.05);if(ny<g){ny=g;fxV[i3+1]=0;}} // silt settles on the floor
     fxP[i3]=x+fxV[i3]*dt;fxP[i3+1]=ny;fxP[i3+2]=z+fxV[i3+2]*dt;
-    const f=fxA[i]/fxL[i];fxS[i*2]+=dt*K.grow;fxS[i*2+1]=K.alpha*Math.min(1,f*3)*(k===2?0.7+0.3*Math.sin(fxA[i]*18+fxW[i]):1);} // a scrap tumbles: its size flickers
+    const f=fxA[i]/fxL[i];fxS[i*2]+=dt*K.grow;fxS[i*2+1]=K.alpha*(k===3?Math.min(1,f*1.8)*Math.min(1,(1-f)*fxL[i]*2.5):Math.min(1,f*3))*(k===2?0.7+0.3*Math.sin(fxA[i]*18+fxW[i]):1);} // a scrap tumbles: its size flickers
   fxLive=live;{const ox=ORIGIN.x,oz=ORIGIN.z;for(let i=0;i<FX_N;i++){fxPG[i*3]=fxP[i*3]-ox;fxPG[i*3+1]=fxP[i*3+1];fxPG[i*3+2]=fxP[i*3+2]-oz;}fxPts.position.set(ox,0,oz);}fxG.attributes.position.needsUpdate=true;fxG.attributes.aSz.needsUpdate=true;fxG.attributes.color.needsUpdate=true;
 }
-function fxStats(){let n=0,nan=0,k=[0,0,0];for(let i=0;i<FX_N;i++){if(fxS[i*2+1]<=0)continue;n++;k[fxK[i]]++;const i3=i*3;if(!isFinite(fxP[i3]+fxP[i3+1]+fxP[i3+2]+fxV[i3]+fxV[i3+1]+fxV[i3+2]))nan++;}return {live:n,nan:nan,silt:k[0],bubbles:k[1],scraps:k[2]};} // the tests
+function fxStats(){let n=0,nan=0,k=[0,0,0,0];for(let i=0;i<FX_N;i++){if(fxS[i*2+1]<=0)continue;n++;k[fxK[i]]++;const i3=i*3;if(!isFinite(fxP[i3]+fxP[i3+1]+fxP[i3+2]+fxV[i3]+fxV[i3+1]+fxV[i3+2]))nan++;}return {live:n,nan:nan,silt:k[0],bubbles:k[1],scraps:k[2],clouds:k[3]};} // the tests
 // ---------- the flush (POLISH 24): a flinch of pallor on a bitten body for FLUSH_T, off by default (the person, 9 Sep: faint, easy to strike) ----------
 const FLUSH_T=0.15,flushes=[];
 function flushBody(o){if(!FX.flush||!o||!o.g)return;for(const f of flushes)if(f.o===o){f.t=FLUSH_T;return;}const ms=[];o.g.traverse(m=>{if(m.isMesh&&m.material!==MAT_HIT&&(m.material===MAT||m.material===MATBIG||m.material===MATWEB)){ms.push([m,m.material]);m.material=MAT_HIT;}});if(ms.length)flushes.push({o:o,ms:ms,t:FLUSH_T});}
@@ -23636,7 +23759,7 @@ function cutBody(c){const C=c.corpse,M=C.M,b=c.b,sl=M.sl,s=cutSlot(c);if(!s)retu
     const n=5;for(let i=0;i<n;i++){const z0=sl.z0+(zc-sl.z0+am)*i/n+0.02,z1=sl.z0+(zc-sl.z0+am)*(i+1)/n+0.02,w=h=>Math.max(0.012,sliceAt(sl.a,sl,h)*0.16),y=h=>sliceAt(sl.cb,sl,h)+sliceAt(sl.b,sl,h)*0.45;for(const sd of [1,-1])for(const t2 of [0,1]){cbTri(-w(z0),y(z0),z0,w(z0),y(z0),z0,w(z1),y(z1),z1,PEN,1,0.9,1,0,sd,0);cbTri(-w(z0),y(z0),z0,w(z1),y(z1),z1,-w(z1),y(z1),z1,PEN,1,1,0.9,0,sd,0);if(t2===0)break;}}}
   s.n=CB.n;s.geo.setDrawRange(0,s.n);for(const a of [s.pos,s.nor,s.col,s.pat])a.needsUpdate=true;if(!M.src.boundingSphere)M.src.computeBoundingSphere();s.geo.boundingSphere=M.src.boundingSphere;b.body.geometry=s.geo;
   if(ax===2&&b.hit!==undefined)for(const h of b.hit){if(dir>0){h.a[2]=Math.max(h.a[2],zc);h.b[2]=Math.max(h.b[2],zc);}else{h.a[2]=Math.min(h.a[2],zc);h.b[2]=Math.min(h.b[2],zc);}}} // what is gone is not pushed against
-function sliceAt(A,sl,z){const f=clamp((z-sl.z0)/sl.dz-0.5,0,sl.N-1),i=Math.min(sl.N-2,Math.floor(f));return A[i]+(A[i+1]-A[i])*(f-i);}
+function sliceAt(A,sl,z){const f=sl.dz>0?clamp((z-sl.z0)/sl.dz-0.5,0,sl.N-1):0,i=Math.min(sl.N-2,Math.floor(f));return A[i]+(A[i+1]-A[i])*(f-i);}
 // a slowblood's backbone and ribs, where the trunk is off them: a bar down its middle to the root of the tail, and a pair of ribs to each step of its chest
 function cutBones(c,M,zc,last){const sl=M.sl,L=sl.z1-sl.z0,y=z=>sliceAt(sl.cb,sl,z)+sliceAt(sl.b,sl,z)*0.3,n=7,z0=sl.z0+L*0.02,ze=zc+L*0.06;if(ze<=z0)return;const r=Math.max(0.012,Math.max(...sl.b)*0.1);
   for(let i=0;i<n;i++){const a=z0+(ze-z0)*i/n,b=z0+(ze-z0)*(i+1)/n,ra=r*(0.45+0.55*(a-z0)/L*1.4),rb=r*(0.45+0.55*(b-z0)/L*1.4);cbBar(0,y(a),a,0,y(b),b,Math.min(r,ra),Math.min(r,rb),5,BONE);}
@@ -23695,25 +23818,33 @@ const EATEN={see:110,decay:3,wait:3,gulp:0.42,fry:22,fryT:25}; // m past which n
 // ---------- the bits ----------
 // What comes off a body is a few chunky pieces of it, each a thing in the water: one goes into the mouth, some sink and lie on the ground till they are gone into it, or till a small fish has
 // them. A fixed number, one draw while there are any, moved once a frame (fx.js updateDebris): they are only seen, and the sim reads nothing of them (Math.random is theirs)
-const BIT_N=Q.tier==='low'?28:56,BITS=[];for(let i=0;i<BIT_N;i++)BITS.push({on:0,x:0,y:0,z:0,vx:0,vy:0,vz:0,ux:0,uy:1,uz:0,a:0,w:0,s:0,age:0,life:0,gy:0,gt:0,to:null,k:1,r:0,g:0,b:0}); // on: 0 not, 1 in the water, 2 into a mouth, 3 on the ground
+const BIT_N=Q.tier==='low'?40:90,BITS=[];for(let i=0;i<BIT_N;i++)BITS.push({on:0,x:0,y:0,z:0,vx:0,vy:0,vz:0,ux:0,uy:1,uz:0,a:0,w:0,s:0,l:1,f:1,wd:1,age:0,life:0,gy:0,gt:0,to:null,k:1,r:0,g:0,b:0}); // on: 0 not, 1 in the water, 2 into a mouth, 3 on the ground, 4 hanging out of a mouth (v11.497); l, f, wd: how long, thick and wide it is for its size: a leaf is a long flat one
 let bitI=0,bitLive=0,bitNew=false,bitMesh=null,bitF=0;
 function bitTake(x,y,z,s,c){let b=null;for(let k=0;k<BIT_N;k++){const q=BITS[(bitI+k)%BIT_N];if(!q.on){b=q;bitI=(bitI+k+1)%BIT_N;break;}}if(!b){for(let k=0;k<BIT_N&&!b;k++){const q=BITS[(bitI+k)%BIT_N];if(q.on===3){b=q;bitI=(bitI+k+1)%BIT_N;}}}if(!b)return null; // all in use: one that is lying on the ground gives up its place, never one that is moving
-  b.x=x;b.y=y;b.z=z;b.s=s;b.r=c[0]*(0.85+Math.random()*0.3);b.g=c[1]*(0.85+Math.random()*0.3);b.b=c[2]*(0.85+Math.random()*0.3);b.age=0;b.gt=0;b.k=0.6+Math.random()*0.8;b.a=Math.random()*TAU;const u=Math.random()*2-1,h=Math.random()*TAU,r=Math.sqrt(1-u*u);b.ux=r*Math.cos(h);b.uy=u;b.uz=r*Math.sin(h);b.to=null;bitNew=true;return b;}
-function bitDrop(x,y,z,s,c,sp){const b=bitTake(x+(Math.random()-0.5)*s,y+(Math.random()-0.5)*s,z+(Math.random()-0.5)*s,s,c);if(!b)return;b.on=1;b.vx=(Math.random()-0.5)*2*sp;b.vy=(Math.random()-0.3)*sp;b.vz=(Math.random()-0.5)*2*sp;b.w=1+Math.random()*3;b.life=14+Math.random()*16;b.gy=groundAt(b.x,b.z);}
+  b.x=x;b.y=y;b.z=z;b.s=s;b.l=b.f=b.wd=1;b.r=c[0]*(0.85+Math.random()*0.3);b.g=c[1]*(0.85+Math.random()*0.3);b.b=c[2]*(0.85+Math.random()*0.3);b.age=0;b.gt=0;b.k=0.6+Math.random()*0.8;b.a=Math.random()*TAU;const u=Math.random()*2-1,h=Math.random()*TAU,r=Math.sqrt(1-u*u);b.ux=r*Math.cos(h);b.uy=u;b.uz=r*Math.sin(h);b.to=null;bitNew=true;return b;}
+function bitDrop(x,y,z,s,c,sp){const b=bitTake(x+(Math.random()-0.5)*s,y+(Math.random()-0.5)*s,z+(Math.random()-0.5)*s,s,c);if(!b)return null;b.on=1;b.vx=(Math.random()-0.5)*2*sp;b.vy=(Math.random()-0.3)*sp;b.vz=(Math.random()-0.5)*2*sp;b.w=1+Math.random()*3;b.life=14+Math.random()*16;b.gy=groundAt(b.x,b.z);return b;}
 function bitTo(x,y,z,s,c,o){const b=bitTake(x,y,z,s,c);if(!b)return;b.on=2;b.to=o;b.vx=x;b.vy=y;b.vz=z;b.w=0.5;b.gt=0.22+0.06*Math.min(8,mouthOf(o,BP).distanceTo(b));b.life=0.55+b.gt;} // vx..: where it set out from
+// a leaf that hangs out of a mouth and is drawn in, L long, over T seconds (v11.497, grazing.js). at: where along its lips, -1 to 1. vx: that; vy: how far it stands up
+function bitHang(o,L,T,c,at){const b=bitTake(o.pos.x,o.pos.y,o.pos.z,L,c);if(!b)return;b.on=4;b.to=o;b.vx=at;b.vy=0.25-Math.random()*0.4;b.vz=0.55+Math.random()*0.35;b.f=0.06;b.wd=0.15+Math.random()*0.06;b.life=T;b.w=5+Math.random()*3;}
+const LEAF_Q=[0,0,0,1];
+// the turn that lays a piece's length along (x, y, z), a unit
+function leafAlong(x,y,z){const w=1+x;if(w<1e-3){LEAF_Q[0]=0;LEAF_Q[1]=0;LEAF_Q[2]=1;LEAF_Q[3]=0;return;}const k=1/Math.sqrt(2*w);LEAF_Q[0]=0;LEAF_Q[1]=-z*k;LEAF_Q[2]=y*k;LEAF_Q[3]=w*k;}
 // where an animal's mouth is, and the way it faces (BM); a bell's is under it
 function mouthOf(o,out){const g=gripOf(o),q=o.g.quaternion;BM.set(2*(q.x*q.z+q.w*q.y),2*(q.y*q.z-q.w*q.x),1-2*(q.x*q.x+q.y*q.y));if(!g){if(cladeOf(o)==='drifters'){BM.set(0,-1,0);out.copy(o.pos);out.y-=(o.def?o.def.size:1)*0.3;return out;}out.copy(o.pos).addScaledVector(BM,(o.def?o.def.size:1)*0.45);return out;}
   const s=o.g.scale.x;out.set(g.at[0]*s,g.at[1]*s,g.at[2]*s).applyQuaternion(q).add(o.g.position);return out;}
 function updateBits(dt){gulpFrame(dt);if(!bitLive&&!bitNew){if(bitMesh)bitMesh.visible=false;return;}
   if(!bitMesh){const geo=merge([part(G.sph(0.5,5,3),0,0,0,[1,1,1],{s:[1,0.62,0.8],r:[0.3,0.4,0.2]}),part(G.sph(0.3,4,2),0.24,0.12,0.1,[0.86,0.86,0.86],{r:[0.5,0.1,0.7]})]);patternOn(geo,[0,0,0]);bitMesh=new THREE.InstancedMesh(geo,MAT,BIT_N);cutFit(MAT,geo);bitMesh.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(BIT_N*3).fill(1),3);bitMesh.frustumCulled=false;bitMesh.castShadow=false;scene.add(bitMesh);}
   let n=0;const A=bitMesh.instanceMatrix.array,K=bitMesh.instanceColor.array,kd=1-Math.exp(-3*dt);bitF++;bitNew=false;
-  for(let i=0;i<BIT_N;i++){const b=BITS[i];if(!b.on)continue;b.age+=dt;let s=b.s;
+  for(let i=0;i<BIT_N;i++){const b=BITS[i];if(!b.on)continue;b.age+=dt;let s=b.s,sl=b.l,hang=false;
     if(b.on===2){const o=b.to;if(!o||o.gone||!o.g||b.age>b.life){b.on=0;b.to=null;continue;}
       mouthOf(o,BP);const u=smooth(0,b.gt,b.age),v=smooth(b.gt+0.08,b.life,b.age),h=Math.max(b.s*0.5,noseD(o)*0.05)-v*(noseD(o)*0.3+b.s);b.x=b.vx+(BP.x+BM.x*h-b.vx)*u;b.y=b.vy+(BP.y+BM.y*h-b.vy)*u;b.z=b.vz+(BP.z+BM.z*h-b.vz)*u;s*=1-0.45*v;b.a+=b.w*dt;} // held at the lips, then in
-    else if(b.on===1){const f=-0.16-0.45*Math.sqrt(b.s)*b.k;b.vx+=(CURV.x+Math.sin(b.age*1.7+b.a)*0.06-b.vx)*kd;b.vy+=(f-b.vy)*kd;b.vz+=(CURV.z+Math.cos(b.age*1.3+b.a)*0.06-b.vz)*kd;b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt;b.a+=b.w*dt*0.5;
+    else if(b.on===4){const o=b.to;if(!o||o.gone||!o.g||b.age>b.life){b.on=0;b.to=null;continue;}if(!o.alive&&o!==player){b.on=1;b.to=null;b.vx=b.vy=b.vz=0;b.w=1.5;b.life=4;b.s*=0.4;b.l=1.5;continue;} // it lets go of it
+      mouthOf(o,BP);const l=Math.sqrt(BM.x*BM.x+BM.z*BM.z)||1,sx=BM.z/l,sz=-BM.x/l,g=gapeOf(o)*0.42,u=clamp(b.age/b.life,0,1),v=clamp(u+0.035*Math.sin(b.age*b.w*2)*(1-u),0,1);sl=1-0.97*v*v*(1.6-0.6*v); // in by small pulls, the last of it quickest
+      let dx=BM.x*b.vz+sx*b.vx*0.85,dy=Math.max(BM.y,-0.15)*b.vz+b.vy-0.12*Math.sin(b.age*b.w),dz=BM.z*b.vz+sz*b.vx*0.85;const q=1/(Math.sqrt(dx*dx+dy*dy+dz*dz)||1);dx*=q;dy*=q;dz*=q;const h=b.s*sl*0.5-b.s*0.06,k=g*(1.2-1.1*u);b.x=BP.x+BM.x*k+sx*b.vx*g+dx*h;b.y=BP.y+BM.y*k+dy*h;b.z=BP.z+BM.z*k+sz*b.vx*g+dz*h;leafAlong(dx,dy,dz);hang=true;}
+    else if(b.on===1){const f=-0.16-0.45*Math.sqrt(b.s)*b.k*(b.f<1?0.6:1);b.vx+=(CURV.x+Math.sin(b.age*1.7+b.a)*0.06-b.vx)*kd;b.vy+=(f-b.vy)*kd;b.vz+=(CURV.z+Math.cos(b.age*1.3+b.a)*0.06-b.vz)*kd;b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt;b.a+=b.w*dt*0.5;
       b.gt-=dt;if(b.gt<=0){b.gt=0.5;b.gy=groundAt(b.x,b.z);}if(b.y<b.gy+b.s*0.22){b.y=b.gy+b.s*0.22;b.on=3;b.age=0;}else if(b.age>90)b.on=0;}
     else{if(b.age>b.life){const k=(b.age-b.life)/2.5;if(k>=1){b.on=0;continue;}s*=1-0.4*k;b.y-=b.s*0.45*dt/2.5;}} // it goes into the silt
-    const sn=Math.sin(b.a/2);_q.set(b.ux*sn,b.uy*sn,b.uz*sn,Math.cos(b.a/2));BS.set(b.x,b.y,b.z);BW.set(s,s,s);_m.compose(BS,_q,BW);A.set(_m.elements,n*16);K[n*3]=b.r;K[n*3+1]=b.g;K[n*3+2]=b.b;n++;}
+    if(hang)_q.set(LEAF_Q[0],LEAF_Q[1],LEAF_Q[2],LEAF_Q[3]);else{const sn=Math.sin(b.a/2);_q.set(b.ux*sn,b.uy*sn,b.uz*sn,Math.cos(b.a/2));}BS.set(b.x,b.y,b.z);BW.set(s*sl,s*b.f,s*b.wd);_m.compose(BS,_q,BW);A.set(_m.elements,n*16);K[n*3]=b.r;K[n*3+1]=b.g;K[n*3+2]=b.b;n++;}
   bitLive=n;bitMesh.count=n;bitMesh.visible=n>0;if(n){bitMesh.instanceMatrix.needsUpdate=true;bitMesh.instanceColor.needsUpdate=true;}
   if(n){const b=BITS[bitF%BIT_N];if((b.on===1||b.on===3)&&b.age>1.2)for(const c of nearList){if(c.def.role!=='boid'||!c.alive)continue;const dx=c.pos.x-b.x,dy=c.pos.y-b.y,dz=c.pos.z-b.z;if(dx*dx+dy*dy+dz*dz<0.8+c.def.size){b.on=2;b.to=c;b.vx=b.x;b.vy=b.y;b.vz=b.z;b.age=0;b.gt=0.3;b.life=0.7;break;}}}} // one bit a frame is looked at: the small fish by it has it
 // ---------- small fry at a meal ----------
@@ -23758,6 +23889,233 @@ function bodiesLoad(ch){for(let i=BODIES.length-1;i>=0;i--){const R=BODIES[i];if
     const c=spawn(ch,R.kind,V3(R.x,R.y,R.z),mulberry(R.seed),{ent:R.ent,juv:R.juv,seed:R.var<0?undefined:R.var,soft:R.soft,k:R.k});c.alive=false;c.dead=true;c.flesh=fl;c.g.quaternion.set(R.q[0],R.q[1],R.q[2],R.q[3]);carcasses.push(c);corpseMake(c,R.m0,R.seed);corpseSettle(c);}}
 function bodiesOut(){const A=BODIES.slice();for(const c of carcasses)if(bodyKept(c))A.push(bodyOut(c));return A.slice(-BODY_N);} // the save (save.js): those away, and those here
 function bodiesIn(a){BODIES.length=0;if(!Array.isArray(a))return;for(const o of a){if(!o||!DEFS[o.kind]||!Array.isArray(o.q)||o.q.length!==4)continue;const R={kind:o.kind,q:o.q.map(Number),juv:!!o.juv,soft:!!o.soft};let ok=R.q.every(Number.isFinite);for(const k of ['x','y','z','m0','flesh','seed','ent','var','k','d']){R[k]=+o[k];if(!Number.isFinite(R[k]))ok=false;}if(ok&&R.m0>0&&R.k>0.2&&R.k<5)BODIES.push(R);if(BODIES.length>=BODY_N)break;}}
+
+// grazing.js — what eats what grows or lies on the ground does it where you can see it (v11.497, EATING.md §4). The person, 31 December 2026: "Eating is unclear, like what the
+// larger fatter fish are eating, it's needing some kind of visual or something".
+// To v11.487 a grazer had no way of feeding at all: it swam from place to place at half its speed over what it eats, and nothing on the ground was any different for it. By the rules
+// it still takes nothing (no number of a grazer's food is kept: how many of them a place holds is the ledger's, ecology.js), so all of this is what is seen and nobody's food changes.
+// Near the player (GRAZ.see) it goes to a plant that is there, or to the sand or the rock; its head goes down till its mouth is at it; it works in bites or rasps, each at its own beat;
+// bits and dust come off where the mouth is and settle; its head comes up and it swallows; it goes a length on and begins again. A bitten plant is shorter (CROPS), the bare rock paler and
+// the sand furrowed (MARKS), for as long as you are near.
+const GRAZ={see:90,far:105, // m from the player within which it begins, and past which it leaves off (it wanders, as before)
+  seen:75, // m within which bits, dust and marks are made
+  reach:9, // m, and its own length, within which it looks for the next plant
+  apart:1.1, // × its length: how near another of its kind may be at its own meal
+  steep:0.6, // the steepest ground it feeds on
+  go:0.6, // × its speed: the way from one meal to the next
+  arrive:0.12, // m short of its place at which it is there
+  lost:7, // s without getting there before it tries another
+  rest:[5,10], // s it goes about between one spell of feeding and the next, and
+  spell:[8,14], // the meals in a spell
+  rate:9,cap:1.5, // how fast its head goes down and comes up (/s, rad/s for a 2 m body; slower for a longer)
+  tug:0.34, // m it jerks back with the leaves in its mouth
+  dip:0.75, // rad: as far down as it goes
+  out:5}; // m: at low water, a home no deeper under the tide than this has wet sand near enough to walk out to
+// How each kind does it. eats: crop (the weeds, a bite at a time), film (what grows on the rock, scraped), pick (grains off the ground), furrow (sand through its mouth, walking), sweep (a row
+// of combs through the mud, walking). t: s a bite; n: how many at one place; lift: how far its head comes up with it (rad); shake: how far it turns with it; on: how far it goes in one furrow (m) and sp how fast;
+// w: half the width of the mark it leaves (m); low: how far under its mouth its tool reaches (m); bit: how big the pieces are (m); gulp: s it takes to swallow, its head up
+const GRAZE={
+  grazer:{eats:'crop',t:1.5,n:[3,5],lift:0.3,shake:0.1,on:0,sp:0,w:0.5,low:0,bit:0.13,leaf:1.8,gulp:1.8},
+  rasp:{eats:'film',t:0.95,n:[9,15],lift:0.05,shake:0.05,on:0.5,sp:0.03,w:0.13,low:0,bit:0.02,gulp:0.6},
+  wedge:{eats:'film',t:0.7,n:[7,12],lift:0.03,shake:0.05,on:0.5,sp:0.04,w:0.16,low:0.03,bit:0.025,gulp:0.7},
+  cinder:{eats:'film',t:0.8,n:[6,10],lift:0.12,shake:0.06,on:0.6,sp:0.05,w:0.24,low:0,bit:0.04,gulp:0.9},
+  scuttle:{eats:'pick',t:0.5,n:[5,9],lift:0.04,shake:0.03,on:0,sp:0,w:0.1,low:0.05,bit:0.025,gulp:0.5},
+  picker:{eats:'pick',t:0.75,n:[3,6],lift:0.05,shake:0,on:0,sp:0,w:0,low:0,bit:0.03,gulp:0.7},
+  plough:{eats:'furrow',t:0.9,n:[1,1],lift:0,shake:0.04,on:8,sp:0.42,w:0.36,low:0,bit:0.03,gulp:1.3},
+  tread:{eats:'sweep',t:2.2,n:[1,1],lift:0,shake:0.03,on:13,sp:0.55,w:1.8,low:0.6,bit:0.07,gulp:2.6}};
+const SQUAT={tread:0.93,plough:0.8}; // of its height off the ground while it feeds, walking: tilted alone, the tread's combs hung a hand over the sand and its hind legs stood half a metre off it, and the plough went down a slope on its nose (test/rest.js)
+/** how high it stands at its food (×; updateCreatures' c.low, eased there) */
+function feedLow(c){const G=c.gz,s=G!==null&&G.st===2&&G.f>=frameNo-2?SQUAT[c.kind]:undefined;return s===undefined?1:s;}
+const CROP_ID=['turf','wisp','strap','paddle','tress','grape','coin','chain']; // what a cropper crops: the weeds and nothing else. The reef's animals, the crusts, the stalk forest and its young are not on it
+/** what a grazer near the player carries (Creature.gz, null till it first feeds there): the place it is at or going to, and how far on it is */
+class Meal{constructor(c){this.st=0;this.f=-9; // st: 0 none, 1 going to it, 2 at it, 3 swallowing; f: the step it was last at it
+  this.s=(Math.floor(c.t0*1e5)^0x5bd1e995)>>>0; // its own draws: none are taken from the sim's (srnd), so what is near the player and what is not does not shift the rest
+  this.x=0;this.y=0;this.z=0;this.top=0; // the place on the ground, and how high over it the mouth goes
+  this.P=null;this.b=null;this.k=0;this.rec=-1; // the plant: its pool, its block, which of the block; its record in CROPS
+  this.ph=0;this.n=0;this.beat=1;this.t=0;this.left=0;this.wait=0;this.d0=0; // through the bite; bites to go; its beat (× the kind's); a clock; meals left in the spell; s till it looks again; the distance it had to go
+  this.hx=0;this.hz=1;this.done=0; // the way a furrow goes, and how much of it is behind
+  this.part=0; // how far its bulk has left off pushing the weeds aside (feedPart)
+  this.r=0;this.g=0;this.bl=0;this.sub=0;this.tone=new Float64Array(6); // the ground's colour there; how much of it is rock; as sand and as rock
+  this.mk=-1;this.mx=0;this.mz=0;this.mdx=0;this.mdz=0;this.face=V3();}} // the mark it is making, and where a furrow's last piece ended and which way
+function gzRnd(G){G.s=(Math.imul(G.s,1664525)+1013904223)>>>0;return G.s/4294967296;}
+// how far its head must go down for its mouth to be h over the ground (rad), and (GRZ_R) how far ahead of its middle the mouth is then
+let GRZ_R=0;
+function dipFor(c,h){const g=gripOf(c),s=c.g.scale.x,y=g?g.at[1]*s:0,z=g?Math.max(g.at[2]*s,0.05):c.def.size*0.45,R=len3(y,z,0),ph=Math.atan2(y,z),p=g?clamp(ph-Math.asin(clamp((h-bodyClear(c.def)*c.low)/R,-0.95,0.95)),0,GRAZ.dip):0;GRZ_R=R*Math.cos(ph-p);return p;}
+// A body pushes the weeds aside (physics.js updateDisturbers), a grazer's by two metres and more all round its nose: it ate at a bare place, its food bent away from its mouth (the first pictures of this).
+// 1 while it has its head down to a plant, or nearly at one; 0 as it swims. Once a frame, for the nearest six
+function feedPart(c,dt){const G=c.gz,at=G.st>1||G.st===1&&G.P!==null&&G.d0<2.5?1:0;G.part+=(at-G.part)*Math.min(1,2.2*dt);if(Math.abs(at-G.part)<0.002)G.part=at;return G.part;}
+// ---------- the plants ----------
+// The blocks of a cell that hold a weed (chunks.js: a species' pool, a block a tile), found once a cell. A block stays the same object however its pool is packed, so a plant is a block and a number in it
+const FODDER=new WeakMap();
+function fodderOf(ch){let A=FODDER.get(ch);if(A&&A.n===ch.pooled.length)return A.b;const b=[];for(const P of ch.pooled){if(!P.f||CROP_ID.indexOf(P.f.id)<0||b.some(q=>q.P===P))continue;for(const q of P.blocks)if(q.ch===ch)b.push({P:P,b:q});}A={n:ch.pooled.length,b:b};FODDER.set(ch,A);return b;}
+// three plants in ten are ever eaten, the same ones each time, by their number in their tile: a herd that stays in one spot leaves seven of every ten round it as they grew
+function sweet(ch,k){let h=Math.imul(ch.i,73856093)^Math.imul(ch.j,19349663)^Math.imul(k+1,83492791);h=Math.imul(h^(h>>>15),2246822519);return ((h^(h>>>13))>>>0)<CROP.share*4294967296;}
+// where the leaves are on one of a species' three shapes (grow.js: all three are in its mesh, and `vid` says which a vertex is of), found once a shape: LEAF_N places on it, x y z, and how big it looks. By its whole mesh
+// a runner that lies on the ground was two metres high, and a mouth came down beside it
+const LEAF_N=10,LEAVES=new WeakMap(),LEAF_P=V3();
+function leavesOf(P,v){const g=P.im.geometry;let L=LEAVES.get(g);if(!L){L=[null,null,null];LEAVES.set(g,L);}v=clamp(Math.round(v),0,2);if(L[v])return L[v];const p=g.attributes.position.array,d=g.attributes.vid?g.attributes.vid.array:null,A=[];let top=0,w=0;
+  for(let i=0;i<p.length/3;i++)if(!d||Math.abs(d[i]-v)<0.5){top=Math.max(top,p[i*3+1]);w=Math.max(w,Math.abs(p[i*3]),Math.abs(p[i*3+2]));}
+  for(let i=0;i<p.length/3;i++)if((!d||Math.abs(d[i]-v)<0.5)&&p[i*3+1]>top*0.5)A.push(i);const at=new Float32Array(LEAF_N*3);for(let k=0;k<LEAF_N&&A.length;k++){const i=A[Math.floor((k+0.5)/LEAF_N*A.length)];at[k*3]=p[i*3]*0.92;at[k*3+1]=p[i*3+1];at[k*3+2]=p[i*3+2]*0.92;}
+  return L[v]={top:top,big:Math.max(top,w*1.3),at:at};}
+function varOf(P,n){const a=P.im.geometry.attributes.aVar;return a?a.array[n]:0;}
+// is another of its kind at a meal within r of a place
+function mealTaken(c,x,z,r){for(const o of c.chunk.creatures){const G=o.gz;if(o===c||o.kind!==c.kind||!G||G.f<frameNo-3||G.st===0)continue;const dx=G.x-x,dz=G.z-z;if(dx*dx+dz*dz<r*r)return true;}return false;}
+// the best plant for it: near, ahead of it rather than behind, not one already bitten down, its neighbours apart. True if there is one (G.P, b, k, and the place)
+function findPlant(c,G){const ch=chunkAt(c.pos.x,c.pos.z);if(!ch)return false;const d=c.def,R=GRAZ.reach+d.size,px=c.pos.x,pz=c.pos.z,ox=ORIGIN.x,oz=ORIGIN.z,q=c.g.quaternion,fx=2*(q.x*q.z+q.w*q.y),fz=1-2*(q.x*q.x+q.y*q.y),near=noseD(c)+0.3,hr=(d.home||30)+R;let best=1e9;
+  for(const F of fodderOf(ch)){const b=F.b;if(px<b.x0-R||px>b.x1+R||pz<b.z0-R||pz>b.z1+R)continue;const M=F.P.im.instanceMatrix.array;
+    for(let k=0;k<b.count;k++){const i=(b.start+k)*16,x=M[i+12]+ox,z=M[i+14]+oz,dx=x-px,dz=z-pz,d2=dx*dx+dz*dz;if(d2>R*R)continue;const dd=Math.sqrt(d2),ah=(dx*fx+dz*fz)/(dd||1);let w=Math.abs(dd-near)*(dd<near?2.5:1)-ah*3+gzRnd(G)*2.5+Math.max(0,1.5-leavesOf(F.P,varOf(F.P,b.start+k)).big*M[i+5])*4;if(w>=best)continue; // a big one rather than a tuft: what it eats is to be seen
+     
+      const y=M[i+13],h0=groundAt(x,z);if(h0>-1.2||Math.abs(y-h0)>0.5)continue;const hx=x-c.home.x,hz=z-c.home.z;if(hx*hx+hz*hz>hr*hr)continue;
+      if(!sweet(b.ch,k)||cropped(b,k))continue;if(mealTaken(c,x,z,d.size*GRAZ.apart))continue;if(Math.abs(groundAt(x+0.8,z)-h0)+Math.abs(groundAt(x,z+0.8)-h0)>GRAZ.steep)continue;
+      best=w;G.P=F.P;G.b=b;G.k=k;G.x=x;G.y=h0;G.z=z;}}
+  if(best>=1e9){G.P=null;G.b=null;return false;}
+  const n=G.b.start+G.k,i=n*16,M=G.P.im.instanceMatrix.array,L=leavesOf(G.P,varOf(G.P,n)).at,q3=Math.floor(gzRnd(G)*LEAF_N)*3,a=L[q3],h=L[q3+1],e=L[q3+2]; // one of its leaves
+  G.x=M[i]*a+M[i+4]*h+M[i+8]*e+M[i+12]+ox;G.z=M[i+2]*a+M[i+6]*h+M[i+10]*e+M[i+14]+oz;G.y=groundAt(G.x,G.z);G.top=clamp(M[i+5]*h*0.7,0.05,0.42); /* in among its leaves, and low: the head comes down to its food however tall that is */ return true;}
+// a place on the ground for one that scrapes it or sifts it: hard for a scraper, loose for a sifter. A few tries a look
+function findGround(c,G,K){const d=c.def,q=c.g.quaternion,a0=Math.atan2(2*(q.x*q.z+q.w*q.y),1-2*(q.x*q.x+q.y*q.y)),walk=K.eats==='furrow'||K.eats==='sweep',L=walk?K.on:d.size*(0.3+gzRnd(G)*0.8)+0.2,hx0=c.pos.x-c.home.x,hz0=c.pos.z-c.home.z,back=hx0*hx0+hz0*hz0>(d.home||30)*(d.home||30);
+  for(let k=0;k<5;k++){const a=(back&&k===0?Math.atan2(-hx0,-hz0):a0)+(gzRnd(G)-0.5)*(walk?0.9:1.6)*(1+k*0.6),sx=Math.sin(a),cz=Math.cos(a),r=L+(walk?0:noseD(c)||d.size*0.45),x=c.pos.x+sx*r,z=c.pos.z+cz*r,h=groundAt(x,z);
+    if(h>TIDE-0.4||Math.abs(h-groundAt(c.pos.x,c.pos.z))>GRAZ.steep*r||Math.abs(groundAt(x+0.7,z)-h)+Math.abs(groundAt(x,z+0.7)-h)>GRAZ.steep)continue;
+    const ch=chunkAt(x,z);if(!ch)continue;const s=ch.f(x,z)[FI.sub];if(walk?s>0.5:K.eats==='film'&&d.role==='graze'&&c.kind!=='cinder'&&s<0.45)continue;if(mealTaken(c,x,z,d.size*GRAZ.apart))continue;
+    G.P=null;G.b=null;G.x=x;G.y=h;G.z=z;G.hx=sx;G.hz=cz;G.top=0;return true;}
+  return false;}
+// ---------- a step of it ----------
+// True while it is at it (updateGrazer: before it would wander)
+function browse(c,dt){const K=GRAZE[c.kind];if(!K)return false;let G=c.gz;const on=G!==null&&G.st!==0,dp=c.pos.distanceTo(player.pos);if(dp>(on?GRAZ.far:GRAZ.see)||c.sub<0.9||c.hold||c.held>0){if(on)mealEnd(c);return false;}
+  if(G===null){G=c.gz=new Meal(c);G.beat=0.82+0.36*gzRnd(G);G.wait=gzRnd(G)*2.5;G.left=2+Math.floor(gzRnd(G)*8);}
+  if(G.st===0){if(c.def.tidal&&(c.wander.y>TIDE||CK.hi<TIDEW.lo&&groundAt(c.home.x,c.home.z)>TIDE-GRAZ.out))return false; /* a scuttle on its way out to the sand the tide has left (TIDEW), or with that sand near its home and yet to find a way, does not stop under water to eat */G.wait-=dt;if(G.wait>0)return false;if(G.left<=0){G.left=Math.round(lerp(GRAZ.spell[0],GRAZ.spell[1],gzRnd(G)));G.wait=lerp(GRAZ.rest[0],GRAZ.rest[1],gzRnd(G));return false;} // a spell of it, then a way on: wander's
+    if(K.eats==='crop'?!findPlant(c,G)&&!(gzRnd(G)<0.5&&findGround(c,G,K)):!findGround(c,G,K)){G.wait=1+gzRnd(G);return false;}
+    G.st=1;G.t=0;G.d0=1e9;G.rec=-1;G.mk=-1;}
+  G.f=frameNo;const p=c.pos,v=c.vel,d=c.def,walk=K.eats==='furrow'||K.eats==='sweep',sl=Math.pow(2/Math.max(d.size,0.5),0.4),want=dipFor(c,G.top+K.low),R=GRZ_R;
+  const settle=()=>{v.y-=(v.y+0.5)*Math.min(1,4*dt);};
+  if(G.st===1){const dx=G.x-p.x,dz=G.z-p.z,far=Math.sqrt(dx*dx+dz*dz);G.t+=dt;c.dip+=(0-c.dip)*Math.min(1,3*dt);
+    if(walk){mealBegin(c,G,K);G.hx=dx/(far||1);G.hz=dz/(far||1);return true;} // it begins where it stands
+    const go=far-R;if(go>GRAZ.arrive){if(go<G.d0-0.15){G.d0=go;G.t=0;}if(G.t>GRAZ.lost){mealEnd(c);return false;}
+      const k=(far-R)/(far||1),sp=Math.min(d.speed*GRAZ.go,0.22+go*0.8);BP.set(p.x+dx*k,groundAt(p.x+dx*k,p.z+dz*k)+bodyClear(d)*(d.legs?c.low:1),p.z+dz*k);if(go>3&&!d.legs)BP.y+=Math.min(0.6,(go-3)*0.15);seek(c,BP,sp,dt,go<1?3:1.6);if(d.legs)settle();if(go<1.2){G.face.set(G.x,G.y,G.z);c.face=G.face;}else if(c.face===G.face)c.face=null;return true;}
+    {const q=c.g.quaternion,fx=2*(q.x*q.z+q.w*q.y),fz=1-2*(q.x*q.x+q.y*q.y),l=Math.sqrt(fx*fx+fz*fz)||1;if(((fx*dx+fz*dz)/(l*(far||1))<0.94||p.y>groundAt(p.x,p.z)+bodyClear(d)*c.low+0.12)&&G.t<GRAZ.lost){G.face.set(G.x,G.y,G.z);c.face=G.face;const e=clamp((far-R)*1.4,-0.24,0.24)/(far||1),kv=Math.min(1,4*dt);v.x+=(dx*e-v.x)*kv;v.z+=(dz*e-v.z)*kv;settle();return true;}} // its belly is down and its face to it before it bites
+    mealBegin(c,G,K);}
+  G.t+=dt;
+  if(G.st===2){const T=K.t*G.beat,p0=G.ph;G.ph+=dt/T;
+    if(walk){const s=smooth(0,0.8,G.t)*(0.75+0.25*Math.sin(G.ph*TAU)),sp=K.sp*G.beat*s,ex=p.x+G.hx*6,ez=p.z+G.hz*6;BP.set(ex,p.y,ez);v.x+=(G.hx*sp-v.x)*Math.min(1,2.5*dt);v.z+=(G.hz*sp-v.z)*Math.min(1,2.5*dt);settle();G.face.copy(BP);c.face=G.face;G.done+=sp*dt;
+      mealDip(c,want,sl,dt);c.st.strike=Math.max(c.st.strike,0.35+0.25*Math.sin(G.ph*TAU));if(G.ph>=1)G.ph-=1;c.shakeYaw=K.shake*Math.sin(G.ph*TAU);
+      if(K.w>1)mealSweeps(c,G,K,p0,R);else mealWalks(c,G,K,p0,R);
+      if(G.done>K.on||Math.abs(groundAt(p.x+G.hx*(R+0.6),p.z+G.hz*(R+0.6))-groundAt(p.x,p.z))>GRAZ.steep*(R+0.6)||(G.t>2&&(frameNo+c.par)%16===0&&mealBlocked(c,G,K))){G.st=3;G.t=0;c.shakeYaw=0;}
+      return true;}
+    // standing at it: kept at arm's length from the place, its face to it
+    const dx=G.x-p.x,dz=G.z-p.z,far=Math.sqrt(dx*dx+dz*dz)||1,tg=K.eats==='crop'?smooth(0.43,0.5,G.ph)*(1-smooth(0.66,0.94,G.ph)):0,e=clamp((far-R-GRAZ.tug*tg)*(tg>0?5:1.4),tg>0?-0.9:-0.24,0.3),kv=Math.min(1,(tg>0?11:4)*dt);v.x+=(dx/far*e-v.x)*kv; /* tg: it has hold of it and pulls back */v.z+=(dz/far*e-v.z)*kv;settle();G.face.set(G.x,G.y,G.z);c.face=G.face;if(far>R+1.6){mealEnd(c);return false;} // pushed off it
+    const ph=G.ph,dn=smooth(0,0.3,ph)*(1-smooth(0.5,0.72,ph)),up=smooth(0.5,0.7,ph)*(1-smooth(0.76,0.94,ph));mealDip(c,want+0.05*dn-K.lift*up,sl,dt);
+    c.st.strike=Math.max(c.st.strike,ph<0.36?smooth(0.02,0.24,ph):ph<0.46?1-smooth(0.36,0.46,ph):0.08);
+    c.shakeYaw=ph>0.42&&ph<0.8?K.shake*Math.sin((ph-0.42)/0.38*TAU*(K.eats==='crop'?1.5:1))*smooth(0.42,0.5,ph)*(1-smooth(0.72,0.8,ph)):0;
+    if(p0<0.42&&ph>=0.42){G.n--;mealBite(c,G,K);}
+    if(ph>=1){G.ph=0;if(K.eats==='crop'&&!G.P){const q=0.34/far;G.x+=dx*q;G.z+=dz*q;G.y=groundAt(G.x,G.z);} /* no weed here: it scrapes the green off the ground, on and on, a track as wide as its mouth */ else if(K.on>0&&K.sp>0){const q=T*K.sp*(0.6+gzRnd(G)*0.8),a=(gzRnd(G)-0.5)*1.2;G.x+=(dx*Math.cos(a)-dz*Math.sin(a))/far*q;G.z+=(dz*Math.cos(a)+dx*Math.sin(a))/far*q;G.y=groundAt(G.x,G.z);} // it creeps on over the rock
+      if(G.n<=0){G.st=3;G.t=0;c.shakeYaw=0;}}
+    return true;}
+  // its head comes up, and it swallows
+  const T=K.gulp*G.beat,u=G.t/T,kv=Math.min(1,3*dt);v.x-=v.x*kv;v.z-=v.z*kv;settle();mealDip(c,want*0.35*(walk?0.5:1),sl,dt);c.st.strike=Math.max(c.st.strike,0.5*Math.max(0,Math.sin(u*Math.PI*3))*(1-u*0.5));if(G.t-dt<T*0.12&&G.t>=T*0.12)mealGulp(c,G,K);
+  if(u>=1){G.left--;c.face=null;G.st=0;G.wait=0.1+gzRnd(G)*0.8;if(G.left>0)G.wait*=0.4;}
+  return true;}
+function mealDip(c,a,sl,dt){const e=(a-c.dip)*(1-Math.exp(-GRAZ.rate*sl*dt)),m=GRAZ.cap*sl*dt;c.dip+=clamp(e,-m,m);}
+function mealBegin(c,G,K){G.st=2;G.t=0;G.ph=gzRnd(G)*0.3;G.n=Math.round(lerp(K.n[0],K.n[1],gzRnd(G)));G.done=0;G.mk=-1;if(c.pos.distanceTo(player.pos)<GRAZ.seen)groundTone(G,G.x,G.z);}
+// a step it was not at it: a fright, a rest, a body to eat, the player gone (updateCreatures, each living animal each step)
+function mealEnd(c){const G=c.gz;G.st=0;G.wait=1+gzRnd(G)*2;G.P=null;G.b=null;c.shakeYaw=0;if(c.face===G.face)c.face=null;}
+function mealTick(c,dt){if(c.gz.st!==0&&c.gz.f<frameNo-3)mealEnd(c);if(c.gz.st===0&&c.dip!==0){c.dip-=c.dip*Math.min(1,4*dt);if(Math.abs(c.dip)<0.002)c.dip=0;}}
+function mealBlocked(c,G,K){const v=c.vel;if(v.x*G.hx+v.z*G.hz<K.sp*0.2)return true;const f=c.chunk&&chunkAt(c.pos.x,c.pos.z);if(!f)return true;const x=c.pos.x+G.hx*c.def.size*0.6,z=c.pos.z+G.hz*c.def.size*0.6;return f.f(clamp(x,f.x0,f.x0+CELL),clamp(z,f.z0,f.z0+CELL))[FI.sub]>0.55;}
+// ---------- what is seen of it ----------
+function groundTone(G,x,z){const s=sample(x,z,FX_S);G.sub=s.f[FI.sub];terrainColor(x,z,s.h,fixF(s.f,0),0,FX_TC,0);const c=FX_TC;G.r=c[0];G.g=c[1];G.bl=c[2];for(let i=0;i<6;i++)G.tone[i]=TC_G[i];}
+const GRZ_C=[0,0,0],GRZ_D=[0,0,0],GRZ_P=V3();
+function mealColor(G,K,k){if(G.P&&G.b){const C=G.P.im.instanceColor.array,i=(G.b.start+G.k)*3;GRZ_C[0]=(C[i]*1.08+0.03)*k;GRZ_C[1]=(C[i+1]*1.05+0.02)*k;GRZ_C[2]=(C[i+2]*1.08+0.02)*k;}else if(K.eats==='film'){GRZ_C[0]=G.r*0.7*k;GRZ_C[1]=(G.g*0.75+0.06)*k;GRZ_C[2]=G.bl*0.6*k;}else{GRZ_C[0]=G.r*k;GRZ_C[1]=G.g*k;GRZ_C[2]=G.bl*k;}return GRZ_C;}
+function mealDust(G,x,y,z,n,sp){GRZ_D[0]=G.r*1.15+0.05;GRZ_D[1]=G.g*1.15+0.05;GRZ_D[2]=G.bl*1.1+0.05;fxEmit(0,x,y,z,n,sp,GRZ_D);}
+// a bite lands: the plant is shorter, the rock paler; a few pieces, a little of the ground's own dust
+function mealBite(c,G,K){const near=c.pos.distanceTo(player.pos)<GRAZ.seen&&c.g.visible;if(G.P)cropBite(G,c.pos.x,c.pos.z);if(!near)return;c.g.position.copy(c.pos);mouthOf(c,GRZ_P);const x=(GRZ_P.x+G.x)/2,z=(GRZ_P.z+G.z)/2,y=Math.max(G.y+0.05,Math.min(GRZ_P.y,G.y+G.top+0.1)),s=c.def.size,col=mealColor(G,K,1);
+  if(K.eats==='crop'){const f=gapeOf(c)*0.9,bx=x+BM.x*f,bz=z+BM.z*f,T=K.t*G.beat;fxEmit(2,bx,y,bz,G.P?6:4,0.5,col);for(let i=0;i<(G.P?3:1);i++){const e=(i-1)*f*1.1;leafDrop(bx+BM.z*e,y+0.1,bz-BM.x*e,K.leaf*(0.3+Math.random()*0.2),col,0.5);}mealDust(G,x,G.y+0.12,z,G.P?0:5,0.35);
+    if(G.P){const n=G.n>0?1.12:1.7;for(let i=0;i<3;i++)bitHang(c,K.leaf*(0.75+Math.random()*0.5),T*n*(0.85+Math.random()*0.3),mealColor(G,K,1.08),(i-1)*0.75+(Math.random()-0.5)*0.4);}else bitTo(x,y,z,K.bit*1.7,col,c);} // the leaves stand out of its mouth till the next bite
+  else{if(K.eats==='film'||G.sub<0.6)mealDust(G,x,G.y+0.04,z,s>1?2:1,0.18);if(Math.random()<0.6)bitGreen(x,G.y+0.05,z,K.bit*(0.7+Math.random()*0.6),col,0.25);if(K.eats==='pick')bitTo(x,G.y+0.04,z,K.bit*1.3,col,c);}
+  if(K.w>0&&(K.eats!=='crop'||!G.P||G.n===0)){if(G.mk<0||MARKS[G.mk].own!==c||K.eats==='crop'&&!G.P||K.on>0&&Math.random()<0.45)G.mk=markScrape(c,G,G.x,G.z,K.w*(0.75+Math.random()*0.5));else markMore(G.mk,1.12);}}
+// a walker's: a piece of the furrow each length of it, sand out behind at each beat
+function mealWalks(c,G,K,p0,R){if(c.pos.distanceTo(player.pos)>GRAZ.seen||!c.g.visible)return;const x=c.pos.x+G.hx*R,z=c.pos.z+G.hz*R,L=0.5;if(G.mk<0){G.mk=0;G.mx=x;G.mz=z;G.mdx=G.hx;G.mdz=G.hz;}
+  const dx=x-G.mx,dz=z-G.mz,l=Math.sqrt(dx*dx+dz*dz);if(l>L){markFurrow(c,G,x,z,dx/l,dz/l,K.w*(0.9+Math.random()*0.2),l>L*3?0:1);G.mx=x;G.mz=z;G.mdx=dx/l;G.mdz=dz/l;if((frameNo&3)===0)groundTone(G,x,z);}
+  if(Math.floor(p0*3)!==Math.floor(G.ph*3)){const o=(Math.random()-0.5)*2*K.w,b=c.def.size*0.16,y=groundAt(x,z)+0.1,e=c.def.size*0.75,tx=c.pos.x-G.hx*e+G.hz*o*0.6,tz=c.pos.z-G.hz*e-G.hx*o*0.6;GRZ_D[0]=G.r*0.78;GRZ_D[1]=G.g*0.8;GRZ_D[2]=G.bl*0.74;
+    for(let i=-1;i<2;i+=2){const a=o*0.4+i*K.w*0.8;fxRoll(x-G.hx*b+G.hz*a,y+0.1,z-G.hz*b-G.hx*a,1,0.12,GRZ_D,G.hz*i*0.35,-G.hx*i*0.35);mealDust(G,x-G.hx*b+G.hz*a,y+Math.random()*0.15,z-G.hz*b-G.hx*a,4,0.5);}
+    mealDust(G,tx,groundAt(tx,tz)+0.25,tz,4,0.35); /* what it has sifted goes out behind */ if(Math.random()<0.5)bitGreen(x+G.hz*o,y,z-G.hx*o,K.bit*(0.7+Math.random()*0.6),mealColor(G,K,1.1),0.4);if(Math.random()<0.4)bitTo(x+G.hz*o*0.6,y,z-G.hx*o*0.6,K.bit*1.4,mealColor(G,K,0.8),c);}}
+// the big one's: sand rolls out from under its head on both sides and hangs behind it, and its combs leave their lines (LANES of them, side by side)
+const K_SWEEP=c=>GRAZE[c.kind]!==undefined&&GRAZE[c.kind].eats==='sweep';
+const LANES=Q.tier==='low'?3:5,LANE_L=1.8,ROLL_N=Q.tier==='low'?0.5:1;
+function mealSweeps(c,G,K,p0,R){if(c.pos.distanceTo(player.pos)>GRAZ.seen||!c.g.visible)return;const x=c.pos.x+G.hx*R,z=c.pos.z+G.hz*R,sx=G.hz,sz=-G.hx;if(G.mk<0){G.mk=0;G.mx=x;G.mz=z;G.mdx=G.hx;G.mdz=G.hz;}
+  const dx=x-G.mx,dz=z-G.mz,l=Math.sqrt(dx*dx+dz*dz);if(l>LANE_L){const ux=dx/l,uz=dz/l,ox=G.mx,oz=G.mz;for(let i=0;i<LANES;i++){const o=(i/(LANES-1)*2-1)*K.w*0.86;G.mx=ox+G.mdz*o;G.mz=oz-G.mdx*o;markFurrow(c,G,x+uz*o,z-ux*o,ux,uz,K.w/LANES*0.8,l>LANE_L*2.5?0:1);}G.mx=x;G.mz=z;G.mdx=ux;G.mdz=uz;groundTone(G,x,z);}
+  if(Math.floor(p0*6)===Math.floor(G.ph*6))return;GRZ_D[0]=G.r*0.76;GRZ_D[1]=G.g*0.8;GRZ_D[2]=G.bl*0.74; /* what is under the sand is darker than its lit skin, or the cloud is not to be seen over it */ const y=groundAt(x,z)+0.3;
+  for(let i=-1;i<2;i+=2){const o=K.w*(0.55+Math.random()*0.35)*i,b=Math.random()*0.8;fxRoll(x+sx*o-G.hx*b,y,z+sz*o-G.hz*b,8*ROLL_N,0.25,GRZ_D,sx*i*(1.2+Math.random()*1.3)-G.hx*0.35,sz*i*(1.2+Math.random()*1.3)-G.hz*0.35);} // out to each side
+  {const e=c.def.size*(0.3+Math.random()*1.05),o=(Math.random()*2-1)*K.w*1.1,tx=c.pos.x-G.hx*e+sx*o,tz=c.pos.z-G.hz*e+sz*o;fxRoll(tx,groundAt(tx,tz)+0.35,tz,8*ROLL_N,0.3,GRZ_D,-G.hx*0.3,-G.hz*0.3);} // and what has gone through it, out behind
+  mealDust(G,x+sx*(Math.random()*2-1)*K.w,y-0.1,z+sz*(Math.random()*2-1)*K.w,4,0.5);if(Math.random()<0.4){const o=(Math.random()-0.5)*K.w;bitGreen(x+sx*o,y,z+sz*o,K.bit*(0.7+Math.random()*0.6),mealColor(G,K,1.1),0.4);bitTo(x+sx*o*0.6,y,z+sz*o*0.6,K.bit*1.4,mealColor(G,K,0.8),c);}}
+function mealGulp(c,G,K){if(c.pos.distanceTo(player.pos)>GRAZ.seen||!c.g.visible)return;c.g.position.copy(c.pos);mouthOf(c,GRZ_P);const col=mealColor(G,K,1);bitTo(GRZ_P.x,GRZ_P.y,GRZ_P.z,K.bit*(K.eats==='crop'?2:1.6),col,c);if(K.eats!=='film')fxEmit(K.eats==='crop'?2:0,GRZ_P.x,GRZ_P.y,GRZ_P.z,2,0.2,col);}
+// a piece of a leaf cut loose: long and flat, it sinks slowly and turns over
+function leafDrop(x,y,z,s,c,sp){if(bitLive>BIT_N*0.7)return;const b=bitDrop(x,y,z,s,c,sp);if(b){b.f=0.12;b.wd=0.42;b.life=3+Math.random()*4;}}
+// a loose piece of what it is eating: out of the same bits a body's come from (eating.js), never more than leaves room for those, and soon down and gone
+function bitGreen(x,y,z,s,c,sp){if(bitLive>BIT_N*0.7)return;const i=bitI;bitDrop(x,y,z,s,c,sp);for(let k=0;k<BIT_N;k++){const b=BITS[(i+k)%BIT_N];if(b.on===1&&b.age===0&&b.s===s){b.life=2+Math.random()*4;return;}}}
+// ---------- a bitten plant ----------
+// It is the plant itself that is shorter: its own instance in its species' pool, drawn as it was and no draw more. It grows back when you are away (CROP.back), or when its cell is let go, and
+// is whole when you come again. How many may be short at once is fixed (CROP_N), of any stand no more than a share, and none is ever bitten below `min` of its height: a herd cannot strip a place
+const CROP={min:0.5,step:0.16,share:0.3,ease:7,back:75,grow:1/90,lean:0.42,hold:0.28},CROP_N=Q.tier==='low'?80:220;
+const CROPS=[];for(let i=0;i<CROP_N;i++)CROPS.push({P:null,b:null,k:0,x:0,y:0,z:0,wx:0,wz:0,f:1,to:1,lx:0,lz:0,px:0,pz:0,pull:0,t:0,own:null,grow:false,tg:0,away:false}); // tg: when it began to grow again; away: you are far off; px, pz, pull: how far over it is drawn while a mouth has hold of it, and for how much longer (s); x, y, z: its height as it stood; f: the share of it that stands, to: what that is coming to; lx, lz: how far it leans to the mouth
+let cropLive=0,cropI=0;const CROP_AT=[];for(let i=0;i<6;i++)CROP_AT.push({P:null,k:0});
+const CROP_SEEN={n:0}; // how many have been bitten, for the count (test/grazing.js, EATING.md §4)
+function cropped(b,k){if(cropLive)for(const r of CROPS)if(r.b===b&&r.k===k)return true;return false;}
+function cropBite(G,px,pz){let r=G.rec>=0?CROPS[G.rec]:null;if(r&&(r.b!==G.b||r.k!==G.k))r=null;
+  if(!r){if(G.rec===-2)return;let j=-1;for(let i=0;i<CROP_N;i++)if(!CROPS[i].b){j=i;break;}
+    if(j<0){let old=null;for(const q of CROPS)if(!q.grow&&(!old||q.t<old.t))old=q;if(old){old.grow=true;old.tg=t;}G.rec=-2;return;} // all in use: this one is nibbled and no more, and the first bitten begins to grow again
+    r=CROPS[j];G.rec=j;const M=G.P.im.instanceMatrix.array,i=(G.b.start+G.k)*16;r.P=G.P;r.b=G.b;r.k=G.k;r.x=M[i+4];r.y=M[i+5];r.z=M[i+6];r.wx=G.x;r.wz=G.z;r.f=1;r.to=1;r.lx=r.lz=0;r.grow=r.away=false;cropLive++;CROP_SEEN.n++;}
+  r.t=t;const dx=px-G.x,dz=pz-G.z,d=Math.sqrt(dx*dx+dz*dz)||1,h=len3(r.x,r.y,r.z)*r.f;r.px=dx/d*h*CROP.lean;r.pz=dz/d*h*CROP.lean;r.pull=CROP.hold;}
+function cropWrite(r){const n=r.b.start+r.k,M=r.P.im.instanceMatrix.array,i=n*16;M[i+4]=r.x*r.f+r.lx;M[i+5]=r.y*r.f;M[i+6]=r.z*r.f+r.lz;poolUp(r.P.im.instanceMatrix,n,1,16);}
+// Which are bitten is known to the grazers (cropped), so it is the step's to say when one is whole again, not the frame's: it was, and a world came out different at 144 Hz (test/step.js). Twice a second, from
+// updateCreatures; by then what is seen of it has long grown back (updateCrops)
+function cropsTick(){for(const r of CROPS){if(!r.b)continue;if(chunks.get(r.b.ch.k)!==r.b.ch){cropFree(r);continue;} /* its cell is gone, and it with it */
+    const dx=r.wx-player.pos.x,dz=r.wz-player.pos.z;r.away=dx*dx+dz*dz>CROP.back*CROP.back;if(r.away&&!r.grow){r.grow=true;r.tg=t;}
+    if(r.grow&&t-r.tg>(r.away?4:(1-CROP.min)/CROP.grow+6)){if(r.f!==1||r.lx!==0||r.lz!==0){r.f=1;r.lx=r.lz=0;cropWrite(r);}cropFree(r);}}}
+function cropFree(r){r.P=null;r.b=null;r.own=null;r.f=r.to=1;r.pull=0;cropLive--;}
+// once a frame: each that is moving is moved a little. What a frame sends the GPU is a range of its pool from the first to the last written, so in one pool only those near the first are
+// written and the rest wait their turn (a herd stands in one tile, and a tile's plants are neighbours)
+function updateCrops(dt){if(!cropLive)return;for(const a of CROP_AT)a.P=null;const ke=1-Math.exp(-CROP.ease*dt);cropI=(cropI+7)%CROP_N;
+  for(let q=0;q<CROP_N;q++){const r=CROPS[(cropI+q)%CROP_N];if(!r.b||chunks.get(r.b.ch.k)!==r.b.ch)continue;
+    if(r.grow){if(r.away||!r.b.vis){r.to=1;}else r.to=Math.min(1,r.to+CROP.grow*dt);}
+    if(r.pull>0){r.pull-=dt;if(r.pull<=0)r.to=Math.max(CROP.min,r.to-CROP.step);} // drawn over by the leaves, and then they give: it springs back, shorter
+    const moves=r.pull>0||Math.abs(r.to-r.f)>0.002||r.lx*r.lx+r.lz*r.lz>1e-6;if(!moves)continue;
+    const n=r.b.start+r.k;let at=null;for(const a of CROP_AT){if(a.P===r.P){at=Math.abs(a.k-n)<400?a:undefined;break;}if(!a.P){a.P=r.P;a.k=n;at=a;break;}}if(!at)continue;
+    r.f+=(r.to-r.f)*ke;if(r.pull>0){r.lx+=(r.px-r.lx)*ke*1.6;r.lz+=(r.pz-r.lz)*ke*1.6;}else{r.lx-=r.lx*ke*0.8;r.lz-=r.lz*ke*0.8;}if(Math.abs(r.to-r.f)<0.004)r.f=r.to;if(r.lx*r.lx+r.lz*r.lz<1e-5)r.lx=r.lz=0;cropWrite(r);}}
+// ---------- a mark on the ground ----------
+// A pale scrape where the rock was rasped, a furrow with its two banks where the sand was ploughed: a few triangles laid on the ground, in the ground's own material and its colour at that
+// place, so the light, the caustics and the grain are the ground's. One mesh and one draw for all of them. A mark grows as it is made; when its place in the pool is wanted, or you have gone, it
+// sinks into the ground it lies on. There was no pool of marks to use: nothing had left one
+const MK_N=Q.tier==='low'?72:208,MK_V=15,MK_I=63,MK={up:0.022,under:-0.03,grow:1.6,sink:5,far:85,pale:[1.34,0.035],sand:1.14,berm:0.055,trough:0.78};
+const MARKS=[];for(let i=0;i<MK_N;i++)MARKS.push({on:0,k:0,x:0,z:0,r:0,to:0,h:0,t:0,own:null,x1:0,z1:0,ax:0,az:0,bx:0,bz:0,rk:0,sh:new Float32Array(8)}); // on: 0 not, 1 there, 2 going; r, to: its size and what that is coming to; h: how far it has come up (0..1)
+let mkI=0,mkLive=0,mkMesh=null;
+function markMesh(){const g=new THREE.BufferGeometry(),N=MK_N*MK_V,at=(n,a,s,q)=>{const b=new THREE.BufferAttribute(a,s,q);g.setAttribute(n,b);};at('position',new Float32Array(N*3),3,false);at('normal',new Float32Array(N*3),3,false);at('aSand',new Uint8Array(N*4),4,true);at('aRock',new Uint8Array(N*4),4,true);
+  g.setIndex(new THREE.BufferAttribute(new Uint16Array(MK_N*MK_I),1));mkMesh=new THREE.Mesh(g,TERRAIN_MAT);mkMesh.frustumCulled=false;mkMesh.castShadow=false;mkMesh.visible=false;scene.add(mkMesh);}
+function markTake(){if(!mkMesh)markMesh();const cx=camera.position.x,cz=camera.position.z;let b=-1,bw=-1;for(let k=0;k<MK_N;k++){const i=(mkI+k)%MK_N,m=MARKS[i];if(!m.on){mkI=(i+1)%MK_N;return i;}if(m.on===2&&m.h>0.15)continue;const dx=m.x-cx,dz=m.z-cz,w=(m.on===2?1e5:0)+(t-m.t)+Math.sqrt(dx*dx+dz*dz)*3;if(w>bw){bw=w;b=i;}}
+  if(b>=0&&MARKS[b].on===1){MARKS[b].on=2;return -1;}return b;} // none to spare: the oldest and furthest begins to go, and this one is not made
+// the ones that are oldest make room before they are wanted
+function markRoom(){let live=0,old=null;for(const m of MARKS)if(m.on===1){live++;if(!old||m.t<old.t)old=m;}if(live>MK_N*0.85&&old)old.on=2;}
+function markTone(i,G,s,n,c,d){const A=mkMesh.geometry.attributes,S=A.aSand.array,R=A.aRock.array,v=(i*MK_V+n)*4,T=G.tone,q=255/SRL.max;for(let k=0;k<3;k++){S[v+k]=clamp((T[k]*c+d)*q,0,255);R[v+k]=clamp((T[k+3]*c+d)*q,0,255);}S[v+3]=255*clamp(s,0,1);R[v+3]=128;}
+function upR(a,i,n){const s=a.itemSize;poolUp(a,i,n,s);}
+function markScrape(c,G,x,z,r){const i=markTake();if(i<0)return -1;const m=MARKS[i],I=mkMesh.geometry.index;markRoom();m.on=1;m.k=0;m.x=x;m.z=z;m.r=r*0.25;m.to=r;m.h=0;m.t=t;m.own=c;m.rk=Math.random()*TAU;for(let k=0;k<7;k++)m.sh[k]=0.72+Math.random()*0.5;
+  const o=i*MK_V;let q=i*MK_I;for(let k=0;k<7;k++){const a=o+1+k,b=o+1+(k+1)%7,e=o+8+k,f=o+8+(k+1)%7;I.array[q++]=o;I.array[q++]=b;I.array[q++]=a;I.array[q++]=a;I.array[q++]=b;I.array[q++]=e;I.array[q++]=b;I.array[q++]=f;I.array[q++]=e;}upR(I,i*MK_I,MK_I);
+  const crop=GRAZE[c.kind]&&GRAZE[c.kind].eats==='crop',hard=crop?1:smooth(0.3,0.6,G.sub),p=lerp(MK.sand,MK.pale[0],hard),d=MK.pale[1]*hard;markTone(i,G,G.sub,0,p,d);for(let k=0;k<7;k++){markTone(i,G,G.sub,1+k,lerp(p,1,Math.random()*0.35),d*0.8);markTone(i,G,G.sub,8+k,1,0);}upR(mkMesh.geometry.attributes.aSand,i*MK_V,MK_V);upR(mkMesh.geometry.attributes.aRock,i*MK_V,MK_V);markWrite(i);return i;}
+function markMore(i,k){const m=MARKS[i];if(m.on===1){m.to*=k;m.t=t;}}
+function markFurrow(c,G,x,z,dx,dz,w,join){const i=markTake();if(i<0)return;const m=MARKS[i],I=mkMesh.geometry.index;markRoom();m.on=1;m.k=1;m.x=G.mx;m.z=G.mz;m.x1=x;m.z1=z;m.ax=join?G.mdx:dx;m.az=join?G.mdz:dz;m.bx=dx;m.bz=dz;m.r=w;m.to=w;m.h=0;m.t=t;m.own=c;for(let k=0;k<6;k++)m.sh[k]=0.65+Math.random()*0.7;
+  const o=i*MK_V;let q=i*MK_I;for(let r=0;r<2;r++)for(let k=0;k<4;k++){const a=o+r*5+k,b=a+1,e=a+5,f=e+1;I.array[q++]=a;I.array[q++]=e;I.array[q++]=b;I.array[q++]=b;I.array[q++]=e;I.array[q++]=f;}while(q<(i+1)*MK_I)I.array[q++]=o;upR(I,i*MK_I,MK_I);
+  for(let r=0;r<3;r++)for(let k=0;k<5;k++)markTone(i,G,Math.min(G.sub,0.3),r*5+k,k===2?(w<0.5&&K_SWEEP(c)?0.62:MK.trough):k===1||k===3?MK.sand:1,0);upR(mkMesh.geometry.attributes.aSand,i*MK_V,MK_V);upR(mkMesh.geometry.attributes.aRock,i*MK_V,MK_V);markWrite(i);}
+function markWrite(i){const m=MARKS[i],A=mkMesh.geometry.attributes,P=A.position.array,N=A.normal.array,o=i*MK_V*3,ox=ORIGIN.x,oz=ORIGIN.z,h=m.h,lift=lerp(MK.under,MK.up,h);
+  const put=(n,x,z,up,nx,nz)=>{const j=o+n*3;P[j]=x-MK_O.x;P[j+1]=groundAt(x,z)+up;P[j+2]=z-MK_O.z;const l=1/Math.sqrt(nx*nx+nz*nz+1);N[j]=nx*l;N[j+1]=l;N[j+2]=nz*l;};
+  const e=0.6,gx=-(groundAt(m.x+e,m.z)-groundAt(m.x-e,m.z))/(2*e),gz=-(groundAt(m.x,m.z+e)-groundAt(m.x,m.z-e))/(2*e);
+  if(m.k===0){put(0,m.x,m.z,lift,gx,gz);for(let k=0;k<7;k++){const a=m.rk+k/7*TAU,s=Math.sin(a),c=Math.cos(a),r=m.r*m.sh[k];put(1+k,m.x+c*r*0.62,m.z+s*r*0.62,lift,gx,gz);put(8+k,m.x+c*r,m.z+s*r,MK.under*0.4,gx+c*0.12,gz+s*0.12);}}
+  else{const b=MK.berm*Math.min(1.5,0.6+m.r*0.7);for(let r=0;r<3;r++){const u=r/2,x=lerp(m.x,m.x1,u),z=lerp(m.z,m.z1,u);let dx=lerp(m.ax,m.bx,u),dz=lerp(m.az,m.bz,u);const l=Math.sqrt(dx*dx+dz*dz)||1;dx/=l;dz/=l;const sx=dz,sz=-dx,w=m.r;
+      const jl=r===2?1:m.sh[r],jr=r===2?1:m.sh[r+2];put(r*5,x-sx*w,z-sz*w,MK.under*0.5,gx-sx*0.35,gz-sz*0.35);put(r*5+1,x-sx*w*0.55,z-sz*w*0.55,lerp(MK.under,b*jl,h),gx,gz);put(r*5+2,x,z,lerp(MK.under,0.012,h),gx,gz);put(r*5+3,x+sx*w*0.55,z+sz*w*0.55,lerp(MK.under,b*jr,h),gx,gz);put(r*5+4,x+sx*w,z+sz*w,MK.under*0.5,gx+sx*0.35,gz+sz*0.35);}}
+  upR(A.position,i*MK_V,MK_V);upR(A.normal,i*MK_V,MK_V);}
+const MK_O={x:0,z:0}; // the place its points are measured from (chunks.js, local origins)
+function updateMarks(dt){if(!mkMesh)return;const cx=camera.position.x,cz=camera.position.z;let n=0,re=false;if(Math.abs(cx-MK_O.x)+Math.abs(cz-MK_O.z)>600){MK_O.x=Math.round(cx/64)*64;MK_O.z=Math.round(cz/64)*64;mkMesh.position.set(MK_O.x,0,MK_O.z);mkMesh.updateMatrixWorld();re=true;}
+  for(let i=0;i<MK_N;i++){const m=MARKS[i];if(!m.on)continue;const dx=m.x-cx,dz=m.z-cz,h0=m.h,r0=m.r;if(m.on===1&&dx*dx+dz*dz>MK.far*MK.far)m.on=2;
+    if(m.on===1){m.h=Math.min(1,m.h+dt/MK.grow);m.r+=(m.to-m.r)*Math.min(1,2.5*dt);if(m.to-m.r<0.002)m.r=m.to;}
+    else{m.h-=dt/MK.sink;if(m.h<=0){m.on=0;m.own=null;const I=mkMesh.geometry.index;I.array.fill(i*MK_V,i*MK_I,(i+1)*MK_I);upR(I,i*MK_I,MK_I);continue;}}
+    n=i+1;if(re||m.h!==h0||m.r!==r0)markWrite(i);}
+  mkLive=n;mkMesh.geometry.setDrawRange(0,n*MK_I);mkMesh.visible=n>0;}
+function updateGrazed(dt){updateCrops(dt);updateMarks(dt);}
 
 // effects.js — the effects list (v11.23, the person's ask): the purely cosmetic systems, each switchable live, on the menu (the word
 // at the bottom right, or e) and in play (e; the pointer is released while the list is open and taken back when it closes). Nothing
