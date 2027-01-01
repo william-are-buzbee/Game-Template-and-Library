@@ -1,0 +1,43 @@
+// test/colours.js — the colour audit's rules (v11.NNN): a colour has its cause in the world. 1. The light through a crest is what a few metres of sea pass: paler where thinner, a turquoise and never a strong mint.
+// 2. On a clear evening the haze along the ray has taken less than the sun has over the sky (e^11.5) at every height, so the disc keeps its brightness to the horizon; in thick air it does not. 3. A low sun's light is the
+// yellow-orange clear air leaves, not red. 4. A cloud is lit from below by pale floors alone: the atoll's sand, none of the first coast's black sand and lava, soft at its edge. 5. A bark has its own colour, no leaf's tint on
+// it, and a wood's barks are one family. 6. An underside is lit by what lies below it: the sea in the column coast's cave, soil on the land, and the one goes over into the other without a step. In --test.
+'use strict';
+const fs=require('fs'),path=require('path'),os=require('os');
+const ROOT=path.join(__dirname,'..');
+const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
+let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
+js+='\nglobal.__C={MIST_P,SKY,camera,uSunG,sunGlare,SUN_R,CREST,SUN_DISC,HAZE,CLOUD_H,CLOUD_T,SKYC,LAG,LAG_N,LAG_DATA,lagGlow,sample,sampleH,WOOD_BARK,woodCols,WOOD_C,BARK_GLSL,BELOW,belowStep,wmFill,WM_N,WM_A,WM_I0,WM_J0,WM_T};';
+const tmp=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'tethys-colours-')),'bundle.js');fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
+const log=console.log;console.log=()=>{};console.warn=()=>{};require('./stub.js');require(tmp);console.log=log;
+const Z=global.__C;let fails=0;const ok=(c,m)=>{log((c?'  ok   ':'  FAIL ')+m);if(!c)fails++;};
+log('colours: the colour audit\'s rules');
+// OKLab: [lightness, chroma, hue in degrees] of a colour as the screen has it
+const lin=v=>v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4),lch=c=>{const r=lin(c[0]),g=lin(c[1]),b=lin(c[2]),l=Math.cbrt(0.4122214708*r+0.5363325363*g+0.0514459429*b),m=Math.cbrt(0.2119034982*r+0.6806995451*g+0.1073969566*b),s=Math.cbrt(0.0883024619*r+0.2817188376*g+0.6299787005*b),
+  A=1.9779984951*l-2.4285922050*m+0.4505937099*s,B=0.0259040371*l+0.7827717662*m-0.8086757660*s;return [0.2104542553*l+0.7936177850*m-0.0040720468*s,Math.hypot(A,B),(Math.atan2(B,A)*180/Math.PI+360)%360];};
+// 1. the crest
+{const C=Z.CREST,thru=d=>C.K.map(k=>Math.exp(-k*d)),foot=lch(thru(C.s[0])),top=lch(thru(C.s[1]));
+  ok(C.s[1]<C.s[0]&&top[1]<foot[1]&&C.s[0]<=C.cap&&C.s[0]<=10,'a crest\'s light crosses '+C.s[1]+' m of sea at its top and '+C.s[0]+' at its foot, and is palest where it is thinnest (chroma '+top[1].toFixed(3)+' and '+foot[1].toFixed(3)+')');
+  ok(top[2]>195&&foot[2]<225&&foot[1]<0.13,'white light comes through it turquoise, hue '+top[2].toFixed(0)+' at the top and '+foot[2].toFixed(0)+' at the foot (a low sun\'s takes it toward sea-green); to v11.498 one green for every sea, hue '+lch([0.16,0.62,0.52])[2].toFixed(0)+' at chroma '+lch([0.16,0.62,0.52])[1].toFixed(2));}
+// 2. the sun's disc in the haze
+{const H=Z.HAZE,tau=(deg,salt)=>H.dens*salt*(Z.CLOUD_H+H.cl*Z.CLOUD_T)/Math.max(Math.sin(deg*Math.PI/180),0.012)+0,D=Z.SUN_DISC.air,clear=[0,0.5,1,3].map(a=>tau(a,1.25)),thick=tau(1,4);
+  ok(clear[0]<Math.log(1e5)&&Math.max(...clear)<(D[0]+D[1])/2,'a clear evening\'s haze takes e^'+clear.map(v=>v.toFixed(1)).join(', e^')+' of the sun at 0, 0.5, 1 and 3 degrees: less than the e^11.5 it has over the sky, so the disc holds (SUN_DISC.air '+D.join(', ')+')');
+  ok(thick>D[1],'air three times as thick takes e^'+thick.toFixed(1)+' at 1 degree, and the sun is the dull orange disc of a hazy evening');
+  const g=(x,z,deg)=>{const y=Math.sin(deg*Math.PI/180),c=Math.sqrt(1-y*y);Z.SKY.eclS=0;Z.camera.position.set(x,8,z);Z.SKY.sun.set(-c*Math.cos(0.17),y,c*Math.sin(0.17));Z.sunGlare(Z.SKY);return Z.uSunG.value;},P0=Z.MIST_P.slice();Z.MIST_P.set([1.12e-4,0.56e-4,0.4e-4,0.25]);const bay=[30,20,3,1,-1].map(d=>g(-18720,9560,d)),beh=[3,1].map(d=>g(36000,-32000,d));Z.MIST_P[0]*=4;Z.MIST_P[1]*=4;const hazy=g(-18720,9560,2);Z.MIST_P.set(P0);
+  ok(bay[0]===0&&bay[1]>0&&bay[2]===1&&bay[3]===1&&bay[4]===0,'over open sea its glare is there from about 24 degrees down to the horizon, and not at 30 or below it ('+bay.map(v=>v.toFixed(2)).join(', ')+')');
+  ok(beh[0]===1&&beh[1]===0,'where a mountain 58 km off stands 2.2 degrees high, unseen in the haze, the glare goes when the sun is behind it');ok(hazy<0.5,'in air four times as thick there is little of it at 2 degrees: '+hazy.toFixed(2));}
+// 3. the low sun's light
+{const k=Z.SKYC.find(e=>e[0]===0.06),h=lch(k[4])[2];ok(h>62&&h<80,'the light of a sun 3.4 degrees up is hue '+h.toFixed(0)+' (clear air leaves 72; to v11.498 '+lch([1,0.62,0.32])[2].toFixed(0)+')');}
+// 4. the floors that light a cloud
+{let at=0,n=0,st=0,m=0,sm=0;for(let x=-2000;x<=2000;x+=100)for(let z=-2000;z<=2000;z+=100){const a=Z.sample(36506+x,-13096+z);if(a.h<-1&&a.h>-24){n++;at+=Z.lagGlow(a);}const b=Z.sample(4985+x,510+z);if(b.h<-1&&b.h>-24){m++;sm+=Z.lagGlow(b);st=Math.max(st,Z.lagGlow(b));}}
+  ok(n>50&&at/n>0.12,'the atoll\'s shallows light the cloud over them: '+(at/n).toFixed(2)+' on the mean of '+n+' points');ok(m>20&&sm/m<0.15*at/n,'the first coast\'s, over black sand and lava, do not: '+(sm/m).toFixed(3)+' on the mean of '+m+' points, '+st.toFixed(2)+' at a pocket of its reefs\' crumbs');
+  const i0=(Z.WM_N>>1)-64;Z.LAG_DATA.fill(7);Z.wmFill(i0,i0+64,i0,i0+64,1);let wrote=0,bad=0;for(let j=0;j<8;j++)for(let i=0;i<8;i++){const k=((i0/8+j)*Z.LAG_N+i0/8+i)*4,x=Z.WM_A+(Z.WM_I0+i0+i*8+0.5)*Z.WM_T,z=Z.WM_A+(Z.WM_J0+i0+j*8+0.5)*Z.WM_T;wrote++;if(Z.LAG_DATA[k]!==Math.round(255*Z.lagGlow(Z.sample(x,z))))bad++;}
+  ok(wrote===64&&bad===0&&i0%8===0,'its map has a texel for every eight of the water map\'s, from the point they share ('+bad+' of '+wrote+' not)');}
+// 5. the bark
+{const B=Z.WOOD_BARK.map(b=>lch(b.bark)),own=Z.WOOD_BARK.every((b,i)=>{const C=Z.woodCols(i);return ['bark','node','shed'].every(k=>C[k].every((v,c)=>v===-b[k][c]));});
+  ok(own&&/vColor\.g<0\.0/.test(Z.BARK_GLSL)&&/instanceColor/.test(Z.BARK_GLSL),'the bark, its nodes and its stubs are colours of their own in every form, and the shader takes the leaves\' tint off them');
+  ok(B.every(b=>b[1]<0.05&&b[2]>70&&b[2]<110),'the four barks are one family: hue '+B.map(b=>b[2].toFixed(0)).join(', ')+', chroma '+B.map(b=>b[1].toFixed(3)).join(', '));}
+// 6. the light from below
+{const S=Z.belowStep,sea=S(2071,1829,0,true),land=S(696,826,0,true);ok(sea>0.5,'in the column coast\'s cave '+(sea*100).toFixed(0)+'% of what lies below is sea');ok(land===0,'in the coast wood none of it is');
+  let w=S(4880,470,0,true),most=0,last=w;for(let f=0;f<60*40;f++){w=S(4880+f/60*6,470+f/60*3,1/60,false);most=Math.max(most,Math.abs(w-last));last=w;}ok(most<0.03&&last>0.5,'walked from the land into the sea at 7 m/s it goes over by '+(most*100).toFixed(1)+'% a frame at the most, to '+(last*100).toFixed(0)+'% sea');}
+log(fails?'colours: '+fails+' FAILED':'colours: all ok');process.exit(fails?1:0);
