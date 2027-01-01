@@ -7,32 +7,34 @@
 //   SHARD=k/n node test/browsers.js  the k-th of n parts: the runs dealt longest first to the part with the least, by their seconds below
 //   DRY=1 …                         the runs it would make, and their seconds, without making them
 // Every run in the part runs even when one fails; exit 1 if any did.
-// test/horizon_page.js runs on a machine of its own (28 Nov 2026): twice in a row on main its part's machine was lost under it (once "the runner
-// has received a shutdown signal" mid-run, once no log at all after 55 minutes), the other parts green. While each run goes the machine's free
-// memory and load are printed every 15 s, and the least free beside its result, so the next loss says whether memory went first. A run that
+// test/horizon_page.js goes first on its machine, a view a machine: twice in a row on main (28 Nov 2026) its part's machine was lost under it (once "the runner
+// has received a shutdown signal" mid-run, once no log at all after 55 minutes), the other parts green, and it was memory. To 31 Dec 2026 each view had its
+// machine to itself, so three of the ten parts stood empty after 5 minutes while the other seven took 33; a view peaks at 1.5 GB now, and what runs after it
+// starts when its browser is gone. While each run goes the machine's free memory and load are printed every 15 s, and the least free beside its result, so the next loss says whether memory went first. A run that
 // hangs is killed and run once more (below).
 'use strict';
 const {spawn}=require('child_process'),path=require('path');
 const {PLACES}=require('./benchpage.js');
 const ROOT=path.join(__dirname,'..');
-// [the script and its arguments, its environment, its seconds on a CI machine, for the dealing: the most of three CI runs of 25 and 26 Dec 2026. The same code takes up to twice as long on one
+// [the script and its arguments, its environment, its seconds on a CI machine, for the dealing: the most of four CI runs of 31 Dec 2026 (pull requests 478, 480, 486 and 487). The same code takes up to twice as long on one
 // machine as on another, and November's figures (motion's high ring 600 s, 1,143 to 1,687 now) had put two of the longest in one part: v11.396's sixth was cancelled at the 45-minute limit, nothing failed]
 // test/sound.js (v11.249): its one-shots, noise and beds in one run (41 s here), then each mix alone — the bench places and the vent (about a minute each
 // here, JOBS 1, once its race's timer was cleared: it held every run open 240 s). Their CI seconds are guesses until a CI run says (gpu.js and
 // horizon_page ran ×4 here's there, boot ×1.6): 200 a mix
 const MIXES=Object.keys(PLACES).filter(n=>n!=='at').concat(['vent']);
-const RUNS=Object.keys(PLACES).map(p=>[['test/gpu.js','--check'],{ONLY:p},400]) // 63 to 437 s
-  .concat([[['test/sound.js','--check'],{ONLY:'shots,noise,beds'},65]],MIXES.map(p=>[['test/sound.js','--check'],{ONLY:'mix',PLACES:p,JOBS:'1'},80]))
-  .concat(['high','low'].flatMap(t=>[[['test/motion.js','--check'],{TIER:t,ONLY:'ring'},t==='high'?1690:390],...(t==='high'?[['deck',1860],['horizon',260],['body',1280],['bars,rise',430]]:[['deck,horizon,body',450],['bars,rise',100]]).map(([o,sec])=>[['test/motion.js','--check'],{TIER:t,ONLY:o},sec])])) // v11.356 (REGRESSIONS.md): the bugs that come back, flown on both tiers; 200 and 250 s here, CI's guessed ×2.5 until a CI run says; v11.359 the body with the deck and the horizon (+110 s here); v11.368 high's three apart: together 1,992 s on CI at v11.367, 38 minutes for their part of 45; v11.392 `rise` with the bars
-  .concat([[['test/flatten.js','--check'],{},100]]) // v11.361 (test/flatten.js): no if that Windows runs both ways but the known ones; a boot a tier, the streaming undrawn as test/gpu.js's (66 s in a session; 90 frames drawn while it streamed passed CI's 450 s)
-  .concat([[['test/boot.js'],{},290],[['test/wcache_page.js'],{},110],[['test/layers_page.js'],{},30],[['test/three187.js'],{},250],[['test/depth_page.js'],{},1110]],[0,1,2].map(k=>[['test/horizon_page.js'],{HZ:String(k)},350,'alone'])); // three187: 211 s on CI on 23 Dec 2026, not November's 93, whose kill at 300 s a slow machine passed twice; horizon_page a view a browser and a machine each (29 Nov 2026: three in one ran a CI machine out of memory)
+const GPU_S={forest:241,atoll:276,open:302,coast:324,wood:219,shore:341,canopy:310,high:343,glide:229,peak:372};
+const RUNS=Object.keys(PLACES).map(p=>[['test/gpu.js','--check'],{ONLY:p},GPU_S[p]||300])
+  .concat([[['test/sound.js','--check'],{ONLY:'shots,noise,beds'},79]],MIXES.map(p=>[['test/sound.js','--check'],{ONLY:'mix',PLACES:p,JOBS:'1'},p==='vent'?1:85]))
+  .concat(['high','low'].flatMap(t=>[[['test/motion.js','--check'],{TIER:t,ONLY:'ring'},t==='high'?1153:377],...(t==='high'?[['deck',1324],['horizon',234],['body',1175],['bars,rise',411]]:[['deck,horizon,body',579],['bars,rise',146]]).map(([o,sec])=>[['test/motion.js','--check'],{TIER:t,ONLY:o},sec])])) // v11.356 (REGRESSIONS.md): the bugs that come back, flown on both tiers; 200 and 250 s here, CI's guessed ×2.5 until a CI run says; v11.359 the body with the deck and the horizon (+110 s here); v11.368 high's three apart: together 1,992 s on CI at v11.367, 38 minutes for their part of 45; v11.392 `rise` with the bars
+  .concat([[['test/flatten.js','--check'],{},220]]) // v11.361 (test/flatten.js): no if that Windows runs both ways but the known ones; a boot a tier, the streaming undrawn as test/gpu.js's (66 s in a session; 90 frames drawn while it streamed passed CI's 450 s)
+  .concat([[['test/boot.js'],{},292],[['test/wcache_page.js'],{},187],[['test/layers_page.js'],{},1],[['test/three187.js'],{},387],[['test/depth_page.js'],{},1380]],[0,1,2].map(k=>[['test/horizon_page.js'],{HZ:String(k)},280,'first'])); // three187: 211 s on CI on 23 Dec 2026, not November's 93, whose kill at 300 s a slow machine passed twice; horizon_page a view a browser and a machine each (29 Nov 2026: three in one ran a CI machine out of memory)
 const SH=/^(\d+)\/(\d+)$/.exec(process.env.SHARD||'');
 if(process.env.SHARD&&!(SH&&+SH[1]>=1&&+SH[1]<=+SH[2])){console.error('SHARD is k/n with 1 <= k <= n, not '+process.env.SHARD);process.exit(1);}
 let mine=RUNS;
-if(SH){const n=+SH[2],load=new Array(n).fill(0),part=new Map(),alone=RUNS.filter(r=>r[3]==='alone');
-  alone.forEach((r,i)=>{if(i<n-1){part.set(r,i+1);load[i]=Infinity;}}); // each in a part of its own, the first parts (while one is left for the rest)
-  for(const r of RUNS.slice().sort((a,b)=>b[2]-a[2])){if(part.has(r))continue;let k=0;for(let i=1;i<n;i++)if(load[i]<load[k])k=i;if(load[k]===Infinity)k=n-1;load[k]+=r[2];part.set(r,k+1);}
-  mine=RUNS.filter(r=>part.get(r)===+SH[1]);}
+if(SH){const n=+SH[2],load=new Array(n).fill(0),part=new Map(),first=RUNS.filter(r=>r[3]==='first');
+  first.forEach((r,i)=>{part.set(r,i%n+1);load[i%n]+=r[2];}); // a part each, and the first thing it runs
+  for(const r of RUNS.slice().sort((a,b)=>b[2]-a[2])){if(part.has(r))continue;let k=0;for(let i=1;i<n;i++)if(load[i]<load[k])k=i;load[k]+=r[2];part.set(r,k+1);}
+  mine=RUNS.filter(r=>part.get(r)===+SH[1]);mine=mine.filter(r=>r[3]==='first').concat(mine.filter(r=>r[3]!=='first'));}
 const name=r=>r[0].join(' ')+(r[1].TIER?' (TIER='+r[1].TIER+')':'')+(r[1].ONLY?' (ONLY='+r[1].ONLY+(r[1].PLACES?' PLACES='+r[1].PLACES:'')+')':'')+(r[1].HZ!==undefined?' (HZ='+r[1].HZ+')':'');
 console.log('browser tests'+(SH?' (part '+SH[1]+' of '+SH[2]+', SHARD)':'')+': '+mine.map(name).join('; '));
 if(process.env.DRY){console.log('  (DRY: the list only; ~'+mine.reduce((a,r)=>a+r[2],0)+' s on CI)');process.exit(0);}

@@ -9,6 +9,7 @@ util
 wcache
 world
 reach
+arrive
 whirl
 region
 ledges
@@ -29,9 +30,12 @@ canyon
 stack
 forms
 oldshore
+lava
+lavafalls
 young
 small
 great
+cabbage
 flowers
 creatures_defs
 audio
@@ -45,6 +49,7 @@ rockfoam
 flight
 player
 atmosphere
+straining
 spout
 bolt
 horizon
@@ -52,6 +57,7 @@ combat
 weapons
 fx
 eating
+grazing
 effects
 worldmap
 creative
