@@ -117,10 +117,10 @@ const SHORE_GLSL=REACH_U+arrGLSL()+'uniform vec4 uShore;float dryK=1.0;\n'+
 // crest goes on, tens of metres long and ragged at every size down to a decimetre; and the streaks, foam the wind has drawn out into lines along its own way (WMO, Beaufort 8: "well-marked streaks").
 // p in the wind's frame, both noises fading to their mean where they are finer than the pixel (fwidth), so far off it is a paler sea, not a glitter.
 // The lace: three ridged noises, each turned off the last and pushed about by a slow one, so no grid shows (a first cut on straight ones was a woven cloth); `c` is how much of the water is covered
-// there, solid where it is high, threads where it is low.
+// there, solid where it is high, threads where it is low. Behind land there is as much of it as of the short waves (arrS, arrive.js; v11.491): in a gale off a lee beach the streaks stood out from the shore, and the wind had had a hundred metres of water to raise them in.
 const GFOAM={cap:[0.61,1.05],most:0.68,streak:0.42,mean:0.05,deep:[0.50,1.75],sky:[0.66,1.10]}; // most: the caps never whole, foam is holes too; deep, sky: the body's light and the mirrored sky's in the troughs and on the crests of a gale's sea (a trough sees its walls for half its sky; light comes through a crest)
 const GFOAM_GLSL='float gn(vec2 p){float w=max(fwidth(p.x),fwidth(p.y));return mix(shNoise(p),0.5,smoothstep(0.4,1.1,w));}float gr(vec2 p){float w=max(fwidth(p.x),fwidth(p.y));return mix(1.0-abs(2.0*shNoise(p)-1.0),0.5,smoothstep(0.4,1.1,w));}\n'+
-  'float galeFoam(vec2 p,float t,float h,float en){float g=clamp(uChop-1.0,0.0,1.0)*en;if(g<0.01)return 0.0;vec2 q=vec2(dot(p,vec2('+WA0.toFixed(5)+','+WA1.toFixed(5)+')),dot(p,vec2('+(-WA1).toFixed(5)+','+WA0.toFixed(5)+')));'+
+  'float galeFoam(vec2 p,float t,float h,float en){float g=clamp(uChop-1.0,0.0,1.0)*en'+(ARR_GL?'*arrS':'')+';if(g<0.01)return 0.0;vec2 q=vec2(dot(p,vec2('+WA0.toFixed(5)+','+WA1.toFixed(5)+')),dot(p,vec2('+(-WA1).toFixed(5)+','+WA0.toFixed(5)+')));'+
   'vec2 w=vec2(shNoise(q*0.11+3.1),shNoise(mat2(0.8,0.6,-0.6,0.8)*q*0.13+9.7))-0.5,q1=q+7.0*w,q2=mat2(0.74,0.67,-0.67,0.74)*(q+3.2*w),q3=mat2(0.26,0.97,-0.97,0.26)*(q+1.6*w);'+
   'float l1=gr(q1*vec2(0.20,0.29)+vec2(-t*0.06,0.0)),l2=gr(q2*0.62+vec2(0.0,t*0.05)),l3=gr(q3*1.9),l=0.42*l1+0.34*l2+0.24*l3;'+
   'float a=gn(q1*vec2(0.052,0.024)+vec2(-t*0.034,t*0.011)),c='+GFOAM.most.toFixed(2)+'*smoothstep('+GFOAM.cap[0].toFixed(2)+','+GFOAM.cap[1].toFixed(2)+',0.75*a+0.55*smoothstep(-0.05,0.65,h)+0.20*gn(q2*0.09-t*0.02));'+
