@@ -399,7 +399,7 @@ function updateHolds(dt){
 // draws the held into the mouth along the grip's own axis. Far from the player nothing is seen and the saw grows on the clock alone
 function holderWork(h,dt,nearP){const a=h.a,b=h.b;
   if(h.swallowT>0){const p=1-h.swallowT/h.swallowD,g=gripOf(a);if(g){h.la[2]=g.at[2]-p*SWALLOW.draw*lengthOf(b)/((a.b.g.scale.x)||1);}return;} // the joint's point on the swallower walks back into its body (in its own frame, unscaled)
-  if(saws(a)){const chain=(specOf(a)||{core:{}}).core.kind==='chain',rate=chain?TUG.hz:SHAKE.hz*Math.sqrt(SHAKE.ref/Math.max(0.5,a.def.size||1));
+  if(saws(a)){const chain=!!lkChain(a.b),rate=chain?TUG.hz:SHAKE.hz*Math.sqrt(SHAKE.ref/Math.max(0.5,a.def.size||1));
     const p0=a.shakeP||0,p1=p0+rate*dt;a.shakeP=p1;if(Math.floor(p1)>Math.floor(p0))h.saw=Math.min(SHAKE.sawMax,h.saw*SHAKE.saw); // a cycle done: the saw sharper
     if(!nearP){a.shakeYaw=0;return;}
     if(chain){const u=p1-Math.floor(p1),q=u/TUG.part;a.shakeYaw=q<1?TUG.yaw*Math.sin(Math.PI*q)*Math.sin(q*TAU*TUG.beats):0;
@@ -451,7 +451,7 @@ function losable(o,pi){if(pi<0)return false;const sp=specOf(o);const p=sp&&sp.pa
 // the part torn off: hidden, struck from the live spec, the body re-derived; a hunter that loses one leaves. quiet: the save putting it back. Returns
 // the part's share of the body's mass (v11.91: the piece is the biter's food; the root's bleeding is cutAt's)
 function losePart(o,pi,by,at,quiet){const live=liveSpec(o);if(!live)return 0;const p=live.parts[pi];if(!p||p.lost)return 0;p.lost=true;(o.lost||(o.lost=[])).push(pi);
-  const r=o.b.built[pi];if(r){if(r.nodes)for(const m of r.nodes)m.visible=false;if(r.rig){r.rig.mesh.visible=false;for(const c of r.rig.chains)c.gone=true;}}
+  const r=o.b.built[pi];if(r){if(r.nodes)for(const m of r.nodes)m.visible=false;if(r.rig){r.rig.mesh.visible=false;for(const c of r.rig.chains)c.gone=true;}if(r.lk)for(const c of r.lk)c.gone=true;}
   const m0=liveMass(o);rederive(o);const share=Math.max(0,(m0-o.liveMass)/(o.fullMass||m0||1));if(quiet)return share;at=at||o.pos;hitFx(o,by,at,20);thump(0.5,100,45,o===player?null:at,1,0.08);
   if(o===player)hurtPlayer(0,null);else{o.lastHurt=t;if(o.def.role==='hunter'||o.def.role==='ambush'){dropTarget(o);o.state='flee';o.fleeT=LOSE.flee;o.dread=by||null;}} // dread (v11.228): what it flees — the biter, not the player whoever it was
   return share;}

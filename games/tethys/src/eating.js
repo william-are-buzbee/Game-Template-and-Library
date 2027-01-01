@@ -41,7 +41,7 @@ function slicesOf(A,ax,N){const u=ax===0?1:0,w=ax===2?1:2;let z0=Infinity,z1=-In
 // how a dead one of its build hangs in the water (p0, its nose up or down; r0, over on which side) and may lie on the ground (rolls). Its kind's, made once
 const HULL=new WeakMap();
 function hullOf(c){const b=c.b,key=b.body.geometry,h0=HULL.get(key);if(h0)return h0;const spec=specOf(c),core=spec.core.kind,cl=spec.clade,N=9;let H;
-  if(core==='chain'){const q=b.rigs[0].chains[0],r=q.rr[1]||q.rr[0]||0.2;H={N:3,z:[-r,0,r],a:[r,r,r],b:[r,r,r],cy:[0,0,0],box:0,am:r,bm:r,r:r,L:spec.core.L||8,Lc:r*3,R:r*2,zm:0,rolls:[HPI,-HPI],p0:-0.5,r0:HPI,chain:true};HULL.set(key,H);return H;}
+  if(lkChain(b)){const q=lkChain(b),r=q.rr[1]||q.rr[0]||0.2;H={N:3,z:[-r,0,r],a:[r,r,r],b:[r,r,r],cy:[0,0,0],box:0,am:r,bm:r,r:r,L:spec.core.L||8,Lc:r*3,R:r*2,zm:0,rolls:[HPI,-HPI],p0:-0.5,r0:HPI,chain:true};HULL.set(key,H);return H;}
   const A=facesOf(b,spec,k=>k==='core'||k==='shell'||k==='plates'||k==='valves'&&core!=='shield'),S=slicesOf(A,2,N);let m=0,R=0,vb=0,va=0;
   for(let k=0;k<N;k++){const z=S.z0+(k+0.5)*S.dz;if(Math.max(S.a[k],S.b[k])>Math.max(S.a[m],S.b[m]))m=k;R=Math.max(R,len3(z,S.a[k]+Math.abs(S.ca[k]),S.b[k]+Math.abs(S.cb[k])));va+=S.a[k];vb+=S.b[k];}
   const L=Math.max(0.05,S.z1-S.z0),shell=b.cover[0]==='shell'&&cl==='ringmouths',cone=shell&&spec.parts.some(p=>p.kind==='shell'&&p.style==='cone'),legs=spec.parts.some(p=>p.kind==='legs');
@@ -137,7 +137,7 @@ function limpSeat(c){const C=c.corpse,b=c.b;C.seat=true;C.skin=true;if(!b.rigs)r
 function limpStep(c,dt){const C=c.corpse,b=c.b,H=C.H,s=C.s;if(!b.rigs)return;const g=c.g,p=c.pos;g.position.copy(p);g.updateMatrix();const e=g.matrix.elements,sub=c.sub;
   const hold=clamp(1-C.ease,0,1),vt=LIMP.arm*C.vt+0.05,kd=LIMP.armD*(0.15+0.85*sub),gA=GRAV*(1-sub)+vt*LIMP.armD*sub,kw=Math.min(1,kd*dt),cu=c.cur,wx=cu?cu.x*(C.ground?0.5:1):0,wz=cu?cu.z*(C.ground?0.5:1):0,lim=1.2*dt+0.006,far=C.len>4;let top=0;
   const fx=e[8]/s,fy=e[9]/s,fz=e[10]/s,z0=H.z[0]*s,z1=H.z[H.N-1]*s,rb=H.chain?0:Math.min(H.am,H.bm)*s*0.8,near=p.y-H.R*s-C.len<C.g0+2;
-  for(const rig of b.rigs){if(!rig.mesh.visible)continue;for(const q of rig.chains){const P=q.pts,V=q.vel,R=q.restL,n=q.n,body=H.chain&&rig===b.rigs[0];
+  for(const rig of b.rigs){if(!rig.mesh.visible)continue;for(const q of rig.chains){const P=q.pts,V=q.vel,R=q.restL,n=q.n,body=H.chain&&rig===b.rigs[0];if(q.of!==null&&q.sign<0)lkRoot(q,e,s); // what hangs from the end of it (longback.js)
       P[0]=e[0]*R[0]+e[4]*R[1]+e[8]*R[2]+e[12];P[1]=e[1]*R[0]+e[5]*R[1]+e[9]*R[2]+e[13];P[2]=e[2]*R[0]+e[6]*R[1]+e[10]*R[2]+e[14];
       if(q.mouth||q.gone||!V){for(let i=3;i<=n*3;i+=3){P[i]=e[0]*R[i]+e[4]*R[i+1]+e[8]*R[i+2]+e[12];P[i+1]=e[1]*R[i]+e[5]*R[i+1]+e[9]*R[i+2]+e[13];P[i+2]=e[2]*R[i]+e[6]*R[i+1]+e[10]*R[i+2]+e[14];}continue;}
       const gv=body?C.vt*LIMP.armD*sub+GRAV*(1-sub):gA,h=n>>1,gr=near?C.g0-(C.nx*(P[0]-p.x)+C.nz*(P[2]-p.z))/Math.max(C.ny,0.2):0,gh=near?groundAt(P[h*3],P[h*3+2]):0,gt=near?groundAt(P[n*3],P[n*3+2]):0;let ux=e[8]*(R[3]-R[0]),uy=0,uz=0;
@@ -200,7 +200,7 @@ function mealOf(c){const b=c.b,key=b.body.geometry;let M=MEALS.get(key);if(M)ret
   {let n=0;for(const q of armN)n+=q[1];const per=Math.max(1,Math.ceil(n/8));for(const q of armN)for(let j=0;j<q[1];j+=per)put('arm',SHARE.arms*Math.min(per,q[1]-j)/n,q[0],j,null),S[S.length-1].n=Math.min(per,q[1]-j);}
   const bones=cl==='drifters'?0:SHARE.bones,left=Math.max(0.3,1-used-bones),k0=(1-bones-left)/Math.max(1e-6,used);for(const s of S)s.w*=k0; // many legs cannot take the trunk's share
   const n=clamp(Math.round(left/SLICE),5,12);let sl=null,dir=1,A=null;
-  if(core==='chain'){const q=b.rigs[0].chains[0];for(let i=0;i<q.n-1;i++)put('link',left/(q.n-1),0,q.n-1-i,null);}
+  if(lkChain(b)){const q=lkChain(b);for(let i=0;i<q.n-1;i++)put('link',left/(q.n-1),0,q.n-1-i,null);}
   else{A=facesOf(b,spec,k=>k==='core');const ax=core==='bell'||core==='float'?1:2;sl=slicesOf(A,ax,14);const shell=b.cover[0]==='shell'&&cl==='ringmouths';dir=shell?-1:1;
     for(let i=1;i<=n;i++){const v=i/n*(cl==='drifters'?1:shell?0.94:0.84),f=dir>0?v:1-v;let j=0;while(j<13&&sl.vol[j+1]<f)j++;const z=sl.z0+sl.dz*(j+clamp((f-sl.vol[j])/Math.max(1e-6,sl.vol[j+1]-sl.vol[j]),0,1));put('cut',left/n,i,0,null);S[S.length-1].z=z;}} // the volume, not the length, in equal slices: the last sixth or so is the head
   if(bones)put('bones',bones,0,0,null);
@@ -222,7 +222,7 @@ function nextLimb(o,c){const C=c.corpse,M=C.M,W=c.g.matrix.elements;let b=-1,bd=
     if(s.p)d=len3(W[0]*s.p[0]+W[4]*s.p[1]+W[8]*s.p[2]+W[12]-BP.x,W[1]*s.p[0]+W[5]*s.p[1]+W[9]*s.p[2]+W[13]-BP.y,W[2]*s.p[0]+W[6]*s.p[1]+W[10]*s.p[2]+W[14]-BP.z);
     else if(C.seat){const q=c.b.rigs[s.i].chains[s.j],k=Math.min(q.n,2)*3;d=len3(q.pts[k]-BP.x,q.pts[k+1]-BP.y,q.pts[k+2]-BP.z);}if(d<bd){bd=d;b=i;}}return b;}
 // a link of a body that is one chain (the eel): the flesh off it and the backbone left, the same links thinner and pale
-function linkBone(c,k){const rig=c.b.rigs[0],q=rig.chains[0],id=q.base+k,SG=rig.sg,L=rig.lo,col=rig.geo.attributes.color.array;for(let v=0;v<SG.length;v++)if(SG[v]===id){const i=v*3;L[i]*=0.22;L[i+1]*=0.22;col[i]=BONE[0];col[i+1]=BONE[1];col[i+2]=BONE[2];}rig.geo.attributes.color.needsUpdate=true;q.rr[k]*=0.3;}
+function linkBone(c,k){const rig=c.b.rigs[0],q=rig.chains[0],id=q.base+k,SG=rig.sg,L=rig.lo,col=rig.geo.attributes.color.array;for(let v=0;v<SG.length;v++)if(SG[v]===id){const i=v*3;L[i]*=0.22;L[i+1]*=0.22;col[i]=BONE[0];col[i+1]=BONE[1];col[i+2]=BONE[2];}rig.geo.attributes.color.needsUpdate=true;q.rr[k]*=0.3;if(rig.flat!==null)rig.flat=lkPoints(rig);if(k===q.n-1)for(const h of rig.chains)if(h.of===q&&h.sign<0){h.gone=true;h.grow=-1/Math.max(1,h.n-1);}} // the lashes go with the link they hang from, and leave no stump
 // ---------- the cut ----------
 // a mesh to hold a body that has been eaten into: one of CUT_SLOTS, its arrays kept and only ever made longer; the furthest body gives its up when all are held
 function cutSlot(c){let s=null;for(const q of CUTS)if(q.own===c||!q.own||q.own.gone||q.own.b.body.geometry!==q.geo){s=q;break;}

@@ -588,7 +588,7 @@ function labOnInput(e) {
     if (v === 'lathe') {
       lab.spec.core.prof = FIN_PROF.map(p => p.slice());
     }
-    if (v === 'chain') lab.spec.core.beat = [2.2, 0.8];
+    if (v === 'chain' || v === 'longback') lab.spec.core.beat = [2.2, 0.8];
     if (v === 'bell') lab.spec.core.beat = [1.6, 0];
     // v11.70: what the last core's parts leave behind — a part the new core is itself (a tail under a chain body: two tails) or that has no style standing on it goes; a style that cannot stand there (withdraw off the shelled body) becomes the first that can
     const cl=lab.spec.clade,n0=lab.spec.parts.length;lab.spec.parts=lab.spec.parts.filter(p=>!PARTS[p.kind]||stylesFor(p.kind,cl,v).length>0);
