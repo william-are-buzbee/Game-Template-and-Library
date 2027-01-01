@@ -87,7 +87,7 @@ console.log('the cone');
     const say=W.map(w=>w.a+'°: '+f1(w.o)+'° ('+f1(w.base)+' at rest)').join(', ');
     // v11.NNN: a bundle of arms leans half way from the body's axis to where the prey is, to the cone's edge at most (arms.js AG.b): 18° for a cone of 37°. The old ortho's eight lay up to 68° out at rest and never showed it, lean and all under 40°; the new one's lie within 28°
     const lean=k==='ridge'?0:Math.acos(0.8)*DEG/2;
-    check(W.every(w=>w.o<=Math.max(66,w.base+3))&&(k==='ridge'||W[2].o<=W[2].base+lean+8)&&W[3].o<=W[3].base+lean+8&&W[3].on===0&&(k==='ridge'||W[0].on>0),'the furthest an arm of the '+k+' goes from its axis, the prey in reach at '+say);}}
+    check(W.every(w=>w.o<=Math.max(66,w.base+3))&&(k==='ridge'||W[2].o<=W[2].base+lean+8)&&W[3].o<=W[3].base+lean+8&&W[2].o<=55&&W[3].o<=55/* and that far out from straight ahead at the most, however flat they lie at rest */&&W[3].on===0&&(k==='ridge'||W[0].on>0),'the furthest an arm of the '+k+' goes from its axis, the prey in reach at '+say);}}
 // ---- the hull drawn out by a strike or a spurt (fx.js bodyPose): the roots go with it, or the head slides over its own mouthparts ----
 {clearAll();const L=[];for(const k of ['ridge','ortho','eel','lurker']){const c=X.spawn(X.chunkAt(AX,AZ),k,X.V3(AX,-15,AZ),Math.random,{ent:-1});c.vel.set(0,0,2);const at=sq=>{c.anim(5,0,c.st);c.roll=c.rollV=0;c.sq=sq;c.lastSpd=2;c.spd=2;X.bodyPose(c,1e-3,0);return [arms(c).map(q=>q.restL[2]),c.b.frame.scale.z];},[z0,k0]=at(0),[z1,k1]=at(0.2);
     L.push([k,Math.max(...z0.map((z,i)=>Math.abs(z*k1/k0-z1[i])))*c.g.scale.x,k1]);X.removeCreature(c);}

@@ -5133,9 +5133,10 @@ const SPECS = {
       {kind: 'limb', style: 'finger', x: 0.15, y: -0.25, z: 4.2, yaw: 24, pitch: -24, len: 0.42, w: 0.1, curl: 0.35}
     ],
     hit: [
-      {a: [0, 0, 1.4], b: [0, 0, 3.2], r: 0.6},
-      {a: [0, 0, -3.9], b: [0, 0, 1.4], r: 0.32, own: 'shell'}, // the twisted half: a third over the cone's own, for the corkscrew
-      {a: [0, 0, 3.2], b: [0, 0, 4.1], r: 0.53}
+      {a: [0, 0, 1.3], b: [0, 0, 3.1], r: 0.68}, // the shell in three, each near the last one's width: with two, a claw landed on the thick one where the thin one was nearer
+      {a: [0, 0, -1.1], b: [0, 0, 1.3], r: 0.56, own: 'shell'},
+      {a: [0, 0, -4], b: [0, 0, -1.1], r: 0.36, own: 'shell'}, // the twisted half: over the cone's own, for the corkscrew
+      {a: [0, 0, 3.1], b: [0, 0, 4.1], r: 0.53}
     ],
     behaviour: {role: 'hunter'}
   },
@@ -5180,8 +5181,9 @@ const SPECS = {
       }
     ],
     hit: [
-      {a: [0, 0, -0.2], b: [0, 0, 3.4], r: 0.75},
-      {a: [0, 0, -8], b: [0, 0, -0.2], r: 0.35, own: 'shell'},
+      {a: [0, 0, 0], b: [0, 0, 3.4], r: 0.77},
+      {a: [0, 0, -3.5], b: [0, 0, 0], r: 0.54, own: 'shell'},
+      {a: [0, 0, -8.2], b: [0, 0, -3.5], r: 0.27, own: 'shell'},
       {a: [0, 0, 3.4], b: [0, 0, 4.4], r: 0.66}
     ],
     behaviour: {role: 'ambush'}
@@ -5273,8 +5275,9 @@ const SPECS = {
       }
     ],
     hit: [
-      {a: [0, 0, -0.3], b: [0, 0, 3.4], r: 0.58},
-      {a: [0, 0, -6.1], b: [0, 0, -0.3], r: 0.28, own: 'shell'},
+      {a: [0, 0, 0.1], b: [0, 0, 3.4], r: 0.6},
+      {a: [0, 0, -2.9], b: [0, 0, 0.1], r: 0.42, own: 'shell'},
+      {a: [0, 0, -6.4], b: [0, 0, -2.9], r: 0.2, own: 'shell'},
       {a: [0, 0, 3.4], b: [0, 0, 4.3], r: 0.5}
     ],
     behaviour: {role: 'ambush'}
