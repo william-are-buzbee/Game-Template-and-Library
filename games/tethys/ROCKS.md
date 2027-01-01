@@ -223,7 +223,7 @@ Of the three live volcanoes one has all three, on one arm of its two. The big is
 
 1. **From over the sea:** pale milk on dark water, three places with a bright head each and a trail that thins down the current for 60 to 150 m. There is no edge to it, and it is not foam: it is part of the water's own colour, under its shine. Over a mouth the face is domed a little, by its slope alone.
 2. **Under the sea:** a column of milk from each great mouth up to the face, widening as it climbs, billowing; the milk lying under the face, with the light in it; short pale columns over the middling mouths that give out on the way; and strings of bubbles over all of them.
-3. **On the ground:** a skin of low flakes, crust, white mats or black chips by the heat; the mouths, low bosses with a dark throat; blocks of loosened lava, black, with the crust on what of them looks up.
+3. **On the ground:** a skin of low flakes, crust or white mats by the heat; the mouths, low bosses with a dark throat; blocks of loosened lava, black, with the crust on what of them looks up.
 
 **One flow moves all of it** (`ventFlow`): the steady current along the shore, the tide's stream, and the wind's drag on the top. So the columns lean the way the trails go, and both turn with the tide.
 
