@@ -94,7 +94,7 @@ function lagoonM(x,z,floor,top){const L=LAGM,d=top-floor,b=L.bA*clamp(d/40,0.3,1
   let k=smooth(lo,lo+0.12,q);const kr=smooth(1-L.ret.w,1-L.ret.w*0.3,rt)*smooth(L.ret.lo,L.ret.lo+0.15,q);if(kr>k)k=kr;const bk=LGR[1],P=PR.back;let t=top-2-6*(1-q);if(bk>0&&!PR_OLD){const lb=lerp(P[2],P[1],bk),kb=smooth(lb,lb+P[3],fbm(x*P[0]+9.1,z*P[0]+53.7,2));if(kb>k){k=kb;t=top;}}const h=reefUp(x,z,floor,t,k),up=LGR[0];
   const hole=floor-lagoonF(x,z,floor,-1e9);LGR[0]=hole>0?0:up;return hole>0?Math.min(h,floor)-hole:h;} // the blue holes lagoonF's (its knolls none with top −1e9)
 const CARB={base:-1000,A:30,sp:320,k:0.75};
-// A reef's islets (v11.NNN; the person, 1 Jan 2027, of the view from above: "the small land masses in the east while zoomed in, it looks really odd, like little white squares and such"). To v11.498 a rim at the sea's
+// A reef's islets (v11.503; the person, 1 Jan 2027, of the view from above: "the small land masses in the east while zoomed in, it looks really odd, like little white squares and such"). To v11.498 a rim at the sea's
 // level was a noise of 50 m from 1 m under it to 6 over: crumbs of 20 to 60 m that stood a metre or two out of a tide of 4. Earth's are motus: the storms break the reef's outer edge and heap it up behind, on the side
 // the waves strike, over the highest tide; a ridge along the sea and lower ground behind it, a kilometre or so long and a hundred metres or two across, narrow channels (hoa) between one and the next, and the bare flat
 // before them, dry at low water. h: the ridge over the reef's top, the ground behind it, m (the tide's highest is TIDE_A1); rg: the ridge, from the edge in, and its half width, m; bch: the beaches' breadth, m; len: the noise
