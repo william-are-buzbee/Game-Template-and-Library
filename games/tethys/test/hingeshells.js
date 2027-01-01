@@ -57,6 +57,7 @@ console.log('the den');
   check(k>=0&&!!w.den,'a lash out of its hours rests in cover and keeps it as its den'+(w.den?' ('+w.den.distanceTo(w.home).toFixed(1)+' m from where it was)':''));
   if(w.den){const den=w.den.clone();frames(60*30,()=>{P.pos.set(SX+200,SH+6,SZ);hold();});
     check(X.inDen(w)&&X.coverOf(w)===1,'it lies in its den, covered there (cover '+X.coverOf(w).toFixed(2)+')');
+    den.copy(w.den); // v11.NNN: the one it lies in: a rock on its way makes the place it came to its den
     w.state='wander';w.pos.set(den.x+15,den.y+2,den.z);w.vel.set(0,0,0);w.scanT=0;w.covT=-9;
     const k2=frames(60*30,()=>{P.pos.set(SX+200,SH+6,SZ);hold();return w.state==='rest'&&X.inDen(w);});
     check(k2>=0&&w.den.distanceTo(den)<1e-6,'put 15 m off, at its next rest it goes back to the same den ('+(k2/60).toFixed(0)+' s)');}

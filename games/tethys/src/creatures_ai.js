@@ -603,7 +603,7 @@ function restStep(c,dt){const d=c.def,m=d.rest,p=c.wander;
     seek(c,q,Math.min(d.speed*HOVER.go,0.3+c.pos.distanceTo(q)*0.5),dt,1.2,d.speed*(d.cruiseF||0.45));return;} // v11.278: against the current at up to its cruise (HOVER)
   const dx=p.x-c.pos.x,dz=p.z-c.pos.z,far=Math.sqrt(dx*dx+dz*dz);
   if(far>REST.arrive){c.sink=1;const w=Math.min(d.speed*REST.go,0.4+far*0.5);c.wanderT=(c.vel.x*dx+c.vel.z*dz)/far<w*slowOf(c)*0.25?c.wanderT+dt:0;
-    if(c.wanderT>LIE.stuck){c.wanderT=0;p.set(c.pos.x,groundAt(c.pos.x,c.pos.z)+lieAt(c),c.pos.z);} // v11.481: stopped on its way (to v11.480 one with a rock between it and its cover leant on the rock, off the ground, all its rest): it lies down where it is
+    if(c.wanderT>LIE.stuck){c.wanderT=0;p.set(c.pos.x,groundAt(c.pos.x,c.pos.z)+lieAt(c),c.pos.z);if(c.den)c.den.copy(p);} // v11.481: stopped on its way (to v11.480 one with a rock between it and its cover leant on the rock, off the ground, all its rest): it lies down where it is, and v11.NNN that is its den: to then its den stayed behind the rock, and it lay out of it, uncovered, and went at the rock again the next day (one in 25)
     seek(c,p,w,dt,1.2);return;}
   c.sink=m==='bury'?REST.bury:1;const k=Math.min(1,2*dt);c.vel.x-=c.vel.x*k;c.vel.z-=c.vel.z*k;c.vel.y+=(Math.max(-LIE.down,(p.y-c.pos.y)*0.8)-c.vel.y)*k;}
 // ---------- the lie (v11.481; the person, 31 Dec 2026: animals "laying face down in the dirt on the ground … a sleeping animation? Or a bug?") ----------
