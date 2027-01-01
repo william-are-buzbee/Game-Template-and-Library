@@ -1202,6 +1202,12 @@ function applyFog(above){ // above: the camera's medium (v11.185: nothing here r
 function eyeStep(e,eT,dt){return e+(eT-e)*(1-Math.exp(-dt/(eT>e?NIGHT_EYE.open:NIGHT_EYE.close)));}
 let eyeSnap=true; // the next frame sets the eye at once (boot, a load, a skip)
 function eyeK(L){return clamp(Math.pow(NIGHT_EYE.ref/(L>1e-3?L:1e-3),NIGHT_EYE.k),1,NIGHT_EYE.max);} // L>1e-3, not Math.max: a NaN light gives the cap, never a NaN in every fragment
+// What lights an underside in the air (v11.NNN, the colour audit): what lies below. To v11.498 it was sunlit soil everywhere (AIR.hemiGround), the roof of a cave with the sea for its floor too, which was olive. Over water it is
+// the sea's own light from below (the water here, as UPWELL has it, × `own`) and the sky and the sun it mirrors up (`mir`), the two added as light is (these are the screen's numbers: `g` its curve). How much of the ground round the player
+// is water: sixteen points within R m, one asked a frame, eased over `tau` s
+const BELOW={R:40,tau:0.6,own:1.35,mir:[0.20,0.27,0.31],g:2.2},belowS=new Uint8Array(16),belowC=[0,0,0];let belowI=0,belowN=0,belowW=0;
+function belowAsk(x,z){const i=belowI,a=i*2.39996,r=BELOW.R*Math.sqrt((i+0.5)/16),w=sampleH(x+Math.cos(a)*r,z+Math.sin(a)*r)<TIDE?1:0;belowN+=w-belowS[i];belowS[i]=w;belowI=(i+1)&15;}
+function belowStep(x,z,dt,snap){if(snap)for(let i=0;i<16;i++)belowAsk(x,z);else belowAsk(x,z);belowW+=(belowN/16-belowW)*(snap?1:1-Math.exp(-dt/BELOW.tau));return belowW;}
 const MED_T=0.25,SKY_NEAR=1.5;let medK=0; // SKY_NEAR (v11.42): how far under the wave the camera can be with the sky still drawn; deeper the surface's underside covers it (through its alpha the sky would tint the mirror — WATER.md B makes that the window)
 const amC=[0,0,0],seaFogC=new THREE.Color(),airFogC=new THREE.Color(),hemiSea=new THREE.Color(),hemiSeaG=new THREE.Color(),hemiAir=new THREE.Color(),hemiAirG=new THREE.Color();
 function updateAtmosphere(dt){
@@ -1240,7 +1246,7 @@ function updateAtmosphere(dt){
   // the ambient. Air: the sky's — the approved noon pair scaled by the sky's light and coloured by it, the sun (or the moon) as the
   // key. Water: the water's — sky = the veil colour lifted, ground = the same colour dimmed (upwelling light — undersides seen from
   // below, the pads of the canopy above all, read as water-dark rather than black)
-  hemiAir.copy(FX.warm?hemiSkyW:hemiSkyA).multiplyScalar(Math.pow(K.skyL,0.85)).multiply(skyT2.setRGB(K.tintS[0],K.tintS[1],K.tintS[2]));hemiAirG.copy(hemiGroundA).multiplyScalar(K.skyL).multiply(skyT2.setRGB(tint[0],tint[1],tint[2])); // v11.172: the air's fill is the sky's light (tintS), the ground's bounce the sun's and the sky's (tint)
+  hemiAir.copy(FX.warm?hemiSkyW:hemiSkyA).multiplyScalar(Math.pow(K.skyL,0.85)).multiply(skyT2.setRGB(K.tintS[0],K.tintS[1],K.tintS[2]));hemiAirG.copy(hemiGroundA);if(above){const w=belowStep(player.pos.x,player.pos.z,dt,snap||snapE);if(w>0){const g=BELOW.g;for(let i=0;i<3;i++)belowC[i]=Math.pow(Math.pow(BELOW.mir[i],g)+Math.pow(wmHere[i]*bw*UPWELL[i]*BELOW.own,g),1/g);hemiAirG.lerp(skyT2.setRGB(belowC[0],belowC[1],belowC[2]),w);}}hemiAirG.multiplyScalar(K.skyL).multiply(skyT2.setRGB(tint[0],tint[1],tint[2])); // v11.172: the air's fill is the sky's light (tintS), the ground's bounce the sun's and the sky's (tint)
   hemiSea.copy(seaFogC).multiplyScalar(1.8);hemiSeaG.copy(seaFogC).multiplyScalar(SEA_FOG.ground);
   hemi.intensity=lerp(glowK(player.pos.y,df),FX.warm?ABOVE.fill:0.85,k)*LI;hemi.color.copy(hemiSea).lerp(hemiAir,k);hemi.groundColor.copy(hemiSeaG).lerp(hemiAirG,k); // v11.175: the air's fill (ABOVE, `warm sun`); v11.219: the colours after it again — v11.175's comment had swallowed them, so the fill kept its first colours
   const sunSea=(0.9+0.2*Math.sin(t*2.3)+0.1*Math.sin(t*3.9))*1.2*K.lumLw; // the surface value: the shader scales it by the daylight at the lit point (scene.js, sun-by-depth)
