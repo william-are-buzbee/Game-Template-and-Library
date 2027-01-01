@@ -312,14 +312,14 @@ function startHold(a,b,hit,dp,eat){ // hit (v11.NNN, weapons.js WH): where a dra
   const edge=edgeOf(a),cover=coverAt(b,ci); // what the hold is on and what the edge can do there (v11.54; v11.93: the ratio k, the saw the shake works up)
   const h={a:a,b:b,K:K,kind:g.kind,la:hit?worldToLocal(a,wb,[0,0,0]):g.at.slice(),lb:lb,len:reach0,biteT:K.cd,load:0,pull:0,t:0,ci:ci,edge:edge,cover:cover,k:thruK(a,b,ci,cover),saw:1,thru:'',calm:0,tear:0,swallowT:0,swallowD:0,pinned:false,stingT:stings(b)&&(g.kind==='jaw'||g.kind==='arms')&&massOf(a)<STING.mass*massOf(b)?STING.t:0,placed:false,bit:false,near:!!hit,doom:false,dp:dp===undefined?-1:dp,fix:hit&&b!==player?wpnLay(a,b):null,wpn:claw?a.wpn:null,eat:eat||0,at:V3().copy(hit?wa:wb)}; // the states (v11.55): subdued by the stamina (v11.93) unless the held tears free; a spined slowblood stings the mouth or arms on it
   h.thru=thruOf(a,b,ci,cover);
-  if(h.fix)b.clasp=true; // in a drawn weapon it keeps the way it lay when it was taken (weapons.js wpnFix), and what carries it along does not turn it
+  if(h.fix||eat&&g.kind==='arms'&&b!==player)b.clasp=true; // in a drawn weapon it keeps the way it lay when it was taken (weapons.js wpnFix), and what carries it along does not turn it; in a pair of catchers too (v11.NNN: it turned end for end there, and was drawn into the head)
   holds.push(h);a.hold=h;b.held=(b.held||0)+1;impact(a,b);
   if(eat){h.biteT=1e9;hitFx(b,a,h.at,3);return h;} // the mouth has it when it is there
   if(h.wpn&&h.wpn.rig&&a!==player){h.biteT=0.1;h.doom=fatal(h);if(h.doom)h.biteT=CLAMP;hitFx(b,a,h.at,3);thump(0.3,90,40,b===player?null:wb,0.8,0.06);return h;} // whips cut nothing: the first bite is the mouth's, when they have brought it there (updateHolds)
   if(g.kind==='arms')thump(0.3,90,40,b===player?null:wb,0.8,0.06);else if(a!==player&&fatal(h)){h.doom=true;h.biteT=CLAMP;thump(0.45,80,35,b===player?null:wb,1,0.08);}else afterBite(h,biteOn(h,false)); // the clamp is a jaw's or claws' first bite (v11.91: through the covering or a bruise); the arms only take hold
   return holds.indexOf(h)>=0?h:null;
 }
-function releaseHold(h){const k=holds.indexOf(h);if(k<0)return;holds.splice(k,1);if(h.a.hold===h)h.a.hold=null;h.b.held=Math.max(0,(h.b.held||0)-1);if(h.a!==player&&h.kind==='arms')h.a.grab=null;h.a.shakeYaw=0;if(h.fix)h.b.clasp=false;} // the head stops shaking (creatures_ai.js, fx.js read them)
+function releaseHold(h){const k=holds.indexOf(h);if(k<0)return;holds.splice(k,1);if(h.a.hold===h)h.a.hold=null;h.b.held=Math.max(0,(h.b.held||0)-1);if(h.a!==player&&h.kind==='arms')h.a.grab=null;h.a.shakeYaw=0;if(h.fix||h.eat&&h.kind==='arms')h.b.clasp=false;} // the head stops shaking (creatures_ai.js, fx.js read them)
 function releaseAll(o){for(let i=holds.length-1;i>=0;i--){const h=holds[i];if(h.a===o||h.b===o)releaseHold(h);}}
 // the AI's bite (creatures_ai.js landBite): a hunter within reach of its prey. Forage dies at the touch as before; something that can
 // fight is taken hold of, and the hold does the biting from here; a body with nothing to hold with (none placed) bumps it
