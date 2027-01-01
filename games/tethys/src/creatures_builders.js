@@ -200,14 +200,21 @@ function mouthArms(g,pal,z,r,len,n,w,segs,capG){ // capG: where the cap goes (th
 }
 // the petals' nose cap and the dark mouth at its centre, seen open (the mouth style `hole` alone, v11.256: its petals placed as appendages)
 function mouthCap(parent,pal,z,r,len){const m=new THREE.Mesh(merge([part(G.sph(r*1.12,8,6),0,0,z-r*0.15,pal.top,{s:[1,1,0.62],c2:pal.belly}),part(G.sph(r*0.55,6,5),0,0,z+len*0.18,pal.mouth||pal.band,{s:[1,1,0.6]})]),MAT);m.userData.still=true;parent.add(m);} // still: the ring's hook does not move it, so it may hold (creatures_spec.js the seat, v11.478)
-// Three fins at 120° (one dorsal at a0=HPI, two ventro-lateral) at z on a body of radius R, each hgt tall and len long, swept
+// A slowblood's fin (v11.NNN; the person, 1 Jan 2027: no "square fins"; of two drawn for the slowbloods they took the webbed one): skin on three rays. Root at y 0, tip at h, its chord along z (ahead +, len at the root), swept
+// back by sw of len and narrowing to tip of it; the hind edge hangs slack between the rays; a lens th thick at the root, an edge at the tip. 40 faces. To v11.492 a box
+function finWeb(h,len,th,sw,tip){const O=[[0,0.5],[0.34,0.5-sw*0.26],[0.70,0.5-sw*0.62],[1,0.5-sw],[1,0.5-sw-tip],[0.84,0.5-sw*0.80-tip*1.55],[0.66,-0.19-sw*0.50],[0.52,-0.20-sw*0.36],[0.34,-0.34-sw*0.20],[0.16,-0.36],[0,-0.5]].map(p=>[0,p[0]*h,p[1]*len]);
+  const M=[[0.0,0.06],[0.34,0.5-sw*0.26-0.34],[0.72,0.5-sw*0.68-tip*0.75]].map((p,i)=>[th*[0.5,0.36,0.18][i],p[0]*h,p[1]*len]),P=[]; // O round the edge from the root's front; M the thickest line, root to tip
+  for(const s of [1,-1]){const m=M.map(v=>[v[0]*s,v[1],v[2]]),t=(a,b,c)=>s>0?P.push(...a,...b,...c):P.push(...c,...b,...a);
+    t(O[0],m[0],m[1]);t(O[0],m[1],O[1]);t(O[1],m[1],m[2]);t(O[1],m[2],O[2]);t(O[2],m[2],O[3]);t(O[3],m[2],O[4]);t(O[4],m[2],O[5]);t(O[5],m[2],O[6]);t(O[6],m[2],O[7]);t(O[7],m[2],m[1]);t(O[7],m[1],O[8]);t(O[8],m[1],O[9]);t(O[9],m[1],m[0]);t(O[9],m[0],O[10]);}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));return g;}
+// Three fins at 120° (one dorsal at a0=HPI, two ventro-lateral) at z on a body of radius R, each hgt tall and len long (the back's the larger), swept
 // back; returns the meshes (rotation.y beats them; the anim phases the ventral pair against the dorsal). Colour c (pal.top).
 function finTrio(g,pal,z,R,hgt,len,c){const out=[];for(let i=0;i<3;i++){const a=HPI+i*TAU/3;const Gi=new THREE.Group();Gi.position.set(0,0,z);Gi.rotation.z=a-HPI;g.add(Gi);
-  const m=new THREE.Mesh(merge([part(G.box(R*0.08,hgt,len),0,R*0.9+hgt*0.45,-len*0.25,c||pal.top,{r:[0.35,0,0],c2:pal.belly})]),MAT);Gi.add(m);m.userData.i=i;out.push(m);}return out;}
+  const m=new THREE.Mesh(merge([part(finWeb(hgt*(i?1.25:0.85),len*(i?1:0.9),R*0.12,i?0.95:1,0.16),0,R*0.84,-len*0.05,c||pal.top,{c2:pal.belly})]),MAT);Gi.add(m);m.userData.i=i;out.push(m);}return out;}
 // The three-lobed tail: parts pushed to T (the tail mesh's parts) at z, one up and two down and out.
-function tailTrio(T,pal,z,hgt,len,c){for(let i=0;i<3;i++){const a=HPI+i*TAU/3,ca=Math.cos(a),sa=Math.sin(a);T.push(part(G.box(0.05,hgt,len),ca*hgt*0.5,sa*hgt*0.5,z,c||pal.top,{r:[-0.55,0,a-HPI],order:'ZXY',c2:pal.belly}));}}
-// Chevron rows down the back: paired small plates in a ^ from z0 to z1, spaced ds, on a body of radius rAt(z) (the lathe profile).
-function chevrons(P,pal,z0,z1,ds,rAt,sz){for(let z=z0;z>z1;z-=ds){const r=rAt(z);if(r<0.05)continue;for(const sx of [1,-1])P.push(part(G.box(sz,sz*0.25,sz*0.9),sx*r*0.32,r*0.9,z,pal.plate||pal.band,{r:[0,sx*0.35,-sx*0.5]}));}}
+function tailTrio(T,pal,z,hgt,len,c){for(let i=0;i<3;i++){const a=HPI+i*TAU/3;T.push(part(finWeb(hgt*1.08,len*1.05,hgt*0.1,1.25,0.14),0,0,z+len*0.25,c||pal.top,{r:[0,0,a-HPI],order:'ZXY',c2:pal.belly}));}}
+// Chevron rows down the back: paired low scales in a ^, half sunk in the skin (v11.NNN: blocks stood on it), from z0 to z1, spaced ds, on a body of radius rAt(z) (the lathe profile).
+function chevrons(P,pal,z0,z1,ds,rAt,sz){for(let z=z0;z>z1;z-=ds){const r=rAt(z);if(r<0.05)continue;for(const sx of [1,-1])P.push(part(G.box(sz*1.1,sz*0.16,sz*1.25),sx*r*0.3,r*0.885,z,pal.plate||pal.band,{r:[0.1,sx*0.35,-sx*0.38]}));}}
 // the radius of a lathe profile [[r,z],...] at z (linear between points; the profiles run from the tail to the nose)
 function profR(prof){return (z)=>{for(let i=1;i<prof.length;i++){const a=prof[i-1],b=prof[i];if(z>=a[1]&&z<=b[1])return lerp(a[0],b[0],(z-a[1])/(b[1]-a[1]));}return 0;};}
 // ---------- the roster's new species (PLANET.md, Sep 2026) ----------
