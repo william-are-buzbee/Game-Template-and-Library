@@ -94,6 +94,19 @@ function lagoonM(x,z,floor,top){const L=LAGM,d=top-floor,b=L.bA*clamp(d/40,0.3,1
   let k=smooth(lo,lo+0.12,q);const kr=smooth(1-L.ret.w,1-L.ret.w*0.3,rt)*smooth(L.ret.lo,L.ret.lo+0.15,q);if(kr>k)k=kr;const bk=LGR[1],P=PR.back;let t=top-2-6*(1-q);if(bk>0&&!PR_OLD){const lb=lerp(P[2],P[1],bk),kb=smooth(lb,lb+P[3],fbm(x*P[0]+9.1,z*P[0]+53.7,2));if(kb>k){k=kb;t=top;}}const h=reefUp(x,z,floor,t,k),up=LGR[0];
   const hole=floor-lagoonF(x,z,floor,-1e9);LGR[0]=hole>0?0:up;return hole>0?Math.min(h,floor)-hole:h;} // the blue holes lagoonF's (its knolls none with top −1e9)
 const CARB={base:-1000,A:30,sp:320,k:0.75};
+// A reef's islets (v11.503; the person, 1 Jan 2027, of the view from above: "the small land masses in the east while zoomed in, it looks really odd, like little white squares and such"). To v11.498 a rim at the sea's
+// level was a noise of 50 m from 1 m under it to 6 over: crumbs of 20 to 60 m that stood a metre or two out of a tide of 4. Earth's are motus: the storms break the reef's outer edge and heap it up behind, on the side
+// the waves strike, over the highest tide; a ridge along the sea and lower ground behind it, a kilometre or so long and a hundred metres or two across, narrow channels (hoa) between one and the next, and the bare flat
+// before them, dry at low water. h: the ridge over the reef's top, the ground behind it, m (the tide's highest is TIDE_A1); rg: the ridge, from the edge in, and its half width, m; bch: the beaches' breadth, m; len: the noise
+// along the rim that says where they are, m; on: the share of it bare in the wind and out of it; hoa: the channels' noise, m, and half width of it; sea, lag: the edges, shares of the rim's half width, and their wobble
+const MOTU={h:[7.8,6.2],rg:[62,30],bch:64,len:1700,on:[0.40,0.62],hoa:[520,0.035],sea:[0.24,0.1],lag:[-0.42,0.28]};
+// the height over the reef's top at a point of a rim, all in metres: px, pz the place on the crest's line beside it, so that what is asked there is the same across the rim; q how far outside that line it is; M the rim's half width; x, z the point;
+// rn a noise of the flat (-1..1), wind -1 in the lee to 1, top the reef's top, ns the reef's seed. An island's (islandH) and a bank's (region.js rgPlat)
+function motuH(px,pz,q,M,x,z,rn,wind,top,ns){const K=MOTU,up=smooth(-8,-1,top),flat=lerp(1.5,0.8,up)*rn;if(up<=0)return flat;
+  const n=fbm(px/K.len+13+ns,pz/K.len+41,2),th=lerp(K.on[1],K.on[0],smooth(-0.2,0.9,wind)),on=(n-th)*9;if(on<=0)return flat;
+  const w1=vnoise(px/190+7,pz/190+ns)-0.5,w2=vnoise(x/70+3,z/70+ns)-0.5,sea=(K.sea[0]+2*K.sea[1]*w1)*M+14*w2,lag=(K.lag[0]-K.lag[1]*Math.min(1,on))*M+30*w2,hoa=(Math.abs(vnoise(px/K.hoa[0]+71,pz/K.hoa[0]+ns)-0.5)-K.hoa[1])*K.hoa[0];
+  const D=Math.min(sea-q,q-lag,on*220,hoa);if(D<=0)return flat;const a=(sea-q-K.rg[0])/K.rg[1],H=K.h[1]+0.6*rn+(K.h[0]-K.h[1])*Math.exp(-a*a/2);return lerp(flat,H,smooth(0,K.bch,D));}
+function motuR(R,lx,lz,rw,rr,W,rn,wind,top){const s=R.sc,k=rr/Math.max(rw,1)*s;return motuH(lx*k,lz*k,(rw-rr)*s,W*s,lx*s,lz*s,rn,wind,top,R.ns);} // in a record's own frame: rw its warped radius, rr and W its ring's and half width
 const REEF_LEE={D:50,F:120000}; // v11.128 (analysis_archipelago §3.3, §5 #9; v11.127's law): a reef's crest under the sea in its own lee by D·(1 − e^(−fetch/F)) m, the fetch the run of its own shallows upwind — Saya de Malha's west 50–55 m behind 230 km of bank, an atoll's lee a few metres; the platform's (region.js RG_PL_K.leeD, leeF) and the atolls' rims and the barriers alike
 // the condition fields, by index in sample().f
 const FI={sub:0,flow:1,expo:2,nut:3,turb:4,young:5,heat:6,shel:7,rel:8/* 0.5 flat, 1 a crest, 0 a gully; on land under 0 in a deep valley (REL, v11.477) */,age:9,lime:10,cut:11,pil:12,wth:13},NF=14; // age (v11.294, LAND.md "The ground's age"): log10 of the years the ground's surface has stood
@@ -276,8 +289,13 @@ const CLOUD_H=650,CLOUD_T=900,CIRRUS_H=9500,CLD_SHADE=0.85; // the cumulus base 
 const CLD_DIFF=0.55;
 // SUN_DISC (v11.292): the sun's disc is ~10⁵ times the sky's brightness at noon, past any display, so it is drawn at the display's white in the
 // beam's colour (SKYC's sunlight) after the tone curve, and overexposed: whitened by `white` while the haze along the ray (atmosphere.js, the dome:
-// 1 − hm) lets more than `clear` of it through, which holds to ~4° up; in the last degrees it is the beam's own deep orange, a disc one can look at.
-const SUN_DISC={white:1.0,clear:0.3};
+// 1 − hm) lets more than `clear` of it through, which holds to ~4° up.
+// v11.NNN (the colour audit): and to the last minute it is the brightest thing in sight. 10⁵ is e^11.5, so the haze has to take that much before the sun is no brighter than the sky beside it; to v11.498 from ~4° down it
+// was the beam's own orange on a sky of that orange, and nobody could see it. `low`: a low sun's own colour, a pale yellow, `lowK` of it against the beam's, and white only from `high` (its height's sine); `air` [a, b, c]: the haze along the ray, as an optical depth,
+// at which that begins to go to the beam's deep orange (a), has gone (b), and the disc itself is lost in the haze (c). A clear evening's is ~7 at 1° and ~10 on the horizon, so only thick air dulls it; a cloud or a shower
+// hides it, as before. `glare`: round it, close to it only, [strength, the cosine's power] twice, for a sun under `gone` (its height's sine; a higher one has its glare from the light itself).
+const SUN_DISC={white:1.0,clear:0.3,high:[0.03,0.25],low:[1.0,0.95,0.76],lowK:0.75,air:[9,16,24],glare:[[0.8,3000],[0.3,300]],gone:[0.2,0.42]};
+const SUN_GLARE='('+SUN_DISC.glare.map(g=>g[0].toFixed(2)+'*pow(max(cs,0.0),'+g[1].toFixed(1)+')').join('+')+')'; // the glare as the shaders have it (the dome, the far land), by the cosine `cs` from the sun
 // v11.87: the deck itself is clouds.js — one field in the wind's frame (streets while the trades blow, the tops leaning downwind, a cap over the giant, whose
 // summit at 900 m stands into a deck based at 650: the trades forced up its flank wear a cloud on it all day that swells through the afternoon), read by
 // the dome, the sea, the land and the beam at the player alike. Our own island is still too small to make cloud.
@@ -557,7 +575,7 @@ function vlyCut(V,LR,tl,top,av,rw,wet,dB){let cut=0;const hd=V.hold;if(hd>0&&(tl
     // v11.395: a tall side is a rain-cut face (RAIN), its grooves running down to the floor; a low one the smooth side it was
     if(tl>0&&dp>RAIN.wall[0]){const kw=smooth(RAIN.wall[0],RAIN.wall[1],dp)*smooth(tlh,tlh-0.05,tl),x=(hw-lat)/(0.8*hw),am=Math.min(RAIN.most,RAIN.vL/hw)*lerp(RAIN.dry,1,Math.min(1,wet));if(kw>0&&x<1.6)wv=lerp(w,rainFace(x-am*rainCut(tl*LR,clamp(x,0,1),RAIN.vL,2*k+(d<0?1:0))),kw);}
     const c=dp*wv;if(c>cut)cut=c;if(w*dr>_vy.m){_vy.m=w*dr;_vy.mf=flo;}} // the mouth at its floor whatever its rain (cut to the sea of its day), the rain how far up
-  const out=tl<0?-tl*LR:0,cx=V.cx;if(out>=cx)return cut; // v11.NNN: past the coast a small valley runs on as its own drowned bed, falling as a master's does and closing in, until the shelf has sunk below it; to v11.480 it ended at the coast line, a wall across every bay
+  const out=tl<0?-tl*LR:0,cx=V.cx;if(out>=cx)return cut; // v11.498: past the coast a small valley runs on as its own drowned bed, falling as a master's does and closing in, until the shelf has sunk below it; to v11.480 it ended at the coast line, a wall across every bay
   const Q=V.S,n1=V.n1,k1=Math.floor((av-V.so)/TAU*n1)|0,cn=tl<0?1-V.cn*smooth(0,0.5*cx,out):1,cf=tl<0?smooth(cx,0.6*cx,out):1;
   for(let j=-1;j<=1;j++){let k=((k1+j)%n1)|0;if(k<0)k+=n1;const o=k*7,tlh=Q[o+1],mat=Q[o+6];if(tl>=tlh||mat<=0)continue;let d=av-Q[o];d-=TAU*Math.round(d/TAU);
     const sv=tl>0?tl/tlh:0,hw=Q[o+2]*(1-0.6*sv)*cn,lat=Math.abs(d)*rw;if(lat>=hw)continue;
@@ -691,7 +709,7 @@ function islandH(R,x,z,o,plx,plz){
         const K=L.cald;if(K){const ck=smooth(K.r+K.w,K.r-K.w,rw);if(ck>0){const tr=1-K.r/L.r,fl=LH*(0.55*tr+0.45*tr*tr*(3-2*tr))-K.d;lnd=lerp(lnd,fl,ck);lndS=lerp(lndS,fl,ck);young=Math.max(young,0.5*ck);cK=ck;}
           const rO=K.r+AGE.cdW*K.w*(fa?0.6+0.4*_fa.ln:1),ca=smooth(rO+AGE.ew,rO-AGE.ew,rw);if(ca>0){const a1=lerp(AG[4],AG[5],fa?_fa.p:hash(3,83+ns));age=lerp(age,lerp(a1,lerp(AG[4],AG[5],hash(3,83+ns)),ck),ca);ageR=lerp(ageR,a1,ca);}} // v11.294: the floor's age and its overflows' past the rim (cdW of the wall's width); v11.295 the overflows' edge sharp and lobed, each piece of them its own age (the floor one)
         h+=lnd;hSmooth+=lndS;}
-      else{const x=rw-L.r;if(x<xm){const cv=vlyCut(V,L.r,-x/L.r,(h-R.h0)*smooth(0,V.cb,x),av,rw,wet,dB)*smooth(xm,0.8*xm,x);h-=cv;hSmooth-=0.35*cv;gone=cv;}}} // past the coast: the masters' channels (to the reef, or across the shelf) and the small valleys' beds (v11.NNN). The floor is reckoned from the land's plain flank at the coast, as inside it, and from the ground itself from V.cb out: the flank's own ups and downs there made a step of up to 6 m
+      else{const x=rw-L.r;if(x<xm){const cv=vlyCut(V,L.r,-x/L.r,(h-R.h0)*smooth(0,V.cb,x),av,rw,wet,dB)*smooth(xm,0.8*xm,x);h-=cv;hSmooth-=0.35*cv;gone=cv;}}} // past the coast: the masters' channels (to the reef, or across the shelf) and the small valleys' beds (v11.498). The floor is reckoned from the land's plain flank at the coast, as inside it, and from the ground itself from V.cb out: the flank's own ups and downs there made a step of up to 6 m
     else if(u<1){const tl=1-u,S=tl*tl*(3-2*tl),ridge=LH*(0.55*tl+0.45*S),cl=L.cliff*smooth(0.45,0.85,expoW)*smooth(0,0.008,tl);
       let fh=0;const FL=L.flows;uL=u;
       if(FL&&R.rifts){let fw=0;for(const ra of R.rifts){const w=sectorW(awn,ra,FL.hw,FL.hw*0.6);if(w>fw)fw=w;}
@@ -779,7 +797,7 @@ function islandH(R,x,z,o,plx,plz){
     rimK=smooth(R.rimR-rW,R.rimR-rW*0.3,rw)*smooth(R.rimR+rW,R.rimR+rW*0.3,rw);
     const mm=R.rimM?rgAng(R.rimM,a):1;if(R.rimM)rimK*=mm;
     if(rimK>0)rimA=smooth(0.3-0.15*rwe,0.62-0.15*rwe,0.5+0.5*(an?anT(an,5,aw):angN(caw,saw,2.4,77+ns))); // v11.148: the passes' noise only on the rim's band — off it rimK is 0 and everything that reads rimA is multiplied by it (o.pass a zero either way; o.rimA itself, which nothing reads, is 0 off the band where it was the noise) // v11.123: the arc of the rim inside another's lagoon is none (region.js rgMargins)
-    if(rimK>0){const rn=(fbm(lx*0.02+5+ns,lz*0.02+3,2)-0.5)*2,rc=R.patch?(R.rimH-rdL)+lerp(1.5*rn,2.5+3.5*rn,smooth(-8,-1,R.rimH-rdL)):(R.rimH||0)+2.5+3.5*rn;h=lerp(h,rc,rimK*rimA);h-=3*(1-rimA)*rimK;}
+    if(rimK>0){const rn=(fbm(lx*0.02+5+ns,lz*0.02+3,2)-0.5)*2,rc=R.patch?(R.rimH-rdL)+motuR(R,lx,lz,rw,R.rimR,rW,rn,rwe,R.rimH-rdL):(R.rimH||0)+2.5+3.5*rn;h=lerp(h,rc,rimK*rimA);h-=3*(1-rimA)*rimK;}
     if(mm<1)h=lerp(h,R.lagH,(1-mm)*smooth(R.rimR-rW*1.6,R.rimR-rW*0.4,rw)*smooth(R.rimR+rW*1.6,R.rimR+rW*0.4,rw));} // rimH (v11.102): the reef's top today, the model's (an atoll awash at 0, a drowned one under); ours none, so +2..+6
   // a high island's barrier reef (v11.121, region.js rgCap): a cap of reef over the ground by max — the lagoon inside the ring (the land stands above
   // it), the crest awash with islets where the noise is high and passes where it is low (an atoll's rim's), outside a wall and the fore-reef down
@@ -789,7 +807,7 @@ function islandH(R,x,z,o,plx,plz){
     inK=smooth(br-bw*0.4,br-bw*1.6,rw),crK=smooth(br-bw,br-bw*0.3,rw)*smooth(br+bw,br+bw*0.3,rw),ra=smooth(0.3-0.15*be,0.62-0.15*be,0.5+0.5*(an?anT(an,5,aw):angN(caw,saw,2.4,77+ns)));
     const bm=R.rimM?rgAng(R.rimM,a):1,ck=crK*bm,bl=(1-bm)*smooth(br-bw*1.6,br-bw*0.4,rw)*smooth(br+bw*1.6,br+bw*0.4,rw); // v11.123: one margin; the lagoon's features
     let rp=ra,dp=0;if(R.vly){const pw=smooth(0.2,0.6,_vy.m);rp=ra*(1-pw);dp=1.5*R.vly.ic*pw*ck;} // v11.151: a pass where a master's channel meets the reef (its depth the channel's), the lagoon's floor vlyLag's
-    const c=lerp(lerp(rw<=br?lerp(bt-14,R.vly?vlyLag(R,B,x,z,n1,rw,br,be):lagoonM(x,z,apronF(B.lag+1.5*n1,bt,br-bw*0.4-rw,apronW(B.r,be),x,z),B.top),inK):bt-14-(rw-br)*B.s,bt+lerp(1.5*n1,2.5+3.5*n1,smooth(-8,-1,bt)),ck*rp)-3*(1-rp)*ck-dp,B.lag,bl);
+    const c=lerp(lerp(rw<=br?lerp(bt-14,R.vly?vlyLag(R,B,x,z,n1,rw,br,be):lagoonM(x,z,apronF(B.lag+1.5*n1,bt,br-bw*0.4-rw,apronW(B.r,be),x,z),B.top),inK):bt-14-(rw-br)*B.s,bt+motuR(R,lx,lz,rw,br,bw,n1,be,bt),ck*rp)-3*(1-rp)*ck-dp,B.lag,bl);
     const lr=rw<=br&&inK>0?LGR[0]:0;if(c>hSmooth)hSmooth=c;if(c>h){const u=smooth(0,LAG_FE.d,c-h),v=Math.max(ck,smooth(LAG_FE.d*4,LAG_FE.d*12,c-h));h=c;lag=inK*u;rise=lr;rimK=ck*u;rimA=rp;lime=lerp(lime,1,v);gone*=1-v;}} // v11.400 (LAG_FE): the fill thins to nothing against the rock that stands out of it
   // a seamount's summit (v11.102; the sill's summits' rule of v11.58): swept bare by the current over its upper 200 m, the ooze lying only in
   // the hollows of a noise; R.bare is the summit's height
@@ -958,7 +976,7 @@ function sample(x,z,out){
   if(fC>0&&flB>-1e8){const wf=smooth(60,10,h-flB);if(wf>0){cw=Math.max(cw,fC*wf);young=Math.max(young,fC*wf);wth=lerp(wth,4,fC*wf);fan=fC*wf;}} /* v11.396: broken flank, grey, whatever sea it was built in */
   let nlK=false,nlN=0,nlS=0,nlU=0,nlB=0;if(NL.on&&NL_OFF===0&&LF_C!==null&&x>LF_B[0]&&x<LF_B[2]&&z>LF_B[1]&&z<LF_B[3]){const L=lfHere(x,z);if(L.length){const g=lfAt(L,x,z,h);if(g.k>0){nlK=true;nlN=g.n;nlU=0.94;nlB=1;hSmooth+=0.5*(g.h-h);h=g.h;young=lerp(young,0.8,g.n);age=lerp(age,1.2,Math.max(g.n,g.m));wth=lerp(wth,1.2,Math.max(g.n,g.m));}}} /* v11.492: the lava falls (region.js LF), and what ran on from them; a delta lies over its end */
   if(nlL!==null&&nlL.n>0){const g=nlAt(nlL,x,z,h);if(g.k>0){if(nlN<g.n||!nlK){nlN=g.n;nlU=g.sub;nlB=g.bare;}nlK=true;nlS=g.sand; /* taken out at once: the reef's place, below, may ask for the ground again */ hSmooth+=0.5*(g.h-h);h=g.h;young=lerp(young,0.8,g.n);age=lerp(age,g.age,g.n);wth=lerp(wth,g.age,g.n);}}
-  let ccK=0;if(CC.on&&CC_OFF!==1&&x>CC_B[0]&&x<CC_B[2]&&z>CC_B[1]&&z<CC_B[3]){const g=ccAt(x,z,h);if(g>h){const k=smooth(0,4,g-h);hSmooth=lerp(hSmooth,g,k);h=g;ccK=1;young*=1-k;const o=lerp(CC.age,CC.soil,smooth(0,6,h));age=lerp(age,o,k);wth=lerp(wth,o,k);gone*=1-k;lime*=1-k;if(k>0.5)ws=-1e4;}} // v11.NNN: the column coast (region.js CC): the turf on it, and the mass inside it. It cooled on land, so it is no pillow lava, though the open sea's floor is where half of it stands
+  let ccK=0;if(CC.on&&CC_OFF!==1&&x>CC_B[0]&&x<CC_B[2]&&z>CC_B[1]&&z<CC_B[3]){const g=ccAt(x,z,h);if(g>h){const k=smooth(0,4,g-h);hSmooth=lerp(hSmooth,g,k);h=g;ccK=1;young*=1-k;const o=lerp(CC.age,CC.soil,smooth(0,6,h));age=lerp(age,o,k);wth=lerp(wth,o,k);gone*=1-k;lime*=1-k;if(k>0.5)ws=-1e4;}} // v11.501: the column coast (region.js CC): the turf on it, and the mass inside it. It cooled on land, so it is no pillow lava, though the open sea's floor is where half of it stands
   let vtK=0;if(x>VT_B[0]&&x<VT_B[2]&&z>VT_B[1]&&z<VT_B[3]){heat=vtHeat(x,z)*smooth(2,-1,h);if(heat>0){vtK=smooth(VTR.bare[0],VTR.bare[1],heat);if(VT_M!==0)h+=VT.mound[0]*VT_M*smooth(-1,-3,h);young=lerp(young,0.7,vtK);lime=lerp(lime,-0.5,vtK);}} // v11.NNN: a live volcano's heat in the sea (region.js VT): bare new lava, for the sour water leaves no lime on it and no crumbs between, and a low mound at a mouth
   // ---- the conditions ----
   const f=out||new Float32Array(NF),light=smooth(-150,-10,h);
@@ -1265,6 +1283,10 @@ function rockAt(h,f){const K=ROCK,C=RK_C,W=RK_W,P=f[FI.pil]>0.01?f[FI.pil]:0,L=f
   if(L>0){const d=smooth(K.deep[0],K.deep[1],h);r=lerp(r,lerp(K.lime[0],K.limeD[0],d),L);g=lerp(g,lerp(K.lime[1],K.limeD[1],d),L);b=lerp(b,lerp(K.lime[2],K.limeD[2],d),L);}
   if(L<0){const w=smooth(-0.05,-0.35,L);W[6]=w;r=lerp(r,K.lava[0],w);g=lerp(g,K.lava[1],w);b=lerp(b,K.lava[2],w);}else W[6]=0; // v11.492: new lava, black glass and all
   C[0]=r;C[1]=g;C[2]=b;return C;}
+// v11.NNN (the person, 1 Jan 2027, of the orange blotches on the starting land: "keep the rust", and less of it, in hollows and on stones). Iron rusts where water stands on it and the soil is old. To here it was a noise, soft orange patches of 14 m on a quarter of the
+// open ground, wherever they fell. Now: terrainColor says how far the ground is old enough for it and lies open (chunks.js RUST_K: none on fresh lava, under a crust, a bog, litter or the reef's sand, half of it under turf, none over `sl`), and the near ground (buildTerrain) lays it where the land is a hollow: lower by hol[0] (none) to hol[1] m (all)
+// than what lies `ring` steps (18 m) round it. Its edge is cut, one brown (c), by the ground's shader (scene.js RUST_GLSL), which lets it go over `far` m, where a patch is a few pixels. A stone on land has it on some of its faces (face: of how many; far.js landRocks, by its cause: stone).
+const RUST={c:[0.325,0.245,0.185],hol:[-0.3,-0.95],ring:4,sl:[0.6,0.3],far:[220,400],stone:{wash:0.75,flow:0.45,fall:0.3,surf:0},face:0.34};
 function rockName(h,f){rockAt(h,f);const W=RK_W;return ROCK_N[W[6]>0.5?6:W[5]>0.5?5:W[3]>0.5?3:W[4]>0.5?4:W[2]>0.4?2:W[1]>0.4?1:0];} // the one it mostly is
 // a loose rock's colour: the ground's rock where it lies, as light or dark as the entry's own pick of the greys (tc; flora.js ROCKT, their mean ROCKT_L)
 const ROCK_T=[0,0,0],ROCKT_L=0.355,ROCK_LOOSE=1.12;
@@ -1309,7 +1331,7 @@ function leeW(x,z){const E=EDDY,i=Math.floor((x-E.x0)/E.B),j=Math.floor((z-E.z0)
 // look at the shallow end, holding the deep blue below 250: the darkness of the deep is the light's, v11.28), toward a silty green-grey with turbidity,
 // brown in a vent's plume. The plankton's green is not here since v11.81: it is the crop's, by kind, from the bloom map (plank, below; the veil
 // applies it at the ray's own depth). To v11.80 this held a guess at it (nut × the floor's light × 0.3, greener) and the canopy's WATER_CANOPY.
-/** @type {[number,number[]][]} */const WCOL=[[0,[0.10,0.46,0.58]],[20,[0.10,0.42,0.52]],[60,[0.09,0.34,0.40]],[150,[0.07,0.26,0.36]],[250,[0.05,0.20,0.32]]]; // v11.28: the table ends at the deep blue. It went on to (0.03,0.08,0.16) at 400 and (0.006,0.01,0.03) at 451 — "dark on purpose over the deep and the void" — a black water. Water is not black: the deep is dark because little light reaches it, and that is the daylight term (dl in the fog block and updateAtmosphere), not the colour. The person, 10 Sep: no deliberately black fog.
+/** @type {[number,number[]][]} */const WCOL=[[0,[0.09,0.445,0.60]],[20,[0.09,0.405,0.54]],[60,[0.08,0.325,0.425]],[150,[0.07,0.26,0.36]],[250,[0.05,0.20,0.32]]]; // v11.NNN: the shallows half as far toward what clear sea passes as the audit's picture went (the person, 1 Jan 2027: "the half version for the clear shallows"): bluer, less grey-green; 150 and deeper as they were, and where the sea is fed the plankton's own green lies over it. // v11.28: the table ends at the deep blue. It went on to (0.03,0.08,0.16) at 400 and (0.006,0.01,0.03) at 451 — "dark on purpose over the deep and the void" — a black water. Water is not black: the deep is dark because little light reaches it, and that is the daylight term (dl in the fog block and updateAtmosphere), not the colour. The person, 10 Sep: no deliberately black fog.
 const WCOL_D=WCOL[WCOL.length-1][0];
 // The table at a depth, a line between its entries — the maps' colour by the floor's depth (waterColor); the veil reads WOPEN's eased curve (below, v11.177)
 function wcolAt(d){d=clamp(d,0,WCOL_D);let c=WCOL[WCOL.length-1][1];
@@ -1504,7 +1526,7 @@ const SKYC=[ // [sinAlt, zenith, horizon, glow, sunlight]
   [-0.30,[0.012,0.016,0.035],[0.030,0.036,0.058],[0,0,0],[0,0,0]],
   [-0.12,[0.045,0.062,0.135],[0.118,0.128,0.180],[0.62,0.30,0.08],[0,0,0]],
   [-0.03,[0.140,0.205,0.400],[0.410,0.400,0.435],[1.00,0.61,0.15],[1.0,0.40,0.16]],
-  [0.06,[0.240,0.400,0.660],[0.680,0.645,0.640],[1.00,0.68,0.27],[1.0,0.62,0.32]],
+  [0.06,[0.240,0.400,0.660],[0.680,0.645,0.640],[1.00,0.68,0.27],[1.0,0.74,0.38]], // v11.NNN (the colour audit): the light of a sun 3.4° up was (1.0, 0.62, 0.32): the road on the sea hue 56 at 3° and 62 at 10°, where clear air under this star gives 72 and 83
   [0.35,AIR.zenith,AIR.fog,[0.30,0.24,0.14],[1.0,0.94,0.84]]];
 // v11.374 (STUDY-LIGHT.md, beside photographs from the sea, 500 m and an airliner; the person, 22 Dec 2026): the dusk's horizon had green its lowest channel all round the sky, a
 // purple; the pink is the twilight band's alone now (scene.js TWI), and the sun's side is SKY_GLOW's.
@@ -1523,7 +1545,7 @@ const MOONC=[0.72,0.80,0.96],MOONL=0.28,GREYC=[0.52,0.55,0.59],STARL=0.035;
 // hemisphere's strength in the air, `sky` its colour (the zenith's blue, lighter), `key` the sun's strength (its colour stays the star's, SKYC); TONE, with `soft
 // highlights` on: past `T` the colour is scaled down by its largest channel onto a curve that nears 1 and never reaches it, so the hue is kept (scene.js toneC,
 // at the end of the fog chunk and the horizon pass — the dome is left as it was, its clouds and sun their own). Under the water almost nothing reaches T.
-const ABOVE={fill:0.55,sky:[0.60,0.76,0.95],key:1.6},TONE={T:0.7};
+const ABOVE={fill:0.55,sky:[0.60,0.76,0.95],key:1.6,shade:{p:1.1,lo:-0.035,hi:0.07}},TONE={T:0.7}; // shade (v11.NNN): at a low sun the fill falls only as far as the sky does, not as the sun does: by how much of the clear sky's light is left, to the power −p (the fill is that light to the power 0.85, so at 0.85 a shade keeps noon's; by what is over that it has more of it the lower the sun, a quarter at 5°, as an eye or a camera opens up toward evening: so the wall in the picture the person chose); from hi down to lo of the sun's height (its sine) it goes out again, so dusk and night are as they were, and over sin 0.4 the sky is whole and it is 1 (updateAtmosphere)
 // Golden water (v11.176; the person, 18 Nov 2026, after v11.172–175: "I wanted to know if sunset colors could penetrate or somehow affect the color underwater"
 // — "build both"). Two of the places a low sun's warm light really does reach under the water, the bulk staying the sky's blue (v11.172):
 // - the beam's share under a low sun (atmosphere.js SUN_W[3]) by what the surface lets through, Fresnel's for unpolarised light into water (fresnelT, n 1.333:
@@ -1573,7 +1595,7 @@ const WOOD={base:0.42,oro:0.58,lift:350,lee:0.2,inv:0.35,r:[0.4,0.64],H:22,rough
 // O₂'s B band and water's 720, which are the air's and not the star's — and the blue is the greens' own, set in the sea (TAXA; Earth's land plants
 // kept the green algae's chlorophylls). So the leaf is Earth's green: an olive green, hue ~83°, under the game's white light (the star's warmth
 // is its sun, ABOVE). The canopy is that many leaves deep with the shade between crowns: darker and a touch more saturated.
-const WOOD_C={col:[0.254,0.314,0.156],dry:[0.30,0.31,0.18],leaf:[0.325,0.398,0.207],floor:[0.17,0.17,0.10],grass:[0.33,0.37,0.20],hay:[0.46,0.42,0.27],grassK:0.55,floorK:0.8,trunk:[0.36,0.33,0.27]}; // the canopy from far off (test/leaf.js, many leaves deep, 60% sunlit); a drier canopy (more carotenoid sunscreen, thicker leaves: paler and yellower — Earth's dry forests read olive-grey); one leaf (the near trees' plates); the floor under a canopy (litter and the seedlings of the shade); the open ground's turf where it rains (the tussock and the scrub as the eye sums them past their draw distance) and where it is dry; how much of the open ground the turf covers and how much of the floor the litter; the trunks (pale, the greens' jointed axis)
+const WOOD_C={col:[0.254,0.314,0.156],dry:[0.30,0.31,0.18],leaf:[0.325,0.398,0.207],floor:[0.17,0.17,0.10],grass:[0.33,0.37,0.20],hay:[0.46,0.42,0.27],grassK:0.55,floorK:0.8}; // the canopy from far off (test/leaf.js, many leaves deep, 60% sunlit); a drier canopy (more carotenoid sunscreen, thicker leaves: paler and yellower — Earth's dry forests read olive-grey); one leaf (the near trees' plates); the floor under a canopy (litter and the seedlings of the shade); the open ground's turf where it rains (the tussock and the scrub as the eye sums them past their draw distance) and where it is dry; how much of the open ground the turf covers and how much of the floor the litter (the trunks' colours: flora.js WOOD_BARK)
 // The zones' colours (v11.293, LAND.md "The zones' colours"; the person, 7 Dec 2026: the zones first). The roof and the trees take the colour the eye
 // will sum from each zone's flora once its lines are built, as WOOD_C.grass is the tussock's and the scrub's: three of Earth's mechanisms over the wet
 // forest's leaf. Dry (the dry share, as before): thicker leaves with more carotenoid, paler and yellower (WOOD_C.dry, the canopy's; dryL the crown's).
@@ -1603,7 +1625,7 @@ const WOOD_WIND={ridge:[0.55,0.75],back:[0.2,0.5,0.8,1]}; // v11.299 (LAND.md "T
 const _wd={site:0,r:0,dev:0,bog:0,cl:0,hi:0,dry:0,cov:0,wind:0,c:new Float64Array(3)}; // woodAt's by-products: the site's share without the rain (the open ground's turf, chunks.js terrainColor), the rain index, the development and the bog (v11.294, AGE_D), the cloud band's share and the share over the inversion; the dryness the crown's colour reads and the cover (v11.298: woodForm reads both; dry only where o is asked and there is cover) (v11.296: WOOD_Z's bands, for every land point the ground cover reads, chunks.js landW), the crown's colour (v11.293, WOOD_Z: the trees')
 function woodAt(x,z,h,sl,f,o,k){
   let c=0,r=0,g=0.5,n=0.5,ww=0,dv=f[FI.age];_wd.site=0;_wd.r=0;_wd.dev=dv;_wd.bog=0;_wd.cl=0;_wd.hi=0;_wd.dry=0;_wd.wind=0;
-  const ccw=CC.on?ccWood(x,z):1; // v11.NNN: none on the column coast's rim, nor under its wall (columns.js)
+  const ccw=CC.on?ccWood(x,z):1; // v11.501: none on the column coast's rim, nor under its wall (columns.js)
   if(h>WOOD.spray[0]){ww=smooth(0.2,0.8,clamp((f[FI.expo]-0.25)/0.75,0,1)); // the windward face: sample()'s expo on land is 0.25 + 0.75 × the record's aspect to the wind
     // v11.477: the lift by the height the flank had before its valley was cut (relCut): the air climbs the flank, not the valley's floor, so a floor cut far into the wet side is as wet as the ridges over it (Waipi'o, Waimanu); the spray, the cloud and the inversion by the ground's own height
     {const W=WOOD_WIND,sp=smooth(WOOD.spray[0],WOOD.spray[1]+WOOD.spray[2]*ww,h);_wd.wind=ww*Math.max(smooth(W.ridge[0],W.ridge[1],f[FI.rel]),smooth(W.back[0],W.back[1],sp)*(1-smooth(W.back[2],W.back[3],sp)));} // v11.299: the wind's load — the windward face's ridges and the spray belt's back (sp: the spray's let-up, 0 at its reach's foot, 1 past it)
@@ -1660,7 +1682,7 @@ function woodSite(gi,gj){const key=gi*1048576+gj;let S=SITES.get(key);if(S!==und
     if(h>W.h[0]&&h<W.h[1]){const E=4,sl=Math.hypot((sampleH(x+E,z)-sampleH(x-E,z))/(2*E),(sampleH(x,z+E)-sampleH(x,z-E))/(2*E)),cv=woodAt(x,z,h,sl,SITE_F,SITE_W,0);
       if(cv>W.cov&&_wd.dry<W.dry&&_wd.dev>W.dv&&_wd.cl<W.cl){const R=lerp(W.R[0],W.R[1],smooth(W.age[0],W.age[1],_wd.dev))*(0.85+0.3*shHash(gi,gj,80)),c=[_wd.c[0],_wd.c[1],_wd.c[2]];let ok=true;
         for(let q=0;q<8&&ok;q++){const a=q/8*TAU,g=sampleH(x+Math.cos(a)*R*0.7,z+Math.sin(a)*R*0.7);if(g<h-WOOD_J.sink||g>h+W.up)ok=false;}
-        if(ok){const k=R<W.k[0]?0:R<W.k[1]?1:2,j=[0.85+0.25*shHash(gi,gj,82),0.85+0.25*shHash(gi,gj,83),0.85+0.25*shHash(gi,gj,84)];
+        if(ok){const k=R<W.k[0]?0:R<W.k[1]?1:2,j0=0.85+0.25*shHash(gi,gj,82),j=[j0,j0,j0]; // one shake, as woodPick's
           const sc=R/COL_K[k].R;S={x:x,z:z,h:h,R:R,k:k,sc:sc,sy:Math.pow(sc,W.yk),yaw:shHash(gi,gj,81)*TAU,c:c,j:j};}}}}
   SITES.set(key,S);return S;}
 // the live sites whose reach (and clear) meets the box x0..x1, z0..z1, into out

@@ -32,6 +32,17 @@ const G={
   eye:(r,f)=>{const F=EYE_FORM[f],s=geoLk(F.n,3),g=new THREE.BufferGeometry(),P=[],K=[],at=(k,i)=>{const a=i/s*Math.PI*2,q=F.p[k];return [q[0]*r*Math.sin(a),q[1]*r,q[0]*r*Math.cos(a)];};
     for(let k=0;k<F.k.length;k++)for(let i=0;i<s;i++){const a=at(k,i),b=at(k,i+1),c=at(k+1,i+1),d=at(k+1,i);P.push(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2]);K.push(F.k[k]);if(F.p[k+1][0]>0){P.push(a[0],a[1],a[2],c[0],c[1],c[2],d[0],d[1],d[2]);K.push(F.k[k]);}}
     g.name='eye';g.userData={k:K,r:r,cap:f==='cap',lens:null};g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));return g;},
+  // a skin over rings of points given outright (v11.NNN), for what has no round section: the cups' waved rims, an arm flat on its inner face. S: a function that makes the rings ([[x,y,z]…], all
+  // of one length, asked for only when the skin is made: not on a replay of the tape). o: a, b its first and last ring closed; flip: seen from inside; open: not joined round; tone(i,j): what the
+  // part's colour is multiplied by on the faces between corners i and i+1 of rings j and j+1 — a number, three, or 0 for no face there; ak, bk: the ends'. Each four corners split by the shorter way across
+  skin:(S,o)=>{o=o||{};S=S();const V=[],K=[],m=S[0].length,c=[0,0,0];let n=0;for(const s of S)for(const p of s){for(let k=0;k<3;k++)c[k]+=p[k];n++;}for(let k=0;k<3;k++)c[k]/=n;
+    const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],far=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+    const tri=(a,b,d,k)=>{if(k===0)return;const x=crs(sub(b,a),sub(d,a));if(Math.hypot(x[0],x[1],x[2])<1e-9)return;V.push(a,b,d);K.push(k);};
+    for(let j=0;j<S.length-1;j++)for(let i=0;i<(o.open?m-1:m);i++){const a=S[j][i],b=S[j][(i+1)%m],d=S[j+1][(i+1)%m],e=S[j+1][i],k=o.tone?o.tone(i,j):1;if(far(a,d)<=far(b,e)){tri(a,b,d,k);tri(a,d,e,k);}else{tri(a,b,e,k);tri(b,d,e,k);}}
+    if(o.a)for(let i=1;i<m-1;i++)tri(S[0][0],S[0][i+1],S[0][i],o.ak||1);if(o.b){const s=S[S.length-1];for(let i=1;i<m-1;i++)tri(s[0],s[i],s[i+1],o.bk||1);}
+    let v=0;for(let i=0;i<V.length;i+=3){const x=crs(sub(V[i],c),sub(V[i+1],c)),d=sub(V[i+2],c);v+=x[0]*d[0]+x[1]*d[1]+x[2]*d[2];} // wound to face out from its middle
+    const f=(v<0)!==!!o.flip,P=[],C=[];for(let i=0;i<V.length;i+=3){const k=K[i/3];for(const p of f?[V[i],V[i+2],V[i+1]]:[V[i],V[i+1],V[i+2]]){P.push(p[0],p[1],p[2]);if(Array.isArray(k))C.push(k[0],k[1],k[2]);else C.push(k,k,k);}}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));return g;},
   // a quad a-b-c-d (each [x,y,z]) seen from both sides: four triangles, no index (the webs and the tail fans)
   quad:(a,b,c,d)=>{const g=new THREE.BufferGeometry(),P=[];const tri=(p,q,r)=>P.push(p[0],p[1],p[2],q[0],q[1],q[2],r[0],r[1],r[2]);tri(a,b,c);tri(a,c,d);tri(c,b,a);tri(d,c,a);g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));return g;}
 };
@@ -61,11 +72,11 @@ function geoLk(n,m){return GEO_LK===1?n:Math.max(m,Math.round(n*GEO_LK));}
 for(const k in G){const f=G[k];G[k]=function(){return GEO_TAPE!==null&&GEO_TAPE.play?LAZY_G:f.apply(null,arguments);};} // a primitive while a tape plays: not made
 // A part is a geometry plus a transform and a color (optionally a belly color for countershading).
 function part(g,x,y,z,c,o){
-  if(GEO_TAPE!==null&&GEO_TAPE.play)return {g:g,m:null,c:c,c2:(o&&o.c2)||null}; // v11.149: replaying, merge reads neither
+  if(GEO_TAPE!==null&&GEO_TAPE.play)return {g:g,m:null,c:c,c2:(o&&o.c2)||null,k2:null}; // v11.149: replaying, merge reads neither
   o=o||{};const r=o.r||[0,0,0],s=o.s||[1,1,1];
   const q=o.dir?new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),o.dir.clone().normalize()):new THREE.Quaternion().setFromEuler(new THREE.Euler(r[0],r[1],r[2],o.order||'XYZ'));
   const m=new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),q,new THREE.Vector3(s[0],s[1],s[2]));
-  return {g:g,m:m,c:c,c2:o.c2||null};
+  return {g:g,m:m,c:c,c2:o.c2||null,k2:o.k2||null}; // k2 (v11.NNN): how far up, by the way a face looks (its normal's y), the under colour c2 gives way to c; else -0.45 to 0.45, a side half of each
 }
 // Bake parts into one flat-shaded, vertex-colored geometry. Countershading blends by face normal. A geometry that carries
 // its own `color` attribute (flora.js rockGeo: a shade per facet) has it multiplied into the part's colour.
@@ -79,12 +90,12 @@ function merge(parts){
   const pos=new Float32Array(L),nor=new Float32Array(L),col=new Float32Array(L);let o=0;
   for(let q=0;q<parts.length;q++){const p=parts[q],g=GS[q];
     const pa=g.attributes.position.array,na=g.attributes.normal.array,ga=g.attributes.color?g.attributes.color.array:null;
-    const top=p.c,bot=p.c2||p.c;
+    const top=p.c,bot=p.c2||p.c,k0=p.k2?p.k2[0]:-0.45,k1=p.k2?p.k2[1]:0.45;
     for(let i=0;i<pa.length;i+=3){
       pos[o+i]=pa[i];pos[o+i+1]=pa[i+1];pos[o+i+2]=pa[i+2];nor[o+i]=na[i];nor[o+i+1]=na[i+1];nor[o+i+2]=na[i+2];
       let r,gg,b;
       if(bot===top){r=top[0];gg=top[1];b=top[2];}
-      else{const k=smooth(-0.45,0.45,na[i+1]);r=lerp(bot[0],top[0],k);gg=lerp(bot[1],top[1],k);b=lerp(bot[2],top[2],k);}
+      else{const k=smooth(k0,k1,na[i+1]);r=lerp(bot[0],top[0],k);gg=lerp(bot[1],top[1],k);b=lerp(bot[2],top[2],k);}
       if(ga){r*=ga[i];gg*=ga[i+1];b*=ga[i+2];}
       col[o+i]=r;col[o+i+1]=gg;col[o+i+2]=b;
     }
@@ -227,15 +238,15 @@ function linePose(rig,lx,lz,lean,tf){
 // (v11.33: trunkPose, a proboscis pose for a chain, is gone — no spec ever used it; the hose's appendage is a rig posed by ringPose.)
 // Flatten an animated creature group into one static mesh per material, in the group's local frame.
 // Used as the far LOD: one draw call instead of thirty. Transparent parts (jelly bells) are skipped.
-function bakeLOD(g){
+function bakeLOD(g,glass){ // glass (v11.NNN): a see-through body's parts too, in their own material (a schooler's: the flicker, which was drawn part by part however far off, three or four draws a fish)
   g.updateMatrixWorld(true);
   const inv=new THREE.Matrix4().copy(g.matrixWorld).invert();
   const groups=new Map(),v=new THREE.Vector3(),m=new THREE.Matrix4(),nm=new THREE.Matrix3();
   g.traverse(o=>{
-    if(!o.isMesh||!o.geometry.attributes.color||o.material.transparent)return;
-    m.multiplyMatrices(inv,o.matrixWorld);nm.getNormalMatrix(m);
+    if(!o.isMesh||!o.geometry.attributes.color||(o.material.transparent&&!(glass&&o.material===MATT)))return;
+    m.multiplyMatrices(inv,o.matrixWorld);nm.getNormalMatrix(m);const G0=o.userData.far?o.userData.far():o.geometry; // far: a body's own plainer skin for far off (longback.js)
     let acc=groups.get(o.material);if(!acc){acc={pos:[],nor:[],col:[]};groups.set(o.material,acc);}
-    const pa=o.geometry.attributes.position,na=o.geometry.attributes.normal,ca=o.geometry.attributes.color;
+    const pa=G0.attributes.position,na=G0.attributes.normal,ca=G0.attributes.color;
     for(let i=0;i<pa.count;i++){v.fromBufferAttribute(pa,i).applyMatrix4(m);acc.pos.push(v.x,v.y,v.z);v.fromBufferAttribute(na,i).applyMatrix3(nm).normalize();acc.nor.push(v.x,v.y,v.z);acc.col.push(ca.getX(i),ca.getY(i),ca.getZ(i));}
   });
   const out=[];

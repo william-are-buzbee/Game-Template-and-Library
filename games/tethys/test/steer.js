@@ -8,7 +8,7 @@ const fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..');
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
-js+='\nglobal.__st={player,choose,keys,founderClade,hurtPlayer,waveH,groundAt,cellsAround,STEER,BUOY_V,seekTurn,DEFS,PITCH_MAX,TURN_MIN,camera,creatures,removeCreature,WALK,solidPush,V3,HEAD_MAX,FX,fxToggle,setTouch:(o)=>{tstate.L=o?{id:0,x0:100,y0:400,x:100+70*o.mx,y:400-70*o.mz,t0:0,moved:1}:null;},toggleFP,get t(){return t;},setT:(v)=>{t=v;},get mode(){return mode;},setMode:(m)=>{mode=m;}};';
+js+='\nglobal.__st={player,choose,keys,founderClade,hurtPlayer,waveH,groundAt,cellsAround,STEER,BUOY_V,seekTurn,DEFS,PITCH_MAX,TURN_MIN,camera,creatures,removeCreature,WALK,solidPush,V3,HEAD_MAX,FX,fxToggle,look,setTouch:(o)=>{tstate.L=o?{id:0,x0:100,y0:400,x:100+70*o.mx,y:400-70*o.mz,t0:0,moved:1}:null;},toggleFP,get t(){return t;},setT:(v)=>{t=v;},get mode(){return mode;},setMode:(m)=>{mode=m;}};';
 const tmp=path.join(require('os').tmpdir(),'tethys_steer.js');
 fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
 process.env.PICK='0';
@@ -125,6 +125,18 @@ for(const [C,label] of [[finC,'finback'],[sickle,'sickle']]){
   check(early<0.8&&come.off<3&&come.spd>P.clade.speed*0.5&&come.over===0,label+': w turns it toward the camera — pivoting first ('+early.toFixed(2)+' m/s after ten frames, facing the camera), then swimming off ('+come.spd.toFixed(1)+' m/s, '+come.off.toFixed(1)+'° off after six seconds), no spike');
   X.fxToggle('freeLook');check(X.FX.freeLook===false,label+': free look off again');}
 if(!X.FX.freeLook)X.fxToggle('freeLook');check(X.FX.freeLook===true,'free look is the default (v11.79) — the walking below runs in it'); // and the rest of the file runs as the game ships
+// ---- the camera's round and the glide (v11.502, effects.js steady, glide): a brisk turn of the mouse leaves the animal near the middle of the screen; an animal let go of carries on, and s still stops it; the camera still eases after a body that moves, and a flick never throws it about ----
+for(const [C,label] of [[soft,'arrow'],[sickle,'sickle']]){
+  const go=()=>{X.setMode('menu');X.choose(C);P.dead=false;clearKeys();X.setT(120);place(DX,-90,DZ);P.yaw=P.byaw=0.4;P.pitch=P.bpitch=0;for(let i=0;i<120;i++){for(const c of X.creatures.slice())X.removeCreature(c);global.__step(1);}};
+  const slide=on=>{X.FX.steady=on;go();let m=0,jump=0,last=X.camera.position.clone();const arm=last.distanceTo(P.pos);for(let i=0;i<60;i++){P.yaw+=Math.PI*DT;global.__step(1);const c=X.camera.position,x=P.pos.x-c.x,z=P.pos.z-c.z;m=Math.max(m,Math.abs(Math.atan2(x*Math.cos(P.yaw)-z*Math.sin(P.yaw),-x*Math.sin(P.yaw)-z*Math.cos(P.yaw)))*DEG);jump=Math.max(jump,Math.abs(c.distanceTo(P.pos)-arm)/arm);}return {m,jump};};
+  const a=slide(false),b=slide(true);X.FX.steady=true;
+  check(b.m<4&&a.m>15&&b.jump<0.1,label+': the mouse swept half round in a second leaves it '+b.m.toFixed(1)+' degrees off the middle ('+a.m.toFixed(0)+' with the steady camera off), the camera as far off it as before within '+(b.jump*100).toFixed(0)+'%');
+  {go();const d=()=>X.camera.position.distanceTo(P.pos),k=P.clade.cam,d0=d();P.clade.cam=1.5*k;global.__step(1);const d1=d();global.__step(120);const d2=d();P.clade.cam=k;
+    check(d2>1.3*d0&&d1-d0<0.25*(d2-d0),label+': a longer arm is eased to, '+d0.toFixed(1)+' m, '+d1.toFixed(1)+' a frame on, '+d2.toFixed(1)+' at last: only the turn is carried at once');}
+  const stop=(g,ks)=>{X.FX.glide=g>0;if(g)X.FX.glideK=g;go();K.KeyW=true;global.__step(360);const l=(P.clade.cam-1.04)/1.79,v=P.vel.length(),p=P.pos.clone();clearKeys();Object.assign(K,ks);let n=0;while(n<1200&&-P.vel.x*Math.sin(P.byaw)-P.vel.z*Math.cos(P.byaw)>0.5*v){n++;global.__step(1);}return {l:P.pos.distanceTo(p)/l,t:n*DT};};
+  const n=stop(0,{}),g=stop(0.6,{}),s=stop(0.6,{KeyS:true});X.FX.glide=false;clearKeys();
+  check(g.l>1.8*n.l&&s.l<0.5*g.l,label+': let go of at speed it has half of it left after '+n.l.toFixed(1)+' of its lengths, and with glide on after '+g.l.toFixed(1)+' ('+g.t.toFixed(1)+' s); s, '+s.l.toFixed(1));}
+{const y=P.yaw;X.FX.lookK=2;X.look(100,0);const d2=y-P.yaw;X.FX.lookK=1;P.yaw=y;X.look(100,0);check(Math.abs(d2-2*(y-P.yaw))<1e-9&&d2>0,'the mouse turns the view as its speed says');P.yaw=y;}
 // ---- walking on the floor (v11.78): a legged founder walks a slope nose-up at derive's walk speed, turns on the spot, steps back where its legs are
 // jointed, keeps its feet down a step and falls off a ledge, hops, cannot swim when its legs are all it has (and sinks back), walks the strand; a
 // flapper with legs (the ram) walks on the floor and swims off it ----

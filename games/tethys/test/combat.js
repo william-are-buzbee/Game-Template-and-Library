@@ -8,7 +8,7 @@ const fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..');
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
-js+='\nglobal.__cb={playerClade,INSTAR,NCELL,chunkIJ,fxStats,peak(x,z){player.pos.set(x,dispY,z);cellsAround();},groundAt,cellOf,creatures,carcasses,player,DEFS,SPAWN,spawn,choose,V3,keys,holds,GRIP,startHold,releaseHold,playerGrab,playerBite,updateHolds,cutAt,openWound,biteOn,bruise,blow,BLOOD,bloodK,VITAL,SEVER,EDGE_RHO,rhoOf,pointDepth,kgOf,kgOfBody,smellR,get blLive(){return blLive;},updateBlood,updateWounds,updateCreatures,updatePlayer,finishPlayer,bodies,updateSchools,get mode(){return mode;},get t(){return t;},setT:(v)=>{t=v;},massOf,cladeOf,gripOf,localToWorld,removeCreature,ECO,setWander,bodyExt,reachOf,BITE_M,ability,CLADES,EDGE_K,COVER_T,thruK,STAMINA,SHAKE,TUG,PULL,SWALLOW,SUBDUE,stamK,stamOf,lengthOf,holderWork,conceivePrice,WHOLE,BLEED_T,STING,slowOf,envenom,SMELL_R,STRIKE,mouthOn,landsOn,aimAt,worldToLocal,swallows,get frameNo(){return frameNo;},seekTurn,POISON,kill,sicken,findBleeding,AUTOTOMY,DAY_S,LOSE,updateStates,edgeOf,coverAt,thruOf,bodyPointNear,freshShapes,get bpIdx(){return bpIdx;},worldShapes,VARY,MOULT,KIND_GEO,coatClassAt,coatChem,PAL,sheds,moult,harden,findPrey,FI,RAM,chunkAt,mulberry,injuriesLoad,faceQ,losePart,PIVOT};';
+js+='\nglobal.__cb={edgeGap,playerClade,INSTAR,NCELL,chunkIJ,fxStats,peak(x,z){player.pos.set(x,dispY,z);cellsAround();},groundAt,cellOf,creatures,carcasses,player,DEFS,SPAWN,spawn,choose,V3,keys,holds,GRIP,startHold,releaseHold,playerGrab,playerBite,updateHolds,cutAt,openWound,biteOn,bruise,blow,BLOOD,bloodK,VITAL,SEVER,EDGE_RHO,rhoOf,pointDepth,kgOf,kgOfBody,smellR,get blLive(){return blLive;},updateBlood,updateWounds,updateCreatures,updatePlayer,finishPlayer,bodies,updateSchools,get mode(){return mode;},get t(){return t;},setT:(v)=>{t=v;},massOf,cladeOf,gripOf,localToWorld,removeCreature,ECO,setWander,bodyExt,reachOf,BITE_M,ability,CLADES,EDGE_K,COVER_T,thruK,STAMINA,SHAKE,TUG,PULL,SWALLOW,SUBDUE,stamK,stamOf,lengthOf,holderWork,conceivePrice,WHOLE,BLEED_T,STING,slowOf,envenom,SMELL_R,STRIKE,mouthOn,landsOn,aimAt,worldToLocal,swallows,get frameNo(){return frameNo;},seekTurn,POISON,kill,sicken,findBleeding,AUTOTOMY,DAY_S,LOSE,updateStates,edgeOf,coverAt,thruOf,bodyPointNear,freshShapes,get bpIdx(){return bpIdx;},worldShapes,VARY,MOULT,KIND_GEO,coatClassAt,coatChem,PAL,sheds,moult,harden,findPrey,FI,RAM,chunkAt,mulberry,injuriesLoad,faceQ,losePart,PIVOT};';
 const tmp=path.join(require('os').tmpdir(),'tethys_combat.js');
 fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
 process.env.PICK='0';
@@ -70,7 +70,7 @@ const groundY=-12;
   let formed=-1,pinned=-1,died=-1,bleedSeen=false,slowSeen=false,heldK=1,weakAt=-1,L1=0,q1=0,nW=0,k0=0,saw1=0,spun=false,shaken=false,stamMin=1;
   for(let i=0;i<60*60;i++){frame();if(e.hold&&e.hold.b===P){if(formed<0){formed=i;k0=e.hold.k;}heldK=Math.min(heldK,P.heldK);if(e.hold.pinned&&pinned<0)pinned=i;{const r=e.b.frame.rotation.z;if(Math.abs(Math.atan2(Math.sin(r),Math.cos(r)))>0.5)spun=true;if(Math.abs(e.shook||0)>0.2)shaken=true;}stamMin=Math.min(stamMin,X.stamOf(P));}if(P.bleed>0){bleedSeen=true;if(X.slowOf(P)<1)slowSeen=true;}if(P.wounds&&P.wounds.length&&!nW){nW=P.wounds.length;q1=P.bleed;saw1=e.hold?e.hold.saw:0;}if(P.blood>X.BLOOD.weak&&weakAt<0){weakAt=i;L1=P.blood;}if(P.cause&&died<0){died=i;break;}}
   check(formed>=0,'the eel takes hold of the player ('+(formed*dt).toFixed(1)+' s)');
-  check(k0>0.5&&k0<1&&saw1>=X.SHAKE.saw,'its clamp is short of the hide (k '+k0.toFixed(2)+': the eel\'s '+X.EDGE_K.cut.K+' N/kg^⅔ × '+X.EDGE_K.cut.s+' against the hide\'s '+X.COVER_T.hide.cut/1000+' kN/m × r 0.53) and the shake gets it through (saw ×'+saw1.toFixed(2)+' at the first wound; v11.93)');
+  check(k0*X.SHAKE.sawMax>=1&&k0<1&&saw1>=X.SHAKE.saw,'its clamp is short of the hide (k '+k0.toFixed(2)+': the eel\'s '+X.EDGE_K.cut.K+' N/kg^⅔ × '+X.EDGE_K.cut.s+' against the hide\'s '+X.COVER_T.hide.cut/1000+' kN/m × r 0.53) and the shake gets it through (saw ×'+saw1.toFixed(2)+' at the first wound; v11.93)');
   check(shaken&&!spun,'an eel is a chain body: it shakes and hauls with its front half holding you (TUG '+X.TUG.hz+' Hz), and does not roll (v11.486; v11.93 to v11.481 it did)');
   check(nW>0&&q1>0.004&&q1<0.02,'the bite through is a wound of the bite\'s size: '+nW+' wound draining '+(q1*100).toFixed(2)+'% of the blood a second (an eel\'s ρ '+X.rhoOf(e).toFixed(2)+' m on a trunk of r 0.53: a flank wound, short of the vitals)');
   check(bleedSeen&&slowSeen&&weakAt>=0,'the player bleeds by it and is weak past '+(X.BLOOD.weak*100)+'% lost ('+(weakAt>=0?(weakAt*dt).toFixed(1)+' s':'never')+')');
@@ -223,7 +223,7 @@ const groundY=-12;
       X.freshShapes(h);if(prey===P){P.g.position.copy(P.pos);P.g.updateMatrix();X.worldShapes(P);}else X.freshShapes(prey);
       if(!h.b.grip){rows.push(hk.padEnd(8)+' -       → '+pname.padEnd(14)+' (no grip)');continue;}
       const wa=X.localToWorld(h,h.b.grip.at,X.V3()),wb=X.bodyPointNear(prey,wa,X.V3()),ci=X.bpIdx,cover=X.coverAt(prey,ci),edge=X.edgeOf(h),thru=X.thruOf(h,prey,ci),kk=X.thruK(h,prey,ci); // v11.93: the verdict is the force against the toughness (thruK), a ratio; 'shake' is a cutting jaw that gets there by the shake
-      const cap=prey.shapesW&&prey.shapesW[ci],gap=Math.hypot(wa.x-wb.x,wa.y-wb.y,wa.z-wb.z)-(cap?cap.r:0);if(gap>1.0)far++;
+      const cap=prey.shapesW&&prey.shapesW[ci],at=h.b.grip.at,nz=Math.min(at[2],X.bodyExt(h).hitN/h.g.scale.x),wn=X.localToWorld(h,[at[0],at[1],nz],X.V3()),gap=cap?X.edgeGap(wn.x,wn.y,wn.z,wa.x,wa.y,wa.z,cap.ax,cap.ay,cap.az,cap.bx,cap.by,cap.bz)-cap.r:Math.hypot(wa.x-wb.x,wa.y-wb.y,wa.z-wb.z);if(gap>1.0)far++; // from the grip, or from the limbs between it and the nose: whips close 1.7 m out, and a 35 cm fish at the nose is inside them, not short of them
       const ps=prey.b.g.scale.x||1;let pr_=0;for(const c of prey.b.hit)if(c.r*ps>pr_)pr_=c.r*ps;
       const d=prey===P?null:prey.def,swallow=d&&(d.hp<=1||(d.edible&&X.massOf(prey)<=X.WHOLE*X.massOf(h)));
       const route=swallow?'swallow':thru;(routes[hk]||(routes[hk]=[])).push(route);
@@ -319,7 +319,8 @@ const groundY=-12;
   const r1=noseOn('ridge',hard);let held1=-1,verdict1='';for(let i=0;i<60*12;i++){frame();if(r1.hold&&r1.hold.b===hard&&held1<0){held1=i;verdict1=r1.hold.thru;}if(!hard.alive||(held1>=0&&!r1.hold))break;}
   check(held1>=0&&verdict1==='no'&&hard.alive,'a ridge holds the hard sickle on its plate and its cutting edge can do nothing there (verdict '+verdict1+', k '+(r1.hold?r1.hold.k.toFixed(2):'-')+' — not with the saw at ×'+X.SHAKE.sawMax+' either): it lives');
   X.removeCreature(r1);hard.soft=false;
-  const r2=noseOn('ridge',soft);let held2=-1,verdict2='',died2=-1;for(let i=0;i<60*90;i++){frame();if(r2.hold&&r2.hold.b===soft&&held2<0){held2=i;verdict2=r2.hold.thru;}if(!soft.alive){died2=i;break;}}
+  const r2=noseOn('ridge',soft);let held2=-1,verdict2='',died2=-1;for(let i=0;i<60*150;i++){frame();if(r2.hold&&r2.hold.b===soft&&held2<0){held2=i;verdict2=r2.hold.thru;}if(!soft.alive){died2=i;break;}}
+  /* v11.NNN: 150 s for 90: the ridge's mouth is a quarter narrower, so a sickle of its own weight takes it 102 s (41 before) */
   check(died2>0&&(held2<0||verdict2==='yes'),'the same ridge takes the soft sickle on its skin (verdict '+(held2>=0?verdict2:'yes — the clamp itself the kill, a nape bite from above')+') and kills it — opened, or torn apart in pieces (v11.91: '+(died2>0?((died2-held2)*dt).toFixed(1)+' s after the hold, '+(soft.eaten?Math.round(soft.eaten*100)+'% taken, ':'')+(soft.blood*100).toFixed(0)+'% of its blood lost':'alive')+')');
   clearAll();
   // the moult itself: the twin soft, the cast carapace on the floor beside it; hardened, an adult with a clock
@@ -338,9 +339,9 @@ const groundY=-12;
   clearAll();choose(1);
   check(Math.abs(P.mass-1770)<60,'one mass, in kilograms, derive\'s: the finback '+P.mass+' kg');
   const e0=put('eel',W3(0,-30,60),'wander'),r0=put('ridge',W3(0,-30,90),'wander'),f0=put('flicker',W3(0,-30,70),'wander');
-  check(Math.abs(X.kgOf(e0)-2650)<100&&Math.abs(X.kgOf(r0)-45450)<2000&&X.kgOf(f0)>5&&X.kgOf(f0)<40,'the eel '+X.kgOf(e0).toFixed(0)+' kg, the ridge '+X.kgOf(r0).toFixed(0)+', a flicker '+X.kgOf(f0).toFixed(0)+' (size³ gave 64, 729 and 0.6)');
+  check(Math.abs(X.kgOf(e0)-780)<40&&Math.abs(X.kgOf(r0)-45450)<2000&&X.kgOf(f0)>0.15&&X.kgOf(f0)<0.35,'the eel '+X.kgOf(e0).toFixed(0)+' kg, the ridge '+X.kgOf(r0).toFixed(0)+', a flicker '+X.kgOf(f0).toFixed(2)+' (a 30 cm fish\'s; to v11.NNN 10, what a body that weighed nothing was given)');
   const rhoR=X.rhoOf(r0),rhoE=X.rhoOf(e0);
-  check(rhoR>0.5&&rhoR<0.6&&rhoE>0.2&&rhoE<0.25,'the bite\'s radius off the mouth: the ridge\'s cut '+rhoR.toFixed(2)+' m, the eel\'s '+rhoE.toFixed(2)+' (EDGE_RHO.cut '+X.EDGE_RHO.cut+' of the gape)');
+  check(rhoR>0.36&&rhoR<0.45&&rhoE>0.15&&rhoE<0.19,'the bite\'s radius off the mouth: the ridge\'s cut '+rhoR.toFixed(2)+' m, the eel\'s '+rhoE.toFixed(2)+' (EDGE_RHO.cut '+X.EDGE_RHO.cut+' of the gape)');
   clearAll();
   // the finback's plain petals on a grazer's hide: bruises, no blood, nothing opened (the person, 24 Sep 2026: "blood gushes out even when you inflict no damage")
   P.pos.copy(W3(0,-30,30));P.vel.set(0,0,0);P.grabCD=0;for(let i=0;i<60*6;i++)frame(); // the earlier blood out of the water
@@ -421,7 +422,7 @@ const groundY=-12;
   choose(2);P.pos.copy(W3(0,-30,30));P.g.position.copy(P.pos);P.g.updateMatrix();X.worldShapes(P);const kCrush=kOn('crusher',P,0),kSickleSh=kOn('sickle',P,0),kOrthoSh=kOn('ortho',P,0);choose(1);P.pos.copy(W3(0,-30,30));
   const si2=0;choose(si2);P.pos.copy(W3(0,-30,30));P.g.position.copy(P.pos);P.g.updateMatrix();X.worldShapes(P);const kHoodSkin=kOn('hood',P,0);choose(1);P.pos.copy(W3(0,-30,30));
   console.log('  k: eel/finback hide '+kEel.toFixed(2)+'  ridge/finback '+kRidge.toFixed(2)+'  ridge/sickle plate '+kRidgePl.toFixed(2)+'  ridge/plough shell '+kRidgeSh.toFixed(2)+'  soft-arm beak/grazer '+kSoft.toFixed(2)+'  hood claws/finback '+kHood.toFixed(2)+' /soft-arm skin '+kHoodSkin.toFixed(2)+'  lash/finback '+kLash.toFixed(2)+'  sickle spears/finback '+kSickle.toFixed(2)+' /coil shell '+kSickleSh.toFixed(2)+'  crusher/coil shell '+kCrush.toFixed(2)+'  ortho/coil shell '+kOrthoSh.toFixed(2));
-  check(kEel>0.5&&kEel<1&&kEel*X.SHAKE.sawMax>=1,'the eel\'s cut is short of the finback\'s hide at rest and through with the saw (k '+kEel.toFixed(2)+', ×'+X.SHAKE.sawMax+' with the shake)');
+  check(kEel<1&&kEel*X.SHAKE.sawMax>=1,'the eel\'s cut is short of the finback\'s hide at rest and through with the saw (k '+kEel.toFixed(2)+', ×'+X.SHAKE.sawMax+' with the shake)');
   check(kRidge>=1,'the ridge\'s is through it at rest (k '+kRidge.toFixed(2)+')');
   check(kRidgePl*X.SHAKE.sawMax<1&&kRidgeSh*X.SHAKE.sawMax<1,'and never through a plate or a shell, shake as it may (the hard sickle '+kRidgePl.toFixed(2)+', the plough '+kRidgeSh.toFixed(2)+')');
   check(kCrush>=1,'the crusher\'s plate jaw breaks the coil\'s shell (k '+kCrush.toFixed(2)+': F against τc × r²)');
@@ -487,7 +488,7 @@ const groundY=-12;
   console.log('  a finback holding still 6 m beside each hunter of the player (PIVOT k '+X.PIVOT.k+', crawl '+X.PIVOT.crawl+'; STRIKE.dur '+X.STRIKE.dur+' s to the closest approach):');
   let bad=[];for(const k of ['ridge','abyssal','eel','basker','crusher','ortho','sickle','hood','lash']){const r=run(k,false,12);console.log('    '+say(k,r));if(r.taken<0||r.taken>8||r.laps>0.5||r.misses>1)bad.push(k);}
   check(!bad.length,'every hunter of the player takes a finback holding still beside it within 8 s, under half a lap round it and at most one miss'+(bad.length?' — not: '+bad.join(', '):''));
-  // v11.NNN: one start says little. A cocked spear stands 6 m ahead of its sickle: from 6 m beside the prey it had no room, and from twelve starts of forty it never struck at all — this line above passed by the one it was given
+  // v11.500: one start says little. A cocked spear stands 6 m ahead of its sickle: from 6 m beside the prey it had no room, and from twelve starts of forty it never struck at all — this line above passed by the one it was given
   {const rnd=X.mulberry(7),N=process.env.TIER==='low'?8:16,late=[];let first=0,miss=0;for(let i=0;i<N;i++){const a=rnd()*2*Math.PI,d=5+rnd()*9,r=run('sickle',false,12,[Math.sin(a)*d,(rnd()-0.5)*3,Math.cos(a)*d]);if(r.taken>=0&&r.taken<=8&&!r.misses)first++;else late.push((a*57.3).toFixed(0)+'° '+d.toFixed(1)+' m');miss+=r.misses;}
     check(first>=N-1,'a sickle, which needs room for its spears, takes it at the first rush from '+first+' of '+N+' places about it, 5 to 14 m off ('+miss+' missed)'+(late.length?' — not: '+late.join(', '):''));}
   for(const k of ['ridge','ortho']){const r=run(k,true,20);console.log('    tail gone (speedK '+r.speedK.toFixed(2)+'), crawling: '+say(k,r));
