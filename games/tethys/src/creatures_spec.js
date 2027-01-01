@@ -1307,10 +1307,15 @@ const SPINE = {
       return ['prof'];
     }
   },
-  // the ribbed: its length by the knot at the jet, its girth by the one at its widest
+  // the ribbed: its length by the knot at the jet, its girth by the one at its widest, and between them by any put in (girth)
   keeled: {
-    knots: c => [{z: KEEL.body[0][0] * c.L / KEEL.L, y: 0, w: c.R * 0.3, h: c.R * 0.3, role: 'back', move: 'z', size: '', chain: true, del: false}, {z: 0.07 * c.L / KEEL.L, y: 0, w: c.R, h: c.R, role: 'collar', move: '', size: 'r', chain: true, del: false}, {z: KEEL.body[8][0] * c.L / KEEL.L, y: 0, w: c.R * 0.3, h: c.R * 0.3, role: 'front', move: '', size: '', chain: true, del: false}],
-    set: (c, H) => {c.L = spKeep(c.L, Math.max(0.2, roleOf(H, 'back').z * KEEL.L / KEEL.body[0][0])); c.R = spKeep(c.R, roleOf(H, 'collar').w); return ['L', 'R'];}
+    knots: c => [{z: KEEL.body[0][0] * c.L / KEEL.L, y: 0, w: c.R * 0.3, h: c.R * 0.3, role: 'back', move: 'z', size: '', chain: true, del: false}, {z: 0.07 * c.L / KEEL.L, y: 0, w: c.R, h: c.R, role: 'collar', move: '', size: 'r', chain: true, del: false}, {z: KEEL.body[8][0] * c.L / KEEL.L, y: 0, w: c.R * 0.3, h: c.R * 0.3, role: 'front', move: '', size: '', chain: true, del: false}]
+      .concat((c.girth || []).map((q, i) => {const r = keelForm(c, false).at(q[0] * c.L)[1]; return {z: q[0] * c.L, y: 0, w: r, h: r, role: 'k', move: 'z', size: 'r', chain: true, del: true, src: i};})).sort((a, b) => a.z - b.z),
+    set: (c, H) => {
+      const o = Object.assign({}, c), Q = c.girth || [], K = H.filter(h => h.role === 'k').map(h => {const q = Q[h.src]; return q ? [spKeep(q[0], h.z / o.L), spKeep(q[1], q[1] * h.w / keelForm(o, false).at(q[0] * o.L)[1])] : [h.z / o.L, c.girth ? keelGirth(o, h.z) : 1];});
+      c.L = spKeep(c.L, Math.max(0.2, roleOf(H, 'back').z * KEEL.L / KEEL.body[0][0])); c.R = spKeep(c.R, roleOf(H, 'collar').w); c.girth = K.length ? K : undefined;
+      return ['L', 'R', 'girth'];
+    }
   },
   coilbody: ellAdapter(c => ({R: c.R, sx: c.sx, sy: c.sy, sz: c.sz, y: c.y || 0, z: c.z})),
   bean: ellAdapter(c => ({R: c.R, sx: c.sx, sy: c.sy, sz: c.sz, y: c.y, z: c.z})),
@@ -1345,7 +1350,7 @@ function ringsSet(prof, H, cy, sz) {
     return dy === 0 && hh === r ? [r, z] : [r, z, dy, hh];
   });
 }
-const SPINE_KEYS = ['knots', 'ek', 'rings', 'kb', 'kf', 'yb', 'rims']; // the core keys the spine writes that no registry parameter names (and a bell's prof: a lathe's and a sac's is one)
+const SPINE_KEYS = ['knots', 'ek', 'rings', 'kb', 'kf', 'yb', 'rims', 'girth']; // the core keys the spine writes that no registry parameter names (and a bell's prof: a lathe's and a sac's is one)
 // How far a body may bend at a knot, by clade (v11.246.1; the person, 26 Nov 2026: "yes for sure" to a limit per clade): the angle in degrees
 // between the two spans either side of a chained knot, the body's middle line. b: the believable band — past it the readout warns (derive's
 // plausible); x: the extreme — the hand cannot drag past it (spineMove stops short). A hingeshell's plates are stiff (an exoskeleton bends only

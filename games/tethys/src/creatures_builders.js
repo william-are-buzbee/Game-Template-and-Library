@@ -156,7 +156,9 @@ const KEEL={L:1.06,R:0.172,n:12,pin:0.64,mid:0.77,corner:1.03,lead:0.03,free:6,
   head:[[0.14,0.126,0.6,-0.010],[0.24,0.124,0.35,-0.018],[0.33,0.103,0.12,-0.034],[0.405,0.070,0,-0.052],[0.450,0.037,0,-0.063]],
   rib:[[0.255,-0.006,0.016,0.006],[0.10,0.017,0.040,0.036],[-0.05,0.021,0.042,0.038],[-0.20,0.020,0.040,0.034],[-0.36,0.016,0.038,0.028],[-0.50,0.016,0.036,0.022],[-0.62,0.026,0.044,0.016],[-0.72,0.040,0.046,0.010],[-0.80,0.036,0.012,0.003]],
   ribR:[0.222,0.008,0.030,0.024],gill:[[0.120,25],[0.082,22]]}; // gill: a slit's middle and half its length round the body (°): two a side, bent like an arrowhead, where the head is not behind a rim
-function keelForm(c,rim){const K=KEEL,kz=c.L/K.L,kr=c.R/K.R,sc=A=>A.map(r=>[r[0]*kz,r[1]*kr,r[2]*c.three,r[3]*kr]),B=sc(rim?K.sac:K.body),H=rim?sc(K.head):null,S=H?B.concat(H.filter(r=>r[0]>B[B.length-1][0])):B;
+// how much fatter it is at z by the knots a hand put in (c.girth: [how far along L, by how much]); at its two ends and its widest it is what R says
+function keelGirth(c,z){const K=KEEL,u=z/c.L;let a=[K.body[0][0]/K.L,1];for(const b of c.girth.concat([[0.07/K.L,1],[K.body[8][0]/K.L,1]]).sort((p,q)=>p[0]-q[0])){if(u<=b[0])return u<=a[0]?a[1]:lerp(a[1],b[1],(u-a[0])/(b[0]-a[0]));a=b;}return a[1];}
+function keelForm(c,rim){const K=KEEL,kz=c.L/K.L,kr=c.R/K.R,sc=A=>A.map(r=>[r[0]*kz,r[1]*kr*(c.girth?keelGirth(c,r[0]*kz):1),r[2]*c.three,r[3]*kr]),B=sc(rim?K.sac:K.body),H=rim?sc(K.head):null,S=H?B.concat(H.filter(r=>r[0]>B[B.length-1][0])):B;
   const at=(z,A)=>{A=A||S;let i=1;while(i<A.length-1&&z>A[i][0])i++;const a=A[i-1],b=A[i],u=clamp((z-a[0])/(b[0]-a[0]),0,1);return [0,1,2,3].map(k=>k?lerp(a[k],b[k],u):z);},
     shape=(f,i,n)=>lerp(1,n===6?(i%2?K.pin:K.corner):i%4===0?K.corner:i%4===2?K.pin:K.mid,f),ring=(q,n,dz)=>cupRing(n,q[0],q[1],q[1],q[3],dz||null,i=>shape(q[2],i,n),0);
   return {kz:kz,kr:kr,B:B,H:H,S:S,at:at,ring:ring,pt:(z,a,o)=>{const q=at(z),u=((a/TAU)%1+1)%1*K.n,i=Math.floor(u),R=ring(q,K.n),v=R[i%K.n],w=R[(i+1)%K.n],k=u-i;return [lerp(v[0],w[0],k)+Math.sin(a)*o,lerp(v[1],w[1],k)+Math.cos(a)*o,z];}};}

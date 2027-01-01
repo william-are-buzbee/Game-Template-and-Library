@@ -32,6 +32,8 @@ The person, 1 January, on the sheet of the arrows: *"the shell looks just insane
 
 **A stand of quills is not put inside a basalt column.** A cell knew its ground and not the columns on it, and by the column coast five quills hung in the rock. Such a spot is passed over (`ccOn`).
 
+**In the creator** the gleaner's body takes a knot like any other: put one in on its back, and fatten or thin it there (`girth`). The ribs follow.
+
 **What it cost**, processor time, this beside the branch under it, the middle of three runs:
 
 | | before | now |
@@ -44,7 +46,7 @@ The person, 1 January, on the sheet of the arrows: *"the shell looks just insane
 | the same, a gleaner | | 3.4 ms |
 | the first of each in a game | 2 to 3 ms | 11, 11, 6, 12 ms |
 
-Fewer arms, so a step is cheaper. A build is dearer because each is built twice, near and far, and the shell has more faces. Twenty gleaners are the most that could meet: a cell of reef holds two or three. @@GPU@@
+Fewer arms, so a step is cheaper. A build is dearer because each is built twice, near and far, and the shell has more faces. Twenty gleaners are more than should ever meet: a cell of reef holds two or three. @@GPU@@
 
 **From afar** each is built a second time with a third of the faces, as the arrow is.
 
