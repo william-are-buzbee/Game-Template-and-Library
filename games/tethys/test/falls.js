@@ -25,8 +25,10 @@ const ST=require('./places.js').stage,px=ST[0]+40,pz=ST[1],ch=X.chunkAt(px,pz);o
 const g0=X.groundAt(px,pz),r=X.spawn(ch,'ridge',X.V3(px,g0+6,pz),X.mulberry(3),{ent:-1});X.kill(r,null);
 const F=X.FALLS[X.FALLS.length-1];
 ok(r.fall===F&&F.kind==='ridge'&&F.c===r&&Math.abs(F.flesh-X.bioMass('ridge'))<1e-6,`a ridge (${X.DEFS.ridge.size} m) killed in sight is a fall: its record holds the carcass and its flesh (${F.flesh.toFixed(1)})`);
-__step(900);
-{const up=F.y-X.groundAt(F.x,F.z),v=r.pos.y;__step(60);ok(up>0.02*X.DEFS.ridge.size&&up<0.35*X.DEFS.ridge.size&&Math.abs(F.y-r.pos.y)<0.05&&r.corpse.rest&&r.pos.y===v,`it sank and lies on the floor, still (its middle ${up.toFixed(2)} m over it: on its own trunk since v11.487, 0.3 of its size to v11.481)`);}
+// v11.484: until it lies still, which is its own affair: how it turns comes from its seed (the kills so far), and eighteen ridges took 13 to 32 s from 6 m up. To
+// v11.487 this waited 15 s, which the one it met happened to do in.
+let down=0;while(!r.corpse.rest&&down<45*60){__step(1);down++;}
+{const up=F.y-X.groundAt(F.x,F.z),v=r.pos.y;__step(60);ok(up>0.02*X.DEFS.ridge.size&&up<0.35*X.DEFS.ridge.size&&Math.abs(F.y-r.pos.y)<0.05&&r.corpse.rest&&r.pos.y===v,`it sank and lies on the floor, still, after ${(down/60).toFixed(0)} s (its middle ${up.toFixed(2)} m over it: on its own trunk since v11.487, 0.3 of its size to v11.481)`);}
 const sd=X.fallScavDays(F);ok(Math.abs(sd-(1+2*(9-5)/10))<1e-9,`the scavengers' days for 9 m: ${sd.toFixed(2)} (1 for 5 m, 3 for 15)`);
 const fl0=F.flesh;__skip(0.5);__step(2);
 ok(F.flesh<fl0&&F.flesh>0&&r.flesh===F.flesh,`half a game day on: the flesh ${fl0.toFixed(1)} → ${F.flesh.toFixed(1)} (the clock's ${(fl0-F.m0*0.5/sd).toFixed(1)} or less, with the scavengers')`);
