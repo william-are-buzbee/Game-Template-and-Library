@@ -180,7 +180,7 @@ surface (`hs`, the relief's reference) goes down the lower flank with the ground
 read 0 on every lower flank and on the floor inside every record's reach. **The plateau's platform (v11.122; analysis_archipelago §2.3):** region.js `rgPlatform` runs the members' reef rule on the plateau's own
 surface on a 3 km grid (`RG_PLG`; the plateau's level, cooling, swell and every load's moat, refreshed every `RG_PL_K.rf`; erosion and planing
 above the sea; steps of `RG_PL_K.dt`); no fed rule (the platform is its own up-current margin). `RG_PL` keeps where the reef lives today, its
-top and a signed distance to its margin; `rgPlat` reads it with a warped margin (`warp`, `warp2`): the rim at the top with islets and passes,
+top and a signed distance to its margin; `rgPlat` reads it with a warped margin (`warp`, `warp2`): the rim at the top with islets (v11.503: world.js `motuH`, an atoll's too) and passes,
 the lagoon to `lag` over `lagW` rolling ±`karst`, a wall at `wall` outside. `sample()` takes it where it stands above the records and the
 floor, with its own fields (lagoon, rim, the margin's aspect, the wall's spurs) and its influence outside within `isl`. A member on it is
 struck by 'platform' (`rgPlatSd`); a cell on it is the old east's range (chunks.js `chRange`). Seed 32 to v11.125: one platform of 29,259 km², 61 members buried.

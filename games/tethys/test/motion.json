@@ -40,8 +40,8 @@
    "bodyShare": 0.033
   },
   "bars": {
-   "white": 0.0015,
-   "flip": 0.0092
+   "white": 0,
+   "flip": 0.0032
   },
   "rise": {
    "star": 0.039,
@@ -90,8 +90,8 @@
    "bodyShare": 0.033
   },
   "bars": {
-   "white": 0.0001,
-   "flip": 0.0071
+   "white": 0,
+   "flip": 0.0034
   },
   "rise": {
    "star": 0.051,
