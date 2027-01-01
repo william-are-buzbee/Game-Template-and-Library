@@ -32,6 +32,8 @@
 //   bars     318 m over the low sands of the east, looking down 31° (the person, 24 Dec 2026, at(228048,318.5,28031,1.71,-0.54,0.14): sand, sea and white
 //            flickering into one another round every bar), held: ten frames a third of a second apart; `white` the share of the lower 0.7 of the frame that
 //            is solid white, 5×5 pixels of it (a surf line is thin, a slab is not), `flip` the share that jumps by over 25 of 255 from one frame to the next.
+//            From v11.503 over the sands at (245900, 11950), awash at that hour: an islet stands on the person's place now, and dry coral sand is as white as foam. The fault is
+//            as plain there: with v11.387's cures taken out it is 0.0066 white and 0.0093 flip on high, with them 0 and 0.0032.
 //
 //   rise     the world from above (v), a zoom out from 110 km, 2% a frame for 15 frames, over the clouds (the person, 25 Dec 2026, on low: "a circle is created around you that seems like a distant rendering thing.
 //            Lots of flickering"), read in the clouds' own target (their opacity): `star` how much less they change outward from the middle than round it (0 none, 1 all spokes), `boil` a frame against the one
@@ -53,7 +55,7 @@ const TIERS=(process.env.TIER||'high,low').split(',');
 const ONLY=(process.env.ONLY||'ring,deck,horizon,body,bars,rise').split(',');
 const JSONF=path.join(here,'test','motion.json');
 const GROW=0.3,FLOOR={fixed:1,frame:Infinity,flick:0.4,flick8:0.01,dots:0.5,smear:1.5,blur:0.08,ghost:0.003,white:0.0015,flip:0.002,star:0.08,boil:1,bodyShare:Infinity}; // a number fails grown past both; `at` is where, never a fault
-const HEIGHTS=[300,1000,2000],RING_F=36,DECK_DN=0.6,BODY={x:-1697,y:762.8,z:-6223,yaw:-1.4,pitch:0.38,h:24.66,turn:0.06,n:8},BARS={x:228048,y:318.5,z:28031,yaw:1.71,pitch:-0.54,h:0.14};
+const HEIGHTS=[300,1000,2000],RING_F=36,DECK_DN=0.6,BODY={x:-1697,y:762.8,z:-6223,yaw:-1.4,pitch:0.38,h:24.66,turn:0.06,n:8},BARS={x:246425,y:318.5,z:11876,yaw:1.71,pitch:-0.54,h:0.14};
 
 // ---- in the page: the grab and the measures (installed once) ----
 function install(){
