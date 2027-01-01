@@ -95,7 +95,7 @@ const PLAN242=[{phi:-0.55,len:1.35,w:0.95},{phi:0.55,len:1.35,w:0.95},{phi:-1.3,
   {phi:-2.05,len:0.5,w:1.7,sp:0.7},{phi:2.05,len:0.5,w:1.7,sp:0.7},{phi:-2.9,len:0.5,w:1.4,sp:-0.15},{phi:2.9,len:0.5,w:1.4,sp:-0.15}];
 // the mouth ring and beak at (0,y,z), radius R, facing +z
 function ringMouth(P,pal,y,z,R){P.push(part(G.pit([R*1.1,R*0.35],R*1.05,8,true),0,y,z,pal.mouth,{r:[HPI,0,0]}));P.push(part(G.cone(R*0.38,R*0.9,4),0,y,z+R*0.35,pal.mouth,{r:[HPI,0,0]}));}
-// The catchers (v11.NNN; arms.js CATCH): a pair of arms from (±R sin a, R cos a) at z, a round from the top: an upper arm and a forearm each fuller a third of the way down, the upper arm's end a
+// The catchers (v11.506; arms.js CATCH): a pair of arms from (±R sin a, R cos a) at z, a round from the top: an upper arm and a forearm each fuller a third of the way down, the upper arm's end a
 // ball the forearm turns in, so the elbow is shut however far it is folded, and a clasp of two leaves with a dark pad on the inner face of each and three teeth down it. Flat on its inner face, five-sided. o: {z, R,
 // a, len (the two links), hand, w, ks, damp, cosMax, far}
 const CATCH_SEC=[[0,1.1],[0.86,0.42],[0.66,-0.79],[-0.66,-0.79],[-0.86,0.42]],CATCH_LEAF=[[-0.05,0.4,0.44,0.02],[0.28,0.5,0.46,0.03],[0.68,0.34,0.3,0.035],[1,0.07,0.05,0]]; // a leaf: [along, half across, thick, off the middle], of its length and its width
@@ -110,7 +110,7 @@ function catchArms(g,pal,col,o){const A=o.len*0.489,B=o.len-A,L=[A,B,o.hand],w0=
     segd.push({parts:[leaf(1)].concat(teeth(1)),chain:c,k:3},{parts:[leaf(-1)].concat(teeth(-1)),chain:c,k:4});
     chains.push(c);}
   const rig=makeRig(segd,o.mat||MAT,chains);rig.hold=1;catchPose(rig,0,0,0);rigRest(rig);g.add(rig.mesh);return rig;} // hold: folded, an arm with an elbow goes with the body when it jumps; it has no way to trail
-// The blades (v11.NNN): a small ring of six, each a low spike with its back to the lip, round a throat in the snout's own end; their points stand a third of the
+// The blades (v11.506): a small ring of six, each a low spike with its back to the lip, round a throat in the snout's own end; their points stand a third of the
 // mouth apart. far: a dark end, no more
 function bladeMouth(P,pal,y,z,R,far){const at=(a,r,d)=>[Math.sin(a)*r,y+Math.cos(a)*r,z+d],n=6;
   P.push(part(G.skin(()=>[0,1].map(j=>Array.from({length:n},(_,i)=>at((i+0.5)/n*TAU,R*(j?0.35:1),far?j*R*0.2:j?-R*1.2:-R*0.08))),{b:true,flip:!far}),0,0,0,pal.mouth||pal.top));if(far)return;

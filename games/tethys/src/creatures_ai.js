@@ -353,7 +353,7 @@ function setWander(c){
   c.wander.copy(p);c.wanderT=srnd(6,14);
 }
 function wander(c,dt){if(filterSeek(c,dt))return;c.wanderT-=dt;if(c.wanderT<=0||c.pos.distanceTo(c.wander)<3)setWander(c);const k=burstK(c,dt);seek(c,c.wander,c.def.speed*(c.def.cruiseF||0.45)*k,dt,0.8*k);} // v11.85: a hungry filter feeder goes to the swarm instead (the veil, the comb; the ram between hunts)
-// o is on d's prey list: by its kind, as a young one of a kind whose grown are too much for it (v11.NNN: `young`), or (v11.69) a young of the player's line to whatever hunts the player (line.js lineKind; the crusher's preyClade by the line's kind of body, player.js bodyKind)
+// o is on d's prey list: by its kind, as a young one of a kind whose grown are too much for it (v11.506: `young`), or (v11.69) a young of the player's line to whatever hunts the player (line.js lineKind; the crusher's preyClade by the line's kind of body, player.js bodyKind)
 function preyOn(d,o){if(d.prey.indexOf(o.kind)>=0||o.juv>0&&d.young!==undefined&&d.young.indexOf(o.kind)>=0)return true;return !!(o.def.line&&d.prey.indexOf('player')>=0&&(!d.preyClade||o.def.lineId===d.preyClade));}
 // whether a hunter can go for a thing at p, dist away (v11.223): never below the depth its body is held above (deepY — a gas shell's); and for a body
 // that strikes only downward, only what is under it by d.below of the distance (the plumb's 0.5: 30° or more below level)
@@ -602,7 +602,7 @@ function restStep(c,dt){const d=c.def,m=d.rest,p=c.wander;
     seek(c,q,Math.min(d.speed*HOVER.go,0.3+c.pos.distanceTo(q)*0.5),dt,1.2,d.speed*(d.cruiseF||0.45));return;} // v11.278: against the current at up to its cruise (HOVER)
   const dx=p.x-c.pos.x,dz=p.z-c.pos.z,far=Math.sqrt(dx*dx+dz*dz);
   if(far>REST.arrive){c.sink=1;const w=Math.min(d.speed*REST.go,0.4+far*0.5);c.wanderT=(c.vel.x*dx+c.vel.z*dz)/far<w*slowOf(c)*0.25?c.wanderT+dt:0;
-    if(c.wanderT>LIE.stuck){c.wanderT=0;p.set(c.pos.x,groundAt(c.pos.x,c.pos.z)+lieAt(c),c.pos.z);if(d.dens&&c.den&&!inDen(c)){T2.copy(p);if(solidPush(T2,d.size*0.5+2,null,c.chunk,true))c.den.copy(p);else c.den=null;}} // v11.481: stopped on its way (to v11.480 one with a rock between it and its cover leant on the rock, off the ground, all its rest): it lies down where it is // v11.NNN: and if something stands beside it there, that is its den from now on, or it has none and finds another: it kept the one it could not get to, and lay short of it uncovered
+    if(c.wanderT>LIE.stuck){c.wanderT=0;p.set(c.pos.x,groundAt(c.pos.x,c.pos.z)+lieAt(c),c.pos.z);if(d.dens&&c.den&&!inDen(c)){T2.copy(p);if(solidPush(T2,d.size*0.5+2,null,c.chunk,true))c.den.copy(p);else c.den=null;}} // v11.481: stopped on its way (to v11.480 one with a rock between it and its cover leant on the rock, off the ground, all its rest): it lies down where it is // v11.506: and if something stands beside it there, that is its den from now on, or it has none and finds another: it kept the one it could not get to, and lay short of it uncovered
     seek(c,p,w,dt,1.2);return;}
   c.sink=m==='bury'?REST.bury:1;const k=Math.min(1,2*dt);c.vel.x-=c.vel.x*k;c.vel.z-=c.vel.z*k;c.vel.y+=(Math.max(-LIE.down,(p.y-c.pos.y)*0.8)-c.vel.y)*k;}
 // ---------- the lie (v11.481; the person, 31 Dec 2026: animals "laying face down in the dirt on the ground … a sleeping animation? Or a bug?") ----------
@@ -783,7 +783,7 @@ function bodyExt(o){
 }
 // the centre-to-centre distance at which c's bite lands on tg: its own reach, never less than where the two bodies touch
 function reachOf(c,tg){return Math.max(c.def.reach||0,bodyExt(c).hitN+bodyExt(tg).hitB+BITE_M);}
-// the arms reaching for prey: as wide as it was (reach × k plus the prey's half-length), floored by the same contact; a pair of catchers by as much sooner as it comes on faster (v11.NNN, arms.js CATCH.ahead)
+// the arms reaching for prey: as wide as it was (reach × k plus the prey's half-length), floored by the same contact; a pair of catchers by as much sooner as it comes on faster (v11.506, arms.js CATCH.ahead)
 function armReach(c,tg,k){return Math.max((c.def.reach||0)*k,reachOf(c,tg))+(tg.def?tg.def.size:1)*0.5+(armPair(armsOf(c))?Math.min(CATCH.ahead[1],closing(c,tg)*CATCH.ahead[0]):0);}
 // how fast the two come together, m/s
 function closing(c,tg){const q=tg===player?player:tg,x=q.pos.x-c.pos.x,y=q.pos.y-c.pos.y,z=q.pos.z-c.pos.z,l=len3(x,y,z)||1;return Math.max(0,((c.vel.x-q.vel.x)*x+(c.vel.y-q.vel.y)*y+(c.vel.z-q.vel.z)*z)/l);}
@@ -1324,7 +1324,7 @@ function updateCreatures(dt0){
   resolveBodies(bodies);
   weaponsStep(dt0); // v11.500 (weapons.js): the drawn weapons where they are now, and what they met on the way
   updateHolds(dt0); // the holds' ropes (combat.js, v11.31): after the bodies have pushed apart, before the arms are simulated
-  if(live)for(const c of near){if(c.chainW&&c.chainW.length&&c.pos.distanceTo(P.pos)<c.reach+2&&c.target!==P&&(c.alive||c.dead)&&!(P.hold&&P.hold.b===c))sphereOutOf(P.pos,0.75,P.vel,c.chainW);} // not out of the tail of what you hold or have swallowed this step (v11.NNN: a fish brought to the mouth stopped an arrow dead), nor of the arms that hold you (v11.92: the joint keeps you at the beak), nor (v11.184) out of the limbs of a hunter reaching for you — they are pushed off your body (simChain) and their touch is the bite or the grab (combat.js landsOn); to v11.183 the reaching petals and arms shoved you clear first
+  if(live)for(const c of near){if(c.chainW&&c.chainW.length&&c.pos.distanceTo(P.pos)<c.reach+2&&c.target!==P&&(c.alive||c.dead)&&!(P.hold&&P.hold.b===c))sphereOutOf(P.pos,0.75,P.vel,c.chainW);} // not out of the tail of what you hold or have swallowed this step (v11.506: a fish brought to the mouth stopped an arrow dead), nor of the arms that hold you (v11.92: the joint keeps you at the beak), nor (v11.184) out of the limbs of a hunter reaching for you — they are pushed off your body (simChain) and their touch is the bite or the grab (combat.js landsOn); to v11.183 the reaching petals and arms shoved you clear first
   for(const c of near){c.g.position.copy(c.pos);}
   for(const c of simList){if(near.indexOf(c)<0){c.g.updateMatrix();worldShapes(c);c.shapeF=frameNo;}stepRigs(c,bodies,dt0);if(c.grab===P&&c.holding)heldBy++;}
   if(heldBy)P.heldT=0.2;

@@ -53,7 +53,7 @@ function armAim(o,e,s,dt){
   else{AG.ax=fx;AG.ay=fy;AG.az=fz;AG.bx=fx;AG.by=fy;AG.bz=fz;}
   AG.any=o.armG>0||o.armS>0||AG.G!==null;
 }
-// ---------- the catchers (v11.NNN) ----------
+// ---------- the catchers (v11.506) ----------
 // Two arms of an upper arm, a forearm and a clasp, with an elbow (physics.js makeChain: elbow, clasp, jaw). An arm of bones and muscle, not a tentacle: its links keep their length, the elbow
 // folds one way, and what it does is three things: it lies folded under the collar; it goes out to the prey, the clasp open, each from its own side; and the clasp shuts there and holds on, the elbow
 // folding out to the side as the prey is brought to the mouth (combat.js reels it in: the hand stays where it took hold). fold, go, out: the ways the upper arm and the forearm lie at rest, at speed and struck out at nothing (a strike with no prey to put them on: the bestiary's, the player's bite at water; cock: how far of that way while it is only meant)
@@ -107,7 +107,7 @@ const armWay=st=>{const q=clamp(st/ARM.fold.g,0,1);return q*q*(3-2*q);}; // how 
 const armFold=(o,c)=>c.mouth?0:clamp(o.armS*(1-o.armS)*12,0,1);
 // the pose of one chain (world points into c.gw) from its own rest (RW, world) and this frame's AG; returns how much of it is a pose of these, 0 where it is its anim's alone
 function armGoal(o,c,e,s,dt){
-  if(c.elbow)return catchGoal(o,c,e,s,dt); // v11.NNN
+  if(c.elbow)return catchGoal(o,c,e,s,dt); // v11.506
   const n=c.n,R=c.rw,hadG=c.aim>0||c.open>0;if(!AG.any&&!hadG){return 0;}
   const T=c.gw||(c.gw=new Float32Array((n+1)*3)),x0=R[0],y0=R[1],z0=R[2],ax=AG.ax,ay=AG.ay,az=AG.az,ra=c.r[0];let len=0;for(let k=0;k<n;k++)len+=c.L[k];
   // its side, square to the way to the prey

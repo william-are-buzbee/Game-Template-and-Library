@@ -32,7 +32,7 @@ const G={
   eye:(r,f)=>{const F=EYE_FORM[f],s=geoLk(F.n,3),g=new THREE.BufferGeometry(),P=[],K=[],at=(k,i)=>{const a=i/s*Math.PI*2,q=F.p[k];return [q[0]*r*Math.sin(a),q[1]*r,q[0]*r*Math.cos(a)];};
     for(let k=0;k<F.k.length;k++)for(let i=0;i<s;i++){const a=at(k,i),b=at(k,i+1),c=at(k+1,i+1),d=at(k+1,i);P.push(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2]);K.push(F.k[k]);if(F.p[k+1][0]>0){P.push(a[0],a[1],a[2],c[0],c[1],c[2],d[0],d[1],d[2]);K.push(F.k[k]);}}
     g.name='eye';g.userData={k:K,r:r,cap:f==='cap',lens:null};g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));return g;},
-  // a skin over rings of points given outright (v11.NNN), for what has no round section: the cups' waved rims, an arm flat on its inner face. S: a function that makes the rings ([[x,y,z]…], all
+  // a skin over rings of points given outright (v11.506), for what has no round section: the cups' waved rims, an arm flat on its inner face. S: a function that makes the rings ([[x,y,z]…], all
   // of one length, asked for only when the skin is made: not on a replay of the tape). o: a, b its first and last ring closed; flip: seen from inside; open: not joined round; tone(i,j): what the
   // part's colour is multiplied by on the faces between corners i and i+1 of rings j and j+1 — a number, three, or 0 for no face there; ak, bk: the ends'. Each four corners split by the shorter way across
   skin:(S,o)=>{o=o||{};S=S();const V=[],K=[],m=S[0].length,c=[0,0,0];let n=0;for(const s of S)for(const p of s){for(let k=0;k<3;k++)c[k]+=p[k];n++;}for(let k=0;k<3;k++)c[k]/=n;

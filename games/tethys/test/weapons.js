@@ -84,7 +84,7 @@ const pathGap=(q)=>{const W=X.wpnOf(P),s=P.g.scale.x,m=P.g.matrix.elements,w=(i)
     for(const k in X.keys)X.keys[k]=false;X.grab(false);R.q=q;return R;};
   const ks=['flicker','needle','arrow','grazer'],on=ks.map(k=>stick(k,6,{})),t=o=>o.on<0?'never on':o.off<0?'on':f2(o.off/60)+' s';
   check(on.every(o=>o.on>=0&&o.off<0),'run onto a point and swum on with, a flicker, a needle, an arrow and a grazer are still on it after three seconds ('+on.map(t).join(', ')+')');
-  // v11.NNN: the hard turn is asked of the arrow it was written with, 210 kg (oldarrow.js). What tears a body off a point is its weight on what its flesh holds by, and the arrow is 80 kg now: no turn the sickle can make loads it enough, a half turn included
+  // v11.506: the hard turn is asked of the arrow it was written with, 210 kg (oldarrow.js). What tears a body off a point is its weight on what its flesh holds by, and the arrow is 80 kg now: no turn the sickle can make loads it enough, a half turn included
   X.SPECS.oldarrow=require('./oldarrow.js');X.DEFS.oldarrow=Object.assign({},X.DEFS.arrow,{size:1,build:X.playerClade(X.SPECS.oldarrow).build});
   const all=on.slice(),ease=['needle','arrow'].map(k=>stick(k,6,{yaw:0.35})),back=ks.slice(2).map(k=>stick(k,6,{back:1})),hard=stick('oldarrow',6,{to:1.7});all.push(...ease,...back,hard);
   check(ease.every(o=>o.off<0),'and through a slow turn');check(back.every(o=>o.off>0),'backed away from, an arrow and a grazer come off ('+back.map(t).join(', ')+'); a needle is 9 kg and run right through, as a flicker is, and stays for the mouth');check(hard.off>0,'and at a hard turn an arrow of 210 kg is thrown ('+t(hard)+')');
