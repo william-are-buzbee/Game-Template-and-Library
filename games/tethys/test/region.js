@@ -220,7 +220,7 @@ ok(RB.struck.every(q=>RB.recs.some(r=>r.id===q.by)||q.by==='platform'),`${RB.str
     if(R.barrier){ln++;const w=G.WIND_A,up=G.rgRingAt(R,w+Math.PI),dn=G.rgRingAt(R,w);if(Math.abs(up-R.barrier.r)<1&&Math.abs(dn-(R.land.r+(R.barrier.r-R.land.r)*(1-Q.kl)))<1)lee++;}}
   for(const R of G.ISLANDS){if(!R.lobe)continue;let mx=-1e9,mn=1e9;for(let k=0;k<R.lobe.length-1;k++){mx=Math.max(mx,R.lobe[k]);mn=Math.min(mn,R.lobe[k]);}for(let k=0;k<4096;k++){const v=G.lbAt(R.lobe,k/4096*Math.PI*2);sn++;if(v<=mx+1e-12&&v>=mn-1e-12)spl++;}}
   ok(V.length>=3&&top===0&&inK===rows.length&&rows.length>=1&&lee===ln&&spl===sn,`the valleys on ${V.length} high islands (none at a summit: ${top}); ${rows.join('; ')} (m122 struck v11.244–285); ${lee} of ${ln} barriers' rings stepped back in their lee by ${G.RG_VLY.kl}; the lobes' spline inside its table at ${spl} of ${sn} angles`);}
-// v11.NNN: a drowned valley runs on past the coast (world.js vlyCut, RG_VLY.cx): all round each old high island the ground is the same on both sides of the land's
+// v11.498: a drowned valley runs on past the coast (world.js vlyCut, RG_VLY.cx): all round each old high island the ground is the same on both sides of the land's
 // outline (0.05 m of the record's either way; to v11.480 a wall of up to 12 m stood across every small valley's bay), and off the deepest of its bays the bed goes on
 // under the shelf between the bays, and has let the shelf be by cx. A volcano still building is not asked: its coast is the surf's and the slides'
 {const I={},rows=[],bad=[];for(const R of G.ISLANDS){const Q=R.vly;if(!Q||Q.hold>0||Q.mat<0.5)continue;let n=0,mx=0;const L=R.land,A=[];

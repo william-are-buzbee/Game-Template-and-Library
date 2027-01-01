@@ -265,7 +265,7 @@ at its head (`hd` under the old surface) and its ripeness, in typed arrays of se
 position (its reach `wa` and wavelength `wl` shares of the land's radius): the floor concave from its head to its mouth (`p`), a delta's flat where it crosses the sea, the mouth at its floor whatever the
 rain and the depth upslope by the rain's side times the draw times the island's ripeness (`mat`, the time since its shield over `ripe`; v11.477: on a volcano still building each valley's own, by the vent whose ground it is in: `rgValleys`, `VNT`,
 its floor never under `hold` m, so its coast does not move, and each as wide as its depth asks: no plain side over `wall`); past the
-coast the masters run on as channels (`g`) across the shelf (`xs`) or the lagoon. The small valleys run on too (v11.NNN): each one's drowned bed falls by `g`, closes in by `cn` and is let go by `cx` m, by when the shelf
+coast the masters run on as channels (`g`) across the shelf (`xs`) or the lagoon. The small valleys run on too (v11.498): each one's drowned bed falls by `g`, closes in by `cn` and is let go by `cx` m, by when the shelf
 has mostly sunk below it (to v11.480 they ended at the coast line, a wall of up to 12 m across every bay). At the coast a floor is reckoned from the land's plain flank, as inland, and from `cb` m out from the ground itself. A barrier's masters drown to its lagoon's floor less `ic`, each
 by its own share; where one's channel meets the reef the crest is a pass (`_vy.m`, its weight across the channel). `vlyLag`: the lagoon's floor
 with basins (`md` m deepest mid-way, where the lagoon is wide, in patches) and the channels. A barrier's ring steps back on its lee half by `kl`

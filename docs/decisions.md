@@ -251,3 +251,10 @@ which found four repositories sharing no code, copying it instead (the same rand
     because each view of horizon_page had one to itself (30, above). With the seconds of four runs of 31 Dec, and those views going first on their machines
     instead of alone, the longest has 23: `test/depth_page.js` by itself, so the next gain is splitting that test and motion's `deck`, `body` and
     `ring`. Every test still runs. The seconds go stale as the world grows: measure them again when the longest part's log says it is well over.
+
+35. **Work that waits in a line is joined and tested as one before it goes up** (1 Jan 2027). Pull requests go to the person one at a time, in the order of their
+    numbers, and the next ones wait, finished, each cut from the one before it. Each can pass and the line still fail. Joined in one copy for the first time, the line of 1 January
+    would not have loaded: every file of Tethys's `src/` shares one set of names, and the grazing used some that the new reefs and the weapons had too. And quills hung inside the basalt
+    columns for three branches, because each had been tried with the tests picked for what it touched (32), and none had picked the one that asks where quills hang. So: before a merge order is given, everything in the
+    line is merged into one copy, which must load as one; and the whole suite is run there once, in the session, while the line waits. A fault is put right on the
+    branch it came from and carried up the line from there. 32 stands for one change by itself.
