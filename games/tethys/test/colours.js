@@ -8,7 +8,7 @@ const fs=require('fs'),path=require('path'),os=require('os');
 const ROOT=path.join(__dirname,'..');
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
-js+='\nglobal.__C={MIST_P,SKY,camera,uSunG,sunGlare,SUN_R,CREST,SUN_DISC,HAZE,CLOUD_H,CLOUD_T,SKYC,LAG,LAG_N,LAG_DATA,lagGlow,sample,sampleH,WOOD_BARK,woodCols,WOOD_C,BARK_GLSL,BELOW,belowStep,wmFill,WM_N,WM_A,WM_I0,WM_J0,WM_T,airShade,twilAt,smooth,STARL,RUST,loadChunkNow,chunks,ckey,cellOf,rocksGen};';
+js+='\nglobal.__C={MIST_P,SKY,camera,uSunG,sunGlare,SUN_R,CREST,SUN_DISC,HAZE,CLOUD_H,CLOUD_T,SKYC,LAG,LAG_N,LAG_DATA,lagGlow,sample,sampleH,WOOD_BARK,woodCols,WOOD_C,BARK_GLSL,BELOW,belowStep,wmFill,WM_N,WM_A,WM_I0,WM_J0,WM_T,airShade,twilAt,smooth,STARL,RUST,loadChunkNow,chunks,ckey,cellOf,rocksGen,CCR,ROCK};';
 const tmp=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'tethys-colours-')),'bundle.js');fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
 const log=console.log;console.log=()=>{};console.warn=()=>{};require('./stub.js');require(tmp);console.log=log;
 const Z=global.__C;let fails=0;const ok=(c,m)=>{log((c?'  ok   ':'  FAIL ')+m);if(!c)fails++;};
@@ -55,4 +55,8 @@ const lin=v=>v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4),lch=c=>{const r=li
   ok(y.land>1000&&y.half===0,'on the first bay\'s young lava, 150 to 6,000 years old, none of '+y.land);
   let land=0,ru=0,sea=0,bad=0;for(const [x,z] of [[-33005,-21006],[1750,1500],[4650,300]])for(let d=0;d<9;d++){const g=Z.rocksGen(Z.cellOf(x)+d%3-1,Z.cellOf(z)+(d/3|0)-1);let r;do r=g.next();while(!r.done);for(const b of r.value){if(/^(scree|washed|flowrock|surfrock)$/.test(b.f.id)){land++;if(b.ru){ru++;if(b.f.id==='surfrock')bad++;}}else{sea++;if(b.ru)bad++;}}}
   ok(land>100&&ru/land>0.05&&ru/land<0.6&&bad===0&&R.face<0.5,ru+' of '+land+' stones on land have it, each on about '+(R.face*100).toFixed(0)+'% of its faces; none of '+sea+' in the sea and none the surf has thrown up');}
+// 9. the columns
+{const F=lch(Z.ROCK.flow),C=Z.CCR,q=['side','ent','top'].map(k=>lch(C[k])),old=[[0.66,0.685,0.72],[0.78,0.755,0.70],[0.70,0.68,0.61]].map(lch);
+  ok(q.every(c=>Math.abs(c[0]-F[0])<0.1&&c[1]<0.03),'the columns\' sides, their upper third and their tops are the other cliffs\' basalt, lightness '+q.map(c=>c[0].toFixed(2)).join(', ')+' against '+F[0].toFixed(2)+' (to v11.498 '+old.map(c=>c[0].toFixed(2)).join(', ')+')');
+  ok(C.cut[0]*1.5<C.side[0]*0.6&&C.sky[0]/C.sky[1]<0.45,'and a joint still reads: the line under the upper third is '+(C.cut[0]*1.5/C.side[0]*100).toFixed(0)+'% as light as the side, a column that sees no sky '+(C.sky[0]/C.sky[1]*100).toFixed(0)+'% of one that sees all');}
 log(fails?'colours: '+fails+' FAILED':'colours: all ok');process.exit(fails?1:0);
