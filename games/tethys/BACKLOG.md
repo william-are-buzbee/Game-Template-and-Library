@@ -1,6 +1,6 @@
 # BACKLOG.md — the person's list, sorted
 
-The person's list of 22 Dec 2026 (A to E) and their two of 31 Dec 2026 (F, G), in their words (*italic*), with what the code says about each and the order proposed. Nothing here is built
+The person's list of 22 Dec 2026 (A to E), their two of 31 Dec 2026 (F, G) and their ranked one of 1 Jan 2027 (I, which comes first), in their words (*italic*), with what the code says about each and the order proposed. Nothing here is built
 until its version says so in CHANGELOG.md; strike an item when it ships. Older: `IDEAS.txt`; what waits on the person: HANDOFF.md's Open.
 
 **How it is worked:** one stream of versions, batched by area; a change that can cost frames alone in its pull request. Studies (looking, comparing, no
@@ -168,6 +168,25 @@ In full:
    **On its twenty pictures, 1 Jan 2027:** *"so would these basalt structures be common? Would they trace down just where the lava cooled, or would it be in many places? I would imagine it would be in quite a few places both above and underwater. Open to your thoughts on that, impressive first pass. Clearly it can be done, great work."*
    Answered: many places, each with its cause. Columns are where lava stood deep and cooled slowly (a filled valley, an old crater, a lava lake); a thin flow is rough rock. So they show where the sea or a river has since cut into such a pool: sea cliffs, valley walls, and drowned ones from when the sea was lower. A great one like this is rare; small outcrops are common.
    Next: the person walks this one; then it is spread by that rule, with the kinds it gives (a wall in a valley's side, a small outcrop, a drowned wall, a hillside of bent columns, an arch). `CC.places` puts down copies of one plan and is not enough for it.
+## I. The ranked list of 1 Jan 2027
+
+In the person's order. What each means in full is in their words below the line; where one has become its own document, that is named.
+
+1. **The arrow: not an Earth squid.** *"change arms to be better at whatever 'job' they have, change spine/bone/structural component from gladius to something unique to Tethys, but adaptive and viable"*. Two sheets of
+   options, then picked: the closed-backed one with a recessed face (*"H2 for sure"*). 1.8 m long (*"it seems a bit oversized itself for a small prey hunter"*).
+2. **The eel.** *"make it look less like a complete earth rip-off"*; it swims and turns with its whole body (v11.496). Body picked: the slate one.
+3. **Every animal believable**, which became every animal drawn again (*"we should do a redesign for every creature in the game"*; *"Redo anything you see"*). BODIES.md has the picks and the sizes (*"That proposed size change looks good to me"*).
+   The order: arrow and eel; the shelled ones and the reef's cousin of the arrow; the hingeshells (*"no gimmick"*, nothing that opens); the big ringmouths; the big grazers; the drifters; then the empty niches, the watcher first
+   (*"I have a feeling the watcher might be useful then"*). Mouths need a cutting edge in some clades, filter feeders none; no cartoon; each beside a person and a real animal.
+4. **The game's colours, looked over as one.** *"Objects, are they all a correct coherent color pallete? … does the game look coherent relative to Earth given Tethys' conditions? … Do any areas visually stand out … decide if our oceans are too green,
+   if our sunsets are too orange"*. Known already: dusk is too orange on the basalt wall; the undersides of roofs go olive.
+5. **Vents.** Agreed 1 Jan (*"hot springs make the most sense I agree for visibility. Rust chimneys and gardens down sound awesome. Go right ahead with 1-4"*): hot springs by the shore, rust chimneys, rust gardens, one place of lava under water. No black smokers.
+6. **The world map.** *"when you press V, your character and the world in general is still rendered … Only upon wheeling up after that do you go to the higher level zoom"*; something small that says which; the small islands of the east, *"like little white squares"*.
+7. **Controls.** *"how that can be made better when it's hard to articulate what is wrong"*: talk first. F9 and one word, at the moment it annoys, is the evidence.
+8. **A clock, and the world it tells the time of.** *"a small window into the most upstream factors that we have ignored until now"*: where Tethys is on its planet, its year, its seasons, then the clock on the creative map. PLANET.md and GLOBE.md have a start.
+
+**Ecology asked for with it:** some animals keep out of reefs (the ridge); reef animals in reef colours; a cousin of the arrow *"that can hang out in the reefs scavenging"*.
+
 ## Already in hand (HANDOFF.md)
 
 ~~The flyer's body and animation~~ (FLIGHT.md; v11.378); ~~the storms, waves and whirlpools~~ (the waves and the gale v11.383, the lightning v11.384, the whirlpools and the spout that throws v11.385); ~~the rain, *"a perfect circle in the map"*~~ (v11.382).

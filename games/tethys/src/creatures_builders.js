@@ -9,7 +9,7 @@ const PAL={
   coilP:{shell:[0.90,0.82,0.66],band:[0.62,0.30,0.20],flesh:[0.42,0.56,0.54],belly:[0.62,0.72,0.68],mouth:[0.05,0.06,0.07],eye:EYE_C},
   arrow:{mantle:[0.46,0.60,0.60],belly:[0.72,0.80,0.76],ridge:[0.34,0.48,0.48],arm:[0.52,0.64,0.62],mouth:[0.05,0.06,0.07],eye:EYE_C},
   soarer:{mantle:[0.20,0.30,0.34],belly:[0.80,0.85,0.82],ridge:[0.13,0.20,0.23],arm:[0.15,0.23,0.27],web:[0.27,0.38,0.41],thru:[0.50,0.80,0.94],mouth:[0.05,0.06,0.07],eye:EYE_C}, // v11.371: dark above against the sea, pale below against the sky, as the birds that fish in clear water are
-  darter:{top:[0.20,0.30,0.42],belly:[0.75,0.80,0.82],mouth:[0.06,0.04,0.04],band:[0.28,0.14,0.10],eye:EYE_C},
+  darter:{top:[0.20,0.30,0.42],belly:[0.75,0.80,0.82],flank:[0.55,0.95],mouth:[0.06,0.04,0.04],band:[0.28,0.14,0.10],eye:EYE_C},
   grazer:{top:[0.42,0.40,0.33],belly:[0.72,0.70,0.62],mouth:[0.06,0.04,0.04],band:[0.30,0.16,0.10],plate:[0.34,0.32,0.26],eye:EYE_C},
   veil:{top:[0.22,0.28,0.30],belly:[0.42,0.50,0.50],web:[0.30,0.38,0.40],ridge:[0.16,0.22,0.24],mouth:[0.04,0.05,0.06],eye:EYE_C},
   great:{shell:[0.36,0.40,0.26],band:[0.18,0.17,0.12],flesh:[0.28,0.38,0.36],belly:[0.40,0.48,0.46],mouth:[0.04,0.05,0.06],eye:EYE_C},
@@ -21,7 +21,7 @@ const PAL={
   eel:{top:[0.20,0.28,0.14],belly:[0.55,0.60,0.40],fin:[0.32,0.42,0.18],mouth:[0.06,0.04,0.04],band:[0.30,0.15,0.09],eye:EYE_C},
   lurker:{top:[0.34,0.38,0.40],belly:[0.5,0.52,0.52],ridge:[0.26,0.30,0.32],mouth:[0.05,0.06,0.07],eye:EYE_C},
   abyss:{top:[0.05,0.06,0.09],belly:[0.22,0.25,0.28],mouth:[0.06,0.04,0.04],band:[0.24,0.10,0.08],plate:[0.04,0.05,0.07],eye:EYE_C},
-  glim:{top:[0.62,0.72,0.72],belly:[0.84,0.88,0.86],mouth:[0.06,0.04,0.04],band:[0.30,0.15,0.10],eye:EYE_C},
+  glim:{top:[0.62,0.72,0.72],belly:[0.84,0.88,0.86],flank:[0.55,0.95],mouth:[0.06,0.04,0.04],band:[0.30,0.15,0.10],eye:EYE_C},
   scuttle:{top:[0.44,0.31,0.22],belly:[0.62,0.52,0.40],leg:[0.36,0.26,0.18],joint:[0.74,0.66,0.44],eye:EYE_C},
   // by blood (PLANET): ringmouths copper (grey-green, teal), slowbloods iron (rust, red-brown), hingeshells pale
   // (yellow-green joints, the machine look). Every eye is black (EYE_C, parts.js; v11.480); to v11.478 a ringmouth's was a pale iris round a pupil

@@ -393,7 +393,7 @@ const CORES = {
       let rAt, tail, Rm, vol, ride = null;
       if (lathe) {
         const prof = c.prof;
-        P.push(part(G.loft(prof, c.segs), 0, 0, 0, pal.top, {r: [HPI, 0, 0], c2: pal.belly})); // the spine (v11.246): G.lathe's while no ring is bent
+        P.push(part(G.loft(prof, c.segs), 0, 0, 0, pal.top, {r: [HPI, 0, 0], c2: pal.belly, k2: pal.flank})); // the spine (v11.246): G.lathe's while no ring is bent
         rAt = profR(prof);
         if (profBent(prof)) ride = rideOf(profV(prof, 2), 1);
         tail = prof[0][1];
@@ -4230,6 +4230,7 @@ const DERIVE_K = {
   turn: 8, // rad/s at 1 m long (the roster's fit over thirty kinds: 1.04, spread ×1.5 — a facing rate, the loosest of the three)
   turnExp: 0.85, // turn against length: 0.04 rad/s at 600 m needs no ceiling either
   turnMax: 8, // rad/s: a body under a metre turns as fast as it likes
+  dragMin: 0.0002, // m²: no body has less (v11.NNN; 0.02 to then, the drag of a metre-long fish: a 30 cm one was held back like something ten times its size and derived 1–1.7 m/s, three lengths a second. Without it the small fish of v11.NNN do 2.5–2.7, about eight: Bainbridge's trout and dace)
   burst: {undulate: 1.75, flap: 1.6}, // v11.75: the sprint — an anaerobic burst over the top speed, by the propulsor. A tail's is the finback's hand 1.75 (player.js to v11.74); a metachronal row's from the roster's strikers, whose strike speeds run 0.8–2.2 of their derived top (median 1.6: PLANET, hingeshells — burst and coast, the terror is the strike). A jet has none: the squeeze is its burst (jetImp); a walker's Froude speed is its ceiling; a bell and a sail have no muscle for it
   jetImp: 1.235, // v11.75: a jet's squeeze as a velocity kick, a share of the top speed (the soft-arm's hand 10 at 8.1 m/s: player.js JET_W delivers it over the first 0.18 s of each 0.5 s cycle)
   // v11.262, fins as plates (finForces; CREATOR.md Eighteenth round): each term a plate's physics, not a part's by hand
@@ -4375,7 +4376,7 @@ function deriveBody(spec0) {
   if (spec.waste > 0) thrust *= 1 - DERIVE_K.waste * Math.min(1, spec.waste); // v11.74: a wasting body (spec.waste 0..1, a live spec's: line.js) has burnt that share of its muscle
   const SA = SPINE[spec.core.kind], fm = SA ? spineForm(SA.knots(spec.core), SA.axis || 'z') : null; // v11.247: the shape's drag
   if (fm && fm.form !== 1) cd *= fm.form;
-  const drag = Math.max(0.02, area * cd + FF.drag * s2); // v11.262: the fins' own drag (finForces) beside the body's
+  const drag = Math.max(DERIVE_K.dragMin, area * cd + FF.drag * s2); // v11.262: the fins' own drag (finForces) beside the body's
   const mode = F.mode === 'sail' ? 'sail' : flaps ? 'flap' : tail ? 'undulate' : jet ? 'jet' : legs ? 'walk' : 'drift';
   // speed (v11.71, one calculator for every animal): a swimmer's top speed is K × efficiency(mode) × (thrust/drag)^tdExp × (L/2)^lenExp, under the
   // ceiling; a walker's is Froude's, sqrt(g × leg) — a leg is a pendulum, and drag is not what stops it. Everything is a named term in DERIVE_K.
@@ -4420,8 +4421,8 @@ function deriveBody(spec0) {
     liftV: buoy === 'sinks' && FF.lift > 0 ? +Math.sqrt((2 * (mass - vol) * GRAV) / (FF.lift * s2)).toFixed(2) : buoy === 'sinks' ? 999 : 0, // v11.262: m/s at which its flat fins (held at liftA) carry what it weighs in water; 999 a sinker with none, 0 a body that does not sink
     turnYaw: +Math.min(K.turnMax, turn0 * fy).toFixed(2), // v11.262: about the up axis (left and right) and the side axis (up and down), each by its fins; turn is their mean
     turnPitch: +Math.min(K.turnMax, turn0 * fp).toFixed(2),
-    mass: +mass.toFixed(2),
-    volume: +vol.toFixed(2),
+    mass: mass < 0.05 ? +mass.toPrecision(3) : +mass.toFixed(2), // v11.NNN: under 50 kg to three figures; to two places a 0.2 kg flicker was 0 t, and weighed what a body with no weight is given (combat.js kgOfKind)
+    volume: vol < 0.05 ? +vol.toPrecision(3) : +vol.toFixed(2),
     drag: +drag.toFixed(3),
     thrust: +thrust.toFixed(2),
     speed: +speed.toFixed(1),
@@ -5094,8 +5095,8 @@ const SPECS = {
   darter: {
     id: 'darter',
     clade: 'slowbloods',
-    size: 0.6,
-    s: 1.2,
+    size: 0.214,
+    s: 0.428,
     coat: 'darter',
     core: {
       kind: 'lathe',
@@ -5123,8 +5124,8 @@ const SPECS = {
   needle: {
     id: 'needle',
     clade: 'slowbloods',
-    size: 0.9,
-    s: 0.75,
+    size: 0.52,
+    s: 0.434,
     coat: 'needle',
     core: {
       kind: 'lathe',
@@ -5584,8 +5585,8 @@ const SPECS = {
   flicker: {
     id: 'flicker',
     clade: 'hingeshells',
-    size: 0.4,
-    s: 1.0,
+    size: 0.108,
+    s: 0.271,
     coat: 'flicker',
     mat: 'glass',
     core: {kind: 'bean', R: 0.12, sx: 0.7, sy: 0.9, sz: 1.5, y: -0.02, z: 0.05, ws: 7, hs: 5, gut: true, gw: 0.03, gl: 0.34, gy: 0.06, beat: [5, 0.3]},
@@ -5639,7 +5640,7 @@ const SPECS = {
   // ---------- v11.66: the hingeshell variety pass — five forms by mechanism (PLANET roster; CLADES, the tells) ----------
   // Written as the lab exports them (dense, the person's rule for new code); every one validated and previewed headless (test/preview.js).
   // paddlers: the comb's small relative in the lit, fed water — a filter-feeding swarmer the size of a forearm, its frontal combs sweeping; tells: stalked eyes, flap rows
-  sifter:{id:'sifter',clade:'hingeshells',size:0.6,s:1,coat:'sifter',core:{kind:'trunk',L:0.95,n:6,w0:0.3,w1:0.13,h0:0.24,h1:0.11,hw:0.3,hh:0.24,hl:0.3,beat:[2.6,1.3]},parts:[{kind:'eyes',style:'stalks',n:1,size:0.028},{kind:'mouth',style:'plates',where:'front'},{kind:'comb',n:3},{kind:'valves',style:'small'},{kind:'flaps',style:'sides',np:7,th:0.03},{kind:'weapon',style:'combs',n:3,seg:0.14,teeth:5,tl:0.1,w:0.8},{kind:'tailplate',style:'spine'}],behaviour:{role:'boid'}},
+  sifter:{id:'sifter',clade:'hingeshells',size:0.193,s:0.321,coat:'sifter',core:{kind:'trunk',L:0.95,n:6,w0:0.3,w1:0.13,h0:0.24,h1:0.11,hw:0.3,hh:0.24,hl:0.3,beat:[2.6,1.3]},parts:[{kind:'eyes',style:'stalks',n:1,size:0.028},{kind:'mouth',style:'plates',where:'front'},{kind:'comb',n:3},{kind:'valves',style:'small'},{kind:'flaps',style:'sides',np:7,th:0.03},{kind:'weapon',style:'combs',n:3,seg:0.14,teeth:5,tl:0.1,w:0.8},{kind:'tailplate',style:'spine'}],behaviour:{role:'boid'}},
   // walkers: the seep form — the picker's cousin on the diffuse vents' mats, plated where the picker is stilted, black by the sulfide it lives in, poison by its diet (combat.js POISON); tells: mouth under
   cinder:{id:'cinder',clade:'hingeshells',size:1.2,s:1,coat:'cinder',core:{kind:'trunk',L:1.7,n:5,z0:0.75,w0:0.72,w1:0.5,h0:0.34,h1:0.24,hw:0.7,hh:0.34,hl:0.5,hz:0,beat:[2,1]},parts:[{kind:'eyes',style:'rows',n:3,rows:1,x:0.2,size:0.03},{kind:'comb',n:4},{kind:'mouth',style:'plates',where:'under'},{kind:'valves',style:'placed',th:0.06,o0:0.08,o1:0.15},{kind:'legs',style:'walk',n:4,x:0.4,y:-0.12,z:0.5,dz:-0.38,kx:0.42,ky:0.12,fx:0.7,fy:-0.42,wl:0.06,amp:0.25},{kind:'spines',n:3,r:0.05,h:0.16,z0:0.3,dz:-0.35,y0:0.2,x:0,rx:-1.3,col:'joint',style:'thorns'}],behaviour:{role:'graze',floor:true}},
   // walkers: the surf-zone walker — the scuttle's exposure ecotype (SEAFLOOR §2): a low wide shield, short paddle legs, valves twice as thick, wedged on the rock the waves strike; tells: mouth under
@@ -5681,7 +5682,7 @@ const SPECS = {
 // the scale variants (v11.25): the same spec at another size in another coat, so the bestiary's l and the lab's list have them
 SPECS.deepbell = Object.assign({}, SPECS.jelly, {id: 'deepbell', size: 4.5, s: 3.8, coat: 'deepbell'});
 SPECS.greatsailer = Object.assign({}, SPECS.sailer, {id: 'greatsailer', size: 4.5, s: 2.5});
-SPECS.glim = Object.assign({}, SPECS.darter, {id: 'glim', size: 0.55, s: 1.1, coat: 'glim'});
+SPECS.glim = Object.assign({}, SPECS.darter, {id: 'glim', size: 0.183, s: 0.367, coat: 'glim'});
 // a blank of each clade, for the lab's "new" (the players' proportions, the required parts)
 const SPEC_BLANK = {
   ringmouths: {

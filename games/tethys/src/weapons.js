@@ -15,7 +15,7 @@ const WPN_AI={hood:1,sickle:1,ram:1,lash:1,hose:1,trap:1,relict:1},WPN_ME={claws
 // lengths), nothing. rest: carried; drawn: cocked; out: shut (claws), thrust home (spears)
 const WPN_POSE={claws:{rest:[0,0,0],drawn:[-0.6,0.4,-0.5],out:[0.8,-0.25,1.1]},spears:{rest:[Math.PI*0.92,0,0],drawn:[0.06,-0.36,0],out:[0.06,0,0],cocked:[0.06,-0.9,0]},fold:{rest:[0,0,0],drawn:[0,0.35,0.5],out:[0,-0.15,3.1]},ram:{rest:[0,0,0],drawn:[0,0,0],out:[0,0,0]},plates:{rest:[0,0,0],drawn:[0,0,0],out:[0,0,0]},whips:{rest:[0.55,0,0],drawn:[1.9,0.3,0],out:[-0.12,1.3,0]}}; // whips: how wide of straight ahead, and the bend along it, in at the tip. Cocked: a hunter's, drawn right back along its flanks, so that its points begin at its mouth and not three metres past what it is after
 // the limb's clock, s: draw (the player's own; a hunter's is its tell), out, stay (what it did is seen), back; ref: the limb's length (m) they are for — a longer one is slower by the root of it
-const WPN={claws:{draw:0.12,out:0.15,stay:0.12,back:0.4,ref:1.2},spears:{draw:0.26,out:0.1,stay:0.12,back:0.45,ref:3},fold:{draw:0.12,out:0.14,stay:0.12,back:0.4,ref:1.6,wait:0.7,lift:5},whips:{draw:0.22,out:0.2,stay:0.1,back:0.55,ref:3.8,lag:1.5,ks:320,damp:14,reel:5,hook:0.22,near:0.85}, // lag: rad its tip trails its root by as it is flicked; ks, damp: the muscle in it at work; reel: m/s it draws in what it is round; hook: how much of it goes round a body
+const WPN={claws:{draw:0.12,out:0.15,stay:0.12,back:0.4,ref:1.2},spears:{draw:0.26,out:0.1,stay:0.12,back:0.45,ref:3},fold:{draw:0.12,out:0.14,stay:0.12,back:0.4,ref:1.6,wait:0.7,lift:5,sees:0.5},whips:{draw:0.22,out:0.2,stay:0.1,back:0.55,ref:3.8,lag:1.5,ks:320,damp:14,reel:5,hook:0.22,near:0.85}, // lag: rad its tip trails its root by as it is flicked; ks, damp: the muscle in it at work; reel: m/s it draws in what it is round; hook: how much of it goes round a body
   plates:{draw:0.1,out:0.1,stay:0.3,back:0.2,ref:3}, // the mouth itself, where an animal has no more than that to strike with
   ram:{draw:0.1,out:0.1,stay:0.3,back:0.2,ref:3,face:0.6,bounce:0.7,shake:3}, // face: cos of how squarely its front must meet a body for a blow (less is a graze: the two push each other aside); bounce: how much of the closing speed is given back; shake: m/s knocked into a body for a second of stun
   K:9, // the samples of the path the limb takes, kept once a body (wpnMeets, the hunters' aim)
@@ -136,6 +136,8 @@ function meetsNow(o,W,b){if(W.rig){const T=WPN.whips.out*W.K*0.75,vx=(b.vel.x-o.
 // folded claws are raised or lowered while they are cocked (WPN.fold.lift rad/s), and once they are off they go where they were aimed: a trap lies still and what it is after goes by over it, and a walker's body keeps to the
 // ground under it. A hunter's to what it is after; the player's to where the player looks
 function foldAim(o,W,b,dt){let to=0;if(b){bodyPointNear(b,localToWorld(o,[0,W.sy,W.sz],T4),T2);T2.addScaledVector(b.vel,WPN.fold.out*W.K*0.6);worldToLocal(o,T2,GA);to=Math.atan2(W.sy-GA[1],Math.max(0.05,GA[2]-W.sz));}else to=o.bpitch-o.pitch;to=clamp(to,FLIM[0][0]-0.4,FLIM[0][1]);const v=WPN.fold.lift*dt;for(let i=0;i<2;i++)W.q[i*3]=W.q0[i*3]+=clamp(to-W.q[i*3],-v,v);wpnTurn(W);}
+// the player's: what is small enough to eat and before them, within WPN.fold.sees rad of the way they point, they go up or down to meet by themselves (v11.NNN), as a mantis's do; else they point where you look
+function foldSees(P,W){let best=null,bd=1e9;const at=localToWorld(P,[0,W.sy,W.sz],T4),f=T3.set(0,0,1).applyQuaternion(P.g.quaternion);for(const b of bodies){if(b===P||!b.alive||!gulps(b))continue;const dx=b.pos.x-at.x,dy=b.pos.y-at.y,dz=b.pos.z-at.z,d=len3(dx,dy,dz);if(d<bd&&d<W.far+1&&(dx*f.x+dy*f.y+dz*f.z)>Math.cos(WPN.fold.sees)*d){bd=d;best=b;}}return best;}
 function foldUp(W,k){const y=WA[k+1]-W.sy,z=WA[k+2]-W.sz,c=Math.cos(W.q[0]),n=Math.sin(W.q[0]);WA[k+1]=W.sy+y*c-z*n;WA[k+2]=W.sz+y*n+z*c;} // a point of the path as they are raised now
 // ---------- the step ----------
 // once a step, after the bodies have moved and pushed apart and before the holds (creatures_ai.js updateCreatures): the player's weapon while it is anything but carried, a hunter's from its
@@ -153,7 +155,7 @@ function wpnHalt(o,W,i,b,dt){const p1=W.p[i],p0=Math.max(0,p1-dt/W.T);for(let k=
 // a hunter's: drawn through its tell, held drawn through its rush until they would meet the prey, shut on it or on water, and back (creatures_ai.js updateHunter has the rush and the miss)
 function wpnHunter(c,W,dt){const K=WPN[W.style],tg=c.target;if(c.g.position.x!==c.pos.x||c.g.position.y!==c.pos.y||c.g.position.z!==c.pos.z){c.g.position.copy(c.pos);}c.g.updateMatrix();
   const done=wpnTick(W,dt);wpnPlace(c,W);if(W.ph===5&&done&&W.style!=='spears'){W.ph=0;return;} // carried again: its anim has it (weaponsStep)
-  if(W.ph===2&&tg&&W.style==='fold'&&c.def.role==='trap')foldAim(c,W,tg,dt);
+  if(W.ph===2&&tg&&W.style==='fold')foldAim(c,W,tg,dt); // v11.NNN: every one that has them (a trap's to v11.NNN): a 35 cm fish goes by over a claw or under it
   if(W.ph===1&&done)wpnGo(W,2,1);
   if(W.head){const ram=W.style==='ram';if(W.ph===2&&c.strikeT>0&&tg&&!W.hit&&tg.alive!==false&&c.pos.distanceTo(tg.pos)<W.far+bodyExt(tg).hitB+1&&wpnSweep(c,W,0,tg,dt,false)&&(!ram||ramMeets(c,W,tg)>=WPN.felt)){W.hit=1;c.bit=true;c.face=null;if(ram)landBite(c,tg,WH);else landBite(c,tg);wpnGo(W,4,K.stay);}else if(W.ph===2&&c.strikeT<=0&&c.tellT<=0||W.ph===4&&done)wpnGo(W,5,K.back);W.vx=c.vel.x;W.vy=c.vel.y;W.vz=c.vel.z;return;}
   if(W.ph===2&&W.side>0&&tg&&c.strikeT>c.def.strike.dur*0.5+WPN.rush)wpnAim(c,W,tg,c.def.strike.speed,c.strikeP); // a point's is kept on the prey for the first of the rush: a turn after that is a dodge
@@ -249,7 +251,7 @@ function wpnPlayer(P,W,dt){const K=WPN[W.style],C=W.style!=='spears',ok=!P.dead&
   const done=wpnTick(W,dt);wpnPlace(P,W);
   if(W.ph===0){if(up&&P.grabCD<=0){W.click=false;W.hit=0;wpnGo(W,1,K.draw*W.K*(C?1:1.4));}}
   else if(W.ph===1){if(done){if(W.click){wpnGo(W,3,K.out*W.K);W.hit=0;}else wpnGo(W,2,1);}}
-  else if(W.ph===2){if(W.style==='fold')foldAim(P,W,null,dt);if(!up&&!has)wpnGo(W,5,K.back*W.K);else if(C&&P.grabCD<=0)for(const b of bodies)if(b!==P&&b.alive&&P.pos.distanceTo(b.pos)<W.far+bodyExt(b).hitB+0.6&&meetsNow(P,W,b)){W.hit=0;wpnGo(W,3,K.out*W.K);break;}}
+  else if(W.ph===2){if(W.style==='fold')foldAim(P,W,foldSees(P,W),dt);if(!up&&!has)wpnGo(W,5,K.back*W.K);else if(C&&P.grabCD<=0)for(const b of bodies)if(b!==P&&b.alive&&P.pos.distanceTo(b.pos)<W.far+bodyExt(b).hitB+0.6&&meetsNow(P,W,b)){W.hit=0;wpnGo(W,3,K.out*W.K);break;}}
   else if(W.ph===3){if(C&&!W.rig)clawsMeet(P,W,dt,want);if(done&&W.ph===3)wpnGo(W,4,W.hit?K.stay*1.5:K.stay);}
   else if(W.ph===6){if(W.rig)whipGrip(P,W,dt);else wpnGrip(P,W,dt);}
   else if(W.ph===7){if(!has)wpnGo(W,up?1:5,K.back*W.K);else if(done&&W.phT<W.T+dt*1.5)spearEat(P,W);}
