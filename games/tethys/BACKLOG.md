@@ -184,7 +184,7 @@ In full:
 | m168 (the big island), south-south-east | `['m168',0]` | -14390, 10275 | 24° |
 
 3. **Built, v11.NNN, one of them. Rust gardens** (ROCKS.md, "Built: the rust gardens"), down the slope from the first chimneys. Each of the other four groups could have one: name it in region.js `OG.at`. They wait with the chimneys, for the person to say go.
-4. The fourth kind, as one place.
+4. **Picture stage, v11.NNN. Lava under the sea** (ROCKS.md, "Built: lava under the sea"), one place, on m171's west flank.
 
 ## Already in hand (HANDOFF.md)
 

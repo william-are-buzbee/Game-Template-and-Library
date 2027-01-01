@@ -433,3 +433,20 @@ The ground's shader has nothing of the garden in it: the heat a garden gives the
 **Its colour is stronger in the code than on the screen.** At 85 m the sea has taken most of the red, and an ochre with more than half as much green as red turns olive there. So the pieces are nearly pure orange, and what stands in its own shade, the lobes' ends and the knobs, has less green yet.
 
 **Nothing has fallen on it**: no loose stone and no fallen block is put where the crust is (chunks.js, far.js; `ogFine`).
+
+## Built: lava under the sea (v11.NNN, one place; picture stage)
+
+The fourth kind of vent. At (-16086, 23436) on m171, mouth at 43 m, a heap 24 m long and 22 across down a flank of 39 degrees, 370 m round the volcano from the rust chimneys.
+
+**Where and why** (region.js `LU`, `luPlace`). From where the arm's crack lies under 44 m of sea, along the flank to either side at that depth, no nearer than 110 m and no farther than 420, to where it falls away steepest and a heap can still stand (0.55 to 0.84 metres in a metre). The ground is a tongue of its own, 3.3 m up at the most (`luHeat`), and round it is bare black ground. Nothing of the springs' white and yellow or the chimneys' rust lies there, for nothing has had the time (`vtSkin`).
+
+**The heap is still** (pillows.js `luLay`). 250 pillows, by lava.js's own recipe (block k 12, v 4), in 38 strings: each pillow begins in the head of the one before it and lies on what is there already, sunk well into it, for both were soft. Long ones, the large low and outside. What failed first: rows of them (potatoes), and strings that stood on each other's backs (logs). Some that came off lie farther down.
+
+**What moves** is nine strings of five more, on top (`luStrings`), and all of a pillow is its place in one round of nine minutes (`luAt`): nothing is kept and nothing starts in front of anybody. Three strings are at work at a time, on the low setting two, for each needs one of the pool's lights. A pillow is 13 s in growing, a new one splits out of it after 12, and its cracks are dark 10 s after. A minute after its last one a string goes down into the heap, 5 cm a second, as what is under it gives; then its turn comes again.
+
+**The line.** A pillow that moves is two meshes: the skin, in four plates that do not quite meet, and inside it the same shape, lit by nothing but itself. The plates have an edge as thick as the skin is, and the cracks run out under the pillow, or one sees past a plate through the back of the next. What one sees between the plates is the heat. Cold, it is as dark as any cleft. Never yellow and never white.
+
+**The glow** is the pool's own lights, one for each string at work, and the halo they have in water. From far off a crack is thinner than a pixel, so its light is given more there (`light.away`).
+
+**The water** is the springs' milk in 26 short columns that run together, and the chimneys' shimmer: their materials, so no new shader.
+
