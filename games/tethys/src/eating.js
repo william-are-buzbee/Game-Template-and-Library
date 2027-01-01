@@ -264,7 +264,7 @@ function cutBody(c){const C=c.corpse,M=C.M,b=c.b,sl=M.sl,s=cutSlot(c);if(!s)retu
     const n=5;for(let i=0;i<n;i++){const z0=sl.z0+(zc-sl.z0+am)*i/n+0.02,z1=sl.z0+(zc-sl.z0+am)*(i+1)/n+0.02,w=h=>Math.max(0.012,sliceAt(sl.a,sl,h)*0.16),y=h=>sliceAt(sl.cb,sl,h)+sliceAt(sl.b,sl,h)*0.45;for(const sd of [1,-1])for(const t2 of [0,1]){cbTri(-w(z0),y(z0),z0,w(z0),y(z0),z0,w(z1),y(z1),z1,PEN,1,0.9,1,0,sd,0);cbTri(-w(z0),y(z0),z0,w(z1),y(z1),z1,-w(z1),y(z1),z1,PEN,1,1,0.9,0,sd,0);if(t2===0)break;}}}
   s.n=CB.n;s.geo.setDrawRange(0,s.n);for(const a of [s.pos,s.nor,s.col,s.pat])a.needsUpdate=true;if(!M.src.boundingSphere)M.src.computeBoundingSphere();s.geo.boundingSphere=M.src.boundingSphere;b.body.geometry=s.geo;
   if(ax===2&&b.hit!==undefined)for(const h of b.hit){if(dir>0){h.a[2]=Math.max(h.a[2],zc);h.b[2]=Math.max(h.b[2],zc);}else{h.a[2]=Math.min(h.a[2],zc);h.b[2]=Math.min(h.b[2],zc);}}} // what is gone is not pushed against
-function sliceAt(A,sl,z){const f=clamp((z-sl.z0)/sl.dz-0.5,0,sl.N-1),i=Math.min(sl.N-2,Math.floor(f));return A[i]+(A[i+1]-A[i])*(f-i);}
+function sliceAt(A,sl,z){const f=sl.dz>0?clamp((z-sl.z0)/sl.dz-0.5,0,sl.N-1):0,i=Math.min(sl.N-2,Math.floor(f));return A[i]+(A[i+1]-A[i])*(f-i);}
 // a slowblood's backbone and ribs, where the trunk is off them: a bar down its middle to the root of the tail, and a pair of ribs to each step of its chest
 function cutBones(c,M,zc,last){const sl=M.sl,L=sl.z1-sl.z0,y=z=>sliceAt(sl.cb,sl,z)+sliceAt(sl.b,sl,z)*0.3,n=7,z0=sl.z0+L*0.02,ze=zc+L*0.06;if(ze<=z0)return;const r=Math.max(0.012,Math.max(...sl.b)*0.1);
   for(let i=0;i<n;i++){const a=z0+(ze-z0)*i/n,b=z0+(ze-z0)*(i+1)/n,ra=r*(0.45+0.55*(a-z0)/L*1.4),rb=r*(0.45+0.55*(b-z0)/L*1.4);cbBar(0,y(a),a,0,y(b),b,Math.min(r,ra),Math.min(r,rb),5,BONE);}
