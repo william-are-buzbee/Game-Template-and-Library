@@ -227,12 +227,12 @@ function linePose(rig,lx,lz,lean,tf){
 // (v11.33: trunkPose, a proboscis pose for a chain, is gone — no spec ever used it; the hose's appendage is a rig posed by ringPose.)
 // Flatten an animated creature group into one static mesh per material, in the group's local frame.
 // Used as the far LOD: one draw call instead of thirty. Transparent parts (jelly bells) are skipped.
-function bakeLOD(g){
+function bakeLOD(g,glass){ // glass (v11.NNN): a see-through body's parts too, in their own material (a schooler's: the flicker, which was drawn part by part however far off, three or four draws a fish)
   g.updateMatrixWorld(true);
   const inv=new THREE.Matrix4().copy(g.matrixWorld).invert();
   const groups=new Map(),v=new THREE.Vector3(),m=new THREE.Matrix4(),nm=new THREE.Matrix3();
   g.traverse(o=>{
-    if(!o.isMesh||!o.geometry.attributes.color||o.material.transparent)return;
+    if(!o.isMesh||!o.geometry.attributes.color||(o.material.transparent&&!(glass&&o.material===MATT)))return;
     m.multiplyMatrices(inv,o.matrixWorld);nm.getNormalMatrix(m);
     let acc=groups.get(o.material);if(!acc){acc={pos:[],nor:[],col:[]};groups.set(o.material,acc);}
     const pa=o.geometry.attributes.position,na=o.geometry.attributes.normal,ca=o.geometry.attributes.color;
