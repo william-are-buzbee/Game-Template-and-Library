@@ -53,7 +53,7 @@ const DEFS={
   sailer:{build:()=>compile(SPECS.sailer),size:1.8,hp:1e9,role:'sail',dmg:6,noOrient:true,surface:true,ys:-0.15,lines:0.9,lodNear:130},
   greatsailer:{build:()=>compile(SPECS.greatsailer),size:4.5,hp:1e9,role:'sail',dmg:10,noOrient:true,surface:true,ys:-0.3,lines:1.4,lodNear:230},
   // legs: walks on the strand and the sea floor alike; the only thing that is at home out of the water
-  scuttle:{build:()=>compile(SPECS.scuttle),stock:4,size:0.7,pace:0.63,flee:true,hp:1,edible:true,food:10,role:'graze',home:18,floor:true,legs:true,cruiseF:0.5,scav:30,clear:0.02}, // clear (v11.478, with the wedge's and the lurker's): 0.35 × the size stood them 22, 24 and 53 cm over the ground (test/joints.js)
+  scuttle:{build:()=>compile(SPECS.scuttle),stock:4,size:0.42,pace:0.63,flee:true,hp:1,edible:true,food:10,role:'graze',home:18,floor:true,legs:true,cruiseF:0.5,scav:30,clear:0.005,tuck:true}, // clear (v11.478, with the wedge's and the lurker's): 0.35 × the size stood them 22, 24 and 53 cm over the ground (test/joints.js)
   // The roster (PLANET.md), placed v10.7: size is the roster's half-length in metres; the stats are first guesses, tuned from what the
   // person sees. No temperature model yet (the basker is quick everywhere; PLANET Hooks), no moulting, no detection modes.
   rasp:{build:()=>compile(SPECS.rasp),stock:8,size:0.5,pace:0.22,flee:true,hp:1,edible:true,food:8,role:'graze',home:10,floor:true,cruiseF:0.6,scav:12},
@@ -63,14 +63,14 @@ const DEFS={
   basker:{build:()=>compile(SPECS.basker),size:5,venom:{kind:'sting'},hp:120,role:'hunter',prey:['player','picker','grazer','needle','cinder'],detect:32,reach:4.6,dmg:22,biteCD:1.4,home:70,cruise:25,cruiseF:0.4,cool:5},
   stone:{build:()=>compile(SPECS.stone),size:3,hp:200,role:'trap',prey:['player','picker','rasp','grazer','plough'],cycle:5,detect:2.8,reach:3.0,dmg:22,strike:{tell:0.15,dur:0.35},cool:2.5,floor:true,clear:0.8},
   crusher:{build:()=>compile(SPECS.crusher),size:4,hp:110,role:'hunter',prey:['rasp','scuttle','player','wedge','gleaner'],preyClade:'coiled',scav:40,detect:24,reach:4.2,dmg:28,biteCD:1.5,strike:{tell:0.3,dur:0.35,speed:9,range:1.7},home:50,cruise:14,cruiseF:0.4,cool:4},
-  trap:{build:()=>compile(SPECS.trap),size:2,hp:60,role:'trap',prey:['player','flicker','needle','darter','scuttle','sifter'],detect:4.5,reach:3.3,dmg:24,strike:{tell:0.35,dur:0.3},cool:3,floor:true,clear:0.45},
+  trap:{build:()=>compile(SPECS.trap),size:1.26,hp:60,role:'trap',prey:['player','flicker','needle','darter','scuttle','sifter'],detect:4.5,reach:2.1,dmg:9.5,strike:{tell:0.35,dur:0.3},cool:3,floor:true,clear:0.095},
   plumb:{build:()=>compile(SPECS.plumb),size:7.15,hp:120,role:'ambush',upright:true,station:['wall','lee'],below:0.5,prey:['player','darter','needle','arrow','flicker','sifter','hose','eel','watcher','grazer'],radius:22,lunge:8,reach:4.2,dmg:11,clear:7.1}, // v11.223 (CLADES, The radiation): hangs shell-up at a wall in still water (station), strikes only down (below), rides the swarm's layer (creatures_ai.js updatePlumb); clear: its arms' tips under its origin. v11.NNN: 13 m over all (it was 20: size 11, reach 6.5, dmg 26, clear 11); it drops from as high as it did
   gleaner:{build:()=>compile(SPECS.gleaner),size:0.67,pace:0.6,flee:true,hp:1,edible:true,food:12,role:'graze',home:26,floor:true,cruiseF:0.5,scav:90,clear:0.25}, // v11.NNN: the reef's own scavenger; it swims, a hand over the ground
   quill:{build:()=>compile(SPECS.quill),size:0.92,hp:30,role:'ambush',upright:true,station:['canopy'],canopy:[2,9],below:0.5,prey:['darter','flicker','needle'],radius:7,lunge:5,reach:0.6,dmg:2,clear:1.35}, // v11.227: the plumb's small line in the weed (CLADES, The radiation): hangs among the stalks (canopy: its height over the floor, a band, each its own), drops on the small
   hoop:{build:()=>compile(SPECS.hoop),size:8,pace:0.22,hp:500,role:'wander',gape:true,home:220,cruise:60,cruiseF:0.9,lodNear:110}, // v11.227: the filter giant — gape: its mouth's ring held open while it sieves (creatures_ai.js filterSeek); the abyssal's prey
-  hook:{build:()=>compile(SPECS.hook),size:2.5,hp:50,role:'ambush',prey:['player','flicker','darter','needle'],hang:true,below:0.3,radius:11,lunge:11,reach:2.8,dmg:18}, // below (v11.232, HOOK): it drops on what passes under it, up in the structure
+  hook:{build:()=>compile(SPECS.hook),size:1.5,hp:50,role:'ambush',prey:['player','flicker','darter','needle'],hang:true,below:0.3,radius:11,lunge:11,reach:1.7,dmg:6.5,clear:0.3}, // below (v11.232, HOOK): it drops on what passes under it, up in the structure
   tread:{build:()=>compile(SPECS.tread),size:7,pace:0.18,hp:800,role:'graze',calm:true,home:90,floor:true,legs:true,cruiseF:1},
-  picker:{build:()=>compile(SPECS.picker),stock:3,size:1.5,pace:0.62,flee:true,hp:1,edible:true,food:10,role:'graze',home:40,floor:true,legs:true,cruiseF:0.6,scav:90},
+  picker:{build:()=>compile(SPECS.picker),stock:3,size:1.02,pace:0.62,flee:true,hp:1,edible:true,food:10,role:'graze',home:40,floor:true,legs:true,cruiseF:0.6,scav:90,clear:0.365},
   flicker:{build:()=>compile(SPECS.flicker),stock:200,size:0.108,pace:0.51,flee:true,hp:1,edible:true,food:6,role:'boid',lodNear:15},
   hose:{build:()=>compile(SPECS.hose),size:0.8,hp:30,role:'hunter',prey:['flicker','darter'],detect:14,reach:1.2,dmg:0,biteCD:1.2,strike:{tell:0.25,dur:0.25,speed:9,range:1.8},burst:{on:0.45,off:0.9},home:30,cruise:10,cruiseF:0.5,cool:2},
   sickle:{build:()=>compile(SPECS.sickle),size:3.4,hp:150,role:'hunter',prey:['player','needle','grazer'],detect:42,reach:4.4,dmg:14,biteCD:1.8,strike:{tell:0.5,dur:0.4,speed:17,range:2.0},burst:{on:0.7,off:1.5},home:200,cruise:50,cruiseF:0.4,cool:5},
@@ -85,9 +85,9 @@ const DEFS={
   comb:{build:()=>compile(SPECS.comb),size:5,pace:0.14,hp:260,role:'wander',burst:{on:1.4,off:3},home:180,cruise:60,cruiseF:1},
   // v11.66, the variety pass: five forms by mechanism (creatures_spec.js SPECS; PLANET roster)
   sifter:{build:()=>compile(SPECS.sifter),stock:90,size:0.193,pace:0.53,flee:true,hp:1,edible:true,food:8,role:'boid',lodNear:18,mid:true}, // mid (v11.66): a swarmer of the water column, its ribbons wander at their own depth, not over the floor
-  cinder:{build:()=>compile(SPECS.cinder),stock:3,size:1.2,pace:0.58,flee:true,hp:1,edible:true,food:10,role:'graze',home:30,floor:true,legs:true,cruiseF:0.6,scav:60,clear:0.55},
-  wedge:{build:()=>compile(SPECS.wedge),stock:4,size:0.9,pace:0.58,flee:true,hp:1,edible:true,food:10,role:'graze',home:14,floor:true,legs:true,cruiseF:0.5,scav:20,clear:0.07},
-  plough:{build:()=>compile(SPECS.plough),stock:2,size:1.6,pace:0.6,flee:true,hp:60,role:'graze',home:40,floor:true,legs:true,cruiseF:0.6,clear:0.62},
+  cinder:{build:()=>compile(SPECS.cinder),stock:3,size:0.62,pace:0.58,flee:true,hp:1,edible:true,food:10,role:'graze',home:30,floor:true,legs:true,cruiseF:0.6,scav:60,clear:0.25},
+  wedge:{build:()=>compile(SPECS.wedge),stock:4,size:0.43,pace:0.58,flee:true,hp:1,edible:true,food:10,role:'graze',home:14,floor:true,legs:true,cruiseF:0.5,scav:20,clear:0.114},
+  plough:{build:()=>compile(SPECS.plough),stock:2,size:0.93,pace:0.6,flee:true,hp:60,role:'graze',home:40,floor:true,legs:true,cruiseF:0.6,clear:0.29},
   relict:{build:()=>compile(SPECS.relict),size:2.6,pace:0.7,hp:120,role:'hunter',prey:['picker'],detect:22,reach:3.7,dmg:6,biteCD:1.5,strike:{tell:0.5,dur:0.6,speed:7,range:1.8},burst:{on:0.9,off:2.5},home:120,cruise:30,cruiseF:0.4,cool:5}, // slow: a life below the light on a diet of pickers; v11.NNN: its rush lasts 0.6 s (0.4): its front is 2.1 m nearer its middle than the old one's was, and it stopped half a metre short of one picker in three. pace: slower than the hose, its kin (3.8 m/s after its prey, 1.5 about its business; the hose's 4.4 and 2.2), as heavy plates go
 };
 // The founder's row (v11.75, LINEAGE §8.2's seam): a player's spec carries `founder`, the species id its line began from (menu.js founderClade; a
@@ -154,7 +154,7 @@ const BEHAVE={
   sickle:{act:[0.3,0.7,1],rest:'cover'}, // among the rockfall's blocks out of its hours
   hood:{act:[1,0.2,0.6],rest:'floor',lie:0.28}, // the sand flats' by day
   lash:{act:[0.3,1,0.8],rest:'cover',lie:0.115,eye:'night'}, // the ledges at night
-  wedge:{act:[1,1,1,1],rest:'cover',lie:0.1,freeze:true}, // the surf zone's walker: about when the water is over it, clamped to the rock at low tide
+  wedge:{act:[1,1,1,1],rest:'cover',lie:0.23,freeze:true}, // the surf zone's walker: about when the water is over it, clamped to the rock at low tide
   plough:{act:[0.3,1,0.6],rest:'bury',freeze:true}, // ploughs the flats at night, under the sand by day
   // v11.229, the senses (eye, lat, freeze; BEHAVIOUR §4): the deep's eyes, tuned to what light there is (DEEP, BIOLUM §2)
   jelly:{layer:true}, // v11.233: the pulser follows the plankton's daily layer, as Earth's lit-water jellies do (creatures_ai.js DRIFT.rise); the deepbell keeps below the light
