@@ -95,6 +95,11 @@ const PLAN242=[{phi:-0.55,len:1.35,w:0.95},{phi:0.55,len:1.35,w:0.95},{phi:-1.3,
   {phi:-2.05,len:0.5,w:1.7,sp:0.7},{phi:2.05,len:0.5,w:1.7,sp:0.7},{phi:-2.9,len:0.5,w:1.4,sp:-0.15},{phi:2.9,len:0.5,w:1.4,sp:-0.15}];
 // the mouth ring and beak at (0,y,z), radius R, facing +z
 function ringMouth(P,pal,y,z,R){P.push(part(G.pit([R*1.1,R*0.35],R*1.05,8,true),0,y,z,pal.mouth,{r:[HPI,0,0]}));P.push(part(G.cone(R*0.38,R*0.9,4),0,y,z+R*0.35,pal.mouth,{r:[HPI,0,0]}));}
+// The blades (v11.NNN): a small ring of six, each a low spike with its back to the lip, round a throat in the snout's own end; their points stand a third of the
+// mouth apart. far: a dark end, no more
+function bladeMouth(P,pal,y,z,R,far){const at=(a,r,d)=>[Math.sin(a)*r,y+Math.cos(a)*r,z+d],n=6;
+  P.push(part(G.skin(()=>[0,1].map(j=>Array.from({length:n},(_,i)=>at((i+0.5)/n*TAU,R*(j?0.35:1),far?j*R*0.2:j?-R*1.2:-R*0.08))),{b:true,flip:!far}),0,0,0,pal.mouth||pal.top));if(far)return;
+  for(let i=0;i<n;i++){const a=i/n*TAU,w=Math.PI/n*0.94;P.push(part(G.skin(()=>{const t=at(a,R*0.3,R*0.83);return [[at(a-w,R*1.02,-R*0.12),at(a,R*1.12,R*0.29),at(a+w,R*1.02,-R*0.12)],[t,t,t]];}),0,0,0,CUP.blade));}}
 // the three-lobed skirt at z (one up, two down and out), lobes of height h and length L on a body of radius R; returns the meshes
 function skirtTrio(g,pal,z,R,h,L,rz){const f=Math.min(R*0.45,(rz||R)*0.8),H=R*0.45+h-f; // rz: the body's radius there — each lobe's foot is in it (v11.478)
   const lobes=[];for(let i=0;i<3;i++){const G3=new THREE.Group();G3.position.set(0,0,z);G3.rotation.z=i*TAU/3;g.add(G3);const m=new THREE.Mesh(merge([part(G.box(R*0.14,H,L),0,f+H/2,0,pal.mantle||pal.top,{c2:pal.belly})]),MAT);G3.add(m);lobes.push(m);}return lobes;}
