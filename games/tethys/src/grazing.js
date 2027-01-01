@@ -45,9 +45,9 @@ class Meal{constructor(c){this.st=0;this.f=-9; // st: 0 none, 1 going to it, 2 a
   this.r=0;this.g=0;this.bl=0;this.sub=0;this.tone=new Float64Array(6); // the ground's colour there; how much of it is rock; as sand and as rock
   this.mk=-1;this.mx=0;this.mz=0;this.mdx=0;this.mdz=0;this.face=V3();}} // the mark it is making, and where a furrow's last piece ended and which way
 function gzRnd(G){G.s=(Math.imul(G.s,1664525)+1013904223)>>>0;return G.s/4294967296;}
-// how far its head must go down for its mouth to be h over the ground (rad), and (GZ_R) how far ahead of its middle the mouth is then
-let GZ_R=0;
-function dipFor(c,h){const g=gripOf(c),s=c.g.scale.x,y=g?g.at[1]*s:0,z=g?Math.max(g.at[2]*s,0.05):c.def.size*0.45,R=len3(y,z,0),ph=Math.atan2(y,z),p=g?clamp(ph-Math.asin(clamp((h-bodyClear(c.def)*c.low)/R,-0.95,0.95)),0,GRAZ.dip):0;GZ_R=R*Math.cos(ph-p);return p;}
+// how far its head must go down for its mouth to be h over the ground (rad), and (GRZ_R) how far ahead of its middle the mouth is then
+let GRZ_R=0;
+function dipFor(c,h){const g=gripOf(c),s=c.g.scale.x,y=g?g.at[1]*s:0,z=g?Math.max(g.at[2]*s,0.05):c.def.size*0.45,R=len3(y,z,0),ph=Math.atan2(y,z),p=g?clamp(ph-Math.asin(clamp((h-bodyClear(c.def)*c.low)/R,-0.95,0.95)),0,GRAZ.dip):0;GRZ_R=R*Math.cos(ph-p);return p;}
 // A body pushes the weeds aside (physics.js updateDisturbers), a grazer's by two metres and more all round its nose: it ate at a bare place, its food bent away from its mouth (the first pictures of this).
 // 1 while it has its head down to a plant, or nearly at one; 0 as it swims. Once a frame, for the nearest six
 function feedPart(c,dt){const G=c.gz,at=G.st>1||G.st===1&&G.P!==null&&G.d0<2.5?1:0;G.part+=(at-G.part)*Math.min(1,2.2*dt);if(Math.abs(at-G.part)<0.002)G.part=at;return G.part;}
@@ -92,7 +92,7 @@ function browse(c,dt){const K=GRAZE[c.kind];if(!K)return false;let G=c.gz;const 
   if(G.st===0){G.wait-=dt;if(G.wait>0)return false;if(G.left<=0){G.left=Math.round(lerp(GRAZ.spell[0],GRAZ.spell[1],gzRnd(G)));G.wait=lerp(GRAZ.rest[0],GRAZ.rest[1],gzRnd(G));return false;} // a spell of it, then a way on: wander's
     if(K.eats==='crop'?!findPlant(c,G)&&!(gzRnd(G)<0.5&&findGround(c,G,K)):!findGround(c,G,K)){G.wait=1+gzRnd(G);return false;}
     G.st=1;G.t=0;G.d0=1e9;G.rec=-1;G.mk=-1;}
-  G.f=frameNo;const p=c.pos,v=c.vel,d=c.def,walk=K.eats==='furrow'||K.eats==='sweep',sl=Math.pow(2/Math.max(d.size,0.5),0.4),want=dipFor(c,G.top+K.low),R=GZ_R;
+  G.f=frameNo;const p=c.pos,v=c.vel,d=c.def,walk=K.eats==='furrow'||K.eats==='sweep',sl=Math.pow(2/Math.max(d.size,0.5),0.4),want=dipFor(c,G.top+K.low),R=GRZ_R;
   const settle=()=>{v.y-=(v.y+0.5)*Math.min(1,4*dt);};
   if(G.st===1){const dx=G.x-p.x,dz=G.z-p.z,far=Math.sqrt(dx*dx+dz*dz);G.t+=dt;c.dip+=(0-c.dip)*Math.min(1,3*dt);
     if(walk){mealBegin(c,G,K);G.hx=dx/(far||1);G.hz=dz/(far||1);return true;} // it begins where it stands
@@ -128,9 +128,9 @@ function mealTick(c,dt){if(c.gz.st!==0&&c.gz.f<frameNo-3)mealEnd(c);if(c.gz.st==
 function mealBlocked(c,G,K){const v=c.vel;if(v.x*G.hx+v.z*G.hz<K.sp*0.2)return true;const f=c.chunk&&chunkAt(c.pos.x,c.pos.z);if(!f)return true;const x=c.pos.x+G.hx*c.def.size*0.6,z=c.pos.z+G.hz*c.def.size*0.6;return f.f(clamp(x,f.x0,f.x0+CELL),clamp(z,f.z0,f.z0+CELL))[FI.sub]>0.55;}
 // ---------- what is seen of it ----------
 function groundTone(G,x,z){const s=sample(x,z,FX_S);G.sub=s.f[FI.sub];terrainColor(x,z,s.h,fixF(s.f,0),0,FX_TC,0);const c=FX_TC;G.r=c[0];G.g=c[1];G.bl=c[2];for(let i=0;i<6;i++)G.tone[i]=TC_G[i];}
-const GZ_C=[0,0,0],GZ_D=[0,0,0],GP=V3();
-function mealColor(G,K,k){if(G.P&&G.b){const C=G.P.im.instanceColor.array,i=(G.b.start+G.k)*3;GZ_C[0]=(C[i]*1.08+0.03)*k;GZ_C[1]=(C[i+1]*1.05+0.02)*k;GZ_C[2]=(C[i+2]*1.08+0.02)*k;}else if(K.eats==='film'){GZ_C[0]=G.r*0.7*k;GZ_C[1]=(G.g*0.75+0.06)*k;GZ_C[2]=G.bl*0.6*k;}else{GZ_C[0]=G.r*k;GZ_C[1]=G.g*k;GZ_C[2]=G.bl*k;}return GZ_C;}
-function mealDust(G,x,y,z,n,sp){GZ_D[0]=G.r*1.15+0.05;GZ_D[1]=G.g*1.15+0.05;GZ_D[2]=G.bl*1.1+0.05;fxEmit(0,x,y,z,n,sp,GZ_D);}
+const GRZ_C=[0,0,0],GRZ_D=[0,0,0],GP=V3();
+function mealColor(G,K,k){if(G.P&&G.b){const C=G.P.im.instanceColor.array,i=(G.b.start+G.k)*3;GRZ_C[0]=(C[i]*1.08+0.03)*k;GRZ_C[1]=(C[i+1]*1.05+0.02)*k;GRZ_C[2]=(C[i+2]*1.08+0.02)*k;}else if(K.eats==='film'){GRZ_C[0]=G.r*0.7*k;GRZ_C[1]=(G.g*0.75+0.06)*k;GRZ_C[2]=G.bl*0.6*k;}else{GRZ_C[0]=G.r*k;GRZ_C[1]=G.g*k;GRZ_C[2]=G.bl*k;}return GRZ_C;}
+function mealDust(G,x,y,z,n,sp){GRZ_D[0]=G.r*1.15+0.05;GRZ_D[1]=G.g*1.15+0.05;GRZ_D[2]=G.bl*1.1+0.05;fxEmit(0,x,y,z,n,sp,GRZ_D);}
 // a bite lands: the plant is shorter, the rock paler; a few pieces, a little of the ground's own dust
 function mealBite(c,G,K){const near=c.pos.distanceTo(player.pos)<GRAZ.seen&&c.g.visible;if(G.P)cropBite(G,c.pos.x,c.pos.z);if(!near)return;c.g.position.copy(c.pos);mouthOf(c,GP);const x=(GP.x+G.x)/2,z=(GP.z+G.z)/2,y=Math.max(G.y+0.05,Math.min(GP.y,G.y+G.top+0.1)),s=c.def.size,col=mealColor(G,K,1);
   if(K.eats==='crop'){const f=gapeOf(c)*0.9,bx=x+BM.x*f,bz=z+BM.z*f,T=K.t*G.beat;fxEmit(2,bx,y,bz,G.P?6:4,0.5,col);for(let i=0;i<(G.P?3:1);i++){const e=(i-1)*f*1.1;leafDrop(bx+BM.z*e,y+0.1,bz-BM.x*e,K.leaf*(0.3+Math.random()*0.2),col,0.5);}mealDust(G,x,G.y+0.12,z,G.P?0:5,0.35);
@@ -140,17 +140,17 @@ function mealBite(c,G,K){const near=c.pos.distanceTo(player.pos)<GRAZ.seen&&c.g.
 // a walker's: a piece of the furrow each length of it, sand out behind at each beat
 function mealWalks(c,G,K,p0,R){if(c.pos.distanceTo(player.pos)>GRAZ.seen||!c.g.visible)return;const x=c.pos.x+G.hx*R,z=c.pos.z+G.hz*R,L=0.5;if(G.mk<0){G.mk=0;G.mx=x;G.mz=z;G.mdx=G.hx;G.mdz=G.hz;}
   const dx=x-G.mx,dz=z-G.mz,l=Math.sqrt(dx*dx+dz*dz);if(l>L){markFurrow(c,G,x,z,dx/l,dz/l,K.w*(0.9+Math.random()*0.2),l>L*3?0:1);G.mx=x;G.mz=z;G.mdx=dx/l;G.mdz=dz/l;if((frameNo&3)===0)groundTone(G,x,z);}
-  if(Math.floor(p0*3)!==Math.floor(G.ph*3)){const o=(Math.random()-0.5)*2*K.w,b=c.def.size*0.16,y=groundAt(x,z)+0.1,e=c.def.size*0.75,tx=c.pos.x-G.hx*e+G.hz*o*0.6,tz=c.pos.z-G.hz*e-G.hx*o*0.6;GZ_D[0]=G.r*0.78;GZ_D[1]=G.g*0.8;GZ_D[2]=G.bl*0.74;
-    for(let i=-1;i<2;i+=2){const a=o*0.4+i*K.w*0.8;fxRoll(x-G.hx*b+G.hz*a,y+0.1,z-G.hz*b-G.hx*a,1,0.12,GZ_D,G.hz*i*0.35,-G.hx*i*0.35);mealDust(G,x-G.hx*b+G.hz*a,y+Math.random()*0.15,z-G.hz*b-G.hx*a,4,0.5);}
+  if(Math.floor(p0*3)!==Math.floor(G.ph*3)){const o=(Math.random()-0.5)*2*K.w,b=c.def.size*0.16,y=groundAt(x,z)+0.1,e=c.def.size*0.75,tx=c.pos.x-G.hx*e+G.hz*o*0.6,tz=c.pos.z-G.hz*e-G.hx*o*0.6;GRZ_D[0]=G.r*0.78;GRZ_D[1]=G.g*0.8;GRZ_D[2]=G.bl*0.74;
+    for(let i=-1;i<2;i+=2){const a=o*0.4+i*K.w*0.8;fxRoll(x-G.hx*b+G.hz*a,y+0.1,z-G.hz*b-G.hx*a,1,0.12,GRZ_D,G.hz*i*0.35,-G.hx*i*0.35);mealDust(G,x-G.hx*b+G.hz*a,y+Math.random()*0.15,z-G.hz*b-G.hx*a,4,0.5);}
     mealDust(G,tx,groundAt(tx,tz)+0.25,tz,4,0.35); /* what it has sifted goes out behind */ if(Math.random()<0.5)bitGreen(x+G.hz*o,y,z-G.hx*o,K.bit*(0.7+Math.random()*0.6),mealColor(G,K,1.1),0.4);if(Math.random()<0.4)bitTo(x+G.hz*o*0.6,y,z-G.hx*o*0.6,K.bit*1.4,mealColor(G,K,0.8),c);}}
 // the big one's: sand rolls out from under its head on both sides and hangs behind it, and its combs leave their lines (LANES of them, side by side)
 const K_SWEEP=c=>GRAZE[c.kind]!==undefined&&GRAZE[c.kind].eats==='sweep';
 const LANES=Q.tier==='low'?3:5,LANE_L=1.8,ROLL_N=Q.tier==='low'?0.5:1;
 function mealSweeps(c,G,K,p0,R){if(c.pos.distanceTo(player.pos)>GRAZ.seen||!c.g.visible)return;const x=c.pos.x+G.hx*R,z=c.pos.z+G.hz*R,sx=G.hz,sz=-G.hx;if(G.mk<0){G.mk=0;G.mx=x;G.mz=z;G.mdx=G.hx;G.mdz=G.hz;}
   const dx=x-G.mx,dz=z-G.mz,l=Math.sqrt(dx*dx+dz*dz);if(l>LANE_L){const ux=dx/l,uz=dz/l,ox=G.mx,oz=G.mz;for(let i=0;i<LANES;i++){const o=(i/(LANES-1)*2-1)*K.w*0.86;G.mx=ox+G.mdz*o;G.mz=oz-G.mdx*o;markFurrow(c,G,x+uz*o,z-ux*o,ux,uz,K.w/LANES*0.8,l>LANE_L*2.5?0:1);}G.mx=x;G.mz=z;G.mdx=ux;G.mdz=uz;groundTone(G,x,z);}
-  if(Math.floor(p0*6)===Math.floor(G.ph*6))return;GZ_D[0]=G.r*0.76;GZ_D[1]=G.g*0.8;GZ_D[2]=G.bl*0.74; /* what is under the sand is darker than its lit skin, or the cloud is not to be seen over it */ const y=groundAt(x,z)+0.3;
-  for(let i=-1;i<2;i+=2){const o=K.w*(0.55+Math.random()*0.35)*i,b=Math.random()*0.8;fxRoll(x+sx*o-G.hx*b,y,z+sz*o-G.hz*b,8*ROLL_N,0.25,GZ_D,sx*i*(1.2+Math.random()*1.3)-G.hx*0.35,sz*i*(1.2+Math.random()*1.3)-G.hz*0.35);} // out to each side
-  {const e=c.def.size*(0.3+Math.random()*1.05),o=(Math.random()*2-1)*K.w*1.1,tx=c.pos.x-G.hx*e+sx*o,tz=c.pos.z-G.hz*e+sz*o;fxRoll(tx,groundAt(tx,tz)+0.35,tz,8*ROLL_N,0.3,GZ_D,-G.hx*0.3,-G.hz*0.3);} // and what has gone through it, out behind
+  if(Math.floor(p0*6)===Math.floor(G.ph*6))return;GRZ_D[0]=G.r*0.76;GRZ_D[1]=G.g*0.8;GRZ_D[2]=G.bl*0.74; /* what is under the sand is darker than its lit skin, or the cloud is not to be seen over it */ const y=groundAt(x,z)+0.3;
+  for(let i=-1;i<2;i+=2){const o=K.w*(0.55+Math.random()*0.35)*i,b=Math.random()*0.8;fxRoll(x+sx*o-G.hx*b,y,z+sz*o-G.hz*b,8*ROLL_N,0.25,GRZ_D,sx*i*(1.2+Math.random()*1.3)-G.hx*0.35,sz*i*(1.2+Math.random()*1.3)-G.hz*0.35);} // out to each side
+  {const e=c.def.size*(0.3+Math.random()*1.05),o=(Math.random()*2-1)*K.w*1.1,tx=c.pos.x-G.hx*e+sx*o,tz=c.pos.z-G.hz*e+sz*o;fxRoll(tx,groundAt(tx,tz)+0.35,tz,8*ROLL_N,0.3,GRZ_D,-G.hx*0.3,-G.hz*0.3);} // and what has gone through it, out behind
   mealDust(G,x+sx*(Math.random()*2-1)*K.w,y-0.1,z+sz*(Math.random()*2-1)*K.w,4,0.5);if(Math.random()<0.4){const o=(Math.random()-0.5)*K.w;bitGreen(x+sx*o,y,z+sz*o,K.bit*(0.7+Math.random()*0.6),mealColor(G,K,1.1),0.4);bitTo(x+sx*o*0.6,y,z+sz*o*0.6,K.bit*1.4,mealColor(G,K,0.8),c);}}
 function mealGulp(c,G,K){if(c.pos.distanceTo(player.pos)>GRAZ.seen||!c.g.visible)return;c.g.position.copy(c.pos);mouthOf(c,GP);const col=mealColor(G,K,1);bitTo(GP.x,GP.y,GP.z,K.bit*(K.eats==='crop'?2:1.6),col,c);if(K.eats!=='film')fxEmit(K.eats==='crop'?2:0,GP.x,GP.y,GP.z,2,0.2,col);}
 // a piece of a leaf cut loose: long and flat, it sinks slowly and turns over
