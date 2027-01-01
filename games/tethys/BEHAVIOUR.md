@@ -112,6 +112,10 @@ down, and then no velocity at all: it stayed as it was, on its nose. Since v11.2
 to 90° down, up to 2.7 m of a crusher under the sand. Two smaller ones beside it: a sleeper with a rock between it and its cover leant on the rock, off the
 ground, all its rest (it lies down where it is after `LIE.stuck`, 4 s), and a scavenger ate up to a metre over its meal.
 
+**On its own ground** (v11.NNN, `lieOver`). How high it lies is read where the body comes to rest. To v11.497 it was read at its resting place, which it is at from `REST.arrive`, 1.5 m: on a
+slope one in three slept over the ground, most by a few centimetres and some by more than half a metre. Across a hollow it lies as much higher as keeps its nose and its tail `LIE.ends` (6 cm) out of the ground. A body
+wedged under a rock is the exception: the rock holds it down (`coverSpot` looks for a gap by half its size, and a lash is longer).
+
 **How deep** (`lieAt`). *bury* goes by the body's own height: `REST.bury` (0.48) of it, back to belly on its trunk's capsule, is out of the sand, so its back,
 its head and its eyes show whatever its legs or its clearance are. (It was a share of the clearance, which is how high a body stands: it left a scuttle in the open.) The
 others rest with the belly on the ground: `BEHAVE` `lie`, × the size, for the four whose clearance carries them over it (eel 0.12, wedge 0.1, hose 0.17, lash

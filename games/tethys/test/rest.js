@@ -38,6 +38,9 @@ function lieOf(c){const s=c.g.scale.x,B=c.b.F,a=Math.max(0.5,B.nose*s),e=Math.ma
     b=Math.max(0.4,c.def.size*0.35),gs=(g(x+hz*b,z-hx*b)-g(x-hz*b,z+hx*b))/(2*b);U.set(0,1,0).applyQuaternion(c.g.quaternion);
   const n=Math.hypot(1,gf,gs),roll=Math.acos(cl((U.y-U.x*(gf*hx+gs*hz)-U.z*(gf*hz-gs*hx))/n))*DEG; // its back against the ground's own normal, over its length and a third of it to each side
   return {off:off,roll:roll,nose:c.pos.y+F.y*a-g(x+F.x*a,z+F.z*a),mid:c.pos.y-g(x,z)};}
+// how far over the ground it lies with nothing to hold it up (m): its middle over its own lie (creatures_ai.js lieAt), when neither end of it is down in the hollow it lies across (LIE.ends) and no rock is under it (v11.NNN)
+function aloft(c){const s=c.g.scale.x,d=c.def,k=X.bodyClear(d),mid=c.pos.y-X.groundAt(c.pos.x,c.pos.z)-(d.lie!==undefined?Math.min(k,d.lie*d.size):k);fwd(c);const end=a=>c.pos.y+F.y*a-X.groundAt(c.pos.x+F.x*a,c.pos.z+F.z*a);
+  return mid<0.06||Math.min(end(c.b.F.nose*s),end(c.b.F.tail*s))<0.11||X.solidPush(X.V3(c.pos.x,c.pos.y-0.1,c.pos.z),d.size*0.75,null,null,true)?0:mid;}
 // how much of the drawn hull (not the legs, not the far mesh) is over the ground, as a share of its height: a level body's
 function shows(c){let hull=null;c.g.traverse(o=>{if(!hull&&o.isMesh&&o.geometry&&o.geometry.attributes.position.count>100)hull=o.geometry.attributes.position;});let lo=9,hi=-9;for(let i=1;i<hull.array.length;i+=3){lo=Math.min(lo,hull.array[i]);hi=Math.max(hi,hull.array[i]);}
   const s=c.g.scale.x,y=c.pos.y-X.groundAt(c.pos.x,c.pos.z);return (y+hi*s)/((hi-lo)*s);}
@@ -53,6 +56,7 @@ for(const site of ['flat','slope']){const SP=places(SITES[site],site==='flat'?0:
       const T0=Math.max(...L.map(o=>o.t)),J0=Math.max(...L.map(o=>o.j));for(const o of L){o.t=0;o.j=0;}
       const buried=d.rest==='bury'||d.role==='trap';
       check(R.length>=L.length-1&&m.off<3&&m.roll<5&&(buried?m.dip<0.9:m.nose>0.05),k+' by '+w+' on the '+site+': '+R.length+' of '+L.length+' lying, '+f1(m.off)+'° off the ground along it and '+f1(m.roll)+'° across at most, the nose '+(buried?f2(m.dip)+' m under its middle at most':f2(m.nose)+' m over it at least'));
+      if(d.rest&&!buried){const A=R.map(o=>aloft(o.c)),n=A.filter(v=>v>0).length;check(n===0,'   and on the ground under it: '+n+' of them over it, '+f2(Math.max(0,...A))+' m at most');}
       if(d.rest){const up=wakes(k);if(up>=0){X.setClock(up);run(5);}const T1=Math.max(...L.map(o=>o.t)),J1=Math.max(...L.map(o=>o.j)),cap=Math.max(3,1.6*d.turn*DEG*dt); // a body's own turn rate and half as much again (creatures_ai.js TURN_CAP), or 3°
         // a nose or a tail swung into a rock is put back out of it in one step (physics.js bodyPush): not the lying down's, so not counted where something solid is in the body's reach
         check(T0<cap&&T1<cap&&J0<0.08&&J1<0.08,'   it turns by '+f1(T0)+'° a step lying down and '+f1(T1)+'° getting up at most (its rate '+f1(d.turn*DEG*dt)+'°), and moves by '+f2(J0)+' and '+f2(J1)+' m up or down past its own velocity');}}}}

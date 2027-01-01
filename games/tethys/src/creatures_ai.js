@@ -618,6 +618,7 @@ const LIE={rate:2.5,cap:0.8, // the ease onto it (1/s), and the most it turns by
   down:0.25, // m/s it settles at, at most: one that freezes as it settles still counts as still (test/senses.js)
   slow:0.3, // m/s over the ground under which one that swims is standing on it
   wide:0.35, // half the width its roll is read over, × size
+  ends:0.06, // m its nose and its tail are kept over the ground, in a hollow it lies across (lieOver); less for one whose whole lie is lower
   stuck:4}; // s it gets no nearer its resting place before it lies down where it is
 const _n=V3(),O3=V3();
 // how high over the ground its middle lies (m): a buried one by its own height — the trunk's capsule, back to belly, REST.bury of it out of the sand — and any other
@@ -625,9 +626,15 @@ const _n=V3(),O3=V3();
 function lieAt(c){const d=c.def,k=bodyClear(d),h=c.b&&c.b.hit&&c.b.hit[0];
   if(d.rest==='bury'&&h){const s=c.g.scale.x,top=Math.max(h.a[1],h.b[1])+h.r,low=Math.min(h.a[1],h.b[1])-h.r;return Math.min(k,s*(REST.bury*(top-low)-top));}
   return d.lie!==undefined?Math.min(k,d.lie*d.size):k;}
+// where its middle comes to rest (y), lying along (hx, gf, hz) (v11.NNN): its lie over the ground under it, and over a hollow as much more as its nose and its tail ask for. Read where it will have
+// stopped: restStep takes 2/s off its way. To v11.497 the height was its resting place's, and it is there 1.5 m off (REST.arrive): on a slope one lay as much as 1.5 m over the ground
+function lieOver(c,hx,gf,hz){const F=c.b.F,s=c.g.scale.x,h=lieAt(c),x=c.pos.x+c.vel.x*0.5,z=c.pos.z+c.vel.z*0.5,y=floorAt(x,z,c.pos.y)+h;if(!F)return y;const n=s/Math.sqrt(1+gf*gf),m=Math.min(LIE.ends,h);let up=0;
+  for(let i=0;i<2;i++){const a=(i===0?F.nose:F.tail)*n;up=Math.max(up,m+floorAt(x+hx*a,z+hz*a,y)-y-gf*a);}return y+up;}
+// at its resting place, and one that lies there
+function restsHere(c){const m=c.def.rest;if(c.state!=='rest'||m==='hover'||m==='slow')return false;const dx=c.wander.x-c.pos.x,dz=c.wander.z-c.pos.z;return dx*dx+dz*dz<=REST.arrive*REST.arrive;}
 // is c lying on the ground, or standing on it, this step (fh the floor its clearance keeps it at)
 function lies(c,fh){const d=c.def;if(c.hold||c.held||c.paraT>0||c.stun>0||c.sub<0.5&&!d.legs)return false;
-  if(c.state==='rest'){const m=d.rest;if(m==='hover'||m==='slow')return false;const dx=c.wander.x-c.pos.x,dz=c.wander.z-c.pos.z;if(dx*dx+dz*dz<=REST.arrive*REST.arrive)return true;}
+  if(c.state==='rest'&&(d.rest==='hover'||d.rest==='slow'))return false;if(restsHere(c))return true;
   if(d.role==='trap'||(d.role==='ambush'&&!d.upright&&!d.hang))return c.state==='sit'&&!c.face&&c.pos.y<fh+LIE.near;
   if(c.pos.y>fh+LIE.near)return false;if(c.soft||d.legs)return true;
   const v=c.vel,s=v.x*v.x+v.z*v.z<LIE.slow*LIE.slow;return s&&(d.role==='graze'||(c.grounded&&!c.face));}
@@ -641,6 +648,7 @@ function layDown(c,dt){const d=c.def,v=c.vel,v2=v.lengthSq();if(c.lay===2&&v2<0.
     const y=c.pos.y;gf=(floorAt(x+hx*a,z+hz*a,y)-floorAt(x-hx*e,z-hz*e,y))/(a+e);gs=(floorAt(x+hz*b,z-hx*b,y)-floorAt(x-hz*b,z+hx*b,y))/(2*b);}
   T3.set(hx,c.dip===0?gf:Math.tan(Math.atan(gf)-c.dip),hz);_n.set(-gf*hx-gs*hz,1,-gf*hz+gs*hx);_m.lookAt(T3,O3,_n);_q.setFromRotationMatrix(_m);
   if(walk){const r=(d.turn||2)*(c.turnK||1)*dt,st=c.turnedF===frameNo,s=d.top?clamp(Math.sqrt(v2)/d.top,TURN_MIN,1):1;turnTo(q,_q,r*(st?TURN_FACE:s),r*(st?TURN_CAP:s));return;}
+  if(d.rest!=='bury'&&restsHere(c))c.wander.y=lieOver(c,hx,gf,hz); // not of one still on its way: the height is its own ground's, and its place may lie far under it
   const ang=2*Math.acos(Math.min(1,Math.abs(q.x*_q.x+q.y*_q.y+q.z*_q.z+q.w*_q.w))),fed=c.dip!==0;q.slerp(_q,Math.min(1-Math.exp(-(fed?12:LIE.rate)*dt),ang>0?(fed?1.6:LIE.cap)*dt/ang:1)); // v11.497: its head going down to feed is eased where it is asked for (grazing.js mealDip)
   if(ang<0.005&&v2<0.0025)c.lay=2;}
 // ---------- the risk, and the approach (v11.228; BEHAVIOUR.md §3) ----------

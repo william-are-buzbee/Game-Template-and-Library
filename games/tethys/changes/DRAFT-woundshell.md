@@ -32,6 +32,8 @@ The person, 1 January, on the sheet of the arrows: *"the shell looks just insane
 
 **A stand of quills is not put inside a basalt column.** A cell knew its ground and not the columns on it, and by the column coast five quills hung in the rock. Such a spot is passed over (`ccOn`).
 
+**A body lies on the ground it stopped on.** How high an animal rests was read where its resting place was, and it counts as there from a metre and a half away. So on a slope one in three of them slept over the ground and not on it, most by a few centimetres and a wedge or a watcher by more than half a metre. In a hollow the other thing went wrong, and a lash's nose or tail was up to 0.7 m in the ground. The height is read where the body comes to rest now, and over a hollow it lies as much higher as keeps its nose and its tail 6 cm out (`lieOver`, creatures_ai.js). Of some 330 put down on slopes, 118 hung over the ground by 2 cm or more and 2 do; 15 had an end in it and 3 do. The two lean on a rock, and the three are lashes under one, which holds them down: a lash looks for cover by its girth and not by its length. On flat ground nothing lies higher than it did. A body at rest keeps still, 0.05 mm a step at most over 30 s. It is asked while a body settles, 0.3 µs a step, and never of a still one. `test/rest.js` asks for it.
+
 **In the creator** the gleaner's body takes a knot like any other: put one in on its back, and fatten or thin it there (`girth`). The ribs follow.
 
 **What it cost**, processor time, this beside the branch under it, the middle of three runs:
