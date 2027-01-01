@@ -25,7 +25,7 @@ Read from the preview sheets (`test/preview/*.png`, regenerated for this build) 
 | rasp | ringmouths | a snail with arms | E | | ✓ | ✓ | the eye ring on the mantle is the one ringmouth tell that exists; the rasp disc is the only visible ringmouth *mouth* |
 | great | ringmouths | a spined ammonite | E! | | | ✓ | the coilshell's builder at ×3.2 with spines: the apex is a scaled player |
 | ortho | ringmouths | *Cameroceras* | E! | | | ✓ | the roster's best silhouette, and Ordovician Earth exactly (banded cone, eight arms, two eyes) |
-| arrow | ringmouths | a small squid (to v11.497; a row of cups with two jointed arms since v11.NNN, `creatures_spec.js` `CUP`) | E! | ✓ | | ✓ | a box with arms; the soft-arm's cousin and it follows whatever the soft-arm becomes |
+| arrow | ringmouths | a small squid (to v11.497; a row of cups with two jointed arms since v11.506, `creatures_spec.js` `CUP`) | E! | ✓ | | ✓ | a box with arms; the soft-arm's cousin and it follows whatever the soft-arm becomes |
 | lurker | ringmouths | an octopus on the floor | E! | | | ✓ | eight equal arms radiating flat + two eyes on top = octopus, from any angle |
 | watcher | ringmouths | — | | | ✓ | ✓ | the raised five-eyed head that turns is the most alien thing in the ringmouths; the body under it is still an octopus |
 | pall | ringmouths | a vampire squid | E! | | ✓ | ✓ | the net is striking and reads at distance; the twelve-eye ring is alien; the ear fins are the Dumbo/vampire read |

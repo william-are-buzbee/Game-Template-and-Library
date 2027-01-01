@@ -609,7 +609,7 @@ joints and the contact have the last word). The same code for the player's body 
 about 25° either side, then a haul backwards, every two seconds. Its rear half lies where it lay. The cycle is the roll's own, so what the saw
 gets through, it gets through when it did. This is §10.4's fourth point changed; and any holder that goes backwards keeps its face to what it holds.
 
-**Two jointed arms** (v11.NNN, arms.js `CATCH`; the arrow's). An upper arm, a forearm and a clasp of two toothed leaves, one a side. Its links keep their length
+**Two jointed arms** (v11.506, arms.js `CATCH`; the arrow's). An upper arm, a forearm and a clasp of two toothed leaves, one a side. Its links keep their length
 and its elbow folds one way.
 
 - **At rest** they lie folded under the collar, at any speed: there is nothing to stream.

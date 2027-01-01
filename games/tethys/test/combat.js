@@ -320,7 +320,7 @@ const groundY=-12;
   check(held1>=0&&verdict1==='no'&&hard.alive,'a ridge holds the hard sickle on its plate and its cutting edge can do nothing there (verdict '+verdict1+', k '+(r1.hold?r1.hold.k.toFixed(2):'-')+' — not with the saw at ×'+X.SHAKE.sawMax+' either): it lives');
   X.removeCreature(r1);hard.soft=false;
   const r2=noseOn('ridge',soft);let held2=-1,verdict2='',died2=-1;for(let i=0;i<60*150;i++){frame();if(r2.hold&&r2.hold.b===soft&&held2<0){held2=i;verdict2=r2.hold.thru;}if(!soft.alive){died2=i;break;}}
-  /* v11.NNN: 150 s for 90: the ridge's mouth is a quarter narrower, so a sickle of its own weight takes it 102 s (41 before) */
+  /* v11.505: 150 s for 90: the ridge's mouth is a quarter narrower, so a sickle of its own weight takes it 102 s (41 before) */
   check(died2>0&&(held2<0||verdict2==='yes'),'the same ridge takes the soft sickle on its skin (verdict '+(held2>=0?verdict2:'yes — the clamp itself the kill, a nape bite from above')+') and kills it — opened, or torn apart in pieces (v11.91: '+(died2>0?((died2-held2)*dt).toFixed(1)+' s after the hold, '+(soft.eaten?Math.round(soft.eaten*100)+'% taken, ':'')+(soft.blood*100).toFixed(0)+'% of its blood lost':'alive')+')');
   clearAll();
   // the moult itself: the twin soft, the cast carapace on the floor beside it; hardened, an adult with a clock
@@ -339,7 +339,7 @@ const groundY=-12;
   clearAll();choose(1);
   check(Math.abs(P.mass-1770)<60,'one mass, in kilograms, derive\'s: the finback '+P.mass+' kg');
   const e0=put('eel',W3(0,-30,60),'wander'),r0=put('ridge',W3(0,-30,90),'wander'),f0=put('flicker',W3(0,-30,70),'wander');
-  check(Math.abs(X.kgOf(e0)-780)<40&&Math.abs(X.kgOf(r0)-45450)<2000&&X.kgOf(f0)>0.15&&X.kgOf(f0)<0.35,'the eel '+X.kgOf(e0).toFixed(0)+' kg, the ridge '+X.kgOf(r0).toFixed(0)+', a flicker '+X.kgOf(f0).toFixed(2)+' (a 30 cm fish\'s; to v11.NNN 10, what a body that weighed nothing was given)');
+  check(Math.abs(X.kgOf(e0)-780)<40&&Math.abs(X.kgOf(r0)-45450)<2000&&X.kgOf(f0)>0.15&&X.kgOf(f0)<0.35,'the eel '+X.kgOf(e0).toFixed(0)+' kg, the ridge '+X.kgOf(r0).toFixed(0)+', a flicker '+X.kgOf(f0).toFixed(2)+' (a 30 cm fish\'s; to v11.505 10, what a body that weighed nothing was given)');
   const rhoR=X.rhoOf(r0),rhoE=X.rhoOf(e0);
   check(rhoR>0.36&&rhoR<0.45&&rhoE>0.15&&rhoE<0.19,'the bite\'s radius off the mouth: the ridge\'s cut '+rhoR.toFixed(2)+' m, the eel\'s '+rhoE.toFixed(2)+' (EDGE_RHO.cut '+X.EDGE_RHO.cut+' of the gape)');
   clearAll();

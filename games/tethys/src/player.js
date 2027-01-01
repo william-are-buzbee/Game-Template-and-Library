@@ -13,14 +13,14 @@
 // its clade's id is its founder's (creatures_defs.js founderOf), and a new game offers each clade's founder (FOUNDER_OF: the arrow, the needle, the
 // scuttle — a walker, which starts on the strand: startSpot) and every species seen up close. What the presets' id stood for besides — the kind of body,
 // for combat.js PLAYER_GRIP and the crusher's preyClade — is bodyKind's.
-const CAM_BODY={at:1.04,per:1.79,share:2.47,least:3}; // v11.75: the third-person arm, m, from the body's length (derive's trunk: nose to tail with the parts, less a head ahead of the trunk): at + per × L — fitted to the old presets' hands (6.5 at 3.06 m, 7.5 at 3.62); a sickle at 11.4 m is framed from 21. A body under a metre and a half fills the share of the screen that one of that length does (v11.NNN: share, arm over trunk, the arrow's to v11.497), but is seen from no nearer than `least`, and under 1.1 m as it was
+const CAM_BODY={at:1.04,per:1.79,share:2.47,least:3}; // v11.75: the third-person arm, m, from the body's length (derive's trunk: nose to tail with the parts, less a head ahead of the trunk): at + per × L — fitted to the old presets' hands (6.5 at 3.06 m, 7.5 at 3.62); a sickle at 11.4 m is framed from 21. A body under a metre and a half fills the share of the screen that one of that length does (v11.506: share, arm over trunk, the arrow's to v11.497), but is seen from no nearer than `least`, and under 1.1 m as it was
 // An ability is a part's (v11.75): each of the game's abilities tied to the part that makes it physically possible, in this order — the first that fits
 // is Q, and a body with none of them has none. ink: the mantle, or the cups (the ink sac is an organ of the jet's cavity); stun: a tail that swings (the finback's blow);
 // withdraw: a coiled soft body with a shell wide enough to pull into (the shell's aperture at least the body's radius); ram: the ram's blow (combat.js
 // RAM, the world's rule for the striker); shut: the valves clamped (the hingeshells' hinge, PLANET: clamped shut when threatened — the covering reads
 // shell under them, combat.js coverAt, and the body is still; not invulnerable, the edge decides). The three roster players keep exactly the one they had
 const ABILITIES=[
-  {id:'ink',part:'the jet',fits:sp=>sp.core.kind==='mantle'||sp.core.kind==='cups'}, // v11.NNN: the cups are a pump with a cavity as the mantle is
+  {id:'ink',part:'the jet',fits:sp=>sp.core.kind==='mantle'||sp.core.kind==='cups'}, // v11.506: the cups are a pump with a cavity as the mantle is
   {id:'stun',part:'the tail',fits:sp=>sp.parts.some(p=>p.kind==='tail'&&p.style!=='stub')},
   {id:'withdraw',part:'the shell',fits:sp=>sp.core.kind==='keeled'||sp.core.kind==='coilbody'&&sp.parts.some(p=>p.kind==='shell'&&(p.style==='coil'?p.R1:p.style==='wound'?p.r0*(1-WOUND.thick):p.r0)>=(sp.core.R||0))},
   {id:'ram',part:'the ram',fits:sp=>sp.parts.some(p=>p.kind==='weapon'&&p.style==='ram')},
@@ -323,7 +323,7 @@ function finishPlayer(dt,near){
   const P=player,C=P.clade;
   if(CRV.mv!=='go')P.g.position.copy(crvPos(P));P.spd=P.vel.length();
   {const ro=P.sub>0.95?1:0;if(P.ro!==ro){P.ro=ro;P.g.traverse(o=>{if(o.isMesh)o.renderOrder=ro;});}} // the body's place in the opaque pass (v11.51, atmosphere.js refrMark): under water it draws after the refraction's copy of the frame, so the surface never samples it and smears its edge into the sky; in the air, or crossing, it is in the copy and seen through the surface refracted like the land
-  P.anim(t,P.spd,{fly:C.flies?P.fl:undefined,jet:(P.sprint&&C.jet)||(!!C.flies&&P.fl.on),withdrawn:P.withdrawn,pulse:P.pulse,strike:P.hold?1:0,snap:P.biteCD>0.2?1:0,soft:(P.soft||P.shut)?1:0,turn:P.turnV||0,acc:P.accV||0,limb:!!P.wpn&&P.wpn.ph>0}); // snap (v11.NNN): it has just bitten, and arms with an elbow go out with the bite (the catchers); strike: the mouth stays open on what is held (the finback's ring blooms); soft (v11.75–76): the valves clamped — shut by Q, or through the moult
+  P.anim(t,P.spd,{fly:C.flies?P.fl:undefined,jet:(P.sprint&&C.jet)||(!!C.flies&&P.fl.on),withdrawn:P.withdrawn,pulse:P.pulse,strike:P.hold?1:0,snap:P.biteCD>0.2?1:0,soft:(P.soft||P.shut)?1:0,turn:P.turnV||0,acc:P.accV||0,limb:!!P.wpn&&P.wpn.ph>0}); // snap (v11.506): it has just bitten, and arms with an elbow go out with the bite (the catchers); strike: the mouth stays open on what is held (the finback's ring blooms); soft (v11.75–76): the valves clamped — shut by Q, or through the moult
   bodyPose(P,dt,P.byaw); // v11.53 (fx.js): squash and stretch, banking, the bite's snap — after the anim, before the rigs step. v11.77: the bank from the body's own turn, not the heading's
   stepRigs(P,near,dt);
   P.pulse=Math.max(0,P.pulse-dt*2);P.snapT=Math.max(0,(P.snapT||0)-dt);P.nudgeT=Math.max(0,(P.nudgeT||0)-dt);P.fovKickT=Math.max(0,(P.fovKickT||0)-dt); // v11.53 (fx.js): the bite's snap, the camera's nudge toward it, the hurt's fov kick; squash and stretch and banking

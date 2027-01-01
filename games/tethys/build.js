@@ -122,7 +122,7 @@ if(process.argv.includes('--test')){
   SIDE.push([['test/bend.js'],{},5]); // v11.496
   SIDE.push([['test/basalt.js'],{},9]); // v11.492
   SIDE.push([['test/lavafalls.js'],{},9]); // v11.492
-  SIDE.push([['test/arrow.js'],{},20],[['test/arrow.js'],{TIER:'low'},20]); // v11.NNN
+  SIDE.push([['test/arrow.js'],{},20],[['test/arrow.js'],{TIER:'low'},20]); // v11.506
   SIDE.push([['test/columns.js'],{},9]); // v11.501
   SIDE.push([['test/vents.js'],{},14]); // v11.NNN: the hot springs, and the rust chimneys
   SIDE.push([['test/pillows.js'],{},12],[['test/pillows.js'],{TIER:'low'},12]); // v11.NNN: lava under the sea
