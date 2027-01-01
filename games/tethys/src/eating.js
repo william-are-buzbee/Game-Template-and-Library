@@ -222,7 +222,7 @@ function nextLimb(o,c){const C=c.corpse,M=C.M,W=c.g.matrix.elements;let b=-1,bd=
     if(s.p)d=len3(W[0]*s.p[0]+W[4]*s.p[1]+W[8]*s.p[2]+W[12]-BP.x,W[1]*s.p[0]+W[5]*s.p[1]+W[9]*s.p[2]+W[13]-BP.y,W[2]*s.p[0]+W[6]*s.p[1]+W[10]*s.p[2]+W[14]-BP.z);
     else if(C.seat){const q=c.b.rigs[s.i].chains[s.j],k=Math.min(q.n,2)*3;d=len3(q.pts[k]-BP.x,q.pts[k+1]-BP.y,q.pts[k+2]-BP.z);}if(d<bd){bd=d;b=i;}}return b;}
 // a link of a body that is one chain (the eel): the flesh off it and the backbone left, the same links thinner and pale
-function linkBone(c,k){const rig=c.b.rigs[0],q=rig.chains[0],id=q.base+k,SG=rig.sg,L=rig.lo,col=rig.geo.attributes.color.array;for(let v=0;v<SG.length;v++)if(SG[v]===id){const i=v*3;L[i]*=0.22;L[i+1]*=0.22;col[i]=BONE[0];col[i+1]=BONE[1];col[i+2]=BONE[2];}rig.geo.attributes.color.needsUpdate=true;q.rr[k]*=0.3;}
+function linkBone(c,k){const rig=c.b.rigs[0],q=rig.chains[0],id=q.base+k,SG=rig.sg,L=rig.lo,col=rig.geo.attributes.color.array;for(let v=0;v<SG.length;v++)if(SG[v]===id){const i=v*3;L[i]*=0.22;L[i+1]*=0.22;col[i]=BONE[0];col[i+1]=BONE[1];col[i+2]=BONE[2];}rig.geo.attributes.color.needsUpdate=true;rig.was=null;q.rr[k]*=0.3;}
 // ---------- the cut ----------
 // a mesh to hold a body that has been eaten into: one of CUT_SLOTS, its arrays kept and only ever made longer; the furthest body gives its up when all are held
 function cutSlot(c){let s=null;for(const q of CUTS)if(q.own===c||!q.own||q.own.gone||q.own.b.body.geometry!==q.geo){s=q;break;}

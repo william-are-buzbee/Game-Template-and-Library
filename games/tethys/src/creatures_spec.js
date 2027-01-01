@@ -4153,7 +4153,7 @@ const PARTS = {
         }
       } else if (W === 'whips' && F.plates) {
         const n = Math.max(3, Math.round(p.n)), R = Math.hypot(p.x, y), phi = Math.atan2(p.x, y), ws = Array.from({length: n}, (_, k) => 2 * p.r * Math.pow(1 - (k / n) * 0.97, 1.15));
-        whips = armRing(g, 2, p.z, R, p.seg * n * ln, 2 * p.r, pal.flap, n, 0.02, {ks: 70, damp: 9, cosMax: 0.5, seg: (w0, w1, l, k) => pltWhip(pal, w0, k === n - 1 ? 0.004 : w1, l, k, !!ctx.far), plan: [{phi: -phi, sp: 0.2, ws: ws}, {phi: phi, sp: 0.2, ws: ws}]});
+        whips = armRing(g, 2, p.z, R, p.seg * n * ln, 2 * p.r, pal.flap, n, 0.02, {ks: 70, damp: 9, cosMax: 0.5, seg: (w0, w1, l, k) => {const e = ctx.far ? PLT.pixel / ctx.s : 0.004; return pltWhip(pal, Math.max(w0, e), k === n - 1 ? e : Math.max(w1, e), l, k, !!ctx.far);}, plan: [{phi: -phi, sp: 0.2, ws: ws}, {phi: phi, sp: 0.2, ws: ws}]});
         if (ctx.bf && !ctx.fp) for (const sx of [1, -1]) pltRoot(ctx, [sx * (p.x - p.sx), y + p.sy, p.z - p.sz], [sx * (p.x - p.sx * 0.2), y - p.r * 0.8, p.z - p.sz * 0.22], [sx * p.x, y, p.z], p.r * 1.2);
       } else if (W === 'whips')
         whips = armRing(g, 2, p.z, p.x, L * 0.7 * ln, H.w * 0.09 * wd, pal.top, 5, 0.02, {
@@ -4167,6 +4167,7 @@ const PARTS = {
           ]
         });
       let lt = -1;
+      const still = easer(1.5); // it lies on the ground, and its whips with it (v11.NNN)
       const anim = (t, spd, st) => {
         const tell = st.tell || 0,
           strike = st.strike || 0,
@@ -4184,7 +4185,7 @@ const PARTS = {
             a.B.rotation.y = -a.sx * 2.6 * strike;
           }
         }
-        if (whips) ringPose(whips, st.limb ? 0 : 0.35 - 0.2 * tell - 0.3 * strike, st.limb ? 0 : 0.08 * (1 - strike), t * 0.9); // a whip in weapons.js's hands: its chain has its own spread and bend (wpnTurn)
+        if (whips) ringPose(whips, st.limb ? 0 : 0.35 - 0.2 * tell - 0.3 * strike, st.limb ? 0 : 0.08 * (1 - strike) * (1 - still(t, st.low || 0)), t * 0.9); // a whip in weapons.js's hands: its chain has its own spread and bend (wpnTurn)
         // the combs (v11.80.1, the person on a hingeshell curving: "the top part of the hingeshell comb does not sway with the hingeshell"): rigid
         // geometry in a group, so it cannot lag the way a chain does — it is swung at its root instead by the body's own turn and acceleration
         // (COMB_LAG, st.turn and st.acc from fx.js bodyPose, eased there), on top of the slow sweep it always had. A pair of long frontal appendages

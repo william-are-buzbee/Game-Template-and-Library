@@ -6,10 +6,14 @@
 // gathers to strike, and is otherwise as rigid as it looks. What is drawn:
 //   the body     one mesh, every plate's corners carried by its plate (pltSkin), drawn anew only when the bow has changed: in a straight line it costs nothing
 //   the limbs    one mesh for all of a part's paddles or legs, each a stiff piece on the plate it grows from (pltMesh)
+// What has not moved by half a pixel since it was last drawn is not drawn anew (PLT.send), so a body that lies still sends the GPU nothing; and what is some
+// way off is looked at less often than every frame
 // Colours: shell the plates, rim their lit edges, seam the dark line under each, flesh the soft trunk, joint the pale joints, flap the paddles, leg the legs,
 // plate and claw a blade and its edge
 const PLT={
   bend:{k:0.6,rate:3.5,tell:-0.14,tr:7,least:0.0008}, // k: s of its turning the bow answers to (rad of bow for rad/s), up to the core's `bend`; rate, per s, how fast it bows; tell: rad its tail goes down as it gathers; least: rad the bow must change by before the body is drawn anew
+  send:{near:0.0004,px:0.0007,d:[15,40],dt:[0,0.03,0.046]}, // near: m a piece must move by to be drawn anew, and px for each m it is off (half a pixel of a screen of 1080 lines); past each of d (m) no more often than every dt (s): past 15 m thirty times a second, past 40 twenty
+  pixel:0.06, // m: what a far body has that is thinner is drawn as thick as this, a pixel of it at 40 m: a whip's tip broke up into dots
   keel:[[0,-0.13],[24,0.10],[66,0.02],[112,0.05]], // a plate's section where it is no ellipse: by degrees round from the back, out by this share of the half width
   // the two ways of plating. hem: how far down, × the last of ph; sw: each row of the shield swept back along its hem; in: how far inside the outline; all in `edge`s (the core's size of edges and gaps)
   shield:{gap:0.14,q:0.955,zs:[0,0.19,0.5],back:0.09,ph:[0,30,62,98],hem:[1.22,1.1,1.05,1.07,1.07],sw:[0.1,0.02,0.02,0.5,0.5],ins:[0,0.02,0.05,0.11,0.125],th:0.05,roof:0.15,
@@ -62,22 +66,24 @@ function pltForm(c){const brow=c.form==='brow',K=brow?PLT.brow:PLT.shield,R=c.ou
 function platedCore(ctx,c){const P=ctx.P,pal=ctx.pal,f=pltForm(c),K=f.K,o=f.o,inn=f.inn,Z=f.Z,n=f.n,s=f.s,z0=f.z0,R=c.out,far=!!ctx.far,cz=c.z2+0.12*s,tail=cz-c.cl;
   if(ctx.bf&&!ctx.fp){ // a body that will be drawn (the defaults' and derive's builds read only the frame)
     const C=K.trunk.map(([u,b])=>[z0-f.l*u,b*s]).concat(K.hind.map(([u,b])=>[lerp(c.z1,c.z2,u),b*s]),[[c.z2+K.tail[0]*s,K.tail[1]*s]]),m=8,use=far?[0,2,4,6]:C.map((_,i)=>i);
-    const T=pltSolid(()=>use.map(i=>Array.from({length:m},(_,k)=>pltAt(inn,C[i][0],(k+0.5)/m*360,C[i][1]))),pal.flesh,'z',{ak:0.45,tone:i=>{const u=Math.abs((i+1)/m*360-180);return u>100?0.32:u>50?0.46:u>20?0.7:0.92;}});T.lip=pvK(pal.flesh,0.5);P.push(T); // the soft trunk: dark at the sides, paler under
-    P.push(pltPart(pal.shell,0,B=>pltShield(B,pal,o,K,z0,c.z1,far)));
+    const T=pltSolid(()=>use.map(i=>Array.from({length:m},(_,k)=>pltAt(inn,C[i][0],(k+0.5)/m*360,C[i][1]))),pal.flesh,'z',{ak:0.45,tone:i=>{const u=Math.abs((i+1)/m*360-180);return u>100?0.32:u>50?0.46:u>20?0.7:0.92;}});T.lip=pvK(pal.flesh,0.5);// the soft trunk: dark at the sides, paler under
+    P.push(pltPart(pal.shell,0,B=>pltShield(B,pal,o,K,z0,c.z1,far)),T); // the shield first: it stands still (pltSkin)
     for(let k=0;k<n;k++)P.push(pltPart(pal.shell,k+1,B=>pltPlate(B,pal,o,K,Z,k,n,far)));
     P.push(pltSolid(()=>(far?[[0.3,1],[0,1],[-1,0.2]]:[[0.3,1],[0,1],[-0.45,0.86],[-0.82,0.55],[-1,0.2]]).map(([t,k])=>Array.from({length:m},(_,i)=>{const v=pltAt(inn,cz,(i+0.5)*45,-0.05*s),y=pltRow(inn.R,cz)[4];return [v[0]*k,y+(v[1]-y)*k,cz+t*c.cl];})),pal.shell,n,{tone:i=>{const u=Math.abs(i*45-135);return u>100?0.95:u>40?0.72:0.45;}}));} // the last piece: closed, drawn to its end
   const wAt=z=>pltRow(R,z)[1],hAt=z=>{const q=pltRow(R,z);return (q[2]+q[3])/2;},mid=z=>{const q=pltRow(R,z);return q[4]+(q[2]-q[3])/2;},zh=(z0+c.z1)/2,hq=pltRow(R,zh),H={w:hq[1]*2,h:hq[2]+hq[3],l:f.l};
   let vol=0,area=0,Rm=0;for(let k=0;k<24;k++){const z=lerp(z0,tail,(k+0.5)/24),a=Math.PI*wAt(z)*hAt(z);vol+=a*(z0-tail)/24;if(a>area)area=a;Rm=Math.max(Rm,wAt(z),hAt(z));}
   // where it can be hit: the shield, the thick half behind it, the thin half; each goes with its plates (pltBow)
   const zm=(c.z1+c.z2)/2,hit=[[z0,c.z1],[c.z1,zm],[zm,tail]].map(([a,b],i)=>{const m=lerp(a,b,i===2?0.35:0.5),r=(wAt(m)+hAt(m))/2;return {a:[0,mid(b),i===2?Math.min(b+r*0.6,(a+b)/2):b],b:[0,mid(a),i?a:a-r],r:r};});
-  const pl={n:n,Z:Z,Y:Z.map(z=>pltRow(R,z)[4]),M:pltRest(n+1),max:c.bend*DEG,skin:null,hit:null,hit0:null,hitK:null,o:o,inn:inn,form:c.form,s:s},B=PLT.bend,yaw=easer(B.rate),dip=easer(B.tr);let la=0,lv=0;
+  const pl={n:n,Z:Z,Y:Z.map(z=>pltRow(R,z)[4]),M:pltRest(n+1),max:c.bend*DEG,t:-1,due:true,least:0,skin:null,hit:null,hit0:null,hitK:null,o:o,inn:inn,form:c.form,s:s},B=PLT.bend,yaw=easer(B.rate),dip=easer(B.tr);let la=0,lv=0;
   return {L:z0-tail,nose:z0,tail:tail,Rmax:Rm,rAt:z=>Math.max(wAt(z),hAt(z)),wAt:wAt,hAt:hAt,zAt:u=>lerp(z0,tail,u),sway:false,round:true,cy:mid(zm),ride:null,H:H,zh:zh,ht:H.h/2,hy:mid(zh),zf:z0,z0:c.z1,z1:c.z2,LT:c.z1-c.z2,
     w0:wAt(c.z1)*2,w1:wAt(c.z2)*2,h0:hAt(c.z1)*2,h1:hAt(c.z2)*2,anchors:{},plates:pl,
-    anim:(t,spd,st)=>{const a=yaw(t,pl.max*Math.tanh((st.turn||0)*B.k/pl.max)),v=dip(t,B.tell*(st.tell||0));if(Math.abs(a-la)<B.least&&Math.abs(v-lv)<B.least)return;la=a;lv=v;pltBow(pl,a,v);},
+    anim:(t,spd,st)=>{if(!pltDue(pl,t,st.dist||0))return;const a=yaw(t,pl.max*Math.tanh((st.turn||0)*B.k/pl.max)),v=dip(t,B.tell*(st.tell||0)),e=Math.max(B.least,pl.least*2/(z0-tail));if(Math.abs(a-la)<e&&Math.abs(v-lv)<e)return;la=a;lv=v;pltBow(pl,a,v);},
     hit:hit,volume:vol,area:area,cd:0.62,jet:false};}
 // ---------- the joints ----------
 // where each plate is: twelve numbers a plate, the head's first (it stands still in the body's frame)
 function pltRest(n){const M=new Float64Array(n*12);for(let k=0;k<n;k++)M[k*12]=M[k*12+5]=M[k*12+10]=1;return M;}
+// is it time to look at it again, d m off: its limbs go by the same answer (due), and by how far a piece must have moved to be drawn anew (least)
+function pltDue(pl,t,d){const S=PLT.send,w=S.dt[d>S.d[1]?2:d>S.d[0]?1:0];pl.least=Math.max(S.near,S.px*d);if(w>0&&t>=pl.t&&t-pl.t<w)return pl.due=false;pl.t=t;return pl.due=true;}
 // the plate a place z lies under, 0 the head
 function pltOn(pl,z){let k=0;while(k<pl.n&&z<pl.Z[k])k++;return k;}
 // the body bowed by a (rad, to its left as it turns left) and v (its tail up), shared out over its joints
@@ -85,18 +91,20 @@ function pltBow(pl,a,v){const M=pl.M,n=pl.n;for(let k=1;k<=n;k++){const A=-a*k/n
     const X=M[p+1]*y+M[p+2]*z+M[p+3],Y=M[p+5]*y+M[p+6]*z+M[p+7],W=M[p+9]*y+M[p+10]*z+M[p+11]; // the joint, where the plate before has it
     M[m]=ca;M[m+1]=sa*sv;M[m+2]=sa*cv;M[m+4]=0;M[m+5]=cv;M[m+6]=-sv;M[m+8]=-sa;M[m+9]=ca*sv;M[m+10]=ca*cv;
     M[m+3]=X-M[m+1]*y-M[m+2]*z;M[m+7]=Y-M[m+5]*y-M[m+6]*z;M[m+11]=W-M[m+9]*y-M[m+10]*z;}
-  if(pl.skin)pltDraw(pl.skin,M);
+  if(pl.skin)pltDraw(pl.skin,M,0);
   if(pl.hit)for(let i=0;i<pl.hit.length;i++){const h=pl.hit[i],q=pl.hit0[i];pltPut(M,pl.hitK[i*2],q.a,h.a);pltPut(M,pl.hitK[i*2+1],q.b,h.b);}}
 function pltPut(M,k,p,out){const m=k*12,x=p[0],y=p[1],z=p[2];out[0]=M[m]*x+M[m+1]*y+M[m+2]*z+M[m+3];out[1]=M[m+4]*x+M[m+5]*y+M[m+6]*z+M[m+7];out[2]=M[m+8]*x+M[m+9]*y+M[m+10]*z+M[m+11];}
 // ---------- a mesh of stiff pieces ----------
 // of: the piece each corner is on. Its rest is read the first time it is moved: the seat may still shift it as it is built (creatures_spec.js seatParts)
-function pltSkin(mesh,of){mesh.userData.own=true;const g=mesh.geometry;g.attributes.position.setUsage(THREE.DynamicDrawUsage);g.attributes.normal.setUsage(THREE.DynamicDrawUsage); // own: not its kind's shared geometry (creatures_ai.js spawn)
-  let R=PLT_RUNS.get(of);if(!R){R=[];for(let i=0,a=0;i<of.length;i++)if(i+1===of.length||of[i+1]!==of[a]){R.push(a,i+1,of[a]);a=i+1;}PLT_RUNS.set(of,R=Int32Array.from(R));}return {geo:g,runs:R,lo:null,ln:null};}
+function pltSkin(mesh,of,head){mesh.userData.own=true;const g=mesh.geometry;g.attributes.position.setUsage(THREE.DynamicDrawUsage);g.attributes.normal.setUsage(THREE.DynamicDrawUsage); // own: not its kind's shared geometry (creatures_ai.js spawn)
+  let R=PLT_RUNS.get(of);if(!R){R=[];for(let i=0,a=0;i<of.length;i++)if(i+1===of.length||of[i+1]!==of[a]){R.push(a,i+1,of[a]);a=i+1;}PLT_RUNS.set(of,R=Int32Array.from(R));}let a=0,b=R.length;if(head){while(a<b-3&&R[a+2]===0)a+=3;while(b>a+3&&R[b-1]===0)b-=3;}return {geo:g,runs:R,r0:a,r1:b,lo:null,ln:null,was:null};} // r0, r1: the runs that can move. The head's own (head: piece 0 stands still) is left out of it at either end, and is never sent again
 const PLT_RUNS=new WeakMap(); // the runs of corners on one piece: [from, to, piece], once for a list (a kind's bodies share theirs)
-function pltDraw(S,M){const pa=S.geo.attributes.position,na=S.geo.attributes.normal,p=pa.array,q=na.array,R=S.runs;if(S.lo===null){S.lo=p.slice();S.ln=q.slice();S.geo.computeBoundingSphere();const s=S.geo.boundingSphere;if(s)s.radius*=1.15;}const lo=S.lo,ln=S.ln;
-  for(let r=0;r<R.length;r+=3){const m=R[r+2]*12,a=M[m],b=M[m+1],c=M[m+2],u=M[m+3],d=M[m+4],e=M[m+5],f=M[m+6],v=M[m+7],g=M[m+8],h=M[m+9],k=M[m+10],w=M[m+11];
+// least: m. Nothing is done where no piece has moved by as much since it was last drawn: nine of its twelve numbers turn it, over about a metre, three move it
+function pltDraw(S,M,least){const pa=S.geo.attributes.position,na=S.geo.attributes.normal,p=pa.array,q=na.array,R=S.runs;if(S.lo===null){S.lo=p.slice();S.ln=q.slice();S.was=new Float64Array(M.length).fill(1e9);S.geo.computeBoundingSphere();const s=S.geo.boundingSphere;if(s)s.radius*=1.15;}const lo=S.lo,ln=S.ln,W=S.was;
+  let i=0;while(i<M.length&&Math.abs(M[i]-W[i])<least)i++;if(i===M.length)return;W.set(M);
+  for(let r=S.r0;r<S.r1;r+=3){const m=R[r+2]*12,a=M[m],b=M[m+1],c=M[m+2],u=M[m+3],d=M[m+4],e=M[m+5],f=M[m+6],v=M[m+7],g=M[m+8],h=M[m+9],k=M[m+10],w=M[m+11];
     for(let i=R[r]*3,n=R[r+1]*3;i<n;i+=3){const x=lo[i],y=lo[i+1],z=lo[i+2],X=ln[i],Y=ln[i+1],Z=ln[i+2];p[i]=a*x+b*y+c*z+u;p[i+1]=d*x+e*y+f*z+v;p[i+2]=g*x+h*y+k*z+w;q[i]=a*X+b*Y+c*Z;q[i+1]=d*X+e*Y+f*Z;q[i+2]=g*X+h*Y+k*Z;}}
-  pa.needsUpdate=true;na.needsUpdate=true;}
+  const a=R[S.r0],n=R[S.r1-2]-a;poolUp(pa,a,n,3);poolUp(na,a,n,3);} // only from the first corner that can move to the last (chunks.js poolUp)
 // which plate (pl: the core's, its P the body's pieces) or which piece of a list (pl null) each corner is on. On the build's tape, as the pieces' faces are (creatures_spec.js cutRanges)
 function pltOf(P,pl){const T=GEO_TAPE;if(T!==null&&T.play){const r=T.list[T.i++];if(!r||!r.of)throw new Error('the build tape: entry '+(T.i-1)+' is not a list of plates');return r.of;}
   const out=[],v=V3();P.forEach((p,i)=>{const g=p.g,n=g.index?g.index.count:g.attributes.position.count,A=g.attributes.position;if(!pl){for(let k=0;k<n;k++)out.push(i);return;}
@@ -104,8 +112,8 @@ function pltOf(P,pl){const T=GEO_TAPE;if(T!==null&&T.play){const r=T.list[T.i++]
     let k=p.pl;if(k===undefined){let z=0;for(let j=0;j<A.count;j++)z+=v.fromBufferAttribute(A,j).applyMatrix4(p.m).z/A.count;k=pltOn(pl,z);}for(let j=0;j<n;j++)out.push(k);}); // what another part put on the body goes with the plate it stands on
   const of=Uint8Array.from(out);if(T!==null)T.list.push({of:of});return of;}
 // the whole body's mesh, and its hit shapes, on its plates (compile)
-function pltBody(pl,mesh,of,hit){pl.skin=pltSkin(mesh,of);pl.hit=hit;pl.hit0=hit.map(h=>({a:h.a.slice(),b:h.b.slice()}));pl.hitK=[];for(const h of hit)pl.hitK.push(pltOn(pl,h.a[2]),pltOn(pl,h.b[2]));}
-function pltMesh(ctx,L){const of=pltOf(L,null),m=new THREE.Mesh(merge(L),ctx.mat);ctx.bf.add(m);return pltSkin(m,of);}
+function pltBody(pl,mesh,of,hit){pl.skin=pltSkin(mesh,of,true);pl.hit=hit;pl.hit0=hit.map(h=>({a:h.a.slice(),b:h.b.slice()}));pl.hitK=[];for(const h of hit)pl.hitK.push(pltOn(pl,h.a[2]),pltOn(pl,h.b[2]));}
+function pltMesh(ctx,L){const of=pltOf(L,null),m=new THREE.Mesh(merge(L),ctx.mat);ctx.bf.add(m);return pltSkin(m,of,false);}
 // piece i turned by R (nine numbers) about p on plate k, and moved by d
 const PLR=new Float64Array(9),PL3=[0,0,0];
 function pltTurn(out,i,M,k,p,R,dx,dy,dz){const m=k*12,o=i*12;for(let r=0;r<3;r++){const a=M[m+r*4],b=M[m+r*4+1],c=M[m+r*4+2],x=a*R[0]+b*R[3]+c*R[6],y=a*R[1]+b*R[4]+c*R[7],z=a*R[2]+b*R[5]+c*R[8];out[o+r*4]=x;out[o+r*4+1]=y;out[o+r*4+2]=z;out[o+r*4+3]=a*(p[0]+dx)+b*(p[1]+dy)+c*(p[2]+dz)+M[m+r*4+3]-x*p[0]-y*p[1]-z*p[2];}}
@@ -122,13 +130,13 @@ function platedOars(ctx,p){const pl=ctx.F.plates,np=Math.max(2,Math.round(p.np))
     area=np*p.w*p.len*0.06;
   if(!ctx.bf||ctx.fp)return {thrust:thrust,area:area,fins:ctx.fp?A.map(a=>pltFin(a)):null}; // v11.262: each a plate that steadies
   const pal=ctx.pal,S=pltMesh(ctx,A.map(a=>pltPart(pal.flap,undefined,B=>pltPaddle(B,pal,a.p,a.d,a.e,a.l,a.w,pal.flap,a.up?1.3:1,!!ctx.far)))),M=new Float64Array(A.length*12),ck=ctx.clock(ctx.beat[0],ctx.beat[1]);
-  const inn=easer(3);
-  return {thrust:thrust,area:area,fins:null,anim:(t,spd,st)=>{const shut=inn(t,st.soft||0),k=p.amp*(0.35+0.65*Math.min(1,spd))*(1-shut),ph=ck(t,spd),R=PLR,cl=Math.cos(shut),sl=Math.sin(shut); // shut: drawn in, laid back along the hull (a body near its moult, or one that holds itself shut)
+  const inn=easer(3),lie=easer(1.5); // lie: it lies on the ground, and they are still
+  return {thrust:thrust,area:area,fins:null,anim:(t,spd,st)=>{if(!pl.due)return;const shut=inn(t,st.soft||0),k=p.amp*(0.35+0.65*Math.min(1,spd))*(1-shut)*(1-lie(t,st.low||0)),ph=ck(t,spd),R=PLR,cl=Math.cos(shut),sl=Math.sin(shut); // shut: drawn in, laid back along the hull (a body near its moult, or one that holds itself shut)
     for(let i=0;i<A.length;i++){const a=A[i],q=ph-a.ph,s=a.s;if(a.up){const x=0.35*k*Math.sin(q),c=Math.cos(x),n=Math.sin(x);R[0]=c;R[1]=-n;R[2]=0;R[3]=n;R[4]=c;R[5]=0;R[6]=0;R[7]=0;R[8]=1;} // a fin leans to either side
       else{const x=s*k*Math.sin(q),y=s*(0.2+k*0.9*Math.cos(q)),cx=Math.cos(x),sx=Math.sin(x),cy=Math.cos(y),sy=Math.sin(y);R[0]=cx*cy;R[1]=-sx;R[2]=cx*sy;R[3]=sx*cy;R[4]=cx;R[5]=sx*sy;R[6]=-sy;R[7]=0;R[8]=cy; // down and back, up and forward
         if(shut>0.001)for(let j=0;j<3;j++){const u=R[3+j],v=R[6+j];R[3+j]=cl*u-sl*v;R[6+j]=sl*u+cl*v;}}
       pltTurn(M,i,pl.M,a.k,a.p,R,0,0,0);}
-    pltDraw(S,M);}};}
+    pltDraw(S,M,pl.least);}};}
 function pltFin(a){const d=pvN(a.d),e=pvN(pvA(a.e,d,-pvO(a.e,d))),n=pvX(e,d),c=pvA(a.p,d,a.l*0.5),across=Math.abs(d[2])<=Math.abs(e[2]);return {S:a.l*a.w*0.6,b:across?a.l:a.w,c:across?a.w*0.6:a.l,t:a.w*0.1,x:c[0],y:c[1],z:c[2],nx:n[0],ny:n[1],nz:n[2],own:false};} // as creatures_spec.js finPlate
 // ---------- legs ----------
 // a limb's length as a four-sided tube from a to b, r its thickness at each end; side: across it
@@ -144,7 +152,7 @@ function platedLegs(ctx,p){const F=ctx.F,pl=F.plates,n=Math.max(1,Math.round(p.n
     parts.push(pltPart(pal.leg,undefined,B=>{if(far)pltRod(B,a.K,a.E,a.w,pvK(pal.leg,0.94));else pltTube(B,pvA(a.K,a.d2,b*0.5),a.E,a.w*0.86,a.w*0.13,side,pvK(pal.leg,0.94));}));}
   const S=pltMesh(ctx,parts),M=new Float64Array(parts.length*12),I=pltRest(1),H=[0,0,0],W=[0,0,0],N=[0,0,0],T=[0,0,0],on=easer(4),ends=[0,1,L.length-2,L.length-1];let lt=-1,f=0;
   // the ground goes by under each foot at a speed of its own: back as the body goes on, and across under its two ends as it turns. They step in one time, each as far as its own ground has gone while it was down
-  return Object.assign(out,{anim:(t,spd,st)=>{const dt=lt<0?0:clamp(t-lt,0,0.1);lt=t;const v=spd*size,w=st.turn||0,D=p.duty;let V=1e-4;for(const i of ends){const E=L[i].E;V=Math.max(V,Math.hypot(w*E[2],w*E[0]-v));}
+  return Object.assign(out,{anim:(t,spd,st)=>{if(!pl.due)return;const dt=lt<0?0:clamp(t-lt,0,0.1);lt=t;const v=spd*size,w=st.turn||0,D=p.duty;let V=1e-4;for(const i of ends){const E=L[i].E;V=Math.max(V,Math.hypot(w*E[2],w*E[0]-v));}
     const go=on(t,Math.min(1,V/p.pace)),step=Math.max(0.05,go)*p.stride,K=step/V;f+=D/K*dt;
     for(let i=0;i<L.length;i++){const a=L[i],q0=f-a.ph/TAU,q=q0-Math.floor(q0),j=i*2;let d0,up=0;if(q<D)d0=q/D-0.5;else{const e=(q-D)/(1-D);d0=0.5-smooth(0,1,e);up=Math.sin(Math.PI*e);}
       pltPut(pl.M,a.k,a.A,H);pltPut(pl.M,a.k,a.E,W);W[0]-=w*a.E[2]*K*d0;W[1]=a.E[1]+up*p.lift*go;W[2]+=(w*a.E[0]-v)*K*d0; // the hip where its plate has it, the foot on the ground under the body
@@ -153,7 +161,7 @@ function platedLegs(ctx,p){const F=ctx.F,pl=F.plates,n=Math.max(1,Math.round(p.n
       for(let r=0;r<3;r++){T[r]=(r===0?x:r===1?y:z)*c+N[r]/nl*h;}
       pltAim(PLR,a.d1,T[0]/a.l1,T[1]/a.l1,T[2]/a.l1);pltTurn(M,j,I,0,a.A,PLR,H[0]-a.A[0],H[1]-a.A[1],H[2]-a.A[2]);
       pltAim(PLR,a.d2,(x*d-T[0])/a.l2,(y*d-T[1])/a.l2,(z*d-T[2])/a.l2);pltTurn(M,j+1,I,0,a.K,PLR,H[0]+T[0]-a.K[0],H[1]+T[1]-a.K[1],H[2]+T[2]-a.K[2]);}
-    pltDraw(S,M);}});}
+    pltDraw(S,M,pl.least);}});}
 function pltAim(R,a,x,y,z){const vx=a[1]*z-a[2]*y,vy=a[2]*x-a[0]*z,vz=a[0]*y-a[1]*x,c=a[0]*x+a[1]*y+a[2]*z,k=1/Math.max(0.05,1+c);R[0]=c+vx*vx*k;R[1]=vx*vy*k-vz;R[2]=vx*vz*k+vy;R[3]=vx*vy*k+vz;R[4]=c+vy*vy*k;R[5]=vy*vz*k-vx;R[6]=vx*vz*k-vy;R[7]=vy*vz*k+vx;R[8]=c+vz*vz*k;} // the turn that takes the way a to the way (x, y, z), the shortest
 // ---------- what it carries in front ----------
 // the mouth: a small dark hole in a ring of short pale points that close on it
