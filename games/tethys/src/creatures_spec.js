@@ -20,7 +20,7 @@ const GRAMMAR = {
     shell: 2.6,
     eye: 'black, set in the skin: a collar, and a hunter\'s cluster forward'
   },
-  slowbloods: {cores: ['lathe', 'chain'], req: ['eyes:ring', 'mouth', 'tail'], density: 1.06, shell: 1.6, eye: 'black, set in the skin: six round the head, a hunter\'s pair forward'},
+  slowbloods: {cores: ['lathe', 'chain', 'longback'], req: ['eyes:ring', 'mouth', 'tail'], density: 1.06, shell: 1.6, eye: 'black, set in the skin: six round the head, a hunter\'s pair forward'},
   hingeshells: {cores: ['trunk', 'shield', 'bean', 'arches'], req: ['mouth'], density: 1.12, shell: 1.8, eye: 'black, in the shell\'s rim or the end of a stalk', moult: true}, // moult (v11.66, PLANET): the clade sheds its exoskeleton — a soft state and a shed carapace (creatures_ai.js MOULT)
   // the drifters (DRIFTERS.md, v11.16; in the lab since v11.25): the ring kept radial and hung with stinging arms, no eyes, no mouth
   // parts — the bell pulses, the float sails; translucent (spec.mat 'glass')
@@ -551,6 +551,31 @@ const CORES = {
         fins: fins
       };
     }
+  },
+  // slowbloods, longbacks: a long body in one skin behind a head drawn out to a point (v11.NNN, longback.js): the eel. Its tail is a part (the lashes)
+  longback: {
+    clade: 'slowbloods',
+    params: {
+      n: {label: 'links', k: 'n', b: [8, 18], x: [4, 24], d: 14},
+      L: {label: 'link length', k: 'k', b: [0.2, 0.9], x: [0.05, 2], d: 0.445},
+      lt: {label: 'last link', unit: '×first', k: 'k', b: [0.6, 1.1], x: [0.3, 1.5], d: 0.78},
+      neck: {label: 'neck', k: 'k', b: [0.02, 0.3], x: [0, 1], d: 0.14},
+      hl: {label: 'head length', k: 'k', b: [0.4, 1.4], x: [0.1, 3], d: 0.8},
+      ridge: {label: 'head ridges', k: 'k', b: [0.05, 0.25], x: [0, 0.5], d: 0.14},
+      prof: {label: 'profile', k: 'l', d: c => LONGB_PROF.map(q => [q[0] * c.L / 0.445, q[1] * c.L / 0.445])},
+      plates: {label: 'plates round', k: 'n', b: [3, 5], x: [1, 8], d: 3},
+      lap: {label: 'plate points', k: 'k', b: [0.05, 0.25], x: [0, 0.6], d: c => c.L * 0.35},
+      lift: {label: 'plate edges', k: 'k', b: [0, 0.08], x: [0, 0.3], d: 0.035},
+      vents: {label: 'vents', k: 'l', d: null}, // each its angle round the head (°, 0 the top), its z, half its width (°) and how deep a slit (m)
+      amp: {label: 'amplitude', k: 'k', b: [0.15, 0.45], x: [0.02, 1], d: 0.3},
+      sp0: {label: 'speed at rest', k: 'k', b: [0.1, 0.5], x: [0, 1], d: 0.25},
+      spk: {label: 'speed gain', k: 'k', b: [0.1, 0.5], x: [0, 1], d: 0.3},
+      kph: {label: 'wave pitch', k: 'k', b: [0.6, 1.8], x: [0.1, 4], d: 1.1},
+      ks: {label: 'stiffness', k: 'k', b: [100, 400], x: [20, 700], d: 260},
+      damp: {label: 'damping', k: 'k', b: [8, 24], x: [3, 40], d: 16},
+      cosMax: {label: 'joint limit', k: 'k', b: [0.5, 0.9], x: [0.2, 1], d: 0.6}
+    },
+    build: (ctx, c) => lkBody(ctx, c)
   },
   // hingeshells, the walkers' low form (buildScuttler): a domed body under the valves with a head plate and a tail plate
   shield: {
@@ -1089,6 +1114,10 @@ const SPINE = {
       else c.knots = K;
       return ['L', 'w0', 'w1', 'knots'];
     }
+  },
+  longback: {
+    knots: c => c.prof.map((p, i, a) => ({z: p[1], y: 0, w: p[0], h: p[0], role: 'k', move: 'z', size: 'r', chain: true, del: a.length > 3, src: i})),
+    set: (c, H) => {const e0 = -c.prof[0][1]; c.prof = ringsSet(c.prof, H, 0, 1); c.L = spKeep(c.L, c.L * (-c.prof[0][1] - c.neck) / (e0 - c.neck)); return ['prof', 'L'];} // pulled longer, its links are longer: as many of them, to the end of it
   },
   bell: {
     axis: 'y',
@@ -2035,7 +2064,7 @@ const PARTS = {
     reg:{
       collar:{clades:['ringmouths'],params:['n','z','R','r','sy','y0']},
       cluster:{clades:['ringmouths'],params:['n','y','z','R','r']},
-      ring:{clades:['slowbloods'],params:['z','R','pred','size','size2']},
+      ring:{clades:['slowbloods'],params:['z','R','pred','size','size2','at']},
       stalks:{clades:['hingeshells'],params:['n','x','y','z','len','size','tilt','splay','thick','sc','rise','snap']},
       rim:{clades:['hingeshells'],params:['n','x','y','z','size','sweep','snap']},
       crown:{clades:['hingeshells'],params:['x','y','z','len','size','tilt','snap']},
@@ -2089,6 +2118,7 @@ const PARTS = {
       sy: {label: 'squash', k: 'k', b: [0.6, 1], x: [0.3, 1.4], d: F => (F.anchors.collar ? F.anchors.collar.sy : 1)},
       y0: {label: 'height', k: 'k', b: [0, 1], x: [-1, 2], d: F => (F.anchors.collar ? F.anchors.collar.y0 : 0)},
       pred: {label: 'forward-facing', k: 'b', d: false},
+      at: {label: 'the eyes, each', k: 'l', d: null}, // a ring's eyes put by hand (v11.NNN): each its angle round the head (°, 0 the top, + toward +x), its z and its size
       // the hingeshell styles (the head box): x the lateral spread (mirrored), len the stalk, size the eye, tilt forward and splay outward in degrees, sweep how far back the rim's outer eyes sit, snap: y follows the surface (armour included)
       x: {
         label: 'x (out)',
@@ -2142,7 +2172,8 @@ const PARTS = {
         for (const sx of [1, -1]) at(sx * R * 1.1, y + R * 0.2, z, sx * 0.8, 0.3, 0.45, p.r, 'big');
         at(0, y + R * 0.7, z, 0, 0.8, 0.4, p.r * 0.6);
         if (p.n > 3) for (const sx of [1, -1]) at(sx * R * 0.6, y + R * 0.65, z, sx * 0.5, 0.7, 0.4, p.r * 0.5);
-      } else if (st === 'ring') { // six round the head; a hunter's pair ahead of them, on the sides and turned forward (on lobes of flesh to v11.478)
+      } else if (st === 'ring' && p.at) for (const e of p.at) {const a = e[0] * DEG, R = F.rAt(e[1]); at(Math.sin(a) * R, Math.cos(a) * R, e[1], Math.sin(a), Math.cos(a), 0.1, e[2]);}
+      else if (st === 'ring') { // six round the head; a hunter's pair ahead of them, on the sides and turned forward (on lobes of flesh to v11.478)
         for (let i = 0; i < 6; i++) {const a = ((i + 0.5) / 6) * TAU; at(Math.cos(a) * p.R, Math.sin(a) * p.R, p.z, Math.cos(a), Math.sin(a), 0.1, p.size2);}
         if (p.pred) for (const sx of [1, -1]) at(sx * p.R * 0.9, p.R * 0.18, Math.min(p.z + p.R * 0.32, F.nose - p.size * 1.5), sx, 0.2, 0.35, p.size, 'big');
       } else {
@@ -2244,6 +2275,7 @@ const PARTS = {
       beak:{clades:['ringmouths'],params:['z','y','R']},
       tentacles:{clades:['slowbloods'],params:['z','r','len','n','w','segs','idle','tell','kk','pulse','edge','sieve']},
       hole:{clades:['slowbloods'],params:['z','r','len','edge','sieve']}, // v11.256: the petals' cap and mouth alone — the petals then appendages (limb), placed one by one or in a ring; sieve (v11.257): the hoop's, held open by its petals
+      wedges:{clades:['slowbloods'],cores:['longback'],params:['z','r','len','n','idle','tell','kk','pulse','edge']}, // v11.NNN (longback.js): the head's own ridges drawn on to a point, shut without a line
       plates:{clades:['hingeshells'],params:['where','z','y','R','plen','feed','fn','flen','snap']},
       rasp:{clades:['ringmouths'],params:['z','y','R','h']},
       peck:{clades:['hingeshells'],params:['z','y','len','r','dip','pk','wob']},
@@ -2356,6 +2388,7 @@ const PARTS = {
         }
         return {reach: p.where === 'probe' ? p.plen : 0};
       }
+      if (st === 'wedges') return lkMouth(ctx, p);
       if (st === 'hole') {
         mouthCap(ctx.bf, pal, p.z, p.r, p.len);
         return {filter: p.sieve ? Math.PI * Math.pow(p.r + p.len * 0.8, 2) * 0.5 : 0}; // the petals' mass is theirs (the limb's); the hoop's sieve the mouth's, as the petals' ring had it
@@ -2959,9 +2992,10 @@ const PARTS = {
   },
   tail: {
     reg:{
-      lathe:{clades:['slowbloods'],params:['prof','z','lz','lh','ll','axis','amp','sp0','spk','full','body','col']},
-      cyl:{clades:['slowbloods'],params:['z','L','r0','r1','segs','lz','lh','ll','axis','amp','sp0','spk','full','body','col']},
-      lobes:{clades:['slowbloods'],params:['z','lz','lh','ll','axis','amp','sp0','spk','full','body','col']},
+      lathe:{clades:['slowbloods'],cores:['lathe'],params:['prof','z','lz','lh','ll','axis','amp','sp0','spk','full','body','col']},
+      cyl:{clades:['slowbloods'],cores:['lathe'],params:['z','L','r0','r1','segs','lz','lh','ll','axis','amp','sp0','spk','full','body','col']},
+      lobes:{clades:['slowbloods'],cores:['lathe'],params:['z','lz','lh','ll','axis','amp','sp0','spk','full','body','col']},
+      lashes:{clades:['slowbloods'],cores:['longback'],params:['n','len','w','segs']}, // v11.NNN (longback.js)
       stub:{clades:['slowbloods'],params:[]} // no tail at all (v11.70: it listed none, so it read all fifteen — fifteen sliders on a part that builds nothing)
     },
     cost: 3,
@@ -2969,9 +3003,12 @@ const PARTS = {
     params: {
       z: {label: 'z (fore–aft)', k: 'z', b: [-1.5, 0], x: [-4, 4], d: F => F.anchors.tail.z},
       L: {label: 'length', k: 'len', b: [0.15, 1.2], x: [0.05, 6], d: F => F.anchors.tail.len},
+      n: {label: 'lashes', k: 'n', b: [1, 5], x: [1, 6], d: 3},
+      len: {label: 'their length', k: 'len', b: [0.1, 0.6], x: [0.03, 1], d: F => F.L * 0.375},
+      w: {label: 'their width', k: 'len', b: [0.005, 0.03], x: [0.002, 0.08], d: F => F.Rmax * 0.27},
       r0: {label: 'front radius', k: 'len', b: [0.02, 0.6], x: [0.01, 1.5], d: F => F.anchors.tail.r0},
       r1: {label: 'back radius', k: 'len', b: [0.005, 0.2], x: [0.002, 0.6], d: F => F.anchors.tail.r0 * 0.25},
-      segs: {label: 'segments', k: 'n', b: [6, 9], x: [4, 14], d: 8},
+      segs: {label: 'segments', k: 'n', b: (F, p) => (p.style === 'lashes' ? [4, 7] : [6, 9]), x: (F, p) => (p.style === 'lashes' ? [2, 9] : [4, 14]), d: (F, p) => (p.style === 'lashes' ? 5 : 8)},
       lz: {label: 'lobe z', k: 'len', b: [-2.5, -0.1], x: [-6, 0], d: F => -F.anchors.tail.len * 0.95},
       lh: {label: 'lobe height', k: 'len', b: [0.1, 2.5], x: [0.02, 6], d: F => F.anchors.tail.lobes.h},
       ll: {label: 'lobe length', k: 'len', b: [0.1, 1], x: [0.02, 3], d: F => F.anchors.tail.lobes.len},
@@ -2988,6 +3025,7 @@ const PARTS = {
       const pal = ctx.pal,
         c = p.col === 'rust' ? pal.rust : undefined,
         T = [];
+      if (p.style === 'lashes') return lkTail(ctx, p);
       if (p.style === 'stub') return {}; // the platebacks' floor sitter (the stone): no tail at all
       if (p.style === 'lathe') T.push(part(G.lathe(p.prof, 8), 0, 0, 0, pal.top, {r: [HPI, 0, 0], c2: c || pal.belly}));
       else if (p.style === 'cyl') T.push(part(G.cyl(p.r0, p.r1, p.L, p.segs), 0, 0, -p.L / 2, pal.top, {r: [HPI, 0, 0], c2: c || pal.belly}));
@@ -4067,8 +4105,8 @@ function compile(spec, s, pal, opt) {
   const hasPlates = spec.parts.some(p => p.kind === 'plates'), bigValves = spec.parts.some(p => p.kind === 'valves' && (p.style === 'back' || p.style === 'hood' || p.style === 'placed'));
   for (const p of spec.parts) {
     if (p.kind === 'weapon') { if (p.style === 'spears') edge = 'point'; else if (p.style === 'claws' || p.style === 'fold' || p.style === 'whips') edge = 'claws'; else if (p.style === 'ram') edge = 'ram'; }
-    else if (p.kind === 'mouth' && !edge) { if (p.style === 'beak') edge = 'beak'; else if (p.style === 'rasp') edge = 'rasp'; else if (p.style === 'plates') edge = 'shred'; else if (p.style === 'tentacles' || p.style === 'hole') edge = p.edge || 'hold'; }
-    if (p.kind === 'mouth' && !gape) gape = (p.style === 'tentacles' || p.style === 'hole' ? p.r : p.style === 'peck' ? p.r : p.R) || 0;
+    else if (p.kind === 'mouth' && !edge) { if (p.style === 'beak') edge = 'beak'; else if (p.style === 'rasp') edge = 'rasp'; else if (p.style === 'plates') edge = 'shred'; else if (p.style === 'tentacles' || p.style === 'hole' || p.style === 'wedges') edge = p.edge || 'hold'; }
+    if (p.kind === 'mouth' && !gape) gape = (p.style === 'tentacles' || p.style === 'hole' || p.style === 'wedges' ? p.r : p.style === 'peck' ? p.r : p.R) || 0;
   }
   const base = cl === 'slowbloods' ? (hasPlates ? 'plate' : 'hide') : cl === 'hingeshells' ? (bigValves ? 'shell' : 'plate') : 'skin';
   const shellIdx = spec.parts.findIndex(p => p.kind === 'shell');
@@ -4129,7 +4167,7 @@ function validate(spec0) {
     const [k, st] = r.split(':');
     if (!spec.parts.some(p => p.kind === k && (!st || p.style === st))) {
       const p = {kind: k},
-        sf = stylesFor(k, spec.clade);
+        sf = stylesFor(k, spec.clade, spec.core.kind);
       p.style = st || sf[0];
       spec.parts.push(p);
       W.push('a ' + spec.clade.replace(/s$/, '') + ' has ' + (st ? st + ' ' : '') + k + ': added');
@@ -5446,16 +5484,14 @@ const SPECS = {
   eel: {
     id: 'eel',
     clade: 'slowbloods',
-    size: 4,
-    s: 1,
+    size: 3.1,
+    s: 0.765, // 7.0 m over all, its mouth and its lashes in (the person picked the sizes, 1 January 2027: BODIES.md; the old one was 9.1)
     coat: 'eel',
-    core: {kind: 'chain', n: 11, L: 0.68, w0: 0.16, w1: 0.5, hl: 0.7, fin: true, fh: 0.8, lobes: 2.6, ll: 0.7, amp: 0.3, sp0: 0.25, spk: 0.3, kph: 0.75, ks: 130, damp: 12, cosMax: 0.6, beat: [2.2, 0.8]},
+    core: {kind: 'longback', n: 14, L: 0.445, lt: 0.78, neck: 0.14, hl: 0.8, ridge: 0.14, prof: LONGB_PROF.map(q => q.slice()), plates: 3, lap: 0.155, lift: 0.035, vents: [[0, 0.05, 9, 0.046], [62, 0.015, 11, 0.052], [121, 0.06, 11, 0.048], [180, 0.02, 9, 0.046]], amp: 0.3, sp0: 0.25, spk: 0.3, kph: 1.1, ks: 260, damp: 16, cosMax: 0.6, beat: [2.2, 0.8]},
     parts: [
-      {kind: 'eyes', style: 'ring', z: 0.5, R: 0.4092, pred: true, size: 0.08, size2: 0.03},
-      {kind: 'mouth', style: 'hole', z: 0.7, r: 0.28, len: 0.45, edge: 'cut'}, // v11.257: the petals as pieces below — v11.260 mirrored pairs, their ring turned until it is its own mirror (the mouth was tentacles: {z: 0.7, r: 0.28, len: 0.45, n: 6, w: 0.1, segs: 2, edge: 'cut'})
-      {kind: 'limb', style: 'petal', x: -0.14, y: 0.242487, z: 0.7, yaw: 17.28151, pitch: -27.22737, twist: 0, len: 0.53, segs: 2, w: 0.1, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: false, ring: 0, ringY: 0, fill: 0.9, mirror: true, col: 'top', bloom: true},
-      {kind: 'limb', style: 'petal', x: -0.28, y: 0, z: 0.7, yaw: 31.89079, pitch: 0, twist: 0, len: 0.53, segs: 2, w: 0.1, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: false, ring: 0, ringY: 0, fill: 0.9, mirror: true, col: 'top', bloom: true},
-      {kind: 'limb', style: 'petal', x: -0.14, y: -0.242487, z: 0.7, yaw: 17.28149, pitch: 27.22738, twist: 0, len: 0.53, segs: 2, w: 0.1, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: false, ring: 0, ringY: 0, fill: 0.9, mirror: true, col: 'top', bloom: true}
+      {kind: 'eyes', style: 'ring', at: [[88, 0.415, 0.04], [-88, 0.415, 0.04], [26, 0.315, 0.02], [-34, 0.185, 0.023], [146, 0.345, 0.021], [-150, 0.235, 0.019], [93, 0.195, 0.017], [-91, 0.265, 0.015]]}, // the chief pair, and six small ones no two alike, among marks of their size
+      {kind: 'mouth', style: 'wedges', z: 0.8, r: 0.28, len: 0.335, n: 6, edge: 'cut', kk: 0.7, pulse: true},
+      {kind: 'tail', style: 'lashes', n: 3, len: 2.45, w: 0.1, segs: 5}
     ],
     hit: [{a: [0, 0, 0], b: [0, 0, 0.75], r: 0.36}],
     behaviour: {role: 'hunter'}
