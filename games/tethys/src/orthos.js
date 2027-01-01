@@ -22,17 +22,17 @@ const BAND={size:3,max:4,join:700,near:200,apart:260, // a pack as a rule, at th
   big:3,clear:75, // × its own mass: a hunter it keeps clear of (the ridge), and from how far (m)
   lone:0.04,bled:0.03, // × its own mass: what one by itself goes for, a school's fish and what weighs an arrow at the most; the share of your blood gone that makes you one of those
   thing:[40,14,50]}; // m off, a thing worth a look; s between looks at things, least and more
-const LOOK={at:1.8,near:1.3,far:3.3,min:1,lit:15, // × its length: where it stops, and lit (m), the farthest that may be for a big one (they grow to 11 m, and 1.8 of that is out of your light: in the dark your own light catches its shell at 13 to 16 m, up to a fifth brighter than the water; at 21 m it is as bright as the water and gone, past 28 a third darker); how near it comes while you look away; where it backs to; nearer than this it backs off whatever you do
+const LOOK={at:1.8,near:1.3,far:3.3,min:1,lit:15, // × its length: where it stops, and lit (m), the farthest that may be for a big one (1.8 of its own lengths is out of your light for one over 8 m from its middle to its end: in the dark your own light catches its shell at 13 to 16 m, up to a fifth brighter than the water; at 21 m it is as bright as the water and gone, past 28 a third darker); how near it comes while you look away; where it backs to; nearer than this it backs off whatever you do
   T:[26,30],Tthing:[12,14], // s a look lasts, least and more: at you; at anything else
-  in:4.4,round:4.3,rush:1.5, // m/s: how fast it comes, in pulses; goes round; you, toward it, that sends it back
+  in:4.4,round:0.54,rush:1.5, // how fast it comes, in pulses, m/s; goes round, in its lengths a second; you, toward it, that sends it back, m/s
   hold:[4,9],arc:[0.6,1.45], // s it stands before it shifts, and by how far round (rad)
   back:2.2,shy:2, // s it goes back for; the times it is sent back before it goes for good
   weigh:9}; // s a hungry pack looks before it hunts
-const RING={front:1.8,side:2.7,low:2.7,way:3.9, // × its length: the one you see, the ones beside and under you; how far out they go round
+const RING={front:1.8,side:2.7,low:2.7,way:3.9,ready:0.62, // × its length: the one you see, the ones beside and under you; how far out they go round; from its station that will do
   az:[1.9,2.75],el:[-0.3,-0.75], // rad: how far round from the one you see, the second and the third; how far under you
-  v:7,first:[5,8],gap:[2.6,4.6],soon:1.1,ready:5, // m/s round; s from the ring's closing to the first strike, between strikes, and when you have turned to the last; m from its station that will do
-  view:0.26,balk:0.7,balkT:0.15,balkD:7, // cos: what is in your view (75°); the strike you have turned to (45°), for s, from more than m off, is broken off
-  feint:5, // m before your face that the first run goes by
+  v:0.88,first:[5,8],gap:[2.6,4.6],soon:1.1, // of its lengths a second, round; s from the ring's closing to the first strike, between strikes, and when you have turned to the last
+  view:0.26,balk:0.7,balkT:0.15,balkD:0.88, // cos: what is in your view (75°); the strike you have turned to (45°), for s, from more than this many of its lengths off, is broken off
+  feint:0.62, // × its length, before your face, that the first run goes by
   heart:4,T:80, // misses and balks that send them away; s a hunt lasts at the most
   press:1.1, // m/s: how fast you must come at one for it to back off
   give:3.2, // s of being driven at that break the pack
@@ -118,7 +118,7 @@ function bandMeal(b,o){return !!o&&!o.school&&riskOf(b.members[0],o)<=MEAL.risk;
 function bandKeen(b,n){if(n>0)return true;let h=0;for(const c of b.members)h+=c.hunger;return h/b.members.length>huntAt(b.members[0])*MEAL.keen;}
 // one by itself (its pack dead or scattered, or never more than one here) looks at you as a pack does and goes no further, unless you are bleeding, or a meal
 function bandLone(b,o){return b.members.length<2&&(o===player?!(bandMeal(b,o)||player.bleed>0||player.blood>BAND.bled):kgOf(o)>kgOf(b.members[0])*BAND.lone);}
-function bandDares(b,o,n){return !bandLone(b,o)&&dares(n,riskOf(b.members[0],o)/Math.min(3,b.members.length));} // each other's courage
+function bandDares(b,o,n){return !bandLone(b,o)&&(bandMeal(b,o)||dares(n,riskOf(b.members[0],o)/Math.min(3,b.members.length)));} // each other's courage; a meal asks for none, whatever it weighs: MEAL.risk is up to a fifth of one of them, and the hunger for it is bandKeen's
 // one small thing on its own within its eyes' reach
 function spearSingle(c,n){const d=c.def,R=d.detect;let best=null,bd=R;for(const o of cgNear(c.pos.x,c.pos.z,R)||creatures){if(!o.alive||o===c||o.school||o.kind===c.kind||!(preyOn(d,o)||(o.soft&&softPrey(c,o))))continue;const dd=c.pos.distanceTo(o.pos);if(dd>=bd||spearSafe(o.pos,false)||!notices(d,c.pos.y,o,dd,R)||!(bandLone(c.band,o)?false:kgOf(o)>kgOf(c)*BAND.lone?bandDares(c.band,o,n):dares(n,riskOf(c,o))))continue;bd=dd;best=o;}return best;}
 // the school worth going to: near, big enough, over water deep enough for a spear
@@ -196,7 +196,7 @@ function lookStep(c,dt){const b=c.band,e=b.eye,you=e===player,tp=e.pos,L=c.def.s
   c.inspT-=dt;if(c.inspT<=0){lookGo(c,tp);return;}
   if(w)c.deter+=dt;else c.deter=Math.max(0,c.deter-2*dt);
   const at=standAt(c,LOOK.at),lo=Math.min(LOOK.near*L,at*0.9);if(!w)c.rad=Math.max(lo,c.rad-1.5*dt);else if(c.deter>2.2&&c.rad<at)c.rad=Math.min(at,c.rad+1.3*dt); // nearer behind your back; caught at it, it stands, then gives a little
-  const left=spearHold(c,tp,pv,c.az,c.el+0.05*Math.sin(t*0.8+c.t0),c.rad,c.ph===2?LOOK.round:0.8,near<-1?6:3,3.5,dt,c.ph===2?2.4:1.6,false);
+  const left=spearHold(c,tp,pv,c.az,c.el+0.05*Math.sin(t*0.8+c.t0),c.rad,c.ph===2?LOOK.round*L:0.8,near<-1?6:3,3.5,dt,c.ph===2?2.4:1.6,false);
   if(c.ph===2){if(left<0.14||c.phT<=0){c.ph=1;c.phT=srnd(LOOK.hold[0],LOOK.hold[1]);}}
   else if(c.phT<=0){c.ph=2;c.phT=7;c.az=Math.atan2(dz,dx)+(SIMR()<0.5?-1:1)*srnd(LOOK.arc[0],LOOK.arc[1]);c.el=srnd(-0.5,0.3);}} // it shifts to another side of you
 function bandWise(b){return b.meal&&b.bluff>=MEAL.give.length;} // you have come at them so often, and nothing came of it, that they stand
@@ -222,12 +222,12 @@ function ringStep(c,dt){const b=c.band,q=b.q,you=q===player,p=bandQP(b),pv=you?p
   if(b.grip)R*=0.8;else if(c.ph===0&&you&&!b.meal){if(w)c.deter=Math.min(4,c.deter+dt);else c.deter=Math.max(-3,c.deter-dt);R*=c.deter>2?1.12:c.deter<-1?0.82:1;} // the one you see gives when you stare and comes on when you look away
   const far=da>0.55&&!b.qs;if(far)R=Math.max(R,RING.way*L);
   const pulse=c.ph===0&&D>R+3?0.35+0.65*smooth(-0.35,0.55,Math.sin(t*1.25+c.t0)):1;
-  spearHold(c,p,pv,c.az,e,R,far?RING.v:3,(c.ph===0?5:7)*pulse,4,dt,c.ph===0?1.7:2.2,far&&D>27);}
+  spearHold(c,p,pv,c.az,e,R,far?RING.v*L:3,(c.ph===0?5:7)*pulse,4,dt,c.ph===0?1.7:2.2,far&&D>3.4*L);}
 // it goes off the way it points: a jet along its own length, whatever way it was drifting
 function spearOff(c){const v=c.vel.length();if(v<4){OV2.set(0,0,1).applyQuaternion(c.g.quaternion);c.vel.copy(OV2).multiplyScalar(Math.max(0.6,v));}}
 function strikeOn(c,tg){const b=c.band;spearOff(c);b.lead=c;b.mark=tg;b.strikes++;c.state='chase';c.target=tg;c.bored=0;c.chaseT=0;c.sink=1;c.missN=0;c.biteT=0;c.commitT=0;c.coastT=0;c.pivotT=0;c.face=null;c.phT=0;c.home.copy(c.pos);b.grip=false;}
 // the first run at you is a feint: across before your face at arm's length, whole speed and nothing taken — it sees how you move, and you know what you have to do with
-function feintOn(c,p){spearOff(c);c.band.feinter=c;const g=c.goal||(c.goal=V3());OV2.set(0,0,1).applyQuaternion(player.g.quaternion);g.set(p.x+OV2.x*RING.feint,p.y+OV2.y*RING.feint*0.5+0.4,p.z+OV2.z*RING.feint);OV1.copy(g).sub(c.pos);const l=OV1.length()||1;OV1.multiplyScalar(1/l);g.set(g.x+OV1.x*40,g.y+OV1.y*12,g.z+OV1.z*40);
+function feintOn(c,p){spearOff(c);c.band.feinter=c;const g=c.goal||(c.goal=V3());OV2.set(0,0,1).applyQuaternion(player.g.quaternion);const F=RING.feint*c.def.size;g.set(p.x+OV2.x*F,p.y+OV2.y*F*0.5+0.4,p.z+OV2.z*F);OV1.copy(g).sub(c.pos);const l=OV1.length()||1;OV1.multiplyScalar(1/l);g.set(g.x+OV1.x*40,g.y+OV1.y*12,g.z+OV1.z*40);
   c.state='pass';c.phT=l/(c.def.speed*1.15)+1.9;c.target=null;c.face=null;}
 // what it has its spear on, for its arms (arms.js armAim): shut together before it while it looks, waits or feints — they open in the last length of a strike that
 // is meant, so arms that open are the sign
@@ -243,7 +243,7 @@ function bandHunt(b,dt){const you=b.q===player,qs=b.qs,M=b.members;
   const p=bandQP(b);let s=null,n=0,at=0,md=1e9;
   for(const c of M){const D=c.pos.distanceTo(p);if(D<md)md=D;if(c.state==='chase'||c.state==='pass')s=c.state==='chase'?c:s;if(c.state==='wander'&&c===b.lead){if(b.mark&&b.mark!==player&&!b.mark.alive)b.got++;strikeOver(b,c,0,0);return;} // it has swallowed it in passing (combat.js combatBite)
     if(c.state==='wander'){c.state='ring';c.ph=1;c.az=Math.atan2(c.pos.z-p.z,c.pos.x-p.x);c.rad=RING.side*c.def.size;c.target=b.q;}
-    if(c.state==='ring'){n++;if(D<c.rad+RING.ready&&Math.abs(wrapA(c.az-Math.atan2(c.pos.z-p.z,c.pos.x-p.x)))<0.6)at++;}
+    if(c.state==='ring'){n++;if(D<c.rad+RING.ready*c.def.size&&Math.abs(wrapA(c.az-Math.atan2(c.pos.z-p.z,c.pos.x-p.x)))<0.6)at++;}
     if(c.blood>BLOOD.weak*0.6||c.state==='flee'){bandBreak(b,p,'hurt',true);return;}}
   if(!qs){ // got away from
     if(spearSafe(p,you))b.safe+=dt;else b.safe=Math.max(0,b.safe-0.5*dt);
@@ -260,7 +260,7 @@ function bandHunt(b,dt){const you=b.q===player,qs=b.qs,M=b.members;
     if(f){const v=player.vel,u=((p.x-f.pos.x)*v.x+(p.y-f.pos.y)*v.y+(p.z-f.pos.z)*v.z)/(fd||1);b.wait=u>MEAL.run[0]?b.wait+dt:0;if(b.wait>0.8){b.wait=0;b.ring=true;strikeOn(f,player);return;}}} // it runs: the nearest goes after it, and the ring closes on the way
   if(b.gap>0||!n||(!qs&&b.safe>0.4))return;
   // whose turn: one you do not see, at its station; of a school, the one with the most of it before its spear
-  let best=null,bs=-1e9;for(const c of M){if(c.state!=='ring'||c.biteT>0||c.ph===5)continue;const D=c.pos.distanceTo(p);if(D>c.rad+RING.ready+4)continue;const sees=you&&spearSees(c);if(sees&&!b.meal)continue;const k=(sees?-12:0)+(qs?-D+SIMR()*8:(c.ph===0?-6:0)-Math.abs(D-c.rad)+SIMR()*4);if(k>bs){bs=k;best=c;}}
+  let best=null,bs=-1e9;for(const c of M){if(c.state!=='ring'||c.biteT>0||c.ph===5)continue;const D=c.pos.distanceTo(p);if(D>c.rad+RING.ready*c.def.size+4)continue;const sees=you&&spearSees(c);if(sees&&!b.meal)continue;const k=(sees?-12:0)+(qs?-D+SIMR()*8:(c.ph===0?-6:0)-Math.abs(D-c.rad)+SIMR()*4);if(k>bs){bs=k;best=c;}}
   if(!best){b.gap=0.3;if(you&&(b.wait+=0.3)>1.8)bandRoundYou(b,p);return;}
   b.wait=0;
   if(b.feint){b.feint=false;feintOn(best,p);b.gap=srnd(5,7);return;}
@@ -273,7 +273,7 @@ function schoolMark(c,s){OV1.copy(s.pos).sub(c.pos).normalize();let best=null,bd
 // a strike in hand: broken off if you turn to it in time; past and on when it has missed or let go
 function spearStrike(b,c,dt){const you=b.q===player,p=bandQP(b);if(c.hold){b.grip=true;return;}
   if(b.grip){b.grip=false;if(b.qs&&b.mark&&!b.mark.alive)b.got++;strikeOver(b,c,0,0);return;}
-  if(you&&c.commitT<=0&&c.pos.distanceTo(p)>RING.balkD){watches(player,c);if(T3.dot(T4)/(T4.length()||1)>RING.balk&&(!b.meal||(!bandWise(b)&&T4.dot(player.vel)/(T4.length()||1)>RING.press)))c.phT+=dt;if(c.phT>RING.balkT){strikeOver(b,c,1,(c.t0>50?1:-1)*srnd(0.5,0.9));return;}} // you have turned to it: it goes by, wide
+  if(you&&c.commitT<=0&&c.pos.distanceTo(p)>RING.balkD*c.def.size){watches(player,c);if(T3.dot(T4)/(T4.length()||1)>RING.balk&&(!b.meal||(!bandWise(b)&&T4.dot(player.vel)/(T4.length()||1)>RING.press)))c.phT+=dt;if(c.phT>RING.balkT){strikeOver(b,c,1,(c.t0>50?1:-1)*srnd(0.5,0.9));return;}} // you have turned to it: it goes by, wide
   if(c.missN>0||c.chaseT>(b.meal?MEAL.run[2]:4.5))strikeOver(b,c,1,0);}
 function strikeOver(b,c,miss,veer){b.miss+=miss;passOn(c,veer);b.lead=null;const G=b.qs?RING.school:b.meal?MEAL.gap:RING.gap;b.gap=srnd(G[0],G[1]);if(b.q===player&&spearSees(c))b.gap=Math.min(b.gap,RING.soon);} // you follow it with your eyes: the next is behind you
 // a hunt let go: they turn and swim off, together
