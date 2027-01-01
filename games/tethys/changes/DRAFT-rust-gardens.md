@@ -22,7 +22,7 @@
 | programs made at the boot, high / low | 70 / 69 | 70 / 69 |
 | programs made in play on meeting it | 0 | 0 |
 
-10,798 faces, in the cell's one mesh of rock. The ground's shader is the one it was, letter for letter: there is no paint in it for the garden any more. What the garden adds is work once, when its cell is loaded: some 140 to 200 ms of it in a test without a screen, on a busy machine, cut in 115 pieces of 15 ms at the most with the game going on between them, and 20 ms before those to lay them out (the chimneys beside it: 25 to 35 ms in four pieces, the longest 9 to 20). Not timed in the game itself.
+10,798 faces, in the cell's one mesh of rock. The ground's shader is the one it was, letter for letter: there is no paint in it for the garden any more. What the garden adds is work once, when its cell is loaded: some 140 to 200 ms of it in a test without a screen, on a busy machine, cut in 115 pieces, the longest 11 to 21 ms, with the game going on between them, and some 20 ms before those to lay them out (the chimneys beside it: 25 to 35 ms in four pieces, the longest 9 to 20). Not timed in the game itself.
 
 **Checked at this stage:** looked at in the real game at 40, 12, 4 and 2 m, from above, with the chimneys in the same view, after dark and on the low setting; two frames half a metre apart at 40 m, for crawling. Types and lint; the tests of the vents (high and low), the blocks and the rocks (high); no shader has an `if` flattened on Windows (test/flatten.js).
 
