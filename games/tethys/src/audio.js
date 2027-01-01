@@ -160,7 +160,7 @@ function auTick(dt,P,play){
   currentAt(lx,lz,ly,CURV);const cur=Math.hypot(CURV.x,CURV.z);AU_LINE.cur=cur;
   auP(AU.cur.out.gain,B*0.14*Math.pow(clamp(cur/1.3,0,1),1.4)*(1-k),0.25);auP(AU.cur.f.frequency,300+500*Math.min(1,cur),0.25);
   const crk=B*0.025*nut*smooth(140,8,depth)*(0.55+0.45*(1-K.skyL))*(1-k);auP(AU.crk[0].out.gain,crk,0.3);auP(AU.crk[1].out.gain,crk*0.9,0.3);
-  auP(AU.heat.out.gain,B*0.05*heat*(1-k),0.3);
+  auP(AU.heat.out.gain,B*0.05*heat*smooth(-60,-40,ly)*(1-k),0.3); // v11.NNN: and none deep down, where the sea holds the gas in (region.js RV)
   const wind=Math.hypot(K.wind[0],K.wind[1])/WIND_U,rush=play&&P.fl.on?Math.min(2.5,P.fl.v*P.fl.v/250):0;auP(AU.wind.out.gain,B*0.1*Math.max(Math.min(wind*(1+K.storm*0.25*Math.sin(t*0.7)*Math.sin(t*0.23)),2.6),rush)*k,rush>0?0.12:0.3);auP(AU.wind.f.frequency,320+260*K.storm*(1+0.35*Math.sin(t*0.37)),0.5); /* v11.383: a gale's comes in gusts, and higher */ /* v11.371: a flyer hears its own speed */auP(AU.rainAir.out.gain,B*0.09*K.rainA*k,0.3);auP(AU.rainHush.out.gain,B*(0.06*K.rainA+0.09*K.sea*smooth(60,5,ly-TIDE))*k,0.3); /* and the breaking crests' hiss, near the sea (v11.383) */
   // the body: the flow past it (by speed, a swish on a turn), the finback's beat as a slow swell, the scrape on rock, the brush through weed
   if(play&&P.clade){const C=P.clade,vmax=C.speed*(C.sprint||1),yr=P.angV||0; // the body's own turn (player.js faceToward, v11.77)

@@ -1,4 +1,4 @@
-// weapons.js — a weapon hits where it is drawn (v11.NNN; the person, 31 Dec 2026: "Weaponry should recieve some attention so that the hitboxes are accurate and
+// weapons.js — a weapon hits where it is drawn (v11.500; the person, 31 Dec 2026: "Weaponry should recieve some attention so that the hitboxes are accurate and
 // you can physically use your weapons to harm or hunt"). To here a claw or a spear landed when two bodies were near (creatures_ai.js reachOf, combat.js
 // playerTarget): of sixty blows of a hood on a body it wanted, forty-nine fell with nothing of the claws on it, up to 1.6 m off. Now:
 //   the edge    each piece of the drawn weapon is a segment with a radius, fitted to its built geometry (edgeFit) — nothing about it is typed by hand, but a curved blade's, which

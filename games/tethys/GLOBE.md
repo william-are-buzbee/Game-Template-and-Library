@@ -245,7 +245,7 @@ ground there, and leaving it out would have left a flat floor where the model ha
   drew its coast at 8.3 km and no shelf; the shelf is cut into the land, so the flank stays where the model's 12° cone puts it (to have
   added it outside put its foot 3 km from ours). Two younger seamounts the model put on its land (0.99 and 2.62 Ma) are not built: the model
   draws every cone from the plateau, and a birth on another member's flank there is a cone inside it.
-- **Ten atolls and two banks**: ours scaled to each reef's ring, the rim at the reef's top today — awash with islets to +6 (m134 south-east,
+- **Ten atolls and two banks**: ours scaled to each reef's ring, the rim at the reef's top today — awash, with islets to +6 to v11.498 and since v11.503 motus over the highest tide on the side the waves strike (world.js `MOTU`) (m134 south-east,
   m140 south, m115, m124, m152 past the edges), or under (m141 −5 east, m131 −17 north-north-east, m139 −22 on the 308 m island's shelf edge, m133
   −21 and m148 −46 past the west edge) — and the lagoons deeper on a wider ring. The north-east corner is the edge of a carbonate bank 32 km
   across (m122), its flat 20 m under; another (m127) lies past the east edge.
@@ -347,7 +347,7 @@ a horizon mesh per member.
   the province the members beyond `HZ_FAR` will be left unbuilt and built as they come in; nothing streams yet. Next: the local origins,
   then the cell hash.
 - **Local origins (v11.110).** Every mesh that held world coordinates holds them local to its own corner and is placed there — a cell's group
-  at the cell's corner (terrain, its own flora, its structures' shadow proxies, its plumes, its falls), a far region's at the region's, each
+  at the cell's corner (terrain, its own flora, its structures' shadow proxies, its falls), a far region's at the region's, each
   horizon member at a lattice point by it — and the flora pools relative to a render origin that re-snaps to the player's kilometre square
   once 4 km off (chunks.js `ORIGIN`, `poolSnap`). three composes the model-view matrix in doubles, so the GPU never cancels a large
   translation against a large vertex: at 300 km that would have been ~3 cm of swim. The shaders needed nothing. Everything is where it was to
@@ -540,8 +540,10 @@ of 3 Dec (CLAUDE.md): where a look can be had from the physics or by taste, the 
   cosine, and three's shadow map still darkens it) where it comes from the whole base.
 - **The disc** (atmosphere.js the dome; world.js `SUN_DISC`; scene.js `skyLite2`). The disc is ~10⁵ times the sky's brightness at noon, past any
   display, so it goes on after the tone curve, display-referred: the beam's colour (`SKYC`'s sunlight) at full brightness, whitened while the haze
-  along the ray lets more than `SUN_DISC.clear` (0.3) of it through — white by day, still white-yellow ~4° up, the beam's own deep orange in the last
-  degrees, where it is a disc one can look at. The sea's mirror takes the same white. The glow round it (the haze's forward scatter, `MIST_L` beside
+  along the ray lets more than `SUN_DISC.clear` (0.3) of it through — white by day, white-yellow ~4° up. Since v11.NNN (the colour audit) a pale yellow
+  (`low`) from there to the horizon, with a small glare close round it (`glare`): 10⁵ is e^11.5, and the haze on a clear evening takes e^7 at 1° and e^10
+  on the horizon, so the sun is the brightest thing in sight to the last minute. To v11.498 it was the beam's own orange there on a sky of that orange, and could not be seen. Past an
+  optical depth of `air` 9 it goes to the deep orange, a disc one can look at, and past 16 to 24 the haze hides it; a cloud or a shower hides it at any height. The sea's mirror takes the same white. The glow round it (the haze's forward scatter, `MIST_L` beside
   `MIST_C`) takes the luminary's colour at the haze's luminance: a golden aureole round a low sun, where it was the haze's grey.
 - **The calm's mirror** (scene.js `skyRefl`). The reflection mirrored the clear sky's gradient (`skyLite2`) and not the haze the dome shows along
   the same ray, so a calm's mirror lacked the horizon's haze and the glow round a low sun. `skyRefl` adds the haze along the reflected ray as the dome

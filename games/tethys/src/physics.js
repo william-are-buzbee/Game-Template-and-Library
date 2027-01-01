@@ -134,7 +134,8 @@ function solidPush(p,pad,vel,extra,noPad,own){ // own (v11.52): only extra's has
         }
       }
     }
-    if(CC.on&&ccBody(p,pad,vel))moved=true; // v11.NNN: the column coast's (columns.js)
+    if(LU_O!==null&&!own&&!extra&&luPush(p,pad,vel))moved=true; // v11.NNN: the lava's own, which grow (pillows.js)
+    if(CC.on&&ccBody(p,pad,vel))moved=true; // v11.501: the column coast's (columns.js)
     if(!moved)break;any=true;
   }
   return any;
@@ -278,7 +279,7 @@ const SWAY=0.5;
 // velocity its chains take whole, SIM.dv; the turn and the stroke still lag by SWAY. Every other rig's hold is 0, as before.
 const SIM={shapes:[],self:null,ch:null,vx:0,vy:0,vz:0,hold:0,take:0,jump:false,dvx:0,dvy:0,dvz:0,dR:new Float64Array(9)},JOINT_SOFT=0.2; // the joint limit's ramp width in cos: 0.55 -> 0.75 is 57 -> 41 degrees
 const CPT={x:0,y:0,z:0},CHAIN_V=40,SKIN_V=8; // CHAIN_V: m/s a chain's point moves at about its root, at most; SKIN_V (v11.NNN): one of a whole body in one skin past the way it goes: put against a rock its tail was thrown about by its own joints
-function chainGround(x,z,y){const ch=SIM.ch;return ch&&x>=ch.x0&&x<ch.x0+CELL&&z>=ch.z0&&z<ch.z0+CELL?CC.on?ccStand(x,z,y,ch.h(x,z)):ch.h(x,z):floorAt(x,z,y);}
+function chainGround(x,z,y){const ch=SIM.ch;return ch&&x>=ch.x0&&x<ch.x0+CELL&&z>=ch.z0&&z<ch.z0+CELL?CC.on?ccStand(x,z,y,ch.h(x,z)+ogUp(x,z)):ch.h(x,z)+ogUp(x,z):floorAt(x,z,y);}
 function simChain(c,e,s,dt){
   const P=c.pts,V=c.vel,R=c.restL,n=c.n;if(dt<1e-4)return;
   // rest in world; the rest's own velocity (the body moving, the swim pose) is what the drag is measured against, so a
@@ -414,7 +415,7 @@ function stepRigs(o,near,dt){
   {const G=AG.G;if(G&&(!near||near.indexOf(G)<0))for(const w of G.shapesW)if(!w.soft||!lk)S.push(w);}
   let touch=0,at=0;
   for(const rig of b.rigs){SIM.hold=rig.hold||0;if(AG.any&&rig.chains.length&&rig.chains[0].sx===0&&rig.chains[0].sy===0)armSides(rig);for(const c of rig.chains){if(c.kind===4){if(lkStep(c,e,s,dt))continue;}else if(c.sign<0)bodyBend(c,e,s,dt);simChain(c,e,s,dt);if(c.gone)continue;touch+=c.touch;if(c.touch&&!c.mouth)at++;}rigSkin(rig,e);}SIM.hold=0;
-  if(o.wpn&&o.wpn.rig&&o.wpn.b===b&&o.wpn.ph>0)whipsMet(o,dt); // v11.NNN: a whip at work, and what it came round this step (weapons.js)
+  if(o.wpn&&o.wpn.rig&&o.wpn.b===b&&o.wpn.ph>0)whipsMet(o,dt); // v11.500: a whip at work, and what it came round this step (weapons.js)
   o.holding=touch;o.armT=at;o.touchF=frameNo; // v11.184: the arms touching what it grabs at, and the frame — the grab is that touch (combat.js landsOn)
 }
 // ---------- disturbance ----------

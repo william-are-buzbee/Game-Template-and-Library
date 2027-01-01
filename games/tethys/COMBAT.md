@@ -627,7 +627,7 @@ and its elbow folds one way.
 
 **The pass this takes the place of:** §11.2's pass 3 as far as the arms go (each its own point on the held body). The swing limit on the joint is not built.
 
-## 13. The weapons (31 Dec 2026; built v11.NNN)
+## 13. The weapons (31 Dec 2026; built v11.500)
 
 The person, 31 Dec 2026: *"Weaponry should recieve some attention so that the hitboxes are accurate and you can physically use your weapons to harm or hunt"*;
 *"Combat and the ability to harm other life needs to be a real part of the game"*. Measured first, on v11.493: the drawn weapon against the struck body's

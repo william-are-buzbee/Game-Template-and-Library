@@ -163,7 +163,7 @@ In full:
 
 ## H. Basalt (the person, 31 Dec 2026)
 
-1. **Built, v11.NNN: the column coast** (ROCKS.md "Built: the column coast"). *"Can we discuss making basalt on land and also underwater? These images are a good showcase. I would also look into other games that use basalt pillars like this. Open to your thoughts."* Offered: one place, from grass to seabed, in a valley that lava filled and the sea has cut open. Asked: one place or two, and whether columns 3 to 4 m thick, fatter than Earth's, would do.
+1. **Built, v11.501: the column coast** (ROCKS.md "Built: the column coast"). *"Can we discuss making basalt on land and also underwater? These images are a good showcase. I would also look into other games that use basalt pillars like this. Open to your thoughts."* Offered: one place, from grass to seabed, in a valley that lava filled and the sea has cut open. Asked: one place or two, and whether columns 3 to 4 m thick, fatter than Earth's, would do.
    **Answered 31 Dec 2026:** *"As a response to the basalt questions, its whatever makes the most sense plausibly and believably. After that, we would do something that visually reads well and that grass to seabed sounds cool. Thicker columns work just fine."* So one place; the cause first, then how it reads; thick columns.
    **On its twenty pictures, 1 Jan 2027:** *"so would these basalt structures be common? Would they trace down just where the lava cooled, or would it be in many places? I would imagine it would be in quite a few places both above and underwater. Open to your thoughts on that, impressive first pass. Clearly it can be done, great work."*
    Answered: many places, each with its cause. Columns are where lava stood deep and cooled slowly (a filled valley, an old crater, a lava lake); a thin flow is rough rock. So they show where the sea or a river has since cut into such a pool: sea cliffs, valley walls, and drowned ones from when the sea was lower. A great one like this is rare; small outcrops are common.
@@ -182,10 +182,28 @@ In the person's order. What each means in full is in their words below the line;
    if our sunsets are too orange"*. Known already: dusk is too orange on the basalt wall; the undersides of roofs go olive.
 5. **Vents.** Agreed 1 Jan (*"hot springs make the most sense I agree for visibility. Rust chimneys and gardens down sound awesome. Go right ahead with 1-4"*): hot springs by the shore, rust chimneys, rust gardens, one place of lava under water. No black smokers.
 6. **The world map.** *"when you press V, your character and the world in general is still rendered … Only upon wheeling up after that do you go to the higher level zoom"*; something small that says which; the small islands of the east, *"like little white squares"*.
-7. **Controls.** *"how that can be made better when it's hard to articulate what is wrong"*: talk first. F9 and one word, at the moment it annoys, is the evidence.
+7. **Controls.** *"how that can be made better when it's hard to articulate what is wrong"*: talk first. F9 and one word, at the moment it annoys, is the evidence. The camera that lagged behind every turn was it (v11.502, `steady camera`): *"Wow, controls are a million times better"* (1 Jan), so it stays on. Open: `glide` on for good or not, a mark for where the mouth and the claws point, a click between two bites.
 8. **A clock, and the world it tells the time of.** *"a small window into the most upstream factors that we have ignored until now"*: where Tethys is on its planet, its year, its seasons, then the clock on the creative map. PLANET.md and GLOBE.md have a start.
 
 **Ecology asked for with it:** some animals keep out of reefs (the ridge); reef animals in reef colours; a cousin of the arrow *"that can hang out in the reefs scavenging"*.
+
+## J. Vents (the person, 1 Jan 2027)
+
+*"As for the vents discussion, hot springs make the most sense I agree for visibility. Rust chimneys and gardens down sound awesome. Go right ahead with 1-4."*
+
+1. **Built, v11.NNN. Hot springs by the shore** (ROCKS.md, "Built: the hot springs"): one shore, and the rule gives no other.
+2. **Built, v11.NNN, one group of five. Rust chimneys** (ROCKS.md, "Built: the rust chimneys"). The other four wait for the person to say go, once they have seen the first; nobody has looked at their ground yet. To spread them is to name them in region.js `RV.at` (volcano, arm), or to drop that list; the rule stands them, by the crack's depth, its age and a slope under 40 degrees:
+
+| | `RV.at` | where | slope |
+|---|---|---|---|
+| m171, south-south-west: **built** | `['m171',0]` | -15965, 23787 | 33° |
+| m171, north-north-east | `['m171',1]` | -14734, 21696 | 20° |
+| m165, north-north-east | `['m165',0]` | -54087, 2571 | 12° |
+| m165, south-south-west | `['m165',1]` | -55386, 5740 | 15° |
+| m168 (the big island), south-south-east | `['m168',0]` | -14390, 10275 | 24° |
+
+3. **Built, v11.NNN, one of them. Rust gardens** (ROCKS.md, "Built: the rust gardens"), down the slope from the first chimneys. Each of the other four groups could have one: name it in region.js `OG.at`. They wait with the chimneys, for the person to say go.
+4. **Built, v11.NNN, one of it. Lava under the sea** (ROCKS.md, "Built: lava under the sea"), one place, on m171's west flank. Another is a line in region.js `LU.at`, and the code for a second at once (`LU_S` is one).
 
 ## Already in hand (HANDOFF.md)
 

@@ -54,6 +54,10 @@ player
 atmosphere
 straining
 spout
+vents
+rust
+garden
+pillows
 bolt
 horizon
 combat
