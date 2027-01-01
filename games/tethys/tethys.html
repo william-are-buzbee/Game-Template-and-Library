@@ -285,7 +285,7 @@ body.crvcam #compass,body.crvcam #biome{opacity:0!important}
 <div id="holdline"><i></i></div>
 <canvas id="spark" class="layer"></canvas>
 <div id="stats"></div>
-<script>window.TETHYS_BUILD={v:"v11.498",wh:"3345cda8485a31ea"};</script>
+<script>window.TETHYS_BUILD={v:"v11.499",wh:"9b8b689a1ba4f679"};</script>
 <script>
 // loader.js — the page's loader, in tethys.html only, outside the game's bundle and before it: three.js and the world cache fetched side by side, then the
 // game. Since v11.215 (three.js-ready) three.js is loaded as a module — every release after r160 is only that — with import(); its exports are copied onto
@@ -17954,11 +17954,20 @@ const RING={front:1.8,side:2.7,low:2.7,way:3.9, // × its length: the one you se
   press:1.1, // m/s: how fast you must come at one for it to back off
   give:3.2, // s of being driven at that break the pack
   school:[1.6,3.2],schoolT:110,schoolR:1.9,catch:6}; // s between strikes at a school; s one is worked; × its length beside it; the fish that end it
+// What it can take without being hurt (bandMeal: the read of a risk every hunter has, riskOf) it does not go about so: one close look, and the strikes are meant
+// (the person, 31 Dec 2026: "I am a tiny unarmored creature it can just grab, so it should honestly just attack me on sight or after observing me closer. I am
+// food to it. But if I were an ortho, I'd totally get the three backing off if I ran at them. Even if I was smaller than all three were individually")
+const MEAL={risk:0.05,keen:0.6, // the most risk that is none; the share of the hunger it hunts at that is enough for what costs it nothing
+  front:1.45,first:[1.6,2.8],gap:[1.6,2.8],heart:8, // the one before you stands this many of its lengths off; s from the ring's closing to the first strike, and between strikes; the misses that tire them
+  at:[2.5,0.87,0.6], // what coming at one is: m/s toward it, the cos of the way you point to it (30°), for so long, s: to swim past is not
+  run:[2.5,40,9], // m/s away from the nearest: you run, and are run down; from no farther than this, m; s it keeps after you
+  shadow:62,pace:0.85, // m off, out of sight, while they get over it; the share of its speed they keep up at (and they come back at all of it: what a rush buys is the time to get to cover)
+  give:[1,2.6,4.6],back:[[16,26],[8,13],[4,7]]}; // coming at them scatters them all the same — each time you do it takes more of it, and they are back sooner, s: they learn that nothing comes of it; past the last they do not go
 const OUT={light:-15,floor:-32,school:-26,weed:0.6,t:5,far:58,farT:6}; // where a quarry is safe: over this (m), over a floor above this (a school, at the reefs' edge, over a floor above that), in weed this thick, for t s; or m off for s
-/** @typedef {{members:Creature[],pos:any,home:any,goal:any,yaw:number,mode:string,t:number,scanT:number,q:any,qs:any,lead:any,gap:number,miss:number,got:number,press:number,back:number,you:number,sat:number,eye:any,eyeT:number,was:any,stop:number,rx:number,rz:number,rr:number,ra:number,rn:number,safe:number,grip:boolean,ring:boolean,farT:number,mergeT:number,legT:number,strikes:number,wait:number,feint:boolean,feinter:any,mark:any,why:string}} Band */
+/** @typedef {{members:Creature[],pos:any,home:any,goal:any,yaw:number,mode:string,t:number,scanT:number,q:any,qs:any,lead:any,gap:number,miss:number,got:number,press:number,back:number,you:number,sat:number,eye:any,eyeT:number,was:any,stop:number,rx:number,rz:number,rr:number,ra:number,rn:number,safe:number,grip:boolean,ring:boolean,farT:number,mergeT:number,legT:number,strikes:number,wait:number,feint:boolean,feinter:any,mark:any,why:string,meal:boolean,bluff:number}} Band */
 const BANDS=/** @type {Band[]} */([]),OV1=V3(),OV2=V3(),OV3=V3();
 let bandHi=false,bandHiT=0,bandYou=0; // up the slope; s to the next look at the sun; s that no pack will have to do with you, after one has
-function bandMake(p){const b=/** @type {Band} */({members:[],pos:p.clone(),home:p.clone(),goal:p.clone(),yaw:SIMR()*TAU,mode:'rove',t:0,scanT:SIMR()*BAND.scan,q:null,qs:null,lead:null,gap:0,miss:0,got:0,press:0,back:0,you:bandYou,sat:srnd(60,300),eye:null,eyeT:srnd(BAND.thing[1],BAND.thing[2]),was:null,stop:0,rx:0,rz:0,rr:0,ra:0,rn:0,safe:0,grip:false,ring:false,farT:0,mergeT:srnd(2,8),legT:0,strikes:0,wait:0,feint:false,feinter:null,mark:null,why:''});BANDS.push(b);return b;}
+function bandMake(p){const b=/** @type {Band} */({members:[],pos:p.clone(),home:p.clone(),goal:p.clone(),yaw:SIMR()*TAU,mode:'rove',t:0,scanT:SIMR()*BAND.scan,q:null,qs:null,lead:null,gap:0,miss:0,got:0,press:0,back:0,you:bandYou,sat:srnd(60,300),eye:null,eyeT:srnd(BAND.thing[1],BAND.thing[2]),was:null,stop:0,rx:0,rz:0,rr:0,ra:0,rn:0,safe:0,grip:false,ring:false,farT:0,mergeT:srnd(2,8),legT:0,strikes:0,wait:0,feint:false,feinter:null,mark:null,why:'',meal:false,bluff:0});BANDS.push(b);return b;}
 // the hour's ground: up the slope from sunset till first light (the dark comes, the water over the reefs' edge is theirs), down again before the day
 function bandHour(dt){bandHiT-=dt;if(bandHiT>0)return;bandHiT=1;const s=CK.sun,r=skyDir(sunHA(clockH+0.1),OV3,sunDec(clockH+0.1)).y>s;bandHi=r?s<-0.1:s<0.08;}
 function bandNear(p,R,kind){let best=null,bd=R;for(const b of BANDS){const n=b.members.length;if(!n||n>=BAND.max||b.members[0].kind!==kind)continue;const d=b.pos.distanceTo(p);if(d<bd&&(n<BAND.size||d<BAND.near)){bd=d;best=b;}}return best;}
@@ -18007,20 +18016,25 @@ function bandScan(b){const M=b.members,play=mode==='play'&&!playerGone();
   const o=bandBigger(b);if(o){if(b.mode!=='rove'){bandBreak(b,o.pos,'ridge',false);return;}if(b.legT>1.5||b.stop>0){b.qs=null;bandAway(b,o.pos,90);b.legT=0;for(const c of M)if(c.state==='rest')restEnd(c);}return;}
   if(b.mode==='hunt'){spearScare(b);return;}
   for(const c of M)if(c.blood>BLOOD.weak*0.6||c.held>0){if(b.mode==='look'||c.held>0)bandBreak(b,b.eye===player||!b.eye?player.pos:b.eye.pos,'hurt',false);return;}
-  if(b.you>0&&b.mode==='rove'&&play&&b.pos.distanceTo(player.pos)<BAND.off&&b.legT>3){b.qs=null;bandAway(b,player.pos,90);}
+  if(b.you>0&&!(b.bluff>0)&&b.mode==='rove'&&play&&b.pos.distanceTo(player.pos)<BAND.off&&b.legT>3){b.qs=null;bandAway(b,player.pos,90);}
   const n=bandNeed(b);
-  if(b.mode==='look'){if(b.eye===player&&b.t>LOOK.weigh&&n>0&&!spearSafe(player.pos,true)&&bandDares(b,player,n)&&b.lead.ph<3)bandHuntOn(b,player,null);return;}
+  if(b.mode==='look'){const m=b.eye===player&&bandMeal(b,player);if(b.eye===player&&b.t>LOOK.weigh*(m?0.5:1)&&(m?bandKeen(b,n):n>0)&&!spearSafe(player.pos,true)&&bandDares(b,player,n)&&b.lead.ph<3)bandHuntOn(b,player,null);return;}
+  if(b.bluff>0&&b.mode==='rove'){const D=b.pos.distanceTo(player.pos);if(!play||D>190||(b.you<=0&&spearSafe(player.pos,true))){bandHadEnough(b,true);return;} // driven off a meal: they keep level with it out of its sight, and are back, unless it has got to cover
+    b.rr=0;b.stop=0;b.legT=0;if(b.you<=0)b.goal.copy(player.pos);else{const k=MEAL.shadow/(D||1);b.goal.set(player.pos.x+(b.pos.x-player.pos.x)*k,0,player.pos.z+(b.pos.z-player.pos.z)*k);const h=groundAt(b.goal.x,b.goal.z);b.goal.y=clamp(player.pos.y-6,h+5,-16);}}
   let awake=false;for(const c of M)if(c.state!=='rest')awake=true;
   if(awake)spearScare(b);
   if(play&&b.you<=0){let best=null,bd=1e9;for(const c of M){if(c.state!=='wander'&&c.state!=='rest')continue;const R=c.def.detect*BAND.see*(c.state==='rest'?0.7:1),d=c.pos.distanceTo(player.pos);if(d<R&&d<bd&&notices(c.def,c.pos.y,player,d,R)){bd=d;best=c;}}
-    if(best&&!spearSafe(player.pos,true)){b.qs=null;if(n>0&&bandDares(b,player,n))bandHuntOn(b,player,null);else bandLook(b,best,player);return;}}
+    if(best&&!spearSafe(player.pos,true)){b.qs=null;if((n>0||(bandMeal(b,player)&&bandKeen(b,n)))&&bandDares(b,player,n))bandHuntOn(b,player,null);else bandLook(b,best,player);return;}}
   if(!awake)return;
   if(b.qs){if(schoolLive(b.qs)<4||b.qs.pos.distanceTo(b.pos)>BAND.food*1.3||schoolSafe(b.qs))b.qs=null;else{if(b.pos.distanceTo(b.qs.pos)<42)bandHuntOn(b,null,b.qs);return;}}
   if(b.sat<=0&&(bandHi||n>0)){b.sat=20;const s=bandSchool(b);if(s){b.qs=s;b.rr=0;b.stop=0;return;}}
   if(n>0)for(const c of M){if(c.state!=='wander'||c.cool>0)continue;const tg=spearSingle(c,n);if(tg){c.cool=srnd(50,120);if(kgOf(tg)>kgOf(c)*BAND.lone){bandHuntOn(b,tg,null);return;} /* a grazer: the whole pack's */c.target=tg;c.bored=0;c.chaseT=0;c.sink=1;c.missN=0;c.state='chase';c.face=null;POP.chases++;return;}} // a mouthful by itself: one goes for it, as it did alone
   if(b.eyeT<=0){b.eyeT=srnd(BAND.thing[1],BAND.thing[2]);const e=bandThing(b);if(e){let best=null,bd=1e9;for(const c of M){const d=c.pos.distanceTo(e.pos);if(c.state==='wander'&&d<bd){bd=d;best=c;}}if(best)bandLook(b,best,e);}}}
-// one by itself (its pack dead or scattered, or never more than one here) looks at you as a pack does and goes no further, unless you are bleeding
-function bandLone(b,o){return b.members.length<2&&(o===player?!(player.bleed>0||player.blood>BAND.bled):kgOf(o)>kgOf(b.members[0])*BAND.lone);}
+// nothing to fear from it: a body too small to hurt one, by the read every hunter has. A pack has no need of its numbers for that, nor of much hunger
+function bandMeal(b,o){return !!o&&!o.school&&riskOf(b.members[0],o)<=MEAL.risk;}
+function bandKeen(b,n){if(n>0)return true;let h=0;for(const c of b.members)h+=c.hunger;return h/b.members.length>huntAt(b.members[0])*MEAL.keen;}
+// one by itself (its pack dead or scattered, or never more than one here) looks at you as a pack does and goes no further, unless you are bleeding, or a meal
+function bandLone(b,o){return b.members.length<2&&(o===player?!(bandMeal(b,o)||player.bleed>0||player.blood>BAND.bled):kgOf(o)>kgOf(b.members[0])*BAND.lone);}
 function bandDares(b,o,n){return !bandLone(b,o)&&dares(n,riskOf(b.members[0],o)/Math.min(3,b.members.length));} // each other's courage
 // one small thing on its own within its eyes' reach
 function spearSingle(c,n){const d=c.def,R=d.detect;let best=null,bd=R;for(const o of cgNear(c.pos.x,c.pos.z,R)||creatures){if(!o.alive||o===c||o.school||o.kind===c.kind||!(preyOn(d,o)||(o.soft&&softPrey(c,o))))continue;const dd=c.pos.distanceTo(o.pos);if(dd>=bd||spearSafe(o.pos,false)||!notices(d,c.pos.y,o,dd,R)||!(bandLone(c.band,o)?false:kgOf(o)>kgOf(c)*BAND.lone?bandDares(c.band,o,n):dares(n,riskOf(c,o))))continue;bd=dd;best=o;}return best;}
@@ -18063,11 +18077,11 @@ function roveStep(c,dt){const b=c.band,M=b.members,d=c.def,p=c.wander;let k=M.in
     const D=c.pos.distanceTo(p);if(!b.qs&&b.rr<=0&&(D<7||b.legT>70)){b.stop=srnd(BAND.stop[0],BAND.stop[1]);return;}
     const h=groundAt(c.pos.x+c.vel.x*2,c.pos.z+c.vel.z*2)+5;if(p.y<h)p.y=h;
     const q=offYou(c,p);if(c.vel.lengthSq()>0.3)b.yaw=Math.atan2(c.vel.z,c.vel.x);
-    if(q){seekAway(c,player.pos,d.speed,dt);return;}seekTurn(c,p,d.speed*(b.qs?0.62:BAND.pace)*(0.8+0.2*Math.sin(t*0.5+c.t0)),dt,1.1,0.75);return;}
+    if(q){seekAway(c,player.pos,d.speed,dt);return;}seekTurn(c,p,d.speed*(b.bluff>0?(b.you>0?MEAL.pace:1):(b.qs?0.62:BAND.pace)*(0.8+0.2*Math.sin(t*0.5+c.t0))),dt,1.1,0.75);return;}
   const s=k&1?1:-1,bk=BAND.back*(0.6+0.55*k)+2.5*Math.sin(t*0.11+c.t0),sd=s*(BAND.side+2.5*Math.sin(t*0.083+c.t0*2)),cy=Math.cos(b.yaw),sy=Math.sin(b.yaw);
   p.set(L.pos.x-cy*bk-sy*sd,L.pos.y+2.5*Math.sin(t*0.07+c.t0*3),L.pos.z-sy*bk+cy*sd);const h=groundAt(p.x,p.z)+4;if(p.y<h)p.y=h;if(p.y>-12)p.y=-12;if(offYou(c,p)){seekAway(c,player.pos,d.speed,dt);return;}
   const D=c.pos.distanceTo(p);if(D<3&&b.stop>0){c.vel.multiplyScalar(1-Math.min(1,1.2*dt));return;}
-  seekTurn(c,p,d.speed*clamp(D*0.055,0.12,D>40?0.85:0.62),dt,1.1);}
+  seekTurn(c,p,d.speed*clamp(D*0.055,0.12,b.bluff>0?1:D>40?0.85:0.62),dt,1.1);}
 // while one looks, or before it is its turn: off behind the one that went, its spear on the same thing
 function spearWait(c,dt){const b=c.band,L=b.lead,e=b.eye,tp=e===player?player.pos:e.pos,k=b.members.indexOf(c),s=(k&1?1:-1)*(k>1?1.6:1);OV2.copy(L.pos).sub(tp);OV2.y*=0.3;const l=OV2.length()||1;OV2.multiplyScalar(1/l);
   const bk=11+4*k+2*Math.sin(t*0.13+c.t0),sd=s*(10+3*Math.sin(t*0.09+c.t0*2));c.wander.set(L.pos.x+OV2.x*bk-OV2.z*sd,L.pos.y+3*Math.sin(t*0.07+c.t0),L.pos.z+OV2.z*bk+OV2.x*sd);
@@ -18102,17 +18116,18 @@ function lookStep(c,dt){const b=c.band,e=b.eye,you=e===player,tp=e.pos,L=c.def.s
   const left=spearHold(c,tp,pv,c.az,c.el+0.05*Math.sin(t*0.8+c.t0),c.rad,c.ph===2?LOOK.round:0.8,near<-1?6:3,3.5,dt,c.ph===2?2.4:1.6,false);
   if(c.ph===2){if(left<0.14||c.phT<=0){c.ph=1;c.phT=srnd(LOOK.hold[0],LOOK.hold[1]);}}
   else if(c.phT<=0){c.ph=2;c.phT=7;c.az=Math.atan2(dz,dx)+(SIMR()<0.5?-1:1)*srnd(LOOK.arc[0],LOOK.arc[1]);c.el=srnd(-0.5,0.3);}} // it shifts to another side of you
-function bandHadEnough(b,you){if(!you)return;b.you=bandYou=srnd(BAND.you[0],BAND.you[1]);for(const a of BANDS)if(a.you<bandYou)a.you=bandYou;} // and no other pack either: one a night, not one every few minutes
+function bandWise(b){return b.meal&&b.bluff>=MEAL.give.length;} // you have come at them so often, and nothing came of it, that they stand
+function bandHadEnough(b,you){if(!you)return;b.bluff=0;b.you=bandYou=srnd(BAND.you[0],BAND.you[1]);for(const a of BANDS)if(a.you<bandYou)a.you=bandYou;} // and no other pack either: one a night, not one every few minutes
 
 // ---------- the hunt ----------
 function bandQP(b){return b.q===player?player.pos:b.q?b.q.pos:b.qs.pos;}
-function bandHuntOn(b,q,qs){b.mode='hunt';b.t=0;b.q=q;b.qs=qs;b.eye=q||qs;b.lead=null;b.miss=0;b.got=0;b.press=0;b.safe=0;b.grip=false;b.ring=false;b.stop=0;b.strikes=0;b.wait=0;b.feint=q===player;b.gap=qs?srnd(1,2.5):1e9;POP.chases++;
+function bandHuntOn(b,q,qs){b.mode='hunt';b.t=0;b.q=q;b.qs=qs;b.eye=q||qs;b.lead=null;b.miss=0;b.got=0;b.press=0;b.safe=0;b.grip=false;b.ring=false;b.stop=0;b.strikes=0;b.wait=0;b.meal=q===player&&bandMeal(b,q);b.feint=q===player&&!b.meal;b.gap=qs?srnd(1,2.5):1e9;POP.chases++;
   const p=bandQP(b),M=b.members;let f=null,fd=-9;
   for(const c of M){if(c.state==='rest')restEnd(c);let k;if(q===player){watches(player,c);k=T3.dot(T4)/(T4.length()||1)*20-c.pos.distanceTo(p)*0.3;}else k=-c.pos.distanceTo(p);if(k>fd||!f){fd=k;f=c;}}
   const a0=Math.atan2(f.pos.z-p.z,f.pos.x-p.x);let i=0,s=1;
-  for(const c of M){if(c.state==='feed'||c.state==='flee'||c.hold)continue;c.state='ring';c.target=q;c.face=null;c.chaseT=0;c.phT=0;c.shy=0;
+  for(const c of M){if(c.state==='feed'||c.state==='flee'||c.hold)continue;c.state='ring';c.target=q;c.face=null;c.chaseT=0;c.phT=0;c.shy=0;if(b.meal)c.deter=0;
     if(qs){c.ph=1;c.az=a0+i*TAU/M.length;c.el=i&1?-0.35:0.1;c.rad=RING.schoolR*c.def.size+3;i++;continue;}
-    if(c===f){c.ph=0;c.az=a0;c.el=0.05;c.rad=standAt(c,RING.front);continue;}
+    if(c===f){c.ph=0;c.az=a0;c.el=0.05;c.rad=standAt(c,b.meal?MEAL.front:RING.front);continue;}
     if(i===0){const r=Math.atan2(c.pos.z-p.z,c.pos.x-p.x);s=wrapA(r-a0)<0?-1:1;}
     const j=Math.min(i,1);c.ph=1+j;c.az=a0+s*RING.az[j]*srnd(0.9,1.08);c.el=RING.el[j];c.rad=(j?RING.low:RING.side)*c.def.size;s=-s;i++;}}
 function spearSees(c){if(c.band.q!==player)return false;watches(player,c);return T3.dot(T4)/(T4.length()||1)>RING.view;} // in your view
@@ -18120,8 +18135,8 @@ function spearSees(c){if(c.band.q!==player)return false;watches(player,c);return
 function ringStep(c,dt){const b=c.band,q=b.q,you=q===player,p=bandQP(b),pv=you?player.vel:q?q.vel:null,L=c.def.size,D=c.pos.distanceTo(p),a=Math.atan2(c.pos.z-p.z,c.pos.x-p.x),e=c.el+0.04*Math.sin(t*0.9+c.t0);
   c.biteT-=dt;const da=Math.abs(wrapA(c.az-a)),w=you&&watches(player,c);let R=c.rad;
   if(c.ph===5){c.phT-=dt;spearHold(c,p,null,a,Math.atan2(c.pos.y-p.y,Math.hypot(c.pos.x-p.x,c.pos.z-p.z)),RING.way*1.15*L,1,1,c.def.speed*1.1,dt,4.5,false);if(c.phT<=0){c.ph=1;c.az=a;}return;} // driven at: straight back, shell first
-  if(you&&w&&D<2.6*L){const v=(pv.x*(c.pos.x-p.x)+pv.y*(c.pos.y-p.y)+pv.z*(c.pos.z-p.z))/(D||1);if(v>RING.press){b.press+=1.1;c.ph=5;c.phT=1.9;return;}}
-  if(b.grip)R*=0.8;else if(c.ph===0&&you){if(w)c.deter=Math.min(4,c.deter+dt);else c.deter=Math.max(-3,c.deter-dt);R*=c.deter>2?1.12:c.deter<-1?0.82:1;} // the one you see gives when you stare and comes on when you look away
+  if(you&&w&&D<2.6*L){const v=(pv.x*(c.pos.x-p.x)+pv.y*(c.pos.y-p.y)+pv.z*(c.pos.z-p.z))/(D||1);if(b.meal)c.deter=v>MEAL.at[0]&&T3.dot(T4)/(T4.length()||1)>MEAL.at[1]?c.deter+dt:Math.max(0,c.deter-2*dt);if(b.meal?c.deter>MEAL.at[2]&&!bandWise(b):v>RING.press){c.deter=0;b.press+=1.1;c.ph=5;c.phT=1.9;return;}}
+  if(b.grip)R*=0.8;else if(c.ph===0&&you&&!b.meal){if(w)c.deter=Math.min(4,c.deter+dt);else c.deter=Math.max(-3,c.deter-dt);R*=c.deter>2?1.12:c.deter<-1?0.82:1;} // the one you see gives when you stare and comes on when you look away
   const far=da>0.55&&!b.qs;if(far)R=Math.max(R,RING.way*L);
   const pulse=c.ph===0&&D>R+3?0.35+0.65*smooth(-0.35,0.55,Math.sin(t*1.25+c.t0)):1;
   spearHold(c,p,pv,c.az,e,R,far?RING.v:3,(c.ph===0?5:7)*pulse,4,dt,c.ph===0?1.7:2.2,far&&D>27);}
@@ -18151,16 +18166,18 @@ function bandHunt(b,dt){const you=b.q===player,qs=b.qs,M=b.members;
     if(spearSafe(p,you))b.safe+=dt;else b.safe=Math.max(0,b.safe-0.5*dt);
     if(b.safe>(you?OUT.t:OUT.t*0.3)){bandHadEnough(b,you);b.why='out';bandCalm(b,p);return;}
     if(md>OUT.far){b.press+=dt*RING.give/OUT.farT;}else b.press=Math.max(0,b.press-0.12*dt);
-    if(b.press>RING.give){bandBreak(b,p,md>OUT.far?'lost':'driven',true);return;}
+    if(b.press>(b.meal&&md<=OUT.far&&!bandWise(b)?MEAL.give[b.bluff]:RING.give)){bandBreak(b,p,md>OUT.far?'lost':'driven',true);return;}
     if(bandLone(b,b.q)){bandBreak(b,p,'alone',false);return;} // the last of them
-    if(b.miss>=RING.heart||b.t>RING.T){bandBreak(b,p,'heart',false);return;}
+    if(b.miss>=(b.meal?MEAL.heart:RING.heart)||b.t>RING.T){bandBreak(b,p,'heart',false);return;}
     if(you&&player.inkT>0&&!s)b.gap=Math.max(b.gap,3);
-    if(!b.ring&&(at>=Math.min(2,M.length)||b.t>18)){b.ring=true;b.gap=srnd(RING.first[0],RING.first[1]);}}
+    if(!b.ring&&(at>=Math.min(2,M.length)||b.t>18)){b.ring=true;const G=b.meal?MEAL.first:RING.first;b.gap=srnd(G[0],G[1]);}}
   else if(b.got>=RING.catch||b.t>RING.schoolT||schoolSafe(qs)){bandCalm(b,p);return;}
   if(s){spearStrike(b,s,dt);return;}
+  if(b.meal&&you&&n&&b.t>1.5&&b.safe<=0.4){let f=null,fd=MEAL.run[1];for(const c of M){if(c.state!=='ring'||c.biteT>0||c.ph===5)continue;const D=c.pos.distanceTo(p);if(D<fd){fd=D;f=c;}}
+    if(f){const v=player.vel,u=((p.x-f.pos.x)*v.x+(p.y-f.pos.y)*v.y+(p.z-f.pos.z)*v.z)/(fd||1);b.wait=u>MEAL.run[0]?b.wait+dt:0;if(b.wait>0.8){b.wait=0;b.ring=true;strikeOn(f,player);return;}}} // it runs: the nearest goes after it, and the ring closes on the way
   if(b.gap>0||!n||(!qs&&b.safe>0.4))return;
   // whose turn: one you do not see, at its station; of a school, the one with the most of it before its spear
-  let best=null,bs=-1e9;for(const c of M){if(c.state!=='ring'||c.biteT>0||c.ph===5)continue;const D=c.pos.distanceTo(p);if(D>c.rad+RING.ready+4)continue;if(you&&spearSees(c))continue;const k=qs?-D+SIMR()*8:(c.ph===0?-6:0)-Math.abs(D-c.rad)+SIMR()*4;if(k>bs){bs=k;best=c;}}
+  let best=null,bs=-1e9;for(const c of M){if(c.state!=='ring'||c.biteT>0||c.ph===5)continue;const D=c.pos.distanceTo(p);if(D>c.rad+RING.ready+4)continue;const sees=you&&spearSees(c);if(sees&&!b.meal)continue;const k=(sees?-12:0)+(qs?-D+SIMR()*8:(c.ph===0?-6:0)-Math.abs(D-c.rad)+SIMR()*4);if(k>bs){bs=k;best=c;}}
   if(!best){b.gap=0.3;if(you&&(b.wait+=0.3)>1.8)bandRoundYou(b,p);return;}
   b.wait=0;
   if(b.feint){b.feint=false;feintOn(best,p);b.gap=srnd(5,7);return;}
@@ -18173,15 +18190,15 @@ function schoolMark(c,s){OV1.copy(s.pos).sub(c.pos).normalize();let best=null,bd
 // a strike in hand: broken off if you turn to it in time; past and on when it has missed or let go
 function spearStrike(b,c,dt){const you=b.q===player,p=bandQP(b);if(c.hold){b.grip=true;return;}
   if(b.grip){b.grip=false;if(b.qs&&b.mark&&!b.mark.alive)b.got++;strikeOver(b,c,0,0);return;}
-  if(you&&c.commitT<=0&&c.pos.distanceTo(p)>RING.balkD){watches(player,c);if(T3.dot(T4)/(T4.length()||1)>RING.balk)c.phT+=dt;if(c.phT>RING.balkT){strikeOver(b,c,1,(c.t0>50?1:-1)*srnd(0.5,0.9));return;}} // you have turned to it: it goes by, wide
-  if(c.missN>0||c.chaseT>4.5)strikeOver(b,c,1,0);}
-function strikeOver(b,c,miss,veer){b.miss+=miss;passOn(c,veer);b.lead=null;const G=b.qs?RING.school:RING.gap;b.gap=srnd(G[0],G[1]);if(b.q===player&&spearSees(c))b.gap=Math.min(b.gap,RING.soon);} // you follow it with your eyes: the next is behind you
+  if(you&&c.commitT<=0&&c.pos.distanceTo(p)>RING.balkD){watches(player,c);if(T3.dot(T4)/(T4.length()||1)>RING.balk&&(!b.meal||(!bandWise(b)&&T4.dot(player.vel)/(T4.length()||1)>RING.press)))c.phT+=dt;if(c.phT>RING.balkT){strikeOver(b,c,1,(c.t0>50?1:-1)*srnd(0.5,0.9));return;}} // you have turned to it: it goes by, wide
+  if(c.missN>0||c.chaseT>(b.meal?MEAL.run[2]:4.5))strikeOver(b,c,1,0);}
+function strikeOver(b,c,miss,veer){b.miss+=miss;passOn(c,veer);b.lead=null;const G=b.qs?RING.school:b.meal?MEAL.gap:RING.gap;b.gap=srnd(G[0],G[1]);if(b.q===player&&spearSees(c))b.gap=Math.min(b.gap,RING.soon);} // you follow it with your eyes: the next is behind you
 // a hunt let go: they turn and swim off, together
 function bandCalm(b,p){if(b.q!==player)for(const c of b.members)c.cool=srnd(150,300);if(b.qs)b.sat=srnd(BAND.sat[0],BAND.sat[1]);b.back=0;for(const c of b.members)if(c.state==='chase'&&!c.hold)passOn(c,0);bandRove(b);bandAway(b,p,100);}
 // broken: each its own way at its best speed, and once, if they are hungry still, back
 function bandBreak(b,from,why,again){const you=b.eye===player||b.q===player;b.why=why;if(!you){b.sat=Math.max(b.sat,srnd(60,120));b.eyeT=Math.max(b.eyeT,srnd(20,40));}if(b.q&&!you)for(const c of b.members)c.cool=srnd(150,300);b.qs=null;for(const c of b.members){if(c.state==='feed'&&why!=='ridge')continue;if(c.state==='flee')continue;dropTarget(c);const a=Math.atan2(c.pos.z-from.z,c.pos.x-from.x)+srnd(-0.5,0.5),g=c.goal||(c.goal=V3());g.set(c.pos.x+Math.cos(a)*70,0,c.pos.z+Math.sin(a)*70);g.y=clamp(c.pos.y-4,groundAt(g.x,g.z)+5,-16);c.state='pass';c.phT=srnd(4,6.5);}
-  if(you){if(again&&b.back<1&&bandNeed(b)>0.15){b.back++;b.you=srnd(30,60);}else{b.back=0;bandHadEnough(b,true);}}
-  b.mode='rove';b.t=0;b.q=null;b.lead=null;b.eye=null;b.grip=false;b.ring=false;bandAway(b,from,110);b.legT=-20;}
+  if(you){if(again&&why==='driven'&&b.meal){const w=MEAL.back[Math.min(b.bluff,MEAL.back.length-1)];b.bluff++;b.you=srnd(w[0],w[1]);}else if(again&&b.back<1&&bandNeed(b)>0.15){b.back++;b.you=srnd(30,60);}else{b.back=0;bandHadEnough(b,true);}}
+  b.mode='rove';b.t=0;b.q=null;b.lead=null;b.eye=null;b.grip=false;b.ring=false;bandAway(b,from,b.bluff>0?45:110);b.legT=-20;}
 
 // ---------- one ortho's step ----------
 function updateSpear(c,dt){const s0=c.state,b=c.band;
