@@ -271,7 +271,7 @@ const LAND={arms:2,nose:0.5,reel:3,hold:0.4,wait:0.8}; // arms: chains touching 
 function landsOn(c,tg){const g=gripOf(c),felt=c.touchF>=frameNo-1&&c.grab===tg;
   if(g&&g.kind==='jaw')return mouthOn(c,tg,0)||(c.cWith===tg&&mouthOn(c,tg,headR(c),STRIKE.bump));
   let k=1;if(g&&g.kind==='arms'&&felt){const pair=armPair(armsOf(c));if(c.armT>=LAND.arms||pair&&c.armT>0&&swallows(c,tg))return true;if(pair)k=LAND.nose;}
-  if(g&&g.kind==='claws'&&edgeOf(c)==='shred')return platesOn(c,tg); // v11.NNN: a mouth of plates and no more bites what is at it (the hook)
+  if(g&&g.kind==='claws'&&edgeOf(c)==='shred')return platesOn(c,tg); // v11.500: a mouth of plates and no more bites what is at it (the hook)
   return c.pos.distanceTo(tg===player?player.pos:tg.pos)<reachOf(c,tg)*k;}
 // where the prey will be: its velocity led by the time to close, at most STRIKE.lead s (the chase's aim, and the point the lunge locks on)
 function aimAt(c,tg,out,sprint){const tp=tg===player?player.pos:tg.pos,tv=tg===player?player.vel:tg.vel,dist=c.pos.distanceTo(tp)||1,my=(c.def.top||c.def.speed||5)*(sprint?(c.def.sprint||1.3):1),along=((tp.x-c.pos.x)*tv.x+(tp.y-c.pos.y)*tv.y+(tp.z-c.pos.z)*tv.z)/dist,tt=Math.min(STRIKE.lead,dist/Math.max(1,my-along));return out.copy(tp).addScaledVector(tv,tt);} // led by the time to close at the closing speed (the prey's speed away taken off; the lunge at the sprint)
@@ -303,7 +303,7 @@ function freshShapes(o){if(o===player||o.shapeF===frameNo)return;o.g.position.co
 const CLAMP=0.9;
 function fatal(h){const a=h.a,b=h.b;if(b===player?playerGone()||crvSafe()||player.withdrawn:b.def.hp>=1e8)return false;if(h.k<1||losable(b,partUnder(b,h.ci)))return false;const rho=rhoOf(a);
   return opens(b,h.ci,h.at,h.edge,rho,h.dp>=0?h.dp:pointDepth(a),localToWorld(a,h.la,HP2),false)||(h.edge!=='point'&&(b.eaten||0)+pieceShare(b,rho)>=TORN);}
-function startHold(a,b,hit,dp,eat){ // hit (v11.NNN, weapons.js WH): where a drawn weapon met it — the hold is on that part, and the claws draw it in (wpnGrip); dp: how deep a point is in it (-1: by its length, pointDepth); eat: small enough to be eaten when it is at the mouth (2: whole)
+function startHold(a,b,hit,dp,eat){ // hit (v11.500, weapons.js WH): where a drawn weapon met it — the hold is on that part, and the claws draw it in (wpnGrip); dp: how deep a point is in it (-1: by its length, pointDepth); eat: small enough to be eaten when it is at the mouth (2: whole)
   const g=gripOf(a);if(!g||a.hold)return null;const K=GRIP[g.kind];
   freshShapes(a);freshShapes(b);
   const wa=hit?T1.set(hit.x,hit.y,hit.z):localToWorld(a,g.at,T1),claw=hit&&!(dp>=0),wq=claw?nearOn(b,hit.ci,localToWorld(a,g.at,T3),T2):hit?T2.copy(T1):bodyPointNear(b,wa,T2),ci=hit?hit.ci:bpIdx,rW=b.shapesW&&b.shapesW[ci]?b.shapesW[ci].r:0; // the axis point of the nearest capsule, and the surface point toward the mouth (v11.92: the joint is on the skin)
@@ -542,7 +542,7 @@ function updateBlood(dt){
 // down, the rope doing the rest — a small thing is yours, a big one drags you. Let go and it goes. The clamp of the finback's jaws bites
 function playerGrab(want,dt){
   const P=player;P.grabKey=want;P.grabCD=Math.max(0,(P.grabCD||0)-dt);
-  if(!want||P.hold||P.grabCD>0||P.dead||P.withdrawn||!gripOf(P)||wpnSwung(P))return; // v11.NNN: claws and spears take hold of what they meet (weapons.js)
+  if(!want||P.hold||P.grabCD>0||P.dead||P.withdrawn||!gripOf(P)||wpnSwung(P))return; // v11.500: claws and spears take hold of what they meet (weapons.js)
   const tg=playerTarget(false);if(!tg)return;
   if(gulps(tg)){P.grabCD=0.3;return;} // small enough to eat: the bite does that
   startHold(P,tg);if(P.b.rigs)P.grab=tg;
@@ -559,7 +559,7 @@ function playerTarget(dead){const P=player;T3.set(0,0,1).applyQuaternion(P.g.qua
 // arms close on it for a moment as before; a bite on what holds you loosens its grip
 function playerBite(){
   const P=player;if(mode!=='play'||P.dead||P.withdrawn||P.biteCD>0)return;P.biteCD=0.5;thump(0.35,120,50,null,1.6,0.03);P.pulse=Math.max(P.pulse,0.6);P.snapT=0.1;
-  const W=P.hold?null:wpnSwung(P);if(W&&!wpnClick(P,W)){P.biteCD=0.05;return;} // v11.NNN: the limb goes out, and what it meets it meets (weapons.js); the mouth still has a carcass, and what small thing is right at it; what is on a point only once it has come back along the shaft to it
+  const W=P.hold?null:wpnSwung(P);if(W&&!wpnClick(P,W)){P.biteCD=0.05;return;} // v11.500: the limb goes out, and what it meets it meets (weapons.js); the mouth still has a carcass, and what small thing is right at it; what is on a point only once it has come back along the shaft to it
   const fry=W&&W.style!=='claws'?(W.ph===7?(W.phT<W.T?null:onSpear(W)):atMouth(P,W)):null,best=P.hold?P.hold.b:fry||playerTarget(true);if(!best||(W&&!best.dead&&best!==fry))return;P.nudgeT=0.15;(P.nudgeD||(P.nudgeD=V3())).copy(best.pos).sub(P.pos).normalize(); // the camera nudged toward the bite (v11.53)
   T3.set(0,0,1).applyQuaternion(P.g.quaternion);
   if(best.dead){eatAt(P,best,EAT.bite);return;} // a carcass: a mouthful at the world's rate (v11.73: creatures_ai.js eatAt feeds the stomach, or sickens you on a poisoned body)

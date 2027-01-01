@@ -1,4 +1,4 @@
-// test/weapons.js — a weapon hits where it is drawn (v11.NNN; COMBAT.md §13, src/weapons.js). The person, 31 Dec 2026: "Weaponry should recieve some attention so that the hitboxes are accurate and you
+// test/weapons.js — a weapon hits where it is drawn (v11.500; COMBAT.md §13, src/weapons.js). The person, 31 Dec 2026: "Weaponry should recieve some attention so that the hitboxes are accurate and you
 // can physically use your weapons to harm or hunt". Of sixty blows of the old hood forty-nine fell with nothing of its claws on the prey. Here: the edge of each wired weapon lies on what is drawn, in its poses; a body beside
 // the path is not hit and one in it is, on the part that was in it; a fast point does not pass through a thin body; a slow touch pushes and does not wound; a point is as deep as its tip is, deeper the
 // faster it came; armour stops it; and the hood's blows fall with its claws on the skin, as often as they fell. Both tiers. `node test/weapons.js`.
