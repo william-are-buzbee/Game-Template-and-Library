@@ -28,9 +28,9 @@
 | | before | now |
 |---|---|---|
 | a frame under water among them, high: draws, triangles | 240, 1.20M | 230, 1.14M |
-| AIRROW
-| LOWROW
-| programs made at the boot | 65 | 68 |
+| from the air over the sea, 120 m up, high | 241, 1.78M | 235, 1.76M |
+| under water, low | 146, 592k | 135, 564k |
+| programs made at the boot, high / low | 65 / 64 | 68 / 67 |
 | programs made in play on meeting them | 0 | 0 |
 | the world's load | 2.69 s | 2.82 s |
 | a point of the world asked, over the whole of it | 1.76 µs | 1.77 µs |
@@ -38,7 +38,7 @@
 
 It draws less because the coral that stood there is gone.
 
-**Checked.** test/vents.js, new (11 checks: one place and no other, the mouths' depth and lines, the field without an edge, no coral and no lime, the same twice, nothing with the switch off). TESTSROW
+**Checked.** test/vents.js, new (11 checks: one place and no other, the mouths' depth and lines, the field without an edge, no coral and no lime, the same twice, nothing with the switch off). On both tiers: ground, rock, region, map, seahue, block, basalt, clip, census. On the high one: types, lint, columns, above, coral, hue, skyunder, earth, maps. Snow runs through but for its clock (under 0.6 ms a frame), which the version before misses as well on a machine this busy.
 
 **Not checked:** played by hand; frames a second and the GPU's own time; the sound; the whole suite, which is CI's.
 
