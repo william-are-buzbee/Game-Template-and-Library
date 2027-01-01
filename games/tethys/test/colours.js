@@ -9,7 +9,7 @@ const fs=require('fs'),path=require('path'),os=require('os');
 const ROOT=path.join(__dirname,'..');
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
-js+='\nglobal.__C={MIST_P,SKY,camera,uSunG,sunGlare,SUN_R,CREST,SUN_DISC,HAZE,CLOUD_H,CLOUD_T,SKYC,LAG,LAG_N,LAG_DATA,lagGlow,sample,sampleH,WOOD_BARK,woodCols,WOOD_C,BARK_GLSL,BELOW,belowStep,wmFill,WM_N,WM_A,WM_I0,WM_J0,WM_T,airShade,twilAt,smooth,STARL,RUST,loadChunkNow,chunks,ckey,cellOf,rocksGen,CCR,ROCK,WCOL,wcolAt,SUB_COL,SHORE_SAND};';
+js+='\nglobal.__C={MIST_P,SKY,camera,uSunG,sunGlare,SUN_R,CREST,SUN_DISC,HAZE,CLOUD_H,CLOUD_T,SKYC,LAG,LAG_N,LAG_DATA,lagGlow,sample,sampleH,WOOD_BARK,woodCols,WOOD_C,BARK_GLSL,BELOW,belowStep,wmFill,WM_N,WM_A,WM_I0,WM_J0,WM_T,airShade,twilAt,smooth,STARL,RUST,loadChunkNow,chunks,ckey,cellOf,rocksGen,CCR,ROCK,WCOL,wcolAt,SUB_COL,SHORE_SAND,CLDT,cldJump,CLOCK_RATE};';
 const tmp=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'tethys-colours-')),'bundle.js');fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
 const log=console.log;console.log=()=>{};console.warn=()=>{};require('./stub.js');require(tmp);console.log=log;
 const Z=global.__C;let fails=0;const ok=(c,m)=>{log((c?'  ok   ':'  FAIL ')+m);if(!c)fails++;};
@@ -35,7 +35,8 @@ const lin=v=>v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4),lch=c=>{const r=li
 {let at=0,n=0,st=0,m=0,sm=0;for(let x=-2000;x<=2000;x+=100)for(let z=-2000;z<=2000;z+=100){const a=Z.sample(36506+x,-13096+z);if(a.h<-1&&a.h>-24){n++;at+=Z.lagGlow(a);}const b=Z.sample(4985+x,510+z);if(b.h<-1&&b.h>-24){m++;sm+=Z.lagGlow(b);st=Math.max(st,Z.lagGlow(b));}}
   ok(n>50&&at/n>0.12,'the atoll\'s shallows light the cloud over them: '+(at/n).toFixed(2)+' on the mean of '+n+' points');ok(m>20&&sm/m<0.15*at/n,'the first coast\'s, over black sand and lava, do not: '+(sm/m).toFixed(3)+' on the mean of '+m+' points, '+st.toFixed(2)+' at a pocket of its reefs\' crumbs');
   const i0=(Z.WM_N>>1)-64;Z.LAG_DATA.fill(7);Z.wmFill(i0,i0+64,i0,i0+64,1);let wrote=0,bad=0;for(let j=0;j<8;j++)for(let i=0;i<8;i++){const k=((i0/8+j)*Z.LAG_N+i0/8+i)*4,x=Z.WM_A+(Z.WM_I0+i0+i*8+0.5)*Z.WM_T,z=Z.WM_A+(Z.WM_J0+i0+j*8+0.5)*Z.WM_T;wrote++;if(Z.LAG_DATA[k]!==Math.round(255*Z.lagGlow(Z.sample(x,z))))bad++;}
-  ok(wrote===64&&bad===0&&i0%8===0,'its map has a texel for every eight of the water map\'s, from the point they share ('+bad+' of '+wrote+' not)');}
+  ok(wrote===64&&bad===0&&i0%8===0,'its map has a texel for every eight of the water map\'s, from the point they share ('+bad+' of '+wrote+' not)');
+  const P={clk:19},j=h=>Z.cldJump(P,h);ok(j(34)&&!j(34)&&!j(34+Z.CLOCK_RATE*0.25)&&j(26.5)&&!j(26.5),'when the clock jumps the clouds are drawn afresh, or the hour before stays on their edges for twenty frames; a slow frame, a quarter of a second, is no jump');}
 // 5. the bark
 {const B=Z.WOOD_BARK.map(b=>lch(b.bark)),own=Z.WOOD_BARK.every((b,i)=>{const C=Z.woodCols(i);return ['bark','node','shed'].every(k=>C[k].every((v,c)=>v===-b[k][c]));});
   ok(own&&/vColor\.g<0\.0/.test(Z.BARK_GLSL)&&/instanceColor/.test(Z.BARK_GLSL),'the bark, its nodes and its stubs are colours of their own in every form, and the shader takes the leaves\' tint off them');
