@@ -290,7 +290,7 @@ body.crvcam #compass,body.crvcam #biome{opacity:0!important}
 <div id="holdline"><i></i></div>
 <canvas id="spark" class="layer"></canvas>
 <div id="stats"></div>
-<script>window.TETHYS_BUILD={v:"v11.504",wh:"f48273601701461c"};</script>
+<script>window.TETHYS_BUILD={v:"v11.505",wh:"f949dabaf8c44508"};</script>
 <script>
 // loader.js — the page's loader, in tethys.html only, outside the game's bundle and before it: three.js and the world cache fetched side by side, then the
 // game. Since v11.215 (three.js-ready) three.js is loaded as a module — every release after r160 is only that — with import(); its exports are copied onto
@@ -5794,7 +5794,7 @@ function farMaterial(){const m=new THREE.MeshLambertMaterial({vertexColors:true,
   thinLight(sh,FAR_THIN);};return m;}
 const MATFAR=addTint(farMaterial(),'lamds',true,undefined,undefined,'card'); // far impostor cards: seen from either side; small-thing fog so the swap with real kelp doesn't pop
 const GLOW=addTint(new THREE.MeshBasicMaterial({vertexColors:true}),'glow'); // no FLORA entry sets `glow` since v10.1 took the bioluminescence out; kept, with its branches in chunks.js, for when it returns as events (PLANET Hooks) — one program at the boot warm-up (v11.33)
-const MATT=addTint(new THREE.MeshLambertMaterial({vertexColors:true,transparent:true,opacity:0.7}),'lamt',true,undefined,undefined,'body'); // translucent small creatures (the flicker); bakeLOD skips transparent parts, so they keep their real mesh at far LOD; a school's are baked in it (v11.504)
+const MATT=addTint(new THREE.MeshLambertMaterial({vertexColors:true,transparent:true,opacity:0.7}),'lamt',true,undefined,undefined,'body'); // translucent small creatures (the flicker); bakeLOD skips transparent parts, so they keep their real mesh at far LOD; a school's are baked in it (v11.505)
 // The wood's shell (v11.180, world.js woodAt; DESIGN "The wood"). The terrain carries the canopy as an attribute — aWood: the cover, the canopy's height
 // with its crowns' relief (m), their light, the canopy's colour (v11.293, three bytes: WOOD_DEC; the dry share to v11.292) — and every terrain vertex past the near trees' fade stands at the canopy's top in the canopy's
 // colour: the cells' terrain, the far regions' and (horizon.js, by hand) the horizon's, one rule and one function, so a forest is part of the island
@@ -6521,7 +6521,7 @@ function part(g,x,y,z,c,o){
   o=o||{};const r=o.r||[0,0,0],s=o.s||[1,1,1];
   const q=o.dir?new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),o.dir.clone().normalize()):new THREE.Quaternion().setFromEuler(new THREE.Euler(r[0],r[1],r[2],o.order||'XYZ'));
   const m=new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),q,new THREE.Vector3(s[0],s[1],s[2]));
-  return {g:g,m:m,c:c,c2:o.c2||null,k2:o.k2||null}; // k2 (v11.504): how far up, by the way a face looks (its normal's y), the under colour c2 gives way to c; else -0.45 to 0.45, a side half of each
+  return {g:g,m:m,c:c,c2:o.c2||null,k2:o.k2||null}; // k2 (v11.505): how far up, by the way a face looks (its normal's y), the under colour c2 gives way to c; else -0.45 to 0.45, a side half of each
 }
 // Bake parts into one flat-shaded, vertex-colored geometry. Countershading blends by face normal. A geometry that carries
 // its own `color` attribute (flora.js rockGeo: a shade per facet) has it multiplied into the part's colour.
@@ -6683,7 +6683,7 @@ function linePose(rig,lx,lz,lean,tf){
 // (v11.33: trunkPose, a proboscis pose for a chain, is gone — no spec ever used it; the hose's appendage is a rig posed by ringPose.)
 // Flatten an animated creature group into one static mesh per material, in the group's local frame.
 // Used as the far LOD: one draw call instead of thirty. Transparent parts (jelly bells) are skipped.
-function bakeLOD(g,glass){ // glass (v11.504): a see-through body's parts too, in their own material (a schooler's: the flicker, which was drawn part by part however far off, three or four draws a fish)
+function bakeLOD(g,glass){ // glass (v11.505): a see-through body's parts too, in their own material (a schooler's: the flicker, which was drawn part by part however far off, three or four draws a fish)
   g.updateMatrixWorld(true);
   const inv=new THREE.Matrix4().copy(g.matrixWorld).invert();
   const groups=new Map(),v=new THREE.Vector3(),m=new THREE.Matrix4(),nm=new THREE.Matrix3();
@@ -7161,7 +7161,7 @@ function mouthArms(g,pal,z,r,len,n,w,segs,capG){ // capG: where the cap goes (th
 }
 // the petals' nose cap and the dark mouth at its centre, seen open (the mouth style `hole` alone, v11.256: its petals placed as appendages)
 function mouthCap(parent,pal,z,r,len){const m=new THREE.Mesh(merge([part(G.sph(r*1.12,8,6),0,0,z-r*0.15,pal.top,{s:[1,1,0.62],c2:pal.belly}),part(G.sph(r*0.55,6,5),0,0,z+len*0.18,pal.mouth||pal.band,{s:[1,1,0.6]})]),MAT);m.userData.still=true;parent.add(m);} // still: the ring's hook does not move it, so it may hold (creatures_spec.js the seat, v11.478)
-// A slowblood's fin (v11.504; the person, 1 Jan 2027: no "square fins"; of two drawn for the slowbloods they took the webbed one): skin on three rays. Root at y 0, tip at h, its chord along z (ahead +, len at the root), swept
+// A slowblood's fin (v11.505; the person, 1 Jan 2027: no "square fins"; of two drawn for the slowbloods they took the webbed one): skin on three rays. Root at y 0, tip at h, its chord along z (ahead +, len at the root), swept
 // back by sw of len and narrowing to tip of it; the hind edge hangs slack between the rays; a lens th thick at the root, an edge at the tip. 40 faces. To v11.492 a box
 function finWeb(h,len,th,sw,tip){const O=[[0,0.5],[0.34,0.5-sw*0.26],[0.70,0.5-sw*0.62],[1,0.5-sw],[1,0.5-sw-tip],[0.84,0.5-sw*0.80-tip*1.55],[0.66,-0.19-sw*0.50],[0.52,-0.20-sw*0.36],[0.34,-0.34-sw*0.20],[0.16,-0.36],[0,-0.5]].map(p=>[0,p[0]*h,p[1]*len]);
   const M=[[0.0,0.06],[0.34,0.5-sw*0.26-0.34],[0.72,0.5-sw*0.68-tip*0.75]].map((p,i)=>[th*[0.5,0.36,0.18][i],p[0]*h,p[1]*len]),P=[]; // O round the edge from the root's front; M the thickest line, root to tip
@@ -7174,7 +7174,7 @@ function finTrio(g,pal,z,R,hgt,len,c){const out=[];for(let i=0;i<3;i++){const a=
   const m=new THREE.Mesh(merge([part(finWeb(hgt*(i?1.25:0.85),len*(i?1:0.9),R*0.12,i?0.95:1,0.16),0,R*0.84,-len*0.05,c||pal.top,{c2:pal.belly})]),MAT);Gi.add(m);m.userData.i=i;out.push(m);}return out;}
 // The three-lobed tail: parts pushed to T (the tail mesh's parts) at z, one up and two down and out.
 function tailTrio(T,pal,z,hgt,len,c){for(let i=0;i<3;i++){const a=HPI+i*TAU/3;T.push(part(finWeb(hgt*1.08,len*1.05,hgt*0.1,1.25,0.14),0,0,z+len*0.25,c||pal.top,{r:[0,0,a-HPI],order:'ZXY',c2:pal.belly}));}}
-// Chevron rows down the back: paired low scales in a ^, half sunk in the skin (v11.504: blocks stood on it), from z0 to z1, spaced ds, on a body of radius rAt(z) (the lathe profile).
+// Chevron rows down the back: paired low scales in a ^, half sunk in the skin (v11.505: blocks stood on it), from z0 to z1, spaced ds, on a body of radius rAt(z) (the lathe profile).
 function chevrons(P,pal,z0,z1,ds,rAt,sz){for(let z=z0;z>z1;z-=ds){const r=rAt(z);if(r<0.05)continue;for(const sx of [1,-1])P.push(part(G.box(sz*1.1,sz*0.16,sz*1.25),sx*r*0.3,r*0.885,z,pal.plate||pal.band,{r:[0.1,sx*0.35,-sx*0.38]}));}}
 // the radius of a lathe profile [[r,z],...] at z (linear between points; the profiles run from the tail to the nose)
 function profR(prof){return (z)=>{for(let i=1;i<prof.length;i++){const a=prof[i-1],b=prof[i];if(z>=a[1]&&z<=b[1])return lerp(a[0],b[0],(z-a[1])/(b[1]-a[1]));}return 0;};}
@@ -9928,7 +9928,7 @@ const PARTS = {
       const P = ctx.P,
         pal = ctx.pal,
         col = palk(pal, p.col, 'top');
-      if (p.style !== 'thorns') // a row stands on the skin all the way down the back and grows smaller to the tail (v11.504: to v11.492 on a straight line from y0, the last of them out of the back or over it); y0 and dy only where there is no skin under it
+      if (p.style !== 'thorns') // a row stands on the skin all the way down the back and grows smaller to the tail (v11.505: to v11.492 on a straight line from y0, the last of them out of the back or over it); y0 and dy only where there is no skin under it
         for (let i = 0; i < p.n; i++) {
           const z = p.z0 - i * p.dz, rb = ctx.F.rAt ? ctx.F.rAt(z) : 0, k = 1 - 0.45 * i / Math.max(1, p.n - 1), h = p.h * k, r2 = rb * rb - p.x * p.x;
           const y = (r2 > 4e-4 ? (ctx.F.cy || 0) + Math.sqrt(r2) * 0.96 : p.y0 - i * p.dy) + Math.cos(p.rx) * h * 0.34;
@@ -11479,7 +11479,7 @@ const DERIVE_K = {
   turn: 8, // rad/s at 1 m long (the roster's fit over thirty kinds: 1.04, spread ×1.5 — a facing rate, the loosest of the three)
   turnExp: 0.85, // turn against length: 0.04 rad/s at 600 m needs no ceiling either
   turnMax: 8, // rad/s: a body under a metre turns as fast as it likes
-  dragMin: 0.0002, // m²: no body has less (v11.504; 0.02 to then, the drag of a metre-long fish: a 30 cm one was held back like something ten times its size and derived 1–1.7 m/s, three lengths a second. Without it the small fish of v11.504 do 2.5–2.7, about eight: Bainbridge's trout and dace)
+  dragMin: 0.0002, // m²: no body has less (v11.505; 0.02 to then, the drag of a metre-long fish: a 30 cm one was held back like something ten times its size and derived 1–1.7 m/s, three lengths a second. Without it the small fish of v11.505 do 2.5–2.7, about eight: Bainbridge's trout and dace)
   burst: {undulate: 1.75, flap: 1.6}, // v11.75: the sprint — an anaerobic burst over the top speed, by the propulsor. A tail's is the finback's hand 1.75 (player.js to v11.74); a metachronal row's from the roster's strikers, whose strike speeds run 0.8–2.2 of their derived top (median 1.6: PLANET, hingeshells — burst and coast, the terror is the strike). A jet has none: the squeeze is its burst (jetImp); a walker's Froude speed is its ceiling; a bell and a sail have no muscle for it
   jetImp: 1.235, // v11.75: a jet's squeeze as a velocity kick, a share of the top speed (the soft-arm's hand 10 at 8.1 m/s: player.js JET_W delivers it over the first 0.18 s of each 0.5 s cycle)
   // v11.262, fins as plates (finForces; CREATOR.md Eighteenth round): each term a plate's physics, not a part's by hand
@@ -11670,7 +11670,7 @@ function deriveBody(spec0) {
     liftV: buoy === 'sinks' && FF.lift > 0 ? +Math.sqrt((2 * (mass - vol) * GRAV) / (FF.lift * s2)).toFixed(2) : buoy === 'sinks' ? 999 : 0, // v11.262: m/s at which its flat fins (held at liftA) carry what it weighs in water; 999 a sinker with none, 0 a body that does not sink
     turnYaw: +Math.min(K.turnMax, turn0 * fy).toFixed(2), // v11.262: about the up axis (left and right) and the side axis (up and down), each by its fins; turn is their mean
     turnPitch: +Math.min(K.turnMax, turn0 * fp).toFixed(2),
-    mass: mass < 0.05 ? +mass.toPrecision(3) : +mass.toFixed(2), // v11.504: under 50 kg to three figures; to two places a 0.2 kg flicker was 0 t, and weighed what a body with no weight is given (combat.js kgOfKind)
+    mass: mass < 0.05 ? +mass.toPrecision(3) : +mass.toFixed(2), // v11.505: under 50 kg to three figures; to two places a 0.2 kg flicker was 0 t, and weighed what a body with no weight is given (combat.js kgOfKind)
     volume: vol < 0.05 ? +vol.toPrecision(3) : +vol.toFixed(2),
     drag: +drag.toFixed(3),
     thrust: +thrust.toFixed(2),
@@ -16452,7 +16452,7 @@ for(const k in DEFS)DEFS[k]=defFlat(DEFS[k]);
 // turb (a burrower wants the sand that stays), and grp where the animal swarms. The numbers were drawn against a per-region capacity table (the
 // CHANGELOG's): the giant's shelf is ~30× ours, so every K here is mostly its; the young shield has no record in the world yet.
 const SPAWN=[
-  {kind:'flicker',grp:20,n:48,env:{h:[-62,-4]}}, // the floor of the food web, in loose ribbons (v11.504, this row and the next three: a third of the length, twice the fish, the stock on the DEFS row so that a cell holds the same weight of them)
+  {kind:'flicker',grp:20,n:48,env:{h:[-62,-4]}}, // the floor of the food web, in loose ribbons (v11.505, this row and the next three: a third of the length, twice the fish, the stock on the DEFS row so that a cell holds the same weight of them)
   {kind:'flicker',grp:20,n:32,env:{h:[-62,-4],nut:[0.45,1]}}, // and more where the water is fed (v11.66)
   {kind:'sifter',grp:16,n:32,env:{h:[-300,-30],nut:[0.5,1],flow:[0.3,1]}}, // v11.66: the water column over the upwelling — the fed, moving water a swarm of filter feeders lives in; the ram's meal
   {kind:'darter',grp:18,n:40,env:{h:[-45,-5]}}, // darter ribbons over the shallows
@@ -17212,7 +17212,7 @@ function* makeSchool(ch,kind,p,n,rng,opt){ // a generator (v11.12): one member a
 // same seeded point for every cell of the block and kind), joining a ribbon of its kind with room within `join` m (schoolNear) before starting one — and ribbons
 // of a kind that meet within `merge` m become one, up to `max` (schoolMerge, every `mergeT` s). A cell's school placed at load is `juv` juveniles (the recruits'
 // own body, ECO.juv of the kind's scale, grown up off screen as any recruit is): the small ones in the ribbon. `grp` on the SPAWN rows is the most one cell puts down at
-// once; a school is any size up to `max` (80 since v11.504, for fish a third as long; 40 to then). `step` m: past it a fish moves every other frame, as everything does past 150 (v11.504: twice the fish at a
+// once; a school is any size up to `max` (80 since v11.505, for fish a third as long; 40 to then). `step` m: past it a fish moves every other frame, as everything does past 150 (v11.505: twice the fish at a
 // third of the length); `far`: and past where it is drawn every eighth (a mask on the frame's number), all the time since its last step in one. A school holding members of a cell that unloads keeps the rest (chunks.js unloadChunk).
 const SCHOOL={step:70,far:7,start:8,max:80,block:2,join:45,merge:25,mergeT:1.0,juv:0.3,tries:6};
 function schoolOpt(o,rng){return o.juv||!(rng()<SCHOOL.juv)?o:{ent:o.ent,juv:true};} // a juvenile among the placed (the recruits come as juveniles already)
@@ -17890,7 +17890,7 @@ function updateBoid(c,dt){
   if(s.by){if(spearFlash(c,s.by))fl=1;} // v11.493: out of a spear's line to both sides, and closed behind it
   else if(s.threat){const dd=c.pos.distanceTo(s.threat);if(dd<8){T2.copy(c.pos).sub(s.threat).normalize().multiplyScalar(2);T3.add(T2);fl=1;}} // the school scans for hunters; a member only reads the answer
   T3.y*=0.5;const M=T3.length()||0.01,sp=fl?d.flee:d.speed*Math.min(1,0.35+M)*(s.rest?REST.school:1);T3.multiplyScalar(sp/M);curComp(c,T3,sp);
-  c.vel.lerp(T3,1-Math.exp(-(fl?SCHOOL.start:3.5)*dt)); // v11.504: frightened, it is at speed in an eighth of a second (a fish's fast start, a bend and a kick; 30 cm ones do it in less), where it took the third of one it swims about with
+  c.vel.lerp(T3,1-Math.exp(-(fl?SCHOOL.start:3.5)*dt)); // v11.505: frightened, it is at speed in an eighth of a second (a fish's fast start, a bend and a kick; 30 cm ones do it in less), where it took the third of one it swims about with
 }
 // The schools: a wandering target near home (fleeing threats), and the school's position as its members' mean.
 function updateSchools(dt){schoolMerge(dt);cgBuild(); // the scans' grid for the step (CG): the schools read it first
@@ -18148,7 +18148,7 @@ function filterSeek(c,dt){const d=c.def;if(!(d.filter>0))return false;
 function filterPlayer(dt){const P=player;P.swT=(P.swT||0)-dt;if(P.swT<=0){P.swT=FILTER.scan;P.sw=eaterK(P).filter>0?swarmNear(P.pos,FILTER.see):null;}filterIntake(P,dt);} // the player's nearest swarm within FILTER.see, for the readout and the intake
 // ---------- the drifters eat what they sting (v11.233; BEHAVIOUR §3g; DRIFTERS.md: "small swimmers and plankton stung on contact and hauled to a
 // mouth") ----------
-// No eyes, no intent: a drifter takes what touches it. A body small enough to haul (no longer than DRIFT.take × its size; by its own length since v11.504,
+// No eyes, no intent: a drifter takes what touches it. A body small enough to haul (no longer than DRIFT.take × its size; by its own length since v11.505,
 // where it was by the number in DEFS, which put a 1.4 m needle under a 1.4 m bell's half) that touches the bell (its reach and the
 // body's half size) or a sailer's line (def.lines of a simulated line point) is held at a chance of DRIFT.p a scan (DRIFT.scan s; a fish brushes a jelly
 // and gets away more often than not): paralysed and drawn to its mouth under the bell or the float for DRIFT.haul s, then eaten whole; DRIFT.full s it
@@ -18211,7 +18211,7 @@ function updateCreatures(dt0){
     if(dp>360&&dp>c.lodFar){c.g.visible=false;continue;} // the big ones keep swimming as far as they are drawn
     // past c.stepR (the old fixed 150: past the near LOD of anything under 25 m) a creature moves every other frame with the two
     // frames' time: the roster tripled the population (v10.7) and most of it is small things far off in the fog
-    let dt=dt0;if(dp>c.stepR){c.accT+=dt0;if((frameNo+c.par)&(dp>c.lodFar&&d.role==='boid'?SCHOOL.far:1))continue;dt=c.accT;c.accT=0;} // SCHOOL.far (v11.504): a fish too far off to be drawn, every eighth frame
+    let dt=dt0;if(dp>c.stepR){c.accT+=dt0;if((frameNo+c.par)&(dp>c.lodFar&&d.role==='boid'?SCHOOL.far:1))continue;dt=c.accT;c.accT=0;} // SCHOOL.far (v11.505): a fish too far off to be drawn, every eighth frame
     // the medium, as for the player: sub is the submerged fraction. Steering only works in the water.
     const R=d.size*0.4,sub=c.pos.y+R<TIDE-TIDE_A1-WAVE_AMP*2?1:clamp((waveH(c.pos.x,c.pos.z)-(c.pos.y-R))/(2*R),0,1),vx0=c.vel.x,vy0=c.vel.y,vz0=c.vel.z;c.sub=sub; // the wave is only read near the surface: a thousand creatures a frame
     if(d.thermF!==undefined&&t>=c.thmT)thermTick(c); // v11.231: a slowblood's warmth, once a second (THERM)
@@ -23709,7 +23709,7 @@ function meetsNow(o,W,b){if(W.rig){const T=WPN.whips.out*W.K*0.75,vx=(b.vel.x-o.
 // folded claws are raised or lowered while they are cocked (WPN.fold.lift rad/s), and once they are off they go where they were aimed: a trap lies still and what it is after goes by over it, and a walker's body keeps to the
 // ground under it. A hunter's to what it is after; the player's to where the player looks
 function foldAim(o,W,b,dt){let to=0;if(b){bodyPointNear(b,localToWorld(o,[0,W.sy,W.sz],T4),T2);T2.addScaledVector(b.vel,WPN.fold.out*W.K*0.6);worldToLocal(o,T2,GA);to=Math.atan2(W.sy-GA[1],Math.max(0.05,GA[2]-W.sz));}else to=o.bpitch-o.pitch;to=clamp(to,FLIM[0][0]-0.4,FLIM[0][1]);const v=WPN.fold.lift*dt;for(let i=0;i<2;i++)W.q[i*3]=W.q0[i*3]+=clamp(to-W.q[i*3],-v,v);wpnTurn(W);}
-// the player's: what is small enough to eat and before them, within WPN.fold.sees rad of the way they point, they go up or down to meet by themselves (v11.504), as a mantis's do; else they point where you look
+// the player's: what is small enough to eat and before them, within WPN.fold.sees rad of the way they point, they go up or down to meet by themselves (v11.505), as a mantis's do; else they point where you look
 function foldSees(P,W){let best=null,bd=1e9;const at=localToWorld(P,[0,W.sy,W.sz],T4),f=T3.set(0,0,1).applyQuaternion(P.g.quaternion);for(const b of bodies){if(b===P||!b.alive||!gulps(b))continue;const dx=b.pos.x-at.x,dy=b.pos.y-at.y,dz=b.pos.z-at.z,d=len3(dx,dy,dz);if(d<bd&&d<W.far+1&&(dx*f.x+dy*f.y+dz*f.z)>Math.cos(WPN.fold.sees)*d){bd=d;best=b;}}return best;}
 function foldUp(W,k){const y=WA[k+1]-W.sy,z=WA[k+2]-W.sz,c=Math.cos(W.q[0]),n=Math.sin(W.q[0]);WA[k+1]=W.sy+y*c-z*n;WA[k+2]=W.sz+y*n+z*c;} // a point of the path as they are raised now
 // ---------- the step ----------
@@ -23728,7 +23728,7 @@ function wpnHalt(o,W,i,b,dt){const p1=W.p[i],p0=Math.max(0,p1-dt/W.T);for(let k=
 // a hunter's: drawn through its tell, held drawn through its rush until they would meet the prey, shut on it or on water, and back (creatures_ai.js updateHunter has the rush and the miss)
 function wpnHunter(c,W,dt){const K=WPN[W.style],tg=c.target;if(c.g.position.x!==c.pos.x||c.g.position.y!==c.pos.y||c.g.position.z!==c.pos.z){c.g.position.copy(c.pos);}c.g.updateMatrix();
   const done=wpnTick(W,dt);wpnPlace(c,W);if(W.ph===5&&done&&W.style!=='spears'){W.ph=0;return;} // carried again: its anim has it (weaponsStep)
-  if(W.ph===2&&tg&&W.style==='fold')foldAim(c,W,tg,dt); // v11.504: every one that has them (a trap's to v11.504): a 35 cm fish goes by over a claw or under it
+  if(W.ph===2&&tg&&W.style==='fold')foldAim(c,W,tg,dt); // v11.505: every one that has them (a trap's to v11.505): a 35 cm fish goes by over a claw or under it
   if(W.ph===1&&done)wpnGo(W,2,1);
   if(W.head){const ram=W.style==='ram';if(W.ph===2&&c.strikeT>0&&tg&&!W.hit&&tg.alive!==false&&c.pos.distanceTo(tg.pos)<W.far+bodyExt(tg).hitB+1&&wpnSweep(c,W,0,tg,dt,false)&&(!ram||ramMeets(c,W,tg)>=WPN.felt)){W.hit=1;c.bit=true;c.face=null;if(ram)landBite(c,tg,WH);else landBite(c,tg);wpnGo(W,4,K.stay);}else if(W.ph===2&&c.strikeT<=0&&c.tellT<=0||W.ph===4&&done)wpnGo(W,5,K.back);W.vx=c.vel.x;W.vy=c.vel.y;W.vz=c.vel.z;return;}
   if(W.ph===2&&W.side>0&&tg&&c.strikeT>c.def.strike.dur*0.5+WPN.rush)wpnAim(c,W,tg,c.def.strike.speed,c.strikeP); // a point's is kept on the prey for the first of the rush: a turn after that is a dodge
