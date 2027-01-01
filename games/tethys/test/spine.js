@@ -6,7 +6,7 @@
 //   still     every handle picked up and put down where it was, and fattened by 1: the very body, the spec's core unchanged
 //   add       a knot put in between every two chained knots leaves the body where it was (its bounds within 1e-5), and taken out again, the very body
 //   edits     the middle knot fattened 1.5 and raised, the last pulled out: the body changes, nothing is NaN, the mass does not fall when it fattens
-//   grow      a trunk's and the arches' back knot pulled out a step at a time grows plates at their pitch (a drag's small steps once crept the pitch)
+//   grow      a plated body's, a trunk's and the arches' back knot pulled out a step at a time grows plates at their pitch (a drag's small steps once crept the pitch)
 //   bend      (v11.246.1) a knot of every species dragged far up stops at its clade's extreme bend (SPINE_BEND.x), and a bend past the believable
 //             band (b) is in derive's plausible list
 //   form      (v11.247) the shape's drag: every species of the roster at 1, so its speed is its own; a bulge put in a fish's back, its tail
@@ -67,8 +67,10 @@ for(const id in X.SPECS){const sp0=X.SPECS[id],base=sig(sp0),S=X.spineOf(sp0);if
   if(mid.move.indexOf('y')>=0){const sp=J(sp0);X.spineMove(sp,mi,mid.y+0.3*(base.hi[1]-base.lo[1]),mid.z);const s=sig(sp);if(same(s,base))fail(id,'raised: nothing changed');if(s.nan)fail(id,'raised: NaN');C.edits++;}
   const e=Ch.filter(q=>q.move).slice(-1)[0];if(e){const sp=J(sp0),i=S.H.indexOf(e),L=base.hi[2]-base.lo[2];X.spineMove(sp,i,e.y+(ax==='y'?0.2*L:0),ax==='z'?e.z+0.2*L:e.z);const s=sig(sp);if(same(s,base))fail(id,'pulled: nothing changed');if(s.nan)fail(id,'pulled: NaN');C.edits++;}}
 // ---------- grow: a back knot pulled out in small steps grows plates at their pitch ----------
-for(const id of ['sickle','tread']){const sp=J(X.SPECS[id]),S=X.spineOf(sp),i=S.H.findIndex(h=>h.role==='k'),n0=X.fillSpec(sp).core.n,L0=X.fillSpec(sp).core.L;let z=S.H[i].z;
-  for(let k=0;k<40;k++){z-=0.1;X.spineMove(sp,i,S.H[i].y,z);}const c=X.fillSpec(sp).core,want=n0+Math.round(4/(id==='tread'?L0:L0/n0));
+// v11.NNN: the sickle and the tread are on plates now; the trunk's and the arches' growing is asked of the cores they had
+const WAS={trunk:{kind:'trunk',L:9.5,n:8,w0:1.5,w1:0.6,h0:2.0,h1:0.8,hw:1.8,hh:1.8,hl:1.9,beat:[1.6,0.8]},arches:{kind:'arches',n:8,z0:5.0,L:1.7,w0:5.0,w1:2.4,h0:1.35,h1:0.75,y:-0.35,segs:12,alt:true,hR:2.9,hsy:0.42,hsz:0.75,hy:-0.15,hz:5.4,tR:1.2,tsy:0.5,tsz:0.9,ty:-0.6,tz:-8.7,beat:[1.4,0.6]}};
+for(const id of ['sickle','tread','trunk','arches']){const sp=J(X.SPECS[id]||{id:id,clade:'hingeshells',size:5,s:1,coat:'sickle',core:WAS[id],parts:[{kind:'mouth',style:'plates'}]}),S=X.spineOf(sp),i=S.H.findIndex(h=>h.role==='k'),c0=X.fillSpec(sp).core,n0=c0.n,L0=c0.L;let z=S.H[i].z;
+  for(let k=0;k<40;k++){z-=0.1;X.spineMove(sp,i,S.H[i].y,z);}const c=X.fillSpec(sp).core,want=n0+Math.round(4/(c0.kind==='plated'?(c0.z1-c0.z2)/n0:id==='arches'?L0:L0/n0));
   if(Math.abs(c.n-want)>1)fail(id,'pulled 4 m out by 0.1 m steps: '+n0+' plates became '+c.n+', not about '+want);C.grow++;}
 // ---------- bend: the clade's extreme is a wall, its believable band a warning ----------
 for(const id in X.SPECS){const sp=J(X.SPECS[id]),S=X.spineOf(sp),ax=X.spineAxis(S);if(ax==='y')continue;const Ch=S.H.filter(q=>q.chain),m=Ch[Math.floor(Ch.length/2)];

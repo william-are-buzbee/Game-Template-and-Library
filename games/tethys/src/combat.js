@@ -72,7 +72,7 @@ const EDGE_K={
 };
 // τ by covering: cut is N per m of radius against F × σ; crush is N per m² against F. skin: the ringmouths', the drifters', a fin or a tail, the moult's; hide:
 // the slowbloods' scratchy integument; plate: the chevron rows fused (the crusher, the stone), the hingeshells' armour; shell: the coiled shell, the big valves
-const COVER_T={skin:{cut:25e3,crush:20e3},hide:{cut:100e3,crush:50e3},plate:{cut:1200e3,crush:150e3},shell:{cut:4000e3,crush:200e3}};
+const COVER_T={skin:{cut:25e3,crush:20e3},hide:{cut:100e3,crush:50e3},plate:{cut:1800e3,crush:150e3},shell:{cut:4000e3,crush:200e3}};
 function edgeOf(o){return (o.b&&o.b.edge)||null;}
 function coverAt(o,i){if(o===player){if(player.soft)return 'skin';if(player.shut)return 'shell';}const C=o.b&&o.b.cover;return C&&C.length?(C[i]||C[0]):'skin';} // the player's state first (v11.75–76): through the moult it is skin to every edge, as the world's soft body is (creatures_ai.js spawn); shut, its valves are shell over everything
 // the verdict as a ratio: a's edge against b's covering at capsule ci — 1 and over is through. immortals (hp ≥ 1e8) and a withdrawn shell take nothing
@@ -98,7 +98,7 @@ const SHAKE={amp:0.44,hz:1.6,ref:9,saw:1.5,sawMax:3};
 const TUG={hz:0.51,part:0.55,beats:2,yaw:0.46,back:2.4,ease:7}; // hz: cycles a second (the roll's own, so what the saw gets through it does when it did); part: the share of one that is the shake, of so many beats to ±yaw rad; back m/s: what the haul eases to, at ease a second
 // the claws' pull (§10.4–5): a claws hold on a limb (a part with its own capsule) backs off at back of its speed; the limb tears at its root when the pull — the claw's
 // own force, or the struggle's if that is more — passes the root's strength τ × r² (root: N/m², skin and tendon at a few MPa) for t seconds' worth. The sickle
-// (1.26 MN) takes the finback's tail (375 kN) in half a second, the lash (0.42 MN) in ten, the trap and the hood never
+// (1.26 MN to v11.NNN, at 12 m; 0.45 at 8.5) takes the finback's tail (375 kN) in six seconds, and the lash, the trap and the hood never
 const PULL={root:6e6,t:1,back:0.5};
 // the swallow (§10.4): base + k × (the held's length ÷ the swallower's) seconds (the ridge on the finback 2.3 s, the stone 6.8), the held drawn into the mouth by
 // draw of its length with the grip × grip; the death seen coming. One that tears free keeps its wounds

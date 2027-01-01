@@ -47,7 +47,7 @@ for(const id in FIXED){const C=X.CLADES.find(c=>c.id===id),o=FIXED[id];if(!C){ch
 const sick=JSON.parse(JSON.stringify(X.SPECS.sickle));sick.id='mine';
 const Cs=X.playerClade(sick),st=X.statsOf(sick);
 check(Cs.speed===st.speed&&Cs.turn===st.turn&&Cs.accel===st.accel&&Math.abs(Cs.mass-st.mass*1000)<1,'a hingeshell spec: speed '+Cs.speed+' turn '+Cs.turn+' accel '+Cs.accel+' off derive, mass '+Cs.mass);
-check(Cs.ability==='shut'&&!Cs.venom&&Cs.abilities.join()==='shut','the sickle\'s parts give it the valves\' shut and nothing else, and its row no venom (v11.75)');
+check(Cs.ability==='shut'&&!Cs.venom&&Cs.abilities.join()==='shut','the sickle\'s plates give it the shut and nothing else, and its row no venom (v11.75)');
 // ---- 3. the save: the spec on the record, back as it went; a version 1 record's clade id as its preset ----
 X.startNew(Cs);X.saveRefresh();
 const rec=X.rec(X.curSave.id);
@@ -258,7 +258,7 @@ const Cf=X.player.clade;check(['speed','accel','turn','mass','bite','cam','sprin
   fin.parts.splice(tl,1);check(X.abilitiesOf(fin).join()==='','and without the tail it has nothing');fin.parts.push({kind:'tail',style:'stub'});check(X.abilitiesOf(fin).join()==='','a stub is no tail');
   const soft=copy(X.SPECS.arrow);check(X.abilitiesOf(soft).join()==='ink','the soft-arm\'s mantle is its ink');soft.core={kind:'coilbody',R:0.46,beat:[2,1]};check(X.abilitiesOf(soft).join()==='','on a coiled body without a shell it has none');
   soft.parts.push({kind:'shell',style:'coil',R1:1.0});check(X.abilitiesOf(soft).join()==='withdraw','with a shell wide enough to hide in it withdraws');soft.parts[soft.parts.length-1].R1=0.3;check(X.abilitiesOf(soft).join()==='','a shell narrower than the body is no hiding place');
-  const sick=copy(X.SPECS.sickle);check(X.abilitiesOf(sick).join()==='shut','the sickle\'s valves shut');sick.parts=sick.parts.filter(p=>p.kind!=='valves');check(X.abilitiesOf(sick).join()==='','without them, nothing');
+  const sick=copy(X.SPECS.sickle);check(X.abilitiesOf(sick).join()==='shut','the sickle shuts by its plates, with no valves on it (v11.NNN)');const hd=copy(X.SPECS.scuttle);check(X.abilitiesOf(hd).join()==='shut','the scuttle by its valves');hd.parts=hd.parts.filter(p=>p.kind!=='valves');check(X.abilitiesOf(hd).join()==='','without them, nothing');
   const ram=copy(X.SPECS.ram);check(X.abilitiesOf(ram).join()==='ram,shut'&&X.playerClade(ram).ability==='ram','the ram has the blow and the valves: '+X.abilitiesOf(ram).join(', ')+' — Q is the first');
   check(X.abilitiesOf(copy(X.SPECS.rasp)).join()==='withdraw'&&X.abilitiesOf(copy(X.SPECS.lurker)).join()===''&&X.abilitiesOf(copy(X.SPECS.darter)).join()==='stun','the rasp withdraws into its shell, the lurker (no shell) has nothing, a darter\'s tail is a stun');
   // the list: the roster's players first, and what has been seen; never a drifter
@@ -286,12 +286,12 @@ const Cf=X.player.clade;check(['speed','accel','turn','mass','bite','cam','sprin
   for(const id of ['arrow','needle','hose']){const C=X.founderClade(id);X.startNew(C);const p0=P.pos.clone();X.keys.KeyW=true;X.keys.ShiftLeft=true;__step(240);X.keys.KeyW=false;X.keys.ShiftLeft=false;
     check(X.mode==='play'&&!P.dead&&P.pos.distanceTo(p0)>20&&P.clade.spec.founder===id,'a new game as the '+id+' ('+C.spec.clade+'): four seconds of sprint took it '+P.pos.distanceTo(p0).toFixed(0)+' m, speed '+C.speed+(C.sprint?' × '+C.sprint:'')+(C.jetImp?', kick '+C.jetImp:''));}
   // the record: continue brings the founder back as itself
-  X.saveRefresh();const rec=X.rec(X.curSave.id);X.startFrom(rec);check(P.clade.founder==='hose'&&P.clade.ability==='shut'&&P.clade.spec.founder==='hose','continued: the hose again, with its valves\' shut');
+  X.saveRefresh();const rec=X.rec(X.curSave.id);X.startFrom(rec);check(P.clade.founder==='hose'&&P.clade.ability==='shut'&&P.clade.spec.founder==='hose','continued: the hose again, with its shut');
   // a grazer founder: no stomach on the model, a clutch costs nothing of it
   const gz=X.founderClade('grazer');X.startNew(gz);__step(30);check(P.hunger===0&&global.__cv.fuel(gz.spec)===0&&global.__cv.hline().indexOf('no stomach on the model')===0,'a grazer founder runs no hunger clock (the world\'s grazers have none) and its clutch takes nothing from a stomach the model has not got: "'+global.__cv.hline().slice(0,60)+'…"');
   // shut: the covering shell over everything while Q is held, the body still; soft (v11.76) is skin
   X.startNew(X.founderClade('lash'));const h=L.groundAt(P.pos.x,P.pos.z);P.pos.y=h+3;P.vel.set(0,0,0);__step(2);
-  check(global.__cb.coverAt(P,0)==='plate'&&global.__cb.coverAt(P,1)==='plate','the lash\'s covering is plate (its valves are small)');
+  check(global.__cb.coverAt(P,0)==='plate'&&global.__cb.coverAt(P,1)==='plate','the lash\'s covering is plate');
   X.keys.KeyQ=true;X.keys.KeyW=true;__step(30);check(P.shut===true&&global.__cb.coverAt(P,0)==='shell'&&P.vel.length()<0.5,'Q held: shut — shell to every edge, and still ('+P.vel.length().toFixed(2)+' m/s with w down)');
   X.keys.KeyQ=false;X.keys.KeyW=false;__step(2);check(P.shut===false&&global.__cb.coverAt(P,0)==='plate','Q up: open again');
   P.soft=true;check(global.__cb.coverAt(P,0)==='skin','soft: skin to every edge');P.soft=false;

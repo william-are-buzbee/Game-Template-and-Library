@@ -80,7 +80,7 @@ function bodyPose(o,dt,yaw){
   // cannot lag the way a chain does, so its builder swings it at its root by these instead. Eased, or a part would jitter with the frame's own noise
   o.turnV=(o.turnV||0)+(rate-(o.turnV||0))*(1-Math.exp(-8*dt));o.accV=(o.accV||0)+(acc-(o.accV||0))*(1-Math.exp(-6*dt));
   const strike=(o.st&&o.st.strike)||(o===player&&o.hold)?1:0;
-  const has=o!==player&&!!o.hold,sqT=has?0:clamp(acc*POSE_K.sq,-0.1,POSE_K.sqMax)+strike*POSE_K.strike+(o.snapT>0?POSE_K.snap:0); // has (v11.486): the stretch is the lunge's, and is over when an animal has hold: its grip is where its mouth is unstretched
+  const has=o!==player&&!!o.hold,sqT=has||b.F&&b.F.plates?0:clamp(acc*POSE_K.sq,-0.1,POSE_K.sqMax)+strike*POSE_K.strike+(o.snapT>0?POSE_K.snap:0); // has (v11.486): the stretch is the lunge's, and is over when an animal has hold: its grip is where its mouth is unstretched
   const s0=o.sq||0;o.sq=s0+(sqT-s0)*(1-Math.exp(-(has?16:9)*dt));
   const rigged=!!(b.rigs&&b.rigs.length),cap=rigged?POSE_K.bankRig:POSE_K.bankMax;let rollT=clamp(-POSE_K.bank*rate*spd,-cap,cap)+(o.rollBias||0); // rollBias (v11.78): a walker's lean into the side slope (player.js)
   if(o===player&&o.fl.on)rollT=o.fl.bank; // v11.371: a flyer's roll is its bank (flight.js); right side down positive, as the frame's z turn is

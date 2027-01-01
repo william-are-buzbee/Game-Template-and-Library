@@ -21,7 +21,7 @@ const GRAMMAR = {
     eye: 'black, set in the skin: a collar, and a hunter\'s cluster forward'
   },
   slowbloods: {cores: ['lathe', 'chain'], req: ['eyes:ring', 'mouth', 'tail'], density: 1.06, shell: 1.6, eye: 'black, set in the skin: six round the head, a hunter\'s pair forward'},
-  hingeshells: {cores: ['trunk', 'shield', 'bean', 'arches'], req: ['mouth'], density: 1.12, shell: 1.8, eye: 'black, in the shell\'s rim or the end of a stalk', moult: true}, // moult (v11.66, PLANET): the clade sheds its exoskeleton — a soft state and a shed carapace (creatures_ai.js MOULT)
+  hingeshells: {cores: ['plated', 'trunk', 'shield', 'bean', 'arches'], req: ['mouth'], density: 1.12, shell: 1.8, eye: 'black, in the shell\'s rim or the end of a stalk', moult: true}, // moult (v11.66, PLANET): the clade sheds its exoskeleton — a soft state and a shed carapace (creatures_ai.js MOULT)
   // the drifters (DRIFTERS.md, v11.16; in the lab since v11.25): the ring kept radial and hung with stinging arms, no eyes, no mouth
   // parts — the bell pulses, the float sails; translucent (spec.mat 'glass')
   drifters: {cores: ['bell', 'float'], req: ['arms'], density: 1.01, shell: 1, eye: 'none'}
@@ -550,6 +550,22 @@ const CORES = {
         jet: false
       };
     }
+  },
+  // hingeshells (v11.NNN): a shield and n arched plates that lap, on a soft trunk (plated.js, which says what it is)
+  plated: {
+    clade: 'hingeshells',
+    light: true, // a far body of its own, of few faces (farForm)
+    params: {
+      out: {label: 'outline', k: 'l', d: [[-2.9, 0.05, 0.05, 0.05, 0.04], [-1.5, 0.18, 0.16, 0.13, 0.02], [0, 0.25, 0.26, 0.19, 0], [1, 0.24, 0.25, 0.18, 0], [1.75, 0.06, 0.04, 0.03, -0.04]]}, // rows [z, half width, half height up and down from the middle, the middle's height], back to front
+      form: {label: 'shield', k: 's', opts: ['shield', 'brow'], d: 'shield'},
+      n: {label: 'plates', k: 'n', b: [5, 15], x: [3, 20], d: 9},
+      z1: {label: 'shield back to', k: 'k', b: [-1, 4], x: [-6, 8], d: c => lerp(c.out[0][0], c.out[c.out.length - 1][0], 0.7)},
+      z2: {label: 'plates back to', k: 'k', b: [-9, 0], x: [-20, 2], d: c => lerp(c.out[0][0], c.out[c.out.length - 1][0], 0.05)},
+      edge: {label: 'edges and gaps', k: 'k', b: [0.05, 2.5], x: [0.02, 5], d: c => (c.out[c.out.length - 1][0] - c.out[0][0]) * 0.13},
+      cl: {label: 'tail end', k: 'k', b: [0.02, 1], x: [0, 3], d: c => c.edge * 0.35},
+      bend: {label: 'bows', unit: '°', k: 'k', b: [5, 35], x: [0, 60], d: 18}
+    },
+    build: (ctx, c) => platedCore(ctx, c)
   },
   // ---------- v11.25: the cores of the species that were hand builders ----------
   // ringmouths, the deep line (buildPall, buildVeil): a sac — a mantle ellipsoid (or a lathe profile) and a collar ellipsoid in front
@@ -1262,6 +1278,23 @@ const SPINE = {
       return keys;
     }
   },
+  // a hingeshell's plates (v11.NNN): its outline's own rows. The hind one pulled back grows plates at their pitch; what is before the plates' front is the shield, which carries the head's parts and is not bent
+  plated: {
+    free: 0.25, // its middle line is not straight as it stands (the head hangs, the tail is carried high): a rise of this share of its girth is its own, and costs nothing (spineForm)
+    knots: c => c.out.map((r, i, a) => ({z: r[0], y: r[4] + (r[2] - r[3]) / 2, w: r[1], h: (r[2] + r[3]) / 2, role: 'k', move: r[0] > c.z1 ? 'z' : 'yz', size: 'wh', chain: true, del: i > 0 && i < a.length - 1 && a.length > 4, src: i})),
+    set: (c, H) => {
+      const old = c.out, out = H.filter(h => h.role === 'k').sort((a, b) => a.z - b.z).map(h => {
+        const o = h.src !== undefined ? old[h.src] : null;
+        if (!o) return pltRow(old, h.z); // a knot put in lies on the outline as it is
+        const h0 = (o[2] + o[3]) / 2, y0 = o[4] + (o[2] - o[3]) / 2, k = spKeep(h0, h.h) === h0 ? 1 : h.h / h0, up = o[2] * k, dn = o[3] * k;
+        return [spKeep(o[0], h.z), spKeep(o[1], h.w), up, dn, k === 1 && spKeep(y0, h.y) === y0 ? o[4] : h.y - (up - dn) / 2];
+      });
+      const dz = out[0][0] - old[0][0];
+      if (dz) {const was = (c.z1 - c.z2) / c.n, pitch = c.pitch && Math.abs(c.pitch - was) < was * 0.5 ? c.pitch : was; c.z2 = Math.min(c.z1 - 0.2, c.z2 + dz); c.n = clamp(Math.round((c.z1 - c.z2) / pitch), 3, 20); c.pitch = pitch;}
+      c.out = out;
+      return dz ? ['out', 'z2', 'n', 'pitch'] : ['out'];
+    }
+  },
   arches: {
     knots: c => {
       const zf = c.z0 - c.L / 2, zb = c.z0 - (c.n - 0.5) * c.L, H = [pieceH('tail', c.tz, c.ty, c.tR, c.tR * c.tsy)];
@@ -1378,7 +1411,7 @@ function spineBend(H, ax) {
 //   rear   how far behind rearFree of the way back the widest girth is, as a share of the length — a fat rear
 // Speed goes as drag^-0.35 (DERIVE_K.tdExp): a form of 1.3 is ×0.91 of the speed. Numbers chosen, not measured: the person's to tune.
 const SPINE_FORM = {lump: 0.5, crook: 0.5, rear: 1.5, rearFree: 0.6};
-function spineForm(H, ax) {
+function spineForm(H, ax, free) { // free: the rise of its middle line that is the kind's own (SPINE.plated)
   const C = H.filter(h => h.chain).sort((a, b) => a[ax] - b[ax]), out = {form: 1, lump: 0, crook: 0, rear: 0};
   if (C.length < 2) return out;
   const g = C.map(h => Math.sqrt(Math.max(0, h.w) * Math.max(0, h.h)));
@@ -1389,7 +1422,7 @@ function spineForm(H, ax) {
   out.lump = lump > 1e-6 ? lump : 0;
   if (ax === 'z') {
     for (const h of C) {ylo = Math.min(ylo, h.y); yhi = Math.max(yhi, h.y);}
-    const crook = (yhi - ylo) / (2 * gm), span = C[C.length - 1].z - C[0].z, back = span > 0 ? (C[C.length - 1].z - C[im].z) / span : 0; // ascending z: the nose last
+    const crook = (yhi - ylo) / (2 * gm) - (free || 0), span = C[C.length - 1].z - C[0].z, back = span > 0 ? (C[C.length - 1].z - C[im].z) / span : 0; // ascending z: the nose last
     out.crook = crook > 1e-6 ? crook : 0;
     out.rear = back > SPINE_FORM.rearFree + 1e-6 ? back - SPINE_FORM.rearFree : 0;
   }
@@ -1941,7 +1974,7 @@ function eyesIn(P, S) { // every eye on the list P that is not a stalk's, set in
     }
     done.push({x: x, y: y, z: z, c: c, n: n, k: k, up: up});
     p.m.compose(V3(c[0], c[1], c[2]), new THREE.Quaternion().setFromUnitVectors(V3(0, 1, 0), V3(n[0], n[1], n[2])), V3(k, k, k));
-    const by = S.by[i], h = smooth(-0.45, 0.45, triN(T, i * 9)[1]), top = by.c, bot = by.c2 || top; // the colour merge gives the skin there
+    const by = S.by[i], h = smooth(-0.45, 0.45, triN(T, i * 9)[1]), top = by.lip || by.c, bot = by.lip || by.c2 || top; // the colour merge gives the skin there, or the one the piece says where its faces have their own (plated.js)
     eyeTint(p, [lerp(bot[0], top[0], h), lerp(bot[1], top[1], h), lerp(bot[2], top[2], h)], null);
   }
 }
@@ -2261,11 +2294,13 @@ const PARTS = {
       under:{clades:['hingeshells'],params:['n','x','y','z','size','snap']},
       valve:{clades:['hingeshells'],params:['vs','vs2','vx','vy','vf','vb']},
       arc:{clades:['hingeshells'],params:['n','x','r','y','z','arc','size','snap']},
-      rows:{clades:['hingeshells'],params:['n','rows','x','y','z','dy','dz','size','size2','snap']}
+      rows:{clades:['hingeshells'],params:['n','rows','x','y','z','dy','dz','size','size2','snap']},
+      side:{clades:['hingeshells'],cores:['plated'],params:['n','z','dz','f','df','size','size2']}, // v11.NNN: in the shield's edge, n a side
+      front:{clades:['hingeshells'],cores:['plated'],params:['n','x','r','y','z','arc','drop','size']} // a row across the front, under a brow
     },
     cost: 2,
     params: {
-      n: {label: 'count', k: 'n', b: (F, p) => (p.style === 'stalks' ? [1, 3] : p.style === 'rows' ? [2, 6] : [3, 12]), x: [1, 24], d: (F, p) => (p.style === 'stalks' ? 1 : p.style === 'rim' ? 5 : p.style === 'under' || p.style === 'rows' ? 4 : p.style === 'arc' ? 7 : 8)},
+      n: {label: 'count', k: 'n', b: (F, p) => (p.style === 'stalks' || p.style === 'side' ? [1, 3] : p.style === 'rows' ? [2, 6] : [3, 12]), x: [1, 24], d: (F, p) => (p.style === 'stalks' ? 1 : p.style === 'rim' ? 5 : p.style === 'under' || p.style === 'rows' ? 4 : p.style === 'arc' ? 7 : 8)},
       z: {
         label: 'z (fore–aft)',
         k: 'z',
@@ -2330,6 +2365,9 @@ const PARTS = {
       sweep: {label: 'sweep back', k: 'k', b: [0, 1], x: [-1, 2], d: 0.5},
       arc: {label: 'arc', unit: '°', k: 'k', b: [20, 90], x: [5, 180], d: 60},
       snap: {label: 'snap to the body', k: 'b', d: true},
+      f: {label: 'round', unit: '°', k: 'k', b: [60, 110], x: [0, 180], d: 88}, // the plated body's (v11.NNN): degrees round from its back
+      df: {label: 'step round', unit: '°', k: 'k', b: [-10, 20], x: [-60, 60], d: 4},
+      drop: {label: 'drop at the ends', k: 'len', b: [0, 0.3], x: [-1, 1], d: F => (F.H ? F.H.h * 0.15 : 0)},
       // v11.25: stalks that rise on the tell (the trap: rise m, their own mesh), the stalk's thickness over the eye and its colour;
       // arc: n eyes on an arc round the head's rim (the scuttle, the tread) — x and r its half-axes, sweep the half-angle in degrees;
       // rows: rows of n across the face (the hook's eight in two rows, the picker's pair), dy/dz between rows, size2 the lower row's
@@ -2354,6 +2392,7 @@ const PARTS = {
         F = ctx.F,
         st = p.style;
       if (ctx.far) return {}; // too small to be seen from where the far bake is
+      if (st === 'side' || st === 'front') {platedEyes(ctx, p); return {};}
       // every eye is parts.js eye(), put about where it belongs and set into the skin there once the body is whole (eyesIn, v11.480)
       const at = (x, y, z, dx, dy, dz, r, f) => eye(P, ctx, x, y, z, dx, dy, dz, r, f);
       if (st === 'collar') for (let i = 0; i < p.n; i++) {const a = ((i + 0.5) / p.n) * TAU, c = Math.cos(a), v = Math.sin(a); at(c * p.R, (p.y0 || 0) + v * p.R * (p.sy || 1), p.z, c, v * (p.sy || 1), 0.3, p.r);}
@@ -2557,6 +2596,7 @@ const PARTS = {
           reach: L
         };
       }
+      if (st === 'plates' && F.plates) return platedMouth(ctx, p);
       if (st === 'plates') {
         const H = F.H,
           R = p.R,
@@ -3387,6 +3427,7 @@ const PARTS = {
       sieve: {label: 'sieves the water', k: 'b', d: false} // v11.85 (PLANKTON §11): a comb held into the current is a filter feeder's sieve (the ram); off, the hingeshells' mouth combs rake the floor or comb a wound (the tread, the cinder, the lash) and feed no stomach from a swarm
     },
     build: (ctx, p) => {
+      if (ctx.F.plates) return platedComb(ctx, p);
       let y = p.y;
       if (p.snap && ctx.top) {
         const t = ctx.top(0, p.z);
@@ -3440,6 +3481,7 @@ const PARTS = {
       pl: {label: 'plate length', k: 'len', b: [0.02, 0.2], x: [0.005, 0.6], d: F => F.w1 * 0.9}
     },
     build: (ctx, p) => {
+      if (ctx.F.plates && (p.style === 'plates' || p.style === 'spine')) return platedTail(ctx, p);
       const P = ctx.P,
         pal = ctx.pal,
         F = ctx.F,
@@ -3504,12 +3546,13 @@ const PARTS = {
       hang:{clades:['hingeshells'],params:['n','x','y','z','dz','kx','ky','kz','fx','fy','fz','kzk','fzk','wl','hook','wob','swing','drop']},
       rock:{clades:['hingeshells'],params:['n','x','y','z','dz','ll','wl','th','splay','yaw','amp','k0','sk']},
       march:{clades:['hingeshells'],params:['n','z','dz','kx','ky','fx','floor','inset','wl','amp','k0','sk','lift','step','side']},
-      swim:{clades:['hingeshells'],params:['n','x','y','z','dz','ll','wl','th','splay']}
+      swim:{clades:['hingeshells'],params:['n','x','y','z','dz','ll','wl','th','splay']},
+      tread:{clades:['hingeshells'],cores:['plated'],params:['n','z','dz','f','tuck','hy','kx','ky','fx','floor','wl','stride','lift','duty','pace','step','side']} // v11.NNN: a pair to a plate, thigh and shin, each foot on the ground while the body goes over it (plated.js)
     },
     cost: 3,
     paired: true,
     params: {
-      n: {label: 'pairs', k: 'n', b: [1, 8], x: [1, 12], d: (F, p) => (p.style === 'march' ? 7 : p.style === 'walk' || p.style === 'swim' || p.style === 'placed' ? 4 : p.style === 'hang' || p.style === 'rock' ? 3 : 2)},
+      n: {label: 'pairs', k: 'n', b: (F, p) => (p.style === 'tread' ? [4, 14] : [1, 8]), x: [1, 16], d: (F, p) => (p.style === 'march' ? 7 : p.style === 'walk' || p.style === 'swim' || p.style === 'placed' ? 4 : p.style === 'hang' || p.style === 'rock' ? 3 : 2)},
       z: {label: 'z (fore–aft)', k: 'z', b: [-1.2, 1], x: [-4, 4], d: (F, p) => (p.style === 'rear' ? F.z1 + 0.6 : F.z0 - F.LT * 0.15)},
       dz: {label: 'spacing', k: 'len', b: [-0.4, 0.4], x: [-2, 2], d: (F, p) => (p.style === 'rear' ? 0.8 : -F.LT * 0.2)},
       len: {label: 'length', k: 'k', b: [0.5, 2], x: [0.2, 4], d: 1},
@@ -3536,7 +3579,7 @@ const PARTS = {
       sk: {label: 'speed gain', k: 'k', b: [0.2, 1], x: [0, 3], d: (F, p) => (p.style === 'rock' ? 0.6 : p.style === 'march' ? 0.7 : 0.8)},
       lift: {label: 'lift', k: 'len', b: [0, 0.1], x: [0, 0.5], d: F => F.h0 * 0.07},
       step: {label: 'step phase', k: 'k', b: [0.3, 1.5], x: [0, 3.2], d: 0.9},
-      side: {label: 'side phase', k: 'k', b: [0, 1.5], x: [0, 3.2], d: 0.45},
+      side: {label: 'side phase', k: 'k', b: [0, 3.2], x: [0, 3.2], d: 0.45},
       inset: {label: 'inset', k: 'len', b: [0, 0.3], x: [-1, 1], d: F => F.w0 * 0.1},
       floor: {label: 'the floor', k: 'len', b: [-1.5, 0], x: [-4, 0], d: F => (F.cy || 0) - F.h0 * 1.4},
       th: {label: 'thickness', k: 'len', b: [0.005, 0.1], x: [0.002, 0.5], d: F => F.h0 * 0.06},
@@ -3544,9 +3587,16 @@ const PARTS = {
       yaw: {label: 'yaw', unit: '°', k: 'k', b: [0, 30], x: [-60, 60], d: 8.6},
       swing: {label: 'swing on the tell', k: 'k', b: [0, 1], x: [0, 2], d: 0.35},
       drop: {label: 'drop on the strike', k: 'k', b: [0.5, 2.5], x: [0, 3.2], d: 1.7},
-      wob: {label: 'wobble', k: 'k', b: [0, 0.2], x: [0, 0.5], d: 0.06}
+      wob: {label: 'wobble', k: 'k', b: [0, 0.2], x: [0, 0.5], d: 0.06},
+      f: {label: 'round', unit: '°', k: 'k', b: [100, 125], x: [60, 170], d: 116},
+      tuck: {label: 'tucked in', k: 'len', b: [0, 0.03], x: [0, 0.2], d: F => (F.plates ? F.plates.s * 0.14 : 0)},
+      hy: {label: 'hip up', k: 'len', b: [-0.03, 0.05], x: [-0.3, 0.3], d: F => F.h0 * 0.04},
+      stride: {label: 'stride', k: 'len', b: [0.02, 0.2], x: [0, 1], d: (F, p) => Math.abs(p.dz || 0.5) * 0.9},
+      duty: {label: 'share of it down', k: 'k', b: [0.5, 0.8], x: [0.3, 0.95], d: 0.66},
+      pace: {label: 'full steps from', unit: 'm/s', k: 'k', b: [0.1, 1], x: [0.01, 4], d: 0.5}
     },
     build: (ctx, p) => {
+      if (p.style === 'tread') return platedLegs(ctx, p);
       const F = ctx.F,
         pal = ctx.pal,
         S = p.style,
@@ -3864,11 +3914,22 @@ const PARTS = {
     reg:{
       sides:{clades:['hingeshells']},
       vertical:{clades:['hingeshells']},
-      rear:{clades:['hingeshells']}
+      rear:{clades:['hingeshells']},
+      oars:{clades:['hingeshells'],cores:['plated'],params:['np','z0','z1','f','tuck','ox','oy','oz','len','w','amp','lag','side','crest','cl','cw']} // v11.NNN: a row of hard paddles from under the plates' hems (plated.js)
     },
     cost: 4,
     paired: true,
     params: {
+      f: {label: 'round', unit: '°', k: 'k', b: [100, 125], x: [60, 170], d: 112}, // oars: where the row is, degrees round from the back
+      tuck: {label: 'tucked in', k: 'len', b: [0, 0.03], x: [0, 0.2], d: F => (F.plates ? F.plates.s * 0.1 : 0)},
+      ox: {label: 'out', k: 'k', b: [0, 1], x: [-1, 1], d: 0.52},
+      oy: {label: 'down', k: 'k', b: [0, 1], x: [-1, 1], d: 0.85},
+      oz: {label: 'back', k: 'k', b: [0, 1], x: [-1, 2], d: 0.45},
+      lag: {label: 'lag along it', unit: 'rad', k: 'k', b: [0.5, 1.5], x: [0, 3.2], d: 1.05},
+      side: {label: 'lag of a side', unit: 'rad', k: 'k', b: [0, 1.6], x: [0, 3.2], d: 0},
+      crest: {label: 'fins on the back', k: 'n', b: [0, 10], x: [0, 16], d: 0},
+      cl: {label: 'their length', k: 'len', b: [0.03, 0.2], x: [0.01, 0.5], d: F => F.h0 * 0.5},
+      cw: {label: 'their width', k: 'len', b: [0.01, 0.1], x: [0.005, 0.3], d: F => F.h0 * 0.24},
       np: {label: 'flaps a side', k: 'n', b: [5, 13], x: [3, 20], d: 9},
       z0: {label: 'first z', k: 'z', b: [-1, 2], x: [-4, 6], d: (F, p) => (p.style === 'rear' ? F.z0 - F.LT * 0.45 : F.z0 - F.LT * 0.05)},
       z1: {label: 'last z', k: 'z', b: [-3, 0], x: [-8, 4], d: F => F.z1 + F.LT * 0.05},
@@ -3881,6 +3942,7 @@ const PARTS = {
       amp: {label: 'amplitude', k: 'k', b: [0.2, 0.7], x: [0, 1.2], d: 0.5}
     },
     build: (ctx, p) => {
+      if (p.style === 'oars') return platedOars(ctx, p);
       const g = ctx.g,
         pal = ctx.pal,
         F = ctx.F,
@@ -3941,7 +4003,15 @@ const PARTS = {
       pitch: {label: 'pitch', unit: '°', k: 'k', b: [-60, 60], x: [-180, 180], d: 0},
       yaw: {label: 'yaw', unit: '°', k: 'k', b: [-60, 60], x: [-180, 180], d: 0},
       n: {label: 'count', k: 'n', b: [3, 8], x: [1, 14], d: 5},
-      snap: {label: 'snap to the body', k: 'b', d: false}
+      snap: {label: 'snap to the body', k: 'b', d: false},
+      // on a plated body (v11.NNN): the spears are two folding blades, each on two arms from (sx in, sy up, sz behind) its hinge, which is at x, y, z; h the arms' half width; the whips grow from a jointed limb (the same three) and are r thick at the root
+      blade: {label: 'blade', k: 'len', b: [0.1, 0.4], x: [0.02, 0.8], d: F => F.LT * 0.36},
+      armLen: {label: 'its arms', k: 'len', b: [0.08, 0.3], x: [0.02, 0.6], d: F => F.LT * 0.25},
+      h: {label: 'their thickness', k: 'len', b: [0.005, 0.03], x: [0.002, 0.1], d: F => F.LT * 0.024},
+      sx: {label: 'root in', k: 'len', b: [0, 0.1], x: [-0.5, 0.5], d: F => F.H.w * 0.2},
+      sy: {label: 'root up', k: 'len', b: [-0.05, 0.05], x: [-0.3, 0.3], d: 0},
+      sz: {label: 'root behind', k: 'len', b: [0, 0.25], x: [0, 0.6], d: F => F.LT * 0.19},
+      r: {label: 'thick at the root', k: 'len', b: [0.004, 0.03], x: [0.001, 0.1], d: F => F.LT * 0.0125}
     },
     build: (ctx, p) => {
       const g = ctx.g,
@@ -4002,6 +4072,7 @@ const PARTS = {
           Lw.add(new THREE.Mesh(merge(LP), MAT));
           arms.push({A: U, B: Lw, sx: sx, kind: 'claw'});
         }
+      else if (W === 'spears' && F.plates) for (const sx of [1, -1]) {if (ctx.bf && !ctx.fp) arms.push(platedBlades(ctx, p, root(sx), sx));}
       else if (W === 'spears')
         for (const sx of [1, -1]) {
           const S = new THREE.Group();
@@ -4080,6 +4151,10 @@ const PARTS = {
           C.add(new THREE.Mesh(merge(CP), ctx.mat));
           combs.push({C: C, sx: sx});
         }
+      } else if (W === 'whips' && F.plates) {
+        const n = Math.max(3, Math.round(p.n)), R = Math.hypot(p.x, y), phi = Math.atan2(p.x, y), ws = Array.from({length: n}, (_, k) => 2 * p.r * Math.pow(1 - (k / n) * 0.97, 1.15));
+        whips = armRing(g, 2, p.z, R, p.seg * n * ln, 2 * p.r, pal.flap, n, 0.02, {ks: 70, damp: 9, cosMax: 0.5, seg: (w0, w1, l, k) => pltWhip(pal, w0, k === n - 1 ? 0.004 : w1, l, k, !!ctx.far), plan: [{phi: -phi, sp: 0.2, ws: ws}, {phi: phi, sp: 0.2, ws: ws}]});
+        if (ctx.bf && !ctx.fp) for (const sx of [1, -1]) pltRoot(ctx, [sx * (p.x - p.sx), y + p.sy, p.z - p.sz], [sx * (p.x - p.sx * 0.2), y - p.r * 0.8, p.z - p.sz * 0.22], [sx * p.x, y, p.z], p.r * 1.2);
       } else if (W === 'whips')
         whips = armRing(g, 2, p.z, p.x, L * 0.7 * ln, H.w * 0.09 * wd, pal.top, 5, 0.02, {
           ks: 70,
@@ -4091,11 +4166,15 @@ const PARTS = {
             {phi: 1.9, sp: 0.2}
           ]
         });
+      let lt = -1;
       const anim = (t, spd, st) => {
         const tell = st.tell || 0,
-          strike = st.strike || 0;
+          strike = st.strike || 0,
+          go = lt < 0 ? 1 : 1 - Math.exp(-5 * clamp(t - lt, 0, 0.1));
+        lt = t;
         if (!st.limb) for (const a of arms) { // limb: weapons.js has the limbs, and turns them itself
-          if (a.kind === 'claw') {
+          if (a.kind === 'blade') platedCarry(a, go, spd, tell, strike, st.low > 0 || st.soft > 0);
+          else if (a.kind === 'claw') {
             a.A.rotation.x = -0.6 * tell + 0.8 * strike;
             a.A.rotation.y = a.sx * (0.4 * tell - 0.25 * strike);
             a.B.rotation.x = -0.5 * tell + 1.1 * strike;
@@ -4121,9 +4200,9 @@ const PARTS = {
       };
       return {
         anim: anim,
-        limbs: arms.length ? {style: W, arms: arms} : W === 'ram' ? {style: W, arms: arms, face: [H.w / 2, F.hy || 0, H.h, F.nose]} : whips ? {style: W, arms: arms, rig: whips} : null, // what weapons.js strikes with: the nodes that turn, and through them the drawn pieces; a ram's is the head's own front, half its width, its middle, its height and how far forward; a whip's is its chains
+        limbs: arms.length ? {style: W, arms: arms, rest: F.plates && W === 'spears' ? [PLB.rest, 0, 0] : null} : W === 'ram' ? {style: W, arms: arms, face: [H.w / 2, F.hy || 0, H.h, F.nose]} : whips ? {style: W, arms: arms, rig: whips} : null, // what weapons.js strikes with: the nodes that turn, and through them the drawn pieces; a ram's is the head's own front, half its width, its middle, its height and how far forward; a whip's is its chains
         rig: whips,
-        reach: (W === 'spears' ? L * 0.45 : W === 'whips' ? L * 0.7 : W === 'combs' ? p.seg * p.n * 0.8 : H.l * 1.6) * ln,
+        reach: (F.plates && W === 'spears' ? p.blade + p.z - F.nose : F.plates && W === 'whips' ? p.seg * Math.round(p.n) + p.z - F.nose : W === 'spears' ? L * 0.45 : W === 'whips' ? L * 0.7 : W === 'combs' ? p.seg * p.n * 0.8 : H.l * 1.6) * ln,
         area: W === 'ram' ? 0 : H.w * H.l * 0.1 * wd,
         filter: W === 'combs' ? 2 * Math.max(1, Math.round(p.n)) * p.seg * ln * p.tl : 0 // v11.85 (PLANKTON §11): the two combs' sieve — n segments of seg with teeth tl long, the plane each sweeps
       };
@@ -4288,6 +4367,7 @@ function compile(spec, s, pal, opt) {
     rigs.unshift(rig);
     body = rig.mesh;
   } else body = new THREE.Mesh(merge(split ? P.slice(0, nCore) : P), mat);
+  const onPlates = F.plates ? pltOf(split ? P.slice(0, nCore) : P, F.plates) : null; // a hingeshell's body is its plates, each stiff (v11.NNN, plated.js): which of them each corner goes with
   if (soft) {
     soft.add(body);
     bf.add(soft);
@@ -4393,6 +4473,7 @@ function compile(spec, s, pal, opt) {
     if (isFinite(F.nose)) { if (o.a[2] + o.r > F.nose) o.a[2] = F.nose - o.r; if (o.b[2] + o.r > F.nose) o.b[2] = F.nose - o.r; }
     return o;
   });
+  if (onPlates) pltBody(F.plates, body, onPlates, hitF);
   return {g: g, anim: anim, rigs: rigs, hit: hitF, hitOwn: hitOwn, built: built, F: F, grip: grip, edge: edge, cover: cover, gape: gape * s, pat: pat, frame: bf, body: body, cut: cut, far: core.light || spec.parts.some(p => PARTS[p.kind] && PARTS[p.kind].reg[p.style] && PARTS[p.kind].reg[p.style].light) ? () => farForm(spec, s, pal) : null}; // frame, body (v11.53): the secondary motion scales and rolls the frame (fx.js bodyPose)
 }
 // The far bake (creatures_ai.js spawn) of a body whose core has a light form (core.light; v11.NNN): the same animal at rest, built once for it with fewer
@@ -4680,7 +4761,7 @@ function deriveBody(spec0) {
   if (jet) thrust += Math.pow(F.volume, 2 / 3) * DERIVE_K.jet * (F.jetK || 1); // the jet: the mantle's volume per pulse, and the pulse rate falling as 1/length (a sac pulses feebly: jetK)
   thrust *= s2;
   if (spec.waste > 0) thrust *= 1 - DERIVE_K.waste * Math.min(1, spec.waste); // v11.74: a wasting body (spec.waste 0..1, a live spec's: line.js) has burnt that share of its muscle
-  const SA = SPINE[spec.core.kind], fm = SA ? spineForm(SA.knots(spec.core), SA.axis || 'z') : null; // v11.247: the shape's drag
+  const SA = SPINE[spec.core.kind], fm = SA ? spineForm(SA.knots(spec.core), SA.axis || 'z', SA.free) : null; // v11.247: the shape's drag
   if (fm && fm.form !== 1) cd *= fm.form;
   const drag = Math.max(DERIVE_K.dragMin, area * cd + FF.drag * s2); // v11.262: the fins' own drag (finForces) beside the body's
   const mode = F.mode === 'sail' ? 'sail' : flaps ? 'flap' : tail ? 'undulate' : jet ? 'jet' : legs ? 'walk' : 'drift';
@@ -5633,22 +5714,21 @@ const SPECS = {
     behaviour: {role: 'hunter'}
   },
   // the raptor family (v11.9.1): five looks of one hingeshell body
+  // v11.NNN (the person, 1 January 2027, of four ways of plating it: "I enjoy A for everything except B for the tread"): the same animal on plates of its own, 8.5 m over all with its blades (12.6 m of boxes before)
   sickle: {
     id: 'sickle',
     clade: 'hingeshells',
-    size: 5,
+    size: 3.4,
     s: 1,
     coat: 'sickle',
-    core: {kind: 'trunk', L: 9.5, n: 8, w0: 1.5, w1: 0.6, h0: 2.0, h1: 0.8, hw: 1.8, hh: 1.8, hl: 1.9, beat: [1.6, 0.8]},
+    core: {kind: 'plated', form: 'shield', n: 9, z1: 1.72, z2: -3.3, edge: 1, cl: 0.35, bend: 18, beat: [1.6, 0.8], out: [[-3.4, 0.14, 0.15, 0.13, 0.13], [-2.7, 0.28, 0.29, 0.24, 0.11], [-1.9, 0.43, 0.44, 0.34, 0.08], [-0.9, 0.53, 0.62, 0.44, 0.05], [0.1, 0.64, 0.76, 0.52, 0.03], [1, 0.68, 0.82, 0.56, 0.02], [1.8, 0.66, 0.76, 0.52, 0.02], [2.5, 0.57, 0.58, 0.4, -0.01], [3.1, 0.36, 0.29, 0.22, -0.09], [3.45, 0.16, 0.1, 0.08, -0.12]]},
     parts: [
-      {kind: 'eyes', style: 'rim', size: 0.1025},
-      {kind: 'mouth', style: 'plates', where: 'front'},
-      {kind: 'comb', n: 5},
-      {kind: 'tailplate', style: 'plates'},
-      {kind: 'keel'},
-      {kind: 'valves', style: 'small'},
-      {kind: 'flaps', style: 'vertical', np: 9},
-      {kind: 'weapon', style: 'spears'}
+      {kind: 'eyes', style: 'side', n: 2, z: 2.98, dz: 0.26, f: 90, df: 5, size: 0.045, size2: 0.036},
+      {kind: 'mouth', style: 'plates', where: 'under', y: -0.2, z: 3.02, R: 0.13, snap: false},
+      {kind: 'comb', n: 3, y: -0.1, z: 3.42, w: 0.034, len: 0.34},
+      {kind: 'tailplate', style: 'plates', pz: -3.12, ph: 0.34, pl: 1.15},
+      {kind: 'flaps', style: 'oars', np: 9, z0: 1.45, z1: -2.55, f: 114, tuck: 0.17, ox: 0.52, oy: 0.85, oz: 0.45, len: 1.12, w: 0.5, amp: 0.34, crest: 8, cl: 0.86, cw: 0.4},
+      {kind: 'weapon', style: 'spears', x: 0.5, y: -0.32, z: 3.5, blade: 1.75, armLen: 1.2, h: 0.115, sx: 0.26, sy: 0.02, sz: 0.9}
     ],
     behaviour: {role: 'hunter'}
   },
@@ -5687,21 +5767,20 @@ const SPECS = {
     ],
     behaviour: {role: 'hunter'}
   },
+  // v11.NNN: 8 m over all with its whips (11.4 m before); no fins on its back, and no eye on a stalk
   lash: {
     id: 'lash',
     clade: 'hingeshells',
-    size: 3,
+    size: 2.1,
     s: 1,
     coat: 'lash',
-    core: {kind: 'trunk', L: 5.5, n: 8, w0: 1.1, w1: 0.45, h0: 0.9, h1: 0.4, hw: 1.1, hh: 0.9, hl: 1.1, beat: [1.6, 0.8]},
+    core: {kind: 'plated', form: 'shield', n: 11, z1: 1.05, z2: -2.85, edge: 0.42, cl: 0.25, bend: 30, beat: [1.6, 0.8], out: [[-2.9, 0.114, 0.116, 0.097, 0.043], [-2.425, 0.161, 0.161, 0.132, 0.036], [-1.882, 0.2, 0.198, 0.157, 0.026], [-1.203, 0.222, 0.235, 0.179, 0.017], [-0.524, 0.244, 0.261, 0.194, 0.01], [0.087, 0.252, 0.271, 0.202, 0.007], [0.63, 0.248, 0.261, 0.194, 0.007], [1.105, 0.225, 0.222, 0.165, -0.003], [1.5, 0.165, 0.13, 0.105, -0.035], [1.75, 0.085, 0.034, 0.03, -0.055]]},
     parts: [
-      {kind: 'eyes', style: 'crown', size: 0.1},
-      {kind: 'mouth', style: 'plates', where: 'under'},
-      {kind: 'comb', n: 5},
-      {kind: 'tailplate', style: 'spine'},
-      {kind: 'valves', style: 'small'},
-      {kind: 'flaps', style: 'sides', np: 9},
-      {kind: 'weapon', style: 'whips'}
+      {kind: 'eyes', style: 'side', n: 2, z: 1.6, dz: 0.15, f: 86, df: 5, size: 0.022, size2: 0.018},
+      {kind: 'mouth', style: 'plates', where: 'under', y: -0.115, z: 1.53, R: 0.052, snap: false},
+      {kind: 'tailplate', style: 'spine', sz: -2.95, sl: 0.95, sr: 0.09},
+      {kind: 'flaps', style: 'oars', np: 10, z0: 0.8, z1: -2.25, f: 106, tuck: 0.03, ox: 1, oy: 0.18, oz: 0.62, len: 0.66, w: 0.18, amp: 0.36},
+      {kind: 'weapon', style: 'whips', n: 7, seg: 0.365, r: 0.05, x: 0.4, y: -0.2, z: 2.02, sx: 0.3, sy: 0.04, sz: 0.72}
     ],
     behaviour: {role: 'hunter'}
   },
@@ -5990,21 +6069,20 @@ const SPECS = {
     hit: [{a: [0, 0, -0.4], b: [0, 0, 0.3], r: 0.14}],
     behaviour: {role: 'boid'}
   },
-  // hingeshells, walkers: the sediment-feeding giant (buildTread) — eight arched plates, nine eyes along the shield's rim, fourteen legs
+  // hingeshells, walkers: the sediment-feeding giant. v11.NNN (the person: "B for the tread"): many narrow heavy plates and one great brow, its eyes in the dark under it, the body hung below on twenty-six legs; a rake of spines before its mouth
   tread: {
     id: 'tread',
     clade: 'hingeshells',
     size: 7,
     s: 1.0,
     coat: 'tread',
-    core: {kind: 'arches', n: 8, z0: 5.0, L: 1.7, w0: 5.0, w1: 2.4, h0: 1.35, h1: 0.75, y: -0.35, segs: 12, alt: true, hR: 2.9, hsy: 0.42, hsz: 0.75, hy: -0.15, hz: 5.4, tR: 1.2, tsy: 0.5, tsz: 0.9, ty: -0.6, tz: -8.7, beat: [1.4, 0.6]},
+    core: {kind: 'plated', form: 'brow', n: 15, z1: 3, z2: -9, edge: 2.1, cl: 0.7, bend: 14, beat: [1.4, 0.6], out: [[-9.2, 0.881, 0.674, 0.534, -0.19], [-7.25, 1.309, 0.985, 0.726, -0.21], [-4.568, 1.749, 1.318, 0.888, -0.25], [-1.642, 2.144, 1.629, 1.019, -0.29], [1.039, 2.407, 1.832, 1.1, -0.31], [3.234, 2.478, 1.88, 1.1, -0.31], [5.184, 2.407, 1.757, 1.019, -0.31], [6.769, 2.144, 1.407, 0.873, -0.31], [7.5, 1.727, 1.021, 0.743, -0.31]]},
     parts: [
-      {kind: 'eyes', style: 'arc', n: 9, x: 2.55, r: 2.0, y: -0.05, z: 5.4, arc: 71.6, size: 0.07, snap: false},
-      {kind: 'comb', style: 'teeth', n: 14, x: 1.69, y: -1.55, z: 5.2, w: 0.1, len: 1.0, stag: 0.15, rake: 14.3},
-      {kind: 'mouth', style: 'plates', where: 'under', y: -1.4, z: 5.9, R: 0.35, snap: false},
-      {kind: 'legs', style: 'march', n: 7, z: 3.9, dz: -1.5, kx: 1.25, ky: 0.55, fx: 1.55, floor: -2.45, inset: 0.5, wl: 0.4, amp: 0.26, k0: 0.15, sk: 0.7, lift: 0.18, step: 0.9, side: 0.45}
+      {kind: 'eyes', style: 'front', n: 10, x: 1.38, r: 0.8, y: 0, z: 6.13, arc: 64, drop: 0.9, size: 0.08},
+      {kind: 'comb', style: 'teeth', n: 13, x: 1.5, y: -0.5, z: 6.1, w: 0.105, len: 1.86, stag: 0.16, rake: 12.7},
+      {kind: 'mouth', style: 'plates', where: 'under', y: -1.06, z: 6.5, R: 0.24, snap: false},
+      {kind: 'legs', style: 'tread', n: 13, z: 3, dz: -0.883, f: 118, tuck: 0.3, hy: 0.15, kx: 0.34, ky: 0, fx: 0.4, floor: -2.45, wl: 0.17, stride: 0.8, lift: 0.3, duty: 0.66, pace: 0.5, step: 0.9, side: 2.2}
     ],
-    hit: [{a: [0, -0.3, -8.5], b: [0, -0.3, 6.5], r: 2.2}],
     behaviour: {role: 'graze', floor: true}
   },
   // hingeshells, paddlers: the big filter feeder (buildComb) — frontal combs that sweep, a slow flap wave under raised valves, a tail fan
