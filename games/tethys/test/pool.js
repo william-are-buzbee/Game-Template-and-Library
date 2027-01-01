@@ -63,12 +63,14 @@ function sent(){ // the ranges pending upload, by attribute, then cleared as thr
     for(const [a,k] of L){const u=a.updateRange;if(u&&u.count>0){r[k]+=u.count*4;u.count=-1;u.offset=0;}}}return r;}
 const starts=()=>{const m=new Map();for(const P of X.POOLS.values())for(const b of P.blocks)m.set(b,b.start);return m;};
 sent();check('every cell in view');ok([...X.POOLS.values()].every(P=>P.nVis===P.n&&P.nDraw===P.n),'every block seen: nVis = nDraw = n');
+X.POOL_BUSY.on=false; // these are of a camera that has only just turned, and what is packed in motion has its own below: a coast's boulders have so many cones that two cells of them out of sight pass its `min` (v11.489)
 const m5=X.chunks.get(X.ckey(ci,cj)),st0=starts();let mb=0;for(const P of m5.pooled)for(const b of P.blocks)if(b.ch===m5)mb+=b.count*4;
 m5.group.visible=false;X.poolCull(0);check('the middle cell out of view');let u=sent();
 ok([...X.POOLS.values()].every(P=>P.blocks.every(b=>(b.ch!==m5)===b.vis)),'only the middle cell\'s blocks hidden');
 ok(u.data===0&&u.hide===mb&&[...st0].every(([b,s])=>b.start===s),'nothing moved: '+u.data+' bytes of instance data and '+u.hide+' of flags sent (its blocks\' '+mb+'), every block where it was');
 ok(s0.every(([f,ch,b])=>same(b,blockOf(f,ch))),'every block\'s data intact');
 const c5=all.find(ch=>ch!==m5);c5.near=false;X.poolCull(0);check('a corner cell past FLORA_FAR too');u=sent();ok(u.data===0&&s0.every(([f,ch,b])=>same(b,blockOf(f,ch))),'intact again, '+u.hide+' bytes of flags sent');
+X.POOL_BUSY.on=true;
 // in motion (v11.310, POOL_BUSY): a pool whose hidden vertices pass `min` is packed though its flags have not stood still (dt 0: never calm), one a frame,
 // the bytes sent what poolPackBytes said, and no pack over `cap`
 {const B=X.POOL_BUSY,m0=B.min,c0=B.cap;B.min=1;let packs=0,bad=[];

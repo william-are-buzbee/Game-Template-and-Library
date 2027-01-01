@@ -184,7 +184,7 @@ hiding, bleeding upstream of a hunter is safer than bleeding downstream of it.
 - **Freezing** (`DEFS.freeze`, `FREEZE.bolt` 3 m): the cryptic grazers — the rasp, the scuttle, the wedge, the plough, the cinder — hold still at a
   threat they notice beyond 3 m and their size (buried ones stay under; a hingeshell clamps its valves: the anim's `st.soft`, PLANET's *"clamped shut
   when threatened"*), and bolt when it comes closer. Still, they are seen late.
-- **The watcher** is curious about the player it notices.
+- **The watcher** is curious about the player it notices. Benched since v11.482 (the person, 31 December 2026: *"it just stares at you. so odd"*): none in the world until it comes back as an animal that explores the reef.
 
 Not built (left for the clade passes): the player's own crypsis (its coat against the ground: `c.crypt` is the world's animals'); a lit body seen further
 (a lure's draw on prey: BIOLUM §7.11); prey seeking cover as it flees; a flight distance by kind beyond the three ranges; hearing.

@@ -38,11 +38,16 @@ function rlAt(x,z){const o=RL_A;o.shade=1;o.in=false;const L=rlHere(x,z);for(let
     if(b.pile){const p=b.pile,e=Math.hypot(x-p.x-p.nx*p.m,z-p.z-p.nz*p.m)/p.R;if(e<1){o.in=true;o.shade=Math.min(o.shade,lerp(0.4,1,smooth(0.35,1,e)));}}}
   const K=skHere(x,z);for(let n=0;n<K.length;n++){const e=skFar(K[n],x,z);if(e<K[n].in)o.in=true;if(e<7)o.shade=Math.min(o.shade,lerp(SK.shade,1,smooth(1,7,e)));} // what stands off the wall (stack.js)
   return o;}
+// rlAt's in, asked for that alone (v11.489)
+function rlIn(x,z){const L=rlHere(x,z);for(let n=0;n<L.length;n++){const b=L[n],bx=x-b.x,bz=z-b.z;if(bx*bx+bz*bz>b.R*b.R)continue;const S=b.S;
+    for(let k=0;k<S.length-1;k++){if(b.bite>=0&&(k===b.bite||k===b.bite+1))continue;const p=S[k],q=S[k+1],ex=q.x-p.x,ez=q.z-p.z,u=((x-p.x)*ex+(z-p.z)*ez)/(ex*ex+ez*ez);if(u<-0.2||u>1.2)continue;const v=clamp(u,0,1),d=(x-p.x-ex*v)*lerp(p.nx,q.nx,v)+(z-p.z-ez*v)*lerp(p.nz,q.nz,v);if(d>-2.5&&d<lerp(p.D,q.D,v)+0.5)return true;}
+    if(b.pile){const p=b.pile;if((x-p.x-p.nx*p.m)**2+(z-p.z-p.nz*p.m)**2<p.R*p.R)return true;}}
+  const K=skHere(x,z);for(let n=0;n<K.length;n++)if(skFar(K[n],x,z)<K[n].in)return true;return false;}
 // what rlFree and the ground of a box will want, a step at a time: the blocks (world.js rbWarm) and what stands off the wall
 function* rlWarm(x0,z0,x1,z1){yield* rbStep(rbWarm(x0,z0,x1,z1),true);if(!SK.on||!RB.on||!reefNear(x0-90,z0-90,x1+90,z1+90))return;const B=RB.bed*RB.run.sq,m=106;for(let j=Math.floor((z0-m)/B);j<=Math.floor((z1+m)/B);j++)for(let i=Math.floor((x0-m)/B);i<=Math.floor((x1+m)/B);i++){const c=yield* rbStep(rbGet(RB_C,rbCanyonF,i,j),true);if(c&&!SK_M.has(c)){const e=c.len/2+22,x=c.x+c.ax*e,z=c.z+c.az*e;yield* rbStep(rbWarm(x-44,z-44,x+44,z+44),true);rbOn(()=>skOf(c));yield;}}}
 // everything of the reef's that a box will ask for, found ahead and a step at a time, so no one step of what is built there pays for the lot; under rbStep(…, false): a lip is looked for on the ground with its blocks
 function* reefWarm(x0,z0,x1,z1){if(!RB.on)return;yield* rlWarm(x0,z0,x1,z1);if(RL.on&&reefNear(x0-RL.span,z0-RL.span,x1+RL.span,z1+RL.span))for(let B=RL.sq,m=RL.span,j=Math.floor((z0-m)/B);j<=Math.floor((z1+m)/B);j++)for(let i=Math.floor((x0-m)/B);i<=Math.floor((x1+m)/B);i++)yield* rbGet(RL_M,rlCellF,i,j);}
-function* reefFind(ch){yield* reefWarm(ch.x0,ch.z0,ch.x0+CELL,ch.z0+CELL);}
+function* reefFind(ch){yield* reefWarm(ch.x0,ch.z0,ch.x0+CELL,ch.z0+CELL);yield* cbWarm(ch.x0,ch.z0,ch.x0+CELL,ch.z0+CELL);}
 function rlNear(x,z){const L=rlHere(x,z);for(let n=0;n<L.length;n++){const b=L[n],bx=x-b.x,bz=z-b.z;if(bx*bx+bz*bz>b.R*b.R)continue;for(const q of b.S)if((x-q.x)**2+(z-q.z)**2<90)return true;if(b.pile&&(x-b.pile.x-b.pile.nx*b.pile.m)**2+(z-b.pile.z-b.pile.nz*b.pile.m)**2<b.pile.R**2)return true;}for(const b of skHere(x,z))if(skFar(b,x,z)<7)return true;return false;}
 // a lip's faces and hulls, from its first station found. Its section is eight corners, from the back, under the ground, over the top and round the edge to the wall below, under the ground again; the same eight at each station, so it is a strip with two ends
 function rlBuild(b){const rg=mulberry(b.seed^0x51f7),M=rbMesh(),S=[],T=rbTone(b,rg),rim=T.map(v=>v*RBC.rim[0]+RBC.rim[1]),F=rbFlat(T,rg),n=b.S.length,runs=b.bite<0?[[0,n-1]]:[[0,b.bite],[b.bite+2,n-1]];
