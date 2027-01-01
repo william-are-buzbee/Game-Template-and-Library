@@ -122,6 +122,7 @@ function bandClamp(P,v,t){const b=P&&P.b;return b?clamp(v,Math.min(b[0],t),Math.
 // the spec of proportion set b, old or not: set 0 is the type's; the others move each of the row's params by up to its fraction, drawn from the kind's
 // own seed so a set is the same in every session; old, the shell takes the row's oldShell (a straightshell's tip shed: the shell's hit capsule follows)
 function variantSpec(kind,m,b,o){const V=varKind(kind),R=V.row,sp=JSON.parse(JSON.stringify(SPECS[kind])),r=mulberry((hashStr(kind)^Math.imul(b+1,0x85EBCA6B))>>>0),mp=MORPH_PAT[R.morphs[m][0]];
+  const fm=R.forms&&R.forms[R.morphs[m][0]];if(fm)for(const k in fm){const o2=k==='core'?sp.core:sp.parts.find(q=>q.kind===k);if(o2)Object.assign(o2,JSON.parse(JSON.stringify(fm[k])));} // a form (v11.NNN; the row's `forms`): the morph's own numbers for a part, before the draws
   if(mp)sp.pattern=Object.assign({},mp); // a pattern morph (v11.226): its own pattern in place of the clade's
   if(b>0)for(const v of V.vary){const f=v[2]*(2*r()-1),o2=v[0]==='core'?sp.core:sp.parts.find(q=>q.kind===v[0]);if(!o2)continue; // a draw for every entry, used or not, so a set is the same whatever the spec omits
     if(v[1]==='prof'){if(Array.isArray(o2.prof))o2.prof=o2.prof.map(e=>[e[0]*(1+f),e[1]]);continue;} // the lathe's girth: every radius of its profile
@@ -576,7 +577,7 @@ function restBegin(c){const d=c.def,m=d.rest,p=c.wander;c.state='rest';c.face=nu
   if(m==='hover'){const fh=groundAt(c.pos.x,c.pos.z);p.set(c.pos.x,clamp(c.pos.y,fh+REST.lift+d.size,-4-d.size*0.4),c.pos.z);c.wanderT=srnd(HOVER.every[0],HOVER.every[1]);return;} // v11.245: its spot shifts every so often (HOVER)
   if(!(m==='cover'&&denSpot(c,p)))p.set(c.pos.x,0,c.pos.z); // v11.232: a hingeshell's kept den (DEN)
   p.y=groundAt(p.x,p.z)+lieAt(c);} // v11.481: on its belly (LIE)
-function restEnd(c){c.state='wander';c.sink=1;setWander(c);}
+function restEnd(c){if(c.def.tuck)c.st.soft=undefined;c.state='wander';c.sink=1;setWander(c);}
 // The hover (v11.245; the person, 26 Nov 2026: the ortho "frozen" — v11.228's hover held its point and damped its speed to nothing, an ortho or an arrow
 // by day and a great or a needle by night at 0.02–0.03 m/s, 4° of turn a minute, ~45% of every game day): a body resting in the water keeps station as a
 // squid or a nautilus does. It drifts round its spot on two slow periods and bobs (HOVER.drift, HOVER.bob: a share of its length, at least a floor in m),
@@ -975,7 +976,7 @@ function updateGrazer(c,dt){
     if(!still&&d.dens&&toDen(c,threat)){if(inDen(c)){c.st.soft=1;const k=Math.min(1,6*dt);c.vel.x-=c.vel.x*k;c.vel.z-=c.vel.z*k;}else seek(c,c.den,d.flee,dt,2);} // v11.232: for its den, and clamped in it (DEN)
     else if(!still)seekAway(c,threat,d.flee,dt);else if(c.state==='rest')restStep(c,dt);else{const k=Math.min(1,6*dt);c.vel.x-=c.vel.x*k;c.vel.z-=c.vel.z*k;c.vel.y-=c.vel.y*k;}}
   else if(c.alarm>0){c.alarm-=dt;c.vel.multiplyScalar(1-0.8*dt);if(c.alarm<=0)c.st.soft=undefined;}
-  else if(c.state==='rest'){if(!scavenge(c,dt,d.scav*REST.see))restStep(c,dt);} // a resting scavenger takes what comes close, as a resting hunter does (REST.see of its range), and goes back to its rest
+  else if(c.state==='rest'){const eats=scavenge(c,dt,d.scav*REST.see);if(!eats)restStep(c,dt);if(d.tuck)c.st.soft=!eats&&c.vel.lengthSq()<0.01?1:undefined;} /* tuck (v11.NNN): asleep, it is drawn in as it is at a threat */ // a resting scavenger takes what comes close, as a resting hunter does (REST.see of its range), and goes back to its rest
   else if(!scavenge(c,dt)&&!browse(c,dt))wander(c,dt); // v11.496 (grazing.js): near the player it feeds where you can see it
 }
 // A scavenger (def.scav: the distance it smells a carcass from — the picker 90, the watcher 50, the crusher 40, the scuttle 30, the

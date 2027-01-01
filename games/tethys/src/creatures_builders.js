@@ -16,6 +16,7 @@ const PAL={
   ridge:{top:[0.11,0.15,0.19],belly:[0.45,0.50,0.48],mouth:[0.06,0.04,0.04],band:[0.32,0.13,0.09],plate:[0.09,0.12,0.15],eye:EYE_C},
   ortho:{shell:[0.625,0.595,0.50],band:[0.19,0.165,0.14],flesh:[0.30,0.435,0.42],belly:[0.42,0.53,0.50],arm:[0.31,0.445,0.43],mouth:[0.055,0.07,0.07],eye:EYE_C},
   plumb:{shell:[0.585,0.505,0.45],band:[0.17,0.105,0.095],flesh:[0.28,0.405,0.40],belly:[0.40,0.51,0.49],arm:[0.285,0.41,0.405],mouth:[0.055,0.07,0.07],eye:EYE_C}, // v11.NNN: a dull rose under a dark seam (v11.223's was a pale rose under a helix, to tell it from the ortho's cream; the shape does that now)
+  gleaner:{top:[0.375,0.36,0.285],belly:[0.52,0.50,0.41],shell:[0.565,0.54,0.44],band:[0.20,0.185,0.145],arm:[0.395,0.38,0.305],mouth:[0.06,0.055,0.045],claw:[0.19,0.17,0.145],eye:EYE_C}, // v11.NNN: a reef's greys and olives, its bone a little paler
   quill:{shell:[0.375,0.345,0.215],band:[0.13,0.115,0.07],flesh:[0.28,0.365,0.305],belly:[0.42,0.475,0.40],arm:[0.285,0.37,0.31],mouth:[0.055,0.07,0.06],eye:EYE_C}, // v11.227: the weed's olive — a stalk among stalks; v11.NNN: with the seam for its darker line
   hoop:{top:[0.20,0.23,0.26],belly:[0.66,0.64,0.58],mouth:[0.10,0.08,0.08],band:[0.14,0.13,0.14],plate:[0.24,0.26,0.28],eye:EYE_C}, // v11.227: open water's slate over a pale belly, the iron's rust in the dark of the mouth
   eel:{top:[0.20,0.28,0.14],belly:[0.55,0.60,0.40],fin:[0.32,0.42,0.18],mouth:[0.06,0.04,0.04],band:[0.30,0.15,0.09],eye:EYE_C},
@@ -136,13 +137,46 @@ function woundShell(P,pal,p,far){const W=woundForm(p),K=WOUND,m=far?K.far[0]:Mat
       return z>=f?pt(a,f,lip):z<=W.zt?pt(a,W.zt,0):pt(a,z,p.ridge*W.r(z)*(1+0.22*Math.sin(T*1.9+1))*q[1]*ss(-0.02,0.1,T)+lip*ss(0.4*p.r0,0,f-z));}));return S;},
     {open:true,tone:(i,j)=>[0,1,ns,ns+1].every(q=>rim[j*ns+i+q])?0:tone[i].map(v=>v*(1+0.035*Math.sin(j*2.4+i)))});
   const n=far?6:10,ring=(b,d)=>Array.from({length:n},(_,i)=>{const a=i/n*TAU,q=pt(a,front(a),b);return [q[0],q[1],q[2]-d];});
-  if(!far)part0(()=>[ring(lip+0.007*p.r0,0.08*p.r0),ring(lip*0.7,-0.025*p.r0),ring(-thick,0)],{tone:()=>1.19}); // the rim
+  if(!far)part0(()=>[ring(-thick*0.5,0.08*p.r0),ring(lip+0.007*p.r0,0.08*p.r0),ring(lip*0.7,-0.025*p.r0),ring(-thick,0)],{tone:()=>1.19}); // the rim
   part0(()=>[ring(far?lip:-thick,0),ring(-thick*1.5,K.deep*p.r0)],{flip:true,b:true},[0,1,2].map(i=>bd[i]*0.34));} // the dark inside it, that the head stands in
 // One length of an arm with muscle on it (v11.NNN; the arms' cut, flat): five-sided, flat on its inner face with a darker pad there, drawn from its own width w0 to the next one's, w1, and into the one before it, so that a bent arm
 // has no gap; the last ends in a small pale claw turned in. hooks: [how far along it, to which side] on the inner face, each a dark tooth leaning back to the root: what it holds cannot slip out along the arm
-function armPiece(pal,col,w0,w1,dz,h,first,last,hooks,far){const sec=(z,w,y)=>CATCH_SEC.map(q=>[q[0]*w/2,q[1]*w/2*h+(y||0),z]),cl=pal.claw||CUP.tooth,tip=[0,1,2].map(i=>cl[i]/Math.max(0.02,col[i])),pad=[0.7,0.74,0.78];
+function armPiece(pal,col,w0,w1,dz,h,first,last,hooks,far,hand){if(last&&hand)return armPiece(pal,col,w0,w1,dz,h,first,false,hooks,far).concat(handPiece(col,dz*0.97,w1,hand,far)); // one that picks ends in a hand, not a claw
+  const sec=(z,w,y)=>CATCH_SEC.map(q=>[q[0]*w/2,q[1]*w/2*h+(y||0),z]),cl=pal.claw||CUP.tooth,tip=[0,1,2].map(i=>cl[i]/Math.max(0.02,col[i])),pad=[0.7,0.74,0.78];
   const S=far?(last?[sec(0,w0),sec(dz,w0*0.06,-w0*0.3)]:[sec(0,w0),sec(dz,w1)]):(first?[sec(0,w0*0.94)]:[sec(-w0*0.3,w0*0.7)]).concat(last?[sec(dz*0.14,w0),sec(dz*0.62,w0*0.58),sec(dz*0.84,w0*0.32,-w0*0.05),sec(dz,w0*0.05,-w0*0.34)]:[sec(dz*(first?0.34:0.16),first?lerp(w0,w1,0.34)*1.15:w0),sec(dz+w1*0.1,w1)]),n=S.length;
   return [part(G.skin(()=>S,{a:!first&&!far,b:true,tone:(i,j)=>last&&!far&&j>=n-3?tip:i===2?pad:1}),0,0,0,col)].concat(far?[]:hooks.map(q=>part(G.skin(()=>{const z=q[0]*dz,w=lerp(w0,last?w0*0.3:w1,q[0]),x=q[1]*w*0.24,y=-w*0.36*h,e=w0*0.13;return [[[x-e,y,z-e*1.2],[x+e,y,z-e*1.2],[x,y,z+e*1.8]],[0,1,2].map(()=>[x,y-w0*0.52,z-w0*0.26])];}),0,0,0,CUP.blade)));}
+// The ribbed body (v11.NNN; the person, 1 Jan 2027, of the arrow's drawing with a bony triangle: "like E without the spears … would look really good as a animal with a bony triangle around it", and of the two drawn after
+// it, "I love the shell and the cousin"): a soft body, three-sided, between three ribs of bone that run the whole of it, one down the back and one along each side below, and end behind in three low vanes. The ribs stand still
+// while the body between them fills and squeezes, and take a bite; at a threat it draws back between them (the arms' `shut`). Numbers for a body L long and R to a corner, as drawn; a body of others is scaled. Rows back to front,
+// [along, the corner's radius, how three-sided (0 round), how far up its middle is]: body, the whole of it; sac, as far as the rim where there is one, and head, which stands in the rim. rib: front to back, [along, how far over the
+// skin, deep, across]; the first `free` of them over the body, the rest the vane behind it; ribR: its front where it comes to a rim. lead: how far forward the rim goes at the ribs
+const KEEL={L:1.06,R:0.172,n:12,pin:0.64,mid:0.77,corner:1.03,lead:0.03,free:6,
+  body:[[-0.63,0.046,0.3,0.016],[-0.51,0.076,0.8,0.014],[-0.31,0.122,1,0.008],[-0.10,0.160,1,0],[0.07,0.172,0.9,-0.003],[0.19,0.154,0.5,-0.012],[0.29,0.123,0.2,-0.026],[0.375,0.083,0,-0.044],[0.43,0.037,0,-0.058]],
+  sac:[[-0.62,0.040,0.2,0.016],[-0.50,0.070,0.7,0.014],[-0.31,0.120,1,0.008],[-0.10,0.158,1,0],[0.08,0.166,0.95,-0.004],[0.20,0.146,0.75,-0.010]],
+  head:[[0.14,0.126,0.6,-0.010],[0.24,0.124,0.35,-0.018],[0.33,0.103,0.12,-0.034],[0.405,0.070,0,-0.052],[0.450,0.037,0,-0.063]],
+  rib:[[0.255,-0.006,0.016,0.006],[0.10,0.017,0.040,0.036],[-0.05,0.021,0.042,0.038],[-0.20,0.020,0.040,0.034],[-0.36,0.016,0.038,0.028],[-0.50,0.016,0.036,0.022],[-0.62,0.026,0.044,0.016],[-0.72,0.040,0.046,0.010],[-0.80,0.036,0.012,0.003]],
+  ribR:[0.222,0.008,0.030,0.024],gill:[[0.120,25],[0.082,22]]}; // gill: a slit's middle and half its length round the body (°): two a side, bent like an arrowhead, where the head is not behind a rim
+function keelForm(c,rim){const K=KEEL,kz=c.L/K.L,kr=c.R/K.R,sc=A=>A.map(r=>[r[0]*kz,r[1]*kr,r[2]*c.three,r[3]*kr]),B=sc(rim?K.sac:K.body),H=rim?sc(K.head):null,S=H?B.concat(H.filter(r=>r[0]>B[B.length-1][0])):B;
+  const at=(z,A)=>{A=A||S;let i=1;while(i<A.length-1&&z>A[i][0])i++;const a=A[i-1],b=A[i],u=clamp((z-a[0])/(b[0]-a[0]),0,1);return [0,1,2,3].map(k=>k?lerp(a[k],b[k],u):z);},
+    shape=(f,i,n)=>lerp(1,n===6?(i%2?K.pin:K.corner):i%4===0?K.corner:i%4===2?K.pin:K.mid,f),ring=(q,n,dz)=>cupRing(n,q[0],q[1],q[1],q[3],dz||null,i=>shape(q[2],i,n),0);
+  return {kz:kz,kr:kr,B:B,H:H,S:S,at:at,ring:ring,pt:(z,a,o)=>{const q=at(z),u=((a/TAU)%1+1)%1*K.n,i=Math.floor(u),R=ring(q,K.n),v=R[i%K.n],w=R[(i+1)%K.n],k=u-i;return [lerp(v[0],w[0],k)+Math.sin(a)*o,lerp(v[1],w[1],k)+Math.cos(a)*o,z];}};}
+// the body's own skin: one from the jet behind to the mouth, or to the rim and the head standing in it; the jet open behind, dark; the gills
+function keelSkin(P,pal,c,rim,far){const K=KEEL,F=keelForm(c,rim),n=far?6:K.n,col=palk(pal,'top','flesh'),bel=pal.belly||col,dark=pal.band||pal.mouth,pick=A=>far?A.filter((r,i)=>i%2===0||i===A.length-1):A,edge=(i,j)=>!far&&(j===1||j===3)?c.bands:1;
+  const sk=(S,o,x)=>P.push(part(G.skin(S,o),0,0,0,x||col,{c2:x?null:bel})),lead=i=>K.lead*F.kz*Math.cos(3*i/n*TAU),B=pick(F.B);
+  const dk=dark.map((v,i)=>v/Math.max(0.02,col[i])),e=B[B.length-1];
+  sk(()=>B.map((r,j)=>F.ring(r,n,rim&&j===B.length-1?lead:null)).concat(rim&&!far?[F.ring([e[0],e[1]*0.7,e[2],e[3]],n,lead)]:[]),{b:far&&!rim,tone:(i,j)=>j===B.length-1?dk:edge(i,j)});if(rim)sk(()=>pick(F.H).map(r=>F.ring(r,n)),{b:far,tone:(i,j)=>j===0?0.8:1});
+  if(far)return;
+  sk(()=>{const a=F.B[0],r=0.022*F.kr;return [F.ring(a,n),cupRing(n,a[0]+0.1*F.kz,r,r,a[3],null,null,0)];},{flip:true,b:true,bk:0.5},dark);
+  if(!rim)for(const s of [1,-1])for(const g of K.gill)sk(()=>[0.5,-0.5].map(e=>[-1,0,1].map(u=>F.pt((g[0]+e*0.014*(1-Math.abs(u)*0.8)+0.03*(1-Math.abs(u)))*F.kz,(60+g[1]*u)*Math.PI/180*s,0.0035*F.kr))),{open:true,flip:s<0},dark);}
+// the ribs and the rim: what stands still. high: how far the ribs stand out of the skin, of KEEL's; rim: how far the ring round the back of the head does, of the body's radius (0: none); bars: some lengths of the ribs darker
+function keelBones(P,pal,p,c,far){const K=KEEL,rim=p.rim>0,F=keelForm(c,rim),bone=pal.shell||pal.top,gr=(pal.band||bone).map((v,i)=>v/Math.max(0.02,bone[i])),kz=F.kz,kr=F.kr,R0=K.rib.map((q,i)=>i===0&&rim?K.ribR:q),R=far?[0,2,4,6,7,8].map(i=>R0[i]):R0,free=far?3:K.free;
+  for(const a of [0,TAU/3,-TAU/3])P.push(part(G.skin(()=>R.map(q=>{const z=q[0]*kz,b=F.at(z,F.B),o=b[1]*lerp(1,K.corner,b[2])+(q[1]>0?q[1]*p.high:q[1])*kr,d=q[2]*kr,w=q[3]*kr,P3=(r,t)=>[Math.sin(a)*r+Math.cos(a)*t,b[3]+Math.cos(a)*r-Math.sin(a)*t,z];
+    return far?[P3(o,0),P3(o-d*0.6,w*0.5),P3(o-d*0.6,-w*0.5)]:[P3(o,0),P3(o-d*0.42,w*0.5),P3(o-d,w*0.36),P3(o-d,-w*0.36),P3(o-d*0.42,-w*0.5)];}),{a:true,b:true,tone:far?undefined:(i,j)=>i===1||i===3?(j<free?gr:0.8):i===2?(j<free?0:0.8):p.bars&&(j===2||j===4)?0.62:1}),0,0,0,bone));
+  if(!rim)return;const n=far?6:K.n,e=F.B[F.B.length-1],g=(k,dz)=>F.ring([e[0]+dz*kz,e[1]*k,e[2],(e[3]+0.01*kr)*k-0.01*kr],n,i=>K.lead*kz*Math.cos(3*i/n*TAU));
+  P.push(part(G.skin(()=>far?[g(1,-0.03),g(1+p.rim,-0.01),g(0.9,0)]:[g(1,-0.03),g(1+p.rim,-0.01),g(1+p.rim-0.09,0.008),g(0.9,0)]),0,0,0,bone));
+  if(!far)P.push(part(G.skin(()=>[g(0.9,0),g(0.7,-0.05)],{flip:true}),0,0,0,pal.band||bone));}
+// a small hand at the end of an arm (armPiece's `hand`: how long): two fingers outside and one against them, three-sided and blunt: it picks, and does not pierce. z: where the arm ends, w: how wide it is there
+function handPiece(col,z,w,l,far){w*=1.2;return (far?[]:[[0.55,0.25,1],[-0.55,0.25,1],[0,-0.55,0.86]]).map(([x,y,k])=>part(G.skin(()=>[[-0.1,0.55,0.62],[0.42,1.1,0.54],[1,0.68,0.2]].map(([u,r,t])=>{const q=Math.hypot(x,y),nx=x/q,ny=y/q,X=x*w*r,Y=y*w*r,Z=z+u*l*k,h=t*w*0.5,b=-t*w*0.3;return [[X+nx*h,Y+ny*h,Z],[X+ny*h+nx*b,Y-nx*h+ny*b,Z],[X-ny*h+nx*b,Y+nx*h+ny*b,Z]];}),{b:true}),0,0,0,col));}
 // the three-lobed skirt at z (one up, two down and out), lobes of height h and length L on a body of radius R; returns the meshes
 function skirtTrio(g,pal,z,R,h,L,rz){const f=Math.min(R*0.45,(rz||R)*0.8),H=R*0.45+h-f; // rz: the body's radius there — each lobe's foot is in it (v11.478)
   const lobes=[];for(let i=0;i<3;i++){const G3=new THREE.Group();G3.position.set(0,0,z);G3.rotation.z=i*TAU/3;g.add(G3);const m=new THREE.Mesh(merge([part(G.box(R*0.14,H,L),0,f+H/2,0,pal.mantle||pal.top,{c2:pal.belly})]),MAT);G3.add(m);lobes.push(m);}return lobes;}

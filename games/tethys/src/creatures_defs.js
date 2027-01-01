@@ -45,8 +45,8 @@ const DEFS={
   ridge:{build:()=>compile(SPECS.ridge),size:9,hp:140,role:'hunter',prey:['player','grazer','picker','plough'],detect:46,reach:6.6,dmg:32,biteCD:1.5,home:240,cruise:60,cruiseF:0.4,cool:5},
   ortho:{build:()=>compile(SPECS.ortho),size:6.3,hp:90,role:'hunter',prey:['player','needle','darter','grazer','picker'],detect:40,reach:4.4,dmg:15,biteCD:1.2,home:220,cruise:70,cruiseF:0.4,cool:5}, // v11.NNN: the wound shell, 8.5 m over all; before it 11 m (size 8, reach 5.6, dmg 24). It sees as far as it did
   abyssal:{build:()=>compile(SPECS.abyssal),size:15,immune:true,hp:400,role:'hunter',prey:['player','comb','hoop','ortho'],cycle:10,detect:85,reach:10,dmg:55,biteCD:1.8,home:420,cruise:200,cruiseF:0.45,cool:6}, // v11.227: the ortho too — the comb and the hoop breed too slowly to feed it (the 90-day census: 392 → 73); an apex is a generalist, and the ortho shares its water (the sperm whale's giant squid)
-  eel:{build:()=>compile(SPECS.eel),size:4,hp:55,role:'hunter',prey:['player','darter','flicker','sifter'],detect:17,reach:4.0,dmg:16,biteCD:1.1,home:40,cruise:14,cruiseF:0.35,cool:4},
-  lurker:{build:()=>compile(SPECS.lurker),size:2.4,venom:{kind:'paralyse',t:7,against:{slowbloods:1,ringmouths:1}},hp:45,role:'ambush',prey:['player','darter','flicker','rasp','scuttle','needle','grazer','wedge','sifter'],radius:9,lunge:14,reach:3.2,dmg:20,lodNear:75,clear:0.3},
+  eel:{build:()=>compile(SPECS.eel),size:4,hp:55,role:'hunter',prey:['player','darter','flicker','sifter','gleaner'],detect:17,reach:4.0,dmg:16,biteCD:1.1,home:40,cruise:14,cruiseF:0.35,cool:4},
+  lurker:{build:()=>compile(SPECS.lurker),size:2.4,venom:{kind:'paralyse',t:7,against:{slowbloods:1,ringmouths:1}},hp:45,role:'ambush',prey:['player','darter','flicker','rasp','scuttle','needle','grazer','wedge','sifter','gleaner'],radius:9,lunge:14,reach:3.2,dmg:20,lodNear:75,clear:0.3},
   // drifters (DRIFTERS.md): no eyes, no hunting; they sting what touches them. surface: rides the wave (ys under the crest's origin)
   jelly:{build:()=>compile(SPECS.jelly),size:1.4,hp:1e9,role:'drift',reach:1.4,dmg:4,noOrient:true},
   deepbell:{build:()=>compile(SPECS.deepbell),size:4.5,hp:1e9,role:'drift',reach:4.2,dmg:8,noOrient:true,lodNear:90},
@@ -62,10 +62,11 @@ const DEFS={
   needle:{build:()=>compile(SPECS.needle),size:0.9,pace:0.87,flee:true,hp:1,edible:true,food:16,role:'hunter',prey:['flicker','darter','sifter'],detect:12,reach:1.2,dmg:0,biteCD:1,home:24,cruise:6,cruiseF:0.5,cool:2},
   basker:{build:()=>compile(SPECS.basker),size:5,venom:{kind:'sting'},hp:120,role:'hunter',prey:['player','picker','grazer','needle','cinder'],detect:32,reach:4.6,dmg:22,biteCD:1.4,home:70,cruise:25,cruiseF:0.4,cool:5},
   stone:{build:()=>compile(SPECS.stone),size:3,hp:200,role:'trap',prey:['player','picker','rasp','grazer','plough'],cycle:5,detect:2.8,reach:3.0,dmg:22,strike:{tell:0.15,dur:0.35},cool:2.5,floor:true,clear:0.8},
-  crusher:{build:()=>compile(SPECS.crusher),size:4,hp:110,role:'hunter',prey:['rasp','scuttle','player','wedge'],preyClade:'coiled',scav:40,detect:24,reach:4.2,dmg:28,biteCD:1.5,strike:{tell:0.3,dur:0.35,speed:9,range:1.7},home:50,cruise:14,cruiseF:0.4,cool:4},
+  crusher:{build:()=>compile(SPECS.crusher),size:4,hp:110,role:'hunter',prey:['rasp','scuttle','player','wedge','gleaner'],preyClade:'coiled',scav:40,detect:24,reach:4.2,dmg:28,biteCD:1.5,strike:{tell:0.3,dur:0.35,speed:9,range:1.7},home:50,cruise:14,cruiseF:0.4,cool:4},
   trap:{build:()=>compile(SPECS.trap),size:2,hp:60,role:'trap',prey:['player','flicker','needle','darter','scuttle','sifter'],detect:4.5,reach:3.3,dmg:24,strike:{tell:0.35,dur:0.3},cool:3,floor:true,clear:0.45},
   plumb:{build:()=>compile(SPECS.plumb),size:7.15,hp:120,role:'ambush',upright:true,station:['wall','lee'],below:0.5,prey:['player','darter','needle','arrow','flicker','sifter','hose','eel','watcher','grazer'],radius:22,lunge:8,reach:4.2,dmg:11,clear:7.1}, // v11.223 (CLADES, The radiation): hangs shell-up at a wall in still water (station), strikes only down (below), rides the swarm's layer (creatures_ai.js updatePlumb); clear: its arms' tips under its origin. v11.NNN: 13 m over all (it was 20: size 11, reach 6.5, dmg 26, clear 11); it drops from as high as it did
-  quill:{build:()=>compile(SPECS.quill),size:0.92,hp:30,role:'ambush',upright:true,station:['canopy'],canopy:[2,9],below:0.5,prey:['darter','flicker','needle'],radius:7,lunge:5,reach:0.6,dmg:2,clear:1.35}, // v11.227: the plumb's small line in the weed (CLADES, The radiation): hangs among the stalks (canopy: its height over the floor, a band, each its own), drops on the small
+  gleaner:{build:()=>compile(SPECS.gleaner),size:0.67,pace:0.6,flee:true,hp:1,edible:true,food:12,role:'graze',home:26,floor:true,cruiseF:0.5,scav:90,clear:0.25}, // v11.NNN: the reef's own scavenger; it swims, a hand over the ground
+  quill:{build:()=>compile(SPECS.quill),size:0.92,hp:30,role:'ambush',upright:true,station:['canopy'],canopy:[2,9],below:0.5,prey:['flicker','darter'],radius:7,lunge:5,reach:0.6,dmg:2,clear:1.35}, // v11.227: the plumb's small line in the weed (CLADES, The radiation): hangs among the stalks (canopy: its height over the floor, a band, each its own), drops on the small
   hoop:{build:()=>compile(SPECS.hoop),size:8,pace:0.22,hp:500,role:'wander',gape:true,home:220,cruise:60,cruiseF:0.9,lodNear:110}, // v11.227: the filter giant — gape: its mouth's ring held open while it sieves (creatures_ai.js filterSeek); the abyssal's prey
   hook:{build:()=>compile(SPECS.hook),size:2.5,hp:50,role:'ambush',prey:['player','flicker','darter','needle'],hang:true,below:0.3,radius:11,lunge:11,reach:2.8,dmg:18}, // below (v11.232, HOOK): it drops on what passes under it, up in the structure
   tread:{build:()=>compile(SPECS.tread),size:7,pace:0.17,hp:800,role:'graze',calm:true,home:90,floor:true,legs:true,cruiseF:1},
@@ -128,6 +129,7 @@ const BEHAVE={
   ortho:{act:[0.3,0.8,1],rest:'hover',insp:'stand',spear:true}, // the slope's spear: about at dusk and in the dark, held in the current by day; v11.493: a mind of its own (spear: orthos.js) — it looks, it hunts in a pack, it comes up the slope with the dark
   great:{act:[0.8,0.3,0.6],rest:'hover',insp:'stand'}, // the shelf's coil: by day; it holds still in the water at night; v11.230: a hunter, a ringmouth's look
   plumb:{act:[0.4,1,1],scav:150}, // its post at the wall (HANG): the layer it eats comes up at night, and it drops readily then; by day only the hungry drop. v11.230: hungry at night it leaves the wall to forage (PLUMB), and smells carrion from 150 m down the current (the nautilus's nose: it finds bait by odour from far off)
+  gleaner:{act:[0.15,1,0.8],rest:'cover',lie:0.25,tuck:true,freeze:true,eye:'night'}, // v11.NNN: among the rock by day; out from dusk, up the scent of whatever has died; at a hunter it draws in between its ribs, and goes only when it is close
   quill:{act:[1,0.3,0.6]}, // the lit weed's (the shrimpfish feeds by day among the spines)
   lurker:{act:[0.3,1,0.8],eye:'night'}, // the octopus's hours: the night
   watcher:{act:[1,0.15,0.6],rest:'cover'}, // curious by day; in a crevice at night
@@ -176,7 +178,7 @@ const EYE_K={ring:[-10.5,-5.5],two:[-10,-6],stalk:[-9,-5],night:[-11,-7],deep:[-
 // motion is the school's); nor the player, whose cold is the loop's (DIRECTION decision 2) and the person's to place
 const THERM_F={ecto:0.25,mixo:0.8,giga:0.85,torpid:0.75};
 const EYE_CLADE={ringmouths:'ring',slowbloods:'two',hingeshells:'stalk'},LAT_CLADE={ringmouths:1.3,slowbloods:2.0,hingeshells:1.6,drifters:0};
-for(const k in DEFS){const d=DEFS[k],sp=SPECS[k],b=BEHAVE[k]||{};if(b.act!==undefined)d.act=b.act;if(b.rest!==undefined)d.rest=b.rest;if(b.insp!==undefined)d.insp=b.insp;if(b.scav!==undefined)d.scav=b.scav;d.pack=b.pack||undefined;d.spear=b.spear||undefined;d.ink=b.ink||undefined;d.herd=b.herd||undefined;d.bask=b.bask||undefined;d.foray=b.foray||undefined;d.tidal=b.tidal||undefined;d.strand=b.strand||undefined;d.layer=b.layer||undefined;d.lie=b.lie;if(!sp)continue; // v11.230: scav, pack, ink (the ringmouths' pass); v11.231: herd, bask, foray (the slowbloods')
+for(const k in DEFS){const d=DEFS[k],sp=SPECS[k],b=BEHAVE[k]||{};if(b.act!==undefined)d.act=b.act;if(b.rest!==undefined)d.rest=b.rest;if(b.insp!==undefined)d.insp=b.insp;if(b.scav!==undefined)d.scav=b.scav;d.pack=b.pack||undefined;d.spear=b.spear||undefined;d.ink=b.ink||undefined;d.herd=b.herd||undefined;d.bask=b.bask||undefined;d.foray=b.foray||undefined;d.tidal=b.tidal||undefined;d.strand=b.strand||undefined;d.layer=b.layer||undefined;d.lie=b.lie;d.tuck=b.tuck||undefined;if(!sp)continue; // v11.230: scav, pack, ink (the ringmouths' pass); v11.231: herd, bask, foray (the slowbloods')
   d.thermF=sp.clade==='slowbloods'&&d.role!=='boid'&&d.role!=='player'?THERM_F[b.therm||'ecto']:undefined;
   d.dens=sp.clade==='hingeshells'&&d.rest==='cover'||undefined;d.hinge=sp.clade==='hingeshells'&&!!d.strike&&d.role==='hunter'||undefined; // v11.232: a hingeshell that rests in cover keeps a den (DEN); one that strikes hunts by the strike alone (HINGE)
   const e=b.eye||EYE_CLADE[sp.clade];d.eye=e?EYE_K[e]:undefined;d.lat=b.lat!==undefined?b.lat:LAT_CLADE[sp.clade]||0;d.freeze=b.freeze||undefined;}
@@ -260,8 +262,9 @@ const SPAWN=[
   // (stOf); mid: placed in the water column, not over the floor, and it keeps to its depth there (the creature's pel, setWander)
   {kind:'plumb',n:0.4,st:['lee'],env:{h:[-600,-40],flow:[0,0.3]}}, // a hung body needs still water, not a wall (the wall is cover from what hunts it, and the wall's own row is eight times as dense): off the walls, over the slopes and the flank, thinly — the ledger feeds it where its prey is
   {kind:'quill',n:1,env:{h:[-54,-16],sub:[0.55,1],nut:[0.45,1]}}, // and alone in the weed: a stand is how shrimpfish live, not the only way
-  {kind:'quill',n:0.4,st:['lee'],env:{h:[-40,-8],expo:[0,0.6]}}, // and alone over the shallows' still water past the weed — turf, rock, sand: its prey (the ribbons, the needles) is there too; out of the stalks it has no cover
-  {kind:'arrow',grp:5,n:1.2,mid:true,env:{h:[-300,-60],nut:[0.5,1],flow:[0.3,1]}} // a pack in the open water over the upwelling, with the sifters it hunts (Earth: most squid are oceanic)
+  {kind:'quill',n:0.4,st:['lee'],env:{h:[-40,-8],expo:[0,0.6]}}, // and alone over the shallows' still water past the weed — turf, rock, sand: its prey (the ribbons) is there too; out of the stalks it has no cover
+  {kind:'arrow',grp:5,n:1.2,mid:true,env:{h:[-300,-60],nut:[0.5,1],flow:[0.3,1]}}, // a pack in the open water over the upwelling, with the sifters it hunts (Earth: most squid are oceanic)
+  {kind:'gleaner',n:2.5,env:{h:[-45,-4],sub:[0.5,1]}} // v11.NNN: the reefs and the rock of the shallows, where most is eaten and so most is left
 ];
 // Every row one shape (v11.259; CLAUDE.md "the shape rule"): a row above names only the keys it uses, so the rows were 6 hidden classes (SHAPES=1 node
 // test/frames.js, its spawn rows), read by the ledger's model and every cell's placing. Each is remade here, before anything holds one, as one literal
@@ -313,7 +316,8 @@ const GROW={
 // flesh is the blood's, the belly and the joints are pale by build, the comb and the gut are what they are.
 const MORPH_KEYS={shell:1,band:1,top:1,mantle:1,arm:1,ridge:1,web:1,plate:1,flap:1,fin:1,rim:1,bell:1,valve:1,leg:1,rust:1};
 function hueTo(a,b,t){const d=(((b-a)%360)+540)%360-180;return a+d*(Math.abs(d)>90?1:t);} // far round the wheel (a teal body to red) it goes all the way: a part-way blend would pass through yellow or green
-const MORPHS={type:null,
+const ribbed=(c,k)=>k==='top'?[c[0]+34,c[1]*0.6,c[2]]:k==='shell'?[c[0]-6,c[1]*1.45,c[2]]:k==='band'?[c[0],c[1]*0.6,c[2]*0.74]:k==='arm'?[c[0]+25,c[1]*0.7,c[2]]:c; // the gleaner's rimmed forms: greener skin, warmer bone, the lines beside it darker
+const MORPHS={type:null,rimmed:ribbed,spiked:ribbed,
   melanic:(c,k)=>PAL_PALE[k]?[c[0],c[1]*0.7,c[2]*0.72]:[c[0],c[1]*0.6,c[2]*0.5], // more melanin: cold, deep and vent water favour it; dark rock hides it
   erythristic:(c,k)=>MORPH_KEYS[k]?[hueTo(c[0],8,0.7),Math.max(c[1],0.42),c[2]*(k==='shell'?0.82:0.9)]:c, // red in the coat: ommochromes (ringmouths), astaxanthin from the diet (the rest); red is black below −15
   xanthic:(c,k)=>MORPH_KEYS[k]?[hueTo(c[0],46,0.65),Math.min(0.75,c[1]*1.25+0.1),lerp(c[2],0.55,0.25)]:c, // yellow: carotenoids, so only where the diet is the lit shallows' (VARIETY §5)
@@ -359,6 +363,13 @@ const VARIETY={
   ortho:{grow:'shell',size:[0.85,1.35],old:0.9,morphs:[['type',0.82],['erythristic',0.16],['leucistic',0.02]],vary:[['arms','len',0.14],['shell','L',0.06],['shell','pitch',0.14],['shell','ridge',0.2],['shell','cork',0.3]],oldShell:{L:0.85},oldPal:'old'},
   great:{grow:'shell',size:[0.85,1.3],old:0.9,morphs:[['type',0.84],['melanic',0.14],['leucistic',0.02]],vary:[['arms','len',0.14],['shell','R1',0.08],['shell','k',0.05]],oldPal:'old'},
   rasp:{grow:'shell',size:[0.8,1.25],old:0.9,morphs:[['type',0.68],['erythristic',0.3,'lit'],['leucistic',0.02]],vary:[['arms','len',0.16],['shell','R1',0.1]],oldPal:'old'}, // the rasp: a grazer of the lit rock, where a red shell among the red crusts is the common second
+  // forms (v11.NNN): what a morph changes of the body itself, part by part, over the spec's own (variantSpec): one species in three shapes, as some of Earth's crustaceans' and beetles' are
+  gleaner:{grow:'shell',size:[0.85,1.2],old:0.9,morphs:[['type',0.5,'none'],['rimmed',0.3,'none'],['spiked',0.2,'none']],vary:[['arms','len',0.1],['shell','high',0.2]],oldPal:'old',forms:{
+    rimmed:{core:{three:1.18,bands:0.74},shell:{rim:0.075,high:1.5,bars:true}},
+    spiked:{core:{three:1.18,bands:0.74},shell:{rim:0.075,high:1.5,bars:true},arms:{each:[
+      {phi:-1.75,len:1,w:1,sp:1.0,curl:2.1,pin:true,hand:0.095,work:[0.55,2],shut:[1.75,-1.3],mirror:true},
+      {phi:-2.09,len:1.95,w:0.95,R:1.55,z:-0.09,segs:3,sp:0.5,curl:1.5,pin:true,bone:true,hooks:2,work:[0.35,1.7],shut:[2.75,0.1],mirror:true},
+      {phi:-2.8,len:0.28,w:0.33,R:0.9,z:0.083,segs:2,sp:0.5,curl:3.4,pin:true,work:[0.2,3.8],shut:[-0.1,3.6],mirror:true}]}}}},
   arrow:{size:[0.9,1.12],old:0.92,morphs:[['type',0.78],['erythristic',0.2,'none'],['leucistic',0.02]]}, // a pack's jetters: the flush of red is the chromatophores'
   lurker:{size:[0.85,1.2],old:0.92,morphs:[['type',0.58],['melanic',0.2],['spotted',0.2,'rock'],['leucistic',0.02]]}, // among rock: dark on the basalt, mottled on the rubble
   watcher:{size:[0.88,1.15],old:0.92,morphs:[['type',0.7],['erythristic',0.15,'none'],['banded',0.13],['leucistic',0.02]]},
@@ -408,6 +419,7 @@ const ROSTER=[
   {id:'quill',clade:'ringmouths',family:'straightshells',niche:'hangs among the weed\'s stalks, drops on the small'},
   {id:'arrow',clade:'ringmouths',family:'jetters',niche:'small-prey hunter, in packs'},
   {id:'soarer',clade:'ringmouths',family:'flyers',niche:'soars from cloud to cloud, dives for fish',new:true},
+  {id:'gleaner',clade:'ringmouths',family:'ribbed',niche:'scavenger of the reefs, eats what is left and what has died',floor:true},
   {id:'lurker',clade:'ringmouths',family:'crawlers',niche:'floor ambush, grab',floor:true},
   {id:'watcher',clade:'ringmouths',family:'crawlers',niche:'a curious omnivore',floor:true},
   {id:'pall',clade:'ringmouths',family:'the deep line',niche:'the dark\'s resident'},

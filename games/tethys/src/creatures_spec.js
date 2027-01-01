@@ -14,7 +14,7 @@ const VALVE={still:0.3,lift:0.1,p:5}; // v11.232 (BEHAVIOUR §3f): a hingeshell'
 // in the units of its kind: 'len' and 'z' are multiplied by the core's reference length, 'n' counts, 'k' plain numbers.
 const GRAMMAR = {
   ringmouths: {
-    cores: ['mantle', 'coilbody', 'sac', 'cups'],
+    cores: ['mantle', 'coilbody', 'sac', 'cups', 'keeled'],
     req: ['eyes:collar', 'mouth', 'arms'],
     density: 1.02,
     shell: 2.6,
@@ -237,6 +237,7 @@ const CORES = {
   // lurker's slow swell; ws/hs the sphere's segments; shell is required only when the spec says it is a coilshell)
   coilbody: {
     clade: 'ringmouths',
+    soft: true, // its body is in a group of its own, and draws back into the shell (compile)
     params: {
       R: {label: 'body radius', k: 'k', b: [0.15, 1.2], x: [0.08, 3], d: 0.46},
       z: {label: 'z (fore–aft)', k: 'k', b: [-1, 4], x: [-4, 8], d: 0.15},
@@ -304,6 +305,63 @@ const CORES = {
         volume: (4 / 3) * Math.PI * R * R * R * c.sx * c.sy * c.sz,
         area: Math.PI * R * R * c.sx * c.sy,
         cd: 0.7,
+        jet: true
+      };
+    }
+  },
+  // ringmouths, the ribbed (v11.NNN; creatures_builders.js KEEL): a soft body, three-sided, between three ribs of bone (the shell's `keels`), with or without a rim round the back of the head
+  keeled: {
+    clade: 'ringmouths',
+    light: true,
+    soft: true, // it draws itself in: its body is in a group of its own (compile)
+    params: {
+      L: {label: 'length', k: 'k', b: [0.5, 4], x: [0.2, 10], d: 1.06},
+      R: {label: 'radius at a corner', k: 'k', b: [0.08, 0.7], x: [0.03, 2], d: 0.172},
+      three: {label: 'three-sided', k: 'k', b: [0.6, 1.2], x: [0, 1.4], d: 1},
+      bands: {label: 'darker across', k: 'k', b: [0.6, 1], x: [0.3, 1.2], d: 1},
+      give: {label: 'fills and squeezes', k: 'k', b: [0, 0.08], x: [0, 0.2], d: 0.04}
+    },
+    build: (ctx, c) => {
+      const rim = !!(ctx.spec && (ctx.spec.parts || []).some(q => q.kind === 'shell' && q.style === 'keels' && q.rim > 0)), F = keelForm(c, rim), S = F.S, e = S[S.length - 1], a0 = S[0], n = KEEL.n;
+      if (ctx.bf && !ctx.fp) keelSkin(ctx.P, ctx.pal, c, rim, !!ctx.far);
+      const secA = z => {const q = F.ring(F.at(z), n); let A = 0; for (let i = 0; i < n; i++) {const v = q[i], w = q[(i + 1) % n]; A += v[1] * w[0] - v[0] * w[1];} return Math.abs(A) / 2;};
+      let vol = 0, Rm = 0;
+      for (let i = 0; i < 24; i++) vol += (secA(lerp(a0[0], e[0], (i + 0.5) / 24)) * (e[0] - a0[0])) / 24;
+      for (const r of S) Rm = Math.max(Rm, r[1]);
+      const rAt = z => (z < a0[0] || z > e[0] ? 0 : F.at(z)[1]), ez = 0.315 * F.kz, eq = F.at(ez);
+      let ck = null;
+      const br = easer(6), dr = easer(6);
+      return {
+        L: e[0] - a0[0],
+        nose: e[0],
+        tail: a0[0],
+        Rmax: Rm,
+        rAt: rAt,
+        wAt: z => rAt(z) * 0.88,
+        hAt: z => rAt(z) * 0.84,
+        zAt: u => lerp(e[0], a0[0], u),
+        sway: false,
+        round: true,
+        cy: 0,
+        ride: null,
+        anchors: {
+          collar: {z: ez, R: eq[1], r: 0.013 * F.kr, sy: 1, y0: eq[3]},
+          cluster: {y: eq[3] + eq[1] * 0.5, z: ez, R: eq[1] * 0.5, r: 0.012 * F.kr},
+          mouth: {y: e[3], z: e[0], R: e[1] * 1.06},
+          ring: {z: 0.312 * F.kz, R: 0.1 * F.kr},
+          ridge: {w: Rm * 0.2, h: Rm * 0.2, len: F.kz, y: Rm, z: 0},
+          head: {y: eq[3] + eq[1] * 0.7, z: ez, R: eq[1]}
+        },
+        // it fills slowly and squeezes quickly, between ribs that do not move: on the beat, more the faster it goes; drawn in (st.withdrawn, st.soft) it is a tenth smaller and hardly breathes
+        anim: (t, spd, st, B) => {
+          if (!ck) ck = swimClock((ctx.beat || [1.8])[0], (ctx.beat || [0, 0.8])[1]);
+          const u = (ck(t, spd) / TAU) % 1, w = u < 0.25 ? 1 - smooth(0, 0.25, u) : smooth(0.25, 1, u), k = dr(t, st.withdrawn || st.soft ? 1 : 0), f = c.give * br(t, st.jet ? 1.6 : 0.35 + 0.65 * smooth(0.3, 2, spd)) * (w - 0.6) * (1 - 0.7 * k), q = lerp(1, 0.9, k) + f;
+          B.body.scale.set(q, q, lerp(1, 0.95, k) - f * 0.5);
+        },
+        hit: [{a: [0, 0, a0[0] + Rm * 0.6], b: [0, 0, 0.1 * F.kz], r: Rm * 0.9}, {a: [0, 0, 0.1 * F.kz], b: [0, e[3] * 0.5, 0.3 * F.kz], r: Rm * 0.7}],
+        volume: vol,
+        area: secA(0.05 * F.kz),
+        cd: 0.62, // smoother than a shell's step, rougher than a mantle: three ribs stand out of it
         jet: true
       };
     }
@@ -1249,6 +1307,11 @@ const SPINE = {
       return ['prof'];
     }
   },
+  // the ribbed: its length by the knot at the jet, its girth by the one at its widest
+  keeled: {
+    knots: c => [{z: KEEL.body[0][0] * c.L / KEEL.L, y: 0, w: c.R * 0.3, h: c.R * 0.3, role: 'back', move: 'z', size: '', chain: true, del: false}, {z: 0.07 * c.L / KEEL.L, y: 0, w: c.R, h: c.R, role: 'collar', move: '', size: 'r', chain: true, del: false}, {z: KEEL.body[8][0] * c.L / KEEL.L, y: 0, w: c.R * 0.3, h: c.R * 0.3, role: 'front', move: '', size: '', chain: true, del: false}],
+    set: (c, H) => {c.L = spKeep(c.L, Math.max(0.2, roleOf(H, 'back').z * KEEL.L / KEEL.body[0][0])); c.R = spKeep(c.R, roleOf(H, 'collar').w); return ['L', 'R'];}
+  },
   coilbody: ellAdapter(c => ({R: c.R, sx: c.sx, sy: c.sy, sz: c.sz, y: c.y || 0, z: c.z})),
   bean: ellAdapter(c => ({R: c.R, sx: c.sx, sy: c.sy, sz: c.sz, y: c.y, z: c.z})),
   float: ellAdapter(c => ({R: 1, sx: c.sx, sy: c.sy, sz: c.sz, y: c.y, z: 0})),
@@ -1774,14 +1837,14 @@ function seatRun(P, nCore, built, rigs, rigMeshes, rec, kinds, root, own) {
   let n = 0;
   for (const rig of rigs) n += rig.chains.length;
   if (!n) return null;
-  const A = new Float32Array(n * 3), on = hull.concat(pcs.filter(pc => !pc.moves));
+  const A = new Float32Array(n * 3), on = hull.concat(pcs.filter(pc => !pc.moves)), onA = hull.concat(pcs.filter(pc => !pc.moves && !built[pc.part].thin)); // onA (v11.NNN): an arm's, which has no place on a mouth's blades: one that began before the nose stood on the point of one
   let i = 0, was = null;
   for (const rig of rigs) for (const c of rig.chains) {
-    const R = c.restL, x = R[0], y = R[1], z = R[2], by = rig.limb || c.mouth;
+    const R = c.restL, x = R[0], y = R[1], z = R[2], by = rig.limb || c.mouth, at = by ? on : onA;
     if (rig.limb && was && was.x !== 0 && was.x === -x && was.y === y && was.z === z) {A[i] = -A[i - 3]; A[i + 1] = A[i - 2]; A[i + 2] = A[i - 1]; i += 3; was = null; continue;} // the other of a mirrored pair: the first's move mirrored, whatever the body has on that side
     was = {x: x, y: y, z: z};
-    let best = on.some(o => seatIn(o, x, y, z)) ? 0 : Infinity, d = [0, 0, 0];
-    if (best) for (const o of on) {
+    let best = at.some(o => seatIn(o, x, y, z)) ? 0 : Infinity, d = [0, 0, 0];
+    if (best) for (const o of at) {
       let g = 0;
       for (let k = 0; k < 3; k++) {const v = R[k], a = Math.max(0, o.b.lo[k] - v, v - o.b.hi[k]); g += a * a;}
       if (g >= best) continue;
@@ -2238,7 +2301,7 @@ const PARTS = {
           F.anchors.cluster ? F.anchors.cluster.y : F.H ? (F.hy || 0) + (p.style === 'crown' ? -F.ht * 0.3 : p.style === 'under' ? -F.ht * 0.6 : F.ht) : 0
       },
       sy: {label: 'squash', k: 'k', b: [0.6, 1], x: [0.3, 1.4], d: F => (F.anchors.collar ? F.anchors.collar.sy : 1)},
-      y0: {label: 'height', k: 'k', b: [0, 1], x: [-1, 2], d: F => (F.anchors.collar ? F.anchors.collar.y0 : 0)},
+      y0: {label: 'height', k: 'k', b: [-0.1, 1], x: [-1, 2], d: F => (F.anchors.collar ? F.anchors.collar.y0 : 0)},
       pred: {label: 'forward-facing', k: 'b', d: false},
       // the hingeshell styles (the head box): x the lateral spread (mirrored), len the stalk, size the eye, tilt forward and splay outward in degrees, sweep how far back the rim's outer eyes sit, snap: y follows the surface (armour included)
       x: {
@@ -2458,7 +2521,7 @@ const PARTS = {
       }
       if (st === 'blades') {
         bladeMouth(P, pal, p.y, p.z, p.R, !!ctx.far);
-        return {};
+        return {thin: true}; // thin: nothing stands on it (seatRun)
       }
       if (st === 'rasp') {
         P.push(part(G.cyl(p.R, p.R, p.h, 8), 0, p.y, p.z, pal.mouth || pal.band || pal.belly));
@@ -2541,7 +2604,7 @@ const PARTS = {
     reg:{
       jet:{clades:['ringmouths'],params:['each','n','z','R','len','w','segs','curve','ks','damp','cosMax','plan','phase','taper','col','shade']},
       cone:{clades:['ringmouths'],params:['each','n','z','R','len','w','segs','curve','ks','damp','cosMax','plan','phase','taper','h','col','cut','hooks','shade','s0','s1','a0','a1','k0','k1']},
-      withdraw:{clades:['ringmouths'],cores:['coilbody'],params:['each','n','z','R','len','w','segs','curve','ks','damp','cosMax','plan','phase','taper','h','col','cut','hooks','shade','s0','a0']},
+      withdraw:{clades:['ringmouths'],cores:['coilbody','keeled'],params:['each','n','z','R','len','w','segs','curve','ks','damp','cosMax','plan','phase','taper','h','col','cut','hooks','shade','s0','a0','draw']},
       hold:{clades:['ringmouths'],off:true,params:['n','z','R','len','w','segs','curve','ks','damp','cosMax','plan','phase','taper','col','shade','s0','a0']}, // off (v11.70.1, the person): worn by no species; kept, offered to no one
       crawl:{clades:['ringmouths'],params:['each','n','len','w','segs','ks','damp','cosMax','plan','phase','z0','y0','taper','h','col','shade','s0','s1','a0','a1','k0','k1','sw']},
       raise:{clades:['ringmouths'],params:['each','n','len','w','segs','ks','damp','cosMax','plan','phase','z0','y0','taper','h','col','shade','s0','a0','wob','wf','f0','sw']},
@@ -2566,7 +2629,7 @@ const PARTS = {
       damp: {label: 'damping', k: 'k', b: [4, 12], x: [2, 20], d: 9},
       cosMax: {label: 'joint limit', k: 'k', b: [0.2, 0.9], x: [0.05, 1], d: 0.55},
       // the arms as pieces (v11.261; CREATOR.md Seventeenth round): an entry an arm — {phi (round the ring; 0 the top, + toward −x), len and w (× the
-      // ring's), sp (its spread past the pose's), R (× the ring's) and z (ahead of it: where that arm's root is, v11.NNN), and its own segs, curve, ws (each segment's width, root first) where it has them; mirror: and
+      // ring's), sp (its spread past the pose's), R (× the ring's) and z (ahead of it: where that arm's root is, v11.NNN), pin (it swings about its own root), hand (how long the hand it ends in is, in place of a claw), bone (the shell's colour), work and shut ([sp, curl]: as it feeds, and drawn in), and its own segs, curve, ws (each segment's width, root first) where it has them; mirror: and
       // its twin at −phi}, in the ring's order. Where given it is the plan (n then its count, armsPlan); none: the plan by its name
       each: {label: 'the arms, each', k: 'l', d: null},
       plan: {label: 'plan', k: 's', opts: ['242', 'equal', 'fan', 'crawl', 'raise'], d: (F, p) => (p.style === 'crawl' ? 'crawl' : p.style === 'raise' ? 'raise' : F.anchors.collar ? '242' : 'equal')},
@@ -2578,6 +2641,7 @@ const PARTS = {
       col: {label: 'colour', k: 's', opts: ['arm', 'top', 'belly', 'flesh', 'web'], d: 'arm'},
       cut: {label: 'section', k: 's', opts: ['square', 'flat'], d: 'square'}, // v11.NNN: flat, an arm with muscle on it, flat on its inner face and ending in a claw (creatures_builders.js armPiece); an arm's own hooks in its entry
       hooks: {label: 'hooks an arm', k: 'n', b: [0, 5], x: [0, 9], d: 0}, // the flat ones': on the inner face, over the outer half
+      draw: {label: 'draws back', k: 'len', b: [0, 1], x: [0, 3], d: 0.9}, // the withdraw's: how far the body goes back into its shell
       shade: {label: 'countershaded', k: 'b', d: false},
       soft: {label: 'soft (no contact)', k: 'b', d: (F, p) => p.style === 'net' || p.style === 'hang' || p.style === 'lines'},
       web: {label: 'webbed', k: 'b', d: (F, p) => p.style === 'net'},
@@ -2652,10 +2716,19 @@ const PARTS = {
           const k = smooth(p.k0, p.k1, spd);
           ringPose(rig, lerp(p.s0, p.s1, k), lerp(p.a0, p.a1, k), ck(t, spd));
         };
-      else if (st0 === 'withdraw')
+      else if (st0 === 'withdraw' && plan && plan.some(e => e.shut)) { // v11.NNN: an arm with a place of its own when it is drawn in (at a threat too: st.soft) and one at its work
+        const sh = easer(6), wk = easer(5), at = rig.chains.map((c, i) => {const e = plan[i] || {}, r = [c.sp0, c.curl]; return [r, e.work || r, e.shut || r];});
+        anim = (t, spd, st, B) => {
+          const k = sh(t, st.withdrawn || st.soft ? 1 : 0), w = wk(t, st.strike > 0.05 ? 1 : 0);
+          B.soft.position.z = -p.draw * k;
+          rig.zoff = B.soft.position.z;
+          for (let i = 0; i < at.length; i++) {const a = at[i], c = rig.chains[i]; c.sp0 = lerp(lerp(a[0][0], a[1][0], w), a[2][0], k); c.curl = lerp(lerp(a[0][1], a[1][1], w), a[2][1], k);}
+          ringPose(rig, p.s0, lerp(p.a0, 0.01, k), ck(t, spd));
+        };
+      } else if (st0 === 'withdraw')
         anim = (t, spd, st, B) => {
           const wd = !!st.withdrawn;
-          B.soft.position.z = lerp(B.soft.position.z, wd ? -0.9 : 0, 0.12);
+          B.soft.position.z = lerp(B.soft.position.z, wd ? -p.draw : 0, 0.12);
           rig.zoff = B.soft.position.z;
           ringPose(rig, wd ? -0.25 : p.s0, wd ? 0.02 : p.a0, ck(t, spd));
         };
@@ -2704,7 +2777,8 @@ const PARTS = {
     reg:{
       coil:{clades:['ringmouths'],params:['n','R0','R1','cy','cz','k','carry','spines']},
       cone:{clades:['ringmouths'],params:['L','z0','y','r0','segs','turns']},
-      wound:{clades:['ringmouths'],light:true,params:['L','z0','y','r0','r1','swell','segs','pitch','pitch1','ridge','lean','line','twist','cork','brow']} // v11.NNN: a cone with one ridge wound round it (creatures_builders.js WOUND); light: it has a light form for the far bake
+      wound:{clades:['ringmouths'],light:true,params:['L','z0','y','r0','r1','swell','segs','pitch','pitch1','ridge','lean','line','twist','cork','brow']}, // v11.NNN: a cone with one ridge wound round it (creatures_builders.js WOUND); light: it has a light form for the far bake
+      keels:{clades:['ringmouths'],cores:['keeled'],light:true,params:['high','rim','bars']} // v11.NNN: three ribs of bone along the body, and a rim round the back of the head or none (creatures_builders.js KEEL)
     },
     cost: 5,
     params: {
@@ -2734,6 +2808,9 @@ const PARTS = {
       twist: {label: 'faces twisted', k: 'n', b: [1, 4], x: [0, 8], d: 2},
       cork: {label: 'corkscrew', k: 'k', b: [0, 0.4], x: [0, 1], d: 0},
       brow: {label: 'rim forward at the top', k: 'len', b: [0, 0.2], x: [-0.5, 0.5], d: 0},
+      high: {label: 'rib height', k: 'k', b: [0.7, 2], x: [0.3, 4], d: 1.15}, // keels
+      rim: {label: 'rim', k: 'k', b: [0, 0.12], x: [0, 0.4], d: 0}, // keels: how far it stands out of the body, of the body's radius (0: none)
+      bars: {label: 'barred', k: 'b', d: false},
       turns: {label: 'helix turns', k: 'k', b: [2, 5], x: [0, 12], d: 3.5},
       y: {label: 'y (up)', k: 'len', b: [-0.5, 1], x: [-3, 3], d: 0} // the cone's height off the body's axis (v11.254: on the ortho's axis it was; on another body it is dragged up onto the back)
     },
@@ -2760,6 +2837,13 @@ const PARTS = {
           extent: [p.cz - p.R1 * 1.1, p.cz + p.R1 * 0.4],
           hit: [{a: [0, p.cy + 0.1, p.cz - 0.1], b: [0, p.cy + 0.55, p.cz - 0.1], r: p.R1 * 0.8}]
         };
+      }
+      if (p.style === 'keels') {
+        const c = ctx.spec.core, K = KEEL, kz = c.L / K.L, kr = c.R / K.R;
+        if (!ctx.fp) {keelBones(S, pal, p, c, !!ctx.far); ctx.g.add(new THREE.Mesh(merge(S), MAT));}
+        let vol = p.rim > 0 ? TAU * c.R * 0.9 * c.R * p.rim * 0.05 * kz : 0;
+        for (let i = 1; i < K.rib.length; i++) {const a = K.rib[i - 1], b = K.rib[i]; vol += 3 * (a[0] - b[0]) * kz * ((a[2] * a[3] + b[2] * b[3]) / 2) * kr * kr * 0.8;}
+        return {mass: vol * GRAMMAR.ringmouths.shell, area: 3 * 0.022 * kr * p.high * 0.036 * kr, extent: [K.rib[K.rib.length - 1][0] * kz, K.rib[0][0] * kz]};
       }
       if (p.style === 'wound') {
         // a body that draws itself in leaves its shell where it is: the shell then is a mesh of its own (the coil's way); else it is the body's
@@ -4144,7 +4228,7 @@ function compile(spec, s, pal, opt) {
     rigs = [],
     hit = F.hit.slice(),
     hitOwn = hit.map(() => -1), // which part each hit capsule belongs to (−1: the core); the covering is read off it (v11.54, COMBAT.md §2)
-    soft = spec.core.kind === 'coilbody' ? new THREE.Group() : null;
+    soft = core.soft ? new THREE.Group() : null;
   // the shelled ringmouths carry the soft body in its own group so it can withdraw (buildCoil); the shell mesh is added first
   const built = [],
     nCore = P.length,
@@ -5101,6 +5185,53 @@ const SPECS = {
       {a: [0, 0, 3.4], b: [0, 0, 4.4], r: 0.66}
     ],
     behaviour: {role: 'ambush'}
+  },
+  // the gleaner (v11.NNN; the person, 1 Jan 2027: "I love the shell and the cousin … both the plain and rimmed cousins, I think they could both work as variants including ones WITH the spikey arm pieces"): the arrow's small
+  // cousin, 1.4 m over all and 40 kg, a scavenger of the reefs: it lives on what others leave. A body between three ribs of bone; two arms that pick, two that hold on, folded back along it as it swims, and two small ones that
+  // feed the mouth. Its forms are the kind's own (VARIETY, forms): plain; with a rim round the back of the head; and that one with the two lower ribs run on into long clawed arms
+  gleaner: {
+    id: 'gleaner',
+    clade: 'ringmouths',
+    size: 0.67,
+    s: 0.95,
+    coat: 'gleaner',
+    core: {kind: 'keeled', L: 1.06, R: 0.172, three: 1, bands: 1, beat: [1.8, 0.8]},
+    parts: [
+      {kind: 'shell', style: 'keels', high: 1.15, rim: 0, bars: false},
+      {kind: 'eyes', style: 'collar', n: 4, z: 0.315, R: 0.114, r: 0.013, sy: 1, y0: -0.03},
+      {kind: 'eyes', style: 'brow', n: 4, arc: 64, z: 0.355, R: 0.094, r: 0.01, sy: 1, y0: -0.04},
+      {kind: 'mouth', style: 'blades'},
+      {
+        kind: 'arms',
+        style: 'withdraw',
+        cut: 'flat',
+        each: [
+          {phi: -1.98, len: 1, w: 1, sp: 1.15, curl: 2.1, pin: true, hand: 0.095, work: [0.55, 2], shut: [1.75, -1.3], mirror: true},
+          {phi: -2.58, len: 0.88, w: 0.92, R: 1.12, z: -0.027, segs: 3, sp: 1.9, curl: -1, pin: true, hand: 0.072, work: [0.9, 1.5], shut: [2, -1], mirror: true},
+          {phi: -2.8, len: 0.28, w: 0.33, R: 0.9, z: 0.083, segs: 2, sp: 0.5, curl: 3.4, pin: true, work: [0.2, 3.8], shut: [-0.1, 3.6], mirror: true}
+        ],
+        n: 6,
+        z: 0.312,
+        R: 0.1,
+        len: 0.32,
+        w: 0.078,
+        segs: 4,
+        taper: 0.81,
+        h: 0.88,
+        curve: 0,
+        ks: 60,
+        damp: 9,
+        cosMax: 0.2,
+        s0: 0.3,
+        a0: 0.07,
+        draw: 0.08
+      }
+    ],
+    hit: [
+      {a: [0, 0, -0.5], b: [0, 0, 0.08], r: 0.15},
+      {a: [0, 0, 0.08], b: [0, -0.02, 0.32], r: 0.12}
+    ],
+    behaviour: {role: 'graze'}
   },
   // the quill (v11.227; CLADES, The radiation — the person, 23–24 Nov 2026: a shallow plumb, "the smaller cone vertical ring mouth"): the plumb's line
   // grown small in the weed forest, hung head-down among the stalks it matches — a stalk among stalks (Earth: the shrimpfish and the trumpetfish,

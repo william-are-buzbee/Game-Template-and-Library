@@ -89,7 +89,7 @@ console.log('a gas shell\'s floor');
 {const ch=wall?X.chunkIJ(wall.i,wall.j):null;let dx=0,dz=0;for(let r=500;r<20000&&!dx;r+=250)for(let a=0;a<32;a++){const x=Math.cos(a/32*Math.PI*2)*r,z=Math.sin(a/32*Math.PI*2)*r;if(X.groundAt(x,z)<-900){dx=x;dz=z;break;}} // over water deeper than −900
   check(!!dx,'a place over deep water is found');
   if(ch&&dx){const o=X.spawn(ch,'ortho',X.V3(dx,-440,dz),Math.random,{ent:-1}),pk=X.spawn(ch,'picker',X.V3(dx,-600,dz),Math.random,{ent:-1});
-  X.player.pos.set(o.pos.x+60,-60,o.pos.z);hold();const rd=X.spawn(ch,'ridge',X.V3(dx+30,-440,dz),Math.random,{ent:-1});o.hunger=0;rd.hunger=0;o.cool=rd.cool=1e9;let low=0,lowR=0;
+  X.player.pos.set(o.pos.x+60,-180,o.pos.z);/* v11.NNN: 300 m over it (420 to then): past 360 m a body is moved only as far as it is drawn, and one of 8.5 m is not drawn as far as one of 11 */hold();const rd=X.spawn(ch,'ridge',X.V3(dx+30,-440,dz),Math.random,{ent:-1});o.hunger=0;rd.hunger=0;o.cool=rd.cool=1e9;let low=0,lowR=0;
   o.pos.y=rd.pos.y=-480;o.vel.y=rd.vel.y=-3;frames(4,()=>{hold();low=o.pos.y;lowR=rd.pos.y;}); // four steps: past 150 m from the player a body moves every other one // both put under the line, sinking
   check(low>=-450-1e-6,'an ortho put under −450 is back at it the next step ('+low.toFixed(1)+')');
   check(lowR<-470,'a ridge put there stays (no gas in it: '+lowR.toFixed(1)+')');X.removeCreature(rd);

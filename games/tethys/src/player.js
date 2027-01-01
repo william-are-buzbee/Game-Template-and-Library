@@ -22,7 +22,7 @@ const CAM_BODY={at:1.04,per:1.79}; // v11.75: the third-person arm, m, from the 
 const ABILITIES=[
   {id:'ink',part:'the jet',fits:sp=>sp.core.kind==='mantle'||sp.core.kind==='cups'}, // v11.NNN: the cups are a pump with a cavity as the mantle is
   {id:'stun',part:'the tail',fits:sp=>sp.parts.some(p=>p.kind==='tail'&&p.style!=='stub')},
-  {id:'withdraw',part:'the shell',fits:sp=>sp.core.kind==='coilbody'&&sp.parts.some(p=>p.kind==='shell'&&(p.style==='coil'?p.R1:p.style==='wound'?p.r0*(1-WOUND.thick):p.r0)>=(sp.core.R||0))},
+  {id:'withdraw',part:'the shell',fits:sp=>sp.core.kind==='keeled'||sp.core.kind==='coilbody'&&sp.parts.some(p=>p.kind==='shell'&&(p.style==='coil'?p.R1:p.style==='wound'?p.r0*(1-WOUND.thick):p.r0)>=(sp.core.R||0))},
   {id:'ram',part:'the ram',fits:sp=>sp.parts.some(p=>p.kind==='weapon'&&p.style==='ram')},
   {id:'shut',part:'the valves',fits:sp=>sp.parts.some(p=>p.kind==='valves')}
 ];

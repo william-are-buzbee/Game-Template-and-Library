@@ -157,9 +157,9 @@ function armRing(parent,n,z,ringR,len,w,col,segs,curve,o){
     const pl=(o.plan&&o.plan[i])||{},sg=pl.segs>=1?Math.round(pl.segs):segs,dz=len*(pl.len||1)/sg;
     const phi=pl.phi!==undefined?pl.phi:i/n*TAU+(o.phase!==undefined?o.phase:Math.PI/n);
     const up=o.flat?[0,1,0]:o.down?[Math.cos(phi),0,Math.sin(phi)]:[-Math.sin(phi),Math.cos(phi),0];
-    const c=makeChain(sg,1,up[0],up[1],up[2],o);c.phi=phi;c.ph=SIMR()*TAU;c.z=z+(pl.z||0);c.ringR=ringR*(pl.R||1);c.curve=pl.curve!==undefined?pl.curve:curve||0;c.z0=o.z0||0;c.y0=o.y0||0;c.kind=o.flat?1:o.down?2:0;c.dz=dz;c.i=i;c.sp0=pl.sp||0;c.curl=pl.curl||0;
+    const c=makeChain(sg,1,up[0],up[1],up[2],o);c.phi=phi;c.ph=SIMR()*TAU;c.z=z+(pl.z||0);c.ringR=ringR*(pl.R||1);c.curve=pl.curve!==undefined?pl.curve:curve||0;c.z0=o.z0||0;c.y0=o.y0||0;c.kind=o.flat?1:o.down?2:0;c.dz=dz;c.i=i;c.sp0=pl.sp||0;c.curl=pl.curl||0;c.pin=!!pl.pin;
     const wa=k=>pl.ws&&isFinite(pl.ws[k])?pl.ws[k]:w*(pl.w||1)*Math.pow(taper,k),nh=o.flatIn?(pl.hooks===undefined?o.flatIn.hooks:pl.hooks):0; // flatIn (v11.NNN): the arms with muscle on them (creatures_builders.js armPiece)
-    let ww=w*(pl.w||1);for(let k=0;k<sg;k++){const wk=pl.ws&&isFinite(pl.ws[k])?pl.ws[k]:ww,sp=o.flatIn?armPiece(o.flatIn.pal,col,wk,wa(k+1),dz,o.h||1,k===0,k===sg-1,Array.from({length:nh},(_,q)=>[lerp(0.53,0.9,(q+0.5)/nh)*sg-k,q%2?1:-1]).filter(q=>q[0]>=0&&q[0]<1),o.flatIn.far):[part(G.box(wk,wk*(o.h||1),dz*1.06),0,0,dz/2,col,{c2:o.c2})];
+    let ww=w*(pl.w||1);for(let k=0;k<sg;k++){const wk=pl.ws&&isFinite(pl.ws[k])?pl.ws[k]:ww,sp=o.flatIn?armPiece(o.flatIn.pal,pl.bone&&o.flatIn.pal.shell||col,wk,wa(k+1),dz,o.h||1,k===0,k===sg-1,Array.from({length:nh},(_,q)=>[lerp(0.53,0.9,(q+0.5)/nh)*sg-k,q%2?1:-1]).filter(q=>q[0]>=0&&q[0]<1),o.flatIn.far,pl.hand||0):[part(G.box(wk,wk*(o.h||1),dz*1.06),0,0,dz/2,col,{c2:o.c2})];
       // web: a quad between this arm and the mid-angle to each neighbour, at the arms' radial distance in the pose o.web.spread
       // (the arm's frame: y radial, x tangential); the halves of neighbouring arms meet in that pose and shear a little off it
       if(o.web){const wc=Math.cos(o.web.spread),ws=Math.sin(o.web.spread),hc=Math.sin(Math.PI/n),d0=(ringR+c.curve*dz*k)*wc+(c.z0+k*dz)*ws,d1=(ringR+c.curve*dz*(k+1))*wc+(c.z0+(k+1)*dz)*ws;sp.push(part(G.quad([-d0*hc,0,0],[d0*hc,0,0],[d1*hc,0,dz],[-d1*hc,0,dz]),0,0,0,o.web.c));}
@@ -186,7 +186,7 @@ function easer(rate){let v=0,lt=-1;return (t,target)=>{if(lt<0)v=target;else v+=
 function ringPose(rig,spread,amp,tf,sw){
   for(const c of rig.chains){
     const th=-(spread+(c.sp0||0)+amp*Math.sin(tf+c.ph+c.i*0.9)),ct=Math.cos(th),st=Math.sin(th),cp=Math.cos(c.phi),sp=Math.sin(c.phi),R=c.restL;
-    if(c.curl){ringCurl(c,R,ct,st,cp,sp,(sw||0)*Math.sin(tf*0.5+c.ph),rig.zoff||0);continue;} // an arm of its own bend (v11.261): the walk below; none, the closed forms as ever
+    if(c.curl||c.pin){ringCurl(c,R,ct,st,cp,sp,(sw||0)*Math.sin(tf*0.5+c.ph),rig.zoff||0);continue;} // an arm of its own bend (v11.261): the walk below; none, the closed forms as ever
     if(c.kind===0){for(let k=0;k<=c.n;k++){const y0=c.ringR+c.curve*c.dz*k,z0=c.z0+k*c.dz,y1=y0*ct-z0*st,z1=y0*st+z0*ct;R[k*3]=-y1*sp;R[k*3+1]=y1*cp;R[k*3+2]=z1+c.z+(rig.zoff||0);}}
     else if(c.kind===1){const ps=(sw||0)*Math.sin(tf*0.5+c.ph),cs=Math.cos(ps),ss=Math.sin(ps);
       for(let k=0;k<=c.n;k++){const zz=c.z0+k*c.dz,x=zz*ss,y=-zz*cs*st,z=zz*cs*ct;R[k*3]=x*cp+z*sp;R[k*3+1]=y+c.y0;R[k*3+2]=-x*sp+z*cp;}}
@@ -197,9 +197,9 @@ function ringPose(rig,spread,amp,tf,sw){
 // the last, toward the ring's axis (a ring) or down toward the floor (a flat ring) — positive curls in, as a grasp — then the pose's spread as
 // ringPose turns the straight arm. A hanging ring (kind 2) is not bent.
 function ringCurl(c,R,ct,st,cp,sp,ps,zoff){
-  let u=c.kind===0?c.ringR:0,v=c.z0;const n=c.n;
+  const r0=c.pin&&c.kind===0?c.ringR:0;let u=c.kind===0?c.ringR-r0:0,v=c.z0;const n=c.n; // pin (v11.NNN): the arm swings about its own root, not the ring's middle
   for(let k=0;k<=n;k++){
-    if(c.kind===0){const y1=u*ct-v*st,z1=u*st+v*ct;R[k*3]=-y1*sp;R[k*3+1]=y1*cp;R[k*3+2]=z1+c.z+zoff;}
+    if(c.kind===0){const y1=u*ct-v*st+r0,z1=u*st+v*ct;R[k*3]=-y1*sp;R[k*3+1]=y1*cp;R[k*3+2]=z1+c.z+zoff;}
     else if(c.kind===1){const cs=Math.cos(ps),ss=Math.sin(ps),x=v*ss,y=-v*cs*st+u*ct,z=v*cs*ct+u*st;R[k*3]=x*cp+z*sp;R[k*3+1]=y+c.y0;R[k*3+2]=-x*sp+z*cp;}
     else{const L=k*c.dz;R[k*3]=cp*c.ringR+st*L*cp;R[k*3+1]=c.y0-ct*L;R[k*3+2]=sp*c.ringR+st*L*sp;}
     if(k<n){const f=c.curl*(k+0.5)/n,cf=Math.cos(f),sf=Math.sin(f),a=c.kind===0?c.curve*c.dz:0,b=c.dz;u+=a*cf-b*sf;v+=a*sf+b*cf;}

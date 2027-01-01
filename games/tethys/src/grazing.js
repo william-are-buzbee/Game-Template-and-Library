@@ -28,6 +28,7 @@ const GRAZE={
   cinder:{eats:'film',t:0.8,n:[6,10],lift:0.12,shake:0.06,on:0.6,sp:0.05,w:0.24,low:0,bit:0.04,gulp:0.9},
   scuttle:{eats:'pick',t:0.5,n:[5,9],lift:0.04,shake:0.03,on:0,sp:0,w:0.1,low:0.05,bit:0.025,gulp:0.5},
   picker:{eats:'pick',t:0.75,n:[3,6],lift:0.05,shake:0,on:0,sp:0,w:0,low:0,bit:0.03,gulp:0.7},
+  gleaner:{eats:'pick',t:0.9,n:[4,7],lift:0.1,shake:0.04,on:0,sp:0,w:0,low:0.12,bit:0.03,gulp:0.9},
   plough:{eats:'furrow',t:0.9,n:[1,1],lift:0,shake:0.04,on:8,sp:0.42,w:0.36,low:0,bit:0.03,gulp:1.3},
   tread:{eats:'sweep',t:2.2,n:[1,1],lift:0,shake:0.03,on:13,sp:0.55,w:1.8,low:0.6,bit:0.07,gulp:2.6}};
 const SQUAT={tread:0.93,plough:0.8}; // of its height off the ground while it feeds, walking: tilted alone, the tread's combs hung a hand over the sand and its hind legs stood half a metre off it, and the plough went down a slope on its nose (test/rest.js)
