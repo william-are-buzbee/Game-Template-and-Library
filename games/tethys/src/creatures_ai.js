@@ -127,7 +127,7 @@ function variantSpec(kind,m,b,o){const V=varKind(kind),R=V.row,sp=JSON.parse(JSO
     if(v[1]==='prof'){if(Array.isArray(o2.prof))o2.prof=o2.prof.map(e=>[e[0]*(1+f),e[1]]);continue;} // the lathe's girth: every radius of its profile
     const P=regParam(v[0],sp,v[1]),t=typeof o2[v[1]]==='number'?o2[v[1]]:P&&typeof P.d==='number'?P.d:undefined;if(t===undefined)continue;o2[v[1]]=bandClamp(P,t*(1+f),t);}
   if(o&&R.oldShell){const p=sp.parts.find(q=>q.kind==='shell');if(p){const L0=p.L;for(const k in R.oldShell)if(typeof p[k]==='number')p[k]*=R.oldShell[k];
-    if(L0&&p.L!==L0&&sp.hit&&sp.hit[0]&&p.z0!==undefined)sp.hit[0].a[2]=p.z0-(p.z0-sp.hit[0].a[2])*p.L/L0;}}
+    if(L0&&p.L!==L0&&sp.hit&&p.z0!==undefined)sp.hit.forEach((h,i)=>{if(i===0||h.own==='shell')for(const e of [h.a,h.b])if(e[2]<p.z0)e[2]=p.z0-(p.z0-e[2])*p.L/L0;});}} // every capsule of the shell's (v11.NNN: a wound one has two)
   return sp;}
 function variantDef(kind,sp){const d=defFlat(DEFS[kind]);defPhysics(d,sp);d.build=()=>compile(sp);return d;} // the kind's def with its own build and derive's numbers for it
 function variantOf(kind,ind){const V=varKind(kind),ok=ind.o?'o':'',key=ind.m+'.'+ind.b+ok;let x=V.keys.get(key);if(x)return x;

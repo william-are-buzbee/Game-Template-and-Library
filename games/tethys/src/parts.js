@@ -157,8 +157,9 @@ function armRing(parent,n,z,ringR,len,w,col,segs,curve,o){
     const pl=(o.plan&&o.plan[i])||{},sg=pl.segs>=1?Math.round(pl.segs):segs,dz=len*(pl.len||1)/sg;
     const phi=pl.phi!==undefined?pl.phi:i/n*TAU+(o.phase!==undefined?o.phase:Math.PI/n);
     const up=o.flat?[0,1,0]:o.down?[Math.cos(phi),0,Math.sin(phi)]:[-Math.sin(phi),Math.cos(phi),0];
-    const c=makeChain(sg,1,up[0],up[1],up[2],o);c.phi=phi;c.ph=SIMR()*TAU;c.z=z;c.ringR=ringR;c.curve=pl.curve!==undefined?pl.curve:curve||0;c.z0=o.z0||0;c.y0=o.y0||0;c.kind=o.flat?1:o.down?2:0;c.dz=dz;c.i=i;c.sp0=pl.sp||0;c.curl=pl.curl||0;
-    let ww=w*(pl.w||1);for(let k=0;k<sg;k++){const wk=pl.ws&&isFinite(pl.ws[k])?pl.ws[k]:ww,sp=[part(G.box(wk,wk*(o.h||1),dz*1.06),0,0,dz/2,col,{c2:o.c2})];
+    const c=makeChain(sg,1,up[0],up[1],up[2],o);c.phi=phi;c.ph=SIMR()*TAU;c.z=z+(pl.z||0);c.ringR=ringR*(pl.R||1);c.curve=pl.curve!==undefined?pl.curve:curve||0;c.z0=o.z0||0;c.y0=o.y0||0;c.kind=o.flat?1:o.down?2:0;c.dz=dz;c.i=i;c.sp0=pl.sp||0;c.curl=pl.curl||0;
+    const wa=k=>pl.ws&&isFinite(pl.ws[k])?pl.ws[k]:w*(pl.w||1)*Math.pow(taper,k),nh=o.flatIn?(pl.hooks===undefined?o.flatIn.hooks:pl.hooks):0; // flatIn (v11.NNN): the arms with muscle on them (creatures_builders.js armPiece)
+    let ww=w*(pl.w||1);for(let k=0;k<sg;k++){const wk=pl.ws&&isFinite(pl.ws[k])?pl.ws[k]:ww,sp=o.flatIn?armPiece(o.flatIn.pal,col,wk,wa(k+1),dz,o.h||1,k===0,k===sg-1,Array.from({length:nh},(_,q)=>[lerp(0.53,0.9,(q+0.5)/nh)*sg-k,q%2?1:-1]).filter(q=>q[0]>=0&&q[0]<1),o.flatIn.far):[part(G.box(wk,wk*(o.h||1),dz*1.06),0,0,dz/2,col,{c2:o.c2})];
       // web: a quad between this arm and the mid-angle to each neighbour, at the arms' radial distance in the pose o.web.spread
       // (the arm's frame: y radial, x tangential); the halves of neighbouring arms meet in that pose and shear a little off it
       if(o.web){const wc=Math.cos(o.web.spread),ws=Math.sin(o.web.spread),hc=Math.sin(Math.PI/n),d0=(ringR+c.curve*dz*k)*wc+(c.z0+k*dz)*ws,d1=(ringR+c.curve*dz*(k+1))*wc+(c.z0+(k+1)*dz)*ws;sp.push(part(G.quad([-d0*hc,0,0],[d0*hc,0,0],[d1*hc,0,dz],[-d1*hc,0,dz]),0,0,0,o.web.c));}

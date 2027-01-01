@@ -44,7 +44,7 @@ function hullOf(c){const b=c.b,key=b.body.geometry,h0=HULL.get(key);if(h0)return
   if(core==='chain'){const q=b.rigs[0].chains[0],r=q.rr[1]||q.rr[0]||0.2;H={N:3,z:[-r,0,r],a:[r,r,r],b:[r,r,r],cy:[0,0,0],box:0,am:r,bm:r,r:r,L:spec.core.L||8,Lc:r*3,R:r*2,zm:0,rolls:[HPI,-HPI],p0:-0.5,r0:HPI,chain:true};HULL.set(key,H);return H;}
   const A=facesOf(b,spec,k=>k==='core'||k==='shell'||k==='plates'||k==='valves'&&core!=='shield'),S=slicesOf(A,2,N);let m=0,R=0,vb=0,va=0;
   for(let k=0;k<N;k++){const z=S.z0+(k+0.5)*S.dz;if(Math.max(S.a[k],S.b[k])>Math.max(S.a[m],S.b[m]))m=k;R=Math.max(R,len3(z,S.a[k]+Math.abs(S.ca[k]),S.b[k]+Math.abs(S.cb[k])));va+=S.a[k];vb+=S.b[k];}
-  const L=Math.max(0.05,S.z1-S.z0),shell=b.cover[0]==='shell'&&cl==='ringmouths',cone=shell&&spec.parts.some(p=>p.kind==='shell'&&p.style==='cone'),legs=spec.parts.some(p=>p.kind==='legs');
+  const L=Math.max(0.05,S.z1-S.z0),shell=b.cover[0]==='shell'&&cl==='ringmouths',cone=shell&&spec.parts.some(p=>p.kind==='shell'&&p.style!=='coil'),legs=spec.parts.some(p=>p.kind==='legs');
   let zm=0;for(let k=0;k<N;k++)zm+=(S.vol[k+1]-S.vol[k])*(S.z0+(k+0.5)*S.dz);if(Math.abs(zm)<L*0.08)zm=0; // its middle by its weight
   H={N:N,zm:zm,z:Array.from({length:N},(_,k)=>S.z0+(k+0.5)*S.dz),a:Array.from(S.a),b:Array.from(S.b),cy:Array.from(S.cb),box:cl==='hingeshells'?0.3:0,am:S.a[m],bm:S.b[m],r:Math.max(0.02,vb/N),L:L,Lc:L,R:R,rolls:[2.1,-2.1],p0:-0.35,r0:2.1,chain:false};
   if(cl==='drifters'){H.rolls=[0];H.r0=0;H.p0=0;}                                     // a bell or a float the way it swam, only slower
