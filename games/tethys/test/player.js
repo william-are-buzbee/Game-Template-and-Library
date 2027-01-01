@@ -25,7 +25,7 @@ const X=global.__pl;let fails=0;
 const OLD=JSON.parse(fs.readFileSync(path.join(__dirname,'presets308.json'),'utf8')),OLDM={},OLDC=id=>OLDM[id]||(OLDM[id]=X.playerClade(OLD[id])); // one clade per preset, as CLADES' were
 function check(ok,msg){if(!ok){fails++;console.error('  FAIL '+msg);}else console.log('  ok   '+msg);}
 // ---- 1. the presets (v11.71): speed, accel and turn are derive's, as every animal's; the contact mass is the creatures' rule; the fixed few are the founder's (v11.309: the founders, the presets to v11.308) ----
-const FIXED={arrow:{jet:true,jetImp:6.6,cam:3.1,size:0.9,sprint:undefined,venom:undefined,ability:'ink',legs:false},needle:{sprint:1.75,cam:3,size:0.52,jet:false,jetImp:undefined,venom:undefined,ability:'stun',legs:false}, // v11.NNN: the needle's trunk is 1.09 m, where the line by length and the nearest the arm comes (player.js CAM_BODY) are both 3 m; the arrow's is 1.25, and 2.47 of it is 3.1
+const FIXED={arrow:{jet:true,jetImp:6.6,cam:3.1,size:0.9,sprint:undefined,venom:undefined,ability:'ink',legs:false},needle:{sprint:1.75,cam:3,size:0.52,jet:false,jetImp:undefined,venom:undefined,ability:'stun',legs:false}, // v11.506: the needle's trunk is 1.09 m, where the line by length and the nearest the arm comes (player.js CAM_BODY) are both 3 m; the arrow's is 1.25, and 2.47 of it is 3.1
   scuttle:{jet:false,jetImp:undefined,cam:4.3,size:0.7,sprint:undefined,venom:undefined,ability:'shut',legs:true,canSwim:false}}; // v11.309: the founders (creatures_defs.js FOUNDER_OF), species of the world — the soft-arm, the finback and the coilshell to v11.308. The numbers are the build's and the row's (player.js, v11.75): the jet's kick and the sprint derive's terms, the arm the body's length, the venom the row's, the ability the parts'
 for(const id in FIXED){const C=X.CLADES.find(c=>c.id===id),o=FIXED[id];if(!C){check(false,id+': no founder');continue;}
   const d=X.derive(X.SPECS[id]),bad=Object.keys(o).filter(k=>JSON.stringify(!!o[k]===o[k]?!!C[k]:C[k])!==JSON.stringify(o[k]));
@@ -266,7 +266,7 @@ const Cf=X.player.clade;check(['speed','accel','turn','mass','bite','cam','sprin
   const ram=copy(X.SPECS.ram);check(X.abilitiesOf(ram).join()==='ram,shut'&&X.playerClade(ram).ability==='ram','the ram has the blow and the valves: '+X.abilitiesOf(ram).join(', ')+' — Q is the first');
   check(X.abilitiesOf(copy(X.SPECS.rasp)).join()==='withdraw'&&X.abilitiesOf(copy(X.SPECS.lurker)).join()===''&&X.abilitiesOf(copy(X.SPECS.darter)).join()==='stun','the rasp withdraws into its shell, the lurker (no shell) has nothing, a darter\'s tail is a stun');
   // the list: the roster's players first, and what has been seen; never a drifter
-  const seen0=X.PROFILE.seen.sp.slice(),had=[...X.seenSpecs];X.PROFILE.seen.sp.length=0;X.seenSpecs.clear(); // v11.NNN: forgotten in both places: a hose that had swum by in what ran before was not counted as seen again, and whether one had was the draw's
+  const seen0=X.PROFILE.seen.sp.slice(),had=[...X.seenSpecs];X.PROFILE.seen.sp.length=0;X.seenSpecs.clear(); // v11.506: forgotten in both places: a hose that had swum by in what ran before was not counted as seen again, and whether one had was the draw's
   let fl=X.founderList().map(r=>r.id);
   check(fl.join()==='arrow,soarer,needle,scuttle','with nothing seen the founder\'s list is each clade\'s founder and the flyer (v11.371; the three roster players to v11.308: '+fl.join(', ')+')');
   X.seeSpec('hose');X.seeSpec('jelly');X.seeSpec('arrow');fl=X.founderList().map(r=>r.id);
@@ -280,7 +280,7 @@ const Cf=X.player.clade;check(['speed','accel','turn','mass','bite','cam','sprin
     check(!K.pick.on&&gone&&(!shot||Math.abs(K.camera.position.x-shot.p[0])<1e-6&&Math.abs(K.camera.position.z-shot.p[2])<1e-6),'back: the bodies gone from the scene, the camera at the menu\'s shot again');
     K.player.pos.copy(pp);K.camera.position.copy(cp);K.menu.page=pg;}
   X.PROFILE.seen.sp.length=0;for(const id of seen0)X.PROFILE.seen.sp.push(id);for(const id of had)X.seenSpecs.add(id);
-  // the numbers: cam from the length (derive's trunk; the share of the screen a small body keeps, v11.NNN), the kick from the speed, the sprint from the mode, the founder's row down the line
+  // the numbers: cam from the length (derive's trunk; the share of the screen a small body keeps, v11.506), the kick from the speed, the sprint from the mode, the founder's row down the line
   for(const id of ['arrow','needle','hose']){const C=X.founderClade(id),d=X.derive(C.spec),fd=X.DEFS[id];
     check(C.spec.founder===id&&C.founder===id&&C.spec!==X.SPECS[id]&&C.name===id,id+': a founder copy that knows its species');
     const K=X.CAM_BODY,L=d.trunk;check(C.cam===+(L<K.least/K.share?Math.min(K.at+K.per*L,K.least):Math.min(K.at+K.per*L,K.share*L)).toFixed(1)&&(d.jet?C.jetImp===d.jetImp&&C.jetImp>0:C.jetImp===undefined)&&(d.burst>1?C.sprint===d.burst:C.sprint===undefined),id+': cam '+C.cam+' from a trunk of '+L+' m, kick '+C.jetImp+', sprint '+C.sprint+' ('+d.mode+')');

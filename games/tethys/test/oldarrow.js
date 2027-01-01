@@ -1,4 +1,4 @@
-// test/oldarrow.js — the arrow as it was to v11.497 (v11.NNN gave it a body of cups and two jointed arms): a mantle and eight arms on a ring. Every save, line and
+// test/oldarrow.js — the arrow as it was to v11.497 (v11.506 gave it a body of cups and two jointed arms): a mantle and eight arms on a ring. Every save, line and
 // body of the person's own made from it still holds this, and builds as it did; the tests that ask about such an arrow use it here.
 'use strict';
 module.exports={
