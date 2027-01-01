@@ -8,7 +8,7 @@ const fs=require('fs'),path=require('path'),os=require('os');
 const ROOT=path.join(__dirname,'..');
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
-js+='\nglobal.__C={MIST_P,SKY,camera,uSunG,sunGlare,SUN_R,CREST,SUN_DISC,HAZE,CLOUD_H,CLOUD_T,SKYC,LAG,LAG_N,LAG_DATA,lagGlow,sample,sampleH,WOOD_BARK,woodCols,WOOD_C,BARK_GLSL,BELOW,belowStep,wmFill,WM_N,WM_A,WM_I0,WM_J0,WM_T,airShade,twilAt,smooth,STARL};';
+js+='\nglobal.__C={MIST_P,SKY,camera,uSunG,sunGlare,SUN_R,CREST,SUN_DISC,HAZE,CLOUD_H,CLOUD_T,SKYC,LAG,LAG_N,LAG_DATA,lagGlow,sample,sampleH,WOOD_BARK,woodCols,WOOD_C,BARK_GLSL,BELOW,belowStep,wmFill,WM_N,WM_A,WM_I0,WM_J0,WM_T,airShade,twilAt,smooth,STARL,RUST,loadChunkNow,chunks,ckey,cellOf,rocksGen};';
 const tmp=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'tethys-colours-')),'bundle.js');fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
 const log=console.log;console.log=()=>{};console.warn=()=>{};require('./stub.js');require(tmp);console.log=log;
 const Z=global.__C;let fails=0;const ok=(c,m)=>{log((c?'  ok   ':'  FAIL ')+m);if(!c)fails++;};
@@ -47,4 +47,12 @@ const lin=v=>v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4),lch=c=>{const r=li
   const day=[20,15,10,6,4.1].map(at),x4=sky(4,0)[1];ok(x4>1.9&&x4<2.8&&day.every((v,i)=>v>=1&&v<1.12&&(!i||v>=day[i-1])),'with the sun 4 degrees up the sky fills a shade '+x4.toFixed(2)+' times as much as to v11.498, when it had '+(sky(4,0)[0]*100).toFixed(0)+'% of noon\'s; from 24 degrees down to 4 a shade has what it has at noon and at the most a tenth more ('+day.map(v=>(v*100).toFixed(0)).join(', ')+'% at 20, 15, 10, 6 and 4)');
   ok([90,40,24,-2.1,-4,-8,-30].every(d=>sky(d,0)[1]===1)&&Math.abs(sky(69,0.9)[1]-1)<1e-9,'from 24 degrees up and from 2 under the horizon down it is to the digit what it was, and at noon in an eclipse too; between, '+[1,0,-1].map(d=>'x'+sky(d,0)[1].toFixed(2)).join(', ')+' at 1, 0 and -1 degrees');
   let step=0,l=at(-3);for(let d=-3;d<30;d+=0.05){const v=at(d);step=Math.max(step,v-l);l=v;}ok(step<0.012,'and it goes over without a step: '+(step*100).toFixed(1)+'% of noon\'s in a twentieth of a degree at the most, '+(0.05*14).toFixed(1)+' s');}
+// 8. the rust
+{const R=Z.RUST,cell=(x,z)=>{const i=Z.cellOf(x),j=Z.cellOf(z);Z.loadChunkNow(i,j);return Z.chunks.get(Z.ckey(i,j));},rust=(x,z)=>{const c=cell(x,z),g=c.terrain.geometry.attributes,A=g.aSand.array,B=g.aRock.array,P=g.position.array,o={land:0,half:0,some:0,high:0,low:1e9,n:0};
+    for(let v=0;v<P.length/3;v++){if(B[v*4+3]!==90)continue;o.land++;const q=A[v*4+3]/255;if(q>0.03)o.some++;if(q>0.5){o.half++;if(o.n<400){o.n++;const X=P[v*3]+c.ox,W=P[v*3+2]+c.oz,d=(Z.sampleH(X+18,W)+Z.sampleH(X-18,W)+Z.sampleH(X,W+18)+Z.sampleH(X,W-18))/4-P[v*3+1];o.low=Math.min(o.low,d);}}}return o;};
+  const a=rust(4880,470),b=rust(4650,300),y=rust(-18738,9240),s=(a.half+b.half)/(a.land+b.land);
+  ok(s>0.03&&s<0.12&&Math.min(a.low,b.low)>0.3,'on the starting land '+(s*100).toFixed(1)+'% of the points are rusted by half or more (to v11.498 the noise had 25% of them), and each of those lies at least '+Math.min(a.low,b.low).toFixed(2)+' m under what is 18 m round it');
+  ok(y.land>1000&&y.half===0,'on the first bay\'s young lava, 150 to 6,000 years old, none of '+y.land);
+  let land=0,ru=0,sea=0,bad=0;for(const [x,z] of [[-33005,-21006],[1750,1500],[4650,300]])for(let d=0;d<9;d++){const g=Z.rocksGen(Z.cellOf(x)+d%3-1,Z.cellOf(z)+(d/3|0)-1);let r;do r=g.next();while(!r.done);for(const b of r.value){if(/^(scree|washed|flowrock|surfrock)$/.test(b.f.id)){land++;if(b.ru){ru++;if(b.f.id==='surfrock')bad++;}}else{sea++;if(b.ru)bad++;}}}
+  ok(land>100&&ru/land>0.05&&ru/land<0.6&&bad===0&&R.face<0.5,ru+' of '+land+' stones on land have it, each on about '+(R.face*100).toFixed(0)+'% of its faces; none of '+sea+' in the sea and none the surf has thrown up');}
 log(fails?'colours: '+fails+' FAILED':'colours: all ok');process.exit(fails?1:0);

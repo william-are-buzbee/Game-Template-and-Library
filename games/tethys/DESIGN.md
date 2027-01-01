@@ -513,8 +513,11 @@ lerp still applies on top. **v11.305 (LAND.md "The strand"):** the sand is what 
 `FI.age` over 4.6–5.6, log₁₀ years, a noise of ±0.4 moving the line): a young coast's own basalt, black `[0.25,0.24,0.23]`, an old one's
 the fringing reef's carbonate `[0.80,0.75,0.60]`; wet ×0.62–0.68, dry ×1.12–1.06 of it. To v11.304 olivine green everywhere `[0.58,0.62,0.40]`
 (v11, PLANET: "basalt sheds green sand", which is Papakōlea's exception, not the rule), and under the band's olive film the strand read as
-turf to the water. The rock above the spray zone is dark basalt `[0.27,0.26,0.25]` weathered to rust
-`[0.44,0.28,0.18]` in patches (iron in a 28% atmosphere; a 20 m noise, 70% at most). The tide's film and bleach on rock are the
+turf to the water. The rock above the spray zone is dark basalt `[0.27,0.26,0.25]`. **Its rust (v11.NNN; world.js `RUST`; the person, 1 Jan 2027: keep it, less of it, only in hollows and on stones):** iron
+rusts where water stands on it and the soil is old. `terrainColor` says how far a spot is open old ground (`RUST_K`: none on fresh lava, under a crust, a bog, litter or the reef's sand, half under turf, none on a slope), and the near ground (chunks.js `buildTerrain`) lays
+it where the land is a hollow, lower than the mean of four points 18 m round it by `hol` 0.3 m (none) to 0.95 (all). The ground's shader (scene.js `RUST_GLSL`) cuts its edge and its holes, one brown `[0.325,0.245,0.185]`, and lets it go over 220 to 400 m: the far land has none. 8% of the
+starting land, in the runnels that go down to the sea. A stone on land has it on a third of its faces, by where it lies (`stone`: of those the rain washed out three in four, of a flow's own rubble and a wall's fallen blocks fewer, of the surf's none; far.js `landRocks`, scene.js `RUST_V`).
+To v11.498 `[0.44,0.28,0.18]` by a 20 m noise wherever it fell, soft orange blotches on a quarter of the open ground.  The tide's film and bleach on rock are the
 band (scene.js), not this. Unseen; the old warm-grey land is `[0.44,0.42,0.36]` with no rust term.
 
 **The tidal forest** (`flora.js` `tidetree`, `tidewoodB`; TAXA, the greens in air; v11, rebuilt v11.15). The 6–9 m tide band is the one place a rigid

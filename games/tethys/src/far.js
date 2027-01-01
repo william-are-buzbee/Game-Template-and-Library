@@ -212,7 +212,7 @@ const LR_E={fall:rock('scree',null,{sink:0.3,tilt:true,rest:REST_SLOPE}),wash:ro
 function* landRocks(i,j,x0,z0,H,L){const G=RK_G,K=LROCK,rng=mulberry((((i*73856093)^(j*19349663)^hashStr('landrock'))>>>0)),A=RK_GS*RK_GS/1e4,HA=CELL*CELL/1e4;let tn=0;
   const put=(c,x,z,h,big)=>{const f=LR_E[c],C=K[c],a=1-Math.pow(C.s[0]/C.s[1],C.D),sc=C.s[0]*Math.pow(1-(big===undefined?rng():big)*a,-1/C.D),yaw=rng()*TAU;if(!settleOn(bigD,f,x,z,h,sc,yaw,bigH,rng))return false;
     const sx=f.sx[0]+rng()*(f.sx[1]-f.sx[0]),sz=f.sx[0]+rng()*(f.sx[1]-f.sx[0]);bigD.scale.set(sc*sx,sc,sc*sz);bigD.updateMatrix();const s=sample(x,z,LR_FD),sl=Math.hypot((sampleH(x+STEP,z)-s.h)/STEP,(sampleH(x,z+STEP)-s.h)/STEP);fixF(LR_FD,sl);
-    terrainColor(x,z,s.h,LR_FD,sl,LR_C,0,null);const tc=rockTint(f.tints[Math.floor(rng()*f.tints.length)],s.h,LR_FD),q=C.q,k=0.88+rng()*0.24;L.push({f:f,m:bigD.matrix.clone(),x:x,y:bigD.position.y,z:z,r:sc*Math.max(sx,sz,1),col:[lerp(tc[0],LR_C[0],q)*k,lerp(tc[1],LR_C[1],q)*k,lerp(tc[2],LR_C[2],q)*k]});return true;};
+    terrainColor(x,z,s.h,LR_FD,sl,LR_C,0,null);const tc=rockTint(f.tints[Math.floor(rng()*f.tints.length)],s.h,LR_FD),q=C.q,k=0.88+rng()*0.24;L.push({f:f,m:bigD.matrix.clone(),x:x,y:bigD.position.y,z:z,r:sc*Math.max(sx,sz,1),col:[lerp(tc[0],LR_C[0],q)*k,lerp(tc[1],LR_C[1],q)*k,lerp(tc[2],LR_C[2],q)*k],ru:RUST_K*RUST.stone[c]>shHash(Math.round(x*4),Math.round(z*4),9)});return true;}; // ru (v11.NNN): rust on some of its faces (world.js RUST)
   // fall: from the walls of the cell, wherever they come to rest (a block may lie in the next cell: its list is still this one's)
   for(let qb=0;qb<G-1;qb++)for(let qa=0;qa<G-1;qa++){const o=qb*G+qa,a=H[o],b=H[o+1],c=H[o+G],d=H[o+G+1];if(Math.max(a,b,c,d)<K.h0||Math.max(Math.abs(a-b),Math.abs(c-d),Math.abs(a-c),Math.abs(b-d))<0.45*RK_GS)continue;
     for(let n=Math.floor(K.fall.ha*A*Q.flora+rng());n>0;n--){if(++tn%4===0)yield;let x=x0+(qa+rng())*RK_GS,z=z0+(qb+rng())*RK_GS,h=sampleH(x,z);const u=rng(),w=rng(),E=K.fall,e=2;let gx=(sampleH(x+e,z)-h)/e,gz=(sampleH(x,z+e)-h)/e,g=Math.hypot(gx,gz);if(g<E.wall||h<K.h0)continue;
@@ -251,7 +251,7 @@ function* rocksGen0(i,j){
       let tc=f.tints[Math.floor(rng()*f.tints.length)];if(f.tints===ROCKT)tc=rockTint(tc,h,RK_F); // v11.396
       const ja=0.85+rng()*0.25,jb=0.85+rng()*0.25,jc=0.85+rng()*0.25,gr=f.mat===MATROCK;
       if(h>=LROCK.h0)continue; // v11.470: the land has a rule of its own (landRocks); asked last, so the sea's blocks are drawn from the stream as they were
-      L.push({f:f,m:bigD.matrix.clone(),x:x,y:bigD.position.y,z:z,r:sc*Math.max(sx,sz,1),col:[tc[0]*ja,tc[1]*(gr?ja:jb),tc[2]*(gr?ja:jc)]});
+      L.push({f:f,m:bigD.matrix.clone(),x:x,y:bigD.position.y,z:z,r:sc*Math.max(sx,sz,1),col:[tc[0]*ja,tc[1]*(gr?ja:jb),tc[2]*(gr?ja:jc)],ru:false});
     }
   }
   if(top>LROCK.h0)yield* landRocks(i,j,x0,z0,RK_H,L);
@@ -569,7 +569,7 @@ function* genRegion(ri,rj){
   for(let dj=0;dj<FR;dj++)for(let di=0;di<FR;di++){for(const s of (yield* bigsGen(ci0+di,cj0+dj))){let L=byGeo.get(s.f.geo);if(!L){L=[];byGeo.set(s.f.geo,L);}L.push(s);}yield;}
   const c=new THREE.Color();
   const rocks=(L,g,mt)=>{const gl=ROCK_LITE.get(g),im=new THREE.InstancedMesh(g,mt,L.length);im.frustumCulled=false;cutFit(im.material,g); // cutFit (v11.211, scene.js)
-    for(let i=0;i<L.length;i++){im.setMatrixAt(i,L[i].m);c.setRGB(L[i].col[0],L[i].col[1],L[i].col[2]);im.setColorAt(i,c);}instLocal(im,L,ox,oz,q=>q.m);
+    for(let i=0;i<L.length;i++){im.setMatrixAt(i,L[i].m);c.setRGB(L[i].col[0],L[i].col[1],L[i].ru?-L[i].col[2]:L[i].col[2]);im.setColorAt(i,c);}instLocal(im,L,ox,oz,q=>q.m); // ru: scene.js RUST_V
     im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;reg.group.add(im);
     if(gl&&im.instanceColor){const il=new THREE.InstancedMesh(gl,mt,L.length),n=L.length,P=new Float32Array(n*3);il.frustumCulled=false;cutFit(mt,gl); // its light copy (v11.285): farLod packs the two from mats and cols
       for(let i=0;i<n;i++){il.setColorAt(i,c);const e=L[i].m.elements;P[i*3]=e[12];P[i*3+1]=e[13];P[i*3+2]=e[14];}

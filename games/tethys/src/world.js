@@ -1266,6 +1266,10 @@ function rockAt(h,f){const K=ROCK,C=RK_C,W=RK_W,P=f[FI.pil]>0.01?f[FI.pil]:0,L=f
   if(L>0){const d=smooth(K.deep[0],K.deep[1],h);r=lerp(r,lerp(K.lime[0],K.limeD[0],d),L);g=lerp(g,lerp(K.lime[1],K.limeD[1],d),L);b=lerp(b,lerp(K.lime[2],K.limeD[2],d),L);}
   if(L<0){const w=smooth(-0.05,-0.35,L);W[6]=w;r=lerp(r,K.lava[0],w);g=lerp(g,K.lava[1],w);b=lerp(b,K.lava[2],w);}else W[6]=0; // v11.492: new lava, black glass and all
   C[0]=r;C[1]=g;C[2]=b;return C;}
+// v11.NNN (the person, 1 Jan 2027, of the orange blotches on the starting land: "keep the rust", and less of it, in hollows and on stones). Iron rusts where water stands on it and the soil is old. To here it was a noise, soft orange patches of 14 m on a quarter of the
+// open ground, wherever they fell. Now: terrainColor says how far the ground is old enough for it and lies open (chunks.js RUST_K: none on fresh lava, under a crust, a bog, litter or the reef's sand, half of it under turf, none over `sl`), and the near ground (buildTerrain) lays it where the land is a hollow: lower by hol[0] (none) to hol[1] m (all)
+// than what lies `ring` steps (18 m) round it. Its edge is cut, one brown (c), by the ground's shader (scene.js RUST_GLSL), which lets it go over `far` m, where a patch is a few pixels. A stone on land has it on some of its faces (face: of how many; far.js landRocks, by its cause: stone).
+const RUST={c:[0.325,0.245,0.185],hol:[-0.3,-0.95],ring:4,sl:[0.6,0.3],far:[220,400],stone:{wash:0.75,flow:0.45,fall:0.3,surf:0},face:0.34};
 function rockName(h,f){rockAt(h,f);const W=RK_W;return ROCK_N[W[6]>0.5?6:W[5]>0.5?5:W[3]>0.5?3:W[4]>0.5?4:W[2]>0.4?2:W[1]>0.4?1:0];} // the one it mostly is
 // a loose rock's colour: the ground's rock where it lies, as light or dark as the entry's own pick of the greys (tc; flora.js ROCKT, their mean ROCKT_L)
 const ROCK_T=[0,0,0],ROCKT_L=0.355,ROCK_LOOSE=1.12;
