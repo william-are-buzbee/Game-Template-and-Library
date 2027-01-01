@@ -182,10 +182,28 @@ In the person's order. What each means in full is in their words below the line;
    if our sunsets are too orange"*. Known already: dusk is too orange on the basalt wall; the undersides of roofs go olive.
 5. **Vents.** Agreed 1 Jan (*"hot springs make the most sense I agree for visibility. Rust chimneys and gardens down sound awesome. Go right ahead with 1-4"*): hot springs by the shore, rust chimneys, rust gardens, one place of lava under water. No black smokers.
 6. **The world map.** *"when you press V, your character and the world in general is still rendered … Only upon wheeling up after that do you go to the higher level zoom"*; something small that says which; the small islands of the east, *"like little white squares"*.
-7. **Controls.** *"how that can be made better when it's hard to articulate what is wrong"*: talk first. F9 and one word, at the moment it annoys, is the evidence.
+7. **Controls.** *"how that can be made better when it's hard to articulate what is wrong"*: talk first. F9 and one word, at the moment it annoys, is the evidence. The camera that lagged behind every turn was it (v11.502, `steady camera`): *"Wow, controls are a million times better"* (1 Jan), so it stays on. Open: `glide` on for good or not, a mark for where the mouth and the claws point, a click between two bites.
 8. **A clock, and the world it tells the time of.** *"a small window into the most upstream factors that we have ignored until now"*: where Tethys is on its planet, its year, its seasons, then the clock on the creative map. PLANET.md and GLOBE.md have a start.
 
 **Ecology asked for with it:** some animals keep out of reefs (the ridge); reef animals in reef colours; a cousin of the arrow *"that can hang out in the reefs scavenging"*.
+
+## J. Vents (the person, 1 Jan 2027)
+
+*"As for the vents discussion, hot springs make the most sense I agree for visibility. Rust chimneys and gardens down sound awesome. Go right ahead with 1-4."*
+
+1. **Built, v11.NNN. Hot springs by the shore** (ROCKS.md, "Built: the hot springs"): one shore, and the rule gives no other.
+2. **Built, v11.NNN, one group of five. Rust chimneys** (ROCKS.md, "Built: the rust chimneys"). The other four wait for the person to say go, once they have seen the first; nobody has looked at their ground yet. To spread them is to name them in region.js `RV.at` (volcano, arm), or to drop that list; the rule stands them, by the crack's depth, its age and a slope under 40 degrees:
+
+| | `RV.at` | where | slope |
+|---|---|---|---|
+| m171, south-south-west: **built** | `['m171',0]` | -15965, 23787 | 33° |
+| m171, north-north-east | `['m171',1]` | -14734, 21696 | 20° |
+| m165, north-north-east | `['m165',0]` | -54087, 2571 | 12° |
+| m165, south-south-west | `['m165',1]` | -55386, 5740 | 15° |
+| m168 (the big island), south-south-east | `['m168',0]` | -14390, 10275 | 24° |
+
+3. **Built, v11.NNN, one of them. Rust gardens** (ROCKS.md, "Built: the rust gardens"), down the slope from the first chimneys. Each of the other four groups could have one: name it in region.js `OG.at`. They wait with the chimneys, for the person to say go.
+4. **Built, v11.NNN, one of it. Lava under the sea** (ROCKS.md, "Built: lava under the sea"), one place, on m171's west flank. Another is a line in region.js `LU.at`, and the code for a second at once (`LU_S` is one).
 
 ## Already in hand (HANDOFF.md)
 

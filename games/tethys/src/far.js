@@ -15,9 +15,15 @@
 const WM_A=-CELL*120; // the anchor: cell 0's corner, six texels a cell, so cell i's first texel is 6i (v11.111; WM_C0, the world's corner on it, went with the regions' numbering from GRID0)
 let WM_I0=Math.round(((0-WM_A)/(2*WM_HALF/WM_N)-WM_N/2)/24)*24,WM_J0=WM_I0; // the window's corner on the anchor's grid, at boot centred on the world's middle (0 today), a region's 24 texels to a step
 const WM_T=2*WM_HALF/WM_N,wmRaw=new Float32Array(WM_N*WM_N*4),fmRaw=new Float32Array(WM_N*WM_N),wfRaw=new Float32Array(WM_N*WM_N),pgRaw=new Float32Array(WM_N*WM_N),pfRaw=new Float32Array(WM_N*WM_N),wmTx=[0,0,0]; // fmRaw (v11.27): the floor's depth, 0..1 of FM_SCALE, filled and blurred beside the colour; wfRaw (v11.44): the place's wave energy (world.js waveFac) in the floor map's green; pgRaw, pfRaw (v11.81): the plankton's green and gold crops (world.js plankTexel) in its blue and alpha, X in the water map's alpha
+// How much of a pale floor shows through the water over it, 0 to 1 (v11.NNN, atmosphere.js LAGOON): sand, not mud, rubble or rock; of the reef's pale kind, not a young coast's black (chunks.js terrainColor's rule, without its
+// noise); and by the water over it, from `up` m, in full to `d0`, none at `d1`. Of the sample the maps take at a texel anyway
+const LAG={up:[0.5,2],d0:3,d1:24,sand:[0.45,0.9]};
+function lagGlow(s){const d=-s.h;if(d<=LAG.up[0]||d>=LAG.d1)return 0;const f=s.f,b=f[FI.sub]*3,A=SHORE_SAND.age,K=SAND_K;if(b>=2)return 0;
+  const pale=Math.max(0,f[FI.lime],smooth(A[0],A[1],f[FI.age]),smooth(0,0.3,f[FI.shel]),lerp(K.off[0],K.off[1],smooth(K.sub[0],K.sub[1],f[FI.sub]))*smooth(K.h[0],K.h[1],s.h)*(1-smooth(0.3,0.7,f[FI.young])));
+  return (b<1?b:2-b)*smooth(LAG.sand[0],LAG.sand[1],pale)*smooth(LAG.up[0],LAG.up[1],d)*(1-smooth(LAG.d0,LAG.d1,d));}
 function wmFill(i0,i1,j0,j1,step){
   for(let j=j0;j<j1;j+=step)for(let i=i0;i<i1;i+=step){
-    const x=WM_A+(WM_I0+i+0.5*step)*WM_T,z=WM_A+(WM_J0+j+0.5*step)*WM_T,s=sample(x,z),c=waterColor(s),fd=clamp(-s.h/FM_SCALE,0,1),wf=waveEnergy(x,z,s),p=plankTexel(x,z,s,wmTx);
+    const x=WM_A+(WM_I0+i+0.5*step)*WM_T,z=WM_A+(WM_J0+j+0.5*step)*WM_T,s=sample(x,z),c=waterColor(s),fd=clamp(-s.h/FM_SCALE,0,1),wf=waveEnergy(x,z,s),p=plankTexel(x,z,s,wmTx);if(((i|j)&7)===0)LAG_DATA[((j>>3)*LAG_N+(i>>3))*4]=Math.round(255*lagGlow(s));
     for(let jj=j;jj<Math.min(j1,j+step);jj++)for(let ii=i;ii<Math.min(i1,i+step);ii++){const n=(jj*WM_N+ii)*4,m=jj*WM_N+ii;wmRaw[n]=c[0];wmRaw[n+1]=c[1];wmRaw[n+2]=c[2];wmRaw[n+3]=p[2];fmRaw[m]=fd;wfRaw[m]=wf;pgRaw[m]=p[0];pfRaw[m]=p[1];} // alpha: the canopy's weight to v11.80, the front's X since v11.81
   }
 }
@@ -77,7 +83,7 @@ function wmSample(x,z,out){
   for(let c=0;c<4;c++){const a=D[(j0*WM_N+i0)*4+c]*(1-fu)+D[(j0*WM_N+i1)*4+c]*fu,b=D[(j1*WM_N+i0)*4+c]*(1-fu)+D[(j1*WM_N+i1)*4+c]*fu;out[c]=(a*(1-fv)+b*fv)/255;}
   return out;
 }
-function wmUpload(){waterMap.needsUpdate=true;floorMap.needsUpdate=true;} // v11.200: on its own — the texture's setter, read in wmBlur's optimised code, threw it out 8–19 times a session (its feedback never held)
+function wmUpload(){waterMap.needsUpdate=true;floorMap.needsUpdate=true;lagMap.needsUpdate=true;} // v11.200: on its own — the texture's setter, read in wmBlur's optimised code, threw it out 8–19 times a session (its feedback never held)
 function wmBlur(i0,i1,j0,j1){wmBlurN(i0,i1,j0,j1);wmUpload();}
 function wmBlurN(i0,i1,j0,j1){ // the same, the upload left to the caller (v11.380)
   for(let j=Math.max(0,j0);j<Math.min(WM_N,j1);j++)for(let i=Math.max(0,i0);i<Math.min(WM_N,i1);i++){
@@ -91,13 +97,13 @@ WM_O[0]=WM_A+WM_I0*WM_T+WM_HALF;WM_O[1]=WM_A+WM_J0*WM_T+WM_HALF; // the window's
 if(!wcMaps()){wmFill(0,WM_N,0,WM_N,4);wmBlur(0,WM_N,0,WM_N);}wcKeepMaps(); // v11.214: the first fill from the world cache when this build has one (wcache.js)
 // The first fill is one sample a 4×4 block, copied across it (wmFill's step), so the cache keeps a block's eight values — the colour, the front's X, the
 // floor's depth, the wave energy, the two crops — (WM_N/4)² of them, and the two blurred maps whole: 4.1 + 16.6 MB, not the 66 MB of the raw floats.
-function wcMaps(){const C=wcBuf('mapC'),W=wcBuf('mapW'),Fb=wcBuf('mapF'),N=WM_N,n=N/4;if(!C||!W||!Fb||C.byteLength!==n*n*8*4||W.byteLength!==WM_DATA.length||Fb.byteLength!==FM_DATA.length)return false;
+function wcMaps(){const C=wcBuf('mapC'),W=wcBuf('mapW'),Fb=wcBuf('mapF'),Lb=wcBuf('mapL'),N=WM_N,n=N/4;if(!C||!W||!Fb||!Lb||Lb.byteLength!==LAG_DATA.length||C.byteLength!==n*n*8*4||W.byteLength!==WM_DATA.length||Fb.byteLength!==FM_DATA.length)return false;
   const c=new Float32Array(C);for(let bj=0;bj<n;bj++)for(let bi=0;bi<n;bi++){const o=(bj*n+bi)*8;for(let jj=bj*4;jj<bj*4+4;jj++)for(let ii=bi*4;ii<bi*4+4;ii++){const m=jj*N+ii,q=m*4;wmRaw[q]=c[o];wmRaw[q+1]=c[o+1];wmRaw[q+2]=c[o+2];wmRaw[q+3]=c[o+3];fmRaw[m]=c[o+4];wfRaw[m]=c[o+5];pgRaw[m]=c[o+6];pfRaw[m]=c[o+7];}}
-  WM_DATA.set(new Uint8Array(W));FM_DATA.set(new Uint8Array(Fb));wmUpload();WC.hit.maps=true;return true;}
-function wcKeepMaps(){if(WC.hit.maps){if(!WC.hit.cau)for(const k of ['mapC','mapW','mapF'])wcKeep(k,wcBuf(k));return;} // from the cache: kept as read, for a world written again (the caustics computed)
+  WM_DATA.set(new Uint8Array(W));FM_DATA.set(new Uint8Array(Fb));LAG_DATA.set(new Uint8Array(Lb));wmUpload();WC.hit.maps=true;return true;}
+function wcKeepMaps(){if(WC.hit.maps){if(!WC.hit.cau)for(const k of ['mapC','mapW','mapF','mapL'])wcKeep(k,wcBuf(k));return;} // from the cache: kept as read, for a world written again (the caustics computed)
   const N=WM_N,n=N/4,c=new Float32Array(n*n*8); // the blocks' values as they stand now, before any region refines them
   for(let bj=0;bj<n;bj++)for(let bi=0;bi<n;bi++){const o=(bj*n+bi)*8,m=(bj*4)*N+bi*4,q=m*4;c[o]=wmRaw[q];c[o+1]=wmRaw[q+1];c[o+2]=wmRaw[q+2];c[o+3]=wmRaw[q+3];c[o+4]=fmRaw[m];c[o+5]=wfRaw[m];c[o+6]=pgRaw[m];c[o+7]=pfRaw[m];}
-  wcKeep('mapC',c);wcKeep('mapW',WM_DATA.slice());wcKeep('mapF',FM_DATA.slice());}
+  wcKeep('mapC',c);wcKeep('mapW',WM_DATA.slice());wcKeep('mapF',FM_DATA.slice());wcKeep('mapL',LAG_DATA.slice());}
 // moving the window (v11.104): once the player is half a window's half-width from its centre, it is centred on them again, snapped to a region's
 // 24 texels. The overlap is rolled (every map, raw and blurred), the centre and the texture move together, and the uncovered strips — at least a
 // quarter of the window from the player, where no far region stands (they are dropped at FAR_DROP) — are filled coarse a slice a frame and
@@ -109,8 +115,8 @@ function wmRecentre(px,pz){if(!WM_MOVE||wmGen)return;if(Math.max(Math.abs(px-WM_
 // fast flight. Now the maps roll in place, a map a slice; the strips are filled 4 rows and blurred 16 at a time; and the box round the player (WM_BOX texels each way: the far regions' whole reach) comes first, so the
 // regions need not wait for the rest (manageFar) where the far sea has the wide map to show meanwhile (wmFar: horizon.js wideK). A move past the whole window rolls nothing and fills once, not twice.
 const WM_BOX=120;let wmMid=false,wmFar=false;
-function wmRoll(A,c,di,dj){const N=WM_N,i0=Math.max(0,-di),i1=Math.min(N,N-di),a=dj<0?N-1:0,s=dj<0?-1:1;for(let q=0,j=a;q<N;q++,j+=s){const k=j+dj;if(k>=0&&k<N)A.copyWithin((j*N+i0)*c,(k*N+i0+di)*c,(k*N+i1+di)*c);}}
-function* wmShiftGen(di,dj){const N=WM_N,over=Math.abs(di)<N&&Math.abs(dj)<N,c0=N/2-WM_BOX,c1=N/2+WM_BOX;wmMid=false;wmFar=!over;if(!over)wmEpoch++;if(over){wmRoll(WM_DATA,4,di,dj);wmRoll(FM_DATA,4,di,dj);wmUpload();}
+function wmRoll(A,c,di,dj,n){const N=n||WM_N,i0=Math.max(0,-di),i1=Math.min(N,N-di),a=dj<0?N-1:0,s=dj<0?-1:1;for(let q=0,j=a;q<N;q++,j+=s){const k=j+dj;if(k>=0&&k<N)A.copyWithin((j*N+i0)*c,(k*N+i0+di)*c,(k*N+i1+di)*c);}}
+function* wmShiftGen(di,dj){const N=WM_N,over=Math.abs(di)<N&&Math.abs(dj)<N,c0=N/2-WM_BOX,c1=N/2+WM_BOX;wmMid=false;wmFar=!over;if(!over)wmEpoch++;if(over){wmRoll(WM_DATA,4,di,dj);wmRoll(FM_DATA,4,di,dj);wmRoll(LAG_DATA,4,di/8,dj/8,LAG_N);wmUpload();}
   WM_I0+=di;WM_J0+=dj;WM_O[0]=WM_A+WM_I0*WM_T+WM_HALF;WM_O[1]=WM_A+WM_J0*WM_T+WM_HALF;wmShifts++;yield;
   if(over)for(const [A,c] of /** @type {[Float32Array,number][]} */([[wmRaw,4],[fmRaw,1],[wfRaw,1],[pgRaw,1],[pfRaw,1]])){wmRoll(A,c,di,dj);yield;}
   const S=[];if(!over)S.push([0,N,0,N]);else{if(di>0)S.push([N-di,N,0,N]);if(di<0)S.push([0,-di,0,N]);if(dj>0)S.push([0,N,N-dj,N]);if(dj<0)S.push([0,N,0,-dj]);}
@@ -206,7 +212,7 @@ const LR_E={fall:rock('scree',null,{sink:0.3,tilt:true,rest:REST_SLOPE}),wash:ro
 function* landRocks(i,j,x0,z0,H,L){const G=RK_G,K=LROCK,rng=mulberry((((i*73856093)^(j*19349663)^hashStr('landrock'))>>>0)),A=RK_GS*RK_GS/1e4,HA=CELL*CELL/1e4;let tn=0;
   const put=(c,x,z,h,big)=>{const f=LR_E[c],C=K[c],a=1-Math.pow(C.s[0]/C.s[1],C.D),sc=C.s[0]*Math.pow(1-(big===undefined?rng():big)*a,-1/C.D),yaw=rng()*TAU;if(!settleOn(bigD,f,x,z,h,sc,yaw,bigH,rng))return false;
     const sx=f.sx[0]+rng()*(f.sx[1]-f.sx[0]),sz=f.sx[0]+rng()*(f.sx[1]-f.sx[0]);bigD.scale.set(sc*sx,sc,sc*sz);bigD.updateMatrix();const s=sample(x,z,LR_FD),sl=Math.hypot((sampleH(x+STEP,z)-s.h)/STEP,(sampleH(x,z+STEP)-s.h)/STEP);fixF(LR_FD,sl);
-    terrainColor(x,z,s.h,LR_FD,sl,LR_C,0,null);const tc=rockTint(f.tints[Math.floor(rng()*f.tints.length)],s.h,LR_FD),q=C.q,k=0.88+rng()*0.24;L.push({f:f,m:bigD.matrix.clone(),x:x,y:bigD.position.y,z:z,r:sc*Math.max(sx,sz,1),col:[lerp(tc[0],LR_C[0],q)*k,lerp(tc[1],LR_C[1],q)*k,lerp(tc[2],LR_C[2],q)*k]});return true;};
+    terrainColor(x,z,s.h,LR_FD,sl,LR_C,0,null);const tc=rockTint(f.tints[Math.floor(rng()*f.tints.length)],s.h,LR_FD),q=C.q,k=0.88+rng()*0.24;L.push({f:f,m:bigD.matrix.clone(),x:x,y:bigD.position.y,z:z,r:sc*Math.max(sx,sz,1),col:[lerp(tc[0],LR_C[0],q)*k,lerp(tc[1],LR_C[1],q)*k,lerp(tc[2],LR_C[2],q)*k],ru:RUST_K*RUST.stone[c]>shHash(Math.round(x*4),Math.round(z*4),9)});return true;}; // ru (v11.NNN): rust on some of its faces (world.js RUST)
   // fall: from the walls of the cell, wherever they come to rest (a block may lie in the next cell: its list is still this one's)
   for(let qb=0;qb<G-1;qb++)for(let qa=0;qa<G-1;qa++){const o=qb*G+qa,a=H[o],b=H[o+1],c=H[o+G],d=H[o+G+1];if(Math.max(a,b,c,d)<K.h0||Math.max(Math.abs(a-b),Math.abs(c-d),Math.abs(a-c),Math.abs(b-d))<0.45*RK_GS)continue;
     for(let n=Math.floor(K.fall.ha*A*Q.flora+rng());n>0;n--){if(++tn%4===0)yield;let x=x0+(qa+rng())*RK_GS,z=z0+(qb+rng())*RK_GS,h=sampleH(x,z);const u=rng(),w=rng(),E=K.fall,e=2;let gx=(sampleH(x+e,z)-h)/e,gz=(sampleH(x,z+e)-h)/e,g=Math.hypot(gx,gz);if(g<E.wall||h<K.h0)continue;
@@ -244,8 +250,9 @@ function* rocksGen0(i,j){
       const sx=f.sx?f.sx[0]+rng()*(f.sx[1]-f.sx[0]):1,sz=f.sx?f.sx[0]+rng()*(f.sx[1]-f.sx[0]):1;bigD.scale.set(sc*sx,sc,sc*sz);bigD.updateMatrix();
       let tc=f.tints[Math.floor(rng()*f.tints.length)];if(f.tints===ROCKT)tc=rockTint(tc,h,RK_F); // v11.396
       const ja=0.85+rng()*0.25,jb=0.85+rng()*0.25,jc=0.85+rng()*0.25,gr=f.mat===MATROCK;
+      if(ogFine(x,z))continue; // v11.NNN: no loose block on a rust garden's crust (region.js OG), which would have grown over it
       if(h>=LROCK.h0)continue; // v11.470: the land has a rule of its own (landRocks); asked last, so the sea's blocks are drawn from the stream as they were
-      L.push({f:f,m:bigD.matrix.clone(),x:x,y:bigD.position.y,z:z,r:sc*Math.max(sx,sz,1),col:[tc[0]*ja,tc[1]*(gr?ja:jb),tc[2]*(gr?ja:jc)]});
+      L.push({f:f,m:bigD.matrix.clone(),x:x,y:bigD.position.y,z:z,r:sc*Math.max(sx,sz,1),col:[tc[0]*ja,tc[1]*(gr?ja:jb),tc[2]*(gr?ja:jc)],ru:false});
     }
   }
   if(top>LROCK.h0)yield* landRocks(i,j,x0,z0,RK_H,L);
@@ -329,14 +336,14 @@ function farTreeGeo(){
 // WOOD_FAR[form]: r0, r1, y1 the trunk (the lite's spike to y1, or ly); t the tiers on the axis [y, r, n, fill, sunlit]; lim the leaders [m, R, y, r0, r1]
 // and c the cluster at each one's end [y, r, n, fill, sunlit] (the lite's without the leaders, its clusters n − 2, none with lc false; since v11.342 it keeps every tier, a lobe fewer — to v11.341 it kept
 // those from `lite` up, the rest under the fill);
-// cols the colonnade's columns [radius out, the column's radius, how many]; tr the bark over the leaf, lk the crown's shade over it, ck the clusters'.
+// cols the colonnade's columns [radius out, the column's radius, how many]; lk the crown's shade over the leaf, ck the clusters'.
 // Triangles, full and lite (to v11.334): the pagoda 44 and 19 (62, 23), the candelabra 62 and 21 (48, 23), the colonnade 144 and 69 (84, 23: 520 in
 // the world), the pale emergent 76 and 15 (62, 23).
 const WOOD_FAR=[
   {r0:0.62,r1:0.17,y1:21.3,t:[[12.8,4.8,4,0.4,0],[16.3,7.9,5,0.35,0],[19.1,10.1,5,0.35,0],[21.6,7.5,5,0.5,1]]}, // the pagoda: its whorls of four and five limbs, the leader's shelf at the top
   {r0:1.7,r1:1.2,y1:7.1,ly:9,t:[[17.2,3.6,4,0.8,1]],lim:[3,7,13.5,0.85,0.5],c:[14.5,5,5,0.8,1]}, // the candelabra k 1: the bole to 0.36 of 19.8 m, three leaders at 0.5–0.75 rad forking to rosettes 11 m out at most, an upright in the middle
   {r0:1.1,r1:0.4,y1:22.5,t:[[14.4,13,6,0.7,0],[22.4,5.5,5,1,1]],lim:[8,18,0,0,0],c:[12.5,8.5,5,0.8,1],cols:[[8,0.8,6],[15,0.6,6]]}, // the colonnade: its crown a ring of eight clumps (the laterals' shoots) round an inner tier, on its columns (lim's radii 0: no leaders)
-  {r0:0.64,r1:0.46,y1:18.5,ly:26,t:[[28,10.5,7,0.4,1]],lim:[4,6,24.5,0.42,0.28],c:[25.5,5.5,4,0.5,0],lc:false,tr:FIXC.pale,lk:FIXC.sickle,ck:[0.3,FIXC.pale]}]; // the pale emergent k 1 (fixerB's billowed: 32 m, its crown 12.5 m in radius at 24–28 m): the trunk to 0.58, four steep leaders, the twigs' dome
+  {r0:0.64,r1:0.46,y1:18.5,ly:26,t:[[28,10.5,7,0.4,1]],lim:[4,6,24.5,0.42,0.28],c:[25.5,5.5,4,0.5,0],lc:false,lk:FIXC.sickle,ck:[0.3,FIXC.pale]}]; // the pale emergent k 1 (fixerB's billowed: 32 m, its crown 12.5 m in radius at 24–28 m): the trunk to 0.58, four steep leaders, the twigs' dome
 // v11.300 (LAND.md Open 9, the person's "distant trees tend to have flat parts that you can see through"): each tier a lens — up and dn its cones' heights
 // over its radius (a tier's plates spread ~2 m deep on the real ones), kd the shade under it
 const WOOD_LENS={up:0.14,dn:0.1,kd:0.72};
@@ -350,7 +357,7 @@ function farLimb(T,a,b,r0,r1,k){const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],l=Math.h
   const Q=(p,r,t)=>[p[0]+(Math.cos(t)*u[0]+Math.sin(t)*v[0])*r,p[1]+(Math.cos(t)*u[1]+Math.sin(t)*v[1])*r,p[2]+(Math.cos(t)*u[2]+Math.sin(t)*v[2])*r],m=[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2];
   const tri=(p,q,s)=>{const ux=q[0]-p[0],uy=q[1]-p[1],uz=q[2]-p[2],vx=s[0]-p[0],vy=s[1]-p[1],vz=s[2]-p[2],nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,cx=(p[0]+q[0]+s[0])/3-m[0],cy=(p[1]+q[1]+s[1])/3-m[1],cz=(p[2]+q[2]+s[2])/3-m[2];T.push(nx*cx+ny*cy+nz*cz<0?[p,s,q,k]:[p,q,s,k]);};
   for(let i=0;i<3;i++){const t0=i/3*TAU,t1=(i+1)/3*TAU;tri(Q(a,r0,t0),Q(a,r0,t1),Q(b,r1,t1));tri(Q(a,r0,t0),Q(b,r1,t1),Q(b,r1,t0));}}
-function farWoodGeo(form,lite){const T=[],W=WOOD_FAR[form],TR=W.tr||WOOD_C.trunk.map((v,i)=>v/WOOD_C.leaf[i]),LK=W.lk||[1,1,1],L=WOOD_LENS; // tr, lk (v11.304): a form's own bark and its crown's shade over the leaf (the pale emergent's)
+function farWoodGeo(form,lite){const T=[],W=WOOD_FAR[form],TR=ownC(WOOD_BARK[form].bark),LK=W.lk||[1,1,1],L=WOOD_LENS; // the bark is the form's own (flora.js WOOD_BARK, v11.NNN); lk (v11.304): its crown's shade over the leaf (the pale emergent's)
   const sh=(sun,K)=>(sun?[1.06,1.06,1.0]:[0.86,0.88,0.9]).map((v,i)=>v*K[i]),CK=W.ck?LK.map((v,i)=>lerp(v,W.ck[1][i],W.ck[0])):LK; // ck (v11.335): the clusters' shade, a share of the twigs' over the leaves'
   if(lite){const P=a=>[Math.cos(a)*W.r0,0,Math.sin(a)*W.r0],top=[0,W.ly||W.y1,0];for(let k=0;k<3;k++)outTri(T,P(0.4+k/3*TAU),P(0.4+(k+1)/3*TAU),top,TR);}
   else{farStalk(T,3,W.r0,W.r1,0,W.y1,0.4,TR);if(W.cols)for(const [R,r,m] of W.cols)for(let c=0;c<m;c++){const a=c/m*TAU+R*0.1,x=Math.cos(a)*R,z=Math.sin(a)*R,Q=b=>[x+Math.cos(b)*r,0,z+Math.sin(b)*r],top=[x,W.c?W.c[0]:W.t[0][0],z];for(let k=0;k<3;k++)outTri(T,Q(k/3*TAU),Q((k+1)/3*TAU),top,TR);}}
@@ -563,7 +570,7 @@ function* genRegion(ri,rj){
   for(let dj=0;dj<FR;dj++)for(let di=0;di<FR;di++){for(const s of (yield* bigsGen(ci0+di,cj0+dj))){let L=byGeo.get(s.f.geo);if(!L){L=[];byGeo.set(s.f.geo,L);}L.push(s);}yield;}
   const c=new THREE.Color();
   const rocks=(L,g,mt)=>{const gl=ROCK_LITE.get(g),im=new THREE.InstancedMesh(g,mt,L.length);im.frustumCulled=false;cutFit(im.material,g); // cutFit (v11.211, scene.js)
-    for(let i=0;i<L.length;i++){im.setMatrixAt(i,L[i].m);c.setRGB(L[i].col[0],L[i].col[1],L[i].col[2]);im.setColorAt(i,c);}instLocal(im,L,ox,oz,q=>q.m);
+    for(let i=0;i<L.length;i++){im.setMatrixAt(i,L[i].m);c.setRGB(L[i].col[0],L[i].col[1],L[i].ru?-L[i].col[2]:L[i].col[2]);im.setColorAt(i,c);}instLocal(im,L,ox,oz,q=>q.m); // ru: scene.js RUST_V
     im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;reg.group.add(im);
     if(gl&&im.instanceColor){const il=new THREE.InstancedMesh(gl,mt,L.length),n=L.length,P=new Float32Array(n*3);il.frustumCulled=false;cutFit(mt,gl); // its light copy (v11.285): farLod packs the two from mats and cols
       for(let i=0;i<n;i++){il.setColorAt(i,c);const e=L[i].m.elements;P[i*3]=e[12];P[i*3+1]=e[13];P[i*3+2]=e[14];}

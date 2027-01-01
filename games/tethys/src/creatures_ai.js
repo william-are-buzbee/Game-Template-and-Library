@@ -43,7 +43,7 @@ function layEggs(ch,e,ei,n,rng){
   const kind=e.kind,D=DEFS[kind],EK=ecoOf(kind);let at=null;const adults=[];for(const o of ch.creatures)if(o.alive&&o.ent===ei&&!o.def.juv)adults.push(o);
   if(adults.length){const a=adults[Math.floor(rng()*adults.length)];at=V3(a.pos.x+(rng()-0.5)*8,0,a.pos.z+(rng()-0.5)*8);}
   else{at=chunkPoint(ch,rng,e.env,!!e.land);if(!at)return 0;}
-  const h=ch.h(at.x,at.z);if(!e.land&&h>-4)return 0;at.y=h;if(solidPush(at,0.6,null,ch))return 0;
+  const h=ch.h(at.x,at.z);if(!e.land&&h>-4)return 0;at.y=h+ogUp(at.x,at.z);if(solidPush(at,0.6,null,ch))return 0;
   const sz=0.12*Math.pow(D.size,0.6),m=new THREE.Mesh(eggGeo(specOfKind(kind)?specOfKind(kind).clade:'hingeshells'),MATT);m.position.copy(at);m.scale.setScalar(sz);m.rotation.y=rng()*TAU;scene.add(m);
   const egg={mesh:m,pos:at,ent:ei,e:e,kind:kind,chunk:ch,n:n,n0:n,t:ECO.hatch*Math.pow(EK.mass,0.25)*DAY_S*(0.8+0.4*rng()),flesh:n*sz*sz*sz*40,flesh0:n*sz*sz*sz*40,gone:false,def:{size:sz*2},egg:true};
   eggs.push(egg);ch.eggs.push(egg);POP.laid+=n;return n;
@@ -501,10 +501,10 @@ function bodyClear(d){return d.clear!==undefined?d.clear:d.size*0.35;} // how hi
 // hunters"; DIRECTION decision 2, "a physiology model … Yes"; BEHAVIOUR §4, the slowbloods' pass) ----------
 // The water: TEMP.top °C in the mixed layer down to TEMP.mix (the shelf's base), falling through the thermocline to TEMP.deep with an e-fold of TEMP.L m
 // (PLANET: 26–28 °C to ~−60, ~3 °C on the deep floor; Earth's tropical ocean: ~15 °C at 200 m, ~6 at 500), and over a vent (world.js's heat field)
-// TEMP.vent °C more at full heat on the floor, falling off with height by TEMP.ventH. Above the mixed layer's base nothing is read: no vent is that high
+// TEMP.vent °C more at full heat on the floor, falling off with height by TEMP.ventH. Above the mixed layer's base nothing is read: the sea there is TEMP.top whatever comes up in it (v11.NNN: the hot springs by the shore are that high, and warm nobody yet: ROCKS.md "Built: the hot springs"), but for the one place where lava comes out (region.js luWarm), at 43 m and down
 const TEMP={top:27,deep:3,mix:-60,L:200,vent:40,ventH:60};
 function waterT(y,floor,heat){const w=y>TEMP.mix?TEMP.top:TEMP.deep+(TEMP.top-TEMP.deep)*Math.exp((y-TEMP.mix)/TEMP.L);return heat>0?w+TEMP.vent*heat*Math.exp(-Math.max(0,y-floor)/TEMP.ventH):w;}
-function tempAt(x,y,z){if(y>TEMP.mix)return TEMP.top;const ch=chunkAt(x,z);if(!ch)return waterT(y,-1e4,0);return waterT(y,ch.h(x,z),ch.f(x,z)[FI.heat]);}
+function tempAt(x,y,z){const lu=luWarm(x,z);if(y>TEMP.mix&&lu===0)return TEMP.top;const ch=chunkAt(x,z);if(!ch)return waterT(y,-1e4,0);return waterT(y,ch.h(x,z),y>TEMP.mix?lu:Math.max(ch.f(x,z)[FI.heat],lu));}
 // The body (THERM): a slowblood's warmth follows the water's with a time constant of THERM.tau s a metre of its length (a big body holds its heat:
 // the gigantotherm's floor is also its bulk's lag, and a basker that leaves the vents cools over minutes, not at once), read every THERM.every s;
 // its activity (c.therm) is THERM.q10 to the tenth of its degrees under THERM.opt (a fish's Q10 of about 2), never under its kind's floor (DEFS.thermF:

@@ -133,6 +133,7 @@ if '--test' in sys.argv:
     SIDE += [(['test/rest.js'], {}, 35), (['test/rest.js'], {'TIER': 'low'}, 30)]
     SIDE += [(['test/arms.js'], {}, 22), (['test/arms.js'], {'TIER': 'low'}, 22)]
     SIDE += [(['test/columns.js'], {}, 40)]
+    SIDE += [(['test/vents.js'], {}, 30)]
     SIDE += [(['test/orthos.js'], {}, 70), (['test/orthos.js'], {'TIER': 'low'}, 70)]
     SIDE += [(['test/eating.js'], {}, 75), (['test/eating.js'], {'TIER': 'low'}, 65)]
     SIDE += [(['test/weapons.js'], {}, 28), (['test/weapons.js'], {'TIER': 'low'}, 28)]
