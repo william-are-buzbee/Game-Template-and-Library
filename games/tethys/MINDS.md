@@ -1,6 +1,6 @@
 # MINDS — one architecture, three clades, many minds
 
-**Status (31 Dec 2026): a plan for the person to mark up. Nothing here is built** but the orthos' first piece (v11.NNN, §8).
+**Status (31 Dec 2026): a plan for the person to mark up. Nothing here is built** but the orthos' first piece (v11.499, §8).
 Downstream of `PLANET.md` (each clade's deep decision) and `CLADES.md` (one ancestor, three fates); `BEHAVIOUR.md` is what the animals do now.
 
 The person, 31 Dec 2026, having played an arrow among the orthos:
@@ -125,7 +125,7 @@ in how it lives. And every clade has its sharp ones, its quick ones and its dull
 
 | | moved | why | what you would see |
 |---|---|---|---|
-| **ortho** | company 4, nerve 3 | big prey on an open slope | one before you, the others where you do not look (*now*); a bluff wears out (v11.NNN) |
+| **ortho** | company 4, nerve 3 | big prey on an open slope | one before you, the others where you do not look (*now*); a bluff wears out (v11.499) |
 | **watcher** (benched) | curiosity 4, nerve 1, memory 3 | eats anything, so everything is worth knowing | follows you about, never near; knows you next day |
 | **lurker** | patience 4, invention 4, company 0 | hunts what hides in holes | an arm comes in by the other opening |
 | **arrow** | nerve 1, curiosity 4 | small, quick, eaten by most | the pack looks at everything and scatters at once |
@@ -175,7 +175,7 @@ The plan before this one offered one oddball for each clade. With species this f
 
 ## 8. The order
 
-1. **The orthos' read of an arrow** (v11.NNN, built): what cannot hurt it is food. The first use of "can it hurt me", and of a bluff that is learned.
+1. **The orthos' read of an arrow** (v11.499, built): what cannot hurt it is food. The first use of "can it hurt me", and of a bluff that is learned.
 2. **The table and the read**: the seven dials, every species' row, and the five questions for every hunter. Little changes to look at; everything after stands on it.
 3. **Nerve**: coming at it, for all. It is the difference that shows most for the least work, and agreed.
 4. **Invention**: a plan that fails. The lurker, the lash and the crusher first, one from each clade.
