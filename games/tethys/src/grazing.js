@@ -128,11 +128,11 @@ function mealTick(c,dt){if(c.gz.st!==0&&c.gz.f<frameNo-3)mealEnd(c);if(c.gz.st==
 function mealBlocked(c,G,K){const v=c.vel;if(v.x*G.hx+v.z*G.hz<K.sp*0.2)return true;const f=c.chunk&&chunkAt(c.pos.x,c.pos.z);if(!f)return true;const x=c.pos.x+G.hx*c.def.size*0.6,z=c.pos.z+G.hz*c.def.size*0.6;return f.f(clamp(x,f.x0,f.x0+CELL),clamp(z,f.z0,f.z0+CELL))[FI.sub]>0.55;}
 // ---------- what is seen of it ----------
 function groundTone(G,x,z){const s=sample(x,z,FX_S);G.sub=s.f[FI.sub];terrainColor(x,z,s.h,fixF(s.f,0),0,FX_TC,0);const c=FX_TC;G.r=c[0];G.g=c[1];G.bl=c[2];for(let i=0;i<6;i++)G.tone[i]=TC_G[i];}
-const GRZ_C=[0,0,0],GRZ_D=[0,0,0],GP=V3();
+const GRZ_C=[0,0,0],GRZ_D=[0,0,0],GRZ_P=V3();
 function mealColor(G,K,k){if(G.P&&G.b){const C=G.P.im.instanceColor.array,i=(G.b.start+G.k)*3;GRZ_C[0]=(C[i]*1.08+0.03)*k;GRZ_C[1]=(C[i+1]*1.05+0.02)*k;GRZ_C[2]=(C[i+2]*1.08+0.02)*k;}else if(K.eats==='film'){GRZ_C[0]=G.r*0.7*k;GRZ_C[1]=(G.g*0.75+0.06)*k;GRZ_C[2]=G.bl*0.6*k;}else{GRZ_C[0]=G.r*k;GRZ_C[1]=G.g*k;GRZ_C[2]=G.bl*k;}return GRZ_C;}
 function mealDust(G,x,y,z,n,sp){GRZ_D[0]=G.r*1.15+0.05;GRZ_D[1]=G.g*1.15+0.05;GRZ_D[2]=G.bl*1.1+0.05;fxEmit(0,x,y,z,n,sp,GRZ_D);}
 // a bite lands: the plant is shorter, the rock paler; a few pieces, a little of the ground's own dust
-function mealBite(c,G,K){const near=c.pos.distanceTo(player.pos)<GRAZ.seen&&c.g.visible;if(G.P)cropBite(G,c.pos.x,c.pos.z);if(!near)return;c.g.position.copy(c.pos);mouthOf(c,GP);const x=(GP.x+G.x)/2,z=(GP.z+G.z)/2,y=Math.max(G.y+0.05,Math.min(GP.y,G.y+G.top+0.1)),s=c.def.size,col=mealColor(G,K,1);
+function mealBite(c,G,K){const near=c.pos.distanceTo(player.pos)<GRAZ.seen&&c.g.visible;if(G.P)cropBite(G,c.pos.x,c.pos.z);if(!near)return;c.g.position.copy(c.pos);mouthOf(c,GRZ_P);const x=(GRZ_P.x+G.x)/2,z=(GRZ_P.z+G.z)/2,y=Math.max(G.y+0.05,Math.min(GRZ_P.y,G.y+G.top+0.1)),s=c.def.size,col=mealColor(G,K,1);
   if(K.eats==='crop'){const f=gapeOf(c)*0.9,bx=x+BM.x*f,bz=z+BM.z*f,T=K.t*G.beat;fxEmit(2,bx,y,bz,G.P?6:4,0.5,col);for(let i=0;i<(G.P?3:1);i++){const e=(i-1)*f*1.1;leafDrop(bx+BM.z*e,y+0.1,bz-BM.x*e,K.leaf*(0.3+Math.random()*0.2),col,0.5);}mealDust(G,x,G.y+0.12,z,G.P?0:5,0.35);
     if(G.P){const n=G.n>0?1.12:1.7;for(let i=0;i<3;i++)bitHang(c,K.leaf*(0.75+Math.random()*0.5),T*n*(0.85+Math.random()*0.3),mealColor(G,K,1.08),(i-1)*0.75+(Math.random()-0.5)*0.4);}else bitTo(x,y,z,K.bit*1.7,col,c);} // the leaves stand out of its mouth till the next bite
   else{if(K.eats==='film'||G.sub<0.6)mealDust(G,x,G.y+0.04,z,s>1?2:1,0.18);if(Math.random()<0.6)bitGreen(x,G.y+0.05,z,K.bit*(0.7+Math.random()*0.6),col,0.25);if(K.eats==='pick')bitTo(x,G.y+0.04,z,K.bit*1.3,col,c);}
@@ -152,7 +152,7 @@ function mealSweeps(c,G,K,p0,R){if(c.pos.distanceTo(player.pos)>GRAZ.seen||!c.g.
   for(let i=-1;i<2;i+=2){const o=K.w*(0.55+Math.random()*0.35)*i,b=Math.random()*0.8;fxRoll(x+sx*o-G.hx*b,y,z+sz*o-G.hz*b,8*ROLL_N,0.25,GRZ_D,sx*i*(1.2+Math.random()*1.3)-G.hx*0.35,sz*i*(1.2+Math.random()*1.3)-G.hz*0.35);} // out to each side
   {const e=c.def.size*(0.3+Math.random()*1.05),o=(Math.random()*2-1)*K.w*1.1,tx=c.pos.x-G.hx*e+sx*o,tz=c.pos.z-G.hz*e+sz*o;fxRoll(tx,groundAt(tx,tz)+0.35,tz,8*ROLL_N,0.3,GRZ_D,-G.hx*0.3,-G.hz*0.3);} // and what has gone through it, out behind
   mealDust(G,x+sx*(Math.random()*2-1)*K.w,y-0.1,z+sz*(Math.random()*2-1)*K.w,4,0.5);if(Math.random()<0.4){const o=(Math.random()-0.5)*K.w;bitGreen(x+sx*o,y,z+sz*o,K.bit*(0.7+Math.random()*0.6),mealColor(G,K,1.1),0.4);bitTo(x+sx*o*0.6,y,z+sz*o*0.6,K.bit*1.4,mealColor(G,K,0.8),c);}}
-function mealGulp(c,G,K){if(c.pos.distanceTo(player.pos)>GRAZ.seen||!c.g.visible)return;c.g.position.copy(c.pos);mouthOf(c,GP);const col=mealColor(G,K,1);bitTo(GP.x,GP.y,GP.z,K.bit*(K.eats==='crop'?2:1.6),col,c);if(K.eats!=='film')fxEmit(K.eats==='crop'?2:0,GP.x,GP.y,GP.z,2,0.2,col);}
+function mealGulp(c,G,K){if(c.pos.distanceTo(player.pos)>GRAZ.seen||!c.g.visible)return;c.g.position.copy(c.pos);mouthOf(c,GRZ_P);const col=mealColor(G,K,1);bitTo(GRZ_P.x,GRZ_P.y,GRZ_P.z,K.bit*(K.eats==='crop'?2:1.6),col,c);if(K.eats!=='film')fxEmit(K.eats==='crop'?2:0,GRZ_P.x,GRZ_P.y,GRZ_P.z,2,0.2,col);}
 // a piece of a leaf cut loose: long and flat, it sinks slowly and turns over
 function leafDrop(x,y,z,s,c,sp){if(bitLive>BIT_N*0.7)return;const b=bitDrop(x,y,z,s,c,sp);if(b){b.f=0.12;b.wd=0.42;b.life=3+Math.random()*4;}}
 // a loose piece of what it is eating: out of the same bits a body's come from (eating.js), never more than leaves room for those, and soon down and gone
