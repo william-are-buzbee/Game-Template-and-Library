@@ -43,7 +43,7 @@ for(let i=0;i<60;i++){P.pos.set(AX,-18,AZ);P.vel.set(0,0,0);step();}
 // ---- the take ----
 // h: the hunter, p: its prey, d: from how far, side: how far aside of its line it starts, over: how far over it the prey hangs (what sits); apart: m between the places two of its arms
 // have on the prey, the middle pair's, at least; wrap: arms, that go round it (a slowblood's petals are short and stiff: they close over it)
-const SC={ortho:{h:'ortho',apart:0.565/* v11.NNN: 0.067 of its length, as it was: 0.72 of one of 10.8 m, and it is 8.45 */,wrap:1,p:'player',d:16},great:{h:'great',apart:1.7,wrap:1,p:'grazer',d:16},lurker:{h:'lurker',apart:1.0,wrap:1,p:'player',over:7},ridge:{h:'ridge',apart:0.68,p:'player',d:18},eel:{h:'eel',apart:0.3,p:'player',d:12},'the player\'s arrow':{h:'player',apart:0.4,wrap:1,p:'quill',d:1.9}};
+const SC={ortho:{h:'ortho',apart:0.565/* v11.NNN: 0.067 of its length, as it was: 0.72 of one of 10.8 m, and it is 8.45 */,wrap:1,p:'player',d:16},great:{h:'great',apart:1.7,wrap:1,p:'grazer',d:16},lurker:{h:'lurker',apart:1.0,wrap:1,p:'player',over:7},ridge:{h:'ridge',apart:0.5,p:'player',d:18},eel:{h:'eel',apart:0.3,p:'player',d:12},'the player\'s arrow':{h:'player',apart:0.4,wrap:1,p:'quill',d:1.9}};
 function take(s){clearAll();const x=AX,z=AZ,G=X.groundAt(x,z),y=s.over?G+1.5+s.over:G+9,yp=Math.PI/2-0.5,ch=X.chunkAt(x,z);P.dead=false;P.cause='';P.blood=0;P.wounds=null;P.held=0;P.hold=null;P.grab=null;X.keys.KeyR=false;
   const mk=(k,X0,Y0,Z0,yaw)=>{const c=X.spawn(ch,k,X.V3(X0,Y0,Z0),Math.random,{ent:-1});c.soft=false;c.moultT=0;c.juv=0;c.home.copy(c.pos);c.g.quaternion.setFromAxisAngle(X.V3(0,1,0),yaw);c.cool=0;return c;};
   let H,Q;if(s.h==='player'){H=P;P.pos.set(x,y,z);faceP(0);Q=mk(s.p,x+0.1,y+0.05,z+s.d,yp);}

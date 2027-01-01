@@ -72,11 +72,11 @@ function geoLk(n,m){return GEO_LK===1?n:Math.max(m,Math.round(n*GEO_LK));}
 for(const k in G){const f=G[k];G[k]=function(){return GEO_TAPE!==null&&GEO_TAPE.play?LAZY_G:f.apply(null,arguments);};} // a primitive while a tape plays: not made
 // A part is a geometry plus a transform and a color (optionally a belly color for countershading).
 function part(g,x,y,z,c,o){
-  if(GEO_TAPE!==null&&GEO_TAPE.play)return {g:g,m:null,c:c,c2:(o&&o.c2)||null}; // v11.149: replaying, merge reads neither
+  if(GEO_TAPE!==null&&GEO_TAPE.play)return {g:g,m:null,c:c,c2:(o&&o.c2)||null,k2:null}; // v11.149: replaying, merge reads neither
   o=o||{};const r=o.r||[0,0,0],s=o.s||[1,1,1];
   const q=o.dir?new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),o.dir.clone().normalize()):new THREE.Quaternion().setFromEuler(new THREE.Euler(r[0],r[1],r[2],o.order||'XYZ'));
   const m=new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),q,new THREE.Vector3(s[0],s[1],s[2]));
-  return {g:g,m:m,c:c,c2:o.c2||null};
+  return {g:g,m:m,c:c,c2:o.c2||null,k2:o.k2||null}; // k2 (v11.NNN): how far up, by the way a face looks (its normal's y), the under colour c2 gives way to c; else -0.45 to 0.45, a side half of each
 }
 // Bake parts into one flat-shaded, vertex-colored geometry. Countershading blends by face normal. A geometry that carries
 // its own `color` attribute (flora.js rockGeo: a shade per facet) has it multiplied into the part's colour.
@@ -90,12 +90,12 @@ function merge(parts){
   const pos=new Float32Array(L),nor=new Float32Array(L),col=new Float32Array(L);let o=0;
   for(let q=0;q<parts.length;q++){const p=parts[q],g=GS[q];
     const pa=g.attributes.position.array,na=g.attributes.normal.array,ga=g.attributes.color?g.attributes.color.array:null;
-    const top=p.c,bot=p.c2||p.c;
+    const top=p.c,bot=p.c2||p.c,k0=p.k2?p.k2[0]:-0.45,k1=p.k2?p.k2[1]:0.45;
     for(let i=0;i<pa.length;i+=3){
       pos[o+i]=pa[i];pos[o+i+1]=pa[i+1];pos[o+i+2]=pa[i+2];nor[o+i]=na[i];nor[o+i+1]=na[i+1];nor[o+i+2]=na[i+2];
       let r,gg,b;
       if(bot===top){r=top[0];gg=top[1];b=top[2];}
-      else{const k=smooth(-0.45,0.45,na[i+1]);r=lerp(bot[0],top[0],k);gg=lerp(bot[1],top[1],k);b=lerp(bot[2],top[2],k);}
+      else{const k=smooth(k0,k1,na[i+1]);r=lerp(bot[0],top[0],k);gg=lerp(bot[1],top[1],k);b=lerp(bot[2],top[2],k);}
       if(ga){r*=ga[i];gg*=ga[i+1];b*=ga[i+2];}
       col[o+i]=r;col[o+i+1]=gg;col[o+i+2]=b;
     }
@@ -217,12 +217,13 @@ function flyArms(rig,f,t){
       a+=(0.03+0.5*lo)*Math.sin(t*(1.6+7*lo)-i*0.9+c.ph);const tx=keel?sx*lerp(0.05,0.17,Math.max(lg,s)):sx*lerp(0.022,0.09,lg),dx=clamp((tx-x)*0.6,-0.6*L,0.6*L),h=Math.sqrt(L*L-dx*dx);
       x+=dx;y+=Math.sin(a)*h;z+=Math.cos(a)*h;R[i*3+3]=x;R[i*3+4]=y;R[i*3+5]=z;}}
   rig.hold=1;} // held: it goes with the body, as a ring closed on the jet does
-// A tail behind a head (the eel): n segments of length L running -z from the origin, the body wave as a yaw per segment
-// that accumulates down the chain, so the rest pose is the old nested-group animation and the chain adds lag, contact
-// and the bend limit.
+// A tail behind a head (the eel): n segments of length L running -z from the origin. Over what the head has turned (physics.js bodyBend: each joint's own yaw and pitch, c.bend) lies the swim: a wave of the body's heading that
+// runs from the neck to the tail and grows on the way, an eel's. To v11.489 each joint added its own sine to the one before, and the sum had a part all of them shared: the whole length swung about the head, 3 m a side at the
+// tail for 9 m of eel, with the wave lost in it (test/bend.js). The chain adds lag, contact and the bend limit.
+const TAIL_W={neck:0.5,tail:1.75}; // the heading's swing at the neck and at the tail, of `a`; the head itself (the first length) looks where it is going
 function tailPose(c,L,a,tf,kph){
-  const R=c.restL;let x=0,z=0,S=0;R[0]=0;R[1]=0;R[2]=0;
-  for(let k=0;k<c.n;k++){S+=a*Math.sin(tf-k*kph);x-=L*Math.sin(S);z-=L*Math.cos(S);R[(k+1)*3]=x;R[(k+1)*3+1]=0;R[(k+1)*3+2]=z;}
+  const R=c.restL,B=c.bend,n=c.n;let x=0,y=0,z=0,Y=0,T=0;R[0]=0;R[1]=0;R[2]=0;
+  for(let k=0;k<n;k++){if(B){Y+=B[k*2];T+=B[k*2+1];}const S=Y+(k?a*(TAIL_W.neck+(TAIL_W.tail-TAIL_W.neck)*k/n)*Math.sin(tf-k*kph):0),h=L*Math.cos(T);x-=h*Math.sin(S);y-=L*Math.sin(T);z-=h*Math.cos(S);R[(k+1)*3]=x;R[(k+1)*3+1]=y;R[(k+1)*3+2]=z;}
 }
 // Lines hung from a ring (the sailers' fishing lines, `down` chains): rest points that start straight down from the ring and stream
 // along (lx,lz) — the way the water moves past the animal — more the deeper they go, so a line in a current is a curve, not a rod.

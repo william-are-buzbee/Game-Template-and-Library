@@ -1,6 +1,6 @@
 # EATING.md — how the animals eat, and what becomes of a body
 
-**Status (31 December 2026): built.** The limp body and the eating of it (§3, and *tear*, *crush*, *swallow* and the *rasp* on a body) in v11.487, `src/eating.js`, test/eating.js; what eats plants and sand (§4, `src/grazing.js`) and what strains the water (§5, `src/straining.js`) in v11.496, test/grazing.js. Downstream of `CLADES.md` (no hinged jaw anywhere on the planet; every mouth a ring) and
+**Status (31 December 2026): built.** The limp body and the eating of it (§3, and *tear*, *crush*, *swallow* and the *rasp* on a body) in v11.487, `src/eating.js`, test/eating.js; what eats plants and sand (§4, `src/grazing.js`) and what strains the water (§5, `src/straining.js`) in v11.497, test/grazing.js. Downstream of `CLADES.md` (no hinged jaw anywhere on the planet; every mouth a ring) and
 `COMBAT.md` (what a bite cuts, what a hold does). What dies and of what is theirs; what is seen of it is this file's.
 
 The person, 31 December 2026: *"Eating is unclear, like what the larger fatter fish are eating, it's needing some kind of visual or something"*; *"All animals must be able to
@@ -105,7 +105,7 @@ The person, first of all they named: *"Eating is unclear, like what the larger f
   draws, none of them the sim's. With no weed at hand it scrapes the green off the ground, a hand's length further at each bite, and leaves a paler track as wide as its mouth.
 - **The plant gives.** It leans over to the mouth while the mouth has hold of it, and then springs back, shorter (`CROP.lean`, `hold`). A body swimming by pushes weeds aside (`updateDisturbers`), and a grazer's own bulk did that to its food:
   every weed within two metres bent away from its mouth, and it was seen to bite bare ground. It does not while its head is down to a plant (`feedPart`).
-- **What each does** (`GRAZE`): the grazer crops; the rasp, the wedge and the cinder scrape the rock; the scuttle and the picker pick; the plough walks with its mouth in the sand; the tread walks with its row of combs in it. These two crouch to
+- **What each does** (`GRAZE`): the grazer crops; the rasp, the wedge and the cinder scrape the rock; the scuttle and the picker pick (under water; at low water a scuttle is out on the sand or on its way there, `GRAZ.out`); the plough walks with its mouth in the sand; the tread walks with its row of combs in it. These two crouch to
   it (`SQUAT`), so that their feet stay on the ground: tipped forward alone, the tread's hind legs stood half a metre in the air.
 - **What is seen**: three leaves of the plant's own colour stand out of the grazer's mouth from one bite to the next and are drawn in; two or three cut ones sink, turning over. The tread rolls sand out from under its head on both sides, and
   what has gone through it hangs behind for five to nine seconds: a low cloud to be seen from 25 m (fx.js kind 3). The plough does the same, smaller. The scrapers raise a little dust.

@@ -1,4 +1,4 @@
-// grazing.js — what eats what grows or lies on the ground does it where you can see it (v11.496, EATING.md §4). The person, 31 December 2026: "Eating is unclear, like what the
+// grazing.js — what eats what grows or lies on the ground does it where you can see it (v11.497, EATING.md §4). The person, 31 December 2026: "Eating is unclear, like what the
 // larger fatter fish are eating, it's needing some kind of visual or something".
 // To v11.487 a grazer had no way of feeding at all: it swam from place to place at half its speed over what it eats, and nothing on the ground was any different for it. By the rules
 // it still takes nothing (no number of a grazer's food is kept: how many of them a place holds is the ledger's, ecology.js), so all of this is what is seen and nobody's food changes.
@@ -17,7 +17,8 @@ const GRAZ={see:90,far:105, // m from the player within which it begins, and pas
   spell:[8,14], // the meals in a spell
   rate:9,cap:1.5, // how fast its head goes down and comes up (/s, rad/s for a 2 m body; slower for a longer)
   tug:0.34, // m it jerks back with the leaves in its mouth
-  dip:0.75}; // rad: as far down as it goes
+  dip:0.75, // rad: as far down as it goes
+  out:5}; // m: at low water, a home no deeper under the tide than this has wet sand near enough to walk out to
 // How each kind does it. eats: crop (the weeds, a bite at a time), film (what grows on the rock, scraped), pick (grains off the ground), furrow (sand through its mouth, walking), sweep (a row
 // of combs through the mud, walking). t: s a bite; n: how many at one place; lift: how far its head comes up with it (rad); shake: how far it turns with it; on: how far it goes in one furrow (m) and sp how fast;
 // w: half the width of the mark it leaves (m); low: how far under its mouth its tool reaches (m); bit: how big the pieces are (m); gulp: s it takes to swallow, its head up
@@ -90,7 +91,7 @@ function findGround(c,G,K){const d=c.def,q=c.g.quaternion,a0=Math.atan2(2*(q.x*q
 // True while it is at it (updateGrazer: before it would wander)
 function browse(c,dt){const K=GRAZE[c.kind];if(!K)return false;let G=c.gz;const on=G!==null&&G.st!==0,dp=c.pos.distanceTo(player.pos);if(dp>(on?GRAZ.far:GRAZ.see)||c.sub<0.9||c.hold||c.held>0){if(on)mealEnd(c);return false;}
   if(G===null){G=c.gz=new Meal(c);G.beat=0.82+0.36*gzRnd(G);G.wait=gzRnd(G)*2.5;G.left=2+Math.floor(gzRnd(G)*8);}
-  if(G.st===0){G.wait-=dt;if(G.wait>0)return false;if(G.left<=0){G.left=Math.round(lerp(GRAZ.spell[0],GRAZ.spell[1],gzRnd(G)));G.wait=lerp(GRAZ.rest[0],GRAZ.rest[1],gzRnd(G));return false;} // a spell of it, then a way on: wander's
+  if(G.st===0){if(c.def.tidal&&(c.wander.y>TIDE||CK.hi<TIDEW.lo&&groundAt(c.home.x,c.home.z)>TIDE-GRAZ.out))return false; /* a scuttle on its way out to the sand the tide has left (TIDEW), or with that sand near its home and yet to find a way, does not stop under water to eat */G.wait-=dt;if(G.wait>0)return false;if(G.left<=0){G.left=Math.round(lerp(GRAZ.spell[0],GRAZ.spell[1],gzRnd(G)));G.wait=lerp(GRAZ.rest[0],GRAZ.rest[1],gzRnd(G));return false;} // a spell of it, then a way on: wander's
     if(K.eats==='crop'?!findPlant(c,G)&&!(gzRnd(G)<0.5&&findGround(c,G,K)):!findGround(c,G,K)){G.wait=1+gzRnd(G);return false;}
     G.st=1;G.t=0;G.d0=1e9;G.rec=-1;G.mk=-1;}
   G.f=frameNo;const p=c.pos,v=c.vel,d=c.def,walk=K.eats==='furrow'||K.eats==='sweep',sl=Math.pow(2/Math.max(d.size,0.5),0.4),want=dipFor(c,G.top+K.low),R=GRZ_R;

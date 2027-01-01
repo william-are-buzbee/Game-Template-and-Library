@@ -1,4 +1,4 @@
-// test/grazing.js — what eats plants, sand and plankton does it where you can see it (v11.496; EATING.md §4 and §5; the person, 31 Dec 2026: "Eating is unclear, like what the larger
+// test/grazing.js — what eats plants, sand and plankton does it where you can see it (v11.497; EATING.md §4 and §5; the person, 31 Dec 2026: "Eating is unclear, like what the larger
 // fatter fish are eating" and "no clouds of food can disappear, they must actually get the plankton the way they can and put it in their mouths visually").
 // 1. The grazers: a herd by weeds goes to weeds that are there, its mouths are at them when they bite, the weed is shorter for it, never by more than half, and most of those round
 // them never touched; it is whole again when you have gone; and they do not all do the same at the same time. 2. The sand and the film: the mouth at the ground, a mark left, gone when you are.

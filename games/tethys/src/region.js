@@ -867,6 +867,136 @@ function lfDark(x,z){return LF_C!==null&&(x>LF_B[0]&&x<LF_B[2]&&z>LF_B[1]&&z<LF_
 function lfAt(L,x,z,h){const o=LF_O;o.h=h;o.n=o.k=o.m=0;for(const [G,a,b] of L){lfOn(G,a,b,x,z,h);for(let c=0,cn=LF_S.n,co=LF_S.o;c<cn;c++){const own=c===co,cw=own?1:LF_N[c*5+4];if(cw<=0)continue;const s=own?LF_S.s:LF_N[c*5+1],v=own?LF_S.v:LF_N[c*5]*LF_N[c*5+2],i=own?LF_S.i:LF_N[c*5+3],j=5*(vnoise(x/31+7,z/31)-0.5)+2.4*(vnoise(x/9,z/9+5)-0.5),kz=G.kz[i],face=smooth(-60,-10,s)*smooth(G.foot+560,G.foot+130,s);let up=0,d0=-1e9;const on=s<-LF.back?smooth(G.top-22,G.top-9,h):G.F.sea&&s>G.foot+130?smooth(-0.6,2.4,h):1;if(on<=0)continue; /* above the lip it lies on the land, and not down the wall beside it; at the sea it stops at the water, and what went on is the delta */ for(const t of G.t){if(s<t.a||s>t.b+t.T)continue;lfSides(G,t,Math.min(s,t.b));const w=LF_E.w,o2=LF_E.o,e0=t.b-s,end=t.k==='drip'||t.k==='road'&&t.a>0,dd=Math.min(w-Math.abs(v-o2),end?(e0+t.T)*(e0<w?1:9):1e6)+j-face*Math.min(5,w*0.1),d=dd>0?dd*cw:dd;if(end&&e0<w){const q=Math.max(0,w-e0),r=w-Math.hypot(q,v-o2)+j;if(r<=0)continue;}if(d>d0)d0=d;if(d>-24&&t.k==='road'&&t.a>0){o.m=Math.max(o.m,smooth(-24,-19,d));o.k=1;}if(d<=0)continue;const u=Math.min(1,d/(t.T*0.75)),lv=0.3*smooth(Math.min(60,w*0.55),Math.min(22,w*0.2),d),r=t.T*(Math.sqrt(1-(1-u)*(1-u))*(0.8+lv)+0.12*(vnoise(x/23,z/23+t.e)-0.5))*(s<0?lerp(0.45,1,smooth(t.k==='drip'?-20:t.a,0,s)):1);if(r>up)up=r;}
     if(d0<=0)continue;const n=smooth(0,1.6,d0)*on,y=h+on*up*lerp(1,LF.under,face)*lerp(1,kz,smooth(20,130,s));if(y>o.h)o.h=y;if(n>o.n)o.n=n;o.k=1;}}
   for(const [G] of L)if(G.cn){const y=lfConeY(G.cn,x,z);if(y>h){o.k=1;o.n=Math.max(o.n,smooth(0,1.6,y-h));if(y>o.h)o.h=y;}}return o;}
+// ---------- the column coast (v11.NNN, ROCKS.md "Built: the column coast") ----------
+// One place, from grass to seabed. The person, 31 Dec 2026, with photographs of Staffa, Ulva, Carsaig and others: "whatever makes the most sense plausibly and believably. After that, we would do something that visually reads well and that grass to seabed sounds cool. Thicker columns work just fine."
+// Its cause: a river cut a valley, and cut it on down while the sea stood 120 m lower; the drowned gully off the valley's mouth is the rest of it. A late, thick flow came down, ponded between the walls and filled the gully. So much lava takes decades to cool, and cracks into columns, here as thick as a hut. The river found a way down the flow's south side; the old rock on both sides wore back faster than the fill;
+// the sea rose. So the valley's filling stands now as a flat-topped bench that leaves the grass land at (1300, 1340) and walks out over the water, its sides a bank of grass, then a step or two of columns, then columns bare to the sea bed.
+// It breaks along its joints, and so in groups: big ones first (`big`: a buttress or a bay each), then steps of a few columns (`step`), then single ones. So a column's top is its groups' and hardly its own, and an outline is made of upright edges as wide as a house.
+// All of it is told in a frame of its own: u metres out to sea along `dir` from `at`, v to its left (over 0 the north-east). Every height is a pure rule of its place, made in tiles of 8 × 8 cells when first asked for, so it is the same whoever asks first (test/columns.js). Here is the plan, one list of cells, and the ground under them (ccAt, asked by sample()): the turf on its level top, and elsewhere a plain mass well inside the columns. columns.js draws it and stops bodies at it.
+const CC={on:true,places:[{id:'coast',isle:'m168',at:[1775,1560],dir:[0.7350334,0.6780308],
+    top:[48.4,-0.010,0.5],   // its level top: m over the sea at u 0, its fall outward, and how much it swells
+    rim:[[-60,58],[-14,78],[50,90],[94,82],[118,44],[138,16],[184,16],[204,50],[232,84],[270,88],[318,74],[352,48],[372,-4],[350,-44],[300,-64],[238,-86],[202,-72],[180,-46],[140,-44],[118,-72],[78,-92],[24,-86],[-20,-76],
+      [-60,-68],[-155,-84],[-250,-112],[-342,-148],[-425,-171],[-505,-199],[-536,-176],[-505,-135],[-425,-101],[-342,-70],[-250,-25],[-155,21]], // the edge of what is left of it, u v: the head round by the north-east, then the tongue back up the valley and down again
+    end:-300,fade:[-400,-545], // inland of `end` no rock shows, it is all ground; over `fade` its top comes down to the land's own
+    face:[[80,72],[20,36],[-40,18],[-130,12],[-210,8],[-270,3.5],[-305,0]],bank:0.5, // how much of its side stands bare over the bank, by u; how steep the bank is
+    sad:[82,142,178,238,19], // the waist: the crust has gone from it, a dip in the top as deep as this
+    corner:[208,40,[27,14.5]], // the north-east corner has fallen, as one, to two great steps: from which u, from which v, how high
+    stair:{p:[[288,-44],[338,-104],[402,-158],[468,-206]],w:[38,34,28,15],way:7,h:[[30,50],[17,58],[8.2,60],[5.4,44],[2,30],[-1.5,30]]}, // where it goes down into the sea: its line, half its width; how far to each side of the line its low steps can be climbed; the great steps, how high and how long
+    fan:[{u:[-20,106],v:[24,60],m:[-19,0]},{u:[218,336],v:[16,56],m:[18,-3]}],bow:[4,46], // the north-east side, where they bend: from which u to which, from which v in to the wall, and how far along the wall one's foot is from its head; and how far under the line of the upper third it begins, and is done
+    cave:{p:[[370,3],[350,2],[332,-4]],w:[[0,4.8],[-20,4],[-42,3.3]],lo:[[0,-10],[-15,-8.6],[-26,-6],[-34,-2.8],[-39,1.6]],hi:[[0,11.5],[-16,9.6],[-30,7.4],[-42,6]],arch:3.6,side:[0.45,5.5]}, // the sea has got in at the water's edge: from its mouth along a line; by how far along (under 0, or the table would run the other way) half its width, the tops of the stumps that are its floor and the ends of those that hang over it; how much lower they hang at its sides; how many of its side stumps stand higher, and by how much
+    stacks:[[400,92,14,39],[342,138,11,28],[374,126,6,12],[428,74,5,7]], // what stands off it by itself: u, v, how wide (half), how high
+    }],
+  p:3.6,jit:0.3,             // from one column's middle to the next, and how far off the lattice one may be, in parts of that
+  big:25,step:11,            // how wide a big group and a small one are
+  soil:3.6,                  // and of its turf's soil: the valley's own, or the top is another colour than the land it runs out into
+  age:4.2,                   // log10 of its years: it came while the sea was low
+  deep:-31,foot:[-27.5,0.6], // columns go down so far; what fell from them lies against them so high, and so steep
+  ent_:{d:15.5,wave:2.2,out:0.8,lean:1.9,len:30,split:0.34}, // the upper third: how deep it comes down from the top, how far that line wanders; how far it hangs over; how far its columns lean, over what length; how far each is split into two
+  ent0:[-62,-36],            // inland of this the bare rock is all upper third, and too low to show two
+  sq:6,pad:[1.2,4],          // how far apart the places are at which it is kept how high the columns round there stand, for a body half as wide as the one, or as the other (ccHigh)
+  in:[6.5,27],k:20,under:1.7,far:38}; // how far inside the last column the ground stays, near and far off (its points are 18 m apart there), how fast it comes up behind that, and how far under a broken top; and how far inside the edge a column no longer matters
+let CC_L=null,CC_OFF=0; // the places; and how the ground is asked: 1 without them, 2 as the far land has it, whose points are 18 m apart, so its ground stays farther inside, 3 as its level top is over all of it, for what the turf on it is
+const ccSpan=F=>{const U=[1e9,-1e9],V=[1e9,-1e9];for(const [u,v] of F.rim.concat(F.stair.p,F.stacks)){U[0]=Math.min(U[0],u-60);U[1]=Math.max(U[1],u+60);V[0]=Math.min(V[0],v-60);V[1]=Math.max(V[1],v+60);}const X=[1e9,-1e9],Z=[1e9,-1e9];for(const u of U)for(const v of V){const x=F.at[0]+F.dir[0]*u+F.dir[1]*v,z=F.at[1]+F.dir[1]*u-F.dir[0]*v;X[0]=Math.min(X[0],x);X[1]=Math.max(X[1],x);Z[0]=Math.min(Z[0],z);Z[1]=Math.max(Z[1],z);}return {U:U,V:V,X:X,Z:Z};};
+const CC_B=CC.places.map(ccSpan).reduce((b,s)=>[Math.min(b[0],s.X[0]),Math.min(b[1],s.Z[0]),Math.max(b[2],s.X[1]),Math.max(b[3],s.Z[1])],[1e9,1e9,-1e9,-1e9]); // the box they are in, known before any is made
+// a number in [0, 1) from two whole numbers and a stream
+function ccH(a,b,s){let h=Math.imul(a,0x27d4eb2d)^Math.imul(b,0x165667b1)^Math.imul(s,0x9e3779b1);h=Math.imul(h^(h>>>15),0x85ebca6b);h=Math.imul(h^(h>>>13),0xc2b2ae35);return ((h^(h>>>16))>>>0)/4294967296;}
+// how far inside a ring of corners a point is, m; under 0 outside
+function ccInside(P,u,v){let d=1e18,c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[j],b=P[i],ex=b[0]-a[0],ey=b[1]-a[1],t=clamp(((u-a[0])*ex+(v-a[1])*ey)/(ex*ex+ey*ey),0,1),x=u-a[0]-ex*t,y=v-a[1]-ey*t;d=Math.min(d,x*x+y*y);if(a[1]>v!==b[1]>v&&u<(b[0]-a[0])*(v-a[1])/(b[1]-a[1])+a[0])c=!c;}return c?Math.sqrt(d):-Math.sqrt(d);}
+// the group of so many metres a point is in: a lattice of middles, each off its place, the nearest one's; CC_G its numbers and its middle
+const CC_G={i:0,j:0,u:0,v:0};
+function ccGroup(w,s,u,v){const i0=Math.round(u/w),j0=Math.round(v/w);let q=1e9;for(let j=j0-1;j<=j0+1;j++)for(let i=i0-1;i<=i0+1;i++){const x=(i+0.8*(ccH(i,j,s)-0.5))*w,y=(j+0.8*(ccH(i,j,s+1)-0.5))*w,d=(x-u)*(x-u)+(y-v)*(y-v);if(d<q){q=d;CC_G.i=i;CC_G.j=j;CC_G.u=x;CC_G.v=y;}}return CC_G;}
+const ccTop=(F,u,v)=>{const S=F.sad;return F.top[0]+F.top[1]*u+F.top[2]*2*(vnoise(u/70+3.3,v/70+9.1)-0.5)-(u>S[0]&&u<S[3]?S[4]*smooth(S[0],S[1],u)*(1-smooth(S[2],S[3],u)):0);}; // the flow's own top: level, with low swells in it, and the waist
+const ccTab=(P,u)=>{if(u>=P[0][0])return P[0][1];for(let k=1;k<P.length;k++)if(u>=P[k][0])return lerp(P[k][1],P[k-1][1],(u-P[k][0])/(P[k-1][0]-P[k][0]));return P[P.length-1][1];};
+// how much of the side is bare over the bank at a place: whole lengths of it are buried and others stand clear
+const ccFace=(F,u,v)=>{const f=ccTab(F.face,u);if(u>30)return f;const b=f*clamp(0.15+1.7*vnoise(u/34+7,v/60+2),0.1,1.45);return b*smooth(2.2,4.6,b);}; // and what would stand out by no more than a man's height does not: a row of single teeth in the grass
+const ccPush1=(F,u)=>22*lerp(1,0.35,smooth(0,-110,u)); // how far a big group stands forward of the next, m
+function ccStair(F,u,v){const P=F.stair.p,W=F.stair.w;let q=1e9,l=0;for(let k=0;k+1<P.length;k++){const x=P[k],z=P[k+1],ex=z[0]-x[0],ey=z[1]-x[1],n=Math.hypot(ex,ey),t=clamp(((u-x[0])*ex+(v-x[1])*ey)/(n*n),0,1),r=Math.hypot(u-x[0]-ex*t,v-x[1]-ey*t);if(r<q){q=r;CC_S[1]=lerp(W[k],W[k+1],t);CC_S[2]=l+n*t;}l+=n;}CC_S[0]=q;return q-CC_S[1];}
+const CC_S=[0,1,0]; // how far from the way down a point is, half its width there, how far along it
+// a big group's own numbers, the last few kept: its cells ask one after another
+const CC_M=new Array(64).fill(null);
+function ccBig(F,g){const n=(g.i&7)*8+(g.j&7),B=CC_M[n];if(B&&B.i===g.i&&B.j===g.j&&B.F===F)return B;return CC_M[n]={F:F,i:g.i,j:g.j,u:g.u,v:g.v,a:ccH(g.i,g.j,21),b:ccH(g.i,g.j,22),c:ccH(g.i,g.j,23),e:ccH(g.i,g.j,24),d:ccInside(F.rim,g.u,g.v)};}
+// how high a column stands at (u, v), by its causes; -1e3 where there is none. CC_K says which it was: 3 ground and no column, 2 whole, to the flow's top; 1 broken. CC_T the flow's top there
+let CC_K=0,CC_T=0;
+function ccCol(F,u,v,i,j){CC_K=0;const T=CC_T=ccTop(F,u,v),d0=ccInside(F.rim,u,v);
+  if(u<F.end){if(d0>0){CC_K=3;return T;}return -1e3;}if(d0>CC.far){CC_K=2;return T;}
+  let h=-1e3,up=false;const inl=smooth(40,-40,u);
+  if(d0>-48){const g=ccGroup(CC.big,11,u,v),B=ccBig(F,g),gu=B.u,gv=B.v,a=B.a,b=B.b,c=B.c,e=B.e,gd=B.d,off=(a-0.5)*ccPush1(F,u)*smooth(36,14,gd),d=d0+off,s=ccGroup(CC.step,31,u,v),k1=ccH(s.i,s.j,41),k2=ccH(s.i,s.j,42);
+    if(d>0){CC_K=2;h=T; // a big group stands whole, or has broken off as one, to one level; its edge gives way a small group at a time, and then by metres
+      const fell=gu>F.corner[0]&&gv>F.corner[1];
+      if(fell){CC_K=1;h=F.corner[2][d0+(k1-0.5)*9<21?1:0]+(k2<0.16?-3.4:0);}
+      else if(gd<17&&b>0.7){CC_K=1;h=inl>0.5?T-ccFace(F,gu,gv)*(0.3+0.4*c):c<0.5?lerp(T,9,0.36):lerp(T,9,0.7);if(d<9&&k1<0.4)h-=4.5;}
+      else if(d<8&&k1<0.2){CC_K=1;h=T-(k2<0.5?4:9)*(1-0.6*inl);}}
+    // at its foot some of what broke off still stands, in steps down and outward
+    else if(inl<0.5){const w=e<0.45?0:lerp(10,26,c),out=-d;if(out<w){CC_K=1;h=out<w*0.4?(b<0.5?11:6.5):out<w*0.7?1.8:-6;if(k1<0.25)h-=3.5;}else if(out<w+14&&k1<0.5){CC_K=1;h=k2<0.5?-11:-17-out*0.2;}}
+    // inland it is the bank a second step comes out of, one level to a group, a small group of it at a time, and no more than 6 m of it bare; none where the side runs out into the turf, or it is loose teeth in the grass
+    else if(d0<-9&&d0>-19){const x=s.u,z=s.v,d1=ccInside(F.rim,x,z),Q=ccBig(F,ccGroup(CC.big,11,x,z));if(Q.e<0.5&&Q.u<-50&&x>-140&&d1<-9&&d1>-17){CC_K=1;h=Math.min(ccBank(F,Q.u,Q.v,T,-9)+0.8,ccBank(F,x,z,T,-9)+2)+(k1<0.3?-1.6:0);if(h>ccBank(F,u,v,T,d0)+6){CC_K=0;h=-1e3;}}}}
+  // the way down into the sea: great steps, each many columns wide and long, their edges a small group's
+  if(ccStair(F,u,v)<CC.step){const way=CC_S[0]<F.stair.way,sl=CC_S[2],D=ccGroup(CC.step,61,u,v);if(ccStair(F,D.u,D.v)<0){const t1=ccH(D.i,D.j,62),t2=ccH(D.i,D.j,63),H=F.stair.h;let m=CC_S[2]+(t1-0.5)*10+(CC_S[0]>CC_S[1]*0.74?26:0),k=0;while(k<H.length-1&&m>H[k][1]){m-=H[k][1];k++;}let e=H[k][0];if(e<7&&t2<0.4)e-=7;else if(t2>0.86)e-=Math.min(2.6,e*0.3);
+    if(way){let q=sl,n=0;while(n<H.length-1&&q>H[n][1]){q-=H[n][1];n++;}if(n>1&&n<H.length-1){const r=H[n][0]-H[n+1][0],c=Math.ceil(r/1.1),s=Math.floor((H[n][1]-q)/4.2);up=true;e=s<c-1?H[n+1][0]+(s+1)*r/c:H[n][0];}} // up the middle of the low ones a body can climb: their edges are broken into small rises there
+    if(e<T&&(e>h||h<=-999)){h=e;CC_K=1;}}}
+  for(const S of F.stacks){const r=Math.hypot(u-S[0],v-S[1])/S[2]*(0.86+0.3*vnoise(u/7+S[0],v/7));if(r<1.5){const s=ccGroup(CC.step*0.8,71,u,v),k1=ccH(s.i,s.j,72),e=r<1?S[3]*(r>0.55&&k1<0.4?0.62:1):k1<0.5?-7-9*(r-1):-1e3;if(e>h){h=e;CC_K=1;}}}
+  if(CC_K===1){const one=ccH(i,j,51);if(!up)h-=one<0.05?1.5:one<0.16?0.45:0;if(h<CC.deep+3){CC_K=0;return -1e3;}} // and the single ones: most stand level with the next
+  return h;}
+// the bank under the bare side: at d m inside the edge (under 0 outside)
+const ccBank=(F,u,v,T,d)=>{const o=Math.max(0,-d);return T-ccFace(F,u,v)-F.bank*(Math.sqrt(o*o+36)-6);};
+// the tiles of a box made one at a time, before the ground of it is asked for: a tile is about a millisecond, and a row of points can want a dozen
+// how far in from the nearest break a point of the level top is: its edge, or the fallen corner, which reaches in under it
+const ccIn=(F,u,v,d)=>Math.min(d,Math.hypot(Math.max(0,F.corner[0]-12-u),Math.max(0,F.corner[1]-8-v)));
+function* ccWarm(x0,z0,x1,z1){if(!CC.on||x1<CC_B[0]||x0>CC_B[2]||z1<CC_B[1]||z0>CC_B[3])return;if(CC_L===null)ccAll();const m=34;for(const G of CC_L){const F=G.F,w=CC.p*8,d=w*0.866;for(let tj=0;tj<G.nz/8;tj++)for(let ti=0;ti<G.tx;ti++){if(G.t[tj*G.tx+ti])continue;const u=(G.i0+ti*8+4)*CC.p,v=(G.j0+tj*8+4)*CC.p*0.866,x=F.at[0]+F.dir[0]*u+F.dir[1]*v,z=F.at[1]+F.dir[1]*u-F.dir[0]*v;if(x<x0-m||x>x1+m||z<z0-m||z>z1+m||u<F.end-w||ccInside(F.rim,u,v)>CC.far+60)continue;ccTile(G,ti,tj);yield;}}}
+function ccAll(){CC_L=[];if(CC.on)for(const F of CC.places){const p=CC.p,q=p*0.866,{U,V}=ccSpan(F),i0=Math.floor(U[0]/p),j0=Math.floor(V[0]/q),nx=Math.ceil((U[1]/p-i0)/8),nz=Math.ceil((V[1]/q-j0)/8);CC_L.push({F:F,U:U,V:V,i0:i0,j0:j0,nx:nx*8,nz:nz*8,tx:nx,t:new Array(nx*nz).fill(null),lay:null,dm:null,rl:null,qx:Math.ceil((U[1]-U[0])/CC.sq)+1,q:new Float32Array(2*(Math.ceil((U[1]-U[0])/CC.sq)+1)*(Math.ceil((V[1]-V[0])/CC.sq)+1)).fill(NaN)});}}
+// a tile: 8 × 8 cells, their middles, their tops, the flow's top there and which they are
+// a whole column at the brow with fewer than three whole ones round it is a sliver of a big group whose rest has gone: it has gone too, to the highest of the broken ones beside it. By what each of them is by itself, so it is the same whoever asks first
+const CC_N=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+function ccLone(F,a,b,h){const T=CC_T,p=CC.p,u0=(a+(b&1)*0.5)*p,v0=b*p*0.866;let n=0,m=-1e3;for(const [i,j] of CC_N){const A=a+i,B=b+j;if(j!==0&&Math.abs((A+(B&1)*0.5)*p-u0)>p)continue;const u=(A+(B&1)*0.5+CC.jit*2*(ccH(A,B,1)-0.5))*p,v=B*p*0.866+CC.jit*2*(ccH(A,B,2)-0.5)*p,t=ccCol(F,u,v,A,B);if(CC_K>1)n++;else if(CC_K===1&&t>m)m=t;}
+  CC_T=T;CC_K=2;if(n>2||m<-999)return h;CC_K=1;return m;}
+// is the column at (u, v) one the sea has cut through: CC_V its stump's top, the end of what hangs over that, how far in it is and how far to the side, in parts of the half width
+const CC_V=[0,0,0,0];
+function ccCave(F,u,v,i,j){const Q=F.cave;if(!Q||u>Q.p[0][0]+30||u<Q.p[Q.p.length-1][0]-30)return false;let q=1e9,l=0,m=0;for(let k=0;k+1<Q.p.length;k++){const a=Q.p[k],b=Q.p[k+1],ex=b[0]-a[0],ey=b[1]-a[1],n=Math.hypot(ex,ey),t=clamp(((u-a[0])*ex+(v-a[1])*ey)/(n*n),0,1),r=Math.hypot(u-a[0]-ex*t,v-a[1]-ey*t);if(r<q){q=r;m=l+n*t;}l+=n;}
+  CC_V[2]=m;const x=CC_V[3]=q/ccTab(Q.w,-m);if(x>=1)return false;const s=ccGroup(6,91,u,v),side=x>0.5&&ccH(s.i,s.j,93)<Q.side[0];CC_V[0]=ccTab(Q.lo,-m)+(side?Q.side[1]*(0.6+0.4*ccH(s.i,s.j,94)):0)+1.1*(ccH(i,j,95)-0.5);CC_V[1]=ccTab(Q.hi,-m)-Q.arch*x*x+2.6*(ccH(i,j,96)-0.5);return true;}
+function ccTile(G,ti,tj){const n=tj*G.tx+ti;let t=G.t[n];if(t)return t;t=G.t[n]={cu:new Float64Array(64),cv:new Float64Array(64),top:new Float32Array(64),lv:new Float32Array(64),k:new Uint8Array(64),lo:null,hi:null,P:null};const p=CC.p;for(let e=0;e<64;e++){const a=ti*8+(e&7)+G.i0,b=tj*8+(e>>3)+G.j0,u=(a+(b&1)*0.5+CC.jit*2*(ccH(a,b,1)-0.5))*p,v=b*p*0.866+CC.jit*2*(ccH(a,b,2)-0.5)*p;t.cu[e]=u;t.cv[e]=v;let h=ccCol(G.F,u,v,a,b);if(CC_K===2&&ccInside(G.F.rim,u,v)<12)h=ccLone(G.F,a,b,h);t.top[e]=h;t.lv[e]=CC_T;const k=t.k[e]=CC_K;if((k===1||k===2)&&ccCave(G.F,u,v,a,b)&&h>CC_V[1]+3){if(!t.lo){t.lo=new Float32Array(64);t.hi=new Float32Array(64);}t.lo[e]=CC_V[0];t.hi[e]=CC_V[1];}}return t;}
+const ccHole=(t,e)=>t.lo!==null&&t.hi[e]>t.lo[e]; // the sea has cut through this one: it is a stump to t.lo and hangs from its top down to t.hi
+// the cell a point is in: CC_A its tile and its number there, and its number in the place; null off the lattice
+const CC_A={t:null,e:0,n:0};
+function ccCell(G,u,v){const p=CC.p,q=p*0.866,b=Math.round(v/q);let d=1e9;CC_A.t=null;for(let j=b-1;j<=b+1;j++){const a=Math.round(u/p-(j&1)*0.5);for(let i=a-1;i<=a+1;i++){const x=i-G.i0,z=j-G.j0;if(x<0||z<0||x>=G.nx||z>=G.nz)continue;const t=ccTile(G,x>>3,z>>3),n=(z&7)*8+(x&7),e=(t.cu[n]-u)*(t.cu[n]-u)+(t.cv[n]-v)*(t.cv[n]-v);if(e<d){d=e;CC_A.t=t;CC_A.e=n;CC_A.n=z*G.nx+x;}}}return CC_A.t;}
+// how the upper third bends: what is moved at (u, v), a share q of the way up it (0 its foot, 1 the top): out over the edge, and along it this way or that, most half way up. CC_O the answer
+const CC_O=[0,0];
+function ccBend(F,u,v,q){const E=CC.ent_,e=2,d=ccInside(F.rim,u,v);let x=ccInside(F.rim,u+e,v)-d,y=ccInside(F.rim,u,v+e)-d;const l=Math.hypot(x,y)||1;x/=l;y/=l;const s=E.lean*2*(vnoise(u/E.len+11,v/E.len+4)-0.5)*4*q*(1-q)*1.6;const w=smooth(CC.ent0[0],CC.ent0[1],u);const o=E.out*smooth(0,0.4,q)*(1-smooth(5,12,d));CC_O[0]=u-(x*o+y*s)*w;CC_O[1]=v-(y*o-x*s)*w;return CC_O;}
+// The river found the cooling flow again where the waist is, and ran over it, and the cold went into the rock from there to both sides: so on the north-east the thick columns turn away from the waist as they go down (F.fan), a fan as wide as the bay and both its shoulders. CC_D how far along a point at (u, v, y) has gone; false where none do
+const CC_D=[0,0],CC_BOW=7; // straight between one height and the next that many m over it, so that a face with a corner between them still lies along the next one's
+function ccFan(F,u,v,y){if(v<16||u>340)return false;for(const A of F.fan){if(u<=A.u[0]||u>=A.u[1]||v<=A.v[0])continue;const t=(u-A.u[0])/(A.u[1]-A.u[0]),e=ccEnt(F,u,v,ccTop(F,u,v)),k=Math.floor(y/CC_BOW),s=Math.sin(Math.PI*t),w=s*s*smooth(A.v[0],A.v[1],v)*lerp(smooth(F.bow[0],F.bow[1],e-k*CC_BOW),smooth(F.bow[0],F.bow[1],e-(k+1)*CC_BOW),y/CC_BOW-k);if(w<=0)return false;CC_D[0]=A.m[0]*w;CC_D[1]=A.m[1]*w;return true;}return false;}
+// no point near (u, v) has gone farther than this, m
+function ccFanBy(F,u,v){let m=0;for(const A of F.fan){if(u<A.u[0]-20||u>A.u[1]+20||v<A.v[0]-4)continue;const c=(A.u[0]+A.u[1])/2,q=u<c?Math.min(c,u+14):Math.max(c,u-14),s=Math.sin(Math.PI*clamp((q-A.u[0])/(A.u[1]-A.u[0]),0,1));m=Math.max(m,Math.abs(A.m[0])*s*s*smooth(A.v[0]-4,A.v[1]-4,v));}return m;}
+// where what is at (u, v, y) would be if its column stood upright: CC_O
+function ccUp(F,u,v,y){let a=u,b=v;if(v>12&&ccFanBy(F,u,v)>0)for(let k=0;k<12;k++){if(!ccFan(F,a,b,y)){if(k===0)break;CC_D[0]=CC_D[1]=0;}const x=u-CC_D[0],z=v-CC_D[1],e=Math.abs(x-a)+Math.abs(z-b);a=x;b=z;if(e<0.02)break;}
+  const T=ccTop(F,a,b),e=ccEnt(F,a,b,T);if(y>e&&y<T+2){const q=clamp((y-e)/(T-e),0,1),a0=a,b0=b;for(let k=0;k<3;k++){ccBend(F,a,b,q);a+=a0-CC_O[0];b+=b0-CC_O[1];}}CC_O[0]=a;CC_O[1]=b;return CC_O;}
+const ccEnt=(F,u,v,T)=>u<CC.ent0[0]?1e3:T-CC.ent_.d+CC.ent_.wave*2*(vnoise(u/52+1,v/52+6)-0.5); // the line under it
+const ccIn2=(x,z)=>CC.on&&x>CC_B[0]&&x<CC_B[2]&&z>CC_B[1]&&z<CC_B[3];
+// how much of the wood may stand at (x, z) (world.js woodAt, so near and far alike): none at the rim, where the wind has it, nor right under the wall
+function ccWood(x,z){if(!ccIn2(x,z))return 1;if(CC_L===null)ccAll();for(const G of CC_L){const F=G.F,X=x-F.at[0],Z=z-F.at[1],u=X*F.dir[0]+Z*F.dir[1],v=X*F.dir[1]-Z*F.dir[0];if(u<F.end||u>G.U[1]||v<G.V[0]||v>G.V[1])continue;const d=ccInside(F.rim,u,v);return d>0?smooth(13,24,d):smooth(6,16,-d);}return 1;}
+// the ground at (x, z), h without the columns: the turf on whole ones, a mass kept behind the faces and under the broken tops, the bank and what fell to the foot. The horizon's points are too far apart to have any of it (CC_OFF 1): out there columns.js's own skin is what is seen
+function ccAt(x,z,h){if(CC_L===null)ccAll();for(const G of CC_L){const F=G.F,X=x-F.at[0],Z=z-F.at[1],u=X*F.dir[0]+Z*F.dir[1],v=X*F.dir[1]-Z*F.dir[0];if(u<G.U[0]||u>G.U[1]||v<G.V[0]||v>G.V[1])continue;
+    const d=ccInside(F.rim,u,v),T=ccTop(F,u,v);if(CC_OFF===3)return d>-30&&u>F.end-20?Math.max(h,T):h;let y=-1e3;
+    if(u<F.end){const w=smooth(F.end,F.end-60,u);y=ccBank(F,u,v,T,d+w*14*(vnoise(u/46+3,v/46)-0.5)+w*2);}
+    else{const di=ccIn(F,u,v,d),top=T-0.3+0.75*smooth(F.end+34,F.end+10,u);if(di>CC.far+(CC_OFF===2?32:12))y=top;else if(ccCell(G,u,v)&&CC_A.t.k[CC_A.e]){ // under the turf that lies on the columns, and over it where that ends inland; and the lowest of what the columns round it allow
+        const r0=CC.in[CC_OFF===2?1:0]+(v>12?ccFanBy(F,u,v):0),R=r0+(T-CC.deep)/CC.k,p=CC.p,q=p*0.866;y=top;const j0=Math.max(0,Math.ceil((v-R)/q-0.35)-G.j0),j1=Math.min(G.nz-1,Math.floor((v+R)/q+0.35)-G.j0),i0=Math.max(0,Math.ceil((u-R)/p-0.8)-G.i0),i1=Math.min(G.nx-1,Math.floor((u+R)/p+0.3)-G.i0);
+        for(let tj=j0>>3;tj<=j1>>3;tj++)for(let ti=i0>>3;ti<=i1>>3;ti++){const t=ccTile(G,ti,tj),a0=Math.max(i0,ti*8)&7,a1=Math.min(i1,ti*8+7)&7,b1=Math.min(j1,tj*8+7)&7;for(let b=Math.max(j0,tj*8)&7;b<=b1;b++)for(let e=b*8+a0;e<=b*8+a1;e++){const k=t.k[e],w=t.lo!==null&&t.hi[e]>t.lo[e];if(k>1&&!w)continue;const c=w?t.lo[e]-CC.under:k?t.top[e]-CC.under:-1e3;if(c>=y)continue;const m=Math.sqrt((t.cu[e]-u)*(t.cu[e]-u)+(t.cv[e]-v)*(t.cv[e]-v));if(m<R)y=Math.min(y,c+CC.k*Math.max(0,m-r0));}}}
+      if(u<60)y=Math.max(y,ccBank(F,u,v,T,d));}
+    if(u>-60){let o=-d-8;if(u>200){o=Math.min(o,ccStair(F,u,v)-4);for(const S of F.stacks)o=Math.min(o,Math.hypot(u-S[0],v-S[1])-S[2]);}
+      if(o<60){const n=0.7+0.6*vnoise(x/17,z/17),a=o<14?(h>0?3.2*smooth(0,5,h):1.4*smooth(-1,-6,h))*n*smooth(9*n,-2,o)*smooth(-60,-10,u):0;h=Math.max(d>6?h:h+a,CC.foot[0]-CC.foot[1]*Math.max(0,o-3)*(0.8+0.4*vnoise(x/19,z/19)));}} // what fell from them, first: they stand in it
+    if(u<60){if(y>h-3){const f=1-smooth(F.fade[0],F.fade[1],u);h=smax(h,y>h?h+(y-h)*f:y,3*f+1e-4);}}else if(y>h)h=y; // it runs out into the land's own ground with no edge at all
+  }
+  return h;}
+// The highest top a body as wide as `pad` could meet at (u, v), by squares of CC.sq, each kept once asked: most that swim near the coast are far enough from every column, or over them, to be let go by this alone
+function ccHigh(G,u,v,pad){if(pad>CC.pad[1])return 1e9;const s=CC.sq,i=Math.floor((u-G.U[0])/s),j=Math.floor((v-G.V[0])/s),n=2*(j*G.qx+i),h=G.q[n+(pad>CC.pad[0]?1:0)];if(h===h)return h;
+  const F=G.F,mu=G.U[0]+(i+0.5)*s,mv=G.V[0]+(j+0.5)*s,p=CC.p,q=p*0.866,r=s*0.71+p*0.75+2.6+Math.max(ccFanBy(F,mu-s/2,mv+s/2),ccFanBy(F,mu+s/2,mv+s/2)),R=r+CC.pad[1],r0=r+CC.pad[0];let a=-1e3,b=-1e3;
+  for(let z=Math.max(0,Math.floor((mv-R)/q)-G.j0-1),z1=Math.min(G.nz-1,Math.ceil((mv+R)/q)-G.j0+1);z<=z1;z++)for(let x=Math.max(0,Math.floor((mu-R)/p)-G.i0-1),x1=Math.min(G.nx-1,Math.ceil((mu+R)/p)-G.i0+1);x<=x1;x++){const t=ccTile(G,x>>3,z>>3),e=(z&7)*8+(x&7),k=t.k[e];if(!k)continue;const d=Math.hypot(t.cu[e]-mu,t.cv[e]-mv);if(d>R)continue;const y=k===1?t.top[e]:t.lv[e]+1.5;if(y>b)b=y;if(d<=r0&&y>a)a=y;}
+  G.q[n]=a;G.q[n+1]=b;return pad>CC.pad[0]?b:a;}
+// the top a body can stand on at (x, z): the column's there, -1e3 where there is none; at height y, if that is given, in the cave its stump's
+// Where they lean it is asked at a height: from the flow's top, or from y, down to the top of the column that is there, and at that height again
+function ccFloor(x,z,y){if(CC_L===null)ccAll();for(const G of CC_L){const F=G.F,X=x-F.at[0],Z=z-F.at[1],u=X*F.dir[0]+Z*F.dir[1],v=X*F.dir[1]-Z*F.dir[0];if(u<F.end||u<G.U[0]||u>G.U[1]||v<G.V[0]||v>G.V[1])continue;
+    if(ccHigh(G,u,v,0)<-999)continue;const T=ccTop(F,u,v),E=ccEnt(F,u,v,T),lean=v>12&&ccFanBy(F,u,v)>0;if((y===undefined||y>T-2)&&ccInside(F.rim,u,v)>14&&ccCell(G,u,v)&&CC_A.t.k[CC_A.e]>1)return T+0.12;
+    let at=y===undefined?T:Math.min(y,T),was=-1e3,wu=u,wv=v,from=1e3;for(let k=0;k<9;k++){ccUp(F,u,v,at);const t=ccCell(G,CC_O[0],CC_O[1]),e=CC_A.e,h=t===null||!t.k[e]?-1e3:y!==undefined&&ccHole(t,e)&&y<t.hi[e]?t.lo[e]:t.k[e]===1?t.top[e]:T+0.12;if(h<-999){was=h;if(at>E)at=E-0.1;else if(!lean||at<-24)break;else at-=8;continue;}if(was>-999&&h>was){if(h<from)was=h;else ccCell(G,wu,wv);break;}was=was<-999&&k&&h>at&&at<E-1?at:h;wu=CC_O[0];wv=CC_O[1];if(h>=at-0.05)break;from=at;at=h;} // from under it a leaning one's side is met, and not its top
+    return was;}return -1e3;}
 // the records: shaped, the buried struck, the rest kept if their foot reaches the world; the floor's grid over the world and every kept record's land.
 // v11.106 (GLOBE §10.1 step 4, the world to ±WHALF): in two passes, so the old square's records are v11.102's to the bit — first the members
 // that reach the old square (HALF + 2 km, as v11.102–105 built them: the same list, order, rng and noise seeds), then the rest that reach the
