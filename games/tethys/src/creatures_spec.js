@@ -2659,7 +2659,7 @@ const PARTS = {
       } else if (st0 === 'net') {
         const cw = ctx.clock(p.f0, 0);
         anim = (t, spd, st) => {
-          ringPose(rig, st.jet && p.jet ? p.s1 : p.s0 + p.wob * Math.sin(t * p.wf) - (p.s0 + 0.04) * (st.w0 || 0), p.a0, cw(t, 0)); // w0 (v11.496, straining.js): the net drawn shut, to be wiped at the beak
+          ringPose(rig, st.jet && p.jet ? p.s1 : p.s0 + p.wob * Math.sin(t * p.wf) - (p.s0 + 0.04) * (st.w0 || 0), p.a0, cw(t, 0)); // w0 (v11.497, straining.js): the net drawn shut, to be wiped at the beak
         };
       } else if (st0 === 'hang')
         anim = (t, spd, st, B) => {
@@ -3973,7 +3973,7 @@ const PARTS = {
           const tw = clamp((st.turn || 0) * COMB_LAG.yaw, -COMB_LAG.max, COMB_LAG.max),
             aw = clamp((st.acc || 0) * COMB_LAG.acc, -COMB_LAG.max, COMB_LAG.max);
           for (const c of combs) {
-            c.C.rotation.x = -0.15 + 0.25 * Math.sin(t * 0.5) + aw + Math.max(1.75 * ((c.sx > 0 ? st.w0 : st.w1) || 0), 1.3 * (st.sv || 0)); // v11.496 (straining.js): folded back under the head to be wiped, and stowed there where there is nothing to strain
+            c.C.rotation.x = -0.15 + 0.25 * Math.sin(t * 0.5) + aw + Math.max(1.75 * ((c.sx > 0 ? st.w0 : st.w1) || 0), 1.3 * (st.sv || 0)); // v11.497 (straining.js): folded back under the head to be wiped, and stowed there where there is nothing to strain
             c.C.rotation.y = c.sx * (0.1 + 0.15 * Math.sin(t * 0.5 + 1)) - tw;
           }
         }
@@ -5619,7 +5619,7 @@ const SPECS = {
     size: 4,
     s: 1,
     coat: 'eel',
-    core: {kind: 'chain', n: 11, L: 0.68, w0: 0.16, w1: 0.5, hl: 0.7, fin: true, fh: 0.8, lobes: 2.6, ll: 0.7, amp: 0.3, sp0: 0.25, spk: 0.3, kph: 0.75, ks: 130, damp: 12, cosMax: 0.72, beat: [2.2, 0.8]},
+    core: {kind: 'chain', n: 11, L: 0.68, w0: 0.16, w1: 0.5, hl: 0.7, fin: true, fh: 0.8, lobes: 2.6, ll: 0.7, amp: 0.3, sp0: 0.25, spk: 0.3, kph: 0.75, ks: 130, damp: 12, cosMax: 0.6, beat: [2.2, 0.8]},
     parts: [
       {kind: 'eyes', style: 'ring', z: 0.5, R: 0.4092, pred: true, size: 0.08, size2: 0.03},
       {kind: 'mouth', style: 'hole', z: 0.7, r: 0.28, len: 0.45, edge: 'cut'}, // v11.257: the petals as pieces below — v11.260 mirrored pairs, their ring turned until it is its own mirror (the mouth was tentacles: {z: 0.7, r: 0.28, len: 0.45, n: 6, w: 0.1, segs: 2, edge: 'cut'})

@@ -77,18 +77,23 @@ console.log('at work');
 // ---- the strikes: the chains, the end, the hold, the camera ----
 console.log('the strikes');
 {const [px,pz]=PL.arena,py=-24;X.at(px,py,pz);X.setClock(18);
-  const R={};for(const k of ['eel','lash','sickle','ridge','great','ortho']){const r=R[k]={tip:0,ahead:0,bend:0,end:0,ends:0,hold:[],str:0,n:0};
+  const R={};for(const k of ['eel','lash','sickle','ridge','great','ortho']){const r=R[k]={tip:0,ahead:0,off:0,bend:0,end:0,ends:0,hold:[],str:0,n:0};
     for(let q=0;q<5;q++){clearAll();const a=q*1.4,d=D[k];P.dead=false;P.cause='';P.blood=0;P.bleed=0;P.wounds=null;P.eaten=0;P.stam=1;P.held=0;P.hold=null;P.grab=null;P.pos.set(px,py,pz);P.vel.set(0,0,0);P.yaw=P.byaw=0;
-      const c=X.spawn(X.chunkAt(px,pz),k,X.V3(px+Math.cos(a)*(10+d.size),py+1,pz+Math.sin(a)*(10+d.size)),Math.random,{ent:-1});c.cool=0;c.soft=false;c.moultT=0;let pq=qa(c.g.quaternion),was=false,had=null,end=0,held=0;const pts=new Map(),ax=X.V3();
+      const c=X.spawn(X.chunkAt(px,pz),k,X.V3(px+Math.cos(a)*(10+d.size),py+1,pz+Math.sin(a)*(10+d.size)),Math.random,{ent:-1});c.cool=0;c.soft=false;c.moultT=0;let pq=qa(c.g.quaternion),was=false,had=null,end=0,held=0;const way=[];const pts=new Map(),ax=X.V3();
       for(let i=0;i<60*14;i++){c.hunger=0.95;P.hunger=0;if(k==='ortho'&&!c.hold&&(c.state==='wander'||c.state==='inspect'||c.state==='ring')){c.state='chase';c.target=P;} // v11.493: one ortho by itself only looks (test/orthos.js); here it is its strike that is measured, so it is set on
         if(!c.hold){P.pos.set(px,py,pz);P.vel.set(0,0,0);if(q>2&&was)P.pos.addScaledVector(ax.set(Math.cos(a+1.57),0,Math.sin(a+1.57)),(6+d.size)*(q>3?1:-1));} // still in the first three, so that it is taken; in the last two it is gone to the side as the strike comes, so that it is missed
         step();const str=c.commitT>0||c.strikeT>0,tr=turned(c.g.quaternion,pq);pq=qa(c.g.quaternion);if(str){r.str++;end=0;}else if(was)end=1;was=str;
         if(end>0&&!c.hold&&!had){r.end=Math.max(r.end,tr);if(end===1)r.ends++;if(end++>30)end=0;}had=c.hold;
         if(c.b.rigs&&c.lod===0)for(const g of c.b.rigs)for(const h of g.chains){const o=pts.get(h);if(o&&o.i===i-1)for(let m=1;m<=h.n;m++){const v=Math.hypot(h.pts[m*3]-o.p[m*3]-h.pts[0]+o.p[0],h.pts[m*3+1]-o.p[m*3+1]-h.pts[1]+o.p[1],h.pts[m*3+2]-o.p[m*3+2]-h.pts[2]+o.p[2])/dt;if(v>r.tip)r.tip=v;}pts.set(h,{i:i,p:h.pts.slice()});}
-        if(k==='eel'&&c.lod===0&&str){const h=c.b.rigs[0].chains[0],e=h.n*3;fwd(c);const y=(h.pts[e]-c.pos.x)*F.x+(h.pts[e+1]-c.pos.y)*F.y+(h.pts[e+2]-c.pos.z)*F.z,L=Math.hypot(h.pts[e]-c.pos.x,h.pts[e+1]-c.pos.y,h.pts[e+2]-c.pos.z);r.n++;if(y>-0.5*L)r.ahead++;r.bend=Math.max(r.bend,Math.sqrt(Math.max(0,L*L-y*y)));}
+        if(k==='eel'&&c.lod===0){const h=c.b.rigs[0].chains[0],e=h.n*3,W=way,w=W.length;if(!w||Math.hypot(h.pts[0]-W[w-1][0],h.pts[1]-W[w-1][1],h.pts[2]-W[w-1][2])>0.1)W.push([h.pts[0],h.pts[1],h.pts[2]]);if(str){ // way: where its head went
+          let off=1e9,g=0;for(let m=W.length-1;m>=0&&g<9;m--){off=Math.min(off,Math.hypot(W[m][0]-h.pts[e],W[m][1]-h.pts[e+1],W[m][2]-h.pts[e+2]));if(m)g+=Math.hypot(W[m][0]-W[m-1][0],W[m][1]-W[m-1][1],W[m][2]-W[m-1][2]);}if(g>=7.5)r.off=Math.max(r.off,off);
+          fwd(c);const y=(h.pts[e]-c.pos.x)*F.x+(h.pts[e+1]-c.pos.y)*F.y+(h.pts[e+2]-c.pos.z)*F.z,L=Math.hypot(h.pts[e]-c.pos.x,h.pts[e+1]-c.pos.y,h.pts[e+2]-c.pos.z);r.n++;if(y>-0.5*L&&q<3)r.ahead++;r.bend=Math.max(r.bend,Math.sqrt(Math.max(0,L*L-y*y)));}}
         if(c.hold&&c.hold.b===P)held++;if(P.cause){r.hold.push(held*dt);break;}}}}
   for(const k of ['eel','lash','ridge','great','ortho'])check(R[k].str>10&&R[k].tip<41,'the '+k+'\'s chains: no point past 40 m/s about its root in '+R[k].str+' steps of its strikes ('+f1(R[k].tip)+')');
-  check(R.eel.n>20&&R.eel.ahead===0&&R.eel.bend>0.3,'the eel\'s tail stays behind its head in its lunge (ahead of it in '+R.eel.ahead+' of '+R.eel.n+' steps) and beats: its tip '+f1(R.eel.bend)+' m to the side at most');
+// it lies along the way its head went (v11.496): a tail that came round ahead of it in a lunge was the fault this looks for. To v11.492 the body was stiff, and "never ahead" said it in every strike; now it bends where its
+  // head turned, and when it comes round for what it has missed its tail is still in the turn, so that is asked of the strikes it comes straight at, and of them all that it is on the last nine metres of the head's way
+  check(R.eel.n>20&&R.eel.ahead===0&&R.eel.bend>0.3,'the eel\'s tail stays behind its head in a lunge it came straight at (ahead of it in '+R.eel.ahead+' steps) and beats: its tip '+f1(R.eel.bend)+' m to the side at most');
+  check(R.eel.off<2,'and in every lunge lies along the way its head went: '+f1(R.eel.off)+' m off it at most');
   for(const k of ['lash','sickle','eel','ridge','great','ortho'])check(R[k].ends>0&&R[k].end<Math.max(3,1.6*D[k].turn*DEG*dt),'the '+k+'\'s head after a strike turns by '+f1(R[k].end)+'° a step at most, '+R[k].ends+' strikes that took nothing');
   for(const k of ['ridge','great','ortho'])check(R[k].hold.length>=2&&R[k].hold.every(v=>v>0.75&&v<1.4),'the '+k+' has hold of the finback before it kills it, '+R[k].hold.map(f2).join(', ')+' s ('+R[k].hold.length+' of 5 killed)');
   // the camera with a hunter where it would stand: out of its body

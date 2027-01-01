@@ -4,7 +4,7 @@
 // numbers the game already has: a body on the floor, a jet near the sand, a strike out of it, a bite, a seep. Nothing glows but the night's lights at the end (v11.161: carcasses, the dusk displays; the wake of v11.160 struck v11.162). The points are
 // the snow's kind (atmosphere.js pm: squares, lit like the snow and by the player's light, alpha by distance), one draw for all of it.
 const FX_N=Q.tier==='low'?440:1040,fxP=new Float64Array(FX_N*3),fxPG=new Float32Array(FX_N*3),fxV=new Float32Array(FX_N*3),fxC=new Float32Array(FX_N*3),fxS=new Float32Array(FX_N*2),fxL=new Float32Array(FX_N),fxA=new Float32Array(FX_N),fxK=new Uint8Array(FX_N),fxW=new Float32Array(FX_N);let fxNext=0,fxLive=0;
-const FXK=[{life:[3,4.5],fall:0.15,size:[0.7,1.3],grow:0.25,alpha:0.7},{life:[6,9],fall:-0.9,size:[0.35,0.6],grow:0.06,alpha:0.6},{life:[2.5,3.5],fall:0.3,size:[0.5,0.9],grow:0,alpha:0.85},{life:[5,9],fall:0.07,size:[1.4,2.8],grow:0.6,alpha:0.5}]; // the last (v11.496): the cloud of sand a big body stirs up, that rolls and hangs. life (s), fall (m/s; bubbles rise), size × the material's, growth (size/s), alpha
+const FXK=[{life:[3,4.5],fall:0.15,size:[0.7,1.3],grow:0.25,alpha:0.7},{life:[6,9],fall:-0.9,size:[0.35,0.6],grow:0.06,alpha:0.6},{life:[2.5,3.5],fall:0.3,size:[0.5,0.9],grow:0,alpha:0.85},{life:[5,9],fall:0.07,size:[1.4,2.8],grow:0.6,alpha:0.5}]; // the last (v11.497): the cloud of sand a big body stirs up, that rolls and hangs. life (s), fall (m/s; bubbles rise), size × the material's, growth (size/s), alpha
 const fxG=new THREE.BufferGeometry();fxG.setAttribute('position',new THREE.BufferAttribute(fxPG,3));/* v11.113: fxP the simulation in doubles, fxPG the GPU's copy against the render origin (atmosphere.js, the snow) */fxG.setAttribute('color',new THREE.BufferAttribute(fxC,3));fxG.setAttribute('aSz',new THREE.BufferAttribute(fxS,2));
 const fxM=new THREE.PointsMaterial({color:0xcfe6ee,size:0.24,transparent:true,opacity:0.8,depthWrite:false,vertexColors:true});
 fxM.onBeforeCompile=function(sh){const n=ptsLit(sh,54,0.4,1.5,false);if(n!==5)console.warn('fx: points chunks not as expected ('+n+' of 5); the debris is lit by the ambient alone');}; // the snow's patch (atmosphere.js ptsLit): a size and an alpha per point, the world's light where it is (v11.236)
@@ -19,10 +19,10 @@ function fxEmit(kind,x,y,z,n,sp,col){if(!FX.debris)return;if(y>waveH(x,z)-0.1)re
     const j=rnd(0.8,1.15);fxC[i3]=col[0]*j;fxC[i3+1]=col[1]*j;fxC[i3+2]=col[2]*j;
     fxL[i]=rnd(K.life[0],K.life[1]);fxA[i]=fxL[i];fxS[i*2]=rnd(K.size[0],K.size[1]);fxS[i*2+1]=K.alpha;fxK[i]=kind;fxW[i]=rnd(0,TAU);}
   fxLive=FX_N;fxPts.visible=true;}
-// a rolling cloud of it (v11.496): n puffs thrown (ux, uz) m/s along the ground
+// a rolling cloud of it (v11.497): n puffs thrown (ux, uz) m/s along the ground
 function fxRoll(x,y,z,n,sp,col,ux,uz){const a=fxNext;fxEmit(3,x,y,z,n,sp,col);for(let i=a;i!==fxNext;i=(i+1)%FX_N){const k=0.6+Math.random()*0.8;fxV[i*3]+=ux*k;fxV[i*3+1]+=(0.1+Math.random()*0.5)*len3(ux,0,uz);fxV[i*3+2]+=uz*k;fxS[i*2+1]=0.01;}}
 // silt in the floor's own colour at a point (terrainColor, chunks.js, through sample()): sand, mud, rust, whatever the ground is there
-const FX_TC=[0,0,0],FX_S={}; // v11.496: three numbers, as terrainColor writes them; it had been handed an object whose numbers were never read, and all silt was black
+const FX_TC=[0,0,0],FX_S={}; // v11.497: three numbers, as terrainColor writes them; it had been handed an object whose numbers were never read, and all silt was black
 function fxSilt(x,y,z,n,sp){const s=sample(x,z,FX_S);terrainColor(x,z,s.h,fixF(s.f,0),0,FX_TC,0);const c=FX_TC;fxEmit(0,x,Math.max(y,s.h+0.15),z,n,sp===undefined?0.6:sp,[c[0]*1.15+0.05,c[1]*1.15+0.05,c[2]*1.1+0.05]);}
 function fxBubbles(x,y,z,n){fxEmit(1,x,y,z,n,0.08,[0.86,0.93,0.95]);}
 const FX_BODY=[0.5,0.5,0.5];
@@ -90,7 +90,6 @@ function bodyPose(o,dt,yaw){
   if(rigged&&(s!==0||s0!==0))for(const rig of b.rigs)for(const c of rig.chains){if(c.sign<0)continue;const R=c.restL,x=-R[0]*0.5,y=-R[1]*0.5,z=R[2],e=b.g.matrix.elements,P=c.pts,q=s-s0,wx=(e[0]*x+e[4]*y+e[8]*z)*q,wy=(e[1]*x+e[5]*y+e[9]*z)*q,wz=(e[2]*x+e[6]*y+e[10]*z)*q;for(let k=0,n=(c.n+1)*3;k<n;k+=3){R[k]+=x*s;R[k+1]+=y*s;R[k+2]+=z*s;P[k]+=wx;P[k+1]+=wy;P[k+2]+=wz;}} // v11.486: and the root of every arm and petal goes with the hull it grows from, and what it carries with it, not by a tug at the root — to v11.481 a head drawn out by a strike or a spurt slid over its own mouthparts, and the ridge's petals were gone in the last fifth of a second
   // a rigged body: its chains' rest positions (rewritten by the anim each frame, then turned by the frame's yaw for the rigs that ride it — creatures_spec.js
   // compile) turned by the roll too, so the arms and the tail lean with the hull and their skins (world chains, physics.js rigSkin) meet the rolled body
-  if(rigged&&o!==player&&o.shook&&(specOf(o)||{core:{}}).core.kind==='chain'){const c=b.rigs[0].chains[0],R=c.restL;for(let k=1;k<=c.n;k++){const a=-o.shook*smooth(0,0.5,k/c.n),cs=Math.cos(a),sn=Math.sin(a),x=R[k*3],z=R[k*3+2];R[k*3]=x*cs+z*sn;R[k*3+2]=z*cs-x*sn;}} // v11.486: a chain body shakes with its front half (combat.js TUG): the head's turn runs out by the middle of it, and the tail lies where it did
   if(rigged&&o.roll!==0){const cs=Math.cos(o.roll),sn=Math.sin(o.roll);for(const rig of b.rigs){if(!rig.ride)continue;for(const c of rig.chains){const R=c.restL;for(let k=0;k<=c.n;k++){const x=R[k*3],y=R[k*3+1];R[k*3]=x*cs-y*sn;R[k*3+1]=x*sn+y*cs;}}}}
 }
 // ---------- at a wound (combat.js wound): the flinch (23), the flush (24), the debris (26) ----------
