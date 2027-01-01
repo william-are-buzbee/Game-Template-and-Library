@@ -134,6 +134,7 @@ function solidPush(p,pad,vel,extra,noPad,own){ // own (v11.52): only extra's has
         }
       }
     }
+    if(LU_O!==null&&!own&&!extra&&luPush(p,pad,vel))moved=true; // v11.NNN: the lava's own, which grow (pillows.js)
     if(CC.on&&ccBody(p,pad,vel))moved=true; // v11.NNN: the column coast's (columns.js)
     if(!moved)break;any=true;
   }
