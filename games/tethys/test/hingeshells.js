@@ -20,7 +20,7 @@ function check(ok,msg){if(!ok){fails++;console.error('  FAIL '+msg);}else consol
 const dt=1/60,P=X.player,D=X.DEFS,TAU16=Math.PI/8;
 function frames(n,each){for(let i=0;i<n;i++){X.setT(X.t+dt);if(X.mode==='play')X.updatePlayer(dt);X.updateSchools(dt);X.updateCreatures(dt);if(X.mode==='play')X.finishPlayer(dt,X.bodies);X.updateStates(dt);if(each&&each(i))return i;}return -1;}
 function clearAll(){for(const c of X.creatures.slice())X.removeCreature(c);X.schools.length=0;}
-const hold=()=>{P.vel.set(0,0,0);};
+const hold=()=>{P.vel.set(0,0,0);P.hunger=0;P.oxyD=0;}; // the one who watches does not starve over the hour all this takes: when it did, nothing hunted any more
 let noon=0,hi=-2,midnight=0,lo=2;for(let h=0;h<30;h+=0.05){X.setClock(h);if(X.CK.sun>hi){hi=X.CK.sun;noon=h;}if(X.CK.sun<lo){lo=X.CK.sun;midnight=h;}}
 X.choose(1);P.dead=false;
 // a stretch of hard floor 13 m down (test/places.js rock) for the walkers and the hunters: out of the weed's cover, and in the light ours' shelf had
@@ -130,6 +130,7 @@ console.log('the flats');
 // The person, 1 January 2027, of the plated ones, which are slower than the old bodies were: "The slower hunting sounds perfect ... As long as the prey can't get away, we're good." Each hunter and a prey of its own, 10 to 15 m
 // apart in open water, both as they are in the sea; sixteen starts, each on a stream of its own, a minute to each. Every one of these was sixteen of sixteen with the old bodies. Without HINGE.gain the hose let three darters of
 // sixteen go that it was coming up on; with the whips swung a hand's breadth over what they were swung at, the lash lost one flicker and missed 49 times.
+// You are 45 m off: on the low tier that is further than a lash's whips are moved, and it had half of them till they went by their table there (weapons.js whipsFar).
 console.log('what they hunt');
 {const [OX,OZ]=PL.arena,OY=-14,N=16;X.setClock(4);X.at(OX,OZ);P.pos.set(OX,OY,OZ);frames(20,()=>{P.pos.set(OX,OY,OZ);hold();});
   const mk=(k,x,y,z,sd)=>{const c=X.spawn(X.chunkIJ(X.cellOf(OX),X.cellOf(OZ)),k,X.V3(x,y,z),X.mulberry(sd),{ent:-1});c.soft=false;c.moultT=0;c.juv=0;c.home.copy(c.pos);return c;};
@@ -157,7 +158,7 @@ for(const [hk,k,band,want] of [['trap','needle',1,15],['trap','flicker',12,5],['
       return [-1,1].map(e=>{const X0=x+bx+ux*e,Z0=z+bz+uz*e;return X.V3(X0,Math.min(-1.5,Math.max(g+y,X.groundAt(X0,Z0)+0.5)),Z0);});};
     let w=way();const all=[];for(let e=0;e<band;e++){const c=X.spawn(ch,k,X.V3(w[0].x+(e?rng()-0.5:0)*2.4,w[0].y+(e?rng()-0.5:0)*1.2,w[0].z+(e?rng()-0.5:0)*2.4),X.mulberry(7+n*7+e),{ent:-1});c.soft=false;c.moultT=0;c.juv=0;all.push(c);}const q=all[0];
     if(d.role==='boid'){const s={members:all.slice(),target:w[1].clone(),pos:q.pos.clone(),home:q.pos.clone(),t:50,threat:null,scanT:0,awake:1,rest:false,by:null,chunk:ch};for(const c of all)c.school=s;X.schools.push(s);}
-    const i=frames(60*60,i=>{X.updateWounds(dt);h.hunger=1;h.stam=1;P.hunger=0;P.oxyD=0;P.pos.set(x+45,-6,z);hold(); /* the wounds' step too: what it holds it eats there (combat.js) */if(Math.hypot(q.pos.x-w[1].x,q.pos.z-w[1].z)<2.5||i%900===899){w=way();if(q.pos.distanceTo(w[0])>q.pos.distanceTo(w[1]))w.reverse();}
+    const i=frames(60*60,i=>{X.updateWounds(dt);h.hunger=1;h.stam=1;P.pos.set(x+45,-6,z);hold(); /* the wounds' step too: what it holds it eats there (combat.js) */if(Math.hypot(q.pos.x-w[1].x,q.pos.z-w[1].z)<2.5||i%900===899){w=way();if(q.pos.distanceTo(w[0])>q.pos.distanceTo(w[1]))w.reverse();}
       for(const c of all){c.hunger=0;if(c.school){c.school.target.copy(w[1]);c.school.t=50;c.school.home.copy(w[1]);c.home.copy(w[1]);}else if(c.state==='wander'||c.state==='rest'){c.state='wander';c.sink=1;c.st.soft=undefined;c.wander.copy(w[1]);c.wanderT=5;c.home.copy(w[1]);}}
       return all.some(c=>!c.alive);});if(i>=0)L.push(i/60);}
   L.sort((a,b)=>a-b);check(L.length>=want&&(!ROCK||on>=14),'a '+hk+' has '+(band>1?'one of '+band+' '+k+'s':'the '+k)+' that go by it in '+L.length+' of '+N+' (half of them by '+(L.length?L[L.length>>1].toFixed(1):'-')+' s)'+(ROCK?', '+on+' of them on a face of rock':''));}

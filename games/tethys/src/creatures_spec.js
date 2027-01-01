@@ -1312,7 +1312,7 @@ const SPINE = {
   },
   // a hingeshell's plates (v11.NNN): its outline's own rows. The hind one pulled back grows plates at their pitch; what is before the plates' front is the shield, which carries the head's parts and is not bent
   plated: {
-    free: 0.25, // its middle line is not straight as it stands (the head hangs, the tail is carried high): a rise of this share of its girth is its own, and costs nothing (spineForm)
+    free: 0.34, // its middle line is not straight as it stands (the head hangs, the tail is carried high; the plough's the most, its point on the sand): a rise of this share of its girth is its own, and costs nothing (spineForm)
     knots: c => c.out.map((r, i, a) => ({z: r[0], y: r[4] + (r[2] - r[3]) / 2, w: r[1], h: (r[2] + r[3]) / 2, role: 'k', move: r[0] > c.z1 ? 'z' : 'yz', size: 'wh', chain: true, del: i > 0 && i < a.length - 1 && a.length > 4, src: i})),
     set: (c, H) => {
       const old = c.out, out = H.filter(h => h.role === 'k').sort((a, b) => a.z - b.z).map(h => {
