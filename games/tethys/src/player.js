@@ -15,12 +15,12 @@
 // for combat.js PLAYER_GRIP and the crusher's preyClade — is bodyKind's.
 const CAM_BODY={at:1.04,per:1.79}; // v11.75: the third-person arm, m, from the body's length (derive's, nose to tail with the parts): at + per × L — fitted to the old presets' hands (6.5 at 3.06 m, 7.5 at 3.62); a sickle at 11.4 m is framed from 21
 // An ability is a part's (v11.75): each of the game's abilities tied to the part that makes it physically possible, in this order — the first that fits
-// is Q, and a body with none of them has none. ink: the mantle (the ink sac is a mantle-cavity organ); stun: a tail that swings (the finback's blow);
+// is Q, and a body with none of them has none. ink: the mantle, or the cups (the ink sac is an organ of the jet's cavity); stun: a tail that swings (the finback's blow);
 // withdraw: a coiled soft body with a shell wide enough to pull into (the shell's aperture at least the body's radius); ram: the ram's blow (combat.js
 // RAM, the world's rule for the striker); shut: the valves clamped (the hingeshells' hinge, PLANET: clamped shut when threatened — the covering reads
 // shell under them, combat.js coverAt, and the body is still; not invulnerable, the edge decides). The three roster players keep exactly the one they had
 const ABILITIES=[
-  {id:'ink',part:'the mantle',fits:sp=>sp.core.kind==='mantle'},
+  {id:'ink',part:'the jet',fits:sp=>sp.core.kind==='mantle'||sp.core.kind==='cups'}, // v11.NNN: the cups are a pump with a cavity as the mantle is
   {id:'stun',part:'the tail',fits:sp=>sp.parts.some(p=>p.kind==='tail'&&p.style!=='stub')},
   {id:'withdraw',part:'the shell',fits:sp=>sp.core.kind==='coilbody'&&sp.parts.some(p=>p.kind==='shell'&&(p.style==='coil'?p.R1:p.r0)>=(sp.core.R||0))},
   {id:'ram',part:'the ram',fits:sp=>sp.parts.some(p=>p.kind==='weapon'&&p.style==='ram')},

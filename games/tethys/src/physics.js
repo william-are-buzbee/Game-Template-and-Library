@@ -241,7 +241,7 @@ function resolveBodies(list){
 // (SHAPES=1 node test/frames.js, its chains row), every read in simChain, rigSkin and the poses past the shape rule's four.
 function makeChain(n,sign,upx,upy,upz,o){
   o=o||{};return {n:n,sign:sign,pts:new Float32Array((n+1)*3),vel:new Float32Array((n+1)*3),restL:new Float32Array((n+1)*3),L:new Float32Array(n),r:new Float32Array(n),rl:new Float32Array(n),rr:new Float32Array(n),up:[upx,upy,upz],ks:o.ks||50,damp:o.damp||9,cosMax:o.cosMax||0.55,fresh:true,touch:0,lastT:-1,bdx:0,bdy:0,bdz:0,
-    phi:0,ph:0,z:0,ringR:0,curve:0,z0:0,y0:0,kind:0,dz:0,i:0,sp0:0,curl:0,base:0,mouth:false,gone:false,grow:0,rw:null,feel:false,sx:0,sy:0,open:0,aim:0,on:false,pf:null,pl:[0,0,0],wd:1,gw:null};
+    phi:0,ph:0,z:0,ringR:0,curve:0,z0:0,y0:0,kind:0,dz:0,i:0,sp0:0,curl:0,base:0,mouth:false,gone:false,grow:0,rw:null,feel:false,sx:0,sy:0,open:0,aim:0,on:false,pf:null,pl:[0,0,0],wd:1,gw:null,elbow:0,clasp:false,jaw:0,shut:false}; // v11.NNN: elbow: the joint that is a hinge and bends one way only (0: none; `up` is then the hinge's own line, and the arm's back square to it); clasp: its last link is two leaves that open by jaw, rad; shut: they have closed on something
 }
 // How much of the rest's *own* motion is not carried (v11.80, the person, 22 Sep 2026: "the creature parts do not sway with them when they curve at an
 // angle while moving"). The drag was measured against the whole rest velocity, which carries translation, rotation and the swim stroke alike — so a
@@ -271,10 +271,10 @@ function simChain(c,e,s,dt){
   if(c.fresh||stale||jump>8){for(let k=0;k<=n;k++){P[k*3]=RW[k*3];P[k*3+1]=RW[k*3+1];P[k*3+2]=RW[k*3+2];}V.fill(0);c.fresh=false;c.touch=0;return;}
   if(SIM.jump){for(let k=1;k<=n;k++){P[k*3]+=jx;P[k*3+1]+=jy;P[k*3+2]+=jz;}jx=jy=jz=0;}
   P[0]=RW[0];P[1]=RW[1];P[2]=RW[2];
-  const gw=c.sign<0||c.feel?0:armGoal(SIM.self,c,e,s,dt),G=gw>0&&c.aim>0?AG.G:null,D=gw>0?c.gw:RW,sw=gw>0&&!c.mouth?armWay(SIM.self.armS):0,damp=lerp(c.damp,Math.max(c.damp,lerp(ARM.damp,ARM.fold.damp,sw)),gw),kd=Math.exp(-damp*dt),ks=lerp(c.ks,Math.max(c.ks,lerp(ARM.ks,ARM.fold.ks,sw)),gw)*dt; // the pose it is drawn to: its anim's, or what the body does with its arms (arms.js, v11.486; to v11.481 every free point went for one point of the prey). A body behind its head (sign −1, the eel's) is not an arm and reaches for nothing (v11.481)
+  const gw=c.sign<0||c.feel?0:armGoal(SIM.self,c,e,s,dt),G=gw>0&&c.aim>0?AG.G:null,D=gw>0?c.gw:RW,sw=gw>0&&!c.mouth&&!c.elbow?armWay(SIM.self.armS):0,damp=lerp(c.damp,Math.max(c.damp,c.elbow?CATCH.damp:lerp(ARM.damp,ARM.fold.damp,sw)),gw),kd=Math.exp(-damp*dt),ks=lerp(c.ks,Math.max(c.ks,c.elbow?CATCH.ks:lerp(ARM.ks,ARM.fold.ks,sw)),gw)*dt; // the pose it is drawn to: its anim's, or what the body does with its arms (arms.js, v11.486; to v11.481 every free point went for one point of the prey). A body behind its head (sign −1, the eel's) is not an arm and reaches for nothing (v11.481)
   const Q=simChain.Q||(simChain.Q=new Float32Array(3*40));
-  const bvx=SIM.vx,bvy=SIM.vy,bvz=SIM.vz,cy=gw>0?c.mouth?gw:Math.max(c.open,c.aim,sw):0,kw=(1-SWAY)*(1-cy); // the owner's own travel (carried whole) and the share of the rest's motion under it that is carried (v11.80: SWAY of the turn and the stroke is not)
-  const gd=gw*dt; // the pose is where the body goes this step and the point where it was: an arm at work is drawn to it less the travel, or it stands that far ahead of it (0.45 m at 27 m/s); the anim's own pose is held so still, a hand's breadth at a swim, as it has been tuned to
+  const bvx=SIM.vx,bvy=SIM.vy,bvz=SIM.vz,cy=c.elbow?1:gw>0?c.mouth?gw:Math.max(c.open,c.aim,sw):0,kw=(1-SWAY)*(1-cy); // the owner's own travel (carried whole) and the share of the rest's motion under it that is carried (v11.80: SWAY of the turn and the stroke is not)
+  const gd=(c.elbow?1:gw)*dt; // the pose is where the body goes this step and the point where it was: an arm at work is drawn to it less the travel, or it stands that far ahead of it (0.45 m at 27 m/s); the anim's own pose is held so still, a hand's breadth at a swim, as it has been tuned to. An arm with an elbow (v11.NNN) is held where it is put, folded or not: it goes with the body and its turning whole
   let rx=jx,ry=jy,rz=jz; // what its root moved past what it was carried by
   if(cy>0){const T=SIM.dR,ox=e[12]-bvx*dt,oy=e[13]-bvy*dt,oz=e[14]-bvz*dt; // an arm at work turns with the head it is on (v11.486): the ridge shakes its own at up to 18 m/s, and its petals trailed 60° behind it
     for(let k=0;k<=n;k++){const i=k*3,x=(k?P[i]:RW[0]-jx)-ox,y=(k?P[i+1]:RW[1]-jy)-oy,z=(k?P[i+2]:RW[2]-jz)-oz,dx=(T[0]*x+T[1]*y+T[2]*z)*cy,dy=(T[3]*x+T[4]*y+T[5]*z)*cy,dz=(T[6]*x+T[7]*y+T[8]*z)*cy;if(k){P[i]+=dx;P[i+1]+=dy;P[i+2]+=dz;}else{rx-=dx;ry-=dy;rz-=dz;}}}
@@ -285,8 +285,11 @@ function simChain(c,e,s,dt){
     let x=P[i]+vx*dt,y=P[i+1]+vy*dt,z=P[i+2]+vz*dt;
     Q[i]=x;Q[i+1]=y;Q[i+2]=z;}
   Q[0]=P[0];Q[1]=P[1];Q[2]=P[2];
+  let hx=0,hy=0,hz=0;if(c.elbow){const u=c.up;hx=(e[0]*u[0]+e[4]*u[1]+e[8]*u[2])/s;hy=(e[1]*u[0]+e[5]*u[1]+e[9]*u[2])/s;hz=(e[2]*u[0]+e[6]*u[1]+e[10]*u[2])/s;}
   const lim=lerp((c.aim>0?armBend(c):c.cosMax)+JOINT_SOFT,ARM.fold.bend,sw>0?armFold(SIM.self,c):0),constrain=()=>{for(let k=1;k<=n;k++){const i=k*3,j=i-3;let dx=Q[i]-Q[j],dy=Q[i+1]-Q[j+1],dz=Q[i+2]-Q[j+2];const d=len3(dx,dy,dz)||1e-6,f=c.L[k-1]/d;Q[i]=Q[j]+dx*f;Q[i+1]=Q[j+1]+dy*f;Q[i+2]=Q[j+2]+dz*f;
     if(k>=2){const h=j-3;const ax=Q[j]-Q[h],ay=Q[j+1]-Q[h+1],az=Q[j+2]-Q[h+2],al=len3(ax,ay,az)||1e-6;dx=Q[i]-Q[j];dy=Q[i+1]-Q[j+1];dz=Q[i+2]-Q[j+2];
+      if(k-1===c.elbow){ // a hinge (v11.NNN): it folds as far as it likes to one side, and not past straight to the other: what of the link lies that side of the plane of the hinge and the one before it is taken off
+        const qx=hy*az-hz*ay,qy=hz*ax-hx*az,qz=hx*ay-hy*ax,q2=qx*qx+qy*qy+qz*qz,q=dx*qx+dy*qy+dz*qz;if(q<0&&q2>1e-12){const f=q/q2;Q[i]-=qx*f;Q[i+1]-=qy*f;Q[i+2]-=qz*f;}continue;}
       // the joint limit as a ramp: from JOINT_SOFT above cosMax the point is eased toward the straight continuation, fully (half-way
       // a pass) at cosMax. A hard threshold snapped an arm bent past it half-way straight in one pass — the coil's short segments got
       // there on every deceleration (an arm leads a slowing body by a/ks, 0.11 units on a 0.25 segment) and flung, one arm after another
@@ -327,11 +330,12 @@ function rigSkin(rig,e){
     const LP=rigSkin.LP||(rigSkin.LP=new Float32Array(3*40));
     for(let k=0;k<=n;k++){const wx=P[k*3]-tx,wy=P[k*3+1]-ty,wz=P[k*3+2]-tz;LP[k*3]=(e[0]*wx+e[1]*wy+e[2]*wz)/s2;LP[k*3+1]=(e[4]*wx+e[5]*wy+e[6]*wz)/s2;LP[k*3+2]=(e[8]*wx+e[9]*wy+e[10]*wz)/s2;}
     for(let k=0;k<n;k++){const i=k*3;let zx=(LP[i+3]-LP[i])*c.sign,zy=(LP[i+4]-LP[i+1])*c.sign,zz=(LP[i+5]-LP[i+2])*c.sign;const zl=len3(zx,zy,zz)||1e-6;zx/=zl;zy/=zl;zz/=zl;
-      const d=ux*zx+uy*zy+uz*zz;let yx=ux-zx*d,yy=uy-zy*d,yz=uz-zz*d;let yl=len3(yx,yy,yz);if(yl<1e-4){yx=zy;yy=-zx;yz=0;yl=len3(yx,yy,yz)||1;}yx/=yl;yy/=yl;yz/=yl;
+      let vx=ux,vy=uy,vz=uz;if(c.elbow){vx=zy*uz-zz*uy;vy=zz*ux-zx*uz;vz=zx*uy-zy*ux;} // its back, out of the bend: square to the link and to the hinge
+      const d=vx*zx+vy*zy+vz*zz;let yx=vx-zx*d,yy=vy-zy*d,yz=vz-zz*d;let yl=len3(yx,yy,yz);if(yl<1e-4){yx=zy;yy=-zx;yz=0;yl=len3(yx,yy,yz)||1;}yx/=yl;yy/=yl;yz/=yl;
       const xx=yy*zz-yz*zy,xy=yz*zx-yx*zz,xz=yx*zy-yy*zx;
       const f=(seg+k)*12;F[f]=xx;F[f+1]=xy;F[f+2]=xz;F[f+3]=yx;F[f+4]=yy;F[f+5]=yz;F[f+6]=zx;F[f+7]=zy;F[f+8]=zz;F[f+9]=LP[i];F[f+10]=LP[i+1];F[f+11]=LP[i+2];}
     if(c.gone){const keep=Math.min(n,RIG_STUMP+Math.round((c.grow||0)*(n-RIG_STUMP)));for(let k=keep;k<n;k++){const f=(seg+k)*12;for(let q=0;q<9;q++)F[f+q]=0;F[f+9]=LP[keep*3];F[f+10]=LP[keep*3+1];F[f+11]=LP[keep*3+2];}} // a dropped arm (combat.js autotomy, v11.55): the stump stays, the rest collapses to its end and grows back (v11.57)
-    seg+=n;}
+    seg+=n;if(c.clasp){const l=(seg-1)*12;for(let q=0;q<2;q++){const f=(seg+q)*12,a=c.jaw*(q?-0.55:0.45),ca=Math.cos(a),sa=Math.sin(a);for(let h=0;h<3;h++){F[f+h]=F[l+h];F[f+3+h]=F[l+3+h]*ca-F[l+6+h]*sa;F[f+6+h]=F[l+6+h]*ca+F[l+3+h]*sa;F[f+9+h]=F[l+9+h];}}seg+=2;}} // the clasp's two leaves: the last link's own frame, each turned its share of the opening about the hinge's line at the wrist
   for(let v=0,nv=SG.length;v<nv;v++){const f=SG[v]*12,i=v*3,lx=LO[i],ly=LO[i+1],lz=LO[i+2],nx=LN[i],ny=LN[i+1],nz=LN[i+2];
     pos[i]=F[f]*lx+F[f+3]*ly+F[f+6]*lz+F[f+9];pos[i+1]=F[f+1]*lx+F[f+4]*ly+F[f+7]*lz+F[f+10];pos[i+2]=F[f+2]*lx+F[f+5]*ly+F[f+8]*lz+F[f+11];
     nor[i]=F[f]*nx+F[f+3]*ny+F[f+6]*nz;nor[i+1]=F[f+1]*nx+F[f+4]*ny+F[f+7]*nz;nor[i+2]=F[f+2]*nx+F[f+5]*ny+F[f+8]*nz;}
@@ -343,7 +347,8 @@ function rigSkin(rig,e){
 // segments' merges inside it not; replayed, nothing is merged and the arrays are copied whole (to v11.148 a merge a segment, every vertex pushed
 // through plain arrays and converted back: the most of a ringmouth's build). Its chains are made by the caller as before: they are the creature's own
 function makeRig(segs,mat,chains){
-  let base=0;for(const c of chains)c.base=base,base+=c.n;
+  let base=0;for(const c of chains)c.base=base,base+=c.n+(c.clasp?2:0); // a clasp's leaves are two more
+ 
   const T=GEO_TAPE;let fp,fn,fc,fs;
   if(T!==null&&T.play){const r=T.list[T.i++];if(!r||r.rig!==segs.length)throw new Error('the build tape: rig '+(T.i-1)+' does not match its recording');for(const sd of segs)for(const p of sd.parts)p.g.dispose();fp=r.pos;fn=r.nor;fc=r.col;fs=r.sg.slice();} /* the attributes below copy them */
   else{const pos=[],nor=[],col=[],sg=[];GEO_TAPE=null; // its segments' merges are not on the tape: the rig is, below
