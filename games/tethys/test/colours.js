@@ -1,13 +1,14 @@
 // test/colours.js — the colour audit's rules (v11.NNN): a colour has its cause in the world. 1. The light through a crest is what a few metres of sea pass: paler where thinner, a turquoise and never a strong mint.
 // 2. On a clear evening the haze along the ray has taken less than the sun has over the sky (e^11.5) at every height, so the disc keeps its brightness to the horizon; in thick air it does not. 3. A low sun's light is the
 // yellow-orange clear air leaves, not red. 4. A cloud is lit from below by pale floors alone: the atoll's sand, none of the first coast's black sand and lava, soft at its edge. 5. A bark has its own colour, no leaf's tint on
-// it, and a wood's barks are one family. 6. An underside is lit by what lies below it: the sea in the column coast's cave, soil on the land, and the one goes over into the other without a step. In --test.
+// it, and a wood's barks are one family. 6. An underside is lit by what lies below it: the sea in the column coast's cave, soil on the land, and the one goes over into the other without a step.
+// 7. Under a low sun the shade is lit by the sky, as light as noon's or a little more; noon, dusk, night and an eclipse are as they were. In --test.
 'use strict';
 const fs=require('fs'),path=require('path'),os=require('os');
 const ROOT=path.join(__dirname,'..');
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
-js+='\nglobal.__C={MIST_P,SKY,camera,uSunG,sunGlare,SUN_R,CREST,SUN_DISC,HAZE,CLOUD_H,CLOUD_T,SKYC,LAG,LAG_N,LAG_DATA,lagGlow,sample,sampleH,WOOD_BARK,woodCols,WOOD_C,BARK_GLSL,BELOW,belowStep,wmFill,WM_N,WM_A,WM_I0,WM_J0,WM_T};';
+js+='\nglobal.__C={MIST_P,SKY,camera,uSunG,sunGlare,SUN_R,CREST,SUN_DISC,HAZE,CLOUD_H,CLOUD_T,SKYC,LAG,LAG_N,LAG_DATA,lagGlow,sample,sampleH,WOOD_BARK,woodCols,WOOD_C,BARK_GLSL,BELOW,belowStep,wmFill,WM_N,WM_A,WM_I0,WM_J0,WM_T,airShade,twilAt,smooth,STARL};';
 const tmp=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'tethys-colours-')),'bundle.js');fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
 const log=console.log;console.log=()=>{};console.warn=()=>{};require('./stub.js');require(tmp);console.log=log;
 const Z=global.__C;let fails=0;const ok=(c,m)=>{log((c?'  ok   ':'  FAIL ')+m);if(!c)fails++;};
@@ -41,4 +42,9 @@ const lin=v=>v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4),lch=c=>{const r=li
 // 6. the light from below
 {const S=Z.belowStep,sea=S(2071,1829,0,true),land=S(696,826,0,true);ok(sea>0.5,'in the column coast\'s cave '+(sea*100).toFixed(0)+'% of what lies below is sea');ok(land===0,'in the coast wood none of it is');
   let w=S(4880,470,0,true),most=0,last=w;for(let f=0;f<60*40;f++){w=S(4880+f/60*6,470+f/60*3,1/60,false);most=Math.max(most,Math.abs(w-last));last=w;}ok(most<0.03&&last>0.5,'walked from the land into the sea at 7 m/s it goes over by '+(most*100).toFixed(1)+'% a frame at the most, to '+(last*100).toFixed(0)+'% sea');}
+// 7. the shade under a low sun
+{const sky=(deg,ecl)=>{const a=Math.sin(deg*Math.PI/180),d=Z.smooth(-0.12,0.05,a)*0.28+Z.smooth(0,0.4,a)*0.72,dayK=d*(1-0.97*ecl),K={sunAlt:a,eclS:ecl,moonL:0,dayK,twil:Z.twilAt(a,dayK)*(1-ecl)};return [Math.pow(K.dayK+K.twil+(1-K.dayK)*Z.STARL,0.85),Z.airShade(K)];},at=d=>{const q=sky(d,0);return q[0]*q[1];};
+  const day=[20,15,10,6,4.1].map(at),x4=sky(4,0)[1];ok(x4>1.9&&x4<2.8&&day.every((v,i)=>v>=1&&v<1.12&&(!i||v>=day[i-1])),'with the sun 4 degrees up the sky fills a shade '+x4.toFixed(2)+' times as much as to v11.498, when it had '+(sky(4,0)[0]*100).toFixed(0)+'% of noon\'s; from 24 degrees down to 4 a shade has what it has at noon and at the most a tenth more ('+day.map(v=>(v*100).toFixed(0)).join(', ')+'% at 20, 15, 10, 6 and 4)');
+  ok([90,40,24,-2.1,-4,-8,-30].every(d=>sky(d,0)[1]===1)&&Math.abs(sky(69,0.9)[1]-1)<1e-9,'from 24 degrees up and from 2 under the horizon down it is to the digit what it was, and at noon in an eclipse too; between, '+[1,0,-1].map(d=>'x'+sky(d,0)[1].toFixed(2)).join(', ')+' at 1, 0 and -1 degrees');
+  let step=0,l=at(-3);for(let d=-3;d<30;d+=0.05){const v=at(d);step=Math.max(step,v-l);l=v;}ok(step<0.012,'and it goes over without a step: '+(step*100).toFixed(1)+'% of noon\'s in a twentieth of a degree at the most, '+(0.05*14).toFixed(1)+' s');}
 log(fails?'colours: '+fails+' FAILED':'colours: all ok');process.exit(fails?1:0);
