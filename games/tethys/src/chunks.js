@@ -19,7 +19,7 @@ function cellOf(v){return Math.floor((v+HALF)/CELL);}
 // lookup — every creature, every chain point outside its own cell, the player five times, the audio rays, the snow — and it
 // allocated a string on each call. The range check is not optional: i=1,j=-1 would alias onto cell (0,15) in a flat array.
 function chunkAt(x,z){return chunks.get(ckey(cellOf(x),cellOf(z)));} // the loaded cell under (x, z), or undefined (only loaded cells are in the table: no bounds to test)
-function groundAt(x,z){const ch=chunkAt(x,z),h=(ch?ch.h(x,z):sampleH(x,z))+ogUp(x,z);return CC.on&&x>CC_B[0]&&x<CC_B[2]&&z>CC_B[1]&&z<CC_B[3]?Math.max(h,ccFloor(x,z)):h;} // v11.NNN: a column's top is ground (region.js ccFloor), and so is a rust garden's crust (garden.js ogUp)
+function groundAt(x,z){const ch=chunkAt(x,z),h=(ch?ch.h(x,z):sampleH(x,z))+ogUp(x,z);return CC.on&&x>CC_B[0]&&x<CC_B[2]&&z>CC_B[1]&&z<CC_B[3]?Math.max(h,ccFloor(x,z)):h;} // v11.501: a column's top is ground (region.js ccFloor), and so is a rust garden's crust (garden.js ogUp)
 // the ground under a body at height y: a column's top only when it is no more than a step over its middle. Over that the column is a wall, which solidPush keeps it out of (columns.js ccBody), and a body that brushed one would else be set on the cliff's top
 function floorAt(x,z,y){const ch=chunkAt(x,z);return ccStand(x,z,y,(ch?ch.h(x,z):sampleH(x,z))+ogUp(x,z));}
 function ccStand(x,z,y,h){if(!CC.on||x<CC_B[0]||x>CC_B[2]||z<CC_B[1]||z>CC_B[3])return h;const t=ccFloor(x,z,y);return t>h&&t<=y+CC_STEP?t:h;}
@@ -80,9 +80,9 @@ function finishGrid(ch){
 // polyps' crusts), sulfur and white around a vent, the shore by height and bare rock on steep ground. Shared by the cell
 // terrain and the far terrain (far.js), which pass it the same conditions, so the colour matches where they meet (the slope they
 // hand it is measured differently — see ch.slope — so a face's rock tint can differ by a shade across the seam). Writes rgb into tc at n.
-const SUB_COL=[[0.20,0.23,0.26],[0.70,0.66,0.48],[0,0,0],[0,0,0]],SAND_T=[0,0,0]; // mud; the reef's sand; rubble and rock, written by the vertex (v11.396: world.js rockAt; to v11.395 one grey basalt everywhere, on a reef too)
+const SUB_COL=[[0.20,0.23,0.26],[0.70,0.6625,0.5325],[0,0,0],[0,0,0]],SAND_T=[0,0,0]; // mud; the reef's sand (v11.NNN: less yellow, with the clear shallows' water: ground coral is nearly white; the beach's, SHORE_SAND.reef, with it); rubble and rock, written by the vertex (v11.396: world.js rockAt; to v11.395 one grey basalt everywhere, on a reef too)
 const RUBBLE=[1.2,1.25,1.24],SAND_K={off:[0.3,0.95],sub:[0.75,0.42],h:[-4,-16]}; // v11.396: rubble against its rock, paler; the lime in a young volcano's sand once it is off the shore (none at the strand, all of off by h[1]), from its reefs' crumbs and shells: little where the waves keep the ground to rock and rubble, most where sand lies deep, which is the lee (Kona's white pockets off flows a few thousand years old); sub: from which substrate to which; none on a rift's young ground
-const SHORE_SAND={black:[0.25,0.24,0.23],reef:[0.80,0.75,0.60],age:[4.6,5.6],ageN:0.8,wet:[0.62,0.68],dry:[1.12,1.06],top:[3.5,7],steep:[0.15,9]};/* v11.477: top, the metres over the tide where the land takes over from the sand the waves throw up (none of it above; to v11.477 from 6 to 18 m and never wholly, so an old island had cream to 20 m all the way round and a pale cast to its summit); steep: past this slope sooner, by so many metres of height a unit of it, for sand does not lie there */ // v11.305 (terrainColor's shore): basalt sand (Kaimu's, albedo ~0.1 as the eye takes it under this light) and the reef's carbonate (paler than the floor's SUB_COL sand, washed and dried); the surface's age (log₁₀ years) over which the reef's takes over, and the noise's say in it (the boundary wanders a few hundred metres); wet and dry against them
+const SHORE_SAND={black:[0.25,0.24,0.23],reef:[0.80,0.7525,0.6325],age:[4.6,5.6],ageN:0.8,wet:[0.62,0.68],dry:[1.12,1.06],top:[3.5,7],steep:[0.15,9]};/* v11.477: top, the metres over the tide where the land takes over from the sand the waves throw up (none of it above; to v11.477 from 6 to 18 m and never wholly, so an old island had cream to 20 m all the way round and a pale cast to its summit); steep: past this slope sooner, by so many metres of height a unit of it, for sand does not lie there */ // v11.305 (terrainColor's shore): basalt sand (Kaimu's, albedo ~0.1 as the eye takes it under this light) and the reef's carbonate (paler than the floor's SUB_COL sand, washed and dried); the surface's age (log₁₀ years) over which the reef's takes over, and the noise's say in it (the boundary wanders a few hundred metres); wet and dry against them
 const FLOOR_COL={apron:[0.30,0.28,0.24],ooze:[0.56,0.55,0.50],pave:[0.11,0.10,0.09],crust:[0.12,0.10,0.09]}; // v11.97 (DEEP §2): the islands' volcanic apron, dark grey-brown with olivine; the open floor's foraminiferal ooze, pale grey-cream (above the carbonate compensation depth, as all of this floor is); iron-manganese pavement and nodules where the current keeps the floor bare; the crust on old rock
 // The seagrass beds on the floor (v11.156; the person, 16 Nov 2026: the grass popping in under water while the plateau it stands on is seen from far
 // off). A runner's meadow (strap, tress: FLORA `meadow`) is drawn as plants only to FLORA_FAR, and at 0.03 plants a square metre they cover a few
@@ -100,12 +100,13 @@ function meadowCover(x,z,h,sl,f){if(h>3||h<-60||f[FI.sub]>0.55)return 0; // past
 // age alone, the rest 0). buildTerrain keeps it a cell, LZN floats a vertex (ch.lz), and placeFloraType reads it at a try's nearest vertex (landW), as the
 // ground's colour does: the plants and the paint under them agree.
 const TC_G=new Float64Array(6),TC_L=new Float64Array(LZN),TC_T=[0,0,0],TURF_C={wet:WOOD_C.grass,dry:WOOD_C.hay,bog:null,hy:0}; // LZ's keys (grow.js); the turf's colour (zoneTint's out); the turf's colours: no young term (its young ground is the paint's as v11.294 set it)
+let RUST_K=0; // v11.NNN: how far the ground at terrainColor's last vertex would rust, were it a hollow (world.js RUST)
 const CINDER={c:[0.195,0.112,0.092],y:[0.5,0.68],f:0.004,n:[0.44,0.68],k:0.85}; // v11.396 (ROCKS.md): along a rift's vents, on land, the fountains' cinder, its iron burnt red by the air it fell through (Haleakala's and Mauna Kea's cones): c, over y of FI.young (an arm's crest), in patches of the noise f over n
 // A hot spring's ground (v11.NNN; world.js VTR, region.js VT): bare black lava, where nothing that lives by light can stand the water. What lies on it as a skin, the sheets and the sulphur, is the ground's too, a pixel at a time (vents.js vtGround); all of it in these colours, low and red, for 15 m of green water
 // lays its own green on them: on paper they look dirty, down there they are chalk, dull yellow and rust
 const VTC={bare:[0.115,0.112,0.108],sheet:[0.43,0.335,0.305],ochre:[0.47,0.325,0.165],rust:[0.27,0.135,0.085]};
 function terrainColor(x,z,h,f,sl,tc,n,wo){ // wo (v11.180): the wood's shell for this vertex, four floats at n·4 (world.js woodAt; scene.js woodGLSL), when the caller draws one
-    TC_L.fill(0);TC_L[0]=f[FI.age];let fr=0; // fr (v11.295): fresh lava's weight here, which no slope greys
+    TC_L.fill(0);TC_L[0]=f[FI.age];RUST_K=0;let fr=0; // fr (v11.295): fresh lava's weight here, which no slope greys
     const m=fbm(x*0.07+5,z*0.07+9,3),k=0.78+0.45*m,sub=f[FI.sub],light=smooth(-150,-10,h),L0=Math.max(0,f[FI.lime]),lv=f[FI.lime]<0?smooth(-0.05,-0.35,f[FI.lime]):0,bare=sub>1/3||sl>0.9||h>-4||f[FI.young]>0.3,rock=bare?rockAt(h,f):RK_C,B0=SHORE_SAND.black,A0=SHORE_SAND.age,U=SUB_COL,
       sq=smooth(A0[0],A0[1],f[FI.age]+SHORE_SAND.ageN*(m-0.5)),sL=Math.max(L0,sq,smooth(0,0.3,f[FI.shel]),h<SAND_K.h[0]?lerp(SAND_K.off[0],SAND_K.off[1],smooth(SAND_K.sub[0],SAND_K.sub[1],sub))*smooth(SAND_K.h[0],SAND_K.h[1],h)*(1-smooth(0.3,0.7,f[FI.young])):0); // v11.396: sq the reef's share of the strand's sand, sL of the sand here: a young volcano's is its own lava, under water as on the beach (to v11.395 the reef's cream under every sea, to a line at the black strand)
     SAND_T[0]=lerp(B0[0],U[1][0],sL);SAND_T[1]=lerp(B0[1],U[1][1],sL);SAND_T[2]=lerp(B0[2],U[1][2],sL);if(bare){const R2=U[2],R3=U[3];R2[0]=rock[0]*RUBBLE[0];R2[1]=rock[1]*RUBBLE[1];R2[2]=rock[2]*RUBBLE[2];R3[0]=rock[0];R3[1]=rock[1];R3[2]=rock[2];} // bare: some rock shows here, else it is not asked
@@ -140,8 +141,8 @@ function terrainColor(x,z,h,f,sl,tc,n,wo){ // wo (v11.180): the wood's shell for
       // the weathered basalt and its rust as before, red clay where the soil is old and leached — the development woodAt reads (the age alone below
       // the spray's reach, where it reads none). The wood's call comes first for it; it writes only the shell (wo) and _wd
       const wl=h>WOOD.spray[0],wc=wl?woodAt(x,z,h,sl,f,wo,n*4):0,dv=wl?_wd.dev:f[FI.age],A=AGE_C,qf=smooth(A.fresh[0],A.fresh[1],dv),qc=A.crustK*smooth(A.crust[0],A.crust[1],dv)*smooth(A.crust[3],A.crust[2],dv),qo=smooth(A.old[0],A.old[1],dv);
-      const kl=Math.max(smooth(SHORE_SAND.top[0],SHORE_SAND.top[1],h+SHORE_SAND.steep[1]*Math.max(0,sl-SHORE_SAND.steep[0])), /* v11.477: the strand has a top (SHORE_SAND.top) */smooth(A.soil[0],A.soil[1],dv)*smooth(1.5,4,h)),kr=smooth(0.55,0.8,fbm(x*0.05+21,z*0.05+8,2))*0.7;
-      let lr=lerp(rock[0]*0.9,0.44,kr*L1),lg=lerp(rock[1]*0.85,0.28,kr*L1),lb=lerp(rock[2]*0.77,0.18,kr*L1); // rust, the noise's
+      const kl=Math.max(smooth(SHORE_SAND.top[0],SHORE_SAND.top[1],h+SHORE_SAND.steep[1]*Math.max(0,sl-SHORE_SAND.steep[0])), /* v11.477: the strand has a top (SHORE_SAND.top) */smooth(A.soil[0],A.soil[1],dv)*smooth(1.5,4,h));RUST_K=L1*kl*(1-qc)*(1-qo*L1)*(1-qf)*(1-lv)*smooth(RUST.sl[0],RUST.sl[1],sl);
+      let lr=rock[0]*0.9,lg=rock[1]*0.85,lb=rock[2]*0.77;
       if(qc>0){const rn=wl?_wd.r:0,c1=smooth(A.crustR[0],A.crustR[1],rn),c2=smooth(A.crustR[1],A.crustR[2],rn),cr=lerp(lerp(A.patina[0],A.lichen[0],c1),A.moss[0],c2),cg=lerp(lerp(A.patina[1],A.lichen[1],c1),A.moss[1],c2),cb=lerp(lerp(A.patina[2],A.lichen[2],c1),A.moss[2],c2);
         lr=lerp(lr,cr,qc);lg=lerp(lg,cg,qc);lb=lerp(lb,cb,qc);}
       if(qo*L1>0){const qo1=qo*L1;lr=lerp(lr,A.clay[0],qo1);lg=lerp(lg,A.clay[1],qo1);lb=lerp(lb,A.clay[2],qo1);}
@@ -152,7 +153,7 @@ function terrainColor(x,z,h,f,sl,tc,n,wo){ // wo (v11.180): the wood's shell for
       // the wood (v11.180, world.js woodAt): under a canopy the floor is its litter; on open ground the rain's turf — the tussock and the scrub as the eye
       // sums them past their draw distance, green where it rains and hay where it does not — as the seagrass beds are painted under theirs (v11.156);
       // v11.294 the turf as far as the ground's development has brought it (_wd.site), and a bog's mats over it
-      if(wl){const C=WOOD_C,gk=_wd.site*(1-wc)*C.grassK,fk=wc*C.floorK,bq=_wd.bog*A.bogK*(1-wc);
+      if(wl){const C=WOOD_C,gk=_wd.site*(1-wc)*C.grassK,fk=wc*C.floorK,bq=_wd.bog*A.bogK*(1-wc);RUST_K*=(1-0.5*gk)*(1-bq)*(1-fk);
         if(gk>0){const T=zoneTint(TURF_C,TC_L,0,TC_T);r=lerp(r,T[0]*k,gk);g=lerp(g,T[1]*k,gk);bl=lerp(bl,T[2]*k,gk);} // v11.296: the zones' shifts as the ground cover takes them (grow.js zoneTint): darker and mossed in the cloud band, grey over the inversion
         if(bq>0){r=lerp(r,A.bog[0]*k,bq);g=lerp(g,A.bog[1]*k,bq);bl=lerp(bl,A.bog[2]*k,bq);}
         if(fk>0){r=lerp(r,C.floor[0]*k,fk);g=lerp(g,C.floor[1]*k,fk);bl=lerp(bl,C.floor[2]*k,fk);}}
@@ -181,7 +182,7 @@ function terrainColor(x,z,h,f,sl,tc,n,wo){ // wo (v11.180): the wood's shell for
 const FT_F=new Float32Array(NF),FT_C=new Float32Array(3);
 function farTwin(ch){const fq=CH_RES/FS,M=fq+1,hh=new Float32Array((M+2)*(M+2)),fc=new Float32Array(M*M*3),fn=new Float32Array(M*M*3);
   const gx=a=>(ch.i*CH_RES+a*FS)*STEP-HALF,gz=b=>(ch.j*CH_RES+b*FS)*STEP-HALF;
-  const cc=CC.on&&ch.x0<CC_B[2]&&ch.x0+CELL>CC_B[0]&&ch.z0<CC_B[3]&&ch.z0+CELL>CC_B[1];if(cc)CC_OFF=2; // v11.NNN: on the column coast the far land's ground is its own (region.js ccAt)
+  const cc=CC.on&&ch.x0<CC_B[2]&&ch.x0+CELL>CC_B[0]&&ch.z0<CC_B[3]&&ch.z0+CELL>CC_B[1];if(cc)CC_OFF=2; // v11.501: on the column coast the far land's ground is its own (region.js ccAt)
   for(let b=-1;b<=M;b++)for(let a=-1;a<=M;a++)hh[(b+1)*(M+2)+a+1]=!cc&&a>=0&&a<M&&b>=0&&b<M?ch.hg[b*FS*GR+a*FS]:sampleH(gx(a),gz(b));
   for(let b=0;b<M;b++)for(let a=0;a<M;a++){const k=(b+1)*(M+2)+a+1,n=b*M+a,x=gx(a),z=gz(b),dx=(hh[k+1]-hh[k-1])/(2*FSTEP),dz=(hh[k+M+2]-hh[k-M-2])/(2*FSTEP),sl=Math.hypot(dx,dz);
     sample(x,z,FT_F);GZ.paint=true;terrainColor(x,z,hh[k],fixF(FT_F,sl),sl,FT_C,0,null);GZ.paint=false;fc[n*3]=FT_C[0];fc[n*3+1]=FT_C[1];fc[n*3+2]=FT_C[2];
@@ -195,11 +196,11 @@ function farTwin(ch){const fq=CH_RES/FS,M=fq+1,hh=new Float32Array((M+2)*(M+2)),
 const FAN_=new Int32Array(9); // a square's rim
 function* buildTerrain(ch,fine){const {S:FS_,Q:FQ_,H:FH_,V:FV_}=fine;
   const N2=GR*GR,tc=new Float32Array(N2*3),tw=ch.landN?new Float32Array(N2*4):null,g2=new Float32Array(N2*6); // tw (v11.180): the wood's shell, only on a cell with land; g2 (v11.400): each point's colour as sand and as rock (TC_G)
-  const hg=ch.hg,ring=new Map(),hAt1=(ii,jj)=>{if(ii>=0&&ii<GR&&jj>=0&&jj<GR)return hg[jj*GR+ii];const k=(jj+1)*64+ii+1;let h=ring.get(k);if(h===undefined){h=sampleH((ch.i*CH_RES+ii)*STEP-HALF,(ch.j*CH_RES+jj)*STEP-HALF);ring.set(k,h);}return h;}; // the ground at a point of the grid, or one past the cell's edge (196 of them, asked once)
+  const hg=ch.hg,ru=ch.landN?new Float32Array(N2):null,ring=new Map(),hAt1=(ii,jj)=>{if(ii>=0&&ii<GR&&jj>=0&&jj<GR)return hg[jj*GR+ii];const k=(jj+8)*80+ii+8;let h=ring.get(k);if(h===undefined){h=sampleH((ch.i*CH_RES+ii)*STEP-HALF,(ch.j*CH_RES+jj)*STEP-HALF);ring.set(k,h);}return h;}; // the ground at a point of the grid, or one past the cell's edge (196 of them, asked once)
   ch.lz=ch.landN?new Float32Array(N2*LZN):null; // v11.296: the land's state a vertex (TC_L), for the ground cover (v11.295: the development alone, ch.dv)
   for(let jj=0;jj<GR;jj++){for(let ii=0;ii<GR;ii++){
     const n=jj*GR+ii,x=(ch.i*CH_RES+ii)*STEP-HALF,z=(ch.j*CH_RES+jj)*STEP-HALF;
-    const f=ch.fg.subarray(n*NF,(n+1)*NF),s0=f[FI.sub],sl=Math.hypot((hAt1(ii+1,jj)-hAt1(ii-1,jj))/(2*STEP),(hAt1(ii,jj+1)-hAt1(ii,jj-1))/(2*STEP));f[FI.sub]=FS_[jj*FM*FG1+ii*FM];GZ.paint=true;terrainColor(x,z,ch.hg[n],fixF(f,sl),sl,tc,n,tw);GZ.paint=false;f[FI.sub]=s0;g2.set(TC_G,n*6);if(ch.lz)ch.lz.set(TC_L,n*LZN); // v11.400: by the slope there, the next cell's ground asked past the edge, so the two sides are one colour; ch.slope, which the species are placed by, stops a point short of it
+    const f=ch.fg.subarray(n*NF,(n+1)*NF),s0=f[FI.sub],sl=Math.hypot((hAt1(ii+1,jj)-hAt1(ii-1,jj))/(2*STEP),(hAt1(ii,jj+1)-hAt1(ii,jj-1))/(2*STEP));f[FI.sub]=FS_[jj*FM*FG1+ii*FM];GZ.paint=true;terrainColor(x,z,ch.hg[n],fixF(f,sl),sl,tc,n,tw);GZ.paint=false;if(ru)ru[n]=RUST_K;f[FI.sub]=s0;g2.set(TC_G,n*6);if(ch.lz)ch.lz.set(TC_L,n*LZN); // v11.400: by the slope there, the next cell's ground asked past the edge, so the two sides are one colour; ch.slope, which the species are placed by, stops a point short of it
   }if(jj%8===7)yield;}
   // ambient occlusion by the shape of the ground (v11.13): a vertex lower than the mean of its four neighbours at one and two grid steps
   // (4.5 and 9 m) is in a gully or at the foot of a wall and darkens by up to 30%; one higher (a ridge, a crest) lightens by half as much.
@@ -208,7 +209,7 @@ function* buildTerrain(ch,fine){const {S:FS_,Q:FQ_,H:FH_,V:FV_}=fine;
   // The far terrain has no cavity term: at the loaded boundary the fog leaves 4% of it.
   const G1=GR-1,hAt2=(ii,jj)=>ii<0?2*hg[jj*GR]-hg[jj*GR-ii]:ii>G1?2*hg[jj*GR+G1]-hg[jj*GR+2*G1-ii]:jj<0?2*hg[ii]-hg[-jj*GR+ii]:jj>G1?2*hg[G1*GR+ii]-hg[(2*G1-jj)*GR+ii]:hg[jj*GR+ii]; // v11.395: past the edge the slope runs on, so both sides of a boundary say the same; to v11.394 the edge's own height, and on a steep face a cell's rim was darker or lighter by up to a tenth: a line down the wall
   for(let jj=0;jj<GR;jj++){for(let ii=0;ii<GR;ii++){const n=jj*GR+ii,h=hg[n];
-    const c1=h-(hAt1(ii-1,jj)+hAt1(ii+1,jj)+hAt1(ii,jj-1)+hAt1(ii,jj+1))*0.25,c2=h-(hAt2(ii-2,jj)+hAt2(ii+2,jj)+hAt2(ii,jj-2)+hAt2(ii,jj+2))*0.25,cav=c1*0.7+c2*0.15;
+    const c1=h-(hAt1(ii-1,jj)+hAt1(ii+1,jj)+hAt1(ii,jj-1)+hAt1(ii,jj+1))*0.25,c2=h-(hAt2(ii-2,jj)+hAt2(ii+2,jj)+hAt2(ii,jj-2)+hAt2(ii,jj+2))*0.25,cav=c1*0.7+c2*0.15;if(ru&&ru[n]>0.02){const R=RUST.ring;ru[n]*=smooth(RUST.hol[0],RUST.hol[1],h-(hAt1(ii-R,jj)+hAt1(ii+R,jj)+hAt1(ii,jj-R)+hAt1(ii,jj+R))*0.25);}
     const ao=cav<0?1-Math.min(0.3,-cav*0.14):1+Math.min(0.12,cav*0.06);for(let c=0;c<6;c++)g2[n*6+c]*=ao;}if(jj%8===7)yield;}
   const far=farTwin(ch);yield; // v11.323: the far terrain's own height, colour and normal under each vertex, for the hand-over at the loaded block's edge (scene.js FAR_TWIN)
   // The mesh (v11.400): a flat square two triangles, one that bends a fan round its middle, one asked finely the whole fine grid, its rim drawn with the points its sides have. A side's own points alone say which it has, so no gap opens between
@@ -235,7 +236,7 @@ function* buildTerrain(ch,fine){const {S:FS_,Q:FQ_,H:FH_,V:FV_}=fine;
     pos[k*3]=(ch.i*FN+a)*FSTP-HALF-ch.ox;pos[k*3+1]=hf[n];pos[k*3+2]=(ch.j*FN+b)*FSTP-HALF-ch.oz;nor[k*4]=32767*nx*l;nor[k*4+1]=32767*l;nor[k*4+2]=32767*nz*l;
     const i=Math.min(a>>2,CH_RES-1),j=Math.min(b>>2,CH_RES-1),u=a/4-i,v=b/4-j,p=j*GR+i,w0=(1-u)*(1-v),w1=u*(1-v),w2=(1-u)*v,w3=u*v,mix=(T,s,c)=>T[p*s+c]*w0+T[(p+1)*s+c]*w1+T[(p+GR)*s+c]*w2+T[(p+GR+1)*s+c]*w3; // the colours between the 4.5 m points, as a triangle would have them
     const sh=ch.rf?255*Math.min(rbAt((ch.i*FN+a)*FSTP-HALF,(ch.j*FN+b)*FSTP-HALF).shade,rlAt((ch.i*FN+a)*FSTP-HALF,(ch.j*FN+b)*FSTP-HALF).shade,cbAt((ch.i*FN+a)*FSTP-HALF,(ch.j*FN+b)*FSTP-HALF).shade,nlShade((ch.i*FN+a)*FSTP-HALF,(ch.j*FN+b)*FSTP-HALF)):255;for(let c=0;c<3;c++){gs[k*4+c]=clamp(mix(g2,6,c)*sh/SRL.max,0,255);gr[k*4+c]=clamp(mix(g2,6,c+3)*sh/SRL.max,0,255);} // sh (v11.438): the light left under a block's ledges
-    gs[k*4+3]=255*rk(a,b);gr[k*4+3]=128+127*mix(GE,1,0);if(wv){const q=w0>=w1&&w0>=w2&&w0>=w3?p:w1>=w2&&w1>=w3?p+1:w2>=w3?p+GR:p+GR+1;for(let c=0;c<3;c++)wv[k*4+c]=mix(tw,4,c);wv[k*4+3]=tw[q*4+3];} // the canopy's colour is three bytes in a number (world.js woodAt): the nearest point's
+    gs[k*4+3]=255*rk(a,b);gr[k*4+3]=128+127*mix(GE,1,0);if(ru&&hf[n]>0.5){const w=clamp(gs[k*4+3]/85-1,0,1);for(let c=0;c<3;c++)gs[k*4+c]+=(gr[k*4+c]-gs[k*4+c])*w;gs[k*4+3]=255*clamp(mix(ru,1,0),0,1);gr[k*4+3]=90;} /* v11.NNN: on land there is no line between sand and rock to draw (GE), so the mix is made here, and the fourth number is how far the ground is rusted (scene.js RUST_GLSL; world.js RUST) */if(wv){const q=w0>=w1&&w0>=w2&&w0>=w3?p:w1>=w2&&w1>=w3?p+1:w2>=w3?p+GR:p+GR+1;for(let c=0;c<3;c++)wv[k*4+c]=mix(tw,4,c);wv[k*4+3]=tw[q*4+3];} // the canopy's colour is three bytes in a number (world.js woodAt): the nearest point's
     if(warm)fc[k*4+3]=255*vtHeat((ch.i*FN+a)*FSTP-HALF,(ch.j*FN+b)*FSTP-HALF)*smooth(2,-1,hf[n]);far(a,b,FT,FTN,0);fh[k]=FT[0];for(let c=0;c<3;c++){fc[k*4+c]=clamp(FT[c+1]*255/SRL.max,0,255);fnn[k*4+c]=32767*FTN[c];}if(k%1500===1499)yield;}
   const tg=new THREE.BufferGeometry(),set=(n,a,s)=>tg.setAttribute(n,new THREE.BufferAttribute(a,s,!(a instanceof Float32Array)));
   tg.setIndex(new THREE.BufferAttribute(nv>65535?new Uint32Array(idx):new Uint16Array(idx),1));set('position',pos,3);set('normal',nor,4);set('aFarH',fh,1);set('aFarC',fc,4);set('aFarN',fnn,4);set('aSand',gs,4);set('aRock',gr,4);if(wv)set('aWood',wv,4);tg.computeBoundingSphere();
@@ -506,9 +507,7 @@ const WOOD_T={s:1,yaw:0,v:0,form:0,c:[0,0,0],j:[0,0,0]};
 // v11.298: rel, the relief at the tree (FI.rel); the form and the variant are world.js woodForm's, by the place (woodAt's last call, at this try) and two of the hash's draws
 function woodPick(f,i,j,n,zc,rel){const T=WOOD_T,a=i^hashStr(f.id),k=n*8,r=m=>shHash(a,j,k+m);T.s=f.s?f.s[0]+r(0)*(f.s[1]-f.s[0]):1;T.yaw=r(1)*TAU;woodForm(rel===undefined?0.5:rel,r(7),r(2),T);
   const t=f.tints[Math.min(f.tints.length-1,Math.floor(r(3)*f.tints.length))];const L=WOOD_C.leaf;T.c[0]=t[0]*zc[0]/L[0];T.c[1]=t[1]*zc[1]/L[1];T.c[2]=t[2]*zc[2]/L[2]; // v11.293: the pick scaled to the zone's crown (zc: woodAt's _wd.c at this try, world.js WOOD_Z), so a tree is the roof's colour where it stands
- T.j[0]=0.85+r(4)*0.25;T.j[1]=0.85+r(5)*0.25;T.j[2]=0.85+r(6)*0.25;
-  const mx=Math.max(zc[0],zc[1],zc[2]),sk=Math.min(1,(mx-Math.min(zc[0],zc[1],zc[2]))/mx/WOOD_JS),jm=(T.j[0]+T.j[1]+T.j[2])/3;if(sk<1){T.j[0]=jm+(T.j[0]-jm)*sk;T.j[1]=jm+(T.j[1]-jm)*sk;T.j[2]=jm+(T.j[2]-jm)*sk;}return T;} // v11.293: the jitter's hue in proportion to the crown's saturation — a tree differs from its neighbour in its pigments, so a greyed crown (hairs, WOOD_Z) varies in brightness, not toward lilac
-const WOOD_JS=(WOOD_C.leaf[1]-WOOD_C.leaf[2])/WOOD_C.leaf[1]; // the leaf's own saturation (0.48): at it or over, the jitter as it was
+ T.j[0]=T.j[1]=T.j[2]=0.85+r(4)*0.25;return T;} // v11.NNN: lighter or darker, one shake for all three channels: a wood's colours are its zone's and its three picks. To v11.498 each channel had its own, and the trunks, under the same numbers, were lilac, pink and green side by side
 // The place's stain on a plant (grow.js tintBy, v11.67): the water's chemistry — iron off fresh basalt, a vent's sulfur, the shallow rock's lime — so none
 // on a plant that stands in air (v11.299: the wood and the ground cover; to v11.298 the lime's band, open above -22 m, washed the trees of 64% of the
 // wood 40% toward cream and the rust browned them on young ground — the person's "pinkish tree colors", 8 Dec 2026, LAND.md Open 8), on the rock
@@ -523,7 +522,7 @@ function* placeFloraType(ch,rng,f){
   const cw=f.leePer?cellLee(ch):0;if(cw>0.03)maxN=Math.max(maxN,f.leePer);
   if(!maxN)return;
   const tries=Math.round(maxN*Q.flora),list=[],d=new THREE.Object3D(),maxSlope=f.maxSlope!==undefined?f.maxSlope:(f.big?9:0.9);
-  const cc=CC.on&&ch.x0<CC_B[2]&&ch.x0+CELL>CC_B[0]&&ch.z0<CC_B[3]&&ch.z0+CELL>CC_B[1]; // v11.NNN: the column coast is in it (columns.js ccBare)
+  const cc=CC.on&&ch.x0<CC_B[2]&&ch.x0+CELL>CC_B[0]&&ch.z0<CC_B[3]&&ch.z0+CELL>CC_B[1]; // v11.501: the column coast is in it (columns.js ccBare)
   const vh=ch.x0<VT_B[2]&&ch.x0+CELL>VT_B[0]&&ch.z0<VT_B[3]&&ch.z0+CELL>VT_B[1],rng0=(x,z)=>hash(Math.floor(x*3.1)&255,Math.floor(z*3.1)&255); // v11.NNN: a hot spring is in it: nothing but what lives by the heat grows on its warm ground (world.js VTR)
   const WS=f===WOOD_FORMS[0]?woodSitesIn(ch.x0,ch.z0,ch.x0+CELL,ch.z0+CELL,[]):null,lists=WS?[list,[],[],[]]:null; // v11.298: the wood's stream — the colonnades' sites over the cell (asked before the tries: they call woodAt), a list a form
   const rf=ch.rf&&f.y!=='surface'&&f.y!=='mid'&&!f.land&&!(f.minH>=0); // v11.404
@@ -692,7 +691,7 @@ function placeCliffs(ch,rng){
     const gx=(ch.hg[n+1]-ch.hg[n-1])/(2*STEP),gz=(ch.hg[n+GR]-ch.hg[n-GR])/(2*STEP);if(gx*gx+gz*gz>TAL.slope*TAL.slope)continue; // it rests, or it is not there
     const x=ch.x0+(ii+r1-0.5)*STEP,z=ch.z0+(jj+r2-0.5)*STEP;
     let near=0,drop=0;for(const u of TAL.up){for(let k=0;k<8;k++){const e=at(x+FACE_C[k]*u,z+FACE_S[k]*u)-h;if(e>TAL.drop&&e/u>TAL.g&&!near){near=u;}if(e>drop)drop=e;}if(near)break;}
-    if(!near||reefOver(x,z,h,ch.f(x,z))||CC.on&&ccBy(x,z,26)||ogFine(x,z))continue; // v11.NNN: what falls from columns is lengths of column (columns.js ccDrums)
+    if(!near||reefOver(x,z,h,ch.f(x,z))||CC.on&&ccBy(x,z,26)||ogFine(x,z))continue; // v11.501: what falls from columns is lengths of column (columns.js ccDrums)
     const patch=fbm(x/38+2.1,z/38+7.7,2);if(r3>smooth(0.3,0.56,patch)*(near<8?1:near<16?0.5:0.22))continue; // they come down in falls, not evenly, and thin away from the wall
     const sc=Math.min(TAL.s[0]+(TAL.s[1]-TAL.s[0])*Math.pow(r4,3.2)*(near<8?0.8:1.1),drop*0.45,(-h-TIDE_A1)*0.5); // most small, a few big, and the big ones roll furthest
     let ok=true;for(const p of put)if(Math.hypot(p[0]-x,p[1]-z)<(p[2]+sc)*0.75){ok=false;break;}if(!ok)continue;
@@ -753,7 +752,7 @@ function stationPoint(ch,e,D,rng,p,dir,st){let tot=0; // st: the row's stations 
   if(tot<1e-6)return false;let u=rng()*tot;
   for(let n=0;n<64;n++){u-=ST_W[n];if(u<=0||n===63){p.set(ST_X[n],ch.h(ST_X[n],ST_Z[n]),ST_Z[n]);dir.set(ST_DIR[ST_D[n]][0],0,ST_DIR[ST_D[n]][1]);return true;}}
   return false;}
-// whether a column stands over the ground h there (v11.NNN): no animal is hung in its rock
+// whether a column stands over the ground h there (v11.501): no animal is hung in its rock
 function ccOn(x,z,h){return CC.on&&x>CC_B[0]&&x<CC_B[2]&&z>CC_B[1]&&z<CC_B[3]&&ccFloor(x,z)>h+0.5;}
 // whether p is out of the player's sight for a recruit (kindPoint's rule: past 110 m, or behind the camera and past 30)
 function unseenAt(p){if(mode!=='play')return true;const dx=p.x-player.pos.x,dz=p.z-player.pos.z,d2=dx*dx+dz*dz;if(d2>110*110)return true;if(d2>30*30){T1.set(dx,0,dz);T2.set(0,0,-1).applyQuaternion(camera.quaternion);T2.y=0;if(T1.dot(T2)<0)return true;}return false;}
@@ -802,7 +801,7 @@ function* genCell(i,j){
   // v11.22, the order: rock first (the structures' collision, the cliffs' ledges, the cell's blocks), then everything that grows, each
   // asking the hash before it stands (clearOf). One rng stream per entry (v11.2), so the order moves nothing
   yield* placeBigSolids(ch);yield;yield* rbCell(ch);yield;
-  const h0=ch.h,cc=CC.on&&ch.x0<CC_B[2]&&ch.x0+CELL>CC_B[0]&&ch.z0<CC_B[3]&&ch.z0+CELL>CC_B[1],h1=cc?(x,z)=>ccLedge(x,z,h0(x,z)):h0; // v11.NNN: to what grows, a column's top is ground (columns.js ccLedge)
+  const h0=ch.h,cc=CC.on&&ch.x0<CC_B[2]&&ch.x0+CELL>CC_B[0]&&ch.z0<CC_B[3]&&ch.z0+CELL>CC_B[1],h1=cc?(x,z)=>ccLedge(x,z,h0(x,z)):h0; // v11.501: to what grows, a column's top is ground (columns.js ccLedge)
   ch.h=h1;yield* ygCell(ch);yield;const sm=yield* smCell(ch);ch.h=h0;yield;yield* coralCell(ch);yield;yield* owLay(ch,sm);yield; // v11.450: the reef's middle sizes stand before anything small asks for a place; and before the skin is laid (v11.466), which fits itself round all of them and under them; what sits on rock keeps off the skin, so it is last
   
   yield* placeRockSolids(ch);yield;

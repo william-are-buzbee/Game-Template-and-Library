@@ -36,7 +36,7 @@ const W=[5326,846];X.at(W[0],-15,W[1]);clearAll();
   check(G&&bites>40&&meals>8,'eight grazers in 75 s: '+bites+' bites, '+meals+' swallows, '+Math.round(busy/tot*100)+'% of their time at it or on their way');
   check(atPlant>bites*0.3,Math.round(atPlant/bites*100)+'% of the bites are out of a weed that is there, the rest off the ground');
   check(q(over,0.5)<0.5&&q(over,0.9)<0.7,'and it comes down to it: '+f2(q(over,0.5))+' m over the ground in the middle, '+f2(q(over,0.9))+' m at nine in ten');
-  check(q(off,0.5)<0.25&&q(off,0.9)<0.6,'the mouth is at it when it bites: '+f2(q(off,0.5))+' m off in the middle, '+f2(q(off,0.9))+' m at nine in ten');
+  check(q(off,0.5)<0.22&&q(off,0.9)<0.45,'the mouth is at it when it bites: '+f2(q(off,0.5))+' m off in the middle, '+f2(q(off,0.9))+' m at nine in ten');
   check(big.length>20&&q(big,0.5)>0.35,'and what it crops is large enough to see: '+f2(q(big,0.5))+' m across or high in the middle of '+big.length);
   check(hung.length>10&&q(hung,0.2)>=(X.Q.tier==='low'?1:2),'leaves of it stand out of the mouth between bites: '+(hung.reduce((a,b)=>a+b,0)/Math.max(1,hung.length)).toFixed(1)+' of them');
   check(push.length>20&&q(push,0.8)<0.35,'its own body does not push that weed out of its mouth: the bulk ends '+f2(-q(push,0.5))+' m short of it');
