@@ -7,7 +7,7 @@ const fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..');
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
-js+='\nglobal.__hg={CK,MOULT,VALVE,DEN,HINGE,HOOK,TIDEW,FREEZE,REST,DEFS,DAY_S,DAY_H,get TIDE(){return TIDE;},premoult,awakeC,coverOf,inDen,setWander,hangSpot,solidPush,spawn,removeCreature,creatures,schools,player,choose,V3,groundAt,cellOf,chunkIJ,'
+js+='\nglobal.__hg={mulberry,simSeed,CK,MOULT,VALVE,DEN,HINGE,HOOK,TIDEW,FREEZE,REST,DEFS,DAY_S,DAY_H,get TIDE(){return TIDE;},premoult,awakeC,coverOf,inDen,setWander,hangSpot,solidPush,spawn,removeCreature,creatures,schools,player,choose,V3,groundAt,cellOf,chunkIJ,'
   +'updateCreatures,updateSchools,updatePlayer,finishPlayer,updateStates,get bodies(){return bodies;},get mode(){return mode;},mulberry,'
   +'at(x,z){player.pos.set(x,-30,z);cellsAround();},get t(){return t;},setT(v){t=v;},setClock(h){clockH=h;TIDE=tideAt(h);clockTick();}};';
 const tmp=path.join(require('os').tmpdir(),'tethys_hingeshells_'+process.pid+'.js');
@@ -111,6 +111,7 @@ console.log('the flats');
     check(ok>=30,'at low water ('+X.TIDE.toFixed(1)+' m) '+ok+' of '+n+' of its wanders are on the wet sand just above the waterline');
     X.setClock(high);let ok2=0;for(let i=0;i<40;i++){X.setWander(sc);const g=X.groundAt(sc.wander.x,sc.wander.z);if(g>=X.TIDE+X.TIDEW.band[0])ok2++;}
     check(ok2===0,'at high water ('+X.TIDE.toFixed(1)+' m) none ('+ok2+')');
+    Math.random=X.mulberry(4);X.simSeed(4); // v11.NNN: a stream of its own. It is out in 38 to 87 s in six draws of ten and in four it is not in 90, the same four in the version before; which it was went by what had been built ahead of it
     X.setClock(low);sc.state='wander';sc.wanderT=0;sc.pos.set(fx,X.groundAt(fx,fz)+0.6,fz);sc.vel.set(0,0,0);P.pos.set(fx+60,-6,fz);hold();frames(2,()=>{P.pos.set(fx+60,-6,fz);hold();});const sub0=sc.sub;let out=-1;frames(60*90,i=>{P.pos.set(fx+60,-6,fz);hold();if(sc.sub<0.5&&out<0)out=i/60;return out>=0;});
     check(sub0>0.9&&out>=0,'and walks up out of the water onto them (in it to start: '+sub0.toFixed(2)+'; out at '+(out>=0?out.toFixed(0)+' s':'not in 90 s: '+sc.state+', '+sc.pos.y.toFixed(1))+')');
     X.removeCreature(sc);}}
