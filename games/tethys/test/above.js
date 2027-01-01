@@ -1,5 +1,5 @@
 // The world from above (v11.379; src/above.js, and what horizon.js draws for it): the whole bundle, driven through the frame loop by its keys and its mouse. Fails when the way up or down jumps or ends in the wrong
-// place, when v does not open close over the animal with the near world drawn, or a turn of the wheel takes it from one level to the other unasked (v11.NNN), when the animal moves or hears the keys while the view is up, when the wheel or a drag lets go of the ground under the cursor, when a plain game can go anywhere by it, when a wound leaves the eye up there,
+// place, when v does not open close over the animal with the near world drawn, or a turn of the wheel takes it from one level to the other unasked (v11.503), when the animal moves or hears the keys while the view is up, when the wheel or a drag lets go of the ground under the cursor, when a plain game can go anywhere by it, when a wound leaves the eye up there,
 // when in creative mode a click does more than draw the way, when go does not come down to the animal before it is picked up, or leaves from or ends anywhere else, or with no ground there, when the far sea's wide map is not the
 // world's. `node test/above.js`; TIER=low; PART=1 or 2, a half of it.
 const fs=require('fs'),path=require('path');
@@ -27,7 +27,7 @@ if(PART!=='2'){
 // 1 up, in a plain game
 const p0=P.pos.clone();key('KeyV');check(A.on&&A.ph==='up','v raises the eye');{const a=way();check(A.ph==='view'&&a.s>0.5&&a.s<2.5&&!a.black,'up in '+a.s.toFixed(1)+' s, nothing cut to black');check(a.rough<0.2,'and no jump: at most '+(100*a.rough).toFixed(0)+'% a frame');check(a.low>0,'clear of the ground');}
 const mid=y=>{const m={};X.abvPx(P.pos.x,y,P.pos.z,m);return Math.hypot(m.x-innerWidth/2,m.z-innerHeight/2);};
-// the close level (v11.NNN)
+// the close level (v11.503)
 check(Math.abs(A.h-X.abvOpen(P.pos.y))<0.5&&A.h<=K.near[1]&&!X.abvFar(),'close over it, '+A.h.toFixed(0)+' m up, the near world drawn');check(mid(P.pos.y)<12,'the animal '+mid(P.pos.y).toFixed(1)+' px off the middle');
 check(X.abvOpen(X.TIDE-10)===K.over[0]&&[30,60,400].every(d=>{const h=X.abvOpen(X.TIDE-d);return h>=K.near[0]&&h<=d-4;}),'over a deep one it opens under the water');
 {const dx=A.x-P.pos.x;for(let i=0;i<60;i++){P.pos.x+=0.1;step(1);}const d=Math.abs(A.x-P.pos.x-dx);check(d<0.3,'as it drifts the view goes with it ('+d.toFixed(2)+' m off)');for(let i=0;i<60;i++){P.pos.x-=0.1;step(1);}}
