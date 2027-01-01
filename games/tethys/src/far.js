@@ -527,13 +527,13 @@ const regions=new Map(),farList=[];let farGen=null,farBuilt=0,visibleRegions=0; 
 const RX0=WORLD.i0/FR,RX1=WORLD.i1/FR-1,RZ0=WORLD.j0/FR,RZ1=WORLD.j1/FR-1; // the world's regions, its bounds the clamp's (gridIn; v11.112 per axis, the world a rectangle)
 function* genRegion(ri,rj){
   const ci0=ri*FR,cj0=rj*FR,x0=ci0*CELL-HALF,z0=cj0*CELL-HALF,[ox,oz]=originOf(x0,z0); // v11.110: the region's group at its corner, everything in it local
-  yield* ccWarm(x0-FS*STEP,z0-FS*STEP,x0+(FR+0.2)*CELL,z0+(FR+0.2)*CELL); // v11.NNN: the column coast's plan, if any of it is here
+  yield* ccWarm(x0-FS*STEP,z0-FS*STEP,x0+(FR+0.2)*CELL,z0+(FR+0.2)*CELL); // v11.501: the column coast's plan, if any of it is here
   // the water map block first: the fog reads it every frame
   const tn=FR*6,ti=ri*tn-WM_I0,tj=rj*tn-WM_J0,a0=Math.max(0,ti),a1=Math.min(WM_N,ti+tn),b0=Math.max(0,tj),b1=Math.min(WM_N,tj+tn); // the region's block on the window (v11.104), clipped to it
   const wmE=ti>=0&&tj>=0&&ti+tn<=WM_N&&tj+tn<=WM_N?wmEpoch:-1;if(a0<a1&&b0<b1){for(let j=b0;j<b1;j+=6){wmFill(a0,a1,j,Math.min(b1,j+6),1);yield;}wmBlur(a0-1,a1+1,b0-1,b1+1);yield;}
   // heights on the region's grid plus a one-vertex ring outside it (for slopes at the edge)
   const N=FG+2,hg=new Float32Array(N*N),fg=new Float32Array(N*N*NF);let minH=1e9,maxH=-1e9;
-  for(let jj=0;jj<N;jj++){CC_OFF=2; /* v11.NNN: the column coast's ground as points so far apart can have it (region.js ccAt) */
+  for(let jj=0;jj<N;jj++){CC_OFF=2; /* v11.501: the column coast's ground as points so far apart can have it (region.js ccAt) */
     for(let ii=0;ii<N;ii++){const gx=ci0*CH_RES+(ii-1)*FS,gz=cj0*CH_RES+(jj-1)*FS,k=jj*N+ii,s=sample(gx*STEP-HALF,gz*STEP-HALF,fg.subarray(k*NF,(k+1)*NF));hg[k]=s.h;
       if(ii>0&&ii<N-1&&jj>0&&jj<N-1){if(s.h<minH)minH=s.h;if(s.h>maxH)maxH=s.h;}}CC_OFF=0;
     yield;
@@ -576,7 +576,7 @@ function* genRegion(ri,rj){
     if(L.length)rocks(L,BOULDER_G,MATROCKF);} // with a light copy too since v11.400
   yield;
   {const im=yield* nlFar(x0,z0,FR*CELL,ox,oz,reg.sphere);if(im)reg.group.add(im);} // v11.492: new lava's stacks, arches and slabs, near and far (lava.js)
-  {const L=yield* ccFar(x0,z0,FR*CELL,ox,oz,reg.sphere);if(L)for(const m of L)reg.group.add(m);} // v11.NNN: the column coast, its rock and its turf (columns.js)
+  {const L=yield* ccFar(x0,z0,FR*CELL,ox,oz,reg.sphere);if(L)for(const m of L)reg.group.add(m);} // v11.501: the column coast, its rock and its turf (columns.js)
   // the impostors, one instanced mesh per kind, instances grouped by cell so a cell's run can be zeroed when it loads
   const cellL=[];for(let dj=0;dj<FR;dj++)for(let di=0;di<FR;di++){let top=-1e9;for(let b=dj*FQ;b<=(dj+1)*FQ;b++)for(let a=di*FQ;a<=(di+1)*FQ;a++)top=Math.max(top,hg[(b+1)*N+a+1]); // the cell's highest ground on the region's grid (v11.290: the wood's cheap test)
     cellL.push(yield* impostorsGen(ci0+di,cj0+dj,top));yield;}
