@@ -46,7 +46,7 @@ The person, 1 January, on the sheet of the arrows: *"the shell looks just insane
 | the same, a gleaner | | 3.4 ms |
 | the first of each in a game | 2 to 3 ms | 11, 11, 6, 12 ms |
 
-Fewer arms, so a step is cheaper. A build is dearer because each is built twice, near and far, and the shell has more faces. Twenty gleaners are more than should ever meet: a cell of reef holds two or three. @@GPU@@
+Fewer arms, so a step is cheaper. A build is dearer because each is built twice, near and far, and the shell has more faces. Twenty gleaners are more than should ever meet: a cell of reef holds two or three. What a frame asks of the GPU (`test/gpu.js`, ten places, against the small fish's tree): draws from 15 fewer (the canopy) to 12 more (the coast), triangles within 0.6 % but for the high view's 4 % more, which was not traced. 8.8 KB more go to buffers a frame at nine of the ten, and that is the arrow's new arms, whose first body this branch stands on and which are in these counts; the forest's 36 KB more were not traced. The load: 40 draws and 0.6 MB of buffers more. All the creatures' work in a frame (`BASE=… node test/frames.js`, best of three, on a busy machine): ×1.04 in the weed and ×1.04 on the reef, with 17 and 15 more animals there.
 
 **From afar** each is built a second time with a third of the faces, as the arrow is.
 
