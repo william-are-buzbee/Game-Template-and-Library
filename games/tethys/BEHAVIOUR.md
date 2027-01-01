@@ -115,6 +115,7 @@ ground, all its rest (it lies down where it is after `LIE.stuck`, 4 s), and a sc
 **On its own ground** (v11.NNN, `lieOver`). How high it lies is read where the body comes to rest. To v11.497 it was read at its resting place, which it is at from `REST.arrive`, 1.5 m: on a
 slope one in three slept over the ground, most by a few centimetres and some by more than half a metre. Across a hollow it lies as much higher as keeps its nose and its tail `LIE.ends` (6 cm) out of the ground. A body
 wedged under a rock is the exception: the rock holds it down (`coverSpot` looks for a gap by half its size, and a lash is longer).
+A sleeper that is pushed along is laid again once it is `LIE.moved` (1 cm) from where it was laid (`layX`, `layZ`): a rock shifts a body without giving it any speed, so its speed alone did not say so.
 
 **How deep** (`lieAt`). *bury* goes by the body's own height: `REST.bury` (0.48) of it, back to belly on its trunk's capsule, is out of the sand, so its back,
 its head and its eyes show whatever its legs or its clearance are. (It was a share of the clearance, which is how high a body stands: it left a scuttle in the open.) The
