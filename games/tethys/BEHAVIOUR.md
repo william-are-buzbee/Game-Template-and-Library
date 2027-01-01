@@ -358,6 +358,10 @@ hingeshells: *"an exoskeleton that must be shed … shed carapaces on the floor,
 undulate … burst and coast, poor turning, explosive grabs. None of them wins a chase; the terror is the strike"*; the hinge *"raised when swimming or
 walking, clamped shut when threatened and through the moult"*.
 
+**Since v11.NNN they are in closed plates** (CLADES.md, "the hinge"): what is said of valves below is the scuttle's leaves only; the others hold still at a threat and lie low in the moult. And `HINGE.chase`'s
+8 s are counted from when it last came a metre nearer (`gain`), a hunter that gains nothing leaves out its glide (`press`), the hook lies on a face of rock (`perchSpot`) and the trap comes up out of its sand at
+what passes over it and sinks back (`LEAP`).
+
 - **The strike as the only hunt** (creatures_ai.js `HINGE`; `DEFS.hinge`: a hingeshell hunter that strikes — the hose, the sickle, the hood, the lash,
   the ram, the relict): no sprint (`CHASE.hingeshells` 0; it was 0.25 in v11.231), and a hunt with no strike begun for `HINGE.chase` 8 s, or whose
   strikes have missed `HINGE.misses` 2 times, it gives up. It closes on its burst and coast and strikes, or lets the prey go. Its strike is unchanged:

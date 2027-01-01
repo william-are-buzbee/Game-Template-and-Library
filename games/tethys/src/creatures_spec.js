@@ -5062,11 +5062,12 @@ function coatTab(clade, base, tab) {
 // jaw) keep their lightness where the class darkens; eyes, mouths and claws never move (PAL_FIXED, as palVariant). coatClassAt reads the
 // class off the ground's height, the water's depth and the fields; creatures_ai.js spawn caches a geometry per kind and class.
 const COAT_CHEM_KEYS = {hingeshells: ['top', 'belly', 'flap', 'plate', 'leg', 'valve', 'rim', 'shell', 'comb', 'gut'], ringmouths: ['shell', 'band'], slowbloods: [], drifters: []}; // ringmouths (v11.225, VARIETY §5): the shell takes the water's chemistry (PLANET), the flesh is the blood's
+const hueNear = (a, b) => a - b > 180 ? a - 360 : a; // v11.NNN: a hue as the one the short way round from b: a violet grey (the hook's, 288) blended straight to rust's 14 came out green
 const COAT_CLASSES = {
-  rust: (c, k) => [lerp(c[0], 14, 0.6), lerp(c[1], 0.55, 0.5), c[2] * 0.95],
-  lime: (c, k) => [lerp(c[0], 40, 0.5), c[1] * 0.55, lerp(c[2], 0.72, 0.3)], // seen 15 Sep 2026 at 0.45/0.78/0.5: the hose in the forest read bleached, a soft one; toned to a cream cast
+  rust: (c, k) => [lerp(hueNear(c[0], 14), 14, 0.6), lerp(c[1], 0.55, 0.5), c[2] * 0.95],
+  lime: (c, k) => [lerp(hueNear(c[0], 40), 40, 0.5), c[1] * 0.55, lerp(c[2], 0.72, 0.3)], // seen 15 Sep 2026 at 0.45/0.78/0.5: the hose in the forest read bleached, a soft one; toned to a cream cast
   sulfide: (c, k) => [c[0], c[1] * 0.5, PAL_PALE[k] ? c[2] * 0.75 : c[2] * 0.5],
-  mn: (c, k) => [lerp(c[0], 30, 0.3), c[1] * 0.4, PAL_PALE[k] ? c[2] * 0.8 : c[2] * 0.6],
+  mn: (c, k) => [lerp(hueNear(c[0], 30), 30, 0.3), c[1] * 0.4, PAL_PALE[k] ? c[2] * 0.8 : c[2] * 0.6],
   d: (c, k) => [c[0], c[1] * 0.9, PAL_PALE[k] ? c[2] * 0.9 : c[2] * 0.78], // the young suffix: fresh basalt, darker
   soft: (c, k) => [c[0], c[1] * 0.35, lerp(c[2], 0.86, 0.7)],
   shed: (c, k) => [c[0], c[1] * 0.6, PAL_PALE[k] ? c[2] * 0.9 : lerp(c[2], 0.7, 0.35)]

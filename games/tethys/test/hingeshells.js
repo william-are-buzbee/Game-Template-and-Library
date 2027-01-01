@@ -7,7 +7,7 @@ const fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..');
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
-js+='\nglobal.__hg={mulberry,simSeed,CK,MOULT,VALVE,DEN,HINGE,HOOK,TIDEW,FREEZE,REST,DEFS,DAY_S,DAY_H,get TIDE(){return TIDE;},premoult,awakeC,coverOf,inDen,setWander,hangSpot,perchAt,bodyClear,solidPush,spawn,removeCreature,creatures,schools,player,choose,V3,groundAt,cellOf,chunkIJ,'
+js+='\nglobal.__hg={SPECS,PAL,coatChem,rgb2hsl,COAT_CHEM_KEYS,mulberry,simSeed,CK,MOULT,VALVE,DEN,HINGE,HOOK,TIDEW,FREEZE,REST,DEFS,DAY_S,DAY_H,get TIDE(){return TIDE;},premoult,awakeC,coverOf,inDen,setWander,hangSpot,perchAt,bodyClear,solidPush,spawn,removeCreature,creatures,schools,player,choose,V3,groundAt,cellOf,chunkIJ,'
   +'updateCreatures,updateSchools,updatePlayer,finishPlayer,updateWounds,updateStates,get bodies(){return bodies;},get mode(){return mode;},mulberry,'
   +'at(x,z){player.pos.set(x,-30,z);cellsAround();},get t(){return t;},setT(v){t=v;},setClock(h){clockH=h;TIDE=tideAt(h);clockTick();}};';
 const tmp=path.join(require('os').tmpdir(),'tethys_hingeshells_'+process.pid+'.js');
@@ -108,6 +108,11 @@ console.log('the hook');
   const at=k=>X.V3().copy(h.home).addScaledVector(h.perch,k),hit=(p,r)=>X.groundAt(p.x,p.z)+r>p.y||X.solidPush(p,r,null,ch,true,true),face=()=>{let k=0;while(k<1.5&&!hit(at(-k),0.05))k+=0.05;return k;};
   if(on){const k=face();check(k>=0.15&&k<=X.HOOK.off+0.25,'its middle '+k.toFixed(2)+' m off the rock it lies on');}else check(!X.solidPush(X.V3().copy(h.home),2.5,null,ch,true),'out of any solid');
   X.removeCreature(h);}
+
+// v11.NNN: a coat the place's water shifts goes toward that water's colour the short way round the wheel: the hook's violet grey went to rust by way of green, on the rock it hides on
+{const gap=(a,b)=>Math.abs(((b-a)%360+540)%360-180),bad=[];let n=0;for(const k in X.SPECS){const sp=X.SPECS[k],p=typeof sp.coat==='string'?X.PAL[sp.coat]:sp.coat;if(!p)continue;
+  for(const q of X.COAT_CHEM_KEYS[sp.clade]||[])if(Array.isArray(p[q]))for(const [cls,to] of [['rust',14],['lime',40],['mn',30]]){const a=X.rgb2hsl(p[q]),b=X.rgb2hsl(X.coatChem(p,cls,sp.clade)[q]);if(a[1]<0.01||b[1]<0.01)continue;n++;if(gap(a[0],b[0])+gap(b[0],to)>gap(a[0],to)+1)bad.push(k+'.'+q+' '+cls+' '+a[0].toFixed(0)+' to '+b[0].toFixed(0));}}
+  check(n>300&&!bad.length,'no coat takes a colour that is neither its own nor its water\'s ('+n+' asked'+(bad.length?'; '+bad.slice(0,4).join(', '):'')+')');}
 
 // ---- 6. the scuttles at low water ----
 console.log('the flats');
