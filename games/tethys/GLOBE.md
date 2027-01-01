@@ -245,7 +245,7 @@ ground there, and leaving it out would have left a flat floor where the model ha
   drew its coast at 8.3 km and no shelf; the shelf is cut into the land, so the flank stays where the model's 12° cone puts it (to have
   added it outside put its foot 3 km from ours). Two younger seamounts the model put on its land (0.99 and 2.62 Ma) are not built: the model
   draws every cone from the plateau, and a birth on another member's flank there is a cone inside it.
-- **Ten atolls and two banks**: ours scaled to each reef's ring, the rim at the reef's top today — awash, with islets to +6 to v11.498 and since v11.NNN motus over the highest tide on the side the waves strike (world.js `MOTU`) (m134 south-east,
+- **Ten atolls and two banks**: ours scaled to each reef's ring, the rim at the reef's top today — awash, with islets to +6 to v11.498 and since v11.503 motus over the highest tide on the side the waves strike (world.js `MOTU`) (m134 south-east,
   m140 south, m115, m124, m152 past the edges), or under (m141 −5 east, m131 −17 north-north-east, m139 −22 on the 308 m island's shelf edge, m133
   −21 and m148 −46 past the west edge) — and the lagoons deeper on a wider ring. The north-east corner is the edge of a carbonate bank 32 km
   across (m122), its flat 20 m under; another (m127) lies past the east edge.

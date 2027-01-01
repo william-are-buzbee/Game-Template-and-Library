@@ -6,7 +6,7 @@
 //   in creative mode a click draws the way to a place, and `go` takes you: what you are is the panel's (g), not asked here (the person, 23 Dec 2026).
 // The world goes on underneath, as it does under the `n` map: the animal floats where it was left, and a wound or a death brings the eye down. In a plain game it is a view and nothing else.
 // The eye never comes nearer the ground than ABV_K.low by itself: under that the land near it is the fine ground's (chunks.js, far.js), which stands round the animal alone.
-// Two levels (v11.NNN; the person, 1 Jan 2027: "add a higher resolution layer so that when you press V, your character and the world in general is still rendered. Only upon wheeling up after that do you go to the
+// Two levels (v11.503; the person, 1 Jan 2027: "add a higher resolution layer so that when you press V, your character and the world in general is still rendered. Only upon wheeling up after that do you go to the
 // higher level zoom. There could be a small visual that shows if youre in zoomed out mode or not"). `v` rises to the close one, over the animal: ABV_K.near m up, the main pass's world (abvFar), which stands round the
 // animal, so the eye keeps to it (abvTie) and goes with it as it drifts. A turn of the wheel past the close one's top goes on up to the map, at the height it was last left at; one past the map's least, over the
 // animal, comes down to the close one again. Between the two, where neither would be right for long, it does not stop. The rule at the right edge says which it is and how high, and a click on it goes to the other.

@@ -134,7 +134,7 @@ const HZ_C=4,HZ_MS=6;
 // culls them (to v11.372 the whole of a 95 km member was drawn for one bay); and a tile past `far` m draws its plain quads, as v11.372 (hzTiles): there a step is 3 pixels.
 // v11.395: and a quad on a tall steep face — its corners further apart in height than `rise` of the step — whose middle or an edge's middle is off its triangles by more than `wall` of it: a wall's grooves are 300 m
 // apart (world.js RAIN), and at Q.hz a step they were lost or came out as teeth
-// v11.NNN: each of a shore's fine quads is halved along the line that is nearer level. Halved all one way, a beach that ran the other way was saw-toothed, a tooth a quad, from every height the map is seen at. A wall's stay as they were: the crowns on it are seated on them (WH)
+// v11.503: each of a shore's fine quads is halved along the line that is nearer level. Halved all one way, a beach that ran the other way was saw-toothed, a tooth a quad, from every height the map is seen at. A wall's stay as they were: the crowns on it are seated on them (WH)
 const HZ_SHORE={k:4,tide:5,deep:30,tol:0.6,tile:32,far:30000,rise:1,wall:0.15};
 function hzFine(hAt,fAt,i,j){const K=HZ_SHORE.k,h=K>>1,a=hAt(i,j),b=hAt(i+1,j),c=hAt(i,j+1),d=hAt(i+1,j+1),lo=Math.min(a,b,c,d),hi=Math.max(a,b,c,d),T=HZ_SHORE.tide,e=HZ_SHORE.tol,I=i*K,J=j*K;if(hi<-HZ_SHORE.deep)return false;
   if(lo>T+3){if(hi-lo<HZ_SHORE.rise*Q.hz)return false;const w=HZ_SHORE.wall*Q.hz,p=(I,J,m)=>Math.abs(fAt(I,J)-m)>w;return p(I+h,J+h,(b+c)/2)||p(I+h,J,(a+b)/2)||p(I,J+h,(a+c)/2)||p(I+h,J+K,(c+d)/2)||p(I+K,J+h,(b+d)/2);}
