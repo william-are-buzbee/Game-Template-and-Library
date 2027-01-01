@@ -100,7 +100,7 @@ const TC_G=new Float64Array(6),TC_L=new Float64Array(LZN),TC_T=[0,0,0],TURF_C={w
 const CINDER={c:[0.195,0.112,0.092],y:[0.5,0.68],f:0.004,n:[0.44,0.68],k:0.85}; // v11.396 (ROCKS.md): along a rift's vents, on land, the fountains' cinder, its iron burnt red by the air it fell through (Haleakala's and Mauna Kea's cones): c, over y of FI.young (an arm's crest), in patches of the noise f over n
 function terrainColor(x,z,h,f,sl,tc,n,wo){ // wo (v11.180): the wood's shell for this vertex, four floats at n·4 (world.js woodAt; scene.js woodGLSL), when the caller draws one
     TC_L.fill(0);TC_L[0]=f[FI.age];let fr=0; // fr (v11.295): fresh lava's weight here, which no slope greys
-    const m=fbm(x*0.07+5,z*0.07+9,3),k=0.78+0.45*m,sub=f[FI.sub],light=smooth(-150,-10,h),L0=f[FI.lime],bare=sub>1/3||sl>0.9||h>-4||f[FI.young]>0.3,rock=bare?rockAt(h,f):RK_C,B0=SHORE_SAND.black,A0=SHORE_SAND.age,U=SUB_COL,
+    const m=fbm(x*0.07+5,z*0.07+9,3),k=0.78+0.45*m,sub=f[FI.sub],light=smooth(-150,-10,h),L0=Math.max(0,f[FI.lime]),lv=f[FI.lime]<0?smooth(-0.05,-0.35,f[FI.lime]):0,bare=sub>1/3||sl>0.9||h>-4||f[FI.young]>0.3,rock=bare?rockAt(h,f):RK_C,B0=SHORE_SAND.black,A0=SHORE_SAND.age,U=SUB_COL,
       sq=smooth(A0[0],A0[1],f[FI.age]+SHORE_SAND.ageN*(m-0.5)),sL=Math.max(L0,sq,smooth(0,0.3,f[FI.shel]),h<SAND_K.h[0]?lerp(SAND_K.off[0],SAND_K.off[1],smooth(SAND_K.sub[0],SAND_K.sub[1],sub))*smooth(SAND_K.h[0],SAND_K.h[1],h)*(1-smooth(0.3,0.7,f[FI.young])):0); // v11.396: sq the reef's share of the strand's sand, sL of the sand here: a young volcano's is its own lava, under water as on the beach (to v11.395 the reef's cream under every sea, to a line at the black strand)
     SAND_T[0]=lerp(B0[0],U[1][0],sL);SAND_T[1]=lerp(B0[1],U[1][1],sL);SAND_T[2]=lerp(B0[2],U[1][2],sL);if(bare){const R2=U[2],R3=U[3];R2[0]=rock[0]*RUBBLE[0];R2[1]=rock[1]*RUBBLE[1];R2[2]=rock[2]*RUBBLE[2];R3[0]=rock[0];R3[1]=rock[1];R3[2]=rock[2];} // bare: some rock shows here, else it is not asked
     const sv=clamp(sub*3,0,2.999),si=Math.floor(sv),st=sv-si,c0=si===1?SAND_T:U[si],c1=si===0?SAND_T:U[si+1];
@@ -112,8 +112,9 @@ function terrainColor(x,z,h,f,sl,tc,n,wo){ // wo (v11.180): the wood's shell for
       const oz=dp*mud*(1-ap)*(1-sw),aq=dp*mud*ap*(1-sw)*0.8; // the ooze where the islands' supply fades; their apron near them
       r=lerp(r,F.ooze[0]*k,oz);g=lerp(g,F.ooze[1]*k,oz);bl=lerp(bl,F.ooze[2]*k,oz);a2*=(1-oz)*(1-aq);r=lerp(r,F.apron[0]*k,aq);g=lerp(g,F.apron[1]*k,aq);bl=lerp(bl,F.apron[2]*k,aq);
       if(sw>0){const pq=dp*sw*(0.7+0.3*smooth(0.5,0.7,fbm(x*0.9+3,z*0.9+7,2)));r=lerp(r,F.pave[0]*k,pq);g=lerp(g,F.pave[1]*k,pq);bl=lerp(bl,F.pave[2]*k,pq);a2*=1-pq;}} // the pavement: the sill's gap, where the inflow sweeps the floor bare (Blake Plateau's, under the Gulf Stream at ~800 m), nodules speckling it
-    if(sub>0.6&&light>0.7&&f[FI.nut]<0.5&&m>0.6){const q=(m-0.6)*4*light;r=lerp(r,0.85,q);g=lerp(g,0.42,q);bl=lerp(bl,0.5,q);a2*=1-q;} // lime on clear bright rock
-    const yg=f[FI.young];if(yg>0.3){const q=smooth(0.3,0.8,yg);r=lerp(r,rock[0]*0.8*k,q*0.5);g=lerp(g,rock[1]*0.8*k,q*0.5);bl=lerp(bl,rock[2]*0.8*k,q*0.5);a2*=1-q*0.5;if(m>0.62){const rq=(m-0.62)*3*q;r=lerp(r,0.55,rq);g=lerp(g,0.28,rq);bl=lerp(bl,0.1,rq);a2*=1-rq;}} // young basalt, rust where the mat is
+    if(sub>0.6&&light>0.7&&f[FI.nut]<0.5&&m>0.6&&lv===0){const q=(m-0.6)*4*light;r=lerp(r,0.85,q);g=lerp(g,0.42,q);bl=lerp(bl,0.5,q);a2*=1-q;} // lime on clear bright rock
+    if(lv>0&&h<-3){const D=NL.dust,q=lv*D[3]*smooth(0.45,0.15,sl)*smooth(-3,-7,h);r=lerp(r,D[0]*k,q);g=lerp(g,D[1]*k,q);bl=lerp(bl,D[2]*k,q);} // v11.492: a tongue's level back is dusted, so it parts from its faces
+    const yg=f[FI.young];if(yg>0.3){const q=smooth(0.3,0.8,yg);r=lerp(r,rock[0]*0.8*k,q*0.5);g=lerp(g,rock[1]*0.8*k,q*0.5);bl=lerp(bl,rock[2]*0.8*k,q*0.5);a2*=1-q*0.5;if(m>0.62&&lv<1){const rq=(m-0.62)*3*q*(1-lv);r=lerp(r,0.55,rq);g=lerp(g,0.28,rq);bl=lerp(bl,0.1,rq);a2*=1-rq;}} // young basalt, rust where the mat is
     const ht=f[FI.heat];if(ht>0.2){const v=fbm(x*0.03+50,z*0.03+50,3);if(v>0.55){const q=Math.min(1,(v-0.55)*5)*smooth(0.2,0.7,ht);r=lerp(r,0.62,q);g=lerp(g,0.5,q);bl=lerp(bl,0.16,q);a2*=1-q;}} // sulfur round the fissure
     if(h<RF.top&&h>-RF.red[3]){const o=reefAt(x,z,h,f);if(o.old>0){const cq=RF.crust[3]*o.old*(1-o.c),q=0.94*o.c,K=RF.col,w=o.k,T=reefHue(x,z,true),kc=RH.crust,kg=RH.ground,D=RH.dim;r=lerp(r,lerp(RF.crust[0],T[0]*D,kc)*k,cq);g=lerp(g,lerp(RF.crust[1],T[1]*D,kc)*k,cq);bl=lerp(bl,lerp(RF.crust[2],T[2]*D,kc)*k,cq);a2*=1-cq; // v11.404: the reef: the pink crust that cements it, and the living skin in the colour the eye sums it to, under the pieces and past them (coral.js)
       if(q>0){let cr=0,cg=0,cb=0;for(let i=0;i<5;i++){cr+=w[i]*K[i][0];cg+=w[i]*K[i][1];cb+=w[i]*K[i][2];}r=lerp(r,lerp(cr,T[0]*D,kg)*k,q);g=lerp(g,lerp(cg,T[1]*D,kg)*k,q);bl=lerp(bl,lerp(cb,T[2]*D,kg)*k,q);a2*=1-q;}}} // v11.443: in the colour of the stand that holds it (world.js reefHue)
@@ -149,10 +150,12 @@ function terrainColor(x,z,h,f,sl,tc,n,wo){ // wo (v11.180): the wood's shell for
         if(gk>0){const T=zoneTint(TURF_C,TC_L,0,TC_T);r=lerp(r,T[0]*k,gk);g=lerp(g,T[1]*k,gk);bl=lerp(bl,T[2]*k,gk);} // v11.296: the zones' shifts as the ground cover takes them (grow.js zoneTint): darker and mossed in the cloud band, grey over the inversion
         if(bq>0){r=lerp(r,A.bog[0]*k,bq);g=lerp(g,A.bog[1]*k,bq);bl=lerp(bl,A.bog[2]*k,bq);}
         if(fk>0){r=lerp(r,C.floor[0]*k,fk);g=lerp(g,C.floor[1]*k,fk);bl=lerp(bl,C.floor[2]*k,fk);}}
-      else if(wo){wo[n*4]=0;wo[n*4+1]=0;wo[n*4+2]=1;wo[n*4+3]=0;}}
+      else if(wo){wo[n*4]=0;wo[n*4+1]=0;wo[n*4+2]=1;wo[n*4+3]=0;}
+      if(lv>0){const ld=k*lfDark(x,z);r=lerp(r,rock[0]*ld,lv);g=lerp(g,rock[1]*ld,lv);bl=lerp(bl,rock[2]*ld,lv);a2*=1-lv;}} // v11.492: new lava is its own black, wet or dry, under every other rule of the shore (region.js NL)
     else if(wo){wo[n*4]=0;wo[n*4+1]=0;wo[n*4+2]=1;wo[n*4+3]=0;}
     const q=smooth(0.9,1.9,sl)*(1-fr); // v11.295: a young flow's front is its own black rock, not the grey of a cliff
-    r=lerp(r,rock[0]*k,q);g=lerp(g,rock[1]*k,q);bl=lerp(bl,rock[2]*k,q);a2*=1-q;
+    {const rk=lv>0?k*lerp(1,lfDark(x,z),lv):k;r=lerp(r,rock[0]*rk,q);g=lerp(g,rock[1]*rk,q);bl=lerp(bl,rock[2]*rk,q);a2*=1-q;}
+    if(h>4&&sl>0.7){const w=lfOld(x,z,h)*(1-Math.max(fr,lv))*smooth(0.7,1.4,sl);if(w>0){r=lerp(r,LF_OLD[0]*k,w);g=lerp(g,LF_OLD[1]*k,w);bl=lerp(bl,LF_OLD[2]*k,w);a2*=1-w;}} // v11.492: the old wall the lava fell down (lavafalls.js)
     // the crust (v11.97, DEEP §2): iron-manganese grows on rock left bare in oxic water, 1-5 mm a million years, thickest in the crust zone
     // just under the oxygen minimum — so old rock below the light darkens with depth; fresh flows (young) carry none. Ours is 3 Ma: a stain
     const cq=smooth(0.4,0.05,f[FI.young])*smooth(-250,-900,h)*Math.max(smooth(0.55,0.8,sub),q)*0.6;
@@ -224,7 +227,7 @@ function* buildTerrain(ch,fine){const {S:FS_,Q:FQ_,H:FH_,V:FV_}=fine;
   for(let k=0;k<nv;k++){const n=VL[k],a=n%W,b=(n/W)|0;grad(a,b);const nx=-GR2[0],nz=-GR2[1],l=1/Math.sqrt(nx*nx+nz*nz+1);
     pos[k*3]=(ch.i*FN+a)*FSTP-HALF-ch.ox;pos[k*3+1]=hf[n];pos[k*3+2]=(ch.j*FN+b)*FSTP-HALF-ch.oz;nor[k*4]=32767*nx*l;nor[k*4+1]=32767*l;nor[k*4+2]=32767*nz*l;
     const i=Math.min(a>>2,CH_RES-1),j=Math.min(b>>2,CH_RES-1),u=a/4-i,v=b/4-j,p=j*GR+i,w0=(1-u)*(1-v),w1=u*(1-v),w2=(1-u)*v,w3=u*v,mix=(T,s,c)=>T[p*s+c]*w0+T[(p+1)*s+c]*w1+T[(p+GR)*s+c]*w2+T[(p+GR+1)*s+c]*w3; // the colours between the 4.5 m points, as a triangle would have them
-    const sh=ch.rf?255*Math.min(rbAt((ch.i*FN+a)*FSTP-HALF,(ch.j*FN+b)*FSTP-HALF).shade,rlAt((ch.i*FN+a)*FSTP-HALF,(ch.j*FN+b)*FSTP-HALF).shade,cbAt((ch.i*FN+a)*FSTP-HALF,(ch.j*FN+b)*FSTP-HALF).shade):255;for(let c=0;c<3;c++){gs[k*4+c]=clamp(mix(g2,6,c)*sh/SRL.max,0,255);gr[k*4+c]=clamp(mix(g2,6,c+3)*sh/SRL.max,0,255);} // sh (v11.438): the light left under a block's ledges
+    const sh=ch.rf?255*Math.min(rbAt((ch.i*FN+a)*FSTP-HALF,(ch.j*FN+b)*FSTP-HALF).shade,rlAt((ch.i*FN+a)*FSTP-HALF,(ch.j*FN+b)*FSTP-HALF).shade,cbAt((ch.i*FN+a)*FSTP-HALF,(ch.j*FN+b)*FSTP-HALF).shade,nlShade((ch.i*FN+a)*FSTP-HALF,(ch.j*FN+b)*FSTP-HALF)):255;for(let c=0;c<3;c++){gs[k*4+c]=clamp(mix(g2,6,c)*sh/SRL.max,0,255);gr[k*4+c]=clamp(mix(g2,6,c+3)*sh/SRL.max,0,255);} // sh (v11.438): the light left under a block's ledges
     gs[k*4+3]=255*rk(a,b);gr[k*4+3]=128+127*mix(GE,1,0);if(wv){const q=w0>=w1&&w0>=w2&&w0>=w3?p:w1>=w2&&w1>=w3?p+1:w2>=w3?p+GR:p+GR+1;for(let c=0;c<3;c++)wv[k*4+c]=mix(tw,4,c);wv[k*4+3]=tw[q*4+3];} // the canopy's colour is three bytes in a number (world.js woodAt): the nearest point's
     far(a,b,FT,FTN,0);fh[k]=FT[0];for(let c=0;c<3;c++){fc[k*4+c]=clamp(FT[c+1]*255/SRL.max,0,255);fnn[k*4+c]=32767*FTN[c];}if(k%1500===1499)yield;}
   const tg=new THREE.BufferGeometry(),set=(n,a,s)=>tg.setAttribute(n,new THREE.BufferAttribute(a,s,!(a instanceof Float32Array)));

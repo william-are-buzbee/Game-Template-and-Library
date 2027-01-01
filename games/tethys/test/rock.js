@@ -1,6 +1,6 @@
 // test/rock.js — what the ground is made of (v11.396, ROCKS.md; world.js FI lime, cut, pil, wth, rockAt, rockName, rockTint; region.js rgRecord's ws and
 // dead, L.wear; chunks.js terrainColor's rock and sand; far.js rocksGen). 1. A reef has no basalt in the light: every bare point of a living atoll's and a barrier's ring is
-// limestone, and so are the loose blocks on it. 2. The active shield is black or grey: no rust on it and none of its heart open. 3. The oldest high island is rusted, and its cooked
+// limestone, and so are the loose blocks on it. 2. The active shield is black or grey: no rust on it and none of its heart open; what is not its own basalt is the new lava of the great cliff's falls, on top of it. 3. The oldest high island is rusted, and its cooked
 // core shows only where hundreds of metres have gone from over it. 4. Under the shore a volcano was built to it is pillow lava, black while it is young. 5. A block is the colour of the rock where
 // it lies: the ground and the blocks cannot disagree. 6. A young volcano's sand: black at the strand, pale off its sheltered side, dark where the waves strike. 7. The rule reads the
 // height and the fields and nothing else. In --test.
@@ -9,7 +9,7 @@ const fs=require('fs'),path=require('path'),os=require('os');
 const ROOT=path.join(__dirname,'..');
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
-js+='\nglobal.__R={ISLANDS,sample,sampleH,terrainColor,fixF,FI,NF,ROCK,RK_W,rockAt,rockName,rockTint,rocksGen,ROCKT,SHORE_SAND,SUB_COL,CELL,HALF,CARB,rock:window.rock};';
+js+='\nglobal.__R={ISLANDS,sample,sampleH,terrainColor,fixF,FI,NF,ROCK,RK_W,rockAt,rockName,rockTint,rocksGen,ROCKT,SHORE_SAND,SUB_COL,CELL,HALF,CARB,rock:window.rock,set lavaOff(v){NL_OFF=v;},get falls(){return LF_B;}};';
 const tmp=path.join(fs.mkdtempSync(path.join(os.tmpdir(),'tethys-rock-')),'bundle.js');fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
 const log=console.log;console.log=()=>{};console.warn=()=>{};require('./stub.js');require(tmp);console.log=log;
 const Z=global.__R,I=Z.FI;let fails=0;const ok=(c,m)=>{log((c?'  ok   ':'  FAIL ')+m);if(!c)fails++;};
@@ -25,8 +25,9 @@ const reach=R=>(R.land?R.land.r:R.rimR)*(R.sc||1);
   let bn=0,bd=0;for(const R of reefs){let best=null;grid(R,reach(R)*1.1,60,(x,z,h)=>{if(h>-20&&f[I.sub]>0.8&&(!best||h>best[2]))best=[x,z,h];});if(!best)continue;for(const b of blocks(best[0],best[1],1)){if(b.y<-60)continue;bn++;if(lum(b.col)<0.38)bd++;}}
   ok(reefs.length>=2&&n>2000&&bad===0&&bn>20&&bd===0,reefs.length+' living atolls: '+n+' points above -60 m, every one limestone ('+bad+' not'+(bad?', at '+at:'')+'); '+bn+' loose blocks on their rims, none dark ('+bd+')');}
 // 2. the active shield
-{const c={};let n=0,wear=0;grid(act,reach(act),160,(x,z,h)=>{if(h<45)return;n++;const k=Z.rockName(h,f);c[k]=(c[k]||0)+1;if(f[I.wth]>5.3)wear++;});
-  ok(n>5000&&c['shield basalt']===n&&wear===0,act.id+' (active): '+n+' land points, all shield basalt, none of it weathered 200,000 years');}
+{const c={};let n=0,wear=0,stray=0;grid(act,reach(act),160,(x,z,h)=>{if(h<45)return;n++;const k=Z.rockName(h,f);c[k]=(c[k]||0)+1;if(f[I.wth]>5.3)wear++;
+    if(k==='new lava'){const B=Z.falls;Z.lavaOff=1;const h0=Z.sample(x,z,f).h,u=Z.rockName(h0,f);Z.lavaOff=0;if(u!=='shield basalt'||x<B[0]||x>B[2]||z<B[1]||z>B[3])stray++;}}); // v11.492: but for the lava falls and their cone, which lie on it
+  const sb=c['shield basalt']||0,nw=c['new lava']||0;ok(n>5000&&sb+nw===n&&nw>0&&nw<0.02*n&&stray===0&&wear===0,act.id+' (active): '+n+' land points, all shield basalt but '+nw+' of new lava, each of those on the great cliff\'s falls with shield basalt under it ('+stray+' not); none of it weathered 200,000 years');}
 // 3. the oldest high island
 {const c={};let n=0,least=1e9,most=0;grid(old,reach(old),160,(x,z,h)=>{if(h<10||Math.hypot(x-old.x,z-old.z)>reach(old))return;n++;const k=Z.rockName(h,f);c[k]=(c[k]||0)+1;if(k==='the volcano\'s cooked core')least=Math.min(least,f[I.cut]);most=Math.max(most,f[I.cut]);});
   const rust=(c['rusted basalt']||0)/n,core=(c['the volcano\'s cooked core']||0)/n;
