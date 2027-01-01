@@ -276,8 +276,13 @@ const CLOUD_H=650,CLOUD_T=900,CIRRUS_H=9500,CLD_SHADE=0.85; // the cumulus base 
 const CLD_DIFF=0.55;
 // SUN_DISC (v11.292): the sun's disc is ~10⁵ times the sky's brightness at noon, past any display, so it is drawn at the display's white in the
 // beam's colour (SKYC's sunlight) after the tone curve, and overexposed: whitened by `white` while the haze along the ray (atmosphere.js, the dome:
-// 1 − hm) lets more than `clear` of it through, which holds to ~4° up; in the last degrees it is the beam's own deep orange, a disc one can look at.
-const SUN_DISC={white:1.0,clear:0.3};
+// 1 − hm) lets more than `clear` of it through, which holds to ~4° up.
+// v11.NNN (the colour audit): and to the last minute it is the brightest thing in sight. 10⁵ is e^11.5, so the haze has to take that much before the sun is no brighter than the sky beside it; to v11.498 from ~4° down it
+// was the beam's own orange on a sky of that orange, and nobody could see it. `low`: a low sun's own colour, a pale yellow, `lowK` of it against the beam's, and white only from `high` (its height's sine); `air` [a, b, c]: the haze along the ray, as an optical depth,
+// at which that begins to go to the beam's deep orange (a), has gone (b), and the disc itself is lost in the haze (c). A clear evening's is ~7 at 1° and ~10 on the horizon, so only thick air dulls it; a cloud or a shower
+// hides it, as before. `glare`: round it, close to it only, [strength, the cosine's power] twice, for a sun under `gone` (its height's sine; a higher one has its glare from the light itself).
+const SUN_DISC={white:1.0,clear:0.3,high:[0.03,0.25],low:[1.0,0.95,0.76],lowK:0.75,air:[9,16,24],glare:[[0.8,3000],[0.3,300]],gone:[0.2,0.42]};
+const SUN_GLARE='('+SUN_DISC.glare.map(g=>g[0].toFixed(2)+'*pow(max(cs,0.0),'+g[1].toFixed(1)+')').join('+')+')'; // the glare as the shaders have it (the dome, the far land), by the cosine `cs` from the sun
 // v11.87: the deck itself is clouds.js — one field in the wind's frame (streets while the trades blow, the tops leaning downwind, a cap over the giant, whose
 // summit at 900 m stands into a deck based at 650: the trades forced up its flank wear a cloud on it all day that swells through the afternoon), read by
 // the dome, the sea, the land and the beam at the player alike. Our own island is still too small to make cloud.
