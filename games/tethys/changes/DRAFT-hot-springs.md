@@ -15,7 +15,7 @@
 
 **What was there already, unused since v11.280.**
 
-- *Redone:* the bright yellow patches painted on the ground (now cream to dull yellow, and white at the mouths).
+- *Redone:* the bright yellow patches painted on the ground (now white sheets, and dull yellow and rust at the mouths).
 - *Dropped:* the brown water over heat (a smoker's, and these are not smokers).
 - *Used as they are:* the sound of bubbling, and the marine snow's answer to heat.
 - *Kept for the deep stages, and not seen here:* the chimney with its plume of grey points, the tube plumes, the hair, the mats in tufts, the limpet, and the basker. All are held below 60 m now.
@@ -35,11 +35,11 @@
 | programs made in play on meeting them | 0 | 0 |
 | the world's load | 2.69 s | 2.82 s |
 | a point of the world asked, over the whole of it | 1.76 µs | 1.77 µs |
-| added to one cell there (four have them), low tier | | 25 ms, in slices |
+| added to the making of a cell there (four have them), in slices | | up to 20 ms, and 1,300 to 5,200 triangles of ground |
 
-It draws less because the coral that stood there is gone.
+It draws less because the coral that stood there is gone. The draws, triangles, programs and load were counted before the crust became the ground's own colour, and are to be counted again; the row for a cell is as it is now.
 
-**Checked.** test/vents.js, new (11 checks: one place and no other, the mouths' depth and lines, the field without an edge, no coral and no lime, the same twice, nothing with the switch off). On both tiers: ground, rock, region, map, seahue, block, basalt, clip, census. On the high one: types, lint, columns, above, coral, hue, skyunder, earth, maps. Snow runs through but for its clock (under 0.6 ms a frame), which the version before misses as well on a machine this busy.
+**Checked.** test/vents.js, new (16 checks: one place and no other, the mouths' depth and lines, the field without an edge, no coral and no lime, the same twice, nothing with the switch off; a mouth built at each, none looking down or standing over a metre, every throat dark, the ground carrying its heat). On both tiers: ground, rock, region, map, seahue, block, basalt, clip, census. On the high one: types, lint, columns, above, coral, hue, skyunder, earth, maps. Snow runs through but for its clock (under 0.6 ms a frame), which the version before misses as well on a machine this busy.
 
 **Not checked:** played by hand; frames a second and the GPU's own time; the sound; the whole suite, which is CI's.
 
