@@ -136,6 +136,7 @@ if '--test' in sys.argv:
     SIDE += [(['test/eating.js'], {}, 75), (['test/eating.js'], {'TIER': 'low'}, 65)]
     SIDE += [(['test/weapons.js'], {}, 28), (['test/weapons.js'], {'TIER': 'low'}, 28)]
     SIDE += [(['test/grazing.js'], {}, 60), (['test/grazing.js'], {'TIER': 'low'}, 55)]
+    SIDE += [(['test/bend.js'], {}, 5)]  # v11.496
     part = {}
     if SH:
         load = [0] * int(SH.group(2))
