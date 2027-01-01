@@ -25,7 +25,7 @@
 
 3,354 faces in all, in the cell's one mesh of rock. The two draws are the water that bends and the flakes; the low setting has the flakes only.
 
-@@KEPT@@
+The ten kept places (test/gpu.json, counted again) draw what they drew to the last number; at the boot two programs more, 68 to 70.
 
 **Checked.** test/vents.js, 13 checks of theirs beside the springs' 16: one group by the crack's own rule, its depth, its heat under 0.3 and without an edge, no coral and no lime on it, found again the same, gone when the volcano is dead or with either switch; each stand cut the same whichever is asked first, its height, its foot in the ground, no gap and no open bottom from 6,953 looks all round, every mouth dark, the mats about their feet only. On both tiers: vents, ground, rock, region, map, seahue, block, basalt, clip, census, hue, seat, small, smoke. On the high one: types, lint, columns, above, coral, skyunder, earth, maps, origins, forms, canyon, stack, rim, oldshore, slowbloods, combat, audio, flowers, spread, variety, registry, cells, pool, lavafalls, landrock, wcache, zones, ledger; flatten `--check`. Snow missed its clock once and met it the second time. Two that fail, and not by this:
 
