@@ -23,9 +23,11 @@
 | `DEFS` size, reach, detect, food | 1.0, 0.9, 14, 24 | 0.9, 1.05, 12, 12 |
 | the camera behind the player's | 3.8 m | 3.1 m |
 
-**The catch.** Two arms are a hold, and one is enough on what it can swallow whole (combat.js `LAND`). While its arms are being drawn it has a prey by its clasps or at its very nose: by reach alone the prey died short of two open arms. It hunts the darter, the flicker, the sifter and a young scuttle; the grown scuttle is twice its weight now and off the list (`young`). Of sixteen hunts each it gets sixteen, as the squid did, in about 1.7 s for 1.3.
+**The catch.** Two arms are a hold, and one is enough on what it can swallow whole (combat.js `LAND`). While its arms are being drawn it has a prey by its clasps or at its very nose: by reach alone the prey died short of two open arms. It hunts the darter, the flicker, the sifter and a young scuttle; the grown scuttle is 590 kg, seven times its weight, and off the list (`young`). Of sixteen hunts each, on fish of their new sizes, it gets sixteen, as the squid did, in about 1.7 s for 1.3.
 
-**What takes it.** At 80 kg the hose and the hook can swallow it whole too, which they could not at 210. The player gulps what is under 20 kg; it was 52.
+**The bite.** Six hard blades round the throat, driven as a beak is and as sharp, and their points take out 1.3 times the ring they stand in, where a beak takes out its own (combat.js, the edge `blades`). One of its own kind, held, it still kills in a second; with a beak's edge it took 23.4. What it has lost is force, with its weight: a little over half the squid's on a large body. The squid's bite got through a ridge's hide and a basker's, just; this one does not (0.75 and 0.93 of what it takes, for 1.42 and 1.77).
+
+**What takes it.** At 80 kg the hose and the hook can swallow it whole too, which they could not at 210. Of 48 chases each, a hose has it dead in 6.0 s for 7.7 and an eel in 2.3 for 2.8; the ridge, the hood, the lash and the plumb are as they were. The player gulps what is under 20 kg; it was 52. Of everything in the sea that takes one animal off its plate, the picker: 35 kg in a shell, which the squid took whole and this one can hold and not hurt. At the size it is to have (9.4 kg, BODIES.md) it goes down whole again.
 
 **An arm lost.** It leaves one of the two when it is about to be subdued and never the other; it hunts with one meanwhile, and the other is back in five days, the upper arm first. **Saving and loading gave such an arm back at once**: save.js kept two arms of any body. It counts by the body now.
 
