@@ -8,13 +8,12 @@
 // ridges drawn on to a point: shut there is no lip to see. Lengths are metres at the spec's scale; s is how far back from where the head turns (the head is at s under 0), and φ an angle round the body, 0 the top.
 const LONGB={
   bend:0.6, // rad: the most a joint takes of a turn, which brings the eel about in a ring 1.1 m across; the plates' edges still lie on a third of the next one at 0.66
-  fold:0.66, // and of a body laid folded (chain.lie)
   lain:0.9, // how much of the swim's wave is gone out of a body laid so
   over:2.2, // m behind the turning point: the joints that share the head's turn (physics.js BEND.over, four of 0.68)
   wave:{neck:0.25,tail:1.8}, // the swim's swing of a part's heading at the neck and at the tail's end, of the amplitude
   push:0.26, // the drive a metre squared of its side gives: set so that the eel at 7 m goes what the old one would at that length, 6.8 m/s
   arm:{in:0.225,out:[1.15,0.45],ks:320,damp:24}, // the mouth's arms: they turn this share of the head's length behind its front, and how much of the opening each of the two lengths takes, so they stand open as claws do
-  lash:{stiff:2,trail:0.35,rest:0.16,brake:0.5,rate:3,writhe:0.05} // the lashes: how stiff, of the body's; how much less of its wave they have at their ends; rad each stands out by when it hangs still, and at the most when the body slows; 1/s; the slow stir of them at rest
+  lash:{stiff:2,trail:0.35,rest:0.16,brake:0.5,grip:0.4,hold:-0.7,rate:3,writhe:0.05} // the lashes: how stiff, of the body's; how much less of its wave they have at their ends; rad each stands out by when it hangs still, at the most when the body slows, and holding on in its hole, where all of them turn down to the ground (hold); 1/s; the slow stir of them at rest
 };
 const LONGB_PROF=[[0.140,-5.70],[0.170,-5.5],[0.236,-4.8],[0.300,-4],[0.350,-3.2],[0.370,-2.5],[0.364,-1.9],[0.330,-1.2],[0.276,-0.6],[0.219,-0.14],[0.198,0],[0.167,0.2],[0.135,0.4],[0.101,0.6],[0.066,0.8]]; // the eel's outline: half its width, and where (the tail's end first)
 const LONGB_END=new Float64Array(12),LONGB_LP=new Float64Array(3*40); // the last link's frame (x, y, z axes, where it starts) as the last lkPose or lkEnd left it, in the owner's frame
@@ -91,12 +90,13 @@ function lkBody(ctx,c){
     const R=[ring(nk-0.04,W(nk-0.04)*0.9,1)];for(let k=0;k<n;k++){const s=J[k+2],w=W(s),q=Math.min(1,0.3+0.22*k),b=Math.min(n,k+2);R.push(ring(s,w*(1+c.lift*(0.57+1.43*q)),b,i=>i%3===0?[c.lap*(1-0.026*k)*(0.35+0.65*q),1+c.lift*(1+0.71*q)]:[-0.03*q,1]),ring(s-0.02,w*(1-0.14*q),b));}
     lkSkin(O,R,tone,{b:C.under});});
   let vol=0,side=0,Rmax=0;const N=60,z0=M.end,z1=-c.hl;for(let i=0;i<N;i++){const w=M.W(z1+(z0-z1)*(i+0.5)/N),d=(z0-z1)/N;vol+=Math.PI*0.94*w*w*d;side+=2*w*d;Rmax=Math.max(Rmax,w);}
-  const wAt=z=>M.W(-z);let ck=null;
+  const wAt=z=>M.W(-z);let ck=null,was=0,rev=0;const calm=easer(2); // rev: the wave runs the other way while it backs
   return {L:c.hl+M.end,nose:c.hl,tail:-M.end,Rmax:Rmax,rAt:wAt,wAt:wAt,hAt:wAt,zAt:u=>lerp(c.hl,-M.end,u),sway:false,round:true,lk:LB,
     anchors:{eyes:{z:c.hl*0.52,R:M.W(-c.hl*0.52)},mouth:{z:c.hl,r:M.W(-c.hl)*4,len:c.hl*0.42,n:6,w:M.W(-c.hl)},chevrons:{z0:-c.neck,z1:-M.end,ds:c.L,sz:Rmax*0.25}},
-    finish:(Pf,mat)=>{const rig=lkRig(LB,[{parts:Pf,chain:ch,k:0,oz:ch.z0}],mat,false);rig.mesh.userData.far=()=>{const S=chains.map(c=>c.restL.slice()),g=lkRig(LB,[],mat,true).geo;chains.forEach((c,i)=>c.restL.set(S[i]));return g;};return rig;}, // far: the body far off (parts.js bakeLOD): a plain tube of the same outline and colours, a tenth of the faces
-    anim:(t,spd)=>{if(!ck)ck=swimClock(beat[0],beat[1]);ch.ph=ck(t,spd);ch.sp0=c.amp*Math.min(1,c.sp0+spd*c.spk)*(1-ch.lie*LONGB.lain);lkPose(ch);},
-    thrust:side*c.amp*LONGB.push*Math.sqrt(beat[0]+beat[1]),mode:'undulate',hit:[{a:[0,0,-0.45*c.hl],b:[0,0,c.hl*0.7],r:M.W(0)*1.1}],volume:vol,area:Math.PI*Rmax*Rmax,cd:0.5,jet:false,fins:[]};}
+    finish:(Pf,mat)=>{const rig=lkRig(LB,[{parts:Pf,chain:ch,k:0,oz:ch.z0}],mat,false);rig.mesh.userData.far=()=>{const S=chains.map(c=>c.restL.slice()),r=lkRig(LB,[],mat,true);if(LKF.laid){lkLaid(ch,chains);rigRest(r);}chains.forEach((c,i)=>c.restL.set(S[i]));return r.geo;};return rig;}, // far: the body far off (parts.js bakeLOD): a plain tube of the same outline and colours, a tenth of the faces; and as it lies in its hole (lkFar)
+    anim:(t,spd)=>{if(!ck)ck=swimClock(beat[0],beat[1]);const q=ck(t,spd);if(ch.back)rev+=2*(q-was);was=q;ch.ph=q-rev;ch.sp0=c.amp*Math.min(1,c.sp0+spd*c.spk)*(1-calm(t,ch.lie)*LONGB.lain);lkPose(ch);},
+    thrust:side*c.amp*LONGB.push*Math.sqrt(beat[0]+beat[1]),mode:'undulate',hit:[{a:[0,0,-0.45*c.hl],b:[0,0,c.hl*0.7],r:M.W(0)*1.1}].concat(Array.from({length:Math.ceil(n/2)},(_,i)=>{const a=i*2+1,b=Math.min(n+1,a+2);return {a:[0,0,-M.J[b]],b:[0,0,-M.J[a]],r:Math.max(ch.rr[a],ch.rr[b-1]),k0:a,k1:b,own:b>n?'tail':''};})), // the head, then a capsule to each two links (physics.js worldShapes); the last of them is where its lashes hang: bitten through there, they go
+    volume:vol,area:Math.PI*Rmax*Rmax,cd:0.5,jet:false,fins:[]};}
 // the one skin over all its chains, in the pose they are still in; segs: what else the rig carries (the head's pieces)
 function lkRig(LB,segs,mat,far){for(const f of LB.still)f();const rig=makeRig(segs.concat(LB.skins.map(f=>({parts:[],chain:null,k:0,oz:0,skin:()=>{const O=lkOut();f(O,far);return lkBind(O,LB.chains);}}))),mat,LB.chains);rig.flat=lkPoints(rig);rigRest(rig);return rig;}
 // ---------- the mouth: wedges ----------
@@ -122,7 +122,7 @@ function lkMouth(ctx,p){
 // whose root is the last link as it is, not as it is asked to be (chain.of): lkHang. Its shape is made in that link's frame (gw)
 function lkTail(ctx,p){
   const LB=ctx.F.lk,Q=LONGB.lash;if(!LB)return {};const c=LB.c,M=LB.M,C=LB.C,b=LB.ch,n=Math.max(1,Math.round(p.n)),sg=Math.max(2,Math.round(p.segs)),last=b.rl[b.n-1],out=p.w*0.44,all=[],U=j=>j?0.14+0.86*(j-1)/(sg-1):0;
-  for(let i=0;i<n;i++){const a=i*TAU/n,L=p.len*(i%3?0.9:1),k=makeChain(sg,-1,Math.sin(a),Math.cos(a),0,{ks:c.ks*Q.stiff,damp:c.damp,cosMax:c.cosMax});k.phi=a;k.ph=i*2.1;k.kind=4;k.i=i;k.dz=L;k.sx=Math.sin(a);k.sy=Math.cos(a);k.of=b;k.gw=new Float32Array(3*sg+3);for(let j=0;j<sg;j++){k.rl[j]=L*(U(j+1)-U(j));k.rr[j]=p.w*(1.05-U(j))*0.8;}all.push(k);LB.chains.push(k);}
+  for(let i=0;i<n;i++){const a=i*TAU/n,L=p.len*(i%3?0.9:1),k=makeChain(sg,-1,Math.sin(a),Math.cos(a),0,{ks:c.ks*Q.stiff,damp:c.damp,cosMax:c.cosMax});k.phi=a;k.ph=i*2.1;k.kind=4;k.i=i;k.dz=L;k.sx=Math.sin(a);k.sy=k.cy=Math.cos(a);k.of=b;k.gw=new Float32Array(3*sg+3);for(let j=0;j<sg;j++){k.rl[j]=L*(U(j+1)-U(j));k.rr[j]=p.w*(1.05-U(j))*0.8;}all.push(k);LB.chains.push(k);}
   const d0=M.len-last,pose=(open,stir,t)=>{const w0=lkWave(b,d0);for(const k of all){const G=k.gw;let x=k.sx*out,y=k.sy*out,z=-(last-0.1),s=M.len-0.1;G[0]=x;G[1]=y;G[2]=z;
     for(let j=0;j<sg;j++){const l=k.rl[j],q=stir*Math.sin(t*0.7+k.ph-j*0.8),th=open*(1.2-0.9*j/(sg-1))+q,w=lkWave(b,s)*(1-Q.trail*(j+1)/sg)-w0+(stir?q*0.6:0),ct=Math.cos(th),sh=Math.sin(th);x+=l*(k.sx*sh-Math.sin(w)*ct);y+=l*k.sy*sh;z-=l*Math.cos(w)*ct;s+=l;G[j*3+3]=x;G[j*3+4]=y;G[j*3+5]=z;}lkHang(k);}};
   LB.still.push(()=>{const a=b.sp0;b.sp0=0;pose(0,0,0);b.sp0=a;});
@@ -130,7 +130,7 @@ function lkTail(ctx,p){
     if(far){const R=[0,Math.ceil(sg/2)].map(j=>{const q=sec(j);return [q[0],q[1],q[3]];}),e=[g[0]*out,g[1]*out,-s1-L,k.base+sg-1];R.push([e,e,e]);lkSkin(O,R,i=>i===1?C.pad:C.lash);continue;}
     lkSkin(O,Array.from({length:sg+1},(_,j)=>sec(j)),(i,j)=>{const v=i===1||i===2?C.pad:j%3===1?lkMix(C.lash,C.dark,0.5):C.lash,q=1+(lkH(i*2,j,9+k.i)-0.5)*0.12;return [v[0]*q,v[1]*q,v[2]*q];},{a:C.under,b:C.pad});}});
   const slow=easer(1.2),op=easer(LONGB.lash.rate);
-  return {anim:(t,spd)=>{const br=clamp((slow(t,spd)-spd)/2.5,0,1),still=1-clamp(spd/1.2,0,1),o=op(t,Math.max(Q.rest*still,Q.brake*br));pose(o,Q.writhe*clamp(o/Q.rest,0,1),t);},
+  return {anim:(t,spd)=>{const br=clamp((slow(t,spd)-spd)/2.5,0,1),still=1-clamp(spd/1.2,0,1),o=op(t,Math.max(Q.rest*still,Q.brake*br,Q.grip*b.lie));for(const k of all)k.sy=lerp(k.cy,Q.hold,b.lie);pose(o,Q.writhe*clamp(o/Q.rest,0,1),t);},
     thrust:n*p.len*p.w*c.amp*LONGB.push*Math.sqrt(ctx.beat[0]+ctx.beat[1]),mass:n*p.len*p.w*p.w*0.7,area:n*p.len*p.w*DERIVE_K.lobeF,extent:[0.1-M.end-p.len,-M.end],lk:all,
     fins:ctx.fp?[[0.3,3.9],[3.9,0.3]].map(q=>finPlate(p.w*q[0],p.w*q[1],p.len*0.6,[{p:[0,0,-M.end-p.len*0.4]}])):null};} // for the sum (derive), what they are shut: a stalk as broad as they are together, from the side and from above, tapered; it steadies a turn either way
 // ---------- the pose, and how it turns ----------
@@ -153,26 +153,115 @@ function lkEnd(c,e,s){const P=c.pts,n=c.n,q=1/(s*s),E=LONGB_END,Q=LONGB_LP,tx=e[
   E[0]=uy*zz-uz*zy;E[1]=uz*zx-ux*zz;E[2]=ux*zy-uy*zx;E[3]=ux;E[4]=uy;E[5]=uz;E[6]=zx;E[7]=zy;E[8]=zz;const i=n*3-3;E[9]=Q[i];E[10]=Q[i+1];E[11]=Q[i+2];}
 function lkRoot(c,e,s){if(c.i===0)lkEnd(c.of,e,s);lkHang(c);}
 // the chain a body is, where it is one (the old chain core, this one): what shakes and hauls with its front half (combat.js), lies limp whole and is eaten from its tail up (eating.js)
+function lkLive(o){const q=lkChain(o.b);return q!==null&&!q.fresh&&(o.corpse?o.corpse.seat:t-q.lastT<0.25)?q:null;} // the same while its points are where it is: a step or two old, or a dead one's, laid (physics.js worldShapes)
 function lkChain(b){return b&&b.F&&b.F.mode==='undulate'&&b.rigs.length?b.rigs[0].chains[0]:null;}
 // one step of it, before its chain is simulated (physics.js stepRigs): the body's bends, or the root of what hangs from it. The mouth's arms are posed by the anim alone, and true if it is done with them: shut, or held as
 // they are for half a second with nothing to take, they are the head's own and need no simulating
-function lkStep(c,e,s,dt){if(c.of===null){lkBend(c,e,s,dt);lkPose(c);}else if(c.sign<0)lkRoot(c,e,s);
+function lkStep(c,e,s,dt){if(c.of===null){lkBend(c,e,s,dt);lkPose(c);if(c.out>=0)lkLay(c,e,s);}else if(c.sign<0)lkRoot(c,e,s);
   else if(!AG.any&&t>c.z){const P=c.pts,R=c.restL;for(let i=0,m=c.n*3+3;i<m;i+=3){const x=R[i],y=R[i+1],z=R[i+2];P[i]=e[0]*x+e[4]*y+e[8]*z+e[12];P[i+1]=e[1]*x+e[5]*y+e[9]*z+e[13];P[i+2]=e[2]*x+e[6]*y+e[10]*z+e[14];}c.fresh=true;c.touch=0;return true;}
   return false;}
 // A body behind its head bends where its head turned (physics.js bodyBend says why; this is the same for links of any length, in metres). What the head turns this step is shared by the joints within LONGB.over of where it
 // turns, by shares that add to all of it and leave what is behind them where it lay; going forward, each bend is handed down the body with the water it was made in, so every part goes the way the head went; the most a
-// joint takes is LONGB.bend, the rest going on to the next. c.lie, 0 to 1: how far it is laid (lkLay), its bends then its own: none handed on, none straightened, and as sharp as LONGB.fold
+// joint takes is LONGB.bend, the rest going on to the next
 const LONGB_D=new Float64Array(40);
-function lkBend(c,e,s,dt){const n=c.n,B=c.bend||(c.bend=new Float32Array(2*n)),lie=c.lie,free=1-lie;if(SIM.jump||c.fresh||t-c.lastT>0.25){if(!(lie>0))B.fill(0);return;}
-  const T=SIM.dR,l=c.rl,wx=(T[7]-T[5])/2,wy=(T[2]-T[6])/2,wz=(T[3]-T[1])/2,kd=Math.exp(-BEND.ease*free*dt);let go=(SIM.vx*e[8]+SIM.vy*e[9]+SIM.vz*e[10])*dt*free/(s*s);
-  if(go<0){const R=c.restL,i=(n>>1)*3,a=R[i]-R[i+3],b=R[i+1]-R[i+4],g=R[i+2]-R[i+5];go=Math.max(go,Math.min(0,(SIM.vx*(e[0]*a+e[4]*b+e[8]*g)+SIM.vy*(e[1]*a+e[5]*b+e[9]*g)+SIM.vz*(e[2]*a+e[6]*b+e[10]*g))*dt*free/(s*s*l[n>>1])));} // it goes backward only as far as its own middle does: one that has turned its head about and still glides the way it went takes its bends along as they are
+function lkBend(c,e,s,dt){const n=c.n,B=c.bend||(c.bend=new Float32Array(2*n));if(SIM.jump||c.fresh||t-c.lastT>0.25){B.fill(0);return;}
+  const T=SIM.dR,l=c.rl,wx=(T[7]-T[5])/2,wy=(T[2]-T[6])/2,wz=(T[3]-T[1])/2,kd=Math.exp(-BEND.ease*dt);let go=(SIM.vx*e[8]+SIM.vy*e[9]+SIM.vz*e[10])*dt/(s*s);
+  if(go<0){const R=c.restL,i=(n>>1)*3,a=R[i]-R[i+3],b=R[i+1]-R[i+4],g=R[i+2]-R[i+5];go=Math.max(go,Math.min(0,(SIM.vx*(e[0]*a+e[4]*b+e[8]*g)+SIM.vy*(e[1]*a+e[5]*b+e[9]*g)+SIM.vz*(e[2]*a+e[6]*b+e[10]*g))*dt/(s*s*l[n>>1])));} // it goes backward only as far as its own middle does: one that has turned its head about and still glides the way it went takes its bends along as they are
   if(go>0){let a=0,b=0;for(let k=1;k<n;k++){const i=k*2,f=Math.min(1,go/l[k]),p=B[i]*f,q=B[i+1]*f;B[i]=(B[i]-p+a)*kd;B[i+1]=(B[i+1]-q+b)*kd;a=p;b=q;}} // what a joint hands on is what the next one takes
   else if(go<0){let a=0,b=0;for(let k=n-1;k>=1;k--){const i=k*2,f=Math.min(1,-go/l[k]),p=B[i]*f,q=B[i+1]*f;B[i]=(B[i]-p+a)*kd;B[i+1]=(B[i+1]-q+b)*kd;a=p;b=q;}} // going backward it comes the way its tail lay
   let y=-(wx*e[4]+wy*e[5]+wz*e[6])/s,p=(wx*e[0]+wy*e[1]+wz*e[2])/s;if(y===0&&p===0)return;
-  let N=0,d=-c.z0,m=0;for(let k=1;k<n;k++){d+=l[k-1];if(k>1&&d>LONGB.over)break;LONGB_D[k]=d;m+=d;N=k;}m/=N;let v=0;for(let k=1;k<=N;k++)v+=(LONGB_D[k]-m)*(LONGB_D[k]-m);const g=v>0?m/v:0,max=LONGB.bend+(LONGB.fold-LONGB.bend)*lie; // each share 1/N less g times how far it is from their middle: they add to 1, and times their distance behind the turning point to 0
+  let N=0,d=-c.z0,m=0;for(let k=1;k<n;k++){d+=l[k-1];if(k>1&&d>LONGB.over)break;LONGB_D[k]=d;m+=d;N=k;}m/=N;let v=0;for(let k=1;k<=N;k++)v+=(LONGB_D[k]-m)*(LONGB_D[k]-m);const g=v>0?m/v:0,max=LONGB.bend; // each share 1/N less g times how far it is from their middle: they add to 1, and times their distance behind the turning point to 0
   // turned back in less room than it can bend in, it first takes out what it has just put in, and lays no second bend against the first
-  {const Y=Math.hypot(y,p),u=free*clamp(2-Math.max(0,go)*max/(Y*l[0]),0,1);if(u>0){let a=0;for(let k=1;k<=N;k++)a+=Math.max(0,-(B[k*2]*y+B[k*2+1]*p)/Y);if(a>0){const q=Math.min(1,a/Y)*u,f=q/a;for(let k=1;k<=N;k++){const i=k*2,o=Math.max(0,-(B[i]*y+B[i+1]*p)/Y)*f;B[i]+=y*o;B[i+1]+=p*o;}y*=1-q;p*=1-q;}}}
+  {const Y=Math.hypot(y,p),u=clamp(2-Math.max(0,go)*max/(Y*l[0]),0,1);if(u>0){let a=0;for(let k=1;k<=N;k++)a+=Math.max(0,-(B[k*2]*y+B[k*2+1]*p)/Y);if(a>0){const q=Math.min(1,a/Y)*u,f=q/a;for(let k=1;k<=N;k++){const i=k*2,o=Math.max(0,-(B[i]*y+B[i+1]*p)/Y)*f;B[i]+=y*o;B[i+1]+=p*o;}y*=1-q;p*=1-q;}}}
   let cy=0,cp=0;for(let k=1;k<n&&(k<=N||cy!==0||cp!==0);k++){const i=k*2,w=k<=N?1/N-g*(LONGB_D[k]-m):0;cy+=B[i]+y*w;cp+=B[i+1]+p*w;const h=Math.hypot(cy,cp),q=h>max?max/h:1;B[i]=cy*q;B[i+1]=cp*q;cy-=B[i];cp-=B[i+1];}}
-// A body laid along a way it does not swim: k(s) gives how the way it lies bends s m behind where the head turns, [toward +x, up] in rad a metre, and each joint takes what lies between the middles of the lengths it joins, no
-// more than LONGB.fold. c.lie holds it there; let go (c.lie 0) and going forward, it unwinds along its own folds as it leaves. Nothing calls it yet but test/bend.js: it is what the eel will lie in its hole by
-function lkLay(c,k){const n=c.n,B=c.bend||(c.bend=new Float32Array(2*n));let s=-c.z0;for(let j=1;j<n;j++){s+=c.rl[j-1];const a=c.rl[j-1]/2,b=c.rl[j]/2;let y=0,p=0;for(let q=0;q<8;q++){const u=s-a+(a+b)*(q+0.5)/8,v=k(u);y+=v[0]*(a+b)/8;p+=v[1]*(a+b)/8;}const h=Math.hypot(y,p),f=h>LONGB.fold?LONGB.fold/h:1;B[j*2]=-y*f;B[j*2+1]=-p*f;}c.lie=1;}
+// ---------- the hole ----------
+// The brief of 1 January 2027: it "rests folded in a hole or a gap of rock or reef with its face at the door, holds on with the three lashes, lunges at what passes, and hauls it in backward". The world has no holes of its own:
+// its ground is a height field and each of its rocks a solid lump. What it has is gaps, between two rocks, a rock and a bank, under a reef's shelf; so of LKH.tries places near it the eel takes the one most shut in that
+// its ring has room in, its face to the middle of the widest way out. With nothing to lie in it lies against what there is, and with nothing at all in the open.
+// It comes round to the door, goes out by its own length along the way it will lie, and backs in: the lashes first, feeling behind, the body after them into its ring. A cell's gaps never move, so it keeps its hole (c.den,
+// c.door) as a hingeshell does (DEN). Lengths are × the body's own scale
+const LKH={
+  way:[[0.1,0,-1.45],[0.78,0,1.45],[1.46,1.45,0],[3.6,1.2,0],[5,0.9,0]], // how it lies, from the face back: [s, toward its side, up], from s on it bends so many rad a metre: the neck down, and a ring on the ground behind it that opens toward the tail, so that the tail passes under the neck outside the ring's beginning
+  up:0.99, // the face's height over the ground
+  mid:[0.68,1.15], // the ring's middle from its face: to its side, behind
+  room:1.05, // clear all round that middle
+  tries:150,slope:0.5,wet:3, // the places looked at; the most the ground may fall across the ring; and how far it is under the lowest water
+  wall:1.75,low:0.7,lid:2.2, // how far from the middle, and how high, a wall is felt for, eight ways round; how high a roof
+  path:[1.5,3,4.5,6], // the way out, looked along
+  go:0.35,turn:1.3,back:1.3,over:[0.6,5,20], // the share of its speed it comes at; how far before its door it turns; m/s it backs in at; it comes down to its door from above, so much a metre, from no more than so high, and that much more each time something stands in its way, up to the last
+  tail:5.5, // how far out its head is when its tail is at the door
+  tether:3.2, // the most it comes out of it for what passes, at its hours of rest
+  cone:0.7, // and how far round from the way it faces (the cosine)
+  haul:1.8}; // m/s it draws what it has hold of toward its hole
+function lkOf(c){return c.b.F.lk.ch;} // the chain a body made here is (c.long)
+// a place to lie, into c.den, c.door, c.dside; its kept one while that is near
+function lkHole(c){const K=LKH,s=c.g.scale.x,ch=c.chunk;if(c.den&&c.den.distanceTo(c.pos)<DEN.r)return true;if(!ch)return false;let best=-1;
+  for(let k=0;k<K.tries*2&&best<9;k++){const far=k>=K.tries;if(far&&best>=0)break;const a=SIMR()*TAU,rr=REST.r*(far?1.5:1),r=Math.sqrt(SIMR())*rr;let x=c.pos.x+Math.cos(a)*r,z=c.pos.z+Math.sin(a)*r;
+    const B=ch.hash[clamp(Math.floor((z-ch.z0)/HB),0,HN-1)*HN+clamp(Math.floor((x-ch.x0)/HB),0,HN-1)];
+    if(B){const o=B[Math.floor(SIMR()*B.length)],b=SIMR()*TAU,e=(o.t===1||o.t===0?o.r:o.t===2?0:o.br*0.8)+K.room*s*(1+SIMR()*0.4);if(o.t!==2&&Math.abs(o.x-c.pos.x)<rr&&Math.abs(o.z-c.pos.z)<rr){x=o.x+Math.cos(b)*e;z=o.z+Math.sin(b)*e;}} // beside something: most of a floor is open
+    const h=groundAt(x,z),R=K.room*s;if(h>-TIDE_A1-K.wet||Math.abs(groundAt(x+R,z)-groundAt(x-R,z))>K.slope*s*(far?2:1)||Math.abs(groundAt(x,z+R)-groundAt(x,z-R))>K.slope*s*(far?2:1))continue; // none: as many again, further off, steeper, or behind something
+    T1.set(x,h+R*0.75,z);if(solidPush(T1,R,null,null,true))continue;T1.set(x,h+R*0.75,z);if(best>=0&&!solidPush(T1,R+1.2*s,null,null,true))continue; // room for it, and something beside it (or the first place open to all sides)
+    let w=0,n=0;for(let i=0;i<8;i++){const q=i*TAU/8,X=x+Math.sin(q)*K.wall*s,Z=z+Math.cos(q)*K.wall*s;T2.set(X,h+K.low*s,Z);if(groundAt(X,Z)>h+s||solidPush(T2,0.35*s,null,null,true)){w|=1<<i;n++;}}
+    T2.set(x,h+K.lid*s,z);if(solidPush(T2,0.35*s,null,null,true))n+=2;if(n<=best)continue;
+    let run=0,top=0,at=0;for(let i=0;i<16;i++){if(w>>(i%8)&1)run=0;else if(++run>top&&run<=8){top=run;at=i-(run-1)/2;}}if(top<2)continue; // the widest way out, a quarter of the way round or more
+    const d=top>=8?a:at*TAU/8,X=Math.sin(d),Z=Math.cos(d);
+    for(let side=-1;side<2;side+=2){const px=x+X*K.mid[1]*s-Z*side*K.mid[0]*s,pz=z+Z*K.mid[1]*s+X*side*K.mid[0]*s,py=groundAt(px,pz)+K.up*s;let m=n; // its ring to this side of its face, or to that
+      T2.set(px,py,pz);const fall=groundAt(x-X*R,z-Z*R)-groundAt(x+X*R,z+Z*R);if(fall>0.5*R||solidPush(T2,0.5*s,null,null,true))continue;let i=0;for(;i<K.path.length;i++){const X2=px+X*K.path[i]*s,Z2=pz+Z*K.path[i]*s;T2.set(X2,Math.max(py,groundAt(X2,Z2)+0.5*s),Z2);if(groundAt(X2,Z2)>-TIDE_A1-1||solidPush(T2,0.45*s,null,null,true))break;}if(i<2)continue;m-=(K.path.length-i)*2+(fall>0.2*R?2:0); // with its face down a slope its neck is bent the more
+      if(m>best&&(far||lkOpen(c,px+X*K.turn*s,py,pz+Z*K.turn*s,0.5*s))){best=m;(c.den||(c.den=V3())).set(px,py,pz);c.door=d;c.dside=side;}}}
+  return best>=0;}
+function lkOpen(c,x,y,z,r){const p=c.pos;for(let i=1;i<7;i++){const q=i/6;T2.set(p.x+(x-p.x)*q,0,p.z+(z-p.z)*q);T2.y=Math.max(p.y+(y-p.y)*q,groundAt(T2.x,T2.z)+1.6*r);if(solidPush(T2,r,null,null,true))return false;}return true;} // nothing stands between it and there: under a ledge it would push at the roof
+// it goes to rest: back into the hole it has only put its head out of, or round to its door
+function lkRestBegin(c){const q=lkOf(c),s=c.g.scale.x,p=c.wander;c.wanderT=0;if(c.coil>2&&q.out>=0&&c.den.distanceTo(c.pos)<LKH.tail*s){p.copy(c.den);c.coil=3;return;}
+  if(!lkHole(c)){c.coil=0;p.set(c.pos.x,groundAt(c.pos.x,c.pos.z)+lieAt(c),c.pos.z);return;} // nowhere near: it lies as it is, where it is, like any other (restStep)
+  lkInto(c,1);}
+function lkInto(c,n){const q=lkOf(c),p=c.den,K=LKH,s=c.g.scale.x,X=Math.sin(c.door),Z=Math.cos(c.door),x=p.x-(X*K.mid[1]-Z*c.dside*K.mid[0])*s,z=p.z-(Z*K.mid[1]+X*c.dside*K.mid[0])*s,R=K.room*s, // the ground under its ring: the lie of it, and how far it is over or under what that says at the face
+    gx=(groundAt(x+R,z)-groundAt(x-R,z))/(2*R),gz=(groundAt(x,z+R)-groundAt(x,z-R))/(2*R),a=(gx*Z-gz*X)*c.dside,w=gx*X+gz*Z;c.wander.copy(p);c.coil=n;c.wanderT=0;q.side=c.dside;q.out=-1;q.lie=0;q.back=false;q.hole={x:p.x,y:p.y,z:p.z,s:X,c:Z,a:a,w:w,h:(groundAt(x,z)-p.y)/s+K.up-a*K.mid[0]+w*K.mid[1],top:K.over[1],mx:c.pos.x,my:c.pos.y,mz:c.pos.z};}
+// Laid, it lies where the hole is, whatever its head does: each point goes to its place along the way, in the world, and the neck between the door and the head is drawn straight. chain.hole: the face's place, the sine and
+// cosine of the way it faces, the ground its ring lies on (how it rises toward the ring's side, a, and the way it faces, w, and h over the face's own), how high it comes over to it, and where it last got on, m; out: how far the head is from there; lie, 0 to 1: how far it has gone over to that from its swimming pose. So what goes out or in slides along the way whole,
+// its tail round the ring. LKW: the way as points, LKW.d apart
+const LKW=(()=>{const d=0.1,n=90,A=new Float32Array(n*3),W=LKH.way;let x=0,y=0,z=0,a=0,b=0;for(let i=1;i<n;i++){const s=(i-0.5)*d;let k=-1;while(k+1<W.length&&W[k+1][0]<s)k++;if(k>=0&&s<7){a+=W[k][1]*d;b+=W[k][2]*d;}x+=Math.sin(a)*Math.cos(b)*d;y+=Math.sin(b)*d;z-=Math.cos(a)*Math.cos(b)*d;A[i*3]=x;A[i*3+1]=y;A[i*3+2]=z;}return {d:d,n:n,A:A};})();
+function lkLay(c,e,s){const H=c.hole,A=LKW.A,R=c.restL,n=c.n,o=c.out,g=c.lie/(s*s),f=1-c.lie,hx=H.x-e[12],hy=H.y-e[13],hz=H.z-e[14];let u=-c.z0-o,pa=0,pb=0,pw=0,in0=false;
+  for(let k=0;k<=n;k++){const l=c.rl[k];if(u+o<=0){u+=l;continue;}let x=hx,y=hy,z=hz;if(u<0){const t=1+u/o;x*=t;y*=t;z*=t;u+=l;}
+    else{const low=c.rr[k>0?k-1:0]+0.01-LKH.up;let a=0,b=0,w=0;for(let p=in0?0:1;p<2;p++){const v=u/LKW.d,i=Math.min(LKW.n-2,v|0),q=v-i,j=i*3;a=A[j]+(A[j+3]-A[j])*q;b=A[j+1]+(A[j+4]-A[j+1])*q;w=A[j+2]+(A[j+5]-A[j+2])*q;if(b<low)b=low;b+=(H.a*a+H.w*w+H.h)*Math.min(1,-b/LKH.up);a*=c.side;if(p===0){const h=c.rl[k-1];u+=h-len3(a-pa,b-pb,w-pw);}} // a length is the chord of its stretch of the way: as far on as makes it one
+      in0=true;pa=a;pb=b;pw=w;u+=l;x+=(H.c*a+H.s*w)*s;y+=b*s;z+=(H.c*w-H.s*a)*s;}
+    const m=k*3;R[m]=R[m]*f+(e[0]*x+e[1]*y+e[2]*z)*g;R[m+1]=R[m+1]*f+(e[4]*x+e[5]*y+e[6]*z)*g;R[m+2]=R[m+2]*f+(e[8]*x+e[9]*y+e[10]*z)*g;}}
+// it is out of its hole for good: what it lies in is now its own bends, and goes down its body as it swims off, so it leaves along its own folds
+function lkLoose(c,at){const n=c.n,P=c.pts,B=c.bend;c.out=-1;c.lie=0;c.back=false;if(B===null)return;
+  T1.set(1,0,0).applyQuaternion(at);T2.set(0,1,0).applyQuaternion(at);T3.set(0,0,1).applyQuaternion(at);let x0=T1.x,x1=T1.y,x2=T1.z,y0=T2.x,y1=T2.y,y2=T2.z,z0=T3.x,z1=T3.y,z2=T3.z;
+  for(let k=1;k<n;k++){const i=k*3;let a=P[i]-P[i+3],b=P[i+1]-P[i+4],g=P[i+2]-P[i+5];const l=1/(Math.sqrt(a*a+b*b+g*g)||1);a*=l;b*=l;g*=l;const Y=Math.atan2(a*x0+b*x1+g*x2,a*z0+b*z1+g*z2),T=Math.asin(clamp(a*y0+b*y1+g*y2,-1,1)),cy=Math.cos(Y),sy=Math.sin(Y),ct=Math.cos(T),st=Math.sin(T);B[k*2]=Y;B[k*2+1]=T;
+    const u0=x0*cy-z0*sy,u1=x1*cy-z1*sy,u2=x2*cy-z2*sy,v0=z0*cy+x0*sy,v1=z1*cy+x1*sy,v2=z2*cy+x2*sy;x0=u0;x1=u1;x2=u2;z0=v0*ct+y0*st;z1=v1*ct+y1*st;z2=v2*ct+y2*st;y0=y0*ct-v0*st;y1=y1*ct-v1*st;y2=y2*ct-v2*st;}}
+// a step of its rest (creatures_ai.js restStep). c.coil: 1 on its way to its door, 2 going out before it, 3 backing in, 4 laid, 5 leaving it
+function lkOutOf(c,q,s){const H=q.hole,o=Math.min(0,(c.pos.x-c.den.x)*H.s+(c.pos.z-c.den.z)*H.c);H.x=c.den.x+H.s*o;H.z=c.den.z+H.c*o;q.out=Math.sqrt((c.pos.x-H.x)*(c.pos.x-H.x)+(c.pos.y-H.y)*(c.pos.y-H.y)+(c.pos.z-H.z)*(c.pos.z-H.z))/s;} // how far out its head is; pushed in past its place, what it lies in goes with it
+function lkRest(c,dt){const q=lkOf(c),K=LKH,s=c.g.scale.x,p=c.wander,v=c.vel,X=Math.sin(c.door),Z=Math.cos(c.door);let dx=c.pos.x-p.x,dz=c.pos.z-p.z,far=Math.sqrt(dx*dx+dz*dz);const on=dx*X+dz*Z;c.sink=1;
+  if(c.coil<4&&far>0.3*s){const H=q.hole,mx=c.pos.x-H.mx,my=c.pos.y-H.my,mz=c.pos.z-H.mz;c.wanderT+=dt;if(mx*mx+my*my+mz*mz>0.25){H.mx=c.pos.x;H.my=c.pos.y;H.mz=c.pos.z;c.wanderT=0;} // stopped on its way (where it is, not its velocity: one that leans on a rock has that): over it, no further out than there, or to another place
+    if(c.coil===1&&c.wanderT>1&&q.hole.top<K.over[2]){q.hole.top+=K.over[1];c.wanderT=0;}
+    if(c.wanderT>LIE.stuck){if(q.out>=0)lkLoose(q,c.g.quaternion);c.den=null;lkRestBegin(c);return;}}
+  if(c.coil<3){const D=c.def,go=D.speed*K.go;
+    if(t-q.lastT>0.25&&c.pos.distanceTo(player.pos)>c.lodNear){if(far<1){c.coil=4;q.out=0;q.lie=1;lkFar(c);}else seek(c,p,Math.min(go,0.4+far*0.5),dt,1.2);return;} // with no one near it goes straight to its place and is laid in it
+    const o=c.coil===1?K.turn:K.tail+1.5;T2.set(p.x+X*o*s,p.y,p.z+Z*o*s);T2.y=Math.max(T2.y+(c.coil===1?clamp((Math.hypot(c.pos.x-T2.x,c.pos.z-T2.z)-1.3*s)*K.over[0],0,q.hole.top*s):0),groundAt(T2.x,T2.z)+bodyClear(D));
+    if(c.coil===1&&c.pos.distanceTo(T2)<1.3*s)c.coil=2;else if(c.coil===2&&on>K.tail*s*(c.wanderT>1?0.4:1)&&far<on*1.15){c.coil=3;lkOutOf(c,q,s);}
+    seek(c,T2,go,dt,2.2);return;}
+  const g=c.goal||(c.goal=V3()),k=Math.min(1,2.5*dt);g.set(p.x+X*20*s,p.y,p.z+Z*20*s);lkOutOf(c,q,s);q.lie=Math.min(1,q.lie+1.2*dt);c.face=g;q.back=c.coil===3;
+  if(c.coil===3){if(far>0.25*s){const sd=dx*Z-dz*X,a=Math.abs(sd)>0.4*on+0.1*s?0.6*s:-Math.min(K.back*s,0.15+Math.max(0,on)),b=-clamp(sd*2,-K.back*s,K.back*s),k=Math.min(1,(v.x*v.x+v.z*v.z>4*K.back*K.back*s*s?8:2.5)*dt); // in from straight before its door, so from aside it comes round to there first; out of a lunge its lashes stop it
+    v.x+=(X*a+Z*b-v.x)*k;v.z+=(Z*a-X*b-v.z)*k;v.y+=(clamp((p.y-c.pos.y)*1.2,-0.8,0.8)-v.y)*k;return;}c.wanderT=0;}
+  T3.set(0,0,1).applyQuaternion(c.g.quaternion);if(T3.x*X+T3.z*Z>0.99*Math.sqrt(T3.x*T3.x+T3.z*T3.z)){c.face=null;if(q.lie===1)c.coil=4;}
+  v.x+=(clamp(-dx*0.8,-0.4,0.4)-v.x)*k;v.z+=(clamp(-dz*0.8,-0.4,0.4)-v.z)*k;v.y+=(clamp((p.y-c.pos.y)*0.8,-LIE.down,LIE.down)-v.y)*k;}
+// a step of anything else while it is in its hole (creatures_ai.js updateCreatures). What passes its door at its hours of rest it takes with its tail still in, and what it has hold of it draws in. Else it is off: out by its door
+// (coil 5), its body after it along the way it lay, until that is as good as straight; caught, stunned, or turned aside from that way, it is out of it there and then
+function lkKeep(c,dt){if(c.state==='rest')return;const q=lkOf(c),s=c.g.scale.x,l=c.den.distanceTo(c.pos);T4.copy(c.pos).sub(c.den);const on=T3.set(0,0,1).applyQuaternion(c.g.quaternion).dot(T4);
+  if(c.coil<3||q.out<0||c.held>0||c.stun>0||l>LKH.tail*0.85*s||l>0.8*s&&on<l*(c.coil===5?0.75:0.2)&&c.hold===null){if(q.out>=0)lkLoose(q,c.g.quaternion);if(c.coil===5)c.face=null;c.coil=0;lkFar(c);return;}
+  lkOutOf(c,q,s);q.back=T3.dot(c.vel)<-0.2;
+  if(c.hold){if(l>0.3){T4.multiplyScalar(-LKH.haul*Math.min(1,l)/l);c.vel.lerp(T4,1-Math.exp(-2*dt));}}
+  else if(c.coil===5){if(l<LKH.tether*s){const H=q.hole,v=c.vel,a=Math.max(0,v.x*H.s+v.z*H.c),b=2*(T4.x*H.c-T4.z*H.s);v.x=H.s*a-H.c*b;v.z=H.c*a+H.s*b;v.y=clamp(v.y,-0.3*a,0.3*a);c.face=(c.goal||(c.goal=V3())).set(c.den.x+H.s*20*s,c.den.y,c.den.z+H.c*20*s);}else c.face=null;} // straight out at first: a head that came out aside would fold its neck at the door
+  else if(lkShy(c)){if(l>LKH.tether*s&&!q.back)c.vel.multiplyScalar(Math.exp(-8*dt));} // its lashes hold: no further out than that
+  else{c.coil=5;if(c.state==='wander'){const o=(LKH.tail+2)*s;c.wander.set(c.den.x+Math.sin(c.door)*o,c.den.y+0.25*o,c.den.z+Math.cos(c.door)*o);c.wanderT=6;}}}
+function lkShy(c){return c.awake<REST.off&&c.hunger<=huntAt(c);} // at its hours of rest, and not so hungry that it hunts
+// far off it is drawn as it was baked, straight: lying in its hole, by a second bake of it laid, made the first time one of its look lies within sight and kept beside the first
+const LKF={laid:false,m:new Map(),I:[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1],H:{x:0,y:0,z:0,s:0,c:1,a:0,w:0,h:0,top:0,mx:0,my:0,mz:0}};
+function lkLaid(c,chains){const h=c.hole,o=c.out,l=c.lie,P=c.pts;c.hole=LKF.H;c.out=0;c.lie=1;lkLay(c,LKF.I,1);c.pts=c.restL;lkEnd(c,LKF.I,1);for(const k of chains)if(k.of===c&&k.sign<0)lkHang(k);c.hole=h;c.out=o;c.lie=l;c.pts=P;}
+function lkFar(c){const m=c.lodMeshes[0],U=m&&m.userData,want=c.coil===4;if(!m||c.lod!==1||c.lodMeshes.length>1||(U.laid===true)===want)return;if(!U.as)U.as=m.geometry;U.laid=want;if(!want){m.geometry=U.as;return;}
+  let g=LKF.m.get(U.as);if(!g){const q=lkOf(c),sd=q.side;c.b.g.remove(m);LKF.laid=true;q.side=1;g=[];for(let i=0;i<2;i++){q.side=i?-1:1;const b=bakeLOD(c.b.g)[0].geometry;patternOn(b,c.b.pat);SHARED_GEO.add(b);g.push(b);}LKF.laid=false;q.side=sd;c.b.g.add(m);LKF.m.set(U.as,g);}
+  m.geometry=g[c.dside<0?1:0];}
+// what passes its door: near enough to take with its tail still in, and before its face
+function lkReaches(c,tg){const p=tg===player?player.pos:tg.pos,s=c.g.scale.x,x=p.x-c.pos.x,y=p.y-c.pos.y,z=p.z-c.pos.z,l=Math.sqrt(x*x+y*y+z*z)||1;return l<LKH.tether*s+noseD(c)+(tg===player?0.5:tg.def.size*0.3)&&x*Math.sin(c.door)+z*Math.cos(c.door)>LKH.cone*l;}
+function lkTied(c,tg){if(c.hold||!lkShy(c))return false;const p=tg===player?player.pos:tg.pos,s=c.g.scale.x,x=p.x-c.den.x,y=p.y-c.den.y,z=p.z-c.den.z;return c.pos.distanceTo(c.den)>LKH.tether*s||x*Math.sin(c.door)+z*Math.cos(c.door)<0.55*Math.sqrt(x*x+y*y+z*z);} // it goes no further out than that, nor after what has gone round to the side

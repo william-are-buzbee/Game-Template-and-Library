@@ -164,15 +164,17 @@ function updatePads(dt){
 
 // ---------- body shapes ----------
 // A builder gives its creature `hit`: capsules {a:[x,y,z],b:[x,y,z],r} in its own unscaled frame (facing +z). Each frame
-// the owners near the player get them in world space (shapesW), plus the live segments of their chains.
+// the owners near the player get them in world space (shapesW), plus the live segments of their chains. A body in one skin over many links (longback.js) has a capsule to each two of
+// them besides its head's, `k0`, `k1` the points of its chain it runs between: it lies where the chain has it, or, far off where nothing moves the chain, straight behind the head as it is
+// drawn there. Such a one is `soft`: teeth, arms and points find it, and it pushes nobody, because a link gives way to what it meets by itself (simChain). v11.NNN
 function worldShapes(o){
-  const g=o.b.g,e=g.matrix.elements,s=len3(e[0],e[1],e[2]),hit=o.b.hit||[];
+  const g=o.b.g,e=g.matrix.elements,s=len3(e[0],e[1],e[2]),hit=o.b.hit||[],q=hit.length>1&&hit[1].k0>=0?lkLive(o):null;
   const W=o.shapesW||(o.shapesW=[]),C=o.chainW||(o.chainW=[]);let n=0,m=0;
-  const put=(A,i,ax,ay,az,bx,by,bz,r)=>{let w=A[i];if(!w)w=A[i]={ax:0,ay:0,az:0,bx:0,by:0,bz:0,r:0,cx:0,cy:0,cz:0,br:0,own:o};w.ax=ax;w.ay=ay;w.az=az;w.bx=bx;w.by=by;w.bz=bz;w.r=r;w.cx=(ax+bx)/2;w.cy=(ay+by)/2;w.cz=(az+bz)/2;w.br=r+len3(ax-bx,ay-by,az-bz)/2;};
-  for(const h of hit){const a=h.a,b=h.b;
+  const put=(A,i,ax,ay,az,bx,by,bz,r,soft)=>{let w=A[i];if(!w)w=A[i]={ax:0,ay:0,az:0,bx:0,by:0,bz:0,r:0,cx:0,cy:0,cz:0,br:0,own:o,soft:false};w.soft=soft;w.ax=ax;w.ay=ay;w.az=az;w.bx=bx;w.by=by;w.bz=bz;w.r=r;w.cx=(ax+bx)/2;w.cy=(ay+by)/2;w.cz=(az+bz)/2;w.br=r+len3(ax-bx,ay-by,az-bz)/2;};
+  for(const h of hit){const a=h.a,b=h.b;if(q!==null&&h.k0>=0){const P=q.pts,i=h.k0*3,j=h.k1*3;put(W,n++,P[j],P[j+1],P[j+2],P[i],P[i+1],P[i+2],Math.max(q.rr[h.k0],q.rr[h.k1-1])*s,true);continue;}
     put(W,n++,e[0]*a[0]+e[4]*a[1]+e[8]*a[2]+e[12],e[1]*a[0]+e[5]*a[1]+e[9]*a[2]+e[13],e[2]*a[0]+e[6]*a[1]+e[10]*a[2]+e[14],
-        e[0]*b[0]+e[4]*b[1]+e[8]*b[2]+e[12],e[1]*b[0]+e[5]*b[1]+e[9]*b[2]+e[13],e[2]*b[0]+e[6]*b[1]+e[10]*b[2]+e[14],h.r*s);}
-  if(o.b.rigs)for(const rig of o.b.rigs)if(rig.solid)for(const c of rig.chains){const P=c.pts;for(let k=0;k<c.n;k++)put(C,m++,P[k*3],P[k*3+1],P[k*3+2],P[k*3+3],P[k*3+4],P[k*3+5],c.r[k]);}
+        e[0]*b[0]+e[4]*b[1]+e[8]*b[2]+e[12],e[1]*b[0]+e[5]*b[1]+e[9]*b[2]+e[13],e[2]*b[0]+e[6]*b[1]+e[10]*b[2]+e[14],h.r*s,h.k0>=0);}
+  if(o.b.rigs)for(const rig of o.b.rigs)if(rig.solid)for(const c of rig.chains){const P=c.pts;for(let k=0;k<c.n;k++)put(C,m++,P[k*3],P[k*3+1],P[k*3+2],P[k*3+3],P[k*3+4],P[k*3+5],c.r[k],false);}
   W.length=n;C.length=m;
   let br=0,cr=0;for(const w of W){const d=len3(w.cx-o.pos.x,w.cy-o.pos.y,w.cz-o.pos.z)+w.br;if(d>br)br=d;}
   for(const w of C){const d=len3(w.cx-o.pos.x,w.cy-o.pos.y,w.cz-o.pos.z)+w.br;if(d>cr)cr=d;}
@@ -212,7 +214,7 @@ function resolveBodies(list){
       if((A.hold&&A.hold.b===B)||(B.hold&&B.hold.b===A)||(A.eatB===B&&A.eatF>=frameNo-1)||(B.eatB===A&&B.eatF>=frameNo-1))continue; // eatB: at a mouthful of it (eating.js dine, v11.487);
       // a hold is a joint (combat.js, v11.92): the jaws are on the body — the two are not pushed apart
       const wa=B.mass/(A.mass+B.mass),wb=A.mass/(A.mass+B.mass);
-      for(const sa of A.shapesW)for(const sb of B.shapesW){
+      for(const sa of A.shapesW)if(!sa.soft)for(const sb of B.shapesW){if(sb.soft)continue;
         const cd=len3(sa.cx-sb.cx,sa.cy-sb.cy,sa.cz-sb.cz);if(cd>sa.br+sb.br)continue;
         segSeg(sa,sb);let nx=CP.ax-CP.bx,ny=CP.ay-CP.by,nz=CP.az-CP.bz;const d=len3(nx,ny,nz),R=sa.r+sb.r;if(d>=R)continue;
         A.cWith=B;B.cWith=A;
@@ -241,7 +243,7 @@ function resolveBodies(list){
 // (SHAPES=1 node test/frames.js, its chains row), every read in simChain, rigSkin and the poses past the shape rule's four.
 function makeChain(n,sign,upx,upy,upz,o){
   o=o||{};return {n:n,sign:sign,pts:new Float32Array((n+1)*3),vel:new Float32Array((n+1)*3),restL:new Float32Array((n+1)*3),L:new Float32Array(n),r:new Float32Array(n),rl:new Float32Array(n),rr:new Float32Array(n),up:[upx,upy,upz],ks:o.ks||50,damp:o.damp||9,cosMax:o.cosMax||0.55,fresh:true,touch:0,lastT:-1,bdx:0,bdy:0,bdz:0,
-    phi:0,ph:0,z:0,ringR:0,curve:0,z0:0,y0:0,kind:0,dz:0,i:0,sp0:0,curl:0,base:0,mouth:false,gone:false,grow:0,rw:null,feel:false,sx:0,sy:0,open:0,aim:0,on:false,pf:null,pl:[0,0,0],wd:1,gw:null,bend:null,of:null,lie:0}; // of: the chain it is part of or hangs from, lie: how far it is laid in a fixed pose (longback.js; kind 4 are its chains)
+    phi:0,ph:0,z:0,ringR:0,curve:0,z0:0,y0:0,kind:0,dz:0,i:0,sp0:0,curl:0,base:0,mouth:false,gone:false,grow:0,rw:null,feel:false,sx:0,sy:0,cy:0,open:0,aim:0,on:false,pf:null,pl:[0,0,0,-1],wd:1,gw:null,bend:null,of:null,lie:0,out:-1,side:1,back:false,hole:null}; // of: the chain it is part of or hangs from; lie, out, side, back, hole: how it lies in its hole (longback.js; kind 4 are its chains)
 }
 // A body behind its head (sign −1: the eel's) bends where its head turned (v11.496; the person, 1 Jan 2027: it "needs to have unguiliform swimming (whatever is where you use your whole body to move) in order to be
 // effective at turning"). Its rest was straight behind the head and its spring drew it there, so a turn swung the whole length round behind the head: a ring 15 m and more across for 9 m of animal. Now the turn stays
@@ -274,7 +276,7 @@ const SWAY=0.5;
 // A ring closed on the jet is held together, not trailed: rig.hold (0..1, the jet pose's ease, creatures_spec.js) is the share of the body's change of
 // velocity its chains take whole, SIM.dv; the turn and the stroke still lag by SWAY. Every other rig's hold is 0, as before.
 const SIM={shapes:[],self:null,ch:null,vx:0,vy:0,vz:0,hold:0,take:0,jump:false,dvx:0,dvy:0,dvz:0,dR:new Float64Array(9)},JOINT_SOFT=0.2; // the joint limit's ramp width in cos: 0.55 -> 0.75 is 57 -> 41 degrees
-const CPT={x:0,y:0,z:0},CHAIN_V=40; // CHAIN_V: m/s a chain's point moves at about its root, at most
+const CPT={x:0,y:0,z:0},CHAIN_V=40,SKIN_V=8; // CHAIN_V: m/s a chain's point moves at about its root, at most; SKIN_V (v11.NNN): one of a whole body in one skin past the way it goes: put against a rock its tail was thrown about by its own joints
 function chainGround(x,z){const ch=SIM.ch;return ch&&x>=ch.x0&&x<ch.x0+CELL&&z>=ch.z0&&z<ch.z0+CELL?ch.h(x,z):groundAt(x,z);}
 function simChain(c,e,s,dt){
   const P=c.pts,V=c.vel,R=c.restL,n=c.n;if(dt<1e-4)return;
@@ -291,6 +293,7 @@ function simChain(c,e,s,dt){
   const gw=c.sign<0||c.feel?0:armGoal(SIM.self,c,e,s,dt),G=gw>0&&c.aim>0?AG.G:null,D=gw>0?c.gw:RW,sw=gw>0&&!c.mouth?armWay(SIM.self.armS):0,damp=lerp(c.damp,Math.max(c.damp,lerp(ARM.damp,ARM.fold.damp,sw)),gw),kd=Math.exp(-damp*dt),ks=lerp(c.ks,Math.max(c.ks,lerp(ARM.ks,ARM.fold.ks,sw)),gw)*dt; // the pose it is drawn to: its anim's, or what the body does with its arms (arms.js, v11.486; to v11.481 every free point went for one point of the prey). A body behind its head (sign −1, the eel's) is not an arm and reaches for nothing (v11.481)
   const Q=simChain.Q||(simChain.Q=new Float32Array(3*40));
   const bvx=SIM.vx,bvy=SIM.vy,bvz=SIM.vz,cy=gw>0?c.mouth?gw:Math.max(c.open,c.aim,sw):0,kw=c.sign<0?1:(1-SWAY)*(1-cy); // the owner's own travel (carried whole) and the share of the rest's motion under it that is carried (v11.80: SWAY of the turn and the stroke is not; a body behind its head keeps the whole of it: its rest lies along the way the head went, still in the water, v11.496)
+  const lay=0.5*c.lie; // v11.NNN: a body laid in its hole (longback.js) goes by the way it lies and is not hauled round it: in a lunge its tail was drawn across the ring like the end of a whip
   const gd=(c.kind===4?1:gw)*dt; // (and a body in one skin all of it, longback.js: pushed ahead by it, its short links folded against each other) the pose is where the body goes this step and the point where it was: an arm at work is drawn to it less the travel, or it stands that far ahead of it (0.45 m at 27 m/s); the anim's own pose is held so still, a hand's breadth at a swim, as it has been tuned to
   let rx=jx,ry=jy,rz=jz; // what its root moved past what it was carried by
   if(cy>0){const T=SIM.dR,ox=e[12]-bvx*dt,oy=e[13]-bvy*dt,oz=e[14]-bvz*dt; // an arm at work turns with the head it is on (v11.486): the ridge shakes its own at up to 18 m/s, and its petals trailed 60° behind it
@@ -300,6 +303,7 @@ function simChain(c,e,s,dt){
     let vx=rvx+(V[i]-rvx)*kd,vy=rvy+(V[i+1]-rvy)*kd,vz=rvz+(V[i+2]-rvz)*kd;
     vx+=(D[i]-P[i]-bvx*gd)*ks;vy+=(D[i+1]-P[i+1]-bvy*gd)*ks;vz+=(D[i+2]-P[i+2]-bvz*gd)*ks;
     let x=P[i]+vx*dt,y=P[i+1]+vy*dt,z=P[i+2]+vz*dt;
+    if(lay>0){x+=(D[i]-x)*lay;y+=(D[i+1]-y)*lay;z+=(D[i+2]-z)*lay;}
     Q[i]=x;Q[i+1]=y;Q[i+2]=z;}
   const k0=c.sign<0?2:1;if(k0===2){Q[3]=RW[3];Q[4]=RW[4];Q[5]=RW[5];} // the first length of a body behind its head is the head's own, and its mouth and eyes are fixed to the frame: it goes with them (v11.496; to v11.489 it lagged, and in a turn the mouth stood beside the head)
   Q[0]=P[0];Q[1]=P[1];Q[2]=P[2];
@@ -329,8 +333,8 @@ function simChain(c,e,s,dt){
     Q[i]=x;Q[i+1]=y;Q[i+2]=z;}};
   contact(true);
   constrain();contact(false);
-  const m=CHAIN_V*dt; // v11.481: the point is held to it and not its velocity alone — the lengths, the joints and the contact move a point too, and nothing capped them
-  for(let k=1;k<=n;k++){const i=k*3;let dx=Q[i]-P[i]-rx,dy=Q[i+1]-P[i+1]-ry,dz=Q[i+2]-P[i+2]-rz;const l=len3(dx,dy,dz);if(l>m){dx*=m/l;dy*=m/l;dz*=m/l;}
+  const own=c.kind===4&&c.of===null,m=(own?SKIN_V:CHAIN_V)*dt; // v11.481: the point is held to it and not its velocity alone — the lengths, the joints and the contact move a point too, and nothing capped them
+  for(let k=1;k<=n;k++){const i=k*3;if(own){rx=RW[i]-RP[i];ry=RW[i+1]-RP[i+1];rz=RW[i+2]-RP[i+2];}let dx=Q[i]-P[i]-rx,dy=Q[i+1]-P[i+1]-ry,dz=Q[i+2]-P[i+2]-rz;const l=len3(dx,dy,dz);if(l>m){dx*=m/l;dy*=m/l;dz*=m/l;}
     dx+=rx;dy+=ry;dz+=rz;V[i]=dx/dt;V[i+1]=dy/dt;V[i+2]=dz/dt;P[i]+=dx;P[i+1]+=dy;P[i+2]+=dz;}
   c.touch=touch;
 }
@@ -394,10 +398,11 @@ function stepRigs(o,near,dt){
    px[0]=ox;px[1]=oy;px[2]=oz;SIM.vx=vx;SIM.vy=vy;SIM.vz=vz;
    const ok=!jumped&&on; // the travel's change since the last step, for a held ring (v11.93.2, simChain): none across a jump or a gap (far LOD, a respawn)
    SIM.dvx=ok?vx-pv[0]:0;SIM.dvy=ok?vy-pv[1]:0;SIM.dvz=ok?vz-pv[2]:0;{const a=len3(SIM.dvx,SIM.dvy,SIM.dvz)/dt;SIM.take=a>ARM.acc?1-ARM.acc/a:0;}pv[0]=vx;pv[1]=vy;pv[2]=vz;pv[3]=jumped?-1:t;}
-  if(o.shapesW)for(const w of o.shapesW)S.push(w);
-  if(near)for(const q of near){if(q===o||!q.shapesW)continue;if(q.pos.distanceTo(o.pos)>o.reach+q.bound+1)continue;for(const w of q.shapesW)S.push(w);}
+  const lk=lkChain(b)!==null; // one body of links passes another's by: each would give way to the other, and neither lie still
+  if(o.shapesW)for(const w of o.shapesW)if(!w.soft)S.push(w);
+  if(near)for(const q of near){if(q===o||!q.shapesW)continue;if(q.pos.distanceTo(o.pos)>o.reach+q.bound+1)continue;for(const w of q.shapesW)if(!w.soft||!lk)S.push(w);}
   armAim(o,e,s,dt); // what it does with its arms this step (arms.js): the prey it takes, the speed it streams them at
-  {const G=AG.G;if(G&&(!near||near.indexOf(G)<0))for(const w of G.shapesW)S.push(w);}
+  {const G=AG.G;if(G&&(!near||near.indexOf(G)<0))for(const w of G.shapesW)if(!w.soft||!lk)S.push(w);}
   let touch=0,at=0;
   for(const rig of b.rigs){SIM.hold=rig.hold||0;if(AG.any&&rig.chains.length&&rig.chains[0].sx===0&&rig.chains[0].sy===0)armSides(rig);for(const c of rig.chains){if(c.kind===4){if(lkStep(c,e,s,dt))continue;}else if(c.sign<0)bodyBend(c,e,s,dt);simChain(c,e,s,dt);touch+=c.touch;if(c.touch&&!c.mouth)at++;}rigSkin(rig,e);}SIM.hold=0;
   if(o.wpn&&o.wpn.rig&&o.wpn.b===b&&o.wpn.ph>0)whipsMet(o,dt); // v11.NNN: a whip at work, and what it came round this step (weapons.js)

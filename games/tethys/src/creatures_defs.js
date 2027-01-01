@@ -137,7 +137,7 @@ const BEHAVE={
   needle:{act:[0.6,0.1,1],rest:'hover',insp:'circle'}, // the trumpetfish's: the ribbons at dawn and dusk
   grazer:{act:[1,0.1,0.4],rest:'floor',herd:true}, // the herd crops by day and lies down on the sand at night; v11.231: one that takes fright takes the herd with it (HERD)
   ridge:{act:[0.35,0.6,1],rest:'slow',insp:'circle',therm:'mixo'}, // the changeover's hunter: a mixotherm that never stops swimming (v11.231: its warm muscles keep it at THERM_F.mixo in the cold of the slope)
-  eel:{act:[0.15,1,0.8],rest:'cover',lie:0.12,insp:'stand',eye:'night',lat:2.6}, // the moray's: in the rubble by day, out at night; it watches from its post rather than circling
+  eel:{act:[0.15,1,0.8],rest:'cover',lie:0.12,insp:'stand',eye:'night',lat:2.6}, // the moray's: by day folded in a gap of the rubble, its face out (v11.NNN, longback.js LKH), out at night; it watches from its post rather than circling
   crusher:{act:[1,0.15,0.6],rest:'cover',insp:'circle'}, // the shell-crusher's (the triggerfish, the wrasse): by day, in a crevice at night
   basker:{rest:'slow',insp:'circle',eye:'deep',bask:true}, // the vents are dark and warm at every hour; v11.231: cooled, it goes back to their warmth to bask (BASK)
   abyssal:{rest:'slow',insp:'circle',eye:'deep',therm:'giga',foray:true}, // below the light; v11.231: a gigantotherm (its bulk holds its warmth), which forays down past its rim (FORAY)
@@ -372,7 +372,7 @@ const VARIETY={
   ridge:{size:[0.85,1.55],old:0.92,morphs:[['type',0.78],['melanic',0.2],['leucistic',0.02]]}, // the black ridge: the open ocean's and the dark water's (the person, 24 Nov 2026), rare in the lit
   hoop:{size:[0.85,1.5],old:0.92,morphs:[['type',0.8],['melanic',0.18],['leucistic',0.02]]}, // 16 m typical, 24 m the oldest (the abyssal, 19 m and to 30 old, takes the young and the typical); dark over the open deep
   abyssal:{size:[0.85,1.6],old:0.92,morphs:[['type',0.9],['erythristic',0.08],['leucistic',0.02]]}, // the deep's red, which is black where it lives
-  eel:{size:[0.8,1.5],old:0.92,morphs:[['type',0.78],['spotted',0.2,'rock'],['leucistic',0.02]]}, // mottled in the weed's cover
+  eel:{size:[0.8,1.5],old:0.92,morphs:[['type',0.78],['spotted',0.2,'rock'],['leucistic',0.02]]}, // mottled in the weed's cover; 7 m typical, 10.5 the oldest (v11.NNN)
   stone:{size:[0.85,1.4],old:0.92,morphs:[['type',0.8],['melanic',0.18],['leucistic',0.02]]}, // dark on the pavement and the crust
   crusher:{size:[0.85,1.45],old:0.92,morphs:[['type',0.82],['banded',0.16],['leucistic',0.02]]},
   // hingeshells: in moult steps

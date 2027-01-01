@@ -183,7 +183,7 @@ function blow(o,by){let dv=RAM.stun*3;if(by&&by.pos){T4.copy(o.pos).sub(by.pos);
 // an opening of radius rho on capsule ci of o: a wound that bleeds. Its rate is a share of the body's blood a second by its area (against the trunk's
 // radius), the part's vessels and the clade's pressure; it clots on the clade's clock, stretched by its size; the burst and the trail follow the rate
 function openWound(o,by,ci,rho,at,vessel){const cl=cladeOf(o),rT=trunkR(o),a=Math.min(4,(rho/rT)*(rho/rT))*(vessel||1)*(BLOOD.press[cl]||1),q=BLOOD.k*a,tau=(BLEED_T[cl]||6)*(1+a/BLOOD.clot);
-  const w={ci:ci,at:worldToLocal(o,at,[0,0,0]),q:q,tau:tau,by:by||null,tT:0};
+  const w={ci:ci,at:worldToPart(o,ci,at,[0,0,0]),q:q,tau:tau,by:by||null,tT:0};
   const W=o.wounds||(o.wounds=[]);W.push(w);if(W.length>BLOOD.max){W.sort((x,y)=>y.q-x.q);W.length=BLOOD.max;}
   o.bleed=(o.bleed||0)+q;o.lastHurt=t;
   bloodBurst(at,clamp(Math.round(q*BLOOD.burst),2,24),cl);hitFx(o,by,at,clamp(q*1500,4,24));
@@ -195,8 +195,8 @@ function killAt(o,by,at,edge,act){const cl=cladeOf(o);bloodBurst(at,16,cl);hitFx
   kill(o,by,false);}
 const WL=[0,0,0],WL2=[0,0,0];
 // how far up capsule ci the point is (0 its tail end, 1 its head's), and whether a bite of that depth there is through to the vitals (the nape from above, or the front)
-function fracAt(o,ci,at){const H=o.b&&o.b.hit&&o.b.hit[ci];if(!H)return 0.5;const z0=Math.min(H.a[2],H.b[2]),z1=Math.max(H.a[2],H.b[2]);return z1>z0+1e-6?clamp((worldToLocal(o,at,WL)[2]-z0)/(z1-z0),0,1):0.5;}
-function opens(o,ci,at,edge,rho,pd,from,atNape){const W=o.shapesW,r=W&&W[ci]?W[ci].r:trunkR(o),H=o.b&&o.b.hit&&o.b.hit[ci],frac=fracAt(o,ci,at),dorsal=!!H&&worldToLocal(o,from||at,WL2)[1]>VITAL.napeY*H.r;
+function fracAt(o,ci,at){const A=o.b&&o.b.hit,H=A&&A[ci];if(!H)return 0.5;let z0=Math.min(H.a[2],H.b[2]),z1=Math.max(H.a[2],H.b[2]);if(H.k0>=0)for(const h of A){z0=Math.min(z0,h.a[2]);z1=Math.max(z1,h.b[2]);} /* on a link: how far up the whole animal */return z1>z0+1e-6?clamp((worldToPart(o,ci,at,WL)[2]-z0)/(z1-z0),0,1):0.5;}
+function opens(o,ci,at,edge,rho,pd,from,atNape){const W=o.shapesW,r=W&&W[ci]?W[ci].r:trunkR(o),H=o.b&&o.b.hit&&o.b.hit[ci],frac=fracAt(o,ci,at),dorsal=!!H&&worldToPart(o,ci,from||at,WL2)[1]>VITAL.napeY*H.r;
   const nape=atNape||(frac>=VITAL.nape0&&frac<=VITAL.nape1&&dorsal);return (nape||frac>=VITAL.front)&&(edge==='point'?pd:rho)>=(nape?VITAL.nape:VITAL.core)*r;}
 // the edge on the body at capsule ci, at the world point `at` (COMBAT.md §10.5): a limb severed or wounded; the trunk or the head opened to the vitals
 // (the kill) or wounded — a wound of area (ρ/r)², and the piece is the biter's. from: where the biter's mouth is (the hold point is on the capsule's
@@ -215,7 +215,7 @@ function severLimb(o,by,ci,pi,at,rho){const W=o.shapesW,r=W&&W[ci]?W[ci].r:trunk
 // a bite in a hold: the holder's edge on the held at the capsule the hold is on. v11.93: through when the verdict's ratio × the saw the shake has worked up (h.k, h.saw)
 // reaches 1; nothing through is a bruise, and false. placed: the body is subdued — arms that have pinned a body have turned it, so their beak is at the nape
 function biteOn(h,placed){const a=h.a,b=h.b;if(b!==player&&!b.alive)return null;if(b===player&&(playerGone()||crvSafe()))return null; /* unhurt (v11.376, creative.js): held and shaken, never opened */
-  const at=h.near&&h.at?h.at:localToWorld(b,h.lb,HP1);
+  const at=h.near&&h.at?h.at:partToWorld(b,h.ci,h.lb,HP1);
   if(b===player&&player.withdrawn){if(a!==player)a.bored++;return false;}
   if(b!==player&&b.def.hp>=1e8){if(a!==player)a.bored++;bruise(b,a,at);return false;}
   const from=localToWorld(a,h.la,HP2);h.k=thruK(a,b,h.ci,h.cover);const thru=h.k*h.saw>=1,atNape=!!placed&&h.kind==='arms';
@@ -280,6 +280,14 @@ function impact(a,b){const ma=massOf(a),mb=massOf(b),k=1/(ma+mb),vx=(a.vel.x*ma+
 // a local point of o's frame in the world, with o's current position (the group's matrix may be a shift behind pos: resolveBodies moves pos)
 function localToWorld(o,l,out){const e=o.g.matrix.elements;out.x=e[0]*l[0]+e[4]*l[1]+e[8]*l[2]+o.pos.x;out.y=e[1]*l[0]+e[5]*l[1]+e[9]*l[2]+o.pos.y;out.z=e[2]*l[0]+e[6]*l[1]+e[10]*l[2]+o.pos.z;return out;}
 function worldToLocal(o,w,out){const e=o.g.matrix.elements,s2=e[0]*e[0]+e[1]*e[1]+e[2]*e[2]||1,wx=w.x-o.pos.x,wy=w.y-o.pos.y,wz=w.z-o.pos.z;out[0]=(e[0]*wx+e[1]*wy+e[2]*wz)/s2;out[1]=(e[4]*wx+e[5]*wy+e[6]*wz)/s2;out[2]=(e[8]*wx+e[9]*wy+e[10]*wz)/s2;return out;}
+// The same for a point of the part its capsule ci is on. On a link of a body in one skin over many (longback.js; the capsule is `soft`) it is kept as it lies with the body straight, and goes where the link goes:
+// what bites an eel by the tail has it by the tail, however it turns. On any other capsule it is the body's own frame
+const PX=new Float64Array(9);
+function partAxes(o,w){const e=o.g.matrix.elements,X=PX;let zx=w.bx-w.ax,zy=w.by-w.ay,zz=w.bz-w.az,l=len3(zx,zy,zz)||1;zx/=l;zy/=l;zz/=l;let i=Math.abs(zx*e[4]+zy*e[5]+zz*e[6])<0.95*len3(e[4],e[5],e[6])?4:8,k=i===8?-1:1,x=(e[i+1]*zz-e[i+2]*zy)*k,y=(e[i+2]*zx-e[i]*zz)*k,z=(e[i]*zy-e[i+1]*zx)*k;l=len3(x,y,z)||1;x/=l;y/=l;z/=l; // x: the body's up × the way the link points; where it points straight up, its back is the head's
+  X[0]=x;X[1]=y;X[2]=z;X[3]=zy*z-zz*y;X[4]=zz*x-zx*z;X[5]=zx*y-zy*x;X[6]=zx;X[7]=zy;X[8]=zz;return len3(e[0],e[1],e[2])||1;}
+function partOf(o,ci){const w=ci>0&&o.shapesW?o.shapesW[ci]:undefined;return w!==undefined&&w.soft?w:null;}
+function partToWorld(o,ci,l,out){const w=partOf(o,ci);if(w===null)return localToWorld(o,l,out);const s=partAxes(o,w),X=PX,a=l[0]*s,b=l[1]*s,c=(l[2]-o.b.hit[ci].b[2])*s;out.x=w.bx+X[0]*a+X[3]*b+X[6]*c;out.y=w.by+X[1]*a+X[4]*b+X[7]*c;out.z=w.bz+X[2]*a+X[5]*b+X[8]*c;return out;}
+function worldToPart(o,ci,p,out){const w=partOf(o,ci);if(w===null)return worldToLocal(o,p,out);const s=partAxes(o,w),X=PX,x=(p.x-w.bx)/s,y=(p.y-w.by)/s,z=(p.z-w.bz)/s;out[0]=X[0]*x+X[1]*y+X[2]*z;out[1]=X[3]*x+X[4]*y+X[5]*z;out[2]=X[6]*x+X[7]*y+X[8]*z+o.b.hit[ci].b[2];return out;}
 // the point on o's body (the axis of the nearest hit capsule) closest to w; o.pos if it has no shapes this frame
 // the point on the skin of o's capsule ci nearest to w
 function nearOn(o,ci,w,out){const c=o.shapesW[ci];edgeGap(w.x,w.y,w.z,w.x,w.y,w.z,c.ax,c.ay,c.az,c.bx,c.by,c.bz);const u=SS.t;out.set(c.ax+(c.bx-c.ax)*u,c.ay+(c.by-c.ay)*u,c.az+(c.bz-c.az)*u);const x=w.x-out.x,y=w.y-out.y,z=w.z-out.z,l=len3(x,y,z);if(l>1e-4){const k=Math.min(c.r,l)/l;out.x+=x*k;out.y+=y*k;out.z+=z*k;}return out;}
@@ -306,9 +314,9 @@ function startHold(a,b,hit,dp,eat){ // hit (v11.NNN, weapons.js WH): where a dra
   freshShapes(a);freshShapes(b);
   const wa=hit?T1.set(hit.x,hit.y,hit.z):localToWorld(a,g.at,T1),claw=hit&&!(dp>=0),wq=claw?nearOn(b,hit.ci,localToWorld(a,g.at,T3),T2):hit?T2.copy(T1):bodyPointNear(b,wa,T2),ci=hit?hit.ci:bpIdx,rW=b.shapesW&&b.shapesW[ci]?b.shapesW[ci].r:0; // the axis point of the nearest capsule, and the surface point toward the mouth (v11.92: the joint is on the skin)
   if(!hit){let dx=wa.x-wq.x,dy=wa.y-wq.y,dz=wa.z-wq.z;const dl=len3(dx,dy,dz);if(dl>1e-4&&rW>0){wq.x+=dx/dl*rW;wq.y+=dy/dl*rW;wq.z+=dz/dl*rW;}}
-  const wb=wq,lb=worldToLocal(b,wb,[0,0,0]),reach0=hit?0:len3(wa.x-wb.x,wa.y-wb.y,wa.z-wb.z); // the gap the grip was taken across (v11.184; the player's too, v11.486: to v11.481 what you took hold of was at your mouth in one frame): the reel draws it in (GRIP reel)
+  const wb=wq,lb=worldToPart(b,ci,wb,[0,0,0]),reach0=hit?0:len3(wa.x-wb.x,wa.y-wb.y,wa.z-wb.z); // the gap the grip was taken across (v11.184; the player's too, v11.486: to v11.481 what you took hold of was at your mouth in one frame): the reel draws it in (GRIP reel)
   const edge=edgeOf(a),cover=coverAt(b,ci); // what the hold is on and what the edge can do there (v11.54; v11.93: the ratio k, the saw the shake works up)
-  const h={a:a,b:b,K:K,kind:g.kind,la:hit?worldToLocal(a,wb,[0,0,0]):g.at.slice(),lb:lb,len:reach0,biteT:K.cd,load:0,pull:0,t:0,ci:ci,edge:edge,cover:cover,k:thruK(a,b,ci,cover),saw:1,thru:'',calm:0,tear:0,swallowT:0,swallowD:0,pinned:false,stingT:stings(b)&&(g.kind==='jaw'||g.kind==='arms')&&massOf(a)<STING.mass*massOf(b)?STING.t:0,placed:false,bit:false,near:!!hit,doom:false,dp:dp===undefined?-1:dp,fix:hit&&b!==player?wpnLay(a,b):null,wpn:claw?a.wpn:null,eat:eat||0,at:V3().copy(hit?wa:wb)}; // the states (v11.55): subdued by the stamina (v11.93) unless the held tears free; a spined slowblood stings the mouth or arms on it
+  const h={a:a,b:b,K:K,kind:g.kind,la:hit?worldToLocal(a,wb,[0,0,0]):g.at.slice(),lb:lb,len:reach0,biteT:K.cd,load:0,pull:0,t:0,ci:ci,edge:edge,cover:cover,k:thruK(a,b,ci,cover),saw:1,thru:'',calm:0,tear:0,swallowT:0,swallowD:0,pinned:false,stingT:stings(b)&&(g.kind==='jaw'||g.kind==='arms')&&massOf(a)<STING.mass*massOf(b)?STING.t:0,placed:false,bit:false,near:!!hit,doom:false,dp:dp===undefined?-1:dp,fix:hit&&b!==player&&partOf(b,ci)===null?wpnLay(a,b):null, /* a link is its own joint: the head turns as it likes */wpn:claw?a.wpn:null,eat:eat||0,at:V3().copy(hit?wa:wb)}; // the states (v11.55): subdued by the stamina (v11.93) unless the held tears free; a spined slowblood stings the mouth or arms on it
   h.thru=thruOf(a,b,ci,cover);
   if(h.fix)b.clasp=true; // in a drawn weapon it keeps the way it lay when it was taken (weapons.js wpnFix), and what carries it along does not turn it
   holds.push(h);a.hold=h;b.held=(b.held||0)+1;impact(a,b);
@@ -355,7 +363,7 @@ function updateHolds(dt){
     if(a!==P){const vm=(a.def.speed||(a.def.lunge||6)*0.3)*0.35,vl=a.vel.length();if(vl>vm)a.vel.multiplyScalar(vm/vl);}
     if(a!==P)holderWork(h,dt,nearP); // the edge's work (v11.93): the shake, the roll, the claws' pull, the swallow's draw — before the joint closes, so the head's swing is what moves the held
     if(nearP){
-      const A=localToWorld(a,h.la,HP1),B=localToWorld(b,h.lb,HP2);
+      const A=localToWorld(a,h.la,HP1),B=partToWorld(b,h.ci,h.lb,HP2);
       let dx=B.x-A.x,dy=B.y-A.y,dz=B.z-A.z;const d=len3(dx,dy,dz);
       if(h.len>0)h.len=Math.max(0,h.len-((K.reel||3)+Math.max(0,h.len-2.5)*6)*dt); // v11.481: what is past 2.5 m is drawn in fast (to v11.480 in one step: the held jumped up to 1.2 m as it was taken) // the reel (v11.184): a grip taken at the limbs' reach draws the held in to the grip's point
       if(d-h.len>3){releaseHold(h);continue;} // something moved one of them (a respawn, a cell line): the hold is gone
@@ -489,7 +497,7 @@ function updateWounds(dt){
   const P=player;
   const drain=(o)=>{const W=o.wounds;if(!W||!W.length){o.bleed=0;return;}let q=0;const cl=cladeOf(o),vis=o.g&&o.g.visible!==false;
     for(let i=W.length-1;i>=0;i--){const w=W[i];o.blood=Math.min(1,(o.blood||0)+w.q*dt);w.q*=Math.exp(-dt/w.tau);if(w.q<1e-4){W.splice(i,1);continue;}q+=w.q;
-      if(vis){w.tT-=dt;if(w.tT<=0){w.tT=clamp(1/(BLOOD.trail*w.q),0.1,2);localToWorld(o,w.at,HP1);bloodBurst(HP1,1,cl,0.15);}}}
+      if(vis){w.tT-=dt;if(w.tT<=0){w.tT=clamp(1/(BLOOD.trail*w.q),0.1,2);partToWorld(o,w.ci,w.at,HP1);bloodBurst(HP1,1,cl,0.15);}}}
     o.bleed=q;if(q>0)o.lastHurt=t;};
   if(!P.dead&&mode==='play')drain(P);else P.bleed=0;
   for(const c of creatures){if(c.alive&&c.wounds)drain(c);}
@@ -545,7 +553,7 @@ function playerGrab(want,dt){
 // the nearest live body (or carcass, if `dead`) within reach and ahead: the bite's rule
 function playerTarget(dead){const P=player;T3.set(0,0,1).applyQuaternion(P.g.quaternion);let best=null,bd=1e9;
   const jaw=gripOf(P)&&gripOf(P).kind==='jaw';
-  const look=(c)=>{T1.copy(c.pos).sub(P.pos);const dd=T1.length();if(jaw){if(dd>4+c.def.size*1.5+P.def.size||!mouthOn(P,c,PLAYER_BITE))return;}else{const reach=Math.max(2.2+c.def.size*0.45,reachOf(P,c));if(dd>reach)return;if(dd>1.2&&T1.dot(T3)/dd<0.2)return;}if(dd<bd){bd=dd;best=c;}}; // v11.92: a jaw's target is what its mouth is on (mouthOn, PLAYER_BITE past it); the arms' is within their reach ahead
+  const look=(c)=>{T1.copy(c.pos).sub(P.pos);let dd=T1.length();if(jaw){if(dd>4+c.def.size*1.5+P.def.size||!mouthOn(P,c,PLAYER_BITE))return;}else{const reach=Math.max(2.2+c.def.size*0.45,reachOf(P,c));if(c.b.hit.length>1&&c.b.hit[1].k0>=0&&dd>0.7*reach&&dd<reach+bodyExt(c).hitL){freshShapes(c);dd=bodyPointNear(c,P.pos,T1).sub(P.pos).length();} /* a long one by whatever part of it is nearest */if(dd>reach)return;if(dd>1.2&&T1.dot(T3)/dd<0.2)return;}if(dd<bd){bd=dd;best=c;}}; // v11.92: a jaw's target is what its mouth is on (mouthOn, PLAYER_BITE past it); the arms' is within their reach ahead
   for(const c of creatures){if(c.alive)look(c);}
   if(dead&&!best)for(const c of carcasses){if(!c.gone&&c.flesh>0)look(c);}
   return best;}

@@ -3968,7 +3968,7 @@ function compile(spec, s, pal, opt) {
   const hooks = [],
     rigs = [],
     hit = F.hit.slice(),
-    hitOwn = hit.map(() => -1), // which part each hit capsule belongs to (−1: the core); the covering is read off it (v11.54, COMBAT.md §2)
+    hitOwn = hit.map(h => h.own ? spec.parts.findIndex(p => p.kind === h.own) : -1), // which part each hit capsule belongs to (−1: the core); the covering is read off it (v11.54, COMBAT.md §2)
     soft = spec.core.kind === 'coilbody' ? new THREE.Group() : null;
   // the shelled ringmouths carry the soft body in its own group so it can withdraw (buildCoil); the shell mesh is added first
   const built = [],
@@ -4118,7 +4118,7 @@ function compile(spec, s, pal, opt) {
   // two bodies touched and pushed apart before a mouth reached the other, and a hold's rope, which stops closing at the contact, held the prey
   // that far off the jaws for good. The mouth sits at F.nose (its default z); a capsule's surface now ends there. The tail end is left alone.
   const hitF = (spec.hit || hit).map(h => {
-    const o = {a: h.a.slice(), b: h.b.slice(), r: h.r};
+    const o = {a: h.a.slice(), b: h.b.slice(), r: h.r, k0: h.k0 === undefined ? -1 : h.k0, k1: h.k1 === undefined ? -1 : h.k1}; // k0, k1: the links it rides (physics.js worldShapes)
     if (F.ride) for (const e of [o.a, o.b]) {const d = F.ride(e[2]); e[1] += d[0]; e[2] += d[1];} // a bent body's capsules ride it (v11.246)
     if (isFinite(F.nose)) { if (o.a[2] + o.r > F.nose) o.a[2] = F.nose - o.r; if (o.b[2] + o.r > F.nose) o.b[2] = F.nose - o.r; }
     return o;
@@ -5493,7 +5493,6 @@ const SPECS = {
       {kind: 'mouth', style: 'wedges', z: 0.8, r: 0.28, len: 0.335, n: 6, edge: 'cut', kk: 0.7, pulse: true},
       {kind: 'tail', style: 'lashes', n: 3, len: 2.45, w: 0.1, segs: 5}
     ],
-    hit: [{a: [0, 0, 0], b: [0, 0, 0.75], r: 0.36}],
     behaviour: {role: 'hunter'}
   },
   // slowbloods, platebacks: the torpid floor ambush (buildStone) — a plated lump the colour of its floor, eight thick mouth tentacles
