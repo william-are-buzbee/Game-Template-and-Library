@@ -82,15 +82,15 @@ function labBuild() {
     if(!b){labCap.innerHTML = '<i>the build failed: ' + String(e.message).replace(/</g, '&lt;') + '</i>';
     return;}
   }
-  b.owner = {b: b, pos: b.g.position, grab: null, reach: 0, shapesW: null};
+  b.owner = {b: b, pos: b.g.position, grab: null, reach: 0, shapesW: null, armG: 0, armS: 0, armF: false};
   const size = lab.v.size || 2,
-    floor = !!(lab.v.behaviour && lab.v.behaviour.floor);
+    floor = !!(lab.v.behaviour && lab.v.behaviour.floor), fd = DEFS[lab.v.id], clear = fd && fd.clear !== undefined ? fd.clear * size / fd.size : size * 0.35; // a kind's own height over the floor, as in the world (v11.478)
   lab.floor = floor;
   if (lab.from === 'play') {
     lab.o.y = Math.max(groundAt(lab.o.x, lab.o.z) + size * 0.4, Math.min(lab.o.y, TIDE - 1 - size * 0.4));
   } else if (LAB_STAGE.open) lab.o.set(LAB_STAGE.x, LAB_STAGE.y, LAB_STAGE.z); // v11.252: in open water, a floor animal too (nothing under it to stand on)
   else {
-    lab.o.set(STAGE.x, floor ? floor0 + size * 0.35 : clamp(floor0 + 4.5 + size * 0.5, floor0 + 3, TIDE - 2 - size * 0.4), STAGE.z);
+    lab.o.set(STAGE.x, floor ? floor0 + clear : clamp(floor0 + 4.5 + size * 0.5, floor0 + 3, TIDE - 2 - size * 0.4), STAGE.z);
   }
   b.g.position.copy(lab.o);
   castOn(b.g);
@@ -386,7 +386,7 @@ function labPanelHTML() {
     h += '<div class="swatches">';
     for (const k in pal) {
       const c = pal[k];
-      if (!Array.isArray(c)) continue;
+      if (!Array.isArray(c) || k === 'eye') continue; // every animal's eye is black (v11.480)
       const hex = '#' + [0, 1, 2].map(i => ('0' + Math.round(clamp(c[i], 0, 1) * 255).toString(16)).slice(-2)).join('');
       h += '<label class="sw"><input type="color" data-coat="' + k + '" value="' + hex + '"><span>' + k + '</span></label>';
     }

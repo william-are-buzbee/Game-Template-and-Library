@@ -71,9 +71,18 @@ async function mixOnce(pw,name){ // one place's whole mix: a page of its own, so
       choose(0,V3(a.x,a.y,a.z),a.yaw,0);
       const step=n=>{for(let i=0;i<n;i++){if(a.hold){player.pos.y=a.y;player.vel.y=0;}window.__step(1);}};
       let k=0,quiet=0;for(;k<600&&quiet<20;k++){const n=gens;step(1);quiet=gens===n?quiet+1:0;}step(150); // streamed in and settled, as test/gpu.js stands
-      const ch=await bnMix(BN_MIX,BN_PRE,dt=>step(Math.round(dt*60)));await bench.out('mix_'+a.name+'.wav',ch,BN_SR);
-      return {mode:mode,above:wasAbove===true,depth:TIDE-player.pos.y};},Object.assign({name},a));
+      // v11.484: with no animal about. All of them are dealt from one random sequence, so whatever changes the world changes who swims past, and one
+      // ridge 37 m off (3 dB on the forest's mix) failed a change that had touched no sound. A place's mix is the place's; who passes is held below
+      const empty=()=>{for(const c of creatures.slice())removeCreature(c);schools.length=0;};
+      empty();const ch=await bnMix(BN_MIX,BN_PRE,dt=>{step(Math.round(dt*60));empty();});await bench.out('mix_'+a.name+'.wav',ch,BN_SR);
+      // and one that does pass: a ridge at 4 m/s, 37 m and then 74 m off, its wash at the ear as audio.js 18 has it (silent in air), and gone with it
+      const pass=d=>{const P=player,x=P.pos.x+d,c=spawn(chunkAt(P.pos.x,P.pos.z),'ridge',V3(x,P.pos.y,P.pos.z),mulberry(3),{ent:-1});updateDisturbers.N6=[c];c.pos.set(x,P.pos.y,P.pos.z);c.vel.set(4,0,0);auTick(AU_DT,P,true);const e=AU.bodies.find(b=>b.c===c),r=e?[e.a,e.g]:[0,0];removeCreature(c);updateDisturbers.N6=[];auTick(AU_DT,P,true);return r.concat(Math.max(...AU.bodies.map(b=>b.a)));};
+      const near=pass(37),far=pass(74);
+      return {near,far,bed:AU_K.bed,mode:mode,above:wasAbove===true,depth:TIDE-player.pos.y};},Object.assign({name},a));
     if(r.mode!=='play'||r.above!==!!a.above)throw new Error(name+': not the place it says ('+r.mode+', the camera '+(r.above?'above':'under')+' the water)');
+    const [na,ng,n0]=r.near,[fa,fg,f0]=r.far,want=a.above?0:0.45*Math.pow(9/8,1.5)*0.8,heard=Math.abs(na-want*r.bed)<0.02&&Math.abs(fa-na)<1e-6&&n0===0&&f0===0&&(a.above?ng===0:ng>fg*1.3&&fg>0);
+    console.log((heard?'  ok   ':'  FAIL ')+name+': a ridge passing at 4 m/s '+(a.above?'under the water is not heard in air':'is heard, '+na.toFixed(2)+' at its body, '+ng.toFixed(3)+' at the ear from 37 m and '+fg.toFixed(3)+' from 74, and not once it is gone'));
+    if(!heard){console.log('       '+JSON.stringify([r.near,r.far,want*r.bed]));process.exitCode=1;}
     takes.set('mix_'+name,{group:'mix',what:a.what});
     if(P.errs.length)throw new Error('page errors at '+name+': '+P.errs.slice(0,3).join(' | '));}
   finally{clearTimeout(kill);await P.close().catch(()=>{});}}
