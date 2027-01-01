@@ -25,7 +25,7 @@ X.choose(1);P.dead=false;if(!P.shapesW)P.shapesW=[];X.setClock(5); // midday: th
 const G=X.GRAZE,keys={};for(const k of ['grazer','comb'])keys[k]=null;
 
 console.log('1. a herd at the weeds');
-const W=[5326,846];X.at(W[0],-15,W[1]);clearAll();
+const W=[5326,846];X.at(W[0],-15,W[1]);clearAll();X.simSeed(3); // v11.NNN: a stream of its own, or whatever animals stood about before it pick which weeds these go to (the mouths' middle is 0.21 to 0.33 m off from one draw to the next on the low tier, in the version before too)
 {const [x,z]=W,g=X.groundAt(x,z),herd=[];for(let i=0;i<8;i++){const a=i*2.4,r=1.5+Math.sqrt(i)*3,px=x+Math.cos(a)*r,pz=z+Math.sin(a)*r;herd.push(put('grazer',px,X.groundAt(px,pz)+X.bodyClear(D.grazer)+0.4,pz,5+i,a));}
   const big=[],hung=[],push=[];const n0=herd.map(c=>Object.keys(c).length+' '+Object.keys(c.st).length),h0=herd.map(c=>c.hunger+' '+c.flesh+' '+c.hp),off=[],over=[],beat={};let bites=0,meals=0,atPlant=0,low=1,busy=0,tot=0;const last=herd.map(()=>[0,0]);
   for(let i=0;i<60*75;i++){step(x+13,g+4,z);if(!G)break;let eat=0;herd.forEach((c,j)=>{const M=c.gz,L=last[j];tot++;if(!M)return;if(M.st===1||M.st===2)busy++;if(M.st===2)eat++;

@@ -39,6 +39,24 @@
 
 **What did not change.** The other 42 kinds are the same face for face in two poses, and by the calculator.
 
-**Tests.** `test/arrow.js`, new: the body and its cups, the squeeze, the arms at rest and at a prey (links that keep their length, an elbow that bends one way, both clasps on the skin), one arm lost, saved, loaded and grown back, and a save from before. Changed to ask the same of the new body: TESTS
+**Tests.** `test/arrow.js`, new: the body and its cups, the squeeze, the arms at rest and at a prey (links that keep their length, an elbow that bends one way, both clasps on the skin), one arm lost, saved, loaded and grown back, and a save from before. Changed to ask the same of the new body:
 
-COST
+- `eyes.js`: an eye is 0.032 of the body's length at least; the arrow's are 0.028, for it alone and with the reason beside it: eight of them, drawn so, and picked so.
+- `arms.js`: each scene where one animal takes another has random numbers of its own, so that what one does cannot move the next; the limits for arms wound round the arrow go by its girth, 0.19 m for 0.26; and they are looked at six steps later on so thin a prey.
+- `weapons.js`: the arrow on a barb that is not thrown off by a hard turn is the old one of 210 kg, kept in `test/oldarrow.js`. It was never the turn: the old body was thrown because the test's stand-in hull had no faces, and the water stopped it at once. With its real hull neither is thrown.
+- `player.js`, `plumb.js`, `ringmouths.js`: the new numbers. The dive is driven for six seconds for four, which also has the coilshell come to the line it is asked to stop at (it had not); the pack's prey stands three metres past what an arrow takes on at sight.
+- `eating.js`, `rest.js`: two checks that went by what had been drawn before them, the surf's wave and which ploughs are on the slope, have a time and a stream of their own. The ploughs' was at its limit: four of ten draws fail it in the version before too.
+- `creator.js`: the arms as single pieces are asked of the squid as well, which is a save's body still.
+
+**Cost**, against the version before, on a crowded machine:
+
+| | before | now | |
+|---|---|---|---|
+| eight arrows near, µs of CPU a frame, best of three runs | 640 | 791 | noise: 842 and 880 to 815 and 1,092 in the other two |
+| creatures' work a frame at the forest, ms | 1.484 | 1.430 | ×0.96 |
+| every kind's build, again, ms | 5.8 | 6.1 | ×1.05 (the arrow 0.11 to 0.17) |
+| a cell at the forest, the atoll, the platform, ms | 164, 130, 72 | 172, 136, 74 | ×1.05, ×1.05, ×1.03 |
+| what the GPU is asked at ten places: draws, triangles | 259, 1.65M at the forest | 250, 1.66M | within 6% at all ten |
+| sent to its buffers a frame, no animals about | 57 to 80 KB | 66 to 88 KB | ×1.11 to ×1.15 |
+
+The last is the one that is worse by more than a tenth: 8.8 KB a frame for an arrow close by, yours included, whose two jointed arms and four short ones have 1,230 corners to send where eight plain arms had 864. `test/gpu.json` is counted again for it. (At the coast it fell, 112 KB to 87: an upload of 133 KB that used to come in one of the frames counted comes in another.)

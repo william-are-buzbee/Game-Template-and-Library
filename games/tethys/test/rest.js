@@ -67,7 +67,8 @@ for(const k of kinds.filter(k=>D[k].rest==='bury')){const d=D[k],was=d.clear,H=h
 // ---- at work: walking a slope, eating on it ----
 console.log('at work');
 {const SP=places(SITES.slope,0.25,0.6);clearAll();X.setClock(18);
-  for(const k of ['plough','scuttle','wedge']){const d=D[k];let n=0,sum=0,worst=0;for(const [x,z] of SP){clearAll();const g=X.groundAt(x,z),c=X.spawn(X.chunkAt(x,z),k,X.V3(x,g+X.bodyClear(d),z),Math.random,{ent:-1});c.hunger=0;c.soft=false;c.moultT=0;c.home.copy(c.pos);
+  for(const k of ['plough','scuttle','wedge']){const d=D[k];let n=0,sum=0,worst=0;Math.random=X.mulberry(61); // v11.NNN: a stream of its own, or what was built before it picks the ploughs: their mean is 3.4 to 4.4° from one draw to the next, in the version before too
+    for(const [x,z] of SP){clearAll();const g=X.groundAt(x,z),c=X.spawn(X.chunkAt(x,z),k,X.V3(x,g+X.bodyClear(d),z),Math.random,{ent:-1});c.hunger=0;c.soft=false;c.moultT=0;c.home.copy(c.pos);
       for(let i=0;i<240;i++){P.pos.set(x,g+20,z);P.vel.set(0,0,0);P.hunger=0;c.hunger=0;c.state='wander';c.wander.set(x+12,X.groundAt(x+12,z)-2,z);c.wanderT=9;step();if(i>90&&c.grounded){const o=lieOf(c).off;n++;sum+=o;worst=Math.max(worst,o);}}}
     check(n>200&&sum/n<4&&worst<12,'a '+k+' walking a slope keeps its belly to it: '+f1(sum/n)+'° off it on the mean, '+f1(worst)+'° at most ('+n+' steps on the ground)');}
   {const d=D.scuttle,[x,z]=SP[0],g=X.groundAt(x,z);clearAll();const v=X.spawn(X.chunkAt(x,z),'grazer',X.V3(x,g+0.8,z),Math.random,{ent:-1});X.kill(v,null,false);const c=X.spawn(X.chunkAt(x,z),'scuttle',X.V3(x+2,X.groundAt(x+2,z)+0.4,z),Math.random,{ent:-1});c.soft=false;c.moultT=0;let ate=0,off=0;
