@@ -276,7 +276,7 @@ const SWAY=0.5;
 // velocity its chains take whole, SIM.dv; the turn and the stroke still lag by SWAY. Every other rig's hold is 0, as before.
 const SIM={shapes:[],self:null,ch:null,vx:0,vy:0,vz:0,hold:0,take:0,jump:false,dvx:0,dvy:0,dvz:0,dR:new Float64Array(9)},JOINT_SOFT=0.2; // the joint limit's ramp width in cos: 0.55 -> 0.75 is 57 -> 41 degrees
 const CPT={x:0,y:0,z:0},CHAIN_V=40; // CHAIN_V: m/s a chain's point moves at about its root, at most
-function chainGround(x,z,y){const ch=SIM.ch;return ch&&x>=ch.x0&&x<ch.x0+CELL&&z>=ch.z0&&z<ch.z0+CELL?CC.on?ccStand(x,z,y,ch.h(x,z)):ch.h(x,z):floorAt(x,z,y);}
+function chainGround(x,z,y){const ch=SIM.ch;return ch&&x>=ch.x0&&x<ch.x0+CELL&&z>=ch.z0&&z<ch.z0+CELL?CC.on?ccStand(x,z,y,ch.h(x,z)+ogUp(x,z)):ch.h(x,z)+ogUp(x,z):floorAt(x,z,y);}
 function simChain(c,e,s,dt){
   const P=c.pts,V=c.vel,R=c.restL,n=c.n;if(dt<1e-4)return;
   // rest in world; the rest's own velocity (the body moving, the swim pose) is what the drag is measured against, so a

@@ -19,9 +19,9 @@ function cellOf(v){return Math.floor((v+HALF)/CELL);}
 // lookup — every creature, every chain point outside its own cell, the player five times, the audio rays, the snow — and it
 // allocated a string on each call. The range check is not optional: i=1,j=-1 would alias onto cell (0,15) in a flat array.
 function chunkAt(x,z){return chunks.get(ckey(cellOf(x),cellOf(z)));} // the loaded cell under (x, z), or undefined (only loaded cells are in the table: no bounds to test)
-function groundAt(x,z){const ch=chunkAt(x,z),h=ch?ch.h(x,z):sampleH(x,z);return CC.on&&x>CC_B[0]&&x<CC_B[2]&&z>CC_B[1]&&z<CC_B[3]?Math.max(h,ccFloor(x,z)):h;} // v11.NNN: a column's top is ground (region.js ccFloor)
+function groundAt(x,z){const ch=chunkAt(x,z),h=(ch?ch.h(x,z):sampleH(x,z))+ogUp(x,z);return CC.on&&x>CC_B[0]&&x<CC_B[2]&&z>CC_B[1]&&z<CC_B[3]?Math.max(h,ccFloor(x,z)):h;} // v11.NNN: a column's top is ground (region.js ccFloor), and so is a rust garden's crust (garden.js ogUp)
 // the ground under a body at height y: a column's top only when it is no more than a step over its middle. Over that the column is a wall, which solidPush keeps it out of (columns.js ccBody), and a body that brushed one would else be set on the cliff's top
-function floorAt(x,z,y){const ch=chunkAt(x,z);return ccStand(x,z,y,ch?ch.h(x,z):sampleH(x,z));}
+function floorAt(x,z,y){const ch=chunkAt(x,z);return ccStand(x,z,y,(ch?ch.h(x,z):sampleH(x,z))+ogUp(x,z));}
 function ccStand(x,z,y,h){if(!CC.on||x<CC_B[0]||x>CC_B[2]||z<CC_B[1]||z>CC_B[3])return h;const t=ccFloor(x,z,y);return t>h&&t<=y+CC_STEP?t:h;}
 // hOut(ch,x,z): the ground for *placing* a thing from a cell being built — the cell's own grid inside it, sample() beyond its
 // edge. ch.h clamps at the grid edge, so a probe that reaches past a cell line reads the edge vertex again and every settleOn

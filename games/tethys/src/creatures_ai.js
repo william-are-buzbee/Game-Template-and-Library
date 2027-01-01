@@ -43,7 +43,7 @@ function layEggs(ch,e,ei,n,rng){
   const kind=e.kind,D=DEFS[kind],EK=ecoOf(kind);let at=null;const adults=[];for(const o of ch.creatures)if(o.alive&&o.ent===ei&&!o.def.juv)adults.push(o);
   if(adults.length){const a=adults[Math.floor(rng()*adults.length)];at=V3(a.pos.x+(rng()-0.5)*8,0,a.pos.z+(rng()-0.5)*8);}
   else{at=chunkPoint(ch,rng,e.env,!!e.land);if(!at)return 0;}
-  const h=ch.h(at.x,at.z);if(!e.land&&h>-4)return 0;at.y=h;if(solidPush(at,0.6,null,ch))return 0;
+  const h=ch.h(at.x,at.z);if(!e.land&&h>-4)return 0;at.y=h+ogUp(at.x,at.z);if(solidPush(at,0.6,null,ch))return 0;
   const sz=0.12*Math.pow(D.size,0.6),m=new THREE.Mesh(eggGeo(specOfKind(kind)?specOfKind(kind).clade:'hingeshells'),MATT);m.position.copy(at);m.scale.setScalar(sz);m.rotation.y=rng()*TAU;scene.add(m);
   const egg={mesh:m,pos:at,ent:ei,e:e,kind:kind,chunk:ch,n:n,n0:n,t:ECO.hatch*Math.pow(EK.mass,0.25)*DAY_S*(0.8+0.4*rng()),flesh:n*sz*sz*sz*40,flesh0:n*sz*sz*sz*40,gone:false,def:{size:sz*2},egg:true};
   eggs.push(egg);ch.eggs.push(egg);POP.laid+=n;return n;
