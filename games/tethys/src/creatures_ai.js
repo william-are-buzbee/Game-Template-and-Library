@@ -541,7 +541,9 @@ function chaseStam(c,dt){const S=STAMINA[cladeOf(c)]||STAMINA.slowbloods;c.stam=
 // The strike as the only hunt (HINGE; PLANET: "they cannot undulate … burst and coast, poor turning, explosive grabs. None of them wins a chase; the
 // terror is the strike"): a hingeshell hunter (DEFS.hinge: it strikes) has no sprint (CHASE), and gives up a hunt in which it has begun no strike for
 // HINGE.chase s, or that HINGE.misses strikes have missed — it closes and strikes, or lets the prey go
-const HINGE={chase:8,misses:2};
+// v11.NNN: the eight seconds are since it last gained HINGE.gain m on its prey. At the speeds of their new bodies a hose comes up on a darter by 0.6 m/s and has 7 to 9 m to make up: it was let go
+// with two metres to go, in 3 of 16 starts (the person, 1 January 2027: "The slower hunting sounds perfect … As long as the prey can't get away, we're good")
+const HINGE={chase:8,misses:2,gain:1};
 // The den (DEN; PLANET: "dens in the rock"; Earth: the lobster's and the crayfish's den, kept for weeks and run to): a hingeshell that rests in cover
 // (DEFS.dens) keeps the first cover it finds as its den and goes back to it to rest while it is within DEN.r m (past that, the next cover it finds); a
 // grazer with a den bolts for it at a threat it cannot freeze out when the den is within DEN.flee m and not toward the threat, and clamps in it; in its
@@ -887,7 +889,7 @@ function updateHunter(c,dt){
     // the chase (v11.26): a burst — the hunter runs at chaseK times its speed for the first seconds and tires to a cruise — and it gives up a
     // pursuit that has run ECO_CHASE seconds without a bite (a real pursuit is short; prey with a flee speed at its hunter's cruise outran
     // every hunter for good before this, and no hunt in the game ever ended in a meal). The clock stops while it has hold of the prey (v11.31)
-    if(!c.hold){c.chaseT=(c.chaseT||0)+dt;chaseStam(c,dt);}const chaseK=(1+(CHASE[cladeOf(c)]||0))*stamK(c); // v11.231 (CHASE): the sprint while its stamina lasts, the player's chase too — to v11.230 1 after the player, 1 + 0.6 × smooth(6, 2, chaseT) after the rest
+    if(!c.hold){c.chaseT=(c.chaseT||0)+dt;chaseStam(c,dt);if(d.hinge&&(c.chaseT<=dt*1.5||!(dist>c.gapMin-HINGE.gain))){c.gapMin=dist;c.chaseT=Math.min(c.chaseT,dt);}}const chaseK=(1+(CHASE[cladeOf(c)]||0))*stamK(c); // v11.231 (CHASE): the sprint while its stamina lasts, the player's chase too — to v11.230 1 after the player, 1 + 0.6 × smooth(6, 2, chaseT) after the rest
     const lost=!tg||(tg!==player&&!tg.alive)||ashore||dist>(bleeding(tg)?Math.max(d.detect*1.6,SMELL_R*1.2):d.detect*1.6)||(tg===player&&(playerGone()||(player.inkT>0&&dist>3.5)))||c.bored>2||c.pos.distanceTo(c.home)>(d.home||30)*1.9||(tg!==player&&c.chaseT>ECO_CHASE)||(!c.hold&&stamOf(c)<=CHASE.give&&dist>reachOf(c,tg)*2)||(!!d.bask&&c.therm<BASK.go*BASK.quit)||(!!d.hinge&&!c.hold&&(c.chaseT>HINGE.chase||c.missN>=HINGE.misses))||c.coil>2&&lkTied(c,tg); // v11.231: spent (CHASE.give), or a basker cooled (BASK); v11.232: a hingeshell's strike not begun, or missed (HINGE)
     if(lost){dropTarget(c,d.cool||4);}
     else if(c.hold){c.vel.multiplyScalar(1-1.5*dt);c.biteT-=dt;c.grab=c.b.rigs?tg:null;c.commitT=0;c.coastT=0;c.strikeT=0;c.tellT=0;} // holding (v11.92, COMBAT.md §10.4): the pair drifts as one and the holder does not seek into a body it already has (that was the orbit); the bites, the shake, the roll and the claws' pull are the hold's (combat.js updateHolds, holderWork, v11.93)
