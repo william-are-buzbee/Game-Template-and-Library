@@ -285,7 +285,7 @@ body.crvcam #compass,body.crvcam #biome{opacity:0!important}
 <div id="holdline"><i></i></div>
 <canvas id="spark" class="layer"></canvas>
 <div id="stats"></div>
-<script>window.TETHYS_BUILD={v:"v11.502",wh:"60cc2f48416b164e"};</script>
+<script>window.TETHYS_BUILD={v:"v11.502",wh:"4196610dfffbdc57"};</script>
 <script>
 // loader.js — the page's loader, in tethys.html only, outside the game's bundle and before it: three.js and the world cache fetched side by side, then the
 // game. Since v11.215 (three.js-ready) three.js is loaded as a module — every release after r160 is only that — with import(); its exports are copied onto
@@ -21074,7 +21074,7 @@ function camFrame(dt){ // the camera, once a frame (v11.210, step.js): not stepp
   // and the water's own things (updateAtmosphere): the fog and the surface's look are decided per fragment, so the camera itself is no longer
   // nudged or held clear of the water — it goes where the player takes it, and at the line the view is half air, half water.
   camSide(P,T2,dt);
-  applyCam();if(P.fp)camera.position.copy(T2);else{const o=P.camO;if(FX.steady&&cf)camera.position.addScaledVector(fwd,-arm).addScaledVector(UP,lift).sub(o);o.set(0,lift,0).addScaledVector(fwd,-arm);P.camF=true; /* v11.502 (steady): by how much the look has moved the camera's place about the body, all of it at once; what is eased is the following. Eased both ways, a brisk turn (180 degrees in a second) slid the animal 20 to 27 degrees off the middle of the screen */solidPush(T2,0.6,null,null,true);camera.position.lerp(T2,1-Math.exp(-8*dt));camClear(camera.position);if(P.nudgeT>0&&P.nudgeD&&FX.camFx)camera.position.addScaledVector(P.nudgeD,P.nudgeT*2.0);}
+  applyCam();if(P.fp)camera.position.copy(T2);else{const o=P.camO;if(FX.steady&&cf)camera.position.addScaledVector(o.sub(fwd),arm);o.copy(fwd);P.camF=true; /* v11.502 (steady): by how much the look has turned the camera about the body since the last frame (camO: the heading then), all of it at once; what is eased is the following, and a longer or shorter arm. Eased both ways, a brisk turn (180 degrees in a second) slid the animal 20 to 27 degrees off the middle of the screen */solidPush(T2,0.6,null,null,true);camera.position.lerp(T2,1-Math.exp(-8*dt));camClear(camera.position);if(P.nudgeT>0&&P.nudgeD&&FX.camFx)camera.position.addScaledVector(P.nudgeD,P.nudgeT*2.0);}
   if(P.hurtT>0&&FX.camFx){camera.position.x+=rnd(-1,1)*P.hurtT*0.3;camera.position.y+=rnd(-1,1)*P.hurtT*0.3;} // v11.80: the effects list's `camera shake` covers the three camera effects (the shake, the nudge, the fov kick)
   // The look is the heading's, dipped by a constant (v11.80). Until here it was a lookAt at the *body*, from a camera position that lags it: any
   // sideways move of the animal swung the camera after it — a alone rolled the view 3° off the heading with the mouse untouched, and rocking a and d
@@ -29577,7 +29577,7 @@ function loop(now){
   if(pick.on&&!pick.live)stepAcc=0;else if(!CRV.still)stepAcc=Math.min(stepAcc+dt,SIM_STEP*SIM_STEP_MAX);while(stepAcc>=SIM_STEP-1e-9){lerpSnap();simStep(SIM_STEP);simSteps++;stepAcc-=SIM_STEP;}if(stepAcc<0)stepAcc=0;labClock(); // the sim (v11.210, step.js): as many whole steps as the frame's time holds (then the lab's stage pins the light's hour, labClock), at most SIM_STEP_MAX
   physMs=performance.now()-p0;const x0=performance.now();
   {const a=stepAcc/SIM_STEP,tr=pick.on&&!pick.live?t:t-(1-a)*SIM_STEP;timeU.value=tr;FOG_TC[0]=tr;tideU.value=TIDE;tideRU.value=tideRate(clockH);tintU.value.x=TIDE;FOG_W[0]=TIDE; // the shaders' clock at the drawing's moment; the tide's uniforms (FOG_W[0]: the fog chunk's copy, v11.32 — the daylight curve measures depth from it)
-   lerpApply(a);siFrame();if(mode==='play')camFrame(dt);else camNearSet(CAM_NEAR.min);} // the drawing between the last two steps (step.js), the far schools' instances from it (creatures_ai.js), the camera from the body as drawn (player.js)
+   lerpApply(a);siFrame();if(mode==='play')camFrame(dt);else{player.camF=false;camNearSet(CAM_NEAR.min);}} // the drawing between the last two steps (step.js), the far schools' instances from it (creatures_ai.js), the camera from the body as drawn (player.js); out of play it forgets which way it looked (camF), or the next animal's first frame would be turned from the last one's
   updateDisturbers(dt);if(FX.snow)updatePlankton(dt);updateInks(dt);updateSplashes(dt);updateBlood(dt);updateDebris(dt);updateSparks(dt);updateFlush(dt); // what is only seen: the plants pushed aside, the snow, ink, splashes, blood, debris, sparks, the flush of a hit (combat.js, v11.31)
   updateAtmosphere(dt);updateSurface();const s0=performance.now();
   camera.updateMatrixWorld();updateFogCamera();cullChunks(dt);cullFar();assignLights();updateShadow();updateShadowS(dt);updateAudio(dt);const h0=performance.now(); // the shadow map's box and casters (v11.23): after everything has moved; the sound (v11.14) last, with the camera where it is
