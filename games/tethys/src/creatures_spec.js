@@ -2497,7 +2497,7 @@ const PARTS = {
       } else if (st0 === 'net') {
         const cw = ctx.clock(p.f0, 0);
         anim = (t, spd, st) => {
-          ringPose(rig, st.jet && p.jet ? p.s1 : p.s0 + p.wob * Math.sin(t * p.wf), p.a0, cw(t, 0));
+          ringPose(rig, st.jet && p.jet ? p.s1 : p.s0 + p.wob * Math.sin(t * p.wf) - (p.s0 + 0.04) * (st.w0 || 0), p.a0, cw(t, 0)); // w0 (v11.496, straining.js): the net drawn shut, to be wiped at the beak
         };
       } else if (st0 === 'hang')
         anim = (t, spd, st, B) => {
@@ -2747,6 +2747,7 @@ const PARTS = {
         // test/frames.js's census `chains`). phi is the copy's angle, the mirror's side in sxs; the phase drawn from SIMR as the ring's arms draw
         // theirs, so a body's petals moved onto appendages leave the sim's draws as they were (v11.257)
         c.phi = th; c.ph = SIMR() * TAU; c.z = p.z; c.ringR = 0; c.curve = 0; c.z0 = 0; c.y0 = 0; c.kind = 3; c.dz = dz; c.i = j; c.sp0 = 0;
+        c.feel = job === 'feel';
         if (job === 'feed') c.mouth = true; // drawn to the struck point inside the mouth's cone (physics.js), as the petals are
         sxs.push(sx);
         for (let k = 0; k < n; k++) {
@@ -3806,7 +3807,7 @@ const PARTS = {
           const tw = clamp((st.turn || 0) * COMB_LAG.yaw, -COMB_LAG.max, COMB_LAG.max),
             aw = clamp((st.acc || 0) * COMB_LAG.acc, -COMB_LAG.max, COMB_LAG.max);
           for (const c of combs) {
-            c.C.rotation.x = -0.15 + 0.25 * Math.sin(t * 0.5) + aw;
+            c.C.rotation.x = -0.15 + 0.25 * Math.sin(t * 0.5) + aw + Math.max(1.75 * ((c.sx > 0 ? st.w0 : st.w1) || 0), 1.3 * (st.sv || 0)); // v11.496 (straining.js): folded back under the head to be wiped, and stowed there where there is nothing to strain
             c.C.rotation.y = c.sx * (0.1 + 0.15 * Math.sin(t * 0.5 + 1)) - tw;
           }
         }
@@ -3882,6 +3883,11 @@ function paramOf(owner,key,p,F){const d=PARTS[owner]||CORES[owner],q=d&&d.params
   if(q.x&&F){const qb=bandOf(q,F,p),mul=q.k==='len'||q.k==='z'?F.L:1;o.b=qb.b;o.x=qb.x;o.lo=qb.x[0]*mul;o.hi=qb.x[1]*mul;o.b0=qb.b[0]*mul;o.b1=qb.b[1]*mul;}
   return o;}
 function paramsOf(owner,p,F){return (PARTS[owner]?paramsFor(owner,p.style):Object.keys(CORES[owner].params)).map(k=>paramOf(owner,k,p,F));}
+// Where each part's faces lie in the body's one mesh, taken before its merge (v11.487; eating.js takes a body apart by it): the triangles before each piece, and how many pieces
+// are the core's. On a playing tape the pieces have no faces to count (parts.js LAZY_G), so the count is recorded with the merges and handed back
+function cutRanges(P,nCore){const T=GEO_TAPE;if(T!==null&&T.play){const r=T.list[T.i++];if(!r||!r.cut)throw new Error('the build tape: entry '+(T.i-1)+' is not a part count');return r.cut;}
+  const off=new Int32Array(P.length+1);for(let i=0;i<P.length;i++){const g=P[i].g,n=g.index?g.index.count:g.attributes.position?g.attributes.position.count:0;off[i+1]=off[i]+Math.floor(n/3);}
+  const cut={off:off,core:nCore};if(T!==null)T.list.push({cut:cut});return cut;}
 // ---------- compile ----------
 // spec → {g, anim, hit, rigs}: the same object every hand builder returns. s: the build scale (spec.s by default); pal: the palette
 // (the spec's coat by default — a PAL key, or the palette itself). The static parts of the core and the parts merge into one body
@@ -3964,6 +3970,7 @@ function compile(spec, s, pal, opt) {
   g.scale.setScalar(s); // before the seat: it reads the scale (SEAT.near is metres)
   const held = rigs.slice(), roots = seatParts(P, nCore, built, rigs, spec.parts.map(p => p.kind), g, own); // every piece on the body (v11.251): the floating pulled in, the arms' roots found; a chain body's onto its head, which they ride (v11.478)
   if (roots) {seatRoots(held, roots); for (const rig of held) rigRest(rig);}
+  const cut = cutRanges(P, nCore); // where each piece's faces will lie in the body's one mesh (v11.487, eating.js: a dead body is eaten part by part)
   const split = !!(opt && opt.split) && !F.finish; // the lab: every part's static geometry as its own mesh, so a part can be lit up under the cursor (not on a chain body: its parts ride the root segment)
   let body;
   if (F.finish) {
@@ -4077,7 +4084,7 @@ function compile(spec, s, pal, opt) {
     if (isFinite(F.nose)) { if (o.a[2] + o.r > F.nose) o.a[2] = F.nose - o.r; if (o.b[2] + o.r > F.nose) o.b[2] = F.nose - o.r; }
     return o;
   });
-  return {g: g, anim: anim, rigs: rigs, hit: hitF, hitOwn: hitOwn, built: built, F: F, grip: grip, edge: edge, cover: cover, gape: gape * s, pat: pat, frame: bf, body: body}; // frame, body (v11.53): the secondary motion scales and rolls the frame (fx.js bodyPose)
+  return {g: g, anim: anim, rigs: rigs, hit: hitF, hitOwn: hitOwn, built: built, F: F, grip: grip, edge: edge, cover: cover, gape: gape * s, pat: pat, frame: bf, body: body, cut: cut}; // frame, body (v11.53): the secondary motion scales and rolls the frame (fx.js bodyPose)
 }
 // A spec with every part's defaults filled and its styles resolved, without touching the given object.
 function fillSpec(spec) {

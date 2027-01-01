@@ -1,0 +1,100 @@
+// test/rest.js — how the animals lie down and how a strike ends (v11.481; BEHAVIOUR.md §2b; the person, 31 Dec 2026: animals "laying face down in the dirt on the ground. Maybe that's a sleeping
+// animation? Or a bug?" — a bug). Every kind that rests on the floor (read off DEFS: cover, floor, bury, and the ones that sit), at an hour it rests at — the day's and the night's — on
+// the flat and on a slope: it lies along the ground under its own length, its nose out of it (the buried ones' level with the rest of them), and it neither turns nor moves in a jump as
+// it lies down or gets up. A walker's belly follows the slope it walks and a scavenger's the ground it eats on. The chains: no point faster than CHAIN_V about its root in a strike, and
+// the eel's tail stays behind its head. A strike's end: the head's turn a step. The bite that kills: held CLAMP s first. The camera out of the lash. Both tiers. `node test/rest.js`.
+'use strict';
+const fs=require('fs'),path=require('path');
+const ROOT=path.join(__dirname,'..');
+const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
+let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
+js+='\nglobal.__rs={CK,REST,DEFS,awakeOf,bodyClear,solidPush,spawn,removeCreature,creatures,schools,holds,releaseHold,dropTarget,player,choose,V3,groundAt,cellOf,chunkAt,mulberry,camera,camFrame,kill,'
+  +'updateCreatures,updateSchools,updatePlayer,finishPlayer,updateStates,get bodies(){return bodies;},get mode(){return mode;},at(x,y,z){player.pos.set(x,y,z);cellsAround();},get t(){return t;},setT(v){t=v;},'
+  +'setClock(h){clockH=h;TIDE=tideAt(h);clockTick();}};';
+const tmp=path.join(require('os').tmpdir(),'tethys_rest_'+process.pid+'.js');fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
+process.env.PICK='0';require('./stub.js');require(tmp);fs.unlinkSync(tmp);
+const X=global.__rs,P=X.player,D=X.DEFS,PL=require('./places.js'),dt=1/60,DEG=180/Math.PI;let fails=0;
+Math.random=X.mulberry(61);
+function check(ok,msg){if(!ok){fails++;console.error('  FAIL '+msg);}else console.log('  ok   '+msg);}
+const cl=v=>Math.max(-1,Math.min(1,v)),F=X.V3(),U=X.V3(),f1=v=>v.toFixed(1),f2=v=>v.toFixed(2);
+const fwd=c=>F.set(0,0,1).applyQuaternion(c.g.quaternion),qa=q=>[q.x,q.y,q.z,q.w],turned=(q,p)=>2*Math.acos(cl(Math.abs(q.x*p[0]+q.y*p[1]+q.z*p[2]+q.w*p[3])))*DEG;
+function step(){X.setT(X.t+dt);if(X.mode==='play')X.updatePlayer(dt);X.updateSchools(dt);X.updateCreatures(dt);if(X.mode==='play')X.finishPlayer(dt,X.bodies);X.updateStates(dt);}
+function clearAll(){for(const h of X.holds.slice())X.releaseHold(h);for(const c of X.creatures.slice())X.removeCreature(c);X.schools.length=0;}
+X.choose(1);P.dead=false;
+
+// ---- the places: six on the flat (test/places.js arena), six on a slope of 14 to 31° over 8 m, clear of anything solid ----
+function places(at,lo,hi){const g=X.groundAt,out=[];X.at(at[0],-30,at[1]);
+  for(let r=0;r<115&&out.length<6;r+=3)for(let a=0;a<6.28&&out.length<6;a+=0.5){const x=at[0]+Math.cos(a+r)*r,z=at[1]+Math.sin(a+r)*r,h=g(x,z);if(h>-6)continue;
+    const s=Math.hypot(g(x+4,z)-g(x-4,z),g(x,z+4)-g(x,z-4))/8,s2=Math.hypot(g(x+1,z)-g(x-1,z),g(x,z+1)-g(x,z-1))/2;if(s<lo||s>hi||Math.abs(s2-s)>0.2)continue;
+    if(X.solidPush(X.V3(x,h+1.5,z),3,null,null,true)||out.some(p=>Math.hypot(p[0]-x,p[1]-z)<10))continue;out.push([x,z,s]);}return out;}
+const SITES={flat:PL.arena,slope:[-18720,9950]}; // the slope: the mouth of the first bay, 700 m off its beach (PL.tidewood), −115 to −147 m
+// the kinds: what rests on the floor, and what sits on it
+const kinds=Object.keys(D).filter(k=>['cover','floor','bury'].includes(D[k].rest)||D[k].role==='trap'||(D[k].role==='ambush'&&!D[k].upright&&!D[k].hang));
+const hours=k=>{const d=D[k],out={};if(!d.rest)return {day:4,night:18};for(let h=0;h<90;h+=0.5){X.setClock(h);const w=X.CK.sun>0.3?'day':X.CK.sun<-0.3?'night':null;if(w&&out[w]===undefined&&X.awakeOf(d)<X.REST.on-0.02)out[w]=h;}return out;};
+const wakes=k=>{for(let h=0;h<90;h+=0.5){X.setClock(h);if(X.awakeOf(D[k])>X.REST.off+0.1)return h;}return -1;};
+// the slope from the tail to the nose under a body headed (hx, hz)
+function lieOf(c){const s=c.g.scale.x,B=c.b.F,a=Math.max(0.5,B.nose*s),e=Math.max(0.5,-B.tail*s);fwd(c);const l=Math.hypot(F.x,F.z)||1,hx=F.x/l,hz=F.z/l,x=c.pos.x,z=c.pos.z,g=X.groundAt;
+  const gf=(g(x+hx*a,z+hz*a)-g(x-hx*e,z-hz*e))/(a+e),off=Math.abs(Math.asin(cl(F.y))-Math.atan(gf))*DEG,b=Math.max(0.4,c.def.size*0.35),gs=(g(x+hz*b,z-hx*b)-g(x-hz*b,z+hx*b))/(2*b);U.set(0,1,0).applyQuaternion(c.g.quaternion);
+  const n=Math.hypot(1,gf,gs),roll=Math.acos(cl((U.y-U.x*(gf*hx+gs*hz)-U.z*(gf*hz-gs*hx))/n))*DEG; // its back against the ground's own normal, over its length and a third of it to each side
+  return {off:off,roll:roll,nose:c.pos.y+F.y*a-g(x+F.x*a,z+F.z*a),mid:c.pos.y-g(x,z)};}
+// how much of the drawn hull (not the legs, not the far mesh) is over the ground, as a share of its height: a level body's
+function shows(c){let hull=null;c.g.traverse(o=>{if(!hull&&o.isMesh&&o.geometry&&o.geometry.attributes.position.count>100)hull=o.geometry.attributes.position;});let lo=9,hi=-9;for(let i=1;i<hull.array.length;i+=3){lo=Math.min(lo,hull.array[i]);hi=Math.max(hi,hull.array[i]);}
+  const s=c.g.scale.x,y=c.pos.y-X.groundAt(c.pos.x,c.pos.z);return (y+hi*s)/((hi-lo)*s);}
+console.log('lying down and getting up');
+for(const site of ['flat','slope']){const SP=places(SITES[site],site==='flat'?0:0.25,site==='flat'?0.08:0.6);
+  check(SP.length>=4,SP.length+' places '+(site==='flat'?'on the flat':'on a slope of '+SP.map(p=>f1(Math.atan(p[2])*DEG)).join(', ')+'°'));
+  for(const k of kinds){const d=D[k],H=hours(k);for(const w of Object.keys(H)){clearAll();X.setClock(H[w]);const L=[];
+      SP.forEach(([x,z],i)=>{const g=X.groundAt(x,z),sits=!d.rest,c=X.spawn(X.chunkAt(x,z),k,X.V3(x,g+(sits?X.bodyClear(d):1.5+d.size*0.4),z),Math.random,{ent:-1});c.hunger=0;c.soft=false;c.moultT=0;c.home.set(x,g+X.bodyClear(d),z);
+        if(sits)c.state='sit';else c.vel.set(Math.cos(i*2.4)*0.6,0,Math.sin(i*2.4)*0.6);if(d.dens)c.den=X.V3(x,g+X.bodyClear(d),z);L.push({c:c,q:qa(c.g.quaternion),p:0,t:0,j:0});});
+      const run=s=>{for(let i=0;i<s*60;i++){P.pos.set(SP[0][0],X.groundAt(SP[0][0],SP[0][1])+40,SP[0][1]);P.vel.set(0,0,0);P.hunger=0;for(const o of L)o.c.hunger=0;step();
+          for(const o of L){const c=o.c;if(!c.alive)continue;o.t=Math.max(o.t,turned(c.g.quaternion,o.q));const ov=c.pos.y-X.groundAt(c.pos.x,c.pos.z);const up=Math.abs(ov-o.p)-Math.abs(c.vel.y)*dt;if(i>1&&!(up>0.05&&X.solidPush(X.V3(c.pos.x,c.pos.y,c.pos.z),d.size*1.05,null,null,true)))o.j=Math.max(o.j,up);o.q=qa(c.g.quaternion);o.p=ov;}}};
+      let ran=0;do{run(6);ran+=6;}while(ran<150&&L.some(o=>o.c.alive&&!['rest','sit'].includes(o.c.state)||o.c.vel.length()>0.03||o.c.pos.y-X.groundAt(o.c.pos.x,o.c.pos.z)>X.bodyClear(d)+0.15));run(3);const R=L.filter(o=>o.c.alive&&(o.c.state==='rest'||o.c.state==='sit')),m={off:0,roll:0,nose:9,dip:0};for(const o of R){const q=lieOf(o.c);m.off=Math.max(m.off,q.off);m.roll=Math.max(m.roll,q.roll);m.nose=Math.min(m.nose,q.nose);m.dip=Math.max(m.dip,q.mid-q.nose);}
+      const T0=Math.max(...L.map(o=>o.t)),J0=Math.max(...L.map(o=>o.j));for(const o of L){o.t=0;o.j=0;}
+      const buried=d.rest==='bury'||d.role==='trap';
+      check(R.length>=L.length-1&&m.off<3&&m.roll<5&&(buried?m.dip<0.9:m.nose>0.05),k+' by '+w+' on the '+site+': '+R.length+' of '+L.length+' lying, '+f1(m.off)+'° off the ground along it and '+f1(m.roll)+'° across at most, the nose '+(buried?f2(m.dip)+' m under its middle at most':f2(m.nose)+' m over it at least'));
+      if(d.rest){const up=wakes(k);if(up>=0){X.setClock(up);run(5);}const T1=Math.max(...L.map(o=>o.t)),J1=Math.max(...L.map(o=>o.j)),cap=Math.max(3,1.6*d.turn*DEG*dt); // a body's own turn rate and half as much again (creatures_ai.js TURN_CAP), or 3°
+        // a nose or a tail swung into a rock is put back out of it in one step (physics.js bodyPush): not the lying down's, so not counted where something solid is in the body's reach
+        check(T0<cap&&T1<cap&&J0<0.08&&J1<0.08,'   it turns by '+f1(T0)+'° a step lying down and '+f1(T1)+'° getting up at most (its rate '+f1(d.turn*DEG*dt)+'°), and moves by '+f2(J0)+' and '+f2(J1)+' m up or down past its own velocity');}}}}
+
+// ---- buried: its back and its eyes out of the sand, by its own height and not by how high it stands (the person's scuttle stands 24 cm up here, 2 on its feet) ----
+console.log('buried');
+for(const k of kinds.filter(k=>D[k].rest==='bury')){const d=D[k],was=d.clear,H=hours(k),h=H.day!==undefined?H.day:H.night;for(const clear of [was,0.02]){d.clear=clear;clearAll();X.setClock(h);const L=[];
+    for(const [x,z] of places(PL.arena,0,0.08)){const c=X.spawn(X.chunkAt(x,z),k,X.V3(x,X.groundAt(x,z)+X.bodyClear(d),z),Math.random,{ent:-1});c.hunger=0;c.soft=false;c.moultT=0;L.push(c);}
+    for(let i=0;i<60*12;i++){P.pos.set(PL.arena[0],X.groundAt(PL.arena[0],PL.arena[1])+30,PL.arena[1]);P.vel.set(0,0,0);P.hunger=0;for(const c of L)c.hunger=0;step();}
+    const R=L.filter(c=>c.alive&&c.state==='rest'),q=R.map(shows),lo=Math.min(...q),hi=Math.max(...q),head=Math.min(...R.map(c=>c.pos.y-X.groundAt(c.pos.x,c.pos.z)+(c.b.F.hy+c.b.F.ht)*c.g.scale.x)); // the top of its head: the eyes stand on it
+    check(R.length>=L.length-1&&lo>0.15&&hi<0.55&&head>0,'a '+k+' that stands '+Math.round(X.bodyClear(d)*100)+' cm over the ground, buried: '+Math.round(lo*100)+' to '+Math.round(hi*100)+'% of its height shows, and its head by '+f1(head*100)+' cm ('+R.length+')');}d.clear=was;}
+
+// ---- at work: walking a slope, eating on it ----
+console.log('at work');
+{const SP=places(SITES.slope,0.25,0.6);clearAll();X.setClock(18);
+  for(const k of ['plough','scuttle','wedge']){const d=D[k];let n=0,sum=0,worst=0;for(const [x,z] of SP){clearAll();const g=X.groundAt(x,z),c=X.spawn(X.chunkAt(x,z),k,X.V3(x,g+X.bodyClear(d),z),Math.random,{ent:-1});c.hunger=0;c.soft=false;c.moultT=0;c.home.copy(c.pos);
+      for(let i=0;i<240;i++){P.pos.set(x,g+20,z);P.vel.set(0,0,0);P.hunger=0;c.hunger=0;c.state='wander';c.wander.set(x+12,X.groundAt(x+12,z)-2,z);c.wanderT=9;step();if(i>90&&c.grounded){const o=lieOf(c).off;n++;sum+=o;worst=Math.max(worst,o);}}}
+    check(n>200&&sum/n<4&&worst<12,'a '+k+' walking a slope keeps its belly to it: '+f1(sum/n)+'° off it on the mean, '+f1(worst)+'° at most ('+n+' steps on the ground)');}
+  {const d=D.scuttle,[x,z]=SP[0],g=X.groundAt(x,z);clearAll();const v=X.spawn(X.chunkAt(x,z),'grazer',X.V3(x,g+0.8,z),Math.random,{ent:-1});X.kill(v,null,false);const c=X.spawn(X.chunkAt(x,z),'scuttle',X.V3(x+2,X.groundAt(x+2,z)+0.4,z),Math.random,{ent:-1});c.soft=false;c.moultT=0;let ate=0,off=0;
+    for(let i=0;i<600;i++){P.pos.set(x,g+20,z);P.vel.set(0,0,0);P.hunger=0;c.hunger=0.9;step();if(c.face&&c.scav&&c.vel.length()<0.1&&c.grounded&&i>400){ate++;off=Math.max(off,lieOf(c).off);}}
+    check(ate>30&&off<6,'a scuttle eating at a carcass stands on the ground it eats on: '+f1(off)+'° off it at most in '+ate+' steps');}}
+
+// ---- the strikes: the chains, the end, the hold, the camera ----
+console.log('the strikes');
+{const [px,pz]=PL.arena,py=-24;X.at(px,py,pz);X.setClock(18);
+  const R={};for(const k of ['eel','lash','sickle','ridge','great','ortho']){const r=R[k]={tip:0,ahead:0,bend:0,end:0,ends:0,hold:[],str:0,n:0};
+    for(let q=0;q<5;q++){clearAll();const a=q*1.4,d=D[k];P.dead=false;P.cause='';P.blood=0;P.bleed=0;P.wounds=null;P.eaten=0;P.stam=1;P.held=0;P.hold=null;P.grab=null;P.pos.set(px,py,pz);P.vel.set(0,0,0);P.yaw=P.byaw=0;
+      const c=X.spawn(X.chunkAt(px,pz),k,X.V3(px+Math.cos(a)*(10+d.size),py+1,pz+Math.sin(a)*(10+d.size)),Math.random,{ent:-1});c.cool=0;c.soft=false;c.moultT=0;let pq=qa(c.g.quaternion),was=false,had=null,end=0,held=0;const pts=new Map(),ax=X.V3();
+      for(let i=0;i<60*14;i++){c.hunger=0.95;P.hunger=0;if(k==='ortho'&&!c.hold&&(c.state==='wander'||c.state==='inspect'||c.state==='ring')){c.state='chase';c.target=P;} // v11.493: one ortho by itself only looks (test/orthos.js); here it is its strike that is measured, so it is set on
+        if(!c.hold){P.pos.set(px,py,pz);P.vel.set(0,0,0);if(q>2&&was)P.pos.addScaledVector(ax.set(Math.cos(a+1.57),0,Math.sin(a+1.57)),(6+d.size)*(q>3?1:-1));} // still in the first three, so that it is taken; in the last two it is gone to the side as the strike comes, so that it is missed
+        step();const str=c.commitT>0||c.strikeT>0,tr=turned(c.g.quaternion,pq);pq=qa(c.g.quaternion);if(str){r.str++;end=0;}else if(was)end=1;was=str;
+        if(end>0&&!c.hold&&!had){r.end=Math.max(r.end,tr);if(end===1)r.ends++;if(end++>30)end=0;}had=c.hold;
+        if(c.b.rigs&&c.lod===0)for(const g of c.b.rigs)for(const h of g.chains){const o=pts.get(h);if(o&&o.i===i-1)for(let m=1;m<=h.n;m++){const v=Math.hypot(h.pts[m*3]-o.p[m*3]-h.pts[0]+o.p[0],h.pts[m*3+1]-o.p[m*3+1]-h.pts[1]+o.p[1],h.pts[m*3+2]-o.p[m*3+2]-h.pts[2]+o.p[2])/dt;if(v>r.tip)r.tip=v;}pts.set(h,{i:i,p:h.pts.slice()});}
+        if(k==='eel'&&c.lod===0&&str){const h=c.b.rigs[0].chains[0],e=h.n*3;fwd(c);const y=(h.pts[e]-c.pos.x)*F.x+(h.pts[e+1]-c.pos.y)*F.y+(h.pts[e+2]-c.pos.z)*F.z,L=Math.hypot(h.pts[e]-c.pos.x,h.pts[e+1]-c.pos.y,h.pts[e+2]-c.pos.z);r.n++;if(y>-0.5*L)r.ahead++;r.bend=Math.max(r.bend,Math.sqrt(Math.max(0,L*L-y*y)));}
+        if(c.hold&&c.hold.b===P)held++;if(P.cause){r.hold.push(held*dt);break;}}}}
+  for(const k of ['eel','lash','ridge','great','ortho'])check(R[k].str>10&&R[k].tip<41,'the '+k+'\'s chains: no point past 40 m/s about its root in '+R[k].str+' steps of its strikes ('+f1(R[k].tip)+')');
+  check(R.eel.n>20&&R.eel.ahead===0&&R.eel.bend>0.3,'the eel\'s tail stays behind its head in its lunge (ahead of it in '+R.eel.ahead+' of '+R.eel.n+' steps) and beats: its tip '+f1(R.eel.bend)+' m to the side at most');
+  for(const k of ['lash','sickle','eel','ridge','great','ortho'])check(R[k].ends>0&&R[k].end<Math.max(3,1.6*D[k].turn*DEG*dt),'the '+k+'\'s head after a strike turns by '+f1(R[k].end)+'° a step at most, '+R[k].ends+' strikes that took nothing');
+  for(const k of ['ridge','great','ortho'])check(R[k].hold.length>=2&&R[k].hold.every(v=>v>0.75&&v<1.4),'the '+k+' has hold of the finback before it kills it, '+R[k].hold.map(f2).join(', ')+' s ('+R[k].hold.length+' of 5 killed)');
+  // the camera with a hunter where it would stand: out of its body
+  const inside=c=>{const s=X.camera.position;for(const w of c.shapesW||[]){const ex=w.bx-w.ax,ey=w.by-w.ay,ez=w.bz-w.az,l=ex*ex+ey*ey+ez*ez||1e-9,u=Math.max(0,Math.min(1,((s.x-w.ax)*ex+(s.y-w.ay)*ey+(s.z-w.az)*ez)/l));if(Math.hypot(s.x-w.ax-ex*u,s.y-w.ay-ey*u,s.z-w.az-ez*u)<w.r)return true;}return false;};
+  const still=n=>{for(let i=0;i<n;i++){P.pos.set(px,py,pz);P.vel.set(0,0,0);P.hunger=0;step();X.camFrame(dt);}},say=[];let bad=0,was=0;P.dead=false;P.cause='';P.blood=0;P.wounds=null;P.held=0;P.hold=null;
+  for(const k of ['lash','great','ortho','crusher']){clearAll();still(90);const Q=X.camera.position.clone(),c=X.spawn(X.chunkAt(px,pz),k,Q.clone(),Math.random,{ent:-1});let n=0;
+    for(let i=0;i<90;i++){c.pos.copy(Q);c.vel.set(0,0,0);c.hunger=0;c.cool=9;c.target=null;c.state='wander';still(1);if(i===0&&c.shapesW)was++;if(i>=45&&inside(c))n++;}bad+=n;say.push(k+' '+n);}
+  check(was===4&&bad===0,'the camera stands out of a hunter that comes to where it stood: inside it for '+say.join(', ')+' of 45 frames');}
+console.log(fails?fails+' FAILED':'rest: ok');process.exit(fails?1:0);

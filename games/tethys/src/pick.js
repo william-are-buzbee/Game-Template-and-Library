@@ -33,7 +33,7 @@ function pickEnter(){
   pickClock();hazeSnap=true;eyeSnap=true;snapMed=true;hzFirst();const S=pickSplit(),B=pick.B;pick.begin=false;
   const rank=r=>['sea','air','land'].indexOf(pickStation(r.id));S.main.sort((a,b)=>rank(a)-rank(b)); // the names in the camera's order: the swimmers, the flyer, the walker
   for(const r of S.main){const d=DEFS[r.id];let b;try{b=d.build();}catch(e){console.warn('pick: '+r.id+': '+e.message);continue;}
-    b.owner={b:b,pos:b.g.position,grab:null,reach:0,shapesW:null};castOn(b.g);scene.add(b.g);
+    b.owner={b:b,pos:b.g.position,grab:null,reach:0,shapesW:null,armG:0,armS:0,armF:false};castOn(b.g);scene.add(b.g);
     B.push({r:r,b:b,d:d,st:pickStation(r.id),R:Math.max(0.5,zooRadius(b.g)),ph:B.length*2.1,foot:pickFoot(b),off:0,x:0,y:0,z:0,f:0,fly:FOUNDER_ALSO[r.id]?wingQ({k:0,amp:0.1,on:true}):undefined});}
   mfoundersEl.innerHTML='<div id="pkrow">'+B.map((o,i)=>'<div class="pk" id="pk'+i+'" data-id="'+escH(o.r.id)+'"><b>'+escH(o.r.name||o.r.id)+'</b></div>').join('')+'</div><div id="pkline"></div><div id="pkgo" data-go="1">begin</div><div id="pkany" data-go="any">or somewhere at random</div>'+
     (S.seen.length?'<div id="pkseen"><span class="mdim">also seen</span>'+S.seen.map(r=>'<i data-id="'+escH(r.id)+'">'+escH(r.name||r.id)+'</i>').join('')+'</div>':'');

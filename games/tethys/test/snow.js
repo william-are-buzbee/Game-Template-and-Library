@@ -17,6 +17,9 @@ js+='\nglobal.__sn={set:(x,y,z)=>{player.pos.set(x,y,z);player.vel.set(0,0,0);ca
   'ground:(x,z)=>groundAt(x,z),tide:()=>TIDE,n:()=>PN_SN,'+
   'stats:()=>{const o={live:0,kinds:[0,0,0,0,0,0],alpha:0,size:0,fall:0,nan:0,ymin:1e9,ymax:-1e9};for(let i=0;i<PN_SN;i++){const x=pp[i*3],y=pp[i*3+1],z=pp[i*3+2];if(x!==x||y!==y||z!==z)o.nan++;if(pk[i]===255||pk[i]===254)continue;o.live++;o.kinds[pk[i]]++;o.alpha+=ps[i*2+1];o.size+=ps[i*2];o.fall+=SN_K[pk[i]].fall;if(y<o.ymin)o.ymin=y;if(y>o.ymax)o.ymax=y;}'+
   'if(o.live){o.alpha/=o.live;o.size/=o.live;o.fall/=o.live;}o.share=o.live/PN_SN;return o;},'+
+  // v11.481: the share over n refreshes of every point, the cloud alone run where the camera is, on a stream of its own (the rest of the run's draws are not moved)
+  'mean:n=>{const R=Math.random;let s=99,m=0;Math.random=()=>{s=(s+0x6D2B79F5)>>>0;let q=s;q=Math.imul(q^(q>>>15),q|1);q^=q+Math.imul(q^(q>>>7),q|61);return ((q^(q>>>14))>>>0)/4294967296;};'+
+  'for(let k=0;k<n;k++){for(let f=0;f<=SN_REF;f++)updatePlankton(1/60);m+=__sn.stats().share/n;}Math.random=R;return m;},'+
   'W:(x,y,z)=>{snowSeed(0,x,y,z);const w=[];let W=0;for(let k=0;k<6;k++){w.push(+snowW(k,0,y).toFixed(3));W+=w[k];}return {W:+W.toFixed(3),w:w};}};';
 // v11.236: the light at the snow's points by the shader's sum over its uniforms, against the ground's from three's lights (below)
 function snowLit(){const f=(dx,dy,dz,D)=>{const u=Math.max(0,1-Math.sqrt(dx*dx+dy*dy+dz*dz)/D);return u*u;},lum=(r,g,b)=>0.2126*r+0.7152*g+0.0722*b;
@@ -53,8 +56,8 @@ const sites=[
   {name:'mid-water over the deep',x:PL.deep[0],z:PL.deep[1],y:-110},
   {name:'the deep floor: the nepheloid layer',x:PL.deep[0],z:PL.deep[1],dy:3},
   {name:'the deep, 60 m over the same floor',x:PL.deep[0],z:PL.deep[1],dy:60},
-  {name:'the old chemocline\'s depth over the abyssal floor',x:PL.abyss[0],z:PL.abyss[1],y:-450}, // v11.96: no chemocline but a basin's (DEEP §2) — the column checks there is no plate and no black flakes; over the pit (struck v11.95) to v11.94
-  {name:'40 m above it',x:PL.abyss[0],z:PL.abyss[1],y:-410},
+  {name:'the old chemocline\'s depth over the abyssal floor',x:PL.abyss[0],z:PL.abyss[1],y:-450,many:24}, // v11.96: no chemocline but a basin's (DEEP §2) — the column checks there is no plate and no black flakes; over the pit (struck v11.95) to v11.94
+  {name:'40 m above it',x:PL.abyss[0],z:PL.abyss[1],y:-410,many:24},
   {name:'70 m below it, in the oxygen minimum',x:PL.abyss[0],z:PL.abyss[1],y:-520},
   {name:'the front ring at the break (v11.82)',x:PL.ring[0],z:PL.ring[1],y:-20}, // the vent field's site went with ours' fissure (v11.280): its sulfide grains wait for a generated vent
   {name:'past the break beside it, the same depth',x:PL.beside[0],z:PL.beside[1],y:-20},
@@ -62,7 +65,7 @@ const sites=[
   {name:'the same column at 140',x:PL.flank[0],z:PL.flank[1],y:-140}];
 for(const s of sites){
   const g=__sn.ground(s.x,s.z),y=s.y!==undefined?s.y:g+s.dy;__sn.set(s.x,y,s.z);__step(400); // six refreshes round every point
-  const S=__sn.stats(),W=__sn.W(s.x+3,y,s.z+3);s.S=S;s.W=W;
+  const S=__sn.stats(),W=__sn.W(s.x+3,y,s.z+3);s.S=S;s.W=W;if(s.many)s.mean=__sn.mean(s.many);
   const mix=S.kinds.map((n,k)=>n?KN[k]+' '+(100*n/S.live).toFixed(0)+'%':'').filter(Boolean).join('  ');
   console.log('  '+s.name+'  y '+y.toFixed(0)+' (floor '+g.toFixed(0)+', depth '+(__sn.tide()-y).toFixed(0)+')\n    live '+(100*S.share).toFixed(0)+'% of '+__sn.n()+'  W '+W.W+' ['+W.w.join(' ')+']  alpha '+S.alpha.toFixed(2)+'  size '+S.size.toFixed(2)+'  fall '+(S.fall*100).toFixed(1)+' cm/s\n    '+(mix||'nothing'));
   ok(S.nan===0,'no NaN in a position');
@@ -75,7 +78,9 @@ ok(sh(sites[6],3)===0&&sh(sites[7],3)===0,'no bubbles in the mid-water or the de
 ok(sites[5].W.w[1]>sites[6].W.w[1],'the thermocline holds more floc than the water under it ('+sites[5].W.w[1]+' vs '+sites[6].W.w[1]+'; by the weight since v11.82: the live kind is the field\'s now and its share moves)');
 ok(sites[7].W.w[2]>sites[7].W.w[1]&&sh(sites[7],2)>0.2,'the nepheloid layer over the deep mud is silt (the layer '+sites[7].W.w[2]+' vs floc '+sites[7].W.w[1]+'; the box '+(100*sh(sites[7],2)).toFixed(0)+'%)');
 ok(sites[7].S.share>sites[8].S.share,'the bed is denser than 60 m over it ('+(100*sites[7].S.share).toFixed(0)+'% vs '+(100*sites[8].S.share).toFixed(0)+'%)');
-ok(sites[9].S.share<=sites[10].S.share*1.15,'no plate at -450 out of a basin: no denser than 40 m above it ('+(100*sites[9].S.share).toFixed(0)+'% vs '+(100*sites[10].S.share).toFixed(0)+'%; v11.96 — the plate is a basin\'s now)');
+// v11.481: over 24 refreshes. One is 1,350 points of which an eighth are live, so its share is out by 0.9% either way and the 15% (1.8%) of slack was 1.3 of the
+// pair's deviations: about one stream of random numbers in ten failed it with nothing changed in the water (#124, and again when v11.481 moved the animals' draws)
+ok(sites[9].mean<=sites[10].mean*1.15,'no plate at -450 out of a basin: no denser than 40 m above it ('+(100*sites[9].mean).toFixed(1)+'% vs '+(100*sites[10].mean).toFixed(1)+'% over 24 refreshes; v11.96 — the plate is a basin\'s now)');
 ok(sh(sites[11],4)===0&&sh(sites[9],4)===0,'no black flakes in the oxygen minimum out of a basin (v11.96: they fall only under a basin\'s chemocline)');
 ok(sh(sites[10],4)===0&&sh(sites[6],4)===0,'no black flakes in oxic water away from a vent');
 ok(sites[11].W.W<=sites[10].W.W,'the snow thins with depth through the minimum (the column\'s weight '+sites[11].W.W+' at -520 vs '+sites[10].W.W+' at -410)'); // v11.28: by the column's weight, not the cloud's share — over the pit the site is 34 m off the bed and the nepheloid layer is in the box; the void, 280 m over its floor, is a flank now

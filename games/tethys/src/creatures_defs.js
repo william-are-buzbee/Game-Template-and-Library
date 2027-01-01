@@ -114,7 +114,9 @@ for(const k in DEFS)if(SPECS[k])defPhysics(DEFS[k],SPECS[k]);
 // sifters, the swarms) and what has no brain to keep hours with (the drifters). rest: what it does outside its hours — 'cover' against a rock,
 // a stalk or a structure's foot (creatures_ai.js coverSpot; the open floor where there is none), 'floor' lying on the open floor, 'bury' sunk into the
 // sand, 'hover' held in the water near home, 'slow' cruising on at a fraction of its pace (a body that cannot stop: a mixotherm's warm muscle, a big
-// slowblood's ram-ventilation). The ambushers and the traps keep their posts; their hours move how hungry they must be to strike and how far they
+// slowblood's ram-ventilation). lie (v11.481; creatures_ai.js lieAt): how high over the ground its
+// middle rests, × its size, for a body whose clearance carries it over the ground — an eel's belly is down at 0.12, where it swims 1.4 m up; one that
+// buries goes by its own height (REST.bury). The ambushers and the traps keep their posts; their hours move how hungry they must be to strike and how far they
 // look. The schools settle (updateSchools). insp: how a hunter approaches prey that is watching it — 'circle' (a slowblood: the tightening ring of a
 // shark at a seal), 'stand' (a ringmouth: held off at its standoff, facing, the ring's eyes on it, as the watcher stands), or none (a hingeshell: no
 // pursuit and nothing to read between its strikes, PLANET; the ambushers). Earth is the reference for the hours: the reef's day shift (the
@@ -123,7 +125,7 @@ for(const k in DEFS)if(SPECS[k])defPhysics(DEFS[k],SPECS[k]);
 const BEHAVE={
   // ringmouths: high metabolism and the ring's eyes; the night is the cephalopods'
   arrow:{act:[0.15,0.9,1],rest:'hover',insp:'stand',eye:'night',pack:true,ink:true}, // the squid's: in a loose hover by day, hunting the ribbons at dusk and through the night; v11.230: a pack (PACK) that inks when held (INK)
-  ortho:{act:[0.3,0.8,1],rest:'hover',insp:'stand'}, // the slope's spear: about at dusk and in the dark, held in the current by day
+  ortho:{act:[0.3,0.8,1],rest:'hover',insp:'stand',spear:true}, // the slope's spear: about at dusk and in the dark, held in the current by day; v11.493: a mind of its own (spear: orthos.js) — it looks, it hunts in a pack, it comes up the slope with the dark
   great:{act:[0.8,0.3,0.6],rest:'hover',insp:'stand'}, // the shelf's coil: by day; it holds still in the water at night; v11.230: a hunter, a ringmouth's look
   plumb:{act:[0.4,1,1],scav:150}, // its post at the wall (HANG): the layer it eats comes up at night, and it drops readily then; by day only the hungry drop. v11.230: hungry at night it leaves the wall to forage (PLUMB), and smells carrion from 150 m down the current (the nautilus's nose: it finds bait by odour from far off)
   quill:{act:[1,0.3,0.6]}, // the lit weed's (the shrimpfish feeds by day among the spines)
@@ -135,7 +137,7 @@ const BEHAVE={
   needle:{act:[0.6,0.1,1],rest:'hover',insp:'circle'}, // the trumpetfish's: the ribbons at dawn and dusk
   grazer:{act:[1,0.1,0.4],rest:'floor',herd:true}, // the herd crops by day and lies down on the sand at night; v11.231: one that takes fright takes the herd with it (HERD)
   ridge:{act:[0.35,0.6,1],rest:'slow',insp:'circle',therm:'mixo'}, // the changeover's hunter: a mixotherm that never stops swimming (v11.231: its warm muscles keep it at THERM_F.mixo in the cold of the slope)
-  eel:{act:[0.15,1,0.8],rest:'cover',insp:'stand',eye:'night',lat:2.6}, // the moray's: in the rubble by day, out at night; it watches from its post rather than circling
+  eel:{act:[0.15,1,0.8],rest:'cover',lie:0.12,insp:'stand',eye:'night',lat:2.6}, // the moray's: in the rubble by day, out at night; it watches from its post rather than circling
   crusher:{act:[1,0.15,0.6],rest:'cover',insp:'circle'}, // the shell-crusher's (the triggerfish, the wrasse): by day, in a crevice at night
   basker:{rest:'slow',insp:'circle',eye:'deep',bask:true}, // the vents are dark and warm at every hour; v11.231: cooled, it goes back to their warmth to bask (BASK)
   abyssal:{rest:'slow',insp:'circle',eye:'deep',therm:'giga',foray:true}, // below the light; v11.231: a gigantotherm (its bulk holds its warmth), which forays down past its rim (FORAY)
@@ -146,11 +148,11 @@ const BEHAVE={
   trap:{act:[0.4,1,0.8],eye:'night'}, // buried at every hour; it strikes readily at night
   hook:{act:[0.4,1,0.8],eye:'night'},
   flicker:{act:[0.2,1,0.7]}, // the demersal plankton's: in the weed by day, up in the water at night
-  hose:{act:[0.2,1,0.8],rest:'cover',eye:'night'}, // after the flickers
+  hose:{act:[0.2,1,0.8],rest:'cover',lie:0.17,eye:'night'}, // after the flickers
   sickle:{act:[0.3,0.7,1],rest:'cover'}, // among the rockfall's blocks out of its hours
   hood:{act:[1,0.2,0.6],rest:'floor'}, // the sand flats' by day
-  lash:{act:[0.3,1,0.8],rest:'cover',eye:'night'}, // the ledges at night
-  wedge:{act:[1,1,1,1],rest:'cover',freeze:true}, // the surf zone's walker: about when the water is over it, clamped to the rock at low tide
+  lash:{act:[0.3,1,0.8],rest:'cover',lie:0.28,eye:'night'}, // the ledges at night
+  wedge:{act:[1,1,1,1],rest:'cover',lie:0.1,freeze:true}, // the surf zone's walker: about when the water is over it, clamped to the rock at low tide
   plough:{act:[0.3,1,0.6],rest:'bury',freeze:true}, // ploughs the flats at night, under the sand by day
   // v11.229, the senses (eye, lat, freeze; BEHAVIOUR §4): the deep's eyes, tuned to what light there is (DEEP, BIOLUM §2)
   jelly:{layer:true}, // v11.233: the pulser follows the plankton's daily layer, as Earth's lit-water jellies do (creatures_ai.js DRIFT.rise); the deepbell keeps below the light
@@ -174,7 +176,7 @@ const EYE_K={ring:[-10.5,-5.5],two:[-10,-6],stalk:[-9,-5],night:[-11,-7],deep:[-
 // motion is the school's); nor the player, whose cold is the loop's (DIRECTION decision 2) and the person's to place
 const THERM_F={ecto:0.25,mixo:0.8,giga:0.85,torpid:0.75};
 const EYE_CLADE={ringmouths:'ring',slowbloods:'two',hingeshells:'stalk'},LAT_CLADE={ringmouths:1.3,slowbloods:2.0,hingeshells:1.6,drifters:0};
-for(const k in DEFS){const d=DEFS[k],sp=SPECS[k],b=BEHAVE[k]||{};if(b.act!==undefined)d.act=b.act;if(b.rest!==undefined)d.rest=b.rest;if(b.insp!==undefined)d.insp=b.insp;if(b.scav!==undefined)d.scav=b.scav;d.pack=b.pack||undefined;d.ink=b.ink||undefined;d.herd=b.herd||undefined;d.bask=b.bask||undefined;d.foray=b.foray||undefined;d.tidal=b.tidal||undefined;d.strand=b.strand||undefined;d.layer=b.layer||undefined;if(!sp)continue; // v11.230: scav, pack, ink (the ringmouths' pass); v11.231: herd, bask, foray (the slowbloods')
+for(const k in DEFS){const d=DEFS[k],sp=SPECS[k],b=BEHAVE[k]||{};if(b.act!==undefined)d.act=b.act;if(b.rest!==undefined)d.rest=b.rest;if(b.insp!==undefined)d.insp=b.insp;if(b.scav!==undefined)d.scav=b.scav;d.pack=b.pack||undefined;d.spear=b.spear||undefined;d.ink=b.ink||undefined;d.herd=b.herd||undefined;d.bask=b.bask||undefined;d.foray=b.foray||undefined;d.tidal=b.tidal||undefined;d.strand=b.strand||undefined;d.layer=b.layer||undefined;d.lie=b.lie;if(!sp)continue; // v11.230: scav, pack, ink (the ringmouths' pass); v11.231: herd, bask, foray (the slowbloods')
   d.thermF=sp.clade==='slowbloods'&&d.role!=='boid'&&d.role!=='player'?THERM_F[b.therm||'ecto']:undefined;
   d.dens=sp.clade==='hingeshells'&&d.rest==='cover'||undefined;d.hinge=sp.clade==='hingeshells'&&!!d.strike&&d.role==='hunter'||undefined; // v11.232: a hingeshell that rests in cover keeps a den (DEN); one that strikes hunts by the strike alone (HINGE)
   const e=b.eye||EYE_CLADE[sp.clade];d.eye=e?EYE_K[e]:undefined;d.lat=b.lat!==undefined?b.lat:LAT_CLADE[sp.clade]||0;d.freeze=b.freeze||undefined;}
@@ -213,7 +215,7 @@ const SPAWN=[
   {kind:'lash',n:0.3,env:{h:[-80,-8],sub:[0.5,1],rel:[0.6,1]}}, // v11.66: the ledges and the lips — rock that stands above its surroundings (rel is 0.5 on flat ground)
   {kind:'wedge',n:6,env:{h:[-12,2],expo:[0.5,1],sub:[0.55,1]}}, // v11.66: the surf zone's walker, on the rock the waves strike (the cones' and the lime rind's ground)
   {kind:'crusher',n:0.5,env:{h:[-50,-8],sub:[0.5,1]}}, // on rock, where the rasps are (to −50: a crusher at −150 had nothing to eat)
-  {kind:'watcher',n:0.5,env:{h:[-150,-14],sub:[0.4,1]}}, // the weed, the bladders, the terraces
+  {kind:'watcher',n:0,env:{h:[-150,-14],sub:[0.4,1]}}, // benched since v11.482 (the person, 31 Dec 2026: "it just stares at you. so odd"), until it comes back as an explorer of the reef: 0.5 to a cell of the weed, the bladders, the terraces. The row stays, for a save counts by row
   {kind:'hook',n:0.55,env:{h:[-62,-14],sub:[0.5,1],nut:[0.4,1]}}, // hangs in the weed forests
   {kind:'hook',n:0.4,env:{h:[-250,-40],sub:[0.6,1]}}, // and off rock faces
   {kind:'sickle',n:0.25,env:{h:[-300,-60],young:[0.35,1],sub:[0.4,1]}}, // the rockfall: the collapse's fresh blocks (v11.66: by young, not depth)

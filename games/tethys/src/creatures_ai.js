@@ -178,7 +178,7 @@ function shedFlora(){const byKind={};SPAWN.forEach(e=>{if(e.land||!moults(e.kind
     const f={id:'shed_'+kind,shed:kind,geo:geo,mat:MAT,tints:[[1,1,1],[0.94,0.92,0.88],[0.9,0.9,0.86]],s:[MOULT.keep*0.9,MOULT.keep*1.05],sink:0.08,tilt:true,per:Math.max(1,Math.round(dens)),rare:Math.min(1,dens),envs:K.envs,top:d.size*0.6,maxSlope:1.0};
     FLORA.push(f);FLORA_BY_ID[f.id]=f;}}
 shedFlora();
-/** @typedef {{kind:any,def:any,g:any,anim:any,pos:any,vel:any,home:any,hp:any,state:any,t0:any,lastSpd:any,lastYaw:any,roll:any,rollV:any,sq:any,stunSide:any,target:any,biteT:any,wanderT:any,wander:any,alive:any,gone:any,stun:any,bored:any,cool:any,scanT:any,alarm:any,fleeT:any,lungeT:any,ramT:any,school:any,off:any,offT:any,chunk:any,lod:any,parts:any,lodMeshes:any,sub:any,wet:any,grounded:any,flopT:any,b:any,mass:any,mass0:any,bound:any,reach:any,shapesW:any,chainW:any,grab:any,holding:any,armT:any,touchF:any,hold:any,held:any,bleed:any,blood:any,wounds:any,paraT:any,stungT:any,armsLost:any,regrow:any,sickT:any,poison:any,poisT:any,commitT:any,coastT:any,missN:any,speedK:any,turnK:any,live:any,lost:any,cWith:any,d6:any,par:any,st:any,tellT:any,strikeT:any,recoverT:any,burstT:any,face:any,bit:any,accT:any,threat:any,ent:any,hunger:any,starveT:any,hunt:any,feedT:any,feedAt:any,dead:any,flesh:any,deadT:any,scav:any,scavT:any,glow:any,lumL:any,lumF:any,lumD:any,lumH:any,juv:any,k:any,cls:any,soft:any,softT:any,moultT:any,shM:any,cast:any,lodNear:any,lodFar:any,nearR:any,stepR:any,carried:any,cur:any,curT:any,turnedF:any,turnV:any,accV:any,shapeF:any,rigV:any,rigO:any,hitN:any,hitB:any,lieQ:any,chaseT:any,lungeP:any,strikeP:any,gapMin:any,pivotT:any,sw:any,swT:any,filtT:any,q:any,pig:any,hand:any,fall:any,brood:any,fxStruck:any,fxAcc:any,stam:any,spinV:any,shook:any,shakeYaw:any,shakeP:any,pointD:any,lenM:any,lastHurt:any,eaten:any,liveMass:any,fullMass:any,wallD:any,seed:any,vk:any,awake:any,sink:any,inspT:any,deter:any,dread:any,crypt:any,cov:any,covT:any,goal:any,waitT:any,inkT:any,post:any,roamD:any,pel:any,bodyT:any,therm:any,thmT:any,den:any,seq:any,cgI:any}} Creature — every key a creature carries, closed: Cr's constructor below (spawn's literal to v11.257) in the same order (CLAUDE.md, "one shape"); a key added to the literal goes here too, and the type checker flags one misspelt or set that is not here (v11.193, test/types.js) */
+/** @typedef {{kind:any,def:any,g:any,anim:any,pos:any,vel:any,home:any,hp:any,state:any,t0:any,lastSpd:any,lastYaw:any,roll:any,rollV:any,sq:any,stunSide:any,target:any,biteT:any,wanderT:any,wander:any,alive:any,gone:any,stun:any,bored:any,cool:any,scanT:any,alarm:any,fleeT:any,lungeT:any,ramT:any,school:any,off:any,offT:any,chunk:any,lod:any,parts:any,lodMeshes:any,sub:any,wet:any,grounded:any,flopT:any,b:any,mass:any,mass0:any,bound:any,reach:any,shapesW:any,chainW:any,grab:any,holding:any,armT:any,touchF:any,armG:any,armS:any,armF:any,hold:any,held:any,bleed:any,blood:any,wounds:any,paraT:any,stungT:any,armsLost:any,regrow:any,sickT:any,poison:any,poisT:any,commitT:any,coastT:any,missN:any,speedK:any,turnK:any,live:any,lost:any,cWith:any,d6:any,par:any,st:any,tellT:any,strikeT:any,recoverT:any,burstT:any,face:any,bit:any,accT:any,threat:any,ent:any,hunger:any,starveT:any,hunt:any,feedT:any,feedAt:any,dead:any,flesh:any,deadT:any,scav:any,scavT:any,glow:any,lumL:any,lumF:any,lumD:any,lumH:any,juv:any,k:any,cls:any,soft:any,softT:any,moultT:any,shM:any,cast:any,lodNear:any,lodFar:any,nearR:any,stepR:any,carried:any,cur:any,curT:any,turnedF:any,turnV:any,accV:any,shapeF:any,rigV:any,rigO:any,hitN:any,hitB:any,chaseT:any,lungeP:any,strikeP:any,gapMin:any,pivotT:any,sw:any,swT:any,filtT:any,q:any,pig:any,hand:any,fall:any,brood:any,fxStruck:any,fxAcc:any,stam:any,shook:any,shakeYaw:any,shakeP:any,pointD:any,lenM:any,lastHurt:any,eaten:any,liveMass:any,fullMass:any,wallD:any,seed:any,vk:any,awake:any,sink:any,inspT:any,deter:any,dread:any,crypt:any,cov:any,covT:any,goal:any,waitT:any,inkT:any,post:any,roamD:any,pel:any,bodyT:any,therm:any,thmT:any,den:any,seq:any,cgI:any,low:any,lay:any,corpse:any,chew:any,chewF:any,chewP:any,eatB:any,eatF:any,band:any,ph:any,phT:any,az:any,el:any,rad:any,shy:any,gz:any,dip:any}} Creature — every key a creature carries, closed: Cr's constructor below (spawn's literal to v11.257) in the same order (CLAUDE.md, "one shape"); a key added to the literal goes here too, and the type checker flags one misspelt or set that is not here (v11.193, test/types.js) */
 // A creature is made by a constructor, not a literal (v11.259; CLAUDE.md "the shape rule"). Its 172 keys are past V8's 128 for a literal's shared map
 // (the native context's map cache): such a literal is made a dictionary and then a fast object with a map of its own, and until spawn has its feedback
 // vector (its first ten calls or so) no literal site holds a boilerplate to share — so the first school spawned at a load kept a map each, and the census
@@ -187,14 +187,17 @@ shedFlora();
 // order, so every draw from rng is where it was; a key added here goes in the Creature typedef above too
 class Cr{constructor(ch,kind,pos,rng,D,d,b,EK,ent,juv,vary,k,cls,soft,seed,vx,crypt){
   this.kind=kind;this.def=d;this.g=b.g;this.anim=b.anim;this.pos=pos.clone();this.vel=V3(0,0,0);this.home=pos.clone();this.hp=d.hp;this.state='wander';this.t0=rng()*100;this.lastSpd=0;this.lastYaw=0;this.roll=0;this.rollV=0;this.sq=0;this.stunSide=rng()<0.5?-1:1;this.target=null;this.biteT=0;this.wanderT=0;this.wander=pos.clone();this.alive=true;this.gone=false;this.stun=0;this.bored=0;this.cool=rng()*3;this.scanT=rng()*0.5;this.alarm=0;this.fleeT=0;this.lungeT=0;this.ramT=0;this.school=null;this.off=null;this.offT=0;this.chunk=ch;this.lod=-1;this.parts=null;this.lodMeshes=null;this.sub=1;this.wet=true;this.grounded=false;this.flopT=0;
-    this.b=b;this.mass=0;this.mass0=0;this.bound=0;this.reach=0;this.shapesW=null;this.chainW=null;this.grab=null;this.holding=0;this.armT=0;this.touchF=-1;this.hold=null;this.held=0;this.bleed=0;this.blood=0;this.wounds=null;this.paraT=0;this.stungT=0;this.armsLost=0;this.regrow=null;this.sickT=0;this.poison=0;this.poisT=rng()*2;this.commitT=0;this.coastT=0;this.missN=0;this.speedK=1;this.turnK=1;this.live=null;this.lost=null;this.cWith=null;this.d6=0;this.par=creatures.length&1; // hold: the hold it has on something, held: how many have hold of it, bleed: the rate its wounds drain at, blood: the share of its blood lost (combat.js, v11.91); mass: kg (combat.js kgOfBody; 1e6 while it sits), mass0 its own
-    this.st={tell:0,strike:0,jet:false,soft:undefined,lx:undefined,lz:undefined,turn:undefined,acc:undefined};this.tellT=0; /* st: every key it takes later declared, unset (v11.149: one shape, as the creature's) */this.strikeT=0;this.recoverT=0;this.burstT=rng()*2;this.face=null;this.bit=false;this.accT=0;this.threat=null;
+    this.b=b;this.mass=0;this.mass0=0;this.bound=0;this.reach=0;this.shapesW=null;this.chainW=null;this.grab=null;this.holding=0;this.armT=0;this.touchF=-1;this.armG=0;this.armS=0;this.armF=false;this.hold=null;this.held=0;this.bleed=0;this.blood=0;this.wounds=null;this.paraT=0;this.stungT=0;this.armsLost=0;this.regrow=null;this.sickT=0;this.poison=0;this.poisT=rng()*2;this.commitT=0;this.coastT=0;this.missN=0;this.speedK=1;this.turnK=1;this.live=null;this.lost=null;this.cWith=null;this.d6=0;this.par=creatures.length&1; // hold: the hold it has on something, held: how many have hold of it, bleed: the rate its wounds drain at, blood: the share of its blood lost (combat.js, v11.91); mass: kg (combat.js kgOfBody; 1e6 while it sits), mass0 its own
+    this.st={tell:0,strike:0,jet:false,soft:undefined,lx:undefined,lz:undefined,turn:undefined,acc:undefined,w0:0,w1:0,sv:0};this.tellT=0; /* st: every key it takes later declared, unset (v11.149: one shape, as the creature's) */this.strikeT=0;this.recoverT=0;this.burstT=rng()*2;this.face=null;this.bit=false;this.accT=0;this.threat=null;
     this.ent=ent;this.hunger=EK.hunter?rng():0;this.starveT=0;this.hunt=0;this.feedT=0;this.feedAt=null;this.dead=false;this.flesh=0;this.deadT=0;this.scav=null;this.scavT=rng()*0.5;this.glow=0;this.lumL=0;this.lumF=0;this.lumD=0;this.lumH=0;this.juv=juv?EK.grow*DAY_S*(0.8+0.4*rng()):0; // ent: the ledger entry; hunger 0 fed..1 starving (ecology.js); juv: seconds until it grows up // st: what the anim reads (creatures_builders.js); the tell and the strike as clocks
     this.k=k;this.cls=cls;this.soft=soft;this.softT=soft?MOULT.soft*Math.pow(EK.mass,0.25)*DAY_S*(0.7+0.6*rng()):0;this.moultT=vary&&!soft&&!juv&&moults(kind)&&D.role!=='boid'?MOULT.every*Math.pow(EK.mass,0.25)*DAY_S*(0.5+rng()):0;
     this.shM=null;this.cast=false;this.lodNear=0;this.lodFar=0;this.nearR=0;this.stepR=0; // set below, in this order
-    this.carried=undefined;this.cur=undefined;this.curT=undefined;this.turnedF=undefined;this.turnV=undefined;this.accV=undefined;this.shapeF=undefined;this.rigV=undefined;this.rigO=undefined;this.hitN=undefined;this.hitB=undefined;this.lieQ=undefined;this.chaseT=undefined;this.lungeP=undefined;this.strikeP=undefined;this.gapMin=undefined;this.pivotT=undefined;
-    this.sw=undefined;this.swT=undefined;this.filtT=undefined;this.q=undefined;this.pig=undefined;this.hand=undefined;this.fall=undefined;this.brood=undefined;this.fxStruck=undefined;this.fxAcc=undefined;this.stam=undefined;this.spinV=undefined;this.shook=undefined;this.shakeYaw=undefined;this.shakeP=undefined;this.pointD=undefined;
-    this.lenM=undefined;this.lastHurt=undefined;this.eaten=undefined;this.liveMass=undefined;this.fullMass=undefined;this.wallD=undefined;this.seed=seed;this.vk=vx?vx.key:undefined;this.awake=1;this.sink=1;this.inspT=0;this.deter=0;this.dread=null;this.crypt=crypt;this.cov=0;this.covT=-1;this.goal=null;this.waitT=0;this.inkT=0;this.post=null;this.roamD=0;this.pel=false;this.bodyT=-99;this.therm=1;this.thmT=0;this.den=null;this.seq=++CSEQ;this.cgI=-1;}} // seq, cgI (v11.238): its place in `creatures` (spawn order, which every splice keeps) and its entry in the scans' grid (CG.list) // den (v11.232): a hingeshell's kept den (DEN) // bodyT, therm, thmT (v11.231): a slowblood's body's warmth (°C; -99 unread), the activity it allows (THERM), when it is next read // post, pel (v11.230.1): a hanger's post, round which its station roams (a stand's one, shared); placed in the water column (a SPAWN row's mid), it keeps to its depth there // wallD (v11.223): the way to the wall from a station (chunks.js stationPoint), a unit vector; seed, vk (v11.225): the individual's seed and its variant's key // the individual (v11.66): its size factor, its coat class, the soft state and its clocks // awake, sink, inspT, deter, dread (v11.228, BEHAVIOUR.md): how much it is about (awakeOf, at its last scan), its clearance's share (a buried rest), the look's clock and how far it has been stood up to (RISK), what it flees; crypt, cov, covT (v11.229): how well it matches its ground (SENSE), the weed's cover where it is and when that was read; goal, waitT, inkT (v11.230): where it makes for (a plumb foraging), how long it has waited (a plumb, a lurker) or a quill hides, how long until it inks again (an arrow)
+    this.carried=undefined;this.cur=undefined;this.curT=undefined;this.turnedF=undefined;this.turnV=undefined;this.accV=undefined;this.shapeF=undefined;this.rigV=undefined;this.rigO=undefined;this.hitN=undefined;this.hitB=undefined;this.chaseT=undefined;this.lungeP=undefined;this.strikeP=undefined;this.gapMin=undefined;this.pivotT=undefined;
+    this.sw=undefined;this.swT=undefined;this.filtT=undefined;this.q=undefined;this.pig=undefined;this.hand=undefined;this.fall=undefined;this.brood=undefined;this.fxStruck=undefined;this.fxAcc=undefined;this.stam=undefined;this.shook=undefined;this.shakeYaw=undefined;this.shakeP=undefined;this.pointD=undefined;
+    this.lenM=undefined;this.lastHurt=undefined;this.eaten=undefined;this.liveMass=undefined;this.fullMass=undefined;this.wallD=undefined;this.seed=seed;this.vk=vx?vx.key:undefined;this.awake=1;this.sink=1;this.inspT=0;this.deter=0;this.dread=null;this.crypt=crypt;this.cov=0;this.covT=-1;this.goal=null;this.waitT=0;this.inkT=0;this.post=null;this.roamD=0;this.pel=false;this.bodyT=-99;this.therm=1;this.thmT=0;this.den=null;this.seq=++CSEQ;this.cgI=-1;this.low=1;this.lay=0;
+    this.corpse=null;this.chew=0;this.chewF=-1;this.chewP=null;this.eatB=null;this.eatF=-9;
+    this.band=null;this.ph=0;this.phT=0;this.az=0;this.el=0;this.rad=0;this.shy=0;
+    this.gz=null;this.dip=0;}} // gz, dip (v11.496, grazing.js): the meal it is at on the ground, and how far its head is down for it (rad) // band, ph, phT, az, el, rad, shy (v11.493, orthos.js): an ortho's pack; what it is about in a look or a ring and for how long yet; the bearing, the height (rad) and the distance (m) it keeps from what it is at; how often it has been sent back // corpse (v11.487, eating.js): what it carries once it is dead: its turning, the way it lies; chew, chewF, chewP: how far through a mouthful it is (0..1), the step it last ate at a body, where on the body its mouth is; eatB, eatF: the body it is at a mouthful of, and the step it last was (dine) // low, lay (v11.481, LIE): the share of its clearance it keeps, eased; how it lies on the ground (0 not, 1 settling, 2 settled) // seq, cgI (v11.238): its place in `creatures` (spawn order, which every splice keeps) and its entry in the scans' grid (CG.list) // den (v11.232): a hingeshell's kept den (DEN) // bodyT, therm, thmT (v11.231): a slowblood's body's warmth (°C; -99 unread), the activity it allows (THERM), when it is next read // post, pel (v11.230.1): a hanger's post, round which its station roams (a stand's one, shared); placed in the water column (a SPAWN row's mid), it keeps to its depth there // wallD (v11.223): the way to the wall from a station (chunks.js stationPoint), a unit vector; seed, vk (v11.225): the individual's seed and its variant's key // the individual (v11.66): its size factor, its coat class, the soft state and its clocks // awake, sink, inspT, deter, dread (v11.228, BEHAVIOUR.md): how much it is about (awakeOf, at its last scan), its clearance's share (a buried rest), the look's clock and how far it has been stood up to (RISK), what it flees; crypt, cov, covT (v11.229): how well it matches its ground (SENSE), the weed's cover where it is and when that was read; goal, waitT, inkT (v11.230): where it makes for (a plumb foraging), how long it has waited (a plumb, a lurker) or a quill hides, how long until it inks again (an arrow)
 function spawn(ch,kind,pos,rng,opt){
   const juv=!!(opt&&opt.juv),D0=juv?juvDef(kind):DEFS[kind],EK=ecoOf(kind),ent=opt&&opt.ent!==undefined?opt.ent:-1,vary=ent>=0&&kind!=='lab';
   // the individual (v11.66, above): the size band, the coat class of the place, the soft state; plain outside the ledger. v11.225: a kind with a
@@ -203,7 +206,7 @@ function spawn(ch,kind,pos,rng,opt){
   // from the cell's rng for every kind, so the draws after it in the cell are as they were
   const seed=vary&&VARIETY[kind]?(opt&&opt.seed!==undefined?opt.seed:ch?indivSeed(ch,ent,nthOf(ch,ent)):0):undefined,P0=vary&&!juv&&seed!==undefined&&ch?placeOf(ch,pos):null,ind=vary&&!juv&&seed!==undefined?indiv(kind,seed,P0):null,vx=ind?variantOf(kind,ind):null,D=vx?vx.def:D0;
   let crypt=SENSE.cType;if(ind&&P0){const mo=VARIETY[kind].morphs[ind.m],tm=mo.length>2?mo[2]:MORPH_FAVOUR[mo[0]];if(tm&&tm!=='none'&&P0[tm]!==undefined)crypt=Math.min(1,crypt+SENSE.cMorph*P0[tm]);} // v11.229 (the senses): how well it matches its ground — its morph's favour at its place, the hunters' eyes' reason for it
-  const kv=vary?1+VARY.spread*(2*rng()-1):1,k=ind?ind.k:kv,d=k!==1?scaledDef(D,k):D;
+  const kv=vary?1+VARY.spread*(2*rng()-1):1,k=opt&&opt.k?opt.k:ind?ind.k:kv,d=k!==1?scaledDef(D,k):D;
   const soft=vary&&!juv&&moults(kind)&&D.role!=='boid'&&(opt&&opt.soft!==undefined?!!opt.soft:rng()<MOULT.frac);
   const f=vary&&ch?ch.f(pos.x,pos.z):null,cls=soft?'soft':f&&SPECS[kind]?coatClassAt(ch.h(pos.x,pos.z),pos.y,f,SPECS[kind].clade,chemoAt(pos.x,pos.z)):'';
   const b=buildKind(D,kind,cls,vx);if(k!==1){b.g.scale.multiplyScalar(k);b.gape*=k;}
@@ -247,7 +250,7 @@ function setLOD(c,level){ // 0 near (the parts), 1 far (the bake), 2 drawn by it
 // A school is a loose ribbon (the boid role): its members flock among themselves and follow the school's wandering target;
 // the school's pos is the members' mean. sp: the spread they start in, in units of the member's size.
 function* makeSchool(ch,kind,p,n,rng,opt){ // a generator (v11.12): one member a step of the cell's build
-  const s={pos:p.clone(),home:p.clone(),target:p.clone(),t:0,chunk:ch,members:[],threat:null,scanT:0,awake:1,rest:false};schools.push(s);ch.schools.push(s);
+  const s={pos:p.clone(),home:p.clone(),target:p.clone(),t:0,chunk:ch,members:[],threat:null,scanT:0,awake:1,rest:false,by:null};schools.push(s);ch.schools.push(s);
   const sz=DEFS[kind].size*3;
   for(let i=0;i<n;i++){const c=spawn(ch,kind,p.clone().add(V3((rng()-0.5)*sz,(rng()-0.5)*sz*0.4,(rng()-0.5)*sz)),rng,schoolOpt(opt,rng));c.school=s;s.members.push(c);c.vel.set((rng()-0.5)*2,0,(rng()-0.5)*2);yield;}
 }
@@ -285,7 +288,7 @@ function schoolMerge(dt){schoolMT-=dt;if(schoolMT>0)return;schoolMT=SCHOOL.merge
   for(let i=schools.length-1;i>=0;i--){const b=schools[i];if(!b.members.length)continue;const kb=b.members[0].kind,nb=schoolLive(b);if(!nb)continue;
     for(let j=0;j<schools.length;j++){const a=schools[j];if(a===b||!a.members.length||a.members[0].kind!==kb||(a.pos.x-b.pos.x)*(a.pos.x-b.pos.x)+(a.pos.y-b.pos.y)*(a.pos.y-b.pos.y)+(a.pos.z-b.pos.z)*(a.pos.z-b.pos.z)>M2)continue;const na=schoolLive(a);if(na<nb||na+nb>SCHOOL.max)continue;
       for(const m of b.members)if(m.alive){m.school=a;a.members.push(m);}b.members.length=0;const k=b.chunk.schools.indexOf(b);if(k>=0)b.chunk.schools.splice(k,1);schools.splice(i,1);break;}}}
-function disposeCreature(c){if(c.fall&&c.fall.c===c)c.fall.c=null;c.alive=false;c.gone=true;releaseAll(c);scene.remove(c.g);c.g.traverse(o=>{if(o.geometry&&!SHARED_GEO.has(o.geometry))o.geometry.dispose();});} // a kind's shared body and bake stay (spawn)
+function disposeCreature(c){if(c.fall&&c.fall.c===c)c.fall.c=null;if(c.corpse&&c.corpse.F)c.corpse.F.bare=null;c.alive=false;c.gone=true;releaseAll(c);scene.remove(c.g);c.g.traverse(o=>{if(o.geometry&&!SHARED_GEO.has(o.geometry))o.geometry.dispose();});} // a kind's shared body and bake stay (spawn)
 // ---------- the matrices a frame walks (v11.238) ----------
 // three's render recomposes the matrix of every object in the scene before it draws (Object3D.updateMatrixWorld), seen or not: at the forest's shelf
 // 15,900 objects, 15,500 of them creatures' parts, 13,600 under a body out of sight — 4.8–6.7 ms of the render's 15.6 here, the largest piece of the
@@ -324,7 +327,10 @@ function seekTurn(c,target,speed,dt,accel,turnK){speed*=slowOf(c);const d=c.def,
     if(ang>mx){T3.multiplyScalar(Math.sin(mx));T2.multiplyScalar(Math.cos(mx)).add(T3);}else T2.copy(T1);}else T2.copy(T1);
   if(ang>0.5)speed*=clamp(1-TURN_BRAKE*ang/Math.PI,0.3,1); // a tight turn is taken slower (a C-start: the body brakes and comes round) — the circle shrinks with the speed, or a prey inside it is never reached
   const sp=lerp(v,speed,1-Math.exp(-accel*(d.accel||ACC_REF)/ACC_REF*dt));T2.multiplyScalar(sp);c.vel.copy(T2);c.turnedF=frameNo;} // no curComp here: it subtracts the current from an incrementally turned heading every frame and cancels the turn (seen 24 Sep 2026) — the current carries the body by its position drift instead // turnedF: steered by the rate this frame — the facing may follow the velocity fast (updateCreatures)
-const TURN_BRAKE=0.9,TURN_FACE=5,TURN_STRIKE=6; // TURN_FACE: how much faster than its turn rate a steered body's facing follows its velocity; TURN_STRIKE: the facing's rate toward the strike's point, × the turn rate // the share of the speed given up at a full reversal in seekTurn (linear in the angle past 0.5 rad)
+const TURN_BRAKE=0.9,TURN_FACE=5,TURN_STRIKE=6,TURN_CAP=1.5; // TURN_CAP (v11.481): the most it turns by, × the turn rate: always faster than the way it goes can turn (turnTo); half TURN_STRIKE in a strike // TURN_FACE: how much faster than its turn rate a steered body's facing follows its velocity; TURN_STRIKE: the facing's rate toward the strike's point, × the turn rate // the share of the speed given up at a full reversal in seekTurn (linear in the angle past 0.5 rad)
+// q turned toward to: eased at r (a rate × the step), by no more than m rad (v11.481; the player's own law, faceToward, ease then cap). To v11.480 it was the ease alone, whose
+// first frame is a share of the whole angle: a body that set off the other way whipped its head round, a lash 14–16° in the frame its strike ended
+function turnTo(q,to,r,m){const w=Math.abs(q.x*to.x+q.y*to.y+q.z*to.z+q.w*to.w),k=1-Math.exp(-r),x=m/(2*k);q.slerp(to,w<1-x*x/2?m/(2*Math.acos(w)):k);}
 // is the prey ahead of the hunter, within cos `k` of its axis
 function ahead(c,tpos,k){T3.set(0,0,1).applyQuaternion(c.g.quaternion);T2.copy(tpos).sub(c.pos);const l=T2.length()||1;return T2.dot(T3)/l>=k;}
 // the way through the water that gives the wanted way over the ground in this current, no faster than CUR_FIGHT times the speed asked
@@ -360,33 +366,31 @@ function findPrey(c,R,thr){
   return best;
 }
 // The kill (v11.26): the ledger is debited and nothing comes back. Eaten whole (the player's bite, a small prey in a big mouth) the
-// body goes; otherwise it is a carcass — it stays in the scene, sinks, lies on its side, and is eaten away (updateCarcass) by what
+// body goes; otherwise it is a carcass — it stays in the scene, goes limp and sinks as a body (eating.js), and is eaten away (updateCarcass) by what
 // killed it, by the scavengers it draws and by the water, ECO.carc days untouched. `by` is what killed it: it feeds
 function kill(c,by,whole){if(!c.alive)return;c.alive=false;c.target=null;c.grab=null;c.threat=null;c.scav=null;c.bleed=0;c.wounds=null;c.paraT=0;releaseAll(c);ecoDebit(c);POP.kills++;
   const mass=bioMass(c.def);
   if(by){const K=eaterK(by),food=ecoOf(c.kind).food;if(c.poison>POISON.min&&!by.def.immune)sicken(by);else if(feeds(by)){by.hunger=Math.max(0,by.hunger-food/K.meal);by.starveT=0;}if(mass<=K.meal*0.35)whole=true;} // a body fed at the seeps is no meal: the eater is sick (combat.js POISON, v11.56). v11.73: the player's stomach is fed by the same line — its kind's meal, the prey's food. v11.74: a brooding ringmouth kills and is not fed (line.js feeds)
-  if(whole||c.def.role==='boid'&&c.def.size<0.5){removeCreature(c);return;}
-  c.dead=true;c.flesh=mass;c.deadT=0;c.vel.multiplyScalar(0.3);carcasses.push(c);
+  if(whole||c.def.role==='boid'&&c.def.size<0.5){gulpShow(c,by);removeCreature(c);return;} // v11.487: out of the world here, and seen into the mouth (eating.js)
+  c.dead=true;c.flesh=mass;c.deadT=0;carcasses.push(c); // v11.487: it keeps the way it was going (to v11.481 a third of it)
   if(c.def.size>=FALL.size){c.fall=fallAdd(c.kind,c.pos.x,c.pos.y,c.pos.z,mass,c.def.size,Math.atan2(c.vel.x,c.vel.z)||0,(POP.kills*7919)>>>0);c.fall.c=c;} // a fall (v11.99, DEEP §4): its record outlives the cell
-  _q.setFromAxisAngle(V3(0,0,1),c.t0>50?HPI:-HPI);c.lieQ=c.g.quaternion.clone().multiply(_q); // rolled onto its side
-  if(c.b.rigs)for(const r of c.b.rigs)rigRest(r);
+  corpseMake(c,mass,c.fall?c.fall.seed:(POP.kills*7919)>>>0); // v11.487: limp from here (eating.js); to v11.481 it was turned a quarter over about its own length and its limbs snapped to their rest
   if(by&&by!==player){by.state='feed';by.feedAt=c;by.feedT=12+mass*0.4*(1+SIMR());by.target=null;by.grab=null;}
 }
-// a carcass: sinks at a body's terminal fall, settles, decays; a scavenger or its killer at it eats it faster (c.flesh)
+// a carcass: a limp body in the water (eating.js corpseMove), decays; a scavenger or its killer at it eats it faster (c.flesh)
 function updateCarcass(c,dt,dp){
-  c.deadT+=dt;if(!c.grounded){c.vel.y=Math.max(c.vel.y-1.2*dt,-1.6);c.vel.x*=Math.exp(-0.8*dt);c.vel.z*=Math.exp(-0.8*dt);}else c.vel.set(0,0,0);
-  c.pos.addScaledVector(c.vel,dt);const fh=groundAt(c.pos.x,c.pos.z)+c.def.size*0.3;c.grounded=false;if(c.pos.y<fh){c.pos.y=fh;c.vel.y=0;c.grounded=true;}
-  if(c.lieQ)c.g.quaternion.slerp(c.lieQ,1-Math.exp(-1.5*dt));c.g.position.copy(c.pos);
+  c.deadT+=dt;const vis=dp<c.lodFar,C=c.corpse;c.g.visible=vis;if(vis){visibleCreatures++;setLOD(c,dp<c.lodNear||C.stage>0?0:1);if(dp<c.nearR)nearList.push(c);} // a body to push against (c.nearR: 90, or size×5 for a giant — v11.67.2)
+  if(C.bare){bareStep(c,dt,dp);return;} // v11.487: its shell or its bones, after the flesh
+  corpseMove(c,dt,dp);waterTakes(c,vis,dt);
   const mass=bioMass(c.def),F=c.fall;
-  if(F){const t=nowD(),fl=fallFleshNow(F,t);if(fl<c.flesh)c.flesh=fl;if(c.grounded){F.x=c.pos.x;F.y=c.pos.y;F.z=c.pos.z;}F.flesh=Math.max(0,c.flesh);F.tF=t; // the clock is the record's (it ran on while the cell was away or the camera far); what ate at it since is in c.flesh
-    if(c.flesh<=0){F.flesh=0;F.tB=t;F.c=null;POP.eaten+=1;const ch=c.chunk;removeCreature(c);if(ch&&chunks.get(ch.k)===ch)fallShow(F,ch);return;}}
+  if(F){const t=nowD(),fl=fallFleshNow(F,t);if(fl<c.flesh)c.flesh=fl;if(c.grounded){const q=c.g.quaternion;F.x=c.pos.x;F.y=c.pos.y;F.z=c.pos.z;F.yaw=Math.atan2(2*(q.x*q.z+q.w*q.y),1-2*(q.x*q.x+q.y*q.y));}F.flesh=Math.max(0,c.flesh);F.tF=t; // the clock is the record's (it ran on while the cell was away or the camera far); what ate at it since is in c.flesh
+    if(c.flesh<=0){F.flesh=0;F.tB=t;POP.eaten+=1;if(corpseBare(c))return;F.c=null;const ch=c.chunk;removeCreature(c);if(ch&&chunks.get(ch.k)===ch)fallShow(F,ch);return;}}
   else c.flesh-=mass*dt/(ECO.carc*DAY_S);
-  const vis=dp<c.lodFar;c.g.visible=vis;if(vis){visibleCreatures++;setLOD(c,dp<c.lodNear?0:1);if(dp<c.nearR)nearList.push(c);} // a body to push against (c.nearR: 90, or size×5 for a giant — v11.67.2)
-  if(!F&&(c.flesh<=0||c.deadT>ECO.carc*DAY_S*1.5)){POP.eaten+=1;removeCreature(c);}
+  if(!F&&(c.flesh<=0||c.deadT>ECO.carc*DAY_S*1.5)){POP.eaten+=1;if(!corpseBare(c))removeCreature(c);}
 }
 // eating at a carcass: a mouthful a second scaled to the eater; the eater's hunger falls with it
 function eatAt(o,c,dt){if(!feeds(o))return;if(c.poison>POISON.min&&!o.def.immune){if(!(o.sickT>0))sicken(o);return;} // a poisoned carcass sickens its scavenger (v11.56); a brooding ringmouth has stopped feeding (line.js, v11.74)
-  const om=bioMass(o.def),K=eaterK(o),bite=(K.hunter?Math.min(om/75,K.meal/20):om/40)*dt;c.flesh-=bite;if(o.hunger>0){o.hunger=Math.max(0,o.hunger-bite/K.meal);o.starveT=0;}} // o may be the player (v11.73: a mouthful is EAT.bite seconds of this)
+  const om=bioMass(o.def),K=eaterK(o),bite=(K.hunter?Math.min(om/75,K.meal/20):om/40)*dt;c.flesh-=bite;if(o.hunger>0){o.hunger=Math.max(0,o.hunger-bite/K.meal);o.starveT=0;}if(c.corpse)eatSeen(o,c,dt);} // o may be the player (v11.73: a mouthful is EAT.bite seconds of this)
 // the eater's numbers in the ledger's terms (v11.73): a creature's kind, or the player's line kind — the player's stomach is the model every creature runs (the person, 21 Sep 2026: one rule, not a special case)
 function eaterK(o){return ecoOf(o===player?lineKind(o.clade.spec):o.kind);}
 // a carcass's glow, the sim's own (v11.228): fx.js sets c.glow once a frame for the drawing and zeroes it with the effects list's switch, so the scavengers
@@ -413,7 +417,7 @@ function fallBoneT(F){return F.flesh>0?F.tF+F.flesh/fallRate(F):F.tB;} // when t
 // what a fall is at day t: flesh left, or its bones' stages as 0..1 (the enriched patch, the mats) and whether the floor has buried it
 function fallState(F,t){const fl=fallFleshNow(F,t);if(fl>0)return {flesh:fl,rich:0,mat:0,gone:false};const a=t-fallBoneT(F);
   return {flesh:0,age:a,rich:smooth(0,1,a)*(1-smooth(FALL.rich*0.5,FALL.rich,a)),mat:F.anox?0:smooth(FALL.mat[0],FALL.mat[0]+4,a)*(1-smooth(FALL.mat[1]-10,FALL.mat[1],a)),gone:a>(F.apron?FALL.bury[0]:FALL.bury[1])};}
-function fallAdd(kind,x,y,z,m0,size,yaw,seed){const t=nowD(),F={kind,x,y,z,m0,size,yaw,seed:seed>>>0,flesh:m0,tF:t,t0:t,tB:0,anox:underChemo(x,y+1,z),apron:apronAt(x,z)>0.5,c:null,mesh:null,ch:null};
+function fallAdd(kind,x,y,z,m0,size,yaw,seed){const t=nowD(),F={kind,x,y,z,m0,size,yaw,seed:seed>>>0,flesh:m0,tF:t,t0:t,tB:0,anox:underChemo(x,y+1,z),apron:apronAt(x,z)>0.5,c:null,mesh:null,ch:null,bare:null};
   FALLS.push(F);if(FALLS.length>FALL.max){const px=player.pos.x,pz=player.pos.z;let k=-1,bd=-1;for(let i=0;i<FALLS.length;i++){const G=FALLS[i];if(G.c||G.mesh)continue;const d=(G.x-px)*(G.x-px)+(G.z-pz)*(G.z-pz);if(d>bd){bd=d;k=i;}}if(k>=0)fallRemove(FALLS[k]);}
   return F;}
 function fallRemove(F){const k=FALLS.indexOf(F);if(k>=0)FALLS.splice(k,1);fallHide(F);}
@@ -426,19 +430,19 @@ function fallDeathIJ(ei,i,j,span,n){if(!FALL_E)FALL_E=SPAWN.map(e=>{const d=DEFS
 // the falls a cell holds, as it loads: the flesh as a carcass (outside the ledger), the bones as a mesh
 function fallsLoad(ch){const t=nowD();for(const F of FALLS){if(F.c||F.mesh||cellOf(F.x)!==ch.i||cellOf(F.z)!==ch.j)continue;const st=fallState(F,t);if(st.gone)continue;
   if(st.flesh>0){const c=spawn(ch,F.kind,V3(F.x,F.y,F.z),mulberry(F.seed),{ent:-1});c.alive=false;c.dead=true;c.flesh=st.flesh;c.deadT=0;c.vel.set(0,0,0);c.fall=F;F.c=c;carcasses.push(c);
-    c.g.rotation.set(0,F.yaw,0);_q.setFromAxisAngle(V3(0,0,1),(F.seed&1)?HPI:-HPI);c.lieQ=c.g.quaternion.clone().multiply(_q);c.g.quaternion.copy(c.lieQ);if(c.b.rigs)for(const r of c.b.rigs)rigRest(r);}
+    c.g.quaternion.setFromAxisAngle(UP,F.yaw);corpseMake(c,F.m0,F.seed);corpseSettle(c);} // v11.487: it lies as it lay (its seed's side), down on the ground from the first frame
   else fallShow(F,ch);}}
 function fallsUnload(ch){for(const F of FALLS)if(F.ch===ch){F.mesh=null;F.ch=null;}} // the mesh went with the cell's group
 // the bones as a mesh in the cell: a spine, ribs on its middle, a skull; the mats as pale tufts on and round them by the mats' stage; the
 // enriched patch a dark ring of sediment draped on the ground under them, by its stage. Built when shown (a cell's load, the flesh's end)
 const FALL_BONE=[0.85,0.82,0.72],FALL_RICH=[0.13,0.11,0.09],FALL_MATS=[[0.92,0.92,0.9],[0.8,0.8,0.8],[0.62,0.62,0.64]];
-function fallShow(F,ch){if(F.mesh)return;const st=fallState(F,nowD());if(st.gone||st.flesh>0)return;const rg=mulberry(F.seed^0x5f3759df),L=F.size,P=[],cy=Math.cos(F.yaw),sy=Math.sin(F.yaw);
+function fallShow(F,ch){if(F.mesh)return;const st=fallState(F,nowD());if(st.gone||st.flesh>0)return;const rg=mulberry(F.seed^0x5f3759df),L=F.size,P=[],yw=F.yaw+HPI,cy=Math.cos(yw),sy=Math.sin(yw); // yw (v11.487): along the body as it lay, the skull at its head (to v11.481 across it)
   const at=(u,v)=>[F.x+u*cy+v*sy,F.z-u*sy+v*cy];
-  for(let i=0;i<10;i++){const u=(i/9-0.5)*L*0.9,v=L*0.04*Math.sin(i*0.7+F.seed%7),[x,z]=at(u,v);P.push(part(G.sph(L*0.035*(1-0.3*Math.abs(i/9-0.4)),5,4),x,groundAt(x,z)+L*0.03,z,FALL_BONE));
-    if(i>=2&&i<=6){const r=L*(0.13-0.012*Math.abs(i-4));P.push(part(new THREE.TorusGeometry(r,L*0.012,4,10,Math.PI*0.9),x,groundAt(x,z)+L*0.02,z,FALL_BONE,{r:[HPI,F.yaw+(i&1?0.08:-0.08),HPI*0.9]}));}}
-  {const [x,z]=at(-L*0.5,0);P.push(part(G.box(L*0.16,L*0.08,L*0.1),x,groundAt(x,z)+L*0.04,z,FALL_BONE,{r:[0,F.yaw,0.1]}));}
+  if(!F.bare){for(let i=0;i<10;i++){const u=(i/9-0.5)*L*0.9,v=L*0.04*Math.sin(i*0.7+F.seed%7),[x,z]=at(u,v);P.push(part(G.sph(L*0.035*(1-0.3*Math.abs(i/9-0.4)),5,4),x,groundAt(x,z)+L*0.03,z,FALL_BONE));
+    if(i>=2&&i<=6){const r=L*(0.13-0.012*Math.abs(i-4));P.push(part(new THREE.TorusGeometry(r,L*0.012,4,10,Math.PI*0.9),x,groundAt(x,z)+L*0.02,z,FALL_BONE,{r:[HPI,yw+(i&1?0.08:-0.08),HPI*0.9]}));}}
+  {const [x,z]=at(-L*0.5,0);P.push(part(G.box(L*0.16,L*0.08,L*0.1),x,groundAt(x,z)+L*0.04,z,FALL_BONE,{r:[0,yw,0.1]}));}} // v11.487: while its own bones lie there (F.bare, eating.js corpseBare) the mesh is what grows round them
   const nm=Math.round(28*st.mat);for(let k=0;k<nm;k++){const u=(rg()-0.5)*L,v=(rg()-0.5)*L*0.35,[x,z]=at(u,v),s=L*(0.02+0.03*rg());P.push(part(G.cone(s,s*1.6,4),x,groundAt(x,z)+s*0.6,z,FALL_MATS[k%3]));}
-  const geo=merge(P);{const q=geo.attributes.position.array;for(let k=0;k<q.length;k+=3){q[k]-=ch.ox;q[k+2]-=ch.oz;}}geo.computeBoundingSphere();const m=new THREE.Mesh(geo,MATLM),grp=new THREE.Group();grp.add(m);ch.meshes.push(m); // the cell's frame (v11.110; from the merged floats: a few mm baked in at most, never a swim)
+  const grp=new THREE.Group();if(P.length){const geo=merge(P);{const q=geo.attributes.position.array;for(let k=0;k<q.length;k+=3){q[k]-=ch.ox;q[k+2]-=ch.oz;}}geo.computeBoundingSphere();const m=new THREE.Mesh(geo,MATLM);grp.add(m);ch.meshes.push(m);} // the cell's frame (v11.110; from the merged floats: a few mm baked in at most, never a swim)
   if(st.rich>0.02){const pm=new THREE.Mesh(fallPatch(F,st.rich,at,ch.ox,ch.oz),MATLM);grp.add(pm);ch.meshes.push(pm);}
   ch.group.add(grp);F.mesh=grp;F.ch=ch;F.shownT=nowD();}
 // the enriched patch: one mesh draped on the ground (an ellipse 1.8 × 1.1 of the body's length), its colour the floor's own (terrainColor)
@@ -455,7 +459,7 @@ function fallsTick(){const t=nowD();for(let i=FALLS.length-1;i>=0;i--){const F=F
 function fallHide(F){if(F.mesh&&F.ch){F.ch.group.remove(F.mesh);for(const m of F.mesh.children){m.geometry.dispose();const i=F.ch.meshes.indexOf(m);if(i>=0)F.ch.meshes.splice(i,1);}}F.mesh=null;F.ch=null;}
 // the save (save.js): the records as plain data, and back
 function fallsOut(){const r=v=>Math.round(v*1000)/1000;return FALLS.map(F=>({kind:F.kind,x:r(F.x),y:r(F.y),z:r(F.z),m0:r(F.m0),size:r(F.size),yaw:r(F.yaw),seed:F.seed,flesh:r(F.flesh),tF:r(F.tF),t0:r(F.t0),tB:r(F.tB),anox:!!F.anox,apron:!!F.apron}));}
-function fallsIn(a){FALLS.length=0;FALL_ACC.length=0;if(!Array.isArray(a))return;for(const o of a){if(!o||!DEFS[o.kind])continue;const F={kind:o.kind,c:null,mesh:null,ch:null};
+function fallsIn(a){FALLS.length=0;FALL_ACC.length=0;if(!Array.isArray(a))return;for(const o of a){if(!o||!DEFS[o.kind])continue;const F={kind:o.kind,c:null,mesh:null,ch:null,bare:null};
   for(const k of ['x','y','z','m0','size','yaw','flesh','tF','t0','tB']){const v=+o[k];if(!Number.isFinite(v)){F.bad=true;break;}F[k]=v;}if(F.bad)continue;F.seed=(+o.seed)>>>0;F.anox=!!o.anox;F.apron=!!o.apron;FALLS.push(F);if(FALLS.length>=FALL.max)break;}}
 
 // ---------- the clock (v11.228; BEHAVIOUR.md §2; creatures_defs.js BEHAVE) ----------
@@ -483,7 +487,7 @@ const REST={k:0.45, // the hunger a resting animal hunts at, above ECO.hungry, a
   go:0.35, // the share of its speed it goes to its rest at
   r:24, // m round it a 'cover' rest is looked for in (coverSpot: twelve tries); the open floor where it is when there is none
   arrive:1.5, // m from its rest at which it is there
-  bury:0.3, // a buried body's clearance as a share of its own (its back at the sand's face)
+  bury:0.48, // the share of its own height a buried body shows over the sand: its back, and its head with the eyes on it — at 0.4 a scuttle's head was under and its eyes stood in the sand by themselves (v11.481; to v11.480 a share of its clearance, 0.3, which left it standing in the open)
   lift:2, // m over the floor, plus its size, that a 'hover' rest holds at the least
   slow:0.45, // the share of its cruise a 'slow' rest keeps up
   school:0.45}; // the share of its speed a settled school's member keeps
@@ -570,8 +574,8 @@ function coverSpot(c,p){const d=c.def,ch=c.chunk;if(!ch)return false;const r=d.s
 function restBegin(c){const d=c.def,m=d.rest,p=c.wander;c.state='rest';c.face=null;c.hunt=0;c.wanderT=0;
   if(m==='slow'){setWander(c);return;}
   if(m==='hover'){const fh=groundAt(c.pos.x,c.pos.z);p.set(c.pos.x,clamp(c.pos.y,fh+REST.lift+d.size,-4-d.size*0.4),c.pos.z);c.wanderT=srnd(HOVER.every[0],HOVER.every[1]);return;} // v11.245: its spot shifts every so often (HOVER)
-  if(m==='cover'&&denSpot(c,p))return; // v11.232: a hingeshell's kept den (DEN)
-  p.set(c.pos.x,groundAt(c.pos.x,c.pos.z)+bodyClear(d)*(m==='bury'?REST.bury:1),c.pos.z);}
+  if(!(m==='cover'&&denSpot(c,p)))p.set(c.pos.x,0,c.pos.z); // v11.232: a hingeshell's kept den (DEN)
+  p.y=groundAt(p.x,p.z)+lieAt(c);} // v11.481: on its belly (LIE)
 function restEnd(c){c.state='wander';c.sink=1;setWander(c);}
 // The hover (v11.245; the person, 26 Nov 2026: the ortho "frozen" — v11.228's hover held its point and damped its speed to nothing, an ortho or an arrow
 // by day and a great or a needle by night at 0.02–0.03 m/s, 4° of turn a minute, ~45% of every game day): a body resting in the water keeps station as a
@@ -589,15 +593,54 @@ function hoverShift(c){const d=c.def,p=c.wander,R=d.home||30,hx=c.pos.x-c.home.x
   for(let k=0;k<6;k++){const a=SIMR()*TAU,r=Math.max(HOVER.step[2],srnd(HOVER.step[0],HOVER.step[1])*d.size),x=worldX(c.pos.x+Math.cos(a)*r,30),z=worldZ(c.pos.z+Math.sin(a)*r,30),fh=groundAt(x,z);
     if(fh>=-3-d.size*0.6)continue;const ex=x-c.home.x,ez=z-c.home.z,e=Math.sqrt(ex*ex+ez*ez);if(e>R&&e>h0)continue; // wet, and within its home range (or no farther out than it is)
     let y=clamp(p.y,fh+REST.lift+d.size,-4-d.size*0.4);if(d.deepY!==undefined)y=Math.max(y,d.deepY);p.set(x,y,z);return;}}
-// a step of rest: to its place at REST.go of its speed, then still (a buried one sunk to REST.bury of its clearance: updateCreatures' floor reads c.sink); a 'slow' one cruises on; a 'hover' keeps station (HOVER)
+// a step of rest: to its place at REST.go of its speed, then still (a buried one in the sand to REST.bury of its height: lieAt; c.sink under 1 says it is buried); a 'slow' one cruises on; a 'hover' keeps station (HOVER)
 function restStep(c,dt){const d=c.def,m=d.rest,p=c.wander;
   if(m==='slow'){c.wanderT-=dt;if(c.wanderT<=0||c.pos.distanceTo(p)<3)setWander(c);seek(c,p,d.speed*(d.cruiseF||0.45)*REST.slow,dt,0.6);return;}
   if(m==='hover'){c.wanderT-=dt;if(c.wanderT<=0)hoverShift(c);const L=d.size,A=Math.max(HOVER.drift[1],HOVER.drift[0]*L),B=Math.max(HOVER.bob[1],HOVER.bob[0]*L),ph=c.t0,q=HOVER_P;
     q.set(p.x+A*Math.sin(TAU*t/HOVER.drift[2]+ph),p.y+B*Math.sin(TAU*t/HOVER.bob[2]+ph*2.3),p.z+A*Math.cos(TAU*t/HOVER.drift[3]+ph*1.7));c.sink=1;
     seek(c,q,Math.min(d.speed*HOVER.go,0.3+c.pos.distanceTo(q)*0.5),dt,1.2,d.speed*(d.cruiseF||0.45));return;} // v11.278: against the current at up to its cruise (HOVER)
   const dx=p.x-c.pos.x,dz=p.z-c.pos.z,far=Math.sqrt(dx*dx+dz*dz);
-  if(far>REST.arrive){c.sink=1;seek(c,p,Math.min(d.speed*REST.go,0.4+far*0.5),dt,1.2);return;}
-  c.sink=m==='bury'?REST.bury:1;const k=Math.min(1,2*dt);c.vel.x-=c.vel.x*k;c.vel.z-=c.vel.z*k;c.vel.y+=((p.y-c.pos.y)*0.8-c.vel.y)*k;}
+  if(far>REST.arrive){c.sink=1;const w=Math.min(d.speed*REST.go,0.4+far*0.5);c.wanderT=(c.vel.x*dx+c.vel.z*dz)/far<w*slowOf(c)*0.25?c.wanderT+dt:0;
+    if(c.wanderT>LIE.stuck){c.wanderT=0;p.set(c.pos.x,groundAt(c.pos.x,c.pos.z)+lieAt(c),c.pos.z);} // v11.481: stopped on its way (to v11.480 one with a rock between it and its cover leant on the rock, off the ground, all its rest): it lies down where it is
+    seek(c,p,w,dt,1.2);return;}
+  c.sink=m==='bury'?REST.bury:1;const k=Math.min(1,2*dt);c.vel.x-=c.vel.x*k;c.vel.z-=c.vel.z*k;c.vel.y+=(Math.max(-LIE.down,(p.y-c.pos.y)*0.8)-c.vel.y)*k;}
+// ---------- the lie (v11.481; the person, 31 Dec 2026: animals "laying face down in the dirt on the ground … a sleeping animation? Or a bug?") ----------
+// A bug: a body's facing follows its velocity, and one that stops on the floor has only the last of its sinking left to follow — straight down — so every
+// kind that rests there stood on its nose, 40–90° down and up to 2.7 m of it under the sand, for the whole of its rest (v11.228 to v11.480). A body at rest
+// on the ground, or on its feet, lies (lies) instead: its heading kept, its belly along the slope — read over its own length and width, so a long body lies
+// across a dip a short one follows — and eased onto it (layDown). The hoverers and the hangers are in the water, a carcass has its own way to lie (eating.js), and
+// one that holds or is held is the hold's
+const LIE={rate:2.5,cap:0.8, // the ease onto it (1/s), and the most it turns by (rad/s)
+  rise:0.6, // m/s the height it keeps goes from the one it stands at to the one it lies at (lieAt), and back
+  near:0.3, // m over its clearance within which a body is on the ground
+  down:0.25, // m/s it settles at, at most: one that freezes as it settles still counts as still (test/senses.js)
+  slow:0.3, // m/s over the ground under which one that swims is standing on it
+  wide:0.35, // half the width its roll is read over, × size
+  stuck:4}; // s it gets no nearer its resting place before it lies down where it is
+const _n=V3(),O3=V3();
+// how high over the ground its middle lies (m): a buried one by its own height — the trunk's capsule, back to belly, REST.bury of it out of the sand — and any other
+// with its belly on the ground (DEFS.lie, a share of its size) or, with none given, where it stands. Never over its clearance: that is where its feet are
+function lieAt(c){const d=c.def,k=bodyClear(d),h=c.b&&c.b.hit&&c.b.hit[0];
+  if(d.rest==='bury'&&h){const s=c.g.scale.x,top=Math.max(h.a[1],h.b[1])+h.r,low=Math.min(h.a[1],h.b[1])-h.r;return Math.min(k,s*(REST.bury*(top-low)-top));}
+  return d.lie!==undefined?Math.min(k,d.lie*d.size):k;}
+// is c lying on the ground, or standing on it, this step (fh the floor its clearance keeps it at)
+function lies(c,fh){const d=c.def;if(c.hold||c.held||c.paraT>0||c.stun>0||c.sub<0.5&&!d.legs)return false;
+  if(c.state==='rest'){const m=d.rest;if(m==='hover'||m==='slow')return false;const dx=c.wander.x-c.pos.x,dz=c.wander.z-c.pos.z;if(dx*dx+dz*dz<=REST.arrive*REST.arrive)return true;}
+  if(d.role==='trap'||(d.role==='ambush'&&!d.upright&&!d.hang))return c.state==='sit'&&!c.face&&c.pos.y<fh+LIE.near;
+  if(c.pos.y>fh+LIE.near)return false;if(c.soft||d.legs)return true;
+  const v=c.vel,s=v.x*v.x+v.z*v.z<LIE.slow*LIE.slow;return s&&(d.role==='graze'||(c.grounded&&!c.face));}
+// a step of it: the body turned onto the ground under it, its heading its own — or, walking, the way it goes; eating, its food's. Settled and still, nothing is read
+function layDown(c,dt){const d=c.def,v=c.vel,v2=v.lengthSq();if(c.lay===2&&v2<0.0025&&!c.face&&c.dip===0)return;const q=c.g.quaternion;c.lay=1;
+  let hx=v.x,hz=v.z;const walk=hx*hx+hz*hz>LIE.slow*LIE.slow&&c.state!=='rest';
+  if(!walk&&c.face){hx=c.face.x-c.pos.x;hz=c.face.z-c.pos.z;}
+  if(!walk&&(!c.face||hx*hx+hz*hz<0.01)){T3.set(0,0,1).applyQuaternion(q);T4.set(0,1,0).applyQuaternion(q);hx=T4.y*T3.x-T3.y*T4.x;hz=T4.y*T3.z-T3.y*T4.z;} // the heading of a pitched body: right way up or on its nose
+  const l=Math.sqrt(hx*hx+hz*hz);if(l<1e-4){hx=0;hz=1;}else{hx/=l;hz/=l;}
+  let gf=0,gs=0;if(!walk||c.lod===0){const x=c.pos.x,z=c.pos.z,F=c.b.F,s=c.g.scale.x,a=Math.max(0.5,F?F.nose*s:d.size),e=Math.max(0.5,F?-F.tail*s:d.size),b=Math.max(0.4,d.size*LIE.wide); // the slope from its tail to its nose and across it; a walker's only where its legs are drawn
+    gf=(groundAt(x+hx*a,z+hz*a)-groundAt(x-hx*e,z-hz*e))/(a+e);gs=(groundAt(x+hz*b,z-hx*b)-groundAt(x-hz*b,z+hx*b))/(2*b);}
+  T3.set(hx,c.dip===0?gf:Math.tan(Math.atan(gf)-c.dip),hz);_n.set(-gf*hx-gs*hz,1,-gf*hz+gs*hx);_m.lookAt(T3,O3,_n);_q.setFromRotationMatrix(_m);
+  if(walk){const r=(d.turn||2)*(c.turnK||1)*dt,st=c.turnedF===frameNo,s=d.top?clamp(Math.sqrt(v2)/d.top,TURN_MIN,1):1;turnTo(q,_q,r*(st?TURN_FACE:s),r*(st?TURN_CAP:s));return;}
+  const ang=2*Math.acos(Math.min(1,Math.abs(q.x*_q.x+q.y*_q.y+q.z*_q.z+q.w*_q.w))),fed=c.dip!==0;q.slerp(_q,Math.min(1-Math.exp(-(fed?12:LIE.rate)*dt),ang>0?(fed?1.6:LIE.cap)*dt/ang:1)); // v11.496: its head going down to feed is eased where it is asked for (grazing.js mealDip)
+  if(ang<0.005&&v2<0.0025)c.lay=2;}
 // ---------- the risk, and the approach (v11.228; BEHAVIOUR.md §3) ----------
 // A hunter no longer takes whatever it eats once hungry. Each prey is weighed (riskOf): a body near its own mass can fight (a share for one with no bite),
 // venom stings whatever clamps it, a hunter already bleeding is warier, and a body already failing — bleeding, soft, stunned, paralysed, young or held — is
@@ -791,9 +834,9 @@ function updateHunter(c,dt){
   const d=c.def;
   if(hungerTick(c,dt))return;
   if(c.inkT>0)c.inkT=Math.max(0,c.inkT-dt);else if(d.ink&&c.held>0)inkEscape(c); // v11.230: an arrow taken hold of inks (INK) // the stun is every role's now, before the roles (updateCreatures, v11.66)
-  if(c.state==='feed'){const f=c.feedAt;c.feedT-=dt;if(!f||f.gone||f.flesh<=0||c.feedT<=0||c.hunger<=0){c.state='wander';c.feedAt=null;c.cool=d.cool||4;setWander(c);return;}
-    const dist=c.pos.distanceTo(f.pos),at=reachOf(c,f);if(dist>at*0.9)seek(c,f.pos,d.speed*0.35,dt,1.5);else{c.vel.multiplyScalar(1-3*dt);eatAt(c,f,dt);}c.face=dist<at*1.5?f.pos:null;return;}
-  if(c.state==='flee'){c.grab=null;c.fleeT-=dt;if(c.fleeT<=0){c.state='wander';c.dread=null;}seekAway(c,c.dread&&c.dread!==player?c.dread.pos:player.pos,d.speed,dt);return;} // v11.228: away from what hurt it (c.dread, combat.js), not from the player whatever did
+  if(c.state==='feed'){const f=c.feedAt;c.feedT-=dt;if(!f||f.gone||f.flesh<=0||c.feedT<=0||c.hunger<=0){c.state='wander';c.feedAt=null;c.face=null;c.cool=d.cool||4;setWander(c);return;}
+    dine(c,f,dt,reachOf(c,f)*0.9,d.speed*0.35);return;} // v11.487: its mouth on the body (eating.js dine)
+  if(c.state==='flee'){c.grab=null;c.fleeT-=dt;if(c.fleeT<=0){c.state='wander';c.dread=null;}if(c.goal&&c.dread&&c.dread.band){if(c.pos.distanceTo(c.goal)>1.5)seek(c,c.goal,d.speed,dt,2.4);else c.vel.multiplyScalar(1-Math.min(1,3*dt));return;} /* v11.493: to cover, and still in it, from an ortho (orthos.js spearScare) */seekAway(c,c.dread&&c.dread!==player?c.dread.pos:player.pos,d.speed,dt);return;} // v11.228: away from what hurt it (c.dread, combat.js), not from the player whatever did
   c.scanT-=dt;c.cool-=dt;
   if(c.state==='inspect'){const tg=c.target,tp=tg===player?player.pos:tg?tg.pos:c.pos; // the look (v11.228, RISK): lost as a chase is, else inspectStep
     if(!tg||(tg!==player&&!tg.alive)||(tg===player&&(playerGone()||player.inkT>0))||c.pos.distanceTo(tp)>d.detect*1.6||c.pos.distanceTo(c.home)>(d.home||30)*1.9)dropTarget(c,d.cool||4);else inspectStep(c,dt);return;}
@@ -832,8 +875,8 @@ function updateHunter(c,dt){
       if(c.commitT>0){c.commitT-=dt;c.st.strike=1;const gap=mouthGap(c,tg);if(gap<c.gapMin)c.gapMin=gap;c.face=gap<c.vel.length()*STRIKE.home&&headOn(c,tpos)?tpos:c.lungeP;seekTurn(c,c.lungeP,d.top*(d.sprint||1.3),dt,4,STRIKE.steer); // the body faces the point it lunges at (the head dips to a prey under it; the centre rides the floor's clearance)
         if(landsOn(c,tg)){c.commitT=0;c.face=null;landBite(c,tg);}else if(c.commitT<=0||(STRIKE.dur-c.commitT>STRIKE.min&&gap>c.gapMin+STRIKE.pass&&mouthPast(c,tpos))){c.commitT=0;c.face=null;missed(c,tg);c.coastT=STRIKE.coast;}}
       else if(c.coastT>0)c.coastT-=dt;
-      else if(pivots(c,tg,tpos,dist,dt)){}
-      else{aimAt(c,tg,T2);approachPt(c,T2,T2);if(d.pack&&dist>PACK.close)flankPt(c,T2,dist);seekTurn(c,T2,d.speed*k,dt,2.2*k);const jaw=gripOf(c)&&gripOf(c).kind==='jaw';if(c.biteT<=0&&dist<strikeRange(c,tg)&&mouthAhead(c,tpos,STRIKE.face)&&(!jaw||mouthGap(c,tg)<strikeReach(c)))commit(c,tg);} // the pursuit's clock restarts at a strike (ECO_CHASE counts the run-up, not a hunter at its prey) // v11.230: a packmate from its side (flankPt)
+      else if(!(c.band&&c.band.mode==='hunt')&&pivots(c,tg,tpos,dist,dt)){} // v11.493: an ortho of a pack goes on past and round, it does not stop beside its prey (orthos.js)
+      else{aimAt(c,tg,T2);if(!(c.band&&c.band.mode==='hunt'))approachPt(c,T2,T2);if(d.pack&&dist>PACK.close)flankPt(c,T2,dist);seekTurn(c,T2,d.speed*k,dt,2.2*k);const jaw=gripOf(c)&&gripOf(c).kind==='jaw';if(c.biteT<=0&&dist<strikeRange(c,tg)&&mouthAhead(c,tpos,STRIKE.face)&&(!jaw||mouthGap(c,tg)<strikeReach(c)))commit(c,tg);} // the pursuit's clock restarts at a strike (ECO_CHASE counts the run-up, not a hunter at its prey) // v11.230: a packmate from its side (flankPt)
     }
   }else{
     if(d.bask&&c.state!=='bask'&&c.therm<BASK.go){c.state='bask';c.hunt=0;c.face=null;if(c.scav){c.scav=null;}} // v11.231: cooled, back to the vents (BASK)
@@ -888,7 +931,8 @@ function updateBoid(c,dt){
   if(n){const iv=0.5/(n*d.speed),ic=0.3/(n*R);T3.x+=ax*iv+cx*ic+sx*1.0;T3.y+=ay*iv+cy*ic+sy*1.0;T3.z+=az*iv+cz*ic+sz*1.0;}
   T3.x+=0.35*Math.sin(t*1.1+c.t0);T3.y+=0.15*Math.sin(t*0.9+c.t0*1.7);T3.z+=0.35*Math.cos(t*1.3+c.t0*0.6); // its own wander, so the ribbon frays and re-forms
   let fl=0;if(!playerGone()){const dd=c.pos.distanceTo(player.pos);if(dd<6){T2.copy(c.pos).sub(player.pos).normalize().multiplyScalar(2);T3.add(T2);fl=1;}}
-  if(s.threat){const dd=c.pos.distanceTo(s.threat);if(dd<8){T2.copy(c.pos).sub(s.threat).normalize().multiplyScalar(2);T3.add(T2);fl=1;}} // the school scans for hunters; a member only reads the answer
+  if(s.by){if(spearFlash(c,s.by))fl=1;} // v11.493: out of a spear's line to both sides, and closed behind it
+  else if(s.threat){const dd=c.pos.distanceTo(s.threat);if(dd<8){T2.copy(c.pos).sub(s.threat).normalize().multiplyScalar(2);T3.add(T2);fl=1;}} // the school scans for hunters; a member only reads the answer
   T3.y*=0.5;const M=T3.length()||0.01,sp=fl?d.flee:d.speed*Math.min(1,0.35+M)*(s.rest?REST.school:1);T3.multiplyScalar(sp/M);curComp(c,T3,sp);
   c.vel.lerp(T3,1-Math.exp(-3.5*dt));
 }
@@ -896,7 +940,7 @@ function updateBoid(c,dt){
 function updateSchools(dt){schoolMerge(dt);cgBuild(); // the scans' grid for the step (CG): the schools read it first
   for(const s of schools){
     let n=0;T1.set(0,0,0);for(const c of s.members)if(c.alive){n++;T1.add(c.pos);}if(n)s.pos.copy(T1.multiplyScalar(1/n));
-    s.t-=dt;
+    s.t-=dt;if(t-snackT<EATEN.fryT)snackFor(s); // v11.487: a meal near it (eating.js)
     if(s.t<=0||s.pos.distanceTo(s.target)<3){if(s.sw&&s.sw.alive){const R=swarmR(s.sw);s.t=srnd(3,6);s.target.set(s.sw.pos.x+(SIMR()-0.5)*R,s.sw.pos.y+(SIMR()-0.5)*R*0.4,s.sw.pos.z+(SIMR()-0.5)*R);} // v11.85: a hungry school of filter feeders moves through the swarm it found
       else{s.t=srnd(5,12);const W=s.rest?12:30,p=s.home.clone().add(V3(srnd(-W,W),0,srnd(-W,W)));const fh=groundAt(p.x,p.z),mid=s.members.length&&s.members[0].def.mid;p.y=fh<OXY.top?clamp(s.home.y+srnd(-30,30),-400,-20):mid?clamp(s.home.y+srnd(-12,12),fh+8,-8):s.rest?clamp(fh+srnd(0.8,2.5),fh+0.8,-3):clamp(fh+srnd(1.5,8),fh+1.5,-3);s.target.copy(p);}} // mid (v11.66): a swarm of the water column keeps its own depth; s.rest (v11.228): a school out of its hours settles close over the floor, near home
     // threats: the player, and any hunter of the members' kind, scanned four times a second (every member reading every creature
@@ -906,6 +950,7 @@ function updateSchools(dt){schoolMerge(dt);cgBuild(); // the scans' grid for the
       const md=s.members.length?s.members[0].def:null; // v11.229: the school's eyes and lines are its members' (notices): a threat it notices, not one that is there
       if(md&&!playerGone()){const d=s.pos.distanceTo(player.pos);if(d<td&&notices(md,s.pos.y,player,d,14)){th=player.pos;td=d;}}
       if(md)for(const c of cgNear(s.pos.x,s.pos.z,td)||creatures){if(!c.alive||!c.def.prey||c.def.prey.indexOf(kind)<0)continue;const d=s.pos.distanceTo(c.pos);if(d<td&&notices(md,s.pos.y,c,d,14)){th=c.pos;td=d;}}
+      s.by=md&&BANDS.length?spearBy(s,md):null;if(s.by&&!th)th=s.by.pos; // v11.493 (orthos.js): an ortho made out further off, whose line its fish open before (updateBoid)
       s.threat=th;
       if(kind&&DEFS[kind].filter>0){let hn=0,hs=0;for(const m of s.members)if(m.alive){hn++;hs+=m.hunger;}if(!hn||hs/hn<=(s.sw?FILTER.full:ECO.hungry))s.sw=null;else if(!s.sw||!s.sw.alive||s.sw.pos.distanceTo(s.pos)>seeOf(DEFS[kind])*1.5)s.sw=swarmNear(s.pos,seeOf(DEFS[kind]));if(s.sw&&s.sw.alive&&s.pos.distanceTo(s.sw.pos)<swarmR(s.sw))s.home.copy(s.sw.pos);}} // v11.85: the school's swarm — sought when its members are hungry on the mean, kept until they are fed; a school feeding in a swarm makes it home, so the ribbons follow the layer's day
     const th=s.threat;
@@ -914,7 +959,7 @@ function updateSchools(dt){schoolMerge(dt);cgBuild(); // the scans' grid for the
 }
 function updateGrazer(c,dt){
   const d=c.def;
-  if(d.calm){wander(c,dt);return;} // the tread: nothing hunts it, so nothing moves it
+  if(d.calm){if(!browse(c,dt))wander(c,dt);return;} // the tread: nothing hunts it, so nothing moves it
   // threats, scanned three times a second (a hundred grazers reading a thousand creatures a frame was the frame's biggest cost)
   c.scanT-=dt;if(c.scanT<=0){c.scanT=0.3;let threat=null,by=null;const k=c.therm; // v11.231: a cold slowblood notices late (THERM)
     if(!playerGone()){const dp=c.pos.distanceTo(player.pos);if(dp<8*k&&notices(d,c.pos.y,player,dp,8*k)){threat=player.pos;by=player;}} // v11.229: what it notices (the senses), not what is there
@@ -928,14 +973,14 @@ function updateGrazer(c,dt){
     else if(!still)seekAway(c,threat,d.flee,dt);else if(c.state==='rest')restStep(c,dt);else{const k=Math.min(1,6*dt);c.vel.x-=c.vel.x*k;c.vel.z-=c.vel.z*k;c.vel.y-=c.vel.y*k;}}
   else if(c.alarm>0){c.alarm-=dt;c.vel.multiplyScalar(1-0.8*dt);if(c.alarm<=0)c.st.soft=undefined;}
   else if(c.state==='rest'){if(!scavenge(c,dt,d.scav*REST.see))restStep(c,dt);} // a resting scavenger takes what comes close, as a resting hunter does (REST.see of its range), and goes back to its rest
-  else if(!scavenge(c,dt))wander(c,dt);
+  else if(!scavenge(c,dt)&&!browse(c,dt))wander(c,dt); // v11.496 (grazing.js): near the player it feeds where you can see it
 }
 // A scavenger (def.scav: the distance it smells a carcass from — the picker 90, the watcher 50, the crusher 40, the scuttle 30, the
 // rasp 12) walks to the nearest carcass in range and eats at it until it is gone; true while it is at that
 function scavenge(c,dt,R){const d=c.def;if(!d.scav)return false; // R (v11.228): how far it smells, d.scav unless less (a resting one's REST.see of it)
   c.scavT-=dt;if(c.scavT<=0){c.scavT=0.6;if(c.scav&&c.scav.brood&&broodGuarded(c.scav.brood))c.scav=null;if(!c.scav||c.scav.gone||c.scav.flesh<=0)c.scav=findCarcass(c,R===undefined?d.scav:R);} // a clutch whose parent has come back over it is left (v11.74)
-  const f=c.scav;if(!f)return false;const dist=c.pos.distanceTo(f.pos),at=d.size*0.9+f.def.size*0.7;
-  if(dist>at)seek(c,f.pos,d.speed*0.7,dt,1.4);else{c.vel.multiplyScalar(1-3*dt);eatAt(c,f,dt);c.face=f.pos;}return true;}
+  const f=c.scav;if(!f)return false;const dist=c.pos.distanceTo(f.pos),at=(d.size*0.9+f.def.size*0.7)*(c.face!==null&&(c.face===f.pos||c.face===c.chewP)?1.25:1); // eating, it keeps its place
+  dine(c,f,dt,at,d.speed*0.7);return true;} // v11.481: a bottom feeder eats with its feet on the ground (LIE) — to v11.480 it stopped where it came in reach, up to a metre over it
 // (v11.230: updateCoil, the 'coil' role — the great's ram at the player and nothing else — struck: the great is a hunter, its ram its bite's opening blow)
 // the ambushers (the lurker, the hook) lunge at their prey (v11.26: a prey list, not only the player), when hungry. v11.230 (BEHAVIOUR §4, the
 // ringmouths' pass): the lurker gives up a post that does not pay — hungry in its hours, LURK.give s at it with nothing taken — and crawls to another
@@ -944,14 +989,14 @@ function scavenge(c,dt,R){const d=c.def;if(!d.scav)return false; // R (v11.228):
 const LURK={give:90}; // s at a post, hungry in its hours, with nothing taken, before it moves
 function updateLurker(c,dt){
   const d=c.def;if(hungerTick(c,dt))return;
-  if(c.state==='sit'){c.vel.set(0,0,0);c.cool-=dt;c.scanT-=dt;if(c.scanT<=0){c.scanT=0.25;c.awake=awakeC(c);const thr=huntAt(c);if(c.cool<=0&&c.hunger>thr){const tg=findPrey(c,d.radius*lerp(REST.see,1,c.awake),thr);if(tg){c.state='lunge';c.target=tg;c.lungeT=1.3;c.waitT=0;POP.chases++;}}
+  if(c.state==='sit'){c.vel.set(0,0,0);if(c.pos.distanceTo(c.home)>0.01)c.pos.lerp(c.home,1-Math.exp(-3*dt));c.cool-=dt;c.scanT-=dt;if(c.scanT<=0){c.scanT=0.25;c.awake=awakeC(c);const thr=huntAt(c); /* v11.481: it settles onto its post (to v11.480 it was put there, up to 0.8 m in a step) */if(c.cool<=0&&c.hunger>thr){const tg=findPrey(c,d.radius*lerp(REST.see,1,c.awake),thr);if(tg){c.state='lunge';c.target=tg;c.lungeT=1.3;c.waitT=0;POP.chases++;}}
       if(c.state==='sit'){if(c.hunger>thr&&c.awake>=REST.on){c.waitT+=0.25;if(c.waitT>(d.hang?HOOK.give:LURK.give)&&c.chunk){const g=c.goal||(c.goal=V3());if(d.hang?hangSpot(c,g):coverSpot(c,g)){c.home.copy(g);c.state='return';}c.waitT=0;}}else c.waitT=0;}}} // v11.232: the hook climbs to another post in the structure (HOOK) // v11.228: out of its hours it waits hungrier and strikes only what comes close; v11.230 (LURK): a post where nothing passes is given up
   else if(c.state==='lunge'){const tg=c.target,tp=tg===player?player.pos:tg?tg.pos:c.home,dist=c.pos.distanceTo(tp);c.lungeT-=dt;c.biteT-=dt;c.grab=c.b.rigs&&tg&&dist<armReach(c,tg,1.6)?tg:null;if(d.hang||d.strikeOnLunge)c.st.strike=1; // strikeOnLunge (v11.66): the hood's claws open on the way up
     if(c.hold)c.vel.multiplyScalar(1-1.5*dt); // holding: the pair drifts (v11.92)
     else{seek(c,tp,d.lunge,dt,6);if(tg&&c.biteT<=0&&landsOn(c,tg)){c.biteT=1;landBite(c,tg);if(!c.hold&&tg!==player&&!tg.alive)c.state='feed';}} // the lunge is the commit: the bite on contact (v11.92)
     if(c.state==='lunge'&&((c.lungeT<=0&&!c.hold)||!tg||(tg!==player&&!tg.alive)||(tg===player&&playerGone()))){if(!c.hold&&c.lungeT<=0&&tg&&!c.bit)missed(c,tg);c.state='return';}}
-  else if(c.state==='feed'){const f=c.feedAt;c.feedT-=dt;if(!f||f.gone||f.flesh<=0||c.feedT<=0){c.state='return';c.feedAt=null;return;}const dist=c.pos.distanceTo(f.pos);if(dist>reachOf(c,f)*0.8)seek(c,f.pos,3,dt,2);else{c.vel.multiplyScalar(1-3*dt);eatAt(c,f,dt);}}
-  else{c.grab=null;if(!c.hold)c.target=null;seek(c,c.home,d.hang?HOOK.climb:4,dt,2);if(c.pos.distanceTo(c.home)<0.8){c.state='sit';c.cool=3;c.pos.copy(c.home);}} // v11.31: what it has hold of comes home with it; v11.232: the hook climbs (HOOK.climb)
+  else if(c.state==='feed'){const f=c.feedAt;c.feedT-=dt;if(!f||f.gone||f.flesh<=0||c.feedT<=0){c.state='return';c.feedAt=null;c.face=null;return;}dine(c,f,dt,reachOf(c,f)*0.8,3);}
+  else{c.grab=null;if(!c.hold)c.target=null;seek(c,c.home,d.hang?HOOK.climb:4,dt,2);if(c.pos.distanceTo(c.home)<0.8){c.state='sit';c.cool=3;}} // v11.31: what it has hold of comes home with it; v11.232: the hook climbs (HOOK.climb)
   if(c.state==='flee'){c.state='return';c.dread=null;}
 }
 // ---------- the plumb (v11.223; CLADES, The radiation) ----------
@@ -1199,8 +1244,8 @@ const STRAND={depth:0.4,every:1};
 const nearList=[],simList=[],bodies=[]; // this frame's creatures within 90 of the player; those at near LOD (arms simulated); near plus the player
 let frameNo=0;
 function updateCreatures(dt0){
-  clockTick(); // v11.228: the sim's sun and tide for the step's hours (the schools, updated before this, read the step before's)
-  visibleCreatures=0;nearList.length=0;simList.length=0;const near=nearList;frameNo++;
+  clockTick();bandsTick(dt0); /* v11.493: the orthos' packs, before their members (orthos.js) */ // v11.228: the sim's sun and tide for the step's hours (the schools, updated before this, read the step before's)
+  visibleCreatures=0;nearList.length=0;simList.length=0;const near=nearList;frameNo++;if(cropLive>0&&frameNo%30===0)cropsTick(); /* v11.496 (grazing.js) */
   for(const c of creatures){
     const d=c.def,dp=c.pos.distanceTo(player.pos);
     if(!c.alive){if(c.dead&&!c.gone&&dp<400)updateCarcass(c,dt0,dp);continue;}
@@ -1220,7 +1265,7 @@ function updateCreatures(dt0){
       case 'boid':updateBoid(c,dt);break;
       case 'trap':updateTrap(c,dt);break;
       case 'watch':updateWatcher(c,dt);break;
-      case 'hunter':updateHunter(c,dt);break;
+      case 'hunter':if(d.spear)updateSpear(c,dt);else updateHunter(c,dt);break; // spear (v11.493): the ortho, orthos.js
       case 'graze':updateGrazer(c,dt);break;
       case 'wander':if(d.filter>0&&hungerTick(c,dt))break;wander(c,dt);break; // v11.85: a filter feeder runs the stomach's clock (the veil, the comb); a wanderer with no sieve has no stomach on the model
       case 'ambush':if(d.upright)updatePlumb(c,dt);else updateLurker(c,dt);break; // upright (v11.223): the plumb
@@ -1228,6 +1273,7 @@ function updateCreatures(dt0){
       case 'sail':updateSailer(c,dt);break;
       case 'swarm':updateSwarm(c,dt);break;
     }
+    if(c.gz!==null)mealTick(c,dt);if(c.chewF>=0)chewEnd(c); // v11.487 (eating.js): it has left off eating
     if(c.moultT>0&&premoult(c))c.st.soft=1; // v11.232: the moult's cue — the valves stay down (after the role, whose fright lets them up)
     if(sub<1&&!d.legs){const k=1-sub;c.vel.x=lerp(c.vel.x,vx0,k);c.vel.y=lerp(c.vel.y,vy0,k);c.vel.z=lerp(c.vel.z,vz0,k);}
     if(sub<1){c.vel.y-=GRAV*(1-sub)*dt;c.vel.multiplyScalar(1-0.12*(1-sub)*dt);}
@@ -1239,7 +1285,8 @@ function updateCreatures(dt0){
     c.carried=sub>0&&!c.grounded&&(c.state!=='sit'||d.upright===true)&&d.role!=='trap'&&!d.floor&&!(c.state==='rest'&&(d.rest==='cover'||d.rest==='floor'||d.rest==='bury')); // v11.228: an animal resting on the floor holds on, as one sitting does // upright (v11.223.1): a hanging plumb is in the water, not on anything — the current carries it and it drifts back
     if(dp<200&&c.carried){if(!c.cur){c.cur=V3(0,0,0);c.curT=0;}c.curT-=dt;if(c.curT<=0){c.curT=WHIRL.on&&Math.abs(c.pos.x-WHIRL.x)+Math.abs(c.pos.z-WHIRL.z)<WHIRL.rc*6?0.08:0.4+SIMR()*0.2;currentAt(c.pos.x,c.pos.z,c.pos.y,c.cur);}c.pos.addScaledVector(c.cur,dt*sub);if(dp<120&&c.pos.y>TIDE-ORB_D&&!d.surface)c.pos.addScaledVector(orbitAt(c.pos.x,c.pos.y,c.pos.z,groundAt(c.pos.x,c.pos.z)+d.size*0.5,ORBV),dt*sub);} // v11.383: the waves move it as they move the player
     let pad=null;if(dp<200&&!d.ghost)pad=bodyPush(c.pos,c.vel,c.g.quaternion,d.size*0.75,d.size*0.35,d.size*0.28);
-    const fh=groundAt(c.pos.x,c.pos.z)+(d.clear!==undefined?d.clear:d.size*0.35)*c.sink;c.grounded=false;if(c.pos.y<fh){c.pos.y=fh;if(c.vel.y<0)c.vel.y*=-0.15;c.grounded=true;}if(d.deepY!==undefined&&c.pos.y<d.deepY&&!c.held){c.pos.y=d.deepY;if(c.vel.y<0)c.vel.y=0;} /* deepY (v11.223): a gas-chambered body is held above the depth its chambers flood at (derive; the person, 23 Nov 2026: no exceptions) — a held one goes where its holder takes it */ // clear: how high the origin sits over the floor (a buried trap sits low). v11.92 tried the body's own radius (a ridge hangs 3 m up on 0.35 × size, its mouth over a floor prey's head) and wedged it in the floor's rocks: the lunge pitches down instead
+    {const lw=(c.sink<1||(c.state==='rest'&&c.lay>0))?lieAt(c)/bodyClear(d):c.gz===null?1:feedLow(c);if(c.low!==lw){const s=LIE.rise*dt/bodyClear(d);c.low=lw>c.low?Math.min(lw,c.low+s):Math.max(lw,c.low-s);}} // v11.481 (LIE): to v11.480 the clearance was c.sink's at once, and a buried body stood up out of the sand in one step
+    const fh=groundAt(c.pos.x,c.pos.z)+(d.clear!==undefined?d.clear:d.size*0.35)*c.low;c.grounded=false;if(c.pos.y<fh){c.pos.y=fh;if(c.vel.y<0)c.vel.y*=-0.15;c.grounded=true;}if(d.deepY!==undefined&&c.pos.y<d.deepY&&!c.held){c.pos.y=d.deepY;if(c.vel.y<0)c.vel.y=0;} /* deepY (v11.223): a gas-chambered body is held above the depth its chambers flood at (derive; the person, 23 Nov 2026: no exceptions) — a held one goes where its holder takes it */ // clear: how high the origin sits over the floor (a buried trap sits low). v11.92 tried the body's own radius (a ridge hangs 3 m up on 0.35 × size, its mouth over a floor prey's head) and wedged it in the floor's rocks: the lunge pitches down instead
     if(d.surface){c.pos.y=waveH(c.pos.x,c.pos.z)+(d.ys||0);c.vel.y=0;c.grounded=false;} // a float: on the wave, always (the sailers)
     if(pad){c.grounded=true;loadPad(pad,clamp(d.size*0.3/pad.r,0.02,0.5));} // a fish that lands on a lily pad lies on it (and flops off)
     // beached: a swimmer lies still, then flops downhill for the sea
@@ -1248,22 +1295,24 @@ function updateCreatures(dt0){
         c.vel.x+=-gx/gl*3.4+srnd(-0.5,0.5);c.vel.z+=-gz/gl*3.4+srnd(-0.5,0.5);c.vel.y=3.6+d.size*0.25;}}
     const wet=sub>0.5;if(wet!==c.wet){if(dp<160&&Math.abs(c.vel.y)>2.5)splash(c.pos,Math.abs(c.vel.y)*(0.5+d.size*0.12));c.wet=wet;}
     c.pos.x=worldX(c.pos.x,12);c.pos.z=worldZ(c.pos.z,12);
-    if(!d.noOrient){if(c.shook){_q.setFromAxisAngle(UP,-c.shook);c.g.quaternion.multiply(_q);c.shook=0;} // the shake (v11.93, combat.js holderWork): last frame's head yaw taken off before the facing is steered, and this frame's put on after — a yaw about the body's own up, composed on the facing, never fought by it
-      if(c.face){_m.lookAt(c.face,c.pos,UP);_q.setFromRotationMatrix(_m);c.g.quaternion.slerp(_q,1-Math.exp(-(d.turn||2)*(c.turnK||1)*(c.commitT>0||c.strikeT>0?TURN_STRIKE:c.pivotT>0?PIVOT.rate:2)*dt));} // in a strike the head snaps to the point (TURN_STRIKE, v11.92): the mouth dips to a prey under it // turning to a thing (the tell, the watcher's stare)
-      else if(c.vel.lengthSq()>0.02){T2.copy(c.pos).add(c.vel);_m.lookAt(T2,c.pos,UP);_q.setFromRotationMatrix(_m);c.g.quaternion.slerp(_q,1-Math.exp(-(d.turn||2)*(c.turnK||1)*(c.turnedF===frameNo?TURN_FACE:(d.top?clamp(c.vel.length()/d.top,TURN_MIN,1):1))*(c.hold?kgOf(c)/(kgOf(c)+kgOf(c.hold.b)):1)*dt));} // v11.92: a body steered by seekTurn already turns its velocity at its rate, so its facing follows the velocity TURN_FACE times faster (it points where it goes; the lunge's low steering is seekTurn's); holding, the pair turns by the holder's share of its mass // v11.92: in the committed lunge the steering is STRIKE.steer of the rate (it overshoots a dodge); holding, the pair turns by the holder's share of its mass // v11.71: d.turn is the rate at the top speed (derive); a turn is speed over a radius that goes as the length, so an ambling body comes round at its pace's share of it, floored at TURN_MIN
-      if(c.shakeYaw){_q.setFromAxisAngle(UP,c.shakeYaw);c.g.quaternion.multiply(_q);c.shook=c.shakeYaw;}}
+    if(!d.noOrient){const sh=c.shook||0;if(sh){_q.setFromAxisAngle(UP,-sh);c.g.quaternion.multiply(_q);c.shook=0;} // the shake (v11.93, combat.js holderWork): last frame's head yaw taken off before the facing is steered, and this frame's put on after — a yaw about the body's own up, composed on the facing, never fought by it
+      if(lies(c,fh))layDown(c,dt);
+      else if((c.lay=0,c.face)&&!(c.commitT>0||c.strikeT>0)){_m.lookAt(c.face,c.pos,UP);_q.setFromRotationMatrix(_m);const r=(d.turn||2)*(c.turnK||1)*dt;turnTo(c.g.quaternion,_q,r*(c.pivotT>0?PIVOT.rate:2),r*TURN_CAP);}
+      else if(c.face&&(c.face.x-c.pos.x)*c.vel.x+(c.face.y-c.pos.y)*c.vel.y+(c.face.z-c.pos.z)*c.vel.z>0){_m.lookAt(c.face,c.pos,UP);_q.setFromRotationMatrix(_m);const r=(d.turn||2)*(c.turnK||1)*TURN_STRIKE*dt;turnTo(c.g.quaternion,_q,r,r*0.5);} // in a strike the head snaps to the point (TURN_STRIKE, v11.92): the mouth dips to a prey under it — until the body is past it (v11.481: to v11.480 the head swung back after the point it had missed, a lash's right round, and whipped forward again when the strike was over) // turning to a thing (the tell, the watcher's stare)
+      else if(c.vel.lengthSq()>0.02&&!(c.hold&&T2.set(0,0,1).applyQuaternion(c.g.quaternion).dot(c.vel)<0)){T2.copy(c.pos).add(c.vel);_m.lookAt(T2,c.pos,UP);_q.setFromRotationMatrix(_m);const r=(d.turn||2)*(c.turnK||1)*(c.hold?kgOf(c)/(kgOf(c)+kgOf(c.hold.b)):1)*dt,st=c.turnedF===frameNo,s=d.top?clamp(c.vel.length()/d.top,TURN_MIN,1):1;turnTo(c.g.quaternion,_q,r*(st?TURN_FACE:s),r*(st?TURN_CAP:s));} // v11.92: a body steered by seekTurn already turns its velocity at its rate, so its facing follows the velocity TURN_FACE times faster (it points where it goes; the lunge's low steering is seekTurn's); holding, the pair turns by the holder's share of its mass // v11.92: in the committed lunge the steering is STRIKE.steer of the rate (it overshoots a dodge); holding, the pair turns by the holder's share of its mass; and one that hauls what it holds backwards keeps its face to it (v11.486: it would come about to look where it went) // v11.71: d.turn is the rate at the top speed (derive); a turn is speed over a radius that goes as the length, so an ambling body comes round at its pace's share of it, floored at TURN_MIN
+      const sy=c.shakeYaw||(Math.abs(sh)>0.004?sh*Math.exp(-3*dt):0);if(sy){_q.setFromAxisAngle(UP,sy);c.g.quaternion.multiply(_q);c.shook=sy;}} // v11.481: what is left of the shake when it lets go dies away (it was dropped in a frame)
     c.g.position.copy(c.pos);if(CG.on)cgMove(c); // its square in the scans' grid, now that it has moved (CG)
     // the action state the anim reads: the tell and the strike are set by the behaviours above and let go here
     const st=c.st;if(c.tellT<=0&&c.strikeT<=0){st.tell*=Math.exp(-4*dt);st.strike*=Math.exp(-7*dt);if(d.role==='ambush'&&c.state!=='lunge')st.strike*=Math.exp(-7*dt);}st.jet=c.state==='chase'&&d.jetter===true;st.turn=c.turnV||0;st.acc=c.accV||0;
     const vis=dp<c.lodFar;c.g.visible=vis;
-    if(vis){visibleCreatures++;if(dp<SEEN_R&&mode==='play')seeSpec(c.kind);if(dp>=c.lodNear&&SCHOOL_INST.on&&d.role==='boid'&&!c.hold&&!c.held&&siPush(c))setLOD(c,2);else if(dp<c.lodNear){setLOD(c,0);if(c.anim)c.anim(t+c.t0,Math.min(4,c.vel.length()/(d.size*0.5)),st);T4.set(0,0,1).applyQuaternion(c.g.quaternion);bodyPose(c,dt,Math.atan2(T4.x,T4.z));}else setLOD(c,1);} // bodyPose (fx.js, v11.53): squash and stretch, banking, the stun's list // seen within SEEN_R (save.js, v11.47): the creator's parts
+    if(vis){visibleCreatures++;if(dp<SEEN_R&&mode==='play')seeSpec(c.kind);if(dp>=c.lodNear&&SCHOOL_INST.on&&d.role==='boid'&&!c.hold&&!c.held&&siPush(c))setLOD(c,2);else if(dp<c.lodNear){setLOD(c,0);if(d.filter>0)st.sv+=((c.state==='filter'?0:1)-st.sv)*Math.min(1,0.8*dt);if(c.anim)c.anim(t+c.t0,Math.min(4,c.vel.length()/(d.size*0.5)),st);T4.set(0,0,1).applyQuaternion(c.g.quaternion);bodyPose(c,dt,Math.atan2(T4.x,T4.z));}else setLOD(c,1);} // bodyPose (fx.js, v11.53): squash and stretch, banking, the stun's list // seen within SEEN_R (save.js, v11.47): the creator's parts
     if(vis&&dp<c.lodNear&&c.lod===0)simList.push(c);
     if(vis&&dp<c.nearR)near.push(c);
   }
   CG.on=false; // the contact and the holds move bodies from here: the grid is the loop's (CG)
   // contact: bodies near the player push apart by their actual shapes (the player among them), the player is kept out
   // of every arm and tail near it, then the arms and tails of everything at near LOD are simulated against the bodies.
-  for(const c of near){c.g.updateMatrix();worldShapes(c);c.shapeF=frameNo;if((c.def.role==='ambush'&&c.state==='sit'&&!c.def.upright)||c.def.role==='trap'||c.dead)c.mass=1e6;else c.mass=c.mass0;}
+  for(const c of near){c.g.updateMatrix();worldShapes(c);c.shapeF=frameNo;if((c.def.role==='ambush'&&c.state==='sit'&&!c.def.upright)||c.def.role==='trap'||(c.dead&&c.corpse.rest))c.mass=1e6;else c.mass=c.mass0;}
   const P=player,live=mode==='play'&&!P.dead&&CRV.mv==='';let heldBy=0;bodies.length=0;for(const c of near)bodies.push(c);if(live)bodies.push(P);
   resolveBodies(bodies);
   updateHolds(dt0); // the holds' ropes (combat.js, v11.31): after the bodies have pushed apart, before the arms are simulated
