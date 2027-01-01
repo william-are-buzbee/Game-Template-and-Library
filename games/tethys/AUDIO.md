@@ -197,7 +197,8 @@ The plan, each phase its own pull requests:
 - **`node test/sound.js`** renders every sound in headless Chromium through the bench (`src/bench.js`), offline and with `Math.random` seeded (the sound's own draws — its buffers, a loop's start, a one-shot's noise — are on streams of their own, audio.js `auRng`, `AU_SRC_R`, `AU_THUMP_R`, so a change to the world moves none of the one-shots, the material or the beds; v11.282):
   the thirteen one-shots, the material (four noise buffers, two impulse responses), every bed alone (22: the pressure's two sines joined
   them), and **the whole mix at eight places** — the bench places (test/benchpage.js `PLACES`) and the vent — the whole graph (`auGraph`) built
-  into an OfflineAudioContext with the game's own tick (`auTick`) run against it at 20 Hz while the world steps between. One-shots, material and
+  into an OfflineAudioContext with the game's own tick (`auTick`) run against it at 20 Hz while the world steps between (since v11.484 with no animal about: who swims past is chance; a ridge is passed at each
+  place at a set distance instead). One-shots, material and
   beds are the same to the bit run to run; a mix moves some hundred samples of 768,000 by one step of sixteen bits (float order in the audio
   thread), so "the same sound" is `fp`, a hash of its numbers.
 - **The numbers** (test/spectro.js `measure`): loudness in **LUFS** (BS.1770, K-weighted and gated; within 0.1 LU of ffmpeg's ebur128), the

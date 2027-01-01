@@ -23,7 +23,7 @@ const ROOT=path.join(__dirname,'..'),MODE=process.env.LEDGER||'',DAYS=+(process.
 let fails=0;const ok=(c,m)=>{console.log((c?'  ok   ':'  FAIL ')+m);if(!c)fails++;};
 const src=n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8');
 function ecoBundle(patched){ // the model alone, as test/census.js loads it
-  require('./stub.js');let js=['../vendor/wb-core.global','util','wcache','world','reach','region','physics','scene','parts','grow','creatures_builders','creatures_spec','creatures_defs','ecology'].map(src).join('\n');
+  require('./stub.js');let js=['../vendor/wb-core.global','util','wcache','world','reach','arrive','region','physics','scene','parts','grow','creatures_builders','creatures_spec','creatures_defs','ecology'].map(src).join('\n');
   if(patched){if(!js.includes(BOX))throw new Error('ecology.js ECO_FB not as expected');js=js.replace(BOX,BOXP);}
   const pre='function chunkIJ(){return undefined;}const chunks=new Map(),creatures=[],carcasses=[],player={pos:{x:0,y:0,z:0}};function cellOf(v){return Math.floor((v+HALF)/CELL);}function placeKind(){}\n';
   return new Function('return (function(){"use strict";'+pre+js+'\nreturn {SPAWN,POP,ECO_PT,ECO_FB,ECO_FINE,ECO_CELLS,ECO_SLOTS,ECO_COARSE,ECO_R,PATCH,NCELL,CELL,HALF,WORLD,WORLD70,ecoPI,ecoPJ,ecoPOf,ecoPatchDist,ecoId,ecoIJ,ecoCap,ecoPatchCap,ecoSum,ecoModel,ecoSettle,ecoSplit,ecoMerge,ecoBubble,ecoCellOf,ecoOf,player,sample};})()')();}
@@ -43,7 +43,10 @@ if(MODE===''){
   ok(W.ECO_COARSE&&W.ECO_PT.on&&W.ECO_SLOTS===64&&W.ECO_FINE===W.NCELL*W.NCELL&&W.ECO_PT.np===W.ECO_PT.nx*W.ECO_PT.nz,`the box ${W.ECO_FB.w}² from (${W.ECO_FB.i0}, ${W.ECO_FB.j0}), ${W.ECO_FINE} cells; ${W.ECO_PT.np} patches over the world from cell (${W.WORLD.i0}, ${W.WORLD.j0}), ${W.ECO_SLOTS} slots`);
   let bad=0;for(let k=0;k<20000;k++){const i=(k*7919)%W.NCELL,j=(k*104729)%W.NCELL,c=W.ecoId(i,j);W.ecoIJ(c);if(c!==i*W.NCELL+j||W.ecoIJ(c)[0]!==i||W.ecoIJ(c)[1]!==j)bad++;}
   ok(bad===0&&W.ecoId(-1,5)===-1&&W.ecoId(5,W.NCELL)===-1&&W.ecoId(W.WORLD.i0-1,0)===-1&&W.ecoId(W.WORLD.i1,0)===-1,'in the box ecoId is i*NCELL+j and ecoIJ its inverse (20,000 cells); past it a coarse cell not split, and off the world, -1');
-  census(W);{const P=W.ECO_PT;let n=0,n7=0;for(let p=0;p<P.np;p++){n+=P.coarse[p];if(P.coarse[p]&&in70(W,p))n7++;}ok(n===45300&&n7===5824&&P.done.reduce((a,b)=>a+b,0)===5824,`the census: ${n} coarse patches round the box over the world (v11.136, the world widened; 28,404 to v11.135); the ${n7} of v11.106's ±70.5 km censused`);}const fine=run(W,DAYS,false);
+  census(W);{const P=W.ECO_PT;let n=0,n7=0;for(let p=0;p<P.np;p++){n+=P.coarse[p];if(P.coarse[p]&&in70(W,p))n7++;}ok(n===45300&&n7===5824&&P.done.reduce((a,b)=>a+b,0)===5824,`the census: ${n} coarse patches round the box over the world (v11.136, the world widened; 28,404 to v11.135); the ${n7} of v11.106's ±70.5 km censused`);}
+  // v11.482: what is benched (a row of SPAWN with n 0: the watcher) stands nowhere, and what an old save still holds of it goes as its cell loads
+  {const off=W.SPAWN.map((e,ei)=>e.n===0?ei:-1).filter(ei=>ei>=0),T=kindTot(W,'n'),K=kindTot(W,'k'),c=W.ecoId(100,100);for(const ei of off){W.POP.n[ei][c]=2;W.POP.k[ei][c]=0.5;}W.ecoCap(c,null);
+    ok(off.length>0&&off.every(ei=>T[W.SPAWN[ei].kind]===0&&K[W.SPAWN[ei].kind]===0&&W.POP.n[ei][c]===0&&W.POP.k[ei][c]===0)&&T.watcher===0&&T.lurker>0,`on the bench: ${off.map(ei=>W.SPAWN[ei].kind).join(', ')}, none in the world, and an old save's gone once their cell loads`);}const fine=run(W,DAYS,false);
   const kid=(mode,extra)=>{const r=cp.spawnSync(process.execPath,[__filename],{env:Object.assign({},process.env,{LEDGER:mode},extra||{}),encoding:'utf8',maxBuffer:1<<26});
     process.stdout.write(r.stdout.split('\n').filter(l=>/^ {2}(ok|FAIL|  )|^ledger/.test(l)).join('\n')+'\n');if(r.status!==0){fails++;if(r.stderr)console.log(r.stderr.slice(-3000));}};
   kid('model',{LEDGER_FINE:JSON.stringify(fine)});kid('game');

@@ -215,7 +215,7 @@ const SPAWN=[
   {kind:'lash',n:0.3,env:{h:[-80,-8],sub:[0.5,1],rel:[0.6,1]}}, // v11.66: the ledges and the lips — rock that stands above its surroundings (rel is 0.5 on flat ground)
   {kind:'wedge',n:6,env:{h:[-12,2],expo:[0.5,1],sub:[0.55,1]}}, // v11.66: the surf zone's walker, on the rock the waves strike (the cones' and the lime rind's ground)
   {kind:'crusher',n:0.5,env:{h:[-50,-8],sub:[0.5,1]}}, // on rock, where the rasps are (to −50: a crusher at −150 had nothing to eat)
-  {kind:'watcher',n:0.5,env:{h:[-150,-14],sub:[0.4,1]}}, // the weed, the bladders, the terraces
+  {kind:'watcher',n:0,env:{h:[-150,-14],sub:[0.4,1]}}, // benched since v11.482 (the person, 31 Dec 2026: "it just stares at you. so odd"), until it comes back as an explorer of the reef: 0.5 to a cell of the weed, the bladders, the terraces. The row stays, for a save counts by row
   {kind:'hook',n:0.55,env:{h:[-62,-14],sub:[0.5,1],nut:[0.4,1]}}, // hangs in the weed forests
   {kind:'hook',n:0.4,env:{h:[-250,-40],sub:[0.6,1]}}, // and off rock faces
   {kind:'sickle',n:0.25,env:{h:[-300,-60],young:[0.35,1],sub:[0.4,1]}}, // the rockfall: the collapse's fresh blocks (v11.66: by young, not depth)
