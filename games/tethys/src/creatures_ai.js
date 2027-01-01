@@ -187,7 +187,7 @@ shedFlora();
 // order, so every draw from rng is where it was; a key added here goes in the Creature typedef above too
 class Cr{constructor(ch,kind,pos,rng,D,d,b,EK,ent,juv,vary,k,cls,soft,seed,vx,crypt){
   this.kind=kind;this.def=d;this.g=b.g;this.anim=b.anim;this.pos=pos.clone();this.vel=V3(0,0,0);this.home=pos.clone();this.hp=d.hp;this.state='wander';this.t0=rng()*100;this.lastSpd=0;this.lastYaw=0;this.roll=0;this.rollV=0;this.sq=0;this.stunSide=rng()<0.5?-1:1;this.target=null;this.biteT=0;this.wanderT=0;this.wander=pos.clone();this.alive=true;this.gone=false;this.stun=0;this.bored=0;this.cool=rng()*3;this.scanT=rng()*0.5;this.alarm=0;this.fleeT=0;this.lungeT=0;this.ramT=0;this.school=null;this.off=null;this.offT=0;this.chunk=ch;this.lod=-1;this.parts=null;this.lodMeshes=null;this.sub=1;this.wet=true;this.grounded=false;this.flopT=0;
-    this.b=b;this.mass=0;this.mass0=0;this.bound=0;this.reach=0;this.shapesW=null;this.chainW=null;this.grab=null;this.holding=0;this.armT=0;this.touchF=-1;this.armG=0;this.armS=0;this.armF=false;this.hold=null;this.held=0;this.bleed=0;this.blood=0;this.wounds=null;this.paraT=0;this.stungT=0;this.armsLost=0;this.regrow=null;this.sickT=0;this.poison=0;this.poisT=rng()*2;this.commitT=0;this.coastT=0;this.missN=0;this.speedK=1;this.turnK=1;this.live=null;this.lost=null;this.cWith=null;this.d6=0;this.par=creatures.length&1; // hold: the hold it has on something, held: how many have hold of it, bleed: the rate its wounds drain at, blood: the share of its blood lost (combat.js, v11.91); mass: kg (combat.js kgOfBody; 1e6 while it sits), mass0 its own
+    this.b=b;this.mass=0;this.mass0=0;this.bound=0;this.reach=0;this.shapesW=null;this.chainW=null;this.grab=null;this.holding=0;this.armT=0;this.touchF=-1;this.armG=0;this.armS=0;this.armF=false;this.hold=null;this.held=0;this.bleed=0;this.blood=0;this.wounds=null;this.paraT=0;this.stungT=0;this.armsLost=0;this.regrow=null;this.sickT=0;this.poison=0;this.poisT=rng()*2;this.commitT=0;this.coastT=0;this.missN=0;this.speedK=1;this.turnK=1;this.live=null;this.lost=null;this.cWith=null;this.d6=0;this.par=creatures.length&7; // hold: the hold it has on something, held: how many have hold of it, bleed: the rate its wounds drain at, blood: the share of its blood lost (combat.js, v11.91); mass: kg (combat.js kgOfBody; 1e6 while it sits), mass0 its own
     this.st={tell:0,strike:0,jet:false,soft:undefined,lx:undefined,lz:undefined,turn:undefined,acc:undefined,limb:false,w0:0,w1:0,sv:0};this.tellT=0; /* st: every key it takes later declared, unset (v11.149: one shape, as the creature's) */this.strikeT=0;this.recoverT=0;this.burstT=rng()*2;this.face=null;this.bit=false;this.accT=0;this.threat=null;
     this.ent=ent;this.hunger=EK.hunter?rng():0;this.starveT=0;this.hunt=0;this.feedT=0;this.feedAt=null;this.dead=false;this.flesh=0;this.deadT=0;this.scav=null;this.scavT=rng()*0.5;this.glow=0;this.lumL=0;this.lumF=0;this.lumD=0;this.lumH=0;this.juv=juv?EK.grow*DAY_S*(0.8+0.4*rng()):0; // ent: the ledger entry; hunger 0 fed..1 starving (ecology.js); juv: seconds until it grows up // st: what the anim reads (creatures_builders.js); the tell and the strike as clocks
     this.k=k;this.cls=cls;this.soft=soft;this.softT=soft?MOULT.soft*Math.pow(EK.mass,0.25)*DAY_S*(0.7+0.6*rng()):0;this.moultT=vary&&!soft&&!juv&&moults(kind)&&D.role!=='boid'?MOULT.every*Math.pow(EK.mass,0.25)*DAY_S*(0.5+rng()):0;
@@ -233,11 +233,11 @@ function spawn(ch,kind,pos,rng,opt){
   // not seen at the far LOD's distance, and a set's own bake was a third of a variant's first build
   const LK=vx?(KIND_LOD[kind+(juv?'~':'')+'#'+vx.m+(vx.o?'o':'')+(cls?'@'+cls:'')]||(KIND_LOD[kind+(juv?'~':'')+'#'+vx.m+(vx.o?'o':'')+(cls?'@'+cls:'')]={geos:[],lod:null})):K;
   if(LK&&LK.lod)c.lodMeshes=LK.lod.map(e=>{const m=new THREE.Mesh(e.geo,e.mat);m.visible=false;return m;});
-  else{c.lodMeshes=bakeLOD(b.g);if(LK)LK.lod=c.lodMeshes.map(m=>{SHARED_GEO.add(m.geometry);return {geo:m.geometry,mat:m.material};});}
+  else{c.lodMeshes=bakeLOD(b.g,d.role==='boid');if(LK)LK.lod=c.lodMeshes.map(m=>{SHARED_GEO.add(m.geometry);return {geo:m.geometry,mat:m.material};});}
   for(const m of c.lodMeshes){if(d.size>=6&&m.material===MAT)m.material=MATBIG;patternOn(m.geometry,b.pat);b.g.add(m);} // a big animal's far LOD keeps the far ghost (scene.js, addTint)
   c.shM=[];b.g.traverse(o=>{if(o.isMesh)c.shM.push(o);});c.cast=false; // the meshes that cast into the shadow map when this body is among the nearest (scene.js updateShadow)
   c.lodNear=(d.lodNear||45+d.size*4)*Q.lodNear;c.lodFar=Math.min(FAR*0.7,120+d.size*40); // lodNear on the def (v11.18): the long-appendaged are simulated from further off; a veil is drawn to 760, an abyssal to 720
-  c.nearR=Math.max(90,d.size*5);c.stepR=Math.max(150,d.size*8); // the two radii the loop's fixed 90 and 150 were (v11.67.2, CREATOR.md the size ceiling): a body to push against and to change out of sight; the distance past which it steps every other frame. Both floor at the old number, so nothing under 18 m moves — the whole roster today. A 300 m animal is pushed against and animated at full rate out to where it is still drawn
+  c.nearR=Math.max(90,d.size*5);c.stepR=d.role==='boid'?SCHOOL.step:Math.max(150,d.size*8); // the two radii the loop's fixed 90 and 150 were (v11.67.2, CREATOR.md the size ceiling): a body to push against and to change out of sight; the distance past which it steps every other frame. Both floor at the old number, so nothing under 18 m moves — the whole roster today. A 300 m animal is pushed against and animated at full rate out to where it is still drawn
   creatures.push(c);ch.creatures.push(c);if(CG.on)cgPut(c);return c; // CG.on: born mid-step (a juvenile grown, a moult), in the grid for the scans after it
 }
 function setLOD(c,level){ // 0 near (the parts), 1 far (the bake), 2 drawn by its school's instanced bake (v11.168, SCHOOL_INST: the creature's own meshes all hidden)
@@ -260,8 +260,9 @@ function* makeSchool(ch,kind,p,n,rng,opt){ // a generator (v11.12): one member a
 // same seeded point for every cell of the block and kind), joining a ribbon of its kind with room within `join` m (schoolNear) before starting one — and ribbons
 // of a kind that meet within `merge` m become one, up to `max` (schoolMerge, every `mergeT` s). A cell's school placed at load is `juv` juveniles (the recruits'
 // own body, ECO.juv of the kind's scale, grown up off screen as any recruit is): the small ones in the ribbon. `grp` on the SPAWN rows is the most one cell puts down at
-// once; a school is any size up to `max`. A school holding members of a cell that unloads keeps the rest (chunks.js unloadChunk).
-const SCHOOL={max:40,block:2,join:45,merge:25,mergeT:1.0,juv:0.3,tries:6};
+// once; a school is any size up to `max` (80 since v11.505, for fish a third as long; 40 to then). `step` m: past it a fish moves every other frame, as everything does past 150 (v11.505: twice the fish at a
+// third of the length); `far`: and past where it is drawn every eighth (a mask on the frame's number), all the time since its last step in one. A school holding members of a cell that unloads keeps the rest (chunks.js unloadChunk).
+const SCHOOL={step:70,far:7,start:8,max:80,block:2,join:45,merge:25,mergeT:1.0,juv:0.3,tries:6};
 function schoolOpt(o,rng){return o.juv||!(rng()<SCHOOL.juv)?o:{ent:o.ent,juv:true};} // a juvenile among the placed (the recruits come as juveniles already)
 // the block's spot for a kind: one seeded point near the middle of the block, in the water and in the row's depth band; null if none is found
 function schoolSpot(ch,e){const B=SCHOOL.block,bi=Math.floor(ch.i/B),bj=Math.floor(ch.j/B),r=mulberry(((bi*73856093)^(bj*19349663)^hashStr(e.kind))>>>0),cx=ch.x0+(bi*B-ch.i+B/2)*CELL,cz=ch.z0+(bj*B-ch.j+B/2)*CELL,hb=e.env&&e.env.h;
@@ -937,7 +938,7 @@ function updateBoid(c,dt){
   if(s.by){if(spearFlash(c,s.by))fl=1;} // v11.493: out of a spear's line to both sides, and closed behind it
   else if(s.threat){const dd=c.pos.distanceTo(s.threat);if(dd<8){T2.copy(c.pos).sub(s.threat).normalize().multiplyScalar(2);T3.add(T2);fl=1;}} // the school scans for hunters; a member only reads the answer
   T3.y*=0.5;const M=T3.length()||0.01,sp=fl?d.flee:d.speed*Math.min(1,0.35+M)*(s.rest?REST.school:1);T3.multiplyScalar(sp/M);curComp(c,T3,sp);
-  c.vel.lerp(T3,1-Math.exp(-3.5*dt));
+  c.vel.lerp(T3,1-Math.exp(-(fl?SCHOOL.start:3.5)*dt)); // v11.505: frightened, it is at speed in an eighth of a second (a fish's fast start, a bend and a kick; 30 cm ones do it in less), where it took the third of one it swims about with
 }
 // The schools: a wandering target near home (fleeing threats), and the school's position as its members' mean.
 function updateSchools(dt){schoolMerge(dt);cgBuild(); // the scans' grid for the step (CG): the schools read it first
@@ -1195,7 +1196,8 @@ function filterSeek(c,dt){const d=c.def;if(!(d.filter>0))return false;
 function filterPlayer(dt){const P=player;P.swT=(P.swT||0)-dt;if(P.swT<=0){P.swT=FILTER.scan;P.sw=eaterK(P).filter>0?swarmNear(P.pos,FILTER.see):null;}filterIntake(P,dt);} // the player's nearest swarm within FILTER.see, for the readout and the intake
 // ---------- the drifters eat what they sting (v11.233; BEHAVIOUR §3g; DRIFTERS.md: "small swimmers and plankton stung on contact and hauled to a
 // mouth") ----------
-// No eyes, no intent: a drifter takes what touches it. A body small enough to haul (DRIFT.take × its size) that touches the bell (its reach and the
+// No eyes, no intent: a drifter takes what touches it. A body small enough to haul (no longer than DRIFT.take × its size; by its own length since v11.505,
+// where it was by the number in DEFS, which put a 1.4 m needle under a 1.4 m bell's half) that touches the bell (its reach and the
 // body's half size) or a sailer's line (def.lines of a simulated line point) is held at a chance of DRIFT.p a scan (DRIFT.scan s; a fish brushes a jelly
 // and gets away more often than not): paralysed and drawn to its mouth under the bell or the float for DRIFT.haul s, then eaten whole; DRIFT.full s it
 // digests before it holds another. The hauled body is the drifter's feedAt and the haul's clock its feedT, its digestion its cool (the hunters' keys,
@@ -1204,7 +1206,7 @@ const DRIFT={take:0.5,p:0.35,scan:0.25,haul:5,full:90,reach:40,
   arms:1.7, // the depth its arms hang under a bell, × its size: a bell's touch is a column, not a ball (the jelly's 2.4 m under a 1.4 m bell)
   rise:0.1, // m/s: a jelly's climb and sink with the plankton's layer (BEHAVE.layer; Earth's moon jellies and sea nettles follow the zooplankton up at dusk)
   read:2}; // s between its reads of the layer's depth
-function driftTakes(c,o){const od=o.def;return o.alive&&!o.dead&&o!==c&&!o.soft&&od.role!=='swarm'&&od.role!=='drift'&&od.role!=='sail'&&od.size<=c.def.size*DRIFT.take&&!(o.held>0)&&!(o.paraT>0);}
+function driftTakes(c,o){const od=o.def;return o.alive&&!o.dead&&o!==c&&!o.soft&&od.role!=='swarm'&&od.role!=='drift'&&od.role!=='sail'&&bodyExt(o).hitB*2<=c.def.size*DRIFT.take&&!(o.held>0)&&!(o.paraT>0);}
 function driftTouch(c){if(!c.chunk)return;const d=c.def,lines=d.role==='sail';let rigs=null;if(lines){if(c.lod!==0||!c.b.rigs)return;rigs=c.b.rigs;}
   for(const o of c.chunk.creatures){if(!driftTakes(c,o))continue;const dd=c.pos.distanceTo(o.pos);
     if(!lines){const r=(d.reach||d.size)+o.def.size*0.5,dx=o.pos.x-c.pos.x,dz=o.pos.z-c.pos.z,dy=o.pos.y-c.pos.y;if(dx*dx+dz*dz>r*r||dy>r||dy<-d.size*DRIFT.arms-r*0.5)continue;} // the bell and the arms under it
@@ -1257,7 +1259,7 @@ function updateCreatures(dt0){
     if(dp>360&&dp>c.lodFar){c.g.visible=false;continue;} // the big ones keep swimming as far as they are drawn
     // past c.stepR (the old fixed 150: past the near LOD of anything under 25 m) a creature moves every other frame with the two
     // frames' time: the roster tripled the population (v10.7) and most of it is small things far off in the fog
-    let dt=dt0;if(dp>c.stepR){c.accT+=dt0;if((frameNo+c.par)&1)continue;dt=c.accT;c.accT=0;}
+    let dt=dt0;if(dp>c.stepR){c.accT+=dt0;if((frameNo+c.par)&(dp>c.lodFar&&d.role==='boid'?SCHOOL.far:1))continue;dt=c.accT;c.accT=0;} // SCHOOL.far (v11.505): a fish too far off to be drawn, every eighth frame
     // the medium, as for the player: sub is the submerged fraction. Steering only works in the water.
     const R=d.size*0.4,sub=c.pos.y+R<TIDE-TIDE_A1-WAVE_AMP*2?1:clamp((waveH(c.pos.x,c.pos.z)-(c.pos.y-R))/(2*R),0,1),vx0=c.vel.x,vy0=c.vel.y,vz0=c.vel.z;c.sub=sub; // the wave is only read near the surface: a thousand creatures a frame
     if(d.thermF!==undefined&&t>=c.thmT)thermTick(c); // v11.231: a slowblood's warmth, once a second (THERM)
