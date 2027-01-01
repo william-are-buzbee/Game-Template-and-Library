@@ -384,7 +384,7 @@ function updateHolds(dt){
 }
 // the holder does what its build does (v11.93, COMBAT.md §10.4), once a frame before the joint closes: a cutting jaw shakes its head (the yaw the orientation
 // composes on, creatures_ai.js updateCreatures: the grip moves with it and the joint swings the held) or, a chain body, shakes and then hauls back, its tail lying where it
-// was (TUG: fx.js bodyPose keeps the turn out of the rear half) — each cycle sharpens the saw; claws on a limb back off and the pull tears the root; a swallow
+// was (TUG: physics.js bodyBend keeps the turn out of the rear half) — each cycle sharpens the saw; claws on a limb back off and the pull tears the root; a swallow
 // draws the held into the mouth along the grip's own axis. Far from the player nothing is seen and the saw grows on the clock alone
 function holderWork(h,dt,nearP){const a=h.a,b=h.b;
   if(h.swallowT>0){const p=1-h.swallowT/h.swallowD,g=gripOf(a);if(g){h.la[2]=g.at[2]-p*SWALLOW.draw*lengthOf(b)/((a.b.g.scale.x)||1);}return;} // the joint's point on the swallower walks back into its body (in its own frame, unscaled)

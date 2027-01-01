@@ -241,8 +241,25 @@ function resolveBodies(list){
 // (SHAPES=1 node test/frames.js, its chains row), every read in simChain, rigSkin and the poses past the shape rule's four.
 function makeChain(n,sign,upx,upy,upz,o){
   o=o||{};return {n:n,sign:sign,pts:new Float32Array((n+1)*3),vel:new Float32Array((n+1)*3),restL:new Float32Array((n+1)*3),L:new Float32Array(n),r:new Float32Array(n),rl:new Float32Array(n),rr:new Float32Array(n),up:[upx,upy,upz],ks:o.ks||50,damp:o.damp||9,cosMax:o.cosMax||0.55,fresh:true,touch:0,lastT:-1,bdx:0,bdy:0,bdz:0,
-    phi:0,ph:0,z:0,ringR:0,curve:0,z0:0,y0:0,kind:0,dz:0,i:0,sp0:0,curl:0,base:0,mouth:false,gone:false,grow:0,rw:null,feel:false,sx:0,sy:0,open:0,aim:0,on:false,pf:null,pl:[0,0,0],wd:1,gw:null};
+    phi:0,ph:0,z:0,ringR:0,curve:0,z0:0,y0:0,kind:0,dz:0,i:0,sp0:0,curl:0,base:0,mouth:false,gone:false,grow:0,rw:null,feel:false,sx:0,sy:0,open:0,aim:0,on:false,pf:null,pl:[0,0,0],wd:1,gw:null,bend:null};
 }
+// A body behind its head (sign −1: the eel's) bends where its head turned (v11.496; the person, 1 Jan 2027: it "needs to have unguiliform swimming (whatever is where you use your whole body to move) in order to be
+// effective at turning"). Its rest was straight behind the head and its spring drew it there, so a turn swung the whole length round behind the head: a ring 15 m and more across for 9 m of animal. Now the turn stays
+// where it was made: what the head turns is taken by the first joint, and as the body goes forward a bend is handed from joint to joint toward the tail, so each part goes the way the head went; standing still the neck
+// folds, and then what is behind it. c.bend: each joint's yaw and pitch (rad) off the one before, which tailPose lays the swim's wave over. over: how many joints take a turn, by shares that add to all of it and leave what is
+// behind them where it lay: the first ones bend back and the last of them bends on again, an S in the neck (all of it in one joint threw the whole body sideways by that joint's distance behind the head, 8 m/s at the tail as it
+// shook its head). max: the most a joint takes, the rest going on to the next one, and past the last
+// the whole swings as it did; ease: 1/s, how it straightens by itself
+const BEND={max:0.42,ease:0.25,over:4},BEND_WAS=new Float32Array(80); // BEND_WAS: the bends a step ago, while the next are worked out
+function bodyBend(c,e,s,dt){const n=c.n,B=c.bend||(c.bend=new Float32Array(2*n));if(SIM.jump||c.fresh||t-c.lastT>0.25){B.fill(0);return;}
+  const T=SIM.dR,wx=(T[7]-T[5])/2,wy=(T[2]-T[6])/2,wz=(T[3]-T[1])/2,f=clamp((SIM.vx*e[8]+SIM.vy*e[9]+SIM.vz*e[10])*dt/(s*s*(c.rl[0]||1)),-1,1),kd=Math.exp(-BEND.ease*dt),O=BEND_WAS;for(let i=2;i<2*n;i++)O[i]=B[i]; // the head's turn this step, and how much of a segment it went ahead
+  if(f>=0)for(let k=n-1;k>=1;k--){const i=k*2,a=k>1?B[i-2]:0,b=k>1?B[i-1]:0;B[i]=(B[i]+(a-B[i])*f)*kd;B[i+1]=(B[i+1]+(b-B[i+1])*f)*kd;}
+  else for(let k=1;k<n;k++){const i=k*2,a=k<n-1?B[i+2]:0,b=k<n-1?B[i+3]:0;B[i]=(B[i]-(a-B[i])*f)*kd;B[i+1]=(B[i+1]-(b-B[i+1])*f)*kd;} // going backward it comes the way its tail lay
+  let y=-(wx*e[4]+wy*e[5]+wz*e[6])/s,p=(wx*e[0]+wy*e[1]+wz*e[2])/s;if(y!==0||p!==0){const N=Math.min(BEND.over,n-1),h=(N+1)/2,g=-(h-c.restL[2]/(c.rl[0]||1))*12/(N*(N*N-1));let cy=0,cp=0; // each share 1/N + g·(k − h): they add to 1, and times their distance behind the head's turning point to 0
+    for(let k=1;k<n&&(k<=N||cy!==0||cp!==0);k++){const i=k*2,w=k<=N?1/N+g*(k-h):0;cy+=B[i]+y*w;cp+=B[i+1]+p*w;const m=Math.hypot(cy,cp),q=m>BEND.max?BEND.max/m:1;B[i]=cy*q;B[i+1]=cp*q;cy-=B[i];cp-=B[i+1];}}
+  // the rest the anim has laid is the last step's bends turned with the head: each length of it by what its joint and those before have changed, or it stands a step's turn off (0.6 m at the tail in the head's shake, and back again)
+  const R=c.restL;let dy=0,dp=0,px=R[3],py=R[4],pz=R[5],X=px,Y=py,Z=pz;for(let k=1;k<n;k++){const i=k*3+3;dy+=B[k*2]-O[k*2];dp+=B[k*2+1]-O[k*2+1];const vx=R[i]-px,vy=R[i+1]-py,vz=R[i+2]-pz,h=Math.sqrt(vx*vx+vz*vz),q=h>1e-6?(h*Math.cos(dp)+vy*Math.sin(dp))/h:1,cs=Math.cos(dy)*q,sn=Math.sin(dy)*q;px=R[i];py=R[i+1];pz=R[i+2];
+    X+=vx*cs+vz*sn;Y+=vy*Math.cos(dp)-h*Math.sin(dp);Z+=vz*cs-vx*sn;R[i]=X;R[i+1]=Y;R[i+2]=Z;}}
 // How much of the rest's *own* motion is not carried (v11.80, the person, 22 Sep 2026: "the creature parts do not sway with them when they curve at an
 // angle while moving"). The drag was measured against the whole rest velocity, which carries translation, rotation and the swim stroke alike — so a
 // body in a *steady* turn dragged nothing: the arms lagged the moment the turn rate changed (0.3 m on the finback, measured) and then settled back to
@@ -273,7 +290,7 @@ function simChain(c,e,s,dt){
   P[0]=RW[0];P[1]=RW[1];P[2]=RW[2];
   const gw=c.sign<0||c.feel?0:armGoal(SIM.self,c,e,s,dt),G=gw>0&&c.aim>0?AG.G:null,D=gw>0?c.gw:RW,sw=gw>0&&!c.mouth?armWay(SIM.self.armS):0,damp=lerp(c.damp,Math.max(c.damp,lerp(ARM.damp,ARM.fold.damp,sw)),gw),kd=Math.exp(-damp*dt),ks=lerp(c.ks,Math.max(c.ks,lerp(ARM.ks,ARM.fold.ks,sw)),gw)*dt; // the pose it is drawn to: its anim's, or what the body does with its arms (arms.js, v11.486; to v11.481 every free point went for one point of the prey). A body behind its head (sign −1, the eel's) is not an arm and reaches for nothing (v11.481)
   const Q=simChain.Q||(simChain.Q=new Float32Array(3*40));
-  const bvx=SIM.vx,bvy=SIM.vy,bvz=SIM.vz,cy=gw>0?c.mouth?gw:Math.max(c.open,c.aim,sw):0,kw=(1-SWAY)*(1-cy); // the owner's own travel (carried whole) and the share of the rest's motion under it that is carried (v11.80: SWAY of the turn and the stroke is not)
+  const bvx=SIM.vx,bvy=SIM.vy,bvz=SIM.vz,cy=gw>0?c.mouth?gw:Math.max(c.open,c.aim,sw):0,kw=c.sign<0?1:(1-SWAY)*(1-cy); // the owner's own travel (carried whole) and the share of the rest's motion under it that is carried (v11.80: SWAY of the turn and the stroke is not; a body behind its head keeps the whole of it: its rest lies along the way the head went, still in the water, v11.496)
   const gd=gw*dt; // the pose is where the body goes this step and the point where it was: an arm at work is drawn to it less the travel, or it stands that far ahead of it (0.45 m at 27 m/s); the anim's own pose is held so still, a hand's breadth at a swim, as it has been tuned to
   let rx=jx,ry=jy,rz=jz; // what its root moved past what it was carried by
   if(cy>0){const T=SIM.dR,ox=e[12]-bvx*dt,oy=e[13]-bvy*dt,oz=e[14]-bvz*dt; // an arm at work turns with the head it is on (v11.486): the ridge shakes its own at up to 18 m/s, and its petals trailed 60° behind it
@@ -284,6 +301,7 @@ function simChain(c,e,s,dt){
     vx+=(D[i]-P[i]-bvx*gd)*ks;vy+=(D[i+1]-P[i+1]-bvy*gd)*ks;vz+=(D[i+2]-P[i+2]-bvz*gd)*ks;
     let x=P[i]+vx*dt,y=P[i+1]+vy*dt,z=P[i+2]+vz*dt;
     Q[i]=x;Q[i+1]=y;Q[i+2]=z;}
+  const k0=c.sign<0?2:1;if(k0===2){Q[3]=RW[3];Q[4]=RW[4];Q[5]=RW[5];} // the first length of a body behind its head is the head's own, and its mouth and eyes are fixed to the frame: it goes with them (v11.496; to v11.489 it lagged, and in a turn the mouth stood beside the head)
   Q[0]=P[0];Q[1]=P[1];Q[2]=P[2];
   const lim=lerp((c.aim>0?armBend(c):c.cosMax)+JOINT_SOFT,ARM.fold.bend,sw>0?armFold(SIM.self,c):0),constrain=()=>{for(let k=1;k<=n;k++){const i=k*3,j=i-3;let dx=Q[i]-Q[j],dy=Q[i+1]-Q[j+1],dz=Q[i+2]-Q[j+2];const d=len3(dx,dy,dz)||1e-6,f=c.L[k-1]/d;Q[i]=Q[j]+dx*f;Q[i+1]=Q[j+1]+dy*f;Q[i+2]=Q[j+2]+dz*f;
     if(k>=2){const h=j-3;const ax=Q[j]-Q[h],ay=Q[j+1]-Q[h+1],az=Q[j+2]-Q[h+2],al=len3(ax,ay,az)||1e-6;dx=Q[i]-Q[j];dy=Q[i+1]-Q[j+1];dz=Q[i+2]-Q[j+2];
@@ -294,7 +312,7 @@ function simChain(c,e,s,dt){
   constrain();constrain();
   // contact: ground, solids, bodies; the lengths again; then the bodies once more so the last word is the contact's
   let touch=0;const S=SIM.shapes,along=gw>0&&SIM.self.armS>0.3; // along: back along the body at speed, whose own way through the rock and off the ground is theirs
-  const contact=(solids)=>{for(let k=1;k<=n;k++){const i=k*3,r=c.r[k-1];let x=Q[i],y=Q[i+1],z=Q[i+2];
+  const contact=(solids)=>{for(let k=k0;k<=n;k++){const i=k*3,r=c.r[k-1];let x=Q[i],y=Q[i+1],z=Q[i+2];
     if(!along){const gh=chainGround(x,z)+r;if(y<gh)y=gh;}
     if(solids&&!along){CPT.x=x;CPT.y=y;CPT.z=z;solidPush(CPT,r,null,null);x=CPT.x;y=CPT.y;z=CPT.z;}
     for(let m=0;m<S.length;m++){const w=S[m];const cd=len3(w.cx-x,w.cy-y,w.cz-z);if(cd>w.br+r)continue;
@@ -380,7 +398,7 @@ function stepRigs(o,near,dt){
   armAim(o,e,s,dt); // what it does with its arms this step (arms.js): the prey it takes, the speed it streams them at
   {const G=AG.G;if(G&&(!near||near.indexOf(G)<0))for(const w of G.shapesW)S.push(w);}
   let touch=0,at=0;
-  for(const rig of b.rigs){SIM.hold=rig.hold||0;if(AG.any&&rig.chains.length&&rig.chains[0].sx===0&&rig.chains[0].sy===0)armSides(rig);for(const c of rig.chains){simChain(c,e,s,dt);touch+=c.touch;if(c.touch&&!c.mouth)at++;}rigSkin(rig,e);}SIM.hold=0;
+  for(const rig of b.rigs){SIM.hold=rig.hold||0;if(AG.any&&rig.chains.length&&rig.chains[0].sx===0&&rig.chains[0].sy===0)armSides(rig);for(const c of rig.chains){if(c.sign<0)bodyBend(c,e,s,dt);simChain(c,e,s,dt);touch+=c.touch;if(c.touch&&!c.mouth)at++;}rigSkin(rig,e);}SIM.hold=0;
   o.holding=touch;o.armT=at;o.touchF=frameNo; // v11.184: the arms touching what it grabs at, and the frame — the grab is that touch (combat.js landsOn)
 }
 // ---------- disturbance ----------
