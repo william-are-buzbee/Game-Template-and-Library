@@ -4012,7 +4012,7 @@ const PARTS = {
       snap: {label: 'snap to the body', k: 'b', d: false},
       // on a plated body (v11.NNN): the spears are two folding blades, each on two arms from (sx in, sy up, sz behind) its hinge, which is at x, y, z; h the arms' half width; the whips grow from a jointed limb (the same three) and are r thick at the root
       blade: {label: 'blade', k: 'len', b: [0.1, 0.4], x: [0.02, 0.8], d: F => F.LT * 0.36},
-      armLen: {label: 'its arms', k: 'len', b: [0.08, 0.3], x: [0.02, 0.6], d: F => F.LT * 0.25},
+      armLen: {label: 'its arms', k: 'len', b: [0.08, 0.34], x: [0.02, 0.6], d: F => F.LT * 0.25},
       h: {label: 'their thickness', k: 'len', b: [0.005, 0.03], x: [0.002, 0.1], d: F => F.LT * 0.024},
       sx: {label: 'root in', k: 'len', b: [0, 0.1], x: [-0.5, 0.5], d: F => F.H.w * 0.2},
       sy: {label: 'root up', k: 'len', b: [-0.05, 0.05], x: [-0.3, 0.3], d: 0},
