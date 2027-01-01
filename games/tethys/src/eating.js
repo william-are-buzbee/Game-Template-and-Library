@@ -110,7 +110,7 @@ function corpseStep(c,dt,dp){const C=c.corpse,H=C.H,s=C.s,p=c.pos,v=c.vel,q=c.g.
       p.x+=nx*lift;p.y+=ny*lift;p.z+=nz*lift;
       const vn=v.x*nx+v.y*ny+v.z*nz;if(vn<0){v.x-=nx*vn;v.y-=ny*vn;v.z-=nz*vn;}
       const sp=len3(v.x,v.y,v.z),k=sp>1e-6?Math.max(0,1-LIMP.mu*gE*ny*dt/sp):0;v.x*=k;v.y*=k;v.z*=k;}}
-  const y0=p.y;if(dp<c.nearR&&solidPush(p,Math.min(r,1.2),v,null,true)){const k=Math.exp(-3*dt);v.x*=k;v.z*=k;if(v.y>-0.05&&p.y>y0+1e-6)hit=true;} // v11.NNN: it lies on what pushes it up. What only holds it off sideways is no ground: to v11.487 a wall was, a wave's way down was not given to what lies on the ground, and each wave took a light body a little higher up the columns, 8 m in half a minute
+  const y0=p.y;if(dp<c.nearR&&solidPush(p,Math.min(r,1.2),v,null,true)){const k=Math.exp(-3*dt);v.x*=k;v.z*=k;if(v.y>-0.05&&p.y>y0+1e-6)hit=true;} // v11.501: it lies on what pushes it up. What only holds it off sideways is no ground: to v11.487 a wall was, a wave's way down was not given to what lies on the ground, and each wave took a light body a little higher up the columns, 8 m in half a minute
   C.hit=hit?0.5:Math.max(0,C.hit-dt);if(C.hit>0)hit=true; // on the ground is half a second's fact: one that rocks on its end is not hanging in the water between two touches
   C.ground=hit;C.down=hit?C.down+dt:Math.max(0,C.down-dt*4);const tire=C.wave<LIMP.wake?clamp((C.down-LIMP.tire[0])/LIMP.tire[1],0,1):0;if(tire>0){const k=1/(1+tire*12*dt);v.x*=k;v.z*=k;}
   // its turning: onto the way it hangs as it sinks, or onto its flank on the ground; the ground stops it, the water slows it, a wave across it rolls it
