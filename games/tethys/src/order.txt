@@ -49,12 +49,14 @@ rockfoam
 flight
 player
 atmosphere
+straining
 spout
 bolt
 horizon
 combat
 fx
 eating
+grazing
 effects
 worldmap
 creative

@@ -286,6 +286,8 @@ needs patches roughly a hundred times the background to break even. So:
 - It gives the roster's filter feeders (veil, comb, sifter, ram) a real reason for their placement, and it makes a comb-built player
   a genuinely different animal to play: slow, safe from nothing, always going somewhere.
 
+- **How it is seen** (v11.497): the points a feeder takes are caught on its comb, its net or its ring and carried to its mouth, and the cloud thins behind it, not anywhere. EATING.md §5, `src/straining.js`.
+
 ## 12. The canopy ghost
 
 Fold into this work, as the person asked. `canopyW` is not deleted — it is renamed for what it physically is, a **retention field**
