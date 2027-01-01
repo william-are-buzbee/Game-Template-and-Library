@@ -586,7 +586,7 @@ const HOVER={drift:[0.3,1.5,37,53], // the drift's reach (× its length, at leas
   bob:[0.08,0.4,9], // the bob's reach (× its length, at least m) and its period (s)
   every:[20,40], // s between shifts of its spot
   step:[0.8,2,3], // a shift in body lengths, and at least m
-  go:0.1}; // the share of its speed it hovers at, at most (the ortho 0.9 m/s, the arrow 0.6) — over the ground: against the current it works at up to its cruise
+  go:0.1}; // the share of its speed it hovers at, at most (the ortho 0.9 m/s, the arrow 0.5) — over the ground: against the current it works at up to its cruise
 // (v11.278; to v11.277 the hover's 0.1 was its effort against the current too, so a needle, 0.65 m/s of it, slipped off its spot in a 0.7 m/s current all its rest)
 const HOVER_P=V3();
 function hoverShift(c){const d=c.def,p=c.wander,R=d.home||30,hx=c.pos.x-c.home.x,hz=c.pos.z-c.home.z,h0=Math.sqrt(hx*hx+hz*hz);c.wanderT=srnd(HOVER.every[0],HOVER.every[1]);

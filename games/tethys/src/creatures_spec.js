@@ -4913,7 +4913,7 @@ const SPECS = {
   arrow: {
     id: 'arrow',
     clade: 'ringmouths',
-    size: 0.8,
+    size: 0.9,
     s: 0.86, // 1.8 m over all, the arms folded: a big squid's length and weight (v11.NNN; the person, 1 Jan 2027: "a bit oversized itself for a small prey hunter"; 2.2 at the 1.06 it was drawn at)
     coat: 'arrow',
     core: {kind: 'cups', L: 1.15, R: 0.244, beat: [1.8, 0.45]},

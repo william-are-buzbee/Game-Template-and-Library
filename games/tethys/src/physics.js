@@ -241,7 +241,7 @@ function resolveBodies(list){
 // (SHAPES=1 node test/frames.js, its chains row), every read in simChain, rigSkin and the poses past the shape rule's four.
 function makeChain(n,sign,upx,upy,upz,o){
   o=o||{};return {n:n,sign:sign,pts:new Float32Array((n+1)*3),vel:new Float32Array((n+1)*3),restL:new Float32Array((n+1)*3),L:new Float32Array(n),r:new Float32Array(n),rl:new Float32Array(n),rr:new Float32Array(n),up:[upx,upy,upz],ks:o.ks||50,damp:o.damp||9,cosMax:o.cosMax||0.55,fresh:true,touch:0,lastT:-1,bdx:0,bdy:0,bdz:0,
-    phi:0,ph:0,z:0,ringR:0,curve:0,z0:0,y0:0,kind:0,dz:0,i:0,sp0:0,curl:0,base:0,mouth:false,gone:false,grow:0,rw:null,feel:false,sx:0,sy:0,open:0,aim:0,on:false,pf:null,pl:[0,0,0],wd:1,gw:null,bend:null,elbow:0,clasp:false,jaw:0,gape:0,shut:false}; // v11.NNN: elbow: the joint that is a hinge and bends one way only (0: none; `up` is then the hinge's own line, and the arm's back square to it); clasp: its last link is two leaves that open by jaw, rad; shut: they have closed on something
+    phi:0,ph:0,z:0,ringR:0,curve:0,z0:0,y0:0,kind:0,dz:0,i:0,sp0:0,curl:0,base:0,mouth:false,gone:false,grow:0,rw:null,feel:false,sx:0,sy:0,open:0,aim:0,on:false,pf:null,pl:[0,0,0],wd:1,gw:null,bend:null,elbow:0,clasp:false,jaw:0,gape:0,shut:false}; // v11.NNN: elbow: the joint that is a hinge and bends one way only (0: none; `up` is then the hinge's own line, and the arm's back square to it); clasp: its last link is two leaves that open by jaw, rad (or by gape, what the pose itself asks: a strike at nothing); shut: they have closed on something
 }
 // A body behind its head (sign −1: the eel's) bends where its head turned (v11.496; the person, 1 Jan 2027: it "needs to have unguiliform swimming (whatever is where you use your whole body to move) in order to be
 // effective at turning"). Its rest was straight behind the head and its spring drew it there, so a turn swung the whole length round behind the head: a ring 15 m and more across for 9 m of animal. Now the turn stays
@@ -340,6 +340,7 @@ function simChain(c,e,s,dt){
 // A rig: the chains of one mesh plus the skin — per vertex, the segment it belongs to and its offset from that segment's
 // origin in the segment's rest frame. Skinning is in the owner's local frame (points converted once per segment).
 const RIG_STUMP=1; // a dropped arm (combat.js autotomy): this many segments stay as the stump; the rest collapse to its end and grow back as c.grow runs 0..1 (v11.57)
+const ELBOW_STUMP=0.4; // v11.NNN: of an arm with an elbow, whose first link is half of it, no more than this share of that link; it is a whole upper arm again before the forearm comes
 function rigSkin(rig,e){
   const s2=e[0]*e[0]+e[1]*e[1]+e[2]*e[2],tx=e[12],ty=e[13],tz=e[14];
   const pos=rig.geo.attributes.position.array,nor=rig.geo.attributes.normal.array,LO=rig.lo,LN=rig.ln,SG=rig.sg;
@@ -352,7 +353,7 @@ function rigSkin(rig,e){
       const d=vx*zx+vy*zy+vz*zz;let yx=vx-zx*d,yy=vy-zy*d,yz=vz-zz*d;let yl=len3(yx,yy,yz);if(yl<1e-4){yx=zy;yy=-zx;yz=0;yl=len3(yx,yy,yz)||1;}yx/=yl;yy/=yl;yz/=yl;
       const xx=yy*zz-yz*zy,xy=yz*zx-yx*zz,xz=yx*zy-yy*zx;
       const f=(seg+k)*12;F[f]=xx;F[f+1]=xy;F[f+2]=xz;F[f+3]=yx;F[f+4]=yy;F[f+5]=yz;F[f+6]=zx;F[f+7]=zy;F[f+8]=zz;F[f+9]=LP[i];F[f+10]=LP[i+1];F[f+11]=LP[i+2];}
-    if(c.gone){const keep=Math.min(n,RIG_STUMP+Math.round((c.grow||0)*(n-RIG_STUMP)));for(let k=keep;k<n;k++){const f=(seg+k)*12;for(let q=0;q<9;q++)F[f+q]=0;F[f+9]=LP[keep*3];F[f+10]=LP[keep*3+1];F[f+11]=LP[keep*3+2];}} // a dropped arm (combat.js autotomy, v11.55): the stump stays, the rest collapses to its end and grows back (v11.57)
+    if(c.gone){const keep=Math.min(n,RIG_STUMP+Math.round((c.grow||0)*(n-RIG_STUMP)));if(c.elbow&&keep===RIG_STUMP){const q=ELBOW_STUMP+(1-ELBOW_STUMP)*Math.min(1,(c.grow||0)*2*(n-RIG_STUMP)),f=seg*12,i=keep*3;for(let h=0;h<3;h++){F[f+6+h]*=q;LP[i+h]=LP[h]+(LP[i+h]-LP[h])*q;}}for(let k=keep;k<n;k++){const f=(seg+k)*12;for(let q=0;q<9;q++)F[f+q]=0;F[f+9]=LP[keep*3];F[f+10]=LP[keep*3+1];F[f+11]=LP[keep*3+2];}} // a dropped arm (combat.js autotomy, v11.55): the stump stays, the rest collapses to its end and grows back (v11.57)
     seg+=n;if(c.clasp){const l=(seg-1)*12;for(let q=0;q<2;q++){const f=(seg+q)*12,a=(c.on?c.jaw:Math.max(c.jaw,c.gape))*(q?-0.55:0.45),ca=Math.cos(a),sa=Math.sin(a);for(let h=0;h<3;h++){F[f+h]=F[l+h];F[f+3+h]=F[l+3+h]*ca-F[l+6+h]*sa;F[f+6+h]=F[l+6+h]*ca+F[l+3+h]*sa;F[f+9+h]=F[l+9+h];}}seg+=2;}} // the clasp's two leaves: the last link's own frame, each turned its share of the opening about the hinge's line at the wrist
   for(let v=0,nv=SG.length;v<nv;v++){const f=SG[v]*12,i=v*3,lx=LO[i],ly=LO[i+1],lz=LO[i+2],nx=LN[i],ny=LN[i+1],nz=LN[i+2];
     pos[i]=F[f]*lx+F[f+3]*ly+F[f+6]*lz+F[f+9];pos[i+1]=F[f+1]*lx+F[f+4]*ly+F[f+7]*lz+F[f+10];pos[i+2]=F[f+2]*lx+F[f+5]*ly+F[f+8]*lz+F[f+11];
