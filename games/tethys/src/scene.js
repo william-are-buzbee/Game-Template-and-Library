@@ -299,6 +299,9 @@ waterMap.minFilter=waterMap.magFilter=THREE.LinearFilter;waterMap.wrapS=waterMap
 const FM_DATA=new Uint8Array(WM_N*WM_N*4),floorMap=new THREE.DataTexture(FM_DATA,WM_N,WM_N,THREE.RGBAFormat,THREE.UnsignedByteType); // (v11.27) the floor's depth under each texel of the water map, r = depth/FM_SCALE, blurred like it (far.js wmBlur): the veil blends the floor's colour out by the height above it (world.js FLOOR_H); g the wave energy (v11.44); b, a the plankton's green and gold crops (v11.81, below)
 FM_DATA.fill(255);for(let i=2;i<FM_DATA.length;i+=4){FM_DATA[i]=0;FM_DATA[i+1]=0;} // deep water and full waves everywhere until the far layer fills the map (v11.44): the wave sum reads it, and headless tests without the far layer keep the deep-water sea; the crops (v11.81) at the gyre's floor
 const FM_SCALE=1024;floorMap.minFilter=floorMap.magFilter=THREE.LinearFilter;floorMap.wrapS=floorMap.wrapT=THREE.ClampToEdgeWrapping;floorMap.generateMipmaps=false;floorMap.clone=function(){return this;};
+// The pale floors that light a cloud's base (v11.NNN; atmosphere.js LAGOON, far.js lagGlow): one texel to eight of the maps' (~290 m: what lights a base 650 m up is spread as wide), so its edge is soft by itself
+const LAG_N=WM_N/8,LAG_DATA=new Uint8Array(LAG_N*LAG_N*4),lagMap=new THREE.DataTexture(LAG_DATA,LAG_N,LAG_N,THREE.RGBAFormat,THREE.UnsignedByteType);
+lagMap.minFilter=lagMap.magFilter=THREE.LinearFilter;lagMap.wrapS=lagMap.wrapT=THREE.ClampToEdgeWrapping;lagMap.generateMipmaps=false;lagMap.clone=function(){return this;};
 // The plankton (v11.81, PLANKTON.md §7) rides the same two maps: the lit layer's green and gold crops on a log scale in the floor map's blue and
 // alpha, the tidal front's criterion X in the water map's alpha (world.js plankTexel; far.js wmFill/wmBlur write them beside the colour and the
 // floor). The fragment shaders were at WebGL's 16 texture units, so a third map could not be bound (seen: every tinted material failed to

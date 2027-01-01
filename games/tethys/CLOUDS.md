@@ -251,7 +251,7 @@ a dark starless shape. By moonlight its moon side is silver and its core dark.
 - **The clouds lit by light.** The dome's light on a cloud is the sky's mean (zen·0.55 + hor·0.45) with 70% of its colour gone (`sat` 0.30); the shade
   is `shD` 0.92 of it by day and `shN` 0.45 by night (below the sky behind it); the lit side at night `litN` 0.8 of it plus the moon's light ×0.30; under
   rain 0.55. The three bands stay, their edges eased over ±`soft` 0.12 of a band.
-- **The lagoon glow.** The floor map's depth under the mean point of what the ray saw tints the base turquoise over water 3–40 m deep (`tint` × `k`), the
+- **The lagoon glow.** The pale floor under the mean point of what the ray saw (v11.NNN: `lagMap`, far.js `lagGlow`; to v11.498 any floor under 3–40 m of water) tints the base turquoise (`tint` × `k`), the
   most at the base and on the shaded side, none over land or under rain: the light on a cloud's underside the Pacific's navigators read for an atoll beyond
   the horizon.
 - **The airglow.** The upper air's own light, most of a moonless sky's: brighter toward the horizon by the layer's slant (van Rhijn, a layer at 90 km,
