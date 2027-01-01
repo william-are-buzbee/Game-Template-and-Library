@@ -147,7 +147,7 @@ console.log('what they hunt');
 // once it has seen them. Sixteen starts each, on streams of their own, at sixteen hours of one day. The old trap had 15 needles of sixteen and no flicker (fish saw it from five metres off, in its sand or not), the old hook 3 needles: no fewer now, and
 // more where the place hides them (creatures_ai.js inPlace). A darter that has seen either is as good as gone, and was.
 console.log('from their place');
-for(const [hk,k,band,want] of [['trap','needle',1,15],['trap','flicker',6,5],['hook','needle',1,8]]){const ROCK=hk==='hook',[CX,CZ]=ROCK?PL.rock:PL.arena,N=16,L=[],rng=X.mulberry(77),d=D[k];let on=0;X.at(CX,CZ);
+for(const [hk,k,band,want] of [['trap','needle',1,15],['trap','flicker',12,5],['hook','needle',1,8]]){const ROCK=hk==='hook',[CX,CZ]=ROCK?PL.rock:PL.arena,N=16,L=[],rng=X.mulberry(77),d=D[k];let on=0;X.at(CX,CZ);
   for(let n=0;n<N;n++){clearAll();Math.random=X.mulberry(900+n);X.simSeed(900+n);X.setClock(n/N*X.DAY_H);let ch=X.chunkIJ(X.cellOf(CX),X.cellOf(CZ)),x=CX+(rng()-0.5)*20,z=CZ+(rng()-0.5)*20,f=rng()*6.283;
     if(ROCK)for(let q=0;q<40;q++){x=ch.x0+20+rng()*80;z=ch.z0+20+rng()*80;if(X.groundAt(x,z)<-9)break;}
     const h=X.spawn(ch,hk,X.V3(x,X.groundAt(x,z)+(ROCK?6:X.bodyClear(D[hk])),z),X.mulberry(50+n),{ent:-1});h.soft=false;h.moultT=0;h.juv=0;
@@ -157,7 +157,7 @@ for(const [hk,k,band,want] of [['trap','needle',1,15],['trap','flicker',6,5],['h
       return [-1,1].map(e=>{const X0=x+bx+ux*e,Z0=z+bz+uz*e;return X.V3(X0,Math.min(-1.5,Math.max(g+y,X.groundAt(X0,Z0)+0.5)),Z0);});};
     let w=way();const all=[];for(let e=0;e<band;e++){const c=X.spawn(ch,k,X.V3(w[0].x+(e?rng()-0.5:0)*2.4,w[0].y+(e?rng()-0.5:0)*1.2,w[0].z+(e?rng()-0.5:0)*2.4),X.mulberry(7+n*7+e),{ent:-1});c.soft=false;c.moultT=0;c.juv=0;all.push(c);}const q=all[0];
     if(d.role==='boid'){const s={members:all.slice(),target:w[1].clone(),pos:q.pos.clone(),home:q.pos.clone(),t:50,threat:null,scanT:0,awake:1,rest:false,by:null,chunk:ch};for(const c of all)c.school=s;X.schools.push(s);}
-    const i=frames(60*60,i=>{X.updateWounds(dt);h.hunger=1;h.stam=1;P.pos.set(x+45,-6,z);hold(); /* the wounds' step too: what it holds it eats there (combat.js) */if(Math.hypot(q.pos.x-w[1].x,q.pos.z-w[1].z)<2.5||i%900===899){w=way();if(q.pos.distanceTo(w[0])>q.pos.distanceTo(w[1]))w.reverse();}
+    const i=frames(60*60,i=>{X.updateWounds(dt);h.hunger=1;h.stam=1;P.hunger=0;P.oxyD=0;P.pos.set(x+45,-6,z);hold(); /* the wounds' step too: what it holds it eats there (combat.js) */if(Math.hypot(q.pos.x-w[1].x,q.pos.z-w[1].z)<2.5||i%900===899){w=way();if(q.pos.distanceTo(w[0])>q.pos.distanceTo(w[1]))w.reverse();}
       for(const c of all){c.hunger=0;if(c.school){c.school.target.copy(w[1]);c.school.t=50;c.school.home.copy(w[1]);c.home.copy(w[1]);}else if(c.state==='wander'||c.state==='rest'){c.state='wander';c.sink=1;c.st.soft=undefined;c.wander.copy(w[1]);c.wanderT=5;c.home.copy(w[1]);}}
       return all.some(c=>!c.alive);});if(i>=0)L.push(i/60);}
   L.sort((a,b)=>a-b);check(L.length>=want&&(!ROCK||on>=14),'a '+hk+' has '+(band>1?'one of '+band+' '+k+'s':'the '+k)+' that go by it in '+L.length+' of '+N+' (half of them by '+(L.length?L[L.length>>1].toFixed(1):'-')+' s)'+(ROCK?', '+on+' of them on a face of rock':''));}

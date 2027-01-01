@@ -163,9 +163,10 @@ function walkRun(id,label){
   P.pos.y+=X.WALK.step*Math.max(0.8,P.clade.size)+1.5;let fell=0,landed=-1;clearKeys();for(let i=0;i<240;i++){global.__step(1);if(!P.grounded)fell++;else if(fell>3&&landed<0)landed=i;}
   check(fell>3&&(landed>0||(P.clade.canSwim&&P.vel.y<0)),label+': off a ledge it '+(landed>0?'falls ('+fell+' frames in the water) and lands again at '+(landed*DT).toFixed(1)+' s':'is off the ground, sinking at '+(-P.vel.y).toFixed(2)+' m/s (a swimmer settles at its buoyancy)'));
   // the hop: off the floor; a legs-only body has no thrust in the water and sinks back; a flapper swims away
-  const yb=P.pos.y;let hopped=0,hs=0,land=-1,peak=yb,vmax=0;clearKeys();K.KeyW=true;K.Space=true;global.__step(2);K.Space=false;for(let i=0;i<300;i++){global.__step(1);if(!P.grounded){hopped++;peak=Math.max(peak,P.pos.y);vmax=Math.max(vmax,P.vel.length());}else if(hopped>3&&land<0){land=i;break;}}
+  const yb=P.pos.y;let hopped=0,hs=0,land=-1,peak=yb,vmax=0,vw=0;clearKeys();K.KeyW=true;K.Space=true;global.__step(2);K.Space=false;for(let i=0;i<300;i++){global.__step(1);if(!P.grounded){hopped++;peak=Math.max(peak,P.pos.y);vmax=Math.max(vmax,P.vel.length());vw=Math.max(vw,Math.hypot(P.vel.x,P.vel.z));}else if(hopped>3&&land<0){land=i;break;}}
   if(P.clade.canSwim)check(hopped>100&&vmax>ls*1.5,label+': hops off the floor and swims away on its flaps ('+vmax.toFixed(1)+' m/s, off the ground for '+hopped+' frames'+(land>0?', until the rising shelf':'')+')'); // the slope climbs to the beach ahead: on the low tier's grid it meets the ground again 26 m on
-  else check(hopped>3&&land>0&&vmax<ls*1.3,label+': hops '+(peak-yb).toFixed(2)+' m off the floor, cannot swim (top '+vmax.toFixed(1)+' m/s with w held) and sinks back onto it at '+(land*DT).toFixed(1)+' s');
+  else check(hopped>3&&land>0&&vw<ls*1.3, // the way w would take it (v11.NNN): the hop's own 2.5 m/s is up, and more than a scuttle of 1.2 m walks at
+    label+': hops '+(peak-yb).toFixed(2)+' m off the floor, cannot swim (along at '+vw.toFixed(1)+' m/s with w held) and sinks back onto it at '+(land*DT).toFixed(1)+' s');
   // the strand
   set(STRAND[0],STRAND[1]);{const g2=grad(P.pos.x,P.pos.z);P.yaw=P.byaw=Math.atan2(-g2.x,-g2.z);}P.pitch=P.bpitch=0;global.__step(20); // up the beach, away from the sea
   const sd=walk('the strand',180,{KeyW:true});

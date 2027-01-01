@@ -62,7 +62,7 @@ const GRIP={
 const EDGE_K={
   cut:{K:85,s:3}, // the sawmouths' serrated crest (§10.10): the ridge through the finback's hide at rest (k 6), the eel with a shake (0.9 → 1.4), neither through a plate
   point:{K:85,s:6}, // a needle jaw, the spears: through skin and hide (the sickle on the finback k 6), never a plate or a shell
-  crush:{K:170,s:1}, // the crusher's plate jaw: twice the jaw's force, against τc × r² — the coil's shell (k 1.4), the plough's (3.6), the finback's hide (13)
+  crush:{K:170,s:1}, // the crusher's plate jaw: twice the jaw's force, against τc × r² — the coil's shell (k 1.4), the finback's hide (13); a plough goes down whole since v11.NNN
   beak:{K:150,s:5}, // the ringmouths' beak: through skin and hide (the ortho on the finback k 4.8, the soft-arm on a grazer 1.4 — it bleeds one), never plate or shell
   blades:{K:150,s:5}, // v11.NNN, the arrow's six hard wedges round a throat: driven as a beak is, and as sharp; what they take out is more (EDGE_RHO)
   claws:{K:1300,s:0.1}, // the hardest grip and the bluntest edge: a pinch through skin (the hood on a soft-arm k 1.3), not a hide (0.4–0.8); a limb goes by the pull (PULL)

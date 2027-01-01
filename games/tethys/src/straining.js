@@ -10,6 +10,7 @@ const STR={n:4,see:80, // how many at once are followed, the nearest for their s
   near:0.24,least:0.3, // how near an arm a point is caught (× the net's half width; m at least)
   clump:1.15,solid:1.6, // how large a speck looks on the net (SW_FINE in the water), and how far from see-through (0.85)
   last:9, // s it has for that
+  into:0.28, // s a speck takes to go in at the least: a small body's went from all there to gone between two frames (v11.NNN: the ram's)
   gap:0.45, // s between two such looks round for feeders
   meet:[1.2,3.2], // s ahead of the net, by the way it is going, that they come in
   lead:0.75, // the share of a cloud's new points that come in ahead of a feeder
@@ -75,7 +76,7 @@ function strainRide(i,dt){const S=STRS[stO[i]];if(!S.o){stS[i]=0;return false;}c
   if(stS[i]===2){if(S.by==='ring'){SV.set(S.x+stX[i*3]-S.fx*S.R*0.35,S.y+stX[i*3+1]-S.fy*S.R*0.35,S.z+stX[i*3+2]-S.fz*S.R*0.35);if(S.go[0]>T*0.35){stS[i]=3;stT[i]=0;}S.load[0]++;}
     else{const u=S.go[a]/T,w=S.go[a]>0?stU[i]*(1-smooth(0.38,0.94,u)):stU[i];netAt(S,a,w,SV);if(S.by==='combs'){const h=stX[i*3],q=a*3;SV.x+=S.D[q]*h;SV.y+=S.D[q+1]*h;SV.z+=S.D[q+2]*h;}else{SV.x+=stX[i*3];SV.y+=stX[i*3+1];SV.z+=stX[i*3+2];} /* it comes in on the comb, the row still on it, and is drawn along it at the mouth */ if(S.go[a]>0){k=Math.max(k,1-Math.exp(-14*dt));if(u>0.92||S.go[a]>0&&w<0.1){stS[i]=3;stT[i]=0;if(S.gulp<=0)S.gulp=0.3;}}else S.load[a]++;}
     if(stT[i]>20&&S.go[a]===0)S.wait=Math.min(S.wait,0);}
-  else{const h=S.s*(S.by==='ring'?0.5:0.12),v=stT[i]/(N.into*S.tk),u=smooth(0,0.9,v);SV.set(S.mx-S.fx*h*u,S.my-S.fy*h*u,S.mz-S.fz*h*u);k=1-Math.exp(-(4+18*v)*dt*0.36/(N.into*S.tk)*1.5);ps[i*2+1]=Math.min(ps[i*2+1],(i<PN_SN?stW[i]:N.row?STR.solid:0.95)*(1-smooth(N.row?0.5:0.6,1,v)));if(v>1)return true;}
+  else{const h=S.s*(S.by==='ring'?0.5:0.12),into=Math.max(N.into*S.tk,STR.into),v=stT[i]/into,u=smooth(0,0.9,v);SV.set(S.mx-S.fx*h*u,S.my-S.fy*h*u,S.mz-S.fz*h*u);k=1-Math.exp(-(4+18*v)*dt*0.36/into*1.5);ps[i*2+1]=Math.min(ps[i*2+1],(i<PN_SN?stW[i]:N.row?STR.solid:0.95)*(1-smooth(N.row?0.5:0.6,1,v)));if(v>1)return true;}
   {const l=len3(SV.x-pp[i*3],SV.y-pp[i*3+1],SV.z-pp[i*3+2])*k,m=14*dt;if(l>m)k*=m/l;} /* never faster than the eye goes with it */
   pp[i*3]+=(SV.x-pp[i*3])*k;pp[i*3+1]+=(SV.y-pp[i*3+1])*k;pp[i*3+2]+=(SV.z-pp[i*3+2])*k;const v=S.o.vel;pp[i*3]+=v.x*dt*(1-k);pp[i*3+1]+=v.y*dt*(1-k);pp[i*3+2]+=v.z*dt*(1-k);if(i>=PN_SN){if(stS[i]===2){ps[i*2+1]=0.85+((N.row?STR.solid:0.95)-0.85)*Math.min(1,stT[i]*1.5);ps[i*2]+=(STR.clump*S.c*(0.75+0.5*swSeed[i-PN_SN]/TAU)-ps[i*2])*Math.min(1,2.5*dt);}else ps[i*2]+=(STR.clump*0.45-ps[i*2])*Math.min(1,3*dt);} /* what is on it clumps: a row to be seen from ten metres, where one speck is a dot; and is pressed small going in */ return false;}
 // a frame of a swarm's point (the last blocks of the snow, atmosphere.js). True if there is nothing more to do with it

@@ -1232,7 +1232,7 @@ function updateSwarm(c,dt){
 // nearest swarm within FILTER.see — a cloud tens of metres across is seen further than a fish is — and circles inside it until fed to FILTER.full
 // or the swarm is spent (filterSeek: the wanderers, and the ram's idle between hunts); a school of sifters moves as one (updateSchools). The player
 // runs the same intake (filterPlayer, from updatePlayer) on the same clock (hungerTick): a comb-built body is slow, safe from nothing, always going somewhere.
-const FILTER={eff:0.35,sweep:1.0,see:120,full:0.06,spent:0.08,scan:0.5}; // the sieve's efficiency; the combs' sweep, m/s (the least water through them); m a swarm is sought within, plus the kind's home (seeOf: a cloud tens of metres across is found from further than a fish is, and a body that ranges 200 m finds it from 320); the hunger a feeder leaves at; the share of a swarm's biomass at which it disperses; s between scans
+const FILTER={eff:0.35,sweep:1.0,see:120,full:0.06,spent:0.08,scan:0.5,fill:12/* s an empty stomach takes to fill at the least, however thick the cloud: what the sieve holds has to be folded in and swallowed (v11.NNN; the comb's, when its stomach was eight times what it weighs now) */}; // the sieve's efficiency; the combs' sweep, m/s (the least water through them); m a swarm is sought within, plus the kind's home (seeOf: a cloud tens of metres across is found from further than a fish is, and a body that ranges 200 m finds it from 320); the hunger a feeder leaves at; the share of a swarm's biomass at which it disperses; s between scans
 const SW_R=[8,14]; // the cloud's radius by the swarm's draw q (atmosphere.js swBlock seeds its points in it; here the volume the flesh is spread over)
 function swarmR(c){return lerp(SW_R[0],SW_R[1],c.q||0.5);}
 function seeOf(d){return FILTER.see+(d.home||30);} // m a filter feeder of this kind seeks a swarm within: the veil 320, the comb and the ram 300, a sifter school 150
@@ -1242,7 +1242,7 @@ function swarmNear(pos,R){let best=null,bd=R;for(const o of creatures){if(!o.ali
 function swarmSpent(c){if(!c.alive)return;c.alive=false;ecoDebit(c);POP.eaten+=1;removeCreature(c);}
 function filterIntake(o,dt){const K=eaterK(o),area=o===player?K.filter:(o.def.filter||0),sw=o.sw;if(!(area>0)||!sw||!sw.alive)return false;
   if(o.pos.distanceTo(sw.pos)>swarmR(sw))return false;if(!feeds(o))return false; // a brooding ringmouth has stopped feeding (line.js)
-  const v=Math.max(FILTER.sweep,o.vel.length()),dens=sw.flesh/swarmVol(sw),take=Math.min(FILTER.eff*area*v*dens*dt,o.hunger*K.meal,sw.flesh);
+  const v=Math.max(FILTER.sweep,o.vel.length()),dens=sw.flesh/swarmVol(sw),take=Math.min(FILTER.eff*area*v*dens*dt,o.hunger*K.meal,K.meal*dt/FILTER.fill,sw.flesh);
   o.hunger=Math.max(0,o.hunger-take/K.meal);o.starveT=0;sw.flesh-=take;o.filtT=0.5;if(sw.flesh<FILTER.spent*bioMass(sw.def))swarmSpent(sw);return take>0;}
 function filterSeek(c,dt){const d=c.def;if(!(d.filter>0))return false;
   c.swT=(c.swT||0)-dt;if(c.swT<=0){c.swT=FILTER.scan;if(c.hunger>ECO.hungry||(c.state==='filter'&&c.hunger>FILTER.full)){if(!c.sw||!c.sw.alive||c.sw.pos.distanceTo(c.pos)>seeOf(d)*1.5)c.sw=swarmNear(c.pos,seeOf(d));}else c.sw=null;}

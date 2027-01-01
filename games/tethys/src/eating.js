@@ -208,7 +208,7 @@ function mealOf(c){const b=c.b,key=b.body.geometry;let M=MEALS.get(key);if(M)ret
   let a=0;for(const s of S){a+=s.w;at.push(a);}const e=at[at.length-1]||1;for(let i=0;i<at.length;i++)at[i]/=e;
   const pal=typeof spec.coat==='string'?PAL[spec.coat]:spec.coat;
   let pool=0;while(pool<31&&pool<S.length&&(S[pool].k==='node'||S[pool].k==='arm'))pool++;
-  M={steps:S,at:at,n:S.length,pool:pool,sl:sl,dir:dir,roots:[],clade:cl,core:core,src:key,hard:parts.map(p=>p.kind==='shell'||p.kind==='valves'||p.kind==='mouth'&&cl==='ringmouths'),hardZ:b.cover[0]==='shell'&&cl==='ringmouths',flesh:FLESH[cl]||FLESH.slowbloods,keeps:cl!=='drifters',shell:pal&&(pal.shell||pal.plate||pal.top)||BONE};MEALS.set(key,M);return M;}
+  M={steps:S,at:at,n:S.length,pool:pool,sl:sl,dir:dir,roots:[],clade:cl,core:core,src:key,hard:parts.map(p=>p.kind==='shell'||p.kind==='valves'||p.kind==='mouth'&&cl==='ringmouths'),hardZ:b.cover[0]==='shell'&&cl==='ringmouths',flesh:FLESH[cl]||FLESH.slowbloods,inner:pal&&pal.flesh||null,keeps:cl!=='drifters',shell:pal&&(pal.shell||pal.plate||pal.top)||BONE};MEALS.set(key,M);return M;}
 // the step it is at for what is left of it, and what has gone since: returns how many went. by: who ate it (null: the water)
 function eatenTo(c){const C=c.corpse,M=C.M||(C.M=mealOf(c)),f=1-Math.max(0,c.flesh)/C.m0;let k=C.stage,cut=false;while(k<M.n&&M.at[k]<=f+1e-6){let i=k++;if(i<M.pool){i=C.next>=0?C.next:nextLimb(c,c);C.done|=1<<i;C.next=-1;}const s=M.steps[i];
     if(s.k==='node'){const o=c.b.built[s.i].nodes[s.j];o.visible=false;const i=c.parts.indexOf(o);if(i>=0)c.parts.splice(i,1);} // struck from what the near look shows again (setLOD)
@@ -256,8 +256,8 @@ function cutBody(c){const C=c.corpse,M=C.M,b=c.b,sl=M.sl,s=cutSlot(c);if(!s)retu
   const lev=(u,w)=>{const a=(Math.atan2(w-mw,u-mu)/TAU+1)*8,i=Math.floor(a)%8,f=a-Math.floor(a),r=Math.min(1,len3((u-mu)/ra,(w-mw)/rb,0));return zc+(J[i]+(J[(i+1)%8]-J[i])*f)*r;}; // the ragged line it is bitten off along: by the angle round the body
   const kz=zc+dir*Math.min(ra,rb)*0.35,K=[0,0,0];K[U]=mu;K[W]=mw;K[ax]=kz;const D=[0,0,0];D[ax]=-dir; // the wound is hollow: its middle is further in than its edge
   const bone=last&&back,sk=bone?0.8:1,tint=last&&M.clade==='hingeshells';
-  const putFace=i=>{ // a whole face, as it is (or as the skull under it: drawn in, the colour of bone, the eyes' dark left)
-    for(let v=0;v<3;v++){const o=(i*3+v)*3;let x=pa[o],y=pa[o+1],z=pa[o+2],r=ca[o],g=ca[o+1],bl=ca[o+2];if(bone){x=x*sk;y=(y-mw)*sk+mw;if(r+g+bl>0.12){const h=0.86+0.14*((i*7)%5)/4;r=BONE[0]*h;g=BONE[1]*h;bl=BONE[2]*h;}}else if(tint&&r+g+bl>0.12){r=lerp(r,0.62,0.45);g=lerp(g,0.58,0.45);bl=lerp(bl,0.5,0.45);}
+  const putFace=i=>{const q=i*9,f=M.inner,pale=tint&&!(f&&Math.abs(ca[q]*f[1]-ca[q+1]*f[0])<2e-3&&Math.abs(ca[q]*f[2]-ca[q+2]*f[0])<2e-3); // a whole face, as it is (or as the skull under it: drawn in, the colour of bone, the eyes' dark left); an empty shell pales on its outside, and its inside, the colour of its flesh in the dark, stays so (v11.NNN)
+    for(let v=0;v<3;v++){const o=(i*3+v)*3;let x=pa[o],y=pa[o+1],z=pa[o+2],r=ca[o],g=ca[o+1],bl=ca[o+2];if(bone){x=x*sk;y=(y-mw)*sk+mw;if(r+g+bl>0.12){const h=0.86+0.14*((i*7)%5)/4;r=BONE[0]*h;g=BONE[1]*h;bl=BONE[2]*h;}}else if(pale&&r+g+bl>0.12){r=lerp(r,0.62,0.45);g=lerp(g,0.58,0.45);bl=lerp(bl,0.5,0.45);}
       cbVert(x,y,z,na[o],na[o+1],na[o+2],r,g,bl,bone||!pt?null:[pt[o],pt[o+1],pt[o+2]]);}};
   for(let i=0;i<cu.off[cu.core];i++){let k=0;for(let v=0;v<3;v++){const o=(i*3+v)*3,q=v*7;for(let e=0;e<3;e++){PC[q+e]=pa[o+e];PC[q+3+e]=ca[o+e];}const d=dir*(PC[q+ax]-lev(PC[q+U],PC[q+W]));PC[q+6]=d;if(d>0)k++;}
     if(k===3){putFace(i);continue;}if(k===0)continue;let n=0,e0=-1,e1=-1; // clipped: two or one corner in

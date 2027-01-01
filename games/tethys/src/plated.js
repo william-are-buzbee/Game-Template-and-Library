@@ -192,7 +192,7 @@ function platedLegs(ctx,p){const F=ctx.F,pl=F.plates,n=Math.max(1,Math.round(p.n
     parts.push(pltPart(pal.leg,undefined,B=>{if(far||pl.lite)pltRod(B,pl.lite?pvA(a.K,a.d2,-b*0.6):a.K,a.E,a.w*(far?1:1.15),pvK(pal.leg,0.94));else pltTube(B,pvA(a.K,a.d2,b*0.5),a.E,a.w*0.86,a.w*0.13,side,pvK(pal.leg,0.94));}));}
   const S=pltMesh(ctx,parts),M=new Float64Array(parts.length*12),I=pltRest(1),H=[0,0,0],W=[0,0,0],on=easer(4),ends=[0,1,L.length-2,L.length-1];let lt=-1,f=0;
   // the ground goes by under each foot at a speed of its own: back as the body goes on, and across under its two ends as it turns. They step in one time, each as far as its own ground has gone while it was down
-  return Object.assign(out,{anim:(t,spd,st)=>{if(!pl.due)return;const dt=lt<0?0:clamp(t-lt,0,0.1);lt=t;const v=spd*size,w=st.turn||0,D=p.duty;let V=1e-4;for(const i of ends){const E=L[i].E;V=Math.max(V,Math.hypot(w*E[2],w*E[0]-v));}
+  return Object.assign(out,{anim:(t,spd,st)=>{if(pl.lite?!pltDue(pl,t,st.dist||0):!pl.due)return; /* a small one's body has nothing to move and does not ask for them */const dt=lt<0?0:clamp(t-lt,0,0.1);lt=t;const v=spd*size,w=st.turn||0,D=p.duty;let V=1e-4;for(const i of ends){const E=L[i].E;V=Math.max(V,Math.hypot(w*E[2],w*E[0]-v));}
     const go=on(t,Math.min(1,V/p.pace)),step=Math.max(0.05,go)*p.stride,K=step/V;f+=D/K*dt;
     for(let i=0;i<L.length;i++){const a=L[i],q0=f-a.ph/TAU,q=q0-Math.floor(q0),j=i*2;let d0,up=0;if(q<D)d0=q/D-0.5;else{const e=(q-D)/(1-D);d0=0.5-smooth(0,1,e);up=Math.sin(Math.PI*e);}
       pltPut(pl.M,a.k,a.A,H);pltPut(pl.M,a.k,a.E,W);W[0]-=w*a.E[2]*K*d0;W[1]=a.E[1]+up*p.lift*go;W[2]+=(w*a.E[0]-v)*K*d0; // the hip where its plate has it, the foot on the ground under the body

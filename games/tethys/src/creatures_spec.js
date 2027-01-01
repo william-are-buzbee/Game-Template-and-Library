@@ -6068,7 +6068,7 @@ const SPECS = {
     parts: [
       {kind: 'legs', style: 'small', n: 4, z: 0.1, dz: -0.28, f: 112, tuck: 0.06, kx: 0.2, ky: -0.02, fx: 0.34, fy: -0.08, wl: 0.05},
       {kind: 'mouth', style: 'plates', where: 'front', y: -0.215, z: 1.06, R: 0.055, snap: false},
-      {kind: 'eyes', style: 'stalks', n: 1, x: 0.2, y: -0.36, z: 0.8, len: 0.33, size: 0.022, tilt: 12, splay: 14, thick: 1, sc: 'top', rise: 0.16, snap: false},
+      {kind: 'eyes', style: 'stalks', n: 1, x: 0.2, y: -0.36, z: 0.8, len: 0.33, size: 0.032, tilt: 12, splay: 14, thick: 1, sc: 'top', rise: 0.16, snap: false},
       {kind: 'weapon', style: 'fold', x: 0.3, y: -0.09, z: 0.95, len: 1, w: 1, pitch: 0, yaw: 0}
     ],
     behaviour: {role: 'trap', floor: true}
@@ -6174,7 +6174,7 @@ const SPECS = {
     parts: [
       {kind: 'eyes', style: 'side', n: 2, z: 0.45, dz: 0.05, f: 84, df: 3, size: 0.012, size2: 0.01},
       {kind: 'mouth', style: 'plates', where: 'under', y: -0.1, z: 0.45, R: 0.035, snap: false},
-      {kind: 'comb', n: 3, y: -0.03, z: 0.52, w: 0.009, len: 0.09},
+      {kind: 'comb', n: 3, y: -0.03, z: 0.52, w: 0.009, len: 0.12},
       {kind: 'legs', style: 'pace', n: 4, z: 0.22, dz: -0.17, f: 106, tuck: 0.03, hy: 0, kx: 0.1, ky: 0, fx: 0.2, fan: 0.12, floor: -0.25, wl: 0.028, stride: 0.2, lift: 0.06, duty: 0.6, pace: 0.3}
     ],
     behaviour: {role: 'graze', floor: true}
