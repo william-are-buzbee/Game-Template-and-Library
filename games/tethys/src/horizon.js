@@ -132,6 +132,7 @@ const HZ_C=4,HZ_MS=6;
 // culls them (to v11.372 the whole of a 95 km member was drawn for one bay); and a tile past `far` m draws its plain quads, as v11.372 (hzTiles): there a step is 3 pixels.
 // v11.395: and a quad on a tall steep face — its corners further apart in height than `rise` of the step — whose middle or an edge's middle is off its triangles by more than `wall` of it: a wall's grooves are 300 m
 // apart (world.js RAIN), and at Q.hz a step they were lost or came out as teeth
+// v11.NNN: each of a shore's fine quads is halved along the line that is nearer level. Halved all one way, a beach that ran the other way was saw-toothed, a tooth a quad, from every height the map is seen at. A wall's stay as they were: the crowns on it are seated on them (WH)
 const HZ_SHORE={k:4,tide:5,deep:30,tol:0.6,tile:32,far:30000,rise:1,wall:0.15};
 function hzFine(hAt,fAt,i,j){const K=HZ_SHORE.k,h=K>>1,a=hAt(i,j),b=hAt(i+1,j),c=hAt(i,j+1),d=hAt(i+1,j+1),lo=Math.min(a,b,c,d),hi=Math.max(a,b,c,d),T=HZ_SHORE.tide,e=HZ_SHORE.tol,I=i*K,J=j*K;if(hi<-HZ_SHORE.deep)return false;
   if(lo>T+3){if(hi-lo<HZ_SHORE.rise*Q.hz)return false;const w=HZ_SHORE.wall*Q.hz,p=(I,J,m)=>Math.abs(fAt(I,J)-m)>w;return p(I+h,J+h,(b+c)/2)||p(I+h,J,(a+b)/2)||p(I,J+h,(a+c)/2)||p(I+h,J+K,(c+d)/2)||p(I+K,J+h,(b+d)/2);}
@@ -192,8 +193,8 @@ function* hzMember(m){const H=hzSetup(),{S,C,x0,z0,nx,nz,cx,cz,tops}=H,t0=perfor
   for(let c=0;c<cells.length;c+=2){const ci=cells[c],cj=cells[c+1],tk=Math.floor(cj/HZ_SHORE.tile)*4096+Math.floor(ci/HZ_SHORE.tile);let tl=TL.get(tk);if(!tl){tl={n:[],f:[],fine:false};TL.set(tk,tl);}const idx=tl.n; // n: the tile as drawn near, f: its plain quads
     for(let j=cj*HZ_C;j<Math.min((cj+1)*HZ_C,nz-1);j++){for(let i=ci*HZ_C;i<Math.min((ci+1)*HZ_C,nx-1);i++){const dry=hAt(i,j)>=HZ_CUT||hAt(i+1,j)>=HZ_CUT||hAt(i,j+1)>=HZ_CUT||hAt(i+1,j+1)>=HZ_CUT,fn=fine(i,j);if(!dry&&!fn)continue;
         if(dry){const A=use(i,j),B=use(i+1,j),Cc=use(i,j+1),D=use(i+1,j+1);tl.f.push(A,Cc,B,B,Cc,D);if(!fn){idx.push(A,Cc,B,B,Cc,D);continue;}} // a→b along +x, a→c along +z, the far layer's winding (a fine quad's corners too: the field stands on them, hzLat)
-        H.n.f++;tl.fine=true;if(Math.min(hAt(i,j),hAt(i+1,j),hAt(i,j+1),hAt(i+1,j+1))>HZ_SHORE.tide+3){WQ.set(j*nx+i,WH.length);for(let J=j*K;J<=(j+1)*K;J++)for(let I=i*K;I<=(i+1)*K;I++)WH.push(fh(I,J));} // WQ, WH (v11.477): a wall's quarters as drawn, for the crowns on it (fieldTile)
-        for(let J=j*K;J<(j+1)*K;J++)for(let I=i*K;I<(i+1)*K;I++){if(fh(I,J)<HZ_CUT&&fh(I+1,J)<HZ_CUT&&fh(I,J+1)<HZ_CUT&&fh(I+1,J+1)<HZ_CUT)continue;const A=fuse(I,J),B=fuse(I+1,J),Cc=fuse(I,J+1),D=fuse(I+1,J+1);idx.push(A,Cc,B,B,Cc,D);}}
+        H.n.f++;tl.fine=true;const shore=Math.min(hAt(i,j),hAt(i+1,j),hAt(i,j+1),hAt(i+1,j+1))<=HZ_SHORE.tide+3;if(!shore){WQ.set(j*nx+i,WH.length);for(let J=j*K;J<=(j+1)*K;J++)for(let I=i*K;I<=(i+1)*K;I++)WH.push(fh(I,J));} // WQ, WH (v11.477): a wall's quarters as drawn, for the crowns on it (fieldTile)
+        for(let J=j*K;J<(j+1)*K;J++)for(let I=i*K;I<(i+1)*K;I++){if(fh(I,J)<HZ_CUT&&fh(I+1,J)<HZ_CUT&&fh(I,J+1)<HZ_CUT&&fh(I+1,J+1)<HZ_CUT)continue;const A=fuse(I,J),B=fuse(I+1,J),Cc=fuse(I,J+1),D=fuse(I+1,J+1);if(shore&&Math.abs(fh(I,J)-fh(I+1,J+1))<Math.abs(fh(I+1,J)-fh(I,J+1)))idx.push(A,Cc,D,A,D,B);else idx.push(A,Cc,B,B,Cc,D);}}
       if(performance.now()-tq>HZ_MS){yield;tq=performance.now();}}}
   H.built.add(m);H.n.cells+=cells.length/2;gndFlush();H.n.ms+=performance.now()-t0;if(!pos.length)return;hzLat(m,keep,pos,wd,wf,nx,WQ,WH);H.n.v+=pos.length/3;
   const at={position:new THREE.Float32BufferAttribute(pos,3),color:new THREE.Float32BufferAttribute(col,3),normal:new THREE.Float32BufferAttribute(nrm,3),aWood:new THREE.Float32BufferAttribute(wd,4)};
