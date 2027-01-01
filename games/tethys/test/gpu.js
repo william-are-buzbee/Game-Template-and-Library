@@ -21,7 +21,7 @@ const {here,playwright,open,PLACES,bootThrough}=require('./benchpage.js'); // th
 const {glCounting,GL_KEYS,glNumber}=require('../../../tools/lib/browser.ts');
 const argv=process.argv.slice(2),CHECK=argv.includes('--check')||!!process.env.CHECK,UPDATE=argv.includes('--update')||!!process.env.UPDATE;
 if(process.env.AT&&(CHECK||UPDATE)){console.log('AT= is a report\'s place: gpu.json holds the named places only (no --check or --update with it)');process.exit(2);}
-const [W,H]=(process.env.SIZE||'1600x900').split('x').map(Number),FRAMES=+(process.env.FRAMES||12),KEPT=path.join(__dirname,'gpu.json');
+const [W,H]=(process.env.SIZE||'1600x900').split('x').map(Number),FRAMES=+(process.env.FRAMES||12),LIMBS=400e3,KEPT=path.join(__dirname,'gpu.json');
 const only=(process.env.ONLY||(process.env.AT?'at':Object.keys(PLACES).join(','))).split(',').filter(k=>k in PLACES); // AT= (v11.191, benchpage.js): the report's place alone
 const roots=(process.env.BASE?[path.resolve(process.env.BASE)]:[]).concat([here]);
 // ---- in the page ----
@@ -35,7 +35,12 @@ function atPlace(a){const take=()=>window.__gl.take(),mean=F=>{const o={};for(co
   window.renderFrame=rf;if(a.shot){window.__step(1);return {};} // for a picture: one frame drawn, so the GPU has one to finish, not twenty
   take();window.__step(8);const sight=take(); // the place's first frames drawn
   const F=[];for(let i=0;i<a.frames;i++){window.__step(1);F.push(take());}
-  return {boot,sight:sight.compiles,frame:mean(F),above:wasAbove===true,mode,cells:chunks.size,creatures:typeof visibleCreatures==='number'?visibleCreatures:-1,settle:k};}
+  // v11.484: the bytes sent to buffers in two parts. Nearly all of them are the limbs of whoever is near, and who is near is chance (one random sequence deals all the
+  // animals, so whatever changes the world moves them: the canopy went from 306 to 354 KB, and CI's main from 300 to 266, by nothing but that). The place's own are
+  // counted with no animal about and held to the tenth like the rest (80 KB at the canopy, the same to the byte in both); the animals' have a limit of their own, LIMBS (the most at any of the ten is 250 KB)
+  const near=creatures.filter(c=>c.g&&c.g.visible).length,withThem=F.reduce((s,f)=>s+f.bufferBytes,0)/F.length,empty=()=>{for(const c of creatures.slice())removeCreature(c);schools.length=0;};
+  let own=0;empty();window.__step(1);take();for(let i=0;i<4;i++){empty();window.__step(1);own+=take().bufferBytes/4;}for(const f of F)f.bufferBytes=own;
+  return {boot,sight:sight.compiles,frame:mean(F),limbs:withThem-own,above:wasAbove===true,mode,cells:chunks.size,creatures:near,settle:k};}
 async function place(pw,root,name,shot){const p=PLACES[name],P=await open(pw,root,{width:W,height:H,init:[glCounting]});
   try{await bootThrough(P.page);const o=await P.page.evaluate(atPlace,Object.assign({frames:FRAMES,shot:!!shot},p));o.errs=P.errs.slice();if(!shot)return o;
     const f=path.join(here,'test/render/gpu_'+name+'.png');fs.mkdirSync(path.dirname(f),{recursive:true});
@@ -61,6 +66,7 @@ const ratio=(a,b)=>a===b?'':!a?'new':'×'+(b/a).toFixed(2);
       console.log(pad('',8)+COLS.map(([k])=>pad(ratio(b.frame[k],h.frame[k]),k.endsWith('Bytes')?11:8)).join(''));}
     else console.log(row(n,h.frame));}
   console.log('places: '+only.map(n=>n+' ('+cur.places[n].cells+' cells, '+cur.places[n].creatures+' creatures in sight)').join(', '));
+  console.log('to buffers, of that, without the animals; theirs (at most '+glNumber('bufferBytes',LIMBS)+'): '+only.map(n=>n+' '+glNumber('bufferBytes',cur.places[n].limbs)).join(', '));
   const bootLine=b=>b.compiles+' programs linked, '+glNumber('bufferBytes',b.bufferBytes)+' to buffers, '+glNumber('textureBytes',b.textureBytes)+' to textures, '+b.draws+' draws';
   console.log('boot (the load and three menu frames): '+(two?'base '+bootLine(base.boot)+'; here ':'')+bootLine(cur.boot));
   console.log('compiled at first sight (warmShaders missed these; each a stall in play): '+only.map(n=>n+' '+(two?base.places[n].sight+' → ':'')+cur.places[n].sight).join(', '));
@@ -76,6 +82,7 @@ const ratio=(a,b)=>a===b?'':!a?'new':'×'+(b/a).toFixed(2);
     cmp('boot',kept.boot,now.boot,['compiles','bufferBytes','textureBytes']);
     for(const n of only){if(!kept.places[n]){moved.push(n+': not in test/gpu.json');continue;}cmp(n,kept.places[n],now.places[n],GL_KEYS.filter(k=>k!=='compiles'));
       if(now.places[n].sight>(kept.places[n].sight||0))moved.push(n+': '+now.places[n].sight+' compiled at first sight, '+(kept.places[n].sight||0)+' kept');}
+    for(const n of only)if(cur.places[n].limbs>LIMBS)moved.push(n+': '+glNumber('bufferBytes',cur.places[n].limbs)+' a frame for the limbs of the animals near, over '+glNumber('bufferBytes',LIMBS));
     if(moved.length){console.log('\nmoved more than 10% from test/gpu.json:\n  '+moved.join('\n  ')+'\nIf the change means it: node test/gpu.js --update, commit test/gpu.json with the change, and say in the pull request what moved and why.');bad++;}
     else{let same=0,n=0;for(const p of only)for(const k of GL_KEYS){n++;if(kept.places[p][k]===now.places[p][k])same++;}console.log('\nevery count within 10% of test/gpu.json'+(same===n?', every one the same':' ('+same+' of '+n+' the same)'));}}
   if(bad)process.exitCode=1;
