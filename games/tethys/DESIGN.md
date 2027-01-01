@@ -2569,8 +2569,8 @@ far LOD), `setLOD`, steering, one `updateX` per role, `updateCreatures()`.
   while its counts hold (the person, 23 Nov 2026: "the fixed locations feel good"); a juvenile grown up, a moult and a hardening keep it (`opt.seed`,
   `c.seed`). The seed draws a **morph** by the row's frequencies (the rare one 2%: the person, "1 in 50"), an **age rank** q (old past the row's `old`
   0.9), a **proportion set** b (of `sets`, the clade's default; set 0 the type) and its share of the **range**; its size is `GROW[law](q, size) × (1 ±
-  range)` (`shell`: half the adults between the band's least and the type, the oldest few to its most — the plumb 0.85–1.5, so 20 m typical and 30 m
-  old) and replaces VARY's ±15% (whose draw is still taken from the cell's stream, so every draw after it holds). The variant (`morph.set`, `o` if old)
+  range)` (`shell`: half the adults between the band's least and the type, the oldest few to its most — the plumb 0.85–1.5, so 13 m typical and 20 m
+  old since v11.NNN) and replaces VARY's ±15% (whose draw is still taken from the cell's stream, so every draw after it holds). The variant (`morph.set`, `o` if old)
   is shared by every animal that is it: its spec (`variantSpec`: the row's `vary` params moved by up to their fraction, drawn from the kind's own seed,
   clamped to the registry's believable band widened to hold the type's value; old, the shell takes `oldShell` — a straightshell's tip shed, its shell's
   capsule shortened with it), its def (`variantDef`: a flat copy of the kind's with `defPhysics` on its own spec — speed, turn, accel are its), its

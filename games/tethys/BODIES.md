@@ -21,8 +21,8 @@ sheets: *"I think after seeing this level of quality, we should do a redesign fo
 | arrow | four long cups for a spine, two long folding catchers with a toothed clasp, the face set back in the collar | *"H2 for sure"* |
 | eel | a chain of links under sliding plates, a needle face, three lashes at the mouth, slate; turns with its whole body; lies folded in a hole | *"the almost invisible eyes and pointy rather than meaty head is so creepy"*; *"I really love seeing how the burrow and how they turn"* |
 | the whip, the corkscrew | animals of their own, later: kelp; the walls of the deep dark. The eel's kind of face | *"the three would all be fitting inside the same game"* |
-| ortho, plumb | the wound shell with one ridge. Claude's pick, not yet objected to: a twisted horn for the ortho, the straighter one for the plumb | *"that shell just looks incredibly good"* |
-| the reef cousin | a small scavenger of the reefs, one species in three forms: plain, rimmed, and with spiked arm pieces | *"I dont even need to see it, I'm sold"* |
+| ortho, plumb (v11.NNN) | the wound shell with one ridge: a twisted horn for the ortho, the straighter one for the plumb, a slim one for the quill | *"that shell just looks incredibly good"* |
+| the reef cousin (v11.NNN, the gleaner) | a small scavenger of the reefs, one species in three forms: plain, rimmed, and with spiked arm pieces | *"I dont even need to see it, I'm sold"* |
 | slowbloods | webbed fins; smaller mouths and eyes as a first step | *"I'd choose webbed for the slow bloods"* |
 | three bony ridges round a body, no spears | another animal, not yet placed | *"would look really good as a animal with a bony triangle around it"* |
 
@@ -32,7 +32,7 @@ Sent 1 January as three sheets of every animal as it is. The person: *"Redo anyt
 So nothing is kept as it is.
 
 1. Arrow, eel.
-2. Ortho, plumb, quill, the reef cousin: the wound shell.
+2. Ortho, plumb, quill, the reef cousin (the **gleaner**): the wound shell. Built, v11.NNN.
 3. **Hingeshells:** sickle, scuttle, ram, hood, lash, hose, relict, comb, sifter, trap, hook, plough, cinder, wedge, then tread, picker, flicker. They need it the most: fourteen of the seventeen are one row of boxes under a flat board. One new body, chosen from a
    sheet drawn on the sickle and the scuttle. The hinge along the back stays (CLADES.md); the board goes.
 4. Great, rasp, lurker, veil, then soarer and pall.
@@ -69,10 +69,10 @@ Done with the small ones: `derive`'s speed fell too fast at small sizes (a drag 
 | stone | 5.0 m, 32 t | 3.0 m, 6.9 t |
 | sickle | 13 m, 30 t | 8.5 m, 9.2 t |
 | lurker | 11 m, 28 t | 7.0 m, 6.7 t |
-| plumb | 20 m, 17.3 t | 13 m, 4.8 t |
+| plumb | 20 m, 17.3 t | 13 m, 5.1 t (built) |
 | grazer | 5.4 m, 8.9 t | 3.6 m, 2.6 t |
 | relict | 12 m, 8.8 t | 8.0 m, 2.5 t |
-| ortho | 11 m, 6.2 t | 8.5 m, 3.0 t |
+| ortho | 11 m, 6.2 t | 8.5 m, 3.25 t (built) |
 | lash | 11 m, 5.8 t | 8.0 m, 2.0 t |
 | trap | 4.8 m, 4.4 t | 3.0 m, 1.1 t |
 | watcher | 3.7 m, 3.0 t | 2.5 m, 936 kg |
@@ -88,7 +88,7 @@ Done with the small ones: `derive`'s speed fell too fast at small sizes (a drag 
 | scuttle | 2.0 m, 590 kg | 1.2 m, 127 kg |
 | arrow | 2.7 m, 210 kg | 2.7 m, 214 kg |
 | rasp | 1.6 m, 210 kg | 0.8 m, 24 kg |
-| quill | 4.7 m, 170 kg | 2.4 m, 23 kg |
+| quill | 4.7 m, 170 kg | 2.4 m, 33 kg (built) |
 | sifter | 1.9 m, 80 kg | 0.6 m, 2.6 kg |
 | needle | 2.4 m, 50 kg | 1.4 m, 9.7 kg |
 | darter | 1.0 m, 30 kg | 0.3 m, 1.4 kg |

@@ -51,7 +51,7 @@ under everything. Every part below already handles countershading (`c2`) and the
 | core | `G.lathe(prof)` (a profile `[[r,z]...]`), `profR(prof)` | slowbloods | the fish body; `chevrons` rides it |
 | core | mantle cyl + collar sphere (in `buildJetter`), `coilBody` | ringmouths | headless mantle into the ring |
 | core | `trunk(P,pal,n,z0,z1,w(u),h(u),y(u))` | hingeshells | plates with pale joints |
-| shell | `coilShell` (vertical / flat / up), the ortho's cone + `helix` | ringmouths | |
+| shell | `coilShell` (vertical / flat / up); the cone + `helix`; `wound` (v11.NNN: a tube with one ridge round it, by its numbers; the ortho, the plumb, the quill); `keels` (v11.NNN: three ribs of bone along a soft body, with a rim or none; the gleaner) | ringmouths | |
 | carapace | `valves(g,pal,z0,z1,w,y,th)` → `set(k)` | hingeshells | the hinge; hood variant in `buildRaptor` |
 | arms | `armRing(parent,n,z,ringR,len,w,col,segs,curve,o)` with `plan` (per-arm phi/len/w/sp), `ringPose` | all | the chain rig: simulated, collides, grabs |
 | mouth | `ringMouth` (dark ring + beak), `mouthArms` (short stiff tentacles → `open(k)`), `mouthRing` (plates, under or `front`) | ringmouths / slowbloods / hingeshells | |

@@ -53,6 +53,7 @@ following its food (the filter feeders, the ram on the sifters, the sifters and 
 | great | 0.8 | 0.3 | 0.6 | hover | |
 | plumb | 0.4 | 1 | 1 | its post | the layer it eats comes up to it at night (the nautilus's commute) |
 | quill | 1 | 0.3 | 0.6 | its post | the shrimpfish feeds by day among the spines |
+| gleaner | 0.15 | 1 | 0.8 | cover | the reef's night shift (v11.NNN): among the rock by day, out at dusk up the scent of whatever has died (90 m); near a hunter it stops and draws in, and goes only when it is close |
 | lurker | 0.3 | 1 | 0.8 | its post | the octopus |
 | watcher | 1 | 0.15 | 0.6 | cover | |
 | rasp | 0.3 | 1 | 0.7 | cover | the limpet, the chiton: grazes the rock at night, clamped to it by day |
