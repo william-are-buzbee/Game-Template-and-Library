@@ -111,6 +111,7 @@ if(process.argv.includes('--test')){
   SIDE.push([['test/rest.js'],{},35],[['test/rest.js'],{TIER:'low'},30]);
   SIDE.push([['test/patch.js'],{},9]);
   SIDE.push([['test/arms.js'],{},22],[['test/arms.js'],{TIER:'low'},22]);
+  SIDE.push([['test/orthos.js'],{},70],[['test/orthos.js'],{TIER:'low'},70]);
   SIDE.push([['test/eating.js'],{},75],[['test/eating.js'],{TIER:'low'},65]);
   SIDE.push([['test/seahue.js'],{},5]); // a line of its own (v11.461): SIDE is one line, so two branches that each add a test to it cannot both merge
   SIDE.push([['test/joints.js'],{},16]);SIDE.push([['test/joints.js'],{TIER:'low'},16]);SIDE.push([['test/eyes.js'],{},6]);SIDE.push([['test/eyes.js'],{TIER:'low'},6]);
