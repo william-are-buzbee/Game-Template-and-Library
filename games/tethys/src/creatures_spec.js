@@ -5725,8 +5725,8 @@ const SPECS = {
     parts: [
       {kind: 'eyes', style: 'side', n: 2, z: 2.98, dz: 0.26, f: 90, df: 5, size: 0.045, size2: 0.036},
       {kind: 'mouth', style: 'plates', where: 'under', y: -0.2, z: 3.02, R: 0.13, snap: false},
-      {kind: 'comb', n: 3, y: -0.1, z: 3.42, w: 0.034, len: 0.34},
-      {kind: 'tailplate', style: 'plates', pz: -3.12, ph: 0.34, pl: 1.15},
+      {kind: 'comb', n: 3, y: -0.1, z: 3.42, w: 0.036, len: 0.34},
+      {kind: 'tailplate', style: 'plates', pz: -3.12, ph: 0.36, pl: 1.15},
       {kind: 'flaps', style: 'oars', np: 9, z0: 1.45, z1: -2.55, f: 114, tuck: 0.17, ox: 0.52, oy: 0.85, oz: 0.45, len: 1.12, w: 0.5, amp: 0.34, crest: 8, cl: 0.86, cw: 0.4},
       {kind: 'weapon', style: 'spears', x: 0.5, y: -0.32, z: 3.5, blade: 1.75, armLen: 1.2, h: 0.115, sx: 0.26, sy: 0.02, sz: 0.9}
     ],
