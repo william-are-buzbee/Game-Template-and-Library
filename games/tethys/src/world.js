@@ -1017,8 +1017,8 @@ function gzTile(i,j){const key=rbKey(i,j);let C=GZ_C.get(key);if(C!==undefined)r
 // how much of the grass is gone at a spot, 0 to 1
 function gzCrop(x,z){const N=GZ.n,u=x/GZ.g,v=z/GZ.g,a=Math.floor(u),b=Math.floor(v),q=(a,b)=>{const i=Math.floor(a/N),j=Math.floor(b/N),C=gzTile(i,j);return C?C[(b-j*N)*N+a-i*N]:0;};return lerp(lerp(q(a,b),q(a+1,b),u-a),lerp(q(a,b+1),q(a+1,b+1),u-a),v-b);}
 function reefNear(x0,z0,x1,z1){if(!RF.on)return false;const B=RF.sq;for(let j=Math.floor(z0/B);j*B<=z1;j++)for(let i=Math.floor(x0/B);i*B<=x1;i++)if(reefSq(i,j)>=0)return true;return false;} // whether any of a box may have one
-// what heat does to the ground, from and to: bare: nothing that lives by light or eats it grows (and the water has eaten the lime and the sand's crumbs: bare lava); mat: the white threads of what lives on the sulphur; crust: the sulphur itself
-const VTR={bare:[0.035,0.085],mat:[0.1,0.24],crust:[0.3,0.62]};
+// what heat does to the ground, from and to: bare: nothing that lives by light or eats it grows (and the water has eaten the lime and the sand's crumbs: bare lava); the crust over that is the ground's colour, vents.js VTG
+const VTR={bare:[0.035,0.085]};
 const coolK=ht=>ht>0?1-smooth(VTR.bare[0],VTR.bare[1],ht):1; // how much of what lives by light, or eats it, is left
 const reefRaw=l=>l<0?smooth(-0.95,-0.6,l)/(1-RF.young[2]):1; // v11.492: new lava (FI.lime under 0): none where it is too steep, too loose or too raw; on a tongue's back as much as on old rock (over what its youth takes, reefOld)
 const reefClear=nut=>smooth(RF.nut[0],RF.nut[1],nut)*smooth(RF.rich[0],RF.rich[1],nut),reefOld=yg=>1-RF.young[2]*smooth(RF.young[0],RF.young[1],yg);
