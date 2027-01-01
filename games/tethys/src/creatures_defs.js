@@ -35,9 +35,9 @@ function bodyMass(d){return Math.max(BODY_MIN,bioMass(d));}
 function swarmBuild(){return {g:new THREE.Group(),anim:null,hit:[],rigs:[],cover:[],gape:0,pat:null};}
 function cropK(C){return C/(C+0.5);} // the capacity's share at a lit crop C (mg/m³): half at 0.5 — island water; the basin's 0.06 gives a tenth
 const DEFS={
-  darter:{build:()=>compile(SPECS.darter),stock:8,size:0.6,pace:0.65,flee:true,hp:1,edible:true,food:14,role:'boid'},
-  glim:{build:()=>compile(SPECS.glim),size:0.55,pace:0.6,flee:true,hp:1,edible:true,food:12,role:'boid'},
-  arrow:{build:()=>compile(SPECS.arrow),size:0.9,hp:1,edible:true,food:12,role:'hunter',jetter:true,prey:['darter','flicker','sifter'],young:['scuttle'],detect:12,reach:1.05,dmg:0,biteCD:1,home:26,cruise:8,cruiseF:0.5,cool:2}, // v11.NNN, 1.8 m over all, of which size (1.0) is the half; detect (14) with it, the food (24) with the weight. young: a grown scuttle is half as heavy again as it is, and only the young of them are its prey. reach (0.9): where its catchers' clasps come together, 0.4 m past the snout. jetter (v11.228): mantle-first with the arms trailing in the chase (PLANET, the jet pose) — only the player's line carried it
+  darter:{build:()=>compile(SPECS.darter),stock:88,size:0.214,pace:0.65,flee:true,hp:1,edible:true,food:14,role:'boid',lodNear:18},
+  glim:{build:()=>compile(SPECS.glim),stock:27,size:0.183,pace:0.6,flee:true,hp:1,edible:true,food:12,role:'boid',lodNear:16},
+  arrow:{build:()=>compile(SPECS.arrow),size:0.9,hp:1,edible:true,food:12,role:'hunter',jetter:true,prey:['darter','flicker','sifter'],young:['scuttle'],detect:12,reach:1.05,dmg:0,biteCD:1,home:26,cruise:8,cruiseF:0.5,cool:2}, // v11.NNN, 1.8 m over all, of which size (1.0) is the half; detect (14) with it, the food (24) with the weight. young: a grown scuttle is 590 kg, and will still be half as heavy again as it is at its own size (BODIES.md): only the young of them are its prey. reach (0.9): where its catchers' clasps come together, 0.4 m past the snout. jetter (v11.228): mantle-first with the arms trailing in the chase (PLANET, the jet pose) — only the player's line carried it
   soarer:{build:()=>compile(SPECS.soarer),size:0.5,hp:1,edible:true,food:10,role:'hunter',jetter:true,prey:['darter','flicker','sifter','glim'],detect:40,reach:0.7,dmg:0,biteCD:1,home:200,cruise:40,cruiseF:0.5,cool:2,clear:0.22}, // v11.371 (FLIGHT.md): the flyer, the player's only yet: no SPAWN row, so none lives in the world
   grazer:{build:()=>compile(SPECS.grazer),stock:3,size:2.6,venom:{kind:'sting'},pace:0.55,flee:true,hp:70,role:'graze',home:32,floor:true}, // mortal since v11.26: the ridge's and the sickle's meal (it was 1e9 and every hunt ended bored)
   veil:{build:()=>compile(SPECS.veil),size:16,pace:0.19,hp:900,role:'wander',home:200,cruise:70,cruiseF:1},
@@ -59,7 +59,7 @@ const DEFS={
   rasp:{build:()=>compile(SPECS.rasp),stock:8,size:0.5,pace:0.22,flee:true,hp:1,edible:true,food:8,role:'graze',home:10,floor:true,cruiseF:0.6,scav:12},
   watcher:{build:()=>compile(SPECS.watcher),size:1.8,pace:0.43,hp:1e9,role:'watch',home:30,floor:true,detect:26,stand:6,cruiseF:0.4,scav:50},
   pall:{build:()=>compile(SPECS.pall),size:9,pace:0.15,hp:1e9,role:'wander',home:160,cruise:60,cruiseF:0.8,deep:true,lodNear:110},
-  needle:{build:()=>compile(SPECS.needle),size:0.9,pace:0.87,flee:true,hp:1,edible:true,food:16,role:'hunter',prey:['flicker','darter','sifter'],detect:12,reach:1.2,dmg:0,biteCD:1,home:24,cruise:6,cruiseF:0.5,cool:2},
+  needle:{build:()=>compile(SPECS.needle),stock:5,size:0.52,pace:0.87,flee:true,hp:1,edible:true,food:16,role:'hunter',prey:['flicker','darter','sifter'],detect:12,reach:0.7,dmg:0,biteCD:1,home:24,cruise:6,cruiseF:0.5,cool:2,lodNear:28},
   basker:{build:()=>compile(SPECS.basker),size:5,venom:{kind:'sting'},hp:120,role:'hunter',prey:['player','picker','grazer','needle','cinder'],detect:32,reach:4.6,dmg:22,biteCD:1.4,home:70,cruise:25,cruiseF:0.4,cool:5},
   stone:{build:()=>compile(SPECS.stone),size:3,hp:200,role:'trap',prey:['player','picker','rasp','grazer','plough'],cycle:5,detect:2.8,reach:3.0,dmg:22,strike:{tell:0.15,dur:0.35},cool:2.5,floor:true,clear:0.8},
   crusher:{build:()=>compile(SPECS.crusher),size:4,hp:110,role:'hunter',prey:['rasp','scuttle','player','wedge'],preyClade:'coiled',scav:40,detect:24,reach:4.2,dmg:28,biteCD:1.5,strike:{tell:0.3,dur:0.35,speed:9,range:1.7},home:50,cruise:14,cruiseF:0.4,cool:4},
@@ -70,7 +70,7 @@ const DEFS={
   hook:{build:()=>compile(SPECS.hook),size:2.5,hp:50,role:'ambush',prey:['player','flicker','darter','needle'],hang:true,below:0.3,radius:11,lunge:11,reach:2.8,dmg:18}, // below (v11.232, HOOK): it drops on what passes under it, up in the structure
   tread:{build:()=>compile(SPECS.tread),size:7,pace:0.17,hp:800,role:'graze',calm:true,home:90,floor:true,legs:true,cruiseF:1},
   picker:{build:()=>compile(SPECS.picker),stock:3,size:1.5,pace:0.62,flee:true,hp:1,edible:true,food:10,role:'graze',home:40,floor:true,legs:true,cruiseF:0.6,scav:90},
-  flicker:{build:()=>compile(SPECS.flicker),stock:8,size:0.4,pace:0.51,flee:true,hp:1,edible:true,food:6,role:'boid'},
+  flicker:{build:()=>compile(SPECS.flicker),stock:200,size:0.108,pace:0.51,flee:true,hp:1,edible:true,food:6,role:'boid',lodNear:15},
   hose:{build:()=>compile(SPECS.hose),size:1.5,hp:30,role:'hunter',prey:['flicker','darter'],detect:14,reach:2.2,dmg:0,biteCD:1.2,strike:{tell:0.25,dur:0.25,speed:9,range:1.8},burst:{on:0.45,off:0.9},home:30,cruise:10,cruiseF:0.5,cool:2},
   sickle:{build:()=>compile(SPECS.sickle),size:5,hp:150,role:'hunter',prey:['player','needle','grazer'],detect:42,reach:6.4,dmg:30,biteCD:1.8,strike:{tell:0.5,dur:0.4,speed:17,range:2.0},burst:{on:0.7,off:1.5},home:200,cruise:50,cruiseF:0.4,cool:5},
   // the raptor family's other looks (v11.9.1), placed v11.66 (the person's default: all five looks live, one each, where the build says). COMBAT.md §7's
@@ -83,7 +83,7 @@ const DEFS={
   ram:{build:()=>compile(SPECS.ram),size:4,hp:200,role:'hunter',prey:['sifter','flicker','darter','arrow'],detect:38,reach:5.5,dmg:34,biteCD:2.0,strike:{tell:0.6,dur:0.5,speed:14,range:2.4},burst:{on:0.8,off:2.0},home:180,cruise:45,cruiseF:0.4,cool:6}, // slow and big in the open water over the flank: its blow stuns a shoal (combat.js RAM), never the player's hunter
   comb:{build:()=>compile(SPECS.comb),size:7,pace:0.14,hp:260,role:'wander',burst:{on:1.4,off:3},home:180,cruise:60,cruiseF:1},
   // v11.66, the variety pass: five forms by mechanism (creatures_spec.js SPECS; PLANET roster)
-  sifter:{build:()=>compile(SPECS.sifter),stock:6,size:0.6,pace:0.53,flee:true,hp:1,edible:true,food:8,role:'boid',mid:true}, // mid (v11.66): a swarmer of the water column, its ribbons wander at their own depth, not over the floor
+  sifter:{build:()=>compile(SPECS.sifter),stock:90,size:0.193,pace:0.53,flee:true,hp:1,edible:true,food:8,role:'boid',lodNear:18,mid:true}, // mid (v11.66): a swarmer of the water column, its ribbons wander at their own depth, not over the floor
   cinder:{build:()=>compile(SPECS.cinder),stock:3,size:1.2,pace:0.58,flee:true,hp:1,edible:true,food:10,role:'graze',home:30,floor:true,legs:true,cruiseF:0.6,scav:60,clear:0.55},
   wedge:{build:()=>compile(SPECS.wedge),stock:4,size:0.9,pace:0.58,flee:true,hp:1,edible:true,food:10,role:'graze',home:14,floor:true,legs:true,cruiseF:0.5,scav:20,clear:0.07},
   plough:{build:()=>compile(SPECS.plough),stock:2,size:1.6,pace:0.6,flee:true,hp:60,role:'graze',home:40,floor:true,legs:true,cruiseF:0.6,clear:0.62},
@@ -201,10 +201,10 @@ for(const k in DEFS)DEFS[k]=defFlat(DEFS[k]);
 // turb (a burrower wants the sand that stays), and grp where the animal swarms. The numbers were drawn against a per-region capacity table (the
 // CHANGELOG's): the giant's shelf is ~30× ours, so every K here is mostly its; the young shield has no record in the world yet.
 const SPAWN=[
-  {kind:'flicker',grp:10,n:24,env:{h:[-62,-4]}}, // the floor of the food web, in loose ribbons
-  {kind:'flicker',grp:10,n:16,env:{h:[-62,-4],nut:[0.45,1]}}, // and more where the water is fed (v11.66)
-  {kind:'sifter',grp:8,n:16,env:{h:[-300,-30],nut:[0.5,1],flow:[0.3,1]}}, // v11.66: the water column over the upwelling — the fed, moving water a swarm of filter feeders lives in; the ram's meal
-  {kind:'darter',grp:9,n:20,env:{h:[-45,-5]}}, // darter ribbons over the shallows
+  {kind:'flicker',grp:20,n:48,env:{h:[-62,-4]}}, // the floor of the food web, in loose ribbons (v11.NNN, this row and the next three: a third of the length, twice the fish, the stock on the DEFS row so that a cell holds the same weight of them)
+  {kind:'flicker',grp:20,n:32,env:{h:[-62,-4],nut:[0.45,1]}}, // and more where the water is fed (v11.66)
+  {kind:'sifter',grp:16,n:32,env:{h:[-300,-30],nut:[0.5,1],flow:[0.3,1]}}, // v11.66: the water column over the upwelling — the fed, moving water a swarm of filter feeders lives in; the ram's meal
+  {kind:'darter',grp:18,n:40,env:{h:[-45,-5]}}, // darter ribbons over the shallows
   {kind:'needle',grp:3,n:3.6,env:{h:[-45,-4]}}, // needles hunt the ribbons in threes
   {kind:'rasp',n:14,env:{h:[-40,-3],sub:[0.55,1]}}, // rasps graze the rock of the shallows and the reef's rim
   {kind:'trap',n:3.5,env:{h:[-40,-5],sub:[0,0.45],expo:[0,0.6]}}, // buried in the sand where the ribbons pass — sand the surf does not strip (v11.66)

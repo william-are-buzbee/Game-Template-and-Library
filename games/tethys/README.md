@@ -28,6 +28,7 @@ Most upstream first. When a doc's Open list says a choice is the person's, it is
 | `REEF.md` | the reef as a landform (v11.20; the coat struck v11.22 — the head note says what stands) |
 | `CLADES.md` | the three clade signatures as built (v11.8–11.9.1), the raptor family, and the radiation (v11.222: individuals generated, species authored; the plumb) |
 | `VARIETY.md` | the individual (proposed 23 Nov 2026): what differs between two animals of one kind and why — morph, age, place, history, development — the growth laws by clade, palettes by physics, and how variants are built and budgeted |
+| `BODIES.md` | every animal drawn again (1 Jan 2027): how it is worked, what the person has settled, the order proposed |
 | `MINDS.md` | how the animals think (31 Dec 2026): a plan for the person to mark up — one architecture of seven dials, where each clade starts, how far each species has moved from it and why, and the read of a threat |
 | `BEHAVIOUR.md` | what the animals do (24 Nov 2026): the behaviour overhaul's plan and the person's answers — the clock (a kind's hours and its rest), the risk and the look (readable predators), the senses next, then a pass a clade; what the docs ask for that is not built, and the rules a behaviour change keeps |
 | `DRIFTERS.md` | the fourth clade: bells, buttons, sailers (v11.16) |

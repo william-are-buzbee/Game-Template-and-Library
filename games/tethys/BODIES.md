@@ -1,0 +1,98 @@
+# BODIES.md — every animal drawn again (1 January 2027)
+
+The plan and the record of it: what each animal becomes, in what order, and what the person has settled. What is built is in `changes/`; this file is for what is not.
+
+## Why
+
+The person, 1 January 2027, asked for new arrows and eels that are not Earth's, then *"a change to the believability of all animals. this includes mouth sizes, things like proportions against earth's animals, etc."*; and, having seen the
+sheets: *"I think after seeing this level of quality, we should do a redesign for every creature in the game."*
+
+## How it is worked
+
+- **A sheet first.** Options side by side, on the animal, from in front and behind, a person beside it, before anything is built. *"Those sheets are incredibly effective."*
+- **A family at a time.** Relatives share a body, so that they look related; each is then made its own animal by its numbers and one thing only it has.
+- **Every part has a job**, and a sentence says what it is. No gladius, no hinged jaws, no fins like boards, mouth parts that never cover the eyes, small black eyes, tapers, muted colours, dark seams that read from behind.
+- Same weight, speed and reach as before unless the change is about those.
+
+## Settled
+
+| animal | what | the person's words |
+|---|---|---|
+| arrow | four long cups for a spine, two long folding catchers with a toothed clasp, the face set back in the collar | *"H2 for sure"* |
+| eel | a chain of links under sliding plates, a needle face, three lashes at the mouth, slate; turns with its whole body; lies folded in a hole | *"the almost invisible eyes and pointy rather than meaty head is so creepy"*; *"I really love seeing how the burrow and how they turn"* |
+| the whip, the corkscrew | animals of their own, later: kelp; the walls of the deep dark. The eel's kind of face | *"the three would all be fitting inside the same game"* |
+| ortho, plumb | the wound shell with one ridge. Claude's pick, not yet objected to: a twisted horn for the ortho, the straighter one for the plumb | *"that shell just looks incredibly good"* |
+| the reef cousin | a small scavenger of the reefs, one species in three forms: plain, rimmed, and with spiked arm pieces | *"I dont even need to see it, I'm sold"* |
+| slowbloods | webbed fins; smaller mouths and eyes as a first step | *"I'd choose webbed for the slow bloods"* |
+| three bony ridges round a body, no spears | another animal, not yet placed | *"would look really good as a animal with a bony triangle around it"* |
+
+## The order
+
+Sent 1 January as three sheets of every animal as it is. The person: *"Redo anything you see. We will probably look for vacant niches once we are done and then can consider what fills the gap- I have a feeling the watcher might be useful then."*
+So nothing is kept as it is.
+
+1. Arrow, eel.
+2. Ortho, plumb, quill, the reef cousin: the wound shell.
+3. **Hingeshells:** sickle, scuttle, ram, hood, lash, hose, relict, comb, sifter, trap, hook, plough, cinder, wedge, then tread, picker, flicker. They need it the most: fourteen of the seventeen are one row of boxes under a flat board. One new body, chosen from a
+   sheet drawn on the sickle and the scuttle. The hinge along the back stays (CLADES.md); the board goes.
+4. Great, rasp, lurker, veil, then soarer and pall.
+5. Ridge, abyssal, hoop, grazer, basker, crusher, stone (one tuna in different colours today), then needle, darter, glim. The basker along with the vents.
+6. Jelly, deepbell, sailer, greatsailer: Earth's, straight.
+7. **Empty niches:** once all are drawn, who lives where and eats what, and what is missing. The watcher, benched since v11.482, is the first candidate.
+
+## Sizes (picked 1 Jan 2027)
+
+The person, 1 Jan 2027: *"are our animals just, too big? in general? are we making them huge for no reason?"* and *"Please do that size pass to make sure."*
+Half of the 43 kinds weigh over 4 tonnes and none is under 10 kg. The person, on the sheet, 1 Jan 2027: *"That proposed size change looks good to me."* Three
+giants (abyssal, tread, veil), most of the rest at 50 to 75% of their length, schools at about 30 cm, the arrow as it is. Lengths are over all, arms
+and tails in. Each new size goes in with that animal's new body, not as a change of its own.
+The small ones (darter, glim, flicker, sifter, needle) have theirs already (v11.NNN), and **the arrow is not as it is: 1.8 m** (the person, 1 Jan 2027, on its new
+body: *"I would be open to the new arrow being smaller- it seems a bit oversized itself for a small prey hunter."*), 80 kg, a big Humboldt squid's.
+
+Done with the small ones: `derive`'s speed fell too fast at small sizes (a drag no body could go under), and the schools are larger. To do with the rest: the hood at 4 m is slower than an arrow. Put right by it: the soarer hunts darters three times its own weight today.
+
+| animal | now | with its new body |
+|---|---|---|
+| veil | 23 m, 742 t | 13 m, 136 t |
+| abyssal | 26 m, 324 t | 18 m, 112 t |
+| hoop | 20 m, 213 t | 13 m, 57 t |
+| great | 13 m, 167 t | 9.0 m, 53 t |
+| tread | 17 m, 136 t | 17 m, 132 t |
+| pall | 17 m, 82 t | 10 m, 16.1 t |
+| basker | 11 m, 47 t | 7.5 m, 14.2 t |
+| ridge | 13 m, 45 t | 10 m, 23 t |
+| greatsailer | 67 m, 39 t | 60 m, 29 t |
+| ram | 11 m, 37 t | 6.5 m, 7.6 t |
+| crusher | 8.4 m, 35 t | 5.5 m, 9.7 t |
+| deepbell | 12 m, 34 t | 8.0 m, 11.2 t |
+| comb | 18 m, 32 t | 13 m, 12.2 t |
+| stone | 5.0 m, 32 t | 3.0 m, 6.9 t |
+| sickle | 13 m, 30 t | 8.5 m, 9.2 t |
+| lurker | 11 m, 28 t | 7.0 m, 6.7 t |
+| plumb | 20 m, 17.3 t | 13 m, 4.8 t |
+| grazer | 5.4 m, 8.9 t | 3.6 m, 2.6 t |
+| relict | 12 m, 8.8 t | 8.0 m, 2.5 t |
+| ortho | 11 m, 6.2 t | 8.5 m, 3.0 t |
+| lash | 11 m, 5.8 t | 8.0 m, 2.0 t |
+| trap | 4.8 m, 4.4 t | 3.0 m, 1.1 t |
+| watcher | 3.7 m, 3.0 t | 2.5 m, 936 kg |
+| eel | 9.1 m, 2.6 t | 7.0 m, 1.2 t |
+| sailer | 27 m, 2.5 t | 14 m, 366 kg |
+| plough | 3.1 m, 1.9 t | 1.8 m, 393 kg |
+| hood | 6.5 m, 1.8 t | 4.0 m, 419 kg |
+| hook | 5.3 m, 1.1 t | 3.2 m, 233 kg |
+| jelly | 3.7 m, 1.1 t | 1.6 m, 90 kg |
+| hose | 4.5 m, 960 kg | 2.4 m, 145 kg |
+| cinder | 2.3 m, 630 kg | 1.2 m, 86 kg |
+| wedge | 1.9 m, 610 kg | 0.9 m, 68 kg |
+| scuttle | 2.0 m, 590 kg | 1.2 m, 127 kg |
+| arrow | 2.7 m, 210 kg | 1.8 m, 80 kg |
+| rasp | 1.6 m, 210 kg | 0.8 m, 24 kg |
+| quill | 4.7 m, 170 kg | 2.4 m, 23 kg |
+| sifter | 1.9 m, 80 kg | 0.6 m, 2.6 kg |
+| needle | 2.4 m, 50 kg | 1.4 m, 9.7 kg |
+| darter | 1.0 m, 30 kg | 0.3 m, 1.4 kg |
+| picker | 3.5 m, 30 kg | 2.4 m, 9.4 kg |
+| glim | 0.9 m, 20 kg | 0.3 m, 0.7 kg |
+| soarer | 2.6 m, 10 kg | 2.6 m, 9.5 kg |
+| flicker | 1.1 m, 10 kg | 0.3 m, 0.2 kg |

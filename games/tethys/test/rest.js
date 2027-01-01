@@ -34,7 +34,8 @@ const hours=k=>{const d=D[k],out={};if(!d.rest)return {day:4,night:18};for(let h
 const wakes=k=>{for(let h=0;h<90;h+=0.5){X.setClock(h);if(X.awakeOf(D[k])>X.REST.off+0.1)return h;}return -1;};
 // the slope from the tail to the nose under a body headed (hx, hz)
 function lieOf(c){const s=c.g.scale.x,B=c.b.F,a=Math.max(0.5,B.nose*s),e=Math.max(0.5,-B.tail*s);fwd(c);const l=Math.hypot(F.x,F.z)||1,hx=F.x/l,hz=F.z/l,x=c.pos.x,z=c.pos.z,g=X.groundAt;
-  const gf=(g(x+hx*a,z+hz*a)-g(x-hx*e,z-hz*e))/(a+e),off=Math.abs(Math.asin(cl(F.y))-Math.atan(gf))*DEG,b=Math.max(0.4,c.def.size*0.35),gs=(g(x+hz*b,z-hx*b)-g(x-hz*b,z+hx*b))/(2*b);U.set(0,1,0).applyQuaternion(c.g.quaternion);
+  const gf=(g(x+hx*a,z+hz*a)-g(x-hx*e,z-hz*e))/(a+e),off=Math.abs(Math.asin(cl(F.y))-Math.atan(gf)+c.dip)*DEG, // c.dip (v11.497, grazing.js): how far its head is down to feed, which it is meant to be
+    b=Math.max(0.4,c.def.size*0.35),gs=(g(x+hz*b,z-hx*b)-g(x-hz*b,z+hx*b))/(2*b);U.set(0,1,0).applyQuaternion(c.g.quaternion);
   const n=Math.hypot(1,gf,gs),roll=Math.acos(cl((U.y-U.x*(gf*hx+gs*hz)-U.z*(gf*hz-gs*hx))/n))*DEG; // its back against the ground's own normal, over its length and a third of it to each side
   return {off:off,roll:roll,nose:c.pos.y+F.y*a-g(x+F.x*a,z+F.z*a),mid:c.pos.y-g(x,z)};}
 // how much of the drawn hull (not the legs, not the far mesh) is over the ground, as a share of its height: a level body's
@@ -67,10 +68,10 @@ for(const k of kinds.filter(k=>D[k].rest==='bury')){const d=D[k],was=d.clear,H=h
 // ---- at work: walking a slope, eating on it ----
 console.log('at work');
 {const SP=places(SITES.slope,0.25,0.6);clearAll();X.setClock(18);
-  for(const k of ['plough','scuttle','wedge']){const d=D[k];let n=0,sum=0,worst=0;Math.random=X.mulberry(61); // v11.NNN: a stream of its own, or what was built before it picks the ploughs: their mean is 3.4 to 4.4° from one draw to the next, in the version before too
+  for(const k of ['plough','scuttle','wedge']){const d=D[k];let n=0,sum=0,worst=0,fed=0;Math.random=X.mulberry(61); // v11.NNN: a stream of its own, or what was built before it picks the ploughs: their mean is 3.4 to 4.4° from one draw to the next, in the version before too
     for(const [x,z] of SP){clearAll();const g=X.groundAt(x,z),c=X.spawn(X.chunkAt(x,z),k,X.V3(x,g+X.bodyClear(d),z),Math.random,{ent:-1});c.hunger=0;c.soft=false;c.moultT=0;c.home.copy(c.pos);
-      for(let i=0;i<240;i++){P.pos.set(x,g+20,z);P.vel.set(0,0,0);P.hunger=0;c.hunger=0;c.state='wander';c.wander.set(x+12,X.groundAt(x+12,z)-2,z);c.wanderT=9;step();if(i>90&&c.grounded){const o=lieOf(c).off;n++;sum+=o;worst=Math.max(worst,o);}}}
-    check(n>200&&sum/n<4&&worst<12,'a '+k+' walking a slope keeps its belly to it: '+f1(sum/n)+'° off it on the mean, '+f1(worst)+'° at most ('+n+' steps on the ground)');}
+      for(let i=0;i<240;i++){P.pos.set(x,g+20,z);P.vel.set(0,0,0);P.hunger=0;c.hunger=0;c.state='wander';c.wander.set(x+12,X.groundAt(x+12,z)-2,z);c.wanderT=9;step();if(i>90&&c.grounded){const o=lieOf(c).off;n++;sum+=o;worst=Math.max(worst,o);if(c.dip!==0)fed++;}}}
+    check(n>200&&sum/n<4&&worst<12,'a '+k+' walking a slope keeps its belly to it: '+f1(sum/n)+'° off it on the mean, '+f1(worst)+'° at most ('+n+' steps on the ground, its head down to feed in '+fed+')');}
   {const d=D.scuttle,[x,z]=SP[0],g=X.groundAt(x,z);clearAll();const v=X.spawn(X.chunkAt(x,z),'grazer',X.V3(x,g+0.8,z),Math.random,{ent:-1});X.kill(v,null,false);const c=X.spawn(X.chunkAt(x,z),'scuttle',X.V3(x+2,X.groundAt(x+2,z)+0.4,z),Math.random,{ent:-1});c.soft=false;c.moultT=0;let ate=0,off=0;
     for(let i=0;i<600;i++){P.pos.set(x,g+20,z);P.vel.set(0,0,0);P.hunger=0;c.hunger=0.9;step();if(c.face&&c.scav&&c.vel.length()<0.1&&c.grounded&&i>400){ate++;off=Math.max(off,lieOf(c).off);}}
     check(ate>30&&off<6,'a scuttle eating at a carcass stands on the ground it eats on: '+f1(off)+'° off it at most in '+ate+' steps');}}
@@ -78,7 +79,7 @@ console.log('at work');
 // ---- the strikes: the chains, the end, the hold, the camera ----
 console.log('the strikes');
 {const [px,pz]=PL.arena,py=-24;X.at(px,py,pz);X.setClock(18);
-  const R={};for(const k of ['eel','lash','sickle','ridge','great','ortho']){const r=R[k]={tip:0,ahead:0,off:0,bend:0,end:0,ends:0,hold:[],str:0,n:0};
+  const R={};for(const k of ['eel','lash','sickle','ridge','great','ortho']){const r=R[k]={tip:0,ahead:0,off:0,offs:[],bend:0,end:0,ends:0,hold:[],str:0,n:0};
     for(let q=0;q<5;q++){clearAll();const a=q*1.4,d=D[k];P.dead=false;P.cause='';P.blood=0;P.bleed=0;P.wounds=null;P.eaten=0;P.stam=1;P.held=0;P.hold=null;P.grab=null;P.pos.set(px,py,pz);P.vel.set(0,0,0);P.yaw=P.byaw=0;
       const c=X.spawn(X.chunkAt(px,pz),k,X.V3(px+Math.cos(a)*(10+d.size),py+1,pz+Math.sin(a)*(10+d.size)),Math.random,{ent:-1});c.cool=0;c.soft=false;c.moultT=0;let pq=qa(c.g.quaternion),was=false,had=null,end=0,held=0;const way=[];const pts=new Map(),ax=X.V3();
       for(let i=0;i<60*14;i++){c.hunger=0.95;P.hunger=0;if(k==='ortho'&&!c.hold&&(c.state==='wander'||c.state==='inspect'||c.state==='ring')){c.state='chase';c.target=P;} // v11.493: one ortho by itself only looks (test/orthos.js); here it is its strike that is measured, so it is set on
@@ -86,15 +87,19 @@ console.log('the strikes');
         step();const str=c.commitT>0||c.strikeT>0,tr=turned(c.g.quaternion,pq);pq=qa(c.g.quaternion);if(str){r.str++;end=0;}else if(was)end=1;was=str;
         if(end>0&&!c.hold&&!had){r.end=Math.max(r.end,tr);if(end===1)r.ends++;if(end++>30)end=0;}had=c.hold;
         if(c.b.rigs&&c.lod===0)for(const g of c.b.rigs)for(const h of g.chains){const o=pts.get(h);if(o&&o.i===i-1)for(let m=1;m<=h.n;m++){const v=Math.hypot(h.pts[m*3]-o.p[m*3]-h.pts[0]+o.p[0],h.pts[m*3+1]-o.p[m*3+1]-h.pts[1]+o.p[1],h.pts[m*3+2]-o.p[m*3+2]-h.pts[2]+o.p[2])/dt;if(v>r.tip)r.tip=v;}pts.set(h,{i:i,p:h.pts.slice()});}
-        if(k==='eel'&&c.lod===0){const h=c.b.rigs[0].chains[0],e=h.n*3,W=way,w=W.length;if(!w||Math.hypot(h.pts[0]-W[w-1][0],h.pts[1]-W[w-1][1],h.pts[2]-W[w-1][2])>0.1)W.push([h.pts[0],h.pts[1],h.pts[2]]);if(str){ // way: where its head went
-          let off=1e9,g=0;for(let m=W.length-1;m>=0&&g<9;m--){off=Math.min(off,Math.hypot(W[m][0]-h.pts[e],W[m][1]-h.pts[e+1],W[m][2]-h.pts[e+2]));if(m)g+=Math.hypot(W[m][0]-W[m-1][0],W[m][1]-W[m-1][1],W[m][2]-W[m-1][2]);}if(g>=7.5)r.off=Math.max(r.off,off);
+        if(k==='eel'&&c.lod===0){const h=c.b.rigs[0].chains[0],e=h.n*3,W=way;if(!W.length)for(let m=h.n;m>0;m--)W.push([h.pts[m*3],h.pts[m*3+1],h.pts[m*3+2]]);const w=W.length;if(Math.hypot(h.pts[0]-W[w-1][0],h.pts[1]-W[w-1][1],h.pts[2]-W[w-1][2])>0.1)W.push([h.pts[0],h.pts[1],h.pts[2]]);if(str){ // way: where its head went
+          let off=1e9,g=0;for(let m=W.length-1;m>=0&&g<9;m--){off=Math.min(off,Math.hypot(W[m][0]-h.pts[e],W[m][1]-h.pts[e+1],W[m][2]-h.pts[e+2]));if(m)g+=Math.hypot(W[m][0]-W[m-1][0],W[m][1]-W[m-1][1],W[m][2]-W[m-1][2]);}if(g>=7.5){r.off=Math.max(r.off,off);const o=r.offs[q]||(r.offs[q]=[0,0]);o[0]+=off;o[1]++;}
           fwd(c);const y=(h.pts[e]-c.pos.x)*F.x+(h.pts[e+1]-c.pos.y)*F.y+(h.pts[e+2]-c.pos.z)*F.z,L=Math.hypot(h.pts[e]-c.pos.x,h.pts[e+1]-c.pos.y,h.pts[e+2]-c.pos.z);r.n++;if(y>-0.5*L&&q<3)r.ahead++;r.bend=Math.max(r.bend,Math.sqrt(Math.max(0,L*L-y*y)));}}
         if(c.hold&&c.hold.b===P)held++;if(P.cause){r.hold.push(held*dt);break;}}}}
   for(const k of ['eel','lash','ridge','great','ortho'])check(R[k].str>10&&R[k].tip<41,'the '+k+'\'s chains: no point past 40 m/s about its root in '+R[k].str+' steps of its strikes ('+f1(R[k].tip)+')');
 // it lies along the way its head went (v11.496): a tail that came round ahead of it in a lunge was the fault this looks for. To v11.492 the body was stiff, and "never ahead" said it in every strike; now it bends where its
   // head turned, and when it comes round for what it has missed its tail is still in the turn, so that is asked of the strikes it comes straight at, and of them all that it is on the last nine metres of the head's way
   check(R.eel.n>20&&R.eel.ahead===0&&R.eel.bend>0.3,'the eel\'s tail stays behind its head in a lunge it came straight at (ahead of it in '+R.eel.ahead+' steps) and beats: its tip '+f1(R.eel.bend)+' m to the side at most');
-  check(R.eel.off<2,'and in every lunge lies along the way its head went: '+f1(R.eel.off)+' m off it at most');
+// how far its tail is off its head's way, on the mean of each of the five strikes and at most. As it bends the middle one of them is 0.3 to 0.7 m on the mean and the most 2.1; stiff (v11.492, 32 strikes) 2.1 to 2.4, and never under 2.7 at most. To v11.496 the worst moment
+  // alone was held, at 2 m: one that comes at you straight out of a U-turn begins its strike with the tail still coming round behind it, 2.1 m off and 0.5 a third of a second later, which is how a long body goes.
+  // Its way begins with how it lay when it was put there: to v11.496 it began at its head, and a tail where it was spawned counted as off it
+  const off=R.eel.offs.filter(o=>o).map(o=>o[0]/o[1]).sort((a,b)=>a-b);
+  check(off.length>=4&&off[off.length>>1]<1.2&&R.eel.off<2.5,'and in its lunges lies along the way its head went: '+off.map(f1).join(', ')+' m off it on the mean of each, '+f1(R.eel.off)+' at most');
   for(const k of ['lash','sickle','eel','ridge','great','ortho'])check(R[k].ends>0&&R[k].end<Math.max(3,1.6*D[k].turn*DEG*dt),'the '+k+'\'s head after a strike turns by '+f1(R[k].end)+'° a step at most, '+R[k].ends+' strikes that took nothing');
   for(const k of ['ridge','great','ortho'])check(R[k].hold.length>=2&&R[k].hold.every(v=>v>0.75&&v<1.4),'the '+k+' has hold of the finback before it kills it, '+R[k].hold.map(f2).join(', ')+' s ('+R[k].hold.length+' of 5 killed)');
   // the camera with a hunter where it would stand: out of its body

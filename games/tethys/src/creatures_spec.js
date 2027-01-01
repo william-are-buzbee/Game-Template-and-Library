@@ -518,7 +518,7 @@ const CORES = {
       let rAt, tail, Rm, vol, ride = null;
       if (lathe) {
         const prof = c.prof;
-        P.push(part(G.loft(prof, c.segs), 0, 0, 0, pal.top, {r: [HPI, 0, 0], c2: pal.belly})); // the spine (v11.246): G.lathe's while no ring is bent
+        P.push(part(G.loft(prof, c.segs), 0, 0, 0, pal.top, {r: [HPI, 0, 0], c2: pal.belly, k2: pal.flank})); // the spine (v11.246): G.lathe's while no ring is bent
         rAt = profR(prof);
         if (profBent(prof)) ride = rideOf(profV(prof, 2), 1);
         tail = prof[0][1];
@@ -2843,7 +2843,13 @@ const PARTS = {
       const P = ctx.P,
         pal = ctx.pal,
         col = palk(pal, p.col, 'top');
-      if (p.x > 0)
+      if (p.style !== 'thorns') // a row stands on the skin all the way down the back and grows smaller to the tail (v11.NNN: to v11.492 on a straight line from y0, the last of them out of the back or over it); y0 and dy only where there is no skin under it
+        for (let i = 0; i < p.n; i++) {
+          const z = p.z0 - i * p.dz, rb = ctx.F.rAt ? ctx.F.rAt(z) : 0, k = 1 - 0.45 * i / Math.max(1, p.n - 1), h = p.h * k, r2 = rb * rb - p.x * p.x;
+          const y = (r2 > 4e-4 ? (ctx.F.cy || 0) + Math.sqrt(r2) * 0.96 : p.y0 - i * p.dy) + Math.cos(p.rx) * h * 0.34;
+          for (const sx of p.x > 0 ? [1, -1] : [0]) P.push(part(G.cone(p.r * k, h, 4), sx * p.x, y, z + Math.sin(p.rx) * h * 0.34, col, {r: [p.rx, 0, sx * p.ry]}));
+        }
+      else if (p.x > 0)
         for (let i = 0; i < p.n; i++)
           for (const sx of [1, -1]) P.push(part(G.cone(p.r, p.h, 4), sx * p.x, p.y0 - i * p.dy, p.z0 - i * p.dz, col, {r: [p.rx, 0, sx * p.ry]}));
       else for (let i = 0; i < p.n; i++) P.push(part(G.cone(p.r, p.h, 4), 0, p.y0 - i * p.dy, p.z0 - i * p.dz, col, {r: [p.rx, 0, 0]}));
@@ -4397,6 +4403,7 @@ const DERIVE_K = {
   turn: 8, // rad/s at 1 m long (the roster's fit over thirty kinds: 1.04, spread ×1.5 — a facing rate, the loosest of the three)
   turnExp: 0.85, // turn against length: 0.04 rad/s at 600 m needs no ceiling either
   turnMax: 8, // rad/s: a body under a metre turns as fast as it likes
+  dragMin: 0.0002, // m²: no body has less (v11.NNN; 0.02 to then, the drag of a metre-long fish: a 30 cm one was held back like something ten times its size and derived 1–1.7 m/s, three lengths a second. Without it the small fish of v11.NNN do 2.5–2.7, about eight: Bainbridge's trout and dace)
   burst: {undulate: 1.75, flap: 1.6}, // v11.75: the sprint — an anaerobic burst over the top speed, by the propulsor. A tail's is the finback's hand 1.75 (player.js to v11.74); a metachronal row's from the roster's strikers, whose strike speeds run 0.8–2.2 of their derived top (median 1.6: PLANET, hingeshells — burst and coast, the terror is the strike). A jet has none: the squeeze is its burst (jetImp); a walker's Froude speed is its ceiling; a bell and a sail have no muscle for it
   jetImp: 1.235, // v11.75: a jet's squeeze as a velocity kick, a share of the top speed (the soft-arm's hand 10 at 8.1 m/s: player.js JET_W delivers it over the first 0.18 s of each 0.5 s cycle)
   // v11.262, fins as plates (finForces; CREATOR.md Eighteenth round): each term a plate's physics, not a part's by hand
@@ -4542,7 +4549,7 @@ function deriveBody(spec0) {
   if (spec.waste > 0) thrust *= 1 - DERIVE_K.waste * Math.min(1, spec.waste); // v11.74: a wasting body (spec.waste 0..1, a live spec's: line.js) has burnt that share of its muscle
   const SA = SPINE[spec.core.kind], fm = SA ? spineForm(SA.knots(spec.core), SA.axis || 'z') : null; // v11.247: the shape's drag
   if (fm && fm.form !== 1) cd *= fm.form;
-  const drag = Math.max(0.02, area * cd + FF.drag * s2); // v11.262: the fins' own drag (finForces) beside the body's
+  const drag = Math.max(DERIVE_K.dragMin, area * cd + FF.drag * s2); // v11.262: the fins' own drag (finForces) beside the body's
   const mode = F.mode === 'sail' ? 'sail' : flaps ? 'flap' : tail ? 'undulate' : jet ? 'jet' : legs ? 'walk' : 'drift';
   // speed (v11.71, one calculator for every animal): a swimmer's top speed is K × efficiency(mode) × (thrust/drag)^tdExp × (L/2)^lenExp, under the
   // ceiling; a walker's is Froude's, sqrt(g × leg) — a leg is a pendulum, and drag is not what stops it. Everything is a named term in DERIVE_K.
@@ -4587,8 +4594,8 @@ function deriveBody(spec0) {
     liftV: buoy === 'sinks' && FF.lift > 0 ? +Math.sqrt((2 * (mass - vol) * GRAV) / (FF.lift * s2)).toFixed(2) : buoy === 'sinks' ? 999 : 0, // v11.262: m/s at which its flat fins (held at liftA) carry what it weighs in water; 999 a sinker with none, 0 a body that does not sink
     turnYaw: +Math.min(K.turnMax, turn0 * fy).toFixed(2), // v11.262: about the up axis (left and right) and the side axis (up and down), each by its fins; turn is their mean
     turnPitch: +Math.min(K.turnMax, turn0 * fp).toFixed(2),
-    mass: +mass.toFixed(2),
-    volume: +vol.toFixed(2),
+    mass: mass < 0.05 ? +mass.toPrecision(3) : +mass.toFixed(2), // v11.NNN: under 50 kg to three figures; to two places a 0.2 kg flicker was 0 t, and weighed what a body with no weight is given (combat.js kgOfKind)
+    volume: vol < 0.05 ? +vol.toPrecision(3) : +vol.toFixed(2),
     drag: +drag.toFixed(3),
     thrust: +thrust.toFixed(2),
     speed: +speed.toFixed(1),
@@ -5077,17 +5084,17 @@ const SPECS = {
     size: 9,
     s: 3.1,
     coat: 'ridge',
-    core: {kind: 'lathe', prof: FIN_PROF, segs: 8, beat: [1.5, 0.9]},
+    core: {kind: 'lathe', prof: [[0.02, -0.58], [0.36, -0.55], [0.5, -0.2], [0.52, 0.3], [0.42, 0.9], [0.261, 1.25], [0.1924, 1.4]], segs: 8, beat: [1.5, 0.9]},
     parts: [
-      {kind: 'eyes', style: 'ring', z: 1.1, R: 0.37, pred: true, size: 0.029, size2: 0.012},
+      {kind: 'eyes', style: 'ring', z: 1.1, R: 0.346, pred: true, size: 0.0203, size2: 0.0084},
       {kind: 'chevrons', z0: 0.8, z1: -0.5, ds: 0.22, sz: 0.12},
-      {kind: 'spines', n: 6, r: 0.08, h: 0.45, z0: 0.5, dz: 0.32, y0: 0.55, dy: 0.02, x: 0, rx: -0.5},
-      {kind: 'mouth', style: 'hole', z: 1.38, r: 0.22, len: 0.5, edge: 'cut'}, // v11.257: the petals as pieces below — v11.260 mirrored pairs, their ring turned until it is its own mirror (the mouth was tentacles: {z: 1.38, r: 0.22, len: 0.5, n: 6, w: 0.1, segs: 2, pulse: true, edge: 'cut'})
-      {kind: 'limb', style: 'petal', x: -0.11, y: 0.190526, z: 1.38, yaw: 12.40738, pitch: -20.41285, twist: 0, len: 0.54626, segs: 2, w: 0.1, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: true, ring: 0, ringY: 0, fill: 0.970234, mirror: true, col: 'top', bloom: true},
-      {kind: 'limb', style: 'petal', x: -0.22, y: 0, z: 1.38, yaw: 23.74949, pitch: 0, twist: 0, len: 0.54626, segs: 2, w: 0.1, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: true, ring: 0, ringY: 0, fill: 0.970234, mirror: true, col: 'top', bloom: true},
-      {kind: 'limb', style: 'petal', x: -0.11, y: -0.190526, z: 1.38, yaw: 12.40746, pitch: 20.4128, twist: 0, len: 0.54626, segs: 2, w: 0.1, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: true, ring: 0, ringY: 0, fill: 0.970234, mirror: true, col: 'top', bloom: true},
+      {kind: 'spines', n: 6, r: 0.088, h: 0.2475, z0: 0.5, dz: 0.1605, y0: 0.55, dy: 0.02, x: 0, rx: -0.95},
+      {kind: 'mouth', style: 'hole', z: 1.38, r: 0.1628, len: 0.5, edge: 'cut'}, // v11.257: the petals as pieces below — v11.260 mirrored pairs, their ring turned until it is its own mirror (the mouth was tentacles: {z: 1.38, r: 0.22, len: 0.5, n: 6, w: 0.1, segs: 2, pulse: true, edge: 'cut'})
+      {kind: 'limb', style: 'petal', x: -0.0814, y: 0.140989, z: 1.38, yaw: 9.24663, pitch: -15.55263, twist: 0, len: 0.525836, segs: 2, w: 0.074, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: true, ring: 0, ringY: 0, fill: 1.007918, mirror: true, col: 'top', bloom: true},
+      {kind: 'limb', style: 'petal', x: -0.1628, y: 0, z: 1.38, yaw: 18.03525, pitch: 0, twist: 0, len: 0.525836, segs: 2, w: 0.074, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: true, ring: 0, ringY: 0, fill: 1.007918, mirror: true, col: 'top', bloom: true},
+      {kind: 'limb', style: 'petal', x: -0.0814, y: -0.140989, z: 1.38, yaw: 9.24663, pitch: 15.55263, twist: 0, len: 0.525836, segs: 2, w: 0.074, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: true, ring: 0, ringY: 0, fill: 1.007918, mirror: true, col: 'top', bloom: true},
       {kind: 'fins', z: 0.35, R: 0.5, h: 0.55, len: 0.6, amp: 0.25, dorsal: 0.3},
-      {kind: 'tail', style: 'lathe', prof: FIN_TPROF, z: -0.55, lz: -1.25, lh: 0.85, ll: 0.5, amp: 0.45, sp0: 0.25, spk: 0.2, body: 0.05}
+      {kind: 'tail', style: 'lathe', prof: [[0.02, 0.097], [0.3869, 0.087], [0.3888, 0.077], [0.28, -0.35], [0.16, -0.8], [0.08, -1.15], [0.02, -1.35]], z: -0.55, lz: -1.25, lh: 0.85, ll: 0.5, amp: 0.45, sp0: 0.25, spk: 0.2, body: 0.05}
     ],
     hit: [
       {a: [0, 0, -0.45], b: [0, 0, 1.6], r: 0.5},
@@ -5121,7 +5128,7 @@ const SPECS = {
       beat: [1.1, 0.6]
     },
     parts: [
-      {kind: 'eyes', style: 'ring', z: 1.2, R: 0.52, size2: 0.0145},
+      {kind: 'eyes', style: 'ring', z: 1.2, R: 0.52, size2: 0.00899},
       {kind: 'chevrons', z0: 0.9, z1: -0.5, ds: 0.24, sz: 0.1},
       {kind: 'mouth', style: 'hole', z: 1.5, r: 0.42, len: 0.85, sieve: true}, // v11.257: the petals as pieces below — v11.260 mirrored pairs, their ring turned until it is its own mirror (the mouth was tentacles: {z: 1.5, r: 0.42, len: 0.85, n: 8, w: 0.1, segs: 3, kk: 1, sieve: true, edge: 'hold'})
       {kind: 'limb', style: 'petal', x: -0.160727, y: 0.38803, z: 1.5, yaw: 10.70767, pitch: -24.15893, twist: 0, len: 0.948103, segs: 3, w: 0.1, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: false, ring: 0, ringY: 0, fill: 0.950318, mirror: true, col: 'top', bloom: true},
@@ -5129,7 +5136,7 @@ const SPECS = {
       {kind: 'limb', style: 'petal', x: -0.38803, y: -0.160727, z: 1.5, yaw: 24.53695, pitch: 9.76019, twist: 0, len: 0.948103, segs: 3, w: 0.1, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: false, ring: 0, ringY: 0, fill: 0.950318, mirror: true, col: 'top', bloom: true},
       {kind: 'limb', style: 'petal', x: -0.160727, y: -0.38803, z: 1.5, yaw: 10.70768, pitch: 24.15893, twist: 0, len: 0.948103, segs: 3, w: 0.1, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: false, ring: 0, ringY: 0, fill: 0.950318, mirror: true, col: 'top', bloom: true},
       {kind: 'fins', z: 0.4, R: 0.62, h: 0.75, len: 0.85, amp: 0.18, dorsal: 0.3},
-      {kind: 'tail', style: 'lathe', prof: FIN_TPROF, z: -0.7, lz: -1.4, lh: 0.9, ll: 0.55, amp: 0.35, sp0: 0.25, spk: 0.2, body: 0.05}
+      {kind: 'tail', style: 'lathe', prof: [[0.02, 0.1034], [0.4241, 0.0934], [0.4263, 0.0834], [0.28, -0.35], [0.16, -0.8], [0.08, -1.15], [0.02, -1.35]], z: -0.7, lz: -1.4, lh: 0.9, ll: 0.55, amp: 0.35, sp0: 0.25, spk: 0.2, body: 0.05}
     ],
     hit: [
       {a: [0, 0, -0.6], b: [0, 0, 1.6], r: 0.62},
@@ -5152,16 +5159,16 @@ const SPECS = {
         [0.62, -0.2],
         [0.66, 0.35],
         [0.55, 0.95],
-        [0.36, 1.3],
-        [0.3, 1.45]
+        [0.324, 1.3],
+        [0.24, 1.45]
       ],
       segs: 9,
       beat: [1.2, 0.7]
     },
     parts: [
-      {kind: 'eyes', style: 'ring', z: 1.15, R: 0.42, pred: true, size: 0.0175, size2: 0.009},
+      {kind: 'eyes', style: 'ring', z: 1.15, R: 0.399, pred: true, size: 0.01225, size2: 0.0063},
       {kind: 'chevrons', z0: 0.9, z1: -0.55, ds: 0.2, sz: 0.14},
-      {kind: 'spines', n: 7, r: 0.07, h: 0.5, z0: 0.6, dz: 0.3, y0: 0.62, dy: 0.03, x: 0.14, rx: -0.45, ry: 0.25},
+      {kind: 'spines', n: 7, r: 0.077, h: 0.275, z0: 0.6, dz: 0.1596, y0: 0.62, dy: 0.03, x: 0.14, rx: -0.95, ry: 0.25},
       {
         kind: 'barbels',
         style: 'whisker',
@@ -5173,19 +5180,19 @@ const SPECS = {
         r: 0.05,
         z: 1.9
       },
-      {kind: 'mouth', style: 'hole', z: 1.45, r: 0.27, len: 0.7, edge: 'cut'}, // v11.257: the petals as pieces below — v11.260 mirrored pairs, their ring turned until it is its own mirror (the mouth was tentacles: {z: 1.45, r: 0.27, len: 0.7, n: 8, w: 0.1, segs: 2, edge: 'cut'})
-      {kind: 'limb', style: 'petal', x: -0.103324, y: 0.249447, z: 1.45, yaw: 8.39658, pitch: -19.41928, twist: 0, len: 0.750267, segs: 2, w: 0.1, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: false, ring: 0, ringY: 0, fill: 0.988982, mirror: true, col: 'top', bloom: true},
-      {kind: 'limb', style: 'petal', x: -0.249447, y: 0.103324, z: 1.45, yaw: 19.6137, pitch: -7.91578, twist: 0, len: 0.750267, segs: 2, w: 0.1, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: false, ring: 0, ringY: 0, fill: 0.988982, mirror: true, col: 'top', bloom: true},
-      {kind: 'limb', style: 'petal', x: -0.249447, y: -0.103324, z: 1.45, yaw: 19.61371, pitch: 7.91575, twist: 0, len: 0.750267, segs: 2, w: 0.1, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: false, ring: 0, ringY: 0, fill: 0.988982, mirror: true, col: 'top', bloom: true},
-      {kind: 'limb', style: 'petal', x: -0.103324, y: -0.249447, z: 1.45, yaw: 8.39661, pitch: 19.41927, twist: 0, len: 0.750267, segs: 2, w: 0.1, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: false, ring: 0, ringY: 0, fill: 0.988982, mirror: true, col: 'top', bloom: true},
+      {kind: 'mouth', style: 'hole', z: 1.45, r: 0.216, len: 0.7, edge: 'cut'}, // v11.257: the petals as pieces below — v11.260 mirrored pairs, their ring turned until it is its own mirror (the mouth was tentacles: {z: 1.45, r: 0.27, len: 0.7, n: 8, w: 0.1, segs: 2, edge: 'cut'})
+      {kind: 'limb', style: 'petal', x: -0.082659, y: 0.199558, z: 1.45, yaw: 6.73454, pitch: -15.80766, twist: 0, len: 0.732568, segs: 2, w: 0.08, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: false, ring: 0, ringY: 0, fill: 1.012875, mirror: true, col: 'top', bloom: true},
+      {kind: 'limb', style: 'petal', x: -0.199558, y: 0.082659, z: 1.45, yaw: 15.91194, pitch: -6.47874, twist: 0, len: 0.732568, segs: 2, w: 0.08, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: false, ring: 0, ringY: 0, fill: 1.012875, mirror: true, col: 'top', bloom: true},
+      {kind: 'limb', style: 'petal', x: -0.199558, y: -0.082659, z: 1.45, yaw: 15.91194, pitch: 6.47874, twist: 0, len: 0.732568, segs: 2, w: 0.08, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: false, ring: 0, ringY: 0, fill: 1.012875, mirror: true, col: 'top', bloom: true},
+      {kind: 'limb', style: 'petal', x: -0.082659, y: -0.199558, z: 1.45, yaw: 6.73454, pitch: 15.80766, twist: 0, len: 0.732568, segs: 2, w: 0.08, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: false, ring: 0, ringY: 0, fill: 1.012875, mirror: true, col: 'top', bloom: true},
       {kind: 'fins', z: 0.35, R: 0.62, h: 0.7, len: 0.9, amp: 0.2, dorsal: 0.3},
       {
         kind: 'tail',
         style: 'lathe',
         prof: [
-          [0.02, 0.03],
-          [0.42, 0.02],
-          [0.42, 0],
+          [0.02, 0.119],
+          [0.4439, 0.109],
+          [0.4462, 0.099],
           [0.32, -0.45],
           [0.18, -0.95],
           [0.08, -1.3],
@@ -5221,31 +5228,31 @@ const SPECS = {
         [0.62, -0.3],
         [0.68, 0.4],
         [0.58, 0.95],
-        [0.45, 1.25],
-        [0.4, 1.35]
+        [0.3735, 1.25],
+        [0.264, 1.35]
       ],
       segs: 8,
       beat: [1.6, 1]
     },
     parts: [
-      {kind: 'eyes', style: 'ring', z: 1.05, R: 0.55, pred: false, size2: 0.023},
+      {kind: 'eyes', style: 'ring', z: 1.05, R: 0.5033, pred: false, size2: 0.01426},
       {kind: 'chevrons', z0: 0.8, z1: -0.85, ds: 0.25, sz: 0.14},
-      {kind: 'spines', n: 6, r: 0.07, h: 0.4, z0: 0.6, dz: 0.3, y0: 0.6, dy: 0.02, x: 0, rx: -0.5}, // the grazer's spines (v11.55, COMBAT.md §3b): a herd animal that cannot outrun a holder is a bad thing to hold
-      {kind: 'mouth', style: 'hole', z: 1.33, r: 0.36, len: 0.42}, // v11.257: the petals as pieces below — v11.260 mirrored pairs, their ring turned until it is its own mirror (the mouth was tentacles: {z: 1.33, r: 0.36, len: 0.42, n: 8, w: 0.12, segs: 2, idle: 0.15, kk: 0})
-      {kind: 'limb', style: 'petal', x: -0.137766, y: 0.332597, z: 1.33, yaw: 18.16027, pitch: -36.95966, twist: 0, len: 0.553173, segs: 2, w: 0.12, taper: 0.68, curl: 0, gape: 0, rest: 0.105, tell: 0, pulse: false, ring: 0, ringY: 0, fill: 0.804812, mirror: true, col: 'top', bloom: true},
-      {kind: 'limb', style: 'petal', x: -0.332597, y: 0.137766, z: 1.33, yaw: 38.3756, pitch: -14.4211, twist: 0, len: 0.553173, segs: 2, w: 0.12, taper: 0.68, curl: 0, gape: 0, rest: 0.105, tell: 0, pulse: false, ring: 0, ringY: 0, fill: 0.804812, mirror: true, col: 'top', bloom: true},
-      {kind: 'limb', style: 'petal', x: -0.332597, y: -0.137766, z: 1.33, yaw: 38.37558, pitch: 14.42116, twist: 0, len: 0.553173, segs: 2, w: 0.12, taper: 0.68, curl: 0, gape: 0, rest: 0.105, tell: 0, pulse: false, ring: 0, ringY: 0, fill: 0.804812, mirror: true, col: 'top', bloom: true},
-      {kind: 'limb', style: 'petal', x: -0.137766, y: -0.332597, z: 1.33, yaw: 18.1602, pitch: 36.95969, twist: 0, len: 0.553173, segs: 2, w: 0.12, taper: 0.68, curl: 0, gape: 0, rest: 0.105, tell: 0, pulse: false, ring: 0, ringY: 0, fill: 0.804812, mirror: true, col: 'top', bloom: true},
+      {kind: 'spines', n: 6, r: 0.077, h: 0.22, z0: 0.6, dz: 0.2245, y0: 0.6, dy: 0.02, x: 0, rx: -0.95}, // the grazer's spines (v11.55, COMBAT.md §3b): a herd animal that cannot outrun a holder is a bad thing to hold
+      {kind: 'mouth', style: 'hole', z: 1.33, r: 0.2376, len: 0.3486}, // v11.257: the petals as pieces below — v11.260 mirrored pairs, their ring turned until it is its own mirror (the mouth was tentacles: {z: 1.33, r: 0.36, len: 0.42, n: 8, w: 0.12, segs: 2, idle: 0.15, kk: 0})
+      {kind: 'limb', style: 'petal', x: -0.090926, y: 0.219514, z: 1.33, yaw: 14.61885, pitch: -31.35463, twist: 0, len: 0.421872, segs: 2, w: 0.0792, taper: 0.68, curl: 0, gape: 0, rest: 0.105, tell: 0, pulse: false, ring: 0, ringY: 0, fill: 0.875897, mirror: true, col: 'top', bloom: true},
+      {kind: 'limb', style: 'petal', x: -0.219514, y: 0.090926, z: 1.33, yaw: 32.19869, pitch: -12.44662, twist: 0, len: 0.421872, segs: 2, w: 0.0792, taper: 0.68, curl: 0, gape: 0, rest: 0.105, tell: 0, pulse: false, ring: 0, ringY: 0, fill: 0.875897, mirror: true, col: 'top', bloom: true},
+      {kind: 'limb', style: 'petal', x: -0.219514, y: -0.090926, z: 1.33, yaw: 32.19869, pitch: 12.44662, twist: 0, len: 0.421872, segs: 2, w: 0.0792, taper: 0.68, curl: 0, gape: 0, rest: 0.105, tell: 0, pulse: false, ring: 0, ringY: 0, fill: 0.875897, mirror: true, col: 'top', bloom: true},
+      {kind: 'limb', style: 'petal', x: -0.090926, y: -0.219514, z: 1.33, yaw: 14.61885, pitch: 31.35463, twist: 0, len: 0.421872, segs: 2, w: 0.0792, taper: 0.68, curl: 0, gape: 0, rest: 0.105, tell: 0, pulse: false, ring: 0, ringY: 0, fill: 0.875897, mirror: true, col: 'top', bloom: true},
       {kind: 'fins', z: 0.3, R: 0.66, h: 0.45, len: 0.6, amp: 0.35, dorsal: 0.2},
       {
         kind: 'tail',
         style: 'cyl',
-        r0: 0.3,
+        r0: 0.3704,
         r1: 0.08,
-        L: 0.6,
+        L: 0.743,
         segs: 8,
-        z: -0.95,
-        lz: -0.7,
+        z: -0.807,
+        lz: -0.843,
         lh: 0.7,
         ll: 0.45,
         axis: 'x',
@@ -5261,8 +5268,8 @@ const SPECS = {
   darter: {
     id: 'darter',
     clade: 'slowbloods',
-    size: 0.6,
-    s: 1.2,
+    size: 0.214,
+    s: 0.428,
     coat: 'darter',
     core: {
       kind: 'lathe',
@@ -5290,8 +5297,8 @@ const SPECS = {
   needle: {
     id: 'needle',
     clade: 'slowbloods',
-    size: 0.9,
-    s: 0.75,
+    size: 0.52,
+    s: 0.434,
     coat: 'needle',
     core: {
       kind: 'lathe',
@@ -5308,13 +5315,13 @@ const SPECS = {
       beat: [4, 2]
     },
     parts: [
-      {kind: 'eyes', style: 'ring', z: 0.92, R: 0.115, pred: true, size: 0.024, size2: 0.0093},
+      {kind: 'eyes', style: 'ring', z: 0.92, R: 0.115, pred: true, size: 0.0168, size2: 0.00651},
       {kind: 'chevrons', z0: 0.7, z1: -0.5, ds: 0.2, sz: 0.05},
       {kind: 'mouth', style: 'hole', z: 1.1, r: 0.07, len: 0.65, edge: 'point'}, // v11.257: the petals as pieces below — v11.260 mirrored pairs, their ring turned until it is its own mirror (the mouth was tentacles: {z: 1.1, r: 0.07, len: 0.65, n: 4, w: 0.035, segs: 2, kk: 0.8, edge: 'point'})
       {kind: 'limb', style: 'petal', x: -0.049498, y: 0.049498, z: 1.1, yaw: 4.35466, pitch: -4.34215, twist: 0, len: 0.653758, segs: 2, w: 0.035, taper: 0.68, curl: 0, gape: 0.56, rest: 0, tell: 0, pulse: false, ring: 0, ringY: 0, fill: 1.053906, mirror: true, col: 'top', bloom: true},
       {kind: 'limb', style: 'petal', x: -0.049498, y: -0.049498, z: 1.1, yaw: 4.35467, pitch: 4.34214, twist: 0, len: 0.653758, segs: 2, w: 0.035, taper: 0.68, curl: 0, gape: 0.56, rest: 0, tell: 0, pulse: false, ring: 0, ringY: 0, fill: 1.053906, mirror: true, col: 'top', bloom: true},
       {kind: 'fins', z: 0.35, R: 0.15, h: 0.16, len: 0.25, amp: 0},
-      {kind: 'tail', style: 'cyl', r0: 0.09, r1: 0.03, L: 0.5, segs: 6, z: -0.7, lz: -0.6, lh: 0.36, ll: 0.2, amp: 0.45, sp0: 0.3, spk: 0.3, body: 0}
+      {kind: 'tail', style: 'cyl', r0: 0.101, r1: 0.03, L: 0.671, segs: 6, z: -0.529, lz: -0.771, lh: 0.36, ll: 0.2, amp: 0.45, sp0: 0.3, spk: 0.3, body: 0}
     ],
     hit: [{a: [0, 0, -1.1], b: [0, 0, 1.5], r: 0.15}],
     behaviour: {role: 'hunter'}
@@ -5334,31 +5341,31 @@ const SPECS = {
         [1.42, 0.3],
         [1.38, 1.6],
         [1.1, 2.6],
-        [0.8, 3.15],
-        [0.7, 3.3]
+        [0.664, 3.15],
+        [0.462, 3.3]
       ],
       segs: 10,
       beat: [1.2, 0.8],
       belly: 'rust'
     },
     parts: [
-      {kind: 'eyes', style: 'ring', z: 2.7, R: 1.0, pred: true, size: 0.081, size2: 0.036},
+      {kind: 'eyes', style: 'ring', z: 2.7, R: 0.915, pred: true, size: 0.0567, size2: 0.0252},
       {kind: 'chevrons', z0: 2.0, z1: -1.6, ds: 0.5, sz: 0.3},
-      {kind: 'spines', n: 7, r: 0.12, h: 0.9, z0: 1.4, dz: 0.6, y0: 1.25, dy: 0.06, x: 0, rx: -0.5}, // the basker's spines (v11.55, COMBAT.md §3b): the slowbloods' defensive venom sits on them
-      {kind: 'mouth', style: 'hole', z: 3.25, r: 0.62, len: 1, edge: 'cut'}, // v11.257: the petals as pieces below — v11.260 mirrored pairs, their ring turned until it is its own mirror (the mouth was tentacles: {z: 3.25, r: 0.62, len: 1, n: 6, w: 0.24, segs: 2, edge: 'cut'})
-      {kind: 'limb', style: 'petal', x: -0.31, y: 0.536936, z: 3.25, yaw: 17.22343, pitch: -27.15139, twist: 0, len: 1.176605, segs: 2, w: 0.24, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: false, ring: 0, ringY: 0, fill: 0.900897, mirror: true, col: 'top', bloom: true},
-      {kind: 'limb', style: 'petal', x: -0.62, y: 0, z: 3.25, yaw: 31.79891, pitch: 0, twist: 0, len: 1.176605, segs: 2, w: 0.24, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: false, ring: 0, ringY: 0, fill: 0.900897, mirror: true, col: 'top', bloom: true},
-      {kind: 'limb', style: 'petal', x: -0.31, y: -0.536936, z: 3.25, yaw: 17.22345, pitch: 27.15138, twist: 0, len: 1.176605, segs: 2, w: 0.24, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: false, ring: 0, ringY: 0, fill: 0.900897, mirror: true, col: 'top', bloom: true},
+      {kind: 'spines', n: 7, r: 0.132, h: 0.495, z0: 1.4, dz: 0.435, y0: 1.25, dy: 0.06, x: 0, rx: -0.95}, // the basker's spines (v11.55, COMBAT.md §3b): the slowbloods' defensive venom sits on them
+      {kind: 'mouth', style: 'hole', z: 3.25, r: 0.4092, len: 1, edge: 'cut'}, // v11.257: the petals as pieces below — v11.260 mirrored pairs, their ring turned until it is its own mirror (the mouth was tentacles: {z: 3.25, r: 0.62, len: 1, n: 6, w: 0.24, segs: 2, edge: 'cut'})
+      {kind: 'limb', style: 'petal', x: -0.2046, y: 0.354378, z: 3.25, yaw: 11.56313, pitch: -19.14627, twist: 0, len: 1.080484, segs: 2, w: 0.1584, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: false, ring: 0, ringY: 0, fill: 0.981042, mirror: true, col: 'top', bloom: true},
+      {kind: 'limb', style: 'petal', x: -0.4092, y: 0, z: 3.25, yaw: 22.25438, pitch: 0, twist: 0, len: 1.080484, segs: 2, w: 0.1584, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: false, ring: 0, ringY: 0, fill: 0.981042, mirror: true, col: 'top', bloom: true},
+      {kind: 'limb', style: 'petal', x: -0.2046, y: -0.354378, z: 3.25, yaw: 11.56313, pitch: 19.14627, twist: 0, len: 1.080484, segs: 2, w: 0.1584, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0, pulse: false, ring: 0, ringY: 0, fill: 0.981042, mirror: true, col: 'top', bloom: true},
       {kind: 'fins', z: 0.9, R: 1.4, h: 1.5, len: 2.0, amp: 0.15, fk: 0.7, dorsal: 0.3, col: 'rust'},
       {
         kind: 'tail',
         style: 'cyl',
-        r0: 0.55,
+        r0: 0.682,
         r1: 0.15,
-        L: 2.0,
+        L: 2.264,
         segs: 9,
-        z: -2.2,
-        lz: -2.3,
+        z: -1.936,
+        lz: -2.564,
         lh: 2.2,
         ll: 0.9,
         amp: 0.4,
@@ -5389,22 +5396,22 @@ const SPECS = {
         [1.22, 0.5],
         [1.18, 1.6],
         [1.05, 2.5],
-        [0.9, 3.1],
-        [0.8, 3.3]
+        [0.774, 3.1],
+        [0.576, 3.3]
       ],
       segs: 9,
       beat: [1.4, 1]
     },
     parts: [
-      {kind: 'eyes', style: 'ring', z: 2.8, R: 0.98, pred: true, size: 0.078, size2: 0.035},
+      {kind: 'eyes', style: 'ring', z: 2.8, R: 0.9114, pred: true, size: 0.0546, size2: 0.0245},
       {kind: 'barbels', style: 'cone', x: 0.7, y: -0.5, z: 3.4, len: 0.7, r: 0.05, rx: HPI - 0.5, ry: 0.5},
-      {kind: 'plates', rows: 3, n: 6, z0: 2.4, dz: 0.75, w: 0.55, th: 0.12, l: 0.5, spread: 0.62, yk: 0.98, rr: [1.15, 1.15, 1.15, 1.15, 0.9, 0.9]},
-      {kind: 'mouth', style: 'hole', z: 3.25, r: 0.7, len: 0.85, edge: 'crush'}, // v11.257: the petals as pieces below — v11.260 mirrored pairs, their ring turned until it is its own mirror (the mouth was tentacles: {z: 3.25, r: 0.7, len: 0.85, n: 6, w: 0.3, segs: 2, tell: 0.12, edge: 'crush'})
-      {kind: 'limb', style: 'petal', x: -0.35, y: 0.606218, z: 3.25, yaw: 22.38013, pitch: -33.40397, twist: 0, len: 1.101136, segs: 2, w: 0.3, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0.084, pulse: false, ring: 0, ringY: 0, fill: 0.818246, mirror: true, col: 'top', bloom: true},
-      {kind: 'limb', style: 'petal', x: -0.7, y: 0, z: 3.25, yaw: 39.47246, pitch: 0, twist: 0, len: 1.101136, segs: 2, w: 0.3, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0.084, pulse: false, ring: 0, ringY: 0, fill: 0.818246, mirror: true, col: 'top', bloom: true},
-      {kind: 'limb', style: 'petal', x: -0.35, y: -0.606218, z: 3.25, yaw: 22.38014, pitch: 33.40397, twist: 0, len: 1.101136, segs: 2, w: 0.3, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0.084, pulse: false, ring: 0, ringY: 0, fill: 0.818246, mirror: true, col: 'top', bloom: true},
+      {kind: 'plates', rows: 3, n: 5, z0: 2.4, dz: 0.75, w: 0.5225, th: 0.08, l: 0.65, spread: 0.62, yk: 0.9506, rr: [1.1327, 1.1327, 1.1327, 1.1327, 0.8865, 0.8865]},
+      {kind: 'mouth', style: 'hole', z: 3.25, r: 0.504, len: 0.85, edge: 'crush'}, // v11.257: the petals as pieces below — v11.260 mirrored pairs, their ring turned until it is its own mirror (the mouth was tentacles: {z: 3.25, r: 0.7, len: 0.85, n: 6, w: 0.3, segs: 2, tell: 0.12, edge: 'crush'})
+      {kind: 'limb', style: 'petal', x: -0.252, y: 0.436477, z: 3.25, yaw: 16.51354, pitch: -26.21203, twist: 0, len: 0.988188, segs: 2, w: 0.216, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0.084, pulse: false, ring: 0, ringY: 0, fill: 0.91177, mirror: true, col: 'top', bloom: true},
+      {kind: 'limb', style: 'petal', x: -0.504, y: 0, z: 3.25, yaw: 30.66545, pitch: 0, twist: 0, len: 0.988188, segs: 2, w: 0.216, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0.084, pulse: false, ring: 0, ringY: 0, fill: 0.91177, mirror: true, col: 'top', bloom: true},
+      {kind: 'limb', style: 'petal', x: -0.252, y: -0.436477, z: 3.25, yaw: 16.51354, pitch: 26.21203, twist: 0, len: 0.988188, segs: 2, w: 0.216, taper: 0.68, curl: 0, gape: 0.7, rest: 0, tell: 0.084, pulse: false, ring: 0, ringY: 0, fill: 0.91177, mirror: true, col: 'top', bloom: true},
       {kind: 'fins', z: 1.0, R: 1.2, h: 0.9, len: 1.2, amp: 0.3, dorsal: 0.2},
-      {kind: 'tail', style: 'cyl', r0: 0.5, r1: 0.12, L: 1.1, segs: 8, z: -1.5, lz: -1.25, lh: 1.5, ll: 0.8, amp: 0.35, sp0: 0.25, spk: 0.3, body: 0}
+      {kind: 'tail', style: 'cyl', r0: 0.66, r1: 0.12, L: 1.298, segs: 8, z: -1.302, lz: -1.448, lh: 1.5, ll: 0.8, amp: 0.35, sp0: 0.25, spk: 0.3, body: 0}
     ],
     hit: [{a: [0, 0, -1.4], b: [0, 0, 3.6], r: 1.1}],
     behaviour: {role: 'hunter'}
@@ -5751,8 +5758,8 @@ const SPECS = {
   flicker: {
     id: 'flicker',
     clade: 'hingeshells',
-    size: 0.4,
-    s: 1.0,
+    size: 0.108,
+    s: 0.271,
     coat: 'flicker',
     mat: 'glass',
     core: {kind: 'bean', R: 0.12, sx: 0.7, sy: 0.9, sz: 1.5, y: -0.02, z: 0.05, ws: 7, hs: 5, gut: true, gw: 0.03, gl: 0.34, gy: 0.06, beat: [5, 0.3]},
@@ -5806,7 +5813,7 @@ const SPECS = {
   // ---------- v11.66: the hingeshell variety pass — five forms by mechanism (PLANET roster; CLADES, the tells) ----------
   // Written as the lab exports them (dense, the person's rule for new code); every one validated and previewed headless (test/preview.js).
   // paddlers: the comb's small relative in the lit, fed water — a filter-feeding swarmer the size of a forearm, its frontal combs sweeping; tells: stalked eyes, flap rows
-  sifter:{id:'sifter',clade:'hingeshells',size:0.6,s:1,coat:'sifter',core:{kind:'trunk',L:0.95,n:6,w0:0.3,w1:0.13,h0:0.24,h1:0.11,hw:0.3,hh:0.24,hl:0.3,beat:[2.6,1.3]},parts:[{kind:'eyes',style:'stalks',n:1,size:0.028},{kind:'mouth',style:'plates',where:'front'},{kind:'comb',n:3},{kind:'valves',style:'small'},{kind:'flaps',style:'sides',np:7,th:0.03},{kind:'weapon',style:'combs',n:3,seg:0.14,teeth:5,tl:0.1,w:0.8},{kind:'tailplate',style:'spine'}],behaviour:{role:'boid'}},
+  sifter:{id:'sifter',clade:'hingeshells',size:0.193,s:0.321,coat:'sifter',core:{kind:'trunk',L:0.95,n:6,w0:0.3,w1:0.13,h0:0.24,h1:0.11,hw:0.3,hh:0.24,hl:0.3,beat:[2.6,1.3]},parts:[{kind:'eyes',style:'stalks',n:1,size:0.028},{kind:'mouth',style:'plates',where:'front'},{kind:'comb',n:3},{kind:'valves',style:'small'},{kind:'flaps',style:'sides',np:7,th:0.03},{kind:'weapon',style:'combs',n:3,seg:0.14,teeth:5,tl:0.1,w:0.8},{kind:'tailplate',style:'spine'}],behaviour:{role:'boid'}},
   // walkers: the seep form — the picker's cousin on the diffuse vents' mats, plated where the picker is stilted, black by the sulfide it lives in, poison by its diet (combat.js POISON); tells: mouth under
   cinder:{id:'cinder',clade:'hingeshells',size:1.2,s:1,coat:'cinder',core:{kind:'trunk',L:1.7,n:5,z0:0.75,w0:0.72,w1:0.5,h0:0.34,h1:0.24,hw:0.7,hh:0.34,hl:0.5,hz:0,beat:[2,1]},parts:[{kind:'eyes',style:'rows',n:3,rows:1,x:0.2,size:0.03},{kind:'comb',n:4},{kind:'mouth',style:'plates',where:'under'},{kind:'valves',style:'placed',th:0.06,o0:0.08,o1:0.15},{kind:'legs',style:'walk',n:4,x:0.4,y:-0.12,z:0.5,dz:-0.38,kx:0.42,ky:0.12,fx:0.7,fy:-0.42,wl:0.06,amp:0.25},{kind:'spines',n:3,r:0.05,h:0.16,z0:0.3,dz:-0.35,y0:0.2,x:0,rx:-1.3,col:'joint',style:'thorns'}],behaviour:{role:'graze',floor:true}},
   // walkers: the surf-zone walker — the scuttle's exposure ecotype (SEAFLOOR §2): a low wide shield, short paddle legs, valves twice as thick, wedged on the rock the waves strike; tells: mouth under
@@ -5848,7 +5855,7 @@ const SPECS = {
 // the scale variants (v11.25): the same spec at another size in another coat, so the bestiary's l and the lab's list have them
 SPECS.deepbell = Object.assign({}, SPECS.jelly, {id: 'deepbell', size: 4.5, s: 3.8, coat: 'deepbell'});
 SPECS.greatsailer = Object.assign({}, SPECS.sailer, {id: 'greatsailer', size: 4.5, s: 2.5});
-SPECS.glim = Object.assign({}, SPECS.darter, {id: 'glim', size: 0.55, s: 1.1, coat: 'glim'});
+SPECS.glim = Object.assign({}, SPECS.darter, {id: 'glim', size: 0.183, s: 0.367, coat: 'glim'});
 // a blank of each clade, for the lab's "new" (the players' proportions, the required parts)
 const SPEC_BLANK = {
   ringmouths: {
