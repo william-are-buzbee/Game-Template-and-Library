@@ -314,7 +314,8 @@ burials (v11.131) by the burier's own frame. A record's bound table and `quiet` 
 **The atolls' rims by the wind (v11.128):** world.js `islandH` gives a model reef's rim (`R.patch`) and a barrier the same rule by `expoW` — windward a
 broader flat with fewer passes, leeward the crest `REEF_LEE` under the sea by the chord of its lagoon upwind, more passes; ours' rim as it was.
 **Reefs (v11.123; analysis_archipelago §3):** a reef record's lagoon is `rgLagD` deep by its ring; its floor carries patch reefs and blue
-holes (world.js `LAGF`, `lagoonF`: the model's reefs, the barriers and the platform, not ours); its outer slope is a reef's — terrace, a wall
+holes (world.js `LAGF`, `lagoonF`: the model's reefs, the barriers and the platform, not ours; since v11.484 the patch reefs are rock, topped at
+the low water, CORAL.md "The patch reefs"); its outer slope is a reef's — terrace, a wall
 to −122, the one lowstand bench, the wall to −580, the talus (rgRecord; the first fall, from the reef flat's edge, a bank of rubble on a ring over 5 km
 since v11.483, above). `rgMargins` gives each reef record a rim table `R.rimM` by angle
 (`RG_RM` bins, `rgAng`): an arc inside another reef's lagoon or the platform's is that lagoon (islandH scales the crest and fills its band),
@@ -2199,8 +2200,8 @@ commit. `impact`: an inelastic collision at the clamp (the centre-of-mass veloci
 the struck point (the capsule's surface toward the mouth) are one point, the gap closed by mass share and the velocities made one each frame
 (`updateHolds`; no rope, no `HOLD_DRAG`, no `GRIP.close`); `resolveBodies` skips a held pair; the holder drifts (no seek) and turns by its mass share;
 the arms holding the player do not push it out. `GRIP.k` jaw 450, arms 350, claws 650 (the joint takes the held body's whole thrust: 3 g from rest).
-The mouth's chains (`mouthArms` marks `c.mouth`) are drawn to the hold's point on the skin, or the nearest surface point to the mouth, only inside
-`MOUTH_CONE` 0.85 (physics.js `stepRigs`, `SIM.grabM`). The stub has real `lookAt`/`setFromRotationMatrix`/`slerp` and composes from the quaternion.
+The mouth's chains (`mouthArms` marks `c.mouth`) and the arms are each drawn to a pose of their own (src/arms.js `armAim`, `armGoal`, `ARM`; COMBAT.md
+§12, v11.486). The stub has real `lookAt`/`setFromRotationMatrix`/`slerp` and composes from the quaternion.
 
 **The edge's work (v11.93, COMBAT.md §10 pass C).** **The verdict is physics** (`EDGE_K`, `COVER_T`, `thruK`, `thruOf`): an edge is through a covering
 when F × σ ≥ τ × r — F = `K` × M^(2/3) the holder's force in newtons (K per kg^(2/3): cut 85, point 85, hold 85, crush 170, beak 150, claws 1300,
@@ -2210,9 +2211,9 @@ toughness (skin 25e3, hide 100e3, plate 1.2e6, shell 4e6 N per m of radius), r t
 saw — or `no`). The `EDGE` table, `PIN` and `pinTime` are gone. **The holder's work** (`holderWork`, once a frame before the joint closes): a cutting jaw
 **shakes** — `c.shakeYaw` = `SHAKE.amp` 0.44 rad × sin at `SHAKE.hz` 1.6 × √(`ref` 9 ÷ size) Hz, composed on the facing in creatures_ai.js (last
 frame's yaw taken off before the steering, this frame's put on after: `c.shook`), the grip moving with the head and the joint swinging the held; every
-cycle `h.saw` ×`SHAKE.saw` 1.5 to `sawMax` 3 and `biteOn` is through when k × saw ≥ 1; a **chain body** (the core's kind) **rolls** — `c.spinV` =
-`SPIN.rate` 3.2 rad/s spins the frame in fx.js `bodyPose` (`o.roll` advanced, wrapped, the ease skipped), the held's position turned round the axis
-through the grip and, a creature, its quaternion with it (`SPIN.yaw` 0.15 a little head yaw); **claws on a limb pull** — the holder's velocity eased
+cycle `h.saw` ×`SHAKE.saw` 1.5 to `sawMax` 3 and `biteOn` is through when k × saw ≥ 1; a **chain body** (the core's kind) **shakes and hauls** (v11.486;
+it rolled to v11.481) — `TUG`: `hz` 0.51 cycles a second, `part` 0.55 of each a shake of `beats` 2 to ±`yaw` 0.46 rad (the same `c.shakeYaw`; fx.js `bodyPose`
+keeps it out of the rear half of the chain), the rest a haul: the velocity eased to `back` 2.4 m/s tail first; **claws on a limb pull** — the holder's velocity eased
 toward away at `PULL.back` 0.5 of its speed, `h.tear` growing by (max(`h.load`, K_claws × M^(2/3)) ÷ (`PULL.root` 6e6 × r²) − 1) per `PULL.t` 1 s, the
 limb off at 1 (`severLimb`); a **plain jaw** clamps and waits. Far from the player (no joint) the saw grows on the clock and nothing moves. **Subdued**
 (`SUBDUE`): `h.calm` counts the seconds the struggle has stayed under `k` 0.5 of the grip and `t` 1 makes the hold a pin (`h.pinned`; a paralysed body at
@@ -2224,8 +2225,8 @@ pin a slowblood whose gape takes the body (`swallows`, not a limb) sets `h.swall
 (`lengthOf`: derive's at the body's scale — the stone on the finback 6.7 s, a ridge 2.3); through it `h.la[2]` walks back from the grip by `draw` 0.9 of
 the held's length, the grip's strength ×`grip` 2, the mouth does not bite, and at 0 `killBy(h,'swallowed')`. `placedAct`: the swallow; else an edge
 whose k × sawMax ≥ 1 keeps biting; claws on a limb keep pulling; else `dropTarget(SUBDUE.bored)`. `EDGE_RHO.claws` 0.35 (a pinch). **The arms' cone**
-(physics.js `ARM_CONE` 0.3): `SIM.grab` is nulled when the grab target is outside ~72° of the body's axis (unless the hold is already on it) — the
-arms keep their pose; this also stops a slowblood's tail chain reaching for its prey. **The edge at conception** (line.js `BUDGET.edge` 1.5, `EDGE_STEP`):
+(arms.js `ARM.cone` 0.8, 37°, a petal's 0.85; to v11.481 physics.js `ARM_CONE` 0.3, 72°): an arm goes for nothing outside it (unless the hold is already
+on it) and keeps its pose; a slowblood's tail chain is not an arm (v11.481). **The edge at conception** (line.js `BUDGET.edge` 1.5, `EDGE_STEP`):
 a `mouth:tentacles` `edge` change is one item, "the mouth's edge: hold → cut (the sawmouths' step)". The readout's hold line (main.js `holdLine`) shows k,
 the saw, calm/subdued, the swallow, the tear and the held's stamina. test/combat.js is seeded (`mulberry(11)`); §18 covers the pass.
 
@@ -2784,7 +2785,7 @@ the save brings it all back. The model's step costs ~6% more for the lookups (th
   that drops one (1.9 × home). It costs nothing: the same one `findPrey` call, a wider radius. Over 60 s of shelf play it took kills from
   18 to 27, the hunter role's mean hunger from 0.47 to 0.43 and the share of it sitting at hunger 1.00 from 13% to 8%.
 - **Carcasses**: `kill(c, by, whole)` — whole (the player's bite, prey under 0.35 of the killer's meal, a flicker) removes; else the body
-  stays (`carcasses`), sinks at 1.6 m/s, rolls to `lieQ`, mass 1e6 for contact, `flesh` = mass decaying over `ECO.carc` 0.45 days,
+  stays (`carcasses`), is limp, sinks at its build's speed and lies on its flank (v11.487, eating.js, EATING.md §3; to v11.481 1.6 m/s and a roll to `lieQ`), mass 1e6 for contact, `flesh` = mass decaying over `ECO.carc` 0.45 days,
   eaten at `eatAt` (a hunter min(mass/75, meal/20) a second; a scavenger mass/40); gone at flesh 0 or 1.5× carc. `def.scav` is a
   scavenger's smell radius (`scavenge` in the grazer's and the watcher's update: walk to the nearest, eat).
 - **Eggs and juveniles**: `ecoTick` lays what the ledger owes a loaded cell (over the living and the unhatched) as a clutch

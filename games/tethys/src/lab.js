@@ -82,7 +82,7 @@ function labBuild() {
     if(!b){labCap.innerHTML = '<i>the build failed: ' + String(e.message).replace(/</g, '&lt;') + '</i>';
     return;}
   }
-  b.owner = {b: b, pos: b.g.position, grab: null, reach: 0, shapesW: null};
+  b.owner = {b: b, pos: b.g.position, grab: null, reach: 0, shapesW: null, armG: 0, armS: 0, armF: false};
   const size = lab.v.size || 2,
     floor = !!(lab.v.behaviour && lab.v.behaviour.floor), fd = DEFS[lab.v.id], clear = fd && fd.clear !== undefined ? fd.clear * size / fd.size : size * 0.35; // a kind's own height over the floor, as in the world (v11.478)
   lab.floor = floor;
