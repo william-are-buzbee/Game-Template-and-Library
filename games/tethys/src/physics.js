@@ -409,7 +409,7 @@ function updateDisturbers(dt){
   const N6=updateDisturbers.N6||(updateDisturbers.N6=[]);N6.length=0;
   for(const c of creatures){if(!c.alive||!c.g.visible)continue;const d=c.pos.distanceTo(camera.position);if(d>70)continue;
     let i=N6.length;if(i>=6){if(d>=N6[5].d6)continue;i=5;}c.d6=d;N6[i]=c;while(i>0&&N6[i-1].d6>d){N6[i]=N6[i-1];N6[i-1]=c;i--;}}
-  for(const c of N6){const fd=c.gz===null?0:feedPart(c,dt),R=(c.def.size*0.55+0.9)*(1-0.62*fd),sp=c.vel.length(),fa=c.def.size*0.45+0.3,hl=c.def.size*0.8,hn=hl*(1-1.35*fd); // v11.496: one with its head in the weeds does not push them out of its own mouth
+  for(const c of N6){const fd=c.gz===null?0:feedPart(c,dt),R=(c.def.size*0.55+0.9)*(1-0.62*fd),sp=c.vel.length(),fa=c.def.size*0.45+0.3,hl=c.def.size*0.8,hn=hl*(1-1.35*fd); // v11.497: one with its head in the weeds does not push them out of its own mouth
     T3.set(0,0,1).applyQuaternion(c.g.quaternion);
     put(c.pos.x+T3.x*hn,c.pos.y+T3.y*hn,c.pos.z+T3.z*hn,R,c.pos.x-T3.x*hl,c.pos.y-T3.y*hl,c.pos.z-T3.z*hl,1.1,c.vel.x,c.vel.y,c.vel.z,sp>0.3?fa:0);
     if(flowN<FLOW.length&&sp>0.3&&c.d6<40){const f=FLOW[flowN++];f.x=c.pos.x;f.y=c.pos.y;f.z=c.pos.z;f.a=fa;f.a4=f.a*4;f.ux=c.vel.x;f.uy=c.vel.y;f.uz=c.vel.z;}}
