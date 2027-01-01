@@ -182,7 +182,7 @@ In the person's order. What each means in full is in their words below the line;
    if our sunsets are too orange"*. Known already: dusk is too orange on the basalt wall; the undersides of roofs go olive.
 5. **Vents.** Agreed 1 Jan (*"hot springs make the most sense I agree for visibility. Rust chimneys and gardens down sound awesome. Go right ahead with 1-4"*): hot springs by the shore, rust chimneys, rust gardens, one place of lava under water. No black smokers.
 6. **The world map.** *"when you press V, your character and the world in general is still rendered … Only upon wheeling up after that do you go to the higher level zoom"*; something small that says which; the small islands of the east, *"like little white squares"*.
-7. **Controls.** *"how that can be made better when it's hard to articulate what is wrong"*: talk first. F9 and one word, at the moment it annoys, is the evidence.
+7. **Controls.** *"how that can be made better when it's hard to articulate what is wrong"*: talk first. F9 and one word, at the moment it annoys, is the evidence. The camera that lagged behind every turn was it (v11.502, `steady camera`): *"Wow, controls are a million times better"* (1 Jan), so it stays on. Open: `glide` on for good or not, a mark for where the mouth and the claws point, a click between two bites.
 8. **A clock, and the world it tells the time of.** *"a small window into the most upstream factors that we have ignored until now"*: where Tethys is on its planet, its year, its seasons, then the clock on the creative map. PLANET.md and GLOBE.md have a start.
 
 **Ecology asked for with it:** some animals keep out of reefs (the ridge); reef animals in reef colours; a cousin of the arrow *"that can hang out in the reefs scavenging"*.
