@@ -10,7 +10,7 @@ const {playwright,open,PLACES}=require('./benchpage.js');
 const ONLY=(process.env.ONLY||'forest,shore').split(','),SZ=(process.env.SIZE||'640x360').split('x').map(Number),K=+process.env.FRAMES||3;
 (async()=>{const out={};const BATCH=+process.env.BATCH||8;
   // the keys, from a first page; then each place in batches of BATCH switches, a browser of its own each (every switch compiles programs: one page for all ran out of memory)
-  let keys;{const P=await open(playwright(),ROOT,{width:320,height:180});keys=await P.page.evaluate(()=>Object.keys(FX_DEF).filter(k=>typeof FX_DEF[k]==='boolean'&&['autoRes','freeLook','camFx'].indexOf(k)<0));await P.close();}
+  let keys;{const P=await open(playwright(),ROOT,{width:320,height:180});keys=await P.page.evaluate(()=>Object.keys(FX_DEF).filter(k=>typeof FX_DEF[k]==='boolean'&&['autoRes','freeLook','steady','glide','camFx'].indexOf(k)<0));await P.close();}
   for(const name of ONLY){const a=PLACES[name];out[name]={base:[],res:[]};
     const run=async ks=>{const P=await open(playwright(),ROOT,{width:SZ[0],height:SZ[1]});const page=P.page;
       try{for(let k=0;k<500;k++){if(await page.evaluate(()=>window.__boot.stage!=='store'))break;await new Promise(r=>setTimeout(r,20));}
