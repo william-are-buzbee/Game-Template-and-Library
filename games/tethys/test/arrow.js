@@ -6,7 +6,7 @@ const fs=require('fs'),path=require('path');
 const ROOT=process.env.ROOT||path.join(__dirname,'..');
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
-js+='\nglobal.__aw={DEFS,SPECS,CLADES,CUP,CATCH,AUTOTOMY,DAY_S,derive,compile,playerClade,founderClade,spawn,removeCreature,creatures,schools,holds,releaseHold,startHold,autotomy,canDropArm,armsOf,landsOn,swallows,player,choose,V3,groundAt,chunkAt,mulberry,localToWorld,keys,CRV,placeIn,'
+js+='\nglobal.__aw={DEFS,SPECS,CLADES,CUP,CATCH,AUTOTOMY,DAY_S,derive,compile,playerClade,founderClade,spawn,removeCreature,creatures,schools,holds,releaseHold,startHold,autotomy,canDropArm,armsOf,landsOn,swallows,playerBite,player,choose,V3,groundAt,chunkAt,mulberry,localToWorld,keys,CRV,placeIn,'
   +'startNew,startFrom,saveRecord,camBody,updateCreatures,updateSchools,updatePlayer,finishPlayer,updateStates,get bodies(){return bodies;},get mode(){return mode;},at(x,y,z){player.pos.set(x,y,z);cellsAround();},get t(){return t;},setT(v){t=v;},'
   +'setClock(h){clockH=h;TIDE=tideAt(h);clockTick();}};';
 const tmp=path.join(require('os').tmpdir(),'tethys_arrow_'+process.pid+'.js');fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
@@ -51,16 +51,19 @@ const E={lo:180,hi:0,flip:0,n:0,M:new Map()};
 function elbows(o){for(const c of catchers(o)){if(c.gone)continue;const p=c.pts,a=[p[3]-p[0],p[4]-p[1],p[5]-p[2]],b=[p[6]-p[3],p[7]-p[4],p[8]-p[5]],la=Math.hypot(...a),lb=Math.hypot(...b),h=[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],lh=Math.hypot(...h)||1e-9,
     ang=Math.atan2(lh,a[0]*b[0]+a[1]*b[1]+a[2]*b[2])*DEG,w=E.M.get(c);E.lo=Math.min(E.lo,ang);E.hi=Math.max(E.hi,ang);E.n++;if(w&&ang>8&&ang<150&&(h[0]*w[0]+h[1]*w[1]+h[2]*w[2])/lh<0)E.flip++;E.M.set(c,h.map(v=>v/lh));}}
 const put=(k,x,y,z,yaw)=>{const c=X.spawn(X.chunkAt(AX,AZ),k,X.V3(x,y,z),Math.random,{ent:-1});c.soft=false;c.moultT=0;c.juv=0;c.home.copy(c.pos);c.g.quaternion.setFromAxisAngle(X.V3(0,1,0),yaw);c.cool=0;return c;};
-{const R=[];for(const [dx,dy,yaw] of [[0,0,1.2],[0.5,0,0.3],[-0.5,0.1,2],[0.1,0.5,0],[0,-0.5,1.5]]){clearAll();E.M.clear();P.hold=null;P.grabCD=0;P.yaw=P.byaw=Math.PI;P.pitch=P.bpitch=0;const q=put('needle',AX+dx,gy+9+dy,AZ+1.7,yaw),r={held:false,on:0,gap:9};
+{const R=[];for(const [dx,dy,yaw] of [[0,0,1.2],[0.5,0,0.3],[-0.5,0.1,2],[0.1,0.5,0],[0,-0.5,1.5]]){clearAll();E.M.clear();P.hold=null;P.grabCD=0;P.yaw=P.byaw=Math.PI;P.pitch=P.bpitch=0;const q=put('picker',AX+dx,gy+9+dy,AZ+1.7,yaw),r={held:false,on:0,gap:9};
     for(let i=0;i<110;i++){if(!P.hold){P.pos.set(AX,gy+9,AZ);P.vel.set(0,0,0);q.pos.set(AX+dx,gy+9+dy,AZ+1.7);q.vel.set(0,0,0);}q.stun=0.2;q.hunger=0;P.hunger=0;P.oxyD=0;X.keys.KeyR=i>30;step();elbows(P);if(P.hold&&P.hold.b===q){r.held=true;r.on=Math.max(r.on,P.armT);}}
     X.keys.KeyR=false;R.push(r);}
-  check(R.every(r=>r.held)&&R.filter(r=>r.on===2).length>=4,'it takes hold of a needle ahead, to either side, above and below ('+R.filter(r=>r.held).length+' of 5), both clasps on it in '+R.filter(r=>r.on===2).length);
+  check(R.every(r=>r.held)&&R.filter(r=>r.on===2).length>=4,'it takes hold of a picker, which it is too light to swallow, ahead, to either side, above and below ('+R.filter(r=>r.held).length+' of 5), both clasps on it in '+R.filter(r=>r.on===2).length);
+  // what it can swallow: a click, and the two go out for it, shut on it and bring it in, and it is eaten there; a second click has it at once
+  const M=[];for(const two of [0,1]){clearAll();P.hold=null;P.grabCD=P.biteCD=0;P.hunger=0.5;P.yaw=P.byaw=Math.PI;const q=put('darter',AX+0.2,gy+9.1,AZ+1.5,1.2),w={on:0,at:-1};for(let i=0;i<90&&w.at<0;i++){if(i<20){P.pos.set(AX,gy+9,AZ);q.pos.set(AX+0.2,gy+9.1,AZ+1.5);}P.vel.set(0,0,0);if(i<=20)q.vel.set(0,0,0);q.stun=0.2;P.oxyD=0;if(i===20||two&&i===23){P.biteCD=0;X.playerBite();}step();elbows(P);w.on=Math.max(w.on,P.armT);if(!q.alive)w.at=(i-20)*dt;}M.push(w);}
+  check(M[0].on===2&&M[0].at>0.3&&M[0].at<0.8&&M[1].at<0.1&&M[1].at>=0,'a click at a darter 1.5 m ahead: both clasps on it ('+M[0].on+') and it is eaten '+f2(M[0].at)+' s later, at a second click '+f2(M[1].at));
   clearAll();P.hold=null;for(const v of [27,200]){E.M.clear();X.CRV.on=true;X.CRV.mv='fly';X.CRV.vx=X.CRV.vy=X.CRV.vz=0;X.CRV.spd=v;P.pos.set(PL.open[0],v>100?150:-20,PL.open[1]);P.yaw=0;for(let i=0;i<200;i++){X.keys.KeyW=i>20&&i<140;if(i===90)P.yaw+=1.2;P.hunger=0;P.oxyD=0;step();elbows(P);}X.keys.KeyW=false;}X.CRV.mv='';X.CRV.on=false;
   check(E.flip===0&&E.lo>5&&E.hi<178,'through all of that and flown at 200 m/s, no elbow goes straight and none folds the other way: '+f1(E.lo)+' to '+f1(E.hi)+'° from straight, '+E.flip+' turned over in '+E.n+' steps');}
 // wild ones, hungry, each with one of its prey before it
 {const out=[];for(const k of X.DEFS.arrow.prey){let got=0,both=0,sec=[];for(let n=0;n<4;n++){clearAll();P.pos.set(AX,gy+9,AZ-9);P.vel.set(0,0,0);const h=put('arrow',AX,gy+9,AZ,0),q=put(k,AX+(n-1.5)*0.8,gy+9.4,AZ+6,Math.PI/2);if(X.DEFS[k].role==='boid'){q.school={members:[q],target:q.pos.clone(),pos:q.pos.clone(),home:q.pos.clone(),t:5,threat:null,scanT:0};}let two=false,i=0;
       for(;i<60*12&&q.alive;i++){h.hunger=0.95;h.stam=1;h.cool=0;if(h.state!=='chase'&&h.state!=='lunge'&&!h.hold){h.state='chase';h.target=q;}P.hunger=0;step();if(h.armT===2)two=true;}if(!q.alive){got++;sec.push(i*dt);if(two)both++;}}out.push(k+' '+got+' of 4 ('+(sec.length?f1(sec.sort((a,b)=>a-b)[sec.length>>1])+' s':'-')+')');if(got<3)out.bad=1;out.both=(out.both||0)+both;out.n=(out.n||0)+got;}
-  check(!out.bad,'wild and hungry it catches what it eats: '+out.join(', '));check(out.both>=4,'with both its arms on it, '+out.both+' of the '+out.n+' of them');
+  check(!out.bad,'wild and hungry it catches what it eats: '+out.join(', '));check(out.both>=8,'with both its arms on it, '+out.both+' of the '+out.n+' of them');
   const big=Object.keys(X.DEFS).filter(k=>X.SPECS[k]&&X.DEFS.arrow.prey.indexOf(k)>=0&&X.derive(X.SPECS[k]).mass>d.mass*1.2);check(!big.length,'and nothing it goes for is much heavier than it'+(big.length?': '+big.join(', '):''));}
 
 console.log('4. one arm lost');
@@ -68,7 +71,7 @@ const lose=(o)=>{const a=put('hood',o.pos.x,o.pos.y,o.pos.z+4,Math.PI),h=X.start
 {clearAll();P.pos.set(AX,gy+9,AZ);P.vel.set(0,0,0);P.hold=null;P.held=0;const A=catchers(P);check(X.canDropArm(P),'held, it can leave an arm behind');const v0=P.speedK;
   check(lose(P)&&P.armsLost===1&&A.filter(c=>c.gone).length===1,'it leaves one');check(!X.canDropArm(P),'and never the other');
   // (4 m off: what its arms touch, and not how near it is, which takes hold of a thing by itself: combat.js landsOn)
-  const small=put('darter',AX,gy+9,AZ+4,0),large=put('needle',AX+1,gy+9,AZ+4,0);small.mass=small.mass0=3;P.touchF=1e9;P.armT=1;P.grab=small;const s=X.landsOn(P,small);P.grab=large;const l=X.landsOn(P,large);P.grab=null;P.armT=0;P.touchF=-1;
+  const small=put('darter',AX,gy+9,AZ+4,0),large=put('picker',AX+1,gy+9,AZ+4,0);P.touchF=1e9;P.armT=1;P.grab=small;const s=X.landsOn(P,small);P.grab=large;const l=X.landsOn(P,large);P.grab=null;P.armT=0;P.touchF=-1;
   check(X.swallows(P,small)&&s&&!l,'with one it still takes what it can swallow whole, and nothing bigger');
   const rec=JSON.parse(JSON.stringify((()=>{X.startNew(X.founderClade('arrow'));X.at(AX,gy+9,AZ);lose(P);return X.saveRecord();})()));X.startFrom(rec);const g=catchers(P).filter(c=>{step();return c.gone;}).length;
   check(rec.arms===1&&P.armsLost===1&&g===1&&P.regrow&&P.regrow.length===1,'saved and loaded, it is still without it, and its time to grow back is kept');

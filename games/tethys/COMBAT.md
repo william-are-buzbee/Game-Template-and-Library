@@ -616,6 +616,9 @@ and its elbow folds one way.
 - **To take** a prey they go out from where its arms would gather, each from its own side with the clasp open, and each has a place of its own on the near skin.
   The clasp shuts there. Both on it is a hold; one is enough on what the arrow can swallow whole (`LAND`). As long as its arms are being drawn that, or
   the prey at its very nose, is the only way it takes one (`LAND.nose`): by reach alone the prey died short of the two open clasps.
+  They start as much sooner as the two come together faster (`CATCH.ahead`, 0.25 s of it, 2 m at most). What it can swallow is drawn in at 3 m/s and held
+  at the mouth until it has been held 0.4 s (`LAND.reel`, `LAND.hold`), so that the second clasp has shut on it too, and is eaten there; the player's click does
+  the same, and a second click eats it at once.
 - **Held**, the prey comes to the mouth and the elbows fold out to the sides. One so slim that the place would be at the shoulder, where no elbow folds to, is
   held further along (`CATCH.least`), each arm its own way.
 - **Losing one** (`AUTOTOMY.pair`). Held and about to be subdued it leaves one arm and never the other, where a ring of eight goes down to two. It hunts with one

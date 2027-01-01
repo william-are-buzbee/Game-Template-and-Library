@@ -267,7 +267,7 @@ function mouthAhead(c,tpos,k){const g=gripOf(c);if(!g||g.kind!=='jaw')return ahe
 // ridge passing at 15 m/s had three of six on it (test/combat.js §13's dodge) — a brush, not a bite; what made them a bumper was the push (creatures_ai.js updateCreatures)
 // a mouth of plates on tg: its place, from a step ago to now, against the capsules, its own width round it
 function platesOn(c,tg){const g=gripOf(c);if(c!==player){c.g.position.copy(c.pos);c.g.updateMatrix();}freshShapes(tg);const m=localToWorld(c,g.at,HP2),k=1/60,x=(c.vel.x-tg.vel.x)*k,y=(c.vel.y-tg.vel.y)*k,z=(c.vel.z-tg.vel.z)*k,R=gapeOf(c);for(const w of tg.shapesW||[])if(edgeGap(m.x-x,m.y-y,m.z-z,m.x,m.y,m.z,w.ax,w.ay,w.az,w.bx,w.by,w.bz)<w.r+R)return true;return false;}
-const LAND={arms:2,nose:0.5}; // arms: chains touching the prey (v11.NNN, a pair of catchers: both, or the one on what it can eat whole). nose: of its reach, how near a body with catchers that are being moved has a prey without them: at its nose (at the whole of its reach the prey died a hand's breadth short of two open clasps)
+const LAND={arms:2,nose:0.5,reel:3,hold:0.4}; // arms: chains touching the prey (v11.NNN, a pair of catchers: both, or the one on what it can eat whole, which the other then closes on as it is brought in: reel, m/s, and held hold s at least before it is eaten). nose: of its reach, how near a body with catchers that are being moved has a prey without them: at its nose (at the whole of its reach the prey died a hand's breadth short of two open clasps)
 function landsOn(c,tg){const g=gripOf(c),felt=c.touchF>=frameNo-1&&c.grab===tg;
   if(g&&g.kind==='jaw')return mouthOn(c,tg,0)||(c.cWith===tg&&mouthOn(c,tg,headR(c),STRIKE.bump));
   let k=1;if(g&&g.kind==='arms'&&felt){const pair=armPair(armsOf(c));if(c.armT>=LAND.arms||pair&&c.armT>0&&swallows(c,tg))return true;if(pair)k=LAND.nose;}
@@ -327,7 +327,7 @@ function combatBite(a,b,hit){
   if(b===player){if(playerGone())return;if(player.withdrawn){a.bored++;return;}}
   else{if(!b.alive)return;if(b.def.hp>=1e8){a.bored++;return;}
     if(hit&&a.wpn.style==='spears'){pointBlow(a,b);return;}
-    const sw=swallows(a,b);if(b.def.hp<=1||sw){if(hit&&!a.hold&&a.wpn.style!=='ram'&&startHold(a,b,hit,-1,sw?2:1))return;kill(b,a,sw);dropTarget(a,6);return;}} // forage dies at the touch; a slowblood gulps what fits its gape (v11.55)
+    const sw=swallows(a,b);if(b.def.hp<=1||sw){if(hit&&!a.hold&&a.wpn.style!=='ram'&&startHold(a,b,hit,-1,sw?2:1))return;if(a.armT>0&&!a.hold&&armPair(armsOf(a))&&startHold(a,b,null,-1,sw?2:1))return;kill(b,a,sw);dropTarget(a,6);return;}} // forage dies at the touch, or in the catchers that have it, once they have brought it to the mouth (v11.NNN); a slowblood gulps what fits its gape (v11.55)
   if(hit&&a.wpn.style==='spears'){pointBlow(a,b);return;}
   if(!gripOf(a)){bruise(b,a,b.pos);return;}
   if(edgeOf(a)==='ram'){if(hit)ramBlow(a,b);else blow(b,a);dropTarget(a,RAM.cool);return;} // the blow (v11.66, RAM)
@@ -359,7 +359,7 @@ function updateHolds(dt){
     if(nearP){
       const A=localToWorld(a,h.la,HP1),B=localToWorld(b,h.lb,HP2);
       let dx=B.x-A.x,dy=B.y-A.y,dz=B.z-A.z;const d=len3(dx,dy,dz);
-      if(h.len>0)h.len=Math.max(0,h.len-((K.reel||3)+Math.max(0,h.len-2.5)*6)*dt); // v11.481: what is past 2.5 m is drawn in fast (to v11.480 in one step: the held jumped up to 1.2 m as it was taken) // the reel (v11.184): a grip taken at the limbs' reach draws the held in to the grip's point
+      if(h.len>0)h.len=Math.max(0,h.len-((h.eat?LAND.reel:K.reel||3)+Math.max(0,h.len-2.5)*6)*dt); // v11.481: what is past 2.5 m is drawn in fast (to v11.480 in one step: the held jumped up to 1.2 m as it was taken) // the reel (v11.184): a grip taken at the limbs' reach draws the held in to the grip's point
       if(d-h.len>3){releaseHold(h);continue;} // something moved one of them (a respawn, a cell line): the hold is gone
       if(h.len>0){const f=d>h.len?(d-h.len)/d:0;dx*=f;dy*=f;dz*=f;}
       // the joint (v11.92, COMBAT.md §10.4): the grip and the struck point are one point — the gap closed by mass share every frame, the two velocities made
@@ -382,6 +382,7 @@ function updateHolds(dt){
     // the states, near or far (v11.55, COMBAT.md §2–3; v11.93 §10.4): the sting lets the holder go; a ringmouth about to be subdued drops the held arm; a
     // body whose struggle has stayed under the grip for SUBDUE.t (a paralysed one at once) is subdued, and the placed act follows (the swallow, or the hunter
     // that can do nothing where it holds lets go); a swallow under way ends in the mouth
+    if(h.eat&&h.kind==='arms'&&(h.len<=0&&h.t>LAND.hold||!h.near)){const w=h.eat===2;releaseHold(h);if(a===P)bloodBurst(b.pos,4,cladeOf(b));gulpLay=true;kill(b,a,w);gulpLay=false;if(a!==P)dropTarget(a,6);continue;} // v11.NNN: small prey in a pair of catchers, and now at the mouth: eaten as it lies in them
     if(!h.doom&&!h.eat){const at=h.near?h.at:b.pos;
       if(h.stingT>0){h.stingT-=dt;if(h.stingT<=0){stung(a,b,at);releaseHold(h);continue;}}
       const para=(b===P?P.paraT:b.paraT)>0;
@@ -562,7 +563,7 @@ function playerBite(){
   const fry=W&&W.style!=='claws'?(W.ph===7?(W.phT<W.T?null:onSpear(W)):atMouth(P,W)):null,best=P.hold?P.hold.b:fry||playerTarget(true);if(!best||(W&&!best.dead&&best!==fry))return;P.nudgeT=0.15;(P.nudgeD||(P.nudgeD=V3())).copy(best.pos).sub(P.pos).normalize(); // the camera nudged toward the bite (v11.53)
   T3.set(0,0,1).applyQuaternion(P.g.quaternion);
   if(best.dead){eatAt(P,best,EAT.bite);return;} // a carcass: a mouthful at the world's rate (v11.73: creatures_ai.js eatAt feeds the stomach, or sickens you on a poisoned body)
-  if(gulps(best)){bloodBurst(best.pos,4,cladeOf(best));kill(best,player,true);return;} // eaten whole (v11.26: no respawn; the ledger is debited; v11.55: by the finback's gape, the beaks by mass; v11.73: kill feeds the stomach, or sickens you)
+  if(gulps(best)){if(!P.hold&&armPair(armsOf(P))&&startHold(P,best,null,-1,2))return;bloodBurst(best.pos,4,cladeOf(best));kill(best,player,true);return;} // eaten whole (v11.NNN: a pair of catchers goes out for it and brings it in, updateHolds; a second click has it at once) (v11.26: no respawn; the ledger is debited; v11.55: by the finback's gape, the beaks by mass; v11.73: kill feeds the stomach, or sickens you)
   if(P.b.rigs&&!P.hold){P.grab=best;P.grabT=0.6;} // the arms close on what you bite
   const held=P.hold&&P.hold.b===best;
   if(held){const h=P.hold;if(!h.bit){h.bit=true;envenom(P,best);} // the coilshell's venom on its first bite in a hold (COMBAT.md §3b)

@@ -7,7 +7,7 @@ const fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..');
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
-js+='\nglobal.__pl={slotDay,founderClade,contRec,mcontShown:()=>document.getElementById(\'mcont\').style.display!==\'none\',CLADES,SPECS,DEFS,derive,statsOf,playerClade,player,startNew,startFrom,saveNow,saveRefresh,get saveList(){return saveList;},rec:(id)=>{let o=null;slotGet(id,r=>{o=r;});return o;},get curSave(){return curSave;},get mode(){return mode;},SAVE_V,saveSoon,saveStep,saveLeave,saveFinish,get saveJob(){return saveJob;},ECO_PT,POP_SLICE,specToJSON,founderClade,founderList,founderOf,abilitiesOf,lineKind,keys,CAM_BODY,DERIVE_K,PROFILE,seeSpec};';
+js+='\nglobal.__pl={slotDay,founderClade,contRec,mcontShown:()=>document.getElementById(\'mcont\').style.display!==\'none\',CLADES,SPECS,DEFS,derive,statsOf,playerClade,player,startNew,startFrom,saveNow,saveRefresh,get saveList(){return saveList;},rec:(id)=>{let o=null;slotGet(id,r=>{o=r;});return o;},get curSave(){return curSave;},get mode(){return mode;},SAVE_V,saveSoon,saveStep,saveLeave,saveFinish,get saveJob(){return saveJob;},ECO_PT,POP_SLICE,specToJSON,founderClade,founderList,founderOf,abilitiesOf,lineKind,keys,CAM_BODY,DERIVE_K,PROFILE,seenSpecs,seeSpec};';
 js+='\nglobal.__line={held:()=>HOLD.on,get t(){return t;},setT(v){t=v;clockH=t*CLOCK_RATE;},DAY_S,LINE,BREED,MOULT_P,MOULT,kindOf:()=>lineKind(player.clade.spec),moultAt:(n)=>moultAt(lineCur(),n),moultN:(v)=>moultN(lineCur(),v),scale:()=>lineScale(lineCur()),soft:()=>lineSoft(lineCur()),sheds:()=>sheds,denAt:(x,z)=>{const ch=chunkAt(x,z),h=groundAt(x,z);return !!ch&&denAt(V3(x,h,z),ch,BREED.hingeshells.den);},solidNear:(x,z,r)=>{const ch=chunkAt(x,z),h=groundAt(x,z);return !!ch&&!!solidPush(V3(x,h+0.6,z),r,null,ch,true);},shel:(x,z)=>{const ch=chunkAt(x,z);return ch?ch.f(x,z)[FI.shel]:-1;},breed:()=>lifeBreed(lineCur()),brooding:()=>lineBrooding(),guarded:(b)=>broodGuarded(b),lifeS:()=>lifeS(lineCur()),hint:()=>hintEl.textContent,findCarcass:(c,R)=>findCarcass(c,R),groundAt,lay:()=>playerLay()&&conceiveClose(true),eggs:()=>eggs,cur:()=>lineCur(),line:()=>curSave?curSave.line:null,die:(c)=>die(c),live:(b)=>broodLive(b),young:(b)=>creatures.filter(c=>c.alive&&c.brood===b),tick:(dt)=>lineTick(dt),children:()=>lineChildren(),clear:()=>worldClear(),cells:()=>cellsAround()};';
 js+='\nglobal.__hl={HALO,haloSet,P:HALO_P,C:HALO_C,plight,player,FX,chunk:THREE.ShaderChunk.fog_pars_fragment};';
 js+='\nglobal.__pk={pick,pickSplit,menuPage,menu,scene,camera,player,mfoundersEl};';
@@ -262,7 +262,8 @@ const Cf=X.player.clade;check(['speed','accel','turn','mass','bite','cam','sprin
   const ram=copy(X.SPECS.ram);check(X.abilitiesOf(ram).join()==='ram,shut'&&X.playerClade(ram).ability==='ram','the ram has the blow and the valves: '+X.abilitiesOf(ram).join(', ')+' — Q is the first');
   check(X.abilitiesOf(copy(X.SPECS.rasp)).join()==='withdraw'&&X.abilitiesOf(copy(X.SPECS.lurker)).join()===''&&X.abilitiesOf(copy(X.SPECS.darter)).join()==='stun','the rasp withdraws into its shell, the lurker (no shell) has nothing, a darter\'s tail is a stun');
   // the list: the roster's players first, and what has been seen; never a drifter
-  const seen0=X.PROFILE.seen.sp.slice();X.PROFILE.seen.sp.length=0;let fl=X.founderList().map(r=>r.id);
+  const seen0=X.PROFILE.seen.sp.slice(),had=[...X.seenSpecs];X.PROFILE.seen.sp.length=0;X.seenSpecs.clear(); // v11.NNN: forgotten in both places: a hose that had swum by in what ran before was not counted as seen again, and whether one had was the draw's
+  let fl=X.founderList().map(r=>r.id);
   check(fl.join()==='arrow,soarer,needle,scuttle','with nothing seen the founder\'s list is each clade\'s founder and the flyer (v11.371; the three roster players to v11.308: '+fl.join(', ')+')');
   X.seeSpec('hose');X.seeSpec('jelly');X.seeSpec('arrow');fl=X.founderList().map(r=>r.id);
   check(fl.indexOf('hose')>=0&&fl.indexOf('jelly')<0&&fl.length>=4,'seen species join it, a drifter never: '+fl.join(', '));
@@ -274,7 +275,7 @@ const Cf=X.player.clade;check(['speed','accel','turn','mass','bite','cam','sprin
     K.menuPage('main');const gone=gs.every(g=>K.scene.children.indexOf(g)<0);
     check(!K.pick.on&&gone&&(!shot||Math.abs(K.camera.position.x-shot.p[0])<1e-6&&Math.abs(K.camera.position.z-shot.p[2])<1e-6),'back: the bodies gone from the scene, the camera at the menu\'s shot again');
     K.player.pos.copy(pp);K.camera.position.copy(cp);K.menu.page=pg;}
-  X.PROFILE.seen.sp.length=0;for(const id of seen0)X.PROFILE.seen.sp.push(id);
+  X.PROFILE.seen.sp.length=0;for(const id of seen0)X.PROFILE.seen.sp.push(id);for(const id of had)X.seenSpecs.add(id);
   // the numbers: cam from the length (derive's trunk; the share of the screen a small body keeps, v11.NNN), the kick from the speed, the sprint from the mode, the founder's row down the line
   for(const id of ['arrow','needle','hose']){const C=X.founderClade(id),d=X.derive(C.spec),fd=X.DEFS[id];
     check(C.spec.founder===id&&C.founder===id&&C.spec!==X.SPECS[id]&&C.name===id,id+': a founder copy that knows its species');

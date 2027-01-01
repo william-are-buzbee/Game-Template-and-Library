@@ -2597,7 +2597,7 @@ const PARTS = {
         const rig = catchArms(ctx.g, ctx.pal, palk(ctx.pal, p.col, 'arm', 'flesh', 'top'), {z: p.z, R: p.R, a: p.side * DEG, len: p.len, hand: p.hand, w: p.w, ks: p.ks, damp: p.damp, cosMax: p.cosMax, mat: ctx.mat, far: !!ctx.far}), jetK = easer(7), outK = easer(12), k = p.n === 1 ? 1 : 2; // k: a pair, or what it has left of one (combat.js armsLive writes it a count; no style of two has one to set)
         return {
           rig: rig,
-          anim: (t, spd, st) => {catchPose(rig, Math.max(jetK(t, st.jet ? 1 : 0), smooth(1, 3.5, spd)), t * 0.9, outK(t, Math.max(st.strike || 0, st.snap || 0, (st.tell || 0) * CATCH.cock)));},
+          anim: (t, spd, st) => {catchPose(rig, Math.max(jetK(t, st.jet ? 1 : 0), smooth(1, 3.5, spd)), t * 0.9, outK(t, st.fed > 0 ? (st.fed--, 0) : Math.max(st.strike || 0, st.snap || 0, (st.tell || 0) * CATCH.cock)));},
           mass: k * (p.len * p.w * p.w * 0.55 + p.hand * p.hand * p.hand * 0.1),
           turn: 0.15 * k,
           thrust: k * p.len * p.w * 0.4,
