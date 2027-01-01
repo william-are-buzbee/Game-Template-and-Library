@@ -99,7 +99,7 @@ console.log('a gas shell\'s floor');
 console.log('the player\'s gas shell');
 {let dx=0,dz=0;for(let r=500;r<20000&&!dx;r+=250)for(let a=0;a<32;a++){const x=Math.cos(a/32*Math.PI*2)*r,z=Math.sin(a/32*Math.PI*2)*r;if(X.groundAt(x,z)<-900){dx=x;dz=z;break;}}
   for(const id of ['rasp','arrow']){const ci=X.founderClade(id);X.choose(ci);const P2=X.player;P2.pos.set(dx,-420,dz);P2.vel.set(0,-12,0);let low=0;
-    for(let i=0;i<60*6;i++){P2.vel.y=Math.min(P2.vel.y,-12);frames(1);low=Math.min(low,P2.pos.y);} // driven down every step (4 s to v11.497: the coilshell had not come to the line by then, and the arrow of v11.NNN is slower)
+    for(let i=0;i<60*6;i++){P2.vel.y=Math.min(P2.vel.y,-12);frames(1);low=Math.min(low,P2.pos.y);} // driven down every step (4 s to v11.497: the coilshell had not come to the line by then, and the arrow of v11.506 is slower)
     if(id==='rasp')check(ci.deepY===-450&&low>=-450-1e-6,'the coilshell driven down at 12 m/s for 6 s stops at −450 (lowest '+low.toFixed(1)+')');
     else check(ci.deepY===undefined&&low<-460,'the soft-arm, no gas in it, goes on ('+low.toFixed(0)+')');}}
 

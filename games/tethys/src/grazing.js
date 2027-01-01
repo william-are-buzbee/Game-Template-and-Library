@@ -16,7 +16,7 @@ const GRAZ={see:90,far:105, // m from the player within which it begins, and pas
   rest:[5,10], // s it goes about between one spell of feeding and the next, and
   spell:[8,14], // the meals in a spell
   rate:9,cap:1.5, // how fast its head goes down and comes up (/s, rad/s for a 2 m body; slower for a longer)
-  near:0.2,late:2, // m from its food within which its mouth shuts on it, and s it is waited for with the mouth open (v11.NNN: to v11.497 it bit on its beat, and as much as 0.6 m short)
+  near:0.2,late:2, // m from its food within which its mouth shuts on it, and s it is waited for with the mouth open (v11.506: to v11.497 it bit on its beat, and as much as 0.6 m short)
   tug:0.34, // m it jerks back with the leaves in its mouth
   dip:0.75, // rad: as far down as it goes
   out:5}; // m: at low water, a home no deeper under the tide than this has wet sand near enough to walk out to
@@ -105,7 +105,7 @@ function browse(c,dt){const K=GRAZE[c.kind];if(!K)return false;let G=c.gz;const 
   G.t+=dt;
   if(G.st===2){const T=K.t*G.beat,p0=G.ph;G.ph+=dt/T;
     if(walk){const s=smooth(0,0.8,G.t)*(0.75+0.25*Math.sin(G.ph*TAU)),sp=K.sp*G.beat*s,ex=p.x+G.hx*6,ez=p.z+G.hz*6;BP.set(ex,p.y,ez);v.x+=(G.hx*sp-v.x)*Math.min(1,2.5*dt);v.z+=(G.hz*sp-v.z)*Math.min(1,2.5*dt);settle();G.face.copy(BP);c.face=G.face;G.done+=sp*dt;
-      mealDip(c,want,sl,dt);c.st.strike=Math.max(c.st.strike,0.35+0.25*Math.sin(G.ph*TAU));if(G.ph>=1)G.ph-=1;c.shakeYaw=K.shake*Math.sin(G.ph*TAU)*smooth(0,0.8,G.t); /* v11.NNN: come into, not begun part of the way over */
+      mealDip(c,want,sl,dt);c.st.strike=Math.max(c.st.strike,0.35+0.25*Math.sin(G.ph*TAU));if(G.ph>=1)G.ph-=1;c.shakeYaw=K.shake*Math.sin(G.ph*TAU)*smooth(0,0.8,G.t); /* v11.506: come into, not begun part of the way over */
       if(K.w>1)mealSweeps(c,G,K,p0,R);else mealWalks(c,G,K,p0,R);
       if(G.done>K.on||Math.abs(groundAt(p.x+G.hx*(R+0.6),p.z+G.hz*(R+0.6))-groundAt(p.x,p.z))>GRAZ.steep*(R+0.6)||(G.t>2&&(frameNo+c.par)%16===0&&mealBlocked(c,G,K))){G.st=3;G.t=0;c.shakeYaw=0;}
       return true;}

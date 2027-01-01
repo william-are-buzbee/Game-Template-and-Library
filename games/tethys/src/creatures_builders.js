@@ -95,7 +95,7 @@ const PLAN242=[{phi:-0.55,len:1.35,w:0.95},{phi:0.55,len:1.35,w:0.95},{phi:-1.3,
   {phi:-2.05,len:0.5,w:1.7,sp:0.7},{phi:2.05,len:0.5,w:1.7,sp:0.7},{phi:-2.9,len:0.5,w:1.4,sp:-0.15},{phi:2.9,len:0.5,w:1.4,sp:-0.15}];
 // the mouth ring and beak at (0,y,z), radius R, facing +z
 function ringMouth(P,pal,y,z,R){P.push(part(G.pit([R*1.1,R*0.35],R*1.05,8,true),0,y,z,pal.mouth,{r:[HPI,0,0]}));P.push(part(G.cone(R*0.38,R*0.9,4),0,y,z+R*0.35,pal.mouth,{r:[HPI,0,0]}));}
-// The catchers (v11.NNN; arms.js CATCH): a pair of arms from (±R sin a, R cos a) at z, a round from the top: an upper arm and a forearm each fuller a third of the way down, the upper arm's end a
+// The catchers (v11.506; arms.js CATCH): a pair of arms from (±R sin a, R cos a) at z, a round from the top: an upper arm and a forearm each fuller a third of the way down, the upper arm's end a
 // ball the forearm turns in, so the elbow is shut however far it is folded, and a clasp of two leaves with a dark pad on the inner face of each and three teeth down it. Flat on its inner face, five-sided. o: {z, R,
 // a, len (the two links), hand, w, ks, damp, cosMax, far}
 const CATCH_SEC=[[0,1.1],[0.86,0.42],[0.66,-0.79],[-0.66,-0.79],[-0.86,0.42]],CATCH_LEAF=[[-0.05,0.4,0.44,0.02],[0.28,0.5,0.46,0.03],[0.68,0.34,0.3,0.035],[1,0.07,0.05,0]]; // a leaf: [along, half across, thick, off the middle], of its length and its width
@@ -110,7 +110,7 @@ function catchArms(g,pal,col,o){const A=o.len*0.489,B=o.len-A,L=[A,B,o.hand],w0=
     segd.push({parts:[leaf(1)].concat(teeth(1)),chain:c,k:3},{parts:[leaf(-1)].concat(teeth(-1)),chain:c,k:4});
     chains.push(c);}
   const rig=makeRig(segd,o.mat||MAT,chains);rig.hold=1;catchPose(rig,0,0,0);rigRest(rig);g.add(rig.mesh);return rig;} // hold: folded, an arm with an elbow goes with the body when it jumps; it has no way to trail
-// The blades (v11.NNN): a small ring of six, each a low spike with its back to the lip, round a throat in the snout's own end; their points stand a third of the
+// The blades (v11.506): a small ring of six, each a low spike with its back to the lip, round a throat in the snout's own end; their points stand a third of the
 // mouth apart. far: a dark end, no more
 function bladeMouth(P,pal,y,z,R,far){const at=(a,r,d)=>[Math.sin(a)*r,y+Math.cos(a)*r,z+d],n=6;
   P.push(part(G.skin(()=>[0,1].map(j=>Array.from({length:n},(_,i)=>at((i+0.5)/n*TAU,R*(j?0.35:1),far?j*R*0.2:j?-R*1.2:-R*0.08))),{b:true,flip:!far}),0,0,0,pal.mouth||pal.top));if(far)return;
@@ -220,7 +220,7 @@ function mouthArms(g,pal,z,r,len,n,w,segs,capG){ // capG: where the cap goes (th
 }
 // the petals' nose cap and the dark mouth at its centre, seen open (the mouth style `hole` alone, v11.256: its petals placed as appendages)
 function mouthCap(parent,pal,z,r,len){const m=new THREE.Mesh(merge([part(G.sph(r*1.12,8,6),0,0,z-r*0.15,pal.top,{s:[1,1,0.62],c2:pal.belly}),part(G.sph(r*0.55,6,5),0,0,z+len*0.18,pal.mouth||pal.band,{s:[1,1,0.6]})]),MAT);m.userData.still=true;parent.add(m);} // still: the ring's hook does not move it, so it may hold (creatures_spec.js the seat, v11.478)
-// A slowblood's fin (v11.NNN; the person, 1 Jan 2027: no "square fins"; of two drawn for the slowbloods they took the webbed one): skin on three rays. Root at y 0, tip at h, its chord along z (ahead +, len at the root), swept
+// A slowblood's fin (v11.505; the person, 1 Jan 2027: no "square fins"; of two drawn for the slowbloods they took the webbed one): skin on three rays. Root at y 0, tip at h, its chord along z (ahead +, len at the root), swept
 // back by sw of len and narrowing to tip of it; the hind edge hangs slack between the rays; a lens th thick at the root, an edge at the tip. 40 faces. To v11.492 a box
 function finWeb(h,len,th,sw,tip){const O=[[0,0.5],[0.34,0.5-sw*0.26],[0.70,0.5-sw*0.62],[1,0.5-sw],[1,0.5-sw-tip],[0.84,0.5-sw*0.80-tip*1.55],[0.66,-0.19-sw*0.50],[0.52,-0.20-sw*0.36],[0.34,-0.34-sw*0.20],[0.16,-0.36],[0,-0.5]].map(p=>[0,p[0]*h,p[1]*len]);
   const M=[[0.0,0.06],[0.34,0.5-sw*0.26-0.34],[0.72,0.5-sw*0.68-tip*0.75]].map((p,i)=>[th*[0.5,0.36,0.18][i],p[0]*h,p[1]*len]),P=[]; // O round the edge from the root's front; M the thickest line, root to tip
@@ -233,7 +233,7 @@ function finTrio(g,pal,z,R,hgt,len,c){const out=[];for(let i=0;i<3;i++){const a=
   const m=new THREE.Mesh(merge([part(finWeb(hgt*(i?1.25:0.85),len*(i?1:0.9),R*0.12,i?0.95:1,0.16),0,R*0.84,-len*0.05,c||pal.top,{c2:pal.belly})]),MAT);Gi.add(m);m.userData.i=i;out.push(m);}return out;}
 // The three-lobed tail: parts pushed to T (the tail mesh's parts) at z, one up and two down and out.
 function tailTrio(T,pal,z,hgt,len,c){for(let i=0;i<3;i++){const a=HPI+i*TAU/3;T.push(part(finWeb(hgt*1.08,len*1.05,hgt*0.1,1.25,0.14),0,0,z+len*0.25,c||pal.top,{r:[0,0,a-HPI],order:'ZXY',c2:pal.belly}));}}
-// Chevron rows down the back: paired low scales in a ^, half sunk in the skin (v11.NNN: blocks stood on it), from z0 to z1, spaced ds, on a body of radius rAt(z) (the lathe profile).
+// Chevron rows down the back: paired low scales in a ^, half sunk in the skin (v11.505: blocks stood on it), from z0 to z1, spaced ds, on a body of radius rAt(z) (the lathe profile).
 function chevrons(P,pal,z0,z1,ds,rAt,sz){for(let z=z0;z>z1;z-=ds){const r=rAt(z);if(r<0.05)continue;for(const sx of [1,-1])P.push(part(G.box(sz*1.1,sz*0.16,sz*1.25),sx*r*0.3,r*0.885,z,pal.plate||pal.band,{r:[0.1,sx*0.35,-sx*0.38]}));}}
 // the radius of a lathe profile [[r,z],...] at z (linear between points; the profiles run from the tail to the nose)
 function profR(prof){return (z)=>{for(let i=1;i<prof.length;i++){const a=prof[i-1],b=prof[i];if(z>=a[1]&&z<=b[1])return lerp(a[0],b[0],(z-a[1])/(b[1]-a[1]));}return 0;};}
