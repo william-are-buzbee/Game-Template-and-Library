@@ -41,6 +41,8 @@
 
 **What did not change.** The other 42 kinds are the same face for face in two poses, and by the calculator.
 
+**Taken from the eel's branch**, whose note has them: a grazer shuts its mouth when it is at its food, and an animal stopped short of its den has its den where it lies. On the low tier `test/grazing.js` passed in three draws of ten without the first, here and in the version before.
+
 **Tests.** `test/arrow.js`, new: the body and its cups, the squeeze, the arms at rest and at a prey (links that keep their length, an elbow that bends one way, both clasps on the skin), one arm lost, saved, loaded and grown back, and a save from before. Changed to ask the same of the new body:
 
 - `eyes.js`: an eye is 0.032 of the body's length at least; the arrow's are 0.028, for it alone and with the reason beside it: eight of them, drawn so, and picked so.
@@ -55,12 +57,12 @@
 
 | | before | now | |
 |---|---|---|---|
-| eight arrows near and swimming, ms of CPU a frame, the mean of eight runs' best | 0.77 | 0.85 | ×1.11 (×1.04 by the runs' quarter) |
-| the same eight at a school of darters | 0.53 | 0.55 | ×1.04 |
+| eight arrows near and swimming, ms of CPU a frame, the mean of eight runs' best (against the small fish's version) | 0.66 | 0.79 | ×1.21 (×1.14 by the runs' quarter; 0.02 ms an arrow) |
+| the same eight at a school of darters (against the same) | 0.53 | 0.62 | ×1.17 |
 | creatures' work a frame at the forest, ms | 1.484 | 1.430 | ×0.96 |
 | every kind's build, again, ms | 5.8 | 6.1 | ×1.05 (the arrow 0.11 to 0.17) |
 | a cell at the forest, the atoll, the platform, ms | 164, 130, 72 | 172, 136, 74 | ×1.05, ×1.05, ×1.03 |
 | what the GPU is asked at ten places (from here, against the small fish's version): draws, triangles | 224, 1.70M at the forest | 226, 1.71M | within 7% at all ten |
 | sent to its buffers a frame, no other animals counted | 57 to 119 KB | 66 to 128 KB | ×1.07 to ×1.15 |
 
-The last is the one that is worse by more than a tenth: 8.8 KB a frame for an arrow close by, yours included, whose two jointed arms and four short ones have 1,230 corners to send where eight plain arms had 864. `test/gpu.json` is counted again for it.
+The first two and the last are worse by more than a tenth. The last is 8.8 KB a frame for an arrow close by, yours included, whose two jointed arms and four short ones have 1,230 corners to send where eight plain arms had 864. `test/gpu.json` is counted again for it.

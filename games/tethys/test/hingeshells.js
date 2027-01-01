@@ -7,7 +7,7 @@ const fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..');
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
-js+='\nglobal.__hg={mulberry,simSeed,CK,MOULT,VALVE,DEN,HINGE,HOOK,TIDEW,FREEZE,REST,DEFS,DAY_S,DAY_H,get TIDE(){return TIDE;},premoult,awakeC,coverOf,inDen,setWander,hangSpot,solidPush,spawn,removeCreature,creatures,schools,player,choose,V3,groundAt,cellOf,chunkIJ,'
+js+='\nglobal.__hg={mulberry,simSeed,CK,MOULT,VALVE,DEN,HINGE,HOOK,TIDEW,FREEZE,REST,DEFS,DAY_S,DAY_H,get TIDE(){return TIDE;},premoult,awakeC,coverOf,inDen,setWander,hangSpot,bodyClear,solidPush,spawn,removeCreature,creatures,schools,player,choose,V3,groundAt,cellOf,chunkIJ,'
   +'updateCreatures,updateSchools,updatePlayer,finishPlayer,updateStates,get bodies(){return bodies;},get mode(){return mode;},mulberry,'
   +'at(x,z){player.pos.set(x,-30,z);cellsAround();},get t(){return t;},setT(v){t=v;},setClock(h){clockH=h;TIDE=tideAt(h);clockTick();}};';
 const tmp=path.join(require('os').tmpdir(),'tethys_hingeshells_'+process.pid+'.js');
@@ -17,7 +17,7 @@ require('./stub.js');require(tmp);fs.unlinkSync(tmp);
 const X=global.__hg;let fails=0;
 Math.random=X.mulberry(47);
 function check(ok,msg){if(!ok){fails++;console.error('  FAIL '+msg);}else console.log('  ok   '+msg);}
-const dt=1/60,P=X.player,D=X.DEFS;
+const dt=1/60,P=X.player,D=X.DEFS,TAU16=Math.PI/8;
 function frames(n,each){for(let i=0;i<n;i++){X.setT(X.t+dt);if(X.mode==='play')X.updatePlayer(dt);X.updateSchools(dt);X.updateCreatures(dt);if(X.mode==='play')X.finishPlayer(dt,X.bodies);X.updateStates(dt);if(each&&each(i))return i;}return -1;}
 function clearAll(){for(const c of X.creatures.slice())X.removeCreature(c);X.schools.length=0;}
 const hold=()=>{P.vel.set(0,0,0);};
@@ -52,15 +52,22 @@ console.log('the moult\'s cue');
 // ---- 3. the den ----
 console.log('the den');
 {clearAll();X.setClock(noon);X.CK.hi=0;P.pos.set(SX+200,SH+6,SZ);hold();
-  const w=put('lash',SX,SZ,2);w.hunger=0;w.cool=1e9;
-  const k=frames(60*6,()=>{P.pos.set(SX+200,SH+6,SZ);hold();return w.state==='rest';});
-  check(k>=0&&!!w.den,'a lash out of its hours rests in cover and keeps it as its den'+(w.den?' ('+w.den.distanceTo(w.home).toFixed(1)+' m from where it was)':''));
-  if(w.den){const den=w.den.clone();frames(60*30,()=>{P.pos.set(SX+200,SH+6,SZ);hold();});
-    check(X.inDen(w)&&X.coverOf(w)===1,'it lies in its den, covered there (cover '+X.coverOf(w).toFixed(2)+')');
-    w.state='wander';w.pos.set(den.x+15,den.y+2,den.z);w.vel.set(0,0,0);w.scanT=0;w.covT=-9;
-    const k2=frames(60*30,()=>{P.pos.set(SX+200,SH+6,SZ);hold();return w.state==='rest'&&X.inDen(w);});
-    check(k2>=0&&w.den.distanceTo(den)<1e-6,'put 15 m off, at its next rest it goes back to the same den ('+(k2/60).toFixed(0)+' s)');}
-  X.removeCreature(w);
+  // v11.NNN: six times, each on a stream of its own: the one draw this took went by what had been built ahead of it, and about one look in six finds no cover at all
+  const far=()=>{P.pos.set(SX+200,SH+6,SZ);hold();},R=[];let when=0;for(let sd=1;sd<=6;sd++){clearAll();Math.random=X.mulberry(sd);X.simSeed(sd);
+    const w=put('lash',SX,SZ,2);w.hunger=0;w.cool=1e9;const k=frames(60*6,()=>{far();return w.state==='rest';});when=Math.max(when,k);frames(60*30,far);if(k<0||!w.den){X.removeCreature(w);continue;}
+    const den=w.den.clone(),r={m:den.distanceTo(w.home),cov:X.inDen(w)?X.coverOf(w):0,back:-2};R.push(r); // the one it lies in: with a rock before the first it thought of, where it was stopped is its den (creatures_ai.js restStep)
+    let a=-1;for(let q=0;q<16&&a<0;q++){let free=true;for(let m=4;m<16&&free;m+=1){const v=X.V3(den.x+Math.cos(q*TAU16)*m,0,den.z+Math.sin(q*TAU16)*m);v.y=Math.max(den.y+2*m/15,X.groundAt(v.x,v.z)+1.5);if(X.groundAt(v.x,v.z)>den.y+2||X.solidPush(v,2,null,null,true))free=false;}if(free)a=q*TAU16;} // a side it can come from: nothing stands in the way
+    if(a>=0){w.state='wander';w.pos.set(den.x+Math.cos(a)*15,den.y+2,den.z+Math.sin(a)*15);w.vel.set(0,0,0);w.scanT=0;w.covT=-9;const k2=frames(60*30,()=>{far();return w.state==='rest'&&X.inDen(w);});r.back=k2>=0&&w.den.distanceTo(den)<1e-6?k2/60:-1;}
+    X.removeCreature(w);}
+  const bk=R.filter(r=>r.back>-2);
+  check(when>=0&&R.length>=4,'a lash out of its hours rests, and in '+R.length+' of 6 tries keeps the cover it found as its den ('+R.map(r=>r.m.toFixed(1)).join(', ')+' m from where it was)');
+  check(R.length>0&&R.every(r=>r.cov===1),'it lies in its den, covered there (cover '+R.map(r=>r.cov.toFixed(2)).join(', ')+')');
+  check(bk.length>=3&&bk.every(r=>r.back>=0),'put 15 m off with the way open, at its next rest it goes back to the same den ('+bk.map(r=>r.back<0?'not':r.back.toFixed(0)).join(', ')+' s)');
+  // and with one it cannot get to, in the middle of a rock: to v11.497 it lay down before the rock all day, uncovered, and kept the den (creatures_ai.js restStep)
+  {clearAll();Math.random=X.mulberry(3);X.simSeed(3);const big=[...new Set(ch.hash.filter(Boolean).flat())].filter(o=>(o.t===3||o.t===4)&&o.br>1.8&&o.br<9&&X.groundAt(o.x,o.z)<-8&&X.solidPush(X.V3(o.x,X.groundAt(o.x,o.z)+0.5,o.z),0.1,null,null,true)).sort((a,b)=>Math.hypot(a.x-SX,a.z-SZ)-Math.hypot(b.x-SX,b.z-SZ)).slice(0,6),out=[];
+    for(const o of big){const g=X.groundAt(o.x,o.z);let a=0;while(a<16&&X.groundAt(o.x+Math.cos(a*TAU16)*(o.br+9),o.z+Math.sin(a*TAU16)*(o.br+9))>g+1.5)a++;const x=o.x+Math.cos(a*TAU16)*(o.br+9),z=o.z+Math.sin(a*TAU16)*(o.br+9);if(a>15)continue;
+      const w=put('lash',x,z,2);w.hunger=0;w.cool=1e9;w.den=X.V3(o.x,g+0.5,o.z);frames(60*60,far);if(w.state==='rest')out.push(!w.den?'none':X.inDen(w)&&X.coverOf(w)===1?'where it lies':'out of its reach');X.removeCreature(w);}
+    check(out.length>=2&&out.every(s=>s!=='out of its reach'),'one whose den it cannot get to has it where it was stopped, or none, and never lies short of one it keeps ('+out.join(', ')+')');}
   // a grazer with a den bolts for it
   const g=put('scuttle',SX,SZ);D.scuttle.dens; /* the scuttle buries: no den */const wd=X.spawn(ch,'wedge',X.V3(SX,SH+1,SZ),Math.random,{ent:-1});
   check(!D.scuttle.dens&&!!D.wedge.dens&&!!D.lash.dens&&!D.lurker.dens,'the dens are the hingeshells\' that rest in cover (the wedge, the lash, the hose, the sickle), not the buriers\' nor the other clades\'');
