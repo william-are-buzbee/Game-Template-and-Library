@@ -955,12 +955,12 @@ function updateHunter(c,dt){
 // takes the bite. Then it settles for `cool` seconds. A sitting one is as heavy as a rock for contact (updateCreatures).
 // It waits for what will come within its claws (v11.NNN): the nearest that the prey, going as it goes now, will be to it while it can stay cocked. It began on anything within `detect`, and with a reach of two metres
 // where it had three it shut on water nine times in ten, and lay there for three seconds after with its back out of the sand
-function comesIn(c,tg,T){const p=tg===player?player.pos:tg.pos,v=tg===player?player.vel:tg.vel,x=p.x-c.pos.x,y=p.y-c.pos.y,z=p.z-c.pos.z,vv=v.x*v.x+v.y*v.y+v.z*v.z,k=vv>1e-4?clamp(-(x*v.x+y*v.y+z*v.z)/vv,0,T):0;return len3(x+v.x*k,y+v.y*k,z+v.z*k)<reachOf(c,tg)+(c.def.spring||0)*SPRING.hope;}
+function comesIn(c,tg,T){const p=tg===player?player.pos:tg.pos,v=tg===player?player.vel:tg.vel,x=p.x-c.pos.x,y=p.y-c.pos.y,z=p.z-c.pos.z,vv=v.x*v.x+v.y*v.y+v.z*v.z,k=vv>1e-4?clamp(-(x*v.x+y*v.y+z*v.z)/vv,0,T):0;return len3(x+v.x*k,y+v.y*k,z+v.z*k)<reachOf(c,tg)+(c.def.spring||0)*LEAP.hope;}
 // v11.NNN: a trap with folded claws is smaller than it was and comes up out of the sand at what it is after (`spring`: no further than that from its place, and no nearer than its claws want), then goes back down into the same
 // hole. A stargazer's and a mantis shrimp's way. vel is the whole of it: the step moves it and the ground stops it
-const SPRING={v:5,near:0.7,back:0.8,hope:0.5}; // hope: it tries for what would pass within its reach and that much of its leap
-function springAt(c,tg){const p=tg===player?player.pos:tg.pos,x=p.x-c.pos.x,y=p.y-c.pos.y,z=p.z-c.pos.z,D=len3(x,y,z)||1,g=D-reachOf(c,tg)*SPRING.near;if(g>0&&c.pos.distanceTo(c.home)<c.def.spring)c.vel.set(x,Math.max(y,0),z).multiplyScalar(SPRING.v*Math.min(1,g*4)/D);}
-function sinkBack(c){const D=c.pos.distanceTo(c.home);if(D>0.02)c.vel.copy(c.home).sub(c.pos).multiplyScalar(Math.min(SPRING.back,D*6)/D);}
+const LEAP={v:5,near:0.7,back:0.8,hope:0.5}; // hope: it tries for what would pass within its reach and that much of its leap
+function springAt(c,tg){const p=tg===player?player.pos:tg.pos,x=p.x-c.pos.x,y=p.y-c.pos.y,z=p.z-c.pos.z,D=len3(x,y,z)||1,g=D-reachOf(c,tg)*LEAP.near;if(g>0&&c.pos.distanceTo(c.home)<c.def.spring)c.vel.set(x,Math.max(y,0),z).multiplyScalar(LEAP.v*Math.min(1,g*4)/D);}
+function sinkBack(c){const D=c.pos.distanceTo(c.home);if(D>0.02)c.vel.copy(c.home).sub(c.pos).multiplyScalar(Math.min(LEAP.back,D*6)/D);}
 function updateTrap(c,dt){
   const d=c.def,S=d.strike,W=wpnWired(c);if(!(d.spring&&c.strikeT>0&&W&&W.ph===3))c.vel.set(0,0,0); /* on its way as they shut, as they were timed by (meetsNow) */if(d.spring&&c.cool>0&&!(c.tellT>0||c.strikeT>0))sinkBack(c);c.cool-=dt;
   if(W&&c.strikeT>0){c.st.strike=1;const tg=c.target;if(W.ph!==3||c.strikeT>dt)c.strikeT-=dt;if(tg&&W.ph<3){c.face=tg===player?player.pos:tg.pos;if(d.spring)springAt(c,tg);}if(c.bit||c.strikeT<=0){if(!c.bit&&tg)missed(c,tg);c.strikeT=0;c.cool=d.cool||2;c.face=null;if(!c.hold)c.target=null;c.state='sit';}return;} // v11.500 (weapons.js): cocked until what it is after is in the way of its claws, and then they shut
