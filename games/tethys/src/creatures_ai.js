@@ -648,7 +648,7 @@ function layDown(c,dt){const d=c.def,v=c.vel,v2=v.lengthSq(),p=c.pos;if(c.lay===
     const y=c.pos.y;gf=(floorAt(x+hx*a,z+hz*a,y)-floorAt(x-hx*e,z-hz*e,y))/(a+e);gs=(floorAt(x+hz*b,z-hx*b,y)-floorAt(x-hz*b,z+hx*b,y))/(2*b);}
   T3.set(hx,c.dip===0?gf:Math.tan(Math.atan(gf)-c.dip),hz);_n.set(-gf*hx-gs*hz,1,-gf*hz+gs*hx);_m.lookAt(T3,O3,_n);_q.setFromRotationMatrix(_m);
   if(walk){const r=(d.turn||2)*(c.turnK||1)*dt,st=c.turnedF===frameNo,s=d.top?clamp(Math.sqrt(v2)/d.top,TURN_MIN,1):1;turnTo(q,_q,r*(st?TURN_FACE:s),r*(st?TURN_CAP:s));return;}
-  if(c.state==='rest'&&d.rest!=='bury'&&hyp2(c.wander.x-p.x,c.wander.z-p.z)<=REST.arrive)c.wander.y=lieOver(c,hx,gf,hz); // not of one still on its way: the height is its own ground's, and its place may lie far under it
+  if(c.state==='rest'&&d.rest!=='bury'&&c.coil===0&&hyp2(c.wander.x-p.x,c.wander.z-p.z)<=REST.arrive)c.wander.y=lieOver(c,hx,gf,hz); // not of a long body folded in its hole (longback.js), which has its height from there: read as a straight one it was lifted off what it lay in, and came out with its joints bent past 60°; nor of one still on its way: the height is its own ground's, and its place may lie far under it
   const ang=2*Math.acos(Math.min(1,Math.abs(q.x*_q.x+q.y*_q.y+q.z*_q.z+q.w*_q.w))),fed=c.dip!==0;q.slerp(_q,Math.min(1-Math.exp(-(fed?12:LIE.rate)*dt),ang>0?(fed?1.6:LIE.cap)*dt/ang:1)); // v11.497: its head going down to feed is eased where it is asked for (grazing.js mealDip)
   if(ang<0.005&&v2<0.0025){c.lay=2;c.layX=p.x;c.layZ=p.z;}}
 // ---------- the risk, and the approach (v11.228; BEHAVIOUR.md §3) ----------
