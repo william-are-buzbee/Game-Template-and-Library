@@ -557,12 +557,12 @@ function vlyCut(V,LR,tl,top,av,rw,wet,dB){let cut=0;const hd=V.hold;if(hd>0&&(tl
     // v11.395: a tall side is a rain-cut face (RAIN), its grooves running down to the floor; a low one the smooth side it was
     if(tl>0&&dp>RAIN.wall[0]){const kw=smooth(RAIN.wall[0],RAIN.wall[1],dp)*smooth(tlh,tlh-0.05,tl),x=(hw-lat)/(0.8*hw),am=Math.min(RAIN.most,RAIN.vL/hw)*lerp(RAIN.dry,1,Math.min(1,wet));if(kw>0&&x<1.6)wv=lerp(w,rainFace(x-am*rainCut(tl*LR,clamp(x,0,1),RAIN.vL,2*k+(d<0?1:0))),kw);}
     const c=dp*wv;if(c>cut)cut=c;if(w*dr>_vy.m){_vy.m=w*dr;_vy.mf=flo;}} // the mouth at its floor whatever its rain (cut to the sea of its day), the rain how far up
-  if(tl<0)return cut;
-  const Q=V.S,n1=V.n1,k1=Math.floor((av-V.so)/TAU*n1)|0;
+  const out=tl<0?-tl*LR:0,cx=V.cx;if(out>=cx)return cut; // v11.498: past the coast a small valley runs on as its own drowned bed, falling as a master's does and closing in, until the shelf has sunk below it; to v11.480 it ended at the coast line, a wall across every bay
+  const Q=V.S,n1=V.n1,k1=Math.floor((av-V.so)/TAU*n1)|0,cn=tl<0?1-V.cn*smooth(0,0.5*cx,out):1,cf=tl<0?smooth(cx,0.6*cx,out):1;
   for(let j=-1;j<=1;j++){let k=((k1+j)%n1)|0;if(k<0)k+=n1;const o=k*7,tlh=Q[o+1],mat=Q[o+6];if(tl>=tlh||mat<=0)continue;let d=av-Q[o];d-=TAU*Math.round(d/TAU);
-    const sv=tl/tlh,hw=Q[o+2]*(1-0.6*sv),lat=Math.abs(d)*rw;if(lat>=hw)continue;
-    const dm=hd>0?-hd:Q[o+4];let flo=-dm+(Q[o+5]+dm)*Math.pow(sv,V.p);if(!(hd>0))flo-=0.65*(flo-1)*smooth(-8,-2,flo)*smooth(10,4,flo);
-    const c=Math.max(0,top-flo)*mat*lerp(1,Math.min(1,wet*Q[o+3]),sv)*smooth(hw,0.25*hw,lat)*smooth(tlh,tlh-0.05,tl);if(c>cut)cut=c;}
+    const sv=tl>0?tl/tlh:0,hw=Q[o+2]*(1-0.6*sv)*cn,lat=Math.abs(d)*rw;if(lat>=hw)continue;
+    const dm=hd>0?-hd:Q[o+4];let flo=tl>=0?-dm+(Q[o+5]+dm)*Math.pow(sv,V.p):-dm-V.g*out;if(!(hd>0))flo-=0.65*(flo-1)*smooth(-8,-2,flo)*smooth(10,4,flo);
+    const c=Math.max(0,top-flo)*mat*lerp(1,Math.min(1,wet*Q[o+3]),sv)*smooth(hw,0.25*hw,lat)*smooth(tlh,tlh-0.05,tl)*cf;if(c>cut)cut=c;}
   return cut;}
 // a barrier's lagoon floor with its basins and channels (v11.151): deepest mid-way from the coast to the reef where the lagoon is wide (md m, in
 // patches: Mayotte's to 60–80 m, its fringe and back-reef shallow), the masters' channels ic under it; lagoonF's knolls on that
@@ -691,7 +691,7 @@ function islandH(R,x,z,o,plx,plz){
         const K=L.cald;if(K){const ck=smooth(K.r+K.w,K.r-K.w,rw);if(ck>0){const tr=1-K.r/L.r,fl=LH*(0.55*tr+0.45*tr*tr*(3-2*tr))-K.d;lnd=lerp(lnd,fl,ck);lndS=lerp(lndS,fl,ck);young=Math.max(young,0.5*ck);cK=ck;}
           const rO=K.r+AGE.cdW*K.w*(fa?0.6+0.4*_fa.ln:1),ca=smooth(rO+AGE.ew,rO-AGE.ew,rw);if(ca>0){const a1=lerp(AG[4],AG[5],fa?_fa.p:hash(3,83+ns));age=lerp(age,lerp(a1,lerp(AG[4],AG[5],hash(3,83+ns)),ck),ca);ageR=lerp(ageR,a1,ca);}} // v11.294: the floor's age and its overflows' past the rim (cdW of the wall's width); v11.295 the overflows' edge sharp and lobed, each piece of them its own age (the floor one)
         h+=lnd;hSmooth+=lndS;}
-      else{const x=rw-L.r;if(x<xm){const cv=vlyCut(V,L.r,-x/L.r,h-R.h0,av,rw,wet,dB)*smooth(xm,0.8*xm,x);h-=cv;hSmooth-=0.35*cv;gone=cv;}}} // past the coast: the masters' channels (to the reef, or across the shelf)
+      else{const x=rw-L.r;if(x<xm){const cv=vlyCut(V,L.r,-x/L.r,(h-R.h0)*smooth(0,V.cb,x),av,rw,wet,dB)*smooth(xm,0.8*xm,x);h-=cv;hSmooth-=0.35*cv;gone=cv;}}} // past the coast: the masters' channels (to the reef, or across the shelf) and the small valleys' beds (v11.498). The floor is reckoned from the land's plain flank at the coast, as inside it, and from the ground itself from V.cb out: the flank's own ups and downs there made a step of up to 6 m
     else if(u<1){const tl=1-u,S=tl*tl*(3-2*tl),ridge=LH*(0.55*tl+0.45*S),cl=L.cliff*smooth(0.45,0.85,expoW)*smooth(0,0.008,tl);
       let fh=0;const FL=L.flows;uL=u;
       if(FL&&R.rifts){let fw=0;for(const ra of R.rifts){const w=sectorW(awn,ra,FL.hw,FL.hw*0.6);if(w>fw)fw=w;}

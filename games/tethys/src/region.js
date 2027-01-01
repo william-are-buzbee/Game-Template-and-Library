@@ -528,12 +528,12 @@ function rgInsular(R,lr){const E=R.flank.r,e=rgRadial(Object.assign({},R,{flank:
 // sea's rises and holds the old shoreline, a lee one falls behind and takes hold again further in (Bora Bora's lagoon wide to windward, narrow to the
 // pass in its lee); the model's own lee reefs already stand under the sea (REEF_LEE). A barrier's masters drown to its lagoon's floor less ic,
 // each by its own share of the mean (dm over its middle)
-const RG_VLY={on:true,wa:[0.15,400,3000],wl:0.4,sp:2000,p:1.7,hd:0.3,ic:15,md:24,g:0.01,xs:1500,ripe:1.2,kl:0.35,m:[0.5,0.85],mw:[0.16,700,3000],dm:[30,60],s:[0.1,0.45],sw:0.28,ds:[3,12]};
+const RG_VLY={on:true,wa:[0.15,400,3000],wl:0.4,sp:2000,p:1.7,hd:0.3,ic:15,md:24,g:0.01,xs:1500,ripe:1.2,kl:0.35,m:[0.5,0.85],mw:[0.16,700,3000],dm:[30,60],s:[0.1,0.45],sw:0.28,ds:[3,12],cx:2200,cn:0.55,cb:150};
 function rgVly(m,L){const K=RG_VLY,h=mulberry(WB.hashString('vly:'+m.id)),LH=L.b?L.h-L.b:L.h,top=t=>LH*(0.55*t+0.45*t*t*(3-2*t)),n0=clamp(Math.round(L.r/2500+3*h()),3,9),n1=clamp(Math.round(TAU*L.r/K.sp),10,64);
   const M=new Float64Array(n0*7),Q=new Float64Array(n1*7),mt=clamp((m.age-m.Ts)/K.ripe,0,1),mo=TAU*h(),so=TAU*h(); // each: its centre's angle, its head, its mouth's half-width, its draw, its mouth's depth, its floor at its head
   for(let k=0;k<n0;k++){const o=k*7,t=lerp(K.m[0],K.m[1],h());M[o+6]=mt;M[o]=mo+(k+0.5+0.85*(h()-0.5))*TAU/n0;M[o+1]=t;M[o+2]=clamp(K.mw[0]*L.r,K.mw[1],K.mw[2])*(0.5+0.9*h());M[o+3]=0.55+0.7*h();M[o+4]=lerp(K.dm[0],K.dm[1],h());M[o+5]=top(t)*(1-K.hd);}
   for(let k=0;k<n1;k++){const o=k*7,t=lerp(K.s[0],K.s[1],h());Q[o+6]=mt;Q[o]=so+(k+0.5+0.5*(h()-0.5))*TAU/n1;Q[o+1]=t;Q[o+2]=K.sw*TAU*L.r/n1*(0.6+0.6*h());Q[o+3]=0.3+0.9*h();Q[o+4]=lerp(K.ds[0],K.ds[1],h());Q[o+5]=top(t)*(1-K.hd);}
-  return {n0,mo,M,n1,so,S:Q,mat:mt,hold:0,wa:clamp(K.wa[0]*L.r,K.wa[1],K.wa[2]),wf:1/(K.wl*L.r),p:K.p,g:K.g,xs:K.xs,ic:K.ic,md:K.md,kl:K.kl,dmM:(K.dm[0]+K.dm[1])/2};}
+  return {n0,mo,M,n1,so,S:Q,mat:mt,hold:0,wa:clamp(K.wa[0]*L.r,K.wa[1],K.wa[2]),wf:1/(K.wl*L.r),p:K.p,g:K.g,xs:K.xs,cx:K.cx,cn:K.cn,cb:K.cb,ic:K.ic,md:K.md,kl:K.kl,dmM:(K.dm[0]+K.dm[1])/2};}
 // v11.477: a growing volcano's valleys, each by the time its own ground has had (rgSlumpy: m168). A volcano of many vents counted as unfinished until its last one's shield was
 // done, so m168, whose great southern and eastern shields ended 0.7, 2.4 and 2.5 Myr ago, was cut nowhere. Each spot's ground is that of the vent whose own cone stands highest
 // there (a cone of its volume at the shield's slope); a valley keeps to ground whose building ended more than VNT.t0 Myr ago (before it, lava drinks the rain: Mauna Loa has no
