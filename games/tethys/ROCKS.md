@@ -399,13 +399,13 @@ The second of the four kinds of vent (the person's words are above). One group a
 
 **The rest of them, not built.** One group only, until it has been seen (`RV.at` names it: the rule itself has no list). Asked of every arm of the three live volcanoes, the same question gives six places, two to a volcano, 74 m down on the crack:
 
-| volcano, arm | where | slope | lava, years | nearest land |
+| volcano, side | where | slope | lava, years | nearest land |
 |---|---|---|---|---|
-| m171, south-east: built | -15965, 23787 | 33° | 37 | 210 m |
-| m171, north-west | -14734, 21696 | 20° | 200 | 280 m |
-| m165, south-east | -54087, 2571 | 12° | 144 | 500 m |
-| m165, north-west | -55386, 5740 | 15° | 156 | 630 m |
-| m168, south-east | -14390, 10275 | 24° | 17 | 260 m |
-| m168, north-west | -25705, -39481 | 71°: a wall | 48 | 100 m |
+| m171, south-south-west: built | -15965, 23787 | 33° | 37 | 210 m |
+| m171, north-north-east | -14734, 21696 | 20° | 200 | 280 m |
+| m165, north-north-east | -54087, 2571 | 12° | 144 | 500 m |
+| m165, south-south-west | -55386, 5740 | 15° | 156 | 630 m |
+| m168, south-south-east | -14390, 10275 | 24° | 17 | 260 m |
+| m168, north-north-west | -25705, -39481 | 71°: a wall | 48 | 100 m |
 
 Nothing can stand on the last: before they are spread, the rule wants a limit to how steep the ground may be, and then it gives five. None of the five has been looked at.
