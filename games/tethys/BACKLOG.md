@@ -64,7 +64,9 @@ One camera, four uses: the live map, the way to travel, choosing the animal (cre
 
 1. **Built, v11.NNN: the column coast** (ROCKS.md "Built: the column coast"). *"Can we discuss making basalt on land and also underwater? These images are a good showcase. I would also look into other games that use basalt pillars like this. Open to your thoughts."* Offered: one place, from grass to seabed, in a valley that lava filled and the sea has cut open. Asked: one place or two, and whether columns 3 to 4 m thick, fatter than Earth's, would do.
    **Answered 31 Dec 2026:** *"As a response to the basalt questions, its whatever makes the most sense plausibly and believably. After that, we would do something that visually reads well and that grass to seabed sounds cool. Thicker columns work just fine."* So one place; the cause first, then how it reads; thick columns.
-   Open: whether there is ever a second place (one line in region.js `CC.places`), and of which kind: a hillside of bent columns inland, an arch.
+   **On its twenty pictures, 1 Jan 2027:** *"so would these basalt structures be common? Would they trace down just where the lava cooled, or would it be in many places? I would imagine it would be in quite a few places both above and underwater. Open to your thoughts on that, impressive first pass. Clearly it can be done, great work."*
+   Answered: many places, each with its cause. Columns are where lava stood deep and cooled slowly (a filled valley, an old crater, a lava lake); a thin flow is rough rock. So they show where the sea or a river has since cut into such a pool: sea cliffs, valley walls, and drowned ones from when the sea was lower. A great one like this is rare; small outcrops are common.
+   Next: the person walks this one; then it is spread by that rule, with the kinds it gives (a wall in a valley's side, a small outcrop, a drowned wall, a hillside of bent columns, an arch). `CC.places` puts down copies of one plan and is not enough for it.
 
 ## Already in hand (HANDOFF.md)
 
