@@ -101,6 +101,11 @@ function meadowCover(x,z,h,sl,f){if(h>3||h<-60||f[FI.sub]>0.55)return 0; // past
 // ground's colour does: the plants and the paint under them agree.
 const TC_G=new Float64Array(6),TC_L=new Float64Array(LZN),TC_T=[0,0,0],TURF_C={wet:WOOD_C.grass,dry:WOOD_C.hay,bog:null,hy:0}; // LZ's keys (grow.js); the turf's colour (zoneTint's out); the turf's colours: no young term (its young ground is the paint's as v11.294 set it)
 const CINDER={c:[0.195,0.112,0.092],y:[0.5,0.68],f:0.004,n:[0.44,0.68],k:0.85}; // v11.396 (ROCKS.md): along a rift's vents, on land, the fountains' cinder, its iron burnt red by the air it fell through (Haleakala's and Mauna Kea's cones): c, over y of FI.young (an arm's crest), in patches of the noise f over n
+// The ground of a hot spring by its heat (v11.NNN; world.js VTR, region.js VT), from the cold in: bare black lava, where nothing that lives by light can stand the water; the grey-white threads of what lives on the sulphur, in felted patches; then the sulphur and the silica themselves, cream and a dull yellow,
+// thick and pale at the mouth. The colours are low ones: what is thrown down under water is half mud. Returns the colour and how much of it shows; paint: for the ground itself, under the flakes that lie on it (vents.js vtCell), so the mean of it
+const VT_HUE=[0,0,0,0],VTC={bare:[0.115,0.112,0.108],mat:[0.56,0.58,0.53],crust:[[0.64,0.53,0.41],[0.74,0.69,0.61]]};
+function ventHue(x,z,ht,paint){const o=VT_HUE,V=VTR,C=VTC,b=smooth(V.bare[0],V.bare[1],ht),n=vnoise(x*0.55+13,z*0.55+71),n2=vnoise(x*1.35+37,z*1.35+5),m=smooth(V.mat[0],V.mat[1],ht+0.16*(n-0.5))*smooth(0.30,0.62,0.6*n+0.4*n2+0.5*(ht-V.mat[1])),c=smooth(V.crust[0],V.crust[1],ht+0.20*(n2-0.5)),w=clamp(0.25+1.3*(ht-0.62)+0.9*(n-0.5),0,1);
+  for(let i=0;i<3;i++)o[i]=lerp(lerp(C.bare[i],C.mat[i],(paint?0.42:0.8)*m),lerp(C.crust[0][i],C.crust[1][i],w),(paint?0.62:0.94)*c);o[3]=0.92*b;return o;}
 function terrainColor(x,z,h,f,sl,tc,n,wo){ // wo (v11.180): the wood's shell for this vertex, four floats at n·4 (world.js woodAt; scene.js woodGLSL), when the caller draws one
     TC_L.fill(0);TC_L[0]=f[FI.age];let fr=0; // fr (v11.295): fresh lava's weight here, which no slope greys
     const m=fbm(x*0.07+5,z*0.07+9,3),k=0.78+0.45*m,sub=f[FI.sub],light=smooth(-150,-10,h),L0=Math.max(0,f[FI.lime]),lv=f[FI.lime]<0?smooth(-0.05,-0.35,f[FI.lime]):0,bare=sub>1/3||sl>0.9||h>-4||f[FI.young]>0.3,rock=bare?rockAt(h,f):RK_C,B0=SHORE_SAND.black,A0=SHORE_SAND.age,U=SUB_COL,
@@ -118,7 +123,7 @@ function terrainColor(x,z,h,f,sl,tc,n,wo){ // wo (v11.180): the wood's shell for
     if(sub>0.6&&light>0.7&&f[FI.nut]<0.5&&m>0.6&&lv===0){const q=(m-0.6)*4*light;r=lerp(r,0.85,q);g=lerp(g,0.42,q);bl=lerp(bl,0.5,q);a2*=1-q;} // lime on clear bright rock
     if(lv>0&&h<-3){const D=NL.dust,q=lv*D[3]*smooth(0.45,0.15,sl)*smooth(-3,-7,h);r=lerp(r,D[0]*k,q);g=lerp(g,D[1]*k,q);bl=lerp(bl,D[2]*k,q);} // v11.492: a tongue's level back is dusted, so it parts from its faces
     const yg=f[FI.young];if(yg>0.3){const q=smooth(0.3,0.8,yg);r=lerp(r,rock[0]*0.8*k,q*0.5);g=lerp(g,rock[1]*0.8*k,q*0.5);bl=lerp(bl,rock[2]*0.8*k,q*0.5);a2*=1-q*0.5;if(m>0.62&&lv<1){const rq=(m-0.62)*3*q*(1-lv);r=lerp(r,0.55,rq);g=lerp(g,0.28,rq);bl=lerp(bl,0.1,rq);a2*=1-rq;}} // young basalt, rust where the mat is
-    const ht=f[FI.heat];if(ht>0.2){const v=fbm(x*0.03+50,z*0.03+50,3);if(v>0.55){const q=Math.min(1,(v-0.55)*5)*smooth(0.2,0.7,ht);r=lerp(r,0.62,q);g=lerp(g,0.5,q);bl=lerp(bl,0.16,q);a2*=1-q;}} // sulfur round the fissure
+    const ht=f[FI.heat];if(ht>0){const c=ventHue(x,z,ht,true),q=c[3];if(q>0){r=lerp(r,c[0]*k,q);g=lerp(g,c[1]*k,q);bl=lerp(bl,c[2]*k,q);a2*=1-q;}} // v11.NNN: a hot spring's ground (ventHue, below); to v11.NNN a bright yellow in patches, from when there was a fissure
     if(h<RF.top&&h>-RF.red[3]){const o=reefAt(x,z,h,f);if(o.old>0){const cq=RF.crust[3]*o.old*(1-o.c),q=0.94*o.c,K=RF.col,w=o.k,T=reefHue(x,z,true),kc=RH.crust,kg=RH.ground,D=RH.dim;r=lerp(r,lerp(RF.crust[0],T[0]*D,kc)*k,cq);g=lerp(g,lerp(RF.crust[1],T[1]*D,kc)*k,cq);bl=lerp(bl,lerp(RF.crust[2],T[2]*D,kc)*k,cq);a2*=1-cq; // v11.404: the reef: the pink crust that cements it, and the living skin in the colour the eye sums it to, under the pieces and past them (coral.js)
       if(q>0){let cr=0,cg=0,cb=0;for(let i=0;i<5;i++){cr+=w[i]*K[i][0];cg+=w[i]*K[i][1];cb+=w[i]*K[i][2];}r=lerp(r,lerp(cr,T[0]*D,kg)*k,q);g=lerp(g,lerp(cg,T[1]*D,kg)*k,q);bl=lerp(bl,lerp(cb,T[2]*D,kg)*k,q);a2*=1-q;}}} // v11.443: in the colour of the stand that holds it (world.js reefHue)
     let mc=meadowCover(x,z,h,sl,f);if(mc>0&&GZ.paint&&f[FI.shel]>0)mc*=1-f[FI.shel]*gzCrop(x,z);if(mc>0){const pg=reefWeed(pigment(h,'green'),x,z,h,'green'),q=mc*MEADOW_K;r=lerp(r,pg[0]*MEADOW_C*k,q);g=lerp(g,pg[1]*MEADOW_C*k,q);bl=lerp(bl,pg[2]*MEADOW_C*k,q);a2*=1-q;} // the seagrass beds (v11.156, meadowCover below)
@@ -521,6 +526,7 @@ function* placeFloraType(ch,rng,f){
   if(!maxN)return;
   const tries=Math.round(maxN*Q.flora),list=[],d=new THREE.Object3D(),maxSlope=f.maxSlope!==undefined?f.maxSlope:(f.big?9:0.9);
   const cc=CC.on&&ch.x0<CC_B[2]&&ch.x0+CELL>CC_B[0]&&ch.z0<CC_B[3]&&ch.z0+CELL>CC_B[1]; // v11.NNN: the column coast is in it (columns.js ccBare)
+  const vh=ch.x0<VT_B[2]&&ch.x0+CELL>VT_B[0]&&ch.z0<VT_B[3]&&ch.z0+CELL>VT_B[1],rng0=(x,z)=>hash(Math.floor(x*3.1)&255,Math.floor(z*3.1)&255); // v11.NNN: a hot spring is in it: nothing but what lives by the heat grows on its warm ground (world.js VTR)
   const WS=f===WOOD_FORMS[0]?woodSitesIn(ch.x0,ch.z0,ch.x0+CELL,ch.z0+CELL,[]):null,lists=WS?[list,[],[],[]]:null; // v11.298: the wood's stream — the colonnades' sites over the cell (asked before the tries: they call woodAt), a list a form
   const rf=ch.rf&&f.y!=='surface'&&f.y!=='mid'&&!f.land&&!(f.minH>=0); // v11.404
   const hAt=(x,z)=>hOut(ch,x,z); // settleOn's probes reach past the cell line (v11.31.3); ch.h alone clamps there
@@ -541,6 +547,7 @@ function* placeFloraType(ch,rng,f){
     if(f.land&&p>0)p*=ch.lz?landW(ch.lz,f.land,lzAt(ch,x,z)):0; // v11.296: the ground cover by its zone, the land's state at the nearest vertex (landW; v11.295 `turf`, the development alone): none where the cell has no land
     if(rng()>=p)continue;
     if(cc&&!f.wood&&!rock&&ccBare(x,z,f))continue;
+    if(vh&&(!f.env||!f.env.heat)&&rng0(x,z)>=coolK(ch.f(x,z)[FI.heat]))continue;
     const h=ch.h(x,z);
     if(f.y!=='surface'){const cz=chemoAt(x,z);if(f.chemo?cz===null||h<cz+f.chemo[0]||h>cz+f.chemo[1]:cz!==null&&h<cz)continue;} // nothing sessile under a basin's chemocline but what straddles or mats it (f.chemo: a band about the chemocline, so none where there is none: v11.96, DEEP §2 — to v11.95 the -450 under the whole world)
     if(f.y==='surface'&&h>-4)continue; // rafts don't ground
@@ -805,7 +812,7 @@ function* genCell(i,j){
   const fine=yield* fineGrid(ch);finishGrid(ch);yield* buildTerrain(ch,fine);yield;
   // v11.22, the order: rock first (the structures' collision, the cliffs' ledges, the cell's blocks), then everything that grows, each
   // asking the hash before it stands (clearOf). One rng stream per entry (v11.2), so the order moves nothing
-  yield* placeBigSolids(ch);yield;yield* rbCell(ch);yield;
+  yield* placeBigSolids(ch);yield;yield* rbCell(ch);yield;yield* vtCell(ch);yield;
   const h0=ch.h,cc=CC.on&&ch.x0<CC_B[2]&&ch.x0+CELL>CC_B[0]&&ch.z0<CC_B[3]&&ch.z0+CELL>CC_B[1],h1=cc?(x,z)=>ccLedge(x,z,h0(x,z)):h0; // v11.NNN: to what grows, a column's top is ground (columns.js ccLedge)
   ch.h=h1;yield* ygCell(ch);yield;const sm=yield* smCell(ch);ch.h=h0;yield;yield* coralCell(ch);yield;yield* owLay(ch,sm);yield; // v11.450: the reef's middle sizes stand before anything small asks for a place; and before the skin is laid (v11.466), which fits itself round all of them and under them; what sits on rock keeps off the skin, so it is last
   

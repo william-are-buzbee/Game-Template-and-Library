@@ -52,6 +52,7 @@ player
 atmosphere
 straining
 spout
+vents
 bolt
 horizon
 combat

@@ -201,6 +201,34 @@ The person, 31 Dec 2026, with eight photographs (Staffa and its cave, the Carsai
 
 **Not done.** The other places on the photographs that this is not: a hillside of bent columns, an arch, a cobble beach at the foot. Nothing nests on the ledges. No spray where a sea breaks on it beyond what every rock has. The game casts no shadow of one column on the next at a low sun, so at dusk a side that turns to it is lit though its neighbour stands in the way.
 
+## Built: the hot springs (v11.NNN)
+
+The person, 1 Jan 2027, of four kinds of vent under water: *"As for the vents discussion, hot springs make the most sense I agree for visibility. Rust chimneys and gardens down sound awesome. Go right ahead with 1-4."* This is the first of the four: hot springs by the shore. The other three (chimneys of rust at 70 to 80 m, gardens of rust down the flank, one place where the lava itself comes out under water) are to read the same field.
+
+**Where.** (-15883, 23646), the south-west shore of m171, the youngest live volcano (0.97 million years, 150 m high), 210 m of it along the shore, 8 to 28 m down. Nobody placed it; the rule below did.
+
+**Why there.** Three things have to meet (region.js `VT`, `vtArm`):
+
+1. **Magma near.** A volcano that is still building has it under its middle. Its heat is taken to fall off with the distance from there as a bell curve, 3 km wide.
+2. **A way up.** The crack its last eruption came by, which runs down one of its two rift arms. How fresh it is the lava on top of it tells: whole for lava under 30 years old, nothing past 125.
+3. **Sea water over it,** and not too deep: 4 to 30 m, or the gas stays in the water and there is no white water to see.
+
+Of the three live volcanoes one has all three, on one arm of its two. The big island's arms are as fresh, and 24 km from its magma. m165's are near enough, and their last flow is 160 years old. The same table will find another wherever the same things meet in another world.
+
+**What the field is** (`vtHeat`, into `FI.heat`, 0 to 1; 0 everywhere since v11.280). Cracks first: one in line with the rift arm, 120 m long, and four short ones beside it along the shore, each turned a little from it, as the ground over a dike breaks. On the cracks the mouths, 8 to 19 m apart, strongest at a crack's middle and nothing at its ends. Three of them are great and stand 48 m apart or more; the rest are a fifth to two thirds of them. The field at a point is the most of three: a mouth's, a few metres across; its crack's, 5 m; and the warm ground's round both, 19 m.
+
+**What the heat does to the ground,** from the cold in (world.js `VTR`): under 0.04 nothing. From there to 0.09 the reef and the weed stop, and what is left is bare black lava, with no lime on it (the water is sour). From 0.1 to 0.24 the white threads come in of what lives on sulphur. From 0.3 to 0.62 the crust: sulphur and silica, cream and dull yellow, palest and thickest at a mouth.
+
+**What is seen of it** (vents.js), in the order it was made:
+
+1. **From over the sea:** pale milk on dark water, three places with a bright head each and a trail that thins down the current for 60 to 150 m. There is no edge to it, and it is not foam: it is part of the water's own colour, under its shine. Over a mouth the face is domed a little, by its slope alone.
+2. **Under the sea:** a column of milk from each great mouth up to the face, widening as it climbs, billowing; the milk lying under the face, with the light in it; short pale columns over the middling mouths that give out on the way; and strings of bubbles over all of them.
+3. **On the ground:** a skin of low flakes, crust, white mats or black chips by the heat; the mouths, low bosses with a dark throat; blocks of loosened lava, black, with the crust on what of them looks up.
+
+**One flow moves all of it** (`ventFlow`): the steady current along the shore, the tide's stream, and the wind's drag on the top. So the columns lean the way the trails go, and both turn with the tide.
+
+**In the milk you see milk:** the water's clearness falls to an eighth in the heart of it (`ventHaze`).
+
 ## Built: the ground drawn as ground (v11.400)
 
 The person, 27 Dec 2026, shown their own five places without slabs and without grain: *"I actually really enjoy the smoothed out and new looking underwater areas"*; *"it's going to feel like a scuba diving game now"*. On grain: *"the grain is simply looking odd for this game, so we best just leave it off for now."*

@@ -499,7 +499,7 @@ function bodyClear(d){return d.clear!==undefined?d.clear:d.size*0.35;} // how hi
 // hunters"; DIRECTION decision 2, "a physiology model … Yes"; BEHAVIOUR §4, the slowbloods' pass) ----------
 // The water: TEMP.top °C in the mixed layer down to TEMP.mix (the shelf's base), falling through the thermocline to TEMP.deep with an e-fold of TEMP.L m
 // (PLANET: 26–28 °C to ~−60, ~3 °C on the deep floor; Earth's tropical ocean: ~15 °C at 200 m, ~6 at 500), and over a vent (world.js's heat field)
-// TEMP.vent °C more at full heat on the floor, falling off with height by TEMP.ventH. Above the mixed layer's base nothing is read: no vent is that high
+// TEMP.vent °C more at full heat on the floor, falling off with height by TEMP.ventH. Above the mixed layer's base nothing is read: the sea there is TEMP.top whatever comes up in it (v11.NNN: the hot springs by the shore are that high, and warm nobody yet: ROCKS.md "Built: the hot springs")
 const TEMP={top:27,deep:3,mix:-60,L:200,vent:40,ventH:60};
 function waterT(y,floor,heat){const w=y>TEMP.mix?TEMP.top:TEMP.deep+(TEMP.top-TEMP.deep)*Math.exp((y-TEMP.mix)/TEMP.L);return heat>0?w+TEMP.vent*heat*Math.exp(-Math.max(0,y-floor)/TEMP.ventH):w;}
 function tempAt(x,y,z){if(y>TEMP.mix)return TEMP.top;const ch=chunkAt(x,z);if(!ch)return waterT(y,-1e4,0);return waterT(y,ch.h(x,z),ch.f(x,z)[FI.heat]);}

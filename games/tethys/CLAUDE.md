@@ -21,7 +21,7 @@ gameplay": a thing that can't be derived from the givens goes, and a difference 
 the deep is oxic with an oxygen minimum, and a basin anoxic only when the food raining onto its sill outruns its inflow's oxygen, none today:
 `oxyAt`, `chemoAt`, `chemoD`; GLOBE §9.1.) **Nothing is pinned or placed by hand** (3 Dec 2026): every island, landform and landmark is a
 generator's output wherever its causes hold — since v11.280 ours and the giant are gone (the model's members stand where they were), and the
-vents, the seeps, the cone, the dikes and ours' tidal cylinder are gone until generators bring them back (`TETHYS.md`); the collapses are one since v11.283 (region.js `rgColl`). No place has a name; every species places itself by a tolerance envelope over the condition
+vents, the seeps, the cone, the dikes and ours' tidal cylinder are gone until generators bring them back (`TETHYS.md`); the collapses are one since v11.283 (region.js `rgColl`), the vents since v11.NNN, by the shore alone so far (region.js `VT`). No place has a name; every species places itself by a tolerance envelope over the condition
 fields. Nothing glows, floats or moves without a physical reason; eyeshine is a reflection; bioluminescence only as events. Earth's laws and
 statistics, never its things. **And where a look can be had from the physics or by taste, the physics** (the person, 7 Dec 2026, of a calm sea's
 mirror: *"always physical option"*; GLOBE §11.4). **The one exception (the person, 23 Nov 2026; LINEAGE §7c, a rough draft): the sparkle**, a parallel
@@ -161,6 +161,7 @@ dist.js; `archive/` old docs kept whole; `parked/` code kept out of the game, un
 | lava.js | what lies on new lava in the sea, cut: slabs, blocks, pillows, stacks, arches, a tube's roof (v11.492, `ROCKS.md` "Built: new lava in the sea"); the ground of it, the bench, the front and the tongues, is region.js `NL` |
 | lavafalls.js | the cut crust of the lava falls down the great cliff of the big island (v11.492, `ROCKS.md` "Built: the lava falls"): the sheet of each strand, the tongues over it, the hollow (`lfShell`), and the same crust on the horizon (`lfHz`); where they run, the ground of them and the old wall's rust and moss (`lfLine`, `lfAt`, `lfOld`) are region.js `LF`, and the great one's delta is one of its `NL` |
 | columns.js | the column coast, cut (v11.NNN, `ROCKS.md` "Built: the column coast"): the faces of the columns that are free, the cave, the lengths that fell (`ccDrum`), its far copy in masses (`ccMass`), the body's stop (`ccBody`) and what does not grow there (`ccBare`); where each column stands and how high, the ground under them, the bend and the cave's plan are region.js `CC` |
+| vents.js | the hot springs, seen (v11.NNN, `ROCKS.md` "Built: the hot springs"): the milk on the sea's face (`VT_MILK`, asked by atmosphere.js's `SURF_MAT`), the columns and the bubbles under it (`VT_COL`, `VT_AIR`), one flow for all of it (`ventStep`), what lies on the hot ground (`vtBuild`, block record k 13; `vtCell`, its skin of flakes); where they are and how hot the ground is there is region.js `VT`, what the heat does to the ground world.js `VTR` and chunks.js `ventHue` |
 | forms.js | the cup, the pillars and the rose: three more ways a reef builds large (v11.445, `CORAL.md` "The second bay, and three more forms"); world.js says where each stands |
 | oldshore.js | the shore of the last ice age, 105 to 165 m down: what hangs over the notch in its cliff, how its dead reef is broken, and the fans (v11.446, `CORAL.md` "The old shore"); world.js `OS` shapes the ground and says where each stands |
 | flowers.js | the small animals in the reef's shade: cups, fans and the crowns that shut when one comes (v11.448, `CORAL.md` "The flowers"); tried in the first bay (`FL.at`), parked since v11.450 (`FL.on`) |
@@ -243,7 +244,7 @@ diversity, believability, review) · `changes/` the versions, a file each · `CH
   vitals (`VITAL`) or wounds, bleeding from a volume (`BLOOD`: weak at 15% lost, collapsed at 30%, dead at 40%); the piece is the biter's
   food, and a body `TORN` 0.25 eaten is dead. Venom (`DEFS.venom`) and autotomy ride the hold; a wound edits a live copy of the spec and
   `derive` reruns (`speedK`, `turnK`); a hold on a part's own capsule (`hitOwn`) takes the part (`losePart`); a dropped arm keeps a stump and
-  grows back (`RIG_STUMP`, `c.grow`). Hingeshells fed under a basin's chemocline or in a vent's heat (none since v11.280) are poison to eat (`POISON`,
+  grows back (`RIG_STUMP`, `c.grow`). Hingeshells fed under a basin's chemocline or in a vent's heat (none from v11.280 to v11.NNN; now a hot spring's) are poison to eat (`POISON`,
   `DEFS.immune`). `DEFS.hp` is only the forage (≤1) / immortal (≥1e8) flag. A hunter commits its bite 0.25 s out and misses prey that dodges across the line (`MISS`); hungry hunters take a
   bleeding body within `SMELL_R`. Drifters and the coil's withdraw bypass holds. The player's death ends the slot's animal: you continue as the
   nearest living child of that life, or the save is over (line.js).
