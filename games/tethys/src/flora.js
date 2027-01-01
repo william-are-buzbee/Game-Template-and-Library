@@ -622,14 +622,6 @@ function boulderLite(near) {
   g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   return merge([part(g, 0, 0, 0, W)]);
 }
-function chimneyGeo() {
-  return merge([
-    part(G.cyl(0.9, 1.7, 4, 7), 0, 2, 0, [0.22, 0.16, 0.12]),
-    part(G.cyl(0.5, 0.9, 4, 7), 0, 6, 0, [0.26, 0.18, 0.12]),
-    part(G.cyl(0.28, 0.5, 3, 6), 0, 9.5, 0, [0.3, 0.2, 0.1]),
-    part(G.cyl(0.32, 0.32, 0.4, 6), 0, 11, 0, [0.08, 0.04, 0.03])
-  ]);
-}
 function limpetGeo() {
   return merge([part(G.cone(0.25, 0.32, 5), 0, 0.16, 0, W)]);
 }
@@ -1674,25 +1666,6 @@ const FLORA = [
   species('coatt', {mat: MATRI, tints: GREENT, per: 0, lc: LANDC.coat}, (rg, k) => coatB(rg, k, RIDE.th[1])), // the cloud band's thick one,
   species('climbj', {mat: MATRI, tints: GREENT, per: 0, lc: LANDC.climbj}, climbJB), // the root-climber
   species('climbr', {mat: MATRI, tints: GREENT, per: 0, lc: LANDC.climbr}, climbRB), // and the rosette climber
-  {
-    id: 'chimney',
-    geo: chimneyGeo(),
-    mat: MAT,
-    col: [
-      {a: [0, 0, 0], b: [0, 4, 0], r: 1.3},
-      {a: [0, 4, 0], b: [0, 11, 0], r: 0.6}
-    ],
-    tints: [
-      [1, 1, 1],
-      [1.1, 0.9, 0.8]
-    ],
-    s: [0.8, 3],
-    tilt: true,
-    per: 44,
-    env: {h: [-6000, -60], heat: [0.45, 1]}, // v11.NNN: the deep's; the shore springs build no chimney
-    vent: true,
-    chem: false // v11.67: a chimney is black sulfide, not the mats' sulfur
-  },
   {
     id: 'limpet',
     geo: limpetGeo(),

@@ -1368,7 +1368,7 @@ set that shadows a heightfield, and the lit facets can't acne. The fragment read
 generates the same block for each) and keeps the darker; the shared `LIGHT_K[1]` is the strength of both. The depth programs (one per species
 material, instanced) are compiled at boot behind the fade: `warmShaders` gives its warm-up meshes the depth materials and runs one forced
 pass, so the switch does not stall the first time. Off: the map is disposed (16 MB at 2048², 67 MB sharp) and the fragment's branch is skipped
-on a uniform. Not casting: the glow clouds, the far cards, the plumes, the creatures' shadows of the world (the creatures' map has no world in
+on a uniform. Not casting: the glow clouds, the far cards, the creatures' shadows of the world (the creatures' map has no world in
 it — a fish under a ledge is still lit by the sun; that would want the world drawn into the per-frame map, the cost this design avoids).
 
 **Light shafts (`atmosphere.js` `shafts`, `updateShafts`, `Q.shafts` 4 / 2).** The person: "as long as it's not forced and is believably
@@ -1454,7 +1454,7 @@ float32 holds a world coordinate of 70 km to 8 mm and of 300 km to 3 cm, and a v
 matrix with the camera's large translation in it cancels the two there, so the ground swims by that much as the camera moves. three composes
 the model-view matrix in doubles, so an object placed far off with small vertices loses nothing. So: a cell's group is placed at the cell's
 corner and everything in it is local to that (`ch.ox`, `ch.oz`: the terrain's vertices, its own instanced flora's and its structures' shadow
-proxies' translations, its plumes, its falls' bones and patch); a far region's group at the region's corner (terrain and apron, structures,
+proxies' translations, its falls' bones and patch); a far region's group at the region's corner (terrain and apron, structures,
 cards — `imp.mats` local too); each horizon member's mesh at a lattice point by it (its vertices whole `Q.hz` steps from it, the curvature's
 drop from `modelMatrix`). The flora pools span the loaded cells, so they hold translations relative to a render origin (`ORIGIN.x`, `ORIGIN.z`,
 the pools' group placed there) that re-snaps to the player's `grid` (1 km) square once it is `snap` (4 km) off — every pooled instance's
@@ -1635,7 +1635,7 @@ stain:* grow.js `tintBy(h,f,photo)` composes up to three stains (`TINT_CHEM`: ru
 on the weeds by `young` smoothed in over 0.15–0.6, cover 0.55 / 0.45; sulfur [1,0.94,0.62] by `heat` over 0.1–0.5, cover 0.7; cream
 [0.92,0.86,0.72] on the shells where h > −22, `sub` > 0.65, `expo` > 0.45 and `nut` < 0.42 — the lime rind's water, and the coat class's rule
 plus the clear-water term it lacks — cover 0.4, never on a weed) into one `[r,g,b,cover]` the cell lerps the tint toward before the ±jitter
-(`makeInstanced`, `poolAdd`); null where the fields are ordinary. The rock, a surface float, an entry with `chem:false` (plume, chimney,
+(`makeInstanced`, `poolAdd`); null where the fields are ordinary. The rock, a surface float, an entry with `chem:false` (plume,
 limpet) and, since v11.299, a plant in air (the wood, the ground cover: chunks.js `floraChem`; the lime's band is open above −22 m) take none. *The progression rule:* stipe, ladder, ribbon, bladder and tidetree carry `young: [0, 0.45]`, so the rift arms (0.7),
 the fan (0.5–1) and the giant's flows (0.7) read bare and encrusted between two forests. Two habitat-only species: **paddle** (a green of
 the runner line, `turb` ≥ 0.3 in the light on sand to mixed ground, 600 a cell: 5 ha on ours, 760 on the giant's windward shelf) and

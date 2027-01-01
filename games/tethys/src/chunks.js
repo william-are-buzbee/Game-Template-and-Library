@@ -33,7 +33,7 @@ function hOut(ch,x,z){return x<ch.x0||x>ch.x0+CELL||z<ch.z0||z>ch.z0+CELL?sample
 
 function makeChunk(i,j){
   const x0=i*CELL-HALF,z0=j*CELL-HALF,hf=new Float32Array(FG1*FG1),hg=new Float32Array(GR*GR),fg=new Float32Array(GR*GR*NF),[ox,oz]=originOf(x0,z0),group=new THREE.Group();group.position.set(ox,0,oz); // v11.110: the group at the cell's corner, everything in it local to that (ox, oz)
-  return {i:i,j:j,k:ckey(i,j),x0:x0,z0:z0,ox:ox,oz:oz,cx:x0+CELL/2,cz:z0+CELL/2,hg:hg,hf:hf,fg:fg,lz:null,landN:0,minH:0,maxH:-1e9,tv:null,tvf:null,group:group,creatures:[],schools:[],eggs:[],meshes:[],plumes:[],lightSrc:[],solids:[],slim:[],seeps:[],hash:makeHash(),solidR:0,sphere:null,terrain:null,shBig:[],rf:reefNear(x0,z0,x0+CELL,z0+CELL)||osNear(x0,z0,x0+CELL,z0+CELL),os:osNear(x0,z0,x0+CELL,z0+CELL),reef:null, // rf, reef (v11.404): whether any reef can be here, and its pieces (coral.js)
+  return {i:i,j:j,k:ckey(i,j),x0:x0,z0:z0,ox:ox,oz:oz,cx:x0+CELL/2,cz:z0+CELL/2,hg:hg,hf:hf,fg:fg,lz:null,landN:0,minH:0,maxH:-1e9,tv:null,tvf:null,group:group,creatures:[],schools:[],eggs:[],meshes:[],solids:[],slim:[],seeps:[],hash:makeHash(),solidR:0,sphere:null,terrain:null,shBig:[],rf:reefNear(x0,z0,x0+CELL,z0+CELL)||osNear(x0,z0,x0+CELL,z0+CELL),os:osNear(x0,z0,x0+CELL,z0+CELL),reef:null, // rf, reef (v11.404): whether any reef can be here, and its pieces (coral.js)
     // terrain, shBig (v11.30): the ground's mesh and the structures' shadow proxies, casters into the world's map (scene.js updateShadowS)
     pooled:[],flora:[],near:true,ac:new Float32Array(16),sheds:[], // sheds (v11.66): the cast carapaces dropped in this cell in play (creatures_ai.js dropShed) // pooled (v11.52): the species pools this cell has written a block into (poolAdd); taken out on unload // ac: the swaying flora's height summed in a 4×4 grid of the cell — the forest's sound (audio.js) // flora: the instanced meshes hidden once the cell is past FLORA_FAR (v11.12, cullChunks); near: whether they are drawn now
     h:function(x,z){const fx=clamp((x-x0)/FSTP,0,FN-0.001),fz=clamp((z-z0)/FSTP,0,FN-0.001),ix=Math.floor(fx),iz=Math.floor(fz),tx=fx-ix,tz=fz-iz,n=iz*FG1+ix,a=hf[n],b=hf[n+1],c=hf[n+FG1],d=hf[n+FG1+1];return a+(b-a)*tx+(c-a)*tz+(a-b-c+d)*tx*tz;},
@@ -276,7 +276,7 @@ function makeInstanced(ch,rng,geo,mat,tints,list,dip,vars,f){
 // camera's large translation against it there, so the error shows as the ground swimming a few millimetres or centimetres as the camera moves.
 // three composes an object's model-view matrix in doubles, so an object placed at a large position with small vertices loses nothing. So every
 // mesh that held world coordinates holds them local to its own corner and is placed there: a cell's group at the cell's corner (its terrain,
-// its own flora, its structures' shadow proxies, its plumes, its falls), a far region's at the region's (its terrain and apron, structures and
+// its own flora, its structures' shadow proxies, its falls), a far region's at the region's (its terrain and apron, structures and
 // cards), each horizon member at a lattice point by it (horizon.js); and the flora pools, which span the loaded cells, relative to a render
 // origin (ORIGIN.x, z) that re-snaps to the camera's ORIGIN.grid square once it is ORIGIN.snap away (every pooled instance's translation
 // shifted once, poolSnap). Each local number is taken from the double the world one was, not from the stored float. The shaders need nothing:
@@ -577,7 +577,6 @@ function* placeFloraType(ch,rng,f){
   else if(f.lumps)for(const p of list)addLumps(ch,f.lumps,p.m,1); // a kit as per-cell flora: every lump its own twelve-plane rock
   if(f.glow)makeInstanced(ch,rng,f.glow.geo,GLOW,f.glow.tints,list);
   if(f.id==='seep')for(const p of list){if(ch.seeps.length>=8)break;ch.seeps.push(V3(p.x,p.y+(f.top||2)*p.sc*0.9,p.z));} // the seeps' tops: bubbles (fx.js, v11.53)
-  if(f.vent){list.sort((a,b)=>b.sc-a.sc);const tops=list.slice(0,4).map(p=>V3(p.x,p.y+11*p.sc,p.z));if(tops.length){addPlume(ch,tops,300);addLight(ch,tops[0].x,tops[0].y+2,tops[0].z,0xff6a22,1.6,70);}}
 }
 // v11.298: the wood's cell — its colonnades (each live site whose centre is in the cell: world.js woodSites, the far's the same) and each form's trees to its
 // own pool, with their solids (the trunks, a colonnade's columns)
@@ -704,16 +703,6 @@ function placeCliffs(ch,rng){
   }
   if(list.length)makeInstanced(ch,rng,f.geo,f.mat,f.tints,list,false,false,f);
 }
-function addLight(ch,x,y,z,color,intensity,distance){const s={x:x,y:y,z:z,color:color,intensity:intensity,distance:distance,d:0};ch.lightSrc.push(s);lightSources.push(s);}
-function addPlume(ch,tops,n,size){
-  const vp=new Float32Array(n*3);
-  tops=tops.map(p=>V3(p.x-ch.ox,p.y,p.z-ch.oz)); // the cell's own frame (v11.110)
-  for(let i=0;i<n;i++){const tp=tops[i%tops.length];vp[i*3]=tp.x+rnd(-1,1);vp[i*3+1]=tp.y+rnd(0,25);vp[i*3+2]=tp.z+rnd(-1,1);}
-  const vg=new THREE.BufferGeometry();vg.setAttribute('position',new THREE.BufferAttribute(vp,3));
-  const pts=new THREE.Points(vg,new THREE.PointsMaterial({color:0x8a8a90,size:size||0.7,transparent:true,opacity:0.35,depthWrite:false}));pts.frustumCulled=false;
-  pts.tick=function(dt){for(let i=0;i<n;i++){const tp=tops[i%tops.length];vp[i*3+1]+=2.2*dt;vp[i*3]+=0.3*dt*Math.sin(t+i);if(vp[i*3+1]>tp.y+26+(size||0)*8){vp[i*3+1]=tp.y;vp[i*3]=tp.x+rnd(-1,1);vp[i*3+2]=tp.z+rnd(-1,1);}}vg.attributes.position.needsUpdate=true;};
-  ch.group.add(pts);ch.meshes.push(pts);ch.plumes.push(pts);
-}
 // ---------- the current ----------
 // currentAt(x,z,y,out): the water's velocity at a point, from the loaded cell's grid (no sample() calls: the player, every near
 // creature and the snow read it each frame): the steady ocean current plus the tidal stream. The steady part runs along the
@@ -826,7 +815,6 @@ function loadChunkNow(i,j){if(chunks.has(ckey(i,j)))return;const g=genChunk(i,j)
 function unloadChunk(ch){
   scene.remove(ch.group);for(const P of ch.pooled)poolRemove(P,ch);ch.pooled.length=0; // the cell's blocks out of the species pools (v11.52)
   for(const m of ch.meshes){if(m.geometry&&!FLORA.some(f=>f.geo===m.geometry||(f.glow&&f.glow.geo===m.geometry)))m.geometry.dispose();if(m.isInstancedMesh)m.dispose();if(m.isPoints&&m.material)m.material.dispose();}
-  for(const s of ch.lightSrc){const k=lightSources.indexOf(s);if(k>=0)lightSources.splice(k,1);}
   bandKeep(ch);lineUnload(ch);ecoWriteBack(ch);bandScatter(ch);fallsUnload(ch);bodiesUnload(ch); // the player's broods counted (line.js, v11.69); the living go back into the ledger (v11.26); the dead stay dead
   for(let i=ch.eggs.length-1;i>=0;i--)removeEgg(ch.eggs[i]); // the clutches go with the cell; the ledger keeps their count
   for(let i=ch.sheds.length-1;i>=0;i--)removeShed(ch.sheds[i]); // and the sheds dropped in it (v11.66)
@@ -856,7 +844,7 @@ let visibleChunks=0;
 function cullChunks(dt){
   _pm.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);frustum.setFromProjectionMatrix(_pm);visibleChunks=0;
   const cx=camera.position.x,cz=camera.position.z;
-  for(const ch of chunks.values()){const d=Math.hypot(ch.cx-cx,ch.cz-cz);const v=d<FAR+CELL&&frustum.intersectsSphere(ch.sphere);ch.group.visible=v;if(v){visibleChunks++;for(const p of ch.plumes)p.tick(dt);}
+  for(const ch of chunks.values()){const d=Math.hypot(ch.cx-cx,ch.cz-cz);const v=d<FAR+CELL&&frustum.intersectsSphere(ch.sphere);ch.group.visible=v;if(v)visibleChunks++;
     // the flora's draw distance (v11.12, scene.js FLORA_FAR): a cell whose nearest edge is past it draws no instanced flora (the shader has
     // already collapsed the small things one by one on the way out) and its far impostors come on in their place (far.js farApplyCell)
     const ex=Math.max(ch.x0-cx,cx-ch.x0-CELL,0),ez=Math.max(ch.z0-cz,cz-ch.z0-CELL,0),near=ex*ex+ez*ez<FLORA_FAR*FLORA_FAR;

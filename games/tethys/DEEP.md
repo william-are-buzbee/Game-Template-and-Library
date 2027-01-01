@@ -185,10 +185,11 @@ shells at the vents all stand. **v11.96:** the same stage's diffuse seeps throug
 ≤ 0.14) are the cinder's reservoir, under the basker's reach, now the seep line is gone — the census found the vent field alone eaten out.
 
 **v11.NNN: the heat is back, by a rule** (region.js `VT`; ROCKS.md, "Built: the hot springs"). From v11.280 the field was 0 everywhere. Now a live volcano's magma, a fresh crack and sea water over it make it, and the first place they do is a shore at 4 to 30 m: pale
-springs, not smokers. The deep's own kinds wait for deep heat (the chimney, the plume, the limpet, the old mats and the basker are kept under −60 m).
+springs, not smokers. The deep's own kinds wait for deep heat (the plume, the limpet, the old mats and the basker are kept under −60 m).
 
-**v11.NNN: and on the same crack at 70 to 77 m, chimneys of rust** (region.js `RV`, rust.js; ROCKS.md, "Built: the rust chimneys"): warm iron water, clear, never more than 0.28 of heat, so nothing that lives on sulphur. The old black chimney is not
-used, and is to go.
+**v11.NNN: and on the same crack at 70 to 80 m, chimneys of rust** (region.js `RV`, rust.js; ROCKS.md, "Built: the rust chimneys"): warm iron water, clear, never more than 0.28 of heat, so nothing that lives on sulphur. The old black
+chimney and its plume are out of the code.
+
 
 ## 8. The pit, struck
 
