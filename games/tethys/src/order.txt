@@ -32,6 +32,7 @@ forms
 oldshore
 lava
 lavafalls
+columns
 young
 small
 great
@@ -54,6 +55,7 @@ spout
 bolt
 horizon
 combat
+weapons
 fx
 eating
 grazing

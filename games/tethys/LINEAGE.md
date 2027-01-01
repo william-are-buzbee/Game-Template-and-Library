@@ -418,6 +418,11 @@ idea is that we find out what each god is and then allow some variants"*, so a g
 Plumb is a god~~ — *"I am not sure if the plumb should be a god or a demigod… so maybe the plumb is a god"*: a god, provisionally. ~~The ordinary
 plumb at 30 m~~ — *"I think we should let 30 m be a reasonable new size for it"*, and the generator decides who is 30 (VARIETY.md §3: the old ones).
 Still open: which demigods; where the Plumb hangs (a caldera's wall, the island's drowned flank, the giant's shelf edge).
+
+**One demigod proposed (31 Dec 2026):** an ortho grown to about 40 m, the one of the Plumb's children that hunts. The person, having met the orthos as an arrow (v11.493): *"GOD those orthos are so fucking creepy as an
+arrow, jesus christ. and they aren't even as big as it could get and thats with 0% magic mutation juice. horrifying, great stuff."* The same thin disc in the dark, several times as wide. Not before the ordinary ecology has had more
+passes (§7c.5).
+
 ## 8. The ledger: absorbing what the player looses
 
 The person, 20 Sep: *"the game needs to just find a way to absorb whatever 'added animals' the player throws into the game"* — and the

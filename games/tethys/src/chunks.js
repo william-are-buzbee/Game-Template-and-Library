@@ -19,7 +19,10 @@ function cellOf(v){return Math.floor((v+HALF)/CELL);}
 // lookup — every creature, every chain point outside its own cell, the player five times, the audio rays, the snow — and it
 // allocated a string on each call. The range check is not optional: i=1,j=-1 would alias onto cell (0,15) in a flat array.
 function chunkAt(x,z){return chunks.get(ckey(cellOf(x),cellOf(z)));} // the loaded cell under (x, z), or undefined (only loaded cells are in the table: no bounds to test)
-function groundAt(x,z){const ch=chunkAt(x,z);return ch?ch.h(x,z):sampleH(x,z);}
+function groundAt(x,z){const ch=chunkAt(x,z),h=ch?ch.h(x,z):sampleH(x,z);return CC.on&&x>CC_B[0]&&x<CC_B[2]&&z>CC_B[1]&&z<CC_B[3]?Math.max(h,ccFloor(x,z)):h;} // v11.501: a column's top is ground (region.js ccFloor)
+// the ground under a body at height y: a column's top only when it is no more than a step over its middle. Over that the column is a wall, which solidPush keeps it out of (columns.js ccBody), and a body that brushed one would else be set on the cliff's top
+function floorAt(x,z,y){const ch=chunkAt(x,z);return ccStand(x,z,y,ch?ch.h(x,z):sampleH(x,z));}
+function ccStand(x,z,y,h){if(!CC.on||x<CC_B[0]||x>CC_B[2]||z<CC_B[1]||z>CC_B[3])return h;const t=ccFloor(x,z,y);return t>h&&t<=y+CC_STEP?t:h;}
 // hOut(ch,x,z): the ground for *placing* a thing from a cell being built — the cell's own grid inside it, sample() beyond its
 // edge. ch.h clamps at the grid edge, so a probe that reaches past a cell line reads the edge vertex again and every settleOn
 // face/fit/drop test in a band as wide as its radius sees a plateau (v11.31.3: talus lost 2.2% of its tries in a 14 m band on
@@ -175,10 +178,11 @@ function terrainColor(x,z,h,f,sl,tc,n,wo){ // wo (v11.180): the wood's shell for
 const FT_F=new Float32Array(NF),FT_C=new Float32Array(3);
 function farTwin(ch){const fq=CH_RES/FS,M=fq+1,hh=new Float32Array((M+2)*(M+2)),fc=new Float32Array(M*M*3),fn=new Float32Array(M*M*3);
   const gx=a=>(ch.i*CH_RES+a*FS)*STEP-HALF,gz=b=>(ch.j*CH_RES+b*FS)*STEP-HALF;
-  for(let b=-1;b<=M;b++)for(let a=-1;a<=M;a++)hh[(b+1)*(M+2)+a+1]=a>=0&&a<M&&b>=0&&b<M?ch.hg[b*FS*GR+a*FS]:sampleH(gx(a),gz(b));
+  const cc=CC.on&&ch.x0<CC_B[2]&&ch.x0+CELL>CC_B[0]&&ch.z0<CC_B[3]&&ch.z0+CELL>CC_B[1];if(cc)CC_OFF=2; // v11.501: on the column coast the far land's ground is its own (region.js ccAt)
+  for(let b=-1;b<=M;b++)for(let a=-1;a<=M;a++)hh[(b+1)*(M+2)+a+1]=!cc&&a>=0&&a<M&&b>=0&&b<M?ch.hg[b*FS*GR+a*FS]:sampleH(gx(a),gz(b));
   for(let b=0;b<M;b++)for(let a=0;a<M;a++){const k=(b+1)*(M+2)+a+1,n=b*M+a,x=gx(a),z=gz(b),dx=(hh[k+1]-hh[k-1])/(2*FSTEP),dz=(hh[k+M+2]-hh[k-M-2])/(2*FSTEP),sl=Math.hypot(dx,dz);
     sample(x,z,FT_F);GZ.paint=true;terrainColor(x,z,hh[k],fixF(FT_F,sl),sl,FT_C,0,null);GZ.paint=false;fc[n*3]=FT_C[0];fc[n*3+1]=FT_C[1];fc[n*3+2]=FT_C[2];
-    const l=Math.sqrt(dx*dx+1+dz*dz);fn[n*3]=-dx/l;fn[n*3+1]=1/l;fn[n*3+2]=-dz/l;}
+    const l=Math.sqrt(dx*dx+1+dz*dz);fn[n*3]=-dx/l;fn[n*3+1]=1/l;fn[n*3+2]=-dz/l;}CC_OFF=0;
   const H=(a,b)=>hh[(b+1)*(M+2)+a+1],K=FS*FM;
   return (ii,jj,f,nn,n)=>{const a=Math.min((ii/K)|0,fq-1),b=Math.min((jj/K)|0,fq-1),u=ii/K-a,v=jj/K-b; // (ii, jj): a point of the fine grid (v11.400; the 4.5 m one's to v11.398), its numbers put in f and nn at n
     let p,q,r,wp,wq,wr;if(u+v<=1){p=b*M+a;q=b*M+a+1;r=(b+1)*M+a;wp=1-u-v;wq=u;wr=v;}else{p=(b+1)*M+a+1;q=(b+1)*M+a;r=b*M+a+1;wp=u+v-1;wq=1-u;wr=1-v;}
@@ -516,6 +520,7 @@ function* placeFloraType(ch,rng,f){
   const cw=f.leePer?cellLee(ch):0;if(cw>0.03)maxN=Math.max(maxN,f.leePer);
   if(!maxN)return;
   const tries=Math.round(maxN*Q.flora),list=[],d=new THREE.Object3D(),maxSlope=f.maxSlope!==undefined?f.maxSlope:(f.big?9:0.9);
+  const cc=CC.on&&ch.x0<CC_B[2]&&ch.x0+CELL>CC_B[0]&&ch.z0<CC_B[3]&&ch.z0+CELL>CC_B[1]; // v11.501: the column coast is in it (columns.js ccBare)
   const WS=f===WOOD_FORMS[0]?woodSitesIn(ch.x0,ch.z0,ch.x0+CELL,ch.z0+CELL,[]):null,lists=WS?[list,[],[],[]]:null; // v11.298: the wood's stream — the colonnades' sites over the cell (asked before the tries: they call woodAt), a list a form
   const rf=ch.rf&&f.y!=='surface'&&f.y!=='mid'&&!f.land&&!(f.minH>=0); // v11.404
   const hAt=(x,z)=>hOut(ch,x,z); // settleOn's probes reach past the cell line (v11.31.3); ch.h alone clamps there
@@ -535,6 +540,7 @@ function* placeFloraType(ch,rng,f){
     if(WS&&p>0&&WS.length&&!woodClear(WS,x,z))p=0; // v11.298: none within a colonnade's reach (world.js woodSites)
     if(f.land&&p>0)p*=ch.lz?landW(ch.lz,f.land,lzAt(ch,x,z)):0; // v11.296: the ground cover by its zone, the land's state at the nearest vertex (landW; v11.295 `turf`, the development alone): none where the cell has no land
     if(rng()>=p)continue;
+    if(cc&&!f.wood&&!rock&&ccBare(x,z,f))continue;
     const h=ch.h(x,z);
     if(f.y!=='surface'){const cz=chemoAt(x,z);if(f.chemo?cz===null||h<cz+f.chemo[0]||h>cz+f.chemo[1]:cz!==null&&h<cz)continue;} // nothing sessile under a basin's chemocline but what straddles or mats it (f.chemo: a band about the chemocline, so none where there is none: v11.96, DEEP §2 — to v11.95 the -450 under the whole world)
     if(f.y==='surface'&&h>-4)continue; // rafts don't ground
@@ -682,7 +688,7 @@ function placeCliffs(ch,rng){
     const gx=(ch.hg[n+1]-ch.hg[n-1])/(2*STEP),gz=(ch.hg[n+GR]-ch.hg[n-GR])/(2*STEP);if(gx*gx+gz*gz>TAL.slope*TAL.slope)continue; // it rests, or it is not there
     const x=ch.x0+(ii+r1-0.5)*STEP,z=ch.z0+(jj+r2-0.5)*STEP;
     let near=0,drop=0;for(const u of TAL.up){for(let k=0;k<8;k++){const e=at(x+FACE_C[k]*u,z+FACE_S[k]*u)-h;if(e>TAL.drop&&e/u>TAL.g&&!near){near=u;}if(e>drop)drop=e;}if(near)break;}
-    if(!near||reefOver(x,z,h,ch.f(x,z)))continue;
+    if(!near||reefOver(x,z,h,ch.f(x,z))||CC.on&&ccBy(x,z,26))continue; // v11.501: what falls from columns is lengths of column (columns.js ccDrums)
     const patch=fbm(x/38+2.1,z/38+7.7,2);if(r3>smooth(0.3,0.56,patch)*(near<8?1:near<16?0.5:0.22))continue; // they come down in falls, not evenly, and thin away from the wall
     const sc=Math.min(TAL.s[0]+(TAL.s[1]-TAL.s[0])*Math.pow(r4,3.2)*(near<8?0.8:1.1),drop*0.45,(-h-TIDE_A1)*0.5); // most small, a few big, and the big ones roll furthest
     let ok=true;for(const p of put)if(Math.hypot(p[0]-x,p[1]-z)<(p[2]+sc)*0.75){ok=false;break;}if(!ok)continue;
@@ -749,10 +755,12 @@ const STATION_RUN=CELL/6,ST_DIR=[[1,0],[-1,0],[0,1],[0,-1],[0.7071,0.7071],[0.70
 function stationPoint(ch,e,D,rng,p,dir,st){let tot=0; // st: the row's stations (stOf, v11.230.1)
   for(let n=0;n<64;n++){const x=ch.x0+((n&7)+0.2+0.6*rng())/8*CELL,z=ch.z0+((n>>3)+0.2+0.6*rng())/8*CELL,h=ch.h(x,z);let rise=0,k=0;
     for(let q=0;q<8;q++){const r=ch.h(x+ST_DIR[q][0]*STATION_RUN,z+ST_DIR[q][1]*STATION_RUN)-h;if(r>rise){rise=r;k=q;}}
-    const f=ch.f(x,z);let w=envW(e.env,h,ch.slope(x,z),f);if(w>0)w*=stationW(st,h,rise,STATION_RUN,f,D.deepY,x,z);w*=w;ST_W[n]=w;ST_X[n]=x;ST_Z[n]=z;ST_D[n]=k;tot+=w;}
+    const f=ch.f(x,z);let w=envW(e.env,h,ch.slope(x,z),f);if(w>0)w*=stationW(st,h,rise,STATION_RUN,f,D.deepY,x,z);if(w>0&&ccOn(x,z,h))w=0;w*=w;ST_W[n]=w;ST_X[n]=x;ST_Z[n]=z;ST_D[n]=k;tot+=w;}
   if(tot<1e-6)return false;let u=rng()*tot;
   for(let n=0;n<64;n++){u-=ST_W[n];if(u<=0||n===63){p.set(ST_X[n],ch.h(ST_X[n],ST_Z[n]),ST_Z[n]);dir.set(ST_DIR[ST_D[n]][0],0,ST_DIR[ST_D[n]][1]);return true;}}
   return false;}
+// whether a column stands over the ground h there (v11.501): no animal is hung in its rock
+function ccOn(x,z,h){return CC.on&&x>CC_B[0]&&x<CC_B[2]&&z>CC_B[1]&&z<CC_B[3]&&ccFloor(x,z)>h+0.5;}
 // whether p is out of the player's sight for a recruit (kindPoint's rule: past 110 m, or behind the camera and past 30)
 function unseenAt(p){if(mode!=='play')return true;const dx=p.x-player.pos.x,dz=p.z-player.pos.z,d2=dx*dx+dz*dz;if(d2>110*110)return true;if(d2>30*30){T1.set(dx,0,dz);T2.set(0,0,-1).applyQuaternion(camera.quaternion);T2.y=0;if(T1.dot(T2)<0)return true;}return false;}
 // place `count` of an entry's kind in the cell in its groups (e.grp), each the way its kind lives: a school for the boids, a pack or
@@ -771,7 +779,7 @@ function* placeKind(ch,e,count,rng,opt){
       if(left>0){yield* makeSchool(ch,kind,p,left,rng,o);placed+=left;}}
     else if(D.role==='swarm'){p.y=openY(ch,p,rng,10,40);const c=spawn(ch,kind,p,rng,o);c.pig=swarmPig(p.x,p.y,p.z);c.q=rng();c.home.copy(p);c.flesh=bioMass(c.def);placed++;yield;} // v11.84: a swarm in the open water over its place, its pigment kind read off the crop there; v11.85: its biomass, which the filter feeders eat through (creatures_ai.js filterIntake)
     else if(st){const dir=V3(0,0,0);if(!stationPoint(ch,e,D,rng,p,dir,st)||(opt.off&&!unseenAt(p)))break; // a kind with stations (v11.223): at the best of the cell's, or not at all — the ledger holds what stood
-      const p0=p.clone(),post=p0.clone(),wall=st.indexOf('wall')>=0;for(let i=0;i<g;i++){const q=i===0?p0:p0.clone().add(V3((rng()-0.5)*6,0,(rng()-0.5)*6)),fl=i===0?p0.y:ch.h(q.x,q.z); // v11.227.1: a group (e.grp) stands round the station's point, each at its own floor — the quills' stand, as shrimpfish hang together
+      const p0=p.clone(),post=p0.clone(),wall=st.indexOf('wall')>=0;for(let i=0;i<g;i++){const q=i===0?p0:p0.clone().add(V3((rng()-0.5)*6,0,(rng()-0.5)*6));if(i&&ccOn(q.x,q.z,ch.h(q.x,q.z)))q.copy(p0);const fl=i===0?p0.y:ch.h(q.x,q.z); // v11.227.1: a group (e.grp) stands round the station's point, each at its own floor — the quills' stand, as shrimpfish hang together
         q.y=fl+(D.clear!==undefined?D.clear:D.size*0.35);const c=spawn(ch,kind,q,rng,o);c.wallD=wall?dir:undefined;c.post=post;c.state='sit';if(D.upright){c.pos.y=c.home.y=plumbY(c.def,fl,c);plumbPose(c,true);}else c.home.copy(c.pos);placed++;if(i<g-1)yield;}}
     else if(e.grp){const sp=kind==='grazer'?16:kind==='arrow'?8:5;for(let i=0;i<g;i++){const q=p.clone().add(V3((rng()-0.5)*sp,0,(rng()-0.5)*sp)),h=ch.h(q.x,q.z);if(e.mid){q.y=h;q.y=openY(ch,q,rng,10,50);}else q.y=D.floor?h+1.5+rng()*1.5:clamp(h+1+rng()*4,h+1,-5);const c=spawn(ch,kind,q,rng,o);if(e.mid)c.pel=true;placed++;yield;}} // mid (v11.230.1): a pack in the water column, which keeps to its depth (setWander)
     else if(D.role==='trap'){p.y+=(D.clear!==undefined?D.clear:D.size*0.35)+0.05;if(solidPush(p,1.5,null,ch))continue;const c=spawn(ch,kind,p,rng,o);c.state='sit';c.g.rotation.y=rng()*TAU;placed++;} // the trap, the stone: lying on its floor, any way round (by role since v11.66)
@@ -794,19 +802,21 @@ function* placeKind(ch,e,count,rng,opt){
 function* genChunk(i,j){yield* rbStep(genCell(i,j),false);}
 function* genCell(i,j){
   const rng=mulberry(((i*73856093)^(j*19349663)^0x5bd1e995)>>>0);
-  const ch=makeChunk(i,j);yield* reefFind(ch);
+  const ch=makeChunk(i,j);yield* ccWarm(ch.x0,ch.z0,ch.x0+CELL,ch.z0+CELL);yield* ccRods(ch.x0,ch.z0,ch.x0+CELL,ch.z0+CELL);yield* reefFind(ch);
   for(let jj=0;jj<GR;jj++){sampleRow(ch,jj);if(jj%2===1)yield;} // two rows a step (v11.12): 98 samples at ~35 µs is 3.4 ms; six rows was 10 against a 6 ms budget
   const fine=yield* fineGrid(ch);finishGrid(ch);yield* buildTerrain(ch,fine);yield;
   // v11.22, the order: rock first (the structures' collision, the cliffs' ledges, the cell's blocks), then everything that grows, each
   // asking the hash before it stands (clearOf). One rng stream per entry (v11.2), so the order moves nothing
-  yield* placeBigSolids(ch);yield;yield* rbCell(ch);yield;yield* ygCell(ch);yield;const sm=yield* smCell(ch);yield;yield* coralCell(ch);yield;yield* owLay(ch,sm);yield; // v11.450: the reef's middle sizes stand before anything small asks for a place; and before the skin is laid (v11.466), which fits itself round all of them and under them; what sits on rock keeps off the skin, so it is last
+  yield* placeBigSolids(ch);yield;yield* rbCell(ch);yield;
+  const h0=ch.h,cc=CC.on&&ch.x0<CC_B[2]&&ch.x0+CELL>CC_B[0]&&ch.z0<CC_B[3]&&ch.z0+CELL>CC_B[1],h1=cc?(x,z)=>ccLedge(x,z,h0(x,z)):h0; // v11.501: to what grows, a column's top is ground (columns.js ccLedge)
+  ch.h=h1;yield* ygCell(ch);yield;const sm=yield* smCell(ch);ch.h=h0;yield;yield* coralCell(ch);yield;yield* owLay(ch,sm);yield; // v11.450: the reef's middle sizes stand before anything small asks for a place; and before the skin is laid (v11.466), which fits itself round all of them and under them; what sits on rock keeps off the skin, so it is last
   
   yield* placeRockSolids(ch);yield;
   placeCliffs(ch,rng);yield;
   for(const f of FLORA){if(f.mat!==MATROCK||f.farRock)continue;yield* placeFloraType(ch,mulberry((((i*73856093)^(j*19349663)^hashStr(f.id))>>>0)),f);yield;}
   yield* sndCell(ch,ch.loose);ch.loose=null;yield; // v11.472: the sand against all of it
-  for(const f of FLORA){if(f.mat===MATROCK)continue;yield* placeFloraType(ch,mulberry((((i*73856093)^(j*19349663)^hashStr(f.id))>>>0)),f);yield;}
-  yield* spawnChunkCreatures(ch,rng);lineLoad(ch);fallsLoad(ch);bodiesLoad(ch); // the player's broods that lie in it (line.js, v11.69); the falls in it (v11.99); the bodies it held (v11.487)
+  ch.h=h1;for(const f of FLORA){if(f.mat===MATROCK)continue;yield* placeFloraType(ch,mulberry((((i*73856093)^(j*19349663)^hashStr(f.id))>>>0)),f);yield;}
+  ch.h=h0;yield* spawnChunkCreatures(ch,rng);lineLoad(ch);fallsLoad(ch);bodiesLoad(ch); // the player's broods that lie in it (line.js, v11.69); the falls in it (v11.99); the bodies it held (v11.487)
   scene.add(ch.group);chunks.set(ch.k,ch);CHUNK_V++;farCellChanged(i,j);shadowDirty(ch);
 }
 function loadChunkNow(i,j){if(chunks.has(ckey(i,j)))return;const g=genChunk(i,j);while(!g.next().done){}}

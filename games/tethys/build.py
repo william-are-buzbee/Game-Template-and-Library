@@ -132,8 +132,10 @@ if '--test' in sys.argv:
         print('SHARD is k/n with 1 <= k <= n, not ' + os.environ['SHARD'], file=sys.stderr); sys.exit(1)
     SIDE += [(['test/rest.js'], {}, 35), (['test/rest.js'], {'TIER': 'low'}, 30)]
     SIDE += [(['test/arms.js'], {}, 22), (['test/arms.js'], {'TIER': 'low'}, 22)]
+    SIDE += [(['test/columns.js'], {}, 40)]
     SIDE += [(['test/orthos.js'], {}, 70), (['test/orthos.js'], {'TIER': 'low'}, 70)]
     SIDE += [(['test/eating.js'], {}, 75), (['test/eating.js'], {'TIER': 'low'}, 65)]
+    SIDE += [(['test/weapons.js'], {}, 28), (['test/weapons.js'], {'TIER': 'low'}, 28)]
     SIDE += [(['test/grazing.js'], {}, 60), (['test/grazing.js'], {'TIER': 'low'}, 55)]
     SIDE += [(['test/bend.js'], {}, 5)]  # v11.496
     part = {}

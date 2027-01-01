@@ -113,6 +113,7 @@ if(process.argv.includes('--test')){
   SIDE.push([['test/arms.js'],{},22],[['test/arms.js'],{TIER:'low'},22]);
   SIDE.push([['test/orthos.js'],{},70],[['test/orthos.js'],{TIER:'low'},70]);
   SIDE.push([['test/eating.js'],{},75],[['test/eating.js'],{TIER:'low'},65]);
+  SIDE.push([['test/weapons.js'],{},28],[['test/weapons.js'],{TIER:'low'},28]);
   SIDE.push([['test/grazing.js'],{},60],[['test/grazing.js'],{TIER:'low'},55]);
   SIDE.push([['test/seahue.js'],{},5]); // a line of its own (v11.461): SIDE is one line, so two branches that each add a test to it cannot both merge
   SIDE.push([['test/joints.js'],{},16]);SIDE.push([['test/joints.js'],{TIER:'low'},16]);SIDE.push([['test/eyes.js'],{},6]);SIDE.push([['test/eyes.js'],{TIER:'low'},6]);
@@ -120,6 +121,7 @@ if(process.argv.includes('--test')){
   SIDE.push([['test/bend.js'],{},5]); // v11.496
   SIDE.push([['test/basalt.js'],{},9]); // v11.492
   SIDE.push([['test/lavafalls.js'],{},9]); // v11.492
+  SIDE.push([['test/columns.js'],{},9]); // v11.501
   const part=new Map();if(SH){const load=new Array(+SH[2]).fill(0);for(const r of ALONE.concat(SIDE).sort((a,b)=>b[2]-a[2])){let k=0;for(let i=1;i<load.length;i++)if(load[i]<load[k])k=i;load[k]+=r[2];part.set(r,k+1);}}
   const mine=r=>!SH||part.get(r)===+SH[1],alone=ALONE.filter(mine),side=SIDE.filter(mine);
   const JOBS=Math.max(1,+process.env.JOBS||Math.min(8,os.availableParallelism())),T0=Date.now(),res=[]; // eight at most by default: smoke.js alone (~3 min) is the floor past five or six, and all fifteen at once peak near 9 GB
