@@ -32,10 +32,10 @@ const put=(kind,x,z,up)=>{const c=X.spawn(ch,kind,X.V3(x,X.groundAt(x,z)+(up||1)
 
 // ---- 1. the valves ----
 console.log('the valves');
-{clearAll();const c=put('scuttle',SX,SZ);const rot=()=>{const r=[];c.g.traverse(o=>{r.push(o.rotation.x,o.rotation.y,o.rotation.z);});return r;},diff=(a,b)=>a.reduce((m,v,i)=>Math.max(m,Math.abs(v-b[i])),0);
-  const st=c.st,br=X.VALVE.lift,at=(tt,spd,on)=>{X.VALVE.lift=on?br:0;c.anim(tt,spd,st);X.VALVE.lift=br;return rot();}; // the breath alone: the pose with it against the pose without it, the rest of the body (the legs' clock) the same
-  st.soft=undefined;const q=X.VALVE.p*0.25,b1=diff(at(q,0,true),at(q,0,false));
-  check(b1>0.05,'at rest a scuttle\'s valves breathe: '+b1.toFixed(3)+' rad up at the breath\'s top (every '+X.VALVE.p+' s)');
+{clearAll();const c=put('scuttle',SX,SZ);const rot=()=>{const r=[];c.g.traverse(o=>{o.updateMatrix();r.push(...o.matrix.elements);});return r;},diff=(a,b)=>a.reduce((m,v,i)=>Math.max(m,Math.abs(v-b[i])),0);
+  const st=c.st,br=X.VALVE.lift,at=(tt,spd,on)=>{X.VALVE.lift=on?br:0;for(let i=420;i>=0;i--)c.anim(tt-i/60,spd,st);X.VALVE.lift=br;return rot();}; /* over the seconds before: the leaves are drawn down and lifted over a quarter of one */ // the breath alone: the pose with it against the pose without it, the rest of the body (the legs' clock) the same
+  st.soft=undefined;const q=X.VALVE.p*1.25,b1=diff(at(q,0,true),at(q,0,false));
+  check(b1>0.05,'at rest a scuttle\'s leaves breathe: the whole rim of them '+b1.toFixed(3)+' of their height lower at the breath\'s top (every '+X.VALVE.p+' s)'); // v11.NNN: leaves round a collar do not turn on a hinge, they all come down together: how far any piece is moved, turned or drawn in, where it was the turn alone
   check(diff(at(q,1.2,true),at(q,1.2,false))<1e-9,'walking they stay up, as they were');
   st.soft=1;check(diff(at(q,0,true),at(q,0,false))<1e-9,'clamped they stay shut');st.soft=undefined;
   X.removeCreature(c);}
@@ -43,9 +43,9 @@ console.log('the valves');
 // ---- 2. the moult's cue ----
 console.log('the moult\'s cue');
 {clearAll();X.setClock(midnight);P.pos.set(SX+200,SH+6,SZ);hold();const c=put('lash',SX,SZ,2);c.hunger=0.3;const H=X.DAY_S/X.DAY_H;
-  c.moultT=H*3;frames(60);check(!X.premoult(c)&&c.awake>0.5&&c.st.soft===undefined,'three hours before its moult, a lash is about at night (awake '+c.awake.toFixed(2)+', its valves up)');
+  c.moultT=H*3;frames(60);check(!X.premoult(c)&&c.awake>0.5&&c.st.soft===undefined,'three hours before its moult, a lash is about at night (awake '+c.awake.toFixed(2)+', not drawn in)');
   c.moultT=H*X.MOULT.cue*0.9;c.scanT=0;frames(60*3,()=>{P.pos.set(SX+200,SH+6,SZ);hold();});
-  check(X.premoult(c)&&c.awake===0&&c.st.soft===1,'in its last hour its valves stay down and it is out of its hours (awake '+c.awake+')');
+  check(X.premoult(c)&&c.awake===0&&c.st.soft===1,'in its last hour it is drawn in and out of its hours (awake '+c.awake+')');
   check(c.state==='rest','and it goes to its rest ('+c.state+')');
   X.removeCreature(c);}
 
@@ -82,9 +82,9 @@ console.log('the strike');
 {clearAll();X.setClock(midnight);const y=SH+6;const s=X.spawn(ch,'sickle',X.V3(SX,y,SZ),Math.random,{ent:-1});s.home.copy(s.pos);s.hunger=1;s.cool=0;s.scanT=0;
   let gx=SX+25;P.pos.set(gx,y,SZ);hold();const k=frames(60*4,()=>{P.pos.set(gx,y,SZ);P.vel.set(1.6,0,0);return s.state==='chase';});
   check(k>=0,'a starving sickle takes on the player 25 m off ('+s.state+')');
-  let top=0,gone=-1;frames(60*20,i=>{s.biteT=1e9;gx=Math.max(gx,s.pos.x+16);P.pos.set(gx,y,SZ);P.vel.set(3,0,0);top=Math.max(top,Math.hypot(s.vel.x,s.vel.z));if(s.state!=='chase'){gone=i/60;return true;}}); // its strikes held off (biteT): the pursuit alone
+  let top=0,gone=-1,near=1e9,last=0;frames(60*25,i=>{s.biteT=1e9;gx=Math.max(gx,s.pos.x+16);P.pos.set(gx,y,SZ);P.vel.set(3,0,0);top=Math.max(top,Math.hypot(s.vel.x,s.vel.z));const gap=s.pos.distanceTo(P.pos);if(gap<near-X.HINGE.gain){near=gap;last=i/60;}if(s.state!=='chase'){gone=i/60;return true;}}); // its strikes held off (biteT): the pursuit alone
   check(top<=D.sickle.speed*1.08,'no sprint: '+top.toFixed(1)+' m/s at the most in pursuit, its speed '+D.sickle.speed.toFixed(1)+' (burst and coast; its strike\'s own lunge is '+D.sickle.strike.speed+')');
-  check(gone>=X.HINGE.chase-0.5&&gone<X.HINGE.chase+1,'with no strike begun, it lets the player go at '+gone.toFixed(1)+' s (HINGE.chase '+X.HINGE.chase+')');
+  gone-=last;check(gone>=X.HINGE.chase-0.5&&gone<X.HINGE.chase+1,'with no strike begun, it lets the player go '+gone.toFixed(1)+' s after it last came a metre nearer (HINGE.chase '+X.HINGE.chase+')'); // v11.NNN: to then from the chase's start, and what it was coming up on got away
   s.state='chase';s.target=P;s.cool=0;s.chaseT=0;s.missN=X.HINGE.misses;P.pos.set(s.pos.x+8,y,SZ);hold();frames(2);
   check(s.state!=='chase'&&s.missN===0,'a hunt its strikes have missed '+X.HINGE.misses+' times it gives up ('+s.state+'; its count back to 0)');
   const r=X.spawn(ch,'ridge',X.V3(SX,y,SZ+30),Math.random,{ent:-1});r.state='chase';r.target=P;r.missN=5;r.chaseT=20;r.hunger=1;P.pos.set(r.pos.x+8,y,r.pos.z);hold();frames(2);
@@ -102,8 +102,11 @@ console.log('the hook');
   check(up>=0&&vmax<=X.HOOK.climb*1.15,'it climbs back up to its post at '+vmax.toFixed(2)+' m/s ('+(up/60).toFixed(0)+' s; HOOK.climb '+X.HOOK.climb+')');
   const h0=h.home.clone();h.hunger=0.9;h.cool=0;const mv=frames(60*(X.HOOK.give+15),()=>{P.pos.set(SX+300,SH+6,SZ);hold();return h.state==='return';});
   const fl=X.groundAt(h.home.x,h.home.z),over=h.home.y-fl,dd=Math.hypot(h.home.x-h0.x,h.home.z-h0.z);
-  check(mv>=0&&dd>=X.HOOK.step[0]-0.01&&dd<=X.HOOK.step[1]+0.01&&over>=X.HOOK.hang[0]-0.01&&over<=X.HOOK.hang[1]+0.01,'hungry at night with nothing passing, after '+(mv/60).toFixed(0)+' s it climbs to another post '+dd.toFixed(0)+' m off, '+over.toFixed(1)+' m over the floor');
-  check(!X.solidPush(X.V3().copy(h.home),2.5,null,ch,true),'out of any solid');
+  // v11.NNN: its post is a face of rock now, where there is one (perchSpot), and it lies on that: as far off as the legs of it want, and the rock is there
+  const on=h.perch!==null,hi=on?X.HOOK.face[1]+2:X.HOOK.hang[1],lw=on?0.5:X.HOOK.hang[0],far=dd<=X.HOOK.step[1]+(on?X.HOOK.far:0)+0.01&&dd>=(on?1:X.HOOK.step[0])-0.01;
+  check(mv>=0&&far&&over>=lw-0.01&&over<=hi+0.01,'hungry at night with nothing passing, after '+(mv/60).toFixed(0)+' s it climbs to another post '+dd.toFixed(0)+' m off, '+over.toFixed(1)+' m over the floor, '+(on?'on a face of rock':'in the open'));
+  const at=k=>X.V3().copy(h.home).addScaledVector(h.perch,k),hit=(p,r)=>X.groundAt(p.x,p.z)+r>p.y||X.solidPush(p,r,null,ch,true,true),face=()=>{let k=0;while(k<1.5&&!hit(at(-k),0.05))k+=0.05;return k;};
+  if(on){const k=face();check(k>=0.15&&k<=X.HOOK.off+0.25,'its middle '+k.toFixed(2)+' m off the rock it lies on');}else check(!X.solidPush(X.V3().copy(h.home),2.5,null,ch,true),'out of any solid');
   X.removeCreature(h);}
 
 // ---- 6. the scuttles at low water ----
@@ -118,10 +121,26 @@ console.log('the flats');
     check(ok>=30,'at low water ('+X.TIDE.toFixed(1)+' m) '+ok+' of '+n+' of its wanders are on the wet sand just above the waterline');
     X.setClock(high);let ok2=0;for(let i=0;i<40;i++){X.setWander(sc);const g=X.groundAt(sc.wander.x,sc.wander.z);if(g>=X.TIDE+X.TIDEW.band[0])ok2++;}
     check(ok2===0,'at high water ('+X.TIDE.toFixed(1)+' m) none ('+ok2+')');
-    let sub0=1;const outs=[];for(let sd=1;sd<=6;sd++){Math.random=X.mulberry(sd);X.simSeed(sd); // v11.NNN: six times, each on a stream of its own, and half of them at the least: in 90 s it is out in six draws of ten, in the version before too, and the one draw this took went by what had been built ahead of it
-      X.setClock(low);sc.state='wander';sc.wanderT=0;sc.pos.set(fx,X.groundAt(fx,fz)+0.6,fz);sc.vel.set(0,0,0);P.pos.set(fx+60,-6,fz);hold();frames(2,()=>{P.pos.set(fx+60,-6,fz);hold();});sub0=Math.min(sub0,sc.sub);let out=-1;frames(60*90,i=>{P.pos.set(fx+60,-6,fz);hold();if(sc.sub<0.5&&out<0)out=i/60;return out>=0;});outs.push(out);}
-    const got=outs.filter(o=>o>=0).length;check(sub0>0.9&&got>=3,'and walks up out of the water onto them in '+got+' of '+outs.length+' tries of 90 s (in it to start: '+sub0.toFixed(2)+'; out at '+outs.map(o=>o>=0?o.toFixed(0):'not').join(', ')+' s)');
+    let sub0=1;const outs=[],WALK=130/D.scuttle.speed; /* as long as it takes it to walk 130 m: 90 s for the old one, which went half as fast again on longer legs (v11.NNN) */for(let sd=1;sd<=6;sd++){Math.random=X.mulberry(sd);X.simSeed(sd); // v11.NNN: six times, each on a stream of its own, and half of them at the least: in 90 s it is out in six draws of ten, in the version before too, and the one draw this took went by what had been built ahead of it
+      X.setClock(low);sc.state='wander';sc.wanderT=0;sc.pos.set(fx,X.groundAt(fx,fz)+0.6,fz);sc.vel.set(0,0,0);P.pos.set(fx+60,-6,fz);hold();frames(2,()=>{P.pos.set(fx+60,-6,fz);hold();});sub0=Math.min(sub0,sc.sub);let out=-1;frames(60*WALK,i=>{P.pos.set(fx+60,-6,fz);hold();if(sc.sub<0.5&&out<0)out=i/60;return out>=0;});outs.push(out);}
+    const got=outs.filter(o=>o>=0).length;check(sub0>0.9&&got>=3,'and walks up out of the water onto them in '+got+' of '+outs.length+' tries of '+WALK.toFixed(0)+' s (in it to start: '+sub0.toFixed(2)+'; out at '+outs.map(o=>o>=0?o.toFixed(0):'not').join(', ')+' s)');
     X.removeCreature(sc);}}
+
+// ---- 7. what they hunt does not get away ----
+// The person, 1 January 2027, of the plated ones, which are slower than the old bodies were: "The slower hunting sounds perfect ... As long as the prey can't get away, we're good." Each hunter and a prey of its own, 10 to 15 m
+// apart in open water, both as they are in the sea; sixteen starts, each on a stream of its own, a minute to each. Every one of these was sixteen of sixteen with the old bodies. Without HINGE.gain the hose let three darters of
+// sixteen go that it was coming up on; with the whips swung a hand's breadth over what they were swung at, the lash lost one flicker and missed 49 times.
+console.log('what they hunt');
+{const [OX,OZ]=PL.arena,OY=-14,N=16;X.setClock(4);X.at(OX,OZ);P.pos.set(OX,OY,OZ);frames(20,()=>{P.pos.set(OX,OY,OZ);hold();});
+  const mk=(k,x,y,z,sd)=>{const c=X.spawn(X.chunkIJ(X.cellOf(OX),X.cellOf(OZ)),k,X.V3(x,y,z),X.mulberry(sd),{ent:-1});c.soft=false;c.moultT=0;c.juv=0;c.home.copy(c.pos);return c;};
+  const band=(q,at)=>{q.school={members:[q],target:at,pos:q.pos.clone(),home:q.pos.clone(),t:50,threat:null,scanT:0,awake:1,rest:false,by:null,chunk:q.chunk};X.schools.push(q.school);};
+  let lost=0,all=0;
+  for(const [hk,prey] of [['hose',['darter','flicker']],['hood',['rasp','darter','scuttle']],['lash',['darter','flicker','needle']],['sickle',['needle']],['ram',['darter','flicker']],['relict',['picker']]])for(const k of prey){const rng=X.mulberry(77),L=[];
+    for(let n=0;n<N;n++){clearAll();Math.random=X.mulberry(900+n);X.simSeed(900+n);const a=rng()*6.283,d=10+rng()*5,q=mk(k,OX,OY,OZ,7+n),h=mk(hk,OX+Math.cos(a)*d,OY+(rng()-0.5)*3,OZ+Math.sin(a)*d,50+n);
+      h.g.quaternion.setFromAxisAngle(X.V3(0,1,0),Math.atan2(OX-h.pos.x,OZ-h.pos.z));if(D[k].role==='boid')band(q,X.V3(OX,OY,OZ+30));
+      const i=frames(60*60,i=>{h.hunger=1;h.stam=Math.max(h.stam||0,0.5);P.pos.set(OX+45,OY+6,OZ);hold();if(h.state!=='chase'&&h.state!=='strike'&&i%30===29){h.state='chase';h.target=q;h.cool=0;}return !q.alive;});if(i>=0)L.push(i/60);}
+    all+=N;lost+=N-L.length;L.sort((a,b)=>a-b);check(L.length>=N-1,'a '+hk+' has the '+k+' in '+L.length+' of '+N+' (half of them by '+(L.length?L[L.length>>1].toFixed(1):'-')+' s)');}
+  check(lost<=2,'of them all '+(all-lost)+' of '+all);clearAll();}
 
 try{fs.unlinkSync(tmp);}catch(e){}
 console.log(fails?'hingeshells: '+fails+' FAILED':'hingeshells: ok');process.exit(fails?1:0);

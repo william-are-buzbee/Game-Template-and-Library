@@ -358,7 +358,7 @@ function wander(c,dt){if(filterSeek(c,dt))return;c.wanderT-=dt;if(c.wanderT<=0||
 function preyOn(d,o){if(d.prey.indexOf(o.kind)>=0||o.juv>0&&d.young!==undefined&&d.young.indexOf(o.kind)>=0)return true;return !!(o.def.line&&d.prey.indexOf('player')>=0&&(!d.preyClade||o.def.lineId===d.preyClade));}
 // whether a hunter can go for a thing at p, dist away (v11.223): never below the depth its body is held above (deepY — a gas shell's); and for a body
 // that strikes only downward, only what is under it by d.below of the distance (the plumb's 0.5: 30° or more below level)
-function reachable(c,d,p,dist){if(d.deepY!==undefined&&p.y<d.deepY-2)return false;if(d.below!==undefined&&c.pos.y-p.y<d.below*dist)return false;return true;}
+function reachable(c,d,p,dist){if(d.deepY!==undefined&&p.y<d.deepY-2)return false;if(c.perch!==null&&c.state==='sit'){const n=c.perch,y=p.y-c.pos.y;return (p.x-c.pos.x)*n.x+y*n.y+(p.z-c.pos.z)*n.z>HOOK.out*dist&&y<HOOK.up*dist;} /* v11.NNN: off a rock, what is before the face it lies on, and not much above it */ if(d.below!==undefined&&c.pos.y-p.y<d.below*dist)return false;return true;}
 // v11.229 (the senses): only prey it notices — seen in the light there is, or felt moving (notices); v11.228 (RISK): only prey it dares at its need (thr: the hunger it hunts past — huntAt, the trap's reflex, a resting hunter's ECO.hungry), the nearest by
 // distance × (1 + risk); the player weighed as any body is (to v11.227 at 0.7 of its distance)
 function findPrey(c,R,thr){
@@ -543,7 +543,8 @@ function chaseStam(c,dt){const S=STAMINA[cladeOf(c)]||STAMINA.slowbloods;c.stam=
 // HINGE.chase s, or that HINGE.misses strikes have missed — it closes and strikes, or lets the prey go
 // v11.NNN: the eight seconds are since it last gained HINGE.gain m on its prey. At the speeds of their new bodies a hose comes up on a darter by 0.6 m/s and has 7 to 9 m to make up: it was let go
 // with two metres to go, in 3 of 16 starts (the person, 1 January 2027: "The slower hunting sounds perfect … As long as the prey can't get away, we're good")
-const HINGE={chase:8,misses:2,gain:1};
+// press: when it has gained no metre for so many seconds it leaves out the glide between its strokes until it has (burstK). A darter in fright goes at 3.1 m/s and a hose, stroke and glide, at 3.2: it followed one for twenty seconds and sixty metres
+const HINGE={chase:8,misses:2,gain:1,press:1};
 // The den (DEN; PLANET: "dens in the rock"; Earth: the lobster's and the crayfish's den, kept for weeks and run to): a hingeshell that rests in cover
 // (DEFS.dens) keeps the first cover it finds as its den and goes back to it to rest while it is within DEN.r m (past that, the next cover it finds); a
 // grazer with a den bolts for it at a threat it cannot freeze out when the den is within DEN.flee m and not toward the threat, and clamps in it; in its
@@ -567,6 +568,7 @@ const HOOK={climb:1,give:120,step:[6,20],hang:[5,14],
   far:16,by:0.5, // m off as far as it looks, and by how much at a time
   lean:0.78, // the most a face may look up (the up part of its normal): one that is less steep is a floor, and nothing passes under it there
   off:0.3, // m its middle lies off the rock: its belly nearly on it (the legs' `floor`, creatures_spec.js)
+  out:0.15,up:0.7, // what it will spring at from there: how far out from the rock, and how far up, as shares of the way to it
   wide:0.9}; // m up, down and to either side the rock must still be there, three of the four
 const PER_F=V3(),PER_E=V3(),PER_Q=V3(),PER_W=V3(),PER_O=V3(),PER_N=V3();
 // a face near (x, z) for it to lie on: where its middle goes into p, the way the face looks into n. Only the cell's own solids are asked, and nothing is drawn
@@ -782,9 +784,12 @@ const PL_COV={v:0,t:-1};
 function weedAt(x,z){const ch=chunkAt(x,z);if(!ch)return 0;const h=ch.h(x,z),f=ch.f(x,z);return envW(STATION.canopy.env,h,0,f)*reefWood(h,f,x,z);} // v11.447: and no stalks stand where a reef does well
 function coverOf(o){if(o===player){if(t-PL_COV.t>1){PL_COV.t=t;PL_COV.v=weedAt(player.pos.x,player.pos.z);}return PL_COV.v;}
   if(!(t-o.covT<=1)){o.covT=t;o.cov=o.den&&inDen(o)?1:weedAt(o.pos.x,o.pos.z);}return o.cov;} // v11.232: in its den, covered (DEN)
+// v11.NNN: the trap in its sand and the hook flat to its rock are as hard to make out as any buried thing, until they strike. To v11.499 fish saw a trap that had not moved from five metres and kept off it, half a
+// metre further than it looked for them: of sixteen darters sent to and fro over one for a minute none was ever struck at
+function inPlace(o){return o.state==='sit'&&(o.def.role==='trap'||o.perch!==null);}
 function sightOf(d,vy,o,dist){const E=d.eye;if(!E)return 0;if(o!==player&&o.inkT>INK.cool-INK.hide)return 0; /* v11.230: in its own ink cloud (INK) */const ty=o.pos.y;let lg=CK.lg0+Math.min(0,ty-TIDE)/LIGHT_P.dec;const el=(ty-vy)/(dist||1);if(el>0)lg+=SENSE.sil*el;
   let k=smooth(E[0],E[1],lg);if(k<=0)return 0;k*=lerp(Math.min(1,SENSE.still+SENSE.big*(o===player?(player.clade?player.clade.size:1.8):o.def.size)),1,smooth(0,SENSE.move,o.vel.length()));
-  k*=1-SENSE.crypt*(o===player?0:o.sink<1?1:o.crypt);k*=1-SENSE.cover*coverOf(o);return k;}
+  k*=1-SENSE.crypt*(o===player?0:o.sink<1||inPlace(o)?1:o.crypt);k*=1-SENSE.cover*coverOf(o);return k;}
 function hearOf(d,o){const k=d.lat;if(!k)return 0;const v=o.vel.length();if(v<=SENSE.lat[0])return 0;const os=o===player?(player.clade?player.clade.size:1.8):o.def.size;
   return k*d.size*smooth(SENSE.lat[0],SENSE.lat[1],v)*clamp(Math.sqrt(os/d.size),SENSE.latSize[0],SENSE.latSize[1]);}
 // does an animal of def d at height vy notice o, dist away, within a reach R its eyes are asked for: seen, or felt
@@ -803,7 +808,7 @@ const FREEZE={bolt:3};
 // Burst and coast (PLANET, hingeshells: paddles in a metachronal wave; nothing they do is a steady swim): a hunter or wanderer
 // with d.burst {on, off} runs its speed and accel on a duty cycle — full for `on` seconds, then a coast for `off` where it only
 // holds a third of the speed with little steering. The anim sees the speed pulse, so the flaps beat and rest with it.
-function burstK(c,dt){const b=c.def.burst;if(!b)return 1;c.burstT-=dt;if(c.burstT<=-b.off)c.burstT=b.on;return c.burstT>0?1:0.3;}
+function burstK(c,dt){const b=c.def.burst;if(!b||c.def.hinge&&c.state==='chase'&&c.chaseT>HINGE.press)return 1;c.burstT-=dt;if(c.burstT<=-b.off)c.burstT=b.on;return c.burstT>0?1:0.3;}
 // Reach against contact (v11.31.1, analysis_review 2). `reach` in DEFS is centre-to-centre, and the comment there has always said it
 // must exceed the contact distance of the two bodies — but it did not: measured off the hit capsules, 44 of the 52 predator/prey
 // pairs had a reach shorter than the distance the two shapes force (basker 4.6 against 8.1 of body to the player, abyssal 10
@@ -872,6 +877,8 @@ function pivots(c,tg,tpos,dist,dt){const d=c.def,W=d.strike?wpnWired(c):null,pt=
 // the commit (v11.92; v11.184): the lunge locked on the point aimed, its least gap to the skin reset; a lunge from a hover (the pivot) starts where the nose points
 function commit(c,tg){const d=c.def;c.commitT=STRIKE.dur;c.gapMin=1e9;c.chaseT=0;c.pivotT=0;aimAt(c,tg,c.lungeP||(c.lungeP=V3()),true);c.st.strike=1;
   const v=c.vel.length();if(v<d.speed*0.5){T3.set(0,0,1).applyQuaternion(c.g.quaternion);c.vel.copy(T3).multiplyScalar(v);}}
+// is it in front of the mouth, not under the head or beside it (v11.NNN)
+function atFront(c,p){const g=gripOf(c);if(!g)return true;const m=localToWorld(c,g.at,T4),f=T3.set(0,0,1).applyQuaternion(c.g.quaternion);return (p.x-m.x)*f.x+(p.y-m.y)*f.y+(p.z-m.z)*f.z>0;}
 function updateHunter(c,dt){
   const d=c.def;
   if(hungerTick(c,dt))return;
@@ -897,12 +904,13 @@ function updateHunter(c,dt){
       // the strike (PLANET, hingeshells; the platebacks' bite): in range, the tell first — it slows, cocks and turns to the prey —
       // then a burst at the prey with the strike pose on, the bite landing once if it gets within reach; then the cooldown
       const S=d.strike,W=wpnWired(c);c.biteT-=dt; // W (v11.NNN, weapons.js): its weapon as it is drawn — it strikes with that, and what is below for the rest is not asked
-      if(W&&c.strikeT>0){c.st.strike=1;if(W.ph!==3||c.strikeT>dt)c.strikeT-=dt;c.face=c.strikeP;seekTurn(c,c.strikeP,S.speed,dt,4,STRIKE.steer);if(c.strikeT<=0){c.face=null;if(!c.bit)missed(c,tg);else c.biteT=d.biteCD||1.5;}} // the rush runs until the claws have shut (weaponsStep): on the prey (c.bit) or on water
+      if(W&&c.strikeT>0){c.st.strike=1;if(W.ph!==3||c.strikeT>dt)c.strikeT-=dt;c.face=c.strikeP;if(W.style==='plates'&&!c.bit){if(c.strikeT>S.dur*0.4+WPN.rush)wpnAim(c,W,tg,S.speed,c.strikeP);if(headOn(c,tpos)&&mouthGap(c,tg)<c.vel.length()*STRIKE.home*1.5)c.face=tpos;} /* v11.NNN: a small mouth and nothing else to strike with (the relict's): it is kept on the prey for the first of the rush, as a point is, and turned onto it as it comes, as a lunge's */seekTurn(c,c.strikeP,S.speed,dt,4,STRIKE.steer);if(c.strikeT<=0){c.face=null;if(!c.bit)missed(c,tg);else c.biteT=d.biteCD||1.5;}} // the rush runs until the claws have shut (weaponsStep): on the prey (c.bit) or on water
       else if(c.strikeT>0){c.strikeT-=dt;c.st.strike=1;c.face=c.strikeP;seekTurn(c,c.strikeP,S.speed,dt,4,STRIKE.steer);if(!c.bit&&landsOn(c,tg)){c.bit=true;c.face=null;landBite(c,tg);}if(c.strikeT<=0){c.face=null;if(!c.bit)missed(c,tg);else c.biteT=d.biteCD||1.5;c.grab=null;}} // the strike is the commit (v11.92): a burst at the point aimed, the steering low (updateCreatures, STRIKE.steer), the bite on contact (landsOn); none by its end is a miss
       else if(c.tellT>0){c.tellT-=dt;c.st.tell=Math.min(1,c.st.tell+dt/S.tell*1.5);c.vel.multiplyScalar(1-3*dt);c.face=W&&W.side>0?wpnLine(c,W,tg,S.speed,dt):tpos;if(c.tellT<=0){c.strikeT=S.dur+(W?WPN.rush:0);c.bit=false;c.face=null;if(W){wpnAim(c,W,tg,S.speed,c.strikeP||(c.strikeP=V3()));const v=c.vel.length();if(v<d.speed*0.5){T3.set(0,0,1).applyQuaternion(c.g.quaternion);c.vel.copy(T3).multiplyScalar(v);} /* as a lunge does (commit): from a hover it starts where the nose points, not backwards */}else aimAt(c,tg,c.strikeP||(c.strikeP=V3()));}}
       else if(pivots(c,tg,tpos,dist,dt))c.grab=null; // a slow prey beside it: it stops and turns (v11.184, PIVOT)
       else{const k=burstK(c,dt)*chaseK,near=dist<reachOf(c,tg)*(S.range||1.6)&&(!W||wpnRuns(c,W,tg,S)&&wpnRoom(c,W,tg,S)),pt=W&&W.side>0&&near?wpnAim(c,W,tg,S.speed,c.strikeP||(c.strikeP=V3()),S.tell):null;if(!pt)aimAt(c,tg,T2);seekTurn(c,pt||T2,d.speed*k,dt,2.2*k);c.grab=null; // pt: a point is brought to bear before it is cocked
-        if(near&&c.biteT<=0&&ahead(c,pt||tpos,pt?WPN.line:STRIKE.face)){c.tellT=S.tell;c.st.tell=0;c.chaseT=0;if(W)wpnBegin(c,S.tell);}}
+        if(near&&W&&W.head&&!atFront(c,tpos))c.pivotT=-PIVOT.out; /* v11.NNN: behind its mouth, where no rush brings that to it: out on its heading, and round */
+        else if(near&&c.biteT<=0&&ahead(c,pt||tpos,pt?WPN.line:STRIKE.face)){c.tellT=S.tell;c.st.tell=0;c.chaseT=0;if(W)wpnBegin(c,S.tell);}}
       if(c.strikeT>0)c.grab=(c.b.rigs&&dist<armReach(c,tg,1.3))?tg:null;
     }
     else{
@@ -942,12 +950,20 @@ function updateHunter(c,dt){
 // Sit and strike (the trap, the stone): buried or lying on its floor, it never moves. Prey within `radius` starts the tell — the
 // eyestalks rise, it swivels to face the prey — then the strike: the arms unfold or the jaw drops, and anything within reach
 // takes the bite. Then it settles for `cool` seconds. A sitting one is as heavy as a rock for contact (updateCreatures).
+// It waits for what will come within its claws (v11.NNN): the nearest that the prey, going as it goes now, will be to it while it can stay cocked. It began on anything within `detect`, and with a reach of two metres
+// where it had three it shut on water nine times in ten, and lay there for three seconds after with its back out of the sand
+function comesIn(c,tg,T){const p=tg===player?player.pos:tg.pos,v=tg===player?player.vel:tg.vel,x=p.x-c.pos.x,y=p.y-c.pos.y,z=p.z-c.pos.z,vv=v.x*v.x+v.y*v.y+v.z*v.z,k=vv>1e-4?clamp(-(x*v.x+y*v.y+z*v.z)/vv,0,T):0;return len3(x+v.x*k,y+v.y*k,z+v.z*k)<reachOf(c,tg)+(c.def.spring||0)*SPRING.hope;}
+// v11.NNN: a trap with folded claws is smaller than it was and comes up out of the sand at what it is after (`spring`: no further than that from its place, and no nearer than its claws want), then goes back down into the same
+// hole. A stargazer's and a mantis shrimp's way. vel is the whole of it: the step moves it and the ground stops it
+const SPRING={v:5,near:0.7,back:0.8,hope:0.5}; // hope: it tries for what would pass within its reach and that much of its leap
+function springAt(c,tg){const p=tg===player?player.pos:tg.pos,x=p.x-c.pos.x,y=p.y-c.pos.y,z=p.z-c.pos.z,D=len3(x,y,z)||1,g=D-reachOf(c,tg)*SPRING.near;if(g>0&&c.pos.distanceTo(c.home)<c.def.spring)c.vel.set(x,Math.max(y,0),z).multiplyScalar(SPRING.v*Math.min(1,g*4)/D);}
+function sinkBack(c){const D=c.pos.distanceTo(c.home);if(D>0.02)c.vel.copy(c.home).sub(c.pos).multiplyScalar(Math.min(SPRING.back,D*6)/D);}
 function updateTrap(c,dt){
-  const d=c.def,S=d.strike;c.vel.set(0,0,0);c.cool-=dt;
-  const W=wpnWired(c);if(W&&c.strikeT>0){c.st.strike=1;const tg=c.target;if(W.ph!==3||c.strikeT>dt)c.strikeT-=dt;if(tg&&W.ph<3)c.face=tg===player?player.pos:tg.pos;if(c.bit||c.strikeT<=0){if(!c.bit&&tg)missed(c,tg);c.strikeT=0;c.cool=d.cool||2;c.face=null;if(!c.hold)c.target=null;c.state='sit';}return;} // v11.NNN (weapons.js): cocked until what it is after is in the way of its claws, and then they shut
+  const d=c.def,S=d.strike,W=wpnWired(c);if(!(d.spring&&c.strikeT>0&&W&&W.ph===3))c.vel.set(0,0,0); /* on its way as they shut, as they were timed by (meetsNow) */if(d.spring&&c.cool>0&&!(c.tellT>0||c.strikeT>0))sinkBack(c);c.cool-=dt;
+  if(W&&c.strikeT>0){c.st.strike=1;const tg=c.target;if(W.ph!==3||c.strikeT>dt)c.strikeT-=dt;if(tg&&W.ph<3){c.face=tg===player?player.pos:tg.pos;if(d.spring)springAt(c,tg);}if(c.bit||c.strikeT<=0){if(!c.bit&&tg)missed(c,tg);c.strikeT=0;c.cool=d.cool||2;c.face=null;if(!c.hold)c.target=null;c.state='sit';}return;} // v11.NNN (weapons.js): cocked until what it is after is in the way of its claws, and then they shut
   if(c.strikeT>0){c.strikeT-=dt;c.st.strike=1;const tg=c.target;if(tg&&!c.bit){const tpos=tg===player?player.pos:tg.pos;if((tg===player||tg.alive)&&landsOn(c,tg)){c.bit=true;landBite(c,tg);}}if(c.strikeT<=0){if(!c.bit&&tg)missed(c,tg);c.cool=d.cool||2;c.face=null;if(!c.hold)c.target=null;c.state='sit';}return;} // v11.31: the target stays while it is held
   if(c.tellT>0){c.tellT-=dt;c.st.tell=Math.min(1,c.st.tell+dt/S.tell*1.5);const tg=c.target;if(tg)c.face=tg===player?player.pos:tg.pos;if(c.tellT<=0){c.strikeT=W?S.dur+WPN.fold.wait:S.dur;c.bit=false;}return;}
-  c.scanT-=dt;if(hungerTick(c,dt))return;if(c.scanT<=0){c.scanT=0.25;c.awake=awakeC(c);const thr=ECO.hungry*0.4+0.5*REST.k*(1-c.awake);if(c.cool<=0&&c.hunger>thr){const tg=findPrey(c,undefined,thr);if(tg){c.target=tg;c.tellT=S.tell;c.st.tell=0;c.state='strike';if(W)wpnBegin(c,S.tell);POP.chases++;}}} // a trap strikes at most things (a reflex), but not on a full stomach; v11.228: readier in its hours (half a hunter's rise out of them), and at what it dares
+  c.scanT-=dt;if(hungerTick(c,dt))return;if(c.scanT<=0){c.scanT=0.25;c.awake=awakeC(c);const thr=ECO.hungry*0.4+0.5*REST.k*(1-c.awake);if(c.cool<=0&&c.hunger>thr){const tg=findPrey(c,undefined,thr);if(tg&&comesIn(c,tg,S.tell+S.dur+(W?WPN.fold.wait:0))){c.target=tg;c.tellT=S.tell;c.st.tell=0;c.state='strike';if(d.spring)c.home.copy(c.pos);if(W)wpnBegin(c,S.tell);POP.chases++;}}} // a trap strikes at most things (a reflex), but not on a full stomach; v11.228: readier in its hours (half a hunter's rise out of them), and at what it dares
 }
 // The watcher (PLANET: a curious omnivore that never attacks and never flees far): wanders the floor; within `detect` of the
 // player it walks up to a standoff of `stand` and holds there facing the player, following if they move, backing off if they
@@ -1343,7 +1359,7 @@ function updateCreatures(dt0){
     c.pos.x=worldX(c.pos.x,12);c.pos.z=worldZ(c.pos.z,12);
     if(!d.noOrient){const sh=c.shook||0;if(sh){_q.setFromAxisAngle(UP,-sh);c.g.quaternion.multiply(_q);c.shook=0;} // the shake (v11.93, combat.js holderWork): last frame's head yaw taken off before the facing is steered, and this frame's put on after — a yaw about the body's own up, composed on the facing, never fought by it
       if(c.perch!==null&&c.state==='sit'){c.lay=0;perchPose(c,1-Math.exp(-3*dt));}else if(lies(c,fh))layDown(c,dt);
-      else if((c.lay=0,c.face)&&!(c.commitT>0||c.strikeT>0)){_m.lookAt(c.face,c.pos,UP);_q.setFromRotationMatrix(_m);const r=(d.turn||2)*(c.turnK||1)*dt;turnTo(c.g.quaternion,_q,r*(c.pivotT>0?PIVOT.rate:2),r*TURN_CAP);}
+      else if((c.lay=0,c.face)&&!(c.commitT>0||c.strikeT>0&&!(d.role==='trap'&&c.wpn!==null&&c.wpn.ph<3))){ /* v11.NNN: cocked, a trap goes on turning to what is coming to it; it kept the way it had at the end of its tell, and what passed over was behind its claws as they shut */ _m.lookAt(c.face,c.pos,UP);_q.setFromRotationMatrix(_m);const r=(d.turn||2)*(c.turnK||1)*dt;turnTo(c.g.quaternion,_q,r*(c.pivotT>0?PIVOT.rate:2),r*TURN_CAP);}
       else if(c.face&&(c.face.x-c.pos.x)*c.vel.x+(c.face.y-c.pos.y)*c.vel.y+(c.face.z-c.pos.z)*c.vel.z>0){_m.lookAt(c.face,c.pos,UP);_q.setFromRotationMatrix(_m);const r=(d.turn||2)*(c.turnK||1)*TURN_STRIKE*dt;turnTo(c.g.quaternion,_q,r,r*0.5);} // in a strike the head snaps to the point (TURN_STRIKE, v11.92): the mouth dips to a prey under it — until the body is past it (v11.481: to v11.480 the head swung back after the point it had missed, a lash's right round, and whipped forward again when the strike was over) // turning to a thing (the tell, the watcher's stare)
       else if(c.vel.lengthSq()>0.02&&!c.clasp&&!(c.stun>0)&&!(c.hold&&T2.set(0,0,1).applyQuaternion(c.g.quaternion).dot(c.vel)<0)){T2.copy(c.pos).add(c.vel);_m.lookAt(T2,c.pos,UP);_q.setFromRotationMatrix(_m);const r=(d.turn||2)*(c.turnK||1)*(c.hold?kgOf(c)/(kgOf(c)+kgOf(c.hold.b)):1)*dt,st=c.turnedF===frameNo,s=d.top?clamp(c.vel.length()/d.top,TURN_MIN,1):1;turnTo(c.g.quaternion,_q,r*(st?TURN_FACE:s),r*(st?TURN_CAP:s));} // v11.92: a body steered by seekTurn already turns its velocity at its rate, so its facing follows the velocity TURN_FACE times faster (it points where it goes; the lunge's low steering is seekTurn's); holding, the pair turns by the holder's share of its mass // v11.92: in the committed lunge the steering is STRIKE.steer of the rate (it overshoots a dodge); holding, the pair turns by the holder's share of its mass; and one that hauls what it holds backwards keeps its face to it (v11.486: it would come about to look where it went); and one knocked senseless goes the way it lay (v11.NNN: thrown by a blow, it came about in a quarter of a second to look where it was going) // v11.71: d.turn is the rate at the top speed (derive); a turn is speed over a radius that goes as the length, so an ambling body comes round at its pace's share of it, floored at TURN_MIN
       const sy=c.shakeYaw||(Math.abs(sh)>0.004?sh*Math.exp(-3*dt):0);if(sy){_q.setFromAxisAngle(UP,sy);c.g.quaternion.multiply(_q);c.shook=sy;}} // v11.481: what is left of the shake when it lets go dies away (it was dropped in a frame)
