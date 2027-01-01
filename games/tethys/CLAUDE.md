@@ -13,7 +13,7 @@ jetter), the **needle** (a slowblood) and the **scuttle** (a hingeshell that wal
 cdnjs (its module build since v11.215, copied onto the global `THREE`), the game itself no module, no framework; the one library is `@wb/core`. Old-school low-poly: boxes, lathes and spheres, flat shading
 (the bodies, the plants, the sea and loose rock; **the ground alone is smooth**, v11.400 and v11.435, at the person's word, ROCKS.md),
 countershaded vertex colours; the fog is the look. Text in the game: minimal, lowercase, letterspaced serif, only when needed. 1 unit = 1 m; the
-player is the size its species is (the arrow 2 m long, the scuttle 1.4 m).
+player is the size its species is (the arrow 1.8 m long, the scuttle 1.4 m).
 
 **The rule (the person, 3 Dec 2026; `TETHYS.md`): Tethys has Earth's physics and differs from Earth only in the givens `TETHYS.md` lists —
 anything not on the list is Earth's.** It sharpens 8 Sep's "the island is fully believable from its logic — no biomes, no magic, even for
@@ -153,6 +153,7 @@ dist.js; `archive/` old docs kept whole; `parked/` code kept out of the game, un
 | parts.js | the geometry kit `part`/`merge`, arm rigs and poses, `swimClock`, LOD bakes, the build tape |
 | grow.js | the flora grammar: bauplans, `pigment(h,line)`, `species()`, `VPULL` |
 | creatures_builders.js · creatures_spec.js | `PAL` and the part kit · the spec compiler: cores, the spine (`SPINE`, v11.246), `PARTS`, `compile`, `validate`, `derive`, `coatFor`, `SPECS` |
+| longback.js | the long body of links in one skin (the eel, v11.NNN): the core `longback`, its mouth `wedges` and its tail `lashes` as the spec calls them; how it bends; `lkLay`, a body laid in a fixed pose; and the hole it rests in and hunts from (`LKH`, `BEHAVIOUR.md` §2b) |
 | flora.js · reef.js | the species, rocks, big structures and `FLORA` · the sessile structures appended to it |
 | block.js | the reef's big shapes (v11.438, `CORAL.md`): a block built by its seed, a cell's blocks as one mesh, the bodies they stop; where they stand and what they do to the ground is world.js `RB`, `rbBed`, `rbAt`; the old ring is `rbHall` and `rbRingBuild`; a shape's colour is its stand's, `rbTone` of world.js `reefHue` (v11.443, `CORAL.md` "The colours"). **`sample()` knows the blocks only while a cell is built** (`RB_OFF`, v11.447: they cost a hundred times the ground): elsewhere ask under `rbOn` |
 | rim.js | the reef's rims (v11.440, `CORAL.md`): where an edge is, the lip that grows out over it, the slabs that broke off it, their shade; `reefFind` finds a cell's shapes a square at a time, and `reefWarm` all that they lean on before (v11.447) |

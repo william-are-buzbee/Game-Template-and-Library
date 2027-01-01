@@ -19,7 +19,7 @@ const PAL={
   gleaner:{top:[0.375,0.36,0.285],belly:[0.52,0.50,0.41],shell:[0.565,0.54,0.44],band:[0.20,0.185,0.145],arm:[0.395,0.38,0.305],mouth:[0.06,0.055,0.045],claw:[0.19,0.17,0.145],eye:EYE_C}, // v11.NNN: a reef's greys and olives, its bone a little paler
   quill:{shell:[0.375,0.345,0.215],band:[0.13,0.115,0.07],flesh:[0.28,0.365,0.305],belly:[0.42,0.475,0.40],arm:[0.285,0.37,0.31],mouth:[0.055,0.07,0.06],eye:EYE_C}, // v11.227: the weed's olive — a stalk among stalks; v11.NNN: with the seam for its darker line
   hoop:{top:[0.20,0.23,0.26],belly:[0.66,0.64,0.58],mouth:[0.10,0.08,0.08],band:[0.14,0.13,0.14],plate:[0.24,0.26,0.28],eye:EYE_C}, // v11.227: open water's slate over a pale belly, the iron's rust in the dark of the mouth
-  eel:{top:[0.20,0.28,0.14],belly:[0.55,0.60,0.40],fin:[0.32,0.42,0.18],mouth:[0.06,0.04,0.04],band:[0.30,0.15,0.09],eye:EYE_C},
+  eel:{top:[0.215,0.240,0.245],plate:[0.285,0.300,0.290],ridge:[0.182,0.204,0.210],belly:[0.47,0.455,0.395],dark:[0.088,0.092,0.100],seam:[0.170,0.122,0.100],fin:[0.300,0.312,0.298],jaw:[0.34,0.29,0.24],mouth:[0.045,0.03,0.028],band:[0.285,0.108,0.085],eye:EYE_C}, // slate (the person, 1 January 2027, of the eel's third sheet); plate its flanks, ridge the line of its back, dark its marks, seam between its plates (longback.js lkCoat)
   lurker:{top:[0.34,0.38,0.40],belly:[0.5,0.52,0.52],ridge:[0.26,0.30,0.32],mouth:[0.05,0.06,0.07],eye:EYE_C},
   abyss:{top:[0.05,0.06,0.09],belly:[0.22,0.25,0.28],mouth:[0.06,0.04,0.04],band:[0.24,0.10,0.08],plate:[0.04,0.05,0.07],eye:EYE_C},
   glim:{top:[0.62,0.72,0.72],belly:[0.84,0.88,0.86],flank:[0.55,0.95],mouth:[0.06,0.04,0.04],band:[0.30,0.15,0.10],eye:EYE_C},
@@ -110,7 +110,7 @@ function catchArms(g,pal,col,o){const A=o.len*0.489,B=o.len-A,L=[A,B,o.hand],w0=
     segd.push({parts:[limb([[-w1*0.04,w1*0.9],[B*0.38,(w1+(w2-w1)*0.38)*1.24],[B,w2]],true)],chain:c,k:1});
     segd.push({parts:[leaf(1)].concat(teeth(1)),chain:c,k:3},{parts:[leaf(-1)].concat(teeth(-1)),chain:c,k:4});
     chains.push(c);}
-  const rig=makeRig(segd,o.mat||MAT,chains);rig.hold=1;catchPose(rig,0,0);rigRest(rig);g.add(rig.mesh);return rig;} // hold: folded, an arm with an elbow goes with the body when it jumps; it has no way to trail
+  const rig=makeRig(segd,o.mat||MAT,chains);rig.hold=1;catchPose(rig,0,0,0);rigRest(rig);g.add(rig.mesh);return rig;} // hold: folded, an arm with an elbow goes with the body when it jumps; it has no way to trail
 // The blades (v11.NNN): a small ring of six, each a low spike with its back to the lip, round a throat in the snout's own end; their points stand a third of the
 // mouth apart. far: a dark end, no more
 function bladeMouth(P,pal,y,z,R,far){const at=(a,r,d)=>[Math.sin(a)*r,y+Math.cos(a)*r,z+d],n=6;

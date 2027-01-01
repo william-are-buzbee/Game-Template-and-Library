@@ -8,7 +8,7 @@ const fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..');
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
-js+='\nglobal.__rs={CK,REST,DEFS,awakeOf,bodyClear,solidPush,spawn,removeCreature,creatures,schools,holds,releaseHold,dropTarget,player,choose,V3,groundAt,cellOf,chunkAt,mulberry,camera,camFrame,kill,'
+js+='\nglobal.__rs={lkOf,LKH,CK,REST,DEFS,awakeOf,bodyClear,solidPush,spawn,removeCreature,creatures,schools,holds,releaseHold,dropTarget,player,choose,V3,groundAt,cellOf,chunkAt,mulberry,camera,camFrame,kill,'
   +'updateCreatures,updateSchools,updatePlayer,finishPlayer,updateStates,get bodies(){return bodies;},get mode(){return mode;},at(x,y,z){player.pos.set(x,y,z);cellsAround();},get t(){return t;},setT(v){t=v;},'
   +'setClock(h){clockH=h;TIDE=tideAt(h);clockTick();}};';
 const tmp=path.join(require('os').tmpdir(),'tethys_rest_'+process.pid+'.js');fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
@@ -77,12 +77,31 @@ for(const k of kinds.filter(k=>D[k].rest==='bury')){const d=D[k],was=d.clear,H=h
 // ---- at work: walking a slope, eating on it ----
 console.log('at work');
 {const SP=places(SITES.slope,0.25,0.6);clearAll();X.setClock(18);
-  for(const k of ['plough','scuttle','wedge']){const d=D[k];let n=0,sum=0,worst=0,fed=0;for(const [x,z] of SP){clearAll();const g=X.groundAt(x,z),c=X.spawn(X.chunkAt(x,z),k,X.V3(x,g+X.bodyClear(d),z),Math.random,{ent:-1});c.hunger=0;c.soft=false;c.moultT=0;c.home.copy(c.pos);
-      for(let i=0;i<240;i++){P.pos.set(x,g+20,z);P.vel.set(0,0,0);P.hunger=0;c.hunger=0;c.state='wander';c.wander.set(x+12,X.groundAt(x+12,z)-2,z);c.wanderT=9;step();if(i>90&&c.grounded){const o=lieOf(c).off;n++;sum+=o;worst=Math.max(worst,o);if(c.dip!==0)fed++;}}}
-    check(n>200&&sum/n<4&&worst<12,'a '+k+' walking a slope keeps its belly to it: '+f1(sum/n)+'° off it on the mean, '+f1(worst)+'° at most ('+n+' steps on the ground, its head down to feed in '+fed+')');}
+  for(const k of ['plough','scuttle','wedge']){const d=D[k];let n=0,sum=0,worst=0,fed=0;const each=[];for(let r=0;r<5;r++){let m=0,a=0;for(const [x,z] of SP){clearAll();const g=X.groundAt(x,z),c=X.spawn(X.chunkAt(x,z),k,X.V3(x,g+X.bodyClear(d),z),Math.random,{ent:-1});c.hunger=0;c.soft=false;c.moultT=0;c.home.copy(c.pos);
+      for(let i=0;i<240;i++){P.pos.set(x,g+20,z);P.vel.set(0,0,0);P.hunger=0;c.hunger=0;c.state='wander';c.wander.set(x+12,X.groundAt(x+12,z)-2,z);c.wanderT=9;step();if(i>90&&c.grounded){const o=lieOf(c).off;n++;sum+=o;m++;a+=o;worst=Math.max(worst,o);if(c.dip!==0)fed++;}}}each.push(m?a/m:0);}
+    check(n>1000&&sum/n<4&&worst<12,'a '+k+' walking a slope keeps its belly to it: '+f1(sum/n)+'° off it on the mean of five times '+SP.length+' of them ('+each.map(f1).join(', ')+'), '+f1(worst)+'° at most ('+n+' steps on the ground, its head down to feed in '+fed+')');}
   {const d=D.scuttle,[x,z]=SP[0],g=X.groundAt(x,z);clearAll();const v=X.spawn(X.chunkAt(x,z),'grazer',X.V3(x,g+0.8,z),Math.random,{ent:-1});X.kill(v,null,false);const c=X.spawn(X.chunkAt(x,z),'scuttle',X.V3(x+2,X.groundAt(x+2,z)+0.4,z),Math.random,{ent:-1});c.soft=false;c.moultT=0;let ate=0,off=0;
     for(let i=0;i<600;i++){P.pos.set(x,g+20,z);P.vel.set(0,0,0);P.hunger=0;c.hunger=0.9;step();if(c.face&&c.scav&&c.vel.length()<0.1&&c.grounded&&i>400){ate++;off=Math.max(off,lieOf(c).off);}}
     check(ate>30&&off<6,'a scuttle eating at a carcass stands on the ground it eats on: '+f1(off)+'° off it at most in '+ate+' steps');}}
+
+// ---- the hole (v11.NNN, longback.js LKH): an eel at its hours of rest, where the ledger puts one: a gap among what stands there, backed into; what passes its door taken from it, and back; and out of it at dusk ----
+console.log('the hole');
+{const day=H=>{for(let h=0;h<90;h+=0.5){X.setClock(h);if(X.CK.sun>0.3&&X.awakeOf(D.eel)<X.REST.on-0.02)return;}},spots=[],clear=(x,y,z)=>{F.set(x,y,z);U.set(x,y,z);X.solidPush(U,0.1,null,null,true);return F.distanceTo(U);};
+  for(const at of ['arena','rock','flank','lagoon','weed','wood','lee','shelf']){if(spots.length>2)break;X.at(PL[at][0],-20,PL[at][1]);const e=X.creatures.filter(c=>c.kind==='eel'&&Math.hypot(c.pos.x-PL[at][0],c.pos.z-PL[at][1])<330&&!spots.some(p=>p.distanceTo(c.pos)<30))[0];if(e)spots.push(e.pos.clone());}
+  let laid=0,took=0,back=0,off=0,wide=0,low=9,rock=0,far=0;const say=[],V=[],J=[],q99=L=>L.slice().sort((a,b)=>a-b)[Math.floor(L.length*0.99)];
+  for(const p of spots){day();X.at(p.x,p.y,p.z);clearAll();const c=X.spawn(X.chunkAt(p.x,p.z),'eel',p,Math.random,{ent:-1}),q=X.lkOf(c),s=c.g.scale.x,n=q.n*3;c.soft=false;c.moultT=0;let was=null,o=null,i=0;
+    const go=(k,h,end)=>{for(i=0;i<60*k;i++){P.dead=true;P.pos.set(c.pos.x+5,c.pos.y+6,c.pos.z);P.vel.set(0,0,0);for(const e of X.creatures)e.hunger=e===c?h:0;step();const Q=q.pts;if(was&&c.lod===0&&c.coil>2){let v=0;for(let m=0;m<=n;m+=3)v=Math.max(v,Math.hypot(Q[m]-was[m],Q[m+1]-was[m+1],Q[m+2]-was[m+2])/dt);V.push(v);}was=Q.slice();if(end())return true;}return false;};
+    go(1,0,()=>false);if(!go(90,0,()=>c.coil===4&&i>120))continue;go(2,0,()=>false);laid++;say.push(Math.round(c.pos.distanceTo(p))+' m off'); // laid: how it lies
+    for(let m=0;m<=n;m+=3){wide=Math.max(wide,Math.hypot(q.pts[m]-c.pos.x,q.pts[m+2]-c.pos.z)/s);low=Math.min(low,q.pts[m+1]-X.groundAt(q.pts[m],q.pts[m+2]));rock=Math.max(rock,clear(q.pts[m],q.pts[m+1],q.pts[m+2]));}
+    const den=c.pos.clone(),a=c.door;o=X.spawn(X.chunkAt(p.x,p.z),'darter',X.V3(den.x+Math.sin(a)*3.2,den.y+0.3,den.z+Math.cos(a)*3.2),Math.random,{ent:-1});o.soft=false;o.school={pos:o.pos.clone(),home:o.pos.clone(),target:o.pos.clone(),t:99,chunk:o.chunk,members:[o],threat:null,scanT:99,awake:1,rest:false,by:null};X.schools.push(o.school);c.cool=0;
+    if(go(40,0.6,()=>{if(o.alive){const u=(i*dt*1.5)%8-4,X1=Math.sin(c.door),Z1=Math.cos(c.door);o.vel.set(Z1*1.5,0,-X1*1.5);o.pos.set(den.x+X1*2.2+Z1*u,den.y+0.3,den.z+Z1*2.2-X1*u);}far=Math.max(far,c.pos.distanceTo(den)/s);return !o.alive;}))took++;
+    if(go(15,0,()=>{far=Math.max(far,c.pos.distanceTo(den)/s);return c.state==='rest'&&c.coil===4;}))back++;
+    X.setClock(wakes('eel'));if(go(30,0,()=>{const Q=q.pts;let sharp=0;if(c.coil>0)for(let m=6;m<=n;m+=3){F.set(Q[m-3]-Q[m-6],Q[m-2]-Q[m-5],Q[m-1]-Q[m-4]);U.set(Q[m]-Q[m-3],Q[m+1]-Q[m-2],Q[m+2]-Q[m-1]);sharp=Math.max(sharp,Math.acos(cl(F.dot(U)/Math.sqrt(F.lengthSq()*U.lengthSq())))*DEG);}if(c.coil>0)J.push(sharp);return c.coil===0&&c.pos.distanceTo(den)>9;}))off++;}
+  check(spots.length>=2&&laid===spots.length,'of '+spots.length+' eels put where the ledger had one, '+laid+' lie in a gap they found, backed in: '+say.join(', '));
+  check(wide<2.4&&low>0.1&&rock<0.12,'all of it within '+f2(wide)+' m of its face (at its own scale; it is 7 m long), its backbone '+f2(low)+' m off the ground at the least and '+f2(rock)+' m into the rock at most');
+  check(took===laid&&back===laid&&far<6,'and take what swims past 2.2 m before their door at 1.5 m/s ('+took+'), no further out than '+f1(far)+' m, and go back in ('+back+')');
+  check(off===laid&&q99(J)<57,'and at their hour they are out of it and off ('+off+') along their own folds, no joint past '+f1(q99(J))+'° but in one step of a hundred ('+f1(Math.max(...J))+')');
+  check(q99(V)<16&&Math.max(...V)<60,'nothing of them is thrown about: no point faster than '+f1(q99(V))+' m/s, lunging, going back in and leaving, but in one step of a hundred ('+f1(Math.max(...V))+')');P.dead=false;P.cause='';}
 
 // ---- the strikes: the chains, the end, the hold, the camera ----
 console.log('the strikes');
@@ -108,6 +127,8 @@ console.log('the strikes');
   // Its way begins with how it lay when it was put there: to v11.496 it began at its head, and a tail where it was spawned counted as off it
   const off=R.eel.offs.filter(o=>o).map(o=>o[0]/o[1]).sort((a,b)=>a-b);
   check(off.length>=4&&off[off.length>>1]<1.2&&R.eel.off<2.5,'and in its lunges lies along the way its head went: '+off.map(f1).join(', ')+' m off it on the mean of each, '+f1(R.eel.off)+' at most');
+  // the first three of the five begin with it swimming at what it strikes, no turn behind it: 0.14 to 0.24 m on the mean of each over six seeds with the body of links (v11.NNN)
+  const st=R.eel.offs.slice(0,3).filter(o=>o).map(o=>o[0]/o[1]);check(st.length>=2&&st.every(v=>v<0.4),'and its body follows its head as if down a pipe where it did not come out of a turn: '+st.map(f2).join(', ')+' m off its way on the mean of each');
   for(const k of ['lash','sickle','eel','ridge','great','ortho'])check(R[k].ends>0&&R[k].end<Math.max(3,1.6*D[k].turn*DEG*dt),'the '+k+'\'s head after a strike turns by '+f1(R[k].end)+'° a step at most, '+R[k].ends+' strikes that took nothing');
   for(const k of ['ridge','great','ortho'])check(R[k].hold.length>=2&&R[k].hold.every(v=>v>0.75&&v<1.4),'the '+k+' has hold of the finback before it kills it, '+R[k].hold.map(f2).join(', ')+' s ('+R[k].hold.length+' of 5 killed)');
   // the camera with a hunter where it would stand: out of its body

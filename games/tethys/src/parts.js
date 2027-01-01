@@ -245,9 +245,9 @@ function bakeLOD(g,glass){ // glass (v11.NNN): a see-through body's parts too, i
   const groups=new Map(),v=new THREE.Vector3(),m=new THREE.Matrix4(),nm=new THREE.Matrix3();
   g.traverse(o=>{
     if(!o.isMesh||!o.geometry.attributes.color||(o.material.transparent&&!(glass&&o.material===MATT)))return;
-    m.multiplyMatrices(inv,o.matrixWorld);nm.getNormalMatrix(m);
+    m.multiplyMatrices(inv,o.matrixWorld);nm.getNormalMatrix(m);const G0=o.userData.far?o.userData.far():o.geometry; // far: a body's own plainer skin for far off (longback.js)
     let acc=groups.get(o.material);if(!acc){acc={pos:[],nor:[],col:[]};groups.set(o.material,acc);}
-    const pa=o.geometry.attributes.position,na=o.geometry.attributes.normal,ca=o.geometry.attributes.color;
+    const pa=G0.attributes.position,na=G0.attributes.normal,ca=G0.attributes.color;
     for(let i=0;i<pa.count;i++){v.fromBufferAttribute(pa,i).applyMatrix4(m);acc.pos.push(v.x,v.y,v.z);v.fromBufferAttribute(na,i).applyMatrix3(nm).normalize();acc.nor.push(v.x,v.y,v.z);acc.col.push(ca.getX(i),ca.getY(i),ca.getZ(i));}
   });
   const out=[];
