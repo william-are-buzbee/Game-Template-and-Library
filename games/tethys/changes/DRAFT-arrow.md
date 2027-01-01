@@ -52,7 +52,8 @@
 
 | | before | now | |
 |---|---|---|---|
-| eight arrows near, µs of CPU a frame, best of three runs | 640 | 791 | noise: 842 and 880 to 815 and 1,092 in the other two |
+| eight arrows near and swimming, ms of CPU a frame, the mean of eight runs' best | 0.77 | 0.85 | ×1.11 (×1.04 by the runs' quarter) |
+| the same eight at a school of darters | 0.53 | 0.55 | ×1.04 |
 | creatures' work a frame at the forest, ms | 1.484 | 1.430 | ×0.96 |
 | every kind's build, again, ms | 5.8 | 6.1 | ×1.05 (the arrow 0.11 to 0.17) |
 | a cell at the forest, the atoll, the platform, ms | 164, 130, 72 | 172, 136, 74 | ×1.05, ×1.05, ×1.03 |
