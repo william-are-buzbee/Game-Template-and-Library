@@ -46,7 +46,7 @@ The person, 1 Jan 2027: *"are our animals just, too big? in general? are we maki
 Half of the 43 kinds weigh over 4 tonnes and none is under 10 kg. The person, on the sheet, 1 Jan 2027: *"That proposed size change looks good to me."* Three
 giants (abyssal, tread, veil), most of the rest at 50 to 75% of their length, schools at about 30 cm, the arrow as it is. Lengths are over all, arms
 and tails in. Each new size goes in with that animal's new body, not as a change of its own.
-The small ones (darter, glim, flicker, sifter, needle) have theirs already (v11.504), and **the arrow is not as it is: 1.8 m** (the person, 1 Jan 2027, on its new
+The small ones (darter, glim, flicker, sifter, needle) have theirs already (v11.505), and **the arrow is not as it is: 1.8 m** (the person, 1 Jan 2027, on its new
 body: *"I would be open to the new arrow being smaller- it seems a bit oversized itself for a small prey hunter."*), some 65 kg, a big Humboldt squid's.
 
 Done with the small ones: `derive`'s speed fell too fast at small sizes (a drag no body could go under), and the schools are larger. To do with the rest: the hood at 4 m is slower than an arrow. Put right by it: the soarer hunts darters three times its own weight today.

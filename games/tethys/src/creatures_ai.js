@@ -260,7 +260,7 @@ function* makeSchool(ch,kind,p,n,rng,opt){ // a generator (v11.12): one member a
 // same seeded point for every cell of the block and kind), joining a ribbon of its kind with room within `join` m (schoolNear) before starting one — and ribbons
 // of a kind that meet within `merge` m become one, up to `max` (schoolMerge, every `mergeT` s). A cell's school placed at load is `juv` juveniles (the recruits'
 // own body, ECO.juv of the kind's scale, grown up off screen as any recruit is): the small ones in the ribbon. `grp` on the SPAWN rows is the most one cell puts down at
-// once; a school is any size up to `max` (80 since v11.504, for fish a third as long; 40 to then). `step` m: past it a fish moves every other frame, as everything does past 150 (v11.504: twice the fish at a
+// once; a school is any size up to `max` (80 since v11.505, for fish a third as long; 40 to then). `step` m: past it a fish moves every other frame, as everything does past 150 (v11.505: twice the fish at a
 // third of the length); `far`: and past where it is drawn every eighth (a mask on the frame's number), all the time since its last step in one. A school holding members of a cell that unloads keeps the rest (chunks.js unloadChunk).
 const SCHOOL={step:70,far:7,start:8,max:80,block:2,join:45,merge:25,mergeT:1.0,juv:0.3,tries:6};
 function schoolOpt(o,rng){return o.juv||!(rng()<SCHOOL.juv)?o:{ent:o.ent,juv:true};} // a juvenile among the placed (the recruits come as juveniles already)
@@ -938,7 +938,7 @@ function updateBoid(c,dt){
   if(s.by){if(spearFlash(c,s.by))fl=1;} // v11.493: out of a spear's line to both sides, and closed behind it
   else if(s.threat){const dd=c.pos.distanceTo(s.threat);if(dd<8){T2.copy(c.pos).sub(s.threat).normalize().multiplyScalar(2);T3.add(T2);fl=1;}} // the school scans for hunters; a member only reads the answer
   T3.y*=0.5;const M=T3.length()||0.01,sp=fl?d.flee:d.speed*Math.min(1,0.35+M)*(s.rest?REST.school:1);T3.multiplyScalar(sp/M);curComp(c,T3,sp);
-  c.vel.lerp(T3,1-Math.exp(-(fl?SCHOOL.start:3.5)*dt)); // v11.504: frightened, it is at speed in an eighth of a second (a fish's fast start, a bend and a kick; 30 cm ones do it in less), where it took the third of one it swims about with
+  c.vel.lerp(T3,1-Math.exp(-(fl?SCHOOL.start:3.5)*dt)); // v11.505: frightened, it is at speed in an eighth of a second (a fish's fast start, a bend and a kick; 30 cm ones do it in less), where it took the third of one it swims about with
 }
 // The schools: a wandering target near home (fleeing threats), and the school's position as its members' mean.
 function updateSchools(dt){schoolMerge(dt);cgBuild(); // the scans' grid for the step (CG): the schools read it first
@@ -1196,7 +1196,7 @@ function filterSeek(c,dt){const d=c.def;if(!(d.filter>0))return false;
 function filterPlayer(dt){const P=player;P.swT=(P.swT||0)-dt;if(P.swT<=0){P.swT=FILTER.scan;P.sw=eaterK(P).filter>0?swarmNear(P.pos,FILTER.see):null;}filterIntake(P,dt);} // the player's nearest swarm within FILTER.see, for the readout and the intake
 // ---------- the drifters eat what they sting (v11.233; BEHAVIOUR §3g; DRIFTERS.md: "small swimmers and plankton stung on contact and hauled to a
 // mouth") ----------
-// No eyes, no intent: a drifter takes what touches it. A body small enough to haul (no longer than DRIFT.take × its size; by its own length since v11.504,
+// No eyes, no intent: a drifter takes what touches it. A body small enough to haul (no longer than DRIFT.take × its size; by its own length since v11.505,
 // where it was by the number in DEFS, which put a 1.4 m needle under a 1.4 m bell's half) that touches the bell (its reach and the
 // body's half size) or a sailer's line (def.lines of a simulated line point) is held at a chance of DRIFT.p a scan (DRIFT.scan s; a fish brushes a jelly
 // and gets away more often than not): paralysed and drawn to its mouth under the bell or the float for DRIFT.haul s, then eaten whole; DRIFT.full s it
@@ -1259,7 +1259,7 @@ function updateCreatures(dt0){
     if(dp>360&&dp>c.lodFar){c.g.visible=false;continue;} // the big ones keep swimming as far as they are drawn
     // past c.stepR (the old fixed 150: past the near LOD of anything under 25 m) a creature moves every other frame with the two
     // frames' time: the roster tripled the population (v10.7) and most of it is small things far off in the fog
-    let dt=dt0;if(dp>c.stepR){c.accT+=dt0;if((frameNo+c.par)&(dp>c.lodFar&&d.role==='boid'?SCHOOL.far:1))continue;dt=c.accT;c.accT=0;} // SCHOOL.far (v11.504): a fish too far off to be drawn, every eighth frame
+    let dt=dt0;if(dp>c.stepR){c.accT+=dt0;if((frameNo+c.par)&(dp>c.lodFar&&d.role==='boid'?SCHOOL.far:1))continue;dt=c.accT;c.accT=0;} // SCHOOL.far (v11.505): a fish too far off to be drawn, every eighth frame
     // the medium, as for the player: sub is the submerged fraction. Steering only works in the water.
     const R=d.size*0.4,sub=c.pos.y+R<TIDE-TIDE_A1-WAVE_AMP*2?1:clamp((waveH(c.pos.x,c.pos.z)-(c.pos.y-R))/(2*R),0,1),vx0=c.vel.x,vy0=c.vel.y,vz0=c.vel.z;c.sub=sub; // the wave is only read near the surface: a thousand creatures a frame
     if(d.thermF!==undefined&&t>=c.thmT)thermTick(c); // v11.231: a slowblood's warmth, once a second (THERM)

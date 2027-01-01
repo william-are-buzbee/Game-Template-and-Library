@@ -2679,7 +2679,7 @@ const PARTS = {
       const P = ctx.P,
         pal = ctx.pal,
         col = palk(pal, p.col, 'top');
-      if (p.style !== 'thorns') // a row stands on the skin all the way down the back and grows smaller to the tail (v11.504: to v11.492 on a straight line from y0, the last of them out of the back or over it); y0 and dy only where there is no skin under it
+      if (p.style !== 'thorns') // a row stands on the skin all the way down the back and grows smaller to the tail (v11.505: to v11.492 on a straight line from y0, the last of them out of the back or over it); y0 and dy only where there is no skin under it
         for (let i = 0; i < p.n; i++) {
           const z = p.z0 - i * p.dz, rb = ctx.F.rAt ? ctx.F.rAt(z) : 0, k = 1 - 0.45 * i / Math.max(1, p.n - 1), h = p.h * k, r2 = rb * rb - p.x * p.x;
           const y = (r2 > 4e-4 ? (ctx.F.cy || 0) + Math.sqrt(r2) * 0.96 : p.y0 - i * p.dy) + Math.cos(p.rx) * h * 0.34;
@@ -4230,7 +4230,7 @@ const DERIVE_K = {
   turn: 8, // rad/s at 1 m long (the roster's fit over thirty kinds: 1.04, spread ×1.5 — a facing rate, the loosest of the three)
   turnExp: 0.85, // turn against length: 0.04 rad/s at 600 m needs no ceiling either
   turnMax: 8, // rad/s: a body under a metre turns as fast as it likes
-  dragMin: 0.0002, // m²: no body has less (v11.504; 0.02 to then, the drag of a metre-long fish: a 30 cm one was held back like something ten times its size and derived 1–1.7 m/s, three lengths a second. Without it the small fish of v11.504 do 2.5–2.7, about eight: Bainbridge's trout and dace)
+  dragMin: 0.0002, // m²: no body has less (v11.505; 0.02 to then, the drag of a metre-long fish: a 30 cm one was held back like something ten times its size and derived 1–1.7 m/s, three lengths a second. Without it the small fish of v11.505 do 2.5–2.7, about eight: Bainbridge's trout and dace)
   burst: {undulate: 1.75, flap: 1.6}, // v11.75: the sprint — an anaerobic burst over the top speed, by the propulsor. A tail's is the finback's hand 1.75 (player.js to v11.74); a metachronal row's from the roster's strikers, whose strike speeds run 0.8–2.2 of their derived top (median 1.6: PLANET, hingeshells — burst and coast, the terror is the strike). A jet has none: the squeeze is its burst (jetImp); a walker's Froude speed is its ceiling; a bell and a sail have no muscle for it
   jetImp: 1.235, // v11.75: a jet's squeeze as a velocity kick, a share of the top speed (the soft-arm's hand 10 at 8.1 m/s: player.js JET_W delivers it over the first 0.18 s of each 0.5 s cycle)
   // v11.262, fins as plates (finForces; CREATOR.md Eighteenth round): each term a plate's physics, not a part's by hand
@@ -4421,7 +4421,7 @@ function deriveBody(spec0) {
     liftV: buoy === 'sinks' && FF.lift > 0 ? +Math.sqrt((2 * (mass - vol) * GRAV) / (FF.lift * s2)).toFixed(2) : buoy === 'sinks' ? 999 : 0, // v11.262: m/s at which its flat fins (held at liftA) carry what it weighs in water; 999 a sinker with none, 0 a body that does not sink
     turnYaw: +Math.min(K.turnMax, turn0 * fy).toFixed(2), // v11.262: about the up axis (left and right) and the side axis (up and down), each by its fins; turn is their mean
     turnPitch: +Math.min(K.turnMax, turn0 * fp).toFixed(2),
-    mass: mass < 0.05 ? +mass.toPrecision(3) : +mass.toFixed(2), // v11.504: under 50 kg to three figures; to two places a 0.2 kg flicker was 0 t, and weighed what a body with no weight is given (combat.js kgOfKind)
+    mass: mass < 0.05 ? +mass.toPrecision(3) : +mass.toFixed(2), // v11.505: under 50 kg to three figures; to two places a 0.2 kg flicker was 0 t, and weighed what a body with no weight is given (combat.js kgOfKind)
     volume: vol < 0.05 ? +vol.toPrecision(3) : +vol.toFixed(2),
     drag: +drag.toFixed(3),
     thrust: +thrust.toFixed(2),

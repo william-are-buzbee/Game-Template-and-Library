@@ -201,7 +201,7 @@ for(const k in DEFS)DEFS[k]=defFlat(DEFS[k]);
 // turb (a burrower wants the sand that stays), and grp where the animal swarms. The numbers were drawn against a per-region capacity table (the
 // CHANGELOG's): the giant's shelf is ~30× ours, so every K here is mostly its; the young shield has no record in the world yet.
 const SPAWN=[
-  {kind:'flicker',grp:20,n:48,env:{h:[-62,-4]}}, // the floor of the food web, in loose ribbons (v11.504, this row and the next three: a third of the length, twice the fish, the stock on the DEFS row so that a cell holds the same weight of them)
+  {kind:'flicker',grp:20,n:48,env:{h:[-62,-4]}}, // the floor of the food web, in loose ribbons (v11.505, this row and the next three: a third of the length, twice the fish, the stock on the DEFS row so that a cell holds the same weight of them)
   {kind:'flicker',grp:20,n:32,env:{h:[-62,-4],nut:[0.45,1]}}, // and more where the water is fed (v11.66)
   {kind:'sifter',grp:16,n:32,env:{h:[-300,-30],nut:[0.5,1],flow:[0.3,1]}}, // v11.66: the water column over the upwelling — the fed, moving water a swarm of filter feeders lives in; the ram's meal
   {kind:'darter',grp:18,n:40,env:{h:[-45,-5]}}, // darter ribbons over the shallows
