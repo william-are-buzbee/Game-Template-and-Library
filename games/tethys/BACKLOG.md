@@ -168,6 +168,24 @@ In full:
    **On its twenty pictures, 1 Jan 2027:** *"so would these basalt structures be common? Would they trace down just where the lava cooled, or would it be in many places? I would imagine it would be in quite a few places both above and underwater. Open to your thoughts on that, impressive first pass. Clearly it can be done, great work."*
    Answered: many places, each with its cause. Columns are where lava stood deep and cooled slowly (a filled valley, an old crater, a lava lake); a thin flow is rough rock. So they show where the sea or a river has since cut into such a pool: sea cliffs, valley walls, and drowned ones from when the sea was lower. A great one like this is rare; small outcrops are common.
    Next: the person walks this one; then it is spread by that rule, with the kinds it gives (a wall in a valley's side, a small outcrop, a drowned wall, a hillside of bent columns, an arch). `CC.places` puts down copies of one plan and is not enough for it.
+## I. Vents (the person, 1 Jan 2027)
+
+*"As for the vents discussion, hot springs make the most sense I agree for visibility. Rust chimneys and gardens down sound awesome. Go right ahead with 1-4."*
+
+1. **Built, v11.NNN. Hot springs by the shore** (ROCKS.md, "Built: the hot springs"): one shore, and the rule gives no other.
+2. **Built, v11.NNN, one group of five. Rust chimneys** (ROCKS.md, "Built: the rust chimneys"). The other four wait for the person to say go, once they have seen the first; nobody has looked at their ground yet. To spread them is to name them in region.js `RV.at` (volcano, arm), or to drop that list; the rule stands them, by the crack's depth, its age and a slope under 40 degrees:
+
+| | `RV.at` | where | slope |
+|---|---|---|---|
+| m171, south-south-west: **built** | `['m171',0]` | -15965, 23787 | 33° |
+| m171, north-north-east | `['m171',1]` | -14734, 21696 | 20° |
+| m165, north-north-east | `['m165',0]` | -54087, 2571 | 12° |
+| m165, south-south-west | `['m165',1]` | -55386, 5740 | 15° |
+| m168 (the big island), south-south-east | `['m168',0]` | -14390, 10275 | 24° |
+
+3. Rust gardens, further down the same crack.
+4. The fourth kind, as one place.
+
 ## Already in hand (HANDOFF.md)
 
 ~~The flyer's body and animation~~ (FLIGHT.md; v11.378); ~~the storms, waves and whirlpools~~ (the waves and the gale v11.383, the lightning v11.384, the whirlpools and the spout that throws v11.385); ~~the rain, *"a perfect circle in the map"*~~ (v11.382).

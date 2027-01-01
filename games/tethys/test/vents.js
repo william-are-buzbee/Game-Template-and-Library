@@ -6,7 +6,7 @@ const fs=require('fs'),path=require('path'),root=path.join(__dirname,'..');
 const util=fs.readFileSync(path.join(root,'vendor/wb-core.global.js'),'utf8')+'\n'+fs.readFileSync(path.join(root,'src/util.js'),'utf8');
 let world=fs.readFileSync(path.join(root,'src/world.js'),'utf8');const cut=world.indexOf('// ---------- the light');if(cut>0)world=world.slice(0,cut);
 const region=fs.readFileSync(path.join(root,'src/region.js'),'utf8'),THREE={Vector3:class{constructor(x,y,z){this.x=x;this.y=y;this.z=z;}},Matrix4:class{},Quaternion:class{}};
-const G=new Function('THREE',util+'\n'+world+'\n'+region+'\nreturn {VT,VTR,VT_L:()=>VT_L,VT_B:()=>VT_B,vtAll,vtArm,vtHeat,RV,vtSeep,sample,sampleH,reefAt,FI,NF,ISLANDS,mulberry,WX0,WX1,WZ0,WZ1};')(THREE);
+const G=new Function('THREE',util+'\n'+world+'\n'+region+'\nreturn {VT,VTR,VT_L:()=>VT_L,VT_B:()=>VT_B,vtAll,vtArm,vtHeat,RV,vtSeep,rvMay,sample,sampleH,reefAt,FI,NF,ISLANDS,mulberry,WX0,WX1,WZ0,WZ1};')(THREE);
 let fails=0;const ok=(c,msg)=>{console.log((c?'  ok   ':'  FAIL ')+msg);if(!c)fails++;};
 const L=G.VT_L().filter(S=>!S.rust),CH=G.VT_L().filter(S=>S.rust),VT=G.VT, /* CH: the rust chimneys on the same crack, deep (region.js RV) */
   F=new Float32Array(G.NF),live=G.ISLANDS.filter(R=>R.state==='shield'&&R.rifts&&R.land);
@@ -33,6 +33,7 @@ console.log('vents: the rust chimneys');
   let mx=0,grad=0,area=0,reef=0,lime=0,foot=1;const b=C.B;for(let z=b[1];z<b[3];z+=1)for(let x=b[0];x<b[2];x+=1){const q=G.vtHeat(x,z);mx=Math.max(mx,q);grad=Math.max(grad,Math.abs(G.vtHeat(x+0.25,z)-q)*4);if(q>0.15)area++;if(q>G.VTR.bare[1]&&x%2<1&&z%2<1){const s=G.sample(x,z,F);reef=Math.max(reef,G.reefAt(x,z,s.h,F).c);lime=Math.max(lime,F[G.FI.lime]);}}for(const v of C.V)foot=Math.min(foot,G.sample(v.x,v.z,F).f[G.FI.heat]);
   ok(mx<0.3&&foot>0.2&&reef===0&&lime<=0,`the heat there ${mx.toFixed(2)} at the most, under the 0.3 that what lives on sulphur asks for, and ${foot.toFixed(2)} at the least of their feet; no coral and no lime on it`);
   ok(grad<0.35&&area>40&&area<400,`no edge in it (${grad.toFixed(2)} a metre at the most), and ${area} m² warm enough for a mat`);
+  {RV.on=false;G.vtAll();const all=[];for(const q of live)q.rifts.forEach((a,i)=>{const P=G.vtSeep(q,a,RV.y);all.push([q.id,P?Math.atan(P.sl)*57.3:0,G.rvMay(P)]);});RV.on=true;G.vtAll();const no=all.filter(q=>!q[2]);ok(all.length-no.length===5&&no.length===1&&no[0][1]>60&&all.every(q=>!q[2]||q[1]<40),`and the rule would have it at ${all.length-no.length} of the ${all.length} arms of the live volcanoes (${all.filter(q=>q[2]).map(q=>q[0]+' '+q[1].toFixed(0)+'°').join(', ')}), not on the wall at ${no.map(q=>q[0]+' '+q[1].toFixed(0)+'°').join()}`);}
   const k=JSON.stringify(C);G.vtAll();ok(JSON.stringify(G.VT_L().find(s=>s.rust))===k,'found again, the same');
   const n=()=>G.VT_L().filter(s=>s.rust).length,st=R.state;R.state='post';G.vtAll();const dead=n();R.state=st;RV.on=false;G.vtAll();const off=n(),sp=G.VT_L().length;RV.on=true;VT.on=false;G.vtAll();const none=n();VT.on=true;G.vtAll();
   ok(dead===0&&off===0&&none===0&&sp===1&&n()===1,'none when its volcano is dead, none with either switch off, and with its own off the springs are still there');}

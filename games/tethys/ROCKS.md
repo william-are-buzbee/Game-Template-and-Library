@@ -399,7 +399,7 @@ The second of the four kinds of vent (the person's words are above). One group a
 
 **The old chimney is out** (flora.js's `chimney`, 11 m, and its plume of grey points and its light, chunks.js `addPlume`): it was a black smoker, and there are to be none. It had grown nowhere since v11.280.
 
-**The rest of them, not built.** One group only, until it has been seen (`RV.at` names it: the rule itself has no list). Asked of every arm of the three live volcanoes, the same question gives six places, two to a volcano, 74 m down on the crack:
+**The rest of them, not built.** One group only, until it has been seen (`RV.at` names it: the rule itself has no list). Asked of every arm of the three live volcanoes, the same question finds the crack 74 m down in six places, two to a volcano, and lets a group stand in five:
 
 | volcano, side | where | slope | lava, years | nearest land |
 |---|---|---|---|---|
@@ -408,6 +408,6 @@ The second of the four kinds of vent (the person's words are above). One group a
 | m165, north-north-east | -54087, 2571 | 12° | 144 | 500 m |
 | m165, south-south-west | -55386, 5740 | 15° | 156 | 630 m |
 | m168, south-south-east | -14390, 10275 | 24° | 17 | 260 m |
-| m168, north-north-west | -25705, -39481 | 71°: a wall | 48 | 100 m |
+| m168, north-north-west: none | -25705, -39481 | 71°: a wall | 48 | 100 m |
 
-Nothing can stand on the last: before they are spread, the rule wants a limit to how steep the ground may be, and then it gives five. None of the five has been looked at.
+The limit is 40 degrees (`RV.steep`, `rvMay`). Built on even slopes to see: to 42 a heap stands as a heap; at 46 it is a tongue down a wall and its hole a slot. The four that are not built have not been looked at. They are listed in BACKLOG.md, for when the person says so.
