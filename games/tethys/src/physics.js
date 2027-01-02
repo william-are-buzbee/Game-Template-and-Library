@@ -167,7 +167,7 @@ function updatePads(dt){
 // A builder gives its creature `hit`: capsules {a:[x,y,z],b:[x,y,z],r} in its own unscaled frame (facing +z). Each frame
 // the owners near the player get them in world space (shapesW), plus the live segments of their chains. A body in one skin over many links (longback.js) has a capsule to each two of
 // them besides its head's, `k0`, `k1` the points of its chain it runs between: it lies where the chain has it, or, far off where nothing moves the chain, straight behind the head as it is
-// drawn there. Such a one is `soft`: teeth, arms and points find it, and it pushes nobody, because a link gives way to what it meets by itself (simChain). v11.NNN
+// drawn there. Such a one is `soft`: teeth, arms and points find it, and it pushes nobody, because a link gives way to what it meets by itself (simChain). v11.507
 function worldShapes(o){
   const g=o.b.g,e=g.matrix.elements,s=len3(e[0],e[1],e[2]),hit=o.b.hit||[],q=hit.length>1&&hit[1].k0>=0?lkLive(o):null;
   const W=o.shapesW||(o.shapesW=[]),C=o.chainW||(o.chainW=[]);let n=0,m=0;
@@ -277,7 +277,7 @@ const SWAY=0.5;
 // A ring closed on the jet is held together, not trailed: rig.hold (0..1, the jet pose's ease, creatures_spec.js) is the share of the body's change of
 // velocity its chains take whole, SIM.dv; the turn and the stroke still lag by SWAY. Every other rig's hold is 0, as before.
 const SIM={shapes:[],self:null,ch:null,vx:0,vy:0,vz:0,hold:0,take:0,jump:false,dvx:0,dvy:0,dvz:0,dR:new Float64Array(9)},JOINT_SOFT=0.2; // the joint limit's ramp width in cos: 0.55 -> 0.75 is 57 -> 41 degrees
-const CPT={x:0,y:0,z:0},CHAIN_V=40,SKIN_V=8; // CHAIN_V: m/s a chain's point moves at about its root, at most; SKIN_V (v11.NNN): one of a whole body in one skin past the way it goes: put against a rock its tail was thrown about by its own joints
+const CPT={x:0,y:0,z:0},CHAIN_V=40,SKIN_V=8; // CHAIN_V: m/s a chain's point moves at about its root, at most; SKIN_V (v11.507): one of a whole body in one skin past the way it goes: put against a rock its tail was thrown about by its own joints
 function chainGround(x,z,y){const ch=SIM.ch;return ch&&x>=ch.x0&&x<ch.x0+CELL&&z>=ch.z0&&z<ch.z0+CELL?CC.on?ccStand(x,z,y,ch.h(x,z)):ch.h(x,z):floorAt(x,z,y);}
 function simChain(c,e,s,dt){
   const P=c.pts,V=c.vel,R=c.restL,n=c.n;if(dt<1e-4)return;
@@ -294,7 +294,7 @@ function simChain(c,e,s,dt){
   const gw=c.sign<0||c.feel?0:armGoal(SIM.self,c,e,s,dt),G=gw>0&&c.aim>0?AG.G:null,D=gw>0?c.gw:RW,sw=gw>0&&!c.mouth&&!c.elbow?armWay(SIM.self.armS):0,damp=lerp(c.damp,Math.max(c.damp,c.elbow?CATCH.damp:lerp(ARM.damp,ARM.fold.damp,sw)),gw),kd=Math.exp(-damp*dt),ks=lerp(c.ks,Math.max(c.ks,c.elbow?CATCH.ks:lerp(ARM.ks,ARM.fold.ks,sw)),gw)*dt; // the pose it is drawn to: its anim's, or what the body does with its arms (arms.js, v11.486; to v11.481 every free point went for one point of the prey). A body behind its head (sign −1, the eel's) is not an arm and reaches for nothing (v11.481)
   const Q=simChain.Q||(simChain.Q=new Float32Array(3*40));
   const bvx=SIM.vx,bvy=SIM.vy,bvz=SIM.vz,cy=c.elbow?1:gw>0?c.mouth?gw:Math.max(c.open,c.aim,sw):0,kw=c.sign<0?1:(1-SWAY)*(1-cy); // the owner's own travel (carried whole) and the share of the rest's motion under it that is carried (v11.80: SWAY of the turn and the stroke is not; a body behind its head keeps the whole of it: its rest lies along the way the head went, still in the water, v11.496)
-  const lay=0.5*c.lie; // v11.NNN: a body laid in its hole (longback.js) goes by the way it lies and is not hauled round it: in a lunge its tail was drawn across the ring like the end of a whip
+  const lay=0.5*c.lie; // v11.507: a body laid in its hole (longback.js) goes by the way it lies and is not hauled round it: in a lunge its tail was drawn across the ring like the end of a whip
   const gd=(c.elbow||c.kind===4?1:gw)*dt; // (and a body in one skin all of it, longback.js: pushed ahead by it, its short links folded against each other) the pose is where the body goes this step and the point where it was: an arm at work is drawn to it less the travel, or it stands that far ahead of it (0.45 m at 27 m/s); the anim's own pose is held so still, a hand's breadth at a swim, as it has been tuned to. An arm with an elbow (v11.506) is held where it is put, folded or not: it goes with the body and its turning whole
   let rx=jx,ry=jy,rz=jz; // what its root moved past what it was carried by
   if(cy>0){const T=SIM.dR,ox=e[12]-bvx*dt,oy=e[13]-bvy*dt,oz=e[14]-bvz*dt; // an arm at work turns with the head it is on (v11.486): the ridge shakes its own at up to 18 m/s, and its petals trailed 60° behind it
