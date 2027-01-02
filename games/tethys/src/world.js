@@ -289,8 +289,13 @@ const CLOUD_H=650,CLOUD_T=900,CIRRUS_H=9500,CLD_SHADE=0.85; // the cumulus base 
 const CLD_DIFF=0.55;
 // SUN_DISC (v11.292): the sun's disc is ~10⁵ times the sky's brightness at noon, past any display, so it is drawn at the display's white in the
 // beam's colour (SKYC's sunlight) after the tone curve, and overexposed: whitened by `white` while the haze along the ray (atmosphere.js, the dome:
-// 1 − hm) lets more than `clear` of it through, which holds to ~4° up; in the last degrees it is the beam's own deep orange, a disc one can look at.
-const SUN_DISC={white:1.0,clear:0.3};
+// 1 − hm) lets more than `clear` of it through, which holds to ~4° up.
+// v11.509 (the colour audit): and to the last minute it is the brightest thing in sight. 10⁵ is e^11.5, so the haze has to take that much before the sun is no brighter than the sky beside it; to v11.498 from ~4° down it
+// was the beam's own orange on a sky of that orange, and nobody could see it. `low`: a low sun's own colour, a pale yellow, `lowK` of it against the beam's, and white only from `high` (its height's sine); `air` [a, b, c]: the haze along the ray, as an optical depth,
+// at which that begins to go to the beam's deep orange (a), has gone (b), and the disc itself is lost in the haze (c). A clear evening's is ~7 at 1° and ~10 on the horizon, so only thick air dulls it; a cloud or a shower
+// hides it, as before. `glare`: round it, close to it only, [strength, the cosine's power] twice, for a sun under `gone` (its height's sine; a higher one has its glare from the light itself).
+const SUN_DISC={white:1.0,clear:0.3,high:[0.03,0.25],low:[1.0,0.95,0.76],lowK:0.75,air:[9,16,24],glare:[[0.8,3000],[0.3,300]],gone:[0.2,0.42]};
+const SUN_GLARE='('+SUN_DISC.glare.map(g=>g[0].toFixed(2)+'*pow(max(cs,0.0),'+g[1].toFixed(1)+')').join('+')+')'; // the glare as the shaders have it (the dome, the far land), by the cosine `cs` from the sun
 // v11.87: the deck itself is clouds.js — one field in the wind's frame (streets while the trades blow, the tops leaning downwind, a cap over the giant, whose
 // summit at 900 m stands into a deck based at 650: the trades forced up its flank wear a cloud on it all day that swells through the afternoon), read by
 // the dome, the sea, the land and the beam at the player alike. Our own island is still too small to make cloud.
@@ -1274,6 +1279,10 @@ function rockAt(h,f){const K=ROCK,C=RK_C,W=RK_W,P=f[FI.pil]>0.01?f[FI.pil]:0,L=f
   if(L>0){const d=smooth(K.deep[0],K.deep[1],h);r=lerp(r,lerp(K.lime[0],K.limeD[0],d),L);g=lerp(g,lerp(K.lime[1],K.limeD[1],d),L);b=lerp(b,lerp(K.lime[2],K.limeD[2],d),L);}
   if(L<0){const w=smooth(-0.05,-0.35,L);W[6]=w;r=lerp(r,K.lava[0],w);g=lerp(g,K.lava[1],w);b=lerp(b,K.lava[2],w);}else W[6]=0; // v11.492: new lava, black glass and all
   C[0]=r;C[1]=g;C[2]=b;return C;}
+// v11.509 (the person, 1 Jan 2027, of the orange blotches on the starting land: "keep the rust", and less of it, in hollows and on stones). Iron rusts where water stands on it and the soil is old. To here it was a noise, soft orange patches of 14 m on a quarter of the
+// open ground, wherever they fell. Now: terrainColor says how far the ground is old enough for it and lies open (chunks.js RUST_K: none on fresh lava, under a crust, a bog, litter or the reef's sand, half of it under turf, none over `sl`), and the near ground (buildTerrain) lays it where the land is a hollow: lower by hol[0] (none) to hol[1] m (all)
+// than what lies `ring` steps (18 m) round it. Its edge is cut, one brown (c), by the ground's shader (scene.js RUST_GLSL), which lets it go over `far` m, where a patch is a few pixels. A stone on land has it on some of its faces (face: of how many; far.js landRocks, by its cause: stone).
+const RUST={c:[0.325,0.245,0.185],hol:[-0.3,-0.95],ring:4,sl:[0.6,0.3],far:[220,400],stone:{wash:0.75,flow:0.45,fall:0.3,surf:0},face:0.34};
 function rockName(h,f){rockAt(h,f);const W=RK_W;return ROCK_N[W[6]>0.5?6:W[5]>0.5?5:W[3]>0.5?3:W[4]>0.5?4:W[2]>0.4?2:W[1]>0.4?1:0];} // the one it mostly is
 // a loose rock's colour: the ground's rock where it lies, as light or dark as the entry's own pick of the greys (tc; flora.js ROCKT, their mean ROCKT_L)
 const ROCK_T=[0,0,0],ROCKT_L=0.355,ROCK_LOOSE=1.12;
@@ -1318,7 +1327,7 @@ function leeW(x,z){const E=EDDY,i=Math.floor((x-E.x0)/E.B),j=Math.floor((z-E.z0)
 // look at the shallow end, holding the deep blue below 250: the darkness of the deep is the light's, v11.28), toward a silty green-grey with turbidity,
 // brown in a vent's plume. The plankton's green is not here since v11.81: it is the crop's, by kind, from the bloom map (plank, below; the veil
 // applies it at the ray's own depth). To v11.80 this held a guess at it (nut × the floor's light × 0.3, greener) and the canopy's WATER_CANOPY.
-/** @type {[number,number[]][]} */const WCOL=[[0,[0.10,0.46,0.58]],[20,[0.10,0.42,0.52]],[60,[0.09,0.34,0.40]],[150,[0.07,0.26,0.36]],[250,[0.05,0.20,0.32]]]; // v11.28: the table ends at the deep blue. It went on to (0.03,0.08,0.16) at 400 and (0.006,0.01,0.03) at 451 — "dark on purpose over the deep and the void" — a black water. Water is not black: the deep is dark because little light reaches it, and that is the daylight term (dl in the fog block and updateAtmosphere), not the colour. The person, 10 Sep: no deliberately black fog.
+/** @type {[number,number[]][]} */const WCOL=[[0,[0.09,0.445,0.60]],[20,[0.09,0.405,0.54]],[60,[0.08,0.325,0.425]],[150,[0.07,0.26,0.36]],[250,[0.05,0.20,0.32]]]; // v11.509: the shallows half as far toward what clear sea passes as the audit's picture went (the person, 1 Jan 2027: "the half version for the clear shallows"): bluer, less grey-green; 150 and deeper as they were, and where the sea is fed the plankton's own green lies over it. // v11.28: the table ends at the deep blue. It went on to (0.03,0.08,0.16) at 400 and (0.006,0.01,0.03) at 451 — "dark on purpose over the deep and the void" — a black water. Water is not black: the deep is dark because little light reaches it, and that is the daylight term (dl in the fog block and updateAtmosphere), not the colour. The person, 10 Sep: no deliberately black fog.
 const WCOL_D=WCOL[WCOL.length-1][0];
 // The table at a depth, a line between its entries — the maps' colour by the floor's depth (waterColor); the veil reads WOPEN's eased curve (below, v11.177)
 function wcolAt(d){d=clamp(d,0,WCOL_D);let c=WCOL[WCOL.length-1][1];
@@ -1513,7 +1522,7 @@ const SKYC=[ // [sinAlt, zenith, horizon, glow, sunlight]
   [-0.30,[0.012,0.016,0.035],[0.030,0.036,0.058],[0,0,0],[0,0,0]],
   [-0.12,[0.045,0.062,0.135],[0.118,0.128,0.180],[0.62,0.30,0.08],[0,0,0]],
   [-0.03,[0.140,0.205,0.400],[0.410,0.400,0.435],[1.00,0.61,0.15],[1.0,0.40,0.16]],
-  [0.06,[0.240,0.400,0.660],[0.680,0.645,0.640],[1.00,0.68,0.27],[1.0,0.62,0.32]],
+  [0.06,[0.240,0.400,0.660],[0.680,0.645,0.640],[1.00,0.68,0.27],[1.0,0.74,0.38]], // v11.509 (the colour audit): the light of a sun 3.4° up was (1.0, 0.62, 0.32): the road on the sea hue 56 at 3° and 62 at 10°, where clear air under this star gives 72 and 83
   [0.35,AIR.zenith,AIR.fog,[0.30,0.24,0.14],[1.0,0.94,0.84]]];
 // v11.374 (STUDY-LIGHT.md, beside photographs from the sea, 500 m and an airliner; the person, 22 Dec 2026): the dusk's horizon had green its lowest channel all round the sky, a
 // purple; the pink is the twilight band's alone now (scene.js TWI), and the sun's side is SKY_GLOW's.
@@ -1532,7 +1541,7 @@ const MOONC=[0.72,0.80,0.96],MOONL=0.28,GREYC=[0.52,0.55,0.59],STARL=0.035;
 // hemisphere's strength in the air, `sky` its colour (the zenith's blue, lighter), `key` the sun's strength (its colour stays the star's, SKYC); TONE, with `soft
 // highlights` on: past `T` the colour is scaled down by its largest channel onto a curve that nears 1 and never reaches it, so the hue is kept (scene.js toneC,
 // at the end of the fog chunk and the horizon pass — the dome is left as it was, its clouds and sun their own). Under the water almost nothing reaches T.
-const ABOVE={fill:0.55,sky:[0.60,0.76,0.95],key:1.6},TONE={T:0.7};
+const ABOVE={fill:0.55,sky:[0.60,0.76,0.95],key:1.6,shade:{p:1.1,lo:-0.035,hi:0.07}},TONE={T:0.7}; // shade (v11.509): at a low sun the fill falls only as far as the sky does, not as the sun does: by how much of the clear sky's light is left, to the power −p (the fill is that light to the power 0.85, so at 0.85 a shade keeps noon's; by what is over that it has more of it the lower the sun, a quarter at 5°, as an eye or a camera opens up toward evening: so the wall in the picture the person chose); from hi down to lo of the sun's height (its sine) it goes out again, so dusk and night are as they were, and over sin 0.4 the sky is whole and it is 1 (updateAtmosphere)
 // Golden water (v11.176; the person, 18 Nov 2026, after v11.172–175: "I wanted to know if sunset colors could penetrate or somehow affect the color underwater"
 // — "build both"). Two of the places a low sun's warm light really does reach under the water, the bulk staying the sky's blue (v11.172):
 // - the beam's share under a low sun (atmosphere.js SUN_W[3]) by what the surface lets through, Fresnel's for unpolarised light into water (fresnelT, n 1.333:
@@ -1582,7 +1591,7 @@ const WOOD={base:0.42,oro:0.58,lift:350,lee:0.2,inv:0.35,r:[0.4,0.64],H:22,rough
 // O₂'s B band and water's 720, which are the air's and not the star's — and the blue is the greens' own, set in the sea (TAXA; Earth's land plants
 // kept the green algae's chlorophylls). So the leaf is Earth's green: an olive green, hue ~83°, under the game's white light (the star's warmth
 // is its sun, ABOVE). The canopy is that many leaves deep with the shade between crowns: darker and a touch more saturated.
-const WOOD_C={col:[0.254,0.314,0.156],dry:[0.30,0.31,0.18],leaf:[0.325,0.398,0.207],floor:[0.17,0.17,0.10],grass:[0.33,0.37,0.20],hay:[0.46,0.42,0.27],grassK:0.55,floorK:0.8,trunk:[0.36,0.33,0.27]}; // the canopy from far off (test/leaf.js, many leaves deep, 60% sunlit); a drier canopy (more carotenoid sunscreen, thicker leaves: paler and yellower — Earth's dry forests read olive-grey); one leaf (the near trees' plates); the floor under a canopy (litter and the seedlings of the shade); the open ground's turf where it rains (the tussock and the scrub as the eye sums them past their draw distance) and where it is dry; how much of the open ground the turf covers and how much of the floor the litter; the trunks (pale, the greens' jointed axis)
+const WOOD_C={col:[0.254,0.314,0.156],dry:[0.30,0.31,0.18],leaf:[0.325,0.398,0.207],floor:[0.17,0.17,0.10],grass:[0.33,0.37,0.20],hay:[0.46,0.42,0.27],grassK:0.55,floorK:0.8}; // the canopy from far off (test/leaf.js, many leaves deep, 60% sunlit); a drier canopy (more carotenoid sunscreen, thicker leaves: paler and yellower — Earth's dry forests read olive-grey); one leaf (the near trees' plates); the floor under a canopy (litter and the seedlings of the shade); the open ground's turf where it rains (the tussock and the scrub as the eye sums them past their draw distance) and where it is dry; how much of the open ground the turf covers and how much of the floor the litter (the trunks' colours: flora.js WOOD_BARK)
 // The zones' colours (v11.293, LAND.md "The zones' colours"; the person, 7 Dec 2026: the zones first). The roof and the trees take the colour the eye
 // will sum from each zone's flora once its lines are built, as WOOD_C.grass is the tussock's and the scrub's: three of Earth's mechanisms over the wet
 // forest's leaf. Dry (the dry share, as before): thicker leaves with more carotenoid, paler and yellower (WOOD_C.dry, the canopy's; dryL the crown's).
@@ -1669,7 +1678,7 @@ function woodSite(gi,gj){const key=gi*1048576+gj;let S=SITES.get(key);if(S!==und
     if(h>W.h[0]&&h<W.h[1]){const E=4,sl=Math.hypot((sampleH(x+E,z)-sampleH(x-E,z))/(2*E),(sampleH(x,z+E)-sampleH(x,z-E))/(2*E)),cv=woodAt(x,z,h,sl,SITE_F,SITE_W,0);
       if(cv>W.cov&&_wd.dry<W.dry&&_wd.dev>W.dv&&_wd.cl<W.cl){const R=lerp(W.R[0],W.R[1],smooth(W.age[0],W.age[1],_wd.dev))*(0.85+0.3*shHash(gi,gj,80)),c=[_wd.c[0],_wd.c[1],_wd.c[2]];let ok=true;
         for(let q=0;q<8&&ok;q++){const a=q/8*TAU,g=sampleH(x+Math.cos(a)*R*0.7,z+Math.sin(a)*R*0.7);if(g<h-WOOD_J.sink||g>h+W.up)ok=false;}
-        if(ok){const k=R<W.k[0]?0:R<W.k[1]?1:2,j=[0.85+0.25*shHash(gi,gj,82),0.85+0.25*shHash(gi,gj,83),0.85+0.25*shHash(gi,gj,84)];
+        if(ok){const k=R<W.k[0]?0:R<W.k[1]?1:2,j0=0.85+0.25*shHash(gi,gj,82),j=[j0,j0,j0]; // one shake, as woodPick's
           const sc=R/COL_K[k].R;S={x:x,z:z,h:h,R:R,k:k,sc:sc,sy:Math.pow(sc,W.yk),yaw:shHash(gi,gj,81)*TAU,c:c,j:j};}}}}
   SITES.set(key,S);return S;}
 // the live sites whose reach (and clear) meets the box x0..x1, z0..z1, into out
