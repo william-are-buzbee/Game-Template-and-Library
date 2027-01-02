@@ -219,7 +219,7 @@ function biteOn(h,placed){const a=h.a,b=h.b;if(b!==player&&!b.alive)return null;
   const at=h.near&&h.at?h.at:partToWorld(b,h.ci,h.lb,HP1);
   if(b===player&&player.withdrawn){if(a!==player)a.bored++;return false;}
   if(b!==player&&b.def.hp>=1e8){if(a!==player)a.bored++;bruise(b,a,at);return false;}
-  const from=localToWorld(a,h.la,HP2);h.k=thruK(a,b,h.ci,h.cover);const thru=h.k*h.saw>=1,atNape=!!placed&&h.kind==='arms';
+  const from=localToWorld(a,h.la,HP2);h.k=thruK(a,b,h.ci,h.cover);const thru=h.k*h.saw>=1,atNape=!!placed&&(h.kind==='arms'||h.edge==='point'&&a!==player&&!!a.def.hinge&&b!==player); /* v11.NNN: and a hingeshell's two blades: one holds the body that has stopped struggling, the other goes in at the nape */
   if(!thru){bruise(b,a,at);return false;}
   return cutAt(b,a,h.ci,at,h.edge,rhoOf(a),h.dp>=0?h.dp:pointDepth(a),from,atNape);}
 // what follows a bite in a hold: a severed limb is a mouthful — the hold let go, a moment with it (LOSE.cool), the target kept while the biter is hungry (it

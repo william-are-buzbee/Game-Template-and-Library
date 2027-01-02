@@ -133,7 +133,7 @@ console.log('the flats');
 
 // ---- 7. what they hunt does not get away ----
 // The person, 1 January 2027, of the plated ones, which are slower than the old bodies were: "The slower hunting sounds perfect ... As long as the prey can't get away, we're good." Each hunter and a prey of its own, 10 to 15 m
-// apart in open water, both as they are in the sea; sixteen starts, each on a stream of its own, a minute to each. Every one of these was sixteen of sixteen with the old bodies. Without HINGE.gain the hose let three darters of
+// apart in open water, both as they are in the sea; sixteen starts, each on a stream of its own, a minute to each. All but one of these were sixteen of sixteen with the old bodies: a sickle had the grazer in 11, and hung there with the other five, its blade in beside all that mattered (combat.js biteOn). Without HINGE.gain the hose let three darters of
 // sixteen go that it was coming up on; with the whips swung a hand's breadth over what they were swung at, the lash lost one flicker and missed 49 times.
 // You are 45 m off: on the low tier that is further than a lash's whips are moved, and it had half of them till they went by their table there (weapons.js whipsFar).
 console.log('what they hunt');
@@ -141,7 +141,7 @@ console.log('what they hunt');
   const mk=(k,x,y,z,sd)=>{const c=X.spawn(X.chunkIJ(X.cellOf(OX),X.cellOf(OZ)),k,X.V3(x,y,z),X.mulberry(sd),{ent:-1});c.soft=false;c.moultT=0;c.juv=0;c.home.copy(c.pos);return c;};
   const band=(q,at)=>{q.school={members:[q],target:at,pos:q.pos.clone(),home:q.pos.clone(),t:50,threat:null,scanT:0,awake:1,rest:false,by:null,chunk:q.chunk};X.schools.push(q.school);};
   let lost=0,all=0;
-  for(const [hk,prey] of [['hose',['darter','flicker']],['hood',['rasp','darter','scuttle']],['lash',['darter','flicker','needle']],['sickle',['needle']],['ram',['darter','flicker']],['relict',['picker']]])for(const k of prey){const rng=X.mulberry(77),L=[];
+  for(const [hk,prey] of [['hose',['darter','flicker']],['hood',['rasp','darter','scuttle']],['lash',['darter','flicker','needle']],['sickle',['needle','grazer']],['ram',['darter','flicker']],['relict',['picker']]])for(const k of prey){const rng=X.mulberry(77),L=[];
     for(let n=0;n<N;n++){clearAll();Math.random=X.mulberry(900+n);X.simSeed(900+n);const a=rng()*6.283,d=10+rng()*5,q=mk(k,OX,OY,OZ,7+n),h=mk(hk,OX+Math.cos(a)*d,OY+(rng()-0.5)*3,OZ+Math.sin(a)*d,50+n);
       h.g.quaternion.setFromAxisAngle(X.V3(0,1,0),Math.atan2(OX-h.pos.x,OZ-h.pos.z));if(D[k].role==='boid')band(q,X.V3(OX,OY,OZ+30));
       const i=frames(60*60,i=>{h.hunger=1;h.stam=Math.max(h.stam||0,0.5);P.pos.set(OX+45,OY+6,OZ);hold();if(h.state!=='chase'&&h.state!=='strike'&&i%30===29){h.state='chase';h.target=q;h.cool=0;}return !q.alive;});if(i>=0)L.push(i/60);}
@@ -150,10 +150,12 @@ console.log('what they hunt');
 
 // ---- 8. and what goes by the two that hunt from a place ----
 // The same of the trap in its sand and the hook flat to its rock: what they want to eat goes to and fro past them for a minute, 9 m off on one side to 9 m off on the other, close by one way and another, and is its own master
-// once it has seen them. Sixteen starts each, on streams of their own, at sixteen hours of one day. The old trap had 15 needles of sixteen and no flicker (fish saw it from five metres off, in its sand or not), the old hook 3 needles: no fewer now, and
-// more where the place hides them (creatures_ai.js inPlace). A darter that has seen either is as good as gone, and was.
+// once it has seen them. Sixteen starts each, and three times that for the hook, on streams of their own, round the hours of one day. Of 96 such starts the old trap had 88 needles and no flicker (fish saw it from five metres off, in its sand or not), the old hook
+// 43 needles; 96, 61 and 69 now,
+// for the place hides them (creatures_ai.js inPlace). A darter that has seen either is as good as gone, and was.
 console.log('from their place');
-for(const [hk,k,band,want] of [['trap','needle',1,15],['trap','flicker',12,5],['hook','needle',1,8]]){const ROCK=hk==='hook',[CX,CZ]=ROCK?PL.rock:PL.arena,N=16,L=[],rng=X.mulberry(77),d=D[k];let on=0;X.at(CX,CZ);
+X.setT(0); // the draws are their own, whatever was asked before them
+for(const [hk,k,band,N,want] of [['trap','needle',1,16,15],['trap','flicker',12,16,5],['hook','needle',1,48,28]]){const ROCK=hk==='hook',[CX,CZ]=ROCK?PL.rock:PL.arena,L=[],rng=X.mulberry(77),d=D[k];let on=0;X.at(CX,CZ);
   for(let n=0;n<N;n++){clearAll();Math.random=X.mulberry(900+n);X.simSeed(900+n);X.setClock(n/N*X.DAY_H);let ch=X.chunkIJ(X.cellOf(CX),X.cellOf(CZ)),x=CX+(rng()-0.5)*20,z=CZ+(rng()-0.5)*20,f=rng()*6.283;
     if(ROCK)for(let q=0;q<40;q++){x=ch.x0+20+rng()*80;z=ch.z0+20+rng()*80;if(X.groundAt(x,z)<-9)break;}
     const h=X.spawn(ch,hk,X.V3(x,X.groundAt(x,z)+(ROCK?6:X.bodyClear(D[hk])),z),X.mulberry(50+n),{ent:-1});h.soft=false;h.moultT=0;h.juv=0;
@@ -166,7 +168,7 @@ for(const [hk,k,band,want] of [['trap','needle',1,15],['trap','flicker',12,5],['
     const i=frames(60*60,i=>{X.updateWounds(dt);h.hunger=1;h.stam=1;P.pos.set(x+45,-6,z);hold(); /* the wounds' step too: what it holds it eats there (combat.js) */if(Math.hypot(q.pos.x-w[1].x,q.pos.z-w[1].z)<2.5||i%900===899){w=way();if(q.pos.distanceTo(w[0])>q.pos.distanceTo(w[1]))w.reverse();}
       for(const c of all){c.hunger=0;if(c.school){c.school.target.copy(w[1]);c.school.t=50;c.school.home.copy(w[1]);c.home.copy(w[1]);}else if(c.state==='wander'||c.state==='rest'){c.state='wander';c.sink=1;c.st.soft=undefined;c.wander.copy(w[1]);c.wanderT=5;c.home.copy(w[1]);}}
       return all.some(c=>!c.alive);});if(i>=0)L.push(i/60);}
-  L.sort((a,b)=>a-b);check(L.length>=want&&(!ROCK||on>=14),'a '+hk+' has '+(band>1?'one of '+band+' '+k+'s':'the '+k)+' that go by it in '+L.length+' of '+N+' (half of them by '+(L.length?L[L.length>>1].toFixed(1):'-')+' s)'+(ROCK?', '+on+' of them on a face of rock':''));}
+  L.sort((a,b)=>a-b);check(L.length>=want&&(!ROCK||on>=N-2),'a '+hk+' has '+(band>1?'one of '+band+' '+k+'s':'the '+k)+' that go by it in '+L.length+' of '+N+' (half of them by '+(L.length?L[L.length>>1].toFixed(1):'-')+' s)'+(ROCK?', '+on+' of them on a face of rock':''));}
 clearAll();
 
 try{fs.unlinkSync(tmp);}catch(e){}
