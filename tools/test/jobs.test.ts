@@ -1,9 +1,11 @@
 // tools/lib/jobs.ts: the jobs CI makes from the workspaces a change affects. Run: node --test "tools/test/*.test.ts"
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { jobs, needsTemplates } from '../lib/jobs.ts';
 import { changedRef } from '../lib/changed.ts';
-import type { Workspace } from '../lib/workspaces.ts';
+import { ROOT, workspaces, type Workspace } from '../lib/workspaces.ts';
 
 const ws = (dir: string, scripts: Record<string, string>): Workspace => ({
   kind: dir.startsWith('packages/') ? 'package' : dir.startsWith('games/') ? 'game' : 'lab',
@@ -83,6 +85,25 @@ test('split browser tests (package.json "smokeShards"): -browser-1 to -n each bu
     ['one-browser-2', false, true, '2/2'],
   ]);
   assert.deepEqual(jobs([{ ...ws('games/two', { test: 'x', build: 'z' }), smokeShards: 3 }], null).map(j => j.name), ['two']);
+});
+
+test('browser tests in a group ("smokeGroups") are left out of a pull request that changes none of its files, and never of main', () => {
+  const core = ws('packages/core', { test: 'x' });
+  const game = { ...ws('games/tethys', { build: 'z', smoke: 's' }), smokeShards: 2, uses: ['@wb/core'], smokeGroups: { sky: ['src/clouds.js', 'sky/'], sea: ['src/sea.js'] } };
+  const skip = (dirs: string[] | null, files: string[] | null, g: Workspace = game) => jobs([core, g], dirs, files).filter(j => j.smoke).map(j => j.smokeSkip);
+  const only = ['games/tethys'];
+  assert.deepEqual(skip(only, ['games/tethys/src/eel.js']), ['sky,sea', 'sky,sea'], 'neither reached');
+  assert.deepEqual(skip(only, ['games/tethys/src/eel.js', 'games/tethys/src/clouds.js']), ['sea', 'sea'], 'one of its files');
+  assert.deepEqual(skip(only, ['games/tethys/sky/new.js', 'games/tethys/src/sea.js']), [undefined, undefined], 'a folder, and a file');
+  assert.deepEqual(skip(only, ['games/other/src/clouds.js']), ['sky,sea', 'sky,sea'], "another game's file of the same name");
+  assert.deepEqual(skip(null, null), [undefined, undefined], 'main');
+  assert.deepEqual(skip(null, ['tools/plan.ts', 'games/tethys/src/eel.js']), [undefined, undefined], 'a change every workspace shares');
+  assert.deepEqual(skip(['packages/core', 'games/tethys'], ['packages/core/src/a.ts']), [undefined, undefined], 'a package it uses');
+  assert.deepEqual(skip(only, ['games/tethys/src/eel.js'], { ...game, smokeShards: 1 }), ['sky,sea'], 'in one job');
+});
+
+test('every file that a group of browser tests watches is there: a renamed one would be left out without a word', () => {
+  for (const w of workspaces()) for (const [g, files] of Object.entries(w.smokeGroups ?? {})) for (const f of files) assert.ok(existsSync(join(ROOT, w.dir, f)), `${w.dir}: ${g} watches ${f}, which is not there`);
 });
 
 test('nothing affected, no jobs', () => {

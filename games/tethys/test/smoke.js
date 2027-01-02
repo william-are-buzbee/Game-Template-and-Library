@@ -32,7 +32,7 @@ const tmp=path.join(require('os').tmpdir(),'tethys_bundle_'+process.pid+'.js');p
 fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
 let failed=false;
 const FOUNDERS={3:['sickle','shut'],4:['arrow','ink'],5:['needle','stun']}; // pick: the founder and the ability its parts give (player.js ABILITIES)
-for(const pick of [0,1,2,3,4,5]){
+for(const pick of (process.env.PICKS||'0,1,2,3,4,5').split(',').map(Number)){ // PICKS=0,2: those alone (v11.NNN: three runs on CI; in one it was the longest test of the suite, 15 minutes)
   for(const k of Object.keys(require.cache))delete require.cache[k];
   process.env.PICK=String(pick);
   try{

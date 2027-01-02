@@ -308,3 +308,7 @@ What a frame asks of the GPU (`test/gpu.js`, ten places): the same or less at ev
 **Checks.** 55 of the tests were run with everything joined, green, 33 of them again after the last change to the source (`biteOn`); the rest is CI's. `player`, `weapons`, `combat`, `arrow`, `creator`, `rest`, `steer` and `hold` ask the same things of other animals or other sizes. `hingeshells` gained what they hunt, what they hunt from their place, and that no coat turns a colour that is neither its own nor its water's.
 
 **Unseen, ask in this order.** The hook, plain at five metres and faint at nine: too well hidden? The lash, with its fins: should some go without? Then how they all move in real play, and a frame's time on a graphics card.
+
+### Part 4: the checks take less time
+
+GitHub's checks of a Tethys pull request took 23 to 35 minutes, as long as the slowest of its machines. The three long flights over the clouds (`test/motion.js` on high: `deck`, `ring`, `body`) are left out of a pull request that changes none of the files that draw the sky, the far land or the frame (package.json's `"smokeGroups"`), and run on every merge. The person, 2 Jan 2027: *"yes, skip the cloud checks unless the sky changes"*. `test/depth_page.js` and `test/smoke.js` go in three runs each (`ONLY`, `PICKS`), the tests on five machines and the browser tests on twelve, dealt by what each takes there (`test/seconds.json`). `DRY=1 node build.js --test` prints a part's runs without making them. docs/decisions.md, 36.

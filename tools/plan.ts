@@ -14,9 +14,10 @@ import { workspaces } from './lib/workspaces.ts';
 
 const all = workspaces();
 const ref = changedRef(process.argv.slice(2));
-let dirs: string[] | null = null;
+let dirs: string[] | null = null,
+  files: string[] | null = null;
 if (ref) {
-  const files = changedFiles(ref);
+  files = changedFiles(ref);
   if (files === null) console.log(`could not compare with ${ref}, so every workspace runs`);
   else {
     const a = affected(files, all);
@@ -25,7 +26,11 @@ if (ref) {
     dirs = a.dirs;
   }
 }
-const plan = jobs(all, dirs);
+const plan = jobs(all, dirs, files);
+for (const w of all) {
+  const skip = plan.find(j => j.dir === w.dir && j.smokeSkip)?.smokeSkip;
+  if (skip) console.log(`left out of ${w.dir}'s browser tests, as none of the files they watch changed: ${skip} (they run on main)`);
+}
 const templates = needsTemplates(dirs);
 console.log(plan.length ? `jobs: ${plan.map(j => `${j.name} (${(['test', 'build', 'smoke', 'boot'] as const).filter(k => j[k]).map(k => (k === 'test' && j.shard ? `test ${j.shard}` : k === 'smoke' && j.smokeShard ? `smoke ${j.smokeShard}` : k)).join(', ')})`).join('; ')}` : 'jobs: none');
 console.log(`templates: ${templates ? 'tried' : 'not needed'}`);

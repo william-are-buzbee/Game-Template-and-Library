@@ -4,7 +4,8 @@
 // tests and boot in a job of its own named for it. "smokeShards": n does the same for its browser tests: <name>-browser-1
 // … -n, each building and running `npm run smoke` with SHARD=k/n, and the job named for it keeps the build and the boot
 // (Tethys, 27 Nov 2026: its browser tests took 31 of the job's 45 minutes in a row, and a slow runner cancelled a good
-// pull request). Pure: tools/plan.ts decides which workspaces and writes the matrix.
+// pull request). "smokeGroups" names browser tests that a pull request leaves out when it changes none of the files they watch
+// (docs/decisions.md, 36). Pure: tools/plan.ts decides which workspaces and writes the matrix.
 import type { Workspace } from './workspaces.ts';
 
 export interface Job {
@@ -20,10 +21,23 @@ export interface Job {
   shard?: string;
   /** `k/n`: this job runs the k-th of n parts of the browser tests (package.json "smokeShards"), passed to them as SHARD */
   smokeShard?: string;
+  /** the groups of browser tests this pull request leaves out (package.json "smokeGroups"), with commas, passed to them as SMOKE_SKIP */
+  smokeSkip?: string;
 }
 
-/** the jobs for these workspaces (null: all of them), leaving out any with nothing to run */
-export function jobs(all: Workspace[], dirs: string[] | null): Job[] {
+/**
+ * the groups of a workspace's browser tests that these changed files cannot reach. None when everything runs (`dirs` or `files`
+ * null: main, or a change shared by every workspace), and none when a package it uses is among the changed.
+ */
+export function skipped(w: Workspace, all: Workspace[], dirs: string[] | null, files: string[] | null): string[] {
+  if (!w.smokeGroups || dirs === null || files === null) return [];
+  if (all.some(u => dirs.includes(u.dir) && w.uses.includes(u.pkgName))) return [];
+  const mine = files.filter(f => f.startsWith(w.dir + '/')).map(f => f.slice(w.dir.length + 1));
+  return Object.keys(w.smokeGroups).filter(g => !mine.some(f => w.smokeGroups![g]!.some(p => (p.endsWith('/') ? f.startsWith(p) : f === p))));
+}
+
+/** the jobs for these workspaces (null: all of them), leaving out any with nothing to run; `files`: what a pull request changed */
+export function jobs(all: Workspace[], dirs: string[] | null, files: string[] | null = null): Job[] {
   return all
     .filter(w => dirs === null || dirs.includes(w.dir))
     .flatMap(w => {
@@ -36,7 +50,8 @@ export function jobs(all: Workspace[], dirs: string[] | null): Job[] {
         boot: w.kind !== 'package' && !!w.scripts.build,
       };
       const n = w.shards ?? 1,
-        m = job.smoke ? (w.smokeShards ?? 1) : 1;
+        m = job.smoke ? (w.smokeShards ?? 1) : 1,
+        skip = job.smoke ? skipped(w, all, dirs, files).join(',') : '';
       const parts: Job[] = job.test && n > 1
         ? Array.from({ length: n }, (_, i) => ({
             name: `${w.name}-${i + 1}`,
@@ -57,8 +72,10 @@ export function jobs(all: Workspace[], dirs: string[] | null): Job[] {
             smoke: true,
             boot: false,
             smokeShard: `${i + 1}/${m}`,
+            ...(skip ? { smokeSkip: skip } : {}),
           }))
         : [];
+      if (skip && !browsers.length) job.smokeSkip = skip;
       if (!parts.length && !browsers.length) return [job];
       return [{ ...job, test: job.test && !parts.length, smoke: job.smoke && !browsers.length }, ...parts, ...browsers];
     })
