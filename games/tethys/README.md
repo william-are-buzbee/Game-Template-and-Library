@@ -83,6 +83,7 @@ and its line.
 | parts.js | geometry kit `part`/`merge`, arm rings as rigs and their poses, `swimClock`, LOD baking |
 | grow.js | flora grammar: eight bauplans, `pigment(h,line)`, `flowYaw`, `species()` (three variants in one geometry) |
 | creatures_builders.js | palettes `PAL` and the kit the specs compile from (ring mouths, coil shells, fins, tails, valves, legs…) |
+| longback.js | the long body of links in one skin: the eel's core, its six-wedge mouth and its lashes, its pose and its bends |
 | creatures_spec.js | the spec compiler: cores, `PARTS` (the registry, v11.70: a style's clades, cores and params in `reg`; a parameter's label, unit, bands and default on one line; `stylesFor`, `paramOf`), `compile`, `validate`, `derive` (the calculator), `coatFor`, `SPECS` for every species, JSON/hash/export |
 | flora.js | the species, kept geometries, rock kits and big structures with collision lumps, `FLORA` with densities and envelopes |
 | reef.js | the sessile structures appended to `FLORA` after the rocks (v11.181): the old domes' two sisters, the microatoll, the gapers' banks, the wormshells' knolls |

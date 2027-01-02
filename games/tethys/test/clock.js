@@ -54,7 +54,8 @@ if(S){clearAll();X.setClock(noon);P.pos.set(S.x+150,Y,S.z);hold();
   const thr=X.huntAt(e);check(Math.abs(thr-(X.ECO.hungry+X.REST.k*(1-e.awake)))<1e-9&&thr>0.7,'resting, it hunts only past hunger '+thr.toFixed(2)+' (awake '+e.awake.toFixed(2)+')');
   const far=fish('darter',X.V3(e.pos.x+12,e.pos.y+1,e.pos.z));e.hunger=0.6;e.scanT=0;frames(30);
   check(e.state==='rest','hungry but under that, it lets a darter 12 m off go by');
-  const rr=D.eel.detect*X.REST.see*e.therm,near=fish('darter',X.V3(e.pos.x+rr*0.6,e.pos.y+0.5,e.pos.z));e.scanT=0;const tk=frames(30,()=>e.state==='chase'&&e.target===near); // v11.230.1: within the half-second, not at its end — by then a run's chase may have struck already
+  const rr=D.eel.detect*X.REST.see*e.therm,near=fish('darter',X.V3(e.pos.x+Math.sin(e.door)*rr*0.6,e.pos.y+0.5,e.pos.z+Math.cos(e.door)*rr*0.6));e.scanT=0;const tk=frames(30,()=>e.state==='chase'&&e.target===near); // v11.230.1: within the half-second, not at its end — by then a run's chase may have struck already
+  // v11.507: before its face: it lies folded in a gap and takes what passes its door (longback.js LKH), not what is behind it
   // v11.278: its reach as it is — detect × REST.see × its warmth (findPrey; −131 m is cold for a slowblood, THERM) — and the darter well inside it. To v11.268
   // it was put 3 m off, inside the 3.5 m a cold eel has by half a metre: one whose start drifted it away was out of reach at the next look (SEED=34, 38)
   check(tk>=0,'and takes one that comes within its reach at rest, '+rr.toFixed(1)+' m cold ('+(D.eel.detect*X.REST.see).toFixed(1)+' warm): one '+(rr*0.6).toFixed(1)+' m off ('+(tk>=0?'in '+(tk/60).toFixed(2)+' s':e.state)+')');

@@ -45,7 +45,7 @@ const DEFS={
   ridge:{build:()=>compile(SPECS.ridge),size:9,hp:140,role:'hunter',prey:['player','grazer','picker','plough'],detect:46,reach:6.6,dmg:32,biteCD:1.5,home:240,cruise:60,cruiseF:0.4,cool:5},
   ortho:{build:()=>compile(SPECS.ortho),size:8,hp:90,role:'hunter',prey:['player','needle','darter','grazer','picker'],detect:40,reach:5.6,dmg:24,biteCD:1.2,home:220,cruise:70,cruiseF:0.4,cool:5},
   abyssal:{build:()=>compile(SPECS.abyssal),size:15,immune:true,hp:400,role:'hunter',prey:['player','comb','hoop','ortho'],cycle:10,detect:85,reach:10,dmg:55,biteCD:1.8,home:420,cruise:200,cruiseF:0.45,cool:6}, // v11.227: the ortho too — the comb and the hoop breed too slowly to feed it (the 90-day census: 392 → 73); an apex is a generalist, and the ortho shares its water (the sperm whale's giant squid)
-  eel:{build:()=>compile(SPECS.eel),size:4,hp:55,role:'hunter',prey:['player','darter','flicker','sifter'],detect:17,reach:4.0,dmg:16,biteCD:1.1,home:40,cruise:14,cruiseF:0.35,cool:4},
+  eel:{build:()=>compile(SPECS.eel),size:3.1,hp:55,role:'hunter',prey:['player','darter','flicker','sifter'],detect:13,reach:3.1,dmg:9,biteCD:1.1,home:40,cruise:14,cruiseF:0.35,cool:4}, // v11.507: 7.0 m, from 9.1 (the person's sizes, 1 Jan 2027): its size, sight, reach and bite by the rule a smaller one of a kind has them by (creatures_ai.js scaledDef)
   lurker:{build:()=>compile(SPECS.lurker),size:2.4,venom:{kind:'paralyse',t:7,against:{slowbloods:1,ringmouths:1}},hp:45,role:'ambush',prey:['player','darter','flicker','rasp','scuttle','needle','grazer','wedge','sifter'],radius:9,lunge:14,reach:3.2,dmg:20,lodNear:75,clear:0.3},
   // drifters (DRIFTERS.md): no eyes, no hunting; they sting what touches them. surface: rides the wave (ys under the crest's origin)
   jelly:{build:()=>compile(SPECS.jelly),size:1.4,hp:1e9,role:'drift',reach:1.4,dmg:4,noOrient:true},
@@ -137,7 +137,7 @@ const BEHAVE={
   needle:{act:[0.6,0.1,1],rest:'hover',insp:'circle'}, // the trumpetfish's: the ribbons at dawn and dusk
   grazer:{act:[1,0.1,0.4],rest:'floor',herd:true}, // the herd crops by day and lies down on the sand at night; v11.231: one that takes fright takes the herd with it (HERD)
   ridge:{act:[0.35,0.6,1],rest:'slow',insp:'circle',therm:'mixo'}, // the changeover's hunter: a mixotherm that never stops swimming (v11.231: its warm muscles keep it at THERM_F.mixo in the cold of the slope)
-  eel:{act:[0.15,1,0.8],rest:'cover',lie:0.12,insp:'stand',eye:'night',lat:2.6}, // the moray's: in the rubble by day, out at night; it watches from its post rather than circling
+  eel:{act:[0.15,1,0.8],rest:'cover',lie:0.12,insp:'stand',eye:'night',lat:2.6}, // the moray's: by day folded in a gap of the rubble, its face out (v11.507, longback.js LKH), out at night; it watches from its post rather than circling
   crusher:{act:[1,0.15,0.6],rest:'cover',insp:'circle'}, // the shell-crusher's (the triggerfish, the wrasse): by day, in a crevice at night
   basker:{rest:'slow',insp:'circle',eye:'deep',bask:true}, // the vents are dark and warm at every hour; v11.231: cooled, it goes back to their warmth to bask (BASK)
   abyssal:{rest:'slow',insp:'circle',eye:'deep',therm:'giga',foray:true}, // below the light; v11.231: a gigantotherm (its bulk holds its warmth), which forays down past its rim (FORAY)
@@ -343,7 +343,7 @@ const VARY_AUTO={arms:[['len',0.14]],legs:[['ll',0.1]],fins:[['len',0.12],['h',0
   flaps:[['len',0.1],['w',0.1]],weapon:[['len',0.1],['w',0.08]],comb:[['len',0.12]],eyes:[['len',0.15]],spines:[['h',0.2]],barbels:[['len',0.2]],
   chevrons:[['sz',0.1]],ridge:[['len',0.1],['h',0.15]],skirt:[['len',0.1],['h',0.1]],tailplate:[['w',0.1]],head:[['sy',0.08]],plates:[['w',0.08]],
   core:{lathe:[['prof',0.07],['sz',0.06]],trunk:[['w0',0.08],['w1',0.08],['h0',0.06],['h1',0.06],['L',0.05]],shield:[['sx',0.06],['sz',0.06]],
-    coilbody:[['sx',0.05],['sy',0.06],['sz',0.05]],mantle:[['L',0.08],['R',0.06]],cups:[['L',0.08],['R',0.06]],bell:[['R',0.08],['H',0.1]],chain:[['L',0.08],['w0',0.1]],
+    coilbody:[['sx',0.05],['sy',0.06],['sz',0.05]],mantle:[['L',0.08],['R',0.06]],cups:[['L',0.08],['R',0.06]],bell:[['R',0.08],['H',0.1]],chain:[['L',0.08],['w0',0.1]],longback:[['L',0.08],['prof',0.07]],
     sac:[['R',0.06],['sy',0.06]],bean:[['sx',0.06],['sz',0.06]],arches:[['L',0.05],['w0',0.05]]}};
 // the rows (v11.225 the shelled ringmouths, v11.226 every placed species: the person, 24 Nov 2026, "variety for more species first"). grow: the law
 // (the clade's unless set); size: the adult band about the type; old: the age rank past which an animal is old (1.1: never); morphs: [name,
@@ -372,7 +372,7 @@ const VARIETY={
   ridge:{size:[0.85,1.55],old:0.92,morphs:[['type',0.78],['melanic',0.2],['leucistic',0.02]]}, // the black ridge: the open ocean's and the dark water's (the person, 24 Nov 2026), rare in the lit
   hoop:{size:[0.85,1.5],old:0.92,morphs:[['type',0.8],['melanic',0.18],['leucistic',0.02]]}, // 16 m typical, 24 m the oldest (the abyssal, 19 m and to 30 old, takes the young and the typical); dark over the open deep
   abyssal:{size:[0.85,1.6],old:0.92,morphs:[['type',0.9],['erythristic',0.08],['leucistic',0.02]]}, // the deep's red, which is black where it lives
-  eel:{size:[0.8,1.5],old:0.92,morphs:[['type',0.78],['spotted',0.2,'rock'],['leucistic',0.02]]}, // mottled in the weed's cover
+  eel:{size:[0.8,1.5],old:0.92,morphs:[['type',0.78],['spotted',0.2,'rock'],['leucistic',0.02]]}, // mottled in the weed's cover; 7 m typical, 10.5 the oldest (v11.507)
   stone:{size:[0.85,1.4],old:0.92,morphs:[['type',0.8],['melanic',0.18],['leucistic',0.02]]}, // dark on the pavement and the crust
   crusher:{size:[0.85,1.45],old:0.92,morphs:[['type',0.82],['banded',0.16],['leucistic',0.02]]},
   // hingeshells: in moult steps

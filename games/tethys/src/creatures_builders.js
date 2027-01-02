@@ -18,7 +18,7 @@ const PAL={
   plumb:{shell:[0.80,0.70,0.63],band:[0.32,0.19,0.17],flesh:[0.30,0.44,0.43],belly:[0.44,0.56,0.54],mouth:[0.04,0.05,0.06],eye:EYE_C}, // v11.223: a rose shell under a dark helix, to tell from the ortho's cream at a distance (v11.223.1: paler, 0.66 to 0.80 — it read dark against the rock at 70 m)
   quill:{shell:[0.40,0.36,0.20],band:[0.22,0.18,0.08],flesh:[0.30,0.40,0.34],belly:[0.46,0.52,0.44],mouth:[0.04,0.05,0.06],eye:EYE_C}, // v11.227: the weed's olive under a darker helix — a stalk among stalks
   hoop:{top:[0.20,0.23,0.26],belly:[0.66,0.64,0.58],mouth:[0.10,0.08,0.08],band:[0.14,0.13,0.14],plate:[0.24,0.26,0.28],eye:EYE_C}, // v11.227: open water's slate over a pale belly, the iron's rust in the dark of the mouth
-  eel:{top:[0.20,0.28,0.14],belly:[0.55,0.60,0.40],fin:[0.32,0.42,0.18],mouth:[0.06,0.04,0.04],band:[0.30,0.15,0.09],eye:EYE_C},
+  eel:{top:[0.215,0.240,0.245],plate:[0.285,0.300,0.290],ridge:[0.182,0.204,0.210],belly:[0.47,0.455,0.395],dark:[0.088,0.092,0.100],seam:[0.170,0.122,0.100],fin:[0.300,0.312,0.298],jaw:[0.34,0.29,0.24],mouth:[0.045,0.03,0.028],band:[0.285,0.108,0.085],eye:EYE_C}, // slate (the person, 1 January 2027, of the eel's third sheet); plate its flanks, ridge the line of its back, dark its marks, seam between its plates (longback.js lkCoat)
   lurker:{top:[0.34,0.38,0.40],belly:[0.5,0.52,0.52],ridge:[0.26,0.30,0.32],mouth:[0.05,0.06,0.07],eye:EYE_C},
   abyss:{top:[0.05,0.06,0.09],belly:[0.22,0.25,0.28],mouth:[0.06,0.04,0.04],band:[0.24,0.10,0.08],plate:[0.04,0.05,0.07],eye:EYE_C},
   glim:{top:[0.62,0.72,0.72],belly:[0.84,0.88,0.86],flank:[0.55,0.95],mouth:[0.06,0.04,0.04],band:[0.30,0.15,0.10],eye:EYE_C},

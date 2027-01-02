@@ -20,11 +20,11 @@
 const ARM={ks:150,damp:17,cone:0.8,coneM:0.85,slip:0.2,root:0.42,bend:0.3,curl:-0.4,thin:[1.4,2.4],wide:[0.35,0.75],wideM:0.5,near:[0.28,1],along:0.3,fast:[14,11],acc:30,fold:{t:0.45,v:24,slow:0.6,len:1.2,w:0.32,lean:0.17,g:0.28,bend:-0.75,ks:900,damp:52},rate:{gather:5,open:9,take:11,drop:6}};
 // this frame's grab, one body's at a time: the prey, the way to it (a) from the root's middle, and what is half way from the body's axis to that (b: they open about it, never far off the face), its near side (h) and the middle of the body there (c, radius r), how far the
 // near side is and how fast it comes; ok, okM: inside the arms' cone, the petals'
-const AG={G:null,S:null,mx:0,my:0,mz:0,ax:0,ay:0,az:0,bx:0,by:0,bz:0,fx:0,fy:0,fz:0,hx:0,hy:0,hz:0,cx:0,cy:0,cz:0,r:0,v:0,cos:0,held:false,any:false},AN={x:0,y:0,z:0,r:0,d:0,to:0,back:0,nx:0,ny:0,nz:0,ex:0,ey:0,ez:0};
-// the nearest of the capsules to a point: AN its axis point, the distance to its skin (under 0 inside), the way out, the capsule's own direction and how much of it there is on either hand (to, back)
+const AG={G:null,S:null,mx:0,my:0,mz:0,ax:0,ay:0,az:0,bx:0,by:0,bz:0,fx:0,fy:0,fz:0,hx:0,hy:0,hz:0,cx:0,cy:0,cz:0,r:0,v:0,cos:0,held:false,any:false},AN={x:0,y:0,z:0,r:0,d:0,to:0,back:0,nx:0,ny:0,nz:0,ex:0,ey:0,ez:0,i:-1};
+// the nearest of the capsules to a point: AN its axis point and which it is (i), the distance to its skin (under 0 inside), the way out, the capsule's own direction and how much of it there is on either hand (to, back)
 function armNear(S,x,y,z){let bd=1e9;for(let m=0;m<S.length;m++){const w=S[m],ex=w.bx-w.ax,ey=w.by-w.ay,ez=w.bz-w.az,l2=ex*ex+ey*ey+ez*ez;let qx=w.ax,qy=w.ay,qz=w.az,tt=0;
     if(l2>1e-6){tt=clamp(((x-qx)*ex+(y-qy)*ey+(z-qz)*ez)/l2,0,1);qx+=ex*tt;qy+=ey*tt;qz+=ez*tt;}
-    const dx=x-qx,dy=y-qy,dz=z-qz,d=len3(dx,dy,dz);if(d-w.r<bd){bd=d-w.r;const l=Math.sqrt(l2)||1,k=d||1;AN.x=qx;AN.y=qy;AN.z=qz;AN.r=w.r;AN.d=bd;AN.to=(1-tt)*l;AN.back=tt*l;AN.nx=dx/k;AN.ny=dy/k;AN.nz=dz/k;AN.ex=ex/l;AN.ey=ey/l;AN.ez=ez/l;}}
+    const dx=x-qx,dy=y-qy,dz=z-qz,d=len3(dx,dy,dz);if(d-w.r<bd){bd=d-w.r;const l=Math.sqrt(l2)||1,k=d||1;AN.x=qx;AN.y=qy;AN.z=qz;AN.r=w.r;AN.d=bd;AN.to=(1-tt)*l;AN.back=tt*l;AN.nx=dx/k;AN.ny=dy/k;AN.nz=dz/k;AN.ex=ex/l;AN.ey=ey/l;AN.ez=ez/l;AN.i=m;}}
   return bd;}
 // each chain's side, once: the way out from the middle of its rig's roots to its own, in the body's frame; a flat ring's (the lurker's, lying round the body) goes below for the arm
 // in front, up the sides, and over the top for the one behind; several from one point are dealt round
@@ -119,11 +119,11 @@ function armGoal(o,c,e,s,dt){
     if(c.mouth){c.on=AG.held;if(c.on){c.pf=G; // a petal closes over what the mouth has: to a point ahead of the mouth, a third of its root's way out, or on the skin where the prey fills that
         const q=len*0.88,rr=Math.max(0,(x0-AG.mx)*ux+(y0-AG.my)*uy+(z0-AG.mz)*uz)*0.35;px=AG.mx+ax*q+ux*rr;py=AG.my+ay*q+uy*rr;pz=AG.mz+az*q+uz*rr;armNear(AG.S,px,py,pz);const pen=ra-AN.d;if(pen>0){px+=AN.nx*pen;py+=AN.ny*pen;pz+=AN.nz*pen;}take=1;}}
     else if(in_){const rt=gap<0.4*len&&armThin(c)>0?-1:ARM.root; // a thin thing at the mouth is beside the arms' roots, not ahead of them: the long ones come back round it
-      if(c.on){localToWorld(G,c.pl,T2);px=T2.x;py=T2.y;pz=T2.z;const vx=px-x0,vy=py-y0,vz=pz-z0,l=len3(vx,vy,vz)||1;if(c.pf!==G||l>len*1.02||(vx*ax+vy*ay+vz*az)/l<rt-0.12){c.on=false;}} // lost: the prey turned it out of reach
+      if(c.on){partToWorld(G,c.pl[3],c.pl,T2);px=T2.x;py=T2.y;pz=T2.z;const vx=px-x0,vy=py-y0,vz=pz-z0,l=len3(vx,vy,vz)||1;if(c.pf!==G||l>len*1.02||(vx*ax+vy*ay+vz*az)/l<rt-0.12){c.on=false;}} // lost: the prey turned it out of reach
       if(!c.on){ // its place: out to its side of the near face, on the skin there; the arms along the body lie along it, those across it go round
         const f=lerp(-0.8,0.5,clamp(gap/(0.6*len),0,1))*AG.r,rr=AG.r+ARM.along*len*(c.i&1?1:0.55),X=AG.cx+ux*rr-ax*f,Y=AG.cy+uy*rr-ay*f,Z=AG.cz+uz*rr-az*f;armNear(AG.S,X,Y,Z); // on the near face from afar, over the far one of what is at the mouth already
         px=X-AN.nx*AN.d;py=Y-AN.ny*AN.d;pz=Z-AN.nz*AN.d;const vx=px-x0,vy=py-y0,vz=pz-z0,l=len3(vx,vy,vz)||1;
-        if(l<len*0.95&&(vx*ax+vy*ay+vz*az)/l>=rt){c.on=true;c.pf=G;{const q=ux*(AN.ey*az-AN.ez*ay)+uy*(AN.ez*ax-AN.ex*az)+uz*(AN.ex*ay-AN.ey*ax);c.wd=(Math.abs(q)>0.1?q>0:c.i&1)?1:-1;}T2.set(px,py,pz);worldToLocal(G,T2,c.pl);}}
+        if(l<len*0.95&&(vx*ax+vy*ay+vz*az)/l>=rt){c.on=true;c.pf=G;{const q=ux*(AN.ey*az-AN.ez*ay)+uy*(AN.ez*ax-AN.ex*az)+uz*(AN.ex*ay-AN.ey*ax);c.wd=(Math.abs(q)>0.1?q>0:c.i&1)?1:-1;}T2.set(px,py,pz);c.pl[3]=AN.i;worldToPart(G,AN.i,T2,c.pl);}}
       if(c.on)take=1;}
     else c.on=false;}
   else c.on=false;

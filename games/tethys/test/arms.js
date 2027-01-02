@@ -7,7 +7,7 @@ const fs=require('fs'),path=require('path');
 const ROOT=process.env.ROOT||path.join(__dirname,'..'); // ROOT: another tree's source, for a before
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
-js+='\nglobal.__ar={DEFS,playerClade,CHAIN_V,spawn,removeCreature,creatures,schools,holds,releaseHold,player,choose,V3,groundAt,chunkAt,mulberry,localToWorld,worldShapes,stepRigs,bodyPose,CRV,keys,'
+js+='\nglobal.__ar={DEFS,playerClade,simSeed,CHAIN_V,spawn,removeCreature,creatures,schools,holds,releaseHold,player,choose,V3,groundAt,chunkAt,mulberry,localToWorld,worldShapes,stepRigs,bodyPose,CRV,keys,'
   +'updateCreatures,updateSchools,updatePlayer,finishPlayer,updateStates,get bodies(){return bodies;},get mode(){return mode;},at(x,y,z){player.pos.set(x,y,z);cellsAround();},get t(){return t;},setT(v){t=v;},frame(){frameNo++;},'
   +'setClock(h){clockH=h;TIDE=tideAt(h);clockTick();}};';
 const tmp=path.join(require('os').tmpdir(),'tethys_arms_'+process.pid+'.js');fs.writeFileSync(tmp,'(function(){"use strict";\n'+js+'\n})();');
@@ -42,8 +42,8 @@ const [AX,AZ]=PL.arena;X.setClock(4);X.at(AX,-18,AZ);X.choose(0,X.V3(AX,-18,AZ),
 for(let i=0;i<60;i++){P.pos.set(AX,-18,AZ);P.vel.set(0,0,0);step();}
 // ---- the take ----
 // h: the hunter, p: its prey, d: from how far, side: how far aside of its line it starts, over: how far over it the prey hangs (what sits); apart: m between the places two of its arms
-// have on the prey, the middle pair's, at least (girth: on a prey so thick, r in m; on a thinner one its two sides are so much nearer, and its skin so much further in, and the arms are round it a few steps later: v11.506, the person's arrow is 0.19 and was 0.26); clasp: an arrow's two jointed arms (v11.506), each with its clasp on the skin and the two well apart, round it or along it; wrap: arms, that go round it (a slowblood's petals are short and stiff: they close over it)
-const SC={ortho:{h:'ortho',apart:0.72,girth:0.26,wrap:1,p:'player',d:16},great:{h:'great',apart:1.7,wrap:1,p:'grazer',d:16},lurker:{h:'lurker',apart:1.0,girth:0.26,wrap:1,p:'player',over:7},ridge:{h:'ridge',apart:0.5,p:'player',d:18},eel:{h:'eel',apart:0.3,p:'player',d:12},'the player\'s arrow':{h:'player',apart:0.15,clasp:1,p:'quill',d:1.9},'an arrow of an old save':{h:'player',spec:OLD,apart:0.4,wrap:1,p:'quill',d:1.9}};
+// have on the prey, the middle pair's, at least (girth: on a prey so thick, r in m; on a thinner one its two sides are so much nearer, and its skin so much further in, and the arms are round it a few steps later: v11.506, the person's arrow is 0.19 and was 0.26); clasp: an arrow's two jointed arms (v11.506), each with its clasp on the skin and the two well apart, round it or along it; near: how far from the mouth it is at the least as it is taken (the eel takes with its mouth and not with its arms, and is 7 m and not 9: v11.507); wrap: arms, that go round it (a slowblood's petals are short and stiff: they close over it)
+const SC={ortho:{h:'ortho',apart:0.72,girth:0.26,wrap:1,p:'player',d:16},great:{h:'great',apart:1.7,wrap:1,p:'grazer',d:16},lurker:{h:'lurker',apart:1.0,girth:0.26,wrap:1,p:'player',over:7},ridge:{h:'ridge',apart:0.5,p:'player',d:18},eel:{h:'eel',apart:0.2,near:0.04,p:'player',d:12},'the player\'s arrow':{h:'player',apart:0.15,clasp:1,p:'quill',d:1.9},'an arrow of an old save':{h:'player',spec:OLD,apart:0.4,wrap:1,p:'quill',d:1.9}};
 function take(s){clearAll();const x=AX,z=AZ,G=X.groundAt(x,z),y=s.over?G+1.5+s.over:G+9,yp=Math.PI/2-0.5,ch=X.chunkAt(x,z);P.dead=false;P.cause='';P.blood=0;P.wounds=null;P.held=0;P.hold=null;P.grab=null;X.keys.KeyR=false;
   const mk=(k,X0,Y0,Z0,yaw)=>{const c=X.spawn(ch,k,X.V3(X0,Y0,Z0),Math.random,{ent:-1});c.soft=false;c.moultT=0;c.juv=0;c.home.copy(c.pos);c.g.quaternion.setFromAxisAngle(X.V3(0,1,0),yaw);c.cool=0;return c;};
   let H,Q;if(s.h==='player'){if(s.spec)X.choose(X.playerClade(s.spec),X.V3(x,y,z),0,0);H=P;P.pos.set(x,y,z);faceP(0);Q=mk(s.p,x+0.1,y+0.05,z+s.d,yp);}
@@ -66,7 +66,7 @@ function take(s){clearAll();const x=AX,z=AZ,G=X.groundAt(x,z),y=s.over?G+1.5+s.o
       th.sort((p,q)=>p-q);let gap=th.length?th[0]+360-th[th.length-1]:360;for(let a=1;a<th.length;a++)gap=Math.max(gap,th[a]-th[a-1]);R.span.push(360-gap);if(E.length===2){R.pair.push(Math.hypot(E[0][0]-E[1][0],E[0][1]-E[1][1],E[0][2]-E[1][2]));R.clasp.push(Math.max(E[0][3],E[1][3]));}}}
   X.keys.KeyR=false;R.A=arms(H).length;let l=0;for(const c of arms(H)){let q=0;for(const w of c.L)q+=w;l+=q/R.A;}R.len=l;if(s.spec)X.choose(0,X.V3(AX,-18,AZ),0,0);return R;}
 console.log('the take');
-for(const k of Object.keys(SC)){Math.random=X.mulberry(61+Object.keys(SC).indexOf(k));const R=take(SC[k]); // each on a stream of its own (v11.506): what one does is not by what the ones before it drew
+for(const k of Object.keys(SC)){const sd=61+Object.keys(SC).indexOf(k);Math.random=X.mulberry(sd);X.simSeed(sd);const R=take(SC[k]); // each on streams of its own, the page's and the sim's (v11.506): what one does is not by what the ones before it drew
   const s=SC[k],thin=s.girth?Math.max(0,s.girth-R.r):0,apart=s.apart-2*thin,cone=Math.max(0,...R.cone),open=Math.max(0,...R.open);
   check(R.hold>0&&R.n>20,k+' takes hold of '+(s.p==='player'?'the person\'s arrow':'a '+s.p)+' ('+R.n+' steps of it read)');
   if(R.cone.length)check(cone<30&&open<60&&R.open.length>5,'   after it, its arms are ahead of it, none more than '+f1(cone)+'° off its axis; about to take it they open, '+f1(open)+'° at most');
@@ -74,7 +74,7 @@ for(const k of Object.keys(SC)){Math.random=X.mulberry(61+Object.keys(SC).indexO
   if(s.clasp)check(med(R.clasp)<0.06&&med(R.pair)>0.4*R.armL,'   the clasps of its two jointed arms are both on it, '+f2(med(R.clasp))+' m from its skin at most, and '+f2(med(R.pair))+' m apart, over '+f2(0.4*R.armL));
   if(s.wrap)check(med(R.span)>150&&med(R.bend)>60,'   they go round it: over '+med(R.span).toFixed(0)+'° of it, the most bent of them by '+med(R.bend).toFixed(0)+'°');
   if(s.wrap)check(R.free.length>5&&Math.max(...R.free)<0.27,'   what is over of a long arm curls in round it: no free end further from its skin than '+f2(Math.max(-9,...R.free))+' of the arm once it is at the mouth, under 0.27');
-  check(R.gap0>0.1&&R.gap1<0.15+thin&&R.gap1<R.gap0,'   it is drawn in: '+f2(R.gap0)+' m from the mouth as it is taken, '+f2(R.gap1)+' at the end');
+  check(R.gap0>(s.near||0.1)&&R.gap1<0.15+thin&&R.gap1<R.gap0,'   it is drawn in: '+f2(R.gap0)+' m from the mouth as it is taken, '+f2(R.gap1)+' at the end');
   check(R.prey<0.03&&R.own<0.03,'   no arm in the prey ('+f2(R.prey)+' m at most) nor in its own body past its rest ('+f2(R.own)+')');
   check(R.v<X.CHAIN_V+0.5,'   no part of an arm faster than '+f1(R.v)+' m/s about its root');
   if(process.env.SAY)console.log('    ','bend',f1(med(R.bend)),'span',f1(med(R.span)),'vmax at',R.vi-R.hold,'len',f2(R.len),'r',f2(R.r));
@@ -89,7 +89,8 @@ console.log('the cone');
     check(W.every(w=>w.o<=Math.max(66,w.base+3))&&(k==='ridge'||W[2].o<=W[2].base+8)&&W[3].o<=W[3].base+8&&W[3].on===0&&(k==='ridge'||W[0].on>0),'the furthest an arm of the '+k+' goes from its axis, the prey in reach at '+say);}}
 // ---- the hull drawn out by a strike or a spurt (fx.js bodyPose): the roots go with it, or the head slides over its own mouthparts ----
 {clearAll();const L=[];for(const k of ['ridge','ortho','eel','lurker']){const c=X.spawn(X.chunkAt(AX,AZ),k,X.V3(AX,-15,AZ),Math.random,{ent:-1});c.vel.set(0,0,2);const at=sq=>{c.anim(5,0,c.st);c.roll=c.rollV=0;c.sq=sq;c.lastSpd=2;c.spd=2;X.bodyPose(c,1e-3,0);return [arms(c).map(q=>q.restL[2]),c.b.frame.scale.z];},[z0,k0]=at(0),[z1,k1]=at(0.2);
-    L.push([k,Math.max(...z0.map((z,i)=>Math.abs(z*k1/k0-z1[i])))*c.g.scale.x,k1]);X.removeCreature(c);}
+    const own=c.b.rigs.some(r=>r.mesh===c.b.body); // v11.507: the eel's head is a length of its own chain, which a strike does not draw out, and its mouth is that skin's own end: there the roots stay
+    L.push([k,Math.max(...z0.map((z,i)=>Math.abs(z*(own?1:k1/k0)-z1[i])))*c.g.scale.x,k1]);X.removeCreature(c);}
   check(L.every(l=>l[2]>1.15&&l[1]<0.02),'a hull drawn out by a fifth leaves none of its arms\' roots behind: '+L.map(l=>l[0]+' '+f2(l[1])).join(', ')+' m');}
 // ---- the eel (v11.486): it comes head first, takes hold with its mouth, and shakes and hauls with its front half against a tail that lies behind it: no roll, nothing carried round, no whack. Its bite is kept off for the four seconds read (it takes a tail off at the first, and goes) ----
 console.log('the eel');

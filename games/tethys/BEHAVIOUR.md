@@ -117,7 +117,15 @@ others rest with the belly on the ground: `BEHAVE` `lie`, × the size, for the f
 0.28), and never higher than they stand. `c.low` is the share of its clearance it is at, eased; `c.lay` how it lies (0 not, 1 settling, 2 settled, and then
 nothing is read). `c.sink` under 1 is what the senses read for buried.
 
-test/rest.js holds it: every kind, day and night, flat and slope, both tiers.
+**The eel's hole** (v11.507, longback.js `LKH`). The world has no holes of its own: its ground is a height field and its rocks are solid. What it has is gaps, so at
+its hours of rest the eel looks at `LKH.tries` places within `REST.r` (then as many again, half as far again and on twice the slope) and takes the one most shut in
+that its ring has room in: under water at the lowest tide, with a way out a quarter of the way round or more, and nothing solid between it and there. It comes to
+the door (`c.coil` 1), goes out before it (2), backs in tail first (3) and lies in a ring with its face out and its lashes spread (4); `c.den`, `c.door` and `c.dside`
+keep the place. Resting, it takes what passes within `LKH.tether` of its door and before its face (`lkReaches`), its tail still in, and draws in what it holds
+(`LKH.haul`). At dusk it leaves by its door along its own folds (5). With nothing beside it, it lies in its ring in the open; on ground too steep for that, stretched
+out where it is, like the others.
+
+test/rest.js holds it: every kind, day and night, flat and slope, both tiers; the hole, with eels put where the ledger had them.
 
 ## 3. The risk and the look (built v11.228)
 

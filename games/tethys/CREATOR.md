@@ -356,7 +356,7 @@ Built (`src/creator.js`):
   what the dev lab offers; a body keeps whatever it has.
 - **The pictures are the clade's**: each drawn on the clade's blank in its coat (filled from the clade's, so a shell has its colours on a soft body),
   so switching body within a clade changes nothing in the column, not even a redraw (`CRT.icons` keyed by clade and part).
-- **A part the core carries itself** keeps its tile: on the eel, fins turn its own dorsal fin on and a tail its lobes (`CRT_ON_CORE`); a part a core
+- **A part the core carries itself** keeps its tile: on a `chain`, fins turn its own dorsal fin on and a tail its lobes (`CRT_ON_CORE`; the eel was one until v11.507, and its tail is a part now); a part a core
   cannot take at all would do nothing (none today).
 - **Seen** (round four's gate) is now by the kind: a part's tile shows once any of its styles has been seen. So a tile can appear over a game, but
   never on a switch of body.
