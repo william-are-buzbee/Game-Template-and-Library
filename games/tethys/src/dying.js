@@ -100,5 +100,5 @@ function dyeCam(dt){const D=DYE,P=player,c=D.c,by=D.by&&!D.by.gone&&D.by.g?D.by:
   if(see){BW.copy(T2).sub(by.g.position);const d=BW.length(),m=Lk*0.7+1;if(d<m&&d>0.01)T2.addScaledVector(BW,(m-d)/d);} // should it come round, it is given room
   {const g=floorAt(T2.x,T2.z,T2.y)+0.8;if(T2.y<g)T2.y=g;}solidPush(T2,0.6,null,null,true);camClear(T2);
   if(see&&!D.seen){D.seen=true;cam.copy(T2);}else cam.lerp(T2,1-Math.exp(-9*dt));{const g=floorAt(cam.x,cam.z,cam.y)+0.5;if(cam.y<g)cam.y=g;}camClear(cam);
-  if(D.l.distanceTo(cam)>0.01){_m.lookAt(cam,D.l,UP);_q.setFromRotationMatrix(_m);if(see)camera.quaternion.copy(_q);else camera.quaternion.copy(D.cq).slerp(_q,smooth(0,D.ph>0?0.9:1.5,D.age));}
+  if(D.l.distanceTo(cam)>0.01){_m.lookAt(cam,D.l,UP);_q.setFromRotationMatrix(_m);if(see)camera.quaternion.copy(_q);else camera.quaternion.copy(D.cq).slerp(_q,smooth(0,D.ph>0?D.r0<0.8?1.3:0.9:1.5,D.age));}
   camSide(P,T2,dt);applyCam();plight.position.copy(D.f);plight.position.y+=1;camNearSet(CAM_NEAR.min);}
