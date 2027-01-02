@@ -540,7 +540,7 @@ of 3 Dec (CLAUDE.md): where a look can be had from the physics or by taste, the 
   cosine, and three's shadow map still darkens it) where it comes from the whole base.
 - **The disc** (atmosphere.js the dome; world.js `SUN_DISC`; scene.js `skyLite2`). The disc is ~10⁵ times the sky's brightness at noon, past any
   display, so it goes on after the tone curve, display-referred: the beam's colour (`SKYC`'s sunlight) at full brightness, whitened while the haze
-  along the ray lets more than `SUN_DISC.clear` (0.3) of it through — white by day, white-yellow ~4° up. Since v11.NNN (the colour audit) a pale yellow
+  along the ray lets more than `SUN_DISC.clear` (0.3) of it through — white by day, white-yellow ~4° up. Since v11.509 (the colour audit) a pale yellow
   (`low`) from there to the horizon, with a small glare close round it (`glare`): 10⁵ is e^11.5, and the haze on a clear evening takes e^7 at 1° and e^10
   on the horizon, so the sun is the brightest thing in sight to the last minute. To v11.498 it was the beam's own orange there on a sky of that orange, and could not be seen. Past an
   optical depth of `air` 9 it goes to the deep orange, a disc one can look at, and past 16 to 24 the haze hides it; a cloud or a shower hides it at any height. The sea's mirror takes the same white. The glow round it (the haze's forward scatter, `MIST_L` beside
