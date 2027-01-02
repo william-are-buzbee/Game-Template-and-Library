@@ -12,6 +12,7 @@ sheets: *"I think after seeing this level of quality, we should do a redesign fo
 - **A sheet first.** Options side by side, on the animal, from in front and behind, a person beside it, before anything is built. *"Those sheets are incredibly effective."*
 - **A family at a time.** Relatives share a body, so that they look related; each is then made its own animal by its numbers and one thing only it has.
 - **Every part has a job**, and a sentence says what it is. No gladius, no hinged jaws, no fins like boards, mouth parts that never cover the eyes, small black eyes, tapers, muted colours, dark seams that read from behind.
+- **A hand of its own for every species that grabs** (2 January 2027), made for how it feeds, and not the arrow's clasp on all of them. *"the hand animations are SO good for this game"*; *"a unique way to differentiate the species"*.
 - Same weight, speed and reach as before unless the change is about those.
 
 ## Settled
@@ -24,6 +25,8 @@ sheets: *"I think after seeing this level of quality, we should do a redesign fo
 | ortho, plumb | the wound shell with one ridge. Claude's pick, not yet objected to: a twisted horn for the ortho, the straighter one for the plumb | *"that shell just looks incredibly good"* |
 | the reef cousin | a small scavenger of the reefs, one species in three forms: plain, rimmed, and with spiked arm pieces | *"I dont even need to see it, I'm sold"* |
 | slowbloods | webbed fins; smaller mouths and eyes as a first step | *"I'd choose webbed for the slow bloods"* |
+| lurker | three species, each a trap of its own (2 January 2027): the ring, buried, its nine arms standing above the sand like stalks of coral; the slab, its back the same blocks as the lava it lies on; the table, which stands on its arms as a coral table does. The ring is built first, then the slab, then the table | *"all three lurkers because they are all great ideas (especially B, then A, B is really clever looking trap the player themselves will fear)"* |
+| veil | not settled (2 January 2027): none of the three nets. To be drawn again, nearer to something that could live | *"they all look a little bit fantastical. I don't know if I've ever heard of an animal quite like that"* |
 | three bony ridges round a body, no spears | another animal, not yet placed | *"would look really good as a animal with a bony triangle around it"* |
 
 ## The order
