@@ -17,9 +17,10 @@ const DYING={all:7.6,fade:1.7, // s from the death to what comes after it, the l
   key:0.7,cut:0.4, // the key is heard from key s on, and the dark it calls takes cut s
   turn:0.6,gulp:0.7, // a swallow: s the body is turned to go in, and s a gulp takes
   on:60, // m ahead of it that it makes for after
-  dark:0.3,hold:0.16,light:0.7, // s the dark takes as the mouth shuts, how long it is whole, and how long it takes to lift
+  dark:0.6,hold:0.05,light:0.9, // s the dark takes as the mouth shuts, how long it is whole, and how long it takes to lift
   back:[1.5,0.85,5], // the camera draws back to this many times its own arm, or to the two animals' length between them × the second, and never past the third × the body's own
   side:2, // rad: how far to the side of the line from the body to what is at it the camera comes round, or from where it was, if nothing is
+  lip:{great:1.3}, // m the drawn face stands before the mouth's own point, for a kind in which that is more than three quarters of its gape (the great's hood)
   bleed:7}; // s the wound goes on giving into the water
 const DYE={on:false,c:null,by:null,whole:false,id:0,go:null,age:0,T:0,falling:false,ph:0,phT:0,n:0,L:0,half:0,zc:0,gp:0,lp:0,wd:1,a0:0,a1:0,bl:0,shut:false,out:false,gh:false,work:false, // ph: 0 a body in the water, 1 being swallowed, 2 inside; gh: seen from its own eyes till now, it is not drawn till the eye is out of it
   to:V3(),o:V3(),q:new THREE.Quaternion(),q1:new THREE.Quaternion(),f:V3(),l:V3(),cq:new THREE.Quaternion(),az:0,az0:0,el:0,r:0,r0:0,side:1,cn:0,fresh:false,seen:false,hint:false}; // to: where what swallowed it goes; o, q, q1: the body in the mouth's frame, and turned to go in; f, l: what the camera goes with and looks at; cq: how it looked at the death
@@ -44,7 +45,7 @@ function dyeTake(c,by){const D=DYE;if(!D.on||c!==D.c||!D.whole||!by||!by.g)retur
   mouthOf(by,BP);const u=by.g.quaternion;_q.set(-u.x,-u.y,-u.z,u.w);D.q.copy(_q).multiply(c.g.quaternion);BS.set(0,0,1).applyQuaternion(D.q);D.o.copy(c.g.position).sub(BP).applyQuaternion(_q).addScaledVector(BS,D.zc); // o: its middle
   BW.set(0,0,BS.z<0?-1:1);BQ.setFromUnitVectors(BS,BW);D.q1.copy(BQ).multiply(D.q);D.a0=D.o.z;D.lp=D.gp*0.75;D.a1=D.lp+D.half*0.85;return true;} // whichever end is nearer the throat goes first; one that is half in the mouth already is let out as far as it takes to turn it
 // a step of it: turned to lie along the throat, then drawn in gulp by gulp, the mouth opening for each, and what is in narrower; its limbs trail after it
-function dyeDraw(h){const D=DYE,c=D.c,by=D.by,T=DYING.turn,G=D.n*DYING.gulp;D.phT+=h;const u=smooth(0,T,D.phT),g=clamp((D.phT-T)/DYING.gulp,0,D.n-1e-4),b=Math.floor(g),fr=g-b,v=D.phT<=T?0:(b+smooth(0.25,0.95,fr))/D.n,last=D.phT>=T+G;
+function dyeDraw(h){const D=DYE,c=D.c,by=D.by,T=DYING.turn,G=D.n*DYING.gulp;D.phT+=h;const u=smooth(0,T,D.phT),g=clamp((D.phT-T)/DYING.gulp,0,D.n-1e-4),b=Math.floor(g),fr=g-b,v=D.phT<=T?0:(b+smooth(0.1,0.75,fr))/D.n,last=D.phT>=T+G;
   if(by.gone||!by.g||!by.alive){dyeDrop();return;} // what had it was killed with it in its mouth
   by.vel.multiplyScalar(Math.exp(-1.6*h));by.cool=Math.max(by.cool||0,20);by.st.fed=2;by.st.strike=Math.max(by.st.strike||0,last?0:D.phT<=T?0.9:0.35+0.65*(1-smooth(0.35,0.9,fr)));
   const e=by.g.quaternion;mouthOf(by,BP);_q.copy(D.q).slerp(D.q1,u);BS.set(0,0,1).applyQuaternion(_q);const al=D.a0+(D.a1-D.a0)*u,a=al+(D.lp-D.half*1.1-al)*v;
@@ -57,9 +58,9 @@ function dyeDraw(h){const D=DYE,c=D.c,by=D.by,T=DYING.turn,G=D.n*DYING.gulp;D.ph
   if(last){c.g.visible=false;removeCreature(c);D.ph=2;D.phT=0;dyeSoon(DYING.after);BW.set(0,0,1).applyQuaternion(e);D.to.copy(by.pos).addScaledVector(BW,DYING.on);D.to.y=Math.max(by.pos.y,groundAt(D.to.x,D.to.z)+by.def.size);if(D.to.y>-by.def.size)D.to.y=Math.min(by.pos.y,-by.def.size);thump(0.8,58,24,null,0.5,0.22);}} // heard from inside
 // eaten where it was held, it would lie in the head of what eats it: the jaws and the arms that have it turn it, the end that is next to them and the rest of it out in the water before them, and keep what is next at the lips
 function dyeOffer(h){const D=DYE,c=D.c,by=D.by;if(!by||by.gone||!by.g||!c.corpse||by.state!=='feed'||by.eatB!==c||c.flesh<=0.01)return;if(!D.half)dyeLong(c);
-  siteOf(by,c,BS);BW.set(0,0,1).applyQuaternion(c.g.quaternion);T2.copy(BS).sub(c.pos);const e=BW.dot(T2)<0?-1:1,k=1-Math.exp(-4*h);mouthOf(by,BP);T2.copy(BS).sub(BP);const on=T2.dot(BM),lp=(gapeOf(by)||by.def.size*0.06)*0.75;if(T2.lengthSq()>4*(D.half*D.half+lp*lp))return; // e: which end of it is next; on: how far before the mouth that is
+  siteOf(by,c,BS);BW.set(0,0,1).applyQuaternion(c.g.quaternion);T2.copy(BS).sub(c.pos);const e=BW.dot(T2)<0?-1:1,k=1-Math.exp(-2.2*h);mouthOf(by,BP);T2.copy(BS).sub(BP);const on=T2.dot(BM),lp=DYING.lip[by.kind]||(gapeOf(by)||by.def.size*0.06)*0.75;if(T2.lengthSq()>4*(D.half*D.half+lp*lp))return; // e: which end of it is next; on: how far before the mouth that is
   BW.multiplyScalar(-e);if(BW.dot(BM)<0.5){BQ.setFromUnitVectors(BW,BM);_q.set(0,0,0,1).slerp(BQ,k);BQ.copy(_q).multiply(c.g.quaternion);c.g.quaternion.copy(BQ);T2.copy(c.pos).sub(BS).applyQuaternion(_q);c.pos.copy(BS).add(T2);}
-  if(on<lp){c.pos.addScaledVector(BM,(lp-on)*k);c.vel.multiplyScalar(1-k);}}
+  if(on<lp){c.pos.addScaledVector(BM,(lp-on)*k);c.vel.multiplyScalar(1-k);by.vel.multiplyScalar(Math.exp(-10*h));}} // and it stands while it eats
 // what had it is dead: it is loose in the water again, a body like any other
 function dyeDrop(){const D=DYE,c=D.c;D.ph=0;D.by=null;D.whole=false;c.dead=true;c.flesh=bioMass(c.def);c.deadT=0;carcasses.push(c);}
 // each step of the sim while it is seen (step.js)
@@ -69,7 +70,7 @@ function dyeStep(h){const D=DYE,P=player;if(!dyeing())return;const c=D.c,by=D.by
       if(by.alive&&(by.state==='wander'||by.state==='rest')&&by.def.role==='hunter'&&!by.def.floor&&!by.def.legs){by.state='wander';by.wander.copy(D.to);by.wanderT=Math.max(by.wanderT,1);} // on its way, the way it was going: not round on the one that looks, nor down to sleep where it is
       if(!D.work&&D.phT>DYING.hold+DYING.light*0.6){D.work=true;by.snapT=0.3;by.st.strike=Math.max(by.st.strike||0,0.45);by.st.fed=2;thump(0.35,70,34,by.pos,0.6,0.16);}} // its throat works, once
     if(!D.out&&D.phT>DYING.hold){D.out=true;D.fresh=true;fadeEl.style.transition='opacity '+DYING.light+'s';fadeEl.style.opacity=0;}}
-  else if(c&&!c.gone){dyeOffer(h);P.pos.copy(c.pos);if(c.flesh<=0.01&&!D.out){D.out=true;dyeSoon(DYING.eaten);}if(D.bl>0){const k=D.bl/DYING.bleed;D.bl-=h;D.cn-=h;if(D.cn<=0){D.cn=0.1+0.35*(1-k);if(c.sub>0.3)bloodBurst(c.pos,k>0.6?2:1,cladeOf(c),0.25);}}}
+  else if(c&&!c.gone){dyeOffer(h);P.pos.copy(c.pos);if(c.flesh<=0.01&&!D.out){D.out=true;dyeSoon(DYING.eaten);}if(D.bl>0){const k=D.bl/DYING.bleed;D.bl-=h;D.cn-=h;if(D.cn<=0){D.cn=0.1+0.35*(1-k);if(c.sub>0.3)bloodBurst(c.pos,k>0.6?2:1,cladeOf(c),0.7);}}}
   P.sub=c?c.sub:1;P.wet=P.sub>0.5;
   if(D.age>1.4&&!D.falling&&!D.hint){D.hint=true;hintEl.textContent=isTouch?'tap to go on':'space to go on';hintEl.style.opacity=1;}
   if(!D.falling&&D.age>=D.T-DYING.fade)dyeDark(DYING.fade);}

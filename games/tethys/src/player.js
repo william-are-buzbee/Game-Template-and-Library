@@ -268,7 +268,7 @@ function updatePlayer(dt){
   P.grabT=Math.max(0,P.grabT-dt);if(P.grabT<=0||(P.grab&&!P.grab.alive))P.grab=null;
   if(still)sprint=false;
   T2.copy(move).multiplyScalar(spd);if(!walker)T2.y+=((BUOY_V[C.buoy]||0)*liftOf(C,P.vel.length())-(C.canSwim?0:WALK.sink))*sub; // the thrust along the body, and derive's buoyancy as a drift (a sinking body swims a little nose-up to hold its depth); a legs-only body off the floor sinks
-  const jetting=!!C.jet&&FX.jet&&!still&&!P.dead&&!walker&&sub>=0.5&&(sprint||P.jt.sq||P.jt.ask>0);
+  const jetting=!!C.jet&&FX.jet&&!still&&!P.dead&&!walker&&sub>=0.5&&(sprint||P.jt.sq||P.jt.ask>0||jetGlides(P,bf,spd,moving,brake));
   const gl=FX.glide&&!walker&&sub>=0.5&&!still?FX.glideK:0,ak=C.accel*(brake?lerp(STEER.brake,GLIDE.brake,gl):moving?1:Math.pow(GLIDE.coast,gl)); // v11.502: let go of, it glides
   if(walker){const k=1-Math.exp(-WALK.acc*dt);P.vel.x=lerp(P.vel.x,T2.x,k);P.vel.z=lerp(P.vel.z,T2.z,k);if(sub>=0.5)P.vel.y=lerp(P.vel.y,T2.y,k);else P.vel.y-=GRAV*(1-sub)*dt; // along the slope; on the strand gravity holds it down
     if(my>0&&!still&&P.vel.y<=0.1){P.vel.y=sub>=0.5?WALK.hop:(C.jump||5);P.hopT=0.3;}} // the hop off the floor, the jump on the strand

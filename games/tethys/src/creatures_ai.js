@@ -566,7 +566,7 @@ function awakeC(c){return premoult(c)?0:awakeOf(c.def);}
 // (the person, 2 January 2027: "Hanging hingeshells are still floating in the middle of nowhere"): a cell that has no face for one has none (chunks.js placeKind), and one that is off its post goes back to it, or to another, on the
 // ground: it drops to the floor, walks to the foot of the face and climbs it (hookWay). One that can find no face lies on the floor till it does
 const HOOK={climb:1,give:120,step:[6,20],
-  tries:3, // places in a cell asked about for each one owed, before the cell goes without
+  tries:6, // places in a cell asked about for each one owed, before the cell goes without
   fall:2,foot:1.2, // m/s it sinks to the floor at when it is off its post; m off the post, across, at which it starts to climb
   lost:[25,60], // s on the way after which it goes straight for its post, and after which it gives it up
   face:[2.2,4.5], // m over the ground at which it looks round for a face
@@ -574,7 +574,7 @@ const HOOK={climb:1,give:120,step:[6,20],
   lean:0.78, // the most a face may look up (the up part of its normal): one that is less steep is a floor, and nothing passes under it there
   off:0.3, // m its middle lies off the rock: its belly nearly on it (the legs' `floor`, creatures_spec.js)
   out:0.15,up:0.7, // what it will spring at from there: how far out from the rock, and how far up, as shares of the way to it
-  wide:0.9}; // m up, down and to either side the rock must still be there, three of the four
+  lies:[[1.2,0],[-1.3,0],[0,1.2],[0,-1.2],[0.6,0],[-0.6,0]]}; // m down and across from its middle at which there must be rock, 0.45 m behind it at the most: it is 2.7 m long and 3.2 over its legs, and a plant, a ledge or a pillar smaller than it is will not do
 const PER_F=V3(),PER_E=V3(),PER_Q=V3(),PER_W=V3(),PER_O=V3(),PER_N=V3(),PER_E2=V3();
 // a face near (x, z) for it to lie on: where its middle goes into p, the way the face looks into n. Only the cell's own solids are asked, and nothing is drawn
 function perchSpot(ch,x,z,p,n){const K=HOOK,f=PER_F,e=PER_E,q=PER_Q,w=PER_W,g=groundAt(x,z);let best=1e9;
@@ -583,8 +583,8 @@ function perchSpot(ch,x,z,p,n){const K=HOOK,f=PER_F,e=PER_E,q=PER_Q,w=PER_W,g=gr
     for(let a=0;a<12;a++){const cx=Math.cos(a*TAU/12),cz=Math.sin(a*TAU/12);for(let d=K.by;d<K.far&&d<best;d+=K.by){q.set(x+cx*d,g+h,z+cz*d);if(q.x<ch.x0+1||q.x>ch.x0+CELL-1||q.z<ch.z0+1||q.z>ch.z0+CELL-1)break;if(!meets(q,K.by*0.6))continue;
       for(let b=0;b<4;b++){q.addScaledVector(n,-0.1);if(meets(q,0.06))break;}PER_O.copy(n);for(let b=0;b<4&&meets(q,0.02);b++)q.addScaledVector(PER_O,0.04);n.copy(PER_O); // on the face, or as good as: down to it, and out of it again
       if(n.y>K.lean||n.y<-0.9)break;f.set(0,-1,0).addScaledVector(n,n.y).normalize();e.crossVectors(n,f);PER_E.copy(e);const nx=n.x,ny=n.y,nz=n.z;let on=0;
-      for(let s=0;s<4;s++){PER_O.copy(q).addScaledVector(s<2?f:e,s%2?K.wide:-K.wide);if(meets(PER_O,0.35))on++;} // its four sides asked
-      n.set(nx,ny,nz);if(on<3)break;PER_O.copy(q).addScaledVector(n,K.off+0.6);const shut=meets(PER_O,0.35);n.set(nx,ny,nz);if(shut)break; // room for its back
+      for(let s=0;s<K.lies.length;s++,on++){const l=K.lies[s];PER_O.copy(q).addScaledVector(f,l[0]).addScaledVector(e,l[1]);n.set(nx,ny,nz);PER_O.addScaledVector(n,-0.35);if(!meets(PER_O,0.12))break;n.set(nx,ny,nz);PER_O.addScaledVector(n,1);if(meets(PER_O,0.35))break;n.set(nx,ny,nz);} // the whole of it asked: rock behind it there, and none standing out in front
+      n.set(nx,ny,nz);if(on<K.lies.length)break;PER_O.copy(q).addScaledVector(n,K.off+0.6);const shut=meets(PER_O,0.35);n.set(nx,ny,nz);if(shut)break; // room for its back
       best=d;p.copy(q).addScaledVector(n,K.off);PER_N.copy(n);break;}}
     if(best<1e9){n.copy(PER_N);return true;}}
   return false;}
