@@ -14,6 +14,7 @@ whirl
 region
 ledges
 physics
+jet
 arms
 scene
 clouds
@@ -64,6 +65,7 @@ combat
 weapons
 fx
 eating
+dying
 grazing
 effects
 worldmap

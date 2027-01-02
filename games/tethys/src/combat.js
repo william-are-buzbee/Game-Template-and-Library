@@ -192,7 +192,7 @@ function openWound(o,by,ci,rho,at,vessel){const cl=cladeOf(o),rT=trunkR(o),a=Mat
   return w;}
 // the kill by the edge where it bit: through the vitals
 function killAt(o,by,at,edge,act){const cl=cladeOf(o);bloodBurst(at,16,cl);hitFx(o,by,at,24);thump(0.6,90,40,o===player?null:at,1,0.1);
-  if(o===player){die((act||actOf(edge))+' by a '+(by===player?'player':by?by.kind:'bite'));return;}
+  if(o===player){die((act||actOf(edge))+' by a '+(by===player?'player':by?by.kind:'bite'),by,act||'bitten');return;}
   kill(o,by,false);}
 const WL=[0,0,0],WL2=[0,0,0];
 // how far up capsule ci the point is (0 its tail end, 1 its head's), and whether a bite of that depth there is through to the vitals (the nape from above, or the front)
@@ -478,7 +478,7 @@ function placedAct(h){const a=h.a,b=h.b;if(b!==player&&!b.alive)return;
   dropTarget(a,SUBDUE.bored);}
 function actOf(e){return e==='point'?'skewered':e==='crush'?'crushed':e==='cut'?'opened':e==='beak'||e==='blades'?'bitten at the nerve cord':'dismembered';}
 function killBy(h,act){const a=h.a,b=h.b,at=h.at||b.pos,cl=cladeOf(b);bloodBurst(at,16,cl);hitFx(b,a,at,24);thump(0.6,90,40,b===player?null:at,1,0.1);
-  if(b===player){die((act==='swallowed'?'swallowed by':act+' by')+' a '+(a===player?'player':a.kind));return;}
+  if(b===player){die((act==='swallowed'?'swallowed by':act+' by')+' a '+(a===player?'player':a.kind),a,act);return;}
   kill(b,a,act==='swallowed');}
 function slowOf(o){return bloodK(o)*(o.stungT>0?STING.slow:1)*(o.sickT>0?POISON.slow:1)*(o.speedK||1)*((o.held||0)>0?stamK(o):1)*(o===player?1:o.therm);} // v11.231: a cold slowblood's activity (creatures_ai.js THERM; 1 for the rest) // the blood lost (v11.91), the sting, the poison, the live spec's derive against the whole body's (v11.57), the stamina while held (v11.93: the struggle fades)
 function bleeding(o){return o===player?player.bleed>1e-5&&!playerGone()&&player.inkT<=0:o.bleed>1e-5;}
@@ -514,7 +514,7 @@ function bloodTick(o,dt){const L=o.blood||0;if(!(L>0))return;
   if(o!==player&&L>BLOOD.weak&&(o.def.role==='hunter'||o.def.role==='ambush')&&o.state!=='flee'&&o.target){dropTarget(o);o.state='flee';o.fleeT=LOSE.flee;o.dread=lastWounder(o);}} // the life–dinner rule: a hunter losing blood leaves what it was after — away from what wounded it (v11.228)
 function lastWounder(o){const W=o.wounds;let best=null,bq=0;if(W)for(const w of W)if(w.by&&w.q>=bq){bq=w.q;best=w.by;}return best;}
 function bledOut(o){const by=lastWounder(o);
-  if(o===player){die('bled out'+(by?' after a '+(by===player?'player':by.kind)+"'s bite":''));return;}
+  if(o===player){die('bled out'+(by?' after a '+(by===player?'player':by.kind)+"'s bite":''),by,'bled out');return;}
   const near=by&&by!==player&&by.alive&&by.pos.distanceTo(o.pos)<BLOOD.near?by:by===player&&player.pos.distanceTo(o.pos)<BLOOD.near?player:null;kill(o,near,false);}
 // ---------- blood ----------
 // one point cloud for all the blood in the water (like the snow, atmosphere.js: a size and an alpha per point through the same points
