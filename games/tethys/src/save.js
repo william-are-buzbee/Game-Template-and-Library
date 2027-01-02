@@ -201,7 +201,8 @@ function saveRefresh(cb){ // the slots read again; first, a shadow the page left
 function camNote(){try{const ls=window.localStorage;if(!ls||mode!=='play'||ABV.on)return;const d=V3(0,0,-1).applyQuaternion(camera.quaternion);ls.setItem('tethys.cam',JSON.stringify({p:[r3(camera.position.x),r3(camera.position.y),r3(camera.position.z)],d:[r3(d.x),r3(d.y),r3(d.z)],t:Date.now(),h:r3(clockH),id:curSave?curSave.id:''}));window.sessionStorage.setItem('tethys.here','1');}catch(e){}}
 function camHere(){try{return window.sessionStorage.getItem('tethys.here')==='1';}catch(e){return false;}} // v11.388: this tab has been played in (a reload keeps it, a closed tab does not): the title is then where you last were (main.js bootSlot)
 function camRead(){try{const ls=window.localStorage,s=ls&&ls.getItem('tethys.cam');if(!s)return null;const o=JSON.parse(s);if(!Array.isArray(o.p)||!Array.isArray(o.d)||o.p.length!==3||o.d.length!==3)return null;const p=o.p.map(v=>+v||0),d=o.d.map(v=>+v||0);if(!inWorld(p[0],p[2],-2000)||!(d[0]*d[0]+d[1]*d[1]+d[2]*d[2]>0.1))return null;return {p:p,d:d,h:typeof o.h==='number'&&o.h>=0?o.h:NaN,id:typeof o.id==='string'?o.id:''};}catch(e){return null;}}
-function saveShadow(){if(!curSave||mode!=='play'||player.dead||!player.clade)return;camNote();try{const ls=window.localStorage;if(ls)ls.setItem('tethys.last',slotJSON(saveRecord()));}catch(e){}} // the page going away (v11.47.1): IndexedDB's put may not finish before it does, localStorage's write is synchronous and does; read back by saveRefresh at the next boot
+function shadowPut(rec){try{const ls=window.localStorage;if(ls)ls.setItem('tethys.last',slotJSON(rec));}catch(e){}}
+function saveShadow(){if(!curSave||mode!=='play'||player.dead||!player.clade)return;camNote();shadowPut(saveRecord());} // the page going away (v11.47.1): IndexedDB's put may not finish before it does, localStorage's write is synchronous and does; read back by saveRefresh at the next boot
 function saveName(){let n=0;for(const r of saveList){const m=/^game (\d+)$/.exec(r.name||'');if(m&&+m[1]>n)n=+m[1];}return 'game '+(n+1);}
 function saveImport(txt,cb){ // a file back in (menu.js): checked as far as the shape goes, given a new id if its own is taken, stored
   let r=null;try{r=JSON.parse(txt);}catch(e){}
@@ -279,12 +280,12 @@ function injuriesLoad(rec){const P=player;P.armsLost=Math.max(0,+rec.arms||0);P.
 // the slot's animal is dead (v11.55, COMBAT.md §9). Since v11.69 (LINEAGE §4.5): the death is written to the life and the slot, and you continue
 // as the nearest living child of this life (line.js lineNext: an unhatched clutch counts, and the world runs on to its hatch). None, and the
 // save is over (the person, 20 Sep 2026: "There is no grace"): the slot is written ended, the menu says so, and continue refuses it.
-function slotDeath(cause){const s=curSave;if(!s||mode!=='play')return;(s.deaths||(s.deaths=[])).push({cause:cause||'',day:+(clockH/DAY_H).toFixed(1),playT:Math.round(playT)});
-  const L=lineCur();if(L){L.died=r3(t);L.cause=cause||'';}
+function slotDeath(cause){const s=curSave;if(!s||mode!=='play')return;(s.deaths||(s.deaths=[])).push({cause:cause||'',day:+(DYE.h0/DAY_H).toFixed(1),playT:Math.round(DYE.pt)}); // v11.NNN: the day it died on, not that on which it had been seen to the end (dying.js)
+  const L=lineCur();if(L){L.died=r3(DYE.t0);L.cause=cause||'';}
   const x=lineNext(player.pos);if(x){lineContinue(x,cause);return;}
   s.over=true;saveJob=null;const rec=saveRecord();slotPut(rec);if(profileDirty)profileSave();worldLeave();curSave=null;unlock();
   const shot=camNow();playerDrop();mode='menu';menuCam(shot);menuEl.classList.remove('gone');menuPage('main');menuRise(MENU_RISE_BACK);hintEl.style.opacity=0;menuRefresh();
-  worldHold(()=>{fadeEl.style.opacity=0;});menuNote((cause||'dead')+'. no young: the line ends');}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveNow();});
-addEventListener('pagehide',()=>{saveNow();saveShadow();});addEventListener('beforeunload',()=>{saveShadow();});
+  worldHold(()=>{fadeEl.style.opacity=0;});menuNote((cause||'dead')+'. no young: the line ends');if(DYE.left)shadowPut(rec);} // left (v11.NNN): the page is going with it
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){dyeLeave();saveNow();}});
+addEventListener('pagehide',()=>{dyeLeave(true);saveNow();saveShadow();});addEventListener('beforeunload',()=>{saveShadow();});
 document.addEventListener('pointerlockchange',()=>{if(mode==='play'&&!document.pointerLockElement)saveSoon();}); // the first esc from locked play frees the pointer (the browser keeps that esc): save there (v11.47.1) — in slices since v11.196; a close right after is pagehide's, which saves at once
