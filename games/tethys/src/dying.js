@@ -13,7 +13,7 @@
 // the mouth shuts, and it is outside again: the animal swims on with you in it. player.pos goes with the body (or the one it is in), so what is drawn, lit and streamed is there.
 // Space or enter ends it sooner (DYING.key s on at the earliest). Then the menu or the young, as before (player.js die).
 const DYING={all:7.6,fade:1.7, // s from the death to what comes after it, the last of them the dark falling
-  eaten:2.6,after:4, // sooner, if there is nothing more to see: s from the last of it eaten, and from the mouth shut on it
+  eaten:3.4,after:4, // sooner, if there is nothing more to see: s from the last of it eaten, and from the mouth shut on it
   key:0.7,cut:0.4, // the key is heard from key s on, and the dark it calls takes cut s
   turn:0.6,gulp:0.7, // a swallow: s the body is turned to go in, and s a gulp takes
   on:60, // m ahead of it that it makes for after
@@ -21,7 +21,7 @@ const DYING={all:7.6,fade:1.7, // s from the death to what comes after it, the l
   back:[1.5,0.85,5], // the camera draws back to this many times its own arm, or to the two animals' length between them × the second, and never past the third × the body's own
   side:2, // rad: how far to the side of the line from the body to what is at it the camera comes round, or from where it was, if nothing is
   bleed:7}; // s the wound goes on giving into the water
-const DYE={on:false,c:null,by:null,whole:false,id:0,go:null,age:0,T:0,falling:false,ph:0,phT:0,n:0,L:0,half:0,zc:0,gp:0,wd:1,a0:0,a1:0,bl:0,shut:false,out:false,work:false, // ph: 0 a body in the water, 1 being swallowed, 2 inside
+const DYE={on:false,c:null,by:null,whole:false,id:0,go:null,age:0,T:0,falling:false,ph:0,phT:0,n:0,L:0,half:0,zc:0,gp:0,lp:0,wd:1,a0:0,a1:0,bl:0,shut:false,out:false,gh:false,work:false, // ph: 0 a body in the water, 1 being swallowed, 2 inside; gh: seen from its own eyes till now, it is not drawn till the eye is out of it
   to:V3(),o:V3(),q:new THREE.Quaternion(),q1:new THREE.Quaternion(),f:V3(),l:V3(),cq:new THREE.Quaternion(),az:0,az0:0,el:0,r:0,r0:0,side:1,cn:0,fresh:false,seen:false,hint:false}; // to: where what swallowed it goes; o, q, q1: the body in the mouth's frame, and turned to go in; f, l: what the camera goes with and looks at; cq: how it looked at the death
 function dyeing(){return DYE.on&&player.dead;}
 // two bodies of one build: every node, every joint and every limb of the second as it is in the first
@@ -34,25 +34,32 @@ function dyePose(P,c){const A=P.b,B=c.b,v=P.g.visible;P.g.visible=true;dyeNode(P
 function dyeBegin(by,act){const P=player,D=DYE;D.on=false;D.c=null;if(!P.g||!P.b||!P.clade||mode!=='play')return false;const ch=chunkAt(P.pos.x,P.pos.z);if(!ch)return false;
   if(by===P||!by||!by.alive||by.gone||by.pos.distanceTo(P.pos)>BLOOD.near)by=null;if(P.fp)ghostBody(P.g,false);
   const c=spawn(ch,lineKind(P.clade.spec),P.pos.clone(),mulberry(7),{ent:-1});dyePose(P,c);c.g.quaternion.copy(P.g.quaternion);c.vel.copy(P.vel);c.sub=P.sub===undefined?1:P.sub;c.bleed=0;setLOD(c,0);c.g.visible=true;c.g.updateMatrix();P.g.visible=false;
-  D.on=true;D.c=c;D.by=by;D.whole=!!by&&(act==='swallowed'||cladeOf(by)==='slowbloods'&&swallows(by,P));D.age=0;D.T=DYING.all;D.falling=false;D.ph=0;D.phT=0;D.cn=0;D.fresh=true;D.bl=act||by?DYING.bleed:0;D.shut=D.out=D.work=D.seen=D.hint=false;
-  kill(c,by,D.whole);P.vel.set(0,0,0);return true;}
+  D.on=true;D.c=c;D.by=by;D.whole=!!by&&(act==='swallowed'||cladeOf(by)==='slowbloods'&&swallows(by,P));D.age=0;D.T=DYING.all;D.falling=false;D.ph=0;D.phT=0;D.cn=0;D.half=0;D.gh=false;D.fresh=true;D.bl=act||by?DYING.bleed:0;D.shut=D.out=D.work=D.seen=D.hint=false;
+  kill(c,by,D.whole);if(P.fp&&!c.gone){D.gh=true;ghostBody(c.g,true);}P.vel.set(0,0,0);return true;}
+// how long the body is, and where the middle of it is
+function dyeLong(c){const D=DYE,s=c.g.scale.x,H=c.corpse.H,z0=H.z[0]-(H.z[1]-H.z[0])/2,z1=H.z[H.N-1]+(H.z[1]-H.z[0])/2;D.L=(z1-z0)*s;D.half=D.L/2;D.zc=(z0+z1)/2*s;}
 // kill's: this one is swallowed here, and slowly (creatures_ai.js). Its place in the mouth's own frame, so it goes with the head that has it
-function dyeTake(c,by){const D=DYE;if(!D.on||c!==D.c||!D.whole||!by||!by.g)return false;corpseMake(c,bioMass(c.def),7);const s=c.g.scale.x,H=c.corpse.H,z0=H.z[0]-(H.z[1]-H.z[0])/2,z1=H.z[H.N-1]+(H.z[1]-H.z[0])/2;
-  D.L=(z1-z0)*s;D.half=D.L/2;D.zc=(z0+z1)/2*s;D.gp=gapeOf(by)||by.def.size*0.06;D.wd=Math.max(0.01,widestR(c));D.n=clamp(Math.ceil(D.L/(D.gp*3)),2,4);D.ph=1;D.phT=0;
+function dyeTake(c,by){const D=DYE;if(!D.on||c!==D.c||!D.whole||!by||!by.g)return false;corpseMake(c,bioMass(c.def),7);dyeLong(c);
+  D.gp=gapeOf(by)||by.def.size*0.06;D.wd=Math.max(0.01,widestR(c));D.n=clamp(Math.ceil(D.L/(D.gp*3)),2,4);D.ph=1;D.phT=0;
   mouthOf(by,BP);const u=by.g.quaternion;_q.set(-u.x,-u.y,-u.z,u.w);D.q.copy(_q).multiply(c.g.quaternion);BS.set(0,0,1).applyQuaternion(D.q);D.o.copy(c.g.position).sub(BP).applyQuaternion(_q).addScaledVector(BS,D.zc); // o: its middle
-  BW.set(0,0,BS.z<0?-1:1);BQ.setFromUnitVectors(BS,BW);D.q1.copy(BQ).multiply(D.q);D.a0=D.o.z;D.a1=D.half*0.8;return true;} // whichever end is nearer the throat goes first; one that is half in the mouth already is let out as far as it takes to turn it
+  BW.set(0,0,BS.z<0?-1:1);BQ.setFromUnitVectors(BS,BW);D.q1.copy(BQ).multiply(D.q);D.a0=D.o.z;D.lp=D.gp*0.75;D.a1=D.lp+D.half*0.85;return true;} // whichever end is nearer the throat goes first; one that is half in the mouth already is let out as far as it takes to turn it
 // a step of it: turned to lie along the throat, then drawn in gulp by gulp, the mouth opening for each, and what is in narrower; its limbs trail after it
 function dyeDraw(h){const D=DYE,c=D.c,by=D.by,T=DYING.turn,G=D.n*DYING.gulp;D.phT+=h;const u=smooth(0,T,D.phT),g=clamp((D.phT-T)/DYING.gulp,0,D.n-1e-4),b=Math.floor(g),fr=g-b,v=D.phT<=T?0:(b+smooth(0.25,0.95,fr))/D.n,last=D.phT>=T+G;
   if(by.gone||!by.g||!by.alive){dyeDrop();return;} // what had it was killed with it in its mouth
   by.vel.multiplyScalar(Math.exp(-1.6*h));by.cool=Math.max(by.cool||0,20);by.st.fed=2;by.st.strike=Math.max(by.st.strike||0,last?0:D.phT<=T?0.9:0.35+0.65*(1-smooth(0.35,0.9,fr)));
-  const e=by.g.quaternion;mouthOf(by,BP);_q.copy(D.q).slerp(D.q1,u);BS.set(0,0,1).applyQuaternion(_q);const al=D.a0+(D.a1-D.a0)*u,a=al+(-D.half*1.25-al)*v;
+  const e=by.g.quaternion;mouthOf(by,BP);_q.copy(D.q).slerp(D.q1,u);BS.set(0,0,1).applyQuaternion(_q);const al=D.a0+(D.a1-D.a0)*u,a=al+(D.lp-D.half*1.1-al)*v;
   BW.set(D.o.x*(1-u),D.o.y*(1-u),a).addScaledVector(BS,-D.zc).applyQuaternion(e);c.pos.copy(BP).add(BW);c.vel.copy(by.vel);c.g.quaternion.copy(e).multiply(_q);c.sub=by.sub===undefined?1:by.sub;
   c.g.position.copy(c.pos);limpFrame(c,h);limpStep(c,h);const w=1-(1-clamp(D.gp*0.6/D.wd,0.5,1))*smooth(0.05,0.55,v);c.b.frame.scale.x=w;c.b.frame.scale.y=w;
-  if(c.b.rigs){const w=D.gp*0.4,bx=BP.x,by0=BP.y,bz=BP.z,mx=BM.x,my=BM.y,mz=BM.z;for(const r of c.b.rigs){if(!r.mesh.visible)continue;for(const q of r.chains){const P=q.pts;for(let i=0;i<=q.n*3;i+=3){const x=P[i]-bx,y=P[i+1]-by0,z=P[i+2]-bz,l=x*mx+y*my+z*mz;if(l>=0)continue; // what of a limb is past the lips lies along the throat, not through its side
+  if(c.b.rigs){const w=D.gp*0.4,bx=BP.x,by0=BP.y,bz=BP.z,mx=BM.x,my=BM.y,mz=BM.z;for(const r of c.b.rigs){if(!r.mesh.visible)continue;for(const q of r.chains){const P=q.pts;for(let i=0;i<=q.n*3;i+=3){const x=P[i]-bx,y=P[i+1]-by0,z=P[i+2]-bz,l=x*mx+y*my+z*mz;if(l>=D.lp)continue; // what of a limb is past the lips lies along the throat, not through its side
           const rx=x-mx*l,ry=y-my*l,rz=z-mz*l,d=len3(rx,ry,rz);if(d<=w)continue;const k=w/d;P[i]=bx+mx*l+rx*k;P[i+1]=by0+my*l+ry*k;P[i+2]=bz+mz*l+rz*k;}}}}
   c.g.updateMatrix();if(c.b.rigs)for(const r of c.b.rigs)if(r.mesh.visible)rigSkin(r,c.g.matrix.elements);player.pos.copy(c.pos);
   if(!D.shut&&D.phT>=T+G-DYING.dark){D.shut=true;fadeEl.style.transition='opacity '+DYING.dark+'s';fadeEl.style.opacity=1;}
   if(last){c.g.visible=false;removeCreature(c);D.ph=2;D.phT=0;dyeSoon(DYING.after);BW.set(0,0,1).applyQuaternion(e);D.to.copy(by.pos).addScaledVector(BW,DYING.on);D.to.y=Math.max(by.pos.y,groundAt(D.to.x,D.to.z)+by.def.size);if(D.to.y>-by.def.size)D.to.y=Math.min(by.pos.y,-by.def.size);thump(0.8,58,24,null,0.5,0.22);}} // heard from inside
+// eaten where it was held, it would lie in the head of what eats it: the jaws and the arms that have it turn it, the end that is next to them and the rest of it out in the water before them, and keep what is next at the lips
+function dyeOffer(h){const D=DYE,c=D.c,by=D.by;if(!by||by.gone||!by.g||!c.corpse||by.state!=='feed'||by.eatB!==c||c.flesh<=0.01)return;if(!D.half)dyeLong(c);
+  siteOf(by,c,BS);BW.set(0,0,1).applyQuaternion(c.g.quaternion);T2.copy(BS).sub(c.pos);const e=BW.dot(T2)<0?-1:1,k=1-Math.exp(-4*h);mouthOf(by,BP);T2.copy(BS).sub(BP);const on=T2.dot(BM),lp=(gapeOf(by)||by.def.size*0.06)*0.75;if(T2.lengthSq()>4*(D.half*D.half+lp*lp))return; // e: which end of it is next; on: how far before the mouth that is
+  BW.multiplyScalar(-e);if(BW.dot(BM)<0.5){BQ.setFromUnitVectors(BW,BM);_q.set(0,0,0,1).slerp(BQ,k);BQ.copy(_q).multiply(c.g.quaternion);c.g.quaternion.copy(BQ);T2.copy(c.pos).sub(BS).applyQuaternion(_q);c.pos.copy(BS).add(T2);}
+  if(on<lp){c.pos.addScaledVector(BM,(lp-on)*k);c.vel.multiplyScalar(1-k);}}
 // what had it is dead: it is loose in the water again, a body like any other
 function dyeDrop(){const D=DYE,c=D.c;D.ph=0;D.by=null;D.whole=false;c.dead=true;c.flesh=bioMass(c.def);c.deadT=0;carcasses.push(c);}
 // each step of the sim while it is seen (step.js)
@@ -62,7 +69,7 @@ function dyeStep(h){const D=DYE,P=player;if(!dyeing())return;const c=D.c,by=D.by
       if(by.alive&&(by.state==='wander'||by.state==='rest')&&by.def.role==='hunter'&&!by.def.floor&&!by.def.legs){by.state='wander';by.wander.copy(D.to);by.wanderT=Math.max(by.wanderT,1);} // on its way, the way it was going: not round on the one that looks, nor down to sleep where it is
       if(!D.work&&D.phT>DYING.hold+DYING.light*0.6){D.work=true;by.snapT=0.3;by.st.strike=Math.max(by.st.strike||0,0.45);by.st.fed=2;thump(0.35,70,34,by.pos,0.6,0.16);}} // its throat works, once
     if(!D.out&&D.phT>DYING.hold){D.out=true;D.fresh=true;fadeEl.style.transition='opacity '+DYING.light+'s';fadeEl.style.opacity=0;}}
-  else if(c&&!c.gone){P.pos.copy(c.pos);if(c.flesh<=0.01&&!D.out){D.out=true;dyeSoon(DYING.eaten);}if(D.bl>0){const k=D.bl/DYING.bleed;D.bl-=h;D.cn-=h;if(D.cn<=0){D.cn=0.1+0.35*(1-k);if(c.sub>0.3)bloodBurst(c.pos,k>0.6?2:1,cladeOf(c),0.25);}}}
+  else if(c&&!c.gone){dyeOffer(h);P.pos.copy(c.pos);if(c.flesh<=0.01&&!D.out){D.out=true;dyeSoon(DYING.eaten);}if(D.bl>0){const k=D.bl/DYING.bleed;D.bl-=h;D.cn-=h;if(D.cn<=0){D.cn=0.1+0.35*(1-k);if(c.sub>0.3)bloodBurst(c.pos,k>0.6?2:1,cladeOf(c),0.25);}}}
   P.sub=c?c.sub:1;P.wet=P.sub>0.5;
   if(D.age>1.4&&!D.falling&&!D.hint){D.hint=true;hintEl.textContent=isTouch?'tap to go on':'space to go on';hintEl.style.opacity=1;}
   if(!D.falling&&D.age>=D.T-DYING.fade)dyeDark(DYING.fade);}
@@ -72,12 +79,13 @@ function dyeKey(){const D=DYE;if(!dyeing()||D.age<DYING.key||D.T-D.age<DYING.cut
 function dyeSoon(s){const D=DYE;if(D.falling||D.T-D.age<=s)return;D.T=D.age+s;if(D.go)setTimeout(D.go,s*1000);}
 // then: what follows once it has been seen, by the sim's own clock (a slow machine sees all of it); in a page whose timers run at once (the tests) it follows at once
 function dyeWait(then){const D=DYE,id=++D.id;const go=()=>{if(D.id!==id)return;if(dyeing()&&D.age>0&&D.age<D.T-0.01){setTimeout(go,Math.max(30,(D.T-D.age)*1000));return;}D.id++;D.go=null;dyeEnd();then();};D.go=go;setTimeout(go,(D.on?DYING.all:2.8)*1000);}
-function dyeEnd(){const D=DYE,P=player;if(!D.on)return;D.on=false;if(D.ph===1&&D.c&&!D.c.gone)removeCreature(D.c);if(P.g){P.g.visible=true;if(P.fp)ghostBody(P.g,true);}fadeEl.style.transition='';hintEl.style.opacity=0;D.hint=false;D.c=null;D.by=null;}
+function dyeEnd(){const D=DYE,P=player;if(!D.on)return;D.on=false;if(D.gh&&D.c&&!D.c.gone)ghostBody(D.c.g,false);D.gh=false;if(D.ph===1&&D.c&&!D.c.gone)removeCreature(D.c);if(P.g){P.g.visible=true;if(P.fp)ghostBody(P.g,true);}fadeEl.style.transition='';hintEl.style.opacity=0;D.hint=false;D.c=null;D.by=null;}
 // ---------- the camera ----------
 // once a frame (player.js camFrame): from where it was, round and back, or in to the mouth
-const DYE_F=V3(),DYE_L=V3();
+const DYE_F=V3(),DYE_L=V3(),DYE_CLEAR=c=>Math.max(0.8,lengthOf(c)*0.7);
 function dyeCam(dt){const D=DYE,P=player,c=D.c,by=D.by&&!D.by.gone&&D.by.g?D.by:null,cam=camera.position,inn=D.ph===2&&!!by,see=inn&&D.out,arm=camArm(P.clade);
   if(inn){mouthOf(by,DYE_F);DYE_L.copy(DYE_F);if(see)DYE_F.copy(by.g.position);}else{DYE_F.copy(c.g.position);DYE_L.copy(DYE_F);if(by){mouthOf(by,BP);const d=BP.distanceTo(DYE_L);if(D.ph===1)DYE_L.lerp(BP,0.6);else if(d<14)DYE_L.lerp(BP,0.3*(1-smooth(7,14,d)));}}
+  if(D.gh&&c&&!c.gone&&cam.distanceTo(c.g.position)>DYE_CLEAR(c)){D.gh=false;ghostBody(c.g,false);}
   const Lk=by?lengthOf(by):0,Lc=Math.max(1,c?lengthOf(c):1);
   if(D.fresh){D.fresh=false;
     if(see){const q=by.g.quaternion,y=Math.atan2(2*(q.x*q.z+q.w*q.y),1-2*(q.x*q.x+q.y*q.y)),s=wrapA(D.az-y)<0?-1:1;D.side=s;D.az=y+s*1.9;D.el=0.22;D.r=Lk*0.95+1.6;D.f.copy(DYE_F);D.l.copy(DYE_F);} // outside again: beside it and a little behind, on the side it was seen from
@@ -86,7 +94,7 @@ function dyeCam(dt){const D=DYE,P=player,c=D.c,by=D.by&&!D.by.gone&&D.by.g?D.by:
   if(!see){let ta=D.az,te=by?0.18:0.3,tr;
     if(D.ph>0&&by){mouthOf(by,BP);ta=Math.atan2(BM.x,BM.z)+D.side*0.95;te=0.16;tr=Math.max(1.5,D.gp*3.2+D.L*(D.phT>DYING.turn||inn?0.55:0.95));}
     else{tr=Math.max(arm*DYING.back[0],by?(Lk*0.6+Lc)*DYING.back[1]:0);tr=Math.min(tr,Math.max(arm*1.2,Lc*DYING.back[2]));if(by){BW.copy(by.g.position).sub(DYE_F);if(BW.x*BW.x+BW.z*BW.z>0.05)ta=Math.atan2(BW.x,BW.z)+D.side*DYING.side;}else ta=D.az0+D.side*DYING.side;}
-    const k=(1-Math.exp(-(D.ph>0?2.6:0.55)*dt))*on;D.az+=wrapA(ta-D.az)*(1-Math.exp(-(D.ph>0?2:by?0.9:0.4)*dt))*on;D.el+=(te-D.el)*k;D.r+=(tr-D.r)*k;}
+    const k=(1-Math.exp(-(D.gh?4:D.ph>0?2.6:0.55)*dt))*(D.gh?1:on);D.az+=wrapA(ta-D.az)*(1-Math.exp(-(D.ph>0?2:by?0.9:0.4)*dt))*on;D.el+=(te-D.el)*k;D.r+=(tr-D.r)*k;}
   const ce=Math.cos(D.el);T2.set(D.f.x+D.r*Math.sin(D.az)*ce,D.f.y+D.r*Math.sin(D.el),D.f.z+D.r*Math.cos(D.az)*ce);
   if(see){BW.copy(T2).sub(by.g.position);const d=BW.length(),m=Lk*0.7+1;if(d<m&&d>0.01)T2.addScaledVector(BW,(m-d)/d);} // should it come round, it is given room
   {const g=floorAt(T2.x,T2.z,T2.y)+0.8;if(T2.y<g)T2.y=g;}solidPush(T2,0.6,null,null,true);camClear(T2);
