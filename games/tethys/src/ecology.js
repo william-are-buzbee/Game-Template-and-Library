@@ -277,7 +277,7 @@ function ecoBubble(px,pz){const P=ECO_PT;if(!P.on)return;
 // runs the model every ECO_STEP real seconds over the game hours that passed, then squares the loaded cells with the ledger: where the
 // ledger holds more of an entry than the cell has alive or in eggs, or the cell is owed births (POP.ow), the difference is a clutch (up to a group's worth)
 // near an adult of its kind; the strand's scuttles and the floats, which lay nowhere the game can show, walk in out of sight
-// (chunks.js placeKind with off:true), two a tick
+// (placing.js placeKind with off:true), two a tick
 const ECO_CNT=new Float32Array(64);
 function ecoTick(dt0){
   if(POP.gen){const r=POP.gen.next();if(r.done)POP.gen=null;}

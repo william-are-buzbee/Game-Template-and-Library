@@ -440,6 +440,7 @@ function updateDisturbers(dt){
     for(let i=trail.length-1;i>=0;i--){const s=trail[i],tau=t-s.t0;if(tau>1.7){trail.splice(i,1);continue;}if(s===trailLast&&tau<0.05)continue;put(s.x,s.y,s.z,R,s.x,s.y,s.z,impulse(tau));}
     const f=FLOW[flowN++];f.x=P.pos.x;f.y=P.pos.y;f.z=P.pos.z;f.a=fa;f.a4=f.a*4;f.ux=vx;f.uy=vy;f.uz=vz;
   }
+  flowN=jetFlow(dt,flowN); // v11.512: the water a jet has thrown (jet.js), in the places of the sixth and the fifth animal
   // the nearest creatures to the camera (a small insertion sort into NEAR6)
   const N6=updateDisturbers.N6||(updateDisturbers.N6=[]);N6.length=0;
   for(const c of creatures){if(!c.alive||!c.g.visible)continue;const d=c.pos.distanceTo(camera.position);if(d>70)continue;

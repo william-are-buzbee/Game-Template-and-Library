@@ -1301,7 +1301,7 @@ function envW(env,h,sl,f){let w=1;
   return w;}
 // The retention field (v11.81, PLANKTON.md §12; the canopy mask `canopyW` to v11.80): eddies in an island's wake — downstream of the current,
 // where the lee retains what drifts into it (PLANET, the colony). What is retained is productive (the island mass effect), so the crop is higher
-// here (plank, below), and the drifting colonies pile up in the convergence: the sailer fleets (chunks.js spawnChunkCreatures) and the buttons'
+// here (plank, below), and the drifting colonies pile up in the convergence: the sailer fleets (placing.js spawnChunkCreatures) and the buttons'
 // `leePer` (flora.js). Each eddy a core (1 inside 0.55 of its radius) with a halo thinning to 0 at its radius, its edge warped by noise; leeW(x,z)
 // is 0..1. What the mask no longer does: tint the water green (WATER_CANOPY), shade the floor, thicken the snow's floc, act as a lid for the light,
 // the shafts and the sound — a patch of green with nothing above it was exactly what the rule of 8 Sep forbids.

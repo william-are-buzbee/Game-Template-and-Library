@@ -55,7 +55,7 @@ function bandMake(p){const b=/** @type {Band} */({members:[],pos:p.clone(),home:
 function bandHour(dt){bandHiT-=dt;if(bandHiT>0)return;bandHiT=1;const s=CK.sun,r=skyDir(sunHA(clockH+0.1),OV3,sunDec(clockH+0.1)).y>s;bandHi=r?s<-0.1:s<0.08;}
 function bandNear(p,R,kind){let best=null,bd=R;for(const b of BANDS){const n=b.members.length;if(!n||n>=BAND.max||b.members[0].kind!==kind)continue;const d=b.pos.distanceTo(p);if(d<bd&&(n<BAND.size||d<BAND.near)){bd=d;best=b;}}return best;}
 function bandJoin(c){const b=bandNear(c.pos,BAND.join,c.kind)||bandMake(c.pos);b.members.push(c);c.band=b;c.ph=0;c.az=SIMR()*TAU;return b;}
-// an ortho as its cell loads (chunks.js placeKind): with the pack that is near, if no one sees it put there; the first of a pack on the ground of the hour
+// an ortho as its cell loads (placing.js placeKind): with the pack that is near, if no one sees it put there; the first of a pack on the ground of the hour
 // (true: it is the first of one)
 function bandPut(c){const b0=bandNear(c.pos,BAND.join,c.kind),b=bandJoin(c);if(!b0)b.you=Math.max(bandYou,srnd(BAND.new[0],BAND.new[1]));if(!unseenAt(c.pos))return !b0;
   if(b0){const a=SIMR()*TAU,r=srnd(8,16);OV1.set(b.pos.x+Math.cos(a)*r,0,b.pos.z+Math.sin(a)*r);const h=groundAt(OV1.x,OV1.z);OV1.y=clamp(b.pos.y,h+4,-14);if(h<BAND.least&&unseenAt(OV1)){c.pos.copy(OV1);c.home.copy(OV1);c.wander.copy(OV1);}return false;}

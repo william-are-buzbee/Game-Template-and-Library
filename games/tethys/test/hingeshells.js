@@ -7,7 +7,7 @@ const fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..');
 const ORDER=fs.readFileSync(path.join(ROOT,'src','order.txt'),'utf8').split('\n').map(s=>s.trim()).filter(s=>s&&s[0]!=='#');
 let js=ORDER.map(n=>fs.readFileSync(path.join(ROOT,'src',n+'.js'),'utf8')).join('\n');
-js+='\nglobal.__hg={SPECS,PAL,coatChem,rgb2hsl,COAT_CHEM_KEYS,mulberry,simSeed,CK,MOULT,VALVE,DEN,HINGE,HOOK,TIDEW,FREEZE,REST,DEFS,DAY_S,DAY_H,get TIDE(){return TIDE;},premoult,awakeC,coverOf,inDen,setWander,hangSpot,perchAt,bodyClear,solidPush,spawn,removeCreature,creatures,schools,player,choose,V3,groundAt,cellOf,chunkIJ,'
+js+='\nglobal.__hg={SPECS,PAL,coatChem,rgb2hsl,COAT_CHEM_KEYS,mulberry,simSeed,CK,MOULT,VALVE,DEN,HINGE,HOOK,TIDEW,FREEZE,REST,DEFS,DAY_S,DAY_H,get TIDE(){return TIDE;},premoult,awakeC,coverOf,inDen,setWander,hangSpot,perchFind,perchOn,bodyClear,floorAt,solidPush,spawn,removeCreature,creatures,schools,player,choose,V3,groundAt,cellOf,chunkIJ,'
   +'updateCreatures,updateSchools,updatePlayer,finishPlayer,updateWounds,updateStates,get bodies(){return bodies;},get mode(){return mode;},mulberry,'
   +'at(x,z){player.pos.set(x,-30,z);cellsAround();},get t(){return t;},setT(v){t=v;},setClock(h){clockH=h;TIDE=tideAt(h);clockTick();}};';
 const tmp=path.join(require('os').tmpdir(),'tethys_hingeshells_'+process.pid+'.js');
@@ -92,21 +92,27 @@ console.log('the strike');
 
 // ---- 5. the hook ----
 console.log('the hook');
-{clearAll();X.setClock(noon);const h=X.spawn(ch,'hook',X.V3(SX,SH+9,SZ),Math.random,{ent:-1});h.home.copy(h.pos);h.state='sit';h.hunger=1;h.cool=0;h.scanT=0; /* starving: it dares the player (RISK), so only the geometry decides */
+{clearAll();X.setClock(noon);let h=X.spawn(ch,'hook',X.V3(SX,SH+9,SZ),Math.random,{ent:-1});h.home.copy(h.pos);h.perch=X.V3(0,0,1);/* v11.512: its post is on a face (HOOK), and it is as if it had one here: with none it does not stay up, below */h.state='sit';h.hunger=1;h.cool=0;h.scanT=0; /* starving: it dares the player (RISK), so only the geometry decides */
   P.pos.set(SX+3.5,h.pos.y,SZ);P.vel.set(0,0,1.6);const lv=frames(60*2,()=>{P.pos.set(SX+3.5,h.pos.y,SZ);P.vel.set(0,0,1.6);return h.state==='lunge';});
   check(lv<0,'at noon (out of its hours, it notices within ~4 m), the player level with a starving hook 3.5 m off: nothing');
-  h.state='sit';h.scanT=0;h.hunger=1;h.cool=0;P.pos.set(SX+1,h.pos.y-3.4,SZ);P.vel.set(0,0,1.6);const dn=frames(60*2,()=>{P.pos.set(SX+1,h.pos.y-3.4,SZ);P.vel.set(0,0,1.6);return h.state==='lunge';});
+  h.perch.set(1,0,0);h.state='sit';h.scanT=0;h.hunger=1;h.cool=0;P.pos.set(SX+1,h.pos.y-3.4,SZ);P.vel.set(0,0,1.6);const dn=frames(60*2,()=>{P.pos.set(SX+1,h.pos.y-3.4,SZ);P.vel.set(0,0,1.6);return h.state==='lunge';});
   check(dn>=0,'under it, 3.4 m down: it drops on it ('+(dn/60).toFixed(2)+' s)');
   X.setClock(midnight);
-  P.pos.set(SX+300,SH+6,SZ);hold();h.state='return';h.target=null;h.pos.set(SX,SH+3,SZ);let vmax=0;const up=frames(60*20,()=>{P.pos.set(SX+300,SH+6,SZ);hold();vmax=Math.max(vmax,h.vel.length());return h.state==='sit';});
+  P.pos.set(SX+300,SH+6,SZ);hold();h.state='return';h.target=null;h.pos.set(SX,SH+3,SZ);h.home.set(SX,SH+9,SZ);h.perch=X.V3(1,0,0);h.waitT=0;let vmax=0;const up=frames(60*20,()=>{P.pos.set(SX+300,SH+6,SZ);hold();vmax=Math.max(vmax,h.vel.length());return h.state==='sit';});
   check(up>=0&&vmax<=X.HOOK.climb*1.15,'it climbs back up to its post at '+vmax.toFixed(2)+' m/s ('+(up/60).toFixed(0)+' s; HOOK.climb '+X.HOOK.climb+')');
-  const h0=h.home.clone();h.hunger=0.9;h.cool=0;const mv=frames(60*(X.HOOK.give+15),()=>{P.pos.set(SX+300,SH+6,SZ);hold();return h.state==='return';});
+  // v11.512: and now among real rock, on a real face of it, as its cell puts it there: a face as long as the hook is not to be had at the stage
+  X.removeCreature(h);const [RX,RZ]=PL.rock;X.at(RX,RZ);const rk=X.chunkIJ(X.cellOf(RX),X.cellOf(RZ));h=X.spawn(rk,'hook',X.V3(RX,X.groundAt(RX,RZ)+4,RZ),Math.random,{ent:-1});h.soft=false;
+  {const fp=X.V3(),fn=X.V3(),w=X.mulberry(5);for(let q=0,ok=false;q<40&&!ok;q++){const it=X.perchFind(rk,rk.x0+20+w()*80,rk.z0+20+w()*80,fp,fn);let r;do r=it.next();while(!r.done);ok=r.value;if(ok)X.perchOn(h,fp,fn);}check(h.perch!==null,'among rock there is a face for it');}
+  const h0=h.home.clone();h.hunger=0.9;h.cool=0;const mv=frames(60*(X.HOOK.give+15),()=>{P.pos.set(RX+300,h0.y,RZ);hold();return h.state==='return';});
   const fl=X.groundAt(h.home.x,h.home.z),over=h.home.y-fl,dd=Math.hypot(h.home.x-h0.x,h.home.z-h0.z);
   // v11.511: its post is a face of rock now, where there is one (perchSpot), and it lies on that: as far off as the legs of it want, and the rock is there
-  const on=h.perch!==null,hi=on?X.HOOK.face[1]+2:X.HOOK.hang[1],lw=on?0.5:X.HOOK.hang[0],far=dd<=X.HOOK.step[1]+(on?X.HOOK.far:0)+0.01&&dd>=(on?1:X.HOOK.step[0])-0.01;
-  check(mv>=0&&far&&over>=lw-0.01&&over<=hi+0.01,'hungry at night with nothing passing, after '+(mv/60).toFixed(0)+' s it climbs to another post '+dd.toFixed(0)+' m off, '+over.toFixed(1)+' m over the floor, '+(on?'on a face of rock':'in the open'));
-  const at=k=>X.V3().copy(h.home).addScaledVector(h.perch,k),hit=(p,r)=>X.groundAt(p.x,p.z)+r>p.y||X.solidPush(p,r,null,ch,true,true),face=()=>{let k=0;while(k<1.5&&!hit(at(-k),0.05))k+=0.05;return k;};
-  if(on){const k=face();check(k>=0.15&&k<=X.HOOK.off+0.25,'its middle '+k.toFixed(2)+' m off the rock it lies on');}else check(!X.solidPush(X.V3().copy(h.home),2.5,null,ch,true),'out of any solid');
+  const on=h.perch!==null,hi=X.HOOK.face[1]+2,lw=0.5,far=dd<=X.HOOK.step[1]+X.HOOK.far+0.01&&dd>=1-0.01;
+  check(on&&mv>=0&&far&&over>=lw-0.01&&over<=hi+0.01,'hungry at night with nothing passing, after '+(mv/60).toFixed(0)+' s it climbs to another post '+dd.toFixed(0)+' m off, '+over.toFixed(1)+' m over the floor, '+(on?'on a face of rock':'in the open'));
+  const at=k=>X.V3().copy(h.home).addScaledVector(h.perch,k),hit=(p,r)=>X.groundAt(p.x,p.z)+r>p.y||X.solidPush(p,r,null,rk,true,true),face=()=>{let k=0;while(k<1.5&&!hit(at(-k),0.05))k+=0.05;return k;};
+  {const k=on?face():9;check(k>=0.15&&k<=X.HOOK.off+0.25,'its middle '+k.toFixed(2)+' m off the rock it lies on');}
+  // v11.512 (the person, 2 Jan 2027: "Hanging hingeshells are still floating in the middle of nowhere"): with nothing to hold it does not hang. Put in open water, it goes down to the floor and waits there, or finds a face
+  clearAll();{const o=X.spawn(ch,'hook',X.V3(SX,SH+9,SZ),Math.random,{ent:-1});o.home.copy(o.pos);o.state='sit';o.hunger=0;frames(60*14,()=>{P.pos.set(SX+60,SH+6,SZ);hold();return false;});const up=o.pos.y-X.floorAt(o.pos.x,o.pos.z,o.pos.y);
+    check(o.perch!==null||up<X.bodyClear(o.def)+0.4,'with nothing to hold it does not hang: 14 s on it is '+up.toFixed(1)+' m over the floor'+(o.perch!==null?', on a face':''));}
   X.removeCreature(h);}
 
 // v11.511: a coat the place's water shifts goes toward that water's colour the short way round the wheel: the hook's violet grey went to rust by way of green, on the rock it hides on
@@ -159,7 +165,7 @@ for(const [hk,k,band,N,want] of [['trap','needle',1,16,15],['trap','flicker',12,
   for(let n=0;n<N;n++){clearAll();Math.random=X.mulberry(900+n);X.simSeed(900+n);X.setClock(n/N*X.DAY_H);let ch=X.chunkIJ(X.cellOf(CX),X.cellOf(CZ)),x=CX+(rng()-0.5)*20,z=CZ+(rng()-0.5)*20,f=rng()*6.283;
     if(ROCK)for(let q=0;q<40;q++){x=ch.x0+20+rng()*80;z=ch.z0+20+rng()*80;if(X.groundAt(x,z)<-9)break;}
     const h=X.spawn(ch,hk,X.V3(x,X.groundAt(x,z)+(ROCK?6:X.bodyClear(D[hk])),z),X.mulberry(50+n),{ent:-1});h.soft=false;h.moultT=0;h.juv=0;
-    if(ROCK){for(const it=X.perchAt(h,ch);!it.next().done;);if(h.perch){on++;f=Math.atan2(h.perch.z,h.perch.x);}x=h.pos.x;z=h.pos.z;}else h.g.rotation.y=f;h.home.copy(h.pos);h.state='sit';const g=X.groundAt(x,z);
+    if(ROCK){const fp=X.V3(),fn=X.V3(),it=X.perchFind(ch,h.pos.x,h.pos.z,fp,fn);let r;do r=it.next();while(!r.done);if(r.value)X.perchOn(h,fp,fn);if(h.perch){on++;f=Math.atan2(h.perch.z,h.perch.x);}x=h.pos.x;z=h.pos.z;}else h.g.rotation.y=f;h.home.copy(h.pos);h.state='sit';const g=X.groundAt(x,z);
     // a way past: for one on a face, along the face and in front of it
     const way=()=>{const a=ROCK?f+Math.PI/2+(rng()-0.5)*0.8:rng()*6.283,o=ROCK?0.8+rng()*3.5:(rng()-0.5)*3,y=ROCK?1+rng()*10:0.4+rng()*2.6,s=rng()<0.5?9:-9,ux=Math.cos(a)*s,uz=Math.sin(a)*s,bx=ROCK?Math.cos(f)*o:-uz/9*o,bz=ROCK?Math.sin(f)*o:ux/9*o;
       return [-1,1].map(e=>{const X0=x+bx+ux*e,Z0=z+bz+uz*e;return X.V3(X0,Math.min(-1.5,Math.max(g+y,X.groundAt(X0,Z0)+0.5)),Z0);});};

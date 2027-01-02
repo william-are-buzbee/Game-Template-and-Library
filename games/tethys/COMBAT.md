@@ -165,7 +165,16 @@ a number: the flank bite you survived is what brings the ridge.
 - **No health bar.** The body shows the damage: a missing arm on the rig, the blood trail, the slower turn. The hurt flash and the
   camera nudge (built) stay. The HUD shows nothing new.
 - **Death** is the swallow, the opened trunk, the skewer through the core, or losing what the clade cannot lose. The finback's death
-  is mostly the ridge's mouth from inside. `die()` as built (the fade, the respawn) until Open 2 is decided.
+  is mostly the ridge's mouth from inside.
+- **The death is seen** (v11.512, src/dying.js; the person, 2 January 2027: *"Allow player to actually be visually gulped down when eaten"*, *"Fix player camera during death, where you are visibly still alive after and the fish swims off
+  after biting you"*). To v11.511 the screen went black over an animal that was still swimming, and what had killed it lost interest and left.
+  - **What is dead is a body** like any other's (EATING.md §3): one of the player's own build takes its place in the pose and at the speed it had, and is killed by the world's own rule. It is limp from that step, bleeds, turns over,
+    sinks, and is eaten by what killed it and by what smells it. Killed in the moult it is as pale and soft as it was.
+  - **Swallowed whole** (`swallows`, or a hold that ended in the mouth): it is turned to lie along the throat and goes in end first in two to four gulps, the mouth opening for each, narrower as it goes in. The dark comes as the mouth shuts, and
+    lifts again outside: the animal swims on with you in it.
+  - **The camera is nobody's.** It starts from where it was, comes round to the side of the body and what is at it, and draws slowly back. In first person the eyes close first (0.3 s) and open outside. Space or enter ends it sooner.
+  - **At the most 7.6 s** (`DYING.all`), 3.4 after the last of it is eaten, 4 after the mouth has shut. Then the menu or the young, as before.
+  - **The record is the moment of the death**, not of the end of this. A tab closed or put away while it is being seen has the death in its save (`dyeLeave`); to v11.511 one closed in the 2.8 s of the black had not.
 - **Injuries persist across saves** (save.js: the live spec's edits and their regrowth clocks in the save record; the record already
   carries `hp`, which goes). A missing arm regrows across sessions by the game clock; a lost fin is in the save forever.
 
@@ -408,6 +417,8 @@ The crippling bite is the eel's, and anything's from behind; the ridge's is deat
   torn tail pours, a graze threads, a bruise shows nothing. `SMELL_R` by the rate: SMELL_R × √(q ÷ q_ref), at most twice, so a pouring
   wound is found from 180 m and a thread from 40 (downcurrent is the true direction of a scent: pass D — built v11.229, BEHAVIOUR.md §3b: a wound is smelt from 1.6× its reach
   below it in a current and 0.2× above it).
+- **It is a cloud** (v11.512, `BLPT`): a point is a third of a metre across at the most, each goes its own slow way from where it was let out, and it is the thinner the longer it has been out. To v11.511 each grew to a metre and a half and
+  kept its dark, so that a wound near the camera hung slabs in the water.
 
 ### 10.7 What goes, what stays, the knobs
 

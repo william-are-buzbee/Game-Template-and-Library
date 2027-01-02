@@ -381,7 +381,9 @@ what passes over it and sinks back (`LEAP`).
   `MOULT`): a hose player is soft 1.36 game days after a moult, 54 real minutes (27 before) — §8.9.
 - **The hook** (`HOOK`, `hangSpot`; `DEFS.hook.below` 0.3): it takes only what passes under it (a third of the distance down at the least) and drops
   on it; it climbs back to its post at `HOOK.climb` 1 m/s (4 before); hungry in its hours with nothing taken for `HOOK.give` 120 s it climbs to another
-  post `HOOK.step` 6–20 m off, `HOOK.hang` 5–14 m over the floor, out of any solid and beside one where it can. (To v11.231 it never moved.)
+  post `HOOK.step` 6–20 m off. (To v11.231 it never moved.) **Its post is a face of rock or a steep slope as long as it is** (`perchSpot`, v11.511; `HOOK.lies`, v11.512): there is rock behind six places of it, head, tail, sides and
+  between, and nothing stands out of the face before it. **Where no face will do there is no hook** (v11.512): a cell is asked at six places for each one it is owed and then goes without, and one that is off its post goes by
+  the ground: down to the floor at `HOOK.fall` 2 m/s, across it to the foot of a face, and up (`hookWay`). One that finds no face lies on the floor till it does.
 - **The scuttles on the flats** (`TIDEW`, `tideFlat`; `BEHAVE.scuttle`: `tidal`, and a fourth `act`, −0.5, less about at high water): in its hours at
   low water (the tide under `TIDEW.lo` 0.35) a scuttle's wanders go to the wet sand just above the waterline (`TIDEW.band` 0.2–2.5 m over it) within
   `TIDEW.r` 60 m of home — the water's scuttles walk up out of it, the strand's down to it — and back with the flood. No fish follows it out.

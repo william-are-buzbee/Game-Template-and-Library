@@ -89,7 +89,8 @@ function moultAt(L,n){const M=moultTimes(L);return n<=MOULT_P.juv?L.born+n*M.ste
 function moultSoft(L,n){const M=moultTimes(L);return n<=MOULT_P.juv?Math.min(M.softA,M.step*MOULT_P.juvSoft):M.softA;} // s soft after the n-th
 function lineScale(L){if(!L)return 1;if(!moulting(L))return t<L.grown?ECO.juv:1;const n=Math.min(MOULT_P.juv,L.moults||0);return n>=MOULT_P.juv?1:+(ECO.juv+(1-ECO.juv)*n/MOULT_P.juv).toFixed(4);} // the body's scale: a hatchling's until grown, or a moulting clade's steps
 function lineSoft(L){return !!(L&&moulting(L)&&L.hardAt>t);}
-function softBuild(sp,k){const pal=(typeof sp.coat==='string'?PAL[sp.coat]:sp.coat)||PAL.softP;return ()=>compile(sp,(k||1)*(sp.s||1),coatChem(pal,'soft',sp.clade));} // the body pale, the coat's every key (creatures_ai.js buildKind 'soft')
+function softCoat(sp){return coatChem((typeof sp.coat==='string'?PAL[sp.coat]:sp.coat)||PAL.softP,'soft',sp.clade);}
+function softBuild(sp,k){const pal=softCoat(sp);return ()=>compile(sp,(k||1)*(sp.s||1),pal);} // the body pale, the coat's every key (creatures_ai.js buildKind 'soft')
 function moultTick(L,P){ // in play: the moult when its clock comes (the last, if the clock jumped), the hardening after
   const n=moultN(L,t);
   if(n>(L.moults||0)){L.moults=n;L.hardAt=r3(moultAt(L,n)+moultSoft(L,n));const ch=chunkAt(P.pos.x,P.pos.z);if(ch&&P.g&&P.b)dropShed(ch,lineKind(L.spec),P.pos,P.g.quaternion,P.b.g.scale.x); // the cast where the body is, at the size it was
@@ -251,7 +252,7 @@ function lineContinue(x,cause){ // you are the child now, where and as it is (LI
   const L=lineCur(),b=x.b,spec=b.spec,gs=growS(spec),born=Math.min(b.hatch,t),grown=born+gs;let pos,yaw=player.yaw; // born: the hatch, or now if the clutch hatched early (a dev's hand on the egg's clock; seen v11.74 as an age of −0.35 d)
   if(x.c){const c=x.c;pos=c.pos.clone();T1.set(0,0,1).applyQuaternion(c.g.quaternion);yaw=Math.atan2(-T1.x,-T1.z);removeCreature(c);b.n=broodLive(b);}
   else{b.n=Math.max(0,b.n-1);pos=V3(b.pos[0],0,b.pos[2]);pos.y=groundAt(pos.x,pos.z)+2;}
-  L.died=r3(t);L.cause=cause||'';
+  L.died=r3(DYE.t0);L.cause=cause||'';
   curSave.line.push(lifeNew(spec,L.preset,curSave.line.length-1,born,grown));
   const C=lifeClade(lineCur(),lineScale(lineCur()));
   playerBody(C,pos,yaw,0);if(x.c){player.hunger=x.c.hunger;player.starveT=x.c.starveT;}snapMed=true; // the child's stomach as it was (v11.73); a hatchling's is full

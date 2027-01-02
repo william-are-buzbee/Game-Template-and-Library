@@ -95,7 +95,7 @@ global.THREE={DataTexture,Vector4,LineSegments,ShaderMaterial:Material,LineBasic
 // DOM
 const handlers=global.__h={};const els={};
 function el(id){if(!els[id])els[id]={id,style:{},classList:{add(){},remove(){},toggle(){}},textContent:'',dataset:{i:id.replace('pick','')},firstElementChild:{style:{}},addEventListener(n,f){(handlers[id+':'+n]=handlers[id+':'+n]||[]).push(f);},getContext(){return{createRadialGradient(){return{addColorStop(){}}},fillRect(){},clearRect(){},beginPath(){},lineTo(){},closePath(){},fill(){},arc(){}}},requestPointerLock(){if(global.__nolock)throw new Error('no lock');document.pointerLockElement=this;fire('doc:pointerlockchange');}};return els[id];}
-function fire(k,e){const L=handlers[k];if(L)for(const f of L.slice())f(e||{});} // as the browser does: every listener on the event, in registration order
+function fire(k,e){const L=handlers[k];if(L)for(const f of L.slice())f(e||{});}global.__fire=fire; // as the browser does: every listener on the event, in registration order. __fire (v11.512): a test's own event (player.js: the page going)
 // The pointer lock works (v11.31.4): play starts locked (menu.js choose), so a mousemove is the look and a click is the bite —
 // the paths the person actually plays. It threw 'no lock' before, which left the test on the drag fallback and never on either
 // (the mouse reached zoo.js only). `global.__nolock` puts the refusal back, for the drag fallback (smoke.js).

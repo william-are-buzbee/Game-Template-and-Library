@@ -121,8 +121,8 @@ const CORES = {
           ridge: {w: R * 0.2, h: R * 0.26, len: L * 0.72, y: R * 0.86, z: -L * 0.44}
         },
         anim: (t, spd, st, B) => {
-          const pu = 1 + 0.05 * Math.sin(t * 3) + (st.pulse || 0) * 0.15;
-          B.body.scale.set(pu, pu, 1 - (st.pulse || 0) * 0.1);
+          const M = st.mant, e = M ? 1 - mantleAt(M, JET.lag) : 0, pu = (1 + 0.05 * Math.sin(t * 3) * (1 - e) + (st.pulse || 0) * 0.15) * (1 - 0.24 * e); // v11.512: as thick as it is full (jet.js)
+          B.body.scale.set(pu, pu, (1 - (st.pulse || 0) * 0.1) * (1 + 0.06 * e));
         },
         hit: [{a: [0, 0, -L + 0.1], b: [0, 0, 0.6], r: R * 0.95}],
         volume: mvol + (4 / 3) * Math.PI * Math.pow(R * 1.06, 3) * 0.92 * 0.72,
@@ -194,7 +194,7 @@ const CORES = {
         }
       }
       let ck = null;
-      const go = easer(2.5), puff = easer(5), beat = ctx.beat || (ctx.spec && ctx.spec.core.beat) || [1.8, 0.45];
+      const go = easer(2.5), puff = easer(5), hush = easer(9), beat = ctx.beat || (ctx.spec && ctx.spec.core.beat) || [1.8, 0.45];
       return {
         L: L,
         nose: nose,
@@ -223,7 +223,12 @@ const CORES = {
           const u = (ck(t, spd) / TAU) % 1, w = u < 0.2 ? 1 - smooth(0, 0.2, u) : smooth(0.2, 1, u), g = go(t, st.jet ? 1 : smooth(0.3, 2, spd)), pu = st.pulse || 0;
           let f = lerp(0.12 + 0.3 * w, CUP_IN + (1 - CUP_IN) * w, g);
           f = lerp(f, lerp(1, CUP_IN, Math.min(1, pu * 1.15)), puff(t, pu > 0.03 ? 1 : 0));
-          for (const q of cups) q.o.position.z = -q.d * f;
+          const M = st.mant;
+          if (M && (M.on || M.sq || M.m < 0.995)) { // v11.512: on the jet the cups stand by what is in them (jet.js), each a moment after the one before it; the beat has them again as they fill past it
+            f = lerp(f, 1, hush(t, M.on || M.sq ? 1 : 0));
+            let z = 0, d0 = 0;
+            for (let i = 0; i < cups.length; i++) {const q = cups[i], full = (mantleAt(M, i * JET.lag) - JET.lo) / (JET.out - JET.lo); z += (q.d - d0) * Math.min(f, lerp(CUP_IN, 1, clamp(full, 0, 1))); d0 = q.d; q.o.position.z = -z;}
+          } else {hush(t, 0); for (const q of cups) q.o.position.z = -q.d * f;}
         },
         hit: [{a: [0, 0, -L * 0.85], b: [0, 0, nose - R * 0.9], r: R * 0.9}],
         volume: vol * CUP.fill,
