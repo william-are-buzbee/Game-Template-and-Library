@@ -743,7 +743,7 @@ const CORES = {
       };
     }
   },
-  // slowbloods, longbacks: a long body in one skin behind a head drawn out to a point (v11.NNN, longback.js): the eel. Its tail is a part (the lashes)
+  // slowbloods, longbacks: a long body in one skin behind a head drawn out to a point (v11.507, longback.js): the eel. Its tail is a part (the lashes)
   longback: {
     clade: 'slowbloods',
     params: {
@@ -2339,7 +2339,7 @@ const PARTS = {
       sy: {label: 'squash', k: 'k', b: [0.6, 1], x: [0.3, 1.4], d: F => (F.anchors.collar ? F.anchors.collar.sy : 1)},
       y0: {label: 'height', k: 'k', b: [-0.1, 1], x: [-1, 2], d: F => (F.anchors.collar ? F.anchors.collar.y0 : 0)},
       pred: {label: 'forward-facing', k: 'b', d: false},
-      at: {label: 'the eyes, each', k: 'l', d: null}, // a ring's eyes put by hand (v11.NNN): each its angle round the head (°, 0 the top, + toward +x), its z and its size
+      at: {label: 'the eyes, each', k: 'l', d: null}, // a ring's eyes put by hand (v11.507): each its angle round the head (°, 0 the top, + toward +x), its z and its size
       // the hingeshell styles (the head box): x the lateral spread (mirrored), len the stalk, size the eye, tilt forward and splay outward in degrees, sweep how far back the rim's outer eyes sit, snap: y follows the surface (armour included)
       x: {
         label: 'x (out)',
@@ -2499,7 +2499,7 @@ const PARTS = {
       blades:{clades:['ringmouths'],params:['z','y','R']}, // v11.506: six blades round a small mouth in the snout's own end, their points nearly shut
       tentacles:{clades:['slowbloods'],params:['z','r','len','n','w','segs','idle','tell','kk','pulse','edge','sieve']},
       hole:{clades:['slowbloods'],params:['z','r','len','edge','sieve']}, // v11.256: the petals' cap and mouth alone — the petals then appendages (limb), placed one by one or in a ring; sieve (v11.257): the hoop's, held open by its petals
-      wedges:{clades:['slowbloods'],cores:['longback'],params:['z','r','len','n','idle','tell','kk','pulse','edge']}, // v11.NNN (longback.js): the head's own ridges drawn on to a point, shut without a line
+      wedges:{clades:['slowbloods'],cores:['longback'],params:['z','r','len','n','idle','tell','kk','pulse','edge']}, // v11.507 (longback.js): the head's own ridges drawn on to a point, shut without a line
       plates:{clades:['hingeshells'],params:['where','z','y','R','plen','feed','fn','flen','snap']},
       rasp:{clades:['ringmouths'],params:['z','y','R','h']},
       peck:{clades:['hingeshells'],params:['z','y','len','r','dip','pk','wob']},
@@ -3304,7 +3304,7 @@ const PARTS = {
       lathe:{clades:['slowbloods'],cores:['lathe'],params:['prof','z','lz','lh','ll','axis','amp','sp0','spk','full','body','col']},
       cyl:{clades:['slowbloods'],cores:['lathe'],params:['z','L','r0','r1','segs','lz','lh','ll','axis','amp','sp0','spk','full','body','col']},
       lobes:{clades:['slowbloods'],cores:['lathe'],params:['z','lz','lh','ll','axis','amp','sp0','spk','full','body','col']},
-      lashes:{clades:['slowbloods'],cores:['longback'],params:['n','len','w','segs']}, // v11.NNN (longback.js)
+      lashes:{clades:['slowbloods'],cores:['longback'],params:['n','len','w','segs']}, // v11.507 (longback.js)
       stub:{clades:['slowbloods'],params:[]} // no tail at all (v11.70: it listed none, so it read all fifteen — fifteen sliders on a part that builds nothing)
     },
     cost: 3,

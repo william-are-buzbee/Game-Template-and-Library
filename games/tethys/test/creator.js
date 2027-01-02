@@ -142,7 +142,7 @@ for(const id in X.SPECS){const sp0=X.SPECS[id],hi=sp0.parts.findIndex(p=>p.kind=
   const da=X.derive(X.validate(old).spec),db=X.derive(X.validate(JSON.parse(JSON.stringify(sp0))).spec);
   for(const k of ['mass','speed','turn','accel','filter'])if(typeof da[k]==='number'&&Math.abs(da[k]-db[k])>Math.max(1e-6,Math.abs(da[k])*1e-4))fail(id,'derive\'s '+k+' is '+db[k]+', was '+da[k]);
   rebuilt++;}
-if(rebuilt<11)fail('rebuilt','only '+rebuilt+' mouths are pieces'); // v11.NNN: 12 before the eel's: its mouth is a style again, six wedges that are its own face's ridges (longback.js lkMouth)
+if(rebuilt<11)fail('rebuilt','only '+rebuilt+' mouths are pieces'); // v11.507: 12 before the eel's: its mouth is a style again, six wedges that are its own face's ridges (longback.js lkMouth)
 // a ring or a pair made pieces of their own (v11.257, the strip's split): the finback's petals made a ring again and broken into its three mirrored
 // pairs (v11.260: a ring its own mirror splits into pairs), the same ring twisted (not its own mirror) into its six, and a mirrored palp pair into its two, every chain where the whole's was, at rest and on the bite (the pieces of a ring open about its axis, `bloom`), each piece its own part
 let split=0;

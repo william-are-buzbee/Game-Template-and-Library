@@ -12,6 +12,8 @@ sheets: *"I think after seeing this level of quality, we should do a redesign fo
 - **A sheet first.** Options side by side, on the animal, from in front and behind, a person beside it, before anything is built. *"Those sheets are incredibly effective."*
 - **A family at a time.** Relatives share a body, so that they look related; each is then made its own animal by its numbers and one thing only it has.
 - **Every part has a job**, and a sentence says what it is. No gladius, no hinged jaws, no fins like boards, mouth parts that never cover the eyes, small black eyes, tapers, muted colours, dark seams that read from behind.
+- **A hand of its own for every species that grabs** (2 January 2027), made for how it feeds, and not the arrow's clasp on all of them. *"the hand animations are SO good for this game"*; *"a unique way to differentiate the species"*.
+- **A lurker for each kind of ground it can hide on** (2 January 2027). *"I enjoy this sort of 'one lurker for each physical location it can blend in at' and agree with that approach"*.
 - Same weight, speed and reach as before unless the change is about those.
 
 ## Settled
@@ -24,6 +26,10 @@ sheets: *"I think after seeing this level of quality, we should do a redesign fo
 | ortho, plumb (v11.NNN) | the wound shell with one ridge: a twisted horn for the ortho, the straighter one for the plumb, a slim one for the quill | *"that shell just looks incredibly good"* |
 | the reef cousin (v11.NNN, the gleaner) | a small scavenger of the reefs, one species in three forms: plain, rimmed, and with spiked arm pieces | *"I dont even need to see it, I'm sold"* |
 | slowbloods | webbed fins; smaller mouths and eyes as a first step | *"I'd choose webbed for the slow bloods"* |
+| great | the heap (B), with the shackle for a hand: a heavy hook goes over, a bolt swings up under and locks behind its point (2 January 2027) | *"I love the great with the hook. That looks best to me"* |
+| rasp | the wound horn (A), two hands that are tongs to hold the rock and two that are chisels to lift the crust (2 January 2027); the skirt and the rake if that looks wrong in the game | *"The rasp with the chisel as well, looks good. We will do the other rasp if that looks weird"* |
+| lurker | two species now, each a trap of its own (2 January 2027): the ring, buried in sand, its nine arms standing above it like stalks of coral, built first; then the slab, its back the same blocks as the old lava it lies on, all of it its own shell with the lava's crust grown over, never loose rock, and two broad plates for hands. The table, which stood on its arms as a coral table does, is dropped. A third, the hollow, a false cave in the reef's wall where small animals look for shelter, waits for the caves (`BACKLOG.md`) | *"all three lurkers because they are all great ideas (especially B, then A, B is really clever looking trap the player themselves will fear)"*; of the slab, *"I wonder if that is believable or not"*; *"Drop the table"*; of the hollow, *"for now I'd rather not do a mockup of that halfway there"* |
+| in the veil's place, two (2 January 2027) | **the bellows**, about 13 m, which moves: a hollow body that strains the water of its own jet, in through slits behind the collar, over combs, out at the tail; fine grains in thin water, where the hoop would starve. **The net**, 5 to 6 m, which sits on a ledge in the current, a dark lump by day, open at night. To be drawn | *"We do need something to replace the old role of a filter feeding ringmouth"*; *"There is simply too many resources available in the open ocean to not have a moving filter feeder"*; *"go right ahead with the bellows and the net, great idea"*. Of the three nets that swam: *"a little bit fantastical"* |
 | three bony ridges round a body, no spears | another animal, not yet placed | *"would look really good as a animal with a bony triangle around it"* |
 
 ## The order

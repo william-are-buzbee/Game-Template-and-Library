@@ -1,4 +1,4 @@
-// test/colours.js — the colour audit's rules (v11.NNN): a colour has its cause in the world. 1. The light through a crest is what a few metres of sea pass: paler where thinner, a turquoise and never a strong mint.
+// test/colours.js — the colour audit's rules (v11.509): a colour has its cause in the world. 1. The light through a crest is what a few metres of sea pass: paler where thinner, a turquoise and never a strong mint.
 // 2. On a clear evening the haze along the ray has taken less than the sun has over the sky (e^11.5) at every height, so the disc keeps its brightness to the horizon; in thick air it does not. 3. A low sun's light is the
 // yellow-orange clear air leaves, not red. 4. A cloud is lit from below by pale floors alone: the atoll's sand, none of the first coast's black sand and lava, soft at its edge. 5. A bark has its own colour, no leaf's tint on
 // it, and a wood's barks are one family. 6. An underside is lit by what lies below it: the sea in the column coast's cave, soil on the land, and the one goes over into the other without a step.

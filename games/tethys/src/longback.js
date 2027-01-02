@@ -1,4 +1,4 @@
-// longback.js — a long body in one skin (v11.NNN): the core `longback`, its mouth of wedges and its tail of lashes (creatures_spec.js holds their registry entries). Made for the eel; its links, plates,
+// longback.js — a long body in one skin (v11.507): the core `longback`, its mouth of wedges and its tail of lashes (creatures_spec.js holds their registry entries). Made for the eel; its links, plates,
 // outline and swimming are numbers of the spec, so that another long animal is another set of them.
 // The person, 1 January 2027, on the eel: "make it look less like a complete earth rip-off and consider that it needs to have unguiliform swimming (whatever is where you use your whole body to move) in order to be
 // effective at turning in that environment"; of its mock-ups: "I find the corkscrew absolutely terrifying … it's confusing face is so freaky and I love that"; "the almost invisible eyes and pointy rather than meaty
